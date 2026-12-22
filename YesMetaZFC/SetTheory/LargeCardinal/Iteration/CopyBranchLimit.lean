@@ -50,20 +50,20 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
   obtain_dep ⟨R,S,W₀,a,K,K',mx,ma,mW,ep,full,hA,rank,_,map⟩ := row
   let root₂ := it_source_mem_l Z mW full.source
   obtain_dep ⟨d₂,N₂,R₂,P₂,_,_,cone₂,src₂,m₂,t₂,_,_,_,_,_,_⟩ :=
-    it_limit_model_l Z hist.diagram branch.subset sys₂ el₂ lim₂ mdl₂ wf₂ hbo hz mW.1 root₂
+    (fillₛ it_limit_model_l via [hist.diagram, branch.subset, mW.1])
   obtain_dep ⟨N₂',R₂',K₂,m₂',ep₂⟩ := src₂.mem_l Z ⟨N₂,R₂,m₂,t₂⟩
   obtain_dep ⟨eN,eR⟩ := smdl_unique_l I m₂'.1 m₂.1
   subst N₂' R₂'
-  obtain ⟨g₀,hg₀⟩ := (cone₂.domain o).mp hbo
-  have g₀map := cone₂.elementary o g₀ z W W₀ hg₀ hz mW.1
-  obtain_dep ⟨A₂,aN,ag₀⟩ := g₀map.1.1.2.2 A hA
+  obtainₛ g₀ from (cone₂.domain o).mp hbo
+  haveₛ g₀map := cone₂.elementary .. hg₀ hz mW.1
+  chaseₛ [g₀map.1] at A as ⟨A₂,aN,ag₀⟩
   have αW : M.mem α W := by
     obtain_dep ⟨_,_,_,hF,cert⟩ := rank
     exact sc_function_domain_mem_l Z hw full.source.transitive mW full.source.theory hF (cert A hA).2.1
-  obtain_dep ⟨α₂,_,αg₀⟩ := g₀map.1.1.2.2 α αW
+  chaseₛ [g₀map.1] at α as ⟨α₂,_,αg₀⟩
   have rank₂ := (g₀map.hierarchy_l Z hw full.source.transitive t₂ mW m₂ αg₀ ag₀).mp rank
-  obtain_dep ⟨x,hx⟩ := ma.1.2.1
-  obtain_dep ⟨y,hy,xy⟩ := g₀map.1.1.2.2 x (full.source.transitive A hA x hx)
+  obtainₛ x from ma.1.2.1
+  chaseₛ [g₀map.1, (full.source.transitive A hA x hx)] at x as ⟨y,hy,xy⟩
   have yA : M.mem y A₂ := ((m₂.2 y A₂).mp
     ((g₀map.relation_l I Z hw mW.1 m₂.1 xy ag₀).mp
       ((mW.2 x A).mpr ⟨full.source.transitive A hA x hx,hA,hx⟩))).2.2
@@ -77,10 +77,10 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     obtain_dep ⟨cᵢ,hcᵢ,hzᵢ,row⟩ := hist.row_l Z atᵢ
     obtain_dep ⟨Rᵢ,Sᵢ,WᵢR,aᵢ,_,_,mxᵢ,maᵢ,mwᵢ,_,epᵢ,aW,_,_,πmap⟩ := row
     have hωi : M.mem i ω := branch.subset i ((cone₂.domain i).mpr ⟨g,hg⟩)
-    obtain_dep ⟨j,hj⟩ := hist.diagram.map_l Z (tree.diagram.order.root_l Z ho i hωi)
-    have cut := hist.cuts o i X A π z W α Xᵢ Aᵢ πᵢ zᵢ Wᵢ αᵢ j first atᵢ hj
-    have gm := cone₂.elementary i g zᵢ Wᵢ WᵢR hg hzᵢ mwᵢ.1
-    obtain_dep ⟨v,_,av⟩ := gm.1.1.2.2 Aᵢ aW
+    obtainₛ j from hist.diagram.map_l Z (tree.diagram.order.root_l Z ho i hωi)
+    haveₛ cut := hist.cuts via []
+    haveₛ gm := cone₂.elementary via [mwᵢ.1]
+    chaseₛ [gm.1] at Aᵢ as ⟨v,_,av⟩
     have vA := g₀map.1.1.1.2 A v A₂ (cone₂.commute o i j g₀ g hj hg₀ hg A Aᵢ v cut av) ag₀
     have haᵢ := vA ▸ av
     obtain_dep ⟨p,res,elem⟩ := ep_set_restriction_l Z epᵢ.source ep₂ mwᵢ m₂ gm maᵢ.1 ma₂.1 haᵢ
@@ -93,15 +93,15 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     obtain_dep ⟨f,fe,values⟩ := it_comp_elementary_l Z pm elem
     refine_pack ⟨f,cᵢ,Rᵢ,hcᵢ,mxᵢ,fe,fe.1.1.1.1,fun x v => ?_⟩
     exact (values.2 x v).trans ⟨fun ⟨t,xt,tv⟩ => ⟨t,xt,((res.2 t v).mp tv).2⟩,
-      fun ⟨t,xt,tv⟩ => ⟨t,xt,(res.2 t v).mpr ⟨pm.1.1.output_mem_of_pairMember xt,tv⟩⟩⟩
+      fun ⟨t,xt,tv⟩ => ⟨t,xt,(res.2 t v).mpr ⟨by chaseₛ,tv⟩⟩⟩
   have total i (hi : M.mem i B) : ∃ f, Ic_branch_leg_d H P₂ i f := by
     obtain_dep ⟨_,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,atᵢ,_⟩ := hist.at_l Z (branch.subset i hi)
-    obtain_dep ⟨g,hg⟩ := (cone₂.domain i).mp hi
+    obtainₛ g from (cone₂.domain i).mp hi
     balance via [compose atᵢ hg]
   have unique i (_ : M.mem i B) f f' (hf : Ic_branch_leg_d H P₂ i f) (hf' : Ic_branch_leg_d H P₂ i f') : f = f' := by
     obtain_dep ⟨_,_,_,_,_,_,g,atᵢ,hg,h⟩ := hf
     obtain_dep ⟨_,_,_,_,_,_,g',atᵢ',hg',h'⟩ := hf'
-    obtain_dep ⟨_,_,eq,_,_,_⟩ := atᵢ.unique_l (ZF.modelsKP Z) hist.function atᵢ'
+    obtain_dep ⟨_,_,eq,_,_,_⟩ := fillₛ atᵢ.unique_l .. hist.function atᵢ'
     exact h.unique_l Z.1 ((cone₂.function.2 i g' g hg' hg) ▸ eq.symm ▸ h')
   letₛ J := ⟪i ∈ B ↦ f | Ic_branch_leg_d(H, P₂, i, f)⟫ using I with js
   letₛ P' := ⟪i ∈ B ↦ f ∈ J | Ic_branch_leg_d(H, P₂, i, f)⟫ using I with fn, values
@@ -123,13 +123,13 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     obtain_dep ⟨cj,hcj,ht,row'⟩ := hist.row_l Z there
     obtain_dep ⟨R,S,Rw,b,K,J,mx,ma,mW,ep,w,aW,_,_,pm⟩ := row
     obtain_dep ⟨R',_,Rv,_,_,_,my,_,mV,_,_,_,_,_,sm⟩ := row'
-    obtain_dep ⟨l,hl⟩ := hist.diagram.map_l Z (tree.diagram.map_bound_l Z edge)
-    have fg := hist.diagram.elementary i j l z W Rw t V Rv hl hz ht mW.1 mV.1
+    obtainₛ l from hist.diagram.map_l Z (tree.diagram.map_bound_l Z edge)
+    haveₛ fg := hist.diagram.elementary via [mW.1, mV.1]
     obtain_dep ⟨y',yy,ya'⟩ := (comp'.2 y a).mp ya
-    have lower := tree.diagram.elementary i j f ci X R cj Y R' edge hci hcj mx my
-    obtain_dep ⟨x',hx',xx⟩ := pm.1.1.2.2 x (lower.1.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨z',_,xz⟩ := fg.1.1.2.2 x' (w.source.transitive A aW x' hx')
-    have zz := hist.squares i j X A π z W α Y D σ t V β f l here there edge hl x x' y z' xx xy xz
+    haveₛ lower := tree.diagram.elementary via []
+    chaseₛ [pm.1] at x as ⟨x',hx',xx⟩
+    chaseₛ [fg.1, (w.source.transitive A aW x' hx')] at x' as ⟨z',_,xz⟩
+    haveₛ zz := hist.squares .. here there edge hl x x' y z' xx xy xz
     have eq := sm.1.1.1.2 y z' y' zz yy
     exact (comp.2 x a).mpr ⟨x',xx,cone₂.commute i j l g k hl hg hk x' z' a xz (eq.symm ▸ ya')⟩
   have maps : It_embedding_d I ω B Q G a₂ A₂ S₂ P' :=
@@ -140,7 +140,7 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
   have tn₁ := ep₁.transitive
   refine_pack ⟨⟨branch,L₁,D₁,p₁,H₁,V₁,q₁,d₁,N₁,R₁,ls₁,sys₁,elem,lim₁,m₁.1,wf₁⟩,
     d₁,N₁,R₁,P₁,d₂,N₂,R₂,P₂,A₂,α₂,a₂,S₂,σ,m₁,tn₁,cone₁,m₂,t₂,cone₂,aN,rank₂,ma₂,mapσ,?_,?_,?_,?_⟩
-  · chaseₛ [cone₂.function]
+  · balance via [cone₂.function]
   · intro i Xᵢ Aᵢ πᵢ zᵢ Wᵢ αᵢ f g x y t atᵢ hf hg xy xt v tv
     obtain_dep ⟨l,_,_,_,_,_,cmp⟩ := compose atᵢ hg
     have entry := (values i l).mpr ⟨(cone₂.domain i).mpr ⟨g,hg⟩,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,g,atᵢ,hg,cmp⟩
@@ -154,7 +154,7 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
       obtain_dep ⟨_,X₀,A₀,π₀,z₀,W₀,α₀,here,_⟩ := hist.at_l Z (branch.subset i ((cone₂.domain i).mpr ⟨f,hf⟩))
       obtain_dep ⟨_,_,_,_,p,_,_,_,ma,cut,res,rp⟩ := stage here hf
       obtain_dep ⟨_, _, hz, _, _, R, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hist.row_l Z here
-      have j := cone₂.elementary i f z₀ W₀ R hf hz mW.1
+      haveₛ j := cone₂.elementary via [mW.1]
       exact_pack ⟨i,f,a,hf,av,X₀,A₀,π₀,z₀,W₀,α₀,here,
         ((mW.2 a A₀).mp ((j.relation_l I Z hw mW.1 m₂.1 av cut).mpr
           ((m₂.2 v A₂).mpr ⟨t₂ A₂ aN v hv,aN,hv⟩))).2.2⟩
@@ -163,14 +163,14 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     intro d N V P f g cone hf hg
     obtain_dep ⟨p,_,_,_,_,_,comp⟩ := compose first hg
     have hp := (values o p).mpr ⟨hbo,X,A,π,z,W,α,g,first,hg,comp⟩
-    obtain_dep ⟨j,hj⟩ := (cone₁.domain o).mp hbo
+    obtainₛ j from (cone₁.domain o).mp hbo
     have returned : It_return_at_d Z ω o T Q G a₂ A₂ p B :=
       ⟨L₁,D₁,p₁,H₁,V₁,q₁,d₁,N₁,R₁,P₁,σ,branch,sys₁,lim₁,m₁,cone₁,⟨K₁,ep₁⟩,mapσ,project,
         j,hj,factor o p j hp hj,ls₁,wf₁⟩
     obtain_dep ⟨k,map,law⟩ := returned.factor_l Z hw tree.diagram cone hf
     refine ⟨k,map,fun x y t v xy xt tv => ?_⟩
     obtain_dep ⟨u,xu,uv⟩ := (law.2 x v).mp ((comp.2 x v).mpr ⟨t,xt,tv⟩)
-    have jf := cone.elementary o f c₀ X R hf hc mx
+    haveₛ jf := cone.elementary via []
     exact jf.1.1.1.2 x u y xu xy ▸ uv
 
 /-- 根秩层容纳全部坏枝的编号、逐点下降向量及其实际序数秩。 -/
@@ -192,7 +192,7 @@ theoremₛ ic_rank_budget_l (CM : M.Models ZFC) {ω P τ D}
     it_vector_rank_cover_l Z CM hw card.1.1 h
   have τη : M.mem τ η := by balance [v_transitive_l, ZF.v_ordinal_height_l, card.1.1]
   have close := ec_closed_rank_l Z reg τη rW
-  exact ⟨η,W,⟨power,card,rW,reg,wη,τη,close,⟨κ,Pκ,μ,kinf,τκ,powκ,minf,mc,har⟩⟩,dW⟩
+  balance via []
 
 /-- 固定复制历史上的序数下降检验、良基枝与同枝极限因子。 -/
 noncomputable def Ic_rank_analysis_d (ω T Q G H Q' G' o A π α z W η : M.Domain) : Prop :=
@@ -228,8 +228,8 @@ theoremₛ Ic_history_d.rank_descents_l (CM : M.Models ZFC)
       (∀ i j f, It_map_d G' i j f → It_ord_cofinal_d Q' i j f) ∧
       ∀ i c, Rd_entry_d i c Q' → ∃ X R K, Smem_d I c X R ∧ Ic_model_d Z ω ω K X R ∧
         ∀ x, M.mem x X → ∃ a, M.mem a X ∧ It_rank_at_d X x a := by
-  let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨E',L',nice,_⟩ := hist.nice_l Z tree levels ho first
+  let J := I
+  obtain_dep ⟨E',L',nice,_⟩ := fillₛ hist.nice_l via []
   obtain_dep ⟨_, _, hz, _, _, S₀, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hist.row_l Z first
   obtain_dep ⟨o₀,zero,ow⟩ := tree.omega.1.1
   have model i c (hc : Rd_entry_d i c Q') : ∃ X R K, Smem_d J c X R ∧ Ic_model_d Z ω ω K X R ∧
@@ -237,8 +237,8 @@ theoremₛ Ic_history_d.rank_descents_l (CM : M.Models ZFC)
       ∀ a, M.mem a X → M.IsOrdinal a → ∃ U f, M.mem U X ∧ M.mem f X ∧ It_tail_run_d ω a o₀ U f := by
     have hi := (hist.diagram.model_domain i).mpr ⟨c,hc⟩
     obtain_dep ⟨_, _, _, _, u, U, _, _, _, hu, _, _, R, _, _, K, _, _, mU, _, full, _, _, _, _⟩ := hist.at_l Z hi
-    obtain_dep ⟨j,hj⟩ := hist.diagram.map_l Z (tree.diagram.order.root_l Z ho i hi)
-    have em := hist.diagram.elementary o i j z W S₀ u U R hj hz hu mW.1 mU.1
+    obtainₛ j from hist.diagram.map_l Z (tree.diagram.order.root_l Z ho i hi)
+    haveₛ em := hist.diagram.elementary via [mW.1, mU.1]
     have tr := full.source.transitive
     have ranks := it_rank_cover_image_l Z tree.omega reg.isLimitOrdinal rW mW mU tr em
     have tails := it_tail_run_image_l Z tree.omega zero ow reg wη rW mW mU tr em
@@ -249,7 +249,7 @@ theoremₛ Ic_history_d.rank_descents_l (CM : M.Models ZFC)
     obtain_dep ⟨X,R,_,m,work,ranks,_⟩ := model i c hc
     exact_pack ⟨X,R,m,work.source.transitive,work.source.theory,ranks⟩)
   have cofinal := nice.tree.ordinal_cofinal_l Z (fun i c hc => by
-    chaseₛ)
+    balance via [])
   have descents := ordinals.normalize_l CM tree.omega zero ow hist.diagram (fun i c hc => by
     obtain_dep ⟨X,R,_,m,work,_,tail⟩ := model i c hc
     exact_pack ⟨X,R,m,work.source.transitive,work.source.omega_mem,tail⟩) cofinal
@@ -263,7 +263,7 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
     (levels)
     (ho : ∀ x, ¬ M.mem x o) (budget : Ic_rank_budget_d Z ω P τ η W) :
     Ic_rank_analysis_d Z ω T Q G H Q' G' o A π α z W η := by
-  let J := kp_pair_l (ZF.modelsKP Z)
+  let J := I
   obtain_dep ⟨power,pc,rW,reg,wη,_,τclose,κ,Pκ,μ,kinf,τκ,powκ,minf,mc,har⟩ := budget
   have Peq := pc.2.symm Z J
   have size : M.CardinalLessOrEqual J P τ := Peq.elim fun f hf => ⟨f,hf.1⟩
@@ -271,8 +271,8 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
   have tW := v_relation_mem_l J rW reg.isLimitOrdinal ww (F := T) (fun p hp => by
     obtain_dep ⟨i,j,ij⟩ := tree.diagram.order.relation p hp
     have h := tree.diagram.order.bound i j ⟨p,ij,hp⟩
-    exact ⟨i,h.1,j,h.2,ij⟩)
-  obtain_dep ⟨E',L',nice,descents,cofinal,model⟩ := hist.rank_descents_l Z CM tree first levels ho reg wη rW
+    balance [h.1, h.2])
+  obtain_dep ⟨E',L',nice,descents,cofinal,model⟩ := fillₛ hist.rank_descents_l via []
   obtain_dep ⟨_, _, hz, _, _, _, _, _, _, _, _, mW, _, workW, _, _, _, _⟩ := hist.row_l Z first
   obtain_dep ⟨B₀,θ,U,C,vectors⟩ := descents.vectors_l Z CM
   have closed i X A π z W α hi row :=
@@ -290,11 +290,11 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
     subst z₀
     obtain_dep ⟨_,_,S₁,_,_,K,_,_,m₁,_,work,_,_,_,_⟩ := row
     obtain ⟨rfl,rfl⟩ := smdl_unique_l J m₁.1 m.1
-    exact ⟨K,work.source,closed i X₀ A₀ π₀ c W₀ α₀ iw here⟩
+    exact ⟨K,work.source,(fillₛ closed via [])⟩
   have capture i u c X R (iu : Rd_entry_d i u U) (ic : Rd_entry_d i c Q') (m : Smem_d J c X R) :
       ∃ D f, KPair_d M u D f ∧ M.mem f X := by
     obtain_dep ⟨_,src,cl⟩ := node i c X R ic m
-    balance via [vectors.capture_l Z CM hist.diagram ic m src cl power size iu]
+    balance via [(fillₛ vectors.capture_l via [hist.diagram])]
   obtain_dep ⟨γ,γη,γW,oγ,bounds⟩ := vectors.bound_l Z CM hist.diagram tree.omega ho hz mW reg wη rW cofinal
     (fun i c ic => by
       obtain_dep ⟨X,R,_,m,s,ranks⟩ := model i c ic
@@ -313,7 +313,7 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu pu₁
     obtain_dep ⟨dd,sub,f',A',_,_,jf,fn,lt⟩ := vectors.transport_l Z hist.diagram ic jd mx my
       ty.source.transitive src cl power size ij hg iu jv pu pv fX
-    exact ⟨dd,sub,f',A',jf,fn,lt⟩
+    balance via []
   · apply Classical.byContradiction
     intro no
     have branch b : M.mem b B₀ ↔ It_branch_d ω T b :=
@@ -328,7 +328,7 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
       (fun i c ic => by
         obtain_dep ⟨X,R,_,m,_,_⟩ := model i c ic
         obtain_dep ⟨K,s,cl⟩ := node i c X R ic m
-        exact_pack ⟨X,R,K,m,s,cl⟩) bounds
+        balance via []) bounds
     exact it_pnice_no_ordinal_descent_l Z CM nice ho workW.source mW rW
       (fun i c ic => by
         balance via [model]) drop
@@ -352,7 +352,7 @@ theoremₛ It_copyable_d.rank_copy_l (CM)
     (lim : M.IsLimitOrdinal α) (ho : ∀ x, ¬ M.mem x o) :
     Ic_rank_copy_d (ZFC.models_zf_l CM) ω X A π α T Q G E o D := by
   let Z := ZFC.models_zf_l CM
-  let J := kp_pair_l (ZF.modelsKP Z)
+  let J := I
   letₛ P := ⟪𝒫(ω)⟫ with power
   obtain ⟨τ,pc⟩ := ZFC.cardinal_rep_l J CM P
   obtain_dep ⟨B,_,members⟩ := ZF.finite_params_l J Z tree.omega (fun i : Fin 5 => [D,A,α,τ,T].get i)
@@ -364,9 +364,9 @@ theoremₛ It_copyable_d.rank_copy_l (CM)
   have αη := ZF.v_ordinal_height_l Z rW lim.1 (own 2)
   obtain_dep ⟨B',F',bW',fW',read,_⟩ := vr_source_l Z rW reg.isLimitOrdinal αη rank
   have relative : Vr_d W α A := ⟨B',F',bW',fW',fun t _ => read t⟩
-  obtain_dep ⟨z,row⟩ := ic_initial_row_l CM (tree.sources o c (tree.root o ho)) mx ma map wη reg rW (own 1) relative lim
+  obtain_dep ⟨z,row⟩ := fillₛ ic_initial_row_l via [tree.sources o c (tree.root o ho), ma, own 1]
   obtain_dep ⟨L,_,levels,build⟩ := copy
-  obtain_dep ⟨H,Q',G',hist,first⟩ := build o X A π z W α ho row
+  obtain_dep ⟨H,Q',G',hist,first⟩ := fillₛ build via []
   exact_pack ⟨η,W,z,L,H,Q',G',own 0,own 4,αη,reg,rW,hist,first,
     hist.rank_analysis_l Z CM tree first levels ho budget⟩
 

@@ -48,12 +48,12 @@ theoremₛ Ew_motion_d.apply_l (pp : Rd_entry_d p p' L) (qq : Rd_entry_d q q' L)
   have yes : Ew_true_d ω δ ζ' F' qs φ :=
     defined.mono_l fun _ _ ok η env => (sat η).mpr (ok _ _ (env 0) (env 1))
   have low := (ew_shift_iff_l Z hw ob lx base map dd sub inj push target src dst move
-    (φ := φ) (wc_row_delta_l ..) (by simp -implicitDefEqProofs [φ])).mpr yes
+    (φ := φ) (wc_row_delta_l ..) (by closedₛ)).mpr yes
   let ψ := rd_entry0_m (.bound 1 : Term 3) .newest (.bound 2)
   have truth (ρ : Env M 3) : Formula.satisfies ρ ψ ↔ Rd_entry_d (ρ.bound 1) (ρ.bound 0) (ρ.bound 2) :=
     rd_entry0_sat_l Z.1 ..
   have hd : ψ.IsDelta0 := rd_entry0_delta_l ..
-  have hc : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  have hc : ψ.FreeClosed := by closedₛ
   rcases ew_witness_l Z hw ob lx (map.inject.1.input_mem_of_pairMember dd) base src hd hc with
     ⟨T,tr,_,no⟩ | ⟨r,nr,found⟩
   · obtain_dep ⟨e,fe,ok,miss⟩ := Ew_big_d.compatible_l Z base hw low no

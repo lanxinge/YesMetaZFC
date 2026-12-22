@@ -31,7 +31,7 @@ theoremₛ ew_test_columns_l (hw : M.IsOmega ω) (dc : Dc_d I ω) (seq : Fseq_sp
   obtain_dep ⟨x,xx⟩ := has
   obtain_dep ⟨f,inj⟩ := size
   obtain_dep ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xx
-  obtain_dep ⟨A,B,fa,fb,rows⟩ := ew_rows_l Z hw dc seq fam sub fn (fn0_of_function_l k fl) yes
+  obtain_dep ⟨A,B,fa,fb,rows⟩ := fillₛ ew_rows_l via [fn0_of_function_l k fl]
   refine ⟨A,B,fa,fb,fun i a E ia ie => (rows i a E ia ie).1,fun e fe all y yx => ?_⟩
   obtain_dep ⟨i,iw,yi⟩ := inj.1.2.2 y yx
   obtain_dep ⟨a,_,ia⟩ := fa.2.1 i iw
@@ -39,7 +39,7 @@ theoremₛ ew_test_columns_l (hw : M.IsOmega ω) (dc : Dc_d I ω) (seq : Fseq_sp
   obtain_dep ⟨_,v,iv,n,an,hit⟩ := rows i a E ia ie
   obtain rfl := fl.1.2 i y v (back y i yi) iv
   obtain_dep ⟨t,ct⟩ := cp0_exists_l k an fe
-  exact hit e fe t ct (all i a E n t ia ie ct an)
+  balance [hit, all]
 
 variable (hw : M.IsOmega ω) (tn : M.TransitiveSet N) (tw : M.TransitiveSet W)
     (cl : Rd_closed_d N) (wn : M.mem ω N) (emb : Spred_s1_emb_d I N H W H' σ)
@@ -52,16 +52,15 @@ variable (dc : Dc_d I ω) (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π
     (sub : M.MemberSubset π σ)
 include dc seq fam sub
 
-theoremₛ ew_realize_l (size : M.CardinalLessOrEqual I X ω)
-    (yes : ∀ x, M.mem x X → Ew_big_d ω d ζ F (fun e => Rd_entry_d x e R)) :
+theoremₛ ew_realize_l (size yes) :
     ∃ e, Fn0_d ζ d e ∧ ∀ x, M.mem x X → Rd_entry_d x e R := by
   by_cases has : ∃ x, M.mem x X
   · have map := emb.bounded_l k tn tw
-    obtain_dep ⟨A,B,fa,fb,hit,meet⟩ := ew_test_columns_l Z hw dc seq fam sub map.inject.1 size has yes
-    obtain_dep ⟨e,fe,all⟩ := ew_assignment_l Z hw tn tw cl wn emb dz closed lines ne seq fa fb hit
+    obtain_dep ⟨A,B,fa,fb,hit,meet⟩ := fillₛ ew_test_columns_l via [map.inject.1]
+    obtain_dep ⟨e,fe,all⟩ := fillₛ ew_assignment_l via []
     exact ⟨e,fe,meet e fe all⟩
   · obtain_dep ⟨z,zd⟩ := ne
-    obtainₛ e,fn,read := ⟪ζ ↦ z ∈ d⟫ using I via zd
+    obtainₛ e,fn,read := ⟪ζ ↦ z ∈ d⟫ using I
     exact ⟨e,fn0_of_function_l k fn,fun y h => (has ⟨y,h⟩).elim⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

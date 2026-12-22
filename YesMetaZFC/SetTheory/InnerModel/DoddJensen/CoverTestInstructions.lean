@@ -32,7 +32,7 @@ theoremₛ union_l :
     (pr_base_sat_l I k dst t.iso.transitive _ φ (rd_graph_delta_l ..)).trans
       (rd_graph_sat_l k _ .union (.bound 1) (.bound 1) (.bound 1) .newest)
   obtain_dep ⟨v,vu,hv⟩ := (law.closed_l Z).1.exists_l k .union x.inside_l x.inside_l x.inside_l
-  obtain_dep ⟨y,hy⟩ := law.witness_l Z (fun _ => x) σ (fun _ => rfl)
+  obtainₛ y from law.witness_l Z (fun _ => x) σ (fun _ => rfl)
     (φ := pr_base_m φ) (.bounded (.pure (rd_graph_delta_l ..)))
     (pr_base_closed_l φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)) ⟨⟨v,vu⟩,(read _).mpr hv⟩
   have target := (read ⟨y.val,y.inside_l⟩).mp hy
@@ -67,7 +67,7 @@ theoremₛ var_l (var : Ra_tm_var_d k t.U x.val) : x.on_d (Ra_tm_var_d k X) := b
     ((ra_tm_head_sat_l k _ (.bound 2) (.bound 1) .newest).mpr head)
 
 /-- 从目标项码取出同支撑的子项，并在命中表上恢复原指令标号。 -/
-theoremₛ op_l {n : Nat} {a b} (op : Sop_d I n x.val a b) :
+theoremₛ op_l {n} {a b} (op : Sop_d I n x.val a b) :
     ∃ u v : Dj_val_m s, u.val = a ∧ v.val = b ∧ x.three_d u v (Sop_d I n) := by
   obtain_dep ⟨w,z,num,pair,tag⟩ := op
   obtain_dep ⟨_,q,_,eq⟩ := x.unpack_l Z law tag
@@ -75,7 +75,7 @@ theoremₛ op_l {n : Nat} {a b} (op : Sop_d I n x.val a b) :
   obtain_dep ⟨u,v,ua,vb⟩ := q.unpack_l Z law pair
   subst a b
   have test := x.delta₃_l Z u v (P := Sop_d I n) (φ := sop0_m n (.bound 0) (.bound 1) (.bound 2))
-    (sop0_delta_l ..) (by simp -implicitDefEqProofs) (fun ρ => sop0_sat_l k n ρ (.bound 0) (.bound 1) (.bound 2))
+    (sop0_delta_l ..) (by closedₛ) (fun ρ => sop0_sat_l k n ρ (.bound 0) (.bound 1) (.bound 2))
   exact ⟨u,v,rfl,rfl,test.mono_l fun _ ok _ _ _ ix iu iv =>
     (ok _ _ _ ix iu iv).mpr ⟨q.val,z,num,pair,tag⟩⟩
 

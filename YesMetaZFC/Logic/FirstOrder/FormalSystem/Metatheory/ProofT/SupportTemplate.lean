@@ -96,7 +96,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case domain =>
     cases args with | cons relation tail0 =>
     cases tail0
-    change ((relation_coordinate_predicate .domain (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((relation_coordinate_predicate .domain (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons relation VariableSubstitution.empty) =
       (relation_coordinate_predicate .domain relation).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -105,7 +105,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case range =>
     cases args with | cons relation tail0 =>
     cases tail0
-    change ((relation_coordinate_predicate .range (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((relation_coordinate_predicate .range (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons relation VariableSubstitution.empty) =
       (relation_coordinate_predicate .range relation).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -115,7 +115,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
     cases args with | cons left tail0 =>
     cases tail0 with | cons right tail1 =>
     cases tail1
-    change ((cartesian_product_predicate (.fvar .here : SetOpenTerm (List.replicate 2 SetSort.set)) (.fvar (.there .here) : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
+    change ((cartesian_product_predicate (vₘ[.here] : SetOpenTerm (List.replicate 2 SetSort.set)) (vₘ[.there .here] : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons left (VariableSubstitution.cons right VariableSubstitution.empty)) =
       (cartesian_product_predicate left right).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -124,7 +124,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case converse =>
     cases args with | cons relation tail0 =>
     cases tail0
-    change ((relation_converse_predicate (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((relation_converse_predicate (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons relation VariableSubstitution.empty) =
       (relation_converse_predicate relation).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -134,7 +134,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
     cases args with | cons first tail0 =>
     cases tail0 with | cons second tail1 =>
     cases tail1
-    change ((relation_composition_predicate (.fvar .here : SetOpenTerm (List.replicate 2 SetSort.set)) (.fvar (.there .here) : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
+    change ((relation_composition_predicate (vₘ[.here] : SetOpenTerm (List.replicate 2 SetSort.set)) (vₘ[.there .here] : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons first (VariableSubstitution.cons second VariableSubstitution.empty)) =
       (relation_composition_predicate first second).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -143,7 +143,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case identity =>
     cases args with | cons source tail0 =>
     cases tail0
-    change ((identity_predicate (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((identity_predicate (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons source VariableSubstitution.empty) =
       (identity_predicate source).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -153,7 +153,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
     cases args with | cons source tail0 =>
     cases tail0 with | cons target tail1 =>
     cases tail1
-    change ((mapping_collection_predicate (.fvar .here : SetOpenTerm (List.replicate 2 SetSort.set)) (.fvar (.there .here) : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
+    change ((mapping_collection_predicate (vₘ[.here] : SetOpenTerm (List.replicate 2 SetSort.set)) (vₘ[.there .here] : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons source (VariableSubstitution.cons target VariableSubstitution.empty)) =
       (mapping_collection_predicate source target).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -165,7 +165,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
     cases tail1 with | cons targetRelation tail2 =>
     cases tail2 with | cons targetCarrier tail3 =>
     cases tail3
-    change ((index_order_predicate (.fvar .here : SetOpenTerm (List.replicate 4 SetSort.set)) (.fvar (.there .here) : SetOpenTerm (List.replicate 4 SetSort.set)) (.fvar (.there (.there .here)) : SetOpenTerm (List.replicate 4 SetSort.set)) (.fvar (.there (.there (.there .here))) : SetOpenTerm (List.replicate 4 SetSort.set))).separation_open_axiom).substituteFree
+    change ((index_order_predicate (vₘ[.here] : SetOpenTerm (List.replicate 4 SetSort.set)) (vₘ[.there .here] : SetOpenTerm (List.replicate 4 SetSort.set)) (vₘ[.there (.there .here)] : SetOpenTerm (List.replicate 4 SetSort.set)) (vₘ[.there (.there (.there .here))] : SetOpenTerm (List.replicate 4 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons sourceRelation (VariableSubstitution.cons sourceCarrier (VariableSubstitution.cons targetRelation (VariableSubstitution.cons targetCarrier VariableSubstitution.empty)))) =
       (index_order_predicate sourceRelation sourceCarrier targetRelation targetCarrier).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -174,7 +174,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case powerSetBijection =>
     cases args with | cons natural tail0 =>
     cases tail0
-    change ((power_set_bijection_predicate (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((power_set_bijection_predicate (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons natural VariableSubstitution.empty) =
       (power_set_bijection_predicate natural).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -184,7 +184,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
     cases args with | cons left tail0 =>
     cases tail0 with | cons right tail1 =>
     cases tail1
-    change ((symmetric_difference_predicate (.fvar .here : SetOpenTerm (List.replicate 2 SetSort.set)) (.fvar (.there .here) : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
+    change ((symmetric_difference_predicate (vₘ[.here] : SetOpenTerm (List.replicate 2 SetSort.set)) (vₘ[.there .here] : SetOpenTerm (List.replicate 2 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons left (VariableSubstitution.cons right VariableSubstitution.empty)) =
       (symmetric_difference_predicate left right).separation_open_axiom
     rw [separation_open_axiom_substituteFree]
@@ -193,7 +193,7 @@ theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameter
   case inductiveCore =>
     cases args with | cons source tail0 =>
     cases tail0
-    change ((inductive_core_predicate (.fvar .here : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
+    change ((inductive_core_predicate (vₘ[.here] : SetOpenTerm (List.replicate 1 SetSort.set))).separation_open_axiom).substituteFree
       (VariableSubstitution.cons source VariableSubstitution.empty) =
       (inductive_core_predicate source).separation_open_axiom
     rw [separation_open_axiom_substituteFree]

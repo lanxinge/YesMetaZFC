@@ -17,8 +17,8 @@ theoremₛ rs_projection_id_l {D X U G p C K j t}
     (hK : ∀ f g, M.PairMember I f g K ↔ M.mem f G ∧ M.mem g G ∧ Cp0_d D D X t f g)
     (hl : Rp_lift_d I K p p j) : ∀ B A, M.PairMember I B A j ↔ M.mem B C ∧ B = A := by
   have fixed B (hB : M.mem B C) : M.PairMember I B B j := by
-    obtain ⟨f, hf⟩ := (hp.range B).mp hB
-    have hfG := hp.projection.input_mem_of_pairMember hf
+    obtainₛ f from (hp.range B).mp hB
+    chaseₛ [hp.projection] as hfG : M.mem f G
     have hF := hp.functions f hfG
     have hcp : Cp0_d D D X t f f := ⟨hF, fun v hv => by
       chaseₛ⟩
@@ -38,13 +38,13 @@ theoremₛ rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ 
     ∀ B C, M.PairMember I B C j₀₂ ↔ M.mem B C₀ ∧ ∃ A, M.PairMember I B A j₀₁ ∧ M.PairMember I A C j₁₂ := by
   have triangle B (hB : M.mem B C₀) : ∃ A C,
       M.PairMember I B A j₀₁ ∧ M.PairMember I A C j₁₂ ∧ M.PairMember I B C j₀₂ := by
-    obtain ⟨f, hf⟩ := (hp₀.range B).mp hB
-    have hfG := hp₀.projection.input_mem_of_pairMember hf
-    obtain_dep ⟨g, hg, hfg⟩ := hK₀₁.2.2 f hfG
-    obtain_dep ⟨h, hh, hgh⟩ := hK₁₂.2.2 g hg
-    obtain_dep ⟨A, _, hgp⟩ := hp₁.projection.2.2 g hg
-    obtain_dep ⟨C, _, hhp⟩ := hp₂.projection.2.2 h hh
-    have hfh := k₀₂ f h hfG hh (Cp0_d.assoc_l ht hs hu (hp₀.functions f hfG) (k₀₁ f g hfg) (k₁₂ g h hgh))
+    obtainₛ f from (hp₀.range B).mp hB
+    chaseₛ [hp₀.projection] as hfG : M.mem f G₀
+    chaseₛ [hK₀₁] at f as ⟨g, hg, hfg⟩
+    chaseₛ [hK₁₂] at g as ⟨h, hh, hgh⟩
+    chaseₛ [hp₁.projection] at g as ⟨A, _, hgp⟩
+    chaseₛ [hp₂.projection] at h as ⟨C, _, hhp⟩
+    haveₛ hfh := k₀₂ via [Cp0_d.assoc_l ht hs hu (hp₀.functions f hfG) (k₀₁ f g hfg) (k₁₂ g h hgh)]
     exact ⟨A, C, by balance [l₀₁] , by balance [l₁₂] , by balance [l₀₂]⟩
   chaseₛ
 
@@ -59,13 +59,13 @@ theoremₛ rs_projection_constant_l {D E X U V F G p q C N K j i₀ i₁ t}
     ∀ x B A, M.PairMember I x B i₀ → (M.PairMember I B A j ↔ M.PairMember I x A i₁) := by
   intro x B A hxB
   obtain_dep ⟨hx, f, hf, hconst, hfp⟩ := (h₀ x B).mp hxB
-  obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f hf
-  obtain_dep ⟨C, _, hgq⟩ := hq.projection.2.2 g hg
+  chaseₛ [hK] at f as ⟨g, hg, hfg⟩
+  chaseₛ [hq.projection] at g as ⟨C, _, hgq⟩
   have constant : Rs_const_d E x g := fun v hv => by
-    obtain_dep ⟨w, hw, hvw⟩ := ht.2.1 v hv
+    chaseₛ [ht] at v as ⟨w, hw, hvw⟩
     exact ((hk f g hfg).value_l ht (hp.functions f hf) hvw).mpr (hconst w hw)
   have hxC := (h₁ x C).mpr ⟨hx, g, hg, constant, hgq⟩
   have hBC := hl f g B C hfg hfp hgq
-  exact ⟨fun hBA => hj.1.2 B C A hBC hBA ▸ hxC, fun hxA => hi₁.1.2 x C A hxC hxA ▸ hBC⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

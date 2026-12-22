@@ -35,12 +35,12 @@ theoremₛ dj_real_const_graph_l (Z) ..
   let k := ZF.modelsKP Z
   obtain_dep ⟨j, hj, spec⟩ := dj_const_graph_l Z cl hD hU hG h
   let bij := hF.bijection_l k
-  obtainₛ g, hg, read := ⟪F ∘ j⟫ via hj.1, bij.1.1
+  obtainₛ g, hg, read := ⟪F ∘ j⟫
   refine ⟨g, ⟨hg, ?_⟩, ?_⟩
   · chaseₛ
   · intro x y
     refine (read x y).trans (and_congr_right fun hx => exists_congr fun B => ?_)
-    exact and_congr ((spec x B).trans (and_iff_right hx)) Iff.rfl
+    balance [and_congr]
 
 /-- 同一坍塌图把商内的原公式真值变为传递像内的真值。 -/
 theoremₛ wc_collapse_delta_l (Z) {C T c Y F}
@@ -52,8 +52,8 @@ theoremₛ wc_collapse_delta_l (Z) {C T c Y F}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  obtain_dep ⟨q, hq⟩ := src.2.1
-  obtain_dep ⟨y, hy, _⟩ := hF.function.2.1 q hq
+  obtainₛ q from src.2.1
+  chaseₛ [hF.function] at q as ⟨y, hy, _⟩
   obtain_dep ⟨d, S, hdY, read⟩ := smdl_membership_l I Z ⟨y, hy⟩
   have ny : Smem_d I d Y S := ⟨hdY, read⟩
   have iso := smap_of_iso_l I Z hw src hdY (hF.bijection_l k) (fun a b v w ha hb => by
@@ -70,7 +70,7 @@ theoremₛ dj_realized_los_l (Z) {U a X D R c G p C T Y F}
     {n} {φ} (hd hc)
     (f : Fin n → M.Domain) (η) (rep : ∀ i, Dj_real_rep_d p F (f i) (η.bound i)) :
     Formula.satisfies η φ ↔ Dj_holds_d U f φ := by
-  obtain_dep ⟨q, hq⟩ := h.code.2.1
+  obtainₛ q from h.code.2.1
   let ρ : Env (Dj_quotient_l Z h) n :=
     ⟨fun i => ⟨Classical.choose (rep i), (hF.function.bound_l (Classical.choose_spec (rep i)).2).1⟩,
       fun _ => ⟨q, hq⟩⟩
@@ -86,7 +86,7 @@ theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
     (rep : ∀ i, Dj_real_const_d D p F (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨q, hq⟩ := h.code.2.1
+  obtainₛ q from h.code.2.1
   let ξ : Env (rt_model_l X ⟨⟨D, hD⟩⟩) n := ⟨fun i => ⟨ρ.bound i, hx i⟩, fun _ => ⟨D, hD⟩⟩
   let τ : Env (Dj_quotient_l Z h) n :=
     ⟨fun i => ⟨Classical.choose (rep i), (hF.function.bound_l (Classical.choose_spec (rep i)).2).1⟩,
@@ -94,11 +94,11 @@ theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
   obtain_dep ⟨j, _, graph⟩ := dj_const_graph_l Z (ja_value_closed_l K oa hX).1 hD hU hG h.map
   have link i : Rd_entry_d (ξ.bound i).val (τ.bound i).val j :=
     (graph _ _).mpr ⟨hx i, (Classical.choose_spec (rep i)).1⟩
-  have abs := rt_model_delta_l (ja_value_trans_l K hX) ⟨⟨D, hD⟩⟩ hd ξ
+  haveₛ abs := rt_model_delta_l via [ja_value_trans_l K hX, ξ]
   have same : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ξ) φ :=
     Formula.closed_env_l φ hc (funext (fun _ => rfl))
   exact same.trans (abs.symm.trans
-    ((dj_const_delta_l Z oa hX hD hU hG h hr graph hd hc ξ τ link).trans
+    ((fillₛ dj_const_delta_l via [link]).trans
       (wc_collapse_delta_l Z h.code hF hd hc τ η (fun i => (Classical.choose_spec (rep i)).2))))
 
 theoremₛ dj_real_ordinal_l (Z) {U a X D R c G p C T Y F x y}
@@ -115,8 +115,8 @@ theoremₛ dj_real_ordinal_l (Z) {U a X D R c G p C T Y F x y}
 theoremₛ dj_real_rep_exists_l (Z) {D X U G p C T Y F y}
     (h hF) (hy : M.mem y Y) : ∃ f, M.mem f G ∧ Dj_real_rep_d p F f y := by
   obtain_dep ⟨B, hB, hb⟩ := hF.onto y hy
-  obtain_dep ⟨f, hf⟩ := (h.range B).mp hB
-  exact ⟨f, h.projection.input_mem_of_pairMember hf, B, hf, hb⟩
+  obtainₛ f from (h.range B).mp hB
+  exact ⟨f, by chaseₛ [h.projection] , B, hf, hb⟩
 
 theoremₛ dj_real_mem_const_l (Z) {U a X D R c G p C T Y F y B W f}
     (oa hX hD hU hG)
@@ -126,17 +126,17 @@ theoremₛ dj_real_mem_const_l (Z) {U a X D R c G p C T Y F y B W f}
     M.mem y W ↔ Dj_large_d U (fun i => ∃ v, M.mem v B ∧ Rd_entry_d i v f) := by
   obtain_dep ⟨r, hrF, hrY⟩ := rep
   obtain_dep ⟨s, ⟨g, hg, val⟩, hsY⟩ := hw
-  let ρ : Env M 2 := ⟨Fin.cases y (fun _ => W), fun _ => y⟩
+  let ρ := envₛ[y, W]
   let Fg : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
-  let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪x ∈ y⟫
   have hx : Formula.satisfies ρ φ ↔ M.mem y W := Formula.satisfies_mem_iff ..
   have re : ∀ j, Dj_real_rep_d p F (Fg j) (ρ.bound j) := Fin.cases ⟨r, hrF, hrY⟩ (fun _ => ⟨s, hg, hsY⟩)
   have dc : φ.FreeClosed := ⟨rfl, rfl⟩
   refine hx.symm.trans ((dj_realized_los_l Z oa hX hD hU hG h hr hF (.mem _ _) dc Fg ρ re).trans ?_)
-  have fg := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
+  have fg := h.map.functions g (by chaseₛ [h.map.projection])
   apply dj_large_congr_l hU.base
   intro i hi
-  refine ⟨?_, fun ⟨v, hv, h⟩ => ⟨Fin.cases v (fun _ => B), Fin.cases h (fun _ => val i hi), ?_⟩⟩
+  refine ⟨?_, fun ⟨v, hv, h⟩ => ⟨Fin.cases v (fun _ => B), by rowₛ, ?_⟩⟩
   · rintro ⟨e, he, test⟩
     have hgi := he 1
     have eq := fg.2.2 i hi (e 1) (fg.bound_l hgi).2 B (fg.bound_l (val i hi)).2 hgi (val i hi)
@@ -167,7 +167,7 @@ theoremₛ dj_real_cofinal_l (Z) {U a X D R c G p C T Y F}
   refine ⟨B, W, hB, tb, hDB, hW, tw, mark, fun i => ?_⟩
   refine_balance [Iff.mpr, dj_real_mem_const_l, (data i).2]
   refine ⟨D, hU.base.top, fun j hj => ?_⟩
-  obtain_dep ⟨v, _, hv⟩ := ((hG (f i)).mp (data i).1).2.2.1 j hj
+  chaseₛ [((hG (f i)).mp (data i).1).2] at j as ⟨v, _, hv⟩
   exact ⟨v, inside j v i hv, hv⟩
 
 end YesMetaZFC.SetTheory.InnerModel

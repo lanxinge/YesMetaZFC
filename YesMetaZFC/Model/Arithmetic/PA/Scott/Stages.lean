@@ -27,7 +27,7 @@ private theoremₛ realize_m {k} (hS : Scott_d S) {X} (hx : S X)
     (hc : Derives.Consistent (stream_d f) (free := []) [])
     (hp : ∀ {p}, Logic.Arithmetic.PA.theory_m p → stream_d f (base_l.fm p)) :
     ∃ a : Stage S k, Theory.Models a.mdl (stream_d f) := by
-  obtain_dep ⟨r,U,hr,he,hu,_,hd,hc⟩ := scott_stream_m (const_m k) (const_symbol_m k) hS hx f hg hf hc
+  obtain_dep ⟨r,U,hr,he,hu,_,hd,hc⟩ := fillₛ scott_stream_m .. (const_symbol_m k) hS hx f hg hf hc
   obtain_dep ⟨M,hm⟩ := model_m (const_m k) hu
   have H : Theory.Models M (stream_d f) := fun p h => hm p (he h)
   refine ⟨⟨r,hr,M,fun i => ?_,fun p h => (base_l.true_m M p).mp (H _ (hp h))⟩,H⟩
@@ -58,16 +58,16 @@ theoremₛ initial_m (hS) : Nonempty (Stage S 0) := by
   exact ⟨a⟩
 
 /-- 用闭项把位公式的索引和编码数同时实例化。 -/
-noncomputable def bit_sent (p : code_m) {K : Type} (j : K) (i : Nat) : Sentence (lang K) :=
-  (base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))).substituteFree
+noncomputable defₛ bit_sent (p : code_m) {K} (j : K) (i : Nat) : Sentence (lang K) :=
+  (base_l.fm (StdBit.bit_m p vₘ[.here] vₘ[.there .here])).substituteFree
     (subst_of (.cons (base_l.tm (numeral_m i)) (.cons (const_tm j) .nil)))
 
 theoremₛ bit_sent_m {K} (M : Structure.{0,0,0,0} (lang K))
-    (h : Theory.Models (base_l.red M) Logic.Arithmetic.PA.theory_m) (p : code_m) (hp : ∀ i, eval_l p i = 2^i)
-    (j : K) (i : Nat) : (bit_sent p j i).TrueIn M ↔ StdBit.bit_d (A := base_l.red M) (const_val M j) i := by
+    (h : Theory.Models (base_l.red M) Logic.Arithmetic.PA.theory_m) (p) (hp : ∀ i, eval_l p i = 2^i)
+    (j i) : (bit_sent p j i).TrueIn M ↔ StdBit.bit_d (A := base_l.red M) (const_val M j) i := by
   let A := base_l.red M
   let ρ := (Env.empty (M := A)).pushFree (const_val M j) |>.pushFree (Numeral.value_l i)
-  let θ : OpenFormula signature_m [s,s] := StdBit.bit_m p (.fvar .here) (.fvar (.there .here))
+  let θ : OpenFormula signature_m [s,s] := StdBit.bit_m p vₘ[.here] vₘ[.there .here]
   let t : Arguments (lang K) [] [] [s,s] := .cons (base_l.tm (numeral_m i)) (.cons (const_tm j) .nil)
   have e : (Env.empty (M := M)).pullback (Substitution.free_map (subst_of t)) = base_l.env ρ := by
     apply Env.ext
@@ -85,7 +85,7 @@ theoremₛ bit_sent_m {K} (M : Structure.{0,0,0,0} (lang K))
 theoremₛ bit_code_m {K} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.inl i) = arith_m.code i)
     (p j) :
     Rec_d (fun i => fm_code C (bit_sent p j i)) := by
-  let θ : OpenFormula (lang K) [s,s] := base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))
+  let θ : OpenFormula (lang K) [s,s] := base_l.fm (StdBit.bit_m p vₘ[.here] vₘ[.there .here])
   have e (i : Nat) : fm_code C (bit_sent p j i) = trans_at 4
       (node_l (tm_code arith_m (numeral_m (Γ := []) (Δ := []) i))
         (node_l (tm_code C (const_tm (Γ := []) (Δ := []) j)) 0))
@@ -97,22 +97,22 @@ theoremₛ bit_code_m {K} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.i
   simp only [e]
   exact trans_rec (.const_m 4) (Rec_d_node_m numeral_code_rec (.const_m _)) (.const_m _)
 
-noncomputable def new_l (k : Nat) : Fin (k+2) := ⟨k,by omega⟩
-noncomputable def real_l (k : Nat) : Fin (k+2) := ⟨k+1,by omega⟩
-noncomputable def grow_l (k : Nat) := incl_l (Nat.le_add_right k 2)
+noncomputable defₛ new_l (k : Nat) : Fin (k+2) := ⟨k,by omega⟩
+noncomputable defₛ real_l (k) : Fin (k+2) := ⟨k+1,by omega⟩
+noncomputable defₛ grow_l (k) := incl_l (Nat.le_add_right k 2)
 
-noncomputable def wit_l {k : Nat} (w : Formula (fin_l k) [s] []) : Sentence (fin_l (k+2)) :=
+noncomputable defₛ wit_l {k} (w : Formula (fin_l k) [s] []) : Sentence (fin_l (k+2)) :=
   .imp ((grow_l k).fm (.existsE s w)) (((grow_l k).fm w).instantiateTop (const_tm (new_l k)))
 
-noncomputable def signed_l {K : Type} (P : Sentence (lang K)) (b : Bool) : Sentence (lang K) := if b then P else .neg P
+noncomputable defₛ signed_l {K} (P : Sentence (lang K)) (b : Bool) : Sentence (lang K) := if b then P else .neg P
 
-private noncomputable def next_l {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fin_l k) [s] []) (Y : Nat → Bool) :
+private noncomputable defₛ next_l .. (a) (p : code_m) (w) (Y : Nat → Bool) :
     Stream (dom_l (K := Fin (k+2))) := fun i =>
   if i = 0 then some (wit_l w) else if i % 2 = 0 then
     (oracle_l (const_m k) a.code (i/2)).map (grow_l k).fm
   else some (signed_l (bit_sent p (real_l k) (i/2)) (Y (i/2)))
 
-private theoremₛ next_old {k : Nat} (a p) (w : Formula (fin_l k) [s] []) (Y : Nat → Bool)
+private theoremₛ next_old {k : Nat} (a p w Y)
     {q : Sentence (fin_l k)} (hq : q.TrueIn a.mdl) : stream_d (next_l a p w Y) ((grow_l k).fm q) := by
   let i := fm_code (const_m k) q
   have hi : i ≠ 0 := by cases q <;> simp [i,fm_code]; rename_i r _; exact nomatch r
@@ -163,7 +163,7 @@ private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream
   classical
   intro d
   obtain ⟨F⟩ := Derives.finiteTheorySupport d
-  obtain_dep ⟨b,hb⟩ := support_m (next_l a p w Y) F.sentences F.subset
+  obtain_dep ⟨b,hb⟩ := fillₛ support_m .. F.subset
   obtain_dep ⟨r,_,hr⟩ := StdBit.pack_bits_m (fun i => Y i = true) b
   let M := a.mdl
   obtain ⟨v,hv⟩ : ∃ v : M.Carrier s, (.existsE s w : Sentence (fin_l k)).TrueIn M →
@@ -210,7 +210,7 @@ private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream
     obtain_dep ⟨i,hi,e⟩ := hb q hq
     by_cases e₀ : i=0
     · have eq : wit_l w = q := by simpa [next_l,e₀] using e
-      exact eq ▸ witness
+      balance [eq]
     · by_cases eo : i%2=0
       · have z : a.code (i/2) = true := by
           cases u : a.code (i/2) <;> simp_all [next_l,oracle_l]

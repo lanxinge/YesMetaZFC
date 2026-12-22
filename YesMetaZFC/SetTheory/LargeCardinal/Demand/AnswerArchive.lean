@@ -91,7 +91,7 @@ theoremₛ Td_archive_d.finish_round_l
       small cofinal common square (Or.inr rfl) ι issued index b (η.bound 5) (η.bound 10) pair answer keys real
   obtain_dep ⟨y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,increase,history⟩ :=
     td_issued_next_l native ι issued ending hn fn position clock hx
-  obtain_dep ⟨n',hn',idx⟩ := targetNumbers.injection.1.2.2 m' hm'
+  chaseₛ [targetNumbers.injection] at m' as ⟨n',hn',idx⟩
   have step : Yn.SuccessorOf ⟨n',hn'⟩ (ι.bound 19) :=
     targetNumbers.successor_l I hZF.1 native.1 (ι.bound 19) ⟨n',hn'⟩ index idx sm
   have eq := congrArg Subtype.val (step.eq native.1 successor)

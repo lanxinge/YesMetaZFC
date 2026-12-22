@@ -45,7 +45,7 @@ theoremₛ Ew_onto_d.wf_iff_l : Wf_rel_d G₀ R' ↔ Wf_rel_d G R := by
   obtain ⟨zg,yg,test⟩ := (raw.edge _ _).mp zy
   have wy := ((raw.node _).mp zg).left_l Z wz.symm_l base hw test
   have wv := ((raw.node _).mp yg).congr_l Z vy.symm_l base hw wy
-  exact (raw.edge _ _).mpr ⟨(fn.bound_l qw).2,(fn.bound_l av).2,wv⟩
+  chaseₛ [raw.edge]
 
 theoremₛ Ew_onto_d.collapse_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (col : Wc_map_d G R Y J) :
@@ -67,19 +67,19 @@ theoremₛ Ew_onto_d.collapse_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_
       ((and_iff_right (fn.bound_l qv).2).trans (and_iff_right (fn.bound_l pu).2)))).symm
   refine ⟨fun yx => ?_,fun ⟨q,_,qp,qy⟩ => (rel q qy).mpr qp⟩
   obtain_dep ⟨q,qg,qy⟩ := full y yy
-  exact ⟨q,qg,(rel q qy).mp yx,qy⟩
+  balance via []
 
 omit fn in
 /-- 同一传递商上的两张常值图，连同逐点复合等式。 -/
-theoremₛ Ew_onto_d.common_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
+theoremₛ Ew_onto_d.common_l (ob lx)
     (src : Eg_source_d ω d₀ X₀) (ne : ∃ x, M.mem x d₀)
     (map : Ra_delta_map_d k X₀ X π) (dd : Rd_entry_d d₀ d π)
     (old : Ew_raw_d ω d₀ ζ X₀ F₀ G₀ R') (motion : Ew_motion_d ζ ζ d π s G₀ G L)
-    (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J j) (emb : Ra_delta_map_d k X Y j) :
+    (col) (diag : Ew_diag_d d ζ J j) (emb : Ra_delta_map_d k X Y j) :
     ∃ J₀ j₀, Wc_map_d G₀ R' Y J₀ ∧ Cp0_d G₀ G Y L J J₀ ∧
       Ew_diag_d d₀ ζ J₀ j₀ ∧ Cp0_d X₀ X Y π j j₀ := by
   have dx := map.inject.1.output_mem_of_pairMember dd
-  obtain_dep ⟨J₀,low,comp⟩ := onto.collapse_l Z hw base raw motion.1 edge ob lx dx col
+  obtain_dep ⟨J₀,low,comp⟩ := fillₛ onto.collapse_l via [motion.1]
   have fp := fn0_of_function_l k map.inject.1
   have fj := fn0_of_function_l k emb.inject.1
   obtain_dep ⟨j₀,c⟩ := cp0_exists_l k fp fj

@@ -68,15 +68,15 @@ abbrev RelBlock (σ : Signature.{0,0,0}) :=
 namespace RelBlock
 
 /-- 同层共用进入该层前的解释，因而查找一个旧关系只需逐层回退。 -/
-noncomputable def add (I : Interpretation σ τ) (D : RelBlock σ) : Interpretation σ τ :=
+noncomputable defₛ add (I : Interpretation σ τ) (D : RelBlock σ) : Interpretation σ τ :=
   { I with relation := fun r => match D r with
     | some φ => openFormula I φ
     | none => I.relation r }
 
-noncomputable def compile (I : Interpretation σ τ) (ds : List (RelBlock σ)) : Interpretation σ τ :=
+noncomputable defₛ compile (I) (ds : List (RelBlock σ)) : Interpretation σ τ :=
   ds.foldl add I
 
-noncomputable def cover (rc : σ.RelSymbol → Bool) (ds : List (RelBlock σ)) (r : σ.RelSymbol) : Bool :=
+noncomputable defₛ cover (rc : σ.RelSymbol → Bool) (ds) (r : σ.RelSymbol) : Bool :=
   ds.any (fun d => (d r).isSome) || rc r
 
 end RelBlock

@@ -22,7 +22,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 local_alias "o" => (⟨ω,dj_core_ordinal_l Z ω (hw.isOrdinal k)⟩ : D.Domain)
 include hw
 
-theoremₛ dj_elementary_chain_l {V₀ R c H P : M.Domain} (model : Smdl_d I c V₀ R)
+theoremₛ dj_elementary_chain_l {V₀ R c H P} (model : Smdl_d I c V₀ R)
     (gn : M.IsSetFunctionFromTo I H ω P) (inc : Cc_increasing_d I H)
     (elem : ∀ i U, Rd_entry_d i U H → ∃ b T, Ssub_d I c b V₀ R U T ∧ Selem_d I ω c b) :
     ∃ Y L, M.IsRangeOf I L H ∧ M.IsUnionOf Y L ∧ Cc_union_d I H Y ∧
@@ -58,14 +58,14 @@ include inf m
 variable (closed : ∀ y, D.MemberSubset y A → D.mem y V)
 include closed
 
-theoremₛ dj_inner_union_l {X F : M.Domain} (h : Dj_inner_hull_d k ω v.val d.val V.val S.val X)
+theoremₛ dj_inner_union_l {X F} (h : Dj_inner_hull_d k ω v.val d.val V.val S.val X)
     (fn : Fn0_d ω V.val F) :
     ∃ Y H P, (∃ b R, Ssub_d I d.val b V.val S.val Y R ∧ Selem_d I ω d.val b) ∧
       M.MemberSubset X Y ∧ (∀ i f, Rd_entry_d i f F → M.mem f Y) ∧
       M.IsSetFunctionFromTo I H ω P ∧ Cc_increasing_d I H ∧ Cc_union_d I H Y ∧
       ∀ i U, Rd_entry_d i U H → ∃ T, M.mem T Y ∧ Dj_small_d k ω v.val T ∧
         ∀ z, M.mem z T ↔ M.mem z A.val ∧ M.mem z U := by
-  obtain_dep ⟨H,P,gn,inc,elem,⟨n,_,nx⟩,next⟩ := dj_inner_chain_l C hw inf m closed h fn
+  obtain_dep ⟨H,P,gn,inc,elem,⟨n,_,nx⟩,next⟩ := fillₛ dj_inner_chain_l via []
   have im := dj_core_inner_l Z ω
   obtain_dep ⟨Y,_,_,_,read,sub⟩ := dj_elementary_chain_l C hw (image_smem_l e im.inj im.full l k m).1
     gn inc (fun _ U iu => (elem U (gn.output_mem_of_pairMember iu)).2)

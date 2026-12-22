@@ -32,13 +32,13 @@ variable (l : M.Models KP) (o : Rd_sym) in
 private set_predicate Eg_rud_d / eg_rud_m (D T V f g h F) in M using l,l.1,o :=
   ⟪∀ s ∈ D, ∃ w ∈ V, rd_entry0_sat_l(s,w,F) ∧ Eg_rud_at_d(T,f,g,h,w,s)⟫
 
-private theoremₛ eg_rud_delta_l (o : Rd_sym) {l} (D T V f g h F : Term l) :
+private theoremₛ eg_rud_delta_l (o) {l} (D T V f g h F : Term l) :
     (eg_rud_m o D T V f g h F).IsDelta0 :=
   .forallMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (eg_rud_at_delta_l ..)))
 
 include Z in
 private theoremₛ eg_compute_l (src : Eg_source_d ω d X) (nw : M.mem n ω) (sp : Ep_space_d d n D)
-    (o : Rd_sym) (fx : M.mem f X) (gx : M.mem g X) (hx : M.mem h X)
+    (o) (fx : M.mem f X) (gx : M.mem g X) (hx : M.mem h X)
     (ff : Fn0_d D X f) (fg : Fn0_d D X g) (fh : Fn0_d D X h) :
     ∃ T V F, M.mem T X ∧ M.mem V X ∧ M.mem F X ∧ Fn0_d D T f ∧ Fn0_d D T g ∧ Fn0_d D T h ∧
       Fn0_d D V F ∧ Eg_rud_d o D T V f g h F := by
@@ -60,8 +60,7 @@ private theoremₛ eg_compute_l (src : Eg_source_d ω d X) (nw : M.mem n ω) (sp
   let ρ : Env M 4 := ⟨fun i => [T,f,g,h].get i,fun _ => X⟩
   have sat w s : φ.toBinarySchema.denote ρ w s ↔ Eg_rud_at_d o T f g h w s :=
     readₛ eg_rud_at_sat_l k o ..
-  obtain_dep ⟨F,V,Fx,vx,fn,read⟩ := src.collect nw sp tx step φ ρ
-    (Fin.cases tx (Fin.cases fx (Fin.cases gx (Fin.cases hx (fun i => i.elim0))))) (by
+  obtain_dep ⟨F,V,Fx,vx,fn,read⟩ := src.collect nw sp tx step φ ρ (by rowₛ) (by
       intro s sd
       obtain_dep ⟨x,xt,sx⟩ := f₀.2.1 s sd
       obtain_dep ⟨y,yt,sy⟩ := g₀.2.1 s sd
@@ -76,9 +75,9 @@ variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
     (emb : Ra_delta_map_d k X Y j) (crit : Wd_crit_d I X j d d')
 include hw src emb crit
 
-theoremₛ Eg_at_d.rud_l (nw : M.mem n ω) (seed : Fn0_d n d' q)
+theoremₛ Eg_at_d.rud_l (nw) (seed : Fn0_d n d' q)
     (a : Eg_at_d X j d n q x) (b : Eg_at_d X j d n q y) (c : Eg_at_d X j d n q z)
-    {o : Rd_sym} (op : Rd_fun_d o x y z w) : Eg_at_d X j d n q w := by
+    {o} (op : Rd_fun_d o x y z w) : Eg_at_d X j d n q w := by
   obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
   obtain_dep ⟨f,fx,sf,f',ff,qx⟩ := a
   obtain_dep ⟨g,gx,sg,g',gg,qy⟩ := b
@@ -100,8 +99,8 @@ theoremₛ Eg_at_d.rud_l (nw : M.mem n ω) (seed : Fn0_d n d' q)
 
 theoremₛ Eg_span_d.rud_l (cd : M.MemberSubset χ d')
     (a : Eg_span_d ω X j d χ x) (b : Eg_span_d ω X j d χ y) (c : Eg_span_d ω X j d χ z)
-    {o : Rd_sym} (op : Rd_fun_d o x y z w) : Eg_span_d ω X j d χ w := by
+    .. (op) : Eg_span_d ω X j d χ w := by
   obtain_dep ⟨n,q,nw,h,s,t,u⟩ := a.joint_l Z hw src emb crit cd b c
-  exact ⟨n,nw,q,h,s.rud_l Z hw src emb crit nw (h.1.mono_target_l cd) t u op⟩
+  exact ⟨n,nw,q,h,(fillₛ s.rud_l via [h.1.mono_target_l cd])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

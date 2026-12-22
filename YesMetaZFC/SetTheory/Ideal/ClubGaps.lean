@@ -49,7 +49,7 @@ theoremₛ oc_gap_l (Z : M.Models KP) {γ C x} (go : M.IsOrdinal γ)
         fun h => h.elim (fun eq => Or.inr (eq ▸ fun _ => Iff.rfl)) Or.inl⟩)
   by_cases hD : ∃ v, M.mem v D
   · obtain ⟨w,wD⟩ := hD
-    obtainₛ u, hu := ⟪⋃D⟫
+    letₛ u := ⟪⋃D⟫
     have uSub : M.MemberSubset u x := fun v hv => by
       obtain ⟨t,tD,vt⟩ := (hu v).mp hv
       exact ((below t).mp tD).2.elim (fun e => e ▸ vt) (fun tx => xo.transitive t tx v vt)
@@ -121,10 +121,10 @@ theoremₛ oc_gap_restrict_l (Z) {γ β C D x}
       fun v vd vx => bot.2.2 v ((cut v).mp vd).1 vx⟩
   · intro bot
     exact ⟨((cut a).mp bot.1).1,bot.2.1,fun v vc vx => bot.2.2 v ((cut v).mpr ⟨vc,below vx⟩) vx⟩
-  · exact fun first v vd => first v ((cut v).mp vd).1
+  · balance via []
   · intro first v vc
     rcases go.compare_eq_l Z.1 (sub v vc) βγ with e | vβ | βv
     · exact e.symm ▸ xβ
-    · exact first v ((cut v).mpr ⟨vc,vβ⟩)
+    · balance [first]
     · exact (go.mem (sub v vc)).transitive β βv x xβ
 end YesMetaZFC.SetTheory.Ideal

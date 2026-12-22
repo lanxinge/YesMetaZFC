@@ -47,7 +47,7 @@ theoremₛ cl_hvalue_unique_l {κ z B x y : M.Domain}
       (h' : Cl_hread_d κ z L F' B D R' r')
       (marks : ∀ i j, Cl_hmark0_d L F B i j → Cl_hmark0_d L F' B i j) : M.MemberSubset R R' := by
     intro p hp
-    chaseₛ [h.2.2, h.2.2.2, h'.2.2.2]
+    balance via [h.2.2, h.2.2.2, h'.2.2.2]
   have eq : R = R' := Z.1.eq_of_same_members _ _ fun p =>
     ⟨move h h' (fun _ _ => bits.mp) p,move h' h (fun _ _ => bits.mpr) p⟩
   subst R'
@@ -95,10 +95,10 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
   obtainₛ D₀, ds := ⟪i ∈ κ | Cl_hmark0_d(U, G, B, i, i)⟫ via₀ k
   have dEq : e D₀ = D := Z.1.eq_of_same_members _ _ fun i => by
     constructor
-    · chaseₛ [read.2]
+    · balance via [read.2]
     · intro hi
       obtain ⟨j,jk,rfl⟩ := (ef κ i).mp (read.1 i hi)
-      exact mem.mpr ((ds j).mpr ⟨jk,(mark j j).mpr ((read.2.1 (e j) (mem.mpr jk)).mp hi)⟩)
+      balance [mem.mpr, read.2.1]
   subst D
   let σ : Env N 4 := ⟨fun i => [D₀,U,G,B].get i,fun _ => z⟩
   obtainₛ R₀, rs := ⟪p ∈ U | Cl_hrel0_d(D₀, U, G, B, p)⟫ via₀ k
@@ -126,19 +126,19 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
       (mark z r₀).mpr read.2.2.2.2.2.1,fun i hi h => ?_⟩
     exact ei (read.2.2.2.2.2.2 (e i) (mem.mpr hi) ((mark z i).mp h))
   obtain_dep ⟨V₀,f₀,iso₀,eV,ef₀⟩ := cl_collapse_pull_l Z k sep e ei ef iso
-  obtain_dep ⟨a,aV,ra⟩ := iso₀.function.2.1 r₀ rD
+  chaseₛ [iso₀.function] at r₀ as ⟨a,aV,ra⟩
   have ex : e a = x := iso.function.2.2 (e r₀) (mem.mpr rD) (e a) (eV ▸ mem.mpr aV) x
     (iso.function.bound_l rx).2 (ef₀ ▸ (entry ..).mp ra) rx
   have exactTc : Tc_d a V₀ := ⟨iso₀.transitive,aV,fun H h aH =>
     (image_subset_iff_l e ei ef).mp (eV.symm ▸ tc.2.2 (e H) (image_transitive_l e ef h) (ex ▸ mem.mpr aH))⟩
   -- 反转内部坍塌图，以 Ω 作值域界，取得实际遗传大小见证。
   let θ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let τ : Env N 1 := ⟨fun _ => f₀,fun _ => z⟩
   have val b i : θ.toBinarySchema.denote τ b i ↔ Rd_entry_d i b f₀ := readₛ rd_entry0_sat_l k.1 ..
   obtain_dep ⟨p,fn,inv⟩ := co_bounded_graph_l k θ τ (A := V₀) (B := κ) (fun b hb => by
-    chaseₛ [iso₀]) (fun b hb i j hi hj =>
+    balance via [iso₀]) (fun b hb i j hi hj =>
       iso₀.injective i (iso₀.function.bound_l ((val b i).mp hi)).1 j
         (iso₀.function.bound_l ((val b j).mp hj)).1 b hb ((val b i).mp hi) ((val b j).mp hj))
   have inj : N.IsSetInjective (kp_pair_l k) p := fun b c i bi ci => by

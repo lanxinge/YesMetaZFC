@@ -27,7 +27,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Ra_sw_query_d.unique_l {l : M.Models KP} {y}
+theoremₛ Ra_sw_query_d.unique_l {l} {y}
     (v : Ra_sw_query_d l A X L q x) (w : Ra_sw_query_d l A X L q y)
     (wo : M.IsSetCodedWellOrder (kp_pair_l l) L X) : x = y := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,p,h⟩ := v
@@ -36,17 +36,17 @@ theoremₛ Ra_sw_query_d.unique_l {l : M.Models KP} {y}
   exact h.unique_l g wo
 
 /-- 对合法参数，这个全函数精确实现原来的部分选值。 -/
-theoremₛ Ra_sw_flag_d.decode_l {l : M.Models KP} {u a i s y}
+theoremₛ Ra_sw_flag_d.decode_l {l} {u a i s y}
     (flag : Ra_sw_flag_d l A X L G) (tr : M.TransitiveSet X)
     (code : Rd_quad_d q u a i s) (qy : Rd_entry_d q y G) :
     Ra_answer_d X y (Ra_sw_val_d l A X L u a i s) := by
-  have ⟨ux,ax,ix,sx⟩ := code.mem_l tr (flag.1.input_mem_of_pairMember qy)
+  have ⟨ux,ax,ix,sx⟩ := code.mem_l tr (by chaseₛ [flag.1])
   intro z
   refine (flag.2 q y qy z).trans (and_congr_right fun _ => ⟨?_,?_⟩)
   · rintro ⟨_,_,_,_,_,_,_,_,v,h⟩
     obtain ⟨rfl,rfl,rfl,rfl⟩ := code.unique_l v
     exact h
-  · exact fun h => ⟨u,ux,a,ax,i,ix,s,sx,code,h⟩
+  · balance via []
 
 variable (oa : M.IsOrdinal α) (hx : Ja_value_d A α X)
   (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
@@ -72,8 +72,7 @@ theoremₛ ra_sw_flag_l (hw : M.IsOmega ω) (space : M.IsFunctionSpace I E ω X)
     intro q x y _ _ _ v w
     exact v.unique_l w (ra_order_coherence_l K og ord).2.1
   have test := ra_sw_query_test_l Z oa hx og ord hs b rfl rfl
-  obtain_dep ⟨G,defG,fn,read⟩ := ra_idf_answer_l Z (ja_value_trans_l K hx)
-    (ja_value_closed_l K oa hx).1 hs test one
+  obtain_dep ⟨G,defG,fn,read⟩ := fillₛ ra_idf_answer_l via [ja_value_trans_l K hx, (ja_value_closed_l K oa hx).1]
   exact ⟨G,⟨fn,read⟩,defG⟩
 
 end YesMetaZFC.SetTheory.InnerModel

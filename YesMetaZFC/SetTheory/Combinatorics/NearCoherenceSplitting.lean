@@ -20,8 +20,8 @@ private theoremₛ ev_shift_index_l (h : M.Models ZF) {ω p} (hw : M.IsOmega ω)
     intro y A ha
     classical
     by_cases ne : ∃ x, M.mem x A
-    · obtain ⟨x, hx⟩ := ne
-      obtainₛ O, hO := ⟪∅[M]⟫
+    · obtainₛ x from ne
+      letₛ O := ⟪∅[M]⟫
       refine ZF.finite_insert_l I h hw (a := x) (ZF.finite_empty_l I h hw hO) (fun k => ⟨fun hk => Or.inr ?_, ?_⟩)
       · have a := ((sr k y).mp ((ha k).mp hk)).2
         have b := ((sr x y).mp ((ha x).mp hx)).2
@@ -30,10 +30,10 @@ private theoremₛ ev_shift_index_l (h : M.Models ZF) {ω p} (hw : M.IsOmega ω)
       · intro h
         exact h.elim (fun hk => (hO k hk).elim) (fun e => e.symm ▸ hx)
     · exact ZF.finite_empty_l I h hw (fun x hx => ne ⟨x, hx⟩)
-  obtainₛ q, qf, read := ⟪s ∘ p⟫ via pf, sf
+  obtainₛ q, qf, read := ⟪s ∘ p⟫
   exact ⟨q, qf, by balance [ev_finite_to_one_comp_l] , fun x m => (read x m).trans ⟨
     fun ⟨_, n, xn, nm⟩ => ⟨n, xn, ((sr n m).mp nm).2⟩,
-    fun ⟨n, xn, nm⟩ => ⟨pf.input_mem_of_pairMember xn, n, xn, (sr n m).mpr ⟨pf.output_mem_of_pairMember xn, nm⟩⟩⟩⟩
+    fun ⟨n, xn, nm⟩ => ⟨by chaseₛ, n, xn, (sr n m).mpr ⟨by chaseₛ, nm⟩⟩⟩⟩
 
 private theoremₛ ev_noncoherent_separate_l (h) {ω P U V f g} (hw)
     (hP : M.IsPowerSetOf P ω) (hu : Maximal_d ω U) (hv : Maximal_d ω V)
@@ -60,7 +60,7 @@ private set_predicate Ev_window_split_d / ev_window_split_m (ω U V h E) in M us
 
 private theoremₛ ev_window_set_l (h) (ω p D : M.Domain) :
     ∃ E, ∀ x, M.mem x E ↔ M.mem x ω ∧ Ev_window_part_d I p D x := by
-  obtainₛ E, hE := ⟪x ∈ ω | Ev_window_part_d(p, D, x)⟫ using I
+  letₛ E := ⟪x ∈ ω | Ev_window_part_d(p, D, x)⟫ using I
   exact ⟨E, hE⟩
 
 private theoremₛ ev_window_split_l (Z : M.Models ZFC) {ω P U V h₀} (hw hP hu hv) (uf : Ev_free_d I ω U) (vf : Ev_free_d I ω V)
@@ -69,7 +69,7 @@ private theoremₛ ev_window_split_l (Z : M.Models ZFC) {ω P U V h₀} (hw hP h
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  obtain ⟨a, ha⟩ := ev_boundaries_l I Z hw hf
+  obtainₛ a from ev_boundaries_l I Z hw hf
   obtain ⟨p, pf, ft, block⟩ := ev_block_index_l I h hw ha
   obtain ⟨q, qf, qt, shift⟩ := ev_shift_index_l I h hw pf ft
   obtain ⟨A, B, au, bv, same⟩ := ev_noncoherent_separate_l I h hw hP hu hv no pf pf ft ft
@@ -79,8 +79,8 @@ private theoremₛ ev_window_split_l (Z : M.Models ZFC) {ω P U V h₀} (hw hP h
   obtain ⟨D, du, ds, da₂⟩ := hu.1.2.2.2 S A₂ su au₂
   obtain ⟨T, tv, tb, tb₁⟩ := hv.1.2.2.2 B B₁ bv bv₁
   obtain ⟨D', dv, dt, db₂⟩ := hv.1.2.2.2 T B₂ tv bv₂
-  obtain ⟨E, hE⟩ := ev_window_set_l I h ω p D
-  obtain ⟨E', hE'⟩ := ev_window_set_l I h ω p D'
+  obtainₛ E from ev_window_set_l I h ω p D
+  obtainₛ E' from ev_window_set_l I h ω p D'
   have dis : M.IsDisjoint E E' := by
     rintro x ⟨xe, xe'⟩
     obtain ⟨_, k, kd, n, j, kn, xj, rel⟩ := (hE x).mp xe
@@ -99,20 +99,20 @@ private theoremₛ ev_window_split_l (Z : M.Models ZFC) {ω P U V h₀} (hw hP h
       (es : ∀ x, M.mem x E ↔ M.mem x ω ∧ Ev_window_part_d I p D x) :
       ∀ F, Finite_d I ω F → ∃ x, M.mem x X ∧ M.mem x E ∧ ¬ M.mem x F := by
     intro F ff
-    obtainₛ O, hO := ⟪z ∈ F | z ∈ ω⟫
+    letₛ O := ⟪z ∈ F | z ∈ ω⟫
     obtain ⟨n, nw, bound⟩ := (fe_fin_iff_bound_l I h hw (fun x hx => ((hO x).mp hx).2)).mp
       (ZF.finite_subset_l I h ff (fun x hx => ((hO x).mp hx).1))
-    obtainₛ Tail, hTail := ⟪z ∈ ω | z ∉ n⟫
+    letₛ Tail := ⟪z ∈ ω | z ∉ n⟫
     have tp := (maximal_decides_d K hP hp (hw.transitive K n nw) hTail).resolve_left
       (free n ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩)
     obtain ⟨W, wp, cmp⟩ := le
     obtain ⟨R, rp, rd, rw⟩ := hp.1.2.2.2 D W dp wp
     obtain ⟨J, jp, jr, jt⟩ := hp.1.2.2.2 R Tail rp tp
-    obtain ⟨k, hk⟩ := hp.2.1 J jp
+    obtainₛ k from hp.2.1 J jp
     obtain ⟨kw, x, b, kx, kb, xb⟩ := (cmp k).mp (rw k (jr k hk))
     obtain ⟨xx, kx', _⟩ := (nex k x).mp kx
-    obtain ⟨m, _, km⟩ := pf.2.2 k kw
-    obtain ⟨l, _, xl⟩ := pf.2.2 x (xw x xx)
+    chaseₛ [pf] at k as ⟨m, _, km⟩
+    chaseₛ [pf] at x as ⟨l, _, xl⟩
     have adjacent := ev_block_window_l I h hw ha (Or.inl kx') kb xb ((block k m).mp km).2 ((block x l).mp xl).2
     exact ⟨x, xx, (es x).mpr ⟨xw x xx, k, rd k (jr k hk), m, l, km, xl, adjacent⟩, fun xf =>
       ((hTail k).mp (jt k hk)).2 ((o.mem nw).transitive x (bound x ((hO x).mpr ⟨xf, xw x xx⟩)) k kx')⟩
@@ -128,9 +128,9 @@ theoremₛ ev_small_cof_near_l (Z) {ω P N s μ U V A B} (hw hP) (hN : M.IsFunct
   let K := ZF.modelsKP h
   apply Classical.byContradiction
   intro no
-  obtainₛ H, hH := ⟪A ∪ B⟫
+  letₛ H := ⟪A ∪ B⟫
   obtain ⟨D, dn, ds, max⟩ := ev_fin_sup_family_l I Z hw hN
-    (fun f hf => ((hH f).mp hf).elim (da.1 f) (db.1 f)) μi (ZF.infinite_union_two_l I h hw μi as bs hH)
+    (fun f hf => ((hH f).mp hf).elim (da.1 f) (db.1 f)) μi (fillₛ ZF.infinite_union_two_l via [])
   let φ : BinarySchema 3 := {code := closedₛ (ev_window_split_m (𝒞 := 𝒞)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push U |>.push V
@@ -138,11 +138,11 @@ theoremₛ ev_small_cof_near_l (Z) {ω P N s μ U V A B} (hw hP) (hN : M.IsFunct
   obtain ⟨_, a, af, read⟩ := ZFC.collect_choice_l I Z φ ρ D (fun f hf =>
     (ev_window_split_l I Z hw hP hu hv uf vf (fun t ht => no ⟨t, ht⟩) ((hN f).mp (dn f hf))).imp
       fun E he => (sat f E).mpr he)
-  obtainₛ S, hS := ⟪ranₛ(a)⟫
+  letₛ S := ⟪ranₛ(a)⟫
   have fn : M.IsSetFunctionFromTo I a D S := ⟨af.1, af.2.1, fun f hf =>
     (af.2.2 f hf).imp fun E he => ⟨(hS E).mpr ⟨f, he.2⟩, he.2⟩⟩
   have ss := ZF.ordinal_image_bound_l I h μi.1.1 ds fn (fun E he => ((hS E).mp he).imp fun f fe =>
-    ⟨fn.input_mem_of_pairMember fe, fe⟩)
+    ⟨by chaseₛ, fe⟩)
   refine split.2 μ μs ⟨S, fun E he => (hP E).mpr (by
     obtain ⟨f, fe⟩ := (hS E).mp he
     exact ((sat f E).mp (read f E fe)).1), ?_, ss⟩
@@ -151,8 +151,8 @@ theoremₛ ev_small_cof_near_l (Z) {ω P N s μ U V A B} (hw hP) (hN : M.IsFunct
   obtain ⟨f, fa, le⟩ := da.2 t ((hN t).mpr tf)
   obtain ⟨g, gb, le'⟩ := db.2 t ((hN t).mpr tf)
   obtainₛ J, hj := ⟪{f, g}⟫
-  obtainₛ O, hO := ⟪∅[M]⟫
-  obtainₛ F, hF := ⟪{f}⟫
+  letₛ O := ⟪∅[M]⟫
+  letₛ F := ⟪{f}⟫
   have ff := ZF.finite_insert_l I h hw (ZF.finite_empty_l I h hw hO)
     (fun x => (hF x).trans ⟨Or.inr, fun h => h.elim (fun h => (hO x h).elim) id⟩)
   have jf := ZF.finite_insert_l I h hw ff (fun x => (hj x).trans (or_congr (hF x).symm Iff.rfl))
@@ -167,7 +167,7 @@ theoremₛ ev_small_cof_near_l (Z) {ω P N s μ U V A B} (hw hP) (hN : M.IsFunct
     (ev_mod_le_of_eventual_l I h hw hP hu uf fv sup.1 (major f ((hj f).mpr (Or.inl rfl)))) fv.1
   have tv := ev_mod_le_trans_l I h hw hv.1 sup.1 le'
     (ev_mod_le_of_eventual_l I h hw hP hv vf gv sup.1 (major g ((hj g).mpr (Or.inr rfl)))) gv.1
-  obtain ⟨E, es, ue⟩ := fn.2.2 u ud
+  chaseₛ [fn] at u as ⟨E, es, ue⟩
   exact ⟨E, es, ((sat u E).mp (read u E ue)).2 X t xw xi next tu tv⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

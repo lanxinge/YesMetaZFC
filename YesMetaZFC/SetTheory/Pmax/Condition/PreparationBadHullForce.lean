@@ -26,7 +26,7 @@ private theoremₛ co_force_below_l {B R p} (O : Cond_order_d M B R B)
     (names : ∀ t : Term n, Name_d M B (t.eval ρ))
     (sat : Formula.satisfies ξ φ) :
     ∃ r, G r ∧ Below_d M B R B r p ∧ Forces_d M B R B φ ρ r := by
-  obtain_dep ⟨q,qg,qf⟩ := (forcing_closed_truth_l Z O g φ closed ρ ξ val).mpr sat
+  obtain_dep ⟨q,qg,qf⟩ := (fillₛ forcing_closed_truth_l via [val]).mpr sat
   obtain_dep ⟨r,rg,rq,rp⟩ := g.directed q p qg pg
   have hr := g.proper r rg
   exact ⟨r,rg,⟨hr.1,hr.2,rp⟩,(forces_regular_l O Z φ ρ names).1
@@ -57,8 +57,8 @@ private theoremₛ co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
     (co_bad_projection_sat_l (kp_pair_l (ZF.modelsKP ZE)) ZE.1 ξ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr proj
   have val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) := by rowₛ
-  obtain_dep ⟨q,qg,qp,pf⟩ := co_force_below_l CM O g pg co_bad_proj_m closed ρ ξ val names sat
-  let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
+  obtain_dep ⟨q,qg,qp,pf⟩ := fillₛ co_force_below_l via [val]
+  let φ := set! (κ S) ⟪⌜oc_stationary_m⌝ₚ(κ, S)⟫
   have closedS : φ.FreeClosed := oc_stationary_m_freeClosed _ _ rfl rfl
   let ρS : Env M 2 := ⟨Fin.cases c (fun _ => σ),fun _ => c⟩
   let ρB : Env M 2 := ⟨Fin.cases c (fun _ => σ),fun _ => B⟩
@@ -141,8 +141,7 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
   have read : ∀ i, Qval_d M B R B U ((co_bad_row_env_l w k A).bound i) (ξ.bound i) :=
     Fin.cases (av' ω w cw) (Fin.cases (av' κ k ck) (fun _ => vX))
   have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k A) p := by balance via []
-  have sat := (forcing_closed_truth_l Z O gu co_bad_row_body_m co_bad_row_closed_l
-    (co_bad_row_env_l w k A) ξ read).mp ⟨p,pu,bad₀⟩
+  have sat := (fillₛ forcing_closed_truth_l via [co_bad_row_closed_l, read]).mp ⟨p,pu,bad₀⟩
   let ZE := preserves_zf_l O Z gu
   let IE := kp_pair_l (ZF.modelsKP ZE)
   obtain_dep ⟨sub,neg⟩ := (co_bad_row_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp sat
@@ -152,9 +151,9 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
   have keq := check_unique_l M Z.1 (check_ind_l M Z) b κ k' k (bδeq ▸ ck') ck
   obtain_dep ⟨bγ,σ,ebγ,_,bg,nice,σV,vσ⟩ := nT
   have bg' := top_eq ebγ ▸ bg
-  have dc := check_map_change_l OC Z g pγG bg' d dv κ k ck
-  have bsub := (lcoll_on_sub_l (ZF.modelsKP Z)
-    (rγ.isCardinal.1.transitive.memberSubset (rγ.isCardinal.1.transitive θ θγ δ δθ)) early middle).2.2.2.2
+  haveₛ dc := check_map_change_l via [dv, ck]
+  have bsub := (fillₛ lcoll_on_sub_l via
+    [ZF.modelsKP Z, rγ.isCardinal.1.transitive.memberSubset (rγ.isCardinal.1.transitive θ θγ δ δθ)]).2.2.2.2
   have eval t Y (v : Qval_d M B R B U t Y) : Qval_d M C S C G t (j Y) := by
     obtain_dep ⟨Y',v'⟩ := name_value_l (R := S) (z := C) (U := G) (bsub t (qval_name_l v))
     exact (values t Y Y' v v').symm ▸ v'
@@ -170,7 +169,7 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
       (Surface.sp_cons ν (fun _ => σ)))),fun _ => k⟩
     exact (forces_env_l (B := C) (R := S) (z := C) Z.1 co_bad_proj_m co_bad_proj_closed_l
       (co_bad_proj_env_l k μ s ν σ) ρp (fun _ => rfl) r).mp pr
-  · let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
+  · let φ := set! (κ S) ⟪⌜oc_stationary_m⌝ₚ(κ, S)⟫
     let ρs : Env M 2 := ⟨Fin.cases k (fun _ => σ),fun _ => C⟩
     let ρs' : Env M 2 := ⟨Surface.sp_cons k (fun _ => σ),fun _ => C⟩
     exact (forces_env_l (B := C) (R := S) (z := C) Z.1 φ (oc_stationary_m_freeClosed _ _ rfl rfl)

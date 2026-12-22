@@ -41,30 +41,30 @@ structure EqualitySubstitutionRow
   right : Term σ [] free sort
   body : Formula σ [sort] free
 
-noncomputable def equality_substitution_row_left_result
-    {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ equality_substitution_row_left_result
+    {σ} {sort} {free}
     (row : EqualitySubstitutionRow σ sort free) : Formula σ [] free :=
   Formula.instantiateTop row.left row.body
 
-noncomputable def equality_substitution_row_right_result
-    {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) : Formula σ [] free :=
+noncomputable defₛ equality_substitution_row_right_result
+    ..
+    (row) : Formula σ [] free :=
   Formula.instantiateTop row.right row.body
 
-noncomputable def equality_substitution_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ equality_substitution_row_formula_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   intrinsic_equality_substitution_axiom_code_term
     (quote_term row.left : SetOpenTerm [])
     (quote_term row.right : SetOpenTerm [])
     (quote (equality_substitution_row_left_result row) : SetOpenTerm [])
     (quote (equality_substitution_row_right_result row) : SetOpenTerm [])
 
-noncomputable def equality_substitution_row_branch_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ equality_substitution_row_branch_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   equality_substitution_certificate_code_term
     (quote_term row.left : SetOpenTerm [])
     (quote_term row.right : SetOpenTerm [])
@@ -72,16 +72,16 @@ noncomputable def equality_substitution_row_branch_code
     (quote (equality_substitution_row_left_result row) : SetOpenTerm [])
     (quote (equality_substitution_row_right_result row) : SetOpenTerm [])
 
-noncomputable def equality_substitution_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ equality_substitution_row_certificate_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   logical_certificate_code (equality_substitution_row_branch_code row)
 
 theoremₛ intrinsic_zfc_equality_substitution_formula_code_member
-    {σ} [QuotationNumbering σ]
+    .. [QuotationNumbering σ]
     {sort} {free}
-    (row : EqualitySubstitutionRow σ sort free) :
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_substitution_row_formula_code row ∈ₘ
         syntax_formula_code_set_term := by
@@ -101,13 +101,13 @@ theoremₛ intrinsic_zfc_equality_substitution_branch_certificate_member
   · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega 10
   · apply godel_pairing_mem_omega_of_extends
       godel_pairing_core_theory_subset_intrinsic_zfc_theory
-    · exact intrinsic_zfc_quote_term_mem_omega row.left
+    · balance [intrinsic_zfc_quote_term_mem_omega]
     · apply godel_pairing_mem_omega_of_extends
         godel_pairing_core_theory_subset_intrinsic_zfc_theory
-      · exact intrinsic_zfc_quote_term_mem_omega row.right
+      · balance [intrinsic_zfc_quote_term_mem_omega]
       · apply godel_pairing_mem_omega_of_extends
           godel_pairing_core_theory_subset_intrinsic_zfc_theory
-        · exact intrinsic_zfc_quote_formula_mem_omega row.body
+        · balance [intrinsic_zfc_quote_formula_mem_omega]
         · apply godel_pairing_mem_omega_of_extends
             godel_pairing_core_theory_subset_intrinsic_zfc_theory
           · balance [intrinsic_zfc_quote_formula_mem_omega]

@@ -37,7 +37,7 @@ theoremₛ pc_apply_delta_l {n} (T F h c x : Term n) (k : Rd_sym) : (pc_apply_m 
       (.conj (pc_read_delta_l ..) (rd_graph_delta_l ..))))))))))
 
 /-- 六个局部槽依次装入三个子码和三个子值，外层参数为码、高度、历史、集合界。 -/
-noncomputable def pc_apply_s (k : Rd_sym) : Delta0UnarySchema 4 where
+noncomputable defₛ pc_apply_s (k) : Delta0UnarySchema 4 where
   code := closedₛ[pc_apply_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl] pc_apply_m k (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   delta0 := deltaₛ pc_apply_delta_l ..
 
@@ -101,9 +101,9 @@ theoremₛ Pc_trace_d.at_l {step}
   obtain_dep ⟨r, hr, hx⟩ := hx
   obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hx
-  exact ⟨hn, hd, hy, ho, hs⟩
+  balance via []
 
-noncomputable def Pc_rank_d (h c x : M.Domain) : Prop := ∃ T F, Pc_cert_d F T ∧ Pc_at_d F h c x
+noncomputable defₛ Pc_rank_d (h c x : M.Domain) : Prop := ∃ T F, Pc_cert_d F T ∧ Pc_at_d F h c x
 
 noncomputable def pc_rank_s : S1_binary 1 where
   matrix := {
@@ -111,7 +111,7 @@ noncomputable def pc_rank_s : S1_binary 1 where
       (pc_at_m .newest (.bound 4) (.bound 3) (.bound 2)))
     delta0 := deltaₛ .existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..)) }
 
-theoremₛ pc_rank_sat_l (hKP) (ρ : Env M 1) (c x : M.Domain) :
+theoremₛ pc_rank_sat_l (hKP) (ρ : Env M 1) (c x) :
     pc_rank_s.schema.denote ρ c x ↔ Pc_rank_d (ρ.bound 0) c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pc_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -125,7 +125,7 @@ theoremₛ pc_rank_formula_l (hKP) {n} (ρ) (h c x : Term n) :
     Formula.satisfies ρ (pc_rank_m h c x) ↔ Pc_rank_d (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
   rw [pc_rank_m, binary_pred_sat_l, pc_rank_sat_l hKP]
 
-noncomputable def Pc_eval_d (c x : M.Domain) : Prop := ∃ h, Pc_rank_d h c x
+noncomputable defₛ Pc_eval_d (c x) : Prop := ∃ h, Pc_rank_d h c x
 
 noncomputable def pc_eval_s : S1_binary 0 where
   matrix := {

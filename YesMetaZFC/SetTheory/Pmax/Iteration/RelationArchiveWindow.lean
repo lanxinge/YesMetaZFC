@@ -50,9 +50,9 @@ theoremₛ il_bad_window_ranked_real_l
     ⟨zα,empty,root',end',(hist.bad_code_l Z end'.predecessor_mem ij' ab' id' dst').mpr bad'⟩
   have tr := v_transitive_l I rank
   have xV := (src.1.mem_l M tr rV).1
-  have aa := (diag.elementary z i j c X R d Y S ij root id src dst).1.1.input_mem_of_pairMember ab
-  have up := ZF.v_mono_l I Z rank₀ rank₁ (lim₁.1.transitive.memberSubset μθ)
-  have up₀ := ZF.v_mono_l I Z rank rank₁ (lim₁.1.transitive.memberSubset (lim₁.1.transitive μ μθ ν νμ))
+  have aa := (fillₛ diag.elementary via []).1.1.input_mem_of_pairMember ab
+  haveₛ up := ZF.v_mono_l via [Z, lim₁.1.transitive.memberSubset μθ]
+  haveₛ up₀ := ZF.v_mono_l via [Z, lim₁.1.transitive.memberSubset (lim₁.1.transitive μ μθ ν νμ)]
   have vV : ∀ k, M.mem (v k) V₁ := by
     refine Fin.cases (ZF.v_mem_l I Z rank₀ rank₁ μθ) (Fin.cases (up₀ ω wV) (Fin.cases (up₀ L lV) ?_))
     refine Fin.cases (up₀ C cV) (Fin.cases (up₀ α aV) (Fin.cases (up₀ T tV) ?_))
@@ -63,7 +63,7 @@ theoremₛ il_bad_window_ranked_real_l
     refine Fin.cases (up₀ a (tr X xV a aa)) (Fin.cases (up₀ b' bV) (Fin.cases (up₀ f' fV) (Fin.cases (up₀ c rV) ?_)))
     exact fun k : Fin 0 => Fin.elim0 k
   obtain_dep ⟨r,p,B,D₀,R₀,F,o,g,w,s,_,sub,_,iso,op,tuple,check,entries,fix,test,ext,hr⟩ :=
-    il_bad_history_ranked_real_l ZC hw ref.transitive sizeA aA lim₁ rank₁ vV cols
+    (fillₛ il_bad_history_ranked_real_l via [ref.transitive])
   obtain_dep ⟨n,num,_⟩ := hr.number_l kp ord
   obtain_dep ⟨h,anchor,match'⟩ := il_anchor_exists_l kp ref iso sub
   exact_pack ⟨r,D₀,R₀,o,n,h,p,B,F,w,s,test,ext,num,anchor,match',iso,op,tuple,check,entries,sub,
@@ -155,7 +155,7 @@ theoremₛ il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X
   rw [h₄,h₁₇] at end'
   rw [h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈] at hist
   obtain_dep ⟨hist,_,j,_,b,_,Y,_,S,_,edge,ab,ib,dst,down⟩ := hist
-  obtain_dep ⟨diag,lin,steps,lim⟩ := hist.read_l Z₀ hw root src kx prod ops codes
+  obtain_dep ⟨diag,lin,steps,lim⟩ := fillₛ hist.read_l via []
   exact_pack ⟨w 5,w 6,w 7,w 11,b,Y,S,j,w 19,w 20,diag,lin,zα,empty,root,steps,lim,end',
     it_map0_iff_l.mp edge,ib,(smdl0_iff_l kp₀).mp dst,ab,down⟩
 
@@ -189,7 +189,7 @@ theoremₛ il_bad_window_archive_iff_l
     have countA : M.IsSetInjectionFromTo I g A ω := ⟨fromA.1.1.mono_target_l I dw,fromA.1.2⟩
     have sizeA : M.CardinalLessOrEqual I A ω := ⟨g,countA⟩
     have size {B} (h : M.MemberSubset B A) : M.CardinalLessOrEqual I B ω := by
-      obtainₛ l, inc := ⟪B ↪ A⟫ using I via h
+      obtainₛ l, inc := ⟪B ↪ A⟫ using I
       balance [ZF.exists_compositionInjection Z]
     exact il_bad_window_param_archive_l ZC hw diag linear zα empty root src κX JX kx th un steps limits
       (size (ref.transitive α αA)) (size (ref.transitive X xA)) prod ops codes end' ij ib dst ay bad

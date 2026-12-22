@@ -46,7 +46,7 @@ theoremₛ Bh_badset_d.rank_l (hZF) {ω κ K U E A ℓ V}
     (bad : Bh_badset_d I ω κ K U E A) (limit : M.IsLimitOrdinal ℓ) (rank : V_d I ℓ V)
     (hU : M.mem U V) : M.mem A V := by
   obtainₛ P, power := ⟪𝒫(U)⟫
-  exact v_subset_mem_l I rank (v_power_mem_l I rank limit hU power)
+  exact v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun Z hZ => (power Z).mpr (((bad Z).mp hZ).1.subset_l I))
 
 end YesMetaZFC.SetTheory.Stationary

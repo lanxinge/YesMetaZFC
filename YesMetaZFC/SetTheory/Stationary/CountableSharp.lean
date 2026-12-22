@@ -58,14 +58,14 @@ theoremₛ cr_sharp_name_l {P R b W} (names : ∀ τ, M.mem τ W → Name_d M P 
           E.mem x D ↔ (∃ s, M.mem s W ∧ Qval_d M P R b G s x) ∧
             Cr_sharp_d (preserves_zf_l O z gen) ω' A' δ' x := by
   let σ : Env M 3 := ⟨fun i => [ω,A,δ].get i, fun _ => ω⟩
-  let φ : UnarySchema 3 := { code := closedₛ cr_sharp_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ set! (t ω A δ) ⟪⌜cr_sharp_m⌝ₚ(ω, A, δ, t)⟫ }
   let ρ := ((σ.push P).push R).push b
   let v : Fin 4 → Term 8 := Fin.cases (.bound 1) (fun i => .bound ⟨i.val+5,by omega⟩)
   let ψ : BinarySchema 6 := {
-    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] force_at_m φ.code.erase v (.bound 4) (.bound 3) (.bound 2) .newest }
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (by rowₛ) rfl rfl rfl rfl] force_at_m φ.code.erase v (.bound 4) (.bound 3) (.bound 2) .newest }
   have read s p : ψ.denote ρ s p ↔ Forces_d M P R b φ.code.erase (σ.push s) p := by
     have he : (⟨fun i => (v i).eval ((ρ.push s).push p),((ρ.push s).push p).free⟩ : Env M 4) = σ.push s :=
-      congrArg (fun a => (⟨a,σ.free⟩ : Env M 4)) (funext (Fin.cases rfl (fun _ => rfl)))
+      congrArg (fun a => (⟨a,σ.free⟩ : Env M 4)) (by rowₛ)
     simp only [ψ,schema_eval,force_at_sat_l,he]
     rfl
   obtain_dep ⟨τ,nt,marks,entries⟩ := name_comp_l M z ψ ρ P W names
@@ -76,7 +76,7 @@ theoremₛ cr_sharp_name_l {P R b W} (names : ∀ τ, M.mem τ W → Name_d M P 
   have env : Env_val_d z σ η := by
     intro t
     cases t with
-    | bound i => exact Fin.cases wv (Fin.cases av (Fin.cases dv (fun j => Fin.elim0 j))) i
+    | bound i => revert i; rowₛ
     | free _ => exact wv
   have sat y : φ.denote η y ↔ Cr_sharp_d (preserves_zf_l O z gen) ω' A' δ' y := readₛ cr_sharp_sat_l _ _ _ _ _ _
   constructor
@@ -92,7 +92,7 @@ theoremₛ cr_sharp_name_l {P R b W} (names : ∀ τ, M.mem τ W → Name_d M P 
     exact (qval_mem_l O z gen vD).mpr ⟨s,p,(entries s p).mpr ⟨hs,(gen.proper p hp).1,(read s p).mpr ep⟩,hp,sx⟩
 
 /-- 短层上的实际证书，所有域、码、蓝图集合和 club 枚举均在同一个背景中。 -/
-noncomputable def Cr_sharp_at_d (ω A δ D H g : M.Domain) : Prop :=
+noncomputable defₛ Cr_sharp_at_d (ω A δ D H g : M.Domain) : Prop :=
   ∃ S X c R J,
     M.IsOmega ω ∧ M.mem ω δ ∧ Tc_d A S ∧
     (∀ x, M.mem x A → Fn0_d ω ω x) ∧ (∃ x, M.mem x A) ∧
@@ -100,7 +100,7 @@ noncomputable def Cr_sharp_at_d (ω A δ D H g : M.Domain) : Prop :=
     Oc_club_d δ H ∧ M.IsSetFunctionFromTo I g δ H ∧ M.IsIncreasingOrdinalSequence I g δ ∧
     Bp_set_d I ω c X A A H J D ∧ Mc_indiscernible_d I ω c X A A H
 
-noncomputable def Cr_sharp_club_d (ω A δ D : M.Domain) : Prop := ∃ H g, Cr_sharp_at_d z ω A δ D H g
+noncomputable defₛ Cr_sharp_club_d (ω A δ D) : Prop := ∃ H g, Cr_sharp_at_d z ω A δ D H g
 
 /-- 完整短层证书在每个码上读取同一个实际蓝图，包含任务域外的码。 -/
 theoremₛ Cr_sharp_club_d.read_l {ω A δ D} (h : Cr_sharp_club_d z ω A δ D)
@@ -129,7 +129,7 @@ theoremₛ Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
   let K := kp_pair_l kN
   obtain_dep ⟨S,X,c,R,J,hw,above,tc,funA,neA,lev,src,tasks,club,en,inc,bp,ind⟩ := h
   have em {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
-  have hwN := image_omega_kp_l e ei ef z kN hw
+  haveₛ hwN := image_omega_kp_l via []
   have od := inc.1.1.1
   obtain_dep ⟨C,Q,S',P,T,J',A',F,family⟩ := mc_family_exists_l z hw δ c X A A
   have eq := tasks.unique_l z.1 (show Cr_task_domain_d I ω A J' from
@@ -142,7 +142,7 @@ theoremₛ Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
   have ⟨bpN,indN⟩ := bp_full_image_l z zN e ei ef hw hwN src.1 hB hu od club.1.1 ht family bp ind en inc
     (od.transitive ω above)
   have clubN : Oc_club_d (e δ) (e H) := by
-    let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => H),fun _ => δ⟩
+    let ρ := envₛ[δ, H]
     transferₛ from club via e
   have tasksN : Cr_task_domain_d K (e ω) (e A) (e J) :=
     ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hwN family.codes,by balance [image_fseq_l, family.params] ,
@@ -151,7 +151,7 @@ theoremₛ Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     obtain ⟨y,hy,rfl⟩ := (ef A x).mp hx
     transferₛ from (funA y hy) via e using [zN.1]
   exact_pack ⟨e S,e X,e c,e R,e J,hwN,em.mpr above,
-    real_tc_image_l kp zN.1 e ei ef (hw.transitive kp) funA neA tc,rN,
+    (fillₛ real_tc_image_l via [zN.1, hw.transitive kp]),rN,
     neA.elim (fun x hx => ⟨e x,em.mpr hx⟩),ja_value_image_l e ei ef lev,by balance [image_smem_l] ,tasksN,clubN,
     image_function_l e ei ef en,(bp_inc_image_l z zN e ei ef en od (fun x hx => od.mem (club.1.1 x hx))).mp inc,bpN,indN⟩
 
@@ -180,17 +180,17 @@ theoremₛ cr_sharp_reflect_l (zN e ei ef)
   let K := kp_pair_l kN
   have em {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I z A
-  have sEq := tc_unique_l zN.1 (real_tc_image_l kp zN.1 e ei ef (hw.transitive kp) reals ne tc) tc'
+  have sEq := tc_unique_l zN.1 (fillₛ real_tc_image_l via [zN.1, hw.transitive kp]) tc'
   subst S'
   obtain_dep ⟨X,lev⟩ := ja_value_exists_l S (ZF.models_kpi_l z) δ
-  have xEq := ja_value_unique_l (e S) (ZF.models_kpi_l zN) (ja_value_image_l e ei ef lev) lev'
+  haveₛ xEq := ja_value_unique_l .. (ZF.models_kpi_l zN) (ja_value_image_l e ei ef lev) lev'
   subst X'
   let kpi := ZF.models_kpi_l z
   have uX := ja_seed_l S kpi lev A tc.2.1
   have AX : M.MemberSubset A X := fun x hx => ja_seed_l S kpi lev x (tc.1 A tc.2.1 _ hx)
   obtain_dep ⟨c,R,left,mem⟩ := smdl_membership_l I z ⟨A,uX⟩
   let src : Smem_d I c X R := ⟨left,mem⟩
-  obtain_dep ⟨ce,re⟩ := smem_unique_l K zN.1 (image_smem_l e ei ef kp kN src) src'
+  obtain_dep ⟨ce,re⟩ := smem_unique_l K zN.1 (fillₛ image_smem_l via []) src'
   subst c' R'
   obtain_dep ⟨C,Q,S₀,P,T,J,L,F,family⟩ := mc_family_exists_l z hw δ c X A A
   have tN : Cr_task_domain_d K (e ω) (e A) (e J) :=
@@ -199,7 +199,7 @@ theoremₛ cr_sharp_reflect_l (zN e ei ef)
   have eq := tN.unique_l zN.1 tasks'
   subst J'
   have club : Oc_club_d δ H := by
-    let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => H),fun _ => δ⟩
+    let ρ := envₛ[δ, H]
     transferₛ from club' via e
   have en : M.IsSetFunctionFromTo I g δ H := by
     let ρ : Env M 3 := ⟨fun i => [δ,H,g].get i,fun _ => δ⟩
@@ -220,8 +220,8 @@ theoremₛ cr_sharp_reflect_l (zN e ei ef)
       (fn0_function_l kp hp) ((fn0_function_l kp h).mono_target_l I HX) ha
     exact (eval hs).trans ((ind' (e a) (e l) (e F) (e r) (e n) (e m) (e p) (e s) (e t) codeN
       (em.mpr hn) (em.mpr hm) (fn hp) (fn hs) (fn ht)
-      ((bp_inc_image_l z zN e ei ef (fn0_function_l kp hs) no oH).mp si)
-      ((bp_inc_image_l z zN e ei ef (fn0_function_l kp ht) no oH).mp ti)).trans (eval ht).symm)
+      ((fillₛ bp_inc_image_l via [fn0_function_l kp hs]).mp si)
+      ((fillₛ bp_inc_image_l via [fn0_function_l kp ht]).mp ti)).trans (eval ht).symm)
   obtain_dep ⟨D,bp⟩ := bp_exists_l I z ω c X A A H J
   have copied := (bp_full_image_l z zN e ei ef hw hw' src.1 AX uX ord club.1.1 HX family bp ind en inc
     (ord.transitive ω above)).1
@@ -250,7 +250,7 @@ theoremₛ Cr_sharp_at_d.in_transitive_l {T ω A δ D H g : M.Domain}
   obtain_dep ⟨d,cert,eq⟩ := cr_sharp_reflect_l zt z e (fun _ _ h => Subtype.ext h) ef
     (ω := w) (A := a) (δ := δ₀) (H := ⟨H,ht⟩) (g := ⟨g,gt⟩) (rt_omega_l tr nt z.1 w hw) hw above
     (rt_ordinal_l tr nt δ₀ inc.1.1.1) fn ne₀ tc lev src tasks club en inc bp ind
-  exact ⟨d,eq,cert⟩
+  balance via []
 
 /-- 正则性只在共同传递模型中使用。外层只负责读取已经比较相等的两个实际集合。 -/
 theoremₛ cr_sharp_compare_transitive_l {T ω A δ B D H g H' g' : M.Domain}
@@ -259,8 +259,8 @@ theoremₛ cr_sharp_compare_transitive_l {T ω A δ B D H g H' g' : M.Domain}
     (left : Cr_sharp_at_d z ω A δ B H g) (right : Cr_sharp_at_d z ω A δ D H' g')
     (ht gt) (ht' : M.mem H' T) (gt' : M.mem g' T) :
     B = D := by
-  obtain_dep ⟨b,bB,bcert⟩ := Cr_sharp_at_d.in_transitive_l z left tr zt wt at₀ dt ht gt
-  obtain_dep ⟨d,dD,dcert⟩ := Cr_sharp_at_d.in_transitive_l z right tr zt wt at₀ dt ht' gt'
+  obtain_dep ⟨b,bB,bcert⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [left, zt]
+  obtain_dep ⟨d,dD,dcert⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [right, zt]
   have eq := Cr_sharp_club_d.eq_l zt reg ⟨_,_,bcert⟩ ⟨_,_,dcert⟩
   exact bB.symm.trans ((congrArg Subtype.val eq).trans dD)
 
@@ -274,8 +274,8 @@ theoremₛ cr_sharp_compare_images_l {P : Structure.{w}} (zN) (zP : P.Models ZF)
     (hw : i ω = j ω') (hA : i A = j A') (hδ : i δ = j δ')
     (reg : P.IsRegularCardinal (kp_pair_l (ZF.modelsKP zP)) (i δ))
     (left : Cr_sharp_club_d z ω A δ D) (right : Cr_sharp_club_d zN ω' A' δ' D') : i D = j D' := by
-  have l := Cr_sharp_club_d.image_l z zP i ii fi left
-  have r := Cr_sharp_club_d.image_l zN zP j ji fj right
+  haveₛ l := Cr_sharp_club_d.image_l via [ii]
+  haveₛ r := Cr_sharp_club_d.image_l via [ji]
   exact Cr_sharp_club_d.eq_l zP reg l (hw.symm ▸ hA.symm ▸ hδ.symm ▸ r)
 
 /-- 已有低秩任务名池与两侧真实短层时，把地面分离名字在共同模型内求值，再比较两份蓝图。
@@ -319,11 +319,11 @@ theoremₛ cr_sharp_transport_compare_l {F : Structure.{w}} (zN : N.Models ZF) (
   have eq : D = d := Z.1.eq_of_same_members D d (fun x => (readD x).trans
     ⟨fun h => (readH x).mp h.2,fun h => ⟨covers x h,(readH x).mpr h⟩⟩)
   have τd := eq ▸ τD
-  obtain_dep ⟨S,SV,τS,supp⟩ := np_small_support_l z rank lim τV τN
+  obtain_dep ⟨S,SV,τS,supp⟩ := fillₛ np_small_support_l via []
   obtain_dep ⟨_,_,_,_,_,_,_,mem⟩ := nv_generic_in_transitive_l z zF order gen i ii fi j fj supp τS hits hH tr HT
     (fixed S SV) native (acc.inv τV) τd
-  have lcert := Cr_sharp_at_d.image_l zN zF l li fl left
-  have rcert := Cr_sharp_at_d.image_l Z zF j ji fj right
+  haveₛ lcert := Cr_sharp_at_d.image_l via [li]
+  haveₛ rcert := Cr_sharp_at_d.image_l via [ji]
   have cmp := cr_sharp_compare_transitive_l zF tr native wT aT δT reg lcert
     (hw.symm ▸ hA.symm ▸ hδ.symm ▸ rcert) H₀T g₀T H₁T g₁T
   balance via []

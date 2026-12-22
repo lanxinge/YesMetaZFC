@@ -56,7 +56,7 @@ theoremₛ It_tree_d.incoming_l (P : M.Domain) (ja : M.mem j α) (succ : M.Succe
     intro y yj
     obtain_dep ⟨U,fn⟩ := graph.family_l Z
     have yw := (ep_at_read_l fn je mw.1.1).mp yj
-    have next := graph.elementary _ _ _ _ _ _ _ _ _ ij ic je mv.1 mw.1
+    haveₛ next := graph.elementary via [mv.1, mw.1]
     have src : M.mem y V := by
       obtain ⟨_,rfl,rfl,_⟩ := pad
       obtain rfl := graph.model_function.2 _ _ _ ic xb
@@ -71,6 +71,6 @@ theoremₛ It_tree_d.incoming_l (P : M.Domain) (ja : M.mem j α) (succ : M.Succe
       obtain_dep ⟨d,L,F,_,_,_,_,hp,_⟩ := active
       exact ⟨d,L,F,hp⟩
     obtain_dep ⟨d,L,F,hp⟩ := pay
-    exact .inr ⟨i,V,D,W,E,h,d,L,F,p,xp,hp,pred,src,dst,ij,active.edge_l CM owner parent mu mv mw tw hp⟩
+    exact .inr ⟨i,V,D,W,E,h,d,L,F,p,xp,hp,pred,src,dst,ij,(fillₛ active.edge_l via [])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

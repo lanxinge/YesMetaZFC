@@ -8,30 +8,30 @@ local_alias "s" => sort_m.num
 variable {F : Type} {d : F → List sort_m} {C : Symbols F} (h : SymbolRec C d)
 local_alias "σ" => sig_m d
 
-noncomputable def parse_p (q b f a n : Prog) : Prog :=
+noncomputable defₛ parse_p (q b f a n : Prog) : Prog :=
   .bin (fun z => decode_l h (fst_l z+1) (snd_l z))
     (decode_rec h ((Rec_d.prim_m .left).add_m (.const_m 1)) (.prim_m .right)) n (state_p q b f a n)
 
-private noncomputable def change_p (m a n : Prog) : Prog :=
+private noncomputable defₛ change_p (m a n : Prog) : Prog :=
   (m.pair (a.pair n)).app _ (trans_rec (.prim_m .left) (Rec_d.prim_m (primitive_l.fst_m .right))
     (.prim_m (primitive_l.snd_m .right)))
 
-@[simp] theoremₛ parse_val (r : Nat → Nat) (e : Nat) (q b f a n : Prog) :
+@[simp] theoremₛ parse_val (r : Nat → Nat) (e : Nat) (q b f a n) :
     (parse_p h q b f a n).value r e =
       decode_l h (n.value r e+1) (state_l (q.value r e) (b.value r e) (f.value r e) (a.value r e) (n.value r e)) := by
   simp [parse_p,Prog.value]
 
-@[simp] private theoremₛ change_val (r e) (m a n : Prog) :
+@[simp] private theoremₛ change_val (r e m a n) :
     (change_p m a n).value r e = trans_at (m.value r e) (a.value r e) (n.value r e) := by
   simp [change_p]
 
-private noncomputable def bi (i : Nat) (p q : Prog) : Prog := node (lit i) (p.pair q)
-private noncomputable def imp (p q : Prog) : Prog := bi 6 p q
+private noncomputable defₛ bi (i : Nat) (p q : Prog) : Prog := node (lit i) (p.pair q)
+private noncomputable defₛ imp (p q) : Prog := bi 6 p q
 private noncomputable def bot : Prog := node (lit 0) (lit 0)
-private noncomputable def neg (p : Prog) : Prog := node (lit 3) p
-private noncomputable def close_p (i : Nat) (p : Prog) : Prog := node (lit i) (change_p (lit 2) (lit 0) p)
+private noncomputable defₛ neg (p) : Prog := node (lit 3) p
+private noncomputable defₛ close_p (i p) : Prog := node (lit i) (change_p (lit 2) (lit 0) p)
 private noncomputable def inst_p (p t : Prog) : Prog := change_p (lit 3) t p
-private noncomputable def weak_p (p : Prog) : Prog := change_p (lit 1) (lit 0) p
+private noncomputable defₛ weak_p (p) : Prog := change_p (lit 1) (lit 0) p
 
 private noncomputable def logical_p : Prog :=
   let x := var 0
@@ -78,7 +78,7 @@ private noncomputable def logical_p : Prog :=
       imp (bi 2 t r) (imp (inst_p q t) (inst_p q r)))),
     (t p).opt1 (fun p => bi 2 p p)]) (lit 0)
 
-noncomputable def logic_l (f n : Nat) : Nat := (logical_p h).compute 1 (pair_l f n)
+noncomputable defₛ logic_l (f n : Nat) : Nat := (logical_p h).compute 1 (pair_l f n)
 
 theoremₛ logic_rec {f n} (hf : Rec_d f) (hn : Rec_d n) :
     Rec_d (fun z => logic_l h (f z) (n z)) := (logical_p h).compute_rec (.const_m 1) (hf.pair_m hn)
@@ -87,7 +87,7 @@ private theoremₛ abs_imp {Δ : List sort_m} (p q : Formula σ [] (s::Δ)) :
     trans_at 2 0 (node_l 6 (pair_l (fm_code C p) (fm_code C q))) = fm_code C (Formula.imp p q).abstractFreeTop :=
   trans_abs_m C (.imp p q)
 
-theoremₛ logic_eq_m (Δ : List sort_m) (n : Nat) :
+theoremₛ logic_eq_m (Δ : List sort_m) (n) :
     logic_l h Δ.length n = opt_l (fun p : Logical d Δ => fm_code C p.1) (logical_at C Δ n) := by
   have f₀ (i : Nat) : decode_l h (i+1) (state_l 2 0 Δ.length 0 i) = opt_l (fm_code C) (fm_at (d := d) C [] Δ i) :=
     (decode_eq_m h (i+1)).2.2 [] Δ i
@@ -139,7 +139,7 @@ theoremₛ logic_eq_m (Δ : List sort_m) (n : Nat) :
     | j+27 => simp [logical_p,logical_at,Prog.value,zn,et,opt_l]
 
 /-- 标签沿用 `proof_read`，依次检查逻辑公理、理论公理、分离、全称化、加强和代入。 -/
-private noncomputable def proof_p {ax : Nat → Nat} (ha : Rec_d ax) : Prog :=
+private noncomputable defₛ proof_p {ax} (ha : Rec_d ax) : Prog :=
   let x := var 0
   let a := x.left
   let f := x.right.left
@@ -161,17 +161,17 @@ private noncomputable def proof_p {ax : Nat → Nat} (ha : Rec_d ax) : Prog :=
     (parse_p h (lit 1) c f p.left p.right.left).opt2 (read p.left p.right.right)
       (fun ts φ => change_p (lit 4) ts φ)]) c
 
-noncomputable def proof_l {ax : Nat → Nat} (ha : Rec_d ax) (a f k n : Nat) : Nat :=
+noncomputable defₛ proof_l .. (ha) (a f k n : Nat) : Nat :=
   (proof_p h ha).compute k (pair_l a (pair_l f n))
 
-theoremₛ proof_rec {ax a f k n} (ha : Rec_d ax) (hm : Rec_d a) (hf)
+theoremₛ proof_rec {ax a f k n} (ha) (hm : Rec_d a) (hf)
     (hk : Rec_d k) (hn) : Rec_d (fun z => proof_l h ha (a z) (f z) (k z) (n z)) :=
   (proof_p h ha).compute_rec hk (hm.pair_m (hf.pair_m hn))
 
 /-- 当公理地址的返回码一致时，整个证明检查逐步保持一致。 -/
-theoremₛ proof_eq_m {T} (ax : Axioms T) {f} (hf) (a : Nat)
+theoremₛ proof_eq_m {T} (ax : Axioms T) {f} (hf a)
     (ha : ∀ i, f (pair_l a i) = opt_l (fun p : {p : Sentence σ // T p} => fm_code C p.val) (ax i))
-    (k : Nat) : ∀ Δ n,
+    (k) : ∀ Δ n,
     proof_l h hf a Δ.length k n = opt_l (fun p : Checked T Δ => fm_code C p.1) (proof_read C ax Δ k n) := by
   induction k with
   | zero => intro _ _; rfl

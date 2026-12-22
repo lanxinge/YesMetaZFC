@@ -26,11 +26,11 @@ theoremₛ Il_real_rank0_d.wf_l (kp : M.Models KP) {D R β F : M.Domain}
   intro A sub ne
   obtainₛ U, read := ⟪a ∈ β | ∃ x ∈ A, rd_entry0_sat_l(x, a, F)⟫ via₀ kp
   obtain_dep ⟨x,xA⟩ := ne
-  obtain_dep ⟨r,rβ,xr⟩ := h.1.2.1 x (sub x xA)
+  chaseₛ [h.1] at x as ⟨r,rβ,xr⟩
   obtain_dep ⟨a,aU,min⟩ := KP.mem_minimal_exists_d kp ⟨r,(read r).mpr ⟨rβ,x,xA,xr⟩⟩
   obtain_dep ⟨aβ,y,yA,ya⟩ := (read a).mp aU
   refine ⟨y,yA,fun z zA zy => ?_⟩
-  obtain_dep ⟨b,bβ,zb⟩ := h.1.2.1 z (sub z zA)
+  chaseₛ [h.1] at z as ⟨b,bβ,zb⟩
   exact min b ((read b).mpr ⟨bβ,z,zA,zb⟩) (h.2 z (sub z zA) y (sub y yA) b bβ a aβ zy zb ya)
 
 /-- 直接坍塌通过根检验的数字关系，并恢复根记录的全部列。 -/
@@ -42,10 +42,10 @@ theoremₛ il_bad_root_ranked_read_l (kp) (sep : Sep_schema_d M)
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rt_tuple_d w p ∧ Il_bad_cols_d kp w := by
   obtain_dep ⟨B,K,iso⟩ := wc_iso_exists_l kp sep (rank.wf_l kp) ext
-  obtain_dep ⟨p,_,op⟩ := iso.function.2.1 o oD
+  chaseₛ [iso.function] at o as ⟨p,_,op⟩
   obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 (v i) (typed i))
   have edge i := (entries i).2
-  balance via [(il_bad_real_check_l kp oD iso op edge).mp test]
+  balance via [(fillₛ il_bad_real_check_l via []).mp test]
 
 /-- 实码解出的数字关系坍塌后保留原实码及其实际根值。 -/
 theoremₛ Il_bad_real_d.ranked_read_l (kp sep)
@@ -75,7 +75,7 @@ theoremₛ il_real_rank_exists_l {D R ν V f} (rank : V_d I ν V)
   obtainₛ (point) F, ff, read := ⟪x ∈ D ↦ a ∈ ν | ∃ v, Rd_entry_d(x, v, f) ∧ Rk_d(v, a)⟫ using I₀
   case value =>
     intro x hx
-    obtain_dep ⟨v,_,xv⟩ := fn.2.2 x hx
+    chaseₛ [fn] at x as ⟨v,_,xv⟩
     obtain_dep ⟨a,ra⟩ := ZF.rk_exists_l I Z v
     refine ⟨a, ?_, ⟨v,xv,ra⟩, ?_⟩
     · balance [Iff.mp, ZF.rk_mem_l, fn.output_mem_of_pairMember]
@@ -105,7 +105,7 @@ theoremₛ il_bad_history_ranked_real_l {ω A ν V : M.Domain} (hw : M.IsOmega �
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp' v
   have pV := rt_tuple_rank_l Z' lim rank vV code
   obtain_dep ⟨b,p',B,D,R,F,o,j,w,s,sz,sub,real,iso,op,tup,check,entry,fixed,test,inj,mem⟩ :=
-    il_bad_history_real_l ZC hw (v_transitive_l I' rank) trA sizeA aV vV pV code hist
+    (fillₛ il_bad_history_real_l via [v_transitive_l I' rank])
   obtainₛ f, fn, read := ⟪j ∘ F⟫ via (fn0_function_l kp' iso.function), inj.1
   have rel x y a b (xy : Rd_entry_d x y R) (xa : Rd_entry_d x a f) (yb : Rd_entry_d y b f) : M.mem a b := by
     obtain_dep ⟨_,u,xu,ua⟩ := (read x a).mp xa
@@ -113,8 +113,8 @@ theoremₛ il_bad_history_ranked_real_l {ω A ν V : M.Domain} (hw : M.IsOmega �
     have x' := iso.function.bound_l xu
     have y' := iso.function.bound_l yv
     exact (mem u v a b ua vb).mp ((iso.member x x'.1 y y'.1 u x'.2 v y'.2 xu yv).mp xy)
-  obtain_dep ⟨g,hg⟩ := il_real_rank_exists_l Z' rank fn rel
-  exact_pack ⟨b,p',B,D,R,F,o,g,w,s,sz,sub,real,iso,op,tup,check,entry,fixed,test,iso.extensional_l Z'.1,hg⟩
+  obtainₛ g from il_real_rank_exists_l Z' rank fn rel
+  balance [iso.extensional_l, Z'.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryRanked
@@ -145,8 +145,8 @@ theoremₛ Il_rank_num_d.read_l {D R E S F θ j : M.Domain}
     ∃ g, Cp0_d D E θ F j g ∧ Il_real_rank0_d D R θ g := by
   obtain_dep ⟨g,h⟩ := cp0_exists_l kp num.1 ord.function
   refine ⟨g,h,h.1,fun x xD y yD a aθ b bθ xy xa yb => ?_⟩
-  obtain_dep ⟨i,iE,xi⟩ := num.1.2.1 x xD
-  obtain_dep ⟨k,kE,yk⟩ := num.1.2.1 y yD
+  chaseₛ [num.1] at x as ⟨i,iE,xi⟩
+  chaseₛ [num.1] at y as ⟨k,kE,yk⟩
   exact (ord.member i iE k kE a aθ b bθ ((h.value_l num.1 ord.function xi).mp xa)
     ((h.value_l num.1 ord.function yk).mp yb)).mp (num.2 x xD y yD i iE k kE xy xi yk)
 

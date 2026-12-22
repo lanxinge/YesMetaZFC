@@ -74,20 +74,18 @@ theoremₛ ew_links_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A b V)
   have cl := (ja_value_closed_l K ob lv).1
   obtain_dep ⟨P,pv,prod⟩ := ja_prod_l k cl dv dv
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ ew_link_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (w d S T h D) ⟪⌜ew_link_m⌝ₚ(d, S, T, h, D, w)⟫
     delta0 := deltaₛ ew_link_delta_l .. }
   let η : Env M 5 := ⟨fun i => [d,S,T,h,D].get i,fun _ => X⟩
   have sat p : φ.denote η p ↔ Ew_link_d d S T h D p := readₛ ew_link_sat_l Z.1 ..
   have vx := agree.sub
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z oa lx (vx _ pv) φ η
-    (Fin.cases (vx _ agree.index) (Fin.cases (vx _ sv) (Fin.cases tx
-      (Fin.cases hx (Fin.cases (vx _ dv) (fun i => i.elim0))))))
+  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z oa lx (vx _ pv) φ η (by rowₛ [vx _ agree.index, vx _ sv, tx, hx, vx _ dv])
   refine ⟨R,agree.subset_l k cl (ja_value_closed_l K oa lx).1 pv rx
     (fun p h => ((read p).mp h).1),fun p q => ⟨?_,?_⟩⟩
   · rintro ⟨w,tag,wr⟩
     obtain_dep ⟨a,ad,c,cd,ac,x,_,y,_,hit⟩ := (sat w).mp ((read w).mp wr).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ac
-    exact ⟨ad,cd,x,y,hit⟩
+    balance via []
   · rintro ⟨pd,qd,x,y,px,qy,xy⟩
     obtain_dep ⟨w,tag⟩ := I.total p q
     exact ⟨w,tag,(read w).mpr ⟨(prod w).mpr ⟨p,pd,q,qd,tag⟩,

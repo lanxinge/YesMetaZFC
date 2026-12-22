@@ -28,21 +28,20 @@ theoremₛ ed_hierarchy_l (hZF : M.Models ZF) {ω δ X A Y B j κ k U}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, e⟩ := h; exact e.1.1
-  obtain_dep ⟨H, F, hHX, hFX, cert, history⟩ := vr_source_l hZF hX hδ hκ hU
-  obtain_dep ⟨U', hUY, hjU⟩ := hj.2.2 U (ZF.v_mem_l I hZF hU hX hκ)
-  obtain_dep ⟨H', hHY, hjH⟩ := hj.2.2 H hHX
-  obtain_dep ⟨F', _, hjF⟩ := hj.2.2 F hFX
-  let φ : Formula 1 5 := vc_matrix_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  have tr := spred_forall_delta_l I hZF hω h ht hY φ (by simp -implicitDefEqProofs [φ]) (vc_matrix_delta_l ..)
-    ⟨Fin.cases F (Fin.cases H (Fin.cases U (fun _ => κ))), fun _ => κ⟩
-    ⟨Fin.cases F' (Fin.cases H' (Fin.cases U' (fun _ => k))), fun _ => k⟩
-    (Fin.cases hjF (Fin.cases hjH (Fin.cases hjU (fun _ => hk))))
+  obtain_dep ⟨H, F, hHX, hFX, cert, history⟩ := fillₛ vr_source_l via []
+  chaseₛ [hj, (ZF.v_mem_l I hZF hU hX hκ)] at U as ⟨U', hUY, hjU⟩
+  chaseₛ [hj] at H as ⟨H', hHY, hjH⟩
+  chaseₛ [hj] at F as ⟨F', _, hjF⟩
+  let φ := set! (t F B X a) ⟪⌜vc_matrix_m⌝ₚ(a, X, B, F, t)⟫
+  have tr := spred_forall_delta_l I hZF hω h ht hY φ (by closedₛ) (vc_matrix_delta_l ..)
+    { envₛ[F, H, U, κ] with free := fun _ => κ }
+    { envₛ[F', H', U', k] with free := fun _ => k } (by rowₛ)
   simp only [schema_read, φ, vc_matrix_sat_l (ZF.modelsKP hZF)] at tr
   have target := tr.mp (fun t _ => cert t)
   have fn := (target U' hUY).2.1
   have ko := (target U' hUY).1
   refine_pack ⟨H, F, U', H', F', hHX, hFX, hjU, hjH, hjF, cert, history, target, fun ν V hν hV cover => ?_⟩
-  obtain_dep ⟨W, hW, hνW⟩ := fn.2.1 ν hν
+  chaseₛ [fn] at ν as ⟨W, hW, hνW⟩
   have eq := vr_compare_l hZF hY (hY H' hHY) fn (ko.transitive ν hν) (hY H' hHY W hW) hV cover
     (fun β hβ T hβT t ht => (target t ht).2.2.1 β (ko.transitive ν hν β hβ) T (fn.bound_l hβT).2 hβT)
     (fun t ht => (target t ht).2.2.1 ν hν W hW hνW)
@@ -115,16 +114,16 @@ theoremₛ er_family_l (hZFC : M.Models ZFC) {ω δ X κ} (hω : M.IsOmega ω) (
   have sat α p : φ.denote ρ α p ↔ Er_enum_d I α p := readₛ er_enum_sat_l I hZF.1 ..
   obtain_dep ⟨G, hg, gs⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := κ) (Y := X) (fun α hα => by
     have hαδ := hr.isCardinal.1.transitive κ hκ α hα
-    obtain_dep ⟨V, hV⟩ := ZF.v_exists_l I hZF (hr.isCardinal.1.mem hαδ)
-    obtain_dep ⟨ξ, hξ, hVξ⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωδ hr hs hαδ hV
+    obtainₛ V from ZF.v_exists_l I hZF (hr.isCardinal.1.mem hαδ)
+    obtain_dep ⟨ξ, hξ, hVξ⟩ := fillₛ ZFC.inaccessible_level_small_l via [hV]
     obtain_dep ⟨μ, g, hμδ, hμ, bij⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ hVξ
     have hμX := ZF.v_ordinal_mem_l I hZF hX hμδ
-    have hVX := ZF.v_mem_l I hZF hV hX hαδ
-    have hgX := ZFC.h_function_l hZFC hω hr hωδ hH hμX (bij.1.1.mono_target_l I (ht V hVX))
-    obtain_dep ⟨p, hp⟩ := I.total μ g
+    haveₛ hVX := ZF.v_mem_l via [hV]
+    haveₛ hgX := ZFC.h_function_l via [bij.1.1.mono_target_l I (ht V hVX)]
+    obtainₛ p from I.total μ g
     exact ⟨p, by balance [ZFC.h_kpair_l] , (sat α p).mpr ⟨V, μ, g, hV, hp, hμ, bij⟩⟩)
-  have hGX := ZFC.h_function_l hZFC hω hr hωδ hH hκX hg
-  obtain_dep ⟨p, hp⟩ := I.total κ G
+  haveₛ hGX := ZFC.h_function_l via []
+  obtainₛ p from I.total κ G
   have hpX := ZFC.h_kpair_l hZFC hω hr hωδ hH hp hκX hGX
   obtain_dep ⟨β, T, hβ, hT, hpT⟩ := (ZF.v_limit_mem_l I hZF hX hr.isLimitOrdinal.2.2 p).mp hpX
   have hTt := v_transitive_l I hT
@@ -173,12 +172,12 @@ theoremₛ er_length_l (hZFC : M.Models ZFC) {ω δ X κ ν} (hω : M.IsOmega ω
   have hδ := hr.isLimitOrdinal
   have ht := v_transitive_l I hX
   have hH := ZFC.inaccessible_hereditary_l I hZFC hω hωδ hr hs hX
-  obtain_dep ⟨V, hV⟩ := ZF.v_exists_l I hZF (hr.isCardinal.1.mem hν)
-  obtain_dep ⟨ξ, hξ, hVξ⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωδ hr hs hν hV
+  obtainₛ V from ZF.v_exists_l I hZF (hr.isCardinal.1.mem hν)
+  obtain_dep ⟨ξ, hξ, hVξ⟩ := fillₛ ZFC.inaccessible_level_small_l via [hV]
   obtain_dep ⟨μ, g, hμ, _, hg⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ hVξ
   have hμX := ZF.v_ordinal_mem_l I hZF hX hμ
-  have hVX := ZF.v_mem_l I hZF hV hX hν
-  have hgX := ZFC.h_function_l hZFC hω hr hωδ hH hμX (hg.1.1.mono_target_l I (ht V hVX))
+  haveₛ hVX := ZF.v_mem_l via [hV]
+  haveₛ hgX := ZFC.h_function_l via [hg.1.1.mono_target_l I (ht V hVX)]
   obtain_dep ⟨α, W, hα, hW, hgW⟩ := (ZF.v_limit_mem_l I hZF hX hδ.2.2 g).mp hgX
   have above a b (ha : M.mem a δ) (hb : M.mem b δ) : ∃ c, M.mem c δ ∧ M.mem a c ∧ M.mem b c := by
     rcases hδ.1.wellOrder.linear.compare a ha b hb with same | hab | hba
@@ -192,7 +191,7 @@ theoremₛ er_length_l (hZFC : M.Models ZFC) {ω δ X κ ν} (hω : M.IsOmega ω
   obtain_dep ⟨b, hb, hμb, hαb⟩ := above μ α hμ hα
   obtain_dep ⟨L, hL, haL, hbL⟩ := above a b ha hb
   have hLo := hδ.1.mem hL
-  obtain_dep ⟨U, hU⟩ := ZF.v_exists_l I hZF hLo
+  obtainₛ U from ZF.v_exists_l I hZF hLo
   exact_pack ⟨L, V, μ, g, U, hL, hLo.transitive a haL κ hκa, hLo.transitive a haL ν hνa,
     hLo.transitive b hbL μ hμb, hV, hU,
     ZF.v_mono_l I hZF hW hU (hLo.transitive α (hLo.transitive b hbL α hαb)) g hgW,
@@ -255,9 +254,8 @@ theoremₛ er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r}
       ∀ s x, M.mem s D → Er_hit_d T G i r s x → Rd_entry_d s x f := by
   let ρ := ((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push G).push i).push r).push κ
   let φ : BinarySchema 5 := {
-    code := closedₛ .disj (er_hit_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
-      (.conj (Formula.extensionalEq .newest (.bound 2)) (.neg (Formula.existsMem (.bound 6)
-        (er_hit_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
+    code := closedₛ set! (y s z r i G T) ⟪⌜er_hit_m⌝ₚ(T, G, i, r, s, y) ∨ y = z ∧ ¬ (∃ x ∈ T,
+      ⌜er_hit_m⌝ₚ(T, G, i, r, s, x))⟫ }
   have sat s x : φ.denote ρ s x ↔ Er_hit_d T G i r s x ∨ (x = κ ∧ ¬ ∃ y, M.mem y T ∧ Er_hit_d T G i r s y) := by
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, er_hit_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
@@ -268,16 +266,16 @@ theoremₛ er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r}
     (by
       simp only [schema_read, φ]
       exact .disj (er_hit_delta_l ..) (.conj (.atom _ _ _) (.neg (.existsMem _ (er_hit_delta_l ..))))) ρ
-    (Fin.cases source.cardinal_mem (Fin.cases (hinX r hr) (Fin.cases (hinX i hi) (Fin.cases hGX (fun _ => hTX)))))
+    (by rowₛ [source.cardinal_mem, hinX r hr, hinX i hi])
     (source.space_mem_l hZF hn hD) hTX (fun s _ => by
       classical
       by_cases hit : ∃ x, M.mem x T ∧ Er_hit_d T G i r s x
-      · chaseₛ
-      · exact ⟨κ, hκT, (sat s κ).mpr (Or.inr ⟨rfl, hit⟩)⟩)
+      · balance via []
+      · balance via [])
   refine ⟨f, hfX, hf, fun s x hs hit => ?_⟩
-  obtain_dep ⟨y, _, hsy⟩ := hf.2.1 s hs
+  chaseₛ [hf] at s as ⟨y, _, hsy⟩
   rcases (sat s y).mp (fs s y hsy) with hy | ⟨_, impossible⟩
-  · exact er_hit_unique_l (ZF.modelsKP hZF) ((hD s).mp hs) hG enums hy hit ▸ hsy
+  · exact (fillₛ er_hit_unique_l .. ((hD s).mp hs) hG enums hy hit) ▸ hsy
   · exact (impossible ⟨x, hit.bound_l hT, hit⟩).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -312,27 +310,26 @@ theoremₛ er_cover_l (hZFC : M.Models ZFC)
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, e⟩ := h; exact e.1.1
   have hωκ := ed_critical_omega_l I hZF source.omega h source.transitive hY hc
   have hωδ := hr.isCardinal.1.transitive κ hκ ω hωκ
-  obtain_dep ⟨U, hU⟩ := ZF.v_exists_l I hZF hc.ordinal
+  obtainₛ U from ZF.v_exists_l I hZF hc.ordinal
   obtain_dep ⟨H, F₀, U', H', F₁, _, _, hjU, hjH, hjF, _, history, target, levels⟩ :=
     ed_hierarchy_l hZF source.omega hX hr.isLimitOrdinal h hY hκ hc.image hU
   obtain_dep ⟨G, Q, hGX, hQX, hQ, hκQ, _, hG, enums⟩ := er_family_l hZFC source.omega hωδ hr hs hX hκ
-  obtain_dep ⟨Q', hQY, hjQ⟩ := hj.2.2 Q hQX
-  obtain_dep ⟨G', _, hjG⟩ := hj.2.2 G hGX
+  chaseₛ [hj] at Q as ⟨Q', hQY, hjQ⟩
+  chaseₛ [hj] at G as ⟨G', _, hjG⟩
   have hG' := (spred_function_l I hZF source.omega h source.transitive hY hc.image hjQ hjG).mp hG
   have hQ' : M.TransitiveSet Q' := by
     transferₛ from hQ via h using [source.omega, source.transitive]
   have hkQ := (ed_member_l I hZF source.omega h source.transitive hY hc.image hjQ).mp hκQ
   have hνk := hL ν hνL
-  have hνF := levels ν Vν hνk hVν hVY
-  have hU'Y := hj.output_mem_of_pairMember hjU
+  haveₛ hνF := levels via []
+  chaseₛ as hU'Y : M.mem U' Y
   have hVνH := ((target U' hU'Y).2.1.bound_l hνF).2
-  obtain_dep ⟨p₀, hpQ, hνG⟩ := hG'.2.1 ν hνk
-  let φ : Formula 1 6 := er_stage_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  chaseₛ [hG'] at ν as ⟨p₀, hpQ, hνG⟩
+  let φ := set! (h G T F H κ) ⟪⌜er_stage_m⌝ₚ(κ, H, F, T, G, h)⟫
   have tr := spred_forall_delta_l I hZF source.omega h source.transitive hY φ
-    (by simp -implicitDefEqProofs [φ]) (er_stage_delta_l ..)
+    (by closedₛ) (er_stage_delta_l ..)
     ⟨Fin.cases G (Fin.cases Q (Fin.cases F₀ (Fin.cases H (fun _ => κ)))), fun _ => κ⟩
-    ⟨Fin.cases G' (Fin.cases Q' (Fin.cases F₁ (Fin.cases H' (fun _ => k)))), fun _ => k⟩
-    (Fin.cases hjG (Fin.cases hjQ (Fin.cases hjF (Fin.cases hjH (fun _ => hc.image)))))
+    ⟨Fin.cases G' (Fin.cases Q' (Fin.cases F₁ (Fin.cases H' (fun _ => k)))), fun _ => k⟩ (by rowₛ [hc.image])
   simp only [schema_read, φ, er_stage_sat_l hZF.1] at tr
   have stage := tr.mp (fun g _ => er_stage_l hZF hc.ordinal hQ history enums g) g₀ hgY
   obtain_dep ⟨μ, hμQ, g, hggQ, hp, onto, least⟩ := stage ν hνk Vν hVνH p₀ hpQ hνF hνG
@@ -345,18 +342,15 @@ theoremₛ er_cover_l (hZFC : M.Models ZFC)
   have ne : zero ≠ one := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) one (eq ▸ h1.predecessor_mem)
   obtain_dep ⟨D₀, hD₀X, hD₀⟩ := source.space_l hZF h2ω
   obtain_dep ⟨f, hfX, hf, read⟩ := er_lookup_l hZF source hQ hQX hGX hκQ hG enums h2ω hD₀ hz2 h12
-  obtain_dep ⟨f', _, hjf⟩ := hj.2.2 f hfX
-  obtain_dep ⟨D₁, _, hjD⟩ := hj.2.2 D₀ hD₀X
-  let ψ : Formula 1 6 := Formula.forallMem (.bound 5) (Formula.forallMem (.bound 5)
-    (.imp (er_hit_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
-      (rd_entry0_m (.bound 1) .newest (.bound 2))))
+  chaseₛ [hj] at f as ⟨f', _, hjf⟩
+  chaseₛ [hj] at D₀ as ⟨D₁, _, hjD⟩
+  let ψ := set! (R r i G T w) ⟪∀ x ∈ w, ∀ s ∈ T, ⌜er_hit_m⌝ₚ(T, G, i, r, x, s) → ⌜rd_entry0_m⌝ₚ(x, s, R)⟫
   have transfer := spred_delta_l I hZF source.omega h source.transitive hY ψ
-    (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed])
+    (by closedₛ)
     (.forallMem _ (.forallMem _ (.imp (er_hit_delta_l ..) (rd_entry0_delta_l ..))))
     ⟨Fin.cases f (Fin.cases one (Fin.cases zero (Fin.cases G (Fin.cases Q (fun _ => D₀))))), fun _ => D₀⟩
     ⟨Fin.cases f' (Fin.cases one (Fin.cases zero (Fin.cases G' (Fin.cases Q' (fun _ => D₁))))), fun _ => D₁⟩
-    (Fin.cases hjf (Fin.cases (hc.fixed one (hc.ordinal.transitive ω hωκ one h1ω))
-      (Fin.cases (hc.fixed zero (hc.ordinal.transitive ω hωκ zero hzω)) (Fin.cases hjG (Fin.cases hjQ (fun _ => hjD))))))
+    (by rowₛ [hc.fixed one (hc.ordinal.transitive ω hωκ one h1ω), hc.fixed zero (hc.ordinal.transitive ω hωκ zero hzω)])
   simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, er_hit_sat_l hZF.1, rd_entry0_sat_l hZF.1] at transfer
   have eval := transfer.mp (fun s hs x _ hx => read s x hs hx)
   intro x hx
@@ -392,7 +386,7 @@ theoremₛ er_inaccessible_cover_l (hZFC)
   have vl := ZF.v_mono_l I hZF hv₀ hU (rL.isCardinal.1.transitive ν hν)
   have ul := ZF.v_mono_l I hZF hu₀ hU (rL.isCardinal.1.transitive ℓ hℓ)
   refine_balance [er_cover_l, rL.isCardinal.1, rL.isCardinal.1.transitive, hUY, ul]
-  · exact fun y hy => hUY y (vl y hy)
+  · balance via []
   · exact ZF.v_unique_l I hZF hv hv₀ ▸ hxν
 
 end YesMetaZFC.SetTheory.LargeCardinal

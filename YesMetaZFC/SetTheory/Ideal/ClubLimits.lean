@@ -18,9 +18,9 @@ theoremₛ oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
     (cu : Oc_unbounded_d γ C) (du : Oc_unbounded_d γ D) (xγ : M.mem x γ) :
     ∃ b, M.mem b γ ∧ M.mem x b ∧ Oc_acc_d C b ∧ Oc_acc_d D b := by
   let kp := ZF.modelsKP Z
-  obtain ⟨s,hs⟩ := cf.hasCofinalSequence
+  obtainₛ s from cf.hasCofinalSequence
   let go := hs.isLimitOrdinal.1
-  let φ : BinarySchema 2 := {code := closedₛ (oc_alternate_m (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 2 := {code := closedₛ set! (y x D C) ⟪⌜oc_alternate_m⌝ₚ(C, D, x, y)⟫}
   let ρ := (⟨fun _ => C,fun _ => C⟩ : Env M 1).push D
   have sat x y : φ.denote ρ x y ↔ Oc_alternate_d (M := M) C D x y := readₛ oc_alternate_sat_l ..
   obtain ⟨F,ff,fr⟩ := zf_least_in_ordinal_l Z φ ρ go (fun x xγ => by
@@ -43,9 +43,9 @@ theoremₛ oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
   have advance {t} (tr : M.mem t R) :
       ∃ v w, M.mem v C ∧ M.mem w D ∧ M.mem t v ∧ M.mem v w ∧ M.mem w R := by
     obtain ⟨n,nt⟩ := (hR t).mp tr
-    obtain ⟨m,mn,mw⟩ := hw.1.2 n (hf.input_mem_of_pairMember nt)
-    obtain ⟨w,_,mw'⟩ := hf.2.2 m mw
-    obtain ⟨wd,v,vc,tv,vw⟩ := (sat t w).mp (fr t w ((gr t w).mp (next n m t w mn nt mw'))).2.2
+    obtain ⟨m,mn,mw⟩ := hw.1.2 n (by chaseₛ)
+    chaseₛ [hf] at m as ⟨w,_,mw'⟩
+    obtain ⟨wd,v,vc,tv,vw⟩ := (sat t w).mp (fr t w ((gr t w).mp (fillₛ next via []))).2.2
     exact ⟨v,w,vc,wd,tv,vw,(hR w).mpr ⟨m,mw'⟩⟩
   have inside {w} (wr : M.mem w R) : M.mem w b := by
     obtain ⟨v,y,_,_,wv,vy,yr⟩ := advance wr

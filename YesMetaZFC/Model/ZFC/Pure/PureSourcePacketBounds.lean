@@ -69,9 +69,9 @@ theoremₛ affineBounds_satisfies {bound free : SetContext} (env : Env 𝒩 boun
 
 theoremₛ affineBounds_agrees (h𝒩)
     {tail : 𝒩.Carrier .set} (ht : mem 𝒩 tail (w 𝒩)) :
-    (ObjectPacketRanking.affineBounds (.fvar .here)).satisfies
+    (ObjectPacketRanking.affineBounds vₘ[.here]).satisfies
       (templateEnv (.cons tail .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectPacketRanking.affineBounds (.fvar .here)).satisfies
+    (ObjectPacketRanking.affineBounds vₘ[.here]).satisfies
       (templateEnv (.cons tail .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [affineBounds_satisfies, affineBounds_satisfies]
   apply forall_congr'; intro digit
@@ -94,7 +94,7 @@ theoremₛ affine_bounds (h𝒩)
     (ht) (ho : mem 𝒩 output (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectPacket.rules) (node 𝒩 0 [digit, tail, output])) :
     mem 𝒩 tail (suc 𝒩 output) ∧ (tail ≠ z 𝒩 → mem 𝒩 tail output) := by
-  let property : SetOpenFormula [.set] := ObjectPacketRanking.affineBounds (.fvar .here)
+  let property : SetOpenFormula [.set] := ObjectPacketRanking.affineBounds vₘ[.here]
   have hAll : ∀ tail, mem 𝒩 tail (w 𝒩) → property.satisfies (templateEnv (.cons tail .nil) : Env 𝒩 [] [.set]) := by
     refine_balance [PureSourceInduction.strong_induction]
     · exact fun _ ht => affineBounds_agrees h𝒩 ht
@@ -103,10 +103,10 @@ theoremₛ affine_bounds (h𝒩)
       intro digit hd output ho hg
       have hFields : ∀ v, v ∈ [digit, tail, output] → mem 𝒩 v (w 𝒩) := by simp [hd, ht, ho]
       obtain_dep ⟨rule, hRule, values, hv, hHead, _, hPremises⟩ :=
-        rule_cases h𝒩 ObjectPacket.rules (node_natural h𝒩 0 hFields) hg
+        (fillₛ rule_cases via [node_natural h𝒩 0 hFields, hg])
       simp only [ObjectPacket.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
       rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      all_goals have hParts := node_head_injective h𝒩 values hv hFields hHead
+      all_goals haveₛ hParts := node_head_injective via []
       all_goals try exact False.elim ((by decide : (0 : Nat) ≠ 1) hParts.1)
       all_goals try exact False.elim ((by decide : (0 : Nat) ≠ 2) hParts.1)
       all_goals try exact False.elim ((by decide : (0 : Nat) ≠ 3) hParts.1)

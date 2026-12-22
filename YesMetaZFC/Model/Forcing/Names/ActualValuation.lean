@@ -31,7 +31,7 @@ private theoremₛ nv_wf_l (z : M.Models ZF) {H S R} (edges : Nv_edges_d (M := M
   let k := ZF.modelsKP z
   let I := kp_pair_l k
   intro Y _ h
-  obtain_dep ⟨t,ht⟩ := h
+  obtainₛ t from h
   obtain_dep ⟨b,V,rV,tV⟩ := ZF.v_cover_l I z t
   let ρ : Env M 1 := ⟨fun _ => Y,fun _ => S⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 1) .newest)
@@ -76,7 +76,7 @@ theoremₛ nv_eval_image_l (z) (zN : N.Models ZF) (e : M.Domain → N.Domain)
     · intro st
       obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full edges.pairs s t).mp st
       obtain_dep ⟨aS,bS,p,pH,ap⟩ := (edges.read a b).mp ab
-      exact ⟨mem.mpr aS,mem.mpr bS,e p,mem.mpr pH,(pair a p b).mp ap⟩
+      balance [mem.mpr]
     · rintro ⟨sS,tS,p,pH,sp⟩
       obtain ⟨a,aS,rfl⟩ := (full S s).mp sS
       obtain ⟨b,bS,rfl⟩ := (full S t).mp tS
@@ -107,7 +107,7 @@ theoremₛ nv_eval_generic_l (z zN) {B R b : M.Domain}
     induction a with
     | intro t _ ih =>
       intro ht x tx
-      obtain_dep ⟨v,vV,tv⟩ := ev.function.2.1 (e t) (em.mpr ht)
+      chaseₛ [ev.function] at (e t) as ⟨v,vV,tv⟩
       suffices h : v = j x from h ▸ tv
       apply zN.1.eq_of_same_members v (j x)
       intro y
@@ -140,7 +140,7 @@ theoremₛ nv_value_image_l (z zN) ..
   intro y
   constructor
   · rintro ⟨_,A,V,F,edges,ev,edge⟩
-    exact (fn0_function_l (ZF.modelsKP zN) ev.function).1.2 _ _ _ edge (read edges ev)
+    chaseₛ [ev]
   · rintro rfl
     obtain_dep ⟨A,V,F,edges,ev⟩ := nv_eval_exists_l zN H (e S)
     exact_pack ⟨τS,A,V,F,edges,ev,read edges ev⟩

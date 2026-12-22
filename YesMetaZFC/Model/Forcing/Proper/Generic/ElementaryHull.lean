@@ -30,7 +30,7 @@ theoremₛ ng_elementary_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I �
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
   obtainₛ P, hPow := ⟪𝒫(B)⟫
-  obtainₛ Q, hQ := ⟪{P, A}⟫
+  letₛ Q := ⟪{P, A}⟫
   obtain_dep ⟨α, X, hV, hQX⟩ := ZF.v_cover_l I hZF Q
   have hX := v_transitive_l I hV
   have hPX := hX Q hQX P ((hQ P).mpr (Or.inl rfl))

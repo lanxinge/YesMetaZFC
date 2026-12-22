@@ -15,7 +15,7 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .naturalAddition => PureOrdinalArithmetic.graph .addition
@@ -41,12 +41,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     all_goals
       match args with | .cons left (.cons right .nil) => balance [PureOrdinalArithmetic.functional]
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theoremₛ function_preserved (hℳ)
-    (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ symbol)
     (hGraph : interpretation.function symbol = PureDifferenceStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureDifferenceStage.expansion hℳ).function symbol args := by
@@ -64,13 +63,13 @@ noncomputable def symbol : Operation → Nonlogical.BasicSetTheory.FunctionSymbo
   | .multiplication => .naturalMultiplication
   | .exponentiation => .naturalExponentiation
 
-noncomputable def arithmetic (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ arithmetic (hℳ) (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
   match operation with
   | .addition => (expansion hℳ).function .naturalAddition (.cons left (.cons right .nil))
   | .multiplication => (expansion hℳ).function .naturalMultiplication (.cons left (.cons right .nil))
   | .exponentiation => (expansion hℳ).function .naturalExponentiation (.cons left (.cons right .nil))
 
-theoremₛ arithmetic_graph (hℳ) (operation : Operation) (left right output : Carrier ℳ) :
+theoremₛ arithmetic_graph (hℳ operation) (left right output : Carrier ℳ) :
     (PureOrdinalArithmetic.graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       output = arithmetic hℳ operation left right := by
   cases operation
@@ -88,7 +87,7 @@ theoremₛ arithmetic_closed (hℳ operation)
     membership ℳ (arithmetic hℳ operation left right) (omega hℳ) := by
   balance [PureOrdinalArithmetic.closed, arithmetic_correct]
 
-noncomputable def step (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right current : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ step (hℳ operation) (left right current : Carrier ℳ) : Carrier ℳ :=
   match operation with
   | .addition => succ hℳ current
   | .multiplication => arithmetic hℳ .addition current right

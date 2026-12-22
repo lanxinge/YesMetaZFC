@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω C : M.Domain} (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 12)
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theoremₛ tg_query_base_rank_l {κ K X R β B} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ tg_query_base_rank_l {κ K X R β B} (source : Ep_source_d I ω κ K X R)
     (hC : M.mem C X) (fs : Fs_read_d ω C) (hB : M.mem B X) (rank : Vr_d X β B) (limit : M.IsLimitOrdinal β)
     (hw : p 0 = ω) (low : ∀ i : Fin 7, M.mem (p (i.castAdd 5)) B)
     (valid : Formula.satisfies ρ tg_query_base0_m) : ∀ i, M.mem (p i) B := by
@@ -64,7 +64,7 @@ theoremₛ Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
     (valid : Formula.satisfies ρ tg_query_row0_m) :
     (∀ i, M.mem (p i) B) ∧ ∃ θ : Env (rt_model_l D nd) 12,
       (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_query_row0_m := by
-  obtain_dep ⟨_, hB, rank, _⟩ := anchor.read_l (ZF.modelsKP hZF) source.transitive mx
+  obtain_dep ⟨_, hB, rank, _⟩ := fillₛ anchor.read_l .. source.transitive mx
   have base := ((tg_query_row_iff_l ρ).mp valid).1
   have all := tg_query_base_rank_l hZF nc ρ source hC fs hB rank limit hw low base
   exact ⟨all, anchor.peer_l hZF target source.omega source.transitive yt mz mx my j k iC iD fs.transitive dt
@@ -99,7 +99,7 @@ theoremₛ Tg_anchor_d.reply_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
     (valid : Formula.satisfies η tg_reply_base0_m) :
     (∀ i, M.mem (η.bound i).val B) ∧ ∃ θ : Env (rt_model_l D nd) 7,
       (∀ i, (θ.bound i).val = (η.bound i).val) ∧ Formula.satisfies θ tg_reply_base0_m := by
-  obtain_dep ⟨_, hB, rank, _⟩ := anchor.read_l (ZF.modelsKP hZF) source.transitive mx
+  obtain_dep ⟨_, hB, rank, _⟩ := fillₛ anchor.read_l .. source.transitive mx
   have all := tg_reply_base_rank_l hZF nc η source hC fs hB rank limit hw low valid
   exact ⟨all, anchor.peer_l hZF target source.omega source.transitive yt mz mx my j k iC iD fs.transitive dt
     nc nd tg_reply_base0_m tg_reply_base0_closed_l η all valid⟩

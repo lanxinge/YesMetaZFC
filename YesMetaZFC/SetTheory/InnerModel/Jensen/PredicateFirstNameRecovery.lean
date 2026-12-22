@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 -- 规范值的见证槽与六个名字坐标共用，默认值从末槽读取。
-private def pr_name_payload_t (j : Fin 25) : Term 30 :=
+private defₛ pr_name_payload_t (j : Fin 25) : Term 30 :=
   .bound ⟨if j.val = 24 then 29 else j.val, by split <;> omega⟩
 
 private noncomputable def pr_name_code_m : Formula 1 30 :=
@@ -29,16 +29,16 @@ private theoremₛ pr_name_code_closed_l : pr_name_code_m.FreeClosed :=
   ⟨pr_cut_closed_l _ _ rfl rfl, pr_base_closed_l _
     ⟨ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl, rt_tuple0_closed_l _ _ (fun _ => rfl) rfl⟩⟩
 
-private noncomputable def pr_name_ordinal_body_m (o : Pr_name_atom) : Formula 1 30 :=
+private noncomputable defₛ pr_name_ordinal_body_m (o : Pr_name_atom) : Formula 1 30 :=
   .conj pr_name_code_m (pr_name_pair_body_m o pr_name_payload_t)
 
-private theoremₛ pr_name_ordinal_body_closed_l (o : Pr_name_atom) : (pr_name_ordinal_body_m o).FreeClosed :=
+private theoremₛ pr_name_ordinal_body_closed_l (o) : (pr_name_ordinal_body_m o).FreeClosed :=
   ⟨pr_name_code_closed_l, pr_name_pair_body_closed_l o _ (fun _ => rfl)⟩
 
 private theoremₛ pr_name_ordinal_body_delta_l (o) : Pr_delta_d (pr_name_ordinal_body_m o) :=
   .conj pr_name_code_delta_l (pr_name_pair_body_delta_l o pr_name_payload_t)
 
-noncomputable def pr_name_ordinal_m (o : Pr_name_atom) : Formula 1 2 :=
+noncomputable defₛ pr_name_ordinal_m (o) : Formula 1 2 :=
   rt_exists_m 10 (rt_exists_m 18 (pr_name_ordinal_body_m o))
 
 theoremₛ pr_name_ordinal_closed_l (o) : (pr_name_ordinal_m o).FreeClosed :=
@@ -52,7 +52,7 @@ private def pr_name_env_l {S : Structure.{u}} (v : Fin 6 → S.Domain) (p : S.Do
   ⟨Fin.lastCases p v, fun _ => p⟩
 
 private theoremₛ pr_name_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
-    (a : Fin 10 → S.Domain) (b : Fin 18 → S.Domain) (j : Fin 25) :
+    (a : Fin 10 → S.Domain) (b : Fin 18 → S.Domain) (j) :
     (pr_name_payload_t j).eval (rt_push_d (rt_push_d ρ 10 a) 18 b) =
       (Term.bound j).eval (rt_push_d (pr_name_env_l (fun i => a ⟨i.val, by omega⟩) (ρ.bound 1)) 18 b) := by
   let f (i : Fin 6) := a ⟨i.val, by omega⟩
@@ -182,8 +182,8 @@ theoremₛ Ra_r1_d.name_atom_l (Z)
   obtain_dep ⟨⟨w,mat⟩,read⟩ := fixed pB fin small
   let q := (w 0).val
   have qB := (w 0).property
-  let η : Env (smdl_structure_l I (R := S) hs.1.2.1) 2 :=
-    ⟨Fin.cases ⟨P, h.initial P pB⟩ (fun _ => ⟨p, pc⟩), fun _ => ⟨p, pc⟩⟩
+  let η := { envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | ⟨P, h.initial P pB⟩,
+    ⟨p, pc⟩] with free := fun _ => ⟨p, pc⟩ }
   let v' (j : Fin 6) : {x // M.mem x C} := ⟨(v j).val, h.initial (v j).val (v j).property⟩
   have nam := name.congr_l Z (fun y hy => same y (h.initial y (tB T hT y hy)))
   have qr' : Rd_entry_d q q R ↔ Formula.satisfies η (pr_name_ordinal_m o) :=

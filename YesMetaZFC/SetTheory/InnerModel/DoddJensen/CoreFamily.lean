@@ -22,7 +22,7 @@ theoremₛ Dj_iterate_d.unique_l (Z : M.Models ZF) {D X U i a Y V b B W}
   obtain ⟨_, rfl, _, rfl, rfl⟩ := hp.unique_l Z ((dj_history0_iff_l k).mp g)
   obtain rfl := hp.diagram.model_function.2 i c d x.2.2.1 y.2.2.1
   exact ⟨hp.index_function.2 i a b x.1 y.1,
-    (smdl_unique_l (kp_pair_l k) ((smdl0_iff_l k).mp x.2.2.2) ((smdl0_iff_l k).mp y.2.2.2)).1,
+    (fillₛ smdl_unique_l .. ((smdl0_iff_l k).mp x.2.2.2) ((smdl0_iff_l k).mp y.2.2.2)).1,
     hp.measure_function.2 i V W x.2.1 y.2.1⟩
 
 theoremₛ Dj_iterate_d.image_l (k : M.Models KP) (l : N.Models KP) (e : M.Domain → N.Domain)
@@ -90,7 +90,7 @@ theoremₛ dj_target_unions_l (oi) (fam : ∀ s, M.mem s A → Dj_mouse_code_d k
   case total =>
     intro s hs
     obtain_dep ⟨Y, V, t⟩ := total s hs
-    exact ⟨V, ⟨Y, t⟩⟩
+    balance via []
   case unique =>
     intro s _ V W u v
     obtain_dep ⟨_, x⟩ := u
@@ -103,13 +103,13 @@ theoremₛ dj_target_unions_l (oi) (fam : ∀ s, M.mem s A → Dj_mouse_code_d k
     obtain_dep ⟨s, sa, sy⟩ := (hp Y).mp yp
     balance via [left]
   · rintro ⟨s, Y, V, sa, t, xy⟩
-    exact ⟨Y, (hp Y).mpr ⟨s, sa, (left s Y).mpr ⟨V, t⟩⟩, xy⟩
+    balance via []
   · rintro ⟨V, vq, xv⟩
     obtain_dep ⟨s, sa, sv⟩ := (hq V).mp vq
     obtain_dep ⟨Y, t⟩ := sv
-    exact ⟨s, Y, V, sa, t, xv⟩
+    balance via []
   · rintro ⟨s, Y, V, sa, t, xv⟩
-    exact ⟨V, (hq V).mpr ⟨s, sa, ⟨Y, t⟩⟩, xv⟩
+    balance via []
 
 end
 end YesMetaZFC.SetTheory.InnerModel

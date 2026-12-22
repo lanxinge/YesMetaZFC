@@ -52,7 +52,7 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
   have row m (mm : M.mem μ m) (mt : M.mem m v.val) (mc : M.mem m E ∨ M.IsCardinal I m) :
       Rd_entry_d m m H := by
     rcases mc with me | card'
-    · exact fixed m ((both m).mp me).1
+    · balance [fixed, both]
     exact (h.index_value_iff_l Z ((s m).mpr (.inl mt))).mp
       (cut.iterable.cardinal_fixed_l C hw (card'.1.transitive μ mm ω wm) card' mm size)
   refine ⟨T, P, E, atv, club, ?_⟩
@@ -68,11 +68,11 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
   obtain_dep ⟨w, right, vw, hi⟩ := re _ jv
   obtain_dep ⟨f, base, cof, move, fix, above⟩ :=
     h.tail_action_l Z (fun x xv => (cut.trace.1 x xv).1) si sj sv ij jv hw rank left right vu vw
-  obtain ⟨rt, inside, outside⟩ := out.rank_data_l C hw wk card cut atv vr
-  have rs := base.rank_l Z cof rt rt inside inside outside outside
+  obtain ⟨rt, inside, outside⟩ := fillₛ out.rank_data_l via [atv]
+  haveₛ rs := base.rank_l via [Z]
   refine ⟨f, base, rs, move, ?_, ?_⟩
   · intro x xa
-    have ar := (out.rank_data_l C hw wk card cut ati ai).1
+    have ar := (fillₛ out.rank_data_l via [ati]).1
     obtain_dep ⟨_, _, lx⟩ := ati.stage_l.level
     exact fix x.val (ja_value_trans_l K lx A.val ar x.val xa)
       ((rk_image_mem_l W Z Subtype.val im.inj im.full ai rank x).mp xa)
@@ -122,7 +122,7 @@ theoremₛ exchange_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ σ : Env D
       exact move
     rw [← eq]
     rcases cond with small | ⟨gt, card'⟩
-    · exact fix _ small
+    · balance [fix]
     have org := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := ρ.bound h)).mpr card'.1
     exact late _ gt (ZF.v_ordinal_height_l W rank org (old h)) (.inr card')
   let ψ := lr_rel_m φ (.newest : Term (n+1)) (fun i => .bound i.succ)

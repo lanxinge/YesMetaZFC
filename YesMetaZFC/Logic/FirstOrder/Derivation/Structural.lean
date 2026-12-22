@@ -30,7 +30,7 @@ def discharge {σ : Signature.{u, v, w}} {free : SortContext σ} :
 end Context
 
 /-- 从局部上下文可推导，定义为其规范蕴含闭包在 Hilbert 核中可证。 -/
-def Derives {σ : Signature.{u, v, w}}
+defₛ Derives {σ : Signature.{u, v, w}}
     (T : Theory σ) {free : SortContext σ}
     (Γ : Context σ free) (formula : OpenFormula σ free) : Prop :=
   Provable T (Context.discharge Γ formula)
@@ -38,9 +38,9 @@ def Derives {σ : Signature.{u, v, w}}
 namespace Provable
 
 /-- 自蕴含基础公理。 -/
-theoremₛ self_implication {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    (formula : OpenFormula σ free) :
+theoremₛ self_implication ..
+    {T} {free}
+    (formula) :
     Provable T (.imp formula formula) := by
   have hFirst : Provable T
       (.imp formula (.imp (.imp formula formula) formula)) :=
@@ -85,7 +85,7 @@ namespace Context
 /-- 已证蕴含可穿过整个局部上下文。 -/
 theoremₛ consequence {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
-    (Γ : Context σ free)
+    (Γ)
     {antecedent consequent : OpenFormula σ free}
     (hImplication : Provable T (.imp antecedent consequent)) :
     Provable T (.imp (discharge Γ antecedent) (discharge Γ consequent)) := by

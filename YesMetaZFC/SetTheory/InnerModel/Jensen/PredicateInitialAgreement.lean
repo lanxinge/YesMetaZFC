@@ -36,26 +36,26 @@ private theoremₛ ja_agree_micro_l (k : M.Models KP)
     (step : Ra_micro_d A U V) : Ja_agree_at_d f g V ∧ ∀ x, M.mem x V → Ja_agree_at_d f g x := by
   let I := kp_pair_l k
   obtain_dep ⟨D,E,succ,hE,ext⟩ := step
-  have dX := rd_succ_closed_l k cx.1 uX succ
+  haveₛ dX := rd_succ_closed_l via [cx.1]
   have td := ra_succ_trans_l k.1 tr succ
   have agree {a} (ad : M.mem a D) : Ja_agree_at_d f g a := by
     rcases (succ a).mp ad with au | eq
     · balance [inside]
     · exact (k.1.eq_of_same_members a U eq).symm ▸ atU
   have source {a} (ad : M.mem a D) : ∃ b, Rd_entry_d a b f ∧ Rd_entry_d a b g := by
-    obtain_dep ⟨b,_,ab⟩ := hf.inject.1.2.2 a (tx D dX a ad)
+    chaseₛ [hf.inject, (tx D dX a ad)] at a as ⟨b,_,ab⟩
     exact ⟨b,ab,agree ad b ab⟩
   have mark {a} (ad : M.mem a D) : M.mem a A ↔ M.mem a B := by
     obtain_dep ⟨b,ab,ab'⟩ := source ad
     exact (hf.pred_l k sx sc ab).trans (hg.pred_l k sy sc ab').symm
   have step' : Ra_micro_d B U V := ⟨D,E,succ,hE,
     (ra_extend_congr_l k (fun x hx t ht => mark (td x hx t ht))).mp ext⟩
-  obtain_dep ⟨u,_,uu⟩ := hf.inject.1.2.2 U uX
+  chaseₛ [hf.inject] at U as ⟨u,_,uu⟩
   have ug := atU u uu
-  have vY := ra_micro_closed_l k cy (hg.inject.1.input_mem_of_pairMember ug) tr step'
+  haveₛ vY := ra_micro_closed_l via [hg.inject.1.input_mem_of_pairMember ug]
   constructor
   · intro v vv
-    obtain_dep ⟨w,_,vw⟩ := hg.inject.1.2.2 V vY
+    chaseₛ [hg.inject] at V as ⟨w,_,vw⟩
     have rv := hf.micro_l I k sx sc tx tc cx tr uu vv ⟨D,E,succ,hE,ext⟩
     have rw := hg.micro_l I k sy sc ty tc cy tr ug vw step'
     exact ra_micro_unique_l k rw rv ▸ vw
@@ -66,13 +66,13 @@ private theoremₛ ja_agree_micro_l (k : M.Models KP)
       obtain_dep ⟨a',aa,ag⟩ := source ad
       obtain_dep ⟨b',bb,bg⟩ := source bd
       obtain_dep ⟨z',zz,zg⟩ := source zd
-      obtain_dep ⟨w,_,xw⟩ := hg.inject.1.2.2 x (ty V vY x xv)
+      chaseₛ [hg.inject, (ty V vY x xv)] at x as ⟨w,_,xw⟩
       have hy := (hf.rud_l I k sx sc tx tc r aa bb zz xy).mp hr
       have hw := (hg.rud_l I k sy sc ty tc r ag bg zg xw).mp hr
       exact rd_fun_unique_l k.1 hw hy ▸ xw
     · obtain_dep ⟨a,ad,ha⟩ := cut
       obtain_dep ⟨b,ab,ag⟩ := source ad
-      obtain_dep ⟨w,_,xw⟩ := hg.inject.1.2.2 x (ty V vY x xv)
+      chaseₛ [hg.inject, (ty V vY x xv)] at x as ⟨w,_,xw⟩
       have ha' : Ra_cut_d B a x := ra_cut_iff_l.mpr (fun t =>
         ((ra_cut_iff_l.mp ha) t).trans (and_congr_right (fun ht => mark (td a ad t ht))))
       have hy := (hf.cut_l I k sx sc tx tc ab xy).mp ha
@@ -101,9 +101,9 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
   have cx := ja_value_closed_l K oa hX
   have cy := ja_value_closed_l K ob hY
   have ab : M.MemberSubset a b := ja_index_le_of_ordinals_l Z hw oa ob hX hY (fun x hx ox =>
-    (hf.inject.1.2.2 x hx).elim fun y hy => hg.inject.1.input_mem_of_pairMember (ord x y ox hy.2))
+    (hf.inject.1.2.2 x hx).elim fun y hy => by chaseₛ)
   have mark x (hx : M.mem x X) (h : Ja_agree_at_d f g x) : M.mem x A ↔ M.mem x B := by
-    obtain_dep ⟨y,_,xy⟩ := hf.inject.1.2.2 x hx
+    chaseₛ [hf.inject] at x as ⟨y,_,xy⟩
     exact (hf.pred_l k sx sc xy).trans (hg.pred_l k sy sc (h y xy)).symm
   -- 有限台阶上的一致性由源层已有的内部 ω 归纳证明。
   have grow {U W} (ut : M.TransitiveSet U) (step : Ja_step_d A U W) (wX : M.MemberSubset W X)
@@ -111,9 +111,8 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
       ∀ x, M.mem x W → Ja_agree_at_d f g x := by
     obtain_dep ⟨_,F,fn,zero,succ,inside,_,cover⟩ := ja_step_finite_l Z hw ut step
     let θ : Env M 3 := ⟨fun i => [F,f,g].get i,fun _ => F⟩
-    let ψ : UnarySchema 3 := {code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-      (.conj (ja_agree_at_m (.bound 3) (.bound 4) .newest)
-        (Formula.forallMem .newest (ja_agree_at_m (.bound 4) (.bound 5) .newest))))}
+    let ψ : UnarySchema 3 := {code := closedₛ set! (x R f g) ⟪∀ v, ⌜rd_entry0_m⌝ₚ(x, v, R) →
+      ⌜ja_agree_at_m⌝ₚ(f, g, v) ∧ ∀ w ∈ v, ⌜ja_agree_at_m⌝ₚ(f, g, w)⟫}
     have read i : ψ.denote θ i ↔ ∀ U, Rd_entry_d i U F →
         Ja_agree_at_d f g U ∧ ∀ x, M.mem x U → Ja_agree_at_d f g x := by
       simp only [ψ,schema_read,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -123,20 +122,20 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
       intro e he
       apply (read e).mpr
       intro V ev
-      exact fn.1.2 e U V (zero e he) ev ▸ ⟨agree,elem⟩) (by
+      balance [fn.1.2]) (by
       intro i iw ih j hij
       apply (read j).mpr
       intro V jv
-      obtain_dep ⟨U,_,iu⟩ := fn.2.2 i iw
+      chaseₛ [fn] at i as ⟨U,_,iu⟩
       have ⟨insideW,trans⟩ := inside i U iu
       have ⟨atU,elemU⟩ := (read i).mp ih U iu
-      exact ja_agree_micro_l k sx sy sc hf hg tx ty tc cx cy (wX U insideW) trans atU elemU (succ i j U V hij iu jv))
+      exact (fillₛ ja_agree_micro_l via [wX U insideW, succ i j U V hij iu jv]))
     intro x hx
     chaseₛ
   -- 两张图把已经识别的宏起层送到同一索引的实际历史值。
   let θ : Env M 5 := ⟨fun i => [a,A,B,f,g].get i,fun _ => a⟩
   let φ : UnarySchema 5 := {
-    code := closedₛ .imp (.mem .newest (.bound 1)) (ja_agree_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)}
+    code := closedₛ set! (a y A B f g) ⟪a ∈ y → ⌜ja_agree_stage_m⌝ₚ(A, B, f, g, a)⟫}
   have read i : φ.denote θ i ↔ (M.mem i a → Ja_agree_stage_d A B f g i) := by
     simp only [φ,schema_read,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,ja_agree_stage_sat_l k]
     rfl
@@ -153,10 +152,10 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
       obtain_dep ⟨j,ji,V,hV,Z,hZ,hx'⟩ := (ja_value_equation_l K hU x).mp hx
       exact (prior j ji V Z hV hZ).2.2 x hx'
     have uY := ja_value_mem_l K (ab i ia) hU' hY
-    obtain_dep ⟨j,_,ij⟩ := hf.inject.1.2.2 i (ja_value_ordinals_l K oa hX i ia)
+    chaseₛ [hf.inject, (ja_value_ordinals_l K oa hX i ia)] at i as ⟨j,_,ij⟩
     have agree : Ja_agree_at_d f g U := by
       intro v uv
-      obtain_dep ⟨w,_,uw⟩ := hg.inject.1.2.2 U uY
+      chaseₛ [hg.inject] at U as ⟨w,_,uw⟩
       have fv := (hf.level_l I Z sx sc tx tc cx ij uv oi hU).2
       have fw := (hg.level_l I Z sy sc ty tc cy (ord i j oi ij) uw oi hU').2
       exact ja_value_unique_l K fw fv ▸ uw
@@ -172,6 +171,6 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
   have agree x (hx : M.mem x X) : Ja_agree_at_d f g x := by
     obtain_dep ⟨i,hi,U,hU,W,hW,hx'⟩ := (ja_value_equation_l K hX x).mp hx
     exact (final i hi U W hU hW).2.2 x hx'
-  exact ⟨h,fun x y xy => agree x (hf.inject.1.input_mem_of_pairMember xy) y xy,fun x hx => mark x hx (agree x hx)⟩
+  exact ⟨h,fun x y xy => agree x (by chaseₛ) y xy,fun x hx => mark x hx (agree x hx)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

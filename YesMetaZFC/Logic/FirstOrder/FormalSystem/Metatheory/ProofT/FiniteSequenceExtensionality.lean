@@ -188,8 +188,8 @@ theoremₛ function_equality_of_finite_values
   let standard := standard_sequence elements
   have hPointwise : Γ ⊢ₘ[T] Formula.LevyBound.boundedForall set_levy_bound
       (domₘ(sequence))
-      ((sequence.weakenBound SetSort.set ·ₘ (.bvar .here)) ≐ₘ
-        (standard.weakenBound SetSort.set ·ₘ (.bvar .here))) := by
+      ((sequence.weakenBound SetSort.set ·ₘ bₘ[.here]) ≐ₘ
+        (standard.weakenBound SetSort.set ·ₘ bₘ[.here])) := by
     apply bounded_forall_of_bound_eq hDomain
     refine_balance [bounded_forall_numeral_intro]
     intro index hIndex

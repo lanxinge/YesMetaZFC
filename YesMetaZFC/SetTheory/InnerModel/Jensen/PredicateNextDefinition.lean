@@ -15,7 +15,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 /-- 已知返回值时，测试通过就等同于该值非空。 -/
-theoremₛ Ra_pos_d.read_l {l : M.Models KP} (tr : M.TransitiveSet X) (fn : M.IsSetFunctionFromTo (kp_pair_l l) H X X)
+theoremₛ Ra_pos_d.read_l {l} (tr : M.TransitiveSet X) (fn : M.IsSetFunctionFromTo (kp_pair_l l) H X X)
     (pair : KPair_d M q p x) (qy : Rd_entry_d q y H) :
     Ra_pos_d X H p x ↔ ∃ z, M.mem z y := by
   constructor
@@ -24,7 +24,7 @@ theoremₛ Ra_pos_d.read_l {l : M.Models KP} (tr : M.TransitiveSet X) (fn : M.Is
     obtain rfl := fn.1.2 _ _ _ qy rv
     exact ⟨z,zv⟩
   · rintro ⟨z,zy⟩
-    have yx := fn.output_mem_of_pairMember qy
+    chaseₛ as yx : M.mem y X
     exact ⟨q,fn.input_mem_of_pairMember qy,y,yx,pair,qy,z,tr _ yx z zy,zy⟩
 
 section
@@ -41,7 +41,7 @@ theoremₛ ra_idf_pos_l : b.test (Ra_pos_d b.X H) := by
 
 theoremₛ ra_idf_next_l (order : b.test (fun x y => Rd_entry_d x y L)) :
     b.test (Ra_next_d b.X L H) := by
-  have pos := ra_idf_pos_l Z tr hs read
+  haveₛ pos := ra_idf_pos_l via []
   -- 排除所有更早的成功者后再把标签接在外面。
   have min := ((order.use_l (0 : Fin 4) 3).imp_l Z ((pos.use_l 1 0).neg_l Z)).all_l Z
   have win := (pos.use_l (0 : Fin 3) 2).and_l Z min
@@ -55,11 +55,11 @@ theoremₛ ra_jump_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d
     (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
     (space : M.IsFunctionSpace I E ω X) (fn : M.IsSetFunctionFromTo I H X X)
     (defH : Idf_rel_d I ω X R E H) : ∃ F, Ra_jump_d k X L H F ∧ Idf_rel_d I ω X R E F := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space defH
+  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := fillₛ Idf_rel_d.unpack_l via []
   have tr := ja_value_trans_l K lev
   have wo := (ra_order_coherence_l K og ord).2.1
   have order := ra_idf_order_l Z (b := b) oa lev og ord hs
-  have next := ra_idf_next_l Z tr hs read order
+  haveₛ next := ra_idf_next_l via []
   obtain_dep ⟨F,defF,ff,val⟩ := ra_idf_answer_l Z tr (ja_value_closed_l K oa lev).1 hs next
     (fun _ _ _ _ xx yx => Ra_next_d.unique_l k wo fn xx yx)
   exact ⟨F,⟨ff,val⟩,defF⟩

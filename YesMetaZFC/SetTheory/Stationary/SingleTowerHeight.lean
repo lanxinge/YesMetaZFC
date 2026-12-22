@@ -56,7 +56,7 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z generic
   let ref := Ct_carrier_d.refines_l I carrier
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l CM hw rank ref order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   let J := kp_pair_l (ZF.modelsKP ZE)
   let K := kp_pair_l (ZF.modelsKP ZN)
   dsimp only
@@ -80,19 +80,19 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     obtain_dep ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
       (fillₛ ct_seed_collapse_l via [copies, ZF.v_ordinal_mem_l I Z rank hα, oα.transitive])
     have au := pi (h.symm.trans be.symm)
-    have vu := (ft_image_eq_l Z order generic points iv iu).mpr rfl
+    have vu := (fillₛ ft_image_eq_l .. points iv iu).mpr rfl
     exact au ▸ vu ▸ count
   have big : ¬ E.CardinalLessOrEqual J (e δ) (e ω) := by
     rintro ⟨g,inj⟩
     obtain_dep ⟨f,ff,read⟩ := ZF.injection_retract_l J ZE inj (fun _ h => h)
       ((image_member_l e ei ef).mpr wδ)
-    obtain_dep ⟨β,W,hβ,rW,bound⟩ := ct_named_bounded_l CM hw woodin rank carrier order generic e ei ef ground
-      (ZF.v_ordinal_subset_l I Z rank) (fn0_of_function_l (ZF.modelsKP ZE) ff)
-    obtain_dep ⟨n,nw,edge⟩ := inj.1.2.2 (e β) ((image_member_l e ei ef).mpr hβ)
+    obtain_dep ⟨β,W,hβ,rW,bound⟩ := fillₛ ct_named_bounded_l via
+      [ZF.v_ordinal_subset_l I Z rank, fn0_of_function_l (ZF.modelsKP ZE) ff]
+    chaseₛ [inj] at (e β) as ⟨n,nw,edge⟩
     obtain ⟨k,_,rfl⟩ := (ef ω n).mp nw
     exact KP.mem_irrefl_d (ZF.modelsKP Z) β
-      (KP.v_ordinal_height_l (ZF.modelsKP Z) rW (reg.isCardinal.1.mem hβ) (bound k β (read _ _ edge)))
-  obtain_dep ⟨d,od,de⟩ := ct_ordinals_l CM hw woodin rank carrier order generic e ei ef ground π pi pf copies ord
+      (fillₛ KP.v_ordinal_height_l .. rW (reg.isCardinal.1.mem hβ) (bound k β (read _ _ edge)))
+  obtain_dep ⟨d,od,de⟩ := fillₛ ct_ordinals_l via [copies]
   have height : E.IsHartogsNumber J (e δ) (e ω) := by
     refine ⟨ord,fun x ox => ⟨?_,?_⟩⟩
     · intro hx
@@ -112,14 +112,14 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     have o := image_ordinal_l π pi pf ZN.1 (internal_foundation_l O Z generic) oa
     have h := (height.2 (π a) o).mpr ⟨π f,transport fn⟩
     exact mem.mp (de.symm ▸ h)
-  obtain ⟨κ,hκ⟩ := ZF.exists_hartogsNumber Z I ω
+  obtainₛ κ from ZF.exists_hartogsNumber Z I ω
   obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic κ
   let φ := ct_hartogs_m (.bound (0 : Fin 2)) (.bound 1)
-  let ξ : Env M 2 := ⟨Fin.cases κ (fun _ => ω),fun _ => κ⟩
-  let η : Env N 2 := ⟨Fin.cases p (fun _ => u),fun _ => p⟩
+  let ξ := envₛ[κ, ω]
+  let η := envₛ[N | p, u]
   have hp : N.IsHartogsNumber K p u := (ct_hartogs_sat_l ZN η ..).mp
     ((ft_project_elementary_l CM hw rank ref order generic φ (ct_hartogs_m_freeClosed _ _ rfl rfl) ξ η
-      (Fin.cases ip (fun _ => iu))).mpr ((ct_hartogs_sat_l Z ξ ..).mpr hκ))
+      (by rowₛ)).mpr ((ct_hartogs_sat_l Z ξ ..).mpr hκ))
   have pd := ZN.1.eq_of_same_members p d (fun x =>
     ⟨fun hx => (hN.2 x (hp.1.mem hx)).mpr ((hp.2 x (hp.1.mem hx)).mp hx),
       fun hx => (hp.2 x (hN.1.mem hx)).mpr ((hN.2 x (hN.1.mem hx)).mp hx)⟩)

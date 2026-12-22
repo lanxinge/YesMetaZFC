@@ -8,7 +8,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable defₛ ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _ => .falsum
   | _, _, .truth, _, _ => .truth
   | _, _, .mem s t, _, e => .mem (s.bind e) (t.bind e)
@@ -23,7 +23,7 @@ noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d �
   | _, _, .forallE φ, A, e => .forallE (.imp (ha_m k A.weaken .newest)
       (ha_rel_m k φ A.weaken (Fin.cases .newest (fun i => (e i).weaken))))
 
-@[simp] theoremₛ ha_rel_closed_l (k : Bool) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+@[simp] theoremₛ ha_rel_closed_l (k) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (A : Term d) (e : Fin n → Term d) (hA : A.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) :
     (ha_rel_m k φ A e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
@@ -58,7 +58,7 @@ theoremₛ ha_rel_sat_l (hZF k A) ..
     (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (ha_rel_m k φ T e) ↔ Formula.satisfies η φ := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [ha_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t =>
     exact ha_bind_sat_l hZF k A (.mem s t)
       (by simpa only [Definitional.Formula.FreeClosed] using hφ) (.mem _ _) η ρ e he
@@ -94,9 +94,9 @@ variable {M : Structure.{u}}
 
 theoremₛ ha_pair_l (hZF : M.Models ZF) {k A x y} (hx : Ha_d (M := M) k A x) (hy : Ha_d k A y) :
     ∃ p, Ha_d k A p ∧ ∀ z, M.mem z p ↔ z = x ∨ z = y := by
-  obtainₛ p, hp := ⟪{x, y}⟫
+  letₛ p := ⟪{x, y}⟫
   let φ : UnarySchema 2 := { code := closedₛ Formula.isUnorderedPair .newest (.bound 1) (.bound 2) }
-  have ho : Oa_d k A p := oa_unique_l hZF k A φ envₛ[x, y] (Fin.cases (ha_oa_l hx) (fun _ => ha_oa_l hy))
+  have ho : Oa_d k A p := oa_unique_l hZF k A φ envₛ[x, y] (by rowₛ [ha_oa_l hx, ha_oa_l hy])
     (fun q => by
       simp only [schema_read, φ]
       exact (pair_sat_l M hZF.1 _ _ _ _).trans
@@ -173,14 +173,14 @@ theoremₛ ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {
   let η := (image_env_l (N := M) Subtype.val ρ).push A
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : UnarySchema (n+1) := {
-    code := closedₛ[ha_rel_closed_l k _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] ha_rel_m k φ.code.erase (.bound 1) e }
+    code := closedₛ[ha_rel_closed_l k _ φ.code.closed _ _ rfl (by rowₛ)] ha_rel_m k φ.code.erase (.bound 1) e }
   obtain_dep ⟨Y, hy, hY⟩ := oa_separation_l hZF k A ψ η
     (Fin.cases (oa_parameter_l hZF k A) (fun i => ha_oa_l (ρ.bound i).property)) (ha_oa_l X.property)
   have hHY : Ha_d k A Y := ha_of_members_l hZF hy (fun x hx => ha_trans_l X.property ((hY x).mp hx).1)
   refine ⟨⟨Y, hHY⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
   apply (UnarySchema.read_open _ _ η x.val).trans
   exact (ha_rel_sat_l hZF k A φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e
-    rfl (Fin.cases rfl (fun _ => rfl))).trans (UnarySchema.denote_iff φ ρ x).symm
+    rfl (by rowₛ)).trans (UnarySchema.denote_iff φ ρ x).symm
 
 theoremₛ ha_model_collection_l (hZF k A) .. (φ : BinarySchema n)
     (ρ X)
@@ -193,7 +193,7 @@ theoremₛ ha_model_collection_l (hZF k A) .. (φ : BinarySchema n)
     code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       exact ⟨ha_closed_l k _ _ rfl rfl,
-        ha_rel_closed_l k _ φ.code.closed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩] .conj (ha_m k (.bound 2) .newest) (ha_rel_m k φ.code.erase (.bound 2) e) }
+        ha_rel_closed_l k _ φ.code.closed _ _ rfl (by rowₛ)⟩] .conj (ha_m k (.bound 2) .newest) (ha_rel_m k φ.code.erase (.bound 2) e) }
   have sat x y : ψ.denote η x y ↔ Ha_d k A y ∧
       Formula.satisfies ((η.push x).push y) (ha_rel_m k φ.code.erase (.bound 2) e) := by
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, ha_sat_l hZF.1]
@@ -201,10 +201,10 @@ theoremₛ ha_model_collection_l (hZF k A) .. (φ : BinarySchema n)
   have tr (x y : (ha_model_l hZF k A).Domain) :
       Formula.satisfies ((η.push x.val).push y.val) (ha_rel_m k φ.code.erase (.bound 2) e) ↔ φ.denote ρ x y :=
     (ha_rel_sat_l hZF k A φ.code.erase φ.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val)
-      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
-  obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
+      (.bound 2) e rfl (by rowₛ)).trans (BinarySchema.denote_iff φ ρ x y).symm
+  obtainₛ B from ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
     let z : (ha_model_l hZF k A).Domain := ⟨x, ha_trans_l X.property hx⟩
-    obtain_dep ⟨y, hy⟩ := ht z hx
+    obtainₛ y from ht z hx
     exact ⟨y.val, (sat x y.val).mpr ⟨y.property, (tr z y).mpr hy⟩⟩)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨a, V, hv, hBV⟩ := ZF.v_cover_l I hZF B

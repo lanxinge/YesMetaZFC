@@ -69,9 +69,8 @@ theoremₛ ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G} (hw : M.IsOmeg
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have fn := fn0_function_l h hf
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => G), fun _ => X⟩
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (rd_entry0_m (.bound 1) .newest (.bound 3))) }
+  let ρ := envₛ[F, G]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x u z) ⟪∀ y, ⌜rd_entry0_m⌝ₚ(x, y, u) → ⌜rd_entry0_m⌝ₚ(x, y, z)⟫ }
   have sat i : φ.denote ρ i ↔ ∀ V, Rd_entry_d i V F → Rd_entry_d i V G := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l h.1]; rfl
   intro i V hi
@@ -79,17 +78,17 @@ theoremₛ ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G} (hw : M.IsOmeg
   intro j ih
   apply (sat j).mpr
   intro V hv
-  have hj := fn.input_mem_of_pairMember hv
+  chaseₛ as hj : M.mem j n
   rcases (hn.mem_l hj).2.1 with he | ⟨i, hi, hs⟩
   · obtain_dep ⟨e, he', hX⟩ := first
     have eq := h.1.eq_of_empty_l he' he; subst e
-    exact fn.1.2 j X V hX hv ▸ zero j he
+    balance [fn.1.2]
   · have hin := hn.1 j hj i hi
-    obtain_dep ⟨U, huY, hu⟩ := fn.2.2 i hin
+    chaseₛ [fn] at i as ⟨U, huY, hu⟩
     have huG := (sat i).mp (ih i hi) U hu
-    obtain_dep ⟨W, _, hW⟩ := hg.2.2 j (KPi.n0_in_inductive_l K hw.1 (hn.mem_l hj))
+    chaseₛ [hg, (KPi.n0_in_inductive_l K hw.1 (hn.mem_l hj))] at j as ⟨W, _, hW⟩
     have eq := ra_micro_unique_l h (step i j U W hs huG hW)
-      (next i hin j hj hs U huY V (fn.output_mem_of_pairMember hv) hu hv)
+      (next i hin j hj hs U huY V (by chaseₛ) hu hv)
     exact eq ▸ hW
 
 /-- 有界验证同时给出封闭性与最小性。 -/
@@ -112,17 +111,17 @@ theoremₛ ra_macro_iff_l (Z) {A X Y} :
       refine (hW t).mpr ⟨i, U, ra_finite_agree_l Z hw hf.1 hf.2.1 ⟨e, he, hX⟩ ?_ hg zero succ i U hi, ht⟩
       intro i hi j hj hs U hu V hv ei ej
       obtain_dep ⟨S, _, T, _, hS, hT, hcut⟩ := hf.2.2.2 i hi j hj hs U hu V hv ei ej
-      exact ⟨S, T, hS, hT, hcut⟩⟩)
-    exact ⟨tx, eq ▸ hw'⟩
+      balance via []⟩)
+    balance via []
   · rintro ⟨tx, hy⟩
     obtain_dep ⟨P, G, hg, zero, succ, inside, localHist, union⟩ := ja_step_finite_l Z hw tx hy
     have closed := ja_step_spec_l K hy
     have ty := ja_step_trans_l K tx hy
     refine ⟨tx, ty, closed.2.1, closed.2.2, closed.1.1, fun x hx => ?_, fun t ht => ?_⟩
     · obtain ⟨y, hy⟩ := ra_cut_exists_l h A x
-      exact ⟨y, closed.1.2 x hx y hy, hy⟩
+      balance [closed.1.2]
     · obtain_dep ⟨i, U, hi, htU⟩ := (union t).mp ht
-      have iω := hg.input_mem_of_pairMember hi
+      chaseₛ as iω : M.mem i ω
       obtain_dep ⟨n, hn, hnω⟩ := hw.1.2 i iω
       obtain_dep ⟨hnY, F, hFY, hf⟩ := localHist n hnω
       have fn := (fn0_of_function_l h (hf.isSetFunctionFromTo hg ((hw.isOrdinal h).transitive n hnω))).retarget_l
@@ -158,9 +157,9 @@ theoremₛ spred_macro_image_l (Z) {ω C A D B j X U Y V : M.Domain}
   let h := ZF.modelsKP Z
   have fn : M.IsSetFunctionFromTo I j C D := by
     balance via [ed]
-  have hYC := fn.input_mem_of_pairMember hy
+  chaseₛ as hYC : M.mem Y C
   obtain ⟨E, he⟩ := ra_cut_exists_l h A Y
-  obtain_dep ⟨F, _, hEF⟩ := fn.2.2 E (closed.2 Y hYC E he)
+  chaseₛ [fn, (closed.2 Y hYC E he)] at E as ⟨F, _, hEF⟩
   have hf := (spred_cut_image_l I Z hw ed hc hd hy hEF).mp he
   transferₛ via ed using [(ra_macro_trace_l Z he), (ra_macro_trace_l Z hf)] reading ra_macro_sat_l
 

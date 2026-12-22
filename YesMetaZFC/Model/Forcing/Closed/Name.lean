@@ -35,7 +35,7 @@ theoremₛ nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
     (hV : Qval_d M B R z U T V) (hF : Qval_d M B R z U t F) : Chain_d J Q V Q W F := by
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have heW := qval_unique_l (hv ω w hw) hW
-  obtain_dep ⟨hgraph, hentry⟩ := nseq_value_l O hZF hU (hU.proper b hb).1 ht hF e hv
+  obtain_dep ⟨hgraph, hentry⟩ := fillₛ nseq_value_l via [(hU.proper b hb).1]
   have hfn : (E).IsSetFunction J F := by
     refine ⟨hgraph, fun x y v hxy hxv => ?_⟩
     obtain_dep ⟨i, s, his, hix, hsy⟩ := (hentry x y).mp hxy
@@ -79,15 +79,12 @@ theoremₛ nchain_force_l .. (hb : M.mem b B) (hp : Below_d M B R z p b)
       ((((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T).push t) p := by
   let ρ₀ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let ρ : Env M 11 := ((((((ρ₀.push ω).push A).push T).push f).push w).push t).push p
-  let φ : Formula 1 4 := chain_m (.bound 2) (.bound 1) (.bound 2) (.bound 3) .newest
+  let φ := set! (f R z ω) ⟪⌜chain_m⌝ₚ(z, R, z, ω, f)⟫
   let e : Fin 4 → Term 11 := Fin.cases (.bound 1) (Fin.cases (.bound 4) (Fin.cases (.bound 5) (fun _ => .bound 2)))
-  let α : Formula 1 11 := .conj (.mem (.bound 7) (.bound 10))
-    (.conj (below_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 7))
-      (.conj (check_m (.bound 7) (.bound 6) (.bound 2))
-        (.conj (nseq_m (.bound 10) (.bound 7) (.bound 3) (.bound 1))
-          (nchain_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 6) (.bound 5) (.bound 4) (.bound 3)))))
+  let α := set! (x y u f T A a b z R B) ⟪b ∈ B ∧ ⌜below_m⌝ₚ(B, R, z, x, b) ∧ ⌜check_m⌝ₚ(b, a, u) ∧
+    ⌜nseq_m⌝ₚ(B, b, f, y) ∧ ⌜nchain_m⌝ₚ(B, R, z, x, a, A, T, f)⟫
   have hφ : φ.FreeClosed := by balance [chain_m_freeClosed, Eq.refl]
-  have hα : α.FreeClosed := by simp -implicitDefEqProofs [α, Definitional.Formula.FreeClosed]
+  have hα : α.FreeClosed := by closedₛ
   have raw (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 11) : Formula.satisfies η α ↔
       N.mem (η.bound 7) (η.bound 10) ∧ Below_d N (η.bound 10) (η.bound 9) (η.bound 8) (η.bound 0) (η.bound 7) ∧
       Check_d N (η.bound 7) (η.bound 6) (η.bound 2) ∧ Nseq_d N (η.bound 10) (η.bound 7) (η.bound 3) (η.bound 1) ∧
@@ -97,14 +94,11 @@ theoremₛ nchain_force_l .. (hb : M.mem b B) (hp : Below_d M B R z p b)
       check_sat_l N hN.1, nseq_sat_l N hN.1,
       nchain_sat_l (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))) hN.1]
     rfl
-  have hn : ∀ i, Name_d M B ((e i).eval ρ) := Fin.cases ht.1 (Fin.cases hT
-    (Fin.cases hA (fun _ => check_name_l M (check_range_l M hZF) hb hw)))
-  have hh := forces_of_generics_l φ hφ α hα e (.bound 10) (.bound 9) (.bound 8) .newest
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) rfl rfl rfl rfl
+  have hn : ∀ i, Name_d M B ((e i).eval ρ) := by rowₛ [ht.1, hT, hA, check_name_l M (check_range_l M hZF) hb hw]
+  have hh := forces_of_generics_l φ hφ α hα e (.bound 10) (.bound 9) (.bound 8) .newest (by rowₛ) rfl rfl rfl rfl
     (fun N hN η L _ _ _ ha U hU hpU ξ hξ => ?_) hZF ρ O hn hp.1 hp.2.1
       ((raw M hZF ρ).mpr ⟨hb, hp, hw, ht, hf⟩)
-  · exact (forces_env_l hZF.1 φ hφ _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) p).mp hh
+  · exact (forces_env_l hZF.1 φ hφ _ _ (by rowₛ) p).mp hh
   · obtain_dep ⟨hb', hp', hw', ht', hf'⟩ := (raw N hN η).mp ha
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
     exact (chain_sat_l (kpair_interpretation_l _ (extension_ext_l L hN hU) (internal_pair_l L hN hU))
@@ -136,7 +130,7 @@ theoremₛ nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     ∃ q, Name_d M B q ∧ Mem_force_d M B R z p q A ∧
       ∀ i s, Entry_d M i s f → Rel_force_d M B R z T p q s := by
   have hZF := ZFC.models_zf_l hZFC
-  have hwN := check_name_l M (check_range_l M hZF) hb hw
+  haveₛ hwN := check_name_l via [check_range_l M hZF]
   let η : Env M 3 := ((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T
   let ρ := η.push t
   have push {n} {δ : Env M n} {s} (hs : Name_d M B s)
@@ -149,10 +143,10 @@ theoremₛ nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     intro a
     cases a with
     | free _ => exact hwN
-    | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => hwN)) i
+    | bound i => revert i; rowₛ
   have hρ := push ht.1 hη
-  let φ : Formula 1 4 := chain_m (.bound 2) (.bound 1) (.bound 2) (.bound 3) .newest
-  let ψ : UnarySchema 4 := { code := closedₛ chain_bound_m (.bound 3) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ := set! (f R z ω) ⟪⌜chain_m⌝ₚ(z, R, z, ω, f)⟫
+  let ψ : UnarySchema 4 := { code := closedₛ set! (q f R u _) ⟪⌜chain_bound_m⌝ₚ(u, R, u, f, q)⟫ }
   have hchain : Forces_d M B R z φ ρ p := by balance [nchain_force_l]
   have hArrow : Forces_d M B R z (.imp φ (.existsE ψ.code.erase)) ρ p := (forces_all_l hZF.1 _ η p).mp hc t ht.1
   have hex := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hρ).1
@@ -163,7 +157,7 @@ theoremₛ nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   refine ⟨q, hq, hqA, fun i s his => ?_⟩
   obtain_dep ⟨c, hic, hcN, _⟩ := zf_check_l M hZF hb i
   have hs := (hf.2.2.1 i s his).1
-  have hcs := nseq_entry_force_l O hZF hb ht hic hs his hp
+  haveₛ hcs := nseq_entry_force_l via []
   have hall := ((forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp hbound).2).2
   let ξ := ((ρ.push q).push c).push s
   have hξ := push hs (push hcN (push hq hρ))

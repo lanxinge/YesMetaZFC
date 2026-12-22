@@ -25,7 +25,7 @@ theoremₛ rc_local_cover_l (hKP : M.Models KP) {C B A F} (hC : Rd_closed_d C)
   have fnT : Fn0_d A T F := fn0_of_function_l hKP ⟨fn.1, fn.2.1, fun a ha =>
     (hf.2.1 a ha).elim fun y hy => ⟨y, bt y hy.1, hy.2⟩⟩
   refine_pack ⟨T, hTC, ht, hL A (by simp), hL F (by simp), ha, fnT, fun a ha => ?_⟩
-  obtain_dep ⟨y, hyB, hyF⟩ := hf.2.1 a ha
+  chaseₛ [hf] at a as ⟨y, hyB, hyF⟩
   obtain_dep ⟨G, hGB, w, hwB, hg, hw⟩ := hs a ha y hyF
   refine ⟨G, bt G hGB, res0_of_restriction_l hKP fnT hg, fun z _ hz => ?_⟩
   have he := hf.2.2 a ha y hyB z (hf.bound_l hz).2 hyF hz

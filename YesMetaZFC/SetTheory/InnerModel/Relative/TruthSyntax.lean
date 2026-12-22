@@ -38,11 +38,11 @@ theoremₛ la_layer_l (hM) {a Y} (ha : Ja_d S a Y) : La_d S Y := by
   exact ⟨s, Z, ⟨ho, hz⟩, ja_mem_l S hM hs.predecessor_mem ha.2 hz⟩
 
 theoremₛ la_seed_l (hM) : La_d S S := by
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (KPi.models_iff_l.mp hM).1
+  obtainₛ e from KP.exists_empty (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨Y, hy⟩ := ja_value_exists_l S hM e
   have h : La_d S Y := la_layer_l S hM (a := e) (Y := Y) ⟨Structure.IsOrdinal.of_no_members he, hy⟩
   have hY : Y = S := by balance [ja_zero_l]
-  exact Eq.mp (congrArg (La_d S) hY) h
+  balance [Eq.mp, congrArg, La_d]
 
 noncomputable def ja_index_s : BinarySchema 1 := {
   code := closedₛ .conj (KP.ord0_m .newest) (.existsE (.conj (ja_value_m (.bound 3) (.bound 1) .newest)
@@ -68,11 +68,9 @@ noncomputable def La0_d (T x : M.Domain) : Prop := ∃ a Y, M.mem a T ∧ M.mem 
 theoremₛ la0_sat_l (hKP) {d} (ρ) (S T x : Term d) :
     Formula.satisfies ρ (la0_m S T x) ↔ La0_d (S.eval ρ) (T.eval ρ) (x.eval ρ) := by
   rw [la0_read_l hKP, La0_fields_d, La0_d]
-  have row (s : M.Domain) : Surface.sp_cons s Fin.elim0 = (fun _ : Fin 1 => s) :=
-    funext (Fin.cases rfl (fun i => i.elim0))
+  have row (s : M.Domain) : Surface.sp_cons s Fin.elim0 = (fun _ : Fin 1 => s) := by rowₛ
   simp only [row, ja_env_l]
-  exact ⟨fun ⟨a, ha, Y, hY, ho, hx, h⟩ => ⟨a, Y, ha, hY, ho, hx, h⟩,
-    fun ⟨a, Y, ha, hY, ho, hx, h⟩ => ⟨a, ha, Y, hY, ho, hx, h⟩⟩
+  balance via []
 
 noncomputable def la_s : S1_binary 1 where
   matrix := { code := closedₛ la0_m (.bound 3) .newest (.bound 2), delta0 := deltaₛ la0_delta_l .. }
@@ -92,7 +90,7 @@ theoremₛ la_bound_l (hM) {X} (hx : ∀ x, M.mem x X → La_d S x) :
   have read x w T : la_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push w) T ↔ La0_d S T x := by
     simp only [la_s, schema_read]
     balance [la0_sat_l]
-  obtain ⟨B, hB⟩ := KP.s1_collection_l hKP la_s (ja_env_l S) X (by
+  obtainₛ B from KP.s1_collection_l hKP la_s (ja_env_l S) X (by
     intro x hxX
     obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp (hx x hxX)
     exact ⟨x, (S1_binary.sat_l la_s _ x x).mpr ⟨T, (read x x T).mpr ht⟩⟩)
@@ -109,7 +107,7 @@ theoremₛ la_finite_bound_l (hM) {n} (e : Fin n → M.Domain) (he : ∀ i, La_d
   let hKP := (KPi.models_iff_l.mp hM).1
   induction n with
   | zero =>
-    obtainₛ a, ha := ⟪∅[M]⟫
+    letₛ a := ⟪∅[M]⟫
     obtain_dep ⟨U, hu⟩ := ja_value_exists_l S hM a
     exact ⟨a, U, ⟨Structure.IsOrdinal.of_no_members ha, hu⟩, fun i => Fin.elim0 i⟩
   | succ n ih =>
@@ -133,7 +131,7 @@ theoremₛ la_separation_l (hM hS) {n} (φ : Delta0UnarySchema n)
 
 theoremₛ la_ordinal_l (hM hS) {a} (ha : M.IsOrdinal a) : La_d S a := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (la_m (.bound 1) .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x S) ⟪⌜KP.ord0_m⌝ₚ(x) → ⌜la_m⌝ₚ(S, x)⟫ }
   have hφ b : φ.denote (ja_env_l S) b ↔ (M.IsOrdinal b → La_d S b) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP, la_sat_l hKP]; rfl
   apply (hφ a).mp ((KPi.models_iff_l.mp hM).2 φ (ja_env_l S) ?_ a) ha
@@ -162,12 +160,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} (S : M.Domain)
 
-noncomputable def la_model_l (hM : M.Models KPi) : Structure.{u} where
+noncomputable defₛ la_model_l (hM : M.Models KPi) : Structure.{u} where
   Domain := {x : M.Domain // La_d S x}
   nonempty := ⟨⟨S, la_seed_l S hM⟩⟩
   mem x y := M.mem x.val y.val
 
-theoremₛ la_model_ext_l (hM : M.Models KPi) (hS : M.TransitiveSet S) : Extensional (la_model_l S hM) := by
+theoremₛ la_model_ext_l (hM) (hS : M.TransitiveSet S) : Extensional (la_model_l S hM) := by
   refine ⟨fun a b h => Subtype.ext ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, la_transitive_l S hM hS a.property hx⟩).mp hx,
     fun hx => (h ⟨x, la_transitive_l S hM hS b.property hx⟩).mpr hx⟩
@@ -183,9 +181,8 @@ theoremₛ la_model_delta_l (hM hS) {n} {φ} (hφ : φ.IsDelta0)
 
 theoremₛ la_closed_l (hM) (k : Rd_sym) {a b c t}
     (ha : La_d S a) (hb : La_d S b) (hc : La_d S c) (ht : Rd_fun_d k a b c t) : La_d S t := by
-  let e : Fin 3 → M.Domain := Fin.cases a (Fin.cases b (Fin.cases c Fin.elim0))
-  obtain_dep ⟨i, U, hi, hU⟩ := la_finite_bound_l S hM e
-    (Fin.cases ha (Fin.cases hb (Fin.cases hc (fun i => Fin.elim0 i))))
+  let e : Fin 3 → M.Domain := [a, b, c].get
+  obtain_dep ⟨i, U, hi, hU⟩ := la_finite_bound_l S hM e (by rowₛ)
   obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l ((KPi.models_iff_l.mp hM).1) hi.1
   obtain_dep ⟨V, hv⟩ := ja_value_exists_l S hM s
   have h := jh_step_spec_l hM (ja_successor_l S hM hi.1 hs hi.2 hv)
@@ -261,7 +258,7 @@ theoremₛ la_rel_sat_l (hM A hA) ..
     (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (la_rel_m φ T e) ↔ Formula.satisfies η φ := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [la_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t =>
     exact la_bind_sat_l hM A hA (.mem s t)
       (by simpa only [Definitional.Formula.FreeClosed] using hφ) (.mem _ _) η ρ e he
@@ -306,7 +303,7 @@ theoremₛ ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.me
     (he : ∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e V) (hc : Lr_step_d ja_cut_queries_l V V) :
     ∃ a U, Ja_d S a U ∧ ∀ x, M.mem x U ↔ M.mem x V ∧ La_d S x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtainₛ a, ha := ⟪b ∈ V | Ord(b)⟫ via₀ hKP
+  letₛ a := ⟪b ∈ V | Ord(b)⟫ via₀ hKP
   have hta : M.TransitiveSet a := fun b hb c hcb =>
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
@@ -345,33 +342,33 @@ theoremₛ ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.me
     obtain_dep ⟨Z, hz, hx⟩ := (ja_index_sat_l hKP (ja_env_l S) x c).mp hp
     exact (ja_limit_l S hM hl hu x).mpr ⟨c, (ha c).mpr ⟨hcV, hz.1⟩, Z, hz.2, hx⟩
 
-noncomputable def ja_query_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
+noncomputable defₛ ja_query_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨la_m_freeClosed _ _ rfl rfl,
       la_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))⟩] .conj (la_m (.bound 1) .newest)
     (la_rel_m φ.code.erase (.bound 1) (Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩))) }
-noncomputable def ja_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1+1, ja_query_s q.2⟩)
+noncomputable defₛ ja_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1+1, ja_query_s q.2⟩)
 
-theoremₛ ja_query_sat_l (hM) (hS : M.TransitiveSet S) {n} (φ : UnarySchema n)
+theoremₛ ja_query_sat_l (hM) (hS : M.TransitiveSet S) .. (φ)
     (ρ : Env (la_model_l S hM) n) (x : (la_model_l S hM).Domain) :
     (ja_query_s φ).denote ((image_env_l (N := M) Subtype.val ρ).push S) x.val ↔ φ.denote ρ x := by
   let η := (image_env_l (N := M) Subtype.val ρ).push S
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   have tr := la_rel_sat_l hM S hS φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e
-    rfl (Fin.cases rfl (fun _ => rfl))
+    rfl (by rowₛ)
   rw [ja_query_s, UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff, la_sat_l (KPi.models_iff_l.mp hM).1]
   exact (and_iff_right x.property).trans (tr.trans (UnarySchema.denote_iff φ ρ x).symm)
 
-theoremₛ ja_closed_layer_l (hZF : M.Models ZF) (hS) (Φ : Lr_family)
+theoremₛ ja_closed_layer_l (hZF : M.Models ZF) (hS Φ)
     (A : (la_model_l S (ZF.models_kpi_l hZF)).Domain) :
     ∃ a, ∃ U : (la_model_l S (ZF.models_kpi_l hZF)).Domain, Ja_d S a U.val ∧
       M.mem A.val U.val ∧ Lr_step_d Φ U U := by
   let hM := ZF.models_kpi_l hZF
   let hKP := ZF.modelsKP hZF
   let N := la_model_l S hM
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
+  letₛ e := ⟪∅[M]⟫
   obtain_dep ⟨P, hp⟩ := kp_finite_cover_l hKP [A.val, S, e]
   obtain_dep ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l (kp_pair_l hKP) hZF hω
     (ja_cut_queries_l ++ ja_queries_l Φ) P
@@ -417,14 +414,14 @@ theoremₛ la_full_separation_l {n} (φ : UnarySchema n) (ρ : Env Nₛ n) (X : 
   have hρ i : (Nₛ).mem (ρ.bound i) U := ja_transitive_l S hM hS ha.2 T hAU _ (hT i.succ)
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : Delta0UnarySchema (n+1) := {
-    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 1) e
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (by rowₛ)] lr_rel_m φ.code.erase (.bound 1) e
     delta0 := deltaₛ lr_rel_delta_l .. }
   have tr x (hx : (Nₛ).mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x := by
     simp only [schema_read, ψ]
     apply (UnarySchema.denote_iff φ ρ x).trans
     exact lr_reflect_core_l φ.code.erase φ.code.closed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
-      rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (ht X hX x hx) hρ)
-  obtain_dep ⟨Y, hy⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS ψ (ρ.push U) X
+      rfl (by rowₛ) (Fin.cases (ht X hX x hx) hρ)
+  obtain_dep ⟨Y, hy⟩ := fillₛ la_model_separation_l .. hS ψ (ρ.push U) X
   exact ⟨Y, fun x => (hy x).trans (and_congr_right fun hx => (tr x hx).symm)⟩
 
 omit hS in
@@ -443,17 +440,17 @@ theoremₛ la_full_collection_l .. (φ : BinarySchema n) (ρ X)
     code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       exact ⟨la_m_freeClosed _ _ rfl rfl,
-        la_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩] .conj (la_m (.bound 2) .newest) (la_rel_m φ.code.erase (.bound 2) e) }
+        la_rel_closed_l _ φ.code.closed _ _ rfl (by rowₛ)⟩] .conj (la_m (.bound 2) .newest) (la_rel_m φ.code.erase (.bound 2) e) }
   have sat x y : ψ.denote η x y ↔ La_d S y ∧
       Formula.satisfies ((η.push x).push y) (la_rel_m φ.code.erase (.bound 2) e) := by
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, la_sat_l (ZF.modelsKP hZF)]; rfl
   have tr (x y : (Nₛ).Domain) : Formula.satisfies ((η.push x.val).push y.val)
       (la_rel_m φ.code.erase (.bound 2) e) ↔ φ.denote ρ x y :=
     (la_rel_sat_l (ZF.models_kpi_l hZF) S hS φ.code.erase φ.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val)
-      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
-  obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
+      (.bound 2) e rfl (by rowₛ)).trans (BinarySchema.denote_iff φ ρ x y).symm
+  obtainₛ B from ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
     let z : (Nₛ).Domain := ⟨x, la_transitive_l S (ZF.models_kpi_l hZF) hS X.property hx⟩
-    obtain_dep ⟨y, hy⟩ := ht z hx
+    obtainₛ y from ht z hx
     exact ⟨y.val, (sat x y.val).mpr ⟨y.property, (tr z y).mpr hy⟩⟩)
   obtain_dep ⟨D, hd⟩ := la_trace_l S hZF B
   obtain_dep ⟨a, Y, ha, hy⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
@@ -471,7 +468,7 @@ theoremₛ la_model_power_l (X) : ∃ P : (Nₛ).Domain, (Nₛ).IsPowerSetOf P X
   obtain_dep ⟨D, hd⟩ := la_trace_l S hZF P
   obtain_dep ⟨a, U, ha, hu⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
   let W : (Nₛ).Domain := ⟨U, la_layer_l S (ZF.models_kpi_l hZF) ha⟩
-  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom _ _ _ }
   obtain_dep ⟨Q, hq⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS φ (rd_seed_env_l (M := Nₛ) X) W
   have hq' (x : (Nₛ).Domain) : (Nₛ).mem x Q ↔ (Nₛ).mem x W ∧ (Nₛ).MemberSubset x X :=
     (hq x).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff _ _ _)
@@ -505,26 +502,26 @@ theoremₛ la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
       Formula.satisfies_extensionalEq_iff_eq hE]
     exact hE.eq_of_same_members
   | emptySet =>
-    obtainₛ e, he := ⟪∅[M]⟫
+    letₛ e := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨e, by balance [la_ordinal_l, ZF.models_kpi_l, Structure.IsOrdinal.of_no_members]⟩, fun z => he z.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtainₛ p, hp := ⟪{x.val, y.val}⟫
+    letₛ p := ⟪{x.val, y.val}⟫
     exact ⟨⟨p, la_closed_l S (ZF.models_kpi_l hZF) .pair x.property y.property y.property hp⟩,
       fun z => (hp z.val).trans (or_congr (same z x).symm (same z y).symm)⟩
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtainₛ y, hy := ⟪⋃x.val⟫
+    letₛ y := ⟪⋃x.val⟫
     refine ⟨⟨y, la_closed_l S (ZF.models_kpi_l hZF) .union x.property x.property x.property hy⟩, fun z => (hy z.val).trans ?_⟩
     exact ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, la_transitive_l S hM hS x.property ha⟩, ha, hz⟩,
       fun ⟨a, ha, hz⟩ => ⟨a.val, ha, hz⟩⟩
   | powerSet => balance [Iff.mpr, Axioms.satisfies_powerSet_iff, la_model_power_l]
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtainₛ ω, hω := ⟪ωₛ[M]⟫
+    letₛ ω := ⟪ωₛ[M]⟫
     have hL := la_ordinal_l S (ZF.models_kpi_l hZF) hS (hω.isOrdinal (ZF.modelsKP hZF))
     refine ⟨⟨ω, hL⟩, ?_, fun x hx => ?_⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
@@ -535,7 +532,7 @@ theoremₛ la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
-    obtain_dep ⟨z, hz⟩ := hx
+    obtainₛ z from hx
     obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨z.val, hz⟩
     exact ⟨⟨a, la_transitive_l S hM hS x.property ha⟩, ha, fun z hz => hm z.val hz⟩
   | separation φ =>
@@ -565,8 +562,7 @@ local_alias "Nₛ" => la_model_l S (ZF.models_kpi_l hZF)
 theoremₛ la_function_l (A B F : (Nₛ).Domain) :
     (Nₛ).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (la_model_zf_l S hZF hS))) F A B ↔
       M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) F.val A.val B.val := by
-  let ρ : Env Nₛ 3 := ⟨Fin.cases F (Fin.cases B (fun _ => A)), fun _ => A⟩
-  have h := la_model_delta_l S (ZF.models_kpi_l hZF) hS (fn0_delta_l (.bound 2) (.bound 1) (.bound 0)) ρ
+  have h := la_model_delta_l S (ZF.models_kpi_l hZF) hS (fn0_delta_l (.bound 2) (.bound 1) (.bound 0)) envₛ[F, B, A]
   rw [fn0_sat_l (la_model_ext_l S (ZF.models_kpi_l hZF) hS), fn0_sat_l hZF.1] at h
   exact ⟨fun hf => fn0_function_l (ZF.modelsKP hZF)
     (h.mp (fn0_of_function_l (ZF.modelsKP (la_model_zf_l S hZF hS)) hf)),
@@ -613,8 +609,8 @@ noncomputable def Lr_seed_d (ω B T : M.Domain) : Prop :=
 
 omit S hS in
 theoremₛ lr_seed_exists_l : ∃ ω B T, Lr_seed_d hZF ω B T := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtain_dep ⟨B, hB⟩ := baire_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω
+  letₛ ω := ⟪ωₛ[M]⟫
+  obtainₛ B from baire_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω
   balance via [ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF B]
 
 omit hS in
@@ -646,7 +642,7 @@ theoremₛ lr_seed_unique_l {ω B S v C T} (h : Lr_seed_d hZF ω B S) (k : Lr_se
     ω = v ∧ B = C ∧ S = T := by
   have ev : ω = v := h.1.1.eq_l hZF.1 k.1.1
   subst v
-  have eB := baire_unique_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 h.1 k.1
+  haveₛ eB := baire_unique_l .. hZF.1 h.1 k.1
   subst C
   exact ⟨rfl, rfl, tc_unique_l hZF.1 h.2 k.2⟩
 
@@ -716,7 +712,7 @@ theoremₛ lr_ordinal_l {a} (ha : M.IsOrdinal a) : Lr_d hZF a := by
 /-- 模型的包含映射保持全部原实数，不仅保持已选的外部标准序列。 -/
 theoremₛ lr_real_l {ω B x} (hB : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
     (hx : M.mem x B) : Lr_d hZF x := by
-  obtain_dep ⟨S, hS⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF B
+  obtainₛ S from ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF B
   have hM := ZF.models_kpi_l hZF
   exact ⟨ω, B, S, ⟨hB, hS⟩, la_transitive_l S hM hS.1
     (la_transitive_l S hM hS.1 (la_seed_l S hM) hS.2.1) hx⟩
@@ -772,7 +768,7 @@ theoremₛ lr_layer_upload_l {ω B S α}
   let L := lr_model_l native
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I model trans
-  obtain_dep ⟨Z,hZ⟩ := ja_value_exists_l S (ZF.models_kpi_l native) α
+  obtainₛ Z from ja_value_exists_l S (ZF.models_kpi_l native) α
   have outward := ja_value_image_l (M := N) (N := M) Subtype.val inj full hZ
   refine ⟨Z,⟨ordinal,hZ⟩,fun Y => ⟨fun h => ja_value_unique_l S.val (ZF.models_kpi_l hM) h outward,
     fun eq => eq.symm ▸ outward⟩,?_⟩
@@ -844,8 +840,8 @@ theoremₛ rf_seed_l {D B U V S} (trans : M.TransitiveSet D)
     · exact Or.inr (Or.inl hy)
     · exact Or.inr (Or.inr (Or.inl ((un y).mpr ⟨x,hx,hy⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl ((un' y).mpr ⟨x,hx,hy⟩))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (below hx hy))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (trans x hx y hy))))
+    · balance [Or.inr, below]
+    · balance [Or.inr, trans]
   · intro A hA hB x hx
     have bsub y (hy : M.mem y B) := hA B hB y hy
     have usub y (hy : M.mem y U) : M.mem y A := by
@@ -857,7 +853,7 @@ theoremₛ rf_seed_l {D B U V S} (trans : M.TransitiveSet D)
     · balance [bsub]
     · balance [usub]
     · balance [vsub]
-    · obtain_dep ⟨r,hr⟩ := ne
+    · obtainₛ r from ne
       obtain_dep ⟨y,_,p,pair,pr⟩ := (reals r hr).2.1 x hx
       obtain_dep ⟨v,vp,xv⟩ := (kpair_union_l M pair x).mpr (Or.inl rfl)
       exact hA v (vsub v ((un' v).mpr ⟨p,(un p).mpr ⟨r,hr,pr⟩,vp⟩)) x xv
@@ -893,8 +889,8 @@ theoremₛ rf_seed0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D B S) :
     rcases hx with rfl | hx | ⟨r,hr,xr⟩ | ⟨r,hr,p,pr,xp⟩ | hx
     · exact base
     · balance [bs]
-    · exact (rs r hr).1 x xr
-    · exact (rs r hr).2 p pr x xp
+    · balance [rs]
+    · balance [rs]
     · balance [ds]
   · intro h
     exact ⟨(h _).mpr (Or.inl rfl),fun x hx => (h x).mpr (Or.inr (Or.inl hx)),
@@ -905,7 +901,7 @@ theoremₛ rf_seed0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D B S) :
 /-- 有限层检查准确等价于原最小传递闭包，背景仅需 KP。 -/
 theoremₛ rf_seed0_iff_l (hKP) {D B S} (trans reals ne) : Rf_seed0_d D B S ↔ Tc_d B S := by
   obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hKP D B
-  have tc := rf_seed_l trans reals ne un un' seed
+  haveₛ tc := rf_seed_l via []
   have two x : M.mem x V ↔ ∃ r, M.mem r B ∧ ∃ p, M.mem p r ∧ M.mem x p := by
     rw [un' x]
     exact ⟨fun ⟨p,hp,xp⟩ => ((un p).mp hp).elim fun r hr => ⟨r,hr.1,p,hr.2,xp⟩,
@@ -933,7 +929,7 @@ variable {M : Structure.{u}} {D : Structure.{v}} {𝒞 : OrderedPairConvention}
   (I : 𝒞.Interpretation M) {c P R : M.Domain} (model : Smem_d I c P R)
   (native : (smdl_structure_l I (R := R) model.1.2.1).Models ZF)
 
-noncomputable def La_transport_d (hD : D.Models KPi) (S Z : D.Domain)
+noncomputable defₛ La_transport_d (hD : D.Models KPi) (S Z : D.Domain)
     (B : (smdl_structure_l I (R := R) model.1.2.1).Domain) (e : D.Domain → M.Domain) : Prop :=
   ∃ b : (la_model_l S hD).Domain, b.val = Z ∧
   ∃ j : (la_model_l S hD).Domain → (lr_model_l native).Domain,
@@ -944,11 +940,11 @@ noncomputable def La_transport_d (hD : D.Models KPi) (S Z : D.Domain)
       ∀ x : Fin n → (la_model_l S hD).Domain,
         Sr_truth_d b φ x → Sr_truth_d (j b) φ (fun i => j (x i))
 
-theoremₛ la_common_transport_l (trans : M.TransitiveSet P) (hD : D.Models KPi)
+theoremₛ la_common_transport_l (trans : M.TransitiveSet P) (hD)
     {S Z} (s : D.TransitiveSet S) (z : La_d S Z)
     {ω B T}
     (seed : Lr_seed_d native ω B T)
-    (e : D.Domain → M.Domain) (ei : Function.Injective e)
+    (e) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, D.mem b a ∧ e b = y)
     (real : e Z = B.val)
     (layers : ∀ ξ, D.IsOrdinal ξ →
@@ -1000,14 +996,14 @@ open Definitional.Project Internal
 universe u v
 variable {M : Structure.{u}}
 
-noncomputable def Dr_truth_d {n} (B : M.Domain) (φ : Formula 1 n) (x : Fin n → M.Domain) : Prop :=
+noncomputable defₛ Dr_truth_d {n} (B : M.Domain) (φ : Formula 1 n) (x : Fin n → M.Domain) : Prop :=
   (∀ i, M.mem (x i) B) ∧ ∃ S, Tc_d B S ∧ ∃ Q, La_d S Q ∧ M.MemberSubset B Q ∧ St_d Q φ x
 
 variable (hKP : M.Models KP) {n : Nat} (φ : Formula 1 n) (hc : φ.FreeClosed) in
 set_predicate Dr_truth_fields_d / dr_m (B x:n) in M using hKP, φ, hc satisfies dr_read_l :=
   ⟪st_params_sat_l(B, x) ∧ ∃ S, tc_sat_l(B, S) ∧ ∃ Q, la_sat_l(S, Q) ∧ B ⊆ Q ∧ st_sat_l(Q, x)⟫
 
-@[simp] theoremₛ dr_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
+@[simp] theoremₛ dr_closed_l {n d} (φ) (hc : φ.FreeClosed)
     (B : Term d) (x : Fin n → Term d) (hb : B.freeSupport = []) (hx : ∀ i, (x i).freeSupport = []) :
     (dr_m φ B x).FreeClosed := by balance [dr_m_freeClosed]
 
@@ -1018,7 +1014,7 @@ theoremₛ dr_sat_l (hM : M.Models KP) .. (φ hc)
 
 /-- 固定实际种子后，原公式与真实派生模型中的见证断言精确对应。 -/
 theoremₛ dr_model_l (hM : M.Models KPi) {B S} (tc : Tc_d B S)
-    {n} (φ hc) (x : Fin n → M.Domain) :
+    {n} (φ hc x) :
     Dr_truth_d B φ x ↔
       ∃ b : (la_model_l S hM).Domain, b.val = B ∧
       ∃ y : Fin n → (la_model_l S hM).Domain, (∀ i, (y i).val = x i) ∧ Sr_truth_d b φ y := by
@@ -1043,7 +1039,7 @@ theoremₛ dr_model_l (hM : M.Models KPi) {B S} (tc : Tc_d B S)
       simpa only [eq,images] using hi
     · intro a ha
       obtain ⟨a₀,ha₀,rfl⟩ := (ef b a).mp (eq.symm ▸ ha)
-      exact sub a₀ ha₀
+      balance [sub]
     · have moved := (st_image_l (M := D) (N := M) Subtype.val ei ef q φ hc y).mp sat
       simpa only [images] using moved
 

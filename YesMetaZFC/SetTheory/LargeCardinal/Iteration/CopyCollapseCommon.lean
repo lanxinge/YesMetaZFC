@@ -34,41 +34,41 @@ theoremₛ ic_collapse_common_l
     intro x hx
     obtain_dep ⟨E, hEN, hEx⟩ := bij.2 x (pt W hWP x hx)
     exact ⟨E, hEN, hEx, fun E' hE' => bij.1.2 E E' x hEx hE'⟩
-  have ft : M.IsSetInjectionFromTo I t W N := by chaseₛ
+  chaseₛ as ft : M.IsSetInjectionFromTo I t W N
   have wt := left.transitive_l xt hWX
   have ords : M.MemberSubset L W := left.ordinal_subset_l hZF xt hWX
   have rel a b x y (ha : Rd_entry_d a x g) (hb : Rd_entry_d b y g) :
       Rd_entry_d a b S ↔ M.mem x y :=
     (map.relation_l I hZF hw mn mp.1 ha hb).trans
       ⟨fun h => ((mp.2 x y).mp h).2.2,
-        fun h => (mp.2 x y).mpr ⟨map.1.1.output_mem_of_pairMember ha,
+        fun h => (mp.2 x y).mpr ⟨by chaseₛ,
           map.1.1.output_mem_of_pairMember hb,h⟩⟩
   -- 任意全前驱实现均等于其完整塌缩值，故缺失在整个原后继中保持。
   have rep x E (hx : M.mem x X) (sub : M.MemberSubset x W) :
       Er_rep_d X R N S t x E ↔ Rd_entry_d E x g := by
     constructor
     · intro h
-      obtain_dep ⟨y,hy,hEy⟩ := map.1.1.2.2 E h.2.1
+      chaseₛ [map.1, h.2.1] at E as ⟨y,hy,hEy⟩
       have eq : x = y := hZF.1.eq_of_same_members x y (fun a => by
         constructor
         · intro hax
           obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt W hWP a (sub a hax))
           have edge := (h.2.2 Q).mpr ⟨a,xt x hx a hax,
             (mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,(graph a Q).mpr ⟨sub a hax,hQa⟩⟩
-          exact (rel Q E a y hQa hEy).mp edge
+          balance [rel]
         · intro hay
           obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
           chaseₛ [h.2, rel, graph, mx])
       exact eq.symm ▸ hEy
     · intro hEx
-      refine ⟨hx,map.1.1.input_mem_of_pairMember hEx,fun Q => ?_⟩
+      refine ⟨hx,by chaseₛ,fun Q => ?_⟩
       constructor
       · intro hQE
-        obtain_dep ⟨a,_,hQa⟩ := map.1.1.2.2 Q (mn.2.2.2 Q E hQE).1
+        chaseₛ [map.1, (mn.2.2.2 Q E hQE).1] at Q as ⟨a,_,hQa⟩
         have hax := (rel Q E a x hQa hEx).mp hQE
         exact ⟨a,xt x hx a hax,(mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,
           (graph a Q).mpr ⟨sub a hax,hQa⟩⟩
-      · chaseₛ
+      · balance via []
   have pred x E (hxE : Rd_entry_d x E t) Q :
       Rd_entry_d Q E S ↔ ∃ y, Rd_entry_d y x R ∧ Rd_entry_d y Q t := by
     have hx := (graph x E).mp hxE
@@ -86,7 +86,7 @@ theoremₛ ic_collapse_common_l
     · obtain_dep ⟨x,hx,bound,missing⟩ := exactness.2
       refine ⟨x,hx,fun a ha hax => (mx.2 a L).mpr ⟨ha,hLX,bound a ((mx.2 a x).mp hax).2.2⟩,?_⟩
       intro E h
-      exact missing (map.1.1.output_mem_of_pairMember ((rep x E hx (fun a ha => ords a (bound a ha))).mp h))
+      exact missing (by chaseₛ [(rep x E hx (fun a ha => ords a (bound a ha))).mp h])
   have closed {a Y Q H} (my : Smem_d I a Y Q) (yt : M.TransitiveSet Y)
       (hH : M.mem H Y) (rank : Vr_d Y L H) : Rr_closed_d I Y Q H := by
     intro a b ha hb haH sub
@@ -107,7 +107,7 @@ theoremₛ ic_collapse_common_l
   · intro x
     exact ⟨fun hx => ⟨xt W hWX x hx,(mx.2 x W).mpr ⟨xt W hWX x hx,hWX,hx⟩⟩,
       fun ⟨_,hx⟩ => ((mx.2 x W).mp hx).2.2⟩
-  · chaseₛ [map.1.1.2, mn.2.2]
+  · balance via [map.1.1.2, mn.2.2]
 
 /-- 同一共轭因子的层值、端点及逐点方块把完整共同层接到实际工作行。 -/
 theoremₛ ic_collapse_agree_l

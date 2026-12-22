@@ -45,16 +45,16 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   have ne : o ≠ t := fun e => ho o (e.symm ▸ succ.predecessor_mem)
   obtainₛ F, flags := ⟪{o, t}⟫
   let ρ : Env M 4 := ⟨fun i => [e,R,o,t].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := {code := closedₛ mb_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  let φ : BinarySchema 4 := {code := closedₛ set! (v g e R o t) ⟪⌜mb_step_m⌝ₚ(e, R, o, t, g, v)⟫}
   have sat g v : φ.denote ρ g v ↔ Mb_step_d e R o t g v := readₛ mb_step_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ F := by
     intro g v _ h
     obtain_dep ⟨_,_,_,_,hit | miss⟩ := (sat g v).mp h
-    · exact (flags v).mpr (.inr hit.1)
-    · exact (flags v).mpr (.inl miss.1)
+    · balance [flags]
+    · balance [flags]
   have functional : M.IsClassFunctionOnSequencesInBelow I (φ.denote ρ) τ F := by
     rintro g ⟨_,i,it,_,fn⟩
-    obtain_dep ⟨a,_,ia⟩ := ef.2.2 i it
+    chaseₛ [ef] at i as ⟨a,_,ia⟩
     have fixed {j b} (d : M.IsDomainOf I j g) (jb : Rd_entry_d j b e) : j = i ∧ b = a := by
       have eq := Z.1.eq_of_same_members j i fun x => (d x).trans (fn.2.1 x).symm
       exact ⟨eq,ef.1.2 i b a (eq ▸ jb) ia⟩
@@ -71,8 +71,8 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   have fn := run.1.2
   have law {i a} (ia : Rd_entry_d i a e) : Rd_entry_d i t G ↔
       ∀ j, M.mem j i → ∀ b, Rd_entry_d j t G → Rd_entry_d j b e → Mb_comp_d a b R := by
-    have it := ef.input_mem_of_pairMember ia
-    obtain_dep ⟨v,_,iv⟩ := fn.2.2 i it
+    chaseₛ as it : M.mem i τ
+    chaseₛ [fn] at i as ⟨v,_,iv⟩
     obtain_dep ⟨g,rest,body⟩ := run.2 i it v iv
     obtain_dep ⟨j,b,d,jb,step⟩ := (sat g v).mp body
     have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
@@ -95,17 +95,17 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   · intro a ha b hb
     obtain_dep ⟨_,i,ia,it⟩ := (row a).mp ha
     obtain_dep ⟨_,j,jb,jt⟩ := (row b).mp hb
-    have ii := ef.input_mem_of_pairMember ia
-    have jj := ef.input_mem_of_pairMember jb
+    chaseₛ as ii : M.mem i τ
+    chaseₛ as jj : M.mem j τ
     rcases oτ.wellOrder.linear.compare i ii j jj with eq | ij | ji
     · have e := Z.1.eq_of_same_members i j eq
       exact .inl (ef.1.2 j a b (e ▸ ia) jb)
     · exact ((law jb).mp jt i ij a it ia).symm_l
-    · exact (law ia).mp it j ji b jt jb
+    · balance [law]
   · intro a aa h
     obtain_dep ⟨i,_,ia⟩ := es a aa
-    have it := (law ia).mpr fun j _ b jt jb => h b ((row b).mpr ⟨ef.output_mem_of_pairMember jb,j,jb,jt⟩)
-    exact (row a).mpr ⟨aa,i,ia,it⟩
+    have it := (law ia).mpr fun j _ b jt jb => h b ((row b).mpr ⟨by chaseₛ,j,jb,jt⟩)
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_MaximalChain
@@ -135,7 +135,7 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     simp only [schema_read, φ]
     exact lr_rel_decode_l I src.1 src.2 tr T.code.erase T.code.closed (ρ.push x) (η.push x.val) (.bound 1) i rfl
-      (Fin.cases rfl (fun _ => rfl))
+      (by rowₛ)
   obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ η K
   have sub : M.MemberSubset A K := fun x h => ((sep x).mp h).1
   have node (x : L.Domain) : M.mem x.val A ↔ T.denote ρ x :=
@@ -147,7 +147,7 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
     rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
     simp only [schema_read, ψ]
     exact lr_rel_decode_l I src.1 src.2 tr P.code.erase P.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val) (.bound 2) j rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      (by rowₛ)
   obtain_dep ⟨R₀,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I (ψ R) η A
   have edge (x y : L.Domain) (hx : M.mem x.val A) (hy : M.mem y.val A) :
       Rd_entry_d x.val y.val R₀ ↔ R.denote ρ x y :=
@@ -166,11 +166,11 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
   have gf := cut.isSetFunctionFromTo ff chain.1
   have gi : M.IsSetInjectionFromTo I g B κ.val := by
     refine ⟨gf,fun x y i xi yi => ?_⟩
-    have xb := gf.input_mem_of_pairMember xi
-    have yb := gf.input_mem_of_pairMember yi
+    chaseₛ as xb : M.mem x B
+    chaseₛ as yb : M.mem y B
     have xa := chain.1 x xb
     have ya := chain.1 y yb
-    have ik := gf.output_mem_of_pairMember xi
+    chaseₛ as ik : M.mem i κ.val
     let a : L.Domain := ⟨x,sub x xa⟩
     let b : L.Domain := ⟨y,sub y ya⟩
     let h : L.Domain := ⟨i,tr κ.val κ.property i ik⟩
@@ -201,8 +201,8 @@ theoremₛ mb_collapse_branch_l {ω θ cf K c R N d S j κ κ'} (hw hc wθ) (kθ
     Mb_branch_schema_d (smdl_structure_l I (R := S) src.1.2.1) ⟨κ',map.1.1.input_mem_of_pairMember kk⟩ := by
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
   let N₀ := smdl_structure_l I (R := S) src.1.2.1
-  let u : N₀.Domain := ⟨κ',map.1.1.input_mem_of_pairMember kk⟩
-  let v : K₀.Domain := ⟨κ,map.1.1.output_mem_of_pairMember kk⟩
+  let u : N₀.Domain := ⟨κ',by chaseₛ⟩
+  let v : K₀.Domain := ⟨κ,by chaseₛ⟩
   change Mb_branch_schema_d N₀ u
   have extN := smem_ext_l I src.1 src.2 trN Z.1
   have extK := smem_ext_l I dst.1 dst.2 (ZF.h_transitive_l I Z hK) Z.1

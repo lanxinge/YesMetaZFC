@@ -37,7 +37,7 @@ theoremₛ oc_small_closure_l (Z : M.Models ZF) {ω κ α D μ}
     have at_b x (xb : M.mem x b) : ∃ y, M.mem y b ∧ M.mem x y ∧ M.mem y D := by
       obtain ⟨y,yb,xy,ye⟩ := lim.2 x xb
       rcases ((close y).mp ye).2 with yd | ya
-      · exact ⟨y,yb,xy,yd⟩
+      · balance via []
       · obtain ⟨t,ty,xt,td⟩ := ya.2 x xy
         exact ⟨t,(ao.mem bα).transitive y yb t ty,xt,td⟩
     obtain ⟨x,xb,_⟩ := lim.1
@@ -73,7 +73,7 @@ theoremₛ oc_small_closure_l (Z : M.Models ZF) {ω κ α D μ}
     have hx := hx
     have hy := hy
     exact ir (hx.2.2 y hy.1 hy.2.1) (hy.2.2 x hx.1 hx.2.1) (ysub x hx.1)
-  case bound => exact fun b x _ h => h.1
+  case bound => balance via []
   have read b x (bx : M.PairMember I b x f) := ((fr b x).mp bx).2
   have inj : M.IsSetInjective I f := by
     have off {b c x} (bc : M.mem b c) (bx : M.PairMember I b x f) (cx : M.PairMember I c x f) : False := by
@@ -93,9 +93,9 @@ theoremₛ oc_small_closure_l (Z : M.Models ZF) {ω κ α D μ}
   obtain ⟨k,ki⟩ := ma
   have da := ZF.exists_compositionInjection Z I ji ki
   obtain ⟨z,_,zw⟩ := hw.1.1
-  obtainₛ g, gf, _ := ⟪S ↦ z⟫ using I via zw
+  obtainₛ g, gf, _ := ⟪S ↦ z⟫ using I
   have sw : M.CardinalLessOrEqual I S ω := ⟨g,gf,fun a b x ax bx =>
-    ((ss a).mp (gf.input_mem_of_pairMember ax)).trans (((ss b).mp (gf.input_mem_of_pairMember bx)).symm)⟩
+    ((ss a).mp (by chaseₛ)).trans (((ss b).mp (by chaseₛ)).symm)⟩
   obtain ⟨p,pi⟩ := sw
   obtain ⟨q,qi⟩ := ai.2
   obtain ⟨t,ti⟩ := ZF.infinite_union_two_l I Z hw ai da (ZF.exists_compositionInjection Z I pi qi) yy

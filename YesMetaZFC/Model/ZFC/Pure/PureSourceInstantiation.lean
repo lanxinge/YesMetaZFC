@@ -13,7 +13,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def originalValues (𝒩 : Structure.{0,0,0,x} signature) (index : Nat) : 𝒩.Carrier .set :=
+noncomputable defₛ originalValues (𝒩 : Structure.{0,0,0,x} signature) (index : Nat) : 𝒩.Carrier .set :=
   node 𝒩 1 [node 𝒩 index []]
 
 noncomputable abbrev term (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
@@ -26,7 +26,7 @@ noncomputable abbrev formula (𝒩 : Structure.{0,0,0,x} signature) (values : Na
     {bound free : SetContext} (input : SetFormula bound free) : 𝒩.Carrier .set :=
   ObjectCodeInstantiation.formula (node 𝒩) values input
 
-theoremₛ original_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (index : Nat) :
+theoremₛ original_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (index) :
     mem 𝒩 (originalValues 𝒩 index) (w 𝒩) :=
   node_natural h𝒩 1 (by simp [node_natural h𝒩 index (fields := []) (by simp)])
 

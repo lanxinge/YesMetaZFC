@@ -50,17 +50,17 @@ theoremₛ image_selem_iff_l {ω c d X R Y S}
     (hω : M.IsOmega ω) (hω' : N.IsOmega (e ω)) (sub : Ssub_d I c d X R Y S) :
     Selem_d I ω c d ↔ Selem_d J (e ω) (e c) (e d) := by
   obtain_dep ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω
-  have sub' := image_ssub_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) sub
+  haveₛ sub' := image_ssub_l via [ZF.modelsKP hN, sub]
   have fixed x y (xy : M.PairMember I x y j) : x = y := ((read x y).mp xy).2
   have fixed' x y (xy : N.PairMember J x y (e j)) : x = y := by
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full id.1.1.1.1 x y).mp xy
     exact congrArg e (fixed a b ab)
   constructor
   · intro elem
-    have map := id.target_sub_l I hM.1 sub elem
-    exact (image_smap_l e inj full hM hN hω hω' sub.target sub.source map).inclusion_selem_l J sub' fixed'
+    haveₛ map := id.target_sub_l via [hM.1]
+    exact (fillₛ image_smap_l via [sub.target, sub.source]).inclusion_selem_l J sub' fixed'
   · intro elem
-    have map := (image_smap_l e inj full hM hN hω hω' sub.target sub.target id).target_sub_l J hN.1 sub' elem
-    exact (reflect_smap_l e inj full hM hN hω hω' sub.target sub.source map).inclusion_selem_l I sub fixed
+    have map := (fillₛ image_smap_l via [sub.target, sub.target]).target_sub_l J hN.1 sub' elem
+    exact (fillₛ reflect_smap_l via [sub.target, sub.source]).inclusion_selem_l I sub fixed
 
 end YesMetaZFC.SetTheory.Internal

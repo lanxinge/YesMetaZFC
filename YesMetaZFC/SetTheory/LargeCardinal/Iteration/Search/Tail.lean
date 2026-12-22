@@ -30,7 +30,7 @@ theoremₛ itb_cut_l (k : M.Models KP) (tree : It_order_d α T) (branch : It_bra
     (J : M.Domain) : ∃ U K, Itb_cut_d T J B U K ∧ Di_order_d U K := by
   obtainₛ U,meet := ⟪i ∈ J | i ∈ B⟫ via₀ k
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
   obtain_dep ⟨K,rel⟩ := rw_rel_exists_l k φ ρ U
@@ -42,16 +42,16 @@ theoremₛ itb_cut_l (k : M.Models KP) (tree : It_order_d α T) (branch : It_bra
   · intro i j r ij jr
     obtain ⟨iu,_,a⟩ := (read _ _).mp ij
     obtain ⟨_,ru,b⟩ := (read _ _).mp jr
-    exact (read i r).mpr ⟨iu,ru,tree.trans _ _ _ a b⟩
+    balance [tree.trans]
   · intro i j iu ju
     rcases branch.chain _ _ (ub _ iu) (ub _ ju) with ij | ji
-    · exact ⟨j,ju,(read i j).mpr ⟨iu,ju,ij⟩,refl j ju⟩
-    · exact ⟨i,iu,refl i iu,(read j i).mpr ⟨ju,iu,ji⟩⟩
+    · balance via []
+    · balance via []
 
 theoremₛ Itb_cut_d.sub_l (h : Itb_cut_d T J B U K) : M.MemberSubset U J :=
   fun i iu => ((h.nodes i).mp iu).1
 
-theoremₛ Itb_cut_d.linear_l (h : Itb_cut_d T J B U K) (branch : It_branch_d α T B)
+theoremₛ Itb_cut_d.linear_l (h : Itb_cut_d T J B U K) (branch)
     (i j : M.Domain) (iu : M.mem i U) (ju : M.mem j U) : Rd_entry_d i j K ∨ Rd_entry_d j i K :=
   (branch.chain _ _ ((h.nodes _).mp iu).2 ((h.nodes _).mp ju).2).imp
     (fun a => (h.order _ _).mpr ⟨iu,ju,a⟩) (fun b => (h.order _ _).mpr ⟨ju,iu,b⟩)
@@ -60,7 +60,7 @@ variable (rows : It_rows_d J O G A p h t) (sys : It_system_d U K O G X π F r)
     (cut : Itb_cut_d T J B U K)
 include rows sys cut
 
-theoremₛ It_system_d.trace_iff_l (branch : It_branch_d α T B) :
+theoremₛ It_system_d.trace_iff_l (branch) :
     Itb_trace_d α T A p B X ↔
       ∀ i, M.mem i α → ∃ x j, Rd_entry_d x j π ∧ (i = j ∨ M.mem i j) := by
   have sub := sys.subrows_l rows cut.sub_l

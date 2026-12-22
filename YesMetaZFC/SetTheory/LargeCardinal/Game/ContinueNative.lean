@@ -48,7 +48,7 @@ theoremₛ Tg_context_d.continue_native_l {N R w η C}
   have raw := (tg_trace_native_l I nx w₀ C₀ (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val
     (ι.bound 22).val (ι.bound 20).val t.val (θ.bound 1).val u.val).mp trace
   obtain_dep ⟨_, _, _, n', t', z, en, et, pair, event⟩ :=
-    tg_trace0_read_l ground.1 fs.transitive nc (ι.bound 4) (ι.bound 1) (ι.bound 2) (ι.bound 20) raw
+    (fillₛ tg_trace0_read_l via [ground.1, fs.transitive, raw])
   have en : n' = ι.bound 22 := Subtype.ext en
   have et : t' = t := Subtype.ext et
   subst n' t'
@@ -58,7 +58,7 @@ theoremₛ Tg_context_d.continue_native_l {N R w η C}
   obtain_dep ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
     tg_continue_assemble_l ground fs nc ι issued wi ne θ language same u t z χ
       elastic (by
-        chaseₛ) first last ((tg_round_event_sat_l J ext ..).mp event) pair below
+        balance via []) first last ((tg_round_event_sat_l J ext ..).mp event) pair below
   exact_pack ⟨ε, seed, (context.kernel_l nx nc).continue_l ε seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -63,8 +63,8 @@ theoremₛ fs_omega_fine_l (z) .. (hw stat) (wX : M.MemberSubset ω X) :
     rcases hy with ⟨n,hn,_,ny⟩ | ⟨_,eq⟩
     · obtain_dep ⟨v,nv,hw⟩ := hw.1.2 n hn
       have eq := z.1.eq_of_same_members y v (fun x => (ny x).trans (nv x).symm)
-      exact eq.symm ▸ wX v hw
-    · exact eq.symm ▸ wX o ow
+      balance [eq.symm]
+    · balance [eq.symm]
   have all {a} (sub : M.MemberSubset a X) (closed : Fs_closed_d I ω D a) : M.MemberSubset ω a := by
     have f0 (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
       ⟨(Structure.IsSequenceOfLength.empty I empty).2.1,
@@ -114,13 +114,13 @@ theoremₛ fs_countable_fine_l (z) {ω X S A T} (hw stat wX) (tX : M.MemberSubse
     rcases ha with ⟨n,on,an⟩ | ⟨h,rfl⟩ <;>
       rcases hb with ⟨m,om,bm⟩ | ⟨h',rfl⟩
     · obtain_dep ⟨_,_,sf⟩ := (stat.1 s).mp hs
-      exact inj.2 a b n an (sf.1.2 o n m on om ▸ bm)
+      balance [inj.2]
     · exact (h' ⟨a,n,on,an⟩).elim
     · exact (h ⟨b,m,om,bm⟩).elim
     · rfl
   case bound =>
     intro s y _ hy
-    exact hy.elim (fun ⟨_,_,edge⟩ => tX y (inj.1.input_mem_of_pairMember edge))
+    exact hy.elim (fun ⟨_,_,edge⟩ => tX y (by chaseₛ))
       (fun ⟨_,eq⟩ => eq.symm ▸ wX o ow)
   obtain_dep ⟨B,hB,law⟩ := fs_fine_of_closed_l z hw stat' fn (by
     intro a ha closed x hx

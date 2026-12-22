@@ -224,6 +224,49 @@ private partial def proveFormulaClosed (env : Environment) (hyps : Std.HashMap E
     fCache.modify (·.insert f r)
   return res
 
+/-- 用局部证据和已有的闭合性引理核对公式中的项、列和子公式，
+    避免展开谓词的数学正文。 -/
+private def closeLocalFormula (f : Expr) : MetaM (Option Expr) := do
+  let mut hyps : Std.HashMap Expr Expr := {}
+  for h in ← getLCtx do
+    if h.isImplementationDetail then continue
+    let p := h.type.consumeMData
+    if p.isAppOf ``Definitional.Formula.FreeClosed || p.isAppOf ``TermVector.FreeClosed then
+      hyps := hyps.insert p.appArg! h.toExpr
+    else if let some (_, lhs, rhs) := p.eq? then
+      if lhs.isAppOf ``Definitional.Term.freeSupport && rhs.isAppOf ``List.nil then
+        hyps := hyps.insert lhs.appArg! h.toExpr
+  proveFormulaClosed (← getEnv) hyps (← IO.mkRef {}) (← IO.mkRef {}) (← IO.mkRef {}) f
+
+/-- 直接证明 `φ.FreeClosed`。可用 `closedₛ [φ, h]` 指定额外的展开式和闭合性引理。 -/
+syntax (name := proveClosed) "closedₛ" (" [" term,+ "]")? : tactic
+
+elab_rules : tactic
+  | `(tactic| closedₛ $[[$xs:term,*]]?) => Tactic.withMainContext do
+    let g ← Tactic.getMainGoal
+    let p := (← instantiateMVars (← g.getType)).consumeMData
+    unless p.isAppOf ``Definitional.Formula.FreeClosed do
+      throwError "closedₛ 需要公式的 FreeClosed 目标"
+    if xs.isNone then
+      let mut f := p.appArg!.consumeMData
+      while f.isFVar do
+        let some v := (← f.fvarId!.getDecl).value? | break
+        f := v.consumeMData
+      let saved ← Tactic.saveState
+      let ok ← try
+        let some h ← closeLocalFormula f | pure false
+        let h ← instantiateMVars h
+        pure (!h.hasExprMVar && !h.hasSorry && (← g.checkedAssign h))
+      catch e =>
+        if e.isRuntime || e.isInterrupt then throw e
+        pure false
+      if ok then return ← Tactic.replaceMainGoal []
+      saved.restore
+      if f != p.appArg! then Tactic.replaceMainGoal [← g.change (mkApp p.appFn! f)]
+    let hs := xs.map (·.getElems) |>.getD #[]
+    Tactic.evalTactic (← `(tactic|
+      focus (simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, $[$hs:term],*]; done)))
+
 private def tryProveFreeClosedDirect (source : Name) (type : Expr) : TermElabM (Option Expr) := do
   let env ← getEnv
   let some (.defnInfo defn) := env.find? source | return none

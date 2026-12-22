@@ -52,7 +52,6 @@ theoremₛ force_mstr_lower_l .. (hE) {B R z A T μ s v p}
   refine ⟨(force_entry_l hE (ρ.push v) p .newest (.bound 1) (.bound 3)).mp
     ((forces_conj_l _ _ (ρ.push v) p).mp ((forces_conj_l _ _ (ρ.push v) p).mp hl).2).2, ?_⟩
   have hf := (forces_bind_l hE mstr_body_m mstr_lower_sub_l (ρ.push v) p).mp hm
-  exact (forces_env_l hE mstr_body_m mstr_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) p).mp hf
+  exact (forces_env_l hE mstr_body_m mstr_body_closed_l _ _ (by rowₛ) p).mp hf
 
 end YesMetaZFC.Model.Forcing.Internal

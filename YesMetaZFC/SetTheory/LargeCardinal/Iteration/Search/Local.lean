@@ -34,18 +34,18 @@ theoremₛ itb_local_l (jn : M.mem J N) (on : M.mem O N) (gn : M.mem G N) :
   have rows : It_rows_d J O G X.val π.val F.val r.val :=
     m.image_l l k Subtype.val (fun _ _ e => Subtype.ext e) (rt_model_full_l tr ne)
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ itb_same_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (y x h) ⟪⌜itb_same_m⌝ₚ(h, x, y)⟫
     delta0 := deltaₛ itb_same_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => F.val,fun _ => F.val⟩
   have eq x y : φ.denote ρ x y ↔ Itb_same_d F.val x y := readₛ itb_same_sat_l (hE := k.1) ..
   let ψ : Delta0BinarySchema 3 := {
-    code := closedₛ itb_less_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (y x A h t) ⟪⌜itb_less_m⌝ₚ(A, h, t, x, y)⟫
     delta0 := deltaₛ itb_less_delta_l .. }
   let η : Env M 3 := ⟨fun i => [X.val,F.val,r.val].get i,fun _ => X.val⟩
   have rel x y : ψ.denote η x y ↔ Itb_less_d X.val F.val r.val x y := readₛ itb_less_sat_l (hE := k.1) ..
   obtain_dep ⟨E,en,same⟩ := rt_delta_rel_l k tr ne l X.property X.property φ ρ (fun _ => F.property)
   obtain_dep ⟨R,rn,less⟩ := rt_delta_rel_l k tr ne l X.property X.property ψ η
-    (Fin.cases X.property (Fin.cases F.property (Fin.cases r.property (fun i => i.elim0))))
+    (by rowₛ [X.property, F.property, r.property])
   refine ⟨X.val,π.val,F.val,r.val,E,R,X.property,π.property,en,rn,rows,?_,?_⟩
   · intro x y xx yx
     exact (same x y).trans ((and_iff_right xx).trans ((and_iff_right yx).trans (eq x y)))

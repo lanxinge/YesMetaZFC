@@ -12,30 +12,30 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def negativeTemplate_m (P : FormulaTemplate.Unary) : FormulaTemplate.Unary := ⟨¬ₘ P.body⟩
+noncomputable defₛ negativeTemplate_m (P : FormulaTemplate.Unary) : FormulaTemplate.Unary := ⟨¬ₘ P.body⟩
 
-theoremₛ negative_apply_m (P : FormulaTemplate.Unary) {bound free}
+theoremₛ negative_apply_m (P) {bound free}
     (s : SetTerm bound free) : negativeTemplate_m P s = (¬ₘ P s) := rfl
 
 /-- 由具体自代入算法生成句子，使用原码域和完整结构 quotation。 -/
-noncomputable def liarSentence_m (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable defₛ liarSentence_m (D : Delta0CodeDomain) (P) : SetSentence :=
   ObjectDiagonal.fixedPoint D (negativeTemplate_m P)
 
 theoremₛ liar_fixed_point_m {T} (S : ObjectDiagonal.Support T)
     (P) :
-    Derives T [] (liarSentence_m S.core.code_domain P ↔ₘ
+    ⊢ₘ[T] (liarSentence_m S.core.code_domain P ↔ₘ
       ¬ₘ P (IntrinsicQuotation.quote (liarSentence_m S.core.code_domain P))) := by
   balance [ObjectDiagonal.fixedPoint_spec]
 
 namespace Parameters
 variable {parameters : SetContext}
 
-noncomputable def liarFormula_m (D : Delta0CodeDomain) (P : ObjectDiagonal.ParameterFormula_m parameters) :
+noncomputable defₛ liarFormula_m (D) (P : ObjectDiagonal.ParameterFormula_m parameters) :
     SetOpenFormula parameters := ObjectParameterDiagonal.fixedPoint_m D (¬ₘ P)
 
 theoremₛ liar_fixed_point_m .. (S)
     (P : ObjectDiagonal.ParameterFormula_m parameters) :
-    Derives T [] (liarFormula_m S.core.code_domain P ↔ₘ
+    ⊢ₘ[T] (liarFormula_m S.core.code_domain P ↔ₘ
       ¬ₘ P.instantiateFreeTop (ObjectParameterDiagonal.quote_m (liarFormula_m S.core.code_domain P))) := by
   balance [ObjectParameterDiagonal.fixed_point_m]
 

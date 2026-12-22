@@ -60,7 +60,7 @@ theoremₛ ew_reflect_l (bn : M.mem B N) (qn : M.mem Q N) (fb : Fn0_d ω V B)
     obtain_dep ⟨n,E',nw,nq,ee,hit⟩ := upper i E q ie iq
     have ed := (db E).mpr ⟨i,ie⟩
     have qt := (tq q).mpr ⟨i,iq⟩
-    have ii := map.natural_l Z hw tn iw (tn ω wn _ iw)
+    haveₛ ii := map.natural_l via [tn ω wn _ iw]
     obtain_dep ⟨m,mw,fin⟩ := ec_finite_bound_l Z hw nw nq
     have fixed := map.positions_l Z hw tn (tn _ wn) nw mw (tn _ tt _ qt) fin
     refine ⟨E',?_,q,?_,?_,?_,n,nw,nq,hit⟩
@@ -69,20 +69,18 @@ theoremₛ ew_reflect_l (bn : M.mem B N) (qn : M.mem Q N) (fb : Fn0_d ω V B)
     · transferₛ from ie via map.delta using [ii,ee,bb,rd_entry0_delta_l] reading rd_entry0_sat_l
     · transferₛ from iq via map.delta using [ii,fixed,qq,rd_entry0_delta_l] reading rd_entry0_sat_l
   let φ : Delta0UnarySchema 6 := {
-    code := closedₛ ew_joint_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    code := closedₛ set! (g ω d B D Q T) ⟪⌜ew_joint_m⌝ₚ(ω, d, B, D, Q, T, g)⟫
     delta0 := deltaₛ ew_joint_delta_l .. }
   let ρ (d B D Q T : M.Domain) : Env M 6 := ⟨fun i => [ω,d,B,D,Q,T].get i,fun _ => N⟩
   have sat d B D Q T g : φ.denote (ρ d B D Q T) g ↔ Ew_joint_d ω d B D Q T g :=
     readₛ ew_joint_sat_l Z.1 ..
-  have law := emb.exists_l k tn tw φ (ρ d B D Q T) (ρ ζ B' D' Q' T')
-    (Fin.cases ww (Fin.cases dz (Fin.cases bb (Fin.cases dd (Fin.cases qq (Fin.cases ts
-      (fun i => i.elim0)))))))
+  have law := emb.exists_l k tn tw φ (ρ d B D Q T) (ρ ζ B' D' Q' T') (by rowₛ)
   obtain_dep ⟨g,gn,val⟩ := law.mpr ⟨f,fw,(sat ..).mpr up⟩
   obtain ⟨fg,all⟩ := (sat ..).mp val
   refine ⟨g,gn,fg,fun i E q ie iq => ?_⟩
   obtain_dep ⟨U,_,r,_,iu,ir,n,_,nr,hit⟩ := all i (fb.bound_l ie).1
   obtain rfl := (fn0_function_l k fb).1.2 i E U ie iu
   obtain rfl := (fn0_function_l k fq).1.2 i q r iq ir
-  exact ⟨n,nr,hit⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

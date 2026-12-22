@@ -8,10 +8,10 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原模型内用可数传递覆盖守卫量词。 -/
-noncomputable def kh_counted_m {n} (ω x : Term n) : Formula 1 n :=
+noncomputable defₛ kh_counted_m {n} (ω x : Term n) : Formula 1 n :=
   .existsE (.existsE (kc_cover_m ω.weaken.weaken (.bound 1) .newest x.weaken.weaken))
 
-theoremₛ kh_counted_closed_l {n} (ω x : Term n) (hw : ω.freeSupport = []) (hx : x.freeSupport = []) :
+theoremₛ kh_counted_closed_l .. (ω x) (hw : ω.freeSupport = []) (hx : x.freeSupport = []) :
     (kh_counted_m ω x).FreeClosed := by
   exact kc_cover_m_freeClosed _ _ _ _ (by simpa using hw) rfl rfl (by simpa using hx)
 
@@ -77,7 +77,7 @@ theoremₛ Kh_form_m.native_sat_l .. (sm tr)
     exact (Formula.satisfies_extensionalEq_iff_eq ext ρ ..).trans ⟨congrArg Subtype.val,Subtype.ext⟩
   | member i j => balance [mem]
   | holds i => balance [mem]
-  | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ρ v ω A))
+  | neg _ ih => balance [Formula.satisfies_neg_iff, not_congr, ih]
   | conj _ _ ih jh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ρ v ω A) (jh ρ v ω A))
   | existsE ψ ih =>
     let v' := Fin.cases (motive := fun _ => Term (d+1)) .newest (fun i => (v i).weaken)

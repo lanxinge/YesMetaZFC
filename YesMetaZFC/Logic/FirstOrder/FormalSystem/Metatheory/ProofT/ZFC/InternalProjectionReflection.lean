@@ -26,9 +26,9 @@ theoremₛ projectionGet_satisfies {bound free : SetContext} (env : Env 𝒩 bou
 
 theoremₛ projectionGet_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {index : 𝒩.Carrier .set} (hk : mem 𝒩 index (w 𝒩)) :
-    (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons index .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons index .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [projectionGet_satisfies, projectionGet_satisfies]
   apply forall_congr'; intro input
@@ -58,7 +58,7 @@ theoremₛ projection_get_step (h𝒩)
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
   have hFields : ∀ v, v ∈ [input, index, output] → mem 𝒩 v (w 𝒩) := by simp [hi, hk, ho]
   obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
-    rule_cases h𝒩 ObjectProjection.rules (node_natural h𝒩 1 hFields) hGraph
+    (fillₛ rule_cases via [node_natural h𝒩 1 hFields])
   rw [hHead]
   refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp
@@ -66,7 +66,7 @@ theoremₛ projection_get_step (h𝒩)
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals first | exact False.elim (List.not_mem_nil hp) | skip
   · obtain rfl := List.mem_singleton.mp hp
-    have hParts := node_head_injective h𝒩 values hv hFields hHead
+    haveₛ hParts := node_head_injective via []
     have hIndex : index = suc 𝒩 (values 3) := by
       have hList := hParts.2
       simp only [List.map_cons, List.map_nil, exprValue, List.cons.injEq, and_true] at hList
@@ -75,8 +75,8 @@ theoremₛ projection_get_step (h𝒩)
       simpa only [ObjectProjection.getTail, expr_node, List.map_cons, List.map_nil, exprValue] using!
         hPremises _ List.mem_cons_self
     simpa only [ObjectProjection.getTail, expr_node, List.map_cons, List.map_nil, exprValue] using!
-      hLower (values 3) (hv 3) hIndex (values 2) (values 4) (hv 2) (hv 4) hPrevious
-  · have hParts := node_head_injective h𝒩 values hv hFields hHead
+      (fillₛ hLower via [hv 3, hv 2, hv 4])
+  · haveₛ hParts := node_head_injective via []
     exact False.elim ((by decide : (1 : Nat) ≠ 2) hParts.1)
 
 /-- 索引可为非标准自然数，输入无需满足树或列表规范性。 -/
@@ -85,7 +85,7 @@ theoremₛ projection_get_positive (h𝒩)
     (hi hk ho)
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [input, index, output])) :
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
-  let property : SetOpenFormula [.set] := ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)
+  let property : SetOpenFormula [.set] := ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph vₘ[.here]
   have hAll : ∀ index, mem 𝒩 index (w 𝒩) → property.satisfies (templateEnv (.cons index .nil) : Env 𝒩 [] [.set]) := by
     refine_balance [PureSourceInduction.induction]
     · exact fun _ hk => projectionGet_agrees h𝒩 hk
@@ -107,7 +107,7 @@ theoremₛ projection_get_positive (h𝒩)
 theoremₛ projection_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) root) : HornProv 𝒩 ObjectProjection.rules root := by
-  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases h𝒩 ObjectProjection.rules hr hg
+  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := fillₛ rule_cases via []
   rw [hHead]
   refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp
@@ -128,7 +128,7 @@ theoremₛ projection_term_positive (h𝒩)
   (horn_term_transfer h𝒩 env values hv ObjectProjection.rules root hr).mpr
     (projection_positive h𝒩 hr.1 ((horn_satisfies env ObjectProjection.rules root).mp hg))
 
-theoremₛ projection_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ projection_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectProjection.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

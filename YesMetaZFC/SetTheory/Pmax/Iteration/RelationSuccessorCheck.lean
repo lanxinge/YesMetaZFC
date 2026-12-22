@@ -48,7 +48,7 @@ theoremₛ il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j}
       by balance [Iff.mp, rc_family0_iff_l, src.2.1] ,orig,elem,fun x y => ⟨?_,?_⟩⟩
     · chaseₛ
     · rintro ⟨hx,f,hf,cn,fy⟩
-      exact (rows x hx y (orig.map.projection.output_mem_of_pairMember fy)).mpr ⟨f,hf,cn,fy⟩
+      balance [rows, orig.map.projection.output_mem_of_pairMember]
   · rintro ⟨ft,dom,onto,sets,measure,trace,family,model,elem,rows⟩
     refine ⟨⟨ft,fun s _ x _ => dom s x,fun x _ h => (onto x h).imp fun s sx => ⟨(ft.bound_l sx).1,sx⟩,
       (rt_traces0_iff_l Z ft).mpr sets,rul0_iff_l.mpr measure,(rt_traces0_iff_l Z ft).mpr trace,
@@ -60,10 +60,10 @@ theoremₛ Il_rel_data0_d.countable_l {ω X R κ H E t A U a F p B T j}
     (hw : M.IsOmega ω) (sizeX : M.CardinalLessOrEqual I X ω)
     (data : Il_rel_data0_d kp X R κ H E t A U a F p B T j) : M.CardinalLessOrEqual I B ω := by
   obtain_dep ⟨ft,_,_,_,_,_,family,model,_,_⟩ := data
-  have sizeF := rc_family0_countable_l Z hw sizeX ft family
+  haveₛ sizeF := rc_family0_countable_l via []
   have ht := (rp_model0_iff_l kp).mp model
   exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) sizeF ht.map.projection
-    (fun b hb => ((ht.map.range b).mp hb).imp fun _ e => ⟨ht.map.projection.input_mem_of_pairMember e,e⟩)
+    (fun b hb => ((ht.map.range b).mp hb).imp fun _ e => ⟨by chaseₛ [ht.map.projection] ,e⟩)
 
 section
 omit Z
@@ -90,8 +90,8 @@ private theoremₛ il_comp0_read_l {X B Y j i k : M.Domain} (j₀ : Fn0_d X B j)
   refine ⟨fun p hp => ?_,fun x z => ⟨?_,?_⟩⟩
   · balance via [h.1.1 p hp]
   · intro xz
-    obtain_dep ⟨y,_,xy⟩ := j₀.2.1 x (h.1.bound_l xz).1
-    exact ⟨y,xy,(h.value_l j₀ i₀ xy).mp xz⟩
+    chaseₛ [j₀, (h.1.bound_l xz).1] at x as ⟨y,_,xy⟩
+    balance [h.value_l]
   · rintro ⟨y,xy,yz⟩
     balance [Iff.mpr, h.value_l]
 
@@ -120,15 +120,15 @@ theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Dom
   obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
   have ht : Rp_model_d I (u 1) X (u 4) R (u 5) (u 6) (u 7) (u 8) (u 9) := by
     balance [Iff.mp, rp_model0_iff_l] via [data]
-  have sizeB := data.countable_l Z hw sizeX
-  have sizeY := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) sizeB bij.1.1 bij.2
+  haveₛ sizeB := data.countable_l via []
+  haveₛ sizeY := ZF.ordinal_image_bound_l via [hw.isOrdinal kp, bij.1.1, bij.2]
   obtain_dep ⟨J₁,K₁,T₁,U₁,j₁,k₁,t₁,u₁,chart⟩ := (smap_chart_iff_l Z hw prod ops codes src ht.code sizeX sizeB).mp map
   obtain_dep ⟨J₂,K₂,T₂,U₂,j₂,k₂,t₂,u₂,copy⟩ := (smap_chart_iff_l Z hw prod ops codes ht.code target sizeB sizeY).mp rename
   have fj := fn0_of_function_l kp map.1.1
   have fν := fn0_of_function_l kp bij.1.1
   let v : Fin 8 → M.Domain := fun i => [J₁,K₁,T₁,U₁,J₂,K₂,T₂,U₂].get i
   refine ⟨v,fun i => ?_,⟨gen,data,(smdl0_iff_l kp).mpr target,chart,copy,bij.2,(il_comp0_iff_l kp fj fν).mpr comp⟩⟩
-  exact Fin.cases j₁ (by rowₛ) i
+  revert i; rowₛ
 
 theoremₛ Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     {u : Fin 12 → M.Domain} {v : Fin 8 → M.Domain} (hw src ext prod ops codes)

@@ -26,10 +26,10 @@ theoremₛ il_bound_function_l (kp : M.Models KP) {κ X A f z}
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair hp
       exact ⟨ha,hb,h⟩
     · rintro ⟨hi,hy,h⟩
-      obtain_dep ⟨p,hp⟩ := (kp_pair_l kp).total i y
+      obtainₛ p from (kp_pair_l kp).total i y
       exact ⟨p,hp,(sep p).mpr ⟨(prod p).mpr ⟨i,hi,y,hy,hp⟩,⟨i,hi,y,hy,hp,h⟩⟩⟩
   refine ⟨g,⟨?_,?_,?_⟩,fun i y hy iy => (graph i y).mpr ⟨(hf.bound_l iy).1,hy,.inl iy⟩⟩
-  · chaseₛ
+  · balance via []
   · intro i hi
     classical
     by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d i y f
@@ -39,11 +39,11 @@ theoremₛ il_bound_function_l (kp : M.Models KP) {κ X A f z}
   · intro i _ a ha b hb ia ib
     rcases ((graph i a).mp ia).2.2 with h | ⟨no,eq⟩
     · rcases ((graph i b).mp ib).2.2 with k | ⟨no,_⟩
-      · exact (fn0_function_l kp hf).1.2 i a b h k
+      · chaseₛ
       · exact (no ⟨a,ha,h⟩).elim
     · rcases ((graph i b).mp ib).2.2 with k | ⟨_,eq'⟩
       · exact (no ⟨b,hb,k⟩).elim
-      · exact eq.trans eq'.symm
+      · balance [eq.trans]
 
 section
 variable (Z : M.Models ZF)
@@ -101,7 +101,7 @@ theoremₛ il_const_member_l (kp) {κ x A}
   letₛ f := ⟪k ×ₖ ({a} as s)⟫ with prod
   have row i : (L[Z,src]).mem i k → Rd_entry_d i a f := by
     intro hi
-    obtain_dep ⟨p,hp⟩ := (kp_pair_l kp).total i a
+    obtainₛ p from (kp_pair_l kp).total i a
     exact ⟨p,hp,(prod p).mpr ⟨i,hi,a,(hs a).mpr rfl,hp⟩⟩
   have fn : Fn0_d k s f := ⟨fun p h => (prod p).mp h,
     fun i hi => ⟨a,(hs a).mpr rfl,row i hi⟩,
@@ -140,7 +140,7 @@ theoremₛ il_generic_l {D N d S Q T U}
   refine ⟨g.proper,g.inhabited,g.upward,g.directed,?_⟩
   intro p pu A aN dense
   let a : L.Domain := ⟨A,aN⟩
-  obtainₛ B, hB := ⟪z ∈ a | z ∈ q⟫
+  letₛ B := ⟪z ∈ a | z ∈ q⟫
   have cut x : M.mem x B.val ↔ M.mem x A ∧ M.mem x Q := by
     constructor
     · intro h
@@ -153,8 +153,8 @@ theoremₛ il_generic_l {D N d S Q T U}
   have bD := subsets B.val B.property (fun x h => ((cut x).mp h).2)
   obtain_dep ⟨r,ru,rb⟩ := g.meets p pu B.val bD (fun s hs => by
     obtain_dep ⟨t,ts,ta⟩ := dense s hs
-    exact ⟨t,ts,(cut t).mpr ⟨ta,ts.1⟩⟩)
-  exact ⟨r,ru,((cut r).mp rb).1⟩
+    balance [ts.1])
+  balance via []
 
 /-- 以实际包含为序的泛型集直接提供约化幂所需的滤基。 -/
 theoremₛ il_filter_base_l {κ Q T U D} (κQ : M.mem κ Q)
@@ -162,8 +162,8 @@ theoremₛ il_filter_base_l {κ Q T U D} (κQ : M.mem κ Q)
     (order : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
     (g) : FilterZF.Base_d (ℳ := M) κ U := by
   have up p hp := bound p (g.proper p hp).1
-  obtain ⟨p₀,hp₀⟩ := g.inhabited
-  have top := g.upward p₀ κ hp₀ κQ ((order p₀ κ).mpr ⟨(g.proper p₀ hp₀).1,κQ,up p₀ hp₀⟩)
+  obtainₛ p₀ from g.inhabited
+  haveₛ top := g.upward via [(order p₀ κ).mpr ⟨(g.proper p₀ hp₀).1,κQ,up p₀ hp₀⟩]
   refine ⟨up,top,fun p q hp hq => ?_⟩
   obtain_dep ⟨r,hr,rp,rq⟩ := g.directed p q hp hq
   exact ⟨r,hr,((order r p).mp rp).2.2,((order r q).mp rq).2.2⟩
@@ -192,26 +192,26 @@ theoremₛ il_successor_raw_l {κ D N c R d S Q T U}
   refine ⟨by balance [il_generic_l] ,?_⟩
   have sub : M.MemberSubset D N := trN D dN
   have κN := sub κ κD
-  have base := il_filter_base_l κQ bound order g
+  haveₛ base := il_filter_base_l via []
   obtain_dep ⟨k,kD,fk,_⟩ := il_const_member_l Z src trD kpD κD κD κD
   obtain_dep ⟨l,lN,fl,const⟩ := il_const_member_l Z dst trN kpN κN dN dN
   obtain_dep ⟨F,a,p,B,R₀,small,rp⟩ := rp_family_model_l I Z base kD fk R
   obtain_dep ⟨G,b,q,C,S₀,large,rq⟩ := rp_family_model_l I Z base lN fl S
   have incl : M.MemberSubset F G := fun f hf => by
     obtain_dep ⟨h,ff⟩ := (small f).mp hf
-    exact (large f).mpr ⟨sub f h,ff.mono_target_l sub⟩
+    balance [ff.mono_target_l]
   obtainₛ e, ef, es := ⟪x ∈ F ↦ y ∈ G | x = y⟫ using I
-  case bound => exact fun x y hx hy => hy ▸ incl x hx
+  case bound => balance via []
   have eq {f g} (hf : M.mem f F) : Rp_eq_d D U f g ↔ Rp_eq_d N U f g := by
     refine exists_congr fun A => and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun _ => ?_
     exact ⟨fun ⟨x,hx,hf,hg⟩ => ⟨x,sub x hx,hf,hg⟩,
       fun ⟨x,_,h,hg⟩ => ⟨x,((rp.map.functions f hf).bound_l h).2,h,hg⟩⟩
   obtain_dep ⟨j,ji,lift⟩ := rp_lift_exists_l I Z base base rp.map rq.map ef (fun f g f' g' u v => by
-    chaseₛ)
+    balance via [])
   have row f x y (fx : Rd_entry_d f x p) (fy : Rd_entry_d f y q) : Rd_entry_d x y j :=
-    lift f f x y ((es f f).mpr ⟨rp.map.projection.input_mem_of_pairMember fx,rfl⟩) fx fy
+    lift f f x y ((es f f).mpr ⟨by chaseₛ [rp.map.projection] ,rfl⟩) fx fy
   have rep x x' (xx : Rd_entry_d x x' j) : ∃ f, Rd_entry_d f x p ∧ Rd_entry_d f x' q := by
-    obtain_dep ⟨f,fx⟩ := (rp.map.range x).mp (ji.1.input_mem_of_pairMember xx)
+    obtain_dep ⟨f,fx⟩ := (rp.map.range x).mp (by chaseₛ)
     chaseₛ [rq.map, rp.map]
   have rel {f g} (fF : M.mem f F) (gF : M.mem g F) :
       Rp_rel_d I D U R f g ↔ Rp_rel_d I N U S f g := by
@@ -226,39 +226,38 @@ theoremₛ il_successor_raw_l {κ D N c R d S Q T U}
       obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := h i hi
       have xD := ((rp.map.functions f fF).bound_l ix).2
       have yD := ((rp.map.functions g gF).bound_l iy).2
-      exact_pack ⟨x,xD,y,yD,ix,iy,(src.2 x y).mpr ⟨xD,yD,((dst.2 x y).mp xy).2.2⟩⟩
+      balance via []
   have lG := (large l).mpr ⟨lN,fl⟩
-  obtain_dep ⟨m,_,lm⟩ := rq.map.projection.2.2 l lG
+  chaseₛ [rq.map.projection] at l as ⟨m,_,lm⟩
   refine_pack ⟨F,G,a,b,p,q,B,C,R₀,S₀,j,m,small,large,rp,rq,ji,row,?_,⟨l,lG,const,lm⟩,?_,?_⟩
   · intro x y x' y' xx yy
     obtain_dep ⟨f,fx,fx'⟩ := rep x x' xx
     obtain_dep ⟨g,gy,gy'⟩ := rep y y' yy
-    exact (rp.relation f g x y fx gy).trans ((rel (rp.map.projection.input_mem_of_pairMember fx)
-      (rp.map.projection.input_mem_of_pairMember gy)).trans (rq.relation f g x' y' fx' gy').symm)
+    balance [rp.relation, rel, rp.map.projection.input_mem_of_pairMember, rq.relation]
   · intro y
     constructor
     · intro ym
       have yC := (rq.code.2.2.2 y m ym).1
       obtain_dep ⟨f,fy⟩ := (rq.map.range y).mp yC
-      obtain_dep ⟨fN,ff⟩ := (large f).mp (rq.map.projection.input_mem_of_pairMember fy)
+      obtain_dep ⟨fN,ff⟩ := (large f).mp (by chaseₛ [rq.map.projection])
       obtain_dep ⟨A,au,read⟩ := (rq.relation f l y m fy lm).mp ym
-      obtain_dep ⟨h,hN,fh,agree⟩ := il_bound_member_l Z dst trN kpN κN dN fN ff κD
+      obtain_dep ⟨h,hN,fh,agree⟩ := fillₛ il_bound_member_l via [kpN, ff, κD]
       have hD := closed h hN (fn0_function_l (ZF.modelsKP Z) fh)
       have hF := (small h).mpr ⟨hD,fh⟩
-      obtain_dep ⟨x,_,hx⟩ := rp.map.projection.2.2 h hF
-      obtain_dep ⟨z,_,hz⟩ := rq.map.projection.2.2 h (incl h hF)
+      chaseₛ [rp.map.projection] at h as ⟨x,_,hx⟩
+      chaseₛ [rq.map.projection] at h as ⟨z,_,hz⟩
       have equiv : Rp_eq_d N U f h := ⟨A,au,fun i hi => by
         chaseₛ⟩
       have ez := (rp_kernel_l I Z.1 base rq.map fy hz).mpr equiv
-      exact ⟨x,ez.symm ▸ row h x z hx hz⟩
+      balance [ez.symm]
     · rintro ⟨x,xy⟩
       obtain_dep ⟨f,fx,fy⟩ := rep x y xy
-      have ff := rp.map.functions f (rp.map.projection.input_mem_of_pairMember fx)
+      have ff := rp.map.functions f (by chaseₛ [rp.map.projection])
       exact (rq.relation f l y m fy lm).mpr ⟨κ,base.top,fun i hi => by
         chaseₛ⟩
   · intro x xD
     obtain_dep ⟨f,fd,ff,read⟩ := il_const_member_l Z src trD kpD κD xD xD
-    chaseₛ [rp.map.projection.2, rq.map.projection.2]
+    balance via [rp.map.projection.2, rq.map.projection.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_SuccessorRaw

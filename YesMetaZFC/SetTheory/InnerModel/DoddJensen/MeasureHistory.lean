@@ -91,14 +91,13 @@ theoremₛ Dj_history_d.prefix_l {k} {D₀ X₀ U₀ α L Q G K U β l q g a u}
     balance [h.critical, ((arrows i j f).mp hf).2.2, ((p.2.2.2.2.1.2 i b).mp ib).2,
       ((p.2.2.2.2.1.2 j d).mp jd).2]
   · intro i j b X V c R d Y W e S ij si sj
-    obtain_dep ⟨f, hf, next⟩ := h.successor i j b X V c R d Y W e S ij (at_old si) (at_old sj)
-    exact ⟨f, (arrows i j f).mpr ⟨(ki i).mpr ⟨b, si.1⟩, (ki j).mpr ⟨d, sj.1⟩, hf⟩, next⟩
+    obtain_dep ⟨f, hf, next⟩ := fillₛ h.successor .. ij (at_old si) (at_old sj)
+    balance [si.1, sj.1]
   · intro j b Y W d S oj sj
     obtain_dep ⟨l', q', g', a', u', P, pref, next, col⟩ := h.limit j b Y W d S oj (at_old sj)
     have hj := (ki j).mpr ⟨b, sj.1⟩
     have le : M.MemberSubset j β := fun i hi => ob.transitive j hj i hi
     refine ⟨l', q', g', a', u', P, p.factor_l k pref le, next, fun i f => ?_⟩
-    exact (col i f).trans (and_congr_right fun hi => ((arrows i j f).trans
-      ((and_iff_right (le i hi)).trans (and_iff_right hj))).symm)
+    balance [col]
 
 end YesMetaZFC.SetTheory.InnerModel

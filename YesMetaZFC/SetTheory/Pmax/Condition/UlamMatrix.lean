@@ -18,14 +18,14 @@ local_alias "I" => kp_pair_l K
 theoremₛ co_ulam_injections_l {ω Ω} (hΩ : M.IsHartogsNumber I Ω ω)
     (uniform : Sc_uniform_schema_d M Ω) :
     ∃ B E, Fn0_d Ω B E ∧ ∀ β f, Rd_entry_d β f E → M.IsSetInjectionFromTo I f β ω := by
-  let φ : BinarySchema 1 := {code := closedₛ co_inj0_m (.bound 1) (.bound 2) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (f X W) ⟪⌜co_inj0_m⌝ₚ(X, W, f)⟫}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   have sat β f : φ.denote ρ β f ↔ M.IsSetInjectionFromTo I f β ω := by
     apply (BinarySchema.read_open _ _ ρ β f).trans
     exact (co_inj0_sat_l K.1 ..).trans (co_inj0_iff_l K)
   obtain_dep ⟨E,B,ef,read⟩ := uniform φ ρ Ω (fun _ h => h) (fun β bΩ => by
     obtain_dep ⟨f,ff⟩ := (hΩ.2 β (hΩ.1.mem bΩ)).mp bΩ
-    exact ⟨f,(sat β f).mpr ff⟩)
+    balance via [])
   exact ⟨B,E,ef,fun β f edge => (sat β f).mp (read β f edge)⟩
 
 private set_predicate Co_cell_entry_d / co_cell_entry_m (B E α β n) in M :=
@@ -60,7 +60,7 @@ private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
     (ef : Fn0_d Ω B E) (rows : ∀ β f, Rd_entry_d β f E → M.IsSetInjectionFromTo I f β ω) :
     ∃ n S, M.mem n ω ∧ Co_cell_d Ω J B E α n S := by
   obtain_dep ⟨a,ma⟩ := Structure.IsOrdinalMaximum.exists_of_mem K.1 lim.1 αΩ wΩ
-  obtain_dep ⟨T,tp,tt⟩ := co_tail_pos_l K lim ideal bounded (ma.mem αΩ wΩ)
+  obtain_dep ⟨T,tp,tt⟩ := fillₛ co_tail_pos_l via [ma.mem αΩ wΩ]
   have above {β} (βT : M.mem β T) : M.mem α β ∧ M.MemberSubset ω β := by
     obtain ⟨βΩ,aβ⟩ := (tt β).mp βT
     have ob := lim.1.mem βΩ
@@ -69,13 +69,13 @@ private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
         (fun e => ob.transitive a aβ n (e ▸ nw))⟩
   let ρ : Env M 3 := ⟨fun i => [B,E,α].get i,fun _ => E⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ co_cell_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (n β B E α) ⟪⌜co_cell_entry_m⌝ₚ(B, E, α, β, n)⟫
     delta0 := deltaₛ co_cell_entry_delta_l .. }
   have sat β n : φ.toBinarySchema.denote ρ β n ↔ Co_cell_entry_d B E α β n := readₛ co_cell_entry_sat_l K.1 ..
   obtain_dep ⟨r,rf,rr⟩ := co_bounded_graph_l K φ ρ (A := T) (B := ω)
     (fun β βT => by
-      obtain_dep ⟨f,fB,bf⟩ := ef.2.1 β (tp.1 β βT)
-      obtain_dep ⟨n,nw,an⟩ := (rows β f bf).1.2.2 α (above βT).1
+      chaseₛ [ef] at β as ⟨f,fB,bf⟩
+      chaseₛ [(rows β f bf)] at α as ⟨n,nw,an⟩
       exact ⟨n,nw,(sat β n).mpr ⟨f,fB,bf,an⟩⟩)
     (fun β _ n m hn hm => by
       obtain_dep ⟨f,_,bf,an⟩ := (sat β n).mp hn
@@ -89,7 +89,7 @@ private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
       (K.1.eq_of_same_members z S (fun x => iff_of_false (hz x) (fun h => none ⟨x,h⟩)) ▸ zJ))
   obtain ⟨β,βS⟩ := nonempty
   refine ⟨n,S,(rf.bound_l ((ss β).mp βS).2).2,sp,fun b bS => ?_⟩
-  chaseₛ
+  balance via []
 
 private set_predicate Co_cell_pack_d / co_cell_pack_m (ω Ω J B E α p) in M :=
   ⟪∃ n ∈ ω, ∃ S, kpair0_sat_l(p,n,S) ∧ Co_cell_d(Ω,J,B,E,α,n,S)⟫
@@ -111,34 +111,33 @@ theoremₛ co_ulam_rows_l {ω Ω J P}
   obtain_dep ⟨B,E,ef,rows⟩ := co_ulam_injections_l K hΩ uniform
   let ρ : Env M 5 := ⟨fun i => [ω,Ω,J,B,E].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    code := closedₛ co_cell_pack_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ set! (p α ω Ω J B E) ⟪⌜co_cell_pack_m⌝ₚ(ω, Ω, J, B, E, α, p)⟫ }
   have sat α p : φ.denote ρ α p ↔ Co_cell_pack_d ω Ω J B E α p := readₛ co_cell_pack_sat_l K.1 ..
   obtain_dep ⟨F,D,ff,read⟩ := uniform φ ρ Ω (fun _ h => h) (fun α αΩ => by
-    obtain_dep ⟨n,S,nw,hs⟩ := co_cell_exists_l K wΩ lim ideal bounded normal αΩ ef rows
+    obtain_dep ⟨n,S,nw,hs⟩ := fillₛ co_cell_exists_l via [αΩ, ef, rows]
     obtain_dep ⟨p,pair⟩ := (I).total n S
     exact ⟨p,(sat α p).mpr ⟨n,nw,S,pair,hs⟩⟩)
   have values {α p} (edge : Rd_entry_d α p F) := (sat α p).mp (read α p edge)
-  obtain_dep ⟨T,tp,tt⟩ := co_tail_pos_l K lim ideal bounded wΩ
+  obtain_dep ⟨T,tp,tt⟩ := fillₛ co_tail_pos_l via []
   let σ : Env M 3 := ⟨fun i => [F,D,P].get i,fun _ => F⟩
   let ψ : Delta0BinarySchema 3 := {
-    code := closedₛ co_cell_num_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (n α F D P) ⟪⌜co_cell_num_m⌝ₚ(F, D, P, α, n)⟫
     delta0 := deltaₛ co_cell_num_delta_l .. }
   have val α n : ψ.toBinarySchema.denote σ α n ↔ Co_cell_num_d F D P α n := readₛ co_cell_num_sat_l K.1 ..
   obtain_dep ⟨r,rf,rr⟩ := co_bounded_graph_l K ψ σ (A := T) (B := ω)
     (fun α αT => by
-      obtain_dep ⟨p,pD,ap⟩ := ff.2.1 α (tp.1 α αT)
+      chaseₛ [ff] at α as ⟨p,pD,ap⟩
       obtain_dep ⟨n,nw,S,pair,h⟩ := values ap
       exact ⟨n,nw,(val α n).mpr ⟨p,pD,S,(pow S).mpr h.1.1,ap,pair⟩⟩)
     (fun α _ n m hn hm => by
       obtain_dep ⟨p,_,S,_,ap,pair⟩ := (val α n).mp hn
       obtain_dep ⟨q,_,V,_,aq,code⟩ := (val α m).mp hm
-      exact (kpair_injective_l M pair ((fn0_function_l K ff).1.2 α q p aq ap ▸ code)).1)
+      chaseₛ)
   obtain_dep ⟨n,X,_,xp,xr⟩ := normal T r tp (rf.mono_target_l (lim.1.transitive ω wΩ))
     (fun α m αT am => (lim.1.mem (tp.1 α αT)).transitive ω ((tt α).mp αT).2 m (rf.bound_l am).2)
   let η : Env M 3 := ⟨fun i => [F,D,n].get i,fun _ => F⟩
   let τ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 3) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-      (kpair0_m .newest (.bound 5) (.bound 1)))
+    code := closedₛ set! (y x R u v) ⟪∃ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ⌜kpair0_m⌝ₚ(w, v, y)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
   have read' α S : τ.toBinarySchema.denote η α S ↔ ∃ p, M.mem p D ∧ Rd_entry_d α p F ∧ KPair_d M p n S := by
     simp only [τ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
@@ -152,7 +151,7 @@ theoremₛ co_ulam_rows_l {ω Ω J P}
   obtain_dep ⟨G,gf,spec⟩ := co_bounded_graph_l K τ η (A := X) (B := P)
     (fun α αX => by
       obtain_dep ⟨p,pD,S,sP,ap,tag⟩ := (val α n).mp ((rr α n).mp ((xr α).mp αX).2).2
-      exact ⟨S,sP,(read' α S).mpr ⟨p,pD,ap,tag⟩⟩)
+      balance via [])
     (fun α _ S U h g => by
       chaseₛ)
   refine_pack ⟨X,G,xp,gf,fun α S e => (cell ((spec α S).mp e).2).1,?_⟩
@@ -168,7 +167,7 @@ theoremₛ co_ulam_pos_stationary_l {Ω J A} (lim ideal bounded normal)
   classical
   refine ⟨pos.1,fun C club => Classical.byContradiction fun none => ?_⟩
   obtainₛ B, comp := ⟪z ∈ Ω | z ∉ C⟫
-  have bJ := cl_club_complement_ideal_l K lim ideal.1 bounded normal club comp
+  haveₛ bJ := cl_club_complement_ideal_l via [ideal.1]
   exact pos.2 (ideal.1.2.2.1 B A bJ (fun a aA => (comp a).mpr ⟨pos.1 a aA,fun aC => none ⟨a,aA,aC⟩⟩))
 
 /-- 将不交的正集重编号到实际任务积。序数值有界性保证正的行指标集的序数枚举
@@ -204,10 +203,10 @@ theoremₛ co_ulam_schedule_core_l {ω Ω J L P}
   have source {p S : M.Domain} (ps : Rd_entry_d p S F) :
       ∃ i α, Rd_entry_d p i d ∧ Rd_entry_d i α e ∧ Rd_entry_d α S G := by
     have pL := (c₃.1.bound_l ps).1
-    obtain_dep ⟨i,_,pi⟩ := df.2.1 p pL
+    chaseₛ [df] at p as ⟨i,_,pi⟩
     have ii := (read i i).mpr ⟨(df.bound_l pi).2,rfl⟩
     have pu := (c₁.value_l df inj pi).mpr ii
-    obtain_dep ⟨α,_,ia⟩ := ef.2.1 i (into i (df.bound_l pi).2)
+    chaseₛ [ef] at i as ⟨α,_,ia⟩
     have pa := (c₂.value_l c₁.1 ef pu).mpr ia
     exact ⟨i,α,pi,ia,(c₃.value_l c₂.1 gf pa).mp ps⟩
   refine ⟨F,c₃.1,fun p S ps => ?_,?_⟩
@@ -290,7 +289,7 @@ theoremₛ co_ulam_schedule_l {ω Ω J} (hw)
     ⟨fun h => ⟨b,h,rfl⟩,fun ⟨c,h,eq⟩ => eq ▸ h⟩
   obtain_dep ⟨L,F,prod,fn,pos,disjoint⟩ := co_ulam_schedule_relative_l Z kp (ZF.separates_l Z)
     (fun a => a) (fun _ _ h => h) full hw hw hΩ pow (ns_is_ideal_l I Z hw wΩ reg ns)
-    (ns_bounded_l kp reg.isLimitOrdinal ns) (ns_normal_l I CM hw wΩ reg ns) uniform choice
+    (ns_bounded_l kp reg.isLimitOrdinal ns) (fillₛ ns_normal_l via []) uniform choice
   exact_pack ⟨L,P,F,prod,pow,fn,fun p S ps => (pos p S ps).2,disjoint⟩
 
 end YesMetaZFC.SetTheory.Pmax

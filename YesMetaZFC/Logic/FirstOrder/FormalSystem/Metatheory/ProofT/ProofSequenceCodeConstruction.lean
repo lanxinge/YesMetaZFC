@@ -113,7 +113,7 @@ private theoremₛ standard_proof_trace_step
           numₘ(nat_sequence_code_value (rows[index]'hIndex)))) := by
   have hNext := standard_sequence_map_value (Γ := Γ) R
     (fun value => (numₘ(value) : SetOpenTerm free))
-    (proof_sequence_code_trace_step rows index _ (List.getElem?_eq_getElem hIndex))
+    (fillₛ proof_sequence_code_trace_step .. (List.getElem?_eq_getElem hIndex))
   have hRight := nat_sequence_code_step_of_values (Γ := Γ) C
     (standard_proof_trace_value R rows index (Nat.le_of_lt hIndex))
     (FirstOrder.Derives.eq_refl (numₘ(nat_sequence_code_value (rows[index]'hIndex))))
@@ -149,7 +149,7 @@ private theoremₛ proof_sequence_row_condition_intro
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       ((numₘ(index) : SetOpenTerm free).weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   have hRowCodeBound : Γ ⊢ₘ[T] rowCode ∈ₘ code := by
     have hRowBoundClosed : ([] : Context signature free) ⊢ₘ[T]
         numₘ(nat_sequence_code_value row) ∈ₘ
@@ -188,7 +188,7 @@ private theoremₛ proof_sequence_row_condition_intro
           rows index hIndex
       let body : SetFormula [SetSort.set] free :=
         nat_sequence_code_condition
-          (.bvar .here : SetTerm [SetSort.set] free)
+          (bₘ[.here] : SetTerm [SetSort.set] free)
           (rowCode.weakenBound SetSort.set)
       have hIffRaw := Metatheory.Derives.equality_iff_of_equality
         (T := T) (Γ := Γ) (sort := SetSort.set)
@@ -237,8 +237,7 @@ theoremₛ proof_sequence_code_condition_intro_standard
   have hSequenceSpace : Γ ⊢ₘ[T]
       sequence ∈ₘ seq_spaceₘ(syntax_formula_code_set_term) := by
     simpa [sequence] using
-      standard_proof_sequence_space R rows
-        (hNumeralOmega rows.length) hRowMember
+      (fillₛ standard_proof_sequence_space via [hNumeralOmega rows.length])
   have hCodeOmega : Γ ⊢ₘ[T] code ∈ₘ ωₘ := by
     simpa [code] using hNumeralOmega (proof_sequence_code_value rows)
   have hSequenceDomain : Γ ⊢ₘ[T]
@@ -319,7 +318,7 @@ theoremₛ proof_sequence_code_condition_intro_standard
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   have hRowsNumeral : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound
         (numₘ(rows.length)) rowBody :=
@@ -333,7 +332,7 @@ theoremₛ proof_sequence_code_condition_intro_standard
             (sequence.weakenBound SetSort.set)
             (trace.weakenBound SetSort.set)
             (code.weakenBound SetSort.set)
-            (.bvar .here))
+            bₘ[.here])
       rw [proof_sequence_code_row_condition_instantiateTop]
       simp only [Term.instantiateTop_weakenBound]
       simpa [rowBody, sequence, trace, code] using! hRow)
@@ -350,7 +349,7 @@ theoremₛ proof_sequence_code_condition_intro_standard
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))
+          bₘ[.here])
     exact hRows
   have hTraceFinal : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(rows.length) ≐ₘ code := by
@@ -360,9 +359,8 @@ theoremₛ proof_sequence_code_condition_intro_standard
           R.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport rows
   have hTraceAtDomain : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(rows.length) ≐ₘ trace ·ₘ domₘ(sequence) :=
-    function_application_term_congr_argument_of_equality
-      trace (numₘ(rows.length)) (domₘ(sequence))
-      (Metatheory.Derives.equality_symm hSequenceDomain)
+    (fillₛ function_application_term_congr_argument_of_equality via
+      [trace, Metatheory.Derives.equality_symm hSequenceDomain])
   have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) := by
     balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
   have hTraceBody : Γ ⊢ₘ[T]
@@ -407,23 +405,23 @@ theoremₛ proof_sequence_code_condition_intro_standard
   change Γ ⊢ₘ[T]
     Formula.instantiateTop trace
       ((Formula.LevyBound.membership ProofT.set_levy_bound
-          (.bvar .here)
+          bₘ[.here]
           ((seq_spaceₘ(ωₘ)).weakenBound ProofT.set_levy_bound.sort)) ∧ₘ
         proof_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))
+          bₘ[.here])
   rw [Formula.instantiateTop_conj]
   change Γ ⊢ₘ[T]
     Formula.instantiateTop trace
         (Formula.LevyBound.membership ProofT.set_levy_bound
-          (.bvar .here)
+          bₘ[.here]
           ((seq_spaceₘ(ωₘ)).weakenBound ProofT.set_levy_bound.sort)) ∧ₘ
       Formula.instantiateTop trace
         (ProofT.proof_sequence_code_trace_body_template
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))
+          bₘ[.here])
   rw [ProofT.FormulaTemplate.apply_three_instantiateTop_arguments]
   simp only [
     Term.instantiateTop_weakenBound]

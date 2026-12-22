@@ -24,13 +24,13 @@ variable (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m)
 include hO
 
 private noncomputable def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
-  .fvar .here
+  vₘ[.here]
 
 private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
-  .fvar (.there .here)
+  vₘ[.there .here]
 
 private noncomputable def v₂ {Δ : SortContext signature_m} :
-    Term signature_m [] (.num :: .num :: .num :: Δ) .num := .fvar (.there (.there .here))
+    Term signature_m [] (.num :: .num :: .num :: Δ) .num := vₘ[.there (.there .here)]
 
 theoremₛ zero_add_m (n : num_l ℳ) : add_l (zero_l ℳ) n = n :=
   (Logic.Arithmetic.PA.zero_add_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hO

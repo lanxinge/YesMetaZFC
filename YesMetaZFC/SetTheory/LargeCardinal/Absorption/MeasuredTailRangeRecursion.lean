@@ -44,43 +44,41 @@ theoremₛ nm_return_union_l {ω d Y S J H}
   have point i x (hi : M.mem i J) (hx : M.mem x i) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e := by
     obtain_dep ⟨a,code⟩ := (I).total i x
     have ha := (tag a).mpr ⟨i,hi,x,hx,code⟩
-    obtain_dep ⟨j,_,aj⟩ := sys.index.2.1 a ha
-    obtain_dep ⟨y,_,ay⟩ := fe.2.1 a ha
+    chaseₛ [sys.index] at a as ⟨j,_,aj⟩
+    chaseₛ [fe] at a as ⟨y,_,ay⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M code (read a j y aj ay)
     exact ⟨a,aj,ay⟩
   have cone i c X R (stage : Di_stage_d I A p V i c X R) :
       ∃ k, Smap_d I ω c d X Y k ∧ ∀ a x, Rd_entry_d a x k ↔ M.mem a X ∧ Rd_entry_d a x e := by
-    obtain_dep ⟨a,ha⟩ := stage.1.2.1
+    obtainₛ a from stage.1.2.1
     have hi := idx ((stage.2.1 a).mp ha).2
     obtain_dep ⟨b,N,K,j,mN,tn,ej,rj⟩ := rows i hi
     letₛ (point) l := ⟪a ∈ X ↦ y ∈ N | ∃ x, Rd_entry_d(a, x, e) ∧ Rd_entry_d(y, x, j)⟫ using I with fl, table
     case value =>
       intro a ha
       obtain_dep ⟨h, ai⟩ := (stage.2.1 a).mp ha
-      obtain_dep ⟨x, _, ax⟩ := fe.2.1 a h
+      chaseₛ [fe] at a as ⟨x, _, ax⟩
       obtain_dep ⟨y, yx⟩ := (rj x).mp (value ai ax)
-      refine ⟨y, ej.1.1.input_mem_of_pairMember yx, ⟨x, ax, yx⟩, ?_⟩
+      refine ⟨y, by chaseₛ, ⟨x, ax, yx⟩, ?_⟩
       chaseₛ
     have bl : M.IsSetBijectionFromTo I l X N := ⟨⟨fl,fun a b y ay by₀ => by
       obtain_dep ⟨ha,x,ax,yx⟩ := (table a y).mp ay
       obtain_dep ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
       exact kpair_unique_l M Z.1 (read a i x ((stage.2.1 a).mp ha).2 ax)
         (read b i x ((stage.2.1 b).mp hb).2 ((ej.1.1.1.2 y x w yx yw).symm ▸ bw))⟩,fun y hy => by
-      obtain_dep ⟨x,_,yx⟩ := ej.1.1.2.2 y hy
+      chaseₛ [ej.1] at y as ⟨x,_,yx⟩
       obtain_dep ⟨a,ai,ax⟩ := point i x hi ((rj x).mpr ⟨y,yx⟩)
-      chaseₛ [stage.2, table]⟩
+      balance via [stage.2, table]⟩
     have le := smap_of_iso_l I Z hw stage.1 mN.1 bl (fun a b x y ax by₀ => by
       obtain_dep ⟨ha,u,au,xu⟩ := (table a x).mp ax
       obtain_dep ⟨hb,v,bv,yv⟩ := (table b y).mp by₀
-      exact (stage.2.2 a b).trans ((and_iff_right ha).trans ((and_iff_right hb).trans
-        ((rel a b i i u v ((stage.2.1 a).mp ha).2 ((stage.2.1 b).mp hb).2 au bv).trans
-          ((and_iff_right rfl).trans (ej.relation_l I Z hw mN.1 target.1 xu yv).symm)))))
+      balance [stage.2.2, stage.2.1, ej.relation_l, mN.1, target.1])
     obtain_dep ⟨k,ek,ks⟩ := smap_comp_l I Z le ej
     refine ⟨k,ek,fun a x => (ks a x).trans (and_congr_right fun ha => ?_)⟩
     refine ⟨fun ⟨y,ay,yx⟩ => ?_,fun ax => ?_⟩
     · chaseₛ
     · obtain_dep ⟨y,yx⟩ := (rj x).mp (value ((stage.2.1 a).mp ha).2 ax)
-      exact ⟨y,(table a y).mpr ⟨ha,x,ax,yx⟩,yx⟩
+      balance via []
   have elm : Di_elementary_d I ω L A p F V := by
     intro i j c X R c' X' R' left right ij
     letₛ k := ⟪a ∈ X ↦ b ∈ X' | b ∈ X' ∧ Rd_entry_d(a, b, F)⟫ using I with fk, table
@@ -93,12 +91,12 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     obtain_dep ⟨g,eg,gs⟩ := cone j c' X' R' right
     refine ⟨k,smap_factor_l I Z ef eg fk (fun a b x ab bx => ?_),table⟩
     obtain_dep ⟨ha,hb,ab⟩ := (table a b).mp ab
-    obtain_dep ⟨u,_,au⟩ := fe.2.1 a ((left.2.1 a).mp ha).1
-    chaseₛ [gs, left.2, right.2, fs]
+    chaseₛ [fe, ((left.2.1 a).mp ha).1] at a as ⟨u,_,au⟩
+    balance via [gs, left.2, right.2, fs]
   obtain_dep ⟨i,iJ⟩ := ne
   obtain_dep ⟨c,N,R,j,mi,ti,ei,ri⟩ := rows i iJ
-  obtain_dep ⟨x,hx⟩ := mi.1.2.1
-  obtain_dep ⟨y,_,xy⟩ := ei.1.1.2.2 x hx
+  obtainₛ x from mi.1.2.1
+  chaseₛ [ei.1] at x as ⟨y,_,xy⟩
   obtain_dep ⟨a,ai,ay⟩ := point i y iJ ((ri y).mpr ⟨x,xy⟩)
   obtain_dep ⟨bC,bcode⟩ := (I).total C T
   have mc : Smdl_d I bC C T := ⟨bcode,(limit.projection.2.1 a (sys.index.bound_l ai).1).imp fun _ h => h.1,
@@ -107,20 +105,20 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     chaseₛ [sys.index.2]) cone
   have eq : r = g := (fn0_of_function_l kp er.1.1).ext_l Z.1 fg (fun b hb => by
     obtain_dep ⟨a,ab⟩ := (limit.range b).mp hb
-    obtain_dep ⟨x,_,ax⟩ := fe.2.1 a (limit.projection.bound_l ab).1
-    exact ⟨x,rs a b x ab ax,comm a b x ab ax⟩)
+    chaseₛ [fe, (limit.projection.bound_l ab).1] at a as ⟨x,_,ax⟩
+    balance via [])
   subst r
   have ext : Wc_ext_d Y S := fun x hx y hy same => Z.1.eq_of_same_members x y fun z =>
     ⟨fun h => ((target.2 z y).mp ((same z (ty x hx z h)).mp ((target.2 z x).mpr ⟨ty x hx z h,hx,h⟩))).2.2,
      fun h => ((target.2 z x).mp ((same z (ty y hy z h)).mpr ((target.2 z y).mpr ⟨ty y hy z h,hy,h⟩))).2.2⟩
   obtain_dep ⟨n,P,r,hP,hr,extCode⟩ := sext_code_l Z hw
   obtain_dep ⟨D,hD,f,hf⟩ := senv_space_l I Z ω mc.2.1
-  letₛ E := ⟪ω ⟶ Y⟫ using I with hE
+  letₛ E := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨f',hf',ff'⟩ := smap_assign_exists_l I Z er.1.1 ((hD f).mp hf)
   have ec := (extCode C T D f mc.2.1 hD hf).mp
-    ((er.ssat_l I Z.1 mc target.1 hP hr hD hE hf ((hE f').mpr hf') ff').mpr
+    ((fillₛ er.ssat_l via [Z.1, target.1, (hE f').mpr hf']).mpr
       ((extCode Y S E f' target.1.2.1 hE ((hE f').mpr hf')).mpr ext))
-  obtain_dep ⟨X,s,w,b,R₁,tx,wc,bi,mx,es,bw,inv,ew⟩ := wc_smaps_l Z hw mc well ec
+  obtain_dep ⟨X,s,w,b,R₁,tx,wc,bi,mx,es,bw,inv,ew⟩ := fillₛ wc_smaps_l via []
   obtain_dep ⟨u,eu,us⟩ := smap_comp_l I Z ew er
   refine_pack ⟨L,A,p,F,V,q,C,T,b,X,R₁,s,u,sys,elm,limit,well,wc,bi,mx,tx,eu,fun y => (union y).trans ((range y).symm.trans ?_)⟩
   chaseₛ
@@ -158,7 +156,7 @@ private theoremₛ nm_tail_last_unique_l (kp : M.Models KP) {s i j P Q} (oj : M.
   rcases li.2 j Q jq with h | h
   · rcases lj.2 i P ip with h' | h'
     · exact (KP.mem_irrefl_d kp j (oj.transitive i h' j h)).elim
-    · exact (KP.mem_irrefl_d kp j (h' ▸ h)).elim
+    · balance via []
   · exact h
 
 private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
@@ -175,7 +173,7 @@ private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
       · exact (none i P ip).elim⟩
   by_cases hd : Nm_tail_data_d A s
   · obtain_dep ⟨i,P,a,li,ip,ia⟩ := hd
-    letₛ H := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫ with hH
+    letₛ H := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫
     have ev : Nm_tail_eval_d Y K a P H := fun y => hH y
     have same : ∀ j Q b, Nm_tail_last_d s j → Rd_entry_d j Q s → Rd_entry_d j b A → j = i ∧ Q = P ∧ b = a := by
       intro j Q b lj jq jb
@@ -213,7 +211,7 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
   letₛ β := ⟪succₛ(ℓ)⟫ with succ
   let ρ : Env M 4 := ⟨fun i => [A,Y,K,H₀].get i,fun _ => H₀⟩
   let φ : BinarySchema 4 := {
-    code := closedₛ (nm_tail_op_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}
+    code := closedₛ set! (H s A Y K w) ⟪⌜nm_tail_op_m⌝ₚ(A, Y, K, w, s, H)⟫}
   have sat s H : φ.denote ρ s H ↔ Nm_tail_op_d A Y K H₀ s H := readₛ nm_tail_op_sat_l Z.1 ..
   have det : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro s hs

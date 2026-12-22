@@ -30,11 +30,11 @@ private noncomputable def step_m : Logic.Arithmetic.History.quaternary_m := fun 
 private noncomputable abbrev hist_d (x k y : num_l A) : Prop :=
   History.graph_l (fun _ a => N 1 = a) (fun x _ a d => mul_l a x = d) x k y
 
-private noncomputable def root_m (c : code_m) {Γ Δ : SortContext signature_m}
+private noncomputable defₛ root_m (c : code_m) {Γ Δ}
     (i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.conj
-    (Logic.Arithmetic.PrimitiveRecursive.graph_m c (i.weakenBound sort_m.num) (.bvar .here))
-    (.existsE .num (Logic.Arithmetic.History.graph_m init_m step_m (.bvar .here) (.bvar (.there .here))
+    (Logic.Arithmetic.PrimitiveRecursive.graph_m c (i.weakenBound sort_m.num) bₘ[.here])
+    (.existsE .num (Logic.Arithmetic.History.graph_m init_m step_m bₘ[.here] bₘ[.there .here]
       ((a.weakenBound sort_m.num).weakenBound sort_m.num))))
 
 private theoremₛ hist_sat_m {Γ Δ} (ρ : Env A Γ Δ)
@@ -102,7 +102,7 @@ theoremₛ std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i : Nat, root_d a i ↔ φ.satisfies (ρ.pushFree (N i)) := by
   obtain_dep ⟨c,hc⟩ := complete_m (degree_prim_m primitive_l.id_m)
-  let β : OpenFormula signature_m [.num,.num] := root_m c (.fvar .here) (.fvar (.there .here))
+  let β : OpenFormula signature_m [.num,.num] := root_m c vₘ[.here] vₘ[.there .here]
   have read (a : num_l A) (i : Nat) : StdTrace.read_d β (N i) a ↔ root_d a i :=
     root_sat_m h c (congrFun hc) _ _ _ i rfl
   have finite (P : Nat → Prop) (n : Nat) : ∃ a, ∀ i < n, StdTrace.read_d β (N i) a ↔ P i := by
@@ -129,14 +129,14 @@ local_alias "N" => Numeral.value_l (ℳ := A)
 
 namespace presentation_m
 
-noncomputable def mul_l (e : presentation_m A) (x : Nat) : Nat :=
+noncomputable defₛ mul_l (e : presentation_m A) (x : Nat) : Nat :=
   e.idx_l (Arithmetic.mul_l (e.val_l (fst_l x)) (e.val_l (snd_l x)))
 
-private theoremₛ mul_val_m (e : presentation_m A) (i j : Nat) :
+private theoremₛ mul_val_m (e) (i j : Nat) :
     e.val_l (e.mul_l (pair_l i j)) = Arithmetic.mul_l (e.val_l i) (e.val_l j) := by
   simp only [mul_l, fst_pair_l, snd_pair_l, e.val_idx_l]
 
-private noncomputable def pow_code_l (e : presentation_m A) (q k : Nat) : Nat :=
+private noncomputable defₛ pow_code_l (e) (q k : Nat) : Nat :=
   run_l (fun _ => e.idx_l (N 1)) (fun z => e.mul_l (pair_l (snd_l (snd_l z)) (fst_l z))) q k
 
 private theoremₛ pow_rec_m (e) (m : Rec_d e.mul_l)
@@ -144,7 +144,7 @@ private theoremₛ pow_rec_m (e) (m : Rec_d e.mul_l)
   Rec_d.run_m (.prim_m (.const_m _))
     (m.comp_m (.prim_m (.pair (primitive_l.snd_m .right) .left))) hq hk
 
-private theoremₛ pow_val_m (e) (q k : Nat) :
+private theoremₛ pow_val_m (e q k) :
     e.val_l (pow_code_l e q k) = StdRoot.power_l (e.val_l q) k := by
   induction k with
   | zero => exact e.val_idx_l _

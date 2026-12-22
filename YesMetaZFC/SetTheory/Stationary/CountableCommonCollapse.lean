@@ -21,7 +21,7 @@ private theoremₛ cc_prefix_chart_l (z : M.Models ZF) {ω η P R L}
       M.IsPowerSetOf D C ∧ KPair_d M x n y ∧ KPair_d M y C t ∧ KPair_d M t S D := by
   let I := kp_pair_l (ZF.modelsKP z)
   let σ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := { code := closedₛ cc_prefix_code_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (x n w a) ⟪⌜cc_prefix_code_m⌝ₚ(w, a, n, x)⟫ }
   have sat n x : φ.denote σ n x ↔ ∃ C S b D y t, Fp_stage_d z ω η n C S b ∧
       M.IsPowerSetOf D C ∧ KPair_d M x n y ∧ KPair_d M y C t ∧ KPair_d M t S D := by
     simp only [φ,cc_prefix_code_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
@@ -60,14 +60,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 
 /-- 条件是实际低塔扩张中出现的地面泛型有限前缀滤子。 -/
-noncomputable def Cc_cond_d (e : M.Domain → E.Domain) (G : M.Domain → Prop) (ω η B : M.Domain) (x : E.Domain)
+noncomputable defₛ Cc_cond_d (e : M.Domain → E.Domain) (G : M.Domain → Prop) (ω η B : M.Domain) (x : E.Domain)
     : Prop :=
   ∃ (n C S b D : M.Domain) (H : E.Domain),
     M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧ KPair_d E x (e n) H ∧
       Gset_d (e C) (e S) (e C) (e D) H ∧ ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B H
 
 theoremₛ cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
+    (z : E.Models ZF) (e) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {H} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
     {B T} (product : Fp_product_d Z ω η B T) :
@@ -76,7 +76,7 @@ theoremₛ cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
         KPair_d E v (e n) y ∧ KPair_d E y (e C) t ∧ KPair_d E t (e S) (e D)) ∧
       ∀ x, E.mem x S ↔ Cc_cond_d hZFC e G ω η B x := by
   obtain_dep ⟨J,old⟩ := cc_prefix_chart_l Z h.omega h.heights product
-  obtain_dep ⟨Y,vals⟩ := cr_subset_pool_l hZFC h z e inj full readH B
+  obtain_dep ⟨Y,vals⟩ := fillₛ cr_subset_pool_l via [B]
   obtainₛ Q, pairs := ⟪(e ω) × Y⟫ using (kp_pair_l (ZF.modelsKP z))
   have chart v : E.mem v (e J) ↔ ∃ (n C S b D : M.Domain) (y t : E.Domain),
       M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧
@@ -127,18 +127,17 @@ private theoremₛ cc_gset_reflect_l {P : Structure} (zP : P.Models ZF) (z : E.M
   · intro p hp
     have h := g.proper (v p) (em.mpr hp)
     exact ⟨em.mp h.1,fun eq => h.2 (congrArg v eq)⟩
-  · obtain_dep ⟨x,hx⟩ := g.inhabited
-    balance via [vf]
+  · balance [via] via [g.inhabited]
   · intro p q hp hq pq
-    exact em.mp (g.upward _ _ (em.mpr hp) (em.mpr hq) ((en _ _ _).mp pq))
+    balance [em.mp, g.upward, em.mpr, en]
   · intro p q hp hq
     obtain_dep ⟨r,hr,rp,rq⟩ := g.directed _ _ (em.mpr hp) (em.mpr hq)
     obtain ⟨s,hs,rfl⟩ := (vf H r).mp hr
-    exact ⟨s,hs,(en _ _ _).mpr rp,(en _ _ _).mpr rq⟩
+    balance via []
   · intro p hp U hU dense
     obtain_dep ⟨r,hr,rU⟩ := fillₛ g.meets via [em.mpr hp, em.mpr hU, (image_dense_set_l zP z.1 v vi vf).mpr dense]
     obtain ⟨s,hs,rfl⟩ := (vf H r).mp hr
-    exact ⟨s,hs,em.mp rU⟩
+    balance [em.mp]
 
 /-- 共同强迫的载体、原条件序及逐前缀的加强方程。 -/
 structure Cc_poset_d (e : M.Domain → E.Domain) (G : M.Domain → Prop)
@@ -179,8 +178,8 @@ theoremₛ cc_poset_in_p_l (h)
   letₛ X := ⟪(𝒫((B × B as T₀)) as T₁) × (𝒫(D) as D₀)⟫ using I with prodX
   obtainₛ Z₀, prodZ := ⟪D × X⟫ using I
   obtainₛ J₀, prodJ := ⟪ω × Z₀⟫ using I
-  have dW := v_power_mem_l I h.rank lim bW pow
-  have hT := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim bW bW hT₀) hT₁
+  haveₛ dW := v_power_mem_l via [h.rank]
+  haveₛ hT := v_power_mem_l via [h.rank, ZF.v_product_mem_l I Z h.rank lim bW bW hT₀]
   have hX := ZF.v_product_mem_l I Z h.rank lim hT (v_power_mem_l I h.rank lim dW hD₀) prodX
   have hZ := ZF.v_product_mem_l I Z h.rank lim dW hX prodZ
   have jW := v_subset_mem_l I h.rank (ZF.v_product_mem_l I Z h.rank lim wW hZ prodJ) (fun p hp => by
@@ -252,7 +251,7 @@ theoremₛ cc_poset_in_p_l (h)
         ⟨e R,rV⟩,⟨e D,dV⟩,ep.mpr pn,ep.mpr un,ep.mpr xc,ep.mpr td,cc_gset_reflect_l zV z v vi vf g⟩
   have sV : E.mem S V := sEq ▸ (show E.mem (v S') V from S'.property)
   -- 加强图的见证只来自已编码的前缀和两项条件的分量。
-  let ψ : BinarySchema 2 := { code := closedₛ cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 2 := { code := closedₛ set! (q p J T) ⟪⌜cc_order_m⌝ₚ(J, T, p, q)⟫ }
   let τ : Env P₀ 2 := ⟨fun i => [j,k].get i,fun _ => j⟩
   have test p q : ψ.denote τ p q ↔ ∃ m K n H : P₀.Domain,
       KPair_d P₀ p m K ∧ KPair_d P₀ q n H ∧ P₀.MemberSubset n m ∧ ∃ u, P₀.mem u j ∧
@@ -310,7 +309,7 @@ theoremₛ cc_poset_in_p_l (h)
       intro a ha
       change E.mem (v a) (e m)
       obtain_dep ⟨a',ha',eq⟩ := (ef n (v a)).mp ha
-      exact eq ▸ eM.mpr (sub a' ha')
+      balance [eq]
   refine ⟨sV,?_⟩
   have same : v O' = O := z.1.eq_of_same_members _ _ fun a => by
     constructor
@@ -336,9 +335,9 @@ theoremₛ cc_order_l (h)
     .. (readH)
     {B T} (product) :
     ∃ S V, Cc_poset_d hZFC e G ω η B T S V := by
-  obtain_dep ⟨J,S,chart,memS⟩ := cc_carrier_l hZFC h z e inj full readH product
+  obtain_dep ⟨J,S,chart,memS⟩ := fillₛ cc_carrier_l via []
   let σ : Env E 2 := ⟨fun i => [J,e T].get i,fun _ => J⟩
-  let φ : BinarySchema 2 := { code := closedₛ cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (q p J T) ⟪⌜cc_order_m⌝ₚ(J, T, p, q)⟫ }
   have sat p q : φ.denote σ p q ↔ ∃ m K n H, KPair_d E p m K ∧ KPair_d E q n H ∧ E.MemberSubset n m ∧
       ∃ v, E.mem v J ∧ ∃ y C t, KPair_d E v n y ∧ KPair_d E y C t ∧ Fp_filter_project_d C (e T) K H := by
     simp only [φ,cc_order_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
@@ -351,8 +350,7 @@ theoremₛ cc_order_l (h)
     · intro sub x hx
       balance [Iff.mp, image_member_l, (sub (e x) ((image_member_l e inj full).mpr hx))]
     · intro sub x hx
-      obtain ⟨d,hd,rfl⟩ := (full n x).mp hx
-      balance [Iff.mpr, image_member_l, sub]
+      balance via [(full n x).mp hx]
   have order p q : Entry_d E p q V ↔ E.mem p S ∧ E.mem q S ∧
       ∃ (m n C S₀ b : M.Domain) (K H : E.Domain),
         KPair_d E p (e m) K ∧ KPair_d E q (e n) H ∧ M.MemberSubset n m ∧
@@ -388,13 +386,12 @@ theoremₛ cc_order_l (h)
     · intro hq
       have qc := (g.proper q hq).1
       obtain ⟨x,hx,rfl⟩ := (full C q).mp qc
-      have xt := inProduct hn stage hx
+      haveₛ xt := inProduct via []
       exact ⟨qc,e x,hq,(readT x x T).mp ((product.order x x).mpr ⟨xt,xt,Fp_le_d.refl_l (I) x⟩)⟩
     · rintro ⟨hq,r,hr,rq⟩
       obtain ⟨x,hx,rfl⟩ := (full C q).mp hq
       obtain ⟨y,hy,rfl⟩ := (full C r).mp (g.proper r hr).1
-      exact g.upward _ _ hr hq ((readT y x S₀).mp
-        (((stage.stage.product_read_l Z product hn).2 y x).mpr ⟨hy,hx,(readT y x T).mpr rq⟩))
+      balance [g.upward, stage.stage.product_read_l]
   · intro p q r hp hq hr pq qr
     obtain_dep ⟨_,_,i,j,D,R₀,b,K,H,pp,pq₀,sub,mid,kh⟩ := (order p q).mp pq
     obtain_dep ⟨_,_,j',k,C,S₀,d,H',F,pq₁,pr,sub',last,hf⟩ := (order q r).mp qr
@@ -467,14 +464,14 @@ theoremₛ cc_top_l (h)
   obtain_dep ⟨s,_⟩ := h.stage_l hZFC o ho
   let g := h.low_generic_l hZFC s
   let O := ct_order_l Z s.carrier s.order
-  obtain_dep ⟨c,hc⟩ := g.inhabited
+  obtainₛ c from g.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z g hc
   have low : Ct_subset_at_d Z e G s B (e C) := by
     refine_pack ⟨?_,j,j C,fun d => (gval_check_map_l O Z g hc j jc d (j d)).mpr rfl,?_,
       fun _ => (image_member_l e inj full).trans (image_member_l j ji jf).symm⟩
     · intro x hx
       obtain ⟨p,hp,rfl⟩ := (full C x).mp hx
-      exact (full B (e p)).mpr ⟨p,subC p hp,rfl⟩
+      balance via []
     · intro x hx
       obtain ⟨p,hp,rfl⟩ := (jf C x).mp hx
       exact (jf B (j p)).mpr ⟨p,subC p hp,rfl⟩
@@ -485,7 +482,7 @@ theoremₛ cc_top_l (h)
   refine (poset.edges p q).mpr ⟨hp,hq,n,o,C,R₀,b,H,e C,ph,pair,fun x hx => (empty x hx).elim,stage,fun x => ⟨?_,And.left⟩⟩
   intro hx
   obtain ⟨x₀,hx₀,rfl⟩ := (full C x).mp hx
-  obtain_dep ⟨y,hy⟩ := gH.inhabited
+  obtainₛ y from gH.inhabited
   obtain ⟨y₀,hy₀,rfl⟩ := (full C₀ y).mp (gH.proper y hy).1
   have yB := (((stage₀.stage.product_read_l Z product hn).1 y₀).mp hy₀).1
   have le : Fp_le_d (I) y₀ x₀ := fun i a ia => (empty i (((stage.stage.conditions x₀).mp hx₀).domain i
@@ -514,7 +511,7 @@ theoremₛ cr_common_forcing_l (h)
   have tW := v_relation_mem_l I h.rank lim bW (fun d hd => by
     obtain_dep ⟨p,q,pq⟩ := rel.1 d hd
     obtain_dep ⟨hp,hq⟩ := rel.2 p q ⟨d,pq,hd⟩
-    exact ⟨p,hp,q,hq,pq⟩)
+    balance via [])
   obtain_dep ⟨S,V,poset⟩ := cc_order_l hZFC h z e inj full readH product
   exact_pack ⟨B,T,S,V,product,bW,tW,poset,by balance [cc_top_l]⟩
 
@@ -608,7 +605,7 @@ theoremₛ Cc_poset_d.union_l (z) {e}
         ∀ (p h : E.Domain) (n C R₀ b : M.Domain), g p → KPair_d E p (e n) h →
           Fp_stage_d Z ω η n C R₀ b → ∀ x, F.mem x (j (e C)) → (F.mem x H ↔ F.mem x (j h)) := by
   let F := extension_l E z S V S g
-  obtain_dep ⟨s,hs⟩ := gen.inhabited
+  obtainₛ s from gen.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l poset.order z gen hs
   have ground a := (gval_check_map_l poset.order z gen hs j jc a (j a)).mpr rfl
   obtain_dep ⟨L,lmem,_⟩ := gen.value_set_l z poset.order j ground
@@ -628,7 +625,7 @@ theoremₛ Cc_poset_d.union_l (z) {e}
       obtain ⟨rfl,rfl⟩ := kpair_injective_l F ph (image_kpair_l j jf pair)
       obtain ⟨r₀,hr₀,rfl⟩ := (jf h₀ r).mp hr
       obtain ⟨r',_,rfl⟩ := (full C r₀).mp (gen₀.proper r₀ hr₀).1
-      exact_pack ⟨p₀,h₀,n₀,r',hp₀,pair,hr₀,by balance [Iff.mpr, ee, je, e]⟩
+      balance [Iff.mpr]
     · rintro ⟨p,h,n,r,hp,pair,hr,ra⟩
       have aB := ((product.order r a).mp ra).2.1
       exact (sep _).mpr ⟨by balance [Iff.mpr, image_member_l] ,
@@ -664,7 +661,7 @@ theoremₛ Cc_poset_d.union_l (z) {e}
     have va := (product.order_l Z).trans v₀ r a vB ((product.order r a).mp ra).1 aB vr₀ ra
     exact (project (e a)).mpr ⟨(image_member_l e inj full).mpr ha,e v₀,hv,(ee v₀ a T).mp va⟩
   · intro hx
-    exact_pack ⟨p,h,n,a,hp,php,hx,(product.order_l Z).refl a aB⟩
+    balance [product.order_l]
 
 /-- 两个原乘积条件的见证可一起送进同一个已接受前缀，随后在该实际滤子内取共同加强。 -/
 theoremₛ Cc_poset_d.union_filter_l (z) {e}
@@ -687,7 +684,7 @@ theoremₛ Cc_poset_d.union_filter_l (z) {e}
           Fp_stage_d Z ω η n C R₀ b → ∀ x, F.mem x (j (e C)) → (F.mem x H ↔ F.mem x (j h)) := by
   let F := extension_l E z S V S g
   have zF := preserves_zf_l poset.order z gen
-  obtain_dep ⟨j,ji,jf,ground,H,sub,read,restrict⟩ := poset.union_l hZFC z inj full product gen
+  obtain_dep ⟨j,ji,jf,ground,H,sub,read,restrict⟩ := fillₛ poset.union_l via []
   let k := j ∘ e
   have ki : Function.Injective k := ji.comp inj
   have kf (A : M.Domain) (x : F.Domain) : F.mem x (k A) ↔ ∃ a, M.mem a A ∧ k a = x := by
@@ -702,12 +699,12 @@ theoremₛ Cc_poset_d.union_filter_l (z) {e}
   refine_pack ⟨j,ji,jf,ground,H,sub,read,fun D => ⟨fun H => H.meets,?_⟩,restrict⟩
   intro meets
   refine ⟨proper,?_,?_,?_,meets⟩
-  · obtain_dep ⟨p,hp⟩ := gen.inhabited
+  · obtainₛ p from gen.inhabited
     obtain_dep ⟨n,C,R₀,b,D₀,h,hn,stage,_,pair,hg,_⟩ := (poset.conditions p).mp (gen.proper p hp).1
-    obtain_dep ⟨r,hr⟩ := hg.inhabited
+    obtainₛ r from hg.inhabited
     obtain ⟨r₀,hr₀,rfl⟩ := (full C r).mp (hg.proper _ hr).1
     refine ⟨k r₀,(read r₀).mpr ⟨p,h,n,r₀,hp,pair,hr,(product.order_l Z).refl _ ?_⟩⟩
-    exact (((stage.stage.product_read_l Z product hn).1 r₀).mp hr₀).1
+    balance [stage.stage.product_read_l]
   · intro x y hx hy xy
     obtain ⟨a,_,rfl⟩ := (kf B x).mp (sub x hx)
     obtain ⟨b,hb,rfl⟩ := (kf B y).mp hy
@@ -744,8 +741,8 @@ theoremₛ Cc_poset_d.union_filter_l (z) {e}
     have rB := ((product.order r a).mp ra).1
     have sB := ((product.order s b).mp sb).1
     have O := product.order_l Z
-    have cr := O.trans c d r cB dB rB cd ((ee d r T).mpr vr)
-    have cs := O.trans c l s cB lB sB cl ((ee l s T).mpr ws)
+    haveₛ cr := O.trans via [cB, (ee d r T).mpr vr]
+    haveₛ cs := O.trans via [cB, (ee l s T).mpr ws]
     exact ⟨k c,(read c).mpr ⟨t,K,m,c,ht,tk,hu,O.refl c cB⟩,
       by balance [Iff.mp, ke, O.trans] ,
       by balance [Iff.mp, ke, O.trans]⟩

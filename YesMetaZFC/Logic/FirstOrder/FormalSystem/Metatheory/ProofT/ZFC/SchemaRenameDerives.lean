@@ -9,9 +9,9 @@ set_option autoImplicit false
 
 theoremₛ positive (target : Nat) (table : List Nat) (input output : Tree)
     (h : SchemaRename.run target table input = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(target)) (numₘ(listValue table))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := run_accept target table input output h
+  obtain_dep ⟨rows, hRoot, hRows⟩ := fillₛ run_accept .. h
   have hGraph := ObjectHorn.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate
@@ -24,10 +24,10 @@ theoremₛ positive (target : Nat) (table : List Nat) (input output : Tree)
 /-- 包括解析失败、整表越界，以及解析成功但给出另一个输出的所有情况。 -/
 theoremₛ negative (target table input output)
     (h : SchemaRename.run target table input ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target)) (numₘ(listValue table))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
   have hGraph := ObjectHorn.negative intrinsic_zfc_certificate_core
-    intrinsic_zfc_arithmetic_support.toArithmeticSupport (run_reject target table input output h)
+    intrinsic_zfc_arithmetic_support.toArithmeticSupport (fillₛ run_reject .. h)
   exact ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
     (node_evaluate intrinsic_zfc_certificate_core 5 [target, listValue table, treeValue input, treeValue output])) hGraph
 
@@ -35,19 +35,19 @@ theoremₛ negative (target table input output)
 theoremₛ site_positive (site : SchemaRename.Site) (parameterCount : Nat)
     (body : _root_.YesMetaZFC.SetTheory.Definitional.Project.Formula 1 (site.sourceDepth parameterCount))
     (hClosed : body.FreeClosed) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(site.targetDepth parameterCount))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(site.targetDepth parameterCount))
       (numₘ(listValue (site.table parameterCount))) (numₘ(treeValue (ProjectEncode.formula body)))
       (numₘ(treeValue (ProjectEncode.formula (body.rename (site.mapping parameterCount)))) : Code)) := by
   balance [positive, site.run_encode]
 
 theoremₛ site_negative (site parameterCount input output)
     (h : SchemaRename.run (site.targetDepth parameterCount) (site.table parameterCount) input ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(site.targetDepth parameterCount))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(site.targetDepth parameterCount))
       (numₘ(listValue (site.table parameterCount))) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) :=
   negative _ _ _ _ h
 
 private theoremₛ tree_arguments (target table input output) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (IntrinsicQuotation.node 5 [numₘ(target), numₘ(listValue table), numₘ(treeValue input), numₘ(treeValue output)] ≐ₘ
         IntrinsicQuotation.node 5 [numₘ(target), structural_list_code_term (table.map (fun n => (numₘ(n) : Code))),
           IntrinsicQuotation.tree input, IntrinsicQuotation.tree output]) :=
@@ -58,14 +58,14 @@ private theoremₛ tree_arguments (target table input output) :
 
 theoremₛ positive_at_tree (target table input output)
     (h : SchemaRename.run target table input = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(target))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))
       (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) := by
   balance [ObjectHorn.transport, tree_arguments, positive]
 
 theoremₛ negative_at_tree (target table input output)
     (h : SchemaRename.run target table input ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))
       (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) := by
   balance [ObjectHorn.transport_negative, tree_arguments, negative]

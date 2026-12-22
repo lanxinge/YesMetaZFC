@@ -54,8 +54,8 @@ theoremₛ Dj_height_le_d.relation_l (le : Dj_height_le_d k ω s t) (sc : Rd_tri
   have p' : Dj_iterate_d k D X U θ θ A W := ⟨b, r, z, f, t', H, d, S, step', it', at''⟩
   have lim := (m.2.1.stage_l Z).limit_l
   obtain_dep ⟨T, rank⟩ := ZF.v_exists_l I Z lim.1
-  have dt := ZF.v_ordinal_mem_l I Z rank de
-  have rt := v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim dt dt sq) sub
+  haveₛ dt := ZF.v_ordinal_mem_l via []
+  haveₛ rt := v_subset_mem_l via [ZF.v_product_mem_l I Z rank lim dt dt sq]
   exact p'.relation_back_l Z sq sub
     (ja_value_mono_l K ab lb la R ((p.low_rank_l Z (.inr rfl) rank R rt).mp ry))
 
@@ -71,12 +71,12 @@ theoremₛ Dj_iterable_d.relation_gen_l {γ} (hw : M.IsOmega ω)
   have g := h.s0_l I
   have eq := g.low_relation_l Z sy.2 sx.2 (ja_value_trans_l K lb) (ja_value_trans_l K lx)
     (fun a ha => fix a (.inl ha)) (ja_value_closed_l K oa lb).1 sq rr sub
-  exact ⟨e, B, A, m, ge, eq ▸ h.inject.1.input_mem_of_pairMember rr, ρ, p, step, gen⟩
+  chaseₛ
 
 theoremₛ Dj_iterable_d.relation_mouse_l {γ θ} (hw it gd) (lim : M.IsLimitOrdinal θ) (gt : M.mem γ θ)
     (sq : M.IsCartesianProduct I Q γ γ) (sub rx) :
     ∃ s E Y V, Dj_short_d k ω θ s ∧ Rd_triple_d s E Y V ∧ M.mem γ E ∧ M.mem R Y := by
-  obtain_dep ⟨e, B, A, m, ge, ry, ρ, p, step, gen⟩ := it.relation_gen_l Z hw gd sq sub rx
+  obtain_dep ⟨e, B, A, m, ge, ry, ρ, p, step, gen⟩ := fillₛ it.relation_gen_l via []
   obtain_dep ⟨s, tag⟩ := pc_triple_exists_l k e B A
   exact ⟨s, e, B, A, ⟨e, B, A, γ, ρ, p, tag, m, oc_succ_in_lim_l k lim gt step, step, gen⟩,
     tag, ge, ry⟩

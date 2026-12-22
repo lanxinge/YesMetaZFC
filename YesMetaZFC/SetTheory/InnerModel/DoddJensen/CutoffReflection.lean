@@ -61,10 +61,9 @@ theoremₛ reflect_family_l .. (xy) {n} (ρ : Env M n)
 theoremₛ collect_l .. (xy) {n} (φ : Delta0BinarySchema n) (ρ par)
     (total : ∀ i, M.mem i x → ∃ z, M.mem z Y ∧ φ.denote ρ i z) :
     ∃ B, M.mem B Y ∧ ∀ i, M.mem i x → ∃ z, M.mem z B ∧ φ.denote ρ i z := by
-  obtain_dep ⟨B, by', reflect⟩ := cut.reflect_family_l C hw wk xy ρ par
+  obtain_dep ⟨B, by', reflect⟩ := fillₛ cut.reflect_family_l via []
   refine ⟨B, by', fun i ix => ?_⟩
-  obtain_dep ⟨z, zy, val⟩ := total i ix
-  balance via [reflect φ i ix z zy val]
+  balance [via] via [total i ix]
 
 theoremₛ model_l (ne : Nonempty {x // M.mem x Y}) : (rt_model_l Y ne).Models KPi := by
   have tr := ja_value_trans_l K cut.layer

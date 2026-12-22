@@ -17,14 +17,14 @@ noncomputable def codeArgs : (free : SetContext) → (Nat → 𝒩.Carrier .set)
   | .nil, _ => .nil
   | .set :: free, values => .cons (values 0) (codeArgs free (fun i => values (i + 1)))
 
-noncomputable def parameterValues (free : SetContext) (values : Nat → 𝒩.Carrier .set) (index : Nat) : 𝒩.Carrier .set :=
+noncomputable defₛ parameterValues (free : SetContext) (values : Nat → 𝒩.Carrier .set) (index : Nat) : 𝒩.Carrier .set :=
   (ObjectCodeParameters.terms free index).eval (templateEnv (codeArgs free values) : Env 𝒩 [] free)
 
-theoremₛ parameterValues_succ (free : SetContext) (values : Nat → 𝒩.Carrier .set) (i : Nat) :
+theoremₛ parameterValues_succ (free values) (i : Nat) :
     parameterValues (.set :: free) values (i + 1) = parameterValues free (fun i => values (i + 1)) i :=
   weakened_parameter_eval (𝒩 := 𝒩) (codeArgs free (fun i => values (i + 1))) (values 0) (ObjectCodeParameters.terms free i)
 
-theoremₛ parameterValues_in_range (free values) (index : Nat)
+theoremₛ parameterValues_in_range (free values index)
     (hi : index < free.length) : parameterValues free values index = values index := by
   induction free generalizing values index with
   | nil => cases hi
@@ -93,7 +93,7 @@ theoremₛ bounded_bundle (h𝒩)
   have h := bounded_bundle_parameters h𝒩 (codeArgs free values) body (ObjectCodeParameters.terms free)
     (parameterValues_numerals h𝒩 free values hv) (parameterValues_agrees h𝒩 free values) hl hn hg (by
       intro input hi hm code hCode hg
-      exact (hc code body).symm ▸ hp input hi hm code hCode hg)
+      exact (hc code body).symm ▸ (fillₛ hp via []))
   exact hc named (ObjectBoundedReflection.allBody body) ▸ h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
@@ -126,7 +126,7 @@ theoremₛ boundedCounter_satisfies (env : Env 𝒩 [] free) (body : SetOpenForm
   rw [Formula.satisfies_weakenFree, Formula.satisfies_weakenFree, Formula.satisfies_abstractFreeTop]
 
 theoremₛ bounded_counter_derives (body) :
-    Derives intrinsic_zfc_theory [] (.imp ObjectBoundedReflection.counterGuard
+    ⊢ₘ[intrinsic_zfc_theory] (.imp ObjectBoundedReflection.counterGuard
       (.imp (.neg (body.weakenFree SetSort.set)) (.neg (ObjectBoundedReflection.counterResult body)))) := by
   apply Derives.imp_intro
   apply Derives.imp_intro
@@ -141,13 +141,13 @@ theoremₛ bounded_counter_derives (body) :
         (T := intrinsic_zfc_theory)
         (Γ := [ObjectBoundedReflection.counterResult body,
           .neg (body.weakenFree SetSort.set), ObjectBoundedReflection.counterGuard])
-        (.fvar .here)
+        vₘ[.here]
         ((body.abstractFreeTop.weakenFree SetSort.set).weakenFree SetSort.set)
-        (.fvar (.there .here))
+        vₘ[.there .here]
         (Derives.assumption List.mem_cons_self)
         (Derives.assumption
           (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))))
-  · exact Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
+  · deriveₘ
 
 theoremₛ bounded_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (body) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
@@ -158,7 +158,7 @@ theoremₛ bounded_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     (hp : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first values) (.neg body))) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend second values) (.neg (ObjectBoundedReflection.allBody body))) := by
   let extended := ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)
-  have he := numeralValues_prepend (numeralValues_prepend hv hi hf hFirst) hl hs hSecond
+  haveₛ he := numeralValues_prepend via [numeralValues_prepend hv hi hf hFirst, hs]
   have hGuard : ProvableCode 𝒩 (formula 𝒩 extended (ObjectBoundedReflection.counterGuard (free := free))) :=
     (order h𝒩 hi hl hf hs hFirst hSecond).1 hm
   have hBody : formula 𝒩 extended (.neg (body.weakenFree SetSort.set)) =
@@ -199,7 +199,7 @@ theoremₛ bounded_forall_reflection (h𝒩 env values hv body)
     obtain_dep ⟨input, hm, hb⟩ := hWitness
     have hi := member_natural h𝒩 hl hm
     obtain_dep ⟨code, hc, hCode⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-    balance [bounded_counterexample, ((hBody input hi code hc hCode).2 hb)]
+    balance [bounded_counterexample, ((fillₛ hBody via [hc]).2 hb)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_1_InternalBoundedReflection

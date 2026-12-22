@@ -21,7 +21,7 @@ private set_predicate al_below_d / al_below_m (ω i) in M using I :=
 theoremₛ ZF.aleph_index_le_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
     (io : M.IsOrdinal i) (aleph : M.IsAlephNumber I ω i a) : i = a ∨ M.mem i a := by
   let K := ZF.modelsKP Z
-  have ac := ZF.aleph_isCardinal Z I wc io aleph
+  haveₛ ac := ZF.aleph_isCardinal via []
   rcases KP.ordinal_trichotomy_l K io ac.1 with e | lt | gt
   · exact Or.inl e
   · exact Or.inr lt

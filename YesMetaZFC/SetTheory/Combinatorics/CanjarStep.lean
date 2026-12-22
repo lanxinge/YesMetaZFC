@@ -30,7 +30,7 @@ theoremₛ ev_canjar_step_l (Z : M.Models ZFC) {ω N d μ Bases H} (hw : M.IsOme
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  obtainₛ P, hP := ⟪Bases × H⟫ using I
+  letₛ P := ⟪Bases × H⟫ using I
   let φ : BinarySchema 1 := {code := closedₛ (ev_next_comp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   have sat p q : φ.denote ρ p q ↔ Ev_next_comp_d I ω p q := readₛ ev_next_comp_sat_l I h.1 ..
@@ -40,8 +40,8 @@ theoremₛ ev_canjar_step_l (Z : M.Models ZFC) {ω N d μ Bases H} (hw : M.IsOme
     obtain ⟨t, ht, next⟩ := bg_next_function_l I h hw (inf B hb).1 (inf B hb).2
     obtainₛ q, hq, comp := ⟪f ∘ t⟫ via ht, ((hN f).mp (hn f hf))
     exact ⟨q, (sat p q).mpr ⟨hq, B, f, code, fun i x => (comp i x).trans ⟨fun ⟨_, j, ij, jx⟩ =>
-      ⟨j, (next i j).mp ij, jx⟩, fun ⟨j, ij, jx⟩ => ⟨ht.input_mem_of_pairMember ((next i j).mpr ij), j, (next i j).mpr ij, jx⟩⟩⟩⟩)
-  obtainₛ Q, hQ := ⟪ranₛ(f)⟫
+      ⟨j, (next i j).mp ij, jx⟩, fun ⟨j, ij, jx⟩ => ⟨by chaseₛ, j, (next i j).mpr ij, jx⟩⟩⟩⟩)
+  letₛ Q := ⟪ranₛ(f)⟫
   have fq : M.IsSetFunctionFromTo I f P Q := ⟨hf.1, hf.2.1, fun p hp =>
     (hf.2.2 p hp).imp fun q hq => ⟨(hQ q).mpr ⟨p, hq.2⟩, hq.2⟩⟩
   have comp {p q B v} (pq : M.PairMember I p q f) (code : I.Codes p B v) :
@@ -52,8 +52,8 @@ theoremₛ ev_canjar_step_l (Z : M.Models ZFC) {ω N d μ Bases H} (hw : M.IsOme
   have qn q (hq : M.mem q Q) : M.mem q N := by
     obtain ⟨p, pq⟩ := (hQ q).mp hq
     exact (hN q).mpr ((sat p q).mp (read p q pq)).1
-  have qs := ZF.ordinal_image_bound_l I h μi.1.1 (ZF.infinite_product_l I h hw μi bs hs hP) fq
-    (fun q hq => ((hQ q).mp hq).imp fun p hp => ⟨fq.input_mem_of_pairMember hp, hp⟩)
+  have qs := ZF.ordinal_image_bound_l I h μi.1.1 (fillₛ ZF.infinite_product_l via []) fq
+    (fun q hq => ((hQ q).mp hq).imp fun p hp => ⟨by chaseₛ, hp⟩)
   obtain ⟨w, wn, high⟩ := ev_not_dominating_l I hd μd qn qs
   obtain ⟨g, gf, inc, major⟩ := ev_major_l I Z hw ((hN w).mp wn)
   refine ⟨g, (hN g).mpr gf, inc, fun B hb v hv n nw => ?_⟩
@@ -78,11 +78,11 @@ theoremₛ ev_canjar_step_l (Z : M.Models ZFC) {ω N d μ Bases H} (hw : M.IsOme
     · exact (o.mem kw).transitive i ik.2.1 n lt
     · exact (hin lt).elim
   refine ⟨k, ik.1, nk, fun x y kx ky => ?_⟩
-  obtain ⟨u, _, iu⟩ := gf.2.2 i iw
+  chaseₛ [gf] at i as ⟨u, _, iu⟩
   have uy := inc i k u y ik.2.1 iu ky
   have ay : M.mem a y := (major i a u ia iu).elim
-    (fun au => (o.mem (gf.output_mem_of_pairMember ky)).transitive u uy a au) (fun eq => eq.symm ▸ uy)
-  have by' := (o.mem (gf.output_mem_of_pairMember ky)).transitive a ay b lt
+    (fun au => (o.mem (by chaseₛ)).transitive u uy a au) (fun eq => eq.symm ▸ uy)
+  have by' := (o.mem (by chaseₛ)).transitive a ay b lt
   exact (((hN v).mp (hn v hv)).1.2 k b x kb kx) ▸ by'
 
 end YesMetaZFC.SetTheory.Combinatorics

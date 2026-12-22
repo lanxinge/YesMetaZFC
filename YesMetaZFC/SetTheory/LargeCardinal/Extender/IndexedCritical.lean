@@ -12,8 +12,8 @@ theoremₛ ec_subset_omega_fixed_l {ω c d X R Y S j b}
     (hw : M.IsOmega ω) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (wx : M.mem ω X) (bx : M.mem b X) (sub : M.MemberSubset b ω) : Rd_entry_d b b j := by
-  obtain_dep ⟨b',_,bb⟩ := map.1.1.2.2 b bx
-  have wb := map.omega_l I Z hw hx hy mx my wx
+  chaseₛ [map.1] at b as ⟨b',_,bb⟩
+  haveₛ wb := map.omega_l via []
   have b'w := (map.subset_l Z hw hx hy mx my bb wb).mp sub
   have fixed := map.natural_l Z hw hx hy mx my wx
   have eq := Z.1.eq_of_same_members b' b (fun n => ⟨
@@ -25,10 +25,10 @@ theoremₛ Ec_closed_d.real_l {ω τ κ K c X R P b}
     (closed : Ec_closed_d τ X) (source : Ep_source_d I ω κ K X R)
     (mx) (power : M.IsPowerSetOf P ω)
     (size : M.CardinalLessOrEqual I P τ) (sub) : M.mem b X := by
-  obtainₛ a, ai := ⟪b ↪ ω⟫ using I via sub
+  obtainₛ a, ai := ⟪b ↪ ω⟫ using I
   obtainₛ e, ei := ⟪ω ↪ P⟫ using I via (fun n hn =>
     (power n).mpr ((source.omega.isOrdinal (ZF.modelsKP Z)).transitive.memberSubset hn))
-  obtainₛ h, hi := ⟪e ∘ a⟫ via ai, ei
+  obtainₛ h, hi := ⟪e ∘ a⟫
   obtain_dep ⟨g,gi⟩ := size
   exact closed.small_set_l Z source.omega source.omega_mem source.transitive mx source.theory
     (ZF.exists_compositionInjection Z I hi gi) (fun n hn => source.transitive ω source.omega_mem n (sub n hn))
@@ -37,14 +37,14 @@ private theoremₛ ec_real_family_image_l {ω c d X R Y S j D D'}
     (hw hx hy mx my map wx) (im : Rd_entry_d D D' j)
     (sub : ∀ b, M.mem b D → M.MemberSubset b ω) :
     ∀ b, M.mem b D' → M.MemberSubset b ω := by
-  let φ : Formula 1 2 := Formula.forallMem (.bound 0) (Formula.subset .newest (.bound 2))
-  let ξ : Env M 2 := ⟨Fin.cases D (fun _ => ω),fun _ => D⟩
-  let η : Env M 2 := ⟨Fin.cases D' (fun _ => ω),fun _ => D'⟩
+  let φ : Formula 1 2 := set! (x y) ⟪∀ z ∈ x, z ⊆ y⟫
+  let ξ := envₛ[D, ω]
+  let η := envₛ[D', ω]
   have sat (ε : Env M 2) : Formula.satisfies ε φ ↔
       ∀ b, M.mem b (ε.bound 0) → M.MemberSubset b (ε.bound 1) := by
     simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
-  have w := map.omega_l I Z hw hx hy mx my wx
+  haveₛ w := map.omega_l via []
   have c : φ.FreeClosed := by decide
   have d : φ.IsDelta0 := .forallMem _ (.atom ..)
   transferₛ from sub via [(sat ξ), map, (sat η)]
@@ -53,7 +53,7 @@ private theoremₛ ec_real_family_image_l {ω c d X R Y S j D D'}
 theoremₛ ec_real_family_fixed_l {ω τ κ K c X R d Y S j P D}
     (source closed mx my hy map power size) (hD : M.mem D X)
     (sub) : Rd_entry_d D D j := by
-  obtain_dep ⟨D',_,im⟩ := map.1.1.2.2 D hD
+  chaseₛ [map.1] at D as ⟨D',_,im⟩
   have hw := source.omega
   have hx := source.transitive
   have wX := source.omega_mem
@@ -78,7 +78,7 @@ theoremₛ ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P}
   have wx := source.omega_mem
   rintro ⟨t,ti⟩
   obtain_dep ⟨u,ui⟩ := card.2
-  obtainₛ v, vi := ⟪u ∘ t⟫ via ti, ui.1
+  obtainₛ v, vi := ⟪u ∘ t⟫
   obtain_dep ⟨f,ff,onto⟩ := ZF.injection_retract_l I Z vi (fun _ h => h) wκ
   obtain_dep ⟨g,gi⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨g,gi.1⟩
@@ -87,17 +87,16 @@ theoremₛ ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P}
   have pX := closed.small_set_l Z hw wx tr mx source.theory size reals
   have fx := closed.small_graph_l Z CM hw wx tr mx source.theory
     (source.algebra_l hKP).pair size (fn0_of_function_l hKP ff) reals
-    (fun b a ba => tr κ crit.source a (ff.output_mem_of_pairMember ba))
-  obtain_dep ⟨P',_,pp⟩ := map.1.1.2.2 P pX
-  obtain_dep ⟨f',_,im⟩ := map.1.1.2.2 f fx
+    (fun b a ba => tr κ crit.source a (by chaseₛ))
+  chaseₛ [map.1] at P as ⟨P',_,pp⟩
+  chaseₛ [map.1] at f as ⟨f',_,im⟩
   have all := map.function_l Z hw tr hy mx my pp crit.image im
   have ff' := fn0_function_l hKP (all.mp (fn0_of_function_l hKP ff))
   have κk : M.mem κ k := by
     have incl := map.ordinal_le_l Z hw tr hy mx my crit.image crit.ordinal
     exact Structure.IsOrdinal.mem_of_properSubset Z.1 crit.ordinal crit.ordinal_image
       ⟨incl,fun h => crit.moved (Z.1.eq_of_same_members κ k h)⟩ (KP.difference_exists_d hKP κ k)
-  let φ : Formula 1 3 := Formula.forallMem (.bound 1)
-    (Formula.existsMem (.bound 3) (rd_entry0_m .newest (.bound 1) (.bound 2)))
+  let φ := set! (R u z) ⟪∀ y ∈ u, ∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   let ξ : Env M 3 := ⟨Fin.cases f (Fin.cases κ (fun _ => P)),fun _ => f⟩
   let η : Env M 3 := ⟨Fin.cases f' (Fin.cases k (fun _ => P')),fun _ => f'⟩
   have sat (ε : Env M 3) : Formula.satisfies ε φ ↔
@@ -105,16 +104,15 @@ theoremₛ ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P}
     simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have surj := (sat η).mp ((smap_delta_l I Z hw tr hy mx my map φ (by decide)
-    (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) ξ η
-    (Fin.cases im (Fin.cases crit.image (fun _ => pp)))).mp
+    (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) ξ η (by rowₛ [crit.image])).mp
     ((sat ξ).mpr (fun a ha => by
-      obtain_dep ⟨b,hb,ab⟩ := vi.1.2.2 a ha
+      chaseₛ [vi, ha] at a as ⟨b,hb,ab⟩
       exact ⟨b,hb,onto a b ab⟩)))
   obtain_dep ⟨b,bP,bκ⟩ := surj κ κk
   have bp : M.mem b P := (power b).mpr
     (ec_real_family_image_l Z hw tr hy mx my map wx pp (fun q hq => (power q).mp hq) b bP)
   have bj := ec_subset_omega_fixed_l Z hw tr hy mx my map wx (reals b bp) ((power b).mp bp)
-  obtain_dep ⟨a,ha,ba⟩ := ff.2.2 b bp
+  chaseₛ [ff] at b as ⟨a,ha,ba⟩
   have aj := crit.fixed a ha
   have ba' := (map.entry_l Z hw tr hy mx my bj aj im).mp ba
   exact KP.mem_irrefl_d hKP κ (ff'.1.2 b a κ ba' bκ ▸ ha)
@@ -136,9 +134,9 @@ theoremₛ It_ultra_d.continuum_closed_l (CM)
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have hN := ultra.transitive_l Z hn.1
   have hj := ultra.elementary_l Z hm.1 hn.1
-  obtain_dep ⟨k,_,κk⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨k,_,κk⟩
   have crit := ultra.critical_l Z source family owner agree loc pre.1.2.2.2.2.1 hm hn κk
-  have large := ec_critical_size_l Z CM source hm hn hN hj crit pre.1.2.2.1 closed power card
+  haveₛ large := ec_critical_size_l via [source, pre.1.2.2.1]
   have lower x (ox : M.IsOrdinal x) (small : M.CardinalLessOrEqual I x τ) : M.mem x κ := by
     let kp := ZF.modelsKP Z
     rcases ox.trichotomy Z.1 crit.ordinal (KP.difference_exists_d kp) (KP.intersection_exists_d kp x κ) with eq | lt | gt
@@ -174,7 +172,7 @@ theoremₛ Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a}
     have yC := (read y).mpr ⟨yb,ny⟩
     exact (min y yC).elim (fun eq => ox.wellOrder.linear.irrefl y yx ((eq y).mp yx))
       (fun xy => KP.mem_irrefl_d kp x (ox.transitive y yx x xy))
-  obtainₛ e, ee := ⟪x ↪ a⟫ using I via sub
+  obtainₛ e, ee := ⟪x ↪ a⟫ using I
   obtain_dep ⟨f,ff⟩ := size
   balance [nx, closed.small_set_l, source.omega, source.omega_mem, source.transitive, source.theory,
     ZF.exists_compositionInjection]

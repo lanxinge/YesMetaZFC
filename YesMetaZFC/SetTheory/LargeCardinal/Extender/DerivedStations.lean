@@ -46,7 +46,7 @@ theoremₛ eg_h_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I μ)
   have oa := lim.1.mem ac
   have wc := lim.1.transitive μ mc _ wm
   have tw := ZF.h_transitive_l I Z hh
-  have cw := ra_h_closed_l C hw high hh wc B
+  haveₛ cw := ra_h_closed_l via [B]
   obtainₛ D,add := ⟪E ∪ {α}⟫
   obtainₛ E',top := ⟪D ∪ {μ}⟫
   have dw : M.MemberSubset D W₀ := fun x h =>
@@ -54,8 +54,7 @@ theoremₛ eg_h_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I μ)
   have sub : M.MemberSubset E' W₀ := fun x h =>
     ((top _).mp h).elim (dw x) (fun eq => eq.symm ▸ ZF.h_ordinal_l I Z lim hh mc)
   have size := (small.insert_l I Z hw add).insert_l I Z hw top
-  obtain_dep ⟨T,Q,L,U',chain,st,cf⟩ := lr_h_stations_l C hw reg rt wt tm mc high hh bw
-    ((top μ).mpr (.inr rfl)) sub size
+  obtain_dep ⟨T,Q,L,U',chain,st,cf⟩ := fillₛ lr_h_stations_l via [wt, hh, bw, (top μ).mpr (.inr rfl)]
   refine ⟨E',T,Q,L,U',fun x h => (top x).mpr (.inl ((add x).mpr (.inl h))),chain,st,cf,?_⟩
   intro U stat uu
   have sel : Lr_stations_d k ω μ W₀ B L U :=
@@ -70,17 +69,16 @@ theoremₛ eg_h_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I μ)
   obtain_dep ⟨ta,_,W,lw,ht,local',old⟩ := card.successor_level_l Z hw lz oa ly zt num ok
   have za := oa.transitive θ ta _ zt
   have wa : M.MemberSubset ω α := fun i iw => oa.transitive ζ za _ (hw.subset_limitOrdinal k lz i iw)
-  have yw := ja_h_mem_l C hw lim hh wa ac ly
+  haveₛ yw := ja_h_mem_l via []
   obtain_dep ⟨d,b,V,β,X,_,dz,bt,vw,ld,db,lb,lv,hv,sz,lt,ba,xy,cut,_⟩ :=
-    right.cut_l Z hw tw cw cn zh th ah lz zt ta lw ht local' old yw
+    (fillₛ right.cut_l via [Z])
   have tn := right.2.1.1
   have e := spred_s1_of_emb_l I Z hw right.2.2.1
   have map := e.bounded_l k tn tw
   obtain_dep ⟨_,_,_,_,sn,sw,arrow⟩ := e
-  have fin := arrow.s0_l.fin_map_l k sn sw tn tw
+  haveₛ fin := arrow.s0_l.fin_map_l via [sw]
   obtain_dep ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
-  obtain_dep ⟨π,S,F,ρ,T₀,branch⟩ := eg_second_l C hw high wc hh chain.seq sel ju acc right cn
-    bt vw dz ld lb lv hv db sz
-  exact ⟨d,b,V,W,β,X,π,S,F,ρ,T₀,dz,bt,vw,ld,db,lb,lv,hv,sz,lt,ba,xy,cut,law.mpr ok,branch⟩
+  obtain_dep ⟨π,S,F,ρ,T₀,branch⟩ := fillₛ eg_second_l via [chain.seq]
+  balance [law.mpr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -46,7 +46,7 @@ theoremₛ fs_mux_exists_l (hZF : M.Models ZF) {ω X S E L u} (hω : M.IsOmega �
       exact empty i (fn.input_mem_of_pairMember ⟨z, code, hz⟩)
     · have fp := end'.prefix_restriction.isSetFunctionFromTo fn
         (fun i hi => (end'.length_successor i).mpr (Or.inl hi))
-      obtain_dep ⟨F, hFE, haF⟩ := hL.2.2 a (fn.output_mem_of_pairMember end'.last_value)
+      chaseₛ [hL, (fn.output_mem_of_pairMember end'.last_value)] at a as ⟨F, hFE, haF⟩
       obtain_dep ⟨x, _, hpx⟩ := ((hE F).mp hFE).2.2 p
         ((hS p).mpr ⟨m, end'.predecessor_mem_omega, fp⟩)
       exact ⟨x, (Or.inr ⟨p, a, F, ⟨n, m, end'⟩, haF, hpx⟩)⟩
@@ -62,13 +62,13 @@ theoremₛ fs_mux_exists_l (hZF : M.Models ZF) {ω X S E L u} (hω : M.IsOmega �
         subst q b
         have eF := hL.1.2 a F H haF hbH
         subst H
-        exact ((hE F).mp (hL.output_mem_of_pairMember haF)).1.2 p x y hpx hqy
+        exact ((hE F).mp (by chaseₛ)).1.2 p x y hpx hqy
   case bound =>
     intro s x _ hx
     rcases hx with ⟨_, rfl⟩ | ⟨p, a, F, _, haF, hpx⟩
     · exact hu
-    · exact ((hE F).mp (hL.output_mem_of_pairMember haF)).output_mem_of_pairMember hpx
-  exact ⟨G, hG, graph⟩
+    · exact ((hE F).mp (by chaseₛ)).output_mem_of_pairMember hpx
+  balance via []
 
 /-- 编号 x 属于闭点 a 时，统一图的闭性给出 x 所指定函数的闭性。 -/
 theoremₛ fs_mux_closed_l (hZF) {ω X S L u G a x F}
@@ -77,7 +77,7 @@ theoremₛ fs_mux_closed_l (hZF) {ω X S L u G a x F}
     (ha : M.MemberSubset a X) (hx : M.mem x a) (lookup : M.PairMember I x F L)
     (closed : Fs_closed_d I ω G a) : Fs_closed_d I ω F a := by
   intro n p y hn hp hpy
-  obtain_dep ⟨m, s, hm, hs, end'⟩ := ZF.fseq_end_exists_l I hZF hω hn hp hx
+  obtain_dep ⟨m, s, hm, hs, end'⟩ := fillₛ ZF.fseq_end_exists_l via []
   have hsX : M.IsSetFunctionFromTo I s m X :=
     ⟨hs.1, hs.2.1, fun i hi => (hs.2.2 i hi).imp (fun y hy => ⟨ha y hy.1, hy.2⟩)⟩
   have hsS := (hS s).mpr ⟨m, hm, hsX⟩
@@ -93,9 +93,9 @@ theoremₛ fs_normal_l (hZFC : M.Models ZFC) {ω X S A f} (hω)
   have hZF := ZFC.models_zf_l hZFC
   apply Classical.byContradiction
   intro no
-  obtain ⟨a₀, ha₀⟩ := hA.2.2.1
-  obtain_dep ⟨u, hu, _⟩ := hf.2.2 a₀ ha₀
-  obtainₛ E, hE := ⟪S ⟶ X⟫ using I
+  obtainₛ a₀ from hA.2.2.1
+  chaseₛ [hf] at a₀ as ⟨u, hu, _⟩
+  letₛ E := ⟪S ⟶ X⟫ using I
   -- 每个非平稳纤维都有实际避开函数，空纤维也由常值函数避开。
   have avoid x (hx : M.mem x X) : ∃ F, M.mem F E ∧ Fs_avoids_d I ω A f x F := by
     apply Classical.byContradiction
@@ -114,16 +114,16 @@ theoremₛ fs_normal_l (hZFC : M.Models ZFC) {ω X S A f} (hω)
     intro G hG
     obtain_dep ⟨b, hb, hbx, closed⟩ := meets G hG
     exact ⟨b, (fiber b).mpr ⟨hb, hbx⟩, closed⟩
-  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases A (fun _ => ω)), fun _ => X⟩
+  let ρ := envₛ[f, A, ω]
   let φ : BinarySchema 3 := {
     code := closedₛ fs_avoids_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x F : φ.denote ρ x F ↔ Fs_avoids_d I ω A f x F := readₛ fs_avoids_sat_l I hZF.1 ..
   obtain_dep ⟨L, hL, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := E) (by
-    chaseₛ)
-  obtain_dep ⟨G, hG, graph⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hu
+    balance via [])
+  obtain_dep ⟨G, hG, graph⟩ := fillₛ fs_mux_exists_l via [hA.1]
   obtain_dep ⟨a, ha, closed⟩ := hA.2.2.2 G hG
-  obtain_dep ⟨x, hx, hax⟩ := hf.2.2 a ha
-  obtain_dep ⟨F, _, hxF⟩ := hL.2.2 x hx
+  chaseₛ [hf] at a as ⟨x, hx, hax⟩
+  chaseₛ [hL] at x as ⟨F, _, hxF⟩
   exact ((sat x F).mp (select x F hxF)) a ha hax
     (fs_mux_closed_l I hZF hω hA.1 graph (hA.2.1 a ha) (regressive a x hax) hxF closed)
 

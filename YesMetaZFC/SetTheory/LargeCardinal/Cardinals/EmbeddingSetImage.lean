@@ -16,21 +16,21 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theoremₛ er_program_l {ω κ K X R Y S c d j n F}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hY : M.TransitiveSet Y)
+    (source : Ep_source_d I ω κ K X R) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hF : Sfm_d I ω n F) : Rd_entry_d F F j := by
   obtain_dep ⟨hFX, b, L, hL, program⟩ := source.program_l hZF hF
-  obtain_dep ⟨F', _, hFF⟩ := hj.1.1.2.2 F hFX
-  obtain_dep ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
+  chaseₛ [hj.1] at F as ⟨F', _, hFF⟩
+  chaseₛ [hj.1] at L as ⟨L', _, hLL⟩
   have nat := hj.natural_l hZF source.omega source.transitive hY hm hn source.omega_mem
   have fn := (hj.function_l hZF source.omega source.transitive hY hm hn (nat n hF.1) hLL hFF).mp program.2.2.1
   have fixed k a i r (hs : Sop_d I k a i r) (hi : M.mem i ω) (hr : M.mem r ω)
       (ha : M.mem a X) : Rd_entry_d a a j := by
-    obtain_dep ⟨a', _, haa⟩ := hj.1.1.2.2 a ha
+    chaseₛ [hj.1] at a as ⟨a', _, haa⟩
     have tr := smap_delta_l I hZF source.omega source.transitive hY hm hn hj (n := 3)
-      (sop0_m k (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (sop0_delta_l ..)
-      ⟨Fin.cases r (Fin.cases i (fun _ => a)), fun _ => a⟩
-      ⟨Fin.cases r (Fin.cases i (fun _ => a')), fun _ => a'⟩ (Fin.cases (nat r hr) (Fin.cases (nat i hi) (fun _ => haa)))
+      (sop0_m k (.bound 2) (.bound 1) .newest) (by closedₛ) (sop0_delta_l ..)
+      { envₛ[r, i, a] with free := fun _ => a }
+      { envₛ[r, i, a'] with free := fun _ => a' } (by rowₛ)
     obtain_dep ⟨u, o, ho, hu, ha'⟩ := (sop0_sat_l (ZF.modelsKP hZF) ..).mp (tr.mp ((sop0_sat_l (ZF.modelsKP hZF) ..).mpr hs))
     obtain_dep ⟨v, p, hp, hv, hap⟩ := hs
     have eq := num_unique_l hZF.1 ho hp
@@ -39,7 +39,7 @@ private theoremₛ er_program_l {ω κ K X R Y S c d j n F}
     subst v
     exact kpair_unique_l M hZF.1 ha' hap ▸ haa
   have eq := fn.ext_l hZF.1 program.2.2.1 (fun r hr => by
-    obtain_dep ⟨a, ha, hra⟩ := program.2.2.1.2.1 r hr
+    chaseₛ [program.2.2.1] at r as ⟨a, ha, hra⟩
     have hrω := source.omega.transitive (ZF.modelsKP hZF) n hF.1 r hr
     have keep : Rd_entry_d a a j := by
       have haX := source.transitive L hL a ha
@@ -54,7 +54,7 @@ private theoremₛ er_program_l {ω κ K X R Y S c d j n F}
 
 /-- 源内集合的实际隶属关系随集合一起搬运。 -/
 theoremₛ ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T}
-    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
+    (source) (target : Ep_source_d I ω μ K' Y S)
     (hm hn hj)
     (ha : Smem_d I a A Q) (hb : Smem_d I b B T) (hAB : Rd_entry_d A B j) : Rd_entry_d Q T j := by
   have read {a A Q} (model : Smem_d I a A Q) p : M.mem p Q ↔
@@ -64,14 +64,13 @@ theoremₛ ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T}
       balance via [(model.2 x y).mp ⟨p, hp', hp⟩]
     · obtain_dep ⟨q, hq, hqQ⟩ := (model.2 x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 hq hp ▸ hqQ
-  obtain_dep ⟨Q', hQ', hQQ⟩ := hj.1.1.2.2 Q (source.membership_relation_l hZF (hj.1.1.input_mem_of_pairMember hAB) ha)
-  have hT := target.membership_relation_l hZF (hj.1.1.output_mem_of_pairMember hAB) hb
-  let φ : Formula 1 3 := .iff (.mem .newest (.bound 1)) (Formula.existsMem (.bound 2)
-    (Formula.existsMem (.bound 3) (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.mem (.bound 1) .newest))))
+  chaseₛ [hj.1, (source.membership_relation_l hZF (hj.1.1.input_mem_of_pairMember hAB) ha)] at Q as ⟨Q', hQ', hQQ⟩
+  have hT := target.membership_relation_l hZF (by chaseₛ) hb
+  let φ := set! (p u z) ⟪p ∈ u ↔ ∃ x ∈ z, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y) ∧ x ∈ y⟫
   have tr := hj.forall_delta_l hZF source.omega source.transitive target.transitive hm hn φ
-    (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+    (by closedₛ)
     (.iff (.mem _ _) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem _ _)))))
-    ⟨Fin.cases Q (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q' (fun _ => B), fun _ => B⟩ (Fin.cases hQQ (fun _ => hAB))
+    ⟨Fin.cases Q (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q' (fun _ => B), fun _ => B⟩ (by rowₛ)
   simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, kpair0_sat_l hZF.1] at tr
   have image := tr.mp (fun p _ => read ha p)
@@ -88,25 +87,25 @@ theoremₛ ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F}
       Rd_entry_d E D j ∧ Rd_entry_d C C' j ∧ Rd_entry_d H H' j ∧
       (∀ r, M.mem r n → ∀ f, Fv_at_d C H r f ↔ Ssat_d I A Q E F n r f) ∧
       (∀ r, M.mem r n → ∀ f, Fv_at_d C' H' r f ↔ Ssat_d I B T D F n r f) := by
-  have hA := hj.1.1.input_mem_of_pairMember hAB
-  have hQ := hj.1.1.input_mem_of_pairMember hQT
+  chaseₛ as hA : M.mem A X
+  chaseₛ as hQ : M.mem Q X
   obtain_dep ⟨E, hE, space⟩ := source.finite_space_l hZF hA hbo
-  obtain_dep ⟨D, _, hED⟩ := hj.1.1.2.2 E hE
+  chaseₛ [hj.1] at E as ⟨D, _, hED⟩
   have space' : M.IsFunctionSpace I D b B := fun g =>
     (ep_space_map_l hZF source target hm hn hj hAB hbo
       (fun f => (space f).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) hED g).trans
       ⟨by balance [fn0_function_l] , by balance [fn0_of_function_l]⟩
   obtain_dep ⟨_, _, L, hL, old⟩ := source.program_l hZF hF
-  have program := fb_program_of_l (ZF.modelsKP hZF) hF hbo bound old.2.2.1
-  obtain_dep ⟨C, H, hC, hH, table⟩ := source.finite_evaluation_l hZF hA hQ hE program space
-  obtain_dep ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
-  obtain_dep ⟨C', _, hCC⟩ := hj.1.1.2.2 C hC
-  obtain_dep ⟨H', _, hHH⟩ := hj.1.1.2.2 H hH
+  haveₛ program := fb_program_of_l via [hF, old.2.2.1]
+  obtain_dep ⟨C, H, hC, hH, table⟩ := fillₛ source.finite_evaluation_l via [hQ]
+  chaseₛ [hj.1] at L as ⟨L', _, hLL⟩
+  chaseₛ [hj.1] at C as ⟨C', _, hCC⟩
+  chaseₛ [hj.1] at H as ⟨H', _, hHH⟩
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
-  have hFF := er_program_l hZF source target.transitive hm hn hj hF
+  haveₛ hFF := er_program_l via [target.transitive]
   have pr := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 5)
     (fb_program_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fb_program_delta_l ..)
+    (by closedₛ) (fb_program_delta_l ..)
     ⟨Fin.cases F (Fin.cases L (Fin.cases n (Fin.cases b (fun _ => ω)))), fun _ => ω⟩
     ⟨Fin.cases F (Fin.cases L' (Fin.cases n (Fin.cases b (fun _ => ω)))), fun _ => ω⟩
     (Fin.cases hFF (Fin.cases hLL (Fin.cases (nat n hF.1) (Fin.cases (nat b hbo)
@@ -114,11 +113,10 @@ theoremₛ ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F}
   have program' := (fb_program_sat_l (ZF.modelsKP hZF) ..).mp (pr.mp ((fb_program_sat_l (ZF.modelsKP hZF) ..).mpr program))
   have ev := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 9)
     (fv_eval_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fv_eval_delta_l ..)
+    (by closedₛ) (fv_eval_delta_l ..)
     ⟨Fin.cases H (Fin.cases C (Fin.cases F (Fin.cases L (Fin.cases n (Fin.cases E (Fin.cases Q (Fin.cases A (fun _ => b)))))))), fun _ => b⟩
     ⟨Fin.cases H' (Fin.cases C' (Fin.cases F (Fin.cases L' (Fin.cases n (Fin.cases D (Fin.cases T (Fin.cases B (fun _ => b)))))))), fun _ => b⟩
-    (Fin.cases hHH (Fin.cases hCC (Fin.cases hFF (Fin.cases hLL (Fin.cases (nat n hF.1)
-      (Fin.cases hED (Fin.cases hQT (Fin.cases hAB (fun _ => nat b hbo)))))))))
+    (by rowₛ [nat n hF.1, nat b hbo])
   have table' := (fv_eval_sat_l (ZF.modelsKP hZF) ..).mp (ev.mp ((fv_eval_sat_l (ZF.modelsKP hZF) ..).mpr table))
   exact_pack ⟨E, D, C, H, C', H', space, space', hED, hCC, hHH,
     fun r hr f => table.truth_l hZF source.omega program space hr (f := f),
@@ -132,10 +130,10 @@ private theoremₛ er_truth_l {ω κ K X R μ K' Y S c d j A Q B T b n F r f g}
     ep_set_tables_l hZF source target hm hn hj hAB hQT hF hbo bound
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have value := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 4)
-    (fv_at_m (.bound 3) (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (fv_at_delta_l ..)
+    (fv_at_m (.bound 3) (.bound 2) (.bound 1) .newest) (by closedₛ) (fv_at_delta_l ..)
     ⟨Fin.cases f (Fin.cases r (Fin.cases H (fun _ => C))), fun _ => C⟩
     ⟨Fin.cases g (Fin.cases r (Fin.cases H' (fun _ => C'))), fun _ => C'⟩
-    (Fin.cases hfg (Fin.cases (nat r (source.omega.transitive (ZF.modelsKP hZF) n hF.1 r hr)) (Fin.cases hHH (fun _ => hCC))))
+    (by rowₛ [nat r (source.omega.transitive (ZF.modelsKP hZF) n hF.1 r hr)])
   simp only [fv_at_sat_l hZF.1] at value
   exact ⟨E, D, space, space', (left r hr f).symm.trans (value.trans (right r hr g))⟩
 
@@ -145,7 +143,7 @@ theoremₛ ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T}
     (ha : Smdl_d I a A Q) (hb : Smdl_d I b B T)
     (hAB hQT) :
     ∃ p, M.IsRestrictionOf I p j A ∧ Smap_d I ω a b A B p := by
-  have hA := hj.1.1.input_mem_of_pairMember hAB
+  chaseₛ as hA : M.mem A X
   obtainₛ p, res := ⟪j ↾ A⟫ using I
   have fn := fn0_of_function_l (ZF.modelsKP hZF) (res.isSetFunctionFromTo hj.1.1 (source.transitive A hA))
   have into x y (hxy : Rd_entry_d x y p) : M.mem y B :=
@@ -164,19 +162,19 @@ theoremₛ ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T}
   have tf := fn0_of_function_l (ZF.modelsKP hZF) (gt.isSetFunctionFromTo hg sub)
   have hs := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
     (source.transitive A hA) hl sf
-  obtain_dep ⟨t', _, hst⟩ := hj.1.1.2.2 s hs
+  chaseₛ [hj.1] at s as ⟨t', _, hst⟩
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have image := (hj.function_l hZF source.omega source.transitive target.transitive hm hn (nat l hl) hAB hst).mp sf
   have eq := image.ext_l hZF.1 tf (fun i hi => by
-    obtain_dep ⟨x, hx, hix⟩ := sf.2.1 i hi
-    obtain_dep ⟨y, _, hxy⟩ := (fn.retarget_l into).2.1 x hx
+    chaseₛ [sf] at i as ⟨x, hx, hix⟩
+    chaseₛ [(fn.retarget_l into)] at x as ⟨y, _, hxy⟩
     exact ⟨y, (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (nat i (sub i hi))
       ((res.2 x y).mp hxy).2 hst).mp hix,
       (gt.2 i y).mpr ⟨hi, assign i (sub i hi) x y ((fs.2 i x).mp hix).2 hxy⟩⟩)
   have hst := eq ▸ hst
   obtain_dep ⟨E, D, hE, hD, truth⟩ := er_truth_l hZF source target hm hn hj hAB hQT code.2.1 hl bound code.2.2 hst
-  obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
-  obtainₛ D₀, hD₀ := ⟪ω ⟶ B⟫ using I
+  letₛ E₀ := ⟪ω ⟶ A⟫ using I
+  letₛ D₀ := ⟪ω ⟶ B⟫ using I
   have left := ssat_spaces_l I hZF (R := Q) code.2.1 bound hE₀ hE sub (fun _ h => h) code.2.2
     ((hE₀ f).mpr hf) ((hE s).mpr (fn0_function_l (ZF.modelsKP hZF) sf))
     (fun i x hi => ((fs.2 i x).trans (and_iff_right hi)).symm)
@@ -188,21 +186,21 @@ theoremₛ ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T}
 
 /-- 拥有的函数图可沿外层初等嵌入反射完整初等性；证明使用两端集合上的实际限制。 -/
 theoremₛ ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B' Q' f g}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' W S)
+    (source : Ep_source_d I ω κ K V R) (target : Ep_source_d I ω μ K' W S)
     (mv : Smem_d I c V R) (mw : Smem_d I d W S) (hj : Smap_d I ω c d V W j)
     (ma : Smdl_d I a A P) (ma' : Smdl_d I a' A' P')
     (mb : Smdl_d I b B Q) (mb' : Smdl_d I b' B' Q')
     (hA : Rd_entry_d A A' j) (hP : Rd_entry_d P P' j)
     (hB : Rd_entry_d B B' j) (hQ : Rd_entry_d Q Q' j) (hf : Rd_entry_d f g j)
     (hg : Smap_d I ω a' b' A' B' g) : Smap_d I ω a b A B f := by
-  obtain_dep ⟨p, rp, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma ma' hA hP
-  obtain_dep ⟨q, rq, hq⟩ := ep_set_restriction_l hZF source target mv mw hj mb mb' hB hQ
+  obtain_dep ⟨p, rp, hp⟩ := fillₛ ep_set_restriction_l via [hj, ma]
+  obtain_dep ⟨q, rq, hq⟩ := fillₛ ep_set_restriction_l via [hj, mb]
   have fn := (hj.function_l hZF source.omega source.transitive target.transitive mv mw hA hB hf).mpr
     (fn0_of_function_l (ZF.modelsKP hZF) hg.1.1)
   obtain_dep ⟨s, hs, comp⟩ := smap_comp_l I hZF hp hg
   refine_balance [smap_factor_l, fn0_function_l]
   intro x y z hxy hyz
-  obtain_dep ⟨x', _, hxx⟩ := hp.1.1.2.2 x (fn.bound_l hxy).1
+  chaseₛ [hp.1] at x as ⟨x', _, hxx⟩
   exact (comp x z).mpr ⟨(fn.bound_l hxy).1, x', hxx,
     (hj.entry_l hZF source.omega source.transitive target.transitive mv mw
       ((rp.2 x x').mp hxx).2 ((rq.2 y z).mp hyz).2 hf).mp hxy⟩
@@ -226,14 +224,13 @@ theoremₛ ep_set_model_image_l {ω c Z R d U S j a A P b B Q}
     (ma : Smdl_d I a A P) (hab : Rd_entry_d a b j)
     (hAB : Rd_entry_d A B j) (hPQ : Rd_entry_d P Q j) : Smdl_d I b B Q := by
   have pair := (hj.kpair_l hZF hω zt ut mz mu hab hAB hPQ).mp ma.1
-  obtain_dep ⟨x, hx⟩ := ma.2.1
-  obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x (zt A (hj.1.1.input_mem_of_pairMember hAB) x hx)
+  obtainₛ x from ma.2.1
+  chaseₛ [hj.1, (zt A (hj.1.1.input_mem_of_pairMember hAB) x hx)] at x as ⟨y, _, hxy⟩
   have hy := (hj.member_l I hZF hω mz mu hxy hAB).mp hx
-  let φ : Formula 1 2 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
-    (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)))
-  have tr := smap_delta_l I hZF hω zt ut mz mu hj φ (by simp -implicitDefEqProofs [φ])
+  let φ := set! (z u) ⟪∀ p ∈ z, ∃ x ∈ u, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
+  have tr := smap_delta_l I hZF hω zt ut mz mu hj φ (by closedₛ)
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
-    ⟨Fin.cases P (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q (fun _ => B), fun _ => B⟩ (Fin.cases hPQ (fun _ => hAB))
+    ⟨Fin.cases P (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q (fun _ => B), fun _ => B⟩ (by rowₛ)
   simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mp (fun p hp => by
     obtain_dep ⟨x, y, pair⟩ := ma.2.2.1 p hp
@@ -256,19 +253,19 @@ theoremₛ ep_set_iso_image_l ..
       Smap_d I ω a b A B f ∧ Smap_d I ω b a B A g ∧
       (∀ x y, Rd_entry_d x y f ↔ M.mem x A ∧ Rd_entry_d x y j) ∧
       ∀ y x, Rd_entry_d y x g ↔ Rd_entry_d x y f := by
-  have mb := ep_set_model_image_l hZF hω zt ut mz mu hj ma hab hAB hPQ
+  haveₛ mb := ep_set_model_image_l via []
   obtainₛ f, res := ⟪j ↾ A⟫ using I
-  have base := res.isSetFunctionFromTo hj.1.1 (zt A (hj.1.1.input_mem_of_pairMember hAB))
+  have base := res.isSetFunctionFromTo hj.1.1 (zt A (by chaseₛ))
   have fn : M.IsSetFunctionFromTo I f A B := ⟨base.1, base.2.1, fun x hx => by
-    obtain_dep ⟨y, _, hxy⟩ := base.2.2 x hx
-    exact ⟨y, (hj.member_l I hZF hω mz mu ((res.2 x y).mp hxy).2 hAB).mp hx, hxy⟩⟩
+    chaseₛ [base] at x as ⟨y, _, hxy⟩
+    balance [hj.member_l, res.2]⟩
   have bij : M.IsSetBijectionFromTo I f A B := ⟨⟨fn, fun x y v hx hy =>
     hj.1.2 x y v ((res.2 x v).mp hx).2 ((res.2 y v).mp hy).2⟩,
     fun y hy => (onto y hy).imp fun x hx => ⟨hx.1, (res.2 x y).mpr hx⟩⟩
   have atom x y v w (hx : Rd_entry_d x v f) (hy : Rd_entry_d y w f) : Rd_entry_d x y P ↔ Rd_entry_d v w Q :=
     hj.entry_l hZF hω zt ut mz mu ((res.2 x v).mp hx).2 ((res.2 y w).mp hy).2 hPQ
-  have forward := smap_of_iso_l I hZF hω ma mb bij atom
-  obtainₛ g, back, gs := ⟪invₛ(f)⟫ via bij
+  haveₛ forward := smap_of_iso_l via []
+  obtainₛ g, back, gs := ⟪invₛ(f)⟫
   have inverse := smap_of_iso_l I hZF hω mb ma back (fun v w x y hx hy =>
     (atom x y v w ((gs v x).mp hx) ((gs w y).mp hy)).symm)
   exact_pack ⟨f, g, mb, bij, forward, inverse, res.2, gs⟩

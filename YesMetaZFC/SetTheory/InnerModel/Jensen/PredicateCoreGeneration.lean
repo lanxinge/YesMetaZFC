@@ -36,7 +36,7 @@ theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
   obtain_dep ⟨u,uB,up⟩ := h.range.2 p pH
   obtain ⟨ob,hB,_⟩ := h.level
   have low : M.MemberSubset ρ B := fun x hx => h.range.1.1.input_mem_of_pairMember (h.fixed x hx)
-  obtain_dep ⟨T,β,L,F,seed',oβ,ord',sub⟩ := ra_sw_projectum_hull_l Z ob hw hB low uB
+  obtain_dep ⟨T,β,L,F,seed',oβ,ord',sub⟩ := fillₛ ra_sw_projectum_hull_l via []
   have seeds y : M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y j := by
     refine (seed y).trans ⟨?_,?_⟩
     · rintro (low | rfl)
@@ -47,12 +47,12 @@ theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
       · exact .inl (f.inject.1.1.2 x x y (h.fixed x low) xy ▸ low)
       · subst x
         exact .inr (f.inject.1.1.2 u p y up xy).symm
-  obtain_dep ⟨F',out,range⟩ := sub.image_l Z hw ob hB oa hC oβ ord' og ord sy sx f seeds
+  obtain_dep ⟨F',out,range⟩ := fillₛ sub.image_l via [f]
   obtain rfl := out.unique_l k hull
   have eq : F = B := by
     refine Z.1.eq_of_same_members F B fun x => ⟨sub.2.1.1 x,?_⟩
     intro xb
-    chaseₛ [h.range.1.1.2, f.inject]
+    balance via [h.range.1.1.2, f.inject]
   exact ⟨u,d,S,β,L,T,sy,f,up,seed',oβ,ord',eq ▸ sub⟩
 
 end YesMetaZFC.SetTheory.InnerModel

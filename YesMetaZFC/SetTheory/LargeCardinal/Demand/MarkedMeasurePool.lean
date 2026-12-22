@@ -83,7 +83,7 @@ theoremₛ Td_measure_row_d.eq_l
   obtain_dep ⟨g',D',a',A₁,hg',words',seed',hy⟩ := pull y
   obtain rfl := d.map_unique_l Z hg hg'
   obtain rfl := Z.1.eq_of_same_members D D' fun x => (words x).trans (words' x).symm
-  have ae : a = a' := by chaseₛ [seed, seed']
+  chaseₛ [seed, seed'] as ae : a = a'
   exact ed_filter_unique_l I Z.1 hx (ae.symm ▸ hy)
 
 /-- 零维词域恰是空图的单点集，主超滤对任意实际索引长度封闭。 -/
@@ -92,7 +92,7 @@ private theoremₛ td_zero_measure_l {o A} (empty : ∀ x, ¬ M.mem x o) :
   let kp := ZF.modelsKP Z
   letₛ U := ⟪{({o} as D)}⟫ with one
   have same {B : M.Domain} (sub : M.MemberSubset B D) (ne : ∃ x, M.mem x B) : B = D := by
-    obtain_dep ⟨x,hx⟩ := ne
+    obtainₛ x from ne
     have xo := (hD x).mp (sub x hx)
     exact Z.1.eq_of_same_members B D fun y => ⟨sub y,fun hy => xo.trans ((hD y).mp hy).symm ▸ hx⟩
   have space : M.IsFunctionSpace I D o A := by
@@ -164,8 +164,8 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
         Ed_complete_d χ D₀ U ∧ Ed_complete_d κ D₀ U ∧ Td_seed_section_d Z μ.Y J s l Y P₁ K γ R ∧ M.mem R U := by
     obtain_dep ⟨sT,m,l,ml,fs⟩ := (seeds.domain s).mp sS
     let sf := fn0_function_l kp fs
-    obtain_dep ⟨w,_,sw⟩ := seeds.function.2.2 s sS
-    obtain_dep ⟨U,H,Q',G',tree,hist,root,raw,cut⟩ := p.word_run_l Z CM work empty hw sf ml ((mark.nodes s).mp sT).2
+    chaseₛ [seeds.function] at s as ⟨w,_,sw⟩
+    obtain_dep ⟨U,H,Q',G',tree,hist,root,raw,cut⟩ := fillₛ p.word_run_l via [((mark.nodes s).mp sT).2]
     obtain_dep ⟨n,k,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,P₁,K,R,D₀,D₁,F₀,nk,ft,nv,vq,last,jz,hg,YY₁,aW,dW,rW,
       seq,sec,measure,complete⟩ :=
       seeds.marked_measure_l Z CM letters dsc bad p work empty code power card succ closed₀ γη rank lim wη bound
@@ -175,29 +175,28 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     have row := measure.row_l Z hw kw' cut sf.1 (fun _ h => h) nk ft nv vq hg seq
     obtain_dep ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hist.row_l Z root
     obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, s₁, _, _, _, _⟩ := hist.row_l Z last
-    have f := hist.diagram.elementary o j g z W R₀ z₁ W₁ R₁ hg oz jz mW.1 m₁.1
+    haveₛ f := hist.diagram.elementary via [mW.1, m₁.1]
     have jw := (hist.diagram.model_domain j).mpr ⟨z₁,jz⟩
-    have fixed := (hist.fixed_budget_l Z tree raw empty root aD aγ aκ j _ _ _ _ _ _ jw last).2 o g hg
+    have fixed := (fillₛ hist.fixed_budget_l via []).2 o g hg
     have high := measure.complete_l Z hw rank lim mW m₁ s₁.source.transitive f oκ (fun x hx => fixed x (.inl hx))
     exact_pack ⟨F₀,k,D₀,P₁,K,R,row,fun F₁ h => row.eq_l Z hw kw' tab.function.1
       hist.diagram cut (fun _ h => h) nk ft nv vq h,ft,measure.words,measure.ultra,complete,high,sec,measure.concentrated⟩
   let ξ : Env M 5 := ⟨fun i => [Y,J,μ.Y,L',o].get i,fun _ => o⟩
-  let φ : BinarySchema 5 := { code := closedₛ (td_measure_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-    (.bound 2) (.bound 1) .newest) }
+  let φ : BinarySchema 5 := { code := closedₛ set! (U s A J Y L o) ⟪⌜td_measure_row_m⌝ₚ(o, L, Y, J, A, s, U)⟫ }
   have sat s U : φ.denote ξ s U ↔ Td_measure_row_d Z o L' μ.Y J Y s U := readₛ td_measure_row_sat_l Z ..
   obtain_dep ⟨B,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ξ S (fun s hs => by
     obtain_dep ⟨U,_,_,_,_,_,row,_⟩ := build s hs
     exact ⟨U,(sat s U).mpr row⟩)
   obtainₛ Uₚ, range := ⟪ranₛ(G)⟫
   have fg : M.IsSetFunctionFromTo I G S Uₚ := ⟨fn.1,fn.2.1,fun s hs => by
-    obtain_dep ⟨U,_,su⟩ := fn.2.2 s hs
+    chaseₛ [fn] at s as ⟨U,_,su⟩
     exact ⟨U,(range U).mpr ⟨s,su⟩,su⟩⟩
   obtain_dep ⟨b,bf⟩ := ZF.countable_fseq_l I Z hw (p.countable small) mark.words
   obtainₛ a, af := ⟪S ↪ μ.B⟫ using I via (fun s hs => mark.tree.1 s ((seeds.domain s).mp hs).1)
   obtain ⟨f,ff⟩ := ZFC.surjection_bound_l I CM fg (fun U hU => by
     obtain_dep ⟨s,su⟩ := (range U).mp hU
-    exact ⟨s,fg.input_mem_of_pairMember su,su⟩)
-  obtainₛ e', ef := ⟪a ∘ f⟫ via ff, af
+    chaseₛ)
+  obtainₛ e', ef := ⟪a ∘ f⟫
   have read s U (su : Rd_entry_d s U G) := (sat s U).mp (rows s U su)
   obtain_dep ⟨Dₑ,Uₑ,spaceₑ,ultraₑ,completeₑ⟩ := td_zero_measure_l (A := Y) Z empty
   obtainₛ Pₑ, ins := ⟪Uₚ ∪ {Uₑ}⟫
@@ -207,13 +206,13 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     refine_pack ⟨fP,fun U => (ins U).trans (or_congr (range U) Iff.rfl),⟨Dₑ,spaceₑ,ultraₑ,completeₑ⟩,countP,read,?_,?_⟩
     · chaseₛ
     intro s t U V su tv st l k D₀ D₁ fs ft sp₀ sp₁ B bD
-    have sS := fg.input_mem_of_pairMember su
-    have tS := fg.input_mem_of_pairMember tv
+    chaseₛ as sS : M.mem s S
+    chaseₛ as tS : M.mem t S
     obtain_dep ⟨tT,m,k₀,mk,ft₀⟩ := (seeds.domain t).mp tS
     have tf := fn0_function_l kp ft₀
-    obtain_dep ⟨w,_,sw⟩ := seeds.function.2.2 s sS
-    obtain_dep ⟨v,_,tw⟩ := seeds.function.2.2 t tS
-    obtain_dep ⟨C,H,Q',G',tree,hist,root,_,cut⟩ := p.word_run_l Z CM work empty hw tf mk ((mark.nodes t).mp tT).2
+    chaseₛ [seeds.function] at s as ⟨w,_,sw⟩
+    chaseₛ [seeds.function] at t as ⟨v,_,tw⟩
+    obtain_dep ⟨C,H,Q',G',tree,hist,root,_,cut⟩ := fillₛ p.word_run_l via [((mark.nodes t).mp tT).2]
     have tt : M.MemberSubset t t := fun _ h => h
     obtain_dep ⟨n,l',v₀,p₀,i,X₀,A₀',π₀,z₀,W₀,α₀,g₀,Y₀',a₀,_,_,R₀,H₀,H₀',U₀,nl,fs',nv₀,pi,first,iz,hg₀,
       YY₀,aW₀,dW₀,_,seq₀,_,meas₀,_⟩ :=
@@ -236,18 +235,18 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     have lw := (sf₀.2.1.eq Z.1 (fn0_function_l kp fs).2.1) ▸ lw₀
     have kw := (tf₁.2.1.eq Z.1 (fn0_function_l kp ft).2.1) ▸ kw₁
     have d := hist.diagram
-    have row₀ := meas₀.row_l Z hw lw cut tf.1 st nl fs nv₀ pi hg₀ seq₀
-    have row₁ := meas₁.row_l Z hw kw cut tf.1 tt mk' ft mv₁ pj hg₁ seq₁
-    have e₀ := row₀.eq_l Z hw lw tab.function.1 d cut st nl fs nv₀ pi (read s U su)
-    have e₁ := row₁.eq_l Z hw kw tab.function.1 d cut tt mk' ft mv₁ pj (read t V tv)
+    haveₛ row₀ := meas₀.row_l via [tf.1]
+    haveₛ row₁ := meas₁.row_l via [tf.1]
+    haveₛ e₀ := row₀.eq_l via [tab.function.1, read s U su]
+    haveₛ e₁ := row₁.eq_l via [tab.function.1, read t V tv]
     subst U₀
     subst U₁
     obtain_dep ⟨_,_,oz,row⟩ := hist.row_l Z root
     obtain_dep ⟨_,_,r,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := row
     obtain_dep ⟨_, _, _, _, _, r₀, _, _, _, _, _, m₀, _, b₀, _, _, _, _⟩ := hist.row_l Z first
     obtain_dep ⟨_, _, _, _, _, r₁, _, _, _, _, _, m₁, _, b₁, _, _, _, _⟩ := hist.row_l Z last
-    have f₀ := d.elementary o i g₀ z W r z₀ W₀ r₀ hg₀ oz iz mW.1 m₀.1
-    have f₁ := d.elementary o j g₁ z W r z₁ W₁ r₁ hg₁ oz jz mW.1 m₁.1
+    haveₛ f₀ := d.elementary via [mW.1, m₀.1]
+    haveₛ f₁ := d.elementary via [mW.1, m₁.1]
     have tr₀ := b₀.source.transitive
     have tr₁ := b₁.source.transitive
     obtain_dep ⟨g,a,hg,aa,rest⟩ := fillₛ seq₀.prefix_l via

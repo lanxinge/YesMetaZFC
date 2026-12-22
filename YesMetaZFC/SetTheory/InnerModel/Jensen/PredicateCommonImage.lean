@@ -29,7 +29,7 @@ theoremₛ Ra_image_union_d.common_l (cl : Ra_closed_d D V)
   obtain_dep ⟨q,_,pq⟩ := left.inject.1.2.2 p pv
   have old := left.cut ab pq cut
   have new := right.cut (agree _ av _ ab) (agree _ pv _ pq) cut
-  exact ⟨fun h => (new.1 x (old.2 x xb h)).2,fun h => (old.1 x (new.2 x xb h)).2⟩
+  balance [new.1, old.2, old.1, new.2]
 
 theoremₛ Ra_delta_map_d.passive_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
     (lx : Ja_value_d D α X) (ty : M.TransitiveSet Y) (co : Ra_cofinal_d Y j)

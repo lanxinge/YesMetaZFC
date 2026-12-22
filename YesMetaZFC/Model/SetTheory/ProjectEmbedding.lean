@@ -20,7 +20,7 @@ theoremₛ Pe_d.injective_l {j : M.Domain → N.Domain} (hM : Extensional M) (hN
   intro x y eq
   let ρ : Env M 2 := ⟨Fin.cases y (fun _ => x), fun _ => x⟩
   exact (Formula.satisfies_extensionalEq_iff_eq hM ρ (.bound 1) .newest).mp
-    ((hj (Formula.extensionalEq (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ).mpr
+    ((hj (Formula.extensionalEq (.bound 1) .newest) (by closedₛ) ρ).mpr
       ((Formula.satisfies_extensionalEq_iff_eq hN (image_env_l j ρ) (.bound 1) .newest).mpr eq))
 
 namespace Definitional.Project.FirstOrderSemantics

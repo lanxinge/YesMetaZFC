@@ -28,7 +28,7 @@ theoremₛ Dj_core_power_d.local_wf_l (ef : Rd_entry_d E F j) (vu : M.MemberSubs
   have value x (xd : M.mem x D) : ∃ a, M.mem a L ∧ Dj_evaluate_d κ j q x a := by
     obtain_dep ⟨f, fx⟩ := (ul.2.map.range x).mp (dt x xd)
     obtain_dep ⟨A, fa⟩ := h.value_l (gb f (ul.2.map.projection.input_mem_of_pairMember fx))
-    obtain_dep ⟨a, af, ka⟩ := (fn fx fa).2.1 κ kd
+    chaseₛ [(fn fx fa)] at κ as ⟨a, af, ka⟩
     have e : Dj_evaluate_d κ j q x a := ⟨f, A, fx, fa, ka⟩
     exact ⟨a, (sep a).mpr ⟨af, ⟨x, xd, e⟩⟩, e⟩
   obtain_dep ⟨x, xd⟩ := ne

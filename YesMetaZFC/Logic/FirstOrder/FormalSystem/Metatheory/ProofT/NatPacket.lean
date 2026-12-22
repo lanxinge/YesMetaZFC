@@ -21,13 +21,13 @@ noncomputable def Tree.weight : Tree → Nat
   | .node _ children => 1 + (children.map Tree.weight).sum
 termination_by tree => sizeOf tree
 
-noncomputable def leaf (value : Nat) : Tree := .node value []
+noncomputable defₛ leaf (value : Nat) : Tree := .node value []
 
 noncomputable def scalar : Tree → Option Nat
   | .node value [] => some value
   | _ => none
 
-noncomputable def readBytes (code : Nat) (acc : List Nat) : Option (List Nat) :=
+noncomputable defₛ readBytes (code : Nat) (acc : List Nat) : Option (List Nat) :=
   if h : code < 2 then
     if code == 1 then some acc.reverse else none
   else readBytes (code / 256) (code % 256 :: acc)
@@ -63,7 +63,7 @@ noncomputable def readForest : Nat → Nat → List Nat → Option (List Tree ×
 end
 
 /-- 完整消费一个自然数数据包；非法格式返回 `none`。 -/
-noncomputable def decode (code : Nat) : Option Tree := do
+noncomputable defₛ decode (code) : Option Tree := do
   let bytes ← readBytes code []
   let tokens ← readTokens bytes 0 1 []
   match tokens with
@@ -72,7 +72,7 @@ noncomputable def decode (code : Nat) : Option Tree := do
       if tail.isEmpty then some tree else none
   | _ => none
 
-noncomputable def varint (value : Nat) : List Nat :=
+noncomputable defₛ varint (value) : List Nat :=
   if h : value < 128 then [value]
   else (value % 128 + 128) :: varint (value / 128)
 termination_by value

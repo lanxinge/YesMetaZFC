@@ -39,14 +39,14 @@ private theoremₛ sbc_addr_delta_l {n} (o : Bool) (x y r w : Term n) :
   · exact .atom ..
   · exact kpair0_delta_l ..
 
-theoremₛ sbc_decode_delta_l {n} (o : Bool) (x y u : Term n) :
+theoremₛ sbc_decode_delta_l {n} (o) (x y u : Term n) :
     (sbc_decode_m o x y u).IsDelta0 := by
   cases o
   · exact sbc_addr_delta_l ..
   · exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (sbc_addr_delta_l ..)))))
 
-private theoremₛ sbc_addr_l (o : Bool) (tag : Rd_triple_d r p f d) :
+private theoremₛ sbc_addr_l (o) (tag : Rd_triple_d r p f d) :
     Sbc_addr_d o x y r w ↔
       ((y = d ∧ (if o then KPair_d M x p w else x = p)) ∨ (y ≠ d ∧ Rd_entry_d x y f)) := by
   obtain ⟨z,fd,pz⟩ := tag
@@ -63,7 +63,7 @@ private theoremₛ sbc_addr_l (o : Bool) (tag : Rd_triple_d r p f d) :
     exact ⟨a,ar,p,pa,b,br,z,zb,pz,s,sz,f,fs,t,tz,d,dt,fd,h⟩
 
 /-- 两个默认参数具有相同的见证尾部。 -/
-def Sbc_param_d (o : Bool) (u v f d : M.Domain) : Prop :=
+defₛ Sbc_param_d (o) (u v f d : M.Domain) : Prop :=
   ∃ p r, Rd_triple_d r p f d ∧
     (if o then ∃ w, KPair_d M v r w ∧ KPair_d M u p w else v = r ∧ u = p)
 
@@ -72,7 +72,7 @@ theoremₛ Sbc_param_d.read_l (e : Extensional M) {o} (h : Sbc_param_d o u v f d
   obtain_dep ⟨p,r,tag,same⟩ := h
   cases o
   · obtain ⟨rfl,rfl⟩ := same
-    exact sbc_addr_l false tag
+    balance [sbc_addr_l]
   · obtain_dep ⟨w,rw,pw⟩ := same
     have read := sbc_addr_l (x := x) (y := y) (w := w) true tag
     have eq : KPair_d M x p w ↔ x = u := ⟨fun h => kpair_unique_l M e h pw,fun h => h.symm ▸ pw⟩

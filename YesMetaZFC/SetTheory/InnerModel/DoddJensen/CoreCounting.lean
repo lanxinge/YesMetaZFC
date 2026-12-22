@@ -32,7 +32,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     ZF.exists_compositionInjection Z I wm inc⟩
   letₛ J := ⟪κ ×ₖ (κ ×ₖ (U ∪ {U} as S) as D)⟫ with idx
   obtainₛ W, sq := ⟪κ ×ₖ κ⟫
-  have sk := ZF.infinite_insert_l I Z hw ik small hS
+  haveₛ sk := ZF.infinite_insert_l via [Z]
   have dk := ZF.infinite_product_l I Z hw ik (self κ) sk hD
   have jk := ZF.infinite_product_l I Z hw ik (self κ) dk idx
   let η : Env M 3 := ⟨fun i => [ω, μ, U].get i, fun _ => ω⟩
@@ -44,7 +44,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
       (fun x hx => (sat i x).mp ((cut x).mp hx).2)
   have cover x (xp : M.mem x P) : ∃ i, M.mem i J ∧ φ.denote η i x := by
     obtain ⟨mem, hx⟩ := smallTC x xp
-    obtain_dep ⟨r, A, T, α, Y, rk, _, _, front, tc, ak, lev, xy, bound, low⟩ := hx.condense_l C hw inf hk mem
+    obtain_dep ⟨r, A, T, α, Y, rk, _, _, front, tc, ak, lev, xy, bound, low⟩ := fillₛ hx.condense_l via []
     obtain_dep ⟨t, tu, cut⟩ := front.index_l C hw
       (fun s sa => (fam s).mpr ⟨low s sa, (front s sa).1.mouse_l⟩) (fun s su => ((fam s).mp su).2)
     obtain_dep ⟨v, av⟩ := I.total α t
@@ -64,7 +64,7 @@ theoremₛ dj_hereditary_alternative_l (hw inf hk smallTC) :
   have wk := (hk.2 ω (hw.isOrdinal k)).mpr inf.2
   rcases dj_mice_bound_or_measurable_l C hw wk (ZFC.hartogs_regular_l I C hw inf hk) club with
     ⟨U, size, fam⟩ | ⟨zfc, _, meas⟩
-  · exact .inl (dj_count_l C hw inf hk smallTC size fam)
+  · exact .inl (fillₛ dj_count_l via [])
   · exact .inr ⟨F, club, zfc, meas⟩
 
 end YesMetaZFC.SetTheory.InnerModel

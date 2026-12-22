@@ -26,13 +26,13 @@ theoremₛ subset {φ : SetSentence} (h : theory φ) : intrinsic_zfc_theory φ :
   · exact Or.inr (basis.sound φ h)
 
 /-- 原理论的所有参数公理都在有限基中回放，不只是已列出的模板本身。 -/
-theoremₛ axiom_derives {φ : SetSentence} (h : intrinsic_zfc_theory φ) : Derives theory [] φ := by
+theoremₛ axiom_derives {φ : SetSentence} (h : intrinsic_zfc_theory φ) : ⊢ₘ[theory] φ := by
   rcases h with h | h
   · exact FirstOrder.Derives.theory_axiom (Or.inl h)
   · exact (basis.complete h).theory_weaken (fun h => Or.inr h)
 
 theoremₛ derives_iff {free : SetContext} {Γ : Context signature free} {φ : SetOpenFormula free} :
-    Derives theory Γ φ ↔ Derives intrinsic_zfc_theory Γ φ :=
+    Γ ⊢ₘ[theory] φ ↔ Γ ⊢ₘ[intrinsic_zfc_theory] φ :=
   ⟨fun h => h.theory_weaken subset, fun h => FirstOrder.Derives.theory_cut axiom_derives h⟩
 
 noncomputable def axiomPresentation : AxiomPresentation theory :=

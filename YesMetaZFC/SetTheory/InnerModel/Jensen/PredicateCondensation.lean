@@ -20,18 +20,18 @@ theoremₛ ra_level_lt_l (K : M.Models KPi) {A a b Y W}
   · exact (KP.mem_irrefl_d h Y (ja_value_trans_l K hy W hWY Y (ja_value_mem_l K hab hy hw))).elim
 
 /-- 给定层索引和载体，在扩张结构中查询真实的前缀与谓词迹。 -/
-noncomputable def pr_level_at_m {n} (a x : Term n) : Formula 1 n :=
+noncomputable defₛ pr_level_at_m {n} (a x : Term n) : Formula 1 n :=
   .existsE (.existsE (.conj (pr_cut_m x.weaken.weaken (.bound 1))
     (pr_base_m (ra_history_m (.bound 1) a.weaken.weaken x.weaken.weaken .newest))))
 
-@[simp] theoremₛ pr_level_at_closed_l {n} (a x : Term n) (ha : a.freeSupport = []) (hx : x.freeSupport = []) :
+@[simp] theoremₛ pr_level_at_closed_l .. (a x) (ha : a.freeSupport = []) (hx : x.freeSupport = []) :
     (pr_level_at_m a x).FreeClosed := by
-  simp -implicitDefEqProofs [pr_level_at_m, Definitional.Formula.FreeClosed, ha, hx]
+  closedₛ [pr_level_at_m, ha, hx]
 
-noncomputable def pr_level_m {n} (x : Term n) : Formula 1 n := .existsE (pr_level_at_m .newest x.weaken)
+noncomputable defₛ pr_level_m .. (x) : Formula 1 n := .existsE (pr_level_at_m .newest x.weaken)
 
 @[simp] theoremₛ pr_level_closed_l .. (x hx) : (pr_level_m x).FreeClosed := by
-  simp -implicitDefEqProofs [pr_level_m, Definitional.Formula.FreeClosed, hx]
+  closedₛ [pr_level_m, hx]
 
 set_option backward.isDefEq.respectTransparency false in
 private theoremₛ pr_level_at_cert_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (h : M.Models KP)
@@ -95,7 +95,7 @@ theoremₛ ra_indices_l (Z) {A C}
     ∃ a, M.IsOrdinal a ∧ ∀ i, M.mem i a ↔ M.IsOrdinal i ∧ ∃ Y, M.mem Y C ∧ Ja_value_d A i Y := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtainₛ a, ha := ⟪i ∈ C | Ord(i) ∧ ∃ Y ∈ C, Ja_value_d(A, i, Y)⟫
+  letₛ a := ⟪i ∈ C | Ord(i) ∧ ∃ Y ∈ C, Ja_value_d(A, i, Y)⟫
   have spec i : M.mem i a ↔ M.IsOrdinal i ∧ ∃ Y, M.mem Y C ∧ Ja_value_d A i Y :=
     (ha i).trans (⟨And.right, fun ⟨oi, Y, hYC, hy⟩ =>
       ⟨by balance [ra_index_mem_l] , oi, Y, hYC, hy⟩⟩)
@@ -118,8 +118,8 @@ theoremₛ ra_level_cover_l (Z) {A C} (hc) (closed : Rd_closed_d C)
     exact ⟨i, (ha i).mpr ⟨oi, Y, hYC, hy⟩, Y, hYC, hy, hxY⟩
   have lim : M.IsLimitOrdinal a := by
     refine ⟨oa, ?_, fun i hi => ?_⟩
-    · obtain ⟨x, hx⟩ := hn
-      exact (reaches hx).imp (fun _ h => h.1)
+    · obtainₛ x from hn
+      balance [reaches]
     · obtain_dep ⟨oi, Y, hYC, hy⟩ := (ha i).mp hi
       obtain_dep ⟨j, hj, W, _, hw, hyW⟩ := reaches hYC
       exact ⟨j, hj, by balance [ra_level_lt_l, oa.mem]⟩
@@ -132,7 +132,7 @@ theoremₛ ra_level_cover_l (Z) {A C} (hc) (closed : Rd_closed_d C)
     · rintro ⟨i, hi, Y, hy, htY⟩
       obtain_dep ⟨_, W, hWC, hw⟩ := (ha i).mp hi
       exact hc W hWC t (ja_value_unique_l K hy hw ▸ htY))
-  exact ⟨a, lim, e.symm ▸ hv⟩
+  balance [e.symm]
 
 private noncomputable def pr_cover_m : Formula 1 0 :=
   .forallE (.existsE (.conj (pr_level_m .newest) (pr_mem_m (.bound 1) .newest)))
@@ -156,10 +156,10 @@ theoremₛ spred_limit_condensation_l .. (I Z)
   let K := ZF.models_kpi_l Z
   have td := ja_value_trans_l K hd
   have cd := ja_value_closed_l K ha.1 hd
-  have cc := spred_rud_closed_l I Z hw ed hc td cd
+  haveₛ cc := spred_rud_closed_l via []
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-  obtain ⟨x, hx⟩ := hs.1.2.1
-  obtain ⟨y, hy⟩ := ht.1.2.1
+  obtainₛ x from hs.1.2.1
+  obtainₛ y from ht.1.2.1
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) ht.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
   have eq := smap_source_l I Z hw hs.1 ht.1 hj pr_cover_m

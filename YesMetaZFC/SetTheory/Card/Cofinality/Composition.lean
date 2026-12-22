@@ -37,7 +37,7 @@ theoremₛ eq_or_mem_of_cardinalLessOrEqual
   · rcases hLessOrEqual with ⟨forward, hForward⟩
     letₛ reverse := ⟪μ ↪ κ⟫ using 𝕀 via (hκ.1.transitive μ hμκ)
     have hEq := ZF.equinumerous_of_injections hZF 𝕀 hForward hreverse
-    exact False.elim <| hκ.2 μ hμκ <| hEq.symm hZF 𝕀
+    balance [False.elim, hκ.2, hEq.symm]
 end Structure.IsCardinal
 namespace Structure.IsCofinalOrdinalSequence
 /-- 共尾序列给出从其长度到目标序数的模型内部函数。 -/
@@ -60,8 +60,8 @@ theoremₛ isSetInjectionFromTo
     ℳ.IsSetInjectionFromTo 𝕀 sequence length α := by
   have hFun := hCofinal.isSetFunctionFromTo
   refine ⟨hFun, fun first second output hFirst hSecond => ?_⟩
-  have hFirstLen := hFun.input_mem_of_pairMember hFirst
-  have hSecondLen := hFun.input_mem_of_pairMember hSecond
+  chaseₛ as hFirstLen : ℳ.mem first length
+  chaseₛ as hSecondLen : ℳ.mem second length
   have hConflict : ∀ {u v}, ℳ.mem u length → ℳ.mem v length → ℳ.mem u v →
       ℳ.PairMember 𝕀 u output sequence → ℳ.PairMember 𝕀 v output sequence → False :=
     fun {u v} hu hv huv huP hvP =>
@@ -71,8 +71,8 @@ theoremₛ isSetInjectionFromTo
   rcases hCofinal.isIncreasing.1.1.1.compare_eq_l hZF.1 hFirstLen hSecondLen with
     hSame | hFirstSecond | hSecondFirst
   · exact hSame
-  · exact False.elim <| hConflict hFirstLen hSecondLen hFirstSecond hFirst hSecond
-  · exact False.elim <| hConflict hSecondLen hFirstLen hSecondFirst hSecond hFirst
+  · exact False.elim <| fillₛ hConflict via []
+  · exact False.elim <| fillₛ hConflict via []
 /-- 构造共尾序列复合的公共极限与值域上界。 -/
 private theorem cofinal_composition_core_l
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -108,17 +108,16 @@ private theorem cofinal_composition_core_l
       obtain_dep ⟨ii, hiiV⟩ := (hInnerRange iv).mp hivR
       have hiiL := hInnerFun.input_mem_of_pairMember hiiV
       have hivL := hInner.value_mem hiiL hiiV
-      obtain_dep ⟨cv, hcvα, hic⟩ := hOuterFun.2.2 iv hivL
+      chaseₛ [hOuterFun] at iv as ⟨cv, hcvα, hic⟩
       have hCompV : ℳ.PairMember 𝕀 ii cv composition :=
         (hCompPairs ii cv).mpr ⟨hiiL, iv, hiiV, hic⟩
       have hMem : ℳ.mem value cv := by
-        rcases hOuterMono oi hoiL iv hivL hoii ov cv hoiV hic with rfl | hovcv
+        rcases (fillₛ hOuterMono via []) with rfl | hovcv
         · exact hvo
         · exact (hα.1.mem hcvα).transitive ov hovcv value hvo
       exact ⟨cv, (hcompRange cv).mpr ⟨ii, hCompV⟩, hMem⟩
     · rintro ⟨cv, hcvR, hvc⟩
-      obtain_dep ⟨i, hiv⟩ := (hcompRange cv).mp hcvR
-      balance [hα.1.transitive, hCompFun.output_mem_of_pairMember]
+      balance [hα.1.transitive, hCompFun.output_mem_of_pairMember] via [(hcompRange cv).mp hcvR]
   refine ⟨hCompOrd, ⟨hα.1, hCompOrd, compRange, hcompRange, hCompUnion⟩, ?_⟩
   chaseₛ
 /--

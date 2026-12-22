@@ -35,23 +35,23 @@ theoremₛ lower_grade_l
 include f
 
 theoremₛ grade_link_l
-    (low : ∀ i, M.mem i n → ∀ F T, Ra_grade_d k ω B Y P i F T → Ra_tclosed_d Y F U)
+    (low)
     (top : ∀ F T, Ra_grade_d k ω B Y P n F T → Ra_tclosed_d Y F C)
     (wc : M.MemberSubset ω C) (cu : M.MemberSubset C U)
-    (g : Ra_grade_d k ω A X L m G H) (s : Ra_grade_d k ω B Y P m F T) :
+    (g s) :
     Ra_sync_d j n U C m G F := by
   intro D at'
   rcases at' with ⟨mn,du⟩ | ⟨eq,dc⟩
   · subst D
-    exact (lower_grade_l Z hw oa hx ob hy og hl od hp sx sy strong bij low mn g s).1.link_l
+    exact (fillₛ lower_grade_l via []).1.link_l
   subst D m
   have cl := top F T s
   have ran y (yc : M.mem y C) := (bij.2 y (cu y yc)).imp fun _ h => h.2
   rcases g.unfold_l.2.2 with ⟨zero,flag⟩ | ⟨i,im,_,_,sc,a,b⟩
-  · have sk := cl.skolem_l Z hw ob hy od hp sy s wc
+  · haveₛ sk := cl.skolem_l via []
     exact f.flag_on_l Z hw ob hy od hp sx sy sk ran oa hx og hl flag (s.zero_l zero)
   · obtain_dep ⟨_,_,p,q⟩ := s.prev_l hw sc
-    have ev := (lower_grade_l Z hw oa hx ob hy og hl od hp sx sy strong bij low im a p).2
+    have ev := (fillₛ lower_grade_l via []).2
     exact f.jump_on_l Z sx sy (ja_value_trans_l K hx) (ja_value_trans_l K hy)
       (ja_value_closed_l K oa hx).1 a.functions_l.2 p.functions_l.2 ev
       (fun _ _ _ _ xu yv => f.order_l Z oa hx ob hy og hl od hp sx sy xu yv)

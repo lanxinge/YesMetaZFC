@@ -19,12 +19,12 @@ set_predicate Oc_seq_d / oc_seq_m (ω F c) in M using I :=
 
 theoremₛ oc_seq_prefix_l {F n} (h : M.IsOrdinalValuedSequence I F n) : Oc_prefix_d I n F := by
   refine ⟨h.1.2.1, fun i hi => ?_⟩
-  obtain_dep ⟨a, ha⟩ := (h.1.2.2 i).mp hi
-  exact ⟨a, h.2 i hi a ha, ha⟩
+  obtainₛ a from (h.1.2.2 i).mp hi
+  balance [h.2]
 
 theoremₛ oc_seq_exists_l (hZF : M.Models ZF) {ω F n} (hn : M.mem n ω)
     (hf : M.IsOrdinalValuedSequence I F n) : ∃ c, Oc_seq_d I ω F c := by
-  obtain_dep ⟨b, hb⟩ := oc_fold_exists_l I hZF hf.1.2.1 hf.1.1
+  obtainₛ b from oc_fold_exists_l I hZF hf.1.2.1 hf.1.1
   balance via [oc_pair_exists_l I hZF hf.1.1 (oc_fold_ordinal_l I hZF hb)]
 
 theoremₛ oc_seq_unique_l (hZF) {ω F c d} (h : Oc_seq_d I ω F c) (g : Oc_seq_d I ω F d) : c = d := by
@@ -52,13 +52,13 @@ theoremₛ oc_seq_natural_l (hZF) {ω F n c} (hω)
     (hf : M.IsSetFunctionFromTo I F n ω) (h : Oc_seq_d I ω F c) : M.mem c ω := by
   obtain_dep ⟨m, b, hm, hg, hb, hc⟩ := h
   have hbω := oc_fold_natural_l I hZF hω m hm F b (oc_seq_prefix_l I hg)
-    (fun _ _ _ h => hf.output_mem_of_pairMember h) hb
+    (fun _ _ _ h => by chaseₛ) hb
   balance [oc_pair_natural_l]
 
 /-- 空参数列以内部零编码，供零参数定义直接调用。 -/
 theoremₛ oc_seq_empty_l (hZF) {ω e} (he : ∀ z, ¬ M.mem z e) (heω : M.mem e ω) : Oc_seq_d I ω e e := by
   have hs := Structure.IsSequenceOfLength.empty I he
-  obtain_dep ⟨b, hb⟩ := oc_fold_exists_l I hZF hs.2.1 hs.1
+  obtainₛ b from oc_fold_exists_l I hZF hs.2.1 hs.1
   have eq := hZF.1.eq_of_empty_l (oc_fold_zero_l I he hb) he
   subst b
   exact ⟨e, e, heω, ⟨hs, fun i hi => (he i hi).elim⟩, hb, oc_pair_zero_l I hZF he⟩
@@ -72,10 +72,10 @@ theoremₛ oc_seq_tables_l (hZF) {ω a S} (hω) (ha : M.IsOrdinal a)
   have total F (hF : M.mem F S) : ∃ c, Oc_seq_d I ω F c := by
     obtain_dep ⟨n, hn, hf⟩ := (hS F).mp hF
     exact oc_seq_exists_l I hZF hn
-      ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hf.1, hf.2.1⟩, fun _ _ _ hz => ha.mem (hf.output_mem_of_pairMember hz)⟩
+      ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hf.1, hf.2.1⟩, fun _ _ _ hz => ha.mem (by chaseₛ)⟩
   letₛ (via [total, oc_seq_unique_l I hZF]) C := ⟪F ∈ S ↦ c | Oc_seq_d(ω, F, c)⟫ using I
   letₛ (via [total, oc_seq_unique_l I hZF]) E := ⟪F ∈ S ↦ c ∈ C | Oc_seq_d(ω, F, c)⟫ using I with hf, he
-  · exact fun F c hF hc => (hC c).mpr ⟨F, hF, hc⟩
+  · balance via []
   have bij : M.IsSetBijectionFromTo I E S C := by
     refine ⟨⟨hf, fun F G c h g => oc_seq_injective_l I hZF hω
       ((he F c).mp h).2 ((he G c).mp g).2⟩, fun c hc => ?_⟩

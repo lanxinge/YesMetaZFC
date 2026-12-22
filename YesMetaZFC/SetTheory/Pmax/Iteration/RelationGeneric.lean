@@ -59,8 +59,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   have mem (a b : L.Domain) : L.mem a b ↔ K.mem (e a) (e b) := il_cut_map_mem_l Z sub a b
   have compare (a b : L.Domain) : L.MemberSubset a b ↔ K.MemberSubset (e a) (e b) := by
     refine ⟨fun h x xa => ?_,fun h x xa => (mem x b).mpr (h _ ((mem x a).mp xa))⟩
-    obtain ⟨y,hy,rfl⟩ := (ef a x).mp xa
-    balance [Iff.mp, mem, h]
+    balance via [(ef a x).mp xa]
   have pos₀ : Id_pos_carrier_d (M := L) ⟨κ,κD⟩ ⟨J,jD⟩ q₀ := fun x =>
     (mem x q₀).trans ((positive (e x)).trans
       (and_congr (compare x ⟨κ,κD⟩).symm (not_congr (mem x ⟨J,jD⟩).symm)))
@@ -86,8 +85,8 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       ∀ z, M.mem z E → Rd_entry_d z x.val R → Rd_entry_d z y.val R := by
     refine ⟨fun h z _ zx => h ⟨z,(sub.source.2.2.2 z x.val zx).1⟩ zx,fun h z zx => h z.val ?_ zx⟩
     exact (coords z.val).mpr (((positive x).mp xq).1 z zx)
-  let ψ : BinarySchema 2 := {code := closedₛ (Formula.forallMem (.bound 2)
-    (.imp (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 4))))}
+  let ψ : BinarySchema 2 := {code := closedₛ set! (y u z R) ⟪∀ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, u, R) →
+    ⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
   have test x y : ψ.denote envₛ[E, R] x y ↔ ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R := by
     simp only [ψ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
@@ -130,10 +129,10 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       refine ⟨fun _ h => qSmall (gp h),⟨fun x hx => ⟨(read₀ x).mpr (gp hx),fun a =>
         KP.mem_irrefl_d kpD q₀ (a ▸ (read₀ x).mpr (gp hx))⟩,?_,
         fun x y hx hy xy => g.upward x.val y.val hx ((read₀ y).mp hy) ((edge₀ x y).mp xy),?_,?_⟩⟩
-      · obtain_dep ⟨x,hx⟩ := g.inhabited
+      · obtainₛ x from g.inhabited
         exact ⟨⟨x,qSmall (gp hx)⟩,hx⟩
       · intro x y hx hy
-        obtain_dep ⟨z,hz,zx,zy⟩ := g.directed x.val y.val hx hy
+        obtain_dep ⟨z,hz,zx,zy⟩ := fillₛ g.directed .. hx hy
         exact ⟨⟨z,qSmall (gp hz)⟩,hz,(edge₀ _ x).mpr zx,(edge₀ _ y).mpr zy⟩
       · intro x hx F dense
         obtain_dep ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R F.val
@@ -192,10 +191,10 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     refine ⟨fun x hx => ⟨(read x.val).mp (gp hx),fun e => KP.mem_irrefl_d kpN q
       (e ▸ (read x.val).mp (gp hx))⟩,?_,
       fun x y hx hy xy => g.upward x.val y.val hx ((read y.val).mpr hy) ((edge x y).mp xy),?_,?_⟩
-    · obtain_dep ⟨x,hx⟩ := g.inhabited
+    · obtainₛ x from g.inhabited
       exact ⟨⟨x,qN (gp hx)⟩,hx⟩
     · intro x y hx hy
-      obtain_dep ⟨z,hz,zx,zy⟩ := g.directed x.val y.val hx hy
+      obtain_dep ⟨z,hz,zx,zy⟩ := fillₛ g.directed .. hx hy
       exact ⟨⟨z,qN (gp hz)⟩,hz,(edge _ x).mpr zx,(edge _ y).mpr zy⟩
     · intro x hx F dense
       obtainₛ B, inter := ⟪z ∈ F | z ∈ q⟫
@@ -209,7 +208,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       obtain_dep ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R B.val
       obtain_dep ⟨r,hr,rc⟩ := g.meets x.val hx C ((algebra C).mpr ⟨B.val,bD,tc⟩) (fun z hz => by
         obtain_dep ⟨w,hw,wb⟩ := dense' z hz
-        exact ⟨w,hw,(vals tc w hw.1).mpr wb⟩)
+        balance [hw.1])
       exact ⟨⟨r,qN (gp hr)⟩,hr,((inter ⟨r,qN (gp hr)⟩).mp ((vals tc r (gp hr)).mp rc)).1⟩
   letₛ U := ⟪B ∈ (𝒫(E) as W) | ∃ x ∈ H, Rt_trace_d(E, t, R, x, B)⟫ using I with sep
   have values B : M.mem B U ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x B :=
@@ -217,7 +216,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       ⟨(hW B).mpr (fun a ha => ((h a).mp ha).1),⟨x,hx,h⟩⟩⟩
   have bnd a (ha : U₀ a) := ((positive a).mp (G.proper a ha).1).1
   have top : U₀ k := by
-    obtain_dep ⟨a,ha⟩ := G.inhabited
+    obtainₛ a from G.inhabited
     exact G.upward a k ha kq ((spec a k).mpr ⟨(G.proper a ha).1,kq,bnd a ha⟩)
   refine ⟨G,U,rt_predicate_ultra_l I Z sub.source.2.1 kpN k ft ?_ ?_ source U₀ top bnd ?_ ?_ ?_ ?_ ?_,values⟩
   · intro x y xy
@@ -231,7 +230,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   · intro a b ha ab bk
     have aq := (G.proper a ha).1
     have bq := (positive b).mpr ⟨bk,fun bj => ((positive a).mp aq).2 (ideal.1.2.2.1 b a bj ab)⟩
-    exact G.upward a b ha bq ((spec a b).mpr ⟨aq,bq,ab⟩)
+    balance [G.upward]
   · intro a ha
     apply Classical.byContradiction
     intro h
@@ -241,7 +240,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     classical
     by_cases h : U₀ b
     · exact .inr h
-    · exact .inl ((id_generic_decides_l kpN ideal positive spec G ak comp).mpr h)
+    · exact .inl ((fillₛ id_generic_decides_l via [ideal, G, comp]).mpr h)
   · intro B
     exact (values B).trans ⟨fun ⟨a,ha,ta⟩ => ⟨⟨a,qN (gp ha)⟩,ha,ta⟩,fun ⟨a,ha,ta⟩ => ⟨a.val,ha,ta⟩⟩
 

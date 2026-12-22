@@ -15,21 +15,21 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_local_d.successors_l {ω κ K X R K' Y S L F}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y S)
     (branches : Sc_branch_d ω X) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
     (small : Sh_source_d (ZF.modelsKP hZF) ω X) (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (ob : Sc_branch_d ω Y) (oh : Sc_hierarchy_d Y) (op : Sc_power_d Y) (oc : Sc_cover_d Y)
     (os : Sh_source_d (ZF.modelsKP hZF) ω Y) (loc : It_local_d I ω Y S κ L F) :
     ∃ N V N' V' b d j b' d' j' K₀ K₁,
       Smem_d I b X R ∧ Smem_d I b' Y S ∧ Smem_d I d N V ∧ Smem_d I d' N' V' ∧
-      It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b d j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b' d' j' ∧
+      It_ultra_d I ω κ L F b d j ∧ It_ultra_d I ω κ L F b' d' j' ∧
       M.mem L N ∧ M.mem L N' ∧ Ea_agree_d ω L N N' ∧ Ea_subset_d ω L N Y ∧
-      Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K₀ N V ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K₁ N' V' ∧
+      Ep_source_d I ω L K₀ N V ∧ Ep_source_d I ω L K₁ N' V' ∧
       Sc_branch_d ω N ∧ Sc_branch_d ω N' ∧ Sc_hierarchy_d N ∧ Sc_hierarchy_d N' ∧
       Sc_power_d N ∧ Sc_power_d N' ∧ Sc_cover_d N ∧ Sc_cover_d N' ∧
       Sh_source_d (ZF.modelsKP hZF) ω N ∧ Sh_source_d (ZF.modelsKP hZF) ω N' := by
   obtain_dep ⟨N, V, b, d, j, _, _, ultra, code, target, _, next, nb, nh, np, nc, ns⟩ :=
-    loc.node_l hZFC source owner branches hierarchy power cover small inside agree ob
+    (fillₛ loc.node_l via [])
   obtain_dep ⟨N', V', b', d', j', _, successor', ultra', code', target', _, next', nb', nh', np', nc', ns'⟩ :=
     loc.node_l hZFC owner owner ob oh op oc os (fun _ h => h) (fun _ _ _ _ _ _ => Iff.rfl) ob
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
@@ -37,7 +37,7 @@ theoremₛ It_local_d.successors_l {ω κ K X R K' Y S L F}
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have atoms := loc.atoms_l hZF (owner.read_source_l hZF) owner.code
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
-  have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
+  haveₛ ord := loc.ordinals_l .. owner.transitive owner.code
   have local_copy := loc
   obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I owner.code).mp local_copy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
@@ -46,6 +46,6 @@ theoremₛ It_local_d.successors_l {ω κ K X R K' Y S L F}
   obtain ⟨K₀, ready⟩ := next.rebase_l hLN below (sc_ordinal_small_l hZF source.omega next.transitive target next.theory hLN ord.2)
   obtain ⟨K₁, ready'⟩ := next'.rebase_l hLN' below (sc_ordinal_small_l hZF owner.omega next'.transitive target' next'.theory hLN' ord.2)
   exact_pack ⟨N, V, N', V', b, d, j, b', d', j', K₀, K₁, code, code', target, target', ultra, ultra', hLN, hLN', common,
-    common.subset_l.trans_l (loc.subsets_l hZFC owner successor'), ready, ready', nb, nb', nh, nh', np, np', nc, nc', ns, ns'⟩
+    common.subset_l.trans_l (fillₛ loc.subsets_l via []), ready, ready', nb, nb', nh, nh', np, np', nc, nc', ns, ns'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

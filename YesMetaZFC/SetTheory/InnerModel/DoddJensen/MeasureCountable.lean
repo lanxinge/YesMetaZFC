@@ -30,16 +30,16 @@ theoremₛ dj_uncountable_seq_l (Z : M.Models ZF) {H} (hw : M.IsOmega ω)
   obtain_dep ⟨τ, ht⟩ := ZF.exists_hartogsNumber Z I ω
   have wt := (ht.2 ω (hw.isOrdinal k)).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   obtain_dep ⟨R, α, read, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I ok sub
-  have oa := type.isOrdinal Z I order
+  haveₛ oa := type.isOrdinal via []
   obtain_dep ⟨g, cl, ran⟩ := type
   have fn : M.IsSetFunctionFromTo I g H α :=
     ⟨cl.1, cl.2.1, fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
   have bij : M.IsSetBijectionFromTo I g H α := ⟨⟨fn, cl.isSetInjective Z I order⟩,
     fun y hy => ((ran y).mp hy).imp fun x h => ⟨fn.input_mem_of_pairMember h, h⟩⟩
-  obtainₛ f, fb, inv := ⟪invₛ(g)⟫ via bij
+  obtainₛ f, fb, inv := ⟪invₛ(g)⟫
   have le : M.MemberSubset τ α := by
     rcases KP.ordinal_trichotomy_l k ht.1 oa with rfl | lt | gt
-    · exact fun _ h => h
+    · balance via []
     · exact oa.transitive τ lt
     · obtain_dep ⟨_, az⟩ := (ht.2 α oa).mp gt
       exact (big (ZF.exists_compositionInjection Z I bij.1 az)).elim
@@ -70,11 +70,11 @@ theoremₛ Dj_stage_d.sample_l (hw) (st : Dj_stage_d κ X U) (cc : Dj_cc_d ω κ
     have sat i A : ψ.denote η i A ↔ Dj_avoid_d F H g i A := readₛ dj_avoid_sat_l Z.1 ..
     obtain_dep ⟨G, fg, choice⟩ := ZFC.uniformize_formula_l I C ψ η (X := ω) (Y := U) (by
       intro i hi
-      obtain_dep ⟨A, au, ia⟩ := fn.2.1 i hi
+      chaseₛ [fn] at i as ⟨A, au, ia⟩
       have same D (id : Rd_entry_d i D F) := (fn0_function_l k fn).1.2 i D A id ia
       by_cases hit : ∃ x, Rd_entry_d x i g
       · obtain_dep ⟨x, xi⟩ := hit
-        obtain_dep ⟨T, tu, tail⟩ := st.tails x (hk x (inj.1.input_mem_of_pairMember xi))
+        obtain_dep ⟨T, tu, tail⟩ := st.tails x (hk x (by chaseₛ))
         obtain_dep ⟨D, du, da, dt⟩ := st.ultra.base.meet A T au tu
         refine ⟨D, du, (sat i D).mpr ⟨fun E ie => (same E ie).symm ▸ da, ?_⟩⟩
         intro y _ yi yd
@@ -86,10 +86,10 @@ theoremₛ Dj_stage_d.sample_l (hw) (st : Dj_stage_d κ X U) (cc : Dj_cc_d ω κ
     have xh : M.mem x H := by
       refine (read x).mpr ⟨xk, ?_⟩
       intro i A ia
-      obtain_dep ⟨D, _, id⟩ := fg.2.2 i (fn.bound_l ia).1
+      chaseₛ [fg] at i as ⟨D, _, id⟩
       exact ((sat i D).mp (choice i D id)).1 A ia x (common i D id)
-    obtain_dep ⟨i, iw, xi⟩ := inj.1.2.2 x xh
-    obtain_dep ⟨D, _, id⟩ := fg.2.2 i iw
+    chaseₛ [inj] at x as ⟨i, iw, xi⟩
+    chaseₛ [fg] at i as ⟨D, _, id⟩
     exact ((sat i D).mp (choice i D id)).2 x xh xi (common i D id)
   obtain_dep ⟨τ, e, card, wt, fe, inc⟩ := dj_uncountable_seq_l Z hw st.ordinal hk big
   exact ⟨H, τ, e, hk, card, wt, fe, inc, fun i A ia x hx => ((read x).mp hx).2 i A ia⟩
@@ -102,7 +102,7 @@ theoremₛ dj_club_cc_l (hw) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal I κ
     {F} (club : Oc_club_filter_d κ F) (cut : Ra_cut_d F X U) : Dj_cc_d ω κ U := by
   intro P fn
   have ff := fn.mono_target_l (fun A au => (cut.1 A au).2)
-  obtain_dep ⟨H, hh, meet⟩ := oc_filter_small_inter_l C hw wκ reg wκ club ff
+  obtain_dep ⟨H, hh, meet⟩ := fillₛ oc_filter_small_inter_l via []
   obtain_dep ⟨x, xh, _⟩ := hh.2 ω wκ
   exact ⟨x, hh.1.1 x xh, fun i A ia => meet i A ia x xh⟩
 

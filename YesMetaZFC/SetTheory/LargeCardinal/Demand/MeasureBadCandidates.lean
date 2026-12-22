@@ -34,7 +34,7 @@ theoremₛ Rq_candidate_d.tower_l {ω P Q D x U_t N : M.Domain}
   have f := fn0_function_l kp ((yy v).mp (u.1.1 E eV v vE))
   have g := fn0_function_l kp ((xx v).mp ((sec v).mp vE).1)
   have e := f.2.1.eq Z.1 g.2.1
-  exact ⟨Y,e ▸ yy,u,cc⟩
+  balance via []
 
 include Z in
 private theoremₛ rq_candidate_restrict_l {ω P Q D x s t}
@@ -46,7 +46,7 @@ private theoremₛ rq_candidate_restrict_l {ω P Q D x s t}
   obtain_dep ⟨E,V,X,a,nV,eV,xx,fa,ax,sec⟩ := cand.1 n U (push nU)
   have eq := ft.2 n V U nV (push nU)
   subst V
-  exact_pack ⟨E,U,X,a,nU,eV,xx,fa,ax,sec⟩
+  balance via []
 
 /-- 固定一个实数后，全部有限合法候选形成实际树。其枝恰好是所有集中协调的塔。 -/
 theoremₛ rq_candidates_l {ω P Q D x U_t L}
@@ -84,7 +84,7 @@ theoremₛ rq_candidates_l {ω P Q D x U_t L}
         · obtain_dep ⟨s,su,sw⟩ := hw.1.2 n nw
           exact ⟨s,sw,su.predecessor_mem,(su m).mpr (.inl gt)⟩
       obtain_dep ⟨p,cut,cand⟩ := localize s sw
-      exact cand.2 n m U V ((cut.2 n U).mpr ⟨ns,nU⟩) ((cut.2 m V).mpr ⟨ms,mV⟩) nm
+      balance [cand.2]
   · intro cand t tl sub
     exact (read t).mpr ⟨tl,rq_candidate_restrict_l Z cand sub (fn0_function_l kp fn).1⟩
 
@@ -134,7 +134,7 @@ theoremₛ rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W}
   let kp := ZF.modelsKP Z
   obtainₛ D, space := ⟪ω ⟶ U_t⟫ using I
   let ρ : Env M 5 := ⟨fun i => [x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : UnarySchema 5 := {code := closedₛ rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 5 := {code := closedₛ set! (N x D Q P ω) ⟪⌜rq_candidate_m⌝ₚ(ω, P, Q, D, x, N)⟫}
   obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ D
   have branches N : M.mem N B ↔ Fn0_d ω U_t N ∧ Branch_d L K N := by
     refine (sep N).trans (?_ : (M.mem N D ∧ _) ↔ _)
@@ -155,9 +155,9 @@ theoremₛ rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W}
     intro p hp
     obtain_dep ⟨n,U,pr⟩ := fn.1.1 p hp
     have e : Rd_entry_d n U N := ⟨p,pr,hp⟩
-    exact (prod p).mpr ⟨n,fn.input_mem_of_pairMember e,U,fn.output_mem_of_pairMember e,pr⟩))
-  let ξ : Env M 2 := ⟨Fin.cases P (fun _ => ω),fun _ => ω⟩
-  let ψ : BinarySchema 2 := {code := closedₛ rq_bad_test_m (.bound 3) (.bound 2) (.bound 1) .newest}
+    exact (prod p).mpr ⟨n,by chaseₛ,U,by chaseₛ,pr⟩))
+  let ξ := envₛ[P, ω]
+  let ψ : BinarySchema 2 := {code := closedₛ set! (A N P ω) ⟪⌜rq_bad_test_m⌝ₚ(ω, P, N, A)⟫}
   have sat N A : ψ.denote ξ N A ↔ Rq_bad_test_d ω P N A := readₛ rq_bad_test_sat_l Z.1 ..
   obtain_dep ⟨C,G,fn,read⟩ := ZFC.collect_choice_l I CM ψ ξ B (fun N hB => by
     obtain_dep ⟨fn,path⟩ := (branches N).mp hB
@@ -197,16 +197,15 @@ theoremₛ Rq_bad_tests_d.inter_l (CM)
     · balance [oκ.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z card high (ZF.exists_compositionInjection Z I bij.1 bi)).elim
   let ρ : Env M 5 := ⟨fun i => [G,X,t,U,n].get i,fun _ => X⟩
-  let φ : BinarySchema 5 := {code := closedₛ (rq_branch_test_at_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-    (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 5 := {code := closedₛ set! (E N G X t U n) ⟪⌜rq_branch_test_at_m⌝ₚ(n, U, t, X, G, N, E)⟫}
   have sat N E : φ.denote ρ N E ↔ Rq_branch_test_at_d n U t X G N E := readₛ rq_branch_test_at_sat_l Z.1 ..
   obtain_dep ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ B (fun N nb => by
-    obtain_dep ⟨A,_,na⟩ := bad.function.2.2 N nb
+    chaseₛ [bad.function] at N as ⟨A,_,na⟩
     obtain_dep ⟨D,fa⟩ := (bad.witness N A na).1
     by_cases tn : M.MemberSubset t N
     · have fnN := fn0_function_l kp ((bad.branches N).mp nb).1
       have nU' : Rd_entry_d n U N := nU.elim fun p h => ⟨p,h.1,tn p h.2⟩
-      obtain_dep ⟨E,_,ne⟩ := fa.2.1 n (fnN.input_mem_of_pairMember nU')
+      chaseₛ [fa] at n as ⟨E,_,ne⟩
       obtain_dep ⟨V,nV,ev⟩ := (bad.witness N A na).2.1 n E ne
       have eq := fnN.1.2 n V U nV nU'
       exact ⟨E,(sat N E).mpr ⟨eq ▸ ev,A,na,.inl ⟨tn,ne⟩⟩⟩
@@ -219,7 +218,7 @@ theoremₛ Rq_bad_tests_d.inter_l (CM)
   refine ⟨D,du,fun v => (law v).trans (and_congr_right fun vX => ⟨?_,?_⟩)⟩
   · intro all N nb tn A E na ne
     obtain_dep ⟨i,iμ,in₀⟩ := bij.2 N nb
-    obtain_dep ⟨E',_,ne'⟩ := fn'.2.2 N nb
+    chaseₛ [fn'] at N as ⟨E',_,ne'⟩
     have hit := all i iμ E' (fn'.output_mem_of_pairMember ne') ((comp i E').mpr ⟨iμ,N,in₀,ne'⟩)
     obtain_dep ⟨_,A',na',at₀⟩ := row ne'
     have e := bad.function.1.2 N A' A na' na

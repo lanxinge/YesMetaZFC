@@ -89,8 +89,8 @@ private theoremₛ ifc_related_formula_predicate_condition_intro
   unfold related_formula_predicate_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons arguments (.cons symbol (.cons arity .nil)))
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
@@ -326,10 +326,10 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
           | cons right tail =>
               cases tail with
               | nil =>
-                  have hLeft := related_quote_term_code_at_of_depth left depth hBound
-                  have hRight := related_quote_term_code_at_of_depth right depth hBound
-                  have hLeftFormal := quote_term_code_at_of_depth left depth hBound
-                  have hRightFormal := quote_term_code_at_of_depth right depth hBound
+                  haveₛ hLeft := related_quote_term_code_at_of_depth via [left]
+                  haveₛ hRight := related_quote_term_code_at_of_depth via [right]
+                  haveₛ hLeftFormal := quote_term_code_at_of_depth via [left]
+                  haveₛ hRightFormal := quote_term_code_at_of_depth via [right]
                   haveₛ hLeftCode := term_code_at_code_mem_of_derives .. hLeftFormal
                   haveₛ hRightCode := term_code_at_code_mem_of_derives .. hRightFormal
                   have hCodeFormal :=
@@ -377,13 +377,13 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
                         mem_codeₘ(
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
-                    rw [quote_relation_membership_eq relation arguments hKind]
+                    rw [(fillₛ quote_relation_membership_eq via [arguments])]
                     balance [quote_membership_arguments_cons_eq]
                   rw [hQuote]
                   exact hResult
   | predicate =>
-      have hArguments := related_quote_arguments_term_list_code_at_of_depth arguments depth hBound
-      have hArgumentsDirect := quote_arguments_term_list_code_at_of_depth arguments depth hBound
+      haveₛ hArguments := related_quote_arguments_term_list_code_at_of_depth via [arguments]
+      haveₛ hArgumentsDirect := quote_arguments_term_list_code_at_of_depth via [arguments]
       have hArity := ifc_omega_mem (Γ := ([] : Context signature []))
         (σ.relArity relation)
       have hArgumentsCode := term_list_code_at_code_mem_of_derives
@@ -460,7 +460,7 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))
-      rw [quote_relation_predicate_eq relation arguments hKind]
+      rw [(fillₛ quote_relation_predicate_eq via [arguments])]
       exact hResult
 theoremₛ related_quote_hilbert_formula_code_at_of_depth
     .. [QuotationNumbering σ]
@@ -568,7 +568,7 @@ theoremₛ intrinsic_syntax_carrier_formula_mem_of_related
         (VariableSubstitution.instantiateFreeTop depth)
         (related_formula_code_atₘ(
           symbols.weakenFree SetSort.set,
-          (.fvar .here),
+          vₘ[.here] ,
           code.weakenFree SetSort.set))
     simpa [symbols, Formula.instantiateFreeTop, Formula.substitute,
       Formula.substituteMapped, Term.substituteMapped,

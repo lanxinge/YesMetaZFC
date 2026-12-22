@@ -19,7 +19,7 @@ include tr cl in
 private theoremₛ ra_tm_collect_l (fn : M.IsSetFunctionFromTo I G X X) :
     ∃ H, Ra_tm_graph_d k X G H := by
   obtainₛ (point) H,hf,read := ⟪q ∈ X ↦ y ∈ X | Ra_tm_at_d(X,G,q,y)⟫ using I
-  case value => exact ra_tm_at_total_l Z tr cl fn
+  case value => balance [ra_tm_at_total_l]
   exact ⟨H,hf,fun q y qy => ((read q y).mp qy).2⟩
 
 include cl wo in
@@ -52,7 +52,7 @@ theoremₛ ra_grade_total_l (hw : M.IsOmega ω) (A : M.Domain) :
   · intro e empty
     obtain_dep ⟨G,flag⟩ := ra_sw_collect_l Z cl wo A
     obtain_dep ⟨H,ev⟩ := ra_tm_collect_l Z tr cl flag.1
-    exact ⟨G,H,ra_grade_zero_l Z (hw.empty_mem_l Z.1 empty) empty flag ev⟩
+    exact ⟨G,H,(fillₛ ra_grade_zero_l via [hw.empty_mem_l Z.1 empty])⟩
   · rintro i iw ⟨S,T,g⟩ j ij
     obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
     obtain rfl := ij'.eq Z.1 ij

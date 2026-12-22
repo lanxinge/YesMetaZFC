@@ -25,13 +25,13 @@ theoremₛ sfm_uniform_l (hZF : M.Models ZF) {ω n F r i j s t u σ b} (hω : M.
     (hb : Sbound_d I F b) (htb : ¬ M.mem t b) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ ∃ B C, M.mem B X ∧ M.mem C X ∧ Suniform_d I X R E F n r i j f D C B) := by
-  obtain_dep ⟨m, G, k, build, read⟩ := sfm_uniform_raw_l I hZF hω hF hr hσ hi hj hs ht hu hij hsi hti htj hst hus hut hb htb
+  obtain_dep ⟨m, G, k, build, read⟩ := fillₛ sfm_uniform_raw_l via []
   refine ⟨m, G, k, build, fun X R E c f D hX hm hE hf hD => ?_⟩
   let N := smdl_structure_l I (R := R) hm.1.2.1
   let D₀ : N.Domain := ⟨D, ((hE f).mp hf).output_mem_of_pairMember hD⟩
   have ext := smem_ext_l I hm.1 hm.2 hX hZF.1
   have fn (B C : N.Domain) : Fn0_d D₀ C B ↔ Fn0_d D C.val B.val := by
-    let ρ : Env N 3 := ⟨Fin.cases D₀ (Fin.cases C (fun _ => B)), fun _ => B⟩
+    let ρ := envₛ[D₀, C, B]
     transferₛ via hm
   have entry (x y B : N.Domain) : Rd_entry_d x y B ↔ Rd_entry_d x.val y.val B.val := by
     transferₛ via hm
@@ -70,13 +70,13 @@ theoremₛ h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D
   have sat x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
   obtain_dep ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := H)
     (fun x hx => (hh x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtainₛ C, hC := ⟪ranₛ(q)⟫
+  letₛ C := ⟪ranₛ(q)⟫
   have range : M.IsSetFunctionFromTo I q D C := ⟨hq.1, hq.2.1, fun x hx => by
-    obtain_dep ⟨y, _, hxy⟩ := hq.2.2 x hx
+    chaseₛ [hq] at x as ⟨y, _, hxy⟩
     exact ⟨y, (hC y).mpr ⟨x, hxy⟩, hxy⟩⟩
   obtain_dep ⟨μ, hμ, hDμ⟩ := ZF.hmem_size_l I hZF ((hH D).mp hD)
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) hDμ range
-    (fun y hy => ((hC y).mp hy).imp fun x hx => ⟨hq.input_mem_of_pairMember hx, hx⟩)
+    (fun y hy => ((hC y).mp hy).imp fun x hx => ⟨by chaseₛ, hx⟩)
   have hCH : M.MemberSubset C H := fun y hy => ((hC y).mp hy).elim fun _ hx => hq.output_mem_of_pairMember hx
   exact ⟨C, q, by balance [ZFC.h_small_closed_l] , range,
     fun x y hxy => (sat x y).mp (select x y hxy)⟩
@@ -91,25 +91,25 @@ theoremₛ smap_collection_l (hZFC) {ω χ c d X R H S q E F n r i j f D}
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, htj, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hj
   obtain_dep ⟨n₁, F₁, r₁, h₁, total⟩ := sfm_total_l I hZF hω hF hr hi hj hs hsi
-  obtain_dep ⟨n₂, F₂, r₂, h₂, collect⟩ := sfm_collect_l I hZF hω hF hr hi hj hs ht hsi hti htj hst hb htb
+  obtain_dep ⟨n₂, F₂, r₂, h₂, collect⟩ := fillₛ sfm_collect_l via [hF, hsi, htj]
   obtain_dep ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hD
   have hf' := (hE f').mpr hfu
   have hsD := (hu.2 s D).mpr (Or.inl ⟨rfl, rfl⟩)
-  have source := (total X R E c f' D hX hm hE hf' hsD).mpr
+  have source := (fillₛ total via []).mpr
     ((scollect_agree_l I hZF hF hb hr hi hj hE hf hf' (hu.agree_l I hsb) (hX D hD) (fun _ h => h)).mp hh)
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hq.1.1 hfu
-  obtainₛ K, hK := ⟪ω ⟶ H⟫ using I
-  obtain_dep ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
+  letₛ K := ⟪ω ⟶ H⟫ using I
+  chaseₛ [hq.1] at D as ⟨D', hDH, hDD⟩
   have hsD' := hfg s hs D D' hsD hDD
   have hHt := ZF.h_transitive_l I hZF hH
   have image := (hq.ssat_l I hZF.1 hm.1 hn.1 h₁.program h₁.root hE hK hf' ((hK g).mpr hg) hfg).mp source
-  obtain_dep ⟨B, p, hBH, hp, select⟩ := h_collect_function_l I hZFC hω hχ hωχ hH hDH
-    ((total H S K d g D' hHt hn hK ((hK g).mpr hg) hsD').mp image)
+  obtain_dep ⟨B, p, hBH, hp, select⟩ := fillₛ h_collect_function_l via
+    [(total H S K d g D' hHt hn hK ((hK g).mpr hg) hsD').mp image]
   have hB : Scollect_d I H S K F n r i j g D' B := fun x hx =>
     (hp.2.2 x hx).imp fun y hy => ⟨hy.1, select x y hy.2⟩
-  have image := (collect H S K d g D' hHt hn hK ((hK g).mpr hg) hsD').mpr ⟨B, hBH, hB⟩
+  have image := (fillₛ collect via [(hK g).mpr hg]).mpr ⟨B, hBH, hB⟩
   have source := (hq.ssat_l I hZF.1 hm.1 hn.1 h₂.program h₂.root hE hK hf' ((hK g).mpr hg) hfg).mpr image
-  obtain_dep ⟨C, hCX, hC⟩ := (collect X R E c f' D hX hm hE hf' hsD).mp source
+  obtain_dep ⟨C, hCX, hC⟩ := (fillₛ collect via []).mp source
   exact ⟨C, hCX, (scollect_agree_l I hZF hF hb hr hi hj hE hf hf' (hu.agree_l I hsb)
     (hX D hD) (hX C hCX)).mpr hC⟩
 
@@ -131,8 +131,8 @@ theoremₛ h_uniform_l {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H) (hD : M.mem D H)
     (hh : Scollect_d I H R E F n r i j f D H) :
     ∃ B C, M.mem B H ∧ M.mem C H ∧ Suniform_d I H R E F n r i j f D C B := by
-  obtain_dep ⟨C, B, hC, hB, select⟩ := h_collect_function_l I hZFC hω hχ hωχ hH hD hh
-  obtainₛ P, hP := ⟪D × C⟫ using I
+  obtain_dep ⟨C, B, hC, hB, select⟩ := fillₛ h_collect_function_l via []
+  letₛ P := ⟪D × C⟫ using I
   have hb := fn0_of_function_l (ZF.modelsKP hZF) hB
   have hBH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hD hC hP) B
     (fun p hp => (hP p).mpr (hb.1 p hp))

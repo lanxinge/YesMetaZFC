@@ -43,7 +43,6 @@ theoremₛ Eg_active_d.amenable_l (hw : M.IsOmega ω)
   obtain_dep ⟨R,rx,left⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index cl agree.sub agree.small uv
   obtain_dep ⟨S,sx,right⟩ := trace.piece_l Z emb crit hw lim lx oy ly same ((ht δ).mp db).1
     (ob.transitive δ db) agree.sub agree.small uv
-  exact act.window_l Z ob lx wx crit.source bb db sb lw hW (lb.1.mem ib) lu (agree.sub _ uv)
-    out rx left sx right dw cut
+  exact fillₛ act.window_l via [crit.source, lb.1.mem ib, agree.sub _ uv]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -54,14 +54,14 @@ theoremₛ gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     exact ⟨M,z,hM,gh_sg_countability_l hw M z s c⟩
   · balance via [gh_sg_embedding_target_l hw M hM.1 N q a j h]
   · obtain_dep ⟨G,N,k,e,s⟩ := gh_sg_forcing_l hw M hM.1 D R z O p
-    exact ⟨G,N,closed M N hM k s,e⟩
+    balance via []
   · obtain_dep ⟨G,N,k,g,e,s⟩ := gh_sg_class_forcing_l hw M hM.1 P hP
     exact ⟨G,N,closed M N hM k s,g,e⟩
   · have z := (gh_family_code_l M hM.1).1
     exact ⟨M,z,hM,gh_sg_mirage_l hw M z hM.1⟩
   · have z := (gh_family_code_l M hM.1).1
     have Z := B.models_l z
-    obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+    letₛ ω := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hω
     balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 ω U hU]
   · balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 D U hU]
@@ -71,9 +71,9 @@ theoremₛ mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
       ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y) := by
   obtain_dep ⟨j,b,r⟩ := h
   have val (x : M.native_l.Domain) : ∃ y : N.native_l.Domain, B.model.PairMember B.pair_l x.val y.val j := by
-    obtain_dep ⟨y,hy,e⟩ := b.1.1.2.2 x.val x.property
+    chaseₛ [b, x.property] at x.val as ⟨y,hy,e⟩
     exact ⟨⟨y,hy⟩,e⟩
-  obtain ⟨e,he⟩ := Classical.axiomOfChoice val
+  obtainₛ e from Classical.axiomOfChoice val
   refine ⟨e,fun x y eq => Subtype.ext (b.1.2 _ _ _ (eq ▸ he x) (he y)),?_,
     fun x y => r _ _ _ _ (he x) (he y)⟩
   intro y
@@ -114,10 +114,10 @@ theoremₛ gh_sg_family_parameter_l .. (hw) :
   let B := gh_sg_m hw
   let I := B.pair_l
   obtainₛ W, hW := ⟪(w : B.model.Domain) × w⟫ via B.zf
-  obtainₛ X, hX := ⟪𝒫(w)⟫ via B.zf
-  obtainₛ R, hR := ⟪𝒫(W)⟫ via B.zf
-  obtainₛ L, hL := ⟪X × R⟫ using I via B.zf
-  obtain ⟨p,hp⟩ := SG_set.separation L (Gh_family_d B)
+  letₛ X := ⟪𝒫(w)⟫ via B.zf
+  letₛ R := ⟪𝒫(W)⟫ via B.zf
+  letₛ L := ⟪X × R⟫ using I via B.zf
+  obtainₛ p from SG_set.separation L (Gh_family_d B)
   refine ⟨p,fun c => ⟨?_,?_⟩⟩
   · rintro ⟨A,S,k,d,hd,Y,T,j,l,g⟩
     let M : B.world_m := ⟨c,A,S,k⟩
@@ -126,7 +126,7 @@ theoremₛ gh_sg_family_parameter_l .. (hw) :
     obtain_dep ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
     balance [gh_sg_family_image_l, ((hp d).mp hd).2]
   · rintro ⟨M,rfl,z,s,c⟩
-    obtain_dep ⟨N,e,i,o,m,b⟩ := gh_sg_encode_l hw M.native_l c
+    obtain_dep ⟨N,e,i,o,m,b⟩ := fillₛ gh_sg_encode_l via []
     have hN := gh_sg_family_image_l hw ⟨M,rfl,z,s,c⟩ e i o m
     have bound : B.model.MemberSubset N.rel W := by
       intro a ha

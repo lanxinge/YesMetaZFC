@@ -45,7 +45,7 @@ variable (diag : Itb_tail_d I α T J O G) (maps : Itp_maps_d k J O G P)
     (cut : Itb_cut_d T J B U K)
 include diag maps cut
 
-theoremₛ Itp_leg_d.extend_l (left : Itp_leg_d U O P X q C f Y i V D g) (ay : M.mem a Y) :
+theoremₛ Itp_leg_d.extend_l (left) (ay : M.mem a Y) :
     ∃ v V' D' b h y, Itp_leg_d U O P X q C f Y v V' D' b ∧ Rd_entry_d i v K ∧
       It_map_d G i v h ∧ Spred_s1_emb_d I V D V' D' h ∧ Rd_entry_d y a b := by
   obtain_dep ⟨u,uc,ua⟩ := seg.iso.onto a ay
@@ -53,7 +53,7 @@ theoremₛ Itp_leg_d.extend_l (left : Itp_leg_d U O P X q C f Y i V D g) (ay : M
   have sx := (lim.projection.bound_l su).1
   obtain_dep ⟨j,x,ju,jx,atJ⟩ := (sys.tags.nodes s).mp sx
   obtain_dep ⟨W,E,src,_⟩ := diag.component_l k maps (cut.sub_l _ ju)
-  obtain_dep ⟨g',mid⟩ := seg.leg_l k sys lim ju src
+  obtain_dep ⟨g',mid⟩ := fillₛ seg.leg_l via []
   have xv := (src.domain x).mpr atJ
   have xa := (mid.read x a).mpr ⟨xv,s,sx,jx,u,su,ua⟩
   obtain_dep ⟨v,vu,iv,jv⟩ := sys.system.order.directed i j left.index ju
@@ -64,25 +64,24 @@ theoremₛ Itp_leg_d.extend_l (left : Itp_leg_d U O P X q C f Y i V D g) (ay : M
   have ji := cut.sub_l _ ju
   obtain_dep ⟨h,ih⟩ := (diag.edges ii vi).mp ((cut.order i v).mp iv).2.2
   obtain_dep ⟨t,jt⟩ := (diag.edges ji vi).mp ((cut.order j v).mp jv).2.2
-  have first := maps.step_l k ii vi ih left.source dst
-  obtain_dep ⟨_,_,_,_,_,_,step⟩ := maps.step_l k ji vi jt src dst
+  haveₛ first := maps.step_l via [left.source]
+  obtain_dep ⟨_,_,_,_,_,_,step⟩ := fillₛ maps.step_l via []
   obtain_dep ⟨y,yv,xy⟩ := step.inject.1.2.2 x xv
-  exact ⟨v,V',D',b,h,y,last,iv,ih,first,mid.commute_l k sys lim last jt yv xy xa⟩
+  balance [mid.commute_l]
 
 theoremₛ Itb_segment_d.cone_l : Pl_cone_d k (Itp_legs_d U O P X q C f Y) Y Q := by
   refine ⟨?_,?_,?_,?_⟩
   · rintro _ _ _ ⟨i,leg⟩
-    exact leg.inject_l k sys lim seg
+    balance [leg.inject_l]
   · rintro _ _ _ ⟨i,leg⟩ _ _ _ _ xa yb
-    exact leg.member_l sys lim seg xa yb
+    balance [leg.member_l]
   · rintro _ _ _ ⟨i,leg⟩ _ _ xa
-    exact leg.predicate_l seg xa
+    balance [leg.predicate_l]
   · rintro V D g ⟨i,left⟩ a ay
     obtain_dep ⟨v,V',D',b,h,y,last,_,ih,first,ya⟩ :=
-      left.extend_l k sys lim seg diag maps cut ay
+      (fillₛ left.extend_l via [])
     refine ⟨V',D',b,h,y,⟨v,last⟩,first,ya,?_⟩
     obtain_dep ⟨_,_,_,_,_,_,move⟩ := first
-    exact fun {_ _ _} xz => left.commute_l k sys lim last ih
-      (move.inject.1.output_mem_of_pairMember xz) xz
+    balance [left.commute_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

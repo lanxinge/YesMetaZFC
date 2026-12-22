@@ -19,7 +19,7 @@ set_predicate Ps_read_d / ps_read_m (F h c) in M :=
 
 theoremₛ ps_read_delta_l {n} (F h c : Term n) : (ps_read_m F h c).IsDelta0 := .existsMem _ (rd_entry0_delta_l ..)
 
-noncomputable def Ps_step_d (T F h c : M.Domain) : Prop :=
+noncomputable defₛ Ps_step_d (T F h c : M.Domain) : Prop :=
   (∃ a, M.mem a T ∧ Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
     ∃ k a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ d, M.mem d T ∧
       Pc_node_d k T c a b d ∧ Ps_read_d F h a ∧ Ps_read_d F h b ∧ Ps_read_d F h d
@@ -67,15 +67,15 @@ theoremₛ Ps_cert_d.at_l {F T h c} (hf : Ps_cert_d F T) (hc : Rd_entry_d h c F)
   obtain_dep ⟨n, hn, d, hd, hp, ho, hs⟩ := hf.row r hrf
   chaseₛ
 
-noncomputable def Ps_rank_d (h c : M.Domain) : Prop := ∃ T F, Ps_cert_d F T ∧ Rd_entry_d h c F
-noncomputable def Ps_valid_d (c : M.Domain) : Prop := ∃ h, Ps_rank_d h c
+noncomputable defₛ Ps_rank_d (h c) : Prop := ∃ T F, Ps_cert_d F T ∧ Rd_entry_d h c F
+noncomputable defₛ Ps_valid_d (c) : Prop := ∃ h, Ps_rank_d h c
 
 noncomputable def ps_rank_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (ps_cert_m .newest (.bound 1)) (rd_entry0_m (.bound 3) (.bound 2) .newest))
+    code := closedₛ Formula.existsMem .newest (.conj (ps_cert_m .newest (.bound 1)) (rd_entry0_m (.bound 3) (.bound 2) .newest))
     delta0 := deltaₛ .existsMem _ (.conj (ps_cert_delta_l ..) (rd_entry0_delta_l ..)) }
 
-theoremₛ ps_rank_sat_l (hKP) (ρ : Env M 0) (h c : M.Domain) :
+theoremₛ ps_rank_sat_l (hKP) (ρ : Env M 0) (h c) :
     ps_rank_s.schema.denote ρ h c ↔ Ps_rank_d h c := by
   rw [S1_binary.sat_l]
   simp only [schema_read, ps_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, ps_cert_sat_l hKP, rd_entry0_sat_l hKP.1]
@@ -105,12 +105,12 @@ theoremₛ ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c
   have child {d} (hd : Ps_read_d F n d) : ∃ x, Pc_eval_d d x :=
     hd.elim fun m hm => (hψ m).mp (ih m hm.1) d ⟨T, F, hf, hm.2⟩
   rcases (hf.at_l hc).2.2.2 with ⟨a, _, hc, ha⟩ | ⟨k, a, _, b, _, d, _, hc, ha, hb, hd⟩
-  · obtain_dep ⟨x, hx⟩ := jh_value_exists_l hM a
+  · obtainₛ x from jh_value_exists_l hM a
     exact ⟨x, pc_leaf_value_l hM hc ha hx⟩
-  · obtain_dep ⟨u, hu⟩ := child ha
-    obtain_dep ⟨v, hv⟩ := child hb
-    obtain_dep ⟨w, hw⟩ := child hd
-    obtain_dep ⟨x, hx⟩ := rd_fun_exists_l hKP k u v w
+  · obtainₛ u from child ha
+    obtainₛ v from child hb
+    obtainₛ w from child hd
+    obtainₛ x from rd_fun_exists_l hKP k u v w
     exact ⟨x, by balance [pc_node_value_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -133,26 +133,26 @@ private theoremₛ pc_table_cover_l (hKP : M.Models KP) {U D} (hu : M.Transitive
   refine ⟨T, fun z hz t htz => ?_, fun z hz => (hi z).mpr (Or.inl (Or.inl (Or.inl hz))), (ht D).mpr (Or.inr rfl)⟩
   apply (hi t).mpr
   rcases (hi z).mp hz with ((hz | hz) | hz) | rfl
-  · exact Or.inl (Or.inl (Or.inl (hu z hz t htz)))
+  · balance [Or.inl, hu]
   · exact Or.inl (Or.inr ((hV t).mpr ⟨z, hz, htz⟩))
   · obtain_dep ⟨r, hr, hz⟩ := (hV z).mp hz
     obtain_dep ⟨a, ha, b, hb, hp⟩ := hd r hr
     exact Or.inl (Or.inl (Or.inl (((kpair_union_l M hp t).mp ⟨z, hz, htz⟩).elim
       (fun he => he.symm ▸ ha) (fun he => he.symm ▸ hb))))
-  · exact Or.inl (Or.inl (Or.inr htz))
+  · balance [Or.inl, Or.inr]
 
 theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_valid_d c := by
   obtain_dep ⟨h, U, F, hf, hc⟩ := hx
   let ρ : Env M 1 := rd_seed_env_l U
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
-      (.conj (rd_triple0_m (.bound 4) (.bound 2) (.bound 1) .newest) (kpair0_m (.bound 3) (.bound 2) (.bound 1)))))
+    code := closedₛ set! (u v w) ⟪
+      ∃ x ∈ w, ∃ y ∈ w, ∃ z ∈ w, ⌜rd_triple0_m⌝ₚ(v, x, y, z) ∧ ⌜kpair0_m⌝ₚ(u, x, y)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (kpair0_delta_l ..)))) }
   have hφ r p : φ.toBinarySchema.denote ρ r p ↔ ∃ n, M.mem n U ∧ ∃ d, M.mem d U ∧ ∃ y, M.mem y U ∧
       Rd_triple_d r n d y ∧ KPair_d M p n d := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_triple0_sat_l hKP.1, kpair0_sat_l hKP.1]; rfl
-  obtain ⟨D, hD⟩ := KP.d0_image_l hKP φ ρ F (by
+  obtainₛ D from KP.d0_image_l hKP φ ρ F (by
     intro r hr
     obtain_dep ⟨n, hn, d, hd, y, hy, hp, _⟩ := hf.row r hr
     obtain_dep ⟨p, hc⟩ := (kp_pair_l hKP).total n d
@@ -168,7 +168,7 @@ theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_vali
       obtain_dep ⟨r, hr, hg⟩ := (hD p).mp hpd
       obtain_dep ⟨m, _, e, _, y, _, hs, hg⟩ := (hφ r p).mp hg
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hg hp
-      exact ⟨y, r, hr, hs⟩
+      balance via []
     · rintro ⟨y, r, hr, hp⟩
       obtain_dep ⟨p, hg⟩ := (kp_pair_l hKP).total n d
       have hb := hf.at_l ⟨r, hr, hp⟩
@@ -177,7 +177,7 @@ theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_vali
     intro p hp
     obtain_dep ⟨r, _, h⟩ := (hD p).mp hp
     obtain_dep ⟨n, hn, d, hd, _, _, _, hp⟩ := (hφ r p).mp h
-    exact ⟨n, hn, d, hd, hp⟩)
+    balance via [])
   have read {n d y} (h : Pc_read_d F n d y) : Ps_read_d D n d :=
     h.elim fun m hm => ⟨m, hm.1, (entry m d).mpr ⟨y, hm.2⟩⟩
   have cert : Ps_cert_d D T := by
@@ -199,7 +199,7 @@ theoremₛ ps_valid_iff_l (hM : M.Models KPi) (c : M.Domain) : Ps_valid_d c ↔ 
 theoremₛ pc_valid_cover_l (hM) (x : M.Domain) :
     L_d x ↔ ∃ c, Ps_valid_d c ∧ Pc_eval_d c x := by
   refine ⟨fun hx => ?_, fun ⟨_, _, hx⟩ => pc_eval_in_l_l hM hx⟩
-  obtain_dep ⟨c, hc⟩ := (pc_coded_iff_l hM x).mpr hx
+  obtainₛ c from (pc_coded_iff_l hM x).mpr hx
   exact ⟨c, pc_eval_valid_l (KPi.models_iff_l.mp hM).1 hc, hc⟩
 
 end YesMetaZFC.SetTheory.InnerModel

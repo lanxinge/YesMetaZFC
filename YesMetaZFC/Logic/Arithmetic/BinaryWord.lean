@@ -10,7 +10,7 @@ import YesMetaZFC.Tactic.Core
 namespace YesMetaZFC.Logic.Arithmetic.BinaryWord
 set_option autoImplicit false
 
-noncomputable def word_l (f : Nat → Bool) : Nat → Nat
+noncomputable defₛ word_l (f : Nat → Bool) : Nat → Nat
   | 0 => 1
   | n+1 => let a := word_l f n; a+a+(f n).toNat
 
@@ -20,7 +20,7 @@ theoremₛ word_congr_m {f g} (n : Nat) (h : ∀ i < n, f i = g i) : word_l f n 
   | succ n ih =>
     rw [word_l, word_l, ih (fun i hi => h i (Nat.lt_trans hi (Nat.lt_succ_self _))), h n (Nat.lt_succ_self _)]
 
-theoremₛ word_bounds_m (f : Nat → Bool) (n) : 2^n ≤ word_l f n ∧ word_l f n < 2^(n+1) := by
+theoremₛ word_bounds_m (f n) : 2^n ≤ word_l f n ∧ word_l f n < 2^(n+1) := by
   induction n with
   | zero => simp [word_l]
   | succ n ih =>

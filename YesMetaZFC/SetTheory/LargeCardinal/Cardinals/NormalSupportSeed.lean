@@ -21,14 +21,14 @@ theoremₛ nm_seed_term_l {ω κ ℓ S G X a} (hw : M.IsOmega ω)
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain_dep ⟨n,succ,hn⟩ := hw.1.2 o ho
   obtain_dep ⟨f,ff,first⟩ := nm_first_coordinate_l Z space subX (hκ.transitive ω wκ o ho)
-  obtainₛ s, fs, rows := ⟪n ↦ a⟫ using I via ha
+  obtainₛ s, fs, rows := ⟪n ↦ a⟫ using I
   obtain_dep ⟨t,ts⟩ := (I).total f s
   have one i (hi : M.mem i n) : i = o := by
     rcases (succ i).mp hi with h | h
     · exact (empty i h).elim
     · exact Z.1.eq_of_same_members i o h
   have inc : M.IsIncreasingOrdinalSequence I s n := ⟨⟨⟨hw.members_areOrdinals kp n hn,fs.1,fs.2.1⟩,
-    fun _ _ _ ib => hℓ.mem (fs.output_mem_of_pairMember ib)⟩,fun i hi j hj ij => by
+    fun _ _ _ ib => hℓ.mem (by chaseₛ)⟩,fun i hi j hj ij => by
       simp only [one i hi,one j hj] at ij
       exact (empty o ij).elim⟩
   refine ⟨t,⟨f,s,n,ts,(funs f).mpr ff,hn,fn0_of_function_l kp fs,inc⟩,
@@ -60,7 +60,7 @@ theoremₛ nm_point_compare_l {ω κ ℓ S G X U D a t u}
     obtain_dep ⟨h,v,_,tv,hG,_⟩ := tt
     obtain_dep ⟨h',v',w,tv',wx,_⟩ := tx
     exact ((funs h).mp hG).output_mem_of_pairMember ((kpair_injective_l M tv' tv).1 ▸ wx)
-  exact (diag x y).mpr ⟨xx,ex.trans ey.symm⟩
+  balance [ex.trans, ey.symm]
 
 set_predicate Nm_ground_term_d / nm_ground_term_m (S x t) in M :=
   ⟪∃ f s, kpair0_sat_l(t,f,s) ∧ Rs_const_d(S,x,f) ∧ ∀ i a, ¬ esp_entry(i,a,s)⟫
@@ -69,7 +69,7 @@ set_predicate Nm_ground_term_d / nm_ground_term_m (S x t) in M :=
 theoremₛ nm_ground_term_l {ω ℓ S G X x} (hw funs) (hx : M.mem x X) :
     ∃ t, Nm_term_d Z ω ℓ G t ∧ Nm_ground_term_d S x t := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtainₛ f, ff, read := ⟪S ↦ x⟫ using I via hx
+  obtainₛ f, ff, read := ⟪S ↦ x⟫ using I
   obtain_dep ⟨t,tf⟩ := (I).total f o
   have fn : Fn0_d o ℓ o := ⟨fun p hp => (empty p hp).elim,fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
   have inc : M.IsIncreasingOrdinalSequence I o o := ⟨⟨Structure.IsSequenceOfLength.empty I empty,
@@ -92,7 +92,7 @@ theoremₛ nm_empty_ground_l {ω κ S G X o t}
   have nEq : n = o := Z.1.eq_of_same_members n o (fun i => iff_of_false (no i) (empty i))
   have fn : Fn0_d o κ o := ⟨fun p hp => (empty p hp).elim,fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
   have oS := (space o).mpr ⟨o,nEq ▸ hn,by balance [fn0_function_l]⟩
-  obtain_dep ⟨x,hx,ox⟩ := ((funs f).mp hf).2.2 o oS
+  chaseₛ [((funs f).mp hf)] at o as ⟨x,hx,ox⟩
   exact ⟨x,hx,fun p => ⟨f,s,o,ts,ox,fun i y => iff_of_false (fun h => empty _ h.choose_spec.2)
     (fun ⟨a,ia,_⟩ => none i a ia)⟩⟩
 
@@ -102,13 +102,13 @@ theoremₛ nm_component_ground_l {κ S G X A e D t x f}
     (ff : M.IsSetFunctionFromTo I f D X)
     (rep : ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y) : Rs_const_d D x f := by
   obtain_dep ⟨g,s,tg,gx,_⟩ := h
-  have hG : M.mem g G := by chaseₛ
+  chaseₛ as hG : M.mem g G
   intro z hz
-  obtain_dep ⟨y,_,zy⟩ := ff.2.2 z hz
+  chaseₛ [ff] at z as ⟨y,_,zy⟩
   obtain_dep ⟨_,p,_,_,k,v,b,tk,by₀,_⟩ := (rep z y).mp zy
   have by₁ := (kpair_injective_l M tk tg).1 ▸ by₀
   have fn := (funs g).mp hG
-  have eq := fn.1.2 b y x by₁ (gx b (fn.input_mem_of_pairMember by₁))
+  have eq := fn.1.2 b y x by₁ (gx b (by chaseₛ))
   exact eq ▸ zy
 
 /-- 常值项的完整坐标代表仍为同一个常值函数。 -/
@@ -132,14 +132,14 @@ theoremₛ nm_component_last_rep_l {ω κ β S G X B n m v D r α}
     ∃ f, M.IsSetFunctionFromTo I f D X ∧ Nm_supported_d B r ∧
       (∀ z x, M.mem z D → Rd_entry_d n x z → Rd_entry_d z x f) ∧
       ∀ z x, Rd_entry_d z x f ↔ M.mem z D ∧ Nm_component_d κ B v r z x := by
-  have aB := bv.1.1.output_mem_of_pairMember nv
+  chaseₛ as aB : M.mem α B
   have cover f s (tr : KPair_d M r f s) i x (ix : Rd_entry_d i x s) : M.mem x B := (support f s tr i x ix).symm ▸ aB
-  obtain_dep ⟨f,ff,read⟩ := nm_component_rep_l Z space funs rt bv full cover
+  obtain_dep ⟨f,ff,read⟩ := fillₛ nm_component_rep_l via []
   have ⟨g,s,_,tr,_,_⟩ := rt
   refine ⟨f,ff,⟨g,s,tr,cover g s tr⟩,fun z x hz nx => ?_,read⟩
-  obtain_dep ⟨y,_,zy⟩ := ff.2.2 z hz
+  chaseₛ [ff] at z as ⟨y,_,zy⟩
   obtain_dep ⟨_,p,_,rows,ev⟩ := (read z y).mp zy
-  exact value p x y ((rows n α x nv).mp nx) ev ▸ zy
+  balance [value]
 
 /-- 旧项沿忘去末坐标的实际投影复合，所得函数是同一项在新图上的代表。 -/
 theoremₛ nm_component_expand_last_l {ω κ β S G X A B n m e v P Q u f a}

@@ -19,8 +19,8 @@ theoremₛ cohen_names_proper_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZF
     {p} (hp : M.mem p B) (hz : p ≠ z) :
     Forces_d M B R z (proper_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) p := by
   let hZF := ZFC.models_zf_l hZFC
-  let χ : Formula 1 3 := cohen_m (.bound 2) (.bound 0) (.bound 1)
-  let ψ : Formula 1 2 := proper_exists_m (.bound 0) (.bound 1)
+  let χ := set! (Q D κ) ⟪⌜cohen_m⌝ₚ(κ, Q, D)⟫
+  let ψ := set! (B R) ⟪⌜proper_exists_m⌝ₚ(B, R)⟫
   let j : Fin 2 → Term 3 := fun i => .bound i.castSucc
   let φ : Formula 1 3 := .imp χ (ψ.bind j)
   have hχ : χ.FreeClosed := cohen_m_freeClosed _ _ _ rfl rfl rfl
@@ -40,11 +40,10 @@ theoremₛ cohen_names_proper_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZF
     intro v
     cases v with
     | free _ => exact hκ
-    | bound i => exact Fin.cases h.1.1 (Fin.cases h.1.2.1 (fun _ => hκ)) i
+    | bound i => revert i; rowₛ [h.1.1, h.1.2.1]
   have hc := forces_mp_l hZF.1 (forces_regular_l O hZF χ ρ hn).1
     (forces_regular_l O hZF (ψ.bind j) ρ hn) hp hz
     (forces_valid_l O hZFC φ hφ valid ρ (fun i => hn (.bound i)) hp hz) (h.2.2.1 p hp hz)
-  exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A T)
-    (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p).mp ((forces_bind_l hZF.1 ψ j ρ p).mp hc)
+  exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A T) (by rowₛ) p).mp ((forces_bind_l hZF.1 ψ j ρ p).mp hc)
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -17,9 +17,9 @@ private set_predicate Fe_pull_at_d / fe_pull_at_m (f A i) in M using I :=
 
 theoremₛ fe_pull_exists_l (h : M.Models ZF) {X Y f} (hf : M.IsSetFunctionFromTo I f X Y) (A : M.Domain) :
     ∃ U, Fe_pull_d I f A U := by
-  obtainₛ U, hU := ⟪i ∈ X | Fe_pull_at_d(f, A, i)⟫ using I
+  letₛ U := ⟪i ∈ X | Fe_pull_at_d(f, A, i)⟫ using I
   exact ⟨U, fun i => (hU i).trans (⟨And.right,
-    fun ⟨x, hx, ix⟩ => ⟨hf.input_mem_of_pairMember ix, x, hx, ix⟩⟩)⟩
+    fun ⟨x, hx, ix⟩ => ⟨by chaseₛ, x, hx, ix⟩⟩)⟩
 
 /-- 单射把原像交集嵌入给定有限覆盖。 -/
 theoremₛ fe_pull_orth_l (h) {ω X Y f A B U V}
@@ -27,7 +27,7 @@ theoremₛ fe_pull_orth_l (h) {ω X Y f A B U V}
     (orth : Fe_orth_d I ω A B) : Fe_orth_d I ω U V := by
   obtain ⟨T, ht, cover⟩ := orth
   obtainₛ K, hk := ⟪z ∈ U | z ∈ V⟫
-  obtainₛ g, hg := ⟪f ↾ K⟫ using I
+  letₛ g := ⟪f ↾ K⟫ using I
   have sub i (hi : M.mem i K) : M.mem i X := by
     balance [hf.1.input_mem_of_pairMember] via [(hu i).mp ((hk i).mp hi).1]
   have gt := hg.isSetFunctionFromTo hf.1 sub
@@ -50,6 +50,6 @@ theoremₛ fe_pull_inverse_l {X Y f g A U} (hf : M.IsSetBijectionFromTo I f X Y)
     exact ⟨i, (eq i).mpr ⟨x, hx, ix⟩, (inv i x).mpr ix⟩
   · rintro ⟨i, hi, xi⟩
     obtain ⟨y, hy, iy⟩ := (eq i).mp hi
-    exact (hf.1.1.1.2 i y x iy ((inv i x).mp xi)) ▸ hy
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Combinatorics

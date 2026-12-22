@@ -35,9 +35,9 @@ theoremₛ Dj_iterable_d.name_core_l (Z : M.Models ZF) {ω D X U γ x}
   have hX := ja_value_trace_l K oa lev sx.1
   obtain_dep ⟨p, pX, fin, ord, T, tX, W, wX, name⟩ := ra_si_name_cover_l Z hw oa hX hx
   obtain_dep ⟨d, Y, V, j, ρ, u, e, S, suc, m, gen, sy, f, dd, up, fixed⟩ :=
-    it.mouse_core_l Z hw st sx hγ pX fin ord
+    (fillₛ it.mouse_core_l via [])
   obtain_dep ⟨b, ob, levY⟩ := (dj_stage0_iff_l.mp m.1).level
-  have hY := ja_value_trace_l K ob levY sy.1
+  haveₛ hY := ja_value_trace_l via [sy.1]
   have src := f.s0_l I
   have tx := ja_value_trans_l K hY
   have ty := ja_value_trans_l K hX
@@ -67,7 +67,7 @@ theoremₛ Dj_iterable_d.ordinal_subset_mouse_l (Z) ..
   have eq := Z.1.eq_of_same_members y x fun a =>
     ⟨fun ha => (g.mem_l k sy.2 sx.2 (fix a (.inl (sy' a ha))) yx).mp ha,
       fun ha => (g.mem_l k sy.2 sx.2 (fix a (.inl (sub a ha))) yx).mpr ha⟩
-  exact ⟨d, Y, V, m, gd, eq ▸ f.inject.1.input_mem_of_pairMember yx, gen⟩
+  chaseₛ
 
 /-- 在任意给定序数界以下，生成鼠模型的低部已经覆盖全部可迭代前鼠模型的低部。 -/
 theoremₛ dj_lower_ordinal_subset_iff_l (Z) ..
@@ -86,8 +86,8 @@ theoremₛ dj_lower_ordinal_subset_iff_l (Z) ..
   · rintro (hL | ⟨d, Y, V, m, lt, xY⟩)
     · exact .inl hL
     · have st := (dj_stage0_iff_l.mp m.1)
-      obtain_dep ⟨H, hH⟩ := ZF.v_exists_l I Z st.ordinal
-      obtain_dep ⟨S, hS⟩ := ZF.v_exists_l I Z oγ
+      obtainₛ H from ZF.v_exists_l I Z st.ordinal
+      obtainₛ S from ZF.v_exists_l I Z oγ
       exact .inr ⟨d, Y, V, H, m.2.1, hH, xY,
         (ZF.v_unfold_l I Z hH x).mpr ⟨γ, S, lt, hS, fun z hz => ZF.v_ordinal_mem_l I Z hS (sub z hz)⟩⟩
 
@@ -115,9 +115,9 @@ theoremₛ Dj_iterable_d.enumerated_mouse_l (Z) {ω D X U γ T h}
   have tx := ja_value_trans_l K levX
   have ty := ja_value_trans_l K levY
   have s := f.s0_l I
-  have gY := s.inject.1.input_mem_of_pairMember gh
+  chaseₛ as gY : M.mem g Y
   obtain_dep ⟨B, bY, gB⟩ := (ja_value_closed_l K ob levY).1.exists_l k .range gY gY gY
-  obtain_dep ⟨C, _, bc⟩ := s.inject.1.2.2 B bY
+  chaseₛ [s.inject] at B as ⟨C, _, bc⟩
   have hC := (s.rud_l I k sy.2 sx.2 ty tx .range gh gh gh bc).mp gB
   have eq : C = T := Z.1.eq_of_same_members C T fun x => (hC x).trans (ran x).symm
   subst C
@@ -125,18 +125,17 @@ theoremₛ Dj_iterable_d.enumerated_mouse_l (Z) {ω D X U γ T h}
   let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have sat a b e : Formula.satisfies (ρ a b e) φ ↔ Fn0_d a b e := fn0_sat_l k.1 ..
   have graph := s.base_l I k sy.2 sx.2 ty tx (p := φ) (fn0_delta_l ..)
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ γ B g) (ρ γ T h)
-    (Fin.cases (fix γ (.inr rfl)) (Fin.cases bc (fun _ => gh)))
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ γ B g) (ρ γ T h) (by rowₛ [fix γ (.inr rfl)])
   have fn' := (sat γ B g).mp (graph.mpr ((sat γ T h).mpr fn))
   have cover x (hx : M.mem x T) : ∃ y, Rd_entry_d y x j := by
     obtain_dep ⟨i, ix⟩ := (ran x).mp hx
     have hi := (fn.bound_l ix).1
-    obtain_dep ⟨y, hy, iy⟩ := fn'.2.1 i hi
-    obtain_dep ⟨z, _, yz⟩ := s.inject.1.2.2 y (ty B bY y hy)
+    chaseₛ [fn'] at i as ⟨y, hy, iy⟩
+    chaseₛ [s.inject, (ty B bY y hy)] at y as ⟨z, _, yz⟩
     have iz := (s.entry_l k sy.2 sx.2 ty tx (fix i (.inl hi)) yz gh).mp iy
     have ex := fn.2.2 i hi z (fn.bound_l iz).2 x hx iz ix
     exact ⟨y, ex ▸ yz⟩
   have fixed := mem_embedding_fixed_l Z ty s.inject (fun _ _ _ _ xy uv => s.mem_l k sy.2 sx.2 xy uv) tr cover
-  exact ⟨d, Y, V, m, gd, fixed.1⟩
+  balance [fixed.1]
 
 end YesMetaZFC.SetTheory.InnerModel

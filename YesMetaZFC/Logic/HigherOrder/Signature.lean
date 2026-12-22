@@ -39,11 +39,11 @@ structure Signature where
   relDomain : RelSymbol → List (SimpleType BaseSort)
 namespace Signature
 /-- 函数字符的未柯里化元数。 -/
-noncomputable def funcArity (σ : Signature) (symbol : σ.FuncSymbol) : Nat := (σ.funcDomain symbol).length
+noncomputable defₛ funcArity (σ : Signature) (symbol : σ.FuncSymbol) : Nat := (σ.funcDomain symbol).length
 /-- 关系字符的元数。 -/
-noncomputable def relArity (σ : Signature) (symbol : σ.RelSymbol) : Nat := (σ.relDomain symbol).length
+noncomputable defₛ relArity (σ) (symbol : σ.RelSymbol) : Nat := (σ.relDomain symbol).length
 /-- 把函数符号视为可继续被 `apply` 消费的柯里化类型。 -/
-noncomputable def funcSort (σ : Signature) (symbol : σ.FuncSymbol) : SimpleType σ.BaseSort :=
+noncomputable defₛ funcSort (σ) (symbol : σ.FuncSymbol) : SimpleType σ.BaseSort :=
   SimpleType.arrowFrom (σ.funcDomain symbol) (σ.funcCodomain symbol)
 end Signature
 end HigherOrder

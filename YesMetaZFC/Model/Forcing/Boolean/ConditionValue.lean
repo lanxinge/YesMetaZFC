@@ -30,13 +30,13 @@ theoremₛ bv_name_map_l {B R z} (O : Cond_order_d M B R z) (b τ Q : M.Domain) 
   obtain_dep ⟨K,S,e,family,empty,order,algebra⟩ := ropen_completion_l hZF O
   obtain_dep ⟨P,F,_,fn,values⟩ := bv_mem_graph_l hZF B R z b τ Q
   have typed : M.IsSetFunctionFromTo I F Q K := ⟨fn.1,fn.2.1,fun q hq => by
-    obtain_dep ⟨V,_,qV⟩ := fn.2.2 q hq
+    chaseₛ [fn] at q as ⟨V,_,qV⟩
     have value := ((values q V).mp qV).2
     exact ⟨V,(family V).mpr ⟨fun p hp => ⟨((value p).mp hp).1,((value p).mp hp).2.1⟩,
       value.regular_l hZF O⟩,qV⟩⟩
   refine_pack ⟨K,S,e,F,family,empty,order,algebra,typed,values,?_⟩
   intro G generic hb H valueH
-  obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
   refine ⟨j,inj,full,checks,?_⟩
   intro q V qV
   obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 q
@@ -114,7 +114,7 @@ theoremₛ bv_local_kernel_l .. (O hp hz) (b τ Q : M.Domain) :
   refine_pack ⟨K,S,e,U,A,P,N,k,J,F,family,empty,order,algebra,pU,minimal,interval,localAlgebra,project,
     kernel,sup,complement,principal,restriction,reduced,bij,fn,graph,?_⟩
   intro G generic hb hpG H valueH
-  obtain_dep ⟨j,inj,full,checks,reads⟩ := read₀ G generic hb H valueH
+  obtain_dep ⟨j,inj,full,checks,reads⟩ := fillₛ read₀ via []
   refine ⟨j,inj,full,checks,?_⟩
   intro q V qV
   obtain_dep ⟨_,W,qW,WV⟩ := (compose q V).mp qV
@@ -122,7 +122,7 @@ theoremₛ bv_local_kernel_l .. (O hp hz) (b τ Q : M.Domain) :
   have meet := ropen_meet_values_l hZF family order algebra.toBoolean_d hW hU ((projectValues W V).mp WV).2
   apply Iff.trans ?_ (reads q W qW)
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨r,hr,hrW⟩
     obtain_dep ⟨s,hs,sr,sp⟩ := generic.directed r p hr hpG
     have proper := generic.proper s hs
@@ -153,7 +153,7 @@ theoremₛ ropen_condition_hit_l {p C} (hp : M.mem p B) (hz : p ≠ z)
   · rintro ⟨q,hq,qC⟩
     obtain_dep ⟨r,hr,rD⟩ := generic.meets q hq D ((values q).mp (minimal V regular pV q qC)).2.2
     balance [generic.upward, ((read r).mp rD).2.2]
-  · exact fun h => ⟨p,h,pC⟩
+  · balance via []
 
 omit hZF O in
 theoremₛ ropen_hit_inter_l {A C V} (left : Ropen_d B R z A) (right : Ropen_d B R z C)
@@ -162,7 +162,7 @@ theoremₛ ropen_hit_inter_l {A C V} (left : Ropen_d B R z A) (right : Ropen_d B
     (∃ p, G p ∧ M.mem p V) ↔ (∃ p, G p ∧ M.mem p A) ∧ ∃ p, G p ∧ M.mem p C := by
   constructor
   · rintro ⟨p,hp,hV⟩
-    exact ⟨⟨p,hp,((inter p).mp hV).1⟩,p,hp,((inter p).mp hV).2⟩
+    balance via []
   · rintro ⟨⟨p,hp,pa⟩,q,hq,qc⟩
     obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
     have pos := generic.proper r hr
@@ -180,7 +180,7 @@ theoremₛ ropen_countable_le_l (f : Nat → M.Domain) (onto : Function.Surjecti
   obtain_dep ⟨q,hq,neg⟩ := regular_neg_witness_l right.2 (left.1 x hx).1 (left.1 x hx).2 hn
   obtain_dep ⟨G,generic,qG⟩ := internal_generic_l O f onto hq.1 hq.2.1
   have qX := left.2.1 x q (left.1 x hx).1 hq hx
-  have pG := (ropen_condition_hit_l hZF O hp hz pC minimal generic).mp ⟨q,qG,sub q qX⟩
+  have pG := (fillₛ ropen_condition_hit_l via []).mp ⟨q,qG,sub q qX⟩
   obtain_dep ⟨r,rG,rY⟩ := test G generic pG ⟨q,qG,qX⟩
   obtain_dep ⟨s,sG,sq,sr⟩ := generic.directed q r qG rG
   have pos := generic.proper s sG

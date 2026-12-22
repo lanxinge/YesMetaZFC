@@ -51,8 +51,8 @@ theoremₛ sp_finite_unsplit_on_l (Z) {ω F} (hω)
     apply (read C).mpr
     intro X hx
     obtain ⟨Y, hYX, hy, hY⟩ := (read B).mp ih X hx
-    obtainₛ D, hD := ⟪z ∈ Y | z ∈ A⟫
-    obtainₛ E, hE := ⟪z ∈ Y | z ∉ A⟫
+    letₛ D := ⟪z ∈ Y | z ∈ A⟫
+    letₛ E := ⟪z ∈ Y | z ∉ A⟫
     obtainₛ O, ho := ⟪∅[M]⟫
     have ho' := ZF.finite_empty_l I Z hω ho
     have lift T (hT : M.MemberSubset T Y) (ht : ¬ Finite_d I ω T) (hn : ¬ Sp_split_d I ω T A) :
@@ -87,14 +87,14 @@ theoremₛ sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω)
   have sat i X Y : φ.denote ((η.push i).push X) Y ↔ Sp_step_d I ω C i X Y := readₛ sp_step_sat_l I Z.1 _ _ _ _ _ _
   obtain ⟨F, hF, _, hf⟩ := ZFC.indexed_choice_l I Z φ η hω hw (by
     intro i X hi hx
-    obtain ⟨B, _, hB⟩ := hC.2.2 i hi
+    chaseₛ [hC] at i as ⟨B, _, hB⟩
     obtain ⟨hX, hiX⟩ := (state X).mp hx
     obtain ⟨Y, hy, hiy, h⟩ := step i B hB X hX hiX
     exact ⟨Y, (state Y).mpr ⟨fun x hx => hX x (hy x hx), hiy⟩,
       (sat i X Y).mpr ⟨hy, fun B' hB' => hC.1.2 i B B' hB hB' ▸ h⟩⟩)
   have next i j X Y (s : M.SuccessorOf j i) (hx : M.PairMember I i X F) (hy : M.PairMember I j Y F) :=
     (sat i X Y).mp (hf i j X Y s hx hy)
-  let θ : BinarySchema 0 := {code := closedₛ Formula.subset .newest (.bound 1)}
+  let θ : BinarySchema 0 := {code := closedₛ set! (y x) ⟪y ⊆ x⟫}
   let ξ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   have sub x y : θ.denote ξ x y ↔ M.MemberSubset y x := readₛ Formula.satisfies_subset_iff _ _ _
   have hdec := ZF.rel_chain_l I z θ ξ hω hF (fun x y t _ _ _ hx hy =>
@@ -103,13 +103,13 @@ theoremₛ sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω)
   have f : M.IsSetFunctionFromTo I F ω P := ⟨hF.1, hF.2.1, fun i hi =>
     (hF.2.2 i hi).imp fun X h => ⟨(hP X).mpr ((state X).mp h.1).1, h.2⟩⟩
   obtain ⟨X, hX, hx, h⟩ := fe_pseudointersection_l I z hω hP f
-    (fun _ Y hy => ((state Y).mp (hF.output_mem_of_pairMember hy)).2)
+    (fun _ Y hy => ((state Y).mp (by chaseₛ)).2)
     (fun i j A B hi ha hb => (sub A B).mp (hdec i j A B hi ha hb))
   refine ⟨X, hX, hx, fun i B hB A hA => ?_⟩
-  have hi := hC.input_mem_of_pairMember hB
+  chaseₛ as hi : M.mem i ω
   obtain ⟨j, s, hj⟩ := hω.1.2 i hi
-  obtain ⟨Y, _, hY⟩ := hF.2.2 i hi
-  obtain ⟨U, _, hU⟩ := hF.2.2 j hj
+  chaseₛ [hF] at i as ⟨Y, _, hY⟩
+  chaseₛ [hF] at j as ⟨U, _, hU⟩
   balance [sp_unsplit_mono_l, (h j U hU), ((next i j Y U s hY hU).2 B hB A hA)]
 
 /-- 可数并中的每一项若小于分裂数，则此并仍留下共同未分裂集。 -/
@@ -134,7 +134,7 @@ theoremₛ sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω hP hs) : ¬
   obtain ⟨_, C, hC, small, cover⟩ := cf_cut_family_l I z lf hf (fun j hj => by
     obtain ⟨a, ha, hja⟩ := (hU j).mp hj
     obtain ⟨i, hia⟩ := (hR a).mp ha
-    exact ⟨i, a, hia, hja⟩)
+    balance via [])
   obtain ⟨X, hX, hiX, unsplit⟩ := sp_countable_union_unsplit_l I Z hω hP hL.1.1 hs hC
     (fun i B h => (small i B h).2)
   obtain ⟨A, hA, h⟩ := hsplit X hX hiX
@@ -144,7 +144,7 @@ theoremₛ sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω hP hs) : ¬
 theoremₛ sp_s_cf_gt_omega_l (Z : M.Models ZFC) {ω P κ cf} (hω hP hs) (hc : M.IsCofinality I cf κ) : M.mem ω cf := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
-  obtain ⟨L, hL⟩ := hc.2.1
+  obtainₛ L from hc.2.1
   have hlim := hL.length_isLimitOrdinal z
   rcases KP.ordinal_trichotomy_l K (hω.isOrdinal K) hlim.1 with he | he | he
   · exact (sp_s_no_omega_cofinal_l I Z hω hP hs ⟨L, he.symm ▸ hL⟩).elim
@@ -173,7 +173,7 @@ theoremₛ sp_s_countable_bounded_l (Z : M.Models ZFC) {ω P κ A} (hω hP) (hκ
     ⟨hκ, by balance [ZF.exists_inclusionInjection, hκ.1.transitive, sp_s_gt_omega_l]⟩
   rcases Structure.bounded_or_cofinalSubset z hlim hA with h | h
   · exact h
-  · obtain ⟨a, ha⟩ := hlim.2.1
+  · obtainₛ a from hlim.2.1
     obtain ⟨b, hb, _⟩ := (h.2.2 a).mp ha
     obtain ⟨L, _, hL, _⟩ := ZF.cc_strict_cofinal_from_l I z hω h hAc hb
     exact (sp_s_no_omega_cofinal_l I Z hω hP hs ⟨L, hL⟩).elim

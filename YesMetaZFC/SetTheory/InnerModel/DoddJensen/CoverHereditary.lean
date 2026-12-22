@@ -20,7 +20,7 @@ include hw h
 
 /-- 编号域或成员图被遗漏，二者合在一起的真实坍塌是 η。 -/
 def Dj_miss_order_d (k : M.Models KP) (ω v η A : M.Domain) : Prop :=
-  ∃ Q S R f, M.IsCartesianProduct (kp_pair_l k) Q v v ∧ Dj_core_d k ω S ∧ Dj_core_d k ω R ∧
+  ∃ Q S R f, M.IsCartesianProduct I Q v v ∧ Dj_core_d k ω S ∧ Dj_core_d k ω R ∧
     Dj_core_d k ω f ∧ M.MemberSubset S v ∧ M.MemberSubset R Q ∧ Wc_iso_d S R η f ∧
     ¬ (M.mem S A ∧ M.mem R A)
 
@@ -35,7 +35,7 @@ theoremₛ transitive_l {a : D.Domain} {T Q : M.Domain}
     M.mem T A ∧ ∃ β H, Rd_entry_d a.val β j ∧ Rd_entry_d T H j ∧ M.TransitiveSet H ∧ Dj_small_d k ω β H := by
   obtain_dep ⟨S, R, f, cs, cr, _, sa, rq, iso⟩ := sm.numeric_l Z hw sq tr
   have inA := agree S cs (.inl sa)
-  exact (h.collapse_l Z hw ut card ae sa inA (agree R cr (.inr rq)) iso).imp_right And.right
+  exact (fillₛ h.collapse_l via [agree R cr (.inr rq)]).imp_right And.right
 
 /-- 编号和成员矩阵逐点固定时，整个传递集都在原像内，并被嵌入逐点固定。 -/
 theoremₛ fixed_transitive_l ..
@@ -48,11 +48,11 @@ theoremₛ fixed_transitive_l ..
   have ss := g.fixed_subset_l Z hw m.trans tv src dst aa
     (fun i ia => h.fixed i (h.limit.1.transitive _ ak _ ia)) (h.subLevel _ (agree _ cs (.inl sa))) sa
   obtain ⟨qq, pt⟩ := h.fixed_square_l Z hw ak sq
-  have rr := g.fixed_subset_l Z hw m.trans tv src dst qq pt (h.subLevel _ (agree _ cr (.inr rq))) rq
+  haveₛ rr := g.fixed_subset_l via [m.trans, h.subLevel _ (agree _ cr (.inr rq))]
   have ad := hd.1.transitive κ h.upper _ ak
   obtain_dep ⟨_, am⟩ := (hd.2 a.val (hd.1.mem ad)).mp ad
   have ae := h.height.transitive κ h.above _ ak
-  obtain ⟨ta, fa, _⟩ := h.collapse_l Z hw ut card ae sa (agree _ cs (.inl sa)) (agree _ cr (.inr rq)) iso
+  obtain ⟨ta, fa, _⟩ := fillₛ h.collapse_l via [agree _ cs (.inl sa), agree _ cr (.inr rq)]
   obtain_dep ⟨_, _, _, inj⟩ := sm
   exact ⟨ta, by balance [h.fixed_collapse_l, ZF.exists_compositionInjection]⟩
 
@@ -77,7 +77,7 @@ theoremₛ missing_code_l .. {b} {c} (ae)
   obtain_dep ⟨S, R, f, cs, cr, cf, sub, rs, iso⟩ := size.numeric_l Z hw sq ob.transitive
   refine ⟨Q, S, R, f, sq, cs, cr, cf, sub, rs, iso, ?_⟩
   rintro ⟨sa, ra⟩
-  obtain_dep ⟨_, _, β, T, mv, et, _, small⟩ := h.collapse_l Z hw ut card ae sub sa ra iso
+  obtain_dep ⟨_, _, β, T, mv, et, _, small⟩ := fillₛ h.collapse_l via []
   have eq := h.toLr_map_d.unique_l et bc
   have bt := (h.toLr_map_d.mem_l Z hw mv bc).mp ab
   let d : D.Domain := ⟨β, c.property.transitive_l Z bt⟩

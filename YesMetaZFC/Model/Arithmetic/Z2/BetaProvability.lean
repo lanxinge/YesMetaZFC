@@ -14,7 +14,7 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hZ₂
 
 theoremₛ sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
-    Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
+    Γ ⊢ₘ[T] ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
       (Logic.Arithmetic.Sequence.code_m φ lt_m Logic.Arithmetic.Z2.Beta.graph_m)).instantiateFreeTop n) := by
   apply Derives.theory_weaken hZ₂
   apply Completeness.derives_m

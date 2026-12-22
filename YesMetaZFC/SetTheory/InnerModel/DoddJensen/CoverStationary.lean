@@ -24,7 +24,7 @@ theoremₛ Dj_lift_d.early_l (hw : M.IsOmega ω) (h : Dj_lift_d k ω μ δ κ τ
   have m := h.toLr_map_d
   obtain_dep ⟨y,xy⟩ := m.value_l (h.subLevel x xa)
   have yd : M.MemberSubset y δ := by
-    have eq := m.delta_l Z hw (Formula.subset (.newest : Term 2) (.bound 1)) (by simp -implicitDefEqProofs)
+    have eq := m.delta_l Z hw (Formula.subset (.newest : Term 2) (.bound 1)) (by closedₛ)
       (.atom ..) ⟨Fin.cases x (fun _ => κ),fun _ => x⟩ ⟨Fin.cases y (fun _ => δ),fun _ => y⟩
       (Fin.cases xy (fun _ => h.move))
     simp only [Formula.satisfies_subset_iff] at eq

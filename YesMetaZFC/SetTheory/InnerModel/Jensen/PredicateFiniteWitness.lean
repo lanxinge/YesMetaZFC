@@ -38,7 +38,7 @@ theoremₛ Ra_fw_local_d.witness_l (Z : M.Models ZF) {ω W c U R u a i s x} (hw 
   have vw : M.mem v ω := (hw'.eq_l Z.1 hw) ▸ (nat v).mpr vn
   obtain_dep ⟨_, hS, aF, hr, program, _, eval, env, truth⟩ := h
   have prog : Fb_program_d k ω b l L F := ⟨ow.transitive v vw b bv, ow.transitive v vw l lv, program.2.2⟩
-  obtain_dep ⟨J, hJ⟩ := ZF.fseq_space_exists_l I Z hw U
+  obtainₛ J from ZF.fseq_space_exists_l I Z hw U
   have valid : Fw_cert_d k ω U R J u a i s x n b l L F E D H t r :=
     ⟨ow.transitive v vw n nv, hS, aF, hr, prog, (fv_space_l k prog.1 hJ).mpr (space.space_l Z hw), eval, env, truth⟩
   balance [valid.witness_l]
@@ -70,7 +70,7 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
   have pf : Fn0_d l L F := fn0_of_function_l k ⟨hF.2.1.2.1, hF.2.1.2.2, fun j hj => by
     obtain_dep ⟨o, jo⟩ := (hF.2.1.2.2 j).mp hj
     exact ⟨o, (range o).mpr ⟨j, jo⟩, jo⟩⟩
-  have program := fb_program_of_l k hF bw bound pf
+  haveₛ program := fb_program_of_l via [bw]
   obtain_dep ⟨E, D, H, eC, dC, hH, space, eval⟩ := ja_fv_eval_l Z hw oa hC hU hR program
   obtain_dep ⟨m, P, G, mC, pC, gC, cert⟩ := rd_finite_space_cert_l Z hw cl nt hU
     (fun _ h => ja_finite_space_l Z hw oa hC hU h) bw space
@@ -78,7 +78,7 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
   obtainₛ t, cut := ⟪g ↾ b⟫ using I
   have bsub := ow.transitive b bw
   have tf := cut.isSetFunctionFromTo gn bsub
-  have tC := rd_finite_seq_mem_l Z hw cl hU bw (tf.mono_target_l I (tr U hU))
+  haveₛ tC := rd_finite_seq_mem_l via [hU, tf.mono_target_l I (tr U hU)]
   have agree : Senv_agree_d I b g t := fun j y hj => ⟨fun h => (cut.2 j y).mpr ⟨hj, h⟩,
     fun h => ((cut.2 j y).mp h).2⟩
   have env := (fw_env_read_l k bsub fill upd gn (fn0_of_function_l k tf)).mpr agree

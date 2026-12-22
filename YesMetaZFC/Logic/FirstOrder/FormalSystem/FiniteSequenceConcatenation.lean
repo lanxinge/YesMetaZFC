@@ -16,29 +16,29 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 
 /-! ## 有限序列与顺序合并 -/
 
-noncomputable def finite_sequence_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_condition {bound free}
     (sequence : SetTerm bound free) : SetFormula bound free :=
   is_function_formula sequence ∧ₘ domₘ(sequence) ∈ₘ ωₘ
 
-noncomputable def finite_sequence_concatenation_left_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_concatenation_left_condition {bound free}
     (left candidate index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(left)) ⟶ₘ
     ((index ∈ₘ domₘ(candidate)) ∧ₘ
       ((candidate ·ₘ index) ≐ₘ (left ·ₘ index)))
 
-noncomputable def finite_sequence_concatenation_right_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_concatenation_right_condition {bound free}
     (left right candidate index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(right)) ⟶ₘ
     (((domₘ(left) +ₘ index) ∈ₘ domₘ(candidate)) ∧ₘ
       ((candidate ·ₘ (domₘ(left) +ₘ index)) ≐ₘ (right ·ₘ index)))
 
-noncomputable def finite_sequence_concatenation_spec {bound free : SetContext}
-    (left right candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ finite_sequence_concatenation_spec ..
+    (left right candidate) : SetFormula bound free :=
   let leftDeep : SetTerm bound (SetSort.set :: free) := left.weakenFree SetSort.set
   let rightDeep : SetTerm bound (SetSort.set :: free) := right.weakenFree SetSort.set
   let candidateDeep : SetTerm bound (SetSort.set :: free) :=
     candidate.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   finite_sequence_condition candidate ∧ₘ
     ((domₘ(candidate) ≐ₘ (domₘ(left) +ₘ domₘ(right))) ∧ₘ
       ((finite_sequence_concatenation_left_condition
@@ -56,35 +56,35 @@ noncomputable def finite_sequence_concatenation_definition_instance
 noncomputable def finite_sequence_concatenation_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_sequence_concatenation_definition_instance
-      (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+      (vₘ[.there (.there .here)] : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 非空有限序列空间 -/
 
-noncomputable def nonempty_finite_sequence_member_condition {bound free : SetContext}
+noncomputable defₛ nonempty_finite_sequence_member_condition {bound free}
     (source : SetTerm bound free)
     (sequence : SetTerm bound (SetSort.set :: free)) :
     SetFormula bound (SetSort.set :: free) :=
   (sequence ∈ₘ seq_spaceₘ(source.weakenFree SetSort.set)) ∧ₘ
     (numₘ(0) ∈ₘ domₘ(sequence))
 
-noncomputable def nonempty_finite_sequence_space_spec {bound free : SetContext}
-    (source candidate : SetTerm bound free) : SetFormula bound free :=
-  let sequence : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ nonempty_finite_sequence_space_spec ..
+    (source candidate) : SetFormula bound free :=
+  let sequence : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (nonempty_finite_sequence_member_condition source sequence)
 
-noncomputable def nonempty_finite_sequence_space_separation_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ nonempty_finite_sequence_space_separation_exists ..
+    (source) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (nonempty_finite_sequence_space_spec
       (source.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
 noncomputable def nonempty_finite_sequence_space_separation_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (nonempty_finite_sequence_space_separation_exists
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 noncomputable def nonempty_finite_sequence_space_definition_instance
     {bound free : SetContext}
@@ -96,37 +96,37 @@ noncomputable def nonempty_finite_sequence_space_definition_instance
 noncomputable def nonempty_finite_sequence_space_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (nonempty_finite_sequence_space_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 有限序列族的有限折叠 -/
 
-noncomputable def finite_sequence_family_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_family_condition {bound free}
     (family : SetTerm bound free) : SetFormula bound free :=
   let familyDeep : SetTerm bound (SetSort.set :: free) := family.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   finite_sequence_condition family ∧ₘ
     ((index ∈ₘ domₘ(familyDeep)) ⟶ₘ
       finite_sequence_condition (familyDeep ·ₘ index)).forallFreeTop SetSort.set
 
-noncomputable def finite_sequence_flatten_step_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_flatten_step_condition {bound free}
     (family accumulator index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(family)) ⟶ₘ
     ((accumulator ·ₘ Sₘ(index)) ≐ₘ
       ((accumulator ·ₘ index) ⌢ₘ (family ·ₘ index)))
 
-noncomputable def finite_sequence_flatten_spec {bound free : SetContext}
+noncomputable defₛ finite_sequence_flatten_spec {bound free}
     (family result : SetTerm bound free) : SetFormula bound free :=
   let familyOne : SetTerm bound (SetSort.set :: free) := family.weakenFree SetSort.set
   let resultOne : SetTerm bound (SetSort.set :: free) := result.weakenFree SetSort.set
-  let accumulator : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let accumulator : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let familyDeep : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
     familyOne.weakenFree SetSort.set
   let resultDeep : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
     resultOne.weakenFree SetSort.set
   let accumulatorDeep : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
     accumulator.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let stepAndResult : SetFormula bound (SetSort.set :: SetSort.set :: free) :=
     finite_sequence_flatten_step_condition familyDeep accumulatorDeep index ∧ₘ
       (resultDeep ≐ₘ (accumulatorDeep ·ₘ domₘ(familyDeep)))
@@ -146,8 +146,8 @@ noncomputable def finite_sequence_flatten_definition_instance {bound free : SetC
 noncomputable def finite_sequence_flatten_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_sequence_flatten_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 理论组合 -/
 

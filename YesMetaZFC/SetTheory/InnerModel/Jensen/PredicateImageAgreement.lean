@@ -24,13 +24,12 @@ theoremₛ ja_image_edge_l {D T g Q} (oa : M.IsOrdinal a) (lx : Ja_value_d U a X
       Rd_entry_d i x g → Rd_entry_d j y g → (Rd_entry_d i j R ↔ M.mem x y) := by
   have tx := (ja_value_closed_l K oa lx).1 .range g g g gx gx gx T ran
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_image_edge_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (p D T g) ⟪⌜ra_image_edge_m⌝ₚ(D, T, g, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases T (fun _ => g)), fun _ => g⟩
   have read p : φ.denote ρ p ↔ Ra_image_edge_d D T g p := readₛ ra_image_edge_sat_l Z.1 ..
-  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z oa lx qx φ ρ
-    (Fin.cases dx (Fin.cases tx (fun _ => gx)))
+  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z oa lx qx φ ρ (by rowₛ)
   have f := fn0_function_l k fn
   have edge {i j x y} (ix : Rd_entry_d i x g) (jy : Rd_entry_d j y g) :
       Rd_entry_d i j R ↔ M.mem x y := by
@@ -38,7 +37,7 @@ theoremₛ ja_image_edge_l {D T g Q} (oa : M.IsOrdinal a) (lx : Ja_value_d U a X
     · rintro ⟨p, pair, pr⟩
       obtain_dep ⟨a, _, b, _, pair', u, _, v, _, au, bv, uv⟩ := (read p).mp ((sep p).mp pr).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
-      exact f.1.2 i u x au ix ▸ f.1.2 j v y bv jy ▸ uv
+      balance [f.1.2]
     · intro xy
       obtain_dep ⟨p, pair⟩ := I.total i j
       obtain ⟨id', xt⟩ := fn.bound_l ix
@@ -53,20 +52,20 @@ variable (ob : M.IsOrdinal b) (ly : Ja_value_d V b Y)
 include Z ob ly oa lx h
 
 /-- 编号允许重复。同一个传递值域上的隶属矩阵唯一确定全部值。 -/
-theoremₛ image_l {D T g} (coll : Ra_collect_d Y D) (dy : M.mem D Y)
-    (gx : M.mem g X) (fn : Fn0_d D T g) (ran : Rd_fun_d .range g g g T)
+theoremₛ image_l .. (coll : Ra_collect_d Y D) (dy : M.mem D Y)
+    (gx fn ran)
     (tr : M.TransitiveSet T) : M.mem T Y ∧ M.mem g Y := by
   obtain_dep ⟨Q, qy, sq⟩ := ja_prod_l k (ja_value_closed_l K ob ly).1 dy dy
-  obtain_dep ⟨R,rx,rq,edge⟩ := ja_image_edge_l Z oa lx (h.sub D dy) gx fn ran (h.sub Q qy) sq
+  obtain_dep ⟨R,rx,rq,edge⟩ := fillₛ ja_image_edge_l via [h.sub D dy, h.sub Q qy]
   have ry := h.subset_l k (ja_value_closed_l K ob ly).1 (ja_value_closed_l K oa lx).1 qy rx rq
   have f := fn0_function_l k fn
   have graph : Wc_graph_d D R g := by
     refine ⟨f.1.1, fun i x ix => ⟨(fn.bound_l ix).1, fun j jd _ => ?_, fun y => ?_⟩⟩
-    · exact (fn.2.1 j jd).imp fun _ hz => hz.2
+    · chaseₛ
     · constructor
       · intro yx
         obtain_dep ⟨j, jy⟩ := (ran y).mp (tr x (fn.bound_l ix).2 y yx)
-        exact ⟨j, (fn.bound_l jy).1, (edge jy ix).mpr yx, jy⟩
+        chaseₛ
       · balance via [edge]
   exact coll.collapse_l Z ob ly dy ry (wf_of_collapse_l Z fn graph) fn graph (fun y => (ran y).mp)
 

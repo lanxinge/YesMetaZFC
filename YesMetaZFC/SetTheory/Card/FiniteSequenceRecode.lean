@@ -28,9 +28,9 @@ theoremₛ Fseq_recode_d.unique_l (hE : Extensional M) {f p q r}
 theoremₛ ZF.fseq_compose_l (hZF : M.Models ZF) {f X Y n p}
     (ff : M.IsSetFunctionFromTo I f X Y) (fp : M.IsSetFunctionFromTo I p n X) :
     ∃ q, M.IsSetFunctionFromTo I q n Y ∧ Fseq_recode_d I f p q := by
-  obtainₛ q, fq, graph := ⟪f ∘ p⟫ via fp, ff
+  obtainₛ q, fq, graph := ⟪f ∘ p⟫
   exact ⟨q, fq, fq.1.1, fun i y => (graph i y).trans
-    ⟨And.right, fun h => ⟨h.elim fun _ hx => fp.input_mem_of_pairMember hx.1, h⟩⟩⟩
+    ⟨And.right, fun h => ⟨h.elim fun _ hx => by chaseₛ, h⟩⟩⟩
 
 theoremₛ Fseq_recode_d.function_l (hZF) {f X Y n p q}
     (ff fp)
@@ -44,7 +44,7 @@ theoremₛ Fseq_recode_d.mono_l {f p q r s} (pr : Fseq_recode_d I f p r)
   obtain_dep ⟨i, y, c⟩ := pr.1 z hz
   obtain_dep ⟨x, ⟨v, cv, hv⟩, xy⟩ := (pr.2 i y).mp ⟨z, c, hz⟩
   obtain_dep ⟨w, cw, hw⟩ := (qs.2 i y).mpr ⟨x, ⟨v, cv, sub v hv⟩, xy⟩
-  exact I.unique cw c ▸ hw
+  balance [I.unique]
 
 theoremₛ Fseq_recode_d.subset_l {f X Y n p q r s}
     (hf : M.IsSetInjectionFromTo I f X Y) (fp pr qs) :
@@ -54,12 +54,12 @@ theoremₛ Fseq_recode_d.subset_l {f X Y n p q r s}
   · intro sub z hz
     obtain_dep ⟨i, x, c⟩ := fp.1.1 z hz
     have ix : M.PairMember I i x p := ⟨z, c, hz⟩
-    obtain_dep ⟨y, _, xy⟩ := hf.1.2.2 x (fp.output_mem_of_pairMember ix)
+    chaseₛ [hf] at x as ⟨y, _, xy⟩
     obtain_dep ⟨v, cv, hv⟩ := (pr.2 i y).mpr ⟨x, ix, xy⟩
     obtain_dep ⟨x', ix', x'y⟩ := (qs.2 i y).mp ⟨v, cv, sub v hv⟩
     have eq := hf.2 x' x y x'y xy; subst x'
     obtain_dep ⟨w, cw, hw⟩ := ix'
-    exact I.unique cw c ▸ hw
+    balance [I.unique]
 
 /-- 每个字母双射自动给出全部内部有限序列的实际双射和逐项复合图。 -/
 theoremₛ ZF.fseq_recode_l (hZF) {ω X Y A B f} (hw : M.IsOmega ω)

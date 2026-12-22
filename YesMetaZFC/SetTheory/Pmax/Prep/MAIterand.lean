@@ -64,7 +64,7 @@ theoremₛ check_image_exists_l {M} (hZF) (e X : M.Domain) :
   refine ⟨C_chk, G_chk, specC, ⟨⟨hGFn, fun ξ₁ ξ₂ s h1 h2 => ?_⟩, fun s hs => ?_⟩, specG⟩
   · balance [check_injective_l, ((specG ξ₁ s).mp h1).2, ((specG ξ₂ s).mp h2).2, hZF.1]
   · obtain_dep ⟨ξ, hξX, hξs⟩ := (specC s).mp hs
-    exact ⟨ξ, hξX, (specG ξ s).mpr ⟨hξX, hξs⟩⟩
+    balance via []
 
 section
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -121,7 +121,7 @@ theoremₛ finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Int
   balance [ZF.exists_compositionInjection]
 
 /-- 预先固定的接地决定条件池：`B_dec = Fn(ω, η, C_chk)`。 -/
-noncomputable def B_dec_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω η C_chk B_dec : M.Domain) : Prop :=
+noncomputable defₛ B_dec_d .. (I) (ω η C_chk B_dec : M.Domain) : Prop :=
   ∀ p, M.mem p B_dec ↔ Fn_d I ω η C_chk p
 
 theoremₛ b_dec_exists_l .. (I hZF)
@@ -130,7 +130,7 @@ theoremₛ b_dec_exists_l .. (I hZF)
 theoremₛ b_dec_equinumerous_l .. (I hZF) {ω η C_chk B_dec} (hω hη) (hC : M.CardinalLessOrEqual I C_chk η)
     (hCne : ∃ c, M.mem c C_chk) (hB : B_dec_d I ω η C_chk B_dec) :
     M.Equinumerous I B_dec η := by
-  obtain ⟨c₀, hc₀⟩ := hCne
+  obtainₛ c₀ from hCne
   letₛ P_sp := ⟪η × C_chk⟫ using I
   have hP_le : M.CardinalLessOrEqual I P_sp η :=
     ZF.infinite_product_l I hZF hω hη (ZF.exists_inclusionInjection hZF I (fun _ h => h)) hC hP_sp
@@ -147,7 +147,7 @@ theoremₛ b_dec_equinumerous_l .. (I hZF) {ω η C_chk B_dec} (hω hη) (hC : M
       ∃ a ∈ q, (∀ z ∈ q, z = a) ∧ ⟨ξ, c₀⟩[_] ∈ q⟫ using I with hKFn, hK
   case value =>
     intro ξ hξ
-    obtain_dep ⟨a, ha⟩ := I.total ξ c₀
+    obtainₛ a from I.total ξ c₀
     letₛ q := ⟪{a}⟫
     have hqFin : Finite_d I ω q := ZF.finite_insert_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
       fun z => (hq z).trans ⟨Or.inr, fun h => h.elim (fun h => (he₀ z h).elim) id⟩
@@ -155,11 +155,11 @@ theoremₛ b_dec_equinumerous_l .. (I hZF) {ω η C_chk B_dec} (hω hη) (hC : M
       refine ⟨⟨⟨fun z hz => ⟨ξ, c₀, (hq z).mp hz ▸ ha⟩,
         fun x y₁ y₂ ⟨b₁, hb1, hbq1⟩ ⟨b₂, hb2, hbq2⟩ => ?_⟩, ?_⟩, hqFin⟩
       · have h1 := (hq b₁).mp hbq1; have h2 := (hq b₂).mp hbq2; subst b₁; subst b₂
-        exact (I.injective hb1 hb2).2
+        balance [I.injective]
       · intro x y ⟨b, hb, hbq⟩
         have := (hq b).mp hbq; subst b
         obtain ⟨rfl, rfl⟩ := I.injective hb ha
-        exact ⟨hξ, hc₀⟩
+        balance via []
     refine ⟨q, (hB q).mpr hqFn, ⟨a, (hq a).mpr rfl, fun z hz => (hq z).mp hz, ⟨a, ha, (hq a).mpr rfl⟩⟩, ?_⟩
     rintro q₂ ⟨a₂, ha₂q, hsing₂, ⟨a', ha', ha'q⟩⟩
     have := hsing₂ a' ha'q; subst a₂
@@ -168,8 +168,8 @@ theoremₛ b_dec_equinumerous_l .. (I hZF) {ω η C_chk B_dec} (hω hη) (hC : M
       ⟨fun hz => ((hq z).mp hz).symm ▸ ha₂q, fun hz => (hq z).mpr (hsing₂ z hz)⟩
   have hη_le : M.CardinalLessOrEqual I η B_dec := by
     refine ⟨K_inj, hKFn, fun ξ₁ ξ₂ q h1 h2 => ?_⟩
-    obtain_dep ⟨_, a₁, ha₁q, hsing₁, ⟨b₁, hb1, hb1q⟩⟩ := (hK ξ₁ q).mp h1
-    obtain_dep ⟨_, a₂, ha₂q, hsing₂, ⟨b₂, hb2, hb2q⟩⟩ := (hK ξ₂ q).mp h2
+    obtain_dep ⟨_, a₁, ha₁q, hsing₁, b₁, hb1, hb1q⟩ := (hK ξ₁ q).mp h1
+    obtain_dep ⟨_, a₂, ha₂q, hsing₂, b₂, hb2, hb2q⟩ := (hK ξ₂ q).mp h2
     have := hsing₁ b₁ hb1q; subst b₁
     have := hsing₁ b₂ hb2q; subst b₂
     exact (I.injective hb1 hb2).1
@@ -204,7 +204,7 @@ theoremₛ ma_dec_rel_unique_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpre
     T₁ = T₂ :=
   hE.eq_of_same_members T₁ T₂ fun v => (h1 v).trans (h2 v).symm
 
-theoremₛ ma_dec_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ ma_dec_rel_exists_l (hZF : M.Models ZF) .. (I)
     (B G_pair τ : M.Domain) : ∃ T, Ma_dec_rel_d I B G_pair τ T := by
   let IK := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let φCol : BinarySchema 0 := {
@@ -234,7 +234,7 @@ theoremₛ ma_dec_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention
   obtain_dep ⟨π', hπ'Ran, hwCol⟩ := hRan w hwG
   have hπRan : M.mem π Ran := by
     rcases hwCol with ⟨u', hu'⟩ | ⟨hno, _⟩
-    · exact (I.injective hw hu').2 ▸ hπ'Ran
+    · balance [I.injective]
     · exact (hno ⟨u, π, hw⟩).elim
   exact (hProd v).mpr ⟨π, hπRan, p, hpB, hvp⟩
 
@@ -250,7 +250,7 @@ private set_predicate Ma_step_body_d / ma_step_body_m (B R e A_κ T_dec T_triv v
 
 end
 
-private theoremₛ ma_step_body_sat_l (hE : Extensional M) {n} (ρ : Env M n)
+private theoremₛ ma_step_body_sat_l (hE) {n} (ρ : Env M n)
     (B R e A_κ T_dec T_triv v : Term n) :
     Formula.satisfies ρ (ma_step_body_m B R e A_κ T_dec T_triv v) ↔
       ∃ π p, KPair_d M (v.eval ρ) π p ∧ M.mem p (B.eval ρ) ∧
@@ -263,7 +263,7 @@ private theoremₛ ma_step_body_sat_l (hE : Extensional M) {n} (ρ : Env M n)
   have env_eq (A T t : M.Domain) :
       (⟨Surface.sp_cons t (Surface.sp_cons A (fun _ => T)), fun _ => T⟩ : Env M 3) = top_env_l A T t := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   simp only [ma_step_body_shape_l hE, Ma_step_body_d, env_eq]
 
 section
@@ -278,7 +278,7 @@ set_predicate Ma_step_rel_d / ma_step_rel_m[𝒞] (B R e A_κ G_pair T_triv τ T
 end
 
 
-theoremₛ ma_step_rel_unique_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hE : Extensional M)
+theoremₛ ma_step_rel_unique_l .. (I hE)
     {B R e A_κ G_pair T_triv τ T₁ T₂}
     (h1 : Ma_step_rel_d I B R e A_κ G_pair T_triv τ T₁)
     (h2 : Ma_step_rel_d I B R e A_κ G_pair T_triv τ T₂) : T₁ = T₂ := by
@@ -288,14 +288,14 @@ theoremₛ ma_step_rel_unique_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpr
   subst D₂
   exact hE.eq_of_same_members T₁ T₂ fun v => (hv1 v).trans (hv2 v).symm
 
-theoremₛ ma_step_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ ma_step_rel_exists_l (hZF) .. (I)
     (B R e A_κ G_pair T_triv τ : M.Domain) :
     ∃ T, Ma_step_rel_d I B R e A_κ G_pair T_triv τ T := by
   let hKP := ZF.modelsKP hZF
   let IK := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
   obtain_dep ⟨T_dec, hDec⟩ := ma_dec_rel_exists_l hZF I B G_pair τ
-  obtain ⟨D₁, hD₁⟩ := coord_exists_l M hZF T_dec
-  obtain ⟨D₂, hD₂⟩ := coord_exists_l M hZF T_triv
+  obtainₛ D₁ from coord_exists_l M hZF T_dec
+  obtainₛ D₂ from coord_exists_l M hZF T_triv
   letₛ T := ⟪v ∈ (((⋃({D₁, D₂} as P₂) as D_π) × B) as Prod) |
     ma_step_body_sat_l(B, R, e, A_κ, T_dec, T_triv, v)⟫ using IK
   refine ⟨T, T_dec, hDec, fun v => (hT v).trans ?_⟩
@@ -320,7 +320,7 @@ theoremₛ ma_dec_rel_name_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} 
   apply check_pair_name_pool_l hZF heB (fun π hπ => let ⟨u, _, hC⟩ := (hPair.2.1 π).mp hπ; ⟨u, hC⟩)
   intro v hv
   obtain_dep ⟨u, π, S, p, hvp, huπ, _, _, hpB⟩ := (hDec v).mp hv
-  exact ⟨π, p, hvp, (hPair.2.1 π).mpr ⟨u, ((hPair.2.2.2 u π).mp huπ).1, ((hPair.2.2.2 u π).mp huπ).2⟩, hpB⟩
+  chaseₛ [hPair.2, hPair.2.2]
 
 theoremₛ ma_step_rel_name_l (hZF) .. (I)
     {e κ K_sq P_chk G_pair T_triv A_κ B R τ T}
@@ -338,7 +338,7 @@ theoremₛ ma_step_rel_name_l (hZF) .. (I)
     · obtain_dep ⟨u, π', S, p', hwp', huπ, _, _, _⟩ := (hDec w).mp hwD
       chaseₛ [hPair.2, hPair.2.2]
     · balance via [(check_entry_l M hZF.1 hI hP hTriv π q).mp ⟨w, hwp, hwT⟩, hPair.2.1]
-  exact ⟨π, p, hvp, hπP, hpB⟩
+  balance via []
 
 theoremₛ ma_step_rel_val_eq_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF)
     {𝒞 : OrderedPairConvention} (I)
@@ -361,7 +361,7 @@ theoremₛ ma_step_rel_val_eq_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF
   have hEnvNames : ∀ t : Term 3, Name_d M B (t.eval (top_env_l A_κ T_dec e)) := fun t => by
     cases t with
     | free _ => exact hDecName
-    | bound i => exact Fin.cases heName (Fin.cases hA (fun _ => hDecName)) i
+    | bound i => revert i; rowₛ
   have hReg := forces_regular_l O hZF (ma_good_m (.bound 1) (.bound 2) .newest)
     (top_env_l A_κ T_dec e) hEnvNames
   let ξ : Env (extension_l M hZF B R B U) 3 :=
@@ -410,7 +410,7 @@ theoremₛ ma_step_rel_val_triv_l {B R : M.Domain} (O hZF)
   have hEnvNames : ∀ t : Term 3, Name_d M B (t.eval (top_env_l A_κ T_dec e)) := fun t => by
     cases t with
     | free _ => exact hDecName
-    | bound i => exact Fin.cases heName (Fin.cases hA (fun _ => hDecName)) i
+    | bound i => revert i; rowₛ
   have hReg := forces_regular_l O hZF (.neg (ma_good_m (.bound 1) (.bound 2) .newest))
     (top_env_l A_κ T_dec e) hEnvNames
   let ξ : Env (extension_l M hZF B R B U) 3 :=
@@ -466,7 +466,7 @@ theoremₛ ma_step_rel_forces_l {B R} (O hZF)
   have hG : (ma_good_m (.bound 1) (.bound 2) (.newest : Term 3)).FreeClosed :=
     ma_good_m_freeClosed _ _ _ rfl rfl rfl
   let ρ := { envₛ[e, κ, A_κ, K_sq, P_chk, G_pair, T_triv, τ, T, R, B] with free := fun _ => B }
-  let e_args : Fin 3 → Term 11 := Fin.cases (.bound 0) (Fin.cases (.bound 2) (fun _ => .bound 8))
+  let e_args : Fin 3 → Term 11 := [.bound 0, .bound 2, .bound 8].get
   let α : Formula 1 11 :=
     .conj (Formula.isEmpty (.bound 0))
       (.conj (.mem (.bound 0) (.bound 10))
@@ -499,13 +499,11 @@ theoremₛ ma_step_rel_forces_l {B R} (O hZF)
   have names : ∀ i : Fin 3, Name_d M B ((e_args i).eval ρ) := by rowₛ
   have hMain : Forces_d M B R B (ma_good_m (.bound 1) (.bound 2) .newest) (top_env_l A_κ T e) e := by
     have hf := forces_of_generics_l (ma_good_m (.bound 1) (.bound 2) .newest) hG α hα e_args
-      (.bound 10) (.bound 9) (.bound 10) (.bound 0)
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl rfl
+      (.bound 10) (.bound 9) (.bound 10) (.bound 0) (by rowₛ) rfl rfl rfl rfl
       (fun K hK η O' _ _ _ hRaw U hU heU ξ hξ => ?_) hZF ρ O names heB hhne
       ((raw M hZF ρ).mpr ⟨he, heB, heκ, hA, hPair, hTriv, hStep⟩)
     · exact (forces_env_l hZF.1 (ma_good_m (.bound 1) (.bound 2) .newest) hG
-        ⟨fun i => (e_args i).eval ρ, ρ.free⟩ (top_env_l A_κ T e)
-        (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) e).mp hf
+        ⟨fun i => (e_args i).eval ρ, ρ.free⟩ (top_env_l A_κ T e) (by rowₛ) e).mp hf
     · let J_K := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP hK))
       obtain_dep ⟨he', heB', heκ', hA', hPair', hTriv', hStep'⟩ := (raw K hK η).mp hRaw
       let E := extension_l K hK ((Term.bound 10).eval η) ((Term.bound 9).eval η) ((Term.bound 10).eval η) U
@@ -526,14 +524,14 @@ theoremₛ ma_step_rel_forces_l {B R} (O hZF)
           Name_d K (η.bound 10) (t.eval (top_env_l (η.bound 2) T_dec (η.bound 0))) := fun t => by
         cases t with
         | free _ => exact hDecName
-        | bound i => exact Fin.cases heName' (Fin.cases hAName' (fun _ => hDecName)) i
+        | bound i => revert i; rowₛ
       let ξ_dec : Env E 3 := qenv_l hK (top_env_l (η.bound 2) T_dec (η.bound 0)) hEnvNames'
       have hξ_dec : Env_val_d hK (top_env_l (η.bound 2) T_dec (η.bound 0)) ξ_dec := by
         balance [qenv_val_l]
       have hVd : Qval_d K (η.bound 10) (η.bound 9) (η.bound 10) U T_dec (ξ_dec.bound 2) :=
         hξ_dec (.bound 2)
       have hDecEv0 : ξ_dec.bound 0 = j (η.bound 0) :=
-        qval_unique_l (hξ_dec (.bound 0)) (hj_val (η.bound 0) (η.bound 0) (check_empty_l hK he'))
+        qval_unique_l (hξ_dec (.bound 0)) (fillₛ hj_val .. (check_empty_l hK he'))
       have hDecEv1 : ξ_dec.bound 1 = j (η.bound 1) := by
         balance [qval_unique_l, (hξ_dec (.bound 1)), hj_val, η.bound]
       classical
@@ -586,14 +584,14 @@ theoremₛ ma_step_rel_forces_l {B R} (O hZF)
   have hAllNames : ∀ t : Term 3, Name_d M B (t.eval (top_env_l A_κ T e)) := fun t => by
     cases t with
     | free _ => exact hTName
-    | bound i => exact Fin.cases heName (Fin.cases hAName (fun _ => hTName)) i
+    | bound i => revert i; rowₛ
   have h12 := (forces_conj_l (preord_m (.bound 1) (.bound 2))
     (.conj (top_m (.bound 1) (.bound 2) .newest) (ccc_exists_m (.bound 1) (.bound 2)))
     (top_env_l A_κ T e) e).mp hMain
   have h23 := (forces_conj_l (top_m (.bound 1) (.bound 2) .newest)
     (ccc_exists_m (.bound 1) (.bound 2)) (top_env_l A_κ T e) e).mp h12.2
-  let j_shift : Fin 2 → Term 3 := Fin.cases (.bound 1) (fun _ => .bound 2)
-  have hj_cl : ∀ i : Fin 2, (j_shift i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  let j_shift : Fin 2 → Term 3 := [.bound 1, .bound 2].get
+  have hj_cl : ∀ i : Fin 2, (j_shift i).freeSupport = [] := by rowₛ
   have shift_force (φ₃ : Formula 1 3) (hφ₃ : φ₃.FreeClosed) (ψ : Formula 1 2) (hψ : ψ.FreeClosed)
       (hValid : ∀ (K : Structure.{u}) (hK : K.Models ZF) (η : Env K 3),
         Formula.satisfies η (.imp φ₃ (ψ.bind j_shift)))
@@ -603,9 +601,8 @@ theoremₛ ma_step_rel_forces_l {B R} (O hZF)
     have hχ : χ.FreeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _ hj_cl _).mpr hψ
     have hImp := forces_zf_valid_l O hZF (.imp φ₃ χ) ⟨hφ₃, hχ⟩ hValid
       (top_env_l A_κ T e) (fun i => hAllNames (.bound i)) heB hhne
-    haveₛ hc := forces_mp_l via [hZF.1, (forces_regular_l O hZF _ _ hAllNames).1, forces_regular_l O hZF χ _ hAllNames]
-    exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A_κ T)
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) e).mp
+    haveₛ hc := forces_mp_l via [hZF.1, (forces_regular_l O hZF _ _ hAllNames).1, (fillₛ forces_regular_l via [χ])]
+    exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A_κ T) (by rowₛ) e).mp
       ((forces_bind_l hZF.1 ψ j_shift (top_env_l A_κ T e) e).mp hc)
   have hPre_ord := shift_force (preord_m (.bound 1) (.bound 2)) (preord_m_freeClosed _ _ rfl rfl)
     (preord_m (.bound 0) (.bound 1)) (preord_m_freeClosed _ _ rfl rfl) (fun K hK η => by

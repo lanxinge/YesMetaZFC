@@ -21,10 +21,10 @@ variable {ω χ H : M.Domain} (hω : M.IsOmega ω)
 include hω hχ hωχ hH
 
 theoremₛ h_pair_l {p a b} (hp : Pair_d M p a b) (ha : M.mem a H) (hb : M.mem b H) : M.mem p H := by
-  obtainₛ E, hE := ⟪∅[M]⟫
+  letₛ E := ⟪∅[M]⟫
   have he : M.CardinalLessOrEqual I E ω := ZF.exists_inclusionInjection hZF I (fun x hx => (hE x hx).elim)
-  obtainₛ S, hS := ⟪E ∪ {a}⟫
-  have hs := ZF.countable_insert_l I hZF hω he hS
+  letₛ S := ⟪E ∪ {a}⟫
+  haveₛ hs := ZF.countable_insert_l via [hZF]
   have hp' x : M.mem x p ↔ M.mem x S ∨ x = b := by
     rw [hS x]
     exact (hp x).trans ⟨fun h => h.elim (fun h => Or.inl (Or.inr h)) Or.inr,
@@ -43,14 +43,14 @@ theoremₛ h_product_l {A B P} (ha : M.mem A H) (hb : M.mem B H)
   obtain_dep ⟨α, hα, haα⟩ := ZF.hmem_size_l I hZF ((hH A).mp ha)
   obtain_dep ⟨β, hβ, hbβ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hb)
   obtain_dep ⟨ν, hνχ, hν, hαν, hβν⟩ := ZF.common_cardinal_l I hZF hχ.isCardinal.1 hωχ hα hβ
-  obtain_dep ⟨F, hF⟩ := haα
-  obtain_dep ⟨G, hG⟩ := hαν
+  obtainₛ F from haα
+  obtainₛ G from hαν
   obtainₛ J, hJ := ⟪G ∘ F⟫ via hF, hG
   obtain_dep ⟨F, hF⟩ := hbβ
   obtain_dep ⟨G, hG⟩ := hβν
   obtainₛ K, hK := ⟪G ∘ F⟫ via hF, hG
-  obtainₛ W, hW := ⟪ν × ν⟫ using I
-  obtain_dep ⟨L, hL⟩ := ZF.exists_cartesianProductInjection hZF I hP hW hJ hK
+  letₛ W := ⟪ν × ν⟫ using I
+  obtainₛ L from ZF.exists_cartesianProductInjection hZF I hP hW hJ hK
   obtain_dep ⟨F, hF⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
@@ -64,7 +64,7 @@ theoremₛ h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
   obtainₛ (point) F, hf, spec := ⟪b ∈ B ↦ t ∈ T | InnerModel.Rd_fiber_d(R, b, t)⟫ using I
   case value =>
     intro b hb
-    obtain_dep ⟨t, ht⟩ := InnerModel.rd_fiber_exists_l (ZF.modelsKP hZF) R b
+    obtainₛ t from InnerModel.rd_fiber_exists_l (ZF.modelsKP hZF) R b
     refine ⟨t, (hT t).mpr ⟨b, hb, ht⟩, ht, ?_⟩
     intro u hu
     exact hZF.1.eq_of_same_members t u fun x => (ht x).trans (hu x).symm
@@ -83,7 +83,7 @@ theoremₛ h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
 theoremₛ h_relation_l {X Y R} (hX : M.mem X H) (hY : M.mem Y H)
     (bound : ∀ p, M.mem p R → ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y) : M.mem R H := by
   obtainₛ D, hd := ⟪X × Y⟫ using I
-  exact ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (h_product_l hZFC hω hχ hωχ hH hX hY hd) R
+  exact ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (fillₛ h_product_l via []) R
     (fun p hp => (hd p).mpr (bound p hp))
 
 end YesMetaZFC.SetTheory.ZFC

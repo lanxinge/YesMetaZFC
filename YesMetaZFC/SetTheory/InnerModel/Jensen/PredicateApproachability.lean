@@ -78,20 +78,18 @@ theoremₛ Ra_power_cut_d.approach_l (hw : M.IsOmega ω)
   obtain_dep ⟨C,club,short,cut⟩ := rows.club_l I Z lk lim.1
   refine ⟨C,club,short,fun ξ ξt => ?_⟩
   obtain_dep ⟨i,r,ik,rt,un,window⟩ := cut ξ ξt
-  obtain_dep ⟨D,v,du,vt,early⟩ := t.cut_l Z lk lim bounded read ik rt un
+  obtain_dep ⟨D,v,du,vt,early⟩ := fillₛ t.cut_l via []
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ ra_early_cut_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (y κ v D i a) ⟪⌜ra_early_cut_m⌝ₚ(κ, v, D, i, a, y)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.forallMem _
       (.iff (.mem ..) (.existsMem _ (ra_seen_delta_l ..))))) }
   let ρ : Env M 5 := ⟨fun j => [κ,v,D,i,r].get j,fun _ => κ⟩
   have sat y : φ.denote ρ y ↔ Ra_early_cut_d κ v D i r y := readₛ ra_early_cut_sat_l Z.1 ..
   have it := lim.1.transitive κ kt i ik
-  obtain_dep ⟨E,eu,sep⟩ := ja_separation_l Z s.ordinal s.level (low ξ ξt) φ ρ
-    (Fin.cases (low κ kt) (Fin.cases (low v vt) (Fin.cases du
-      (Fin.cases (low i it) (Fin.cases (low r rt) (fun j => j.elim0))))))
+  obtain_dep ⟨E,eu,sep⟩ := ja_separation_l Z s.ordinal s.level (low ξ ξt) φ ρ (by rowₛ)
   have ex := s.initial_l Z oa lx kx small ξt eu (fun y h => ((sep y).mp h).1)
   refine ⟨E,ex,fun y => (sep y).trans ?_⟩
   have eq := (sat y).trans ((early y).trans (window y).symm)
-  exact (and_congr_right fun _ => eq).trans ⟨fun h => h.2,fun h => ⟨h.2,h⟩⟩
+  balance [and_congr_right]
 
 end YesMetaZFC.SetTheory.InnerModel

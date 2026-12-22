@@ -38,17 +38,17 @@ theoremₛ il_limit_transitive_unique_l
     obtain_dep ⟨i,hi,f,s,fi,sx⟩ := lim β c X R h l mc m.1 x hx
     obtain_dep ⟨_,g,_,gi⟩ := legs i hi
     obtain_dep ⟨e,A,T,ie,ie',tm⟩ := row i hi
-    have f' := a.elementary i β f e A T c X R fi ie mc tm.1 m.1
-    have g' := b.elementary i β g e A T d Y S gi ie' md tm.1 m'.1
-    obtain_dep ⟨y,hy,sy⟩ := g'.1.1.2.2 s (f'.1.1.input_mem_of_pairMember sx)
+    haveₛ f' := a.elementary via [tm.1, m.1]
+    haveₛ g' := b.elementary via [tm.1, m'.1]
+    chaseₛ [g'.1] at s as ⟨y,hy,sy⟩
     exact_pack ⟨y,hy,i,f,g,s,hi,fi,gi,sx,sy⟩
   have rl y (hy : M.mem y Y) : ∃ x, M.mem x X ∧ Pair x y := by
     obtain_dep ⟨i,hi,g,s,gi,sy⟩ := lim' β d Y S h' l md m'.1 y hy
     obtain_dep ⟨f,_,fi,_⟩ := legs i hi
     obtain_dep ⟨e,A,T,ie,ie',tm⟩ := row i hi
-    have f' := a.elementary i β f e A T c X R fi ie mc tm.1 m.1
-    have g' := b.elementary i β g e A T d Y S gi ie' md tm.1 m'.1
-    obtain_dep ⟨x,hx,sx⟩ := f'.1.1.2.2 s (g'.1.1.input_mem_of_pairMember sy)
+    haveₛ f' := a.elementary via [tm.1, m.1]
+    haveₛ g' := b.elementary via [tm.1, m'.1]
+    chaseₛ [f'.1] at s as ⟨x,hx,sx⟩
     exact_pack ⟨x,hx,i,f,g,s,hi,fi,gi,sx,sy⟩
   have edge {x y u v} (p : Pair x y) (q : Pair u v) : M.mem x u ↔ M.mem y v := by
     obtain_dep ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p
@@ -60,20 +60,20 @@ theoremₛ il_limit_transitive_unique_l
       · exact ⟨i,hi,.inl rfl,.inr ji⟩
     obtain_dep ⟨F,H,fn,hn'⟩ := legs n hn
     obtain_dep ⟨e,A,N,en,en',tm⟩ := row n hn
-    have fm := a.elementary n β F e A N c X R fn en mc tm.1 m.1
-    have hm := b.elementary n β H e A N d Y S hn' en' md tm.1 m'.1
+    haveₛ fm := a.elementary via [tm.1, m.1]
+    haveₛ hm := b.elementary via [tm.1, m'.1]
     have lift {i f g s x y} (hi : M.mem i β) (in' : i = n ∨ M.mem i n)
         (fi : It_map_d G i β f) (gi : It_map_d G' i β g) (sx : Rd_entry_d s x f) (sy : Rd_entry_d s y g) :
         ∃ z, Rd_entry_d z x F ∧ Rd_entry_d z y H := by
       obtain_dep ⟨b',B,U,bi,bi',bm⟩ := row i hi
-      have ff := a.elementary i β f b' B U c X R fi bi mc bm.1 m.1
+      haveₛ ff := a.elementary via [bm.1, m.1]
       have ha := a.order.ordinal.transitive β h n hn
       have ord : Rd_entry_d i n T :=
         in'.elim (fun e => e.symm ▸ a.order.refl n ha) (fun h => lin i n ha h)
       obtain_dep ⟨r,ir⟩ := a.map_l Z ord
-      have ir' := oldMap i n hn in' r ir
+      haveₛ ir' := oldMap via []
       chaseₛ [a, b]
-    obtain_dep ⟨z,zx,zy⟩ := lift hi in' fi gi sx sy
+    obtain_dep ⟨z,zx,zy⟩ := fillₛ lift via [hi]
     obtain_dep ⟨w,wu,wv⟩ := lift hj jn fj gj tu tv
     exact (Smap_d.member_l I Z hw tm m fm zx wu).symm.trans (Smap_d.member_l I Z hw tm m' hm zy wv)
   have same x : ∀ y, Pair x y → x = y := by
@@ -83,33 +83,32 @@ theoremₛ il_limit_transitive_unique_l
       have p' := p
       obtain_dep ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p'
       obtain_dep ⟨e,A,T,eQ,eQ',t⟩ := row i hi
-      have hx := (a.elementary i β f e A T c X R fi eQ mc t.1 m.1).1.1.output_mem_of_pairMember sx
-      have hy := (b.elementary i β g e A T d Y S gi eQ' md t.1 m'.1).1.1.output_mem_of_pairMember sy
+      have hx := (fillₛ a.elementary via [t.1, m.1]).1.1.output_mem_of_pairMember sx
+      have hy := (fillₛ b.elementary via [t.1, m'.1]).1.1.output_mem_of_pairMember sy
       apply Z.1.eq_of_same_members
       intro v
       constructor
       · intro vx
         obtain_dep ⟨w,_,vw⟩ := lr v (tx x hx v vx)
-        exact (ih v vx w vw).symm ▸ (edge vw p).mp vx
+        balance [ih]
       · intro vy
-        obtain_dep ⟨w,_,wv⟩ := rl v (ty y hy v vy)
-        chaseₛ
+        balance via [rl v (ty y hy v vy)]
   have eq := Z.1.eq_of_same_members X Y fun v => ⟨fun h => by
-    chaseₛ,
+    balance via [] ,
     fun h => by
-      chaseₛ⟩
+      balance via []⟩
   subst Y
   obtain_dep ⟨cd,rs⟩ := smem_unique_l I Z.1 m m'
   refine ⟨rfl,cd,rs,?_⟩
   intro i hi f g fi gi
   obtain_dep ⟨e,A,T,eQ,eQ',tm⟩ := row i hi
-  have ff := (a.elementary i β f e A T c X R fi eQ mc tm.1 m.1).1.1
-  have gg := (b.elementary i β g e A T d X S gi eQ' md tm.1 m'.1).1.1
+  have ff := (fillₛ a.elementary via [tm.1, m.1]).1.1
+  have gg := (fillₛ b.elementary via [tm.1, m'.1]).1.1
   apply (fn0_of_function_l k ff).ext_l Z.1 (fn0_of_function_l k gg)
   intro s hs
-  obtain_dep ⟨v,_,sv⟩ := ff.2.2 s hs
-  obtain_dep ⟨w,_,sw⟩ := gg.2.2 s hs
+  chaseₛ [ff] at s as ⟨v,_,sv⟩
+  chaseₛ [gg] at s as ⟨w,_,sw⟩
   have e := same v w ⟨i,f,g,s,hi,fi,gi,sv,sw⟩
-  exact ⟨v,sv,e.symm ▸ sw⟩
+  balance [e.symm]
 
 end YesMetaZFC.SetTheory.Pmax

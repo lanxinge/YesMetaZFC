@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}} {P R z Q S w T V v F G : M.Domain}
 
 theoremₛ stage_nmap_l (hZF : M.Models ZF) (h : Reg_map_d M P R z Q S w F) (x : M.Domain) :
     ∃ t, Nmap_d M F x t ∧ Name_d M Q t ∧ ∀ s, Nmap_d M F x s → s = t := by
-  obtain ⟨t, ht⟩ := nmap_exists_l M hZF F x
+  obtainₛ t from nmap_exists_l M hZF F x
   exact ⟨t, ht, nmap_name_l M hZF (fun b c hc => (h.domain b c hc).2.2.1) ht,
     fun s hs => nmap_unique_l M hZF.1 (check_ind_l M hZF) F x s t hs ht⟩
 
@@ -35,10 +35,10 @@ theoremₛ stage_nmap_comp_l (hZF) (L : Cond_order_d M T V v)
   obtain_dep ⟨H, hH, he⟩ := reg_embed_comp_l hZF L h k
   refine ⟨H, he, hH, fun x t => ⟨?_, ?_⟩⟩
   · intro ht
-    obtain ⟨s, hs⟩ := nmap_exists_l M hZF F x
-    obtain ⟨a, ha⟩ := nmap_exists_l M hZF G s
+    obtainₛ s from nmap_exists_l M hZF F x
+    obtainₛ a from nmap_exists_l M hZF G s
     have he := nmap_unique_l M hZF.1 (check_ind_l M hZF) H x a t (nmap_comp_l hZF hH hs ha) ht
-    exact ⟨s, hs, he ▸ ha⟩
+    balance via []
   · rintro ⟨s, hs, ht⟩
     balance [nmap_comp_l]
 

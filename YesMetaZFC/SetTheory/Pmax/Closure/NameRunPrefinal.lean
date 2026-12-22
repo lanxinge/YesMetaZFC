@@ -63,8 +63,7 @@ theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : 
       obtain_dep ⟨j,q,jq',rfl,rfl⟩ := pull jq
       exact mem.mpr ((atA q).mpr ⟨j,mem.mp ij,jq'⟩)
   have count (q : W.Domain) (qA : W.mem q A) : Nonempty (Co_pmax_condition_d Z ω Ω z q.val) := by
-    obtain_dep ⟨j,_,jq⟩ := (atA q).mp qA
-    balance [view.roots, Iff.mp, rd]
+    balance [view.roots, Iff.mp, rd] via [(atA q).mp qA]
   have strong {q : W.Domain} (qA : W.mem q A) (R : Co_pmax_condition_d Z ω Ω z q.val) :
       Co_pmax_lt_d Z P R := by
     obtain_dep ⟨j,ij,jq⟩ := (atA q).mp qA
@@ -76,9 +75,9 @@ theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : 
       ((cl_chain_archive_read_l Z hw P R root a).1 j)
   have cD : M.mem P.c Q.D := by
     obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
-    obtain_dep ⟨q, qA⟩ : ∃ q, W.mem q A := by chaseₛ [cs.2, atA]
+    obtain_dep ⟨q, qA⟩ : ∃ q, W.mem q A := by balance via [cs.2, atA]
     obtain ⟨R⟩ := count q qA
-    obtain_dep ⟨v,h,_⟩ := cl_strength_archive_l CM wf hw zero P R (strong qA R)
+    obtain_dep ⟨v,h,_⟩ := fillₛ cl_strength_archive_l via [strong qA R]
     have inside := own R h 9
     obtain_dep ⟨_,_,_,_,_,_,_,ec,_,_,_⟩ := h
     exact ec ▸ inside
@@ -110,7 +109,7 @@ theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : 
   obtain_dep ⟨Y,F,ff,spec⟩ := cl_branch_collect_choice_l k lim Q.circle.branch (cl_chain_archive_schema_l s) ρ size (by
     intro q qA
     obtain ⟨R⟩ := count q qA
-    obtain_dep ⟨v,h,_⟩ := cl_strength_archive_l CM wf hw zero P R (strong qA R)
+    obtain_dep ⟨v,h,_⟩ := fillₛ cl_strength_archive_l via [strong qA R]
     let w : Fin 19 → W.Domain := fun j => ⟨v j,own R h j⟩
     exact ⟨w s,(valid q (w s)).mpr ⟨w,transfer.mpr h,rfl⟩⟩)
   obtain_dep ⟨fn,dom⟩ := cl_fn_domain_image_l K k e ei full ff.1 ff.2.1
@@ -121,7 +120,7 @@ theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : 
     exact ⟨mem.mpr (ff.input_mem_of_pairMember qy'),fun i => (v i).val,transfer.mp h,congrArg e hy⟩
   · rintro ⟨qA,v,av,vy⟩
     obtain ⟨q,qA',rfl⟩ := (full A q).mp qA
-    obtain_dep ⟨y',_,qy⟩ := ff.2.2 q qA'
+    chaseₛ [ff] at q as ⟨y',_,qy⟩
     obtain_dep ⟨w,wh,wy⟩ := (valid q y').mp (spec q y' qy)
     obtain ⟨R⟩ := count q qA'
     have eq := cl_chain_archive_column_unique_l Z wf hw zero P R root (transfer.mp wh) av s hs
@@ -181,7 +180,7 @@ theoremₛ Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domai
         ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem x R.k.val := by
     obtain_dep ⟨j,q,ij,_,jq,R,high⟩ := view.later_l Z limK ik xk
     exact_pack ⟨j,q,ij,jq,R,high⟩
-  obtain_dep ⟨A,readA,collect⟩ := Q.name_run_archive_columns_l CM wf hw zero ez cs view ip P
+  obtain_dep ⟨A,readA,collect⟩ := fillₛ Q.name_run_archive_columns_l via [P]
   obtain_dep ⟨N₀,nf,nd,nr⟩ := collect 3 (.inl rfl)
   obtain_dep ⟨G₀,gf,gd,gr⟩ := collect 4 (.inr (.inl rfl))
   obtain_dep ⟨H₀,hf,hd,hr⟩ := collect 5 (.inr (.inr (.inl rfl)))
@@ -232,7 +231,7 @@ theoremₛ Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domai
       · have pq := view.conditions.1.2 j p q jp ((Z.1.eq_of_same_members j l eq).symm ▸ lq)
         subst q
         rw [nf.2 p N L a.row b.row,gf.2 p G F a.map b.map,hf.2 p H V a.filter b.filter]
-        exact ⟨fun _ => Iff.rfl,fun _ _ _ => Iff.rfl,fun _ => Iff.rfl⟩
+        balance via []
       · simpa only [en,el,eg,ef,eh,ev] using cl_chain_archive_prefix_l CM wf hw zero P R S root
           (view.strict ij first jp P R) (view.strict jl jp lq R S) vR wS t (ea ▸ ta)
       · have s := cl_chain_archive_prefix_l CM wf hw zero P S R root

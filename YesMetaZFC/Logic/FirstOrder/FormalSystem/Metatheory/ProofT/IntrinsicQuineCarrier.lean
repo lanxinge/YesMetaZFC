@@ -98,8 +98,8 @@ private theoremₛ related_term_code_constant_condition_intro
   unfold related_term_code_constant_condition
   apply FirstOrder.Derives.exists_intro index
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
@@ -167,8 +167,8 @@ private theoremₛ related_term_list_code_cons_condition_intro
   unfold related_term_list_code_cons_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons previousLength (.cons head (.cons tail .nil)))
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   simpa only [subst_free, hNum, term_weaken_free_three] using
     FirstOrder.Derives.conj_intro
@@ -190,8 +190,8 @@ private theoremₛ related_term_code_application_condition_intro
   unfold related_term_code_application_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons arguments (.cons symbol (.cons arity .nil)))
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
@@ -345,11 +345,7 @@ theoremₛ related_quote_term_code_at_of_depth
             simpa [Signature.funcArity, hDomain] using
               (quote_arguments_term_list_code_at_of_depth
                 (σ := σ) (bound := bound) (free := free) arguments depth hBound)
-          have hArgumentsCode := term_list_code_at_code_mem_of_derives
-            (numₘ(depth))
-            (numₘ(σ.funcArity function))
-            (quote_arguments arguments : SetOpenTerm [])
-            hArgumentsDirect
+          haveₛ hArgumentsCode := term_list_code_at_code_mem_of_derives via []
           have hKeyInner := godel_pair_mem_formal_language_encoding_theory
             (Γ := ([] : Context signature []))
             (numₘ(σ.funcArity function) : SetOpenTerm [])

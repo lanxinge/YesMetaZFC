@@ -57,6 +57,6 @@ theoremₛ rule_intro_bounds (h𝒩 rules localCondition)
         (fun premise hp => hMembers _ (List.mem_map.mpr ⟨premise, hp, rfl⟩))⟩⟩, hLocal⟩
   obtain_dep ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (checked_monotone rules localCondition)
     hTrace (PureSourceHorn.expr_natural h𝒩 hv rule.head) hClosed hRow
-  exact ⟨extended, hBound, hRoot, hExtended⟩
+  balance via []
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceCheckedConstruction

@@ -111,7 +111,7 @@ theoremₛ qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
       (wit_defined_l M hZF.1 false B R z a t) hp (fun q hq => by
         balance via [hm.2])
     have hsN := (name_entry_l M (qval_name_l ht) hs).1
-    obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hsN
+    obtainₛ v from name_value_l (R := R) (z := z) (U := U) hsN
     have hey := (qval_eq_l O hZF hU hay hv).mp ⟨q, hq, he⟩
     exact ⟨s, b, hs, hU.upward q b hq (name_entry_l M (qval_name_l ht) hs).2 hqb, hey.symm ▸ hv⟩
   · rintro ⟨s, b, hs, hb, hsv⟩
@@ -136,7 +136,7 @@ private theoremₛ qwit_mem_l (k : Bool) {s t x y}
   constructor
   · rintro ⟨p, hp, a, b, ha, hpb, he⟩
     have haN := (name_entry_l M (qval_name_l ht) ha).1
-    obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) haN
+    obtainₛ v from name_value_l (R := R) (z := z) (U := U) haN
     have heq : x = v := by
       refine_balance [Iff.mp, qval_eq_l]
       refine ⟨p, hp, ?_⟩
@@ -185,7 +185,7 @@ theoremₛ extension_ext_l : Extensional (extension_l M hZF B R z U) where
         (d c : M.Domain) (hd : Entry_d M d c a) (hqc : Entry_d M q c R)
         (hn : Neg_d M B R z (fun p => Wit_d M k B R z p d b) q) : False := by
       have hdN := (name_entry_l M ha hd).1
-      obtain_dep ⟨w, hw⟩ := name_value_l (R := R) (z := z) (U := U) hdN
+      obtainₛ w from name_value_l (R := R) (z := z) (U := U) hdN
       have hm := (qval_mem_l O hZF hU hau).mpr
         ⟨d, c, hd, hU.upward q c hq (name_entry_l M ha hd).2 hqc, hw⟩
       exact no_wit k hdN hb hn ((qwit_mem_l O hZF hU k hw hbv).mpr (hmem w hm))
@@ -247,7 +247,7 @@ theoremₛ entry_min_l (hZF : M.Models ZF) {D} (hn : ∃ t, M.mem t D) :
   have hall := entry_ind_l (ZF.mem_ind_l M hZF
     (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))) φ ρ
     (fun t ih => (he t).mpr (fun ht => h ⟨t, ht, fun s b hs => (he s).mp (ih s b hs)⟩))
-  obtain_dep ⟨t, ht⟩ := hn
+  obtainₛ t from hn
   exact (he t).mp (hall t) ht
 
 set_predicate Min_name_d[M] / min_name_m (B R z p a t) in M :=
@@ -265,7 +265,7 @@ theoremₛ internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
     ∃ x, (extension_l M hZF B R z U).mem x X ∧
       ∀ y, (extension_l M hZF B R z U).mem y X → ¬ (extension_l M hZF B R z U).mem y x := by
   obtain_dep ⟨t, ⟨S, htS, hS⟩, ht⟩ := value_name_l X
-  obtain_dep ⟨x, hx⟩ := hn
+  obtainₛ x from hn
   obtain_dep ⟨s, b, hs, hb, _⟩ := (qval_mem_l O hZF hU ht).mp hx
   letₛ K := ⟪p ∈ B | ∃ a, min_name_sat_l(B, R, z, p, a, t)⟫
   obtain_dep ⟨p, hp, hpK⟩ := hU.meets b hb K (by
@@ -280,7 +280,7 @@ theoremₛ internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
       hmin c d hcd ((hD c).mpr ⟨(supp_entry_l M hS haS hcd).1,
         v, below_trans_l O hq.1 hv hr, hm⟩)⟩⟩)
   obtain_dep ⟨_, a, ha, ham, hmin⟩ := (hK p).mp hpK
-  obtain_dep ⟨A, hA⟩ := name_value_l (R := R) (z := z) (U := U) ha
+  obtainₛ A from name_value_l (R := R) (z := z) (U := U) ha
   refine ⟨A, (qval_mem_forcing_l O hZF hU hA ht).mp ⟨p, hp, ham⟩, fun y hy hya => ?_⟩
   obtain_dep ⟨c, d, hcd, _, hcy⟩ := (qval_mem_l O hZF hU hA).mp hya
   obtain_dep ⟨q, hq, hqt⟩ := (qval_mem_forcing_l O hZF hU hcy ht).mpr hy

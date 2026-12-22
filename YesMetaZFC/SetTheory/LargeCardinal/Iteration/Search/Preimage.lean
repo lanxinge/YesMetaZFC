@@ -37,7 +37,7 @@ theoremₛ Itb_segment_d.preimage_l (seg : Itb_segment_d A C S Y q P Q L H V f) 
     · rintro ⟨s,tag,sg⟩
       obtain_dep ⟨_,y,_,b,_,u,_,key,yu,ub⟩ := (read s).mp sg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
-      exact ⟨u,yu,ub⟩
+      balance via []
     · rintro ⟨u,xu,ua⟩
       obtain ⟨uv,ay⟩ := iso.function.bound_l ua
       have xd := (cut _).mpr ⟨(lim.projection.bound_l xu).1,u,uv,xu⟩
@@ -51,14 +51,14 @@ theoremₛ Itb_segment_d.preimage_l (seg : Itb_segment_d A C S Y q P Q L H V f) 
   · intro x xd
     obtain_dep ⟨_,u,uv,xu⟩ := (cut x).mp xd
     obtain_dep ⟨a,ay,ua⟩ := iso.function.2.1 _ uv
-    exact ⟨a,ay,edge.mpr ⟨u,xu,ua⟩⟩
+    balance [edge.mpr]
   · intro x _ a _ b _ xa xb
     obtain_dep ⟨u,xu,ua⟩ := edge.mp xa
-    exact (fn0_function_l k iso.function).1.2 _ _ _ ua (value xu xb)
+    chaseₛ [iso]
   · intro b by'
     obtain_dep ⟨v,vv,vb⟩ := iso.onto _ by'
     obtain_dep ⟨y,yv⟩ := (lim.range v).mp (seg.sub _ vv)
-    exact ⟨y,edge.mpr ⟨v,yv,vb⟩⟩
+    balance [edge.mpr]
   · intro x y b xx yb
     obtain_dep ⟨v,yv,vb⟩ := edge.mp yb
     obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 x xx
@@ -66,8 +66,7 @@ theoremₛ Itb_segment_d.preimage_l (seg : Itb_segment_d A C S Y q P Q L H V f) 
       ((lim.kernel _ _ _ _ xu yv).symm.trans ⟨fun eq => edge.mpr ⟨v,eq ▸ xu,vb⟩,?_⟩)
     intro xb
     have ub := value xu xb
-    exact iso.injective _ (iso.function.bound_l ub).1 _ (iso.function.bound_l vb).1 _
-      (iso.function.bound_l vb).2 ub vb
+    chaseₛ [iso]
   · intro x y b xx yb
     obtain_dep ⟨v,yv,vb⟩ := edge.mp yb
     obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 x xx
@@ -81,7 +80,7 @@ theoremₛ Itb_segment_d.preimage_l (seg : Itb_segment_d A C S Y q P Q L H V f) 
     · rintro ⟨a,xa,ab⟩
       have ua := value xu xa
       obtain ⟨v',ay⟩ := iso.function.bound_l ua
-      exact (iso.member u v' v vv a ay b by' ua vb).mpr ab
+      balance [iso.member]
   · intro x a xa
     obtain_dep ⟨u,xu,ua⟩ := edge.mp xa
     exact seg.predicate xu ua

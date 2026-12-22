@@ -31,7 +31,7 @@ structure Tg_raw_archive_row_d (α : Type u) where
   q : α
   p : α
 
-noncomputable def Tg_raw_archive_row_d.values_d {α : Type u} (s : Tg_raw_archive_row_d α) : Fin 11 → α :=
+noncomputable defₛ Tg_raw_archive_row_d.values_d {α : Type u} (s : Tg_raw_archive_row_d α) : Fin 11 → α :=
   fun i => [s.i,s.c,s.X,s.R,s.w,s.η,s.C,s.L,s.U,s.q,s.p].get i
 
 theoremₛ Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
@@ -54,23 +54,23 @@ structure Tg_raw_archive_frame_d (α : Type u) where
   G : α
   L : α
 
-noncomputable def Tg_raw_archive_row_d.link_d (f : Tg_raw_archive_frame_d M.Domain) (s : Tg_raw_archive_row_d M.Domain) : Prop :=
+noncomputable defₛ Tg_raw_archive_row_d.link_d (f : Tg_raw_archive_frame_d M.Domain) (s) : Prop :=
   M.mem s.i f.n ∧ Rd_entry_d s.i s.c f.Q ∧ It_map_d f.G f.o s.i s.p ∧ Rd_entry_d s.i s.L f.L
 
 variable (I : kpair_convention_l.Interpretation M)
 
-noncomputable def Tg_raw_archive_links_d (f : Tg_raw_archive_frame_d M.Domain) (D : M.Domain) : Prop :=
+noncomputable defₛ Tg_raw_archive_links_d (f) (D : M.Domain) : Prop :=
   ∀ m r, ∀ s : Tg_raw_archive_row_d M.Domain, M.PairMember I m r D → Rt_tuple_d s.values_d r → s.link_d f
 
 /-- 保存短图与三个事件坐标使用同一个原共同图；低层根约束不混入事件核心。 -/
-noncomputable def Tg_raw_saved_view_d (X R w U q g N S w' C c e a b z m h : M.Domain) : Prop :=
+noncomputable defₛ Tg_raw_saved_view_d (X R w U q g N S w' C c e a b z m h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d X R w U q v ∧
     ∃ n t κ u, M.PairMember I m n z ∧ M.PairMember I (v 41) t g ∧
       M.PairMember I (v 15) κ g ∧ M.PairMember I (v 11) u g ∧
       Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ s, M.PairMember I (v 40) s g ∧ Tg_play_d I N S C c b h s
 
-noncomputable def Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain) : Prop :=
+noncomputable defₛ Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain) : Prop :=
   ∃ s : Tg_raw_archive_row_d M.Domain, Rt_tuple_d s.values_d r ∧
     Smdl_d I s.c s.X s.R ∧ Tg_saved_d I s.w s.X s.R s.η s.C s.L s.U s.q ∧
     (∃ z₀, Rr_layer_d I Ω s.X s.R s.w z₀) ∧
@@ -81,7 +81,7 @@ noncomputable def Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N 
       (Rd_entry_d l χ S ∨ l = χ) ∧ Tg_root_square_d D₀ s.p p g ∧
       Tg_raw_saved_view_d I s.X s.R s.w s.U s.q g N S w C c e a b z m h
 
-noncomputable def Tg_raw_archive_views_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h : M.Domain) : Prop :=
+noncomputable defₛ Tg_raw_archive_views_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h) : Prop :=
   ∀ m r, M.PairMember I m r D → Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r
 
 /-- 空原档案是根初态的真实列实例。 -/
@@ -234,7 +234,7 @@ theoremₛ Tg_raw_archive_views_d.advance_l
   let N₀ := smdl_structure_l J (R := R) mn.2.1
   have limit : N₀.IsLimitOrdinal ⟨μ,first.left_rank.1⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l J mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
+      (by closedₛ) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
   have ordinal := limit.1.mem (show N₀.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
   have stored := old m r entry

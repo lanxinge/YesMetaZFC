@@ -12,13 +12,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ep_derived_limit_d (hZF : M.Models ZF) (ω κ L X R F j Y : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
+noncomputable defₛ Ep_derived_limit_d (hZF : M.Models ZF) (ω κ L X R F j Y : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
   Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S ∧ Di_limit_d A p T S q C V ∧
   Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C V ∧ Wf_rel_d C V ∧
   Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S ∧ Ep_collapse_d hZF ω X R q c C V ∧
   Ee_factor_d hZF j Y q C V ∧ Ep_length_d hZF ω κ L X R j Y q c C V
 
-theoremₛ Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F}
+theoremₛ Ep_limit_d.factor_l (hZF) {ω δ X A Y B j κ k K R L S F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j) (hY : M.TransitiveSet Y)
@@ -29,8 +29,8 @@ theoremₛ Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S
     (limit : Ep_limit_d hZF ω κ L X R F) :
     Ep_derived_limit_d hZF ω κ L X R F j Y := by
   obtain_dep ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse⟩ := limit
-  have factor := ee_factor_l hZF source hV hδ h hY hc hL hS hSY hF system limit
-  have comparison := ep_comparison_l hZF source.omega h source.transitive hY collapse factor
+  haveₛ factor := ee_factor_l via []
+  haveₛ comparison := ep_comparison_l via [source.omega, source.transitive]
   exact_pack ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse,
     factor, ep_length_l hZF comparison source.transitive hc hLo hκL hL
       (fun _ hα => ee_ordinal_node_l hZF source.omega hV hδ h hY hc hL hS hSY hF system limit hα)⟩

@@ -27,9 +27,9 @@ theoremₛ ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     (fun _ _ ir => (run.columns_l hZF.1 model trans ir).elim fun v h => ⟨v,h.1⟩)
   have read {i s : M.Domain} (hs : Rd_entry_d i s H) : ∃ r, ∃ v : Fin 26 → M.Domain,
       Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ Rd_quad_d s (v 22) (v 23) (v 24) (v 25) ∧
-      M.SuccessorOf (v 7) i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
+      M.SuccessorOf (v 7) i ∧ Wi_state_d I ω.val (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
     obtain_dep ⟨r,ir,v,tuple,quad⟩ := (graph i s).mp hs
-    obtain_dep ⟨w,tuple',_,_,stage⟩ := run.columns_l hZF.1 model trans ir
+    obtain_dep ⟨w,tuple',_,_,stage⟩ := fillₛ run.columns_l via [hZF.1]
     obtain_dep rfl := rt_tuple_inj_l tuple' tuple
     exact_pack ⟨r,v,ir,tuple,quad,stage,by balance [run.histories]⟩
   have trace {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (tuple : Rt_tuple_d v r) :
@@ -50,26 +50,26 @@ theoremₛ ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     balance [run.keep_l, hZF.1]
   refine ⟨D,H,⟨hf,?_,by balance [wi_chain_past_l]⟩,
     fun _ _ _ ir tuple => trace ir tuple⟩
-  chaseₛ
+  balance via []
 
 theoremₛ ab_outer_history_l ..
     (hΩ run) :
     ∃ D H T Q G U, Wi_history_d hZF ω.val cY.val Y.val S.val ω.val D H ∧
-      Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val ω.val T Q G cY.val Y.val S.val U ∧
+      Wi_state_d I ω.val ω.val T Q G cY.val Y.val S.val U ∧
       (∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r →
         Wi_at_d H i (v 22) (v 23) (v 24) (v 25)) ∧
       (∀ i T' Q' G' U', Wi_at_d H i T' Q' G' U' → Wi_keep_d Q' G' U' Q G U) ∧
       ∀ i d X V, Rd_entry_d i d Q → Smdl_d I d X V → Zc_model_d I ω.val d X V := by
   have fn := fn0_function_l (ZF.modelsKP hZF) run.function
-  obtain_dep ⟨D,H,history,atH⟩ := ab_outer_trace_l hZF model trans hΩ run
+  obtain_dep ⟨D,H,history,atH⟩ := fillₛ ab_outer_trace_l via []
   obtain_dep ⟨T,Q,G,U,state,keep⟩ := history.union_l hZF (hΩ.isLimitOrdinal (ZF.modelsKP hZF))
   -- 首行证书来自同一有限反射运行；不再向外运输壳内 ZFC 模式。
   obtain_dep ⟨o,empty,ho⟩ := hΩ.1.1
-  obtain_dep ⟨r₀,_,start⟩ := fn.2.2 o ho
+  chaseₛ [fn] at o as ⟨r₀,_,start⟩
   obtain_dep ⟨v₀,tuple₀,code,_⟩ := run.columns_l hZF.1 model trans start
-  have initial := atH o r₀ v₀ start tuple₀
+  haveₛ initial := atH .. start tuple₀
   have cert₀ := (run.queues o r₀ v₀ start tuple₀).frame.theory
-  have rootQ := (keep o _ _ _ _ initial).1 o (v₀ 0) code
+  have rootQ := (fillₛ keep via []).1 o (v₀ 0) code
   refine_pack ⟨D,H,T,Q,G,U,history,state,atH,keep,?_⟩
   intro i d X V id mx
   obtain_dep ⟨f,edge⟩ := state.diagram.map_l hZF
@@ -123,23 +123,23 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
     {F T₀ Q₀ G₀ U₀ : M.Domain}
     (hΩ : M.IsOmega ω.val)
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val)
-    (system : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val ω.val T₀ Q₀ G₀ cY.val Y.val S.val U₀)
+    (system : Wi_state_d I ω.val ω.val T₀ Q₀ G₀ cY.val Y.val S.val U₀)
     (records : ∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → Wi_keep_d (v 23) (v 24) (v 25) Q₀ G₀ U₀) :
     ∃ d X V J σ A Q T, Ab_limit_d hZF ω.val cY.val Y.val F C.val U.val d X V J σ A Q T := by
   have nodes {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) :
       Rd_entry_d i (v 0) Q₀ ∧ Rd_entry_d i (v 3) U₀ := by
-    obtain_dep ⟨w,wr,code,ret,_⟩ := run.columns_l hZF.1 model trans ir
+    obtain_dep ⟨w,wr,code,ret,_⟩ := fillₛ run.columns_l via [hZF.1]
     obtain_dep rfl := rt_tuple_inj_l vr wr
     have keep := records i r _ ir wr
     exact ⟨keep.1 i _ code,keep.2.2 i _ ret⟩
   obtain_dep ⟨o,empty₀,ho⟩ := hΩ.1.1
-  obtain_dep ⟨r₀,_,start⟩ := run.function.2.1 o ho
-  obtain_dep ⟨v,tuple₀,_,_⟩ := run.columns_l hZF.1 model trans start
-  have base := (run.queues _ _ _ start tuple₀).frame
+  chaseₛ [run.function] at o as ⟨r₀,_,start⟩
+  obtain_dep ⟨v,tuple₀,_,_⟩ := fillₛ run.columns_l via [hZF.1]
+  have base := (fillₛ run.queues via []).frame
   obtain_dep ⟨X₀,V₀,K₀,mx₀,source₀⟩ := system.sources o (v 0) (nodes start tuple₀).1
   obtain_dep ⟨L,B,p,H,R',r,d,X,V,J,σ,_,_,mdl,cone,⟨K,source⟩,ret,_,squares,_,_⟩ :=
     it_embedding_limit_l hZF hΩ system.diagram (system.branch_l hZF) ho (nodes start tuple₀).1
-      (it_source_mem_l hZF mx₀ source₀) run.target system.returns
+      (fillₛ it_source_mem_l via []) run.target system.returns
   obtain_dep ⟨j₀,oj⟩ := (cone.domain o).mp ho
   have root := cone.elementary o j₀ (v 0) (v 1) (v 2) oj (nodes start tuple₀).1 base.model.1
   have cert := base.theory.map_l hZF hΩ mdl.1 root
@@ -162,13 +162,13 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
   rw [ew] at sequence'
   have hw' : B₀.IsOmega (e w) := by transferₛ from hw₀ via elem reading Formula.satisfies_isOmega_iff
   rw [ew] at hw'
-  have square := squares o (v 3) j₀ (nodes start tuple₀).2 oj
+  haveₛ square := squares .. (nodes start tuple₀).2 oj
   have factor {x y z : M.Domain} (xy : Rd_entry_d x y j₀) (xz : Rd_entry_d x z (v 3)) : Rd_entry_d y z σ := by
     obtain_dep ⟨y',xy',yz⟩ := (square.2 x z).mp xz
     obtain_dep rfl := root.1.1.1.2 _ _ _ xy' xy
     exact yz
-  have qC := factor (values q) (ctx.rows o r₀ v start tuple₀).1
-  have tU := factor (values t) (ctx.rows o r₀ v start tuple₀).2
+  have qC := factor (values q) (fillₛ ctx.rows via []).1
+  have tU := factor (values t) (fillₛ ctx.rows via []).2
   refine_pack ⟨d,X,V,J,σ,(e a).val,(e q).val,(e t).val,
     ⟨hΩ,mdl,cert,source.transitive,⟨source.omega_mem,(e a).property,(e q).property,(e t).property⟩,
       hw',sequence',product',ret,qC,tU,cone.function,cone.domain,?_,?_,cone.cover,?_⟩⟩
@@ -176,7 +176,7 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
     have data := (run.queues _ _ _ ir vr).frame
     have node := nodes ir vr
     have leg := cone.elementary i j (v 0) (v 1) (v 2) ij node.1 data.model.1
-    have square := squares i (v 3) j node.2 ij
+    haveₛ square := squares .. node.2 ij
     have productEq {x y z : M.Domain} (xz : Rd_entry_d x z (v 3)) (yz : Rd_entry_d y z σ) : Rd_entry_d x y j := by
       obtain_dep ⟨y',xy',yz'⟩ := (square.2 x z).mp xz
       obtain_dep rfl := ret.1.2 _ _ _ yz' yz
@@ -196,19 +196,19 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
     · exact_pack ⟨i,j,x,Or.inl (hZF.1.eq_of_same_members n i eq),ij,xy⟩
     · exact_pack ⟨i,j,x,Or.inr lt,ij,xy⟩
     · -- 旧表示经原列箭头移到指定后来行；锥交换律保持同一个极限值。
-      obtain_dep ⟨r,_,ir⟩ := run.function.2.1 i hi
-      obtain_dep ⟨s,_,ns⟩ := run.function.2.1 n hn
+      chaseₛ [run.function] at i as ⟨r,_,ir⟩
+      chaseₛ [run.function] at n as ⟨s,_,ns⟩
       obtain_dep ⟨v,vr,_,_⟩ := run.columns_l hZF.1 model trans ir
       obtain_dep ⟨w,ws,_,_⟩ := run.columns_l hZF.1 model trans ns
       have left := (run.queues _ _ _ ir vr).frame
       have right := (run.queues _ _ _ ns ws).frame
       obtain_dep ⟨f,arrow⟩ := system.diagram.map_l hZF (system.linear i n hn gt)
-      have move := system.diagram.elementary i n f _ _ _ _ _ _ arrow (nodes ir vr).1 (nodes ns ws).1 left.model.1 right.model.1
-      have old := cone.elementary i j _ _ _ ij (nodes ir vr).1 left.model.1
-      obtain_dep ⟨z,hz,xz⟩ := move.1.1.2.2 x (old.1.1.input_mem_of_pairMember xy)
+      haveₛ move := system.diagram.elementary .. arrow (nodes ir vr).1 (nodes ns ws).1 left.model.1 right.model.1
+      haveₛ old := cone.elementary .. ij (nodes ir vr).1 left.model.1
+      chaseₛ [move.1] at x as ⟨z,hz,xz⟩
       obtain_dep ⟨k,nk⟩ := (cone.domain n).mp hn
-      have new := cone.elementary n k _ _ _ nk (nodes ns ws).1 right.model.1
-      obtain_dep ⟨y',_,zy⟩ := new.1.1.2.2 z hz
+      haveₛ new := cone.elementary .. nk (nodes ns ws).1 right.model.1
+      chaseₛ [new.1] at z as ⟨y',_,zy⟩
       obtain_dep rfl := old.1.1.1.2 _ _ _ (cone.commute i n f j k arrow ij nk x z y' xz zy) xy
       exact_pack ⟨n,k,z,Or.inl rfl,nk,zy⟩
 

@@ -27,8 +27,8 @@ theoremₛ Td_alphabet_d.pending_rank_two_l
   have hkZ := KP.v_ordinal_subset_l (ZF.modelsKP hZF) rank k (above k hk)
   have oβ := KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I rank) first
   obtain ⟨Z₁,r₁⟩ := ZF.v_exists_l I hZF oβ
-  have pow₁ := ZF.v_successor_l I hZF rank r₁ first
-  have pow₂ := ZF.v_successor_l I hZF r₁ target second
+  haveₛ pow₁ := ZF.v_successor_l via [rank]
+  haveₛ pow₂ := ZF.v_successor_l via [target]
   obtain_dep ⟨a,b,ha,hb,hp⟩ := pair
   have ha₁ : M.mem a Z₁ := (pow₁ a).mpr (fun y hy => ((ha y).mp hy).symm ▸ hkZ)
   have hb₁ : M.mem b Z₁ := (pow₁ b).mpr (fun y hy =>
@@ -42,9 +42,9 @@ theoremₛ Td_alphabet_d.pending_rank_l
     (alphabet rank hS above hk hz first second) (third : M.SuccessorOf η γ)
     (target : V_d I η W) (pair) : M.mem p W := by
   have oβ := KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I rank) first
-  have oγ := KP.successor_isOrdinal (ZF.modelsKP hZF) oβ second
+  haveₛ oγ := KP.successor_isOrdinal via [ZF.modelsKP hZF]
   obtain ⟨Z₂,r₂⟩ := ZF.v_exists_l I hZF oγ
-  have hp₂ := alphabet.pending_rank_two_l hZF rank hS above hk hz first second r₂ pair
+  haveₛ hp₂ := alphabet.pending_rank_two_l via []
   exact ZF.v_mono_l I hZF r₂ target (fun x hx => (third x).mpr (Or.inl hx)) p hp₂
 
 /-- 指定字母实际产生位于第二后继层的同一 pending 对。 -/
@@ -92,7 +92,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
     ∃ d q r, M.IsOrdinalAddition I d k k ∧ M.SuccessorOf q d ∧ M.mem q ω ∧
       Fn0_d q X r ∧ Rd_entry_d e S r ∧ Td_groups_d I ω e q r a b := by
   let ρ : Env M 7 := ⟨fun i => [ω,e,X,S,a,b,k].get i,fun _ => ω⟩
-  let φ : UnarySchema 7 := { code := closedₛ .imp (Formula.subset .newest (.bound 7)) (td_tuple_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest) }
+  let φ : UnarySchema 7 := { code := closedₛ set! (k ω e X S a b x) ⟪k ⊆ x → ⌜td_tuple_m⌝ₚ(ω, e, X, S, a, b, k)⟫ }
   have sat i : φ.denote ρ i ↔ (M.MemberSubset i k → Td_tuple_d I ω e X S a b i) := by
     simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
       td_tuple_sat_l I hZF.1]
@@ -107,7 +107,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         intro _
         have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
         obtain_dep ⟨q,sq,hq⟩ := hw.1.2 e he
-        obtainₛ r, fr, points := ⟪q ↦ S⟫ using I via hS
+        obtainₛ r, fr, points := ⟪q ↦ S⟫ using I
         have cut f : M.IsRestrictionOf I e f e := ⟨(tg_graph_empty_l I empty).1.1,
           fun i x => iff_of_false (fun ⟨p,_,hp⟩ => empty p hp) (fun h => empty i h.1)⟩
         have groups : Td_groups_d I ω e q r e e := by
@@ -139,7 +139,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
           td_restrict_next_l (ZF.modelsKP hZF) fb.1 succ rb rb₁ pairB pbB]
         have oi := hw.members_areOrdinals (ZF.modelsKP hZF) i hi
         obtain_dep ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I j oi
-        have next := Structure.natural_add_left_successor hZF I hw hi succ hi add hp
+        haveₛ next := Structure.natural_add_left_successor via []
         have ep := next.eq hZF.1 sq
         have twice : M.IsOrdinalAddition I q₁ j j :=
           (ZF.ordinalAddition_successor_iff hZF I oi succ).mpr ⟨q,ep ▸ hp,sq₁⟩
@@ -148,7 +148,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
     exact fun i hi => (sat i).mp (induction i hi)
   obtain_dep ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := build k hk (fun _ h => h)
   have self f Y (ff : M.IsSetFunctionFromTo I f k Y) : M.IsRestrictionOf I f f k :=
-    ⟨ff.1.1,fun i x => ⟨fun h => ⟨ff.input_mem_of_pairMember h,h⟩,fun h => h.2⟩⟩
+    ⟨ff.1.1,fun i x => ⟨fun h => ⟨by chaseₛ,h⟩,fun h => h.2⟩⟩
   have ea := ra.eq hZF.1 (self a A fa)
   have eb := rb.eq hZF.1 (self b B fb)
   subst a₀ b₀
@@ -160,8 +160,8 @@ theoremₛ td_tuple_pending_l {ω e k X S a b A B p α}
     (hp : M.mem p X) (hα : M.mem α X) :
     ∃ d q h m r, Td_record_d I ω e k X S a b p α d q h m r := by
   obtain_dep ⟨d,q,r₀,add,sq,hq,fr₀,root,groups⟩ := td_tuple_prefix_l hZF hw empty hk fa fb hS ha hb
-  obtain_dep ⟨h,m,r,record,_⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq fr₀ root groups hp hα
-  exact_pack ⟨d,q,h,m,r,record⟩
+  obtain_dep ⟨h,m,r,record,_⟩ := fillₛ td_record_append_l .. hw empty hq add sq fr₀ root groups hp hα
+  balance via []
 
 /-- 同一实际记录立即产生完整类型及完整 pending 查询成员。 -/
 theoremₛ tt_demand_tuple_realize_l
@@ -231,19 +231,19 @@ theoremₛ td_reply_realize_l
   have hβ₁ := oη.transitive β₂ s₃.predecessor_mem β₁ s₂.predecessor_mem
   have hβ := oη.transitive β₁ hβ₁ β s₁.predecessor_mem
   have small := ZF.v_mono_l I hZF hZ rank (oη.transitive β hβ)
-  obtain ⟨Z₁,hZ₁⟩ := ZF.v_exists_l I hZF (oη.mem hβ₁)
-  have next := ZF.v_successor_l I hZF hZ hZ₁ s₁
+  obtainₛ Z₁ from ZF.v_exists_l I hZF (oη.mem hβ₁)
+  haveₛ next := ZF.v_successor_l via []
   have lower := ZF.v_mono_l I hZF hZ₁ rank (oη.transitive β₁ hβ₁)
-  have labels := node.aux_labels_rank_l hZF hZ hS
+  haveₛ labels := node.aux_labels_rank_l via []
   have ha := lower a ((next a).mpr labels.1)
   have hb := lower b ((next b).mpr labels.2)
-  obtain_dep ⟨p,hp,cp⟩ := alphabet.pending_pair_l hZF hZ hS above hk chosen s₁ s₂ s₃ rank
+  obtain_dep ⟨p,hp,cp⟩ := fillₛ alphabet.pending_pair_l via []
   have ranges := alphabet.node_l I hZF.1 node
   have fa : M.IsSetFunctionFromTo I a k U₁ := ⟨node.2.1.1,node.2.1.2,
     fun i hi => ((node.2.1.2 i).mp hi).imp fun x hx => ⟨ranges.1 i x hx,hx⟩⟩
   have fb : M.IsSetFunctionFromTo I b k U₂ := ⟨node.2.2.1.1,node.2.2.1.2,
     fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨ranges.2 i x hx,hx⟩⟩
-  have hδ := ZF.v_ordinal_mem_l I hZF rank (oη.transitive β hβ δ bound.2.1)
+  haveₛ hδ := ZF.v_ordinal_mem_l via [oη.transitive β hβ δ bound.2.1]
   obtain_dep ⟨d,q,h,m,r,D,w,qp,qn,record,actual,pending,hqp,nodeQuery,hqn⟩ :=
     tt_demand_tuple_realize_l hZF hw empty hk rank model fa fb (small S hS) ha hb hp
       (ZF.v_ordinal_mem_l I hZF rank hβ) hδ constants hwU hAU hkU hsU node

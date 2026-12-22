@@ -19,10 +19,10 @@ structure Test (T : SetTheory) where
   positive : ∀ left right, checked left right = true → Derives T [] (condition (numₘ(left)) (numₘ(right) : Code))
   negative : ∀ left right, checked left right = false → Derives T [] (¬ₘ condition (numₘ(left)) (numₘ(right) : Code))
 
-noncomputable def checked {T : SetTheory} (test : Test T) (root : Nat) : Bool :=
+noncomputable defₛ checked {T} (test : Test T) (root : Nat) : Bool :=
   decide (root = nodeValue 0 [field root 0, field root 1]) && test.checked (field root 0) (field root 1)
 
-@[simp] theoremₛ checked_pair {T} (test : Test T) (left right : Nat) :
+@[simp] theoremₛ checked_pair .. (test) (left right : Nat) :
     checked test (nodeValue 0 [left, right]) = test.checked left right := by simp [checked]
 
 noncomputable def matrix {T : SetTheory} (test : Test T) {bound free : SetContext}
@@ -35,9 +35,9 @@ noncomputable def matrix {T : SetTheory} (test : Test T) {bound free : SetContex
       (root.substituteMapped bs fs) (left.substituteMapped bs fs) (right.substituteMapped bs fs) := by
   simp [matrix, Formula.substituteMapped]
 
-noncomputable def template {T : SetTheory} (test : Test T) : FormulaTemplate.Unary where
-  body := quantify 2 (Sₘ(.fvar .here))
-    (matrix test (.fvar .here) (.bvar (project_bound_variable (0 : Fin 2))) (.bvar (project_bound_variable (1 : Fin 2))))
+noncomputable defₛ template .. (test) : FormulaTemplate.Unary where
+  body := quantify 2 (Sₘ(vₘ[.here]))
+    (matrix test vₘ[.here] (.bvar (project_bound_variable (0 : Fin 2))) (.bvar (project_bound_variable (1 : Fin 2))))
 
 private theoremₛ positive .. (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
@@ -46,7 +46,7 @@ private theoremₛ positive .. (C : CertificateCore T)
   obtain_dep ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
   have hShape := of_decide_eq_true hShape
   let values : Fin 2 → Nat := fun i => field root i.val
-  have hMatrix : Derives T [] (matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by
+  have hMatrix : ⊢ₘ[T] (matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by
     refine .conj_intro ?_ (test.positive _ _ hTest)
     rw [hShape]
     simpa [values] using FirstOrder.Derives.eq_symm (node_evaluate C 0 [field root 0, field root 1])
@@ -62,7 +62,7 @@ private theoremₛ positive .. (C : CertificateCore T)
 
 private theoremₛ negative {T} (C test root)
     (h : checked test root = false) : Derives T [] (¬ₘ template test (numₘ(root) : Code)) := by
-  have hMatrix : ∀ values : Fin 2 → Nat, Derives T []
+  have hMatrix : ∀ values : Fin 2 → Nat, ⊢ₘ[T]
       (¬ₘ matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by
     intro values
     apply FirstOrder.Derives.neg_intro

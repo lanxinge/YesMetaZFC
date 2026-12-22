@@ -43,20 +43,20 @@ theoremₛ cohen_step_l {κ} (hκ : Name_d M B κ) :
           (∀ p x, Entry_d M p x F ↔ Below_d M B R z p b ∧ KPair_d M x p t) ∧
           Reg_embed_d M P R z C S C F := by
     obtain_dep ⟨W, C, S, h, L, hHull, hx⟩ :=
-      two_step_pointed_l O hZF hA hT ht hb hz (hNames.2.2.2.1 b hb hz) (hNames.2.2.2.2 b hb hz)
+      (fillₛ two_step_pointed_l via [hNames.2.2.2.1 b hb hz, hNames.2.2.2.2 b hb hz])
     balance via [two_step_embed_l O hZF h L hT hHull.right (hNames.2.2.2.2 b hb hz)]
   refine_pack ⟨A, T, t, hNames, step, fun U hU => ?_⟩
   let E := extension_l M hZF B R z U
-  have hE := preserves_zfc_l O hZFC hU
+  haveₛ hE := preserves_zfc_l via []
   let I := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hE)))
-  obtain ⟨K, hK⟩ := name_value_l (R := R) (z := z) (U := U) hκ
-  obtain ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) hA
-  obtain ⟨D, hD⟩ := name_value_l (R := R) (z := z) (U := U) hT
+  obtainₛ K from name_value_l (R := R) (z := z) (U := U) hκ
+  obtainₛ Q from name_value_l (R := R) (z := z) (U := U) hA
+  obtainₛ D from name_value_l (R := R) (z := z) (U := U) hT
   have hρ : Env_val_d hZF (cohen_env_l κ A T) (cohen_env_l (M := E) K Q D) := by
     intro t
     cases t with
     | free _ => exact hK
-    | bound i => exact Fin.cases hQ (Fin.cases hD (fun _ => hK)) i
+    | bound i => revert i; rowₛ
   obtain ⟨p, hUp⟩ := hU.inhabited
   have h := (forcing_truth_l O hZF hU _ (cohen_m_freeClosed _ _ _ rfl rfl rfl) _ _ hρ).mp
     ⟨p, hUp, hNames.2.2.1 p (hU.proper p hUp).1 (hU.proper p hUp).2⟩

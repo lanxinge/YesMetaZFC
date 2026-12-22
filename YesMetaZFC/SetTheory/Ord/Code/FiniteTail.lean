@@ -30,7 +30,7 @@ theoremₛ Oc_tail_d.retarget_l {U V c n l F a} (h : Oc_tail_d U c n l F a)
     Oc_tail_d V c n l F a := by
   obtain_dep ⟨nn,base,nl,ff,na,start,step⟩ := h
   refine ⟨nn,base,nl,ff.retarget_l inside,na,start,fun i hi => ?_⟩
-  chaseₛ
+  balance via []
 
 theoremₛ Oc_tail_d.mono_l {U V c n l F a} (h) (uv : M.MemberSubset U V) :
     Oc_tail_d V c n l F a :=
@@ -83,7 +83,7 @@ theoremₛ oc_tail_coordinates_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.In
   have impossible {c d n m} (cd : M.mem c d) (hd : Num_d 0 d ∨ M.IsLimitOrdinal d) (nw : M.mem n ω) (mw : M.mem m ω)
       (h : M.IsOrdinalAddition I a c n) (g : M.IsOrdinalAddition I a d m) : False := by
     have dl := hd.resolve_left (fun e => e c cd)
-    have ad := ZF.oa_finite_bound_l Z I hw dl cd nw h
+    haveₛ ad := ZF.oa_finite_bound_l via []
     exact (ZF.ordinalAddition_left_eq_or_mem Z I (ow.mem mw) g).elim
       (fun e => KP.mem_irrefl_d k a (e ▸ ad))
       (fun da => KP.mem_irrefl_d k a ((dl.1.mem ad).transitive d da a ad))

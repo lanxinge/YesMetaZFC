@@ -34,7 +34,7 @@ theoremₛ ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
   have params i : M.mem (ρ.bound i) X := tr B bx _ (hb i.succ.succ)
   have total s x (hs : M.mem s X) (hx : M.mem x A) (hv : V.denote ρ s) :
       ∃ t, M.mem t X ∧ ψ.denote ((ρ.push s).push x) t := by
-    obtain ⟨t,ht⟩ := step s x hv hx
+    obtainₛ t from step s x hv hx
     exact closed ⟨n+2,ψ⟩ (by simp) ((ρ.push s).push x)
       (Fin.cases (tr A alphabet x hx) (Fin.cases hs params)) ⟨t,(sat s x t).mpr ht⟩
   obtainₛ D, product := ⟪X × A⟫ using I
@@ -51,7 +51,7 @@ theoremₛ ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
     have env s x : (⟨fun i => (f i).eval ((((aenv.push p).push t).push s).push x),
         ((((aenv.push p).push t).push s).push x).free⟩ : Env M (n+2)) = (ρ.push s).push x := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
+      exact ⟨by rowₛ,rfl⟩
     simp only [θ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       I.realizes,Formula.satisfies_disj_iff,pred_sat_l,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,env]

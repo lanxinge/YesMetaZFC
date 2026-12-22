@@ -46,9 +46,9 @@ theoremₛ row_cut_project_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b D �
     Row_cut_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D N τ p β T q := by
   intro r a v c hc hcp w t hw ht
   obtain_dep ⟨hr, hrN, ha, har, hrv, hca, heq⟩ := hc
-  obtain_dep ⟨x, hx, hrx⟩ := hf.1.2.2 r hr
+  chaseₛ [hf.1] at r as ⟨x, hx, hrx⟩
   have hxr := ((hf.2 r x).mp hrx).2
-  have hxN := selem_restriction_l hZF hω hχ hH hJ hSub hElem hβN hrN hxr
+  haveₛ hxN := selem_restriction_l via [hSub, hxr]
   obtain_dep ⟨u, hxu, _, _⟩ := zf_check_l M hZF h.base x
   have hσu := hApp c r x v u ⟨hcp.1, hcp.2.1, h.top c hcp.1⟩ hrx hrv hxu heq
   have hxt := hxr.eq hZF.1 ht

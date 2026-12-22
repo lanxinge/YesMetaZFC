@@ -65,7 +65,7 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
     readₛ bg_step_sat_l I Z.1 ..
   obtain ⟨H, hH, _, next⟩ := ZFC.indexed_choice_l I Z φ ρ hω heω (by
     intro n b hn hb
-    obtainₛ A, hA := ⟪n × n⟫ using I
+    letₛ A := ⟪n × n⟫ using I
     have fn : Finite_d I ω n := ⟨n, hn, ZF.exists_inclusionInjection z I (fun _ h => h)⟩
     obtain ⟨m, hm, _, inj⟩ := ZF.finite_product_l I z hω fn fn hA
     obtain ⟨k, hk, hkw⟩ := hω.1.2 m hm
@@ -84,7 +84,7 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
     have into : M.IsSetFunctionFromTo I f A ω := by
       exact ⟨hAT.1.1, hAT.1.2.1, fun j hj => (hAT.1.2.2 j hj).imp fun x hx =>
         ⟨hB.1 x (hQ x (sub x hx.1).1), hx.2⟩⟩
-    obtain ⟨x, hx, _⟩ := g.1.1.2.2 m hk.predecessor_mem
+    chaseₛ [g, hk.predecessor_mem] at m as ⟨x, hx, _⟩
     obtain ⟨c, hc, bound⟩ := (fe_fin_iff_bound_l I z hω
       (fun y hy => hB.1 y ((hB.2.2 V hV).1 y hy))).mp (hB.2.2 V hV).2.1
     have max : ∃ t, M.mem t ω ∧ (b = t ∨ M.mem b t) ∧ M.MemberSubset c t := by
@@ -94,9 +94,9 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
       · exact ⟨b, hb, Or.inl rfl, (o.mem hb).transitive c h⟩
     obtain ⟨t, ht, hbt, hct⟩ := max
     obtain ⟨u, hu, huw⟩ := hω.1.2 t ht
-    obtain ⟨p, hp⟩ := I.total V f
+    obtainₛ p from I.total V f
     have rows j y (h : M.PairMember I j y f) : M.mem y Q ∧ M.mem y V ∧ ¬ M.mem y b :=
-      sub y (hAT.1.output_mem_of_pairMember h)
+      sub y (by chaseₛ)
     exact ⟨u, huw, (sat n b u).mpr ⟨(hu b).mpr (hbt.elim
       (fun h => Or.inr (h ▸ fun _ => Iff.rfl)) Or.inl), p, V, hV, f, A, hp, hA, ⟨into, hAT.2⟩, rows,
       ⟨x, (sub x hx).2.1, (sub x hx).1, (sub x hx).2.2⟩,
@@ -117,9 +117,9 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
   obtain ⟨_, F, hF, hf⟩ := ZFC.collect_choice_l I Z ψ (ρ.push H) ω (by
     intro n hn
     obtain ⟨j, hj, hjw⟩ := hω.1.2 n hn
-    obtain ⟨b, _, hb⟩ := hH.2.2 n hn
-    obtain ⟨u, _, hu⟩ := hH.2.2 j hjw
-    obtain ⟨p, hp⟩ := (step hj hb hu).2
+    chaseₛ [hH] at n as ⟨b, _, hb⟩
+    chaseₛ [hH] at j as ⟨u, _, hu⟩
+    obtainₛ p from (step hj hb hu).2
     exact ⟨p, (sat' n p).mpr ⟨j, b, u, hj, hb, hu, hp⟩⟩)
   have read n p (hp : M.PairMember I n p F) := (sat' n p).mp (hf n p hp)
   let χ : BinarySchema 1 := {code := closedₛ (bg_block_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
@@ -132,7 +132,7 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
     balance via [read n p hp]
   obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z χ η (X := ω) (Y := B) (by
     intro n hn
-    obtain ⟨p, _, hp⟩ := hF.2.2 n hn
+    chaseₛ [hF] at n as ⟨p, _, hp⟩
     obtain ⟨_, _, _, _, _, _, V, hV, f, _, hpv, _⟩ := read n p hp
     exact ⟨V, hV, (block n V).mpr ⟨p, f, hp, hpv⟩⟩)
   have chosen n V (hV : M.PairMember I n V C) := spec n V ((block n V).mp (hc n V hV))
@@ -145,10 +145,10 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
       · exact Or.inl he
       · exact Or.inr h
       · exact False.elim (((hj m).mp h).elim
-          (fun h => KP.mem_irrefl_d K m ((o.mem (hC.input_mem_of_pairMember hm)).transitive n hnm m h))
+          (fun h => KP.mem_irrefl_d K m ((o.mem (by chaseₛ)).transitive n hnm m h))
           (fun h => KP.mem_irrefl_d K n ((z.1.eq_of_same_members m n h) ▸ hnm)))
     exact hxc (mj.elim (fun e => hH.1.2 m u c (e ▸ hu) hc ▸ hxu)
-      (fun h => (o.mem (hH.output_mem_of_pairMember hc)).transitive u
+      (fun h => (o.mem (by chaseₛ)).transitive u
         ((lt u c).mp (inc j m u c h hu hc)) x hxu))
   refine ⟨F, C, hF.1, ⟨hC, fun n m V hn hm => ?_⟩, fun n V hV => ?_⟩
   · rcases o.compare_eq_l z.1 (hC.input_mem_of_pairMember hn) (hC.input_mem_of_pairMember hm) with e | h | h
@@ -173,9 +173,7 @@ theoremₛ bg_point_read_l {ω Q B F C n V i x} (h : Bg_layout_d I ω Q B F C)
     obtain ⟨rfl, rfl⟩ := I.injective hqg hv
     exact ⟨j, y, hj, hy, hx⟩
   obtain ⟨j, y, _, hy, hx⟩ := read hx
-  exact ⟨(hr y x hx).1, (hr y x hx).2, fun k hk => by
-    obtain ⟨l, z, _, hz, hx'⟩ := read hk
-    exact (I.injective hy (hf.2 y z x hx hx' ▸ hz)).1⟩
+  balance [I.injective] via [read]
 
 private set_predicate Bg_value_d / bg_value_m (f i j x) in M using I :=
   ⟪∃ y, OrderedPairConvention.Interpretation.satisfies_code_iff(y, i, j) ∧
@@ -185,27 +183,27 @@ private set_predicate Bg_value_d / bg_value_m (f i j x) in M using I :=
 theoremₛ bg_cell_l (Z : M.Models ZF) {ω Q B F C n V i} (h hV) (hi : M.mem i n) :
     ∃ T, M.Equinumerous I n T ∧ ∀ x, M.mem x T ↔ Bg_point_d I F n i x := by
   obtain ⟨p, f, A, hp, hv, hA, hf, hr⟩ := h.row n V hV
-  obtainₛ T, hT := ⟪x ∈ ω | Bg_point_d(F, n, i, x)⟫ using I
+  letₛ T := ⟪x ∈ ω | Bg_point_d(F, n, i, x)⟫ using I
   have tt x : M.mem x T ↔ Bg_point_d I F n i x := by
     exact (hT x).trans ⟨And.right, fun h => ⟨by
       obtain ⟨q, U, g, j, y, hq, hg, _, _, hx⟩ := h
       have eq := h.graph.2 n q p hq hp
       have e := (I.injective (eq ▸ hg) hv).2
-      exact hf.1.output_mem_of_pairMember (e ▸ hx), h⟩⟩
+      balance [hf.1.output_mem_of_pairMember] , h⟩⟩
   obtainₛ (point) g, hg, read := ⟪j ∈ n ↦ x ∈ T | Bg_value_d(f, i, j, x)⟫ using I
   case value =>
     intro j hj
-    obtain ⟨y, hy⟩ := I.total i j
+    obtainₛ y from I.total i j
     obtain ⟨x, _, hx⟩ := hf.1.2.2 y ((hA y).mpr ⟨i, hi, j, hj, hy⟩)
     refine ⟨x, (tt x).mpr ⟨p, V, f, j, y, hp, hv, hj, hy, hx⟩, ⟨y, hy, hx⟩, ?_⟩
     intro y' hy'
     obtain ⟨b, hb, hby⟩ := hy'
-    exact hf.1.1.2 y x y' hx (I.unique hb hy ▸ hby)
+    balance [hf.1.1.2, I.unique]
   refine ⟨T, ⟨g, ⟨hg, ?_⟩, ?_⟩, tt⟩
   · intro j k x hj hk
     obtain ⟨a, ha, hax⟩ := ((read j x).mp hj).2
     obtain ⟨b, hb, hbx⟩ := ((read k x).mp hk).2
-    exact (I.injective ha (hf.2 b a x hbx hax ▸ hb)).2
+    balance [I.injective]
   · intro x hx
     obtain ⟨q, U, g, j, y, hq, hg, hj, hy, hx⟩ := (tt x).mp hx
     have eq := h.graph.2 n q p hq hp

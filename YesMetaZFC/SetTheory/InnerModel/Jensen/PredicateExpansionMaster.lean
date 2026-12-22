@@ -26,10 +26,10 @@ local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hs
 
 theoremₛ Rnm_tagged_d.sigma_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
-    {j : Nat} (col : Rnm_tagged_d j Y P B) : Rwc_s1_d hs P := by
+    {j} (col : Rnm_tagged_d j Y P B) : Rwc_s1_d hs P := by
   let key : Formula 1 3 := .conj (num0_m j (.bound 1)) (kpair0_m .newest (.bound 1) (.bound 2))
   have dk : key.IsDelta0 := .conj (num0_delta_l ..) (kpair0_delta_l ..)
-  have ck : key.FreeClosed := ⟨by simp -implicitDefEqProofs,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
+  have ck : key.FreeClosed := ⟨by closedₛ,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
   refine ⟨_,.existsE (.existsE (.bounded (.conj (.predicate .newest) (.pure dk)))),
     ⟨⟨rfl,rfl⟩,pr_base_closed_l _ ck⟩,fun η => ?_⟩
   have row (i w : N₀.Domain) :
@@ -56,9 +56,9 @@ theoremₛ Rth_plot_d.master_l (zero : Num_d 0 i) (plot : Rth_plot_d k ω c Y θ
   obtain ⟨φ,hφ,cφ,uniform⟩ := ra_mc_formula_l Z hw
   have test := uniform ob ly hs cl
   let arg : Fin 3 → Term 4 := fun i => .bound (([0,2,1] : List (Fin 4)).get i)
-  let key : Formula 1 4 := rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest
+  let key : Formula 1 4 := set! (z y x p) ⟪⌜rd_triple0_m⌝ₚ(p, x, y, z)⟫
   have dk : key.IsDelta0 := rd_triple0_delta_l ..
-  have ck : key.FreeClosed := by simp -implicitDefEqProofs [key]
+  have ck : key.FreeClosed := by closedₛ [key]
   obtain ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dk) (pr_base_closed_l _ ck) (hφ.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
   refine ⟨_,.existsE (.existsE (.existsE hψ)),cψ,fun η => ?_⟩

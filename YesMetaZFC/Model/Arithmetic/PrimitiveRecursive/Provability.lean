@@ -14,7 +14,7 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hPA
 
 theoremₛ total_m (c : code_m) (s : Term signature_m [] Δ .num) :
-    Derives T Γ (.existsE .num (graph_m c (s.weakenBound sort_m.num) (.bvar .here))) := by
+    Γ ⊢ₘ[T] (.existsE .num (graph_m c (s.weakenBound sort_m.num) bₘ[.here])) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -22,7 +22,7 @@ theoremₛ total_m (c : code_m) (s : Term signature_m [] Δ .num) :
   balance [PrimitiveRecursive.total_m]
 
 theoremₛ unique_m (c) (s t v : Term signature_m [] Δ .num) :
-    Derives T Γ (.imp (graph_m c s t) (.imp (graph_m c s v) (.equal t v))) := by
+    Γ ⊢ₘ[T] (.imp (graph_m c s t) (.imp (graph_m c s v) (.equal t v))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -31,7 +31,7 @@ theoremₛ unique_m (c) (s t v : Term signature_m [] Δ .num) :
 
 /-- 标准输入下，任意对象输出都等价于正确求值数码；不限于标准输出。 -/
 theoremₛ numeral_m (c) (n : Nat) (t) :
-    Derives T Γ (.iff (graph_m c (Logic.Arithmetic.numeral_m n) t)
+    Γ ⊢ₘ[T] (.iff (graph_m c (Logic.Arithmetic.numeral_m n) t)
       (.equal (Logic.Arithmetic.numeral_m (eval_l c n)) t)) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -40,7 +40,7 @@ theoremₛ numeral_m (c) (n : Nat) (t) :
   balance [numeral_iff_m]
 
 theoremₛ evaluates_m (c n) :
-    Derives T Γ (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m (eval_l c n))) := by
+    Γ ⊢ₘ[T] (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m (eval_l c n))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -48,7 +48,7 @@ theoremₛ evaluates_m (c n) :
   balance [PrimitiveRecursive.numeral_m]
 
 theoremₛ rejects_m (c) (n k : Nat) (h : eval_l c n ≠ k) :
-    Derives T Γ (.neg (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m k))) := by
+    Γ ⊢ₘ[T] (.neg (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m k))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η

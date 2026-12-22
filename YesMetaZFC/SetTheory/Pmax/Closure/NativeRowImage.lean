@@ -33,9 +33,9 @@ theoremₛ cl_countable_rows_image_l (K k e ei full)
     have eq := ei ej
     exact ⟨x,eq ▸ jx,ex⟩
   obtain_dep ⟨⟨ff,fd,nf,nd,jf,jd,valid,links,un⟩,f,fi⟩ := rows
-  have af := cl_fn_domain_image_l K k e ei full ff fd
-  have an := cl_fn_domain_image_l K k e ei full nf nd
-  have aj := cl_fn_domain_image_l K k e ei full jf jd
+  haveₛ af := cl_fn_domain_image_l via [fd]
+  haveₛ an := cl_fn_domain_image_l via [nd]
+  haveₛ aj := cl_fn_domain_image_l via [jd]
   have hcount := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
   refine ⟨⟨af.1,af.2,an.1,an.2,aj.1,aj.2,?_,?_,?_⟩,e f,(co_inj0_iff_l K).mpr hcount⟩
   · intro i r ir
@@ -66,6 +66,6 @@ theoremₛ cl_countable_rows_image_l (K k e ei full)
     · rintro ⟨i,iw,Y,iy,xY⟩
       obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
       obtain ⟨y,hy,rfl⟩ := (full Y x).mp xY
-      exact mem.mpr ((un y).mpr ⟨i,mem.mp iw,Y,iY,hy⟩)
+      balance [mem.mpr]
 
 end YesMetaZFC.SetTheory.Pmax

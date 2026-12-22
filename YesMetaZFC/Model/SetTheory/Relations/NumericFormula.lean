@@ -118,9 +118,9 @@ theoremₛ nr_compile_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpre
     · rw [nr_index_eval_l e D (v 0) (hc 0),nr_index_eval_l e D (v 1) (hc 1)]
       exact ⟨fun h x hx => h x (sub x hx) hx,fun h x _ => h x⟩
   | neg φ ih => balance [not_congr, ih]
-  | conj φ ψ ih jh => exact and_congr (ih hc.1 e) (jh hc.2 e)
-  | disj φ ψ ih jh => exact or_congr (ih hc.1 e) (jh hc.2 e)
-  | imp φ ψ ih jh => exact imp_congr (ih hc.1 e) (jh hc.2 e)
+  | conj φ ψ ih jh => balance [and_congr, ih, jh]
+  | disj φ ψ ih jh => balance [or_congr, ih, jh]
+  | imp φ ψ ih jh => balance [imp_congr, ih, jh]
   | iff φ ψ ih jh => exact iff_congr (ih hc.1 e) (jh hc.2 e)
   | existsE φ ih =>
     simp only [nr_compile_m,Nr_formula.denote,Nr_op.denote,Fin.cases_zero,Rr_denote_d]

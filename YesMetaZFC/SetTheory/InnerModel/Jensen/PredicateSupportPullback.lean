@@ -54,7 +54,7 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     obtain_dep ⟨_,fin,small,test⟩ := (names P).mp pn
     obtain_dep ⟨fin',small'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht entry fin small
     have diag := h.pullback_query_l Z hw ob h₀ ht₀ lim₀ ht tr s₀ s₁ f entry entry fin fin small small .eq true
-    exact (h.names P').mpr ⟨f.inject.1.output_mem_of_pairMember entry,fin',small',diag.mp test⟩
+    exact (h.names P').mpr ⟨by chaseₛ,fin',small',diag.mp test⟩
   have rfn : M.IsSetFunctionFromTo I j₀ N₀ N := by
     have total P (pn : M.mem P N₀) := f.inject.1.2.2 P (((names P).mp pn).1)
     refine ⟨⟨restrict.1, fun P x y px py => f.inject.1.1.2 P x y ((image P x).mp px).2 ((image P y).mp py).2⟩,
@@ -71,20 +71,20 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     obtain_dep ⟨_,pf,pr,_⟩ := (names P).mp pn
     balance [h.pullback_query_l] via [(names O).mp on]
   have eq {P O P' O'} (pp : Rd_entry_d P P' j₀) (oo : Rd_entry_d O O' j₀) : Rd_entry_d P O E₀ ↔ Rd_entry_d P' O' E :=
-    ((equality P O).trans ((and_iff_right (rfn.input_mem_of_pairMember pp)).trans (and_iff_right (rfn.input_mem_of_pairMember oo)))).trans
+    ((equality P O).trans ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))).trans
       ((read pp oo .eq).trans (((h.equality P' O').trans ((and_iff_right (name_image pp)).trans (and_iff_right (name_image oo)))).symm))
   have eqv : Qt_equiv_d N₀ E₀ := by
     constructor
-    · chaseₛ
+    · balance via []
     · intro P O po
-      chaseₛ [rfn.2, h.equivalence]
+      balance via [rfn.2, h.equivalence]
     · intro P O T po ot
       obtain_dep ⟨pn,on,_⟩ := (equality P O).mp po
       have tn := ((equality O T).mp ot).2.1
-      obtain_dep ⟨P',_,pp⟩ := rfn.2.2 P pn
-      obtain_dep ⟨O',_,oo⟩ := rfn.2.2 O on
-      obtain_dep ⟨T',_,tt⟩ := rfn.2.2 T tn
-      exact (eq pp tt).mpr (h.equivalence.trans P' O' T' ((eq pp oo).mp po) ((eq oo tt).mp ot))
+      chaseₛ [rfn] at P as ⟨P',_,pp⟩
+      chaseₛ [rfn] at O as ⟨O',_,oo⟩
+      chaseₛ [rfn] at T as ⟨T',_,tt⟩
+      balance [h.equivalence.trans]
   obtain_dep ⟨q₀,X₀,classes⟩ := qt_map_exists_l Z N₀ E₀
   obtainₛ l, fl, proj := ⟪q ∘ j₀⟫ via rfn, (fn0_function_l k h.classes.function)
   have agree {P O Y V} (py : Rd_entry_d P Y l) (ov : Rd_entry_d O V l) : Y = V ↔ Rd_entry_d P O E₀ := by
@@ -95,7 +95,7 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     (fun P O U x y pu ou px oy => (agree px oy).mpr ((classes.kernel_l Z.1 eqv pu ou).mp rfl))
   let gf := fn0_function_l k fg
   have rep {U V P} (pu : Rd_entry_d P U q₀) (uv : Rd_entry_d U V g₀) : ∃ P', Rd_entry_d P P' j₀ ∧ Rd_entry_d P' V q := by
-    obtain_dep ⟨W,_,pw⟩ := fl.2.2 P (classes.function.bound_l pu).1
+    chaseₛ [fl, (classes.function.bound_l pu).1] at P as ⟨W,_,pw⟩
     have eq := gf.1.2 U W V (commute P U W pu pw) uv
     exact ((proj P V).mp (eq ▸ pw)).2
   have inj {U V W} (uw : Rd_entry_d U W g₀) (vw : Rd_entry_d V W g₀) : U = V := by
@@ -113,8 +113,8 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
       Rd_entry_d U' V' S ↔ Ra_nr_d k true B₀ Q₀ P O (v .mem) ∨ U = V ∧ Ra_nr_d k true B₀ Q₀ P P (v .mark) := by
     obtain_dep ⟨P',pp,pu'⟩ := rep pu uu
     obtain_dep ⟨O',oo,ov'⟩ := rep ov vv
-    obtain_dep ⟨x,_,ux⟩ := h.values.1.1.2.2 U' (fg.bound_l uu).2
-    obtain_dep ⟨y,_,vy⟩ := h.values.1.1.2.2 V' (fg.bound_l vv).2
+    chaseₛ [h.values] at U' as ⟨x,_,ux⟩
+    chaseₛ [h.values] at V' as ⟨y,_,vy⟩
     have valEq : U' = V' ↔ x = y := ⟨fun e => h.values.1.1.1.2 V' x y (e ▸ ux) vy,
       fun e => h.values.1.2 U' V' y (e ▸ ux) vy⟩
     exact (h.atoms ux vy).trans (or_congr (((read pp oo .mem).trans (h.query pu' ov' ux vy .mem true)).symm)
@@ -151,6 +151,6 @@ theoremₛ Ra_nq_pull_d.wf_l (Z)
   obtain_dep ⟨edge,ne⟩ := (read U V).mp uv
   have notEq : x ≠ y := fun e => ne (pull.classMap.2 U V V' ((h.values.1.2 U' V' y (e ▸ ux') vy') ▸ uu) vv)
   have step := (h.atoms ux' vy').mp ((pull.atoms uu vv).mp edge)
-  exact (mem x y).mpr ⟨fn.output_mem_of_pairMember ux,fn.output_mem_of_pairMember vy,step.elim id (fun e => (notEq e.1).elim)⟩
+  exact (mem x y).mpr ⟨by chaseₛ,by chaseₛ,step.elim id (fun e => (notEq e.1).elim)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

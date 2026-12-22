@@ -36,7 +36,7 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
     (∀ i, M.mem i ω → ∃ j a, Rd_entry_d j a f ∧ M.mem i a) ∧
       ∃ B, It_branch_d ω T B ∧ ∀ i a, Rd_entry_d i a f → M.mem a B := by
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { code := closedₛ it_trace_step_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ set! (b a T) ⟪⌜it_trace_step_m⌝ₚ(T, a, b)⟫ }
   have sat a b : φ.denote ρ a b ↔ It_trace_step_d T a b := readₛ it_trace_step_sat_l Z.1 ..
   have chain i j a b (ij : M.mem i j) (ia : Rd_entry_d i a f) (jb : Rd_entry_d j b f) :=
     (sat a b).mp (ZF.rel_chain_l I Z φ ρ hw ff (fun x y z _ _ hz xy yz =>
@@ -45,7 +45,7 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
       (fun i j a b h ia jb => (sat a b).mpr (step i j a b h ia jb)) i j a b ij ia jb)
   have inject : M.IsSetInjective I f := by
     intro i j a ia ja
-    rcases tree.ordinal.wellOrder.linear.compare i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember ja) with eq | lt | gt
+    rcases tree.ordinal.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with eq | lt | gt
     · exact Z.1.eq_of_same_members _ _ eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP Z) a (chain i j a a lt ia ja).1).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP Z) a (chain j i a a gt ja ia).1).elim
@@ -54,7 +54,7 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
     intro no
     obtain_dep ⟨l,hl,hlo⟩ := hw.1.2 i hi
     have small j a (ja : Rd_entry_d j a f) : M.mem a l := by
-      rcases tree.ordinal.wellOrder.linear.compare a (ff.output_mem_of_pairMember ja) i hi with eq | lt | gt
+      rcases tree.ordinal.wellOrder.linear.compare a (by chaseₛ) i hi with eq | lt | gt
       · exact (Z.1.eq_of_same_members a i eq).symm ▸ hl.predecessor_mem
       · exact (hl a).mpr (.inl lt)
       · exact (no ⟨j,a,ja,gt⟩).elim
@@ -63,19 +63,19 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
   letₛ B := ⟪x ∈ ω | ∃ i a, rd_entry0_sat_l(i, a, f) ∧ rd_entry0_sat_l(x, a, T)⟫ with bs
   have read x : M.mem x B ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
     exact (bs x).trans ⟨fun h => h.2,fun ⟨i,a,ia,xa⟩ => ⟨(tree.bound x a xa).1,⟨i,a,ia,xa⟩⟩⟩
-  have include₀ i a (ia : Rd_entry_d i a f) := (read a).mpr ⟨i,a,ia,tree.refl a (ff.output_mem_of_pairMember ia)⟩
+  have include₀ i a (ia : Rd_entry_d i a f) := (read a).mpr ⟨i,a,ia,tree.refl a (by chaseₛ)⟩
   refine ⟨above,B,⟨fun x hx => ((bs x).mp hx).1,?_,?_,?_⟩,include₀⟩
   · intro x y hx hy
     obtain_dep ⟨i,a,ia,xa⟩ := (read x).mp hx
     obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
-    rcases tree.ordinal.wellOrder.linear.compare i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember jb) with eq | lt | gt
+    rcases tree.ordinal.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with eq | lt | gt
     · have e := Z.1.eq_of_same_members _ _ eq
       exact tree.chain x y b (ff.1.2 j a b (e ▸ ia) jb ▸ xa) yb
     · exact tree.chain x y b (tree.trans x a b xa (chain i j a b lt ia jb).2) yb
     · exact tree.chain x y a xa (tree.trans y b a yb (chain j i b a gt jb ia).2)
   · intro x y xy hy
     obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
-    exact (read x).mpr ⟨j,b,jb,tree.trans x y b xy yb⟩
+    balance [tree.trans]
   · intro i hi
     obtain_dep ⟨j,a,ja,lt⟩ := above i hi
     exact ⟨a,include₀ j a ja,.inr lt⟩
@@ -105,13 +105,13 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       (fn0_function_l (ZF.modelsKP Z) ff).1.2 i u v iu iv
     letₛ g := ⟪i ∈ ω ↦ a ∈ ω | ∃ u g, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, g)⟫ using I with gf, gs
     · intro i hi
-      obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
+      chaseₛ [ff] at i as ⟨u,hu,iu⟩
       balance via [(carrier u).mp hu]
     · chaseₛ
     · intro i a _ ha
       obtain_dep ⟨u,h,iu,uh⟩ := ha
       obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
-      exact (kpair_injective_l M uk uh).1 ▸ hb
+      chaseₛ
     have gr i a (ia : Rd_entry_d i a g) := ((gs i a).mp ia).2
     have edge i j a b (su : M.SuccessorOf j i) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
         M.mem a b ∧ Rd_entry_d a b T := by
@@ -121,7 +121,7 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uh' uh
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk' vk
       exact ⟨lt,ab⟩
-    obtain_dep ⟨_,b,br,on⟩ := it_cofinal_trace_l Z hw tree gf edge
+    obtain_dep ⟨_,b,br,on⟩ := fillₛ it_cofinal_trace_l via []
     have bB := (branches b).mpr br
     -- 沿同一条真实枝取值，把原下降列变成序数中的实际下降列。
     have row {i u a h} (iu : Rd_entry_d i u f) (uh : KPair_d M u a h) : ∃ D, Fn0_d D γ h ∧ M.mem b D := by
@@ -132,7 +132,7 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
     letₛ v := ⟪i ∈ ω ↦ x ∈ γ |
       ∃ u a h, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, h) ∧ Rd_entry_d(b, x, h)⟫ using I with vf, vs
     · intro i hi
-      obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
+      chaseₛ [ff] at i as ⟨u,hu,iu⟩
       obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
       chaseₛ
     · chaseₛ
@@ -145,6 +145,6 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       obtain_dep ⟨a₁,k,a₀,l,wk,ul,_,_,lt⟩ := ((rel w u).mp (desc i j u w su iu jw)).2.2
       chaseₛ)
   obtain_dep ⟨θ,F,hθ,hF,onto,rank⟩ := wr_exists_l I Z wf
-  exact ⟨C, R, θ, F, carrier, rC, fun u v => rel u v, wf, hθ, hF, onto, rank⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

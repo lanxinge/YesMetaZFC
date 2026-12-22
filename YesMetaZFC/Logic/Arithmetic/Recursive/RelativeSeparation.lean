@@ -9,10 +9,10 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-private noncomputable def wins_d (v w : Nat → Nat) (extra n : Nat) : Prop :=
+private noncomputable defₛ wins_d (v w : Nat → Nat) (extra n : Nat) : Prop :=
   ∃ s, v (pair_l n s) = 1 ∧ ∀ t < s + extra, w (pair_l n t) ≠ 1
 
-private theoremₛ wins_ce_m {X} {v w} (hv : Prim X v) (hw : Prim X w) (extra : Nat) :
+private theoremₛ wins_ce_m {X} {v w} (hv : Prim X v) (hw : Prim X w) (extra) :
     Ce_d X (wins_d v w extra) := by
   have own : Test_d X (fun z => v z = 1) := ⟨v, hv, fun _ => Iff.rfl⟩
   have other : Test_d X (fun z => w z = 1) := ⟨w, hw, fun _ => Iff.rfl⟩

@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 noncomputable def pattern : Pattern := nodePattern (.literal 0) [nodePattern .first []]
 
-noncomputable def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.term depth input).isSome
+noncomputable defₛ check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.term depth input).isSome
 
-theoremₛ check_eq_true_iff (depth : Nat) (input : Tree) :
+theoremₛ check_eq_true_iff (depth input) :
     check depth input = true ↔ ∃ index, index < depth ∧ input = .node 0 [leaf index] := by
   cases input with
   | node tag fields =>
@@ -45,15 +45,15 @@ theoremₛ value_iff (input) (index : Nat) :
   change treeValue input = treeValue (.node 0 [leaf index]) ↔ _
   exact ⟨fun h => treeValue_injective h, congrArg treeValue⟩
 
-noncomputable def condition {bound free : SetContext} (depth input : SetTerm bound free) :
+noncomputable defₛ condition {bound free} (depth input : SetTerm bound free) :
     SetFormula bound free := CodePattern.unaryGraph pattern depth input
 
-theoremₛ condition_delta0 {bound free} (depth input : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (depth input) :
     Formula.IsDelta0 set_levy_bound (condition depth input) :=
   CodePattern.unaryGraph_delta0 _ _ _
 
 theoremₛ positive (depth input) (h : check depth input = true) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
   obtain_dep ⟨index, hIndex, hShape⟩ := (check_eq_true_iff depth input).mp h
   exact CodePattern.unary_positive intrinsic_zfc_certificate_core
@@ -61,7 +61,7 @@ theoremₛ positive (depth input) (h : check depth input = true) :
     ((value_iff input index).mpr hShape)
 
 theoremₛ negative (depth input) (h : check depth input = false) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (¬ₘ condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
   apply CodePattern.unary_negative intrinsic_zfc_certificate_core
   intro index hIndex hEq
@@ -71,14 +71,14 @@ theoremₛ negative (depth input) (h : check depth input = false) :
   contradiction
 
 theoremₛ positive_at_tree (depth input) (h : check depth input = true) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (condition (numₘ(depth)) (IntrinsicQuotation.tree input)) :=
   CodePattern.unary_transport pattern (numₘ(depth))
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (positive depth input h)
 
 theoremₛ negative_at_tree (depth input) (h : check depth input = false) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (¬ₘ condition (numₘ(depth)) (IntrinsicQuotation.tree input)) :=
   CodePattern.unary_transport_neg pattern (numₘ(depth))
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))

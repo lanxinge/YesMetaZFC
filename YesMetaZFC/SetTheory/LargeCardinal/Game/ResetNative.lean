@@ -128,7 +128,7 @@ theoremₛ Er_rank_cut_at_d.first_reset_prefix_l
   let K := rt_pair_l fs.transitive nc hN.1 fs.pair
   have ex := rt_model_ext_l hN.1 fs.transitive nc
   have state := (tg_issued_sat_l K ex ι).mp issued
-  obtain_dep ⟨ε,seed,_,_,_,_,_,_,move,_,_,letters,_⟩ := tg_issued_reset_l K ex ι issued empty
+  obtain_dep ⟨ε,seed,_,_,_,_,_,_,move,_,_,letters,_⟩ := fillₛ tg_issued_reset_l via [K]
   have eqκ : (ε.bound 5).val = ξ :=
     (congrArg Subtype.val (move.unique_l state.move).2.2.1).trans critical.symm
   have facts := seed
@@ -152,7 +152,7 @@ theoremₛ Er_rank_cut_at_d.first_reset_prefix_l
   have used := data
   obtain_dep ⟨_,_,carrier,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_⟩ := used
   have memberκ : N₀.mem ξ U₀ := ((carrier ξ.val).mp agreement.critical).2
-  have heightκ := KP.v_ordinal_height_l hN rankU (v_ordinal_l J rank) memberκ
+  haveₛ heightκ := KP.v_ordinal_height_l via [v_ordinal_l J rank]
   have below := (v_ordinal_l J rankU).transitive ξ heightκ
   have hA := (KP.v_compare_l hN rank rankU below).1 (ι.bound 6).val letter
   have iA := (diagonal (ι.bound 6).val.val (ι.bound 6).val.val).mpr
@@ -225,7 +225,7 @@ theoremₛ Tg_context_d.reset_native_l
       (x : (smdl_structure_l I (R := S) ne).Domain) :
       Rr_truth_d I A S (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => x.val) ↔
         (smdl_structure_l I (R := S) ne).IsLimitOrdinal x :=
-    (rr_truth_native_l I ne (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I ne (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => x)).trans (Formula.satisfies_isLimitOrdinal_iff ..)
   have limitL := (readLimit (S := R) mn.2.1 L).mp saved.limit
   have above : Rd_entry_d χ L.val R := limitL.1.transitive (ι.bound 24).val (eχ ▸ high)
@@ -240,16 +240,16 @@ theoremₛ Tg_context_d.reset_native_l
       (ι.bound 24).val growth ⟨x,(mn.2.2.2 x b hx).1⟩ (down x hx)⟩
   -- 原恒等边及复制恒等边使用同一个后继长度；根图逐点保留旧像。
   obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,d',j,H₁,ST₁,QT₁,GT₁,succ,next,extension,old,node,edge,identity,
-    noMove,lv,history,hh,hq,hg,rows⟩ := hist.original_pad_l hZF tree hm levels
+    noMove,lv,history,hh,hq,hg,rows⟩ := fillₛ hist.original_pad_l via []
   have eq := tree.diagram.model_function.2 n d' d old qn
   subst d'
-  obtain_dep ⟨row,bd⟩ := rows N R B σ u U β χ an bound
+  obtain_dep ⟨row,bd⟩ := fillₛ rows via []
   have oldRoot := (extension.2.2.2.1 o n q hm.predecessor_mem).mpr origin
-  have pad := next.diagram.elementary n m j d N R d N R edge (extension.2.2.1 n d qn) node mn mn
+  haveₛ pad := next.diagram.elementary via [extension.2.2.1 n d qn]
   obtain ⟨q₁,root₁⟩ := next.diagram.map_l hZF
     ((extension.2.1 o m).mpr (Or.inr ⟨rfl,Or.inr (tree.diagram.map_bound_l hZF origin)⟩))
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
-    have fixed : Rd_entry_d y y j := by chaseₛ
+    chaseₛ as fixed : Rd_entry_d y y j
     balance [next.diagram.comp]
   have anchor₁ : Tg_anchor_d I γ Bγ N R q₁ := by
     obtain_dep ⟨a,V,s,t,ha,hV,rank,fixed⟩ := anchor
@@ -292,10 +292,10 @@ theoremₛ Tg_context_d.reset_native_l
   obtain_dep ⟨_,_,_,extend⟩ := build.2 root
   have parentNode := extension.2.2.1 n d qn
   obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,critical₂⟩ :=
-    extend θ m T₁ Q₁ G₁ E₁ n o next succ node parentNode oldRoot
+    (fillₛ extend via [node])
   obtain_dep ⟨Λ₂,lf₂,levels₂,entries₂,hist₂⟩ :=
-    history.original_extend_l hZF next succ lf lv tree₂ extension₂ move₂ payload
-  have bound₂ := history.bound_extend_l hZF next tree₂ extension₂ succ.predecessor_mem bd
+    (fillₛ history.original_extend_l via [extension₂, payload])
+  haveₛ bound₂ := history.bound_extend_l via [succ.predecessor_mem]
   have parent : Ic_at_d H₁ n N B σ u U β := by
     obtain_dep ⟨r,⟨p,pair,hp⟩,cell⟩ := an
     exact ⟨r,⟨p,pair,hh p hp⟩,cell⟩
@@ -310,13 +310,13 @@ theoremₛ Tg_context_d.reset_native_l
   obtain_dep ⟨Dw,hDB,iX⟩ := map.1.1.2.2 X.val X.property
   have nativeRank := (rr_rank_native_l I mn.2.1 hN (ρ.bound 18).val X).mpr rankX
   have movedRank := ((rr_rank_truth_l I).mp nativeRank).map_l I hZF tree.omega mn mb.1 map
-    (w := Fin.cases Dw (fun _ : Fin 1 => δw)) (by simp -implicitDefEqProofs)
+    (w := Fin.cases Dw (fun _ : Fin 1 => δw)) (by closedₛ)
     (Fin.cases iX (fun _ => iδ))
   have workRank := (rr_rank_mem_l I (ZF.modelsKP hZF) mb sourceB.transitive hδB hDB).mp
     ((rr_rank_truth_l I).mpr movedRank)
   have nativeLimit := (readLimit (S := R) mn.2.1 (ρ.bound 18).val).mpr height
   have movedLimit := nativeLimit.map_l I hZF tree.omega mn mb.1 map
-    (w := fun _ : Fin 1 => δw) (by simp -implicitDefEqProofs) (fun _ => iδ)
+    (w := fun _ : Fin 1 => δw) (by closedₛ) (fun _ => iδ)
   let nb : Nonempty {x // M.mem x B} := ⟨⟨δw,hδB⟩⟩
   let ζ : Env (rt_model_l B nb) 1 := ⟨fun _ => ⟨δw,hδB⟩,fun _ => ⟨δw,hδB⟩⟩
   have limitw := (rt_limit_l sourceB.transitive nb (ZF.modelsKP hZF) ⟨δw,hδB⟩).mp
@@ -378,11 +378,11 @@ theoremₛ Tg_context_d.reset_native_l
   obtain_dep ⟨hU,hD,hu,hl,hn',hk,labels,labelLow,digits⟩ := tg_round_members_l native
     source.omega rankC fs nc ρ (Subtype.ext ew) rankV limitτ hκV round
   have eqW := ZF.v_unique_l (kp_pair_l hN) native rankUc rW
-  have hWB : Nn.mem W B₀ := eqW ▸ ((bc Uc.val).mp (ft.1.input_mem_of_pairMember layer)).2
+  have hWB : Nn.mem W B₀ := eqW ▸ ((bc Uc.val).mp (by chaseₛ)).2
   obtain_dep ⟨transB,pairB,nb₀,ψ,values,replyB⟩ := data.reply_pool_l native height rankV limitτ
     (height.1.transitive L hLδ (ρ.bound 15).val hτL) hU hD hu pool hWB (digits 0) (digits 1)
     (fun i => digits i.succ.succ)
-  let HVn : Pn.Domain := ⟨HV,embed.1.1.output_mem_of_pairMember hbHV⟩
+  let HVn : Pn.Domain := ⟨HV,by chaseₛ⟩
   obtain_dep ⟨ε,replyPoints,reply⟩ := tg_reply_raw_image_l I mn.2.1 mp.2.1 hP
     B₀ HVn pairB nb₀ ψ replyB bc ft fullPool predPool
   let vals := tg_round_reply_values_d (fun i => (ρ.bound i).val) ⟨w,context.omega_mem⟩ κ₁ U₁ D₁ u₁
@@ -458,17 +458,16 @@ theoremₛ Tg_context_d.reset_native_l
     (ZF.v_ordinal_height_l targetZF rankCp (v_ordinal_l (kp_pair_l hP) rankVp) member)
   have lowPoint (x : Nn.Domain) y (hx : Nn.mem x W) (ip : Rd_entry_d x.val y t₀) : Rd_entry_d x.val y t :=
     (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨x.property,eqW.symm ▸ hx⟩,ip⟩
-  have iQ := lowPoint (ρ.bound 12).val (ε.bound 7).val hQW (points 7)
+  haveₛ iQ := lowPoint .. hQW (points 7)
   have hQC : Pn.mem (ε.bound 7) Cp := fp.transitive Vp hVpC (ε.bound 7)
-    ((common.image _).mpr ⟨_,common.injection.1.input_mem_of_pairMember iQ,iQ⟩)
+    ((common.image _).mpr ⟨_,by chaseₛ,iQ⟩)
   have hwReply : ε.bound 0 = (⟨w₂,current.omega_mem⟩ : Pn.Domain) :=
     (equal 0).symm.trans (Subtype.ext eqω)
   have hnReply : Pn.mem (ε.bound 1) (ε.bound 0) :=
     (predPool _ _ (replyPoints 0) _).mpr ⟨_,by rw [values 1,values 0]; exact hl,replyPoints 1⟩
   have hnReply : Pn.mem (ε.bound 1) ⟨w₂,current.omega_mem⟩ := hwReply ▸ hnReply
   have hτUc := KP.v_ordinal_subset_l hN rankUc (ρ.bound 15).val hτL
-  have iτ := lowPoint (ρ.bound 15).val (ε.bound 4).val
-    (KP.v_ordinal_subset_l hN rW (ρ.bound 15).val hτL) (points 4)
+  haveₛ iτ := lowPoint .. (KP.v_ordinal_subset_l hN rW (ρ.bound 15).val hτL) (points 4)
   -- 域高度和根高度都在同一共同图上，用极限性的有界公式统一搬运。
   have transUc := v_transitive_l (kp_pair_l hN) rankUc
   have mapLimit (x : Nn.Domain) (y : Pn.Domain) (hx : Nn.mem x Uc)
@@ -479,9 +478,9 @@ theoremₛ Tg_context_d.reset_native_l
     exact (KP.limit0_sat_l hP dst .newest).mp
       ((rr_native_delta_l I mn.2.1 mp.2.1 Uc transUc ne
         common.carrier common.injection common.pred (KP.limit0_m .newest)
-        (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) src dst (fun _ => point)).mp
+        (by closedₛ) (KP.limit0_delta_l _) src dst (fun _ => point)).mp
           ((KP.limit0_sat_l hN _ .newest).mpr lim))
-  have limitτp := mapLimit (ρ.bound 15).val (ε.bound 4) hτUc iτ limitτ
+  haveₛ limitτp := mapLimit via [iτ]
   obtain_dep ⟨ε₂,values₂,reflected,same,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,table,language₂,queries⟩ :=
     tg_answer_input_l targetZF omegaP
       rankCp limitCp fp nd ι₂ ε issued₂ (Subtype.ext eqω) reply equal hQC hnReply limitτp
@@ -523,11 +522,10 @@ theoremₛ Tg_context_d.reset_native_l
     (fixκ _ _ _ (ρ.bound 41).val.property (source.below _ hLabelω) idLabel).mpr
       (Eq.mp (congrArg (fun x => Rd_entry_d x (ι₂.bound 23).val.val j₂)
         (show (ι.bound 23).val.val = (ρ.bound 41).val.val from (request 18).symm)) (issuedPoints 23))
-  have iType := lowPoint (ρ.bound 11).val (ε₂.bound 9).val.val
-    (v_subset_mem_l (kp_pair_l hN) rW hQW answer.1) (replyPoint 9)
+  haveₛ iType := lowPoint .. (v_subset_mem_l (kp_pair_l hN) rW hQW answer.1) (replyPoint 9)
   have regular : Rr_truth_d I P R₂ (Formula.isRegularCardinal kpair_convention_l .newest)
       (fun _ : Fin 1 => (ι₂.bound 5).val.val) :=
-    (rr_truth_native_l I mp.2.1 _ (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I mp.2.1 _ (by closedₛ)
       (fun _ : Fin 1 => (ι₂.bound 5).val)).mpr
         ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hP) hP.1 ..).mpr regularδ)
   -- 重置只有一条活动边；实际低秩方块直接更新所有旧共同图与事件视图。
@@ -571,14 +569,14 @@ theoremₛ Tg_context_d.reset_native_l
   have rankG := (rr_rank_native_l I mn.2.1 hN ag Vg).mp rankg
   have limitG := (readLimit (S := R) mn.2.1 ag).mp limitg₀
   obtain_dep ⟨bγ,sb,baseHeight,down⟩ := lowerγ
-  have eqg := (heightg.unique_l (ZF.modelsKP hZF) baseHeight sourceExt).1
+  have eqg := (fillₛ heightg.unique_l via [baseHeight]).1
   have downG x (hx : Rd_entry_d x aγ R) : Rd_entry_d x (ρ.bound 21).val.val R :=
     Eq.mp (congrArg (fun a => Rd_entry_d x a R) (congrArg Subtype.val eκ).symm) (down x (eqg ▸ hx))
   have agL : Nn.mem ag L := ordinal_down_l hN limitG.1 (v_ordinal_l (kp_pair_l hN) rankUc)
     (fun x hx => downG x.val hx) hκL
   have agU := KP.v_ordinal_subset_l hN rankUc ag agL
   have VgU := ZF.v_mem_l (kp_pair_l hN) native rankG rankUc agL
-  have anchor₂ := anchors γ Bγ aγ Vγ sγ tγ heightg layerg rankg downG anchor
+  haveₛ anchor₂ := anchors via []
   have atlas := anchor₂
   obtain_dep ⟨ap,Vpγ,sp,tp,heightp,layerp,rankp,fixedp⟩ := atlas
   let agp : Pn.Domain := ⟨ap,heightp.member⟩
@@ -592,16 +590,16 @@ theoremₛ Tg_context_d.reset_native_l
   have omegaGp : Pn.mem ⟨w₂,current.omega_mem⟩ Vgp :=
     (common.pred _ _ iVg _).mpr ⟨w,omegaG,hww₂⟩
   have rootC₂ : Rd_entry_d C₀ C₂ q₂ := (rootGraph C₀ C₂).mpr
-    ⟨right.1.1.input_mem_of_pairMember image,C,image,iC⟩
+    ⟨by chaseₛ,C,image,iC⟩
   have targetBasis : Tg_basis_d I γ Bγ C₀ w₂ P R₂ C₂ q₂ := by
     refine_pack ⟨rootC₂,ap,Vpγ,sp,tp,heightp,layerp,rankp,?_,omegaGp,fixedp⟩
     exact (readLimit (S := R₂) mp.2.1 agp).mpr limitGp
   have targetLower : It_lower_d I γ P R₂ (ι₂.bound 24).val.val := by
     obtain_dep ⟨a,s,layer,down⟩ := (lowerImages γ sourceLower).2.1
-    have high : Pn.mem ⟨κ₀,common.injection.1.output_mem_of_pairMember hκ₀⟩ (ι₂.bound 24).val :=
+    have high : Pn.mem ⟨κ₀,by chaseₛ⟩ (ι₂.bound 24).val :=
       Eq.mp (congrArg (fun b => Rd_entry_d κ₀ b R₂) eqκ) memκ
     exact ⟨a,s,layer,fun x hx => (regularδ.isCardinal.1.mem boundδ).transitive
-      ⟨κ₀,common.injection.1.output_mem_of_pairMember hκ₀⟩ high ⟨x,(mp.2.2.2 x a hx).1⟩ (down x hx)⟩
+      ⟨κ₀,by chaseₛ⟩ high ⟨x,(mp.2.2.2 x a hx).1⟩ (down x hx)⟩
   -- 表内三个查询回到原回答层核验，量词仍遍及两侧各自的完整反射层。
   let queriesEnv : Env (rt_model_l Cp nd) 12 :=
     ⟨fun i => [ι₂.bound 0,ι₂.bound 1,ι₂.bound 27,ι₂.bound 28,ι₂.bound 26,ι₂.bound 1,ι₂.bound 1,

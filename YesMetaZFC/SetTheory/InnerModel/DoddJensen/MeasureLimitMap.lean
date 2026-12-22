@@ -30,7 +30,7 @@ theoremₛ dj_lim_atom_l (k : M.Models KP) {α L Q G A p H R q C S E Y F V D i c
   have atStage := di_mem_at_l sys.system lim mem uq vq ui vi uu (sys.system.identity v vA)
   have rel := iso.member B (iso.function.bound_l bz).1 K (iso.function.bound_l kt).1 z (iso.function.bound_l bz).2
     t (iso.function.bound_l kt).2 bz kt
-  have diag := ((spred_read_l (kp_pair_l k) k stage x x).1).symm.trans
+  have diag := ((fillₛ spred_read_l via [x, x]).1).symm.trans
     (dj_tag_rel_l sys.tags hq ic stage.1.1 ux ux ui ui).symm
   have raw := (lim.relation u u B B uq uq).trans (sys.system.rel_at_l ui ui uu uu)
   exact ⟨(dj_tag_mem_l k sys.tags hq ic stage ux vy ui vi).symm.trans (atStage.symm.trans rel),
@@ -54,12 +54,12 @@ theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i 
     intro x hx
     obtain ⟨u, ux⟩ := I.total i x
     have uA := (sys.tags.nodes u).mpr ⟨i, x, (hq.bound_l ic).1, ux, c, X, S₀, ic, stage.1, hx⟩
-    obtain_dep ⟨B, hB, uq⟩ := lim.projection.2.1 u uA
+    chaseₛ [lim.projection] at u as ⟨B, hB, uq⟩
     balance via [iso.function.2.1 B hB]
   case bound =>
     intro x y _ hy
     obtain_dep ⟨_, _, _, _, by'⟩ := hy
-    exact (iso.function.bound_l by').2
+    chaseₛ [iso]
   refine ⟨j, ⟨jfn, ?_⟩, read⟩
   intro x y z hx hy
   obtain_dep ⟨u, B, ux, uq, bz⟩ := ((read x z).mp hx).2
@@ -68,7 +68,7 @@ theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i 
   have ui := (sys.tags.index u i x ux).mpr (lim.projection.bound_l uq).1
   have vi := (sys.tags.index v i y vy).mpr (lim.projection.bound_l vq).1
   have uv := (sys.system.eq_at_l ui vi).mp ((lim.kernel u v B K uq vq).mp eq)
-  exact (kpair_injective_l M (uv ▸ ux) vy).2
+  chaseₛ
 
 theoremₛ dj_lim_rep_comp_l (k) {α L Q G A p H R q C S F i j f x y z}
     (sys lim)
@@ -78,7 +78,7 @@ theoremₛ dj_lim_rep_comp_l (k) {α L Q G A p H R q C S F i j f x y z}
   obtain ⟨v, vy⟩ := (kp_pair_l k).total j y
   have vA := (sys.tags.nodes v).mpr ⟨j, y, hj, vy, hy⟩
   have uv := (sys.arrows u v i j x y ux vy).mpr ⟨(lim.projection.bound_l uq).1, vA, f, hf, hxy⟩
-  obtain_dep ⟨K, _, vq⟩ := lim.projection.2.1 v vA
+  chaseₛ [lim.projection] at v as ⟨K, _, vq⟩
   exact ⟨v, B, vy, (lim.commute_l sys.system uv uq vq).symm ▸ vq, bz⟩
 
 theoremₛ dj_lim_common_l (k) {α L Q G A p H R q C S E Y F D i}
@@ -94,13 +94,13 @@ theoremₛ dj_lim_common_l (k) {α L Q G A p H R q C S E Y F D i}
   let u r := Classical.choose (ex' r)
   have uq r := Classical.choose_spec (ex' r)
   obtain_dep ⟨j, hj, ij, v, vv⟩ := sys.system.finite_future_l hi u (fun r => (lim.projection.bound_l (uq r)).1)
-  obtain_dep ⟨c, _, jc⟩ := hq.2.1 j hj
+  chaseₛ [hq] at j as ⟨c, _, jc⟩
   obtain_dep ⟨X, R', stage⟩ := models j c jc
   have label r := sys.tags.label_l (vv r).1
   let x r := Classical.choose (label r)
   have data r := Classical.choose_spec (label r)
   refine ⟨j, c, X, R', ij, jc, stage, x, fun r => ⟨(ep_at_read_l hq jc stage.1).mp (data r).2, ?_⟩⟩
-  obtain_dep ⟨K, _, vq⟩ := lim.projection.2.1 (v r) (sys.tags.projection.bound_l (vv r).1).1
+  chaseₛ [lim.projection, (sys.tags.projection.bound_l (vv r).1).1] at (v r) as ⟨K, _, vq⟩
   exact ⟨v r, B r, (data r).1, (lim.commute_l sys.system (vv r).2 (uq r) vq).symm ▸ vq, (bx r).2⟩
 
 end YesMetaZFC.SetTheory.InnerModel

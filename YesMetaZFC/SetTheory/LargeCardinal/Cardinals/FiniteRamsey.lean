@@ -17,14 +17,14 @@ theoremₛ mh_finite_l (hZF : M.Models ZF) {ω κ U n}
     (normal : Nm_normal_d κ U) (hn : M.mem n ω) (R : M.Domain) :
     ∃ H, M.mem H U ∧ Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtainₛ P, hP := ⟪𝒫(S)⟫
-  obtainₛ R', hR' := ⟪z ∈ R | z ∈ S⟫
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω κ
+  letₛ P := ⟪𝒫(S)⟫
+  letₛ R' := ⟪z ∈ R | z ∈ S⟫
   have hrP := (hP R').mpr (fun s hs => ((hR' s).mp hs).2)
-  obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
-  obtain_dep ⟨F, _, hnF⟩ := hQ.2.1 n hn
+  obtain_dep ⟨V, Q, _, hQ, tables⟩ := fillₛ mh_iteration_l via []
+  chaseₛ [hQ] at n as ⟨F, _, hnF⟩
   have table := tables n F hnF
-  obtain_dep ⟨H, hHU, hrH⟩ := table.1.2.1 R' hrP
+  chaseₛ [table.1] at R' as ⟨H, hHU, hrH⟩
   refine ⟨H, hHU, ?_⟩
   rcases table.2 R' H hrH with pos | neg
   · exact Or.inl fun s hs hi => ((hR' s).mp (pos s hs hi)).1

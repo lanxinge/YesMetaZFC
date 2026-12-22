@@ -47,27 +47,25 @@ theoremₛ Spred_s1map_d.ordinal_cut_l (os : M.IsOrdinal σ) :
     exact (mem vu).mpr (os.transitive x xs u ((m.mem_l k sy sx vu yx).mp vy))
   · intro y yd
     obtain_dep ⟨_,x,xs,yx⟩ := (read y).mp yd
-    exact (m.ordinal_l k sy sx ty tx yx).mpr (os.mem xs)
+    balance [m.ordinal_l, os.mem]
 
 theoremₛ Spred_s1map_d.quad_iff_l (pp : Rd_entry_d p' p j) (bb : Rd_entry_d b' b j)
     (qq : Rd_entry_d q' q j) (tt : Rd_entry_d T' T j) (uu : Rd_entry_d u' u j) :
     Rd_quad_d u' p' b' q' T' ↔ Rd_quad_d u p b q T := by
   let η (p b q T u : M.Domain) : Env M 5 := ⟨fun i => [p,b,q,T,u].get i,fun _ => u⟩
-  let φ : Formula 1 5 := se_quad_m (.bound 4) (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+  let φ := set! (x y z w p) ⟪⌜se_quad_m⌝ₚ(p, x, y, z, w)⟫
   have sat p b q T u : Formula.satisfies (η p b q T u) φ ↔ Rd_quad_d u p b q T :=
     (se_quad_sat_l Z.1 _ (.bound 4) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans se_quad_l
-  have point : ∀ i, Rd_entry_d ((η p' b' q' T' u').bound i) ((η p b q T u).bound i) j :=
-    Fin.cases pp (Fin.cases bb (Fin.cases qq (Fin.cases tt (Fin.cases uu (fun i => i.elim0)))))
+  have point : ∀ i, Rd_entry_d ((η p' b' q' T' u').bound i) ((η p b q T u).bound i) j := by rowₛ
   exact (sat ..).symm.trans (((emb.s0_l I).base_l I k sy sx (ja_value_trans_l K ly)
-    (ja_value_trans_l K lx) (se_quad_delta_l ..) (by simp -implicitDefEqProofs) _ _ point).trans (sat ..))
+    (ja_value_trans_l K lx) (se_quad_delta_l ..) (by closedₛ) _ _ point).trans (sat ..))
 
 variable (hw : M.IsOmega ω) (bij : M.IsSetBijectionFromTo I j Y H)
     (base : Rth_base_d k ω c X θ D) (ref : Rth_reflect_d k ω c A X D σ a p t H)
 include ob oa hw bij base ref
 
 /-- 下方的候选表若正确，与壳中实际表的原像相等，因此其像恰是上方的完整表。 -/
-theoremₛ Rth_reflect_d.table_iff_l (bs : M.mem b σ) (bb : Rd_entry_d b' b j)
-    (qq : Rd_entry_d q' q j) (tt : Rd_entry_d T' T j) :
+theoremₛ Rth_reflect_d.table_iff_l (bs : M.mem b σ) (bb qq tt) :
     Ra_mc_d k ω e Y b' q' T' ↔ Rth_at_d D b q T := by
   have down {W W'} (ww : Rd_entry_d W' W j) (line : Rth_at_d D b q W) :
       Ra_mc_d k ω e Y b' q' W' :=
@@ -78,14 +76,14 @@ theoremₛ Rth_reflect_d.table_iff_l (bs : M.mem b σ) (bb : Rd_entry_d b' b j)
     q (bij.1.1.output_mem_of_pairMember qq)
   obtain_dep ⟨W',_,ww⟩ := bij.2 _ wh
   obtain rfl := tab.unique_l k (down ww line)
-  exact bij.1.1.1.2 _ _ _ ww tt ▸ line
+  balance [bij.1.1.1.2]
 
 variable (l : M.Models KP) in
 set_predicate Rth_cut_row_d / rth_cut_row_m (ω e Y δ a p z) in M using l,l.1 :=
   ⟪∃ b ∈ δ, ∃ q ∈ Y, ∃ T ∈ Y, Ra_mc_d(ω,e,Y,b,q,T) ∧
     ∃ u ∈ Y, Se_quad_d(u,p,b,q,T) ∧ Ra_mc_row_d(ω,e,Y,a,u,z)⟫
 
-theoremₛ Rth_reflect_d.pull_l (os : M.IsOrdinal σ) (aa : Rd_entry_d a' a j)
+theoremₛ Rth_reflect_d.pull_l (os) (aa : Rd_entry_d a' a j)
     (tab : Rth_positive_d k ω c X D σ a p t) :
     ∃ δ p', M.IsOrdinal δ ∧ M.MemberSubset δ Y ∧ Rd_entry_d p' p j ∧
       ∀ z' z, Rd_entry_d z' z j → (M.mem z t ↔ Rth_cut_row_d k ω e Y δ a' p' z') := by

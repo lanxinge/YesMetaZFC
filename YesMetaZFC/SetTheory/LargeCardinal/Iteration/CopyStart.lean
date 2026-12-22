@@ -24,7 +24,7 @@ theoremₛ it_levels_l {E} (function : M.IsSetFunction I E) :
     rw [graph]
     refine ⟨fun h => h.2.2,fun h => ?_⟩
     obtain_dep ⟨p,κ,F,⟨t,pair,ht⟩,r,pr,rf⟩ := h
-    have bounds := pair.mem_l M trans (trans E hET t ht)
+    haveₛ bounds := pair.mem_l via [trans E hET t ht]
     exact_pack ⟨bounds.1,(rf.mem_l M trans (pr.mem_l M trans bounds.2).2).1,
       p,κ,F,⟨t,pair,ht⟩,r,pr,rf⟩
   refine ⟨L,⟨relation.1,?_⟩,law⟩
@@ -32,7 +32,7 @@ theoremₛ it_levels_l {E} (function : M.IsSetFunction I E) :
   obtain_dep ⟨p,κ,F,ip,pay⟩ := (law i ρ).mp hi
   obtain_dep ⟨q,κ',F',iq,pay'⟩ := (law i σ).mp hj
   have eq := function.2 i p q ip iq
-  exact (pay.unique_l (eq.symm ▸ pay')).2.1
+  balance [pay.unique_l]
 
 /-! ## 给定根嵌入实际生成复制初帧 -/
 

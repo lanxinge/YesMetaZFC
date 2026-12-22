@@ -111,7 +111,7 @@ theoremₛ dj_family_comparison_l (Z : M.Models ZFC) {ω δ C} (hw) (od : M.IsOr
   have reg := ZFC.cardinal_succ_regular_l I Z hw ⟨cm,ZF.exists_inclusionInjection z I (cm.1.transitive ω ωμ)⟩ sc
   have ωκ := sc.1.1.transitive μ sc.2.1 ω ωμ
   have νκ := sc.1.1.transitive μ sc.2.1 ν νμ
-  obtain_dep ⟨F,hF⟩ := oc_club_filter_exists_l z κ
+  obtainₛ F from oc_club_filter_exists_l z κ
   obtain_dep ⟨i,fi⟩ := cardν.2.symm z I
   refine ⟨κ,F,sc.1.1.transitive μ sc.2.1 δ δμ,⟨ωκ,reg,hF⟩,?_⟩
   intro s sC
@@ -119,7 +119,7 @@ theoremₛ dj_family_comparison_l (Z : M.Models ZFC) {ω δ C} (hw) (od : M.IsOr
   have xT := (rd_triple_mem_l x tr (tr C cT s sC)).2.1
   obtainₛ j, fj := ⟪X ↪ T⟫ using I via (tr X xT)
   have size : M.CardinalLessOrEqual I X ν := ZF.exists_compositionInjection z I fj fi.1
-  obtain_dep ⟨a,ρ,p,h⟩ := m.regular_key_l Z hw ωκ reg νκ size hF
+  obtain_dep ⟨a,ρ,p,h⟩ := fillₛ m.regular_key_l via []
   obtain_dep ⟨l,lp⟩ := I.total ρ p
   obtain_dep ⟨r,ar⟩ := I.total a l
   exact ⟨r,D,X,U,x,m,⟨ν,νκ,size⟩,a,ρ,p,⟨l,lp,ar⟩,h⟩

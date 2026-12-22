@@ -440,18 +440,17 @@ theoremₛ exists_constantFunctionInjection
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ argument, ℳ.mem argument source) :
     ∃ map,
       ℳ.IsSetInjectionFromTo 𝕀 map target space := by
-  obtain ⟨x, hx⟩ := hSourceNonempty
-  let e : Env ℳ 2 := ⟨Fin.cases source (Fin.cases target Fin.elim0), fun _ => source⟩
+  obtainₛ x from hSourceNonempty
+  let e := envₛ[source, target]
   have spec := Definitional.Project.Formula.denote_constantFunctionValue_iff 𝕀 hZF.1 e
   refine_balance [exists_setInjectionFromTo_of_denote, Definitional.Project.BinarySchema.constantFunctionValue 𝒞]
   · intro a ha
-    obtainₛ f, hf, hp := ⟪source ↦ a⟫ using 𝕀 via ha
+    obtainₛ f, hf, hp := ⟪source ↦ a⟫ using 𝕀
     exact ⟨f, (spec a f).mpr ⟨hf, hp⟩⟩
   · intro a _ f g hf hg
     obtain ⟨F, hp⟩ := (spec a f).mp hf
     obtain ⟨G, hq⟩ := (spec a g).mp hg
-    exact Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 F.1.1 G.1.1
-      (fun t y => (hp t y).trans (hq t y).symm)
+    balance [Structure.IsSetRelation.eq_of_pairMember_iff]
   · intro a f _ hf
     exact (hSpace f).mpr ((spec a f).mp hf).1
   · intro a b f _ _ ha hb
@@ -476,10 +475,10 @@ theoremₛ exists_functionFamilyEvaluation
               ∃ function,
                 ℳ.PairMember 𝕀 row function family ∧
                   ℳ.PairMember 𝕀 input output function := by
-  let e : Env ℳ 2 := ⟨Fin.cases family (Fin.cases input Fin.elim0), fun _ => family⟩
+  let e := envₛ[family, input]
   apply graph_on_l hZF 𝕀 (Definitional.Project.Formula.denote_familyEvaluationValue_iff 𝕀 e)
   · intro x hx
-    obtain ⟨f, hf, hxf⟩ := hFamily.2.2 x (hRowsSubset x hx)
+    chaseₛ [hFamily] at x as ⟨f, hf, hxf⟩
     balance via [((hSpace f).mp hf).2.2 input hInput]
   · rintro x _ a b ⟨f, hf, ha⟩ ⟨g, hg, hb⟩
     obtain rfl := hFamily.1.2 x f g hf hg
@@ -497,7 +496,7 @@ theoremₛ equinumerous_nestedFunctionSpace
       ℳ.IsCartesianProduct 𝕀 product left right) (hTargetSpace :
       ℳ.IsFunctionSpace 𝕀 targetSpace product base) :
     ℳ.Equinumerous 𝕀 sourceSpace targetSpace := by
-  let env : Env ℳ 2 := ⟨Fin.cases product (Fin.cases base Fin.elim0), fun _ => base⟩
+  let env := envₛ[product, base]
   have flat_spec := Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.uncurryFunctionValue]
@@ -509,16 +508,16 @@ theoremₛ equinumerous_nestedFunctionSpace
       apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀 e)
       · rintro p _ ⟨x, y, u, hp, hy, hx⟩
         have U := (hInnerSpace u).mp (F.output_mem_of_pairMember hy)
-        exact (hProduct p).mpr ⟨x, U.input_mem_of_pairMember hx, y, F.input_mem_of_pairMember hy, hp⟩
+        exact (hProduct p).mpr ⟨x, by chaseₛ, y, F.input_mem_of_pairMember hy, hp⟩
       · intro p hp
         obtain ⟨x, hx, y, hy, hxy⟩ := (hProduct p).mp hp
-        obtain ⟨u, hu, hfu⟩ := F.2.2 y hy
+        chaseₛ [F] at y as ⟨u, hu, hfu⟩
         balance via [((hInnerSpace u).mp hu).2.2 x hx]
       · rintro p a b ⟨x, y, u, hp, hu, ha⟩ ⟨x', y', v, hp', hv, hb⟩
         obtain ⟨rfl, rfl⟩ := 𝕀.injective hp hp'
         obtain rfl := F.1.2 _ _ _ hu hv
         exact ((hInnerSpace _).mp (F.output_mem_of_pairMember hu)).1.2 _ _ _ ha hb
-    obtain ⟨g, hg⟩ := flat
+    obtainₛ g from flat
     exact ⟨g, (flat_spec f g).mpr hg⟩
   · intro f _ u v hu hv
     obtain ⟨U, hp⟩ := (flat_spec f u).mp hu
@@ -535,31 +534,31 @@ theoremₛ equinumerous_nestedFunctionSpace
     apply eq_of_outputs_l hZF.1 U V
     intro y f g hf hg
     apply eq_of_outputs_l hZF.1
-      ((hInnerSpace f).mp (U.output_mem_of_pairMember hf))
-      ((hInnerSpace g).mp (V.output_mem_of_pairMember hg))
+      ((hInnerSpace f).mp (by chaseₛ))
+      ((hInnerSpace g).mp (by chaseₛ))
     intro x a b ha hb
-    obtain ⟨p, hp⟩ := 𝕀.total x y
+    obtainₛ p from 𝕀.total x y
     chaseₛ
   · -- 反向把每个 y 的截面收成函数族。
     intro g hg
     have G := (hTargetSpace g).mp hg
-    let e : Env ℳ 3 := ⟨Fin.cases g (Fin.cases left (Fin.cases base Fin.elim0)), fun _ => g⟩
+    let e := envₛ[g, left, base]
     have section_at (y) (hy : ℳ.mem y right) : ∃ u, ℳ.IsFunctionSection 𝕀 u g left base y := by
-      let v : Env ℳ 2 := ⟨Fin.cases g (Fin.cases y Fin.elim0), fun _ => g⟩
+      let v := envₛ[g, y]
       apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀 v)
       · rintro x _ ⟨p, hxy, hp⟩
         obtain ⟨_, hx, _, _, hc⟩ := (hProduct p).mp (G.input_mem_of_pairMember hp)
         rwa [(𝕀.injective hxy hc).1]
       · intro x hx
-        obtain ⟨p, hp⟩ := 𝕀.total x y
+        obtainₛ p from 𝕀.total x y
         balance via [G.2.2 p ((hProduct p).mpr ⟨x, hx, y, hy, hp⟩)]
       · rintro x a b ⟨p, hp, ha⟩ ⟨q, hq, hb⟩
         obtain rfl := 𝕀.unique hp hq
-        exact G.1.2 _ _ _ ha hb
+        balance [G.1.2]
     obtain ⟨f, hf, pairs⟩ := graph_on_l hZF 𝕀 (A := right) (B := innerSpace)
       (Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1 e)
       (fun y hy => by
-        obtain ⟨u, hu⟩ := section_at y hy
+        obtainₛ u from section_at y hy
         exact ⟨u, (hInnerSpace u).mpr hu.1, hu⟩)
       (fun _ _ _ _ hu hv => Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hu.1.1.1 hv.1.1.1
         (fun x z => (hu.2 x z).trans (hv.2 x z).symm))
@@ -568,8 +567,8 @@ theoremₛ equinumerous_nestedFunctionSpace
     refine ⟨f, (hSourceSpace f).mpr hf, (flat_spec f g).mpr ⟨G, fun p z => ?_⟩⟩
     constructor
     · intro hz
-      obtain ⟨x, _, y, hy, hp⟩ := (hProduct p).mp (G.input_mem_of_pairMember hz)
-      obtain ⟨u, _, hu⟩ := hf.2.2 y hy
+      obtain ⟨x, _, y, hy, hp⟩ := (hProduct p).mp (by chaseₛ)
+      chaseₛ [hf] at y as ⟨u, _, hu⟩
       exact ⟨x, y, u, hp, hu, ((get y u hu).2 x z).mpr ⟨p, hp, hz⟩⟩
     · rintro ⟨x, y, u, hp, hu, hz⟩
       obtain ⟨q, hq, hgz⟩ := ((get y u hu).2 x z).mp hz
@@ -587,7 +586,7 @@ theoremₛ equinumerous_functionSpaceIntoProduct
       ℳ.IsFunctionSpace 𝕀 rightSpace source right) (hTargetProduct :
       ℳ.IsCartesianProduct 𝕀 targetProduct leftSpace rightSpace) (hProduct) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
-  let env : Env ℳ 3 := ⟨Fin.cases source (Fin.cases left (Fin.cases right Fin.elim0)), fun _ => source⟩
+  let env := envₛ[source, left, right]
   have split := Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.splitFunctionCodomainValue]
@@ -597,7 +596,7 @@ theoremₛ equinumerous_functionSpaceIntoProduct
     let e : Env ℳ 1 := ⟨fun _ => f, fun _ => f⟩
     have coords (x) (hx : ℳ.mem x source) :
         ∃ p a b, ℳ.PairMember 𝕀 x p f ∧ ℳ.mem a left ∧ ℳ.mem b right ∧ 𝕀.Codes p a b := by
-      obtain ⟨p, hp, hfp⟩ := F.2.2 x hx
+      chaseₛ [F] at x as ⟨p, hp, hfp⟩
       balance via [(hProduct p).mp hp]
     have fst : ∃ l, ℳ.IsLeftFunctionProjection 𝕀 l f source left := by
       apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀 e)
@@ -615,9 +614,9 @@ theoremₛ equinumerous_functionSpaceIntoProduct
       · rintro x _ _ ⟨p, _, hp, hu⟩ ⟨q, _, hq, hv⟩
         obtain rfl := F.1.2 x p q hp hq
         exact (𝕀.injective hu hv).2
-    obtain ⟨l, hl⟩ := fst
-    obtain ⟨r, hr⟩ := snd
-    obtain ⟨z, hz⟩ := 𝕀.total l r
+    obtainₛ l from fst
+    obtainₛ r from snd
+    obtainₛ z from 𝕀.total l r
     exact ⟨z, (split f z).mpr ⟨l, r, hl, hr, hz⟩⟩
   · intro f _ p q hp hq
     obtain ⟨l, r, hl, hr, hc⟩ := (split f p).mp hp
@@ -639,8 +638,8 @@ theoremₛ equinumerous_functionSpaceIntoProduct
     have G := (hSourceSpace g).mp hg
     apply eq_of_outputs_l hZF.1 F G
     intro x p q hp hq
-    obtain ⟨a, _, b, _, hab⟩ := (hProduct p).mp (F.output_mem_of_pairMember hp)
-    obtain ⟨c, _, d, _, hcd⟩ := (hProduct q).mp (G.output_mem_of_pairMember hq)
+    obtain ⟨a, _, b, _, hab⟩ := (hProduct p).mp (by chaseₛ)
+    obtain ⟨c, _, d, _, hcd⟩ := (hProduct q).mp (by chaseₛ)
     have hac := hl.1.1.2 x a c
       ((hl.2 x a).mpr ⟨p, b, hp, hab⟩) ((hl'.2 x c).mpr ⟨q, d, hq, hcd⟩)
     subst c
@@ -652,14 +651,14 @@ theoremₛ equinumerous_functionSpaceIntoProduct
     obtain ⟨l, hl, r, hr, hc⟩ := (hTargetProduct z).mp hz
     have L := (hLeftSpace l).mp hl
     have R := (hRightSpace r).mp hr
-    let e : Env ℳ 2 := ⟨Fin.cases l (Fin.cases r Fin.elim0), fun _ => l⟩
+    let e := envₛ[l, r]
     obtain ⟨f, F, pairs⟩ := graph_of_spec_l hZF 𝕀 (A := source) (B := product)
       (Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀 e)
       (fun _ _ ⟨_, _, ha, _, _⟩ => L.input_mem_of_pairMember ha)
       (fun x hx => by
-        obtain ⟨a, ha, hxa⟩ := L.2.2 x hx
-        obtain ⟨b, hb, hxb⟩ := R.2.2 x hx
-        obtain ⟨p, hp⟩ := 𝕀.total a b
+        chaseₛ [L] at x as ⟨a, ha, hxa⟩
+        chaseₛ [R] at x as ⟨b, hb, hxb⟩
+        obtainₛ p from 𝕀.total a b
         exact ⟨p, (hProduct p).mpr ⟨a, ha, b, hb, hp⟩, a, b, hxa, hxb, hp⟩)
       (fun x _ _ ⟨a, b, ha, hb, hp⟩ ⟨c, d, hc, hd, hq⟩ => by
         obtain rfl := L.1.2 x a c ha hc
@@ -669,8 +668,8 @@ theoremₛ equinumerous_functionSpaceIntoProduct
       ⟨l, r, ⟨L, fun x a => ?_⟩, ⟨R, fun x b => ?_⟩, hc⟩⟩
     · constructor
       · intro ha
-        obtain ⟨b, _, hb⟩ := R.2.2 x (L.input_mem_of_pairMember ha)
-        obtain ⟨p, hp⟩ := 𝕀.total a b
+        chaseₛ [R] at x as ⟨b, _, hb⟩
+        obtainₛ p from 𝕀.total a b
         exact ⟨p, b, (pairs x p).mpr ⟨a, b, ha, hb, hp⟩, hp⟩
       · rintro ⟨p, b, h, hp⟩
         obtain ⟨_, _, ha, _, hp'⟩ := (pairs x p).mp h
@@ -678,8 +677,8 @@ theoremₛ equinumerous_functionSpaceIntoProduct
         exact ha
     · constructor
       · intro hb
-        obtain ⟨a, _, ha⟩ := L.2.2 x (R.input_mem_of_pairMember hb)
-        obtain ⟨p, hp⟩ := 𝕀.total a b
+        chaseₛ [L] at x as ⟨a, _, ha⟩
+        obtainₛ p from 𝕀.total a b
         exact ⟨p, a, (pairs x p).mpr ⟨a, b, ha, hb, hp⟩, hp⟩
       · rintro ⟨p, a, h, hp⟩
         obtain ⟨_, _, _, hb, hp'⟩ := (pairs x p).mp h
@@ -699,15 +698,15 @@ theoremₛ equinumerous_functionSpaceOverUnion
       ℳ.IsUnionOfTwo source left right) (hDisjoint :
       ℳ.IsDisjoint left right) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
-  let env : Env ℳ 2 := ⟨Fin.cases left (Fin.cases right Fin.elim0), fun _ => left⟩
+  let env := envₛ[left, right]
   have split := Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.splitFunctionDomainValue]
   · intro f hf
     have F := (hSourceSpace f).mp hf
-    obtainₛ l, hl := ⟪f ↾ left⟫ using 𝕀
-    obtainₛ r, hr := ⟪f ↾ right⟫ using 𝕀
-    obtain ⟨z, hz⟩ := 𝕀.total l r
+    letₛ l := ⟪f ↾ left⟫ using 𝕀
+    letₛ r := ⟪f ↾ right⟫ using 𝕀
+    obtainₛ z from 𝕀.total l r
     exact ⟨z, (split f z).mpr ⟨l, r, hl, hr, hz⟩⟩
   · intro f _ p q hp hq
     obtain ⟨l, r, hl, hr, hc⟩ := (split f p).mp hp
@@ -731,7 +730,7 @@ theoremₛ equinumerous_functionSpaceOverUnion
     apply eq_of_outputs_l hZF.1 F G
     intro x y v hy hv
     apply G.1.2 x y v _ hv
-    rcases (hSourceUnion x).mp (F.input_mem_of_pairMember hy) with hx | hx
+    rcases (hSourceUnion x).mp (by chaseₛ) with hx | hx
     · exact ((hl'.2 x y).mp ((hl.2 x y).mpr ⟨hx, hy⟩)).2
     · exact ((hr'.2 x y).mp ((hr.2 x y).mpr ⟨hx, hy⟩)).2
   · -- 不交性只用于证明图的并仍是函数。两个子图在各自定义域上就是它的限制。
@@ -740,14 +739,14 @@ theoremₛ equinumerous_functionSpaceOverUnion
     have L := (hLeftSpace l).mp hl
     have R := (hRightSpace r).mp hr
     obtainₛ f, hu := ⟪l ∪ r⟫
-    have F := hu.functionFromTo_of_disjoint hSourceUnion hDisjoint L R
+    haveₛ F := hu.functionFromTo_of_disjoint via []
     have restrict {u A : ℳ.Domain} (hd : ℳ.IsDomainOf 𝕀 A u) (hs : ℳ.MemberSubset u f) :
         ℳ.IsRestrictionOf 𝕀 u f A := by
       have incl {x y} : ℳ.PairMember 𝕀 x y u → ℳ.PairMember 𝕀 x y f :=
         fun ⟨p, hp, h⟩ => ⟨p, hp, hs p h⟩
       refine ⟨fun p h => F.1.1 p (hs p h), fun x y => ⟨fun h => ⟨(hd x).mpr ⟨y, h⟩, incl h⟩, ?_⟩⟩
       rintro ⟨hx, hy⟩
-      obtain ⟨v, hv⟩ := (hd x).mp hx
+      obtainₛ v from (hd x).mp hx
       rwa [F.1.2 x y v hy (incl hv)]
     exact ⟨f, (hSourceSpace f).mpr F, (split f z).mpr ⟨l, r,
       restrict L.2.1 (fun p h => (hu p).mpr (.inl h)),
@@ -767,7 +766,7 @@ theoremₛ equinumerous_functionSpaceFromEmpty
     intro f
     rw [hSpace f]
     exact ⟨fun F => eq_of_outputs_l hZF.1 F empty
-      (fun x _ _ h _ => (hSourceEmpty x (F.input_mem_of_pairMember h)).elim),
+      (fun x _ _ h _ => (hSourceEmpty x (by chaseₛ)).elim),
       fun h => h.symm ▸ empty⟩
   balance [exists_bijectionBetweenSingletons]
 
@@ -784,8 +783,8 @@ theoremₛ equinumerous_functionSpaceIntoSingleton
     rw [hSpace f]
     refine ⟨fun F => eq_of_outputs_l hZF.1 F C ?_, fun h => h.symm ▸ C⟩
     intro _ y z hy hz
-    exact ((hTarget y).mp (F.output_mem_of_pairMember hy)).trans
-      ((hTarget z).mp (C.output_mem_of_pairMember hz)).symm
+    exact ((hTarget y).mp (by chaseₛ)).trans
+      ((hTarget z).mp (by chaseₛ)).symm
   balance [exists_bijectionBetweenSingletons]
 
 /-- 非空定义域到空值域的函数集为空，并因而与该空值域等势。 -/
@@ -795,12 +794,12 @@ theoremₛ equinumerous_functionSpaceIntoEmpty_of_nonempty
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ member, ℳ.mem member source)
     (hTargetEmpty : ∀ member, ¬ ℳ.mem member target) :
     ℳ.Equinumerous 𝕀 space target := by
-  obtain ⟨x, hx⟩ := hSourceNonempty
+  obtainₛ x from hSourceNonempty
   have hEq : space = target := by
     apply hZF.1.eq_of_same_members
     intro f
     refine ⟨fun hf => ?_, fun h => (hTargetEmpty f h).elim⟩
-    obtain ⟨y, hy, _⟩ := ((hSpace f).mp hf).2.2 x hx
+    chaseₛ [((hSpace f).mp hf)] at x as ⟨y, hy, _⟩
     exact (hTargetEmpty y hy).elim
   subst target
   balance [Structure.Equinumerous.refl]

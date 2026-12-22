@@ -35,13 +35,13 @@ theoremₛ source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) 
   have hB : Source_d X D B := hb
   refine ⟨B, hB, ⟨fun A hA => ((hB A).mp hA).2, (hB D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
-    obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
+    letₛ C := ⟪z ∈ D | z ∉ A⟫
     have hCX := hc .diff D A D hD ((hB A).mp hA).1 hD C hC
     exact ⟨C, (hB C).mpr ⟨hCX, fun x hx => ((hC x).mp hx).1⟩, hC⟩
   · intro A C hA hC
-    obtainₛ T, hT := ⟪z ∈ A | z ∉ C⟫
+    letₛ T := ⟪z ∈ A | z ∉ C⟫
     have hTX := hc .diff A C D ((hB A).mp hA).1 ((hB C).mp hC).1 hD T hT
-    obtainₛ E, hE := ⟪z ∈ A | z ∈ C⟫
+    letₛ E := ⟪z ∈ A | z ∈ C⟫
     have hEX := hc .diff A T D ((hB A).mp hA).1 hTX hD E (fun x => (hE x).trans (by
       change M.mem x A ∧ M.mem x C ↔ M.mem x A ∧ ¬ M.mem x T
       rw [hT x]
@@ -65,13 +65,13 @@ theoremₛ source_constant_l (K : M.Models KP) {X D x} (c : Rd_closed_d X)
       chaseₛ
     · rintro ⟨hi, e⟩
       subst y
-      obtain ⟨p, hp⟩ := (kp_pair_l K).total i x
+      obtainₛ p from (kp_pair_l K).total i x
       exact ⟨p, hp, (hF p).mpr ⟨i, x, hi, (sy x).mpr rfl, hp⟩⟩
   refine ⟨f, hf, ⟨?_, fun i hi => ⟨x, hx, (read i x).mpr ⟨hi, rfl⟩⟩, ?_⟩, read⟩
   · intro p hp
     obtain_dep ⟨i, y, hi, hy, hpair⟩ := (hF p).mp hp
-    exact ⟨i, hi, y, (sy y).mp hy ▸ hx, hpair⟩
-  · exact fun i _ y _ z _ hy hz => ((read i y).mp hy).2.trans ((read i z).mp hz).2.symm
+    balance via []
+  · balance via []
 
 theoremₛ source_function_l (hKP) .. (hc hD) :
     ∃ f, M.mem f X ∧ Fn0_d D X f :=

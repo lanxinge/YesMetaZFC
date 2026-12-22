@@ -48,9 +48,9 @@ theoremₛ ac_sub_l {ω J D D' p q r s} (hJ h) (k : Ac_d I ω J D' r s) (hp : M.
 theoremₛ ac_closed_l (hZF) {ω A B J C} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ) (hC : Cl_d A B C) : ∃ D,
       Cl_d A B D ∧ ∀ p, M.mem p D ↔ M.mem p B ∧ ∃ q, M.mem q B ∧ Ac_d I ω J ω p q ∧ M.mem q C := by
-  obtainₛ D, hD := ⟪p ∈ B | ∃ q ∈ B, Ac_d(ω, J, ω, p, q) ∧ q ∈ C⟫ using I
+  letₛ D := ⟪p ∈ B | ∃ q ∈ B, Ac_d(ω, J, ω, p, q) ∧ q ∈ C⟫ using I
   obtain_dep ⟨_, U, hU, ho⟩ := hC
-  obtain_dep ⟨V, hV⟩ := cm_exists_l (ZF.modelsKP hZF) B D
+  obtainₛ V from cm_exists_l (ZF.modelsKP hZF) B D
   refine ⟨D, ⟨fun p hp => ((hD p).mp hp).1, V, hV, ⟨fun p hp => ((hV p).mp hp).1, ?_⟩⟩, hD⟩
   intro p hp
   obtain_dep ⟨hpB, hpD⟩ := (hV p).mp hp
@@ -62,7 +62,7 @@ theoremₛ ac_closed_l (hZF) {ω A B J C} (hB : Baire_d I ω B)
   obtain_dep ⟨s, hsf, hs, _⟩ := ds_prefix_l I hZF hB.1 hpf hn
   have hsp := (ds_restrict_iff_l I hsf hpf.1).mp hs
   obtain_dep ⟨t, htf, hst⟩ := ac_exists_l I hZF hJ hsf
-  have etr := ((ds_restrict_iff_l I htf hqf.1).mpr (ac_sub_l I hJ hst hq hsp)).eq hZF.1
+  have etr := ((ds_restrict_iff_l I htf hqf.1).mpr (fillₛ ac_sub_l via [])).eq hZF.1
     ((ds_restrict_iff_l I hrf hqf.1).mpr hrq)
   refine ⟨s, (hA s).mpr ⟨n, hn, hsf⟩, hsp, fun u hu hsu => (hV u).mpr ⟨hu, fun hud => ?_⟩⟩
   obtain_dep ⟨_, v, hvB, huv, hvC⟩ := (hD u).mp hud
@@ -107,7 +107,7 @@ theoremₛ ai_graph_l (hZF) {ω A B J} (hB : Baire_d I ω B)
   refine ⟨f, ⟨hf, fun q p s hqp hs hsp => ?_⟩, ep⟩
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
   have hq := (hB.2 q).mp (hf.input_mem_of_pairMember hqp)
-  have hp := (hB.2 p).mp (hf.output_mem_of_pairMember hqp)
+  have hp := (hB.2 p).mp (by chaseₛ)
   obtain_dep ⟨t, ht, hr, _⟩ := ds_prefix_l I hZF hB.1 hq hn
   have htq := (ds_restrict_iff_l I ht hq.1).mp hr
   obtain_dep ⟨u, hu, hut⟩ := ai_exists_l I hZF hJ ht
@@ -124,7 +124,7 @@ theoremₛ dg_graph_l (hZF) .. (hB hA hJ) : ∃ f, Cont_d I A B f ∧
   refine ⟨f, ⟨hf, fun x y s hxy hs hsy => ?_⟩, ep⟩
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
   have hx := (hB.2 x).mp (hf.input_mem_of_pairMember hxy)
-  have hy := (hB.2 y).mp (hf.output_mem_of_pairMember hxy)
+  have hy := (hB.2 y).mp (by chaseₛ)
   obtain_dep ⟨t, ht, hr, _⟩ := ds_prefix_l I hZF hB.1 hx hn
   have htx := (ds_restrict_iff_l I ht hx.1).mp hr
   obtain_dep ⟨u, hu, htu⟩ := rp_exists_l I hZF hJ ht ht

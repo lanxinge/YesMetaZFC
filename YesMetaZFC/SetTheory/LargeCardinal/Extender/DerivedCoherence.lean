@@ -63,19 +63,17 @@ theoremₛ Es_family_d.compatible_l : Ec_source_d I ω d ζ V F := by
   have wx := low.closed.naturals_l Z hw dv
   have mm := map.natural_l Z hw low.transitive mw (wx m mw)
   have nn := map.natural_l Z hw low.transitive nw (wx n nw)
-  have qv := rd_finite_seq_mem_l Z hw low.closed dv mw
-    (fn0_function_l k (fn.mono_target_l (low.transitive n (wx n nw))))
-  have qq := map.positions_l Z hw low.transitive wx mw nw qv fn
+  haveₛ qv := rd_finite_seq_mem_l via [low.closed, fn0_function_l k (fn.mono_target_l (low.transitive n (wx n nw)))]
+  haveₛ qq := map.positions_l via [low.transitive]
   obtain_dep ⟨D,_,_,sp,_,_⟩ := low.spaces_l Z hw map dz mw
   obtain_dep ⟨E,E',ev,sq,ee,sq'⟩ := low.spaces_l Z hw map dz nw
   obtain_dep ⟨A',_,aa⟩ := map.inject.1.2.2 A av
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ eg_project_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (s m n d q A) ⟪⌜eg_project_m⌝ₚ(m, n, d, q, A, s)⟫
     delta0 := deltaₛ eg_project_delta_l .. }
   let η : Env M 5 := ⟨fun i => [m,n,d,q,A].get i,fun _ => V⟩
   have sat s : φ.denote η s ↔ Eg_project_d m n d q A s := readₛ eg_project_sat_l Z.1 ..
-  obtain_dep ⟨B,bv,sep⟩ := ja_separation_l Z ob lv ev φ η
-    (Fin.cases (wx _ mw) (Fin.cases (wx _ nw) (Fin.cases dv (Fin.cases qv (Fin.cases av (fun i => i.elim0))))))
+  obtain_dep ⟨B,bv,sep⟩ := ja_separation_l Z ob lv ev φ η (by rowₛ)
   obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B bv
   have law : Eg_preimage_d m n d q A E B := fun s se =>
     (sep s).trans ((and_iff_right se).trans (sat s))

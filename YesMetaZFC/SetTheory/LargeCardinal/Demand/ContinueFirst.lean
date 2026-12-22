@@ -41,31 +41,28 @@ theoremₛ td_node_code_image_l {N R P S Γ t}
   let A := smdl_structure_l I (R := R) nx
   let B := smdl_structure_l I (R := S) ny
   obtain_dep ⟨C,a,b,pair,sa,kb,old,si,kj⟩ := code
-  have hp : A.mem (ρ.bound 4) Y := ((carrier _).mp (ft.1.input_mem_of_pairMember (points 4))).2
+  have hp : A.mem (ρ.bound 4) Y := ((carrier _).mp (by chaseₛ)).2
   have hC := (pair.mem_l A trans hp).2
   have ha := (rd_entry_transitive_l trans hC si).2
   have hb := (rd_entry_transitive_l trans hC kj).2
   have image (x : A.Domain) (hx : A.mem x Y) : ∃ y : B.Domain, M.PairMember I x.val y.val t := by
-    obtain_dep ⟨y,hy,xy⟩ := ft.1.2.2 x.val ((carrier _).mpr ⟨x.property,hx⟩)
+    chaseₛ [ft, ((carrier _).mpr ⟨x.property,hx⟩)] at x.val as ⟨y,hy,xy⟩
     exact ⟨⟨y,hy⟩,xy⟩
   obtain_dep ⟨C',CC⟩ := image C hC
   obtain_dep ⟨a',aa⟩ := image a ha
   obtain_dep ⟨b',bb⟩ := image b hb
-  let φ : Formula 1 10 := .conj (kpair0_m (.bound 7) (.bound 6) (.bound 2))
-    (.conj (kpair0_m (.bound 1) (.bound 8) (.bound 8))
-      (.conj (kpair0_m (.bound 0) (.bound 9) (.bound 9))
-        (.conj (Formula.forallMem (.bound 3) (rd_entry0_m .newest .newest (.bound 3)))
-          (.conj (rd_entry0_m (.bound 4) (.bound 1) (.bound 2))
-            (rd_entry0_m (.bound 5) (.bound 0) (.bound 2))))))
+  let φ := set! (x y z u v w a p c d) ⟪⌜kpair0_m⌝ₚ(p, a, z) ∧ ⌜kpair0_m⌝ₚ(y, c, c) ∧
+    ⌜kpair0_m⌝ₚ(x, d, d) ∧ (∀ r ∈ u, ⌜rd_entry0_m⌝ₚ(r, r, z)) ∧ ⌜rd_entry0_m⌝ₚ(v, y, z) ∧
+    ⌜rd_entry0_m⌝ₚ(w, x, z)⟫
   have matrix : Formula.satisfies (ρ.push C |>.push a |>.push b) φ := by
     simp only [φ,Formula.satisfies_conj_iff,kpair0_sat_l hN.1,
       Formula.satisfies_forallMem_iff,rd_entry0_sat_l hN.1]
     exact_pack ⟨pair,sa,kb,old,si,kj⟩
-  have moved := (rr_graph_delta_l I nx ny ⟨(ρ.bound 4).val,ft.1.input_mem_of_pairMember (points 4)⟩
+  have moved := (rr_graph_delta_l I nx ny ⟨(ρ.bound 4).val,by chaseₛ⟩
     (fun x hx => ((carrier x).mp hx).1)
     (fun x y hx hy hxy => (carrier y).mpr ⟨hy,
       trans ⟨x,((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 ⟨y,hy⟩ hxy⟩)
-    ft pred φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) (.conj (kpair0_delta_l ..)
+    ft pred φ (by closedₛ) (.conj (kpair0_delta_l ..)
       (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..)
         (.conj (.forallMem _ (rd_entry0_delta_l ..)) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
     (ρ.push C |>.push a |>.push b) (η.push C' |>.push a' |>.push b')
@@ -373,8 +370,8 @@ theoremₛ Td_archive_d.demand_first_l
     common.return_cut_l hZFC hΩ root ma mn fromA ground (old.bound 19) (old.bound 0) omegaA cf small below
       source rankX regular.isLimitOrdinal loc card strong mx my ultra critical.image bound numbers (links 2) above
   -- 原输入的极限秩界同时覆盖旧类型及其完整名字域。
-  have hUβ := tt_constants_rank_l native rankβ limitα
-    (ZF.v_ordinal_height_l native rankβ language.limit.1 hκβ) language.rank language.constants
+  haveₛ hUβ := tt_constants_rank_l via
+    [ZF.v_ordinal_height_l native rankβ language.limit.1 hκβ, language.rank, language.constants]
   have hwβ := v_subset_mem_l (kp_pair_l hN) rankβ hκβ (omega.subset_limitOrdinal hN language.limit)
   have hDβ := type.pool.rank_mem_l hN omega rankβ limitα hwβ type.finite hUβ
   have huβ := v_subset_mem_l (kp_pair_l hN) rankβ hDβ (fun x hx => ((type.truth x).mp hx).1)
@@ -493,7 +490,7 @@ theoremₛ Td_archive_d.demand_first_l
     rcases low i with eq | hi
     · exact Or.inl ⟨congrArg Subtype.val ((coordinates i).trans eq),
         (ft.1.1.2 _ _ _ (congrArg Subtype.val eq ▸ points (ix i)) (points 0)).trans ew₁⟩
-    · obtain_dep ⟨a,ha,hb⟩ := digits (ε.bound (ix i)) (η.bound (ix i)) hi (points (ix i))
+    · obtain_dep ⟨a,ha,hb⟩ := fillₛ digits .. hi (points (ix i))
       exact Or.inr ⟨a,(congrArg Subtype.val (coordinates i)).symm ▸ ha,hb⟩
   have program' := (smap_numeric_model_peer_l hZF hΩ root.model mn mp fromN rootMap root.ext
     (fromN.extensional_l hZF hΩ root.model mn root.ext) (certificate root).ext
@@ -508,7 +505,7 @@ theoremₛ Td_archive_d.demand_first_l
     ⟨L.val,commonP.left_rank.1⟩ Ul).mp commonP.left_rank
   have limitL : Nn.IsLimitOrdinal L := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => L)).mp commonP.limit)
+      (by closedₛ) (fun _ : Fin 1 => L)).mp commonP.limit)
   have hkUl := KP.v_ordinal_subset_l hN rankUl (ρ.bound 8) hτ
   have hUUl := tt_constants_rank_l native rankUl limitL hτ rank constants
   have hwUl := v_subset_mem_l (kp_pair_l hN) rankUl hkUl (omega.subset_limitOrdinal hN limit)
@@ -536,7 +533,7 @@ theoremₛ Td_archive_d.demand_first_l
     (fun x hx => ((carrier' x).mp hx).1)
     (fun x y hx hy hyx => (carrier' y).mpr ⟨hy,collapse.transitive
       ⟨x,((carrier' x).mp hx).1⟩ ((carrier' x).mp hx).2 ⟨y,hy⟩ hyx⟩)
-    ft pred (KP.limit0_m .newest) (by simp -implicitDefEqProofs) (KP.limit0_delta_l _)
+    ft pred (KP.limit0_m .newest) (by closedₛ) (KP.limit0_delta_l _)
     a₁ b₁ (fun _ => points 3)
   have limitP : Pn.IsLimitOrdinal (η.bound 3) := by transferₛ from limit via transfer
   have finiteP : Pn.mem (η.bound 4) (η.bound 0) :=
@@ -637,17 +634,17 @@ theoremₛ Td_archive_d.demand_first_l
   have sn : Nn.SuccessorOf (ρ.bound 9) (ι.bound 27) := (newCoords 3).symm ▸ currentArity.2.2.1
   let sa : Env Nn 4 := ⟨fun i => [ι.bound 23,j₀,ρ.bound 9,ι.bound 27].get i,ρ.free⟩
   let sb : Env Pn 4 := ⟨fun i => [θ.bound 9,ζ.bound 25,η.bound 4,θ.bound 2].get i,η.free⟩
-  let φ : Formula 1 4 := .conj (KP.succ0_m (.bound 0) (.bound 1)) (KP.succ0_m (.bound 2) (.bound 3))
+  let φ := set! (x y z u) ⟪⌜KP.succ0_m⌝ₚ(x, y) ∧ ⌜KP.succ0_m⌝ₚ(z, u)⟫
   have successors : Formula.satisfies sb φ := (rr_graph_delta_l I mn.2.1 mp.2.1
     ⟨(ρ.bound 0).val,ft.1.input_mem_of_pairMember (points 0)⟩
     (fun x hx => ((carrier' x).mp hx).1)
     (fun x y hx hy hxy => (carrier' y).mpr ⟨hy,collapse.transitive
       ⟨x,((carrier' x).mp hx).1⟩ ((carrier' x).mp hx).2 ⟨y,hy⟩ hxy⟩)
-    ft pred φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
+    ft pred φ (by closedₛ)
     (.conj (KP.succ0_delta_l ..) (KP.succ0_delta_l ..)) sa sb
     (Fin.cases (iq 9).2 (Fin.cases ij (Fin.cases (points 4) (Fin.cases (iq 2).2 (fun i => Fin.elim0 i)))))).mp (by
       simp only [φ,Formula.satisfies_conj_iff,KP.succ0_sat_l hN.1]
-      exact ⟨next,sn⟩)
+      balance via [])
   have steps := successors
   simp only [φ,Formula.satisfies_conj_iff,KP.succ0_sat_l hP.1] at steps
   have el : θ.bound 2 = ζ.bound 9 :=
@@ -689,7 +686,7 @@ theoremₛ Td_archive_d.demand_first_l
   have arityImage := (smap_numeric_model_peer_l hZF hΩ root.model mn mp fromN rootMap root.ext
     (fromN.extensional_l hZF hΩ root.model mn root.ext) (certificate root).ext
     rootNumbers numbers newNumbers (td_arity_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (by simp -implicitDefEqProofs) aa ab
+    (by closedₛ) aa ab
     (fun i => Or.inr (digits _ _ (arityFinite i) (arityPoints i)))).mp
       ((td_arity_sat_l (kp_pair_l hN) native.1 aa (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr
         (by
@@ -702,7 +699,7 @@ theoremₛ Td_archive_d.demand_first_l
   let Uold : (smdl_structure_l I (R := s.R) ma.2.1).Domain := ⟨s.U,common.left_rank.2.1⟩
   have rankUold := (rr_rank_native_l I ma.2.1 (ZF.modelsKP groundA)
     ⟨L₀,common.left_rank.1⟩ Uold).mp common.left_rank
-  have rankInside := ZF.v_mem_l (kp_pair_l (ZF.modelsKP groundA)) groundA rankOld rankUold below
+  haveₛ rankInside := ZF.v_mem_l .. groundA rankOld rankUold below
   have lettersInside := (v_transitive_l (kp_pair_l (ZF.modelsKP groundA)) rankUold)
     _ rankInside _ lettersOld
   obtain_dep ⟨an,han,ian⟩ := common.injection.1.2.2 (old.bound 50).val

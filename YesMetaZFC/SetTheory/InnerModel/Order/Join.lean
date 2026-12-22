@@ -12,11 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rp_union_d (i : Bool) (X U : M.Domain) : Prop :=
+noncomputable defₛ Rp_union_d (i : Bool) (X U : M.Domain) : Prop :=
   ∀ x, M.mem x U ↔ ∃ p, M.mem p X ∧ ∃ A, Rp_proj_d i p A ∧ M.mem x A
-noncomputable def rp_union_s (i : Bool) : S1_binary 0 := (S1_binary.of_delta0 (rp_proj_s i)).image.comp (rd_unary_s .union)
+noncomputable defₛ rp_union_s (i) : S1_binary 0 := (S1_binary.of_delta0 (rp_proj_s i)).image.comp (rd_unary_s .union)
 
-theoremₛ rp_union_sat_l (hKP : M.Models KP) (ρ : Env M 0) (i : Bool) (X U : M.Domain) :
+theoremₛ rp_union_sat_l (hKP : M.Models KP) (ρ : Env M 0) (i X U) :
     (rp_union_s i).schema.denote ρ X U ↔ Rp_union_d i X U := by
   have image D := S1_binary.image_sat_l hKP (S1_binary.of_delta0 (rp_proj_s i)) ρ X D
     (fun p _ => (rp_proj_total_l hKP i p).imp fun x hx =>
@@ -30,8 +30,7 @@ theoremₛ rp_union_sat_l (hKP : M.Models KP) (ρ : Env M 0) (i : Bool) (X U : M
   · rintro ⟨D, hd, hu⟩ x
     rw [hu x]
     change (∃ A, M.mem A D ∧ M.mem x A) ↔ _
-    exact ⟨fun ⟨A, hA, hx⟩ => ((hd A).mp hA).elim (fun p hp => ⟨p, hp.1, A, hp.2, hx⟩),
-      fun ⟨p, hp, A, ha, hx⟩ => ⟨A, (hd A).mpr ⟨p, hp, ha⟩, hx⟩⟩
+    balance via []
   · intro hu
     obtain ⟨D, hd⟩ := KP.d0_image_l hKP (rp_proj_s i) ρ X
       (fun p _ => (rp_proj_total_l hKP i p).imp fun x hx => (rp_proj_schema_l hKP.1 ρ i p x).mpr hx)
@@ -65,7 +64,7 @@ theoremₛ rp_union_entry_l .. (h) (x : M.Domain) :
   constructor
   · rintro ⟨p, hp, A, ⟨R, hr⟩ | ⟨_, he⟩, hx⟩
     · cases i
-      · exact ⟨A, R, ⟨p, hr, hp⟩, hx⟩
+      · balance via []
       · exact ⟨R, A, ⟨p, hr, hp⟩, hx⟩
     · exact (he x hx).elim
   · rintro ⟨A, R, ⟨p, hp, hpX⟩, hx⟩
@@ -73,9 +72,9 @@ theoremₛ rp_union_entry_l .. (h) (x : M.Domain) :
     · exact ⟨p, hpX, A, Or.inl ⟨R, hp⟩, hx⟩
     · exact ⟨p, hpX, R, Or.inl ⟨A, hp⟩, hx⟩
 
-noncomputable def Rw_join_d (X p : M.Domain) : Prop := ∃ U R, Rp_union_d false X U ∧ Rp_union_d true X R ∧ KPair_d M p U R
+noncomputable defₛ Rw_join_d (X p : M.Domain) : Prop := ∃ U R, Rp_union_d false X U ∧ Rp_union_d true X R ∧ KPair_d M p U R
 noncomputable def rw_join_s : S1_binary 0 := (rp_union_s false).pair (rp_union_s true)
-theoremₛ rw_join_sat_l (hKP ρ) (X p : M.Domain) :
+theoremₛ rw_join_sat_l (hKP ρ X p) :
     rw_join_s.schema.denote ρ X p ↔ Rw_join_d X p := by
   simp only [rw_join_s, S1_binary.pair_sat_l hKP, rp_union_sat_l hKP]; rfl
 theoremₛ rw_join_exists_l (hKP X) : ∃ p, Rw_join_d X p := by

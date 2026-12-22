@@ -99,7 +99,7 @@ theoremₛ Dj_slice_d.zfc_l (hw a) (tc : Tc_d A T) :
     (Relative.la_model_l T K₀).Models ZFC := by
   classical
   have ord : ∀ x, M.IsOrdinal x → Relative.La_d T x := fun _ => Relative.la_ordinal_l T K₀ tc.1
-  change (rc_model_l z (Relative.La_d T) ord).Models ZFC
+  change (fillₛ rc_model_l via [z]).Models ZFC
   have sy x := Dj_mouse_construct_d.seed_iff_l z (x := x) tc
   by_cases ne : ∃ s, M.mem s A
   · obtain_dep ⟨κ, F, b, Y, W, t, _, _, _, cut, it, code, ta, at'⟩ := a.stage_l C hw ne
@@ -173,7 +173,7 @@ theoremₛ dj_core_zfc_l (C : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     have full := Relative.la_full_l T K tc.1
     obtain_dep ⟨D, pick⟩ := ZFC.choice_set_l (h.zfc_l C hw tc) a (by
       intro b hb
-      obtain_dep ⟨x, hx⟩ := hn b.val hb
+      obtainₛ x from hn b.val hb
       exact ((full b x).mp hx).imp fun _ q => q.1) (by
       rintro b hb c hc ne ⟨x, xb, xc⟩
       exact hd b.val hb c.val hc (fun e => ne (Subtype.ext e)) ⟨x.val, xb, xc⟩)

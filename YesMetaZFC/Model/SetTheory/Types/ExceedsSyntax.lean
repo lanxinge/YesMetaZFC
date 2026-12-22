@@ -24,35 +24,35 @@ theoremₛ tp_extend_l {n m ψ} (included : M.MemberSubset n m)
   case total =>
     intro i _
     by_cases hi : M.mem i n
-    · obtain_dep ⟨j,_,ij⟩ := bij.1.1.2.2 i hi
+    · chaseₛ [bij] at i as ⟨j,_,ij⟩
       exact ⟨j,(Or.inl ij)⟩
     · exact ⟨i,(Or.inr ⟨hi,rfl⟩)⟩
   case unique =>
     intro i _ x y hx hy
     rcases hx with hx | ⟨hi,ex⟩ <;> rcases hy with hy | ⟨hj,ey⟩
     · balance [bij.1.1.1.2]
-    · exact (hj (bij.1.1.input_mem_of_pairMember hx)).elim
-    · exact (hi (bij.1.1.input_mem_of_pairMember hy)).elim
-    · exact ex.trans ey.symm
+    · exact (hj (by chaseₛ)).elim
+    · exact (hi (by chaseₛ)).elim
+    · balance [ex.trans]
   case bound =>
     exact fun i j hi hj => hj.elim
-      (fun h => included j (bij.1.1.output_mem_of_pairMember h)) (fun h => h.2.symm ▸ hi)
+      (fun h => included j (by chaseₛ)) (fun h => h.2.symm ▸ hi)
   have entries i j : Rd_entry_d i j θ ↔ Rd_entry_d i j ψ ∨ (M.mem i m ∧ ¬ M.mem i n ∧ j = i) :=
     (graph i j).trans ⟨fun ⟨hi,h⟩ => h.elim Or.inl (fun h => Or.inr ⟨hi,h⟩),
-      fun h => h.elim (fun h => ⟨included i (bij.1.1.input_mem_of_pairMember h),(Or.inl h)⟩)
+      fun h => h.elim (fun h => ⟨included i (by chaseₛ),(Or.inl h)⟩)
         (fun ⟨hi,h⟩ => ⟨hi,(Or.inr h)⟩)⟩
   refine ⟨θ,⟨⟨fn,?_⟩,?_⟩,entries⟩
   · intro i j x hx hy
     rcases (entries i x).mp hx with hx | ⟨_,hi,ex⟩ <;>
       rcases (entries j x).mp hy with hy | ⟨_,hj,ey⟩
-    · exact bij.1.2 i j x hx hy
-    · exact (hj (ey ▸ bij.1.1.output_mem_of_pairMember hx)).elim
-    · exact (hi (ex ▸ bij.1.1.output_mem_of_pairMember hy)).elim
+    · balance [bij.1.2]
+    · chaseₛ
+    · chaseₛ
     · exact ex.symm.trans ey
   · intro j hj
     by_cases hn : M.mem j n
     · chaseₛ
-    · exact ⟨j,hj,(entries j j).mpr (Or.inr ⟨hj,hn,rfl⟩)⟩
+    · balance via []
 
 /-- 输入元组改变排列，目标 w 和同一实现见证保持不变。 -/
 theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
@@ -61,7 +61,7 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
     (points : ∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x r ↔ Rd_entry_d j x s)) :
     Ts_at_d hZF ω δ n r m U D w ν := by
   obtain_dep ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
-  obtain_dep ⟨θ,bijθ,extend⟩ := tp_extend_l hZF included bij
+  obtain_dep ⟨θ,bijθ,extend⟩ := fillₛ tp_extend_l via []
   obtainₛ g₀, cut := ⟪g ↾ m⟫ using K
   have fm := hw.transitive (ZF.modelsKP hZF) m type.finite
   have fg₀ := cut.isSetFunctionFromTo fg fm
@@ -73,15 +73,15 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
       fun hx => ⟨fm i hi,Or.inl ⟨hi,hx⟩⟩⟩
   have renamed i j x (ij : Rd_entry_d i j θ) :
       M.PairMember K i x g' ↔ M.PairMember K j x g := by
-    have hi := bijθ.1.1.input_mem_of_pairMember ij
-    have hj := bijθ.1.1.output_mem_of_pairMember ij
+    chaseₛ as hi : M.mem i m
+    chaseₛ as hj : M.mem j m
     refine (filled i x hi).trans ((composition i x).trans ⟨?_,?_⟩)
     · chaseₛ
     · chaseₛ
   have newOriginal i x (hi : M.mem i n) : Rd_entry_d i x r ↔ M.PairMember K i x g' := by
     chaseₛ
-  obtainₛ θi, inverse, back := ⟪invₛ(θ)⟫ via bijθ
-  obtainₛ π', fπ', composed := ⟪θi ∘ π⟫ via bijπ.1.1, inverse.1.1
+  obtainₛ θi, inverse, back := ⟪invₛ(θ)⟫
+  obtainₛ π', fπ', composed := ⟪θi ∘ π⟫
   have bijπ' : M.IsSetBijectionFromTo Q π' m m := by
     refine ⟨⟨fπ',?_⟩,?_⟩
     · chaseₛ [composed]
@@ -94,7 +94,7 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
     chaseₛ
   · rintro ⟨k,_,ik,kx⟩
     obtain_dep ⟨_,j,ij,jk⟩ := (composed i k).mp ik
-    exact (perm i hi x hx).mpr ⟨j,bijπ.1.1.output_mem_of_pairMember ij,ij,
+    exact (perm i hi x hx).mpr ⟨j,by chaseₛ,ij,
       (renamed k j x ((back j k).mp jk)).mp kx⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -115,7 +115,7 @@ theoremₛ ts_at_prefix_l {ω ν A c R q m s r δ U D w}
     (type : Tt_realized_d I ω c A R m r δ U D w) (sub : M.MemberSubset q m)
     (kept : ∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) :
     Ts_at_d hZF ω δ q s m U D w ν := by
-  obtain_dep ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := ts_at_self_l hZF hw rank model type
+  obtain_dep ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := fillₛ ts_at_self_l via []
   exact_pack ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,
     fun i x hi => (kept i x hi).trans (orig i x (sub i hi)),bij,perm⟩
 
@@ -188,10 +188,10 @@ set_predicate Ts_at0_formula_d / ts_at0_m (ω δ n s m U D w ν) bound in M
 
 theoremₛ ts_at0_closed_l : ts_at0_m.FreeClosed := ts_at0_m_freeClosed
 
-noncomputable def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
+noncomputable defₛ ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
   ts_at0_m.bind (fun i => [ω, δ, n, s, m, U, D, w, ν].get i)
 
-@[simp] theoremₛ ts_at_closed_l {d} (ω δ n s m U D w ν : Term d)
+@[simp] theoremₛ ts_at_closed_l .. (ω δ n s m U D w ν)
     (hw : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hn : n.freeSupport = []) (hs : s.freeSupport = [])
     (hm : m.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hu : w.freeSupport = [])
     (hν : ν.freeSupport = []) : (ts_at_m ω δ n s m U D w ν).FreeClosed := by
@@ -215,7 +215,7 @@ set_predicate Tx_exceeds0_formula_d / tx_exceeds0_m (ω δ κ n U D u τ m V W w
     μ ∈ η ∧ ts_at_sat_l(ω, δ, n, s, m, V, W, w, ν)))⟫
 
 theoremₛ tx_exceeds0_closed_l : tx_exceeds0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tx_exceeds0_m, Definitional.Formula.FreeClosed]
+  closedₛ [tx_exceeds0_m]
 
 noncomputable def tx_exceeds_m {d} (ω δ κ n U D u τ m V W w : Term d) : Formula 1 d :=
   tx_exceeds0_m.bind (fun i => [ω, δ, κ, n, U, D, u, τ, m, V, W, w].get i)

@@ -46,7 +46,7 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
         (Tp_projection_d I ω ω Y F T x ↔ Td_measured_projection_d ω H Y T U_t x) ∧
         (Tp_projection_d I ω ω Y F S x ↔ Td_measured_projection_d ω H Y S U_t x) := by
   obtain_dep ⟨P,Q,A,α,D,H,Y,F,T,S,Vδ,rδ,ps₀,ord,O,ba,sharp,_,κα,αm,regα,_,_,pair,words,tp,tn,pδ,qδ,hδ,yδ,fδ,tδ,sδ,
-    force,source,truth,coverage⟩ := cr_collapse_trees_l CM hw seq empty row under meas acc δκ wd ζδ
+    force,source,truth,coverage⟩ := fillₛ cr_collapse_trees_l via []
   obtain_dep ⟨W,c,R,_,start⟩ := source
   have ready := start wdζ wβ βζ
   obtain_dep ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,towers,_⟩ := Cr_generic_source_d.absorption_l CM hw ready
@@ -70,7 +70,7 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((ba.2 x).mp h)⟩
   obtain_dep ⟨D₀,_,family⟩ := cr_measured_sharp_family_l CM hw std tc real meas
     (meas.1.1.transitive α αm μ μα) ⟨f,size⟩
-  obtain_dep ⟨sharp₀,_,J,tasks,terms⟩ := family α αm wα regα μα
+  obtain_dep ⟨sharp₀,_,J,tasks,terms⟩ := fillₛ family via []
   have eq := Cr_sharp_club_d.eq_l Z regα sharp₀ sharp
   subst D₀
   refine ⟨K,tc,fun B sub con => ?_⟩
@@ -95,8 +95,8 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
   obtain_dep ⟨_,_,_,formula⟩ := (codes a).mp a'C
   have aV₀ := sformula_finite_rank_l Z hw rV₀ formula
   have cV₀ := ZF.v_kpair_mem_l Z lim rV₀ aV₀ (ZF.v_ordinal_mem_l I Z rV₀ nw) ac
-  obtainₛ d, hd := ⟪{o₀}⟫
-  obtainₛ e, he := ⟪{c}⟫
+  letₛ d := ⟪{o₀}⟫
+  letₛ e := ⟪{c}⟫
   obtain_dep ⟨_,E,L,ix⟩ := rc_index_exists_l CM hw rV₀ ow
   obtain_dep ⟨g,fg,read,pre⟩ := rc_task_map_l Z ba rV₀ ow empty cV₀ hd he ix
   obtain_dep ⟨u,fu,compose⟩ := ZF.exists_compositionFunction Z I map.function fg
@@ -116,8 +116,8 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
     subst c'
     have eq := kpair_unique_l M Z.1 jc' hj'
     subst j'
-    have xb := graph x hx q b hq pack
-    have eq : v = y := by chaseₛ
+    haveₛ xb := graph via []
+    chaseₛ as eq : v = y
     subst v
     exact ⟨fun ⟨j',h',dj'⟩ => h.mp ((root.read.unique_l Z h').symm ▸ dj'),fun hx => ⟨j,root.read,h.mpr hx⟩⟩
 

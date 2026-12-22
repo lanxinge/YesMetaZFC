@@ -67,8 +67,8 @@ theoremₛ Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
     exact_pack ⟨η,hi,mem.mp (co_counted_below_height_l CM P h.2.2.2.1 count),
       p,a,D,J,b,⟨r,ir,tag⟩,ew ▸ coords⟩
   let φ : BinarySchema 2 := {
-    code := closedₛ[cl_name_height_at_m_freeClosed _ _ _ _ rfl rfl rfl rfl] cl_name_height_at_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  let σ : Env W 2 := ⟨Fin.cases Q.w (fun _ => F),fun _ => F⟩
+    code := closedₛ set! (κ i ω F) ⟪⌜cl_name_height_at_m⌝ₚ(ω, F, i, κ)⟫ }
+  let σ := envₛ[Q.w, F]
   have sat i η : φ.denote σ i η ↔ Cl_name_height_at_d Q.w F i η := readₛ cl_name_height_at_sat_l k ..
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   obtain_dep ⟨h,V,fn,valid⟩ := co_branch_uniform_l k lim Q.circle.branch φ σ Q.k (fun _ h => h) (by
@@ -80,7 +80,7 @@ theoremₛ Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
     exact unique shape ((sat i η).mp (valid i η iη)) ▸ ξk
   have read i η : Rd_entry_d i η h ↔ W.mem i Q.k ∧ Cl_name_height_at_d Q.w F i η := by
     refine ⟨fun h => ⟨(fn.bound_l h).1,(sat i η).mp (valid i η h)⟩,fun ⟨ik,s⟩ => ?_⟩
-    obtain_dep ⟨ξ,_,iξ⟩ := fn.2.1 i ik
+    chaseₛ [fn, ik] at i as ⟨ξ,_,iξ⟩
     exact unique ((sat i ξ).mp (valid i ξ iξ)) s ▸ iξ
   refine ⟨h,fn',read,fun i η iη => ?_⟩
   obtain_dep ⟨ξ,ix,_,shape⟩ := existsAt i (fn.bound_l iη).1
@@ -137,7 +137,7 @@ theoremₛ Co_prepared_q_d.name_run_club_l ..
       have jν := (get j jβ ν).mpr ⟨p,a,D,J,b,src,ew ▸ c⟩
       balance [bl.1.transitive, closed]
     · intro yβ
-      obtain_dep ⟨ν,_,yν⟩ := hf.2.1 y (lim.1.transitive β βκ y yβ)
+      chaseₛ [hf, (lim.1.transitive β βκ y yβ)] at y as ⟨ν,_,yν⟩
       obtain_dep ⟨p,a,D,J,b,src,c⟩ := (get y yβ ν).mp yν
       exact (height y).mpr ⟨y,yβ,p,a,D,J,b,ν,src,ew.symm ▸ c,high y ν yν⟩
   have old : Cl_name_tape_request_d (ρ.bound 0) (ρ.bound 8) G δ i q c := by
@@ -164,7 +164,7 @@ theoremₛ cl_name_tail_club_l (k : M.Models KP) {κ C γ}
       obtain_dep ⟨ξ,ξβ,ξD⟩ := acc.1
       have cc : Oc_acc_d C β := ⟨⟨ξ,ξβ,((cap ξ).mp ξD).1⟩,fun x xb => by
         obtain_dep ⟨j,jb,xj,jD⟩ := acc.2 x xb
-        exact ⟨j,jb,xj,((cap j).mp jD).1⟩⟩
+        balance via []⟩
       have gx := ((tail ξ).mp ((cap ξ).mp ξD).2).2
       exact (cap β).mpr ⟨club.1.2 β βκ cc,(tail β).mpr ⟨βκ,(lim.1.mem βκ).transitive ξ ξβ γ gx⟩⟩
     · intro x xκ
@@ -174,7 +174,7 @@ theoremₛ cl_name_tail_club_l (k : M.Models KP) {κ C γ}
         have βκ := club.1.1 β βC
         exact ⟨β,(cap β).mpr ⟨βC,(tail β).mpr ⟨βκ,(lim.1.mem βκ).transitive α αβ γ γα⟩⟩,
           (k.1.eq_of_same_members x α same).symm ▸ αβ⟩
-      · exact ⟨α,(cap α).mpr ⟨αC,(tail α).mpr ⟨club.1.1 α αC,γα⟩⟩,xa⟩
+      · balance [club.1.1]
       · obtain_dep ⟨β,βC,xβ⟩ := club.2 x xκ
         have βκ := club.1.1 β βC
         have αβ := (lim.1.mem βκ).transitive x xβ α ax
@@ -187,8 +187,7 @@ theoremₛ cl_name_stationary_above_l (k) {κ C U γ}
     (lim club) (stat : Oc_stationary_d κ U)
     (γκ) : ∃ β, M.mem β C ∧ M.mem β U ∧ M.mem γ β := by
   obtain_dep ⟨D,hD,cap⟩ := cl_name_tail_club_l k lim club γκ
-  obtain_dep ⟨β,βU,βD⟩ := stat.2 D hD
-  balance via [(cap β).mp βD]
+  balance [via] via [stat.2 D hD]
 
 /-- 对该运行中任意旧枚举项，同一准备行中的每个有界初段之后都有 V4 命中见证。
     命中读出的像使用当时条件保存的实际原根腿。 -/
@@ -222,7 +221,7 @@ theoremₛ Co_prepared_q_d.name_run_appointment_l ..
   have nω : M.mem n.val Q.w.val := mem.mpr nw
   rw [Q.omega_eq] at nω
   have tl := mem.mp ((prod t.val).mpr ⟨i.val,mem.mpr ik,n.val,nω,image_kpair_l e full tag⟩)
-  obtain_dep ⟨U,_,tU⟩ := sched.2.1 t tl
+  chaseₛ [sched] at t as ⟨U,_,tU⟩
   have above : ∃ β, W.mem β C ∧ W.mem β U ∧ W.mem γ β ∧ W.mem i β := by
     have st := stat t U tU
     rcases lim.1.wellOrder.linear.compare i ik γ γk with same | ig | gi
@@ -237,6 +236,6 @@ theoremₛ Co_prepared_q_d.name_run_appointment_l ..
   obtain_dep ⟨_,_,_,P,a',D,J,b',η,_,tag',_,_,shape,_⟩ := cl_name_run_at_l k run βr
   have coords : Cl_name_coords_d Q.w P D J b' η := ew ▸ shape
   exact_pack ⟨β,r,P,a',D,J,b',η,βC,gβ,iβ,βr,tag',coords,
-    hit β r P a' D J b' η βC βr tag' coords i p b iβ ⟨n,nw,t,U,a,tag,tU,βU,ipa,nb⟩⟩
+    (fillₛ hit .. βC βr tag' coords i p b iβ ⟨n,nw,t,U,a,tag,tU,βU,ipa,nb⟩)⟩
 
 end YesMetaZFC.SetTheory.Pmax

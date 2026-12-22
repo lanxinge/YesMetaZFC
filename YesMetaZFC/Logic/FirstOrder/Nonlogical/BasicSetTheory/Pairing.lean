@@ -18,14 +18,14 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 是 `left` 或 `right`。 -/
-noncomputable def pair_member_condition {bound free : SetContext}
+noncomputable defₛ pair_member_condition {bound free}
     (element left right : SetTerm bound free) : SetFormula bound free :=
   (element ≐ₘ left) ∨ₘ (element ≐ₘ right)
 
 /-- `pair` 恰好含有 `left` 与 `right`。 -/
-noncomputable def pair_spec {bound free : SetContext}
+noncomputable defₛ pair_spec {bound free}
     (left right pair : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification pair
     (pair_member_condition element
       (left.weakenFree SetSort.set)
@@ -64,7 +64,7 @@ noncomputable def pair_spec {bound free : SetContext}
 /-- 配对规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ pair_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (left right pair : SetTerm bound free) :
+    (left right pair) :
     (pair_spec left right pair).weakenFree introduced =
       pair_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (pair.weakenFree introduced) := by
@@ -72,9 +72,9 @@ noncomputable def pair_spec {bound free : SetContext}
   balance [pair_spec_renameMapped]
 
 /-- 对固定的两个集合断言其无序对存在。 -/
-noncomputable def pair_exists {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ pair_exists ..
+    (left right) : SetFormula bound free :=
+  let pair : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (pair_spec (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set) pair)
     |>.existsFreeTop SetSort.set
@@ -83,9 +83,9 @@ noncomputable def pair_exists {bound free : SetContext}
 noncomputable def pairing_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (pair_exists
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 只在外延理论上加入配对存在公理。 -/
@@ -101,11 +101,11 @@ noncomputable def pair_definition_instance {bound free : SetContext}
 noncomputable def pair_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (pair_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 在配对存在理论上加入无序对函数符号定义。 -/
@@ -113,9 +113,9 @@ noncomputable def pairing_operator_theory : SetTheory :=
   Theory.insert pair_definition_axiom pairing_theory
 
 /-- `singleton` 恰好只含有 `element`。 -/
-noncomputable def singleton_spec {bound free : SetContext}
+noncomputable defₛ singleton_spec {bound free}
     (element singleton : SetTerm bound free) : SetFormula bound free :=
-  let member : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let member : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification singleton
     (member ≐ₘ element.weakenFree SetSort.set)
 
@@ -136,8 +136,7 @@ noncomputable def singleton_spec {bound free : SetContext}
 
 /-- 单点集规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ singleton_spec_weakenFree
-    {bound free} (introduced)
-    (element singleton : SetTerm bound free) :
+    {bound free} (introduced element singleton) :
     (singleton_spec element singleton).weakenFree introduced =
       singleton_spec (element.weakenFree introduced)
         (singleton.weakenFree introduced) := by
@@ -145,9 +144,9 @@ noncomputable def singleton_spec {bound free : SetContext}
   balance [singleton_spec_renameMapped]
 
 /-- 对固定集合断言其单点集存在。 -/
-noncomputable def singleton_exists {bound free : SetContext}
-    (element : SetTerm bound free) : SetFormula bound free :=
-  let singleton : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ singleton_exists ..
+    (element) : SetFormula bound free :=
+  let singleton : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (singleton_spec (element.weakenFree SetSort.set) singleton)
     |>.existsFreeTop SetSort.set
 
@@ -175,8 +174,8 @@ theoremₛ pair_exists_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := pairing_theory) (Γ := Γ)
     (pair_exists
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact Or.inl rfl)
   simpa only [subst_free, pair_exists, pair_spec, pair_member_condition] using
@@ -189,7 +188,7 @@ theoremₛ pair_unique
     Γ ⊢ₘ[extensionality_theory]
       pair_spec first second left ⟶ₘ
         pair_spec first second right ⟶ₘ (left ≐ₘ right) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     pair_member_condition element
       (first.weakenFree SetSort.set)
@@ -242,11 +241,11 @@ theoremₛ pair_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := pairing_operator_theory) (Γ := Γ)
     (pair_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons candidate (.cons right (.cons left .nil)))
     (by exact Or.inl rfl)
@@ -279,15 +278,15 @@ theoremₛ unordered_pair_term_congr_of_equalities
     Γ ⊢ₘ[T]
       {leftFirst, leftSecond}ₘ ≐ₘ {rightFirst, rightSecond}ₘ := by
   let firstContext : SetTerm [SetSort.set] free :=
-    {(.bvar .here : SetTerm [SetSort.set] free),
+    {(bₘ[.here] : SetTerm [SetSort.set] free),
       leftSecond.weakenBound SetSort.set}ₘ
   let secondContext : SetTerm [SetSort.set] free :=
     {rightFirst.weakenBound SetSort.set,
-      (.bvar .here : SetTerm [SetSort.set] free)}ₘ
+      (bₘ[.here] : SetTerm [SetSort.set] free)}ₘ
   have hFirstContext (first : SetOpenTerm free) :
       firstContext.instantiateTop first = {first, leftSecond}ₘ := by
     change
-      {((Term.bvar .here : SetTerm [SetSort.set] free).instantiateTop first),
+      {((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop first),
         ((leftSecond.weakenBound SetSort.set).instantiateTop first)}ₘ =
         {first, leftSecond}ₘ
     rw [Term.instantiateTop_bvar_here,
@@ -296,7 +295,7 @@ theoremₛ unordered_pair_term_congr_of_equalities
       secondContext.instantiateTop second = {rightFirst, second}ₘ := by
     change
       {((rightFirst.weakenBound SetSort.set).instantiateTop second),
-        ((Term.bvar .here : SetTerm [SetSort.set] free).instantiateTop second)}ₘ =
+        ((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop second)}ₘ =
         {rightFirst, second}ₘ
     rw [Term.instantiateTop_weakenBound,
       Term.instantiateTop_bvar_here]
@@ -390,7 +389,7 @@ theoremₛ singleton_term_spec_derives
     simpa [singleton, repeatedPair] using
       (singleton_term_eq_pair_derives (Γ := Γ) element)
   let body : Formula signature [SetSort.set] free :=
-    singleton_spec (element.weakenBound SetSort.set) (.bvar .here)
+    singleton_spec (element.weakenBound SetSort.set) bₘ[.here]
   have hCongruence := Metatheory.Derives.equality_iff_of_equality
     (T := singleton_operator_theory) (Γ := Γ) body hEquality
   have hCongruence' :
@@ -473,7 +472,7 @@ theoremₛ pair_spec_right_unique
           (FirstOrder.Derives.assumption List.mem_cons_self))
     · exact Metatheory.Derives.equality_symm
         (FirstOrder.Derives.assumption List.mem_cons_self)
-  · exact FirstOrder.Derives.assumption List.mem_cons_self
+  · derive_prop
 
 /-- 相等的两个配对候选在首项固定时具有相同的第二项。 -/
 theoremₛ pair_spec_right_unique_of_pair_equality
@@ -485,7 +484,7 @@ theoremₛ pair_spec_right_unique_of_pair_equality
     Γ ⊢ₘ[T] left ≐ₘ right := by
   let body : Formula signature [SetSort.set] free :=
     pair_spec (first.weakenBound SetSort.set)
-      (right.weakenBound SetSort.set) (.bvar .here)
+      (right.weakenBound SetSort.set) bₘ[.here]
   have hTransport := Metatheory.Derives.equality_iff_of_equality
     (T := T) (Γ := Γ) body hPairEquality
   have hTransport' :
@@ -510,7 +509,7 @@ theoremₛ pair_spec_transport_first_of_equality
     (hSpec : Γ ⊢ₘ[T] pair_spec second fixed pair) :
     Γ ⊢ₘ[T] pair_spec first fixed pair := by
   let body : SetFormula [SetSort.set] free :=
-    pair_spec (.bvar .here : SetTerm [SetSort.set] free)
+    pair_spec (bₘ[.here] : SetTerm [SetSort.set] free)
       (fixed.weakenBound SetSort.set)
       (pair.weakenBound SetSort.set)
   have hTransport := Metatheory.Derives.equality_iff_of_equality

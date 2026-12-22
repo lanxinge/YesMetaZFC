@@ -50,8 +50,8 @@ theoremₛ Er_graph_d.reindex_l (h diagram limit)
   obtain_dep ⟨v, hvb, huv⟩ := diagram.total u a b hua ab
   obtain_dep ⟨C, pv, _⟩ := h.label_l hvb
   obtain_dep ⟨D, Q, t, g, coord, hg, pull⟩ := h.lift_l hZF.1 pu pv huv hf
-  obtain_dep ⟨E', _, hvE⟩ := limit.projection.2.1 v (h.projection.bound_l hvb).1
-  exact_pack ⟨D, Q, t, g, coord, pull, v, C, pv, hg, (limit.commute_l diagram huv huE hvE).symm ▸ hvE⟩
+  chaseₛ [limit.projection, (h.projection.bound_l hvb).1] at v as ⟨E', _, hvE⟩
+  exact_pack ⟨D, Q, t, g, coord, pull, v, C, pv, hg, (fillₛ limit.commute_l via []).symm ▸ hvE⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -101,18 +101,18 @@ theoremₛ Er_graph_d.constant_l {ω L N T z Y S k J O Z A p V W r C W' D E x a 
       ∃ g, M.mem g Q ∧ Rs_const_d D₀ x g := by
     obtain_dep ⟨D₁, D₂, t, g, _, hg, pull⟩ := h.lift_l hZF.1 pu ps hus hf
     have gp := quotient.map.member_l I hZF.1 base hQC hg
-    have fn := quotient.map.functions g (quotient.map.projection.input_mem_of_pairMember gp)
+    have fn := quotient.map.functions g (by chaseₛ [quotient.map.projection])
     have eq := pull.1.domain_eq_l hZF.1 fn
     subst D₂
     refine ⟨g, hg, fun s hs => ?_⟩
     obtain_dep ⟨v, _, y, _, _, hvy, hsy⟩ := pull.2 s hs
     have value := fc v (ff.bound_l hvy).1
     exact ((fn0_function_l (ZF.modelsKP hZF) ff).1.2 v y x hvy value) ▸ hsy
-  obtain_dep ⟨f', hf', fc'⟩ := lift ff fc pu hf ps hQC hus
-  obtain_dep ⟨g', hg', gc'⟩ := lift fg gc pv hg pt hQ'C hvt
+  obtain_dep ⟨f', hf', fc'⟩ := fillₛ lift via [fc]
+  obtain_dep ⟨g', hg', gc'⟩ := fillₛ lift via [gc]
   have fp := quotient.map.member_l I hZF.1 base hQC hf'
   have gp := quotient.map.member_l I hZF.1 base hQ'C hg'
-  have fn := quotient.map.functions f' (quotient.map.projection.input_mem_of_pairMember fp)
+  have fn := quotient.map.functions f' (by chaseₛ [quotient.map.projection])
   have eq := (rp_kernel_l I hZF.1 base quotient.map fp gp).mpr
     ⟨D₀, base.top, fun s hs => ⟨x, (fn.bound_l (fc' s hs)).2, fc' s hs, gc' s hs⟩⟩
   have same := kpair_unique_l M hZF.1 ps (eq.symm ▸ pt)
@@ -124,11 +124,11 @@ theoremₛ Er_graph_d.constants_unique_l {ω L N T z Y S k J O Z A p V W r C W' 
     (fj : Fn0_d Y C j) (fj' : Fn0_d Y C j') (cj : Er_constants_d Y r j) (cj' : Er_constants_d Y r j') : j = j' := by
   apply fj.ext_l hZF.1 fj'
   intro x hx
-  obtain_dep ⟨B, _, hxB⟩ := fj.2.1 x hx
-  obtain_dep ⟨E, _, hxE⟩ := fj'.2.1 x hx
+  chaseₛ [fj] at x as ⟨B, _, hxB⟩
+  chaseₛ [fj'] at x as ⟨E, _, hxE⟩
   obtain_dep ⟨a, D, f, ff, fc, fv⟩ := cj x B hxB
   obtain_dep ⟨b, D', g, fg, gc, gv⟩ := cj' x E hxE
   have eq := h.constant_l hZF nx K ext w ξ ℓ e numbers length loc diagram limit ff fg fc gc fv gv
-  exact ⟨B, hxB, eq.symm ▸ hxE⟩
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.LargeCardinal

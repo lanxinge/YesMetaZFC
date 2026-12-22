@@ -49,7 +49,7 @@ theoremₛ rt_iff_l (hKP) ..
 theoremₛ rt_forall_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
     (hC hU hRC) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ∀ x, P (Fin.cases x e)) S := by
-  obtain_dep ⟨A, hAC, hA⟩ := rt_neg_l hKP hC hU hRC hR
+  obtain_dep ⟨A, hAC, hA⟩ := fillₛ rt_neg_l via []
   obtain_dep ⟨B, hBC, hB⟩ := rt_exists_l hKP hC hAC hA
   obtain_dep ⟨S, hSC, hS⟩ := rt_neg_l hKP hC hU hBC hB
   exact ⟨S, hSC, hS.congr_l fun _ =>
@@ -76,7 +76,7 @@ theoremₛ rt_mem_graph_l (hKP : M.Models KP) {U E} (he : Rd_fun_d .mem U U U E)
     obtain_dep ⟨x, y, hx, hy, hxy, hp'⟩ := (he p).mp hpE
     chaseₛ
   · rintro ⟨ha, hb, hab⟩
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total a b
+    obtainₛ p from (kp_pair_l hKP).total a b
     exact ⟨p, hp, (he p).mpr ⟨a, b, ha, hb, hab, hp⟩⟩
 
 theoremₛ rt_first_mem_l (hKP) {C U} (hC : Rd_closed_d C) (hU : M.mem U C)
@@ -90,7 +90,7 @@ theoremₛ rt_first_mem_l (hKP) {C U} (hC : Rd_closed_d C) (hU : M.mem U C)
     refine ⟨R, hRC, fun p => (hR p).trans ?_⟩
     constructor
     · rintro ⟨a, b, ha, hb, hab, hp⟩
-      let e : Rt_env U 1 := Fin.cases ⟨a, ha⟩ (fun _ => ⟨b, hb⟩)
+      let e : Rt_env U 1 := [⟨a, ha⟩, ⟨b, hb⟩].get
       exact ⟨e, ⟨b, hp, rfl⟩, hab⟩
     · rintro ⟨e, ⟨q, hp, hq⟩, hab⟩
       change q = (e 1).val at hq; subst q
@@ -123,7 +123,7 @@ theoremₛ rt_first_mem_l (hKP) {C U} (hC : Rd_closed_d C) (hU : M.mem U C)
         let f : Rt_env U (n + 2) := Fin.cases (e 0) (Fin.cases ⟨b, hb⟩ (fun i => e i.succ))
         exact ⟨f, ⟨q, hp, ⟨c, hq, he⟩⟩, hmem⟩
       · rintro ⟨e, ⟨q, hp, r, hq, he⟩, hmem⟩
-        obtain_dep ⟨z, hz⟩ := (kp_pair_l hKP).total (e 0).val r
+        obtainₛ z from (kp_pair_l hKP).total (e 0).val r
         let f : Rt_env U (n + 1) := Fin.cases (e 0) (fun i => e i.succ.succ)
         exact_pack ⟨(e 0).val, (e 1).val, r, (e 1).property,
           ⟨z, hz, (hS z).mpr ⟨f, ⟨r, hz, he⟩, hmem⟩⟩, q, hq, hp⟩

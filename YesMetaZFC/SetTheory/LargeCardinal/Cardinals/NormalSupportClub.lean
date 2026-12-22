@@ -13,7 +13,7 @@ theoremₛ nm_club_sample_l (Z : M.Models ZFC) {ω κ F}
     (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (club : Oc_club_filter_d κ F) : Nm_sample_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ F := by
   intro P fn
-  obtain_dep ⟨C, hC, meet⟩ := oc_filter_small_inter_l Z hw wκ reg wκ club fn
+  obtain_dep ⟨C, hC, meet⟩ := fillₛ oc_filter_small_inter_l via []
   obtain_dep ⟨e, he, inc⟩ := oc_club_increasing_l (ZFC.models_zf_l Z) reg hC
   exact ⟨C, κ, e, hC.1.1, reg.isCardinal, wκ, he, inc, meet⟩
 

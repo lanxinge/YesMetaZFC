@@ -26,7 +26,7 @@ theoremₛ ol_rank_l (hZF : M.Models ZF) {ω α X c R T}
     have e := ZF.v_unique_l I hZF hY hV
     subst Y
     exact (smem_unique_l I hZF.1 hd hX).1 ▸ hT
-  · exact fun hT => ⟨X, c, R, hV, hX, hT⟩
+  · balance via []
 
 theoremₛ ol_rank_codes_l (hZF) {ω α X c R E T}
     (hω : M.IsOmega ω) (hV hX)
@@ -41,7 +41,7 @@ theoremₛ ol_rank_codes_l (hZF) {ω α X c R E T}
     subst D
     exact fun a ha => ⟨(hC a).mp (hsub a ha), ht a ha⟩
   · intro hT
-    obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
+    obtainₛ C from scode_exists_l I hZF hω
     exact_pack ⟨X, R, E, C, hX.1, hE, hC, fun a ha => (hC a).mpr (hT a ha).1,
       fun a ha => (hT a ha).2⟩
 

@@ -24,7 +24,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     Formula.satisfies ρ φ ↔ ∃ A, M.mem A X ∧ M.mem A U ∧ M.MemberSubset A D ∧
       ∀ v, M.mem v A → ∀ η : Env (smdl_structure_l I (R := R) hm.1.2.1) n,
         (∀ i, Rd_entry_d v (η.bound i).val (f i)) → Formula.satisfies η φ := by
-  obtain_dep ⟨P, U', hp, hu, us, md⟩ := rs_restrict_model_l hZF hω hX hm theory hD hU hG model
+  obtain_dep ⟨P, U', hp, hu, us, md⟩ := fillₛ rs_restrict_model_l via []
   obtain_dep ⟨t, ft₀, id⟩ := fn0_identity_l (ZF.modelsKP hZF) D
   have ft := ft₀.mono_target_l (hX D hD)
   have domain s x (hsx : Rd_entry_d s x t) : Rd_entry_d x D R := by
@@ -65,7 +65,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
         apply (trace s).trans (Iff.trans ?_ (sep s).symm)
         change (M.mem s D ∧ ∃ x, Rd_entry_d s x t ∧ Rd_entry_d x B R) ↔ (M.mem s D ∧ M.mem s B)
         constructor
-        · chaseₛ
+        · balance via []
         · chaseₛ
       exact (hp A).mpr ⟨eq.symm ▸ hA', fun s hs => ((trace s).mp hs).1⟩
   have los := rc_formula_image_l hZF hω hm.1 (rf_ext_mem_l I hZF.1 hX hm) theory
@@ -102,9 +102,9 @@ theoremₛ rs_delta_image_l {ω a X R D U c G p C T d Y S j}
     (values : ∀ i, ∃ B, Rd_entry_d (f i) B p ∧ Rd_entry_d B (ρ.bound i) j) :
     Formula.satisfies ρ φ ↔ ∃ A, M.mem A X ∧ M.mem A U ∧ M.MemberSubset A D ∧
       ∀ v, M.mem v A → ∀ η : Env M n, (∀ i, Rd_entry_d v (η.bound i) (f i)) → Formula.satisfies η φ := by
-  obtain_dep ⟨y, hy⟩ := target.1.2.1
+  obtainₛ y from target.1.2.1
   let θ : Env (smdl_structure_l I (R := S) target.1.2.1) n :=
-    ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => hj.1.1.output_mem_of_pairMember h.2⟩, fun _ => ⟨y, hy⟩⟩
+    ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => by chaseₛ⟩, fun _ => ⟨y, hy⟩⟩
   have read : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
     by transferₛ via target
   have los := rs_formula_image_l hZF hω hX hm theory uniform hD hU hG model target.1 hj φ hφ f hf θ values
@@ -119,7 +119,7 @@ theoremₛ rs_delta_image_l {ω a X R D U c G p C T d Y S j}
   intro hAD
   constructor
   · intro holds s hs η entries
-    obtain_dep ⟨x, hx⟩ := hm.1.2.1
+    obtainₛ x from hm.1.2.1
     let η' : Env (smdl_structure_l I (R := R) hm.1.2.1) n :=
       ⟨fun i => ⟨η.bound i, ((hG (f i)).mp (hf i)).2.bound_l (entries i) |>.2⟩, fun _ => ⟨x, hx⟩⟩
     balance [Iff.mp, Formula.closed_env_l, Eq.refl,

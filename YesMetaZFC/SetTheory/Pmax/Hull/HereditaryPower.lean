@@ -14,7 +14,7 @@ theoremₛ mh_power_hmem_l {θ K A P} (lim : M.IsLimitOrdinal θ)
     (pow : M.IsPowerSetOf P A) : M.mem P K := by
   obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
   obtainₛ U, up := ⟪𝒫(T)⟫
-  obtain_dep ⟨ν,νθ,uν⟩ := ZF.strong_power_bound_l I Z strong μθ size up
+  obtain_dep ⟨ν,νθ,uν⟩ := fillₛ ZF.strong_power_bound_l via []
   have tr : M.TransitiveSet U := fun x hx y hy =>
     (up y).mpr (tc.1 y ((up x).mp hx y hy))
   have sub : M.MemberSubset P U := fun x hx =>
@@ -30,7 +30,7 @@ private theoremₛ mh_power_model_l {K c R} (src : Smem_d I c K R) (tr : M.Trans
   have sub {n} (η : Env L n) (s t : Term n) : Formula.satisfies η (Formula.subset s t) ↔
       M.MemberSubset (s.eval η).val (t.eval η).val := by
     have delta : (Formula.subset s t).IsDelta0 := .atom _ _ _
-    have eq := (smem_delta_image_l I src tr delta η).trans (Formula.satisfies_subset_iff (image_env_l Subtype.val η) s t)
+    have eq := (fillₛ smem_delta_image_l via [η]).trans (Formula.satisfies_subset_iff (image_env_l Subtype.val η) s t)
     simpa only [@eval_image_env_l L M Subtype.val, Structure.MemberSubset] using eq
   simp only [Formula.isPowerSet, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, smem_member_l I src.1 src.2, sub, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
@@ -43,20 +43,20 @@ theoremₛ mh_given_power_collapse_l {ω K c R N d S j A B Q}
     ∃ P, M.mem P N ∧ Rd_entry_d P Q j ∧ ∀ x, M.mem x P ↔ M.mem x N ∧ M.MemberSubset x A := by
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
   let N₀ := smdl_structure_l I (R := S) src.1.2.1
-  have aN := map.1.1.input_mem_of_pairMember ab
-  have bK := map.1.1.output_mem_of_pairMember ab
+  chaseₛ as aN : M.mem A N
+  chaseₛ as bK : M.mem B K
   let ρ : Env N₀ 1 := ⟨fun _ => ⟨A,aN⟩,fun _ => ⟨A,aN⟩⟩
   let η : Env K₀ 1 := ⟨fun _ => ⟨B,bK⟩,fun _ => ⟨B,bK⟩⟩
   let φ : Formula 1 2 := Formula.isPowerSet .newest (.bound 1)
   have valid : Formula.satisfies (η.push ⟨Q,qK⟩) φ :=
     (mh_power_model_l Z dst trK (η.push ⟨Q,qK⟩) .newest (.bound 1)).mpr fun x => pow x.val
   have move := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) (Formula.isPowerSet_freeClosed _ _ rfl rfl) ρ η (fun _ => ab)
-  obtain_dep ⟨P,hP⟩ := (Formula.satisfies_exists_iff _ _).mp
+  obtainₛ P from (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨⟨Q,qK⟩,valid⟩))
   obtain_dep ⟨D,pD⟩ := (map.1.1.2.1 P.val).mp P.property
-  have dK := map.1.1.output_mem_of_pairMember pD
+  chaseₛ as dK : M.mem D K
   have moved := (smap_source_l I Z hw src.1 dst.1 map φ (Formula.isPowerSet_freeClosed _ _ rfl rfl)
-    (ρ.push P) (η.push ⟨D,dK⟩) (Fin.cases pD (fun _ => ab))).mp hP
+    (ρ.push P) (η.push ⟨D,dK⟩) (by rowₛ)).mp hP
   have exactD := (mh_power_model_l Z dst trK (η.push ⟨D,dK⟩) .newest (.bound 1)).mp moved
   have dQ : D = Q := Z.1.eq_of_same_members _ _ (fun x =>
     ⟨fun hx => (pow x).mpr ((exactD ⟨x,trK D dK x hx⟩).mp hx),
@@ -70,10 +70,10 @@ theoremₛ mh_power_collapse_l {ω θ K c R N d S j}
     (hw lim strong hK dst) (src : Smem_d I d N S) (trN map) :
     ∀ A, M.mem A N → ∃ P, M.mem P N ∧ ∀ x, M.mem x P ↔ M.mem x N ∧ M.MemberSubset x A := by
   intro A aN
-  obtain_dep ⟨B,bK,ab⟩ := map.1.1.2.2 A aN
+  chaseₛ [map.1] at A as ⟨B,bK,ab⟩
   obtainₛ Q, pow := ⟪𝒫(B)⟫
   obtain_dep ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
-    (mh_power_hmem_l Z lim strong hK bK pow) pow
-  exact ⟨P,pN,read⟩
+    (fillₛ mh_power_hmem_l via []) pow
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

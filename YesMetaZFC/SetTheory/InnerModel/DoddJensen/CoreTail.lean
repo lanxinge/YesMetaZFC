@@ -24,27 +24,27 @@ include tail code tc
 private theoremₛ level_l {δ P} (kd : M.mem κ δ) (reg : M.IsRegularCardinal I δ)
     (club : Oc_club_filter_d δ P) :
     ∃ a Y U, Dj_club_top_d k δ P a Y U ∧ Relative.La_d T Y ∧ Relative.La_d T U := by
-  obtain_dep ⟨a, Y, U, move, top⟩ := tail.higher δ P kd reg club
+  obtain_dep ⟨a, Y, U, move, top⟩ := fillₛ tail.higher via []
   obtain ⟨kt, bt, wt⟩ := rd_triple_mem_l code tc.1 tc.2.1
   have known {x} (hx : M.mem x T) :=
     Relative.la_transitive_l T K₀ tc.1 (Relative.la_seed_l T K₀) hx
   have it := tail.top.2.2.2.1
   have inside := Relative.la_measure_iterate_l z tc.1 (known kt) (known bt) (known wt) (it.stage_l z) it move
-  exact ⟨a, Y, U, top, inside.2⟩
+  balance [inside.2]
 
 include hw
 
 theoremₛ lower_l {x} (hx : Dj_lower_d k x) : Relative.La_d T x := by
   obtain_dep ⟨δ, H, P, kd, wd, reg, hh, club, xh⟩ := dj_club_above_l Z hw tail.regular.isCardinal.1 x
-  obtain_dep ⟨_, Y, _, top, yt, _⟩ := tail.level_l Z code tc kd reg club
-  exact Relative.la_transitive_l T K₀ tc.1 yt ((top.hereditary_l Z hw wd reg club ((hh x).mp xh)).mpr hx)
+  obtain_dep ⟨_, Y, _, top, yt, _⟩ := fillₛ tail.level_l via []
+  exact Relative.la_transitive_l T K₀ tc.1 yt ((fillₛ top.hereditary_l via [(hh x).mp xh]).mpr hx)
 
 theoremₛ mouse_l {t} (m : Dj_mouse_code_d k ω t) : Relative.La_d T t := by
   obtainₛ A, one := ⟪{t}⟫
   obtain_dep ⟨δ, P, kd, ⟨_, reg, club⟩, keys⟩ := dj_family_comparison_l Z hw tail.regular.isCardinal.1
     (C := A) (fun u hu => ((one u).mp hu).symm ▸ m)
   obtain_dep ⟨_, D, X, V, tx, mouse, _, a, ρ, q, _, key⟩ := keys t ((one t).mpr rfl)
-  obtain_dep ⟨c, C, S, ⟨oc, lc, cut, _, max⟩, ct, st⟩ := tail.level_l Z code tc kd reg club
+  obtain_dep ⟨c, C, S, ⟨oc, lc, cut, _, max⟩, ct, st⟩ := fillₛ tail.level_l via []
   have ac : M.MemberSubset a c := by
     obtain_dep ⟨oa, _, _, _, α, L, Q, G, K, H, _, _, Y, U, e, R, _, suc, rec, _, _, at', _, cy, ly⟩ := key
     have move : Dj_iterate_d k D X V δ δ Y U := ⟨α, L, Q, G, K, H, e, R, suc, rec, at'⟩

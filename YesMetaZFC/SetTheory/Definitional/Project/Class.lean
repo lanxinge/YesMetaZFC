@@ -12,23 +12,23 @@ universe u
 /-- 一个对象域上的类。 -/
 noncomputable abbrev Class (α : Type u) := α → Prop
 namespace Class
-noncomputable def Equal {α : Type u} (left right : Class α) : Prop :=
+noncomputable defₛ Equal {α : Type u} (left right : Class α) : Prop :=
   ∀ value, left value ↔ right value
-noncomputable def Subset {α : Type u} (left right : Class α) : Prop :=
+noncomputable defₛ Subset .. (left right) : Prop :=
   ∀ value, left value → right value
 noncomputable def universal {α : Type u} : Class α :=
   fun _ => True
 noncomputable def complement {α : Type u} (collection : Class α) : Class α :=
   fun value => ¬ collection value
-noncomputable def inter {α : Type u} (left right : Class α) : Class α :=
+noncomputable defₛ inter .. (left right) : Class α :=
   fun value => left value ∧ right value
-noncomputable def union {α : Type u} (left right : Class α) : Class α :=
+noncomputable defₛ union .. (left right) : Class α :=
   fun value => left value ∨ right value
-noncomputable def diff {α : Type u} (left right : Class α) : Class α :=
+noncomputable defₛ diff .. (left right) : Class α :=
   fun value => left value ∧ ¬ right value
-noncomputable def ofSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Class ℳ.Domain :=
+noncomputable defₛ ofSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Class ℳ.Domain :=
   fun value => ℳ.mem value set
-noncomputable def sUnion (ℳ : Structure.{u}) (collection : Class ℳ.Domain) :
+noncomputable defₛ sUnion (ℳ) (collection : Class ℳ.Domain) :
     Class ℳ.Domain :=
   fun value => ∃ set, ℳ.mem value set ∧ collection set
 theoremₛ ext {α : Type u} {left right : Class α} (hEqual : Equal left right) : left = right :=
@@ -44,10 +44,10 @@ theoremₛ equal_iff {α : Type u} {left right : Class α} :
 end Class
 namespace DefinableClass
 /-- 公式定义类在给定结构和参数环境中的语义。 -/
-noncomputable def denote {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (collection : DefinableClass depth) :
+noncomputable defₛ denote {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (collection : DefinableClass depth) :
     Class ℳ.Domain :=
   fun value => Formula.satisfies (env.push value) collection
-theoremₛ denote_universal {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) :
+theoremₛ denote_universal .. (env) :
     denote env (universal : DefinableClass depth) = Class.universal := by
   funext value
   apply propext

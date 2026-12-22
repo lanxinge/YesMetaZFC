@@ -49,8 +49,8 @@ private theoremₛ dj_window_record_l {n} (nw : M.mem n ω) :
   have model := image_smem_l e im.inj im.full l k w.model
   obtain_dep ⟨U,_,_,cx⟩ := (chain.stage nx).code_l Z hw tv model
   obtain_dep ⟨N,_,_,cy⟩ := (chain.stage my).code_l Z hw tv model
-  have uh := cx.mem_l C hw reg vu hh (chain.stage nx).1
-  have nh := cy.mem_l C hw reg vu hh (chain.stage my).1
+  haveₛ uh := cx.mem_l via [(chain.stage nx).1]
+  haveₛ nh := cy.mem_l via [(chain.stage my).1]
   obtain_dep ⟨R,rh,inc,_⟩ := cx.inclusion_l C hw reg vu wu hh (chain.stage nx).1 cy (chain.stage my).1
     (chain.increasing n m X Y s.predecessor_mem nx my)
   obtain ⟨_,_,tx,px⟩ := chain.base nx
@@ -77,8 +77,8 @@ theoremₛ Dj_window_chain_d.reserve_l :
     readₛ dj_window_record_sat_l k ..
   obtain_dep ⟨p,fp,select⟩ := ZFC.uniformize_formula_l I C φ ρ (X := ω) (Y := H.val) (by
     intro n nw
-    obtain_dep ⟨z,zh,code⟩ := dj_window_record_l C hw w fn reg vu wu hh chain nw
-    exact ⟨z,zh,(sat n z).mpr code⟩)
+    obtain_dep ⟨z,zh,code⟩ := fillₛ dj_window_record_l via []
+    balance via [])
   exact ⟨p,fn0_of_function_l k fp,fun n z nz => (sat n z).mp (select n z nz)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

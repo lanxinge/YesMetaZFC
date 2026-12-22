@@ -45,17 +45,17 @@ theoremₛ kc_rt_rename_truth_l {n m} (φ : Rt_form_m n) (t : Fin n → Fin m) (
   | equal _ _ => rfl
   | member _ _ => rfl
   | holds _ => rfl
-  | bounded φ hc _ => exact Formula.satisfies_bind (⟨v,fun _ => A⟩ : Env M m) (fun i => .bound (t i)) φ
+  | bounded φ hc _ => balance [Formula.satisfies_bind]
   | neg _ ih => exact not_congr (ih ..)
-  | conj _ _ ih jh => exact and_congr (ih ..) (jh ..)
+  | conj _ _ ih jh => balance [and_congr, ih, jh]
   | @existsR n φ ih =>
     have slots (x : M.Domain) : (Fin.cases x v) ∘ (Fin.cases 0 (fun i => (t i).succ)) = Fin.cases x (v ∘ t) :=
-      funext (Fin.cases rfl (fun i => by simp only [Function.comp_apply,Fin.cases_succ]))
+      by rowₛ
     exact exists_congr fun x => and_congr_right fun _ => (ih _ (Fin.cases x v)).trans
       (Iff.of_eq (congrArg (Rt_truth_d A B φ) (slots x)))
   | @forallR n φ ih =>
     have slots (x : M.Domain) : (Fin.cases x v) ∘ (Fin.cases 0 (fun i => (t i).succ)) = Fin.cases x (v ∘ t) :=
-      funext (Fin.cases rfl (fun i => by simp only [Function.comp_apply,Fin.cases_succ]))
+      by rowₛ
     exact forall_congr' fun x => forall_congr' fun _ => (ih _ (Fin.cases x v)).trans
       (Iff.of_eq (congrArg (Rt_truth_d A B φ) (slots x)))
 

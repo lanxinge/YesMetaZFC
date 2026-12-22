@@ -19,11 +19,11 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-noncomputable def HornProv (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (root : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ HornProv (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (root : 𝒩.Carrier .set) : Prop :=
   ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 root named →
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (ObjectHornReflection.template rules).body)
 
-theoremₛ horn_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule) (root : SetTerm bound free) :
+theoremₛ horn_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules) (root : SetTerm bound free) :
     (ObjectHorn.condition rules root).satisfies env ↔ Witness (ObjectHorn.step rules) (root.eval env) := by
   rw [ObjectHorn.condition, ObjectTrace.condition_satisfies]
   rfl
@@ -53,7 +53,7 @@ theoremₛ horn_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 
 theoremₛ horn_rule_derives (rules) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (hVariables : ∀ i, i ∈ rule.head.variables) (inputs : Fin rule.arity → SetOpenTerm free) :
-    Derives intrinsic_zfc_theory [] (.imp (ObjectHornReflection.naturals inputs)
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (ObjectHornReflection.naturals inputs)
       (.imp (ObjectHornReflection.guards rule inputs) (.imp (ObjectHornReflection.premises rules rule inputs)
         (ObjectHorn.condition rules (rule.head.term inputs))))) := by
   apply source_complete
@@ -72,7 +72,7 @@ theoremₛ horn_rule_derives (rules) (rule : ObjectHorn.Rule) (hRule : rule ∈ 
     simpa only [horn_satisfies, ObjectHornSemantics.expr_eval] using! h
 
 theoremₛ horn_rule_bounded_derives (rules rule hRule inputs) :
-    Derives intrinsic_zfc_theory [] (.imp (ObjectHornReflection.naturals inputs)
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (ObjectHornReflection.naturals inputs)
       (.imp (ObjectHornReflection.bounds rule inputs) (.imp (ObjectHornReflection.guards rule inputs) (.imp (ObjectHornReflection.premises rules rule inputs)
         (ObjectHorn.condition rules (rule.head.term inputs)))))) := by
   apply source_complete
@@ -107,22 +107,22 @@ theoremₛ horn_rule_bounded_terms (h𝒩 env values hv rules rule hRule inputs)
   have hBound := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ Sₘ(rule.head.term inputs))) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
     exact (atomic_reflection h𝒩 env values hv true (hInputs i)
-      (successor_term_evaluation h𝒩 env values hv
-        (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head))).1 (hBounds i))
+      (fillₛ successor_term_evaluation via
+        [horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head])).1 (hBounds i))
   have hGuard := allOf_values h𝒩 values hv (rule.guards.map (fun g => g.1.term inputs ∈ₘ g.2.term inputs)) (by
     intro body hb; obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hb
     exact (atomic_reflection h𝒩 env values hv true
-      (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.1)
-      (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.2)).1 (hGuards g hg))
+      (fillₛ horn_expr_evaluation via [g.1])
+      (fillₛ horn_expr_evaluation via [g.2])).1 (hGuards g hg))
   have hPremise := allOf_values h𝒩 values hv (rule.premises.map (fun p => ObjectHorn.condition rules (p.term inputs))) (by
     intro body hb; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
     balance [Iff.mpr, horn_term_transfer, horn_expr_evaluation, hPremises])
-  exact (horn_term_transfer h𝒩 env values hv rules _ (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head)).mp
+  exact (fillₛ horn_term_transfer via [rules, horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head]).mp
     (values_modus_ponens (values := values) h𝒩 _ _ hv hPremise
       (values_modus_ponens (values := values) h𝒩 _ _ hv hGuard
         (values_modus_ponens (values := values) h𝒩 _ _ hv hBound
         (values_modus_ponens (values := values) h𝒩 _ _ hv hNatural
-          (specialize_values h𝒩 _ (horn_rule_bounded_derives rules rule hRule inputs) hv)))))
+          (specialize_values h𝒩 _ (fillₛ horn_rule_bounded_derives via [inputs]) hv)))))
 
 theoremₛ horn_rule_terms (h𝒩 env values hv rules rule hRule hVariables inputs hInputs hGuards)
     (hPremises) :

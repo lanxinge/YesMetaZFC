@@ -63,8 +63,8 @@ theoremₛ Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l
     ai, an, qi, _, mx, _, h⟩ := a
   obtain_dep ⟨_, X', A', π', z', Z', α', B', u', U', β', c', d', Rx', ρ', φ', V', W', D', t',
     bi, bn, qi', _, mx', _, g⟩ := b
-  obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := ai.unique_l (ZF.modelsKP hZF) hist.function bi
-  have eq := (an.unique_l (ZF.modelsKP hZF) hist.function bn).2.1
+  obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := fillₛ ai.unique_l .. hist.function bi
+  have eq := (fillₛ an.unique_l .. hist.function bn).2.1
   subst B'
   have eq := qf.2 i c' c qi' qi
   subst c'
@@ -77,7 +77,7 @@ theoremₛ Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l
   have eq := (smdl_unique_l I mx₀ mx).2
   subst R₀
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, smap⟩ := hist.row_l hZF an
-  exact (h.height_unique_l hZF g hω mx ma map smap.1).2.1
+  exact (fillₛ h.height_unique_l via [g, smap.1]).2.1
 
 /-- 端点集是内部有限行集的部分函数像。 -/
 theoremₛ Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ}
@@ -96,8 +96,7 @@ theoremₛ Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ}
   have sub := ZF.finite_subset_l I hZF fin (fun i hi => ((domain i).mp hi).1)
   refine ⟨D, ZF.finite_image_l I hZF hω sub fn ?_, fun l => ?_⟩
   · exact fun l hl => ((hd l).mp hl).imp fun i h => ⟨h.1, (edge i l).mpr h⟩
-  · exact (hd l).trans ⟨fun ⟨i, hi, h⟩ => ⟨i, ((domain i).mp hi).1, h⟩,
-      fun ⟨i, hi, h⟩ => ⟨i, (domain i).mpr ⟨hi, l, h⟩, h⟩⟩
+  · balance via []
 
 /-- 由实际端点集构造选择下一支撑所需的单一原生界。 -/
 theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U β c}
@@ -122,12 +121,12 @@ theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U 
     let N₀ := smdl_structure_l I (R := R) mn.2.1
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     have heB := small.transitive ω small.omega_mem e heω
-    obtain_dep ⟨a, ha⟩ := mn.2.1
-    let φ : Formula 1 0 := .existsE (.forallE (.neg (.mem .newest (.bound 1))))
+    obtainₛ a from mn.2.1
+    let φ := set! ⟪∃ x, ∀ y, y ∉ x⟫
     let η : Env N₀ 0 := ⟨Fin.elim0, fun _ => ⟨a, ha⟩⟩
     let θ : Env (smdl_structure_l I (R := RB) mb.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨e, heB⟩⟩
     have valid : Formula.satisfies θ φ := ⟨⟨e, heB⟩, fun x hx => he x.val ((mb.2 x.val e).mp hx).2.2⟩
-    obtain ⟨o, ho⟩ := (smap_source_l I hZF hω mn mb.1 map φ
+    obtainₛ o from (smap_source_l I hZF hω mn mb.1 map φ
       ⟨rfl, rfl⟩ η θ (fun i => Fin.elim0 i)).mpr valid
     have ord : Formula.satisfies (⟨fun _ => o, fun _ => o⟩ : Env N₀ 1) (KP.ord0_m .newest) := by
       refine ⟨fun x hx => (ho x hx).elim, ?_, ?_⟩
@@ -148,15 +147,14 @@ theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U 
 只需新支撑的实际像是序数；不依赖尚未构造的新后继或相邻共同层。 -/
 theoremₛ Ic_history_d.support_lt_l
     {ω T Q G E L m H S Q' G' n N R B σ u U β c χ ρ ψ i X A π z Z α μ φ}
-    (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
-    (hω : M.IsOmega ω) (qf : M.IsSetFunction I Q) (lf : M.IsSetFunction I L)
-    (top : Ic_at_d H n N B σ u U β) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R)
+    (hist hω qf) (lf : M.IsSetFunction I L)
+    (top qc mn)
     (bound : Ic_bound_d I H Q N R σ n χ)
     (next : Rd_entry_d ρ ψ σ) (ordinal : M.IsOrdinal ψ) (above : Rd_entry_d χ ρ R)
     (old : Ic_at_d H i X A π z Z α) (hi : M.mem i n)
     (support : Rd_entry_d i μ L) (image : Rd_entry_d μ φ π) : M.mem φ ψ := by
   obtain_dep ⟨l,ν,V₁,V₂,D,t,c₁,c₂,R₁,R₂,qi,qn,mi,mn₂,same⟩ :=
-    (hist.past i n X A π z Z α N B σ u U β old top hi).active_l (lf.2 i) support
+    (fillₛ hist.past via []).active_l (lf.2 i) support
   have eq := qf.2 n c₂ c qn qc
   subst c₂
   have eq := (smdl_unique_l I mn₂ mn).2
@@ -174,7 +172,7 @@ theoremₛ Ic_history_d.support_lt_l
   have height : Ic_height_d I H Q N R σ n i l :=
     ⟨same.right_ord_l hZF hω mn mb map,
       X,A,π,z,Z,α,B,u,U,β,c₁,c,R₁,μ,φ,V₁,V₂,D,t,old,top,qi,qc,mi,mn,same⟩
-  obtain_dep ⟨χ',_,hχ⟩ := map.1.1.2.2 χ (bound.ordinal.1 0)
+  chaseₛ [map.1, (bound.ordinal.1 0)] at χ as ⟨χ',_,hχ⟩
   have high : M.mem χ' ψ :=
     ((mb.2 χ' ψ).mp ((map.relation_l I hZF hω mn mb.1 hχ next).mp above)).2.2
   rcases bound.upper i l hi height with low | eq
@@ -205,7 +203,7 @@ theoremₛ Ic_history_d.past_extend_l
   intro i X P π z Z α ai
   have hi := (hist.domain i).mpr (ai.imp fun _ h => h.1)
   rcases (hm i).mp hi with hin | eq
-  · rcases hist.past i n X P π z Z α N B σ u U β ai top hin with
+  · rcases (fillₛ hist.past via []) with
       ⟨c₁, qi, qn, ex, ep, eπ, no⟩ |
       ⟨k, ρ, l, φ, A₀, V₀, F₀, t₀, c₁, c₂, R₁, R₂, hik, hk, support, first, qi, qn, mx, my, previous⟩
     · subst X P π
@@ -230,15 +228,15 @@ theoremₛ Ic_history_d.past_extend_l
                 (fun _ : Fin 1 => ⟨μ, adjacent.common.left_rank.1⟩)).mp adjacent.common.limit)
           exact upper.1.transitive ⟨b, bound.ordinal.1 0⟩ above
             ⟨l, height.1.1 0⟩ lower
-        · exact eq ▸ above
-      obtain_dep ⟨l', V', t', image, _, _, next⟩ := previous.trans_l hZF adjacent hω mn mc mb map ext lt
+        · balance [eq]
+      obtain_dep ⟨l', V', t', image, _, _, next⟩ := fillₛ previous.trans_l via []
       have below := (adjacent.common.endpoint.2.2 l').mpr ⟨l, previous.common.right_rank.1, lt, image⟩
       exact_pack ⟨Or.inr ⟨k, ρ, l', φ, A₀, V', F₀, t', c₁, d, R₁, W,
         hik, (hm k).mpr (Or.inl hk), support, first, qi, qd, mx, mc, next⟩,
         ρ, l', φ, A₀, V', F₀, t', c₁, R₁, qi, mx, next, Or.inl below⟩
   · have eq := hZF.1.eq_of_same_members i n eq
     subst i
-    obtain_dep ⟨eX, eP, eπ, _, _, _⟩ := ai.unique_l (ZF.modelsKP hZF) hist.function top
+    obtain_dep ⟨eX, eP, eπ, _, _, _⟩ := fillₛ ai.unique_l .. hist.function top
     subst X P π
     exact_pack ⟨Or.inr ⟨n, μ, ν, ψ, A, V, F, t, c, d, R, W,
       Or.inl rfl, hm.predecessor_mem, active, fun _ _ => rfl, qc, qd, mn, mc, adjacent⟩,
@@ -259,7 +257,7 @@ set_predicate Ic_bound_native_d / ic_bound_m (H Q N R σ n b) in M using hKP, hK
 
 end
 
-theoremₛ ic_bound_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
+theoremₛ ic_bound_sat_l (hKP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
     Formula.satisfies ρ (ic_bound_m H Q N R σ n b) ↔
       Ic_bound_d (kp_pair_l hKP) (H.eval ρ) (Q.eval ρ) (N.eval ρ) (R.eval ρ) (σ.eval ρ) (n.eval ρ) (b.eval ρ) := by
   rw [ic_bound_read_l hKP]
@@ -308,7 +306,7 @@ end
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hH : H.freeSupport = []) (hS : S.freeSupport = []) (hQ : Q.freeSupport = []) (hG : G.freeSupport = []) :
     (ic_frame_m ω v H S Q G).FreeClosed :=
-  ic_frame_m_freeClosed ω v H S Q G hω hv hH hS hQ hG
+  by balance [ic_frame_m_freeClosed]
 
 section
 variable (hZF : M.Models ZF)

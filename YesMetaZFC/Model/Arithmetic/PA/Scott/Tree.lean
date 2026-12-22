@@ -6,9 +6,9 @@ open Logic.Arithmetic.NatPairing (pair_l)
 open Logic.Arithmetic.PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l pack_l entry_l entry_pack_l)
 set_option autoImplicit false
 
-noncomputable def path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
+noncomputable defₛ path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
 
-@[simp] theoremₛ path_length (r : Nat → Bool) (n : Nat) : (path_l r n).length = n := by simp [path_l]
+@[simp] theoremₛ path_length (r n) : (path_l r n).length = n := by simp [path_l]
 
 @[simp] theoremₛ path_bit (r) {n i} (hi : i < (path_l r n).length) :
     (path_l r n)[i] = r i := by simp [path_l]
@@ -19,13 +19,13 @@ theoremₛ path_take (r) {k n} (h : k ≤ n) : (path_l r n).take k = path_l r k 
   · intro i _ _; simp [List.getElem_take]
 
 /-- 首字段记录长度，后字段记录从左到右的位序列。 -/
-noncomputable def bits_code_l (l : List Bool) : Nat :=
+noncomputable defₛ bits_code_l (l : List Bool) : Nat :=
   pair_l l.length (pack_l (fun i => if l[i]?.getD false then 1 else 0) l.length)
 
-noncomputable def bits_read_l (n : Nat) : List Bool :=
+noncomputable defₛ bits_read_l (n) : List Bool :=
   path_l (fun i => decide (entry_l (snd_l n) i = 1)) (fst_l n)
 
-@[simp] theoremₛ bits_roundtrip_m (l : List Bool) : bits_read_l (bits_code_l l) = l := by
+@[simp] theoremₛ bits_roundtrip_m (l) : bits_read_l (bits_code_l l) = l := by
   simp only [bits_read_l,bits_code_l,fst_pair_l,snd_pair_l]
   apply List.ext_getElem
   · exact path_length _ _

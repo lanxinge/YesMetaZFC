@@ -52,7 +52,7 @@ theoremₛ ja_local_equation_l .. (hZF : M.Models ZF) {C α}
     have eT : T₀.val = T := jh_step_unique_l kp t₁ t
     exact_pack ⟨a₀,ha,Y₀,T₀,y₀,t₀,eT.symm ▸ hx⟩
   · rintro ⟨a,ha,Y,T,y,t,hx⟩
-    exact_pack ⟨a.val,ha,Y.val,@ja a Y y,T.val,@jh Y T t,hx⟩
+    balance via []
 
 /-- 在序数高度处截取的外部相对构造层恰是传递模型内部的整个相对构造类。 -/
 theoremₛ ja_level_class_l .. (hZF) {C α Y}
@@ -72,20 +72,20 @@ theoremₛ ja_level_class_l .. (hZF) {C α Y}
     · balance [tr V.val V.property]
   · intro hx
     rcases (eqn x.val).mp hx with hs | ⟨a,ha,U,V,u,v,hv⟩
-    · obtain ⟨o,ho⟩ := KP.exists_empty kq
-      obtain ⟨B,hB⟩ := ja_value_exists_l S hC o
+    · obtainₛ o from KP.exists_empty kq
+      obtainₛ B from ja_value_exists_l S hC o
       exact ⟨o,B,⟨Structure.IsOrdinal.of_no_members ho,hB⟩,
         (ja_zero_l S hC ho hB).symm ▸ hs⟩
-    · have oa := rt_ordinal_l tr nc a (ord.mem ha)
+    · haveₛ oa := rt_ordinal_l via [ord.mem ha]
       obtain_dep ⟨b,ob,sb⟩ := KP.ordinal_successor_l kq oa
-      obtain ⟨B,hB⟩ := ja_value_exists_l S hC b
+      obtainₛ B from ja_value_exists_l S hC b
       exact ⟨b,B,⟨ob,hB⟩,(ja_equation_l S hC hB x).mpr
         (Or.inr ⟨a,sb.predecessor_mem,U,u,V,v,hv⟩)⟩
   · rintro ⟨a,V,⟨oa,hV⟩,xV⟩
     have ha := (read a.val).mpr ⟨a.property,(rt_ordinal_iff_l tr nc kp a).mp oa⟩
     have hV' : Ja_value_d (M := M) S.val a.val V.val :=
       ja_s1_up_l tr nc (rc_value_s ja_op_s) (ja_env_l S) a V hV
-    obtain ⟨W,hW⟩ := jh_step_exists_l hM V.val
+    obtainₛ W from jh_step_exists_l hM V.val
     exact (ja_equation_l S.val hM hy x.val).mpr
       (Or.inr ⟨a.val,ha,V.val,hV',W,hW,(jh_step_spec_l hM hW).2.1 x.val xV⟩)
 
@@ -109,7 +109,7 @@ theoremₛ la_model_all_l .. (hZF) {S} (ts : M.TransitiveSet S) :
   let a₀ : N.Domain := ⟨a,la_ordinal_l S hM ts oa⟩
   have ord : N.IsOrdinal a₀ := by
     balance [Iff.mpr, Model.Forcing.Internal.image_ordinal_kp_iff_l, ZF.modelsKP]
-  obtain ⟨U,hU⟩ := ja_value_exists_l S₀ (ZF.models_kpi_l native) a₀
+  obtainₛ U from ja_value_exists_l S₀ (ZF.models_kpi_l native) a₀
   have eq : V = U.1 := by balance [ja_value_image_l, ja_value_unique_l]
   exact ⟨a₀,U,⟨ord,hU⟩,show M.mem x.val U.val from eq ▸ xV⟩
 
@@ -139,8 +139,8 @@ theoremₛ ja_level_zf_l .. (hZF)
   let o : N.Domain := ⟨S,la_seed_l S hC⟩
   refine ⟨ny,zM,s,rfl,fun x => ?_⟩
   obtain ⟨p,px⟩ := right x
-  let σ : Env N 2 := ⟨Fin.cases o (fun _ => p),fun _ => o⟩
-  let τ : Env M₀ 2 := ⟨Fin.cases s (fun _ => x),fun _ => s⟩
+  let σ := envₛ[o, p]
+  let τ := envₛ[s, x]
   exact (la_sat_l (ZF.modelsKP zM) τ (.bound 0) (.bound 1)).mp
     ((pc_formula_l H left right (fun {_ _ _ _} => mem) (la_m (.bound 0) (.bound 1))
       (la_m_freeClosed _ _ rfl rfl) σ τ (Fin.cases rfl (fun _ => px))).mp

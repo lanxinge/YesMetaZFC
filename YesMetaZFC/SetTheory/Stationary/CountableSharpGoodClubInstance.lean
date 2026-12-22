@@ -52,8 +52,7 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   have strm := meas.strong_limit_l I CM
   -- 内部 ω 上的实际函数值域由 m 的正则性界住。
   have lowL : M.MemberSubset L m := fun a ha => by
-    obtain_dep ⟨i,edge⟩ := (range a).mp ha
-    balance [under i]
+    balance via [(range a).mp ha]
   obtain_dep ⟨β,βm,ub⟩ := (regm.range_bounded_of_domain_mem Z I wm (fn.mono_target_l I lowL) range).exists_bound
   obtainₛ ρ, un := ⟪⋃L⟫
   have oρ : M.IsOrdinal ρ := Structure.IsOrdinal.of_union kp un (fun a ha => meas.1.1.mem (lowL a ha))
@@ -61,14 +60,14 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
     obtain_dep ⟨a,ha,xa⟩ := (un x).mp hx
     exact (ub a ha).elim (fun eq => eq ▸ xa) (fun h => (meas.1.1.mem βm).transitive a h x xa)) βm
   have bound i a (ia : Rd_entry_d i a η) : M.mem a ρ := by
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i (fn.input_mem_of_pairMember ia)
-    obtain_dep ⟨b,ab,jb⟩ := fn.2.2 j jw
+    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i (by chaseₛ)
+    chaseₛ [fn] at j as ⟨b,ab,jb⟩
     exact (un a).mpr ⟨b,ab,seq.increasing i j a b s.predecessor_mem ia jb⟩
   have κρ := bound o κ row
   have lim : M.IsLimitOrdinal ρ := ⟨oρ,⟨κ,κρ⟩,fun x hx => by
     obtain_dep ⟨a,ha,xa⟩ := (un x).mp hx
     obtain_dep ⟨i,ia⟩ := (range a).mp ha
-    exact ⟨a,bound i a ia,xa⟩⟩
+    balance via []⟩
   have wρ := oρ.transitive κ κρ ω wκ
   obtain_dep ⟨W,rankm⟩ := ZF.v_exists_l I Z meas.1.1
   have ρW := ZF.v_ordinal_mem_l I Z rankm below
@@ -78,10 +77,10 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   have ηW := v_relation_mem_l I rankm regm.isLimitOrdinal ρW (fun p hp => by
     obtain_dep ⟨a,b,hp'⟩ := fn.1.1 p hp
     have ab : Rd_entry_d a b η := ⟨p,hp',hp⟩
-    exact ⟨a,lim.1.transitive ω wρ a (fn.input_mem_of_pairMember ab),b,bound a b ab,hp'⟩)
+    exact ⟨a,lim.1.transitive ω wρ a (by chaseₛ),b,bound a b ab,hp'⟩)
   obtain_dep ⟨α,U,ρα,αm,wa,regα,strα,rU,ηU,lU⟩ := sh12_comparison_height_l CM hw meas rankm ηW lW below
   have κa := regα.isCardinal.1.transitive ρ ρα κ κρ
-  obtain_dep ⟨cU,RU,mU,theoryU⟩ := zc_inaccessible_l CM hw wa regα strα rU
+  obtain_dep ⟨cU,RU,mU,theoryU⟩ := fillₛ zc_inaccessible_l via [wa]
   let N := smdl_structure_l I (R := RU) mU.1.2.1
   let ZN := ZFC.models_zf_l (theoryU.native_l I Z hw)
   have full := smem_full_l I mU (v_transitive_l I rU)
@@ -113,27 +112,27 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   have sK := v_relation_mem_l I rK regκ.isLimitOrdinal pK (fun p hp => by
     obtain_dep ⟨a,b,pair⟩ := rel p hp
     obtain_dep ⟨pa,pb,_⟩ := (order a b).mp ⟨p,pair,hp⟩
-    exact ⟨a,pa,b,pb,pair⟩)
+    balance via [])
   obtain_dep ⟨χ,νχ,χδ,wχ,regχ,strχ⟩ := woodin_inaccessible_above_l I CM hw wd νδ
   obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z regχ.isCardinal.1
   have χm := meas.1.1.transitive δ (meas.1.1.transitive κ κm δ δκ) χ χδ
   have χW := ZF.v_ordinal_mem_l I Z rankm χm
   have αW := ZF.v_ordinal_mem_l I Z rankm αm
-  have low := ZF.v_mono_l I Z rV rankm (meas.1.1.transitive.memberSubset χm)
-  obtain_dep ⟨f,bij⟩ := ZFC.inaccessible_enumeration_l I CM hw wχ regχ strχ rV
-  obtainₛ g, inv, _ := ⟪invₛ(f)⟫ via bij
+  haveₛ low := ZF.v_mono_l via [Z, meas.1.1.transitive.memberSubset χm]
+  obtain_dep ⟨f,bij⟩ := fillₛ ZFC.inaccessible_enumeration_l via [rV]
+  obtainₛ g, inv, _ := ⟪invₛ(f)⟫
   have inf : M.IsInfiniteCardinal I ω χ := ⟨regχ.isCardinal,
     ZF.exists_inclusionInjection Z I (regχ.isCardinal.1.transitive.memberSubset wχ)⟩
   letₛ A := ⟪((V ∪ {χ} as V₀) ∪ {V} as V₁) ∪ {α}⟫ with ins
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ hV₀) hV₁) ins
-  have vW := ZF.v_mem_l I Z rV rankm χm
+  haveₛ vW := ZF.v_mem_l via [Z, χm]
   have subset : M.MemberSubset A W := fun x h => ((ins x).mp h).elim
     (fun h => ((hV₁ x).mp h).elim
       (fun h => ((hV₀ x).mp h).elim (low x) (fun e => e.symm ▸ χW)) (fun e => e.symm ▸ vW))
     (fun e => e.symm ▸ αW)
-  obtain_dep ⟨d,RW,dst,theory⟩ := zc_inaccessible_l CM hw wm regm strm rankm
-  obtain_dep ⟨Y,dY,RY,sy,subY,yχ,elem⟩ := selem_hull_bound_l I CM hw inf dst.1 subset size
+  obtain_dep ⟨d,RW,dst,theory⟩ := fillₛ zc_inaccessible_l via [wm]
+  obtain_dep ⟨Y,dY,RY,sy,subY,yχ,elem⟩ := fillₛ selem_hull_bound_l via [dst.1]
   obtain_dep ⟨X,F,j,c,RX,tr,iso,jbij,read,src,map⟩ :=
     selem_collapse_l Z hw (v_transitive_l I rankm) dst sy elem
   have zj := theory.pull_l Z hw src.1 map
@@ -156,7 +155,7 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   have relW : Vr_d W χ V := ⟨C,F,CW,FW,fun t _ => history t⟩
   have rr := (rr_rank_mem_l I (ZF.modelsKP Z) dst (v_transitive_l I rankm) χW vW).mpr relW
   have move := ((rr_rank_truth_l I).mp rr).pull_l I Z hw src.1 dst.1 map
-    (v := Fin.cases V (fun _ : Fin 1 => χ)) (by simp -implicitDefEqProofs) (Fin.cases (fix V V₁mem) (fun _ => fix χ χ₁))
+    (v := Fin.cases V (fun _ : Fin 1 => χ)) (by closedₛ) (by rowₛ)
   have relX := (rr_rank_mem_l I (ZF.modelsKP Z) src tr χx Vx).mp ((rr_rank_truth_l I).mpr move)
   have αY := subY α ((ins α).mpr (.inr rfl))
   obtain_dep ⟨α₀,αx,entry⟩ := jbij.2 α αY
@@ -177,9 +176,9 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
     (fun p hp => by
       obtain_dep ⟨a,b,pair⟩ := ff.1.1 p hp
       have edge : Rd_entry_d a b f := ⟨p,pair,hp⟩
-      exact (rect p).mpr ⟨a,ff.input_mem_of_pairMember edge,b,ff.output_mem_of_pairMember edge,pair⟩)
+      exact (rect p).mpr ⟨a,by chaseₛ,b,by chaseₛ,pair⟩)
   obtainₛ P₁, pow := ⟪𝒫(X)⟫
-  have cV := v_subset_mem_l I rankδ (v_power_mem_l I rankδ regδ.isLimitOrdinal xV pow)
+  have cV := v_subset_mem_l I rankδ (fillₛ v_power_mem_l via [regδ.isLimitOrdinal])
     (fun Y h => (pow Y).mpr (club.members Y h).1)
   -- 同一个地面 sharp 既检验坏壳，也等于原全乘积的实际顶条件判定集。
   obtain ⟨σ,name⟩ := rp_name_exists_l Z hw fn prod

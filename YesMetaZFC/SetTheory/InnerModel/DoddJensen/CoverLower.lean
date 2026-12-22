@@ -15,9 +15,9 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 
 theoremₛ Dj_cutoff_d.compare_l (Z : M.Models ZF) {ω κ U V b Y d A W}
-    (cut : Dj_cutoff_d (ZF.modelsKP Z) ω κ U V b Y)
-    (kd : M.MemberSubset κ d) (small : Dj_small_d (ZF.modelsKP Z) ω κ A)
-    (it : Dj_iterable_d (ZF.modelsKP Z) d A W) :
+    (cut : Dj_cutoff_d k ω κ U V b Y)
+    (kd : M.MemberSubset κ d) (small : Dj_small_d k ω κ A)
+    (it : Dj_iterable_d k d A W) :
     ∀ x, M.MemberSubset x κ → M.mem x A → M.mem x Y := by
   rcases dj_bounded_subsets_compare_l Z it cut.iterable with inc | rev
   · exact fun x xk => inc x (fun i hi => kd i (xk i hi)) xk

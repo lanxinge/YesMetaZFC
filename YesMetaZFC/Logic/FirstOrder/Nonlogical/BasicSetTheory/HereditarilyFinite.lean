@@ -16,9 +16,9 @@ open scoped Symbols
 
 /-! ## 传递闭包 -/
 
-noncomputable def transitive_closure_spec {bound free : SetContext}
+noncomputable defₛ transitive_closure_spec {bound free}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
-  let lower : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let lower : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((source ⊆ₘ candidate) ∧ₘ is_transitive_set_formula candidate) ∧ₘ
     (((source.weakenFree SetSort.set ⊆ₘ lower) ∧ₘ
       is_transitive_set_formula lower) ⟶ₘ
@@ -31,16 +31,16 @@ noncomputable def transitive_closure_definition_instance {bound free : SetContex
 noncomputable def transitive_closure_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (transitive_closure_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 有限层级与 `V_ω` -/
 
 noncomputable def finite_hierarchy_step_body :
     SetOpenFormula [SetSort.set, SetSort.set, SetSort.set] :=
-  let next : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] := .fvar .here
+  let next : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] := vₘ[.here]
   let current : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   next ≐ₘ 𝒫ₘ(current)
 
 noncomputable def finite_hierarchy_step : RecursiveStep where
@@ -59,7 +59,7 @@ noncomputable def finite_universe_spec (universeSet : SetOpenTerm []) : SetOpenF
 noncomputable def finite_universe_definition_axiom : SetSentence :=
   finite_universe_spec Vωₘ
 
-noncomputable def finite_universe_successor_term {bound free : SetContext} : Nat → SetTerm bound free
+noncomputable defₛ finite_universe_successor_term {bound free} : Nat → SetTerm bound free
   | 0 => Vωₘ
   | level + 1 => 𝒫ₘ(finite_universe_successor_term level)
 
@@ -71,16 +71,16 @@ noncomputable abbrev finite_hierarchy_value_term {bound free : SetContext}
 
 noncomputable abbrev natural_membership_order_term : SetOpenTerm [] := εₘ(ωₘ)
 
-noncomputable def natural_membership_order_condition {bound free : SetContext}
+noncomputable defₛ natural_membership_order_condition {bound free}
     (left right : SetTerm bound free) : SetFormula bound free :=
   (left ∈ₘ ωₘ) ∧ₘ ((right ∈ₘ ωₘ) ∧ₘ (left ∈ₘ right))
 
-noncomputable def natural_membership_order_spec {bound free : SetContext}
+noncomputable defₛ natural_membership_order_spec {bound free}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar .here
+    vₘ[.here]
   let relationDeep : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
     @Term.weakenFree signature bound (SetSort.set :: free)
       SetSort.set SetSort.set
@@ -94,7 +94,7 @@ noncomputable def natural_membership_order_spec {bound free : SetContext}
 
 /-! ## 遗传有限集 -/
 
-noncomputable def hereditarily_finite_condition {bound free : SetContext}
+noncomputable defₛ hereditarily_finite_condition {bound free}
     (set : SetTerm bound free) : SetFormula bound free :=
   finiteₘ(tcₘ(set))
 
@@ -105,30 +105,30 @@ noncomputable def hereditarily_finite_definition_instance {bound free : SetConte
 noncomputable def hereditarily_finite_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (hereditarily_finite_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-! ## 有限子集收集 -/
 
-noncomputable def finite_subset_collection_member_condition {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound (SetSort.set :: free) :=
-  let subset : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ finite_subset_collection_member_condition ..
+    (source) : SetFormula bound (SetSort.set :: free) :=
+  let subset : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (subset ∈ₘ 𝒫ₘ(source.weakenFree SetSort.set)) ∧ₘ finiteₘ(subset)
 
-noncomputable def finite_subset_collection_spec {bound free : SetContext}
-    (source candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ finite_subset_collection_spec ..
+    (source candidate) : SetFormula bound free :=
   membership_specification candidate
     (finite_subset_collection_member_condition source)
 
-noncomputable def finite_subset_collection_separation_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ finite_subset_collection_separation_exists ..
+    (source) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (finite_subset_collection_spec
       (source.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
 noncomputable def finite_subset_collection_separation_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_subset_collection_separation_exists
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 noncomputable def finite_subset_collection_definition_instance {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
@@ -138,8 +138,8 @@ noncomputable def finite_subset_collection_definition_instance {bound free : Set
 noncomputable def finite_subset_collection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_subset_collection_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 理论组合 -/
 

@@ -23,7 +23,7 @@ theoremₛ cc_increasing_of_successor_l (hZF : M.Models ZF) {ω P Q} (hω : M.Is
     (hQ : M.IsSetFunctionFromTo I Q ω P)
     (hs : ∀ i j A B, M.SuccessorOf j i → M.PairMember I i A Q → M.PairMember I j B Q → M.MemberSubset A B) :
     Cc_increasing_d I Q := by
-  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ set! (y x) ⟪x ⊆ y⟫ }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Q⟩
   have hφ x y : φ.denote ρ x y ↔ M.MemberSubset x y := readₛ Formula.satisfies_subset_iff _ _ _
   have hm := rel_chain_l I hZF φ ρ hω hQ
@@ -37,8 +37,8 @@ theoremₛ cc_fseq_bound_l (hZF) {ω P Q N} (hω hQ) (hm : Cc_increasing_d I Q) 
     ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B := by
   have merge {j k B C} (hB : M.PairMember I j B Q) (hC : M.PairMember I k C Q) :
       ∃ l D, M.PairMember I l D Q ∧ M.MemberSubset B D ∧ M.MemberSubset C D := by
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare j (hQ.input_mem_of_pairMember hB)
-        k (hQ.input_mem_of_pairMember hC) with he | hjk | hkj
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare j (by chaseₛ)
+        k (by chaseₛ) with he | hjk | hkj
     · have he := hZF.1.eq_of_same_members j k he
       subst k
       have he := hQ.1.2 j C B hC hB
@@ -53,22 +53,22 @@ theoremₛ cc_fseq_bound_l (hZF) {ω P Q N} (hω hQ) (hm : Cc_increasing_d I Q) 
     exact ⟨D, hD⟩
   · intro e he F hf
     obtain_dep ⟨i, _, hi⟩ := hω.1.1
-    obtain_dep ⟨B, _, hB⟩ := hQ.2.2 i hi
+    chaseₛ [hQ] at i as ⟨B, _, hB⟩
     exact_pack ⟨i, B, hB, hf.1, hf.2.1, fun k hk => (he k hk).elim⟩
   · intro m _ ih n hn F hf
-    obtainₛ G, hG := ⟪F ↾ m⟫ using I
+    letₛ G := ⟪F ↾ m⟫ using I
     have hg := hG.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
     obtain_dep ⟨j, B, hB, hgB⟩ := ih G hg
-    obtain_dep ⟨x, hx, hFx⟩ := hf.2.2 m hn.predecessor_mem
+    chaseₛ [hf, hn.predecessor_mem] at m as ⟨x, hx, hFx⟩
     obtain_dep ⟨k, C, hC, hxC⟩ := (hu x).mp hx
     obtain_dep ⟨l, D, hD, hBD, hCD⟩ := merge hB hC
     refine_pack ⟨l, D, hD, hf.1, hf.2.1, fun i hi => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨y, _, hy⟩
     refine ⟨y, ?_, hy⟩
     rcases (hn i).mp hi with hi | hi
-    · exact hBD y (hgB.output_mem_of_pairMember ((hG.2 i y).mpr ⟨hi, hy⟩))
+    · balance [hBD]
     · have he := hZF.1.eq_of_same_members i m hi
-      chaseₛ [hf.1]
+      balance via [hf.1]
 
 end ZF
 end YesMetaZFC.SetTheory

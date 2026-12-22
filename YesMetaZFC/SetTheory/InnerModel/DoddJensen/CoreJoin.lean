@@ -31,7 +31,7 @@ theoremₛ la_target_unions_l (hw : M.IsOmega ω) (oi : M.IsOrdinal i) (tr : M.T
   let a : N.Domain := ⟨A, hA⟩
   let j : N.Domain := ⟨i, la_ordinal_l S K₀ tr oi⟩
   obtain_dep ⟨w, ho, _⟩ := KPi.exists_omega_l (ZF.models_kpi_l z)
-  have eq := KP.kp_omega_image_eq_l l k e ei full ho hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [k, ei]
   subst ω
   have inside (s : N.Domain) (sa : N.mem s a) : Dj_mouse_code_d l w s :=
     ((la_inner_l Z tr).dj_mouse_l z Z ho hw).mpr (fam (e s) sa)
@@ -50,7 +50,7 @@ theoremₛ la_target_unions_l (hw : M.IsOmega ω) (oi : M.IsOrdinal i) (tr : M.T
   · rintro ⟨s, Y, V, sa, h, xy⟩
     obtain_dep ⟨u, y, v, ua, t, rfl, _⟩ := pull s Y V sa h
     obtain_dep ⟨z, zy, rfl⟩ := (full y x).mp xy
-    exact (left z).mpr ⟨u, y, v, ua, t, zy⟩
+    balance via []
   · intro xw
     obtain_dep ⟨u, uw, rfl⟩ := (full W x).mp xw
     obtain_dep ⟨s, y, v, sa, h, uv⟩ := (right u).mp uw
@@ -58,7 +58,7 @@ theoremₛ la_target_unions_l (hw : M.IsOmega ω) (oi : M.IsOrdinal i) (tr : M.T
   · rintro ⟨s, Y, V, sa, h, xv⟩
     obtain_dep ⟨u, y, v, ua, t, _, rfl⟩ := pull s Y V sa h
     obtain_dep ⟨z, zv, rfl⟩ := (full v x).mp xv
-    exact (right z).mpr ⟨u, y, v, ua, t, zv⟩
+    balance via []
 
 end Relative
 
@@ -89,26 +89,26 @@ theoremₛ dj_family_join_l (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
     intro x
     refine (left x).trans ⟨?_, ?_⟩
     · rintro ⟨s, X, U, sa, t, xx⟩
-      exact (hit s X U sa t).1 x xx
+      balance [hit]
     · intro xy
       obtain_dep ⟨s, a, X, U, sa, ma, lx, cu, xx⟩ := pre x xy
       obtain_dep ⟨_, X', U', lx', _, _, _, _, t'⟩ := ma.level_l z
       obtain rfl := ja_value_unique_l K₀ lx lx'
-      exact ⟨s, X, U', sa, t', xx⟩
+      balance via []
   subst B
   have pc : Ra_cut_d F Y P := by
     refine ⟨?_, ?_⟩
     · intro x xp
       obtain_dep ⟨s, X, U, sa, t, xu⟩ := (right x).mp xp
       obtain ⟨sub, c⟩ := hit s X U sa t
-      exact ⟨sub x (c.1 x xu).1, (c.1 x xu).2⟩
+      balance [c.1]
     · intro x xy xf
       obtain_dep ⟨s, X, U, sa, t, xx⟩ := (left x).mp xy
       exact (right x).mpr ⟨s, X, U, sa, t, (hit s X U sa t).2.2 x xx xf⟩
   obtain rfl := ra_cut_unique_l z.1 cut pc
   obtain_dep ⟨t, code⟩ := pc_triple_exists_l k κ Y W
   have ks := Relative.la_ordinal_l S K₀ tc.1 st.2.1.isCardinal.1
-  have ts := Relative.la_closed_l S K₀ .triple ks bs ps (rd_triple_value_l z.1 code)
+  haveₛ ts := Relative.la_closed_l via [K₀, rd_triple_value_l z.1 code]
   refine ⟨κ, F, b, Y, W, t, dk, st, ob, ly, cut, it, code, ⟨S, tc, ts⟩, fun s sa => ?_⟩
   obtain_dep ⟨a, ma, ab⟩ := total s sa
   balance [ma.recover_l z] via [Dj_mouse_construct_d.coordinates_l z code]

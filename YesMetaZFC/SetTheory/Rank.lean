@@ -28,15 +28,15 @@ namespace ZF
 /-- 内部集合秩实际存在，不要求模型成员关系在外部良基。 -/
 theoremₛ rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x = y⟫ }
   have hφ y : φ.denote ρ y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain_dep ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
   have hyx := (hφ y).mp ((hS y).mp hy).2
   subst y
   obtain_dep ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
   refine ⟨α, W, hW, hxW, fun β U hU hxU => ?_⟩
-  obtainₛ δ, hδ := ⟪succₛ(β)⟫
-  obtain ⟨Z, hZ⟩ := v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hU) hδ)
+  letₛ δ := ⟪succₛ(β)⟫
+  obtainₛ Z from v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hU) hδ)
   have hγδ := hMin δ ⟨Z, hZ, x, (v_unfold_l I hZF hZ x).mpr ⟨β, U, hδ.predecessor_mem, hU, hxU⟩, (hφ x).mpr rfl⟩
   rcases (hδ α).mp (hγδ α hαγ) with hαβ | hαβ
   · exact (v_ordinal_l I hU).transitive.memberSubset hαβ

@@ -24,7 +24,7 @@ set_predicate Step_dec_d[M] / step_dec_m (B R z C S F D) in M :=
 theoremₛ step_dec_exists_l (hZF : M.Models ZF) (B R z C S F : M.Domain) :
     ∃ D, Step_dec_d M B R z C S F D := by
   obtain_dep ⟨n, φ, ρ, hφ⟩ := defined_decide_l M hZF.1 (step_hits_defined_l M hZF.1 B R z F) C S C
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ C
+  obtainₛ D from ZF.separation_exists_d hZF φ ρ C
   exact ⟨D, fun x hx => ((hD x).mp hx).1, fun x hx => (hD x).trans ((and_iff_right hx).trans (hφ x))⟩
 
 theoremₛ step_dec_dense_l {B R z C S F D} (L : Cond_order_d M C S C) (hC : ¬ M.mem C C)
@@ -34,7 +34,7 @@ theoremₛ step_dec_dense_l {B R z C S F D} (L : Cond_order_d M C S C) (hC : ¬ 
     fun x hx hn => ?_⟩
   by_cases he : ∃ y, Below_d M C S C y x ∧ Step_hits_d M B R z F y
   · obtain_dep ⟨y, hy, hh⟩ := he
-    exact ⟨y, hy, (hD.2 y hy.1).mpr (Or.inl hh)⟩
+    balance [hD.2, hy.1]
   · exact ⟨x, below_refl_l L hx hn, (hD.2 x hx).mpr (Or.inr (fun y hy hh => he ⟨y, hy, hh⟩))⟩
 
 variable (hZFC : M.Models ZFC)
@@ -103,16 +103,15 @@ theoremₛ selem_step_dec_l {d N K B R z b A T W C S F}
     ⟨S, hSub.subset S hS⟩).push ⟨F, hSub.subset F hF⟩
   let η : Env Y 6 := (((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env Y 1).push
     ⟨R, hR⟩).push ⟨z, hz⟩).push ⟨C, hC⟩).push ⟨S, hS⟩).push ⟨F, hF⟩
-  let φ : UnarySchema 6 := { code := closedₛ step_dec_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 6 := { code := closedₛ set! (D F S C z R B) ⟪⌜step_dec_m⌝ₚ(B, R, z, C, S, F, D)⟫ }
   have hφ (D : X.Domain) : φ.denote ρ D ↔ Step_dec_d M B R z C S F D.val := by
     apply (UnarySchema.read_open _ _ ρ D).trans
     exact (step_dec_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _ _ _).trans
       (smem_step_dec_l hZFC hω hχ hωχ hH hSub.source hJ _ _ _ _ _ _ D hn
         (fun x hx p s hxp => ⟨W, ((two_step_mem_l h hxp).mp hx).1, h.closed⟩))
-  obtain_dep ⟨D, hD⟩ := step_dec_exists_l hZF B R z C S F
+  obtainₛ D from step_dec_exists_l hZF B R z C S F
   have hDH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (hSub.subset C hC) D hD.1
-  obtain_dep ⟨D', hD'⟩ := selem_witness_l I hZF hω hSub he φ ρ η
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+  obtainₛ D' from selem_witness_l I hZF hω hSub he φ ρ η (by rowₛ)
     ⟨⟨D, hDH⟩, (hφ _).mpr hD⟩
   exact ⟨D'.val, D'.property, (hφ _).mp hD'⟩
 
@@ -142,10 +141,8 @@ theoremₛ two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond
       Below_d M C S C j r ∧ Entry_d M j x S := by
   let ρ : Env M 5 := ((((⟨fun _ => C, fun _ => C⟩ : Env M 1).push S).push N).push D).push r
   let φ : UnarySchema 5 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
-      (.conj (.mem (.bound 2) (.bound 6))
-      (.conj (below_m (.bound 8) (.bound 7) (.bound 8) (.bound 1) (.bound 4))
-      (.conj (entry_m (.bound 1) (.bound 2) (.bound 7)) (kpair_m (.bound 1) (.bound 3) .newest))))))) }
+    code := closedₛ set! (a p z u v w) ⟪∃ t s b, t ∈ z ∧ t ∈ u ∧ ⌜below_m⌝ₚ(w, v, w, s, p) ∧
+      ⌜entry_m⌝ₚ(s, t, v) ∧ ⌜kpair_m⌝ₚ(s, a, b)⟫ }
   have hφ a : φ.denote ρ a ↔ ∃ x j u, M.mem x D ∧ M.mem x N ∧
       Below_d M C S C j r ∧ Entry_d M j x S ∧ KPair_d M j a u := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -153,7 +150,7 @@ theoremₛ two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond
     rfl
   obtain_dep ⟨a, ha, x, j, u, hxD, hxN, hjr, hjx, hja⟩ := generic_pick_l hZF hU ⟨5, φ, ρ, hφ⟩ hp (by
     intro d hd
-    obtain_dep ⟨y, hyd, hyr⟩ := two_step_lift_l O hZF h L hT hr.1 hrp hd
+    obtain_dep ⟨y, hyd, hyr⟩ := fillₛ two_step_lift_l via [hr.1]
     obtain_dep ⟨x, hxD, hxN, j, hjy, hjx⟩ := hm.2.2 D hDN hD y (below_trans_l L hm.1 hyr hr)
     obtain_dep ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjy.1
     have had := ((two_step_le_l h hjy.1 hyr.1 hja hyd).mp hjy.2.2).1
@@ -170,13 +167,13 @@ theoremₛ two_step_hits_possible_l (h L)
   obtain_dep ⟨a, hs⟩ := name_value_l (R := R) (z := z) (U := U) hsN
   let ρ := stage_env_l M A T F s
   let η := stage_env_l E Q V Y a
-  let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) .newest
+  let φ := set! (s F D Q) ⟪⌜stage_dense_m⌝ₚ(Q, D, F, s)⟫
   have hφ : φ.FreeClosed := by balance [stage_dense_m_freeClosed, Eq.refl]
   have hρ : Env_val_d hZF ρ η := by
     intro t
     cases t with
     | free _ => exact hA
-    | bound i => exact Fin.cases hs (Fin.cases hF (Fin.cases hT (fun _ => hA))) i
+    | bound i => revert i; rowₛ
   have hd : Stage_dense_d E Q V Y a := by
     intro t ht
     have htne : t ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ht.1)

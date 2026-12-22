@@ -69,7 +69,7 @@ private theoremₛ quote_hilbert_open_bound_last_of_shape
     simpa [List.length_append, finite_numeral_term] using
       quote_hilbert_code_at_expression formula
   have hTargetAt := quote_hilbert_code_at_expression
-    (Formula.instantiateLastBound prefixContext replacement formula)
+    (fillₛ Formula.instantiateLastBound .. replacement formula)
   apply syntax_transform_intro .formula .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
   · balance [quote_hilbert_code_mem_expression]
@@ -106,13 +106,7 @@ private theoremₛ quote_hilbert_neg_open_bound_last
   refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound,
     Formula.substitute, Formula.substituteMapped] using!
-    formula_transform_negation_shape
-      .openBound (numₘ(0)) (quote_term replacement : SetOpenTerm [])
-      (numₘ(prefixContext.length))
-      (quote_hilbert body : SetOpenTerm [])
-      (quote_hilbert
-        (Formula.instantiateLastBound prefixContext replacement body) :
-        SetOpenTerm []) hBody
+    (fillₛ formula_transform_negation_shape via [])
 
 private theoremₛ quote_hilbert_imp_open_bound_last
     {σ} [QuotationNumbering σ]
@@ -158,10 +152,10 @@ private theoremₛ quote_hilbert_imp_open_bound_last
       (quote_hilbert left : SetOpenTerm [])
       (quote_hilbert right : SetOpenTerm [])
       (quote_hilbert
-        (Formula.instantiateLastBound prefixContext replacement left) :
+        (fillₛ Formula.instantiateLastBound .. replacement left) :
         SetOpenTerm [])
       (quote_hilbert
-        (Formula.instantiateLastBound prefixContext replacement right) :
+        (fillₛ Formula.instantiateLastBound .. replacement right) :
         SetOpenTerm []) hLeft hRight
 
 private theoremₛ quote_hilbert_all_open_bound_last
@@ -195,15 +189,7 @@ private theoremₛ quote_hilbert_all_open_bound_last
   refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound_forallE,
     List.length_cons, finite_numeral_term] using
-    formula_transform_universal_preserve_shape
-      .openBound (Or.inr (Or.inr (Or.inl rfl)))
-      (numₘ(0)) (quote_term replacement : SetOpenTerm [])
-      (numₘ(prefixContext.length))
-      (quote_hilbert body : SetOpenTerm [])
-      (quote_hilbert
-        (Formula.instantiateLastBound
-          (quantified :: prefixContext) replacement body) :
-        SetOpenTerm []) hBody
+    (fillₛ formula_transform_universal_preserve_shape via [Or.inr (Or.inr (Or.inl rfl))])
 
 private theoremₛ quote_hilbert_relation_open_bound_last
     {σ} [QuotationNumbering σ]
@@ -258,8 +244,7 @@ private theoremₛ quote_hilbert_relation_open_bound_last
                         mem_codeₘ(
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
-                    rw [quote_relation_membership_eq
-                      relation arguments hKind]
+                    rw [(fillₛ quote_relation_membership_eq via [arguments])]
                     balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
@@ -301,7 +286,7 @@ private theoremₛ quote_hilbert_relation_open_bound_last
   | predicate =>
       haveₛ hSourceQuote := quote_relation_predicate_eq via [arguments]
       haveₛ hTargetQuote := quote_relation_predicate_eq via
-        [Arguments.instantiateLastBound prefixContext replacement arguments]
+        [(fillₛ Arguments.instantiateLastBound .. replacement arguments)]
       refine_balance [quote_hilbert_open_bound_last_of_shape]
       change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         syntax_transform_shape_condition
@@ -356,10 +341,10 @@ private theoremₛ quote_hilbert_equality_open_bound_last
       (quote_term left : SetOpenTerm [])
       (quote_term right : SetOpenTerm [])
       (quote_term
-        (Term.instantiateLastBound prefixContext replacement left) :
+        (fillₛ Term.instantiateLastBound .. replacement left) :
         SetOpenTerm [])
       (quote_term
-        (Term.instantiateLastBound prefixContext replacement right) :
+        (fillₛ Term.instantiateLastBound .. replacement right) :
         SetOpenTerm [])
       (quote_term_open_bound_last replacement left)
       (quote_term_open_bound_last replacement right)

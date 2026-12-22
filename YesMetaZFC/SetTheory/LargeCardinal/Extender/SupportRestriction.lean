@@ -31,7 +31,7 @@ include hw ob lv agree oa lx base raw col
 theoremₛ Ew_raw_d.restriction_l (low : Ew_raw_d ω d ζ V F G₀ R') :
     ∃ U L, Wc_map_d G₀ R' U L ∧ ∀ p x, Rd_entry_d p x L ↔ M.mem p G₀ ∧ Rd_entry_d p x J := by
   have dx := agree.sub _ agree.index
-  have src := ja_generated_source_l Z hw oa lx dx
+  haveₛ src := ja_generated_source_l via []
   have sub : M.MemberSubset G₀ G := fun p h =>
     (raw.node p).mpr (((low.node p).mp h).enlarge_l agree.sub agree.sub)
   obtainₛ L,res := ⟪J ↾ G₀⟫ using I
@@ -48,7 +48,7 @@ theoremₛ Ew_raw_d.restriction_l (low : Ew_raw_d ω d ζ V F G₀ R') :
       obtain_dep ⟨r,rg,rp,ry⟩ := ((col.graph_l.2 p x a).2.2 y).mp yx
       have nr := (raw.node r).mp rg
       have cmp := ((raw.edge r p).mp rp).2.2
-      obtain_dep ⟨q,nq,eq⟩ := nr.below_l Z hw ob lv agree src base ((low.node p).mp pg) cmp
+      obtain_dep ⟨q,nq,eq⟩ := fillₛ nr.below_l via [(low.node p).mp pg]
       have qg := (low.node _).mpr nq
       obtain_dep ⟨z,_,qz⟩ := col.function.2.1 q (sub _ qg)
       obtain rfl := (raw.equal_l Z hw oa lx dx base col ry qz).mpr eq
@@ -67,8 +67,8 @@ theoremₛ Ew_raw_d.low_l (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ 
     (old : Ew_source_d k ω d ζ V F) (trace : Eg_trace_d ω d ζ V π F)
     (np : Ew_node_d ω d ζ V p) : Rd_entry_d p x J ↔ Eg_denote_d ω V π d ζ V p x := by
   obtain_dep ⟨G₀,R',low⟩ := ew_raw_l Z hw d ζ V F
-  obtain_dep ⟨U,L,r,res⟩ := raw.restriction_l Z hw ob lv agree oa lx base col low
-  obtain_dep ⟨T,H,_,h,read⟩ := low.interpret_l Z hw ob lv map dz agree.small old trace
+  obtain_dep ⟨U,L,r,res⟩ := fillₛ raw.restriction_l via []
+  obtain_dep ⟨T,H,_,h,read⟩ := fillₛ low.interpret_l via [agree.small]
   obtain rfl := r.graph_unique_l Z h
   exact ((res p x).trans (and_iff_right ((low.node p).mpr np))).symm.trans (read p x)
 

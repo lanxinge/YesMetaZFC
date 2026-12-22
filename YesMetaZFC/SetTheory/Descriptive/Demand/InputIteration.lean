@@ -59,20 +59,20 @@ theoremₛ gi_exists_l {ω A X D K r a f} (hw : M.IsOmega ω)
     obtain_dep ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
     obtain_dep ⟨x,hx,inp⟩ := input i
     obtain_dep ⟨p,px⟩ := (I).total s x
-    obtain_dep ⟨t,_,ht⟩ := fn.2.1 p ((prod p).mpr ⟨s,hs,x,hx,px⟩)
+    chaseₛ [fn, ((prod p).mpr ⟨s,hs,x,hx,px⟩)] at p as ⟨t,_,ht⟩
     refine ⟨t, (fn.bound_l ht).2, ⟨i,s,x,p,pair,inp,px,ht⟩, ?_⟩
     intro u hu
     obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := inp.unique_l hZF ff inp'
     have pq := (I).unique px (xy.symm ▸ py)
-    exact fk.1.2 p t u ht (pq.symm ▸ hu)
-  obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
+    balance [fk.1.2]
+  obtain_dep ⟨H,hf,hz,steps⟩ := fillₛ ZF.indexed_iteration_l via []
   refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
   obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
   obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
-  exact ⟨x,p,inp,px,pt⟩
+  balance via []
 
 theoremₛ Gi_d.agree_l {ω X K r a f g H G n} (hw)
     (kf : M.IsSetFunction I K) (ff) (h : Gi_d hZF b ω X K r a f H)
@@ -86,18 +86,18 @@ theoremₛ Gi_d.agree_l {ω X K r a f g H G n} (hw)
     · obtainₛ B, bs := ⟪i ∈ ω |
         (i ∈ n ∨ i = n) → ∀ s t, rd_entry0_sat_l(i, s, H) → rd_entry0_sat_l(i, t, G) → s = t⟫
       exact ⟨B,bs⟩
-    · chaseₛ [hf.1, h.2, gf.1, g'.2]
+    · balance via [hf.1, h.2, gf.1, g'.2]
     · intro i hi ih j succ bound s t hs ht
       have hin : M.mem i n := bound.elim (fun hj => (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive j hj i succ.predecessor_mem)
         (fun eq => eq ▸ succ.predecessor_mem)
-      obtain_dep ⟨u,_,hu⟩ := h.1.2.1 i hi
-      obtain_dep ⟨v,_,hv⟩ := g'.1.2.1 i hi
+      chaseₛ [h.1] at i as ⟨u,_,hu⟩
+      chaseₛ [g'.1] at i as ⟨v,_,hv⟩
       obtain_dep ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
       obtain_dep ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
       have xy := inp.unique_l hZF ff ((same i hin y).mpr inp')
       have pq := (I).unique pair ((ih (Or.inl hin) u v hu hv).symm ▸ xy.symm ▸ pair')
-      exact kf.2 p s t pt (pq.symm ▸ qt)
-  exact all n hn (Or.inr rfl)
+      balance [kf.2]
+  balance [all]
 
 theoremₛ Gi_d.prefix_l {ω X K r a f g H G n} (hw kf ff h g' hn) (cut : M.IsRestrictionOf I g f n) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by

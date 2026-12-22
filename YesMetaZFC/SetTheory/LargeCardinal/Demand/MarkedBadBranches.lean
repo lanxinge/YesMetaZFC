@@ -60,7 +60,7 @@ private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domai
       ord.transitive i id n (eq ▸ ni),id,old.order,cut.models,cut.maps⟩
   have total (n : M.Domain) (nw : M.mem n ω) :
       ∃ i d S A J, Td_copy_letter_d L' h n i d S A J ∧ M.mem n d := by
-    obtain_dep ⟨u,_,nu⟩ := fh.2.2 n nw
+    chaseₛ [fh] at n as ⟨u,_,nu⟩
     balance via [read nu]
   have exactness {n i d S A J : M.Domain} (row : Td_copy_letter_d L' h n i d S A J) :
       M.mem i d ∧ (∀ j k, M.mem k d → (Rd_entry_d j k T ↔ Rd_entry_d j k S)) ∧
@@ -102,7 +102,7 @@ private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domai
   · rintro ⟨n,i,d,S,A,J,row,ki⟩
     obtain_dep ⟨id,old,_⟩ := exactness row
     obtain_dep ⟨u,p,_,_,_,_,_,nu,ui,_⟩ := row
-    exact (trace.closure k).mpr ⟨n,u,p,i,nu,ui,(old k i id).mpr ki⟩
+    balance [trace.closure]
 
 private theoremₛ Td_copy_union_d.unique_l (e : Extensional M) {L h T Q G B T' Q' G' B' : M.Domain}
     (a : Td_copy_union_d L h T Q G B) (b : Td_copy_union_d L h T' Q' G' B') :
@@ -127,7 +127,7 @@ theoremₛ td_bad_mark_set_l {ω L'} {μ}
   have mem h := (sep h).trans (and_congr (hA h) Iff.rfl)
   refine ⟨D,⟨fun h hh => ⟨((mem h).mp hh).1,((mem h).mp hh).2.1⟩,?_⟩⟩
   intro h f B T Q G E H Q' G' fh path trace work diagram
-  have data := td_copy_union_read_l Z hw tree fh path lf trace work diagram
+  haveₛ data := td_copy_union_read_l via []
   constructor
   · intro hd
     obtain_dep ⟨_,_,T₀,Q₀,G₀,B₀,d,bad⟩ := (mem h).mp hd
@@ -157,15 +157,15 @@ theoremₛ Td_bad_marks_d.descents_l (CM : M.Models ZFC)
     ∃ A' F θ, Td_bad_descents_d Z ω L' D A' F θ μ := by
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   let ρ : Env M 1 := ⟨fun _ => L',fun _ => L'⟩
-  let ψ : BinarySchema 1 := { code := closedₛ td_mark_descent_m (.bound 2) (.bound 1) .newest }
+  let ψ : BinarySchema 1 := { code := closedₛ set! (a h L) ⟪⌜td_mark_descent_m⌝ₚ(L, h, a)⟫ }
   have sat h a : ψ.denote ρ h a ↔ Td_mark_descent_d L' h a := readₛ td_mark_descent_sat_l Z ..
   have total h (hh : M.mem h D) : ∃ a, ψ.denote ρ h a := by
     obtain_dep ⟨fh,path⟩ := bad.path h hh
-    obtain_dep ⟨f,B,U,H,Q',G',tree,levels,tr,hist,root,cut⟩ := p.marked_run_l Z CM work empty fh path
-    have no := (bad.bad fh path tr cut hist.diagram).mp hh
-    obtain_dep ⟨_,_,_,descent,_,_⟩ := hist.rank_descents_l Z CM tree root levels empty reg wη rank
+    obtain_dep ⟨f,B,U,H,Q',G',tree,levels,tr,hist,root,cut⟩ := fillₛ p.marked_run_l via []
+    have no := (fillₛ bad.bad via [hist.diagram]).mp hh
+    obtain_dep ⟨_,_,_,descent,_,_⟩ := fillₛ hist.rank_descents_l via []
     obtain_dep ⟨S,A₀,F,θ,which,fn,_,rows⟩ := descent
-    obtain_dep ⟨a,_,ba⟩ := fn.2.2 B ((which B).mpr ⟨tr.branch,no⟩)
+    chaseₛ [fn, ((which B).mpr ⟨tr.branch,no⟩)] at B as ⟨a,_,ba⟩
     exact ⟨a,(sat h a).mpr ⟨U 0,Q',G',B,td_copy_union_read_l Z hw (p.time ▸ p.tree) fh path lf tr cut hist.diagram,(rows B a ba).1⟩⟩
   obtain_dep ⟨A',F,fn,select⟩ := ZFC.collect_choice_l I CM ψ ρ D total
   obtain_dep ⟨θ,V',rV,aV⟩ := ZF.v_cover_l I Z A'
@@ -175,7 +175,7 @@ theoremₛ Td_bad_marks_d.descents_l (CM : M.Models ZFC)
   obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := data.unique_l Z.1
     (td_copy_union_read_l Z hw (p.time ▸ p.tree) fh path lf trace cut diagram)
   have tr := v_transitive_l I rV
-  have aV' := tr A' aV a (fn.output_mem_of_pairMember ha)
+  have aV' := tr A' aV a (by chaseₛ)
   exact ⟨desc,fun i x ix => ZF.v_ordinal_height_l Z rV (desc.2.1 i x ix).1 (rd_entry_transitive_l tr aV' ix).2⟩
 
 /-- 给坏标记枝图取实际自然数子集编号。所有有限纤维使用同一份编号。 -/
@@ -217,25 +217,25 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   obtainₛ K, pk := ⟪D × ω⟫ using I
   let ρ : Env M 3 := ⟨fun i => [o,F,L'].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := { code := closedₛ td_mark_root_test_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ set! (a p o F L) ⟪⌜td_mark_root_test_m⌝ₚ(L, F, o, p, a)⟫ }
   have sat u a : φ.denote ρ u a ↔ Td_mark_root_test_d L' F o u a := readₛ td_mark_root_test_sat_l Z Z ..
   obtain_dep ⟨H,hH,test⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := K) (Y := η) (by
     intro u hu
     obtain_dep ⟨h,hh,i,iw,pair⟩ := (pk u).mp hu
     obtain_dep ⟨fh,path⟩ := bad.path h hh
-    obtain_dep ⟨f,B,U,H,Q',G',tree,levels,tr,hist,root,cut⟩ := p.marked_run_l Z CM work empty fh path
+    obtain_dep ⟨f,B,U,H,Q',G',tree,levels,tr,hist,root,cut⟩ := fillₛ p.marked_run_l via []
     have data := td_copy_union_read_l Z hw (p.time ▸ p.tree) fh path lf tr cut hist.diagram
-    obtain_dep ⟨b,_,hb⟩ := d.function.2.2 h hh
+    chaseₛ [d.function] at h as ⟨b,_,hb⟩
     by_cases hx : ∃ x, Rd_entry_d i x b
     · obtain_dep ⟨x,ix⟩ := hx
       have desc := (d.read hb fh path tr cut hist.diagram).1
       obtain_dep ⟨ox,j,Y,S,ij,code,xY⟩ := desc.2.1 i x ix
-      obtain_dep ⟨_,_,_,_,cofinal,_⟩ := hist.rank_descents_l Z CM tree root levels empty reg wη rank
+      obtain_dep ⟨_,_,_,_,cofinal,_⟩ := fillₛ hist.rank_descents_l via []
       obtain_dep ⟨_,_,oz,row⟩ := hist.row_l Z root
       obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := row
-      obtain_dep ⟨g,hg⟩ := hist.diagram.map_l Z (hist.diagram.order.root_l Z empty i iw)
+      obtainₛ g from hist.diagram.map_l Z (hist.diagram.order.root_l Z empty i iw)
       obtain_dep ⟨a,aW,oa,t,at₀,xt⟩ := cofinal o i g hg z j W R Y S oz ij mW.1.1 code x xY ox
-      have aη := ZF.v_ordinal_height_l Z rank oa aW
+      haveₛ aη := ZF.v_ordinal_height_l via []
       obtain_dep ⟨S',fn⟩ := desc.1
       have bf := (fn0_function_l (ZF.modelsKP Z) fn).1
       exact ⟨a,aη,(sat u a).mpr ⟨h,i,b,U 0,Q',G',B,pair,hb,data,
@@ -251,11 +251,11 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   have sub : M.MemberSubset R η := fun a ha => by
     balance [hH.output_mem_of_pairMember] via [(rR a).mp ha]
   have hHR : M.IsSetFunctionFromTo I H K R := ⟨hH.1,hH.2.1,fun i hi => by
-    obtain_dep ⟨a,_,ia⟩ := hH.2.2 i hi
+    chaseₛ [hH] at i as ⟨a,_,ia⟩
     exact ⟨a,(rR a).mpr ⟨i,ia⟩,ia⟩⟩
   obtain ⟨j,ji⟩ := ZFC.surjection_bound_l I CM hHR (fun a ha => by
     obtain_dep ⟨i,ia⟩ := (rR a).mp ha
-    exact ⟨i,hH.input_mem_of_pairMember ia,ia⟩)
+    chaseₛ)
   obtain_dep ⟨l,li⟩ := kν
   obtain_dep ⟨β,βη,upper⟩ :=
     (ZF.small_subset_bounded_l I Z reg sub νη (ZF.exists_compositionInjection Z I ji li)).exists_bound
@@ -265,12 +265,12 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   refine ⟨γ,γη,⟨oγ,?_⟩⟩
   intro h f B T Q G E Λ J Q' G' a i x ha ix fh path trace cut hh root
   have diagram := hh.diagram
-  have desc := (d.read ha fh path trace cut diagram).1
+  have desc := (fillₛ d.read via []).1
   obtain_dep ⟨_,c,Y,S,ic,code,_⟩ := desc.2.1 i x ix
   have iw := (diagram.model_domain i).mpr ⟨c,ic⟩
   obtain_dep ⟨u,pu⟩ := (I).total h i
-  have uK := (pk u).mpr ⟨h,d.function.input_mem_of_pairMember ha,i,iw,pu⟩
-  obtain_dep ⟨r,rη,ur⟩ := hH.2.2 u uK
+  have uK := (pk u).mpr ⟨h,by chaseₛ [d.function] ,i,iw,pu⟩
+  chaseₛ [hH] at u as ⟨r,rη,ur⟩
   obtain_dep ⟨h',i',a',T₀,Q₀,G₀,B₀,pu',ha',data,read⟩ := (sat u r).mp (test u r ur)
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu pu'
   obtain rfl := d.function.1.2 h a a' ha ha'
@@ -281,8 +281,8 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   -- 沿同一个实际根边把局部序数界抬到 γ。
   obtain_dep ⟨_, _, oz, _, _, R, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hh.row_l Z root
   obtain_dep ⟨_, _, _, _, v, V₀, _, _, _, iv, _, _, S₀, _, _, _, _, _, mV, _, source, _, _, _, _⟩ := hh.at_l Z iw
-  have map := diagram.elementary o i g z W R v V₀ S₀ hg oz iv mW.1 mV.1
-  obtain_dep ⟨t,_,γt⟩ := map.1.1.2.2 γ γW
+  haveₛ map := diagram.elementary via [mW.1, mV.1]
+  chaseₛ [map.1] at γ as ⟨t,_,γt⟩
   have ot := map.ordinal_l Z hw (v_transitive_l I rank) source.source.transitive mW mV γt oγ
   have st := (Smap_d.member_l I Z hw mW mV map rs γt).mp rγ
   exact_pack ⟨g,t,hg,γt,ot,ot.transitive s st x xs⟩

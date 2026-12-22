@@ -43,9 +43,9 @@ theoremₛ td_image_absolute_l {ω η C}
   obtain_dep ⟨W,rankW,hDW⟩ := queryRank
   have rankW := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp rankW
   simp only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] at rankW hDW
-  have lo := (loc.ordinals_l (ZF.modelsKP hZF) source.transitive source.code).2
+  have lo := (fillₛ loc.ordinals_l .. source.transitive source.code).2
   obtain_dep ⟨V,rv⟩ := ZF.v_exists_l I hZF lo
-  have hVC := ZF.v_mem_l I hZF rv rankC (ZF.v_ordinal_height_l hZF rankC lo L.property)
+  haveₛ hVC := ZF.v_mem_l via [hZF, ZF.v_ordinal_height_l hZF rankC lo L.property]
   have eq := vr_agree_l hZF fs.transitive W.property rv (fs.transitive V hVC) rankW
   have fullW : V_d I L.val W.val := by rw [eq]; exact rv
   obtain_dep ⟨A,H,_,_,names,seq,product⟩ :=
@@ -76,7 +76,7 @@ theoremₛ td_round_image_l ..
         (fun i => (ρ.bound ⟨55+i.val,by omega⟩).val) L W X K R F c d Y T j κ' U' E' u' := by
   obtain_dep ⟨seed,data⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  have regular := ti_woodin_regular_l (ZF.modelsKP hZF) rankC limitC fs nc _ (.bound 2) seed.2.2.1
+  haveₛ regular := ti_woodin_regular_l .. rankC limitC fs nc _ (.bound 2) seed.2.2.1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at data
   obtain_dep ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := data
   have language := language

@@ -37,8 +37,8 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
   have ⟨_,Ks,Kc⟩ := gh_family_code_l K (gh_sg_realizes_closed_l hw cM hM hA hR cK).1
   let MP := ZF.modelsKP (ZFC.models_zf_l MZ)
   let KP₁ := ZF.modelsKP (ZFC.models_zf_l KZ)
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
-  obtainₛ κ, hκ := ⟪ωₛ[K.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
+  letₛ κ := ⟪ωₛ[K.native_l]⟫
   obtain_dep ⟨f,pe,hf⟩ := map.project_l I B.zf hw M.spec K.spec
   have fm (x y : M.native_l.Domain) : M.native_l.mem x y ↔ K.native_l.mem (f x) (f y) :=
     map.relation_l I B.zf hw M.spec K.spec (hf x) (hf y)
@@ -50,7 +50,7 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
     constructor
     · intro p
       have hx := map.1.1.input_mem_of_pairMember p
-      have hy := cover ⟨y,map.1.1.output_mem_of_pairMember p⟩
+      have hy := cover ⟨y,by chaseₛ⟩
       exact ⟨hx,hy,(row x y hx hy).mp p⟩
     · exact fun ⟨hx,hy,p⟩ => (row x y hx hy).mpr p
   let V := B.inside_l M cM ω hω
@@ -63,7 +63,7 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
       exact (gh_trace_at_l KZ.1 ((gh_pe_num_l pe n).mp nt)).trans
         ((fm t x).symm.trans ((gh_trace_at_l MZ.1 nt).symm.trans (hx n)))
     · rintro ⟨x,hx⟩
-      obtain_dep ⟨b,hb⟩ := eo ⟨x.val,cover x⟩
+      obtainₛ b from eo ⟨x.val,cover x⟩
       obtainₛ s, hs := ⟪u ∈ V.omega |
         ∃ y ∈ ⌜A.carrier⌝ₛ, ⟨u, y⟩[_] ∈ J ∧ ⟨y, ⌜b.val⌝ₛ⟩[_] ∈ R⟫ via V.zf using V.pair_l
       have pull (u : A.native_l.Domain) : (∃ y, V.model.mem y A.carrier ∧
@@ -79,7 +79,7 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
           rw [eq,← bx]
           exact (rV y b y.property b.property).mp ry
         · intro hx
-          obtain_dep ⟨y,hy⟩ := eo ⟨(f (e u)).val,cover (f (e u))⟩
+          obtainₛ y from eo ⟨(f (e u)).val,cover (f (e u))⟩
           have eq : (e y).val = (f (e u)).val := congrArg (fun p : M.native_l.Domain => p.val) hy
           change B.model.PairMember I (f (e u)).val x.val K.rel at hx
           exact ⟨y.val,y.property,(jV u y u.property y.property).mpr (eq.symm ▸ hf (e u)),
@@ -97,8 +97,8 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
       exact (gh_trace_at_l MZ.1 nV).trans ((hs u.val).trans
         ((and_iff_right (num_mem_l V.zf.1 hω nV)).trans ((pull u).trans
           ((gh_trace_at_l KZ.1 nK).symm.trans (hx n)))))
-  obtain_dep ⟨m,hm⟩ := Mc
-  obtain_dep ⟨k,hk⟩ := Kc
+  obtainₛ m from Mc
+  obtainₛ k from Kc
   let a₀ : M.native_l.Domain := ⟨a,ha⟩
   have agree := GhTruth.gh_pe_point_l MZ.1 KZ.1 pe a₀
   obtain_dep ⟨g,⟨gi,go⟩,gm,ga⟩ := gh_pointed_iso_l KP₁ MP hκ hω Ks Ms

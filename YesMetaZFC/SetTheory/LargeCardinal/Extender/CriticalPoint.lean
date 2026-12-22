@@ -19,7 +19,7 @@ set_predicate Ep_positive_d / ep_positive_m (ω κ X F) in M :=
     esp_entry(a, U, F) → B ∈ X → B ⊆ D → a ∈ B → B ∈ U⟫
 
 theoremₛ It_local_d.principal_l {ω κ K X R L F n a U B}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (loc : It_local_d I ω X R κ L F)
+    (source : Ep_source_d I ω κ K X R) (loc : It_local_d I ω X R κ L F)
     (hn : M.mem n ω) (ha : Fn0_d n κ a) (haU : Rd_entry_d a U F) (hB : M.mem B X) :
     M.mem B U ↔ (∀ s, M.mem s B → Fn0_d n κ s) ∧ M.mem a B := by
   obtain_dep ⟨_, _, hL, hF, sat⟩ := (it_local_mem_l I source.code).mp loc
@@ -45,8 +45,8 @@ theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
     (normal : En_source_d ω κ L X F) (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
     (principal : Ep_positive_d ω κ X F)
     (hκL : M.mem κ L) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) (hκj : Rd_entry_d κ κ' j) : Wd_crit_d I X j κ κ' := by
-  have bound := ultra.support_l hZF source family coherent atoms normal hκ hL hm hn hκj
+    (ultra : It_ultra_d I ω κ L F c d j) (hκj : Rd_entry_d κ κ' j) : Wd_crit_d I X j κ κ' := by
+  haveₛ bound := ultra.support_l via []
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hY := ultra.transitive_l hZF hn.1
   refine_pack ⟨hκ, source.cardinal_mem, by balance [hj.ordinal_l, source.omega, source.transitive] ,
@@ -56,18 +56,18 @@ theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
   obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
   obtain_dep ⟨ey, es⟩ := smdl_unique_l I my.1 hn.1
   subst X₀ R₀ Y₀ S₀
-  have seed := (ep_seed_collapse_l hZF source hκ.transitive hL.transitive family coherent atoms normal
-    system limit collapse (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
+  have seed := (fillₛ ep_seed_collapse_l via
+    [hκ.transitive, hL.transitive, fn0_of_function_l (ZF.modelsKP hZF) bij.1.1]).2
   intro α hα
   have hαX := source.transitive κ source.cardinal_mem α hα
-  obtain_dep ⟨α', _, image⟩ := hj.1.1.2.2 α hαX
+  chaseₛ [hj.1] at α as ⟨α', _, image⟩
   obtain_dep ⟨n, ⟨o, ho, succ⟩, hnω⟩ := source.omega.exists_ordinalOne_mem
   obtainₛ a, fn, graph := ⟪n ↦ α⟫ using I via hα
   have small := fn0_of_function_l (ZF.modelsKP hZF) fn
   have ha := small.mono_target_l (hL.transitive κ hκL)
   have single x (hx : M.mem x n) : x = o := ((succ x).mp hx).elim (fun h => (ho x h).elim) (hZF.1.eq_of_same_members x o)
   have haJ := (system.indices a).mpr ⟨n, hnω, ha, fun x y z hx hy =>
-    (single x (fn.input_mem_of_pairMember hx)).trans (single y (fn.input_mem_of_pairMember hy)).symm⟩
+    (single x (by chaseₛ)).trans (single y (by chaseₛ)).symm⟩
   obtain_dep ⟨D, _, space⟩ := source.space_l hZF hnω
   obtain_dep ⟨f, hfX, coord⟩ := source.coordinate_l hZF hnω space succ.predecessor_mem
   obtain_dep ⟨E, _, value⟩ := fillₛ ep_repr_exists_l via [coord.1.mono_target_l (source.transitive κ source.cardinal_mem)]
@@ -90,9 +90,9 @@ theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
 
 theoremₛ It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T}
     (source family)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z T) (agree : Ea_agree_d ω κ X Z)
+    (owner : Ep_source_d I ω κ K₀ Z T) (agree : Ea_agree_d ω κ X Z)
     (loc : It_local_d I ω Z T κ L F) (hκL hm hn ultra hκj) : Wd_crit_d I X j κ κ' := by
-  have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
+  haveₛ ord := loc.ordinals_l .. owner.transitive owner.code
   have reverse : Ea_agree_d ω κ Z X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have atoms := loc.atoms_l hZF (owner.read_source_l hZF) owner.code
@@ -100,11 +100,11 @@ theoremₛ It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T}
   refine_balance [It_ultra_d.critical_source_l, ord.1, ord.2]
   intro n a U D B hn ha ds haU hB sub haB
   have hBZ := (agree n D B hn ds sub).mp hB
-  exact (loc.principal_l hZF owner hn ha haU hBZ).mpr ⟨fun s hs => (ds s).mp (sub s hs), haB⟩
+  exact (fillₛ loc.principal_l via []).mpr ⟨fun s hs => (ds s).mp (sub s hs), haB⟩
 
 /-- 所属模型内部的真实预扩展器直接给出同一内部超幂的临界点。 -/
 theoremₛ It_ultra_d.critical_pre_l {ω κ K L X R F c d Y S j κ'}
-    (source) (pre : Ex_pre_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
+    (source) (pre : Ex_pre_d I ω κ L F)
     (hm hn ultra hκj) : Wd_crit_d I X j κ κ' := by
   apply It_ultra_d.critical_source_l hZF source (pre.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) (pre.coherent.source_l I X)
     pre.atoms (pre.normal.source_l X) pre.critical.1 pre.length ?_ pre.above hm hn ultra hκj

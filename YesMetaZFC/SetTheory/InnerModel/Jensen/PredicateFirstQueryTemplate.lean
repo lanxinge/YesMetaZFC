@@ -49,23 +49,23 @@ private def pr_fq_slots_l {d} (i : Fin 30) : Term (d+30) := .bound ⟨i.val,by o
 private noncomputable def pr_fq_core_m : Formula 1 38 :=
   ra_fq_matrix_m (.bound 30) (.bound 31) (.bound 32) (.bound 33) (.bound 34) (.bound 35) (.bound 36) (.bound 37) pr_fq_slots_l
 
-private def pr_fq_sign_m {d} (o : Bool) (f : Formula 1 d) : Formula 1 d := if o then f else .neg f
+private defₛ pr_fq_sign_m {d} (o : Bool) (f : Formula 1 d) : Formula 1 d := if o then f else .neg f
 
-def Ra_fq_sign_d (o : Bool) (t : Prop) : Prop := if o then t else ¬ t
+defₛ Ra_fq_sign_d (o) (t : Prop) : Prop := if o then t else ¬ t
 
-theoremₛ ra_fq_sign_congr_l (o : Bool) {P Q} (h : P ↔ Q) : Ra_fq_sign_d o P ↔ Ra_fq_sign_d o Q := by
+theoremₛ ra_fq_sign_congr_l (o) {P Q} (h : P ↔ Q) : Ra_fq_sign_d o P ↔ Ra_fq_sign_d o Q := by
   cases o
   · exact not_congr h
   · exact h
 
-private theoremₛ pr_fq_sign_sat_l {d} (η : Env M d) (o) (f : Formula 1 d) :
+private theoremₛ pr_fq_sign_sat_l .. (η : Env M d) (o f) :
     Formula.satisfies η (pr_fq_sign_m o f) ↔ (if o then Formula.satisfies η f else ¬ Formula.satisfies η f) := by
   cases o
   · exact Formula.satisfies_neg_iff ..
   · exact Iff.rfl
 
 /-- 依次读取有限低序数集、固定槽位及固定矩阵的程序和根。 -/
-noncomputable def pr_fq_m (o : Bool) : Formula 1 8 := rt_exists_m 30
+noncomputable defₛ pr_fq_m (o) : Formula 1 8 := rt_exists_m 30
   (.conj (pr_fq_sign_m o (.mem .newest .newest)) (pr_base_m pr_fq_core_m))
 
 theoremₛ pr_fq_sigma1_l (o) : Pr_sigma1_d (pr_fq_m o) := by
@@ -101,16 +101,16 @@ private theoremₛ pr_fq_read_l (k : M.Models KP) {B Q d R} (hs : Spred_d (kp_pa
   try rfl
 
 /-- 把归约中的查询写成地模型里的有界式，以便从主码实际分离关系图。 -/
-def Ra_fq_rel_d (k : M.Models KP) (o : Bool) (B Q S : M.Domain) (v : Fin 7 → M.Domain) : Prop :=
+defₛ Ra_fq_rel_d (k o) (B Q S : M.Domain) (v : Fin 7 → M.Domain) : Prop :=
   ∃ w : Fin 30 → M.Domain, (∀ j, M.mem (w j) B) ∧ (if o then M.mem (w 0) Q else ¬ M.mem (w 0) Q) ∧
     Ra_fq_matrix_d k S (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) w
 
-noncomputable def ra_fq_rel_m {d} (o : Bool) (B Q S : Term d) (v : Fin 7 → Term d) : Formula 1 d :=
+noncomputable defₛ ra_fq_rel_m {d} (o) (B Q S : Term d) (v : Fin 7 → Term d) : Formula 1 d :=
   rt_bexists_m 30 B (.conj (pr_fq_sign_m o (.mem .newest (rt_lift_m 30 Q)))
     (ra_fq_matrix_m (rt_lift_m 30 S) (rt_lift_m 30 (v 0)) (rt_lift_m 30 (v 1)) (rt_lift_m 30 (v 2))
       (rt_lift_m 30 (v 3)) (rt_lift_m 30 (v 4)) (rt_lift_m 30 (v 5)) (rt_lift_m 30 (v 6)) pr_fq_slots_l))
 
-theoremₛ ra_fq_rel_delta_l {d} (o) (B Q S : Term d) (v : Fin 7 → Term d) : (ra_fq_rel_m o B Q S v).IsDelta0 := by
+theoremₛ ra_fq_rel_delta_l {d} (o B Q S v) : (ra_fq_rel_m o B Q S v).IsDelta0 := by
   apply rt_bexists_delta_l
   refine .conj ?_ (ra_fq_matrix_delta_l ..)
   cases o
@@ -170,7 +170,7 @@ private theoremₛ pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q 
   have uk := num_lt_l Z.1 (hv u) kD u.isLt
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn p.property (ω := ω)
   obtain_dep ⟨h, upd, hh⟩ := senv_update_exists_l I Z ff kw bC
-  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
+  letₛ E := ⟪ω ⟶ C⟫ using I
   have nk : n ≠ K := fun eq => KP.mem_irrefl_d k n (eq.symm ▸ kn)
   have np := (upd.2 n p.val).mpr (.inr ⟨nk, (fill.2 n p.val).mpr ⟨nw, .inr ⟨KP.mem_irrefl_d k n,rfl⟩⟩⟩)
   have kb := (upd.2 K b).mpr (.inl ⟨rfl,rfl⟩)
@@ -209,7 +209,7 @@ private theoremₛ pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q 
           exact jf
         · rw [(slots w).2]
           exact uf
-    exact ⟨w,(val w f fe args).mp hr⟩
+    balance via []
   · rintro ⟨w,hwφ⟩
     let ξ := rt_push_d η d w
     obtain_dep ⟨l,a,nl,fa,read⟩ := ra_s1_assign_l Z hw v (fun i => (ξ.bound i).val) hv (fun i => (ξ.bound i).property)
@@ -257,7 +257,7 @@ theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
   obtain_dep ⟨b,br,bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
   obtain_dep ⟨m,mw,le⟩ := fin
   obtain_dep ⟨n₀,s₀,n₀w,_,onto⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtainₛ sD, fD, const := ⟪D ↦ b⟫ using I via br
+  obtainₛ sD, fD, const := ⟪D ↦ b⟫ using I
   obtain_dep ⟨n,s,nw,add,fn,head,rest⟩ := ZF.fseq_join_l I Z hw Dw n₀w fD (onto.1.1.mono_target_l I small)
   have Dn y (hy : M.mem y D) := (ZF.ordinalAddition_mem_iff Z I (ow.mem n₀w) add).mpr (.inl hy)
   have inn := Dn ι iD.predecessor_mem
@@ -266,7 +266,7 @@ theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
     · intro px
       obtain_dep ⟨j,jn,jx⟩ := onto.2 x px
       obtain_dep ⟨_,h,add',hx⟩ := (rest.2 j x).mp jx
-      exact ⟨h,fn.input_mem_of_pairMember hx,fun hD => KP.mem_irrefl_d k h
+      exact ⟨h,by chaseₛ,fun hD => KP.mem_irrefl_d k h
         (ZF.ordinalAddition_left_member_mem_value Z I (ow.mem Dw) ((ow.mem n₀w).mem jn) hD add'),hx⟩
     · rintro ⟨i,in',iD,ix⟩
       obtain_dep ⟨j,jn,add'⟩ := ((ZF.ordinalAddition_mem_iff Z I (ow.mem n₀w) add).mp in').resolve_left iD
@@ -274,7 +274,7 @@ theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
   obtain_dep ⟨m,G,T',W',q,V,W,g,hU,qU,cert⟩ := sg_query_build_l I Z (D := D) hw nw iw inn ji ui hF hT rT
   obtain_dep ⟨a,ga⟩ := I.total G q
   have form : Sformula_d I ω a m G q := ⟨ga,g.program,g.root⟩
-  have aB := rd_sformula_mem_l Z hw cl nat form
+  haveₛ aB := rd_sformula_mem_l via []
   have GB := (ga.mem_l M tr aB).1
   obtain_dep ⟨U,uB,trans,gU⟩ := ja_transitive_enclosure_l Z hB GB
   have data := cert
@@ -291,7 +291,7 @@ theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
   obtain_dep ⟨U',b',X,η',P',t',Y,θ,Q',H,J,c',z,i,uB',bB',xB,hη,pB',tB',yB,θB,qB',hB',jB,cB,zB,iB,number⟩ :=
     ja_ix_exists_l Z hw ob hB nat iw form
   have bB := low b br
-  have sB := rd_finite_seq_mem_l Z hw cl bB nw (fn.mono_target_l I low)
+  haveₛ sB := rd_finite_seq_mem_l via [fn.mono_target_l I low]
   obtain_dep ⟨w,key⟩ := I.total i s
   obtain_dep ⟨e,tag⟩ := I.total b w
   have wB' := cl .opair i s i iB sB iB w (rd_opair_value_l Z.1 key)
@@ -303,13 +303,13 @@ theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
   have qB := nat q (ow.transitive m g.program.1 q g.root)
   have head' j (hj : M.mem j D) := ((head.2 j b).mp ((const j b).mpr ⟨hj,rfl⟩)).2
   obtainₛ d, bd := ⟪succₛ(b)⟫
-  have dB' := rd_succ_closed_l k cl bB bd
+  haveₛ dB' := rd_succ_closed_l via []
   have fd := (fn0_of_function_l k fn).retarget_l (C := d) (by
     intro i x ix
     by_cases iD : M.mem i D
     · have eq := fn.1.2 i x b ix (head' i iD)
       exact eq.symm ▸ bd.predecessor_mem
-    · have xb := bound x ((read x).mpr ⟨i,fn.input_mem_of_pairMember ix,iD,ix⟩)
+    · have xb := bound x ((read x).mpr ⟨i,by chaseₛ,iD,ix⟩)
       exact (bd x).mpr (.inl xb))
   let a₀ : Fin 30 → {x // M.mem x B} := fun j => [⟨e,eB⟩,⟨b,bB⟩,⟨n,nat n nw⟩,⟨s,sB⟩,⟨m,nat m form.2.1.1⟩,
     ⟨G,GB⟩,⟨q,qB⟩,⟨V,vB⟩,⟨W,wB⟩,⟨t,nat t (sw nw nt)⟩,⟨U,uB⟩,⟨a,aB⟩,⟨z,zB⟩,⟨i,iB⟩,⟨w,wB'⟩,
@@ -355,16 +355,15 @@ theoremₛ Ra_r1_d.fixed_query_l (Z) {ω A α c C ρ p β B Q d R A' S}
   have ji := num_lt_l Z.1 (hv j) kD j.isLt
   have ui := num_lt_l Z.1 (hv u) kD u.isLt
   obtain_dep ⟨f,tag⟩ := I.total F r
-  have fB := rd_sformula_mem_l Z hw cl nat (show Sformula_d I ω f N F r from ⟨tag,hF,hT.1 _ rT⟩)
+  haveₛ fB := rd_sformula_mem_l via [show Sformula_d I ω f N F r from ⟨tag,hF,hT.1 _ rT⟩]
   have low := tag.mem_l M tB fB
   let v₀ : Fin 7 → {x // M.mem x B} := fun i =>
     [⟨ι,nat ι iw⟩,⟨D,nat D Dw⟩,⟨v j,nat _ (ow.transitive ι iw _ ji)⟩,⟨v u,nat _ (ow.transitive ι iw _ ui)⟩,
       ⟨N,nat N hF.1⟩,⟨F,low.1⟩,⟨r,low.2⟩].get i
-  have lim := ja_pr1_limit_l Z hw oa hC ρC hρ
+  haveₛ lim := ja_pr1_limit_l via []
   refine ⟨v₀,⟨iw,iD,ji,ui,hF,T,hT,rT⟩,
     fun {P} pB fin small => ⟨by balance [ja_fq_matrix_l, h.index.1, h.level] ,?_⟩⟩
-  let η : Env (smdl_structure_l I (R := S) hs.1.2.1) 2 :=
-    ⟨Fin.cases ⟨P,h.initial P pB⟩ (fun _ => ⟨p,pc⟩),fun _ => ⟨p,pc⟩⟩
+  let η := { envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | ⟨P,h.initial P pB⟩, ⟨p,pc⟩] with free := fun _ => ⟨p,pc⟩ }
   obtain_dep ⟨ω',hw',ng⟩ := KPi.exists_omega_l K
   intro w mat
   obtain_dep ⟨bs,ιn,fn,subP,small',tail,tu,gU,restrict,cert,num,key,tag,ob,nn,roots,qr⟩ := mat
@@ -379,7 +378,7 @@ theoremₛ Ra_r1_d.fixed_query_l (Z) {ω A α c C ρ p β B Q d R A' S}
   have tail' x : M.mem x P ↔ ∃ i, M.mem i (w 2).val ∧ ¬ M.mem i D ∧ Rd_entry_d i x (w 3).val := by
     exact ⟨fun h => (tail x (subP x h)).mp h,fun ⟨i,in',iD,ix⟩ =>
       (tail x (small' i in' iD x (fn.bound_l ix).2 ix)).mpr ⟨i,in',iD,ix⟩⟩
-  have cut := res0_restriction_l k (ra_program_scope_l form.2.1 tu gU) restrict
+  haveₛ cut := res0_restriction_l via [ra_program_scope_l form.2.1 tu gU]
   have g : Sbuild_d I ω N (F : M.Domain) (w 4).val (w 5).val (w 6).val :=
     ⟨form.2.1,cut,sfm_prefix_subset_l I hF form.2.1 cut,form.2.2⟩
   have code := (sg_query0_read_l tu gU cert.1 iD).mp cert
@@ -402,7 +401,7 @@ theoremₛ Ra_r1_d.fixed_formula_l (Z) {ω A α c C ρ p β B Q d R A' S}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) h.level
-  obtain_dep ⟨v,params,read⟩ := h.fixed_query_l Z hw oa hC hρ hs pc hp cp
+  obtain_dep ⟨v,params,read⟩ := fillₛ h.fixed_query_l via []
   refine ⟨v,params,fun {P} pB fin small o => ?_⟩
   let ξ : Env (smdl_structure_l I (R := R) h.model.1.2.1) 8 := ⟨Fin.cases ⟨P,pB⟩ v,fun _ => ⟨P,pB⟩⟩
   obtain_dep ⟨⟨w,mat⟩,truth⟩ := read pB fin small

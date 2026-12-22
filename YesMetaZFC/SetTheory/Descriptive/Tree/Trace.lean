@@ -33,7 +33,7 @@ set_predicate Pr_d / pr_m (B J R K) in M using I :=
   ⟪∀ x, x ∈ K ↔ x ∈ B ∧ Prv_d(B, J, R, x)⟫
 
 theoremₛ pr_exists_l (hZF : M.Models ZF) (B J R : M.Domain) : ∃ K, Pr_d I B J R K := by
-  obtainₛ K, hK := ⟪x ∈ B | Prv_d(B, J, R, x)⟫ using I
+  letₛ K := ⟪x ∈ B | Prv_d(B, J, R, x)⟫ using I
   exact ⟨K, hK⟩
 
 theoremₛ pr_unique_l (hE) {B J R K L} (h : Pr_d I B J R K) (k : Pr_d I B J R L) : K = L :=
@@ -49,7 +49,7 @@ set_predicate Pstep_d / pstep_m (B J K L) in M using I :=
   ⟪∃ C, Cm_d(B, K, C) ∧ Pr_d(B, J, C, L)⟫
 
 theoremₛ pstep_exists_l (hZF B J K) : ∃ L, Pstep_d I B J K L := by
-  obtain_dep ⟨C, hC⟩ := cm_exists_l (ZF.modelsKP hZF) B K
+  obtainₛ C from cm_exists_l (ZF.modelsKP hZF) B K
   balance via [pr_exists_l I hZF B J C]
 
 theoremₛ pstep_unique_l (hE) {B J K L V} (h : Pstep_d I B J K L) (k : Pstep_d I B J K V) : L = V := by

@@ -23,7 +23,7 @@ theoremₛ co_lcoll_compatible_union_l {ω κ J B R A}
     (comp : ∀ p q, M.mem p A → M.mem q A →
       ∃ t, Below_d M B R B t p ∧ Below_d M B R B t q) :
     ∃ u, M.IsUnionOf u A ∧ M.mem u B ∧ ∀ p, M.mem p A → Below_d M B R B u p := by
-  obtainₛ u, hu := ⟪⋃A⟫
+  letₛ u := ⟪⋃A⟫
   have fields {p} (pA : M.mem p A) := (col.1 p).mp (sub p pA)
   have count := ZFC.countable_union_l I CM hw small hu (fun p hp => (fields hp).2.2)
   have funu : M.IsSetFunction I u := by
@@ -50,7 +50,7 @@ theoremₛ co_lcoll_master_extend_l {ω κ J B R A s}
     {G} (g : Generic_d M B R B G)
     (small) (all : ∀ p, M.mem p A → G p) (sg : G s) :
     ∃ r, Below_d M B R B r s ∧ ∀ p, M.mem p A → Below_d M B R B r p := by
-  obtainₛ T, hT := ⟪A ∪ {s}⟫
+  letₛ T := ⟪A ∪ {s}⟫
   have tg p (hp : M.mem p T) : G p := ((hT p).mp hp).elim (all p) (fun eq => eq ▸ sg)
   obtain_dep ⟨r,_,_,lower⟩ := co_lcoll_compatible_union_l CM hw col
     (ZF.countable_insert_l I Z hw small hT) (fun p h => (g.proper p (tg p h)).1) (by
@@ -98,12 +98,11 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   have read D a p : φ.denote ((ρ.push D).push a) p ↔ E.mem p D ∧ E.mem p U := Iff.rfl
   obtain_dep ⟨C₂,c₂,meet⟩ := ZFC.bw_club_l IE CE wE c₁ φ ρ
   have κH' : E.MemberSubset (e κ) (e H) := fun x h => by
-    obtain ⟨a,ak,rfl⟩ := (ef κ x).mp h
-    balance [em.mpr, κH]
+    balance via [(ef κ x).mp h]
   obtain_dep ⟨F,C₀,fF,c₀,_,tr⟩ := cc_trace_club_l IE CE wE kE κH' c₂
   obtain_dep ⟨a,as,ac⟩ := stat.2 C₀ c₀
   obtain ⟨α,ακ,rfl⟩ := (ef κ a).mp (stat.1 a as)
-  obtain_dep ⟨Y,yC,ay⟩ := fF.2.2 (e α) (em.mpr ακ)
+  chaseₛ [fF] at (e α) as ⟨Y,yC,ay⟩
   have hits := (meet Y yC).2
   obtain ⟨yC₀,vY⟩ := (c₁read Y).mp (meet Y yC).1
   have yq := vY (e q) ((hv (e q)).mpr rfl)
@@ -118,7 +117,7 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
     obtainₛ _, hf := ⟪Y ↪ (e X)⟫ using IE via ysub
     obtain_dep ⟨_,hi⟩ := small
     balance [ZF.exists_compositionInjection, (image_injection_l e ei ef hi)]
-  obtain_dep ⟨A,_,smallA,aeq⟩ := no_new_countable_l O Z g hw (lcoll_on_closed_l CM hw col).2.1 bg e ev ef ysub countY
+  obtain_dep ⟨A,_,smallA,aeq⟩ := fillₛ no_new_countable_l via [(lcoll_on_closed_l CM hw col).2.1, countY]
   have exactA p : M.mem p A ↔ M.mem p X ∧ G p := by
     have ge : E.mem (e p) U ↔ G p := (ug (e p)).trans
       ⟨fun ⟨r,hr,rp⟩ => ei rp ▸ hr,fun h => ⟨p,h,rfl⟩⟩
@@ -138,7 +137,7 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   have ex : ∃ x, E.mem x (e H) ∧ φ.denote ((ρ.push (e D)).push (e q)) x := by
     obtain_dep ⟨p,pD,pg⟩ := univ
     exact ⟨e p,em.mpr (BH p (g.proper p pg).1),(read _ _ _).mpr ⟨em.mpr pD,(ug _).mpr ⟨p,pg,rfl⟩⟩⟩
-  obtain_dep ⟨x,xX,hx⟩ := hits (e D) (e q) (em.mpr dX) yq ex
+  obtain_dep ⟨x,xX,hx⟩ := fillₛ hits .. (em.mpr dX) yq ex
   obtain ⟨p,pX,rfl⟩ := (ef X x).mp xX
   obtain_dep ⟨pD,pU⟩ := (read _ _ _).mp hx
   obtain_dep ⟨p',p'g,ep⟩ := (ug _).mp pU
@@ -175,9 +174,9 @@ theoremₛ co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C}
         ∃ ξ, M.mem ξ κ ∧ M.mem ξ X ∧ Rd_entry_d ξ x f := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases F (fun _ => f)),fun _ => F⟩
-  let φ : UnarySchema 5 := {code := closedₛ co_pool_index_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest}
-  let ψ : UnarySchema 5 := {code := closedₛ co_pool_index_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)}
+  let ρ := envₛ[κ, F, f]
+  let φ : UnarySchema 5 := {code := closedₛ set! (ξ _ s κ F f) ⟪⌜co_pool_index_m⌝ₚ(κ, F, f, s, ξ)⟫}
+  let ψ : UnarySchema 5 := {code := closedₛ set! (s _ ξ κ F f) ⟪⌜co_pool_index_m⌝ₚ(κ, F, f, s, ξ)⟫}
   have φread s ξ : φ.denote ((ρ.push s).push s) ξ ↔ Co_pool_index_d κ F f s ξ :=
     readₛ co_pool_index_sat_l Z.1 (((ρ.push s).push s).push ξ) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest
   have ψread ξ s : ψ.denote ((ρ.push ξ).push ξ) s ↔ Co_pool_index_d κ F f s ξ :=
@@ -191,13 +190,13 @@ theoremₛ co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C}
     obtain_dep ⟨ξ',ξ'X,h⟩ := (lookup X (lift X hX).1).2 s s sX sX
       ⟨ξ,κK ξ hξ,(φread s ξ).mpr ⟨hξ,x,sx,ξx⟩⟩
     obtain_dep ⟨hξ',y,sy,ξ'y⟩ := (φread s ξ').mp h
-    exact ⟨ξ',hξ',ξ'X,funF.2 s y x sy sx ▸ ξ'y⟩
+    chaseₛ
   · rintro ⟨ξ,hξ,ξX,ξx⟩
-    obtain_dep ⟨s,sx⟩ := onto x (bij.1.1.output_mem_of_pairMember ξx)
+    obtain_dep ⟨s,sx⟩ := onto x (by chaseₛ)
     obtain_dep ⟨s',s'X,h⟩ := (lift X hX).2 ξ ξ ξX ξX
       ⟨s,(bound s x sx).1,(ψread ξ s).mpr ⟨hξ,x,sx,ξx⟩⟩
     obtain_dep ⟨_,y,s'y,ξy⟩ := (ψread ξ s').mp h
-    exact ⟨s',s'X,bij.1.1.1.2 ξ y x ξy ξx ▸ s'y⟩
+    chaseₛ
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -216,7 +215,7 @@ theoremₛ co_lcoll_pool_val_l {B P Q V b μ : M.Domain}
   · rintro ⟨t,p,ent,_,value⟩
     balance via [nμ.2]
   · rintro ⟨t,tV,nt,value⟩
-    exact ⟨t,b,(nμ.2 t b).mpr ⟨tV,nt,bB⟩,bg,value⟩
+    balance [nμ.2]
 
 /-- 扩张内的实际求值图仅使用固定首段名称，值域仍是原载体名的值。 -/
 theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
@@ -238,7 +237,7 @@ theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
   have read s x : Rd_entry_d s x F ↔ ∃ t, M.mem t V ∧ Name_d M B t ∧ e t = s ∧ Qval_d M P Q P G t x :=
     (edges s x).trans (exists_congr fun t => (and_congr (spec t) Iff.rfl).trans and_assoc)
   refine ⟨F,pair,read,fun x => (co_lcoll_pool_val_l CM O g bB bg nμ vμ x).trans ?_⟩
-  chaseₛ
+  balance via []
 
 /-- 从实际平稳交得到地面壳、坏壳的完整原名字池及可吸收其他见证的主条件。 -/
 theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
@@ -270,7 +269,7 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
   let ZE := ZFC.models_zf_l CE
   have em {a y} : E.mem (e a) (e y) ↔ M.mem a y := image_member_l e ei ef
   obtain_dep ⟨_,wE,_,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw whole).1, ev]
-  obtain_dep ⟨F,pair,read,range⟩ := co_lcoll_pool_graph_l CM sub early whole bB g bg e ev nμ vμ
+  obtain_dep ⟨F,pair,read,range⟩ := fillₛ co_lcoll_pool_graph_l via []
   have funF : E.IsSetFunction (kp_pair_l (ZF.modelsKP ZE)) F := ⟨pair,fun s x y ex ey => by
     obtain_dep ⟨t,_,_,et,tx⟩ := (read s x).mp ex
     obtain_dep ⟨u,_,_,eu,uy⟩ := (read s y).mp ey
@@ -279,11 +278,11 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
   obtain_dep ⟨C₁,c₁,exactPool⟩ := co_pool_trace_club_l CE wE club proj.1 funF
     (fun s x ent => by
       obtain_dep ⟨t,tV,_,rfl,_⟩ := (read s x).mp ent
-      exact ⟨em.mpr (VK t tV),(range x).mpr ⟨e t,ent⟩⟩)
+      balance [em.mpr])
     (fun x hx => (range x).mp hx)
     (fun ξ hξ => by obtain ⟨a,ak,rfl⟩ := (ef κ ξ).mp hξ; exact em.mpr (κK a ak))
   obtain_dep ⟨α,X,A,ακ,αS,xK,cnt,Xc,qX,trace,readA,cntA,master⟩ :=
-    co_lcoll_stationary_master_l CM hw hκ whole κK PK g bg qg e ei ef ev stat c₁
+    (fillₛ co_lcoll_stationary_master_l via [bg, qg, c₁])
   obtain_dep ⟨_,Bad,bD,hit⟩ := (proj.2.2 (e α)).mp (inT (e α) αS)
   obtainₛ X₀, read₀ := ⟪z ∈ X | z ∈ V⟫
   have cnt₀ : M.CardinalLessOrEqual I X₀ ω := by

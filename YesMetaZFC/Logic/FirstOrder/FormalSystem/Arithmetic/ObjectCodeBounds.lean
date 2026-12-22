@@ -20,12 +20,12 @@ theoremₛ pair_succ_bound (base left right : Nat) (hBase : 2 ≤ base) (hLeft :
     _ = base ^ 4 := (Nat.pow_mul base 2 2).symm
 
 /-- 一个非空列表节点经过内外两次配数，合成一次十六次幂界。 -/
-theorem cons_bound {b x y : Nat} (hb : 2 ≤ b) (hx : x ≤ b) (hy : y ≤ b) :
+theoremₛ cons_bound {b x y} (hb : 2 ≤ b) (hx : x ≤ b) (hy : y ≤ b) :
     godel_pair_value 1 (godel_pair_value x y) + 1 ≤ b ^ 16 := by
   have hp := pair_succ_bound b x y hb hx hy
   have hb' : 2 ≤ b ^ 4 := Nat.le_trans hb (Nat.le_pow (by decide))
   rw [show 16 = 4 * 4 from rfl, Nat.pow_mul]
-  exact pair_succ_bound _ _ _ hb' (by omega) (Nat.le_of_succ_le hp)
+  balance [pair_succ_bound, Nat.le_of_succ_le]
 
 theoremₛ list_bound (base hBase) (values : List Nat)
     (hValues : ∀ value, value ∈ values → value ≤ base) :
@@ -52,6 +52,6 @@ theoremₛ list_field_le (values) (value : Nat) (h : value ∈ values) : value �
 
 theoremₛ node_field_le (tag : Nat) (values value h) :
     value ≤ nodeValue tag values := by
-  balance [Nat.le_trans, (list_field_le values value h), right_le_godel_pair_value, Nat.le_succ]
+  balance [Nat.le_trans, (fillₛ list_field_le .. h), right_le_godel_pair_value, Nat.le_succ]
 
 end YesMetaZFC.Automation.ObjectCodeBounds

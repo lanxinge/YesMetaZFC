@@ -35,28 +35,28 @@ theoremₛ higher_l (hd : M.IsHartogsNumber I δ μ) (wf : Dj_power_wf_d k ω κ
       Dj_jump_d (Dj_piece_d k ω κ V) η t.val ∧ Dj_jump_d (Dj_piece_d k ω κ V) E Y.val ∧
       ∀ z, M.mem z t.val → ∃ x y, M.mem x η ∧ Rd_entry_d x y i ∧ M.mem z y := by
   obtain_dep ⟨b, T, i, s, _, part, ct, sm, et, trace⟩ :=
-    g.self_embedding_l C hw od ot agree wk pow ultra cut hd wf
+    (fillₛ g.self_embedding_l via [])
   let Y : K.Domain := ⟨T, ct⟩
   have strong : K.IsStrongLimitCardinal J v := by
     rcases g.cases with ⟨q, qk, _, _, _, _, _, _, _, x, cx, xq, miss⟩ | ⟨_, ⟨r, eq, sr⟩, _⟩
     · exact (miss (agree x cx (.inl (fun y yx => g.limit.1.transitive q.val qk y (xq y yx))))).elim
     · exact (show r = v from Subtype.ext eq) ▸ sr
   have reg := g.toDj_lift_d.regular_l Z hw g.square agree
-  obtain ⟨next, _, hh, _⟩ := g.full_l C hw od ot agree
+  obtain ⟨next, _, hh, _⟩ := fillₛ g.full_l via []
   obtain_dep ⟨d, t, db, rd, sd, jump, nd, hy, ad⟩ :=
     s.segment_l C hw (Y := Y) reg strong next hh et
   subst b
   have dt := (nd.2 d sd.1.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   have im := dj_core_inner_l Z ω
   obtainₛ o, wo := ⟪ωₛ[K]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have ov : K.mem o v := Eq.mpr (congrArg (fun z => M.mem z κ) eq) wk
   have vi : K.IsInfiniteCardinal J o v := ⟨reg.isCardinal, ZF.exists_inclusionInjection W J
     (reg.isCardinal.1.transitive o ov)⟩
   have od' := sd.1.1.transitive v s.above o ov
   have di : K.IsInfiniteCardinal J o d := ⟨rd.isCardinal, ZF.exists_inclusionInjection W J
     (rd.isCardinal.1.transitive o od')⟩
-  have ra := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo vi next
+  haveₛ ra := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, vi]
   have rt := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo di nd
   have inc : M.MemberSubset t.val T := fun x xt =>
     ZF.h_ordinal_l J W rt.isLimitOrdinal hy (α := ⟨x, t.property.transitive_l Z xt⟩) xt
@@ -69,7 +69,7 @@ theoremₛ higher_l (hd : M.IsHartogsNumber I δ μ) (wf : Dj_power_wf_d k ω κ
   obtain_dep ⟨x, y, xa, xy, zy⟩ := s.toDj_core_ultra_d.continuous_l C hw ra g.above jump zt
   have xe : M.mem x E := ZF.h_ordinal_l J W ra.isLimitOrdinal hh (α := ⟨x, dj_core_ordinal_l Z x (g.height.mem xa)⟩) xa
   obtain_dep ⟨_, _, _, _, _, _, map⟩ := part.2.2.elementary
-  obtain_dep ⟨w, _, xw⟩ := map.1.1.2.2 x xe
+  chaseₛ [map.1] at x as ⟨w, _, xw⟩
   have same := (s.toDj_core_ultra_d.diagram_l C hw).unique_l C hw (y := w) ⟨E, T, i, part, xw⟩ xy
   exact ⟨x, y, xa, same ▸ xw, zy⟩
 

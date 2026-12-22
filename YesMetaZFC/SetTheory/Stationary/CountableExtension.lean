@@ -30,7 +30,7 @@ theoremₛ fe_countable_generic_l {ω m V P R a B K η i δ W} {G}
         (∀ y, E.mem y H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = y) ∧
         ∀ D, Gset_d (e Q) (e S) (e Q) (e D) H := by
   obtain_dep ⟨Q,S,small,read,valid,hQU,H,hHU,trace,_,_,_⟩ :=
-    fe_countable_trace_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hδ limit low
+    (fillₛ fe_countable_trace_l via [])
   have above := ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)
   haveₛ lowGeneric := sh14_restriction_generic_l via []
   have actual y : E.mem y H ↔ ∃ p, (M.mem p Q ∧ G p) ∧ e p = y := by

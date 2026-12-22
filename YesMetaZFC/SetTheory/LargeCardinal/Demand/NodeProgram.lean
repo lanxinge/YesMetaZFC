@@ -34,8 +34,8 @@ theoremₛ td_node_program_l {ω e l b} (hw : M.IsOmega ω)
     (hl : M.mem l ω) (hb : M.mem b ω) (he : M.mem e l) (lb : M.MemberSubset l b)
     (σ : Fin 2 → M.Domain) (hs : ∀ i, M.mem (σ i) b) :
     ∃ z, Td_node_program_d I ω e l (σ 0) (σ 1) z := by
-  obtainₛ O, hO := ⟪x ∈ l | x ≠ e ∧ ¬ Descriptive.Gm_even_d(ω, x)⟫ using I
-  obtainₛ E, hE := ⟪x ∈ l | x ≠ e ∧ Descriptive.Gm_even_d(ω, x)⟫ using I
+  letₛ O := ⟪x ∈ l | x ≠ e ∧ ¬ Descriptive.Gm_even_d(ω, x)⟫ using I
+  letₛ E := ⟪x ∈ l | x ≠ e ∧ Descriptive.Gm_even_d(ω, x)⟫ using I
   have odd x := hO x
   have even x := hE x
   obtain_dep ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
@@ -56,7 +56,7 @@ theoremₛ td_node_program_l {ω e l b} (hw : M.IsOmega ω)
     simp only [and_assoc] at result
     exact result
   exact (sc_sat_decode_l I hZF hw code).trans
-    ((read c X R f S s k model trans fn root real len).trans
+    ((fillₛ read via []).trans
       (exists_congr fun g => exists_congr fun h => and_congr_right fun _ =>
         and_congr_right fun _ => ⟨fun ⟨a,b,c⟩ => ⟨groups g h |>.mp ⟨a,b⟩,c⟩,
           fun ⟨a,b⟩ => ⟨(groups g h |>.mpr a).1,(groups g h |>.mpr a).2,b⟩⟩))
@@ -79,11 +79,11 @@ theoremₛ Td_node_program_d.query_l {ω e l i j z n U D p s k}
     (fn0_of_function_l (ZF.modelsKP hZF) column)
   obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value x y v (xy : Rd_entry_d x y C) (yv : Tn_value_d n r δ y v) : Rd_entry_d x v f :=
-    (fill.2 x v).mpr ⟨hw.transitive (ZF.modelsKP hZF) t ht x (column.input_mem_of_pairMember xy),
-      Or.inl ⟨column.input_mem_of_pairMember xy,(assign.2 x v).mpr ⟨y,xy,yv⟩⟩⟩
+    (fill.2 x v).mpr ⟨hw.transitive (ZF.modelsKP hZF) t ht x (by chaseₛ),
+      Or.inl ⟨by chaseₛ,(assign.2 x v).mpr ⟨y,xy,yv⟩⟩⟩
   have same x v (hx : M.mem x n) : Rd_entry_d x v r ↔ Rd_entry_d x v f := by
     refine ⟨fun xv => value x x v (original x hx) (Or.inl xv),fun xv => ?_⟩
-    obtain_dep ⟨y,_,xy⟩ := type.tuple.2.1 x hx
+    chaseₛ [type.tuple] at x as ⟨y,_,xy⟩
     exact ff.1.2 x y v (value x x y (original x hx) (Or.inl xy)) xv ▸ xy
   have groups g h : Td_groups_d I ω e l f g h ↔ Td_groups_d I ω e l r g h := by
     unfold Td_groups_d
@@ -112,8 +112,7 @@ theoremₛ td_node_query_program_l {ω e n l U D s k} (hw)
   obtain_dep ⟨a,sa⟩ := (I).total s s
   obtain_dep ⟨d,kd⟩ := (I).total k k
   obtain_dep ⟨C,column,original,params⟩ := columns U N names (Fin.cases a (fun _ => d))
-    (Fin.cases ((names a).mpr (Or.inr (Or.inr ⟨s,hs,sa⟩)))
-      (fun _ => (names d).mpr (Or.inr (Or.inr ⟨k,hk,kd⟩))))
+    (by rowₛ [(names a).mpr (Or.inr (Or.inr ⟨s,hs,sa⟩)), (names d).mpr (Or.inr (Or.inr ⟨k,hk,kd⟩))])
   obtain_dep ⟨p,pair⟩ := (I).total z C
   have hp := (prod p).mpr ⟨z,program.1,C,(seq C).mpr ⟨b,hb,column⟩,pair⟩
   have code : Td_node_code_d n (σ 0) (σ 1) z p s k := ⟨C,a,d,pair,sa,kd,original,params 0,params 1⟩

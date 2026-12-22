@@ -84,7 +84,7 @@ theoremₛ lookup_substitution {free : SetContext} (source : SetContext)
     | here => simp [SyntaxEncode.substitutionArguments, SyntaxEncode.argumentsList, Variable.index, listValue]
     | there entry =>
       simp only [SyntaxEncode.substitutionArguments, SyntaxEncode.argumentsList, List.map_cons, listValue, Variable.index, lookup_cons_succ]
-      exact ih (fun entry => subst (.there entry)) entry
+      balance [ih]
 
 /-- 加强自由上下文的编码与内核重命名一致。 -/
 theoremₛ weakenFree_encode {free} (input : SetOpenFormula free) :
@@ -92,7 +92,7 @@ theoremₛ weakenFree_encode {free} (input : SetOpenFormula free) :
       some (treeValue (SyntaxEncode.formula (input.weakenFree SetSort.set))) := by
   have h := formula_substitute 0 0 (by decide)
     (VariableSubstitution.boundId : VariableSubstitution signature [] [] (SetSort.set :: free))
-    (fun entry => Term.fvar (.there entry))
+    (fun entry => vₘ[.there entry])
     (by intro depth sort entry; rw [boundLift_empty]; rfl)
     (by intro depth sort entry; rw [freeLift_closed]; rfl) 0 input
   change formula 0 0 0 (SyntaxEncode.formula input) = some (treeValue (SyntaxEncode.formula

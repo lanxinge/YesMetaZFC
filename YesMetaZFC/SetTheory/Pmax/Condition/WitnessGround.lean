@@ -85,7 +85,7 @@ theoremₛ co_witness_ground_prepare_l {ω Ω Λ A z p x P₀ L C} (d : Co_famil
     (fun t tY => ⟨fun ht => (ns.1 t ht).2,fun ht => ns.2 t tY ht⟩)
     (fun t tY => (trace t).trans ((and_iff_left tY).trans
       ((Q₁.A_trace t).trans (and_iff_left (qsub t tY))).symm))
-    ψ (Fin.cases r (fun _ => y)) (Fin.cases hr (fun _ => hy))
+    ψ (Fin.cases r (fun _ => y)) (by rowₛ)
   exact_pack ⟨q,s,a,u,Q.D,_,Q₁,code,j,small,good,r,y,D,f,qsub _ hr,qsub _ hy,qsub _ hD,qsub _ hf,
     rx,trans,yd,inj,agree.mp matrix⟩
 

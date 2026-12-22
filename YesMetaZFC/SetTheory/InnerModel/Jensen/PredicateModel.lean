@@ -23,7 +23,7 @@ theoremₛ ja_model_zf_l : N.Models ZF := by
   apply Rc_def_d.zf_l (P := Ja_member_d F) (ord := fun _ => ja_member_ordinal_l Z F) rc
   intro g a b c ha hb hc y val
   obtain_dep ⟨α, X, oa, lev, all⟩ := ja_member_finite_l Z (F := F) (n := 3)
-    (Fin.cases a (Fin.cases b (fun _ => c))) (Fin.cases ha (Fin.cases hb (fun _ => hc)))
+    (Fin.cases a (Fin.cases b (fun _ => c))) (by rowₛ)
   exact ⟨α, X, oa, lev, (ja_value_closed_l K oa lev).1 g a b c (all 0) (all 1) (all 2) y val⟩
 
 include Z in
@@ -35,23 +35,23 @@ theoremₛ ja_choice_set_l {a T A} (oa : M.IsOrdinal a) (lev : Ja_value_d F a T)
       ∀ b, M.mem b A → ∃ x, (M.mem x C ∧ M.mem x b) ∧ ∀ y, (M.mem y C ∧ M.mem y b) → y = x := by
   have cl := (ja_value_closed_l K oa lev).1
   obtain_dep ⟨E, et, un⟩ := cl.exists_l k .union at' at' at'
-  let φ : Delta0BinarySchema 0 := {code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => F⟩
   obtain_dep ⟨g, gt, fn, read⟩ := ja_uniform_l Z oa lev at' et φ ρ (fun i => i.elim0) (by
     intro b hb
-    obtain_dep ⟨x, hx⟩ := hn b hb
+    obtainₛ x from hn b hb
     exact ⟨x, (un x).mpr ⟨b, hb, hx⟩, hx⟩)
   obtain_dep ⟨C, ct, ran⟩ := cl.exists_l k .range gt gt gt
   refine ⟨C, ct, ?_, fun b hb => ?_⟩
   · intro x hx
     obtain_dep ⟨b, bx⟩ := (ran x).mp hx
     exact (un x).mp (fn.bound_l bx).2
-  · obtain_dep ⟨x, _, bx⟩ := fn.2.1 b hb
+  · chaseₛ [fn] at b as ⟨x, _, bx⟩
     refine ⟨x, ⟨(ran x).mpr ⟨b, bx⟩, read b x bx⟩, fun y hy => ?_⟩
     obtain_dep ⟨u, uy⟩ := (ran y).mp hy.1
     have eq : u = b := Classical.byContradiction fun ne =>
       hd u (fn.bound_l uy).1 b hb ne ⟨y, read u y uy, hy.2⟩
-    exact (fn0_function_l k fn).1.2 b y x (eq ▸ uy) bx
+    chaseₛ
 
 theoremₛ ja_model_zfc_l : N.Models ZFC := by
   have base := ja_model_zf_l Z F
@@ -62,6 +62,6 @@ theoremₛ ja_model_zfc_l : N.Models ZFC := by
     apply rc_model_choice_l (Z := Z) (P := Ja_member_d F) (ord := fun _ => ja_member_ordinal_l Z F)
       (fun hx => hx.transitive_l Z)
     rintro A ⟨a, T, oa, lev, at'⟩ hn hd
-    balance via [ja_choice_set_l Z F oa lev at' hn hd]
+    balance via [(fillₛ ja_choice_set_l via [])]
 
 end YesMetaZFC.SetTheory.InnerModel

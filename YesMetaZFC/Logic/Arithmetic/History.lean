@@ -15,38 +15,38 @@ noncomputable abbrev quaternary_m := ∀ {Γ Δ : SortContext signature_m},
   Term signature_m Γ Δ .num → Term signature_m Γ Δ .num →
   Term signature_m Γ Δ .num → Term signature_m Γ Δ .num → Formula signature_m Γ Δ
 
-noncomputable def initial_m (F : binary_m) {Γ Δ : SortContext signature_m} (b c x : Term signature_m Γ Δ .num) :
+noncomputable defₛ initial_m (F : binary_m) {Γ Δ} (b c x : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num (.conj
-  (F (x.weakenBound sort_m.num) (.bvar .here))
-  (Beta.graph_m (b.weakenBound sort_m.num) (c.weakenBound sort_m.num) zero_m (.bvar .here)))
+  (F (x.weakenBound sort_m.num) bₘ[.here])
+  (Beta.graph_m (b.weakenBound sort_m.num) (c.weakenBound sort_m.num) zero_m bₘ[.here]))
 
-noncomputable def transition_m (G : quaternary_m) {Γ Δ : SortContext signature_m}
+noncomputable defₛ transition_m (G : quaternary_m) {Γ Δ}
     (b c x i : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.existsE .num (.conj
     (Beta.graph_m ((b.weakenBound sort_m.num).weakenBound sort_m.num)
       ((c.weakenBound sort_m.num).weakenBound sort_m.num)
-      ((i.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar (.there .here)))
+      ((i.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.there .here])
     (.conj (Beta.graph_m ((b.weakenBound sort_m.num).weakenBound sort_m.num)
       ((c.weakenBound sort_m.num).weakenBound sort_m.num)
-      (succ_m ((i.weakenBound sort_m.num).weakenBound sort_m.num)) (.bvar .here))
+      (succ_m ((i.weakenBound sort_m.num).weakenBound sort_m.num)) bₘ[.here])
       (G ((x.weakenBound sort_m.num).weakenBound sort_m.num)
-        ((i.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar (.there .here)) (.bvar .here)))))
+        ((i.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.there .here] bₘ[.here]))))
 
-noncomputable def steps_m (G : quaternary_m) {Γ Δ : SortContext signature_m}
+noncomputable defₛ steps_m (G) {Γ Δ}
     (b c x n : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
-  .forallE .num (.imp (lt_m (.bvar .here) (n.weakenBound sort_m.num))
+  .forallE .num (.imp (lt_m bₘ[.here] (n.weakenBound sort_m.num))
     (transition_m G (b.weakenBound sort_m.num) (c.weakenBound sort_m.num)
-      (x.weakenBound sort_m.num) (.bvar .here)))
+      (x.weakenBound sort_m.num) bₘ[.here]))
 
-noncomputable def graph_m (F : binary_m) (G : quaternary_m) {Γ Δ : SortContext signature_m}
+noncomputable defₛ graph_m (F G) {Γ Δ}
     (x n y : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.existsE .num (.conj
-    (initial_m F (.bvar (.there .here)) (.bvar .here)
+    (initial_m F bₘ[.there .here] bₘ[.here]
       ((x.weakenBound sort_m.num).weakenBound sort_m.num))
-    (.conj (Beta.graph_m (.bvar (.there .here)) (.bvar .here)
+    (.conj (Beta.graph_m bₘ[.there .here] bₘ[.here]
       ((n.weakenBound sort_m.num).weakenBound sort_m.num)
       ((y.weakenBound sort_m.num).weakenBound sort_m.num))
-      (steps_m G (.bvar (.there .here)) (.bvar .here)
+      (steps_m G bₘ[.there .here] bₘ[.here]
         ((x.weakenBound sort_m.num).weakenBound sort_m.num)
         ((n.weakenBound sort_m.num).weakenBound sort_m.num)))))
 

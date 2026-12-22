@@ -38,7 +38,7 @@ theoremₛ ft_jonsson_measurable_l {ω m} (hω : M.IsOmega ω) (hm : Measurable_
   obtain_dep ⟨_, _, C, _, _, _, _, _, points, unbounded⟩ := measurable_fully_jonsson_reflect_l hZFC I hω hm
   intro β hβ
   obtain_dep ⟨κ, hκ, hβκ⟩ := unbounded β hβ
-  exact ⟨κ,hβκ,(points κ).mp hκ⟩
+  balance via []
 
 theoremₛ ft_jonsson_woodin_l {ω m} (hω) (hm : Woodin_d I m) :
     Ft_jonsson_d I ω m := by
@@ -68,11 +68,11 @@ theoremₛ ft_fixed_refine_l {m ω V β a} (hω)
   have haK := ZF.v_mono_l I Z rankW rankK (card.1.transitive γ hγκ) a haW
   obtain_dep ⟨T, b, large, positive⟩ := jonsson.2.2.2.2 K a X S rankK haK stationary
   have unionK := positive.union_l I Z hω
-  have hKV := ZF.v_mem_l I Z rankK rank hκm
+  haveₛ hKV := ZF.v_mem_l via [Z, hκm]
   obtainₛ Q, power := ⟪𝒫(K)⟫
-  have hbV := v_subset_mem_l I rank (v_power_mem_l I rank limit hKV power)
+  have hbV := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun z hz => (power z).mpr ((large z).mp hz).1)
-  have hXK := ft_support_mem_l I Z rankK haK unionX
+  haveₛ hXK := ft_support_mem_l via [Z, haK]
   refine_pack ⟨b, ⟨hbV, K, T, unionK, positive⟩,
     ⟨K, X, unionK, unionX, (v_transitive_l I rankK) X hXK, ?_⟩,
     κ, K, hβκ, hκm, card, rankK, unionK, ?_⟩
@@ -111,13 +111,13 @@ theoremₛ ft_generic_fixed_l (hZFC : M.Models ZFC) {m ω V P R β a}
   obtain_dep ⟨D, read⟩ := ft_fixed_set_l hZF P m β a
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
     intro q hq
-    obtain_dep ⟨b, hb, bq, fixed⟩ := ft_fixed_refine_l hZFC hω limit cofinal rank hβ ((carrier q).mp hq.1)
+    obtain_dep ⟨b, hb, bq, fixed⟩ := fillₛ ft_fixed_refine_l via [(carrier q).mp hq.1]
     have hbP := (carrier b).mpr hb
     have qa := ((order q a).mp hq.2.2).2.2
     exact ⟨b, ⟨hbP, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbP),
       (order b q).mpr ⟨hbP, hq.1, bq⟩⟩,
       (read b).mpr ⟨hbP, ft_le_trans_l hZF.1 bq qa, fixed⟩⟩
   obtain_dep ⟨b, hb, hD⟩ := generic.meets a ha D dense
-  exact ⟨b, hb, ((read b).mp hD).2⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

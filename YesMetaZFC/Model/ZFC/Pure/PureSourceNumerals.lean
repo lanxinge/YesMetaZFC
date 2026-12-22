@@ -23,7 +23,7 @@ noncomputable abbrev canonical (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 /-- 原空集定义约束任意源模型中的空集常量。 -/
 theoremₛ empty_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     ∀ element, ¬ mem 𝒩 element (z 𝒩) := by
-  have hProof : Derives intrinsic_zfc_theory [] (empty_set_spec (∅ₘ : SetTerm [] [])) :=
+  have hProof : ⊢ₘ[intrinsic_zfc_theory] (empty_set_spec (∅ₘ : SetTerm [] [])) :=
     Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_empty_set
       empty_set_term_spec_derives
   have h := hProof.semantically_entails 𝒩 h𝒩
@@ -39,7 +39,7 @@ theoremₛ successor_spec (h𝒩)
   have hProof := Derives.theory_weaken
     intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_successor
     (successor_term_membership_iff (Γ := [])
-      (.fvar .here : SetOpenTerm [.set,.set]) (.fvar (.there .here)))
+      (vₘ[.here] : SetOpenTerm [.set,.set]) vₘ[.there .here])
   have h := hProof.sound h𝒩 (templateEnv (.cons input (.cons element .nil)))
     (by intro formula hMember; cases hMember)
   change (mem 𝒩 element (suc 𝒩 input) ↔ element = input ∨ mem 𝒩 element input) at h

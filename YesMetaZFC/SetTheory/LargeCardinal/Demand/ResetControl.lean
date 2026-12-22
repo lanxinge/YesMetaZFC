@@ -132,10 +132,10 @@ noncomputable def td_reset_result0_m : Formula 1 13 := rb_exists_m (n := 43) td_
 theoremₛ td_reset_result0_closed_l : td_reset_result0_m.FreeClosed :=
   (rb_exists_closed_l _).mpr td_reset_body0_closed_l
 
-noncomputable def td_reset_result_m {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d) : Formula 1 d :=
+noncomputable defₛ td_reset_result_m {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d) : Formula 1 d :=
   td_reset_result0_m.bind (fun i => [ω,e,δ,S,ν,E,P,a,A,U₁,U₂,z,χ].get i)
 
-@[simp] theoremₛ td_reset_result_closed_l {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d)
+@[simp] theoremₛ td_reset_result_closed_l .. (ω e δ S ν E P a A U₁ U₂ z χ)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hS : S.freeSupport = []) (hn : ν.freeSupport = []) (hE : E.freeSupport = []) (hP : P.freeSupport = [])
     (ha : a.freeSupport = []) (hA : A.freeSupport = []) (hU : U₁.freeSupport = []) (hV : U₂.freeSupport = [])
@@ -156,7 +156,7 @@ theoremₛ Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 13 := ⟨fun i => [p.ω,p.e,p.δ,p.S,p.ν,p.E,p.P,a,p.A,U₁,U₂,z,χ].get i,fun _ => p.ω⟩
   obtain_dep ⟨v,seed,eq,_,hk,hd,_,_,_,hχ,hs,ha,hb,hU,hV,hz,hA,move,ee,program⟩ :=
-    setup.reset_input_l hZFC woodin aux data tree alphabet chosen hχ separated
+    (fillₛ setup.reset_input_l via [])
   apply (rb_exists_sat_l (n := 43) ρ td_reset_body0_m).mpr
   refine ⟨v,(Formula.satisfies_conj_iff ..).mpr ⟨?_,?_⟩⟩
   · apply (Formula.satisfies_bind ..).mpr
@@ -182,10 +182,10 @@ set_predicate Td_reset_control_fields_d / td_reset_control_fields_m (p:12 ) in M
     Formula.satisfies_bind_closed_l[⟨td_reset_result0_m,td_reset_result0_closed_l⟩] (p[0] ,
       rowₛ[p[0] ,p[1] ,p[5] ,p[7] ,p[8] ,p[9] ,p[10] ,a,p[6] ,U₁,U₂,z,χ])⟫
 
-noncomputable def td_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
+noncomputable defₛ td_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_reset_control_fields_m p.values_l
 
-theoremₛ td_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
+theoremₛ td_reset_control_closed_l .. (p) (hp : p.closed_l) :
     (td_reset_control_m p).FreeClosed := by
   balance [td_reset_control_fields_m_freeClosed, p.values_closed_l]
 

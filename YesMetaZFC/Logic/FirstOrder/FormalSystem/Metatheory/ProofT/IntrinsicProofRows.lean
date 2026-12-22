@@ -330,7 +330,7 @@ theoremₛ nat_sequence_graph_ne
         (nat_sequence_graph_domain_eq
           (Γ := Δ) S.toFiniteSequenceGraphSupport right)
     let domainContext : SetTerm [SetSort.set] free :=
-      domₘ(.bvar .here)
+      domₘ(bₘ[.here])
     have hDomainEquality : Δ ⊢ₘ[T]
         domₘ(leftSequence) ≐ₘ domₘ(rightSequence) := by
       simpa [domainContext] using!
@@ -359,7 +359,7 @@ theoremₛ falsum_of_equality_context_transport
       (conclusion ≐ₘ left) :: Γ ⊢ₘ[T] Formula.falsum) :
     (conclusion ≐ₘ right) :: Γ ⊢ₘ[T] Formula.falsum := by
   let body : SetFormula [SetSort.set] free :=
-    (conclusion.weakenBound SetSort.set) ≐ₘ (.bvar .here)
+    (conclusion.weakenBound SetSort.set) ≐ₘ bₘ[.here]
   have hIff : Γ ⊢ₘ[T]
       (conclusion ≐ₘ left) ↔ₘ (conclusion ≐ₘ right) := by
     simpa [body] using!

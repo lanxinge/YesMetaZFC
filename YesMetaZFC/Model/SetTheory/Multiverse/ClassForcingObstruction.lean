@@ -19,16 +19,16 @@ theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.nati
       ∃ a : N.native_l.Domain, ¬ ∃ L, N.native_l.IsPowerSetOf L a := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtainₛ w, hw := ⟪ωₛ[M.native_l]⟫
+  letₛ w := ⟪ωₛ[M.native_l]⟫
   obtain_dep ⟨P,cond,ord⟩ := mv_collapse_poset_l B M Z hw
   refine ⟨P,fun G N g ext sep => ?_⟩
   obtain_dep ⟨j,v,h⟩ := ext
   obtain_dep ⟨empty,hit,agree⟩ := mv_collapse_generic_l (Z := Z) hw P cond ord g
-  obtainₛ b, hb := ⟪∅[M.native_l]⟫
+  letₛ b := ⟪∅[M.native_l]⟫
   have bG := empty b hb
   have value (a : M.native_l.Domain) : ∃ y : N.native_l.Domain,
       B.model.PairMember B.pair_l a.val y.val j := by
-    obtain_dep ⟨y,hy,p⟩ := h.ground.1.2.2 a.val a.property
+    chaseₛ [h.ground, a.property] at a.val as ⟨y,hy,p⟩
     exact ⟨⟨y,hy⟩,p⟩
   obtain_dep ⟨e,ej⟩ := Classical.axiomOfChoice value
   have row (a : M.native_l.Domain) (y : N.native_l.Domain) :
@@ -59,7 +59,7 @@ theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.nati
       refine (h.value τ r y nt' vr).trans ⟨?_,?_⟩
       · rintro ⟨s,p,sp,pG,sy⟩
         obtain_dep ⟨i,a,t,iw,aA,it,cs,pt⟩ := (tr s p).mp sp
-        have se := h.check b t s (e t) bG cs (ej t)
+        haveₛ se := h.check via [ej t]
         exact_pack ⟨i,a,t,p,iw,aA,it,pt,pG,by balance [h.unique]⟩
       · rintro ⟨i,a,t,p,iw,aA,it,pt,pG,rfl⟩
         obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M.native_l Z bD t

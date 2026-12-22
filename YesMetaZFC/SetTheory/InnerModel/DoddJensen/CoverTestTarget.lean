@@ -52,7 +52,7 @@ theoremₛ Dj_family_d.collapse_l {A V} (family : Dj_family_d k R η L a X N r �
   exact ⟨family,e,D,E,F,J,U,B,g,q,main,iso,map,read,ext⟩
 
 theoremₛ Dj_test_m.target_l {A V i} (h : Dj_test_m k ω R η L a X Y N r)
-    (raw : Dj_gap_raw_d η X h.Ξ r A V) (wf : Wf_rel_d A V)
+    (raw : Dj_gap_raw_d η X h.Ξ r A V) (wf)
     (ie : M.mem i η) (rel : M.IsSetRelationOn I R i)
     (ii : Rd_entry_d i i r) (fix : ∀ x, M.mem x i → Rd_entry_d x x r) : Nonempty (Dj_target_m h) := by
   obtain ⟨t⟩ := (h.family_l Z).collapse_l Z raw wf

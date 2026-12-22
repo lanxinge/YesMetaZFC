@@ -57,7 +57,7 @@ theoremₛ rk_project_read (em : EM) {s n} (φ : Project.Formula s n) (hc : φ.F
       exact ⟨fun k x hx => (mem x.val 1).mp (k x.val x.property ((mem x.val 0).mpr hx)),
         fun k x hx p => (mem x 1).mpr (k ⟨x,hx⟩ ((mem x 0).mp p))⟩
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [or_congr, ih, hc.1, ik, hc.2]
   | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
   | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]

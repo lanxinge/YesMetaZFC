@@ -27,8 +27,7 @@ theoremₛ mv_rep_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) (D f : M.n
     Mv_rep_formula_d I M.carrier M.rel D.val f.val ↔
       M.native_l.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) f ∧ M.native_l.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) D f := by
   let v : Fin 2 → M.native_l.Domain := sp_cons f (sp_cons D Fin.elim0)
-  have row : (fun i => (v i).val) = sp_cons f.val (sp_cons D.val Fin.elim0) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
+  have row : (fun i => (v i).val) = sp_cons f.val (sp_cons D.val Fin.elim0) := by rowₛ
   have h := mv_rel_formula_read_l I M
     ⟨mv_rep_body_m (.bound 1) .newest,mv_rep_body_m_freeClosed _ _ rfl rfl⟩ f v
   rw [row] at h
@@ -37,12 +36,11 @@ theoremₛ mv_rep_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) (D f : M.n
 theoremₛ mv_ultrafilter_at_read_l (M) (D U : M.native_l.Domain) :
     Mv_ultrafilter_at_d I M.carrier M.rel D.val U.val ↔ FilterZF.Maximal_d (ℳ := M.native_l) D U := by
   let v : Fin 2 → M.native_l.Domain := sp_cons U (sp_cons D Fin.elim0)
-  have row : (fun i => (v i).val) = sp_cons U.val (sp_cons D.val Fin.elim0) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
+  have row : (fun i => (v i).val) = sp_cons U.val (sp_cons D.val Fin.elim0) := by rowₛ
   have h := mv_rel_formula_read_l I M
     ⟨FilterZF.maximal_m (.bound 1) .newest,FilterZF.maximal_m_freeClosed _ _ rfl rfl⟩ U v
   rw [row] at h
-  exact h.trans (FilterZF.maximal_sat_d ⟨v,fun _ => U⟩ (.bound 1) .newest)
+  balance [h.trans, FilterZF.maximal_sat_d]
 
 variable (b : Bool) in
 set_predicate Mv_nu_atom_formula_d[b] / mv_nu_atom_m[b] (X T U f g) in H using I, E :=
@@ -106,7 +104,7 @@ theoremₛ mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d
   · rintro ⟨u,total,onto,atoms⟩
     refine ⟨(mv_ultrafilter_at_read_l B.pair_l M D U).mp u,⟨?_,?_,?_⟩⟩
     · intro s
-      obtain_dep ⟨x,hx,p⟩ := total s.graph.val s.graph.property ((rep s.graph).mpr ⟨s.function,s.domain⟩)
+      obtain_dep ⟨x,hx,p⟩ := fillₛ total .. s.graph.property ((rep s.graph).mpr ⟨s.function,s.domain⟩)
       exact ⟨⟨x,hx⟩,p⟩
     · intro x
       obtain_dep ⟨s,hs,h,p⟩ := onto x.val x.property
@@ -225,7 +223,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
     have hN := ext.mp e
     refine_pack ⟨hN,i,fun a b y h => ?_,fun a ha => ?_,fun a x y hx hy => ?_,
       fun y => ?_,fun p a t y hp ht hj => ?_,fun t x y ht hv => ?_,fun S hS => ?_⟩
-    · refine (m a.val a.property b.val b.property y.val y.property h).trans ⟨?_,?_⟩
+    · refine (fillₛ m via [a.property, b.property, y.property]).trans ⟨?_,?_⟩
       · rintro ⟨x,hx,h₁,h₂⟩
         exact ⟨⟨x,hx⟩,h₁,h₂⟩
       · rintro ⟨x,h₁,h₂⟩
@@ -236,7 +234,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
     · obtain_dep ⟨t,ht,hn,hv⟩ := o y.val y.property
       exact ⟨⟨t,ht⟩,(mv_name_read_l P hM ⟨t,ht⟩).mp hn,hv⟩
     · exact fillₛ c via [p.property, a.property, t.property, y.property, (mv_check_at_read_l I M hM p a t).mpr ht]
-    · refine (r t.val t.property x.val x.property y.val y.property ((mv_name_read_l P hM t).mpr ht) hv).trans ⟨?_,?_⟩
+    · refine (fillₛ r via [t.property, x.property, y.property, (mv_name_read_l P hM t).mpr ht]).trans ⟨?_,?_⟩
       · rintro ⟨s,hs,p,hp,e,hg,hv⟩
         exact ⟨⟨s,hs⟩,⟨p,hp⟩,(mv_entry_at_read_l I M hM _ _ t).mp e,hg,hv⟩
       · rintro ⟨s,p,e,hg,hv⟩
@@ -412,7 +410,7 @@ theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     exact ⟨M,z,hM,(mv_obs_read_l B M M z true).mp k⟩
   · have z := (facts M hM).1
     have Z := B.models_l z
-    obtainₛ w, hw := ⟪ωₛ[M.native_l]⟫
+    letₛ w := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hw
     balance via [nu M z hM w U hU]
   · have z := (facts M hM).1

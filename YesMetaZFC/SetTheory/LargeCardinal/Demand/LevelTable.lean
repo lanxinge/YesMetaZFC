@@ -71,7 +71,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Td_level_key_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ v k a b α : M.Domain) : Prop :=
+noncomputable defₛ Td_level_key_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ v k a b α : M.Domain) : Prop :=
   M.mem v X ∧ M.mem k p.ω ∧ M.MemberSubset a Z ∧ M.MemberSubset b Z ∧
   Fn0_d k U₁ a ∧ Fn0_d k U₂ b ∧ (M.mem α p.ν ∨ α = p.ν) ∧
   ∃ ℓ κ u, Td_move_d v ℓ k κ u ∧ M.mem κ p.δ ∧ Td_level_d hZF p.ω p.e p.δ p.S k κ u α a b
@@ -89,10 +89,10 @@ theoremₛ td_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z
         (U₂.eval ρ) (v.eval ρ) (k.eval ρ) (a.eval ρ) (b.eval ρ) (α.eval ρ) := by
   balance [td_level_key_read_l]
 
-noncomputable def Td_level_table_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ R : M.Domain) : Prop := M.IsSetRelation I R ∧
+noncomputable defₛ Td_level_table_d (p) (X Z U₁ U₂ R : M.Domain) : Prop := M.IsSetRelation I R ∧
   ∀ q α, Rd_entry_d q α R ↔ ∃ v k a b, Rd_quad_d q v k a b ∧ Td_level_key_d hZF p X Z U₁ U₂ v k a b α
 
-theoremₛ td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
+theoremₛ td_level_table_l (p X Z U₁ U₂) :
     ∃ R, Td_level_table_d hZF p X Z U₁ U₂ R := by
   obtainₛ P, power := ⟪𝒫(Z)⟫
   letₛ C := ⟪(X × (p.ω × (P × P as D₁) as D₂) as D₃) ∪ (succₛ(p.ν) as ν)⟫ using I with union

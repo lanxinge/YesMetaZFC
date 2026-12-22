@@ -34,9 +34,9 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
       ∃ b, M.mem b Ω ∧ M.MemberSubset A b) :
     Co_extension_hc_d Z B R ω Ω G := by
   let E := extension_l M Z B R B G
-  obtain_dep ⟨p,hp⟩ := generic.inhabited
+  obtainₛ p from generic.inhabited
   obtain_dep ⟨ZE,j,values,full,inj,ow,_,functions,small,count,hartogs⟩ :=
-    distributive_extension_l order Z generic hw dist hp
+    (fillₛ distributive_extension_l via [])
   let L := ZF.modelsKP ZE
   let J := kp_pair_l L
   have mem {a b : M.Domain} : E.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
@@ -57,7 +57,7 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
   have reg : E.IsRegularCardinal J (j Ω) := by
     refine ⟨card,lim.hasCofinalOrdinalSequence_self ZE J,?_⟩
     intro δ hδ
-    obtain_dep ⟨F,hF⟩ := hδ
+    obtainₛ F from hδ
     have od := hF.isIncreasing.1.1.1
     rcases ok.1.trichotomy ZE.1 od (KP.difference_exists_d L) (KP.intersection_exists_d L (j Ω) δ) with eq | lt | smallδ
     · exact .inl (ZE.1.eq_of_same_members _ _ eq)
@@ -65,12 +65,12 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
     · obtain_dep ⟨A,ran,un⟩ := hF.isLimit.2.2
       have fn := hF.isSetFunctionFromTo
       have fa : E.IsSetFunctionFromTo J F δ A := ⟨fn.1,fn.2.1,fun i hi => by
-        obtain_dep ⟨a,_,ia⟩ := fn.2.2 i hi
+        chaseₛ [fn] at i as ⟨a,_,ia⟩
         exact ⟨a,(ran a).mpr ⟨i,ia⟩,ia⟩⟩
       have onto a (aA : E.mem a A) : ∃ i, E.mem i δ ∧ E.PairMember J i a F := by
         obtain_dep ⟨i,ia⟩ := (ran a).mp aA
-        exact ⟨i,fn.input_mem_of_pairMember ia,ia⟩
-      have aΩ : E.MemberSubset A (j Ω) := fun a ha => ((onto a ha).elim fun _ h => fn.output_mem_of_pairMember h.2)
+        exact ⟨i,by chaseₛ,ia⟩
+      have aΩ : E.MemberSubset A (j Ω) := fun a ha => ((onto a ha).elim fun _ h => by chaseₛ)
       have size := ZF.ordinal_image_bound_l J ZE (ow.isOrdinal L) ((ok.2 δ od).mp smallδ) fa onto
       obtain_dep ⟨b,bΩ,ab⟩ := bound' A aΩ size
       obtain_dep ⟨a,ha,ba⟩ := (un b).mp bΩ
@@ -84,8 +84,8 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
   refine_pack ⟨ZE,j,H,inj,full,⟨p,hp,values⟩,hH,gset,ow,ok,reg,functions,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain ⟨a,rfl⟩ := cover x hx
-    obtain_dep ⟨T,μ,tc,mΩ,⟨f,hf⟩⟩ := hx
-    obtain_dep ⟨g,hg⟩ := (ok.2 μ (ok.1.mem mΩ)).mp mΩ
+    obtain_dep ⟨T,μ,tc,mΩ,f,hf⟩ := hx
+    obtainₛ g from (ok.2 μ (ok.1.mem mΩ)).mp mΩ
     have sz := ZF.exists_compositionInjection ZE J hf hg
     have TH := ZF.hmem_of_subset_l J ZE lim tc.1 (fun _ h => h) wΩ' sz
     obtain ⟨A,rfl⟩ := cover T TH
@@ -117,7 +117,7 @@ theoremₛ co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z}
   let I₀ := kp_pair_l (ZF.modelsKP V)
   let J := kp_pair_l (ZF.modelsKP W)
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer,_,dist,_⟩ :=
-    co_pmax_forcing_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_forcing_lr_l via [])
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l V
@@ -128,8 +128,8 @@ theoremₛ co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z}
       ∃ b, N.mem b k ∧ N.MemberSubset A b := by
     have sub' : M.MemberSubset (e A) Ω := fun x hx => by
       obtain ⟨a,ha,rfl⟩ := (full A x).mp hx
-      exact ek ▸ (image_member_l e ei full (a := a) (b := k)).mpr (sub a ha)
-    obtain_dep ⟨g,hg⟩ := size
+      balance [ek]
+    obtainₛ g from size
     have size' : M.CardinalLessOrEqual I₀ (e A) ω := by
       rw [← ew]
       exact ⟨e g,image_injection_l (hEN := V.1) (hPN := KP.exists_pair (ZF.modelsKP V)) e ei full hg⟩

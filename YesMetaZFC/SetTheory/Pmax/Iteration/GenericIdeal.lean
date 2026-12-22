@@ -24,7 +24,7 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let j : L.Domain := ⟨J,jD⟩
   have mem (a b : L.Domain) := smem_member_l I src.1 src.2 a b
-  have closed := il_kp_rudimentary_l Z src tr kp
+  haveₛ closed := il_kp_rudimentary_l via []
   obtain_dep ⟨P₀,power',field⟩ := FilterZF.source_field_exists_l (ZF.modelsKP Z) closed kD
   have peq := Z.1.eq_of_same_members P₀ P fun x => (power' x).trans (power x).symm
   subst P₀
@@ -56,8 +56,7 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
   have bD := closed .prod Q Q Q qD qD qD B (fun p => (prod p).trans
     ⟨fun ⟨a,ha,b,hb,ab⟩ => ⟨a,b,ha,hb,ab⟩,fun ⟨a,b,ha,hb,ab⟩ => ⟨a,ha,b,hb,ab⟩⟩)
   let ψ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest)))
+    code := closedₛ set! (p z) ⟪∃ x ∈ z, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y) ∧ x ⊆ y⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
   let ζ : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
   have read p : ψ.toUnarySchema.denote ζ p ↔
@@ -69,7 +68,7 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
   have eqT : T = T₀ := Z.1.eq_of_same_members _ _ fun p => ⟨fun pt => by
     obtain_dep ⟨a,b,ab⟩ := rels p pt
     obtain_dep ⟨ha,hb,sub⟩ := (order a b).mp ⟨p,ab,pt⟩
-    exact (sep p).mpr ⟨(prod p).mpr ⟨a,ha,b,hb,ab⟩,(read p).mpr ⟨a,ha,b,hb,ab,sub⟩⟩,fun hp => by
+    balance via [],fun hp => by
       obtain_dep ⟨a,ha,b,hb,ab,sub⟩ := (read p).mp ((sep p).mp hp).2
       obtain_dep ⟨p',ab',pt⟩ := (order a b).mpr ⟨ha,hb,sub⟩
       exact kpair_unique_l M Z.1 ab' ab ▸ pt⟩
@@ -91,10 +90,10 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
     exact ((q A).mp (g.proper A au).1).2 (ea ▸ (mem e j).mp ej)
   · intro A C ap cp comp
     let τ : Delta0UnarySchema 2 := {
-      code := closedₛ .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
+      code := closedₛ set! (x y z) ⟪x ⊆ z ∨ x ⊆ y⟫
       delta0 := deltaₛ .disj (.atom ..) (.atom ..) }
     obtain_dep ⟨E,eD,raw⟩ := il_delta_separate_l Z src tr kp τ envₛ[C, A]
-      (Fin.cases ((power C).mp cp).1 (fun _ => ((power A).mp ap).1)) qD
+      (by rowₛ [((power C).mp cp).1, ((power A).mp ap).1]) qD
     have see p : M.mem p E ↔ M.mem p Q ∧ (M.MemberSubset p A ∨ M.MemberSubset p C) :=
       (raw p).trans (and_congr_right fun _ => by
         simp only [schema_read, τ, Formula.satisfies_disj_iff, Formula.satisfies_subset_iff]

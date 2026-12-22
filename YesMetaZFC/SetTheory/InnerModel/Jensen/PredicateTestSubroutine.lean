@@ -14,7 +14,7 @@ variable (l : M.Models KP) in
 set_predicate Ra_program_d / ra_program_m (X S F) in M using l,l.1 :=
   ⟪∃ p ∈ X, ∀ x y, rd_entry0_sat_l(x,y,F) → Ra_tm_d(X,S,p,x,y)⟫
 
-theoremₛ Ra_extend_tm_d.program_l {l : M.Models KP} (sub : Ra_extend_tm_d l X G S)
+theoremₛ Ra_extend_tm_d.program_l {l} (sub : Ra_extend_tm_d l X G S)
     (term : Ra_program_d l X G F) : Ra_program_d l X S F := by
   obtain_dep ⟨p,px,read⟩ := term
   obtain_dep ⟨q,qx,copy⟩ := sub p px
@@ -24,9 +24,9 @@ theoremₛ ra_call_program_l (k : M.Models KP) (t : Ra_base_d X)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) G X X) : Ra_program_d k X G G := by
   obtain_dep ⟨p,px,var⟩ := t.var_l k
   obtain_dep ⟨q,qx,call⟩ := t.call_l k px
-  exact ⟨q,qx,fun _ _ xy => call (var (fn.input_mem_of_pairMember xy)) (fn.output_mem_of_pairMember xy) xy⟩
+  exact ⟨q,qx,fun _ _ xy => call (var (by chaseₛ)) (by chaseₛ) xy⟩
 
-theoremₛ Ra_jump_d.evaluator_l {k : M.Models KP} (t : Ra_base_d X)
+theoremₛ Ra_jump_d.evaluator_l {k} (t)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) H X X) (jump : Ra_jump_d k X L H S) :
     Ra_program_d k X S H := by
   obtain_dep ⟨id,ix,var⟩ := t.var_l k
@@ -34,12 +34,12 @@ theoremₛ Ra_jump_d.evaluator_l {k : M.Models KP} (t : Ra_base_d X)
   obtain_dep ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨q,qx,?_⟩
   intro x y xy
-  have xx := fn.input_mem_of_pairMember xy
+  chaseₛ as xx : M.mem x X
   obtain_dep ⟨z,zx,tag⟩ := t.closed.tag_l k 0 xx
   obtain_dep ⟨o,ox,zo⟩ := jump.1.2.2 z zx
   have single := (jump.eval_l xx tag zo).success_l (fun _ _ _ _ => fn.1.2 _ _ _)
     (fn.output_mem_of_pairMember xy) xy
-  exact un (call (var xx) tag ox zo) (ra_unwrap_l single)
+  balance [un, call, var, ra_unwrap_l]
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

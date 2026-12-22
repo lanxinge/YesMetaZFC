@@ -43,9 +43,9 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
   obtain_dep ⟨W,wt,wk,out⟩ := first.fresh
   have wu : ¬ M.mem W U := fun h => out (ux _ h)
   obtain_dep ⟨c₀,R₀,σ,p,src,hp,sx,ns⟩ :=
-    (first.relation_l Z hw lim lu ht kn num ((ht i).mp inn).1 rel).resolve_left no
+    (fillₛ first.relation_l via [((ht i).mp inn).1]).resolve_left no
   obtain_dep ⟨τ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
-  have hx := ja_height_l Z hw oa mul lx
+  haveₛ hx := ja_height_l via []
   have nt := (hx ν).mpr ⟨sx _ ns,lim.1⟩
   have defW := ra_def_of_step_l Z hw oa lx first.step src wt wk (ja_value_trans_l K lx _ (ux _ ku))
   have initial : Rwc_bad_d k ω A X N κ W ν α :=
@@ -66,7 +66,7 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
   have wy : ¬ M.mem W Y := fun h => out (ja_value_mono_l K ba ly lx _ h)
   have smaller : ∃ E e S σ, Rwc_model_d k ω X N κ W Y E e S ∧ Ra_pr1_d k ω e Y σ ∧ M.mem σ θ := by
     by_cases lb : M.IsLimitOrdinal β
-    · exact model.reduce_l Z hw oa lx lb ly height kt wy
+    · balance [model.reduce_l]
     have eq := form.resolve_left lb
     subst B
     obtain_dep ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw model.1 (ja_value_trans_l K ly)
@@ -74,12 +74,11 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
     · subst σ
       have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lim.1
         (ra_limit_omega_l Z hw lim) ot.transitive vn
-      exact (lb (pr.top_limit_l Z hw ob ly model.1 wt height)).elim
-    · exact ⟨A,c,R,σ,model,pr,lt⟩
+      exact (lb (fillₛ pr.top_limit_l via [model.1])).elim
+    · balance via []
     · exact (KP.mem_irrefl_d k θ ((height θ).mpr ⟨sub _ gt,ot⟩)).elim
   obtain_dep ⟨E,e,S,σ,good,pr,lt⟩ := smaller
-  obtain_dep ⟨γ,gb,bad⟩ := (good.descend_l Z hw lim lu ht kn num first.toRa_power_cut_d
-    wu tn nu kn' an inn rel ba stage pr lt).resolve_left no
+  obtain_dep ⟨γ,gb,bad⟩ := (fillₛ good.descend_l via [first.toRa_power_cut_d]).resolve_left no
   exact min γ ((read γ).mpr ⟨(step γ).mpr (.inl (ba γ gb)),bad⟩) gb
 
 end YesMetaZFC.SetTheory.InnerModel

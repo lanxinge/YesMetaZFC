@@ -17,14 +17,14 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def traceInput : SetOpenTerm [.set,.set,.set] := .fvar .here
-noncomputable def traceCandidate : SetOpenTerm [.set,.set,.set] := .fvar (.there .here)
-noncomputable def traceOutput : SetOpenTerm [.set,.set,.set] := .fvar (.there (.there .here))
+noncomputable def traceInput : SetOpenTerm [.set,.set,.set] := vₘ[.here]
+noncomputable def traceCandidate : SetOpenTerm [.set,.set,.set] := vₘ[.there .here]
+noncomputable def traceOutput : SetOpenTerm [.set,.set,.set] := vₘ[.there (.there .here)]
 noncomputable def traceKnown : SetOpenFormula [.set,.set,.set] := template traceInput traceOutput
-noncomputable def traceRejected : SetOpenFormula [.set,.set,.set] := .neg (template traceInput traceCandidate)
-noncomputable def traceDifferent : SetOpenFormula [.set,.set,.set] := .neg (traceCandidate ≐ₘ traceOutput)
+noncomputable def traceRejected : SetOpenFormula [.set,.set,.set] := ¬ₘ (template traceInput traceCandidate)
+noncomputable def traceDifferent : SetOpenFormula [.set,.set,.set] := ¬ₘ (traceCandidate ≐ₘ traceOutput)
 
-theoremₛ numeral_trace_reject_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_reject_derives : ⊢ₘ[intrinsic_zfc_theory]
     (.imp (traceInput ∈ₘ ωₘ) (.imp (traceCandidate ∈ₘ ωₘ) (.imp (traceOutput ∈ₘ ωₘ)
       (.imp traceKnown (.imp traceDifferent traceRejected))))) := by
   apply source_complete
@@ -83,7 +83,7 @@ theoremₛ numeral_trace_reflection (h𝒩)
     have hg := (PureSourceNumeralSyntax.satisfies env input output).mp
       ((ObjectNumeralTraceReflection.template_apply input output) ▸ hg)
     exact transfer true input output hi ho hf hs hFirst hSecond
-      (numeral_trace_positive h𝒩 hi.1 ho.1 hf hs hFirst hSecond hg)
+      (fillₛ numeral_trace_positive via [hi.1, ho.1])
   · intro hg
     have hg : ¬ PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) (output.eval env) := by
       intro h
@@ -91,6 +91,6 @@ theoremₛ numeral_trace_reflection (h𝒩)
       rw [ObjectNumeralTraceReflection.template_apply]
       balance [Iff.mpr, PureSourceNumeralSyntax.satisfies]
     exact transfer false input output hi ho hf hs hFirst hSecond
-      (numeral_trace_negative h𝒩 hi.1 ho.1 hf hs hFirst hSecond hg)
+      (fillₛ numeral_trace_negative via [hi.1, ho.1])
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

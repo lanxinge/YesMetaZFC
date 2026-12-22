@@ -62,7 +62,7 @@ theoremₛ Fseq_end_d.subset_l {ω F f a} (h : Fseq_end_d I ω F f a) :
   intro p hp
   obtain_dep ⟨i, v, pair⟩ := h.prefix_sequence.2.2.1.1 p hp
   obtain_dep ⟨q, code, hq⟩ := ((h.prefix_restriction.2 i v).mp ⟨p, pair, hp⟩).2
-  exact (I.unique pair code).symm ▸ hq
+  balance [I.unique]
 
 /-- 末项分解逐点给出旧图与唯一新增坐标。 -/
 theoremₛ Fseq_end_d.entries_l (hE) {ω F f a n}
@@ -79,7 +79,7 @@ theoremₛ Fseq_end_d.entries_l (hE) {ω F f a n}
       subst i
       exact Or.inr ⟨rfl,d.source.2.2.1.2 n x a ix d.last_value⟩
   · rintro (ix | ⟨rfl,rfl⟩)
-    · exact ((d.prefix_restriction.2 i x).mp ix).2
+    · balance [d.prefix_restriction.2]
     · exact d.last_value
 
 /-- 将一项追加到内部有限参数列；新增图仍取值于同一集合。 -/
@@ -92,7 +92,7 @@ theoremₛ ZF.fseq_end_exists_l (hZF : M.Models ZF) {ω n f X p} (hω : M.IsOmeg
   have hr : M.IsRestrictionOf I f F n := by
     refine ⟨hf.1.1, fun i x => ?_⟩
     constructor
-    · exact fun hi => ⟨hf.input_mem_of_pairMember hi, (hFf i x).mpr (Or.inl hi)⟩
+    · chaseₛ
     · rintro ⟨hi, hx⟩
       rcases (hFf i x).mp hx with hx | ⟨rfl, _⟩
       · exact hx
@@ -100,7 +100,7 @@ theoremₛ ZF.fseq_end_exists_l (hZF : M.Models ZF) {ω n f X p} (hω : M.IsOmeg
   refine_pack ⟨m, F, hmω, ⟨hF.2.1, hF.2.2, fun i hi => ?_⟩, m, n,
     ⟨⟨hmω, hF⟩, hn, hm, ⟨hn, (hω.isOrdinal (ZF.modelsKP hZF)).mem hn, hf.1, hf.2.1⟩, hr,
       (hFf n p).mpr (Or.inr ⟨rfl, rfl⟩)⟩⟩
-  obtain ⟨x, hx⟩ := (hF.2.2 i).mp hi
+  obtainₛ x from (hF.2.2 i).mp hi
   refine ⟨x, ?_, hx⟩
   exact ((hFf i x).mp hx).elim hf.output_mem_of_pairMember (fun h => h.2.symm ▸ hp)
 

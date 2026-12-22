@@ -19,8 +19,7 @@ theoremₛ ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
       N₁.Models (ZFC_not_CH kpair_convention_l) := by
   obtain_dep ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
   obtain_dep ⟨C, S, V, _, _, hnCH⟩ := not_ch_extension_l M hZFC e he
-  exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U,
-    extension_l M (ZFC.models_zf_l hZFC) C S C V, hCH, hnCH⟩
+  balance [extension_l, ZFC.models_zf_l]
 
 /-- 原 ZFC 加 CH 与加 ¬CH 都一致；实际两侧模型无需额外模型存在前提。 -/
 theoremₛ ch_consistency_l : Consistent (ZFC_CH kpair_convention_l) ∧ Consistent (ZFC_not_CH kpair_convention_l) := by
@@ -36,11 +35,11 @@ theoremₛ ch_independent_l : ¬ Derives ZFC (ch_sentence_l kpair_convention_l) 
       (hc (fun _ => a))
   constructor
   · intro h
-    obtain ⟨M, hM⟩ := not_ch_model_l
+    obtainₛ M from not_ch_model_l
     exact incompatible (FirstOrderSemantics.sound_l ⟨hM.1, fun s hs => hM.2 s (Or.inl hs)⟩ h)
       (hM.2 _ (Or.inr rfl))
   · intro h
-    obtain ⟨M, hM⟩ := ch_model_l
+    obtainₛ M from ch_model_l
     exact incompatible (hM.2 _ (Or.inr rfl))
       (FirstOrderSemantics.sound_l ⟨hM.1, fun s hs => hM.2 s (Or.inl hs)⟩ h)
 

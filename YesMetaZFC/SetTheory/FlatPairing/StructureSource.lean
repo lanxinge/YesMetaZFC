@@ -19,10 +19,10 @@ theoremₛ rt_fp_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d K c.val
   have entry := rt_fp_entry_l I hZF hω hW hωY
   refine and_congr (fp_fixed_l hZF.1 hω).symm (and_congr ?_ ?_)
   · exact ⟨fun ⟨x, hx⟩ => ⟨x.val, hx⟩, fun ⟨x, hx⟩ => ⟨⟨x, trans A.val A.property x hx⟩, hx⟩⟩
-  · refine and_congr (rt_fp_relation_l I hZF hω hW hωY R) ?_
+  · refine and_congr (fillₛ rt_fp_relation_l via [R]) ?_
     constructor
     · intro h x y he
-      have xy := rt_fp_coordinates_l I hZF hω hW R.property he
+      haveₛ xy := rt_fp_coordinates_l via [R.property]
       exact h ⟨x, xy.1⟩ ⟨y, xy.2⟩ ((entry _ _ R).mpr he)
     · intro h x y he
       exact h x.val y.val ((entry x y R).mp he)
@@ -35,7 +35,7 @@ theoremₛ rt_fp_smem_l (c A R) : Smem_d J c A R ↔ Smem_d K c.val A.val R.val 
   · intro h x y
     constructor
     · intro he
-      have xy := rt_fp_coordinates_l I hZF hω hW R.property he
+      haveₛ xy := rt_fp_coordinates_l via [R.property]
       exact (h ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry _ _ R).mpr he)
     · intro he
       exact (entry _ _ R).mp ((h ⟨x, trans A.val A.property x he.1⟩

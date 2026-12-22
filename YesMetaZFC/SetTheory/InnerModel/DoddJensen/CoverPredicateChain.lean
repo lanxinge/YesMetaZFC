@@ -38,11 +38,11 @@ include hw wm reg tr ax schedule fn tm lines
 private theoremₛ dj_chain_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfLength I R i)
     (rows : ∀ ⦃j Y⦄, Rd_entry_d j Y R → M.MemberSubset Y X ∧ Fc_below_d I ω μ Y) :
     ∃ Y, Dj_chain_step_d k ω μ X A T K f R Y := by
-  obtain_dep ⟨_,P,_,_,px,⟨ν,vm,inf,pm⟩,seen⟩ := ZFC.fc_small_prefix_l I C hw wm reg im seq rows
-  obtain_dep ⟨S,sx,sm,up⟩ := fc_upper_l I C inf tr px pm seen
-  obtain_dep ⟨O,ox,om,batch⟩ := dj_gap_batch_l C tr px hw lines inf pm μ
+  obtain_dep ⟨_,P,_,_,px,⟨ν,vm,inf,pm⟩,seen⟩ := fillₛ ZFC.fc_small_prefix_l via []
+  obtain_dep ⟨S,sx,sm,up⟩ := fillₛ fc_upper_l via []
+  obtain_dep ⟨O,ox,om,batch⟩ := fillₛ dj_gap_batch_l via [px, μ]
   letₛ U := ⟪(P ∪ S as B) ∪ O⟫ with put
-  have um := ZF.infinite_union_two_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf pm sm hB) om put
+  haveₛ um := ZF.infinite_union_two_l via [Z, ZF.infinite_union_two_l I Z hw inf pm sm hB]
   have ux : M.MemberSubset U X := fun x xu =>
     ((put x).mp xu).elim (fun xb => ((hB x).mp xb).elim (px x) (sx x)) (ox x)
   have seed : ∃ V, M.MemberSubset U V ∧ M.MemberSubset V X ∧ M.CardinalLessOrEqual I V ν ∧
@@ -117,7 +117,7 @@ theoremₛ dj_first_chain_l :
       refine (prev x).trans (Iff.trans ?_ (part x).symm)
       constructor
       · rintro ⟨j,B,jb,xb⟩
-        exact ⟨j,((sr.2 j B).mp jb).1,B,((sr.2 j B).mp jb).2,xb⟩
+        balance [sr.2]
       · rintro ⟨j,ji,B,jb,xb⟩
         exact ⟨j,B,(sr.2 j B).mpr ⟨ji,jb⟩,xb⟩
     subst U
@@ -127,7 +127,7 @@ theoremₛ dj_first_chain_l :
   · apply ZFC.fc_seen_trace_l I C hw reg wm rs.1 seen
     intro i Y iy
     obtain_dep ⟨S,sr,h⟩ := read rs iy
-    exact ⟨S,sr,h.2.2.2.2.2.1⟩
+    balance [h.2.2.2.2.2.1]
 
 def Dj_prepared_d (l : M.Models KP) (ω μ B j : M.Domain) : Prop :=
   ∃ H R L, M.IsSetBijectionFromTo (kp_pair_l l) j B H ∧ Dj_filtration_d l ω μ R L H
@@ -158,7 +158,7 @@ theoremₛ dj_reflection_hull_l (inf : M.IsInfiniteCardinal I ω μ) (Φ : List 
     exact ⟨B,j,map,ZF.exists_compositionInjection Z I bij.1 gi,
       ZF.lr_trace_l Z hw map.trans bij mem (fun _ => trace),fun _ _ => ⟨H,R,L,bij,chain⟩,
       fun y hy => bij.2 y (ah y hy)⟩
-  · obtain_dep ⟨B,j,h,sm,trace,cover⟩ := ZFC.lr_small_model_l C hw inf Φ size sub wa
+  · obtain_dep ⟨B,j,h,sm,trace,cover⟩ := fillₛ ZFC.lr_small_model_l via [Φ]
     exact ⟨B,j,h,sm,trace,fun wm reg => (ok ⟨wm,reg⟩).elim,cover⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -37,15 +37,15 @@ theoremₛ cl_hc_core_l {W R} (ne : ∃ x, M.mem x W)
   have closed := cl_hc_element_m_freeClosed (.bound (0 : Fin 2)) (.bound 1) rfl rfl
   let t : Fin 2 → Term 4 := Fin.cases .newest (fun _ => .bound 1)
   let ψ : UnarySchema 3 := {
-    code := closedₛ[rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) t }
+    code := closedₛ[rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (by rowₛ)] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) t }
   let ρ : Env M 3 := ⟨fun j => [ω.val,W,R].get j,fun _ => W⟩
-  obtain_dep ⟨H,hH⟩ := ZF.separation_exists_d Z ψ ρ W
+  obtainₛ H from ZF.separation_exists_d Z ψ ρ W
   have read x : M.mem x H ↔ ∃ hx : M.mem x W, Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
     have transfer (hx : M.mem x W) : ψ.denote ρ x ↔ Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
-      let η : Env S 2 := ⟨Fin.cases ⟨x,hx⟩ (fun _ => ω),fun _ => ω⟩
+      let η : Env S 2 := envₛ[⟨x,hx⟩, ω]
       apply (UnarySchema.read_open _ _ ρ x).trans
       exact (rr_rel_sat_l I ne φ closed η (ρ.push x) (.bound 2) (.bound 3) t rfl rfl
-        (Fin.cases rfl (fun _ => rfl))).trans (cl_hc_element_sat_l ext η (.bound 0) (.bound 1))
+        (by rowₛ)).trans (cl_hc_element_sat_l ext η (.bound 0) (.bound 1))
     exact ⟨fun h => let hx := ((hH x).mp h).1; ⟨hx,(transfer hx).mp ((hH x).mp h).2⟩,
       fun ⟨hx,h⟩ => (hH x).mpr ⟨hx,(transfer hx).mpr h⟩⟩
   have sub : M.MemberSubset H W := fun x hx => ((read x).mp hx).1
@@ -66,7 +66,7 @@ theoremₛ cl_hc_core_l {W R} (ne : ∃ x, M.mem x W)
        fun sy => (eq s.val (down.2 y yH s.val s.property sy)).mpr sy⟩)
   obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wf ex
   refine_pack ⟨H,Y,e,read,down,iso,fun A V f initial nested old a x ax => ?_⟩
-  obtain_dep ⟨y,_,ay⟩ := iso.function.2.1 a (nested a (old.function.bound_l ax).1)
+  chaseₛ [iso.function, (nested a (old.function.bound_l ax).1)] at a as ⟨y,_,ay⟩
   have xy := cl_initial_rank_l K (ZF.separates_l Z) nested
     (fun b bA c cH cb => initial.2 b bA c (sub c cH) cb) (fun _ _ _ _ => Iff.rfl) old iso ax ay
   exact xy.symm ▸ ay
@@ -101,7 +101,7 @@ theoremₛ cl_initial_collapse_delta_l {H W R Y e} (ne)
   let a (i : Fin n) : L.Domain := ⟨(ρ.bound i).val,(iso.function.bound_l (image i)).1⟩
   let ξ : Env L n := ⟨a,fun _ => ⟨z,zh⟩⟩
   refine (Formula.closed_env_l φ cl (ρ := ρ) (η := image_env_l into ξ)
-    (funext fun i => Subtype.ext rfl)).trans ((delta0_image_l into ei full delta ξ).symm.trans
+    (funext fun i => Subtype.ext rfl)).trans ((fillₛ delta0_image_l via [ei, ξ]).symm.trans
       ((delta0_image_l f fi onto delta ξ).trans (Formula.closed_env_l φ cl ?_)))
   funext i
   exact (fn0_function_l K iso.function).1.2 (a i).val (f (a i)) (η.bound i) (fx (a i)) (image i)

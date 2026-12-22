@@ -79,7 +79,7 @@ theoremₛ Cr_good_budget_d.club_l (CM : M.Models ZFC)
   let H := smdl_structure_l I (R := ξ.bound 15) src.1.2.1
   let Q := smdl_structure_l I (R := ξ.bound 21) dst.1.2.1
   have total (x : H.Domain) : ∃ y : Q.Domain, Rd_entry_d x.val y.val (ξ.bound 25) := by
-    obtain_dep ⟨y,hy,edge⟩ := map.1.1.2.2 x.val x.property
+    chaseₛ [map.1, x.property] at x.val as ⟨y,hy,edge⟩
     exact ⟨⟨y,hy⟩,edge⟩
   obtain_dep ⟨e,graph⟩ := Classical.axiomOfChoice total
   have el : @Pe_d H Q e := fun φ hc ρ =>

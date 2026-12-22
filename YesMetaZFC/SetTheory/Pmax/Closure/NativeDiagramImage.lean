@@ -51,14 +51,14 @@ theoremₛ cl_diagram_pull_l {ω α T Q G} (ord : It_order_d α T)
       Smdl_d I c X R → Smdl_d I d Y S →
       Smap_d J (e ω) (e c) (e d) (e X) (e Y) (e f) → Smap_d I ω c d X Y f) :
     It_diagram_d I ω α T Q G := by
-  have qd := cl_fn_domain_pull_l K k e ei full ambient.model_function ambient.model_domain
-  have gd := cl_fn_domain_pull_l K k e ei full ambient.map_function ambient.map_domain
+  haveₛ qd := cl_fn_domain_pull_l via [ambient.model_function, ambient.model_domain]
+  haveₛ gd := cl_fn_domain_pull_l via [ambient.map_function, ambient.map_domain]
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have arrow {t s f : W.Domain} : It_map_d G t s f ↔ It_map_d (e G) (e t) (e s) (e f) :=
     cl_image_it_map_iff_l K k e ei full
   refine_pack ⟨ord,qd.1,qd.2,?_,gd.1,gd.2,?_,?_,?_⟩
   · intro t c tc
-    obtain_dep ⟨X,R,sm⟩ := ambient.models (e t) (e c) ((rd t c Q).mp tc)
+    obtain_dep ⟨X,R,sm⟩ := fillₛ ambient.models .. ((rd t c Q).mp tc)
     obtain_dep ⟨⟨X,rfl⟩,⟨R,rfl⟩⟩ := cl_pair_coordinates_l e full sm.1
     let ρ : Env W 3 := ⟨fun i => [c,X,R].get i,fun _ => c⟩
     exact ⟨X,R,(smdl0_iff_l k).mp ((smdl0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
@@ -66,7 +66,7 @@ theoremₛ cl_diagram_pull_l {ω α T Q G} (ord : It_order_d α T)
         ((smdl0_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr ((smdl0_iff_l K).mpr sm))))⟩
   · intro t s f c X R d Y S tf tc sd left right
     exact lower t s f c X R d Y S tf tc sd left right
-      (ambient.elementary _ _ _ _ _ _ _ _ _ (arrow.mp tf) ((rd t c Q).mp tc) ((rd s d Q).mp sd)
+      (fillₛ ambient.elementary .. (arrow.mp tf) ((rd t c Q).mp tc) ((rd s d Q).mp sd)
         (image_smdl_l e ei full k K left) (image_smdl_l e ei full k K right))
   · intro t f tf x y xy
     exact ei (ambient.identity _ _ (arrow.mp tf) _ _ ((rd x y f).mp xy))
@@ -105,8 +105,8 @@ theoremₛ cl_diagram_image_l {ω α T Q G} (d : It_diagram_d I ω α T Q G)
     (lift : ∀ t s f c X R b Y S, It_map_d G t s f → Rd_entry_d t c Q → Rd_entry_d s b Q →
       Smdl_d I c X R → Smdl_d I b Y S → Smap_d J (e ω) (e c) (e b) (e X) (e Y) (e f)) :
     It_diagram_d J (e ω) (e α) (e T) (e Q) (e G) := by
-  have qd := cl_fn_domain_image_l K k e ei full d.model_function d.model_domain
-  have gd := cl_fn_domain_image_l K k e ei full d.map_function d.map_domain
+  haveₛ qd := cl_fn_domain_image_l via [d.model_function, d.model_domain]
+  haveₛ gd := cl_fn_domain_image_l via [d.map_function, d.map_domain]
   have entry x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have pull {F : W.Domain} {x y : M.Domain} (h : Rd_entry_d x y (e F)) := image_entry_pull_l k K.1 e ei full h
   have arrow {t s f : M.Domain} (h : It_map_d (e G) t s f) := cl_image_it_map_pull_l K k e ei full h
@@ -127,7 +127,7 @@ theoremₛ cl_diagram_image_l {ω α T Q G} (d : It_diagram_d I ω α T Q G)
     obtain_dep ⟨b,Y₀,S₀,sb₀,sn,rfl⟩ := chart sb
     obtain_dep ⟨ex,er⟩ := smdl_unique_l J (image_smdl_l e ei full k K sm) sx
     obtain_dep ⟨ey,es⟩ := smdl_unique_l J (image_smdl_l e ei full k K sn) sy
-    exact ex ▸ ey ▸ lift t s g c X₀ R₀ b Y₀ S₀ tg tc₀ sb₀ sm sn
+    balance [ex]
   · intro t f tf x y xy
     obtain_dep ⟨t,s,f,tf₀,rfl,eq,rfl⟩ := arrow tf
     have eq := ei eq

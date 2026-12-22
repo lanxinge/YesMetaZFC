@@ -53,7 +53,7 @@ theoremₛ order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
       obtain_dep ⟨r, hr, hrz⟩ := hF.2 z hzx.1
       exact ⟨r, ⟨hr, pn hr, (ord hrz hpx).mp hzx.2.2⟩, (ord hrz hqy).mp hzy⟩
     · rintro ⟨r, hrp, hrq⟩
-      obtain_dep ⟨z, hz, hrz⟩ := hF.1.1.2.2 r hrp.1
+      chaseₛ [hF, hrp.1] at r as ⟨z, hz, hrz⟩
       exact ⟨z, ⟨hz, qn hz, (ord hrz hpx).mpr hrp.2.2⟩, (ord hrz hqy).mpr hrq⟩
   refine ⟨S, hGraph.1, hs, L, {
     graph := hF.1.1.1.1
@@ -82,14 +82,14 @@ theoremₛ order_recode_l (hZF O) {n}
       (∀ x y, Entry_d M x y S ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R) ∧
       Cond_order_d M Q S Q ∧ Reg_embed_d M P R P Q S Q F := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨Q, hQ⟩ := ZF.exists_functionalImageOn hZF φ ρ P ht hf
+  obtainₛ Q from ZF.exists_functionalImageOn hZF φ ρ P ht hf
   obtain_dep ⟨F, hFn, hF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ ht hf
     (fun p x hp hx => (hQ x).mpr ⟨p, hp, hx⟩)
   have hb : M.IsSetBijectionFromTo I F P Q := by
     refine ⟨⟨hFn, fun p q x hpx hqx => ?_⟩, fun x hx => ?_⟩
-    · exact hi p q x ((hF p x).mp hpx).1 ((hF q x).mp hqx).1 ((hF p x).mp hpx).2 ((hF q x).mp hqx).2
+    · balance [hi]
     · obtain_dep ⟨p, hp, hpx⟩ := (hQ x).mp hx
-      exact ⟨p, hp, (hF p x).mpr ⟨hp, hpx⟩⟩
+      balance via []
   balance via [order_transport_l hZF O hb]
 
 end YesMetaZFC.Model.Forcing.Internal

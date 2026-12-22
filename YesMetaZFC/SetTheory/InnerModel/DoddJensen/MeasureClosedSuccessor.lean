@@ -46,14 +46,14 @@ theoremₛ Dj_succ_copy_d.covers_l {B Y' X' j q δ U' i T}
   obtain ⟨fx, fn⟩ := (r.2.2.1 f).mp fg
   have large := (dj_real_mem_const_l Z oa lx st.index st.ultra r.2.2.1 m r.2.1 s rep
     ((const Y T).mp yt).2).mp hy
-  obtain_dep ⟨g, gx, gn, eq⟩ := dj_bound_rep_l Z st yx dy fx fn large
+  obtain_dep ⟨g, gx, gn, eq⟩ := fillₛ dj_bound_rep_l via []
   have gy := closed g gx (.inr gn)
   obtain_dep ⟨A, _, ga⟩ := m.map.projection.2.2 g
     ((r.2.2.1 g).mpr ⟨gx, gn.mono_target_l (ja_value_trans_l K lx Y yx)⟩)
   obtain_dep ⟨B', fb, by'⟩ := rep
   have ba := (rp_kernel_l I Z.1 st.ultra.base m.map fb ga).mpr eq
-  obtain_dep ⟨C, cc, gc⟩ := n.map.projection.2.2 g ((raw₀.2.2.1 g).mpr ⟨gy, gn⟩)
-  obtain_dep ⟨x, _, cx⟩ := iso₀.function.2.1 C cc
+  chaseₛ [n.map.projection, ((raw₀.2.2.1 g).mpr ⟨gy, gn⟩)] at g as ⟨C, cc, gc⟩
+  chaseₛ [iso₀.function] at C as ⟨x, _, cx⟩
   exact ⟨x, (read x y).mpr ⟨g, g, ⟨C, gc, cx⟩, fixed g gy, A, ga, ba ▸ by'⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

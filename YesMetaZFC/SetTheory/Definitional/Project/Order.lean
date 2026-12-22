@@ -10,7 +10,7 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 用左右项和参数向量实例化一个二元关系 schema。 -/
-def instantiate {parameterCount depth : Nat} (schema : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ instantiate {parameterCount depth} (schema : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
     (left right : Term depth) : Formula 1 depth :=
   schema.code.erase.bind <| Fin.cases right <| Fin.cases left parameters
 @[simp] theorem instantiate_freeClosed {parameterCount depth : Nat} (schema : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
@@ -35,12 +35,12 @@ def setCoded (𝒞 : OrderedPairConvention) : BinarySchema 1 where
 end RelationSchema
 namespace Formula
 /-- `left` 与 `right` 满足给定二元关系。 -/
-def related {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ related {parameterCount depth} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
     (left right : Term depth) : Formula 1 depth :=
   relation.instantiate parameters left right
 /-- 用封闭项实例化封闭二元 schema 后仍然自由闭合。 -/
-@[simp] theorem related_freeClosed_of_closed
-    {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) (left right : Term depth)
+@[simp] theoremₛ related_freeClosed_of_closed
+    .. (relation parameters left right)
     (hParameters : parameters.FreeClosed) (hLeft : left.freeSupport = []) (hRight : right.freeSupport = []) :
     (related relation parameters left right).FreeClosed := by balance [relation.instantiate_freeClosed]
 @[simp] theorem related_membership {depth : Nat} (left right : Term depth) :
@@ -48,113 +48,101 @@ def related {parameterCount depth : Nat} (relation : BinarySchema parameterCount
       .mem left right := by
   rfl
 /-- 由严格关系导出的非严格关系。 -/
-def lessOrEqual {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (left right : Term depth) : Formula 1 depth :=
+defₛ lessOrEqual .. (relation parameters left right) : Formula 1 depth :=
   .disj (extensionalEq left right) (related relation parameters left right)
 derive_free_closed lessOrEqual
 /-- 关系在 `carrier` 上自反空缺。 -/
-def isIrreflexiveOn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ isIrreflexiveOn .. (relation parameters)
     (carrier : Term depth) : Formula 1 depth :=
   Formula.forallMem carrier <|
     .neg (related relation parameters.weaken Term.newest Term.newest)
 derive_free_closed isIrreflexiveOn
 /-- 关系在 `carrier` 上传递。 -/
-def isTransitiveOn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier : Term depth) : Formula 1 depth :=
+defₛ isTransitiveOn .. (relation parameters carrier) : Formula 1 depth :=
   Formula.forallMem carrier <| Formula.forallMem carrier.weaken <|
     Formula.forallMem carrier.weaken.weaken <|
       .imp (.conj (related relation parameters.weaken.weaken.weaken (.bound 2) (.bound 1)) (related relation parameters.weaken.weaken.weaken
             (.bound 1) (.bound 0))) (related relation parameters.weaken.weaken.weaken (.bound 2) (.bound 0))
 derive_free_closed isTransitiveOn
 /-- `relation` 是 `carrier` 上的严格偏序。 -/
-def isStrictPartialOrderOn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier : Term depth) : Formula 1 depth :=
+defₛ isStrictPartialOrderOn .. (relation parameters carrier) : Formula 1 depth :=
   .conj (isIrreflexiveOn relation parameters carrier) (isTransitiveOn relation parameters carrier)
 derive_free_closed isStrictPartialOrderOn
 /-- `relation` 是 `carrier` 上的严格线序。 -/
-def isLinearOrderOn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier : Term depth) : Formula 1 depth :=
+defₛ isLinearOrderOn .. (relation parameters carrier) : Formula 1 depth :=
   .conj (isStrictPartialOrderOn relation parameters carrier) <|
     Formula.forallMem carrier <| Formula.forallMem carrier.weaken <|
       .disj (extensionalEq (.bound 1) (.bound 0)) <|
         .disj (related relation parameters.weaken.weaken (.bound 1) (.bound 0)) (related relation parameters.weaken.weaken (.bound 0) (.bound 1))
 derive_free_closed isLinearOrderOn
 /-- `candidate` 是 `carrier` 的最小元。 -/
-def isLeastOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ isLeastOf .. (relation parameters)
     (carrier candidate : Term depth) : Formula 1 depth :=
   .conj (.mem candidate carrier) <| Formula.forallMem carrier <|
     lessOrEqual relation parameters.weaken candidate.weaken Term.newest
 derive_free_closed isLeastOf
 /-- `candidate` 是 `carrier` 的极小元。 -/
-def isMinimalOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier candidate : Term depth) : Formula 1 depth :=
+defₛ isMinimalOf .. (relation parameters carrier candidate) : Formula 1 depth :=
   .conj (.mem candidate carrier) <| Formula.forallMem carrier <|
     .neg (related relation parameters.weaken Term.newest candidate.weaken)
 derive_free_closed isMinimalOf
 /-- `candidate` 是 `carrier` 的最大元。 -/
-def isGreatestOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier candidate : Term depth) : Formula 1 depth :=
+defₛ isGreatestOf .. (relation parameters carrier candidate) : Formula 1 depth :=
   .conj (.mem candidate carrier) <| Formula.forallMem carrier <|
     lessOrEqual relation parameters.weaken Term.newest candidate.weaken
 derive_free_closed isGreatestOf
 /-- `candidate` 是 `carrier` 的极大元。 -/
-def isMaximalOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier candidate : Term depth) : Formula 1 depth :=
+defₛ isMaximalOf .. (relation parameters carrier candidate) : Formula 1 depth :=
   .conj (.mem candidate carrier) <| Formula.forallMem carrier <|
     .neg (related relation parameters.weaken candidate.weaken Term.newest)
 derive_free_closed isMaximalOf
 /-- `candidate` 是 `subset` 在 `carrier` 中的下界。 -/
-def isLowerBoundIn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ isLowerBoundIn .. (relation parameters)
     (carrier subset candidate : Term depth) : Formula 1 depth :=
   .conj (.mem candidate carrier) <|
     .conj (Formula.subset subset carrier) <| Formula.forallMem subset <|
       lessOrEqual relation parameters.weaken candidate.weaken Term.newest
 derive_free_closed isLowerBoundIn
 /-- `candidate` 是 `subset` 在 `carrier` 中的上界。 -/
-def isUpperBoundIn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier subset candidate : Term depth) : Formula 1 depth :=
+defₛ isUpperBoundIn .. (relation parameters carrier subset candidate) : Formula 1 depth :=
   .conj (.mem candidate carrier) <|
     .conj (Formula.subset subset carrier) <| Formula.forallMem subset <|
       lessOrEqual relation parameters.weaken Term.newest candidate.weaken
 derive_free_closed isUpperBoundIn
 /-- `candidate` 是 `subset` 在 `carrier` 中的下确界。 -/
-def isInfimumIn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier subset candidate : Term depth) : Formula 1 depth :=
+defₛ isInfimumIn .. (relation parameters carrier subset candidate) : Formula 1 depth :=
   .conj (isLowerBoundIn relation parameters carrier subset candidate) <|
     Formula.forallMem carrier <|
       .imp (isLowerBoundIn relation parameters.weaken carrier.weaken
           subset.weaken Term.newest) (lessOrEqual relation parameters.weaken Term.newest candidate.weaken)
 derive_free_closed isInfimumIn
 /-- `candidate` 是 `subset` 在 `carrier` 中的上确界。 -/
-def isSupremumIn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier subset candidate : Term depth) : Formula 1 depth :=
+defₛ isSupremumIn .. (relation parameters carrier subset candidate) : Formula 1 depth :=
   .conj (isUpperBoundIn relation parameters carrier subset candidate) <|
     Formula.forallMem carrier <|
       .imp (isUpperBoundIn relation parameters.weaken carrier.weaken
           subset.weaken Term.newest) (lessOrEqual relation parameters.weaken candidate.weaken Term.newest)
 derive_free_closed isSupremumIn
 /-- `segment` 是 `carrier` 的向下闭初段。 -/
-def isInitialSegmentOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
+defₛ isInitialSegmentOf .. (relation parameters)
     (segment carrier : Term depth) : Formula 1 depth :=
   .conj (Formula.subset segment carrier) <|
     Formula.forallMem segment <| Formula.forallMem carrier.weaken <|
       .imp (related relation parameters.weaken.weaken Term.newest (.bound 1)) (.mem Term.newest segment.weaken.weaken)
 derive_free_closed isInitialSegmentOf
 /-- `segment` 是 `carrier` 的真初段。 -/
-def isProperInitialSegmentOf {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (segment carrier : Term depth) : Formula 1 depth :=
+defₛ isProperInitialSegmentOf .. (relation parameters segment carrier) : Formula 1 depth :=
   .conj (isInitialSegmentOf relation parameters segment carrier) (Formula.extensionalNe segment carrier)
 derive_free_closed isProperInitialSegmentOf
 /-- `relation` 良序 `carrier`。 -/
-def isWellOrderOn {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (carrier : Term depth) : Formula 1 depth :=
+defₛ isWellOrderOn .. (relation parameters carrier) : Formula 1 depth :=
   .conj (isLinearOrderOn relation parameters carrier) <|
     .forallE <|
       .imp (.conj (Formula.subset Term.newest carrier.weaken) (Formula.existsMem Term.newest .truth)) (.existsE <|
           isLeastOf relation parameters.weaken.weaken (.bound 1) Term.newest)
 derive_free_closed isWellOrderOn
 /-- `function` 从 `source` 到 `target` 保序。 -/
-def isOrderPreserving {sourceCount targetCount depth : Nat} (𝒞 : OrderedPairConvention) (sourceRelation : BinarySchema sourceCount)
+defₛ isOrderPreserving {sourceCount targetCount depth} (𝒞 : OrderedPairConvention) (sourceRelation : BinarySchema sourceCount)
     (sourceParameters : TermVector sourceCount depth) (targetRelation : BinarySchema targetCount) (targetParameters : TermVector targetCount depth)
     (function source target : Term depth) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 function source target) <|
@@ -168,9 +156,8 @@ def isOrderPreserving {sourceCount targetCount depth : Nat} (𝒞 : OrderedPairC
                 targetParameters.weaken.weaken.weaken.weaken (.bound 1) (.bound 0)))
 derive_free_closed isOrderPreserving
 /-- `function` 反映并保持两个严格关系。 -/
-def isOrderEmbedding {sourceCount targetCount depth : Nat} (𝒞 : OrderedPairConvention) (sourceRelation : BinarySchema sourceCount)
-    (sourceParameters : TermVector sourceCount depth) (targetRelation : BinarySchema targetCount) (targetParameters : TermVector targetCount depth)
-    (function source target : Term depth) : Formula 1 depth :=
+defₛ isOrderEmbedding .. (𝒞 sourceRelation sourceParameters targetRelation targetParameters)
+    (function source target) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 function source target) <|
     Formula.forallMem source <| Formula.forallMem source.weaken <|
       Formula.forallMem target.weaken.weaken <|
@@ -182,32 +169,30 @@ def isOrderEmbedding {sourceCount targetCount depth : Nat} (𝒞 : OrderedPairCo
                 targetParameters.weaken.weaken.weaken.weaken (.bound 1) (.bound 0)))
 derive_free_closed isOrderEmbedding
 /-- `function` 是两个序之间的同构。 -/
-def isOrderIsomorphism {sourceCount targetCount depth : Nat} (𝒞 : OrderedPairConvention) (sourceRelation : BinarySchema sourceCount)
-    (sourceParameters : TermVector sourceCount depth) (targetRelation : BinarySchema targetCount) (targetParameters : TermVector targetCount depth)
-    (function source target : Term depth) : Formula 1 depth :=
+defₛ isOrderIsomorphism .. (𝒞 sourceRelation sourceParameters targetRelation targetParameters)
+    (function source target) : Formula 1 depth :=
   .conj (isOrderEmbedding 𝒞 sourceRelation sourceParameters
       targetRelation targetParameters function source target) <|
     .conj (isInjective 𝒞 function) (isSurjectiveOnto 𝒞 function source target)
 derive_free_closed isOrderIsomorphism
 /-- `function` 是一个序的自同构。 -/
-def isOrderAutomorphism {parameterCount depth : Nat} (𝒞 : OrderedPairConvention) (relation : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (function carrier : Term depth) : Formula 1 depth :=
+defₛ isOrderAutomorphism .. (𝒞 relation parameters function carrier) : Formula 1 depth :=
   isOrderIsomorphism 𝒞 relation parameters relation parameters
     function carrier carrier
 derive_free_closed isOrderAutomorphism
 /-- 集合编码关系是 `carrier` 上的严格偏序。 -/
-def isStrictOrderRelation (𝒞 : OrderedPairConvention)
-    {depth : Nat} (relation carrier : Term depth) : Formula 1 depth :=
+defₛ isStrictOrderRelation (𝒞)
+    {depth} (relation carrier : Term depth) : Formula 1 depth :=
   isStrictPartialOrderOn (RelationSchema.setCoded 𝒞) (.singleton relation) carrier
 derive_free_closed isStrictOrderRelation
 /-- 集合编码关系是 `carrier` 上的严格线序。 -/
-def isLinearOrderRelation (𝒞 : OrderedPairConvention)
-    {depth : Nat} (relation carrier : Term depth) : Formula 1 depth :=
+defₛ isLinearOrderRelation (𝒞)
+    {depth} (relation carrier) : Formula 1 depth :=
   isLinearOrderOn (RelationSchema.setCoded 𝒞) (.singleton relation) carrier
 derive_free_closed isLinearOrderRelation
 /-- 集合编码关系良序 `carrier`。 -/
-def isWellOrderRelation (𝒞 : OrderedPairConvention)
-    {depth : Nat} (relation carrier : Term depth) : Formula 1 depth :=
+defₛ isWellOrderRelation (𝒞)
+    {depth} (relation carrier) : Formula 1 depth :=
   isWellOrderOn (RelationSchema.setCoded 𝒞) (.singleton relation) carrier
 derive_free_closed isWellOrderRelation
 end Formula

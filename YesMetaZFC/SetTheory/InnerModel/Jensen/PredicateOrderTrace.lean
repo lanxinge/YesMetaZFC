@@ -67,7 +67,7 @@ theoremₛ congr_l (t : Ra_ordered_d B X P) (same : ∀ x, M.mem x X → (M.mem 
 
 theoremₛ trace_l (cut : Ra_cut_d A X U) : Ra_ordered_d U X L := by
   obtain_dep ⟨a,oa,lx⟩ := s.level
-  have lu := ja_value_trace_l K oa lx cut
+  haveₛ lu := ja_value_trace_l via [K]
   obtain_dep ⟨γ,P,og,ord⟩ := ja_order_rep_l Z oa lu
   have t : Ra_ordered_d U X P := ⟨⟨a,oa,lu⟩,γ,og,ord⟩
   exact (s.congr_l Z t fun x hx => ⟨cut.2 x hx,fun h => (cut.1 x h).2⟩).symm ▸ t

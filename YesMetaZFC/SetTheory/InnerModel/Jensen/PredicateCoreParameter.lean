@@ -23,10 +23,10 @@ theoremₛ Ra_c1_d.parameter_preimage_l (Z : M.Models ZF) {ω A α c C R ρ p H 
     ∃ u d S, Spred_d I d B D S ∧ M.PairMember I u p j ∧ Finite_d I ω u ∧ (∀ x, M.mem x u → M.IsOrdinal x) ∧
       (u = p ∨ Op_lt_d u p) ∧ ∀ {x a n F r i e s}, M.mem x ρ → Ss1_formula_d I ω a n F r → M.mem i ω → M.mem e ω →
         M.IsSetFunctionFromTo I s e ρ → (Ssk_wit_d I ω d B u a i s x ↔ Ssk_wit_d I ω c C p a i s x) := by
-  obtain_dep ⟨u, d, S, hS, up, read⟩ := h.truth_l Z hw oa hC hs tr nat
+  obtain_dep ⟨u, d, S, hS, up, read⟩ := fillₛ h.truth_l via []
   obtain_dep ⟨F, iso, inv, _⟩ := h.collapse
-  obtain ⟨fu, ou, le⟩ := iso.ordinal_parameter_l Z hw (ja_value_trans_l (ZF.models_kpi_l Z) h.level.2.1)
-    ((inv p u).mp up) fin ord
+  obtain ⟨fu, ou, le⟩ := fillₛ iso.ordinal_parameter_l via
+    [ja_value_trans_l (ZF.models_kpi_l Z) h.level.2.1, (inv p u).mp up]
   exact ⟨u, d, S, hS, up, fu, ou, le, read⟩
 
 theoremₛ Ra_c1_d.p1_fixed_l (Z) {ω A α c C R ρ T p H j b}
@@ -38,7 +38,7 @@ theoremₛ Ra_c1_d.p1_fixed_l (Z) {ω A α c C R ρ T p H j b}
   let I := kp_pair_l k
   have nat : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
   obtain_dep ⟨fin, ord, W, no, _, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := hp.2.1
-  obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := h.parameter_preimage_l Z hw oa hC hs tr nat fin ord
+  obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := fillₛ h.parameter_preimage_l via []
   rcases le with rfl | lt
   · exact up
   obtain ⟨dc, sr⟩ := spred_unique_l I Z.1 hS hs
@@ -46,7 +46,7 @@ theoremₛ Ra_c1_d.p1_fixed_l (Z) {ω A α c C R ρ T p H j b}
   subst S
   have emp := Structure.IsSequenceOfLength.empty I he
   have fn : M.IsSetFunctionFromTo I e e T := ⟨emp.2.1, emp.2.2, fun x hx => (he x hx).elim⟩
-  have q : Ra_p1_candidate_d k ω c C ρ u := ⟨fu, ou, W, no, h.range.1.1.input_mem_of_pairMember up,
+  have q : Ra_p1_candidate_d k ω c C ρ u := ⟨fu, ou, W, no, by chaseₛ [h.range.1.1] ,
     a, n, F, r, i, iw, e, ew, he, ha, fun x => (spec x).trans (and_congr_right fun xr => (read (low x xr) ha iw ew fn).symm)⟩
   rcases hp.2.2 u q with eq | gt
   · exact eq.symm ▸ up

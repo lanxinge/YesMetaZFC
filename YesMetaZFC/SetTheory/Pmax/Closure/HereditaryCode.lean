@@ -44,10 +44,10 @@ theoremₛ cl_hmark_square_l (Z : M.Models ZF) {κ B L F η L' F' η' : M.Domain
     obtain_dep ⟨s,si,t,tj,tag⟩ := a.2.1.1 p pL
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag pij
     obtain_dep ⟨q,qL,qij⟩ := b.2.1.2 s si t tj
-    obtain_dep ⟨m,_,qm⟩ := b.2.2.2.1.2.1 q qL
-    have eq := oc_pair_unique_l (kp_pair_l (ZF.modelsKP Z)) Z ((b.codes_l Z s t m).mpr ⟨q,qL,qij,qm⟩).1 code
+    chaseₛ [b.2.2.2.1] at q as ⟨m,_,qm⟩
+    haveₛ eq := oc_pair_unique_l .. Z ((b.codes_l Z s t m).mpr ⟨q,qL,qij,qm⟩).1 code
     exact_pack ⟨q,qL,n, nB,qij,eq ▸ qm⟩
-  exact ⟨move h h',move h' h⟩
+  balance via []
 
 section Encode
 variable (Z : M.Models ZF)
@@ -79,8 +79,8 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     · rcases (sb a).mp sa.predecessor_mem with ab | eq
       · exact (KP.mem_irrefl_d K b ((os.mem sb.predecessor_mem).transitive a ab b ba)).elim
       · exact (KP.mem_irrefl_d K b (Z.1.eq_of_same_members a b eq ▸ ba)).elim
-  obtain_dep ⟨f,hf⟩ := size
-  obtainₛ g, gf, comp := ⟪S ∘ f⟫ via hf.1, fn
+  obtainₛ f from size
+  obtainₛ g, gf, comp := ⟪S ∘ f⟫
   have hg : M.IsSetInjectionFromTo I g V κ := ⟨gf,fun a b n an bn => by
     chaseₛ⟩
   obtainₛ D, range := ⟪ranₛ(g)⟫
@@ -95,9 +95,9 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     fun v hv => (hg.1.2.2 v hv).imp fun n hn => ⟨(range n).mpr ⟨v,hn.2⟩,hn.2⟩⟩,hg.2⟩,
     fun n hn => by
       obtain_dep ⟨v,vn⟩ := (range n).mp hn
-      exact ⟨v,hg.1.input_mem_of_pairMember vn,vn⟩⟩
-  obtainₛ F, hF := ⟪invₛ(g)⟫ via bij
-  exact ⟨D,F,sub,no,hF⟩
+      balance [hg.1]⟩
+  obtainₛ F, hF := ⟪invₛ(g)⟫
+  balance via []
 
 private set_predicate Cl_hedge0_d / cl_hedge0_m (V f i j) in M using (Extensional M) :=
   ⟪∃ a ∈ V, ∃ b ∈ V, rd_entry0_sat_l(i,a,f) ∧ rd_entry0_sat_l(j,b,f) ∧ a ∈ b⟫
@@ -111,12 +111,12 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
     ∃ B L η F D R r V f, M.MemberSubset B κ ∧ Oc_square_d κ L η F ∧ Cl_hread_d κ z L F B D R r ∧
       Wc_iso_d D R V f ∧ Rd_entry_d r x f ∧ Tc_d x V := by
   obtain_dep ⟨V,tc,size⟩ := small
-  obtain_dep ⟨D,f,sub,no,bij⟩ := cl_hindex_l Z hw hκ zero size
+  obtain_dep ⟨D,f,sub,no,bij⟩ := fillₛ cl_hindex_l via []
   obtain_dep ⟨r,rD,rx⟩ := bij.2 x tc.2.1
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ cl_hedge0_m (.bound 2) (.bound 3) (.bound 1) .newest
+    code := closedₛ set! (j i V f) ⟪⌜cl_hedge0_m⌝ₚ(V, f, i, j)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => f),fun _ => V⟩
+  let ρ := envₛ[V, f]
   obtain_dep ⟨R,read⟩ := rw_rel_exists_l K φ ρ D
   have val i j : φ.toBinarySchema.denote ρ i j ↔ Cl_hedge0_d V f i j := readₛ cl_hedge0_sat_l (hE := Z.1) ..
   have edge i j : Rd_entry_d i j R ↔ M.mem i D ∧ M.mem j D ∧ Cl_hedge0_d V f i j :=
@@ -147,7 +147,7 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
         exact .inr (.inl ⟨rfl,aD⟩)
       · exact .inr (.inr ((I).injective pij tag))
     · intro hit
-      obtain_dep ⟨n,nη,pn⟩ := fL.1.1.2.2 p pL
+      chaseₛ [fL] at p as ⟨n,nη,pn⟩
       have hn : Cl_hbit0_d L F D R z r n := by
         refine ⟨p,pL,pn,?_⟩
         rcases hit with pR | ⟨rfl,iD⟩ | ⟨rfl,rfl⟩
@@ -169,7 +169,7 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
     rcases (mark pL tag).mp hit with pR | ⟨_,iD⟩ | ⟨iz,ir⟩
     · exact (irrefl i ⟨p,tag,pR⟩).elim
     · exact iD
-    · exact (no ((ir.symm.trans iz) ▸ rD)).elim
+    · balance [no]
   · intro p pL
     refine ⟨fun hp => ?_,fun ⟨i,iD,j,jD,ne,tag,hit⟩ => ?_⟩
     · obtain_dep ⟨i,iD,j,jD,tag,_⟩ := (read p).mp hp
@@ -182,7 +182,7 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
       · exact (ne eq).elim
       · exact (no (eq ▸ iD)).elim
   · obtain_dep ⟨p,pL,tag⟩ := sq.2.1.2 z zκ r rκ
-    exact (mark pL tag).mpr (.inr (.inr ⟨rfl,rfl⟩))
+    balance via []
   · intro i iD hit
     obtain_dep ⟨p,pL,tag⟩ := sq.2.1.2 z zκ i (sub i iD)
     rcases (mark pL tag).mp hit with pR | ⟨eq,_⟩ | ⟨_,eq⟩

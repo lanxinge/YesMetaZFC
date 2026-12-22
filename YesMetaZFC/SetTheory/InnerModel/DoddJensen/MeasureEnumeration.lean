@@ -29,25 +29,24 @@ theoremₛ enumerable_l (en : Ra_enumerable_d D X) :
   obtain_dep ⟨c, R, so⟩ := h.root_at_l ⟨i, hi⟩ zero
   obtain_dep ⟨f, of'⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right
     fun t => t.resolve_right (zero i))
-  have cof := h.cofinal_l Z hw of' so sj
-  have fn := h.arrow_function_l of' so sj
-  have da := h.critical o i f D a of' so.1 sj.1
+  haveₛ cof := h.cofinal_l via []
+  haveₛ fn := h.arrow_function_l via []
+  haveₛ da := h.critical .. of' so.1 sj.1
   refine ⟨?_, f, fn0_of_function_l k fn, cof⟩
   intro y hy
   obtain_dep ⟨x, z, xz, yz⟩ := cof y hy
-  obtain_dep ⟨T, g, tx, tr, xt, gx, fg, onto⟩ := en x (fn.input_mem_of_pairMember xz)
-  obtain_dep ⟨B, by', tb⟩ := fn.2.2 T tx
-  obtain_dep ⟨r, ry, gr⟩ := fn.2.2 g gx
+  obtain_dep ⟨T, g, tx, tr, xt, gx, fg, onto⟩ := en x (by chaseₛ)
+  chaseₛ [fn] at T as ⟨B, by', tb⟩
+  chaseₛ [fn] at g as ⟨r, ry, gr⟩
   have bt := h.trans_image_l Z so sj of' tb tr
   have fr := (h.fn_image_l Z of' so sj da tb gr).mp fg
   refine ⟨B, r, by', bt, bt z ((h.mem_iff_l of' xz tb).mp xt) y yz, ry, fr, ?_⟩
-  let ρ (v w : M.Domain) : Env M 2 := ⟨Fin.cases v (fun _ => w), fun _ => v⟩
+  let ρ (v w : M.Domain) := envₛ[v, w]
   let φ := rd_graph_m .range (.bound 0 : Term 2) (.bound 0) (.bound 0) (.bound 1)
   have read u v : Formula.satisfies (ρ u v) φ ↔ Rd_fun_d .range u u u v := rd_graph_sat_l k ..
   have ran : Rd_fun_d .range g g g T := fun t => ⟨onto t, fun ⟨_, it⟩ => (fg.bound_l it).2⟩
   have abs := h.delta_l Z of' so sj (p := φ) (rd_graph_delta_l ..)
-    (by balance [rd_graph_closed_l, Eq.refl]) (ρ g T) (ρ r B)
-    (Fin.cases gr (fun _ => tb))
+    (by balance [rd_graph_closed_l, Eq.refl]) (ρ g T) (ρ r B) (by rowₛ)
   have out := (read r B).mp (abs.mp ((read g T).mpr ran))
   exact fun t => (out t).mp
 

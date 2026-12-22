@@ -35,7 +35,7 @@ theoremₛ ew_move_inj_l (l : M.Models KP) (a₀ : Co_inj0_d n ζ a) (s₀ : Co_
   obtain rfl := ((co_inj0_iff_l l).mp s₀).2 p q v pv qv
   exact ((co_inj0_iff_l l).mp a₀).2 x y p xp yq
 
-theoremₛ Ew_move_d.unique_l (l : M.Models KP) (map : Ra_delta_map_d l X Y π)
+theoremₛ Ew_move_d.unique_l (l) (map : Ra_delta_map_d l X Y π)
     (fs : Fn0_d ζ ζ' s) (np : Ew_node_d ω d ζ X p)
     (one : Ew_move_d ζ ζ' δ π s p q) (two : Ew_move_d ζ ζ' δ π s p r)
     (nq : Ew_node_d ω δ ζ' Y q) (nr : Ew_node_d ω δ ζ' Y r) : q = r := by
@@ -62,7 +62,7 @@ variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (dst : Eg_source_d ω δ
     (inj : Co_inj0_d ζ ζ' s)
 include hw src dst map dd sub inj
 
-theoremₛ Ew_node_d.move_l (np : Ew_node_d ω d ζ X p) :
+theoremₛ Ew_node_d.move_l (np) :
     ∃ q, Ew_node_d ω δ ζ' Y q ∧ Ew_move_d ζ ζ' δ π s p q := by
   obtain_dep ⟨n,a,f,pt,nw,ha,fx,fun'⟩ := np
   obtain_dep ⟨b,ab⟩ := cp0_exists_l k ha.1 inj.1
@@ -75,20 +75,20 @@ theoremₛ Ew_node_d.move_l (np : Ew_node_d ω d ζ X p) :
   have fof : Fn0_d D' B' u := by
     transferₛ from fn via map.delta using [im,bb,fu,fn0_delta_l] reading fn0_sat_l
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => u,fun _ => Y⟩
   have read y t : φ.denote η y t ↔ Rd_entry_d t y u := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨v,vy,new,at'⟩ := dst.uniform_l Z nw se by' φ η (fun _ => uy) (by
     intro t te
     obtain_dep ⟨y,yb,ty⟩ := fof.2.1 t ((sq t).mpr (((se t).mp te).mono_target_l sub))
-    exact ⟨y,yb,(read y t).mpr ty⟩)
+    balance via [])
   obtain_dep ⟨q,qt⟩ := pc_triple_exists_l k n b v
   refine ⟨q,⟨n,b,v,qt,nw,ew_move_inj_l k ha inj ab,vy,E,se,new.mono_target_l (dst.transitive _ by')⟩,
     n,a,f,b,u,v,pt,qt,ab,fu,fun t y => ⟨fun ty =>
       ⟨(se t).mp (new.bound_l ty).1,(read y t).mp (at' _ _ ty)⟩,?_⟩⟩
   rintro ⟨ft,ty⟩
   obtain_dep ⟨z,_,tz⟩ := new.2.1 t ((se t).mpr ft)
-  exact (fn0_function_l k fof).1.2 t z y ((read _ _).mp (at' t z tz)) ty ▸ tz
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

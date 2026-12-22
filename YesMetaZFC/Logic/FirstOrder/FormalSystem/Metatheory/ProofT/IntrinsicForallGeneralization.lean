@@ -52,7 +52,7 @@ theoremₛ line_instance_intro
     Γ ⊢ₘ[T]
       IntrinsicCheckedLine.line_instance
         verifier sequence certificates index := by
-  let bodyVariable : SetTerm [SetSort.set] free := .bvar .here
+  let bodyVariable : SetTerm [SetSort.set] free := bₘ[.here]
   let bodyMatrix : SetFormula [SetSort.set] free :=
     ((certificates.weakenBound SetSort.set ·ₘ numₘ(index)) ≐ₘ
         forall_generalization_certificate_code
@@ -81,7 +81,7 @@ theoremₛ line_instance_intro
           hCurrent)
   have hBodyWitness : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedExists set_levy_bound ωₘ bodyMatrix :=
-    bounded_exists_intro ωₘ bodyMatrix bodyCode hBodyBound hMatrix
+    (fillₛ bounded_exists_intro via [hMatrix])
   let sequenceOne : SetTerm [SetSort.set] free :=
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm [SetSort.set] free :=
@@ -95,9 +95,9 @@ theoremₛ line_instance_intro
   let indexTwo : SetTerm [SetSort.set, SetSort.set] free :=
     indexOne.weakenBound SetSort.set
   let premiseIndexTwo : SetTerm [SetSort.set, SetSort.set] free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let bodyCodeTwo : SetTerm [SetSort.set, SetSort.set] free :=
-    .bvar .here
+    bₘ[.here]
   let innerBody : SetFormula [SetSort.set, SetSort.set] free :=
     ((certificatesTwo ·ₘ indexTwo) ≐ₘ
         forall_generalization_certificate_code
@@ -135,9 +135,7 @@ theoremₛ line_instance_intro
   have hBranch : Γ ⊢ₘ[T]
       forall_generalization_line_condition
         sequence certificates (numₘ(index)) := by
-    have hExists := bounded_exists_intro
-      (numₘ(index)) premiseBody (numₘ(premiseIndex))
-      hPremiseBound hPremiseBody
+    haveₛ hExists := bounded_exists_intro via [hPremiseBody]
     simpa [forall_generalization_line_condition, premiseBody,
       innerBody, sequenceOne, certificatesOne, indexOne,
       sequenceTwo, certificatesTwo, indexTwo, premiseIndexTwo,
@@ -213,7 +211,7 @@ theoremₛ quote_line_instance_intro
         balance [QuineEncoding.quote_formula_abstract_free_top]))
   let abstractBody : SetFormula [SetSort.set] [] :=
     formula_abstract_free_top_condition
-      (.bvar .here) (bodyCode.weakenBound SetSort.set)
+      bₘ[.here] (bodyCode.weakenBound SetSort.set)
   have hSource : Γ ⊢ₘ[T] abstractBody.instantiateTop sourceCode := by
     simpa [abstractBody, formula_abstract_free_top_condition,
       Formula.instantiateTop, Formula.substitute,

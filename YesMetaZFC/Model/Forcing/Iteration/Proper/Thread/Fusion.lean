@@ -29,47 +29,47 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
   have hA := hc.isSetFunctionFromTo
   have inc : Cc_increasing_d I A := by
     intro i k α β hik hi hk
-    rcases hc.isNondecreasing.2 i (hA.input_mem_of_pairMember hi) k (hA.input_mem_of_pairMember hk) hik α β hi hk with he | hlt
+    rcases hc.isNondecreasing.2 i (by chaseₛ) k (by chaseₛ) hik α β hi hk with he | hlt
     · exact he ▸ (fun _ h => h)
-    · exact (hc.1.1.mem (hA.output_mem_of_pairMember hk)).transitive.memberSubset hlt
+    · exact (hc.1.1.mem (by chaseₛ)).transitive.memberSubset hlt
   have coh := row_pr_coherent_l hZF hω h hA inc hQ hv hs
-  obtainₛ L, hL := ⟪i ∈ ω | (j ∈ i ∨ j = i)⟫
+  letₛ L := ⟪i ∈ ω | (j ∈ i ∨ j = i)⟫
   obtainₛ A', ha := ⟪A ↾ L⟫ using I
   have hA' := ha.isSetFunctionFromTo hA (fun i hi => ((hL i).mp hi).1)
-  obtainₛ J, hJ := ⟪ranₛ(A')⟫
+  letₛ J := ⟪ranₛ(A')⟫
   have hAJ : M.IsSetFunctionFromTo I A' L J := ⟨hA'.1, hA'.2.1, fun i hi => by
-    obtain_dep ⟨α, _, hiα⟩ := hA'.2.2 i hi
+    chaseₛ [hA'] at i as ⟨α, _, hiα⟩
     exact ⟨α, (hJ α).mpr ⟨i, hiα⟩, hiα⟩⟩
-  obtainₛ f, hf := ⟪L ↪ ω⟫ using I via (fun i hi => ((hL i).mp hi).1)
+  letₛ f := ⟪L ↪ ω⟫ using I via (fun i hi => ((hL i).mp hi).1)
   have hCount := ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) ⟨f, hf⟩ hAJ (by
     intro α hα
-    obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
-    exact ⟨i, hA'.input_mem_of_pairMember hi, hi⟩)
+    obtainₛ i from (hJ α).mp hα
+    chaseₛ)
   have sub α (hα : M.mem α J) : M.mem α γ := by
     balance [hA'.output_mem_of_pairMember] via [(hJ α).mp hα]
   have cofinal z (hz : M.mem z γ) : ∃ α, M.mem α J ∧ M.mem z α := by
     obtain_dep ⟨K, hK, hu⟩ := hc.isLimit.2.2
     obtain_dep ⟨α, hα, hzα⟩ := (hu z).mp hz
-    obtain_dep ⟨i, hi⟩ := (hK α).mp hα
-    have hiω := hA.input_mem_of_pairMember hi
+    obtainₛ i from (hK α).mp hα
+    chaseₛ as hiω : M.mem i ω
     have pick k (hk : M.mem k ω) (hik : M.mem i k ∨ i = k) (hjk : M.mem j k ∨ j = k) :
         ∃ β, M.mem β J ∧ M.mem z β := by
-      obtain_dep ⟨β, _, hkβ⟩ := hA.2.2 k hk
+      chaseₛ [hA] at k as ⟨β, _, hkβ⟩
       refine ⟨β, (hJ β).mpr ⟨k, (ha.2 k β).mpr ⟨(hL k).mpr ⟨hk, hjk⟩, hkβ⟩⟩, ?_⟩
       rcases hik with hik | rfl
       · balance [inc]
-      · exact hA.1.2 i α β hi hkβ ▸ hzα
+      · balance [hA.1.2]
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hiω j hj with he | hij | hji
     · exact pick j hj (Or.inr (hZF.1.eq_of_same_members i j he)) (Or.inr rfl)
-    · exact pick j hj (Or.inl hij) (Or.inr rfl)
-    · exact pick i hiω (Or.inr rfl) (Or.inl hji)
+    · balance [pick]
+    · balance [pick]
   obtainₛ Y, hY, W, hW, hw := ⟪α ∈ J ↦ p |
     ∃ i x τ, i ∈ L ∧ Entry_d(i, α, A) ∧ Entry_d(i, x, Q) ∧ KPair_d(x, p, τ)⟫ using I
   case total =>
     intro α hα
-    obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
+    obtainₛ i from (hJ α).mp hα
     obtain ⟨hiL, hiα⟩ := (ha.2 i α).mp hi
-    obtain_dep ⟨x, _, hx⟩ := hQ.2.2 i ((hL i).mp hiL).1
+    chaseₛ [hQ] at i as ⟨x, _, hx⟩
     balance via [hv i x hx]
   case unique =>
     intro α _ p q hp hq
@@ -77,7 +77,7 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     obtain_dep ⟨k, y, σ, _, hkα, hky, hyq⟩ := hq
     have hpq := coh i k x y α α p τ q σ hix hky hiα hkα hxp hyq (fun _ h => h)
     have hqq := coh k k y y α α q σ q σ hky hky hkα hkα hyq hyq (fun _ h => h)
-    exact hpq.eq hZF.1 hqq
+    balance [hpq.eq]
   have edge α p : Entry_d M α p W ↔ ∃ i x τ,
       (M.mem j i ∨ j = i) ∧ Entry_d M i α A ∧ Entry_d M i x Q ∧ KPair_d M x p τ := by
     constructor
@@ -93,8 +93,8 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     obtain_dep ⟨β, B, R, hβ, hB, _, p', τ', _, hxp', hpm, _⟩ := hv i x hx
     have he := hA.1.2 i β α hβ hα
     obtain_dep ⟨hep, _⟩ := kpair_injective_l M hxp' hxp
-    exact ⟨B, he ▸ hB, hep ▸ hpm.1⟩
-  · chaseₛ
+    balance [hpm.1]
+  · balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Tail
@@ -125,7 +125,7 @@ theoremₛ row_pr_fuse_l {ω δ F G b γ F' G' P T D V N A E X Q}
       Row_pr_advance_d I F G b D V N A E i x y) :
     ∃ q, M.mem q P ∧ ∀ i x α p τ, Entry_d M i x Q → Entry_d M i α A → KPair_d M x p τ →
       M.IsRestrictionOf I p q α := by
-  have part := row_system_restrict_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) h hc.1.1 hγδ hF hG
+  haveₛ part := row_system_restrict_l via [h, hc.1.1]
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   obtain_dep ⟨J, W, hJ, hw, edge⟩ := row_pr_tail_l hZF hω h hc hQ hoω hv hs
   have hw' : Row_fusion_d I γ F' J W := {

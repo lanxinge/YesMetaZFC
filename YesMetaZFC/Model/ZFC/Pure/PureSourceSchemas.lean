@@ -79,7 +79,7 @@ theoremₛ joinMatrix (kind : SchemaTemplate.Kind) {env}
     simp only [List.forall_mem_cons]
     exact
       ⟨shift _ hn, he _, hi, he _, fun _ h => nomatch h⟩
-  · exact treeTemplate _ (numeral _) (fun i => he _) (he _)
+  · balance [treeTemplate, numeral, he]
   · apply horn _ (node 0 ?_)
     simp only [List.forall_mem_cons]
     exact ⟨numeral 9, hn, he _, ho, fun _ h => nomatch h⟩

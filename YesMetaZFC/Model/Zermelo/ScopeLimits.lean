@@ -46,7 +46,7 @@ theoremₛ sl_pair_fail (d h) (ρ : Env.{u} [] []) :
   exact st_use (p d hd d hd) (fun ⟨c, hc, q⟩ => sl_irrefl d
     (sl_next_sub d h hc d ((q d hd).mpr (nn_in (.inl (V.eq_refl d))))))
 
-noncomputable def sl_stage (d : V.{u}) : Nat → V.{u}
+noncomputable defₛ sl_stage (d) : Nat → V.{u}
   | 0 => d
   | n+1 => sc_next (sl_stage d n)
 

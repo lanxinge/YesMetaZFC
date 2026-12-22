@@ -28,29 +28,28 @@ theoremₛ dj_core_stock_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A) :
     fun f => (sp f).trans and_comm⟩,cg⟩
 
 omit hw C in
-theoremₛ Dj_stock_d.pick_l (Z : M.Models ZF) {P : M.Domain → Prop}
+theoremₛ Dj_stock_d.pick_l (Z : M.Models ZF) {P}
     (s : Dj_stock_d κ A G P) (ca : P A) (a : M.Domain) (aa : M.mem a A) (pa : P a)
     {n} (h : Fin n → M.Domain) (hg : ∀ r, M.mem (h r) G)
     {S} (cs : P S) (sk : M.MemberSubset S κ)
-    {φ : Formula 1 (n+1)} (d : φ.IsDelta0) (c : φ.FreeClosed)
+    {φ} (d : φ.IsDelta0) (c : φ.FreeClosed)
     (total : ∀ i, M.mem i S → ∃ v, M.mem v A ∧ ∃ w : Fin n → M.Domain,
       (∀ t, Rd_entry_d i (w t) (h t)) ∧ Formula.satisfies ((⟨w,fun _ => i⟩ : Env M n).push v) φ) :
     ∃ g, M.mem g G ∧ ∀ i, M.mem i S → Dj_point_d (Fin.cases g h) φ i := by
   let ρ : Env M (n+3) := ⟨Fin.cases S (Fin.cases a (Fin.cases A h)),fun _ => a⟩
   have bound i v t (iv : Rd_entry_d i v (h t)) := (((s.read _).mp (hg t)).1.bound_l iv).2
-  obtain_dep ⟨ψ,read⟩ := dj_choice_schema_l (ZF.modelsKP Z) (S := S) (D := a) h bound φ d c
+  obtain_dep ⟨ψ,read⟩ := dj_choice_schema_l k (S := S) (D := a) h bound φ d c
   obtain_dep ⟨g,cg,fn,pick⟩ := s.select ca ψ ρ
     (Fin.cases cs (Fin.cases pa (Fin.cases ca (fun t => ((s.read _).mp (hg t)).2)))) (by
       intro i ik
       by_cases hi : M.mem i S
       · obtain_dep ⟨v,va,w,hw',val⟩ := total i hi
-        exact ⟨v,va,(read v i).mpr (.inl ⟨hi,w,hw',val⟩)⟩
-      · exact ⟨a,aa,(read a i).mpr (.inr ⟨hi,rfl⟩)⟩)
+        balance via []
+      · balance via [])
   refine ⟨g,(s.read g).mpr ⟨fn,cg⟩,fun i hi => ?_⟩
   obtain_dep ⟨v,_,iv⟩ := fn.2.1 i (sk i hi)
   obtain_dep ⟨_,w,row,sat⟩ := ((read v i).mp (pick i v iv)).resolve_right (fun t => t.1 hi)
-  exact ⟨Fin.cases v w,Fin.cases iv row,(Formula.closed_env_l _ c
-    (funext (Fin.cases rfl (fun _ => rfl)))).mp sat⟩
+  exact ⟨Fin.cases v w,Fin.cases iv row,(Formula.closed_env_l _ c (by rowₛ)).mp sat⟩
 
 variable (s : Dj_stock_d κ A G (Dj_core_d k ω)) (ca : Dj_core_d k ω A)
   (ta : M.TransitiveSet A) (ka : M.mem κ A)
@@ -88,17 +87,16 @@ omit hw in
 theoremₛ Dj_stock_d.distinguish_l : Dj_distinguish_d G := by
   intro f g fg gg
   let h : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
-  have hg : ∀ r, M.mem (h r) G := Fin.cases fg (fun _ => gg)
+  have hg : ∀ r, M.mem (h r) G := by rowₛ
   have fn r := ((s.read _).mp (hg r)).1
-  let φ : Formula 1 3 := .imp (.iff (.mem .newest (.bound 1)) (.mem .newest (.bound 2)))
-    (Formula.extensionalEq (.bound 1) (.bound 2))
+  let φ := set! (x y z) ⟪(x ∈ y ↔ x ∈ z) → y = z⟫
   have read (i v : M.Domain) (w : Fin 2 → M.Domain) :
       Formula.satisfies ((⟨w,fun _ => i⟩ : Env M 2).push v) φ ↔
         ((M.mem v (w 0) ↔ M.mem v (w 1)) → w 0 = w 1) := by
     simp only [φ,Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  have cl : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
+  have cl : φ.FreeClosed := by closedₛ
   obtain_dep ⟨r,rg,sel⟩ := s.pick_l Z ca κ ka s.index h hg s.index (fun _ hi => hi)
     (φ := φ) (.imp (.iff (.mem ..) (.mem ..)) (.atom ..)) cl (by
       intro i ik
@@ -115,11 +113,9 @@ theoremₛ Dj_stock_d.distinguish_l : Dj_distinguish_d G := by
   refine ⟨r,rg,fun i x y z ix iy iz => ?_⟩
   let w : Fin 2 → M.Domain := Fin.cases x (fun _ => y)
   have p := sel i ((fn 0).bound_l ix).1
-  have row : ∀ t, Rd_entry_d i (Fin.cases z w t) (Fin.cases r h t) :=
-    Fin.cases iz (Fin.cases ix (fun _ => iy))
+  have row : ∀ t, Rd_entry_d i (Fin.cases z w t) (Fin.cases r h t) := by rowₛ
   have all : ∀ t, Fn0_d κ A (Fin.cases r h t) := Fin.cases ((s.read _).mp rg).1 fn
   have sat := (dj_point_env_l all ((fn 0).bound_l ix).1 _ row φ).mp p
-  exact (read i z w).mp ((Formula.closed_env_l _ cl
-    (funext (Fin.cases rfl (fun _ => rfl)))).mp sat)
+  exact (read i z w).mp ((Formula.closed_env_l _ cl (by rowₛ)).mp sat)
 
 end YesMetaZFC.SetTheory.InnerModel

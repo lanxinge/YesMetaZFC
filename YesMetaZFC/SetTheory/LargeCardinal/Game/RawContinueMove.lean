@@ -118,7 +118,7 @@ theoremₛ Tg_raw_request_d.continue_checked_l
     ψ,ε,ζ,queries,coords,queryPlay,
     lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,candidateω,queryω,
     finiteTarget,nodeQuery,maxQuery,scopeQuery,emptyQuery,targetLower⟩ :=
-    request.first_l hZFC root cut tree hm qn mn qr lf levels ne
+    (fillₛ request.first_l via [])
   refine_pack ⟨m₀,r₀,row,hm₀,index₀,stored,tuple,rowLink₀,vs₀,code₀,
     L.val,θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,highχ,tree₁,extension₁,node₁,edge₁,move₁,root₁,
     lf₁,levels₁,entries₁,mp,certificateP,embed₁,rootMapP,rootCompP,?_⟩
@@ -251,7 +251,7 @@ theoremₛ Tg_raw_request_d.continue_l
     w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
     γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
     _,_,_,_,_,_,_,_,answered⟩ :=
-    request.continue_checked_l hZFC root cut tree hm qn mn qr lf levels ne prior
+    (fillₛ request.continue_checked_l via [])
   have native := ZFC.models_zf_l (certificate₂.native_l I hZF tree.omega)
   obtain_dep ⟨k',H',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u

@@ -17,7 +17,7 @@ universe x
 noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 
-noncomputable def filterFunction (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ filterFunction (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .nonemptyFiniteSequenceSpace => PureSequenceFilters.graph .nonemptyFiniteSequenceSpace
@@ -41,15 +41,15 @@ theoremₛ filter_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mode
   · exact ⟨fun args => PureSequenceFilters.functional hℳ .nonemptyFiniteSequenceSpace args,
            fun args => PureSequenceFilters.functional hℳ .recursiveSequenceSpace args⟩
 
-noncomputable def filterExpansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion filterInterpretation ℳ :=
+noncomputable defₛ filterExpansion .. (hℳ) : Expansion filterInterpretation ℳ :=
   expansion (filter_functional hℳ)
 
 theoremₛ filter_realizes .. (hℳ) : Realizes (filterExpansion hℳ) :=
   expansion_realizes (filter_functional hℳ)
 
 noncomputable def omegaSpec : Formula S [] [s,s,s,s] :=
-  Nonlogical.BasicSetTheory.omega_recursive_sequence_spec (.fvar (.there .here))
-    (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
+  Nonlogical.BasicSetTheory.omega_recursive_sequence_spec vₘ[.there .here]
+    vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.here]
 
 noncomputable def omegaGraph : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula filterInterpretation omegaSpec
 
@@ -64,13 +64,13 @@ theoremₛ omega_functional .. (hℳ)
   let output := (filterExpansion hℳ).function .union
     (.cons ((filterExpansion hℳ).function .recursiveSequenceSpace (.cons source (.cons seed (.cons recursion .nil)))) .nil)
   refine ⟨output, ?_, ?_⟩
-  · exact (openFormula_correct (filterExpansion hℳ) (filter_realizes hℳ) omegaSpec
-      (.cons output (.cons source (.cons seed (.cons recursion .nil))))).mpr rfl
+  · exact (fillₛ openFormula_correct ..
+    (filter_realizes hℳ) omegaSpec (.cons output (.cons source (.cons seed (.cons recursion .nil))))).mpr rfl
   · intro other hOther
-    exact (openFormula_correct (filterExpansion hℳ) (filter_realizes hℳ) omegaSpec
-      (.cons other (.cons source (.cons seed (.cons recursion .nil))))).mp hOther
+    exact (fillₛ openFormula_correct ..
+      (filter_realizes hℳ) omegaSpec (.cons other (.cons source (.cons seed (.cons recursion .nil))))).mp hOther
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .omegaRecursiveSequence => omegaGraph
@@ -93,7 +93,7 @@ theoremₛ functional .. (hℳ) :
   · intro args
     match args with | .cons source (.cons seed (.cons recursion .nil)) => balance [omega_functional]
 
-noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion .. (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
 theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by

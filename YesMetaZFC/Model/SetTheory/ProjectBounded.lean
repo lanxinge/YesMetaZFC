@@ -13,10 +13,10 @@ open Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-noncomputable def image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) : Env N n :=
+noncomputable defₛ image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) : Env N n :=
   ⟨fun i => e (ρ.bound i), fun i => e (ρ.free i)⟩
 
-theoremₛ image_env_push_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) (x : M.Domain) :
+theoremₛ image_env_push_l (e) .. (ρ) (x : M.Domain) :
     image_env_l e (ρ.push x) = (image_env_l e ρ).push (e x) := by
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
@@ -35,18 +35,17 @@ theoremₛ delta0_image_l (e) (hi : Function.Injective e)
   have sub a b : (∀ x, M.mem x a → M.mem x b) ↔ ∀ y, N.mem y (e a) → N.mem y (e b) := by
     constructor
     · intro h y hy
-      obtain ⟨x, hx, rfl⟩ := (he a y).mp hy
-      balance [Iff.mp, mem, h]
-    · exact fun h x hx => (mem x b).mpr (h (e x) ((mem x a).mp hx))
+      balance via [(he a y).mp hy]
+    · balance via []
   have ext a b : (∀ x, M.mem x a ↔ M.mem x b) ↔ ∀ y, N.mem y (e a) ↔ N.mem y (e b) := by
     constructor
     · intro h y
-      exact ⟨(sub a b).mp (fun x => (h x).mp) y, (sub b a).mp (fun x => (h x).mpr) y⟩
+      balance via []
     · intro h x
-      exact ⟨(sub a b).mpr (fun y => (h y).mp) x, (sub b a).mpr (fun y => (h y).mpr) x⟩
+      balance via []
   induction hφ with
-  | falsum => simp only [Formula.satisfies_falsum_iff]
-  | truth => simp only [Formula.satisfies_truth_iff]
+  | falsum => deep_rfl
+  | truth => deep_rfl
   | mem s t => simp only [Formula.satisfies_mem_iff, eval_image_env_l]; exact mem _ _
   | atom r hr ts =>
     cases r with
@@ -85,15 +84,15 @@ theoremₛ formula_image_l (e)
     constructor
     · intro h y
       obtain ⟨x,rfl⟩ := onto y
-      exact (mem x a).symm.trans ((h x).trans (mem x b))
-    · exact fun h x => (mem x a).trans ((h (e x)).trans (mem x b).symm)
+      balance [mem]
+    · balance via []
   have subset a b : (∀ x, M.mem x a → M.mem x b) ↔
       ∀ y, N.mem y (e a) → N.mem y (e b) := by
     constructor
     · intro h y hy
       obtain ⟨x,rfl⟩ := onto y
-      exact (mem x b).mp (h x ((mem x a).mpr hy))
-    · exact fun h x hx => (mem x b).mpr (h (e x) ((mem x a).mp hx))
+      balance [mem]
+    · balance via []
   induction φ with
   | falsum => rfl
   | truth => rfl

@@ -14,11 +14,11 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Relat
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def number_m (hℳ : Theory.Models ℳ PureModel.theory) (n : Nat) : PureModel.Carrier ℳ :=
+noncomputable defₛ number_m (hℳ : Theory.Models ℳ PureModel.theory) (n : Nat) : PureModel.Carrier ℳ :=
   (numₘ(n) : SetTerm [] []).eval (Env.empty : Env (PureCompletedStage.expansion hℳ).model [] [])
 
-theoremₛ numeral_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory)
-    {bound free : SetContext} (n : Nat)
+theoremₛ numeral_satisfies_m (hℳ)
+    {bound free : SetContext} (n)
     (env : Env ℳ (pureContext_m (SetSort.set :: bound)) (pureContext_m free)) :
     (numeral_m (bound := bound) (free := free) n).satisfies env ↔
       env.boundVal .here = number_m hℳ n := by
@@ -39,7 +39,7 @@ theoremₛ numeral_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory)
     · intro h
       refine ⟨number_m hℳ n, (ih _).mpr rfl, ?_⟩
       rw [h]
-      exact PureFinalBasic.successor_value hℳ (number_m hℳ n)
+      balance [PureFinalBasic.successor_value]
 
 theoremₛ specialize_satisfies_m (hℳ) {free}
     (env : Env ℳ [] (pureContext_m free))

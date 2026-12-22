@@ -42,10 +42,10 @@ theoremₛ node_local_satisfies (row) :
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest row
 
-noncomputable def quoteValue (𝒩 : Structure.{0,0,0,x} signature) (formula : SetSentence) : 𝒩.Carrier .set :=
+noncomputable defₛ quoteValue (𝒩 : Structure.{0,0,0,x} signature) (formula : SetSentence) : 𝒩.Carrier .set :=
   (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])
 
-theoremₛ quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula) :
     quoteValue 𝒩 formula = numeral 𝒩 (IntrinsicQuotation.value formula) :=
   (IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula).semantically_entails 𝒩 h𝒩
 
@@ -92,10 +92,10 @@ theoremₛ header_projection (h𝒩)
     projection_of_witness (field_node h𝒩 tag _ hFields 1 (by simp))⟩
 
 /-- MP 节点的结论参数允许任意内部公式码。 -/
-noncomputable def mpCodeOf (𝒩 : Structure.{0,0,0,x} signature) (premise implication conclusion : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable defₛ mpCodeOf (𝒩 : Structure.{0,0,0,x} signature) (premise implication conclusion : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 2 [z 𝒩, conclusion, premise, implication]
 
-noncomputable def mpCode (𝒩 : Structure.{0,0,0,x} signature) (premise implication : 𝒩.Carrier .set)
+noncomputable defₛ mpCode (𝒩 : Structure.{0,0,0,x} signature) (premise implication)
     (conclusion : SetSentence) : 𝒩.Carrier .set :=
   mpCodeOf 𝒩 premise implication (quoteValue 𝒩 conclusion)
 
@@ -145,7 +145,7 @@ theoremₛ mp_local_code (h𝒩)
     · rw [hHead]
       exact expr_bound h𝒩 hValues ObjectProofNode.mpShape.head
         ((by decide +kernel : ∀ j : Fin 5, j ≠ 4 → j ∈ ObjectProofNode.mpShape.head.variables) i hMissing)
-  have hpQueries := header_projection h𝒩 (hφ) hPremise
+  haveₛ hpQueries := header_projection via []
   have hiQueries := header_projection h𝒩 (node_natural h𝒩 7 (by simp [hφ, hψ])) hImplication
   apply (node_local_satisfies _).mpr
   refine_pack ⟨ObjectProofNode.mpShape, (by table_mem), values, hBound, hHead, ?_⟩

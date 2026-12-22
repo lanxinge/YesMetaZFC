@@ -42,8 +42,7 @@ theoremₛ Bi_d.imp_l (interval source)
   apply (meet.2 d bound.1).trans
   apply (and_iff_right bound.2).trans
   apply (imp.2 d bound.1).trans
-  exact ⟨fun all m hm => all m ((interval.meet_l I source hd ha).mp hm),
-    fun all m hm => all m ((interval.meet_l I source hd ha).mpr hm)⟩
+  balance [interval.meet_l]
 
 theoremₛ Bi_d.boolean_l (interval source) : Boolean_d I A R z := by
   have sub a (ha : M.mem a A) := ((interval.carrier a).mp ha).1
@@ -53,17 +52,17 @@ theoremₛ Bi_d.boolean_l (interval source) : Boolean_d I A R z := by
     fun a b ha hb => source.order.antisymm a b (sub a ha) (sub b hb)⟩
   refine_pack ⟨order,hz,(fun a ha => source.bot_le a (sub a ha)),?_,?_,?_⟩
   · intro a b ha hb
-    obtain ⟨m,hm⟩ := source.meet a b (sub a ha) (sub b hb)
-    exact ⟨m,by balance [Iff.mpr, interval.meet_l]⟩
+    obtainₛ m from source.meet a b (sub a ha) (sub b hb)
+    balance [Iff.mpr, interval.meet_l]
   · intro a b ha hb
-    obtain ⟨i,hi⟩ := source.imp a b (sub a ha) (sub b hb)
-    obtain ⟨c,hc⟩ := source.meet u i interval.bound hi.1
-    exact ⟨c,by balance [interval.imp_l]⟩
+    obtainₛ i from source.imp a b (sub a ha) (sub b hb)
+    obtainₛ c from source.meet u i interval.bound hi.1
+    balance [interval.imp_l]
   · intro a b c ha neg double
     have abot : M.PairMember I a c R := (double.2 a ha).mpr (fun m hm =>
       ((neg.2 b neg.1).mp (order.refl b neg.1)) m (meet_comm_d I hm))
-    obtain ⟨n,hn⟩ := source.imp a z (sub a ha) source.bot_mem
-    obtain ⟨m,hm⟩ := source.meet c n (sub c double.1) hn.1
+    obtainₛ n from source.imp a z (sub a ha) source.bot_mem
+    obtainₛ m from source.meet c n (sub c double.1) hn.1
     have bounds := meet_bounds_d I source.order hm
     have hmA := (interval.carrier m).mpr ⟨hm.1,source.order.trans m c u hm.1 (sub c double.1)
       interval.bound bounds.1 ((interval.carrier c).mp double.1).2⟩
@@ -73,7 +72,7 @@ theoremₛ Bi_d.boolean_l (interval source) : Boolean_d I A R z := by
       have lb := meet_bounds_d I source.order lifted
       have ln := source.order.trans l m n lifted.1 hm.1 hn.1 lb.1 bounds.2
       balance [Iff.mp, hn.adjoint_l, source.order, lifted.1, meet_of_le_l, sub, lb.2])
-    obtain ⟨l,hl⟩ := source.meet c b (sub c double.1) (sub b neg.1)
+    obtainₛ l from source.meet c b (sub c double.1) (sub b neg.1)
     have lz := ((double.2 c double.1).mp (order.refl c double.1)) l
       ((interval.meet_l I source double.1 neg.1).mpr hl)
     have mz := source.order.trans m l z hm.1 hl.1 source.bot_mem ((hl.2 m hm.1).mpr ⟨bounds.1,mb⟩) lz

@@ -17,7 +17,7 @@ set_predicate Cyl_d / cyl_m (B s U) in M :=
   ⟪∀ f, f ∈ U ↔ f ∈ B ∧ s ⊆ f⟫
 
 theoremₛ cyl_exists_l (hKP : M.Models KP) (B s : M.Domain) : ∃ U, Cyl_d B s U := by
-  obtainₛ U, hU := ⟪f ∈ B | s ⊆ f⟫ via₀ hKP
+  letₛ U := ⟪f ∈ B | s ⊆ f⟫ via₀ hKP
   exact ⟨U, hU⟩
 
 theoremₛ cyl_unique_l (hE : Extensional M) {B s U V : M.Domain}
@@ -52,8 +52,8 @@ theoremₛ ds_prefix_compare_l (hE) {ω X s t f n m}
 theoremₛ cyl_nonempty_l (hZF : M.Models ZF) ..
     (hω : M.IsOmega ω) (hB : M.IsFunctionSpace I B ω X) (hn hs hU) (hX : ∃ a, M.mem a X) :
     ∃ f, M.mem f U := by
-  obtain_dep ⟨a, ha⟩ := hX
-  obtain_dep ⟨f, hf, hr, _⟩ := ds_extend_l I hZF hω hn hs ha
+  obtainₛ a from hX
+  obtain_dep ⟨f, hf, hr, _⟩ := fillₛ ds_extend_l via []
   exact ⟨f, (hU f).mpr ⟨(hB f).mpr hf, (ds_restrict_iff_l I hs hf.1).mp hr⟩⟩
 
 /-- 两个合法柱集或者不交，或者其中一个包含另一个。 -/
@@ -79,8 +79,8 @@ theoremₛ ds_separate_l (hZF) {ω X B S f g}
   obtain_dep ⟨n, hni, hn⟩ := hω.1.2 i hi
   obtain_dep ⟨s, hs, hsf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
   obtain_dep ⟨t, ht, htg, _⟩ := ds_prefix_l I hZF hω ((hB g).mp hg) hn
-  obtain_dep ⟨U, hU⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
-  obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
+  obtainₛ U from cyl_exists_l (ZF.modelsKP hZF) B s
+  obtainₛ V from cyl_exists_l (ZF.modelsKP hZF) B t
   refine_pack ⟨s, t, U, V, (hS s).mpr ⟨n, hn, hs⟩, (hS t).mpr ⟨n, hn, ht⟩, hU, hV,
     (hU f).mpr ⟨hf, (ds_restrict_iff_l I hs ((hB f).mp hf).1).mp hsf⟩,
     (hV g).mpr ⟨hg, (ds_restrict_iff_l I ht ((hB g).mp hg).1).mp htg⟩, ?_⟩
@@ -99,7 +99,7 @@ theoremₛ cyl_outside_l (hZF) {ω X B S s n U f}
     (hf : M.mem f B) (hfu : ¬ M.mem f U) :
     ∃ t V, M.mem t S ∧ Cyl_d B t V ∧ M.mem f V ∧ M.IsDisjoint U V := by
   obtain_dep ⟨t, ht, htf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
-  obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
+  obtainₛ V from cyl_exists_l (ZF.modelsKP hZF) B t
   have hsub := (ds_restrict_iff_l I ht ((hB f).mp hf).1).mp htf
   refine_pack ⟨t, V, (hS t).mpr ⟨n, hn, ht⟩, hV, (hV f).mpr ⟨hf, hsub⟩, ?_⟩
   intro g ⟨hgu, hgv⟩
@@ -140,7 +140,7 @@ set_predicate Top_basis_d / top_m (B τ) in M satisfies top_read_l :=
 
 @[simp] theoremₛ top_closed_l {d} (B τ : Term d) (hB : B.freeSupport = []) (hτ : τ.freeSupport = []) :
     (top_m B τ).FreeClosed := by
-  simp -implicitDefEqProofs [top_m, Definitional.Formula.FreeClosed, hB, hτ]
+  closedₛ [top_m, hB, hτ]
 
 theoremₛ top_sat_l .. (ρ : Env M d) (B τ) :
     Formula.satisfies ρ (top_m B τ) ↔ Top_d (M := M) (B.eval ρ) (τ.eval ρ) := by
@@ -197,25 +197,25 @@ theoremₛ ds_topology_l (hZF) ..
     have h := hτ U
     exact h.trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
   refine ⟨τ, ⟨fun U hU => ((ht U).mp hU).1, by balance [Iff.mpr, ht, ds_open_whole_l] , ?_, ?_, ?_⟩, ht⟩
-  · obtainₛ e, he := ⟪∅[M]⟫
+  · letₛ e := ⟪∅[M]⟫
     exact ⟨e, he, (ht e).mpr (ds_open_empty_l he)⟩
   · intro U V hU hV
-    obtainₛ W, hW := ⟪z ∈ U | z ∈ V⟫
+    letₛ W := ⟪z ∈ U | z ∈ V⟫
     exact ⟨W, hW, (ht W).mpr (ds_open_inter_l I hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) hB hS
       ((ht U).mp hU) ((ht V).mp hV) hW)⟩
   · intro A hA
-    obtainₛ U, hU := ⟪⋃A⟫
+    letₛ U := ⟪⋃A⟫
     exact ⟨U, hU, (ht U).mpr (ds_open_union_l (fun V hV => (ht V).mp (hA V hV)) hU)⟩
 
 /-- 柱集的相对补也是开集。 -/
 theoremₛ ds_cyl_clopen_l (hZF) {ω X B S s U}
     (hω : M.IsOmega ω) (hB hS hs) (hU : Cyl_d B s U) : Open_d S B U ∧
       ∃ V, (∀ f, M.mem f V ↔ M.mem f B ∧ ¬ M.mem f U) ∧ Open_d S B V := by
-  obtainₛ V, hV := ⟪z ∈ B | z ∉ U⟫
+  letₛ V := ⟪z ∈ B | z ∉ U⟫
   refine ⟨ds_open_cyl_l hs hU, V, hV, fun f hf => ((hV f).mp hf).1, fun f hf => ?_⟩
   obtain_dep ⟨n, hn, hsn⟩ := (hS s).mp hs
   obtain_dep ⟨hfB, hfU⟩ := (hV f).mp hf
-  obtain_dep ⟨t, W, ht, hW, hfW, hUW⟩ := cyl_outside_l I hZF hω hB hS hn hsn hU hfB hfU
+  obtain_dep ⟨t, W, ht, hW, hfW, hUW⟩ := fillₛ cyl_outside_l via []
   exact ⟨t, ht, ((hW f).mp hfW).2, fun g hg htg => (hV g).mpr
     ⟨hg, fun hgu => hUW g ⟨hgu, (hW g).mpr ⟨hg, htg⟩⟩⟩⟩
 
@@ -227,7 +227,7 @@ theoremₛ ds_no_isolated_l (hZF) {ω X B S U f a b}
   classical
   obtain_dep ⟨s, hs, _, hu⟩ := hU.2 f hf
   obtain_dep ⟨n, hn, hsn⟩ := (hS s).mp hs
-  obtain_dep ⟨g, h, hg, hh, hsg, hsh, hgh⟩ := ds_split_l I hZF hω hn hsn ha hb hab
+  obtain_dep ⟨g, h, hg, hh, hsg, hsh, hgh⟩ := fillₛ ds_split_l via []
   by_cases e : g = f
   · exact ⟨h, hu h ((hB h).mpr hh) hsh, fun eh => hgh (e.trans eh.symm)⟩
   · exact ⟨g, hu g ((hB g).mpr hg) hsg, e⟩
@@ -238,7 +238,7 @@ theoremₛ ds_basis_l (hZF) {B S P} (hP : M.IsPowerSetOf P B) :
   obtainₛ (via [cyl_exists_l (ZF.modelsKP hZF) B, cyl_unique_l hZF.1]) F, hF, hf :=
     ⟪s ∈ S ↦ U ∈ P | Cyl_d(B, s, U)⟫
   case bound => exact fun _ U _ h => (hP U).mpr (cyl_subset_l h)
-  exact ⟨F, hF, hf⟩
+  balance via []
 
 /-- 把可数前缀索引收集为实际可数基；重名柱集通过最小原像编号消去。 -/
 theoremₛ ds_countable_basis_l (hZF) {ω B S}
@@ -247,20 +247,20 @@ theoremₛ ds_countable_basis_l (hZF) {ω B S}
     (∀ V, M.mem V K ↔ ∃ s, M.mem s S ∧ Cyl_d B s V) ∧
     ∀ U, Open_d S B U ↔ M.MemberSubset U B ∧
       ∀ f, M.mem f U → ∃ V, M.mem V K ∧ M.mem f V ∧ M.MemberSubset V U := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
+  letₛ P := ⟪𝒫(B)⟫
   obtain_dep ⟨F, hF, hf⟩ := ds_basis_l I hZF (S := S) hP
-  obtainₛ K, hK := ⟪ranₛ(F)⟫
+  letₛ K := ⟪ranₛ(F)⟫
   have hk V : M.mem V K ↔ ∃ s, M.mem s S ∧ Cyl_d B s V :=
     (hK V).trans (exists_congr fun s => hf s V)
   have fk : M.IsSetFunctionFromTo I F S K := ⟨hF.1, hF.2.1, fun s hs =>
     (hF.2.2 s hs).elim fun V hV => ⟨V, (hK V).mpr ⟨s, hV.2⟩, hV.2⟩⟩
   have fs : M.IsSetSurjectiveOnto I F S K := fun V hV =>
-    ((hK V).mp hV).elim fun s hs => ⟨s, hF.input_mem_of_pairMember hs, hs⟩
+    ((hK V).mp hV).elim fun s hs => ⟨s, by chaseₛ, hs⟩
   refine ⟨K, by balance [ZF.ordinal_image_bound_l, hω.isOrdinal, ZF.modelsKP] , hk, fun U => ⟨?_, ?_⟩⟩
   · intro hU
     refine ⟨hU.1, fun f hfU => ?_⟩
     obtain_dep ⟨s, hs, hsf, hu⟩ := hU.2 f hfU
-    obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
+    obtainₛ V from cyl_exists_l (ZF.modelsKP hZF) B s
     exact ⟨V, (hk V).mpr ⟨s, hs, hV⟩, (hV f).mpr ⟨hU.1 f hfU, hsf⟩,
       fun g hg => hu g ((hV g).mp hg).1 ((hV g).mp hg).2⟩
   · rintro ⟨hUB, hU⟩

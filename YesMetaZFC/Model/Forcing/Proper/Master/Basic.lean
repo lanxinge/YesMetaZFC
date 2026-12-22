@@ -18,7 +18,7 @@ theoremₛ mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
     Mstr_d M B R z Y q := by
   refine ⟨hm.1, hm.2.1, fun D hD hd r hr => ?_⟩
   obtain_dep ⟨s, hsD, hsN, hc⟩ := hm.2.2 D ((hY D).mp hD).1 hd r hr
-  exact ⟨s, hsD, (hY s).mpr ⟨hsN, hX s (hd.1 s hsD).1⟩, hc⟩
+  balance [hd.1]
 
 /-- 接受主条件的任意泛型都在 N 内遇到 N 的每个实际稠密集。 -/
 theoremₛ mstr_generic_l (hZF : M.Models ZF) {N q U}
@@ -27,8 +27,7 @@ theoremₛ mstr_generic_l (hZF : M.Models ZF) {N q U}
     ∃ s, M.mem s N ∧ M.mem s D ∧ U s := by
   let ρ : Env M 3 := ((⟨fun _ => D, fun _ => D⟩ : Env M 1).push N).push R
   let φ : UnarySchema 3 := {
-    code := closedₛ .existsE (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 3))
-      (entry_m (.bound 1) .newest (.bound 2)))) }
+    code := closedₛ set! (x F z u) ⟪∃ t, t ∈ u ∧ t ∈ z ∧ ⌜entry_m⌝ₚ(x, t, F)⟫ }
   have hφ p : φ.denote ρ p ↔ ∃ s, M.mem s D ∧ M.mem s N ∧ Entry_d M p s R := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
@@ -36,7 +35,7 @@ theoremₛ mstr_generic_l (hZF : M.Models ZF) {N q U}
   obtain_dep ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by
     intro r hr
     obtain_dep ⟨s, hsD, hsN, p, hpr, hps⟩ := hm.2.2 D hD hd r hr
-    exact_pack ⟨p, hpr, s, hsD, hsN, hps⟩)
+    balance via [])
   exact ⟨s, hsN, hsD, hU.upward p s hp (hd.1 s hsD).1 hps⟩
 
 end YesMetaZFC.Model.Forcing.Internal

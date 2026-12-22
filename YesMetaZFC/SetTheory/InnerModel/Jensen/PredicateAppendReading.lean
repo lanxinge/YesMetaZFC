@@ -40,13 +40,13 @@ theoremₛ Ra_append_d.old_l (xx : M.mem x X) :
   · exact h
   · exact (out (pair.mem_l M tr xx).1).elim
 
-theoremₛ Ra_append_d.row_l (l : M.Models KP) (xx : M.mem x X) :
+theoremₛ Ra_append_d.row_l (l : M.Models KP) (xx) :
     Rd_entry_d δ x P ↔ ∃ p, M.mem p H ∧ Ra_tag_d 1 X p x := by
   constructor
   · rintro ⟨u,tag,up⟩
     rcases (app u).mp up with ⟨ux,_⟩ | ⟨y,_,tg,h⟩
     · exact (out (tag.mem_l M tr ux).1).elim
-    · exact (kpair_injective_l M tg tag).2 ▸ h
+    · chaseₛ
   · intro h
     obtain_dep ⟨p,pair⟩ := (kp_pair_l l).total δ x
     exact ⟨p,pair,(app p).mpr (.inr ⟨x,xx,pair,h⟩)⟩
@@ -54,7 +54,7 @@ theoremₛ Ra_append_d.row_l (l : M.Models KP) (xx : M.mem x X) :
 variable (tags : ∀ p, M.mem p H → ∃ x, M.mem x X ∧ (Ra_tag_d 0 X p x ∨ Ra_tag_d 1 X p x))
 include tags
 
-private theoremₛ Ra_append_d.read_l (l : M.Models KP) : M.mem p H ↔ Ra_readback_d X P δ p := by
+private theoremₛ Ra_append_d.read_l (l) : M.mem p H ↔ Ra_readback_d X P δ p := by
   constructor
   · intro ph
     obtain_dep ⟨x,xx,tag⟩ := tags p ph
@@ -93,21 +93,19 @@ theoremₛ Ra_append_d.mem_l (oa : M.IsOrdinal a) (lx : Ja_value_d P a X) (ht : 
     · exact .inr ((prod p).mpr ⟨δ,x,(single δ).mpr (.inl rfl),xx,pair⟩)
   have py := cl.2 T ty P ⟨fun p h => ⟨sub p h,h⟩,fun _ _ h => h⟩
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_readback_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (p X P δ) ⟪⌜ra_readback_m⌝ₚ(X, P, δ, p)⟫
     delta0 := deltaₛ ra_readback_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [X,P,δ].get i,fun _ => X⟩
   have sat t : φ.toUnarySchema.denote ρ t ↔ Ra_readback_d X P δ t := readₛ ra_readback_sat_l Z.1 ..
-  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z ob lv xy φ ρ
-    (Fin.cases xy (Fin.cases py (Fin.cases dy (fun i => i.elim0))))
+  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z ob lv xy φ ρ (by rowₛ)
   have eq : W = H := Z.1.eq_of_same_members W H fun t => (sep t).trans
     ((and_congr_right fun _ => (sat t).trans (app.read_l (ja_value_trans_l K lx) out tags k).symm).trans
       ⟨And.right,fun h => ⟨hx t h,h⟩⟩)
   exact eq ▸ wy
 
 omit tr in
-theoremₛ Ra_append_d.def_iff_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a)
-    (lx : Ja_value_d P a X) (ht : Ra_height_d δ X)
-    (hs : Spred_d I c X H R) (next : Ja_step_d P X Y)
+theoremₛ Ra_append_d.def_iff_l (hw : M.IsOmega ω) (oa lx ht)
+    (hs : Spred_d I c X H R) (next)
     (dy : M.mem D Y) (dx : M.MemberSubset D X) (wd : M.MemberSubset W D) :
     M.mem W Y ↔ Ra_def_subset_d I ω c X D W := by
   refine ⟨fun wy => app.def_l Z hw oa lx ht hs next wy wd dx,?_⟩
@@ -116,7 +114,7 @@ theoremₛ Ra_append_d.def_iff_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a)
   obtain_dep ⟨V,lv⟩ := ja_value_exists_l K P b
   obtain rfl := ja_step_unique_l K next (ja_successor_l K oa ab lx lv)
   have xy := (ja_step_spec_l K next).2.2
-  have ry := ja_rel_mem_l Z ob lv xy hy hs
+  haveₛ ry := ja_rel_mem_l via []
   exact fun def' => def'.mem_l Z hw ob lv xy ry dy dx hs.1
 
 end YesMetaZFC.SetTheory.InnerModel

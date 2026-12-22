@@ -95,7 +95,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   obtain_dep ⟨_,_,_,_,rδ,sδ,_,_⟩ := w
   have eg a := (gval_check_map_l O Z g gb e ec a (e a)).mpr rfl
   obtain_dep ⟨H,hits,_⟩ := g.value_set_l Z O e eg
-  obtain_dep ⟨D,κ,sub,θκ,κδ,⟨σ,σA,ground⟩,family⟩ := cr_woodin_predicate_l CM hw wd rank θδ r₀ q₀ O g gb e ei ef ec A
+  obtain_dep ⟨D,κ,sub,θκ,κδ,⟨σ,σA,ground⟩,family⟩ := fillₛ cr_woodin_predicate_l via [A]
   refine_pack ⟨D,κ,sub,θκ,κδ,fun ν νδ => ?_⟩
   obtain_dep ⟨L,R,V,N,S,B,i,k,Lδ,κL,νL,rL,sL,rV,strong,names,read⟩ := family ν νδ
   obtain_dep ⟨c,d,mX,mN,map,zX,zN⟩ := strong.models
@@ -188,9 +188,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   let z₁ : M₁.Domain := ⟨z,(touch z z₀).1⟩
   let ρ : Env M₁ 4 := ⟨fun j => [z₁,T₁,Q₁,w].get j,fun _ => w⟩
   let η : Env N₁ 4 := ⟨fun j => [z',T',Q',w'].get j,fun _ => w'⟩
-  have tr := smap_source_l I Z hw s.1 s'.1 j' cr_pred_congr_m cr_pred_congr_closed_l ρ η
-    (Fin.cases (fixed z (lo z z₀)) (Fin.cases (fixed T (lo T t₀))
-      (Fin.cases (fixed Q (lo Q q₀)) (Fin.cases ωi (fun j => Fin.elim0 j)))))
+  have tr := smap_source_l I Z hw s.1 s'.1 j' cr_pred_congr_m cr_pred_congr_closed_l ρ η (by rowₛ)
   let M₂ := rt_model_l X ⟨w⟩
   let N₂ := rt_model_l N ⟨w'⟩
   have i₁ : Function.Injective (Subtype.val : M₂.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -209,16 +207,16 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   have congr := (cr_pred_congr_sat_l Z strong.transitive s' w' Q' T' z').mp (tr.mp
     ((cr_pred_congr_sat_l Z Xtr s w Q₁ T₁ z₁).mpr (by
       intro a b p q hit qp eq na nb
-      obtain_dep ⟨_,na₀,force⟩ := (ground a.val p.val a.property p.property).mp hit
+      obtain_dep ⟨_,na₀,force⟩ := (fillₛ ground .. a.property p.property).mp hit
       obtain_dep ⟨H,bH,HS⟩ := nb
       have nb₀ : Name_d M Q b.val := ⟨H.val,bH,(image_supp_l K Z.1 Subtype.val i₁ f₁).mp HS⟩
-      have eq' := image_eq_force_l K Z.1 Subtype.val i₁ f₁ eq
+      haveₛ eq' := image_eq_force_l via [K, Z.1, i₁, eq]
       have qp' : Below_d M Q T z q.val p.val :=
         ⟨qp.1,fun e => qp.2.1 (Subtype.ext e),
-          (image_entry_iff_l Subtype.val i₁ f₁ (KP.exists_pair K) Z.1 q p T₁).mp qp.2.2⟩
+          (fillₛ image_entry_iff_l .. i₁ f₁ (KP.exists_pair K) Z.1 q p T₁).mp qp.2.2⟩
       have lower : Mem_force_d M Q T z q.val a.val σ := ⟨qp'.1,fun u hu =>
         force.2 u (below_trans_l O force.1 hu qp')⟩
-      exact (ground b.val q.val b.property q.property).mpr ⟨qp'.1,nb₀,
+      exact (fillₛ ground .. b.property q.property).mpr ⟨qp'.1,nb₀,
         mem_force_left_l O Z na₀ nb₀ (qval_name_l σA) eq' lower⟩)))
   have GN : Generic_d N₀ Q' T' z' (G ∘ Subtype.val) := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf
   have predValue {s₀ : M.Domain} {x : E.Domain} (bs : Entry_d E (e s₀) x F) :
@@ -307,7 +305,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       exact ⟨j (l a),compose a⟩)
     (fun x hx y z hy hz => by
       obtain ⟨a,rfl⟩ := (j₀X x).mp hx
-      exact (unique a y hy).trans (unique a z hz).symm)
+      balance [unique])
     (fun x y hx hxy => by
       obtain ⟨a,rfl⟩ := (j₀X x).mp hx
       exact (unique a y hxy).symm ▸ (jY _).mpr ⟨l a,rfl⟩)
@@ -330,7 +328,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 ((em_check_l ZM.1 ZN.1 h he).mp ct)
     rw [hp,eq] at tb
     have ua := qval_unique_l (vals₀ t u tu) (ec a t.val ta)
-    have ub := qval_unique_l (vals (h t) (l u) (lv t u tu)) (ec a' (h t).val tb)
+    have ub := qval_unique_l (fillₛ vals .. (lv t u tu)) (fillₛ ec .. tb)
     exact ua ▸ ub ▸ edge u
   have crit : Wd_crit_d J X' J' (e κ) (e k) := ⟨ord strong.critical.ordinal,
     (ZF.v_ordinal_mem_l J ZE rank' (image_member_l e ei ef |>.mpr κδ)),ord strong.critical.ordinal_image,
@@ -369,8 +367,8 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       g.ground_pull_l (ZF.modelsKP ZM₂) Z.1 Subtype.val i₁ f₁
     have f₂ (a : N₂.Domain) y : M.mem y a.val ↔ ∃ v : N₂.Domain, N₂.mem v a ∧ v.val = y := by
       constructor
-      · chaseₛ
-      · chaseₛ
+      · balance via []
+      · balance via []
     have GN₂ : Generic_d N₂ Q' T' z' (G ∘ Subtype.val) :=
       g.ground_pull_l (ZF.modelsKP ZN₂) Z.1 Subtype.val ni f₂
     obtain_dep ⟨u,ui,ue,uv,us⟩ := @em_lift_same_l M₂ M₀ ZM₂ ZM id m₂ Q₀ T₀ z₀' Q₀ T₀ z₀'
@@ -387,7 +385,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     let L₁ := extension_l N₂ ZN₂ Q' T' z' (G ∘ Subtype.val)
     have commute (x : L₀.Domain) : l (u x) = v (l₂ x) := by
       obtain_dep ⟨t,_,tx⟩ := value_name_l x
-      exact qval_unique_l (lv t (u x) (uv t x tx)) (vv (h t) (l₂ x) (lv₂ t x tx))
+      exact qval_unique_l (lv t (u x) (uv t x tx)) (fillₛ vv .. (lv₂ t x tx))
     let P₀ : L₀.Domain → Prop := fun a => E.mem (j₀ (u a)) A
     let P₁ : L₁.Domain → Prop := fun a => E.mem (j (v a)) U
     have down₀ (t : M₂.Domain) (_nt : Name_d M₂ Q₀ t) : Lower_d M Q T z (Wd_budget_d D ω t.val) := by

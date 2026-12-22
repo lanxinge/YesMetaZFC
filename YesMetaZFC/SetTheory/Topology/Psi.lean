@@ -29,19 +29,19 @@ theoremₛ psi_space_l (Z) .. (hω : M.IsOmega ω) (hA) :
   letₛ τ := ⟪U ∈ (𝒫((ω ∪ A as X)) as P) | Psi_open_d(ω, A, X, U)⟫ using I
   have read U : M.mem U τ ↔ Psi_open_d I ω A X U :=
     (hτ U).trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
-  obtainₛ o, ho := ⟪∅[M]⟫
+  letₛ o := ⟪∅[M]⟫
   have hf := ZF.finite_empty_l I Z hω ho
   refine ⟨X, τ, ⟨hX, read⟩, ⟨fun U h => ((read U).mp h).1, (read X).mpr ?_, ?_, ?_, ?_⟩⟩
   · exact ⟨fun _ h => h, fun a ha _ => ⟨o, hf, fun x hx => Or.inl ((hX x).mpr (Or.inl ((hA.1 a ha).1 x hx)))⟩⟩
   · exact ⟨o, ho, (read o).mpr ⟨fun x hx => (ho x hx).elim, fun a _ h => (ho a h).elim⟩⟩
   · intro U V hu hv
-    obtainₛ W, hW := ⟪z ∈ U | z ∈ V⟫
+    letₛ W := ⟪z ∈ U | z ∈ V⟫
     obtain ⟨u, hu⟩ := (read U).mp hu
     obtain ⟨_, hv⟩ := (read V).mp hv
     refine ⟨W, hW, (read W).mpr ⟨fun x hx => u x ((hW x).mp hx).1, fun a ha h => ?_⟩⟩
     obtain ⟨F, hF, hf⟩ := hu a ha ((hW a).mp h).1
     obtain ⟨G, hG, hg⟩ := hv a ha ((hW a).mp h).2
-    obtainₛ D, hD := ⟪F ∪ G⟫
+    letₛ D := ⟪F ∪ G⟫
     refine ⟨D, by balance [ZF.finite_union_l] , fun x hx => ?_⟩
     rcases hf x hx with h₁ | h₁ <;> rcases hg x hx with h₂ | h₂
     · exact Or.inl ((hW x).mpr ⟨h₁, h₂⟩)
@@ -49,7 +49,7 @@ theoremₛ psi_space_l (Z) .. (hω : M.IsOmega ω) (hA) :
     · exact Or.inr ((hD x).mpr (Or.inl h₁))
     · exact Or.inr ((hD x).mpr (Or.inl h₁))
   · intro V hV
-    obtainₛ U, hU := ⟪⋃V⟫
+    letₛ U := ⟪⋃V⟫
     refine ⟨U, hU, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (fun W h => ((read W).mp (hV W h.1)).1 x h.2),
       fun a ha h => ?_⟩⟩
     obtain ⟨W, hw, haW⟩ := (hU a).mp h
@@ -70,8 +70,8 @@ theoremₛ psi_mix_open_l (Z) {ω A X τ L Y U} (hA)
 /-- 族点的任意子集是闭集。 -/
 theoremₛ psi_closed_ad_l (Z) .. (hω hA hΨ hL) : Tp_closed_d X τ L := by
   let K := ZF.modelsKP Z
-  obtainₛ U, hU := ⟪z ∈ X | z ∉ L⟫
-  obtainₛ o, ho := ⟪∅[M]⟫
+  letₛ U := ⟪z ∈ X | z ∉ L⟫
+  letₛ o := ⟪∅[M]⟫
   refine ⟨fun x hx => (hΨ.1 x).mpr (Or.inr (hL x hx)), U, (hΨ.2 U).mpr ⟨fun x hx => ((hU x).mp hx).1,
     fun a ha _ => ⟨o, ZF.finite_empty_l I Z hω ho, fun x hx => ?_⟩⟩, hU⟩
   have hn := (hA.1 a ha).1 x hx
@@ -79,7 +79,7 @@ theoremₛ psi_closed_ad_l (Z) .. (hω hA hΨ hL) : Tp_closed_d X τ L := by
 
 /-- 有限自然数点集是闭集。 -/
 theoremₛ psi_closed_finite_l (Z) {ω A X τ F} (hA hΨ) (hF : M.MemberSubset F ω) (hf : Finite_d I ω F) : Tp_closed_d X τ F := by
-  obtainₛ U, hU := ⟪z ∈ X | z ∉ F⟫
+  letₛ U := ⟪z ∈ X | z ∉ F⟫
   refine ⟨fun x hx => (hΨ.1 x).mpr (Or.inl (hF x hx)), U, (hΨ.2 U).mpr ⟨fun x hx => ((hU x).mp hx).1,
     fun a ha _ => ⟨F, hf, fun x hx => ?_⟩⟩, hU⟩
   classical
@@ -89,17 +89,17 @@ theoremₛ psi_closed_finite_l (Z) {ω A X τ F} (hA hΨ) (hF : M.MemberSubset F
 /-- Ψ 中的自然数点孤立。 -/
 theoremₛ psi_isolated_l (K : M.Models KP) {ω A X τ n} (hΨ)
     (h : ¬ M.mem n A) (hn : M.mem n ω) : ∃ U, M.mem U τ ∧ ∀ x, M.mem x U ↔ x = n := by
-  obtainₛ U, hU := ⟪{n}⟫
+  letₛ U := ⟪{n}⟫
   exact ⟨U, (hΨ.2 U).mpr ⟨fun x hx => ((hU x).mp hx).symm ▸ (hΨ.1 n).mpr (Or.inl hn),
     fun a ha haU => (h (((hU a).mp haU) ▸ ha)).elim⟩, hU⟩
 
 /-- Ψ 的每个非空开集都含有自然数点。 -/
 theoremₛ psi_dense_nat_l (Z) {ω A X τ U} (hA hΨ) (hU : M.mem U τ) (hne : ∃ x, M.mem x U) :
     ∃ x, M.mem x ω ∧ M.mem x U := by
-  obtain ⟨x, hx⟩ := hne
+  obtainₛ x from hne
   obtain ⟨sub, h⟩ := (hΨ.2 U).mp hU
   rcases (hΨ.1 x).mp (sub x hx) with hn | ha
-  · exact ⟨x, hn, hx⟩
+  · balance via []
   · obtain ⟨F, hF, hf⟩ := h x ha hx
     exact Classical.byContradiction fun he => (hA.1 x ha).2 (ZF.finite_subset_l I Z hF
       (fun y hy => (hf y hy).resolve_left (fun h => he ⟨y, (hA.1 x ha).1 y hy, h⟩)))
@@ -110,10 +110,10 @@ theoremₛ psi_ad_clopen_l (Z) {ω A X τ a} (hω hA hΨ ha) :
   let K := ZF.modelsKP Z
   letₛ V := ⟪({a} as S) ∪ a⟫
   have read x : M.mem x V ↔ x = a ∨ M.mem x a := (hV x).trans (or_congr (hS x) Iff.rfl)
-  obtainₛ o, ho := ⟪∅[M]⟫
+  letₛ o := ⟪∅[M]⟫
   have hv := psi_mix_open_l I Z hA hΨ (fun x hx => ((hS x).mp hx).symm ▸ ha) (hA.1 a ha).1 hV
     (fun b hb => ⟨o, ZF.finite_empty_l I Z hω ho, fun x hx => Or.inl (((hS b).mp hb) ▸ hx)⟩)
-  obtainₛ U, hU := ⟪z ∈ X | z ∉ V⟫
+  letₛ U := ⟪z ∈ X | z ∉ V⟫
   refine ⟨V, hv, ⟨((hΨ.2 V).mp hv).1, U, (hΨ.2 U).mpr ⟨fun x hx => ((hU x).mp hx).1,
     fun b hb hbU => ?_⟩, hU⟩, read⟩
   have hba : b ≠ a := fun e => ((hU b).mp hbU).2 ((read b).mpr (Or.inl e))
@@ -122,7 +122,7 @@ theoremₛ psi_ad_clopen_l (Z) {ω A X τ a} (hω hA hΨ ha) :
   have hxn := (hA.1 b hb).1 x hx
   classical
   by_cases h : M.mem x a
-  · exact Or.inr (hf x hx h)
+  · balance [Or.inr, hf]
   · exact Or.inl ((hU x).mpr ⟨(hΨ.1 x).mpr (Or.inl hxn), fun hv => ((read x).mp hv).elim
       (fun e => psi_ad_not_nat_l I Z hA ha (e ▸ hxn)) h⟩)
 

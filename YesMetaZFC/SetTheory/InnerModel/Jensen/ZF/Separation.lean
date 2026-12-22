@@ -23,7 +23,7 @@ theoremₛ jl_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V)
     (he : ∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e V) (hc : Lr_step_d jl_cut_queries_l V V) :
     ∃ a U, J_d a U ∧ ∀ x, M.mem x U ↔ M.mem x V ∧ L_d x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtainₛ a, ha := ⟪b ∈ V | Ord(b)⟫ via₀ hKP
+  letₛ a := ⟪b ∈ V | Ord(b)⟫ via₀ hKP
   have hta : M.TransitiveSet a := fun b hb c hcb =>
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
@@ -56,7 +56,7 @@ theoremₛ jl_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V)
     have hyV : M.mem Y V := (jh_value_unique_l hM hy hp).symm ▸ hz
     exact ⟨ht Y hyV x hx, b, Y, ⟨((ha b).mp hb).2, hy⟩, hx⟩
   · rintro ⟨hxV, hx⟩
-    obtain_dep ⟨T, hT⟩ := (l_witness_l hKP.1 x).mp hx
+    obtainₛ T from (l_witness_l hKP.1 x).mp hx
     let ρ := rd_seed_env_l x
     have read w : jl_certificate_s.denote ρ w ↔ L0_d w x := by
       simp only [schema_read, jl_certificate_s]
@@ -67,11 +67,11 @@ theoremₛ jl_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V)
     exact (jh_limit_l hM hl hu x).mpr ⟨b, (ha b).mpr ⟨ht W hwV b hb, ho⟩, Y,
       (rc_value_sat_l hKP.1 ..).mpr ⟨W, A, F, hf, hA, hF⟩, hxY⟩
 
-noncomputable def jl_query_s {n} (φ : UnarySchema n) : UnarySchema n := {
+noncomputable defₛ jl_query_s {n} (φ : UnarySchema n) : UnarySchema n := {
   code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj (l_m .newest) (l_rel_m φ.code.erase) }
-noncomputable def jl_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1, jl_query_s q.2⟩)
+noncomputable defₛ jl_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1, jl_query_s q.2⟩)
 
-theoremₛ jl_query_sat_l (hKP : M.Models KP) {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
+theoremₛ jl_query_sat_l (hKP : M.Models KP) .. (φ) (ρ : Env M n) (x : M.Domain) :
     (jl_query_s φ).denote ρ x ↔ L_d x ∧ Formula.satisfies (ρ.push x) (l_rel_m φ.code.erase) := by
   simp only [jl_query_s, schema_eval, Formula.satisfies_conj_iff, l_sat_l hKP,
     Definitional.Term.eval_newest]
@@ -93,14 +93,14 @@ theoremₛ jl_step_transfer_l (hM) {V} {U}
   exact ⟨⟨y, hy.1⟩, (hcut y).mpr ⟨hyV, hy.1⟩, (tr ⟨y, hy.1⟩).mpr hy.2⟩
 
 /-- 任意有限原公式见证族都在包含指定 J 对象的实际 J 层上闭合。 -/
-theoremₛ jl_closed_layer_l (hZF : M.Models ZF) (Φ : Lr_family)
+theoremₛ jl_closed_layer_l (hZF : M.Models ZF) (Φ)
     (A : (l_model_l (ZF.models_kpi_l hZF)).Domain) :
     ∃ a, ∃ U : (l_model_l (ZF.models_kpi_l hZF)).Domain, J_d a U.val ∧
       (l_model_l (ZF.models_kpi_l hZF)).mem A U ∧ Lr_step_d Φ U U := by
   let hM := ZF.models_kpi_l hZF
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   letₛ P := ⟪{A.val, (∅[M] as e)}⟫ with hp
   obtain_dep ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l I hZF hω (jl_cut_queries_l ++ jl_queries_l Φ) P
   have ht := v_transitive_l I hv
@@ -142,14 +142,14 @@ theoremₛ l_model_full_separation_l (hZF : M.Models ZF) {n} (φ : UnarySchema n
   have hρ i : N.mem (ρ.bound i) U := jh_value_transitive_l hM ha.2 S hAU _ (hS i.succ)
   let e : Fin (n + 1) → Term (n + 2) := Fin.cases .newest (fun i => .bound ⟨i.val + 2, by omega⟩)
   let ψ : Delta0UnarySchema (n + 1) := {
-    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 1) e
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (by rowₛ)] lr_rel_m φ.code.erase (.bound 1) e
     delta0 := deltaₛ lr_rel_delta_l .. }
   have tr x (hx : N.mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x := by
     apply (UnarySchema.denote_iff φ ρ x).trans
     apply Iff.trans _ (UnarySchema.denote_iff ψ.toUnarySchema (ρ.push U) x).symm
     simp only [schema_read, ψ]
     exact lr_reflect_core_l φ.code.erase φ.code.closed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
-      rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (ht X hX x hx) hρ)
+      rfl (by rowₛ) (Fin.cases (ht X hX x hx) hρ)
   obtain_dep ⟨Y, hy⟩ := l_model_separation_l hM ψ (ρ.push U) X
   exact ⟨Y, fun x => (hy x).trans (and_congr_right fun hx => (tr x hx).symm)⟩
 

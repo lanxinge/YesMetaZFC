@@ -25,7 +25,7 @@ theoremₛ standard_iff_m {E : Nat → Nat → Nat → Prop} (p : Nat → Nat)
     · intro h
       obtain_dep ⟨a, ha, he⟩ := last_m (n := n) hPA h
       rw [←(ih a).mp ha] at he
-      exact (step n y).mp he
+      balance [step]
     · intro h
       exact History.step_m _ _ hPA ((ih _).mpr rfl) ((step n _).mpr h)
 

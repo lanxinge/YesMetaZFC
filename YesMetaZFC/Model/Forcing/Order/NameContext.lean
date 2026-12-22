@@ -34,8 +34,8 @@ theoremₛ Nr_tree_d.decode_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx
     have eq := typed.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fq₀)
     subst m
     obtain_dep ⟨fx₀,_,fs₀,fu₀,fv₀,fw₀⟩ := cols₀.functions_l hZF tree.letters fq₀
-    have fe₀ := se₀.function_l I hZF tree.enumeration fs₀
-    have ff₀ := sf₀.function_l I hZF tree.conditions fs₀
+    haveₛ fe₀ := se₀.function_l via [tree.enumeration]
+    haveₛ ff₀ := sf₀.function_l via [tree.conditions]
     obtain_dep ⟨xx,ss,uu,vv,ww⟩ := cols₀.mono_l hZF cols sub
     exact_pack ⟨s₀,e₀,f₀,x₀,u₀,v₀,w₀,hs,check,(ds_restrict_iff_l I fs₀ fs.1).mpr ss,
       (ds_restrict_iff_l I fe₀ fe.1).mpr (se₀.mono_l I se ss),(ds_restrict_iff_l I ff₀ ff.1).mpr (sf₀.mono_l I sf ss),

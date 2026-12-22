@@ -15,14 +15,14 @@ namespace BasicSetTheory
 
 open scoped Symbols
 
-noncomputable def symmetric_difference_member_condition {bound free : SetContext}
+noncomputable defₛ symmetric_difference_member_condition {bound free}
     (left right element : SetTerm bound free) : SetFormula bound free :=
   ((element ∈ₘ left) ∧ₘ ¬ₘ (element ∈ₘ right)) ∨ₘ
     ((element ∈ₘ right) ∧ₘ ¬ₘ (element ∈ₘ left))
 
-noncomputable def symmetric_difference_spec {bound free : SetContext}
+noncomputable defₛ symmetric_difference_spec {bound free}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ (left.weakenFree SetSort.set ∪ₘ
         right.weakenFree SetSort.set)) ∧ₘ
@@ -31,15 +31,15 @@ noncomputable def symmetric_difference_spec {bound free : SetContext}
         (right.weakenFree SetSort.set)
         element)
 
-noncomputable def symmetric_difference_separation_exists {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ symmetric_difference_separation_exists ..
+    (left right) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (symmetric_difference_spec
     (left.weakenFree SetSort.set)
     (right.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-noncomputable def symmetric_difference_predicate {free : SetContext}
+noncomputable defₛ symmetric_difference_predicate {free}
     (left right : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -59,9 +59,9 @@ noncomputable def symmetric_difference_definition_instance {bound free : SetCont
 
 noncomputable def symmetric_difference_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let left : SetOpenTerm free := .fvar (.there (.there .here))
-  let right : SetOpenTerm free := .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+  let left : SetOpenTerm free := vₘ[.there (.there .here)]
+  let right : SetOpenTerm free := vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (symmetric_difference_definition_instance left right candidate)
 

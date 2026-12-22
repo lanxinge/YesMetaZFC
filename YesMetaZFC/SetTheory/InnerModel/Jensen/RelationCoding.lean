@@ -43,7 +43,7 @@ theoremₛ rj_eval_l {D e} (fn : Fn0_d L D e) :
   refine Classical.axiomOfChoice (β := fun _ : M.Domain => M.Domain) (r := fun a x => M.mem a L → Rd_entry_d a x e) ?_
   intro a
   by_cases al : M.mem a L
-  · obtain_dep ⟨x, _, ax⟩ := fn.2.1 a al
+  · chaseₛ [fn] at a as ⟨x, _, ax⟩
     exact ⟨x, fun _ => ax⟩
   · exact ⟨a, fun h => (al h).elim⟩
 

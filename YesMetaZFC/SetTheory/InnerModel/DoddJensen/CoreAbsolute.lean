@@ -32,10 +32,10 @@ theoremₛ dj_slice_eq_l {r a} {A} (p : Dj_slice_d l o r a)
   constructor
   · intro sa
     obtain_dep ⟨t, ta, rfl⟩ := (h.full a s).mp sa
-    exact (test t).mp ta
+    balance [test]
   · intro sa
     obtain_dep ⟨t, rfl⟩ := mice s ((read' s).mp sa).2
-    exact h.mem_l.mpr ((test t).mpr sa)
+    balance [h.mem_l.mpr]
 
 theoremₛ dj_core_l (x : M.Domain) :
     Dj_core_d k (e o) x ↔ ∃ y, Dj_core_d l o y ∧ e y = x := by
@@ -43,14 +43,14 @@ theoremₛ dj_core_l (x : M.Domain) :
   · rintro ⟨b, A, slice, hx⟩
     have ob : M.IsOrdinal b := slice.elim fun _ hv => v_ordinal_l I hv.1
     obtain_dep ⟨r, rfl⟩ := h.ord b ob
-    obtain_dep ⟨a, ha⟩ := dj_slice_l W o ((KP.kp_ord_image_l l k e h.inj h.full).mpr ob)
-    obtain rfl := h.dj_slice_eq_l Z W ho hw mice ha slice
+    obtainₛ a from dj_slice_l W o ((KP.kp_ord_image_l l k e h.inj h.full).mpr ob)
+    obtain rfl := fillₛ h.dj_slice_eq_l via []
     obtain_dep ⟨y, rfl⟩ := hx.enclosed_l Z W e h.inj h.full h.ord
     exact ⟨y, ⟨r, a, ha, (h.dj_construct_l W Z).mpr hx⟩, rfl⟩
   · rintro ⟨y, ⟨r, a, ha, hy⟩, rfl⟩
     have or' : N.IsOrdinal r := ha.elim fun _ hu => v_ordinal_l (kp_pair_l l) hu.1
     obtain_dep ⟨A, slice⟩ := dj_slice_l Z (e o) ((KP.kp_ord_image_l l k e h.inj h.full).mp or')
-    obtain rfl := h.dj_slice_eq_l Z W ho hw mice ha slice
+    obtain rfl := fillₛ h.dj_slice_eq_l via []
     exact ⟨e r, e a, slice, (h.dj_construct_l W Z).mp hy⟩
 
 end Im_d
@@ -58,14 +58,14 @@ end Im_d
 variable {ω : M.Domain}
 local_alias "D" => dj_core_model_l Z ω
 
-theoremₛ dj_core_inner_l (ω : M.Domain) : Im_d (M := M) (N := dj_core_model_l Z ω) Subtype.val :=
+theoremₛ dj_core_inner_l (ω : M.Domain) : Im_d (M := M) (N := D) Subtype.val :=
   ⟨fun _ _ eq => Subtype.ext eq, dj_core_full_l Z, fun a oa => ⟨⟨a, dj_core_ordinal_l Z a oa⟩, rfl⟩⟩
 
 theoremₛ dj_core_internal_l (hw : M.IsOmega ω) {o} (ho : D.IsOmega o)
     (x : D.Domain) : Dj_core_d (ZF.modelsKP (dj_core_zf_l Z hw)) o x := by
   let W := dj_core_zf_l Z hw
   have h := dj_core_inner_l Z ω
-  have eq : o.val = ω := KP.kp_omega_image_eq_l (ZF.modelsKP W) k Subtype.val h.inj h.full ho hw
+  have eq : o.val = ω := fillₛ KP.kp_omega_image_eq_l via [ZF.modelsKP W, k, h.inj, h.full]
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have mice s (hs : Dj_mouse_code_d k o.val s) : ∃ t : D.Domain, t.val = s :=
     ⟨⟨s, dj_core_of_single_l Z (.inr ⟨s, eq ▸ hs, dj_mouse_construct_self_l Z s⟩)⟩, rfl⟩

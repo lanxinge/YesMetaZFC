@@ -54,7 +54,7 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
   obtain_dep ⟨H,filter,_⟩ := gen.value_set_l Z O e (fun a => (gval_check_map_l O Z gen hb e ec a (e a)).mpr rfl)
   obtainₛ Q, pow := ⟪𝒫(e D)⟫
   let ρ : Env XE 2 := ⟨fun i => [H,e D].get i,fun _ => e D⟩
-  let φ : BinarySchema 2 := {code := closedₛ sm_subset_value_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ set! (X A H D) ⟪⌜sm_subset_value_m⌝ₚ(D, H, A, X)⟫}
   have val A X : φ.denote ρ A X ↔ Sm_subset_value_d (e D) H A X := readₛ sm_subset_value_sat_l ZE.1 ..
   obtain_dep ⟨F,ff,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := e P) (target := Q)
     (fun A _ => by

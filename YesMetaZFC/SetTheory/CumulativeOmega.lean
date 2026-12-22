@@ -65,7 +65,7 @@ theoremₛ v_doubleton_mem_l (z) .. (I)
     (aV : M.mem a V) (bV : M.mem b V) (pair : ∀ x, M.mem x p ↔ x = a ∨ x = b) : M.mem p V := by
   obtain_dep ⟨U,uV,au,bu⟩ := v_joint_bound_l I rank aV bV
   obtainₛ P, pow := ⟪𝒫(U)⟫
-  exact v_subset_mem_l I rank (v_power_mem_l I rank lim uV pow) fun x hx =>
+  exact v_subset_mem_l I rank (fillₛ v_power_mem_l via []) fun x hx =>
     ((pair x).mp hx).elim (fun eq => eq.symm ▸ (pow a).mpr au) (fun eq => eq.symm ▸ (pow b).mpr bu)
 
 theoremₛ v_kpair_mem_l (z) {δ V a b p}
@@ -97,7 +97,7 @@ theoremₛ v_finite_stage_l (z) {ω n W} (hw) (nw : M.mem n ω)
       obtain ⟨W,rW⟩ := ZF.v_exists_l I z ((hw.isOrdinal (ZF.modelsKP z)).mem nw)
       exact (sat s).mpr fun U rU => ZF.finite_power_l z I hw ((sat n).mp ih W rW)
         (ZF.v_successor_l I z rW rU hs)
-  exact (sat n).mp (fin n nw) W rank
+  balance [sat]
 
 theoremₛ v_omega_member_finite_l (z) {ω V x} (hw)
     (rank : V_d (kp_pair_l (ZF.modelsKP z)) ω V) (hx : M.mem x V) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω x := by
@@ -122,7 +122,7 @@ theoremₛ v_omega_countable_l (CM : M.Models ZFC) {ω V} (hw : M.IsOmega ω)
   have count := ZF.ordinal_image_bound_l I z (hw.isOrdinal (ZF.modelsKP z))
     (ZF.exists_inclusionInjection z I (source := ω) (fun _ h => h)) fn (fun W hW => by
       obtain ⟨i,edge⟩ := (range W).mp hW
-      exact ⟨i,fn.input_mem_of_pairMember edge,edge⟩)
+      chaseₛ)
   have next n (nw : M.mem n ω) : ∃ s, M.mem s ω ∧ M.mem n s := by
     obtain_dep ⟨s,hs,sw⟩ := hw.1.2 n nw
     exact ⟨s,sw,hs.predecessor_mem⟩
@@ -132,10 +132,10 @@ theoremₛ v_omega_countable_l (CM : M.Models ZFC) {ω V} (hw : M.IsOmega ω)
     · rintro ⟨i,W,iw,rW,xW⟩
       obtain ⟨U,edge⟩ := (rec.1.2.2 i).mp iw
       have eq := ZF.v_unique_l I z (rec.recursionValue_of_pairMember iw edge) rW
-      exact ⟨W,(range W).mpr ⟨i,eq ▸ edge⟩,xW⟩
+      balance via []
     · rintro ⟨W,WA,xW⟩
       obtain ⟨i,edge⟩ := (range W).mp WA
-      have iw := fn.input_mem_of_pairMember edge
+      chaseₛ as iw : M.mem i ω
       exact ⟨i,W,iw,rec.recursionValue_of_pairMember iw edge,xW⟩
   exact countable_union_l I CM hw count union fun W WA => by
     obtain ⟨i,edge⟩ := (range W).mp WA

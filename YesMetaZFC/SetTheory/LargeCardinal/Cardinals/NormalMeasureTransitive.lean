@@ -27,7 +27,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
     let t : N.Domain := ⟨s,tr U hU s hs⟩
     exact ⟨t,hs,(sub t a).mpr sa,(sub t b).mpr sb⟩
   have proper : FilterZF.Proper_d (ℳ := N) u := fun a ha => by
-    obtain_dep ⟨x,hx⟩ := h.ultra.2.1 a.val ha
+    obtainₛ x from h.ultra.2.1 a.val ha
     exact ⟨⟨x,tr a.val a.property x hx⟩,hx⟩
   refine ⟨⟨filter,proper,?_⟩,?_,?_,?_⟩
   · intro G filt prop ext a ha
@@ -44,7 +44,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
         obtain_dep ⟨s,hs,sx,sy⟩ := filt.2.2.2 x' y' hx hy
         exact ⟨s.val,hs,(sub s x').mp sx,(sub s y').mp sy⟩
     have proper' : FilterZF.Proper_d (ℳ := M) G.val := fun x hx => by
-      obtain_dep ⟨y,hy⟩ := prop ⟨x,tr G.val G.property x hx⟩ hx
+      obtainₛ y from prop ⟨x,tr G.val G.property x hx⟩ hx
       exact ⟨y.val,hy⟩
     exact h.ultra.2.2 G.val upper proper' ((sub u G).mp ext) a.val ha
   · intro a s sg hs

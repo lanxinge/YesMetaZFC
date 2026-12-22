@@ -25,18 +25,18 @@ private set_predicate Cp_firstAbove_d / cp_firstAbove_m[𝒞] (output input L f)
 end
 namespace UnarySchema
 /-- 从序数源集中筛出固定函数值的全部原像。 -/
-noncomputable def functionPreimageMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable defₛ functionPreimageMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ (cp_preimage_m 𝒞)
 /-- 从序列长度中筛出其值严格超过固定序数的全部索引。 -/
-noncomputable def sequenceIndexAboveMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable defₛ sequenceIndexAboveMember (𝒞) : UnarySchema 2 where
   code := closedₛ (cp_seqAbove_m 𝒞)
 end UnarySchema
 namespace BinarySchema
 /-- 以序数良序选择固定函数值的最小原像。 -/
-noncomputable def leastPreimageValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ leastPreimageValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ (cp_leastPreimage_m 𝒞)
 /-- 选择共尾序列中首个严格超过输入序数的索引。 -/
-noncomputable def firstIndexAboveValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ firstIndexAboveValue (𝒞) : BinarySchema 2 where
   code := closedₛ (cp_firstAbove_m 𝒞)
 end BinarySchema
 namespace Formula
@@ -46,7 +46,7 @@ theoremₛ satisfies_functionPreimageMember_iff
     (UnarySchema.functionPreimageMember 𝒞).denote env index ↔
       ℳ.PairMember 𝕀 index (env.bound 0) (env.bound 1) := by
   dsimp only [UnarySchema.functionPreimageMember]
-  exact readₛ (cp_preimage_sat_l 𝕀 _)
+  exact readₛ cp_preimage_sat_l 𝕀 ..
 /-- 序列越过索引模式的纸面语义。 -/
 theoremₛ satisfies_sequenceIndexAboveMember_iff
     .. (𝕀 env index) :
@@ -55,7 +55,7 @@ theoremₛ satisfies_sequenceIndexAboveMember_iff
         ℳ.PairMember 𝕀 index value (env.bound 1) ∧
           ℳ.mem (env.bound 0) value := by
   dsimp only [UnarySchema.sequenceIndexAboveMember]
-  exact readₛ (cp_seqAbove_sat_l 𝕀 _)
+  exact readₛ cp_seqAbove_sat_l 𝕀 ..
 /-- 最小原像值模式的纸面语义。 -/
 theoremₛ denote_leastPreimageValue_iff
     .. (𝕀 env) (input output : ℳ.Domain) :
@@ -66,7 +66,7 @@ theoremₛ denote_leastPreimageValue_iff
           ∀ earlier, ℳ.mem earlier output →
             ¬ ℳ.PairMember 𝕀 earlier input (env.bound 1) := by
   dsimp only [BinarySchema.leastPreimageValue]
-  exact readₛ (cp_leastPreimage_sat_l 𝕀 _)
+  exact readₛ cp_leastPreimage_sat_l 𝕀 ..
 /-- 首次越过值模式的纸面语义。 -/
 theoremₛ denote_firstIndexAboveValue_iff
     .. (𝕀 env input output) :
@@ -80,13 +80,13 @@ theoremₛ denote_firstIndexAboveValue_iff
               ℳ.PairMember 𝕀 earlier value (env.bound 1) ∧
                 ℳ.mem input value := by
   dsimp only [BinarySchema.firstIndexAboveValue]
-  exact readₛ (cp_firstAbove_sat_l 𝕀 _)
+  exact readₛ cp_firstAbove_sat_l 𝕀 ..
 end Formula
 end Project
 end Definitional
 open Definitional.Project
 /-- 从序数上的非空可分离谓词子集取出极小见证。 -/
-private theorem ordinal_least_total_l
+private theoremₛ ordinal_least_total_l
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {source A : ℳ.Domain} (hOrd : ℳ.IsOrdinal source) {P : ℳ.Domain → Prop}
     (hA : ∀ i, ℳ.mem i A ↔ ℳ.mem i source ∧ P i)
@@ -101,9 +101,9 @@ private theorem ordinal_least_total_l
     (hLeast j ((hA j).mpr ⟨hOrd.transitive i hSrc j hji, hPj⟩)) (Or.inr hji)
   exact (hOrd.mem hSrc).wellOrder.linear.irrefl j (hEq ▸ hji) (hEq ▸ hji)
 /-- 序数上极小见证具有唯一性。 -/
-private theorem ordinal_least_unique_l
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {source i j : ℳ.Domain} (hOrd : ℳ.IsOrdinal source) (P : ℳ.Domain → Prop)
+private theoremₛ ordinal_least_unique_l
+    .. (hExt)
+    {source i j} (hOrd) (P : ℳ.Domain → Prop)
     (hi : ℳ.mem i source ∧ P i ∧ ∀ k, ℳ.mem k i → ¬ P k)
     (hj : ℳ.mem j source ∧ P j ∧ ∀ k, ℳ.mem k j → ¬ P k) :
     i = j := by
@@ -130,7 +130,7 @@ theoremₛ exists_rightInverseInjection_of_surjection_from_ordinal
   case total =>
     intro x hx
     letₛ A := ⟪i ∈ source | ⟨i, x⟩[_] ∈ function⟫
-    exact ordinal_least_total_l hZF.1 hSourceOrdinal hA (hSurjective x hx)
+    exact fillₛ ordinal_least_total_l via [hZF.1, hSurjective x hx]
   case unique =>
     intro x _ i j hi hj
     exact ordinal_least_unique_l hZF.1 hSourceOrdinal (fun k => ℳ.PairMember 𝕀 k x function) hi hj
@@ -170,11 +170,11 @@ theoremₛ exists_firstIndexAboveFunction
     obtain_dep ⟨v, hv, xv⟩ := (union x).mp hx
     obtain_dep ⟨w, wv⟩ := (range v).mp hv
     letₛ A := ⟪i ∈ length | ∃ y, ⟨i, y⟩[_] ∈ sequence ∧ x ∈ y⟫
-    exact ordinal_least_total_l hZF.1 ord hA ⟨w, f.input_mem_of_pairMember wv, v, wv, xv⟩
+    exact ordinal_least_total_l hZF.1 ord hA ⟨w, by chaseₛ, v, wv, xv⟩
   case unique =>
     intro x _ i j hi hj
     exact ordinal_least_unique_l hZF.1 ord (fun k => ∃ v, ℳ.PairMember 𝕀 k v sequence ∧ ℳ.mem x v) hi hj
-  exact ⟨F, fn, edge⟩
+  balance via []
 end Structure.IsCofinalNondecreasingOrdinalSequence
 namespace Structure.IsCofinality
 /--
@@ -189,19 +189,19 @@ theoremₛ eq_or_mem_of_cofinalFunctionRange
     κ = source ∨ ℳ.mem κ source := by
   have hFunToRange : ℳ.IsSetFunctionFromTo 𝕀 function source range := by
     refine ⟨hFunction.1, hFunction.2.1, fun x hx => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := hFunction.2.2 x hx
+    chaseₛ [hFunction] at x as ⟨y, _, hy⟩
     exact ⟨y, (hRange y).mpr ⟨x, hy⟩, hy⟩
   have hSurj : ℳ.IsSetSurjectiveOnto 𝕀 function source range := fun y hy => by
-    obtain_dep ⟨x, hx⟩ := (hRange y).mp hy
-    exact ⟨x, hFunction.input_mem_of_pairMember hx, hx⟩
+    obtainₛ x from (hRange y).mp hy
+    chaseₛ
   obtain_dep ⟨rangeToSource, hRangeToSource, _⟩ :=
     (fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [hSourceCardinal.1])
   obtain_dep ⟨relation, orderType, hRelation, hOrder, hOrderType⟩ :=
     ZF.exists_membershipWellOrderType_of_subsetOrdinal
       hZF 𝕀 hCofinalRange.1.1 hCofinalRange.2.1
-  have hOrderTypeOrd := hOrderType.isOrdinal hZF 𝕀 hOrder
+  haveₛ hOrderTypeOrd := hOrderType.isOrdinal via []
   have hCofLeOrdType :=
-    hCofinalRange.cofinality_le_orderType hZF 𝕀 hRelation hOrder hOrderType hCofinality
+    (fillₛ hCofinalRange.cofinality_le_orderType via [])
   obtain_dep ⟨orderTypeToRange, hOrderTypeToRange⟩ :=
     (hOrderType.equinumerous hZF 𝕀 hOrder).symm hZF 𝕀
   rcases hCofLeOrdType with hSame | hκOrderType
@@ -227,7 +227,7 @@ theoremₛ cofinality_eq_lengthCofinality
     κ = μ := by
   -- 复合 `cf(length) → length → α`，其值域共尾，得到 `cf(α) ≤ cf(length)`。
   obtain_dep ⟨lengthSeq, hLengthSeq⟩ := hLengthCofinality.hasCofinalSequence
-  obtain_dep ⟨targetComp, hTargetComp⟩ := hCofinal.exists_composition hZF 𝕀 hLengthSeq
+  obtain_dep ⟨targetComp, hTargetComp⟩ := fillₛ hCofinal.exists_composition via []
   have hTargetCompFun := hTargetComp.isSetFunctionFromTo
   letₛ targetRange := ⟪ranₛ(targetComp)⟫
   have hTargetLeLength :=
@@ -244,15 +244,13 @@ theoremₛ cofinality_eq_lengthCofinality
   have hSeqFun := hCofinal.isSetFunctionFromTo
   have hIndexRangeCofinal : ℳ.IsCofinalSubset indexRange length := by
     refine ⟨hLengthSeq.isLimitOrdinal, fun idx hIdx => ?_, fun idx => ⟨fun hIdxLen => ?_, ?_⟩⟩
-    · obtain_dep ⟨input, hPair⟩ := (hindexRange idx).mp hIdx
-      balance [hIndexSeqFun.output_mem_of_pairMember]
-    · obtain_dep ⟨idxVal, hIdxValα, hIdxValPair⟩ := hSeqFun.2.2 idx hIdxLen
+    · balance via [(hindexRange idx).mp hIdx]
+    · chaseₛ [hSeqFun] at idx as ⟨idxVal, hIdxValα, hIdxValPair⟩
       obtain_dep ⟨tSeqRange, hTSeqRange, hTSeqUnion⟩ := hTargetSeq.isLimit.2.2
       obtain_dep ⟨tVal, htValR, hIdxValT⟩ := (hTSeqUnion idxVal).mp hIdxValα
       obtain_dep ⟨tIdx, htIdxVal⟩ := (hTSeqRange tVal).mp htValR
-      have htIdxκ := hTargetSeq.isSetFunctionFromTo.input_mem_of_pairMember htIdxVal
-      obtain_dep ⟨selIdx, hSelIdxLen, htValSelIdx⟩ :=
-        hFirstIndexFun.2.2 tVal (hTargetSeq.value_mem htIdxκ htIdxVal)
+      chaseₛ [hTargetSeq.isSetFunctionFromTo] as htIdxκ : ℳ.mem tIdx μ
+      chaseₛ [hFirstIndexFun, (hTargetSeq.value_mem htIdxκ htIdxVal)] at tVal as ⟨selIdx, hSelIdxLen, htValSelIdx⟩
       obtain_dep ⟨_, _, ⟨selVal, hSelIdxVal, htValSel⟩, _⟩ :=
         (hFirstIndexPairs tVal selIdx).mp htValSelIdx
       have hIdxValOrd := hCofinal.isNondecreasing.1.2 idx hIdxLen idxVal hIdxValPair
@@ -272,12 +270,10 @@ theoremₛ cofinality_eq_lengthCofinality
         (hIndexSeqPairs tIdx selIdx).mpr ⟨htIdxκ, tVal, htIdxVal, htValSelIdx⟩
       exact ⟨selIdx, (hindexRange selIdx).mpr ⟨tIdx, hPair⟩, hIdxSel⟩
     · rintro ⟨selIdx, hSelR, hIdxSel⟩
-      obtain_dep ⟨tIdx, htIdxSel⟩ := (hindexRange selIdx).mp hSelR
-      balance [hLengthOrd.transitive, hIndexSeqFun.output_mem_of_pairMember]
+      balance [hLengthOrd.transitive, hIndexSeqFun.output_mem_of_pairMember] via [(hindexRange selIdx).mp hSelR]
   have hLengthLeTarget :=
-    hLengthCofinality.eq_or_mem_of_cofinalFunctionRange
-      hZF 𝕀 hTargetCofinality.isCardinal hIndexSeqFun hindexRange hIndexRangeCofinal
-  exact hLengthCofinality.isCardinal.1.eq_of_eq_or_mem hLengthLeTarget hTargetLeLength
+    (fillₛ hLengthCofinality.eq_or_mem_of_cofinalFunctionRange via [hTargetCofinality.isCardinal])
+  balance [hLengthCofinality.isCardinal.1.eq_of_eq_or_mem]
 end Structure.IsCofinalNondecreasingOrdinalSequence
 end SetTheory
 end YesMetaZFC

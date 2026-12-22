@@ -67,14 +67,14 @@ local notation "Occₘ(" k ", " i ", " c ")" =>
 private theorem occ_num_subst {s t : SetContext}
     (τ : VariableSubstitution signature s [] t) (n : Nat) :
     (numₘ(n) : SetOpenTerm s).substituteFree τ = numₘ(n) :=
-  finite_numeral_term_substituteMapped VariableSubstitution.boundId τ n
+  fillₛ finite_numeral_term_substituteMapped .. τ n
 
 private theorem occ_node_subst {s t : SetContext}
     (τ : VariableSubstitution signature s [] t) (k : StructuralCodeTag)
     (xs : List (SetOpenTerm s)) :
     (structural_node_code_term k xs).substituteFree τ =
       structural_node_code_term k (xs.map fun x => x.substituteFree τ) :=
-  structural_node_code_term_substituteMapped VariableSubstitution.boundId τ k xs
+  fillₛ structural_node_code_term_substituteMapped .. k xs
 
 /-- 二元节点由节点等式及任一子项的出现性作证。 -/
 private theorem occ_pair (c : Code) {p q : SetSentence}
@@ -221,7 +221,7 @@ theoremₛ quote_term_free_index_occurs
       | cons _ _ =>
           have hc := quote_term_code_mem_expression (.app f xs)
           simp only [quote_term, e] at hc ⊢
-          exact occ_app index _ _ _ hc (quote_arguments_free_index_occurs index xs hx)
+          balance [occ_app, quote_arguments_free_index_occurs]
 
 /-- 参数列的出现性来自首项或余列。 -/
 theoremₛ quote_arguments_free_index_occurs
@@ -242,7 +242,7 @@ theoremₛ quote_free_variable_term_occurs
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol} (entry : Variable free sort) :
     ⊢ₑ Occₘ(.term, entry.index, quote_term (bound := bound) (.fvar entry)) :=
-  quote_term_free_index_occurs entry.index (.fvar entry) rfl
+  fillₛ quote_term_free_index_occurs .. rfl
 
 /-! ## 公式的 Hilbert 编译像 -/
 
@@ -271,11 +271,11 @@ private theorem occ_relation {σ : Signature} [QuotationNumbering σ]
           simp only [Arguments.free_index_occurs, or_false] at hy
           rw [quote_relation_membership_eq r xs e,
             quote_membership_arguments_cons_eq r xs e x y he] at hc ⊢
-          exact occ_binary .membership (Or.inr rfl) i (quote_term x) (quote_term y) hc
-            (hy.imp (quote_term_free_index_occurs i x) (quote_term_free_index_occurs i y))
+          exact fillₛ occ_binary via
+            [Or.inr rfl, hc, hy.imp (quote_term_free_index_occurs i x) (quote_term_free_index_occurs i y)]
   | predicate =>
       rw [quote_relation_predicate_eq r xs e] at hc ⊢
-      exact occ_pred i _ _ _ hc (quote_arguments_free_index_occurs i xs h)
+      balance [occ_pred, quote_arguments_free_index_occurs]
 
 /-- 公式中出现的自由变量，在该公式的 Quine 码中也可证出现。 -/
 theoremₛ quote_formula_free_index_occurs

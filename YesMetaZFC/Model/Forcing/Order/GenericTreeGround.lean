@@ -34,7 +34,7 @@ theoremₛ dense_family_bound_l {Q T z D δ P}
   obtainₛ W, sets := ⟪𝒫(Q)⟫
   obtainₛ i, fi := ⟪D ↪ W⟫ using I via (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
   obtain_dep ⟨f,ff⟩ := small
-  balance [ZF.exists_compositionInjection] via [ZF.power_injection_l I hZF sets power ff]
+  balance [ZF.exists_compositionInjection] via [(fillₛ ZF.power_injection_l via [])]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -57,7 +57,7 @@ theoremₛ sequence_filter_l {ω Q T D f} (O : Cond_order_d M Q T Q)
       Gset_d Q T Q D H ∧
       ∀ p q, M.mem p H → M.mem q H → ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (x t F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   have sat p q : φ.denote ρ p q ↔ Entry_d M q p T := readₛ entry_sat_l M hZF.1 ..
   have chain i j p q (ij : M.mem i j) (ip : Entry_d M i p f) (jq : Entry_d M j q f) : Entry_d M q p T :=
     (sat p q).mp (ZF.rel_chain_l I hZF φ ρ hw ff
@@ -90,13 +90,13 @@ theoremₛ sequence_filter_l {ω Q T D f} (O : Cond_order_d M Q T Q)
   · intro p hp
     exact ⟨((members p).mp hp).1,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ ((members p).mp hp).1)⟩
   · obtain_dep ⟨i,_,hi⟩ := hw.1.1
-    obtain_dep ⟨p,_,ip⟩ := ff.2.2 i hi
+    chaseₛ [ff] at i as ⟨p,_,ip⟩
     exact ⟨p,includes ip⟩
   · intro p q hp hq pq
     obtain_dep ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
-    exact (members q).mpr ⟨hq,i,r,ir,by balance [O.trans, ff.output_mem_of_pairMember]⟩
-  · chaseₛ
-  · chaseₛ
+    balance [O.trans]
+  · balance via []
+  · balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -121,8 +121,7 @@ theoremₛ countable_run_l {ω Q T X e p₀} (O : Cond_order_d M Q T Q)
         Entry_d M q p T ∧ ∀ E, Entry_d M i E e → Dense_set_d M Q T Q E → M.mem q E := by
   let ρ : Env M 2 := ⟨fun i => [Q,T].get i,fun _ => Q⟩
   let φ : UnarySchema 4 := {
-    code := closedₛ .conj (entry_m .newest (.bound 2) (.bound 4))
-      (.imp (dense_set_m (.bound 3) (.bound 4) (.bound 3) (.bound 1)) (.mem .newest (.bound 1))) }
+    code := closedₛ set! (x D t u v) ⟪⌜entry_m⌝ₚ(x, t, v) ∧ (⌜dense_set_m⌝ₚ(u, v, u, D) → x ∈ D)⟫ }
   have sat p a q : φ.denote ((ρ.push p).push a) q ↔
       Entry_d M q p T ∧ (Dense_set_d M Q T Q a → M.mem q a) := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
@@ -135,7 +134,7 @@ theoremₛ countable_run_l {ω Q T X e p₀} (O : Cond_order_d M Q T Q)
       exact ⟨q,qp.1,(sat p a q).mpr ⟨qp.2.2,fun _ => qa⟩⟩
     · exact ⟨p,hp,(sat p a p).mpr ⟨O.refl p hp,fun h => (no h).elim⟩⟩)
   refine ⟨f,ff,zero,fun i j p q succ ip jq => ?_⟩
-  obtain_dep ⟨a,_,ia⟩ := ef.2.2 i (ff.input_mem_of_pairMember ip)
+  chaseₛ [ef, (ff.input_mem_of_pairMember ip)] at i as ⟨a,_,ia⟩
   exact ⟨((sat p a q).mp (step i j p q succ ip jq a ia)).1,
     fun E iE => ((sat p E q).mp (step i j p q succ ip jq E iE)).2⟩
 
@@ -143,14 +142,14 @@ theoremₛ countable_filter_l {ω Q T D e p₀} (O hw dc)
     (dense : ∀ E, M.mem E D → Dense_set_d M Q T Q E)
     (ef : M.IsSetFunctionFromTo I e ω D) (onto : M.IsSetSurjectiveOnto I e ω D)
     (hp₀) : ∃ H, M.mem p₀ H ∧ Gset_d Q T Q D H := by
-  obtain_dep ⟨f,ff,zero,step⟩ := countable_run_l hZF O hw dc ef hp₀
+  obtain_dep ⟨f,ff,zero,step⟩ := fillₛ countable_run_l via []
   obtain_dep ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw ff
     (fun i j p q succ ip jq => (step i j p q succ ip jq).1) (by
       intro E hE
       obtain_dep ⟨i,hi,iE⟩ := onto E hE
       obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
-      obtain_dep ⟨p,_,ip⟩ := ff.2.2 i hi
-      obtain_dep ⟨q,_,jq⟩ := ff.2.2 j hj
+      chaseₛ [ff] at i as ⟨p,_,ip⟩
+      chaseₛ [ff] at j as ⟨q,_,jq⟩
       exact ⟨j,q,jq,(step i j p q succ ip jq).2 E iE (dense E hE)⟩)
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   exact ⟨H,(members p₀).mpr ⟨hp₀,o,p₀,zero o empty,O.refl p₀ hp₀⟩,filter⟩
@@ -255,9 +254,9 @@ theoremₛ gn_deadline_l {ω Q T e f} (hw) (ff : M.IsSetFunctionFromTo I f ω Q)
     obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
     exact succ.eq hZF.1 hk ▸ hl
   refine ⟨u,by balance [fn0_of_function_l] ,⟨?_,?_⟩⟩
-  · exact fun i j p q _ _ succ ip jq => (step i j p q succ ip jq).1
+  · balance via []
   · intro i k D p hi _ iD ik kp dense
-    obtain_dep ⟨q,_,iq⟩ := ff.2.2 i hi
+    chaseₛ [ff] at i as ⟨q,_,iq⟩
     exact (step i k q p (((entries i k).mp ik).2) iq kp).2 D iD dense
 
 /-- 原 DC 工厂直接生产合法总列和命中表，不假定调度成功。 -/
@@ -282,9 +281,9 @@ theoremₛ gn_run_filter_l {ω X Q T e f u} (hw O)
       intro E hE
       obtain_dep ⟨hE,dense⟩ := (members E).mp hE
       obtain_dep ⟨i,iE⟩ := (hN E).mp hE
-      obtain_dep ⟨k,hk,ik⟩ := fu.2.1 i (fe.input_mem_of_pairMember iE)
-      obtain_dep ⟨p,_,kp⟩ := ff.2.1 k hk
-      exact ⟨k,p,kp,run.hits i k E p (fe.input_mem_of_pairMember iE) hk iE ik kp dense⟩)
+      chaseₛ [fu] at i as ⟨k,hk,ik⟩
+      chaseₛ [ff] at k as ⟨p,_,kp⟩
+      exact ⟨k,p,kp,run.hits i k E p (by chaseₛ) hk iE ik kp dense⟩)
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -397,7 +396,7 @@ theoremₛ Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀}
     ∃ p b f u, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧
         ∀ o, (∀ x, ¬ M.mem x o) → Entry_d M o p₀ f := by
-  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l hZF hw dc O fe hp₀
+  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := fillₛ gn_run_exists_l via []
   obtain_dep ⟨p,b,fp,branch,de,hb,lf,ru⟩ := tree.of_run_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fe) ff fu run
   balance via []
 
@@ -429,15 +428,15 @@ theoremₛ Gn_tree_d.ground_generic_l {ω c X R Z Y d h l r F A p b e f}
   let N := smdl_structure_l I (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have order := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O
-  obtain_dep ⟨e₀,b₀,f₀,u,fe,ff,fu,de₀,hb₀,lf₀,_,run⟩ := tree.run_l hZF hw fp branch
+  haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
+  obtain_dep ⟨e₀,b₀,f₀,u,fe,ff,fu,de₀,hb₀,lf₀,_,run⟩ := fillₛ tree.run_l via []
   have eq := de₀.unique_l I hZF.1 de
   subst e₀
   have eq := hb₀.unique_l I hZF.1 hb
   subst b₀
   have eq := lf₀.unique_l I hZF.1 lf
   subst f₀
-  obtain_dep ⟨V,D,H,range,dense,members,filter,_⟩ := gn_run_filter_l hZF hw order fe ff fu run
+  obtain_dep ⟨V,D,H,range,dense,members,filter,_⟩ := fillₛ gn_run_filter_l via []
   obtain_dep ⟨C,family⟩ := dense_family_l native Q T Q
   have sub : M.MemberSubset C.val D := by
     intro E hE
@@ -475,7 +474,7 @@ theoremₛ gn_source_branch_l .. (hw) (dc : Dc_d I ω)
   obtain_dep ⟨p,b,f,u,fp,branch,de,hb,lf,ru,zero⟩ := tree.branch_exists_l hZF hw dc
     (image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O) fe
     ((image_member_l Subtype.val inj full).mpr hp₀)
-  obtain_dep ⟨H,sub,contains,generic⟩ := tree.ground_generic_l hZF source trans native O hw fp branch de hb lf onto
+  obtain_dep ⟨H,sub,contains,generic⟩ := fillₛ tree.ground_generic_l via []
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   exact_pack ⟨Z,Y,d,h,l,r,F,A,tree,p,b,e,f,u,H,fp,branch,de,onto,hb,lf,ru,sub,by balance [contains, zero] ,generic⟩
 

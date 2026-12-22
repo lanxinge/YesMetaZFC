@@ -35,8 +35,8 @@ theoremₛ successor_transform (h𝒩)
     (hTransform : PureSourceTransformConstruction.Graph 1 mode depth parameter output output) :
     PureSourceTransformConstruction.Graph 1 mode depth parameter (next 𝒩 output) (next 𝒩 output) := by
   have hNil := fields_natural h𝒩 (fields := []) (by simp)
-  have hArgs := PureSourceTransformConstruction.cons_arguments h𝒩 hm hd hp ho hNil ho hNil hTransform
-    (PureSourceTransformConstruction.nil_arguments h𝒩 hm hd hp hSmall)
+  haveₛ hArgs := PureSourceTransformConstruction.cons_arguments via
+    [PureSourceTransformConstruction.nil_arguments h𝒩 hm hd hp hSmall]
   have h := PureSourceTransformConstruction.application h𝒩 1 FunctionSymbol.successor.ctorIdx (Or.inl rfl)
     hm hd hp [output] [output] (by simp [ho]) (by simp [ho]) hArgs
   have hSymbol : node 𝒩 FunctionSymbol.successor.ctorIdx [] = numeral 𝒩 ObjectNumeralSyntax.successorSymbol :=
@@ -59,8 +59,8 @@ theoremₛ graph_transform (h𝒩)
     (hm hd hp hSmall) (hi : mem 𝒩 input (w 𝒩)) (ho)
     (hGraph : Graph 𝒩 input output) : PureSourceTransformConstruction.Graph 1 mode depth parameter output output := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralSyntax.invariantAtCondition (.fvar .here) (.fvar (.there .here))
-      (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))))
+    (ObjectNumeralSyntax.invariantAtCondition vₘ[.here] vₘ[.there .here]
+      vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))])
     (.cons mode (.cons depth (.cons parameter .nil))) (by
       intro input hi
       rw [invariantAt_satisfies, invariantAt_satisfies]

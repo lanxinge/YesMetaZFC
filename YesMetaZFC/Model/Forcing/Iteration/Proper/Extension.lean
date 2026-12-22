@@ -31,7 +31,7 @@ theoremₛ row_iteration_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n
           (∀ α, E.IsCofinality J (e ω) (e α) ↔ M.IsCofinality I ω α) ∧
           ∀ α cf, M.IsCofinality I cf α → M.mem ω cf → ∀ Y, E.MemberSubset Y (e α) →
             E.CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ E.MemberSubset Y (e β) := by
-  obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ω
+  obtainₛ κ from ZF.exists_hartogsNumber hZF I ω
   have hp := row_iteration_proper_l hZFC hω hRule hPr h
   refine ⟨κ, hκ, fun β D V hD hV U hU => ?_⟩
   have hs := h.1.stages β D V hD hV

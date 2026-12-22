@@ -37,20 +37,19 @@ theoremₛ Dj_succ_copy_d.range_bounded_l (Z : M.Models ZF)
   have mark := ((const T T').mp tt).2
   intro x y xy
   obtain_dep ⟨f,f',⟨E,fE,_⟩,ff,rep⟩ := (read x y).mp xy
-  have fY := g.inject.1.input_mem_of_pairMember ff
+  chaseₛ as fY : M.mem f Y
   obtain_dep ⟨L,lY,ran⟩ := (ja_value_closed_l K oa hY).1.exists_l k .range fY fY fY
-  obtain_dep ⟨L',_,ll⟩ := g.inject.1.2.2 L lY
-  have srcFn := (m₀.functions f (m₀.projection.input_mem_of_pairMember fE)).retarget_l (C := L)
+  chaseₛ [g.inject] at L as ⟨L',_,ll⟩
+  have srcFn := (m₀.functions f (by chaseₛ [m₀.projection])).retarget_l (C := L)
     fun u v uv => (ran v).mpr ⟨u,uv⟩
   let ρ (d L f : M.Domain) : Env M 3 := ⟨fun n => [d,L,f].get n,fun _ => f⟩
   let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have sat d L f : Formula.satisfies (ρ d L f) φ ↔ Fn0_d d L f := fn0_sat_l k.1 ..
   have dstFn := (sat D L' f').mp ((g.base_l I k sy.2 sx.2 ty tx (p := φ) (fn0_delta_l ..)
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ d L f) (ρ D L' f')
-    (Fin.cases dd (Fin.cases ll (Fin.cases ff (fun n => n.elim0))))).mp ((sat d L f).mpr srcFn))
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ d L f) (ρ D L' f') (by rowₛ)).mp ((sat d L f).mpr srcFn))
   apply (dj_real_mem_const_l Z ob hX h.index h.ultra raw'.2.2.1 m raw'.2.1 iso' rep mark).mpr
   refine ⟨D,h.ultra.base.top,fun u hu => ?_⟩
-  obtain_dep ⟨v,vl,uv⟩ := dstFn.2.1 u hu
+  chaseₛ [dstFn] at u as ⟨v,vl,uv⟩
   exact ⟨v,tr L' (bound L L' ll) v vl,uv⟩
 
 end YesMetaZFC.SetTheory.InnerModel

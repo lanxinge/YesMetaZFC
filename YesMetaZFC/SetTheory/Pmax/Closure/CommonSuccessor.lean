@@ -20,7 +20,7 @@ theoremₛ Cl_raw_row_table_d.finite_cover_l
   have one {x : M.Domain} (xc : M.mem x C) :
       ∃ i Y Y', Rd_entry_d i Y N ∧ Rd_entry_d i Y' D ∧ M.mem x Y' := by
     obtain_dep ⟨f,fx⟩ := (map.range x).mp xc
-    have fg := map.projection.input_mem_of_pairMember fx
+    chaseₛ [map.projection] as fg : M.mem f G
     obtain_dep ⟨i,iw,Y,iy,fy⟩ := (h.union f).mp ((pool f).mp fg).1
     obtain_dep ⟨V,iv⟩ := (h.ideals.2 i).mp iw
     obtain_dep ⟨_,_,_,work,_⟩ := h.theory i Y V iy iv
@@ -43,10 +43,10 @@ theoremₛ Cl_raw_row_table_d.finite_cover_l
       have yy := raw.function.1.2 i Y' W' iy' (e.symm ▸ jw')
       exact_pack ⟨j,W,W',jw,jw',fun y hy => ((List.mem_cons).mp hy).elim
         (fun e => e.symm ▸ yy ▸ xi) (cover y)⟩
-    · obtain_dep ⟨_,_,_,_,_,r⟩ := raw.member_row i j Y Y' W' ij iy iy' jw'
+    · obtain_dep ⟨_,_,_,_,_,r⟩ := fillₛ raw.member_row via []
       exact_pack ⟨j,W,W',jw,jw',fun y hy => ((List.mem_cons).mp hy).elim
         (fun e => e.symm ▸ ((r x).mp xi).1) (cover y)⟩
-    · obtain_dep ⟨_,_,_,_,_,r⟩ := raw.member_row j i W W' Y' ji jw jw' iy'
+    · obtain_dep ⟨_,_,_,_,_,r⟩ := fillₛ raw.member_row via []
       exact_pack ⟨i,Y,Y',iy,iy',fun y hy => ((List.mem_cons).mp hy).elim
         (fun e => e.symm ▸ xi) (fun hv => ((r y).mp (cover y hv)).1)⟩
 
@@ -68,7 +68,7 @@ theoremₛ Cl_limit_row_table_d.raw_collapse_l
     intro x xc y yc eq
     obtain_dep ⟨i,Y,Y',iy,iy',all⟩ := raw.finite_cover_l CM hw h pool model.map [x,y] (by simpa using ⟨xc,yc⟩)
     have init := (raw.read i Y Y' iy iy').1
-    have kp := (h.successor_hc_l CM wf hw u rel pool model raw bwell iy iy').1
+    have kp := (fillₛ h.successor_hc_l via []).1
     exact congrArg Subtype.val (kp.1.eq_of_same_members ⟨x,all x (by simp)⟩ ⟨y,all y (by simp)⟩
       (fun t => eq t.val (init.1 t.val t.property)))
   obtain_dep ⟨V,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wC ext
@@ -98,9 +98,9 @@ theoremₛ Cl_limit_row_table_d.simultaneous_successor_l {ω Ω z δ a E F N J X
       M.IsUnionOf β W ∧ M.IsOrdinal β ∧ Wc_iso_d B T β r ∧ M.CardinalLessOrEqual I β ω ∧
       Wc_iso_d C T V e ∧ Rd_entry_d b β e := by
   obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,β,r,D,heights,rel,pool,model,raw,un,ord,iso,count,_⟩ :=
-    h.simultaneous_raw_l CM wf hw zero ef sub ultra norm avoid
+    (fillₛ h.simultaneous_raw_l via [])
   have well := h.raw_well_founded_l CM wf hw zero hΩ ef ultra sub norm avoid rel pool model raw iso ord count
-  obtain_dep ⟨V,e,collapse,be⟩ := h.raw_collapse_l CM wf hw ultra rel pool model raw iso well
-  exact_pack ⟨W,R,G,c,P,C,T,k,b,B,β,r,D,V,e,heights,rel,pool,model,raw,un,ord,iso,count,collapse,be⟩
+  obtain_dep ⟨V,e,collapse,be⟩ := fillₛ h.raw_collapse_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

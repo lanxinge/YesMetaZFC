@@ -44,14 +44,13 @@ theoremₛ Ra_power_cut_d.small_l (du : M.mem D U) (dx : M.MemberSubset D X)
     have tu : M.mem θ U := Z.1.eq_of_same_members r θ (fun x => (ord x).trans (ht x).symm) ▸ ru
     have read := (ra_history_sound_l Z hist).2
     let φ : Delta0BinarySchema 4 := {
-      code := closedₛ ra_birth_bound_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+      code := closedₛ set! (i j X D F f) ⟪⌜ra_birth_bound_m⌝ₚ(X, D, F, f, j, i)⟫
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..)
         (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)))) }
     let e : Env M 4 := ⟨fun i => [X,D,F,f].get i,fun _ => X⟩
     have sat j i : φ.toBinarySchema.denote e j i ↔ Ra_birth_bound_d X D F f j i :=
       readₛ ra_birth_bound_sat_l Z.1 ..
-    obtain_dep ⟨g,gu,fn,choice⟩ := ja_uniform_l Z s.ordinal s.level (inc _ kx) tu φ e
-      (Fin.cases xu (Fin.cases du (Fin.cases hu (Fin.cases fu (fun i => i.elim0))))) (by
+    obtain_dep ⟨g,gu,fn,choice⟩ := ja_uniform_l Z s.ordinal s.level (inc _ kx) tu φ e (by rowₛ) (by
         intro i _
         by_cases used : ∃ x, Rd_entry_d x i f
         · obtain_dep ⟨x,xi⟩ := used
@@ -61,9 +60,9 @@ theoremₛ Ra_power_cut_d.small_l (du : M.mem D U) (dx : M.MemberSubset D X)
           exact ⟨j,jt,(sat j i).mpr ⟨B,tX,jT,fun d _ di => num.2 x d i xi di ▸ xb⟩⟩
         · obtain_dep ⟨T,tX,kT⟩ := hist.2.1.2.1 κ kt
           exact ⟨κ,kt,(sat κ i).mpr ⟨T,tX,kT,fun d _ di => (used ⟨d,di⟩).elim⟩⟩)
-    obtain_dep ⟨b,bt,bound⟩ := s.bounded_l Z hw lk lim.1 lx lim ht kt small gu (fn0_function_l k fn).1
+    obtain_dep ⟨b,bt,bound⟩ := fillₛ s.bounded_l via [lim.1, (fn0_function_l k fn).1]
     obtain_dep ⟨B,lb⟩ := ja_value_exists_l K A b
-    apply (s.agree_l Z hw lim lx ht kt small).subset_l k
+    apply (fillₛ s.agree_l via []).subset_l k
       (ja_value_closed_l K lim.1 lx).1 (ja_value_closed_l K s.ordinal s.level).1
       (ja_value_mem_l K bt lb lx) du
     intro x xd
@@ -80,9 +79,9 @@ theoremₛ Ra_power_cut_d.hereditary_l :
       ∃ g, M.mem g U ∧ M.IsSetInjectionFromTo I g T κ := by
   constructor
   · intro xx
-    obtain_dep ⟨T,f,tx,tr,xt,fx,num⟩ := ja_container_l Z hw lim lx ht kt small xx
+    obtain_dep ⟨T,f,tx,tr,xt,fx,num⟩ := fillₛ ja_container_l via []
     have inc := ja_value_mono_l K s.above lx s.level
-    exact ⟨T,inc _ tx,tr,xt,f,inc _ fx,num⟩
+    balance via []
   · rintro ⟨T,tu,tr,xt,g,gu,num⟩
     apply Classical.byContradiction
     intro out

@@ -26,16 +26,16 @@ theoremₛ sc_countable_params_l {ω A U} {n} (hw : M.IsOmega ω)
         (Formula.satisfies ⟨w,fun _ => ω⟩ φ ↔ Formula.satisfies ⟨v,fun _ => ω⟩ φ) := by
   obtain_dep ⟨F,hF,cols⟩ := ZF.finite_params_l I Z hw v
   obtainₛ C, join := ⟪A ∪ F⟫
-  have sizeC := ZF.countable_union_two_l I Z hw sizeA (ZF.finite_countable_l I Z hw hF) join
+  haveₛ sizeC := ZF.countable_union_two_l via [Z, ZF.finite_countable_l I Z hw hF]
   have cU x (hx : M.mem x C) : M.mem x U := ((join x).mp hx).elim (aU x) (fun h => by
-    obtain_dep ⟨i,hi⟩ := (cols x).mp h
+    obtainₛ i from (cols x).mp h
     exact hi ▸ vU i)
   obtain_dep ⟨c,R,model,reln⟩ := smdl_membership_l I Z neU
   let mem : Smem_d I c U R := ⟨model,reln⟩
   obtain_dep ⟨X,d,S,B,K,j,e,T,_,cx,_,_,trB,iso,sizeB,read,src,map⟩ :=
     selem_hull_collapse_l ZC hw trU mem cU sizeC
   have cover x (xA : M.mem x A) : ∃ y, Rd_entry_d y x j := by
-    obtain_dep ⟨y,_,xy⟩ := iso.function.2.1 x (cx x ((join x).mpr (.inl xA)))
+    chaseₛ [iso.function, (cx x ((join x).mpr (.inl xA)))] at x as ⟨y,_,xy⟩
     exact ⟨y,(read x y).mpr xy⟩
   have has i : ∃ y, M.mem y B ∧ Rd_entry_d y (v i) j := by
     have h := cx (v i) ((join (v i)).mpr (.inr ((cols (v i)).mpr ⟨i,rfl⟩)))
@@ -44,7 +44,7 @@ theoremₛ sc_countable_params_l {ω A U} {n} (hw : M.IsOmega ω)
   have edge x y a b (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) := map.member_l I Z hw src mem xa yb
   obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z trB map.1 edge trA cover
   refine_pack ⟨B,j,w,trB,sizeB,sub,fun i => (entry i).1,fun i h => ?_,map.1,edge,fix,fun i => (entry i).2,?_⟩
-  · exact map.1.2 (w i) (v i) (v i) (entry i).2 (fix (v i) h)
+  · balance [map.1.2]
   · intro φ closed delta
     transferₛ via map
 

@@ -28,12 +28,12 @@ noncomputable def single {bound free : SortContext ℒ} (output element : PureTe
 theoremₛ pair_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
     (env : Env ℳ bound free) (output left right : PureTerm bound free) :
     (pair output left right).satisfies env ↔ PureKuratowski.Pair ℳ (output.eval env) (left.eval env) (right.eval env) := by
-  exact (applyTemplate_satisfies env _ _).trans (PureFunctionDefinitions.pair_correct _ _ _)
+  balance [applyTemplate_satisfies]
 
 theoremₛ single_satisfies ..
     (env) (output element : PureTerm bound free) :
     (single output element).satisfies env ↔ PureKuratowski.Single ℳ (output.eval env) (element.eval env) := by
-  exact (applyTemplate_satisfies env _ _).trans (PureFunctionDefinitions.singleton_correct _ _)
+  balance [applyTemplate_satisfies]
 
 noncomputable def orderedPairGraph : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|

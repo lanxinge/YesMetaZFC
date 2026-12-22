@@ -32,7 +32,7 @@ theoremₛ ft_prev_source_l (F n r f : (N).Domain) {c R a}
     Ft_prev_d J ⟨ω, hωY⟩ F n r f ↔ Satisfies_d K ω c a f.val := by
   constructor
   · rintro ⟨η, A, b, S, greatest, layer, model, truth⟩
-    have eqη := (sv_max_rank_l I hZF hV hW hs hωY η).mp greatest
+    have eqη := (fillₛ sv_max_rank_l via [η]).mp greatest
     have hA := (rt_fp_v_l I hZF hω hW hωY η A).mp layer
     have eqA := ZF.v_unique_l Q hZF (eqη ▸ hA) ((v_pairing_l I Q hZF).mp hV)
     have code := (rt_fp_smem_l I hZF hω hW hωY b A S).mp model
@@ -41,7 +41,7 @@ theoremₛ ft_prev_source_l (F n r f : (N).Domain) {c R a}
     exact eqc ▸ (ft_source_satisfaction_l I hZF hω hW hωY A S F n r f
       (eqA.symm ▸ hV) hs hων code.1 ha (eqA.symm ▸ hf)).mp truth
   · intro truth
-    obtain_dep ⟨b, S, hb, hS, model⟩ := fp_model_rank_l I hZF hω hV hW hs hων
+    obtain_dep ⟨b, S, hb, hS, model⟩ := fillₛ fp_model_rank_l via []
     obtain_dep ⟨eqb, eqS⟩ := smem_unique_l K hZF.1 model hm
     subst b S
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem⟩
@@ -61,8 +61,7 @@ noncomputable def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hF : F.freeSupport = [])
     (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_prev_local_m Y ω F n r f).FreeClosed :=
-  lr_rel_closed_l _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) Y _ hY
-    (Fin.cases hf (Fin.cases hr (Fin.cases hn (Fin.cases hF (fun _ => hω)))))
+  lr_rel_closed_l _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) Y _ hY (by rowₛ)
 
 /-- 只交付原程序与实际赋值，统一公式自动完成前一秩层的完整满足判断。 -/
 theoremₛ ft_predecessor_rank_l {d} (ρ : Env M d) (Y ω F n r f : Term d)
@@ -71,11 +70,11 @@ theoremₛ ft_predecessor_rank_l {d} (ρ : Env M d) (Y ω F n r f : Term d)
     (hm) (ha : Sformula_d K (ω.eval ρ) a (n.eval ρ) (F.eval ρ) (r.eval ρ))
     (hf : M.IsSetFunctionFromTo K (f.eval ρ) (ω.eval ρ) X) :
     Formula.satisfies ρ (ft_prev_local_m Y ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
-  have pow := ZF.v_successor_l I hZF hV hW hs
+  haveₛ pow := ZF.v_successor_l via []
   have nat : M.MemberSubset (ω.eval ρ) X := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   have hw := (pow (ω.eval ρ)).mpr nat
-  have hF := (pow (F.eval ρ)).mpr (fp_program_rank_l I hZF hω hV hων ha.2.1)
-  have hg := (pow (f.eval ρ)).mpr (fp_function_rank_l I hZF hω hV hων nat hf)
+  have hF := (pow (F.eval ρ)).mpr (fillₛ fp_program_rank_l via [ha.2.1])
+  have hg := (pow (f.eval ρ)).mpr (fillₛ fp_function_rank_l via [])
   have trans := v_transitive_l I hW
   have hn := trans (ω.eval ρ) hw (n.eval ρ) ha.2.1.1
   have hr := trans (n.eval ρ) hn (r.eval ρ) ha.2.2

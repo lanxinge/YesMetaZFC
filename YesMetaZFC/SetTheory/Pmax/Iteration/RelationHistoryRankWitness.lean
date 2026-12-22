@@ -23,7 +23,7 @@ theoremₛ il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
   · rintro ⟨F,rank⟩
     obtain_dep ⟨G,fn,select⟩ := an_witness_l ext sep pair ord zw square (R := F)
     have value x a (xD : M.mem x D) (xa : Rd_entry_d x a G) : Rd_entry_d x a F := by
-      chaseₛ [rank.1.2]
+      balance via [rank.1.2]
     refine ⟨G,fn,fun x a xD xa => (rank.1.bound_l (value x a xD xa)).2,?_⟩
     intro x y a b xD yD xy xa yb
     have xa' := value x a xD xa

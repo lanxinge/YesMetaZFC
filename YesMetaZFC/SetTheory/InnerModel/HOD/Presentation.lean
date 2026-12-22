@@ -22,19 +22,19 @@ include hZF
 /-- 同一集合内的 OD[A] 对象，其定义码可以同时限制在一个内部序数中。 -/
 theoremₛ ob_code_bound_l {A T} (h : ∀ y, M.mem y T → Ob_d A y) :
     ∃ κ, M.IsOrdinal κ ∧ ∀ y, M.mem y T → ∃ q, M.mem q κ ∧ Ob_eval_d I q A y := by
-  obtainₛ C, hC := ⟪∀ y ∈ T, ∃ α ∈ C, Ord(α) ∧ ∃ q ∈ α, Ob_eval_d(q, A, y)⟫ using I
+  letₛ C := ⟪∀ y ∈ T, ∃ α ∈ C, Ord(α) ∧ ∃ q ∈ α, Ob_eval_d(q, A, y)⟫ using I
   case total =>
     intro y hy
-    obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp (h y hy)
+    obtainₛ q from (ob_code_l I hZF).mp (h y hy)
     obtain_dep ⟨α, hα, hs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF)
       (hq.elim fun _ h => od_eval_ordinal_l I hZF h.1)
     exact ⟨α, ⟨hα, q, hs.predecessor_mem, hq⟩⟩
-  obtainₛ D, hD := ⟪α ∈ C | Ord(α)⟫
-  obtainₛ κ, hκ := ⟪⋃D⟫
+  letₛ D := ⟪α ∈ C | Ord(α)⟫
+  letₛ κ := ⟪⋃D⟫
   refine ⟨κ, Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hκ (fun α ha => ((hD α).mp ha).2), ?_⟩
   intro y hy
   obtain_dep ⟨α, hαC, hα, q, hqα, hq⟩ := hC y hy
-  exact ⟨q, (hκ q).mpr ⟨α, (hD α).mpr ⟨hαC, hα⟩, hqα⟩, hq⟩
+  balance via []
 
 /-- 实际集合解码图：源域可定义且由序数组成，值域精确覆盖给定集合。 -/
 theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
@@ -44,24 +44,24 @@ theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
   obtain_dep ⟨κ, hκ, cover⟩ := ob_code_bound_l hZF h
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push T
   let φ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (ob_eval_m (.bound 1) (.bound 3) .newest) }
+    code := closedₛ set! (q y A) ⟪∃ x ∈ y, ⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
   have sat q : φ.denote ρ q ↔ ∃ y, M.mem y T ∧ Ob_eval_d I q A y := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]; rfl
   obtain_dep ⟨C, hCo, hc⟩ := oa_separation_l hZF false A φ ρ
-    (Fin.cases (oa_bracket_l.mpr hT) (fun _ => oa_bracket_l.mpr (ob_parameter_l hZF A)))
+    (by rowₛ [oa_bracket_l.mpr hT, oa_bracket_l.mpr (ob_parameter_l hZF A)])
     (oa_bracket_l.mpr (ob_ordinal_l hZF A hκ))
   have hC q : M.mem q C ↔ M.mem q κ ∧ ∃ y, M.mem y T ∧ Ob_eval_d I q A y :=
     (hc q).trans (and_congr_right fun _ => sat q)
   let I₀ := I
   obtainₛ (via [ob_eval_unique_l I hZF]) F, hf, eqn := ⟪q ∈ C ↦ y ∈ T | Ob_eval_d(q, A, y)⟫ using I₀
-  case total => exact fun q hq => ((hC q).mp hq).2.imp fun y hy => hy.2
+  case total => balance via []
   case bound =>
     intro q y hq hy
     obtain_dep ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
     exact (ob_eval_unique_l I hZF hqz hy) ▸ hz
   refine_pack ⟨κ, C, F, hκ, fun q hq => ((hC q).mp hq).1, oa_bracket_l.mp hCo,
     by balance [fn0_of_function_l] , eqn, ?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Coding
@@ -98,8 +98,7 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
   obtain_dep ⟨κ, C, F, hκ, hCκ, hoC, fn, entry, cover⟩ := ob_code_graph_l hZF hoT hT
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : BinarySchema 1 := {
-    code := closedₛ .existsE (.existsE (.conj (ob_eval_m (.bound 3) (.bound 4) (.bound 1))
-      (.conj (ob_eval_m (.bound 2) (.bound 4) .newest) (.mem (.bound 1) .newest)))) }
+    code := closedₛ set! (y x A) ⟪∃ u v, ⌜ob_eval_m⌝ₚ(x, A, u) ∧ ⌜ob_eval_m⌝ₚ(y, A, v) ∧ u ∈ v⟫ }
   have sat a b : φ.denote ρ a b ↔ ∃ y z, Ob_eval_d I a A y ∧ Ob_eval_d I b A z ∧ M.mem y z := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       ob_eval_sat_l I hZF.1, Formula.satisfies_mem_iff]; rfl
@@ -114,8 +113,7 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
     refine ⟨ha, fun b hb _ => (fn.2.1 b hb).imp fun _ h => h.2, fun z => ?_⟩
     constructor
     · intro hz
-      obtain_dep ⟨b, hbz⟩ := cover z (ht.1 y (fn.bound_l hay).2 z hz)
-      chaseₛ
+      balance via [cover z (ht.1 y (fn.bound_l hay).2 z hz)]
     · chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

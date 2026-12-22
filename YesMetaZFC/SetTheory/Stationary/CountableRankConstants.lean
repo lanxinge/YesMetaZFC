@@ -29,7 +29,7 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
   have row x y (hx : E.mem x (e T)) : (∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F) ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by
     obtain ⟨v,hv,rfl⟩ := (full T x).mp hx
-    obtain_dep ⟨B,_,vB⟩ := hH.2.1 (e v) hx
+    chaseₛ [hH] at (e v) as ⟨B,_,vB⟩
     obtain_dep ⟨r,ir,rB⟩ := readH v hv B vB
     constructor
     · rintro hvy
@@ -41,9 +41,9 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
       exact_pack ⟨v,p,hv,rfl,ip,a,⟨B,aB',eq ▸ rB⟩,ay⟩
     · rintro ⟨s,p,_,eq,ip,a,⟨b,ab,pb⟩,ay⟩
       cases inj eq
-      have eq := (rB.equality_l Z h.order h.generic quot pb).mp
+      have eq := (fillₛ rB.equality_l via [pb]).mp
         ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ir ip).mpr rfl)
-      exact ⟨b,a,eq ▸ vB,ab,ay⟩
+      balance via []
   have uniq x (hx : E.mem x (e T)) y y' (hy : ∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F) (hy' : ∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y' F) : y = y' := by
     obtain_dep ⟨v,p,_,ex,ip,py⟩ := (row x y hx).mp hy
     obtain_dep ⟨w,r,_,ew,ir,rz⟩ := (row x y' hx).mp hy'
@@ -57,9 +57,9 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     obtain ⟨v,hv,rfl⟩ := (full T x).mp hx
     obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h v
     obtain_dep ⟨y,py⟩ := (rel.left p).mp ((cr_image_member_l hZFC h ip ib).mpr (v_transitive_l I h.rank T hT v hv))
-    exact ⟨y,(row _ _ hx).mpr ⟨v,p,hv,rfl,ip,py⟩⟩
+    balance via []
   refine ⟨F',fn0_of_function_l z fn,fun x y => (read x y).trans ⟨?_,?_⟩⟩
-  · exact fun ⟨hx,hxy⟩ => (row x y hx).mp hxy
-  · chaseₛ
+  · balance via []
+  · balance via []
 
 end YesMetaZFC.SetTheory.Stationary

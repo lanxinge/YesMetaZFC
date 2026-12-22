@@ -44,7 +44,7 @@ theoremₛ row_quot_lower_mono_l (hZF : M.Models ZF) {α B R b D V N σ τ p q K
     ⟨hed.1, hed.2.1, h.top e hed.1⟩ hforce
   refine ⟨e, hed, fun t ht => ?_⟩
   have ht' := row_splice_overwrite_l (fun _ h => h) (k.rows c hcp.1) hw ht
-  have htD := (k.splice q p e t hq hpq hed.1 hep.2.2 ht').1
-  exact L.trans t s r htD hs hr (hl s a' u e he hep t ht') hsr
+  have htD := (fillₛ k.splice via [hed.1, hep.2.2]).1
+  exact fillₛ L.trans via [hl s a' u e he hep t ht']
 
 end YesMetaZFC.Model.Forcing.Internal

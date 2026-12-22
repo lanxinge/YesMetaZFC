@@ -25,16 +25,16 @@ theoremₛ co_ns_pull_l {ω c d X R Y S f a A n N}
       ⟨A,map.1.1.output_mem_of_pairMember ha⟩ ⟨N,map.1.1.output_mem_of_pairMember hn⟩) :
     Ns_ideal_d (M := rt_model_l X ⟨⟨a,map.1.1.input_mem_of_pairMember ha⟩⟩)
       ⟨a,map.1.1.input_mem_of_pairMember ha⟩ ⟨n,map.1.1.input_mem_of_pairMember hn⟩ := by
-  let ax : {x // M.mem x X} := ⟨a,map.1.1.input_mem_of_pairMember ha⟩
-  let ay : {y // M.mem y Y} := ⟨A,map.1.1.output_mem_of_pairMember ha⟩
+  let ax : {x // M.mem x X} := ⟨a,by chaseₛ⟩
+  let ay : {y // M.mem y Y} := ⟨A,by chaseₛ⟩
   let nx : Nonempty {x // M.mem x X} := ⟨ax⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨ay⟩
-  let ρ : Env (rt_model_l X nx) 2 := ⟨Fin.cases ax (fun _ => ⟨n,map.1.1.input_mem_of_pairMember hn⟩),fun _ => ax⟩
-  let η : Env (rt_model_l Y ny) 2 := ⟨Fin.cases ay (fun _ => ⟨N,map.1.1.output_mem_of_pairMember hn⟩),fun _ => ay⟩
-  let φ : Formula 1 2 := ns_ideal_m (.bound 0) (.bound 1)
+  let ρ : Env (rt_model_l X nx) 2 := envₛ[ax, ⟨n,map.1.1.input_mem_of_pairMember hn⟩]
+  let η : Env (rt_model_l Y ny) 2 := envₛ[ay, ⟨N,map.1.1.output_mem_of_pairMember hn⟩]
+  let φ := set! (κ J) ⟪⌜ns_ideal_m⌝ₚ(κ, J)⟫
   have h := (ns_ideal_sat_l η (.bound 0) (.bound 1)).mpr ns
   have pulled := (smap_source_l I Z hw src.1 dst.1 map φ (ns_ideal_m_freeClosed _ _ rfl rfl)
-    ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (Fin.cases ha (fun _ => hn))).mpr ((smem_formula_l I dst ny φ η).mp h)
+    ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (by rowₛ)).mpr ((smem_formula_l I dst ny φ η).mp h)
   exact (ns_ideal_sat_l ρ (.bound 0) (.bound 1)).mp ((smem_formula_l I src nx φ ρ).mpr pulled)
 
 /-- 在受保护片段内计算真正 NS，再经同一壳坍塌读取小模型的 NS 与末行的限制。 -/
@@ -47,14 +47,13 @@ theoremₛ co_hchi_ns_collapse_l {ω χ X K c R d S f P Ω NS Y J a n y j}
     Ns_ideal_d (M := rt_model_l X ⟨⟨a,map.1.1.input_mem_of_pairMember ha⟩⟩)
       ⟨a,map.1.1.input_mem_of_pairMember ha⟩ ⟨n,map.1.1.input_mem_of_pairMember hn⟩ ∧
     (∀ B, M.mem B j ↔ M.mem B y ∧ M.mem B n) := by
-  obtain_dep ⟨oK,nK,actual,_⟩ := co_hchi_ns_l Z lim layer Ωχ power pK ns
-    (map.1.1.output_mem_of_pairMember hy) (map.1.1.output_mem_of_pairMember hj) trace
+  obtain_dep ⟨oK,nK,actual,_⟩ := fillₛ co_hchi_ns_l via
+    [map.1.1.output_mem_of_pairMember hy, map.1.1.output_mem_of_pairMember hj]
   let ρ : Env M 3 := ⟨fun k => [j,y,n].get k,fun _ => j⟩
   let η : Env M 3 := ⟨fun k => [J,Y,NS].get k,fun _ => J⟩
-  let φ : Formula 1 3 := co_ns_trace0_m (.bound 0) (.bound 1) (.bound 2)
+  let φ := set! (J Y z) ⟪⌜co_ns_trace0_m⌝ₚ(J, Y, z)⟫
   have move := smap_delta_l I Z hw tx (ZF.h_transitive_l I Z layer) src dst map φ
-    (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ρ η
-    (Fin.cases hj (Fin.cases hy (Fin.cases hn (fun i => Fin.elim0 i))))
+    (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ρ η (by rowₛ)
   have exactTrace := (co_ns_trace0_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mp
     (move.mpr ((co_ns_trace0_sat_l η (.bound 0) (.bound 1) (.bound 2)).mpr (co_ns_trace0_iff_l.mpr trace)))
   exact ⟨by balance [co_ns_pull_l] ,co_ns_trace0_iff_l.mp exactTrace⟩

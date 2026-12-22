@@ -50,21 +50,21 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
       Smdl_d I c X R ∧ Smdl_d I d Y S ∧ M.IsSetInjectionFromTo I f X Y ∧
       ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d a b R ↔ Rd_entry_d u v S) := by
     have hi := (h.domain i).mpr ⟨f,hf⟩
-    obtain_dep ⟨c,_,ic⟩ := hQ₀.2.1 i hi
-    obtain_dep ⟨d,_,id'⟩ := hQ.2.1 i hi
+    chaseₛ [hQ₀] at i as ⟨c,_,ic⟩
+    chaseₛ [hQ] at i as ⟨d,_,id'⟩
     obtain_dep ⟨X,R,mX⟩ := s.relation.models i c ic
     obtain_dep ⟨Y,S,mY⟩ := t.relation.models i d id'
     obtain_dep ⟨_,_,_,_,_,_,sx⟩ := s.source i c X R ic mX
     obtain_dep ⟨_,_,_,_,_,_,sy⟩ := t.source i d Y S id' mY
-    have f₀ := h.stages i f c X _ R d Y _ S hf ic id' sx sy
+    haveₛ f₀ := h.stages via []
     exact ⟨c,X,R,d,Y,S,ic,id',mX,mY,f₀.inject,fun _ _ _ _ a b => spred_s0_atoms_l I k sx sy f₀ a b⟩
   obtainₛ (point) F, hF, read := ⟪u ∈ A₀ ↦ v ∈ A | Dj_tag_copy_d(J, u, v)⟫ using I
   case value =>
     intro u hu
     obtain_dep ⟨i, a, hi, ua, at'⟩ := (s₀.tags.nodes u).mp hu
-    obtain_dep ⟨f, hf⟩ := (h.domain i).mp hi
+    obtainₛ f from (h.domain i).mp hi
     obtain_dep ⟨c, _, _, d, Y, S, ic, id', mX, mY, inj, _⟩ := stage hf
-    obtain_dep ⟨b, hb, ab⟩ := inj.1.2.2 a ((ep_at_read_l hQ₀ ic mX.1).mp at')
+    chaseₛ [inj, ((ep_at_read_l hQ₀ ic mX.1).mp at')] at a as ⟨b, hb, ab⟩
     obtain ⟨v, vb⟩ := I.total i b
     refine ⟨v, (s₁.tags.nodes v).mpr ⟨i, b, hi, vb, d, Y, S, id', mY.1, hb⟩,
       ⟨i, a, b, f, ua, vb, hf, ab⟩, ?_⟩
@@ -90,15 +90,15 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
   · intro u v i ui uv
     balance [Iff.mpr, s₁.tags.index, hF.output_mem_of_pairMember] via [label ui uv]
   · intro x y u v xy xu yv
-    obtain_dep ⟨i,_,xi⟩ := s₀.tags.projection.2.1 x (s₀.system.bound x y xy).1
-    obtain_dep ⟨j,_,yj⟩ := s₀.tags.projection.2.1 y (s₀.system.bound x y xy).2
+    chaseₛ [s₀.tags.projection] at x as ⟨i,_,xi⟩
+    chaseₛ [s₀.tags.projection] at y as ⟨j,_,yj⟩
     obtain_dep ⟨a,b,f,xa,ub,if',ab⟩ := label xi xu
     obtain_dep ⟨a',b',g,ya,vb,jg,ab'⟩ := label yj yv
     obtain_dep ⟨_,_,p,ijp,aa⟩ := (s₀.arrows x y i j a a' xa ya).mp xy
-    have ui := (s₁.tags.index u i b ub).mpr (hF.output_mem_of_pairMember xu)
+    have ui := (s₁.tags.index u i b ub).mpr (by chaseₛ)
     obtain_dep ⟨w,wj,uw⟩ := s₁.system.total u i j ui (s₀.system.forward x y i j xi yj xy)
     obtain_dep ⟨b'',wb,_⟩ := s₁.tags.label_l wj
-    obtain_dep ⟨_,_,q,ijq,bb⟩ := (s₁.arrows u w i j b b'' ub wb).mp uw
+    obtain_dep ⟨_,_,q,ijq,bb⟩ := (fillₛ s₁.arrows .. ub wb).mp uw
     have ag := h.square i j f g p q if' jg ijp ijq a b a' b'' ab aa bb
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage jg
     exact I.unique (inj.1.1.2 a' b'' b' ag ab' ▸ wb) vb ▸ uw
@@ -107,8 +107,8 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
     obtain_dep ⟨a',b',g,ya,vb,ig,ab'⟩ := label yi yv
     obtain rfl := h.function.2 i f g if' ig
     obtain_dep ⟨c,X,R,d,Y,S,ic,id',mX,mY,_,atom⟩ := stage if'
-    have ui := (s₁.tags.index u i b ub).mpr (hF.output_mem_of_pairMember xu)
-    have vi := (s₁.tags.index v i b' vb).mpr (hF.output_mem_of_pairMember yv)
+    have ui := (s₁.tags.index u i b ub).mpr (by chaseₛ)
+    have vi := (s₁.tags.index v i b' vb).mpr (by chaseₛ)
     exact (dj_tag_rel_l s₀.tags hQ₀ ic mX.1 xa ya xi yi).trans
       ((atom a a' b b' ab ab').trans (dj_tag_rel_l s₁.tags hQ id' mY.1 ub vb ui vi).symm)
 
@@ -125,24 +125,24 @@ theoremₛ Dj_limit_raw_d.copy_l (Z)
   let l₀ := raw₀.2.1
   let l := raw.2.1
   obtain_dep ⟨f,f_inj,read,idx,move,atom⟩ := dj_copy_tags_l Z s t copy raw₀.1 raw.1
-  obtain_dep ⟨F,F_inj,proj,rel⟩ := di_copy_l Z raw₀.1.system raw.1.system l₀ l f_inj idx move atom
+  obtain_dep ⟨F,F_inj,proj,rel⟩ := fillₛ di_copy_l via [raw₀.1.system, raw.1.system]
   refine ⟨F,F_inj,fun B D => ⟨?_,?_⟩,?_⟩
   · intro BD
-    obtain_dep ⟨u,ub⟩ := (l₀.range B).mp (F_inj.1.input_mem_of_pairMember BD)
-    obtain_dep ⟨v,hv,uv⟩ := f_inj.1.2.2 u (l₀.projection.bound_l ub).1
-    obtain_dep ⟨D',_,vD⟩ := l.projection.2.1 v hv
+    obtain_dep ⟨u,ub⟩ := (l₀.range B).mp (by chaseₛ)
+    chaseₛ [f_inj, (l₀.projection.bound_l ub).1] at u as ⟨v,hv,uv⟩
+    chaseₛ [l.projection] at v as ⟨D',_,vD⟩
     obtain_dep ⟨_,i,a,b,f,ua,vb,if',ab⟩ := (read u v).mp uv
     have eq := F_inj.1.1.2 B D' D (proj u v B D' ub uv vD) BD
     exact ⟨i,a,b,f,u,v,if',ab,ua,vb,ub,eq ▸ vD⟩
   · rintro ⟨i,a,b,g,u,v,ig,ab,ua,vb,ub,vd⟩
     exact proj u v B D ub ((read u v).mpr ⟨(l₀.projection.bound_l ub).1,i,a,b,g,ua,vb,ig,ab⟩) vd
   · intro B D U V bu dv
-    have eq : B = D ↔ U = V := by chaseₛ
+    chaseₛ as eq : B = D ↔ U = V
     have read_mem {C S E X Y} (m : Di_mem_d C S E) (hx : M.mem X C) (hy : M.mem Y C) :
         Rd_entry_d X Y E ↔ Rd_entry_d X Y S ∧ X ≠ Y :=
       (m.2 X Y).trans ((and_iff_right hx).trans (and_iff_right hy))
-    exact (read_mem raw₀.2.2.2.2.1 (F_inj.1.input_mem_of_pairMember bu) (F_inj.1.input_mem_of_pairMember dv)).trans
+    exact (read_mem raw₀.2.2.2.2.1 (by chaseₛ) (by chaseₛ)).trans
       ((and_congr (rel B D U V bu dv) (not_congr eq)).trans
-        (read_mem raw.2.2.2.2.1 (F_inj.1.output_mem_of_pairMember bu) (F_inj.1.output_mem_of_pairMember dv)).symm)
+        (read_mem raw.2.2.2.2.1 (by chaseₛ) (by chaseₛ)).symm)
 
 end YesMetaZFC.SetTheory.InnerModel

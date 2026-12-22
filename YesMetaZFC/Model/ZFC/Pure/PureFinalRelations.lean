@@ -35,7 +35,7 @@ private theoremₛ close_rel_l (hℳ : Theory.Models ℳ theory) {r : RelationSy
     (c.extension.relation r hr).2 x).trans ((PureRoundOneRelations.definition_correct hℳ p x).trans
       (c.transfer _ (PureRoundOneRelations.dependencies_covered p) x))
 
-theoremₛ is_equivalence_relation (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_equivalence_relation (hℳ) :
     is_equivalence_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) :=
   close_rel_l hℳ .isEquivalenceRelation rfl rfl
 
@@ -146,6 +146,6 @@ theoremₛ hereditarily_finite (hℳ) :
   apply ((fromFiniteUniverseStage hℳ).closed _ rfl).mp
   apply close_of_values
   intro args
-  exact PureFiniteUniverseStage.hereditary_instance hℳ (templateEnv args) (.fvar .here)
+  exact PureFiniteUniverseStage.hereditary_instance hℳ (templateEnv args) vₘ[.here]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFinalRelations

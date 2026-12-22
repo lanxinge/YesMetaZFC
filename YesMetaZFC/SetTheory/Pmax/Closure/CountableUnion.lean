@@ -47,7 +47,7 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
     ⟪∀ i ∈ X, ∃ f ∈ D, cl_row_count_sat_l(U, F, ω, i, f)⟫
   obtain_dep ⟨ν,d,oν,enum⟩ := choice D
   let ψ : Delta0BinarySchema 5 := {
-    code := closedₛ cl_count_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    code := closedₛ set! (s i B e U F ω) ⟪⌜cl_count_pick_m⌝ₚ(B, e, U, F, ω, i, s)⟫
     delta0 := deltaₛ cl_count_pick_delta_l .. }
   let η : Env M 5 := ⟨fun i => [D,d,U,F,ω].get i,fun _ => ω⟩
   have pick i s : ψ.toBinarySchema.denote η i s ↔ Cl_count_pick_d D d U F ω i s := readₛ cl_count_pick_sat_l K.1 ..
@@ -93,23 +93,23 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
     exact (valid is sf iA).2 y x n yn xm
   obtain_dep ⟨p,pf,values⟩ := co_bounded_graph_l K T ξ (A := κ) (B := θ) (fun t _ => by
     by_cases h : ∃ y, M.mem y θ ∧ Cl_union_value_d P X ω U F ν J e d D t y
-    · chaseₛ
+    · balance via []
     · exact ⟨b,bθ,(read t b).mpr (.inr ⟨rfl,fun x hx r => h ⟨x,hx,r⟩⟩)⟩)
     (fun t _ y x hy hx => by
       rcases (read t y).mp hy with q | ⟨yb,no⟩ <;> rcases (read t x).mp hx with r | ⟨xb,none⟩
       · exact single q r
       · exact (none y (bound q) q).elim
       · exact (no x (bound r) r).elim
-      · exact yb.trans xb.symm)
+      · balance [yb.trans])
   refine ⟨p,pf,fun y yθ => ?_⟩
   obtain_dep ⟨i,A,iA,ya⟩ := (cover y).mp yθ
   have ⟨iX,aU⟩ := fn.bound_l iA
-  obtain_dep ⟨s,sν,is⟩ := ef.2.1 i iX
-  obtain_dep ⟨f,fd,sf⟩ := enum.1.1.2.2 s sν
-  obtain_dep ⟨n,nw,yn⟩ := (valid is sf iA).1.2.2 y ya
+  chaseₛ [ef] at i as ⟨s,sν,is⟩
+  chaseₛ [enum] at s as ⟨f,fd,sf⟩
+  chaseₛ [(valid is sf iA)] at y as ⟨n,nw,yn⟩
   obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total i n
   have qP := (prod q).mpr ⟨i,iX,n,nw,tag⟩
-  obtain_dep ⟨t,tκ,qt⟩ := pack.1.2.2 q qP
+  chaseₛ [pack] at q as ⟨t,tκ,qt⟩
   exact ⟨t,tκ,(values t y).mpr ⟨tκ,(read t y).mpr (.inl ⟨q,qP,i,iX,n,nw,A,aU,s,sν,f,fd,
     tag,qt,iA,is,sf,ya,yn⟩)⟩⟩
 

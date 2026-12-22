@@ -51,7 +51,7 @@ theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
   have same := code.inj_l I hZF.1 code₀
   have hw : v 16 = w := (show v 16 = (χ₀.bound 16).val.val from congrFun same 18).trans hw₀
   have iw : Rd_entry_d w (ρ.bound 0).val j := hw ▸ points 0
-  obtain_dep ⟨η', C', iη, iC, current⟩ := old.context.map_l hZF hΩ mx my map iw
+  obtain_dep ⟨η', C', iη, iC, current⟩ := fillₛ old.context.map_l via [hZF]
   let D : N.Domain := ⟨C', current.member⟩
   have fs : Fs_read_d (ρ.bound 0) D := current.finite_l my.2.1 ground.1
   let nc : Nonempty {x : N.Domain // N.mem x D} := ⟨⟨ρ.bound 0, fs.omega_mem⟩⟩
@@ -66,11 +66,10 @@ theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
     Subtype.ext (map.1.1.1.2 _ _ _ (points i) (image _))
   have ew : (χ.bound 0).val = ρ.bound 0 := Subtype.ext (map.1.1.1.2 _ _ _ (images 0) iw)
   let V' := (χ.bound 1).val.val
-  obtain_dep ⟨L', _, iL⟩ := map.1.1.2.2 L (old.limit.elim fun mem _ => mem 0)
-  have limit := old.limit.map_l I hZF hΩ mx my map (by simp -implicitDefEqProofs) (fun _ => iL)
+  chaseₛ [map.1, (old.limit.elim fun mem _ => mem 0)] at L as ⟨L', _, iL⟩
+  have limit := old.limit.map_l I hZF hΩ mx my map (by closedₛ) (fun _ => iL)
   have rank : Rr_truth_d I Z T (v_sigma_m (.bound 1) .newest) (Fin.cases V' (fun _ => L')) :=
-    old.rank.map_l I hZF hΩ mx my map (by simp -implicitDefEqProofs)
-    (Fin.cases (images 1) (fun _ => iL))
+    old.rank.map_l I hZF hΩ mx my map (by closedₛ) (by rowₛ [images 1])
   have member := (map.relation_l I hZF hΩ mx my (images 1) iC).mp old.member
   have ext := map.extensional_l hZF hΩ mx my old.ext
   obtain_dep ⟨a, ha, b, hb, _⟩ := (rf_tuple_native_l I my.2.1 ground.1 (fun i => (χ.bound i).val) r').mp tuple
@@ -87,8 +86,8 @@ theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
       Fin.cases (ρ.bound 0).val (Fin.cases V' (fun i => (ψ.bound i).val.val)) :=
     funext (Fin.cases (congrArg Subtype.val ew) (Fin.cases rfl (fun _ => rfl)))
   have code' := (tg_saved_code_read_l I hZF.1).mpr ⟨ext, row ▸ tuple⟩
-  let slots : Fin 7 → Term 17 := Fin.cases (.bound 10) (Fin.cases (.bound 11) (Fin.cases (.bound 12)
-    (Fin.cases (.bound 13) (Fin.cases (.bound 14) (Fin.cases (.bound 15) (fun _ => .bound 16))))))
+  let slots : Fin 7 → Term 17 := fun i => [.bound 10, .bound 11, .bound 12, .bound 13, .bound 14,
+    .bound 15, .bound 16].get i
   have subtype := (ts_subtype_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots).mp valid
   have facts := subtype
@@ -107,7 +106,7 @@ theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
   have rankC : V_d (kp_pair_l hN) η₀ D := (rr_rank_native_l I my.2.1 hN η₀ D).mp
     ((rr_rank_truth_l I).mpr current.rank)
   have limitC : N.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp current.limit)
   obtain_dep ⟨A, names⟩ := tn_names_exists_l ground (ρ.bound 1) (ρ.bound 5)
   have hA := names.rank_mem_l (ZF.modelsKP ground) omega rankC limitC fs.omega_mem arity hU
@@ -135,7 +134,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable defₛ Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN U u : (smdl_structure_l I (R := S₀) nx).Domain)
     (ρ : Env (smdl_structure_l I (R := S₀) nx) 17)
@@ -184,7 +183,7 @@ noncomputable def Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
 theoremₛ Er_rank_cut_d.subtype_l
     {ω c X R c' Y S q Γ k N S₀ z c₁ wₚ ηₚ Cₚ Lₚ Vₚ rₚ Cᵣ qN wᵣ zᵣ}
     {v₀} (hω : M.IsOmega ω)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
+    (nx hN)
     (U₀ w ξ ℓ e β X' K' jN R' cN dN N' T' U u A₀ : (smdl_structure_l I (R := S₀) nx).Domain)
     (ground : (smdl_structure_l I (R := S₀) nx).Models ZF)
     (data : Er_rank_cut_d hZF ω c X R c' Y S q Γ k N S₀ z c₁ nx hN U₀ w ξ ℓ e β X' K' jN)
@@ -200,7 +199,7 @@ theoremₛ Er_rank_cut_d.subtype_l
     (source : Ep_source_d (kp_pair_l hN) w ξ K' X' R')
     (mx : Smem_d (kp_pair_l hN) cN X' R') (my : Smem_d (kp_pair_l hN) dN N' T')
     (ultra : It_ultra_d (kp_pair_l hN) w ξ ℓ e cN dN jN)
-    (ρ : Env (smdl_structure_l I (R := S₀) nx) 17)
+    (ρ)
     (hw : ρ.bound 0 = w)
     (hn : (smdl_structure_l I (R := S₀) nx).mem (ρ.bound 1) w)
     (hξ : (smdl_structure_l I (R := S₀) nx).mem ξ β)
@@ -232,7 +231,7 @@ theoremₛ Er_rank_cut_d.subtype_l
   obtain_dep ⟨hwβ,iω,inatural,next,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     A₁,Q₁,Y₁,e₁,D₁,Γ₁,t,owned,domain₁,carrier₁,ft,_,_,_,present,
     pred,commute,η,images,result⟩ :=
-    saved.subtype_native_l hZF hω root nx hN ground source mx my ultra ρ hw hn hU hu hA names iU iu program valid
+    (fillₛ saved.subtype_native_l via [])
   let N₀ := smdl_structure_l I (R := S₀) nx
   let C₀ := smdl_structure_l I (R := W) next.2.1
   have targetZF : C₀.Models ZF := ZFC.models_zf_l ((certificate root).native_l I hZF hω)
@@ -250,7 +249,7 @@ theoremₛ Er_rank_cut_d.subtype_l
         (Fin.cases (carry ξ 2 _ hξ iξ (links 2))
           (Fin.cases (carry U 5 _ hU iU (links 3))
             (Fin.cases (carry u 9 _ hu iu (links 4)) (fun i => Fin.elim0 i)))))
-  have eq₁ : (η.bound 0).val = w₁ := by chaseₛ
+  chaseₛ as eq₁ : (η.bound 0).val = w₁
   have omega : C₀.IsOmega (η.bound 0) :=
     (show η.bound 0 = (⟨w₁, newNumbers.member⟩ : C₀.Domain) from Subtype.ext eq₁).symm ▸
       newNumbers.omega_l I (ZF.modelsKP hZF) hω hc.1
@@ -284,9 +283,9 @@ theoremₛ Er_rank_cut_d.subtype_l
       obtain_dep ⟨b, _, hxb⟩ := agreement.injection.1.2.2 (ρ.bound (indices i)).val
         ((carrier _).mpr ⟨(ρ.bound (indices i)).property, finite.transitive β hβU _ hxβ⟩)
       have hab := (oldGraph a b).mpr ⟨_, hax, hxb⟩
-      have hby := carry (ρ.bound (indices i)) (indices i) b hxβ (natural _ hi) hxb
+      haveₛ hby := carry .. hxβ (natural _ hi) hxb
       exact Or.inr ⟨a, src.symm ▸ hax, dst.symm ▸ (numeric a b hab _).mpr hby⟩
-  have targetRoot : Rd_entry_d Cᵣ C₁ q' := by chaseₛ
+  chaseₛ as targetRoot : Rd_entry_d Cᵣ C₁ q'
   have fs := restored.context.finite_l next.2.1 hc.1
   have compiled' := (smap_numeric_slice_peer_l hZF hω root.model owner next fromRoot rootMap
     root.ext (fromRoot.extensional_l hZF hω root.model owner root.ext) (certificate root).ext
@@ -315,7 +314,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一次继续选择的全部原生扩展器、查询池及固定后继证书。 -/
-noncomputable def Tg_continue_raw_d (hZF : M.Models ZF) (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable defₛ Tg_continue_raw_d (hZF : M.Models ZF) (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Models KP)
     (U₀ w β : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Domain)
     (p : Fin 29 → (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Domain)
@@ -346,7 +345,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.raw_continue_l {ω c₁ N S₀}
-    (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
+    (hω : M.IsOmega ω) (nx) :
     let N₀ := smdl_structure_l I (R := S₀) nx
     ∀ ground : N₀.Models ZFC,
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)

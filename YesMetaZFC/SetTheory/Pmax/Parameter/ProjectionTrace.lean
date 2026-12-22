@@ -23,11 +23,11 @@ theoremₛ ka_paired_projection_move_l {ω X c R Y d S j P Q F G T U D α H P' Q
     (cover : ∀ x, M.IsSetFunctionFromTo I x ω ω → Tp_projection_d I ω ω P F T x ∨ Tp_projection_d I ω ω Q G U x) :
     ∀ x, (Tp_projection_d I ω ω P' F' T' x ↔ Tp_projection_d I ω ω P F T x) ∧
       (Tp_projection_d I ω ω Q' G' U' x ↔ Tp_projection_d I ω ω Q G U x) := by
-  obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D dX
-  obtain_dep ⟨α',_,aa⟩ := map.1.1.2.2 α aX
-  obtain_dep ⟨H',_,hh⟩ := map.1.1.2.2 H hX
+  chaseₛ [map.1] at D as ⟨D',_,dd⟩
+  chaseₛ [map.1] at α as ⟨α',_,aa⟩
+  chaseₛ [map.1] at H as ⟨H',_,hh⟩
   have rank' := (ka_rank_move_l Z hw trX trY src dst map ww pp qq tt uu dd aa hh).mp rank
-  have wX := map.1.1.input_mem_of_pairMember ww
+  chaseₛ as wX : M.mem ω X
   intro x
   have pos := Tp_projection_d.smap_l Z hw trX trY src dst map wX pp tt fp fp' (x := x)
   have neg := Tp_projection_d.smap_l Z hw trX trY src dst map wX qq uu fq fq' (x := x)
@@ -50,13 +50,13 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-private noncomputable def ka_trace_m {n} (ω P Q T U B : Term n) : Formula 1 n :=
+private noncomputable defₛ ka_trace_m {n} (ω P Q T U B : Term n) : Formula 1 n :=
   let pos := mh_projection_m ω.weaken P.weaken T.weaken .newest
   let neg := mh_projection_m ω.weaken Q.weaken U.weaken .newest
   .forallE (.conj (.imp (fn0_m ω.weaken ω.weaken .newest) (.disj pos neg))
     (.iff (.mem .newest B.weaken) pos))
 
-private theoremₛ ka_trace_closed_l {n} (ω P Q T U B : Term n)
+private theoremₛ ka_trace_closed_l .. (ω P Q T U B)
     (w : ω.freeSupport = []) (p : P.freeSupport = []) (q : Q.freeSupport = [])
     (t : T.freeSupport = []) (u : U.freeSupport = []) (b : B.freeSupport = []) :
     (ka_trace_m ω P Q T U B).FreeClosed := by
@@ -111,7 +111,7 @@ private theoremₛ ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q
   let σ := envₛ[N | ω, P', Q', T', U', B']
   let φ := ka_trace_m (.bound (0 : Fin 6)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
   have move := smap_source_l I Z hw src.1 dst.1 map φ (ka_trace_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) ρ σ
-    (Fin.cases ww (Fin.cases pp (Fin.cases qq (Fin.cases tt (Fin.cases uu (Fin.cases bb (fun i => Fin.elim0 i)))))))
+    (by rowₛ)
   have sat := (ka_trace_model_l Z dst trY σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
     (move.mp ((ka_trace_model_l Z src trX ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
       (fun x hx => ⟨sourceCover x hx,sourceTrace x hx⟩)))
@@ -123,7 +123,7 @@ private theoremₛ ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q
     · exact (disjoint x p ⟨q,(mh_branch_iff_l Z hw fq').mp no⟩).elim
   refine ⟨⟨?_,?_⟩,branch⟩
   · intro xb
-    have xy := trY B' (f.output_mem_of_pairMember bb) x xb
+    have xy := trY B' (by chaseₛ) x xb
     obtain_dep ⟨q,_,p⟩ := (sat x xy).2.mp xb
     exact ⟨xy,(same x).mp ⟨q,(mh_branch_iff_l Z hw fp').mp p⟩⟩
   · rintro ⟨xy,p⟩
@@ -150,7 +150,7 @@ theoremₛ ka_parameter_move_l {ω X c R Y d S j P Q F G T U B P' Q' F' G' T' U'
     (fun x hx real => (cover x (fn0_function_l kp real)).elim (fun p => .inl (capturePos x hx p)) (fun n => .inr (captureNeg x hx n)))
     (fun x hx => (trace x hx).trans ⟨capturePos x hx,fun ⟨f,_,p⟩ => ⟨f,(mh_branch_iff_l Z hw fp).mp p⟩⟩)
     (fun x => (same x).1) (fun x p n => rank.no_overlap_l Z hw fp fq ((same x).1.mp p) ((same x).2.mp n))
-  exact fun x => ⟨(same x).1,(same x).2,exactTrace x⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_ProjectionTrace

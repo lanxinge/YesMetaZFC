@@ -31,20 +31,19 @@ theoremₛ ev_pull_l (inj : M.IsSetInjectionFromTo I f D E)
     constructor
     · intro yb
       obtain_dep ⟨x,xy⟩ := onto y yb
-      exact ⟨x,(r x).mpr ⟨inj.1.input_mem_of_pairMember xy,y,yb,xy⟩,xy⟩
+      chaseₛ
     · rintro ⟨x,xa,xy⟩
       obtain_dep ⟨_,z,zb,xz⟩ := (r x).mp xa
-      exact inj.1.1.2 x z y xz xy ▸ zb
+      balance [inj.1.1.2]
   obtainₛ g,s := ⟪f ↾ A⟫ using I
   have fn := s.isSetFunctionFromTo inj.1 ad
   refine ⟨A,ad,im,g,⟨fn.1,fn.2.1,?_⟩,fun x y z xz yz =>
     inj.2 x y z ((s.2 x z).mp xz).2 ((s.2 y z).mp yz).2⟩
   intro x xa
   obtain_dep ⟨_,y,yb,xy⟩ := (r x).mp xa
-  exact ⟨y,yb,(s.2 x y).mpr ⟨xa,xy⟩⟩
+  balance [s.2]
 
-theoremₛ ev_finite_pull_l {ω} (inj : M.IsSetInjectionFromTo I f D E)
-    (onto : ∀ y, M.mem y B → ∃ x, M.PairMember I x y f) (fin : Finite_d I ω B) :
+theoremₛ ev_finite_pull_l {ω} (inj onto) (fin : Finite_d I ω B) :
     ∃ A, M.MemberSubset A D ∧ Ev_image_d I f A B ∧ Finite_d I ω A := by
   obtain_dep ⟨A,ad,im,g,gb⟩ := ev_pull_l I Z inj onto
   obtain_dep ⟨n,nw,h,hn⟩ := fin

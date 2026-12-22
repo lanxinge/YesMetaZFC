@@ -85,7 +85,7 @@ theoremₛ Tg_record_d.map_l
       Rd_entry_d δ δ' j ∧ Rd_entry_d r r' j ∧ Tg_record_d I w' Y S η' C' κ' δ' r' ∧
       Rd_entry_d κ' δ' S ∧ Rd_entry_d χ δ' S ∧ Rd_entry_d χ C' S ∧
       Rr_truth_d I Y S (Formula.isRegularCardinal kpair_convention_l .newest) (fun _ : Fin 1 => δ') := by
-  obtain_dep ⟨w', _, hw'⟩ := map.1.1.2.2 w h.context.omega_mem
+  chaseₛ [map.1, h.context.omega_mem] at w as ⟨w', _, hw'⟩
   obtain_dep ⟨η', C', hη, hC, context⟩ := h.context.map_l hZF hΩ mx my map hw'
   let N := smdl_structure_l I (R := S) my.2.1
   let D : N.Domain := ⟨C', context.member⟩
@@ -94,12 +94,12 @@ theoremₛ Tg_record_d.map_l
   have rank : V_d (kp_pair_l hY) a D := (rr_rank_native_l I my.2.1 hY a D).mp
     ((rr_rank_truth_l I).mpr context.rank)
   have limit : N.IsLimitOrdinal a := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => a)).mp context.limit)
   let nd : Nonempty {x : N.Domain // N.mem x D} := ⟨⟨⟨w', context.omega_mem⟩, fs.omega_mem⟩⟩
   let b : N.Domain := ⟨χ, ord.1 0⟩
   have ob : N.IsOrdinal b := (KP.ord0_sat_l hY _ .newest).mp
-    ((rr_truth_native_l I my.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I my.2.1 (KP.ord0_m .newest) (by closedₛ)
       (fun _ : Fin 1 => b)).mp ord)
   have below (a t : N.Domain) (ha : a.val = κ') (lt : N.mem a t) (ot : N.IsOrdinal t) :
       Rd_entry_d χ t.val S :=
@@ -109,14 +109,14 @@ theoremₛ Tg_record_d.map_l
   have regular (t : N.Domain) (ht : N.IsRegularCardinal (kp_pair_l hY) t) :
       Rr_truth_d I Y S (Formula.isRegularCardinal kpair_convention_l .newest) (fun _ : Fin 1 => t.val) :=
     (rr_truth_native_l I my.2.1 (Formula.isRegularCardinal kpair_convention_l .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => t)).mpr
+      (by closedₛ) (fun _ : Fin 1 => t)).mpr
       ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hY) hY.1 _ .newest).mpr ht)
   rcases h.data with ⟨v, record, tuple, hw, hk, hd⟩ | ⟨v, record, tuple, hw, hk, hd⟩
   · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_issued0_m tg_issued0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 24).val.val κ' (hk ▸ images 24) hκ
-    obtain_dep ⟨lt, rt⟩ := tg_issued_control_l hY rank limit fs nd ρ valid
+    obtain_dep ⟨lt, rt⟩ := fillₛ tg_issued_control_l via [rank, valid]
     have low := below (ρ.bound 24).val (ρ.bound 5).val ek lt rt.isCardinal.1
     exact_pack ⟨w', η', C', (ρ.bound 5).val.val, s.val, hw', hη, hC, hd ▸ images 5, hrs,
       ⟨context, Or.inl ⟨_, saved, values, ew, ek, rfl⟩⟩,
@@ -126,7 +126,7 @@ theoremₛ Tg_record_d.map_l
       D hC fs.transitive nd tg_saved_record0_m tg_saved_record0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 17).val.val κ' (hk ▸ images 17) hκ
-    obtain_dep ⟨lt, rt⟩ := tgr_saved_l hY rank limit fs nd ρ valid
+    obtain_dep ⟨lt, rt⟩ := fillₛ tgr_saved_l via [rank, valid]
     have low := below (ρ.bound 17).val (ρ.bound 20).val ek lt rt.isCardinal.1
     exact_pack ⟨w', η', C', (ρ.bound 20).val.val, s.val, hw', hη, hC, hd ▸ images 20, hrs,
       ⟨context, Or.inr ⟨_, saved, values, ew, ek, rfl⟩⟩,

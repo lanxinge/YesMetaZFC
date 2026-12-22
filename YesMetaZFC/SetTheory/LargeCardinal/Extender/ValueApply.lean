@@ -28,7 +28,7 @@ theoremₛ ep_value_constant_l (hZ : M.Models ZF)
     (source.space_mem_l hZ hn space) hx
   have ff := ff.mono_target_l (source.transitive B hB)
   have fc : Rs_const_d D x f := fun s hs => (fs s x).mpr ⟨hs, rfl⟩
-  obtain_dep ⟨H, _, fv⟩ := ep_repr_exists_l hZ family system limit haJ ha space hf ff
+  obtain_dep ⟨H, _, fv⟩ := fillₛ ep_repr_exists_l via []
   obtain_dep ⟨H', hxH, hHy⟩ := (comp.2 x y).mp image
   obtain_dep ⟨u, a', B', f', D', _, sf, fc', hfB, pair, huH⟩ := constants x H' hxH
   have eq := ep_repr_constant_l hZ source family system limit ff (sf.function_l source.transitive)
@@ -38,11 +38,11 @@ theoremₛ ep_value_constant_l (hZ : M.Models ZF)
 /-- 定义域上的恒等函数在支撑 a 处的坍塌值正是 a。 -/
 theoremₛ ep_value_identity_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
+    (family) (coherent : Ec_source_d I ω κ L X F)
+    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit)
     (model : Smdl_d I c C W) (hN : M.TransitiveSet N) (target : Smem_d I d N S)
     (he : Smap_d I ω c d C N e) (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
-    (haJ : M.mem a J) (hn : M.mem n ω) (ha : Fn0_d n L a) (space : Ep_space_d κ n D) :
+    (haJ hn ha space) :
     ∃ g, (∀ s t, Rd_entry_d s t g ↔ M.mem s D ∧ s = t) ∧ Ep_value_d q e a g a := by
   obtain_dep ⟨b, code⟩ := source.code
   obtain_dep ⟨r, _, fr, rs⟩ := sc_identity_l hZF source.omega source.transitive code source.theory
@@ -56,14 +56,10 @@ theoremₛ ep_value_identity_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
   have seed := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
     haJ hn hn ha fr (compose L a ha) space space hg fg
     (fun s t hst => same s t hst ▸ compose κ s ((space s).mp (fg.bound_l hst).1))
-  exact ⟨g,gs,seed⟩
+  balance via []
 
 theoremₛ ep_value_apply_l {ω κ K L X R F J O Z A p T V q c C W d N S e i j a f x f'}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family)
-    (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit)
-    (model : Smdl_d I c C W) (hN : M.TransitiveSet N) (target : Smem_d I d N S)
-    (he : Smap_d I ω c d C N e) (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
+    (source family coherent system limit model hN target he fixed)
     (constants comp)
     (image : Rd_entry_d f f' j) (value : Ep_value_d q e a f x) : Rd_entry_d a x f' := by
   obtain_dep ⟨E, rep, hEx⟩ := value
@@ -75,9 +71,9 @@ theoremₛ ep_value_apply_l {ω κ K L X R F J O Z A p T V q c C W d N S e i j a
     ep_value_constant_l hZF source family system limit constants comp hn haJ ha space hf image
   obtain_dep ⟨U, haU⟩ := family.total n a hn ha
   have los := ep_delta_value_l hZFC source family coherent system limit model hN target he haJ ha space haU (k := 3)
-    (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
+    (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (rd_entry0_delta_l ..)
     (Fin.cases k (Fin.cases f (fun _ => g)))
-    ⟨Fin.cases f' (Fin.cases x (fun _ => a)), fun _ => a⟩ (Fin.cases kv (Fin.cases value (fun _ => seed)))
+    { envₛ[f', x, a] with free := fun _ => a } (by rowₛ)
   apply (rd_entry0_sat_l hZF.1 ..).mp (los.mpr ⟨D, source.space_mem_l hZF hn space,
     (family.at_l hZF.1 haU ha space).base.top, fun _ h => h, ?_⟩)
   intro s hs η entries

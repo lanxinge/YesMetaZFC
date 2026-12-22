@@ -52,9 +52,9 @@ theoremₛ sc_num_local_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (Z ω a z)
     let w : N.Domain := ⟨ω.eval ρ, hωZ⟩
     let b : N.Domain := ⟨a.eval ρ, ha⟩
     let v : N.Domain := ⟨z.eval ρ, hz⟩
-    let η : Env N 3 := ⟨Fin.cases v (Fin.cases b (fun _ => w)), fun _ => w⟩
+    let η := envₛ[v, b, w]
     exact (sc_relative_sat_l trans nz φ (sc_num_m_freeClosed _ _ _ rfl rfl rfl)
-      η ρ Z _ rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).trans
+      η ρ Z _ rfl (by rowₛ)).trans
         ((sc_num_sat_l J (rt_model_ext_l hZF.1 trans nz) η (.bound 2) (.bound 1) .newest).trans
           (rt_sc_num_l hZF hδ hV nz w b v hω))
   simp only [sc_num_local_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
@@ -64,7 +64,7 @@ theoremₛ sc_num_local_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (Z ω a z)
     obtain_dep ⟨C, code⟩ := scode_exists_l I hZF hω
     have data := h
     obtain_dep ⟨n, F, k, _, _, hf, _⟩ := data
-    have ha := trans C (scode_rank_mem_l hZF hω hδ hV hωZ code) (a.eval ρ)
+    have ha := trans C (fillₛ scode_rank_mem_l via []) (a.eval ρ)
       ((code (a.eval ρ)).mpr ⟨n, F, k, hf⟩)
     have hz := trans (ω.eval ρ) hωZ (z.eval ρ) (sc_num_natural_l I hZF hω h)
     exact ⟨ha, hz, (read ha hz).mpr h⟩
@@ -121,7 +121,7 @@ theoremₛ rt_sc_flat_l (z G n r : (N).Domain) :
       by balance [Iff.mp, rt_sx_program_l]⟩
   · rintro ⟨a, F, ha, hf, code⟩
     obtain_dep ⟨C, hc⟩ := scode_exists_l I hZF hω
-    have hC := scode_rank_mem_l hZF hω hδ hV hωZ hc
+    haveₛ hC := scode_rank_mem_l via []
     have hA := T C hC a ((hc a).mpr ⟨n.val, F, r.val, hf⟩)
     let a' : (N).Domain := ⟨a, hA⟩
     let F' : (N).Domain := ⟨F, (hf.1.mem_l M T hA).1⟩
@@ -160,13 +160,13 @@ noncomputable def sc_lower_s : UnarySchema 4 where
       ⌜sc_flat_local_m⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 1 : Term 5)⌝ₛ, G, n, r) ∧
       ⌜ft_lower_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, G, n, r, ⌜(.newest : Term 5)⌝ₛ)⟫)
 
-noncomputable def sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
+noncomputable defₛ sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
   pred_m sc_lower_s (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ω)))) f
 
-@[simp] theoremₛ sc_lower_closed_l {d} (ω C A z f : Term d)
+@[simp] theoremₛ sc_lower_closed_l .. (ω C A z f)
     (hw : ω.freeSupport = []) (hc : C.freeSupport = []) (ha : A.freeSupport = [])
     (hz : z.freeSupport = []) (hf : f.freeSupport = []) : (sc_lower_m ω C A z f).FreeClosed :=
-  pred_m_freeClosed sc_lower_s _ _ (Fin.cases hz (Fin.cases ha (Fin.cases hc (fun _ => hw)))) hf
+  pred_m_freeClosed sc_lower_s _ _ (by rowₛ) hf
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
@@ -186,7 +186,7 @@ private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
   let ρ : Env N 5 := ⟨Fin.cases g (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ⟨ω, hωY⟩)))), fun _ => g⟩
   have ht := v_transitive_l Q hY
   have ct := v_transitive_l Q hC
-  have hwC := ZF.v_ordinal_mem_l Q hZF hC hωξ
+  haveₛ hwC := ZF.v_ordinal_mem_l via []
   obtain_dep ⟨e, _, heω⟩ := hω.1.1
   obtain_dep ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, by balance [ZF.v_ordinal_mem_l, hων]⟩
   have decode (G n r : (N).Domain) (hG : M.mem G.val C.val) (hn : M.mem n.val C.val) (hr : M.mem r.val C.val) :
@@ -201,7 +201,7 @@ private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
   constructor
   · rintro ⟨_, G, hG, n, hn, r, hr, code, truth⟩
     obtain_dep ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
-    obtain_dep ⟨v, hv⟩ := (K).total G.val r.val
+    obtainₛ v from (K).total G.val r.val
     have flat : Sformula_d K ω v n.val G.val r.val := ⟨hv, recode.program_l Q K form.2.1, form.2.2⟩
     exact ⟨a, num, (recode.satisfies_l Q K hZF hm model form hv hf hg agree).mpr ((read G n r flat).mp truth)⟩
   · rintro ⟨a, num, truth⟩
@@ -210,11 +210,11 @@ private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
     obtain_dep ⟨G, recode⟩ := sx_program_exists_l Q K hZF hω form.2.1
     have hn := ct ω hwC n form.2.1.1
     have hr := ct n hn r form.2.2
-    have hG := fp_program_mem_l Q hZF hω hC hwC (recode.program_l Q K form.2.1)
+    haveₛ hG := fp_program_mem_l via [hC, recode.program_l Q K form.2.1]
     let G' : (N).Domain := ⟨G, ht C.val C.property G hG⟩
     let n' : (N).Domain := ⟨n, ht C.val C.property n hn⟩
     let r' : (N).Domain := ⟨r, ht C.val C.property r hr⟩
-    obtain_dep ⟨v, hv⟩ := (K).total G r
+    obtainₛ v from (K).total G r
     have flat : Sformula_d K ω v n G r := ⟨hv, recode.program_l Q K form.2.1, form.2.2⟩
     exact_pack ⟨hz, G', hG, n', hn, r', hr, (decode G' n' r' hG hn hr).mpr ⟨a, F, num, form, recode⟩,
       (read G' n' r' flat).mpr ((recode.satisfies_l Q K hZF hm model form hv hf hg agree).mp truth)⟩
@@ -230,8 +230,8 @@ theoremₛ sc_lower_source_l {d} (ρ : Env N d) (w C A z g : Term d) (hw : w.eva
       (⟨Fin.cases (g.eval ρ) (Fin.cases (z.eval ρ) (Fin.cases (A.eval ρ)
         (Fin.cases (C.eval ρ) (fun _ => ⟨ω, hωY⟩)))), fun _ => g.eval ρ⟩ : Env N 5).bound := by
     rowₛ
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l sc_lower_s.code.erase sc_lower_s.code.closed env).trans
-    (sc_lower_values_l hZF hω hY hωY (C.eval ρ) (A.eval ρ) (z.eval ρ) (g.eval ρ) hC hξ hωξ hA hων hz hm hf hg agree))
+  exact (Formula.satisfies_bind _ _ _).trans ((fillₛ Formula.closed_env_l via [sc_lower_s.code.closed]).trans
+    (fillₛ sc_lower_values_l via []))
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -257,7 +257,7 @@ theoremₛ tf_dom_unique_l (hE : Extensional M) {ω Z b k e}
     (dom : ∀ i, M.mem i k ↔ ∃ a, Rd_entry_d i a e) : Tf_dom_d ω Z b e ↔ b = k := by
   have read i : (∃ a, M.mem a Z ∧ Rd_entry_d i a e) ↔ M.mem i k :=
     ⟨fun ⟨a, _, ha⟩ => (dom i).mpr ⟨a, ha⟩, fun hi => by
-      obtain_dep ⟨a, ha⟩ := (dom i).mp hi
+      obtainₛ a from (dom i).mp hi
       exact ⟨a, (rd_entry_transitive_l hZ he ha).2, ha⟩⟩
   refine ⟨fun matrix => hE.eq_of_same_members b k (fun i => ⟨?_, ?_⟩), ?_⟩
   · intro hi
@@ -276,10 +276,10 @@ noncomputable def tf_query_s : UnarySchema 6 where
         ⌜(.bound 3 : Term 7)⌝ₛ, ⌜(.bound 2 : Term 7)⌝ₛ, ⌜(.bound 1 : Term 7)⌝ₛ, b, e, g) ∧
       ⌜sc_lower_m⌝ₚ(⌜(.bound 6 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ, ⌜(.bound 5 : Term 7)⌝ₛ, z, g))⟫
 
-noncomputable def tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
+noncomputable defₛ tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
   pred_m tf_query_s (Fin.cases δ (Fin.cases h (Fin.cases n (Fin.cases Z (Fin.cases X (fun _ => ω)))))) p
 
-@[simp] theoremₛ tf_query_closed_l {d} (ω X Z n h δ p : Term d)
+@[simp] theoremₛ tf_query_closed_l .. (ω X Z n h δ p)
     (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hZ : Z.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hδ : δ.freeSupport = []) (hp : p.freeSupport = []) :
     (tf_query_m ω X Z n h δ p).FreeClosed :=
@@ -340,14 +340,14 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
     have hg' := (rt_fp_function_from_l Q hZF hω hW hωY g ⟨ω, hωY⟩ A).mp hg
     have mat' := (matrix z b e g).mp mat
     rw [ee, eb] at mat'
-    have fg := (tf_fill_iff_l hZF trans he₀ agree assign fill ff hg').mp mat'
+    have fg := (fillₛ tf_fill_iff_l via [assign, fill, hg']).mp mat'
     have result := (prev z b e g hz hg' fg).mp truth
-    exact query.mpr (ez ▸ result)
+    balance [query.mpr]
   · intro truth
     -- 只把重编码后的完整赋值送入 Y；原 r₀、f₀ 仍留在背景中。
     obtain_dep ⟨g, hg, fg⟩ := fn_recode_l Q K hZF ff
     have nat : M.MemberSubset ω A.val := fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i hi)
-    have hG := v_subset_mem_l Q hW A.property (fp_function_rank_l Q hZF hω hV hων nat hg)
+    have hG := v_subset_mem_l Q hW A.property (fillₛ fp_function_rank_l via [])
     let z : (N).Domain := ⟨z₀, T ω hωY z₀ hz₀⟩
     let b : (N).Domain := ⟨b₀, T ω hωY b₀ hb₀⟩
     let e : (N).Domain := ⟨e₀, T B.val B.property e₀ he₀⟩
@@ -355,7 +355,7 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
     exact_pack ⟨z, hz₀, b, hb₀, e, he₀, (cp z b e).mpr code,
       (domain z b e).mpr ((tf_dom_unique_l hZF.1 (hω.transitive (ZF.modelsKP hZF)) trans he₀ hb₀ hb₀ dom).mpr rfl), g',
       (rt_fp_function_from_l Q hZF hω hW hωY g' ⟨ω, hωY⟩ A).mpr hg,
-      (matrix z b e g').mpr ((tf_fill_iff_l hZF trans he₀ agree assign fill ff hg).mpr fg),
+      (matrix z b e g').mpr ((fillₛ tf_fill_iff_l via []).mpr fg),
       (prev z b e g' hz₀ hg fg).mpr (query.mp truth)⟩
 
 include hω hW in
@@ -397,10 +397,10 @@ noncomputable def tf_prev_s : UnarySchema 4 where
     ⌜tf_query_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, X, Z, ⌜(.bound 2 : Term 5)⌝ₛ,
       ⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.newest : Term 5)⌝ₛ)⟫
 
-noncomputable def tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
+noncomputable defₛ tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
   pred_m tf_prev_s (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω)))) p
 
-@[simp] theoremₛ tf_prev_closed_l {d} (ω δ n h p : Term d)
+@[simp] theoremₛ tf_prev_closed_l .. (ω δ n h p)
     (hω : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hn : n.freeSupport = [])
     (hh : h.freeSupport = []) (hp : p.freeSupport = []) : (tf_prev_m ω δ n h p).FreeClosed :=
   pred_m_freeClosed tf_prev_s _ _ (Fin.cases hh (Fin.cases hn (Fin.cases hδ (fun _ => hω)))) hp
@@ -436,14 +436,14 @@ private theoremₛ tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D}
     tf_prev_s.denote (⟨Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ⟨ω, hωY⟩))), fun _ => h⟩ : Env N 4) p ↔
       Tt_query_d Q ω c n.val s δ.val p.val := by
   let ρ : Env N 5 := (⟨Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ⟨ω, hωY⟩))), fun _ => h⟩ : Env N 4).push p
-  have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+  haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
   have hων : M.MemberSubset ω ν := fun i hi =>
     (v_ordinal_l Q hV).transitive δ.val hδν i (hδ.1.transitive ω hωδ i hi)
   simp only [schema_read, tf_prev_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, sv_max_sat_l,
     v_sat_l J (rt_model_ext_l hZF.1 T nz)]
   constructor
   · rintro ⟨η, A, B, greatest, layer, decode, truth⟩
-    have eqη := (sv_max_rank_l Q hZF hV hW hs hωY η).mp greatest
+    have eqη := (fillₛ sv_max_rank_l via [η]).mp greatest
     have layer' := (rt_fp_v_l Q hZF hω hW hωY η A).mp layer
     have eqA := ZF.v_unique_l Q hZF (eqη ▸ layer') hV
     have decode' := (rt_fp_v_l Q hZF hω hW hωY δ B).mp decode
@@ -456,7 +456,7 @@ private theoremₛ tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D}
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l Q hZF hW hs.predecessor_mem⟩
     let A : (N).Domain := ⟨X, (ZF.v_successor_l Q hZF hV hW hs X).mpr (fun _ h => h)⟩
     let B : (N).Domain := ⟨Z, by balance [ZF.v_mem_l, ZF.v_ordinal_height_l, hδ.1, δ.property]⟩
-    exact_pack ⟨η, A, B, (sv_max_rank_l Q hZF hV hW hs hωY η).mpr rfl,
+    exact_pack ⟨η, A, B, (fillₛ sv_max_rank_l via [η]).mpr rfl,
       (rt_fp_v_l Q hZF hω hW hωY η A).mpr hV,
       (rt_fp_v_l Q hZF hω hW hωY δ B).mpr hZ,
       (tf_query_source_l hZF hω hW hωY (((ρ.push η).push A).push B)

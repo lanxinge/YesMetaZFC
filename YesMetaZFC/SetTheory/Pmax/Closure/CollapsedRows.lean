@@ -16,8 +16,8 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     ∃ f, Wc_iso_d D R A f ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ Rd_entry_d x y e := by
   have names y : M.mem y A ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y e := by
     refine ((iso.graph_l.2 s A se).2.2 y).trans ⟨?_,?_⟩
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   obtain_dep ⟨f,cut⟩ := res0_exists_l K e D V
   have read x y : Rd_entry_d x y f ↔ M.mem x D ∧ Rd_entry_d x y e :=
     (cl_restrict_entry_l cut).trans (and_congr_right fun _ =>
@@ -28,7 +28,7 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     · intro p pf
       obtain_dep ⟨x,xd,y,_,tag⟩ := cut.2.1 p pf
       exact ⟨x,xd,y,(names y).mpr ⟨x,xd,((read x y).mp ⟨p,tag,pf⟩).2⟩,tag⟩
-    · chaseₛ [iso]
+    · balance via [iso]
   have tr : M.TransitiveSet A := by
     intro x xa y yx
     obtain_dep ⟨a,ad,ax⟩ := (names x).mp xa
@@ -38,7 +38,7 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     have ba := (iso.member b bc a (init.1 a ad) y yv x xv by₀ ax).mpr yx
     exact (names y).mpr ⟨b,init.2 a ad b bc ba,by₀⟩
   refine ⟨f,⟨tr,fn,fun y hy => ?_,fun x xd u ud y ya xy uy => ?_,?_⟩,read⟩
-  · chaseₛ
+  · balance via []
   · chaseₛ [iso]
   · chaseₛ [iso]
 
@@ -60,10 +60,10 @@ theoremₛ Cl_raw_row_table_d.collapsed_row_l
   obtain_dep ⟨g,s,gs,sw,constant,read⟩ := raw.member_row i j Y Y' W' sj.predecessor_mem iy iy' jw'
   have init := (raw.read j W W' jW jw').1
   have sc := init.1 s sw
-  obtain_dep ⟨A,_,se⟩ := iso.function.2.1 s sc
+  chaseₛ [iso.function] at s as ⟨A,_,se⟩
   have below x : M.mem x Y' ↔ M.mem x C ∧ Rd_entry_d x s T :=
     (read x).trans ⟨fun ⟨xw,xs⟩ => ⟨init.1 x xw,xs⟩,fun ⟨xc,xs⟩ => ⟨init.2 s sw x xc xs,xs⟩⟩
   obtain_dep ⟨f,fs,fr⟩ := cl_collapse_row_section_l Z₀ iso (raw.read i Y Y' iy iy').1 se below
-  exact_pack ⟨g,s,A,f,gs,constant,se,fs,fr⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

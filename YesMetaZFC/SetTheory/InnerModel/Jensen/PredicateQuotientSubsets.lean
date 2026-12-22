@@ -37,9 +37,9 @@ theoremₛ Ra_def_subset_d.quotient_l (tx : M.TransitiveSet X) (ax : M.MemberSub
   obtain_dep ⟨s,h,sw,bs,hd,agree,v,params⟩ :=
     sq_parameters_l I Z hw space bw gd (fun i => (τ.bound i).val) (fun i => (τ.bound i).property)
   have par i := params (Fin.succ (Fin.succ i))
-  let slots : Fin 2 → M.Domain := Fin.cases (v 0) (fun _ => v 1)
+  let slots : Fin 2 → M.Domain := [v 0, v 1].get
   have cols : ∀ j, M.mem (slots j) s ∧ ¬ M.mem (slots j) b ∧ M.PairMember I (slots j) (π.bound j).val h :=
-    Fin.cases (params 0) (Fin.cases (params 1) (fun i => i.elim0))
+    by rowₛ [params 0, params 1]
   obtain_dep ⟨eq,same⟩ := sq_equality_l I sx.1 sy read k tx sx
   have body := sq_compile_l I Z hw sx.1 sy space sw (σ := σ) (v := fun i => v i.succ.succ)
     par read old bs eq same form.2.1 bound form.2.2
@@ -63,7 +63,7 @@ theoremₛ Ra_def_subset_d.quotient_l (tx : M.TransitiveSet X) (ax : M.MemberSub
       fun h => ((ug.2 j z).mp h).elim (fun e => (ne e.1).elim) And.right⟩
   rw [ssk_wit_decode_l I Z.1 ww seq fill uf,ssk_wit_decode_l I Z.1 sw fn pad ug,
     satisfies_decode_l I Z.1 sx.1 form old,satisfies_decode_l I Z.1 sy form' space]
-  exact (law x (ax _ xa) (ay _ xa) (column x xa).1 (column x xa).2 f' g' uf
-    ((space g').mpr fg) ag ((ug.2 s x).mpr (.inl ⟨rfl,rfl⟩))).symm
+  exact (fillₛ law via
+    [ax _ xa, (column x xa).1, (column x xa).2, (space g').mpr fg, (ug.2 s x).mpr (.inl ⟨rfl,rfl⟩)]).symm
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -15,11 +15,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def Sp_trace_d (X A B : M.Domain) : Prop := ∀ t, M.mem t B ↔
+noncomputable defₛ Sp_trace_d (X A B : M.Domain) : Prop := ∀ t, M.mem t B ↔
   ∃ z, M.mem z A ∧ Sp_inter_d X z t
 
 include I in
-theoremₛ sp_trace_exists_l (hZF : M.Models ZF) (X A : M.Domain) : ∃ B, Sp_trace_d (M := M) X A B := by
+theoremₛ sp_trace_exists_l (hZF : M.Models ZF) (X A) : ∃ B, Sp_trace_d (M := M) X A B := by
   obtainₛ Q, power := ⟪𝒫(X)⟫
   obtain_dep ⟨f,proj⟩ := sp_projection_exists_l I hZF power A
   obtainₛ B, range := ⟪ranₛ(f)⟫ via proj.function
@@ -36,30 +36,30 @@ theoremₛ fs_function_extend_l (hZF) {ω X Y S T F}
   have ff : M.IsSetFunctionFromTo I o o X :=
     ⟨(Structure.IsSequenceOfLength.empty I empty).2.1,
       (Structure.IsSequenceOfLength.empty I empty).2.2,fun i hi => (empty i hi).elim⟩
-  obtain_dep ⟨u,hu,_⟩ := fn.2.2 o ((space o).mpr ⟨o,ho,ff⟩)
+  chaseₛ [fn, ((space o).mpr ⟨o,ho,ff⟩)] at o as ⟨u,hu,_⟩
   obtainₛ H, hH, read := ⟪s ∈ T ↦ x ∈ Y | ⟨s, x⟩[_] ∈ F ∨ (s ∉ S ∧ x = u)⟫ using I
   case total =>
     intro s _
     by_cases hs : M.mem s S
-    · obtain_dep ⟨x,_,sx⟩ := fn.2.2 s hs
+    · chaseₛ [fn] at s as ⟨x,_,sx⟩
       exact ⟨x,(Or.inl sx)⟩
     · exact ⟨u,(Or.inr ⟨hs,rfl⟩)⟩
   case unique =>
     intro s _ x y hx hy
     rcases hx with sx | ⟨nx,ex⟩ <;> rcases hy with sy | ⟨ny,ey⟩
     · balance [fn.1.2]
-    · exact (ny (fn.input_mem_of_pairMember sx)).elim
-    · exact (nx (fn.input_mem_of_pairMember sy)).elim
-    · exact ex.trans ey.symm
+    · exact (ny (by chaseₛ)).elim
+    · exact (nx (by chaseₛ)).elim
+    · balance [ex.trans]
   case bound =>
     exact fun s x _ hx => hx.elim
-      (fun edge => sub x (fn.output_mem_of_pairMember edge)) (fun h => h.2.symm ▸ sub u hu)
+      (fun edge => sub x (by chaseₛ)) (fun h => h.2.symm ▸ sub u hu)
   exact ⟨H,hH,fun s x hs hx => (read s x).mpr ⟨hs,(Or.inl hx)⟩⟩
 
 theoremₛ fs_trace_stationary_l (hZF) {ω X Y S T A B}
     (hω) (hA : Fs_stationary_d I ω Y T A) (sub space) (trace : Sp_trace_d (M := M) X A B) :
     Fs_stationary_d I ω X S B := by
-  obtain_dep ⟨z,hz⟩ := hA.2.2.1
+  obtainₛ z from hA.2.2.1
   obtain_dep ⟨t,cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) X z
   refine ⟨space,fun t ht => ?_,⟨t,(trace t).mpr ⟨z,hz,cap⟩⟩,fun F hF => ?_⟩
   · obtain_dep ⟨z,_,cap⟩ := (trace t).mp ht
@@ -91,16 +91,16 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ ft_support_rank_l (hZF : M.Models ZF) {δ V a X}
     (rank : V_d I δ V) (ha : M.mem a V) (union : M.IsUnionOf X a) : M.mem X V := by
   obtain_dep ⟨α,W,hα,rankW,sub⟩ := (ZF.v_unfold_l I hZF rank a).mp ha
-  apply v_subset_mem_l I rank (ZF.v_mem_l I hZF rankW rank hα)
+  apply v_subset_mem_l I rank (fillₛ ZF.v_mem_l via [])
   intro x hx
   obtain_dep ⟨z,hz,xz⟩ := (union x).mp hx
-  exact (v_transitive_l I rankW) z (sub z hz) x xz
+  balance [v_transitive_l, sub]
 
-noncomputable def Ct_meet_d (ω X Y Z a b c : M.Domain) : Prop := ∀ t, M.mem t c ↔
+noncomputable defₛ Ct_meet_d (ω X Y Z a b c : M.Domain) : Prop := ∀ t, M.mem t c ↔
   M.MemberSubset t Z ∧ M.CardinalLessOrEqual I t ω ∧
     (∃ u, M.mem u a ∧ Sp_inter_d X t u) ∧ ∃ v, M.mem v b ∧ Sp_inter_d Y t v
 
-theoremₛ ct_meet_exists_l (hZF) (ω X Y Z a b : M.Domain) :
+theoremₛ ct_meet_exists_l (hZF ω X Y Z a b) :
     ∃ c, Ct_meet_d I ω X Y Z a b c := by
   obtainₛ Q, power := ⟪𝒫(Z)⟫
   obtainₛ c, read := ⟪t ∈ Q |
@@ -137,7 +137,7 @@ theoremₛ ct_common_refine_l (hZF) {ω δ V W a b d}
   obtain_dep ⟨c,meet⟩ := ct_meet_exists_l I hZF ω X Y Z a b
   obtain_dep ⟨B,trace⟩ := sp_trace_exists_l I hZF Z d
   obtain_dep ⟨K,space⟩ := ZF.fseq_space_exists_l I hZF hω Z
-  have stationaryB := fs_trace_stationary_l I hZF hω sd zd space trace
+  haveₛ stationaryB := fs_trace_stationary_l via []
   have pulls z (hz : M.mem z d) t (cap : Sp_inter_d Z z t) : M.mem t c := by
     obtain_dep ⟨u,hu,cu⟩ := readA.2 z hz
     obtain_dep ⟨v,hv,cv⟩ := readB.2 z hz
@@ -148,12 +148,12 @@ theoremₛ ct_common_refine_l (hZF) {ω δ V W a b d}
     (fun t ht => ((trace t).mp ht).elim fun z h => pulls z h.1 t h.2)
     (fun t ht => ((meet t).mp ht).1)
   have uc := stationary.union_l I hZF hω
-  have hX := ft_support_rank_l I hZF rank ha.1.1 ua
-  have hY := ft_support_rank_l I hZF rank hb.1.1 ub
+  haveₛ hX := ft_support_rank_l via [ha.1.1]
+  haveₛ hY := ft_support_rank_l via [hb.1.1]
   obtain_dep ⟨U,hU,xU,yU⟩ := v_joint_bound_l I rank hX hY
   have hZ := v_subset_mem_l I rank hU (fun x hx => ((join x).mp hx).elim (xU x) (yU x))
   obtainₛ Q, power := ⟪𝒫(Z)⟫
-  have hc := v_subset_mem_l I rank (v_power_mem_l I rank limit hZ power)
+  have hc := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun t ht => (power t).mpr ((meet t).mp ht).1)
   refine ⟨c,⟨⟨hc,Z,K,uc,stationary⟩,fun t ht => ((meet t).mp ht).2.1⟩,
     ⟨D,Z,ud,uc,zd,?_⟩,⟨Z,X,uc,ua,xz,?_⟩,⟨Z,Y,uc,ub,yz,?_⟩⟩

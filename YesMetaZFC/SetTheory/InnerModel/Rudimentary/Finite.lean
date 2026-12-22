@@ -15,7 +15,7 @@ theoremₛ rd_finite_mem_l (Z : M.Models ZF) {ω C x S} (hw : M.IsOmega ω)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ρ : Env M 1 := ⟨fun _ => C, fun _ => x⟩
-  let φ : UnarySchema 1 := { code := closedₛ .imp (Formula.subset .newest (.bound 1)) (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y → x ∈ y⟫ }
   have sat s : φ.denote ρ s ↔ (M.MemberSubset s C → M.mem s C) := by
     simp only [φ, schema_read, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff]
     rfl

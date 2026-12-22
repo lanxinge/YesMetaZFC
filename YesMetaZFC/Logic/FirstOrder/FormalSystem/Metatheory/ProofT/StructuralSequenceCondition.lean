@@ -22,20 +22,20 @@ set_option autoImplicit false
 
 /-! ## 直接递推条件 -/
 
-noncomputable def object_sequence_code_step_condition {bound free : SetContext}
+noncomputable defₛ object_sequence_code_step_condition {bound free}
     (_sequence trace index element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ ωₘ) ∧ₘ
     ((trace ·ₘ Sₘ(index)) ≐ₘ
       Sₘ(godel_pairₘ(trace ·ₘ index, element)))
 
-noncomputable def object_sequence_code_row_condition {bound free : SetContext}
+noncomputable defₛ object_sequence_code_row_condition {bound free}
     (sequence trace code index : SetTerm bound free) : SetFormula bound free :=
   (sequence ·ₘ index ∈ₘ Sₘ(code)) ∧ₘ
     object_sequence_code_step_condition
       sequence trace index (sequence ·ₘ index)
 
-noncomputable def object_sequence_code_pointwise_condition {bound free : SetContext}
-    (sequence trace code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ object_sequence_code_pointwise_condition ..
+    (sequence trace code) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
   let traceOne : SetTerm (SetSort.set :: bound) free :=
@@ -45,10 +45,10 @@ noncomputable def object_sequence_code_pointwise_condition {bound free : SetCont
   Formula.LevyBound.boundedForall set_levy_bound
     (domₘ(sequence))
     (object_sequence_code_row_condition
-      sequenceOne traceOne codeOne (.bvar .here))
+      sequenceOne traceOne codeOne bₘ[.here])
 
-noncomputable def object_sequence_code_trace_body {bound free : SetContext}
-    (sequence code trace : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ object_sequence_code_trace_body ..
+    (sequence code trace) : SetFormula bound free :=
   ((domₘ(trace) ≐ₘ Sₘ(domₘ(sequence))) ∧ₘ
       sequence_trace_code_bound trace code) ∧ₘ
     ((trace ·ₘ numₘ(0)) ≐ₘ numₘ(0)) ∧ₘ
@@ -56,8 +56,8 @@ noncomputable def object_sequence_code_trace_body {bound free : SetContext}
         (code ≐ₘ
           godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence))))
 
-noncomputable def object_sequence_code_trace_condition {bound free : SetContext}
-    (sequence code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ object_sequence_code_trace_condition ..
+    (sequence code) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
   let codeOne : SetTerm (SetSort.set :: bound) free :=
@@ -65,18 +65,18 @@ noncomputable def object_sequence_code_trace_condition {bound free : SetContext}
   Formula.LevyBound.boundedExists set_levy_bound
     (seq_spaceₘ(ωₘ))
     (object_sequence_code_trace_body
-      sequenceOne codeOne (.bvar .here))
+      sequenceOne codeOne bₘ[.here])
 
 /-- 任意对象自然数承载集合上的直接有限序列编码条件。 -/
-noncomputable def object_sequence_code_condition {bound free : SetContext}
+noncomputable defₛ object_sequence_code_condition {bound free}
     (source sequence code : SetTerm bound free) : SetFormula bound free :=
   ((((sequence ∈ₘ seq_spaceₘ(source)) ∧ₘ
       (code ∈ₘ ωₘ)) ∧ₘ sequence_domain_code_bound sequence code) ∧ₘ
     object_sequence_code_trace_condition sequence code)
 
 /-- 结构化公式码的直接有限序列编码条件。 -/
-noncomputable def structural_proof_sequence_code_condition {bound free : SetContext}
-    (sequence code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ structural_proof_sequence_code_condition ..
+    (sequence code) : SetFormula bound free :=
   object_sequence_code_condition syntax_formula_code_set_term sequence code
 
 /-! ## 替换自然性 -/
@@ -181,7 +181,7 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here)) =
+          bₘ[.here]) =
       object_sequence_code_row_condition sequence trace code index := by
   simp [object_sequence_code_row_condition,
     object_sequence_code_step_condition,
@@ -196,7 +196,7 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
         (object_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here)) =
+          bₘ[.here]) =
       object_sequence_code_trace_body sequence code trace := by
   simp [object_sequence_code_trace_body,
     object_sequence_code_pointwise_condition,
@@ -245,7 +245,7 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
 
 theoremₛ object_sequence_code_step_condition_delta0
     {bound free}
-    (sequence trace index element : SetTerm bound free) :
+    (sequence trace index element) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_step_condition
         sequence trace index element) := by
@@ -283,10 +283,10 @@ private theoremₛ object_sequence_trace_code_bound_delta0
     code.weakenBound SetSort.set
   have hBody :
       Formula.IsDelta0 set_levy_bound
-        ((traceOne ·ₘ (.bvar .here)) ∈ₘ Sₘ(codeOne)) :=
+        ((traceOne ·ₘ bₘ[.here]) ∈ₘ Sₘ(codeOne)) :=
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
-      𝒂ₘ(traceOne ·ₘ (.bvar .here), Sₘ(codeOne))
+      𝒂ₘ(traceOne ·ₘ bₘ[.here] , Sₘ(codeOne))
   balance [Formula.IsDelta0.bounded_forall]
 
 private theoremₛ object_sequence_domain_code_bound_delta0
@@ -334,14 +334,14 @@ theoremₛ object_sequence_code_trace_condition_delta0
   let codeOne : SetTerm (SetSort.set :: bound) free :=
     code.weakenBound SetSort.set
   let traceBody : SetFormula (SetSort.set :: bound) free :=
-    object_sequence_code_trace_body sequenceOne codeOne (.bvar .here)
+    object_sequence_code_trace_body sequenceOne codeOne bₘ[.here]
   have hBody := object_sequence_code_trace_body_delta0
-    sequenceOne codeOne (.bvar .here)
+    sequenceOne codeOne bₘ[.here]
   balance [Formula.IsDelta0.bounded_exists]
 
 theoremₛ object_sequence_code_condition_delta0
     {bound free}
-    (source sequence code : SetTerm bound free) :
+    (source sequence code) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_condition source sequence code) := by
   let prefixFormula : SetFormula bound free :=

@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_state_d (p q : M.Domain) : Prop := ∃ U R V S,
+noncomputable defₛ Rw_state_d (p q : M.Domain) : Prop := ∃ U R V S,
   Rp_proj_d false p U ∧ Rp_proj_d true p R ∧ Rw_successor_d U R V S ∧ KPair_d M q V S
 
 noncomputable def rw_state_s : S1_binary 0 where
@@ -21,7 +21,7 @@ noncomputable def rw_state_s : S1_binary 0 where
       have h : (rw_successor_s.matrix_m (Fin.cases (.bound 3) (fun _ => .bound 1))
           (.bound 4) (.bound 2) .newest : Formula 1 8).FreeClosed :=
         S1_binary.matrix_closed_l _ _ _ _ _ (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, h]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+      closedₛ [h]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (rp_proj_m false (.bound 7) (.bound 4)) <|
           .conj (rp_proj_m true (.bound 7) (.bound 3)) <|
@@ -31,11 +31,11 @@ noncomputable def rw_state_s : S1_binary 0 where
       (.conj (rp_proj_delta_l ..) (.conj (rp_proj_delta_l ..)
         (.conj (rw_successor_s.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))))) }
 
-noncomputable def Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧ ∃ V, M.mem V T ∧
+noncomputable defₛ Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧ ∃ V, M.mem V T ∧
   ∃ S, M.mem S T ∧ ∃ W, M.mem W T ∧ Rp_proj_d false p U ∧ Rp_proj_d true p R ∧
     Rw_successor_cert_d W U R V S ∧ KPair_d M q V S
 
-theoremₛ rw_state_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (p q T : M.Domain) :
+theoremₛ rw_state_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (p q T) :
     rw_state_s.matrix.toUnarySchema.denote ((ρ.push p).push q) T ↔ Rw_state_cert_d T p q := by
   simp only [schema_read, rw_state_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rp_proj_sat_l hKP.1, kpair0_sat_l hKP.1, rw_successor_matrix_formula_l hKP]
@@ -58,7 +58,7 @@ theoremₛ rw_state_total_l (hKP p) : ∃ q, Rw_state_d p q := by
   obtain_dep ⟨U, hu⟩ := rp_proj_total_l hKP false p
   obtain_dep ⟨R, hr⟩ := rp_proj_total_l hKP true p
   obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
-  obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total V S
+  obtainₛ q from (kp_pair_l hKP).total V S
   balance via []
 
 theoremₛ rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by

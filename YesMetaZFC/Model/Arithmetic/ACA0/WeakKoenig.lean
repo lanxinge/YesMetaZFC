@@ -48,8 +48,8 @@ private theoremₛ reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 
     (hr : Inf_d T (root_l 𝒩)) (n : D) :
     ∃ y, PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) n y ∧ Inf_d T y := by
   let φ : OpenFormula τ [N, S] :=
-    .existsE N (.conj (walk_m (choose_m (.there .here)) root_m (.fvar .here) (.bvar .here))
-      (infinite_m (.there .here) (.bvar .here)))
+    .existsE N (.conj (walk_m (choose_m (.there .here)) root_m vₘ[.here] bₘ[.here])
+      (infinite_m (.there .here) bₘ[.here]))
   let η : Env 𝒩 [] [S] := Env.empty.pushFree T
   have hφ (k : D) : φ.satisfies (η.pushFree k) ↔
       ∃ y, PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) k y ∧ Inf_d T y := by
@@ -76,8 +76,8 @@ private theoremₛ unique_node_m (hPA) {T : Z2.set_l 𝒩} {x n a b : D}
 /-- 方向位组成模型集域中的一个集合，且其所有内部长度的前缀均落在树中。 -/
 theoremₛ path_exists_m (hA T hr) : ∃ B : Z2.set_l 𝒩, Path_d T B := by
   let χ : OpenFormula τ [N, S] :=
-    .existsE N (.conj (walk_m (choose_m (.there .here)) root_m (.fvar .here) (.bvar .here))
-      (.neg (infinite_m (.there .here) (left_m (.bvar .here)))))
+    .existsE N (.conj (walk_m (choose_m (.there .here)) root_m vₘ[.here] bₘ[.here])
+      (.neg (infinite_m (.there .here) (left_m bₘ[.here]))))
   let η : Env 𝒩 [] [S] := Env.empty.pushFree T
   have hχ (i : D) : χ.satisfies (η.pushFree i) ↔
       ∃ a, PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) i a ∧ ¬ Inf_d T (left_l a) := by
@@ -91,7 +91,7 @@ theoremₛ path_exists_m (hA T hr) : ∃ B : Z2.set_l 𝒩, Path_d T B := by
     constructor
     · rintro ⟨v, hv, hl⟩
       rwa [unique_node_m hPA hv ha] at hl
-    · exact fun hl => ⟨a, ha, hl⟩
+    · balance via []
   refine ⟨B, hr.1, fun n => ?_⟩
   obtain_dep ⟨y, ⟨b, c, h₀, hy, hs⟩, _⟩ := reachable_m hA T hr n
   refine_pack ⟨y, b, c, h₀, hy, ?_⟩
@@ -108,7 +108,7 @@ theoremₛ wkl_models_m (hA) : wkl_m.TrueIn 𝒩 :=
   wkl_iff_m.mpr (path_exists_m hA)
 
 /-- 双排序 Hilbert 核中由 ACA₀ 推导的闭句。 -/
-theoremₛ wkl_derives_m : Derives theory_m [] wkl_m :=
+theoremₛ wkl_derives_m : ⊢ₘ[theory_m] wkl_m :=
   FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
     (fun _ h => wkl_models_m h)
 

@@ -31,8 +31,8 @@ private theoremₛ lr_mouse_restrict_l {c T a S} (sx : Dj_stage_d d X U) (sp : D
     ⟨map.1,fun φ hc _ => smap_source_l I Z hw x.1 y.1 map φ hc⟩
   obtain_dep ⟨_,_,lx⟩ := sx.level
   obtain_dep ⟨_,_,lp⟩ := sp.level
-  obtain_dep ⟨f,keep,res⟩ := g.restrict_l Z (x.empty_pred_l I zero) (y.empty_pred_l I zero)
-    m.trans tw xp ur src dst (ja_value_trans_l K lx) (ja_value_trans_l K lp)
+  obtain_dep ⟨f,keep,res⟩ := fillₛ g.restrict_l via
+    [x.empty_pred_l I zero, y.empty_pred_l I zero, m.trans, ja_value_trans_l K lx, ja_value_trans_l K lp]
   exact ⟨f,res,keep.s0_l I,(res.2 d e).mpr ⟨sx.index,de⟩⟩
 
 /-- 末阶段总能复制。即使只知道一张低表在末层里，它也来自根，
@@ -54,8 +54,8 @@ theoremₛ Dj_iterate_d.copy_low_l (it : Dj_iterable_d k e P R) (run : Dj_iterat
   have sp := (t.stages _ _ _ _ _ _ tz).1
   have src := h.trace_model_l Z sub hz
   have dst := t.trace_model_l Z tar tz
-  obtain_dep ⟨f,res,emb,fe⟩ := lr_mouse_restrict_l Z hw m de xp ur sx sp src.2 dst.2
-  obtain_dep ⟨J,record⟩ := dj_copy_record_exists_l Z h t sx sp src dst emb fe
+  obtain_dep ⟨f,res,emb,fe⟩ := fillₛ lr_mouse_restrict_l via [src.2, dst.2]
+  obtain_dep ⟨J,record⟩ := fillₛ dj_copy_record_exists_l via []
   have copy := (dj_copy_check_iff_l Z h t).mp record.1
   have za := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i,ia⟩ zero
   obtain_dep ⟨f',zf⟩ := (copy.domain z).mp za
@@ -64,7 +64,7 @@ theoremₛ Dj_iterate_d.copy_low_l (it : Dj_iterable_d k e P R) (run : Dj_iterat
   obtain_dep ⟨q,iq⟩ := (copy.domain i).mp ia
   have left := (h.trace_model_l Z sub si).2
   have right := (t.trace_model_l Z tar ti).2
-  have arrow := copy.stages i q a Y V S a' T W S' iq si.2.2.1 ti.2.2.1 left right
+  haveₛ arrow := copy.stages .. iq si.2.2.1 ti.2.2.1 left right
   obtain_dep ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ si).1.level
   obtain_dep ⟨_,_,lt⟩ := (t.stages _ _ _ _ _ _ ti).1.level
   refine ⟨c,T,W,q,t.iterate_l Z ti,
@@ -72,7 +72,7 @@ theoremₛ Dj_iterate_d.copy_low_l (it : Dj_iterable_d k e P R) (run : Dj_iterat
       (ja_value_trans_l K lt)⟩,?_⟩
   have zi := (h.diagram.order.ordinal.compare_eq_l Z.1 za ia).elim Or.inl
     fun r => r.elim Or.inr fun iz => (zero i iz).elim
-  obtain_dep ⟨u,hu⟩ := h.map_l za ia zi
+  obtainₛ u from h.map_l za ia zi
   obtain_dep ⟨v,tv⟩ := t.map_l za ia zi
   obtain_dep ⟨B,rank⟩ := ZF.v_exists_l I Z sx.ordinal
   obtain_dep ⟨C,rank'⟩ := ZF.v_exists_l I Z sp.ordinal

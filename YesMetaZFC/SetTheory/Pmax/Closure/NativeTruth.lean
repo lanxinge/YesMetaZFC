@@ -16,7 +16,7 @@ theoremₛ cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E 
     balance [seval_op_l, K.1]
   obtain ⟨H,run⟩ := cl_branch_recursive_l K lim branch seval_s ρ (by
     rw [op]
-    exact fun _ P _ _ => seval_step_of_sep_l (kp_pair_l K) K.1 sep X R E F P)
+    balance [seval_step_of_sep_l, kp_pair_l, K.1])
   rw [op] at run
   obtain_dep ⟨B,range⟩ := rd_fun_exists_l K .range H H H
   have fn : Fn0_d κ B H := fn0_of_function_l K ⟨run.1.2.1,run.1.2.2,fun i hi => by
@@ -32,8 +32,7 @@ private theoremₛ cl_env_update_kp_l (K) {ω X f i x}
   classical
   let ρ : Env W 3 := ⟨fun k => [x,i,f].get k,fun _ => f⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 2)))
-      (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 3))) (rd_entry0_m (.bound 1) .newest (.bound 4)))
+    code := closedₛ set! (y x z u R) ⟪x = u ∧ y = z ∨ ¬ (x = u) ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .disj (.conj (.atom ..) (.atom ..)) (.conj (.neg (.atom ..)) (rd_entry0_delta_l ..)) }
   have hφ j y : φ.toBinarySchema.denote ρ j y ↔ (j = i ∧ y = x) ∨ (j ≠ i ∧ Rd_entry_d j y f) := by
     simp only [schema_eval,φ,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
@@ -42,7 +41,7 @@ private theoremₛ cl_env_update_kp_l (K) {ω X f i x}
   obtain_dep ⟨g,fn,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := X) (by
     intro j hj
     by_cases he : j = i
-    · exact ⟨x,hx,(hφ j x).mpr (.inl ⟨he,rfl⟩)⟩
+    · balance via []
     · obtain_dep ⟨y,hy,jy⟩ := hf.2.2 j hj
       exact ⟨y,hy,(hφ j y).mpr (.inr ⟨he,jy⟩)⟩) (by
     intro j _ y z hy hz
@@ -89,8 +88,8 @@ theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
     have rows (i : W.Domain) (ir : W.mem i r) : (∃ C, Rd_entry_d i C H) ∧ (∃ T, Rd_entry_d (e i) T J) :=
       ⟨(run.1.2.2 i).mp (earlier i ir),(lift.1.2.2 (e i)).mp (mem.mpr (earlier i ir))⟩
     rcases pg.2.2 r c rc with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
-    · obtain_dep ⟨x,_,ix⟩ := fn.2.2 i hi
-      obtain_dep ⟨y,_,jy⟩ := fn.2.2 j hj
+    · chaseₛ [fn] at i as ⟨x,_,ix⟩
+      chaseₛ [fn] at j as ⟨y,_,jy⟩
       obtain_dep ⟨old,new⟩ := decode 0 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ a b, Rd_entry_d i a f ∧ Rd_entry_d j b f ∧ Rd_entry_d a b R) ↔
@@ -108,8 +107,8 @@ theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
         obtain rfl := fn'.1.2 (e i) a (e x) ia ix'
         obtain rfl := fn'.1.2 (e j) b (e y) jb jy'
         exact ⟨x,y,ix,jy,(entry x y R).mpr ab⟩
-    · obtain_dep ⟨x,_,ix⟩ := fn.2.2 i hi
-      obtain_dep ⟨y,_,jy⟩ := fn.2.2 j hj
+    · chaseₛ [fn] at i as ⟨x,_,ix⟩
+      chaseₛ [fn] at j as ⟨y,_,jy⟩
       obtain_dep ⟨old,new⟩ := decode 1 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ a, Rd_entry_d i a f ∧ Rd_entry_d j a f) ↔
@@ -120,7 +119,7 @@ theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
       · rintro ⟨a,ia,ja⟩
         have eq := ei ((fn'.1.2 (e i) (e x) a ((entry i x f).mp ix) ia).trans
           (fn'.1.2 (e j) a (e y) ja ((entry j y f).mp jy)))
-        exact ⟨x,ix,eq.symm ▸ jy⟩
+        balance [eq.symm]
     · obtain_dep ⟨⟨C,iC⟩,⟨C',iC'⟩⟩ := rows i hi
       obtain_dep ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
       obtain_dep ⟨old,new⟩ := decode 2 i j op
@@ -133,11 +132,11 @@ theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
       · rintro ⟨U,V,iU,jV,h⟩
         obtain rfl := run.1.2.1.2 i U C iU iC
         obtain rfl := run.1.2.1.2 j V T jV jT
-        exact ⟨C',T',iC',jT',tf.mp h⟩
+        balance [tf.mp]
       · rintro ⟨U,V,iU,jV,h⟩
         obtain rfl := lift.1.2.1.2 (e i) U C' iU iC'
         obtain rfl := lift.1.2.1.2 (e j) V T' jV jT'
-        exact ⟨C,T,iC,jT,tf.mpr h⟩
+        balance [tf.mpr]
     · obtain_dep ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
       obtain_dep ⟨old,new⟩ := decode 3 i j op
       refine old.trans (Iff.trans ?_ new.symm)
@@ -153,7 +152,7 @@ theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
         obtain rfl := lift.1.2.1.2 (e j) U T' jU jT'
         obtain ⟨x,hx,rfl⟩ := (full X x').mp hx'
         obtain_dep ⟨g,up,fg⟩ := cl_env_update_kp_l K fn hi hx
-        have eq := senv_update_unique_l _ L.1 up' (image_update_l e ei full K L fn hi hx up)
+        have eq := senv_update_unique_l _ L.1 up' (fillₛ image_update_l via [])
         exact_pack ⟨T,jT,x,g,hx,up,(tf g fg).mpr (eq ▸ truth)⟩
 
 /-- 真值表的比较读回原满足谓词。源侧已拥有完整赋值空间和每个程序的实际递归。 -/
@@ -193,8 +192,8 @@ theoremₛ cl_smap_pull_l (K Z e ei full wf sep) {ω κ B c d X R Y S j E D}
     fun a b z az bz => ei (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
   obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
   obtainₛ D', spaceD' := ⟪(e ω) ⟶ (e Y)⟫ using J
-  have left' := image_smdl_l e ei full K L left
-  have right' := image_smdl_l e ei full K L right
+  haveₛ left' := image_smdl_l via [left]
+  haveₛ right' := image_smdl_l via [right]
   refine ⟨ji,B,codes,fun a f g ha hf hg assign => ?_⟩
   obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
   have hf' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full hf
@@ -202,8 +201,8 @@ theoremₛ cl_smap_pull_l (K Z e ei full wf sep) {ω κ B c d X R Y S j E D}
   have assign' : Smap_assign_d J (e ω) (e j) (e f) (e g) := by
     intro i hi x y ix xy
     obtain ⟨i,iw,rfl⟩ := (full ω i).mp hi
-    obtain ⟨x,_,rfl⟩ := (full X x).mp (hf'.output_mem_of_pairMember ix)
-    obtain ⟨y,_,rfl⟩ := (full Y y).mp (map.1.1.output_mem_of_pairMember xy)
+    obtain ⟨x,_,rfl⟩ := (full X x).mp (by chaseₛ)
+    obtain ⟨y,_,rfl⟩ := (full Y y).mp (by chaseₛ)
     exact (entry i y g).mp (assign i iw x y ((entry i x f).mpr ix) ((entry x y j).mpr xy))
   have compare := map.ssat_l J L.1 left' right' ((image_sfm_kp_l e ei full K L hw nw).mp program)
     ((image_member_l e ei full).mpr root) space' spaceD' ((space' (e f)).mpr hf') ((spaceD' (e g)).mpr hg') assign'

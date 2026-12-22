@@ -31,7 +31,7 @@ theoremₛ image_cmp_l (hZF : M.Models ZF) (hN : Extensional N)
     exact ⟨j r,⟨(image_member_l j inj full).mpr hr.1,fun eq => hr.2.1 (inj eq),
       (entry r p R).mp hr.2.2⟩,(entry r q R).mp rq⟩
 
-noncomputable def Qread_d (j : M.Domain → N.Domain) (H : M.Domain → Prop) (A L V d J : M.Domain) (D : N.Domain) : Prop :=
+noncomputable defₛ Qread_d (j) (H : M.Domain → Prop) (A L V d J : M.Domain) (D : N.Domain) : Prop :=
   ∀ x, N.mem x D ↔ ∃ q, M.mem q L ∧ q ≠ d ∧ j q = x ∧
     ∀ a y, M.mem a A → (∃ r, H r ∧ M.mem r a) → Entry_d M a y J → Cmp_d M L V d q y
 
@@ -42,13 +42,12 @@ theoremₛ Qread_d.order_l (hZF hN)
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
   refine ⟨?_,?_,?_⟩
   · intro x hx
-    obtain_dep ⟨q,hq,_,rfl,_⟩ := (read x).mp hx
-    balance [Iff.mp, entry, O.refl]
+    balance [Iff.mp, entry, O.refl] via [(read x).mp hx]
   · intro x y z hx hy hz xy yz
     obtain_dep ⟨a,ha,_,rfl,_⟩ := (read x).mp hx
     obtain_dep ⟨b,hb,_,rfl,_⟩ := (read y).mp hy
     obtain_dep ⟨c,hc,_,rfl,_⟩ := (read z).mp hz
-    exact (entry a c V).mp (O.trans a b c ha hb hc ((entry a b V).mpr xy) ((entry b c V).mpr yz))
+    balance [O.trans]
   · intro x hx xd
     obtain_dep ⟨q,hq,_,rfl,_⟩ := (read x).mp hx
     exact congrArg j (O.zero q hq ((entry q d V).mpr xd))
@@ -64,10 +63,10 @@ theoremₛ quotient_intermediate_l {Q T w A L V d J} (O : Cond_order_d M Q T w)
       ∃ D : (extension_l M hZF Q T w H).Domain, Qread_d j H A L V d J D := by
   let E := extension_l M hZF Q T w H
   have hE : E.Models ZF := by balance [preserves_zf_l]
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
+  obtainₛ b from generic.inhabited
   obtain ⟨γ,name⟩ := gname_exists_l hZF (generic.proper b hb).1
   obtain_dep ⟨Y,value⟩ := name_value_l (R := T) (z := w) (U := H) name.1
-  obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
   have ground := gname_value_l hZF O generic name value j checks
   have hy r : E.mem (j r) Y ↔ H r :=
     (ground (j r)).trans ⟨fun ⟨s,hs,eq⟩ => inj eq ▸ hs,fun hr => ⟨r,hr,rfl⟩⟩
@@ -78,7 +77,7 @@ theoremₛ quotient_intermediate_l {Q T w A L V d J} (O : Cond_order_d M Q T w)
     constructor
     · rintro ⟨x,hx,hY⟩
       obtain ⟨r,ra,rfl⟩ := (full a x).mp hx
-      exact ⟨r,(hy r).mp hY,ra⟩
+      balance via []
     · rintro ⟨r,hr,ra⟩
       exact ⟨j r,(full a (j r)).mpr ⟨r,ra,rfl⟩,(hy r).mpr hr⟩
   obtainₛ D, read := ⟪x ∈ (j L) |
@@ -129,8 +128,8 @@ theoremₛ badj_cmp_l {A R z B S w F b a c y}
   have hc := h.function.input_mem_of_pairMember cy
   have hy := h.function.output_mem_of_pairMember cy
   obtain_dep ⟨n,cn⟩ := L.imp c z hc L.bot_mem
-  obtain_dep ⟨t,ht,nt⟩ := h.function.2.2 n cn.1
-  have yt := h.neg c n y t cy nt cn
+  chaseₛ [h.function, cn.1] at n as ⟨t,ht,nt⟩
+  haveₛ yt := h.neg .. cy nt cn
   obtain_dep ⟨m,bm⟩ := K.meet b y ba.1 hy
   obtain_dep ⟨d,ad⟩ := L.meet a c ba.2.1 hc
   obtain_dep ⟨y',ty⟩ := K.imp t w ht K.bot_mem
@@ -155,7 +154,7 @@ theoremₛ ropen_hit_cmp_l {a b} (ha : M.mem a K) (hb : M.mem b K)
   obtain_dep ⟨m,meet⟩ := algebra.meet a b ha hb
   have inter := ropen_meet_values_l hZF family order algebra ha hb meet
   obtain_dep ⟨q,_,qm⟩ := (ropen_hit_inter_l ((family a).mp ha) ((family b).mp hb) inter generic).mpr ⟨hitA,hitB⟩
-  exact (boolean_cmp_meet_l hZF algebra meet).mpr (fun eq => empty q (eq ▸ qm))
+  exact (fillₛ boolean_cmp_meet_l via []).mpr (fun eq => empty q (eq ▸ qm))
 
 theoremₛ ropen_hit_iff_all_cmp_l .. (ha) :
     (∃ q, H q ∧ M.mem q a) ↔ ∀ c, M.mem c K → (∃ q, H q ∧ M.mem q c) → Cmp_d M K S e a c := by
@@ -164,7 +163,7 @@ theoremₛ ropen_hit_iff_all_cmp_l .. (ha) :
   apply Classical.byContradiction
   intro no
   obtain_dep ⟨n,neg⟩ := algebra.imp a e ha algebra.bot_mem
-  have hit := (ropen_hit_neg_l hZF O family order generic algebra empty ha neg).mpr no
+  have hit := (fillₛ ropen_hit_neg_l via []).mpr no
   obtain_dep ⟨r,hr,rn⟩ := all n neg.1 hit
   balance [hr.2.1, algebra.disjoint_l, hr.1, hr.2.2]
 
@@ -173,11 +172,11 @@ theoremₛ ropen_interval_hit_neg_l {u A a n} (interval : BooleanZF.Bi_d I K S u
     (∃ q, H q ∧ M.mem q n) ↔ ¬ ∃ q, H q ∧ M.mem q a := by
   obtain_dep ⟨v,av⟩ := algebra.imp a e ((interval.carrier a).mp ha).1 algebra.bot_mem
   obtain_dep ⟨m,meet⟩ := algebra.meet u v interval.bound av.1
-  have eq := (interval.imp_l I algebra ha av meet).unique_l I (interval.boolean_l I algebra).order neg
+  have eq := (fillₛ interval.imp_l via []).unique_l I (interval.boolean_l I algebra).order neg
   subst m
   have inter := ropen_meet_values_l hZF family order algebra interval.bound av.1 meet
   exact (ropen_hit_inter_l ((family u).mp interval.bound) ((family v).mp av.1) inter generic).trans
-    ((and_iff_right hit).trans (ropen_hit_neg_l hZF O family order generic algebra empty ((interval.carrier a).mp ha).1 av))
+    ((and_iff_right hit).trans (fillₛ ropen_hit_neg_l via [((interval.carrier a).mp ha).1]))
 
 theoremₛ ropen_interval_hit_iff_all_cmp_l .. (interval hit ha) :
     (∃ q, H q ∧ M.mem q a) ↔ ∀ c, M.mem c A → (∃ q, H q ∧ M.mem q c) → Cmp_d M A S e a c := by
@@ -193,7 +192,7 @@ theoremₛ ropen_interval_hit_iff_all_cmp_l .. (interval hit ha) :
     apply Classical.byContradiction
     intro no
     obtain_dep ⟨n,neg⟩ := L.imp a e ha L.bot_mem
-    have nhit := (ropen_interval_hit_neg_l hZF O family order algebra empty generic interval hit ha neg).mpr no
+    have nhit := (fillₛ ropen_interval_hit_neg_l via []).mpr no
     obtain_dep ⟨r,hr,rn⟩ := all n neg.1 nhit
     balance [hr.2.1, L.disjoint_l, hr.1, hr.2.2]
 
@@ -203,7 +202,7 @@ theoremₛ Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} 
     (xa : BooleanZF.Badj_d I A S L V J x a) :
     N.mem (j x) D ↔ x ≠ d ∧ ∃ q, H q ∧ M.mem q a := by
   have source := interval.boolean_l I algebra
-  have accept := ropen_interval_hit_iff_all_cmp_l hZF O family order algebra empty generic interval hit xa.2.1
+  haveₛ accept := ropen_interval_hit_iff_all_cmp_l via [xa.2.1]
   constructor
   · intro hx
     obtain_dep ⟨y,_,yz,eq,all⟩ := (read (j x)).mp hx

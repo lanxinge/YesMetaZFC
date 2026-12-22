@@ -17,9 +17,8 @@ theoremₛ mc_value_ordinal_bound_l (K : M.Models KPi) {X a v}
     (oa : M.IsOrdinal a) (h : Mc_value_d X a v) : M.IsOrdinal v ∧ M.MemberSubset v a := by
   let k := (KPi.models_iff_l.mp K).1
   let ρ := mc_env_l X
-  let φ : UnarySchema 1 := { code := closedₛ (.imp (KP.ord0_m .newest)
-    (.forallE (.imp (mc_value_m (.bound 2) (.bound 1) .newest)
-      (.conj (KP.ord0_m .newest) (Formula.subset .newest (.bound 1)))))) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x X) ⟪⌜KP.ord0_m⌝ₚ(x) → ∀ z,
+    ⌜mc_value_m⌝ₚ(X, x, z) → ⌜KP.ord0_m⌝ₚ(z) ∧ z ⊆ x⟫ }
   have sat a : φ.denote ρ a ↔ M.IsOrdinal a → ∀ v, Mc_value_d X a v → M.IsOrdinal v ∧ M.MemberSubset v a := by
     simp only [φ, schema_read, Formula.satisfies_imp_iff, KP.ord0_sat_l k, Formula.satisfies_forall_iff,
       mc_value_sat_l k.1, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff]
@@ -65,10 +64,10 @@ theoremₛ Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u}
   have jp : M.IsSetInjectionFromTo I J u p := by
     refine ⟨⟨fn.1, fn.2.1, fun x hx => ?_⟩, fun x y z xz yz => ?_⟩
     · chaseₛ
-    · exact gB.1.2 x y z ((restrict.2 x z).mp xz).2 ((restrict.2 y z).mp yz).2
+    · balance [gB.1.2]
   obtain ⟨n, nw, l, nl⟩ := fin
   refine ⟨⟨n, nw, ZF.exists_compositionInjection Z I jp nl⟩, fun x hx => ?_, ?_⟩
-  · chaseₛ
+  · balance via []
   · classical
     obtainₛ D, moved := ⟪a ∈ p | ∃ x, rd_entry0_sat_l(a, x, F) ∧ a ≠ x⟫
     by_cases ne : ∃ a, M.mem a D

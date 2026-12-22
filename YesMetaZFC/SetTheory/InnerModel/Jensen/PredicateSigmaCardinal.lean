@@ -25,7 +25,7 @@ theoremₛ Spred_s1_emb_d.cards_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet
   refine ⟨map.inject.1.output_mem_of_pairMember ab,ob,?_⟩
   rintro i ib ⟨f,fy,inj⟩
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1) (co_inj0_m (.bound 2) .newest (.bound 1))
+    code := closedₛ set! (f X) ⟪∃ W ∈ X, ⌜co_inj0_m⌝ₚ(X, W, f)⟫
     delta0 := deltaₛ .existsMem _ (co_inj0_delta_l ..) }
   let ρ (a : M.Domain) : Env M 1 := ⟨fun _ => a,fun _ => a⟩
   have sat a f : φ.denote (ρ a) f ↔ ∃ i, M.mem i a ∧ Co_inj0_d a i f := by

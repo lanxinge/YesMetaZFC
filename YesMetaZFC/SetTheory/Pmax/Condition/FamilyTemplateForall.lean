@@ -35,7 +35,7 @@ theoremₛ co_family_template_forall_l {ω Ω Λ A T S U V W τ : M.Domain} {n :
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,lift⟩ :=
-    co_family_projection_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ vp wp wsize
+    (fillₛ co_family_projection_image_l via [])
   obtain_dep ⟨P,Q,pW,qW,cp,np⟩ := d.templates (n+1) (.neg φ)
   obtain_dep ⟨L,H,lW,hW,cl,ex⟩ := d.templates n (.existsR (.neg φ))
   dsimp only

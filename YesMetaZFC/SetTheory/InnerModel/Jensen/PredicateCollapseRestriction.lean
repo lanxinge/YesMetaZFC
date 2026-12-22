@@ -51,6 +51,6 @@ theoremₛ rw_restrict_l (tz : M.TransitiveSet Z₀) (iso : Mc_iso_d H Z₀ F)
   refine (image x).trans ⟨?_,fun h => ⟨y,h,(res.2 _ _).mpr
     ⟨(low _ (ev _ h)).mp (iso.function.bound_l yx).1,yx⟩⟩⟩
   rintro ⟨z,h,zx⟩
-  exact iso.injective z y x (edge zx) yx ▸ h
+  balance [iso.injective]
 
 end YesMetaZFC.SetTheory.InnerModel

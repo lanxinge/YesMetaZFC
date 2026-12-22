@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 前 n 槽为递增序数列、随后为固定基集参数；覆盖全部合法内部公式码。 -/
-noncomputable def Mc_indiscernible_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+noncomputable defₛ Mc_indiscernible_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (ω c X B u H : M.Domain) : Prop := ∀ a l F r n m p s t,
   Sformula_d I ω a l F r → M.mem n ω → M.mem m ω → Fn0_d m B p →
   Fn0_d n H s → Fn0_d n H t → M.IsIncreasingOrdinalSequence I s n →
@@ -36,23 +36,23 @@ theoremₛ mc_indiscernibles_l {ω κ U μ}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (normal : Nm_normal_d κ U) (complete : Ed_complete_d κ κ U)
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ)
-    (c X B u : M.Domain) (hB : M.CardinalLessOrEqual I B μ) :
+    (c X B u) (hB : M.CardinalLessOrEqual I B μ) :
     ∃ H, M.mem H U ∧ Mc_indiscernible_d I ω c X B u H := by
   obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l hZF hω κ c X B u
-  obtain_dep ⟨e, he⟩ := family.bound_l hZF hω hμ hB
-  obtain_dep ⟨H, hH, homogeneous⟩ := mh_simultaneous_l hZF hω hκ hU normal complete
-    family.tuples family.power hμκ he family.arity family.colors
+  obtainₛ e from family.bound_l hZF hω hμ hB
+  obtain_dep ⟨H, hH, homogeneous⟩ := fillₛ mh_simultaneous_l via
+    [family.tuples, family.power, family.arity, family.colors]
   refine ⟨H, hH, ?_⟩
   intro a l G r n m p s t ha hn hm hp hs ht his hit
   obtain_dep ⟨j, hj, task, arity⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, G, r, ha⟩)
     hn ((family.params p).mpr ⟨m, hm, by balance [fn0_function_l]⟩)
-  obtain_dep ⟨R, _, color⟩ := family.colors.2.1 j hj
+  chaseₛ [family.colors] at j as ⟨R, _, color⟩
   have hHκ := hU.1.1 H hH
-  have read_s := family.read_l hZF task color (fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ))
-  have read_t := family.read_l hZF task color (fn0_function_l (ZF.modelsKP hZF) (ht.mono_target_l hHκ))
+  haveₛ read_s := family.read_l via [fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ)]
+  haveₛ read_t := family.read_l via [fn0_function_l (ZF.modelsKP hZF) (ht.mono_target_l hHκ)]
   apply read_s.symm.trans
   apply Iff.trans ?_ read_t
-  rcases homogeneous j n R arity color with pos | neg
+  rcases (fillₛ homogeneous via []) with pos | neg
   · exact ⟨fun _ => pos t ht hit, fun _ => pos s hs his⟩
   · exact ⟨fun h => (neg s hs his h).elim, fun h => (neg t ht hit h).elim⟩
 

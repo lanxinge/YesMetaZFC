@@ -43,7 +43,7 @@ theoremₛ Ra_delta_map_d.omega_closed_l (hw : M.IsOmega ω) (tn : M.TransitiveS
     obtain_dep ⟨a,an,ia⟩ := ff.2.1 i iw
     obtain_dep ⟨b,_,ab⟩ := fs.2.1 a an
     have ib := (comp.value_l ff fs ia).mpr ab
-    have ii := map.natural_l Z hw tn iw (tn _ vn _ iw)
+    haveₛ ii := map.natural_l via [tn _ vn _ iw]
     refine ⟨a,ia,?_⟩
     transferₛ from ib via map.delta using [ii,ab,hg,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact eq.symm ▸ hn
@@ -69,7 +69,7 @@ theoremₛ ra_omega_hull_l (hw : M.IsOmega ω) (tw : M.TransitiveSet W)
   obtain_dep ⟨H,d,S,sub,elem,ah,⟨u,size⟩,closed⟩ := selem_power_hull_l I C hw model.1
     (fun f h => lines f (fn0_of_function_l k h)) aw inf pow ap
   obtain_dep ⟨N,D,F,σ,tn,_,emb,bij,_,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
-  have cl := spred_rud_closed_l I Z hw emb tn tw cw
+  haveₛ cl := spred_rud_closed_l via [Z]
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   obtain ⟨wn,all⟩ := map.omega_closed_l Z hw tn cl.1 bij (ah ω wa) closed
   exact ⟨N,D,σ,H,tn,cl,wn,all,emb,bij,ah,sub.subset,ZF.exists_compositionInjection Z I bij.1 size⟩

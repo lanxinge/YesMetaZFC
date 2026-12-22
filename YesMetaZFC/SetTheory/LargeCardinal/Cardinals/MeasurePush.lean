@@ -10,7 +10,7 @@ variable {M : Structure.{u}}
 /-- 实际逆像由分离给出，因而后续函数列无需逐项选择逆像。 -/
 theoremₛ ed_pull_l (hZF : M.Models ZF) (X f A : M.Domain) :
     ∃ B, FilterZF.Pull_d X f A B := by
-  obtainₛ B, hB := ⟪x ∈ X | ∃ y ∈ A, rd_entry0_sat_l(x, y, f)⟫
+  letₛ B := ⟪x ∈ X | ∃ y ∈ A, rd_entry0_sat_l(x, y, f)⟫
   exact ⟨B, hB⟩
 
 /-- 全幂集上的实际推前方程，源和目标各用其原载体。 -/
@@ -28,7 +28,7 @@ theoremₛ Ed_push_d.member_l (hE : Extensional M) {X Y U f V A B}
 theoremₛ ed_push_measure_l (hZF) {X Y U f}
     (hU : FilterZF.Maximal_d (ℳ := M) X U) (hf : Fn0_d X Y f) :
     ∃ V, Ed_push_d X Y U f V ∧ FilterZF.Maximal_d (ℳ := M) Y V := by
-  obtainₛ Q, hQ := ⟪𝒫(X)⟫
+  letₛ Q := ⟪𝒫(X)⟫
   obtainₛ V, spec := ⟪A ∈ 𝒫(Y) | ∃ C ∈ U, FilterZF.Pull_d(X, f, A, C)⟫
   change Ed_push_d X Y U f V at spec
   have up {A B C D} (hAB : M.MemberSubset A B)
@@ -39,17 +39,17 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
     refine ⟨fun A hA => ((spec A).mp hA).1, ?_, ?_, ?_⟩
     · apply (spec Y).mpr
       refine ⟨fun _ hx => hx, X, hU.1.2.1, fun x => ?_⟩
-      exact ⟨fun hx => ⟨hx, hf.2.1 x hx⟩, And.left⟩
+      chaseₛ
     · intro A B hA hAB hB
       obtain_dep ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
-      obtain_dep ⟨D, hD⟩ := ed_pull_l hZF X f B
+      obtainₛ D from ed_pull_l hZF X f B
       exact (spec B).mpr ⟨hB, D, hU.1.2.2.1 C D hCU (up hAB hC hD)
         (fun x hx => ((hD x).mp hx).1), hD⟩
     · intro A B hA hB
       obtain_dep ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
       obtain_dep ⟨D, hDU, hD⟩ := ((spec B).mp hB).2
-      obtainₛ E, hE := ⟪z ∈ A | z ∈ B⟫
-      obtain_dep ⟨F, hF⟩ := ed_pull_l hZF X f E
+      letₛ E := ⟪z ∈ A | z ∈ B⟫
+      obtainₛ F from ed_pull_l hZF X f E
       have bound : M.MemberSubset E Y := fun x hx => ((spec A).mp hA).1 x ((hE x).mp hx).1
       have inter : ∀ x, M.mem x F ↔ M.mem x C ∧ M.mem x D := by
         intro x
@@ -68,11 +68,11 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
   refine ⟨V, spec, FilterZF.maximal_of_decides_d (ZF.modelsKP hZF) hF ?_ ?_⟩
   · intro A hA
     obtain_dep ⟨B, hBU, hB⟩ := ((spec A).mp hA).2
-    obtain_dep ⟨x, hx⟩ := hU.2.1 B hBU
+    obtainₛ x from hU.2.1 B hBU
     balance via [hB]
   · intro A B hA hB
-    obtain_dep ⟨C, hC⟩ := ed_pull_l hZF X f A
-    obtain_dep ⟨D, hD⟩ := ed_pull_l hZF X f B
+    obtainₛ C from ed_pull_l hZF X f A
+    obtainₛ D from ed_pull_l hZF X f B
     have comp : ∀ x, M.mem x D ↔ M.mem x X ∧ ¬ M.mem x C := by
       intro x
       refine ⟨?_, ?_⟩
@@ -83,7 +83,7 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
         have eq := hf.2.2 x hx z (hf.bound_l hxz).2 y (hf.bound_l hxy).2 hxz hxy
         exact ((hB y).mp hy).2 (eq ▸ hz)
       · rintro ⟨hx, hc⟩
-        obtain_dep ⟨y, hy, hxy⟩ := hf.2.1 x hx
+        chaseₛ [hf] at x as ⟨y, hy, hxy⟩
         exact (hD x).mpr ⟨hx, y, (hB y).mpr ⟨hy,
           fun ha => hc ((hC x).mpr ⟨hx, y, ha, hxy⟩)⟩, hxy⟩
     exact (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hQ hU
@@ -100,8 +100,8 @@ theoremₛ ed_push_complete_l (hZF) {X Y L U f V}
   obtainₛ (point) G, hG, spec := ⟪i ∈ μ ↦ B ∈ U | ∃ A, Rd_entry_d(i, A, F) ∧ FilterZF.Pull_d(X, f, A, B)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨A, _, hiA⟩ := hF.2.1 i hi
-    obtain_dep ⟨B, hB⟩ := ed_pull_l hZF X f A
+    chaseₛ [hF] at i as ⟨A, _, hiA⟩
+    obtainₛ B from ed_pull_l hZF X f A
     refine ⟨B, ?_, ⟨A, hiA, hB⟩, ?_⟩
     · exact (h.member_l hZF.1 ((h A).mp (hF.bound_l hiA).2).1 hB).mp (hF.bound_l hiA).2
     · intro C hC
@@ -110,14 +110,14 @@ theoremₛ ed_push_complete_l (hZF) {X Y L U f V}
       exact hZF.1.eq_of_same_members B C fun x => (hB x).trans ((eq ▸ hC) x).symm
   obtain_dep ⟨E, hEU, hE⟩ := hc μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   obtainₛ A, ha := ⟪x ∈ Y | Ed_all_d(μ, V, F, x)⟫
-  obtain_dep ⟨B, hB⟩ := ed_pull_l hZF X f A
+  obtainₛ B from ed_pull_l hZF X f A
   refine ⟨A, (h.member_l hZF.1 (fun x hx => ((ha x).mp hx).1) hB).mpr
     (hU.2.2.1 E B hEU ?_ (fun x hx => ((hB x).mp hx).1)), ha⟩
   intro x hx
   obtain_dep ⟨hxX, hxE⟩ := (hE x).mp hx
-  obtain_dep ⟨y, hyX, hxy⟩ := hf.2.1 x hxX
+  chaseₛ [hf] at x as ⟨y, hyX, hxy⟩
   refine (hB x).mpr ⟨hxX, y, (ha y).mpr ⟨hyX, fun i hi C hCV hiC => ?_⟩, hxy⟩
-  obtain_dep ⟨D, hDU, hiD⟩ := hG.2.2 i hi
+  chaseₛ [hG] at i as ⟨D, hDU, hiD⟩
   obtain_dep ⟨C', hiC', hd⟩ := ((spec i D).mp hiD).2
   have eq := hF.2.2 i hi C' (hF.bound_l hiC').2 C hCV hiC' hiC
   obtain_dep ⟨_, z, hz, hxz⟩ := (hd x).mp (hxE i hi D hDU hiD)

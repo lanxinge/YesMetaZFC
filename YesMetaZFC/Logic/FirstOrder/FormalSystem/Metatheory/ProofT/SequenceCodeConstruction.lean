@@ -52,7 +52,7 @@ private theoremₛ nat_sequence_code_step_condition_instantiateTop
         (nat_sequence_code_step_condition
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
-          (.bvar .here)) =
+          bₘ[.here]) =
       nat_sequence_code_step_condition sequence trace (numₘ(index)) := by
   unfold nat_sequence_code_step_condition
   rw [Formula.instantiateTop_equal]
@@ -147,7 +147,7 @@ private theoremₛ standard_nat_sequence_step
             numₘ(index))) := by
   have hNext := standard_sequence_map_value (Γ := Γ) S
     (fun value => (numₘ(value) : SetOpenTerm free))
-    (nat_sequence_code_trace_step tokens index _ (List.getElem?_eq_getElem hIndex))
+    (fillₛ nat_sequence_code_trace_step .. (List.getElem?_eq_getElem hIndex))
   have hRight := nat_sequence_code_step_of_values (Γ := Γ) C
     (standard_nat_sequence_trace_value S tokens index (Nat.le_of_lt hIndex))
     (standard_nat_sequence_value S tokens index hIndex)
@@ -178,7 +178,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
   let traceElements : List (SetOpenTerm free) :=
     (nat_sequence_code_trace tokens).map (fun value => numₘ(value))
   have hSequenceSpace : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(ωₘ) := by
-    simpa [sequence] using standard_nat_sequence_space R tokens hNumeralOmega
+    simpa [sequence] using (fillₛ standard_nat_sequence_space via [tokens])
   have hCodeOmega : Γ ⊢ₘ[T] code ∈ₘ ωₘ := by
     simpa [code] using hNumeralOmega (nat_sequence_code_value tokens)
   have hSequenceDomain : Γ ⊢ₘ[T]
@@ -238,7 +238,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
         (nat_sequence_code_step_condition
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
-          (.bvar .here)) :=
+          bₘ[.here]) :=
     bounded_forall_numeral_intro C.toFiniteCore tokens.length _ (by
       intro index hIndex
       have hStep := standard_nat_sequence_step (Γ := Γ) C
@@ -252,7 +252,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
         (nat_sequence_code_step_condition
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
-          (.bvar .here)) :=
+          bₘ[.here]) :=
     bounded_forall_of_bound_eq hSequenceDomain hStepNumeral
   have hFinalTrace : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(tokens.length) ≐ₘ code := by
@@ -276,7 +276,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
               (nat_sequence_code_step_condition
                 (sequence.weakenBound SetSort.set)
                 (trace.weakenBound SetSort.set)
-                (.bvar .here)) ∧ₘ
+                bₘ[.here]) ∧ₘ
               (code ≐ₘ trace ·ₘ domₘ(sequence)))) := by
     exact FirstOrder.Derives.conj_intro hTraceSpace <|
       FirstOrder.Derives.conj_intro
@@ -290,7 +290,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
       ((nat_sequence_code_trace_condition
         (sequence.weakenBound SetSort.set)
         (code.weakenBound SetSort.set)
-        (.bvar .here)).existsE SetSort.set)
+        bₘ[.here]).existsE SetSort.set)
   have hPrefix : Γ ⊢ₘ[T]
       ((sequence ∈ₘ seq_spaceₘ(ωₘ)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
         sequence_domain_code_bound sequence code :=
@@ -309,7 +309,7 @@ theoremₛ nat_sequence_code_condition_intro_standard
       (nat_sequence_code_trace_condition
         (sequence.weakenBound SetSort.set)
         (code.weakenBound SetSort.set)
-        (.bvar .here))
+        bₘ[.here])
   simpa [nat_sequence_code_trace_condition, sequence, code, trace,
     nat_sequence_code_step_condition, sequence_trace_code_bound,
     Formula.instantiateTop, Substitution.instantiateTop,

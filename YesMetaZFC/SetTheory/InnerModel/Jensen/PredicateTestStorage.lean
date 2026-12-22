@@ -43,7 +43,7 @@ private theoremₛ ra_next_out_delta_l {d} (X O T q y : Term d) : (ra_next_out_m
 variable (tr : M.TransitiveSet X)
 
 include tr in
-private theoremₛ ra_sw_out_iff_l {l : M.Models KP} (qx : M.mem q X) (yx : M.mem y X) :
+private theoremₛ ra_sw_out_iff_l {l} (qx : M.mem q X) (yx : M.mem y X) :
     Ra_sw_out_d l P X O q y ↔ Ra_answer_d X y (Ra_sw_query_d l P X O q) := by
   refine Iff.trans ?_ (ra_cut_bounded_l (P := Ra_sw_query_d l P X O q) (A := y) (D := X))
   refine Iff.trans ?_ (and_iff_right (tr y yx)).symm
@@ -63,15 +63,14 @@ include oa ly xy
 include tr oy in
 private theoremₛ ra_sw_store_l (py : M.mem P Y) (flag : Ra_sw_flag_d k P X O G) : M.mem G Y := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ ra_sw_out_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)
+    code := closedₛ set! (q y P X O) ⟪⌜ra_sw_out_m⌝ₚ(P, X, O, q, y)⟫
     delta0 := deltaₛ ra_sw_out_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases P (Fin.cases X (fun _ => O)),fun _ => X⟩
   have sat q y (qx : M.mem q X) (yx : M.mem y X) :
       φ.denote ρ y q ↔ Ra_answer_d X y (Ra_sw_query_d k P X O q) :=
     (show φ.denote ρ y q ↔ Ra_sw_out_d k P X O q y from readₛ ra_sw_out_sat_l k ..).trans
       (ra_sw_out_iff_l tr qx yx)
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ
-    (Fin.cases py (Fin.cases xy (fun _ => oy))) (by
+  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
       intro q qx
       obtain_dep ⟨y,yx,qy⟩ := flag.1.2.2 q qx
       exact ⟨y,yx,(sat q y qx yx).mpr (flag.2 q y qy)⟩)
@@ -82,15 +81,14 @@ private theoremₛ ra_sw_store_l (py : M.mem P Y) (flag : Ra_sw_flag_d k P X O G
 include tr oy in
 private theoremₛ ra_jump_store_l (ty : M.mem T Y) (jump : Ra_jump_d k X O T G) : M.mem G Y := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ ra_next_out_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)
+    code := closedₛ set! (q y X O T) ⟪⌜ra_next_out_m⌝ₚ(X, O, T, q, y)⟫
     delta0 := deltaₛ ra_next_out_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases O (fun _ => T)),fun _ => X⟩
   have sat q y (yx : M.mem y X) :
       φ.denote ρ y q ↔ Ra_answer_d X y (Ra_next_d X O T q) := by
     have read : φ.denote ρ y q ↔ Ra_next_out_d X O T q y := readₛ ra_next_out_sat_l Z.1 ..
     exact read.trans ((and_iff_right (tr y yx)).symm.trans ra_cut_bounded_l)
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ
-    (Fin.cases xy (Fin.cases oy (fun _ => ty))) (by
+  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
       intro q qx
       obtain_dep ⟨y,yx,qy⟩ := jump.1.2.2 q qx
       exact ⟨y,yx,(sat q y yx).mpr (jump.2 q y qy)⟩)
@@ -102,20 +100,20 @@ include tr in
 private theoremₛ ra_eval_store_l (cl : Rd_closed_d X) (gy : M.mem G Y)
     (fn : M.IsSetFunctionFromTo I G X X) (eval : Ra_tm_graph_d k X G H) : M.mem H Y := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ ra_tm_at_m (.bound 2) (.bound 3) .newest (.bound 1)
+    code := closedₛ set! (q y X G) ⟪⌜ra_tm_at_m⌝ₚ(X, G, q, y)⟫
     delta0 := deltaₛ ra_tm_at_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => G),fun _ => X⟩
+  let ρ := envₛ[X, G]
   have sat q y : φ.denote ρ y q ↔ Ra_tm_at_d k X G q y := readₛ ra_tm_at_sat_l k ..
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (Fin.cases xy (fun _ => gy)) (by
+  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
     intro q qx
-    obtain_dep ⟨y,yx,qy⟩ := eval.1.2.2 q qx
-    exact ⟨y,yx,(sat q y).mpr (eval.2 q y qy)⟩)
+    chaseₛ [eval.1] at q as ⟨y,yx,qy⟩
+    balance [eval.2])
   have copy : Ra_tm_graph_d k X G F := ⟨fn0_function_l k hf,fun q y qy => (sat q y).mp (read q y qy)⟩
   exact copy.unique_l Z tr cl fn eval ▸ fy
 
 include tr oy in
 /-- 包含载体和两份关系的任意 Jensen 层都含给定等级的两张图。 -/
-theoremₛ Ra_grade_d.store_l (hw : M.IsOmega ω) (cl : Rd_closed_d X) (py : M.mem P Y)
+theoremₛ Ra_grade_d.store_l (hw : M.IsOmega ω) (cl py)
     (h : Ra_grade_d k ω P X O n G H) : M.mem G Y ∧ M.mem H Y := by
   have finish {n G H} (g : Ra_grade_d k ω P X O n G H) (gy : M.mem G Y) :=
     And.intro gy (ra_eval_store_l Z tr oa ly xy cl gy g.functions_l.1 g.unfold_l.2.1)
@@ -124,22 +122,21 @@ theoremₛ Ra_grade_d.store_l (hw : M.IsOmega ω) (cl : Rd_closed_d X) (py : M.m
   · obtainₛ D,read := ⟪i ∈ ω | ∀ g h, Ra_grade_d(ω,P,X,O,i,g,h) → g ∈ Y ∧ h ∈ Y⟫
     exact ⟨D,read⟩
   · intro e empty _ _ g
-    exact finish g (ra_sw_store_l Z tr oa ly xy oy py (g.zero_l empty))
+    balance [finish, ra_sw_store_l, g.zero_l]
   · intro i _ ih j ij _ _ g
     obtain_dep ⟨S,T,prev,jump⟩ := g.prev_l hw ij
-    exact finish g (ra_jump_store_l Z tr oa ly xy oy (ih S T prev).2 jump)
+    exact finish g (fillₛ ra_jump_store_l via [(ih S T prev).2])
 
 include Z in
 /-- 已知统一求值表时，收集指定测试截面只需有界分离。 -/
 theoremₛ Ra_test_d.store_l (hy : M.mem H Y) (dy : M.mem D Y) (test : Ra_test_d X H D E) : M.mem E Y := by
   obtain_dep ⟨p,px,read⟩ := test
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_pos_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => p)),fun _ => X⟩
   have sat x : φ.toUnarySchema.denote ρ x ↔ Ra_pos_d X H p x := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨W,wy,cut⟩ := ja_separation_l Z oa ly dy φ ρ
-    (Fin.cases xy (Fin.cases hy (fun _ => ja_value_trans_l K ly X xy p px)))
+  obtain_dep ⟨W,wy,cut⟩ := ja_separation_l Z oa ly dy φ ρ (by rowₛ [ja_value_trans_l K ly X xy p px])
   have eq := Z.1.eq_of_same_members W E fun x =>
     (cut x).trans ((and_congr_right fun _ => sat x).trans (read x).symm)
   exact eq ▸ wy

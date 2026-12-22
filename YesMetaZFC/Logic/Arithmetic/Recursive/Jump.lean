@@ -11,7 +11,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle.Jump
 open NatPairing PrimitiveRecursive Finite
 set_option autoImplicit false
 
-noncomputable def jump_d (X : Nat → Bool) (z : Nat) : Prop :=
+noncomputable defₛ jump_d (X : Nat → Bool) (z : Nat) : Prop :=
   ∃ w t k, Match_d X w ∧ Universal.sim_l k (fst_l z) (pair_l w (pair_l (snd_l z) t)) = 2
 
 private theoremₛ match_ce_m {X Y} (red : Rec_d X (bit_l Y)) : Ce_d X (Match_d Y) := by
@@ -38,7 +38,7 @@ theoremₛ relative_ce_m .. (red) : Ce_d X (jump_d Y) := by
   exact ⟨fun ⟨j, h⟩ => ⟨fst_l j, fst_l (snd_l j), snd_l (snd_l j), h⟩,
     fun ⟨w, t, k, h⟩ => ⟨pair_l w (pair_l t k), by simpa only [fst_pair_l, snd_pair_l] using h⟩⟩
 
-theoremₛ ce_m (X : Nat → Bool) : Ce_d X (jump_d X) := relative_ce_m (Prim.bit (X := X)).rec_m
+theoremₛ ce_m (X) : Ce_d X (jump_d X) := relative_ce_m (Prim.bit (X := X)).rec_m
 
 /-- 归约只把一个固定的普通程序编号与原输入配对。 -/
 theoremₛ complete_m {X} {P} (h : Ce_d X P) :

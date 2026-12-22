@@ -38,18 +38,18 @@ theoremₛ Eg_hull_d.indexed_floor_l :
   have db := ob.transitive χ cb d dc
   have wb := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) ob.transitive db
-  have lim := card.limit_l Z hw oy ly wb
-  have src := ja_generated_source_l Z hw ob lx crit.source
+  haveₛ lim := card.limit_l via []
+  haveₛ src := ja_generated_source_l via [crit.source]
   have co := span.cofinal_l Z hw src emb crit.image
-  have ay := emb.acceptable_l Z fin co lim lx oy ly acc
-  obtain_dep ⟨_,_,U,lu,hu,low,same⟩ := card.numbered_l Z hw wb oy ly cb small ay
+  haveₛ ay := emb.acceptable_l via []
+  obtain_dep ⟨_,_,U,lu,hu,low,same⟩ := fillₛ card.numbered_l via []
   obtain rfl := ja_value_unique_l K lx lu
-  have cd := bound.below_l Z hw src emb crit cb
+  haveₛ cd := bound.below_l via []
   have target := emb.card_l Z src.transitive co crit.image
     (crit.card_l Z emb ob lx (fun _ h => h) crit.source)
   have bd : M.MemberSubset β d' := by
     rcases KP.ordinal_trichotomy_l k ob crit.ordinal_image with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact crit.ordinal_image.transitive _ lt
     · exact (target.2.2 χ cd (small _ gt)).elim
   obtain_dep ⟨C,lc⟩ := ja_value_exists_l K A d
@@ -66,7 +66,7 @@ theoremₛ Wd_crit_d.test_level_l (ob : M.IsOrdinal β) (hx : Ra_height_d β X) 
   have oc := ob.mem cb
   obtain_dep ⟨b,db,bc,bcx,size⟩ :=
     ja_internal_next_l Z ob lx crit.ordinal crit.source oc ((hx χ).mp cb).1 gap
-  obtain_dep ⟨_,lb,V,lv,hv,num,s⟩ := bcx.successor_level_l Z hw (crit.limit_l Z emb) ob lx db size acc
-  exact ⟨b,V,db,bc,bcx,size,lb,lv,hv,num,s.agree_l Z hw lb lv hv db num⟩
+  obtain_dep ⟨_,lb,V,lv,hv,num,s⟩ := fillₛ bcx.successor_level_l via [crit.limit_l Z emb]
+  balance [s.agree_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

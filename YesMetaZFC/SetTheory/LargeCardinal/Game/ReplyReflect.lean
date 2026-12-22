@@ -55,7 +55,7 @@ theoremₛ tg_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
     exact subtype
 
 theoremₛ Tg_context_d.reply_l {ω κ K X R η C} (context : Tg_context_d I ω X R η C)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (nc : Nonempty {x // M.mem x C})
+    (source : Ep_source_d I ω κ K X R) (nc : Nonempty {x // M.mem x C})
     {d} (ρ : Env (rt_model_l C nc) d) (o l n a τ U D W u w b z r q h : Term d) (σ)
     (valid : Tg_reply_d I (o.eval ρ).val (l.eval ρ).val (n.eval ρ).val (a.eval ρ).val (τ.eval ρ).val
       (U.eval ρ).val (D.eval ρ).val (W.eval ρ).val (u.eval ρ).val (w.eval ρ).val (b.eval ρ).val
@@ -67,7 +67,7 @@ theoremₛ Tg_context_d.reply_l {ω κ K X R η C} (context : Tg_context_d I ω 
 
 /-- 支撑秩段容纳新查询域；子类型查询自身回收回答和全部域参数。 -/
 theoremₛ Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b z r q h L W}
-    {σ} (context) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+    {σ} (context) (source : Ep_source_d I ω μ K X R)
     (level : Er_level_d X L W) (hQW : M.mem Q W) (bound : M.MemberSubset L κ) (hκ : M.IsOrdinal κ)
     (hU : M.mem U C) (hD : M.mem D C) (hu : M.mem u C)
     (hb : M.mem b ω) (hz : M.mem z ω) (hσ : ∀ i, M.mem (σ i) ω)
@@ -93,16 +93,13 @@ theoremₛ Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b 
       small (σ 4) (hσ 4), small (σ 5) (hσ 5), small (σ 6) (hσ 6), fun i => Fin.elim0 i⟩
   let nc : Nonempty {x // M.mem x C} := ⟨⟨ω, (context.omega_l source.code)⟩⟩
   let ρ : Env (rt_model_l C nc) 22 := ⟨fun i => ⟨p i, hp i⟩, fun _ => ⟨ω, (context.omega_l source.code)⟩⟩
-  let f : Fin 7 → Term 22 := Fin.cases (.bound 15) (Fin.cases (.bound 16) (Fin.cases (.bound 17)
-    (Fin.cases (.bound 18) (Fin.cases (.bound 19) (Fin.cases (.bound 20) (fun _ => .bound 21))))))
+  let f : Fin 7 → Term 22 := [.bound 15, .bound 16, .bound 17, .bound 18, .bound 19, .bound 20, .bound 21].get
   have valid : Formula.satisfies ρ tg_reply0_m := by
     apply context.reply_l hZF source nc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
       (.bound 14) f
     have eq : (fun i => (f i).eval ρ |>.val) = σ := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+      rowₛ
     rw [eq]
     exact reply
   exact (sc_relative_sat_l fs.transitive nc tg_reply0_m tg_reply0_closed_l ρ

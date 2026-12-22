@@ -124,7 +124,7 @@ set_predicate Mv_check_at_d / mv_check_at_m (X R p a t) in H using I :=
 private theoremₛ mv_val_row_l (M) (a b c : M.native_l.Domain) :
     (fun i => (sp_cons a (sp_cons b (sp_cons c Fin.elim0)) i).val) =
       sp_cons a.val (sp_cons b.val (sp_cons c.val Fin.elim0)) :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+  (by rowₛ)
 
 theoremₛ mv_pair_at_read_l (M) (E' : Extensional M.native_l) (e a b : M.native_l.Domain) :
     Mv_pair_at_d I M.carrier M.rel e.val a.val b.val ↔ KPair_d M.native_l e a b := by

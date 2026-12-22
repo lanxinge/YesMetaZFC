@@ -20,7 +20,7 @@ set_predicate Ra_osc_d / ra_osc_m (D b p T U S) in M using k, k.1 :=
 theoremₛ ra_osc_delta_l {n} (D b p T U S : Term n) : (ra_osc_m D b p T U S).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (ra_order_wit_delta_l ..))
 
-noncomputable def pr_osc_m {n} (D b p T U S : Term n) : Formula 1 n :=
+noncomputable defₛ pr_osc_m .. (D b p T U S) : Formula 1 n :=
   .conj (pr_cut_m T D) (pr_base_m (ra_osc_m D b p T U S))
 
 derive_free_closed pr_osc_m
@@ -77,7 +77,7 @@ theoremₛ ja_order_seg_cert_l (Z : M.Models ZF) {A B α C U S}
     let η := ra_order_env_l A
     have hist : Si_cert_d C (rc_value_s ra_order_op_s) η b p := by balance [ra_order_history_in_l]
     obtain ⟨T, tC, tt, hpT, mat⟩ := hist
-    obtain ⟨D, hD⟩ := ra_cut_exists_l k A T
+    obtainₛ D from ra_cut_exists_l k A T
     obtain ⟨F, _, cert, hb, _⟩ := (rc_matrix_sat_l k.1 ra_order_op_s η b p T).mp mat
     have bC := tr T tC b (tt F cert.domain b hb)
     have hD' := (cut tC).mp hD

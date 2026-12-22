@@ -27,7 +27,7 @@ private theoremₛ kc_number_native_l {X c R ω o T h x}
   let ρ : Env N 5 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨t,tr ω wX t tw⟩,⟨T,tX⟩,⟨h,hX⟩].get i,
     fun _ => ⟨T,tX⟩⟩
   let φ : UnarySchema 5 := {
-    code := closedₛ[kc_number_pair_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] kc_number_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+    code := closedₛ set! (p ω o t T h) ⟪⌜kc_number_pair_m⌝ₚ(ω, o, t, T, h, p)⟫ }
   have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
@@ -46,12 +46,12 @@ private theoremₛ kc_number_native_l {X c R ω o T h x}
       obtain_dep ⟨i,a,code⟩ := bij.1.1.1.1 p hp
       have ia : Rd_entry_d i a F := ⟨p,code,hp⟩
       obtain_dep ⟨aT,j,jw,aj,sw⟩ := (graph i a).mp ia
-      have iw := sub i (bij.1.1.input_mem_of_pairMember ia)
+      have iw := sub i (by chaseₛ)
       exact (hG p).mpr ⟨(prod p).mpr ⟨i,iw,a,aT,code⟩,
         (read p).mpr ⟨i,iw,a,aT,code,j,jw,aj,sw⟩⟩
   have fX : M.mem F X := eq ▸ gX
-  let ψ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
-  let σ : Env N 2 := ⟨Fin.cases ⟨T,tX⟩ (fun _ => ⟨F,fX⟩),fun _ => ⟨T,tX⟩⟩
+  let ψ : UnarySchema 2 := {code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
+  let σ := envₛ[N | T, F]
   obtain_dep ⟨E,eX,hE⟩ := kq_separate_delta_l Z src tr sep ψ (by
     simp only [schema_read, ψ]
     exact .existsMem _ (rd_entry0_delta_l ..)) σ ⟨ω,wX⟩
@@ -62,10 +62,10 @@ private theoremₛ kc_number_native_l {X c R ω o T h x}
   have ed : E = D := Z.1.eq_of_same_members _ _ fun i => by
     refine (hE i).trans ((and_congr_right fun _ => r i).trans ⟨?_,?_⟩)
     · rintro ⟨_,a,_,ia⟩
-      exact bij.1.1.input_mem_of_pairMember ia
+      chaseₛ
     · intro iD
       exact ⟨sub i iD,bij.1.1.2.2 i iD⟩
-  exact_pack ⟨D,F,ed ▸ eX,fX,sub,bij,root⟩
+  balance via []
 
 private set_predicate Kc_body_bit_d / kc_body_bit_m (D T F i j) in M :=
   ⟪(i ∈ D ∧ Formula.satisfies_extensionalEq_iff_eq(i,j)) ∨ ∃ a ∈ T, ∃ c ∈ T,
@@ -98,7 +98,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
   let ρ : Env N 7 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨D,dX⟩,⟨T,tX⟩,⟨F,hF⟩,⟨f,fX⟩,⟨g,gX⟩].get i,
     fun _ => ⟨ω,wX⟩⟩
   let φ : UnarySchema 7 := {
-    code := closedₛ[kc_body_pair_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl] kc_body_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+    code := closedₛ set! (p ω o D T F f g) ⟪⌜kc_body_pair_m⌝ₚ(ω, o, D, T, F, f, g, p)⟫ }
   have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
@@ -129,7 +129,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
       · exact ⟨o,ow,(edges k o).mpr ⟨kw,ow,.inr ⟨rfl,test⟩⟩⟩
     · rcases ((edges k e).mp he).2.2 with ⟨se,yes⟩ | ⟨rfl,no⟩ <;>
         rcases ((edges k u).mp hu).2.2 with ⟨su,yes'⟩ | ⟨rfl,no'⟩
-      · exact se.eq Z.1 su
+      · balance [se.eq]
       · exact (no' yes).elim
       · exact (no yes').elim
       · rfl
@@ -154,7 +154,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
   have diag i (iw : M.mem i ω) : M.mem i D ↔ Kc_bit_d f g b i i := by
     refine (Iff.intro (fun hi => .inl ⟨hi,rfl⟩) ?_).trans (bits i iw i iw).symm
     exact fun h => h.elim And.left fun ⟨_,_,_,_,ia,_,_⟩ => bij.1.1.input_mem_of_pairMember ia
-  refine_pack ⟨b,bX,bfun,D,F,dX,hF,sub,diag,bij.1.1.input_mem_of_pairMember root,cover.1,
+  refine_pack ⟨b,bX,bfun,D,F,dX,hF,sub,diag,by chaseₛ,cover.1,
     fn0_of_function_l kp bij.1.1,bij.2,fun i _ j _ a _ => bij.1.2 i j a,root,?_⟩
   intro i iD j jD a aT c cT ia jc
   have iw := sub i iD
@@ -162,7 +162,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
   refine ⟨fun h => ?_,fun ac => ?_⟩
   · rcases (bits i iw j jw).mp h.2.2.2 with ⟨_,eq⟩ | ⟨u,_,v,_,iu,jv,uv⟩
     · exact (h.2.2.1 eq).elim
-    · exact (bij.1.1.1.2 i u a iu ia) ▸ (bij.1.1.1.2 j v c jv jc) ▸ uv
+    · chaseₛ
   · refine ⟨(diag i iw).mp iD,(diag j jw).mp jD,fun eq => ?_,
       (bits i iw j jw).mpr (.inr ⟨a,aT,c,cT,ia,jc,ac⟩)⟩
     exact KP.mem_irrefl_d kp c ((bij.1.1.1.2 j a c (eq ▸ ia) jc) ▸ ac)

@@ -43,16 +43,16 @@ theoremₛ Ra_pr1_d.top_limit_l (ht : Ra_height_d σ X) : M.IsLimitOrdinal α :=
     by_cases ne : ∃ i, M.mem i β
     · obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A β
       obtain_dep ⟨i,ib⟩ := ne
-      have height := ja_height_l Z hw ob prod ly
-      have lr := height.nonempty_limit_l Z ob ly (ja_value_ordinals_l K ob ly i ib)
-      have sr := proj.step_l Z hw oa lx hs ob ly lr height (ja_successor_l K ob next ly lx)
+      haveₛ height := ja_height_l via [ob]
+      haveₛ lr := height.nonempty_limit_l via [ja_value_ordinals_l K ob ly i ib]
+      haveₛ sr := proj.step_l via [ja_successor_l K ob next ly lx]
       obtain_dep ⟨e,zero,ew⟩ := hw.1.1
       have rs : M.mem r σ := (ZF.ordinalAddition_mem_iff Z I (hw.isOrdinal k) add).mpr
         (.inr ⟨e,ew,(ZF.ordinalAddition_zero_iff Z I zero).mpr rfl⟩)
       exact (KP.mem_irrefl_d k r (sr r rs)).elim
     · have zero := (ZF.ordinalMultiplication_zero_iff Z I (hw.isOrdinal k)
         (fun i ib => ne ⟨i,ib⟩)).mp prod
-      have eq := ZF.ordinalAddition_empty_left Z I zero _ (hw.isOrdinal k) _ add
+      haveₛ eq := ZF.ordinalAddition_empty_left via [hw.isOrdinal k]
       exact (KP.mem_irrefl_d k ω (eq ▸ ws)).elim
   · exact lim
 
@@ -61,10 +61,10 @@ theoremₛ Ra_pr1_d.limit_index_l (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y)
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · subst β
     obtain rfl := ja_value_unique_l K ly lx
-    exact proj.top_limit_l Z hw oa ly hs ws height
+    balance [proj.top_limit_l]
   · obtain_dep ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
     have sx : M.mem σ X := Z.1.eq_of_same_members r σ (fun i => (part i).trans (height i).symm) ▸ rx
-    have card := proj.card_l Z hw oa lx hs (ja_value_closed_l K oa lx) sx
+    haveₛ card := proj.card_l via [ja_value_closed_l K oa lx]
     obtain_dep ⟨δ,V,_,lim,lv,ht⟩ := card.level_l Z hw oa lx ws
     have a := ja_index_le_of_ordinals_l Z hw ob lim.1 ly lv
       (fun i iy oi => ((ht i).mp ((height i).mpr ⟨iy,oi⟩)).1)

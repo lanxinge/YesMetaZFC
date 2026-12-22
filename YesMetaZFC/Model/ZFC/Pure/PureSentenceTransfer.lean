@@ -14,7 +14,7 @@ universe x
 noncomputable def inclusion_m : Interpretation ℒ signature where
   sort _ := .set
   function f := nomatch f
-  relation _ := .rel .membership (.cons (.fvar .here) (.cons (.fvar (.there .here)) .nil))
+  relation _ := .rel .membership 𝒂ₘ(vₘ[.here] , vₘ[.there .here])
 
 noncomputable def embed_m (φ : Sentence ℒ) : SetSentence := sentence inclusion_m φ
 
@@ -32,32 +32,32 @@ theoremₛ translate_neg_m (φ) :
 
 /-- 在抽象公式上先固定逻辑外壳，避免实例层展开检查器正文。 -/
 theoremₛ translate_derives_imp_m {φ ψ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (.imp φ ψ)) :
-    Derives PureModel.theory [] (.imp (PureRosser.translate φ) (PureRosser.translate ψ)) :=
+    (h : ⊢ₘ[intrinsic_zfc_theory] (.imp φ ψ)) :
+    ⊢ₘ[PureModel.theory] (.imp (PureRosser.translate φ) (PureRosser.translate ψ)) :=
   PureRosser.translate_derives h
 
 theoremₛ translate_derives_imp_imp_m {φ ψ χ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (.imp φ (.imp ψ χ))) :
-    Derives PureModel.theory [] (.imp (PureRosser.translate φ)
+    (h : ⊢ₘ[intrinsic_zfc_theory] (.imp φ (.imp ψ χ))) :
+    ⊢ₘ[PureModel.theory] (.imp (PureRosser.translate φ)
       (.imp (PureRosser.translate ψ) (PureRosser.translate χ))) :=
   PureRosser.translate_derives h
 
 theoremₛ translate_derives_iff_m {φ ψ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (.iff φ ψ)) :
-    Derives PureModel.theory [] (.iff (PureRosser.translate φ) (PureRosser.translate ψ)) :=
+    (h : ⊢ₘ[intrinsic_zfc_theory] (.iff φ ψ)) :
+    ⊢ₘ[PureModel.theory] (.iff (PureRosser.translate φ) (PureRosser.translate ψ)) :=
   PureRosser.translate_derives h
 
 theoremₛ translate_derives_iff_imp_m {φ ψ χ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (.iff φ (.imp ψ χ))) :
-    Derives PureModel.theory [] (.iff (PureRosser.translate φ)
+    (h : ⊢ₘ[intrinsic_zfc_theory] (.iff φ (.imp ψ χ))) :
+    ⊢ₘ[PureModel.theory] (.iff (PureRosser.translate φ)
       (.imp (PureRosser.translate ψ) (PureRosser.translate χ))) :=
   PureRosser.translate_derives h
 
-noncomputable def reductExpansion_m (𝒩 : Structure.{0,0,0,x} signature) : Expansion inclusion_m 𝒩 where
+noncomputable defₛ reductExpansion_m (𝒩 : Structure.{0,0,0,x} signature) : Expansion inclusion_m 𝒩 where
   function f := nomatch f
   relation := (PureProjectEmbedding.reduct 𝒩).relInterp
 
-theoremₛ reduct_realizes_m (𝒩 : Structure.{0,0,0,x} signature) :
+theoremₛ reduct_realizes_m (𝒩) :
     Realizes (reductExpansion_m 𝒩) where
   function f := nomatch f
   relation r a := by
@@ -82,28 +82,28 @@ theoremₛ reduct_expansion_m {ℳ : Structure.{0,0,0,x} ℒ}
       match a with | .cons a (.cons b .nil) => rfl
 
 theoremₛ translate_embed_m (φ) :
-    Derives PureModel.theory [] (.iff (PureRosser.translate (embed_m φ)) φ) := by
+    ⊢ₘ[PureModel.theory] (.iff (PureRosser.translate (embed_m φ)) φ) := by
   apply Completeness.strong_completeness PureRosserSchedule.target
   intro ℳ hℳ
   exact (PureRosser.translate_truth_iff hℳ (embed_m φ)).trans
     ((embed_truth_m (PureCompletedStage.expansion hℳ).model φ).trans
       (by rw [reduct_expansion_m hℳ]; rfl))
 
-theoremₛ embed_derives_m {φ : Sentence ℒ} (h : Derives PureModel.theory [] φ) :
-    Derives intrinsic_zfc_theory [] (embed_m φ) := by
+theoremₛ embed_derives_m {φ : Sentence ℒ} (h : ⊢ₘ[PureModel.theory] φ) :
+    ⊢ₘ[intrinsic_zfc_theory] (embed_m φ) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   balance [Iff.mpr, embed_truth_m, h.semantically_entails, PureZFCModels.reduct_models]
 
 theoremₛ derives_iff_m (φ) :
-    Derives intrinsic_zfc_theory [] (embed_m φ) ↔ Derives PureModel.theory [] φ :=
+    ⊢ₘ[intrinsic_zfc_theory] (embed_m φ) ↔ ⊢ₘ[PureModel.theory] φ :=
   ⟨fun h => Derives.iff_elim_left (translate_embed_m φ) (PureRosser.translate_derives h),
     embed_derives_m⟩
 
 /-- 反向往返只用于已证明任意原模型对应的指定句子。 -/
 theoremₛ embed_translate_m {φ : SetSentence}
     (h : PureZFCModels.reduction.Agrees φ (PureRosser.translate φ)) :
-    Derives intrinsic_zfc_theory [] (.iff φ (embed_m (PureRosser.translate φ))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (.iff φ (embed_m (PureRosser.translate φ))) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   exact (h 𝒩 h𝒩).symm.trans (embed_truth_m 𝒩 (PureRosser.translate φ)).symm
@@ -121,7 +121,7 @@ theoremₛ agreement_imp_m {φ ψ : SetSentence}
   fun 𝒩 h𝒩 => imp_congr (hφ 𝒩 h𝒩) (hψ 𝒩 h𝒩)
 
 theoremₛ agreement_of_iff_m {φ ψ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (.iff φ ψ))
+    (h : ⊢ₘ[intrinsic_zfc_theory] (.iff φ ψ))
     (hψ) :
     PureZFCModels.reduction.Agrees φ (PureRosser.translate φ) := by
   intro 𝒩 h𝒩

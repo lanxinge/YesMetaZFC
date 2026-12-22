@@ -17,13 +17,13 @@ open Definitional.Project InnerModel Internal
 universe u
 
 /-- 有限个图值绑定后直接代入原公式。 -/
-noncomputable def ft_point_m {n d : Nat} (φ : Formula 0 n) (X F : Fin n → Term d) (z : Term d) : Formula 1 d :=
+noncomputable defₛ ft_point_m {n d} (φ : Formula 0 n) (X F : Fin n → Term d) (z : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
     (st_conj_m (fun i => ft_eval_m (𝒞 := kpair_convention_l) ((X i).bind p) ((F i).bind p) (z.bind p) (w i)))
     ((pure_raise_m φ).bind w))
 
-theoremₛ ft_point_closed_l {n d} (φ : Formula 0 n) (hφ : φ.FreeClosed)
-    (X F : Fin n → Term d) (z : Term d)
+theoremₛ ft_point_closed_l .. (φ) (hφ : φ.FreeClosed)
+    (X F z)
     (hX : ∀ i, (X i).freeSupport = []) (hF : ∀ i, (F i).freeSupport = []) (hz : z.freeSupport = []) :
     (ft_point_m φ X F z).FreeClosed := by
   apply st_bind_closed_l
@@ -61,15 +61,15 @@ theoremₛ ft_point_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n d : Nat} (�
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-noncomputable def Ft_point_d {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n)
+noncomputable defₛ Ft_point_d .. {G} (φ)
     (r : Fin n → Ft_rep_m I G) (o z : M.Domain) : Prop := ∃ w : Fin n → M.Domain,
   (∀ i, Ft_eval_d I (r i) z (w i)) ∧
     Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ
 
-noncomputable def ft_parameter_env_l {n : Nat} {G : M.Domain → Prop} (r : Fin n → Ft_rep_m I G) (o : M.Domain) : Env M (n+n) :=
+noncomputable defₛ ft_parameter_env_l .. (r o) : Env M (n+n) :=
   ⟨Fin.addCases (fun i => (r i).support) (fun i => (r i).graph), fun _ => o⟩
 
-noncomputable def ft_point_schema_m {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : UnarySchema (n+n) where
+noncomputable defₛ ft_point_schema_m .. (φ hφ) : UnarySchema (n+n) where
   code := closedₛ[ft_point_closed_l φ hφ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl] ft_point_m φ (fun i => .bound (Fin.castAdd n i).succ) (fun i => .bound (Fin.natAdd n i).succ) .newest
 
 theoremₛ ft_point_schema_sat_l .. {G} (φ hφ)
@@ -86,7 +86,7 @@ theoremₛ ft_point_schema_sat_l .. {G} (φ hφ)
   simp only [schema_read, ft_point_schema_m]
   exact read.trans (exists_congr fun w => and_congr (forall_congr' fun i => by rw [xs i, fs i] <;> rfl) Iff.rfl)
 
-noncomputable def ft_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (X F : Fin n → Term d) (z x : Term d) : Formula 1 d :=
+noncomputable defₛ ft_witness_m .. (φ : Formula 0 (n+1)) (X F) (z x : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
     (st_conj_m (fun i => ft_eval_m (𝒞 := kpair_convention_l) ((X i).bind p) ((F i).bind p) (z.bind p) (w i)))
     ((pure_raise_m φ).bind (Fin.cases (x.bind p) w)))
@@ -125,7 +125,7 @@ theoremₛ ft_witness_sat_l {n d} (ρ φ X F z x) :
         (congrArg (fun f => (⟨Fin.cases (x.eval ρ) (fun i => (w i).eval η), f⟩ : Env M (n+1))) he)
     exact eq ▸ pure_raise_sat_l φ _
 
-noncomputable def ft_witness_schema_m {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : BinarySchema (n+n) where
+noncomputable defₛ ft_witness_schema_m .. (φ : Formula 0 (n+1)) (hφ) : BinarySchema (n+n) where
   code := closedₛ[ft_witness_closed_l φ hφ _ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl rfl] ft_witness_m φ (fun i => .bound (Fin.castAdd n i).succ.succ)
     (fun i => .bound (Fin.natAdd n i).succ.succ) (.bound 1) .newest
 
@@ -185,12 +185,12 @@ theoremₛ ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a}
     (hω : M.IsOmega ω) (hV : V_d I δ V) {n} (φ : UnarySchema n) (ρ : Env M n)
     (ha : Ft_cond_d I ω V a) : ∃ b,
       Ft_cond_d I ω V b ∧ M.MemberSubset b a ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
-  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ a
-  obtainₛ C, hC := ⟪z ∈ a | z ∉ B⟫
+  obtainₛ B from ZF.separation_exists_d hZF φ ρ a
+  letₛ C := ⟪z ∈ a | z ∉ B⟫
   obtain_dep ⟨haV, X, S, hX, stationary⟩ := ha
   have hba : M.MemberSubset B a := fun z hz => ((hB z).mp hz).1
   have hca : M.MemberSubset C a := fun z hz => ((hC z).mp hz).1
-  rcases fs_partition_l I hZF hω stationary hba hC with hb | hc
+  rcases (fillₛ fs_partition_l via []) with hb | hc
   · obtain_dep ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hba hb
     exact ⟨B, cond, hba, below, Or.inl (fun z hz => ((hB z).mp hz).2)⟩
   · obtain_dep ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hca hc
@@ -201,7 +201,7 @@ theoremₛ ft_decides_set_l (hZF) .. (φ ρ)
     (P a : M.Domain) : ∃ D, ∀ b, M.mem b D ↔ M.mem b P ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   let ψ : UnarySchema (n+1) := {
     code := closedₛ[⟨by simp -implicitDefEqProofs, ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩] .conj (ft_le_m .newest (.bound 1)) (ft_decides_at_m φ (fun i => .bound i.succ.succ) .newest) }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ (ρ.push a) P
+  obtainₛ D from ZF.separation_exists_d hZF ψ (ρ.push a) P
   refine ⟨D, fun b => (hD b).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, ψ]
   refine (Formula.satisfies_conj_iff ..).trans (and_congr (ft_le_sat_l ..) ?_)
@@ -220,13 +220,13 @@ theoremₛ ft_generic_decides_l (hZF) {ω δ V P R a}
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
     intro q hq
     obtain_dep ⟨b, hb, sub, below, decided⟩ := fillₛ ft_decides_refine_l via [φ, ρ, carrier.valid q hq.1]
-    have hbp := carrier.subset q b hq.1 sub hb
+    haveₛ hbp := carrier.subset via [hq.1]
     have hqa := ((order q a).mp hq.2.2).2.2
     exact ⟨b, ⟨hbp, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbp),
       (order b q).mpr ⟨hbp, hq.1, below⟩⟩,
       (read b).mpr ⟨hbp, ft_le_trans_l hZF.1 below hqa, decided⟩⟩
   obtain_dep ⟨b, hb, hd⟩ := generic.meets a ha D dense
-  exact ⟨b, hb, ((read b).mp hd).2⟩
+  balance via []
 
 omit I in
 /-- 原存在公式在一个条件上成立时，地面收集与选择实际产生见证函数图。 -/
@@ -247,7 +247,7 @@ theoremₛ ft_witness_function_l (hZFC : M.Models ZFC) {n} {G}
       obtain_dep ⟨w, hw, x, hx⟩ := total z hz
       have eq : (⟨w, fun _ => o⟩ : Env M n).push x = (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) := by
         apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
-        exact funext (Fin.cases rfl (fun _ => rfl))
+        rowₛ
       exact ⟨x, (ft_witness_schema_sat_l hKP φ hφ r o z x).mpr ⟨w, hw, eq ▸ hx⟩⟩)
   exact ⟨B, f, hf, fun z x hzx => (ft_witness_schema_sat_l hKP φ hφ r o z x).mp (graph z x hzx)⟩
 

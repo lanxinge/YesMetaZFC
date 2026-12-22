@@ -35,7 +35,7 @@ local_alias "D" => dj_core_model_l Z ω
 
 theoremₛ dj_first_failure_l {a} (oa : M.IsOrdinal a) (h : Dj_uncovered_d k ω μ a) :
     ∃ τ X, Dj_failure_d k ω μ τ X := by
-  let η : Env M 2 := ⟨Fin.cases ω (fun _ => μ), fun _ => ω⟩
+  let η := envₛ[ω, μ]
   let φ : UnarySchema 2 := ⟨closedₛ dj_uncovered_m (.bound 1) (.bound 2) .newest⟩
   have sat b : φ.denote η b ↔ Dj_uncovered_d k ω μ b := readₛ dj_uncovered_sat_l k ..
   obtain_dep ⟨b, ob, hb, min⟩ := ZF.ordinal_min_l Z φ η oa ((sat a).mpr h)
@@ -60,7 +60,7 @@ theoremₛ Dj_cover_d.shrink_l (hw : M.IsOmega ω) (cov : Dj_cover_d k ω μ X)
 
 /-- 用 K 中的单射把待覆盖集换成指标集，再将一份覆盖取逆像。
 覆盖大小的两次估计都在背景中进行。 -/
-theoremₛ Dj_core_d.cover_index_l (hw : M.IsOmega ω) (om : M.IsOrdinal μ) {Y α f}
+theoremₛ Dj_core_d.cover_index_l (hw) (om : M.IsOrdinal μ) {Y α f}
     (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y) (sm : M.CardinalLessOrEqual I X μ)
     (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) :
     ∃ A, M.MemberSubset A α ∧ M.CardinalLessOrEqual I A μ ∧
@@ -109,10 +109,10 @@ include h
 
 include hw om in
 /-- 最小反例在 K 中也不能注入更小的序数。 -/
-theoremₛ no_short_l {Y α f} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
-    (at' : M.mem α τ) (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) : False := by
-  obtain_dep ⟨A,sub,size,back⟩ := hy.cover_index_l Z hw om xy h.size hf inj
-  exact h.bad (back (h.prior α at' A sub size))
+theoremₛ no_short_l .. (hy xy)
+    (at' : M.mem α τ) (hf inj) : False := by
+  obtain_dep ⟨A,sub,size,back⟩ := fillₛ hy.cover_index_l via [h.size]
+  balance [h.bad, back, h.prior]
 
 include hw om in
 theoremₛ cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)))
@@ -125,7 +125,7 @@ theoremₛ cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)
   intro d dt bij
   obtain_dep ⟨f, fe⟩ := bij.symm W (kp_pair_l (ZF.modelsKP W))
   exact h.no_short_l Z hw om a.property h.sub dt f.property
-    (KP.kp_injection_image_l (ZF.modelsKP W) k Subtype.val inner.inj inner.full fe.1)
+    (fillₛ KP.kp_injection_image_l via [k, inner.inj, inner.full, fe.1])
 
 end Dj_failure_d
 

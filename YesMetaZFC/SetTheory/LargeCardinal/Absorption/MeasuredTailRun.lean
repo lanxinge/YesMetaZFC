@@ -39,14 +39,14 @@ theoremₛ nm_tail_run_l
       ∀ i H, Rd_entry_d i H F → Nm_tail_valid_d I ω ℓ d W p g F K U₀ i H := by
   have kp := ZF.modelsKP Z
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,sys,_,limit,_,order,_,_,_,_⟩ := target.frame
-  have κY := ret.1.1.output_mem_of_pairMember dκ
-  obtain_dep ⟨K,_,kJ⟩ := target.origin.1.1.2.2 κ κY
-  obtain_dep ⟨U₀,_,uJ⟩ := target.origin.1.1.2.2 U (ret.1.1.output_mem_of_pairMember μU)
+  chaseₛ as κY : M.mem κ Y
+  chaseₛ [target.origin.1] at κ as ⟨K,_,kJ⟩
+  chaseₛ [target.origin.1] at U as ⟨U₀,_,uJ⟩
   obtain_dep ⟨root,er,rs⟩ := smap_comp_l I Z ret target.origin
   letₛ H₀ := ⟪ranₛ(root)⟫ via er.1.1 with hr
   obtain_dep ⟨o,empty,ho,spec⟩ := target.zero
-  have kH : M.mem K H₀ := (hr K).mpr ⟨D,(rs D K).mpr ⟨ret.1.1.input_mem_of_pairMember dκ,κ,dκ,kJ⟩⟩
-  have uH : M.mem U₀ H₀ := (hr U₀).mpr ⟨μ,(rs μ U₀).mpr ⟨ret.1.1.input_mem_of_pairMember μU,U,μU,uJ⟩⟩
+  have kH : M.mem K H₀ := (hr K).mpr ⟨D,(rs D K).mpr ⟨by chaseₛ,κ,dκ,kJ⟩⟩
+  have uH : M.mem U₀ H₀ := (hr U₀).mpr ⟨μ,(rs μ U₀).mpr ⟨by chaseₛ,U,μU,uJ⟩⟩
   have extW := smem_ext_l I target.terminal.1 target.terminal.2 tw Z.1
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
   have clW := Sc_collection_d.map_l I Z hw cl src.1 target.terminal.1
@@ -78,7 +78,7 @@ theoremₛ nm_tail_run_l
         obtain_dep ⟨P,iP⟩ := (seq.2.2 i).mp (seq.1.transitive α αβ i hi)
         have vP := ih i hi P iP
         obtain_dep ⟨d',X',S',r,m',t',er',hr'⟩ := vP.1
-        obtain_dep ⟨v,_,iv⟩ := target.seeds.2.2 i iℓ
+        chaseₛ [target.seeds] at i as ⟨v,_,iv⟩
         obtain_dep ⟨c₀,Y₀,R₁,c₁,Y₁,R₂,j,l₀,l₁,D₀,U₁,a,m₀,t₀,m₁,t₁,ej,el₀,el₁,oD,dK,uM,av,normal,
           commute,rg₀,rg₁,_⟩ := nm_target_edge_l Z hw lim.1 oκ κY src ty target iℓ hα hs kJ uJ iv
         have sub z zP := (rg₀ z).mpr (stepRange iℓ vP zP)
@@ -99,7 +99,7 @@ theoremₛ nm_tail_run_l
           rcases (hs j).mp hj with h | h
           · exact up z (vP.2.2.2.2 j h Q jQ z hz)
           · obtain_dep rfl := Z.1.eq_of_same_members j i h
-            chaseₛ [seq.2.1]
+            balance via [seq.2.1]
       · letₛ F₀ := ⟪F ↾ α⟫ using I with cut
         have dom : M.IsDomainOf I α F₀ := fun i =>
           ⟨fun hi => ((seq.2.2 i).mp (seq.1.transitive α αβ i hi)).imp
@@ -110,7 +110,7 @@ theoremₛ nm_tail_run_l
         have union : M.IsUnionOf H J₀ := fun z => (atLimit α H la αH z).trans
           ⟨fun ⟨i,P,hi,iP,h⟩ => ⟨P,(row P).mpr ⟨i,hi,iP⟩,h⟩,
             fun ⟨P,pJ,h⟩ => ((row P).mp pJ).imp fun i ih => ⟨P,ih.1,ih.2,h⟩⟩
-        obtain_dep ⟨i,hi⟩ := la.2.1
+        obtainₛ i from la.2.1
         obtain_dep ⟨P,iP⟩ := (seq.2.2 i).mp (seq.1.transitive α αβ i hi)
         have dir P Q (pJ : M.mem P J₀) (qJ : M.mem Q J₀) :
             ∃ U, M.mem U J₀ ∧ M.MemberSubset P U ∧ M.MemberSubset Q U := by
@@ -135,7 +135,7 @@ theoremₛ nm_tail_run_l
           have jℓ := lim.1.transitive α hα j hj
           obtain_dep ⟨a,aj,az⟩ := stepRange jℓ (ih j hj Q jQ) zQ
           obtain_dep ⟨b,bα,ab⟩ := sys.total a j α aj ((order j α).mpr ⟨jℓ,hα,Or.inr hj⟩)
-          obtain_dep ⟨v,_,bv⟩ := limit.projection.2.1 b (sys.index.bound_l bα).1
+          chaseₛ [limit.projection, (sys.index.bound_l bα).1] at b as ⟨v,_,bv⟩
           exact ⟨b,bα,(limit.commute_l sys ab az bv).symm ▸ bv⟩
         · exact Or.inl e
   exact_pack ⟨β,F,H₀,K,U₀,root,succ,seq,kJ,uJ,er,hr,rs,base,next,atLimit,

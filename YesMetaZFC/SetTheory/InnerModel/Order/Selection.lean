@@ -29,7 +29,7 @@ theoremₛ po_lex_trans_l {D : Type u} {R : D → D → Prop} {a b c x y z p q r
   · exact Or.inr ⟨h.trans i, Or.inl (g'.symm ▸ j)⟩
   · exact Or.inr ⟨h.trans i, Or.inr ⟨g'.trans j, hc f k⟩⟩
 
-noncomputable def Po_min_d (R : M.Domain → M.Domain → Prop) (X : M.Domain) : Prop :=
+noncomputable defₛ Po_min_d (R : M.Domain → M.Domain → Prop) (X : M.Domain) : Prop :=
   ∃ c, M.mem c X ∧ ∀ d, M.mem d X → c = d ∨ R c d
 
 theoremₛ po_ordinal_min_l (hKP : M.Models KP) {X}
@@ -41,17 +41,17 @@ theoremₛ po_ordinal_min_l (hKP : M.Models KP) {X}
   · exact Or.inr h
   · exact (hm b hb h).elim
 
-theoremₛ po_minfiber_l (hKP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
+theoremₛ po_minfiber_l (hKP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X)
     (ht : ∀ c, M.mem c X → ∃ a, φ.toBinarySchema.denote ρ c a)
     (hu : ∀ c, M.mem c X → ∀ a b, φ.toBinarySchema.denote ρ c a → φ.toBinarySchema.denote ρ c b → a = b)
     {R}
     (hl : ∀ Y, (∀ a, M.mem a Y ↔ ∃ c, M.mem c X ∧ φ.toBinarySchema.denote ρ c a) → Po_min_d R Y) :
     ∃ a U, (∀ c, M.mem c U ↔ M.mem c X ∧ φ.toBinarySchema.denote ρ c a) ∧
       (∃ c, M.mem c U) ∧ ∀ c, M.mem c X → ∀ b, φ.toBinarySchema.denote ρ c b → a = b ∨ R a b := by
-  obtain ⟨Y, hY⟩ := KP.d0_image_l hKP φ ρ X ht hu
+  obtainₛ Y from KP.d0_image_l hKP φ ρ X ht hu
   obtain_dep ⟨a, ha, hm⟩ := hl Y hY
   let ψ : Delta0UnarySchema (n + 1) := {
-    code := closedₛ[by simp -implicitDefEqProofs] binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2, by omega⟩) .newest (.bound 1)
+    code := closedₛ binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2, by omega⟩) .newest (.bound 1)
     delta0 := deltaₛ φ.delta0.bind_l _ }
   have hψ c : ψ.toUnarySchema.denote (ρ.push a) c ↔ φ.toBinarySchema.denote ρ c a := by
     simp only [schema_eval, ψ, binary_pred_sat_l]; rfl
@@ -64,6 +64,6 @@ theoremₛ po_pair_bound_l {T p a b} (ht : M.TransitiveSet T) (hp : M.mem p T)
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
     obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M h z).mpr hz
     balance [ht s, ht]
-  exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

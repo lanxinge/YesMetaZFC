@@ -145,7 +145,7 @@ theoremₛ il_history0_l {ω L C P α T Q G z c X R κ J H}
   have verify S (tr : M.TransitiveSet S) (qS : M.mem Q S) (gS : M.mem G S) (hS : M.mem H S)
       (wS : M.MemberSubset W S) (uS : M.MemberSubset U S) :
       Il_history0_d kp' S ω L C α T Q G z κ J H D W A U B := by
-    have hstep := succ S tr qS gS hS wS
+    haveₛ hstep := succ via []
     have hdiag := (il_history_diagram0_iff_l Z' hw tr qS gS prod ops codes).mpr ⟨diag,linear,arrows S tr uS⟩
     refine_pack ⟨tr,qS,gS,hS,?_,fun x _ y _ v _ xy xv => steps.1.2 x y v xy xv,hdiag,hstep,
       (il_input_limits0_iff_l Z').mpr limits⟩

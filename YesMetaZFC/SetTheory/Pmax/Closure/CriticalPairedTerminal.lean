@@ -41,8 +41,7 @@ theoremₛ cl_paired_history_l
   have lim := co_hartogs_omega_limit_l K hw hΩ
   let ρ : Env M 10 := ⟨fun i => [ω,Ω,z,c,κ,J,U,A,B,g].get i,fun _ => z⟩
   let φ : BinarySchema 10 := {
-    code := closedₛ cl_pair_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-      (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
+    code := closedₛ set! (r F ω Ω z c κ J S A B g) ⟪⌜cl_pair_next_m⌝ₚ(ω, Ω, z, c, κ, J, S, A, B, g, F, r)⟫ }
   let extra (i G H : M.Domain) := ∀ ξ, M.SuccessorOf i ξ → ∃ V, Rd_entry_d i V H ∧ Cl_pair_bit_d z A B g ξ G H V
   have spec F r : φ.denote ρ F r ↔ Cl_pair_next_d Z ω Ω z c κ J U A B g F r :=
     readₛ cl_pair_next_sat_l Z ((ρ.push F).push r) ..
@@ -118,7 +117,7 @@ theoremₛ cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁}
       (∀ b, M.mem b J' ↔ M.mem b Y ∧ M.mem b NS) ∧
       (∀ a b, Rd_entry_d a b f → (M.mem a A' ↔ M.mem b B')) ∧ Cl_canonical_match_d D' γ π A' B' := by
   obtain_dep ⟨x,Bₛ,S,Δ,j,C,γ,π,D,E₀,f,g,L,W,U,_,_,_,oγ,πb,club,dc,e1,_,fb,gb,fg,pair,apart,dC,eC,points,
-    prod,pow,uf,stat,dis⟩ := cl_root_paired_schedule_l CM wf hw hΩ zero meas ns root size iter
+    prod,pow,uf,stat,dis⟩ := fillₛ cl_root_paired_schedule_l via []
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
@@ -136,9 +135,9 @@ theoremₛ cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁}
     hη.predecessor_mem ns diag lin zero zc root.model root.transitive root.kappa_mem root.limit.1 root.ideal_mem root.ideal
     stage (fun i d Y R' hi id src => (read i d Y R' hi id src).1) (fun i d Y R' hi id src => (read i d Y R' hi id src).2)
     steps limits sched prod (fn0_function_l K uf).2.1 (fun i a ia => (stat i a ia).1)
-  have endMap := diag.elementary z Ω r c X R d Y R' zr zc Ωd root.model.1 src.1
-  obtain_dep ⟨A',_,aA⟩ := endMap.1.1.2.2 A aX
-  obtain_dep ⟨B',_,bB⟩ := endMap.1.1.2.2 B bX
+  haveₛ endMap := diag.elementary via [root.model.1, src.1]
+  chaseₛ [endMap.1] at A as ⟨A',_,aA⟩
+  chaseₛ [endMap.1] at B as ⟨B',_,bB⟩
   have aΩ := (endMap.subset_l Z hw root.transitive tr root.model src aA kΩ).mp sa
   have bΩ := (endMap.subset_l Z hw root.transitive tr root.model src bB kΩ).mp bp.1
   have successorBelow {a b : M.Domain} (ha : M.mem a Ω) (sab : M.SuccessorOf b a) : M.mem b Ω := by
@@ -156,13 +155,13 @@ theoremₛ cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁}
     obtain_dep ⟨p',zp',ki⟩ := (points i iC).2.2.1 hist₀ iη
     have kp : Rd_entry_d κ i p := diag.map_unique_l Z zp' zp ▸ ki
     obtain_dep ⟨e,M₀,R₀,ie,tr₀,src₀⟩ := stage i iη
-    have map := diag.elementary z i p c X R e M₀ R₀ zp zc ie root.model.1 src₀.1
-    obtain_dep ⟨W,_,pW⟩ := map.1.1.2.2 P root.power_mem
+    haveₛ map := diag.elementary via [zp, root.model.1, src₀.1]
+    chaseₛ [map.1, root.power_mem] at P as ⟨W,_,pW⟩
     have ak := map.member_l I Z hw root.model src₀ Va pW
     have av := ak.mp ((root.power V).mpr ⟨vX,sub⟩)
     obtain_dep ⟨q,iq⟩ := diag.map_l Z (lin i Ω hη.predecessor_mem iΩ)
-    have m₀ := diag.elementary i Ω q e M₀ R₀ d Y R' iq ie Ωd src₀.1 src.1
-    obtain_dep ⟨y,_,ay⟩ := m₀.1.1.2.2 a (map.1.1.output_mem_of_pairMember Va)
+    haveₛ m₀ := diag.elementary via [src₀.1, src.1]
+    chaseₛ [m₀.1] at a as ⟨y,_,ay⟩
     have eq := endMap.1.1.1.2 V y V' (diag.comp z i Ω p q r zp iq zr V a y Va ay) vV
     obtain_dep ⟨U',kU',_,seed⟩ := co_history_terminal_filter_l Z hw diag lin zero zc root stage steps limits
       i k Ω p q i W sk zp iq (lin i k kη sk.predecessor_mem) (lin k Ω hη.predecessor_mem kΩ) kp pW

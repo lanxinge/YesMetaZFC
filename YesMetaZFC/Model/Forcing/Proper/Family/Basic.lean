@@ -40,19 +40,19 @@ theoremₛ ng_indexed_club_l {ω χ X δ F G b C A} (hω : M.IsOmega ω)
   obtain_dep ⟨u, hu, huω⟩ := hω.1.1
   have hXtr := ZF.h_transitive_l I hZF hX
   have huX := hXtr ω (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hX hωχ) u huω
-  obtainₛ A', hA' := ⟪A ∪ {u}⟫
+  letₛ A' := ⟪A ∪ {u}⟫
   have hA'X : M.MemberSubset A' X := fun x hx => ((hA' x).mp hx).elim (hA x) (fun he => he.symm ▸ huX)
-  have ha' := ZF.countable_insert_l I hZF hω ha hA'
+  haveₛ ha' := ZF.countable_insert_l via [hZF]
   obtain_dep ⟨c, J, hModel, hMem⟩ := smdl_membership_l I hZF ⟨u, huX⟩
-  obtain_dep ⟨w, hw⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
-  obtain_dep ⟨V, hV⟩ := scode_exists_l I hZF hω
-  obtainₛ T, hT := ⟪V × ω⟫ using I
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtainₛ D, hD := ⟪T × S⟫ using I
+  obtainₛ w from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
+  obtainₛ V from scode_exists_l I hZF hω
+  letₛ T := ⟪V × ω⟫ using I
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
+  letₛ D := ⟪T × S⟫ using I
   have bounds i B hi hiB := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hX (hB i B hi hiB)
   obtain_dep ⟨P, hP, hp⟩ := ng_joint_exists_l hZFC false ω δ F G b w D huX bounds
   obtain_dep ⟨Q, hQ, hq⟩ := ng_joint_exists_l hZFC true ω δ F G b w D huX bounds
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
+  letₛ id := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hV) ⟨id, hid.1⟩ hT
   obtain_dep ⟨C₁, hC₁, h₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hP ht hC
   obtain_dep ⟨C₂, hC₂, h₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hQ ht hC₁

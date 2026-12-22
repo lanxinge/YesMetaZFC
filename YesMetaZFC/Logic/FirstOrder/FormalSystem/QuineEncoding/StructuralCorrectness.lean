@@ -199,8 +199,8 @@ private theoremₛ bound_variable_code_condition_derives
         (bound_var_codeₘ(numₘ(index)) : SetOpenTerm []) := by
   unfold term_code_bound_variable_condition
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
@@ -287,8 +287,8 @@ private theoremₛ term_list_code_cons_condition_intro
       term_list_code_cons_condition depth length code := by
   unfold term_list_code_cons_condition
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons previousLength (.cons head (.cons tail .nil)))
@@ -316,8 +316,8 @@ private theoremₛ term_code_application_condition_intro
       term_code_application_condition depth code := by
   unfold term_code_application_condition
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
@@ -377,7 +377,7 @@ theoremₛ quote_free_variable_term_code_at
         numₘ(bound.length),
         (quote_term
           (bound := bound) (free := free) (sort := sort)
-          (Term.fvar entry) : SetOpenTerm [])) := by
+          vₘ[entry] : SetOpenTerm [])) := by
   have hDepth := finite_numeral_mem_formal_language_encoding_theory
     (Γ := ([] : Context signature [])) bound.length
   have hCode := structural_node_code_mem_formal_language_encoding_theory
@@ -448,7 +448,7 @@ theoremₛ quote_bound_variable_term_code_at
         numₘ(bound.length),
         (quote_term
           (bound := bound) (free := free) (sort := sort)
-          (Term.bvar entry) : SetOpenTerm [])) := by
+          bₘ[entry] : SetOpenTerm [])) := by
   have hIndex : entry.index < bound.length := entry.index_lt_length
   have hCode := structural_node_code_mem_formal_language_encoding_theory
     (Γ := ([] : Context signature [])) StructuralCodeTag.boundVariable
@@ -466,8 +466,7 @@ theoremₛ quote_bound_variable_term_code_at
     (finite_numeral_mem_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) bound.length)
     hCode
-    (bound_variable_code_condition_derives
-      bound.length entry.index hIndex)
+    (fillₛ bound_variable_code_condition_derives via [])
   simpa [quote_term] using hInstance
 
 /-! ## 项与参数列的递归正确性 -/
@@ -504,7 +503,7 @@ theoremₛ quote_term_code_at_of_depth
         (numₘ(depth))
         (bound_var_codeₘ(numₘ(entry.index)) : SetOpenTerm [])
         hDepth hCode
-        (bound_variable_code_condition_derives depth entry.index hIndex)
+        (fillₛ bound_variable_code_condition_derives via [])
       simpa [quote_term] using hInstance
   | .fvar entry =>
       have hDepth := finite_numeral_mem_formal_language_encoding_theory
@@ -558,11 +557,7 @@ theoremₛ quote_term_code_at_of_depth
                   numₘ(σ.funcArity function),
                   (quote_arguments arguments : SetOpenTerm [])) := by
             simpa [Signature.funcArity, hDomain] using ih depth hBound
-          have hArgumentsCode := term_list_code_at_code_mem_of_derives
-            (numₘ(depth))
-            (numₘ(σ.funcArity function))
-            (quote_arguments arguments : SetOpenTerm [])
-            hArguments
+          haveₛ hArgumentsCode := term_list_code_at_code_mem_of_derives via []
           have hCode :
               ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
                 app_codeₘ(
@@ -657,11 +652,9 @@ theoremₛ quote_arguments_term_list_code_at_of_depth
           (finite_numeral_mem_formal_language_encoding_theory
             (Γ := ([] : Context signature [])) 0)
       simpa [quote_arguments] using
-        (term_list_code_at_of_nil_branch
-          (numₘ(depth)) (numₘ(0)) (code_nilₘ : SetOpenTerm [])
-          hDepth hLength hCode
-          (Metatheory.Derives.equality_refl (numₘ(0) : SetOpenTerm []))
-          (Metatheory.Derives.equality_refl (code_nilₘ : SetOpenTerm [])))
+        (fillₛ term_list_code_at_of_nil_branch via [hDepth,
+          Metatheory.Derives.equality_refl (numₘ(0) : SetOpenTerm []),
+          Metatheory.Derives.equality_refl (code_nilₘ : SetOpenTerm [])])
   | @Arguments.cons _ _ _ sort sorts head tail =>
       have ihTail := quote_arguments_term_list_code_at_of_depth tail
       have ihHead := quote_term_code_at_of_depth head
@@ -679,13 +672,8 @@ theoremₛ quote_arguments_term_list_code_at_of_depth
             (Sₘ(numₘ(sorts.length)) : SetOpenTerm []))
       have hHead := ihHead depth hBound
       have hTail := ihTail depth hBound
-      have hHeadCode := term_code_at_code_mem_of_derives
-        (numₘ(depth))
-        (quote_term head : SetOpenTerm []) hHead
-      have hTailCode := term_list_code_at_code_mem_of_derives
-        (numₘ(depth))
-        (numₘ(sorts.length))
-        (quote_arguments tail : SetOpenTerm []) hTail
+      haveₛ hHeadCode := term_code_at_code_mem_of_derives via []
+      haveₛ hTailCode := term_list_code_at_code_mem_of_derives via []
       have hCode :
           ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
             (code_consₘ(

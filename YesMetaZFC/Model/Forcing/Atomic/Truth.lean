@@ -90,7 +90,7 @@ private theoremₛ wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
     (∃ p, U p ∧ Wit_d M k B R z p s t) ↔ Forcing.val_l U G ∈ Forcing.val_l U H := by
   constructor
   · rintro ⟨p, hp, d, b, hd, hpb, he⟩
-    have hb := hU.upward p b hp (name_entry_l M hH.1 hd).2 hpb
+    haveₛ hb := hU.upward via [(name_entry_l M hH.1 hd).2]
     obtain_dep ⟨hn, c, hc, hf, hg⟩ := hH
     obtain_dep ⟨a, ha, had, hav⟩ := hg H.root d b (hc ▸ hd)
     have hr : Rep_d M B d (H.at_node a) := ⟨(name_entry_l M hn hd).1, c, had, hf, hg⟩
@@ -99,7 +99,7 @@ private theoremₛ wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
     obtain_dep ⟨a, ha, he⟩ := (Forcing.val_mem_l U H _).mp h
     obtain_dep ⟨d, hd, hr⟩ := rep_child_l M hH a
     obtain_dep ⟨p, hp, he⟩ := (ih a d hr).mpr he
-    obtain_dep ⟨q, hq, hqp, hqa⟩ := hU.directed p (H.val a H.root) hp ha
+    obtain_dep ⟨q, hq, hqp, hqa⟩ := fillₛ hU.directed .. hp ha
     have hq' := hU.proper q hq
     refine_pack ⟨q, hq, d, H.val a H.root, hd, hqa, ?_⟩
     cases k
@@ -168,7 +168,7 @@ theoremₛ eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
           · exact eq_force_lower_weak_l O kp sep (name_entry_l M hT he).1 hD p r
               (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ heq
         rcases hbad with ⟨d, b, hd, hqb, hbad⟩ | ⟨d, b, hd, hqb, hbad⟩
-        · have hb := hU.upward q b hq (name_entry_l M hs.1 hd).2 hqb
+        · haveₛ hb := hU.upward via [(name_entry_l M hs.1 hd).2]
           obtain_dep ⟨hsN, c, hc, hf, hg⟩ := hs
           obtain_dep ⟨e, he, hed, heb⟩ := hg a d b (hc ▸ hd)
           have hdG : Rep_d M B d (G.at_node e) := ⟨(name_entry_l M hsN hd).1, c, hed, hf, hg⟩
@@ -176,7 +176,7 @@ theoremₛ eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
             ⟨⟨e, he⟩, heb.symm ▸ hb, rfl⟩
           rw [hv] at hm
           exact no_wit false hbad ((left ⟨e, he⟩ d hdG).mpr hm) hdG.1 ht.1
-        · have hb := hU.upward q b hq (name_entry_l M ht.1 hd).2 hqb
+        · haveₛ hb := hU.upward via [(name_entry_l M ht.1 hd).2]
           obtain_dep ⟨htN, c, hc, hf, hg⟩ := ht
           obtain_dep ⟨e, he, hed, heb⟩ := hg H.root d b (hc ▸ hd)
           have hdH : Rep_d M B d (H.at_node e) := ⟨(name_entry_l M htN hd).1, c, hed, hf, hg⟩

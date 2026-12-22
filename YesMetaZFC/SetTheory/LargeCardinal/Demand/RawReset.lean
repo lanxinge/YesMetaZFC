@@ -134,7 +134,7 @@ theoremₛ td_reset_tree_l
     · intro hy
       have hyΓ := (carrier y).mpr ⟨(mn.2.2.2 y X.val hy).1,hy⟩
       exact ⟨y,hyΓ,(idGraph y y).mpr ⟨hyΓ,rfl⟩⟩
-    · chaseₛ
+    · balance via []
   have ownerLocal := it_local_short_l I mn.2.1 (kp_pair_l hN) native.1
     (loc.rank_absolute_l hN source.omega rankX height source.code)
   have nextCount := cert.power_l hZFC tree.omega root mn map mn.2.1 native
@@ -164,9 +164,8 @@ theoremₛ td_reset_tree_l
   have historyPoints : ∀ i : Fin 4,
       Rd_entry_d ([(ctl.bound 0).val,(ctl.bound 1).val,(ctl.bound 2).val,(ctl.bound 3).val].get i)
         ([(ctl'.bound 0).val,(ctl'.bound 1).val,(ctl'.bound 2).val,(ctl'.bound 3).val].get i) j₂ :=
-    Fin.cases (ict 0).2 (Fin.cases (ict 1).2 (Fin.cases (ict 2).2
-      (Fin.cases (ict 3).2 (fun i => Fin.elim0 i))))
-  have roots : It_comp_d q j₂ q₂ := by chaseₛ
+    by rowₛ [(ict 0).2, (ict 1).2, (ict 2).2, (ict 3).2]
+  chaseₛ as roots : It_comp_d q j₂ q₂
   have nextArchive := archive.step_l hZF common tree.omega mn mt' embed' hN target.ext
     numbers numsTarget (ρ.bound 24) Kκ rankKκ image.2.2.2.1 archiveBound square roots historyPoints
   -- 实际施加证书同时指定新模型、原边、根图及可插入原树的活动步。
@@ -185,7 +184,7 @@ theoremₛ td_reset_tree_l
   have parent := extension.2.2.1 n c qn
   have oldRoot := (extension.2.2.2.1 o n q hm.predecessor_mem).mpr origin
   obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,next₂,extension₂,node₂,edge₂,move₂,root₂,preserve⟩ :=
-    extend θ m T₁ Q₁ G₁ E₁ n o next succ node parent oldRoot
+    (fillₛ extend via [node])
   have critical γ (lower : It_lower_d I γ N R (ρ.bound 24).val)
       (old : It_critical_bound_d I γ Q E) : It_critical_bound_d I γ Q₂ E₂ := by
     apply preserve γ lower
@@ -311,7 +310,7 @@ theoremₛ td_raw_reset_l
         (fun x y => Rd_entry_d x.val y.val j₂) ι.bound ψ.bound ∧
       Pc_count_d I Ω P R₂ (ψ.bound 5).val ∧
       Td_code_d I P R₂ (ψ.bound 7).val (ψ.bound 5).val := by
-  have map := tree.diagram.elementary o n qN c₀ X₀ R₀ cN N R origin qr qn root.model mn
+  haveₛ map := tree.diagram.elementary via [root.model]
   have ground := (root.map_l hZF tree.omega mn map).native_l I hZF tree.omega
   obtain_dep ⟨ξ,seed,hξχ,low,mid,ρ,hρ,round,hU₁,_,hz₁⟩ :=
     td_issued_reset_l ground ι issued control reset treeS alphabet chosen hχ separated
@@ -413,14 +412,14 @@ theoremₛ td_raw_reset_l
   have conv {a b : N₀.Domain} (h : a = b) {E : M.Domain}
       (v : Rd_entry_d a.val E j₂) : Rd_entry_d b.val E j₂ := h ▸ v
   have pw := conv hρ0 (carry (ρ.bound 19) (ρ.bound 19) _ ωV omegaFixed (points 0))
-  have pq := conv ((hρ 8).trans (mid 3)) (carryNat (ρ.bound 27) _ hq (points 1))
-  have pn := conv ((hρ 9).trans (mid 4)) (carryNat (ρ.bound 28) _ hnN (points 2))
-  have pk := conv hρ24 (carry (ρ.bound 24) κ' _ hκV crit.image (points 4))
-  have pU := conv ((hρ 16).trans (mid 6)) (carry (ρ.bound 35) U' _ hU iU (points 6))
-  have pE := conv ((hρ 17).trans (mid 7)) (carry (ρ.bound 36) E' _ hE iE (points 7))
-  have pu := conv ((hρ 19).trans (mid 5)) (carry (ρ.bound 38) u' _ hu iu (points 9))
-  have pb := conv ((hρ 21).trans (mid 8)) (carryNat (ρ.bound 40) _ hb (points 11))
-  have pz := conv ((hρ 23).trans (mid 9)) (carryNat (ρ.bound 42) _ hz (points 12))
+  have pq := conv ((hρ 8).trans (mid 3)) (fillₛ carryNat .. hq (points 1))
+  have pn := conv ((hρ 9).trans (mid 4)) (fillₛ carryNat .. hnN (points 2))
+  have pk := conv hρ24 (fillₛ carry .. hκV crit.image (points 4))
+  have pU := conv ((hρ 16).trans (mid 6)) (fillₛ carry .. hU iU (points 6))
+  have pE := conv ((hρ 17).trans (mid 7)) (fillₛ carry .. hE iE (points 7))
+  have pu := conv ((hρ 19).trans (mid 5)) (fillₛ carry .. hu iu (points 9))
+  have pb := conv ((hρ 21).trans (mid 8)) (fillₛ carryNat .. hb (points 11))
+  have pz := conv ((hρ 23).trans (mid 9)) (fillₛ carryNat .. hz (points 12))
   have ps (i : Fin 7) : Rd_entry_d (ι.bound ⟨39+i.val,by omega⟩).val
       (ε.bound ⟨16+i.val,by omega⟩).val j₂ := by
     match i with
@@ -493,9 +492,9 @@ theoremₛ td_raw_reset_l
   have aK : N₀.mem (ι.bound 6) Kκ := sub _ lettersLow
   have wLow : Rd_entry_d (ι'.bound 0).val Vγ' R₂ :=
     (common.pred Vγ Vγ' iV _).mpr ⟨_,omegaLow,keep 0 wK⟩
-  have aLow : Rd_entry_d (ι'.bound 6).val Vγ' R₂ := by chaseₛ [common.pred]
+  have aLow : Rd_entry_d (ι'.bound 6).val Vγ' R₂ := by balance via [common.pred]
   -- 空标签、当前标签和实数字母域都使用共同图的同一限制。
-  have state := td_issued_read_l (kp_pair_l (ZF.modelsKP native)) native.1 ι issued
+  haveₛ state := td_issued_read_l via [kp_pair_l (ZF.modelsKP native), native.1]
   have finite (i : Fin 47) (hi : N₀.mem (ι.bound i) (ι.bound 0)) :
       Rd_entry_d (ι.bound i).val (ι'.bound i).val t :=
     ((restrict.2 _ _).mp (keep i ((v_transitive_l (kp_pair_l (ZF.modelsKP native)) rankKκ)
@@ -551,7 +550,7 @@ theoremₛ td_raw_reset_l
     (congrArg Subtype.val ((hρ 3).trans (low 3))).symm ▸ treeRoot
   have zeroReal : ρ.bound 25 = ρ.bound 20 :=
     ((hρ 6).trans (mid 1)).trans (reset.trans ((hρ 1).trans (low 1)).symm)
-  have realEmpty := td_round_real_empty_l (ZF.modelsKP native) ρ round zeroReal
+  haveₛ realEmpty := td_round_real_empty_l via [ZF.modelsKP native]
   have realPoint : Rd_entry_d (ρ.bound 44).val (ι'.bound 1).val g :=
     (congrArg Subtype.val (realEmpty.trans ((hρ 1).trans (low 1)))).symm ▸
       keep 1 ((v_transitive_l (kp_pair_l (ZF.modelsKP native)) rankKκ) _ wK _ (reset ▸ state.payload.2.1))

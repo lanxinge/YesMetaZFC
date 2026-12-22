@@ -14,10 +14,10 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureRoundOneRelations.interpretation ℳ :=
+noncomputable defₛ expansion (hℳ : Theory.Models ℳ theory) : Expansion PureRoundOneRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureRoundOneRelations.functional hℳ)
 
-theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
 theoremₛ membership_correct (hℳ) (element set : Carrier ℳ) :

@@ -21,8 +21,8 @@ theoremₛ nm_tail_trace_pull_l {ω c d X R Y S π j h D D' u U a}
   intro B
   constructor
   · intro hB
-    have Bx := tx u (ret.1.1.input_mem_of_pairMember uu) B hB
-    obtain_dep ⟨B',_,BB'⟩ := ret.1.1.2.2 B Bx
+    have Bx := tx u (by chaseₛ) B hB
+    chaseₛ [ret.1] at B as ⟨B',_,BB'⟩
     obtain_dep ⟨sub,B'',BB'',aB⟩ := (trace B').mp ((ret.member_l I Z hw src dst BB' uu).mp hB)
     exact ⟨(ret.subset_l Z hw tx ty src dst BB' dd).mpr sub,B'',(comp B B'').mpr ⟨Bx,B',BB',BB''⟩,aB⟩
   · rintro ⟨sub,B'',Bh,aB⟩
@@ -36,14 +36,14 @@ private theoremₛ nm_tail_seed_relative_l {ω c d X R Y S j D D' a U}
     (theory : Sc_theory_d I ω X R) (dd : Rd_entry_d D D' j) (ha : M.mem a D')
     (trace : Ed_filter_d I j a D U) :
     ∃ P, FilterZF.Source_d X D P ∧ FilterZF.Rel_ultra_d D P U := by
-  obtain_dep ⟨P, spec, field⟩ := sc_source_field_l I Z hw tx src theory (map.1.1.input_mem_of_pairMember dd)
+  obtain_dep ⟨P, spec, field⟩ := fillₛ sc_source_field_l via [map.1.1.input_mem_of_pairMember dd]
   letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω X o Y o j := ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtain_dep ⟨W,wt,rel⟩ := ed_trace_ultrafilter_l I Z hw emb tx ty field (fun s hs => ((spec s).mp hs).1) dd ha
   have eq := Z.1.eq_of_same_members W U (fun A => (wt A).trans ((Iff.intro
     (fun ⟨hA,B,ab,seed⟩ => ⟨((spec A).mp hA).2,B,ab,seed⟩)
-    (fun ⟨sub,B,ab,seed⟩ => ⟨(spec A).mpr ⟨map.1.1.input_mem_of_pairMember ab,sub⟩,B,ab,seed⟩)).trans (trace A).symm))
-  exact ⟨P,spec,eq ▸ rel⟩
+    (fun ⟨sub,B,ab,seed⟩ => ⟨(spec A).mpr ⟨by chaseₛ,sub⟩,B,ab,seed⟩)).trans (trace A).symm))
+  balance via []
 
 /-- 目标后继已在原序数图上实现时，沿实际返回图复制它的正规超幂。
 源的超幂只用它拥有的代表，良基性沿同一复制图回拉。 -/
@@ -63,7 +63,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
       ∀ y, (∃ x, Rd_entry_d x y π') ↔ ∃ f g, M.mem f X ∧ Fn0_d D X f ∧ Rd_entry_d f g π ∧ Ee_value_d j a g y := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨tr,D'',D'D'',ha,H,c₁,q,C',W',s',owned',model',iso,wf',es',graph,read'⟩ := target
-  have dx := ret.1.1.input_mem_of_pairMember dd
+  chaseₛ as dx : M.mem D X
   have dy := ret.1.1.output_mem_of_pairMember dd
   have thy := theory.map_l I Z hw src.1 dst.1 ret
   have coly := Sc_collection_d.map_l I Z hw collect src.1 dst.1 (smem_ext_l I src.1 src.2 tx Z.1)
@@ -76,18 +76,18 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
     exact (sc_collection_mem_l I kp tx src).mp cl D dx ⟨D,f,dx,hf,⟨od,fun x hx => ⟨x,hx,(read x x).mpr ⟨hx,rfl⟩⟩,
       fun _ hx _ hb _ hc => ff.2.2 _ hx _ hb _ hc,
       fun x _ y _ z _ xz yz => ((read x z).mp xz).2.trans ((read y z).mp yz).2.symm⟩⟩
-  have sx := uniform tx src theory collect dx od
-  have sy := uniform ty dst thy coly dy ord
+  haveₛ sx := uniform via [tx]
+  haveₛ sy := uniform via [ty]
   obtain_dep ⟨h,eh,hc⟩ := smap_comp_l I Z ret step
   have Dh := (hc D D'').mpr ⟨dx,D',dd,D'D''⟩
-  have tr₀ := nm_tail_trace_pull_l Z hw tx ty src dst ret dd uu tr hc
+  haveₛ tr₀ := nm_tail_trace_pull_l via []
   obtain_dep ⟨P,ps,uf⟩ := nm_tail_seed_relative_l Z hw tx ty' src next eh theory Dh ha tr₀
-  obtain_dep ⟨Q,qs,vf⟩ := nm_tail_seed_relative_l Z hw ty ty' dst next step thy D'D'' ha tr
+  obtain_dep ⟨Q,qs,vf⟩ := fillₛ nm_tail_seed_relative_l via []
   obtain_dep ⟨G,owned⟩ := rp_family_exists_l kp D X X
-  obtain_dep ⟨f,hf,ff,_⟩ := sc_identity_l Z hw tx src theory dx
+  obtain_dep ⟨f,hf,ff,_⟩ := fillₛ sc_identity_l via [tx]
   obtain_dep ⟨c₀,p,C,W,model⟩ := rp_model_exists_l I Z uf.base (fun f hf => ((owned f).mp hf).2)
     ⟨f,(owned f).mpr ⟨hf,ff.mono_target_l (tx D dx)⟩⟩ R
-  obtain_dep ⟨l,el,read⟩ := rs_constant_embedding_l Z hw tx src theory sx dx ps uf owned model
+  obtain_dep ⟨l,el,read⟩ := fillₛ rs_constant_embedding_l via [tx]
   obtain_dep ⟨K,u₀,fn,fr,eu,lift⟩ := rs_copy_embedding_l Z hw tx ty src dst ret theory sx sy dd ps qs uf vf
     (fun _ _ _ aa => ret.member_l I Z hw src dst aa uu) owned owned' model model'
   have wf := wf_of_map_l Z wf' (fn0_of_function_l kp eu.1.1)
@@ -134,13 +134,13 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
       letₛ o := ⟪∅[M]⟫ with empty
       have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
       have gs := sc_function_domain_l (thy.algebra_l I kp ty dst) ((owned' g).mp hg).1 ((owned' g).mp hg).2
-      obtain_dep ⟨v,_,ev,_⟩ := ed_evaluation_l Z hw emb ty ty' D'D'' ha gs
+      obtain_dep ⟨v,_,ev,_⟩ := fillₛ ed_evaluation_l via []
       chaseₛ
     · rintro ⟨f,g,hf,ff,fg,gy⟩
       have fG := (owned f).mpr ⟨hf,ff⟩
       have kg := (fr f g).mpr ⟨fG,fg⟩
       obtain_dep ⟨B,hB,fB⟩ := model.map.projection.2.2 f fG
-      obtain_dep ⟨A,hA,gA⟩ := model'.map.projection.2.2 g (fn.output_mem_of_pairMember kg)
+      chaseₛ [model'.map.projection] at g as ⟨A,hA,gA⟩
       obtain_dep ⟨x,hx,Bx⟩ := bj.1.1.2.2 B hB
       have Ay := (graph A y).mpr ⟨hA,g,gA,gy⟩
       exact ⟨x,(rs x y).mpr ⟨hx,B,(inv B x).mpr Bx,

@@ -28,7 +28,7 @@ theoremₛ Dj_history_d.lift_l {j y b T W d S}
   let u : Dj_lim_node_m I q P := ⟨a, c, A, B, R, g, ac, (legs a g).mpr ⟨aj, ag⟩, src.2⟩
   obtain_dep ⟨r, _, x, _, _, _, xy⟩ := access.lift u y yt
   have ig := (legs r.index r.map).mp r.map_in
-  exact ⟨r.index, r.map, x, ig.1, ig.2, xy⟩
+  balance [ig.1, ig.2]
 
 variable (ext : Extensional M) in
 private set_predicate Dj_copy_onto_d / dj_copy_onto_m (G J z Y i) in M using ext :=
@@ -50,7 +50,7 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
   let o := h.diagram.order.ordinal
   have sd := (dj_copy_check_iff_l Z s h).mp rec.1
   obtain_dep ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
-  obtain ⟨rfl, rfl, rfl⟩ := h.root z d₀ X₀ U₀ d' S' zero root
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   let φ : UnarySchema 4 := ⟨closedₛ dj_copy_onto_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest⟩
   let ρ : Env M 4 := ⟨fun i => [G,J,z,Y].get i, fun _ => Y⟩
   have sat i : φ.denote ρ i ↔ Dj_copy_onto_d G J z Y i := readₛ dj_copy_onto_sat_l Z.1 ..
@@ -63,20 +63,20 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
   rcases js_ordinal_cases_l Z.1 (o.mem hj) with emp | ⟨i, ij, sc⟩ | lim
   · have eq := Z.1.eq_of_same_members z j (fun x => iff_of_false (zero x) (emp x))
     subst j
-    have e := h.diagram.identity z f zf Y T yt
-    chaseₛ [rec.2]
+    haveₛ e := h.diagram.identity via []
+    balance via [rec.2]
   · obtain_dep ⟨p, ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
     obtain_dep ⟨a, A, W, c, R, b, H, P, d, S, A', H', si, ti, _, ⟨e, R', je, sm⟩, copy⟩ :=
       rec.2.2.1 i j p q ip jq sc
     obtain_dep ⟨b', P', _, tj, _, _⟩ := h.measured_l je ((smdl0_iff_l k).mp sm)
-    obtain_dep ⟨g, ig, next⟩ := h.successor i j b H P d S b' H' P' e R' sc ti tj
-    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := h.factor_l Z hz zero yx tr ig zf yt
+    obtain_dep ⟨g, ig, next⟩ := fillₛ h.successor via []
+    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := fillₛ h.factor_l via [ig]
     obtain ⟨eq, ab, fixed⟩ := rec.identify_l Z s h hz zero yx tr inc si ti zu yc ip
       ((sat i).mp (ih i ij) u C p zu yc ip)
     subst C b
     have ah := (h.arrow_function_l zu root ti).output_mem_of_pairMember yc
     exact copy.covers_l Z (h.stages i a H P d S ti).1 ah (s.stages i a A W c R si).1.index
-      (h.low_closed_l Z root ti zu yc closed) fixed next ct
+      (fillₛ h.low_closed_l via [ti]) fixed next ct
   · intro y hy
     obtain_dep ⟨b, H, P, d, S, tj⟩ := h.at_l hj
     obtain_dep ⟨_, _, lh⟩ := (h.stages j b H P d S tj).1.level
@@ -84,7 +84,7 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
     obtain_dep ⟨i, g, v, ij, ig, vy⟩ := h.lift_l Z lim tj (ja_value_trans_l kp lh T th y hy)
     have hi := o.transitive j hj i ij
     obtain_dep ⟨p, ip⟩ := (sd.domain i).mp hi
-    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := h.factor_l Z hz zero yx tr ig zf yt
+    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := fillₛ h.factor_l via [ig]
     obtain_dep ⟨x, xv⟩ := (sat i).mp (ih i ij) u C p zu yc ip v ((h.mem_iff_l ig vy ct).mpr hy)
     obtain_dep ⟨a, A, W, c, R, si⟩ := s.at_l hi
     obtain_dep ⟨a', A', W', c', R', sj⟩ := s.at_l hj
@@ -92,8 +92,8 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
     obtain_dep ⟨t, it⟩ := s.map_l hi hj (.inr ij)
     obtain_dep ⟨_, B₀, src⟩ := s.stages i a A W c R si
     obtain_dep ⟨_, _, _, _, _, dst⟩ := h.measured_l ic sm
-    have m := sd.stages i p c A B₀ R _ _ _ _ ip si.2.2.1 ic src.2 dst.2
-    obtain_dep ⟨w, _, xw⟩ := (s.arrow_function_l it si sj).2.2 x (m.inject.1.input_mem_of_pairMember xv)
+    haveₛ m := sd.stages .. ip si.2.2.1 ic src.2 dst.2
+    chaseₛ [(s.arrow_function_l it si sj)] at x as ⟨w, _, xw⟩
     exact ⟨w, sd.square i j p q t g ip jq it ig x v w y xv xw vy⟩
 
 end Dj_copy_record_d

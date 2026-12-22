@@ -27,7 +27,7 @@ theoremₛ eq_iff_m (φ ψ : OpenFormula σ Δ) :
     class_m T Γ φ = class_m T Γ ψ ↔ Derives T Γ (.iff φ ψ) :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := setoid_m T Γ) h⟩
 
-noncomputable def le_m (a b : Algebra_m T Γ) : Prop :=
+noncomputable defₛ le_m (a b : Algebra_m T Γ) : Prop :=
   Quotient.liftOn₂ a b (fun φ ψ => Derives T Γ (.imp φ ψ)) (by
     intro φ ψ χ θ h k
     apply propext
@@ -35,7 +35,7 @@ noncomputable def le_m (a b : Algebra_m T Γ) : Prop :=
     change Derives T Γ (.iff ψ θ) at k
     constructor <;> intro h₁ <;> derive_prop)
 
-noncomputable def meet_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
+noncomputable defₛ meet_m (a b) : Algebra_m T Γ :=
   Quotient.liftOn₂ a b (fun φ ψ => class_m T Γ (.conj φ ψ)) (by
     intro φ ψ χ θ h k
     apply Quotient.sound
@@ -44,7 +44,7 @@ noncomputable def meet_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
     change Derives T Γ (.iff (.conj φ ψ) (.conj χ θ))
     derive_prop)
 
-noncomputable def imp_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
+noncomputable defₛ imp_m (a b) : Algebra_m T Γ :=
   Quotient.liftOn₂ a b (fun φ ψ => class_m T Γ (.imp φ ψ)) (by
     intro φ ψ χ θ h k
     apply Quotient.sound
@@ -123,7 +123,7 @@ theoremₛ nontrivial_iff_m :
 noncomputable def completion_m : CB_alg (BA_alg.Cut_l (algebra_m T Γ)) := BA_alg.Cut_l.algebra_l
 
 /-- 扩张理论的可证公式在原林登鲍姆代数中给出滤子。 -/
-noncomputable def theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Filter_l (algebra_m T Γ) where
+noncomputable defₛ theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Filter_l (algebra_m T Γ) where
   mem a := Quotient.liftOn a (fun φ => Derives U Γ φ) (by
     intro φ ψ k
     have k₁ := Derives.theory_weaken h (show Derives T Γ (.iff φ ψ) from k)
@@ -144,7 +144,7 @@ noncomputable def theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Fil
     intro φ ψ hp hq
     exact Derives.conj_intro hp hq
 
-theoremₛ theory_filter_proper_m (U : Theory σ) (h : Theory.Extends U T) :
+theoremₛ theory_filter_proper_m (U h) :
     (theory_filter_m T Γ U h).Proper_l ↔ ¬ Derives U Γ .falsum := Iff.rfl
 
 /-- 超滤性精确对应扩张理论的一致性和逐公式完备性。 -/

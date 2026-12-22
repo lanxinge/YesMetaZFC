@@ -15,7 +15,7 @@ theoremₛ co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → 
     (src : Smem_d I c X R) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
     (qp : Rd_entry_d q p f) (code : Rt_tuple_d v p) (cert : Co_c1_cert0_d kp v) :
     ∃ w : Fin 29 → M.Domain, Rt_tuple_d w q ∧ (∀ i, Rd_entry_d (w i) (v i) f) ∧ Co_c1_cert0_d kp w := by
-  obtain_dep ⟨w,decoded,images⟩ := map.tuple_preimage_l Z hw trX trK src dst qp code
+  obtain_dep ⟨w,decoded,images⟩ := fillₛ map.tuple_preimage_l via []
   let ρ : Env M 29 := ⟨w,fun _ => w 0⟩
   let η : Env M 29 := ⟨v,fun _ => v 0⟩
   let e : Fin 29 → Term 29 := fun i => .bound i
@@ -51,9 +51,9 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
       (∃ (aX : M.mem (w 18) X) (nX : M.mem (w 19) X),
         Ns_ideal_d (M := rt_model_l X ⟨⟨w 18,aX⟩⟩) ⟨w 18,aX⟩ ⟨w 19,nX⟩) ∧
       (∀ x, M.mem x (v 28) → Rd_entry_d x x f) := by
-  have trK := ZF.h_transitive_l I Z layer
-  obtain_dep ⟨w,decoded,images,pulled⟩ := co_c1_cert0_pull_l Z hw trX trK src dst map qp code cert
-  obtain_dep ⟨sup,agrees,smallCount⟩ := co_countable_transitive_preimage_l Z hw trX trK src dst map wX (images 28) fixed hK inj
+  haveₛ trK := ZF.h_transitive_l via []
+  obtain_dep ⟨w,decoded,images,pulled⟩ := fillₛ co_c1_cert0_pull_l via []
+  obtain_dep ⟨sup,agrees,smallCount⟩ := fillₛ co_countable_transitive_preimage_l via [images 28]
   have pins : ∀ i : Fin 9, co_fixed_slots_l w i = co_fixed_slots_l v i := by
     let k : Fin 9 → Fin 29 := fun i => ([1,17,2,3,8,25,9,10,26] : List (Fin 29)).get i
     intro i
@@ -83,11 +83,11 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
   obtain_dep ⟨localNS,trace⟩ := fillₛ co_hchi_ns_collapse_l via [images 18, images 19, images 21, images 24]
   change Il_input_successors_d Z (w 1) (w 4) (w 6) (w 7) (w 8) (w 9) (w 10) (w 11) at steps
   refine_pack ⟨w,decoded,images,pulled,pins,sup,smallCount,wω ▸ diag,linear,?_,limits,?_⟩
-  · exact wJ ▸ wk ▸ wz ▸ wω ▸ steps
+  · balance [wJ]
   obtain_dep ⟨trY,endModel⟩ := (co_member0_iff_l kp).mp target
   have endMap := diag.elementary (w 8) (w 18) (w 23) c₀ A R₀ (w 20) (w 21) (w 22)
     (it_map0_iff_l.mp j) zc₀ lastRow root endModel.1
   exact_pack ⟨trY,endModel,wz ▸ it_map0_iff_l.mp j,wk ▸ ka,wJ ▸ jI,wa ▸ ab,wω ▸ endMap,trace,
-    ⟨map.1.1.input_mem_of_pairMember (images 18),map.1.1.input_mem_of_pairMember (images 19),localNS⟩,agrees⟩
+    ⟨by chaseₛ,by chaseₛ,localNS⟩,agrees⟩
 
 end YesMetaZFC.SetTheory.Pmax

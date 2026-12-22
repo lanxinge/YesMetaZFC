@@ -14,7 +14,7 @@ open _root_.YesMetaZFC.Automation.ObjectHorn
 open _root_.YesMetaZFC.Automation.ObjectCodeProjection
 set_option autoImplicit false
 
-noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+noncomputable defₛ encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate axioms free formula) : Nat :=
   let result : Nat × List Nat := match proof with
@@ -29,9 +29,9 @@ noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder
         encode codec premise])
   nodeValue result.1 (free.length :: treeValue (SyntaxEncode.formula formula) :: result.2)
 
-@[simp] theoremₛ encode_free {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
-    (proof : ProofCertificate axioms free formula) : field (encode codec proof) 0 = free.length := by
+@[simp] theoremₛ encode_free ..
+    (codec)
+    (proof) : field (encode codec proof) 0 = free.length := by
   cases proof <;> simp [encode]
 
 @[simp] theoremₛ encode_formula ..
@@ -52,7 +52,7 @@ theoremₛ encode_substitution_source {T : SetTheory} {axioms : AxiomPresentatio
     field (encode codec (.free_substitution subst proof)) 2 = source.length := by
   simp [encode]
 
-noncomputable def readHeader (free : SetContext) (code : Nat) : Option (SetOpenFormula free) := do
+noncomputable defₛ readHeader (free) (code : Nat) : Option (SetOpenFormula free) := do
   if field code 0 = free.length then
     SyntaxDecode.formula [] free (← decodeTree (field code 1))
   else none
@@ -62,19 +62,19 @@ noncomputable def readHeader (free : SetContext) (code : Nat) : Option (SetOpenF
     (proof) : readHeader free (encode codec proof) = some formula := by
   simp [readHeader]
 
-noncomputable def formulaEqual {free : SetContext} (left right : SetOpenFormula free) : Bool :=
+noncomputable defₛ formulaEqual {free} (left right : SetOpenFormula free) : Bool :=
   match SyntaxDecode.formulaEq left right with
   | isTrue _ => true
   | isFalse _ => false
 
-@[simp] theoremₛ formulaEqual_eq_true {free} (left right : SetOpenFormula free) :
+@[simp] theoremₛ formulaEqual_eq_true .. (left right) :
     formulaEqual left right = true ↔ left = right := by
   unfold formulaEqual
   cases SyntaxDecode.formulaEq left right <;> simp_all
 
 /-- 所有六种核规则的非递归局部检查；子证明只读头部。 -/
-noncomputable def localRun {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
-    (code : Nat) : Option Bool := do
+noncomputable defₛ localRun {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
+    (code) : Option Bool := do
   let free := List.replicate (field code 0) SetSort.set
   let conclusion ← readHeader free code
   match tag code with
@@ -104,8 +104,7 @@ noncomputable def localRun {T : SetTheory} {axioms : AxiomPresentation T} (decod
     return formulaEqual (premise.substituteFree (SyntaxDecode.substitution args)) conclusion
   | _ => none
 
-noncomputable def localCheck {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
-    (code : Nat) : Bool := (localRun decoder code).getD false
+noncomputable defₛ localCheck .. (decoder code) : Bool := (localRun decoder code).getD false
 
 /-- 编码始终保留原推导的完整局部连接。 -/
 theoremₛ localCheck_encode {T} {axioms} {decoder}

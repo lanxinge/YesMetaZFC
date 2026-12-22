@@ -59,7 +59,7 @@ theoremₛ cl_ind_schedule_club_l {ω Ω C f} (hw : M.IsOmega ω) (wΩ : M.mem �
     refine (spec a).trans (and_congr_right fun aΩ => ⟨?_,?_⟩)
     · rintro ⟨la,h⟩
       have co x (xa : M.mem x a) : ∃ y, M.mem y a ∧ M.mem x y ∧ M.mem y C := by
-        obtain_dep ⟨y,_,xy⟩ := fn.2.1 x (lim.1.transitive a aΩ x xa)
+        chaseₛ [fn, (lim.1.transitive a aΩ x xa)] at x as ⟨y,_,xy⟩
         exact ⟨y,h x y xa xy,(read x y xy).2.1,(read x y xy).1⟩
       obtain_dep ⟨x,xa⟩ := la.2.1
       exact ⟨(co x xa).imp fun y h => ⟨h.1,h.2.2⟩,co⟩

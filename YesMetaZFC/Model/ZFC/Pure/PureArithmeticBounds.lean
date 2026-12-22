@@ -48,7 +48,7 @@ theoremₛ le_trans (hℳ) {point middle upper}
     (hFirst : Le point middle) (hSecond : Le middle upper) : Le point upper := by
   rcases hFirst with rfl | hLess
   · exact hSecond
-  · exact Or.inr (lt_le hℳ hUpper hLess hSecond)
+  · balance [Or.inr, lt_le]
 
 theoremₛ le_iff_succ (hℳ) (point upper : Carrier ℳ) :
     Le point upper ↔ membership ℳ point (succ hℳ upper) := by

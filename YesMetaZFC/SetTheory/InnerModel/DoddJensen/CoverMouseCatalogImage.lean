@@ -42,7 +42,7 @@ variable (l : M₀.Models KP)
 local_alias "e" => (Subtype.val : M₀.Domain → M.Domain)
 include Z tr l
 
-theoremₛ Dj_catalog_code_d.image_l {o a T V K p C : M₀.Domain}
+theoremₛ Dj_catalog_code_d.image_l {o a T V K p C}
     (hw : M.IsOmega o.val) (col : Fn0_d o.val a.val K.val)
     (h : Dj_catalog_code_d (M := M₀) o a T V K p C) :
     Dj_catalog_d o.val a.val T.val V.val K.val p.val C.val := by
@@ -56,7 +56,7 @@ theoremₛ Dj_catalog_code_d.image_l {o a T V K p C : M₀.Domain}
   exact ⟨W.val,wa,L.val,la,H.val,ha,n.val,na,s.val,sa,q.val,qa,r.val,ra,v.val,va,
     rt_triple_image_l tr ne t,rt_triple_image_l tr ne u,pr,P.val,ops,b₀.span_l Z hw ops col⟩
 
-theoremₛ Dj_omega_column_d.image_l {o d X U a Y V N : M₀.Domain}
+theoremₛ Dj_omega_column_d.image_l {o d X U a Y V N}
     (h : Dj_omega_column_d l o d X U a Y V N) :
     Dj_omega_column_d k o.val d.val X.val U.val a.val Y.val V.val N.val := by
   have ei : Function.Injective e := fun _ _ he => Subtype.ext he
@@ -67,7 +67,7 @@ theoremₛ Dj_omega_column_d.image_l {o d X U a Y V N : M₀.Domain}
   obtain_dep ⟨z,za,iz,T,W,run⟩ := h.2.2 j iw
   exact ⟨z.val,za,(rt_entry_l tr ne Z.1 j z N).mp iz,T.val,W.val,run.image_l l k e ei full⟩
 
-theoremₛ Dj_enum_seq_d.image_l {o N C c : M₀.Domain} (h : Dj_enum_seq_d (M := M₀) o N C c) :
+theoremₛ Dj_enum_seq_d.image_l {o N C c} (h : Dj_enum_seq_d (M := M₀) o N C c) :
     Dj_enum_seq_d o.val N.val C.val c.val := by
   intro i iw
   let j : M₀.Domain := ⟨i,tr o.val o.property i iw⟩
@@ -75,7 +75,7 @@ theoremₛ Dj_enum_seq_d.image_l {o N C c : M₀.Domain} (h : Dj_enum_seq_d (M :
   refine ⟨z.val,x.val,f.val,(rt_entry_l tr ne Z.1 j z N).mp jz,(rt_entry_l tr ne Z.1 j x c).mp jx,?_⟩
   transferₛ from hf via tr using [l,k,dj_trace_enum_delta_l]
 
-theoremₛ Dj_projected_seq_d.image_l {o t n c : M₀.Domain} (hw : M.IsOmega o.val)
+theoremₛ Dj_projected_seq_d.image_l {o t n c} (hw)
     (h : Dj_projected_seq_d l o t n c) :
     ∃ d X U b A J N p C, Dj_mouse_at_d k t.val n.val d X U ∧ Dj_omega_column_d k o.val d X U b A J N ∧
       M.mem p A ∧ Dj_catalog_d o.val b A J N p C ∧ Dj_enum_seq_d o.val N C c.val := by

@@ -95,7 +95,7 @@ theoremₛ dj_real_sigma_emb_l (Z) {U a X D R c G p C T Y F V A j}
     (graph : ∀ x y, Rd_entry_d x y j → Dj_real_const_d D p F x y) :
     Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨y, hy, _⟩ := hj.1.2.2 D hD
+  chaseₛ [hj] at D as ⟨y, hy, _⟩
   obtain_dep ⟨c₀, R₀, s₀⟩ := spred_exists_l I Z ⟨D, hD⟩ (fun x hx => (cut.1 x hx).1)
   obtain_dep ⟨c₁, R₁, s₁⟩ := spred_exists_l I Z ⟨y, hy⟩ (fun x hx => ((pred x).mp hx).1)
   exact ⟨c₀, R₀, c₁, R₁, s₀, s₁, hj, fun φ hc dφ ρ η rp =>

@@ -12,9 +12,9 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 对同一输入的两个 Σ₁ 输出作实际 Kuratowski 配对。 -/
-noncomputable def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
+noncomputable defₛ S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 3) (.conj
         (φ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 6) (.bound 3) (.bound 1))
         (.conj (ψ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 6) (.bound 2) .newest)
@@ -22,7 +22,7 @@ noncomputable def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (φ.matrix.delta0.bind_l _) (.conj (ψ.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))) }
 
-theoremₛ S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
+theoremₛ S1_binary.pair_sat_l (hKP : M.Models KP) .. (φ ψ) (ρ : Env M n) (x p : M.Domain) :
     (φ.pair ψ).schema.denote ρ x p ↔ ∃ a b, φ.schema.denote ρ x a ∧ ψ.schema.denote ρ x b ∧ KPair_d M p a b := by
   rw [S1_binary.sat_l]
   simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.pair, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -34,15 +34,15 @@ theoremₛ S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (�
   · rintro ⟨_, a, _, b, _, w, _, v, _, hw, hv, hp⟩
     exact ⟨a, b, (φ.sat_l ρ x a).mpr ⟨w, hw⟩, (ψ.sat_l ρ x b).mpr ⟨v, hv⟩, hp⟩
   · rintro ⟨a, b, ha, hb, hp⟩
-    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x a).mp ha
-    obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ x b).mp hb
+    obtainₛ w from (φ.sat_l ρ x a).mp ha
+    obtainₛ v from (ψ.sat_l ρ x b).mp hb
     obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, b, w, v]
     exact_pack ⟨T, a, (ht a (by simp)).2, b, (ht b (by simp)).2,
       w, (ht w (by simp)).2, v, (ht v (by simp)).2, hw, hv, hp⟩
 
-noncomputable def S1_binary.comp {n} (φ ψ : S1_binary n) : S1_binary n where
+noncomputable defₛ S1_binary.comp .. (φ ψ) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 5) (.bound 2) (.bound 1))
         (ψ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 2) (.bound 4) .newest))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _
@@ -58,15 +58,15 @@ theoremₛ S1_binary.comp_sat_l (hKP) .. (φ ψ ρ) (x y : M.Domain) :
   · rintro ⟨_, z, _, w, _, v, _, hw, hv⟩
     exact ⟨z, (φ.sat_l ρ x z).mpr ⟨w, hw⟩, (ψ.sat_l ρ z y).mpr ⟨v, hv⟩⟩
   · rintro ⟨z, hz, hy⟩
-    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x z).mp hz
-    obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ z y).mp hy
+    obtainₛ w from (φ.sat_l ρ x z).mp hz
+    obtainₛ v from (ψ.sat_l ρ z y).mp hy
     letₛ T := ⟪({z, w} as P) ∪ {v}⟫ with ht
     exact_pack ⟨T, z, (ht z).mpr (Or.inl ((hP z).mpr (Or.inl rfl))), w,
       (ht w).mpr (Or.inl ((hP w).mpr (Or.inr rfl))), v, (ht v).mpr (Or.inr rfl), hw, hv⟩
 
-noncomputable def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
+noncomputable defₛ S1_binary.image .. (φ) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj
+    code := closedₛ .conj
       (Formula.forallMem (.bound 2) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2)
         (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 2) (.bound 1) .newest))))
       (Formula.forallMem (.bound 1) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 2)
@@ -95,7 +95,7 @@ theoremₛ S1_binary.image_sat_l (hKP) .. (φ ρ) (X Y : M.Domain)
       obtain_dep ⟨z, hz, w, _, hw⟩ := ht x hx
       exact (hu x hx z y ((φ.sat_l ρ x z).mpr ⟨w, hw⟩) hxy) ▸ hz
   · intro hy
-    obtain_dep ⟨T, hT⟩ := KP.s1_collection_l hKP φ ρ X ht
+    obtainₛ T from KP.s1_collection_l hKP φ ρ X ht
     refine ⟨T, fun x hx => ?_, fun y hyY => ?_⟩
     · obtain_dep ⟨y, _, w, hwT, hw⟩ := hT x hx
       exact ⟨y, (hy y).mpr ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩, w, hwT, hw⟩
@@ -108,7 +108,7 @@ theoremₛ S1_binary.image_sat_l (hKP) .. (φ ρ) (X Y : M.Domain)
 /-- 互补 Σ₁ 条件的精确分离图；单个证书同时界住所有成员的正反见证。 -/
 noncomputable def S1_binary.separate {n} (φ ψ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (Formula.subset (.bound 1) (.bound 2)) (Formula.forallMem (.bound 2)
+    code := closedₛ .conj (Formula.subset (.bound 1) (.bound 2)) (Formula.forallMem (.bound 2)
       (.disj (.conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 1)
         (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))
         (.conj (.neg (.mem .newest (.bound 2))) (Formula.existsMem (.bound 1)
@@ -145,9 +145,9 @@ theoremₛ S1_binary.separate_sat_l (hKP) .. (φ ψ : Delta0BinarySchema n) (ρ 
       intro x hx
       classical
       by_cases hp : ∃ w, φ.toBinarySchema.denote ρ x w
-      · exact hp.imp (fun w hw => (hθ x w).mpr (Or.inl hw))
+      · balance [hp.imp]
       · have hn : ∃ w, ψ.toBinarySchema.denote ρ x w := Classical.not_not.mp (fun hn => hp ((hc x hx).mpr hn))
-        exact hn.imp (fun w hw => (hθ x w).mpr (Or.inr hw)))
+        balance [hn.imp])
     refine ⟨T, fun x hx => ((hy x).mp hx).1, fun x hx => ?_⟩
     obtain_dep ⟨w, hw, h⟩ := ht x hx
     rcases (hθ x w).mp h with h | h

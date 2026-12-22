@@ -17,20 +17,18 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ep_source_d.fiber_branch_l {ω κ K X R L F H f}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (branches : Sc_branch_d ω X)
+    (source : Ep_source_d I ω κ K X R) (branches : Sc_branch_d ω X)
     (hL : M.mem L X) (hF : M.mem F X) (hH : M.mem H X) (fiber : Es_fiber_d I ω L F H f) :
     ∃ g, M.mem g X ∧ Es_fiber_d I ω L F H g := by
   obtain_dep ⟨J, hJ, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   obtain_dep ⟨P, hP, hp⟩ := (source.algebra_l (ZF.modelsKP hZF)).envelope_l hH
   obtain_dep ⟨Q, hQ, hq⟩ := (source.algebra_l (ZF.modelsKP hZF)).envelope_l hF
-  obtain_dep ⟨c, hc⟩ := source.code
+  obtainₛ c from source.code
   let ρ : Env M 7 := ⟨Fin.cases ω (Fin.cases J (Fin.cases L (Fin.cases H
     (Fin.cases F (Fin.cases P (fun _ => Q)))))), fun _ => ω⟩
-  let φ : UnarySchema 7 := { code := closedₛ Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
-    (.imp (fn0_m (.bound 1) (.bound 5) .newest) (.imp (Formula.subset .newest (.bound 2))
-      (Formula.existsMem (.bound 8) (Formula.existsMem (.bound 10) (.conj
-        (rd_entry0_m (.bound 3) (.bound 1) (.bound 8)) (.conj
-          (rd_entry0_m (.bound 2) .newest (.bound 9)) (.mem (.bound 1) .newest)))))))) }
+  let φ : UnarySchema 7 := { code := closedₛ set! (x y z B v w a b) ⟪∀ r ∈ y, ∀ s ∈ z,
+    ⌜fn0_m⌝ₚ(r, B, s) → s ⊆ x → ∃ t ∈ a, ∃ c ∈ b, ⌜rd_entry0_m⌝ₚ(r, t, v) ∧ ⌜rd_entry0_m⌝ₚ(s, c, w) ∧
+    t ∈ c⟫ }
   have read s : φ.denote ρ s ↔ ∀ n, M.mem n ω → ∀ a, M.mem a J → Fn0_d n L a → M.MemberSubset a s →
       ∃ A, M.mem A P ∧ ∃ U, M.mem U Q ∧ Rd_entry_d n A H ∧ Rd_entry_d a U F ∧ M.mem A U := by
     simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
@@ -41,8 +39,7 @@ theoremₛ Ep_source_d.fiber_branch_l {ω κ K X R L F H f}
       simp only [schema_read, φ]
       exact .forallMem _ (.forallMem _ (.imp (fn0_delta_l ..) (.imp (.atom ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _)))))))))
-    ρ (Fin.cases source.omega_mem (Fin.cases hJ (Fin.cases hL (Fin.cases hH
-      (Fin.cases hF (Fin.cases hP (fun _ => hQ))))))) hJ
+    ρ (by rowₛ [source.omega_mem]) hJ
   have tree : Tree_d J T := ⟨fun s hs => ((ts s).mp hs).1, fun s hs t ht sub =>
     (ts t).mpr ⟨ht, (read t).mpr fun n hn a ha fn has =>
       (read s).mp ((ts s).mp hs).2 n hn a ha fn (fun p hp => sub p (has p hp))⟩⟩
@@ -54,7 +51,7 @@ theoremₛ Ep_source_d.fiber_branch_l {ω κ K X R L F H f}
     have eq : b = a := ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) hb) fn.1).mpr hbf).eq hZF.1
       ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) ha) fn.1).mpr (fun p hp => sub p (has p hp)))
     exact_pack ⟨A, (hp n A hnA).2, U, (hq b U hbU).2, hnA, eq ▸ hbU, hAU⟩
-  obtain_dep ⟨g, hg, gf, gb⟩ := source.tree_branch_l hZF branches hL hT seq tree fn branch
+  obtain_dep ⟨g, hg, gf, gb⟩ := fillₛ source.tree_branch_l via []
   refine ⟨g, hg, by balance [fn0_of_function_l] , fun n hn => ?_⟩
   obtain_dep ⟨a, af, ag, _⟩ := ds_prefix_l I hZF source.omega gf hn
   have ha := (seq a).mpr ⟨n, hn, af⟩
@@ -161,7 +158,7 @@ theoremₛ ex_owned_fiber_l (hZF : M.Models ZF) {ω X κ L F H f}
   have image := (es_fiber_relative_l (ZF.modelsKP hZF) ht hn
     ((ρ.push ⟨H, hH⟩).push ⟨f, hf⟩) (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest).mpr fiber
   simp only [ex_countable_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_exists_iff] at countable
-  obtain_dep ⟨g, hg⟩ := countable ⟨H, hH⟩ ⟨f, hf⟩ bound image
+  obtainₛ g from fillₛ countable .. bound image
   exact ⟨g.val, g.property, (ef_fiber_relative_l hZF.1 ht hn
     (((ρ.push ⟨H, hH⟩).push ⟨f, hf⟩).push g) (.bound 6) (.bound 5) (.bound 2) .newest).mp hg⟩
 
@@ -174,7 +171,7 @@ theoremₛ Ep_source_d.internal_fiber_l (hZF) {ω μ K X R κ L F H f}
         Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4) (ex_countable_m (.bound 3) (.bound 2) (.bound 1) .newest))
     (hH levels fiber) :
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
-  obtain_dep ⟨v, hv, vf⟩ := source.fiber_branch_l hZF branches hL hF hH fiber
+  obtain_dep ⟨v, hv, vf⟩ := fillₛ source.fiber_branch_l via []
   balance [ex_owned_fiber_l, source.transitive, source.algebra_l, ZF.modelsKP]
 
 theoremₛ It_local_d.fiber_l (hZF) ..
@@ -226,11 +223,11 @@ private theoremₛ ex_maximal_up_l {δ X} (rank : V_d I δ X) (limit : M.IsLimit
     obtain_dep ⟨C, hC, ca, cb⟩ := h.1.2.2.2 ⟨A, ht U.val U.property A hA⟩ ⟨B, ht U.val U.property B hB⟩ hA hB
     exact ⟨C.val, hC, (sub _ _).mp ca, (sub _ _).mp cb⟩
   · intro A hA
-    obtain_dep ⟨x, hx⟩ := h.2.1 ⟨A, ht U.val U.property A hA⟩ hA
+    obtainₛ x from h.2.1 ⟨A, ht U.val U.property A hA⟩ hA
     exact ⟨x.val, hx⟩
   · intro G filter proper ug
     obtain_dep ⟨P, power⟩ := v_power_exists_l I hKP rank D.property
-    have hG := v_subset_mem_l I rank (v_power_mem_l I rank limit D.property power)
+    have hG := v_subset_mem_l I rank (fillₛ v_power_mem_l via [D.property])
       (fun A hA => (power A).mpr (filter.1 A hA))
     let g : N.Domain := ⟨G, hG⟩
     have fg : IsFilter_d D g := by
@@ -240,7 +237,7 @@ private theoremₛ ex_maximal_up_l {δ X} (rank : V_d I δ X) (limit : M.IsLimit
       obtain_dep ⟨C, hC, ca, cb⟩ := filter.2.2.2 A.val B.val hA hB
       exact ⟨⟨C, ht G hG C hC⟩, hC, (sub _ A).mpr ca, (sub _ B).mpr cb⟩
     have pg : Proper_d g := fun A hA => by
-      obtain_dep ⟨x, hx⟩ := proper A.val hA
+      obtainₛ x from proper A.val hA
       exact ⟨⟨x, ht A.val A.property x hx⟩, hx⟩
     exact (sub g U).mp (h.2.2 g fg pg ((sub U g).mpr ug))
 
@@ -400,8 +397,8 @@ theoremₛ It_local_d.rank_absolute_l {ω κ X R δ L F}
     intro H f levels fiber
     obtain_dep ⟨B, range⟩ := rd_fun_exists_l hKP .range H H H
     obtain_dep ⟨P, power⟩ := v_power_exists_l I hKP rank hG
-    have hB := v_subset_mem_l I rank (v_power_mem_l I rank limit hG power) (fun A hA => (power A).mpr (fun s hs => by
-      obtain_dep ⟨n, hn⟩ := (range A).mp hA
+    have hB := v_subset_mem_l I rank (fillₛ v_power_mem_l via []) (fun A hA => (power A).mpr (fun s hs => by
+      obtainₛ n from (range A).mp hA
       obtain_dep ⟨_, fn⟩ := levels.1
       balance [bounded, (fn.bound_l hn).1, levels.2]))
     obtain_dep ⟨_, fh⟩ := levels.1
@@ -448,7 +445,7 @@ private theoremₛ ei_maximal_l {δ X} (hX : V_d I δ X)
     let c : N.Domain := ⟨C, ht U.val U.property C hC⟩
     exact ⟨c, hC, (sub c A).mp ca, (sub c B).mp cb⟩
   · intro A hA
-    obtain_dep ⟨x, hx⟩ := maximal.2.1 A.val hA
+    obtainₛ x from maximal.2.1 A.val hA
     exact ⟨⟨x, ht A.val A.property x hx⟩, hx⟩
   · intro G filter proper ug
     have full : IsFilter_d D.val G.val := by
@@ -463,12 +460,12 @@ private theoremₛ ei_maximal_l {δ X} (hX : V_d I δ X)
         obtain_dep ⟨C, hC, ca, cb⟩ := filter.2.2.2 a b hA hB
         exact ⟨C.val, hC, (sub C a).mpr ca, (sub C b).mpr cb⟩
     have proper' : Proper_d G.val := fun A hA => by
-      obtain_dep ⟨x, hx⟩ := proper ⟨A, ht G.val G.property A hA⟩ hA
+      obtainₛ x from proper ⟨A, ht G.val G.property A hA⟩ hA
       exact ⟨x.val, hx⟩
     exact (sub G U).mp (maximal.2.2 G.val full proper' ((sub U G).mpr ug))
 
 /-- 源内实际参数的原短扩展器具有所属模型内部的全部短扩展器性质。 -/
-theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
+theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d I ω κ L F)
     (hX) (hδ : M.IsLimitOrdinal δ) (hL : M.mem L X) (hF : M.mem F X) (code : ∃ c, Smem_d I c X R) : It_local_d I ω X R κ L F := by
   apply (it_local_mem_l I code).mpr
   have ht := v_transitive_l I hX
@@ -552,7 +549,7 @@ theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.
           have hx := (rd_entry_transitive_l ht f.property hfx).2
           have hy := (rd_entry_transitive_l ht hsX hiy).2
           exact reg ⟨s, hsX⟩ hs ⟨x, hx⟩ ⟨y, hy⟩ ((entry ..).mpr hfx) ((entry ..).mpr hiy))
-      have bw := rd_entry_transitive_l ht hF hbW
+      haveₛ bw := rd_entry_transitive_l via []
       let m' : N.Domain := ⟨m, ht ω hω m hm⟩
       let b' : N.Domain := ⟨b, bw.1⟩
       let W' : N.Domain := ⟨W, bw.2⟩
@@ -581,7 +578,7 @@ theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.
       have na := rd_entry_transitive_l ht H.property hn
       exact (fn ..).mp (all ⟨n, na.1⟩ ⟨A, na.2⟩ ((entry ..).mpr hn) ⟨s, ht A na.2 s hs⟩ hs)
     have fiber := (es_fiber_relative_l (ZF.modelsKP hZF) ht nx _ _ _ _ _ _).mp fiber
-    obtain_dep ⟨g, hg⟩ := h.countable H.val f.val levels' fiber
+    obtainₛ g from h.countable H.val f.val levels' fiber
     exact ⟨⟨g, owned hω hκ hg.1⟩, by balance [Iff.mpr, ef_fiber_relative_l, hZF.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -602,12 +599,12 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
     (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hAY : M.mem A Y) (heX : M.mem e X) (heY : M.mem e Y)
     (inj : M.IsSetInjectionFromTo I e A κ) (hT : M.mem T X) (sub : M.MemberSubset T A) : M.mem T Y := by
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   obtain_dep ⟨P, hP, ps⟩ := source.square_l hZF source.cardinal_mem
   let ρ : Env M 3 := ⟨Fin.cases T (Fin.cases κ (fun _ => e)), fun _ => κ⟩
-  let φ : UnarySchema 3 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-    (.conj (rd_entry0_m (.bound 1) .newest (.bound 5)) (kpair0_m (.bound 2) .newest .newest))) }
+  let φ : UnarySchema 3 := { code := closedₛ set! (p y z R) ⟪∃ x ∈ y, ∃ w ∈ z,
+    ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ⌜kpair0_m⌝ₚ(p, w, w)⟫ }
   have read p : φ.denote ρ p ↔ ∃ a, M.mem a T ∧ ∃ x, M.mem x κ ∧ Rd_entry_d a x e ∧ KPair_d M p x x := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
@@ -622,12 +619,12 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
     · rintro ⟨p, pair, hp⟩
       chaseₛ
     · rintro ⟨a, ha, hax⟩
-      obtain_dep ⟨p, hp⟩ := (I).total x x
+      obtainₛ p from (I).total x x
       have hx := inj.1.output_mem_of_pairMember hax
       exact ⟨p, hp, (qs p).mpr ⟨(ps p).mpr ⟨x, hx, x, hx, hp⟩, (read p).mpr ⟨a, ha, x, hx, hax, hp⟩⟩⟩
   let η : Env M 3 := ⟨Fin.cases κ (Fin.cases e (fun _ => Q)), fun _ => κ⟩
   let ψ : UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) (rd_entry0_m .newest .newest (.bound 4))) }
+    code := closedₛ set! (x y z u) ⟪∃ v ∈ y, ⌜rd_entry0_m⌝ₚ(x, v, z) ∧ ⌜rd_entry0_m⌝ₚ(v, v, u)⟫ }
   have decode a : ψ.denote η a ↔ ∃ x, M.mem x κ ∧ Rd_entry_d a x e ∧ Rd_entry_d x x Q := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨B, hB, bs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory ψ
@@ -640,7 +637,7 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
     constructor
     · rintro ⟨_, x, _, hax, hx⟩
       obtain_dep ⟨b, hb, hbx⟩ := (entry x).mp hx
-      exact inj.2 b a x hbx hax ▸ hb
+      balance [inj.2]
     · intro ha
       chaseₛ)
   exact eq ▸ hB
@@ -649,12 +646,11 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
 theoremₛ Ea_subset_d.levels_l {ω κ K X R K' Y S H}
     (subsets source target) (inside : M.MemberSubset Y X) (hκ : M.IsOrdinal κ)
     (hH : M.mem H X) (levels : Ef_levels_d ω κ H) : M.mem H Y := by
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   obtain_dep ⟨P, hP, bound⟩ := (source.algebra_l (ZF.modelsKP hZF)).envelope_l hH
   let ρ : Env M 3 := ⟨Fin.cases ω (Fin.cases P (fun _ => H)), fun _ => ω⟩
-  let φ : UnarySchema 3 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-    (.conj (rd_entry0_m (.bound 1) .newest (.bound 5)) (.mem (.bound 2) .newest))) }
+  let φ : UnarySchema 3 := { code := closedₛ set! (u v z R) ⟪∃ x ∈ v, ∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ u ∈ y⟫ }
   have read s : φ.denote ρ s ↔ ∃ n, M.mem n ω ∧ ∃ A, M.mem A P ∧ Rd_entry_d n A H ∧ M.mem s A := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
@@ -668,7 +664,7 @@ theoremₛ Ea_subset_d.levels_l {ω κ K X R K' Y S H}
     (fun s hs => ((ts s).mp hs).1)
   obtain ⟨P₀, fn⟩ := levels.1
   let η : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let ψ : BinarySchema 1 := { code := closedₛ fn0_m (.bound 1) (.bound 2) .newest }
+  let ψ : BinarySchema 1 := { code := closedₛ set! (F A B) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫ }
   have decode n s : ψ.denote η n s ↔ Fn0_d n κ s := readₛ fn0_sat_l hZF.1 ..
   obtain_dep ⟨G, _, hG, _, gf, gs⟩ := sc_separation_function_l hZF target.omega target.transitive hd target.theory ψ
     (by
@@ -687,22 +683,22 @@ theoremₛ Ea_subset_d.levels_l {ω κ K X R K' Y S H}
       obtain_dep ⟨m, _, C, _, hmC, hsC⟩ := (read s).mp ((ts s).mp hs).2
       have eq := (levels.2 m C hmC s hsC).domain_eq_l hZF.1 fs
       subst m
-      exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 n C A hmC hnA ▸ hsC
+      chaseₛ
   have eq : H = G := (fn0_function_l (ZF.modelsKP hZF) fn).1.1.eq_of_pairMember_iff hZF.1
     (fn0_function_l (ZF.modelsKP hZF) gf).1.1 (fun n A => ⟨fun hnA => by
-      obtain_dep ⟨B, _, hnB⟩ := gf.2.1 n (fn.bound_l hnA).1
-      exact (row n A B hnA hnB).symm ▸ hnB, fun hnA => by
+      chaseₛ [gf] at n as ⟨B, _, hnB⟩
+      balance [row] , fun hnA => by
       chaseₛ⟩)
   exact eq.symm ▸ hG
 
 /-- 较小所属模型的局部短扩展器，决定较大施加源中已有层族的共同纤维。 -/
 theoremₛ It_local_d.source_fiber_l {ω κ K X R K' Y S L F H f}
-    (source) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+    (source) (owner : Ep_source_d I ω κ K' Y S)
     (inside) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y S κ L F)
     (hH levels) (fiber : Es_fiber_d I ω L F H f) :
     ∃ g, M.mem g Y ∧ Ef_fiber_d ω κ H g := by
   balance [loc.fiber_l, agree.subset_l.levels_l,
-    (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1]
+    (fillₛ loc.ordinals_l .. owner.transitive owner.code).1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

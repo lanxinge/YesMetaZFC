@@ -31,7 +31,7 @@ theoremₛ cl_union_graph_l (kp : M.Models KP) (F : M.Domain) :
   refine ⟨U,read,fun x y => ⟨?_,?_⟩⟩
   · rintro ⟨p,tag,hp⟩
     obtain_dep ⟨n,G,ng,pg⟩ := (read p).mp hp
-    exact_pack ⟨n,G,ng,p,tag,pg⟩
+    balance via []
   · rintro ⟨n,G,ng,p,tag,pg⟩
     exact ⟨p,tag,(read p).mpr ⟨n,G,ng,pg⟩⟩
 
@@ -108,7 +108,7 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
       exact s.history.diagram.model_function.1 p (qf.2 n A Q' nA s.row ▸ hA)
     · obtain_dep ⟨n,α,T',Q',G',H',s,hi⟩ := cover i (column ia)
       have read := (stage s i hi).model
-      exact s.history.diagram.model_function.2 i a b ((read a).mpr ia) ((read b).mpr ib)
+      balance [s.history.diagram.model_function.2]
   have modelDom : M.IsDomainOf I δ Q := fun i => ⟨fun il => by
     obtain_dep ⟨n,α,T',Q',G',H',s,ia⟩ := cover i il
     obtain_dep ⟨a,ir⟩ := (s.history.diagram.model_domain i).mp ia
@@ -155,8 +155,8 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
       obtain_dep ⟨n,α,T',Q',G',H',s,ja⟩ := cover j jl
       have iα := ij'.elim (fun e => e.symm ▸ ja) (s.history.diagram.order.ordinal.transitive j ja i)
       have r := stage s j ja
-      exact s.history.diagram.elementary i j f a Y S b W V ((r.arrows i ij' f).mpr ij)
-        (((stage s i iα).model a).mpr ia) ((r.model b).mpr jb) sy sw
+      exact fillₛ s.history.diagram.elementary via
+        [(r.arrows i ij' f).mpr ij, ((stage s i iα).model a).mpr ia, (r.model b).mpr jb]
     · intro i f ii x y xy
       obtain_dep ⟨n,α,T',Q',G',H',s,ii'⟩ := og ii
       balance [s.history.diagram.identity]
@@ -167,13 +167,13 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
       obtain_dep ⟨n,α,T',Q',G',H',s,ka⟩ := cover k kl
       have ja := jk'.elim (fun e => e.symm ▸ ka) (s.history.diagram.order.ordinal.transitive k ka j)
       have rK := stage s k ka
-      exact s.history.diagram.comp i j k f g r (((stage s j ja).arrows i ij' f).mpr ij)
-        ((rK.arrows j jk' g).mpr jk) ((rK.arrows i ik' r).mpr ik) x y z xy yz
+      exact fillₛ s.history.diagram.comp via
+        [((stage s j ja).arrows i ij' f).mpr ij, (rK.arrows j jk' g).mpr jk, (rK.arrows i ik' r).mpr ik]
   have root : Rd_entry_d z c Q := by
     obtain_dep ⟨n,α,T',Q',G',H',s,za⟩ := cover z zl
     exact ((stage s z za).model c).mp s.history.first
   refine_pack ⟨T,Q,G,H,⟨diag,linear,root,?_,?_,?_,?_⟩,(fun s => stage s),tread,Qmem,Gmem,Hmem⟩
-  · chaseₛ
+  · balance via []
   · refine ⟨⟨fun p hp => ?_,fun i u v iu iv => ?_⟩,?_⟩
     · obtain_dep ⟨n,A,nA,hA⟩ := (Hmem p).mp hp
       obtain_dep ⟨α,T',Q',G',H',s⟩ := rows n ((hd n).mpr ⟨A,nA⟩)
@@ -189,8 +189,8 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
       obtain_dep ⟨u,iu,succ⟩ := s.history.steps.2 i k ia sk
       refine ⟨u,(is₀.filter u).mp iu,fun p η J a A R b B V f zp pη pJ ka sm ib dst kf => ?_⟩
       have zk := ((tread z k).mp (edge zp)).2.2
-      exact succ p η J a A R b B V f ((ks₀.arrows z zk p).mpr zp) pη pJ
-        ((ks₀.model a).mpr ka) sm ((is₀.model b).mpr ib) dst ((is₀.arrows k (.inr sk.predecessor_mem) f).mpr kf)
+      exact fillₛ succ via [(ks₀.arrows z zk p).mpr zp, (ks₀.model a).mpr ka, (is₀.model b).mpr ib,
+        (is₀.arrows k (.inr sk.predecessor_mem) f).mpr kf]
   · intro i a B V il lim ia sm y yB
     obtain_dep ⟨n,α,T',Q',G',H',s,iα⟩ := cover i il
     have atI := stage s i iα

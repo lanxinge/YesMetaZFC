@@ -79,7 +79,7 @@ private theoremₛ kq_join_word_l {ω L J N o n u}
     (hw) (ow : M.mem o ω) (nw fu) :
     ∃ v, Kq_join_prefix_d ω L J N o n u v := by
   classical
-  let bit : Formula 1 8 := kq_join_bit_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1)
+  let bit := set! (_ k ω L J N o r) ⟪⌜kq_join_bit_m⌝ₚ(ω, L, J, N, o, r, k)⟫
   have choose k (kn : M.mem k n) := hw.1.2 k ((hw.isOrdinal K).transitive n nw k kn)
   obtainₛ v, fv, read := ⟪k ∈ n ↦ d ∈ ω |
     (Formula.satisfies_isSuccessor_iff(d, k) ∧ Kq_join_bit_d(ω, L, J, N, o, u, k)) ∨ (d = o ∧ ¬ Kq_join_bit_d(ω, L, J, N, o, u, k))⟫ using I
@@ -92,7 +92,7 @@ private theoremₛ kq_join_word_l {ω L J N o n u}
   case unique =>
     intro k _ d e hd he
     rcases hd with ⟨sd,yes⟩ | ⟨rfl,no⟩ <;> rcases he with ⟨se,yes'⟩ | ⟨rfl,no'⟩
-    · exact sd.eq Z.1 se
+    · balance [sd.eq]
     · exact (no' yes).elim
     · exact (no yes').elim
     · rfl
@@ -118,7 +118,7 @@ theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
     have eq := (fn0_function_l K fu').2.1.eq Z.1 fu.2.1
     subst m
     exact fv.ext_l Z.1 fv' fun k kn => by
-      obtain_dep ⟨d, dw, kd⟩ := fv.2.1 k kn
+      chaseₛ [fv] at k as ⟨d, dw, kd⟩
       exact ⟨d, kd, (cv' k kn d dw).mpr ((cert.2.2 k kn d dw).mp kd)⟩
   have read u v n (uv : Rd_entry_d u v g) (_ : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_join_prefix_d ω L J N o n u v := by
@@ -129,11 +129,11 @@ theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
   intro u v r s uv rs ur
   obtain_dep ⟨n,nw,fu⟩ := (space u).mp (fn.input_mem_of_pairMember uv)
   obtain_dep ⟨m,mw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rs)
-  have cv := read u v n uv nw (fn0_of_function_l K fu)
-  have cs := read r s m rs mw (fn0_of_function_l K fr)
+  haveₛ cv := read via [fn0_of_function_l K fu]
+  haveₛ cs := read via [fn0_of_function_l K fr]
   intro p hp
   obtain_dep ⟨k,kn,d,dw,kp⟩ := cv.2.1.1 p hp
-  obtain_dep ⟨a,_,ka⟩ := fu.2.2 k kn
+  chaseₛ [fu] at k as ⟨a,_,ka⟩
   have km := fr.input_mem_of_pairMember (ka.elim fun p h => ⟨p,h.1,ur p h.2⟩)
   have equiv := kq_join_bit_restrict_l Z (N := N) (o := o) hw table nw kn cv.1 fr.1 ur
   obtain_dep ⟨q,hq,qs⟩ := (cs.2.2 k km d dw).mpr
@@ -159,7 +159,7 @@ theoremₛ kq_digit_iff_l {ω L N a b d} (prod : M.IsCartesianProduct I L ω ω)
   have eq := Z.1.eq_of_same_members C L fun u => (pc u).trans (prod u).symm
   subst C
   exact ⟨fun ⟨u,_,tag,ud⟩ => ⟨u,tag,ud⟩,
-    fun ⟨u,tag,ud⟩ => ⟨u,fn.1.1.input_mem_of_pairMember ud,tag,ud⟩⟩
+    fun ⟨u,tag,ud⟩ => ⟨u,by chaseₛ,tag,ud⟩⟩
 
 /-- 原尾列载荷及新首项的配对实数按同一有限位规则得到原拼接载荷。 -/
 theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
@@ -181,7 +181,7 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
       exact ⟨ia,ib⟩
     · rintro ⟨ia,ib⟩
       obtain_dep ⟨d,dw,ab⟩ := np_total_l I digits (tail.1.1.bound_l ia).2 (fy.bound_l ib).2
-      exact ⟨d,dw,(digit₀ a b d).mpr ab,(rp.2 i d).mpr ⟨a,b,ia,ib,ab⟩⟩
+      balance [rp.2]
   have at_y i b : (∃ a, M.mem a ω ∧ ∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔
       Rd_entry_d i b y := by
     refine ⟨fun ⟨a,_,h⟩ => ((coord i a b).mp h).2,fun ib => ?_⟩
@@ -189,7 +189,7 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
   have at_x i a : (∃ b, M.mem b ω ∧ ∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔
       Rd_entry_d i a x := by
     refine ⟨fun ⟨b,_,h⟩ => ((coord i a b).mp h).1,fun ia => ?_⟩
-    obtain_dep ⟨b,bw,ib⟩ := fy.2.1 i (tail.1.1.bound_l ia).1
+    chaseₛ [fy, (tail.1.1.bound_l ia).1] at i as ⟨b,bw,ib⟩
     exact ⟨b,bw,(coord i a b).mpr ⟨ia,ib⟩⟩
   rw [joined.2 k]
   constructor
@@ -214,7 +214,7 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
       exact .inl ⟨e,j,jw,b,bw,c,cw,d,dw,(table j b l).mpr ⟨jw,bw,jbl⟩,cb,jd⟩
     · have pw := ow₀.transitive i iw p step.predecessor_mem
       obtain_dep ⟨m,pm⟩ := oc_pair_exists_l I Z (ow₀.mem pw) (ow₀.mem lw)
-      have mw := oc_pair_natural_l I Z hw pw lw pm
+      haveₛ mw := oc_pair_natural_l via [pm]
       obtain_dep ⟨c,sc,mc⟩ := (tail.2 m).mpr ⟨mw,p,pw,l,lw,pm,a,j,b,pa,jb,jbl⟩
       obtain_dep ⟨b,bw,d,dw,cb,md⟩ := (at_x m c).mpr mc
       exact .inr ⟨p,pw,m,mw,c,(tail.1.1.bound_l mc).2,b,bw,d,dw,
@@ -229,8 +229,8 @@ theoremₛ kq_join_eval_l {ω L J N o F g x y r s t z}
     (fr : Fn0_d ω ω r) (fy rp cons tail joined) :
     Pf_eval_d g r z := by
   intro u v uv ur p pv
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (gmap.function.input_mem_of_pairMember uv)
-  have law := read u v n uv nw (fn0_of_function_l K fu)
+  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [gmap.function])
+  haveₛ law := read via [fn0_of_function_l K fu]
   obtain_dep ⟨k,kn,d,dw,tag⟩ := law.2.1.1 p pv
   have kw := (hw.isOrdinal K).transitive n nw k kn
   have bit := (kq_join_bit_restrict_l Z (N := N) (o := o) hw table nw kn law.1 (fn0_function_l K fr).1 ur).trans
@@ -238,9 +238,9 @@ theoremₛ kq_join_eval_l {ω L J N o F g x y r s t z}
   have hit : Rd_entry_d k d z := by
     rcases (law.2.2 k kn d dw).mp ⟨p,tag,pv⟩ with ⟨step,h⟩ | ⟨ed,no⟩
     · obtain_dep ⟨e,se,ke⟩ := bit.mp h
-      exact se.eq Z.1 step ▸ ke
+      balance [se.eq]
     · subst d
-      obtain_dep ⟨e,_,ke⟩ := joined.1.1.2.1 k kw
+      chaseₛ [joined.1.1] at k as ⟨e,_,ke⟩
       rcases joined.1.2 k e ke with he | se
       · exact (Z.1.eq_of_same_members e o (fun a => iff_of_false (he a) (zero a))) ▸ ke
       · exact (no (bit.mpr ⟨e,se,ke⟩)).elim

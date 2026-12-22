@@ -83,6 +83,6 @@ theoremₛ Ep_source_d.pool_rank_l (hZF : M.Models ZF) {ω κ K Z R α V n U D}
   have eqE := hZF.1.eq_of_same_members E' E (fun f => (seq' f).trans (seq f).symm)
   subst E'
   have eqD := hZF.1.eq_of_same_members D₀ D (fun p => (product p).trans (product' p).symm)
-  exact_pack ⟨eqD ▸ hD₀, A, E, hA, hE, names, seq, product'⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

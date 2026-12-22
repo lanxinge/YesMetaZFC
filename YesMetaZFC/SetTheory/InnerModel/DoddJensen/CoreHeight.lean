@@ -91,18 +91,18 @@ theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d
   have ob := Structure.IsOrdinal.of_union k un (fun a ha =>
     ((read a).mp ha).elim fun _ q => (q.2.level_l z).1)
   obtain_dep ⟨s, sa⟩ := ne
-  obtain_dep ⟨a, ha⟩ := total s sa
+  obtainₛ a from total s sa
   have ja := (read a).mpr ⟨s, sa, ha⟩
   obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K₀ F b
   obtain_dep ⟨W, cut, st, pre, _⟩ := dj_stage_sup_l z (D := κ) ⟨a, ja⟩ un ly (by
     intro c jc
     obtain_dep ⟨_, _, hc⟩ := (read c).mp jc
     obtain_dep ⟨oc, X, U, lx, cu, ix, _⟩ := hc.level_l z
-    exact ⟨oc, X, U, lx, cu, ix⟩)
+    balance via [])
   have it := dj_club_iterable_l C hw stage.1 stage.2.1 stage.2.2 cut st
   refine ⟨b, Y, W, ob, ly, cut, it, ?_, ?_, ?_⟩
   · intro t ta
-    obtain_dep ⟨c, hc⟩ := total t ta
+    obtainₛ c from total t ta
     exact ⟨c, hc, fun i hi => (un i).mpr ⟨c, (read c).mpr ⟨t, ta, hc⟩, hi⟩⟩
   · intro i hi
     obtain_dep ⟨c, jc, ic⟩ := (un i).mp hi
@@ -121,7 +121,7 @@ theoremₛ dj_family_stage_l {δ} (hw) (od : M.IsOrdinal δ)
       ∀ x, M.mem x Y → ∃ s a X U, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧
         Ja_value_d F a X ∧ Ra_cut_d F X U ∧ M.mem x X := by
   obtain_dep ⟨κ, F, dk, stage, keys⟩ := dj_family_comparison_l C hw od fam
-  balance via [dj_family_at_l C hw stage keys ne]
+  balance via [(fillₛ dj_family_at_l via [])]
 
 end
 

@@ -61,7 +61,7 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ, β, ⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
     ⌜(Formula.isAlephNumber kpair_convention_l)⌝ₚ(⌜(Term.bound 3 : Term 4)⌝ₛ, β, ν) ∧
     ⌜rr_hartogs_m⌝ₚ(⌜(Term.newest : Term 4)⌝ₛ, ν)⟫ }
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => ζ), fun _ => ζ⟩
+  let ρ := envₛ[F, ζ]
   have sat a κ : φ.denote ρ a κ ↔ ∃ β ν, Rd_entry_d a β F ∧ M.IsAlephNumber I ζ β ν ∧ M.IsHartogsNumber I κ ν := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_isAlephNumber_iff I hZF.1, rr_hartogs_sat_l I hZF.1,
@@ -69,7 +69,7 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
   obtainₛ D, hd, H, hf, hs := ⟪a ∈ A ↦ κ | sat(a, κ)⟫ using I
   case total =>
     intro a ha
-    obtain ⟨β, hβ⟩ := (rank.2.1 a).mp ha
+    obtainₛ β from (rank.2.1 a).mp ha
     obtain_dep ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     balance via [ZF.exists_hartogsNumber hZF I ν]
   case unique =>
@@ -84,8 +84,8 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
        fun hx => (hk.2 x (hm.1.mem hx)).mpr ((hm.2 x (hm.1.mem hx)).mp hx)⟩
   have read a κ (hκ : Rd_entry_d a κ H) := ((hs a κ).mp hκ).2
   have inf β ν (hβ : M.IsOrdinal β) (hν : M.IsAlephNumber I ζ β ν) : M.IsInfiniteCardinal I ω ν := by
-    have hn := ZF.aleph_isInfiniteCardinal hZF I card hβ hν
-    obtainₛ e, he := ⟪ω ↪ ζ⟫ using I via (card.1.transitive.memberSubset uncountable)
+    haveₛ hn := ZF.aleph_isInfiniteCardinal via [hν]
+    letₛ e := ⟪ω ↪ ζ⟫ using I via (card.1.transitive.memberSubset uncountable)
     obtain_dep ⟨f, hf⟩ := hn.2
     exact ⟨hn.1, ZF.exists_compositionInjection hZF I he hf⟩
   have below ν κ (hn : M.IsOrdinal ν) (hk : M.IsHartogsNumber I κ ν) : M.mem ν κ :=

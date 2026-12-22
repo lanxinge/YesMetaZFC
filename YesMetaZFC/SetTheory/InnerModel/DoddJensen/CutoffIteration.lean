@@ -39,7 +39,7 @@ theoremₛ Dj_break_d.cutoff_iterate_l {d} {a X Q i δ H P}
     obtain_dep ⟨r, T, N, e, S, end'⟩ := ((dj_history0_iff_l k).mp h₀).at_l si.predecessor_mem
     have left : Dj_iterate_d k d.val Y V i r T N := ⟨α, l₀, q₀, g₀, k₀, v₀, e, S, si, h₀, end'⟩
     have right : Dj_iterate_d k d.val X V i δ H P := ⟨α, L, Q', G, D', F, c, R, si, hist, last⟩
-    obtain ⟨rfl, rfl, th, closed⟩ := left.closed_l Z init yx (br.closed_l C hw wk card cut yx) right
+    obtain ⟨rfl, rfl, th, closed⟩ := left.closed_l Z init yx (fillₛ br.closed_l via []) right
     exact ⟨T, left, .inr th, closed⟩
   · exact (br.large (cut.before a gt X br.level)).elim
 

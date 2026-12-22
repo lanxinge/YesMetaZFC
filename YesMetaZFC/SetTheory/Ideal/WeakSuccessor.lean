@@ -82,8 +82,7 @@ theoremₛ il_pick_exists_l (kp sep wf)
   obtain_dep ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
   let η : Env M 8 := ⟨fun n => [Q,R,b,τ,T,L,j,f].get n,fun _ => Q⟩
   let ψ : UnarySchema 8 := {
-    code := closedₛ il_earlier_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) .newest }
+    code := closedₛ set! (p Q R b τ T L i f) ⟪⌜il_earlier_m⌝ₚ(Q, R, b, τ, T, L, i, f, p)⟫ }
   have defBad : Defined_d M (Il_earlier_d Q R b τ T L j f) :=
     ⟨8,ψ,η,fun q => readₛ il_earlier_sat_l kp.1 (η.push q) ..⟩
   have lower : Lower_d M Q R Q (Il_earlier_d Q R b τ T L j f) := by
@@ -112,7 +111,7 @@ theoremₛ il_pick_unique_l (kp) {Q R b τ T ν L C f g h}
   have pp : Below_d M Q R Q r p := ⟨rQ.1,rQ.2,rp⟩
   have qq : Below_d M Q R Q r q := ⟨rQ.1,rQ.2,rq⟩
   rcases o.compare_eq_l kp.1 hi hj with rfl | ij | ji
-  · exact fn.1.2 i g h ig jh
+  · balance [fn.1.2]
   · exact (lj r qq ⟨i,ij,il_hit_lower_l O p r (gen.proper p hp).1 pp ⟨g,ig,pg,dg⟩⟩).elim
   · exact (li r pp ⟨j,ji,il_hit_lower_l O q r (gen.proper q hq).1 qq ⟨h,jh,qh,dh⟩⟩).elim
 
@@ -158,7 +157,7 @@ private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
     · balance [f.2.2, (f.bound_l e).1]
     · exact (KP.mem_irrefl_d kp n (i₂ ▸ (f.bound_l e).1)).elim
     · exact (KP.mem_irrefl_d kp n (i₁ ▸ (f.bound_l v).1)).elim
-    · exact e.trans v.symm
+    · balance [e.trans]
 
 section
 variable (hE : Extensional M)
@@ -257,8 +256,8 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
       · chaseₛ
       · have kl := (ow.mem hl).transitive n (fF.bound_l nf).1 k s.predecessor_mem
         have km := (ow.mem hm).transitive n (fG.bound_l ng).1 k s.predecessor_mem
-        obtain_dep ⟨x,_,kx⟩ := fF.2.1 k kl
-        obtain_dep ⟨y,_,ky⟩ := fG.2.1 k km
+        chaseₛ [fF] at k as ⟨x,_,kx⟩
+        chaseₛ [fG] at k as ⟨y,_,ky⟩
         have e := ih k s.predecessor_mem _ _ kx ky
         subst y
         exact il_pick_unique_l kp O o fn gen ⟨p,hp,sF k n x f s kx nf⟩ ⟨q,hq,sG k n x g s ky ng⟩
@@ -284,7 +283,7 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
       obtain_dep ⟨e₁,e₂⟩ := kpair_injective_l E d c
       obtain rfl := ii e₁
       obtain rfl := ii e₂
-      exact ⟨hj,hg,p,hp,t⟩
+      balance via []
     · rintro ⟨hn,hf,p,hp,h⟩
       obtain_dep ⟨w,c⟩ := I.total n f
       exact ⟨i w,opair c,(read (i w)).mpr ⟨w,(hP w).mpr ⟨n,hn,f,hf,c⟩,
@@ -303,11 +302,11 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
     obtain ⟨g,hg,rfl⟩ := (full C d).mp hd
     obtain_dep ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp ec
     obtain_dep ⟨_,_,q,hq,m,hm,_,G,fG,ag,ng,sG⟩ := (entry n g).mp ed
-    exact congrArg i (agree hl hm fF fG hp hq af ag sF sG n f g nf ng)
+    balance [congrArg, agree]
   · intro n m f g hn hm s hf hg nf mg
     obtain_dep ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp nf
     obtain_dep ⟨_,_,q,hq,r,hr,sr,G,fG,ag,mg,sG⟩ := (entry m g).mp mg
-    obtain_dep ⟨y,_,ny⟩ := fG.2.1 n ((sr n).mpr (.inl s.predecessor_mem))
+    chaseₛ [fG, ((sr n).mpr (.inl s.predecessor_mem))] at n as ⟨y,_,ny⟩
     have e := agree hl hr fF fG hp hq af ag sF sG n f y nf ny
     subst y
     exact (il_pick_read_l kp sep wf O gen gb val ⟨q,hq,sG n m f g s ny mg⟩).2
@@ -338,7 +337,7 @@ theoremₛ id_named_subset_min_l (kp sep)
       ∃ g, M.mem g C ∧ i g ∈ Y ∧ ∃ q, U q ∧ ∀ x, M.mem x q →
         ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T :=
     Classical.byContradiction fun no => fail ⟨f,hf,fy,no⟩
-  obtain_dep ⟨y,hy⟩ := nonempty
+  obtainₛ y from nonempty
   obtain ⟨a,ha,rfl⟩ := (ground_map_full_l M wf C y).mp (sub y hy)
   obtain_dep ⟨ν,L,o,fn,onto⟩ := enum C
   obtain_dep ⟨t,A,eval,seq,down⟩ := il_descent_name_l kp sep wf hw O o fn onto gen hb val ha hy next

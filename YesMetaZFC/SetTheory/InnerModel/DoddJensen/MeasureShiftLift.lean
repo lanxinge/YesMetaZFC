@@ -46,7 +46,7 @@ theoremₛ seed_shift_l {i l f} (s : Ot_shift_d I δ i l f) :
   obtain_dep ⟨b,B',Q',c₂,R₂,sl⟩ := h.at_l (oa.transitive δ da l ld)
   obtain_dep ⟨p,op⟩ := h.map_l ((h.index_domain o).mpr ⟨κ,so.1⟩) ia oi
   obtain_dep ⟨q,iq⟩ := h.map_l ia da (.inr id')
-  obtain_dep ⟨f',u,v,r,left,right,du,dv,edges⟩ := ot_gap_reindex_l I Z reg il ld suc
+  obtain_dep ⟨f',u,v,r,left,right,du,dv,edges⟩ := fillₛ ot_gap_reindex_l via []
   obtain rfl := s.unique_l I Z od r
   obtain_dep ⟨g,base,fixed,seeds⟩ := h.copy_tail_l Z ux si sl top il ld left right du dv iq
   obtain_dep ⟨_,_,_,_,src,dst,map⟩ := base.graph
@@ -57,7 +57,7 @@ theoremₛ seed_shift_l {i l f} (s : Ot_shift_d I δ i l f) :
       ((h.arrow_function_l oj so top).input_mem_of_pairMember xy)
     obtain_dep ⟨z,_,tz⟩ := (h.arrow_function_l iq si top).2.2 t ta
     have eq := (h.arrow_function_l oj so top).1.2 x z y (h.diagram.comp o i δ p q j op iq oj x t z xt tz) xy
-    exact eq ▸ fixed t z tz
+    balance [eq]
   · intro x y l' r' xy xl yr
     obtain ⟨xd,xp⟩ := (rn.2 x l').mp xl
     have yq := ((rn.2 y r').mp yr).2
@@ -65,13 +65,13 @@ theoremₛ seed_shift_l {i l f} (s : Ot_shift_d I δ i l f) :
     · have eq := (s.map_l I).1.2 x y x xy (s.fix_l I gt)
       subst y
       obtain rfl := h.index_function.2 x l' r' xp yq
-      exact fixed _ _ (h.fixed_l Z iq si.1 (h.index_lt_l Z gt xp si.1))
+      balance [h.fixed_l, si.1, h.index_lt_l]
     have le := (od.compare_eq_l Z.1 id' xd).imp_right (fun t => t.resolve_right gt)
     obtain_dep ⟨m,mx⟩ := (left.range x).mpr ⟨oa.transitive δ da x xd,le⟩
     obtain_dep ⟨t,_,mt⟩ := right.inject.1.2.2 m (left.inject.1.input_mem_of_pairMember mx)
     have md := (left.order _ _ _ _ mx du).mpr xd
     have ty := (s.map_l I).1.2 _ _ _ (edges _ _ _ md mx mt) xy
-    exact seeds m x t l' r' md mx mt xp (ty.symm ▸ yq)
+    balance [seeds]
 
 end Dj_history_d
 

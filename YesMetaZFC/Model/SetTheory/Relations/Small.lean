@@ -38,10 +38,9 @@ theoremₛ Smap_d.subsets_raw_l (hZF) {ω c X R c' Y S q B H}
     (closed : ∀ a b, M.mem a B → M.mem b X → M.MemberSubset b a → M.mem b B) :
     ∀ a b, M.mem a Y → M.mem b Y → M.PairMember I a H S →
       (∀ x, M.mem x Y → M.PairMember I x b S → M.PairMember I x a S) → M.PairMember I b H S := by
-  have hB := hq.1.1.input_mem_of_pairMember hBH
-  have hH := hq.1.1.output_mem_of_pairMember hBH
-  let φ : Formula 1 1 := Formula.forallMem .newest (.forallE
-    (.imp (Formula.subset .newest (.bound 1)) (.mem .newest (.bound 2))))
+  chaseₛ as hB : M.mem B X
+  chaseₛ as hH : M.mem H Y
+  let φ := class! ⟪x | ∀ y ∈ x, ∀ z, z ⊆ y → z ∈ x⟫
   let ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   let η : Env (smdl_structure_l I (R := S) model.2.1) 1 := ⟨fun _ => ⟨H, hH⟩, fun _ => ⟨H, hH⟩⟩
   have valid : Formula.satisfies ρ φ := by
@@ -51,7 +50,7 @@ theoremₛ Smap_d.subsets_raw_l (hZF) {ω c X R c' Y S q B H}
     intro a ha b sub
     exact closed a.val b.val ha b.property (fun x hx => sub ⟨x, hX b.val b.property x hx⟩ hx)
   have moved := (smap_source_l I hZF hω hm.1 model hq φ
-    (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed])
+    (by closedₛ [φ, Formula.forallMem])
     ρ η (fun _ => hBH)).mp valid
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff] at moved
@@ -66,11 +65,11 @@ theoremₛ rr_capture_l {Y S H Γ k D d Z}
     (hDd : M.PairMember I D d k) (hZ : M.mem Z Y)
     (sub : ∀ x, M.mem x Y → M.PairMember I x Z S → M.PairMember I x d S) :
     ∃ A, M.mem A Γ ∧ M.PairMember I A Z k ∧ M.MemberSubset A D := by
-  have hd := fk.1.output_mem_of_pairMember hDd
-  have hDH := (image d).mpr ⟨D, fk.1.input_mem_of_pairMember hDd, hDd⟩
+  chaseₛ as hd : M.mem d Y
+  have hDH := (image d).mpr ⟨D, by chaseₛ, hDd⟩
   obtain_dep ⟨A, hA, hAZ⟩ := (image Z).mp (closed d Z hd hZ hDH sub)
   refine ⟨A, hA, hAZ, fun s hs => ?_⟩
-  obtain_dep ⟨x, hx, hsx⟩ := fk.1.2.2 s (hΓ A hA s hs)
+  chaseₛ [fk, (hΓ A hA s hs)] at s as ⟨x, hx, hsx⟩
   chaseₛ
 
 /-- 每个实际坐标子集都是共同低层中的同一个集合，而不只是与之同构。 -/
@@ -78,8 +77,8 @@ theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
     (hω) (hm : Smdl_d I c X R)
     (theory model hq closed hΓ fk image pred hDd) (ht : M.IsRestrictionOf I t k D)
     (hP : Rt_source_d I Y S D t P) : M.MemberSubset P Γ := by
-  have hd := fk.1.output_mem_of_pairMember hDd
-  have hDH := (image d).mpr ⟨D, fk.1.input_mem_of_pairMember hDd, hDd⟩
+  chaseₛ as hd : M.mem d Y
+  have hDH := (image d).mpr ⟨D, by chaseₛ, hDd⟩
   intro A hA
   obtain_dep ⟨Z, hZY, trace⟩ := (hP A).mp hA
   -- 先在原模型内截到 d；子集闭包把这个新集合码放回原常值像 H。
@@ -95,7 +94,7 @@ theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
       obtain_dep ⟨hsD, x, hsx, hxZ⟩ := (trace s).mp hs
       chaseₛ
     · intro hs
-      obtain_dep ⟨x, hx, sk⟩ := fk.1.2.2 s (hΓ A₀ hA₀ s hs)
+      chaseₛ [fk, (hΓ A₀ hA₀ s hs)] at s as ⟨x, hx, sk⟩
       obtain_dep ⟨hxd, hxZ⟩ := (cut x hx).mp ((pred A₀ Q hAQ x).mpr ⟨s, hs, sk⟩)
       obtain_dep ⟨y, hy, hyx⟩ := (pred D d hDd x).mp hxd
       have hsD : M.mem s D := fk.2 y s x hyx sk ▸ hy
@@ -120,7 +119,7 @@ theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
     have hC := (hP C).mpr ⟨Q, hQ, trC⟩
     refine ⟨C, hC, fun s => ?_⟩
     by_cases hs : M.mem s D
-    · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
+    · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
       exact (trC.value_l I ft hsx).trans ((cut x hx).trans
         ((and_iff_right (domain s x hsx)).trans
           ((not_congr (trA.value_l I ft hsx).symm).trans (and_iff_right hs).symm)))
@@ -133,7 +132,7 @@ theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
     have hC := (hP C).mpr ⟨Q, hQ, trC⟩
     refine ⟨C, hC, fun s => ?_⟩
     by_cases hs : M.mem s D
-    · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
+    · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
       exact (trC.value_l I ft hsx).trans ((cut x hx).trans
         (and_congr (trA.value_l I ft hsx).symm (trB.value_l I ft hsx).symm))
     · exact iff_of_false (fun h => hs (bounds C hC s h)) (fun h => hs (bounds A hA s h.1))
@@ -151,17 +150,17 @@ theoremₛ Smap_d.measure_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k N 
       (∀ s x, M.PairMember I s x t → M.PairMember I x d S) ∧
       Rt_source_d I Y S D t P ∧ M.MemberSubset P N ∧ Rel_ultra_d D P U' ∧
         ∀ A, M.mem A U' ↔ M.mem A P ∧ M.mem A U := by
-  obtain_dep ⟨d, hd, hDd⟩ := fk.1.2.2 D hD
-  obtainₛ t, ht := ⟪k ↾ D⟫ using I
+  chaseₛ [fk] at D as ⟨d, hd, hDd⟩
+  letₛ t := ⟪k ↾ D⟫ using I
   have ft := ht.isSetFunctionFromTo fk.1 (hΓ D hD)
   have domain s x (hsx : M.PairMember I s x t) := (pred D d hDd x).mpr
     ⟨s, ((ht.2 s x).mp hsx).1, ((ht.2 s x).mp hsx).2⟩
-  obtain_dep ⟨P, hP⟩ := rt_source_exists_l I hZF Y S D t
-  have low := hP.recover_l I hZF hω hm theory model hq closed hΓ fk image pred hDd ht
+  obtainₛ P from rt_source_exists_l I hZF Y S D t
+  haveₛ low := hP.recover_l via []
   have contains : M.MemberSubset P N := fun A hA => inside A (low A hA)
   obtain_dep ⟨U', ultra, restriction⟩ := measure.restrict_l (ZF.modelsKP hZF) contains
-    (hP.field_l I hZF hω hm theory model hq hd ft domain)
-  exact_pack ⟨d, t, P, U', hDd, (image d).mpr ⟨D, hD, hDd⟩, ht, ft, domain, hP, contains, ultra, restriction⟩
+    (fillₛ hP.field_l via [])
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -212,9 +211,9 @@ theoremₛ Smap_d.small_raw_l {ω c X R c' Y S q B H}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q) (hBH : Rd_entry_d B H q)
     (trans : M.TransitiveSet B) (small : Sc_small_d X B) : Rr_small_d I Y S H := by
-  have hB := hq.1.1.input_mem_of_pairMember hBH
-  have hH := hq.1.1.output_mem_of_pairMember hBH
-  let φ : Formula 1 1 := Formula.forallMem .newest (sc_small_m .newest)
+  chaseₛ as hB : M.mem B X
+  chaseₛ as hH : M.mem H Y
+  let φ := class! ⟪x | ∀ y ∈ x, ⌜sc_small_m⌝ₚ(y)⟫
   let ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   let η : Env (smdl_structure_l I (R := S) model.2.1) 1 := ⟨fun _ => ⟨H, hH⟩, fun _ => ⟨H, hH⟩⟩
   have valid : Formula.satisfies ρ φ := by
@@ -223,7 +222,7 @@ theoremₛ Smap_d.small_raw_l {ω c X R c' Y S q B H}
     intro a ha
     balance [Iff.mpr, sc_small_sat_l, ZF.modelsKP, (small.mono_l (trans a.val ha))]
   have moved := (smap_source_l I hZF hω hm.1 model hq φ
-    (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed])
+    (by closedₛ [φ, Formula.forallMem])
     ρ η (fun _ => hBH)).mp valid
   balance [Iff.mp, rr_small_native_l, model.2.1]
 

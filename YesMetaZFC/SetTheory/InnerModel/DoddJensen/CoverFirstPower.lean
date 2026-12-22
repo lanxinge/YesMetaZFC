@@ -54,8 +54,8 @@ private theoremₛ evaluation_l {f g F H x y a b}
     (ff gh) (fx : Rd_entry_d κ x F) (hy : Rd_entry_d κ y H) :
     M.mem x y := by
   have model := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨D, D', dd, fd, fd'⟩ := raw.function_l Z hw h kd st sub (model.map.projection.input_mem_of_pairMember fa) ff
-  obtain_dep ⟨E, E', ee, ge, ge'⟩ := raw.function_l Z hw h kd st sub (model.map.projection.input_mem_of_pairMember gb) gh
+  obtain_dep ⟨D, D', dd, fd, fd'⟩ := fillₛ raw.function_l via [model.map.projection.input_mem_of_pairMember fa]
+  obtain_dep ⟨E, E', ee, ge, ge'⟩ := fillₛ raw.function_l via [model.map.projection.input_mem_of_pairMember gb]
   obtain_dep ⟨P, pv, big⟩ := (model.relation f g a b fa gb).mp ab
   obtain_dep ⟨_, P', pp, kp⟩ := (u P).mp (vu P pv)
   have before : Dj_pointwise_d P D E f g := by
@@ -63,7 +63,7 @@ private theoremₛ evaluation_l {f g F H x y a b}
     chaseₛ [raw.2]
   obtain_dep ⟨r, _, s, _, kr, ks, rs⟩ :=
     (dj_pointwise_image_l Z hw h pp dd ee ff gh).mp before κ kp
-  exact (fn0_function_l k fd').1.2 κ r x kr fx ▸ (fn0_function_l k ge').1.2 κ s y ks hy ▸ rs
+  chaseₛ
 
 theoremₛ seed_wf_l : Wf_rel_d A T := by
   have model := (rp_model0_iff_l k).mp raw.2.2.2
@@ -73,10 +73,10 @@ theoremₛ seed_wf_l : Wf_rel_d A T := by
   have realize a (ad : M.mem a D) : ∃ f F x, Rd_entry_d f a p ∧ Rd_entry_d f F j ∧
       Rd_entry_d κ x F ∧ M.mem x E := by
     obtain_dep ⟨f, fa⟩ := (model.map.range a).mp (da a ad)
-    have fg := model.map.projection.input_mem_of_pairMember fa
+    chaseₛ [model.map.projection] as fg : M.mem f G
     obtain_dep ⟨F, ff⟩ := h.value_l (sub f ((raw.2.2.1 f).mp fg).1)
-    obtain_dep ⟨_, _, _, _, fn⟩ := raw.function_l Z hw h kd st sub fg ff
-    obtain_dep ⟨x, _, fx⟩ := fn.2.1 κ lt
+    obtain_dep ⟨_, _, _, _, fn⟩ := fillₛ raw.function_l via []
+    chaseₛ [fn] at κ as ⟨x, _, fx⟩
     have xl := (rd_entry_transitive_l tr (map.1.1.output_mem_of_pairMember ff) fx).2
     exact ⟨f, F, x, fa, ff, fx, (read x).mpr ⟨xl, a, ad, f, fg, F, fa, ff, fx⟩⟩
   obtain_dep ⟨a, ad⟩ := ne
@@ -85,7 +85,7 @@ theoremₛ seed_wf_l : Wf_rel_d A T := by
   obtain_dep ⟨_, b, bd, g, _, H, gb, gh, hy⟩ := (read y).mp ye
   refine ⟨b, bd, fun v vd vb => ?_⟩
   obtain_dep ⟨f, F, z, fv, ff, fz, ze⟩ := realize v vd
-  exact least z ze (raw.evaluation_l Z hw h kd u st sub vu fv gb vb ff gh fz hy)
+  balance [least, raw.evaluation_l]
 
 end Dj_raw_d
 
@@ -95,8 +95,8 @@ theoremₛ Dj_stage_d.seed_successor_l (hw h)
     ∃ d Y W g, Dj_succ_d κ X V d Y W g := by
   obtain_dep ⟨a, oa, lx⟩ := st.level
   obtain_dep ⟨_, _, _, _, _, _, raw⟩ := dj_ultrapower_l Z oa lx st.index st.ultra.base
-  have wf := raw.seed_wf_l Z hw h kd lt u st sub vu
+  haveₛ wf := raw.seed_wf_l via []
   obtain_dep ⟨_, _, _, _, next, _⟩ := dj_succ_of_wf_l Z st raw wf
-  exact ⟨_, _, _, _, next⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

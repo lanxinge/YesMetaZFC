@@ -41,21 +41,21 @@ theoremₛ ev_cof_basis_union_l (Z : M.Models ZFC) {ω N e Seed F γ p μ B₀} 
   obtain ⟨_, v, hv, pick⟩ := ZFC.collect_choice_l I Z φ ρ γ (fun i hi => by
     obtain ⟨p, B, g, row⟩ := ev_cof_at_l I seq hi
     exact ⟨B, (sat i B).mpr ⟨p, g, row⟩⟩)
-  obtainₛ S, hS := ⟪ranₛ(v)⟫
+  letₛ S := ⟪ranₛ(v)⟫
   have fn : M.IsSetFunctionFromTo I v γ S := ⟨hv.1, hv.2.1, fun i hi =>
     (hv.2.2 i hi).imp fun B hb => ⟨(hS B).mpr ⟨i, hb.2⟩, hb.2⟩⟩
   have ss := ZF.ordinal_image_bound_l I h μi.1.1 gs fn
-    (fun B hb => ((hS B).mp hb).imp fun i ib => ⟨fn.input_mem_of_pairMember ib, ib⟩)
-  obtainₛ U, hU := ⟪⋃S⟫
+    (fun B hb => ((hS B).mp hb).imp fun i ib => ⟨by chaseₛ, ib⟩)
+  letₛ U := ⟪⋃S⟫
   have us := ZFC.infinite_union_l I Z hw μi ss hU (fun B hb => by
     obtain ⟨i, ib⟩ := (hS B).mp hb
     obtain ⟨q, g, row⟩ := (sat i B).mp (pick i B ib)
-    obtainₛ f, hf := ⟪i ↪ γ⟫ using I via (seq.1.1.transitive i (fn.input_mem_of_pairMember ib))
-    obtain ⟨t, ht⟩ := gs
+    letₛ f := ⟪i ↪ γ⟫ using I via (seq.1.1.transitive i (fn.input_mem_of_pairMember ib))
+    obtainₛ t from gs
     exact (ev_cof_read_l I h seq row).budget μ μi (ZF.exists_compositionInjection h I hf ht))
-  obtainₛ B, hB := ⟪B₀ ∪ U⟫
-  obtain ⟨f, hf⟩ := bs
-  obtain ⟨g, hg⟩ := μi.2
+  letₛ B := ⟪B₀ ∪ U⟫
+  obtainₛ f from bs
+  obtainₛ g from μi.2
   refine ⟨B, ⟨?_, ?_⟩, ZF.infinite_union_two_l I h hw μi (ZF.exists_compositionInjection h I hf hg) us hB⟩
   · intro T tb
     rcases (hB T).mp tb with ht | ht

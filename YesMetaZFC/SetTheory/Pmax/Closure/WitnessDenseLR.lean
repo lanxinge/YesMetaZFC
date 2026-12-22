@@ -100,7 +100,7 @@ theoremₛ cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z}
     Cl_witness_pick_d[ψ] (w, z₀, ⌜P.c⌝ₛ, ⌜P.k.val⌝ₛ, ⌜P.J.val⌝ₛ, ⌜P.a.val⌝ₛ, B₀, A₀, q, x)⟫ via modelZF
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨S'⟩ := (outer'.carrier (i r)).mp (mem.mpr rp.1)
-  have pr := (outer'.edges (i p) (i r) P' S').mp ((rd r p R₀).mp rp.2.2)
+  have pr := (fillₛ outer'.edges .. P' S').mp ((rd r p R₀).mp rp.2.2)
   obtain_dep ⟨q,Q,rq,pq,t,B₁,arc,bQ,trace,mark,all⟩ :=
     cl_witness_dense_l CM d wf hw hΩ zero P' S' pr (pD ▸ mem.mpr xP) ψ
       rank bV rV oβ pow size τβ prod pow' size' ρβ O hb tn names forces

@@ -18,14 +18,14 @@ theoremₛ range_ofFn (start n : Nat) : range start n = List.ofFn (fun i : Fin n
   | zero => rfl
   | succ n ih => simp [range, List.ofFn_succ, ih, Nat.add_comm, Nat.add_left_comm]
 
-noncomputable def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
-noncomputable def prepend {n : Nat} (heads : List Nat) (tail : Expr n) : Expr n :=
+noncomputable defₛ cons {n} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
+noncomputable defₛ prepend .. (heads : List Nat) (tail) : Expr n :=
   heads.foldr (fun head rest => cons (.literal head) rest) tail
 
-noncomputable def prefixValue (heads : List Nat) (tail : Nat) : Nat :=
+noncomputable defₛ prefixValue (heads) (tail : Nat) : Nat :=
   heads.foldr (fun head rest => ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value head rest) + 1) tail
 
-@[simp] theoremₛ prefix_eval {n} (heads : List Nat) (tail : Expr n) (env : Fin n → Nat) :
+@[simp] theoremₛ prefix_eval {n} (heads tail) (env : Fin n → Nat) :
     (prepend heads tail).eval env = prefixValue heads (tail.eval env) := by
   induction heads <;> simp_all [prepend, prefixValue, cons, Expr.eval]
 
@@ -60,14 +60,14 @@ noncomputable def step : Rule where
   head := .node (.literal 0) [.var 0, .succ (.var 1), cons (.var 0) (.var 2)]
   premises := [.node (.literal 0) [.succ (.var 0), .var 1, .var 2]]
 
-noncomputable def Entry.rule (entry : Entry) : Rule where
+noncomputable defₛ Entry.rule (entry : Entry) : Rule where
   arity := 2
   head := .node (.literal 1) [.literal entry.tag, .var 0, prepend entry.heads (.var 1)]
   premises := [.node (.literal 0) [.literal entry.start, .var 0, .var 1]]
 
-noncomputable def rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
+noncomputable defₛ rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
 
-theoremₛ heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
+theoremₛ heads_tagged (program) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
   simp only [rules, List.mem_cons, List.mem_map] at h
   rcases h with rfl | rfl | ⟨e, _, rfl⟩ <;> rfl
 
@@ -115,7 +115,7 @@ theoremₛ range_reject (program) (start n output : Nat)
       intro he
       exact hBad (by rw [range, listValue, he])
 
-theoremₛ table_accept (program) (entry : Entry) (hEntry : entry ∈ program) (n) :
+theoremₛ table_accept (program entry) (hEntry : entry ∈ program) (n) :
     Acceptance (rules program) (nodeValue 1 [entry.tag, n, listValue (entry.heads ++ range entry.start n)]) := by
   let v : Fin 2 → Nat := fun i => [n, listValue (range entry.start n)][i]
   have hv : ∀ i, i ∈ entry.rule.head.variables := by
@@ -146,10 +146,10 @@ theoremₛ table_reject (program) (tag n output : Nat)
   intro he
   exact hBad entry hEntry rfl (by rw [← prefix_listValue, he])
 
-noncomputable def condition (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition (program) {bound free} (tag n output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules program) (IntrinsicQuotation.node 1 [tag, n, output])
 
-theoremₛ condition_delta0 (program) {bound free} (tag n output : SetTerm bound free) :
+theoremₛ condition_delta0 (program) {bound free} (tag n output) :
     Formula.IsDelta0 set_levy_bound (condition program tag n output) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectRangeTable

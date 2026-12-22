@@ -49,8 +49,7 @@ private theoremₛ cl_tag_eval_sat_l {W R e C} (ne : ∃ x, M.mem x W)
       It_map0_d G k b f ∧ Rd_entry_d a ⟨y,cw y hy⟩ f := by
     let ρ' : Env L 6 := ⟨fun i => [G,k,b,a,⟨y,cw y hy⟩,f].get i,fun _ => G⟩
     refine (rr_rel_sat_l I ne cl_raw_value_m cl_raw_value_closed_l ρ' _ (.bound 8) (.bound 9)
-      cl_raw_value_terms_l rfl rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))))).trans ?_
+      cl_raw_value_terms_l rfl rfl (by rowₛ)).trans ?_
     exact (Formula.satisfies_conj_iff ..).trans (and_congr
       (it_map0_sat_l kp.1 ρ' (.bound 0) (.bound 1) (.bound 2) (.bound 5))
       (rd_entry0_sat_l kp.1 ρ' (.bound 3) (.bound 4) (.bound 5)))
@@ -85,7 +84,7 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
     ∃ F, Cl_terminal_table_d Z ne w e β N C F := by
   let L := smdl_structure_l I (R := R) ne
   have cw : M.MemberSubset C W := fun y hy => ((carrier y).mp hy).1
-  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l (ZF.modelsKP Z) β N
+  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l K β N
   obtain ⟨C₀,Cn⟩ := hist.diagram.family_l Z
   have stage i (hi : M.mem i β) :
       ∃ j c X S f : L.Domain, L.mem j (w 10) ∧ Rd_entry_d j c (w 3) ∧ Co_member0_d c X S ∧
@@ -119,17 +118,17 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
       exact (terminal.read x y).mpr ⟨(ep_at_read_l Cn jb src.1).mp (tags.at_l uA tag),cw y hy,a,av,fe ▸ fy⟩
     · intro hy
       obtain_dep ⟨_,yw,a,ax,ay⟩ := (terminal.read x y).mp hy
-      exact (sat u y).mpr ⟨terminal.fn.output_mem_of_pairMember hy,j,x,tag,i,f,a,ij,ax,leg,ay⟩
+      exact (sat u y).mpr ⟨by chaseₛ [terminal.fn] ,j,x,tag,i,f,a,ij,ax,leg,ay⟩
   obtain_dep ⟨r,_,rr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I cl_tag_eval_l ρ (source := A) (target := C)
     (fun u uA => by
       obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
       obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       have xY := (ep_at_read_l Cn id sm.1.1).mp (tags.at_l uA tag)
-      chaseₛ [term.fn.2, sm])
+      balance via [term.fn.2, sm])
     (fun u uA y y' h h' => by
       obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
       obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
-      chaseₛ [sm, term.fn.1])
+      balance via [sm, term.fn.1])
     (fun u y _ h => ((sat u y).mp h).1)
   have project {i d Y T g : M.Domain} {j f : L.Domain} (jf : It_map0_d (w 4) j (w 10) f)
       (ji : Rd_entry_d j.val i e) (id : Rd_entry_d i d N) (sm : Smdl_d I d Y T)
@@ -137,12 +136,12 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
     refine ⟨term.fn.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
       obtain_dep ⟨u,tag⟩ := (I).total i x
-      have uA := (tags.nodes u).mpr ⟨i,x,hi,tag,(ep_at_read_l Cn id sm.1).mpr (term.fn.input_mem_of_pairMember xy)⟩
+      have uA := (tags.nodes u).mpr ⟨i,x,hi,tag,(ep_at_read_l Cn id sm.1).mpr (by chaseₛ [term.fn])⟩
       exact ⟨u,tag,(rr u y).mpr ⟨uA,(value jf ji id sm term uA tag).mpr xy⟩⟩
-    · chaseₛ
+    · balance via []
   obtain_dep ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
     obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
-    exact ⟨g,by balance [project, sm.1]⟩)
+    balance [sm.1])
   refine ⟨F,fn,dom,fun i g ig => ?_⟩
   obtain_dep ⟨hi,pg⟩ := (ff i g).mp ig
   obtain_dep ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi

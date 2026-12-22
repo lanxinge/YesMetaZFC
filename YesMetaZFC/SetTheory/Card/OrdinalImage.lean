@@ -20,14 +20,14 @@ set_predicate Ord_image_d / ord_image_m (G F x n) in M using I :=
 theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal κ)
     (hA : M.CardinalLessOrEqual I A κ) (hF : M.IsSetFunctionFromTo I F A B)
     (hs : M.IsSetSurjectiveOnto I F A B) : M.CardinalLessOrEqual I B κ := by
-  obtain ⟨G, hG⟩ := hA
+  obtainₛ G from hA
   obtainₛ g₀, fn, edge := ⟪x ∈ B ↦ n ∈ κ |
     n ∈ κ ∧ Ord_image_d(G, F, x, n) ∧ ∀ m, Ord_image_d(G, F, x, m) → m ∉ n⟫ using I
   case total =>
     intro x hx
     obtainₛ D, hd := ⟪n ∈ κ | Ord_image_d(G, F, x, n)⟫ using I
     obtain_dep ⟨a, ha, hax⟩ := hs x hx
-    obtain_dep ⟨n, hn, han⟩ := hG.1.2.2 a ha
+    chaseₛ [hG] at a as ⟨n, hn, han⟩
     obtain_dep ⟨m, hm, hmin⟩ := hκ.least_eq_l hZF.1 (fun i hi => ((hd i).mp hi).1) ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
     have hmκ := ((hd m).mp hm).1
     refine ⟨m, ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩

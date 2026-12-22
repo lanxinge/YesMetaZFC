@@ -12,12 +12,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-noncomputable def Qname_d (Q c L d P τ : M.Domain) : Prop := Name_d M Q τ ∧
+noncomputable defₛ Qname_d (Q c L d P τ : M.Domain) : Prop := Name_d M Q τ ∧
   ∀ t q, Entry_d M t q τ ↔ M.mem q Q ∧ ∃ x a,
     M.mem x L ∧ x ≠ d ∧ Check_d M c x t ∧ Entry_d M x a P ∧ M.mem q a
 
 set_predicate Qname_check_d / qname_m (Q c L d P τ) in M satisfies qname_read_l :=
-  ⟪name_sat_l(Q, τ) ∧ (∀ t, ∀ q, entry_sat_l(t, q, τ) ↔ q ∈ Q ∧
+  ⟪name_sat_l(Q, τ) ∧ (∀ t q, entry_sat_l(t, q, τ) ↔ q ∈ Q ∧
     (∃ x ∈ L, (¬ Formula.satisfies_extensionalEq_iff_eq(x, d)) ∧ (∃ a, check_sat_l(c, x, t) ∧
     entry_sat_l(x, a, P) ∧ q ∈ a)))⟫
 
@@ -40,7 +40,7 @@ theoremₛ qname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q c L d P τ : T
 
 include hZF
 
-theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P : M.Domain) :
+theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P) :
     ∃ τ, Qname_d Q c L d P τ := by
   obtain_dep ⟨W,mem,names⟩ := check_image_l hZF hc L
   let ρ : Env M 4 := ⟨fun i => [c,L,d,P].get i,fun _ => c⟩
@@ -60,9 +60,9 @@ theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P : M.Domain) :
   refine ⟨τ,name,fun t q => (graph t q).trans ?_⟩
   constructor
   · rintro ⟨_,hq,h⟩
-    exact ⟨hq,(sat t q).mp h⟩
+    balance via []
   · rintro ⟨hq,x,a,hx,nz,check,xa,qa⟩
-    exact ⟨(mem t).mpr ⟨x,hx,check⟩,hq,(sat t q).mpr ⟨x,a,hx,nz,check,xa,qa⟩⟩
+    balance via []
 
 theoremₛ Qname_d.force_l {Q T w c L d A P τ x a t q} (O : Cond_order_d M Q T w)
     (hc) (fn : M.IsSetFunctionFromTo I P L A)

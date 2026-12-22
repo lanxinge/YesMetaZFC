@@ -15,12 +15,12 @@ namespace Env
 variable {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
 
 /-- 任意载体映射逐点作用于环境，不要求它是结构同态。 -/
-noncomputable def map (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f} (ρ : Env ℳ b f) : Env 𝒩 b f where
+noncomputable defₛ map (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f} (ρ : Env ℳ b f) : Env 𝒩 b f where
   boundVal i := e _ (ρ.boundVal i)
   freeVal i := e _ (ρ.freeVal i)
 
-theoremₛ map_pushBound (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
-    (ρ : Env ℳ b f) (a : ℳ.Carrier s) :
+theoremₛ map_pushBound (e) {b f s}
+    (ρ) (a : ℳ.Carrier s) :
     (ρ.pushBound a).map e = (ρ.map e).pushBound (e s a) := by
   apply Env.ext
   · intro s i; cases i <;> rfl
@@ -74,7 +74,7 @@ noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Fn_map ℳ ℳ where
   map _ := id
   function_eq a ts := congrArg (ℳ.funcInterp a) (Values.map_id ts).symm
 
-noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Fn_map 𝒩 𝒱) (e : Fn_map ℳ 𝒩) :
+noncomputable defₛ comp {𝒱 : Structure.{u, v, w, z} σ} (g : Fn_map 𝒩 𝒱) (e) :
     Fn_map ℳ 𝒱 where
   map s a := g.map s (e.map s a)
   function_eq a ts := by rw [e.function_eq, g.function_eq, Values.map_comp]
@@ -95,7 +95,7 @@ noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Str_emb ℳ ℳ where
   map_injective _ _ _ h := h
   relation_iff r ts := by change _ ↔ ℳ.relInterp r (ts.map (fun _ a => a)); rw [Values.map_id]
 
-noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩) :
+noncomputable defₛ comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩) :
     Str_emb ℳ 𝒱 where
   toFn_map := g.toFn_map.comp e.toFn_map
   map_injective s _ _ h := e.map_injective s (g.map_injective s h)
@@ -103,7 +103,7 @@ noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱
     simpa only [Fn_map.comp, Values.map_comp] using (e.relation_iff r ts).trans (g.relation_iff r _)
 
 /-- 嵌入保持指定片段时，只对允许量化的排序要求满射。 -/
-theoremₛ formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow}
+theoremₛ formula_iff_on_m (e) {allow}
     (h : ∀ s, allow s = true → Function.Surjective (e.map s))
     {b f} (φ : Formula σ b f) (ok : φ.quantifier_sorts_m allow) (ρ : Env ℳ b f) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ := by

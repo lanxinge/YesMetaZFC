@@ -62,9 +62,9 @@ variable {L : Structure.{0,0,0,u} τ}
 local_alias "D" => Z2.num_l L
 local_alias "M" => Z2.reduct_m L
 
-noncomputable def Codes_d (L : Structure.{0,0,0,u} τ) : (k : Nat) → (Fin k → Z2.num_l L) → Z2.num_l L → Prop
+noncomputable def Codes_d (L : Structure.{0,0,0,u} τ) : (k : Nat) → (Fin k → D) → D → Prop
   | 0, _, z => z = Z2.zero_l L
-  | k+1, a, z => ∃ w : Z2.num_l L, Pairing.graph_l (ℳ := Z2.reduct_m L) (a 0) w z ∧ Codes_d L k (fun i => a i.succ) w
+  | k+1, a, z => ∃ w : D, Pairing.graph_l (ℳ := M) (a 0) w z ∧ Codes_d L k (fun i => a i.succ) w
 
 theoremₛ sat_m (k) (η : Env L Γ Δ) (a z) :
     (code_m k a z).satisfies η ↔ Codes_d L k (fun i => (a i).eval η) (z.eval η) := by
@@ -85,7 +85,7 @@ theoremₛ total_m (k) (a : Fin k → D) : ∃ z : D, Codes_d L k a z := by
 theoremₛ values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m)
     {k} {a b} {z} (ha : Codes_d L k a z) (hb : Codes_d L k b z) : ∀ i, a i = b i := by
   induction k generalizing z with
-  | zero => exact fun i => Fin.elim0 i
+  | zero => balance via []
   | succ k ih =>
     obtain_dep ⟨w, hw, h₁⟩ := ha
     obtain_dep ⟨v, hv, h₂⟩ := hb
@@ -160,7 +160,7 @@ include h
 
 theoremₛ bounded_m (φ : Formula τ (slots_m k) Δ) (hp : Bounded_m φ) (η) :
     Represents_d (fun a : Assignment L (slots_m k) => φ.satisfies ⟨a, η.freeVal⟩) := by
-  let enc : Formula τ (slots_m k) (N :: Δ) := code_m k (fun i => .bvar (coord_m k i)) (.fvar .here)
+  let enc : Formula τ (slots_m k) (N :: Δ) := code_m k (fun i => .bvar (coord_m k i)) vₘ[.here]
   let test := close_m k (.conj enc (φ.weakenFree N))
   obtain_dep ⟨X, hx⟩ := positive_set_m h test (close_positive_m _ _ (.conj (positive_m _ _ _) (.bounded hp.weaken_m))) η
   have read (z : D) : test.satisfies (η.pushFree z) ↔ ∃ b : Assignment L (slots_m k),
@@ -176,8 +176,8 @@ theoremₛ bounded_m (φ : Formula τ (slots_m k) Δ) (hp : Bounded_m φ) (η) :
   have same : @b = @a := assignment_ext_m (values_m hD hb hz)
   exact same ▸ truth
 
-noncomputable abbrev left_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_m (.fvar .here) (.fvar (.there .here))
-noncomputable abbrev right_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_m (.fvar .here) (.fvar (.there (.there .here)))
+noncomputable abbrev left_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_m vₘ[.here] vₘ[.there .here]
+noncomputable abbrev right_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_m vₘ[.here] vₘ[.there (.there .here)]
 
 /-- 布尔运算只对两个已存在的集合逐点进行。 -/
 theoremₛ boolean_m {R T : Assignment L (slots_m k) → Prop} (a : Represents_d R) (b : Represents_d T)
@@ -197,8 +197,8 @@ theoremₛ project_m {R : Assignment L (slots_m (k+1)) → Prop} (r : Represents
     Represents_d (fun a : Assignment L (slots_m k) => ∃ x : D, R (Assignment.push x a)) := by
   obtain_dep ⟨Y, hy⟩ := r
   let p : OpenFormula τ [N,S] := .existsE N (.existsE N (.conj
-    (pair_m (.bvar (.there .here)) (.fvar .here) (.bvar .here))
-    (Logic.Arithmetic.Z2.mem_m (.bvar .here) (.fvar (.there .here)))))
+    (pair_m bₘ[.there .here] vₘ[.here] bₘ[.here])
+    (Logic.Arithmetic.Z2.mem_m bₘ[.here] vₘ[.there .here])))
   let η : Env L [] [S] := Env.empty.pushFree Y
   obtain_dep ⟨X, hx⟩ := positive_set_m h p (.ex (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _))))) η
   have read (z : D) : p.satisfies (η.pushFree z) ↔ ∃ x w : D, Pairing.graph_l (ℳ := M) x z w ∧ Z2.mem_l w Y := by

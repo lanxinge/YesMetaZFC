@@ -10,14 +10,14 @@ open Logic.Arithmetic.PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l prim
 set_option autoImplicit false
 local_alias "s" => sort_m.num
 
-noncomputable def countable_d (S : (Nat → Bool) → Prop) : Prop := ∃ e : Nat → {X // S X}, Function.Surjective e
+noncomputable defₛ countable_d (S : (Nat → Bool) → Prop) : Prop := ∃ e : Nat → {X // S X}, Function.Surjective e
 
 private theoremₛ level_m (i : Nat) : fst_l i ≤ 2*i := by
   have h := (pair_le (fst_l i) (snd_l i)).1
   rw [pair_unpair_l] at h
   omega
 
-private noncomputable def body_l (i : Nat) : Formula (fin_l (2*i)) [s] [] :=
+private noncomputable defₛ body_l (i) : Formula (fin_l (2*i)) [s] [] :=
   (incl_l (level_m i)).fm ((fm_at (const_m (fst_l i)) [s] [] (snd_l i)).getD .truth)
 
 private theoremₛ body_hit {m} (q : Formula (fin_l m) [s] []) (i)
@@ -119,7 +119,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
   have bit {n : Nat} (j : Fin (2*n)) (i : Nat) :
       (bit_sent p j i).TrueIn ((all_l (2*n)).red V) ↔ StdBit.bit_d (C j.val) i := by
     have hm : Theory.Models (base_l.red ((all_l (2*n)).red V)) Logic.Arithmetic.PA.theory_m := ha
-    have e := bit_sent_m ((all_l (2*n)).red V) hm p (congrFun hp) j i
+    haveₛ e := bit_sent_m .. hm p (congrFun hp) j i
     change _ ↔ StdBit.bit_d (A := A) (const_val V j.val) i at e
     exact e
   have ssy (X : Nat → Bool) : ssy_d A X ↔ S X := by
@@ -154,7 +154,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
   balance via []
 
 /-- Scott 定理。可数 Scott 集恰是可数非标准 PA 模型的标准系统。 -/
-theoremₛ scott_iff_m (S : (Nat → Bool) → Prop) : Scott_d S ∧ countable_d S ↔
+theoremₛ scott_iff_m (S) : Scott_d S ∧ countable_d S ↔
     ∃ A : Structure.{0,0,0,0} signature_m, Theory.Models A Logic.Arithmetic.PA.theory_m ∧
       (∃ e : Nat → num_l A, Function.Surjective e) ∧ (∃ a : num_l A, ¬ Numeral.Std_d a) ∧
       ∀ X, ssy_d A X ↔ S X := by

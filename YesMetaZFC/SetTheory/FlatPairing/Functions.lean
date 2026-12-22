@@ -65,8 +65,8 @@ theoremₛ fp_rank_code_l .. (I hZF)
   exact (rt_fp_pair_l I hZF hV nx w (x.eval ρ) (y.eval ρ) (p.eval ρ) hω).mp (eq ▸ pair)
 
 /-- 包含 ω 的实际秩层自动得到原平坦配对解释，不以整个源的模型性作前提。 -/
-noncomputable def fp_rank_interpretation_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    {ω ν X : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hωX : M.mem ω X) :
+noncomputable defₛ fp_rank_interpretation_l .. (I hZF)
+    {ω ν X} (hω hV hωX) :
     FlatPairing.convention.Interpretation (rt_model_l X ⟨⟨ω, hωX⟩⟩) where
   Codes p x y := Fp_pair_d ω x.val y.val p.val
   realizes := fp_rank_code_l I hZF hω hV hωX ⟨⟨ω, hωX⟩⟩
@@ -128,8 +128,8 @@ theoremₛ rt_fp_function_l (f) : (N).IsSetFunction J f ↔ M.IsSetFunction K f.
   constructor
   · rintro ⟨relation, functional⟩
     refine ⟨by balance [Iff.mp, rt_fp_relation_l] , fun a b c hab hac => ?_⟩
-    have ab := rt_fp_coordinates_l I hZF hω hV f.property hab
-    have ac := rt_fp_coordinates_l I hZF hω hV f.property hac
+    haveₛ ab := rt_fp_coordinates_l via [f.property, hab]
+    haveₛ ac := rt_fp_coordinates_l via [f.property, hac]
     exact congrArg Subtype.val (functional ⟨a, ab.1⟩ ⟨b, ab.2⟩ ⟨c, ac.2⟩
       ((entry _ _ f).mpr hab) ((entry _ _ f).mpr hac))
   · rintro ⟨relation, functional⟩
@@ -147,7 +147,7 @@ theoremₛ rt_fp_function_from_l (f A B : (N).Domain) :
       obtain_dep ⟨y, hxy⟩ := (domain ⟨x, trans A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
     · rintro ⟨y, hxy⟩
-      have xy := rt_fp_coordinates_l I hZF hω hV f.property hxy
+      haveₛ xy := rt_fp_coordinates_l via [f.property]
       exact (domain ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, (entry _ _ f).mpr hxy⟩
     · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, trans A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
@@ -155,7 +155,7 @@ theoremₛ rt_fp_function_from_l (f A B : (N).Domain) :
     refine ⟨by balance [Iff.mpr, rt_fp_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
-      exact ⟨⟨y, (rt_fp_coordinates_l I hZF hω hV f.property hxy).2⟩, (entry _ _ f).mpr hxy⟩
+      exact ⟨⟨y, (fillₛ rt_fp_coordinates_l via [f.property]).2⟩, (entry _ _ f).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (domain x.val).mpr ⟨y.val, (entry _ _ f).mp hxy⟩
     · obtain_dep ⟨y, hy, hxy⟩ := total x.val hx

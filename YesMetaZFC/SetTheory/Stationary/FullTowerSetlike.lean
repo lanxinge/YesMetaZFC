@@ -23,7 +23,7 @@ theoremₛ ft_bounded_representative_l {r s} {B}
     (member : Ft_mem_d I s r) : ∃ t : Ft_rep_m I G,
       Ft_eq_d I s t ∧ M.IsSetFunctionFromTo I t.graph t.condition B := by
   obtain_dep ⟨q, hq, qs, _, truth⟩ := member
-  obtainₛ Y, hY := ⟪⋃q⟫
+  letₛ Y := ⟪⋃q⟫
   obtain_dep ⟨f, hf, graph⟩ := ft_eval_function_l I hZF
     (fun z hz => by
       obtain_dep ⟨x, _, hx, _, _⟩ := truth z hz
@@ -66,7 +66,7 @@ theoremₛ ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
   exact (product p).mpr ⟨z,
     (unionP z).mpr ⟨t.condition, (generic.proper t.condition t.generic).1,
       hf.input_mem_of_pairMember edge⟩,
-    x, hf.output_mem_of_pairMember edge, code⟩
+    x, by chaseₛ, code⟩
 
 include order generic in
 /-- 实际地面图池在原始商中覆盖全部前驱，未调用整个商良基。 -/

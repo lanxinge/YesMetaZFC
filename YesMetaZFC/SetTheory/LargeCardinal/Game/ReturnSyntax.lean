@@ -23,7 +23,7 @@ theoremₛ Tg_saved_d.node_l {ω Y R η C L V q c} {v}
   obtain_dep ⟨ρ, code, round, hw, _⟩ := h.membership_l I hZF.1 model (trans C h.context.member) nc
   have eq := code.inj_l I hZF.1 cv
   have same (i : Fin 54) : (ρ.bound i).val = v i := congrFun eq i.succ.succ
-  obtain_dep ⟨finite,node⟩ := tg_round_node_l (ZF.modelsKP hZF) hω ct nc ρ round hw
+  obtain_dep ⟨finite,node⟩ := fillₛ tg_round_node_l via [ZF.modelsKP hZF, hw]
   exact ⟨same 22 ▸ finite, cv.values_l I hZF.1,
     same 22 ▸ same 19 ▸ same 40 ▸ same 41 ▸ same 42 ▸ node⟩
 
@@ -48,7 +48,7 @@ theoremₛ Tg_sequence_d.archive_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 �
   intro i
   constructor
   · intro hi
-    obtain_dep ⟨s, _, hs⟩ := h.function.2.1 i hi
+    chaseₛ [h.function] at i as ⟨s, _, hs⟩
     obtain_dep ⟨n, succ, v, code, run, num⟩ := h.rows i s hs
     obtain_dep ⟨r, p, pair, hp⟩ := (run.past.sequence.2.2 i).mp (num.symm ▸ succ.predecessor_mem)
     exact ⟨r, p, pair, (columns 5 p).mpr ⟨v, i, s, hs, code, hp⟩⟩
@@ -67,7 +67,7 @@ theoremₛ Tg_sequence_d.archive_order_l {ω c o C γ Z A D f m n r s i j t u} {
     (ri : KPair_d M r i t) (sj : KPair_d M s j u) (lt : M.mem m n) : M.mem i j := by
   have hn := ((h.archive_l hZF hw columns).1 n).mpr ⟨s, hs⟩
   obtain_dep ⟨k, hk, succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF hn ⟨m, lt⟩
-  obtain_dep ⟨a, _, ha⟩ := h.function.2.1 k hk
+  chaseₛ [h.function] at k as ⟨a, _, ha⟩
   obtain_dep ⟨n', ns, v, code, run, num⟩ := h.rows k a ha
   have round : v 37 = n := num.trans (ns.eq hZF.1 succ)
   obtain_dep ⟨r', hmr⟩ := (run.past.sequence.2.2 m).mp (round.symm ▸ lt)
@@ -81,10 +81,10 @@ theoremₛ Tg_sequence_d.archive_order_l {ω c o C γ Z A D f m n r s i j t u} {
   subst i'
   obtain_dep ⟨d, hd, _⟩ := run.links m i Y R μ K η C L V q ⟨r, hmr, cell⟩
   have hi := (run.tree.tree.diagram.model_domain i).mpr ⟨d, hd⟩
-  obtain_dep ⟨b, _, hb⟩ := h.function.2.1 n hn
+  chaseₛ [h.function] at n as ⟨b, _, hb⟩
   obtain_dep ⟨_, _, w, pack, _⟩ := h.rows n b hb
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-    Y', R', μ', K', η', C', L', V', q', _, _, _, _, row, _⟩ := (h.steps k n a b succ ha hb).read_l hZF code pack
+    Y', R', μ', K', η', C', L', V', q', _, _, _, _, row, _⟩ := (fillₛ h.steps via []).read_l hZF code pack
   obtain_dep ⟨r', ⟨p, pair, hp⟩, cell'⟩ := row
   have image : Rd_entry_d n r' (U 5) := round ▸
     (show Rd_entry_d (v 37) r' (U 5) from ⟨p, pair, (columns 5 p).mpr ⟨w, n, b, hb, pack, hp⟩⟩)
@@ -101,9 +101,9 @@ theoremₛ Tg_sequence_d.archive_unique_l {ω c o C γ Z A D f m n r s i t u} {U
   have hn := (domain n).mpr ⟨s, hs⟩
   rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm n hn with eq | lt | gt
   · have eq := hZF.1.eq_of_same_members m n eq
-    exact ⟨eq, archive.2 n r s (eq ▸ hr) hs⟩
-  · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i (h.archive_order_l hZF hw columns archive hr hs ri si lt)).elim
-  · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i (h.archive_order_l hZF hw columns archive hs hr si ri gt)).elim
+    balance [archive.2]
+  · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i (fillₛ h.archive_order_l via [])).elim
+  · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i (fillₛ h.archive_order_l via [])).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -136,16 +136,16 @@ theoremₛ It_pull_subset_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P}
   rcases odd with reset | ⟨_, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, a, b, z, row, branch,
     hj, _, hn, hga, succ, _, graph, is, ss, it, st⟩
   · exact Or.inl ⟨reset.1, reset.2.1, reset.2.2.1⟩
-  · obtain_dep ⟨yt, old⟩ := saved _ _ _ _ _ _ _ _ _ _ _ row
+  · obtain_dep ⟨yt, old⟩ := fillₛ saved .. row
     have hb := branch
     obtain_dep ⟨v, code, _, num, _⟩ := hb
     obtain_dep ⟨c, hc, mc⟩ := links _ _ _ _ _ _ _ _ _ _ _ row
-    have finite : M.mem n₀ ω := num ▸ (old.node_l hZF hw mc yt code).1
+    have finite : M.mem n₀ ω := num ▸ (fillₛ old.node_l via []).1
     obtain_dep ⟨m, X, R', μ', K', η', C', L', V', q', row'⟩ := present
     obtain_dep ⟨d, hd, mx⟩ := links _ _ _ _ _ _ _ _ _ _ _ row'
-    have xt := (saved _ _ _ _ _ _ _ _ _ _ _ row').1
-    have emb := diagram.elementary k α j c Y R d X R' hj hc hd mc.1 mx.1
-    have fixed := emb.natural_l hZF hw yt xt mc mx old.context.omega_mem n₀ finite
+    have xt := (fillₛ saved .. row').1
+    haveₛ emb := diagram.elementary via [mc.1, mx.1]
+    haveₛ fixed := emb.natural_l via [old.context.omega_mem]
     have eq := emb.1.1.1.2 n₀ b n₀ hn fixed
     subst b
     refine Or.inr ⟨Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, row, branch, finite, succ, ?_⟩
@@ -169,24 +169,24 @@ theoremₛ It_embedding_d.odd_l (hZF) {ω H T Q G π P b d N W}
   rcases odd with reset | ⟨_, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, a, b, z, row, branch,
     hj, _, hn, hga, succ, _, graph, is, ss, it, st⟩
   · exact Or.inl ⟨reset.1, reset.2.1, reset.2.2.1⟩
-  · obtain_dep ⟨yt, old⟩ := saved _ _ _ _ _ _ _ _ _ _ _ row
+  · obtain_dep ⟨yt, old⟩ := fillₛ saved .. row
     have hb := branch
     obtain_dep ⟨v, code, _, num, _⟩ := hb
     obtain_dep ⟨c, hc, mc⟩ := links _ _ _ _ _ _ _ _ _ _ _ row
-    have finite : M.mem n₀ ω := num ▸ (old.node_l hZF hw mc yt code).1
+    have finite : M.mem n₀ ω := num ▸ (fillₛ old.node_l via []).1
     obtain_dep ⟨m, X, R', μ', K', η', C', L', V', q', row'⟩ := present
     obtain_dep ⟨d, hd, mx⟩ := links _ _ _ _ _ _ _ _ _ _ _ row'
-    have xt := (saved _ _ _ _ _ _ _ _ _ _ _ row').1
-    have emb := diagram.elementary k α j c Y R d X R' hj hc hd mc.1 mx.1
-    have fixed := emb.natural_l hZF hw yt xt mc mx old.context.omega_mem n₀ finite
+    have xt := (fillₛ saved .. row').1
+    haveₛ emb := diagram.elementary via [mc.1, mx.1]
+    haveₛ fixed := emb.natural_l via [old.context.omega_mem]
     have eq := emb.1.1.1.2 n₀ b n₀ hn fixed
     subst b
     have carry {a b z p q x y : M.Domain} (image : Rd_entry_d a z j) (sub : M.MemberSubset z b)
         (hp : Rd_entry_d k p P) (hq : Rd_entry_d α q P) (hax : Rd_entry_d a x p) (hby : Rd_entry_d b y q) :
         M.MemberSubset x y := by
-      have left := cone.elementary k p c Y R hp hc mc.1
-      have right := cone.elementary α q d X R' hq hd mx.1
-      obtain_dep ⟨z', _, hz⟩ := right.1.1.2.2 z (emb.1.1.output_mem_of_pairMember image)
+      haveₛ left := cone.elementary via [mc.1]
+      haveₛ right := cone.elementary via [mx.1]
+      chaseₛ [right.1] at z as ⟨z', _, hz⟩
       have eq := left.1.1.1.2 a z' x (cone.commute k α j p q hj hp hq a z z' image hz) hax
       exact eq ▸ (right.subset_l hZF hw xt nt mx mn hz hby).mp sub
     refine Or.inr ⟨Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, row, branch, finite, succ, ?_⟩
@@ -255,7 +255,7 @@ theoremₛ Tg_return_node_d.graphs_l (hZF : M.Models ZF) {ω H π P m i n S s t 
   exact Fin.cases ⟨a,j,es.trans hs ▸ ia,leg,va⟩
     (Fin.cases ⟨b,j,et.trans ht ▸ ib,leg,vb⟩ (Fin.cases ⟨c,j,eg.trans hg ▸ ic,leg,vc⟩ (fun k => Fin.elim0 k))) k
 
-noncomputable def Tg_return_growth_d (hZF : M.Models ZF) (ω H π P N m i ℓ k : M.Domain) : Prop :=
+noncomputable defₛ Tg_return_growth_d (hZF) (ω H π P N m i ℓ k : M.Domain) : Prop :=
   ∃ n S s t g n₀ S₀ s₀ t₀ g₀, M.mem n ω ∧ M.mem n₀ ω ∧ M.mem g N ∧ M.mem g₀ N ∧
     M.SuccessorOf n n₀ ∧ Tg_node_d (kp_pair_l (ZF.modelsKP hZF)) n S s t g ∧
     Tg_node_d (kp_pair_l (ZF.modelsKP hZF)) n₀ S₀ s₀ t₀ g₀ ∧
@@ -278,7 +278,7 @@ structure Tg_odd_limit_d (hZF : M.Models ZF) (ω T G b H π N P : M.Domain) : Pr
       Tg_return_growth_d hZF ω H π P N m α ℓ k
 
 /-- 5.15 另外使用的返回因子；它不再是任意良基分支取并的前提。 -/
-noncomputable def Tg_return_model_d (hZF : M.Models ZF) (ω o c X T Q G b π N P : M.Domain) : Prop :=
+noncomputable defₛ Tg_return_model_d (hZF) (ω o c X T Q G b π N P : M.Domain) : Prop :=
   ∃ A Rₐ a U Rᵤ u Q₀ G₀ c₀ X₀ R₀ π₀ d W σ,
     M.TransitiveSet A ∧ M.TransitiveSet U ∧ M.mem ω A ∧
     Smem_d (kp_pair_l (ZF.modelsKP hZF)) a A Rₐ ∧ Smem_d (kp_pair_l (ZF.modelsKP hZF)) u U Rᵤ ∧
@@ -318,8 +318,8 @@ theoremₛ Tg_odd_compatible_d.growth_l {ω T G b H π N P}
       balance [nodes, cell.choose_spec.1]
     obtain_dep ⟨n', S', s', t', g', hn', _, _, _, hg', node', trace'⟩ := get hi row
     obtain_dep ⟨n₀, S₀, s₀, t₀, g₀, hn₀, _, _, _, hg₀, node₀, trace₀⟩ := get hk row₁
-    obtain_dep ⟨en, images'⟩ := trace'.graphs_l hZF archive row br
-    obtain ⟨en₀, images₀⟩ := trace₀.graphs_l hZF archive row₁ br₁
+    obtain_dep ⟨en, images'⟩ := fillₛ trace'.graphs_l via []
+    obtain ⟨en₀, images₀⟩ := fillₛ trace₀.graphs_l via []
     have succ : M.SuccessorOf n' n₀ := en.symm ▸ en₀.symm ▸ succ
     refine_pack ⟨n', S', s', t', g', n₀, S₀, s₀, t₀, g₀, hn', hn₀, hg', hg₀, succ,
       node', node₀, trace', trace₀, ?_, ?_⟩
@@ -327,7 +327,7 @@ theoremₛ Tg_odd_compatible_d.growth_l {ω T G b H π N P}
       obtain_dep ⟨x, j₀, ix, hj₀, vx⟩ := images₀ a
       balance [sub] via [images' a]
     · intro eq
-      obtain_dep ⟨z, hz⟩ := (node'.2.2.1.2 n₀).mp succ.predecessor_mem
+      obtainₛ z from (node'.2.2.1.2 n₀).mp succ.predecessor_mem
       exact KP.mem_irrefl_d (ZF.modelsKP hZF) n₀ ((node₀.2.2.1.2 n₀).mpr ⟨z, eq.symm ▸ hz⟩)
 
 end
@@ -353,13 +353,13 @@ theoremₛ tg_return_node0_sat_l (hE : Extensional M) (ρ : Env M 11) :
   · rintro ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, num, a, b, c, d, j, facts⟩
     exact_pack ⟨v, (fun i => [Y, R, μ, K, η, C, L, V, q, a, b, c, d, j].get i), row, code, num, facts⟩
 
-noncomputable def tg_return_node_m {d} (ω H π P m i n S s t g : Term d) : Formula 1 d :=
+noncomputable defₛ tg_return_node_m {d} (ω H π P m i n S s t g : Term d) : Formula 1 d :=
   tg_return_node0_m.bind (fun j => [ω,H,π,P,m,i,n,S,s,t,g].get j)
 
 @[simp] theoremₛ tg_return_node_closed_l {d} (v : Fin 11 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_return_node0_m.bind v).FreeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _ hv _).mpr tg_return_node0_closed_l
 
-theoremₛ tg_return_node_sat_l (hE) {d} (ρ : Env M d) (ω H π P m i n S s t g : Term d) :
+theoremₛ tg_return_node_sat_l (hE) .. (ρ : Env M d) (ω H π P m i n S s t g) :
     Formula.satisfies ρ (tg_return_node_m ω H π P m i n S s t g) ↔
       Tg_return_node_d (ω.eval ρ) (H.eval ρ) (π.eval ρ) (P.eval ρ) (m.eval ρ) (i.eval ρ)
         (n.eval ρ) (S.eval ρ) (s.eval ρ) (t.eval ρ) (g.eval ρ) := by

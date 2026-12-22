@@ -108,9 +108,9 @@ theoremₛ relation_converse_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := relation_converse_operator_theory) (Γ := Γ)
     (relation_converse_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons relation .nil))
     (by exact Or.inl rfl)
@@ -127,11 +127,11 @@ theoremₛ relation_composition_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := relation_composition_operator_theory) (Γ := Γ)
     (relation_composition_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons candidate (.cons second (.cons first .nil)))
     (by exact Or.inl rfl)
@@ -176,7 +176,7 @@ theoremₛ relation_converse_unique
       relation_converse_spec relation first ⟶ₘ
         relation_converse_spec relation second ⟶ₘ
           (first ≐ₘ second) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     relation_converse_member_condition
       (relation.weakenFree SetSort.set) element
@@ -190,7 +190,7 @@ theoremₛ relation_composition_unique
       relation_composition_spec first second left ⟶ₘ
         relation_composition_spec first second right ⟶ₘ
           (left ≐ₘ right) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     relation_composition_member_condition
       (first.weakenFree SetSort.set)

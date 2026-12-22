@@ -60,6 +60,6 @@ theoremₛ row_limit_unique_l (hE) {k ω δ F H σ D V σ' D' V'}
 theoremₛ row_lim_prefix_l (hE) {k ω σ F p α B a} (hp : Row_lim_d I k ω σ F p)
     (hB : Entry_d M α B F) (ha : M.IsRestrictionOf I a p α) : M.mem a B := by
   obtain_dep ⟨b, hb, hbp⟩ := hp.2.2 α B hB
-  exact (ha.eq hE hbp).symm ▸ hb
+  balance [ha.eq]
 
 end YesMetaZFC.Model.Forcing.Internal

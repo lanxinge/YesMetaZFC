@@ -18,28 +18,28 @@ variable {parameters : SetContext}
 noncomputable abbrev Candidate_m (parameters : SetContext) :=
   OpenFormula ℒ (pureContext_m (SetSort.set :: parameters))
 
-noncomputable def sourceTemplate_m (P : Candidate_m parameters) : ObjectDiagonal.ParameterFormula_m parameters :=
+noncomputable defₛ sourceTemplate_m (P : Candidate_m parameters) : ObjectDiagonal.ParameterFormula_m parameters :=
   PureOpenTransfer.embed_m P
 
-noncomputable def sourceLiar_m (P : Candidate_m parameters) : SetOpenFormula parameters :=
+noncomputable defₛ sourceLiar_m (P) : SetOpenFormula parameters :=
   ReducedTarski.Parameters.liarFormula_m (sourceTemplate_m P)
 
-noncomputable def liarFormula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
+noncomputable defₛ liarFormula_m (P) : OpenFormula ℒ (pureContext_m parameters) :=
   translate_m (sourceLiar_m P)
 
 /-- 候选在原 quotation 处的实例，消去全部支撑符号后的纯公式。 -/
-noncomputable def predicate_m (P : Candidate_m parameters) (φ : SetOpenFormula parameters) :
+noncomputable defₛ predicate_m (P) (φ : SetOpenFormula parameters) :
     OpenFormula ℒ (pureContext_m parameters) :=
   translate_m (ReducedTarski.Parameters.predicate_m (sourceTemplate_m P) φ)
 
 /-- 原公式的闭 quotation 在规范扩张中的值，与参数赋值无关。 -/
-noncomputable def quotation_m {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) (φ : SetOpenFormula parameters) : PureModel.Carrier ℳ :=
+noncomputable defₛ quotation_m {ℳ : Structure.{0,0,0,x} ℒ}
+    (hℳ : Theory.Models ℳ PureModel.theory) (φ) : PureModel.Carrier ℳ :=
   (IntrinsicQuotation.quote φ).eval (Env.empty : Env (PureCompletedStage.expansion hℳ).model [] [])
 
-private theoremₛ quote_eval_m {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) (env : Env ℳ [] (pureContext_m parameters))
-    (φ : SetOpenFormula parameters) :
+private theoremₛ quote_eval_m ..
+    (hℳ) (env : Env ℳ [] (pureContext_m parameters))
+    (φ) :
     (ObjectParameterDiagonal.quote_m φ).eval (sourceEnv_m hℳ env) = quotation_m hℳ φ := by
   simpa only [ObjectParameterDiagonal.quote_m, quotation_m, Term.substitute, Env.empty_unique] using
     Term.eval_substitute (sourceEnv_m hℳ env)
@@ -56,15 +56,15 @@ theoremₛ predicate_satisfies_m ..
   balance [embed_canonical_m]
 
 theoremₛ liar_fixed_point_m (P) :
-    Derives PureModel.theory [] (.iff (liarFormula_m P) (.neg (predicate_m P (sourceLiar_m P)))) :=
+    ⊢ₘ[PureModel.theory] (.iff (liarFormula_m P) (.neg (predicate_m P (sourceLiar_m P)))) :=
   translate_derives_m (ReducedTarski.Parameters.liar_fixed_point_m (sourceTemplate_m P))
 
 theoremₛ liar_refutes_m (P) :
-    Derives PureModel.theory [] (.neg (.iff (predicate_m P (sourceLiar_m P)) (liarFormula_m P))) :=
+    ⊢ₘ[PureModel.theory] (.neg (.iff (predicate_m P (sourceLiar_m P)) (liarFormula_m P))) :=
   Tarski.liar_refutes_m (liar_fixed_point_m P)
 
 theoremₛ liar_refutes_closed_m (P) :
-    Derives PureModel.theory [] (Metatheory.Formula.forall_close
+    ⊢ₘ[PureModel.theory] (Metatheory.Formula.forall_close
       (.neg (.iff (predicate_m P (sourceLiar_m P)) (liarFormula_m P)))) :=
   Metatheory.Derives.forall_close_of_derives (liar_refutes_m P)
 
@@ -75,9 +75,9 @@ theoremₛ biconditional_unprovable_m (P)
     (SemanticTransfer.consistent_open_m PureRosserSchedule.target hT _)
 
 /-- 原公式按自身原编码索引，右侧为其纯隶属翻译。 -/
-noncomputable def TruthSchema_m (P : Candidate_m parameters) : Prop :=
+noncomputable defₛ TruthSchema_m (P) : Prop :=
   ∀ φ : SetOpenFormula parameters,
-    Derives PureModel.theory [] (.iff (predicate_m P φ) (translate_m φ))
+    ⊢ₘ[PureModel.theory] (.iff (predicate_m P φ) (translate_m φ))
 
 theoremₛ undefinable_syntax_m (parameters : SetContext)
     (hT) :
@@ -85,8 +85,8 @@ theoremₛ undefinable_syntax_m (parameters : SetContext)
   rintro ⟨P, h⟩
   balance [biconditional_unprovable_m, h, sourceLiar_m]
 
-noncomputable def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
-    (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) : Prop :=
+noncomputable defₛ DefinesSatisfaction_m ..
+    (env P) : Prop :=
   ∀ φ : SetOpenFormula parameters, (predicate_m P φ).satisfies env ↔ (translate_m φ).satisfies env
 
 theoremₛ liar_fails_at_m .. (hℳ env P) :

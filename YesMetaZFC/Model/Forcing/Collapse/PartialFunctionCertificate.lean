@@ -24,8 +24,8 @@ private theoremₛ coll_surj_force_iff_l (hE : Extensional M) {B R z T w f a} :
         ((⟨Fin.cases T (fun _ => w), fun _ => w⟩ : Env M 2).push f) a ↔
       Forces_d M B R z fn_body_m (fn_env_l T w f) a ∧
         Forces_d M B R z onto_body_m (fn_env_l T w f) a := by
-  have same : ∀ i, ((⟨Fin.cases T (fun _ => w), fun _ => w⟩ : Env M 2).push f).bound i =
-      (fn_env_l T w f).bound i := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  have same : ∀ i, ({ envₛ[T, w] with free := fun _ => w }.push f).bound i =
+      (fn_env_l T w f).bound i := by rowₛ
   exact (forces_env_l hE coll_surj_s.code.erase coll_surj_s.code.closed _ (fn_env_l T w f) same a).trans
     (forces_conj_l fn_body_m onto_body_m (fn_env_l T w f) a)
 
@@ -73,7 +73,7 @@ structure Psurj_d (B R z X Y : M.Domain) : Prop where
   output : ∀ y, M.mem y Y → ∀ p, M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ ∃ x, Entry_d M x y q
 
 set_predicate Psurj_formula_d / psurj_m (B R z X Y) in M using I, hZF.1 satisfies psurj_formula_l :=
-  ⟪(∀ p ∈ B, pfn_sat_l(X, Y, p)) ∧ (∀ p, ∀ q, entry_sat_l(p, q, R) → q ⊆ p) ∧
+  ⟪(∀ p ∈ B, pfn_sat_l(X, Y, p)) ∧ (∀ p q, entry_sat_l(p, q, R) → q ⊆ p) ∧
     (∀ x ∈ X, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ q, below_sat_l(B, R, z, q, p) ∧
     (∃ y, entry_sat_l(x, y, q))) ∧ (∀ y ∈ Y, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) →
     ∃ q, below_sat_l(B, R, z, q, p) ∧ (∃ x, entry_sat_l(x, y, q)))⟫
@@ -138,7 +138,7 @@ theoremₛ Psurj_d.collapse_l {B R z X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z
   have force := forces_of_generics_l φ hφ psurj_raw_m psurj_raw_m_freeClosed e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
       obtain_dep ⟨h,checkT,checkW⟩ := (psurj_raw_sat_l N hN η).mp hraw
-      obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
+      obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
       obtain_dep ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)

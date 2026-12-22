@@ -27,8 +27,8 @@ theoremₛ compose_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.
   constructor
   · intro x y z w xy xz yw
     obtain_dep ⟨a,xa,az⟩ := (src.entry_l ff gg).mp xz
-    obtain_dep ⟨b,bu,yb⟩ := fn.2.1 y (hn.bound_l yw).1
-    obtain_dep ⟨c,_,bc⟩ := gn.2.1 b bu
+    chaseₛ [fn] at y as ⟨b,bu,yb⟩
+    chaseₛ [gn] at b as ⟨c,_,bc⟩
     exact (fn0_function_l k hn).1.2 _ _ _ (dst yb bc) yw ▸
       right.1 a b z c (left.1 x y a b xy xa yb) az bc
   intro mn
@@ -40,24 +40,23 @@ theoremₛ compose_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.
   refine (s.win.inter_l Z (s.win.principal_l Z s.coord) hit).mono_l ?_
   rintro i ⟨iv,call⟩ b c ib ic
   obtain_dep ⟨a,_,ia⟩ := x.row_l iv
-  exact (src.value_l ff gg (run i iv a b ia ib)).mp (call a c ia ic)
+  balance [src.value_l]
 
-theoremₛ pair_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.U h.target.U G')
-    (hn : Fn0_d h.target.U h.target.U H') (src : Ra_zip_d W F G H)
+theoremₛ pair_l (fn gn hn) (src : Ra_zip_d W F G H)
     (dst : ∀ ⦃x a b p⦄, Rd_entry_d x a F' → Rd_entry_d x b G' → KPair_d M p a b → Rd_entry_d x p H') :
     Match m H H' := by
   let t := h.target
   constructor
   · intro x y p q xy xp yq
     obtain_dep ⟨a,_,b,_,xa,xb,tag⟩ := src.2 x p xp
-    obtain_dep ⟨u,_,yu⟩ := fn.2.1 y (hn.bound_l yq).1
-    obtain_dep ⟨v,_,yv⟩ := gn.2.1 y (hn.bound_l yq).1
-    obtain_dep ⟨c,_,pc⟩ := t.map.inject.1.2.2 p (src.1.bound_l xp).2
+    chaseₛ [fn] at y as ⟨u,_,yu⟩
+    chaseₛ [gn] at y as ⟨v,_,yv⟩
+    chaseₛ [t.map.inject, (src.1.bound_l xp).2] at p as ⟨c,_,pc⟩
     have au := left.1 x y a u xy xa yu
     have bv := right.1 x y b v xy xb yv
     have pair : KPair_d M c u v := by
       transferₛ from tag via t.map.delta using [pc,au,bv,kpair0_delta_l] reading kpair0_sat_l
-    exact (fn0_function_l k hn).1.2 _ _ _ (dst yu yv pair) yq ▸ pc
+    chaseₛ
   intro mn
   apply dj_tracks_l Z t
   intro s x p hit
@@ -73,6 +72,6 @@ theoremₛ pair_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.U h
   obtain_dep ⟨a,_,b,_,wa,wb,ab⟩ := src.2 w q (call w q iw iq)
   have au := (fn0_function_l k (h.toRa_measured_m.bound_l Z mf)).1.2 w a u wa (eval i iv w u iw iu)
   have bv := (fn0_function_l k (h.toRa_measured_m.bound_l Z mg)).1.2 w b v wb (run i iv w v iw iv')
-  exact (pair q u v iq iu iv').mp (au ▸ bv ▸ ab)
+  balance [pair]
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_active_lift_m

@@ -23,7 +23,7 @@ theoremₛ It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (hγ : M.mem γ X)
     (ord : M.IsOrdinal γ) (hκ : M.mem κ X) (lower : M.MemberSubset γ κ) :
     It_lower_d I γ X R κ := by
-  obtain_dep ⟨z, layer, _⟩ := rr_layer_mem_l I hZF model trans hγ ord.transitive
+  obtain_dep ⟨z, layer, _⟩ := fillₛ rr_layer_mem_l via [ord.transitive]
   exact ⟨γ, z, layer, fun x hx => (model.2 x κ).mpr
     ⟨((model.2 x γ).mp hx).1, hκ, lower x ((model.2 x γ).mp hx).2.2⟩⟩
 

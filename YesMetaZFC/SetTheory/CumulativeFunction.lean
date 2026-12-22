@@ -39,44 +39,44 @@ theoremₛ v_small_range_l {δ ν Z D F μ} (hcf : M.IsCofinality I ν δ)
     (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ)
     (hZ : V_d I δ Z) (hf : M.IsSetFunctionFromTo I F D Z) :
     ∃ β C, M.mem β δ ∧ V_d I β C ∧ M.IsSetFunctionFromTo I F D C := by
-  obtain_dep ⟨Q, hQ⟩ := hcf.hasCofinalSequence
+  obtainₛ Q from hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
   let I₀ := I
   obtainₛ (point) G, hg, spec := ⟪i ∈ D ↦ α ∈ δ | ∃ x ∈ Z, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using I₀
   case value =>
     intro i hi
-    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain ⟨α, hα⟩ := rk_exists_l I hZF x
+    chaseₛ [hf] at i as ⟨x, hx, hix⟩
+    obtainₛ α from rk_exists_l I hZF x
     refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
     · balance [Iff.mp, rk_mem_l]
     · intro β hb
       obtain_dep ⟨y, _, hiy, hb⟩ := hb
       exact rk_unique_l I hZF.1 hα (hf.1.2 i y x hiy hix ▸ hb)
-  obtainₛ S, hS := ⟪ranₛ(G)⟫
+  letₛ S := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo I G D S := ⟨hg.1, hg.2.1, fun i hi =>
     (hg.2.2 i hi).imp fun α ha => ⟨(hS α).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have size := ordinal_image_bound_l I hZF (hcf.isCardinal.1.mem hμ) hD gs
-    (fun α hα => ((hS α).mp hα).imp fun i hi => ⟨hg.input_mem_of_pairMember hi, hi⟩)
+    (fun α hα => ((hS α).mp hα).imp fun i hi => ⟨by chaseₛ, hi⟩)
   obtain_dep ⟨γ, hγ, bound⟩ := (small_subset_bounded_l I hZF hcf
-    (fun α hα => ((hS α).mp hα).elim fun _ hi => hg.output_mem_of_pairMember hi) hμ size).exists_bound
+    (fun α hα => ((hS α).mp hα).elim fun _ hi => by chaseₛ) hμ size).exists_bound
   obtain_dep ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
   obtain_dep ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
   have values i x (hix : Rd_entry_d i x F) : M.mem x C := by
-    obtain_dep ⟨α, _, hiα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hix)
-    have hx : Rk_d I x α := by chaseₛ
+    chaseₛ [hg] at i as ⟨α, _, hiα⟩
+    chaseₛ as hx : Rk_d I x α
     exact (rk_mem_l I hZF hx hc).mpr ((bound α ((hS α).mpr ⟨i, hiα⟩)).elim
       (fun eq => eq.symm ▸ hγβ) (fun hαγ => (hδ.1.mem hβ).transitive γ hγβ α hαγ))
   have fc : M.IsSetFunctionFromTo I F D C := ⟨hf.1, hf.2.1,
     fun i hi => (hf.2.2 i hi).imp fun x hx => ⟨values i x hx.2, hx.2⟩⟩
-  exact ⟨β,C,hβ,hc,fc⟩
+  balance via []
 
 /-- 值域有界后，定义域入秩段恰好足以将整张函数图收回同一秩段。 -/
 theoremₛ v_small_function_l .. (hcf hμ hD) (hDZ : M.mem D Z)
     (hZ hf) :
     ∃ C, M.mem C Z ∧ M.IsSetFunctionFromTo I F D C ∧ M.mem F Z := by
-  obtain_dep ⟨β,C,hβ,hc,fc⟩ := v_small_range_l hZF hcf hμ hD hZ hf
-  have hC := v_mem_l I hZF hc hZ hβ
-  obtain_dep ⟨Q,hQ⟩ := hcf.hasCofinalSequence
+  obtain_dep ⟨β,C,hβ,hc,fc⟩ := fillₛ v_small_range_l via []
+  haveₛ hC := v_mem_l via []
+  obtainₛ Q from hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
   obtain_dep ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
   exact ⟨C, hC, fc, v_relation_mem_l I hZ hδ hY fun p hp =>

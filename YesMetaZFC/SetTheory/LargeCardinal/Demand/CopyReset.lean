@@ -68,7 +68,7 @@ theoremₛ td_copy_reset_l
     · intro hy
       have hyΓ := (carrier y).mpr ⟨(mn.2.2.2 y X₀.val hy).1,hy⟩
       exact ⟨y,hyΓ,(identity y y).mpr ⟨hyΓ,rfl⟩⟩
-    · chaseₛ
+    · balance via []
   have square x x' y (xx : Rd_entry_d x x' σ) (xy : Rd_entry_d x y ks) : Rd_entry_d y x' σ :=
     ((identity x y).mp xy).2 ▸ xx
   obtain_dep ⟨Λ₂,Y,v,C,γ,τ,H₂,ST₂,QT₂,GT₂,ψ,lf₂,levels₂,_,hist₂,rows₂,codes₂,maps₂,at₂,bound₂,_⟩ :=

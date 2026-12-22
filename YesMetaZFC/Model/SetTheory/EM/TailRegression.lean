@@ -34,8 +34,8 @@ theoremₛ Mc_indiscernible_d.standard_l (z : M.Models ZF)
   obtain_dep ⟨N',t,hN',st,_,ti⟩ := wt_increasing_sequence_l I k hw ord a' (fun i => hk _ (ha' i)) inc'
   have eq := num_unique_l z.1 hN' hN
   subst N'
-  obtain_dep ⟨P,hP⟩ := num_exists_l k m
-  obtain_dep ⟨p,hp⟩ := wt_seq_exists_l I k b
+  obtainₛ P from num_exists_l k m
+  obtainₛ p from wt_seq_exists_l I k b
   have tr := ind a₀ l F r N P p s t code (num_mem_l z.1 hw hN) (num_mem_l z.1 hw hP)
     (fn0_of_function_l k (hp.function_l I k hP hb))
     (fn0_of_function_l k (ss.function_l I k hN ha))
@@ -65,7 +65,7 @@ theoremₛ st_tuple_table_l (z : M.Models ZF) {c X R S Y}
         (pr_env_l I (R := R) src.1.2.1 a p y ha hp (sub y hy)) φ) := by
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨q,hq⟩ := wt_collect_l (fun i : Fin n => num_exists_l k i.val)
+  obtainₛ q from wt_collect_l (fun i : Fin n => num_exists_l k i.val)
   let σ : Env M (n+m+1) := ⟨Pr_values_l q p X,fun _ => X⟩
   let B := n+m+1+2
   let x : Fin B := (Fin.last (n+m)).succ.succ
@@ -216,8 +216,8 @@ theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
   let k := ZF.modelsKP z
   let I := kp_pair_l k
   have HK := hU.1.1 H hH
-  obtain_dep ⟨N,hN⟩ := num_exists_l k (n+1)
-  obtain_dep ⟨o,ho⟩ := num_exists_l k 0
+  obtainₛ N from num_exists_l k (n+1)
+  obtainₛ o from num_exists_l k 0
   obtainₛ F, func := ⟪N ⟶ H⟫ using I
   let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
   obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ envₛ[N] F
@@ -244,7 +244,7 @@ theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
     refine ⟨a,sa,ha,?_⟩
     intro i j ij
     obtain_dep ⟨p,hp⟩ := num_exists_l k i.val
-    obtain_dep ⟨q,hq⟩ := num_exists_l k j.val
+    obtainₛ q from num_exists_l k j.val
     exact ((typed s).mp hs).2.2 p (num_lt_l z.1 hp hN i.isLt) q (num_lt_l z.1 hq hN j.isLt)
       (num_lt_l z.1 hp hq ij) (a i) (a j)
       ((sa.entries p (a i)).mpr ⟨i,hp,rfl⟩) ((sa.entries q (a j)).mpr ⟨j,hq,rfl⟩)
@@ -255,8 +255,8 @@ theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
   have hy := ord.transitive x (HK x hx) y yx
   refine_pack ⟨a,b,y,ha,hb,hy,ia,ib,?_,by balance [Iff.mp, table] ,by balance [Iff.mp, table]⟩
   intro i j
-  obtain_dep ⟨q,hq⟩ := num_exists_l k i.val
-  have le := before q (a i) ((sa.entries q (a i)).mpr ⟨i,hq,rfl⟩)
+  obtainₛ q from num_exists_l k i.val
+  haveₛ le := before .. ((sa.entries q (a i)).mpr ⟨i,hq,rfl⟩)
   refine Fin.cases (first.symm ▸ le) (fun j => ?_) j
   exact (ord.mem (HK _ (hb j.succ))).transitive (b 0) (ib 0 j.succ (by simp)) (a i) (first.symm ▸ le)
 

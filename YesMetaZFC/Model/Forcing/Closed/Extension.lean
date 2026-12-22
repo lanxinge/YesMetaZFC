@@ -33,7 +33,7 @@ theoremₛ closed_extension_l {ω b} (hω : M.IsOmega ω) (hc : Closed_d I B R z
       (∀ α, (E).IsCofinality J (e ω) (e α) ↔ M.IsCofinality I ω α) ∧
       ∀ α cf, M.IsCofinality I cf α → M.mem ω cf → ∀ Y, (E).MemberSubset Y (e α) →
         (E).CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
-  have hE := preserves_zfc_l O hZFC hU
+  haveₛ hE := preserves_zfc_l via []
   have hD := closed_distributive_l O hZF (ZFC.dc_l I hZFC hω) hω hc
   obtain_dep ⟨_, e, hv, he, hi, hw, hr, hf, hy, ht, ho⟩ := distributive_extension_l O hZF hU hω hD hb
   have hPr := closed_proper_l ⟨O.refl, O.trans⟩ hZFC hω hc

@@ -27,7 +27,7 @@ theoremₛ rr_native_slice_l {N R Γ C W t}
     (ρ : Env (rt_model_l U nu) n) (σ : Env (rt_model_l V nv) n)
     (points : ∀ i, M.PairMember I (ρ.bound i).val.val (σ.bound i).val.val t) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
-  obtain ⟨f, hf⟩ := Classical.axiomOfChoice (fun x : (rt_model_l U nu).Domain =>
+  obtainₛ f from Classical.axiomOfChoice (fun x : (rt_model_l U nu).Domain =>
     ft.1.2.2 x.val.val ((carrier x.val.val).mpr ⟨x.val.property, x.property⟩))
   let e : (rt_model_l U nu).Domain → (rt_model_l V nv).Domain := fun x =>
     ⟨⟨f x, (hf x).1⟩, (image (f x)).mpr ⟨x.val.val,
@@ -39,7 +39,7 @@ theoremₛ rr_native_slice_l {N R Γ C W t}
     exact ⟨a, Subtype.ext (Subtype.ext (ft.1.1.2 x (f a) y.val.val (hf a).2 hxy))⟩
   have atoms x y : (rt_model_l U nu).mem x y ↔ (rt_model_l V nv).mem (e x) (e y) := by
     apply Iff.symm
-    apply (pred y.val.val (f y) (hf y).2 (f x)).trans
+    apply (fillₛ pred .. (hf y).2 (f x)).trans
     refine ⟨?_, fun h => ⟨x.val.val, h, (hf x).2⟩⟩
     rintro ⟨z, hz, hzx⟩
     change M.PairMember I x.val.val y.val.val R
@@ -58,12 +58,12 @@ theoremₛ rr_native_relative_l ..
     Rr_truth_d I N R (lr_rel_m φ .newest (fun i => .bound i.succ)) (Fin.cases U.val v) ↔
       Rr_truth_d I C W (lr_rel_m φ .newest (fun i => .bound i.succ)) (Fin.cases V.val w) := by
   let ρ : Env (rt_model_l U nu) n := ⟨fun i =>
-    ⟨⟨v i, ((carrier (v i)).mp (ft.1.input_mem_of_pairMember (points i))).1⟩,
-      ((carrier (v i)).mp (ft.1.input_mem_of_pairMember (points i))).2⟩,
+    ⟨⟨v i, ((carrier (v i)).mp (by chaseₛ)).1⟩,
+      ((carrier (v i)).mp (by chaseₛ)).2⟩,
     fun _ => Classical.choice nu⟩
   let σ : Env (rt_model_l V nv) n := ⟨fun i =>
-    ⟨⟨w i, ft.1.output_mem_of_pairMember (points i)⟩,
-      (image (w i)).mpr ⟨v i, ft.1.input_mem_of_pairMember (points i), points i⟩⟩,
+    ⟨⟨w i, by chaseₛ⟩,
+      (image (w i)).mpr ⟨v i, by chaseₛ, points i⟩⟩,
     fun _ => Classical.choice nv⟩
   let ε := (image_env_l Subtype.val ρ).push U
   let η := (image_env_l Subtype.val σ).push V
@@ -72,12 +72,12 @@ theoremₛ rr_native_relative_l ..
     (Formula.closed_env_l _ rel (η := ε) rfl)
   have right := (rr_truth_native_l I ny _ rel η.bound).trans
     (Formula.closed_env_l _ rel (η := η) rfl)
-  have lv : (fun i => (ε.bound i).val) = Fin.cases U.val v := funext (Fin.cases rfl (fun _ => rfl))
-  have rv : (fun i => (η.bound i).val) = Fin.cases V.val w := funext (Fin.cases rfl (fun _ => rfl))
+  have lv : (fun i => (ε.bound i).val) = Fin.cases U.val v := by rowₛ
+  have rv : (fun i => (η.bound i).val) = Fin.cases V.val w := by rowₛ
   rw [lv] at left
   rw [rv] at right
   exact left.trans ((sc_relative_sat_l ut nu φ closed ρ ε .newest (fun i => .bound i.succ) rfl (fun _ => rfl)).trans
-    ((rr_native_slice_l I nx ny U V nu nv carrier ft image pred φ closed ρ σ points).trans
+    ((fillₛ rr_native_slice_l .. carrier ft image pred φ closed ρ σ points).trans
       ((sc_relative_sat_l vt nv φ closed σ η .newest (fun i => .bound i.succ) rfl (fun _ => rfl)).symm.trans right.symm)))
 
 end YesMetaZFC.SetTheory.Internal
@@ -116,7 +116,7 @@ theoremₛ rr_native_slice_smem_l
     (nvOuter : Nonempty {y // M.mem y V.val}) :
     Formula.satisfies ρ φ ↔
       Formula.satisfies (model.slice_env_d I V nv nvOuter σ) φ := by
-  exact (rr_native_slice_l I nx ny U V nu nv carrier ft image pred φ closed ρ σ points).trans
+  exact (fillₛ rr_native_slice_l via [points]).trans
     (model.slice_formula_l I V inside nv nvOuter φ σ)
 
 end YesMetaZFC.SetTheory.Internal

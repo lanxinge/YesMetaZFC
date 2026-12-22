@@ -23,13 +23,13 @@ theoremₛ Smap_d.tree_space_l {ω c X R d N W j w A F S A' F' S'}
     (closed : Rr_truth_d I X R (tree_m (.bound 1) .newest) (Fin.cases S (fun _ : Fin 1 => F))) :
     Fseq_space_d I ω A' F' ∧ Tree_d F' S' := by
   have moved : Sc_fseq_d I ω A' F' N W := space.map_l I hZF hw source target.1 map
-    (by simp -implicitDefEqProofs) (Fin.cases iF (Fin.cases ia (fun _ => iw)))
+    (by closedₛ) (by rowₛ)
   have finite := (sc_fseq_mem_l I (ZF.modelsKP hZF) hw nt target
-    (map.1.1.output_mem_of_pairMember iw) (map.1.1.output_mem_of_pairMember ia)
-    (map.1.1.output_mem_of_pairMember iF) pair union).mp moved
+    (by chaseₛ) (by chaseₛ)
+    (by chaseₛ) pair union).mp moved
   have tree : Rr_truth_d I N W (tree_m (.bound 1) .newest)
       (Fin.cases S' (fun _ : Fin 1 => F')) := closed.map_l I hZF hw source target.1 map
-    (by simp -implicitDefEqProofs) (Fin.cases iS (fun _ => iF))
+    (by closedₛ) (by rowₛ)
   exact ⟨finite,(tree_sat_l envₛ[S', F'] (.bound 1) .newest).mp
     ((rr_truth_mem_l I nt target (tree_m (.bound 1) .newest)
       (.conj (.atom ..) (.forallMem _ (.forallMem _ (.imp (.atom ..) (.mem ..)))))

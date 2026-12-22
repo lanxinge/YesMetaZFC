@@ -56,31 +56,29 @@ variable (emb : Ra_delta_map_d k X Y j) (trace : Eg_trace_d ω d L X j F)
 include emb trace cl piece
 
 /-- 给定一个片段内的合法测试，用同一条嵌入的实际像读出真值。 -/
-theoremₛ Eg_piece_d.test_l (nw : M.mem n ω) (inj : Co_inj0_d n χ q)
-    (xv : M.mem x V) (arity : Eg_arity_d d n x) (xx : Rd_entry_d x y j) :
+theoremₛ Eg_piece_d.test_l (nw inj xv) (arity : Eg_arity_d d n x) (xx : Rd_entry_d x y j) :
     Rd_entry_d q x R ↔ M.mem q y := by
   have wide : Co_inj0_d n L q := (co_inj0_iff_l k).mpr
     ⟨fn0_function_l k (inj.1.mono_target_l cl),((co_inj0_iff_l k).mp inj).2⟩
   apply (piece.entry_l k nw inj xv).trans
-  apply (trace n nw q wide x (emb.inject.1.input_mem_of_pairMember xx)).trans
+  apply (trace n nw q wide x (by chaseₛ [emb.inject.1])).trans
   exact ⟨fun ⟨_,z,xz,qz⟩ => emb.inject.1.1.2 x z y xz xx ▸ qz,fun h => ⟨arity,y,xx,h⟩⟩
 
-theoremₛ Eg_name_d.inverse_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
+theoremₛ Eg_name_d.inverse_l (hw) (ob : M.IsOrdinal b)
     (lv : InnerModel.Ja_value_d A b V) (dv : M.mem d V) (vx : M.MemberSubset V X)
     (cv : M.mem C V) (name : Eg_name_d ω V d χ C n q f) (val : Ee_value_d j q f y)
-    (xv : M.mem x V) (xx : Rd_entry_d x z j) :
+    (xv) (xx : Rd_entry_d x z j) :
     ∃ D P, M.mem D V ∧ Ep_space_d d n D ∧ M.mem P V ∧ Eg_inverse_d D C f x P ∧
       (M.mem y z ↔ Rd_entry_d q P R) := by
   obtain_dep ⟨nω,inj,fv,fun'⟩ := name
   obtain_dep ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nω
   have sp : Ep_space_d d n D := fun s => (space s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ eg_inv_at_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (s C f x) ⟪⌜eg_inv_at_m⌝ₚ(C, f, x, s)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
   let ρ : Env M 3 := ⟨fun i => [C,f,x].get i,fun _ => X⟩
   have sat s : φ.toUnarySchema.denote ρ s ↔ Eg_inv_at_d C f x s := readₛ eg_inv_at_sat_l Z.1 ..
-  obtain_dep ⟨P,pv,read⟩ := ja_separation_l Z ob lv Dv φ ρ
-    (Fin.cases cv (Fin.cases fv (Fin.cases xv (fun i => i.elim0))))
+  obtain_dep ⟨P,pv,read⟩ := ja_separation_l Z ob lv Dv φ ρ (by rowₛ)
   have inv : Eg_inverse_d D C f x P := ⟨fun s h => ((read s).mp h).1,
     fun s sd => (read s).trans ((and_iff_right sd).trans (sat s))⟩
   obtain_dep ⟨P',_,pp⟩ := emb.inject.1.2.2 P (vx P pv)

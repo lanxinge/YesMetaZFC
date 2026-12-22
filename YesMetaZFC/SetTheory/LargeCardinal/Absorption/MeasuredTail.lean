@@ -43,16 +43,16 @@ private theoremₛ nm_vr_map_l {ω c X R d Y S j k k' N N'}
     (kk : Rd_entry_d k k' j) (nn : Rd_entry_d N N' j) (rank : Vr_d X k N) :
     Vr_d Y k' N' := by
   have r := (rr_rank_mem_l I (ZF.modelsKP Z) src ts
-    (map.1.1.input_mem_of_pairMember kk) (map.1.1.input_mem_of_pairMember nn)).mpr rank
+    (by chaseₛ) (by chaseₛ)).mpr rank
   have r' := ((rr_rank_truth_l I).mp r).map_l I Z hw src.1 dst.1 map
     (w := Fin.cases N' (fun _ : Fin 1 => k'))
-    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases nn (fun _ => kk))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (by rowₛ)
   exact (rr_rank_mem_l I (ZF.modelsKP Z) dst td
-    (map.1.1.output_mem_of_pairMember kk) (map.1.1.output_mem_of_pairMember nn)).mp ((rr_rank_truth_l I).mpr r')
+    (by chaseₛ) (by chaseₛ)).mp ((rr_rank_truth_l I).mpr r')
 
 /-- 真目标的全部临界点子集为超幂复制提供良基性。源模型所需的分离、
 收集和相对幂集均沿吸收高层的实际返回图回收。 -/
-theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.IsOmega ω)
+theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw)
     (mx : Smem_d I c X R) (xt : M.TransitiveSet X) (my : Smem_d I d Y S)
     (mn : Smem_d I n N D) (wN : M.mem ω N)
     (rankY : V_d I α Y) (regY : M.IsRegularCardinal I α)
@@ -65,43 +65,43 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.I
   have yt := v_transitive_l I rankY
   have ex := (rf_ext_mem_l I Z.1 xt mx).native_l I mx.1.2.1
   have ey := (rf_ext_mem_l I Z.1 yt my).native_l I my.1.2.1
-  have targetTheory := sc_v_theory_l hZFC regY.isLimitOrdinal rankY ω S my
-  have targetCollection := sc_v_collection_l hZFC regY rankY ω S my
+  haveₛ targetTheory := sc_v_theory_l via [regY.isLimitOrdinal, ω]
+  haveₛ targetCollection := sc_v_collection_l via [ω]
   have theory := targetTheory.pull_l I Z hw mx.1 my.1 ret
   have collect := targetCollection.pull_l I Z hw mx.1 my.1 ex ey ret
   have power := (sc_power_iff_l Z hw xt yt mx my ret).mpr (sc_v_power_l kp regY.isLimitOrdinal rankY)
   have subsets A (sub : M.MemberSubset A κ) : M.mem A Y :=
-    v_subset_mem_l I rankY (ret.1.1.output_mem_of_pairMember kk) sub
+    v_subset_mem_l I rankY (by chaseₛ) sub
   obtain_dep ⟨a,X₁,R₁,b,Y₁,S₁,i,j,π₁,mx₁,xt₁,my₁,yt₁,hi,hj,ret₁,square,⟨k₁,u₁,ki,ui,lt,nm⟩,fixed,
     H,t,p,C,T,F,l,owned,rp,collapse,bij,cl,cj⟩ :=
-    nm_copy_step_l hZFC hw wκ regκ.isCardinal.1 xt yt mx my ret kk uu theory collect power subsets measure
-  have κY := ret.1.1.output_mem_of_pairMember kk
+    (fillₛ nm_copy_step_l via [regκ.isCardinal.1])
+  chaseₛ as κY : M.mem κ Y
   have κα := ZF.v_ordinal_height_l Z rankY regκ.isCardinal.1 κY
   letₛ _f := ⟪idₛ(κ)⟫ using I with id
   have functions : M.IsFunctionSpace I H κ Y := fun f => (owned f).trans ⟨
     fun h => fn0_function_l kp h.2,fun ff => ⟨
       (ZF.v_small_function_l Z regY κα ⟨_,id.1⟩ κY rankY ff).choose_spec.2.2,fn0_of_function_l kp ff⟩⟩
-  have chart := nm_support_first_limit_l Z hZFC hw regκ.isCardinal.1 wκ lim measure κY my regY rankY
-    (ret.1.1.output_mem_of_pairMember uu) functions rp collapse bij hj.1.1 cl cj limit
-  have nx := ret.1.1.input_mem_of_pairMember nV
-  obtain_dep ⟨N₁,nx₁,nn⟩ := hi.1.1.2.2 N nx
+  haveₛ chart := nm_support_first_limit_l via
+    [regκ.isCardinal.1, ret.1.1.output_mem_of_pairMember uu, rp, hj.1.1, cj, limit]
+  chaseₛ as nx : M.mem N X
+  chaseₛ [hi.1] at N as ⟨N₁,nx₁,nn⟩
   have rn := nm_vr_map_l hZFC hw mx xt mx₁ xt₁ hi ki nn rankN
   have point x (hx : M.mem x N) : Rd_entry_d x x i := by
-    obtain_dep ⟨y,_,xy⟩ := ret.1.1.2.2 x (xt N nx x hx)
+    chaseₛ [ret.1, (xt N nx x hx)] at x as ⟨y,_,xy⟩
     exact fixed V rankV x y xy ((ret.member_l I Z hw mx my xy nV).mp hx)
   have wk := regY.isCardinal.1.transitive κ κα ω wκ
-  obtain_dep ⟨_,S',full⟩ := ic_regular_model_l hZFC hw wk regY rankY
+  obtain_dep ⟨_,S',full⟩ := fillₛ ic_regular_model_l via [wk]
   obtain_dep ⟨_,target⟩ := full.source.code
   obtain_dep ⟨_,eq⟩ := smem_unique_l I Z.1 target my
   subst S'
   have wx := xt N nx ω wN
   obtain_dep ⟨_,source⟩ := full.source.pull_l Z xt wx mx my ret wx (hw.isOrdinal kp) (fun _ h => h)
-  have wx₁ := hi.1.1.output_mem_of_pairMember (hi.omega_l I Z hw xt xt₁ mx mx₁ wx)
+  chaseₛ as wx₁ : M.mem ω X₁
   have th := theory.map_l I Z hw mx.1 mx₁.1 hi
   have cl := Sc_collection_d.map_l I Z hw collect mx.1 mx₁.1 ex
     ((rf_ext_mem_l I Z.1 xt₁ mx₁).native_l I mx₁.1.2.1) hi
-  obtain_dep ⟨κ₁,_,κj⟩ := hj.1.1.2.2 κ κY
-  obtain_dep ⟨U₁,_,Uj⟩ := hj.1.1.2.2 μ (ret.1.1.output_mem_of_pairMember uu)
+  chaseₛ [hj.1] at κ as ⟨κ₁,_,κj⟩
+  chaseₛ [hj.1] at μ as ⟨U₁,_,Uj⟩
   have copied := nm_tail_next_l Z hw lim regκ.isCardinal.1 κY my yt mx₁ xt₁ my₁ yt₁ hj ret₁
     (square k κ k₁.val κ₁ kk ki κj) (square u μ u₁.val U₁ uu ui Uj) κj Uj th cl chart
   obtain ⟨_,source₁⟩ := source.successor_l Z mx mx₁ xt₁ hi wx₁ (fun _ h => h)
@@ -115,11 +115,11 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.I
       b₂,X₂,R₂,i₂,π₂,G₂,c₂,q₂,C₂,Q₂,s₂,frame,_⟩ := copied
     obtain_dep ⟨β,F₀,H₀,H,K,U₀,j₀,b₀,P,S₀,e,r,k₀,u₀,s,bs,seq,lH,kJ,uJ,ej₀,rj₀,rs₀,base,next,atLimit,good,
       mP,tP,er,rr,ee,comm,ke,ue,kr,ur,ok,high,_,_,_⟩ :=
-      nm_tail_end_l Z hw lim regκ.isCardinal.1 my yt mx xt ret kk uu targetTheory targetCollection frame
+      (fillₛ nm_tail_end_l via [regκ.isCardinal.1, frame])
     obtain_dep ⟨N₀,hN₀,nN⟩ := ee.1.1.2.2 N nx
     have vr := (ee.hierarchy_l Z hw xt tP mx mP ke nN).mp rankN
-    have ωe := ee.omega_l I Z hw xt tP mx mP wx
-    have ωP := ee.1.1.output_mem_of_pairMember ωe
+    haveₛ ωe := ee.omega_l via [Z]
+    chaseₛ as ωP : M.mem ω P
     have ωN := (ee.member_l I Z hw mx mP ωe nN).mp wN
     obtain_dep ⟨cN,RN,mN⟩ := smdl_membership_l I Z ⟨ω,ωN⟩
     have thP := theory.map_l I Z hw mx.1 mP.1 ee
@@ -127,7 +127,7 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.I
       (sc_ordinal_small_l Z hw tP mP thP ωP (hw.isOrdinal kp))
     obtain_dep ⟨f₀,cut₀,elem₀⟩ := ep_set_restriction_l Z source sourceP mx mP ee mn.1 mN.1 nN
       (ep_set_membership_l Z source sourceP mx mP ee mn mN nN)
-    have vY := ret.1.1.output_mem_of_pairMember nV
+    chaseₛ as vY : M.mem V Y
     have uY := ret.1.1.output_mem_of_pairMember uu
     let Dg : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨κ,κY⟩
     let Ug : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨μ,uY⟩
@@ -179,8 +179,8 @@ theoremₛ ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁
     ((rr_rank_native_l I lim.model.1.2.1 (ZF.modelsKP native) δ U).mpr rank)
   have ff := fixed δ.val δ.property
   have fu := fixed U.val U.property
-  have u₁ := map.1.1.output_mem_of_pairMember fu
-  have newRank := nm_vr_map_l hZFC lim.omega lim.model lim.transitive target trans map ff fu oldRank
+  chaseₛ as u₁ : M.mem U.val N₁
+  haveₛ newRank := nm_vr_map_l via [lim.omega, lim.model, lim.transitive]
   have tc := lim.theory.map_l Z lim.omega target.1 map
   let h₁ := ZFC.models_zf_l (tc.native_l I Z lim.omega)
   obtain_dep ⟨e,_,values,_,prod,names,_,gen,reals⟩ := map.old_product_l Z lim.omega lim.model lim.transitive

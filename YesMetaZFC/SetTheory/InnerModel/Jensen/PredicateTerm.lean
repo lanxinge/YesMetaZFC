@@ -72,10 +72,10 @@ theoremₛ Ra_pairing_d.pack_inj_l {t' i' j' l'} (s)
 theoremₛ Ra_instr_d.unique_l {w} (fn : M.IsSetFunction (kp_pair_l k) J)
     (a : Ra_instr_d J t x y z v) (b : Ra_instr_d J t x y z w) : v = w := by
   rcases a with ⟨n,val⟩ | ⟨r,_,n,val⟩ <;> rcases b with ⟨m,val'⟩ | ⟨s,_,m,val'⟩
-  · exact fn.2 x v w val val'
+  · balance [fn.2]
   · exact (Nat.ne_of_gt (pc_tag_pos_l s) (num_injective_l k m n)).elim
   · exact (Nat.ne_of_gt (pc_tag_pos_l r) (num_injective_l k n m)).elim
   · obtain rfl := pc_tag_inj_l (num_injective_l k n m)
-    exact rd_fun_unique_l k.1 val val'
+    balance [rd_fun_unique_l, k.1]
 
 end YesMetaZFC.SetTheory.InnerModel

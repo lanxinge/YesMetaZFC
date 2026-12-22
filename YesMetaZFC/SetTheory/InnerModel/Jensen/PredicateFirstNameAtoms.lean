@@ -134,8 +134,8 @@ theoremₛ pr_name_pair_read_l (Z : M.Models ZF) {A B α β c C R L}
   · rintro ⟨x, y, xC, yC, hx, hy, h⟩
     let x' : {z // M.mem z C} := ⟨x, xC⟩
     let y' : {z // M.mem z C} := ⟨y, yC⟩
-    obtain_dep ⟨v, hv⟩ := (left y' x').mpr hx
-    obtain_dep ⟨w, hw⟩ := (right y' x').mpr hy
+    obtainₛ v from (left y' x').mpr hx
+    obtainₛ w from (right y' x').mpr hy
     exact ⟨y', x', v, w, (body y' x' v w).mpr ⟨hv, hw, h⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

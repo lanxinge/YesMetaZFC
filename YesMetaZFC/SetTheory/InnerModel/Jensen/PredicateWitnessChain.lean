@@ -75,19 +75,19 @@ theoremₛ ja_witness_chain_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
     · rintro ⟨qb,qp⟩
       obtain_dep ⟨s,su,hq⟩ := (reports q).mp qb
       rcases cmp su tu with st | ts
-      · exact ⟨s,su,st,hq⟩
-      have pq := hp.mono_l Z wo tu su ts hq
+      · balance via []
+      haveₛ pq := hp.mono_l via [wo]
       have eq := Z.1.eq_of_same_members p q (fun x => ⟨pq x,qp x⟩)
       exact ⟨t,tu,.inl rfl,eq ▸ hp⟩
   · intro x xt
     obtain_dep ⟨i,ik,y,yt,⟨q,tag,qg⟩,xy⟩ := un x xt
     obtain_dep ⟨p,pb,qp⟩ := (join q).mp qg
-    exact ⟨p,pb,i,ik,y,yt,⟨q,tag,qp⟩,xy⟩
+    balance via []
 
 include Z in
 /-- 层上由有界公式给出的二元关系，对每个层内集合都可以取迹。
 从而一次存在量词的见证可以逐项读入。 -/
-theoremₛ ja_witness_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
+theoremₛ ja_witness_l (oc lu)
     {n} (φ : Delta0BinarySchema n) (e : Env M n) (par : ∀ j, M.mem (e.bound j) U)
     (read : ∀ q, M.mem q G ↔ M.mem q U ∧ ∃ v, M.mem v U ∧ φ.toBinarySchema.denote e q v) :
     ∃ H, Ra_closed_d H U ∧ Ra_witness_d U H G := by
@@ -109,7 +109,7 @@ theoremₛ ja_witness_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
         exact ⟨x,tr T tu x xt,y,tr T tu y yt,p,h⟩
       · rintro ⟨x,_,y,_,p,h⟩
         obtain ⟨xt,yt⟩ := po_pair_bound_l tt (tt D dt w wd) p
-        exact ⟨x,xt,y,yt,p,h⟩
+        balance via []
     exact eq ▸ bu
   · rintro ⟨qu,v,vu,h⟩
     obtain_dep ⟨w,tag⟩ := I.total q v
@@ -117,18 +117,16 @@ theoremₛ ja_witness_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
     exact ⟨w,wu,(rel w).mpr ⟨q,qu,v,vu,tag,h⟩,v,tag⟩
   · rintro ⟨w,_,wh,v,p⟩
     obtain ⟨qu,vu,h⟩ := (rel.entry_l k).mp ⟨w,p,wh⟩
-    exact ⟨qu,v,vu,h⟩
+    balance via []
 
 /-- 对前驱上的 Σ₁ 共尾部分图，所有阶段、所有历史和 club 都由模型内部构造。 -/
 theoremₛ Ra_power_cut_d.sigma_one_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (lim : M.IsLimitOrdinal θ) (ht : Ra_height_d θ X)
     (kt : M.mem κ θ) (small : Ra_local_size_d κ θ X) (s : Ra_power_cut_d A a X κ c U)
-    {n} (φ : Delta0BinarySchema n) (e : Env M n) (par : ∀ j, M.mem (e.bound j) U)
-    (read : ∀ q, M.mem q G ↔ M.mem q U ∧ ∃ v, M.mem v U ∧ φ.toBinarySchema.denote e q v)
-    (fn : M.IsSetFunction I G) (un : Ra_unbounded_d κ θ G) :
+    .. (φ e par read fn un) :
     ∃ C, Ra_approach_d k κ θ X C := by
   obtain_dep ⟨H,cl,proj⟩ := ja_witness_l Z s.ordinal s.level φ e par read
   obtain_dep ⟨B,chain,_⟩ := ja_witness_chain_l Z s.ordinal s.level cl proj fn un
-  exact s.approach_l Z lk lim chain hw oa lx ht kt small
+  balance [s.approach_l]
 
 end YesMetaZFC.SetTheory.InnerModel

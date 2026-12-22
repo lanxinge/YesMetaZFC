@@ -29,23 +29,23 @@ theoremₛ cl_cut_eq_l (ext : Extensional N) (wf : WellFounded M.mem) {γ : M.Do
         obtain_dep ⟨y,hy,yp⟩ := (fa p).mp (ta q qa p pq)
         have yx := (fm y x p q yp xq).mp pq
         obtain_dep ⟨s,ys⟩ := gt y hy
-        exact (ih y yx p s hy yp ys).symm ▸ (gm y x s r ys xr).mpr yx
+        balance [ih]
       · intro pr
         obtain_dep ⟨y,hy,yp⟩ := (gb p).mp (tb r rb p pr)
         have yx := (gm y x p r yp xr).mp pr
         obtain_dep ⟨s,ys⟩ := ft y hy
-        exact (ih y yx s p hy ys yp) ▸ (fm y x s q ys xq).mpr yx
+        balance [ih]
   apply ext.eq_of_same_members a b
   intro q
   constructor
   · intro hq
     obtain_dep ⟨x,hx,xq⟩ := (fa q).mp hq
     obtain_dep ⟨r,xr⟩ := gt x hx
-    exact (gb q).mpr ⟨x,hx,(eq x q r hx xq xr).symm ▸ xr⟩
+    balance via []
   · intro hq
     obtain_dep ⟨x,hx,xq⟩ := (gb q).mp hq
     obtain_dep ⟨r,xr⟩ := ft x hx
-    exact (fa q).mpr ⟨x,hx,(eq x r q hx xr xq) ▸ xr⟩
+    balance via []
 
 end Cut
 
@@ -67,11 +67,11 @@ private theoremₛ cl_ns_seq_const_l {m : Nat} {n V t : M.Domain} {n' V' t' : (N
     {p : Fin m → M.Domain} {p' : Fin m → (N).Domain}
     (nn : Num_d m n) (seq : Wt_seq_d I p t) (pV : ∀ i, M.mem (p i) V)
     (in₀ : im n n') (iV : im V V') (it : im t t') (ip : ∀ i, im (p i) (p' i)) : Wt_seq_d J p' t' := by
-  let ρ : Env M 3 := ⟨Fin.cases n (Fin.cases V fun _ => t),fun _ => n⟩
-  let τ : Env N 3 := ⟨Fin.cases n' (Fin.cases V' fun _ => t'),fun _ => n'⟩
-  let φ : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
+  let ρ := envₛ[n, V, t]
+  let τ := envₛ[n', V', t']
+  let φ := set! (A B F) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫
   have ff := (fn0_sat_l (NZ).1 τ ..).mp ((nu_pred_elementary_l hU CM φ (fn0_m_freeClosed _ _ _ rfl rfl rfl) ρ τ
-    (Fin.cases in₀ (Fin.cases iV fun _ => it))).mpr ((fn0_sat_l Z.1 ρ ..).mpr
+    (by rowₛ)).mpr ((fn0_sat_l Z.1 ρ ..).mpr
       (fn0_of_function_l K (seq.function_l I K nn pV))))
   have nf := (cl_ns_num_l CM hU in₀).mpr nn
   refine ⟨(fn0_function_l NK ff).1.1,fun k y => ?_⟩
@@ -82,21 +82,18 @@ private theoremₛ cl_ns_seq_const_l {m : Nat} {n V t : M.Domain} {n' V' t' : (N
     exact eq ▸ (nu_pred_entry_l hU CM jq (ip i) it).mpr ((seq.entries j (p i)).mpr ⟨i,jj,rfl⟩)
   refine ⟨?_,fun ⟨i,hi,eq⟩ => eq ▸ row i hi⟩
   intro ky
-  obtain_dep ⟨i,hi⟩ := (wt_num_members_l (NZ).1 nf k).mp (ff.bound_l ky).1
+  obtainₛ i from (wt_num_members_l (NZ).1 nf k).mp (ff.bound_l ky).1
   exact ⟨i,hi,(fn0_function_l NK ff).1.2 k _ _ (row i hi) ky⟩
 
 private theoremₛ cl_ns_wsk_const_l {ω c X B a i t x : M.Domain} {w d Y A a' i' t' x' : (N).Domain}
     (iw : im ω w) (id : im c d) (iY : im X Y) (iA : im B A) (ia : im a a') (ii : im i i')
     (it) (ix : im x x') : Wsk_value_d J w d Y A a' i' t' x' ↔ Wsk_value_d I ω c X B a i t x := by
-  let ρ : Env M 8 := ⟨Fin.cases ω (Fin.cases c (Fin.cases X (Fin.cases B
-    (Fin.cases a (Fin.cases i (Fin.cases t fun _ => x)))))),fun _ => ω⟩
-  let τ : Env N 8 := ⟨Fin.cases w (Fin.cases d (Fin.cases Y (Fin.cases A
-    (Fin.cases a' (Fin.cases i' (Fin.cases t' fun _ => x')))))),fun _ => w⟩
+  let ρ := envₛ[ω, c, X, B, a, i, t, x]
+  let τ := envₛ[w, d, Y, A, a', i', t', x']
   let φ := wsk_value_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 8)) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7)
   exact (wsk_value_sat_l J (NZ).1 τ ..).symm.trans ((nu_pred_elementary_l hU CM φ
-    (wsk_value_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl) ρ τ
-    (Fin.cases iw (Fin.cases id (Fin.cases iY (Fin.cases iA (Fin.cases ia (Fin.cases ii (Fin.cases it fun _ => ix)))))))).trans
+    (wsk_value_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl) ρ τ (by rowₛ)).trans
     (wsk_value_sat_l I Z.1 ρ ..))
 
 private theoremₛ cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Domain}
@@ -105,12 +102,11 @@ private theoremₛ cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Doma
   obtain_dep ⟨l',il⟩ := nu_pred_image_total_l I hU Z l
   obtain_dep ⟨F',iF⟩ := nu_pred_image_total_l I hU Z F
   obtain_dep ⟨k',ik⟩ := nu_pred_image_total_l I hU Z k
-  let ρ : Env M 5 := ⟨Fin.cases ω (Fin.cases a (Fin.cases l (Fin.cases F fun _ => k))),fun _ => ω⟩
-  let τ : Env N 5 := ⟨Fin.cases w (Fin.cases q (Fin.cases l' (Fin.cases F' fun _ => k'))),fun _ => w⟩
+  let ρ := envₛ[ω, a, l, F, k]
+  let τ := envₛ[w, q, l', F', k']
   let φ := sformula_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   have move := nu_pred_elementary_l hU CM φ
-    (sformula_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) ρ τ
-    (Fin.cases iw (Fin.cases aq (Fin.cases il (Fin.cases iF fun _ => ik))))
+    (sformula_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) ρ τ (by rowₛ)
   exact ⟨l',F',k',(sformula_sat_l J (NZ).1 τ ..).mp (move.mpr ((sformula_sat_l I Z.1 ρ ..).mpr form))⟩
 
 /-- 同一内部源内的两个递增赋值给出相同的项成员关系。
@@ -142,12 +138,12 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
   let A₀ := {a : (N).Domain // (N).mem a A}
   let B₀ := {q : (N).Domain // (N).mem q β}
   let G := A₀ ⊕ B₀
-  obtain_dep ⟨u,hu⟩ := Classical.axiomOfChoice (fun a : A₀ => (bases a.val).mp a.property)
-  obtain ⟨j₀,hj₀⟩ := Classical.axiomOfChoice (fun a : B₀ => (Ffrom a.val).mp a.property)
+  obtainₛ u from Classical.axiomOfChoice (fun a : A₀ => (bases a.val).mp a.property)
+  obtainₛ j₀ from Classical.axiomOfChoice (fun a : B₀ => (Ffrom a.val).mp a.property)
   have jℓ a := (Fto (j₀ a)).mpr ⟨a.val,hj₀ a⟩
-  obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice (fun a : B₀ => en.1.1.2.2 (j₀ a) (oκ.transitive ℓ ℓκ _ (jℓ a)))
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun a : B₀ => nu_pred_image_total_l I hU Z (r a))
-  obtain_dep ⟨r',hr'⟩ := Classical.axiomOfChoice (fun a : B₀ => en'.1.1.2.2 a.val (ok.transitive β βk _ a.property))
+  obtainₛ r from Classical.axiomOfChoice (fun a : B₀ => en.1.1.2.2 (j₀ a) (oκ.transitive ℓ ℓκ _ (jℓ a)))
+  obtainₛ v from Classical.axiomOfChoice (fun a : B₀ => nu_pred_image_total_l I hU Z (r a))
+  obtainₛ r' from Classical.axiomOfChoice (fun a : B₀ => en'.1.1.2.2 a.val (ok.transitive β βk _ a.property))
   let π : G → M.Domain := Sum.elim u r
   let ρ : G → (N).Domain := Sum.elim Subtype.val v
   let τ : G → (N).Domain := Sum.elim Subtype.val r'
@@ -194,7 +190,7 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
     Wt_eval_d J K₀ ρ (St_realize_m J t) q ∧ Wt_eval_d J K₀ τ (St_realize_m J t) y
   have order₀ (a b : B₀) (ab : (N).mem a.val b.val) : (N).mem (v a) (v b) :=
     (nu_pred_image_member_l I hU (hv a) (hv b)).mpr (inc.2 _
-      (en.1.1.input_mem_of_pairMember (hr a).2) _ (en.1.1.input_mem_of_pairMember (hr b).2)
+      (by chaseₛ [(hr a).2]) _ (by chaseₛ [(hr b).2])
       ((Fmem _ _ _ _ (hj₀ a) (hj₀ b)).mp ab) _ _ (hr a).2 (hr b).2)
   have order₁ (a b : B₀) (ab : (N).mem a.val b.val) : (N).mem (r' a) (r' b) :=
     inc'.2 _ (en'.1.1.input_mem_of_pairMember (hr' a).2) _
@@ -254,7 +250,7 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
     obtain_dep ⟨xb,a,i,n,s,l,L,r,ha,hi,hn,fs,sx⟩ := (Pread x).mp hx
     obtain_dep ⟨m,nn⟩ := std n hn
     obtain_dep ⟨u,seq,uv⟩ := wt_seq_decode_l I K nn (fn0_function_l K fs)
-    obtain_dep ⟨t,ht⟩ := wt_collect_l (fun i => onto₀ (u i) (uv i))
+    obtainₛ t from wt_collect_l (fun i => onto₀ (u i) (uv i))
     have eq : π ∘ t = u := funext ht
     obtain_dep ⟨x',y,exy,_,ev,read,_⟩ := paired t ha hi hn nn
     have e := read s x (eq.symm ▸ seq) sx
@@ -262,22 +258,22 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
     exact ⟨y,(Pread' y).mpr ⟨(atom val marker).mpr xb,ev⟩,val⟩
   have backward y (hy : (N).mem y P') : ∃ x, M.mem x P ∧ E x y := by
     obtain_dep ⟨yp,a',i',n',s,l',L',r',ha',hi',hn',fs,sy⟩ := (Pread' y).mp hy
-    obtain_dep ⟨a,l,L,r,ha,ia⟩ := codes a' l' L' r' ha'
+    obtain_dep ⟨a,l,L,r,ha,ia⟩ := fillₛ codes .. ha'
     obtain_dep ⟨i,hi,ii⟩ := (nat i').mp hi'
     obtain_dep ⟨n,hn,in₀⟩ := (nat n').mp hn'
     obtain_dep ⟨m,nn⟩ := std n hn
     obtain_dep ⟨v,seq,vV⟩ := wt_seq_decode_l J kP ((cl_ns_num_l CM hU in₀).mpr nn) (fn0_function_l kP fs)
-    obtain_dep ⟨t,ht⟩ := wt_collect_l (fun i => onto₁ (v i) (vV i))
+    obtainₛ t from wt_collect_l (fun i => onto₁ (v i) (vV i))
     have eq : τ ∘ t = v := funext ht
     obtain_dep ⟨x,y',exy,ev,_,_,read⟩ := paired t ha hi hn nn
-    have e := read a' i' s y ia ii (eq.symm ▸ seq) sy
+    haveₛ e := read .. ia ii (eq.symm ▸ seq) sy
     have val : E x y := e.symm ▸ exy
     exact ⟨x,(Pread x).mpr ⟨(atom val marker).mp yp,ev⟩,val⟩
   let L (a : M.Domain) (b : (N).Domain) := ∃ x y, E x y ∧ Rd_entry_d x a h ∧ Rd_entry_d y b g
   have total a (ha : M.mem a γ) : ∃ b, L a b := by
     obtain_dep ⟨x,hx,xa⟩ := hb.2 a ha
     obtain_dep ⟨y,hy,exy⟩ := forward x hx
-    obtain_dep ⟨b,_,yb⟩ := gb.1.1.2.2 y hy
+    chaseₛ [gb, hy] at y as ⟨b,_,yb⟩
     exact_pack ⟨b,x,y,exy,xa,yb⟩
   refine ⟨L,total,?_,?_⟩
   · intro b
@@ -285,7 +281,7 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
     intro hb₀
     obtain_dep ⟨y,hy,yb⟩ := gb.2 b hb₀
     obtain_dep ⟨x,hx,exy⟩ := backward y hy
-    obtain_dep ⟨a,ha,xa⟩ := hb.1.1.2.2 x hx
+    chaseₛ [hb] at x as ⟨a,ha,xa⟩
     exact_pack ⟨a,ha,x,y,exy,xa,yb⟩
   · rintro a b q r ⟨x,y,exy,xa,yq⟩ ⟨v,w,evw,vb,wr⟩
     exact (gm y w q r yq wr).symm.trans ((atom exy evw).trans (hm x v a b xa vb))

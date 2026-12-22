@@ -18,7 +18,7 @@ theoremₛ Smap_assign_d.update_l {ω j f g i x y f' g'} (h : Smap_assign_d I ω
     (hf : Senv_update_d I f i x f') (hg : Senv_update_d I g i y g') : Smap_assign_d I ω j f' g' := by
   intro k hk a b ha hb
   rcases (hf.2 k a).mp ha with ⟨hki, hax⟩ | ⟨hne, ha⟩
-  · exact (hg.2 k b).mpr (Or.inl ⟨hki, hj.2 x b y (hax ▸ hb) hxy⟩)
+  · balance [hg.2]
   · exact (hg.2 k b).mpr (Or.inr ⟨hne, h k hk a b ha hb⟩)
 
 noncomputable def Smap_row_d (ω X R E Y S K F n j r : M.Domain) : Prop := ∀ f g,
@@ -43,8 +43,8 @@ theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
       (M.PairMember I a b R ↔ M.PairMember I x y S))
     (hE : M.IsFunctionSpace I E ω X) (hK : M.IsFunctionSpace I K ω Y)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : Smap_row_d I ω X R E Y S K F n j r := by
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF Y S K F hF.2.1.1
+  obtainₛ H from seval_exists_l I hZF X R E F hF.2.1.1
+  obtainₛ J from seval_exists_l I hZF Y S K F hF.2.1.1
   let ρ := envₛ[j, n, F, K, S, Y, E, R, X, ω]
   let φ : UnarySchema 10 := {
     code := closedₛ smap_row_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
@@ -56,28 +56,28 @@ theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
   intro f g hf hg hfg
   have point i (hi : M.mem i ω) : ∃ x y,
       M.PairMember I i x f ∧ M.PairMember I x y j ∧ M.PairMember I i y g := by
-    obtain_dep ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hi
-    obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x hx
+    chaseₛ [((hE f).mp hf)] at i as ⟨x, hx, hix⟩
+    chaseₛ [hj] at x as ⟨y, _, hxy⟩
     exact ⟨x, y, hix, hxy, by balance [hfg]⟩
-  obtain_dep ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
+  obtainₛ o from (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩ |
     ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩
   · obtain_dep ⟨x, x', hax, hxx, hax'⟩ := point a ha
     obtain_dep ⟨y, y', hby, hyy, hby'⟩ := point b hb
-    exact (ssat_rel_l I hZF hF hH ho hs hE hf hax hby).trans
-      ((hm x y x' y' hxx hyy).trans (ssat_rel_l I hZF hF hJ ho hs hK hg hax' hby').symm)
+    exact (fillₛ ssat_rel_l via [hH]).trans
+      ((hm x y x' y' hxx hyy).trans (fillₛ ssat_rel_l via [hJ]).symm)
   · obtain_dep ⟨x, x', hax, hxx, hax'⟩ := point a ha
     obtain_dep ⟨y, y', hby, hyy, hby'⟩ := point b hb
-    have he : x = y ↔ x' = y' := by chaseₛ
-    exact (ssat_eq_l I hZF hF hH ho hs hE hf hax hby).trans
-      (he.trans (ssat_eq_l I hZF hF hJ ho hs hK hg hax' hby').symm)
-  · exact (ssat_nor_l I hZF hF hH ho hs hf).trans ((not_congr (or_congr
+    chaseₛ as he : x = y ↔ x' = y'
+    exact (fillₛ ssat_eq_l via [hH]).trans
+      (he.trans (fillₛ ssat_eq_l via [hJ]).symm)
+  · exact (fillₛ ssat_nor_l via [hH]).trans ((not_congr (or_congr
       ((sat a).mp (ih a ha) f g hf hg hfg) ((sat b).mp (ih b hb) f g hf hg hfg))).trans
-        (ssat_nor_l I hZF hF hJ ho hs hg).symm)
+        (fillₛ ssat_nor_l via [hJ]).symm)
   · rw [ssat_exists_l I hZF hF hH ho hs hf, ssat_exists_l I hZF hF hJ ho hs hg]
     constructor
     · rintro ⟨x, f', hx, hu, ht⟩
-      obtain_dep ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
+      chaseₛ [hj] at x as ⟨y, hy, hxy⟩
       obtain_dep ⟨g', hv, hgv⟩ := senv_update_exists_l I hZF ((hK g).mp hg) ha hy
       exact ⟨y, g', hy, hv, ((sat b).mp (ih b hb) f' g'
         ((hE f').mpr (hu.function_l I ((hE f).mp hf) ha hx)) ((hK g').mpr hgv)
@@ -93,9 +93,9 @@ theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
 theoremₛ smap_of_iso_l (hZF) {ω c d X R Y S j} (hω : M.IsOmega ω)
     (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (hj : M.IsSetBijectionFromTo I j X Y)
     (hm) : Smap_d I ω c d X Y j := by
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+  obtainₛ C from scode_exists_l I hZF hω
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ K := ⟪ω ⟶ Y⟫ using I
   refine ⟨hj.1, C, hC, fun a f g ha hf hg hfg => ?_⟩
   obtain_dep ⟨n, F, r, hr⟩ := (hC a).mp ha
   exact (satisfies_decode_l I hZF.1 hX hr hE).trans
@@ -109,10 +109,10 @@ theoremₛ Smap_d.target_sub_l (hE) {ω c d e X Y R N S j}
   obtain_dep ⟨hj, C, hC, hh⟩ := h
   refine ⟨⟨hj.1.mono_target_l I hs.subset, hj.2⟩, C, hC, fun a f g ha hf hg hfg => ?_⟩
   have hgN : M.IsSetFunctionFromTo I g ω N := ⟨hg.1, hg.2.1, fun i hi => by
-    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain_dep ⟨y, hy, hxy⟩ := hj.1.2.2 x hx
+    chaseₛ [hf] at i as ⟨x, hx, hix⟩
+    chaseₛ [hj] at x as ⟨y, hy, hxy⟩
     exact ⟨y, hy, by balance [hfg]⟩⟩
-  exact (hh a f g ha hf hgN hfg).trans ((selem_decode_l I hE hs hC).mp he a g ha hgN).symm
+  exact (fillₛ hh via []).trans ((selem_decode_l I hE hs hC).mp he a g ha hgN).symm
 
 /-- 同一内部理论的全部赋值真值沿初等嵌入回拉；赋值复合由实际集合图构造。 -/
 theoremₛ Smap_d.models_l (hZF) {ω c d X R Y S j T}
@@ -121,7 +121,7 @@ theoremₛ Smap_d.models_l (hZF) {ω c d X R Y S j T}
   obtain_dep ⟨Z, Q, K, C, hm, hK, hC, hTC, hT⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hd hm
   obtain_dep ⟨hj, A, hA, hh⟩ := h
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨X, R, E, C, hc, hE, hC, hTC, fun a ha f hf => ?_⟩
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1 ((hE f).mp hf)
   exact (hh a f g ((hA a).mpr ((hC a).mp (hTC a ha))) ((hE f).mp hf) hg hfg).mpr

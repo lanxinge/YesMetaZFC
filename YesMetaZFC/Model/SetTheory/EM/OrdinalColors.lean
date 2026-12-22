@@ -42,7 +42,7 @@ theoremₛ Mc_family_d.table_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ)
     (rank : V_d I κ X) (bx : M.mem B X) (fam : Mc_family_d k ω κ c X B u C Q L P T J A F) :
     ∃ α S N E, Mc_table_d k ω κ c X B u α S N E := by
-  obtain_dep ⟨δ, dk, _, bd⟩ := ZFC.inaccessible_member_small_l Z₀ hw wk reg strong rank bx
+  obtain_dep ⟨δ, dk, _, bd⟩ := fillₛ ZFC.inaccessible_member_small_l via []
   obtain_dep ⟨μ, mk, inf, ⟨_, dm⟩, _⟩ := ZF.common_cardinal_l I Z reg.isCardinal.1 wk dk wk
   obtain_dep ⟨_, jm⟩ := fam.bound_l Z hw inf (ZF.exists_compositionInjection Z I bd dm)
   obtain_dep ⟨α, ca, g, bij⟩ := ZFC.cardinal_rep_l I Z₀ J

@@ -38,7 +38,7 @@ theoremₛ Sq_compile_d.apply_l {v : Fin 2 → M.Domain} (π : Env V 2)
   let w : Fin 4 → M.Domain := Fin.cases i (Fin.cases s v)
   have slots : ∀ u, M.mem (w u) a := Fin.cases ((sa i).mpr (.inl (bs i ib)))
     (Fin.cases sa.predecessor_mem (fun u => (sa _).mpr (.inl (par u).1)))
-  obtain_dep ⟨m₁,G₁,t₁,h₁,col⟩ := sfm_template_l I Z hw h₀.program φ.code.erase φ.code.closed w aw slots
+  obtain_dep ⟨m₁,G₁,t₁,h₁,col⟩ := fillₛ sfm_template_l via [h₀.program, φ.code.closed]
   obtain_dep ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
   obtain_dep ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
   refine ⟨m₃,G₃,t₃,h₃.program,h₃.root,?_⟩

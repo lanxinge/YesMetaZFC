@@ -35,8 +35,8 @@ theoremₛ nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v} (hw hκ) (wκ : M.mem �
   intro A hA
   obtain_dep ⟨D,hD,dc,da⟩ := measure.ultra.1.2.2.2 C A hC hA
   let row : Fin 3 → M.Domain := fun i => [t,u,v].get i
-  have valid : ∀ i, Nm_term_d Z ω ℓ G (row i) := Fin.cases ht (Fin.cases hu (Fin.cases hv (fun i => i.elim0)))
-  obtain_dep ⟨p,pl,cov,x,val⟩ := nm_joint_eval_l Z hw wκ hκ hℓ measure space funs hD row valid
+  have valid : ∀ i, Nm_term_d Z ω ℓ G (row i) := by rowₛ
+  obtain_dep ⟨p,pl,cov,x,val⟩ := fillₛ nm_joint_eval_l via [hD, valid]
   have xy := pr.eval_l Z (Bl_place_d.mono_l Z pl (fun z hz => ch z (dc z hz))) (cov 0) (cov 1) (val 0).2 (val 1).2
   have yz := qr.eval_l Z (Bl_place_d.mono_l Z pl (fun z hz => cj z (dc z hz))) (cov 1) (cov 2) (val 1).2 (val 2).2
   exact_pack ⟨p,x 0,x 2,Bl_place_d.mono_l Z pl da,cov 0,cov 2,(val 0).2,(val 2).2,comp _ _ _ xy yz⟩
@@ -80,7 +80,7 @@ theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space 
     · intro s t st
       obtain_dep ⟨hs,ht,H,hH,f,v,g,w,sv,tw,read⟩ := (eqv s t).mp st
       refine (eqv t s).mpr ⟨ht,hs,H,hH,g,w,f,v,tw,sv,fun p pl ct cs x y ex ey => ?_⟩
-      chaseₛ
+      balance via []
     · intro s t u st tu
       obtain_dep ⟨hs,ht,st⟩ := (eqv s t).mp st
       obtain_dep ⟨_,hu,tu⟩ := (eqv t u).mp tu

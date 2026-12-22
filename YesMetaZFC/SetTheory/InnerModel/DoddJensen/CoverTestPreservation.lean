@@ -40,12 +40,11 @@ theoremₛ grade_l (src : Ra_grade_d k ω R X h.O i G H) (dst : Ra_grade_d k ω 
   obtain_dep ⟨s',v',b',second⟩ := right.prev_l h.omega jl
   have jm : M.mem j h.m := lm j jl.predecessor_mem
   have sub := (h.omega.members_areOrdinals k h.m h.grade.unfold_l.1).transitive j jm
-  have step := ih g' u' s' v' a' b' sub
+  haveₛ step := ih .. a' b' sub
   have base := h.base_l Z
   have op := a'.operation_l Z h.omega base h.grade sub
   have eval := a'.evaluator_l Z h.omega base h.grade jm
-  exact step.next_l Z op a'.functions_l.1 b'.functions_l.1 a'.unfold_l.2.1 b'.unfold_l.2.1
-    ob ly oβ ord eval first second
+  exact fillₛ step.next_l via [a'.functions_l.1, b'.functions_l.1, a'.unfold_l.2.1, b'.unfold_l.2.1]
 
 /-- 再提升一级只需常值图的交换律。 -/
 theoremₛ preserve_l (target : Ra_grade_d k ω R t.U P h.n F D) : Ra_comm_d t.g h.G F := by
@@ -59,7 +58,7 @@ theoremₛ preserve_l (target : Ra_grade_d k ω R t.U P h.n F D) : Ra_comm_d t.g
   have pos : Dj_positive_d t.toDj_collapse_m h.T T := tr.pos_l Z (t.los_l Z) call
     g.functions_l.1 dst.functions_l.1 g.unfold_l.2.1 dst.unfold_l.2.1
   have cmp : Dj_compare_d t.toDj_collapse_m h.O P := (t.los_l Z).compare_l Z h.index h.order ob ly oβ ord
-  have comm := eval.constant_l Z t.toDj_collapse_m g.functions_l.2 dst.functions_l.2
+  haveₛ comm := eval.constant_l via [g.functions_l.2, dst.functions_l.2]
   apply ele.jump_l Z h.model t.model base.trans t.iso.transitive base.closed g.functions_l.2
     dst.functions_l.2 comm _ _ (ra_order_coherence_l K h.index h.order).2.1
     (ra_order_coherence_l K oβ ord).2.1 h.jump jump

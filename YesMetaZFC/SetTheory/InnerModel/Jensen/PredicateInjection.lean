@@ -42,18 +42,17 @@ theoremₛ ja_inverse_bij_l (Z) {A α C D E F} (oa hC dC eC) (fC : M.mem F C)
     ∃ G, M.mem G C ∧ M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) G E D ∧
       ∀ x y, Rd_entry_d x y G ↔ Rd_entry_d y x F := by
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (rd_entry0_m .newest (.bound 1) (.bound 5)))))
+    code := closedₛ set! (p y z R) ⟪∃ v ∈ y, ∃ w ∈ z, ⌜kpair0_m⌝ₚ(p, v, w) ∧ ⌜rd_entry0_m⌝ₚ(w, v, R)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let η : Env M 3 := ⟨fun i => [E,D,F].get i,fun _ => F⟩
   have read q : φ.toUnarySchema.denote η q ↔ ∃ x, M.mem x E ∧ ∃ y, M.mem y D ∧ KPair_d M q x y ∧ Rd_entry_d y x F := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain_dep ⟨G,gC,g,entry⟩ := ja_injection_build_l Z oa hC eC dC φ η
-    (Fin.cases eC (Fin.cases dC (Fin.cases fC (fun j => j.elim0)))) read f.2 (fun h j => f.1.2 _ _ _ h j)
+    (by rowₛ) read f.2 (fun h j => f.1.2 _ _ _ h j)
     (fun h j => f.1.1.1.2 _ _ _ h j)
   have back x y := (entry x y).trans ⟨And.right ∘ And.right,fun h =>
-    ⟨f.1.1.output_mem_of_pairMember h,f.1.1.input_mem_of_pairMember h,h⟩⟩
+    ⟨by chaseₛ,by chaseₛ,h⟩⟩
   exact ⟨G,gC,⟨g,fun y hy => (f.1.1.2.2 y hy).imp (fun x ⟨hx,hyx⟩ => ⟨hx,(back x y).mpr hyx⟩)⟩,back⟩
 
 /-- 在共同的层内复合实际单射。 -/
@@ -62,9 +61,8 @@ theoremₛ ja_comp_inj_l (Z) {A α C D E U F G} (oa hC dC eC) (uC : M.mem U C) (
     (g : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) G E U) :
     ∃ H, M.mem H C ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) H D U := by
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
-      (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-        (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (rd_entry0_m .newest (.bound 1) (.bound 8)))))))
+    code := closedₛ set! (p r z u v w) ⟪∃ x ∈ r, ∃ y ∈ z, ∃ t ∈ u, ⌜kpair0_m⌝ₚ(p, x, y) ∧
+      ⌜rd_entry0_m⌝ₚ(x, t, v) ∧ ⌜rd_entry0_m⌝ₚ(t, y, w)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   let η : Env M 5 := ⟨fun i => [D,U,E,F,G].get i,fun _ => G⟩
@@ -73,13 +71,12 @@ theoremₛ ja_comp_inj_l (Z) {A α C D E U F G} (oa hC dC eC) (uC : M.mem U C) (
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     refine exists_congr fun x => and_congr_right fun _ => exists_congr fun y => and_congr_right fun _ => ?_
     exact ⟨fun ⟨z,ze,kq,xz,zy⟩ => ⟨kq,z,ze,xz,zy⟩,fun ⟨kq,z,ze,xz,zy⟩ => ⟨z,ze,kq,xz,zy⟩⟩
-  obtain_dep ⟨H,hC',h,_⟩ := ja_injection_build_l Z oa hC dC uC φ η
-    (Fin.cases dC (Fin.cases uC (Fin.cases eC (Fin.cases fC (Fin.cases gC (fun j => j.elim0)))))) read
+  obtain_dep ⟨H,hC',h,_⟩ := ja_injection_build_l Z oa hC dC uC φ η (by rowₛ) read
     (fun x hx => (f.1.2.2 x hx).elim fun z ⟨ze,xz⟩ =>
       (g.1.2.2 z ze).imp fun y ⟨yu,zy⟩ => ⟨yu,z,ze,xz,zy⟩)
     (fun ⟨z,_,xz,zy⟩ ⟨t,_,xt,ty⟩ => g.1.1.2 _ _ _ (f.1.1.2 _ _ _ xz xt ▸ zy) ty)
     (fun ⟨z,_,xz,zy⟩ ⟨t,_,xt,ty⟩ => f.2 _ _ _ (g.2 _ _ _ zy ty ▸ xz) xt)
-  exact ⟨H,hC',h⟩
+  balance via []
 
 variable (k : M.Models KP) in
 private set_predicate Ra_si_prod_d / ra_si_prod_m (D E F p q) in M using k.1 :=
@@ -98,20 +95,17 @@ theoremₛ ja_square_map_l (Z) {A α C D E X Y F} (oa hC dC eC) (xC : M.mem X C)
     ∃ G, M.mem G C ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) G X Y := by
   let k := ZF.modelsKP Z
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (ra_si_prod_m (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest))))
+    code := closedₛ set! (p y z D E F) ⟪∃ r ∈ y, ∃ s ∈ z, ⌜kpair0_m⌝ₚ(p, r, s) ∧ ⌜ra_si_prod_m⌝ₚ(D, E, F, r, s)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ra_si_prod_delta_l ..))) }
   let η : Env M 5 := ⟨fun i => [X,Y,D,E,F].get i,fun _ => F⟩
   have read q : φ.toUnarySchema.denote η q ↔ ∃ p, M.mem p X ∧ ∃ w, M.mem w Y ∧ KPair_d M q p w ∧ Ra_si_prod_d D E F p w := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,ra_si_prod_sat_l k]
     rfl
-  obtain_dep ⟨G,gC,g,_⟩ := ja_injection_build_l Z oa hC xC yC φ η
-    (Fin.cases xC (Fin.cases yC (Fin.cases dC (Fin.cases eC (Fin.cases fC (fun j => j.elim0)))))) read
+  obtain_dep ⟨G,gC,g,_⟩ := ja_injection_build_l Z oa hC xC yC φ η (by rowₛ) read
     (fun p hp => by
       obtain_dep ⟨a,ad,b,bd,kp⟩ := (hX p).mp hp
-      obtain_dep ⟨x,xe,ax⟩ := f.1.2.2 a ad
-      obtain_dep ⟨y,ye,by'⟩ := f.1.2.2 b bd
+      chaseₛ [f] at a as ⟨x,xe,ax⟩
+      chaseₛ [f] at b as ⟨y,ye,by'⟩
       obtain_dep ⟨q,kq⟩ := (kp_pair_l k).total x y
       exact ⟨q,(hY q).mpr ⟨x,xe,y,ye,kq⟩,a,ad,b,bd,x,xe,y,ye,kp,kq,ax,by'⟩)
     (fun ⟨a,_,b,_,x,_,y,_,kp,kq,ax,by'⟩ ⟨a',_,b',_,x',_,y',_,kp',kq',ax',by''⟩ => by

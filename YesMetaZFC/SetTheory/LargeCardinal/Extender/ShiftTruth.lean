@@ -36,8 +36,8 @@ theoremₛ Ew_true_d.shift_l (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
     (hd : φ.IsDelta0) (hc : φ.FreeClosed) (yes : Ew_true_d ω d ζ F ps φ) :
     Ew_true_d ω δ ζ' F' qs φ := by
   have dx := map.inject.1.input_mem_of_pairMember dd
-  have src := ja_generated_source_l Z hw ob lx dx
-  obtain_dep ⟨n,r,P,T,nw,tag,px,hit,tx,f,reps,tab⟩ := yes.table_l Z hw ob lx dx base nodes
+  haveₛ src := ja_generated_source_l via []
+  obtain_dep ⟨n,r,P,T,nw,tag,px,hit,tx,f,reps,tab⟩ := fillₛ yes.table_l via []
   obtain_dep ⟨r',rr⟩ := cp0_exists_l k tag.1 inj.1
   obtain_dep ⟨P',_,pp⟩ := map.inject.1.2.2 P px
   obtain_dep ⟨T',_,tt⟩ := map.inject.1.2.2 T tx
@@ -57,12 +57,10 @@ theoremₛ Ew_true_d.shift_l (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
 
 /-- 商未必良基时也能反射真值。先在源端二择，目标端用有限相容性排除反面。 -/
 theoremₛ ew_shift_iff_l (target : Ew_source_d k ω δ ζ' Y F')
-    (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
-    (next : ∀ i, Ew_node_d ω δ ζ' Y (qs i)) (move : ∀ i, Ew_move_d ζ ζ' δ π s (ps i) (qs i))
-    (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+    (nodes next move hd hc) :
     Ew_true_d ω d ζ F ps φ ↔ Ew_true_d ω δ ζ' F' qs φ := by
   refine ⟨fun h => h.shift_l Z hw ob lx base map dd sub inj push nodes next move hd hc,fun h => ?_⟩
-  rcases ew_decide_l Z hw ob lx (map.inject.1.input_mem_of_pairMember dd) base nodes hd hc with yes | no
+  rcases (fillₛ ew_decide_l via [map.inject.1.input_mem_of_pairMember dd]) with yes | no
   · exact yes
   have neg := no.shift_l Z hw ob lx base map dd sub inj push nodes next move (.neg hd) hc
   obtain_dep ⟨e,fe,positive,negative⟩ := Ew_big_d.compatible_l Z target hw h neg
@@ -77,10 +75,10 @@ theoremₛ ew_cmp_truth_l {o : Bool} {φ : Formula 1 2}
   refine (ew_cmp_iff_l o).trans ⟨fun h => h.mono_l fun _ _ sat ρ env =>
     (read ρ).mpr (sat _ _ (env 0) (env 1)),fun h => ?_⟩
   refine Ew_big_d.mono_l h fun _ _ sat x y px qy => ?_
-  let η : Env M 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
+  let η := envₛ[x, y]
   exact (read η).mp (sat η (Fin.cases px (fun _ => qy)))
 
-theoremₛ Ew_cmp_d.shift_l {o : Bool}
+theoremₛ Ew_cmp_d.shift_l {o}
     (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d ζ X q)
     (up : Ew_node_d ω δ ζ' Y p') (uq : Ew_node_d ω δ ζ' Y q')
     (pp : Ew_move_d ζ ζ' δ π s p p') (qq : Ew_move_d ζ ζ' δ π s q q')
@@ -92,11 +90,10 @@ theoremₛ Ew_cmp_d.shift_l {o : Bool}
       Formula.satisfies ρ φ ↔ if o then ρ.bound 0 = ρ.bound 1 else M.mem (ρ.bound 0) (ρ.bound 1) := by
     cases o
     · exact Iff.rfl
-    · exact Formula.satisfies_extensionalEq_iff_eq Z.1 ρ .newest (.bound 1)
+    · balance [Formula.satisfies_extensionalEq_iff_eq, Z.1]
   have hd : φ.IsDelta0 := by cases o; exact .mem ..; exact .atom ..
-  have hc : φ.FreeClosed := by cases o <;> simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
+  have hc : φ.FreeClosed := by cases o <;> closedₛ
   exact (ew_cmp_truth_l read).mpr (((ew_cmp_truth_l read).mp cmp).shift_l Z hw ob lx base map dd sub inj
-    push (ps := ps) (qs := qs) (Fin.cases np (fun _ => nq)) (Fin.cases up (fun _ => uq))
-    (Fin.cases pp (fun _ => qq)) hd hc)
+    push (ps := ps) (qs := qs) (by rowₛ) (by rowₛ) (by rowₛ) hd hc)
 
 end YesMetaZFC.SetTheory.LargeCardinal

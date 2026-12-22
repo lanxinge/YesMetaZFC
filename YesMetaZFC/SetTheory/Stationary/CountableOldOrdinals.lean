@@ -25,15 +25,15 @@ theoremₛ ct_old_ordinal_count_l {ω δ V Q R α} (hw : M.IsOmega ω) (hω : M.
   have av := ZF.v_ordinal_mem_l I Z rank hα
   have wv := ZF.v_ordinal_mem_l I Z rank hω
   obtain_dep ⟨Y,yV,ay,wy⟩ := v_joint_bound_l I rank av wv
-  obtain_dep ⟨A,X,gA,union,cover⟩ := ct_generic_support_l h hw lim rank carrier order gen yV
+  obtain_dep ⟨A,X,gA,union,cover⟩ := fillₛ ct_generic_support_l via [carrier, gen, yV]
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain ⟨f,hf⟩ := ft_countable_condition_l h hw rank (Ct_carrier_d.refines_l I carrier) order O gen gA union
+  obtainₛ f from ft_countable_condition_l h hw rank (Ct_carrier_d.refines_l I carrier) order O gen gA union
     (fun n hn => cover n (wy n hn)) ((carrier A).mp (gen.proper A gA).1).2 e ei ef ground
   obtainₛ i, hi := ⟪(e α) ↪ (e X)⟫ using J via (fun _ hy => by
       obtain ⟨x,hx,rfl⟩ := (ef α _).mp hy
-      exact (ef X _).mpr ⟨x,cover x (ay x hx),rfl⟩)
+      balance via [])
   balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.Stationary

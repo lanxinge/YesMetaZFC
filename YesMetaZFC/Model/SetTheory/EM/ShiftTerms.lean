@@ -24,10 +24,10 @@ theoremₛ Fs_term_d.bounds_l (hw : M.IsOmega ω) (h : Fs_term_d Z ω κ X K B x
   refine ⟨(fn.bound_l sx).2, ZF.finite_image_l I Z hw fin (fn0_function_l k fp) ?_, ?_⟩
   · intro v vp
     obtain_dep ⟨i,iv⟩ := (ran v).mp vp
-    exact ⟨i,(fr.bound_l iv).1,iv⟩
+    chaseₛ
   · intro v vp
     obtain_dep ⟨i,iv⟩ := (ran v).mp vp
-    exact (fr.bound_l iv).2
+    chaseₛ
 
 theoremₛ fs_support_graph_l (hw) (κ X K B : M.Domain) :
     ∃ S, ∀ x p, Rd_entry_d x p S ↔ Fs_term_d Z ω κ X K B x p := by
@@ -46,7 +46,7 @@ theoremₛ fs_range_l (fr : Fn0_d n κ r) (ran : M.IsRangeOf I p r) (ff : Fn0_d 
     exact ⟨x,(ran x).mpr ⟨a,ax⟩,xv⟩
   · rintro ⟨x,xp,xv⟩
     obtain_dep ⟨a,ax⟩ := (ran x).mp xp
-    exact ⟨a,(fs.entry_l fr ff).mpr ⟨x,ax,xv⟩⟩
+    balance [fs.entry_l]
 
 /-- 避开空档的有限列逐项反拉，长度保持为原模型中的 n。 -/
 theoremₛ fs_pull_tuple_l (ok : M.IsOrdinal κ) (sh : Ot_shift_d I κ i j f)
@@ -60,15 +60,15 @@ theoremₛ fs_pull_tuple_l (ok : M.IsOrdinal κ) (sh : Ot_shift_d I κ i j f)
     obtain_dep ⟨y,yk,ay⟩ := fs.2.1 a an
     have hit : ∃ x, Rd_entry_d x y f := by
       rcases av y ((ran y).mpr ⟨a,ay⟩) with yi | ny
-      · exact ⟨y,sh.fix_l I yi⟩
+      · balance [sh.fix_l]
       rcases (ok.compare_eq_l Z.1 yk sh.2.1).imp_right (fun h => h.resolve_left ny) with eq | jy
-      · exact ⟨i,eq.symm ▸ sh.move_l I⟩
-      · exact sh.onto_l I yk jy
+      · balance [eq.symm, sh.move_l]
+      · balance [sh.onto_l]
     balance via [hit]
   case unique =>
     rintro a _ x z ⟨y,_,ay,xy⟩ ⟨u,_,au,zu⟩
-    exact (sh.inject_l I Z ok).2 x z u ((fn0_function_l k fs).1.2 _ _ _ ay au ▸ xy) zu
-  case bound => exact fun _ _ _ ⟨_,_,_,xy⟩ => fn.input_mem_of_pairMember xy
+    balance [sh.inject_l]
+  case bound => chaseₛ
   refine ⟨r,fn0_of_function_l k fr,fs,fun a an => ?_⟩
   obtain_dep ⟨x,xk,ax⟩ := fr.2.2 a an
   balance via [(read a x).mp ax]
@@ -86,17 +86,17 @@ theoremₛ fs_term_action_l (ok) (sh) (map : Fn0_d X X g) (fk : Fn0_d κ κ K)
     obtain_dep ⟨t,ct⟩ := cp0_exists_l k fr ff
     obtain_dep ⟨u,cu⟩ := cp0_exists_l k ct.1 fk
     obtain_dep ⟨w,_,uw⟩ := fn.2.1 u ((sp u).mpr (fn0_function_l k cu.1))
-    have eq := (fn0_function_l k map).1.2 _ _ _ (eval nw fb fn fr ct cs cu sx uw) xy
+    have eq := (fn0_function_l k map).1.2 _ _ _ (fillₛ eval via []) xy
     obtainₛ q, out := ⟪ranₛ(t)⟫ via (fn0_function_l k ct.1)
-    exact ⟨q,(code y q).mpr ⟨n,nw,t,u,P,F,fb,ct.1,out,cu,sp,fn,eq ▸ uw⟩, fs_range_l Z fr ran ff ct out⟩
+    exact ⟨q,(code y q).mpr ⟨n,nw,t,u,P,F,fb,ct.1,out,cu,sp,fn,eq ▸ uw⟩, (fillₛ fs_range_l via [])⟩
   · intro y q yq av
     obtain_dep ⟨n,nw,t,u,P,F,fb,ft,out,cu,sp,fn,uy⟩ := (code y q).mp yq
-    obtain_dep ⟨r,fr,ct⟩ := fs_pull_tuple_l Z ok sh ft out av
+    obtain_dep ⟨r,fr,ct⟩ := fillₛ fs_pull_tuple_l via []
     obtain_dep ⟨s,cs⟩ := cp0_exists_l k fr fk
     obtain_dep ⟨x,_,sx⟩ := fn.2.1 s ((sp s).mpr (fn0_function_l k cs.1))
     obtainₛ p, ran := ⟪ranₛ(r)⟫ via (fn0_function_l k fr)
-    exact ⟨x,p,(code x p).mpr ⟨n,nw,r,s,P,F,fb,fr,ran,cs,sp,fn,sx⟩,eval nw fb fn fr ct cs cu sx uy,
-      fs_range_l Z fr ran ff ct out⟩
+    exact ⟨x,p,(code x p).mpr ⟨n,nw,r,s,P,F,fb,fr,ran,cs,sp,fn,sx⟩,(fillₛ eval via []),
+      (fillₛ fs_range_l via [])⟩
   · intro x p xp fixed
     obtain_dep ⟨n,nw,r,s,P,F,fb,fr,ran,cs,_,fn,sx⟩ := (code x p).mp xp
     refine_balance [eval (t := r)]

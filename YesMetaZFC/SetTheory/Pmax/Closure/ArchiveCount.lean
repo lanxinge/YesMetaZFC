@@ -24,7 +24,7 @@ theoremₛ cl_archive_early_count_l {ω Ω z δ a p d W S κ J Q : M.Domain}
     Co_history_counted0_d (M := smdl_structure_l I (R := S) work.model.1.2.1)
       ⟨v 0,owned 0⟩ ⟨v 3,owned 3⟩ ⟨ω,ωW⟩ ⟨δ,δW⟩ := by
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,ha,_,_,_,_,_,_,_,eval⟩ := cl_limit_record_read_l Z hw P root cert
+  obtain_dep ⟨hist,ha,_,_,_,_,_,_,_,eval⟩ := fillₛ cl_limit_record_read_l via []
   let D := smdl_structure_l I (R := S) work.model.1.2.1
   let e : D.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h

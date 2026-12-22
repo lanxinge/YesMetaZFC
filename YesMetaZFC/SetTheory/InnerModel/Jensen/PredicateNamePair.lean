@@ -43,8 +43,8 @@ private theoremₛ ra_np_record_exists_l (Z : M.Models ZF) {ω A α B ρ F i x} 
   have eq := Structure.SuccessorOf.eq Z.1 nl' trace.1
   subst l'
   have cr := (trace.2.2.1.bound_l trace.2.2.2.2.1).2
-  have hB' := rd_finite_seq_mem_l Z hw cl (nat n nw) lw (fn0_function_l k (trace.2.1.mono_target_l sub))
-  have gB := rd_finite_seq_mem_l Z hw cl (nat n nw) lw (fn0_function_l k (trace.2.2.1.mono_target_l sub))
+  haveₛ hB' := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (trace.2.1.mono_target_l sub)]
+  haveₛ gB := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (trace.2.2.1.mono_target_l sub)]
   let a : Fin 5 → {y // M.mem y B} := fun j => [⟨n,nat n nw⟩,⟨l,nat l lw⟩,⟨H,hB'⟩,⟨G,gB⟩,⟨c,sub c cr⟩].get j
   obtain_dep ⟨v,tag⟩ := rt_tuple_exists_l k (fun j => (a j).val)
   have vB := rd_tuple_mem_l k cl tag (fun j => (a j).property)
@@ -73,10 +73,10 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   have sat i w : φ.denote η i w ↔ Ra_np_record_d o ω ρ F i w := readₛ ra_np_record_sat_l k ..
   obtain_dep ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
     intro i in'
-    obtain_dep ⟨x,xP,ix⟩ := fn.1.1.2.2 i in'
+    chaseₛ [fn] at i as ⟨x,xP,ix⟩
     obtain_dep ⟨w,wB,h⟩ := ra_np_record_exists_l Z hw oa hB lim nat sub ix (small x xP) o
-    exact ⟨w,wB,(sat i w).mpr h⟩)
-  have rB := rd_finite_seq_mem_l Z hw cl pB nw fr
+    balance via [])
+  haveₛ rB := rd_finite_seq_mem_l via []
   obtain_dep ⟨U,uB,tu,rU⟩ := ja_transitive_enclosure_l Z hB rB
   have row {i w} (iw : Rd_entry_d i w R) : ∃ x y v, Rd_entry_d i x F ∧ M.mem y ρ ∧ KPair_d M w y v ∧ Oc_tag0_d o U x y := by
     obtain_dep ⟨x,y,v,n,l,H,G,c,ix,yr,pair,tag,nw,run,fin⟩ := (sat i w).mp (rows i w iw)
@@ -93,7 +93,7 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   obtainₛ (point) J, fj, read := ⟪i ∈ n ↦ y ∈ ρ | ∃ w v, Rd_entry_d(i, w, R) ∧ KPair_d(w, y, v)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨w,_,iw⟩ := fr.2.2 i hi
+    chaseₛ [fr] at i as ⟨w,_,iw⟩
     obtain_dep ⟨_, y, v, _, yr, pair, _⟩ := row iw
     refine ⟨y, yr, ⟨w,v,iw,pair⟩, ?_⟩
     intro y' hy'
@@ -105,7 +105,7 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   have image : M.IsSetFunctionFromTo I J n S := ⟨fj.1,fj.2.1,fun i hi =>
     (fj.2.2 i hi).imp fun y h => ⟨(ran y).mpr ⟨i,h.2⟩,h.2⟩⟩
   have fin' := ZF.finite_image_l I Z hw ⟨n,nw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ image
-    (fun y hy => ((ran y).mp hy).imp fun i h => ⟨image.input_mem_of_pairMember h,h⟩)
+    (fun y hy => ((ran y).mp hy).imp fun i h => ⟨by chaseₛ,h⟩)
   have S_B := rd_finite_mem_l Z hw cl pB fin' (fun y hy => sub y (small' y hy))
   have eval {i x y} (ix : Rd_entry_d i x F) (iy : Rd_entry_d i y J) : Oc_tag0_d o U x y := by
     obtain_dep ⟨w,v,iw,pair⟩ := ((read i y).mp iy).2
@@ -126,8 +126,8 @@ theoremₛ ja_np_exists_l (Z) {ω A α B ρ P Q} (hw oa hB lim nat sub pB) (qB :
     ∃ U S, M.mem U B ∧ M.mem S B ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω S ∧ M.MemberSubset S ρ ∧ Ra_np_d U P Q S := by
   let k := ZF.modelsKP Z
   let cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa hB).1
-  obtain_dep ⟨U,E,uB,tu,eB,fe,er,pe,ep⟩ := ja_np_side_l Z hw oa hB lim nat sub pB fp pr false
-  obtain_dep ⟨V,O,vB,tv,oB,fo,orr,qo,oq⟩ := ja_np_side_l Z hw oa hB lim nat sub qB fq qr true
+  obtain_dep ⟨U,E,uB,tu,eB,fe,er,pe,ep⟩ := fillₛ ja_np_side_l via [hB, fp, false]
+  obtain_dep ⟨V,O,vB,tv,oB,fo,orr,qo,oq⟩ := fillₛ ja_np_side_l via [hB, fq, true]
   obtain_dep ⟨W,wB,ww⟩ := cl.union_l k uB vB
   obtain_dep ⟨S,sB,ss⟩ := cl.union_l k eB oB
   have uw x (h : M.mem x U) := (ww x).mpr (.inl h)

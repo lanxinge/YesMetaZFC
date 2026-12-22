@@ -40,7 +40,7 @@ theoremₛ unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
   have hδ a b : (⟨fun i => (es i).eval ((δ.push a).push b), ((δ.push a).push b).free⟩ : Env M n) = η := by
     cases ρ; rfl
   let χ : BinarySchema (n+3) := {
-    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] force_at_m φ.code.erase (Fin.cases (.bound 1) es) (.bound 4) (.bound 3) (.bound 2) .newest }
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (by rowₛ) rfl rfl rfl rfl] force_at_m φ.code.erase (Fin.cases (.bound 1) es) (.bound 4) (.bound 3) (.bound 2) .newest }
   have hχ s p : χ.denote δ s p ↔ Forces_d M B R z φ.code.erase (η.push s) p := by
     simp only [schema_eval, χ, force_at_sat_l, args_cons_l, hδ]
     rfl
@@ -55,7 +55,7 @@ theoremₛ unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
     apply (forces_regular_l O hZF φ.code.erase (η.push s) (push s hs)).2 p hp hz
     intro q hq
     obtain_dep ⟨r, hr, v, hv, hφ⟩ := forces_exists_dense_l hZF.1 (ex p hp hz) q hq
-    obtain ⟨u, hu⟩ := hPool r hr.1 v hv hφ
+    obtainₛ u from hPool r hr.1 v hv hφ
     have huW := (supp_entry_l M hW hAW hu).1
     have heq := hMix r u hr.1 huW ((hχ u r).mpr (hSound u r hu))
     exact ⟨r, hr, (forces_name_congr_l O hZF φ η hρ hs ⟨W, huW, hW⟩ hr.1 hr.2.1 heq).mpr (hSound u r hu)⟩

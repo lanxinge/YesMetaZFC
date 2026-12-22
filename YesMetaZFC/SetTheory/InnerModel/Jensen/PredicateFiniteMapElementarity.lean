@@ -26,7 +26,7 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
   let X₀ := rt_model_l U ⟨a⟩
   let Y₀ := rt_model_l V ⟨b⟩
   let E (x : X₀.Domain) (y : Y₀.Domain) := Rd_entry_d x.val y.val j
-  have uX := h.inject.1.input_mem_of_pairMember uv
+  chaseₛ [h.inject.1] as uX : M.mem U X
   obtain_dep ⟨D,dr⟩ := rd_fun_exists_l k .range j j j
   have ran t : M.mem t D ↔ ∃ s, Rd_entry_d s t j := dr t
   have closed : Rd_closed_d D := by
@@ -36,17 +36,17 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
     obtain_dep ⟨z₀,zz⟩ := (ran z).mp dz
     obtain_dep ⟨w₀,wX,src⟩ := cl.exists_l k r (h.inject.1.input_mem_of_pairMember xx)
       (h.inject.1.input_mem_of_pairMember yy) (h.inject.1.input_mem_of_pairMember zz)
-    obtain_dep ⟨w',_,ww⟩ := h.inject.1.2.2 w₀ wX
+    chaseₛ [h.inject] at w₀ as ⟨w',_,ww⟩
     exact (ran w).mpr ⟨w₀,rd_fun_unique_l k.1 (h.rud r xx yy zz ww src) dw ▸ ww⟩
   have nonempty {x y} (xy : Rd_entry_d x y j) (hy : ∃ z, M.mem z y) : ∃ z, M.mem z x := by
     apply Classical.byContradiction
     intro hx
     have empty : Rd_fun_d .diff x x x x := fun z => iff_of_false (fun hz => hx ⟨z,hz⟩) (fun e => e.2 e.1)
-    obtain ⟨z,hz⟩ := hy
+    obtainₛ z from hy
     exact ((h.rud .diff xy xy xy xy empty z).mp hz).2 hz
   apply pc_tarski_l E ?_ ?_ ?_ p cp ρ η par
   · intro x
-    obtain_dep ⟨y,_,xy⟩ := h.inject.1.2.2 x.val (tx U uX x.val x.property)
+    chaseₛ [h.inject, (tx U uX x.val x.property)] at x.val as ⟨y,_,xy⟩
     exact ⟨⟨y,(h.member xy uv).mp x.property⟩,xy⟩
   · intro _ _ _ _ xx yy
     exact h.member xx yy
@@ -56,7 +56,7 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
     obtain_dep ⟨W,wt⟩ := (ran T).mp tD
     obtain_dep ⟨y,sat⟩ := ex
     obtain_dep ⟨s,sw⟩ := nonempty wt ⟨y.val,(read y.val).mpr ⟨y.property,sat⟩⟩
-    obtain_dep ⟨t,_,st⟩ := h.inject.1.2.2 s (tx W (h.inject.1.input_mem_of_pairMember wt) s sw)
+    chaseₛ [h.inject, (tx W (h.inject.1.input_mem_of_pairMember wt) s sw)] at s as ⟨t,_,st⟩
     obtain_dep ⟨tV,ht⟩ := (read t).mp ((h.member st wt).mp sw)
     exact ⟨⟨s,(h.member st uv).mpr tV⟩,⟨t,tV⟩,st,ht⟩
 
@@ -77,18 +77,18 @@ theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j L}
   refine ⟨h.inject,?_⟩
   intro n p cp dp ρ η par
   -- 先共同界定自由参数，再把该界上的谓词迹作为一个额外参数。
-  obtain_dep ⟨x,hx⟩ := sx.1.2.1
+  obtainₛ x from sx.1.2.1
   obtain_dep ⟨L,lX,tl,xL⟩ := ja_transitive_enclosure_l Z hX hx
   let v i := (ρ.bound i).val
   obtain_dep ⟨U,uX,tu,lU,all⟩ := rd_finite_enclosed_l k cl.1 lX tl (List.ofFn v) fun a aL => by
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp aL
     exact ja_transitive_enclosure_l Z hX (ρ.bound i).property
   have ρU i := all (v i) (List.mem_ofFn.mpr ⟨i,rfl⟩)
-  obtain_dep ⟨V,_,uv⟩ := h.inject.1.2.2 U uX
+  chaseₛ [h.inject] at U as ⟨V,_,uv⟩
   have tv := h.transitive uv tu
   obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A U
   have pX := cl.2 U uX P cut
-  obtain_dep ⟨Q,_,pq⟩ := h.inject.1.2.2 P pX
+  chaseₛ [h.inject] at P as ⟨Q,_,pq⟩
   have pred := h.cut uv pq cut
   have inside x (hx : M.mem x U) : M.mem x A ↔ M.mem x P :=
     (((ra_cut_iff_l.mp cut) x).trans (and_iff_right hx)).symm
@@ -101,7 +101,7 @@ theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j L}
   have right := read k sy ty tv η η' (fun i => ⟨rfl,(h.member (par i) uv).mp (ρU i)⟩) inside'
   obtain_dep ⟨C,cX,tc,uC,pC⟩ := rd_bounded_enclosed_l k cl.1 uX tu pX
     (fun z hz => ((ra_cut_iff_l.mp cut z).mp hz).1)
-  obtain_dep ⟨D,_,cd⟩ := h.inject.1.2.2 C cX
+  chaseₛ [h.inject] at C as ⟨D,_,cd⟩
   have td := h.transitive cd tc
   have qD := (h.member pq cd).mp pC
   have par' : ∀ i, Rd_entry_d (ρ'.bound i) (η'.bound i) j := Fin.cases pq par

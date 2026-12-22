@@ -40,8 +40,7 @@ theoremₛ Ra_sw_closed_d.rud_l (Z) {ω A α β c C R L H u}
   have yC := h.1 y hy
   have zC := h.1 z hz
   have wC := cl f x y z xC yC zC w val
-  let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
-    ⟨Fin.cases ⟨x, xC⟩ (Fin.cases ⟨y, yC⟩ (fun _ => ⟨z, zC⟩)), fun _ => ⟨x, xC⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | x, y, z]
   let q := (jc_rud_s f).code.erase
   have read (t : {y // M.mem y C}) : Formula.satisfies (ρ.push t) (pr_base_m q) ↔ Rd_fun_d f x y z t.val := by
     rw [pr_base_sat_l I k hs tr _ _ (jc_rud_s f).delta0]
@@ -49,7 +48,7 @@ theoremₛ Ra_sw_closed_d.rud_l (Z) {ω A α β c C R L H u}
     rfl
   obtain_dep ⟨t, th, sat⟩ := h.host_witness_l Z hw oa hC ob hL hs (fun _ _ => Iff.rfl) hu
     (.bounded (.pure (jc_rud_s f).delta0)) (pr_base_closed_l q (jc_rud_s f).code.closed) ρ
-    (Fin.cases hx (Fin.cases hy (fun _ => hz))) ⟨⟨w, wC⟩, (read ⟨w, wC⟩).mpr val⟩
+    (by rowₛ) ⟨⟨w, wC⟩, (read ⟨w, wC⟩).mpr val⟩
   exact rd_fun_unique_l Z.1 ((read t).mp sat) val ▸ th
 
 /-- 规范闭壳的有界式用成员见证反射，外层存在量词再用同一张图选取见证。 -/

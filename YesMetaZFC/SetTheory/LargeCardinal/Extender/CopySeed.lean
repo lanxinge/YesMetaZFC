@@ -29,13 +29,11 @@ theoremₛ ep_coord_image_l {ω c d X R Y S π κ κ' D D' i i' f f' n}
     (hκ : Rd_entry_d κ κ' π) (hD : Rd_entry_d D D' π) (hi : Rd_entry_d i i' π)
     (hf : Rd_entry_d f f' π) (space : Ep_space_d κ' n D') (coord : Ep_coord_d κ D i f) : Ep_coord_d κ' D' i' f' := by
   have fn := (hπ.function_l hZF hω hX hY hm hn hD hκ hf).mp coord.1
-  let φ : Formula 1 4 := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 3)
-    (.iff (rd_entry0_m (.bound 1) .newest (.bound 2)) (rd_entry0_m (.bound 3) .newest (.bound 1))))
-  have tr := smap_delta_l I hZF hω hX hY hm hn hπ φ (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+  let φ := set! (R x z u) ⟪∀ v ∈ u, ∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(v, y, R) ↔ ⌜rd_entry0_m⌝ₚ(x, y, v)⟫
+  have tr := smap_delta_l I hZF hω hX hY hm hn hπ φ (by closedₛ)
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
-    ⟨Fin.cases f (Fin.cases i (Fin.cases κ (fun _ => D))), fun _ => D⟩
-    ⟨Fin.cases f' (Fin.cases i' (Fin.cases κ' (fun _ => D'))), fun _ => D'⟩
-    (Fin.cases hf (Fin.cases hi (Fin.cases hκ (fun _ => hD))))
+    { envₛ[f, i, κ, D] with free := fun _ => D }
+    { envₛ[f', i', κ', D'] with free := fun _ => D' } (by rowₛ)
   simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1] at tr
   have read := tr.mp (fun s hs x _ => (coord.2 s x).trans ⟨And.right, fun h => ⟨hs, h⟩⟩)
   exact ⟨fn, fun s x => ⟨fun h => ⟨(fn.bound_l h).1, (read s (fn.bound_l h).1 x (fn.bound_l h).2).mp h⟩,
@@ -43,7 +41,7 @@ theoremₛ ep_coord_image_l {ω c d X R Y S π κ κ' D D' i i' f f' n}
 
 theoremₛ ep_copy_seed_l
     {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' τ α α' E E'}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
+    (source : Ep_source_d I ω κ K X R) (target : Ep_source_d I ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π) (hκ : Rd_entry_d κ κ' π)
     (owner : M.TransitiveSet N) (owner' : M.TransitiveSet N') (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁)
     (hσ : Smap_d I ω b b' N N' σ) (hωN : M.mem ω N) (hL : Rd_entry_d L L' σ) (hF : Rd_entry_d F F' σ)
@@ -54,25 +52,25 @@ theoremₛ ep_copy_seed_l
     (copy : ∀ B E, Rd_entry_d B E τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u E)
     (hα : Rd_entry_d α α' σ) (seed : Ep_seed_d κ L q α E) (hEE : Rd_entry_d E E' τ) : Ep_seed_d κ' L' q' α' E' := by
   obtain_dep ⟨n, a, i, D, f, ha, hi, hD, hf, value⟩ := seed
-  obtain_dep ⟨hfX, n', hnω, ha', _⟩ := value.source_l hZF family h limit
+  obtain_dep ⟨hfX, n', hnω, ha', _⟩ := fillₛ value.source_l via []
   have en := ha'.domain_eq_l hZF.1 ha
   subst n'
   obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
-  obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1
-  have hna := hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN n hnω
+  chaseₛ [hσ.1, (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1] at a as ⟨a', _, haa⟩
+  haveₛ hna := hσ.natural_l via [source.omega]
   haveₛ hai := hσ.natural_l via [source.omega, source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1]
   have ha' := (hσ.function_l hZF source.omega owner owner' h₀ h₁ hna hL haa).mp ha
   have hi' := (hσ.entry_l hZF source.omega owner owner' h₀ h₁ hai hα haa).mp hi
   have haJ' := (h'.indices a').mpr (ec_support_image_l hZF source.omega owner owner' h₀ h₁ hσ hωN hL haa
     ((h.indices a).mp (value.index_l hZF h limit)))
-  obtain_dep ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f hfX
-  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D (source.space_mem_l hZF hnω hD)
+  chaseₛ [hπ.1] at f as ⟨f', hfY, hff⟩
+  chaseₛ [hπ.1, (source.space_mem_l hZF hnω hD)] at D as ⟨D', _, hDD⟩
   have hD' := ep_space_map_l hZF source target hm hn hπ hκ hnω hD hDD
   have hf' := ep_coord_image_l hZF source.omega source.transitive target.transitive hm hn hπ hκ hDD
     (hπ.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem i
       (source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1)) hff hD' hf
-  obtain_dep ⟨E₀, _, value'⟩ := ep_repr_exists_l hZF family' h' limit' haJ' ha' hD' hfY
-    (hf'.1.mono_target_l (target.transitive κ' target.cardinal_mem))
+  obtain_dep ⟨E₀, _, value'⟩ := fillₛ ep_repr_exists_l via
+    [hf'.1.mono_target_l (target.transitive κ' target.cardinal_mem)]
   have hE₀ := ep_copy_repr_l limit.projection copy haa hff value value'
   have eq := (fn0_function_l (ZF.modelsKP hZF) hτ).1.2 E E₀ E' hE₀ hEE
   exact_pack ⟨n, a', i, D', f', ha', hi', hD', hf', eq ▸ value'⟩

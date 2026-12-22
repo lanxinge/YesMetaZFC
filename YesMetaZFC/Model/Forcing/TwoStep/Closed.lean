@@ -30,7 +30,7 @@ theoremₛ two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
     balance via [h.conditions]
   obtain_dep ⟨G, H, _, hH, hcoords⟩ := ZF.function_coords_l I hZF hf.1 coords
   have part {i s} (his : Entry_d M i s H) : ∃ x q, Entry_d M i x f ∧ KPair_d M x q s := by
-    obtain_dep ⟨x, hx, hix⟩ := hf.1.2.2 i (hH.input_mem_of_pairMember his)
+    chaseₛ [hf.1, (hH.input_mem_of_pairMember his)] at i as ⟨x, hx, hix⟩
     obtain_dep ⟨q, t, hxt, _⟩ := (h.conditions x).mp hx
     have he := hH.1.2 i t s (hcoords i x q t hix hxt).2 his
     exact ⟨x, q, hix, he ▸ hxt⟩
@@ -50,9 +50,9 @@ theoremₛ two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
       have hts := ((two_step_le_l h hy hx hyr hxq).mp (chain_lower_l L hZF hω hf i j x y hij hix hjy)).2
       exact (rel_force_regular_l O hZF hT (hn t ht.1) (hn s hs.1)).1 r p ht.2.1.1
         ⟨hp.1, hp.2.1, by balance [hpf]⟩ hts
-  obtain_dep ⟨t, ht⟩ := nseq_exists_l M hZF h.base hH (fun _ s his => hn s (hH.output_mem_of_pairMember his))
-  obtain_dep ⟨v, hv, hvA, hvH⟩ := nchain_bound_name_l O hZFC h.base hp hChain ht hw hA hT hc
-  obtain_dep ⟨s, y, hs, hyp, hy, hsv⟩ := two_step_represent_l O hZF h hW hv hp hvA
+  obtainₛ t from nseq_exists_l M hZF h.base hH (fun _ s his => hn s (hH.output_mem_of_pairMember his))
+  obtain_dep ⟨v, hv, hvA, hvH⟩ := fillₛ nchain_bound_name_l via [h.base]
+  obtain_dep ⟨s, y, hs, hyp, hy, hsv⟩ := fillₛ two_step_represent_l via [hZF]
   refine ⟨y, s, hy, hyp, fun i x hix => ?_⟩
   have hx := hf.1.output_mem_of_pairMember hix
   obtain_dep ⟨q, t, hxq, ht, _, _⟩ := (h.conditions x).mp hx
@@ -72,7 +72,7 @@ theoremₛ two_step_closed_l (h hW hT)
     obtain_dep ⟨q, s, hcs, hs, hq, _⟩ := (h.conditions c).mp hc
     exact ⟨q, s, hq.1, hs, hcs⟩)
   have part {i q} (hiq : Entry_d M i q G) : ∃ x s, Entry_d M i x f ∧ KPair_d M x q s := by
-    obtain_dep ⟨x, hx, hix⟩ := hf.1.2.2 i (hG.input_mem_of_pairMember hiq)
+    chaseₛ [hf.1, (hG.input_mem_of_pairMember hiq)] at i as ⟨x, hx, hix⟩
     obtain_dep ⟨r, s, hxs, _⟩ := (h.conditions x).mp hx
     have he := hG.1.2 i r q (hcoords i x r s hix hxs).1 hiq
     exact ⟨x, s, hix, he ▸ hxs⟩
@@ -86,7 +86,7 @@ theoremₛ two_step_closed_l (h hW hT)
         hyt hxs).mp (hf.2.2 i j x y hij hix hjy)).1.2.2
   obtain_dep ⟨p, hp, hpz, hpg⟩ := hB G hchain
   obtain_dep ⟨o, _, hoω⟩ := hω.1.1
-  obtain_dep ⟨q, hq, hoq⟩ := hG.2.2 o hoω
+  chaseₛ [hG] at o as ⟨q, hq, hoq⟩
   obtain_dep ⟨x, s, hox, hxs⟩ := part hoq
   have hqb := ((two_step_mem_l h hxs).mp (hf.1.output_mem_of_pairMember hox)).2.1.2.2
   have hpb : Below_d M B R z p b := ⟨hp, hpz, O.trans p q b hp hq h.base (hpg o q hoq) hqb⟩
@@ -97,7 +97,7 @@ theoremₛ two_step_closed_l (h hW hT)
     intro t
     cases t with
     | free _ => exact hwN
-    | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => hwN)) i
+    | bound i => revert i; rowₛ
   have hcp := (forces_regular_l O hZF _ _ hn).1 b p h.base hpb hc
   obtain_dep ⟨y, s, hy, _, hyf⟩ := two_step_chain_bound_l O hZFC h hW hT L hω hw hf hpb
     (fun i x q s hix hxs => hpg i q (hcoords i x q s hix hxs).1) hcp

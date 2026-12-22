@@ -57,7 +57,7 @@ theoremₛ ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
   obtain_dep ⟨Y, w, hY, hw, hy⟩ := ng_countable_l O hZF hU hω hn
   refine_pack ⟨Y, w, hY, hw, hy, fun ρ hρ η hVal hx => ?_⟩
   obtain_dep ⟨W, D, hWN, hDN, hd⟩ := ng_witness_reflect_l hZF I hω hS he hT hX hBN hRN hzN φ hData hExists ρ hρ
-  obtain_dep ⟨y, hy, hφ⟩ := hd.generic_l O hZF I hω hS he hT hX hWN hDN hqN hU hq η hVal hx
-  exact ⟨y, (hY y).mpr hy, hφ⟩
+  obtain_dep ⟨y, hy, hφ⟩ := fillₛ hd.generic_l via [hS, hx]
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

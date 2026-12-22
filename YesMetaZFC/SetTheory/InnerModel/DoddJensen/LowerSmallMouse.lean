@@ -37,13 +37,13 @@ include hw inf next level big in
 theoremₛ Dj_low_level_d.strict_l (it : Dj_iterable_d k D X U) (small : M.CardinalLessOrEqual I X κ)
     (move : Dj_iterate_d k D X U θ θ Y W) (oa : M.IsOrdinal a) (ly : Ja_value_d F a Y) :
     M.mem a b := by
-  have reg := ZFC.hartogs_regular_l I C hw inf next
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
   have kt := (next.2 κ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ p => p))
   obtain_dep ⟨α, L, Q, G, R, M', c, S, suc, rec', end'⟩ := move
   have h := (dj_history0_iff_l k).mp rec'
   obtain_dep ⟨d, T, A, e, Z', st⟩ := h.at_l ((suc κ).mpr (.inl kt))
-  obtain_dep ⟨ν, nt, _, inj⟩ := h.small_stage_l C hw wt reg kt small kt st
+  obtain_dep ⟨ν, nt, _, inj⟩ := fillₛ h.small_stage_l via []
   have kd := h.index_bound_l Z it st.1
   have bad (ba : M.MemberSubset b a) : False := by
     have pt : M.MemberSubset P T := by
@@ -99,13 +99,13 @@ theoremₛ Dj_high_level_d.mouse_l (strict : Dj_strict_d k ω θ F b) (part)
   obtain_dep ⟨v, tag⟩ := pc_triple_exists_l k a ρ q
   have record : Dj_mouse_key_d k ω θ F s v := ⟨d, X, U, code, m, ⟨κ, kt, small⟩, a, ρ, q, tag, key⟩
   have ab := strict (s := s) (a := a) ⟨v, ρ, q, record, tag⟩
-  have sh := key.inside_l C hw inf next' zt upper small' part code m ab
+  haveₛ sh := key.inside_l via []
   obtain_dep ⟨Y, W, ly, _, move, rt, qy, _⟩ := key.origin_l Z code m
   have tr := ja_value_trans_l K upper.level
   have yb := ja_value_mem_l K ab ly upper.level
   have rb := tr θ (tr Y yb θ move.stage_l.index) ρ rt
   have vb := (ja_value_closed_l K upper.limit.1 upper.level).1 .triple a ρ q
     (ja_value_ordinals_l K upper.limit.1 upper.level a ab) rb (tr Y yb q qy) v (rd_triple_value_l Z.1 tag)
-  exact ⟨sh, v, vb, record⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

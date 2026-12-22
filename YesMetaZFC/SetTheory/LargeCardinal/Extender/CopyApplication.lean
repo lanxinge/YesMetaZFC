@@ -17,16 +17,16 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_function_image_l {ω κ κ' K K' X R Y S c d π n f f'}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
+    (source : Ep_source_d I ω κ K X R) (target : Ep_source_d I ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
     (hκ : Rd_entry_d κ κ' π) (hnω : M.mem n ω) (hff : Rd_entry_d f f' π)
     (hf : Ep_fun_d κ X n f) : Ep_fun_d κ' Y n f' := by
   obtain_dep ⟨D, hd, hf⟩ := hf
-  have hDX := source.space_mem_l hZF hnω hd
-  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
+  haveₛ hDX := source.space_mem_l via []
+  chaseₛ [hπ.1] at D as ⟨D', _, hDD⟩
   exact ⟨D', by balance [ep_space_map_l] ,
     (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff
-      (source.function_l hZF (hπ.1.1.input_mem_of_pairMember hff) hf)).function_l target.transitive⟩
+      (source.function_l hZF (by chaseₛ) hf)).function_l target.transitive⟩
 
 theoremₛ ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g'}
     (source target hm hn hπ hκ) (hmω : M.mem m ω) (hnω) (hq : Fn0_d m n q)
@@ -35,13 +35,12 @@ theoremₛ ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g'}
   have qω := hq.mono_target_l (source.omega.transitive (ZF.modelsKP hZF) n hnω)
   have hqX := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union
     source.omega_mem (source.transitive ω source.omega_mem) hmω qω
-  have hqq := hπ.finite_fixed_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem hmω hqX qω
+  haveₛ hqq := hπ.finite_fixed_l via [source.omega, source.transitive, target.transitive, source.omega_mem]
   have nat := hπ.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   let nz : Nonempty {x // M.mem x X} := ⟨⟨ω, source.omega_mem⟩⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, target.omega_mem⟩⟩
-  let φ : Formula 1 9 := .imp (fn0_m (.bound 7) (.bound 6) (.bound 2))
-    (.imp (cp0_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 1))
-      (.iff (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 3))))
+  let φ : Formula 1 9 := set! (y x z u v q a b m) ⟪⌜fn0_m⌝ₚ(b, a, z) → ⌜cp0_m⌝ₚ(m, b, a, q, z, x) →
+    (⌜rd_entry0_m⌝ₚ(x, y, v) ↔ ⌜rd_entry0_m⌝ₚ(z, y, u))⟫
   have delta : φ.IsDelta0 := .imp (fn0_delta_l ..) (.imp (cp0_delta_l ..) (.iff (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))
   have read Z (hZ : M.TransitiveSet Z) (hz : Nonempty {x // M.mem x Z}) (ρ : Env (rt_model_l Z hz) 9) :
       Formula.satisfies ρ φ ↔ (Fn0_d (ρ.bound 7).val (ρ.bound 6).val (ρ.bound 2).val →
@@ -50,24 +49,24 @@ theoremₛ ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g'}
     apply (rt_model_delta_l hZ hz delta ρ).trans
     simp only [schema_read, φ, Formula.satisfies_imp_iff, fn0_sat_l hZF.1, cp0_sat_l hZF.1,
       Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1]; rfl
-  let ρ : Env M 6 := ⟨Fin.cases g (Fin.cases f (Fin.cases q (Fin.cases κ (Fin.cases n (fun _ => m))))), fun _ => ω⟩
-  let η : Env M 6 := ⟨Fin.cases g' (Fin.cases f' (Fin.cases q (Fin.cases κ' (Fin.cases n (fun _ => m))))), fun _ => ω⟩
+  let ρ := envₛ[g, f, q, κ, n, m]
+  let η := envₛ[g', f', q, κ', n, m]
   have params : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) π := by rowₛ
-  let ρ' : Env (rt_model_l X nz) 6 := ⟨fun i => ⟨ρ.bound i, hπ.1.1.input_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
-  let η' : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i, hπ.1.1.output_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, target.omega_mem⟩⟩
+  let ρ' : Env (rt_model_l X nz) 6 := ⟨fun i => ⟨ρ.bound i, by chaseₛ⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
+  let η' : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i, by chaseₛ⟩, fun _ => ⟨ω, target.omega_mem⟩⟩
   obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l I hZF source.omega ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hπ⟩ nz ny
     (.forallE (.forallE (.forallE φ))) (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) ρ' η' params
   simp only [Formula.satisfies_forall_iff, read X source.transitive nz, read Y target.transitive ny] at tr
   have next := tr.mp (fun s r x hs hsr => (pull.2.2 s.val r.val hs hsr x.val).symm)
-  refine ⟨ep_function_image_l hZF source target hm hn hπ hκ hmω hff pull.1,
-    ep_function_image_l hZF source target hm hn hπ hκ hnω hgg pull.2.1, fun s r hs hsr x => ?_⟩
+  refine ⟨(fillₛ ep_function_image_l via [pull.1]),
+    (fillₛ ep_function_image_l via [pull.2.1]), fun s r hs hsr x => ?_⟩
   have hsY := sc_finite_function_l (ZF.modelsKP hZF) target.omega target.transitive (target.algebra_l (ZF.modelsKP hZF)).pair (target.algebra_l (ZF.modelsKP hZF)).union target.omega_mem (target.transitive κ' target.cardinal_mem) hnω hs
   have hrY := sc_finite_function_l (ZF.modelsKP hZF) target.omega target.transitive (target.algebra_l (ZF.modelsKP hZF)).pair (target.algebra_l (ZF.modelsKP hZF)).union target.omega_mem (target.transitive κ' target.cardinal_mem) hmω hsr.1
   by_cases hx : M.mem x Y
   · exact (next ⟨s, hsY⟩ ⟨r, hrY⟩ ⟨x, hx⟩ hs hsr).symm
-  · exact iff_of_false (fun h => hx (rd_entry_transitive_l target.transitive (hπ.1.1.output_mem_of_pairMember hgg) h).2)
-      (fun h => hx (rd_entry_transitive_l target.transitive (hπ.1.1.output_mem_of_pairMember hff) h).2)
+  · exact iff_of_false (fun h => hx (rd_entry_transitive_l target.transitive (by chaseₛ) h).2)
+      (fun h => hx (rd_entry_transitive_l target.transitive (by chaseₛ) h).2)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -130,7 +129,7 @@ theoremₛ ep_copy_l
   have image a (ha : M.mem a J) : ∃ a', Rd_entry_d a a' σ ∧ M.mem a' J' := by
     obtain_dep ⟨n, hnω, hna, _⟩ := (h.indices a).mp ha
     obtain_dep ⟨U, haU⟩ := family.total n a hnω hna
-    obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1
+    chaseₛ [hσ.1, (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1] at a as ⟨a', _, haa⟩
     exact ⟨a', haa, (h'.indices a').mpr (ec_support_image_l hZF source.omega owner owner' h₀ h₁ hσ hωN hL haa ((h.indices a).mp ha))⟩
   have component a a' o o' (haa : Rd_entry_d a a' σ) (hao : Rd_entry_d a o Z) (hao' : Rd_entry_d a' o' Z') :=
     ec_component_l hZF source target hm hn hπ hκ owner owner' h₀ h₁ hσ hωN hL hF family family' agree haa
@@ -139,10 +138,10 @@ theoremₛ ep_copy_l
   have into a o (hao : Rd_entry_d a o Z) : ∃ A R k, Smdl_d I o A R ∧ Smap_d I ω o e' A C' k ∧
       ∀ u B E, KPair_d M u a B → (Rd_entry_d B E k ↔ M.mem B A ∧ Ec_node_d π σ q' u E) := by
     obtain_dep ⟨a', haa, haJ⟩ := image a (hz.bound_l hao).1
-    obtain_dep ⟨o', _, hao'⟩ := hz'.2.1 a' haJ
-    obtain_dep ⟨A, R, A', R', s, ma, ma', hs, ss, _⟩ := component a a' o o' haa hao hao'
-    obtain_dep ⟨t, ht, ts⟩ := ep_stage_embedding_l hZF target.omega h'.toEg_graph_d h'.diagram limit'
-      (h'.toEp_graph_d.elementary_l hZF target family' coherent') model' hao' ma'
+    chaseₛ [hz'] at a' as ⟨o', _, hao'⟩
+    obtain_dep ⟨A, R, A', R', s, ma, ma', hs, ss, _⟩ := fillₛ component via []
+    obtain_dep ⟨t, ht, ts⟩ := fillₛ ep_stage_embedding_l via
+      [target.omega, h'.toEg_graph_d, h'.diagram, h'.toEp_graph_d.elementary_l hZF target family' coherent']
     obtain_dep ⟨k, hk, ks⟩ := smap_comp_l I hZF hs ht
     refine_pack ⟨A, R, k, ma, hk, fun u B E hu => (ks B E).trans ?_⟩
     apply and_congr_right
@@ -156,7 +155,7 @@ theoremₛ ep_copy_l
       have eq := hσ.1.1.1.2 a a₁ a' ha₁ haa
       subst a₁
       have hB' := (ep_at_read_l hz' hao' ma'.1).mp (h'.toEp_graph_d.at_l (limit'.projection.bound_l hvE).1 hv)
-      exact ⟨B', (ss B B').mpr ⟨hBA, hB', hc⟩, (ts B' E).mpr ⟨hB', v, hv, hvE⟩⟩
+      balance via []
   have atMap u (hu : M.mem u D) : ∃ a B o A k, KPair_d M u a B ∧ M.mem B A ∧
       Smap_d I ω o e' A C' k ∧ ∀ E, Rd_entry_d B E k ↔ Ec_node_d π σ q' u E := by
     obtain_dep ⟨a, B, hup, hat⟩ := (h.nodes u).mp hu
@@ -168,9 +167,9 @@ theoremₛ ep_copy_l
   case value =>
     intro u hu
     obtain_dep ⟨_, B, _, _, _, _, hb, hk, spec⟩ := atMap u hu
-    obtain_dep ⟨E, hE, hBE⟩ := hk.1.1.2.2 B hb
+    chaseₛ [hk.1] at B as ⟨E, hE, hBE⟩
     refine ⟨E, hE, (spec E).mp hBE, ?_⟩
-    exact fun H hh => hk.1.1.1.2 B E H hBE ((spec H).mpr hh)
+    balance [hk.1.1.1.2]
   -- 同时搬运坐标和代表，使节点图与原过渡严格交换。
   have comm u v E H (huv : Rd_entry_d u v T) (huE : Rd_entry_d u E f) (hvH : Rd_entry_d v H f) : E = H := by
     obtain_dep ⟨a, B, a', B', u', hu, haa, classB, hu', hu'E⟩ := ((spec u E).mp huE).2
@@ -178,14 +177,14 @@ theoremₛ ep_copy_l
     obtain_dep ⟨f₀, f₁, hf₀, hf₁, hff⟩ := classB
     obtain_dep ⟨m, n, r, g₀, hmω, hnω, hr, hnb, hra, hg₀, pull⟩ := h.representatives u v a a₁ B B₁ hu hv huv f₀ hf₀
     obtain_dep ⟨o, A, R, hao, mo, ma, hBA⟩ := ep_at_model_l hZF models (h.toEp_graph_d.at_l (hf.input_mem_of_pairMember hvH) hv)
-    obtain_dep ⟨_, _, _, _, reps⟩ := ep_representatives_l I hZF.1 family mo ma hBA
-    obtain_dep ⟨g₁, _, hgg⟩ := hπ.1.1.2.2 g₀ (reps g₀ hg₀).1
+    obtain_dep ⟨_, _, _, _, reps⟩ := fillₛ ep_representatives_l via [hZF.1]
+    chaseₛ [hπ.1] at g₀ as ⟨g₁, _, hgg⟩
     obtain_dep ⟨o', A', R', hao', mo', ma', hBA'⟩ := ep_at_model_l hZF models' (h'.toEp_graph_d.at_l (limit'.projection.bound_l hv'H).1 hv')
-    obtain_dep ⟨A₀, R₀, A₁, R₁, _, ma₀, ma₁, _, _, all⟩ := component a₁ a₁' o o' hbb hao hao'
+    obtain_dep ⟨A₀, R₀, A₁, R₁, _, ma₀, ma₁, _, _, all⟩ := fillₛ component via []
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma₀ ma
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma₁ ma'
-    have hg₁ := all B₁ B₁' g₀ g₁ hBA hBA' classC hg₀ hgg
-    have idx := ec_index_image_l hZF source.omega owner owner' h₀ h₁ hσ theory hωN hL haa hbb hmω hnω hr hnb hra
+    haveₛ hg₁ := all .. hBA hBA' classC hg₀ hgg
+    haveₛ idx := ec_index_image_l via [source.omega]
     have copied := ep_pull_image_l hZF source target hm hn hπ hκ hmω hnω hr hff hgg pull
     have edge : Rd_entry_d u' v' T' := (h'.toEp_graph_d.arrow_l hu' hv').mpr
       ⟨(limit'.projection.bound_l hu'E).1, (limit'.projection.bound_l hv'H).1,
@@ -193,36 +192,36 @@ theoremₛ ep_copy_l
     balance [limit'.commute_l, h'.diagram]
   have cone i o A R (stage : Di_stage_d I D p V i o A R) :
       ∃ k, Smap_d I ω o e' A C' k ∧ ∀ u E, Rd_entry_d u E k ↔ M.mem u A ∧ Rd_entry_d u E f := by
-    obtain_dep ⟨u, hu⟩ := stage.1.2.1
-    obtain_dep ⟨o₀, _, hio⟩ := hz.2.1 i (h.projection.bound_l ((stage.2.1 u).mp hu).2).2
+    obtainₛ u from stage.1.2.1
+    chaseₛ [hz, (h.projection.bound_l ((stage.2.1 u).mp hu).2).2] at i as ⟨o₀, _, hio⟩
     obtain_dep ⟨A₀, R₀, t, ma, ht, ts⟩ := into i o₀ hio
     obtain_dep ⟨s, _, hs, _, ss, _⟩ := ep_tag_l hZF source.omega h.codes h.nodes h.index
       h.toEg_graph_d.label_l h.toEg_graph_d.relation_l stage hio ma
     obtain_dep ⟨k, hk, ks⟩ := smap_comp_l I hZF hs ht
     refine ⟨k, hk, fun u E => (ks u E).trans (and_congr_right fun hu => ?_)⟩
     constructor
-    · chaseₛ [spec, stage.2, ss]
+    · balance via [spec, stage.2, ss]
     · chaseₛ
-  obtain_dep ⟨τ, hτ, law, unique⟩ := di_factor_elementary_l hZF source.omega h.diagram limit
-    (h.toEp_graph_d.elementary_l hZF source family coherent) model model' (fn0_of_function_l (ZF.modelsKP hZF) hf) comm cone
+  obtain_dep ⟨τ, hτ, law, unique⟩ := fillₛ di_factor_elementary_l via [source.omega, h.diagram,
+    h.toEp_graph_d.elementary_l hZF source family coherent, fn0_of_function_l (ZF.modelsKP hZF) hf]
   -- 在 a 与 σ(a) 分量上实际构造两条常值嵌入，核验整个复制方块。
-  obtain ⟨B₀, hB₀⟩ := model.2.1
-  obtain ⟨u₀, hu₀⟩ := (limit.range B₀).mp hB₀
+  obtainₛ B₀ from model.2.1
+  obtainₛ u₀ from (limit.range B₀).mp hB₀
   obtain_dep ⟨a, B, hup, hat⟩ := (h.nodes u₀).mp (limit.projection.bound_l hu₀).1
   obtain_dep ⟨o, _, _, hao, _, _, _⟩ := ep_at_model_l hZF models hat
   obtain_dep ⟨a', haa, haJ⟩ := image a (hz.bound_l hao).1
-  obtain_dep ⟨o', _, hao'⟩ := hz'.2.1 a' haJ
+  chaseₛ [hz'] at a' as ⟨o', _, hao'⟩
   obtain_dep ⟨c₀, i, n, D₀, U₀, G₀, r₀, H₀, V₀, mc, hi, hnω, ha, space, haU, hG₀, md₀, is⟩ :=
-    ep_constant_limit_l hZF source family h limit model (h.toEp_graph_d.elementary_l hZF source family coherent) hao
+    (fillₛ ep_constant_limit_l via [h.toEp_graph_d.elementary_l hZF source family coherent])
   obtain_dep ⟨d₀, i', n', D₁, U₁, G₁, r₁, H₁, V₁, md, hi', _, ha', space', haU', hG₁, md₁, is'⟩ :=
-    ep_constant_limit_l hZF target family' h' limit' model' (h'.toEp_graph_d.elementary_l hZF target family' coherent') hao'
+    (fillₛ ep_constant_limit_l via [h'.toEp_graph_d.elementary_l hZF target family' coherent'])
   have hi₀ : Smap_d I ω c e X C i := (I).unique mc.1.1 hm.1.1 ▸ hi
   have hi₁ : Smap_d I ω d e' Y C' i' := (I).unique md.1.1 hn.1.1 ▸ hi'
   have hna := (hσ.function_l hZF source.omega owner owner' h₀ h₁
-    (hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN n hnω) hL haa).mp ha
+    (fillₛ hσ.natural_l via [source.omega]) hL haa).mp ha
   have en := ha'.domain_eq_l hZF.1 hna
   subst n'
-  have hD₀X := source.space_mem_l hZF hnω space
+  haveₛ hD₀X := source.space_mem_l via []
   obtain_dep ⟨D₂, _, hDD⟩ := hπ.1.1.2.2 D₀ hD₀X
   have ds := ep_space_map_l hZF source target hm hn hπ hκ hnω space hDD
   have ed := hZF.1.eq_of_same_members D₂ D₁ (fun s => (ds s).trans (space' s).symm)
@@ -235,7 +234,7 @@ theoremₛ ep_copy_l
     have hGf := (hG₁ f₁).mpr ⟨hfY, (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff sf).function_l target.transitive⟩
     have hc₁ := rs_constant_image_l hZF source.omega source.transitive target.transitive hm hn hπ hDD hxx hff hc₀
     obtain_dep ⟨A₁, hA₁, hfA₁⟩ := md₁.map.projection.2.2 f₁ hGf
-    obtain ⟨v₁, hv₁⟩ := (I).total a' A₁
+    obtainₛ v₁ from (I).total a' A₁
     have hvD := (h'.nodes v₁).mpr ⟨a', A₁, hv₁, o', H₁, V₁, hao', md₁.code.1, hA₁⟩
     obtain_dep ⟨E₀, _, hvE⟩ := limit'.projection.2.1 v₁ hvD
     have hxE := (is' x' E₀).mpr ⟨hπ.1.1.output_mem_of_pairMember hxx, f₁, A₁, v₁, hGf, hc₁, hfA₁, hv₁, hvE⟩
@@ -249,12 +248,12 @@ theoremₛ ep_copy_l
     fun hw => wf_of_map_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) hτ.1.1)
       (fun x y x' y' hxy hx hy => (hτ.relation_l I hZF source.omega model model' hx hy).mp hxy)⟩
   · intro hBE
-    have hBC := hτ.1.1.input_mem_of_pairMember hBE
-    obtain_dep ⟨u, hu⟩ := (limit.range B).mp hBC
+    chaseₛ as hBC : M.mem B C
+    obtainₛ u from (limit.range B).mp hBC
     obtain_dep ⟨H, _, huH⟩ := hf.2.2 u (limit.projection.bound_l hu).1
     chaseₛ
   · rintro ⟨_, u, hu, he⟩
-    exact law u B E hu ((spec u E).mpr ⟨(limit.projection.bound_l hu).1, he⟩)
+    balance [limit.projection.bound_l]
 
 /-- 两张原图固定各自的代表和支撑时，同一超幂上的复制图就是恒等图。 -/
 theoremₛ ep_copy_identity_l (hZ : M.Models ZF)
@@ -267,10 +266,10 @@ theoremₛ ep_copy_identity_l (hZ : M.Models ZF)
   obtain_dep ⟨_, hz⟩ := h.codes
   have models := h.components
   have fixed B (hBC : M.mem B C) : Rd_entry_d B B τ := by
-    obtain_dep ⟨u, hu⟩ := (limit.range B).mp hBC
+    obtainₛ u from (limit.range B).mp hBC
     obtain_dep ⟨a, H, hup, hat⟩ := (h.nodes u).mp (limit.projection.bound_l hu).1
     obtain_dep ⟨o, A, S, hao, component, model, hHA⟩ := ep_at_model_l hZ models hat
-    obtain_dep ⟨_, _, _, ⟨f, hf⟩, reps⟩ := ep_representatives_l _ hZ.1 family component model hHA
+    obtain_dep ⟨_, _, _, ⟨f, hf⟩, reps⟩ := fillₛ ep_representatives_l via [hZ.1]
     exact (copy B B).mpr ⟨hBC, u, hu, a, H, a, H, u, hup, hσ a (hz.bound_l hao).1,
       ⟨f, f, hf, hf, hπ f (reps f hf).1⟩, hup, hu⟩
   chaseₛ
@@ -300,8 +299,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_copy_apply_l
     {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
+    (source : Ep_source_d I ω κ K X R)
+    (target : Ep_source_d I ω κ' K' Y S)
     (hm : Smem_d I c X R)
     (hn : Smem_d I d Y S)
     (hπ : Smap_d I ω c d X Y π) (hκ : Rd_entry_d κ κ' π)
@@ -316,8 +315,8 @@ theoremₛ ep_copy_apply_l
     (coherent' : Ec_source_d I ω κ' L' N' F')
     (agree : Ea_agree_d ω κ N X) (agree' : Ea_agree_d ω κ' N' Y) (maps : Ea_maps_d ω κ X π σ)
     : Ec_ultrapowers_d hZF ω κ L X R F κ' L' Y S F' c d π σ := by
-  obtain_dep ⟨J, O, Z, D, p, T, V, q, e, C, W, h, limit, model, _⟩ := ep_apply_l hZF source family coherent agree
-  obtain_dep ⟨J', O', Z', D', p', T', V', q', e', C', W', h', limit', model', _⟩ := ep_apply_l hZF target family' coherent' agree'
+  obtain_dep ⟨J, O, Z, D, p, T, V, q, e, C, W, h, limit, model, _⟩ := fillₛ ep_apply_l via [family]
+  obtain_dep ⟨J', O', Z', D', p', T', V', q', e', C', W', h', limit', model', _⟩ := fillₛ ep_apply_l via [target]
   exact_pack ⟨J, O, Z, D, p, T, V, q, e, C, W, J', O', Z', D', p', T', V', q', e', C', W', h, limit, model, h', limit', model',
     by
       balance [ep_copy_l, family.transfer_l, family'.transfer_l, coherent.transfer_l, coherent'.transfer_l]⟩
@@ -334,13 +333,13 @@ theoremₛ ep_owned_copy_l {ω κ L F}
     (family : Em_family_d ω κ L F)
     (coherent : Es_coherent_d I ω κ L F) :
     ∃ K N R₀ K' X R b c π σ,
-      Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K N R₀ ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' X R ∧
+      Ep_source_d I ω κ K N R₀ ∧ Ep_source_d I ω κ K' X R ∧
       Smem_d I b N R₀ ∧ Smem_d I c X R ∧ M.mem F N ∧ M.mem L N ∧ M.mem N X ∧
       Ea_agree_d ω κ N X ∧ Smap_d I ω c c X X π ∧ Smap_d I ω b b N N σ ∧
       (∀ x y, Rd_entry_d x y π ↔ M.mem x X ∧ x = y) ∧
       (∀ x y, Rd_entry_d x y σ ↔ M.mem x N ∧ x = y) ∧
       Ec_ultrapowers_d hZF ω κ L X R F κ L X R F c c π σ := by
-  obtainₛ A, hA := ⟪{F, L}⟫
+  letₛ A := ⟪{F, L}⟫
   obtain_dep ⟨K, N, R₀, owner, hAN, full₀⟩ := ep_source_exists_l hZFC A hω hωκ
   obtain_dep ⟨K', X, R, source, hNX, full₁⟩ := ep_source_exists_l hZFC N hω hωκ
   have hFN := owner.transitive A hAN F ((hA F).mpr (Or.inl rfl))

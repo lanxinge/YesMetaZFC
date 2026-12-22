@@ -21,13 +21,13 @@ private theoremₛ ra_rank_cover_l (Z : M.Models ZF) (X : M.Domain) :
   let Φ : Lr_family := rd_menu_l.map (fun k => ⟨3, ra_rank_query_l k⟩)
   obtain_dep ⟨β, C, hc, _, hx, hr⟩ := ZF.lr_closed_layer_l I Z hw Φ X
   refine ⟨β, C, hc, hx, fun k a b c ha hb hc' v hv => ?_⟩
-  let ρ : Env M 3 := ⟨Fin.cases c (Fin.cases b (fun _ => a)), fun _ => a⟩
+  let ρ := envₛ[c, b, a]
   have sat y : (ra_rank_query_l k).denote ρ y ↔ Rd_fun_d k a b c y := by
     simp only [schema_read, ra_rank_query_l, rd_graph_sat_l h]
     rfl
   have box : Lr_bound_d (ra_rank_query_l k) C C :=
     hr ⟨3, ra_rank_query_l k⟩ (List.mem_map.mpr ⟨k, rd_menu_mem_l k, rfl⟩)
-  obtain ⟨y, hy, hy'⟩ := box ρ (Fin.cases hc' (Fin.cases hb (fun _ => ha))) ⟨v, (sat v).mpr hv⟩
+  obtain ⟨y, hy, hy'⟩ := box ρ (by rowₛ) ⟨v, (sat v).mpr hv⟩
   exact rd_fun_unique_l h.1 ((sat y).mp hy') hv ▸ hy
 
 section
@@ -142,8 +142,8 @@ private theoremₛ jp_op_equation_l (h) {F Y} (hy : (jp_op_s φ).denote ρ F Y) 
   constructor
   · rintro ⟨W, hw, ht⟩
     obtain_dep ⟨X, hx, hs⟩ := (hp W).mp hw
-    obtain ⟨b, hb⟩ := (hr X).mp hx
-    exact ⟨b, X, W, hb, hs, ht⟩
+    obtainₛ b from (hr X).mp hx
+    balance via []
   · rintro ⟨b, X, W, hb, hs, ht⟩
     exact ⟨W, (hp W).mpr ⟨X, (hr X).mpr ⟨b, hb⟩, hs⟩, ht⟩
 
@@ -171,7 +171,7 @@ theoremₛ jp_value_exists_l (Z) (φ : UnarySchema n) (ρ : Env M n) {a}
     intro b ih
     apply (sat b).mpr
     rintro Y ⟨F, hf, hy⟩
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d Z φ ρ Y
+    obtainₛ B from ZF.separation_exists_d Z φ ρ Y
     have prev {c X : M.Domain} (e : Rd_entry_d c X F) : Jp_value_d φ ρ c X := by
       have hc := (hf.1.2.2 c).mpr ⟨X, e⟩
       exact (sat c).mp (ih c hc) X (hf.recursionValue_of_pairMember hc e)
@@ -194,14 +194,14 @@ theoremₛ jp_value_exists_l (Z) (φ : UnarySchema n) (ρ : Env M n) {a}
       apply h.1.eq_of_same_members; intro t
       rw [jp_op_equation_l h hy t, ja_value_equation_l K hu t]
       constructor
-      · chaseₛ [hf.1.2]
+      · balance via [hf.1.2]
       · rintro ⟨c, hc, X, hx, W, hw, ht⟩
         obtain ⟨X', he⟩ := (hf.1.2.2 c).mp hc
         obtain ⟨W', hs⟩ := jp_step_exists_l Z φ ρ X'
         obtain ⟨hx', hw'⟩ := eqn he hs
         have e := ja_value_unique_l K hx hx'; subst X'
         have e := ja_step_unique_l K hw hw'; subst W'
-        exact ⟨c, X, W, he, hs, ht⟩
+        balance via []
     exact ⟨B, e.symm ▸ hu, fun t ht => (hB t).trans (and_iff_right ht)⟩)
   obtain ⟨Y, hy⟩ := ZF.recursionValue_exists Z I ρ (jp_op_s φ) (fun F _ => jp_op_func_l Z φ ρ F) oa
   exact ⟨Y, (sat a).mp (all a) Y hy⟩
@@ -236,7 +236,7 @@ theoremₛ jp_value_equation_l (K) {a Y} (oa hy t) : M.mem t Y ↔
   rw [ja_value_equation_l K hy t]
   constructor
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
-    exact ⟨b, hb, X, prior hb hx, W, step hb hx hw, ht⟩
+    balance via []
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
     obtain ⟨X', hx'⟩ := ja_value_exists_l K A b
     have e := jp_value_unique_l K (oa.mem hb) hx (prior hb hx'); subst X'
@@ -248,7 +248,7 @@ theoremₛ jp_successor_l (K) {a s X Y} (oa)
     (hs : M.SuccessorOf s a) (hx : Jp_value_d φ ρ a X) (hy : Jp_value_d φ ρ s Y) : Jp_step_d φ ρ X Y := by
   obtain_dep ⟨A, hy, ha⟩ := hy
   obtain ⟨V, hv⟩ := ja_value_exists_l K A a
-  have step := ja_successor_l K oa hs hv hy
+  haveₛ step := ja_successor_l via []
   have prop := ja_step_spec_l K step
   have e := jp_value_unique_l K oa hx ⟨A, hv, fun t ht => ha t (prop.2.1 t ht)⟩
   subst V
@@ -263,11 +263,11 @@ theoremₛ jp_limit_l (K) {a Y} (oa : M.IsLimitOrdinal a)
   rw [ja_limit_l K oa hy t]
   constructor
   · rintro ⟨b, hb, X, hx, ht⟩
-    exact ⟨b, hb, X, prior hb hx, ht⟩
+    balance via []
   · rintro ⟨b, hb, X, hx, ht⟩
     obtain ⟨U, hu⟩ := ja_value_exists_l K A b
     have e := jp_value_unique_l K (oa.1.mem hb) hx (prior hb hu); subst U
-    exact ⟨b, hb, X, hu, ht⟩
+    balance via []
 
 section
 variable (h : M.Models KP) (φ : UnarySchema n)

@@ -75,8 +75,7 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
   obtain_dep ⟨l, N, first, last, replyLanguage, _, _, base⟩ :=
     query (ρ.bound 24) state.bound (ρ.bound 26) s (ρ.bound 23) B U D r m b q f (by
       apply (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l (ρ := _) (η := _) ?_).mp request
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i) row
+      rowₛ) row
   have el : l = ρ.bound 27 := first.eq hE state.first
   subst l
   have eN : N = ρ.bound 28 := last.eq hE state.last
@@ -185,7 +184,7 @@ theoremₛ tg_issued_growth_l (ρ θ : Env M 46)
     subst j
     have eq := tg_control_event_unique_l I hE _ new.control new.history (past.end_l endt) event
     have bound : κ = ρ.bound 24 := (move.unique_l (eq.symm ▸ old.move)).2.2.1
-    exact bound ▸ below
+    balance [bound]
 
 /-- 一轮的标签、辅助走法与完整回答都在同一原历史中出现。 -/
 set_predicate Tg_round_event_d / tg_round_event_m (c e a n h t z) in M using I :=
@@ -196,7 +195,7 @@ noncomputable def tg_round_event0_m : Formula 1 7 :=
   tg_round_event_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
 
 theoremₛ tg_round_event0_closed_l : tg_round_event0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_round_event0_m]
+  closedₛ [tg_round_event0_m]
 
 theoremₛ Tg_round_event_d.mono_l {c e a n h h' t z}
     (event : Tg_round_event_d I c e a n h t z) (sub : M.MemberSubset h h') :
@@ -304,17 +303,12 @@ theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46
   let ψ : Env (rt_model_l C nc) 12 := ⟨fun i => [ρ.bound 0,ρ.bound 1,ρ.bound 27,ρ.bound 28,
     ρ.bound 26,s,ρ.bound 23,r,m,b,q,f].get i, ρ.free⟩
   have low : ∀ i : Fin 7, M.mem (ψ.bound (i.castAdd 5)).val Z :=
-    Fin.cases (hw.symm ▸ omega) (Fin.cases (trans ω omega _ heω) (Fin.cases (natural _ hl)
-      (Fin.cases (natural _ hn) (Fin.cases (natural _ hk) (Fin.cases hs
-        (Fin.cases ht (fun i => Fin.elim0 i)))))))
+    by rowₛ [hw.symm ▸ omega, trans ω omega _ heω, natural _ hl, natural _ hn, natural _ hk]
   refine_pack ⟨ψ, χ, query, ?_, node,
     tg_query_base_scope_l hKP hω fs nc ψ rank limit hw (hw ▸ hn) low ((tg_query_row_iff_l _).mp query).1,
     play, candidate, ?_⟩
   · rowₛ
-  · exact Fin.cases (same 0) (Fin.cases (same 1) (Fin.cases (same 2) (Fin.cases (same 3)
-      (Fin.cases (same 4) (Fin.cases (same 5) (Fin.cases (same 6) (Fin.cases (same 7)
-        (Fin.cases (same 8) (Fin.cases (same 9) (Fin.cases (same 10)
-          (Fin.cases (same 11) (fun i => Fin.elim0 i))))))))))))
+  · rowₛ [same 0, same 1, same 2, same 3, same 4, same 5, same 6, same 7, same 8, same 9, same 10, same 11]
 
 /-- 旧回答的三个查询由同一自然数基底给出，其整个查询域属于任何含 ω 的极限秩段。 -/
 theoremₛ tg_reply_base_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 7)
@@ -327,7 +321,7 @@ theoremₛ tg_reply_base_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 7)
   have pair := (rt_model_delta_l fs.transitive nc (pair0_delta_l (.bound 1) (.bound 2) (.bound 2)) ξ).mp pair
   simp only [pair0_sat_l hKP.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at pair
   obtain_dep ⟨P, power⟩ := v_power_exists_l I hKP rank (low 0)
-  have hP := v_power_mem_l I rank limit (low 0) power
+  haveₛ hP := v_power_mem_l via [low 0]
   have hU : M.mem U.val Z := v_subset_mem_l I rank hP (fun x hx =>
     (power x).mpr (((pair x).mp hx).elim (fun eq => eq.symm ▸ (fun _ h => h))
       (fun eq => eq.symm ▸ (fun _ h => h))))
@@ -400,7 +394,7 @@ theoremₛ tg_trace_sat_l .. (ρ : Env M d) (X R ω C c e a n h t τ w) :
   rw [tg_trace_read_l I]
   unfold Tg_trace_native_d Tg_trace_d
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))))
+  rowₛ
 
 /-- 原结构内部的事件见证，构造与读取共用同一公式。 -/
 theoremₛ tg_trace0_build_l (hE : Extensional M) {ω C k τ w}
@@ -500,8 +494,8 @@ theoremₛ Tg_trace_d.native_mono_l {X R} (nx)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset h.val h'.val) :
     Tg_trace_d I X R ω.val C.val c.val.val e.val.val a.val.val n.val h'.val.val t.val τ.val w.val := by
   have raw := (tg_trace_native_l I nx ω C c.val e.val a.val n h.val t τ w).mp trace
-  obtain_dep ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := tg_trace0_read_l hE trans nc c e a h raw
-  have ext := rt_model_ext_l hE trans nc
+  obtain_dep ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := fillₛ tg_trace0_read_l via [raw]
+  haveₛ ext := rt_model_ext_l via [nc]
   have event := ((tg_round_event_sat_l J ext ..).mp event).mono_l J (fun x hx => sub x.val hx)
   apply (tg_trace_native_l I nx ω C c.val e.val a.val n h'.val t τ w).mpr
   exact en ▸ et ▸ tg_trace0_build_l hE trans nc c e a n' h' t' z hk (et.symm ▸ fn) pair
@@ -570,7 +564,7 @@ set_predicate Tg_play_native_d / tg_play_m (X R C c b h s) in M
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hC : C.freeSupport = [])
     (hc : c.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hs : s.freeSupport = []) :
     (tg_play_m X R C c b h s).FreeClosed := by
-  simp -implicitDefEqProofs [hX, hR, hC, hc, hb, hh, hs]
+  closedₛ [hX, hR, hC, hc, hb, hh, hs]
 
 theoremₛ tg_play_sat_l .. (ρ : Env M d) (X R C c b h s) :
     Formula.satisfies ρ (tg_play_m X R C c b h s) ↔
@@ -578,7 +572,7 @@ theoremₛ tg_play_sat_l .. (ρ : Env M d) (X R C c b h s) :
   rw [tg_play_fields_read_l I]
   unfold Tg_play_native_d Tg_play_d
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  rowₛ
 
 theoremₛ Tg_play_d.member_l {X R C c b h s} (p : Tg_play_d I X R C c b h s) : M.PairMember I s C R :=
   p.elim fun _ valid => ((Formula.satisfies_conj_iff ..).mp valid).1
@@ -597,8 +591,7 @@ private theoremₛ tg_play0_read_l {C} (ct : M.TransitiveSet C)
   rw [tg_play0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
   apply (and_iff_right s.property).trans
   have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l envₛ[c, b, h, s] η
-    (.bound 0) (fun i => .bound i.succ) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+    (.bound 0) (fun i => .bound i.succ) rfl (by rowₛ)
   balance [rel.trans, tg_play_body0_sat_l]
 
 /-- 原关系中的反射层直接读取全部前缀事件，不要求所属模型是背景隶属模型。 -/
@@ -614,8 +607,7 @@ theoremₛ tg_play_native_l {X R} (nx : ∃ x, M.mem x X)
   let N := smdl_structure_l I (R := R) nx
   let η : Env N 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i,fun _ => C⟩
   have row : (fun i : Fin 5 => (η.bound i).val) =
-      (fun i => [C.val,c.val.val,b.val.val,h.val.val,s.val.val].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+      (fun i => [C.val,c.val.val,b.val.val,h.val.val,s.val.val].get i) := by rowₛ
   have native : Tg_play_d I X R C.val c.val.val b.val.val h.val.val s.val.val ↔
       Formula.satisfies η tg_play0_m :=
     Eq.mp (congrArg (fun v => Rr_truth_d I X R tg_play0_m v ↔ Formula.satisfies η tg_play0_m) row)
@@ -658,8 +650,7 @@ theoremₛ Tg_play_d.map_l (hZF : M.Models ZF) {ω X R d Y S e j C C' c c' b b' 
     (iC : M.PairMember I C C' j) (ic : M.PairMember I c c' j) (ib : M.PairMember I b b' j)
     (ih : M.PairMember I h h' j) (is : M.PairMember I s s' j) (play : Tg_play_d I X R C c b h s) :
     Tg_play_d I Y S C' c' b' h' s' :=
-  Rr_truth_d.map_l I hZF hw mx my map tg_play0_closed_l play
-    (Fin.cases iC (Fin.cases ic (Fin.cases ib (Fin.cases ih (Fin.cases is (fun i => Fin.elim0 i))))))
+  Rr_truth_d.map_l I hZF hw mx my map tg_play0_closed_l play (by rowₛ)
 
 theoremₛ Tg_play_d.entry_eq_l (hE) {a X R C s t i x y} (model xt hC ct nc J) (ρ : Env (rt_model_l C nc) 46)
     (valid : Formula.satisfies ρ tg_issued0_m)

@@ -12,7 +12,7 @@ noncomputable abbrev AxiomDecoder {T : SetTheory} (presentation : AxiomPresentat
 
 namespace AxiomDecoder
 /-- 固定公理的唯一合法数据树是零叶子。 -/
-noncomputable def singleton (formula : SetSentence) : AxiomDecoder (AxiomPresentation.singleton formula)
+noncomputable defₛ singleton (formula : SetSentence) : AxiomDecoder (AxiomPresentation.singleton formula)
   | .node 0 [] => some ()
   | _ => none
 
@@ -24,7 +24,7 @@ noncomputable def union {T U : SetTheory} {left : AxiomPresentation T} {right : 
   | .node 1 [child] => (decodeRight child).map Sum.inr
   | _ => none
 
-noncomputable def insert (formula : SetSentence) {T : SetTheory} {presentation : AxiomPresentation T}
+noncomputable defₛ insert (formula) {T : SetTheory} {presentation : AxiomPresentation T}
     (decoder : AxiomDecoder presentation) : AxiomDecoder (AxiomPresentation.insert formula presentation) :=
   union (singleton formula) decoder
 

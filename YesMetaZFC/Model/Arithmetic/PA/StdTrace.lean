@@ -9,12 +9,12 @@ variable {A : Structure.{0,0,0,u} signature_m}
 local_alias "N" => Numeral.value_l (ℳ := A)
 
 /-- 读回公式的首槽是索引，次槽是编码。 -/
-noncomputable def read_d (β : OpenFormula signature_m [.num,.num]) (i a : num_l A) : Prop :=
+noncomputable defₛ read_d (β : OpenFormula signature_m [.num,.num]) (i a : num_l A) : Prop :=
   β.satisfies ((Env.empty.pushFree a).pushFree i)
 
 /-- 若读回公式能实现每个标准有限模式，则它能用一个数记录任何带参数公式的标准迹。 -/
 theoremₛ code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) (β : OpenFormula signature_m [.num,.num])
+    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) (β)
     (finite : ∀ (P : Nat → Prop) n, ∃ a : num_l A, ∀ i < n, read_d β (N i) a ↔ P i)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i, read_d β (N i) a ↔ φ.satisfies (ρ.pushFree (N i)) := by
@@ -23,7 +23,7 @@ theoremₛ code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   let φ' := φ.renameFree (VariableRenaming.lift r)
   let β' := β.renameFree (VariableRenaming.lift (VariableRenaming.lift s))
   -- 自由变量依次为索引、编码、前缀界以及原公式的参数。
-  let ψ := Formula.imp (lt_m (.fvar .here) (.fvar (.there (.there .here)))) (.iff β' φ')
+  let ψ := Formula.imp (lt_m vₘ[.here] vₘ[.there (.there .here)]) (.iff β' φ')
   let θ : OpenFormula signature_m (.num :: Δ) := (ψ.forallFreeTop sort_m.num).existsFreeTop sort_m.num
   have read (b a x : num_l A) : β'.satisfies (((ρ.pushFree b).pushFree a).pushFree x) ↔ read_d β x a := by
     unfold β' Formula.renameFree read_d

@@ -52,12 +52,12 @@ private theoremₛ eg_power_image_l (nw : M.mem n ω) (sp : Ep_space_d d₀ n D'
   have dv' := (pass.member dd vv).mp dv
   obtain_dep ⟨D,Dv,pow⟩ := ja_finite_space_l Z hw lb.1 lv dv nw
   have src : Ep_space_d d n D := fun u => (pow u).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
-  have nn := map.natural_l Z hw tx nw (tx V vx _ (ja_nat_subset_l Z hw lv dv _ nw))
+  haveₛ nn := map.natural_l via [tx V vx _ (ja_nat_subset_l Z hw lv dv _ nw)]
   obtain_dep ⟨Q,_,dq⟩ := map.inject.1.2.2 D (tx V vx _ Dv)
   have a : Eg_power_d V d n D := fun u _ => src u
   have bnd : Eg_power_d V' d₀ n Q := by
     transferₛ from a via map.delta using [vv,dd,nn,dq,eg_power_delta_l] reading eg_power_sat_l
-  have target := bnd.space_l Z hw hist.1 level dv' nw ((pass.member dq vv).mp Dv)
+  haveₛ target := bnd.space_l via [hist.1, (pass.member dq vv).mp Dv]
   obtain rfl := Z.1.eq_of_same_members Q D' fun u => (target u).trans (sp u).symm
   obtain_dep ⟨T,tv,_,dt⟩ := ja_transitive_enclosure_l Z lv Dv
   obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T (tx V vx _ tv)
@@ -71,13 +71,13 @@ include tz co cl fin sub bound ready
 theoremₛ Eg_ready_d.domain_l (cw : Rd_closed_d W) : Eg_domain_d ω d₀ X' H' W := by
   have tx := ja_value_trans_l K lx
   have vz := tx V vx
-  have cz := (map.closed_l Z lim.1 lx tz co cl fin).1
+  have cz := (fillₛ map.closed_l via [lim.1]).1
   intro n nw D' sp
-  obtain_dep ⟨dw,D,source,ds⟩ := eg_power_image_l Z hw lim lx lb lv vx dv map pass bb dd low nw sp
-  have nn := map.natural_l Z hw tx nw (vz _ (ja_nat_subset_l Z hw lv dv _ nw))
+  obtain_dep ⟨dw,D,source,ds⟩ := fillₛ eg_power_image_l via []
+  haveₛ nn := map.natural_l via [vz _ (ja_nat_subset_l Z hw lv dv _ nw)]
   refine ⟨dw,?_⟩
   intro z zz oz a inj x y xd diff
-  have az := rd_finite_seq_mem_l Z hw cz zz nw (fn0_function_l k (inj.1.mono_target_l (tz z zz)))
+  haveₛ az := rd_finite_seq_mem_l via [fn0_function_l k (inj.1.mono_target_l (tz z zz))]
   have high {t} (yes : Eg_yes_d X' H' a t) : M.mem t W :=
     (low t).mpr (bound.upper_l Z lim.1 lx map co cl fin vz sub yes)
   have test (xw : M.mem x W) : Eg_yes_d X' H' a x ↔ ¬ Eg_yes_d X' H' a y := by

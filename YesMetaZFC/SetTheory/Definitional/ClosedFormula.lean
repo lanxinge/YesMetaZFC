@@ -11,15 +11,15 @@ def index {d} : (t : Term d) → t.freeSupport = [] → Fin d
   | .bound i, _ => i
   | .free _, h => nomatch h
 
-theorem bound_index {d} (t : Term d) (h : t.freeSupport = []) : Term.bound (index t h) = t := by
+theoremₛ bound_index {d} (t : Term d) (h : t.freeSupport = []) : Term.bound (index t h) = t := by
   cases t with
   | bound => rfl
   | free => cases h
 
-def slots {c d} (t : TermVector c d) (h : t.FreeClosed) : Vector (Fin d) c :=
+defₛ slots {c d} (t : TermVector c d) (h : t.FreeClosed) : Vector (Fin d) c :=
   ⟨(List.ofFn (fun i => index (t.get i) (h i))).toArray, by simp only [List.size_toArray, List.length_ofFn]⟩
 
-theorem slots_at {c d} (t : TermVector c d) (h : t.FreeClosed) (i : Fin c) :
+theoremₛ slots_at {c d} (t h) (i : Fin c) :
     Term.bound ((slots t h).get i) = t.get i := by
   simp only [slots, Vector.get, List.getElem_toArray, List.getElem_ofFn]
   exact bound_index _ _
@@ -30,13 +30,13 @@ private theorem termVector_ext {c d} {a b : TermVector c d} (e : ∀ i, a.get i 
   apply (TermVector.mk.injEq ..).mpr
   exact Array.ext (ha.trans hb.symm) (fun i hi _ => e ⟨i, ha ▸ hi⟩)
 
-theorem terms_slots {c d} (t : TermVector c d) (h : t.FreeClosed) : TermVector.of_slots (slots t h) = t := by
+theoremₛ terms_slots {c d} (t h) : TermVector.of_slots (slots t h) = t := by
   exact termVector_ext fun i => (TermVector.get_of_slots _ i).trans (slots_at t h i)
 
-theorem slots_terms {c d} (v : Vector (Fin d) c) (h : (TermVector.of_slots v).FreeClosed) : slots (TermVector.of_slots v) h = v :=
+theoremₛ slots_terms {c d} (v : Vector (Fin d) c) (h : (TermVector.of_slots v).FreeClosed) : slots (TermVector.of_slots v) h = v :=
   Vector.ext fun i hi => Term.bound.inj ((slots_at (TermVector.of_slots v) h ⟨i,hi⟩).trans (TermVector.get_of_slots v _))
 
-def erase {k d} (p : ClosedFormula σ k d) : Formula σ .named k d :=
+defₛ erase {k d} (p : ClosedFormula σ k d) : Formula σ .named k d :=
   match p with
   | .falsum => .falsum
   | .truth => .truth
@@ -50,7 +50,7 @@ def erase {k d} (p : ClosedFormula σ k d) : Formula σ .named k d :=
   | .forallE p => .forallE (erase p)
   | .existsE p => .existsE (erase p)
 
-@[simp] theorem closed {k d} (p : ClosedFormula σ k d) : (erase p).FreeClosed := by
+@[simp] theoremₛ closed .. (p) : (erase p).FreeClosed := by
   induction p with
   | falsum | truth => trivial
   | mem => exact ⟨rfl,rfl⟩
@@ -76,14 +76,14 @@ def of_open {k d} (p : Formula σ .named k d) (h : p.FreeClosed := by simp -impl
   | .existsE p => .existsE (of_open p h)
 
 /-- 按构造子恢复同一个旧公式，包括原子的参数顺序。 -/
-@[simp] theorem erase_of_open {k d} (p : Formula σ .named k d) (h : p.FreeClosed) : erase (of_open p h) = p := by
+@[simp] theoremₛ erase_of_open {k d} (p : Formula σ .named k d) (h : p.FreeClosed) : erase (of_open p h) = p := by
   induction p <;> simp only [of_open, erase, terms_slots, bound_index, *]
 
-theorem of_open_erase {k d} (p : ClosedFormula σ k d) : of_open (erase p) (closed p) = p := by
+theoremₛ of_open_erase .. (p) : of_open (erase p) (closed p) = p := by
   induction p <;> simp only [of_open, erase, index, slots_terms, *]
 
 /-- 在闭模式之间，任何逐槽的项代入都是有限坐标重排。 -/
-def reindex {k d j} (f : Fin d → Fin j) (p : ClosedFormula σ k d) : ClosedFormula σ k j :=
+defₛ reindex {k d j} (f : Fin d → Fin j) (p : ClosedFormula σ k d) : ClosedFormula σ k j :=
   match p with
   | .falsum => .falsum
   | .truth => .truth
@@ -97,7 +97,7 @@ def reindex {k d j} (f : Fin d → Fin j) (p : ClosedFormula σ k d) : ClosedFor
   | .forallE p => .forallE (reindex (BoundEmbedding.lift f) p)
   | .existsE p => .existsE (reindex (BoundEmbedding.lift f) p)
 
-private theorem terms_map {d j c} (f : Fin d → Fin j) (v : Vector (Fin d) c) :
+private theoremₛ terms_map {d j c} (f v) :
     TermVector.of_slots (v.map f) = (TermVector.of_slots v).bind (Term.bound ∘ f) := by
   apply termVector_ext
   intro i
@@ -106,16 +106,16 @@ private theorem terms_map {d j c} (f : Fin d → Fin j) (v : Vector (Fin d) c) :
   rw [Vector.getElem_map]
   rfl
 
-private theorem lift_bound {d j} (f : Fin d → Fin j) :
+private theoremₛ lift_bound .. (f) :
     Term.liftSubstitution (Term.bound ∘ f) = Term.bound ∘ BoundEmbedding.lift f :=
   funext (Fin.cases rfl fun _ => rfl)
 
-theorem erase_reindex {k d j} (f : Fin d → Fin j) (p : ClosedFormula σ k d) :
+theoremₛ erase_reindex .. (f p) :
     erase (reindex f p) = (erase p).bind (Term.bound ∘ f) := by
   induction p generalizing j <;> simp only [reindex, erase, Formula.bind, Term.bind, Function.comp_apply,
     terms_map, lift_bound, *]
 
-theorem closed_substitution {k d j} (p : ClosedFormula σ k d) (θ : Fin d → Term j)
+theoremₛ closed_substitution {k d j} (p) (θ : Fin d → Term j)
     (h : ∀ i, (θ i).freeSupport = []) :
     erase (reindex (fun i => index (θ i) (h i)) p) = (erase p).bind θ := by
   rw [erase_reindex]

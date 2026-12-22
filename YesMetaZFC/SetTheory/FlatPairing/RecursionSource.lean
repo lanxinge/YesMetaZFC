@@ -24,13 +24,13 @@ theoremₛ rt_fp_domain_l (A F : (N).Domain) :
       obtain_dep ⟨y, hxy⟩ := (h ⟨x, trans A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y F).mp hxy⟩
     · rintro ⟨y, hxy⟩
-      have xy := rt_fp_coordinates_l I hZF hω hW F.property hxy
+      haveₛ xy := rt_fp_coordinates_l via [F.property]
       exact (h ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, (entry _ _ F).mpr hxy⟩
   · intro h x
     constructor
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (h x.val).mp hx
-      exact ⟨⟨y, (rt_fp_coordinates_l I hZF hω hW F.property hxy).2⟩, (entry _ _ F).mpr hxy⟩
+      exact ⟨⟨y, (fillₛ rt_fp_coordinates_l via [F.property]).2⟩, (entry _ _ F).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (h x.val).mpr ⟨y.val, (entry x y F).mp hxy⟩
 
@@ -41,11 +41,11 @@ theoremₛ rt_fp_restriction_l (P F A : (N).Domain) :
   · rintro ⟨rel, cut⟩
     refine ⟨by balance [Iff.mp, rt_fp_relation_l] , fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
-      have xy := rt_fp_coordinates_l I hZF hω hW P.property hxy
+      haveₛ xy := rt_fp_coordinates_l via [P.property]
       obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry _ _ P).mpr hxy)
       exact ⟨hx, (entry _ _ F).mp he⟩
     · rintro ⟨hx, hxy⟩
-      have xy := rt_fp_coordinates_l I hZF hω hW F.property hxy
+      haveₛ xy := rt_fp_coordinates_l via [F.property]
       exact (entry _ _ P).mp ((cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mpr ⟨hx, (entry _ _ F).mpr hxy⟩)
   · rintro ⟨rel, cut⟩
     exact ⟨by balance [Iff.mpr, rt_fp_relation_l] , fun x y =>

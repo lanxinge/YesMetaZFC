@@ -41,7 +41,7 @@ theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : 
     · exact ⟨x,(read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
     · by_cases code : codes i
       · obtain_dep ⟨a,ha,b,hb,pair⟩ := code
-        obtain_dep ⟨y,_,edge⟩ := fn.2.2 b hb
+        chaseₛ [fn] at b as ⟨y,_,edge⟩
         refine ⟨y,(read i y).mpr ⟨fun h => h.elim (fun h => (hi h).elim)
           (fun h => (h ⟨a,ha,b,hb,pair⟩).elim),?_⟩⟩
         intro a' _ b' _ _ pair'
@@ -54,14 +54,14 @@ theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : 
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
       have code : codes i := Classical.byContradiction (fun h => fallback (Or.inr h))
       obtain_dep ⟨a,ha,b,hb,pair⟩ := code
-      exact fn.1.2 b y z (((read i y).mp hy).2 a ha b hb hi pair) (((read i z).mp hz).2 a ha b hb hi pair)
+      balance [fn.1.2]
   have bounded i y (hy : φ.denote ρ i y) : M.mem y B := by
     classical
     by_cases fallback : M.mem i m ∨ ¬ codes i
     · exact (((read i y).mp hy).1 fallback).symm ▸ hx
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
       obtain_dep ⟨a,ha,b,hb,pair⟩ := Classical.byContradiction (fun h : ¬ codes i => fallback (Or.inr h))
-      exact fn.output_mem_of_pairMember (((read i y).mp hy).2 a ha b hb hi pair)
+      chaseₛ
   obtain_dep ⟨f,ff,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun i _ => total i)
     (fun i _ => unique i) (fun i y _ hy => bounded i y hy)
   refine ⟨f,ff,?_,?_⟩
@@ -72,7 +72,7 @@ theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : 
     obtain_dep ⟨b,hb,be⟩ := onto y hy
     obtain_dep ⟨i,pair⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
       (hw.members_areOrdinals (ZF.modelsKP hZF) b hb)
-    have hi := oc_pair_natural_l I hZF hw hm hb pair
+    haveₛ hi := oc_pair_natural_l via []
     have outside : ¬ M.mem i m := fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) i
       (oc_pair_left_bound_l I hZF hw hm hb pair i h)
     refine ⟨i,hi,outside,(edges i y).mpr ⟨hi,(read i y).mpr ⟨?_,?_⟩⟩⟩

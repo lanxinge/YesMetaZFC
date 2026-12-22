@@ -38,9 +38,9 @@ theoremₛ unequalAll_satisfies .. (env left) :
 
 theoremₛ unequalAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {left : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) :
-    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons left .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons left .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [unequalAll_satisfies, unequalAll_satisfies]
   apply forall_congr'; intro right
@@ -59,7 +59,7 @@ theoremₛ unequalAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hEq : node 𝒩 3 [first, second] = node (canonical h𝒩) 3 [first, second] :=
     node_agrees h𝒩 3 (by simp [hf, hs])
   have hEqNat := node_natural h𝒩 3 (fields := [first, second]) (by simp [hf, hs])
-  have hNeg : node 𝒩 4 [node 𝒩 3 [first, second]] = node (canonical h𝒩) 4 [node (canonical h𝒩) 3 [first, second]] := by
+  have hNeg : node 𝒩 4 [node 𝒩 3 [first, second]] = (fillₛ node .. 4 [node (canonical h𝒩) 3 [first, second]]) := by
     rw [node_agrees h𝒩 4 (fields := [node 𝒩 3 [first, second]]) (by simp [hEqNat]), hEq]; rfl
   rw [← hNeg]
   exact PureSourceLocalTests.provableCode_agreement h𝒩 (node_natural h𝒩 4 (by simp [hEqNat]))
@@ -72,7 +72,7 @@ theoremₛ unequal (h𝒩)
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
     (hUnequal : left ≠ right) : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]]) := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)) .nil
+    (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph vₘ[.here]) .nil
     (fun _ h => unequalAll_agrees h𝒩 h) (by
       apply (unequalAll_satisfies _ _).mpr
       intro right hr first second hf hs hFirst hSecond hne
@@ -86,7 +86,7 @@ theoremₛ unequal (h𝒩)
       · rw [hZero.1] at hSecond hne
         exact nonzero_code h𝒩 ((omega_closed h𝒩).2 left hl)
           (PureSourceNumeralSyntax.next_natural h𝒩 hp) hs
-          (PureSourceNumeralSyntax.successor h𝒩 hl hp hPrevious) hSecond hne
+          (fillₛ PureSourceNumeralSyntax.successor via [hl]) hSecond hne
       · obtain_dep ⟨predecessor, other, hPred, ho, hRight, rfl, hOther⟩ := hSucc
         have hDifferent : left ≠ predecessor := by
           intro heq
@@ -98,9 +98,9 @@ theoremₛ unequal (h𝒩)
   exact (unequalAll_satisfies _ _).mp (hAll left hl) right hr first second hf hs hFirst hSecond hUnequal
 
 /-- 统一不等式反射的实际对象闭句推导。 -/
-theoremₛ unequal_derives : Derives intrinsic_zfc_theory []
-    ((((.fvar .here : SetOpenTerm [.set]) ∈ₘ ωₘ) ⟶ₘ
-      ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)).forallFreeTop SetSort.set) := by
+theoremₛ unequal_derives : ⊢ₘ[intrinsic_zfc_theory]
+    ((((vₘ[.here] : SetOpenTerm [.set]) ∈ₘ ωₘ) ⟶ₘ
+      ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph vₘ[.here]).forallFreeTop SetSort.set) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   rw [Formula.TrueIn, Formula.satisfies_forallFreeTop]

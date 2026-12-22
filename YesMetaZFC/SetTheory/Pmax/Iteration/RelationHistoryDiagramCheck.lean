@@ -53,7 +53,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
         · exact .inr (edge iα xi)
         · exact .inr ((hE.eq_of_same_members x i eq).symm ▸ refl i iα)
       · rintro (eq | xi)
-        · exact eq.symm ▸ refl j jα
+        · balance [eq.symm]
         apply edge jα
         apply (s x).mpr
         rcases forward x i xi with eq | h
@@ -65,7 +65,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
     · intro p pT
       obtain_dep ⟨i,j,ij⟩ := order.relation p pT
       have h := order.bound i j ⟨p,ij,pT⟩
-      exact ⟨i,h.1,j,h.2,ij⟩
+      balance [h.1, h.2]
     · rintro (rfl | ij)
       · balance [order.refl]
       · balance [linear]
@@ -132,8 +132,8 @@ theoremₛ Il_history_core0_d.read_l {S ω α T Q G}
     have b := order.bound i j (ht ij)
     have xys := rd_entry_transitive_l tr (js ij) xy
     have yzs := rd_entry_transitive_l tr (js jk) yz
-    exact comp i b.1 j b.2 k (order.bound j k (ht jk)).2 f (js ij) g (js jk) h (js ik)
-      (it_map0_iff_l.mpr ij) (it_map0_iff_l.mpr jk) (it_map0_iff_l.mpr ik) x xys.1 y xys.2 z yzs.2 xy yz
+    exact fillₛ comp via [b.1, b.2, (order.bound j k (ht jk)).2, js ij, js jk, js ik, it_map0_iff_l.mpr ij,
+      it_map0_iff_l.mpr jk, it_map0_iff_l.mpr ik, xys.1, xys.2, yzs.2]
 
 theoremₛ il_history_core0_archive_l {S ω α T Q G}
     (tr) (qS : M.mem Q S) (gS)

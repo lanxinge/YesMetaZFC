@@ -12,28 +12,28 @@ theoremₛ Cba_d.order_iso_l {B R z C S w F} (source : Cba_d I B R z)
       (M.PairMember I x y S ↔ M.PairMember I a b R)) : Cbh_d I B R z C S w F := by
   have fn := bij.1.1
   have zero : M.PairMember I z w F := by
-    obtain_dep ⟨x,hx,zx⟩ := fn.2.2 z source.bot_mem
+    chaseₛ [fn, source.bot_mem] at z as ⟨x,hx,zx⟩
     obtain_dep ⟨a,ha,aw⟩ := bij.2 w target.bot_mem
     have eq := target.order.antisymm x w hx target.bot_mem
       ((order z a x w zx aw).mpr (source.bot_le a ha)) (target.bot_le x hx)
     exact eq ▸ zx
   have meet a b c x y v (ax : M.PairMember I a x F) (by' : M.PairMember I b y F)
       (cv : M.PairMember I c v F) (h : Meet_d I B R a b c) : Meet_d I C S x y v := by
-    refine ⟨fn.output_mem_of_pairMember cv,fun d hd => ?_⟩
+    refine ⟨by chaseₛ,fun d hd => ?_⟩
     obtain_dep ⟨e,he,ed⟩ := bij.2 d hd
     exact (order e c d v ed cv).trans ((h.2 e he).trans
       (and_congr (order e a d x ed ax).symm (order e b d y ed by').symm))
   refine ⟨⟨fn,zero,meet,?_⟩,?_⟩
   · intro a n x y ax ny neg
-    refine ⟨fn.output_mem_of_pairMember ny,fun d hd => ?_⟩
+    refine ⟨by chaseₛ,fun d hd => ?_⟩
     obtain_dep ⟨e,he,ed⟩ := bij.2 d hd
     apply (order e n d y ed ny).trans ((neg.2 e he).trans ?_)
     constructor
     · intro all m hm
-      obtain ⟨c,hc⟩ := source.meet e a he (fn.input_mem_of_pairMember ax)
-      obtain_dep ⟨v,_,cv⟩ := fn.2.2 c hc.1
-      have eq := (meet e a c d x v ed ax cv hc).unique_l I target.order hm
-      exact eq ▸ (order c z v w cv zero).mpr (all c hc)
+      obtainₛ c from source.meet e a he (by chaseₛ)
+      chaseₛ [fn, hc.1] at c as ⟨v,_,cv⟩
+      have eq := (fillₛ meet via []).unique_l I target.order hm
+      balance [eq]
     · intro all c hc
       balance [Iff.mp, order, all, meet] via [fn.2.2 c hc.1]
   · intro A a x sub sup ax

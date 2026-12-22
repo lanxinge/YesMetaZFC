@@ -31,24 +31,24 @@ theoremₛ function_formula_delta0
       (is_function_formula function) := by balance [Formula.IsDelta0.rel]
 
 /-- 有界函数图的母集项。 -/
-noncomputable def bounded_graph_guard {bound free : SetContext}
+noncomputable defₛ bounded_graph_guard {bound free}
     (source target : SetTerm bound free) : SetTerm bound free :=
   𝒫ₘ(source ×ₘ target)
 
 /-- 图成员的有界原子条件。 -/
-noncomputable def bounded_graph_condition {bound free : SetContext}
+noncomputable defₛ bounded_graph_condition {bound free}
     (graph source target : SetTerm bound free) : SetFormula bound free :=
   graph ∈ₘ bounded_graph_guard source target
 
 theoremₛ bounded_graph_condition_delta0
-    {bound free}
-    (graph source target : SetTerm bound free) :
+    ..
+    (graph source target) :
     Formula.IsDelta0 set_levy_bound
       (bounded_graph_condition graph source target) := by balance [Formula.IsDelta0.rel]
 
 /-- 有界映射条件同时保留图界与映射谓词。 -/
-noncomputable def bounded_mapping_condition {bound free : SetContext}
-    (graph source target : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ bounded_mapping_condition ..
+    (graph source target) : SetFormula bound free :=
   bounded_graph_condition graph source target ∧ₘ
     is_mapping_formula graph source target
 
@@ -60,31 +60,31 @@ theoremₛ bounded_mapping_condition_delta0
   balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
 
 /-- 函数在一个坐标上的逐点值界。 -/
-noncomputable def function_value_bound_condition {bound free : SetContext}
+noncomputable defₛ function_value_bound_condition {bound free}
     (graph target index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(graph)) ⟶ₘ
     ((graph ·ₘ index) ∈ₘ target)
 
 theoremₛ function_value_bound_condition_delta0
-    {bound free}
-    (graph target index : SetTerm bound free) :
+    ..
+    (graph target index) :
     Formula.IsDelta0 set_levy_bound
       (function_value_bound_condition graph target index) := by
   balance [Formula.IsDelta0.imp, Formula.IsDelta0.rel]
 
 /-- 局部有界函数条件。 -/
-noncomputable def bounded_function_condition {bound free : SetContext}
+noncomputable defₛ bounded_function_condition {bound free}
     (graph domainFamily target index : SetTerm bound free) : SetFormula bound free :=
   (is_function_formula graph ∧ₘ
     (domₘ(graph) ∈ₘ domainFamily)) ∧ₘ
     function_value_bound_condition graph target index
 
 /-- 函数图对任意定义域元素的全称值界。 -/
-noncomputable def function_value_bound {bound free : SetContext}
-    (graph target : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ function_value_bound ..
+    (graph target) : SetFormula bound free :=
   Formula.LevyBound.boundedForall set_levy_bound
     (domₘ(graph))
-    ((graph.weakenBound SetSort.set ·ₘ (.bvar .here)) ∈ₘ
+    ((graph.weakenBound SetSort.set ·ₘ bₘ[.here]) ∈ₘ
       target.weakenBound SetSort.set)
 
 @[simp] theoremₛ function_value_bound_weakenFree
@@ -105,9 +105,9 @@ noncomputable def function_value_bound {bound free : SetContext}
         (target.weakenBound SetSort.set).weakenFree introduced := by
     balance [Term.renameMapped_id_weaken]
   have hIndex :
-      (Term.bvar (.here) : SetTerm (SetSort.set :: bound) free).renameMapped
+      (bₘ[.here] : SetTerm (SetSort.set :: bound) free).renameMapped
           VariableRenaming.id (VariableRenaming.weaken introduced) =
-        (Term.bvar (.here) :
+        (bₘ[.here] :
           SetTerm (SetSort.set :: bound) (introduced :: free)) := by
     balance [Term.renameMapped_id_weaken]
   rw [Formula.weakenFree_eq_renameMapped]
@@ -125,15 +125,15 @@ theoremₛ function_value_bound_delta0
   balance [Formula.IsDelta0.bounded_forall, Formula.IsDelta0.rel]
 
 /-- 函数性、定义域族成员与全称值界的组合条件。 -/
-noncomputable def bounded_function_total_condition {bound free : SetContext}
-    (graph domainFamily target : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ bounded_function_total_condition ..
+    (graph domainFamily target) : SetFormula bound free :=
   (is_function_formula graph ∧ₘ
     (domₘ(graph) ∈ₘ domainFamily)) ∧ₘ
     function_value_bound graph target
 
 theoremₛ bounded_function_condition_delta0
-    {bound free}
-    (graph domainFamily target index : SetTerm bound free) :
+    ..
+    (graph domainFamily target index) :
     Formula.IsDelta0 set_levy_bound
       (bounded_function_condition graph domainFamily target index) := by
   exact Formula.IsDelta0.conj
@@ -180,10 +180,10 @@ theoremₛ nat_sequence_value_code_bound_delta0
     code.weakenBound SetSort.set
   have hBody :
       Formula.IsDelta0 set_levy_bound
-        ((sequenceOne ·ₘ (.bvar .here)) ∈ₘ codeOne) :=
+        ((sequenceOne ·ₘ bₘ[.here]) ∈ₘ codeOne) :=
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
-      𝒂ₘ(sequenceOne ·ₘ (.bvar .here), codeOne)
+      𝒂ₘ(sequenceOne ·ₘ bₘ[.here] , codeOne)
   balance [Formula.IsDelta0.bounded_forall]
 
 theoremₛ sequence_trace_code_bound_delta0
@@ -197,10 +197,10 @@ theoremₛ sequence_trace_code_bound_delta0
     code.weakenBound SetSort.set
   have hBody :
       Formula.IsDelta0 set_levy_bound
-        ((traceOne ·ₘ (.bvar .here)) ∈ₘ Sₘ(codeOne)) :=
+        ((traceOne ·ₘ bₘ[.here]) ∈ₘ Sₘ(codeOne)) :=
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
-      𝒂ₘ(traceOne ·ₘ (.bvar .here), Sₘ(codeOne))
+      𝒂ₘ(traceOne ·ₘ bₘ[.here] , Sₘ(codeOne))
   balance [Formula.IsDelta0.bounded_forall]
 
 theoremₛ nat_sequence_code_condition_delta0
@@ -212,12 +212,12 @@ theoremₛ nat_sequence_code_condition_delta0
     sequence.weakenBound SetSort.set
   let codeOne : SetTerm (SetSort.set :: bound) free :=
     code.weakenBound SetSort.set
-  let trace : SetTerm (SetSort.set :: bound) free := .bvar .here
+  let trace : SetTerm (SetSort.set :: bound) free := bₘ[.here]
   let sequenceTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     (sequence.weakenBound SetSort.set).weakenBound SetSort.set
   let traceTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
-  let index : SetTerm (SetSort.set :: SetSort.set :: bound) free := .bvar .here
+    bₘ[.there .here]
+  let index : SetTerm (SetSort.set :: SetSort.set :: bound) free := bₘ[.here]
   let stepBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     nat_sequence_code_step_condition sequenceTwo traceTwo index
   have hStepBody :
@@ -310,7 +310,7 @@ theoremₛ proof_sequence_code_condition_delta0
     sequence.weakenBound SetSort.set
   let codeOne : SetTerm (SetSort.set :: bound) free :=
     code.weakenBound SetSort.set
-  let trace : SetTerm (SetSort.set :: bound) free := .bvar .here
+  let trace : SetTerm (SetSort.set :: bound) free := bₘ[.here]
   let sequenceTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     sequenceOne.weakenBound SetSort.set
   let codeTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
@@ -320,12 +320,12 @@ theoremₛ proof_sequence_code_condition_delta0
     sequenceTwo.weakenBound SetSort.set
   let traceThree : SetTerm
       (SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there (.there .here))
+    bₘ[.there (.there .here)]
   let indexThree : SetTerm
       (SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let rowCode : SetTerm
-      (SetSort.set :: SetSort.set :: SetSort.set :: bound) free := .bvar .here
+      (SetSort.set :: SetSort.set :: SetSort.set :: bound) free := bₘ[.here]
   let rowBody : SetFormula
       (SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
     proof_sequence_code_step_condition
@@ -403,8 +403,8 @@ theoremₛ proof_sequence_terminal_condition_delta0
   let conclusionOne : SetTerm (SetSort.set :: bound) free :=
     conclusion.weakenBound SetSort.set
   let lastBody : SetFormula (SetSort.set :: bound) free :=
-    (domₘ(sequenceOne) ≐ₘ Sₘ(.bvar .here)) ∧ₘ
-      (conclusionOne ≐ₘ (sequenceOne ·ₘ .bvar .here))
+    (domₘ(sequenceOne) ≐ₘ Sₘ(bₘ[.here])) ∧ₘ
+      (conclusionOne ≐ₘ (sequenceOne ·ₘ bₘ[.here]))
   have hLastBody :
       Formula.IsDelta0 set_levy_bound lastBody := by
     balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal]
@@ -455,11 +455,11 @@ theoremₛ modus_ponens_line_condition_delta0
   let indexTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     indexOne.weakenBound SetSort.set
   let implicationIndexOne : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let implicationIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let premiseIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let innerBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     ((certificatesTwo ·ₘ indexTwo) ≐ₘ
         modus_ponens_certificate_code implicationIndex premiseIndex) ∧ₘ
@@ -494,7 +494,7 @@ theoremₛ theory_certificate_line_condition_delta0
   let indexOne : SetTerm (SetSort.set :: bound) free :=
     index.weakenBound SetSort.set
   let certificateCode : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let body : SetFormula (SetSort.set :: bound) free :=
     (certificatesOne ·ₘ indexOne ≐ₘ
         theory_certificate_code certificateCode) ∧ₘ
@@ -533,9 +533,9 @@ theoremₛ forall_generalization_line_condition_delta0
   let indexTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     indexOne.weakenBound SetSort.set
   let premiseIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let bodyCode : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let innerBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     ((certificatesTwo ·ₘ indexTwo) ≐ₘ
         forall_generalization_certificate_code premiseIndex bodyCode) ∧ₘ
@@ -582,7 +582,7 @@ theoremₛ line_condition_with_logical_delta0
   let indexOne : SetTerm (SetSort.set :: bound) free :=
     index.weakenBound SetSort.set
   let certificateCode : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let logicalBody : SetFormula (SetSort.set :: bound) free :=
     (certificatesOne ·ₘ indexOne ≐ₘ
         logical_certificate_code certificateCode) ∧ₘ
@@ -632,7 +632,7 @@ theoremₛ sequence_condition_delta0
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm (SetSort.set :: bound) free :=
     certificates.weakenBound SetSort.set
-  let index : SetTerm (SetSort.set :: bound) free := .bvar .here
+  let index : SetTerm (SetSort.set :: bound) free := bₘ[.here]
   let lineBody : SetFormula (SetSort.set :: bound) free :=
     checked.formula_condition (sequenceOne ·ₘ index) ∧ₘ
       line_condition_with_logical
@@ -730,9 +730,9 @@ theoremₛ code_condition_delta0
         verifier.toCheckedVerifier.as_object
         verifier.toCheckedVerifier.logical_condition).body := by
   let proofCode : SetOpenTerm [SetSort.set, SetSort.set] :=
-    .fvar .here
+    vₘ[.here]
   let conclusion : SetOpenTerm [SetSort.set, SetSort.set] :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let proofCodeOne : SetTerm [SetSort.set] [SetSort.set, SetSort.set] :=
     proofCode.weakenBound SetSort.set
   let conclusionOne : SetTerm [SetSort.set] [SetSort.set, SetSort.set] :=
@@ -762,26 +762,26 @@ theoremₛ code_condition_delta0
   let sequence : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there (.there (.there .here)))
+    bₘ[.there (.there (.there .here))]
   let certificates : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there (.there .here))
+    bₘ[.there (.there .here)]
   let formulaCode : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let certificateCode : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar .here
+    bₘ[.here]
   balance [code_condition_body_delta0, bounded_witness_closure_delta0]
 
 namespace Delta0CheckedVerifier
 
 /-- 结构化 checked verifier 直接生成 Rosser 可消费的 `Delta0` 证明图。 -/
-noncomputable def proof_graph
-    (verifier : Delta0CheckedVerifier) : Delta0ProofGraph where
+noncomputable defₛ proof_graph
+    (verifier) : Delta0ProofGraph where
   condition := code_condition
     verifier.toCheckedVerifier.as_object
     verifier.toCheckedVerifier.logical_condition

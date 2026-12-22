@@ -27,11 +27,11 @@ local_alias "J" => kp_pair_l l
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 
 /-- T 在 K 中大小至多为 d，整个 H(θ) 都可由这个传递底集构造。 -/
-def Dj_local_seed_d (p : M.Models KP) (ω d θ T : M.Domain) : Prop :=
+defₛ Dj_local_seed_d (p : M.Models KP) (ω d θ T : M.Domain) : Prop :=
   M.TransitiveSet T ∧ Dj_small_d p ω d T ∧
     ∃ A, Tc_d A T ∧ ∀ x, Dj_hered_d p ω θ x → Dj_mouse_construct_d A x
 
-def Dj_local_stage_d (p : M.Models KP) (ω θ Y U : M.Domain) : Prop :=
+defₛ Dj_local_stage_d (p) (ω θ Y U : M.Domain) : Prop :=
   Dj_core_d p ω Y ∧ Dj_core_d p ω U ∧ Dj_iterable_d p θ Y U ∧ ∀ x, Dj_hered_d p ω θ x → M.mem x Y
 
 include hw
@@ -39,7 +39,7 @@ include hw
 theoremₛ dj_local_structure_l {t} (wt : M.mem ω t.val) (reg : D.IsRegularCardinal J t) :
     (∃ i T, M.mem i t.val ∧ Dj_local_seed_d k ω i t.val T) ∨ ∃ Y U, Dj_local_stage_d k ω t.val Y U := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun x => M.mem x t.val) eq) wt
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
@@ -69,7 +69,7 @@ theoremₛ Dj_local_seed_d.level_l .. {i T} (wt)
     (seed : Dj_local_seed_d k ω i θ T) :
     ∃ H, Dj_region_d k ω t.val H ∧ Relative.Ja_value_d T t.val H := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun x => M.mem x t.val) eq) wt
   obtain_dep ⟨B, tc, all⟩ := seed.2.2

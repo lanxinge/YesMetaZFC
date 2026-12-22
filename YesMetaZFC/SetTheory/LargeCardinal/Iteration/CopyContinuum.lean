@@ -31,9 +31,9 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
       (jg : It_map_d G' j j g) : ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x g := by
     obtain_dep ⟨_,_,jz,row⟩ := hist.row_l Z atj
     obtain_dep ⟨_,_,R,_,_,_,_,_,m,_,src,_,_,_,_⟩ := row
-    have map := diag.elementary j j g z V R z V R jg jz jz m.1 m.1
+    haveₛ map := diag.elementary via [m.1, m.1]
     intro x ox small
-    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (cl.small_ordinal_mem_l Z src.source m ox small)
+    chaseₛ [map.1, (cl.small_ordinal_mem_l Z src.source m ox small)] at x as ⟨y,_,xy⟩
     exact (diag.identity j g jg x y xy).symm ▸ xy
   have all : ∀ s, M.mem s ω → ∀ j, M.mem j s → Ic_continuum_step_d Z H G' τ ω j := by
     apply tree.omega.induction
@@ -55,16 +55,16 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
           obtain_dep ⟨_,Y,D,σ,u,U,β,ai,_,hu,owner⟩ := hist.at_l Z hi
           have parentData := ih k pred.1 (tree.omega.transitive hKP j hj k pred.1) X A π z W α ak
           have ownerClosed := ih i succ.predecessor_mem hi Y D σ u U β ai
-          obtain_dep ⟨g,hg⟩ := hist.diagram.map_l Z (tree.diagram.map_bound_l Z kjf)
+          obtainₛ g from hist.diagram.map_l Z (tree.diagram.map_bound_l Z kjf)
           have finish (cl : Ec_closed_d τ V) (fix : ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x g) :
               Ec_closed_d τ V ∧ ∀ l f, It_map_d G' l j f → ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x f := by
             refine ⟨cl,fun l f hf x ox small => ?_⟩
             by_cases eq : l = j
-            · exact refl aj cl (eq ▸ hf) x ox small
+            · balance [refl]
             · have lk := ((pred.2 l).mp (diag.map_bound_l Z hf)).resolve_left eq
-              chaseₛ [diag.map_l, diag.comp]
+              balance via [diag.map_l, diag.comp]
           rcases step with ⟨pad,ki,_,_⟩ | ⟨κ,r,F,_,_,_,_,payload,_⟩
-          · obtain_dep ⟨same,fixed⟩ := hist.pads i j p succ hj hp pad
+          · obtain_dep ⟨same,fixed⟩ := fillₛ hist.pads via []
             obtain_dep ⟨e,ie,row⟩ := ai
             have an : Ic_at_d H j Y D σ u U β := ⟨e,(same e).mp ie,row⟩
             have eq := (an.unique_l hKP hist.function aj).2.2.2.2.1
@@ -72,9 +72,9 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
             refine finish cl (fun x ox small => ?_)
             obtain_dep ⟨_, _, jv, _, _, R₁, _, _, _, _, _, m₁, _, _, _, _, _, _⟩ := hist.row_l Z aj
             obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
-            have map := diag.elementary k j g z W R v V R₁ hg hz jv mW.1 m₁.1
-            obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (parentData.1.small_ordinal_mem_l Z sW.source mW ox small)
-            chaseₛ
+            haveₛ map := diag.elementary via [mW.1, m₁.1]
+            chaseₛ [map.1, (parentData.1.small_ordinal_mem_l Z sW.source mW ox small)] at x as ⟨y,_,xy⟩
+            balance via []
           · obtain_dep ⟨κ',r',F',_,_,_,ultra,ag,qual⟩ := fillₛ hist.steps via []
             obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
             obtain_dep ⟨_,_,S,_,_,_,_,_,mU,_,sU,_,_,_,_⟩ := owner
@@ -96,14 +96,14 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
             have limit := inacc.limit_l hKP sU.source.transitive (sU.source.algebra_l hKP).pair
             have branches := (sU.closed.bounded_l I).branch_l hKP tree.omega sU.source.transitive mU hwU
             obtain_dep ⟨cl,fix⟩ := fillₛ ultra.continuum_closed_l via [parentData.1, ownerClosed.1]
-            exact finish cl fix
+            balance [finish]
         · have jo := Z.1.eq_of_same_members j o (fun x =>
             ⟨fun h => (nonempty ⟨x,h⟩).elim,fun h => (empty x h).elim⟩)
           subst j
           have cl : Ec_closed_d τ V := (root.unique_l hKP hist.function aj).2.2.2.2.1 ▸ start
           refine ⟨cl,fun l f hf x ox small => ?_⟩
           have eq := (diag.order.forward l o (diag.map_bound_l Z hf)).resolve_right (empty l)
-          exact refl aj cl (eq ▸ hf) x ox small
+          balance [refl]
   intro j X A π z W α hj aj
   obtain_dep ⟨s, hs, hsω⟩ := tree.omega.1.2 j hj
   exact all s hsω j hs.predecessor_mem hj X A π z W α aj

@@ -42,16 +42,15 @@ theoremₛ ce_low_pair_l {a b} (haW : M.mem a W) (hbW : M.mem b W)
   have dt := v_transitive_l I rank
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => du y ((power x).mp hx y hy)
-  obtain_dep ⟨p,hp,pair⟩ := (sc_v_algebra_l hZFC limit rank).kpair_l ha hb
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a),fun _ => a⟩
+  obtain_dep ⟨p,hp,pair⟩ := (fillₛ sc_v_algebra_l via []).kpair_l ha hb
+  let ρ := envₛ[b, a]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
     delta0 := deltaₛ kpair0_delta_l .. }
   have read q : φ.toUnarySchema.denote ρ q ↔ KPair_d M q a b := readₛ kpair0_sat_l Z.1 ..
-  obtain_dep ⟨q,hq,h⟩ := mh_delta_witness_l I Z hω ut low sw ew φ ρ
-    (Fin.cases hbW (fun _ => haW)) (du p hp) ((read p).mpr pair)
+  obtain_dep ⟨q,hq,h⟩ := mh_delta_witness_l I Z hω ut low sw ew φ ρ (by rowₛ) (du p hp) ((read p).mpr pair)
   have eq := kpair_unique_l M Z.1 ((read q).mp h) pair
-  exact ⟨p,eq ▸ hq,hp,pair⟩
+  balance via []
 
 include regular above hH model sub elem
 
@@ -72,7 +71,7 @@ theoremₛ ce_eval_low_l (hDX : M.mem D X)
   obtain_dep ⟨g,hgX,cut⟩ := mh_cut_mem_l hZFC hω regular above hH model sub elem hDX hDX hfX hoX fn ho
   have hgU : M.mem g U := (power g).mpr (fun p hp => by
     obtain_dep ⟨x,hx,z,hz,pair⟩ := cut.1.1 p hp
-    obtain_dep ⟨q,hq,qp⟩ := (sc_v_algebra_l hZFC limit rank).kpair_l hx hz
+    obtain_dep ⟨q,hq,qp⟩ := (fillₛ sc_v_algebra_l via []).kpair_l hx hz
     exact kpair_unique_l M Z.1 qp pair ▸ hq)
   balance [mh_function_value_mem_l Z, contain, cut.1, cut.2.1]
 
@@ -86,8 +85,8 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   have ht := ZF.h_transitive_l I Z hH
   have dt := v_transitive_l I rank
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
-  obtain_dep ⟨z,hz⟩ := limit.2.1
-  have hzD := ZF.v_ordinal_mem_l I Z rank hz
+  obtainₛ z from limit.2.1
+  haveₛ hzD := ZF.v_ordinal_mem_l via [Z]
   let φ₀ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
   obtain_dep ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ envₛ[D] (fun _ => hDX)
     (ht D (sub.subset D hDX) z hzD) hzD
@@ -109,7 +108,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
       M.mem α W ∧ M.mem α D ∧ Mh_eval_d D H X α A := by
     have h := (graph α A).mp edge
     exact ⟨((cap α).mp h.1).1,((cap α).mp h.1).2,h.2⟩
-  obtain_dep ⟨A₀,_,eo⟩ := fn.2.2 o hoJ
+  chaseₛ [fn] at o as ⟨A₀,_,eo⟩
   have hA₀E := (range A₀).mpr ⟨o,eo⟩
   have directed : ∀ A B, M.mem A E → M.mem B E →
       ∃ C, M.mem C E ∧ M.MemberSubset A C ∧ M.MemberSubset B C := by
@@ -119,7 +118,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
     obtain_dep ⟨αW,αD,evalα⟩ := member eα
     obtain_dep ⟨βW,βD,evalβ⟩ := member eβ
     obtain_dep ⟨p,hpW,hpD,pair⟩ := ce_low_pair_l hZFC hω limit rank power low sw ew αW βW αD βD
-    obtain_dep ⟨C,_,ep⟩ := fn.2.2 p ((cap p).mpr ⟨hpW,hpD⟩)
+    chaseₛ [fn] at p as ⟨C,_,ep⟩
     exact ⟨C,(range C).mpr ⟨p,ep⟩,by balance [ce_pair_stage_l, (member ep).2.2]⟩
   obtain_dep ⟨a,B,sy,ey⟩ := mh_elementary_union_l I Z hω model.1 ⟨A₀,hA₀E⟩ union directed (by
     intro A ha
@@ -134,7 +133,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   have fnE : M.IsSetFunctionFromTo I F J E := ⟨fn.1,fn.2.1,fun α hα =>
     (fn.2.2 α hα).imp fun A ha => ⟨(range A).mpr ⟨α,ha.2⟩,ha.2⟩⟩
   obtain_dep ⟨k,kf⟩ := ZFC.surjection_bound_l I hZFC fnE (fun A ha =>
-    ((range A).mp ha).elim fun α edge => ⟨α,fn.input_mem_of_pairMember edge,edge⟩)
+    ((range A).mp ha).elim fun α edge => ⟨α,by chaseₛ,edge⟩)
   obtain_dep ⟨j,jf⟩ := smallJ
   have smallE := ZF.exists_compositionInjection Z I kf jf
   obtain_dep ⟨j,jf⟩ := smallX
@@ -147,7 +146,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
     obtain ⟨α,edge⟩ := (range A).mp hAE
     exact ⟨by balance [ce_eval_low_l, (member edge).1, (member edge).2.1, (member edge).2.2] ,hyD⟩
   · rintro ⟨hyW,hyD⟩
-    obtain_dep ⟨A,_,edge⟩ := fn.2.2 y ((cap y).mpr ⟨hyW,hyD⟩)
+    chaseₛ [fn] at y as ⟨A,_,edge⟩
     exact ⟨(union y).mpr ⟨A,(range A).mpr ⟨y,edge⟩,
       ((member edge).2.2).point_l hZFC hω regular above hH model sub elem hDX hyD⟩,hyD⟩
 
@@ -169,10 +168,9 @@ theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
     refine_pack ⟨p,hpE,((trace p).mpr ⟨hpW,hpD⟩).1,t,htp,?_,hit.2.1,?_⟩
     · intro x hx
       obtain_dep ⟨z,hz,hxz⟩ := hit.2.1 x hx
-      exact ((trace x).mpr ⟨hit.1 x hx,support z hz x hxz⟩).1
-    · chaseₛ [hit.2]
+      balance [hit.1]
+    · balance via [hit.2]
   · intro K kd agree y hy
-    exact (show M.mem y Y ↔ M.mem y W from
-      ⟨fun h => ((trace y).mp ⟨h,kd y hy⟩).1,fun h => ((trace y).mpr ⟨h,kd y hy⟩).1⟩).trans (agree y hy)
+    balance via []
 
 end YesMetaZFC.SetTheory.Stationary

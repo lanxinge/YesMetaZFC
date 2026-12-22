@@ -46,20 +46,19 @@ theoremₛ kh_rename_truth_l {m n} {A} {P}
   induction φ generalizing m with
   | falsum | equal | member | holds => rfl
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih jh => exact and_congr (ih f v) (jh f v)
+  | conj _ _ ih jh => balance [and_congr, ih, jh]
   | existsE φ ih =>
     have eq (x : M.Domain) :
-        (Fin.cases x v) ∘ (Fin.cases 0 fun i => (f i).succ) = Fin.cases x (v ∘ f) :=
-      funext (Fin.cases rfl (fun i => by simp only [Function.comp_apply,Fin.cases_succ]))
+        (Fin.cases x v) ∘ (Fin.cases 0 fun i => (f i).succ) = Fin.cases x (v ∘ f) := by rowₛ
     exact exists_congr fun x => and_congr_right fun _ =>
       (ih _ (Fin.cases x v)).trans (Iff.of_eq (congrArg (Kh_truth_d A P φ) (eq x)))
 
-private noncomputable def kh_bound_l {n} (t : Term n) (closed : t.freeSupport = []) : Fin n :=
+private noncomputable defₛ kh_bound_l {n} (t : Term n) (closed : t.freeSupport = []) : Fin n :=
   match t with
   | .bound i => i
   | .free _ => nomatch closed
 
-private theoremₛ kh_bound_eval_l {n} (t : Term n) (hc : t.freeSupport = []) (ρ : Env M n) :
+private theoremₛ kh_bound_eval_l .. (t) (hc : t.freeSupport = []) (ρ : Env M n) :
     ρ.bound (kh_bound_l t hc) = t.eval ρ := by
   cases t with
   | bound _ => rfl
@@ -83,13 +82,13 @@ noncomputable def Kh_form_m.of_formula_l : {n : Nat} → (φ : Formula 1 n) → 
   | _, .forallE φ, h => .neg (.existsE (.neg (of_formula_l φ h)))
   | _, .existsE φ, h => .existsE (of_formula_l φ h)
 
-private noncomputable def kh_restrict_l (P : M.Domain → Prop) (ex : Nonempty {x // P x}) : Structure.{u} where
+private noncomputable defₛ kh_restrict_l (P : M.Domain → Prop) (ex : Nonempty {x // P x}) : Structure.{u} where
   Domain := {x // P x}
   mem a b := M.mem a.val b.val
   nonempty := ex
 
 private theoremₛ kh_restrict_ext_l (ext : Extensional M) {P}
-    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (ex : Nonempty {x // P x}) :
+    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (ex) :
     Extensional (kh_restrict_l P ex) := by
   refine ⟨fun a b h => ?_⟩
   apply Subtype.ext
@@ -106,12 +105,11 @@ private theoremₛ kh_source_truth_l (A : M.Domain) {P}
   classical
   have ext₀ := kh_restrict_ext_l ext tr ex
   have slots {m} (ρ : Env (kh_restrict_l P ex) m) (x : M.Domain) (hx : P x) :
-      Fin.cases x (fun i => (ρ.bound i).val) = (fun i => ((ρ.push ⟨x,hx⟩).bound i).val) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases x (fun i => (ρ.bound i).val) = (fun i => ((ρ.push ⟨x,hx⟩).bound i).val) := by rowₛ
   have implies (U V : Prop) : ¬ (U ∧ ¬ V) ↔ (U → V) :=
     ⟨fun h u => Classical.byContradiction fun nv => h ⟨u,nv⟩,fun h ⟨u,nv⟩ => nv (h u)⟩
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at hc
-  case falsum => exact (Formula.satisfies_falsum_iff ..).symm
+  case falsum => balance [Formula.satisfies_falsum_iff]
   case truth => exact ⟨fun _ => (Formula.satisfies_truth_iff ρ).mpr trivial,fun _ h => h⟩
   case mem a b =>
     simp only [Kh_form_m.of_formula_l,Kh_truth_d,kh_bound_eval_l,Formula.satisfies_mem_iff]
@@ -158,7 +156,7 @@ theoremₛ kh_smem_truth_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) :
     Kh_truth_d A (fun x => M.mem x X) (Kh_form_m.of_formula_l φ hc) (fun i => (ρ.bound i).val) ↔
       Formula.satisfies ρ φ := by
-  obtain_dep ⟨a,ha⟩ := src.1.2.1
+  obtainₛ a from src.1.2.1
   let ne : Nonempty {x : M.Domain // M.mem x X} := ⟨⟨a,ha⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound,ρ.free⟩
   exact (kh_source_truth_l A ext tr ne φ hc η).trans (smem_formula_l I src ne φ η)

@@ -131,7 +131,7 @@ theoremₛ codeProof_of_node (h𝒩 shape hShape values hValues)
     mem 𝒩 (exprValue 𝒩 values (ObjectProofTree.payload shape)) (w 𝒩) ∧
       CodeProof 𝒩 (exprValue 𝒩 values (ObjectProofTree.payload shape)) (values 1) := by
   let code := exprValue 𝒩 values (ObjectProofTree.payload shape)
-  have hCode := expr_natural h𝒩 hValues (ObjectProofTree.payload shape)
+  haveₛ hCode := expr_natural via [ObjectProofTree.payload shape]
   have hMono : Monotone (𝒩 := 𝒩) step := by balance [checked_monotone]
   obtain_dep ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 step hMono
     (shape.children.map (fun i => node 𝒩 0 [values i])) (by

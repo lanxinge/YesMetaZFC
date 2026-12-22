@@ -47,7 +47,7 @@ private theoremₛ ra_hprogram_l {a} :
     exact ⟨m, F, r, ⟨pair, (prog.read_l Z hw).1, rm⟩, T, U, (ss1_roots0_read_l tr fc).mp lab, ru⟩
   · rintro ⟨m, F, r, form, T, U, lab, ru⟩
     have mw := form.2.1.1
-    have ac := rd_sformula_mem_l Z hw cl nt form
+    haveₛ ac := rd_sformula_mem_l via []
     have fc := (form.1.mem_l M tr ac).1
     obtain_dep ⟨b, bw, bound⟩ := sbound_exists_l I Z hw form.2.1
     have fn : M.IsSetFunctionFromTo I F m C := ⟨form.2.1.2.1.2.1, form.2.1.2.1.2.2,
@@ -68,7 +68,7 @@ theoremₛ ra_hquery_l (ec : M.MemberSubset E C) :
     exact ⟨u, ue, a, m, F, r, sf, i, iw, n, nw, s, fn0_function_l k fn, xc, (ra_sw_val0_iff_l k).mp val⟩
   · rintro ⟨u, ue, a, m, F, r, sf, i, iw, n, nw, s, fn, xc, val⟩
     obtain ⟨ac, pg⟩ := (ra_hprogram_l Z hw tr cl nt (a := a)).mpr ⟨m, F, r, sf⟩
-    have sc := rd_finite_seq_mem_l Z hw cl ac nw (fn.mono_target_l I ec)
+    haveₛ sc := rd_finite_seq_mem_l via [fn.mono_target_l I ec]
     exact ⟨xc, u, ue, a, ac, i, iw, n, nw, s, sc, pg, fn0_of_function_l k fn, (ra_sw_val0_iff_l k).mpr val⟩
 
 end YesMetaZFC.SetTheory.InnerModel

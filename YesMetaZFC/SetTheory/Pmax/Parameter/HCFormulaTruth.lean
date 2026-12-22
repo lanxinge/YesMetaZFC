@@ -8,7 +8,7 @@ variable {M : Structure.{u}}
 
 noncomputable def Kh_counted_d (ω x : M.Domain) : Prop := ∃ T h, Kc_cover_d ω T h x
 
-noncomputable def Kh_name_d (ω z f g b x : M.Domain) : Prop := ∃ D T F, Kc_iso_d ω z f g b D T F x
+noncomputable defₛ Kh_name_d (ω z f g b x : M.Domain) : Prop := ∃ D T F, Kc_iso_d ω z f g b D T F x
 
 variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
@@ -19,19 +19,19 @@ theoremₛ kc_valid_name_l {ω z A B f g b} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (index : Kc_index_d I ω f g) (bB : M.mem b B) (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ x, Kh_counted_d ω x ∧ Kh_name_d ω z f g b x := by
   obtain_dep ⟨D,R,T,F,x,sub,read,h,tr,bij,root,edges⟩ :=
-    kc_collapse_l Z hw dc hz zw Breal index ((Breal b).mp bB) valid
+    (fillₛ kc_collapse_l via [(Breal b).mp bB])
   have iso : Kc_iso_d ω z f g b D T F x :=
     ⟨sub,fun i _ => read.carrier i,h.root,tr,fn0_of_function_l kp bij.1.1,bij.2,
       fun i _ j _ v _ => bij.1.2 i j v,root,fun i _ j _ a _ c _ => edges i j a c⟩
   exact_pack ⟨x,⟨T,iso.cover_kp_l kp⟩,D,T,F,iso⟩
 
-theoremₛ kc_guard_truth_l {m} {A B} (v : Fin m → M.Domain) (p q : Fin m) (b : M.Domain) :
+theoremₛ kc_guard_truth_l {m} {A B} (v : Fin m → M.Domain) (p q : Fin m) (b) :
     Rt_truth_d A B (kc_rt_rename_m kc_valid_t (fun k => [p.succ,q.succ,0].get k)) (Fin.cases b v) ↔
       Rt_truth_d A B kc_valid_t (fun i => [v p,v q,b].get i) := by
   refine (kc_rt_rename_truth_l kc_valid_t _ A B _).trans ?_
   have eq : (Fin.cases b v) ∘ (fun k => [p.succ,q.succ,0].get k) = fun i => [v p,v q,b].get i :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
-  exact Iff.of_eq (congrArg (Rt_truth_d A B kc_valid_t) eq)
+  balance [Iff.of_eq, congrArg, Rt_truth_d]
 
 /-- 量词双向消费真实编码、真实坍塌和合法性守卫。 -/
 theoremₛ kc_hc_compile_truth_l {ω z A B} (hw dc hz zw Breal)
@@ -63,9 +63,9 @@ theoremₛ kc_hc_compile_truth_l {ω z A B} (hw dc hz zw Breal)
     have eq : v ∘ (fun k => [p,q,t i].get k) = fun k => [v p,v q,v (t i)].get k :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))
     exact (Iff.of_eq (congrArg (Rt_truth_d A B kc_pred_t) eq)).trans
-      (kc_pred_truth_l Z hw index.fst hz zw Breal sub cert)
+      (fillₛ kc_pred_truth_l via [index.fst])
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih jh => exact and_congr (ih p q t v w index names) (jh p q t v w index names)
+  | conj _ _ ih jh => balance [and_congr, ih, jh]
   | @existsE n φ ih =>
     let τ : Fin (n+1) → Fin (m+1) := Fin.cases 0 fun i => (t i).succ
     have child (b x : M.Domain) (h : Kh_name_d ω z (v p) (v q) b x) :
@@ -83,10 +83,10 @@ theoremₛ kc_hc_compile_truth_l {ω z A B} (hw dc hz zw Breal)
         ∃ x, Kh_counted_d ω x ∧ Kh_truth_d A (Kh_counted_d ω) φ (Fin.cases x w)
     constructor
     · rintro ⟨b,bB,guard,truth⟩
-      obtain_dep ⟨x,hx,name⟩ := kc_valid_name_l Z hw dc hz zw Breal index bB ((kc_guard_truth_l v p q b).mp guard)
-      exact ⟨x,hx,(child b x name).mp truth⟩
+      obtain_dep ⟨x,hx,name⟩ := fillₛ kc_valid_name_l via [(kc_guard_truth_l v p q b).mp guard]
+      balance via []
     · rintro ⟨x,⟨T,h,cover⟩,truth⟩
-      obtain_dep ⟨b,D,F,bf,cert⟩ := kc_object_encode_l Z hw zw index cover
+      obtain_dep ⟨b,D,F,bf,cert⟩ := fillₛ kc_object_encode_l via []
       have valid := cert.valid_l Z (A := A) hw hz zw Breal index bf.1
       exact ⟨b,(Breal b).mpr bf.1,(kc_guard_truth_l v p q b).mpr valid,(child b x ⟨D,T,F,cert⟩).mpr truth⟩
 

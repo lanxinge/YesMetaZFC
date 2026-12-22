@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 theoremₛ po_extend_l (hM : M.Models KPi) {A T F h c d : M.Domain}
     (hf : Po_cert_d F A) (hn : KP.N0_d h) (hs : Po_step_d T (Pc_read_d F h) c d) : Po_lt_d c d := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨r, hr⟩ := pc_triple_exists_l hKP h c d
+  obtainₛ r from pc_triple_exists_l hKP h c d
   obtainₛ G, hg := ⟪F ∪ {r}⟫
   obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c, d]
   have ai := hu A (hU A (by simp))
@@ -91,7 +91,7 @@ theoremₛ po_leaf_iff_l (hM : M.Models KPi) {A B c d a b}
     · exact pc_leaf_inj_l hx hc ▸ pc_leaf_inj_l hy hd ▸ h
     · obtain_dep ⟨e, _, he, hec⟩ := hc
       obtain_dep ⟨f, _, hf, hfd⟩ := hd
-      exact (Nat.lt_irrefl 0 (tag_l hKP he hf hec hfd hx hy h)).elim
+      exact (Nat.lt_irrefl 0 (fillₛ tag_l via [])).elim
     · exact (pc_leaf_node_false_l hKP hc hx).elim
   · intro h
     obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a, b]
@@ -179,14 +179,14 @@ theoremₛ ps_rank_unfold_l {n c} (hc : Ps_rank_d n c) :
 theoremₛ ps_valid_unfold_l {c} (hc : Ps_valid_d c) :
     (∃ T a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
       ∃ T k a b d, Pc_node_d k T c a b d ∧ Ps_valid_d a ∧ Ps_valid_d b ∧ Ps_valid_d d := by
-  obtain_dep ⟨n, hn⟩ := hc
+  obtainₛ n from hc
   rcases ps_rank_unfold_l hn with h | ⟨T, k, a, b, d, h, ha, hb, hd⟩
   · exact Or.inl h
   · exact Or.inr ⟨T, k, a, b, d, h, ha.imp (fun _ h => h.2), hb.imp (fun _ h => h.2), hd.imp (fun _ h => h.2)⟩
 
 theoremₛ po_irrefl_l (hM : M.Models KPi) {c} (hc) : ¬ Po_lt_d c c := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  obtain_dep ⟨n, hn⟩ := hc
+  obtainₛ n from hc
   -- 内部归纳公式用 P → ⊥ 表达 ¬P。
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest) (.imp (po_lt_m .newest .newest) .falsum)) }
   have hφ h : φ.denote (jh_env_l n) h ↔ ∀ c, Ps_rank_d h c → ¬ Po_lt_d c c := by
@@ -205,7 +205,7 @@ theoremₛ po_irrefl_l (hM : M.Models KPi) {c} (hc) : ¬ Po_lt_d c c := by
 theoremₛ po_compare_l (hM) {c d} (hc) (hd : Ps_valid_d d) :
     c = d ∨ Po_lt_d c d ∨ Po_lt_d d c := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  obtain_dep ⟨n, hn⟩ := hc
+  obtainₛ n from hc
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.imp (ps_valid_m .newest) (.disj (Formula.extensionalEq (.bound 1) .newest)
       (.disj (po_lt_m (.bound 1) .newest) (po_lt_m .newest (.bound 1))))))) }
@@ -245,7 +245,7 @@ theoremₛ po_compare_l (hM) {c d} (hc) (hd : Ps_valid_d d) :
 theoremₛ po_trans_l (hM) {c d e}
     (hc hd) (he : Ps_valid_d e) (hcd : Po_lt_d c d) (hde : Po_lt_d d e) : Po_lt_d c e := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  obtain_dep ⟨n, hn⟩ := hc
+  obtainₛ n from hc
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.forallE (.imp (ps_valid_m (.bound 1)) (.imp (ps_valid_m .newest)
       (.imp (po_lt_m (.bound 2) (.bound 1)) (.imp (po_lt_m (.bound 1) .newest) (po_lt_m (.bound 2) .newest)))))))) }
@@ -263,7 +263,7 @@ theoremₛ po_trans_l (hM) {c d e}
     · rcases ps_valid_unfold_l hd with ⟨_, x, hd, _⟩ | ⟨_, _, _, _, _, hd, _⟩
       · exact (po_leaf_iff_l hM hc he).mpr (by balance [hp.transitive, Iff.mp, po_leaf_iff_l])
       · exact (po_node_leaf_false_l hKP hd he hde).elim
-    · exact po_leaf_node_l hM hc he
+    · balance [po_leaf_node_l]
   · rcases ps_valid_unfold_l hd with ⟨_, _, hd, _⟩ | ⟨_, l, x, y, z, hd, hx, hy, hz⟩
     · exact (po_node_leaf_false_l hKP hc hd hcd).elim
     rcases ps_valid_unfold_l he with ⟨_, _, he, _⟩ | ⟨_, j, p, q, r, he, hp, hq, hr⟩

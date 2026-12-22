@@ -31,7 +31,7 @@ theoremₛ step_le_iff_l {x y p s q t} (hx : KPair_d M x p s) (hy : KPair_d M y 
   constructor
   · rintro ⟨p', s', q', t', hx', hy', h⟩
     chaseₛ
-  · exact fun h => ⟨p, s, q, t, hx, hy, h⟩
+  · balance via []
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   (hA : Name_d M B A) (hT : Name_d M B T) (hb : M.mem b B)
@@ -49,7 +49,7 @@ private theoremₛ named_preord_l {p} (hp : Below_d M B R z p b) :
 theoremₛ step_named_refl_l {x} (hx : Step_named_d M B R z b A x) : Step_le_d M B R z T x x := by
   obtain_dep ⟨p, s, hx, hs, hp, hm⟩ := hx
   exact (step_le_iff_l hx hx).mpr ⟨below_refl_l O hp.1 hp.2.1,
-    (forced_preord_l O hZF hA hT hp.1 hp.2.1 (named_preord_l O hZF hA hT hb hP hp)).1 s hs hm⟩
+    (forced_preord_l O hZF hA hT hp.1 hp.2.1 (fillₛ named_preord_l via [])).1 s hs hm⟩
 
 theoremₛ step_named_trans_l {x y z'} (hx)
     (hy : Step_named_d M B R z b A y) (hz : Step_named_d M B R z b A z')
@@ -59,7 +59,7 @@ theoremₛ step_named_trans_l {x y z'} (hx)
   obtain_dep ⟨r, v, hz, hv, hrb, hvm⟩ := hz
   obtain_dep ⟨hpq, hst⟩ := (step_le_iff_l hx hy).mp hxy
   obtain_dep ⟨hqr, htv⟩ := (step_le_iff_l hy hz).mp hyz
-  have hpr := below_trans_l O hrb.1 hpq hqr
+  haveₛ hpr := below_trans_l via [hrb.1]
   refine (step_le_iff_l hx hz).mpr ⟨hpr, ?_⟩
   exact (forced_preord_l O hZF hA hT hpb.1 hpb.2.1 (named_preord_l O hZF hA hT hb hP hpb)).2
     s t v hs ht hv hsm ((regular_mem_l O t A).1 q p hqb.1 hpq htm)
@@ -159,9 +159,9 @@ theoremₛ two_step_on_l {A T b W} (hW : Supp_d M B W) (hAW : M.mem A W)
 /-- 后继步自动产生地模型中的条件集、序关系和预序证书；不要求地模型外部良基。 -/
 theoremₛ two_step_l {A T b} (hA : Name_d M B A) (hT hb hP) :
     ∃ W C S, Name_pool_d M B A A W ∧ Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C := by
-  obtain_dep ⟨W, hW⟩ := name_pool_exists_l M hZF hA hA
+  obtainₛ W from name_pool_exists_l M hZF hA hA
   obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
-  exact_pack ⟨W, C, S, hW, h, L⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Order

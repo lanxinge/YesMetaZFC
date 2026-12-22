@@ -41,25 +41,25 @@ theoremₛ Ra_power_cut_d.witness_hull_l (du : M.mem D U) (px : M.mem p X) :
   have vx : M.MemberSubset V X := fun y h => ux _ (ja_value_trans_l K lu _ vu y h)
   have cv := (ja_value_closed_l K (lim.1.mem dn) lv).1
   have wv := ja_nat_subset_l Z hw lv dv
-  obtain_dep ⟨P,G,sel⟩ := rnm_selection_l Z oa lx cl hw hs
+  obtain_dep ⟨P,G,sel⟩ := fillₛ rnm_selection_l via []
   obtain_dep ⟨e,S,sp⟩ := spred_exists_l I Z ⟨p,px⟩ sel.subset
   obtain_dep ⟨H,hull⟩ := rnm_hull_l Z X P p V
   rcases cut.names_bound_l Z hw lim lu ht kn num sp sel.closed px vu with club | ⟨b,bn,bound⟩
   · exact .inl club
   have vh := hull.seed_l cv vx
   refine .inr ⟨H,b,bn,hull.sub_l,fun z h => vh _ (ja_value_trans_l K lv _ dv z h),vh _ dv,
-    hull.param_l Z hw oa lx sp sel.closed cv wv vx px,fun i iw => vh _ (wv i iw),
-    hull.rud_l Z hw oa lx sp sel.closed cv wv vx px,sel.witnesses_l Z hw oa lx sp cv wv vx px hull hs,?_⟩
+    (fillₛ hull.param_l via [sel.closed]),fun i iw => vh _ (wv i iw),
+    (fillₛ hull.rud_l via [sel.closed]),sel.witnesses_l Z hw oa lx sp cv wv vx px hull hs,?_⟩
   intro y yn yh
   obtain_dep ⟨w,wv',name⟩ := ((hull y).mp yh).2
-  exact bound y yn w wv' name
+  balance [bound]
 
-theoremₛ Ra_power_cut_d.elementary_hull_l (du : M.mem D U) (px : M.mem p X) :
+theoremₛ Ra_power_cut_d.elementary_hull_l (du px) :
     (∃ C, Ra_approach_d k κ ν U C) ∨
     ∃ H b e S, M.mem b ν ∧ M.MemberSubset D H ∧ M.mem D H ∧ M.mem p H ∧
       M.MemberSubset ω H ∧ Rd_closed_d H ∧ (∀ y, M.mem y ν → M.mem y H → M.mem y b) ∧
       ∃ incl : Ssub_d I c e X R H S, Spred_s1sub_d I incl := by
-  rcases cut.witness_hull_l Z hw lim lu ht kn num hs cl du px with club |
+  rcases (fillₛ cut.witness_hull_l via []) with club |
       ⟨H,b,bn,hx,dh,dh',ph,wh,ch,witness,bound⟩
   · exact .inl club
   obtain_dep ⟨e,S,incl⟩ := smdl_substructure_l I Z hs.1 hx ⟨p,ph⟩

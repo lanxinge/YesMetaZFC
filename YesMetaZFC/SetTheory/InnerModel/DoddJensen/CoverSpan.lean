@@ -28,17 +28,17 @@ theoremₛ Dj_lift_d.low_code_l {α x y} (ae : M.mem α η)
   obtain_dep ⟨G, V, ag, rank, lim, _, read⟩ := h.slice
   obtainₛ P, prod := ⟪β ×ₖ β⟫
   let φ := ra_bounded_m (.newest : Term 2) (.bound 1)
-  let ρ (i x : M.Domain) : Env M 2 := ⟨Fin.cases i (fun _ => x), fun _ => x⟩
+  let ρ (i x : M.Domain) := envₛ[i, x]
   have sat i x : Formula.satisfies (ρ i x) φ ↔ Ra_bounded_d i x := ra_bounded_sat_l Z.1 ..
-  have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ])
+  have eq := m.delta_l Z hw φ (by closedₛ)
     (.disj (.atom ..) (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))
-    (ρ α x) (ρ β y) (Fin.cases ab (fun _ => xy))
+    (ρ α x) (ρ β y) (by rowₛ)
   have low := (ra_bounded_iff_l prod).mp ((sat β y).mp
     (eq.mp ((sat α x).mpr ((ra_bounded_iff_l sq).mpr loc))))
-  have bv := ZF.v_ordinal_mem_l I Z rank ((m.mem_l Z hw ab h.image).mp ae)
+  haveₛ bv := ZF.v_ordinal_mem_l via [(m.mem_l Z hw ab h.image).mp ae]
   have pv := ZF.v_product_mem_l I Z rank lim bv bv prod
   have yv := low.elim (v_subset_mem_l I rank bv) (v_subset_mem_l I rank pv)
-  exact (m.mem_l Z hw xy ag).mpr ((read y yv).mpr cy)
+  balance [m.mem_l]
 
 end
 
@@ -89,8 +89,8 @@ theoremₛ Dj_lift_d.first_l {v d} (span : Dj_span_d k ω η S j)
   apply span.front.first_l C hw od de
   obtain_dep ⟨x, cx, loc, out⟩ := miss
   have vd := (next.2 v cv.1).mpr (ZF.exists_inclusionInjection W J (fun _ g => g))
-  have hx := dj_bounded_hered_l C hw (od.transitive _ vd _ wv) (next.isCardinal W J) vd sq cx loc
-  obtain_dep ⟨r, E, T, a, Y, rd, _, _, f, tc, ad, ly, xy, _⟩ := hx.condense_l C hw wv cv next
+  haveₛ hx := dj_bounded_hered_l via [od.transitive _ vd _ wv, next.isCardinal W J]
+  obtain_dep ⟨r, E, T, a, Y, rd, _, _, f, tc, ad, ly, xy, _⟩ := fillₛ hx.condense_l via []
   apply Classical.byContradiction
   intro none
   have sub : M.MemberSubset E S := fun s hs => Classical.byContradiction fun ns =>

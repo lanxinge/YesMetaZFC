@@ -16,7 +16,7 @@ noncomputable def var_m {Γ : SortContext σ₀} {s : Logic.Arithmetic.sort_m} :
   | .here => .here
   | .there v => .there (var_m v)
 
-noncomputable def app_m {Γ Δ : SortContext σ₀} (f : Logic.Arithmetic.func_m) :
+noncomputable defₛ app_m {Γ Δ} (f : Logic.Arithmetic.func_m) :
     Arguments τ (ctx_m Γ) (ctx_m Δ) (ctx_m ((σ₀).funcDomain f)) →
       Term τ (ctx_m Γ) (ctx_m Δ) .set :=
   match f with
@@ -26,7 +26,7 @@ noncomputable def app_m {Γ Δ : SortContext σ₀} (f : Logic.Arithmetic.func_m
   | .mul => Term.app (σ := τ) .naturalMultiplication
 
 mutual
-noncomputable def term_m {Γ Δ : SortContext σ₀} : {s : Logic.Arithmetic.sort_m} →
+noncomputable defₛ term_m {Γ Δ} : {s : Logic.Arithmetic.sort_m} →
     Term σ₀ Γ Δ s → Term τ (ctx_m Γ) (ctx_m Δ) .set
   | _, .bvar v => .bvar (var_m v)
   | _, .fvar v => .fvar (var_m v)
@@ -38,11 +38,11 @@ noncomputable def args_m {Γ Δ : SortContext σ₀} : {Θ : SortContext σ₀} 
   | _, .cons t a => .cons (term_m t) (args_m a)
 end
 
-noncomputable def omega_guard_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ .set) : Formula τ Γ Δ :=
-  .rel .membership (.cons t (.cons (Term.app (σ := τ) .omega .nil) .nil))
+noncomputable defₛ omega_guard_m {Γ Δ} (t : Term τ Γ Δ .set) : Formula τ Γ Δ :=
+  .rel .membership 𝒂ₘ(t, Term.app (σ := τ) .omega .nil)
 
 /-- 数量词只遍历模型的内部 ω，公式的其余逻辑结构逐层保留。 -/
-noncomputable def form_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (ctx_m Γ) (ctx_m Δ)
+noncomputable defₛ form_m {Γ Δ} : Formula σ₀ Γ Δ → Formula τ (ctx_m Γ) (ctx_m Δ)
   | .falsum => .falsum
   | .truth => .truth
   | .rel r _ => nomatch r

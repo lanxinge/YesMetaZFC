@@ -47,9 +47,9 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
   have hRN := hE₂N R ((hE₂ R).mpr (Or.inr rfl))
   have hzN := hE₃N z ((hE₃ z).mpr (Or.inr rfl))
   have hsN' := hEN s ((h₄ s).mpr (Or.inr rfl))
-  obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
+  obtainₛ μ from ng_name_exists_l M hZF B N
   let ρ := mstr_env_l A T μ s
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hsN (Fin.cases hμ.1 (Fin.cases hT (fun _ => hA)))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1]
   let φ : Formula 1 4 := .existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.code.erase)
   have hφ : φ.FreeClosed := by simp [φ, Definitional.Formula.FreeClosed, mstr_lower_s.code.closed]
   have hf : Forces_d M B R z φ ρ q := by
@@ -64,9 +64,9 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
     have hsZ := (hZ (η.bound 0)).mpr ⟨s, hsN', hv 0⟩
     have hsQ := (qval_mem_forcing_l O hZF hU (hv 0) (hv 3)).mp
       ⟨p, hU.upward q p hq hp.1 hqp.2.2, hsm⟩
-    obtain_dep ⟨v, hvq, hvm⟩ := hMaster (η.bound 0) hsZ hsQ
+    obtain_dep ⟨v, hvq, hvm⟩ := fillₛ hMaster via []
     refine (Formula.satisfies_exists_iff η _).mpr ⟨v, (Formula.satisfies_conj_iff _ _ _).mpr ⟨?_, ?_⟩⟩
-    · exact (Formula.satisfies_mem_iff _ _ _).mpr hvq.1
+    · balance [Formula.satisfies_mem_iff, hvq.1]
     · exact (mstr_lower_sat_l (extension_ext_l O hZF hU) (η.push v)).mpr ⟨hvq, hvm⟩
   obtain_dep ⟨a, y, haW, hyq, hy, hyF⟩ := two_step_witness_l O hZFC mstr_lower_s ρ 3 hρ h hW
     (below_trans_l O h.base hqp hp) hf
@@ -108,7 +108,7 @@ theoremₛ two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Mode
       Below_d M C S C y x ∧ Mstr_d M C S C N y := by
   let ρ₀ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push t
   let ρ : Env M 13 := (((((ρ₀.push W).push C).push S).push ω).push E).push x
-  let es : Fin 2 → Term 13 := Fin.cases (.bound 8) (fun _ => .bound 7)
+  let es : Fin 2 → Term 13 := [.bound 8, .bound 7].get
   let φ : Formula 1 13 :=
     .conj (cond_order_m (.bound 12) (.bound 11) (.bound 10))
     (.conj (Formula.isOmega (.bound 2))
@@ -126,15 +126,15 @@ theoremₛ two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Mode
     (.conj (Formula.cardinalLessOrEqual kpair_convention_l (.bound 1) (.bound 4))
     (.conj (below_m (.bound 6) (.bound 5) (.bound 6) .newest (.bound 2))
       (mstr_m (.bound 6) (.bound 5) (.bound 6) (.bound 1) .newest)))))
-  have hes : ∀ i, (es i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed, hes]
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed]
+  have hes : ∀ i, (es i).freeSupport = [] := by rowₛ
+  have hφ : φ.FreeClosed := by closedₛ [φ, hes]
+  have hψ : ψ.FreeClosed := by closedₛ
   have fenv (K : SetTheory.Structure.{u}) (hK : Extensional K) (η : Env K 13) :
       Forces_d K (η.bound 12) (η.bound 11) (η.bound 10) (proper_exists_m .newest (.bound 1))
         ⟨fun i => (es i).eval η, η.free⟩ (η.bound 9) ↔
       Forces_d K (η.bound 12) (η.bound 11) (η.bound 10) (proper_exists_m .newest (.bound 1))
         (ord_env_l K (η.bound 8) (η.bound 7)) (η.bound 9) :=
-    forces_env_l hK _ (proper_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _
+    forces_env_l hK _ (proper_exists_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _
   have raw (K : SetTheory.Structure.{u}) (hK : K.Models ZFC) (η : Env K 13) :
       Formula.satisfies η φ ↔
       let I := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
@@ -174,9 +174,9 @@ theoremₛ two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Mode
     intro v
     cases v with
     | free _ => exact hT'
-    | bound i => exact Fin.cases hA' (fun _ => hT') i
+    | bound i => revert i; rowₛ
   have hf := (forces_regular_l O' (ZFC.models_zf_l hK) _ _ hn).1 _ p h'.base hp hNext'
-  exact (result K hK η).mpr (two_step_countable_master_l O' hK e he hω' hP' hE' h' hW' L' hT' hx' hxp hf)
+  exact (result K hK η).mpr (fillₛ two_step_countable_master_l via [])
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Extension

@@ -26,7 +26,7 @@ theoremₛ Dj_stage_d.successor_core_l {x} (sq : M.IsCartesianProduct I Q κ κ)
     (low : M.MemberSubset x κ ∨ M.MemberSubset x Q) : Dj_core_d k ω x := by
   obtain_dep ⟨_,_,_,_,_,d⟩ := (st.countable_iterable_l C hw cc).ambient_l C hw
     (fun z zv => (cut.1 z zv).1) no
-  obtain_dep ⟨H,t⟩ := d.tower_l C hw sq agree cc
+  obtain_dep ⟨H,t⟩ := fillₛ d.tower_l via []
   exact d.low_l Z hw sq (t.low_l Z bound cut step sq xb low) low
 
 local_alias "J" => kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw))
@@ -46,19 +46,19 @@ theoremₛ Dj_break_d.no_cc_l {d} (wk : M.mem ω d.val) (card : D.IsCardinal J d
     (fun rk => (cut.power_l C hw wk card rk).mpr cr)
     (fun rq => (cut.relation_l C hw wk card sq rq).mpr cr))
   obtain_dep ⟨T,R,_,step,rt,rel,miss,_⟩ := br.fresh
-  exact miss (br.stage.successor_core_l C hw no sq agree cc bound br.cut step rt rel)
+  exact miss (fillₛ br.stage.successor_core_l via [agree, br.cut])
 
 omit no in
 /-- 正规测度在 K 的小族上有迹，且其全部 K 正集具有外部可数交，则存在可测内模型。
 这里不需要逆坍塌，也不要求 U 本身是 K 中的集合。 -/
-theoremₛ Dj_normal_d.measurable_l {d} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+theoremₛ Dj_normal_d.measurable_l .. (wk card)
     (m : Dj_normal_d d.val B U) (sq : M.IsCartesianProduct I Q d.val d.val)
-    (agree : Dj_agree_d k ω d.val Q B) (amen : Dj_amen_d k ω d.val U)
+    (agree : Dj_agree_d k ω d.val Q B) (amen)
     (cc : Dj_cc_d ω d.val V) (pos : ∀ x, M.mem x U → Dj_core_d k ω x → M.mem x V) :
     Im_measurable_d Z := by
   apply Classical.byContradiction
   intro none
-  obtain_dep ⟨a,H,W,br⟩ := m.break_l C hw wk sq agree amen none
+  obtain_dep ⟨a,H,W,br⟩ := fillₛ m.break_l via []
   have sub : M.MemberSubset W V := fun x xw => pos x (br.cut.1 x xw).2
     (br.old x (br.cut.1 x xw).1 (.inl (br.stage.ultra.base.bounds x xw)))
   exact br.no_cc_l C hw none wk card sq m.ultra.base.bounds amen

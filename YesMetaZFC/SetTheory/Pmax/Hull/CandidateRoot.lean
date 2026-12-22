@@ -29,10 +29,10 @@ theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
   have trK := ZF.h_transitive_l I Z hK
   have χN := hX.1
   have xN : M.mem X N := hX.elim fun _ ⟨hA,_⟩ => hA
-  obtain_dep ⟨χ',χK,χj⟩ := map.1.1.2.2 χ χN
-  obtain_dep ⟨Y,yK,xy⟩ := map.1.1.2.2 X xN
+  chaseₛ [map.1] at χ as ⟨χ',χK,χj⟩
+  chaseₛ [map.1] at X as ⟨Y,yK,xy⟩
   have κN := trN X (map.1.1.input_mem_of_pairMember xy) κ kX
-  obtain_dep ⟨κ',_,κj⟩ := map.1.1.2.2 κ κN
+  chaseₛ [map.1] at κ as ⟨κ',_,κj⟩
   let q : {a // M.mem a K} := ⟨χ',χK⟩
   let nK : Nonempty {a // M.mem a K} := ⟨q⟩
   let η : Env (rt_model_l K nK) 1 := ⟨fun _ => q,fun _ => q⟩
@@ -49,10 +49,10 @@ theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
     · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z regular.isCardinal above size).elim
   obtain_dep ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
-  let ρ : Env (rt_model_l K nK) 2 := ⟨Fin.cases q (fun _ => ⟨Y,yK⟩),fun _ => q⟩
+  let ρ : Env (rt_model_l K nK) 2 := envₛ[q, ⟨Y,yK⟩]
   have hY : H_d I χ' Y := (mh_h_absolute_l Z hw lim wθ hK nK ρ (.bound 0) (.bound 1) χθ).mp
     ((smem_formula_l I dst nK (h_m (.bound 0) (.bound 1)) ρ).mpr native)
-  have ww := map.omega_l I Z hw trN trK src dst wN
+  haveₛ ww := map.omega_l via [Z]
   have wχ' := (map.member_l I Z hw src dst ww χj).mp wχ
   have kχ' := (map.member_l I Z hw src dst κj χj).mp kχ
   have kY := (map.member_l I Z hw src dst κj xy).mp kX
@@ -87,10 +87,10 @@ theoremₛ mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X
   have trY : M.TransitiveSet Y := by transferₛ from trX via map
   obtain_dep ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
   let target : Smem_d I₀ e Y U := ⟨model,mem⟩
-  obtain_dep ⟨f,sub,read⟩ := map.transitive_restrict_l Z₀ wf hw bt nt src dst Xj trX trY root target
+  obtain_dep ⟨f,sub,read⟩ := fillₛ map.transitive_restrict_l via []
   have point := (read κ κ').mpr ⟨kX,κj⟩
   exact_pack ⟨by balance [mh_hereditary_image_l] ,trY,kY,e,U,f,target,sub,point,
     by balance [sub.native_models_l, root.1] ,by balance [th.map_l, root.1] ,
-    il_uniform_image_l Z₀ hw root.1 model (rf_ext_mem_l I₀ Z₀.1 trX root) (rf_ext_mem_l I₀ Z₀.1 trY target) sub point un⟩
+    (fillₛ il_uniform_image_l via [root.1, rf_ext_mem_l I₀ Z₀.1 trX root, rf_ext_mem_l I₀ Z₀.1 trY target])⟩
 
 end YesMetaZFC.SetTheory.Pmax

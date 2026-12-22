@@ -56,14 +56,14 @@ theoremₛ sm_inter_l (Z : M.Models ZF) {κ D U μ k F}
     rcases h with ⟨p,hp,pi,pA⟩ | ⟨no,rfl⟩ <;>
       rcases h' with ⟨q,hq,qi,qA⟩ | ⟨no',rfl⟩
     · have eq := size.2 p q i pi qi
-      exact fn.1.2 p A A' pA (eq ▸ qA)
+      balance [fn.1.2]
     · exact (no' ⟨p,hp,pi⟩).elim
     · exact (no ⟨q,hq,qi⟩).elim
     · rfl
   case bound =>
     intro i A _ h
     rcases h with ⟨p,_,_,pA⟩ | ⟨_,rfl⟩
-    · exact fn.output_mem_of_pairMember pA
+    · chaseₛ
     · exact top
   obtain_dep ⟨C,hC,law⟩ := complete μ hμ H (fn0_of_function_l (ZF.modelsKP Z) hH)
   refine ⟨C,hC,fun p hp A pA x hx => ?_⟩

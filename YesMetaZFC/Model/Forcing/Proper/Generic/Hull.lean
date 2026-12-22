@@ -21,11 +21,11 @@ set_predicate Ng_name_d / ng_name_m (B N t) in M :=
 
 
 theoremₛ ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_source_d M B N S := by
-  obtainₛ S, hS := ⟪s ∈ N | Name_d(B, s)⟫
+  letₛ S := ⟪s ∈ N | Name_d(B, s)⟫
   exact ⟨S, hS⟩
 
 theoremₛ ng_name_exists_l (hZF B N) : ∃ t, Ng_name_d M B N t := by
-  obtain ⟨S, hS⟩ := ng_source_exists_l M hZF B N
+  obtainₛ S from ng_source_exists_l M hZF B N
   let φ : BinarySchema 0 := { code := .truth }
   obtain_dep ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ⟨Fin.elim0, fun _ => B⟩ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨t, ht, fun s p => (he s p).trans ?_⟩
@@ -38,7 +38,7 @@ theoremₛ ng_name_unique_l (hE : Extensional M) {B N s t} (hs : Ng_name_d M B N
     exact fun p hp => (hS t ht p hp).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hs.1) (rel ht.1) (fun a b => (hs.2 a b).trans (ht.2 a b).symm)
 
-noncomputable def Ng_mem_d (B R z : M.Domain) (U : M.Domain → Prop) (N : M.Domain) (x : Name_quot_l M B R z U) : Prop :=
+noncomputable defₛ Ng_mem_d (B R z : M.Domain) (U : M.Domain → Prop) (N) (x : Name_quot_l M B R z U) : Prop :=
   ∃ s, M.mem s N ∧ Qval_d M B R z U s x
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
@@ -52,14 +52,14 @@ theoremₛ ng_value_l (O : Cond_order_d M B R z) (hZF) (hU : Generic_d M B R z U
   · rintro ⟨s, p, hs, _, hx⟩
     exact ⟨s, ((ht.2 s p).mp hs).1, hx⟩
   · rintro ⟨s, hs, hx⟩
-    obtain ⟨p, hp⟩ := hU.inhabited
+    obtainₛ p from hU.inhabited
     exact ⟨s, p, (ht.2 s p).mpr ⟨hs, qval_name_l hx, (hU.proper p hp).1⟩, hp, hx⟩
 
 /-- 从任意内部集合 N 直接构造扩张中的实际集合 N[G] 及其逐成员刻画。 -/
 theoremₛ ng_set_l (O hZF hU N) :
     ∃ Y : (extension_l M hZF B R z U).Domain, ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x := by
-  obtain ⟨t, ht⟩ := ng_name_exists_l M hZF B N
-  obtain ⟨Y, hY⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
+  obtainₛ t from ng_name_exists_l M hZF B N
+  obtainₛ Y from name_value_l (R := R) (z := z) (U := U) ht.1
   exact ⟨Y, by balance [ng_value_l]⟩
 
 /-- 传递地集合的全部名称值仍组成传递集合；直接沿名称条目的有限成员路径回拉。 -/

@@ -29,7 +29,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let N := il_weak_names_l kp wf B
   let E := ext_structure_l N U
   have empty : ∃ t, Name_d M B t := by
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have named (Y : SG_set.{u}) : Ext_l N U Y ↔ ∃ t, Val_d M B U t Y :=
     ext_iff_l M wf (ground_setlike_l M) B empty U Y
@@ -72,7 +72,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨n,hn,fn⟩ := type hp
     obtain_dep ⟨i,hi,x,hx,pair⟩ := fn.1 c cp
     exact ⟨e i,mem.mpr (hw.transitive kp n hn i hi),e x,mem.mpr hx,image_kpair_l e full pair⟩
-  · chaseₛ
+  · balance via []
   · intro i _ x _ y _ ix iy
     obtain_dep ⟨p,hp,n,a,na,rfl,rfl⟩ := (edge i x).mp ix
     obtain_dep ⟨q,hq,m,c,mc,nm,rfl⟩ := (edge (e n) y).mp iy
@@ -83,7 +83,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have lift {s i j} (h : Entry_d M r s R) : Rd_entry_d i j s → Rd_entry_d i j r :=
       fun ⟨v,pair,vs⟩ => ⟨v,pair,((order r s).mp h).2.2 v vs⟩
     exact congrArg e ((fn0_function_l kp fn).1.2 _ _ _ (lift rp na) (lift rq mc))
-  · chaseₛ
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_AuxiliaryCollapse
@@ -112,7 +112,7 @@ theoremₛ il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
   · intro x hx
     obtain ⟨n,nw,rfl⟩ := (full ω x).mp hx
     obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
-    exact ⟨e s,succ ns,mem.mpr sw⟩
+    balance [mem.mpr]
   · intro T hT x hx
     obtain ⟨n,nw,rfl⟩ := (full ω x).mp hx
     have all (n : M.Domain) : M.mem n ω → E.mem (e n) T := by
@@ -145,7 +145,7 @@ theoremₛ il_aux_references_l (kp) (sep : Sep_schema_d M)
   let N := il_weak_names_l kp wf B
   let E := ext_structure_l N U
   have empty : ∃ t, Name_d M B t := by
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   obtain_dep ⟨b,gb⟩ := g.inhabited
   obtain_dep ⟨e,t,f,emap,ei,full,val,ff,sur,edges⟩ := il_aux_surjection_l kp sep wf hw space order g gb inh
@@ -155,7 +155,7 @@ theoremₛ il_aux_references_l (kp) (sep : Sep_schema_d M)
     (kpair_interpretation_l E ext (val_pair_l kp wf (ground_setlike_l M) empty g)).total x y
   have ωO := image_ordinal_l e ei full kp.1 (ext_foundation_l N U) (hw.isOrdinal kp)
   have ωE := il_aux_omega_image_l kp wf ext e ei full hw
-  have θE := image_ordinal_l e ei full kp.1 (ext_foundation_l N U) oθ
+  haveₛ θE := image_ordinal_l via [ei, kp.1, ext_foundation_l N U]
   have trE (T : M.Domain) (h : M.TransitiveSet T) : E.TransitiveSet (e T) := by
     intro a ha x hx
     obtain ⟨b,hb,rfl⟩ := (full T a).mp ha
@@ -165,7 +165,7 @@ theoremₛ il_aux_references_l (kp) (sep : Sep_schema_d M)
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full T x).mp hx
     exact (full X _).mpr ⟨y,h y hy,rfl⟩
-  obtainₛ P, hP := ⟪ω ×ₖ ω⟫
+  letₛ P := ⟪ω ×ₖ ω⟫
   have square p : E.mem p (e P) ↔ ∃ i, E.mem i (e ω) ∧ ∃ j, E.mem j (e ω) ∧ KPair_d E p i j := by
     constructor
     · intro hp
@@ -196,7 +196,7 @@ theoremₛ il_aux_order_l (kp sep)
           (∀ a x, E.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x) ∧ E.IsOmega (e ω) ∧ E.IsOrdinal (e θ) ∧
           E.MemberSubset D (e ω) ∧ Wc_iso_d D S (e θ) j ∧
           E.MemberSubset D' (e ω) ∧ Wc_iso_d D' S' (e A) j' := by
-  obtainₛ X, hX := ⟪θ ∪ A⟫
+  letₛ X := ⟪θ ∪ A⟫
   obtain_dep ⟨B,R,space,O,order⟩ := wfc_order_l kp (X := X) power hw
   have left x (h : M.mem x θ) := (hX x).mpr (.inl h)
   refine_pack ⟨X,B,R,hX,space,O,order,fun U g => ?_⟩

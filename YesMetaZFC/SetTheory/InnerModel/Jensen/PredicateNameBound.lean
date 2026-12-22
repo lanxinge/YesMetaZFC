@@ -49,9 +49,9 @@ theoremₛ Ra_power_cut_d.names_bound_l (du : M.mem D U) :
   have zx := (pack.local_l tx vx).2.1
   obtain_dep ⟨u,_,ui,val⟩ := (read i z ix zx).mp ⟨v,vx,vh,pack⟩
   obtain rfl := inj.2 w u i wi ui
-  exact name.2 _ zx val
+  balance [name.2]
 
-theoremₛ Ra_power_cut_d.sigma_bound_l (du : M.mem D U) :
+theoremₛ Ra_power_cut_d.sigma_bound_l (du) :
     (∃ C, Ra_approach_d k κ ν U C) ∨
     ∃ b, M.mem b ν ∧ ∀ y, M.mem y ν → ∀ a n F r i m s, Ss1_formula_d I ω a n F r →
       M.mem i ω → M.mem m ω → M.IsSetFunctionFromTo I s m D →
@@ -68,6 +68,6 @@ theoremₛ Ra_power_cut_d.sigma_bound_l (du : M.mem D U) :
   obtain_dep ⟨w,wy,name⟩ := rnm_program_name_l Z hw cut.ordinal cut.level hs cl
     (ja_value_closed_l K (lim.1.mem dn) ly).1 (ja_nat_subset_l Z hw ly dy)
     (ja_value_trans_l K ly D dy) sub px yx ha iw mw fn uniq
-  exact bound y yn w wy name
+  balance [bound]
 
 end YesMetaZFC.SetTheory.InnerModel

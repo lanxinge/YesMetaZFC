@@ -22,7 +22,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theoremₛ ja_pick_at_l {ω α T Q G ι p n i k c X R}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+    (h : It_diagram_d I ω α T Q G)
     (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
     (pick : Ja_pick_d Q ι p n) :
     ∃ x, M.mem x X ∧ Rd_entry_d x n ι ∧ ∀ y, M.mem y X → Rd_entry_d y k ι → n = k := by
@@ -30,15 +30,15 @@ private theoremₛ ja_pick_at_l {ω α T Q G ι p n i k c X R}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
   obtain rfl := h.model_function.2 _ c' c hc' hc
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M mx' mx
-  exact ⟨x, hx, hxn, min⟩
+  balance via []
 
 theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ν)
+    (h) (inj : M.IsSetInjectionFromTo I ι Z ν)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
     ∃ E, Ja_enum_d I ν α Q E := by
   letₛ D := ⟪α × ν⟫ using I with hd
-  let φ : BinarySchema 2 := { code := closedₛ ja_pick_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ι), fun _ => ι⟩
+  let φ : BinarySchema 2 := { code := closedₛ set! (n p Q ι) ⟪⌜ja_pick_m⌝ₚ(Q, ι, p, n)⟫ }
+  let ρ := envₛ[Q, ι]
   have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := readₛ ja_pick_sat_l hZF.1 ..
   obtain_dep ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) ord (by
     intro p hp
@@ -47,41 +47,41 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     by_cases present : ∃ x, M.mem x X ∧ Rd_entry_d x k ι
     · obtain_dep ⟨x, hx, hxk⟩ := present
       exact ⟨k, (sat p k).mpr ⟨i, k, c, X, R, x, hp, hc, mx.1, hx, hxk, fun _ _ _ => rfl⟩⟩
-    · obtain_dep ⟨x, hx⟩ := mx.2.1
-      obtain_dep ⟨n, _, hxn⟩ := inj.1.2.2 x (cover i c X R hc mx.1 x hx)
+    · obtainₛ x from mx.2.1
+      chaseₛ [inj, (cover i c X R hc mx.1 x hx)] at x as ⟨n, _, hxn⟩
       exact ⟨n, (sat p n).mpr ⟨i, k, c, X, R, x, hp, hc, mx.1, hx, hxn,
         fun y hy hyk => (present ⟨y, hy, hyk⟩).elim⟩⟩) (by
     intro p n _ hn
     obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp hn
-    exact inj.1.output_mem_of_pairMember hxn)
+    chaseₛ)
   letₛ (point) r := ⟪p ∈ D ↦ x ∈ Z | ∃ n, Rd_entry_d(p, n, u) ∧ Rd_entry_d(x, n, ι)⟫ using I with fr, rs
   · intro p hp
-    obtain_dep ⟨n, _, hpn⟩ := fu.2.1 p hp
+    chaseₛ [fu] at p as ⟨n, _, hpn⟩
     obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp (us p n hpn)
-    refine ⟨x, inj.1.input_mem_of_pairMember hxn, ⟨n, hpn, hxn⟩, ?_⟩
+    refine ⟨x, by chaseₛ, ⟨n, hpn, hxn⟩, ?_⟩
     chaseₛ
   have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ν := by
-    obtain_dep ⟨x, hx⟩ := hr
+    obtainₛ x from hr
     obtain_dep ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
     obtain_dep ⟨ei, ek⟩ := kpair_injective_l M hp' hp
     exact ⟨ei ▸ hi, ek ▸ hk⟩
   have typed p i k c X R x (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
       (hpx : Rd_entry_d p x r) : M.mem x X := by
     obtain_dep ⟨n, hpn, hxn⟩ := ((rs p x).mp hpx).2
-    obtain_dep ⟨y, hy, hyn, _⟩ := ja_pick_at_l hZF h hp hc mx ((sat p n).mp (us p n hpn))
+    obtain_dep ⟨y, hy, hyn, _⟩ := fillₛ ja_pick_at_l via [(sat p n).mp (us p n hpn)]
     exact inj.2 y x n hyn hxn ▸ hy
   have onto p i k c X R x (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
       (hx : M.mem x X) (hxk : Rd_entry_d x k ι) : Rd_entry_d p x r := by
-    have hpD := (hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, k, inj.1.output_mem_of_pairMember hxk, hp⟩
-    obtain_dep ⟨n, _, hpn⟩ := fu.2.1 p hpD
-    obtain_dep ⟨_, _, _, pick⟩ := ja_pick_at_l hZF h hp hc mx ((sat p n).mp (us p n hpn))
+    have hpD := (hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, k, by chaseₛ, hp⟩
+    chaseₛ [fu] at p as ⟨n, _, hpn⟩
+    obtain_dep ⟨_, _, _, pick⟩ := fillₛ ja_pick_at_l via [(sat p n).mp (us p n hpn)]
     exact (rs p x).mpr ⟨hpD, ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
   have row i c X R (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X R) :
       ∃ e, Fn0_d ν X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ν ∧ Rd_entry_d n x e := by
     letₛ (point) e := ⟪n ∈ ν ↦ x ∈ X | ∃ p, KPair_d(p, i, n) ∧ Rd_entry_d(p, x, r)⟫ using I with fe, es
     · intro n hn
-      obtain_dep ⟨p, hp⟩ := (I).total i n
-      obtain_dep ⟨x, _, hpx⟩ := fr.2.2 p ((hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, n, hn, hp⟩)
+      obtainₛ p from (I).total i n
+      chaseₛ [fr, ((hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, n, hn, hp⟩)] at p as ⟨x, _, hpx⟩
       refine ⟨x, typed p i n c X R x hp hc mx.1 hpx, ⟨p, hp, hpx⟩, ?_⟩
       intro y hy
       obtain_dep ⟨q, hq, hqy⟩ := hy
@@ -89,12 +89,12 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     have project : It_project_d r i e := ⟨fe.1.1, fun n x => (es n x).trans
       ⟨fun h => h.2, fun ⟨p, hp, hpx⟩ => ⟨(coordinates p i n hp ⟨x, hpx⟩).2, ⟨p, hp, hpx⟩⟩⟩⟩
     refine ⟨e, fn0_of_function_l (ZF.modelsKP hZF) fe, project, fun x hx => ?_⟩
-    obtain_dep ⟨n, hn, hxn⟩ := inj.1.2.2 x (cover i c X R hc mx.1 x hx)
-    obtain_dep ⟨p, hp⟩ := (I).total i n
+    chaseₛ [inj, (cover i c X R hc mx.1 x hx)] at x as ⟨n, hn, hxn⟩
+    obtainₛ p from (I).total i n
     exact ⟨n, hn, (project.2 n x).mpr ⟨p, hp, onto p i n c X R x hp hc mx.1 hx hxn⟩⟩
   obtain_dep ⟨E, ef, ed, es⟩ := it_projects_l hZF (B := α) (r := r) (fun i hi => by
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
-    chaseₛ)
+    balance via [])
   refine ⟨E, ef, ed, fun i e c X R he hc hp => ?_⟩
   obtain_dep ⟨X', R', mx⟩ := h.models i c hc
   obtain_dep ⟨ex, er⟩ := kpair_injective_l M mx.1 hp
@@ -127,16 +127,16 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
   have target {p y} (hp : M.mem p D) (hy : ∃ i n e g x, KPair_d M p i n ∧ Rd_entry_d i e E ∧ Rd_entry_d n x e ∧ Rd_entry_d i g P ∧ Rd_entry_d x y g) : M.mem y N := by
     obtain_dep ⟨i, n, e, g, x, pair, _, _, hg, hxy⟩ := hy
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
-    exact (cone.elementary i g c X R hg hc mx).1.1.output_mem_of_pairMember hxy
+    exact (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember hxy
   letₛ f := ⟪p ∈ D ↦ y ∈ N |
     ∃ i n e g x, KPair_d(p, i, n) ∧ Rd_entry_d(i, e, E) ∧ Rd_entry_d(n, x, e) ∧ Rd_entry_d(i, g, P) ∧ Rd_entry_d(x, y, g)⟫ using I with fn, graph
   · intro p hp
     obtain_dep ⟨i, hi, n, hn, pair⟩ := (product p).mp hp
-    obtain_dep ⟨e, he⟩ := (en.domain i).mp (inside i hi)
-    obtain_dep ⟨g, hg⟩ := (cone.domain i).mp hi
+    obtainₛ e from (en.domain i).mp (inside i hi)
+    obtainₛ g from (cone.domain i).mp hi
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
     have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
-    obtain_dep ⟨x, hx, hnx⟩ := row.2.2 n hn
+    chaseₛ [row] at n as ⟨x, hx, hnx⟩
     balance via [(cone.elementary i g c X R hg hc mx).1.1.2.2 x hx]
   · intro p hp y z hy hz
     obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
@@ -150,14 +150,14 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
     have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
     have ex := row.1.2 n x' x hnx' hnx
     subst x'
-    exact (cone.elementary i g c X R hg hc mx).1.1.1.2 x y z hxy hxz
+    balance [cone.elementary]
   refine_pack ⟨D, f, product, fn, ?_, ?_⟩
   · intro y hy
     obtain_dep ⟨i, g, x, hg, hxy⟩ := cone.cover y hy
     have hi := (cone.domain i).mpr ⟨g, hg⟩
-    obtain_dep ⟨e, he⟩ := (en.domain i).mp (inside i hi)
+    obtainₛ e from (en.domain i).mp (inside i hi)
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
-    have hx := (cone.elementary i g c X R hg hc mx).1.1.input_mem_of_pairMember hxy
+    have hx := (fillₛ cone.elementary via []).1.1.input_mem_of_pairMember hxy
     obtain_dep ⟨n, hn, hnx⟩ := (en.rows i e c X R he hc mx.1).2 x hx
     obtain_dep ⟨p, pair⟩ := (I).total i n
     have hp := (product p).mpr ⟨i, hi, n, hn, pair⟩
@@ -166,7 +166,7 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
     change M.PairMember I p y f ↔ _
     rw [graph]
     constructor
-    · chaseₛ
+    · balance via []
     · rintro ⟨i, n, e, g, x, hi, hn, pair, he, hnx, hg, hxy⟩
       exact ⟨(product p).mpr ⟨i, hi, n, hn, pair⟩,
         ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩

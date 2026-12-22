@@ -58,7 +58,7 @@ theoremₛ ab_filter_extend_l {ω cY Y f} {v w}
   have hm : B.mem n₁ ω₁ := mem.mp right.index
   have succ : B.SuccessorOf n₁ (e n₀) :=
     (image_successor_iff_l (ZF.modelsKP hB) hZF.1 Subtype.val inj full).mpr (en.symm ▸ stage)
-  obtain_dep ⟨t,ht⟩ := right.generic.inhabited
+  obtainₛ t from right.generic.inhabited
   have accepted := (right.accepted t).mp ht
   let t' : B.Domain := ⟨t,right.transitive _ c₁.property t accepted.1⟩
   have ft := (stage'.conditions t').mp (mem.mp accepted.1)
@@ -147,9 +147,9 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
     (hq : M.mem q (v₀ 11)) (returned : Rd_entry_d q E (v₀ 3)) :
     ∀ j r (v : Fin 26 → M.Domain), Rd_entry_d j r F → Rt_tuple_d v r → (b = j ∨ M.mem b j) →
       ∃ p z, M.mem p (v 11) ∧ Rd_entry_d p z (v 3) ∧ Rd_entry_d z E U.val := by
-  have EC := run.returned_condition_l hZF hΩ ctx start tuple₀ hq returned
+  haveₛ EC := run.returned_condition_l via []
   let ρ : Env M 4 := ⟨fun k => [F,b,E,U.val].get k,fun _ => F⟩
-  let φ : UnarySchema 4 := { code := closedₛ (ab_advance_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
+  let φ : UnarySchema 4 := { code := closedₛ set! (j F b E U) ⟪⌜ab_advance_row_m⌝ₚ(F, b, E, U, j)⟫ }
   have read j : φ.denote ρ j ↔ ∀ r H σ, Rd_entry_d j r F → Rt_coord_d (11 : Fin 26) r H →
       Rt_coord_d (3 : Fin 26) r σ → (b = j ∨ M.mem b j) →
         ∃ p z, M.mem p H ∧ Rd_entry_d p z σ ∧ Rd_entry_d z E U.val :=
@@ -170,14 +170,14 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
         have ev := rt_tuple_inj_l vr (rr.symm ▸ tuple₀)
         exact ⟨q,E,ev.symm ▸ hq,ev.symm ▸ returned,ctx.order.refl E EC⟩
       · obtain_dep ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
-        obtain_dep ⟨s,_,is⟩ := run.function.2.1 i hi
+        chaseₛ [run.function] at i as ⟨s,_,is⟩
         obtain_dep ⟨w,ws,oldCode,oldReturn,_⟩ := run.columns_l hZF.1 model trans is
         have old := (run.queues i s w is ws).frame
         have bi : b = i ∨ M.mem b i := ((succ b).mp bj).elim Or.inr (fun eq => Or.inl (hZF.1.eq_of_same_members b i eq))
         obtain_dep ⟨p,z,hp,pz,zE⟩ := (read i).mp (ih i succ.predecessor_mem) s (w 11) (w 3) is
           ⟨w,ws,rfl⟩ ⟨w,ws,rfl⟩ bi
-        obtain_dep ⟨f,edge,_,_,alphabet,stage,preserve,points,_⟩ := run.step_links_l hZF.1 model trans succ is jr ws vr
-        have keep := run.keep_l hZF.1 model trans succ is jr ws vr
+        obtain_dep ⟨f,edge,_,_,alphabet,stage,preserve,points,_⟩ := fillₛ run.step_links_l via [hZF.1]
+        haveₛ keep := run.keep_l via [hZF.1]
         have hist := run.histories j r v jr vr
         have map := hist.diagram.elementary i j f (w 0) (w 1) (w 2) (v 0) (v 1) (v 2)
           edge (keep.1 i (w 0) oldCode) code old.model.1 frame.model.1
@@ -185,15 +185,15 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
           (keep.2.2 i (w 3) oldReturn) ret
         obtain_dep ⟨p',hp',le⟩ := ab_filter_extend_l hZF hΩ old frame map alphabet stage ⟨old.function.1,preserve⟩ points p hp
         have fixed := points p ((old.accepted p).mp hp).1
-        have pz' : Rd_entry_d p z (v 3) := by chaseₛ
+        chaseₛ as pz' : Rd_entry_d p z (v 3)
         have inside := frame.transitive _ frame.inside.2.2.2.2.2.1 p' ((frame.accepted p').mp hp').1
-        obtain_dep ⟨z',_,pz'₀⟩ := frame.returns.1.1.2.2 p' inside
+        chaseₛ [frame.returns.1] at p' as ⟨z',_,pz'₀⟩
         have zz := (frame.returns.entry_l hZF hΩ frame.transitive run.transitive frame.model run.target
           pz'₀ pz' (ctx.rows j r v jr vr).2).mp le
         exact ⟨p',z',hp',pz'₀,ctx.order.trans z' z E
           (run.returned_condition_l hZF hΩ ctx jr vr hp' pz'₀)
           (run.returned_condition_l hZF hΩ ctx is ws hp pz) EC zz zE⟩
-    chaseₛ) j
+    balance via []) j
   exact fun j r v jr vr above => (read j).mp (all j) r (v 11) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ above
 end
 
@@ -239,15 +239,15 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     ⟨i,r,v 11,v 3,p,ir,⟨v,vr,rfl⟩,⟨v,vr,rfl⟩,hp,pz⟩
   have bound q (hq : Ab_gen_d F q) : M.mem q C.val := by
     obtain_dep ⟨i,r,v,p,ir,vr,hp,pz⟩ := hq.read_l
-    exact run.returned_condition_l hZF hΩ ctx ir vr hp pz
+    exact fillₛ run.returned_condition_l via []
   have inhabited : ∃ p, Ab_gen_d F p := by
     obtain_dep ⟨o,_,ho⟩ := hΩ.1.1
-    obtain_dep ⟨r,_,ir⟩ := run.function.2.1 o ho
-    obtain_dep ⟨v,vr,_⟩ := run.columns_l hZF.1 model trans ir
+    chaseₛ [run.function] at o as ⟨r,_,ir⟩
+    obtain_dep ⟨v,vr,_⟩ := fillₛ run.columns_l via [hZF.1]
     have frame := (run.queues o r v ir vr).frame
-    obtain_dep ⟨p,hp⟩ := frame.generic.inhabited
+    obtainₛ p from frame.generic.inhabited
     have px := frame.transitive _ frame.inside.2.2.2.2.2.1 p ((frame.accepted p).mp hp).1
-    obtain_dep ⟨z,_,pz⟩ := frame.returns.1.1.2.2 p px
+    chaseₛ [frame.returns.1] at p as ⟨z,_,pz⟩
     exact ⟨z,generated ir vr hp pz⟩
   have common p q (hp : Ab_gen_d F p) (hq : Ab_gen_d F q) :
       ∃ r, Ab_gen_d F r ∧ Rd_entry_d r p U.val ∧ Rd_entry_d r q U.val := by
@@ -257,11 +257,11 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
         (ir : Rd_entry_d i r F) (js : Rd_entry_d j s F) (vr : Rt_tuple_d v r) (ws : Rt_tuple_d w s)
         (ha : M.mem a (v 11)) (ap : Rd_entry_d a p (v 3)) (hb : M.mem b (w 11)) (bq : Rd_entry_d b q (w 3))
         (above : i = j ∨ M.mem i j) : ∃ r, Ab_gen_d F r ∧ Rd_entry_d r p U.val ∧ Rd_entry_d r q U.val := by
-      obtain_dep ⟨a',p',ha',ap',below⟩ := run.advance_l hZF model trans hΩ ctx ir vr ha ap j s w js ws above
+      obtain_dep ⟨a',p',ha',ap',below⟩ := fillₛ run.advance_l via []
       have frame := (run.queues j s w js ws).frame
       obtain_dep ⟨d,hd,da,db⟩ := (frame.filter_data_l hZF hΩ).2 a' b ha' hb
       have dx := frame.transitive _ frame.inside.2.2.2.2.2.1 d ((frame.accepted d).mp hd).1
-      obtain_dep ⟨z,_,dz⟩ := frame.returns.1.1.2.2 d dx
+      chaseₛ [frame.returns.1] at d as ⟨z,_,dz⟩
       have u := (ctx.rows j s w js ws).2
       have za := (frame.returns.entry_l hZF hΩ frame.transitive run.transitive frame.model run.target dz ap' u).mp da
       have zb := (frame.returns.entry_l hZF hΩ frame.transitive run.transitive frame.model run.target dz bq u).mp db
@@ -270,9 +270,9 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
         (run.returned_condition_l hZF hΩ ctx js ws ha' ap')
         (run.returned_condition_l hZF hΩ ctx ir vr ha ap) za below,zb⟩
     rcases (hΩ.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (run.function.bound_l ir).1 j (run.function.bound_l js).1 with same | lt | gt
-    · exact later ir js vr ws ha ap hb bq (Or.inl (hZF.1.eq_of_same_members i j same))
-    · exact later ir js vr ws ha ap hb bq (Or.inr lt)
-    · balance via [later js ir ws vr hb bq ha ap (Or.inr gt)]
+    · exact fillₛ later via [Or.inl (hZF.1.eq_of_same_members i j same)]
+    · balance [later]
+    · balance via [(fillₛ later via [Or.inr gt])]
   letₛ H := ⟪q ∈ C.val | ∃ p, Ab_gen_d(F, p) ∧ rd_entry0_sat_l(p, q, ⌜U.val⌝ₛ)⟫ with members
   have contained p (hp : Ab_gen_d F p) : M.mem p H := (members p).mpr ⟨bound p hp,p,hp,ctx.order.refl p (bound p hp)⟩
   refine_pack ⟨H,members,inhabited.elim (fun p hp => ⟨p,hp,contained p hp⟩),?_,?_,?_⟩

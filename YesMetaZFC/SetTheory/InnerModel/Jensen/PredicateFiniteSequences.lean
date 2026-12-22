@@ -26,17 +26,17 @@ theoremₛ ja_fseq_space_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
   have uv := ja_value_mem_l K ab lu lv
   have cl := (ja_value_closed_l K (lb.1.mem ab) lu).1
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))
+    code := closedₛ set! (F y B) ⟪∃ A ∈ y, ⌜fn0_m⌝ₚ(A, B, F)⟫
     delta0 := deltaₛ .existsMem _ (fn0_delta_l ..) }
-  let η : Env M 2 := ⟨Fin.cases ω (fun _ => d),fun _ => V⟩
+  let η := envₛ[ω, d]
   have read t : φ.denote η t ↔ ∃ n, M.mem n ω ∧ Fn0_d n d t := by
     simp only [schema_read,φ,Formula.satisfies_existsMem_iff,fn0_sat_l Z.1]
     rfl
-  obtain_dep ⟨S,sv,cut⟩ := ja_separation_l Z lb.1 lv uv φ η (Fin.cases wv (fun _ => dv))
+  obtain_dep ⟨S,sv,cut⟩ := ja_separation_l Z lb.1 lv uv φ η (by rowₛ)
   refine ⟨S,sv,fun t => (cut t).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,h⟩
     obtain_dep ⟨n,nw,f⟩ := (read t).mp h
-    exact ⟨n,nw,fn0_function_l k f⟩
+    balance [fn0_function_l]
   · rintro ⟨n,nw,f⟩
     exact ⟨rd_finite_seq_mem_l Z hw cl du nw (f.mono_target_l I (ja_value_trans_l K lu _ du)),
       (read t).mpr ⟨n,nw,fn0_of_function_l k f⟩⟩

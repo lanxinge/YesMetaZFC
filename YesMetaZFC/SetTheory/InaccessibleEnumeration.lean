@@ -16,15 +16,15 @@ theoremₛ inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B}
   let hZF := models_zf_l hZFC
   obtain_dep ⟨F, hf, step⟩ := hB
   have hB : V_d I κ B := ⟨F, hf, step⟩
-  obtainₛ A, hA := ⟪ranₛ(F)⟫ via hf.1.2
+  letₛ A := ⟪ranₛ(F)⟫ via hf.1.2
   have fn : M.IsSetFunctionFromTo I F κ A := ⟨hf.1.2.1, hf.1.2.2, fun α hα =>
     ((hf.1.2.2 α).mp hα).imp fun V hv => ⟨(hA V).mpr ⟨α, hv⟩, hv⟩⟩
   have onto : M.IsSetSurjectiveOnto I F κ A := fun V hv => ((hA V).mp hv).imp fun α ha =>
-    ⟨fn.input_mem_of_pairMember ha, ha⟩
-  have history α V (hαV : M.PairMember I α V F) := hf.recursionValue_of_pairMember (fn.input_mem_of_pairMember hαV) hαV
+    ⟨by chaseₛ, ha⟩
+  have history α V (hαV : M.PairMember I α V F) := hf.recursionValue_of_pairMember (by chaseₛ) hαV
   have union : M.IsUnionOf B A := fun x => ⟨fun hx => by
     obtain_dep ⟨α, V, hα, hV, hxV⟩ := (ZF.v_limit_mem_l I hZF hB hr.isLimitOrdinal.2.2 x).mp hx
-    obtain_dep ⟨W, hW, hαW⟩ := fn.2.2 α hα
+    chaseₛ [fn] at α as ⟨W, hW, hαW⟩
     exact ⟨W, hW, ZF.v_unique_l I hZF hV (history α W hαW) ▸ hxV⟩,
     fun ⟨V, hvA, hxV⟩ => by
       obtain_dep ⟨α, hα, hαV⟩ := onto V hvA

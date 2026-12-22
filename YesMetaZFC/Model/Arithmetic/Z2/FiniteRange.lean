@@ -20,7 +20,7 @@ theoremₛ bound_m {ℳ : Structure.{0, 0, 0, u} signature_m} (hZ₂ : Theory.Mo
     (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) N ?_ hφ
   intro h₀ h₁
   let ψ : OpenFormula signature_m (.num :: .num :: Δ) :=
-    .imp (le_m (.fvar .here) (.fvar (.there .here)))
+    .imp (le_m vₘ[.here] vₘ[.there .here])
       (Logic.Arithmetic.FiniteRange.bound_m (Logic.Arithmetic.FiniteRange.insert_m φ) lt_m)
   have hψ (n : num_l ℳ) : ψ.satisfies ((η.pushFree N).pushFree n) ↔
       (le_l n N → ∃ b, ∀ i a, lt_l i n → φ.satisfies ((η.pushFree i).pushFree a) → lt_l a b) := by

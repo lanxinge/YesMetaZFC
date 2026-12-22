@@ -42,10 +42,10 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lv : InnerModel.Ja_value_d P
 include hw ob lv agree cx map dz seq fam
 
 theoremₛ Es_family_d.normal_l : En_source_d ω d ζ X F := by
-  have low := ja_generated_source_l Z hw ob lv agree.index
+  haveₛ low := ja_generated_source_l via [agree.index]
   have wv := low.closed.naturals_l Z hw agree.index
   intro n a U D f i α A nw ha au sp fx fn ia hit lt
-  have fv := agree.low_function_l Z hw ob lv cx nw sp fx fn
+  haveₛ fv := agree.low_function_l via []
   obtain_dep ⟨D₀,D',_,old,dd,new⟩ := low.spaces_l Z hw map dz nw
   have eq := Z.1.eq_of_same_members D₀ D fun x => (old x).trans (sp x).symm
   subst D₀
@@ -72,13 +72,12 @@ theoremₛ Es_family_d.normal_l : En_source_d ω d ζ X F := by
   obtain_dep ⟨E,E',ev,pow,ee,image⟩ := low.spaces_l Z hw map dz mw
   obtain_dep ⟨R,br⟩ := (fam.2.1 b).mp ((seq b).mpr ⟨m,mw,hb⟩)
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ en_graph_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    code := closedₛ set! (s n κ D f) ⟪⌜en_graph_m⌝ₚ(n, κ, D, f, s)⟫
     delta0 := deltaₛ en_graph_delta_l .. }
   let η : Env M 4 := ⟨fun r => [n,d,A,f].get r,fun _ => V⟩
   have sat s : φ.denote η s ↔ En_graph_d n d A f s := readₛ en_graph_sat_l Z.1 ..
   have av := map.inject.1.input_mem_of_pairMember aa
-  obtain_dep ⟨B,bv,read⟩ := ja_separation_l Z ob lv ev φ η
-    (Fin.cases (wv _ nw) (Fin.cases agree.index (Fin.cases av (Fin.cases fv (fun t => t.elim0)))))
+  obtain_dep ⟨B,bv,read⟩ := ja_separation_l Z ob lv ev φ η (by rowₛ [wv _ nw, agree.index, av, fv])
   have small : M.MemberSubset B E := fun t h => ((read t).mp h).1
   obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B bv
   have law : Eg_last_d n d A f E B := fun s se => (read s).trans ((and_iff_right se).trans (sat s))
@@ -97,10 +96,10 @@ theoremₛ eg_derived_family_l :
       Eg_trace_d ω d ζ V π F := by
   obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
   obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq π d
-  have low := ja_generated_source_l Z hw ob lv agree.index
-  have powers := agree.powers_l Z hw ob lv cx
-  exact ⟨S,F,seq,fam,(fam.measures_l Z map hw low dz seq).transfer_l powers,
-    (fam.compatible_l Z hw ob lv map dz).transfer_l Z powers,
-    fam.normal_l Z hw ob lv agree cx map dz seq,fam.trace_l Z seq V⟩
+  haveₛ low := ja_generated_source_l via [agree.index]
+  haveₛ powers := agree.powers_l via []
+  exact ⟨S,F,seq,fam,(fillₛ fam.measures_l via []).transfer_l powers,
+    (fillₛ fam.compatible_l via []).transfer_l Z powers,
+    (fillₛ fam.normal_l via []),fam.trace_l Z seq V⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

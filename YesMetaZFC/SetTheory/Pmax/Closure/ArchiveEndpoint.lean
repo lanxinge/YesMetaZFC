@@ -33,13 +33,13 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   obtain_dep ⟨fn,atoms⟩ := cl_archive_arrow_l kp cert.1 ic src last dst leg
   have hfn := fn0_function_l kp fn
-  let t : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
+  let t := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have closed : t.FreeClosed := rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
   let vs : Fin 3 → Term 9 := fun j => [.newest,.bound 1,.bound 7].get j
   let φ : BinarySchema 6 := {
     code := closedₛ[⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,⟨rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
       rr_rel_closed_l kpair_convention_l t closed _ _ _ rfl rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))⟩⟩⟩] .conj (.mem .newest (.bound 7)) (Formula.existsMem (.bound 2)
+        (by rowₛ)⟩⟩⟩] .conj (.mem .newest (.bound 7)) (Formula.existsMem (.bound 2)
       (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
         (rr_rel_m kpair_convention_l t (.bound 5) (.bound 6) vs))) }
   let ρ : Env M 6 := ⟨fun j => [D,e,W,R,f.val,C].get j,fun _ => D⟩
@@ -51,7 +51,7 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
         Rd_entry_d a (⟨y,((carrier y).mp hy).1⟩ : N.Domain) f := by
       let η : Env N 3 := ⟨fun i => [a,⟨y,((carrier y).mp hy).1⟩,f].get i,fun _ => a⟩
       exact (rr_rel_sat_l I ne t closed η (((ρ.push x).push y).push a.val) (.bound 5) (.bound 6) vs
-        rfl rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).trans
+        rfl rfl (by rowₛ)).trans
           (rd_entry0_sat_l kp.1 η (.bound 0) (.bound 1) (.bound 2))
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
@@ -68,7 +68,7 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
   case value =>
     intro x hx
     obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
-    obtain_dep ⟨b,hb,ab⟩ := fn.2.1 a ax
+    chaseₛ [fn] at a as ⟨b,hb,ab⟩
     have bc := (carrier b.val).mpr ⟨b.property,hb⟩
     refine ⟨b.val, bc, ⟨bc,a,ea,ab⟩, ?_⟩
     intro z hz
@@ -81,7 +81,7 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
     apply and_congr_right
     intro _
     refine ⟨?_,?_⟩
-    · chaseₛ
+    · balance via []
     · rintro ⟨hy,a,ax,ay⟩
       exact ⟨(carrier y).mpr ⟨hy,hfn.output_mem_of_pairMember ay⟩,a,ax,ay⟩
   refine ⟨g,gg,row,?_⟩
@@ -99,7 +99,7 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
   exact ⟨e₀.symm.trans (ab.1.trans e₁),rel.symm.trans ab.2⟩
 
 /-- 每个末行元素均由原表某个严格早期阶段的实际末腿取到。 -/
-noncomputable def Cl_terminal_cover_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
+noncomputable defₛ Cl_terminal_cover_d {W R} (ne : ∃ x, M.mem x W)
     (w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain) (e C : M.Domain) : Prop :=
     ∀ y, M.mem y C →
       ∃ i c X S f : (smdl_structure_l I (R := R) ne).Domain,
@@ -124,14 +124,14 @@ theoremₛ Cl_prefix_scope_d.terminal_cover_l .. {ne}
   obtain_dep ⟨i,hi,f,a,leg,ab⟩ := cert.1.2.2.2.2.2.read_l kp ha lim last
     ((co_member0_iff_l kp).mp dst).2.1 bX
   have ia := (cert.2.1 i).mpr (.inl hi)
-  obtain_dep ⟨c,cb,ic⟩ := cert.1.1.2.1.2.1 i ia
+  chaseₛ [cert.1.1.2.1] at i as ⟨c,cb,ic⟩
   obtain_dep ⟨X,_,S,_,src,_⟩ := cert.1.2.1 i ia c cb ic
   have f₀ := it_map0_iff_l.mpr leg
   obtain_dep ⟨d,A,T,cd,xa,st,tr,sm,read⟩ := scope.chart_read_l Z kp hi ic src
   have aX := (cl_archive_arrow_l kp cert.1 ic src last dst f₀).1.bound_l ab |>.1
   have xd := scope.initial.2 X.val (scope.iso.function.bound_l xa).1 a.val a.property aX
-  obtain_dep ⟨x,_,ax⟩ := scope.iso.function.2.1 a.val xd
-  obtain_dep ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier ic src f₀ xa
+  chaseₛ [scope.iso.function] at a.val as ⟨x,_,ax⟩
+  obtain_dep ⟨g,gg⟩ := fillₛ scope.terminal_leg_l via [ic, f₀, xa]
   exact_pack ⟨i,c,X,S,f,hi,ic,src,f₀,d,A,T,g,x,cd,xa,st,tr,sm,gg,
     (gg.read x y).mpr ⟨(read x).mpr ⟨a,aX,ax⟩,b.property,a,ax,ab⟩⟩
 
@@ -153,7 +153,7 @@ theoremₛ Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q} {ne}
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have az := cl_archive_comp_l kp cert.1 ic src jd mid last dst ij jt it ab bz
-  exact (left.read x z).mpr ⟨xA,zw,a,ax,az⟩
+  balance [left.read]
 
 /-- 任意两个旧代表能进入一个共同早期行。末行的相等与成员关系恰由该行中的两个像判定。 -/
 theoremₛ Cl_prefix_scope_d.terminal_join_l .. {ne}
@@ -183,21 +183,21 @@ theoremₛ Cl_prefix_scope_d.terminal_join_l .. {ne}
     · exact ⟨i,hi,.inl rfl,.inr h⟩
   have ka := (cert.2.1 k).mpr (.inl hk)
   have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-  obtain_dep ⟨cₖ,cb,kc⟩ := cert.1.1.2.1.2.1 k ka
+  chaseₛ [cert.1.1.2.1] at k as ⟨cₖ,cb,kc⟩
   obtain_dep ⟨Xₖ,_,Sₖ,_,sm,_⟩ := cert.1.2.1 k ka cₖ cb kc
   obtain ⟨g₀,ig⟩ := cl_archive_leg_l kp cert.1 ka ik
   obtain ⟨g₁,jg⟩ := cl_archive_leg_l kp cert.1 ka jk
   obtain_dep ⟨f,kf⟩ := cl_archive_leg_l kp cert.1 ta (.inr hk)
   obtain_dep ⟨_,E,_,_,xe,_,_,_,_⟩ := scope.chart_read_l Z kp hk kc sm
-  obtain_dep ⟨j₀,e₀,h₀,_⟩ := scope.arrow_read_l Z kp cert hi hk ic src kc sm ig xa xe
-  obtain_dep ⟨j₁,e₁,h₁,_⟩ := scope.arrow_read_l Z kp cert hj hk jd dst kc sm jg yb xe
-  obtain ⟨jₜ,term⟩ := scope.terminal_leg_l Z kp cert carrier kc sm kf xe
-  have xA := left.fn.input_mem_of_pairMember xu
-  have yY := right.fn.input_mem_of_pairMember yv
-  obtain_dep ⟨a,aE,xa₀⟩ := h₀.2.2 x xA
-  obtain_dep ⟨b,bE,yb₁⟩ := h₁.2.2 y yY
-  obtain_dep ⟨u',_,au'⟩ := term.fn.2.2 a aE
-  obtain_dep ⟨v',_,bv'⟩ := term.fn.2.2 b bE
+  obtain_dep ⟨j₀,e₀,h₀,_⟩ := fillₛ scope.arrow_read_l via [ig]
+  obtain_dep ⟨j₁,e₁,h₁,_⟩ := fillₛ scope.arrow_read_l via [jg]
+  obtain ⟨jₜ,term⟩ := fillₛ scope.terminal_leg_l via [kc]
+  chaseₛ [left.fn] as xA : M.mem x A
+  chaseₛ [right.fn] as yY : M.mem y Y
+  chaseₛ [h₀] at x as ⟨a,aE,xa₀⟩
+  chaseₛ [h₁] at y as ⟨b,bE,yb₁⟩
+  chaseₛ [term.fn] at a as ⟨u',_,au'⟩
+  chaseₛ [term.fn] at b as ⟨v',_,bv'⟩
   have xu' := scope.terminal_comp_l Z kp cert ic src kc sm ig it kf xa e₀ left term xa₀ au' xA
   have yv' := scope.terminal_comp_l Z kp cert jd dst kc sm jg jt kf yb e₁ right term yb₁ bv' yY
   have au := left.fn.1.2 x u' u xu' xu ▸ au'

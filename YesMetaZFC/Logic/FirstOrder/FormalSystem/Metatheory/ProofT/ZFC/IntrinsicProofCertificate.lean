@@ -20,7 +20,7 @@ noncomputable abbrev IntrinsicClosedProofCertificate :=
   ClosedProofCertificate intrinsic_zfc_axiom_presentation
 
 /-- 结构证书的实际可计算结论检查。 -/
-noncomputable def intrinsic_zfc_certificate_check
+noncomputable defₛ intrinsic_zfc_certificate_check
     (certificate : IntrinsicClosedProofCertificate) (formula : SetSentence) : Bool :=
   certificate.check formula
 
@@ -28,19 +28,19 @@ noncomputable def intrinsic_zfc_certificate_check
 theoremₛ intrinsic_zfc_certificate_check_sound
     {certificate} {formula}
     (hChecked : intrinsic_zfc_certificate_check certificate formula = true) :
-    Derives intrinsic_zfc_theory [] formula :=
+    ⊢ₘ[intrinsic_zfc_theory] formula :=
   ClosedProofCertificate.check_sound hChecked
 
 /-- 目标理论的每个普通闭推导均有检查成功的结构证书。 -/
 theoremₛ intrinsic_zfc_certificate_check_complete
-    {formula : SetSentence} (hFormula : Derives intrinsic_zfc_theory [] formula) :
+    {formula : SetSentence} (hFormula : ⊢ₘ[intrinsic_zfc_theory] formula) :
     ∃ certificate : IntrinsicClosedProofCertificate,
       intrinsic_zfc_certificate_check certificate formula = true :=
   ClosedProofCertificate.check_complete intrinsic_zfc_axiom_presentation hFormula
 
 /-- 更换公理行和推导证书格式不改变目标理论的可证闭句。 -/
-theoremₛ intrinsic_zfc_derives_iff_certificate (formula : SetSentence) :
-    Derives intrinsic_zfc_theory [] formula ↔
+theoremₛ intrinsic_zfc_derives_iff_certificate (formula) :
+    ⊢ₘ[intrinsic_zfc_theory] formula ↔
       ∃ certificate : IntrinsicClosedProofCertificate,
         intrinsic_zfc_certificate_check certificate formula = true := by
   constructor

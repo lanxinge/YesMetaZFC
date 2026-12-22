@@ -83,7 +83,7 @@ theoremₛ ja_real_least_l (z) ..
     code := closedₛ[ja_real_search_closed_l φ v _ _ _ (fun _ => rfl) rfl rfl rfl] ja_real_search_m φ v (.bound 1) (.bound 2) .newest }
   let P q := ∃ b, M.mem b B ∧ ∃ x, Ja_real_value_d I ω B b q x ∧ φ.denote ρ x
   have read q : ψ.denote τ q ↔ P q := readₛ ja_real_search_sat_l I z.1 (τ.push q) φ v (.bound 1) (.bound 2) .newest
-  obtain_dep ⟨x,hx⟩ := yes
+  obtainₛ x from yes
   obtain_dep ⟨b,q,hb,oq,val⟩ := ja_real_value_total_l z space (cover x)
   obtain_dep ⟨q₀,oq₀,hit,min⟩ := ZF.ordinal_min_l z ψ τ oq ((read q).mpr ⟨b,hb,x,val,hx⟩)
   obtain_dep ⟨b₀,hb₀,x₀,val₀,hx₀⟩ := (read q₀).mp hit

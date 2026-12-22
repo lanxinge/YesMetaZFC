@@ -33,7 +33,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   -- 依次读取背景、泛型扩张与派生模型，避免一次展开整条依赖见证列。
   obtain_dep ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,_,no,
     β,height,_,c,X,R,model,theory,trans,_,high,h⟩ :=
-    wd_counterexample_height_l hZFC proper bad
+    (fillₛ wd_counterexample_height_l via [])
   obtain_dep ⟨w,A,Q,U,σ,a,μ,ew,ea,fa,product,name,H₀,generic,same,h⟩ := h
   obtain_dep ⟨g, k, ground, Z, S, value, tc, w', b, s, T, a', ww, bb, ss, aa, seed, finite', ha, determined⟩ := h
   let N := smdl_structure_l I (R := R) model.1.2.1
@@ -66,7 +66,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
     rw [fw] at hu'
     exact fw.symm ▸ hw.transitive (ZF.modelsKP hZF) (f u) hu' (f v) ((image_member_l f fi ff).mpr hv)
   have nonempty : ∃ t, E.mem t Z := ⟨a'.val,bb ▸ ha⟩
-  have seedImage := real_tc_image_l (ZF.modelsKP hE) hZF.1 f fi ff wt functions nonempty tc
+  haveₛ seedImage := real_tc_image_l via [ZF.modelsKP hE, hZF.1, fi, tc]
   rw [realSet] at seedImage
   have seedEq : f S = y 1 := tc_unique_l hZF.1 seedImage seed₀
   let e : D.Domain → M.Domain := fun t => f t.val
@@ -93,7 +93,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
     let t : D.Domain := ⟨k u,la_ordinal_l S (ZF.models_kpi_l hE) tc.1 ou⟩
     let η : Env D 1 := ⟨fun _ => t,fun _ => t⟩
     have ot : D.IsOrdinal t := (KP.ord0_sat_l (ZF.modelsKP hD) η .newest).mp
-      ((la_model_delta_l S (ZF.models_kpi_l hE) tc.1 (KP.ord0_delta_l .newest) η).mpr
+      ((fillₛ la_model_delta_l .. tc.1 (KP.ord0_delta_l .newest) η).mpr
         ((KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l (M := D) (N := E) Subtype.val η) .newest).mpr ou))
     exact ⟨t,ot,fu⟩
   obtain_dep ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩, _, _⟩ := data.check

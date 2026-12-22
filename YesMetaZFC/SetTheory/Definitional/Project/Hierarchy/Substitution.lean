@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.Definitional.Project
 namespace Formula.IsDelta0
 
 /-- 项替换保持有界公式；它只改变变量，不引入新的量词。 -/
-theorem bind_l {n m} {φ : Formula 1 n} (h : φ.IsDelta0) (e : Fin n → Term m) :
+theoremₛ bind_l {n m} {φ : Formula 1 n} (h : φ.IsDelta0) (e : Fin n → Term m) :
     Formula.IsDelta0 (φ.bind e) := by
   induction h generalizing m with
   | falsum => exact .falsum
@@ -28,7 +28,7 @@ theorem bind_l {n m} {φ : Formula 1 n} (h : φ.IsDelta0) (e : Fin n → Term m)
       simpa only [Formula.existsMem, Definitional.Formula.bind, ht] using!
         (IsDelta0.existsMem (t.bind e) (ih (Term.liftSubstitution e)))
 
-theorem rename_l {n m} {φ : Formula 1 n} (h : φ.IsDelta0) (e : Fin n → Fin m) :
+theoremₛ rename_l {n m} {φ} (h) (e : Fin n → Fin m) :
     Formula.IsDelta0 (φ.rename e) := h.bind_l (fun i => .bound (e i))
 
 end Formula.IsDelta0

@@ -20,16 +20,16 @@ noncomputable def sourceVariable_m : {parameters : SetContext} → {s : _root_.Y
   | .set :: _, _, .here => .here
   | _ :: _, _, .there v => .there (sourceVariable_m v)
 
-noncomputable def embed_m {parameters : SetContext} (φ : OpenFormula ℒ (pureContext_m parameters)) :
+noncomputable defₛ embed_m {parameters} (φ : OpenFormula ℒ (pureContext_m parameters)) :
     SetOpenFormula parameters :=
   formula PureSentenceTransfer.inclusion_m (fun {s} (v : Variable [] s) => nomatch v)
     (fun v => .fvar (sourceVariable_m v)) φ
 
-noncomputable def translate_m {parameters : SetContext} (φ : SetOpenFormula parameters) :
+noncomputable defₛ translate_m {parameters} (φ : SetOpenFormula parameters) :
     OpenFormula ℒ (pureContext_m parameters) :=
   openFormula PureCompletedStage.interpretation φ
 
-noncomputable def sourceEnv_m {ℳ : Structure.{0,0,0,x} ℒ}
+noncomputable defₛ sourceEnv_m {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) {parameters : SetContext}
     (env : Env ℳ [] (pureContext_m parameters)) :
     Env (PureCompletedStage.expansion hℳ).model [] parameters :=
@@ -37,14 +37,14 @@ noncomputable def sourceEnv_m {ℳ : Structure.{0,0,0,x} ℒ}
     (fun {s} (v : Variable [] s) => nomatch v)
     (fun v => .fvar (mapVariable PureCompletedStage.interpretation v))
 
-noncomputable def reductEnv_m {𝒩 : Structure.{0,0,0,x} signature} {parameters : SetContext}
+noncomputable defₛ reductEnv_m {𝒩 : Structure.{0,0,0,x} signature} {parameters : SetContext}
     (env : Env 𝒩 [] parameters) : Env (PureProjectEmbedding.reduct 𝒩) [] (pureContext_m parameters) :=
   sourceEnv (PureSentenceTransfer.reductExpansion_m 𝒩) env
     (fun {s} (v : Variable [] s) => nomatch v) (fun v => .fvar (sourceVariable_m v))
 
-theoremₛ translate_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) {parameters : SetContext}
-    (env : Env ℳ [] (pureContext_m parameters)) (φ : SetOpenFormula parameters) :
+theoremₛ translate_satisfies_m {ℳ}
+    (hℳ) {parameters}
+    (env φ) :
     (translate_m φ).satisfies env ↔ φ.satisfies (sourceEnv_m hℳ env) := by
   unfold translate_m openFormula sourceEnv_m
   refine Iff.trans ?_ (formula_correct (PureCompletedStage.expansion hℳ) (PureCompletedStage.realizes hℳ) env
@@ -55,20 +55,20 @@ theoremₛ translate_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ}
   funext s v
   cases v
 
-theoremₛ embed_satisfies_m (𝒩 : Structure.{0,0,0,x} signature) {parameters : SetContext}
-    (env : Env 𝒩 [] parameters) (φ : OpenFormula ℒ (pureContext_m parameters)) :
+theoremₛ embed_satisfies_m (𝒩 : Structure.{0,0,0,x} signature) {parameters}
+    (env φ) :
     (embed_m φ).satisfies env ↔ φ.satisfies (reductEnv_m env) := by
   balance [formula_correct, PureSentenceTransfer.reduct_realizes_m]
 
 theoremₛ translate_derives_m {parameters : SetContext} {φ : SetOpenFormula parameters}
-    (h : Derives intrinsic_zfc_theory [] φ) : Derives PureModel.theory [] (translate_m φ) := by
+    (h : ⊢ₘ[intrinsic_zfc_theory] φ) : ⊢ₘ[PureModel.theory] (translate_m φ) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.target
   intro ℳ hℳ env
   exact (translate_satisfies_m hℳ env φ).mpr
     (h.sound (PureZFCModels.models hℳ) (sourceEnv_m hℳ env) (by intro ψ hψ; cases hψ))
 
 theoremₛ embed_derives_m {parameters : SetContext} {φ : OpenFormula ℒ (pureContext_m parameters)}
-    (h : Derives PureModel.theory [] φ) : Derives intrinsic_zfc_theory [] (embed_m φ) := by
+    (h : ⊢ₘ[PureModel.theory] φ) : ⊢ₘ[intrinsic_zfc_theory] (embed_m φ) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.source
   intro 𝒩 h𝒩 env
   exact (embed_satisfies_m 𝒩 env φ).mpr
@@ -135,14 +135,14 @@ theoremₛ sourceEnv_push_m ..
 
 theoremₛ translate_embed_m ..
     (φ) :
-    Derives PureModel.theory [] (.iff (translate_m (embed_m φ)) φ) := by
+    ⊢ₘ[PureModel.theory] (.iff (translate_m (embed_m φ)) φ) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.target
   intro ℳ hℳ env
   exact (translate_satisfies_m hℳ env (embed_m φ)).trans (embed_canonical_m hℳ env φ)
 
 theoremₛ derives_iff_m ..
     (φ) :
-    Derives intrinsic_zfc_theory [] (embed_m φ) ↔ Derives PureModel.theory [] φ :=
+    ⊢ₘ[intrinsic_zfc_theory] (embed_m φ) ↔ ⊢ₘ[PureModel.theory] φ :=
   ⟨fun h => Derives.iff_elim_left (translate_embed_m φ) (translate_derives_m h), embed_derives_m⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureOpenTransfer

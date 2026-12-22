@@ -48,7 +48,7 @@ include s
 
 theoremₛ inject_l : M.IsSetInjectionFromTo I j X Y := by
   obtain_dep ⟨_, _, _, _, _, _, m⟩ := s.graph
-  exact m.inject
+  chaseₛ
 
 theoremₛ closed_l : Rd_closed_d X := by
   obtain_dep ⟨_, oa, lx⟩ := s.level
@@ -106,7 +106,7 @@ theoremₛ inter_l .. {P Q}
     Dj_at_seed_d j ξ (fun i => P i ∧ Q i) := by
   obtain_dep ⟨U, V, uv, xv, left⟩ := p
   obtain_dep ⟨W, T, wt, xt, right⟩ := q
-  let φ : Delta0UnarySchema 1 := { code := closedₛ .mem .newest (.bound 1), delta0 := deltaₛ .mem .. }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem .. }
   obtain_dep ⟨L, R, lr, src, dst⟩ := s.separate_l Z uv φ ⟨fun _ => W, fun _ => W⟩
     ⟨fun _ => T, fun _ => T⟩ (fun _ => wt)
   refine ⟨L, R, lr, (dst ξ).mpr ⟨xv, ?_⟩, ?_⟩
@@ -117,15 +117,15 @@ theoremₛ inter_l .. {P Q}
 
 theoremₛ witness_l .. (p) : ∃ i, P i := by
   obtain_dep ⟨U, V, uv, xv, all⟩ := p
-  let φ : Formula 1 1 := Formula.existsMem .newest .truth
+  let φ := class! ⟪x | ∃ y ∈ x, ⊤⟫
   let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have read x : Formula.satisfies (ρ x) φ ↔ ∃ i, M.mem i x := by
     simp only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_truth_iff, and_true]
     rfl
-  have abs := s.delta (p := φ) (.existsMem _ .truth) (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+  have abs := s.delta (p := φ) (.existsMem _ .truth) (by closedₛ)
     (ρ U) (ρ V) (fun _ => uv)
   obtain_dep ⟨i, iu⟩ := (read U).mp (abs.mpr ((read V).mpr ⟨ξ, xv⟩))
-  exact ⟨i, all i iu⟩
+  balance via []
 
 end Dj_frame_d
 

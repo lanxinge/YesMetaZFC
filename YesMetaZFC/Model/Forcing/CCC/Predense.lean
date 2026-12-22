@@ -25,10 +25,8 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨κ, F, hκ, hF, honto⟩ := ZFC.ordinal_enum_l hZFC I A
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
-  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
-    (.conj (below_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest)
-      (Formula.forallMem (.bound 2) (.forallE (.imp (entry_m (.bound 1) .newest (.bound 5))
-        (.neg (cmp_m (.bound 8) (.bound 7) (.bound 6) (.bound 3) .newest))))))) }
+  let φ : BinarySchema 4 := { code := closedₛ set! (y x F z R B) ⟪∃ r, ⌜entry_m⌝ₚ(x, r, F) ∧
+    ⌜below_m⌝ₚ(B, R, z, y, r) ∧ ∀ s ∈ x, ∀ t, ⌜entry_m⌝ₚ(s, t, F) → ¬ ⌜cmp_m⌝ₚ(B, R, z, y, t)⟫ }
   have hφ i r : φ.denote ρ i r ↔ ∃ p, Entry_d M i p F ∧ Below_d M B R z r p ∧
       ∀ j, M.mem j i → ∀ q, Entry_d M j q F → ¬ Cmp_d M B R z r q := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -40,7 +38,7 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
     simpa only [schema_eval, Formula.satisfies_exists_iff, schema_eval] using hJ' i
   obtain_dep ⟨G, hG, hg⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := J) (Y := B) (by
     intro i hi
-    obtain_dep ⟨r, hr⟩ := ((hJ i).mp hi).2
+    obtainₛ r from ((hJ i).mp hi).2
     exact ⟨r, ((hφ i r).mp hr).choose_spec.2.1.1, hr⟩)
   have spec {i r} (hr : Entry_d M i r G) := (hφ i r).mp (hg i r hr)
   have unique {i j r s} (hir : Entry_d M i r G) (hjs : Entry_d M j s G)
@@ -56,38 +54,38 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
         O.trans t r p htr.1 hrp.1 (hA p (hF.output_mem_of_pairMember hip)).1 htr.2.2 hrp.2.2⟩)
     · exact False.elim (hi j hji q hjq ⟨t, htr,
         O.trans t s q htr.1 hsq.1 (hA q (hF.output_mem_of_pairMember hjq)).1 hts hsq.2.2⟩)
-  obtainₛ X, hX := ⟪ranₛ(G)⟫
+  letₛ X := ⟪ranₛ(G)⟫
   have hGX : M.IsSetInjectionFromTo I G J X := by
     refine ⟨⟨hG.1, hG.2.1, fun i hi => ?_⟩, fun i j r hi hj => ?_⟩
-    · obtain_dep ⟨r, _, hr⟩ := hG.2.2 i hi
+    · chaseₛ [hG] at i as ⟨r, _, hr⟩
       exact ⟨r, (hX r).mpr ⟨i, hr⟩, hr⟩
     · obtain_dep ⟨_, _, hr, _⟩ := spec hi
       exact unique hi hj ⟨r, below_refl_l O hr.1 hr.2.1, O.refl r hr.1⟩
   have hanti : Antichain_d M B R z X := by
     refine ⟨fun r hr => ?_, fun r s hr hs hrs => ?_⟩
-    · obtain_dep ⟨i, hi⟩ := (hX r).mp hr
+    · obtainₛ i from (hX r).mp hr
       balance via [spec]
-    · obtain_dep ⟨i, hi⟩ := (hX r).mp hr
-      obtain_dep ⟨j, hj⟩ := (hX s).mp hs
+    · obtainₛ i from (hX r).mp hr
+      obtainₛ j from (hX s).mp hs
       exact hG.1.2 i r s hi (unique hi hj hrs ▸ hj)
   obtain ⟨g, hgω⟩ := hc X hanti
-  have hJω := ZF.exists_compositionInjection hZF I hGX hgω
-  obtainₛ K, hK := ⟪F ↾ J⟫ using I
+  haveₛ hJω := ZF.exists_compositionInjection via [hGX]
+  letₛ K := ⟪F ↾ J⟫ using I
   have hKF : M.IsSetFunction I K ∧ (∀ i, M.mem i J ↔ ∃ p, M.PairMember I i p K) := ⟨⟨hK.1, fun i p q hp hq =>
     hF.1.2 i p q ((hK.2 i p).mp hp).2 ((hK.2 i q).mp hq).2⟩, fun i => by
     chaseₛ [hF.2, hK]⟩
-  obtainₛ D, hD := ⟪ranₛ(K)⟫ using I via hKF.1, hKF.2
+  letₛ D := ⟪ranₛ(K)⟫ using I via hKF.1, hKF.2
   have hKD : M.IsSetFunctionFromTo I K J D := ⟨hKF.1, hKF.2, fun i hi => by
-    obtain_dep ⟨p, hp⟩ := (hKF.2 i).mp hi
+    obtainₛ p from (hKF.2 i).mp hi
     exact ⟨p, (hD p).mpr ⟨i, hp⟩, hp⟩⟩
   obtain ⟨g, hg⟩ := ZFC.surjection_bound_l I hZFC hKD (fun p hp => by
-    obtain_dep ⟨i, hi⟩ := (hD p).mp hp
-    exact ⟨i, ((hK.2 i p).mp hi).1, hi⟩)
-  obtain_dep ⟨f, hf⟩ := hJω
+    obtainₛ i from (hD p).mp hp
+    balance [hK.2])
+  obtainₛ f from hJω
   refine ⟨D, fun p hp => (hD p).mp hp |>.elim fun i hi =>
     hF.output_mem_of_pairMember ((hK.2 i p).mp hi).2,
     ZF.exists_compositionInjection hZF I hg hf, fun p hp hpa => ?_⟩
-  obtainₛ T, hT := ⟪i ∈ κ | ∃ q, entry_sat_l(i, q, F) ∧ Cmp_d(B, R, z, p, q)⟫
+  letₛ T := ⟪i ∈ κ | ∃ q, entry_sat_l(i, q, F) ∧ Cmp_d(B, R, z, p, q)⟫
   obtain_dep ⟨a, ha, hpa⟩ := hpa
   obtain_dep ⟨i, hi, hia⟩ := honto a ha
   have hiT := (hT i).mpr ⟨hi, a, hia, hpa⟩
@@ -115,32 +113,32 @@ theoremₛ ccc_family_l (O hZFC) {ω A K}
     ∀ q, M.mem q A → ∃ p a b, M.mem p J ∧ Entry_d M q a K ∧ Entry_d M p b K ∧ Cmp_d M B R z a b := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ X, hX := ⟪ranₛ(K)⟫
+  letₛ X := ⟪ranₛ(K)⟫
   obtain_dep ⟨D, hdX, hdω, hcover⟩ := ccc_predense_l O hZFC hc (fun a ha => by
-    obtain_dep ⟨p, hp⟩ := (hX a).mp ha
-    exact ⟨hK.output_mem_of_pairMember hp, hz p a hp⟩)
+    obtainₛ p from (hX a).mp ha
+    exact ⟨by chaseₛ, hz p a hp⟩)
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (x t F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   have hφ a p : φ.denote ρ a p ↔ Entry_d M p a K := readₛ entry_sat_l M hZF.1 _ _ _ _
   obtain_dep ⟨G, hG, hg⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := A) (by
     intro a ha
-    obtain_dep ⟨p, hp⟩ := (hX a).mp (hdX a ha)
-    exact ⟨p, hK.input_mem_of_pairMember hp, (hφ a p).mpr hp⟩)
-  obtainₛ J, hJ := ⟪ranₛ(G)⟫
+    obtainₛ p from (hX a).mp (hdX a ha)
+    exact ⟨p, by chaseₛ, (hφ a p).mpr hp⟩)
+  letₛ J := ⟪ranₛ(G)⟫
   have hGJ : M.IsSetFunctionFromTo I G D J := ⟨hG.1, hG.2.1, fun a ha => by
-    obtain_dep ⟨p, _, hp⟩ := hG.2.2 a ha
+    chaseₛ [hG] at a as ⟨p, _, hp⟩
     exact ⟨p, (hJ p).mpr ⟨a, hp⟩, hp⟩⟩
-  obtain ⟨f, hf⟩ := ZFC.surjection_bound_l I hZFC hGJ (fun p hp => by
-    obtain_dep ⟨a, ha⟩ := (hJ p).mp hp
-    exact ⟨a, hG.input_mem_of_pairMember ha, ha⟩)
+  obtainₛ f from ZFC.surjection_bound_l I hZFC hGJ (fun p hp => by
+    obtainₛ a from (hJ p).mp hp
+    chaseₛ)
   obtain ⟨g, hgω⟩ := hdω
-  refine ⟨J, fun p hp => (hJ p).mp hp |>.elim fun a ha => hG.output_mem_of_pairMember ha,
+  refine ⟨J, fun p hp => (hJ p).mp hp |>.elim fun a ha => by chaseₛ,
     ZF.exists_compositionInjection hZF I hf hgω, fun q hq => ?_⟩
-  obtain_dep ⟨a, _, hqa⟩ := hK.2.2 q hq
-  have haB := hK.output_mem_of_pairMember hqa
+  chaseₛ [hK] at q as ⟨a, _, hqa⟩
+  chaseₛ as haB : M.mem a B
   obtain_dep ⟨b, hbD, hab⟩ := hcover a haB ⟨a, (hX a).mpr ⟨q, hqa⟩,
     a, by balance [below_refl_l, hz] , O.refl a haB⟩
-  obtain_dep ⟨p, _, hbp⟩ := hG.2.2 b hbD
+  chaseₛ [hG] at b as ⟨p, _, hbp⟩
   exact_pack ⟨p, a, b, (hJ p).mpr ⟨b, hbp⟩, hqa, (hφ b p).mp (hg b p hbp), hab⟩
 
 end YesMetaZFC.Model.Forcing.Internal

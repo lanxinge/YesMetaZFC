@@ -36,7 +36,7 @@ theoremₛ It_ultra_d.high_cut_return_l
   have fam := family.transfer_l agree
   have nt := low.transitive_l Z mn.1
   obtain_dep ⟨_,_,b,R₁,k₁,N₁,c₁,S₁,i₁,small,ms,kU,ki,nU,level,reg,mm,old,lower,_⟩ :=
-    it_ultra_rank_l hZFC high fam (coherent.transfer_l Z agree) mp mu up xP rank regular source.cardinal_mem hκ
+    (fillₛ it_ultra_rank_l via [coherent.transfer_l Z agree, source.cardinal_mem])
   obtain_dep ⟨eq,er⟩ := smem_unique_l I Z.1 ms mx
   subst b R₁
   obtain_dep ⟨eq,ed,ei⟩ := it_ultra_unique_l Z source family mx mm mn old low
@@ -48,27 +48,27 @@ theoremₛ It_ultra_d.high_cut_return_l
     obtain_dep ⟨ex,er⟩ := smdl_unique_l I mx₀.1 mx.1
     obtain_dep ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
     subst X₀ R₀ N₀ S₀
-    have hx := ret.1.1.input_mem_of_pairMember xy
+    chaseₛ as hx : M.mem x N
     obtain_dep ⟨H,hH,Hx⟩ := bj.2 x hx
     obtain_dep ⟨n,a,D,f,hn,haJ,ha,hD,hf,fn,rep⟩ := ep_repr_surjective_l Z family system limit hH
     have ei : Ei_d ω L a := (system.indices a).mp haJ
-    obtain_dep ⟨f₀,fN,ff⟩ := jj.1.1.2.2 f hf
+    chaseₛ [jj.1] at f as ⟨f₀,fN,ff⟩
     have fixed := (ep_seed_collapse_l Z source hκ.transitive hL.transitive family coherent atoms normal
       system limit wc (fn0_of_function_l (ZF.modelsKP Z) bj.1.1)).2
     have ax := ep_value_apply_l hZFC source family coherent system limit model nt mn eg fixed const compose ff
       ⟨H,rep,Hx⟩
     have aN := (rd_entry_transitive_l nt fN ax).1
-    obtain_dep ⟨a',_,aa⟩ := ret.1.1.2.2 a aN
-    obtain_dep ⟨f',_,fv⟩ := ret.1.1.2.2 f₀ fN
+    chaseₛ [ret.1] at a as ⟨a',_,aa⟩
+    chaseₛ [ret.1] at f₀ as ⟨f',_,fv⟩
     have entry := (ret.entry_l Z source.omega nt vt mn mv aa xy fv).mp ax
     have fσ := ((cut.2 f f').mp ((comp.2 f f').mpr ⟨f₀,ff,fv⟩)).2
-    have ff' : Rd_entry_d f₀ f' τ := by chaseₛ
-    obtain_dep ⟨y',_,yy⟩ := tau.1.1.2.2 x (ut N nU x hx)
+    chaseₛ as ff' : Rd_entry_d f₀ f' τ
+    chaseₛ [tau.1, (ut N nU x hx)] at x as ⟨y',_,yy⟩
     have entry' := (tau.entry_l Z source.omega ut yt mu my (seeds a a' ei aa) yy ff').mp ax
     obtain_dep ⟨_,B,bP,fb⟩ := high.function_l Z (high.transitive X xP f hf)
       (fn.mono_target_l (high.transitive X xP))
-    obtain_dep ⟨B',_,bb⟩ := map.1.1.2.2 B bP
-    obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D (high.space_mem_l Z hn hD)
+    chaseₛ [map.1] at B as ⟨B',_,bb⟩
+    chaseₛ [map.1, (high.space_mem_l Z hn hD)] at D as ⟨D',_,dd⟩
     have fn' := (map.function_l Z source.omega high.transitive yt mp my dd bb fσ).mp fb
     have eq := (fn0_function_l (ZF.modelsKP Z) fn').1.2 a' y' y entry' entry
     exact eq ▸ yy
@@ -101,8 +101,8 @@ theoremₛ It_ultra_d.measured_return_l
   obtain_dep ⟨l,U,S₀,i,τ,K,mu,ut,ultra,back,square,ki,nU,vr,rg,small,restriction,image⟩ :=
     fillₛ low.high_cut_return_l via [hZFC, xP, rank, hk, rk, my, yt, map, mv, vt, ret, comp, cut]
   have hi := ultra.elementary_l Z mp.1 mu.1
-  obtain_dep ⟨V,vU,ui⟩ := hi.1.1.2.2 u.val u.property
-  let k₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨K,hi.1.1.output_mem_of_pairMember ki⟩
+  chaseₛ [hi.1] at u.val as ⟨V,vU,ui⟩
+  let k₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨K,by chaseₛ⟩
   let u₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨V,vU⟩
   obtain_dep ⟨a,ka,ak⟩ := (square.2 _ _).mp kk
   obtain_dep ⟨b,ub,bu⟩ := (square.2 _ _).mp uu

@@ -58,23 +58,23 @@ theoremₛ co_family_template_delta_l (e : M.Domain → E.Domain) (ei : Function
         Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e S') x := by
     obtain_dep ⟨w,raw⟩ := kq_raw_decode_l ZE dg fx n
     have wB i := (ba.2 (w i)).mpr (fn0_function_l KE (raw.real_l.2 i))
-    have comp := kq_value_complement_l ZE ba w wB pe
+    haveₛ comp := kq_value_complement_l via []
     rcases Classical.em (Kq_value_d J (e ω) (e d.Q) (e d.F) (e S) w) with hn | hn
-    · exact .inr ((vs E ZE e ei ef ba w x raw).mpr hn)
-    · exact .inl ((vt E ZE e ei ef ba w x raw).mpr (comp.mpr hn))
+    · exact .inr ((fillₛ vs via []).mpr hn)
+    · exact .inl ((fillₛ vt via []).mpr (comp.mpr hn))
   have coverU x (fx : Fn0_d (e ω) (e ω) x) :
       Tp_projection_d J (e ω) (e ω) (e P) (e F) (e U) x ∨
         Tp_projection_d J (e ω) (e ω) (e Q) (e G) (e V) x := by
     obtain_dep ⟨w,raw⟩ := kq_raw_decode_l ZE dg fx n
     rcases Classical.em (Formula.satisfies (⟨w,fun _ => free⟩ : Env E n) φ) with h | h
-    · exact .inl ((u E ZE e ei ef ba.1 w x raw free).mpr h)
-    · exact .inr ((v' E ZE e ei ef ba.1 w x raw free).mpr ((Formula.satisfies_neg_iff ..).mpr h))
+    · exact .inl ((fillₛ u via [ba.1, free]).mpr h)
+    · exact .inr ((fillₛ v' via [ba.1, free]).mpr ((Formula.satisfies_neg_iff ..).mpr h))
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw ba.1 (ZFC.dc_l I CM hw)
     d.pair d.pair pr qr d.words d.words sp sq ht hs ut vt'
     (fun x fx => (kq_raw_decode_l Z d.n_pair fx n).elim fun w raw => from_g raw)
     groundT groundU coverT coverU
   intro v vC
   obtain_dep ⟨x,raw⟩ := kq_raw_encode_l ZE dg v (fun i => fn0_of_function_l KE ((ba.2 _).mp (vC i)))
-  exact (vt E ZE e ei ef ba v x raw).symm.trans ((agree x).trans (u E ZE e ei ef ba.1 v x raw free))
+  exact (fillₛ vt via []).symm.trans ((agree x).trans (fillₛ u via [ba.1, free]))
 
 end YesMetaZFC.SetTheory.Pmax

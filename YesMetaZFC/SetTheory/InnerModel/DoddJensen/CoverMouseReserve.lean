@@ -47,10 +47,10 @@ theoremₛ Dj_mouse_at_d.unique_l {e Y V} (p : Dj_mouse_at_d k s n d X U)
   obtain_dep ⟨_,_,_,code,run⟩ := p
   obtain_dep ⟨_,_,_,code',run'⟩ := q
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l code code'
-  exact run.unique_l Z run'
+  balance [run.unique_l]
 
 theoremₛ Dj_mouse_at_d.stage_l (mouse : Dj_mouse_code_d k ω s)
-    (p : Dj_mouse_at_d k s n d X U) : Dj_iterable_d k d X U ∧ M.MemberSubset U X := by
+    (p) : Dj_iterable_d k d X U ∧ M.MemberSubset U X := by
   obtain_dep ⟨_,_,_,code,m⟩ := mouse
   obtain_dep ⟨_,_,_,tag,run⟩ := p
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l tag code
@@ -73,7 +73,7 @@ theoremₛ dj_mouse_reserve_l (hw : M.IsOmega ω) (τ T ν B j : M.Domain) :
 
 end
 
-theoremₛ Dj_mouse_reserve_d.inside_l {l : M.Models KP} {W} (tr : M.TransitiveSet W)
+theoremₛ Dj_mouse_reserve_d.inside_l {l} {W} (tr : M.TransitiveSet W)
     (pw : M.MemberSubset P W) (inv : Lr_inverse_d l P B j)
     (res : Dj_mouse_reserve_d l ω τ T ν B j O) : M.MemberSubset O W := by
   intro y yo
@@ -106,7 +106,7 @@ theoremₛ Dj_critical_line_d.unique_l {f g} (a : Dj_critical_line_d k ω τ T j
   obtain_dep ⟨y,_,v,_,val,yv,iv⟩ := read' i iw
   have run := (dj_history0_iff_l k).mp h
   obtain rfl := run.index_function.2 _ _ _ ix ((run.index_value_iff_l Z step.predecessor_mem).mp val)
-  exact ⟨v,inj.1.1.2 _ _ _ xu yv ▸ iu,iv⟩
+  chaseₛ
 
 /-- 预留时可以改变迭代长度。首只短鼠及给定位置的迭代根均不变。 -/
 theoremₛ Dj_mouse_reserve_d.replay_l {i b Y V L r w F}

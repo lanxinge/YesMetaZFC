@@ -28,7 +28,7 @@ theoremₛ transform_term_positive (h𝒩)
   (horn_term_transfer h𝒩 env values hv ObjectSyntaxTransform.rules root hr).mpr
     (transform_positive h𝒩 hr.1 ((horn_satisfies env ObjectSyntaxTransform.rules root).mp hg))
 
-theoremₛ transform_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ transform_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectSyntaxTransform.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

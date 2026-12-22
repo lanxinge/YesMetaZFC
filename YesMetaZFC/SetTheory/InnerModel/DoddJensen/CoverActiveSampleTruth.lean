@@ -24,7 +24,7 @@ theoremₛ Dj_val_m.observe_l {R a N Ξ} {t : Dj_collapse_m k R η B a W N j Ξ}
   let f : Fin 4 → M.Domain := Fin.cases z.fn (Fin.cases x.fn (Fin.cases w.fn (fun _ => y.fn)))
   let e (l a b c : M.Domain) : Fin 4 → M.Domain := Fin.cases l (Fin.cases a (Fin.cases b (fun _ => c)))
   let ρ : Env M 4 := ⟨e z.val x.val w.val y.val,fun _ => z.val⟩
-  have hc : φ.FreeClosed := by cases ret <;> simp -implicitDefEqProofs [φ,dj_observe_m,Definitional.Formula.FreeClosed]
+  have hc : φ.FreeClosed := by cases ret <;> closedₛ [φ, dj_observe_m]
   have test := t.delta_l Z s (dj_observe_delta_l ..) hc f
     (Fin.cases z.member (Fin.cases x.member (Fin.cases w.member (fun _ => y.member)))) ρ
     (Fin.cases z.out (Fin.cases x.out (Fin.cases w.out (fun _ => y.out))))
@@ -68,8 +68,8 @@ theoremₛ Dj_regular_lift_d.sample_tracks_l (mf : Rd_entry_d m F P) (mn : M.mem
   obtain_dep ⟨c,_,ic⟩ := y.row_l iv
   obtain_dep ⟨p,pw,ip⟩ := q.row_l iv
   have old := all i a ia z zh b c ⟨p,pw,pair _ _ _ ip ia (con i iv),run i iv p b ip ib⟩ (call _ _ ia ic)
-  have obs := val z a b c (con i iv) ia ib ic old
-  obtain_dep ⟨v,_,xv⟩ := gn.2.1 x.val x.inside_l
+  haveₛ obs := val .. (con i iv) ia ib ic old
+  chaseₛ [gn, x.inside_l] at x.val as ⟨v,_,xv⟩
   have final := read z zd w.val v ⟨q.val,q.inside_l,tag,qw⟩ xv
   exact final.unique_l Z.1 obs ▸ xv
 

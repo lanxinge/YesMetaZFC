@@ -30,7 +30,7 @@ theoremₛ cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.
   obtain_dep ⟨hE, b, hb, e, hi, he, hv, hωE, hpres, A, H, hA, hH, _⟩ := h
   let hEZF := ZFC.models_zf_l hE
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hEZF))
-  obtainₛ f, hf := ⟪idₛ(ω)⟫ using I
+  letₛ f := ⟪idₛ(ω)⟫ using I
   have hωκ := (hκ.2 ω (hω.isOrdinal (ZF.modelsKP hZF))).mpr ⟨f, hf.1⟩
   have hκInf : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.isCardinal hZF I, ZF.exists_inclusionInjection hZF I (hκ.1.transitive ω hωκ)⟩
@@ -42,7 +42,7 @@ theoremₛ cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.
   have hκω : ¬ E.CardinalLessOrEqual J (e κ) (e ω) := fun h =>
     hκE.1.2 (e ω) ((image_member_l e hi he).mpr hωκ)
       (ZF.equinumerous_of_cardinalLessOrEqual hEZF J hκE.2 h)
-  have hκH := ZF.hartogs_bound_l J hEZF hκE.1.1 hsmall hκω
+  haveₛ hκH := ZF.hartogs_bound_l via [hκE.1.1, hκω]
   have hn : ¬ CH_d J := ZF.not_ch_l J hEZF hωE hA hκH ⟨H, hH⟩ (fun h =>
     hν (ccc_cardinal_reflect_l O hZFC hU hω hc hκInf hb e hi he hv h))
   refine ⟨hE.1, fun s hs => ?_⟩
@@ -60,9 +60,9 @@ theoremₛ not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC) :
         (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models (ZFC_not_CH kpair_convention_l) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ω
-  obtain ⟨ν, hν⟩ := ZF.exists_hartogsNumber hZF I κ
+  letₛ ω := ⟪ωₛ[M]⟫
+  obtainₛ κ from ZF.exists_hartogsNumber hZF I ω
+  obtainₛ ν from ZF.exists_hartogsNumber hZF I κ
   obtain_dep ⟨ω', B, R, hω', O, hp, hc, h⟩ := cohen_forcing_l M hZFC ν
   have hωeq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
@@ -82,6 +82,6 @@ theoremₛ not_ch_extension_l (M hZFC)
 theoremₛ not_ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_not_CH kpair_convention_l) := by
   obtain_dep ⟨M, hZFC, _, e, he⟩ := countable_ground_l
   obtain_dep ⟨B, R, U, _, _, hN⟩ := not_ch_extension_l M hZFC e he
-  exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U, hN⟩
+  balance [extension_l, ZFC.models_zf_l]
 
 end YesMetaZFC.Model.Forcing.Internal

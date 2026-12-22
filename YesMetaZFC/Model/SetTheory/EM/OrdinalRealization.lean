@@ -55,8 +55,8 @@ theoremₛ bp_ordinal_family_l (hM : M.Models ZFDC) {ω κ μ c X R B u}
   intro α hα subα
   obtain_dep ⟨L, f, initial, sub, _, hf, hfi⟩ := bp_initial_exists_l I hZF hα subα he.1.1 hei
   refine_pack ⟨L, f, sub, initial, hf, hfi, ?_, ?_, ?_⟩
-  · exact bq_image_bijective_l hZF hω meas.1.1 source.1 hκX hBX weak ext family blueprint ind sub
-  · exact bq_image_member_l hZF hω meas.1.1 source.1 hκX hBX weak ext family blueprint ind sub
+  · balance [bq_image_bijective_l]
+  · balance [bq_image_member_l]
   · intro hw
     exact (bq_external_wf_l hZF hω meas.1.1 source.1 hκX hBX weak ext family blueprint ind sub hw).1
 

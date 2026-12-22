@@ -10,31 +10,27 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `κ` 是严格大于给定 `ω` 的基数。 -/
-noncomputable def IsUncountableCardinal {ℳ : Structure.{u}}
+noncomputable defₛ IsUncountableCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω κ : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.mem ω κ
 /-- `κ` 是极限基数：每个较小序数上方仍有严格较小的基数。 -/
-noncomputable def IsLimitCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
+noncomputable defₛ IsLimitCardinal .. (𝕀 κ) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ∀ α, ℳ.mem α κ →
       ∃ μ, ℳ.mem μ κ ∧
         ℳ.IsCardinal 𝕀 μ ∧
           ℳ.mem α μ
 /-- `κ` 是正则基数，即 `cf(κ) = κ`。 -/
-noncomputable def IsRegularCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
+noncomputable defₛ IsRegularCardinal .. (𝕀 κ) : Prop :=
   ℳ.IsCofinality 𝕀 κ κ
 /-- `κ` 是奇异基数，即其共尾度严格小于自身。 -/
-noncomputable def IsSingularCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
+noncomputable defₛ IsSingularCardinal .. (𝕀 κ) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ∃ cf, ℳ.mem cf κ ∧
       ℳ.IsCofinality 𝕀 cf κ
 /-- `κ` 是强极限基数：每个 `α < κ` 的幂集基数仍严格小于 `κ`。 -/
-noncomputable def IsStrongLimitCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
+noncomputable defₛ IsStrongLimitCardinal .. (𝕀 κ) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ∀ α, ℳ.mem α κ →
       ∀ power, ℳ.IsPowerSetOf power α →

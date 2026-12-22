@@ -35,7 +35,7 @@ theoremₛ Ic_common_d.pair_native_l
   have rank : V_d (kp_pair_l hX) L₀ U₀ := (rr_rank_native_l I mx.2.1 hX L₀ U₀).mp h.left_rank
   have limit : N.IsLimitOrdinal L₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => L₀)).mp h.limit)
+      (by closedₛ) (fun _ : Fin 1 => L₀)).mp h.limit)
   intro a b ha hb
   obtain_dep ⟨x,hx,xa⟩ := (h.image a.val).mp ha
   obtain_dep ⟨y,hy,yb⟩ := (h.image b.val).mp hb
@@ -44,7 +44,7 @@ theoremₛ Ic_common_d.pair_native_l
   obtain_dep ⟨p,hp,pair⟩ := sc_v_pair_l hX limit rank x₀ y₀
     ((h.carrier x).mp hx).2 ((h.carrier y).mp hy).2
   have hpΓ := (h.carrier p.val).mpr ⟨p.property,hp⟩
-  obtain_dep ⟨q,hq,pq⟩ := h.injection.1.2.2 p.val hpΓ
+  chaseₛ [h.injection] at p.val as ⟨q,hq,pq⟩
   refine ⟨⟨q,hq⟩,(h.image q).mpr ⟨p.val,hpΓ,pq⟩,fun z => ?_⟩
   change Rd_entry_d z.val q S ↔ z = a ∨ z = b
   constructor
@@ -90,7 +90,7 @@ private theoremₛ Ic_common_d.elastic_native_l
     (rr_rank_native_l I my.2.1 hY _ V₀).mp h.right_rank
   have limit : N.IsLimitOrdinal L₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => L₀)).mp h.limit)
+      (by closedₛ) (fun _ : Fin 1 => L₀)).mp h.limit)
   have ut := v_transitive_l (kp_pair_l hX) ru
   have vt := v_transitive_l (kp_pair_l hY) rv
   have up := sc_v_pair_l hX limit ru
@@ -98,16 +98,15 @@ private theoremₛ Ic_common_d.elastic_native_l
   have fs := cx.finite_l mx.2.1 hX.1
   have ft := cy.finite_l my.2.1 hY.1
   have low (i) : N.mem (ρ.bound i).val U₀ :=
-    ((h.carrier _).mp (h.injection.1.input_mem_of_pairMember (points i))).2
+    ((h.carrier _).mp (by chaseₛ [h.injection.1])).2
   have low' (i) : P.mem (θ.bound i).val V₀ := (h.image _).mpr
-    ⟨_,h.injection.1.input_mem_of_pairMember (points i),points i⟩
+    ⟨_,by chaseₛ [h.injection.1] ,points i⟩
   let nu : Nonempty {x : N.Domain // N.mem x U₀} := ⟨⟨(ρ.bound 0).val,low 0⟩⟩
   let nv : Nonempty {x : P.Domain // P.mem x V₀} := ⟨⟨(θ.bound 0).val,low' 0⟩⟩
   let ρU : Env (rt_model_l U₀ nu) 12 := ⟨fun i => ⟨(ρ.bound i).val,low i⟩,fun _ => ⟨(ρ.bound 0).val,low 0⟩⟩
   let θV : Env (rt_model_l V₀ nv) 12 := ⟨fun i => ⟨(θ.bound i).val,low' i⟩,fun _ => ⟨(θ.bound 0).val,low' 0⟩⟩
-  let φ : Formula 1 12 :=
-    tg_elastic_m (.bound 4) (.bound 1) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 0)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  let φ := set! (t n _ _ l _ _ D g h i e) ⟪⌜tg_elastic_m⌝ₚ(l, n, D, g, h, i, e, t)⟫
+  have closed : φ.FreeClosed := by closedₛ
   have source : Formula.satisfies ρU φ := by
     simp only [tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at valid
     obtain_dep ⟨v,drop,elastic⟩ := valid
@@ -180,7 +179,7 @@ theoremₛ Ic_common_d.candidate_native_l
   have values (a : N.Domain) (ha : N.mem a U₀) :
       ∃ b : (rt_model_l (M := P) ⟨C',cy.member⟩ nd).Domain, Rd_entry_d a.val b.val.val t := by
     have haΓ := (common.carrier a.val).mpr ⟨a.property,ha⟩
-    obtain_dep ⟨b,hb,ab⟩ := common.injection.1.2.2 a.val haΓ
+    chaseₛ [common.injection] at a.val as ⟨b,hb,ab⟩
     exact ⟨⟨⟨b,hb⟩,inside b ((common.image b).mpr ⟨a.val,haΓ,ab⟩)⟩,ab⟩
   obtain_dep ⟨u',iu⟩ := values (ρ.bound 0).val hu
   obtain_dep ⟨m',im⟩ := values (ρ.bound 1).val hmU
@@ -242,9 +241,9 @@ theoremₛ tg_rigid_native_l {ω η C γ Z}
   -- 先把反射层内的 Vτ 识别为原模型中的实际 Vτ，再作原生秩比较。
   have hτ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
-  have hτη := ZF.v_ordinal_height_l hZF rankC hτ.1 (χ.bound 3).property
+  haveₛ hτη := ZF.v_ordinal_height_l via [hτ.1, (χ.bound 3).property]
   obtain_dep ⟨B, rB⟩ := ZF.v_exists_l I hZF hτ.1
-  have hBC := ZF.v_mem_l I hZF rB rankC hτη
+  haveₛ hBC := ZF.v_mem_l via []
   have eq := vr_agree_l hZF fs.transitive (χ.bound 5).property rB (fs.transitive B hBC) rank₁
   have full : V_d I (χ.bound 3).val (χ.bound 5).val := by rw [eq]; exact rB
   have hκτ : M.mem (ρ.bound 1).val (χ.bound 3).val :=
@@ -342,19 +341,19 @@ theoremₛ Ic_common_d.continue_candidate_l
   have rankU := (rr_rank_native_l I mn.2.1 hN Ln Un).mp common.left_rank
   have limit : Nn.IsLimitOrdinal Ln := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => Ln)).mp common.limit)
+      (by closedₛ) (fun _ : Fin 1 => Ln)).mp common.limit)
   have tau : Nn.mem (ρ.bound 8).val Un := KP.v_ordinal_subset_l hN rankU _ high
   have hwN : (ρ.bound 0).val = wn := Subtype.ext hw
   obtain_dep ⟨finiteCurrent,_,_,typeLow⟩ := tc_current_scope_l ground omega rankC fs nc ρ hwN rankU limit tau seed
   have rankG := (rr_rank_native_l I mn.2.1 hN aq Vq).mp sourceSlice.rank
   have limitG : Nn.IsLimitOrdinal aq := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => aq)).mp sourceSlice.limit)
+      (by closedₛ) (fun _ : Fin 1 => aq)).mp sourceSlice.limit)
   have wi : (ι.bound 0).val = wn := (congrArg Subtype.val (links 0)).symm.trans hwN
   have aD := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
-  obtain_dep ⟨a,_,ia⟩ := sourceSlice.injection.1.2.2 A₀ aD
+  chaseₛ [sourceSlice.injection] at A₀ as ⟨a,_,ia⟩
   have ea := left.1.1.1.2 A₀ a (ι.bound 6).val.val (sourceSlice.root A₀ a ia) alphabet
-  have letters : Rd_entry_d (ι.bound 6).val.val Vγ R := by chaseₛ [sourceSlice.image]
+  have letters : Rd_entry_d (ι.bound 6).val.val Vγ R := by balance via [sourceSlice.image]
   obtain_dep ⟨ψ,χ,queries,coords,node,low,play,valid,same⟩ :=
     tg_issued_query_scope_l hN omega fs nc ι rankG limitG wi omegaSlice letters issued
   have chi0 : (χ.bound 0).val = (ρ.bound 13).val := congrArg Subtype.val ((same 0).trans (links 3).symm)
@@ -387,7 +386,7 @@ theoremₛ Ic_common_d.continue_candidate_l
       (ε.bound i).val.val g := congrArg (fun x => x.val.val) (same i) ▸ points i
   -- 反转同一共同图，再反向使用已经证明的完整根查询回读。
   obtain_dep ⟨_,back,_,_,_,_,inverse⟩ := common.reverse_native_l hZF mn hN
-  have inverseSquare := sourceSlice.inverse_square_l I hZF.1 roots common.injection inverse
+  haveₛ inverseSquare := sourceSlice.inverse_square_l via [hZF.1, common.injection]
   obtain_dep ⟨ζ,backPoints,queryTruth⟩ := targetSlice.back_l hZF sourceSlice inverseSquare hΩ root.model mp mn
     right left fs'.transitive fs.transitive nd nc tg_query_row0_m tg_query_row0_closed_l ψ low queries
   have queryImages i : Rd_entry_d (ψ.bound i).val.val (ζ.bound i).val.val g :=
@@ -412,7 +411,7 @@ theoremₛ Ic_common_d.continue_candidate_l
   have emptyQuery : ∀ x : Pn.Domain, ¬ Pn.mem x (ζ.bound 1).val := by
     intro x hx
     obtain_dep ⟨y,hy,iy⟩ := (common.pred _ _ (queryImages 1) x.val).mp hx
-    let yn : Nn.Domain := ⟨y,((common.carrier y).mp (common.injection.1.input_mem_of_pairMember iy)).1⟩
+    let yn : Nn.Domain := ⟨y,((common.carrier y).mp (by chaseₛ [common.injection.1])).1⟩
     exact he yn (Eq.mp (congrArg (fun a => Nn.mem yn a) (congrArg Subtype.val (coords 1))) hy)
   have play₀ : Tg_play_d I N R C (ι.bound 4).val.val (ι.bound 3).val.val (ι.bound 20).val.val (ψ.bound 5).val.val :=
     (tg_play_native_l I mn.2.1 ground.1 ⟨C,context.member⟩ fs.transitive nc

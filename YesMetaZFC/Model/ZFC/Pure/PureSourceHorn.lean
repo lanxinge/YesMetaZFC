@@ -67,7 +67,7 @@ theoremₛ condition_agrees (h𝒩 rules)
   intro trace _ row _ hRow
   balance [step_agrees]
 
-noncomputable def UnaryAgreement (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (condition : FormulaTemplate.Unary) : Prop :=
+noncomputable defₛ UnaryAgreement (h𝒩) (condition : FormulaTemplate.Unary) : Prop :=
   ∀ row, mem 𝒩 row (w 𝒩) →
     (condition.body.satisfies (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ↔
       condition.body.satisfies (templateEnv (.cons row .nil) : Env (canonical h𝒩) [] [.set]))

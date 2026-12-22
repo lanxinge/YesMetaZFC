@@ -79,7 +79,7 @@ theoremₛ Dj_front_row_d.read_l (stage : Dj_compare_stage_d k ω θ F) (rr : M.
   obtain_dep ⟨w, tuple⟩ := pc_triple_exists_l k a ρ q
   have wz := (dj_tuple_lt_read_l tuple tag).mpr lt
   have good : Dj_key_tuple_d k ω w := ⟨a, ρ, q, tuple, oa, stage.2.1.isCardinal.1.mem pt, fin, ord⟩
-  exact .inr ((orig.le_key_l C hw stage it oa ly cut pt fin ord key tuple).elim
+  exact .inr ((fillₛ orig.le_key_l via []).elim
     (fun eq => eq.symm ▸ wz) (fun vw => vw.trans_l Z good valid wz))
 
 end YesMetaZFC.SetTheory.InnerModel

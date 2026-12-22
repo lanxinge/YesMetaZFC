@@ -69,7 +69,7 @@ theoremₛ fe_fin_iff_bound_l (Z) {ω X} (hω : M.IsOmega ω)
   · intro hf
     classical
     by_cases h : ∃ x, M.mem x X
-    · obtain ⟨m, hm, hmax⟩ := ZF.finite_max_l I Z hω (hω.isOrdinal (ZF.modelsKP Z)) hf hX h
+    · obtain ⟨m, hm, hmax⟩ := fillₛ ZF.finite_max_l via [hω.isOrdinal (ZF.modelsKP Z)]
       obtain ⟨n, hn, hnω⟩ := hω.1.2 m (hX m hm)
       exact ⟨n, hnω, fun x hx => (hn x).mpr ((hmax x hx).elim Or.inl
         (fun h => Or.inr (fun a => h ▸ Iff.rfl)))⟩
@@ -100,7 +100,7 @@ theoremₛ fe_orth_iff_inter_l (Z) {ω X Y D}
 theoremₛ fe_subset_tail_l (Z) {ω X Y} (hω hX) : Fe_subset_d I ω X Y ↔
       ∃ n, M.mem n ω ∧ ∀ x, M.mem x X → ¬ M.mem x n → M.mem x Y := by
   classical
-  obtainₛ D, hD := ⟪z ∈ X | z ∉ Y⟫
+  letₛ D := ⟪z ∈ X | z ∉ Y⟫
   rw [fe_subset_iff_diff_l I Z hD, fe_fin_iff_bound_l I Z hω (fun x hx => hX x ((hD x).mp hx).1)]
   exact ⟨fun ⟨n, hn, h⟩ => ⟨n, hn, fun x hx hxn => Classical.byContradiction
     (fun hy => hxn (h x ((hD x).mpr ⟨hx, hy⟩)))⟩,
@@ -111,7 +111,7 @@ theoremₛ fe_subset_trans_l (Z) {ω X Y T} (hω)
     (h : Fe_subset_d I ω X Y) (k : Fe_subset_d I ω Y T) : Fe_subset_d I ω X T := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
-  obtainₛ U, hU := ⟪F ∪ G⟫
+  letₛ U := ⟪F ∪ G⟫
   exact ⟨U, by balance [ZF.finite_union_l] , fun x hx => (hf x hx).elim
     (fun hy => (hg x hy).imp_right (fun h => (hU x).mpr (Or.inr h)))
     (fun h => Or.inr ((hU x).mpr (Or.inl h)))⟩
@@ -121,7 +121,7 @@ theoremₛ fe_fin_ideal_l (Z) .. (hω) (D : M.Domain) :
   let K := ZF.modelsKP Z
   obtainₛ J, read := ⟪X ∈ 𝒫(D) | Finite_d(ω, X)⟫ using I
   refine ⟨J, ⟨fun X hx => ((read X).mp hx).1, ?_, ?_, ?_⟩, read⟩
-  · obtainₛ O, hO := ⟪∅[M]⟫
+  · letₛ O := ⟪∅[M]⟫
     exact ⟨O, hO, (read O).mpr ⟨fun x hx => (hO x hx).elim, ZF.finite_empty_l I Z hω hO⟩⟩
   · intro X Y hx hy
     obtain ⟨hxd, hf⟩ := (read X).mp hx
@@ -129,7 +129,7 @@ theoremₛ fe_fin_ideal_l (Z) .. (hω) (D : M.Domain) :
   · intro A B ha hb
     obtain ⟨ha, hf⟩ := (read A).mp ha
     obtain ⟨hb, hg⟩ := (read B).mp hb
-    obtainₛ U, hU := ⟪A ∪ B⟫
+    letₛ U := ⟪A ∪ B⟫
     exact ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (ha x) (hb x),
       by balance [ZF.finite_union_l]⟩, hU⟩
 
@@ -138,8 +138,8 @@ theoremₛ fe_orth_trace_l (Z) {ω D J X Y}
     (hJ : ∀ U, M.MemberSubset U D → Finite_d I ω U → M.mem U J) (h : Fe_orth_d I ω X Y) :
     ∃ U, M.mem U J ∧ ∀ x, M.mem x D → M.mem x X → M.mem x Y → M.mem x U := by
   let K := ZF.modelsKP Z
-  obtainₛ A, hA := ⟪z ∈ X | z ∈ Y⟫
-  obtainₛ U, hU := ⟪z ∈ D | z ∈ A⟫
+  letₛ A := ⟪z ∈ X | z ∈ Y⟫
+  letₛ U := ⟪z ∈ D | z ∈ A⟫
   exact ⟨U, hJ U (fun x hx => ((hU x).mp hx).1)
     (ZF.finite_subset_l I Z ((fe_orth_iff_inter_l I Z hA).mp h) (fun x hx => ((hU x).mp hx).2)),
     fun x hd hx hy => (hU x).mpr ⟨hd, (hA x).mpr ⟨hx, hy⟩⟩⟩

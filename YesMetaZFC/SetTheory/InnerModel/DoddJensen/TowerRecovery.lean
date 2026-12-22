@@ -32,12 +32,12 @@ theoremₛ recover_l {R B} (rd : M.mem R D) (rb : M.MemberSubset R B)
   obtain_dep ⟨v, vd, rv⟩ := fn.2.2 r rl
   have cv := t.host.trans_l Z _ ((t.present_l Z a).base_l Z).2.2.1 _ vd
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases v (fun _ => T), fun _ => v⟩
+  let ρ := envₛ[v, T]
   have sat x : φ.denote ρ x ↔ Rd_entry_d x v T := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
-  obtain_dep ⟨E, ce, sep⟩ := ja_separation_l Z oa lev cb φ ρ (Fin.cases cv (fun _ => ct))
+  obtain_dep ⟨E, ce, sep⟩ := ja_separation_l Z oa lev cb φ ρ (by rowₛ)
   suffices E = R from this ▸ ce
   apply Z.1.eq_of_same_members
   intro x
@@ -46,9 +46,9 @@ theoremₛ recover_l {R B} (rd : M.mem R D) (rb : M.MemberSubset R B)
     have xx := fix a x xb
     have xr := (law x r x v xx rv).mpr ((sat x).mp val)
     obtain_dep ⟨_, _, z, mem⟩ := (read x (fn.input_mem_of_pairMember xx) r rl).mp xr
-    exact z ▸ rr ▸ mem
+    balance [z]
   · have xx := fix a x (rb x xr)
-    have xl := fn.input_mem_of_pairMember xx
+    chaseₛ as xl : M.mem x L
     obtain_dep ⟨z, zl, zx⟩ := h.onto x (h.sub x xl)
     exact (sat x).mpr ((law x r x v xx rv).mp ((read x xl r rl).mpr
       ⟨z, zl, zx, by rw [zx, rr]; exact xr⟩))
@@ -65,8 +65,8 @@ theoremₛ relation_l .. (sq : M.IsCartesianProduct I B κ κ)
   obtain_dep ⟨_, _, _, _, src, dst, m⟩ := s.graph
   have xx := fix x xk
   have yy := fix y yk
-  have pl := t.pair_l Z (m.inject.1.input_mem_of_pairMember xx) (m.inject.1.input_mem_of_pairMember yy) pair
-  obtain_dep ⟨q, _, pq⟩ := m.inject.1.2.2 p pl
+  have pl := t.pair_l Z (by chaseₛ) (by chaseₛ) pair
+  chaseₛ [m.inject] at p as ⟨q, _, pq⟩
   have tag := (m.kpair_l k src dst (t.trans_l Z) s.trans xx yy pq).mp pair
   exact I.unique tag pair ▸ pq
 
@@ -77,10 +77,10 @@ theoremₛ trace_l {A} (bound : ∀ x, M.mem x A → M.MemberSubset x κ)
   intro x xl _ _
   constructor
   · rintro ⟨y, _, xy, yu⟩
-    exact xy.symm ▸ (cut.1 y yu).2
+    balance [xy.symm, cut.1]
   · intro xa
     have small := bound _ xa
-    have low := t.power _ small (h.subset_l Z t (h.into_l xl) small)
+    haveₛ low := t.power via [h.subset_l Z t (h.into_l xl) small]
     have xu := cut.2 _ low xa
     obtain_dep ⟨_, _, iw⟩ := t.omega.1.1
     obtain_dep ⟨a, _⟩ := t.log.node_l Z iw

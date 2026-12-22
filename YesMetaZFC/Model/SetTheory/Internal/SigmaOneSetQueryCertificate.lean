@@ -34,7 +34,7 @@ theoremₛ sg_bind0_read_l {k} {U n l m F V p q}
   · rintro ⟨l', nl', fn, nq, ⟨z, ze, zp⟩, rows⟩
     have eq := Structure.SuccessorOf.eq k.1 nl' nl
     subst l'
-    refine ⟨nl,fn0_of_function_l k fn,nq,⟨z,fn.input_mem_of_pairMember zp,ze,zp⟩,fun i hi => ?_⟩
+    refine ⟨nl,fn0_of_function_l k fn,nq,⟨z,by chaseₛ,ze,zp⟩,fun i hi => ?_⟩
     chaseₛ
 
 variable (k : M.Models KP) in
@@ -60,8 +60,8 @@ theoremₛ sg_query0_read_l {k} {U D t n m F V W j u k₀ r q}
   subst t'
   have em : M.mem e m := by
     obtain_dep ⟨_,_,fn,_,⟨_,_,ze⟩,_⟩ := bind
-    exact fn.output_mem_of_pairMember ze
-  obtain_dep ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,⟨i,j,hi,hj,ha⟩⟩ := test
+    chaseₛ
+  obtain_dep ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,i,j,hi,hj,ha⟩ := test
   exact ⟨nt,a,ha.row_mem_l tr fU,b,hb.row_mem_l tr fU,c,hc.row_mem_l tr fU,e,em,
     ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,i,j,hi,hj,ha⟩,hb,⟨x,y,hx,hy,hc⟩,body,bind⟩
 

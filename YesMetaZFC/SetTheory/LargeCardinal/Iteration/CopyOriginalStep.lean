@@ -66,17 +66,17 @@ theoremₛ rr_native_graph_l (hE : Extensional M) {X R Y S D g}
       M.PairMember I p y S ↔ ∃ z, M.PairMember I z x R ∧ M.PairMember I z p g :=
     (read p y S).symm.trans ((predecessors x y ((read x y g).mpr xy) p).trans
       (exists_congr fun z => and_congr (read z x R) (read z p g)))
-  have hf : N.mem f Un := ((carrier f.val).mp (injection.1.input_mem_of_pairMember ifn)).2
-  have hf' : P.mem f' Vn := (image f'.val).mpr ⟨f.val,injection.1.input_mem_of_pairMember ifn,ifn⟩
+  have hf : N.mem f Un := ((carrier f.val).mp (by chaseₛ)).2
+  have hf' : P.mem f' Vn := (image f'.val).mpr ⟨f.val,by chaseₛ,ifn⟩
   have pick (x : N.Domain) (hx : N.mem x Un) : ∃ y : P.Domain, M.PairMember I x.val y.val g := by
-    obtain_dep ⟨y,hy,xy⟩ := injection.1.2.2 x.val ((carrier x.val).mpr ⟨x.property,hx⟩)
+    chaseₛ [injection, ((carrier x.val).mpr ⟨x.property,hx⟩)] at x.val as ⟨y,hy,xy⟩
     exact ⟨⟨y,hy⟩,xy⟩
   have pull (y : P.Domain) (hy : P.mem y Vn) : ∃ x : N.Domain, M.PairMember I x.val y.val g := by
     obtain_dep ⟨x,hx,xy⟩ := (image y.val).mp hy
     exact ⟨⟨x,((carrier x).mp hx).1⟩,xy⟩
   have move {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
       (ρ : Env N n) (η : Env P n) (points : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val g) :=
-    rr_graph_delta_l I nx ny ⟨k.val,injection.1.input_mem_of_pairMember ik⟩
+    rr_graph_delta_l I nx ny ⟨k.val,by chaseₛ⟩
       (fun x hx => ((carrier x).mp hx).1)
       (fun x y hx hy hyx => (carrier y).mpr ⟨hy,
         tx ⟨x,((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 ⟨y,hy⟩ hyx⟩)
@@ -90,14 +90,14 @@ theoremₛ rr_native_graph_l (hE : Extensional M) {X R Y S D g}
         (Fin.cases ii (Fin.cases xx (Fin.cases ifn (fun j => Fin.elim0 j))))).trans (rd_entry0_sat_l hY ..))
   have preimage (i' x' : P.Domain) (val : Rd_entry_d i' x' f') :
       ∃ i x : N.Domain, M.PairMember I i.val i'.val g ∧ M.PairMember I x.val x'.val g ∧ Rd_entry_d i x f := by
-    have bounds := rd_entry_transitive_l ty hf' val
+    haveₛ bounds := rd_entry_transitive_l via []
     obtain_dep ⟨i,ii⟩ := pull i' bounds.1
     obtain_dep ⟨x,xx⟩ := pull x' bounds.2
     exact ⟨i,x,ii,xx,(entry i x i' x' ii xx).mpr val⟩
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro p' hp'
-    obtain_dep ⟨p,hp,ip⟩ := (pred f.val f'.val ifn p'.val).mp hp'
-    let pn : N.Domain := ⟨p,((carrier p).mp (injection.1.input_mem_of_pairMember ip)).1⟩
+    obtain_dep ⟨p,hp,ip⟩ := (fillₛ pred .. ifn p'.val).mp hp'
+    let pn : N.Domain := ⟨p,((carrier p).mp (by chaseₛ)).1⟩
     obtain_dep ⟨i,x,pair⟩ := graph.1.1 pn hp
     have bounds := pair.mem_l N tx (tx f hf pn hp)
     obtain_dep ⟨i',ii⟩ := pick i bounds.1
@@ -105,7 +105,7 @@ theoremₛ rr_native_graph_l (hE : Extensional M) {X R Y S D g}
     exact ⟨i',x',(kpair0_sat_l hY ..).mp
       ((move (kpair0_m (.bound 0) (.bound 1) (.bound 2)) (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..)
         (⟨fun j => [pn,i,x].get j,fun _ => f⟩ : Env N 3) ⟨fun j => [p',i',x'].get j,fun _ => f'⟩
-        (Fin.cases ip (Fin.cases ii (Fin.cases xx (fun j => Fin.elim0 j))))).mp ((kpair0_sat_l hX ..).mpr pair))⟩
+        (by rowₛ)).mp ((kpair0_sat_l hX ..).mpr pair))⟩
   · intro i' x' y' hi hy
     obtain_dep ⟨i,x,ii,xx,ix⟩ := preimage i' x' hi
     obtain_dep ⟨j,y,ji,yy,jy⟩ := preimage i' y' hy
@@ -115,16 +115,16 @@ theoremₛ rr_native_graph_l (hE : Extensional M) {X R Y S D g}
   · intro i'
     constructor
     · intro hi
-      obtain_dep ⟨i,hi,ii⟩ := (pred k.val k'.val ik i'.val).mp hi
-      let i₀ : N.Domain := ⟨i,((carrier i).mp (injection.1.input_mem_of_pairMember ii)).1⟩
+      obtain_dep ⟨i,hi,ii⟩ := (fillₛ pred .. ik i'.val).mp hi
+      let i₀ : N.Domain := ⟨i,((carrier i).mp (by chaseₛ)).1⟩
       obtain_dep ⟨x,ix⟩ := (graph.2 i₀).mp hi
       obtain_dep ⟨x',xx⟩ := pick x (rd_entry_transitive_l tx hf ix).2
       exact ⟨x',(entry i₀ x i' x' ii xx).mp ix⟩
     · rintro ⟨x',ix'⟩
       obtain_dep ⟨i,x,ii,xx,ix⟩ := preimage i' x' ix'
-      exact (pred k.val k'.val ik i'.val).mpr ⟨i.val,(graph.2 i).mpr ⟨x,ix⟩,ii⟩
+      exact (fillₛ pred .. ik i'.val).mpr ⟨i.val,(graph.2 i).mpr ⟨x,ix⟩,ii⟩
 
-private theoremₛ rr_limit_native_iff_l {X R} (nx : ∃ x, M.mem x X)
+private theoremₛ rr_limit_native_iff_l {X R} (nx)
     (x : (smdl_structure_l I (R := R) nx).Domain) :
     (smdl_structure_l I (R := R) nx).IsLimitOrdinal x ↔
       Rr_truth_d I X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => x.val) :=
@@ -284,7 +284,7 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
   subst t₀
   obtain_dep ⟨_, _, _, extend⟩ := build.2 root
   obtain_dep ⟨θ, T₁, Q₁, G₁, E₁, next, extension, node, edge, move, rootEdge, critical⟩ :=
-    extend m n T Q G E k o₀ tree hm hb hc origin
+    (fillₛ extend via [])
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   obtain_dep ⟨b₀, hb₀, _, own⟩ := hist.row_l hZF an
   have eq := tree.diagram.model_function.2 n b₀ b hb₀ hb
@@ -293,11 +293,8 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
   have eq := (smdl_unique_l I mn mh).2
   subst R
   obtain_dep ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,Lw,lf₁,levels₁,entries,result,rows,codes,maps,last,bnd,adjacent⟩ :=
-    hist.copy_original_cert_l hZFC mx mh hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ saved
-      numbers source rank height loc
-      (it_owner_l I mh hN w ξ ℓ e δ X₀ K₀ R₀ numbers rank height source loc card strong)
-      hU hD rA rB hη square parent_image parent_small common tree hn hm next extension
-      hc hb node edge move payload lf levels ai an bound above
+    (fillₛ hist.copy_original_cert_l via
+      [saved, it_owner_l I mh hN w ξ ℓ e δ X₀ K₀ R₀ numbers rank height source loc card strong])
   -- 完整记录给出 κt<δ₁；原生历史界的 χ₁⊆κt 随后给出严格界。
   have native := ZF.modelsKP (ZFC.models_zf_l ((certificate root).native_l I hZF tree.omega))
   obtain_dep ⟨w₁, η₁, C₁, δ₁, r₁, iw, iη, iC, iδ, ir₁, record₁, hκδ, hχδ, hχC, regular⟩ :=
@@ -372,7 +369,7 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
   have eq := (smdl_unique_l I mp' mp).2
   subst Rp
   have rootC : Rd_entry_d Cᵣ C₁ q' := by chaseₛ
-  have ew₁ : w₁ = w₂ := by chaseₛ [agreement.injection.1.1, embed.1.1.1]
+  have ew₁ : w₁ = w₂ := by balance via [agreement.injection.1.1, embed.1.1.1]
   have targetNumbers : Rr_layer_d I ω P Rₚ w₁ z₁ := ew₁.symm ▸ newNumbers
   obtain_dep ⟨nd, ε, points, ew, truth⟩ := common.candidate_native_l hZF tree.omega
     root.model mh mp hN native fromRoot rootMap root.ext rootNumbers numbers targetNumbers
@@ -383,7 +380,7 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
       (ι.bound ([25,28,0,24,27,29,30,31,32,33,34,35].get i)).val.val (ε.bound i).val.val k₁ :=
     congrArg (fun x => x.val.val) (same i) ▸ points i
   -- 低层锚点随同一原边延长；完整查询公式仍沿两条根图传输。
-  have nextAnchor := anchors γ₀ Bγ aγ Vγ sγ tγ baseHeight baseLayer baseRank baseLower baseOld
+  haveₛ nextAnchor := anchors via []
   have fs' := record₁.context.finite_l mp.2.1 native.1
   have ex : Rf_ext_d I N Rₕ := fromRoot.extensional_l hZF tree.omega root.model mh root.ext
   -- 整个固定低层低于本次共同秩段，故共享的锚点交换证明给出同一图上的参数。
@@ -557,7 +554,7 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
   have above₂ : Rd_entry_d l Lr.val Rₚ :=
     ordinal_down_l native ol (v_ordinal_l (kp_pair_l native) rW) lower₂ high₂
   -- 旧不可达支撑给出不可数共尾性；τ+ω 的完整秩历史实际进入右侧共同层。
-  have uncountable := sc_v_inaccessible_up_l hN height rank card
+  haveₛ uncountable := sc_v_inaccessible_up_l via []
   have point : Rd_entry_d (ρ.bound 8).val.val (ρ₂.bound 21).val.val k₁ :=
     (congrArg (fun x => x.val.val) (links 1)).symm ▸ images 3
   -- 原 γ₀ 下界随临界点像传入目标，再用真实超过关系提升到新临界点。

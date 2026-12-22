@@ -35,7 +35,7 @@ theoremₛ ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D :
       obtain_dep ⟨l, f, s, _, _, ha⟩ := hi.2.2.2.2
       let η := ng_elementary_env_l w μ u
       cases k
-      · obtain ⟨A, hA⟩ := ng_rule_decide_exists_l hZF (ssk_mem_s kpair_convention_l) η B R B b X l f
+      · obtainₛ A from ng_rule_decide_exists_l hZF (ssk_mem_s kpair_convention_l) η B R B b X l f
         exact ⟨A, hX i B hi.1 hi.2.1 A (fun p hp => ((hA p).mp hp).1),
           (hφ p A).mpr (Or.inl ⟨i, B, R, μ, a, hi, l, f, ha, hA⟩)⟩
       · by_cases ht : ∃ t, M.mem t X ∧ Ng_select_at_d I (ssk_mem_s kpair_convention_l) η B R B b ω l f t

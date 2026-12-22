@@ -53,17 +53,16 @@ theoremₛ mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t}
     · intro w wt
       obtain_dep ⟨i,ni,p,pQ,pr⟩ := ft.1 w wt
       obtain_dep ⟨a,b,sa,rb,pab⟩ := (zip i p).mp ⟨w,pr,wt⟩
-      exact_pack ⟨i,wh i ni,p,pQ,a,(fs.bound_l sa).2,b,(fr.bound_l rb).2,pr,sa,rb,pab⟩
+      chaseₛ
     · intro i _ a aw b bp h
       obtain_dep ⟨p,pab⟩ := (I).total a b
       exact ⟨p,(pair p).mpr ⟨a,aw,b,bp,pab⟩,pab,(zip i p).mpr ⟨a,b,h.1,h.2,pab⟩⟩
   let ρ : Env M 5 := ⟨fun i => [ω,P,Q,s,r].get i,fun _ => ω⟩
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ mh_zip_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (t ω P Q s r) ⟪⌜mh_zip_node_m⌝ₚ(ω, P, Q, s, r, t)⟫
     delta0 := deltaₛ mh_zip_node_delta_l .. }
   have read v : φ.toUnarySchema.denote ρ v ↔ Mh_zip_node_d ω P Q s r v := readₛ mh_zip_node_sat_l Z.1 ..
-  obtain_dep ⟨v,vY,same⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ
-    (Fin.cases wY (Fin.cases pY (Fin.cases qY (Fin.cases sY (Fin.cases rY (fun i => Fin.elim0 i))))))
+  obtain_dep ⟨v,vY,same⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (by rowₛ)
     tH ((read t).mpr law)
   have h := (read v).mp same
   have eq : v = t := Z.1.eq_of_same_members v t fun w => by
@@ -103,23 +102,21 @@ theoremₛ mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B}
   let tr := ZF.h_transitive_l I Z hH
   obtain_dep ⟨p,fp,graph⟩ := rq_prefix_map_l Z nm ds es
   haveₛ pH := ZFC.h_function_l via [sub.subset E eX, (fn0_function_l kp fp).mono_target_l I (tr D (sub.subset D dX))]
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => D),fun _ => E⟩
+  let ρ := envₛ[E, D]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest)
-      (Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
-        (.imp (Formula.subset .newest (.bound 1)) (rd_entry0_m (.bound 1) .newest (.bound 2)))))
+    code := closedₛ set! (z A B) ⟪⌜fn0_m⌝ₚ(A, B, z) ∧ ∀ x ∈ A, ∀ y ∈ B, y ⊆ x → ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
     delta0 := deltaₛ .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (.atom ..) (rd_entry0_delta_l ..)))) }
   have read u : φ.toUnarySchema.denote ρ u ↔ Fn0_d E D u ∧
       ∀ v, M.mem v E → ∀ w, M.mem w D → M.MemberSubset w v → Rd_entry_d v w u := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
       Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨q,qX,rq⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (Fin.cases eX (fun _ => dX)) pH
+  obtain_dep ⟨q,qX,rq⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (by rowₛ) pH
     ((read p).mpr ⟨fp,fun v hv w hw h => (graph v w).mpr ⟨hv,hw,h⟩⟩)
   obtain_dep ⟨fq,proj⟩ := (read q).mp rq
   intro y hy
   obtain_dep ⟨f,fX,ff,ay⟩ := (ev₀ y).mp hy
-  obtain_dep ⟨g,gX,comp⟩ := ce_comp_mem_l CM hw reg wχ hH model sub elem eX dX qX fX fq ff
+  obtain_dep ⟨g,gX,comp⟩ := fillₛ ce_comp_mem_l via []
   exact (ev₁ y).mpr ⟨g,gX,comp.1,by balance [Iff.mpr, comp.value_l, proj]⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -170,8 +167,8 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     subst D'
     exact_pack ⟨U,D,s,nU,u,eU,ds,ultra,complete,fs,sx,law⟩
   let ρ : Env M 7 := ⟨fun i => [X,N,x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 7 := {code := closedₛ (mh_thread_test_m (.bound 8) (.bound 7) (.bound 6)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 7 := {code := closedₛ set! (B n X N x T Q P ω) ⟪
+    ⌜mh_thread_test_m⌝ₚ(ω, P, Q, T, x, N, X, n, B)⟫}
   have sat n B : φ.denote ρ n B ↔ Mh_thread_test_d ω P Q T x N X n B := readₛ mh_thread_test_sat_l Z.1 ..
   obtain_dep ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
     intro n nw
@@ -179,10 +176,10 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     obtain_dep ⟨U,D,_,nU,_,bU,_,ultra,complete,_,_,_⟩ := typed sec
     obtainₛ J, cap := ⟪z ∈ X | z ∈ U⟫
     obtainₛ i, ii := ⟪J ↪ X⟫ using I via (fun A h => ((cap A).mp h).1)
-    obtainₛ k, ki := ⟪j ∘ i⟫ via ii, small
+    obtainₛ k, ki := ⟪j ∘ i⟫
     -- 交集用真实的 J 到 U 的包含图；空迹的交就是原载体。
     obtainₛ p, pp, graph := ⟪V ∈ J ↦ W ∈ U | V = W⟫ using I
-    case bound => exact fun V A vJ va => va ▸ ((cap V).mp vJ).2
+    case bound => balance via []
     obtain_dep ⟨A,aU,a⟩ := nm_indexed_intersection_l Z ultra.1.2.1 complete μσ ki (fn0_of_function_l kp pp)
     obtain_dep ⟨L,lU,lb,la⟩ := ultra.1.2.2.2 B A bU aU
     refine ⟨L,(sat n L).mpr ⟨U,B,nU,sec,lU,lb,fun V vX vU r rL => ?_⟩⟩
@@ -197,7 +194,7 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
       FilterZF.Maximal_d (ℳ := M) D U ∧ Ed_complete_d σ D U ∧ M.mem r D ∧ Fn0_d n P r ∧
       M.MemberSubset r b ∧ Fn0_d n ω s ∧ M.MemberSubset s x ∧ M.mem t T ∧ Fn0_d n Q t ∧ Td_zip_d s r t ∧
       ∀ A, M.mem A X → M.mem A U → M.mem r A := by
-    obtain_dep ⟨B,_,nB⟩ := fn.2.2 n nw
+    chaseₛ [fn] at n as ⟨B,_,nB⟩
     obtain_dep ⟨U,E₀,nU,sec,_,sub,all⟩ := test n B nB
     obtain_dep ⟨U',D,s,nU',u_t,_,ds,ultra,complete,fs,sx,law⟩ := typed sec
     have eq := (fn0_function_l kp fN).1.2 n U' U nU' nU
@@ -210,7 +207,7 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     obtain_dep ⟨_,_,r,s,t,_,_,_,_,_,fr,rb,fs,sx,tT,ft,z,_⟩ := row n nw
     exact ⟨t,tT,(ds_restrict_iff_l I (fn0_function_l kp ft) qf.1).mpr
       ((Td_zip_d.subset_l Z fs fr ft z zip).mpr ⟨sx,rb⟩)⟩
-  · chaseₛ
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_MeasuredBranch
@@ -231,7 +228,7 @@ theoremₛ mh_filter_domain_mem_l {ω c d H R X S D U}
     (uX : M.mem U X) (filter : FilterZF.IsFilter_d (ℳ := M) D U) : M.mem D X := by
   let ρ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .conj (.mem .newest (.bound 1)) (Formula.forallMem (.bound 1) (Formula.subset .newest (.bound 1)))
+    code := closedₛ set! (x y) ⟪x ∈ y ∧ ∀ z ∈ y, z ⊆ x⟫
     delta0 := deltaₛ .conj (.mem ..) (.forallMem _ (.atom ..)) }
   have read A : φ.toUnarySchema.denote ρ A ↔ M.mem A U ∧ ∀ B, M.mem B U → M.MemberSubset B A := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,
@@ -255,7 +252,7 @@ theoremₛ mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y}
     (eval : Mh_eval_d D H X a Y) :
     ∀ y, M.mem y Y ∧ M.mem y C ↔ M.mem y X ∧ M.mem y C := by
   let tr := ZF.h_transitive_l I Z hH
-  have old := eval.contains_l CM hw reg wχ hH model sub elem dX ad
+  haveₛ old := eval.contains_l via []
   intro y
   refine ⟨?_,fun h => ⟨old y h.1,h.2⟩⟩
   rintro ⟨yY,yC⟩
@@ -267,18 +264,17 @@ theoremₛ mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y}
   have bX := mh_value_mem_l I Z hw tr model sub elem dX uX gX ultra.1 ultra.2.1 cut.1 ⟨E,eU,fiber⟩
   let η : Env M 4 := ⟨fun i => [b,g,D,U].get i,fun _ => b⟩
   let ψ : Delta0UnarySchema 4 := {
-    code := closedₛ .conj (mh_fiber0_m (.bound 3) (.bound 2) (.bound 1) .newest) (.mem .newest (.bound 4))
+    code := closedₛ set! (E c f κ v) ⟪⌜mh_fiber0_m⌝ₚ(κ, f, c, E) ∧ E ∈ v⟫
     delta0 := deltaₛ .conj (mh_fiber0_delta_l ..) (.mem ..) }
   have read E : ψ.toUnarySchema.denote η E ↔ Mf_fiber_d D g b E ∧ M.mem E U := by
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,mh_fiber0_sat_l Z.1,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨E',eX,e'⟩ := mh_delta_witness_l I Z hw tr model sub elem ψ η
-    (Fin.cases bX (Fin.cases gX (Fin.cases dX (Fin.cases uX (fun i => Fin.elim0 i)))))
+  obtain_dep ⟨E',eX,e'⟩ := mh_delta_witness_l I Z hw tr model sub elem ψ η (by rowₛ)
     (tr U (sub.subset U uX) E eU) ((read E).mpr ⟨fiber,eU⟩)
   obtain_dep ⟨f',e'U⟩ := (read E').mp e'
   have ab := ((f' a).mp (hit E' eX e'U)).2
   have eq := (fn0_function_l (ZF.modelsKP Z) cut.1).1.2 a y b (cut.2.1 a ad y yC ay) ab
-  exact ⟨eq.symm ▸ bX,yC⟩
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_3_MeasureTrace
@@ -314,7 +310,7 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
       ∀ n, M.mem n ω → ∃ t, M.mem t Y ∧ M.mem t T ∧ M.IsRestrictionOf I t q n := by
   let kp := ZF.modelsKP Z
   let tr := ZF.h_transitive_l I Z hH
-  obtain_dep ⟨b,q,fb,fq,zip,path,stages⟩ := mh_measured_branch_l CM hw pair words fx measured pool μσ smallX
+  obtain_dep ⟨b,q,fb,fq,zip,path,stages⟩ := fillₛ mh_measured_branch_l via [measured, smallX]
   let bf := fn0_function_l kp fb
   have space {n D} (d : Rq_words_d n P D) : M.IsFunctionSpace I D n P := (rq_words_l Z).mp d
   have same {n a r : M.Domain} (fa : Fn0_d n P a) (fr : Fn0_d n P r)
@@ -348,7 +344,7 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
     have eq := same ((es s).mp sE) fr sb rb
     subst s
     have uX := oldPool U u_t
-    have dX := mh_filter_domain_mem_l CM hw tr model sub elem uX ultra.1
+    haveₛ dX := mh_filter_domain_mem_l via [ultra.1]
     exact_pack ⟨D,r,ds,dX,sE,rb,ev,by balance [mh_eval_measure_trace_l]⟩
   have mono {n m A B} (na : Rd_entry_d n A G) (mb : Rd_entry_d m B G) (nm : M.MemberSubset n m) :
       M.MemberSubset A B := by
@@ -360,15 +356,14 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
   obtainₛ E, range := ⟪ranₛ(G)⟫
   obtainₛ Y, union := ⟪⋃E⟫
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨A₀,_,oa⟩ := fn.2.2 o ow
+  chaseₛ [fn] at o as ⟨A₀,_,oa⟩
   have aE := (range A₀).mpr ⟨o,oa⟩
   have cardE : M.CardinalLessOrEqual I E μ := by
     have fnE : M.IsSetFunctionFromTo I G ω E := ⟨fn.1,fn.2.1,fun n nw =>
       (fn.2.2 n nw).imp fun A h => ⟨(range A).mpr ⟨n,h.2⟩,h.2⟩⟩
     obtain_dep ⟨a,ai⟩ := ZFC.surjection_bound_l I CM fnE (fun A ha => ((range A).mp ha).imp
-      fun n na => ⟨fn.input_mem_of_pairMember na,na⟩)
-    obtain_dep ⟨i,ii⟩ := inf.2
-    balance [ZF.exists_compositionInjection Z]
+      fun n na => ⟨by chaseₛ,na⟩)
+    balance [ZF.exists_compositionInjection Z] via [inf.2]
   have smallY := ZFC.infinite_union_l I CM hw inf cardE union (fun A h => by
     obtain_dep ⟨n,na⟩ := (range A).mp h
     obtain_dep ⟨_,_,_,_,rD,_,ev,_⟩ := atStage na
@@ -396,10 +391,9 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
     refine ⟨?_,fun h => ⟨old y h.1,h.2⟩⟩
     rintro ⟨hy,hC⟩
     obtain_dep ⟨A,ha,yA⟩ := (union y).mp hy
-    obtain_dep ⟨n,na⟩ := (range A).mp ha
-    chaseₛ
+    balance via [(range A).mp ha]
   · intro n nw
-    obtain_dep ⟨A,_,na⟩ := fn.2.2 n nw
+    chaseₛ [fn] at n as ⟨A,_,na⟩
     obtain_dep ⟨D,r,ds,dX,rD,rb,ev,_⟩ := atStage na
     have fr := (ds r).mp rD
     have rY := (union r).mpr ⟨A,(range A).mpr ⟨n,na⟩,by balance [ev.point_l]⟩

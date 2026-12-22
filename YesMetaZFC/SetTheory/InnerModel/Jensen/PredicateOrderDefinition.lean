@@ -23,18 +23,18 @@ theoremₛ ja_order_read_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     obtain_dep ⟨u,T,tx,D,ou,lt,yt⟩ := ja_order_cover_l Z oa lx yx
     obtain_dep ⟨_,p,_,_,cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u,ou,lt⟩
     have dx := (cert.2.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
-    exact ⟨T,tx,D,dx,⟨u,ou,lt⟩,yt,((ra_order_inside_l K ou og lt ord tx).2 x y yt).mp xy⟩
+    exact ⟨T,tx,D,dx,⟨u,ou,lt⟩,yt,((fillₛ ra_order_inside_l via [K]).2 x y yt).mp xy⟩
   · rintro ⟨T,tx,D,_,⟨u,ou,lt⟩,yt,xy⟩
-    exact ((ra_order_inside_l K ou og lt ord tx).2 x y yt).mpr xy
+    exact ((fillₛ ra_order_inside_l via [K]).2 x y yt).mpr xy
 
 theoremₛ ra_idf_entry_l {b : Idf_base_m I} (tr : M.TransitiveSet b.X) (hs : Spred_d I c b.X A b.R)
     {d} (i j f : Fin d) : b.defines (fun v => Rd_entry_d (v i) (v j) (v f)) :=
   ra_idf_delta_l Z tr hs (rd_entry0_m (.bound i) (.bound j) (.bound f))
-    (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
+    (by closedₛ) (rd_entry0_delta_l ..)
     (fun ρ => rd_entry0_sat_l Z.1 ρ (.bound i) (.bound j) (.bound f))
 
-theoremₛ ra_idf_order_l {b : Idf_base_m I} (oa : M.IsOrdinal α) (lx : Ja_value_d A α b.X)
-    (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ b.X L) (hs : Spred_d I c b.X A b.R) :
+theoremₛ ra_idf_order_l .. (oa) (lx : Ja_value_d A α b.X)
+    (og) (ord : Ra_order_value_d A γ b.X L) (hs) :
     b.test (fun x y => Rd_entry_d x y L) := by
   have tr := ja_value_trans_l K lx
   have seg : b.test (fun T D => ∃ u, M.IsOrdinal u ∧ Ra_order_value_d A u T D) :=

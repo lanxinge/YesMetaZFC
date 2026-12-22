@@ -51,15 +51,15 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
   let I := kpair_interpretation_l M ext pair
   let ρ : Env M 5 := ⟨fun j => [C,R,μ,L,d].get j,fun _ => d⟩
   let φ : BinarySchema 6 := {
-    code := closedₛ wre_next_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (x i F C R μ L d) ⟪⌜wre_next_m⌝ₚ(C, R, μ, L, d, F, i, x)⟫ }
   have sat F i x : φ.denote (ρ.push F) i x ↔ Wre_next_d C R μ L d F i x :=
     readₛ wre_next_sat_l ext (((ρ.push F).push i).push x) ..
   have live (F i : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ Wre_live_d C F i x := by
-    obtainₛ Y, hY := ⟪x ∈ C | Wre_live_d(C, F, i, x)⟫ via sep
+    letₛ Y := ⟪x ∈ C | Wre_live_d(C, F, i, x)⟫ via sep
     exact ⟨Y,fun x => (hY x).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩⟩
   have total F i : ∃ x, M.mem x A ∧ φ.denote (ρ.push F) i x := by
     by_cases h : ∃ x, Wre_live_d C F i x
-    · obtain_dep ⟨Y,hY⟩ := live F i
+    · obtainₛ Y from live F i
       obtain_dep ⟨x,hx,m⟩ := well Y (fun x hx => ((hY x).mp hx).1)
         (h.imp fun x hx => (hY x).mpr hx)
       have mn : Wre_min_d C R F i x := ⟨(hY x).mp hx,fun y _ hy yl => m y ((hY y).mpr yl) hy⟩
@@ -100,7 +100,7 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
       rcases step ej with ⟨_,_,_,h,_⟩ | ⟨e,_⟩
       · balance [h.1.2]
       · exact out (e ▸ hx)
-    rcases nu.wellOrder.linear.compare i (fn.input_mem_of_pairMember ei) j (fn.input_mem_of_pairMember ej) with h | h | h
+    rcases nu.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with h | h | h
     · exact ext.eq_of_same_members _ _ h
     · exact (first ei ej h).elim
     · exact (first ej ei h).elim
@@ -110,10 +110,10 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
     have inC {i y} (e : Rd_entry_d i y F) : M.mem y C := by
       rcases step e with ⟨_,_,_,m,_⟩ | ⟨_,bad⟩
       · exact m.1.1
-      · exact (bad x hx ⟨hx,fun j ji je => no ⟨j,nu.transitive i (fn.input_mem_of_pairMember e) j ji,je⟩⟩).elim
+      · exact (bad x hx ⟨hx,fun j ji je => no ⟨j,nu.transitive i (by chaseₛ) j ji,je⟩⟩).elim
     obtainₛ Y, hY := ⟪y ∈ C | ∃ i ∈ ν, rd_entry0_sat_l(i, y, F) ∧ ¬ rd_entry0_sat_l(i, y, K)⟫ via sep
     obtain_dep ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
-    obtain_dep ⟨y,_,e⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨y,_,e⟩
     have eq := read y (inC e)
     by_cases k : Rd_entry_d i y K
     · obtain_dep ⟨j,_,ej,nj⟩ := ((hY y).mp (eq.mp k)).2
@@ -123,7 +123,7 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
   · intro p hp
     obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp
     have e : M.PairMember I i x F := ⟨p,c,hp⟩
-    exact ⟨i,fn.input_mem_of_pairMember e,x,fn.output_mem_of_pairMember e,c⟩
+    exact ⟨i,by chaseₛ,x,by chaseₛ,c⟩
   · intro i j x y hx hy ex ey xy
     rcases step ey with ⟨_,_,_,m,_⟩ | ⟨e,_⟩
     · apply Classical.byContradiction

@@ -44,7 +44,7 @@ theoremₛ ee_column_l {ω n v d e κ U N} (hω : M.IsOmega ω) (hn : M.mem n ω
   obtain_dep ⟨kk, hk⟩ := (I).total κ κ
   obtainₛ f, base, graph := ⟪i ∈ n ↦ x ∈ N | x = i⟫ using I
   case bound => exact fun i x hi hx => hx.symm ▸ (names i).mpr (Or.inl hi)
-  obtain_dep ⟨f₁, h₁, old₁, end₁⟩ := tt_column_append_l hZF ho hv base ((names kw).mpr (Or.inr (Or.inr ⟨ω, hωU, hw⟩)))
+  obtain_dep ⟨f₁, h₁, old₁, end₁⟩ := fillₛ tt_column_append_l via [(names kw).mpr (Or.inr (Or.inr ⟨ω, hωU, hw⟩))]
   obtain_dep ⟨f₂, h₂, old₂, end₂⟩ := tt_column_append_l hZF vo hd h₁ ((names kn).mpr (Or.inr (Or.inr ⟨n, hnU, hnn⟩)))
   obtain_dep ⟨f₃, h₃, old₃, end₃⟩ := tt_column_append_l hZF dord he h₂ ((names n).mpr (Or.inr (Or.inl rfl)))
   obtain_dep ⟨C, hC, old₄, end₄⟩ := tt_column_append_l hZF eo hb h₃ ((names kk).mpr (Or.inr (Or.inr ⟨κ, hκU, hk⟩)))
@@ -52,7 +52,7 @@ theoremₛ ee_column_l {ω n v d e κ U N} (hω : M.IsOmega ω) (hn : M.mem n ω
   have ve := (he v).mpr (Or.inl hd.predecessor_mem)
   refine_pack ⟨b, C, kw, kn, kk, hb, hbω, hC, hw, hnn, hk, ?_, ?_, ?_, ?_, end₄⟩
   · chaseₛ
-  · exact (old₄ n kw ne).mpr ((old₃ n kw ((hd n).mpr (Or.inl hv.predecessor_mem))).mpr ((old₂ n kw hv.predecessor_mem).mpr end₁))
+  · balance [old₄]
   · balance [Iff.mpr, old₄, old₃, hd.predecessor_mem]
   · balance [Iff.mpr, old₄, he.predecessor_mem]
 
@@ -144,12 +144,12 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Eb_stretch_d.read_l {ω κ K L X R F c d j N S B t D v}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
+    (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
+    (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j)
     (hB : M.mem B X) (trans : M.TransitiveSet B) (ht : M.mem t B)
     (h : Eb_stretch_d ω κ L K X B F t D v) : Et_stretch_d hZF ω κ L F X R t D v := by
   obtain_dep ⟨A, _, Q, _, Y, _, e, _, y, _, collapse, value, cut⟩ := h
-  have image := ((collapse.image_l hZF source family hm hn ultra hB trans).2 t y ht).mp value
+  have image := ((fillₛ collapse.image_l via []).2 t y ht).mp value
   exact_pack ⟨c, d, N, S, j, y, hm, hn, ultra, image, cut⟩
 
 theoremₛ Et_stretch_d.bounded_l {ω κ K L X R F V B t D v}
@@ -159,10 +159,10 @@ theoremₛ Et_stretch_d.bounded_l {ω κ K L X R F V B t D v}
     (h : Et_stretch_d hZF ω κ L F X R t D v) : Eb_stretch_d ω κ L K X B F t D v := by
   have hBX := source.transitive V level.member B hB
   obtain_dep ⟨c, d, N, S, j, y, hm, hn, ultra, image, cut⟩ := h
-  obtain_dep ⟨B', _, hBB⟩ := (ultra.elementary_l hZF hm.1 hn.1).1.1.2.2 B hBX
+  chaseₛ [(ultra.elementary_l hZF hm.1 hn.1).1] at B as ⟨B', _, hBB⟩
   obtain_dep ⟨hB', A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source power family hm hn ultra
     hL hF hl level hκ hB trans hBB
-  have value := ((collapse.image_l hZF source family hm hn ultra hBX trans).2 t y ht).mpr image
+  have value := ((fillₛ collapse.image_l via []).2 t y ht).mpr image
   have owned : M.mem A X ∧ M.mem Q X ∧ M.mem e X ∧ M.mem y X := by
     obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := collapse
     obtain_dep ⟨u, _, _, _, _, _, _, _, _, _, _, huy⟩ := value
@@ -195,10 +195,10 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ et_stretch_sat_l {d K₀ R V c c' N S j} (ρ : Env M d) (ω κ L X F t D v)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) K₀ (X.eval ρ) R) (power : Sc_power_d (X.eval ρ))
+    (source : Ep_source_d I (ω.eval ρ) (κ.eval ρ) K₀ (X.eval ρ) R) (power : Sc_power_d (X.eval ρ))
     (family : Em_source_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ))
     (hm : Smem_d I c (X.eval ρ) R) (hn : Smem_d I c' N S)
-    (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) c c' j)
+    (ultra : It_ultra_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) c c' j)
     (hL : M.mem (L.eval ρ) (X.eval ρ)) (hF : M.mem (F.eval ρ) (X.eval ρ))
     (hl : M.IsLimitOrdinal (L.eval ρ)) (level : Er_level_d (X.eval ρ) (L.eval ρ) V)
     (hκ : M.mem (κ.eval ρ) V) (ht : M.mem (t.eval ρ) V) :
@@ -239,7 +239,7 @@ theoremₛ et_stretch_sat_l {d K₀ R V c c' N S j} (ρ : Env M d) (ω κ L X F 
   · intro stretch
     have htX := source.transitive V level.member (t.eval ρ) ht
     obtain_dep ⟨P, hP, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair (t.eval ρ) (t.eval ρ) htX htX
-    have hPV := level.hierarchy.pair_mem_l hZF source.transitive level.member hl ht ht hP pair
+    haveₛ hPV := level.hierarchy.pair_mem_l via [hZF, source.transitive, level.member]
     obtain_dep ⟨B, hB, trans, sub⟩ := sc_rank_cover_l source.transitive level.member level.hierarchy P hPV
     have htB := sub (t.eval ρ) ((pair (t.eval ρ)).mpr (Or.inl rfl))
     exact_pack ⟨K₀, source.finite.mem_l, H₀, hH₀, B, source.transitive V level.member B hB,
@@ -261,7 +261,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同源的有界可数闭性直接给出实际超幂，不向调用者索取超幂或测度族见证。 -/
 theoremₛ et_stretch_closed_l {d K R V} (ρ : Env M d) (ω κ L X F t D v : Term d)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R)
+    (source : Ep_source_d I (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R)
     (closed : Sc_bounded_omega_closed_d I (ω.eval ρ) (X.eval ρ) R) (power : Sc_power_d (X.eval ρ))
     (loc : It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ))
     (hl : M.IsLimitOrdinal (L.eval ρ)) (level : Er_level_d (X.eval ρ) (L.eval ρ) V)
@@ -281,7 +281,7 @@ local_alias "N₀" => rt_model_l T nt
 
 include hT in
 theoremₛ et_stretch_source_l {d K R V} (ρ : Env N₀ d) (ω κ L X F t D v)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ).val (κ.eval ρ).val K (X.eval ρ).val R)
+    (source : Ep_source_d I (ω.eval ρ).val (κ.eval ρ).val K (X.eval ρ).val R)
     (closed : Sc_bounded_omega_closed_d I (ω.eval ρ).val (X.eval ρ).val R)
     (power : Sc_power_d (X.eval ρ).val)
     (loc : It_local_d I (ω.eval ρ).val (X.eval ρ).val R (κ.eval ρ).val (L.eval ρ).val (F.eval ρ).val)
@@ -294,7 +294,7 @@ theoremₛ et_stretch_source_l {d K R V} (ρ : Env N₀ d) (ω κ L X F t D v)
     (image_env_l (M := N₀) (N := M) Subtype.val ρ) ω κ L X F t D v
   simp only [eval_image_env_l (M := N₀) (N := M) Subtype.val ρ] at read
   exact (rt_model_delta_l hT nt (et_stretch_delta_l ..) ρ).trans
-    (read source closed power loc hl level hκ ht)
+    (fillₛ read via [])
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -320,7 +320,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ et_quality_sat_l {d δ K R n B U Q} (ρ : Env M d) (ω κ L X F t D v)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R)
+    (source : Ep_source_d I (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R)
     (hX : V_d I δ (X.eval ρ)) (hδ : M.IsLimitOrdinal δ) (hκL : M.mem (κ.eval ρ) (L.eval ρ))
     (hn : M.mem n (ω.eval ρ)) (hB : V_d I (κ.eval ρ) B)
     (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ.eval ρ)
@@ -328,30 +328,29 @@ theoremₛ et_quality_sat_l {d δ K R n B U Q} (ρ : Env M d) (ω κ L X F t D v
     Formula.satisfies ρ (et_quality_m ω κ L X F t D v) ↔
       It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ) ∧
       Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ) ∧
-      Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) ∧
+      Ex_strength_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) ∧
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
   obtain_dep ⟨c, model⟩ := source.code
   have read (loc : It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ))
       (inacc : Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ)) :
       Formula.satisfies ρ (et_stretch_m ω κ L X F t D v) ↔
         Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-    obtain_dep ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l (ZF.modelsKP hZF) hδ hX inacc
+    obtain_dep ⟨above, regular, strong⟩ := fillₛ sc_v_inaccessible_up_l via [hX]
     have hLX : M.mem (L.eval ρ) (X.eval ρ) := by obtain_dep ⟨_, _, h, _, _⟩ := loc; exact h
     have hLδ := ZF.v_ordinal_height_l hZF hX regular.isCardinal.1 hLX
-    obtain_dep ⟨V, hV⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
+    obtainₛ V from ZF.v_exists_l I hZF regular.isCardinal.1
     have hUV := tt_constants_rank_l hZF hV regular.isLimitOrdinal hκL hB constants
     haveₛ hQV := pool.rank_mem_l via [source.omega, regular.isLimitOrdinal, ZF.v_ordinal_mem_l I hZF hV above]
     exact et_stretch_closed_l hZFC ρ ω κ L X F t D v source
       (sc_v_bounded_omega_closed_l (ZF.modelsKP hZF) source.omega hδ hX source.omega_mem model) (sc_v_power_l (ZF.modelsKP hZF) hδ hX) loc regular.isLimitOrdinal
-      (ep_relative_rank_l hZFC source hX hδ hLδ above regular strong hV)
+      (fillₛ ep_relative_rank_l via [])
       (ZF.v_ordinal_mem_l I hZF hV hκL) (v_subset_mem_l I hV hQV type)
-  rw [et_quality_m, Formula.satisfies_conj_iff, ex_quality_sat_l (ZF.modelsKP hZF) ρ ω κ L X F source]
-  exact ⟨fun ⟨⟨loc, inacc, strength⟩, h⟩ => ⟨loc, inacc, strength, (read loc inacc).mp h⟩,
-    fun ⟨loc, inacc, strength, h⟩ => ⟨⟨loc, inacc, strength⟩, (read loc inacc).mpr h⟩⟩
+  rw [et_quality_m, Formula.satisfies_conj_iff, (fillₛ ex_quality_sat_l .. L X F source)]
+  balance via []
 
 theoremₛ et_quality_source_l {T} (hT : M.TransitiveSet T) (nt : Nonempty {x // M.mem x T})
     {d δ K R n B U Q} (ρ : Env (rt_model_l T nt) d) (ω κ L X F t D v)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ).val (κ.eval ρ).val K (X.eval ρ).val R)
+    (source : Ep_source_d I (ω.eval ρ).val (κ.eval ρ).val K (X.eval ρ).val R)
     (hX : V_d I δ (X.eval ρ).val) (hδ) (hκL : M.mem (κ.eval ρ).val (L.eval ρ).val)
     (hn : M.mem n (ω.eval ρ).val) (hB : V_d I (κ.eval ρ).val B)
     (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = (κ.eval ρ).val)
@@ -359,13 +358,13 @@ theoremₛ et_quality_source_l {T} (hT : M.TransitiveSet T) (nt : Nonempty {x //
     Formula.satisfies ρ (et_quality_m ω κ L X F t D v) ↔
       It_local_d I (ω.eval ρ).val (X.eval ρ).val R (κ.eval ρ).val (L.eval ρ).val (F.eval ρ).val ∧
       Sc_inaccessible_d (ω.eval ρ).val (X.eval ρ).val (L.eval ρ).val ∧
-      Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ).val (κ.eval ρ).val (L.eval ρ).val (X.eval ρ).val (F.eval ρ).val ∧
+      Ex_strength_d I (ω.eval ρ).val (κ.eval ρ).val (L.eval ρ).val (X.eval ρ).val (F.eval ρ).val ∧
       Et_stretch_d hZF (ω.eval ρ).val (κ.eval ρ).val (L.eval ρ).val (F.eval ρ).val
         (X.eval ρ).val R (t.eval ρ).val (D.eval ρ).val (v.eval ρ).val := by
   have read := et_quality_sat_l hZFC (δ := δ) (K := K) (R := R) (n := n) (B := B) (U := U) (Q := Q)
     (image_env_l (M := rt_model_l T nt) (N := M) Subtype.val ρ) ω κ L X F t D v
   simp only [eval_image_env_l (M := rt_model_l T nt) (N := M) Subtype.val ρ] at read
-  exact (rt_model_delta_l hT nt (et_quality_delta_l ..) ρ).trans (read source hX hδ hκL hn hB constants pool type)
+  exact (rt_model_delta_l hT nt (et_quality_delta_l ..) ρ).trans (fillₛ read via [])
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -379,7 +378,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ee_step_d (hZF : M.Models ZF) (ω κ δ n s c X R t τ : M.Domain) : Prop :=
+noncomputable defₛ Ee_step_d (hZF : M.Models ZF) (ω κ δ n s c X R t τ : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ L F B U D v, M.mem L δ ∧ M.mem κ L ∧ M.mem τ L ∧ V_d I τ B ∧
     (∀ x, M.mem x U ↔ M.mem x B ∨ x = τ) ∧ Tt_pool_d I ω n U D ∧ Tt_truth_d I ω c n s δ D v ∧
@@ -401,13 +400,12 @@ end
 noncomputable def ee_step_s : UnarySchema 7 where
   code := closedₛ[ee_step_schema_m_freeClosed] ee_step_schema_m
 
-noncomputable def ee_step_m {d} (ω κ δ n h X t τ : Term d) : Formula 1 d :=
+noncomputable defₛ ee_step_m {d} (ω κ δ n h X t τ : Term d) : Formula 1 d :=
   pred_m ee_step_s (Fin.cases t (Fin.cases X (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))))) τ
-@[simp] theoremₛ ee_step_closed_l {d} (ω κ δ n h X t τ : Term d)
+@[simp] theoremₛ ee_step_closed_l {d} (ω κ δ n h X t τ)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hd : δ.freeSupport = []) (hn : n.freeSupport = [])
     (hh : h.freeSupport = []) (hx : X.freeSupport = []) (ht : t.freeSupport = []) (hr : τ.freeSupport = []) :
-    (ee_step_m ω κ δ n h X t τ).FreeClosed := pred_m_freeClosed ee_step_s _ _
-      (Fin.cases ht (Fin.cases hx (Fin.cases hh (Fin.cases hn (Fin.cases hd (Fin.cases hk (fun _ => hw))))))) hr
+    (ee_step_m ω κ δ n h X t τ).FreeClosed := pred_m_freeClosed ee_step_s _ _ (by rowₛ) hr
 
 variable (hZFC : M.Models ZFC) {ω ν μ A Y : M.Domain} (hω : M.IsOmega ω)
   (hA : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ν A)
@@ -421,7 +419,7 @@ local_alias "J" => fp_rank_interpretation_l I hZF hω hY hωY
 
 include hω hA hY hs in
 private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀ U₀ Q c S s}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ.val K Z.val R) (hZ : V_d I δ.val Z.val)
+    (source : Ep_source_d I ω κ.val K Z.val R) (hZ : V_d I δ.val Z.val)
     (hδ : M.IsLimitOrdinal δ.val) (hωδ : M.mem ω δ.val) (hτδ : M.mem τ.val δ.val)
     (hB₀ : V_d I κ.val B₀) (constants₀ : ∀ x, M.mem x U₀ ↔ M.mem x B₀ ∨ x = κ.val)
     (pool₀ : Tt_pool_d I ω n.val U₀ Q) (sub : M.MemberSubset t.val Q)
@@ -451,7 +449,7 @@ private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀
       Formula.satisfies (η L F B U D v) (et_quality_m (.bound 13) (.bound 12) (.bound 5) (.bound 8)
         (.bound 4) (.bound 7) (.bound 1) .newest) ↔
       It_local_d I ω Z.val R κ.val L.val F.val ∧ Sc_inaccessible_d ω Z.val L.val ∧
-        Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ.val L.val Z.val F.val ∧ Et_stretch_d hZF ω κ.val L.val F.val Z.val R t.val D.val v.val :=
+        Ex_strength_d I ω κ.val L.val Z.val F.val ∧ Et_stretch_d hZF ω κ.val L.val F.val Z.val R t.val D.val v.val :=
     et_quality_source_l hZFC trans _ (η L F B U D v) (.bound 13) (.bound 12) (.bound 5) (.bound 8)
       (.bound 4) (.bound 7) (.bound 1) .newest source hZ hδ hk hn hB₀ constants₀ pool₀ sub
   dsimp only [η, ρ] at const pools types quality
@@ -466,9 +464,9 @@ private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀
       by balance [Iff.mp, types] , (quality L F B U D v hk).mp he⟩
   · rintro ⟨L, F, B, U, D, v, hl, hk, ht, hb, hc, hp, hv, loc, inacc, strength, stretch⟩
     have hf : M.mem F Z.val := by obtain_dep ⟨_, _, _, hf, _⟩ := loc; exact hf
-    have hB := ZF.v_mem_l I hZF hb hZ hτδ
+    haveₛ hB := ZF.v_mem_l via [hZF]
     have hU := tt_constants_rank_l hZF hZ hδ hτδ hb hc
-    have hD := hp.rank_mem_l (ZF.modelsKP hZF) hω hZ hδ (ZF.v_ordinal_mem_l I hZF hZ hωδ) hn hU
+    haveₛ hD := hp.rank_mem_l via [ZF.v_ordinal_mem_l I hZF hZ hωδ]
     have hV := v_subset_mem_l I hZ hD (fun p pp => ((hv p).mp pp).1)
     let l : (N₀).Domain := ⟨L, trans δ.val δ.property L hl⟩
     let f : (N₀).Domain := ⟨F, trans Z.val Z.property F hf⟩
@@ -483,7 +481,7 @@ private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀
 
 include hω hA hY hs in
 theoremₛ ee_step_source_l {d} (ρ : Env N₀ d) (w κ δ n h Z t τ : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {K R B U Q c S s} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (κ.eval ρ).val K (Z.eval ρ).val R)
+    {K R B U Q c S s} (source : Ep_source_d I ω (κ.eval ρ).val K (Z.eval ρ).val R)
     (hZ : V_d I (δ.eval ρ).val (Z.eval ρ).val) (hδ : M.IsLimitOrdinal (δ.eval ρ).val)
     (hωδ : M.mem ω (δ.eval ρ).val) (hτδ : M.mem (τ.eval ρ).val (δ.eval ρ).val)
     (hB : V_d I (κ.eval ρ).val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = (κ.eval ρ).val)
@@ -515,7 +513,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ee_realized_d (hZF : M.Models ZF) (ω κ δ n s c X R : M.Domain) : Prop :=
+noncomputable defₛ Ee_realized_d (hZF : M.Models ZF) (ω κ δ n s c X R : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ B U D t, V_d I κ B ∧ (∀ x, M.mem x U ↔ M.mem x B ∨ x = κ) ∧
     Tt_pool_d I ω n U D ∧ Tt_truth_d I ω c n s δ D t ∧ ∀ τ, M.mem τ δ → Ee_step_d hZF ω κ δ n s c X R t τ
@@ -530,9 +528,9 @@ set_predicate Ee_realized_schema_d / ee_realized_schema_m (h n δ κ ω) bound i
 noncomputable def ee_realized_s : UnarySchema 4 where
   code := closedₛ[ee_realized_schema_m_freeClosed] ee_realized_schema_m
 
-noncomputable def ee_realized_m {d} (ω κ δ n h : Term d) : Formula 1 d :=
+noncomputable defₛ ee_realized_m {d} (ω κ δ n h : Term d) : Formula 1 d :=
   pred_m ee_realized_s (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω)))) h
-@[simp] theoremₛ ee_realized_closed_l {d} (ω κ δ n h : Term d)
+@[simp] theoremₛ ee_realized_closed_l {d} (ω κ δ n h)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hd : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) : (ee_realized_m ω κ δ n h).FreeClosed :=
   pred_m_freeClosed ee_realized_s _ _ (Fin.cases hn (Fin.cases hd (Fin.cases hk (fun _ => hw)))) hh
@@ -549,7 +547,7 @@ local_alias "J" => fp_rank_interpretation_l I hZF hω hY hωY
 
 include hω hA hY hs in
 private theoremₛ ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ.val K X R) (hX : V_d I δ.val X)
+    (source : Ep_source_d I ω κ.val K X R) (hX : V_d I δ.val X)
     (hδ : M.IsLimitOrdinal δ.val) (hωδ : M.mem ω δ.val) (hκδ : M.mem κ.val δ.val)
     (hm : Smem_d I c A S) (hn : M.mem n.val ω) (tuple : Fn0_d n.val A s) (point : M.mem δ.val A)
     (agree : Sx_graph_d I K₀ s h.val) :
@@ -559,7 +557,7 @@ private theoremₛ ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s
   have trans := v_transitive_l I hY
   obtain_dep ⟨B, U, hb, hu, constants⟩ := tt_constants_exists_l hZF hX hδ hκδ
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n.val U
-  have hD := pool.rank_mem_l (ZF.modelsKP hZF) hω hX hδ source.omega_mem hn hu
+  haveₛ hD := pool.rank_mem_l via [source.omega_mem]
   have types (Z t : (N₀).Domain) : Formula.satisfies ((ρ.push Z).push t)
       (tf_kappa_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest) ↔
         Tt_truth_d I ω c n.val s δ.val D t.val :=
@@ -600,7 +598,7 @@ private theoremₛ ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s
 
 include hω hA hY hs in
 theoremₛ ee_realized_source_l {d} (ρ : Env N₀ d) (w κ δ n h : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {K X R c S s} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (κ.eval ρ).val K X R)
+    {K X R c S s} (source : Ep_source_d I ω (κ.eval ρ).val K X R)
     (hX : V_d I (δ.eval ρ).val X) (hδ : M.IsLimitOrdinal (δ.eval ρ).val)
     (hωδ : M.mem ω (δ.eval ρ).val) (hκδ : M.mem (κ.eval ρ).val (δ.eval ρ).val)
     (hm) (hn : M.mem (n.eval ρ).val ω) (tuple : Fn0_d (n.eval ρ).val A s)
@@ -636,12 +634,12 @@ private theoremₛ st_ee_slots_l {ω w v d e b n} (hω : M.IsOmega ω) (hb : M.m
     (hn : M.mem n ω) (hnb : M.MemberSubset n b) :
     ∃ a m G u, Sformula_d Q ω a m G u ∧ ∀ (hZFC : M.Models ZFC) ν μ X Y Z c R c' R' κ δ K S s f,
       V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ →
-      M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
+      M.mem ω δ → M.mem κ δ → Ep_source_d Q ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
       Fn0_d n X s → M.mem δ X → M.IsSetFunctionFromTo Q f ω Y →
       (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f →
         (Satisfies_d Q ω c' a f ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c Z S) := by
-  let φ : Formula 1 5 := ee_realized_m (.bound 4) (.bound 1) (.bound 2) (.bound 3) .newest
+  let φ := set! (x y z u v) ⟪⌜ee_realized_m⌝ₚ(v, y, z, u, x)⟫
   obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (ee_realized_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl)
     (Fin.cases e (Fin.cases d (Fin.cases v (fun _ => w)))) (Fin.cases he (Fin.cases hd (Fin.cases hv (fun _ => hw))))
@@ -650,12 +648,12 @@ private theoremₛ st_ee_slots_l {ω w v d e b n} (hω : M.IsOmega ω) (hb : M.m
   have hωY := fn.output_mem_of_pairMember fw
   have sfn := fn0_function_l (ZF.modelsKP hZF) fs
   let ρ : Env (smdl_structure_l Q (R := R') upper.1.2.1) 4 :=
-    ⟨Fin.cases ⟨κ, fn.output_mem_of_pairMember fe⟩ (Fin.cases ⟨δ, fn.output_mem_of_pairMember fd⟩
-      (Fin.cases ⟨n, fn.output_mem_of_pairMember fv⟩ (fun _ => ⟨ω, hωY⟩))), fun _ => ⟨ω, hωY⟩⟩
+    ⟨Fin.cases ⟨κ, by chaseₛ⟩ (Fin.cases ⟨δ, by chaseₛ⟩
+      (Fin.cases ⟨n, by chaseₛ⟩ (fun _ => ⟨ω, hωY⟩))), fun _ => ⟨ω, hωY⟩⟩
   have graph h (hh : M.IsSetFunctionFromTo K₀ h n X)
       (same : ∀ i x, M.mem i n → (M.PairMember K₀ i x h ↔ M.PairMember Q i x f)) : Sx_graph_d Q K₀ s h :=
-    fun i x => ⟨fun hx => (orig i x (hh.input_mem_of_pairMember hx)).mpr ((same i x (hh.input_mem_of_pairMember hx)).mp hx),
-      fun hx => (same i x (sfn.input_mem_of_pairMember hx)).mpr ((orig i x (sfn.input_mem_of_pairMember hx)).mp hx)⟩
+    fun i x => ⟨fun hx => (orig i x (by chaseₛ)).mpr ((same i x (by chaseₛ)).mp hx),
+      fun hx => (same i x (by chaseₛ)).mpr ((orig i x (by chaseₛ)).mp hx)⟩
   have atom (h : (smdl_structure_l Q (R := R') upper.1.2.1).Domain) (same : Sx_graph_d Q K₀ s h.val) :
       Formula.satisfies (ρ.push h) φ ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c Z S := by
     let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 5 := ⟨(ρ.push h).bound, (ρ.push h).free⟩
@@ -667,7 +665,7 @@ private theoremₛ st_ee_slots_l {ω w v d e b n} (hω : M.IsOmega ω) (hb : M.m
     balance [Iff.mp, atom, graph, h.val]
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K₀ hZF sfn
-    have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+    haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
       (fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i (hω.transitive (ZF.modelsKP hZF) n hn i hi))) hh)
@@ -678,7 +676,7 @@ theoremₛ st_ee_build_l .. (hω hn) :
     ∃ v d e a m G u, M.SuccessorOf v n ∧ M.SuccessorOf d v ∧ M.SuccessorOf e d ∧ Sformula_d Q ω a m G u ∧
       ∀ (hZFC : M.Models ZFC) ν μ X Y Z c R c' R' κ δ K S s f,
       V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ →
-      M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
+      M.mem ω δ → M.mem κ δ → Ep_source_d Q ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
       Fn0_d n X s → M.mem δ X → M.IsSetFunctionFromTo Q f ω Y →
       (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f →
@@ -697,7 +695,7 @@ theoremₛ st_ee_build_l .. (hω hn) :
 
 noncomputable def Ee_stretch_read_d (ω n v d e z : M.Domain) : Prop := ∀ ν μ X Y Z c R c' R' κ δ K S s f,
     V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ →
-    M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
+    M.mem ω δ → M.mem κ δ → Ep_source_d Q ω κ K Z S → Smem_d Q c X R → Smem_d Q c' Y R' →
     Fn0_d n X s → M.mem δ X → M.IsSetFunctionFromTo Q f ω Y →
     (∀ i x, M.mem i n → (Rd_entry_d i x s ↔ Rd_entry_d i x f)) →
     Rd_entry_d n ω f → Rd_entry_d v n f → Rd_entry_d d δ f → Rd_entry_d e κ f →
@@ -747,7 +745,7 @@ theoremₛ Ee_stretch_program_d.query_l {ω κ n U D v d e z p} (hω : M.IsOmega
     (code : Ee_stretch_code_d ω n κ v d e z p) (hpD : M.mem p D) :
     ∀ (hZFC : M.Models ZFC) ν μ A Y X c R c' R' δ K S s t,
       V_d I ν A → V_d I μ Y → M.SuccessorOf μ ν → V_d I δ X → M.IsLimitOrdinal δ →
-      M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X S → Smem_d I c A R → Smem_d I c' Y R' →
+      M.mem ω δ → M.mem κ δ → Ep_source_d I ω κ K X S → Smem_d I c A R → Smem_d I c' Y R' →
       Tt_realized_d I ω c' Y R' n s δ U D t → Fn0_d n A s → M.mem δ A →
         (M.mem p t ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c X S) := by
   obtain_dep ⟨C, kw, kn, kk, pair, hw, hnn, hk, old, cw, cn, cd, ck⟩ := code
@@ -761,13 +759,13 @@ theoremₛ Ee_stretch_program_d.query_l {ω κ n U D v d e z p} (hω : M.IsOmega
     type.tuple type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) cf)
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr) type.point
   have value i q x (hc : Rd_entry_d i q C) (val : Tn_value_d n s δ q x) : Rd_entry_d i x f :=
-    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hbω i (cf.input_mem_of_pairMember hc),
-      Or.inl ⟨cf.input_mem_of_pairMember hc, (assign.2 i x).mpr ⟨q, hc, val⟩⟩⟩
+    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hbω i (by chaseₛ),
+      Or.inl ⟨by chaseₛ, (assign.2 i x).mpr ⟨q, hc, val⟩⟩⟩
   have vars i x (hx : Rd_entry_d i x s) : Rd_entry_d i x f :=
     value i i x (old i (type.tuple.bound_l hx).1) (Or.inl hx)
   have same i x (hi : M.mem i n) : Rd_entry_d i x s ↔ Rd_entry_d i x f := by
     refine ⟨vars i x, fun hx => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := type.tuple.2.1 i hi
+    chaseₛ [type.tuple] at i as ⟨y, _, hy⟩
     exact (ff.1.2 i y x (vars i y hy) hx) ▸ hy
   exact (type.truth p).trans ((and_iff_right hpD).trans
     ((tt_query_decode_l I (ZF.modelsKP hZF) pair program.natural hbω cf.2.1 assign fill).trans
@@ -787,9 +785,9 @@ theoremₛ ee_query_build_l {ω κ n B U D} (hω) (hn : M.mem n ω)
         (M.mem p t ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c X S) := by
   obtain_dep ⟨v, d, e, z, program⟩ := ee_stretch_program_l hZF hω hn
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  obtain ⟨hωU, hnU⟩ := tt_constants_finite_l hZF hω hn hκ hB constants
+  obtain ⟨hωU, hnU⟩ := fillₛ tt_constants_finite_l via []
   obtain_dep ⟨b, C, kw, kn, kk, _, hbω, cf, hw, hnn, hk, old, cw, cn, cd, ck⟩ :=
-    ee_column_l hZF hω hn program.next program.point program.critical hωU hnU ((constants κ).mpr (Or.inr rfl)) names
+    (fillₛ ee_column_l via [program.next, program.point, program.critical, (constants κ).mpr (Or.inr rfl)])
   obtain_dep ⟨p, pair⟩ := (I).total z C
   have hpD := (prod p).mpr ⟨z, program.natural, C, (seq C).mpr ⟨b, hbω, cf⟩, pair⟩
   have code : Ee_stretch_code_d ω n κ v d e z p := ⟨C, kw, kn, kk, pair, hw, hnn, hk, old, cw, cn, cd, ck⟩

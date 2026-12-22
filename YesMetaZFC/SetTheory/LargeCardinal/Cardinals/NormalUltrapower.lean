@@ -16,7 +16,7 @@ structure Nu_rep_m (κ : M.Domain) where
   function : M.IsSetFunction I graph
   domain : M.IsDomainOf I κ graph
 
-noncomputable def Nu_pred_atom_d {κ : M.Domain} (U : M.Domain → Prop) (R : M.Domain → M.Domain → Prop)
+noncomputable defₛ Nu_pred_atom_d {κ} (U : M.Domain → Prop) (R : M.Domain → M.Domain → Prop)
     (f g : Nu_rep_m I κ) : Prop := ∃ A, U A ∧ ∀ ξ, M.mem ξ A →
   ∃ x y, M.PairMember I ξ x f.graph ∧ M.PairMember I ξ y g.graph ∧ R x y
 
@@ -26,10 +26,10 @@ noncomputable abbrev Nu_atom_d {κ : M.Domain} (U : M.Domain) (R : M.Domain → 
 noncomputable abbrev Nu_eq_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U Eq f g
 noncomputable abbrev Nu_mem_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U M.mem f g
 
-noncomputable def Nu_const_d {κ : M.Domain} (x : M.Domain) (f : Nu_rep_m I κ) : Prop :=
+noncomputable defₛ Nu_const_d .. (x : M.Domain) (f) : Prop :=
   ∀ ξ, M.mem ξ κ → M.PairMember I ξ x f.graph
 
-theoremₛ Nu_rep_m.total_l {κ} (f : Nu_rep_m I κ) {ξ}
+theoremₛ Nu_rep_m.total_l .. (f) {ξ}
     (hξ : M.mem ξ κ) : ∃ x, M.PairMember I ξ x f.graph := (f.domain ξ).mp hξ
 
 theoremₛ Nu_eq_d.symm_l {κ U : M.Domain} {f g : Nu_rep_m I κ} (h : Nu_eq_d I U f g) :
@@ -57,7 +57,7 @@ theoremₛ Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
   obtain_dep ⟨B, hB, b⟩ := b
   obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  chaseₛ [g.function]
+  balance via [g.function]
 
 theoremₛ Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U f f') : Nu_atom_d I U R f' g := by
@@ -65,7 +65,7 @@ theoremₛ Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_re
   obtain_dep ⟨B, hB, b⟩ := b
   obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  chaseₛ [f.function]
+  balance via [f.function]
 
 theoremₛ Nu_atom_d.right_l {R : M.Domain → M.Domain → Prop} {f g g' : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U g g') : Nu_atom_d I U R f g' :=
@@ -83,12 +83,12 @@ noncomputable def nu_setoid_l : Setoid (Nu_rep_m I κ) where
 
 noncomputable abbrev Nu_raw_m := Quotient (nu_setoid_l I hU)
 
-noncomputable def nu_class_l (f : Nu_rep_m I κ) : Nu_raw_m I hU := Quotient.mk _ f
+noncomputable defₛ nu_class_l (f) : Nu_raw_m I hU := Quotient.mk _ f
 
-noncomputable def nu_member_d (x y : Nu_raw_m I hU) : Prop :=
+noncomputable defₛ nu_member_d (x y : Nu_raw_m I hU) : Prop :=
   Quotient.liftOn₂ x y (Nu_mem_d I U) (fun _ _ _ _ h k => propext (nu_atom_congr_l I hU h k))
 
-theoremₛ nu_class_eq_l (f g : Nu_rep_m I κ) :
+theoremₛ nu_class_eq_l (f g) :
     nu_class_l I hU f = nu_class_l I hU g ↔ Nu_eq_d I U f g :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := nu_setoid_l I hU) h⟩
 
@@ -96,9 +96,9 @@ theoremₛ nu_class_member_l (f g) :
     nu_member_d I hU (nu_class_l I hU f) (nu_class_l I hU g) ↔ Nu_mem_d I U f g := Iff.rfl
 
 omit hU in
-theoremₛ nu_const_exists_l (hZF : M.Models ZF) (x : M.Domain) :
+theoremₛ nu_const_exists_l (hZF : M.Models ZF) (x) :
     ∃ f : Nu_rep_m I κ, Nu_const_d I x f := by
-  obtainₛ A, hA := ⟪{x}⟫
+  letₛ A := ⟪{x}⟫
   obtainₛ f, hf, spec := ⟪κ ↦ x⟫ using I via ((hA x).mpr rfl)
   exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ hξ => (spec ξ x).mpr ⟨hξ, rfl⟩⟩
 
@@ -107,7 +107,7 @@ theoremₛ nu_const_atom_l (proper : FilterZF.Proper_d (ℳ := M) U)
     (hf : Nu_const_d I x f) (hg : Nu_const_d I y g) : Nu_atom_d I U R f g ↔ R x y := by
   constructor
   · rintro ⟨A, hA, h⟩
-    obtain ⟨ξ, hξ⟩ := proper A hA
+    obtainₛ ξ from proper A hA
     obtain_dep ⟨v, w, fv, gw, vw⟩ := h ξ hξ
     exact f.function.2 ξ v x fv (hf ξ (hU.1 A hA ξ hξ)) ▸
       g.function.2 ξ w y gw (hg ξ (hU.1 A hA ξ hξ)) ▸ vw
@@ -118,7 +118,7 @@ noncomputable def Nu_image_d (x : M.Domain) (q : Nu_raw_m I hU) : Prop :=
   ∃ f : Nu_rep_m I κ, Nu_const_d I x f ∧ nu_class_l I hU f = q
 
 theoremₛ nu_image_total_l (hZF x) : ∃ q, Nu_image_d I hU x q := by
-  obtain ⟨f, hf⟩ := nu_const_exists_l I hZF (κ := κ) x
+  obtainₛ f from nu_const_exists_l I hZF (κ := κ) x
   exact ⟨nu_class_l I hU f, f, hf, rfl⟩
 
 theoremₛ nu_image_eq_l (proper)
@@ -135,7 +135,7 @@ theoremₛ nu_image_member_l (proper)
   obtain ⟨g, hg, rfl⟩ := hy
   balance [nu_const_atom_l]
 
-noncomputable def nu_structure_l (hZF : M.Models ZF) : Structure.{u} where
+noncomputable defₛ nu_structure_l (hZF) : Structure.{u} where
   Domain := Nu_raw_m I hU
   nonempty := by
     obtain ⟨x⟩ := M.nonempty

@@ -42,7 +42,7 @@ theoremₛ ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t} (hw : M.IsOmega �
   have closed := (ja_step_spec_l K hy).1.1
   obtain_dep ⟨Q, G, hg, zero, succ, inside, loc, union⟩ := ja_step_finite_l Z hw tx hy
   obtain_dep ⟨i, U, ei, htU⟩ := (union t).mp ht
-  have iω := hg.input_mem_of_pairMember ei
+  chaseₛ as iω : M.mem i ω
   obtain_dep ⟨n, hn, hnω⟩ := hw.1.2 i iω
   obtain_dep ⟨hnY, F, hFY, hf⟩ := loc n hnω
   have fn := hf.isSetFunctionFromTo hg ((hw.isOrdinal h).transitive n hnω)
@@ -53,13 +53,13 @@ theoremₛ ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t} (hw : M.IsOmega �
   obtainₛ W, hW, spec := ⟪j ∈ n ↦ p ∈ Y | Ra_row_witness_d(F, j, p)⟫ using I
   case total =>
     intro j hj
-    obtain_dep ⟨U, _, hu⟩ := fn.2.2 j hj
-    obtain ⟨S, hs⟩ := KP.exists_insert h U U
+    chaseₛ [fn] at j as ⟨U, _, hu⟩
+    obtainₛ S, hs := ⟪U ∪ {U}⟫
     have ss : M.SuccessorOf S U := fun t => (hs t).trans (or_congr_right
       ⟨fun e => e ▸ (fun _ => Iff.rfl), h.1.eq_of_same_members _ _⟩)
     obtain ⟨V, hv⟩ := rd_step_exists_l h S
-    obtain ⟨r, hr⟩ := I.total S V
-    obtain ⟨p, hp⟩ := I.total U r
+    obtainₛ r from I.total S V
+    obtainₛ p from I.total U r
     exact ⟨p, ⟨U, S, V, hu, ss, hv, r, hr, hp⟩⟩
   case unique =>
     intro j _ p q hp hq
@@ -68,18 +68,18 @@ theoremₛ ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t} (hw : M.IsOmega �
     have e := fn.1.2 j U U' hu hu'; subst U'
     have e := Structure.SuccessorOf.eq h.1 hs hs'; subst S'
     have e := rd_step_unique_l h.1 hv hv'; subst V'
-    exact rd_fun_unique_l h.1 (rd_triple_value_l h.1 hp) (rd_triple_value_l h.1 hq)
+    balance [rd_fun_unique_l, h.1, rd_triple_value_l]
   have inc := ZF.cc_increasing_of_successor_l I Z hw hg (fun i j U V h hU hV =>
     (ra_micro_spec_l (ZF.modelsKP Z) (succ i j U V h hU hV)).1)
   obtain_dep ⟨l, T, hT, hWT⟩ := ZF.cc_fseq_bound_l I Z hw hg inc union hnω hW
   have tT := (inside l T hT).2
   have row {j V : M.Domain} (hv : Rd_entry_d j V F) : M.mem V T ∧ ∃ S, M.mem S T ∧ ∃ V', M.mem V' T ∧
       M.SuccessorOf S V ∧ Rd_step_d S V' := by
-    have hj := fn.input_mem_of_pairMember hv
-    obtain_dep ⟨p, hpT, ep⟩ := hWT.2.2 j hj
+    chaseₛ as hj : M.mem j n
+    chaseₛ [hWT] at j as ⟨p, hpT, ep⟩
     obtain_dep ⟨V', S, D, hv', hs, hd, q, hq, hp⟩ := ((spec j p).mp ep).2
     have e := fn.1.2 j V' V hv' hv; subst V'
-    have bounds := po_pair_bound_l tT hpT hp
+    haveₛ bounds := po_pair_bound_l via []
     have sq := po_pair_bound_l tT bounds.2 hq
     exact ⟨bounds.1, S, sq.1, D, sq.2, hs, hd⟩
   have fn' := (fn0_of_function_l h fn).retarget_l (fun _ _ hv => (row hv).1)

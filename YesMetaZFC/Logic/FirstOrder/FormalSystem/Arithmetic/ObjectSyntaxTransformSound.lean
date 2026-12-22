@@ -13,11 +13,11 @@ open ObjectHorn ObjectCodeProjection
 open SyntaxEncode (read_m)
 set_option autoImplicit false
 
-private noncomputable def termMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable defₛ termMeaning (mode depth parameter input output : Nat) : Prop :=
   ∃ tree, treeValue tree = input ∧ SyntaxTransform.term mode depth parameter tree = some output
-private noncomputable def argumentsMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable defₛ argumentsMeaning (mode depth parameter input output) : Prop :=
   ∃ trees, listValue (trees.map treeValue) = input ∧ SyntaxTransform.arguments mode depth parameter trees = some output
-private noncomputable def formulaMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable defₛ formulaMeaning (mode depth parameter input output) : Prop :=
   ∃ tree, treeValue tree = input ∧ SyntaxTransform.formula mode depth parameter tree = some output
 private noncomputable def Meaning (code : Nat) : Prop :=
   match tag code with
@@ -112,7 +112,7 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
   · exact fvar_sound 1 _ _ _ _ rfl
   · exact fvar_sound 1 _ _ _ _ rfl
   · exact fvar_sound 2 _ _ _ _ rfl
-  · exact fvar_sound 3 _ _ _ _ hPremises
+  · balance [fvar_sound]
   · simpa [Meaning] using application_sound 1 _ _ _ _ _ _ (Or.inl rfl) hPremises
   · exact ⟨[] , rfl, by simpa [SyntaxTransform.arguments] using hGuards⟩
   · balance [cons_sound, hPremises.1, hPremises.2]
@@ -123,18 +123,18 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
     obtain_dep ⟨right, hRight, hRightRun⟩ := hPremises.2
     exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] ,
       by balance [read_m, Eq.refl]⟩
-  · exact unary_sound 4 false _ _ _ _ _ (Or.inl ⟨rfl, rfl⟩) hPremises
+  · exact fillₛ unary_sound .. (Or.inl ⟨rfl, rfl⟩) hPremises
   all_goals
     try
       with_reducible exact binary_sound _ _ _ _ _ _ _ _ (by decide) hPremises.1 hPremises.2
-  · exact unary_sound 9 true _ _ _ _ _ (Or.inr (Or.inl ⟨rfl, rfl⟩)) hPremises
-  · exact unary_sound 10 true _ _ _ _ _ (Or.inr (Or.inr ⟨rfl, rfl⟩)) hPremises
+  · exact fillₛ unary_sound .. (Or.inr (Or.inl ⟨rfl, rfl⟩)) hPremises
+  · exact fillₛ unary_sound .. (Or.inr (Or.inr ⟨rfl, rfl⟩)) hPremises
 
 /-- 对任意自然数成立，而非仅限预先知道良构的输入。 -/
 theoremₛ checked_sound (mode depth parameter input output)
     (h : checked mode depth parameter input output = true) :
     ∃ tree, treeValue tree = input ∧ SyntaxTransform.formula mode depth parameter tree = some output := by
-  have h := check_sound rules rank descending Meaning rule_sound _ h
+  haveₛ h := check_sound via [descending, rule_sound]
   simpa [Meaning, formulaMeaning] using h
 
 end YesMetaZFC.Automation.ObjectSyntaxTransform

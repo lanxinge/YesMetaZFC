@@ -20,8 +20,8 @@ theoremₛ mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
       (∀ x y, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) y x j ↔ Rd_entry_d x y F) ∧
       Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω d c B X j := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨x, hx⟩ := hm.1.2.1
-  obtain_dep ⟨b, hb, _⟩ := hf.function.2.1 x hx
+  obtainₛ x from hm.1.2.1
+  chaseₛ [hf.function] at x as ⟨b, hb, _⟩
   obtain_dep ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨b, hb⟩
   have rel a b x y (ha : M.PairMember I a x F) (hb : M.PairMember I b y F) :
       M.PairMember I a b R ↔ M.PairMember I x y S := by
@@ -31,7 +31,7 @@ theoremₛ mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
       ⟨fun h => ⟨ha'.2, hb'.2, (hf.member a b x y ha hb).mp h.2.2⟩,
         fun h => ⟨ha'.1, hb'.1, (hf.member a b x y ha hb).mpr h.2.2⟩⟩ (hs x y).symm)
   have bij := hf.bijection_l (ZF.modelsKP hZF)
-  obtainₛ j, hj, he := ⟪invₛ(F)⟫ via bij
+  obtainₛ j, hj, he := ⟪invₛ(F)⟫
   exact_pack ⟨d, S, j, ⟨hd, hs⟩, by balance [smap_of_iso_l, hm.1] , hj, fun x y => he y x,
     smap_of_iso_l I hZF hω hd hm.1 hj (fun x y a b ha hb =>
       (rel a b x y ((he x a).mp ha) ((he y b).mp hb)).symm)⟩

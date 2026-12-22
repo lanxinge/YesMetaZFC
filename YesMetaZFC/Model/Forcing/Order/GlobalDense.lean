@@ -53,7 +53,7 @@ theoremₛ Generic_d.meets_below_l .. {G}
   rcases ((read q).mp qE).2.2 with no | hit
   · obtain_dep ⟨r,hr,rq,rp⟩ := generic.directed q p hq hp
     exact (no ⟨r,⟨(generic.proper r hr).1,(generic.proper r hr).2,rq⟩,rp⟩).elim
-  · exact ⟨q,hq,hit.2,hit.1⟩
+  · balance [hit.2, hit.1]
 
 /-- 地条件属于原泛型，当且仅当它与原泛型的每个条件相容。 -/
 theoremₛ Generic_d.mem_iff_compatible_l {B R z p} {G}

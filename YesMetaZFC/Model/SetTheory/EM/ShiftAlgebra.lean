@@ -22,7 +22,7 @@ namespace Fs_system_d
 local_alias "Good" => Rj_rel_d X (Fs_good_d k κ H)
 include sys
 
-theoremₛ form_l {P : M.Domain → M.Domain → Prop} (c : Oc_shift_d I κ C)
+theoremₛ form_l {P} (c : Oc_shift_d I κ C)
     (spec : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ P x y)
     (move : ∀ ⦃i j f g x y u v⦄, M.mem i C → M.mem j C → Ot_shift_d I κ i j f → Rd_entry_d f g H →
       Rd_entry_d x u g → Rd_entry_d y v g → (P x y ↔ P u v)) : Good P := by
@@ -72,8 +72,7 @@ theoremₛ align_l (r : Fs_good_d l κ H R) (t : Fs_good_d l κ H T) :
   refine ⟨C,⟨c,?_⟩,fun i ic j jc => left i (low i ic) j (low j jc),
     fun i ic j jc => right i (high i ic) j (high j jc)⟩
   intro i ic j jc f s x y xy
-  exact (both x).trans ((and_congr (d.2 i (low i ic) j (low j jc) f s x y xy)
-    (e.2 i (high i ic) j (high j jc) f s x y xy)).trans (both y).symm)
+  balance [d.2, e.2]
 
 theoremₛ inter_l .. (r t) : Given (fun x y => Rd_entry_d x y R ∧ Rd_entry_d x y T) := by
   obtain_dep ⟨C, c, left, right⟩ := align_l A hw wk reg r t

@@ -51,13 +51,13 @@ theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
   have xθ {i x b} (r : Co_terminal_ord_rep_d P i x b) : M.mem x θ := by
     obtain_dep ⟨ox,f,if',xb⟩ := r
     obtain_dep ⟨c,X,R,ic,m⟩ := diag.model_l Z (inStage if')
-    have em := cone.elementary i f c X R if' ic m
+    haveₛ em := cone.elementary via []
     have cV := (rd_entry_transitive_l tc.1 tc.2.1 ic).2
     have XV := (m.1.mem_l M tc.1 cV).1
     balance [bound, ((sing V).mpr rfl), tc.1, em.1.1.input_mem_of_pairMember]
   let σ : Env M 3 := ⟨fun i => [P,A,S].get i,fun _ => A⟩
   let ψ : BinarySchema 3 := {
-    code := closedₛ co_ordinal_pre_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+    code := closedₛ set! (i a P A S) ⟪⌜co_ordinal_pre_stage_m⌝ₚ(P, A, S, a, i)⟫ }
   have psi a i : ψ.denote σ a i ↔ Co_ordinal_pre_stage_d P A S a i := readₛ co_ordinal_pre_stage_sat_l Z.1 ..
   obtain_dep ⟨F,fn,sel⟩ := ZF.ordinal_uniformize_l Z ψ σ (D := A) diag.order.ordinal
     (fun a ha => by
@@ -69,18 +69,18 @@ theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
       exact inStage if')
   let η : Env M 4 := ⟨fun i => [P,A,S,F].get i,fun _ => F⟩
   let χ : BinarySchema 4 := {
-    code := closedₛ co_ordinal_pre_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (x a P A S F) ⟪⌜co_ordinal_pre_value_m⌝ₚ(P, A, S, F, a, x)⟫ }
   have chi a x : χ.denote η a x ↔ Co_ordinal_pre_value_d P A S F a x := readₛ co_ordinal_pre_value_sat_l Z.1 ..
   obtain_dep ⟨U',funU,selU⟩ := ZF.ordinal_uniformize_l Z χ η (D := A) ord
     (fun a ha => by
-      obtain_dep ⟨i,_,ai⟩ := fn.2.1 a ha
+      chaseₛ [fn] at a as ⟨i,_,ai⟩
       obtain_dep ⟨b,hb,ba,x,r⟩ := (psi a i).mp (sel a i ai)
       exact ⟨x,(chi a x).mpr ⟨i,ai,b,hb,ba,r⟩⟩)
     (fun a x _ h => by
       obtain_dep ⟨i,_,b,_,_,r⟩ := (chi a x).mp h
       exact xθ r)
   have chosen a (ha : M.mem a A) : ∃ b, M.mem b A ∧ Rd_entry_d b a S ∧ Co_ordinal_next_d P F U' a b := by
-    obtain_dep ⟨x,_,ax⟩ := funU.2.1 a ha
+    chaseₛ [funU] at a as ⟨x,_,ax⟩
     balance via [(chi a x).mp (selU a x ax)]
   have equal a b c (ab : Co_ordinal_next_d P F U' a b) (ac : Co_ordinal_next_d P F U' a c) : b = c := by
     obtain_dep ⟨i,x,ai,ax,ox,f,if',xb⟩ := ab
@@ -91,17 +91,17 @@ theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
     have ef := cone.function.2 i f g if' jg
     subst g
     obtain_dep ⟨d₀,D,R,id,m⟩ := diag.model_l Z (inStage if')
-    exact (cone.elementary i f d₀ D R if' id m).1.1.1.2 x b c xb yc
+    exact (fillₛ cone.elementary via []).1.1.1.2 x b c xb yc
   obtainₛ g, fg, gr := ⟪a ∈ A ↦ b ∈ A | Co_ordinal_next_d(P, F, U', a, b)⟫ using I
   case bound =>
     intro a b ha h
     obtain_dep ⟨c,hc,_,r⟩ := chosen a ha
-    exact equal a c b r h ▸ hc
-  obtain_dep ⟨a,ha⟩ := ne
+    balance [equal]
+  obtainₛ a from ne
   obtain_dep ⟨f,ff,_,step⟩ := ZFC.iterate_l I Z hw fg ha
   have fy : M.IsSetFunctionFromTo I f ω Y := ff.mono_target_l I (fun a ha => ((spec a).mp (sub a ha)).1)
   apply good f
   refine ⟨fn0_of_function_l K fy,fun i iw j jw sj x hx y hy ix jy => ?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

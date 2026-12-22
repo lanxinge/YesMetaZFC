@@ -61,8 +61,8 @@ theoremₛ nr_program_atoms_l (ext sep)
       (∀ x, M.mem x D ↔ M.mem x ω ∧ Nr_tag_value_d A k f dt x one) ∧
       (∀ p, M.mem p R ↔ M.mem p (X 1) ∧ Nr_tag_value_d A k f rt p one) ∧
       ∀ x y, M.mem x ω → M.mem y ω → (Rd_entry_d x y R ↔ Nr_edge_bit_d A k f rt one x y) := by
-  obtain_dep ⟨D,hD⟩ := nr_bit_column_l (f := f) (t := dt) (one := one) (C := ω) ext sep ref
-  obtain_dep ⟨R,hR⟩ := nr_bit_column_l (f := f) (t := rt) (one := one) (C := X 1) ext sep ref
+  obtainₛ D from nr_bit_column_l (f := f) (t := dt) (one := one) (C := ω) ext sep ref
+  obtainₛ R from nr_bit_column_l (f := f) (t := rt) (one := one) (C := X 1) ext sep ref
   refine_pack ⟨D,R,fun x hx => ((hD x).mp hx).1,hD,hR,fun x y xw yw => ?_⟩
   exact ⟨fun ⟨q,c,qr⟩ => ⟨q,c,((hR q).mp qr).2⟩,fun ⟨q,c,qt⟩ =>
     ⟨q,c,(hR q).mpr ⟨(grid.step 0 q).mpr ⟨x,xw,y,grid.start.symm ▸ yw,c⟩,qt⟩⟩⟩

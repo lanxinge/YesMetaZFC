@@ -13,11 +13,11 @@ set_option autoImplicit false
 local_alias "τ" => Z2.signature_m
 local_alias "N" => Z2.sort_m.num
 
-noncomputable def all_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
-  .forallE N (.imp (Z2.lt_m (.bvar .here) (t.weakenBound N)) φ)
+noncomputable defₛ all_lt_m {Γ Δ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
+  .forallE N (.imp (Z2.lt_m bₘ[.here] (t.weakenBound N)) φ)
 
-noncomputable def ex_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
-  .existsE N (.conj (Z2.lt_m (.bvar .here) (t.weakenBound N)) φ)
+noncomputable defₛ ex_lt_m .. (t φ) : Formula τ Γ Δ :=
+  .existsE N (.conj (Z2.lt_m bₘ[.here] (t.weakenBound N)) φ)
 
 inductive Bounded_m : {Γ Δ : SortContext τ} → Formula τ Γ Δ → Prop where
   | falsum {Γ Δ : SortContext τ} : Bounded_m (Formula.falsum (bound := Γ) (free := Δ))
@@ -58,7 +58,7 @@ theoremₛ Prefix_m.arith {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q φ)
   | ex _ ih | all _ ih => exact ih
 
 noncomputable def delta_m (φ ψ : OpenFormula τ (N :: Δ)) : OpenFormula τ Δ :=
-  .imp ((Formula.iff φ ψ).forallFreeTop N) (Z2.comprehension_m φ)
+  .imp ((φ ↔ₘ ψ).forallFreeTop N) (Z2.comprehension_m φ)
 
 inductive axiom_m : Sentence τ → Prop where
   | number (k : Robinson.base_m) : axiom_m (Z2.number_m k)
@@ -72,7 +72,7 @@ noncomputable def theory_m : Theory τ := axiom_m
 
 /-- 对集合成员这个有界原子取归纳，即得到原先的集合归纳闭句。 -/
 theoremₛ set_induction_derives_m : Provable theory_m Z2.set_induction_m :=
-  Provable.theory_axiom (axiom_m.induction (Δ := [.set]) (Z2.mem_m (.fvar .here) (.fvar (.there .here))) (.bounded (.mem _ _)))
+  Provable.theory_axiom (axiom_m.induction (Δ := [.set]) (Z2.mem_m vₘ[.here] vₘ[.there .here]) (.bounded (.mem _ _)))
 
 theoremₛ aca_axiom_m {φ} (h : theory_m φ) : Provable ACA0.theory_m φ := by
   cases h with

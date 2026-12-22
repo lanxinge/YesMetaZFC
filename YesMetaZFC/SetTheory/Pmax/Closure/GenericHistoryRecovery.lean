@@ -20,7 +20,7 @@ private theoremₛ cl_checked_code_image_l {ω Ω z p} {j}
     (P : Co_pmax_condition_d W ω Ω z p) :
     Rt_tuple_d (fun i : Fin 3 => [j P.D,j P.J.val,j P.a.val].get i) (j p) := by
   have names : (fun i : Fin 3 => j ([P.D,P.J.val,P.a.val].get i)) = fun i => [j P.D,j P.J.val,j P.a.val].get i :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => Fin.elim0 i)))
+    by rowₛ
   exact names ▸ (cl_tuple_image_l Z.1 W.1 j ji jf).mp P.code
 
 /-- 原三元组及其根坐标共用一个实际的可数传递覆盖。 -/
@@ -34,10 +34,10 @@ private theoremₛ cl_checked_root_cover_l ..
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨g,idω.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
   obtain_dep ⟨C,layer⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
-  have tr := ZF.h_transitive_l I Z layer
+  haveₛ tr := ZF.h_transitive_l via []
   have copy {x y : M.Domain} := image_member_l j ji jf (a := x) (b := y)
   have trD := image_transitive_l j jf P.transitive
-  obtain_dep ⟨h,hh⟩ := P.count
+  obtainₛ h from P.count
   have dC := (layer (j P.D)).mpr (ZF.hmem_of_subset_l I Z lim trD (fun _ h => h) wΩ
     ⟨j h,image_injection_l (hEN := Z.1) (hPN := KP.exists_pair K) j ji jf hh⟩)
   have kC := tr _ dC _ (copy.mpr P.k.property)
@@ -53,17 +53,15 @@ private theoremₛ cl_checked_root_cover_l ..
   obtain_dep ⟨empty,he,ew⟩ := hw.1.1
   have ze : j z = empty := Z.1.eq_of_same_members _ _ fun x =>
     iff_of_false (fun hx => ((jf z x).mp hx).elim fun a h => zero a h.1) (he x)
-  have zC := ze.symm ▸ tr _ (ZF.h_ordinal_l I Z lim layer wΩ) _ ew
+  have zC := ze.symm ▸ tr _ (fillₛ ZF.h_ordinal_l via []) _ ew
   have code := (cl_tuple_image_l Z.1 W.1 j ji jf).mp P.code
-  have pC := cl_h_tuple_limit_l Z hw lim wΩ layer code
-    (Fin.cases dC (Fin.cases jC (Fin.cases aC fun i => Fin.elim0 i)))
+  have pC := cl_h_tuple_limit_l Z hw lim wΩ layer code (by rowₛ)
   let s : Fin 6 → E.Domain := fun i => [j p,j z,j P.k.val,j P.J.val,j P.c,j P.a.val].get i
   obtain_dep ⟨b,pack⟩ := rt_tuple_exists_l K s
-  have bC := cl_h_tuple_limit_l Z hw lim wΩ layer pack
-    (Fin.cases pC (Fin.cases zC (Fin.cases kC (Fin.cases jC (Fin.cases cC (Fin.cases aC fun i => Fin.elim0 i))))))
-  obtain_dep ⟨T,ν,tc,νΩ,⟨f,ff⟩⟩ := (layer b).mp bC
+  have bC := cl_h_tuple_limit_l Z hw lim wΩ layer pack (by rowₛ)
+  obtain_dep ⟨T,ν,tc,νΩ,f,ff⟩ := (layer b).mp bC
   obtain_dep ⟨g,gg⟩ := (hΩ.2 ν (hΩ.1.mem νΩ)).mp νΩ
-  obtainₛ t, tt := ⟪g ∘ f⟫ via ff, gg
+  obtainₛ t, tt := ⟪g ∘ f⟫
   have inj := (co_inj0_iff_l K).mpr tt
   exact_pack ⟨b,T,t,pack,tc.1,tc.2.1,inj.1,inj.2⟩
 
@@ -94,24 +92,23 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
     (image_smem_l j ji jf L K P.src)).1
   have hk : v 7 = j P.k.val := cl_upper_height_unique_l Z (dD ▸ height)
     ((cl_height0_image_l K L j ji jf).mp (cl_condition_height_l W P))
-  obtain_dep ⟨b,T,f,base,count⟩ := cl_checked_root_cover_l W Z ji jf ow hΩ zero P
+  obtain_dep ⟨b,T,f,base,count⟩ := fillₛ cl_checked_root_cover_l via [P]
   obtainₛ g, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (ow.isOrdinal K)).mpr ⟨g,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
-  have trC := ZF.h_transitive_l I Z layer
-  obtain_dep ⟨tC,fC⟩ := kh_cover_members_l Z ow lim wμ layer count
+  haveₛ trC := ZF.h_transitive_l via []
+  obtain_dep ⟨tC,fC⟩ := fillₛ kh_cover_members_l via []
   have bC := trC T tC b count.2.1
   let s : Fin 4 → E.Domain := fun i => [r,b,T,f].get i
   obtain_dep ⟨x,pack⟩ := rt_tuple_exists_l K s
-  have xC := cl_h_tuple_limit_l Z ow lim wμ layer pack
-    (Fin.cases ((layer r).mpr rμ) (Fin.cases bC (Fin.cases tC (Fin.cases fC fun i => Fin.elim0 i))))
+  have xC := cl_h_tuple_limit_l Z ow lim wμ layer pack (by rowₛ [(layer r).mpr rμ])
   obtain_dep ⟨q,gq,Q,a,T₀,N,F,H,u,Y,root,ax⟩ := capture x ((layer x).mp xC)
-  obtain_dep ⟨J,jJ,traceQ⟩ := trace q gq Q T₀ N F H u Y root
+  obtain_dep ⟨J,jJ,traceQ⟩ := fillₛ trace via []
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,_,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf L K Q.src
   have trD := image_transitive_l j jf Q.transitive
-  have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
-  obtain_dep ⟨t,_,img⟩ := map.tuple_preimage_l Z ow trD tr src sm ax pack
+  haveₛ map := cone.elementary .. zu root.history.first src.1
+  obtain_dep ⟨t,_,img⟩ := fillₛ map.tuple_preimage_l via []
   have copy {x y : M.Domain} := image_member_l j ji jf (a := x) (b := y)
   have ωD : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have wD := copy.mpr ωD
@@ -175,9 +172,9 @@ theoremₛ cl_end_certificate_iff_l {ω Ω z p B R} {j} {G}
   constructor
   · intro gp
     obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots p gp P
-    obtain_dep ⟨J,jJ,tr⟩ := trace p gp P T Q F H u Y root
+    obtain_dep ⟨J,jJ,tr⟩ := fillₛ trace via []
     obtain_dep ⟨r,rC,v,tag,cert,hz,hk,hJ,hc,hΩ',_,_,_,ha,hA,crit⟩ :=
-      root.history_certificate_l W Z ji jf wf hw zero ow hΩ lim Ωμ layer num P jJ tr
+      (fillₛ root.history_certificate_l via [])
     have src := image_smem_l j ji jf L K P.src
     have shape : Co_member0_d (v 9) (j P.D) (j P.R) :=
       hc.symm ▸ (co_member0_iff_l K).mpr ⟨image_transitive_l j jf P.transitive,src⟩
@@ -189,7 +186,7 @@ theoremₛ cl_end_certificate_iff_l {ω Ω z p B R} {j} {G}
     exact ⟨r,(layer r).mp rC,v,tag,(cl_record0_iff_l K).mpr
       ⟨cert,hz,hΩ',hA,hΩ' ▸ crit,j P.D,j P.R,pc,shape,ht⟩⟩
   · intro h
-    obtain_dep ⟨q,gq,Q,qp⟩ := cl_end_certificate_strength_l W Z ji jf wf hw zero ow hΩ lim Ωμ layer capture trace P h
+    obtain_dep ⟨q,gq,Q,qp⟩ := fillₛ cl_end_certificate_strength_l via [P]
     exact gen.upward q p gq ((ord.carrier p).mpr ⟨P⟩) ((ord.edges p q P Q).mpr (.inr qp))
 
 end YesMetaZFC.SetTheory.Pmax

@@ -25,7 +25,7 @@ noncomputable def var_m {Γ : SortContext τ} {s} : Variable Γ s → Variable (
   | .here => .here
   | .there v => .there (var_m v)
 
-noncomputable def term_m {Γ Δ : SortContext τ} : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Term σ (ctx_m Γ) (ctx_m Δ) N
+noncomputable defₛ term_m {Γ Δ} : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Term σ (ctx_m Γ) (ctx_m Δ) N
   | _, .bvar v => .bvar (var_m v)
   | _, .fvar v => .fvar (var_m v)
   | _, .app Logic.Arithmetic.func_m.zero .nil => Logic.Arithmetic.zero_m
@@ -95,7 +95,7 @@ private theoremₛ bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.
     · balance [Logic.Arithmetic.ISigma1.all_bounded_m]
     · simp only [ISigma1.all_sat_m,
         RCA0.Internal.all_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
-      exact forall_congr' (fun n => imp_congr Iff.rfl (ep _ _ (bound_m e n)))
+      balance [forall_congr', ep, bound_m]
   | ex t _ ih =>
     obtain_dep ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.ex_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩

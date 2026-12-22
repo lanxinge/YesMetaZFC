@@ -32,7 +32,7 @@ theoremₛ Eg_source_d.identity_l (src : Eg_source_d ω d V) (nw : M.mem n ω)
     (dv : M.mem D V) (sp : Ep_space_d d n D) :
     ∃ f, M.mem f V ∧ Fn0_d D D f ∧ Ew_identity_d D f := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) .newest
+    code := closedₛ set! (y x) ⟪x = y⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => V⟩
   have read x y : φ.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
@@ -41,7 +41,7 @@ theoremₛ Eg_source_d.identity_l (src : Eg_source_d ω d V) (nw : M.mem n ω)
   have id : Ew_identity_d D f := by
     intro t td
     chaseₛ
-  exact ⟨f,fv,fn,id⟩
+  balance via []
 
 def Ew_seeds_d (ω d ζ J : M.Domain) : Prop :=
   ∀ {n a}, M.mem n ω → Co_inj0_d n ζ a →
@@ -57,7 +57,7 @@ include map dz old trace
 
 theoremₛ Ew_raw_d.seeds_l : Ew_seeds_d ω d ζ J := by
   intro n a nw inj
-  have src := ja_generated_source_l Z hw ob lv agree.index
+  haveₛ src := ja_generated_source_l via [agree.index]
   obtain_dep ⟨D,E,dv,sp,de,sq⟩ := src.spaces_l Z hw map dz nw
   obtain_dep ⟨f,fv,fn,id⟩ := src.identity_l Z nw dv sp
   obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fv

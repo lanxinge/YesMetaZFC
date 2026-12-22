@@ -84,7 +84,7 @@ theoremₛ nu_extensional_l : Extensional (N) := by
     induction p using Quotient.inductionOn with
     | h t =>
       obtain ⟨o⟩ := M.nonempty
-      let r : Fin 2 → Nu_rep_m I κ := Fin.cases s (Fin.cases t Fin.elim0)
+      let r : Fin 2 → Nu_rep_m I κ := [s, t].get
       let ρ : Env (N) 2 := ⟨fun i => nu_class_l I hU.1 (r i), fun _ => nu_class_l I hU.1 s⟩
       let φ : Formula 0 2 := st_eq_m (.bound 0) (.bound 1)
       have raw : Definitional.Semantics.satisfies Semantics.interpretation ρ φ :=
@@ -123,13 +123,13 @@ theoremₛ nu_elementary_l .. (φ hφ)
     (images : ∀ i, Nu_image_d I hU.1 (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
-  obtain_dep ⟨r, hr⟩ := wt_collect_l (α := Nu_rep_m I κ)
+  obtainₛ r from wt_collect_l (α := Nu_rep_m I κ)
     (P := fun i r => Nu_const_d I (ρ.bound i) r ∧ nu_class_l I hU.1 r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty
   apply (nu_los_l hZFC hU φ hφ r η (fun i => (hr i).2.symm) o).trans
   constructor
   · rintro ⟨a, ha, truth⟩
-    obtain_dep ⟨z, hz⟩ := hU.2.1 a ha
+    obtainₛ z from hU.2.1 a ha
     obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).function.2 z (w i) (ρ.bound i) (hw i) ((hr i).1 z (hU.1.1 a ha z hz))

@@ -37,7 +37,7 @@ local_alias "e" => (Subtype.val : N.Domain → M.Domain)
 include Z tr l
 
 /-- 层号不超过层的序数部，故由载体和谓词在壳中即可重作该层。 -/
-theoremₛ Ra_level_d.reflect_l {U X : N.Domain} (lev : Ra_level_d U.val X.val) :
+theoremₛ Ra_level_d.reflect_l {U X} (lev : Ra_level_d U.val X.val) :
     Ra_level_d (M := N) U X := by
   obtain_dep ⟨a,oa,lx⟩ := lev
   have tx := ja_value_trans_l K lx
@@ -59,7 +59,7 @@ variable {w : N.Domain} (rules : Dj_stage_rules_d p w)
 include rules
 
 /-- 真实迭代排除内部停点。壳中只须有阶段数据，不要求包含真类长的历史。 -/
-theoremₛ Dj_stage_rules_d.iterable_l {D X U : N.Domain} (sub : N.MemberSubset U X)
+theoremₛ Dj_stage_rules_d.iterable_l {D X U} (sub : N.MemberSubset U X)
     (it : Dj_iterable_d k D.val X.val U.val) : Dj_stage_d D X U ∧ Dj_iterable_d p D X U := by
   have st := it.stage_l Z
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -71,7 +71,7 @@ theoremₛ Dj_stage_rules_d.iterable_l {D X U : N.Domain} (sub : N.MemberSubset 
   exact (dj_iterable_iff_l Z st).mp it ⟨b.val,L.val,Q.val,G.val,I.val,V.val,
     ((dj_history0_iff_l p).mp run).image_l p k e ei full,stop.image_l p k e ei full⟩
 
-theoremₛ Dj_stage_rules_d.short_l {b s : N.Domain} (hw : M.IsOmega w.val)
+theoremₛ Dj_stage_rules_d.short_l {b s} (hw : M.IsOmega w.val)
     (short : Dj_short_d k w.val b.val s.val) : Dj_short_d p w b s := by
   obtain_dep ⟨D,X,U,γ,ρ,q,code,m,rb,step,gen⟩ := short
   obtain ⟨db,xb,ub⟩ := rd_triple_mem_l code tr s.property
@@ -82,7 +82,7 @@ theoremₛ Dj_stage_rules_d.short_l {b s : N.Domain} (hw : M.IsOmega w.val)
   let g : N.Domain := ⟨γ,tr ρ i.property γ step.predecessor_mem⟩
   let a : N.Domain := ⟨q,tr X xb q gen.parameter_mem_l⟩
   have tag : Rd_triple_d (M := N) s d x u := by
-    let σ : Env N 4 := ⟨Fin.cases s (Fin.cases d (Fin.cases x (fun _ => u))),fun _ => s⟩
+    let σ := envₛ[s, d, x, u]
     have ei : Function.Injective e := fun _ _ h => Subtype.ext h
     exact (rd_triple0_sat_l p.1 σ .newest (.bound 1) (.bound 2) (.bound 3)).mp
       ((delta0_image_l (M := N) (N := M) e ei (rt_model_full_l tr ne)

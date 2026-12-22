@@ -23,13 +23,13 @@ theoremₛ row_fusion_restrict_l (hZF : M.Models ZF) {δ F H e ω D V J q}
   obtainₛ X, hX, Q, hQ, edge := ⟪α ∈ J ↦ p | Formula.satisfies_isRestriction_iff(p, q, α)⟫ using I
   case total =>
     intro α _
-    obtainₛ p, hp := ⟪q ↾ α⟫ using I
+    letₛ p := ⟪q ↾ α⟫ using I
     exact ⟨p, hp⟩
-  case unique => exact fun α _ p r hp hr => hp.eq hZF.1 hr
+  case unique => balance [hZF.1]
   refine ⟨Q, ⟨hQ.1, hQ.2.1, hJ, hcof, ?_, ?_⟩, edge⟩
   · intro α p hp
     obtain ⟨hα, hpq⟩ := (edge α p).mp hp
-    obtain ⟨B, hB⟩ := (h.conditions.2.2 α).mp (hJ α hα)
+    obtainₛ B from (h.conditions.2.2 α).mp (hJ α hα)
     exact ⟨B, hB, row_lim_prefix_l I hZF.1 ((hl.conditions q).mp hq) hB hpq⟩
   · intro α β p r hp hr hαβ
     exact ((edge β r).mp hr).2.trans ((edge α p).mp hp).2 hαβ
@@ -44,12 +44,12 @@ theoremₛ row_fusion_reconstruct_l (hZF) ..
     (∀ v, M.mem v q ↔ ∃ α p, Entry_d M α p Q ∧ M.mem v p) ∧
     ∀ α p, Entry_d M α p Q → M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α ∧ Entry_d M q p V := by
-  obtain_dep ⟨Q, hQ, he⟩ := row_fusion_restrict_l hZF h hl hq hJ hcof
+  obtain_dep ⟨Q, hQ, he⟩ := fillₛ row_fusion_restrict_l via []
   have qr := ((hl.conditions q).mp hq).1
   refine ⟨Q, hQ, fun v => ⟨fun hv => ?_, ?_⟩, fun α p hp => ?_⟩
   · obtain_dep ⟨i, s, his⟩ := qr.graph v hv
     obtain_dep ⟨α, hα, hiα⟩ := hcof i (qr.domain i s ⟨v, his, hv⟩)
-    obtain ⟨p, hp⟩ := (hQ.domain α).mp hα
+    obtainₛ p from (hQ.domain α).mp hα
     obtain_dep ⟨w, hw, hwp⟩ := (((he α p).mp hp).2.2 i s).mpr ⟨hiα, v, his, hv⟩
     exact ⟨α, p, hp, kpair_unique_l M hZF.1 hw his ▸ hwp⟩
   · rintro ⟨α, p, hp, hv⟩
@@ -58,7 +58,7 @@ theoremₛ row_fusion_reconstruct_l (hZF) ..
     obtain_dep ⟨w, hw, hwq⟩ := ((hr.2 i s).mp ⟨v, his, hv⟩).2
     exact kpair_unique_l M hZF.1 hw his ▸ hwq
   · obtain_dep ⟨B, hB, _⟩ := hQ.conditions α p hp
-    obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
+    obtainₛ R from (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
     have hpre := ((he α p).mp hp).2
     exact ⟨hpre, (row_lim_link_l hZF h hω hl hB hR (hS α B hB)).below q p hq hpre⟩
 

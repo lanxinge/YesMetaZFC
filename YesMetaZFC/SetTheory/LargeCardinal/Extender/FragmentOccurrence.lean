@@ -36,7 +36,7 @@ private theoremₛ eg_window_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_v
   exact ⟨i,U,ib,lu,wu,xu,po_pair_bound_l tr qu yz⟩
 
 theoremₛ Eg_hull_d.occurrence_l (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_value_d A β X)
+    (lim lx)
     (lb : M.IsLimitOrdinal b) (lv : InnerModel.Ja_value_d A b V)
     (vx : M.mem V X) (agree : Ra_agree_d d V X)
     (cv : M.mem C V) (dc : M.MemberSubset d C) (ce : Rd_entry_d C E j) (xe : M.MemberSubset X E)
@@ -49,7 +49,7 @@ theoremₛ Eg_hull_d.occurrence_l (hw : M.IsOmega ω)
       ∀ W R, M.MemberSubset U W → Eg_piece_d ω χ F W R → ¬ M.mem R B := by
   have src := ja_generated_source_l Z hw lim.1 lx crit.source
   have low := ja_generated_source_l Z hw lb.1 lv agree.index
-  obtain_dep ⟨m,f,one,mw,fv,⟨D,sp,fn⟩,proj⟩ := crit.projection_l Z hw src emb low agree.index agree.sub
+  obtain_dep ⟨m,f,one,mw,fv,⟨D,sp,fn⟩,proj⟩ := fillₛ crit.projection_l via [agree.index, agree.sub]
   have fun' : Ep_fun_d d C m f := ⟨D,sp,fn.mono_target_l dc⟩
   obtain_dep ⟨h,h',hb,lh,bh,vh,wh,ch⟩ := eg_window_l Z lim lx bx vx wx cx
   have hx := ja_value_mem_l K hb lh lx
@@ -58,11 +58,11 @@ theoremₛ Eg_hull_d.occurrence_l (hw : M.IsOmega ω)
   obtain_dep ⟨x,xx,_,diag⟩ := eg_diagonal_l Z lim.1 lx small wx crit.source cx (agree.sub _ cv)
     hx (src.transitive _ wx _ mw) (agree.sub _ fv)
   obtain_dep ⟨n,a,g,⟨nw,inj,gv,gn⟩,val⟩ :=
-    (span.names_iff_l Z hw src emb crit ty cd ol bound lb.1 lv agree cv ce x).mp (xe _ xx)
+    (fillₛ span.names_iff_l via [lb.1, x]).mp (xe _ xx)
   obtain_dep ⟨i,U,ib,lu,du,cu,fu,gu⟩ := eg_window_l Z lb lv agree.index cv fv gv
   refine ⟨i,U,ib,lu,fun W R uw piece rb => ?_⟩
   have uv := ja_value_mem_l K ib lu lv
-  have ah := rd_finite_seq_mem_l Z hw close ch nw (fn0_function_l k (inj.1.mono_target_l (th _ ch)))
+  haveₛ ah := rd_finite_seq_mem_l via [fn0_function_l k (inj.1.mono_target_l (th _ ch))]
   obtain_dep ⟨w,hh,read⟩ := eg_replay_l Z th close wh (th _ vh _ uv) (th _ bh _ rb) nw ah gu d χ C m f
   have name : Eg_name_d ω U d χ C n a g := ⟨nw,inj,gu,gn⟩
   exact diag w hh fun y yc => (read y).trans

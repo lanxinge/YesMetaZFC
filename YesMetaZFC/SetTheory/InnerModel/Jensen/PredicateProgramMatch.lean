@@ -34,11 +34,11 @@ theoremₛ rud_preimage_l (cx : Rd_closed_d X) (cl : Rd_closed_d J)
   obtain_dep ⟨y,yj,by'⟩ := (pre b).mp bu
   obtain_dep ⟨v,vj,cv⟩ := (pre c).mp cu
   have src {x y} (xy : Rd_entry_d x y j) := f.inject.1.input_mem_of_pairMember xy
-  obtain_dep ⟨w,_,zw⟩ := f.inject.1.2.2 z (cx o a b c (src ax) (src by') (src cv) z val)
+  chaseₛ [f.inject, (cx o a b c (src ax) (src by') (src cv) z val)] at z as ⟨w,_,zw⟩
   exact (pre z).mpr ⟨w,cl o x y v xj yj vj w (f.rud o ax by' cv zw val),zw⟩
 
-theoremₛ mclosed_preimage_l (cx : Rd_closed_d X) (cl : Ra_mclosed_d Y Q m J)
-    (pre : ∀ x, M.mem x U ↔ ∃ y, M.mem y J ∧ Rd_entry_d x y j) (jc : M.MemberSubset J C)
+theoremₛ mclosed_preimage_l (cx) (cl : Ra_mclosed_d Y Q m J)
+    (pre) (jc : M.MemberSubset J C)
     (push : ∀ F, Rd_entry_d m F P → ∃ G, Rd_entry_d m G Q ∧ Fn0_d Y Y G ∧ Ra_link_d j C F G) :
     Ra_mclosed_d X P m U := by
   refine ⟨fun x xu => ((pre x).mp xu).elim fun _ h => f.inject.1.input_mem_of_pairMember h.2,

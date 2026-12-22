@@ -51,8 +51,8 @@ theoremₛ positive_at_tree (packet input) (h : NatPacket.decode packet = some i
 theoremₛ negative_at_tree (packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (tree input)) := by
   rw [condition, ObjectPacket.template_apply]
-  exact ObjectPacket.negative_at_tree intrinsic_zfc_certificate_core
-    intrinsic_zfc_arithmetic_support.toArithmeticSupport packet input h
+  exact fillₛ ObjectPacket.negative_at_tree via
+    [intrinsic_zfc_certificate_core, intrinsic_zfc_arithmetic_support.toArithmeticSupport]
 
 /-- 正文包依次经过原始解析、六处重命名、核心模板和参数全称闭合。 -/
 noncomputable def schemaRun (kind : SchemaTemplate.Kind) (n packet : Nat) : Option Tree :=

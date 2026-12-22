@@ -32,15 +32,15 @@ theoremₛ jh_subset_bound_l (hZFC) {ω κ θ V x} (hω hκ)
   let hM := ZF.models_kpi_l hZF
   let I := kp_pair_l hKP
   obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases κ (fun _ => x))
-    (Fin.cases (l_ordinal_l hM hκ.1.1) (fun _ => hx))
-  obtainₛ A, hA := ⟪κ ∪ {x}⟫
+    (by rowₛ [l_ordinal_l hM hκ.1.1])
+  letₛ A := ⟪κ ∪ {x}⟫
   have hAU : M.MemberSubset A U := fun z hz => ((hA z).mp hz).elim
     (jh_value_transitive_l hM ha.2 κ (hU 0) z) (fun he => he ▸ hU 1)
-  obtainₛ G, hG := ⟪idₛ(κ)⟫ using I
+  letₛ G := ⟪idₛ(κ)⟫ using I
   have hc := ZF.infinite_insert_l I hZF hω hκ ⟨G, hG.1⟩ hA
   obtain_dep ⟨X, hs, hAX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨x, hU 1⟩ hAU hc
   obtain_dep ⟨b, B, F, hb, hf, ⟨H, hH⟩, fixed⟩ := jc_bounded_condensation_l hM ha.1 ha.2 hs
-  obtain ⟨K, hK⟩ := hXκ
+  obtainₛ K from hXκ
   have hbθ := (hθ.2 b hb.1).mpr (ZF.exists_compositionInjection hZF I hH hK)
   have hxx := fixed κ hκ.1.1.transitive (fun z hz => hAX z ((hA z).mpr (Or.inl hz)))
     x (hAX x ((hA x).mpr (Or.inr rfl))) hxκ
@@ -69,16 +69,16 @@ theoremₛ js_power_bound_l (hZF : M.Models ZF) (hVL : M.SatisfiesSentence Axiom
   let hM := ZF.models_kpi_l hZF
   have all : ∀ x : M.Domain, L_d x := (vl_sat_l (ZF.modelsKP hZF) (fun _ => κ)).mp
     ((Structure.satisfiesSentence_iff M Axioms.vl_axiom).mp hVL (fun _ => κ))
-  obtain ⟨U, hU⟩ := jh_value_exists_l hM θ
+  obtainₛ U from jh_value_exists_l hM θ
   have hPU : M.MemberSubset P U := fun x hx => jh_subset_bound_l hZFC hω hκ hθ hU (all x) ((hP x).mp hx)
-  obtainₛ F, hF := ⟪idₛ(κ)⟫ using I
+  letₛ F := ⟪idₛ(κ)⟫ using I
   have hkθ := (hθ.2 κ hκ.1.1).mpr ⟨F, hF.1⟩
-  obtainₛ G, hG := ⟪κ ↪ θ⟫ using I via (hθ.1.transitive κ hkθ)
-  obtain ⟨H, hH⟩ := hκ.2
+  letₛ G := ⟪κ ↪ θ⟫ using I via (hθ.1.transitive κ hkθ)
+  obtainₛ H from hκ.2
   have hθi : M.IsInfiniteCardinal I ω θ := ⟨hθ.isCardinal hZF I, ZF.exists_compositionInjection hZF I hH hG⟩
-  obtainₛ J, hJ := ⟪idₛ(θ)⟫ using I
-  obtain ⟨K, hK⟩ := jh_cardinal_bound_l hZFC hω hθi hθ.1 ⟨J, hJ.1⟩ hU
-  obtainₛ L, hL := ⟪P ↪ U⟫ using I via hPU
+  letₛ J := ⟪idₛ(θ)⟫ using I
+  obtainₛ K from jh_cardinal_bound_l hZFC hω hθi hθ.1 ⟨J, hJ.1⟩ hU
+  obtainₛ L, hL := ⟪P ↪ U⟫ using I
   balance [ZF.exists_compositionInjection]
 
 /-- ZF+V=L 中每个无限基数的幂集都与其后继基数实际等势。 -/

@@ -86,7 +86,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Fp_tag_d (b : Bool) (ω x y : M.Domain) : Prop := ∀ z,
+noncomputable defₛ Fp_tag_d (b : Bool) (ω x y : M.Domain) : Prop := ∀ z,
   M.mem z y ↔ (b = true ∧ ∀ a, ¬ M.mem a z) ∨ ∃ a, M.mem a x ∧ Fp_shift_d ω a z
 
 variable (b : Bool) in
@@ -94,7 +94,7 @@ set_predicate Fp_bounded_tag_d / fp_tag0_m (ω x y) in M using b satisfies fp_ta
   ⟪(∀ z ∈ y, (if b then (∀ a ∈ z, ⊥) else ⊥) ∨ ∃ a ∈ x, Fp_shift_d(ω, a, z)) ∧
     (∀ a ∈ x, ∃ z ∈ y, Fp_shift_d(ω, a, z)) ∧ (if b then (∃ e ∈ y, ∀ a ∈ e, ⊥) else ⊤)⟫
 
-theoremₛ fp_tag0_delta_l {d} (b : Bool) (ω x y : Term d) : (fp_tag0_m b ω x y).IsDelta0 := by
+theoremₛ fp_tag0_delta_l {d} (b) (ω x y : Term d) : (fp_tag0_m b ω x y).IsDelta0 := by
   cases b
   · exact .conj (.forallMem _ (.disj .falsum (.existsMem _ (fp_shift0_delta_l ..))))
       (.conj (.forallMem _ (.existsMem _ (fp_shift0_delta_l ..))) .truth)
@@ -133,7 +133,7 @@ theoremₛ fp_tag0_sat_l (hE) .. (ρ b ω x y)
     · obtain_dep ⟨e, he, empty⟩ := zero hb
       exact hE.eq_of_same_members e z (fun t => iff_of_false (empty t) (hz t)) ▸ he
     · obtain_dep ⟨z', hz', shift'⟩ := total a ha
-      exact shift'.unique_l hE shift ▸ hz'
+      balance [shift'.unique_l]
   · intro tag
     refine ⟨fun z => (tag z).mp, fun a ha => ?_, fun hb => ?_⟩
     · obtain_dep ⟨z, shift⟩ := fp_shift_exists_l hω a
@@ -145,9 +145,9 @@ theoremₛ Fp_tag_d.unique_l (hE) {b : Bool} {ω x y z : M.Domain}
     (h : Fp_tag_d b ω x y) (k : Fp_tag_d b ω x z) : y = z :=
   hE.eq_of_same_members y z (fun a => (h a).trans (k a).symm)
 
-theoremₛ fp_tag_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (b) (x : M.Domain) :
+theoremₛ fp_tag_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (b x) :
     ∃ y, Fp_tag_d b ω x y := by
-  let φ : Delta0BinarySchema 1 := { code := closedₛ fp_shift0_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fp_shift0_delta_l .. }
+  let φ : Delta0BinarySchema 1 := { code := closedₛ set! (y x ω) ⟪⌜fp_shift0_m⌝ₚ(ω, x, y)⟫, delta0 := deltaₛ fp_shift0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_shift_d ω a z := readₛ fp_shift0_sat_l hKP.1 ..
   obtain_dep ⟨Y, image⟩ := KP.d0_image_l hKP φ ρ x
@@ -158,7 +158,7 @@ theoremₛ fp_tag_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (b)
   cases b
   · exact ⟨Y, fun z => (spec z).trans (by simp)⟩
   · obtain_dep ⟨e, he, _⟩ := hω.1
-    obtainₛ y, hy := ⟪Y ∪ {e}⟫
+    letₛ y := ⟪Y ∪ {e}⟫
     refine ⟨y, fun z => (hy z).trans ?_⟩
     simp only [true_and]
     exact ⟨fun hh => hh.elim (fun hz => Or.inr ((spec z).mp hz)) (fun hz => Or.inl (hz ▸ he)),
@@ -183,7 +183,7 @@ theoremₛ Fp_tag_d.injective_l (hE) {b c} {ω x y t}
     obtain_dep ⟨z, shift⟩ := fp_shift_exists_l hω a
     rcases (hv z).mp ((hu z).mpr (Or.inr ⟨a, ha, shift⟩)) with ⟨_, empty⟩ | ⟨a', ha', shift'⟩
     · exact (shift.not_empty_l hE hω empty).elim
-    · exact (shift.injective_l hE hω ordinals shift').symm ▸ ha'
+    · balance [shift.injective_l]
   exact ⟨rfl, hE.eq_of_same_members x y (fun a => ⟨sub h k a, sub k h a⟩)⟩
 
 end YesMetaZFC.SetTheory

@@ -31,7 +31,7 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     exact ⟨f,(space f).mpr hf,fun i hi => (spec i x).mpr ⟨hi,rfl⟩⟩
   obtain_dep ⟨b,p,C,T,model⟩ := rp_model_exists_l I Z hU.1.base_l funs
     ((constant κ inκ).imp fun _ h => h.1) R
-  obtain_dep ⟨i,ei,ci⟩ := rp_full_diagonal_l hZFC hw hU source.1 model space
+  obtain_dep ⟨i,ei,ci⟩ := fillₛ rp_full_diagonal_l via [source.1]
   have fi := ei.1.1
   obtain_dep ⟨R₀,wf,memR⟩ := wf_membership_l Z X
   have wfX : Wf_rel_d X R := fun A sub hA => (wf A sub hA).imp fun a h =>
@@ -51,8 +51,8 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     ⟨f,(fn0_function_l (ZF.modelsKP Z) (funs f h)).1,(fn0_function_l (ZF.modelsKP Z) (funs f h)).2.1⟩
   have rel {f g B E} (hf : Rd_entry_d f B p) (hg : Rd_entry_d g E p) :
       Rd_entry_d B E T ↔ nu_member_d I hU.1
-        (nu_class_l I hU.1 (rep f (model.map.projection.input_mem_of_pairMember hf)))
-        (nu_class_l I hU.1 (rep g (model.map.projection.input_mem_of_pairMember hg))) := by
+        (nu_class_l I hU.1 (rep f (by chaseₛ [model.map.projection])))
+        (nu_class_l I hU.1 (rep g (by chaseₛ [model.map.projection]))) := by
     rw [nu_class_member_l]
     refine (model.relation f g B E hf hg).trans ⟨?_,?_⟩
     · rintro ⟨A,hA,h⟩
@@ -62,16 +62,16 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     · rintro ⟨A,hA,h⟩
       exact ⟨A,hA,fun v hv => by
         obtain_dep ⟨x,y,fx,gy,m⟩ := h v hv
-        have hx := (funs f (model.map.projection.input_mem_of_pairMember hf) |>.bound_l fx).2
-        have hy := (funs g (model.map.projection.input_mem_of_pairMember hg) |>.bound_l gy).2
+        have hx := (funs f (by chaseₛ [model.map.projection]) |>.bound_l fx).2
+        have hy := (funs g (by chaseₛ [model.map.projection]) |>.bound_l gy).2
         exact ⟨x,hx,y,hy,fx,gy,(source.2 x y).mpr ⟨hx,hy,m⟩⟩⟩
   have cls {f B x} (hf : Rd_entry_d f B p) (hx : M.mem x X) :
-      Nu_image_d I hU.1 x (nu_class_l I hU.1 (rep f (model.map.projection.input_mem_of_pairMember hf))) ↔
+      Nu_image_d I hU.1 x (nu_class_l I hU.1 (rep f (by chaseₛ [model.map.projection]))) ↔
         Rd_entry_d x B i := by
     constructor
     · rintro ⟨g,gx,eq⟩
       obtain_dep ⟨t,ht,tx⟩ := constant x hx
-      obtain_dep ⟨E,_,tE⟩ := model.map.projection.2.2 t ht
+      chaseₛ [model.map.projection] at t as ⟨E,_,tE⟩
       have tt : Nu_const_d I x (rep t ht) := tx
       have eqt : Nu_eq_d I U (rep t ht) g := ⟨κ,hU.1.2.1,fun v hv => ⟨x,x,tt v hv,gx v hv,rfl⟩⟩
       have same := Nu_eq_d.trans_l I hU.1 eqt ((nu_class_eq_l I hU.1 _ _).mp eq)
@@ -80,7 +80,7 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
         exact ⟨A,hA,fun v hv => by
           obtain_dep ⟨a,b,va,vb,rfl⟩ := read v hv
           exact ⟨a,(funs t ht |>.bound_l va).2,va,vb⟩⟩)
-      exact (ci x B).mpr ⟨hx,t,ht,tx,EB ▸ tE⟩
+      balance via []
     · intro h
       obtain_dep ⟨_,t,ht,tx,tB⟩ := (ci x B).mp h
       refine ⟨rep t ht,tx,(nu_class_eq_l I hU.1 _ _).mpr ?_⟩
@@ -95,9 +95,8 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
       ((cls gE hx).mpr xE) _).trans ?_)
     exact exists_congr fun y => and_congr_right fun hy => cls fB (trans x hx y hy)
   let ψ : UnarySchema 3 := {
-    code := closedₛ (.imp (.mem .newest (.bound 1))
-      (.imp (.mem .newest (.bound 2)) (rd_entry0_m .newest .newest (.bound 3)))) }
-  let η : Env M 3 := ⟨Fin.cases X (Fin.cases V (fun _ => j)),fun _ => j⟩
+    code := closedₛ set! (x y z R) ⟪x ∈ y → x ∈ z → ⌜rd_entry0_m⌝ₚ(x, x, R)⟫ }
+  let η := envₛ[X, V, j]
   have sat x : ψ.denote η x ↔ M.mem x X → M.mem x V → Rd_entry_d x x j := by
     simp only [ψ,schema_read,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
     rfl
@@ -107,8 +106,8 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     intro t ih
     apply (sat t).mpr
     intro ht htV
-    obtain_dep ⟨E,hE,tE⟩ := fi.2.2 t ht
-    obtain_dep ⟨u,_,Eu⟩ := bj.1.1.2.2 E hE
+    chaseₛ [fi] at t as ⟨E,hE,tE⟩
+    chaseₛ [bj] at E as ⟨u,_,Eu⟩
     have eq : u = t := Z.1.eq_of_same_members _ _ (fun v => by
       refine ((collapse.2 E u Eu).2.2 v).trans ⟨?_,?_⟩
       · rintro ⟨B,hB,BE,Bv⟩
@@ -121,12 +120,12 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
         have vv := (sat v).mp (ih v vt) hv (v_transitive_l I rank t htV v vt)
         chaseₛ)
     exact (cj t t).mpr ⟨ht,E,tE,eq ▸ Eu⟩
-  obtain_dep ⟨s,hs⟩ := nu_identity_exists_l Z κ
+  obtainₛ s from nu_identity_exists_l Z κ
   have sf : M.IsSetFunctionFromTo I s.graph κ X := ⟨s.function,s.domain,fun v hv =>
     ⟨v,trans κ inκ v hv,hs v hv⟩⟩
   have sG := (space s.graph).mpr sf
-  obtain_dep ⟨B,hB,sB⟩ := model.map.projection.2.2 s.graph sG
-  obtain_dep ⟨v,_,Bv⟩ := bj.1.1.2.2 B hB
+  chaseₛ [model.map.projection] at s.graph as ⟨B,hB,sB⟩
+  chaseₛ [bj] at B as ⟨v,_,Bv⟩
   have eqs : rep s.graph (model.map.projection.input_mem_of_pairMember sB) = s := by cases s; rfl
   have eqv : v = κ := Z.1.eq_of_same_members _ _ (fun t => by
     refine ((collapse.2 B v Bv).2.2 t).trans ⟨?_,?_⟩
@@ -146,8 +145,8 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
       refine ⟨E,fi.output_mem_of_pairMember tE,(rel fE sB).mpr ?_,Et⟩
       rw [eqs]
       exact (nu_identity_seed_l Z hκ hU hn complete normal hs _).mpr ⟨t,ht,(cls fE hX).mpr tE⟩)
-  obtain_dep ⟨E,hE,κE⟩ := fi.2.2 κ inκ
-  obtain_dep ⟨K,_,EK⟩ := bj.1.1.2.2 E hE
+  chaseₛ [fi] at κ as ⟨E,hE,κE⟩
+  chaseₛ [bj] at E as ⟨K,_,EK⟩
   obtain_dep ⟨_,g,_,gκ,gE⟩ := (ci κ E).mp κE
   have BE : Rd_entry_d B E T := by
     apply (rel sB gE).mpr

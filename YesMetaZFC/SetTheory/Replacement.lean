@@ -11,14 +11,14 @@ namespace SetTheory
 universe u
 namespace BinaryImageEmbedding
 /-- 像集成员公式中，原二元模式的输出、输入与参数位置。 -/
-noncomputable def body {parameterCount : Nat} :
+noncomputable defₛ body {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 1 <| Fin.cases 0 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 end BinaryImageEmbedding
 namespace Definitional.Project.BinarySchema
 /-- 给定源集参数后，`output` 属于二元模式在源集上的关系像。 -/
-noncomputable def imageMembership {parameterCount : Nat} (schema : BinarySchema parameterCount) :
+noncomputable defₛ imageMembership {parameterCount} (schema : BinarySchema parameterCount) :
     UnarySchema (parameterCount + 1) where
   code := closedₛ
     Definitional.Project.Formula.existsMem (.bound 1) <|
@@ -27,20 +27,16 @@ end BinarySchema
 end Project
 end Definitional
 namespace Definitional.Project.Formula
-private theorem reindex_binaryImageBody {ℳ : Structure.{u}}
+private theoremₛ reindex_binaryImageBody {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (source output input : ℳ.Domain) : (((env.push source).push output).push input).reindex
         (BinaryImageEmbedding.body (parameterCount := parameterCount)) = (env.push input).push output := by
   rw [Env.mk.injEq]
   constructor
-  · funext entry
-    refine Fin.cases ?_ (fun previous => ?_) entry
-    · rfl
-    · refine Fin.cases ?_ (fun parameter => ?_) previous <;> rfl
+  · rowₛ
   · rfl
 /-- 关系像成员模式与纸面的“存在源元素映到该输出”一致。 -/
 
-theorem satisfies_imageMembership_iff {ℳ : Structure.{u}}
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : Definitional.Project.BinarySchema parameterCount) (source output : ℳ.Domain) :
+theoremₛ satisfies_imageMembership_iff .. (env) (schema : Definitional.Project.BinarySchema parameterCount) (source output) :
     schema.imageMembership.denote (env.push source) output ↔
       ∃ input, ℳ.mem input source ∧
         schema.denote env input output := by
@@ -62,7 +58,7 @@ namespace ZF
 在给定源集上全定义且单值的二元模式有精确像集。
 这就是当前“收集 + 分离”公理呈现下可直接使用的函数式替换接口。
 -/
-theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain)
     (hTotal : ∀ input, ℳ.mem input source →
       ∃ output, schema.denote env input output) (hUnique : ∀ input, ℳ.mem input source → ∀ first second,
@@ -73,7 +69,7 @@ theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
       ℳ.mem output image ↔
         ∃ input, ℳ.mem input source ∧
           schema.denote env input output := by
-  rcases SetTheory.ZF.collection_exists_d hZF schema env source hTotal with
+  rcases (fillₛ SetTheory.ZF.collection_exists_d via []) with
     ⟨collection, hCollection⟩
   rcases SetTheory.ZF.separation_exists_d hZF schema.imageMembership (env.push source) collection with
     ⟨image, hImage⟩
@@ -89,12 +85,9 @@ theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
     have hEq :=
       hUnique input hInput output selected hOutput hSelected
     subst selected
-    exact ⟨hSelectedMem, input, hInput, hOutput⟩
+    balance via []
 /-- 全定义且全域单值的模式在任意源集上有精确像集。 -/
-theorem exists_functionalImage {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain)
-    (hTotal : ∀ input, ℳ.mem input source →
-      ∃ output, schema.denote env input output) (hUnique : ∀ input first second,
+theoremₛ exists_functionalImage .. (hZF) (schema env source hTotal) (hUnique : ∀ input first second,
       schema.denote env input first →
       schema.denote env input second →
       first = second) :

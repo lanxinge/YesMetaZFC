@@ -32,11 +32,11 @@ theoremₛ Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d}
     apply (h.pred x y hxy z).trans
     constructor
     · rintro ⟨a,ha,az⟩
-      exact ⟨a,((mx.2 a x).mp ha).2.2,az⟩
+      balance [mx.2]
     · rintro ⟨a,ha,az⟩
-      have hx := xt U h.left_rank.2.1 x (h.injection.1.input_mem_of_pairMember hxy)
+      have hx := xt U h.left_rank.2.1 x (by chaseₛ [h.injection.1])
       exact ⟨a,(mx.2 a x).mpr ⟨xt x hx a ha,hx,ha⟩,az⟩
-  have fixed := (layer.mem_l (ZF.modelsKP hZF) yt my).2
+  have fixed := (fillₛ layer.mem_l via []).2
   apply hZF.1.eq_of_same_members L l
   intro x
   constructor
@@ -48,7 +48,7 @@ theoremₛ Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d}
   · intro hx
     obtain_dep ⟨a,_,ha,ax⟩ := (h.endpoint.2.2 x).mp
       ((my.2 x l).mpr ⟨yt l h.right_rank.1 x hx,h.right_rank.1,hx⟩)
-    exact ((fixed a x).mp ax).2.symm ▸ ((mx.2 a L).mp ha).2.2
+    balance [mx.2]
 
 private set_predicate Ic_prefix_step_d / ic_prefix_step_m (Q j) in M using I, hZF.1 :=
   ⟪∀ i a, (i = j ∨ i ∈ j) → rd_entry0_sat_l(i, a, Q) →
@@ -76,8 +76,8 @@ theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
       have keep a (ha : Rd_entry_d j a Q) : normal a ∨ Rd_entry_d k a Q := by
         classical
         by_cases act : ∃ μ, Rd_entry_d j μ L
-        · obtain ⟨μ,hμ⟩ := act
-          exact Or.inl (normalized j μ a hμ ha)
+        · obtainₛ μ from act
+          balance [Or.inl, normalized]
         · obtain_dep ⟨_,b,_,d,_,p,_,hb,_,hd,_,hp,move⟩ := nice.tree.steps j k hk succ
           rcases move with ⟨_,_,eq,_⟩ | ⟨κ,μ,F,_,_,_,_,pay,_⟩
           · have eq' := nice.tree.diagram.model_function.2 j b a hb ha
@@ -104,8 +104,8 @@ theoremₛ Ic_history_d.fixed_bound_l
     {ω c₀ T Q G E L m H ST QT GT n N R B σ u U β c ρ}
     (nice : It_pnice_d hZF ω c₀ ω T Q G E L)
     (hist : Ic_history_d hZF ω T Q G E L m H ST QT GT)
-    (top : Ic_at_d H n N B σ u U β) (hn : M.mem n ω)
-    (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R) (active : Rd_entry_d n ρ L) :
+    (top : Ic_at_d H n N B σ u U β) (hn)
+    (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R) (active) :
     ∃ χ, Ic_bound_d I H Q N R σ n χ ∧ Rd_entry_d χ ρ R := by
   have hw := nice.tree.omega
   have qf := nice.tree.diagram.model_function
@@ -118,7 +118,7 @@ theoremₛ Ic_history_d.fixed_bound_l
   obtain_dep ⟨ωN,ρN,card⟩ := card
   have ωρ : M.mem ω ρ := ((Formula.satisfies_conj_iff ..).mp card).1
   have ord : M.IsOrdinal ρ := strong.2.2.2.2.1
-  obtain ⟨χ,bound⟩ := hist.height_bound_l hZF top hw hn qf qc mn
+  obtain ⟨χ,bound⟩ := fillₛ hist.height_bound_l via []
   refine ⟨χ,bound,?_⟩
   have χN := bound.ordinal.1 0
   apply (model.2 χ ρ).mpr
@@ -129,17 +129,17 @@ theoremₛ Ic_history_d.fixed_bound_l
   · obtain_dep ⟨_,X,A,π,z,Z,α,B',u',U',β',d,e,S,μ,φ,V,W,D,t,ai,an,qi,qn,mx,mn',common⟩ := height
     have eq := qf.2 n e c qn qc
     subst e
-    obtain_dep ⟨X',S',old,xt⟩ := nice.active_prefix_l hZF hn active i d (Or.inr hi) qi
+    obtain_dep ⟨X',S',old,xt⟩ := fillₛ nice.active_prefix_l via [Or.inr hi]
     obtain_dep ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
     subst X' S'
-    have endpoint : μ = χ := common.common.mem_endpoint_l hZF old model xt trans
+    have endpoint : μ = χ := fillₛ common.common.mem_endpoint_l via [hZF]
     obtain_dep ⟨d',qd',_,row⟩ := hist.row_l hZF ai
     have eq := qf.2 i d' d qd' qi
     subst d'
     obtain_dep ⟨S',SA,_,a,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
     have eq := (smdl_unique_l I mx' mx).2
     subst S'
-    rcases hist.past i n X A π z Z α N B' σ u' U' β' ai an hi with
+    rcases (fillₛ hist.past via [an]) with
         ⟨d',qi',qn',eqX,eqA,eqπ,_⟩ |
         ⟨k,ν,l,φ',V',W',D',s,d',e',S',R',_,kn,hν,_,qi',qn',mx',mn'',same⟩
     · have eq := qf.2 i d' d qi' qi
@@ -158,8 +158,8 @@ theoremₛ Ic_history_d.fixed_bound_l
       have eq := (smdl_unique_l I mn'' mn).2
       subst R'
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, copy⟩ := hist.row_l hZF an
-      have equal := (common.height_unique_l hZF same hw mx ma map copy.1).1
+      have equal := (fillₛ common.height_unique_l via [same, copy.1]).1
       have χν : χ = ν := endpoint.symm.trans equal
-      exact χν.symm ▸ nice.increasing k n ν ρ hν active kn
+      exact χν.symm ▸ (fillₛ nice.increasing via [])
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -29,11 +29,11 @@ theoremₛ ra_tm_head_l {n} (hn : n < 5) (op : Sop_d (kp_pair_l k) n p a b) : Ra
   · exact .inr (.inr (.inr (.inl op)))
   · exact .inr (.inr (.inr (.inr op)))
 
-theoremₛ ra_tm_args_l {n} (tr : M.TransitiveSet T) (sub : M.MemberSubset p T)
-    (op : Sop_d (kp_pair_l k) n p a b) : M.mem a T ∧ M.mem b T := by
+theoremₛ ra_tm_args_l .. (tr : M.TransitiveSet T) (sub : M.MemberSubset p T)
+    (op) : M.mem a T ∧ M.mem b T := by
   obtain_dep ⟨q,z,_,ab,pair⟩ := op
   obtain_dep ⟨t,tp,qt⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
-  exact ab.mem_l M tr (tr t (sub t tp) q qt)
+  balance [ab.mem_l, tr, sub]
 
 theoremₛ ra_tm_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X) (P : M.Domain → Prop)
     (sep : ∃ D, ∀ p, M.mem p D ↔ M.mem p X ∧ P p)
@@ -48,7 +48,7 @@ theoremₛ ra_tm_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X) (P : M.D
   obtain_dep ⟨a,ax,b,bx,h⟩ := Classical.byContradiction (fun no => v no)
   obtain_dep ⟨n,hn,op⟩ := h.op_l
   obtain ⟨at',bt⟩ := ra_tm_args_l tt pt op
-  exact node p a b px ax bx (ih a at').2 (ih b bt).2 n hn op
+  balance [node]
 
 def Ra_tm_body_d (k : M.Models KP) (X G a b x y : M.Domain) : Nat → Prop
   | 0 => y = a
@@ -66,13 +66,13 @@ private theoremₛ ra_tm_leaf_l (cl : Rd_closed_d X)
     rintro _ _ _ _ _ _ ⟨w,wt,_⟩
     have no := (diff w).mp wt
     exact (no.2 no.1).elim
-  exact run.append_l cl tx px xx yx (leaf T)
+  balance [run.append_l, leaf]
 
-theoremₛ ra_tm_var_l (cl : Rd_closed_d X) (px : M.mem p X) (xx : M.mem x X)
+theoremₛ ra_tm_var_l (cl px xx)
     (v : Ra_tm_var_d k X p) : Ra_tm_d k X G p x x :=
   ra_tm_leaf_l cl px xx xx fun _ => .inl ⟨v,rfl⟩
 
-theoremₛ Ra_tm_d.var_l (tr : M.TransitiveSet X) (v : Ra_tm_var_d k X p)
+theoremₛ Ra_tm_d.var_l (tr : M.TransitiveSet X) (v)
     (h : Ra_tm_d k X G p x y) : y = x := by
   obtain ⟨px,xx,yx⟩ := h.mem_l tr
   obtain_dep ⟨T,_,run,row⟩ := h
@@ -84,8 +84,7 @@ theoremₛ Ra_tm_d.var_l (tr : M.TransitiveSet X) (v : Ra_tm_var_d k X p)
   all_goals exact ra_tm_head_l (by decide) h.1
 
 /-- 读取一条已核验的指令，并把子项所在的同一张表用作其求值见证。 -/
-theoremₛ Ra_tm_d.read_l {n} (tr : M.TransitiveSet X) (hn : n < 5)
-    (op : Sop_d (kp_pair_l k) n p a b) (h : Ra_tm_d k X G p x y) :
+theoremₛ Ra_tm_d.read_l .. (tr : M.TransitiveSet X) (hn op) (h : Ra_tm_d k X G p x y) :
     Ra_tm_body_d k X G a b x y n := by
   obtain ⟨px,xx,yx⟩ := h.mem_l tr
   obtain_dep ⟨T,tx,run,row⟩ := h
@@ -103,9 +102,7 @@ theoremₛ Ra_tm_d.read_l {n} (tr : M.TransitiveSet X) (hn : n < 5)
   · exact h.2
 
 /-- 拼接两张表只取并，不需要为同一个子项选择唯一的记录。 -/
-theoremₛ ra_tm_build_l {n} (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (px : M.mem p X) (xx : M.mem x X) (yx : M.mem y X)
-    (op : Sop_d (kp_pair_l k) n p a b) (body : Ra_tm_body_d k X G a b x y n) :
+theoremₛ ra_tm_build_l .. (tr : M.TransitiveSet X) (cl px xx yx op) (body : Ra_tm_body_d k X G a b x y n) :
     Ra_tm_d k X G p x y := by
   obtain ⟨ax,bx⟩ := ra_tm_args_l tr (tr p px) op
   match n with

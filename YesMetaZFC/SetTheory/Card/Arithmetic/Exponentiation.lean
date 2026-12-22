@@ -11,39 +11,38 @@ universe u
 namespace Structure.IsCardinalExponentiation
 
 /-- 由两个同基数代表元得到等势。 -/
-private theorem rep_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+private theoremₛ rep_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ a b : ℳ.Domain} (ha : ℳ.IsCardinalOf 𝕀 κ a) (hb : ℳ.IsCardinalOf 𝕀 κ b) :
     ℳ.Equinumerous 𝕀 a b :=
   (ha.2.symm hZF 𝕀).trans hZF 𝕀 hb.2
 
 /-- 由两端空间的等势直接关闭基数幂的相等性。 -/
-private theorem eq_of_space_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {p q sp sq : ℳ.Domain} (hp : ℳ.IsCardinalOf 𝕀 p sp) (hq : ℳ.IsCardinalOf 𝕀 q sq)
+private theoremₛ eq_of_space_equinumerous .. (hZF)
+    {𝒞} (𝕀)
+    {p q sp sq} (hp : ℳ.IsCardinalOf 𝕀 p sp) (hq : ℳ.IsCardinalOf 𝕀 q sq)
     (heq : ℳ.Equinumerous 𝕀 sp sq) : p = q :=
   hp.1.eq_of_equinumerous hZF 𝕀 hq.1 ((hp.2.trans hZF 𝕀 heq).trans hZF 𝕀 (hq.2.symm hZF 𝕀))
 
 /-- 将规范函数空间传到对应基数幂的代表元集合。 -/
-private theorem equinumerous_powerSet {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κb κe p bs es sp ps : ℳ.Domain}
+private theoremₛ equinumerous_powerSet .. (hZF)
+    {𝒞} (𝕀)
+    {κb κe p bs es sp ps}
     (hb : ℳ.IsCardinalOf 𝕀 κb bs) (he : ℳ.IsCardinalOf 𝕀 κe es)
     (hsp : ℳ.IsFunctionSpace 𝕀 sp es bs)
     (hp : ℳ.IsCardinalExponentiation 𝕀 p κb κe)
     (hps : ℳ.IsCardinalOf 𝕀 p ps) :
     ℳ.Equinumerous 𝕀 sp ps := by
   obtain_dep ⟨b', e', sp', hb', he', hsp', hp'⟩ := hp
-  have h1 := ZF.equinumerous_functionSpace hZF 𝕀 hsp hsp'
-    (rep_equinumerous hZF 𝕀 he he') (rep_equinumerous hZF 𝕀 hb hb')
-  exact h1.trans hZF 𝕀 (rep_equinumerous hZF 𝕀 hp' hps)
+  haveₛ h1 := ZF.equinumerous_functionSpace via [rep_equinumerous hZF 𝕀 he he', rep_equinumerous hZF 𝕀 hb hb']
+  balance [h1.trans, rep_equinumerous]
 
 /-- 沿等势关系前推非空性。 -/
 private theorem nonempty_of_equinumerous {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
     {a b : ℳ.Domain} (h : ℳ.Equinumerous 𝕀 a b) (ha : ∃ x, ℳ.mem x a) :
     ∃ y, ℳ.mem y b := by
-  obtain_dep ⟨f, hf⟩ := h
+  obtainₛ f from h
   chaseₛ
 
 /-- 三段单射复合图的逐点读法恢复整体单射。 -/
@@ -59,9 +58,9 @@ private theorem comp3_inj {ℳ : Structure.{u}}
     ℳ.IsSetInjectionFromTo 𝕀 F A D := by chaseₛ
 
 /-- 固定底数和指数基数时，基数指数的结果唯一。 -/
-theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second base exponent : ℳ.Domain} (hFirst :
+theoremₛ eq .. (hZF)
+    {𝒞} (𝕀)
+    {first second base exponent} (hFirst :
       ℳ.IsCardinalExponentiation 𝕀 first base exponent) (hSecond :
       ℳ.IsCardinalExponentiation 𝕀 second base exponent) :
     first = second := by
@@ -92,9 +91,9 @@ theoremₛ multiplicative_base .. (hZF)
   letₛ normR := ⟪(es ⟶ bs₁ as norm₁) × (es ⟶ bs₂ as norm₂)⟫ using 𝕀
   haveₛ hL := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hlbSet hbp]
   haveₛ hSplit := ZF.equinumerous_functionSpaceIntoProduct via []
-  obtain_dep ⟨m₁, hm₁⟩ := equinumerous_powerSet hZF 𝕀 hbs₁ hes hnorm₁ hFirstPower hpSet₁
-  obtain_dep ⟨m₂, hm₂⟩ := equinumerous_powerSet hZF 𝕀 hbs₂ hes hnorm₂ hSecondPower hpSet₂
-  have hR := ZF.equinumerous_cartesianProduct hZF 𝕀 hnormR hrProd hm₁ hm₂
+  obtainₛ m₁ from fillₛ equinumerous_powerSet via [hbs₁]
+  obtainₛ m₂ from fillₛ equinumerous_powerSet via [hbs₂]
+  haveₛ hR := ZF.equinumerous_cartesianProduct via []
   exact eq_of_space_equinumerous hZF 𝕀 hlCard hrCard <|
     (hL.trans hZF 𝕀 hSplit).trans hZF 𝕀 hR
 
@@ -116,12 +115,12 @@ theoremₛ additive_exponent .. (hZF)
   obtain_dep ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
   letₛ normL := ⟪eUnion ⟶ bSet⟫ using 𝕀
   letₛ normR := ⟪(es₁ ⟶ bSet as norm₁) × (es₂ ⟶ bSet as norm₂)⟫ using 𝕀
-  have hL := ZF.equinumerous_functionSpace hZF 𝕀 hlSp hnormL
-    (rep_equinumerous hZF 𝕀 hesSum heSum) (Structure.Equinumerous.refl hZF 𝕀 bSet)
+  haveₛ hL := ZF.equinumerous_functionSpace via
+    [rep_equinumerous hZF 𝕀 hesSum heSum, Structure.Equinumerous.refl hZF 𝕀 bSet]
   haveₛ hSplit := ZF.equinumerous_functionSpaceOverUnion via []
-  obtain_dep ⟨m₁, hm₁⟩ := equinumerous_powerSet hZF 𝕀 hbSet hes₁ hnorm₁ hFirstPower hpSet₁
-  obtain_dep ⟨m₂, hm₂⟩ := equinumerous_powerSet hZF 𝕀 hbSet hes₂ hnorm₂ hSecondPower hpSet₂
-  have hR := ZF.equinumerous_cartesianProduct hZF 𝕀 hnormR hrProd hm₁ hm₂
+  obtainₛ m₁ from fillₛ equinumerous_powerSet via [hnorm₁]
+  obtainₛ m₂ from fillₛ equinumerous_powerSet via [hnorm₂]
+  haveₛ hR := ZF.equinumerous_cartesianProduct via []
   exact eq_of_space_equinumerous hZF 𝕀 hlCard hrCard <|
     (hL.trans hZF 𝕀 hSplit).trans hZF 𝕀 hR
 
@@ -144,14 +143,14 @@ theoremₛ iterated_exponent .. (hZF)
   obtain_dep ⟨rbSet, rExp, rSp, hrbSet, hrExp, hrSp, hrCard⟩ := hRightPower
   letₛ normL := ⟪es₂ ⟶ inSp⟫ using 𝕀
   letₛ normR := ⟪(es₁ × es₂ as normP) ⟶ bSet⟫ using 𝕀
-  have hL := ZF.equinumerous_functionSpace hZF 𝕀 hlSp hnormL
-    (Structure.Equinumerous.refl hZF 𝕀 es₂) (rep_equinumerous hZF 𝕀 hlbSet hinCard)
-  have hCurry := ZF.equinumerous_nestedFunctionSpace hZF 𝕀 hinSp hnormL hnormP hnormR
-  obtain_dep ⟨m₁, hm₁⟩ := rep_equinumerous hZF 𝕀 hes₁ hes₁'
-  obtain_dep ⟨m₂, hm₂⟩ := rep_equinumerous hZF 𝕀 hes₂ hes₂'
-  have hP := ZF.equinumerous_cartesianProduct hZF 𝕀 hnormP hepSet hm₁ hm₂
-  have hR := ZF.equinumerous_functionSpace hZF 𝕀 hnormR hrSp
-    (hP.trans hZF 𝕀 (rep_equinumerous hZF 𝕀 hepCard hrExp)) (rep_equinumerous hZF 𝕀 hbSet hrbSet)
+  haveₛ hL := ZF.equinumerous_functionSpace via
+    [Structure.Equinumerous.refl hZF 𝕀 es₂, rep_equinumerous hZF 𝕀 hlbSet hinCard]
+  haveₛ hCurry := ZF.equinumerous_nestedFunctionSpace via []
+  obtainₛ m₁ from rep_equinumerous hZF 𝕀 hes₁ hes₁'
+  obtainₛ m₂ from rep_equinumerous hZF 𝕀 hes₂ hes₂'
+  haveₛ hP := ZF.equinumerous_cartesianProduct via []
+  haveₛ hR := ZF.equinumerous_functionSpace via
+    [hP.trans hZF 𝕀 (rep_equinumerous hZF 𝕀 hepCard hrExp), rep_equinumerous hZF 𝕀 hbSet hrbSet]
   exact eq_of_space_equinumerous hZF 𝕀 hlCard hrCard <|
     (hL.trans hZF 𝕀 hCurry).trans hZF 𝕀 hR
 
@@ -168,16 +167,16 @@ theoremₛ monotone_base .. (hZF)
   obtain_dep ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
   obtain_dep ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
   obtain_dep ⟨domMap, hDom⟩ := rep_equinumerous hZF 𝕀 hes₁ hes₂
-  obtain_dep ⟨f₁, hf₁⟩ := hbs₁.2.symm hZF 𝕀
-  obtain_dep ⟨bi, hbi⟩ := hBase
-  obtain_dep ⟨f₂, hf₂⟩ := hbs₂.2
-  letₛ baseMap := ⟪f₂ ∘ bi ∘ f₁⟫ using 𝕀 via hf₁.1.1, hbi.1, hf₂.1.1
-  have hBaseInj := comp3_inj hf₁.1 hbi hf₂.1 hbaseMap ebaseMap
-  obtain_dep ⟨spInj, hSpInj⟩ := ZF.exists_functionSpaceTransportInjection hZF 𝕀 hsp₁ hsp₂ hDom hBaseInj
+  obtainₛ f₁ from hbs₁.2.symm hZF 𝕀
+  obtainₛ bi from hBase
+  obtainₛ f₂ from hbs₂.2
+  letₛ baseMap := ⟪f₂ ∘ bi ∘ f₁⟫ using 𝕀
+  haveₛ hBaseInj := comp3_inj via [hf₁.1, hf₂.1]
+  obtain_dep ⟨spInj, hSpInj⟩ := fillₛ ZF.exists_functionSpaceTransportInjection via []
   obtain_dep ⟨p₁, hpMap₁⟩ := hp₁.2
   obtain_dep ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
-  letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀 via hpMap₁.1.1, hSpInj.1, hpMap₂.1.1
-  exact ⟨toSecond, comp3_inj hpMap₁.1 hSpInj hpMap₂.1 htoSecond etoSecond⟩
+  letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀
+  exact ⟨toSecond, (fillₛ comp3_inj via [hpMap₁.1, hpMap₂.1])⟩
 
 /-- `(3.9)`：非空的较小指数不大于较大指数时，基数指数保持单调。 -/
 theoremₛ monotone_exponent_of_nonempty .. (hZF)
@@ -193,29 +192,29 @@ theoremₛ monotone_exponent_of_nonempty .. (hZF)
   obtain_dep ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
   obtain_dep ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
   have hes₁Nonempty := nonempty_of_equinumerous hes₁.2 hFirstExponentNonempty
-  obtain_dep ⟨f₁, hf₁⟩ := hes₁.2.symm hZF 𝕀
-  obtain_dep ⟨ei, hei⟩ := hExponent
-  obtain_dep ⟨f₂, hf₂⟩ := hes₂.2
-  letₛ domMap := ⟪f₂ ∘ ei ∘ f₁⟫ using 𝕀 via hf₁.1.1, hei.1, hf₂.1.1
-  have hDomInj := comp3_inj hf₁.1 hei hf₂.1 hdomMap edomMap
+  obtainₛ f₁ from hes₁.2.symm hZF 𝕀
+  obtainₛ ei from hExponent
+  obtainₛ f₂ from hes₂.2
+  letₛ domMap := ⟪f₂ ∘ ei ∘ f₁⟫ using 𝕀
+  haveₛ hDomInj := comp3_inj via [hf₁.1, hf₂.1]
   obtain_dep ⟨baseMap, hBaseMap⟩ := rep_equinumerous hZF 𝕀 hbs₁ hbs₂
   have hSpaceInjection : ∃ map, ℳ.IsSetInjectionFromTo 𝕀 map sp₁ sp₂ := by
     classical
     by_cases hNonempty : ∃ value, ℳ.mem value bs₂
-    · obtain_dep ⟨d, hd⟩ := hNonempty
-      exact ZF.exists_functionSpaceExtensionInjection hZF 𝕀 hsp₁ hsp₂ hDomInj hBaseMap.1 hd
+    · obtainₛ d from hNonempty
+      balance [ZF.exists_functionSpaceExtensionInjection, hBaseMap.1]
     · have hEmpty : ∀ f, ¬ ℳ.mem f sp₁ := fun f hf => by
-        obtain_dep ⟨x, hx⟩ := hes₁Nonempty
-        obtain_dep ⟨y, hy, _⟩ := ((hsp₁ f).mp hf).2.2 x hx
+        obtainₛ x from hes₁Nonempty
+        chaseₛ [((hsp₁ f).mp hf)] at x as ⟨y, hy, _⟩
         exact hNonempty (nonempty_of_equinumerous ⟨baseMap, hBaseMap⟩ ⟨y, hy⟩)
       have hSub : ℳ.MemberSubset sp₁ sp₂ := fun f hf => (hEmpty f hf).elim
-      letₛ map := ⟪sp₁ ↪ sp₂⟫ using 𝕀 via hSub
-      exact ⟨map, hmap⟩
+      letₛ map := ⟪sp₁ ↪ sp₂⟫ using 𝕀
+      balance via []
   obtain_dep ⟨spInj, hSpInj⟩ := hSpaceInjection
   obtain_dep ⟨p₁, hpMap₁⟩ := hp₁.2
   obtain_dep ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
-  letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀 via hpMap₁.1.1, hSpInj.1, hpMap₂.1.1
-  exact ⟨toSecond, comp3_inj hpMap₁.1 hSpInj hpMap₂.1 htoSecond etoSecond⟩
+  letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀
+  exact ⟨toSecond, (fillₛ comp3_inj via [hpMap₁.1, hpMap₂.1])⟩
 
 /-- `(3.10)`：任意基数的零次幂等于一。 -/
 theoremₛ zero_exponent .. (hZF)
@@ -229,7 +228,7 @@ theoremₛ zero_exponent .. (hZF)
     let ⟨_, hy⟩ := nonempty_of_equinumerous (rep_equinumerous hZF 𝕀 he hZero) ⟨x, hx⟩
     hZeroSet _ hy
   exact eq_of_space_equinumerous hZF 𝕀 hRes hOne <|
-    ZF.equinumerous_functionSpaceFromEmpty hZF 𝕀 hsp hesEmpty hOneSet
+    (fillₛ ZF.equinumerous_functionSpaceFromEmpty via [])
 
 /-- `(3.10)`：一的任意基数次幂仍等于一。 -/
 theoremₛ one_base .. (hZF)

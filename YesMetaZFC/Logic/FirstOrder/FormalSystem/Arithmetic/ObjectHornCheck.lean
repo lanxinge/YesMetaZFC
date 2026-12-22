@@ -13,7 +13,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 以零槽和后继槽直接拼接有限赋值。 -/
-private noncomputable def consValues {n : Nat} (head : Nat) (tail : Fin n → Nat) : Fin (n + 1) → Nat
+private noncomputable defₛ consValues {n} (head : Nat) (tail : Fin n → Nat) : Fin (n + 1) → Nat
   | ⟨0, _⟩ => head
   | ⟨k + 1, h⟩ => tail ⟨k, Nat.lt_of_succ_lt_succ h⟩
 
@@ -58,7 +58,7 @@ open ObjectHorn
 set_option autoImplicit false
 
 /-- 局部测试与前提检查共用一次按秩递归。 -/
-noncomputable def check (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
+noncomputable defₛ check (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
   localCheck root && rules.any fun rule => (environments root rule.arity).any fun values =>
     (root == rule.head.eval values) &&
     rule.guards.all (fun guard => decide (guard.1.eval values < guard.2.eval values)) &&
@@ -68,8 +68,8 @@ noncomputable def check (localCheck : Nat → Bool) (rules : List Rule) (rank : 
       else false)
 termination_by rank root
 
-theoremₛ check_eq_true_iff (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat) :
+theoremₛ check_eq_true_iff (localCheck rules rank)
+    (descending : Descending rules rank) (root) :
     check localCheck rules rank root = true ↔ localCheck root = true ∧
       ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
         (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
@@ -103,7 +103,7 @@ theoremₛ check_sound (localCheck rules rank descending) (meaning : Nat → Pro
     (root) (h : check localCheck rules rank root = true) : meaning root := by
   induction root using (measure rank).wf.induction with
   | h root ih =>
-    obtain ⟨hl, r, hr, v, hb, rfl, hg, hp⟩ := (check_eq_true_iff localCheck rules rank descending root).mp h
+    obtain ⟨hl, r, hr, v, hb, rfl, hg, hp⟩ := (fillₛ check_eq_true_iff via [localCheck, root]).mp h
     exact sound r hr v hb hg hl fun p h => ih _ (descending r hr v hb hg p h) (hp p h)
 
 end YesMetaZFC.Automation.ObjectCheckedTrace
@@ -115,11 +115,11 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 有限搜索只是参考检查器；其语义不依赖任何对象公式或可证性判断。 -/
-noncomputable def check (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
+noncomputable defₛ check (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
   ObjectCheckedTrace.check (fun _ => true) rules rank root
 
-theoremₛ check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat) :
+theoremₛ check_eq_true_iff (rules rank)
+    (descending : Descending rules rank) (root) :
     check rules rank root = true ↔
       ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
         (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
@@ -129,7 +129,7 @@ theoremₛ check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
     ObjectCheckedTrace.check_eq_true_iff (fun _ => true) rules rank descending root
 
 /-- 可靠性可按单步规则证明，再沿有限秩传播到整个已接受证明树。 -/
-theoremₛ check_sound (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank) (meaning : Nat → Prop)
+theoremₛ check_sound (rules rank descending) (meaning : Nat → Prop)
     (sound : ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ rule.head.eval values) →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
@@ -140,8 +140,7 @@ theoremₛ check_sound (rules : List Rule) (rank : Nat → Nat) (descending : De
     (fun r hr v hb hg _ => sound r hr v hb hg) root h
 
 /-- 把可靠性的解释取为“存在有限闭合行集”。 -/
-theoremₛ check_acceptance (rules rank descending root)
-    (h : check rules rank root = true) : Acceptance rules root :=
+theoremₛ check_acceptance (rules rank descending root h) : Acceptance rules root :=
   check_sound rules rank descending (Acceptance rules) Acceptance.of_rule root h
 
 theoremₛ acceptance_check (rules rank descending root)
@@ -169,7 +168,7 @@ theoremₛ check_rejection (rules rank descending root)
   intro root hFalse rule hRule values hBound hHead hGuards
   have hFailure : ¬ ∀ p ∈ rule.premises, check rules rank (p.eval values) = true :=
     fun hp => Bool.false_ne_true <| hFalse.symm.trans
-      ((check_eq_true_iff rules rank descending root).mpr
+      ((fillₛ check_eq_true_iff via [root]).mpr
         ⟨rule, hRule, values, hBound, hHead, hGuards, hp⟩)
   obtain ⟨p, hp, hFail⟩ := exists_check_failure rule.premises
     (fun p => check rules rank (p.eval values)) hFailure
@@ -180,11 +179,11 @@ theoremₛ check_positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSu
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (rules rank descending root) (h : check rules rank root = true) :
-    Derives T [] (condition rules (numₘ(root) : Code)) := by
-  balance [positive] via [check_acceptance rules rank descending root h]
+    ⊢ₘ[T] (condition rules (numₘ(root) : Code)) := by
+  balance [positive] via [(fillₛ check_acceptance via [])]
 
 theoremₛ check_negative .. (C) (A : ArithmeticSupport T)
     (rules rank descending root) (h : check rules rank root = false) :
-    Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) := by balance [negative, check_rejection]
+    ⊢ₘ[T] (¬ₘ condition rules (numₘ(root) : Code)) := by balance [negative, check_rejection]
 
 end YesMetaZFC.Automation.ObjectHorn

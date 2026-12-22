@@ -19,20 +19,20 @@ theoremₛ ds_restrict_iff_l {s f n X} (hs : M.IsSetFunctionFromTo I s n X)
   · intro h p hp
     obtain_dep ⟨i, x, hc⟩ := hs.1.1 p hp
     obtain_dep ⟨q, hq, hqf⟩ := ((h.2 i x).mp ⟨p, hc, hp⟩).2
-    exact (I.unique hc hq).symm ▸ hqf
+    balance [I.unique]
   · intro h
     refine ⟨hs.1.1, fun i x => ⟨fun hx => ?_, fun ⟨hi, hx⟩ => ?_⟩⟩
-    · exact ⟨hs.input_mem_of_pairMember hx, hx.elim fun p hp => ⟨p, hp.1, h p hp.2⟩⟩
-    · obtain_dep ⟨y, _, hy⟩ := hs.2.2 i hi
+    · exact ⟨by chaseₛ, hx.elim fun p hp => ⟨p, hp.1, h p hp.2⟩⟩
+    · chaseₛ [hs] at i as ⟨y, _, hy⟩
       have hyf : M.PairMember I i y f := hy.elim fun p hp => ⟨p, hp.1, h p hp.2⟩
-      exact hf.2 i y x hyf hx ▸ hy
+      balance [hf.2]
 
 /-- 每个内部自然数长度的前缀存在且唯一，并仍在原字母表内。 -/
 theoremₛ ds_prefix_l (hZF : M.Models ZF) {ω X f n} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I f ω X) (hn : M.mem n ω) :
     ∃ s, M.IsSetFunctionFromTo I s n X ∧ M.IsRestrictionOf I s f n ∧
       ∀ t, M.IsRestrictionOf I t f n → t = s := by
-  obtainₛ s, hs := ⟪f ↾ n⟫ using I
+  letₛ s := ⟪f ↾ n⟫ using I
   exact ⟨s, hs.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) n hn), hs,
     fun t ht => ht.eq hZF.1 hs⟩
 
@@ -42,7 +42,7 @@ theoremₛ ds_extend_l (hZF) {ω X s n a} (hω hn hs) (ha : M.mem a X) :
   obtain_dep ⟨f, he, hf⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hs ha
   have hr : M.IsRestrictionOf I s f n := by
     refine ⟨hs.1.1, fun i x => ⟨fun hx => ?_, fun ⟨hi, hx⟩ => ?_⟩⟩
-    · have hi := hs.input_mem_of_pairMember hx
+    · chaseₛ as hi : M.mem i n
       exact ⟨hi, (he.2 i x).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, hx⟩⟩⟩
     · exact ((he.2 i x).mp hx).2.elim And.right (fun h => (h.1 hi).elim)
   exact ⟨f, hf, hr, (he.2 n a).mpr ⟨hn, Or.inr ⟨KP.mem_irrefl_d (ZF.modelsKP hZF) n, rfl⟩⟩⟩
@@ -58,13 +58,13 @@ theoremₛ ds_differ_l (hE : Extensional M) {D X f g}
   intro i x
   constructor
   · intro hx
-    have hi := hf.input_mem_of_pairMember hx
-    obtain_dep ⟨y, _, hy⟩ := hg.2.2 i hi
+    chaseₛ as hi : M.mem i D
+    chaseₛ [hg] at i as ⟨y, _, hy⟩
     have e : x = y := Classical.byContradiction (fun e => h ⟨i, x, y, hi, hx, hy, e⟩)
     exact e.symm ▸ hy
   · intro hx
-    have hi := hg.input_mem_of_pairMember hx
-    obtain_dep ⟨y, _, hy⟩ := hf.2.2 i hi
+    chaseₛ as hi : M.mem i D
+    chaseₛ [hf] at i as ⟨y, _, hy⟩
     have e : y = x := Classical.byContradiction (fun e => h ⟨i, y, x, hi, hy, hx, e⟩)
     exact e ▸ hy
 

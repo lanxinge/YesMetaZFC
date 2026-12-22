@@ -37,7 +37,7 @@ theoremₛ Td_game_d.iteration_start_l
   obtain_dep ⟨H,ι,head,issued,control,_,_,_,_,o,m,T,Q,G₀,q,A₀,D₀,V,t,
     empty,ho,succ,tree,node,edge,_,lettersRoot,treeRoot,cut,slice,wLow,aLow,height,bound,
     nums,sequence,index,archive,links,count,code⟩ :=
-    game.raw_start_l hZF hΩ certificate numbers woodin win treeS alphabet chosen separated powerCount coding
+    (fillₛ game.raw_start_l via [])
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   have hN := ZF.modelsKP native
   let η := ι.reindex (fun i : Fin 19 => i.castAdd 28)
@@ -48,10 +48,10 @@ theoremₛ Td_game_d.iteration_start_l
   obtain_dep ⟨Λ,lf,levels⟩ := it_levels_l hZF tree.move_function
   refine_pack ⟨H,ι,head,o,m,T,Q,G₀,q,A₀,D₀,V,t,Λ,empty,cut,?_⟩
   exact_pack ⟨ho,succ,tree,certificate.model,node,node,edge,
-    (rr_truth_native_l I certificate.model.2.1 td_issued0_m td_issued0_closed_l ι.bound).mpr
+    (fillₛ rr_truth_native_l .. td_issued0_closed_l ι.bound).mpr
       ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
         (ρ := ι) (η := ⟨ι.bound,fun _ => ι.bound 0⟩) rfl).mp issued),
-    (rr_truth_native_l I certificate.model.2.1 td_static0_m td_static0_closed_l η.bound).mpr
+    (fillₛ rr_truth_native_l .. td_static0_closed_l η.bound).mpr
       ((Formula.closed_env_l td_static0_m td_static0_closed_l
         (ρ := η) (η := ⟨η.bound,fun _ => η.bound 0⟩) rfl).mp static),
     nums,slice,(fun _ h => h),wLow,aLow,lettersRoot,treeRoot,ho,sequence,index,bound,height,archive,links,count,code,lf,levels,
@@ -97,12 +97,12 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
   let N := smdl_structure_l I (R := v 1) h.model.2.1
   let ι : Env N 47 := ⟨fun i => ⟨a i,h.issued.1 i⟩,fun _ => ⟨a 0,h.issued.1 0⟩⟩
   have issued : Formula.satisfies ι td_issued0_m :=
-    (rr_truth_native_l I h.model.2.1 td_issued0_m td_issued0_closed_l ι.bound).mp h.issued
+    (fillₛ rr_truth_native_l .. td_issued0_closed_l ι.bound).mp h.issued
   have static : Formula.satisfies (ι.reindex (fun i : Fin 19 => i.castAdd 28)) td_static0_m :=
     (rr_truth_native_l I h.model.2.1 td_static0_m td_static0_closed_l
       (fun i => ι.bound (i.castAdd 28))).mp h.static
   let χ : N.Domain := ⟨v 13,(h.model.2.2.2 _ _ h.height).1⟩
-  obtain_dep ⟨xN,hxN,ix⟩ := map.1.1.2.2 x input.1
+  chaseₛ [map.1] at x as ⟨xN,hxN,ix⟩
   let z : N.Domain := ⟨xN,hxN⟩
   have hz : N.mem z (ι.bound 6) :=
     (map.relation_l I hZF h.tree.omega root.model h.model ix h.letters_root).mp input.2
@@ -140,7 +140,7 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
     let w : Fin 19 → M.Domain := fun i => [P,R₂,c₂,q₂,zp,θ,θ₂,T₂,Q₂,G₂,E₂,Da',m',l,C,γ,V,t,Λ].get i
     refine ⟨w,(fun i => (ψ.bound i).val),?_,?_⟩
     · exact_pack ⟨finite succ,second.1,next,mp,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
-        (rr_truth_native_l I mp.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
+        (fillₛ rr_truth_native_l .. td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
         by balance [transport mp] ,(congrArg Subtype.val (head 0)).symm ▸ nums,
@@ -155,13 +155,13 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
         H.val,t'.val,y.val,b.val,(roots.2 _ _).mpr ⟨xN,ix,zb⟩,?_⟩
       let η : Env (smdl_structure_l I (R := R₂) mp.2.1) 11 :=
         ⟨td_digit_values_d ι'.bound ψ.bound H t' y b,ψ.free⟩
-      have raw := (rr_truth_native_l I mp.2.1 td_digit0_m td_digit0_closed_l η.bound).mpr
+      have raw := (fillₛ rr_truth_native_l .. td_digit0_closed_l η.bound).mpr
         ((Formula.closed_env_l td_digit0_m td_digit0_closed_l (ρ := η)
           (η := ⟨η.bound,fun _ => η.bound 0⟩) rfl).mp
           ((td_digit0_sat_l hP η).mpr ⟨hy,even,odd,digit,aux,value,b₀,ending⟩))
       have vals := td_digit_values_map_l Subtype.val ι'.bound ψ.bound H t' y b
       change Rr_truth_d I P R₂ td_digit0_m (fun i => (td_digit_values_d ι'.bound ψ.bound H t' y b i).val) at raw
-      exact Eq.mp (congrArg (Rr_truth_d I P R₂ td_digit0_m) vals) raw
+      balance [Eq.mp, congrArg, Rr_truth_d]
   · obtain_dep ⟨old,selected,parent,parentRoot,ξ,κP,θ,T₁,Q₁,G₁,E₁,cP,P,S,jP,qP,pP,
       θ₂,T₂,Q₂,G₂,E₂,cH,H,RH,J,qH,pH,mid,first,node,oddEdge,_,_,next,owned,second,node₂,edge₂,_,root₂,_,critical,rest⟩ :=
       td_raw_continue_l hZFC root rootNumbers h.tree h.owned h.successor h.root_node h.node h.origin h.model ι issued
@@ -179,7 +179,7 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
     let w : Fin 19 → M.Domain := fun i => [H,RH,cH,qH,zh,θ,θ₂,T₂,Q₂,G₂,E₂,Da',m',l,C,γ,V,t,Λ].get i
     refine ⟨w,(fun i => (ψ.bound i).val),?_,?_⟩
     · exact_pack ⟨finite first.1,second.1,next,mh,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
-        (rr_truth_native_l I mh.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
+        (fillₛ rr_truth_native_l .. td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
         by balance [transport mh] ,(congrArg Subtype.val (head 0)).symm ▸ nums,
@@ -195,12 +195,12 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
         h₁.val,t'.val,y.val,b.val,(roots.2 _ _).mpr ⟨xN,ix,zb⟩,?_⟩
       let η : Env (smdl_structure_l I (R := RH) mh.2.1) 11 :=
         ⟨td_digit_values_d ι'.bound ψ.bound h₁ t' y b,ψ.free⟩
-      have raw := (rr_truth_native_l I mh.2.1 td_digit0_m td_digit0_closed_l η.bound).mpr
+      have raw := (fillₛ rr_truth_native_l .. td_digit0_closed_l η.bound).mpr
         ((Formula.closed_env_l td_digit0_m td_digit0_closed_l (ρ := η)
           (η := ⟨η.bound,fun _ => η.bound 0⟩) rfl).mp
           ((td_digit0_sat_l hH η).mpr ⟨hy,even,odd,digit,aux,value,ending⟩))
       have vals := td_digit_values_map_l Subtype.val ι'.bound ψ.bound h₁ t' y b
       change Rr_truth_d I H RH td_digit0_m (fun i => (td_digit_values_d ι'.bound ψ.bound h₁ t' y b i).val) at raw
-      exact Eq.mp (congrArg (Rr_truth_d I H RH td_digit0_m) vals) raw
+      balance [Eq.mp, congrArg, Rr_truth_d]
 
 end YesMetaZFC.SetTheory.LargeCardinal

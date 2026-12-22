@@ -25,7 +25,7 @@ theoremₛ kripke_generic_l {C S z a ω κ Q T} (O : Cond_order_d M C S z)
   have pos := generic.proper a ha
   obtain_dep ⟨b,V,w,f,hb,ab,checkV,checkW,name⟩ := collapse.name_l hZFC O pos.1 pos.2
   obtain_dep ⟨D,F,U,Γ,cone,_,sequences,sequenceOrder,_,map⟩ :=
-    kripke_map_l hZFC O hw hκ size name hb ab checkV checkW
+    (fillₛ kripke_map_l via [])
   have eq : F = Q := hZF.1.eq_of_same_members F Q (fun p => (sequences p).trans (space p).symm)
   subst F
   have same p q : Entry_d M p q U ↔ Entry_d M p q T := (sequenceOrder p q).trans (order p q).symm
@@ -34,13 +34,13 @@ theoremₛ kripke_generic_l {C S z a ω κ Q T} (O : Cond_order_d M C S z)
     · intro p q x y px qy pq
       balance [map.mono, ((same p q).mpr pq)]
     · intro p q x y px qy compat
-      obtain_dep ⟨r,rp,rq⟩ := map.compat p q x y px qy compat
+      obtain_dep ⟨r,rp,rq⟩ := fillₛ map.compat via []
       exact ⟨r,⟨rp.1,rp.2.1,(same r p).mp rp.2.2⟩,(same r q).mp rq⟩
   have reg := map'.cone_regular_l O pos.1 cone
   have dense q (hq : Below_d M C S z q a) : ∃ p r, Entry_d M p r Γ ∧ Entry_d M r q S :=
     map'.dense q ((cone q).mpr hq) hq.2.1
   exact ⟨Γ,⟨reg,map'.functional,fun p q pq => (cone q).mp (map'.domain p q pq).2.1,dense⟩,
-    reg_generic_l L O hZF reg generic (reg.dense_hit_l hZF O generic ha dense),
-    reg.dense_ground_l hZF L O map'.functional generic ha dense⟩
+    (fillₛ reg_generic_l via [hZF, reg.dense_hit_l hZF O generic ha dense]),
+    (fillₛ reg.dense_ground_l via [hZF, map'.functional])⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -17,16 +17,16 @@ theoremₛ il_coordinate_map_l {ω c X R d Y S π κ ζ E D t}
     (coords : ∀ y, M.mem y D ↔ Rd_entry_d y ζ S) :
     ∃ b, M.IsSetFunctionFromTo I b E D ∧ (∀ y, M.mem y D → ∃ s, M.mem s E ∧ Rd_entry_d s y b) ∧
       ∀ s x y, Rd_entry_d s x t → Rd_entry_d s y b → Rd_entry_d x y π := by
-  obtainₛ b, fn, spec := ⟪π ∘ t⟫ via ft, πb.1.1
+  obtainₛ b, fn, spec := ⟪π ∘ t⟫
   have small : M.IsSetFunctionFromTo I b E D := ⟨fn.1,fn.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
+    chaseₛ [fn] at x as ⟨y,_,xy⟩
     obtain_dep ⟨_,a,xa,ay⟩ := (spec x y).mp xy
-    exact ⟨y,(coords y).mpr ((πe.relation_l I Z hw mx my ay k).mp (bound x a xa)),xy⟩⟩
+    balance [πe.relation_l]⟩
   refine ⟨b,small,?_,?_⟩
   · intro y hy
     obtain_dep ⟨x,_,xy⟩ := πb.2 y ((my.2.2.2 y ζ ((coords y).mp hy)).1)
     obtain_dep ⟨s,sx⟩ := onto x ((πe.relation_l I Z hw mx my xy k).mpr ((coords y).mp hy))
-    exact ⟨s,ft.input_mem_of_pairMember sx,(spec s y).mpr ⟨ft.input_mem_of_pairMember sx,x,sx,xy⟩⟩
+    chaseₛ
   · chaseₛ
 
 /-- 同一滤子的成员迹沿实际坐标图逐点对应。双向覆盖只量化滤子成员。 -/
@@ -53,19 +53,19 @@ theoremₛ il_rel_ult_iso_l
       (∀ f g, Rd_entry_d f g K ↔ M.mem f F ∧ M.mem g F' ∧ Rc_copy_d I X R κ t Y S u π f g) ∧
       ∀ x x' y y', Rd_entry_d x x' π → Rd_entry_d x y j → Rd_entry_d x' y' j' → Rd_entry_d y y' q := by
   have ext' : Rf_ext_d I Y S := πe.extensional_l Z hw mx my ext
-  have rf := (rc_family_native_l I mx.2.1 (ext.native_l I mx.2.1) ⟨κ,πb.1.1.input_mem_of_pairMember k⟩ ft).mpr
+  have rf := (rc_family_native_l I mx.2.1 (ext.native_l I mx.2.1) ⟨κ,by chaseₛ⟩ ft).mpr
     (fun g => (small.family g).trans (and_congr_right fun fg => exists_congr fun L => exists_congr fun f =>
       and_congr_right fun _ => rc_graph_native_l I mx.2.1 (ext.native_l I mx.2.1) ft fg f))
-  have rg := (rc_family_native_l I my.2.1 (ext'.native_l I my.2.1) ⟨ζ,πb.1.1.output_mem_of_pairMember k⟩ fu).mpr
+  have rg := (rc_family_native_l I my.2.1 (ext'.native_l I my.2.1) ⟨ζ,by chaseₛ⟩ fu).mpr
     (fun g => (large.family g).trans (and_congr_right fun fg => exists_congr fun L => exists_congr fun f =>
       and_congr_right fun _ => rc_graph_native_l I my.2.1 (ext'.native_l I my.2.1) fu fg f))
   obtain_dep ⟨K,bK,ks⟩ := rc_copy_family_iso_l Z hw mx my πe πb ext k ft fu dt du ot ou rf rg
   have line {f g s s' y y' : M.Domain} (fg : Rd_entry_d f g K) (ss : Rd_entry_d s s' b) (yy : Rd_entry_d y y' π) :
       Rd_entry_d s y f ↔ Rd_entry_d s' y' g := by
     obtain_dep ⟨_,_,a,a',_,af,aa,ag⟩ := (ks f g).mp fg
-    obtain_dep ⟨x,_,sx⟩ := ft.2.1 s (cb.input_mem_of_pairMember ss)
-    obtain_dep ⟨x',_,sx'⟩ := fu.2.1 s' (cb.output_mem_of_pairMember ss)
-    have xx := chart s s' x x' ss sx sx'
+    chaseₛ [ft] at s as ⟨x,_,sx⟩
+    chaseₛ [fu] at s' as ⟨x',_,sx'⟩
+    haveₛ xx := chart via []
     have value : Rf_val_d I X R x y a ↔ Rf_val_d I Y S x' y' a' :=
       ⟨fun h => h.map_l I Z hw mx my πe xx yy aa,fun h => h.pull_l I Z hw mx my πe xx yy aa⟩
     exact (af s x y sx).trans (value.trans (ag s' x' y' sx').symm)
@@ -79,8 +79,8 @@ theoremₛ il_rel_ult_iso_l
       · exact ⟨fun e => πb.1.1.1.2 y x' y' (e ▸ xx) yy,fun e => πb.1.2 x y y' (e ▸ xx) yy⟩
     constructor
     · rintro ⟨x,hx,y,hy,fx,gy,rel⟩
-      obtain_dep ⟨x',hx',xx⟩ := πb.1.1.2.2 x hx
-      obtain_dep ⟨y',hy',yy⟩ := πb.1.1.2.2 y hy
+      chaseₛ [πb] at x as ⟨x',hx',xx⟩
+      chaseₛ [πb] at y as ⟨y',hy',yy⟩
       exact_pack ⟨x',hx',y',hy',(line a ss xx).mp fx,(line b₀ ss yy).mp gy,(at₀ xx yy).mp rel⟩
     · rintro ⟨x',hx',y',hy',fx,gy,rel⟩
       obtain_dep ⟨x,hx,xx⟩ := πb.2 x' hx'
@@ -93,24 +93,23 @@ theoremₛ il_rel_ult_iso_l
     · rintro ⟨A,ha,h⟩
       obtain_dep ⟨B,hb,read⟩ := measure.1 A ha
       refine ⟨B,hb,fun s' hs' => ?_⟩
-      obtain_dep ⟨s,_,ss⟩ := cbOn s' (base'.bounds B hb s' hs')
-      balance [Iff.mp, pairAtom, (h s ((read s s' ss).mpr hs'))]
+      balance via [cbOn s' (base'.bounds B hb s' hs')]
     · rintro ⟨B,hb,h⟩
       obtain_dep ⟨A,ha,read⟩ := measure.2 B hb
       refine ⟨A,ha,fun s hs => ?_⟩
-      obtain_dep ⟨s',_,ss⟩ := cb.2.2 s (base.bounds A ha s hs)
-      exact (pairAtom a b₀ ss ε).mpr (h s' ((read s s' ss).mp hs))
+      chaseₛ [cb, (base.bounds A ha s hs)] at s as ⟨s',_,ss⟩
+      balance [pairAtom]
   obtain_dep ⟨q,eq,lift⟩ := rp_lift_exists_l I Z base base' small.model.map large.model.map bK.1.1
     (fun f g f' g' a b₀ => (rp_atom_eq_l I (R := R)).symm.trans ((measured a b₀ true).trans (rp_atom_eq_l I (R := S))))
   have bij : M.IsSetBijectionFromTo I q B B' := ⟨eq,fun y hy => by
     obtain_dep ⟨g,gy⟩ := (large.model.map.range y).mp hy
-    obtain_dep ⟨f,hf,fg⟩ := bK.2 g (large.model.map.projection.input_mem_of_pairMember gy)
-    obtain_dep ⟨x,hx,fx⟩ := small.model.map.projection.2.2 f hf
+    obtain_dep ⟨f,hf,fg⟩ := bK.2 g (by chaseₛ [large.model.map.projection])
+    chaseₛ [small.model.map.projection] at f as ⟨x,hx,fx⟩
     exact ⟨x,hx,by balance [lift]⟩⟩
   have repr x y (xy : Rd_entry_d x y q) : ∃ f g, Rd_entry_d f g K ∧ Rd_entry_d f x p ∧ Rd_entry_d g y p' := by
-    obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp (eq.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨g,hg,fg⟩ := bK.1.1.2.2 f (small.model.map.projection.input_mem_of_pairMember fx)
-    obtain_dep ⟨z,_,gz⟩ := large.model.map.projection.2.2 g hg
+    obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp (by chaseₛ)
+    chaseₛ [bK, (small.model.map.projection.input_mem_of_pairMember fx)] at f as ⟨g,hg,fg⟩
+    chaseₛ [large.model.map.projection] at g as ⟨z,_,gz⟩
     exact ⟨f,g,fg,fx,eq.1.1.2 x z y (lift f g x z fg fx gz) xy ▸ gz⟩
   have iso := smap_of_iso_l I Z hw small.model.code large.model.code bij (fun x y z w xz yw => by
     obtain_dep ⟨f,f',a,fx,fz⟩ := repr x z xz
@@ -121,7 +120,7 @@ theoremₛ il_rel_ult_iso_l
   intro x x' y y' xx xy xy'
   obtain_dep ⟨_,f,hf,cf,fy⟩ := (small.rows x y).mp xy
   obtain_dep ⟨_,g,hg,cg,gy⟩ := (large.rows x' y').mp xy'
-  obtain_dep ⟨g',hg',fg⟩ := bK.1.1.2.2 f hf
+  chaseₛ [bK] at f as ⟨g',hg',fg⟩
   have cg' : Rs_const_d D x' g' := fun s' hs' => by
     obtain_dep ⟨s,hs,ss⟩ := cbOn s' hs'
     exact (line fg ss xx).mp (cf s hs)

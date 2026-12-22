@@ -43,7 +43,7 @@ theoremₛ lr_line_l (et : Rd_entry_d η τ p) (fn : Fn0_d ω η c) :
     refine ⟨b,(top.mem_l Z hw ab et).mp ae,⟨a,ia,ab⟩,?_⟩
     rintro d ⟨a',ia',ad⟩
     obtain rfl := (fn0_function_l k fn).1.2 i a' a ia' ia
-    exact top.unique_l ab ad
+    chaseₛ
   refine ⟨f,fn0_of_function_l k ff,fun i a b ia ab => (read i b).mpr ⟨(fn.bound_l ia).1,a,ia,ab⟩,?_⟩
   rintro ⟨u,uf⟩
   have delta {n} {φ : Formula 1 n} (d : φ.IsDelta0) (cl : φ.FreeClosed) := top.delta_l Z hw φ cl d
@@ -55,12 +55,12 @@ theoremₛ lr_line_l (et : Rd_entry_d η τ p) (fn : Fn0_d ω η c) :
     obtain_dep ⟨a,ae,ia⟩ := fn.2.1 i iw
     obtain_dep ⟨b,ab⟩ := top.value_l (top.trans η (top.src_l et) a ae)
     exact ⟨a,ia,(top.entry_l Z hw (lr_natural_l Z hw top i iw) ab uf).mpr ((read i b).mpr ⟨iw,a,ia,ab⟩)⟩
-  exact eq.symm ▸ top.src_l uf
+  balance [eq.symm]
 
 omit top in
-private theoremₛ Dj_mouse_sync_m.line_image_l {F : List M.Domain} {c₀}
+private theoremₛ Dj_mouse_sync_m.line_image_l {F} {c₀}
     (q : Dj_mouse_sync_m k ω η τ S T s η τ B p [roll] F)
-    (cc : Rd_entry_d c₀ c q.σ) (seq : Dj_critical_seq_d k ω s c) (fn : Fn0_d ω η c)
+    (cc : Rd_entry_d c₀ c q.σ) (seq : Dj_critical_seq_d k ω s c) (fn)
     (ff : Fn0_d ω τ f) (read : ∀ ⦃i a b⦄, Rd_entry_d i a c → Rd_entry_d a b p → Rd_entry_d i b f) :
     Dj_critical_line_d k ω τ T q.j f := by
   have m := q.map
@@ -70,9 +70,9 @@ private theoremₛ Dj_mouse_sync_m.line_image_l {F : List M.Domain} {c₀}
   let t : N.Domain := ⟨q.t,m.src_l q.seed⟩
   let u : N.Domain := ⟨c₀,m.src_l cc⟩
   let ρ : Env N 3 := ⟨Fin.cases o (Fin.cases t (fun _ => u)),fun _ => o⟩
-  let ξ : Env M 3 := ⟨Fin.cases ω (Fin.cases s (fun _ => c)),fun _ => ω⟩
+  let ξ := envₛ[M | ω, s, c]
   have eq := m.sat_l Z hw (show roll ∈ [roll] from List.mem_singleton.mpr rfl) ρ ξ
-    (Fin.cases (m.omega_l Z hw) (Fin.cases q.seed (fun _ => cc)))
+    (by rowₛ [m.omega_l Z hw, q.seed, cc])
   have back : Dj_critical_seq_d l o t u := by transferₛ from seq via eq
   obtain_dep ⟨D,X,U,code,all⟩ := back
   refine ⟨ff,q.θ,q.R,q.t,D.val,X.val,U.val,q.index,q.pool,q.first,rt_triple_image_l m.trans m.ne_l code,?_⟩

@@ -69,10 +69,10 @@ private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R
   · intro u hu
     obtain_dep ⟨i, x, hi, pair, c, X, R, hc, code, hx⟩ := (system.tags.nodes u).mp hu
     have hcode := (rd_entry_transitive_l trans hQ hc).2
-    have own := code.mem_l M trans hcode
+    haveₛ own := code.mem_l via []
     exact_pack ⟨i, hi, x, trans X own.1 x hx, c, hcode, X, own.1, R, own.2, pair, hc, code, hx⟩
   · intro n m u v _ _ hu hv succ hnu hmv
-    obtain_dep ⟨j, w, hvj, hwj, huw, hvw⟩ := steps n m u v succ hnu hmv
+    obtain_dep ⟨j, w, hvj, hwj, huw, hvw⟩ := fillₛ steps via []
     obtain_dep ⟨i, x, _, ux, _⟩ := (system.tags.nodes u).mp hu
     obtain_dep ⟨y, vy, _⟩ := system.tags.label_l hvj
     obtain_dep ⟨z, wz, _⟩ := system.tags.label_l hwj
@@ -82,11 +82,11 @@ private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R
     obtain_dep ⟨eqX, eqS⟩ := kpair_injective_l M code mx.1.1
     subst X₀ S₀
     obtain_dep ⟨a, pair, ha⟩ := hg
-    have ag := rd_entry_transitive_l trans hG ha
+    haveₛ ag := rd_entry_transitive_l via [ha]
     have ij := pair.mem_l M trans ag.1
-    have xz := rd_entry_transitive_l trans ag.2 hxz
+    haveₛ xz := rd_entry_transitive_l via [ag.2]
     have yH := (vy.mem_l M trans (trans D hD v hv)).2
-    chaseₛ
+    balance via []
 
 theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
@@ -99,7 +99,7 @@ theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     intro no
     exact ill (di_wf_of_no_step_l hZF dc system.system limit (fun f hf hs => no ⟨f,hf,hs⟩))
   obtain_dep ⟨f,ff,steps⟩ := descent
-  balance via [it_ladder_from_tags_l hZF members system ff steps]
+  balance via [(fillₛ it_ladder_from_tags_l via [])]
 
 /-- 同一下降图的标签在每个后继步严格提高。 -/
 set_predicate It_climb_d / it_climb_m (ω f) in M :=
@@ -125,7 +125,7 @@ theoremₛ It_ill_branch_d.climb_l (hZF) {ω T Q G B}
     have ik := (tree.forward i l ((ls i l).mp il).2.2).elim (fun h => h.symm ▸ lk)
       (fun lt => (tree.ordinal.mem (branch.subset k hk)).transitive l lk i lt)
     exact ⟨k,system.system.order.trans i l k il e,system.system.order.trans j l k jl e,ik⟩
-  obtain_dep ⟨f,ff,up⟩ := di_strict_desc_l hZF dc system.system limit later ill
+  obtain_dep ⟨f,ff,up⟩ := fillₛ di_strict_desc_l via [system.system]
   obtain_dep ⟨H,ladder⟩ := it_ladder_from_tags_l hZF members system ff (fun i j u v su iu jv => (up i j u v su iu jv).1)
   refine ⟨H,D,f,ladder,?_⟩
   intro n _ m _ su u v iu jv
@@ -141,13 +141,13 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (branch : It_branch_d α T B)
-    (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R)
+    (hw) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (branch : It_branch_d α T B)
+    (members)
     (ladder : It_ladder_d ω B Q G H D f) (target : Smem_d I d N W) :
-    ¬ It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P := by
+    ¬ It_embedding_d I ω B Q G d N W P := by
   intro cone
   obtain_dep ⟨e, _, heω⟩ := hw.1.1
-  obtain_dep ⟨u, hu, _⟩ := ladder.1.2.1 e heω
+  chaseₛ [ladder.1] at e as ⟨u, hu, _⟩
   obtain_dep ⟨i, hi, _⟩ := ladder.2.1 u hu
   obtain_dep ⟨L, A, p, K, R, q, c, C, V, _, system, _, _, _⟩ := it_branch_data_l hZF hw diagram branch ⟨i, hi⟩
   have sub : M.MemberSubset D A := by
@@ -176,21 +176,21 @@ theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
     exact ⟨hj, c, X, R, hc, code, hy⟩
   have ni := node (ladder.1.bound_l hnu).2 ux
   have nj := node (ladder.1.bound_l hmv).2 vy
-  obtain_dep ⟨gi, hgi⟩ := (cone.domain i).mp ni.1
-  obtain_dep ⟨gj, hgj⟩ := (cone.domain j).mp nj.1
+  obtainₛ gi from (cone.domain i).mp ni.1
+  obtainₛ gj from (cone.domain j).mp nj.1
   obtain_dep ⟨ci, _, _, hci, _, _⟩ := ni.2
   obtain_dep ⟨cj, _, _, hcj, _, _⟩ := nj.2
   obtain_dep ⟨Xi, Ri, mi⟩ := members i ci hci
   obtain_dep ⟨Xj, Rj, mj⟩ := members j cj hcj
-  have ei := cone.elementary i gi ci Xi Ri hgi hci mi.1
-  have ej := cone.elementary j gj cj Xj Rj hgj hcj mj.1
+  haveₛ ei := cone.elementary .. hgi hci mi.1
+  haveₛ ej := cone.elementary .. hgj hcj mj.1
   have edge : It_map_d G i j g := ⟨k, pair, hg⟩
-  have old := diagram.elementary i j g ci Xi Ri cj Xj Rj edge hci hcj mi.1 mj.1
-  obtain_dep ⟨t, _, hzt⟩ := ej.1.1.2.2 z (old.1.1.output_mem_of_pairMember hxz)
+  haveₛ old := diagram.elementary via [mi.1, mj.1]
+  chaseₛ [ej.1] at z as ⟨t, _, hzt⟩
   have eq := ei.1.1.1.2 x t a (cone.commute i j g gi gj edge hgi hgj x z t hxz hzt) (read ux hgi hua)
   have less := ((target.2 b t).mp ((ej.relation_l I hZF hw mj.1 target.1 (read vy hgj hvb) hzt).mp
-    ((mj.2 y z).mpr ⟨ej.1.1.input_mem_of_pairMember (read vy hgj hvb), old.1.1.output_mem_of_pairMember hxz, hyz⟩))).2.2
-  exact (ss b a).mpr ⟨vf.output_mem_of_pairMember hmb, vf.output_mem_of_pairMember hna, eq ▸ less⟩
+    ((mj.2 y z).mpr ⟨by chaseₛ, by chaseₛ, hyz⟩))).2.2
+  chaseₛ
 
 end
 
@@ -199,7 +199,7 @@ end
 同一壳包含完整树、指定下降见证和全部额外参数。Δ₀ 下降证书沿壳回拉，
 因此含 padding 的返回定理所得分支必不同于原指定分支。 -/
 
-noncomputable def It_hull_return_d (hZF : M.Models ZF) (ω o c X T Q G E L B b : M.Domain)
+noncomputable defₛ It_hull_return_d (hZF) (ω o c X T Q G E L B b : M.Domain)
     {n} (v : Fin n → M.Domain) : Prop :=
   ∃ A Rₐ a K U Rᵤ u J π c₀ X₀ R₀ π₀ Q₀ G₀ E₀ L₀,
     Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K A Rₐ ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U Rᵤ ∧
@@ -214,12 +214,12 @@ noncomputable def It_hull_return_d (hZF : M.Models ZF) (ω o c X T Q G E L B b :
     It_return_at_d hZF ω o T Q₀ G₀ c X π₀ b ∧ b ≠ B ∧
     ∀ i, ∃ x, M.mem x A ∧ Rd_entry_d x (v i) π
 
-theoremₛ It_hull_return_d.branch_l (hZF : M.Models ZF) {ω o c X T Q G E L B b : M.Domain}
+theoremₛ It_hull_return_d.branch_l (hZF) {ω o c X T Q G E L B b : M.Domain}
     {n} {v : Fin n → M.Domain} (h : It_hull_return_d hZF ω o c X T Q G E L B b v) :
     It_branch_d ω T b ∧ b ≠ B := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ret, ne, _⟩ := h
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, branch, _⟩ := ret
-  exact ⟨branch, ne⟩
+  balance via []
 
 theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
@@ -227,7 +227,7 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     (mx : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) θ X)
     (ho : ∀ x, ¬ M.mem x o) (bad : It_ill_branch_d (ZFC.models_zf_l hZFC) ω ω T Q G B)
-    {n} (v : Fin n → M.Domain) : ∃ b, It_hull_return_d (ZFC.models_zf_l hZFC) ω o c X T Q G E L B b v := by
+    {n} (v) : ∃ b, It_hull_return_d (ZFC.models_zf_l hZFC) ω o c X T Q G E L B b v := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hw := nice.tree.omega
@@ -252,7 +252,7 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
   have natural := hj.natural_l hZF hw sa.transitive su.transitive ma mu sa.omega_mem
   have sub := (hj.subset_l hZF hw sa.transitive su.transitive ma mu hBB omega).mpr bad.1.subset
   have fixed := hj.fixed_subset_l hZF hw sa.transitive su.transitive ma mu omega natural
-    (hj.1.1.input_mem_of_pairMember hBB) sub
+    (by chaseₛ) sub
   have eq := hj.1.1.1.2 B₀ B₀ B fixed hBB
   subst B₀
   have ladder₀ : It_ladder_d ω B Q₀ G₀ H₀ D₀ f₀ := by
@@ -264,8 +264,8 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     hcc hTT hQQ hGG hEE hLL diagram nice models reflect
   have smallModels i d (hd : Rd_entry_d i d Q₀) : It_mem_d I d := by
     have hi := (small.tree.diagram.model_domain i).mpr ⟨d,hd⟩
-    have hdA := (rd_entry_transitive_l sa.transitive (hj.1.1.input_mem_of_pairMember hQQ) hd).2
-    obtain_dep ⟨d',_,hdd⟩ := hj.1.1.2.2 d hdA
+    have hdA := (rd_entry_transitive_l sa.transitive (by chaseₛ) hd).2
+    chaseₛ [hj.1] at d as ⟨d',_,hdd⟩
     have hd' := (hj.entry_l hZF hw sa.transitive su.transitive ma mu (natural i hi) hdd hQQ).mp hd
     obtain_dep ⟨Y,S,_,my,sy⟩ := actual i d' hd'
     obtain_dep ⟨Y₀,S₀,_,_,my₀,sy₀,_⟩ := ep_set_source_pull_l hZF sa su ma mu hj hdd my sy
@@ -274,7 +274,7 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
   obtain_dep ⟨e, injection⟩ := count
   letₛ e₀ := ⟪e ↾ X₀⟫ using I with er
   have cx : M.CardinalLessOrEqual I X₀ ω := ⟨e₀, er.isSetFunctionFromTo injection.1
-    (sa.transitive X₀ (hj.1.1.input_mem_of_pairMember hXX)),
+    (sa.transitive X₀ (by chaseₛ)),
     fun x y z hx hy => injection.2 x y z ((er.2 x z).mp hx).2 ((er.2 y z).mp hy).2⟩
   obtain_dep ⟨b, returned⟩ := it_copyable_return_l hZFC small.tree (small.copyable_l hZFC) mx₀ sx.transitive cx ho rank mx emb
   have ne : b ≠ B := by

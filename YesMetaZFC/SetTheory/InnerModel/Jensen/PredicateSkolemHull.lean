@@ -37,7 +37,7 @@ theoremₛ Ra_sw_hull_d.unique_l (k : M.Models KP) {ω A C L T H J}
 theoremₛ ra_sw_projectum_hull_l (Z) {ω A α C ρ p} (oa hw hC) (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
     ∃ T β L H, (∀ x, M.mem x T ↔ M.mem x ρ ∨ x = p) ∧
       M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
-  obtainₛ T, hT := ⟪ρ ∪ {p}⟫
+  letₛ T := ⟪ρ ∪ {p}⟫
   obtain_dep ⟨β, L, H, ob, hL, hull⟩ := ra_sw_hull_exists_l Z oa hw hC (fun x hx =>
     ((hT x).mp hx).elim (sub x) (fun eq => eq.symm ▸ pC))
   balance via []
@@ -53,7 +53,7 @@ theoremₛ Ra_sw_closed_d.witness_l (Z) {ω A B α β c C R L H u a i s b n F r}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have uC := h.1 u hu
-  have aC := ja_sformula_mem_l Z hw oa hC uC ha.1
+  haveₛ aC := ja_sformula_mem_l via [ha.1]
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have iC := ja_natural_mem_l Z hC uC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
   have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 uC hb (hf.mono_target_l I h.1)

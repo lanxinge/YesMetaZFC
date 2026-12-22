@@ -49,7 +49,7 @@ theoremₛ Ra_agree_d.pull_l (tr : M.TransitiveSet V₀) (small : Ra_enumerable_
   refine ⟨low.inject.1.input_mem_of_pairMember dd,?_,small,?_⟩
   · intro x xv
     obtain_dep ⟨y,_,xy⟩ := low.inject.1.2.2 x xv
-    exact map.inject.1.input_mem_of_pairMember (lift xy)
+    balance [map.inject.1.input_mem_of_pairMember]
   · intro x xx xd
     obtain_dep ⟨y,yx,xy⟩ := map.inject.1.2.2 x xx
     have yd : M.MemberSubset y d := by

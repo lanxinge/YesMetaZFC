@@ -86,7 +86,7 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
     exact ⟨h.1,t.1 W h.2 A (branch.2.2.2.1 n W A hn nW nA)⟩
   have th := (hH T).mpr (ZF.hmem_of_subset_l I Z lim t.1 (fun _ h => h) μχ size)
   obtainₛ P, prod := ⟪T × T⟫ using I
-  have pH := ZF.h_product_limit_l Z hw lim wχ hH th th prod
+  haveₛ pH := ZF.h_product_limit_l via [wχ, hH, prod]
   have bH := ZF.h_subsets_l I Z lim hH pH B (fun p hp => by
     obtain_dep ⟨n,A,hn,h⟩ := branch.1 p hp
     have c := coord hn ⟨p,h,hp⟩
@@ -107,7 +107,7 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
   · intro n m A C hn hm nA mC
     exact (sub C A).mpr (branch.2.2.2.2.1 n.val m.val A.val C.val hn ((rt_successor_l tr nh Z.1 m n).mp hm)
       ((entry ..).mp nA) ((entry ..).mp mC))
-  · obtain_dep ⟨x,hx⟩ := branch.2.2.2.2.2
+  · obtainₛ x from branch.2.2.2.2.2
     obtain_dep ⟨n,_,hn⟩ := hw.1.1
     obtain_dep ⟨A,nA⟩ := branch.2.1 n hn
     have aH := (rd_entry_transitive_l tr bH nA).2
@@ -122,7 +122,7 @@ theoremₛ co_hchi_ns_precipitous_l {χ H ω κ J P} (lim hH)
       let nh : Nonempty {x // M.mem x H} := ⟨⟨κ,κH⟩⟩
       let L := rt_model_l H nh
       Ns_ideal_d (M := L) ⟨κ,κH⟩ ⟨J,jH⟩ ∧ Id_precipitous_d (M := L) ⟨ω,wH⟩ ⟨κ,κH⟩ ⟨J,jH⟩ := by
-  have wH := ZF.h_ordinal_l I Z lim hH wχ
+  haveₛ wH := ZF.h_ordinal_l via []
   have jH := ZF.h_subsets_l I Z lim hH pH J (fun A AJ => (power A).mpr ((ns A).mp AJ).1)
   exact ⟨wH,jH,by balance [co_native_ns_l, ZF.h_transitive_l, ZF.h_subsets_l] ,
     co_hchi_precipitous_l Z lim hH ⟨⟨κ,κH⟩⟩ ⟨ω,wH⟩ ⟨κ,κH⟩ ⟨J,jH⟩ hw wχ prec⟩
@@ -166,7 +166,7 @@ theoremₛ co_precip_power_budget_l {ω κ η χ Q P μ} (hw : M.IsOmega ω)
   letₛ P₀ := ⟪𝒫((κ × Q as D))⟫ using I with p₀
   obtain_dep ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size hD
   obtain_dep ⟨g,gg⟩ := ZF.power_injection_l I Z p₀ power ff
-  obtain_dep ⟨h,hh⟩ := pμ
+  obtainₛ h from pμ
   exact_pack ⟨D,P₀,μ,hD,p₀,μχ,ZF.exists_compositionInjection Z I gg hh⟩
 
 /-- 在给定正则遗传切片中选取 §8.2 共用的实际准备和地面理想。
@@ -194,7 +194,7 @@ theoremₛ co_woodin_ma_hchi_data_l {ω κ η χ H Pη} (hw)
   have κχ := reg.isCardinal.1.transitive η ηχ κ κη
   obtain_dep ⟨Q,R,b,O,top,size,cut,data,hmem,_⟩ := co_woodin_ma_preparation_l CM hw hκ wd
   have ⟨qH,rH⟩ := hmem χ H reg ηχ layer
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   obtainₛ i, ii := ⟪κ ↪ η⟫ using I via (oη.transitive κ κη)
   obtain_dep ⟨j,jj⟩ := ZF.power_injection_l I Z hP power ii
   have pH := (layer P).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal
@@ -222,9 +222,9 @@ theoremₛ co_precip_power_value_l {κ χ Q R b}
   intro E J H lim layer
   let ZE := preserves_zf_l O Z g
   obtain_dep ⟨D,P,μ,d,p,μχ,f,ff⟩ := budget
-  obtain_dep ⟨P',pow,h,hh⟩ := sm_power_bound_l CM O g bg ei ef ev d p
+  obtain_dep ⟨P',pow,h,hh⟩ := fillₛ sm_power_bound_l via []
   have size := ZF.exists_compositionInjection ZE J hh (image_injection_l e ei ef ff)
-  have k := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z g) ord
+  haveₛ k := image_ordinal_l via [Z.1, internal_foundation_l O Z g]
   have tr : E.TransitiveSet P' := fun x hx y hy =>
     (pow y).mpr (k.transitive y ((pow x).mp hx y hy))
   exact ⟨P',pow,(layer P').mpr (ZF.hmem_of_subset_l J ZE lim tr (fun _ h => h)
@@ -255,7 +255,7 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
       Forces_d L Q R Q co_prepared_precip_m ⟨s,fun _ => Q⟩ b := by
   obtain_dep ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
-  obtain ⟨μ,hμ⟩ := ng_name_exists_l M Z Q.val H
+  obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 11 := ⟨fun i => [(v 0).val,(v 1).val,η,χ,H,Q.val,R.val,b.val,μ,(s 0).val,(s 1).val].get i,
     fun _ => μ⟩
   let t : Fin 11 → Term 11 := .bound
@@ -266,7 +266,7 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
     ⟨co_levy_slice_data_m_freeClosed t (fun _ => rfl),by balance [co_precip_cut_extra_m_freeClosed, Eq.refl]⟩
   let φ := lr_rel_m co_prepared_precip_m (.bound 0) (fun i => .bound i.succ)
   have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_precip_closed_l]
-  have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  have fc : ∀ i, (f i).freeSupport = [] := by rowₛ
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (σ : Env N 11)
       (ord : Cond_order_d N (σ.bound 5) (σ.bound 6) (σ.bound 5)) (premise : Formula.satisfies σ α)
       {U : N.Domain → Prop} (g : Generic_d N (σ.bound 5) (σ.bound 6) (σ.bound 5) U) (bu : U (σ.bound 7))
@@ -297,8 +297,8 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
     have pow' : E.IsPowerSetOf P k := ek.symm ▸ pow
     obtain_dep ⟨wY,jY,ns₀,prec₀⟩ := co_hchi_ns_precipitous_l ZE rc.isLimitOrdinal layer wo wkχ kY pow' pY ns prec
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨⟨k,kY⟩⟩
-    let ζ : Env (rt_model_l (M := E) Y ny) 2 := ⟨Fin.cases ⟨w,wY⟩ (fun _ => ⟨k,kY⟩),fun _ => ⟨w,wY⟩⟩
-    have tr := ng_transitive_l ord ZN g (ZF.h_transitive_l In ZN hH) get
+    let ζ := envₛ[(rt_model_l (M := E) Y ny) | w, k]
+    haveₛ tr := ng_transitive_l via [ZF.h_transitive_l In ZN hH]
     let CE := preserves_zfc_l ord CN g
     let IE := kp_pair_l (ZF.modelsKP ZE)
     obtain_dep ⟨w₁,k₁,_,w₁v,k₁v,_,prepared⟩ := co_levy_ma_order_extension_l CN data ord g
@@ -328,18 +328,16 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
       (co_prepared_precip_formula_sat_l ext ζ (.bound 0) (.bound 1)).mpr
         ⟨⟨J,jY⟩,ns₀,ideal.1,ideal.2,normal,prec₀⟩
     exact (sc_relative_sat_l tr ny co_prepared_precip_m co_prepared_precip_closed_l ζ ξ (.bound 0)
-      (fun i => .bound i.succ) rfl (Fin.cases xw (Fin.cases xk (fun i => Fin.elim0 i)))).mpr sat
+      (fun i => .bound i.succ) rfl (by rowₛ)).mpr sat
   have input : Formula.satisfies ρ α := (Formula.satisfies_conj_iff ρ _ _).mpr
     ⟨(co_levy_slice_data_sat_l I Z.1 ρ t).mpr
       ⟨hw,reg,wχ,hH,Q.property,data,hμ,(check 0).2.1,(check 1).2.1,(s 0).property,(s 1).property⟩,
       (co_precip_cut_extra_sat_l I Z.1 ρ (.bound 1) (.bound 2) (.bound 3) (.bound 5)).mpr ⟨hκ,wd,budget⟩⟩
-  have names : ∀ i, Name_d M Q.val ((f i).eval ρ) := Fin.cases hμ.1
-    (Fin.cases (check 0).2.2 (fun _ => (check 1).2.2))
+  have names : ∀ i, Name_d M Q.val ((f i).eval ρ) := by rowₛ [hμ.1, (check 0).2.2, (check 1).2.2]
   have force := forces_of_countable_generics_l (Γ := ZFC) φ closed α ac f (.bound 5) (.bound 6) (.bound 5) (.bound 7)
     fc rfl rfl rfl rfl (fun N ZN CN _ σ ord _ _ _ h U g bu ξ hx => valid N CN ZN σ ord h g bu ξ hx)
     Z CM ρ O names bQ bz input
-  have q : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  have q : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) := by rowₛ
   rw [q] at force
   exact ⟨s,fun i => (check i).1,co_slice_force_l CM hw reg.isLimitOrdinal wχ hH src O bQ bz hμ co_prepared_precip_m
     co_prepared_precip_closed_l ⟨s,fun _ => Q⟩ (fun i => (check i).2.2) force⟩

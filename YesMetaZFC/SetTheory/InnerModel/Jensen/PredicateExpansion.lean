@@ -39,7 +39,7 @@ theoremₛ Rnm_tagged_d.definition_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d 
   let mark : Formula 1 3 := .existsE (.conj (.mem .newest .newest) (pr_base_m pair))
   let eq : Formula 1 3 := pr_base_m (Formula.extensionalEq (.bound 1) .newest)
   let edge := (pr_mem_m (.bound 1) .newest).disj (eq.conj mark)
-  have cp : pair.FreeClosed := by simp -implicitDefEqProofs [pair]
+  have cp : pair.FreeClosed := by closedₛ [pair]
   have ce : edge.FreeClosed := ⟨pr_mem_closed_l _ _ rfl rfl,pr_base_closed_l _ (by simp),
     ⟨rfl,rfl⟩,pr_base_closed_l _ cp⟩
   let rel : BinarySchema 1 := ⟨closedₛ[ce] edge⟩
@@ -98,7 +98,7 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (lb : M.IsLimitOrdinal β) (ly : Ja_value_d A' β Y) (ht : Ra_height_d θ Y)
     (ky : M.MemberSubset κ Y) (model : Rwc_model_d k ω X N κ W Y B c R)
     (proj : Ra_pr1_d k ω c Y θ) (ey : M.MemberSubset E Y)
-    {φ : Formula 1 1} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
+    {φ} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
     (read : ∀ η : Env (smdl_structure_l I (R := R) model.1.1.2.1) 1,
       Formula.satisfies η φ ↔ M.mem (η.bound 0).val E) :
     ∃ e S, Rwc_model_d k ω X N κ W Y E e S := by
@@ -106,7 +106,7 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   have cl := model.2.1
   have ty := ja_value_trans_l K ly
   obtain_dep ⟨p,py,cond⟩ := model.2.2.2
-  let L := smdl_structure_l I (R := R) hs.1.2.1
+  let L := N₁
   let η : Env L 0 := ⟨Fin.elim0,fun _ => ⟨p,py⟩⟩
   obtain_dep ⟨a,n,G,r,i,m,s,ha,iw,mw,fn,code⟩ :=
     pr_s1_query_l Z hw hs ty (fun _ h => h) py pr cf η (fun i => i.elim0)
@@ -119,7 +119,7 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z hs.1.2.1 ey
   refine ⟨e,S,dst,ce,old.definition_l Z hw hs dst ty cl.1 ky model.2.2.1,p,py,?_⟩
   intro H h nh ph
-  have base := h.forget_l Z lb ly dst ce old hw hs cl
+  haveₛ base := h.forget_l via []
   obtain_dep ⟨V,C,F,j,d,T,tv,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs base nh ph
   obtainₛ P,cap := ⟪x ∈ V | ∃ y ∈ E, rd_entry0_sat_l(y,x,F)⟫
   have pv : M.MemberSubset P V := fun x xp => ((cap x).mp xp).1
@@ -143,9 +143,8 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     obtain_dep ⟨y,yy,f⟩ := emb.inject.1.2.2 x xy
     let z : L.Domain := ⟨x,xy⟩
     let w : L.Domain := ⟨y,yy⟩
-    have pair : ∀ i, Rd_entry_d ((η.push z).bound i).val ((η.push w).bound i).val j :=
-      Fin.cases f (fun i => i.elim0)
+    have pair : ∀ i, Rd_entry_d ((η.push z).bound i).val ((η.push w).bound i).val j := by rowₛ
     exact (law x xy w f).trans ((emb.source φ cf pr _ _ pair).symm.trans (read (η.push z)))
-  exact ⟨fun xp => (inside (pv _ xp)).mp xp,fun xe => (inside (ey _ xe)).mpr xe⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

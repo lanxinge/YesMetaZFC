@@ -37,13 +37,12 @@ theoremₛ Dj_history_d.fixed_subset_l (Z)
   let k := ZF.modelsKP Z
   have st := (h.stages i a A N c R si).1
   have fn := h.arrow_function_l ij si sj
-  obtain_dep ⟨C', _, cc⟩ := fn.2.2 C hC
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => r), fun _ => r⟩
-  let p : Formula 1 2 := Formula.subset (.bound 0) (.bound 1)
+  chaseₛ [fn] at C as ⟨C', _, cc⟩
+  let ρ := envₛ[C, r]
+  let p : Formula 1 2 := set! (x y) ⟪x ⊆ y⟫
   have d : p.IsDelta0 := .atom ..
-  have cp : p.FreeClosed := by simp -implicitDefEqProofs [p]
-  have read := h.delta_l Z ij si sj d cp ρ envₛ[C', r]
-    (Fin.cases cc (fun _ => h.fixed_l Z ij si.1 ra))
+  have cp : p.FreeClosed := by closedₛ
+  have read := h.delta_l Z ij si sj d cp ρ envₛ[C', r] (by rowₛ [h.fixed_l Z ij si.1 ra])
   have sub' : M.MemberSubset C' r := (Formula.satisfies_subset_iff ..).mp (read.mp ((Formula.satisfies_subset_iff ..).mpr sub))
   have same x (xr : M.mem x r) : M.mem x C ↔ M.mem x C' :=
     h.mem_iff_l ij (h.fixed_l Z ij si.1 (st.ordinal.transitive r ra x xr)) cc
@@ -55,7 +54,7 @@ private theoremₛ Dj_history_d.critical_subset_l (Z)
     {D X U α L Q G K V i j a b} (h)
     (le : i = j ∨ M.mem i j) (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.MemberSubset a b := by
   rcases le with rfl | ij
-  · exact (h.index_function.2 i a b ia jb) ▸ fun _ h => h
+  · balance [h.index_function.2]
   · obtain_dep ⟨Y, W, d, S, sj⟩ := h.at_index_l jb
     exact (h.stages j b Y W d S sj).1.ordinal.transitive a (h.index_lt_l Z ij ia jb)
 
@@ -73,7 +72,7 @@ theoremₛ Dj_history_d.subsets_l (Z)
   let I := kp_pair_l k
   let Kp := ZF.models_kpi_l Z
   let φ : UnarySchema 4 := {
-    code := closedₛ (.imp (.mem .newest (.bound 4)) (dj_subset_row_m (.bound 1) (.bound 2) (.bound 3) .newest)) }
+    code := closedₛ set! (j Q K V v) ⟪j ∈ v → ⌜dj_subset_row_m⌝ₚ(Q, K, V, j)⟫ }
   let ρ : Env M 4 := ⟨fun t => [Q, K, V, α].get t, fun _ => α⟩
   have read j : φ.denote ρ j ↔ (M.mem j α → Dj_subset_row_d Q K V j) := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
@@ -86,13 +85,13 @@ theoremₛ Dj_history_d.subsets_l (Z)
     · have eq := h.diagram.model_function.2 i c d si.2.2.1 sj.2.2.1
       subst d
       have carrier := (smdl_unique_l I ((smdl0_iff_l k).mp si.2.2.2) ((smdl0_iff_l k).mp sj.2.2.2)).1
-      exact carrier ▸ Iff.rfl
+      balance [carrier]
     · have old t (ht : M.mem t j) := (read t).mp (ih t ht) (oα.transitive j hj t ht)
       have hi := oα.transitive j hj i ij
       rcases (oα.mem hj).classify Z.1 with zero | ⟨l, _, jl⟩ | lim
       · exact (zero i ij).elim
       · obtain_dep ⟨g, T, E, l₀, F, sl⟩ := h.at_l (oα.transitive j hj l jl.predecessor_mem)
-        obtain_dep ⟨e, _, next⟩ := h.successor l j g T E l₀ F b B W d S jl sl sj
+        obtain_dep ⟨e, _, next⟩ := fillₛ h.successor via []
         have il := ((jl i).mp ij).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i l eq))
         have inc := h.critical_subset_l Z il si.1 sl.1
         exact (old l jl.predecessor_mem i a A N c R g T E l₀ F il si sl C sub).trans
@@ -124,10 +123,10 @@ theoremₛ Dj_history_d.subsets_l (Z)
           have eq : C' = C := k.1.eq_of_same_members C' C fun x => by
             constructor
             · intro hx
-              obtain_dep ⟨y, _, xy⟩ := fn.2.2 x (tr C' hC' x hx)
+              chaseₛ [fn, (tr C' hC' x hx)] at x as ⟨y, _, xy⟩
               have hy := ((access.atoms t x C' y C xy cc).1).mp hx
               have yy := h.fixed_l Z tj st.1 (inc y (sub y hy))
-              exact (access.inject t).2 x y y xy yy ▸ hy
+              balance [access.inject]
             · intro hx
               exact ((access.atoms t x C' x C (h.fixed_l Z tj st.1 (inc x (sub x hx))) cc).1).mpr hx
           exact (old t.index ht i a A N c R g' t.carrier E t.code t.rel it si st C sub).mpr (eq ▸ hC')

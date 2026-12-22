@@ -21,15 +21,15 @@ theoremₛ rt_fp_update_l (f i x g : (N).Domain) :
   · rintro ⟨rel, update⟩
     refine ⟨by balance [Iff.mp, rt_fp_relation_l] , fun j y => ⟨?_, ?_⟩⟩
     · intro h
-      have jy := rt_fp_coordinates_l I hZF hω hV g.property h
+      haveₛ jy := rt_fp_coordinates_l via [g.property]
       let j' : (N).Domain := ⟨j, jy.1⟩
       let y' : (N).Domain := ⟨y, jy.2⟩
       rcases (update j' y').mp ((entry j' y' g).mpr h) with ⟨ji, yx⟩ | ⟨ji, h⟩
       · exact Or.inl ⟨congrArg Subtype.val ji, congrArg Subtype.val yx⟩
       · exact Or.inr ⟨fun h => ji (Subtype.ext h), (entry j' y' f).mp h⟩
     · rintro (⟨rfl, rfl⟩ | ⟨ji, h⟩)
-      · exact (entry i x g).mp ((update i x).mpr (Or.inl ⟨rfl, rfl⟩))
-      · have jy := rt_fp_coordinates_l I hZF hω hV f.property h
+      · balance via []
+      · haveₛ jy := rt_fp_coordinates_l via [f.property]
         let j' : (N).Domain := ⟨j, jy.1⟩
         let y' : (N).Domain := ⟨y, jy.2⟩
         exact (entry j' y' g).mp ((update j' y').mpr

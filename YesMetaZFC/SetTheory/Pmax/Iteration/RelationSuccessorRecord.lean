@@ -22,13 +22,13 @@ theoremₛ il_succ_row0_delta_l {n} (p ω L C X R κ J H a₀ B₀ T₀ j₀ : T
     (.conj (.forallMem _ (rd_entry0_delta_l ..)) (il_succ0_delta_l ..))))
 
 /-- 二十列的原档案共用一条实际记录，读出的所有列都位于同一给定集合。 -/
-noncomputable def il_succ_record0_m {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) : Formula 1 n :=
+noncomputable defₛ il_succ_record0_m {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) : Formula 1 n :=
   rt_bexists_m 20 S (il_succ_row0_m (rt_lift_m 20 p) (rt_lift_m 20 ω) (rt_lift_m 20 L)
     (rt_lift_m 20 C) (rt_lift_m 20 X) (rt_lift_m 20 R) (rt_lift_m 20 κ) (rt_lift_m 20 J)
     (rt_lift_m 20 H) (rt_lift_m 20 a₀) (rt_lift_m 20 B₀) (rt_lift_m 20 T₀) (rt_lift_m 20 j₀)
     (fun i => .bound ⟨i.val,by omega⟩))
 
-theoremₛ il_succ_record0_delta_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) :
+theoremₛ il_succ_record0_delta_l .. (S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     (il_succ_record0_m S p ω L C X R κ J H a₀ B₀ T₀ j₀).IsDelta0 :=
   rt_bexists_delta_l S (il_succ_row0_delta_l ..)
 

@@ -33,7 +33,7 @@ theoremₛ cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J
   have uP {A} (au : M.mem A U) := ((pos A).mp (uQ au)).1
   have inSource : M.MemberSubset U X := fun A au => ((power A).mp (uP au)).1
   have avoid A (aj : M.mem A J) (au : M.mem A U) : False := ((pos A).mp (uQ au)).2 aj
-  let χ : BinarySchema 0 := {code := closedₛ Formula.subset .newest (.bound 1)}
+  let χ : BinarySchema 0 := {code := closedₛ set! (y x) ⟪y ⊆ x⟫}
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
   have sat A B : χ.denote ξ A B ↔ M.MemberSubset B A := readₛ Formula.satisfies_subset_iff ..
   have chain i j A B (ij : M.mem i j) (iA : Rd_entry_d i A f) (jB : Rd_entry_d j B f) : M.MemberSubset B A :=
@@ -81,7 +81,7 @@ theoremₛ cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J
     obtain_dep ⟨q,qu,decision⟩ := task r rx
     rcases decision.2 A (inSource A au) (base.bounds A au) rf (fun x _ y _ xy => reg x y xy) with miss | hit
     · obtain_dep ⟨B,bU,ba,bq⟩ := base.meet A q au qu
-      obtain_dep ⟨x,hx⟩ := proper B bU
+      obtainₛ x from proper B bU
       exact (miss x (bq x hx) (ba x hx)).elim
     · obtain_dep ⟨y,yk,on⟩ := hit
       exact_pack ⟨y,yk,q,qu,fun x hx => (on x hx).1,fun x hx => (on x hx).2⟩

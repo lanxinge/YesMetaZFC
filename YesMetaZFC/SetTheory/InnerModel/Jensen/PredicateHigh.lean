@@ -38,13 +38,13 @@ theoremₛ bound_l (small : M.CardinalLessOrEqual I X κ) (sub : M.MemberSubset 
     intro x hx
     exact ((ja_limit_l K h.limit h.level x).mp (sub x hx)).imp fun c q => ⟨q.1, (sat x c).mpr q.2⟩)
   obtainₛ D, ran := ⟪ranₛ(f)⟫
-  have dk := ZF.range_size_l I Z ok small fn ran
+  haveₛ dk := ZF.range_size_l via [Z]
   obtain_dep ⟨c, cb, dc⟩ := h.high D
-    (fun i hi => ((ran i).mp hi).elim fun _ e => fn.output_mem_of_pairMember e) dk
+    (fun i hi => ((ran i).mp hi).elim fun _ e => by chaseₛ) dk
   obtain_dep ⟨T, lt⟩ := ja_value_exists_l K F c
   refine ⟨c, T, cb, lt, ?_⟩
   intro x hx
-  obtain_dep ⟨i, _, xi⟩ := fn.2.2 x hx
+  chaseₛ [fn] at x as ⟨i, _, xi⟩
   obtain_dep ⟨L, ll, xl⟩ := (sat x i).mp (sel x i xi)
   exact ja_value_mono_l K ((h.limit.1.mem cb).transitive i (dc i ((ran i).mpr ⟨x, xi⟩))) ll lt x xl
 
@@ -53,12 +53,12 @@ theoremₛ collect_l (small) {n} (φ : BinarySchema n) (ρ : Env M n)
     ∃ T, M.mem T B ∧ M.TransitiveSet T ∧ ∀ x, M.mem x X → ∃ y, M.mem y T ∧ φ.denote ρ x y := by
   obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ total
   obtainₛ D, ran := ⟪ranₛ(f)⟫
-  have dk := ZF.range_size_l I Z ok small fn ran
+  haveₛ dk := ZF.range_size_l via [Z]
   obtain_dep ⟨c, T, cb, lt, dt⟩ := h.bound_l C ok dk
-    (fun i hi => ((ran i).mp hi).elim fun _ e => fn.output_mem_of_pairMember e)
+    (fun i hi => ((ran i).mp hi).elim fun _ e => by chaseₛ)
   refine ⟨T, ja_value_mem_l K cb lt h.level, ja_value_trans_l K lt, ?_⟩
   intro x hx
-  obtain_dep ⟨y, _, xy⟩ := fn.2.2 x hx
+  chaseₛ [fn] at x as ⟨y, _, xy⟩
   exact ⟨y, dt y ((ran y).mpr ⟨x, xy⟩), sel x y xy⟩
 
 theoremₛ uniform_l (xb : M.mem X B) (small)

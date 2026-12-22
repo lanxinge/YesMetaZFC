@@ -45,21 +45,21 @@ structure Tg_even_trace_d (I : kpair_convention_l.Interpretation M) (n : Nat)
 namespace Tg_even_trace_d
 variable {n : Nat} {ω c T D H Q G E B d N W P : M.Domain}
 
-private theorem read_l {I : kpair_convention_l.Interpretation M} (h : Tg_even_trace_d I n ω D H Q G)
+private theoremₛ read_l {I : kpair_convention_l.Interpretation M} (h : Tg_even_trace_d I n ω D H Q G)
     {i s} {v : Fin (n+46) → M.Domain} (hs : Rd_entry_d i s H) (ps : Rt_tuple_d v s) :
     Tg_even_row_d I n ω Q G v := by
   obtain_dep ⟨w, pw, row⟩ := h.rows i s hs
   exact rt_tuple_inj_l pw ps ▸ row
 
 /-- 一次识别两端记录，将同一条有限树边提到并树中。 -/
-private theorem step_l {I : kpair_convention_l.Interpretation M} (h : Tg_even_trace_d I n ω D H Q G)
+private theoremₛ step_l {I : kpair_convention_l.Interpretation M} (h)
     {i j s t} {v w : Fin (n+46) → M.Domain} (succ : M.SuccessorOf j i)
-    (hs : Rd_entry_d i s H) (ps : Rt_tuple_d v s) (ht : Rd_entry_d j t H) (pt : Rt_tuple_d w t) :
+    (hs ps) (ht : Rd_entry_d j t H) (pt : Rt_tuple_d w t) :
     ∃ k z, It_map_d G (v 7) (w 7) k ∧
       (∀ b : Fin 19, Rd_entry_d (v (Fin.natAdd n (b.castAdd 27))) (w (Fin.natAdd n (b.castAdd 27))) k) ∧
       Rd_entry_d (v (Fin.natAdd n 20)) z k ∧ z ≠ w (Fin.natAdd n 20) ∧
       ∀ x, M.mem x (w 0) → Rd_entry_d x z (w 1) → Rd_entry_d x (w (Fin.natAdd n 20)) (w 1) := by
-  obtain_dep ⟨v', w', pv, pw, k, z, edge, rest⟩ := h.steps i j s t succ hs ht
+  obtain_dep ⟨v', w', pv, pw, k, z, edge, rest⟩ := fillₛ h.steps via []
   have ev := rt_tuple_inj_l pv ps
   have ew := rt_tuple_inj_l pw pt
   subst v' w'
@@ -90,11 +90,11 @@ include h tree branch cone in
 theorem control_const_l (b : Fin 19) :
     ∃ z, M.mem z N ∧ ∀ i x, Tg_limit_value_d (7 : Fin (n+46))
       (Fin.natAdd n (b.castAdd 27)) H P i x → x = z := by
-  obtain_dep ⟨F, ff, fs⟩ := h.limit_values_l hZF tree branch cone (b.castAdd 27)
+  obtain_dep ⟨F, ff, fs⟩ := fillₛ h.limit_values_l via [b.castAdd 27]
   have step i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) : x = y := by
     obtain_dep ⟨v, s, r, hs, ps, hr, hx⟩ := (fs i x).mp hx
     obtain_dep ⟨w, t, l, ht, pt, hl, hy⟩ := (fs j y).mp hy
-    obtain_dep ⟨k, _, edge, control, _⟩ := h.step_l succ hs ps ht pt
+    obtain_dep ⟨k, _, edge, control, _⟩ := fillₛ h.step_l via []
     have row := h.read_l hs ps
     have elem := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr row.node row.model
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 7) (w 7) k r l edge hr hl _ _ y (control b) hy)
@@ -104,7 +104,7 @@ theorem control_const_l (b : Fin 19) :
 include h tree cone in
 /-- 将一行的完整请求沿锥腿送入传递目标。第 20 项是位置，第 18 项是控制树。
 在同一份记录中读取隶属和秩，源模型无需传递。 -/
-private theorem image_l {κ K R x i : M.Domain}
+private theoremₛ image_l {κ K R x i}
     (target : Smem_d I d N W) (source : Ep_source_d I ω κ K N W)
     (same : ∀ i y, Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (18 : Fin 46)) H P i y → y = R)
     (hx : Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (20 : Fin 46)) H P i x) :
@@ -144,34 +144,32 @@ private theorem image_l {κ K R x i : M.Domain}
 
 include h tree cone in
 /-- 先用锥交换确定旧历史的像，再把原关系中的真包含搬到传递目标。 -/
-private theorem proper_l {i j x y : M.Domain} (target : Smem_d I d N W) (nt : M.TransitiveSet N)
-    (succ : M.SuccessorOf j i)
-    (hx : Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (20 : Fin 46)) H P i x)
+private theoremₛ proper_l {i j x y} (target) (nt : M.TransitiveSet N)
+    (succ hx)
     (hy : Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (20 : Fin 46)) H P j y) :
     M.MemberSubset x y ∧ x ≠ y := by
   obtain_dep ⟨v, s, r, hs, ps, hr, hx⟩ := hx
   obtain_dep ⟨w, t, l, ht, pt, hl, hy⟩ := hy
   have old := h.read_l hs ps
   have row := h.read_l ht pt
-  obtain_dep ⟨k, z, edge, _, hz, ne, sub⟩ := h.step_l succ hs ps ht pt
+  obtain_dep ⟨k, z, edge, _, hz, ne, sub⟩ := fillₛ h.step_l via []
   have between := tree.diagram.elementary (v 7) (w 7) k (v 15) (v 0) (v 1) (w 15) (w 0) (w 1)
     edge old.node row.node old.model row.model
   have left := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr old.node old.model
   have leg := cone.elementary (w 7) l (w 15) (w 0) (w 1) hl row.node row.model
-  have image : Rd_entry_d z x l := by chaseₛ [cone]
+  chaseₛ [cone] as image : Rd_entry_d z x l
   refine ⟨?_, fun e => ne (leg.1.2 z _ y (e ▸ image) hy)⟩
   let V := smdl_structure_l I (R := w 1) row.model.2.1
   let a : V.Domain := ⟨z, leg.1.1.input_mem_of_pairMember image⟩
   let b : V.Domain := ⟨w (Fin.natAdd n (20 : Fin 46)), leg.1.1.input_mem_of_pairMember hy⟩
-  let ξ : Env V 2 := ⟨Fin.cases b (fun _ => a), fun _ => a⟩
-  let ψ : Formula 1 2 := Formula.subset (.bound 1) .newest
+  let ξ := envₛ[b, a]
+  let ψ := set! (x y) ⟪y ⊆ x⟫
   have valid : Formula.satisfies ξ ψ := (Formula.satisfies_subset_iff ..).mpr
     (fun v hv => sub v.val v.property hv)
-  have raw := (rr_truth_native_l I row.model.2.1 ψ (by simp -implicitDefEqProofs [ψ]) ξ.bound).mpr valid
+  have raw := (rr_truth_native_l I row.model.2.1 ψ (by closedₛ) ξ.bound).mpr valid
   have moved : Rr_truth_d I N W ψ (Fin.cases y (fun _ : Fin 1 => x)) :=
-    raw.map_l I hZF tree.omega row.model target.1 leg (by simp -implicitDefEqProofs [ψ])
-      (Fin.cases hy (fun _ => image))
-  exact (Formula.satisfies_subset_iff (⟨Fin.cases y (fun _ => x), fun _ => x⟩ : Env M 2) (.bound 1) .newest).mp
+    raw.map_l I hZF tree.omega row.model target.1 leg (by closedₛ) (by rowₛ)
+  exact (Formula.satisfies_subset_iff { envₛ[y, x] with free := fun _ => x } (.bound 1) .newest).mp
     ((rr_truth_mem_l I nt target ψ (.atom ..) (Fin.cases y (fun _ => x))).mp moved).2
 
 include h tree branch in
@@ -192,7 +190,7 @@ theorem illfounded_l : ¬ It_wf_branch_d hZF ω ω T Q G B := by
     h.image_l hZF tree legs target source same ((fs i x).mp hx)
   have fn : Fn0_d ω R F := ff.retarget_l (fun i x hx => (read i x hx).1)
   obtain_dep ⟨e, _, he⟩ := hw.1.1
-  obtain_dep ⟨x, _, hx⟩ := ff.2.1 e he
+  chaseₛ [ff] at e as ⟨x, _, hx⟩
   obtain_dep ⟨_, _, α, J, rank⟩ := (read e x hx).2
   obtainₛ L, lf, ls := ⟪J ∘ F⟫ via (fn0_function_l (ZF.modelsKP hZF) fn), (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
@@ -200,8 +198,8 @@ theorem illfounded_l : ¬ It_wf_branch_d hZF ω ω T Q G B := by
   intro i j a b succ ha hb
   obtain_dep ⟨_, x, hx, xa⟩ := (ls i a).mp ha
   obtain_dep ⟨_, y, hy, yb⟩ := (ls j b).mp hb
-  have step := h.proper_l hZF tree legs target nt succ ((fs i x).mp hx) ((fs j y).mp hy)
-  exact (edges b a).mpr ⟨lf.output_mem_of_pairMember hb, lf.output_mem_of_pairMember ha,
+  haveₛ step := h.proper_l via [(fs i x).mp hx, (fs j y).mp hy]
+  exact (edges b a).mpr ⟨by chaseₛ, by chaseₛ,
     rank.proper x y a b xa yb step.1 step.2⟩
 
 include h tree branch in

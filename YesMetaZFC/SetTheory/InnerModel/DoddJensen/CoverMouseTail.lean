@@ -61,7 +61,7 @@ theoremₛ dj_tail_rules_l (hw : M.IsOmega ω) (no : ¬ Im_measurable_d Z) : Dj_
   · intro a oa
     obtain_dep ⟨X,lx⟩ := ja_value_exists_l K F a
     obtain_dep ⟨U,cut⟩ := ra_cut_exists_l k F X
-    exact ⟨X,U,level oa lx cut⟩
+    balance via []
   apply Classical.byContradiction
   intro all
   obtain_dep ⟨V,mem,trace,_⟩ := ja_union_trace_l Z F
@@ -72,7 +72,7 @@ theoremₛ dj_tail_rules_l (hw : M.IsOmega ω) (no : ¬ Im_measurable_d Z) : Dj_
       ⟨fun x xv => ⟨ja_value_trans_l K ly V vy x xv,((trace x).mp xv).1⟩,
         fun x xy xf => (trace x).mpr ⟨xf,b,Y,ob,ly,xy⟩⟩
     exact dj_stage0_iff_l.mp (Classical.byContradiction fun fail => all ⟨b,Y,V,level ob ly cut,dy,fail⟩)
-  exact no (total.inner_l Z hw wd)
+  balance [no, total.inner_l]
 
 include Z in
 /-- 只要用同一列计算，低层带实际迹就是高层的初段。 -/
@@ -94,7 +94,7 @@ theoremₛ Dj_history_d.tail_level_l {D T W α L Q G R H e S}
   intro x xx
   by_cases xd : M.MemberSubset x d
   case neg => exact iff_of_false (fun xu => xd (st.ultra.base.bounds x xu)) (fun q => xd q.1)
-  obtain_dep ⟨i,ix,tail⟩ := h.limit_measure_tail_l Z lim tip xx xd
+  obtain_dep ⟨i,ix,tail⟩ := fillₛ h.limit_measure_tail_l via []
   constructor
   · intro xu
     refine ⟨xd,i,ix,?_⟩

@@ -29,7 +29,7 @@ theoremₛ ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A
     (traces : ∀ z, M.mem z A → ∃ X, Sp_inter_d κ z X ∧ M.Equinumerous I X κ)
     {q : (N).Domain} (image : Ft_image_d Z order generic κ q) :
     Ft_ordinal_d hZFC order generic κ q := by
-  obtain_dep ⟨t, hTA, graph, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic hA hY hκ.1 sub
+  obtain_dep ⟨t, hTA, graph, copy⟩ := fillₛ ft_ordinal_rep_l via [hκ.1]
   have constant : Ft_const_d I κ t := by
     intro z hz
     obtain ⟨α, edge⟩ := (t.domain z).mp hz
@@ -38,7 +38,7 @@ theoremₛ ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A
     cases cap'.unique_l Z.1 cap
     have eq := type.cardinal_l Z hκ (fun x hx => ((cap x).mp hx).2) size
     exact eq ▸ edge
-  have imageT : Ft_image_d Z order generic κ (ft_class_l Z order generic t) := ⟨t, constant, rfl⟩
+  have imageT : (fillₛ Ft_image_d .. κ (ft_class_l Z order generic t)) := ⟨t, constant, rfl⟩
   exact (ft_image_eq_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) imageT image).mpr rfl ▸ copy
 
 /-- 实际大迹条件的固定点结论；稠密性证明不再承担任何额外语义假设。 -/
@@ -78,20 +78,20 @@ include hω rank carrier order generic
 /-- 真实序数常值像在原始商中仍为序数，来自已证明的完整初等性。 -/
 theoremₛ ft_image_ordinal_l {β : M.Domain} {q : (N).Domain}
     (hβ : M.IsOrdinal β) (image : Ft_image_d Z order generic β q) : (N).IsOrdinal q := by
-  let φ : Formula 1 1 := Formula.isOrdinal .newest
+  let φ := class! ⟪x | Ord(x)⟫
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
   let η : Env (N) 1 := ⟨fun _ => q, fun _ => q⟩
   exact (Formula.satisfies_isOrdinal_iff η .newest).mp
-    ((ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ (by simp -implicitDefEqProofs [φ])
+    ((ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ (by closedₛ)
       ρ η (fun _ => image)).mpr ((Formula.satisfies_isOrdinal_iff ρ .newest).mpr hβ))
 
 /-- 由泛型命中大迹加强，取得高于指定序数的实际固定点。 -/
 private theoremₛ ft_fixed_unbounded_l (limit : M.IsLimitOrdinal m) (cofinal : Ft_jonsson_d I ω m)
     {β} (hβ : M.mem β m) :
     ∃ κ q, M.mem β κ ∧ M.mem κ m ∧ Ft_image_d Z order generic κ q ∧ Ft_ordinal_d hZFC order generic κ q := by
-  obtain_dep ⟨a, ha⟩ := generic.inhabited
-  obtain_dep ⟨b, hb, _, fixed⟩ := ft_generic_fixed_l hZFC hω limit cofinal rank carrier order generic ha hβ
-  obtain_dep ⟨κ, above, below, fixes⟩ := ft_fixed_ordinal_l hZFC hω rank carrier order generic hb fixed
+  obtainₛ a from generic.inhabited
+  obtain_dep ⟨b, hb, _, fixed⟩ := fillₛ ft_generic_fixed_l via []
+  obtain_dep ⟨κ, above, below, fixes⟩ := fillₛ ft_fixed_ordinal_l via []
   obtain_dep ⟨q, image⟩ := ft_image_total_l Z order generic κ
   exact_pack ⟨κ, q, above, below, image, fixes q image⟩
 
@@ -101,22 +101,22 @@ theoremₛ ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal
     (image : Ft_image_d Z order generic m jm) : (N).IsOrdinal jm ∧
     (∀ p, (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p) ∧
     (Acc M.mem m → Acc (N).mem jm) := by
-  have ordinal := ft_image_ordinal_l hZFC hω rank carrier order generic regular.isCardinal.1 image
+  haveₛ ordinal := ft_image_ordinal_l via [regular.isCardinal.1]
   have limit := regular.isLimitOrdinal
   have pred (p : (N).Domain) : (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p := by
     constructor
     · intro member
       obtain_dep ⟨β, q, hβ, jq, pq⟩ := ft_height_bound_l hZFC hω above regular strong
         rank carrier order generic image member
-      obtain_dep ⟨κ, k, above, below, jk, copy⟩ := ft_fixed_unbounded_l hZFC hω rank carrier order generic limit cofinal hβ
+      obtain_dep ⟨κ, k, above, below, jk, copy⟩ := fillₛ ft_fixed_unbounded_l via [carrier, hβ]
       have qk := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jq jk).mpr above
       have ok : (N).IsOrdinal k := copy.2.elim fun _ h => h.2.1
-      obtain_dep ⟨α, hα, copyα⟩ := (ft_ordinal_pred_l hZFC hω rank carrier order generic copy p).mp
+      obtain_dep ⟨α, hα, copyα⟩ := (fillₛ ft_ordinal_pred_l via [p]).mp
         (ok.transitive q qk p pq)
       exact ⟨α, limit.1.transitive κ below α hα, copyα⟩
     · rintro ⟨β, hβ, copyβ⟩
-      obtain_dep ⟨κ, k, above, below, jk, copyκ⟩ := ft_fixed_unbounded_l hZFC hω rank carrier order generic limit cofinal hβ
-      have pk := (ft_ordinal_pred_l hZFC hω rank carrier order generic copyκ p).mpr ⟨β, above, copyβ⟩
+      obtain_dep ⟨κ, k, above, below, jk, copyκ⟩ := fillₛ ft_fixed_unbounded_l via [carrier, hβ]
+      have pk := (fillₛ ft_ordinal_pred_l via [rank, copyκ, p]).mpr ⟨β, above, copyβ⟩
       exact ordinal.transitive k ((ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jk image).mpr below) p pk
   have transfer : ∀ β, Acc M.mem β → ∀ q, Ft_ordinal_d hZFC order generic β q → Acc (N).mem q := by
     intro β accessible
@@ -124,7 +124,7 @@ theoremₛ ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal
     | intro β _ ih =>
       intro q copy
       refine Acc.intro q (fun p hp => ?_)
-      balance [ih] via [(ft_ordinal_pred_l hZFC hω rank carrier order generic copy p).mp hp]
+      balance [ih] via [(fillₛ ft_ordinal_pred_l via [p]).mp hp]
   refine ⟨ordinal, pred, fun accessible => Acc.intro jm (fun p hp => ?_)⟩
   balance [transfer, accessible.inv] via [(pred p).mp hp]
 
@@ -133,7 +133,7 @@ theoremₛ ft_woodin_height_l (woodin : Woodin_d I m) {jm}
     (image) : (N).IsOrdinal jm ∧
     (∀ p, (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p) ∧
     (Acc M.mem m → Acc (N).mem jm) := by
-  have cofinal := ft_jonsson_woodin_l hZFC hω woodin
+  haveₛ cofinal := ft_jonsson_woodin_l via []
   obtain_dep ⟨w,_,hw,above,regular,strong,_,_⟩ := woodin
   have eq : w = ω := hw.eq_l Z.1 hω
   subst w

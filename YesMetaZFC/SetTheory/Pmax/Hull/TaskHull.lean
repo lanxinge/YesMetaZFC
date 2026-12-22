@@ -53,8 +53,8 @@ theoremₛ mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U}
       ∀ u Y, Rd_entry_d u Y D → Mh_next_d Z ω μ P Q c H R C X₀ G u Y := by
   obtainₛ A, prod := ⟪τ × U⟫ using I
   let ρ : Env M 10 := ⟨fun i => [G,X₀,C,R,H,c,Q,P,μ,ω].get i,fun _ => X₀⟩
-  let φ : BinarySchema 10 := {code := closedₛ (mh_next_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-    (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 10 := {code := closedₛ set! (y x z u v w a b c d e f) ⟪
+    ⌜mh_next_m⌝ₚ(f, e, d, c, b, a, w, v, u, z, x, y)⟫}
   have sat u Y : φ.denote ρ u Y ↔ Mh_next_d Z ω μ P Q c H R C X₀ G u Y := readₛ mh_next_sat_l Z ..
   have inside {X} (h : Mh_hull_d Z ω μ c H R C X₀ X) : M.mem X U := by
     obtain_dep ⟨_,d,S,sub,_,_,_⟩ := h
@@ -64,7 +64,7 @@ theoremₛ mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U}
     obtain_dep ⟨i,it,X,_,iu⟩ := (prod u).mp hu
     by_cases h : Mh_hull_d Z ω μ c H R C X₀ X
     · obtain_dep ⟨old,d,S,sub,elem,⟨j,size⟩,trace⟩ := h
-      obtain_dep ⟨p,_,ip⟩ := fG.2.2 i it
+      chaseₛ [fG] at i as ⟨p,_,ip⟩
       obtain_dep ⟨T,x,px,fx,measured⟩ := tasks i p ip
       obtain_dep ⟨Y,e,V,b,q,sy,ey,xy,small,same,fb,fq,zip,_,nodes⟩ :=
         mh_measured_extension_l CM hw reg wχ hH model sub elem (old ω wX) (old P pX) (old Q qX) (old C cX)
@@ -115,8 +115,8 @@ theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
     (choice : M.IsSetFunctionFromTo I D A U) :
     ∃ G, M.IsSetFunctionFromTo I G τ U ∧ ∀ i Y, Rd_entry_d i Y G →
       ∃ g X u, M.IsRestrictionOf I g G i ∧ Mh_past_d B g X ∧ KPair_d M u i X ∧ Rd_entry_d u Y D := by
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => D),fun _ => B⟩
-  let φ : BinarySchema 2 := {code := closedₛ mh_drive_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let ρ := envₛ[B, D]
+  let φ : BinarySchema 2 := {code := closedₛ set! (Y g B D) ⟪⌜mh_drive_m⌝ₚ(B, D, g, Y)⟫}
   have sat g Y : φ.denote ρ g Y ↔ Mh_drive_d B D g Y := readₛ mh_drive_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ U := by
     intro g Y _ h
@@ -125,9 +125,9 @@ theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
     rintro g ⟨_,i,it,_,fn⟩
     obtain_dep ⟨X,past⟩ := mh_past_exists_l Z (a := i) fn
     have xU := (power X).mpr (fun x hx => ((past x).mp hx).elim ((power B).mp bU x)
-      (fun ⟨j,V,jv,h⟩ => (power V).mp (fn.output_mem_of_pairMember jv) x h))
+      (fun ⟨j,V,jv,h⟩ => (power V).mp (by chaseₛ) x h))
     obtain_dep ⟨u,iu⟩ := (I).total i X
-    obtain_dep ⟨Y,_,uy⟩ := choice.2.2 u ((prod u).mpr ⟨i,it,X,xU,iu⟩)
+    chaseₛ [choice, ((prod u).mpr ⟨i,it,X,xU,iu⟩)] at u as ⟨Y,_,uy⟩
     refine ⟨Y,(sat g Y).mpr ⟨i,X,u,fn.2.1,past,iu,uy⟩,?_⟩
     intro V hv
     obtain_dep ⟨j,X',u',domain,past',ju',uv⟩ := (sat g V).mp hv
@@ -140,12 +140,12 @@ theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
   obtain_dep ⟨G,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ oτ oτ (.inl rfl) functional into
   have fn := run.1.2
   refine ⟨G,fn,fun i Y iY => ?_⟩
-  have it := fn.input_mem_of_pairMember iY
+  chaseₛ as it : M.mem i τ
   obtain_dep ⟨g,rest,step⟩ := run.2 i it Y iY
   have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
   obtain_dep ⟨j,X,u,d,past,ju,uy⟩ := (sat g Y).mp step
   have eq := Z.1.eq_of_same_members j i (fun a => (d a).trans (fg.2.1 a).symm)
-  exact_pack ⟨g,X,u,rest,past,eq ▸ ju,uy⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_TaskRecursion
@@ -193,7 +193,7 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
     · rcases (ins Y).mp yE with hy | eq
       · obtain_dep ⟨i,ix⟩ := (range X).mp hx
         obtain_dep ⟨j,jy⟩ := (range Y).mp hy
-        rcases oa.wellOrder.linear.compare i (fn.input_mem_of_pairMember ix) j (fn.input_mem_of_pairMember jy) with he | lt | gt
+        rcases oa.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with he | lt | gt
         · have e := fn.1.2 j X Y ((Z.1.eq_of_same_members i j he) ▸ ix) jy
           exact ⟨Y,yE,fun _ hx => e ▸ hx,fun _ h => h⟩
         · exact ⟨Y,yE,by balance [mono i] ,fun _ h => h⟩
@@ -205,8 +205,8 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
   have fV : M.IsSetFunctionFromTo I g a V := ⟨fn.1,fn.2.1,fun i hi =>
     (fn.2.2 i hi).imp fun X h => ⟨(range X).mpr ⟨i,h.2⟩,h.2⟩⟩
   obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fV (fun X h => ((range X).mp h).imp fun i ix =>
-    ⟨fn.input_mem_of_pairMember ix,ix⟩)
-  obtainₛ j, ji := ⟪a ↪ μ⟫ using I via am
+    ⟨by chaseₛ,ix⟩)
+  obtainₛ j, ji := ⟪a ↪ μ⟫ using I
   have eμ := ZF.infinite_insert_l I Z hw inf (ZF.exists_compositionInjection Z I hi ji) ins
   have size := ZFC.infinite_union_l I CM hw inf eμ union (fun X hx => by
     balance via [atlas])
@@ -215,7 +215,7 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
   rcases (past x).mp hx with h | ⟨i,X,ix,h⟩
   · exact h
   · obtain_dep ⟨_,_,_,_,_,_,trace⟩ := rows i X ix
-    exact (trace x xc).mp h
+    balance [trace]
 
 /-- 给定不超过原大小界的实际任务表，在同一好壳中同时捕获每项任务的一条分支。
     递归长度、前驱并和选取图全是背景中的集合。 -/
@@ -239,15 +239,15 @@ theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
   obtain_dep ⟨A,D,prod,choice,read⟩ := fillₛ mh_task_choice_l via []
   obtain_dep ⟨K,fn,run⟩ := mh_task_run_l Z oτ power bU prod choice
   let ρ : Env M 11 := ⟨fun i => [K,G,Q,P,B,C,R,H,c,μ,ω].get i,fun _ => B⟩
-  let ψ : UnarySchema 11 := {code := closedₛ (mh_stage_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-    (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let ψ : UnarySchema 11 := {code := closedₛ set! (i L G Q P B C R H c μ ω) ⟪
+    ⌜mh_stage_m⌝ₚ(ω, μ, c, H, R, C, B, P, Q, G, L, i)⟫}
   have sat i : ψ.denote ρ i ↔ Mh_stage_d Z ω μ c H R C B P Q G K i := readₛ mh_stage_sat_l Z ..
   have all (i : M.Domain) : Mh_stage_d Z ω μ c H R C B P Q G K i := by
     apply (sat i).mp (ZF.mem_ind_l M Z I ψ ρ ?_ i)
     intro i ih
     apply (sat i).mpr
     intro Y iy
-    have it := fn.input_mem_of_pairMember iy
+    chaseₛ as it : M.mem i τ
     have oi := oτ.mem it
     obtain_dep ⟨g,X,u,rest,past,iu,uy⟩ := run i Y iy
     have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
@@ -259,13 +259,13 @@ theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair iu
     rcases next with ⟨_,hY,xy,cap⟩ | ⟨bad,_⟩
     · refine ⟨hY,cap,fun j ji V jv v hv => xy v ((past v).mpr (.inr ⟨j,V,?_,hv⟩))⟩
-      exact (rest.2 j V).mpr ⟨ji,jv⟩
+      chaseₛ
     · exact (bad good).elim
   obtain_dep ⟨Y,past⟩ := mh_past_exists_l Z fn
   have hY := mh_past_hull_l CM hw inf model.1 base oτ τμ fn past
     (fun i X ix => (all i X ix).1) (fun i j X Y h ix jy => (all j Y jy).2.2 i h X ix)
   refine_pack ⟨U,K,Y,power,fn,past,hY,fun i it => ?_⟩
-  obtain_dep ⟨V,_,iv⟩ := fn.2.2 i it
+  chaseₛ [fn] at i as ⟨V,_,iv⟩
   obtain_dep ⟨p,T,x,ip,px,b,q,fb,fq,zip,cap⟩ := (all i V iv).2.1
   refine_pack ⟨p,T,x,ip,px,b,q,fb,fq,zip,fun n nw => ?_⟩
   obtain_dep ⟨t,tV,tT,ft,tq⟩ := cap n nw

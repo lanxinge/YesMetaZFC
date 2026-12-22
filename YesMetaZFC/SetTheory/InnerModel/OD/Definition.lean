@@ -20,8 +20,7 @@ set_predicate Od_d / od_m (x) in M :=
   ⟪pred_anchor_l[od_s] (rowₛ[], x, x)⟫
 
 theoremₛ od_denote_l (ρ : Env M 0) (x : M.Domain) : od_s.denote ρ x ↔ Od_d x :=
-  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) od_s.code)
-    (funext (Fin.cases rfl (fun i => i.elim0))))
+  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) od_s.code) (by rowₛ))
 
 theoremₛ od_internal_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {x} :
     Od_d x ↔ Od_in_d I x := by
@@ -42,7 +41,7 @@ theoremₛ od_of_unique_l (hZF) {d} (φ : UnarySchema d) (ρ : Env M d)
   (od_iff_external_l hZF).mpr ⟨d, φ, ρ, hρ, hx⟩
 
 theoremₛ od_ordinal_l (hZF) {x} (hx : M.IsOrdinal x) : Od_d x := by
-  let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x = y⟫ }
   exact od_of_unique_l hZF φ (⟨fun _ => x, fun _ => x⟩ : Env M 1) (fun _ => hx)
     (fun y => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
@@ -68,7 +67,7 @@ theoremₛ od_rel_sat_l {𝒞} (I) {c X R}
     Formula.satisfies ρ (lr_rel_m od_s.code.erase T (fun _ => t)) ↔ Od_d x := by
   let η : Env (Internal.smdl_structure_l I (R := R) hM.1.2.1) 0 := ⟨Fin.elim0, fun _ => x⟩
   exact (lr_rel_decode_l I hM.1 hM.2 hT od_s.code.erase od_s.code.closed (η.push x) ρ T (fun _ => t)
-    hX (Fin.cases hx (fun i => i.elim0))).trans
+    hX (by rowₛ)).trans
       ((UnarySchema.denote_iff od_s η x).symm.trans (od_denote_l η x))
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -12,7 +12,7 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def node {bound free : SetContext} (tag : Nat) (fields : List (SetTerm bound free)) :
+noncomputable defₛ node {bound free} (tag : Nat) (fields : List (SetTerm bound free)) :
     SetTerm bound free := Sₘ(godel_pairₘ(numₘ(tag), structural_list_code_term fields))
 
 mutual
@@ -102,14 +102,14 @@ private theoremₛ forest_roundtrip (input : List Tree) :
 end
 
 /-- 当前全部十一种公式构造子的直接对象码。 -/
-noncomputable def quote {bound free : SetContext} (formula : SetFormula bound free) : Code :=
+noncomputable defₛ quote {bound free} (formula : SetFormula bound free) : Code :=
   tree (SyntaxEncode.formula formula)
 
 /-- 根据预期的类型化上下文恢复公式；不解释对象项的集合论语义。 -/
 noncomputable def unquote (bound free : SetContext) (code : Code) : Option (SetFormula bound free) := do
   SyntaxDecode.formula bound free (← tree? (SyntaxCoding.term_code code))
 
-@[simp] theoremₛ unquote_quote {bound free} (formula : SetFormula bound free) :
+@[simp] theoremₛ unquote_quote .. (formula) :
     unquote bound free (quote formula) = some formula := by
   unfold unquote quote
   rw [tree_roundtrip]
@@ -122,7 +122,7 @@ theoremₛ quote_injective {bound free} :
   simpa only [unquote_quote, Option.some.injEq] using hDecoded
 
 /-- 否定码是同一对象语言中的固定项构造，供 Rosser 谓词消费。 -/
-noncomputable def negation {bound free : SetContext} (code : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ negation {bound free} (code : SetTerm bound free) : SetTerm bound free :=
   node 4 [code]
 
 @[simp] theoremₛ quote_negation .. (formula) :

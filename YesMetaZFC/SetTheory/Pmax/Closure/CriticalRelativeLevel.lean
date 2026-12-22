@@ -23,7 +23,7 @@ theoremₛ co_history_height_prefix_l {ω z c κ J α T Q G H β}
     ∃ T' Q' G' H', Co_trans_history_d Z ω z c κ J β T' Q' G' H' ∧
       ∀ i a, Rd_entry_d i a Q' ↔ M.mem i β ∧ Rd_entry_d i a Q := by
   obtain_dep ⟨T',ord,inc,read⟩ := il_order_prefix_l Z h.diagram.order oβ sub
-  obtain_dep ⟨Q',G',diag,_,_,rows,arrows⟩ := il_diagram_prefix_l Z h.diagram sub ord inc read
+  obtain_dep ⟨Q',G',diag,_,_,rows,arrows⟩ := fillₛ il_diagram_prefix_l via [h.diagram]
   obtainₛ H', hf := ⟪H ↾ β⟫ using I
   have step : Il_input_successors_d Z ω β Q' G' z κ J H' := by
     refine ⟨⟨hf.1,fun i u v iu iv => h.steps.1.2 i u v ((hf.2 i u).mp iu).2 ((hf.2 i v).mp iv).2⟩,?_⟩
@@ -41,7 +41,7 @@ theoremₛ co_history_height_prefix_l {ω z c κ J α T Q G H β}
     (rows z c).mpr ⟨zβ,h.first⟩,?_,step,limits,?_⟩,rows⟩
   · intro i iβ
     obtain_dep ⟨a,X,R,ia,tr,src⟩ := h.rows i (sub i iβ)
-    exact_pack ⟨a,X,R,(rows i a).mpr ⟨iβ,ia⟩,tr,src⟩
+    balance via []
   · intro i u iu
     exact ⟨((hf.2 i u).mp iu).1,(h.filter_index i u ((hf.2 i u).mp iu).2).2⟩
 
@@ -70,8 +70,8 @@ theoremₛ cl_history_small_height_l {ω Ω z c X R κ J P α T Q G H i β D c�
   have sub : M.MemberSubset β α := fun j hj => ((end' j).mp hj).elim
     (hist.diagram.order.ordinal.transitive i iα j) (fun eq => (Z.1.eq_of_same_members j i eq).symm ▸ iα)
   have zβ := oβ.empty_mem_of_nonempty K ⟨i,end'.predecessor_mem⟩ zero
-  obtain_dep ⟨T',Q',G',H',pre,read⟩ := co_history_height_prefix_l Z hist oβ sub zβ
-  obtain_dep ⟨δ,oδ,δD,limit⟩ := il_height_stage_l CM wf hw zero root iter tr src native small cD βD end' bound
+  obtain_dep ⟨T',Q',G',H',pre,read⟩ := fillₛ co_history_height_prefix_l via []
+  obtain_dep ⟨δ,oδ,δD,limit⟩ := fillₛ il_height_stage_l via []
   exact ⟨δ,oδ,δD,fun a Y S ia model trY =>
     limit T' Q' G' H' a Y S pre ((read i a).mpr ⟨end'.predecessor_mem,ia⟩) model trY⟩
 
@@ -92,7 +92,7 @@ theoremₛ cl_history_height_model_below_l {ω Ω z c X R κ J P α T Q G H γ i
     (fun eq => eq.symm ▸ jγ) (lim.1.transitive j jγ β)
   obtain_dep ⟨δ,oδ,δD,lt⟩ := cl_history_small_height_l CM wf hw zero root iter tr src native small cD
     ((height β oβ).mpr bγ) hist iα s (fun j jb => γΩ j (lim.1.transitive β bγ j jb))
-  exact ⟨δ,oδ,(height δ oδ).mp δD,lt⟩
+  balance via []
 
 /-- 可数传递 ZFC 地模型的序数高度为 γ 时，同一原史直到 γ 行的临界像恰为 γ。 -/
 theoremₛ cl_history_height_model_fixed_l ..
@@ -137,7 +137,7 @@ theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.Transitive
     (((hD a).mp ad).elim (fun h => tA a h b ab) (fun e => xA b (e ▸ ab))))
   have tE : M.TransitiveSet E := fun a ae b ab => (add' b).mpr (.inl
     (((add' a).mp ae).elim (fun h => tD a h b ab) (fun e => (hD b).mpr (.inl (rA b (e ▸ ab))))))
-  have cnt := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw cA hD) add'
+  haveₛ cnt := ZF.countable_insert_l via [Z, ZF.countable_insert_l I Z hw cA hD]
   obtain_dep ⟨T,tT,cT,_,pT⟩ := ZF.h_pair_container_l Z hw inf tE cnt
   have cT' := pT c X R ((add' X).mpr (.inl ((hD X).mpr (.inr rfl)))) ((add' R).mpr (.inr rfl)) model.1
   obtain_dep ⟨x,code⟩ := rc_read_exists_l Z hw tT cT' cT
@@ -158,7 +158,7 @@ theoremₛ cl_relative_source_l {ω x c S α D : M.Domain} (hw)
     M.TransitiveSet D ∧ M.CardinalLessOrEqual I D ω ∧ M.mem c D ∧
       ∃ d R, ∃ src : Smem_d I d D R, (smdl_structure_l I (R := R) src.1.2.1).Models ZFC := by
   have H := ZF.models_kpi_l Z
-  have tr := ja_transitive_l S H trS lev
+  haveₛ tr := ja_transitive_l via []
   have xD := ja_seed_l S H lev x xS
   obtain_dep ⟨d,R,p,m⟩ := smdl_membership_l I Z ⟨x,xD⟩
   let src : Smem_d I d D R := ⟨p,m⟩
@@ -189,7 +189,7 @@ theoremₛ cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D :
     (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
     (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
-  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l CM hw code xS trS smallS oη smallη lev native
+  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := fillₛ cl_relative_source_l via [code, lev, native]
   balance [cl_history_height_model_fixed_l]
 
 /-- 用较高的相对层界定指定行的整个真实序数截口。 -/
@@ -199,7 +199,7 @@ theoremₛ cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S �
     (iα : M.mem i α) (lim) (iγ : M.mem i γ) (γΩ)
     (ia : Rd_entry_d i a Q) (dst : Smem_d I a Y R₁) (trY : M.TransitiveSet Y) :
     ∃ β, M.IsOrdinal β ∧ M.mem β γ ∧ ∀ y, M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y := by
-  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l CM hw code xS trS smallS oη smallη lev native
+  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := fillₛ cl_relative_source_l via [code, lev, native]
   obtain_dep ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src nZ small cD height hist iα lim iγ
     (fun j hj => .inr (γΩ j hj))
   obtainₛ β, cut := ⟪y ∈ Y | Ord(y)⟫ via₀ K

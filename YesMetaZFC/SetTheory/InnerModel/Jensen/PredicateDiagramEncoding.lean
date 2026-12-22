@@ -34,8 +34,7 @@ theoremₛ Rdg_code_d.members_l (tr : M.TransitiveSet N₀) (code : Rdg_code_d N
     M.mem X N₀ ∧ M.mem A N₀ ∧ M.mem U N₀ ∧ M.mem Q N₀ ∧ M.mem T N₀ ∧ M.mem δ N₀ ∧ M.mem p N₀ := by
   obtain_dep ⟨u,un,v,vn,w,wn,_,xa,uq,_,dp,tag⟩ := code
   obtain ⟨tn,dn⟩ := tag.mem_l M tr wn
-  exact ⟨(xa.mem_l M tr un).1,(xa.mem_l M tr un).2,(uq.mem_l M tr vn).1,(uq.mem_l M tr vn).2,
-    tn,dp.mem_l M tr dn⟩
+  balance [xa.mem_l, uq.mem_l, dp.mem_l]
 
 theoremₛ Rdg_small_d.witness_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
     (wc : M.mem ω χ) (hh : H_d I χ W) (small : Rdg_small_d k ω N₀ e X A U Q T δ p)
@@ -54,7 +53,7 @@ theoremₛ Rdg_small_d.witness_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal 
   obtain_dep ⟨L,lw,jl,sl,chart⟩ := first.h_map_l CM hw reg wc hh xw yw sw
   obtain_dep ⟨a,oa,lu⟩ := small.second
   have aw := ZF.h_subsets_l I Z reg.isLimitOrdinal hh uw a (ja_value_ordinals_l K oa lu)
-  obtain_dep ⟨F,fw,hist⟩ := ra_history_local_l Z oa lu uw tw (ra_h_closed_l CM hw reg hh wc Q)
+  obtain_dep ⟨F,fw,hist⟩ := ra_history_local_l Z oa lu uw tw (fillₛ ra_h_closed_l via [Q])
   obtain_dep ⟨i,inj⟩ := small.size
   have ii := (co_inj0_iff_l k).mpr inj
   have iw := ZFC.h_relation_l CM hw reg wc hh nw (ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wc) ii.1.1

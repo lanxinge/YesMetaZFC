@@ -10,8 +10,8 @@ local_alias "N" => Z2.sort_m.num
 variable {Γ Δ : SortContext τ}
 
 theoremₛ pair_bound_m (x y z : Term τ Γ Δ N) : Bounded_m (pair_m x y z) := by
-  let a : Term τ [] [N,N,N] N := .fvar .here
-  let b : Term τ [] [N,N,N] N := .fvar (.there .here)
+  let a : Term τ [] [N,N,N] N := vₘ[.here]
+  let b : Term τ [] [N,N,N] N := vₘ[.there .here]
   have h : Bounded_m pair_body_m :=
     .disj (.conj (.lt a b) (.eq _ _)) (.conj (.neg (.lt a b)) (.eq _ _))
   exact h.subst_m _ _

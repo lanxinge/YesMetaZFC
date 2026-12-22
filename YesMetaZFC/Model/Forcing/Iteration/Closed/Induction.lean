@@ -33,13 +33,13 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
     subst B R
     balance [row_cl_id_l, h.1.stages]
   · intro f p hf hp hpf
-    obtainₛ J, hJ := ⟪ranₛ(f)⟫ via hf.1
+    letₛ J := ⟪ranₛ(f)⟫ via hf.1
     have hFJ : M.IsSetFunctionFromTo I f ω J := ⟨hf.1.1, hf.1.2.1, fun i hi => by
-      obtain_dep ⟨r, _, hir⟩ := hf.1.2.2 i hi
+      chaseₛ [hf.1] at i as ⟨r, _, hir⟩
       exact ⟨r, (hJ r).mpr ⟨i, hir⟩, hir⟩⟩
     have hJc : M.CardinalLessOrEqual I J ω := ZFC.surjection_bound_l I hZFC hFJ (fun r hr => by
       obtain_dep ⟨i, hir⟩ := (hJ r).mp hr
-      exact ⟨i, hf.1.input_mem_of_pairMember hir, hir⟩)
+      chaseₛ)
     obtain_dep ⟨C, hC, hCc⟩ := row_countable_coords_l hZFC hω hJc (fun r hr => by
       obtain_dep ⟨i, hir⟩ := (hJ r).mp hr
       balance [h.2.1, hf.1.output_mem_of_pairMember])
@@ -47,7 +47,7 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
       intro ξ hξ
       obtain_dep ⟨r, hr, s, hξs⟩ := (hC ξ).mp hξ
       obtain_dep ⟨i, hir⟩ := (hJ r).mp hr
-      exact (h.1.stages β D V hD hV).rows r (hf.1.output_mem_of_pairMember hir) |>.domain ξ s hξs
+      exact (h.1.stages β D V hD hV).rows r (by chaseₛ [hf.1]) |>.domain ξ s hξs
     rcases Structure.bounded_or_cofinalSubset hZF hβ hCβ with hBound | hCof
     · obtain_dep ⟨η, hηβ, hCη⟩ := hBound.exists_bound
       have upper : ∃ γ, M.mem γ β ∧ M.mem α γ ∧ M.mem η γ := by
@@ -62,8 +62,8 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
       have hCγ : M.MemberSubset C γ := fun ξ hξ => (hCη ξ hξ).elim
         (fun he => he.symm ▸ hηγ) (fun hξη => (hβ.1.mem hγβ).transitive η hηγ ξ hξη)
       have hγδ := h.1.conditions.1.transitive β hβδ γ hγβ
-      obtain_dep ⟨E, hE⟩ := (h.1.conditions.2.2 γ).mp hγδ
-      obtain_dep ⟨T, hT⟩ := (h.1.relations.2.2 γ).mp hγδ
+      obtainₛ E from (h.1.conditions.2.2 γ).mp hγδ
+      obtainₛ T from (h.1.relations.2.2 γ).mp hγδ
       have k := h.1.links γ β E T D V hE hT hD hV (hβ.1.transitive.memberSubset hγβ)
       have earlier {i r} (hir : Entry_d M i r f) : M.mem r E := by
         have hrD := hf.1.output_mem_of_pairMember hir
@@ -76,7 +76,7 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
       have hfe : Chain_d I E T E ω f := by
         refine ⟨⟨hf.1.1, hf.1.2.1, fun i hi => ?_⟩,
           fun i r hir he => KP.mem_irrefl_d (ZF.modelsKP hZF) E (he ▸ earlier hir), ?_⟩
-        · obtain_dep ⟨r, _, hir⟩ := hf.1.2.2 i hi
+        · chaseₛ [hf.1] at i as ⟨r, _, hir⟩
           exact ⟨r, earlier hir, hir⟩
         · intro i j r s hij hir hjs
           exact (k.order s r (earlier hjs) (earlier hir)).mp (hf.2.2 i j r s hij hir hjs)
@@ -95,17 +95,17 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
           · obtain_dep ⟨y, hy, hxy⟩ := (hCof.2.2 x).mp hx
             exact ⟨y, (mem y).mpr ⟨hy, (hβ.1.mem (hCβ y hy)).transitive x hxy α hαx⟩, hxy⟩
         · balance [hβ.1.transitive, hC'β] via []
-      obtainₛ j, hj := ⟪C' ↪ C⟫ using I via (fun x hx => ((mem x).mp hx).1)
-      obtain_dep ⟨k, hk⟩ := hCc
+      letₛ j := ⟪C' ↪ C⟫ using I via (fun x hx => ((mem x).mp hx).1)
+      obtainₛ k from hCc
       obtain_dep ⟨A, hAC, hA⟩ := ZF.cc_strict_cofinal_l I hZF hω hc' (ZF.exists_compositionInjection hZF I hj hk)
       have ha i ξ (hiξ : Entry_d M i ξ A) : M.MemberSubset α ξ :=
         (hβ.1.mem (hAC.mono_target_l I hC'β |>.output_mem_of_pairMember hiξ)).transitive.memberSubset
           ((mem ξ).mp (hAC.output_mem_of_pairMember hiξ)).2
-      obtain_dep ⟨X, Q, q₀, hQ, hq₀, hpq₀, hv, hs⟩ := row_cl_thread_l hZFC hω h.1 hD hV hf hA hPast hB hR hp hpf ha
+      obtain_dep ⟨X, Q, q₀, hQ, hq₀, hpq₀, hv, hs⟩ := fillₛ row_cl_thread_l via [h.1]
       obtain_dep ⟨F', G', hF', hG', _, hl⟩ := row_iteration_limit_l hZF hω hRule h hβ hD hV
       obtain_dep ⟨q, hq, hpre, hqf⟩ := row_cl_fuse_l hZFC hω h.1 hD hV hF' hG' h.2.1 hl hA hQ
         (fun _ _ hir => hf.1.output_mem_of_pairMember hir) hv hs
-      obtain_dep ⟨ξ₀, _, hiξ₀⟩ := hAC.2.2 b (hQ.input_mem_of_pairMember hq₀)
+      chaseₛ [hAC, (hQ.input_mem_of_pairMember hq₀)] at b as ⟨ξ₀, _, hiξ₀⟩
       exact ⟨q, hq, hpq₀.comp_l (hpre b ξ₀ q₀ hiξ₀ hq₀) (ha b ξ₀ hiξ₀), hqf⟩
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) β (hαβ β hβα)).elim
 
@@ -139,7 +139,7 @@ theoremₛ row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
   intro β α B R D V hαβ hB hR hD hV
   refine (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction
     (Row_cl_stage_d I ω F G) ?_ ?_ α B R D V hαβ hB hR hD hV
-  · obtainₛ C, hC := ⟪ξ ∈ β | ¬ Row_cl_stage_d(ω, F, G, ξ)⟫ using I
+  · letₛ C := ⟪ξ ∈ β | ¬ Row_cl_stage_d(ω, F, G, ξ)⟫ using I
     exact ⟨C, hC⟩
   · intro ξ hξ ih
     rcases Structure.IsOrdinal.classify hZFC.1 hξ with hz | hs | hl
@@ -157,8 +157,8 @@ theoremₛ row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
           rcases (hξγ α).mp ha with ha | he
           · exact hγ.transitive.memberSubset ha
           · exact fun x hx => (he x).mp hx
-        obtain_dep ⟨C, hC⟩ := (h.1.conditions.2.2 γ).mp hγδ
-        obtain_dep ⟨T, hT⟩ := (h.1.relations.2.2 γ).mp hγδ
+        obtainₛ C from (h.1.conditions.2.2 γ).mp hγδ
+        obtainₛ T from (h.1.relations.2.2 γ).mp hγδ
         exact row_cl_comp_l hZF hαγ (h.1.links γ ξ C T D V hC hT hD hV (fun x hx => (hξγ x).mpr (Or.inl hx)))
           (prev α B R C T hαγ hB hR hC hT) (row_iteration_cl_next_l hZFC hω hRule hCl h hξγ hC hT hD hV)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hαξ ξ hξα)).elim
@@ -172,8 +172,8 @@ theoremₛ row_iteration_closed_l ..
   intro β D V hD hV f hf
   have hβδ := (h.1.conditions.2.2 β).mpr ⟨D, hD⟩
   have hbδ := h.1.conditions.1.empty_mem_of_nonempty (ZF.modelsKP hZF) ⟨β, hβδ⟩ h.1.empty
-  obtain_dep ⟨B, hB⟩ := (h.1.conditions.2.2 b).mp hbδ
-  obtain_dep ⟨R, hR⟩ := (h.1.relations.2.2 b).mp hbδ
+  obtainₛ B from (h.1.conditions.2.2 b).mp hbδ
+  obtainₛ R from (h.1.relations.2.2 b).mp hbδ
   have stage := h.1.stages b B R hB hR
   obtain_dep ⟨q, hq, _, hqf⟩ := all β b B R D V (fun x hx => (h.1.empty x hx).elim) hB hR hD hV f b hf stage.base (by
     intro i r a _ har
@@ -190,7 +190,7 @@ theoremₛ row_iteration_closed_exists_l .. {φ} {ρ} {ω δ}
     (hω) (hδ : M.IsOrdinal δ) (hRule hCl) :
     ∃ b F G, Row_iteration_d I true ω b φ ρ δ F G ∧
       (∀ β, Row_cl_stage_d I ω F G β) ∧ ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
-  obtainₛ b, hb := ⟪∅[M]⟫
+  letₛ b := ⟪∅[M]⟫
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact_pack ⟨b, F, G, h, by balance [row_cl_induction_l] , by balance [row_iteration_closed_l]⟩
 

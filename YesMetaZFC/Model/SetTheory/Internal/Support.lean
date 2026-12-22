@@ -17,8 +17,7 @@ theoremₛ scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
   obtain_dep ⟨d, p, b, hd, hp, hb⟩ := g
   have he := hF.2 r c d hc hd
   subst d
-  obtain ⟨_, rfl⟩ := I.injective ho hp
-  balance [I.injective]
+  balance [I.injective] via [I.injective ho hp]
 
 theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
     ∃ b, M.mem b ω ∧ Sbound_d I F b := by
@@ -53,23 +52,23 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
       ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b := by
     apply hω.induction (fun m => ∃ b, M.mem b ω ∧
       ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b)
-    · obtainₛ D, hD := ⟪m ∈ ω | ∃ b ∈ ω, ∀ r i j, r ∈ m → Scoord_d(F, r, i, j) → i ∈ b ∧ j ∈ b⟫ using I
+    · letₛ D := ⟪m ∈ ω | ∃ b ∈ ω, ∀ r i j, r ∈ m → Scoord_d(F, r, i, j) → i ∈ b ∧ j ∈ b⟫ using I
       exact ⟨D, hD⟩
     · intro e he
       obtain_dep ⟨b, _, hb⟩ := hω.1.1
       exact ⟨b, hb, fun r _ _ hr _ => (he r hr).elim⟩
     · rintro m hm ⟨b, hb, hbound⟩ s hs
       by_cases hx : ∃ c, M.PairMember I m c F
-      · obtain_dep ⟨c, hc⟩ := hx
+      · obtainₛ c from hx
         obtain_dep ⟨i, j, hij, hi, hj⟩ := row hm hc
         obtain_dep ⟨d, hd, hbd, hid, hjd⟩ := enlarge hb hi hj
         refine ⟨d, hd, fun r a b hr hab => ?_⟩
         rcases (hs r).mp hr with hr | hr
-        · exact ⟨hbd a (hbound r a b hr hab).1, hbd b (hbound r a b hr hab).2⟩
+        · balance via []
         · have he := hZF.1.eq_of_same_members r m hr
           subst r
           obtain ⟨rfl, rfl⟩ := scoord_unique_l I hF.2.1.2.1 hab hij
-          exact ⟨hid, hjd⟩
+          balance via []
       · refine ⟨b, hb, fun r i j hr hc => ?_⟩
         rcases (hs r).mp hr with hr | hr
         · balance [hbound]
@@ -98,7 +97,7 @@ theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
     (hF : Sfm_d I ω n F) (hb : Sbound_d I F b) (hE : M.IsFunctionSpace I E ω X)
     (hr : M.mem r n) (hf : M.mem f E) (hg : M.mem g E) (ha : Senv_agree_d I b f g) :
     Ssat_d I X R E F n r f ↔ Ssat_d I X R E F n r g := by
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
+  obtainₛ H from seval_exists_l I hZF X R E F hF.2.1.1
   let ρ : Env M 6 := (((((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push E).push F).push n).push b
   let φ : UnarySchema 6 := {
     code := closedₛ Formula.forallMem (.bound 4) (Formula.forallMem (.bound 5)
@@ -115,18 +114,18 @@ theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
   intro r hr ih
   apply (hφ r).mpr
   intro f hf g hg ha
-  obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 r).mp hr
+  obtainₛ c from (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
   · obtain_dep ⟨hib, hjb⟩ := hb.operands_l I hc hs
-    obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 i hi
-    obtain_dep ⟨y, _, hy⟩ := ((hE f).mp hf).2.2 j hj
-    exact (ssat_rel_l I hZF hF hH hc hs hE hf hx hy).trans
-      (ssat_rel_l I hZF hF hH hc hs hE hg ((ha i x hib).mp hx) ((ha j y hjb).mp hy)).symm
+    chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
+    chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
+    exact (fillₛ ssat_rel_l via []).trans
+      (fillₛ ssat_rel_l via [(ha i x hib).mp hx, (ha j y hjb).mp hy]).symm
   · obtain_dep ⟨hib, hjb⟩ := hb.operands_l I hc hs
-    obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 i hi
-    obtain_dep ⟨y, _, hy⟩ := ((hE f).mp hf).2.2 j hj
-    exact (ssat_eq_l I hZF hF hH hc hs hE hf hx hy).trans
-      (ssat_eq_l I hZF hF hH hc hs hE hg ((ha i x hib).mp hx) ((ha j y hjb).mp hy)).symm
+    chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
+    chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
+    exact (fillₛ ssat_eq_l via []).trans
+      (fillₛ ssat_eq_l via [(ha i x hib).mp hx, (ha j y hjb).mp hy]).symm
   · rw [ssat_nor_l I hZF hF hH hc hs hf, ssat_nor_l I hZF hF hH hc hs hg]
     exact not_congr (or_congr ((hφ i).mp (ih i hi) f hf g hg ha) ((hφ j).mp (ih j hj) f hf g hg ha))
   · have transfer {f g} (hf : M.mem f E) (hg : M.mem g E) (ha : Senv_agree_d I b f g) :
@@ -137,6 +136,6 @@ theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
       have hhE := (hE h).mpr (hh.function_l I ((hE f).mp hf) hi hx)
       exact ⟨x, k, hx, hk, ((hφ j).mp (ih j hj) h hhE k ((hE k).mpr hK) (ha.update_l I hh hk)).mp ht⟩
     rw [ssat_exists_l I hZF hF hH hc hs hf, ssat_exists_l I hZF hF hH hc hs hg]
-    exact ⟨transfer hf hg ha, transfer hg hf (ha.symm_l I)⟩
+    balance [ha.symm_l]
 
 end YesMetaZFC.SetTheory.Internal

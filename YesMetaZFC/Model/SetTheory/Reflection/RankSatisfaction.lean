@@ -11,16 +11,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
+noncomputable defₛ ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_sat_m (𝒞 := FlatPairing.convention) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7))
     Y (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (Fin.cases R (Fin.cases X (fun _ => ω)))))))
 
-@[simp] theoremₛ ft_local_closed_l {d} (Y ω X R F n r f : Term d)
+@[simp] theoremₛ ft_local_closed_l .. (Y ω X R F n r f)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hF : F.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_local_m Y ω X R F n r f).FreeClosed :=
-  lr_rel_closed_l _ (ft_sat_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) Y _ hY (Fin.cases hf (Fin.cases hr (Fin.cases hn (Fin.cases hF
-    (Fin.cases hR (Fin.cases hX (fun _ => hω)))))))
+  lr_rel_closed_l _ (ft_sat_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) Y _ hY (by rowₛ)
 
 /-- 所有内部有限公式的统一正确性；ν 可以是后继序数，仅要求 ν≥ω。 -/
 theoremₛ ft_rank_satisfaction_l (hZF : M.Models ZF) .. (ρ : Env M d) (Y ω X R F n r f)
@@ -31,13 +30,13 @@ theoremₛ ft_rank_satisfaction_l (hZF : M.Models ZF) .. (ρ : Env M d) (Y ω X 
     (hf : M.IsSetFunctionFromTo (fp_interpretation_l (ZF.models_kpi_l hZF)) (f.eval ρ) (ω.eval ρ) (X.eval ρ)) :
     Formula.satisfies ρ (ft_local_m Y ω X R F n r f) ↔
       Satisfies_d (fp_interpretation_l (ZF.models_kpi_l hZF)) (ω.eval ρ) c a (f.eval ρ) := by
-  have pow := ZF.v_successor_l I hZF hV hW hs
+  haveₛ pow := ZF.v_successor_l via []
   have nat : M.MemberSubset (ω.eval ρ) (X.eval ρ) := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   have hw := (pow (ω.eval ρ)).mpr nat
   have hx := (pow (X.eval ρ)).mpr (fun _ h => h)
   have hR := (pow (R.eval ρ)).mpr (fp_relation_rank_l I hZF hω hV hων hc.2.2)
-  have hF := (pow (F.eval ρ)).mpr (fp_program_rank_l I hZF hω hV hων ha.2.1)
-  have hg := (pow (f.eval ρ)).mpr (fp_function_rank_l I hZF hω hV hων nat hf)
+  have hF := (pow (F.eval ρ)).mpr (fillₛ fp_program_rank_l via [ha.2.1])
+  have hg := (pow (f.eval ρ)).mpr (fillₛ fp_function_rank_l via [])
   have trans := v_transitive_l I hW
   have hn := trans (ω.eval ρ) hw (n.eval ρ) ha.2.1.1
   have hr := trans (n.eval ρ) hn (r.eval ρ) ha.2.2
@@ -54,8 +53,7 @@ theoremₛ ft_rank_satisfaction_l (hZF : M.Models ZF) .. (ρ : Env M d) (Y ω X 
   let φ := ft_sat_m (𝒞 := FlatPairing.convention) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7)
   have rel := sc_relative_sat_l trans ⟨⟨ω.eval ρ, hw⟩⟩ φ
     (ft_sat_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) η ρ Y
-    (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (Fin.cases R (Fin.cases X (fun _ => ω))))))) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))))
+    (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (Fin.cases R (Fin.cases X (fun _ => ω))))))) rfl (by rowₛ)
   exact rel.trans ((ft_sat_sat_l J (rt_model_ext_l hZF.1 trans ⟨⟨ω.eval ρ, hw⟩⟩) η
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).trans
     (ft_source_satisfaction_l I hZF hω hW hw x s t l k g hV hs hων hc ha hf))

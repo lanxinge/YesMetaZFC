@@ -38,13 +38,13 @@ theoremₛ sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
   obtain ⟨Q, C, CC, small, cover⟩ := cf_cut_family_l I h LL.isSetFunctionFromTo ff (fun x xs => by
     obtain ⟨a, ar, xa⟩ := (un x).mp xs
     obtain ⟨i, ia⟩ := (rr a).mp ar
-    exact ⟨i, a, ia, xa⟩)
+    balance via [])
   let φ : BinarySchema 2 := {code := closedₛ (sp_dense_row_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C
   have sat i D : φ.denote ρ i D ↔ Sp_dense_row_d I ω C i D := readₛ sp_dense_row_sat_l I h.1 ..
   obtain ⟨_, A, af, ar⟩ := ZFC.collect_choice_l I Z φ ρ κ (by
     intro i ik
-    obtain ⟨B, _, ib⟩ := CC.2.2 i ik
+    chaseₛ [CC] at i as ⟨B, _, ib⟩
     obtainₛ D, dd := ⟪X ∈ P | Sp_unsplit_inf_d(ω, B, X)⟫ using I
     exact ⟨D, (sat i D).mpr ⟨B, ib, fun X =>
       (dd X).trans ⟨fun hx => hx.2, fun hx => ⟨(hP X).mpr hx.1.1, hx⟩⟩⟩⟩)
@@ -53,7 +53,7 @@ theoremₛ sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
     (af.2.2 i ik).imp fun D hD => ⟨(gr D).mpr ⟨i, hD.2⟩, hD.2⟩⟩
   have count := ZF.ordinal_image_bound_l I h cf.isCardinal.1
     (ZF.exists_inclusionInjection h I (source := κ) (target := κ) (fun _ => id)) ag
-    (fun D dg => ((gr D).mp dg).imp fun i edge => ⟨af.input_mem_of_pairMember edge, edge⟩)
+    (fun D dg => ((gr D).mp dg).imp fun i edge => ⟨by chaseₛ, edge⟩)
   have row i D (id : M.PairMember I i D A) := (sat i D).mp (ar i D id)
   refine ⟨G, count, ?_, ?_⟩
   · intro D dg
@@ -71,7 +71,7 @@ theoremₛ sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
   · rintro ⟨X, xi, all⟩
     obtain ⟨B, bf, split⟩ := splitting X xi.1 xi.2
     obtain ⟨i, U, iu, bu⟩ := cover B bf
-    obtain ⟨D, dg, id⟩ := ag.2.2 i (CC.input_mem_of_pairMember iu)
+    obtain ⟨D, dg, id⟩ := ag.2.2 i (by chaseₛ)
     obtain ⟨V, iv, dd⟩ := row i D id
     exact ((dd X).mp (all D dg)).2 B (CC.1.2 i U V iu iv ▸ bu) split
 

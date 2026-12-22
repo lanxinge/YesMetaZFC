@@ -35,7 +35,7 @@ private theoremₛ Ra_after_d.into_l (e : Extensional M) {r B}
     (fun he => (e.eq_of_same_members _ _ he).symm ▸ jr)) _ xc
 
 private theoremₛ Ra_mspan_d.bounded_l (ol : M.IsOrdinal l) (ne : ∃ j, M.mem j l)
-    (c : Ra_mspan_d W P n s q N l C) (xc : M.mem x C) :
+    (c) (xc : M.mem x C) :
     ∃ j, M.mem j l ∧ Ra_after_d W P n s q N j x := by
   obtainₛ D,read := ⟪x ∈ W | ∃ j ∈ l, Ra_after_d(W,P,n,s,q,N,j,x)⟫
   have next j (jl : M.mem j l) : ∃ r B, M.IsOrdinal r ∧ M.SuccessorOf r j ∧ Ra_mspan_d W P n s q N r B := by
@@ -76,8 +76,8 @@ private theoremₛ Ra_mspan_d.bounded_l (ol : M.IsOrdinal l) (ne : ∃ j, M.mem 
         (v.into_l Z.1 h or' (le pr jp)) (w.into_l Z.1 h or' (le er.predecessor_mem me)) _ val)
     · intro F nf a ad y ay
       obtain_dep ⟨j,jl,_,_,jr,h,ab⟩ := get ad
-      exact put jl jr h (h.2.1.2.2 F nf a ab y ay)
-  exact get (c.2.2 _ sd cl _ xc)
+      balance [h.2.1.2.2]
+  balance [c.2.2]
 
 /-- 在极限处，每个元素已属于某个严格较早的壳。 -/
 theoremₛ Ra_mspan_d.earlier_l (lim : M.IsLimitOrdinal l) (c : Ra_mspan_d W P n s q N l C)
@@ -85,9 +85,8 @@ theoremₛ Ra_mspan_d.earlier_l (lim : M.IsLimitOrdinal l) (c : Ra_mspan_d W P n
   obtain_dep ⟨j,jl,i,A,ji,a,xa⟩ := c.bounded_l Z t lim.1 lim.2.1 xc
   exact ⟨i,A,oc_succ_in_lim_l k lim jl ji,a,xa⟩
 
-theoremₛ Ra_mspan_d.first_l (ol : M.IsOrdinal l) (il : M.mem i l)
-    (a : Ra_mspan_d W P n s q N i A) (c : Ra_mspan_d W P n s q N l C)
-    (xc : M.mem x C) (out : ¬ M.mem x A) :
+theoremₛ Ra_mspan_d.first_l (ol) (il : M.mem i l)
+    (a : Ra_mspan_d W P n s q N i A) (c xc) (out : ¬ M.mem x A) :
     ∃ j r B D, M.mem j l ∧ (i = j ∨ M.mem i j) ∧ M.SuccessorOf r j ∧
       Ra_mspan_d W P n s q N j B ∧ Ra_mspan_d W P n s q N r D ∧ M.mem x D ∧ ¬ M.mem x B := by
   obtain_dep ⟨m,ml,u⟩ := c.bounded_l Z t ol ⟨i,il⟩ xc

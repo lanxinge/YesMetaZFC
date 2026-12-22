@@ -40,23 +40,23 @@ structure SpecializationRow
   body : Formula σ [sort] free
   replacement : Term σ [] free sort
 
-noncomputable def specialization_row_result
-    {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ specialization_row_result
+    {σ} {sort} {free}
     (row : SpecializationRow σ sort free) : Formula σ [] free :=
   Formula.instantiateTop row.replacement row.body
 
-noncomputable def specialization_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : SpecializationRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ specialization_row_formula_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   specialization_axiom_code_term
     (quote row.body : SetOpenTerm [])
     (quote (specialization_row_result row) : SetOpenTerm [])
 
-noncomputable def specialization_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : SpecializationRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ specialization_row_certificate_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   logical_certificate_code
     (specialization_certificate_code_term
       (quote row.body : SetOpenTerm [])
@@ -193,17 +193,17 @@ structure ForallDistributionRow
   antecedent : Formula σ [sort] free
   consequent : Formula σ [sort] free
 
-noncomputable def forall_distribution_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ forall_distribution_row_formula_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : ForallDistributionRow σ sort free) : SetOpenTerm [] :=
   quantifier_distribution_axiom_code_term
     (quote row.antecedent : SetOpenTerm [])
     (quote row.consequent : SetOpenTerm [])
 
-noncomputable def forall_distribution_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ forall_distribution_row_certificate_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : ForallDistributionRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code
     (forall_distribution_certificate_code_term
@@ -307,23 +307,23 @@ structure VacuousForallRow
     (σ : Signature) (sort : σ.SortSymbol) (free : SortContext σ) where
   body : Formula σ [] free
 
-noncomputable def vacuous_forall_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ vacuous_forall_row_formula_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   intrinsic_vacuous_forall_axiom_code_term
     (quote row.body : SetOpenTerm [])
 
-noncomputable def vacuous_forall_row_branch_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ vacuous_forall_row_branch_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   vacuous_forall_certificate_code_term
     (quote row.body : SetOpenTerm [])
 
-noncomputable def vacuous_forall_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ vacuous_forall_row_certificate_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code (vacuous_forall_row_branch_code row)
 
@@ -418,7 +418,7 @@ theoremₛ intrinsic_zfc_vacuous_forall_row_instance
   have hFormulaAtFormal := formula_code_at_implication_intro
     (numₘ(0)) bodyCode (all_codeₘ(bodyCode)) hZero
     (quote_formula_code_at row.body)
-    (formula_code_at_universal_intro (numₘ(0)) bodyCode hZero hBodyAtOne)
+    (fillₛ formula_code_at_universal_intro via [hBodyAtOne])
   have hFormulaAt : Γ ⊢ₘ[intrinsic_zfc_theory]
       formula_code_atₘ(numₘ(0), formulaCode) :=
     FirstOrder.Derives.context_weaken (by simp)

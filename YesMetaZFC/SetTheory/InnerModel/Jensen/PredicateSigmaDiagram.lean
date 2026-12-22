@@ -48,7 +48,7 @@ private theoremₛ rnm_test_formula_l :
   have dt : tag.IsDelta0 := rd_triple0_delta_l ..
   have de : Pr_delta_d eq := .pure (.atom ..)
   have dn i : Pr_delta_d (num i) := .pure (num0_delta_l ..)
-  have ct : tag.FreeClosed := by simp -implicitDefEqProofs [tag,t]
+  have ct : tag.FreeClosed := by closedₛ [tag, t]
   have ce : eq.FreeClosed := pr_base_closed_l _ (by simp [y,z])
   have cn i : (num i).FreeClosed := pr_base_closed_l _ (by simp -implicitDefEqProofs [t])
   refine ⟨φ,.conj (.pure dt) (.disj (dn 0) (.disj (.conj (dn 1) (.neg de))

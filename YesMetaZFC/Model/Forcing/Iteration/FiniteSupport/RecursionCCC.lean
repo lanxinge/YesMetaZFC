@@ -24,7 +24,7 @@ theoremₛ row_next_ccc_l (hZFC : M.Models ZFC) {ω α β B R e A T t D V}
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨W, C, S, _, hStep, hRep⟩ := h
-  have L := two_step_order_l hs.order hZF hStep hT hP
+  haveₛ L := two_step_order_l via [hs.order]
   obtain_dep ⟨D', V', F, hD', hF, hBij, hGraph, hV', _, hReg, _⟩ := two_step_rows_l hZF hStep L hβ hs.rows
   have hRep' : Row_repr_d M α t C S D' V' := ⟨hD', hGraph, fun p q => (hV' p q).trans
     ⟨fun ⟨c, d, hc, hd, hcd⟩ => ⟨c, d, ((hF c p).mp hc).1, ((hF d q).mp hd).1,
@@ -33,7 +33,7 @@ theoremₛ row_next_ccc_l (hZFC : M.Models ZFC) {ω α β B R e A T t D V}
   obtain_dep ⟨heD, heV⟩ := row_repr_unique_l M hZF.1 hRep' hRep
   subst D'
   subst V'
-  exact reg_surj_ccc_l hZF (two_step_ccc_l hs.order hZFC hω hc hStep hT hP hC) hReg
+  exact reg_surj_ccc_l hZF (fillₛ two_step_ccc_l via [hs.order]) hReg
     (fun q hq _ => (hBij.2 q hq).elim fun p hp => ⟨p, hp.2⟩)
 
 end YesMetaZFC.Model.Forcing.Internal

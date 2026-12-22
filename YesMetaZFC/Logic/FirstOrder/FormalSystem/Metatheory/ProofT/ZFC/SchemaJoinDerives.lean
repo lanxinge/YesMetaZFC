@@ -8,11 +8,11 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectArithmeticTerm
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def witnesses (kind : SchemaTemplate.Kind) (n : Nat) (bodies : Fin 3 → Tree) (i : Fin 7) : Nat :=
+noncomputable defₛ witnesses (kind : SchemaTemplate.Kind) (n : Nat) (bodies : Fin 3 → Tree) (i : Fin 7) : Nat :=
   ([listValue ((site kind 0).table n), listValue ((site kind 1).table n), listValue ((site kind 2).table n),
     treeValue (bodies 0), treeValue (bodies 1), treeValue (bodies 2), treeValue (SchemaTemplate.build kind bodies)])[i.val]
 
-@[simp] theoremₛ witnesses_table (kind : SchemaTemplate.Kind) (n : Nat) (bodies : Fin 3 → Tree) (i : Fin 3) :
+@[simp] theoremₛ witnesses_table (kind n bodies) (i : Fin 3) :
     witnesses kind n bodies (tableSlot i) = listValue ((site kind i).table n) := by
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl <;> rfl
@@ -26,7 +26,7 @@ noncomputable def witnesses (kind : SchemaTemplate.Kind) (n : Nat) (bodies : Fin
     witnesses kind n bodies 6 = treeValue (SchemaTemplate.build kind bodies) := rfl
 
 theoremₛ witnesses_bound (kind n) (input : Tree) (bodies)
-    (h : CorrectInputs kind n input bodies) (i : Fin 7) :
+    (h : CorrectInputs kind n input bodies) (i) :
     witnesses kind n bodies i < limitValue n (treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))) := by
   have ht : ∀ j : Fin 3, witnesses kind n bodies (tableSlot j) < limitValue n (treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))) := by
     intro j
@@ -50,7 +50,7 @@ theoremₛ witnesses_bound (kind n) (input : Tree) (bodies)
   · balance [Nat.lt_succ_of_le, Nat.le_trans, ProofCode.right_le_godel_pair_value]
 
 theoremₛ matrix_positive (kind n input bodies h) :
-    Derives intrinsic_zfc_theory [] (matrix kind (fun i => (numₘ(witnesses kind n bodies i) : Code))
+    ⊢ₘ[intrinsic_zfc_theory] (matrix kind (fun i => (numₘ(witnesses kind n bodies i) : Code))
       (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))))) := by
   apply allOf_intro
   intro φ hφ
@@ -79,12 +79,12 @@ private theoremₛ core_mem (kind env n input output) :
 
 private theoremₛ close_mem (kind env n input output) :
     SchemaClosure.condition n (env 6) output ∈ checks kind env n input output :=
-  List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  List.mem_append_right _ (by table_mem)
 
 /-- 此处的中间见证是任意自然数，不要求预先解码成表或正文。 -/
 theoremₛ matrix_negative (kind n input) (output : Nat)
     (hBad : (SchemaClosure.run kind n input).map treeValue ≠ some output) (values : Fin 7 → Nat) :
-    Derives intrinsic_zfc_theory [] (¬ₘ matrix kind (fun i => (numₘ(values i) : Code))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ matrix kind (fun i => (numₘ(values i) : Code))
       (numₘ(n)) (numₘ(treeValue input)) (numₘ(output))) := by
   by_cases hTables : ∀ i, listValue ((site kind i).table n) = values (tableSlot i)
   · by_cases hRenames : ∀ i, (rename kind n input i).map treeValue = some (values (bodySlot i))
@@ -105,7 +105,7 @@ theoremₛ matrix_negative (kind n input) (output : Nat)
         apply SchemaClosure.negative
         intro hClosed
         apply hBad
-        rw [run_of_inputs kind n input bodies hBodies, Option.map_some]
+        rw [(fillₛ run_of_inputs .. hBodies), Option.map_some]
         congr 1
         rw [SchemaClosure.close, ObjectUnaryIteration.tree_value, SchemaTemplate.build,
           ObjectTreeTemplate.Template.value_plug]
@@ -131,7 +131,7 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 theoremₛ limit_evaluate (n output : Nat) :
-    Derives intrinsic_zfc_theory [] ((limitTerm (numₘ(n)) (numₘ(output)) : Code) ≐ₘ numₘ(limitValue n output)) :=
+    ⊢ₘ[intrinsic_zfc_theory] ((limitTerm (numₘ(n)) (numₘ(output)) : Code) ≐ₘ numₘ(limitValue n output)) :=
   successor_term_congr_of_equality _ _ (Metatheory.Derives.equality_trans
     (IntrinsicPairing.pair_congr_of_equalities _ _ _ _
       (tableBound_evaluate intrinsic_zfc_arithmetic_support n) (Metatheory.Derives.equality_refl _))
@@ -139,74 +139,74 @@ theoremₛ limit_evaluate (n output : Nat) :
 
 theoremₛ bounded_positive (kind : SchemaTemplate.Kind) (n) (input : Tree) (bodies : Fin 3 → Tree)
     (h : CorrectInputs kind n input bodies) :
-    Derives intrinsic_zfc_theory [] (bounded kind
+    ⊢ₘ[intrinsic_zfc_theory] (bounded kind
       (numₘ(limitValue n (treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies)))))
       (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))) : Code)) := by
   unfold bounded FormulaTemplate.instantiate boundedTemplate
   apply quantify_positive (values := witnesses kind n bodies)
   · intro i
     simpa [arguments, Term.substituteMapped, VariableSubstitution.cons] using
-      numeral_mem_of_lt intrinsic_zfc_arithmetic_support.contains_successor (witnesses_bound kind n input bodies h i)
-  · simpa [arguments, Term.substituteMapped, VariableSubstitution.cons] using matrix_positive kind n input bodies h
+      numeral_mem_of_lt intrinsic_zfc_arithmetic_support.contains_successor (fillₛ witnesses_bound .. h i)
+  · simpa [arguments, Term.substituteMapped, VariableSubstitution.cons] using (fillₛ matrix_positive .. h)
 
 theoremₛ bounded_negative (kind) (limit n : Nat) (input output)
     (h : (SchemaClosure.run kind n input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ bounded kind (numₘ(limit)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ bounded kind (numₘ(limit)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   unfold bounded FormulaTemplate.instantiate boundedTemplate
   apply quantify_negative intrinsic_zfc_certificate_core.toFiniteCore (limit := limit)
   · rfl
   · intro values _
-    simpa [arguments, Term.substituteMapped, VariableSubstitution.cons] using matrix_negative kind n input output h values
+    simpa [arguments, Term.substituteMapped, VariableSubstitution.cons] using (fillₛ matrix_negative .. h values)
 
 @[simp] theoremₛ bounded_instantiateTop (kind) (point n input output : Code) :
-    (bounded kind (.bvar .here) (n.weakenBound SetSort.set) (input.weakenBound SetSort.set)
+    (bounded kind bₘ[.here] (n.weakenBound SetSort.set) (input.weakenBound SetSort.set)
       (output.weakenBound SetSort.set)).instantiateTop point = bounded kind point n input output := by
   simp [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop]
 
 theoremₛ bounded_transport (kind n input output) {left right : Code}
-    (hEq : Derives intrinsic_zfc_theory [] (left ≐ₘ right))
-    (h : Derives intrinsic_zfc_theory [] (bounded kind left n input output)) :
-    Derives intrinsic_zfc_theory [] (bounded kind right n input output) := by
+    (hEq : ⊢ₘ[intrinsic_zfc_theory] (left ≐ₘ right))
+    (h : ⊢ₘ[intrinsic_zfc_theory] (bounded kind left n input output)) :
+    ⊢ₘ[intrinsic_zfc_theory] (bounded kind right n input output) := by
   have h := FirstOrder.Derives.eq_subst
-    (body := bounded kind (.bvar .here) (n.weakenBound SetSort.set)
+    (body := bounded kind bₘ[.here] (n.weakenBound SetSort.set)
       (input.weakenBound SetSort.set) (output.weakenBound SetSort.set)) hEq
     (by rw [bounded_instantiateTop]; exact h)
   rwa [bounded_instantiateTop] at h
 
 theoremₛ bounded_transport_negative (kind n input output) ..
     (hEq)
-    (h : Derives intrinsic_zfc_theory [] (¬ₘ bounded kind left n input output)) :
-    Derives intrinsic_zfc_theory [] (¬ₘ bounded kind right n input output) := by
+    (h : ⊢ₘ[intrinsic_zfc_theory] (¬ₘ bounded kind left n input output)) :
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ bounded kind right n input output) := by
   have h := FirstOrder.Derives.eq_subst
-    (body := ¬ₘ bounded kind (.bvar .here) (n.weakenBound SetSort.set)
+    (body := ¬ₘ bounded kind bₘ[.here] (n.weakenBound SetSort.set)
       (input.weakenBound SetSort.set) (output.weakenBound SetSort.set)) hEq
     (by rw [Formula.instantiateTop_neg, bounded_instantiateTop]; exact h)
   rwa [Formula.instantiateTop_neg, bounded_instantiateTop] at h
 
 theoremₛ branch_positive (kind n input output)
     (h : (SchemaClosure.run kind n input).map treeValue = some output) :
-    Derives intrinsic_zfc_theory [] (branch kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (branch kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   obtain ⟨closed, hRun, rfl⟩ := Option.map_eq_some_iff.mp h
-  obtain ⟨bodies, hBodies, rfl⟩ := inputs_of_run kind n input closed hRun
+  obtain ⟨bodies, hBodies, rfl⟩ := fillₛ inputs_of_run via []
   balance [bounded_transport, Metatheory.Derives.equality_symm, limit_evaluate, bounded_positive]
 
 theoremₛ branch_negative (kind) (n : Nat) (input : Tree) (output : Nat)
     (h : (SchemaClosure.run kind n input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ branch kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ branch kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   bounded_transport_negative kind _ _ _ (Metatheory.Derives.equality_symm (limit_evaluate _ _))
     (bounded_negative kind (limitValue n output) n input output h)
 
 theoremₛ positive (kind) (n : Nat) (input : Tree) (output : Nat)
     (h : (SchemaClosure.run kind n input).map treeValue = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(kind.tag)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(kind.tag)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   apply anyOf_intro (List.mem_map.mpr ⟨kind, by cases kind <;> simp [kinds] , rfl⟩)
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl, branch_positive]
 
 /-- 原始输入可为任意树，输出为任意自然数；七个对象见证均被消去。 -/
 theoremₛ negative (kind) (n : Nat) (input : Tree) (output : Nat)
     (h : (SchemaClosure.run kind n input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   apply anyOf_negative
   intro φ hφ
   obtain ⟨candidate, _, rfl⟩ := List.mem_map.mp hφ
@@ -218,13 +218,13 @@ theoremₛ negative (kind) (n : Nat) (input : Tree) (output : Nat)
   · have hSame : candidate = kind := by cases candidate <;> cases kind <;> simp_all [SchemaTemplate.Kind.tag]
     subst candidate
     exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_right hBoth)
-      (FirstOrder.Derives.context_weaken_cons (branch_negative kind n input output h))
+      (FirstOrder.Derives.context_weaken_cons (fillₛ branch_negative .. h))
   · exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hBoth)
       (FirstOrder.Derives.context_weaken_cons (intrinsic_zfc_certificate_core.numeral_ne hTag))
 
 theoremₛ unknown_tag_negative (tag : Nat) (n input output)
     (h0 : tag ≠ 0) (h1 : tag ≠ 1) (h2 : tag ≠ 2) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(tag)) n input output) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(tag)) n input output) := by
   apply anyOf_negative
   intro φ hφ
   obtain ⟨kind, _, rfl⟩ := List.mem_map.mp hφ

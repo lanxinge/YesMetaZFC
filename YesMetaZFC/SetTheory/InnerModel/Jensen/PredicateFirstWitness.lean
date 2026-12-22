@@ -44,8 +44,8 @@ theoremₛ Ra_packet_d.local_l (tv : M.TransitiveSet V) (wv : M.mem w V) (a : Ra
   obtain_dep ⟨q,_,v,_,tag,pair⟩ := a
   balance via [tag.mem_l, pair.mem_l]
 
-private theoremₛ ra_lead_window_l (tv : M.TransitiveSet V) (seg : Rw_end_d V R X L)
-    (cut : Ra_cut_d H V T) (wv : M.mem w V) :
+private theoremₛ ra_lead_window_l (tv) (seg : Rw_end_d V R X L)
+    (cut : Ra_cut_d H V T) (wv) :
     Ra_lead_d X H L w ↔ Ra_lead_d V T R w := by
   have same {v i} (vv : M.mem v V) : Ra_request_d X H i v ↔ Ra_request_d V T i v := by
     constructor
@@ -77,15 +77,15 @@ theoremₛ Ra_closed_d.lead_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   obtainₛ P,read := ⟪w ∈ X | Ra_lead_d(X,H,L,w)⟫
   refine ⟨P,⟨cl.1,?_⟩,read⟩
   intro D dx E cap
-  obtain_dep ⟨V,R,vx,rx,dv,tv,_,seg⟩ := ja_order_window_l Z oa lx og ord dx
+  obtain_dep ⟨V,R,vx,rx,dv,tv,_,seg⟩ := fillₛ ja_order_window_l via []
   obtain_dep ⟨T,cut⟩ := ra_cut_exists_l k H V
   have tx := cl.2 _ vx T cut
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_lead_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (w X H L) ⟪⌜ra_lead_m⌝ₚ(X, H, L, w)⟫
     delta0 := deltaₛ ra_lead_delta_l .. }
   let η : Env M 3 := ⟨Fin.cases V (Fin.cases T (fun _ => R)),fun _ => X⟩
   have sat w : φ.denote η w ↔ Ra_lead_d V T R w := readₛ ra_lead_sat_l Z.1 ..
-  obtain_dep ⟨Q,qx,hq⟩ := ja_separation_l Z oa lx dx φ η (Fin.cases vx (Fin.cases tx (fun _ => rx)))
+  obtain_dep ⟨Q,qx,hq⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ)
   have eq : E = Q := by
     refine Z.1.eq_of_same_members E Q fun w => (ra_cut_iff_l.mp cap w).trans (Iff.trans ?_ (hq w).symm)
     exact and_congr_right fun wd => (read w).trans ((and_iff_right (seg.1 _ (tv D dv w wd))).trans
@@ -93,8 +93,7 @@ theoremₛ Ra_closed_d.lead_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   exact eq.symm ▸ qx
 
 /-- 定义域保持不变。每次返回一份实际解，且原来单值的输入仍返回同一解。 -/
-theoremₛ Ra_closed_d.choose_witness_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (cl : Ra_closed_d H X) :
+theoremₛ Ra_closed_d.choose_witness_l (oa lx cl) :
     ∃ P G, M.MemberSubset P X ∧ Ra_closed_d P X ∧ Ra_witness_d X P G ∧ M.IsSetFunction I G ∧
       (∀ i y, Rd_entry_d i y G → ∃ w, M.mem w X ∧ M.mem w H ∧ Ra_packet_d X w i y) ∧
       ∀ i y w, M.mem w X → M.mem w H → Ra_packet_d X w i y → ∃ z, Rd_entry_d i z G := by
@@ -108,10 +107,10 @@ theoremₛ Ra_closed_d.choose_witness_l (oa : M.IsOrdinal α) (lx : Ja_value_d A
     constructor
     · rintro h
       obtain_dep ⟨_,w,wp,v,_,tag⟩ := (read q).mp h
-      exact ⟨w,((lead w).mp wp).1,wp,v,tag⟩
+      balance via []
     · rintro ⟨w,wx,wp,v,tag⟩
       obtain ⟨qx,vx⟩ := tag.mem_l M tr wx
-      exact (read q).mpr ⟨qx,w,wp,v,vx,tag⟩
+      balance via []
   let F := fun w i => Ra_request_d X H i w
   have chosen {i y} (iy : Rd_entry_d i y G) :
       ∃ w, Rw_fiber_min_d F X L w i ∧ Ra_packet_d X w i y := by
@@ -131,16 +130,16 @@ theoremₛ Ra_closed_d.choose_witness_l (oa : M.IsOrdinal α) (lx : Ja_value_d A
     obtain_dep ⟨w,first,pack⟩ := chosen iy
     obtain_dep ⟨v,second,other⟩ := chosen iz
     obtain rfl := rw_fiber_min_unique_l k wo first second
-    exact (pack.unique_l other).2
+    balance [pack.unique_l]
   · intro i y iy
     obtain_dep ⟨w,first,pack⟩ := chosen iy
-    exact ⟨w,first.1,first.2.1.1,pack⟩
+    balance [first.1, first.2.1.1]
   · intro i y w wx wh pack
     obtain ⟨ix,yx,_⟩ := pack.local_l tr wx
     let φ : Delta0BinarySchema 2 := {
-      code := closedₛ ra_request_m (.bound 2) (.bound 3) .newest (.bound 1)
+      code := closedₛ set! (i w X H) ⟪⌜ra_request_m⌝ₚ(X, H, i, w)⟫
       delta0 := deltaₛ ra_request_delta_l .. }
-    let η : Env M 2 := ⟨Fin.cases X (fun _ => H),fun _ => X⟩
+    let η := envₛ[X, H]
     have sat w i : φ.denote η w i ↔ Ra_request_d X H i w := readₛ ra_request_sat_l Z.1 ..
     obtain_dep ⟨u,ux,ok,min⟩ := rw_fiber_min_exists_l k φ η wo ⟨w,wx,(sat w i).mpr ⟨wh,y,yx,pack⟩⟩
     have req := (sat u i).mp ok
@@ -152,7 +151,7 @@ theoremₛ Ra_closed_d.choose_witness_l (oa : M.IsOrdinal α) (lx : Ja_value_d A
 theoremₛ Ra_power_cut_d.witness_bound_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν U) (ht : Ra_height_d ν U)
     (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
-    (s : Ra_power_cut_d A ν U κ α X) (cl : Ra_closed_d H X) :
+    (s : Ra_power_cut_d A ν U κ α X) (cl) :
     (∃ C, Ra_approach_d k κ ν U C) ∨
     ∃ b, M.mem b ν ∧ ∀ i y, M.mem i κ → M.mem y ν →
       (∃ w, M.mem w X ∧ M.mem w H ∧ Ra_packet_d X w i y) →
@@ -160,7 +159,7 @@ theoremₛ Ra_power_cut_d.witness_bound_l (hw : M.IsOmega ω) (lk : M.IsLimitOrd
   obtain_dep ⟨P,G,_,cp,proj,fn,actual,has⟩ := cl.choose_witness_l Z s.ordinal s.level
   by_cases un : Ra_unbounded_d κ ν G
   · obtain_dep ⟨B,chain,_⟩ := ja_witness_chain_l Z s.ordinal s.level cp proj fn un
-    exact .inl (s.approach_l Z lk lim chain hw lim.1 lu ht kn num)
+    exact .inl (fillₛ s.approach_l via [lim.1])
   refine .inr (Classical.byContradiction fun no => un ?_)
   intro a an
   obtain_dep ⟨b,bn,ab⟩ := lim.2.2 a an
@@ -168,7 +167,7 @@ theoremₛ Ra_power_cut_d.witness_bound_l (hw : M.IsOmega ω) (lk : M.IsLimitOrd
   intro out
   refine no ⟨b,bn,?_⟩
   rintro i y ik yn ⟨w,wx,wh,pack⟩ uniq
-  obtain_dep ⟨z,iz⟩ := has i y w wx wh pack
+  obtain_dep ⟨z,iz⟩ := fillₛ has via []
   obtain_dep ⟨v,vx,vh,pair⟩ := actual i z iz
   obtain rfl := uniq z v vx vh pair
   rcases lim.1.compare_eq_l Z.1 yn an with eq | lt | gt

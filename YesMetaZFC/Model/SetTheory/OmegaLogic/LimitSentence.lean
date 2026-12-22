@@ -27,14 +27,14 @@ private theoremₛ ol_line_keep_l {ω n F m G k r i j} {tag}
 private theoremₛ ol_line_exists_l (hZF : M.Models ZF) {ω m F i r}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω m F) (hi : M.mem i ω) (hr : M.mem r m) :
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 3 G m i r := by
-  obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 3 i r
+  obtainₛ c from sop_exists_l I (ZF.modelsKP hZF) 3 i r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inr ⟨i, r, hc, hi, hr⟩)))
   balance via []
 
 private theoremₛ ol_line_neg_l (hZF) ..
     (hω hF hr) :
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 2 G m r r := by
-  obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 2 r r
+  obtainₛ c from sop_exists_l I (ZF.modelsKP hZF) 2 r r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inl ⟨r, r, hc, hr, hr⟩)))
   balance via []
 
@@ -45,13 +45,13 @@ theoremₛ ol_limit_code_l (hZF) .. (hω) :
   have ne : i ≠ j := fun e => empty i (e.symm ▸ step.predecessor_mem)
   have hF : Sfm_d I ω i i := ⟨hi, Structure.IsSequenceOfLength.empty I empty,
     fun _ _ h => h.elim fun p hp => (empty p hp.2).elim⟩
-  obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 0 i j
+  obtainₛ c from sop_exists_l I (ZF.modelsKP hZF) 0 i j
   obtain_dep ⟨n₁, F₁, h₁, p₀⟩ := sfm_node_build_l I hZF hω hF (Or.inl ⟨i, j, hc, hi, hj⟩)
   obtain_dep ⟨n₂, F₂, h₂, p₁⟩ := ol_line_exists_l I hZF hω h₁.program hj h₁.root
   obtain_dep ⟨n₃, F₃, h₃, p₂⟩ := ol_line_neg_l I hZF hω h₂.program h₂.root
   obtain_dep ⟨n₄, F₄, h₄, p₃⟩ := ol_line_exists_l I hZF hω h₃.program hi h₃.root
   obtain_dep ⟨m, F, h₅, p₄⟩ := ol_line_neg_l I hZF hω h₄.program h₄.root
-  obtain_dep ⟨a, ha⟩ := I.total F n₄
+  obtainₛ a from I.total F n₄
   exact_pack ⟨a, m, F, i, n₁, n₂, n₃, n₄, i, j, ⟨ha, h₅.program, h₅.root⟩, hi, hj, ne,
     ol_line_keep_l I (((h₂.comp I h₃).comp I h₄).comp I h₅) ⟨c, p₀, hc⟩,
     by balance [ol_line_keep_l] ,
@@ -81,7 +81,7 @@ private theoremₛ ol_limit_code_read_l (hZF) {ω X c R E a}
       (Satisfies_d I ω c a f ↔ ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.mem x y) := by
   obtain_dep ⟨m, F, r₀, r₁, r₂, r₃, r₄, i, j, code, hi, hj, ne,
     ⟨c₀, p₀, h₀⟩, ⟨c₁, p₁, h₁⟩, ⟨c₂, p₂, h₂⟩, ⟨c₃, p₃, h₃⟩, ⟨c₄, p₄, h₄⟩⟩ := code
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F code.2.1.2.1.1
+  obtainₛ H from seval_exists_l I hZF X R E F code.2.1.2.1.1
   have neg {p c r f} (hp : M.PairMember I p c F) (tag : Sop_d I 2 c r r) (hf : M.mem f E) :
       Ssat_d I X R E F m p f ↔ ¬ Ssat_d I X R E F m r f :=
     (ssat_nor_l I hZF code.2.1 hH hp tag hf).trans (not_congr ⟨fun h => h.elim id id, Or.inl⟩)
@@ -95,10 +95,10 @@ private theoremₛ ol_limit_code_read_l (hZF) {ω X c R E a}
         ((hX.2 x y).trans (by simp only [hx, hy, true_and]))
     constructor
     · rintro ⟨y, g, hy, up, h⟩
-      exact ⟨y, hy, (read hy up).mp h⟩
+      balance via []
     · rintro ⟨y, hy, h⟩
       obtain_dep ⟨g, up, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hj hy
-      exact ⟨y, g, hy, up, (read hy up).mpr h⟩
+      balance via []
   refine ⟨⟨m, F, r₄, code⟩, fun f hf => ?_⟩
   rw [satisfies_decode_l I hZF.1 hX.1 code hE, neg p₄ h₄ hf, ssat_exists_l I hZF code.2.1 hH p₃ h₃ hf]
   have read {x g} (hx : M.mem x X) (up : Senv_update_d I f i x g) :
@@ -118,7 +118,7 @@ theoremₛ ol_limit_sentence_l (hZF) {ω α} (hω)
   have at_rank {X c R E} (hX : Smem_d I c X R) (hV : V_d I α X) (hE : M.IsFunctionSpace I E ω X) :
       Ol_sentence_d I ω α a ↔ ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.mem x y := by
     obtain_dep ⟨form, each⟩ := ol_limit_code_read_l I hZF hX hE code
-    obtain_dep ⟨x, hx⟩ := hX.1.2.1
+    obtainₛ x from hX.1.2.1
     obtainₛ f, hf, _ := ⟪ω ↦ x⟫ using I via hx
     exact (ol_sentence_codes_l I hZF hω hV hX hE).trans
       ⟨fun h => (each f ((hE f).mpr hf)).mp (h.2 f ((hE f).mpr hf)),
@@ -130,9 +130,9 @@ theoremₛ ol_limit_sentence_l (hZF) {ω α} (hω)
     obtain_dep ⟨E, hE, _⟩ := senv_space_l I hZF ω hX.1.2.1
     have ord := v_ordinal_l I hV
     rcases ord.classify hZF.1 with empty | ⟨β, ob, suc⟩ | lim
-    · obtain_dep ⟨x, hx⟩ := hX.1.2.1
+    · obtainₛ x from hX.1.2.1
       exact (v_empty_l I empty hV x hx).elim
-    · obtain_dep ⟨Y, hY⟩ := ZF.v_exists_l I hZF ob
+    · obtainₛ Y from ZF.v_exists_l I hZF ob
       obtain_dep ⟨y, hy, yy⟩ := (at_rank hX hV hE).mp h Y (ZF.v_mem_l I hZF hY hV suc.predecessor_mem)
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) Y ((ZF.v_successor_l I hZF hY hV suc y).mp hy Y yy)).elim
     · exact lim

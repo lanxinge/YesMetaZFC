@@ -39,11 +39,11 @@ theoremₛ rc_representatives_l {ω c Y S D t U o G p C T v}
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I,
       Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, rc_graph_sat_l I hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨a, ha, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
-    obtain_dep ⟨B, hB, hiB⟩ := hv.2.2 i hi
+    chaseₛ [hv] at i as ⟨B, hB, hiB⟩
     obtain_dep ⟨g, gp⟩ := (model.map.range B).mp hB
-    have hg := model.map.projection.input_mem_of_pairMember gp
+    chaseₛ [model.map.projection] as hg : M.mem g G
     obtain_dep ⟨fg, Q, f, ff, decode⟩ := (hG g).mp hg
-    exact ⟨f.val, f.property, (read i f.val).mpr ⟨(rf_fun_native_l I source.2.1 en d f).mpr ⟨Q, ff⟩,
+    exact ⟨f.val, f.property, (read i f.val).mpr ⟨(fillₛ rf_fun_native_l .. en d f).mpr ⟨Q, ff⟩,
       g, hg, B, by balance [Iff.mpr, rc_graph_native_l, source.2.1] , gp, hiB⟩⟩)
   refine ⟨a, ha, fun i hi => ?_⟩
   chaseₛ
@@ -55,17 +55,16 @@ theoremₛ rc_pull_assignment_l {ω c X R c' Y S q a}
     (fp : Fn0_d e d p) (ha : M.IsSetFunctionFromTo I a ω Y) (repr : Pe_repr_d I ω d.val Y S a) :
     ∃ b, M.IsSetFunctionFromTo I b ω Y ∧ ∀ i f g, M.mem i ω → Rd_entry_d i f a → Rd_entry_d i g b →
       Rf_pull_d hZF Y S e.val p.val f g := by
-  let ρ : Env M 5 := ⟨Fin.cases Y (Fin.cases S (Fin.cases e.val (Fin.cases p.val (fun _ => a)))), fun _ => Y⟩
+  let ρ := envₛ[Y, S, e.val, p.val, a]
   let φ : BinarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
-      (rf_pull_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 1))) }
+    code := closedₛ set! (g x Y S d t R) ⟪∃ r ∈ Y, ⌜rd_entry0_m⌝ₚ(x, r, R) ∧ ⌜rf_pull_m⌝ₚ(Y, S, d, t, r, g)⟫ }
   have read i g : φ.denote ρ i g ↔ ∃ f, M.mem f Y ∧ Rd_entry_d i f a ∧ Rf_pull_d hZF Y S e.val p.val f g := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rf_pull_sat_l hZF]; rfl
   obtain_dep ⟨b, hb, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
-    obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
-    obtain_dep ⟨g, hg⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp (repr i f hi hif)
-    exact ⟨g, hg.1.mem_l I, (read i g).mpr ⟨f, hf, hif, hg⟩⟩)
+    chaseₛ [ha] at i as ⟨f, hf, hif⟩
+    obtainₛ g from rf_pull_exists_l hZF hω hm theory model hq ext e d p fp (repr i f hi hif)
+    balance [hg.1.mem_l])
   refine ⟨b, hb, fun i f g _ hif hig => ?_⟩
   chaseₛ
 
@@ -88,10 +87,10 @@ theoremₛ Rc_graph_d.pull_l {Y S D E u v t p d f g f' g'}
     (fg : Fn0_d D Y g) (pull : Rf_pull_d hZF Y S d p f f') (comp : Cp0_d E D Y t g g') :
     Rc_graph_d I Y S v f' g' := by
   intro s x z hsx
-  obtain_dep ⟨r, _, hsr⟩ := ft.2.1 s (fv.bound_l hsx).1
-  obtain_dep ⟨y, _, hry⟩ := fu.2.1 r (ft.bound_l hsr).2
+  chaseₛ [ft] at s as ⟨r, _, hsr⟩
+  chaseₛ [fu] at r as ⟨y, _, hry⟩
   by_cases hz : M.mem z Y
-  · exact (comp.value_l ft fg hsr).trans ((h r y z hry).trans (pull.2 x y z hz (comm s r x y hsr hsx hry)).symm)
+  · exact (comp.value_l ft fg hsr).trans ((h r y z hry).trans (pull.2 x y z hz (fillₛ comm via [])).symm)
   · exact iff_of_false (fun h => hz (comp.1.bound_l h).2) (fun h => hz (h.bounds_l I).2.1)
 
 theoremₛ rc_pullback_family_l {ω c X R c' Y S q D E u v t F G}
@@ -117,16 +116,16 @@ theoremₛ rc_pullback_family_l {ω c X R c' Y S q D E u v t F G}
   case total =>
     intro f hf
     obtain_dep ⟨ff, B, a, fa, decode⟩ := (hF f).mp hf
-    have af := (rf_fun_native_l I model.2.1 en d a).mpr ⟨B, fa⟩
-    have ga := (rc_graph_native_l I model.2.1 en fu ff a).mpr decode
-    obtain_dep ⟨b, pull⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp af
+    have af := (fillₛ rf_fun_native_l .. en d a).mpr ⟨B, fa⟩
+    have ga := (fillₛ rc_graph_native_l .. en fu ff a).mpr decode
+    obtain_dep ⟨b, pull⟩ := fillₛ rf_pull_exists_l via []
     obtain_dep ⟨g, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft ff
     let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, pull.1.mem_l I⟩
-    obtain_dep ⟨C, fb⟩ := (rf_fun_native_l I model.2.1 en e b').mp pull.1
-    have gb := ga.pull_l hZF fu fv ft comm ff pull comp
+    obtain_dep ⟨C, fb⟩ := (fillₛ rf_fun_native_l .. en e b').mp pull.1
+    haveₛ gb := ga.pull_l via []
     exact ⟨g, ⟨(hG g).mpr ⟨comp.1, C, b', fb,
-      (rc_graph_native_l I model.2.1 en fv comp.1 b').mp gb⟩, comp⟩⟩
-  exact ⟨K, fn, spec⟩
+      (fillₛ rc_graph_native_l .. en fv comp.1 b').mp gb⟩, comp⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -167,7 +166,7 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
       (∀ f g, Rd_entry_d f g K ↔ M.mem f G₀ ∧ M.mem g G₁ ∧ Cp0_d E D Y t f g) ∧
       Smap_d I ω o₀ o₁ C₀ C₁ j ∧ Rp_lift_d I K p₀ p₁ j := by
   have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
-  have current := theory.map_l I hZF hω hm source hq
+  haveₛ current := theory.map_l via [hZF]
   obtain_dep ⟨K, hK, liftK⟩ := rc_pullback_family_l hZF hω ex hm theory source hq d e p fp fu fv ht.1 comm hG₀ hG₁
   have kernel f g f' g' (hf : Rd_entry_d f f' K) (hg : Rd_entry_d g g' K) :
       Rp_eq_d Y U f g ↔ Rp_eq_d Y V f' g' := by
@@ -185,39 +184,39 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
       apply (pull s).trans
       refine ⟨fun ⟨hs, r, hr, hsr⟩ => ?_, fun ⟨hs, x, hx, hsx, hsy⟩ => ?_⟩
       · obtain_dep ⟨_, x, hx, hrx, hry⟩ := (trace r).mp hr
-        exact ⟨hs, x, hx, (cf.value_l ht.1 ff hsr).mpr hrx, (cg.value_l ht.1 fg hsr).mpr hry⟩
-      · obtain_dep ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
-        exact ⟨hs, r, (trace r).mpr ⟨hr, x, hx, (cf.value_l ht.1 ff hsr).mp hsx, (cg.value_l ht.1 fg hsr).mp hsy⟩, hsr⟩
+        balance [cf.value_l, ht.1, cg.value_l]
+      · chaseₛ [ht.1] at s as ⟨r, hr, hsr⟩
+        balance [cf.value_l, ht.1, cg.value_l]
     exact (rp_eq_member_l hU hA trace).symm.trans (measure.symm.trans (rp_eq_member_l hV hB trace'))
   obtain_dep ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU.base hV.base model₀.map model₁.map hK kernel
-  obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtainₛ L, hL := ⟪ω ⟶ Y⟫ using I
+  obtainₛ Z from scode_exists_l I hZF hω
+  letₛ L := ⟪ω ⟶ Y⟫ using I
   refine_pack ⟨K, j, hK, liftK, ⟨hj, Z, hZ, fun z w₀ w₁ hz hw₀ hw₁ hw => ?_⟩, lift⟩
-  obtain_dep ⟨a, ha, eval₀⟩ := rc_representatives_l hZFC source ext d fu hG₀ model₀ hw₀
+  obtain_dep ⟨a, ha, eval₀⟩ := fillₛ rc_representatives_l via [fu]
   have repr := eval₀.repr_l I ha.1
-  obtain_dep ⟨b, hb, pull⟩ := rc_pull_assignment_l hZFC hω hm theory source hq ext d e p fp ha repr
+  obtain_dep ⟨b, hb, pull⟩ := fillₛ rc_pull_assignment_l via []
   have eval₁ : Rc_eval_d I ω e.val Y S v p₁ b w₁ := by
     intro i hi
     obtain_dep ⟨F, g, B, hiF, ff, graph, gp, hiB⟩ := eval₀ i hi
-    obtain_dep ⟨H, _, hiH⟩ := hb.2.2 i hi
-    obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g (model₀.map.projection.input_mem_of_pairMember gp)
-    obtain_dep ⟨C, _, gp'⟩ := model₁.map.projection.2.2 g' hg'
+    chaseₛ [hb] at i as ⟨H, _, hiH⟩
+    chaseₛ [hK, (model₀.map.projection.input_mem_of_pairMember gp)] at g as ⟨g', hg', hgg⟩
+    chaseₛ [model₁.map.projection] at g' as ⟨C, _, gp'⟩
     have code := pull i F H hi hiF hiH
     exact_pack ⟨H, g', C, hiH, code.1,
       graph.pull_l hZF fu fv ht.1 comm (model₀.map.functions g (hK.input_mem_of_pairMember hgg))
         code ((liftK g g').mp hgg).2.2, gp', by balance [hw, lift]⟩
   have point s r x y (hsr : Rd_entry_d s r t) (hsx : Rd_entry_d s x v) (hry : Rd_entry_d r y u) f :
       Pe_assign_d I ω d.val Y S a f y ↔ Pe_assign_d I ω e.val Y S b f x := by
-    have xy := comm s r x y hsr hsx hry
+    haveₛ xy := comm via []
     constructor
     · intro h i hi
       obtain_dep ⟨F, z, hiF, _, val, hiz⟩ := h i hi
-      obtain_dep ⟨G, _, hiG⟩ := hb.2.2 i hi
+      chaseₛ [hb] at i as ⟨G, _, hiG⟩
       have code := pull i F G hi hiF hiG
-      exact_pack ⟨G, z, hiG, code.1, (code.2 x y z (val.bounds_l I).2.1 xy).mpr val, hiz⟩
+      balance [code.1, code.2, val.bounds_l]
     · intro h i hi
       obtain_dep ⟨G, z, hiG, _, val, hiz⟩ := h i hi
-      obtain_dep ⟨F, _, hiF⟩ := ha.2.2 i hi
+      chaseₛ [ha] at i as ⟨F, _, hiF⟩
       exact_pack ⟨F, z, hiF, repr i F hi hiF,
         ((pull i F G hi hiF hiG).2 x y z (val.bounds_l I).2.1 xy).mp val, hiz⟩
   obtain_dep ⟨n, F, r, code⟩ := (hZ z).mp hz
@@ -226,13 +225,13 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
   have trace' s x (hsx : Rd_entry_d s x v) : M.mem s B ↔
       ∃ f, M.mem f L ∧ Pe_assign_d I ω e.val Y S b f x ∧ Satisfies_d I ω c' z f := by
     have hs := (fv.bound_l hsx).1
-    obtain_dep ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
-    obtain_dep ⟨y, _, hry⟩ := fu.2.1 r hr
+    chaseₛ [ht.1] at s as ⟨r, hr, hsr⟩
+    chaseₛ [fu] at r as ⟨y, _, hry⟩
     apply (preimage s).trans
     refine ⟨fun ⟨_, r', hr', hsr'⟩ => ?_, fun ⟨f, hf, val, truth⟩ => ?_⟩
     · have eq := (fn0_function_l (ZF.modelsKP hZF) ht.1).1.2 s r' r hsr' hsr
-      chaseₛ
-    · exact ⟨hs, r, (trace r y hry).mpr ⟨f, hf, by balance [Iff.mpr, point] , truth⟩, hsr⟩
+      balance via []
+    · balance [Iff.mpr]
   have truth {D P U A t : M.Domain} (hU : Rel_ultra_d D P U) (hA : M.mem A P) (ft : Fn0_d D Y t)
       (φ : M.Domain → Prop) (read : ∀ s x, Rd_entry_d s x t → (M.mem s A ↔ φ x)) :
       M.mem A U ↔ ∃ B, M.mem B U ∧ ∀ s x, M.mem s B → Rd_entry_d s x t → φ x := by
@@ -242,6 +241,6 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
     balance [Iff.mpr, read, holds] via [ft.2.1 s (hU.base.bounds B hB s hs)]
   have los₀ := rc_satisfies_l hZF hω source ext current d uniform₀ fu du hP hU hG₀ model₀ hL hZ ((hL a).mpr ha) hw₀ eval₀ hz
   have los₁ := rc_satisfies_l hZF hω source ext current e uniform₁ fv dv hQ hV hG₁ model₁ hL hZ ((hL b).mpr hb) hw₁ eval₁ hz
-  exact los₀.trans ((truth hU hA fu _ trace).symm.trans (measure.symm.trans ((truth hV hB fv _ trace').trans los₁.symm)))
+  exact los₀.trans ((truth hU hA fu _ trace).symm.trans (measure.symm.trans ((fillₛ truth via [fv]).trans los₁.symm)))
 
 end YesMetaZFC.SetTheory.Internal

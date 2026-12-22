@@ -17,7 +17,7 @@ set_predicate Rj_measure_d / rj_measure_m (d U R x) in M using e :=
   ⟪∃ A ∈ U, ∀ i, i ∈ A ↔ i ∈ d ∧ rd_entry0_sat_l(x,i,R)⟫
 
 def Rj_quantified_d (W d U G : M.Domain) : Prop :=
-  ∀ R, M.mem R G → Rj_rel_d W (fun r => M.mem r G) (fun x _ => Rj_measure_d d U R x)
+  ∀ R, M.mem R G → Good (fun x _ => Rj_measure_d d U R x)
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -35,14 +35,14 @@ theoremₛ Rj_chart_m.read_old_l (h : Rj_chart_m W (fun r => M.mem r G) D) :
     exact eq ▸ hit
   · intro hit
     obtain_dep ⟨b,bw,bi⟩ := h.onto i (h.sub i iw)
-    exact ⟨b,bw,bi.symm ▸ hit,bi⟩
+    balance via []
 
 include Z od in
 theoremₛ Rj_algebra_d.low_l : Good (fun i _ => M.mem i d) := by
   by_cases inside : M.mem d W
-  · exact alg.membership_l.post_l alg (alg.const_l Z inside)
+  · balance [alg.membership_l.post_l, alg.const_l]
   have ord := alg.bounded alg.index (φ := KP.ord0_m (.bound 1)) (KP.ord0_delta_l ..)
-    (by simp -implicitDefEqProofs) (fun _ i _ => M.IsOrdinal i) (fun _ => KP.ord0_sat_l k ..)
+    (by closedₛ) (fun _ i _ => M.IsOrdinal i) (fun _ => KP.ord0_sat_l k ..)
   refine ord.congr_l fun i iw _ _ => ⟨fun oi => ?_,od.mem⟩
   rcases KP.ordinal_trichotomy_l k oi od with rfl | lt | gt
   · exact (inside iw).elim
@@ -52,7 +52,7 @@ theoremₛ Rj_algebra_d.low_l : Good (fun i _ => M.mem i d) := by
 include Z od dw bd q
 
 /-- 对新名字也成立的测度判定，不要求其值已经是原层的元素。 -/
-theoremₛ Rj_chart_m.measure_l (h : Rj_chart_m W (fun r => M.mem r G) D) :
+theoremₛ Rj_chart_m.measure_l (h) :
     Good (fun a _ => M.mem (h.π a) U) := by
   have low := h.old.comp_l alg (alg.low_l Z od)
   have sub : Good (fun a _ => M.MemberSubset (h.π a) d) := by
@@ -62,9 +62,9 @@ theoremₛ Rj_chart_m.measure_l (h : Rj_chart_m W (fun r => M.mem r G) D) :
     · intro all i ia
       obtain_dep ⟨b,bw,rfl⟩ := h.onto i (h.tr _ (h.into_l aw) i ia)
       obtain_dep ⟨_,_,eq,small⟩ := all b bw ia
-      exact eq.symm ▸ small
+      balance [eq.symm]
     · intro small b _ ba
-      exact ⟨_,dw _ (small _ ba),rfl,small _ ba⟩
+      balance via []
   obtain_dep ⟨R,rg,read⟩ := h.read_old_l alg
   refine (sub.and_l alg (q R rg)).congr_l ?_
   intro a aw _ _

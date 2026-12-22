@@ -63,7 +63,7 @@ theoremₛ cl_limit_archive_history_l
   have wy : (w 12).val = y := g.1.2 _ _ _ (img 12) vy
   have ωδ := (smem_member_l I work.model.1 work.model.2 (⟨ω,ωW⟩ : L.Domain) ⟨δ,work.kappa_mem⟩).mp
     (cl_omega_below_hartogs_l work.kp nw height)
-  obtain_dep ⟨ω',_,wo⟩ := g.2.2 ω ωW
+  chaseₛ [g] at ω as ⟨ω',_,wo⟩
   have ow : Rd_entry_d ω o.val f :=
     ((crit.bijection_l K).1.2 ω' o.val ω (ordNames ω ω' ωδ wo) oe) ▸ wo
   obtain_dep ⟨z₀,empty,z₀ω⟩ := hw.1.1
@@ -73,7 +73,7 @@ theoremₛ cl_limit_archive_history_l
   have start : N.mem (w 6) (w 10) :=
     (map.relation_l I Z hw work.model.1 dst (img 6) (img 10)).mp
       ((work.model.2 (v 6) (v 10)).mpr ⟨own 6,own 10,vz.symm ▸ vδ.symm ▸ zd⟩)
-  have zE := ordNames z (w 6).val zd (vz ▸ img 6)
+  haveₛ zE := ordNames .. zd (vz ▸ img 6)
   let ρ₁ : Env L 1 := ⟨fun _ => u 10,fun _ => u 10⟩
   let η₁ : Env N 1 := ⟨fun _ => w 10,fun _ => w 10⟩
   have uδ : u 10 = (⟨δ,work.kappa_mem⟩ : L.Domain) := Subtype.ext vδ
@@ -90,8 +90,8 @@ theoremₛ cl_limit_archive_history_l
     (below x).trans (and_congr_right fun _ => wm.symm ▸ Iff.rfl)
   obtain_dep ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)
     (fun x => ⟨fun h => (cb x.val).mpr ⟨x.property,h⟩,fun h => ((cb x.val).mp h).2⟩)
-  obtain_dep ⟨_,βe,_,blim,_,_⟩ := scope.length_read_l Z kp check rlim initial crit cb
-  obtain_dep ⟨_,keepCrit⟩ := cl_collapse_section_l Z dst.2.1 scope.initial scope.iso initial crit (w 10) scope.height_mem cb
+  obtain_dep ⟨_,βe,_,blim,_,_⟩ := fillₛ scope.length_read_l via []
+  obtain_dep ⟨_,keepCrit⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
   have rootCoords : v 7 = root.k.val ∧ v 8 = root.J.val ∧ v 9 = root.c ∧ v 16 = root.a.val := by
     obtain_dep ⟨_,_,_,_,_,A,S,code,chart,ht⟩ := cert
     have eq := rt_tuple_inj_l code root.code
@@ -102,8 +102,8 @@ theoremₛ cl_limit_archive_history_l
   obtain_dep ⟨κr,Jr,cr,ar⟩ := rootCoords
   have cW : M.mem root.c W := cr ▸ own 9
   obtain_dep ⟨aW,rW⟩ := root.src.1.1.mem_l M work.transitive cW
-  obtain_dep ⟨A,aX,aA⟩ := g.2.2 root.D aW
-  obtain_dep ⟨R',rX,rR⟩ := g.2.2 root.R rW
+  chaseₛ [g] at root.D as ⟨A,aX,aA⟩
+  chaseₛ [g] at root.R as ⟨R',rX,rR⟩
   let A' : N.Domain := ⟨A,aX⟩
   let R₀ : N.Domain := ⟨R',rX⟩
   let ρ₃ : Env L 3 := ⟨fun i => [u 9,⟨root.D,aW⟩,⟨root.R,rW⟩].get i,fun _ => u 9⟩
@@ -114,7 +114,7 @@ theoremₛ cl_limit_archive_history_l
       Co_member0_d (v 9) root.D root.R := co_member0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)
   have chart' : Co_member0_d (w 9) A' R₀ := (co_member0_sat_l kp.1 η₃ ..).mp
     ((smap_source_l I Z hw work.model.1 dst map ψ (co_member0_m_freeClosed _ _ _ rfl rfl rfl)
-      ρ₃ η₃ (Fin.cases (img 9) (Fin.cases aA (Fin.cases rR (fun i => i.elim0))))).mp
+      ρ₃ η₃ (by rowₛ [img 9])).mp
       ((smem_delta_image_l I work.model work.transitive (co_member0_delta_l ..) ρ₃).mpr
         (chartRead.mpr srcChart)))
   obtain_dep ⟨g₀,gW,ig⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
@@ -122,8 +122,8 @@ theoremₛ cl_limit_archive_history_l
     aA ow root.transitive gW ig initial crit oe
     (fun n x hn nx => ordNames n x (work.limit.1.transitive ω ωδ n hn) nx)
   have first : Rd_entry_d (w 6) (w 9) (w 3) := check.2.2.1
-  have aD := (scope.chart (w 6) (w 9) A' R₀ start first chart').2.1
-  obtain ⟨aσ,keep⟩ := cl_collapse_section_l Z dst.2.1 scope.initial scope.iso ic rootIso A' aD cut
+  have aD := (fillₛ scope.chart via [chart']).2.1
+  obtain ⟨aσ,keep⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, aD]
   obtain_dep ⟨d₀,Y₀,S₀,dσ,aσ',_,_,sm,_⟩ := scope.chart_read_l Z kp start first chart'
   have eq := (fn0_function_l K scope.iso.function).1.2 A'.val Y₀ root.D aσ' aσ
   have dc := (smem_unique_l I Z.1 (eq ▸ sm) root.src).1
@@ -137,7 +137,7 @@ theoremₛ cl_limit_archive_history_l
       Rd_entry_d (v 7) (v 10) (v 14) := rd_entry0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)
   have stepHeight : Rd_entry_d (w 7) (w 10) (w 14) := (rd_entry0_sat_l kp.1 η₄ ..).mp
     ((smap_source_l I Z hw work.model.1 dst map χ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-      ρ₄ η₄ (Fin.cases (img 7) (Fin.cases (img 10) (Fin.cases (img 14) (fun i => i.elim0))))).mp
+      ρ₄ η₄ (by rowₛ [img 7, img 10, img 14])).mp
       ((smem_delta_image_l I work.model work.transitive (rd_entry0_delta_l ..) ρ₄).mpr
         (readHeight.mpr (vδ.symm ▸ (show Rd_entry_d (v 7) δ (v 14) from cert.2.2.2.2.1)))))
   obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw

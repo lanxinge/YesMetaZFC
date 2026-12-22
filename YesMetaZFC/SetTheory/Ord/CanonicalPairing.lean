@@ -29,11 +29,11 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- 两个序数中的较大者，相等时固定选择左侧。 -/
-noncomputable def isOrdinalMaximum {depth : Nat} (left right maximum : Term depth) : Formula 1 depth :=
+noncomputable defₛ isOrdinalMaximum {depth} (left right maximum : Term depth) : Formula 1 depth :=
   .disj (.conj (extensionalEq maximum left) (.disj (extensionalEq right left) (.mem right left))) (.conj (extensionalEq maximum right) (.mem left right))
 derive_free_closed isOrdinalMaximum
 /-- 文献中的序数对典范次序。 -/
-noncomputable def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) {depth : Nat} (first second : Term depth) : Formula 1 depth :=
+noncomputable defₛ canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) {depth} (first second : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code first.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4)) <|
     .conj (𝒞.code second.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 2)) <|
@@ -45,24 +45,24 @@ derive_free_closed canonicalOrdinalPairLess
 end Formula
 namespace BinarySchema
 /-- 无参数的序数对典范次序 schema。 -/
-noncomputable def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable defₛ canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ Formula.canonicalOrdinalPairLess 𝒞 (.bound 1) (.bound 0)
 /-- 从有序对编码取第一坐标。 -/
-noncomputable def orderedPairFirst (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable defₛ orderedPairFirst (𝒞) : BinarySchema 0 where
   code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 1) (.bound 0)
 /-- 从有序对编码取第二坐标。 -/
-noncomputable def orderedPairSecond (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable defₛ orderedPairSecond (𝒞) : BinarySchema 0 where
   code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 0) (.bound 1)
 /-- 从有序数坐标编码取规范最大坐标。 -/
-noncomputable def ordinalPairMaximum (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable defₛ ordinalPairMaximum (𝒞) : BinarySchema 0 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 3) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 2))
 end BinarySchema
 namespace UnarySchema
 /-- 候选有序对的规范最大坐标等于给定参数。 -/
-noncomputable def hasOrdinalPairMaximum (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable defₛ hasOrdinalPairMaximum (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 3))
 /-- 候选有序对的第一坐标等于给定参数。 -/
-noncomputable def hasOrderedPairFirst (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable defₛ hasOrderedPairFirst (𝒞) : UnarySchema 1 where
   code := closedₛ .existsE <| 𝒞.code (.bound 1) (.bound 2) (.bound 0)
 end UnarySchema
 namespace Formula
@@ -211,7 +211,7 @@ theoremₛ exists_canonicalOrdinalPairRelation
                 ℳ.CanonicalOrdinalPairLess 𝕀 first second := by
   have read := Definitional.Project.Formula.denote_canonicalOrdinalPairLess_iff 𝕀 hZF.1 (env0 ℳ)
   letₛ R := ⟪x, y ∈ carrier | read(x, y)⟫ using 𝕀 with rel, edge
-  exact ⟨R, rel, edge⟩
+  balance via []
 end ZF
 namespace Structure
 /-- 一个关系集合在给定序数方块上精确实现典范序数对次序。 -/
@@ -247,7 +247,7 @@ private theoremₛ pairMember_iff
       fm, sm, hFirstCode, hSecondCode, hfm, hsm, hlt⟩⟩
   obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hFirstCode hfc'
   obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hSecondCode hsc'
-  exact ⟨fm, sm, hfm, hsm, hlt⟩
+  balance via []
 /-- 典范序数对关系在序数方块上是严格线序。 -/
 theoremₛ isSetCodedLinearOrder
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
@@ -258,10 +258,10 @@ theoremₛ isSetCodedLinearOrder
   have coord {p} (hp : ℳ.mem p carrier) : ∃ l, ℳ.mem l α ∧ ∃ r, ℳ.mem r α ∧ 𝕀.Codes p l r := (hOrder.1 p).mp hp
   refine ⟨hOrder.2.1.1, ⟨⟨fun p hp hSelf => ?_, fun a ha b hb c hc hab hbc => ?_⟩, fun a ha b hb => ?_⟩⟩
   · obtain_dep ⟨l, hl, r, hr, hC⟩ := coord hp
-    obtain_dep ⟨m₁, m₂, hm₁, hm₂, hlt⟩ := (pairMember_iff hOrder hC hC hp hp).mp hSelf
+    obtain_dep ⟨m₁, m₂, hm₁, hm₂, hlt⟩ := (fillₛ pairMember_iff via []).mp hSelf
     obtain_dep rfl := hm₁.eq hα hl hr hm₂
     rcases hlt with h | ⟨_, h | ⟨_, h⟩⟩
-    · exact hα.wellOrder.linear.irrefl m₁ (hm₁.mem hl hr) h
+    · balance [hα.wellOrder.linear.irrefl, hm₁.mem]
     · exact hα.wellOrder.linear.irrefl l hl h
     · exact hα.wellOrder.linear.irrefl r hr h
   · obtain_dep ⟨al, hal, ar, har, haC⟩ := coord ha
@@ -280,15 +280,15 @@ theoremₛ isSetCodedLinearOrder
       · refine .inr ⟨rfl, ?_⟩
         rcases h₁ with h₁ | ⟨rfl, h₁⟩
         · rcases h₂ with h₂ | ⟨rfl, _⟩
-          · exact .inl (hα.wellOrder.linear.trans al hal bl hbl cl hcl h₁ h₂)
+          · exact .inl (fillₛ hα.wellOrder.linear.trans via [])
           · exact .inl h₁
         · rcases h₂ with h₂ | ⟨rfl, h₂⟩
           · exact .inl h₂
-          · exact .inr ⟨rfl, hα.wellOrder.linear.trans ar har br hbr cr hcr h₁ h₂⟩
+          · exact .inr ⟨rfl, (fillₛ hα.wellOrder.linear.trans via [])⟩
   · obtain_dep ⟨al, hal, ar, har, haC⟩ := coord ha
     obtain_dep ⟨bl, hbl, br, hbr, hbC⟩ := coord hb
-    obtain_dep ⟨am, ham⟩ := Structure.IsOrdinalMaximum.exists_of_mem hExt hα hal har
-    obtain_dep ⟨bm, hbm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hExt hα hbl hbr
+    obtainₛ am from Structure.IsOrdinalMaximum.exists_of_mem hExt hα hal har
+    obtainₛ bm from Structure.IsOrdinalMaximum.exists_of_mem hExt hα hbl hbr
     let mkLt {x y xm ym} (hx : ℳ.mem x carrier) (hy : ℳ.mem y carrier)
         {xl xr yl yr} (hxC : 𝕀.Codes x xl xr) (hyC : 𝕀.Codes y yl yr)
         (hxm : ℳ.IsOrdinalMaximum xl xr xm) (hym : ℳ.IsOrdinalMaximum yl yr ym)
@@ -307,10 +307,10 @@ theoremₛ isSetCodedLinearOrder
     · exact .inr (.inr (mkLt hb ha hbC haC hbm ham (.inl hm₂)))
 /-- 从给定非空载体经零元二元函数模式映射到序数后，存在取最小像值的原像。 -/
 private theoremₛ least_image_of_binarySchema
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {α} (hα)
     (schema : Definitional.Project.BinarySchema 0)
-    {S : ℳ.Domain} (hNonempty : ∃ p, ℳ.mem p S)
+    {S} (hNonempty : ∃ p, ℳ.mem p S)
     (hTotal : ∀ p, ℳ.mem p S → ∃ y, ℳ.mem y α ∧ schema.denote (env0 ℳ) p y)
     (hUnique : ∀ p, ℳ.mem p S → ∀ y₁ y₂,
       schema.denote (env0 ℳ) p y₁ → schema.denote (env0 ℳ) p y₂ → y₁ = y₂) :
@@ -322,8 +322,8 @@ private theoremₛ least_image_of_binarySchema
   have hSub : ℳ.MemberSubset imgs α := fun y hy => by
     obtain_dep ⟨p, hp, hpy⟩ := (hImgs y).mp hy
     obtain_dep ⟨y', hy', hpy'⟩ := hTotal p hp
-    exact hUnique p hp y y' hpy hpy' ▸ hy'
-  obtain_dep ⟨p₀, hp₀⟩ := hNonempty
+    balance [hUnique]
+  obtainₛ p₀ from hNonempty
   obtain_dep ⟨y₀, _, hy₀⟩ := hTotal p₀ hp₀
   obtain_dep ⟨least, hLeastMem, hLeast⟩ := hα.least_eq_l hZF.1 hSub ⟨y₀, (hImgs y₀).mpr ⟨p₀, hp₀, hy₀⟩⟩
   exact ⟨least, (hImgs least).mp hLeastMem, fun p y hp hpy => hLeast y ((hImgs y).mpr ⟨p, hp, hpy⟩)⟩
@@ -343,7 +343,7 @@ theoremₛ isSetCodedWellOrder
     least_image_of_binarySchema hZF hα (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞) hSel
       (fun p hp => by
         obtain_dep ⟨l, hl, r, hr, hC⟩ := coord (hSubset p hp)
-        obtain_dep ⟨m, hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hl hr
+        obtainₛ m from Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hl hr
         exact ⟨m, hm.mem hl hr, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) p m).mpr ⟨l, r, hC, hm⟩⟩)
       (fun p hp m₁ m₂ h₁ h₂ => by
         rw [Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1] at h₁ h₂
@@ -352,7 +352,7 @@ theoremₛ isSetCodedWellOrder
         obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hc₁ hc₂
         obtain_dep ⟨l, hl, r, hr, hC⟩ := coord (hSubset p hp)
         obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hC hc₁
-        exact hm₁.eq hα hl hr hm₂)
+        balance [hm₁.eq])
   letₛ maximumPairs := ⟪p ∈ subset | ∃ x y, pairCodes(p, x, y) ∧ ordinalMaximum(x, y, leastMax)⟫ using 𝕀 with hMP
   have hMPNe : ∃ p, ℳ.mem p maximumPairs :=
     ⟨p₀, (hMP p₀).mpr ⟨hp₀, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) p₀ leastMax).mp hpm₀⟩⟩
@@ -392,7 +392,7 @@ theoremₛ isSetCodedWellOrder
   have hcMax' : ℳ.IsOrdinalMaximum leastFirst leastSecond leastMax := (hML.trans hFL.symm) ▸ hMR ▸ hcMax
   refine ⟨cand, hcSub, fun v hvS => ?_⟩
   obtain_dep ⟨vl, hvl, vr, hvr, hvC⟩ := coord (hSubset v hvS)
-  obtain_dep ⟨vm, hvm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hvl hvr
+  obtainₛ vm from Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hvl hvr
   rcases hLeastMax v vm hvS
       ((Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) v vm).mpr ⟨vl, vr, hvC, hvm⟩) with
     rfl | hmLt
@@ -437,7 +437,7 @@ theoremₛ predecessorSet_boundedByMaximumSquare
   obtain_dep ⟨hPredC, hPredRel⟩ := (hPredecessors pred).mp hPred
   obtain_dep ⟨pl, _, pr, _, hPredCode⟩ := (hOrder.1 pred).mp hPredC
   obtain_dep ⟨pm, cm, hpm, hcm, hlt⟩ := (pairMember_iff hOrder hPredCode hCurrentCode hPredC hCurrent).mp hPredRel
-  obtain_dep rfl := (hcm.eq hα hLeft hRight hMaximum).symm
+  obtain_dep rfl := (fillₛ hcm.eq via [hMaximum]).symm
   have hBelow : ℳ.mem pm maximum ∨ pm = maximum := hlt.elim .inl (fun ⟨h, _⟩ => .inr h)
   have mem_succ {c} (hc : ℳ.mem c pm ∨ c = pm) : ℳ.mem c successor := (hsuccessor c).mpr <| by
     rcases hBelow with hlt | rfl
@@ -498,11 +498,11 @@ theoremₛ predecessorSet_equinumerous
       KP.mem_irrefl_d (ZF.modelsKP hZF) o ((hFn.2.2.2 y hyD o fy o).mpr ⟨x, hxD, hxy, fx⟩)
     rcases hOrder.compare (hFn.2.2.1.1 a haD) (hFn.2.2.1.1 b hbD) with hSame | hlt | hgt
     · exact hZF.1.eq_of_same_members a b hSame
-    · exact (no_lt haD hbD ha hb hlt).elim
-    · exact (no_lt hbD haD hb ha hgt).elim
+    · exact (fillₛ no_lt via []).elim
+    · exact (fillₛ no_lt via []).elim
   have hSurj : ℳ.IsSetSurjectiveOnto 𝕀 fn preds value := fun o ho =>
     let ⟨i, hi⟩ := (hRange o).mp ho; ⟨i, (hFn.2.1 i).mpr ⟨o, hi⟩, hi⟩
-  exact ⟨preds, hPreds, fn, ⟨⟨hFnTo, hInj⟩, hSurj⟩⟩
+  balance via []
 end Structure.IsWellOrderCollapseValue
 namespace ZF
 /-- 每个序数方块的典范良序都有唯一规范序型。 -/
@@ -516,14 +516,14 @@ theoremₛ canonicalOrdinalPairOrderType_existsUnique
           ℳ.IsCanonicalOrdinalPairOrderType 𝕀 other α →
             other = ordinal := by
   letₛ carrier := ⟪α × α⟫ using 𝕀 with hCarrier
-  obtain_dep ⟨rel, hOrder, hWO⟩ := exists_canonicalOrdinalPairWellOrder hZF 𝕀 hα hCarrier
+  obtain_dep ⟨rel, hOrder, hWO⟩ := fillₛ exists_canonicalOrdinalPairWellOrder via []
   obtain_dep ⟨ord, hType, hU⟩ := wellOrderType_existsUnique hZF 𝕀 hWO
   refine ⟨ord, ⟨carrier, rel, hOrder, hWO, hType⟩, fun other ⟨oc, or, hoO, _, hoT⟩ => ?_⟩
   obtain_dep rfl := hZF.1.eq_of_spec_l hoO.1 hCarrier
   have hREq : or = rel := Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hoO.2.1.1 hOrder.2.1.1
     fun a b => (hoO.2.2 a b).trans (hOrder.2.2 a b).symm
   subst or
-  exact hU other hoT
+  balance [hU]
 end ZF
 namespace Structure.IsCanonicalOrdinalPairOrderType
 /-- 典范方块序型是序数。 -/
@@ -558,9 +558,9 @@ theoremₛ member_equinumerous_predecessorSet_boundedByMaximumSquare
   obtain_dep ⟨cur, hCurV⟩ := (hRange member).mp hMember
   have hCur := (hFn.2.1 cur).mpr ⟨member, hCurV⟩
   obtain_dep ⟨preds, hPreds, hEq⟩ :=
-    (hFn.collapseValue_of_pairMember hZF 𝕀 hWO hCur hCurV).predecessorSet_equinumerous hZF 𝕀 hWO
+    (fillₛ hFn.collapseValue_of_pairMember via []).predecessorSet_equinumerous hZF 𝕀 hWO
   obtain_dep ⟨_, _, max, succ, sq, _, hl, hr, hMax, hSucc, hSq, hSub⟩ :=
-    hCan.predecessorSet_boundedByMaximumSquare hZF hα hCur hPreds
+    (fillₛ hCan.predecessorSet_boundedByMaximumSquare via [])
   exact_pack ⟨max, succ, sq, preds, hMax.mem hl hr, hSucc, hSq, hSub, hEq⟩
 end Structure.IsCanonicalOrdinalPairOrderType
 end SetTheory

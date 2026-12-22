@@ -31,7 +31,7 @@ theoremₛ ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     obtain_dep ⟨rfl,rfl⟩ := I.injective zp ws
     obtain_dep ⟨p',hp,d',hd,zd⟩ := (hA z).mp hz
     obtain_dep ⟨rfl,rfl⟩ := I.injective zp zd
-    exact ⟨hq,hp,hd,hit⟩
+    balance via []
   · rintro ⟨hq,hp,hd,hit⟩
     obtain_dep ⟨z,zp⟩ := I.total p d
     obtain_dep ⟨a,aq⟩ := I.total q z

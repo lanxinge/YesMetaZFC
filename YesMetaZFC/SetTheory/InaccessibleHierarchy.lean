@@ -39,9 +39,9 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
   obtainₛ B, hb, G, hg, gs := ⟪β ∈ a ↦ P | read(β, P)⟫ using I
   case total =>
     intro β hβ
-    obtain ⟨U, hU⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hW).mem hβ)
-    obtainₛ P, hP := ⟪𝒫(U)⟫
-    exact ⟨P, ⟨U, hU, hP⟩⟩
+    obtainₛ U from ZF.v_exists_l I hZF ((v_ordinal_l I hW).mem hβ)
+    letₛ P := ⟪𝒫(U)⟫
+    balance via []
   case unique =>
     intro β _ P Q hp hq
     obtain_dep ⟨U, hU, hp⟩ := hp
@@ -51,7 +51,7 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
     exact hZF.1.eq_of_same_members P Q fun x => (hp x).trans (hq x).symm
   have onto : M.IsSetSurjectiveOnto I G a B := fun P hp =>
     ((hb P).mp hp).elim fun β hβ => ⟨β, hβ.1, (gs β P).mpr hβ⟩
-  obtainₛ id, hid := ⟪idₛ(a)⟫ using I
+  letₛ id := ⟪idₛ(a)⟫ using I
   have hB := ZF.ordinal_image_bound_l I hZF (v_ordinal_l I hW) ⟨id, hid.1⟩ hg onto
   have union : M.IsUnionOf W B := fun x => (ZF.v_unfold_l I hZF hW x).trans
     ⟨fun ⟨β, U, hβ, hU, hx⟩ => by
@@ -73,8 +73,8 @@ theoremₛ inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC) {ω δ
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual J A μ := by
   let z := models_zf_l hZFC
   obtain_dep ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
-  obtain_dep ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l J hZFC hw wδ hr hs hα rW
-  obtainₛ e, he := ⟪A ↪ W⟫ using J via sub
+  obtain_dep ⟨μ,hμ,f,hf⟩ := fillₛ inaccessible_level_small_l via []
+  obtainₛ e, he := ⟪A ↪ W⟫ using J
   exact ⟨μ,hμ,ZF.exists_compositionInjection z J he hf⟩
 
 theoremₛ inaccessible_hereditary_l (hZFC) {ω δ V}
@@ -84,7 +84,7 @@ theoremₛ inaccessible_hereditary_l (hZFC) {ω δ V}
   constructor
   · intro hx
     obtain_dep ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
-    balance [ZF.hmem_of_transitive_l, v_transitive_l] via [inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW]
+    balance [ZF.hmem_of_transitive_l, v_transitive_l] via [(fillₛ inaccessible_level_small_l via [])]
   · rintro ⟨T, μ, ht, hμ, htμ⟩
     balance [ZF.rk_transitive_bound_l, ht.1, hr.isCardinal, ht.2.1]
 

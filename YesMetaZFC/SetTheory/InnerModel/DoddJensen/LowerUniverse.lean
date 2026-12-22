@@ -56,16 +56,16 @@ private theoremₛ dj_lower_subset_l {B x} (cb : Dj_core_d k ω B)
   have ag : M.MemberSubset A γ.val := by
     intro b ba
     obtain_dep ⟨a, ab⟩ := (ran b).mp ba
-    exact out.1.1.output_mem_of_pairMember ((edge a b).mp ab).2
+    chaseₛ
   have ca := dj_core_of_single_l Z (dj_lower_ordinal_subset_construct_l Z hw og ag
     (dj_lower_closed_l Z .range lr lr lr ran))
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => f.val), fun _ => B⟩
+  let ρ := envₛ[A, f.val]
   have read a : φ.denote ρ a ↔ ∃ b, M.mem b A ∧ Rd_entry_d a b f.val := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]; rfl
-  obtain_dep ⟨T, ct, sep⟩ := cb.sep_l Z hw φ ρ (Fin.cases ca (fun _ => f.property))
+  obtain_dep ⟨T, ct, sep⟩ := cb.sep_l Z hw φ ρ (by rowₛ [ca, f.property])
   suffices T = x from this ▸ ct
   apply Z.1.eq_of_same_members
   intro a
@@ -73,7 +73,7 @@ private theoremₛ dj_lower_subset_l {B x} (cb : Dj_core_d k ω B)
   · obtain_dep ⟨b, ba, ab⟩ := (read a).mp h.2
     obtain_dep ⟨c, cb'⟩ := (ran b).mp ba
     obtain ⟨cx, cb''⟩ := (edge c b).mp cb'
-    exact out.1.2 c a b cb'' ab ▸ cx
+    balance [out.1.2]
   · obtain_dep ⟨b, _, ab⟩ := out.1.1.2.2 a (xb a ax)
     exact (read a).mpr ⟨b, (ran b).mpr ⟨a, (edge a b).mpr ⟨ax, ab⟩⟩, ab⟩
 

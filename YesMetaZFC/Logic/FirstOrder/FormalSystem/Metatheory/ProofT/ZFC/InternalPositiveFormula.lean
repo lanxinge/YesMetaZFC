@@ -123,7 +123,7 @@ theoremₛ horn (rules : List ObjectHorn.Rule)
   intro target env values hv bs fs hb hf ht
   rw [ObjectHorn.condition_substituteMapped] at ht ⊢
   have he := hr env values hv bs fs hb hf
-  exact (horn_term_transfer h𝒩 env values hv rules _ he).mpr
+  exact (fillₛ horn_term_transfer via [rules]).mpr
     (hRules _ he.1 ((horn_satisfies _ _ _).mp ht))
 
 omit h𝒩 in

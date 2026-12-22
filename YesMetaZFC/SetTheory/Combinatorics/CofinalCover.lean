@@ -20,14 +20,14 @@ theoremₛ cf_cut_family_l (Z : M.Models ZF) {μ κ L F f}
       (∀ i B, M.PairMember I i B C → M.MemberSubset B F ∧
         ∃ a, M.mem a κ ∧ M.CardinalLessOrEqual I B a) ∧
       ∀ A, M.mem A F → ∃ i B, M.PairMember I i B C ∧ M.mem A B := by
-  obtainₛ Q, hQ := ⟪𝒫(F)⟫
+  letₛ Q := ⟪𝒫(F)⟫
   let φ : BinarySchema 3 := {code := closedₛ (cf_cut_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := ((⟨fun _ => L, fun _ => L⟩ : Env M 1).push f).push F
   have read i B : φ.denote ρ i B ↔ Cf_cut_d I L f F i B := readₛ cf_cut_sat_l I _ _ _ _ _ _
   obtain ⟨C, hC, hc⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := μ) (target := Q) (by
     intro i hi
-    obtain ⟨a, _, hia⟩ := lf.2.2 i hi
-    obtainₛ B, hB := ⟪A ∈ F | ∃ j ∈ a, ⟨A, j⟩[_] ∈ f⟫ using I
+    chaseₛ [lf] at i as ⟨a, _, hia⟩
+    letₛ B := ⟪A ∈ F | ∃ j ∈ a, ⟨A, j⟩[_] ∈ f⟫ using I
     exact ⟨B, (read i B).mpr ⟨a, hia, hB⟩⟩) (by
     intro i _ B D hB hD
     obtain ⟨a, ha, hB⟩ := (read i B).mp hB
@@ -41,16 +41,16 @@ theoremₛ cf_cut_family_l (Z : M.Models ZF) {μ κ L F f}
   refine ⟨Q, C, hC, ?_, ?_⟩
   · intro i B hiB
     obtain ⟨a, hia, hB⟩ := (read i B).mp ((hc i B).mp hiB).2
-    obtainₛ g, hg := ⟪f ↾ B⟫ using I
+    letₛ g := ⟪f ↾ B⟫ using I
     have hsub : M.MemberSubset B F := fun A ha => ((hB A).mp ha).1
     have gf := hg.isSetFunctionFromTo hf.1 hsub
-    refine ⟨hsub, a, lf.output_mem_of_pairMember hia, g, ⟨gf.1, gf.2.1, ?_⟩, ?_⟩
+    refine ⟨hsub, a, by chaseₛ, g, ⟨gf.1, gf.2.1, ?_⟩, ?_⟩
     · chaseₛ
-    · exact fun A B j ha hb => hf.2 A B j ((hg.2 A j).mp ha).2 ((hg.2 B j).mp hb).2
+    · balance [hf.2, hg.2]
   · intro A hA
-    obtain ⟨j, hj, hAj⟩ := hf.1.2.2 A hA
+    chaseₛ [hf] at A as ⟨j, hj, hAj⟩
     obtain ⟨i, a, hia, hja⟩ := co j hj
-    obtain ⟨B, _, hB⟩ := hC.2.2 i (lf.input_mem_of_pairMember hia)
+    chaseₛ [hC] at i as ⟨B, _, hB⟩
     obtain ⟨b, hib, hb⟩ := (read i B).mp ((hc i B).mp hB).2
     chaseₛ
 

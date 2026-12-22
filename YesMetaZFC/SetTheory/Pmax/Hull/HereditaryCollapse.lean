@@ -35,7 +35,7 @@ private theoremₛ mh_tc_absolute_l .. (lim hK)
   constructor
   · rintro ⟨trT,xT,min⟩
     obtain_dep ⟨U,tu⟩ := ZF.tc_exists_l I Z (x.eval ρ).val
-    have uK := mh_tc_mem_l Z lim hK (x.eval ρ).property tu
+    haveₛ uK := mh_tc_mem_l via [(x.eval ρ).property]
     let v : L.Domain := ⟨U,uK⟩
     have sub := min v tu.1 tu.2.1
     have eq := Z.1.eq_of_same_members (T.eval ρ).val U fun a => ⟨sub a,tu.2.2 _ trT xT a⟩
@@ -57,10 +57,10 @@ theoremₛ mh_hmem_absolute_l {ω θ K} (hw : M.IsOmega ω)
   · rintro ⟨T,μ,tc,μχ,g,gi⟩
     exact_pack ⟨T.val,μ.val,tc,μχ,g.val,gi⟩
   · rintro ⟨T,μ,tc,μχ,g,gi⟩
-    have tK := mh_tc_mem_l Z lim hK (x.eval ρ).property tc
+    haveₛ tK := mh_tc_mem_l via [(x.eval ρ).property]
     have μK := tr (χ.eval ρ).val (χ.eval ρ).property μ μχ
     obtainₛ P, pr := ⟪T × μ⟫ using I
-    have pK := ZF.h_product_limit_l Z hw lim wθ hK tK μK pr
+    haveₛ pK := ZF.h_product_limit_l via [wθ, hK, pr]
     have f := fn0_of_function_l kp gi.1
     have gK := ZF.h_subsets_l I Z lim hK pK g (fun p hp => (pr p).mpr (f.1 p hp))
     exact_pack ⟨(⟨T,tK⟩ : L.Domain),⟨μ,μK⟩,tc,μχ,⟨g,gK⟩,gi⟩
@@ -121,7 +121,7 @@ theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK)
     refine ⟨fun ⟨f,cf,_⟩ => ⟨f.val,cf⟩,?_⟩
     rintro ⟨f,cf⟩
     obtain_dep ⟨R,r, _⟩ := cf.2.2.1.2.2
-    have rK := ZF.h_subsets_l I Z lim hK (b.eval e).property R (cf.range_isCofinalSubset kp.1 r).2.1
+    haveₛ rK := ZF.h_subsets_l via [(b.eval e).property, (cf.range_isCofinalSubset kp.1 r).2.1]
     exact ⟨⟨f,graph (a.eval e).property (b.eval e).property cf.isSetFunctionFromTo⟩,cf,R,rK,r⟩
   change Formula.satisfies ρ _ ↔ _
   simp only [Formula.isRegularCardinal,Formula.isCofinality,Formula.satisfies_conj_iff,
@@ -144,7 +144,7 @@ theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK)
     exact ⟨card.mpr h₁,h₂,fun a ha => (h₃ a.val ha).elim (fun h => .inl (Subtype.ext h)) Or.inr⟩
 
 /-- 大模型的原生遗传片段公式，使用该模型自己的传递闭包、注入图与成员量词。 -/
-noncomputable def Mh_hereditary_d {c N R : M.Domain} (src : Smem_d I c N R)
+noncomputable defₛ Mh_hereditary_d {c N R} (src : Smem_d I c N R)
     (χ A : M.Domain) : Prop :=
   ∃ (hχ : M.mem χ N) (hA : M.mem A N),
     Formula.satisfies (⟨Fin.cases ⟨χ,hχ⟩ (fun _ => ⟨A,hA⟩),fun _ => ⟨χ,hχ⟩⟩ :
@@ -152,11 +152,11 @@ noncomputable def Mh_hereditary_d {c N R : M.Domain} (src : Smem_d I c N R)
 
 /-- 原生遗传根的定义沿大模型初等图保持，并精确指向该根的原像边。 -/
 theoremₛ mh_hereditary_image_l {ω N c R K d S j χ A χ' A'}
-    (hw) (src : Smem_d I c N R) (dst : Smem_d I d K S)
+    (hw src) (dst : Smem_d I d K S)
     (map : Smap_d I ω c d N K j) (χj : Rd_entry_d χ χ' j) (Aj : Rd_entry_d A A' j)
     (h : Mh_hereditary_d Z src χ A) : Mh_hereditary_d Z dst χ' A' := by
   obtain_dep ⟨hχ,hA,root⟩ := h
-  refine ⟨map.1.1.output_mem_of_pairMember χj,map.1.1.output_mem_of_pairMember Aj,?_⟩
+  refine ⟨by chaseₛ,by chaseₛ,?_⟩
   transferₛ from root along j
 
 /-- 原生遗传定义确定唯一的实际集合。 -/
@@ -167,8 +167,8 @@ theoremₛ mh_hereditary_unique_l {N c R χ A B} (model : Smem_d I c N R)
   obtain_dep ⟨_,hB,hb⟩ := b
   let L := smdl_structure_l I (R := R) model.1.2.1
   let read (x : L.Domain) := h_sat_l (kp_pair_l kp) kp.1
-    (⟨Fin.cases ⟨χ,hχ⟩ (fun _ => x),fun _ => ⟨χ,hχ⟩⟩ : Env L 2) (.bound 0) (.bound 1)
-  exact congrArg Subtype.val (h_unique_l (kp_pair_l kp) kp.1 ((read ⟨A,hA⟩).mp ha) ((read ⟨B,hB⟩).mp hb))
+    envₛ[L | χ, x] (.bound 0) (.bound 1)
+  exact congrArg Subtype.val (fillₛ h_unique_l .. kp.1 ((read ⟨A,hA⟩).mp ha) ((read ⟨B,hB⟩).mp hb))
 
 /-- 大坍塌对 χ 与 Hχ 的实际取值满足原生 H 公式。 -/
 theoremₛ mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A}
@@ -178,17 +178,17 @@ theoremₛ mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A}
     Mh_hereditary_d Z src χ' A := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let η := envₛ[L | χ', A]
-  let u : {x // M.mem x K} := ⟨χ,map.1.1.output_mem_of_pairMember hj⟩
-  let v : {x // M.mem x K} := ⟨C,map.1.1.output_mem_of_pairMember cj⟩
+  let u : {x // M.mem x K} := ⟨χ,by chaseₛ⟩
+  let v : {x // M.mem x K} := ⟨C,by chaseₛ⟩
   let nK : Nonempty {x // M.mem x K} := ⟨u⟩
-  let ρ : Env (rt_model_l K nK) 2 := ⟨Fin.cases u (fun _ => v),fun _ => u⟩
+  let ρ := envₛ[(rt_model_l K nK) | u, v]
   let φ := h_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 2)) (.bound 1)
   have valid : Formula.satisfies ρ φ := by
     simp only [φ,h_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
       mh_hmem_absolute_l Z hw lim wθ hK nK, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact fun x => hC x.val
   have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j := by rowₛ
-  exact ⟨map.1.1.input_mem_of_pairMember hj,map.1.1.input_mem_of_pairMember cj,
+  exact ⟨by chaseₛ,by chaseₛ,
     (smap_source_l I Z hw src.1 dst.1 map φ (h_m_freeClosed _ _ rfl rfl) η ⟨ρ.bound,ρ.free⟩ graph).mpr
       ((smem_formula_l I dst nK φ ρ).mp valid)⟩
 
@@ -199,10 +199,10 @@ theoremₛ mh_hereditary_subsets_l {ω χ K c R N d S j C A}
     (map : Smap_d I ω d c N K j) (cj) :
     ∀ Q, M.mem Q A → ∀ X, M.mem X N → M.MemberSubset X Q → M.mem X A := by
   intro Q hQ X hX sub
-  obtain_dep ⟨q,_,qj⟩ := map.1.1.2.2 Q (trN A (map.1.1.input_mem_of_pairMember cj) Q hQ)
-  obtain_dep ⟨x,_,xj⟩ := map.1.1.2.2 X hX
+  chaseₛ [map.1, (trN A (map.1.1.input_mem_of_pairMember cj) Q hQ)] at Q as ⟨q,_,qj⟩
+  chaseₛ [map.1] at X as ⟨x,_,xj⟩
   have qc := (map.member_l I Z hw src dst qj cj).mp hQ
   have xq := (map.subset_l Z hw trN trK src dst xj qj).mp sub
-  exact (map.member_l I Z hw src dst xj cj).mpr (ZF.h_subsets_l I Z lim hC qc x xq)
+  exact (map.member_l I Z hw src dst xj cj).mpr (fillₛ ZF.h_subsets_l via [])
 
 end YesMetaZFC.SetTheory.Pmax

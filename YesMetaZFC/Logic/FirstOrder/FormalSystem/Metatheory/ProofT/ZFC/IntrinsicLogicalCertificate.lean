@@ -40,16 +40,16 @@ noncomputable abbrev ternary_bound : SetContext :=
   [SetSort.set, SetSort.set]
 
 noncomputable def sequence_slot : SetOpenTerm logical_free :=
-  .fvar .here
+  vₘ[.here]
 
 noncomputable def certificates_slot : SetOpenTerm logical_free :=
-  .fvar (.there .here)
+  vₘ[.there .here]
 
 noncomputable def index_slot : SetOpenTerm logical_free :=
-  .fvar (.there (.there .here))
+  vₘ[.there (.there .here)]
 
 noncomputable def certificate_slot : SetOpenTerm logical_free :=
-  .fvar (.there (.there (.there .here)))
+  vₘ[.there (.there (.there .here))]
 
 noncomputable def formula_slot : SetOpenTerm logical_free :=
   sequence_slot ·ₘ index_slot
@@ -57,8 +57,8 @@ noncomputable def formula_slot : SetOpenTerm logical_free :=
 /-! ## 公式码 payload -/
 
 /- `formula_code_atₘ` 已同时约束深度、自然数域与结构分支，不重复附加载体守卫。 -/
-noncomputable def formula_payload_condition
-    {bound free : SetContext}
+noncomputable defₛ formula_payload_condition
+    {bound free}
     (formulaCode : SetTerm bound free) :
     SetFormula bound free :=
   formula_code_atₘ(numₘ(0), formulaCode)
@@ -80,14 +80,14 @@ noncomputable def formula_payload_condition
 
 theoremₛ formula_payload_condition_delta0
     {bound free}
-    (formulaCode : SetTerm bound free) :
+    (formulaCode) :
     Formula.IsDelta0 set_levy_bound
       (formula_payload_condition formulaCode) := by balance [Formula.IsDelta0.rel]
 
 /-! ## 直接项码与任意深度公式码 -/
 
-noncomputable def term_payload_condition
-    {bound free : SetContext}
+noncomputable defₛ term_payload_condition
+    {bound free}
     (termCode : SetTerm bound free) :
     SetFormula bound free :=
   term_code_atₘ(numₘ(0), termCode)
@@ -105,12 +105,12 @@ noncomputable def term_payload_condition
 
 theoremₛ term_payload_condition_delta0
     {bound free}
-    (termCode : SetTerm bound free) :
+    (termCode) :
     Formula.IsDelta0 set_levy_bound
       (term_payload_condition termCode) := by balance [Formula.IsDelta0.rel]
 
-noncomputable def formula_code_condition
-    {bound free : SetContext}
+noncomputable defₛ formula_code_condition
+    {bound free}
     (depth formulaCode : SetTerm bound free) :
     SetFormula bound free :=
   formula_code_atₘ(depth, formulaCode)
@@ -130,13 +130,13 @@ noncomputable def formula_code_condition
 
 theoremₛ formula_code_condition_delta0
     {bound free}
-    (depth formulaCode : SetTerm bound free) :
+    (depth formulaCode) :
     Formula.IsDelta0 set_levy_bound
       (formula_code_condition depth formulaCode) := by balance [Formula.IsDelta0.rel]
 
 /-! ## witness 计划 -/
 
-noncomputable def unary_plan {free : SetContext} :
+noncomputable defₛ unary_plan {free} :
     BoundedWitnessPlan free [] unary_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -144,7 +144,7 @@ noncomputable def unary_plan {free : SetContext} :
         (seq_spaceₘ(ωₘ) : SetOpenTerm free))
       (.nil _))
 
-noncomputable def binary_plan {free : SetContext} :
+noncomputable defₛ binary_plan {free} :
     BoundedWitnessPlan free [] binary_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -152,7 +152,7 @@ noncomputable def binary_plan {free : SetContext} :
         (seq_spaceₘ(ωₘ) : SetOpenTerm free))
       (.nil _))
 
-noncomputable def ternary_plan {free : SetContext} :
+noncomputable defₛ ternary_plan {free} :
     BoundedWitnessPlan free [] ternary_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -162,14 +162,14 @@ noncomputable def ternary_plan {free : SetContext} :
 
 /-! ## 命题基础证书矩阵 -/
 
-noncomputable def unary_payload {free : SetContext} : SetTerm unary_bound free :=
-  .bvar (.there .here)
+noncomputable defₛ unary_payload {free} : SetTerm unary_bound free :=
+  bₘ[.there .here]
 
-noncomputable def unary_sequence {free : SetContext} : SetTerm unary_bound free :=
-  .bvar .here
+noncomputable defₛ unary_sequence {free} : SetTerm unary_bound free :=
+  bₘ[.here]
 
-noncomputable def unary_condition
-    {free : SetContext}
+noncomputable defₛ unary_condition
+    {free}
     (tag : Nat)
     (constructor : SetTerm unary_bound free →
       SetTerm unary_bound free)
@@ -183,11 +183,8 @@ noncomputable def unary_condition
           (formula ≐ₘ constructor (unary_sequence ·ₘ numₘ(0))))))
 
 theoremₛ unary_condition_delta0
-    {free}
-    (tag : Nat)
-    (constructor : SetTerm unary_bound free →
-      SetTerm unary_bound free)
-    (formula certificate : SetTerm unary_bound free) :
+    ..
+    (tag constructor formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (unary_condition tag constructor formula certificate) := by
   exact Formula.IsDelta0.conj
@@ -203,20 +200,20 @@ theoremₛ unary_condition_delta0
           (Formula.IsDelta0.equal formula
             (constructor (unary_sequence ·ₘ numₘ(0)))))))
 
-noncomputable def binary_payload {free : SetContext} : SetTerm binary_bound free :=
-  .bvar (.there .here)
+noncomputable defₛ binary_payload {free} : SetTerm binary_bound free :=
+  bₘ[.there .here]
 
-noncomputable def binary_sequence {free : SetContext} : SetTerm binary_bound free :=
-  .bvar .here
+noncomputable defₛ binary_sequence {free} : SetTerm binary_bound free :=
+  bₘ[.here]
 
-noncomputable def binary_left {free : SetContext} : SetTerm binary_bound free :=
+noncomputable defₛ binary_left {free} : SetTerm binary_bound free :=
   binary_sequence ·ₘ numₘ(0)
 
-noncomputable def binary_right {free : SetContext} : SetTerm binary_bound free :=
+noncomputable defₛ binary_right {free} : SetTerm binary_bound free :=
   binary_sequence ·ₘ numₘ(1)
 
-noncomputable def binary_condition
-    {free : SetContext}
+noncomputable defₛ binary_condition
+    {free}
     (tag : Nat)
     (constructor : SetTerm binary_bound free →
       SetTerm binary_bound free →
@@ -233,7 +230,7 @@ noncomputable def binary_condition
 
 theoremₛ binary_condition_delta0
     {free}
-    (tag : Nat)
+    (tag)
     (constructor : SetTerm binary_bound free →
       SetTerm binary_bound free →
       SetTerm binary_bound free)
@@ -254,24 +251,24 @@ theoremₛ binary_condition_delta0
           (Formula.IsDelta0.equal formula
             (constructor binary_left binary_right)))))
 
-noncomputable def ternary_payload {free : SetContext} : SetTerm ternary_bound free :=
-  .bvar (.there .here)
+noncomputable defₛ ternary_payload {free} : SetTerm ternary_bound free :=
+  bₘ[.there .here]
 
-noncomputable def ternary_sequence {free : SetContext} : SetTerm ternary_bound free :=
-  .bvar .here
+noncomputable defₛ ternary_sequence {free} : SetTerm ternary_bound free :=
+  bₘ[.here]
 
-noncomputable def ternary_first {free : SetContext} : SetTerm ternary_bound free :=
+noncomputable defₛ ternary_first {free} : SetTerm ternary_bound free :=
   ternary_sequence ·ₘ numₘ(0)
 
-noncomputable def ternary_second {free : SetContext} : SetTerm ternary_bound free :=
+noncomputable defₛ ternary_second {free} : SetTerm ternary_bound free :=
   ternary_sequence ·ₘ numₘ(1)
 
-noncomputable def ternary_third {free : SetContext} : SetTerm ternary_bound free :=
+noncomputable defₛ ternary_third {free} : SetTerm ternary_bound free :=
   ternary_sequence ·ₘ numₘ(2)
 
-noncomputable def ternary_condition
-    {free : SetContext}
-    (tag : Nat)
+noncomputable defₛ ternary_condition
+    {free}
+    (tag)
     (constructor : SetTerm ternary_bound free →
       SetTerm ternary_bound free →
       SetTerm ternary_bound free →
@@ -315,9 +312,9 @@ theoremₛ ternary_condition_delta0
 
 /-! ## 七类命题分支 -/
 
-noncomputable def unary_branch
-    {free : SetContext}
-    (tag : Nat)
+noncomputable defₛ unary_branch
+    {free}
+    (tag)
     (constructor : SetTerm unary_bound free →
       SetTerm unary_bound free) :
     BoundedBinaryBranch free where
@@ -329,9 +326,9 @@ noncomputable def unary_branch
     intro formula certificate
     balance [unary_condition_delta0]
 
-noncomputable def binary_branch
-    {free : SetContext}
-    (tag : Nat)
+noncomputable defₛ binary_branch
+    {free}
+    (tag)
     (constructor : SetTerm binary_bound free →
       SetTerm binary_bound free →
       SetTerm binary_bound free) :
@@ -344,9 +341,9 @@ noncomputable def binary_branch
     intro formula certificate
     balance [binary_condition_delta0]
 
-noncomputable def ternary_branch
-    {free : SetContext}
-    (tag : Nat)
+noncomputable defₛ ternary_branch
+    {free}
+    (tag)
     (constructor : SetTerm ternary_bound free →
       SetTerm ternary_bound free →
       SetTerm ternary_bound free →
@@ -360,7 +357,7 @@ noncomputable def ternary_branch
     intro formula certificate
     balance [ternary_condition_delta0]
 
-noncomputable def propositional_branches {free : SetContext} :
+noncomputable defₛ propositional_branches {free} :
     List (BoundedBinaryBranch free) :=
   [ ternary_branch 0 (fun first second third =>
         implication_distribution_axiom_code_term first second third),
@@ -382,7 +379,7 @@ noncomputable def propositional_branches {free : SetContext} :
 noncomputable abbrev specialization_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
 
-noncomputable def specialization_plan {free : SetContext} :
+noncomputable defₛ specialization_plan {free} :
     BoundedWitnessPlan free [] specialization_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -397,24 +394,24 @@ noncomputable def specialization_plan {free : SetContext} :
             (ωₘ : SetOpenTerm free))
           (.nil _))))
 
-noncomputable def specialization_payload {free : SetContext} :
+noncomputable defₛ specialization_payload {free} :
     SetTerm specialization_bound free :=
-  .bvar (.there (.there (.there .here)))
+  bₘ[.there (.there (.there .here))]
 
-noncomputable def specialization_body {free : SetContext} :
+noncomputable defₛ specialization_body {free} :
     SetTerm specialization_bound free :=
-  .bvar (.there (.there .here))
+  bₘ[.there (.there .here)]
 
-noncomputable def specialization_replacement {free : SetContext} :
+noncomputable defₛ specialization_replacement {free} :
     SetTerm specialization_bound free :=
-  .bvar (.there .here)
+  bₘ[.there .here]
 
-noncomputable def specialization_result {free : SetContext} :
+noncomputable defₛ specialization_result {free} :
     SetTerm specialization_bound free :=
-  .bvar .here
+  bₘ[.here]
 
-noncomputable def specialization_condition
-    {free : SetContext}
+noncomputable defₛ specialization_condition
+    {free}
     (formula certificate : SetTerm specialization_bound free) :
     SetFormula specialization_bound free :=
   (certificate ≐ₘ
@@ -431,8 +428,8 @@ noncomputable def specialization_condition
             specialization_body specialization_result))))
 
 theoremₛ specialization_condition_delta0
-    {free}
-    (formula certificate : SetTerm specialization_bound free) :
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (specialization_condition formula certificate) := by
   exact Formula.IsDelta0.conj
@@ -460,7 +457,7 @@ theoremₛ specialization_condition_delta0
             (specialization_axiom_code_term
               specialization_body specialization_result)))))
 
-noncomputable def specialization_branch {free : SetContext} :
+noncomputable defₛ specialization_branch {free} :
     BoundedBinaryBranch free where
   tag := 7
   bound := specialization_bound
@@ -473,7 +470,7 @@ noncomputable def specialization_branch {free : SetContext} :
 noncomputable abbrev forall_distribution_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set]
 
-noncomputable def forall_distribution_plan {free : SetContext} :
+noncomputable defₛ forall_distribution_plan {free} :
     BoundedWitnessPlan free [] forall_distribution_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -484,20 +481,20 @@ noncomputable def forall_distribution_plan {free : SetContext} :
           (ωₘ : SetOpenTerm free))
         (.nil _)))
 
-noncomputable def forall_distribution_payload {free : SetContext} :
+noncomputable defₛ forall_distribution_payload {free} :
     SetTerm forall_distribution_bound free :=
-  .bvar (.there (.there .here))
+  bₘ[.there (.there .here)]
 
-noncomputable def forall_distribution_antecedent {free : SetContext} :
+noncomputable defₛ forall_distribution_antecedent {free} :
     SetTerm forall_distribution_bound free :=
-  .bvar (.there .here)
+  bₘ[.there .here]
 
-noncomputable def forall_distribution_consequent {free : SetContext} :
+noncomputable defₛ forall_distribution_consequent {free} :
     SetTerm forall_distribution_bound free :=
-  .bvar .here
+  bₘ[.here]
 
-noncomputable def forall_distribution_condition
-    {free : SetContext}
+noncomputable defₛ forall_distribution_condition
+    {free}
     (formula certificate : SetTerm forall_distribution_bound free) :
     SetFormula forall_distribution_bound free :=
   (certificate ≐ₘ
@@ -511,8 +508,8 @@ noncomputable def forall_distribution_condition
           forall_distribution_antecedent forall_distribution_consequent)))
 
 theoremₛ forall_distribution_condition_delta0
-    {free}
-    (formula certificate : SetTerm forall_distribution_bound free) :
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (forall_distribution_condition formula certificate) := by
   exact Formula.IsDelta0.conj
@@ -532,7 +529,7 @@ theoremₛ forall_distribution_condition_delta0
           (quantifier_distribution_axiom_code_term
             forall_distribution_antecedent forall_distribution_consequent))))
 
-noncomputable def forall_distribution_branch {free : SetContext} :
+noncomputable defₛ forall_distribution_branch {free} :
     BoundedBinaryBranch free where
   tag := 8
   bound := forall_distribution_bound
@@ -545,22 +542,22 @@ noncomputable def forall_distribution_branch {free : SetContext} :
 noncomputable abbrev vacuous_forall_bound : SetContext :=
   [SetSort.set]
 
-noncomputable def vacuous_forall_plan {free : SetContext} :
+noncomputable defₛ vacuous_forall_plan {free} :
     BoundedWitnessPlan free [] vacuous_forall_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.nil _)
 
-noncomputable def vacuous_forall_payload {free : SetContext} :
+noncomputable defₛ vacuous_forall_payload {free} :
     SetTerm vacuous_forall_bound free :=
-  .bvar .here
+  bₘ[.here]
 
 noncomputable abbrev intrinsic_vacuous_forall_axiom_code_term
     {bound free : SetContext}
     (body : SetTerm bound free) : SetTerm bound free :=
   imp_codeₘ(body, all_codeₘ(body))
 
-noncomputable def vacuous_forall_condition
-    {free : SetContext}
+noncomputable defₛ vacuous_forall_condition
+    {free}
     (formula certificate : SetTerm vacuous_forall_bound free) :
     SetFormula vacuous_forall_bound free :=
   (certificate ≐ₘ
@@ -570,8 +567,8 @@ noncomputable def vacuous_forall_condition
         vacuous_forall_payload))
 
 theoremₛ vacuous_forall_condition_delta0
-    {free}
-    (formula certificate : SetTerm vacuous_forall_bound free) :
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (vacuous_forall_condition formula certificate) := by
   exact Formula.IsDelta0.conj
@@ -583,7 +580,7 @@ theoremₛ vacuous_forall_condition_delta0
         (intrinsic_vacuous_forall_axiom_code_term
           vacuous_forall_payload)))
 
-noncomputable def vacuous_forall_branch {free : SetContext} :
+noncomputable defₛ vacuous_forall_branch {free} :
     BoundedBinaryBranch free where
   tag := 9
   bound := vacuous_forall_bound
@@ -597,7 +594,7 @@ noncomputable abbrev equality_substitution_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set,
     SetSort.set, SetSort.set, SetSort.set]
 
-noncomputable def equality_substitution_plan {free : SetContext} :
+noncomputable defₛ equality_substitution_plan {free} :
     BoundedWitnessPlan free [] equality_substitution_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -621,29 +618,29 @@ noncomputable def equality_substitution_plan {free : SetContext} :
                 (ωₘ : SetOpenTerm free))
               (.nil _))))))
 
-noncomputable def equality_substitution_payload {free : SetContext} :
+noncomputable defₛ equality_substitution_payload {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar (.there (.there (.there (.there (.there .here)))))
+  bₘ[.there (.there (.there (.there (.there .here))))]
 
-noncomputable def equality_substitution_left {free : SetContext} :
+noncomputable defₛ equality_substitution_left {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar (.there (.there (.there (.there .here))))
+  bₘ[.there (.there (.there (.there .here)))]
 
-noncomputable def equality_substitution_right {free : SetContext} :
+noncomputable defₛ equality_substitution_right {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar (.there (.there (.there .here)))
+  bₘ[.there (.there (.there .here))]
 
-noncomputable def equality_substitution_body {free : SetContext} :
+noncomputable defₛ equality_substitution_body {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar (.there (.there .here))
+  bₘ[.there (.there .here)]
 
-noncomputable def equality_substitution_left_result {free : SetContext} :
+noncomputable defₛ equality_substitution_left_result {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar (.there .here)
+  bₘ[.there .here]
 
-noncomputable def equality_substitution_right_result {free : SetContext} :
+noncomputable defₛ equality_substitution_right_result {free} :
     SetTerm equality_substitution_bound free :=
-  .bvar .here
+  bₘ[.here]
 
 noncomputable abbrev intrinsic_equality_substitution_axiom_code_term
     {bound free : SetContext}
@@ -652,8 +649,8 @@ noncomputable abbrev intrinsic_equality_substitution_axiom_code_term
   imp_codeₘ(eq_codeₘ(left, right),
     imp_codeₘ(leftResult, rightResult))
 
-noncomputable def equality_substitution_condition
-    {free : SetContext}
+noncomputable defₛ equality_substitution_condition
+    {free}
     (formula certificate : SetTerm equality_substitution_bound free) :
     SetFormula equality_substitution_bound free :=
   (certificate ≐ₘ
@@ -676,8 +673,8 @@ noncomputable def equality_substitution_condition
             equality_substitution_right_result)))
 
 theoremₛ equality_substitution_condition_delta0
-    {free}
-    (formula certificate : SetTerm equality_substitution_bound free) :
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (equality_substitution_condition formula certificate) := by
   exact Formula.IsDelta0.conj
@@ -714,7 +711,7 @@ theoremₛ equality_substitution_condition_delta0
               equality_substitution_left_result
               equality_substitution_right_result))))
 
-noncomputable def equality_substitution_branch {free : SetContext} :
+noncomputable defₛ equality_substitution_branch {free} :
     BoundedBinaryBranch free where
   tag := 10
   bound := equality_substitution_bound
@@ -727,7 +724,7 @@ noncomputable def equality_substitution_branch {free : SetContext} :
 noncomputable abbrev equality_reflexivity_bound : SetContext :=
   [SetSort.set, SetSort.set]
 
-noncomputable def equality_reflexivity_plan {free : SetContext} :
+noncomputable defₛ equality_reflexivity_plan {free} :
     BoundedWitnessPlan free [] equality_reflexivity_bound :=
   .cons (ωₘ : SetTerm [] free)
     (.cons
@@ -735,16 +732,16 @@ noncomputable def equality_reflexivity_plan {free : SetContext} :
         (ωₘ : SetOpenTerm free))
       (.nil _))
 
-noncomputable def equality_reflexivity_payload {free : SetContext} :
+noncomputable defₛ equality_reflexivity_payload {free} :
     SetTerm equality_reflexivity_bound free :=
-  .bvar (.there .here)
+  bₘ[.there .here]
 
-noncomputable def equality_reflexivity_term {free : SetContext} :
+noncomputable defₛ equality_reflexivity_term {free} :
     SetTerm equality_reflexivity_bound free :=
-  .bvar .here
+  bₘ[.here]
 
-noncomputable def equality_reflexivity_condition
-    {free : SetContext}
+noncomputable defₛ equality_reflexivity_condition
+    {free}
     (formula certificate : SetTerm equality_reflexivity_bound free) :
     SetFormula equality_reflexivity_bound free :=
   (certificate ≐ₘ
@@ -771,7 +768,7 @@ theoremₛ equality_reflexivity_condition_delta0
           (equality_reflexivity_axiom_code_term
             equality_reflexivity_term))))
 
-noncomputable def equality_reflexivity_branch {free : SetContext} :
+noncomputable defₛ equality_reflexivity_branch {free} :
     BoundedBinaryBranch free where
   tag := 11
   bound := equality_reflexivity_bound
@@ -781,13 +778,13 @@ noncomputable def equality_reflexivity_branch {free : SetContext} :
     intro formula certificate
     balance [equality_reflexivity_condition_delta0]
 
-noncomputable def first_order_branches {free : SetContext} :
+noncomputable defₛ first_order_branches {free} :
     List (BoundedBinaryBranch free) :=
   [ specialization_branch, forall_distribution_branch,
     vacuous_forall_branch, equality_substitution_branch,
     equality_reflexivity_branch ]
 
-noncomputable def logical_branches {free : SetContext} :
+noncomputable defₛ logical_branches {free} :
     List (BoundedBinaryBranch free) :=
   propositional_branches ++ first_order_branches
 

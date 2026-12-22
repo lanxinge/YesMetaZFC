@@ -50,12 +50,10 @@ theoremₛ it_local_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env
   constructor
   · rintro ⟨h, valid⟩
     refine ⟨h 3, h 2, h 1, h 0, ?_⟩
-    exact (Formula.closed_env_l _ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))).mp valid
+    exact (Formula.closed_env_l _ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (by rowₛ)).mp valid
   · rintro ⟨hw, hk, hl, hf, valid⟩
-    refine ⟨Fin.cases hf (Fin.cases hl (Fin.cases hk (Fin.cases hw (fun i => i.elim0)))), ?_⟩
-    exact (Formula.closed_env_l _ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))).mp valid
+    refine ⟨by rowₛ, ?_⟩
+    exact (Formula.closed_env_l _ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (by rowₛ)).mp valid
 
 set_predicate Ex_inaccessible_fields_d / ex_inaccessible_m (ω X L) in M satisfies ex_inaccessible_fields_read_l :=
   ⟪ω ∈ X ∧ L ∈ X ∧ lr_rel_anchor_sat_l[⟨sc_inaccessible_m (.bound 1) (.newest : Term 2),
@@ -64,7 +62,7 @@ set_predicate Ex_inaccessible_fields_d / ex_inaccessible_m (ω X L) in M satisfi
 @[simp] theoremₛ ex_inaccessible_closed_l .. (ω X L hw hx hl) :
     (ex_inaccessible_m ω X L).FreeClosed := by
   simp only [ex_inaccessible_m, Definitional.Formula.FreeClosed, hw, hx, hl, true_and]
-  exact lr_rel_closed_l _ (sc_inaccessible_m_freeClosed _ _ rfl rfl) X _ hx (Fin.cases hl (fun _ => hw))
+  exact lr_rel_closed_l _ (sc_inaccessible_m_freeClosed _ _ rfl rfl) X _ hx (by rowₛ)
 
 theoremₛ ex_inaccessible_delta_l .. (ω X L) : (ex_inaccessible_m ω X L).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (lr_rel_delta_l ..))

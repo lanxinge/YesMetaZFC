@@ -31,11 +31,11 @@ theoremₛ Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
 
 theoremₛ ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r, Ic_cell_d r X A π z Z α := by
   let I := kp_pair_l hKP
-  obtain_dep ⟨t, ht⟩ := I.total Z α
-  obtain_dep ⟨p, hp⟩ := I.total z t
-  obtain_dep ⟨s, hs⟩ := I.total π p
-  obtain_dep ⟨q, hq⟩ := I.total A s
-  obtain_dep ⟨r, hr⟩ := I.total X q
+  obtainₛ t from I.total Z α
+  obtainₛ p from I.total z t
+  obtainₛ s from I.total π p
+  obtainₛ q from I.total A s
+  obtainₛ r from I.total X q
   exact_pack ⟨r, s, t, ⟨q, hq, hr⟩, ⟨p, hp, hs⟩, ht⟩
 
 set_predicate Ic_at_d / ic_at_m (H i X A π z Z α) in M :=
@@ -125,17 +125,17 @@ theoremₛ Ic_history_d.row_l {ω T Q G E L n H S Q' G' i X A π z Z α}
   obtain_dep ⟨r, hr, cell⟩ := hi
   obtain_dep ⟨c, Y, B, σ, u, U, β, cell', hc, hz, row⟩ := h.rows i r hr
   obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := cell'.unique_l cell
-  exact ⟨c, hc, hz, row⟩
+  balance via []
 
 theoremₛ Ic_history_d.at_l {ω T Q G E L n H S Q' G' i}
     (h) (hi : M.mem i n) :
     ∃ c X A π z Z α, Ic_at_d H i X A π z Z α ∧ Rd_entry_d i c Q ∧ Rd_entry_d i z Q' ∧ Ic_row_d hZF ω c X A π z Z α := by
-  obtain_dep ⟨r, hr⟩ := (h.domain i).mp hi
+  obtainₛ r from (h.domain i).mp hi
   obtain_dep ⟨c, X, A, π, z, Z, α, cell, hc, hz, row⟩ := h.rows i r hr
-  exact_pack ⟨c, X, A, π, z, Z, α, ⟨r, hr, cell⟩, hc, hz, row⟩
+  balance via []
 
 theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
-    (row : Ic_row_d hZF ω c X A π z Z α) (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω θ T Q G)
+    (row : Ic_row_d hZF ω c X A π z Z α) (tree : It_diagram_d I ω θ T Q G)
     (ho : ∀ x, ¬ M.mem x o) (hc : Rd_entry_d o c Q) :
     ∃ m H S Q' G', M.SuccessorOf m o ∧ Ic_history_d hZF ω T Q G E L m H S Q' G' ∧ Ic_at_d H o X A π z Z α := by
   have data := row
@@ -163,7 +163,7 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
       subst j
       have ei := (tree.order.forward i o hij).elim id (fun hi => (ho i hi).elim)
       subst i
-      exact root.diagram.order.refl o hm.predecessor_mem
+      balance [root.diagram.order.refl]
   refine_pack ⟨m, H, S, Q', G', hm, ⟨root.diagram, order, hf.1, hf.2.1, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, top⟩
   · intro i t ht
     obtain_dep ⟨hi, et⟩ := (hs i t).mp ht
@@ -176,14 +176,14 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
     have ei := index ai
     have ej := index aj
     subst i j
-    rw [(ai.unique_l (ZF.modelsKP hZF) hf.1 top).2.1, (aj.unique_l (ZF.modelsKP hZF) hf.1 top).2.1]
-    have e := root.diagram.elementary o o g z Z V z Z V hg (root.root o ho) (root.root o ho) hz.1 hz.1
+    rw [(fillₛ ai.unique_l .. hf.1 top).2.1, (fillₛ aj.unique_l .. hf.1 top).2.1]
+    haveₛ e := root.diagram.elementary .. hg (root.root o ho) (root.root o ho) hz.1 hz.1
     chaseₛ [root.diagram]
   · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g ai aj hfi hgi x x' y y' hxx hxy hyy
     have ei := index ai
     have ej := index aj
     subst i j
-    have eq := ai.unique_l (ZF.modelsKP hZF) hf.1 aj
+    haveₛ eq := ai.unique_l .. hf.1 aj
     exact tree.identity o f hfi x y hxy ▸ root.diagram.identity o g hgi x' y' hyy ▸ eq.2.2.1 ▸ hxx
   · intro i j k _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ succ _ _ _ aj
     exact (ho i (index aj ▸ succ.predecessor_mem)).elim

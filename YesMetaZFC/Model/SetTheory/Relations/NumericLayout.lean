@@ -13,7 +13,7 @@ noncomputable def Nr_formula.width_l : {n : Nat} → Nr_formula n → Nat
   | _, .bin _ φ ψ => φ.width_l+ψ.width_l+1
   | _, .ex φ => φ.width_l+2
 
-private noncomputable def nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain) :
+private noncomputable defₛ nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain) :
     {n : Nat} → (φ : Nr_formula n) → Nat → Nr_trace M φ
   | _, .bot, _ | _, .dom _, _ | _, .edge _ _, _ => PUnit.unit
   | _, .neg φ, b => (g (b+1),nr_layout_m M g φ (b+1))
@@ -21,7 +21,7 @@ private noncomputable def nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain)
       (g (b+1+φ.width_l),nr_layout_m M g ψ (b+1+φ.width_l)))
   | _, .ex φ, b => ((g (b+2),nr_layout_m M g φ (b+2)),g (b+1))
 
-private theoremₛ nr_layout_tags_l (g : Nat → M.Domain) {n} (φ : Nr_formula n) (b : Nat) :
+private theoremₛ nr_layout_tags_l (g) {n} (φ : Nr_formula n) (b : Nat) :
     nr_tags_l M φ (g b) (nr_layout_m M g φ b) = (List.range' b φ.width_l).map g := by
   induction φ generalizing b with
   | bot | dom | edge => rfl
@@ -48,7 +48,7 @@ theoremₛ nr_layout_exists_l (ext : Extensional M) {ω} (hw : M.IsOmega ω) (or
       obtain_dep ⟨x,xw,hx⟩ := ih
       obtain_dep ⟨y,sy,yw⟩ := hw.1.2 x xw
       exact ⟨y,yw,x,hx,sy⟩
-  obtain ⟨g,hg⟩ := Classical.axiomOfChoice numbers
+  obtainₛ g from Classical.axiomOfChoice numbers
   have inj : Function.Injective g := by
     intro a b eq
     rcases Nat.lt_trichotomy a b with lt | e | gt

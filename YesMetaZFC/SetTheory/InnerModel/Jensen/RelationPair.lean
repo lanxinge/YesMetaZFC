@@ -19,8 +19,7 @@ namespace Rj_algebra_d
 include Z t
 
 theoremₛ left_l : Good (fun p x => ∃ y, KPair_d M p x y) := by
-  let φ : Formula 1 3 := Formula.existsMem (.bound 1)
-    (Formula.existsMem .newest (kpair0_m (.bound 3) (.bound 2) .newest))
+  let φ := set! (x p _) ⟪∃ u ∈ p, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
   apply t.bounded (t.index) (φ := φ) (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))
     (by simp [φ]; exact kpair0_m_freeClosed _ _ _ rfl rfl rfl) (fun _ p x => ∃ y, KPair_d M p x y)
   intro ρ
@@ -33,8 +32,7 @@ theoremₛ left_l : Good (fun p x => ∃ y, KPair_d M p x y) := by
     exact ⟨s, sp, y, ys, h⟩
 
 theoremₛ right_l : Good (fun p y => ∃ x, KPair_d M p x y) := by
-  let φ : Formula 1 3 := Formula.existsMem (.bound 1)
-    (Formula.existsMem .newest (kpair0_m (.bound 3) .newest (.bound 2)))
+  let φ := set! (y p _) ⟪∃ u ∈ p, ∃ x ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
   apply t.bounded (t.index) (φ := φ) (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))
     (by simp [φ]; exact kpair0_m_freeClosed _ _ _ rfl rfl rfl) (fun _ p y => ∃ x, KPair_d M p x y)
   intro ρ
@@ -58,12 +56,12 @@ theoremₛ split_l :
     · obtain_dep ⟨x, y, pair⟩ := h
       exact ⟨x, y, fun _ => pair, fun hn => (hn ⟨x, y, pair⟩).elim⟩
     · exact ⟨p, p, fun hp => (h hp).elim, fun _ => ⟨rfl, rfl⟩⟩
-  obtain_dep ⟨f, hf⟩ := Classical.axiomOfChoice ex
-  obtain_dep ⟨g, hg⟩ := Classical.axiomOfChoice hf
+  obtainₛ f from Classical.axiomOfChoice ex
+  obtainₛ g from Classical.axiomOfChoice hf
   have inside p (pl : M.mem p L) : M.mem (f p) L ∧ M.mem (g p) L := by
     by_cases hp : Ri_valid_d p
     · exact ((hg p).1 hp).mem_l M (t.trans) pl
-    · exact ⟨((hg p).2 hp).1.symm ▸ pl, ((hg p).2 hp).2.symm ▸ pl⟩
+    · balance via []
   have read p x y (h : KPair_d M p x y) := kpair_injective_l M ((hg p).1 ⟨x, y, h⟩) h
   have fallback := ((t.valid_l Z).neg_l t).and_l t (t.id_l Z).graph
   refine ⟨f, g, ⟨fun p pl => (inside p pl).1, ?_⟩, ⟨fun p pl => (inside p pl).2, ?_⟩, read⟩
@@ -93,7 +91,7 @@ theoremₛ bind_l (P : M.Domain → M.Domain → Prop)
   intro x xl y yl
   constructor
   · rintro ⟨p, _, ⟨y', q⟩, val, x', r⟩
-    exact (read p x y' q).1 ▸ (read p x' y r).2 ▸ val
+    balance [read]
   · intro val
     obtain_dep ⟨p, q⟩ := I.total x y
     obtain ⟨e, e'⟩ := read p x y q

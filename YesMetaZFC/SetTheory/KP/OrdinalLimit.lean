@@ -36,7 +36,7 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     ∃ b, M.IsLimitOrdinal b ∧ M.mem a b := by
   let I := kp_pair_l kp
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
-  let ρ : Env M 2 := ⟨Fin.cases a (fun _ => z),fun _ => z⟩
+  let ρ := envₛ[a, z]
   let φ : UnarySchema 2 := {
     code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
       .conj (kp_succ_run_m (.bound 5) (.bound 6) (.bound 3) (.bound 2) (.bound 1)) <|
@@ -84,13 +84,13 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
         obtain_dep ⟨x,ix⟩ := (gg.2.2 i).mp hi
         refine ⟨x,?_,ix⟩
         rcases (entry i x).mp ix with old | ⟨_,rfl⟩
-        · exact (VU x).mpr (.inl (ff.output_mem_of_pairMember old))
+        · exact (VU x).mpr (.inl (by chaseₛ))
         · exact VU.predecessor_mem⟩
       apply (stage m).mpr
       refine_pack ⟨s,V,G,U,⟨os,oV,fn0_of_function_l kp typed,(entry z a).mpr (.inl run.2.2.2.1),?_⟩,sm,VU,mU⟩
       intro i _ j _ succ x _ y _ ix jy
       rcases (entry j y).mp jy with jy | ⟨ej,ey⟩
-      · have jm := ff.input_mem_of_pairMember jy
+      · chaseₛ as jm : M.mem j m
         rcases (entry i x).mp ix with ix | ⟨ei,_⟩
         · chaseₛ [run.2.2.2]
         · exact (KP.mem_irrefl_d kp m (run.1.transitive j jm m (ei ▸ succ.predecessor_mem))).elim
@@ -122,8 +122,8 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       rintro v w ⟨d,U,F,run,md,mv⟩ ⟨d',U',F',run',md',mw⟩
       have nd := run.1.transitive m md n mn.predecessor_mem
       have nd' := run'.1.transitive m md' n mn.predecessor_mem
-      obtain_dep ⟨x,xU,nx⟩ := run.2.2.1.2.1 n nd
-      obtain_dep ⟨y,yU,ny⟩ := run'.2.2.1.2.1 n nd'
+      chaseₛ [run.2.2.1] at n as ⟨x,xU,nx⟩
+      chaseₛ [run'.2.2.1] at n as ⟨y,yU,ny⟩
       have sx := run.2.2.2.2 n nd m md mn x xU v (run.2.2.1.bound_l mv).2 nx mv
       have sy := run'.2.2.2.2 n nd' m md' mn y yU w (run'.2.2.1.bound_l mw).2 ny mw
       have e := (agree n).mp ih x y ⟨d,U,F,run,nd,nx⟩ ⟨d',U',F',run',nd',ny⟩
@@ -152,7 +152,7 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨w,wB,W,_,hW⟩ := collect n hn
     obtain_dep ⟨d,_,U,_,F,_,r,nd,nw⟩ := (matrix n w W).mp hW
     exact (uniq n hn v w nv ⟨d,U,F,r,nd,nw⟩).symm ▸ wB
-  obtainₛ D, hD := ⟪v ∈ B | ∃ n ∈ ω, Kp_succ_value_d(a, z, n, v)⟫ via sep
+  letₛ D := ⟪v ∈ B | ∃ n ∈ ω, Kp_succ_value_d(a, z, n, v)⟫ via sep
   have values v : M.mem v D ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
     exact (hD v).trans
       ⟨And.right,fun ⟨n,hn,nv⟩ => ⟨cap n hn v nv,n,hn,nv⟩⟩
@@ -161,11 +161,11 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨m,mn,hm⟩ := hw.1.2 n hn
     obtain_dep ⟨w,d,U,F,r,md,mw⟩ := total m hm
     have nd := r.1.transitive m md n mn.predecessor_mem
-    obtain_dep ⟨x,xU,nx⟩ := r.2.2.1.2.1 n nd
+    chaseₛ [r.2.2.1] at n as ⟨x,xU,nx⟩
     have ex := uniq n hn x v ⟨d,U,F,r,nd,nx⟩ nv
     have sw := r.2.2.2.2 n nd m md mn x xU w (r.2.2.1.bound_l mw).2 nx mw
     exact ⟨w,(values w).mpr ⟨m,hm,d,U,F,r,md,mw⟩,ex ▸ sw⟩
-  obtainₛ b, hb := ⟪⋃D⟫
+  letₛ b := ⟪⋃D⟫
   have ordD v (hv : M.mem v D) : M.IsOrdinal v := by
     obtain_dep ⟨n,_,d,U,F,r,_,nv⟩ := (values v).mp hv
     exact r.2.1.mem (r.2.2.1.bound_l nv).2

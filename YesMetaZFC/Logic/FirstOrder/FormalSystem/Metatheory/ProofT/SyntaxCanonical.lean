@@ -87,7 +87,7 @@ theoremₛ term_encode_of_decode (bound free : SetContext) (input) (result : Set
     obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [application_encode, function_index hSymbol,
-      arguments_encode_of_decode bound free _ trees args hArgs, (scalar_eq_some symbolTree index).mp hIndex]
+      (fillₛ arguments_encode_of_decode via []), (scalar_eq_some symbolTree index).mp hIndex]
   | _ + 3 => cases h
 termination_by structural input
 
@@ -105,8 +105,8 @@ theoremₛ arguments_encode_of_decode (bound free sorts : SetContext) (input : L
       obtain_dep ⟨terms, hTerms, hResult⟩ := Option.bind_eq_some_iff.mp hRest
       cases hResult
       simp only [SyntaxEncode.argumentsList]
-      rw [term_encode_of_decode bound free head headTerm hHead,
-        arguments_encode_of_decode bound free sorts tail terms hTerms]
+      rw [(fillₛ term_encode_of_decode via []),
+        (fillₛ arguments_encode_of_decode .. hTerms)]
 termination_by structural input
 end
 
@@ -131,7 +131,7 @@ theoremₛ formula_encode_of_decode (bound free input) (result : SetFormula boun
     obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
-    rw [relation_index hSymbol, arguments_encode_of_decode bound free _ trees args hArgs,
+    rw [relation_index hSymbol, (fillₛ arguments_encode_of_decode via []),
       (scalar_eq_some symbolTree index).mp hIndex]
   | 3 =>
     rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
@@ -139,20 +139,20 @@ theoremₛ formula_encode_of_decode (bound free input) (result : SetFormula boun
     obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
-    rw [term_encode_of_decode bound free left a hA, term_encode_of_decode bound free right b hB]
+    rw [(fillₛ term_encode_of_decode .. hA), (fillₛ term_encode_of_decode .. hB)]
   | 4 | 9 | 10 =>
     rcases xs with _ | ⟨body, _ | _⟩ <;> try contradiction
     obtain_dep ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
     cases hResult
     simp only [SyntaxEncode.formula]
-    rw [formula_encode_of_decode _ free body a hA]
+    rw [(fillₛ formula_encode_of_decode .. hA)]
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
     obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
-    rw [formula_encode_of_decode bound free left a hA, formula_encode_of_decode bound free right b hB]
+    rw [(fillₛ formula_encode_of_decode .. hA), (fillₛ formula_encode_of_decode .. hB)]
   | _ + 11 => cases h
 termination_by structural input
 

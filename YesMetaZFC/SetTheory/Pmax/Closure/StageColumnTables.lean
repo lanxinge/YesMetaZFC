@@ -25,7 +25,7 @@ theoremₛ cl_pair_column_l (kp : M.Models KP) {δ A} (fn : M.IsSetFunction (kp_
     code := closedₛ cl_pair_column_m b (.bound 2) (.bound 3) (.bound 1) .newest
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rp_proj_delta_l ..)) }
   let ψ := S1_binary.of_delta0 φ
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => R),fun _ => A⟩
+  let ρ := envₛ[A, R]
   have sat i x : ψ.schema.denote ρ i x ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x := by
     apply (S1_binary.of_delta0_sat_l φ ρ i x).trans
     apply (BinarySchema.read_open _ _ ρ i x).trans
@@ -33,13 +33,13 @@ theoremₛ cl_pair_column_l (kp : M.Models KP) {δ A} (fn : M.IsSetFunction (kp_
       ⟨fun ⟨r,_,ir,rx⟩ => ⟨r,ir,rx⟩,fun ⟨r,ir,rx⟩ => ⟨r,(range r).mpr ⟨i,ir⟩,ir,rx⟩⟩
   have total i (iw : M.mem i δ) : ∃ x, ψ.schema.denote ρ i x := by
     obtain_dep ⟨r,ir⟩ := (dom i).mp iw
-    obtain_dep ⟨x,hx⟩ := rp_proj_total_l kp b r
+    obtainₛ x from rp_proj_total_l kp b r
     exact ⟨x,(sat i x).mpr ⟨r,ir,hx⟩⟩
   have unique i (_ : M.mem i δ) x y (hx : ψ.schema.denote ρ i x) (hy : ψ.schema.denote ρ i y) : x = y := by
     obtain_dep ⟨r,ir,rx⟩ := (sat i x).mp hx
     obtain_dep ⟨s,is,sy⟩ := (sat i y).mp hy
     exact rp_proj_unique_l kp.1 rx (fn.2 i s r is ir ▸ sy)
-  obtain_dep ⟨C,read⟩ := KP.s1_graph_l kp ψ ρ δ total unique
+  obtain_dep ⟨C,read⟩ := fillₛ KP.s1_graph_l via [total]
   have edge i x : Rd_entry_d i x C ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x := by
     constructor
     · rintro ⟨p,tag,pC⟩
@@ -51,12 +51,10 @@ theoremₛ cl_pair_column_l (kp : M.Models KP) {δ A} (fn : M.IsSetFunction (kp_
       exact ⟨p,tag,(read p).mpr ⟨i,(dom i).mpr ⟨r,ir⟩,x,(sat i x).mpr ⟨r,ir,rx⟩,tag⟩⟩
   refine ⟨C,⟨fun p pC => ?_,fun i x y ix iy => ?_⟩,fun i => ?_,edge⟩
   · obtain_dep ⟨i,_,x,_,tag⟩ := (read p).mp pC
-    exact ⟨i,x,tag⟩
+    balance via []
   · obtain_dep ⟨r,ir,rx⟩ := (edge i x).mp ix
-    exact unique i ((dom i).mpr ⟨r,ir⟩) x y ((sat i x).mpr ⟨r,ir,rx⟩) ((sat i y).mpr ((edge i y).mp iy))
-  · exact ⟨fun iw => (total i iw).imp fun x hx => (edge i x).mpr ((sat i x).mp hx),fun ⟨x,ix⟩ => by
-      obtain_dep ⟨r,ir,_⟩ := (edge i x).mp ix
-      exact (dom i).mpr ⟨r,ir⟩⟩
+    balance [unique]
+  · balance via []
 
 variable (k : M.Models KP) in
 private set_predicate Cl_appended_pair_d / cl_appended_pair_m (ω α η T' Qs Gs C i r) in M using k, k.1, (kp_pair_l k) :=
@@ -91,8 +89,7 @@ theoremₛ cl_append_column_tables_kp_l (k : M.Models KP)
           (∀ x y, Rd_entry_d x y e ↔ M.mem x (v 1) ∧ x = y) := by
   let Kp := kp_pair_l k
   let φ : BinarySchema 7 := {
-    code := closedₛ cl_appended_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (r i ω α η w a b C) ⟪⌜cl_appended_pair_m⌝ₚ(ω, α, η, w, a, b, C, i, r)⟫ }
   let ρ : Env M 7 := ⟨fun i => [ω,α,η,U,Qs,Gs,C].get i,fun _ => α⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G s Q' G' e, ∃ v : Fin 4 → M.Domain,
       Rd_entry_d i Q Qs ∧ Rd_entry_d i G Gs ∧ Rd_entry_d i s C ∧ Rt_tuple_d v s ∧ KPair_d M r Q' G' ∧
@@ -131,7 +128,7 @@ theoremₛ cl_append_column_tables_kp_l (k : M.Models KP)
   obtain_dep ⟨w,ws,wy,sm,fan⟩ := fans i Q G s Y iq ig is iy
   have eq := rt_tuple_inj_l vs ws
   subst w
-  exact_pack ⟨Q,G,s,e,v,iq,ig,is,vs,wy.symm ▸ iy,wy.symm ▸ sm,wy.symm ▸ fan,d,qs,gs,es⟩
+  balance via []
 
 theoremₛ cl_append_column_tables_l
     {ω Ω z α T Qs Gs H As L E η U δ a F N J X C}

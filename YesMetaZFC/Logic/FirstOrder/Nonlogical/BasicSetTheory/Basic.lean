@@ -44,7 +44,7 @@ theoremₛ equality_implies_membership_agreement
     Term.newestFree (σ := signature) (bound := []) (free := free)
       SetSort.set
   let body : Formula signature [SetSort.set] (SetSort.set :: free) :=
-    element.weakenBound SetSort.set ∈ₘ (.bvar .here)
+    element.weakenBound SetSort.set ∈ₘ bₘ[.here]
   balance [Metatheory.Derives.equality_iff_of_equality, T, FreshVariable.extendContext]
 
 /-- 容器等式可运输任意固定项的成员关系。 -/
@@ -54,7 +54,7 @@ theoremₛ membership_right_iff_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] (element ∈ₘ left) ↔ₘ (element ∈ₘ right) := by
   let body : Formula signature [SetSort.set] free :=
-    element.weakenBound SetSort.set ∈ₘ (.bvar .here)
+    element.weakenBound SetSort.set ∈ₘ bₘ[.here]
   simpa [body] using!
     (Metatheory.Derives.equality_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
@@ -66,7 +66,7 @@ theoremₛ membership_left_iff_of_equality
     (hEquality) :
     Γ ⊢ₘ[T] (left ∈ₘ set) ↔ₘ (right ∈ₘ set) := by
   let body : Formula signature [SetSort.set] free :=
-    (.bvar .here) ∈ₘ set.weakenBound SetSort.set
+    bₘ[.here] ∈ₘ set.weakenBound SetSort.set
   simpa [body] using!
     (Metatheory.Derives.equality_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
@@ -77,7 +77,7 @@ theoremₛ subset_left_iff_of_equality
     (left right set hEquality) :
     Γ ⊢ₘ[T] (left ⊆ₘ set) ↔ₘ (right ⊆ₘ set) := by
   let body : Formula signature [SetSort.set] free :=
-    (.bvar .here) ⊆ₘ set.weakenBound SetSort.set
+    bₘ[.here] ⊆ₘ set.weakenBound SetSort.set
   simpa [body] using!
     (Metatheory.Derives.equality_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
@@ -91,20 +91,20 @@ theoremₛ extensionality_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := extensionality_theory) (Γ := Γ)
     (extensionality_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact rfl)
   simpa only [subst_free, extensionality_instance, agreement_to_equality,
     membership_agreement] using hInstance
 
 /-- 以一个规范 fresh 元素描述集合的通用成员规格。 -/
-noncomputable def membership_specification {bound free : SetContext}
+noncomputable defₛ membership_specification {bound free}
     (candidate : SetTerm bound free)
     (condition : SetFormula bound (SetSort.set :: free)) :
     SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   ((element ∈ₘ candidate.weakenFree SetSort.set) ↔ₘ condition)
     |>.forallFreeTop SetSort.set
 
@@ -143,7 +143,7 @@ noncomputable def membership_specification {bound free : SetContext}
   exact congrArg
     (fun currentCandidate : SetTerm bound (SetSort.set :: free) =>
       Formula.forallFreeTop SetSort.set
-        (((.fvar .here : SetTerm bound (SetSort.set :: free)) ∈ₘ
+        (((vₘ[.here] : SetTerm bound (SetSort.set :: free)) ∈ₘ
           currentCandidate) ↔ₘ
           condition.instantiateTop (replacement.weakenFree SetSort.set)))
     (Term.instantiateTop_weakenFree
@@ -205,8 +205,8 @@ theoremₛ subset_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := subset_theory) (Γ := Γ)
     (subset_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact Or.inl rfl)
   simpa only [subst_free, subset_definition_instance, subset_condition] using

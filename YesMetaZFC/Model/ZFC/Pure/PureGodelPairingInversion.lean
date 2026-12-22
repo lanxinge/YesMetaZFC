@@ -13,11 +13,11 @@ set_option maxRecDepth 32768
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def Band (hℳ : Theory.Models ℳ theory) (shell output : Carrier ℳ) : Prop :=
+noncomputable defₛ Band (hℳ : Theory.Models ℳ theory) (shell output : Carrier ℳ) : Prop :=
   Le (mul hℳ shell shell) output ∧
     membership ℳ output (mul hℳ (succ hℳ shell) (succ hℳ shell))
 
-theoremₛ first_band (hℳ : Theory.Models ℳ theory) {a b}
+theoremₛ first_band (hℳ) {a b}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
     (hLess : membership ℳ a b) : Band hℳ b (PureGodelPairing.firstBranch hℳ a b) := by
   change Band hℳ b (add hℳ (power hℳ b (PureGodelPairing.two hℳ)) a)

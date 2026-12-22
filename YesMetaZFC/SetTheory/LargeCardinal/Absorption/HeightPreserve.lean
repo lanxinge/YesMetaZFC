@@ -68,8 +68,8 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
   dsimp only at background
   rw [predicate] at background
   obtain_dep ⟨Y,e,trans,range,inj,full,fixed,_⟩ := background
-  obtain_dep ⟨q,hq⟩ := generic.inhabited
-  have base := generic.upward q (r.w 8) hq hbase (top q (generic.proper q hq).1)
+  obtainₛ q from generic.inhabited
+  haveₛ base := generic.upward .. hq hbase (top q (generic.proper q hq).1)
   have ground a : Gval_d N (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K) a (j a) := by
     obtain_dep ⟨t,check,_,_⟩ := zf_check_l N r.native hbase a
     exact ⟨r.w 8,t,base,check,checks a t check⟩
@@ -114,7 +114,7 @@ theoremₛ Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : 
   have ew : e w = Ω := moved.eq_l hZF.1 hw
   have code' : Wo_code_d I (e w) (e y) β := ew.symm ▸ ey.symm ▸ code
   obtain_dep ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE
-  exact eq ▸ (ordinals α hα).2
+  balance [eq]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

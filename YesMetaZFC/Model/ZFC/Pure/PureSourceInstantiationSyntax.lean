@@ -57,9 +57,8 @@ theoremₛ formula_wellFormed (h𝒩)
     exact constant h𝒩 1 (by table_mem)
       (numeral_natural h𝒩 _) hFree
   | rel symbol args =>
-    exact relation h𝒩 (numeral_natural h𝒩 _) hFree symbol
-      (arguments 𝒩 values args) (arguments_natural h𝒩 hValues args)
-      (arguments_wellFormed h𝒩 hValues hFree (hTerms _) args)
+    exact fillₛ relation via
+      [numeral_natural h𝒩 _, arguments_natural h𝒩 hValues args, arguments_wellFormed h𝒩 hValues hFree (hTerms _) args]
   | equal left right =>
     balance [equality, numeral_natural, term_natural, term_wellFormed, hTerms]
   | neg body ih =>

@@ -59,7 +59,7 @@ private theoremₛ ct_eval_array_l (z : E.Models ZF) {H B C N} :
   obtainₛ F, funF, law := ⟪t ∈ N ↦ x ∈ Y | ∀ a, a ∈ x ↔ a ∈ B ∧ ∃ p ∈ H, p ∈ C ∧ Rd_entry_d(a, p, t)⟫ using I
   case total =>
     intro t _
-    let ψ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
+    let ψ : UnarySchema 3 := { code := closedₛ set! (x H C F) ⟪⌜ct_hit_table_m⌝ₚ(H, C, F, x)⟫ }
     obtain_dep ⟨x,sep⟩ := ZF.separation_exists_d z ψ envₛ[H, C, t] B
     exact ⟨x,fun a => (sep a).trans (and_congr_right fun _ => readₛ ct_hit_table_sat_l z.1 ..)⟩
   case unique => exact fun t _ x y hx hy => z.1.eq_of_same_members x y (fun a => (hx a).trans ((hy a).symm))
@@ -116,20 +116,20 @@ theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
   have dN := eM.mpr ((pow d).mpr (fun x hx => (empty x hx).elim))
   obtain_dep ⟨i,ii⟩ := count
   obtain_dep ⟨F,ff,onto⟩ := ZF.injection_retract_l J zE ii (fun _ h => h) dN
-  obtainₛ A, fa, comp := ⟪L ∘ F⟫ via ff, fn
+  obtainₛ A, fa, comp := ⟪L ∘ F⟫
   obtain_dep ⟨C,dense⟩ := dense_family_l zE (e B) (e T) (e B)
   obtainₛ D₀, range := ⟪ranₛ(A)⟫
   obtainₛ C₀, cut := ⟪z ∈ C | z ∈ D₀⟫
   let OE := image_cond_order_l (ZF.modelsKP z) zE.1 e ei ef O'
   obtain_dep ⟨s,fs,zero,step⟩ := countable_run_l zE OE hw dc fa (eM.mpr hc)
   obtain_dep ⟨K,members,gK,_⟩ := sequence_filter_l zE OE hw (D := C₀) fs (by
-    chaseₛ) (by
+    balance via []) (by
     intro D hD
     obtain_dep ⟨i,iD⟩ := (range D).mp ((cut D).mp hD).2
     have iw := fa.input_mem_of_pairMember iD
     obtain_dep ⟨j,succ,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨p,_,ip⟩ := fs.2.2 i iw
-    obtain_dep ⟨q,_,jq⟩ := fs.2.2 j jw
+    chaseₛ [fs] at i as ⟨p,_,ip⟩
+    chaseₛ [fs] at j as ⟨q,_,jq⟩
     exact ⟨j,q,jq,(step i j p q succ ip jq).2 D iD ((dense D).mp ((cut D).mp hD).1)⟩)
   obtain_dep ⟨o,empty₀,_⟩ := hw.1.1
   refine ⟨K,fun x hx => (gK.proper x hx).1,
@@ -139,7 +139,7 @@ theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
   have sx : V.MemberSubset S (j B) := fun x hx => (hd.1 x hx).1
   obtain_dep ⟨D,hD,read⟩ := (ct_subset_tables_l z prod (fun _ h => h) O g j gnd).1 S sx
   have dN := eM.mpr ((pow D).mpr hD)
-  obtain_dep ⟨Y,_,DY⟩ := fn.2.2 (e D) dN
+  chaseₛ [fn] at (e D) as ⟨Y,_,DY⟩
   have readE x : E.mem (e x) Y ↔ V.mem (j x) S := by
     apply (law _ _ DY (e x)).trans
     apply Iff.trans _ (read x).symm
@@ -160,12 +160,12 @@ theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
       obtain ⟨q,qB,rfl⟩ := (jf B q).mp qp.1
       exact ⟨e q,⟨eM.mpr qB,fun eq => qp.2.1 (congrArg j (ei eq)),
         (ee _ _ _).mp ((je _ _ _).mpr qp.2.2)⟩,(readE q).mpr qS⟩
-  obtain_dep ⟨n, nY⟩ : ∃ n, Rd_entry_d n Y A := by chaseₛ
+  chaseₛ as ⟨n, nY⟩ : ∃ n, Rd_entry_d n Y A
   have YC := (cut Y).mpr ⟨(dense Y).mpr hd',(range Y).mpr ⟨n,nY⟩⟩
-  obtain_dep ⟨p,hp⟩ := gK.inhabited
+  obtainₛ p from gK.inhabited
   obtain_dep ⟨q,qK,qY⟩ := gK.meets p hp Y YC (fun r hr => hd'.2 r hr.1 hr.2.1)
   obtain ⟨q,_,rfl⟩ := (ef B q).mp (gK.proper q qK).1
-  exact ⟨q,qK,(readE q).mp qY⟩
+  balance via []
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
@@ -178,7 +178,7 @@ theoremₛ ct_low_size_l (s : Cr_stage_m Z ω η) : M.CardinalLessOrEqual I s.co
   obtain_dep ⟨w,_,hw,above,reg,strong,_,_⟩ := h.woodin _ _ s.edge
   have eq := hw.eq_l Z.1 h.omega
   obtain_dep ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l I hZFC h.omega (eq ▸ above) reg strong s.rank
-  obtainₛ g, hg := ⟪invₛ(f)⟫ via bf
+  letₛ g := ⟪invₛ(f)⟫ via bf
   obtainₛ j, fj := ⟪s.conditions ↪ s.set⟫ using I via (fun c hc => ((s.carrier c).mp hc).1.1)
   exact ZF.exists_compositionInjection Z I fj hg.1
 
@@ -222,10 +222,10 @@ theoremₛ ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
   obtainₛ D, prod := ⟪B × s.conditions⟫ using I
   obtainₛ N, pow := ⟪𝒫(D)⟫
   obtain_dep ⟨f,fs⟩ := ct_low_size_l hZFC h s
-  obtainₛ g, fg := ⟪s.height ↪ κ⟫ using I via hs
+  obtainₛ g, fg := ⟪s.height ↪ κ⟫ using I
   have sSize := ZF.exists_compositionInjection Z I fs fg
   have bound := ZF.infinite_product_l I Z h.omega inf size sSize prod
-  obtain_dep ⟨ν,hν,f,hf⟩ := ZF.strong_power_bound_l I Z strong ht bound pow
+  obtain_dep ⟨ν,hν,f,hf⟩ := fillₛ ZF.strong_power_bound_l via [Z]
   obtain_dep ⟨i,ii⟩ := ct_old_ordinal_count_l hZFC h.omega wω reg.isLimitOrdinal t.rank hν t.carrier t.order gt e ei ef eg
   have count := ZF.exists_compositionInjection zE (kp_pair_l (ZF.modelsKP zE)) (image_injection_l e ei ef hf) ii
   have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP zE) h.omega

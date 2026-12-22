@@ -36,8 +36,8 @@ private theoremₛ rq_compare_l {D θ U f g} (oθ : M.IsOrdinal θ)
   refine .inl ⟨E,eU,fun i h => ?_⟩
   obtain_dep ⟨iD,na⟩ := (b i).mp (eb i h)
   have nc := ((d i).mp (ed i h)).2
-  obtain_dep ⟨x,xθ,ix⟩ := ff.2.1 i iD
-  obtain_dep ⟨y,yθ,iy⟩ := fg.2.1 i iD
+  chaseₛ [ff] at i as ⟨x,xθ,ix⟩
+  chaseₛ [fg] at i as ⟨y,yθ,iy⟩
   rcases oθ.wellOrder.linear.compare x xθ y yθ with e | h | h
   · exact ⟨x,xθ,ix,(Z.1.eq_of_same_members x y e).symm ▸ iy⟩
   · exact (na ((a i).mpr ⟨iD,x,xθ,y,yθ,ix,iy,h⟩)).elim
@@ -61,7 +61,7 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
   let kp := ZF.modelsKP Z
   obtainₛ G, space := ⟪D ⟶ θ⟫ using I
   obtain ⟨a,aθ⟩ := ne
-  obtainₛ f, ff, _ := ⟪D ↦ a⟫ using I via aθ
+  obtainₛ f, ff, _ := ⟪D ↦ a⟫ using I
   obtain_dep ⟨R,well,rel⟩ := wf_membership_l Z θ
   obtain_dep ⟨c,p,C,T,h⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f h => fn0_of_function_l kp ((space f).mp h)) ⟨f,(space f).mpr ff⟩ R
@@ -82,7 +82,7 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
       obtain_dep ⟨A,aU,desc⟩ := (points fp fp).mp bb
       obtain_dep ⟨i,ia⟩ := ultra.2.1 A aU
       obtain_dep ⟨x,xθ,y,yθ,ix,iy,xy⟩ := desc i ia
-      have fn := (space f).mp (h.map.projection.input_mem_of_pairMember fp)
+      have fn := (space f).mp (by chaseₛ [h.map.projection])
       exact KP.mem_irrefl_d kp x ((fn.1.2 i y x iy ix) ▸ xy)
     · intro B bC E eC F fC be ef
       obtain_dep ⟨f,fp⟩ := rep B bC
@@ -94,13 +94,13 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
       refine (points fp hp).mpr ⟨L,lU,fun i il => ?_⟩
       obtain_dep ⟨x,xθ,y,yθ,ix,iy,xy⟩ := ab i (la i il)
       obtain_dep ⟨z,zθ,t,tθ,iz,it,zt⟩ := bc i (lb i il)
-      have eq : z = y := by chaseₛ [h.map]
+      chaseₛ [h.map] as eq : z = y
       exact_pack ⟨x,xθ,t,tθ,ix,it,(oθ.mem tθ).transitive y (eq ▸ zt) x xy⟩
     · intro B bC E eC
       obtain_dep ⟨f,fp⟩ := rep B bC
       obtain_dep ⟨g,gp⟩ := rep E eC
-      have fn := fn0_of_function_l kp ((space f).mp (h.map.projection.input_mem_of_pairMember fp))
-      have gn := fn0_of_function_l kp ((space g).mp (h.map.projection.input_mem_of_pairMember gp))
+      have fn := fn0_of_function_l kp ((space f).mp (by chaseₛ [h.map.projection]))
+      have gn := fn0_of_function_l kp ((space g).mp (by chaseₛ [h.map.projection]))
       rcases rq_compare_l Z oθ ultra fn gn with eq | le | gt
       · have same := (rp_kernel_l I Z.1 ultra.1.base_l h.map fp gp).mpr eq
         exact .inl (fun x => same ▸ Iff.rfl)
@@ -158,7 +158,7 @@ private theoremₛ rq_test_pull_l {D E θ U V t f g f' g'}
         and_congr_right fun _ => and_congr (cf.value_l ft ff ij) (and_congr (cg.value_l ft fg ij) Iff.rfl)
   have rb i : M.mem i B ↔ M.mem i E ∧ Rq_test_d b θ f' g' i := by
     refine (pull i).trans (and_congr_right fun hi => ⟨?_,?_⟩)
-    · chaseₛ
+    · balance via []
     · chaseₛ
   have large {X W C : M.Domain} {test : M.Domain → Prop}
       (filter : FilterZF.IsFilter_d (ℳ := M) X W)
@@ -187,10 +187,10 @@ theoremₛ Rq_ordinal_quotient_d.project_l
       (a = b ↔ x = y) ∧ (M.mem a b ↔ M.mem x y) := by
     obtain_dep ⟨f,f',fa,fx,cf⟩ := ax
     obtain_dep ⟨g,g',gb,gy,cg⟩ := by₀
-    have ff := fn0_of_function_l kp ((h.space f).mp (h.function.input_mem_of_pairMember fa))
-    have fg := fn0_of_function_l kp ((h.space g).mp (h.function.input_mem_of_pairMember gb))
-    have old := h.read f g a b fa gb
-    have new := k.read f' g' x y fx gy
+    have ff := fn0_of_function_l kp ((h.space f).mp (by chaseₛ [h.function]))
+    have fg := fn0_of_function_l kp ((h.space g).mp (by chaseₛ [h.function]))
+    haveₛ old := h.read .. fa gb
+    haveₛ new := k.read .. fx gy
     exact ⟨old.1.trans ((rq_test_pull_l Z u v push ft ff fg cf cg false).trans new.1.symm),
       old.2.trans ((rq_test_pull_l Z u v push ft ff fg cf cg true).trans new.2.symm)⟩
   obtainₛ (point) j, fn, graph := ⟪a ∈ δ ↦ b ∈ γ | Rq_lift_value_d(E, D, θ, t, q, r, a, b)⟫ using I
@@ -200,18 +200,18 @@ theoremₛ Rq_ordinal_quotient_d.project_l
     have ff := fn0_of_function_l kp ((h.space f).mp fG)
     obtain_dep ⟨f',cp⟩ := cp0_exists_l kp ft ff
     have fH := (k.space f').mpr (fn0_function_l kp cp.1)
-    obtain_dep ⟨b,_,fb⟩ := k.function.2.2 f' fH
-    refine ⟨b, k.function.output_mem_of_pairMember fb, ⟨f,f',fa,fb,cp⟩, ?_⟩
+    chaseₛ [k.function] at f' as ⟨b,_,fb⟩
+    refine ⟨b, by chaseₛ [k.function] , ⟨f,f',fa,fb,cp⟩, ?_⟩
     intro y ay
     exact ((comparison ⟨f,f',fa,fb,cp⟩ ay).1).mp rfl
   have law a b : Rd_entry_d a b j ↔ Rq_lift_value_d E D θ t q r a b := by
     refine (graph a b).trans ⟨fun h => h.2,?_⟩
     intro h₀
     obtain_dep ⟨f,g,fa,gb,cp⟩ := h₀
-    exact ⟨h.function.output_mem_of_pairMember fa,⟨f,g,fa,gb,cp⟩⟩
+    exact ⟨by chaseₛ [h.function] ,⟨f,g,fa,gb,cp⟩⟩
   refine ⟨j,⟨fn,fun a b x ax bx => ?_⟩,law,fun a b x y ax by₀ => ?_⟩
   · exact (comparison ((law a x).mp ax) ((law b x).mp bx)).1.mpr rfl
-  · exact (comparison ((law a x).mp ax) ((law b y).mp by₀)).2
+  · balance [comparison]
 
 /-- 同一代表上的坐标复合给出序数商投影的交换律。 -/
 theoremₛ rq_lift_comp_l
@@ -225,20 +225,20 @@ theoremₛ rq_lift_comp_l
     ∀ x z, Rq_lift_value_d F D θ u p r x z ↔ ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z k := by
   let kp := ZF.modelsKP Z
   have middle {f x} (fx : Rd_entry_d f x p) :=
-    fn0_of_function_l kp ((a.space f).mp (a.function.input_mem_of_pairMember fx))
+    fn0_of_function_l kp ((a.space f).mp (by chaseₛ [a.function]))
   intro x z
   constructor
   · rintro ⟨f,h,fx,hz,fh⟩
     have ff := middle fx
     obtain_dep ⟨g,fg⟩ := cp0_exists_l kp ft ff
-    obtain_dep ⟨y,_,gy⟩ := b.function.2.2 g ((b.space g).mpr (fn0_function_l kp fg.1))
+    chaseₛ [b.function, ((b.space g).mpr (fn0_function_l kp fg.1))] at g as ⟨y,_,gy⟩
     obtain_dep ⟨h',gh'⟩ := cp0_exists_l kp fs fg.1
-    have same := cp0_unique_l Z.1 fu.1 ff (Cp0_d.assoc_l ft fs fu ff fg gh') fh
+    have same := cp0_unique_l Z.1 fu.1 ff (fillₛ Cp0_d.assoc_l via []) fh
     exact ⟨y,(l x y).mpr ⟨f,g,fx,gy,fg⟩,(m y z).mpr ⟨g,h,gy,hz,same ▸ gh'⟩⟩
   · rintro ⟨y,xy,yz⟩
     obtain_dep ⟨f,g,fx,gy,fg⟩ := (l x y).mp xy
     obtain_dep ⟨h,gh⟩ := cp0_exists_l kp fs fg.1
-    obtain_dep ⟨z',_,hz⟩ := c.function.2.2 h ((c.space h).mpr (fn0_function_l kp gh.1))
+    chaseₛ [c.function, ((c.space h).mpr (fn0_function_l kp gh.1))] at h as ⟨z',_,hz⟩
     have yh := (m y z').mpr ⟨g,h,gy,hz,gh⟩
     have same := jk.1.2 y z' z yh yz
     exact ⟨f,h,fx,same ▸ hz,by balance [Cp0_d.assoc_l, middle]⟩

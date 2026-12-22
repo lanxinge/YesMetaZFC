@@ -31,9 +31,9 @@ theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
   have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
   have lim := reg.isLimitOrdinal
-  have wV := ZF.v_ordinal_mem_l I Z rank wδ
+  haveₛ wV := ZF.v_ordinal_mem_l via [Z]
   obtain_dep ⟨β,U,hβ,rU,haU⟩ := (ZF.v_limit_mem_l I Z rank lim.2.2 a).mp ha
-  obtainₛ f, hf, constant := ⟪δ ↦ β⟫ using I via hβ
+  obtainₛ f, hf, constant := ⟪δ ↦ β⟫ using I
   obtain_dep ⟨t,ht,tω⟩ := hw.exists_ordinalOne_mem
   have tV := (v_transitive_l I rank) ω wV t tω
   obtain_dep ⟨P,ps,tag⟩ := wd_rows_exists_l Z (F := F) rank lim tV
@@ -44,8 +44,8 @@ theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
   obtain_dep ⟨L,R,W,N,S,B,i,k,_,κL,_,_,_,_,_,h,_⟩ := family ω wδ
   have tx := v_transitive_l I rank
   have wκ := ed_critical_omega_l I Z hw h.embedding tx h.transitive h.critical
-  have βκ : M.mem β κ := by chaseₛ
-  have measurable := h.measurable_l Z hw rank lim κL
+  have βκ : M.mem β κ := by balance via []
+  haveₛ measurable := h.measurable_l via []
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z h.critical.ordinal
   have haK := ZF.v_mono_l I Z rU rK (h.critical.ordinal.transitive β βκ) a haU
   refine_pack ⟨κ,K,A,κδ,measurable,rK,haK,?_⟩
@@ -69,25 +69,25 @@ theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
       tx K (ZF.v_mem_l I Z rK rank κδ) x hx))).symm)
   have image := wd_row_image_l Z hw tx h.transitive h.embedding (h.critical.fixed t tκ)
     (h.critical.fixed n nκ) ik ie trace
-  have cover := h.image_cover_l Z hw rank lim rW rK ik
+  haveₛ cover := h.image_cover_l via []
   have bV := ZF.v_mono_l I Z rW rank (lim.1.transitive L Lδ) b bW
   have row := (wd_budget_other_entry_l Z rank Lδ rW ol h other tz tW nW bW).trans
     ((wd_row_read_l Z other ps tz).symm.trans (read b))
-  chaseₛ
+  balance via []
 
 /-- 任意指定低秩参数以上，可以同时反射所有临界点以下的全塔预稠密任务。 -/
 theoremₛ ft_woodin_predense_l .. (hw wd rank ha rows)
     (tasks : ∀ n D, Rd_entry_d n D F → Ft_predense_d I ω V D) :
     ∃ κ K, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
       ∀ n D, M.mem n κ → Rd_entry_d n D F → ∃ E, Sp_inter_d D K E ∧ Ft_predense_d I ω K E := by
-  obtain_dep ⟨κ,K,A,κδ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
+  obtain_dep ⟨κ,K,A,κδ,meas,rK,haK,family⟩ := fillₛ ft_woodin_rows_l via []
   obtain_dep ⟨w,_,ho,wδ,reg,_,_,_⟩ := wd
   have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
   have vt := v_transitive_l I rank
-  have kV := ZF.v_mem_l I Z rK rank κδ
+  haveₛ kV := ZF.v_mem_l via [Z]
   refine_pack ⟨κ,K,κδ,meas,rK,haK,fun n D nκ nd => ?_⟩
   obtain_dep ⟨E,cut⟩ := sp_inter_exists_l (ZF.modelsKP Z) D K
   have eV := v_subset_mem_l I rank kV (fun b hb => ((cut b).mp hb).1)
@@ -108,11 +108,11 @@ theoremₛ ft_woodin_predense_l .. (hw wd rank ha rows)
   have bW := into b (bound b (by simp))
   have cW := into c (bound c (by simp))
   obtain_dep ⟨_,_,mx,mn,map,Zx,Zn⟩ := h.models
-  obtain_dep ⟨K',kn,ik⟩ := map.1.1.2.2 K kV
-  obtain_dep ⟨E',en,ie⟩ := map.1.1.2.2 E eV
+  chaseₛ [map.1] at K as ⟨K',kn,ik⟩
+  chaseₛ [map.1] at E as ⟨E',en,ie⟩
   have coverK := h.image_cover_l Z hw rank lim rW rK ik
   have be := (read n D E K' E' nκ nd cut ik ie b bW).mp bd
-  have pp := h.low_fixed_l Z hw rank lim rW ll κL rK p hp.1
+  haveₛ pp := h.low_fixed_l via [hp.1]
   let nz : Nonempty {x // M.mem x V} := ⟨⟨ω,wV⟩⟩
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,h.omega_mem⟩⟩
   let U := rt_model_l V nz
@@ -146,7 +146,7 @@ theoremₛ ft_woodin_predense_l .. (hw wd rank ha rows)
       (ft_le_native_l Z h.transitive nn zU' c' p').mpr cp,(ft_le_native_l Z h.transitive nn zU' c' b').mpr cb⟩
   have move := (smem_formula_l I mx nz φ ρ).trans
     ((smap_source_l I Z hw mx.1 mn.1 map φ fc ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩
-      (Fin.cases pp (Fin.cases ik (Fin.cases ie (fun _ => h.critical.fixed ω wκ))))).trans
+      (by rowₛ [h.critical.fixed ω wκ])).trans
       (smem_formula_l I mn nn φ η).symm)
   obtain_dep ⟨q,hq,hq',r,hr,rp,rq⟩ := (sat zU ρ).mp (move.mpr target)
   let w₀ : U.Domain := ⟨ω,wV⟩

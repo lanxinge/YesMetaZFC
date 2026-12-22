@@ -35,7 +35,7 @@ theoremₛ rr_measure_read_l {N T Γ Y S k D i t A B V}
     (spec : ∀ C, M.mem C V ↔ ∃ b, M.mem b N ∧ M.PairMember I b u.val T ∧ Rt_trace_d I D i T b C)
     (trace : Rt_trace_d I D t S A B) : M.mem B V ↔ M.PairMember I a.val u.val T := by
   refine_balance [rt_measure_read_l, (rr_trace_transport_l I fk pred ft id rt ha).mpr trace]
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -78,7 +78,7 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
   have inside x (hx : M.mem x D) : M.mem x Γ :=
     (carrier x).mpr ⟨((dc x).mp hx).1, trans d hdU ⟨x, ((dc x).mp hx).1⟩ ((dc x).mp hx).2⟩
   obtainₛ t₀, ft₀, ts₀ := ⟪x ∈ D ↦ y ∈ N | x = y⟫ using I
-  case bound => exact fun x y hx hy => hy ▸ ((dc x).mp hx).1
+  case bound => balance via []
   have id x y : Rd_entry_d x y t₀ ↔ M.mem x D ∧ x = y :=
     ts₀ x y
   have dom₀ s x (hsx : Rd_entry_d s x t₀) : Rd_entry_d x d.val T :=
@@ -88,7 +88,7 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
     exact ⟨x, hxD, (id x x).mpr ⟨hxD, rfl⟩⟩
   obtainₛ t, rt := ⟪k ↾ D⟫ using I
   have ft := rt.isSetFunctionFromTo fk.1 inside
-  obtain_dep ⟨b, hb, hdb⟩ := fk.1.2.2 d.val ((carrier d.val).mpr ⟨d.property, hdU⟩)
+  chaseₛ [fk, ((carrier d.val).mpr ⟨d.property, hdU⟩)] at d.val as ⟨b, hb, hdb⟩
   have hbH := (image b).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hdU⟩, hdb⟩
   have dom s x (hsx : Rd_entry_d s x t) : Rd_entry_d x b S :=
     (pred d.val b hdb x).mpr ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
@@ -105,19 +105,19 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
       obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N₀.Domain)⌝ₛ⟫
       have haU := ownerClosed d.val a.val d.property a.property hdU
         (fun x hx hxa => ((cut ⟨x, hx⟩).mp hxa).1)
-      obtain_dep ⟨a', ha', haa⟩ := fk.1.2.2 a.val ((carrier a.val).mpr ⟨a.property, haU⟩)
+      chaseₛ [fk, ((carrier a.val).mpr ⟨a.property, haU⟩)] at a.val as ⟨a', ha', haa⟩
       refine ⟨a', ha', (traces a.val a' haa A).mp (fun s => (trace s).trans ?_)⟩
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
-        ((cut ⟨x, ft₀.output_mem_of_pairMember hsx⟩).trans (and_iff_right (dom₀ s x hsx))).symm
+        ((cut ⟨x, by chaseₛ⟩).trans (and_iff_right (dom₀ s x hsx))).symm
     · rintro ⟨B, hB, trace⟩
       obtain_dep ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω mx theory model hq true hb hB
       obtain_dep ⟨a, ha, haa⟩ := (image a').mp (closed b a' hb ha' hbH
         (fun x hx hxa => ((cut x hx).mp hxa).1))
       refine (source A).mpr ⟨a, ((carrier a).mp ha).1, (traces a a' haa A).mpr (fun s => (trace s).trans ?_)⟩
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
-        ((cut x (ft.output_mem_of_pairMember hsx)).trans (and_iff_right (dom s x hsx))).symm
+        ((cut x (by chaseₛ)).trans (and_iff_right (dom s x hsx))).symm
   obtain_dep ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
-  have ultra := rt_ultra_l I hZF nx hN d u ft₀ dom₀ onto₀ power source measure spec
+  haveₛ ultra := rt_ultra_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Internal

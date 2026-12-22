@@ -32,7 +32,7 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   have ord := h.diagram.order.ordinal
   obtain ⟨ho, hj⟩ := h.diagram.order.bound o j (h.diagram.map_bound_l oj)
   obtain_dep ⟨a₀, X₀, U₀, c₀, R₀, so⟩ := h.at_l ho
-  obtain ⟨rfl, rfl, rfl⟩ := h.root o a₀ X₀ U₀ c₀ R₀ zero so
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   obtain_dep ⟨T, W, d, S, sj⟩ := h.at_index_l jb
   obtain_dep ⟨s, a, fs, inc, _, above, app⟩ :=
     nm_append_read_l z (hw.members_areOrdinals k n hn) hm seeds.1 seeds.2.1
@@ -46,7 +46,7 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
     have xa := above l x lx
     rcases (ord.mem hj).compare_eq_l z.1 rj ij with rfl | ri | ir
     · exact (KP.mem_irrefl_d k a (h.index_function.2 r x a rx ia ▸ xa)).elim
-    · exact ⟨r, ri, rx⟩
+    · balance via []
     · have oa := (h.stages i a Y N c R si).1.ordinal
       exact (KP.mem_irrefl_d k a (oa.transitive x xa a (h.index_lt_l z ir ia rx))).elim
   -- 分解原箭头，在末种子出现的紧邻后继读取该列。
@@ -54,7 +54,7 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   have lj := dj_successor_le_l k (ord.mem hi) (ord.mem hj) il ij
   have hl := lj.elim (fun e => e.symm ▸ hj) (ord.transitive j hj l)
   obtain_dep ⟨v, A, M', e, R', sl⟩ := h.at_l hl
-  obtain_dep ⟨u, iu, next⟩ := h.successor i l a Y N c R v A M' e R' il si sl
+  obtain_dep ⟨u, iu, next⟩ := fillₛ h.successor via []
   have oi := (ord.compare_eq_l z.1 ho hi).imp_right (fun p => p.resolve_right (zero i))
   obtain_dep ⟨p, op⟩ := h.map_l ho hi oi
   obtain_dep ⟨q, lq⟩ := h.map_l hl hj lj
@@ -64,12 +64,12 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   obtain_dep ⟨m', sm, mw⟩ := hw.1.2 n hn
   have mw := sm.eq z.1 hm ▸ mw
   have av := (dj_succ_stage_l z (h.stages i a Y N c R si).1 next).2.1
-  have ov := (h.stages l v A M' e R' sl).1.ordinal
+  have ov := (fillₛ h.stages .. sl).1.ordinal
   have ft : Fn0_d m v t := seeds.1.retarget_l fun r x rx =>
     ((app.2 r x).mp rx).elim (fun sx => ov.transitive a av x (above r x sx)) (fun p => p.2.symm ▸ av)
   have later := h.mem_iff_l lq (h.fixed_tuple_l z lq sl sj hw mw ft) eq
   -- 源层收集实际截面，连同谓词迹一起搬到第 i 层。
-  have st := (h.stages o a₀ X₀ U₀ c₀ R₀ so).1
+  have st := (fillₛ h.stages .. so).1
   obtain_dep ⟨β, ob, lev⟩ := st.level
   have tr := ja_value_trans_l (ZF.models_kpi_l z) lev
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
@@ -77,16 +77,16 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev st.index hn
   obtain_dep ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev st.index
     (tr a₀ st.index n nk) px (fp.input_mem_of_pairMember ep)
-  obtain_dep ⟨P', _, pp⟩ := fp.2.2 P px
-  obtain_dep ⟨H', hy, hh⟩ := fp.2.2 H hx
-  obtain_dep ⟨J', _, jj⟩ := fp.2.2 J jx
-  obtain_dep ⟨B', _, bb⟩ := fp.2.2 B bx
+  chaseₛ [fp] at P as ⟨P', _, pp⟩
+  chaseₛ [fp] at H as ⟨H', hy, hh⟩
+  chaseₛ [fp] at J as ⟨J', _, jj⟩
+  chaseₛ [fp] at B as ⟨B', _, bb⟩
   have sp := (h.tuple_space_l z op so si hw hn space pp s).mpr (fn0_function_l k fa)
   have row := h.last_table_l z op so si nk pp ep hh jj bb tab
   have add := ra_fs_append_of_l k (fn0_function_l k fs).1.1 app.1.1 app.2
-  have seed := h.last_seed_l z iu si sl hw hn next hy (h.cut_image_l z op so si hh jj cut) row eu sp fa add
+  haveₛ seed := h.last_seed_l via [z, h.cut_image_l z op so si hh jj cut]
   exact later.symm.trans (seed.trans ((ih i a p B B' s ia op bb old).trans
-    (tab.measure_l Z hw st sample hn hm space bx (fp.input_mem_of_pairMember ep) (tr H hx) cut).symm))
+    (tab.measure_l Z hw st sample hn hm space bx (by chaseₛ) (tr H hx) cut).symm))
 
 /-- 历史任一阶段的递增临界点列落入原集合的像，当且仅当该集合在某个测度一集上齐次。 -/
 theoremₛ measure_seed_l {n j b f E E' t} (hn)
@@ -102,7 +102,7 @@ theoremₛ measure_seed_l {n j b f E E' t} (hn)
     intro j b f E E' t jb oj ee ts
     have ho := (h.diagram.order.bound o j (h.diagram.map_bound_l oj)).1
     obtain_dep ⟨a, Y, N, c, R, so⟩ := h.at_l ho
-    obtain ⟨ea, ey, eu⟩ := h.root o a Y N c R zero so
+    obtain ⟨ea, ey, eu⟩ := fillₛ h.root via []
     subst a Y N
     have st := (h.stages o κ X U c R so).1
     obtain_dep ⟨r₀, empty₀, rw₀⟩ := hw.1.1

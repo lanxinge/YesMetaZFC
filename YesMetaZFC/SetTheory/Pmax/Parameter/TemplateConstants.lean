@@ -15,8 +15,8 @@ theoremₛ kq_pair_hmem_l {ω θ K} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal 
     ∃ L J, M.mem L K ∧ M.mem J K ∧ M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
   obtain_dep ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
-  have wK := ZF.h_ordinal_l I Z lim hK wθ
-  have lK := ZF.h_product_limit_l Z hw lim wθ hK wK wK prod
+  haveₛ wK := ZF.h_ordinal_l via []
+  haveₛ lK := ZF.h_product_limit_l via [wθ, hK, prod]
   exact_pack ⟨L,J,lK,by balance [kq_function_hmem_l] ,prod,fn,table⟩
 
 /-- 有限种子进入坍塌图以后，配对定义域和表的原像就是原集合。 -/
@@ -28,13 +28,13 @@ theoremₛ kq_pair_preimage_l {ω X c R Y d S j L J L' J'}
     (wX : M.mem ω X) (ll : Rd_entry_d L' L j) (jj : Rd_entry_d J' J j)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω) :
     L' = L ∧ J' = J := by
-  have ww := map.omega_l I Z hw trX trY src dst wX
+  haveₛ ww := map.omega_l via []
   have pp := (mh_product_collapse_l Z hw src dst trX trY map kx ky ll ww ww).mpr prod
   have eq := Z.1.eq_of_same_members L' L fun p => (pp p).trans (prod p).symm
   subst L'
   have pre := (map.function_l Z hw trX trY src dst ll ww jj).mpr (fn0_of_function_l kp fn)
-  have fix := (kq_pair_fixed_l Z hw trX trY src dst map wX (map.1.1.input_mem_of_pairMember ll)
-    (map.1.1.input_mem_of_pairMember jj) prod (fn0_function_l kp pre)).2
-  exact ⟨rfl,map.1.1.1.2 J' J' J fix jj⟩
+  have fix := (fillₛ kq_pair_fixed_l via
+    [map.1.1.input_mem_of_pairMember ll, map.1.1.input_mem_of_pairMember jj, fn0_function_l kp pre]).2
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

@@ -19,7 +19,7 @@ local_alias "Dst" => smdl_structure_l I (R := T) dst.1.2.1
 include h
 
 /-- 允许目标参数不在常值图的像中。 -/
-theoremₛ transfer_l {φ : Formula 1 n} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
+theoremₛ transfer_l {φ} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
     (all : ∀ ρ : Env Src n, Formula.satisfies ρ φ) (σ : Env Dst n) : Formula.satisfies σ φ := by
   obtain_dep ⟨s,f,fw,out⟩ := t.tuple_l Z (fun i => (σ.bound i).val) (fun i => (σ.bound i).property)
   have hit := h.sigma_l Z pr cl s f fw σ out
@@ -51,8 +51,7 @@ private theoremₛ rud_l : Rd_closed_d t.U := by
     rw [pr_base_sat_l I k src base.trans _ φ (jc_rud_s o).delta0]
     simp only [φ,jc_rud_s,schema_read,rd_graph_sat_l k]
     exact good
-  let σ : Env Dst 3 := ⟨Fin.cases ⟨x,xu⟩ (Fin.cases ⟨y,yu⟩ (fun _ => ⟨z,zu⟩)),fun _ => ⟨x,xu⟩⟩
-  obtain_dep ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all σ)
+  obtain_dep ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all envₛ[Dst | x, y, z])
   have vw : Rd_fun_d o x y z v.val := by
     rw [pr_base_sat_l I k dst t.iso.transitive _ φ (jc_rud_s o).delta0] at good
     simp only [φ,jc_rud_s,schema_read,rd_graph_sat_l k] at good
@@ -63,11 +62,11 @@ private theoremₛ rud_l : Rd_closed_d t.U := by
 theoremₛ closed_l : Ra_closed_d V t.U := by
   refine ⟨h.rud_l Z,?_⟩
   intro x xu y cut
-  let φ : Formula 1 1 := .existsE (pr_cut_m (.bound 1) .newest)
+  let φ := class! ⟪x | ∃ y, ⌜pr_cut_m⌝ₚ(x, y)⟫
   have pr : Pr_sigma1_d φ := .existsE (.bounded (.cut _ _))
   have cl : φ.FreeClosed := pr_cut_closed_l _ _ rfl rfl
   have all (ρ : Env Src 1) : Formula.satisfies ρ φ := by
-    obtain_dep ⟨z,hz⟩ := ra_cut_exists_l k R (ρ.bound 0).val
+    obtainₛ z from ra_cut_exists_l k R (ρ.bound 0).val
     have zx := (ja_value_closed_l (ZF.models_kpi_l Z) t.family.ordinal t.family.level).2
       _ (ρ.bound 0).property z hz
     refine (Formula.satisfies_exists_iff ..).mpr ⟨⟨z,zx⟩,?_⟩

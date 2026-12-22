@@ -23,14 +23,14 @@ structure Code_m (P : SortContext τ) where
   pos_m : Positive_m pos
   neg_m : Positive_m neg
 
-noncomputable def Code_m.defines_m {B : Structure.{0,0,0,u} τ} {P : SortContext τ} (c : Code_m P) (ν : Env B [] P)
+noncomputable defₛ Code_m.defines_m {B : Structure.{0,0,0,u} τ} {P : SortContext τ} (c : Code_m P) (ν : Env B [] P)
     (X : Z2.num_l B → Prop) : Prop :=
   ∀ n, (c.pos.satisfies (ν.pushFree n) ↔ X n) ∧ (c.neg.satisfies (ν.pushFree n) ↔ ¬ X n)
 
-noncomputable def Def_d (B : Structure.{0,0,0,u} τ) (X : Z2.num_l B → Prop) : Prop :=
+noncomputable defₛ Def_d (B : Structure.{0,0,0,u} τ) (X) : Prop :=
   ∃ (P : SortContext τ) (c : Code_m P) (ν : Env B [] P), c.defines_m ν X
 
-theoremₛ inhabited_m (B : Structure.{0,0,0,u} τ) : Nonempty {X // Def_d B X} :=
+theoremₛ inhabited_m (B) : Nonempty {X // Def_d B X} :=
   ⟨⟨fun _ => False, List.nil, ⟨.falsum, .truth, .bounded .falsum, .bounded .truth⟩, Env.empty,
     fun _ => ⟨Iff.rfl, iff_of_true trivial (fun h => h)⟩⟩⟩
 
@@ -42,20 +42,20 @@ noncomputable abbrev Params_m (Γ P : SortContext τ) := {s : Logic.Arithmetic.Z
 
 variable {P Q Γ Δ : SortContext τ}
 
-noncomputable def rename_m (r : VariableRenaming P Q) : {s : Logic.Arithmetic.Z2.sort_m} → Expr_m P s → Expr_m Q s
+noncomputable defₛ rename_m (r : VariableRenaming P Q) : {s : Logic.Arithmetic.Z2.sort_m} → Expr_m P s → Expr_m Q s
   | .num, t => t.renameFree r
   | .set, c => ⟨c.pos.renameFree (VariableRenaming.lift r), c.neg.renameFree (VariableRenaming.lift r),
     c.pos_m.rename_free_m _, c.neg_m.rename_free_m _⟩
 
-noncomputable def wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) := fun i => rename_m (VariableRenaming.weaken N) (b i)
+noncomputable defₛ wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) := fun i => rename_m (VariableRenaming.weaken N) (b i)
 
-noncomputable def cons_m {s : Logic.Arithmetic.Z2.sort_m} (x : Expr_m P s) (b : Params_m Γ P) : Params_m (s :: Γ) P
+noncomputable defₛ cons_m {s} (x : Expr_m P s) (b) : Params_m (s :: Γ) P
   | _, .here => x
   | _, .there v => b v
 
-noncomputable def lift_m (b : Params_m Γ P) : Params_m (N :: Γ) (N :: P) := cons_m (s := N) (Term.fvar .here) (wk_m b)
+noncomputable defₛ lift_m (b) : Params_m (N :: Γ) (N :: P) := cons_m (s := N) vₘ[.here] (wk_m b)
 
-noncomputable def term_m (b : Params_m Γ P) (f : Params_m Δ P) : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Expr_m P s
+noncomputable defₛ term_m (b) (f : Params_m Δ P) : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Expr_m P s
   | _, .bvar v => b v
   | _, .fvar v => f v
   | _, .app Logic.Arithmetic.func_m.zero .nil => Logic.Arithmetic.Z2.zero_m
@@ -71,7 +71,7 @@ noncomputable def Holds_d (ν : Env B [] P) : {s : Logic.Arithmetic.Z2.sort_m} �
   | .num, t, x => t.eval ν = x
   | .set, c, X => c.defines_m ν X.val
 
-theoremₛ rename_holds_m (r : VariableRenaming P Q) (η : Env B [] P) (ν : Env B [] Q)
+theoremₛ rename_holds_m (r) (η : Env B [] P) (ν : Env B [] Q)
     (same : ∀ {s} (i : Variable P s), ν.freeVal (r i) = η.freeVal i)
     {s} (e : Expr_m P s) (x : (A).Carrier s) (he : Holds_d η e x) : Holds_d ν (rename_m r e) x := by
   cases s with
@@ -81,7 +81,7 @@ theoremₛ rename_holds_m (r : VariableRenaming P Q) (η : Env B [] P) (ν : Env
     exact ⟨(Env.predicate_rename_m r η ν same e.pos n).trans (he n).1,
       (Env.predicate_rename_m r η ν same e.neg n).trans (he n).2⟩
 
-noncomputable def Env_d (η : Env A Γ Δ) (ν : Env B [] P) (b : Params_m Γ P) (f : Params_m Δ P) : Prop :=
+noncomputable defₛ Env_d (η : Env A Γ Δ) (ν : Env B [] P) (b f) : Prop :=
   (∀ {s} (i : Variable Γ s), Holds_d ν (b i) (η.boundVal i)) ∧
   (∀ {s} (i : Variable Δ s), Holds_d ν (f i) (η.freeVal i))
 

@@ -33,7 +33,7 @@ private theoremₛ finite_exponentiation_addition_value
       ((numₘ(base) ^ₘ numₘ(exponent)) +ₘ numₘ(addend)) ≐ₘ
         (numₘ(base ^ exponent) +ₘ numₘ(addend)) := by
     let context : SetTerm [SetSort.set] [] :=
-      (.bvar .here : SetTerm [SetSort.set] []) +ₘ
+      (bₘ[.here] : SetTerm [SetSort.set] []) +ₘ
         (numₘ(addend) : SetOpenTerm []).weakenBound SetSort.set
     simpa only [context,
       Term.instantiateTop_app,
@@ -57,7 +57,7 @@ private theoremₛ finite_nested_square_add_value
       (((numₘ(left) ^ₘ numₘ(2)) +ₘ numₘ(left)) +ₘ numₘ(right)) ≐ₘ
         (numₘ(left ^ 2 + left) +ₘ numₘ(right)) := by
     let context : SetTerm [SetSort.set] [] :=
-      (.bvar .here : SetTerm [SetSort.set] []) +ₘ
+      (bₘ[.here] : SetTerm [SetSort.set] []) +ₘ
         (numₘ(right) : SetOpenTerm []).weakenBound SetSort.set
     simpa only [context,
       Term.instantiateTop_app,
@@ -81,7 +81,7 @@ private theoremₛ finite_numeral_not_mem_of_not_lt
     FirstOrder.Derives.assumption List.mem_cons_self
   apply (ArithmeticSupport.finite_core
     S.toFiniteSequenceEvaluationSupport.toArithmeticSupport).member_elim
-    right (numₘ(left) : SetOpenTerm []) Formula.falsum hMember
+    right (numₘ(left) : SetOpenTerm []) ⊥ₘ hMember
   intro index hIndex
   have hNe : left ≠ index := by omega
   have hNotEquality :=
@@ -110,7 +110,7 @@ private theoremₛ finite_natural_leq_not_of_gt
   apply FirstOrder.Derives.neg_intro
   have hCondition : [condition] ⊢ₘ[T] condition :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  change [condition] ⊢ₘ[T] Formula.falsum
+  change [condition] ⊢ₘ[T] ⊥ₘ
   have hCases : [condition] ⊢ₘ[T]
       ((numₘ(right) : SetOpenTerm []) ≐ₘ numₘ(left)) ∨ₘ
         ((numₘ(right) : SetOpenTerm []) ∈ₘ numₘ(left)) := by
@@ -189,7 +189,7 @@ theoremₛ finite_numeral_godel_pair_value
     have hNotSecond : ([] : Context signature []) ⊢ₘ[T]
         ¬ₘ (natural_leq_condition
           (numₘ(right) : SetOpenTerm []) (numₘ(left) : SetOpenTerm [])) :=
-      finite_natural_leq_not_of_gt S right left hOrder
+      (fillₛ finite_natural_leq_not_of_gt via [])
     have hSecondImp : ([] : Context signature []) ⊢ₘ[T]
         (natural_leq_condition
           (numₘ(right) : SetOpenTerm []) (numₘ(left) : SetOpenTerm [])) ⟶ₘ
@@ -205,7 +205,7 @@ theoremₛ finite_numeral_godel_pair_value
     balance [Metatheory.Derives.equality_symm, FirstOrder.Derives.iff_elim_right]
   · have hNotFirst : ([] : Context signature []) ⊢ₘ[T]
         ¬ₘ ((numₘ(left) : SetOpenTerm []) ∈ₘ numₘ(right)) :=
-      finite_numeral_not_mem_of_not_lt S left right hOrder
+      (fillₛ finite_numeral_not_mem_of_not_lt via [])
     have hFirstImp : ([] : Context signature []) ⊢ₘ[T]
         ((numₘ(left) : SetOpenTerm []) ∈ₘ numₘ(right)) ⟶ₘ
           (candidate ≐ₘ

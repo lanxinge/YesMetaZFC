@@ -112,7 +112,7 @@ theoremₛ forces_env_l (hE) {a n} (φ) (hφ : φ.FreeClosed)
     | free _ => simp at hc
     | bound i => exact h i
   have hp {n} {ρ η : Env M n} (h : ∀ i, ρ.bound i = η.bound i) (s : M.Domain) :
-      ∀ i, (ρ.push s).bound i = (η.push s).bound i := Fin.cases rfl h
+      ∀ i, (ρ.push s).bound i = (η.push s).bound i := by rowₛ
   induction φ generalizing p <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case falsum => simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_falsum_iff]
   case truth => simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_truth_iff]
@@ -139,13 +139,13 @@ theoremₛ forces_env_l (hE) {a n} (φ) (hφ : φ.FreeClosed)
     exact forall_congr' fun q => imp_congr_right fun _ => not_congr (forall_congr' fun s =>
       imp_congr_right fun _ => forall_congr' fun r => imp_congr_right fun _ => not_congr (ih hφ _ _ (hp he s) r))
 
-private theoremₛ env_push_name_l {n} {ρ : Env M n}
+private theoremₛ env_push_name_l {n} {ρ}
     (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) {s} (hs : Name_d M B s) :
     ∀ t : Term (n + 1), Name_d M B (t.eval (ρ.push s))
   | .free i => hρ (.free i)
   | .bound i => Fin.cases hs (fun i => hρ (.bound i)) i
 
-private theoremₛ env_push_eq_force_l {n p a b} {ρ η : Env M n}
+private theoremₛ env_push_eq_force_l {n p a b} {ρ η}
     (he : ∀ t : Term n, Eq_force_d M B R z p (t.eval ρ) (t.eval η))
     (hab : Eq_force_d M B R z p a b) :
     ∀ t : Term (n + 1), Eq_force_d M B R z p (t.eval (ρ.push a)) (t.eval (η.push b))
@@ -182,8 +182,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 任意名称赋值的力迫真值为正则向下闭集，不要求已有泛型。 -/
-theoremₛ forces_regular_l {a n} (φ ρ)
-    (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
+theoremₛ forces_regular_l {a n} (φ ρ hρ) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
   have hn {P : M.Domain → Prop} (h : Regular_d M B R z P) := regular_neg_l O h.1
   induction φ with
   | falsum =>
@@ -200,7 +199,7 @@ theoremₛ forces_regular_l {a n} (φ ρ)
         regular_eq_l O hZF (hρ (ts 0)) (hρ (ts 1))
     · simp only [Regular_d, Lower_d, Dense_d, Neg_d, Forces_d, force_code_m, code_all_l M hZF.1, imp_code_m, code_neg_l M hZF.1,
         code_conj_l, code_mem_l M hZF.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-      exact regular_all_l (fun t _ => hn (regular_conj_l (regular_mem_l O t _) (hn (regular_mem_l O t _))))
+      balance [regular_all_l, regular_conj_l, regular_mem_l, hn]
   | neg φ ih =>
     simpa only [Regular_d, Lower_d, Dense_d, Neg_d, forces_neg_l hZF.1] using hn (ih ρ hρ)
   | conj φ ψ ih jh =>
@@ -255,9 +254,7 @@ private theoremₛ congr_iff_l {P : M.Domain → M.Domain → Prop} {p s t a b}
     P s t ↔ P a b :=
   ⟨fwd hs ht ha hb h k, fwd ha hb hs ht (eq_force_symm_l hZF hs ha h) (eq_force_symm_l hZF ht hb k)⟩
 
-private theoremₛ mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
-    (ha : Name_d M B a) (hb : Name_d M B b)
-    (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b) :
+private theoremₛ mem_congr_l .. (hs ht ha hb h k) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B R z p a b :=
   by balance [congr_iff_l, mem_force_right_l, mem_force_left_l]
 
@@ -338,7 +335,7 @@ private theoremₛ forces_push_congr_l {a n p s t} (φ : Formula a (n + 1)) (ρ 
     (env_push_eq_force_l (fun v => eq_force_refl_l O hZF hp (hρ v)) he) p (below_refl_l O hp hz)
 
 /-- 隶属于 A 的任意名称见证可在加强后改用 A 的内部支撑中的代表。 -/
-theoremₛ bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ hρ) {W A p t}
+theoremₛ bounded_witness_l .. (φ ρ hρ) {W A p t}
     (hA : M.mem A W) (hW : Supp_d M B W) (ht)
     (hm : Mem_force_d M B R z p t A) (hφ : Forces_d M B R z φ (ρ.push t) p) :
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s A ∧
@@ -429,8 +426,8 @@ theoremₛ eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
   refine order_symm_l hR (fun R => Eq_force_d M B R z p s t) fun {R S} hR he => ?_
   have kp := ZF.modelsKP hZF
   obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
-  obtain_dep ⟨X, hX⟩ := triple_carrier_l M kp B W
-  obtain_dep ⟨F, hF⟩ := bisim_max_l M hZF B R z X
+  obtainₛ X from triple_carrier_l M kp B W
+  obtainₛ F from bisim_max_l M hZF B R z X
   have hf := (eq_force_local_l M kp hW hX hF he.1 hsW htW).mp he
   refine ⟨he.1, F, ?_, hf⟩
   intro v a b hab
@@ -446,7 +443,7 @@ theoremₛ eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
     exact_pack ⟨r, e, f, (below_order_l hR hq.1).mp hr, hef,
       (hR r f hr.1 (supp_entry_l M hW hb hef).2).mp hrf, hre⟩
   have hh := hF.bisim v a b ⟨w, hw, hwF⟩
-  exact ⟨hm false ha hb hh.1, hm true hb ha hh.2⟩
+  balance [hh.1, hh.2]
 
 theoremₛ mem_force_order_l {s t p} (hs ht) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B S z p s t := by

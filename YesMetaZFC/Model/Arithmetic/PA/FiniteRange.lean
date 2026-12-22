@@ -45,7 +45,7 @@ theoremₛ bound_m (hPA)
   refine_balance [bound_rule_m]
   intro h₀ h₁
   let ψ : OpenFormula signature_m (.num :: .num :: Δ) :=
-    .imp (le_m (.fvar .here) (.fvar (.there .here)))
+    .imp (le_m vₘ[.here] vₘ[.there .here])
       (Logic.Arithmetic.FiniteRange.bound_m (Logic.Arithmetic.FiniteRange.insert_m φ) lt_m)
   have hψ (n : num_l ℳ) : ψ.satisfies ((η.pushFree N).pushFree n) ↔
       (le_l n N → ∃ b, ∀ i a, lt_l i n → φ.satisfies ((η.pushFree i).pushFree a) → lt_l a b) := by

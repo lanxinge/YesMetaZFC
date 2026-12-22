@@ -35,11 +35,11 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
   have ea : e a = α := K.1.eq_of_same_members _ _ fun x => (asc x).trans (len x).symm
   have linU i j (ja : W.mem j a) (ij : W.mem i j) : Rd_entry_d i j U := by
     rcases (sa j).mp ja with jk | eq
-    · exact (us i j).mpr (.inl (lin i j jk ij))
+    · balance [us]
     · have ej := k.1.eq_of_same_members j κ eq
       subst j
-      exact (us i κ).mpr (.inr ⟨rfl,.inr ij⟩)
-  have oU := cl_linear_order_image_l K k e ei full order linU
+      balance via []
+  haveₛ oU := cl_linear_order_image_l via []
   have linearU i j (ja : M.mem j (e a)) (ij : M.mem i j) : Rd_entry_d i j (e U) := by
     obtain ⟨j,jₐ,rfl⟩ := (full a j).mp ja
     obtain ⟨i,ij₀,rfl⟩ := (full j i).mp ij
@@ -53,7 +53,7 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
       exact (h.order.forward i j ij).elim (fun eq => eq.symm ▸ oU.refl j ja) (linearU i j ja)⟩)
   obtain_dep ⟨Q,q,qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
     ⟨diag.order.ordinal,diag.model_function,diag.model_domain⟩ order.ordinal sa
-  have q' := cl_fn_domain_image_l K k e ei full q.2.1 q.2.2
+  haveₛ q' := cl_fn_domain_image_l via [q.2.1, q.2.2]
   have eq_at {A F F' : M.Domain} (fn : M.IsSetFunction (kp_pair_l K) F)
       (fn' : M.IsSetFunction (kp_pair_l K) F') (dom : M.IsDomainOf (kp_pair_l K) A F)
       (dom' : M.IsDomainOf (kp_pair_l K) A F')
@@ -71,15 +71,15 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
   obtain_dep ⟨v,vf,vs⟩ := fn0_identity_l k Y
   obtain_dep ⟨F,ff,fd,fs⟩ := it_finish_maps_kp_l k diag.order diag.map_function diag.map_domain
     (fun _ h => h) lf ld (e := v) us order.relation
-  have f' := cl_fn_domain_image_l K k e ei full ff fd
-  have iv := image_fn0_weak_l k K.1 e ei full vf
+  haveₛ f' := cl_fn_domain_image_l via [fd]
+  haveₛ iv := image_fn0_weak_l via [K.1]
   have ev (g : M.Domain) (kg : It_map_d G (e κ) (e κ) g) : e v = g := by
-    have ms := image_smdl_l e ei full k K sm
-    have gm := h.elementary _ _ _ _ _ _ _ _ _ kg tip tip ms ms
+    haveₛ ms := image_smdl_l via []
+    haveₛ gm := h.elementary via []
     apply iv.ext_l Z.1 (fn0_of_function_l K gm.1.1)
     intro x hx
-    obtain_dep ⟨y,_,xy⟩ := iv.2.1 x hx
-    obtain_dep ⟨z,_,xz⟩ := gm.1.1.2.2 x hx
+    chaseₛ [iv] at x as ⟨y,_,xy⟩
+    chaseₛ [gm.1] at x as ⟨z,_,xz⟩
     obtain ⟨x₀,_,rfl⟩ := (full Y x).mp hx
     obtain ⟨y₀,_,rfl⟩ := (full Y y).mp (iv.bound_l xy).2
     have eq := ((vs x₀ y₀).mp ((rd x₀ y₀ v).mpr xy)).2
@@ -90,7 +90,7 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     have rU := (fd r).mpr ⟨f,hrf⟩
     obtain_dep ⟨i,j,tag⟩ := order.relation r rU
     have tf : It_map_d F i j f := ⟨r,tag,hrf⟩
-    have tr := image_kpair_l e full tag
+    haveₛ tr := image_kpair_l via []
     have toEntry (hf : It_map_d G (e i) (e j) (e f)) : Rd_entry_d (e r) (e f) G := by
       obtain_dep ⟨s,tag,sf⟩ := hf
       exact kpair_unique_l M K.1 tag tr ▸ sf
@@ -105,8 +105,8 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
       rcases last with ⟨hi,hf⟩ | last
       · subst i f
         obtain ⟨g,kg⟩ := h.map_l Z (h.order.refl (e κ) len.predecessor_mem)
-        exact (ev g kg).symm ▸ kg
+        balance [ev]
       · exact (legs _ _ (mem.mpr ((ld i).mpr ⟨f,last⟩))).mpr ((rd i f L).mp last))
-  exact_pack ⟨a,U,Q,F,sa,ea,eU,eQ,eF⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

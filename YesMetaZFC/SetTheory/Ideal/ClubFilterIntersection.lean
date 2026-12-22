@@ -20,8 +20,8 @@ theoremₛ oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P}
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtainₛ S, hS := ⟪𝒫(κ)⟫
-  let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => P), fun _ => κ⟩
+  letₛ S := ⟪𝒫(κ)⟫
+  let ρ := envₛ[κ, P]
   let φ : BinarySchema 2 := ⟨closedₛ .conj (oc_club_m (.bound 2) .newest)
     (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.subset (.bound 1) .newest)))⟩
   have sat i C : φ.denote ρ i C ↔ Oc_club_d κ C ∧ ∃ A, Rd_entry_d i A P ∧ M.MemberSubset C A := by
@@ -30,7 +30,7 @@ theoremₛ oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P}
     rfl
   obtain_dep ⟨G, fG, cols⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := δ) (Y := S) (by
     intro i hi
-    obtain_dep ⟨A, af, ia⟩ := fn.2.1 i hi
+    chaseₛ [fn] at i as ⟨A, af, ia⟩
     obtain_dep ⟨_, C, hC, ca⟩ := (club A).mp af
     exact ⟨C, (hS C).mpr hC.1.1, (sat i C).mpr ⟨hC, A, ia, ca⟩⟩)
   obtain_dep ⟨C, hC, common⟩ := oc_small_inter_club_l I z hw wκ reg dκ (fn0_of_function_l k fG)
@@ -54,13 +54,13 @@ theoremₛ oc_filter_indexed_inter_l (Z) {ω κ δ A F P}
     rcases KP.ordinal_trichotomy_l k ca.1 oκ with rfl | lt | gt
     · exact (ZF.cardinal_not_le_member_l I z reg.isCardinal dκ ⟨f, hf⟩).elim
     · exact lt
-    · obtainₛ j, hj := ⟪κ ↪ a⟫ using I via (ca.1.transitive κ gt)
+    · letₛ j := ⟪κ ↪ a⟫ using I via (ca.1.transitive κ gt)
       exact (ZF.cardinal_not_le_member_l I z reg.isCardinal dκ (ZF.exists_compositionInjection z I hj hf)).elim
   obtainₛ Q, hQ, comp := ⟪P ∘ e⟫ via he.1.1, (fn0_function_l k fn)
-  obtain_dep ⟨C, hC, meet⟩ := oc_filter_small_inter_l Z hw wκ reg aκ club (fn0_of_function_l k hQ)
+  obtain_dep ⟨C, hC, meet⟩ := fillₛ oc_filter_small_inter_l via [fn0_of_function_l k hQ]
   refine ⟨C, hC, fun i B ib => ?_⟩
   obtain_dep ⟨j, hj, ji⟩ := he.2 i (fn.bound_l ib).1
-  exact meet j B ((comp j B).mpr ⟨hj, i, ji, ib⟩)
+  balance [meet]
 
 /-- 正则基数上的 club 有该基数长度的实际递增取值图。 -/
 theoremₛ oc_club_increasing_l (Z : M.Models ZF) {κ C}
@@ -71,30 +71,30 @@ theoremₛ oc_club_increasing_l (Z : M.Models ZF) {κ C}
   let I := kp_pair_l k
   have oκ := reg.isCardinal.1
   obtain_dep ⟨R, a, read, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oκ club.1.1
-  have oa := type.isOrdinal Z I order
+  haveₛ oa := type.isOrdinal via []
   obtain_dep ⟨g, cl, ran⟩ := type
   have fn : M.IsSetFunctionFromTo I g C a :=
     ⟨cl.1, cl.2.1, fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
   have bij : M.IsSetBijectionFromTo I g C a := ⟨⟨fn, cl.isSetInjective Z I order⟩,
-    fun y hy => ((ran y).mp hy).imp fun x h => ⟨fn.input_mem_of_pairMember h, h⟩⟩
-  obtainₛ e, eb, inv := ⟪invₛ(g)⟫ via bij
+    fun y hy => ((ran y).mp hy).imp fun x h => ⟨by chaseₛ, h⟩⟩
+  obtainₛ e, eb, inv := ⟪invₛ(g)⟫
   have ef := eb.1.1
   have le : M.MemberSubset κ a := by
     rcases KP.ordinal_trichotomy_l k oκ oa with rfl | lt | short
-    · exact fun _ h => h
+    · balance via []
     · exact oa.transitive κ lt
     · have er : M.IsRangeOf I C e := fun x =>
-        ⟨fun hx => (eb.2 x hx).imp fun _ h => h.2, fun ⟨_, ex⟩ => ef.output_mem_of_pairMember ex⟩
+        ⟨fun hx => (eb.2 x hx).imp fun _ h => h.2, fun ⟨_, ex⟩ => by chaseₛ⟩
       obtain_dep ⟨b, bκ, bound⟩ := (reg.range_bounded_of_domain_mem Z I short
         (ef.mono_target_l I club.1.1) er).exists_bound
       obtain_dep ⟨x, xC, bx⟩ := club.2 b bκ
       exact ((bound x xC).elim
         (fun eq => KP.mem_irrefl_d k b (eq ▸ bx))
         (fun xb => KP.mem_irrefl_d k x ((oκ.mem (club.1.1 x xC)).transitive b bx x xb))).elim
-  obtainₛ f, hf := ⟪e ↾ κ⟫ using I
+  letₛ f := ⟪e ↾ κ⟫ using I
   have ff := hf.isSetFunctionFromTo ef le
   refine ⟨f, ff, ⟨⟨⟨oκ, ff.1, ff.2.1⟩, ?_⟩, ?_⟩⟩
-  · exact fun _ _ x ix => oκ.mem (club.1.1 x (ff.output_mem_of_pairMember ix))
+  · exact fun _ _ x ix => oκ.mem (club.1.1 x (by chaseₛ))
   · intro i _ j _ ij x y ix jy
     have xi := (inv i x).mp ((hf.2 i x).mp ix).2
     have yj := (inv j y).mp ((hf.2 j y).mp jy).2

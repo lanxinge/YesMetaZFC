@@ -47,8 +47,8 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
   have ready j β (jb : M.PairMember I j β f) : ∃ E, Oc_shelah_ready_d I ω κ ν T G β E := by
     have bw := (rr β).mpr ⟨j,jb⟩
     balance [prior, ffα.output_mem_of_pairMember, wt, wl]
-  obtain ⟨E,Ec,diagonal⟩ := oc_shelah_diagonal_l I Z hw wk reg no αν gf gd ffα ready
-  obtain ⟨S,_,aS⟩ := gf.2.2 α αν
+  obtain ⟨E,Ec,diagonal⟩ := fillₛ oc_shelah_diagonal_l via [αν, ready]
+  chaseₛ [gf] at α as ⟨S,_,aS⟩
   have sf := (gd α S aS).1
   obtain ⟨K,Kc,bound⟩ := oc_shelah_diagonal_bound_l I h hw wk reg sf bc fc
   obtain ⟨P,Pc,pr⟩ := oc_inter_club_l I h hw wk reg Ec Kc
@@ -57,20 +57,20 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
   obtain ⟨ie,ik'⟩ := (pr i).mp ip
   have ik := Pc.1.1 i ip
   obtain ⟨D,id⟩ := (sf.2.1 i).mp ik
-  obtain ⟨dir,club⟩ := oc_shelah_omega_direct_l I Z hw wk ko no αν bα sum Tt wχ gf gd hc ac aS id
-  obtain ⟨d,db,id'⟩ := ff.2.2 i ik
-  obtain ⟨il,below⟩ := bound i D d ik' id id'
+  obtain ⟨dir,club⟩ := fillₛ oc_shelah_omega_direct_l via []
+  chaseₛ [ff] at i as ⟨d,db,id'⟩
+  obtain ⟨il,below⟩ := fillₛ bound via []
   have dν := no.transitive b bν d db
   have dα := ao.transitive b bα d db
-  obtain ⟨F,V,res,vr,pc⟩ := ZF.cf_normal_prefix_l I fc norm il id'
+  obtain ⟨F,V,res,vr,pc⟩ := fillₛ ZF.cf_normal_prefix_l via []
   let pf := pc.isSetFunctionFromTo
   have cutW x : M.mem x V ↔ M.mem x W ∧ M.mem x d := by
     refine ⟨fun xv => by
       obtain ⟨j,jx⟩ := (vr x).mp xv
-      exact ⟨(rr x).mpr ⟨j,((res.2 j x).mp jx).2⟩,pf.output_mem_of_pairMember jx⟩,?_⟩
+      exact ⟨(rr x).mpr ⟨j,((res.2 j x).mp jx).2⟩,by chaseₛ⟩,?_⟩
     rintro ⟨xw,xd⟩
     obtain ⟨j,jx⟩ := (rr x).mp xw
-    have jk := ff.input_mem_of_pairMember jx
+    chaseₛ as jk : M.mem j κ
     have ji : M.mem j i := (ko.compare_eq_l h.1 jk ik).elim
       (fun e => (KP.mem_irrefl_d kp d (ff.1.2 i x d (e ▸ jx) id' ▸ xd)).elim)
       (fun h => h.resolve_right fun ij => KP.mem_irrefl_d kp d
@@ -88,31 +88,31 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
         ∀ x, M.mem x B ↔ M.mem x C ∧ M.mem x γ := by
     obtain ⟨j,jg⟩ := (vr γ).mp gv
     obtain ⟨ji,jg⟩ := (res.2 j γ).mp jg
-    have gα := ffα.output_mem_of_pairMember jg
+    chaseₛ as gα : M.mem γ α
     obtain ⟨B,gB⟩ := (hc.2.1 γ).mp (no.transitive α αν γ gα)
     obtain ⟨S',_,gS⟩ := gf.2.2 γ (no.transitive α αν γ gα)
     obtain ⟨D',id'⟩ := ((gd γ S' gS).1.2.1 i).mp ik
     obtain ⟨ag,good⟩ := diagonal i j γ ie ji jg
-    obtain ⟨g,direct⟩ := good χ wχ ci H hc B gB
+    obtain ⟨g,direct⟩ := fillₛ good via []
     exact ⟨B,gB,g,by balance [oc_shelah_direct_restrict_l, (ag S S' D D' aS gS id id').2, direct]⟩
   have dχ : M.IsCofinality I χ d := by
     obtain ⟨g,gc⟩ := ci.hasCofinalSequence
     balance [cf_regular_length_l, ci.isRegularCardinal] via [pc.exists_composition h I gc]
   have χκ : M.MemberSubset χ κ := by
     rcases ci.minimal (il.hasCofinalOrdinalSequence_self h I) with eq | lt
-    · exact eq.symm ▸ ko.transitive i ik
+    · balance [eq.symm]
     · exact ko.transitive χ (ko.transitive i ik χ lt)
   have dense' x (xd : M.mem x d) : ∃ y, M.mem y V ∧ M.mem x y ∧ M.IsCofinality I ω y := by
     obtain ⟨v,vV,xv⟩ := vclub.2 x xd
     obtain ⟨j,jv⟩ := (vr v).mp vV
     obtain ⟨ji,jvf⟩ := (res.2 j v).mp jv
     obtain ⟨k,ki,sk,nl⟩ := oc_next_index_l kp il ji
-    obtain ⟨y,yd,ky⟩ := pf.2.2 k ki
+    chaseₛ [pf] at k as ⟨y,yd,ky⟩
     have vy := pc.isIncreasing.2 j ji k ki sk.predecessor_mem v y jv ky
     exact ⟨y,(vr y).mpr ⟨k,ky⟩,(pc.isLimitOrdinal.1.mem yd).transitive v vy x xv,
       smallcf k y ((res.2 k y).mp ky).2 nl⟩
   obtain ⟨g,W',gc,gn,gR,gcl,gT,gV,_,_,ge⟩ :=
-    oc_shelah_ladder_l I Z hw wk ko no dν dχ χκ Tt vclub.1 dense'
+    (fillₛ oc_shelah_ladder_l via [vclub.1])
   obtain ⟨B,dB⟩ := (hc.2.1 d).mp dν
   have blend : Oc_shelah_blend_d I ω χ d d T H B := by
     rcases hc.2.2 d B dB with ⟨nt,_⟩ | ⟨_,⟨p,pf,pc',blend⟩ | ⟨ne,_⟩⟩
@@ -134,10 +134,10 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
       obtain ⟨y,yV,xy⟩ := vclub.2 x xd
       obtain ⟨j,jy⟩ := (vr y).mp yV
       obtain ⟨ji,jy⟩ := (res.2 j y).mp jy
-      obtain ⟨S',_,yS⟩ := gf.2.2 y (no.transitive α αν y (ffα.output_mem_of_pairMember jy))
+      obtain ⟨S',_,yS⟩ := gf.2.2 y (no.transitive α αν y (by chaseₛ))
       obtain ⟨D',id'⟩ := ((gd y S' yS).1.2.1 i).mp ik
       have yD := ((diagonal i j y ie ji jy).1 S S' D D' aS yS id id').1
-      exact ⟨y,(cut y).mpr ⟨(dir y).mpr ⟨ffα.output_mem_of_pairMember jy,Or.inl ⟨yD,wt y ((cutW y).mp yV).1⟩⟩,
+      exact ⟨y,(cut y).mpr ⟨(dir y).mpr ⟨by chaseₛ,Or.inl ⟨yD,wt y ((cutW y).mp yV).1⟩⟩,
         vclub.1.1 y yV⟩,xy⟩
   have good := oc_shelah_good_l I (bo.mem db) clubB (fun x xd => by
     obtain ⟨y,yv,xy⟩ := vclub.2 x xd
@@ -148,20 +148,20 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
         fun ⟨tb,ty⟩ => ⟨((cut t).mp tb).1,ty⟩⟩⟩)
   have Cbound {x} (xc : M.mem x C) (xb : M.mem x b) : x = d ∨ M.mem x d := by
     rcases ((dir x).mp xc).2 with ⟨xd,_⟩ | acc
-    · exact Or.inr (below x xd xb)
+    · balance [Or.inr, below]
     · refine (bo.compare_eq_l h.1 xb db).elim Or.inl (fun h => Or.inr (h.resolve_right fun dx => ?_))
       obtain ⟨v,vx,dv,vD⟩ := acc.2 d dx
       exact KP.mem_irrefl_d kp d ((bo.mem db).transitive v (below v vD (bo.transitive x xb v vx)) d dv)
   refine ⟨⟨club,?_⟩,?_⟩
   · intro x xα acc
-    have xb : M.mem x b := ((oc_omega_tail_acc_l I h hw αl bα sum xα acc).resolve_left (fun eq => by
+    have xb : M.mem x b := ((fillₛ oc_omega_tail_acc_l via []).resolve_left (fun eq => by
       subst x
       obtain ⟨y,yb,dy,yc⟩ := acc.2 d db
       exact (Cbound yc yb).elim (fun e => KP.mem_irrefl_d kp d (e ▸ dy))
         (fun yd => KP.mem_irrefl_d kp d ((bo.mem db).transitive y yd d dy))))
     have xd := Cbound (club.1.2 x xα acc) xb
     rcases xd with rfl | xd
-    · exact ⟨B,dB,clubB,cut⟩
+    · balance via []
     · have ax : Oc_acc_d B x :=
         ⟨acc.1.imp fun y h => ⟨h.1,(cut y).mpr ⟨h.2,(bo.mem db).transitive x xd y h.1⟩⟩,
           fun y yx => (acc.2 y yx).imp fun z h =>
@@ -169,6 +169,6 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
       obtain ⟨A,xA,cl,r⟩ := good.2 x xd ax
       exact ⟨A,xA,cl,fun y => (r y).trans ⟨fun ⟨yb,yx⟩ => ⟨((cut y).mp yb).1,yx⟩,
         fun ⟨yc,yx⟩ => ⟨(cut y).mpr ⟨yc,(bo.mem db).transitive x xd y yx⟩,yx⟩⟩⟩
-  · chaseₛ [gf.1, sf.1]
+  · balance via [gf.1, sf.1]
 
 end YesMetaZFC.SetTheory.Ideal

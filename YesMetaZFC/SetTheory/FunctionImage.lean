@@ -14,9 +14,9 @@ set_predicate Ev_image_d / ev_image_m (f A B) in M using I :=
 
 theoremₛ ev_image_l (h : M.Models ZF) {D E f A} (fn : M.IsSetFunctionFromTo I f D E) (ad : M.MemberSubset A D) :
     ∃ B, Ev_image_d I f A B := by
-  obtainₛ g, hg := ⟪f ↾ A⟫ using I
+  letₛ g := ⟪f ↾ A⟫ using I
   have gt := hg.isSetFunctionFromTo fn ad
-  obtainₛ B, hB := ⟪ranₛ(g)⟫
+  letₛ B := ⟪ranₛ(g)⟫
   exact ⟨B, fun y => (hB y).trans (exists_congr fun x => hg.2 x y)⟩
 
 namespace Ev_image_d
@@ -27,22 +27,22 @@ theoremₛ unique_l (ext : Extensional M) {T} (u : Ev_image_d I f A B) (other : 
 
 include im
 
-theoremₛ sub_l (fn : M.IsSetFunctionFromTo I f D E) : M.MemberSubset B E := by
+theoremₛ sub_l (fn) : M.MemberSubset B E := by
   intro y yb
   balance [fn.output_mem_of_pairMember] via [(im y).mp yb]
 
 theoremₛ finite_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω)
-    (fn : M.IsSetFunctionFromTo I f D E) (ad : M.MemberSubset A D) (fin : Finite_d I ω A) :
+    (fn ad) (fin : Finite_d I ω A) :
     Finite_d I ω B := by
   obtainₛ g, res := ⟪f ↾ A⟫ using I
   have h := res.isSetFunctionFromTo fn ad
   have into : M.IsSetFunctionFromTo I g A B := by
     refine ⟨h.1,h.2.1,fun x xa => ?_⟩
-    obtain_dep ⟨y, _, xy⟩ := h.2.2 x xa
+    chaseₛ [h] at x as ⟨y, _, xy⟩
     exact ⟨y,(im y).mpr ⟨x, (res.2 x y).mp xy⟩, xy⟩
   exact ZF.finite_image_l I Z hw fin into fun y yb => by
     obtain_dep ⟨x, xa, xy⟩ := (im y).mp yb
-    exact ⟨x,xa,(res.2 x y).mpr ⟨xa,xy⟩⟩
+    balance [res.2]
 
 end Ev_image_d
 

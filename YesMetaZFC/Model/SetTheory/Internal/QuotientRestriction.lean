@@ -34,11 +34,11 @@ theoremₛ Iq_read_d.induced_l (h : Iq_read_d D E σ R)
       simp only [D',schema_read,Formula.satisfies_conj_iff,pred_sat_l]
       rfl
     have val {y} (xy : R x y) : Formula.satisfies ((σ.push a).push x) q ↔ ∃ z, e z = y := by
-      let η : Env N 2 := ⟨Fin.cases y (fun _ => b),fun _ => b⟩
-      exact (read (Fin.cases x (fun _ => a)) η (Fin.cases xy (fun _ => ab))).trans (cut y)
+      let η := { envₛ[y, b] with free := fun _ => b }
+      exact (read (Fin.cases x (fun _ => a)) η (by rowₛ)).trans (cut y)
     apply test.trans
     constructor
-    · chaseₛ [h.domain, val]
+    · balance via [h.domain, val]
     · rintro ⟨z,xz⟩
       exact ⟨(h.domain x).mpr ⟨e z,xz⟩,(val xz).mpr ⟨z,rfl⟩⟩
   · exact fun z => h.onto (e z)

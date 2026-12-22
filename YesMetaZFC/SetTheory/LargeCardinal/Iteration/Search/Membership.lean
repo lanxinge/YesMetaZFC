@@ -31,7 +31,7 @@ include hw tree
 theoremₛ It_diagram_d.atomic_l : It_rel_diagram_d I α T O G := by
   refine ⟨tree.order,tree.model_function,tree.model_domain,tree.models,tree.map_function,tree.map_domain,?_,tree.identity,tree.comp⟩
   intro i j f c X R d Y S ij ic jd mx my
-  have m := tree.elementary i j f c X R d Y S ij ic jd mx my
+  haveₛ m := tree.elementary via []
   exact ⟨m.1,fun _ _ _ _ => m.relation_l I Z hw mx my⟩
 
 theoremₛ It_diagram_d.membership_l (sub : M.MemberSubset J α)
@@ -49,9 +49,9 @@ theoremₛ It_diagram_d.membership_l (sub : M.MemberSubset J α)
   intro i j f ij jj edge
   obtain_dep ⟨c,X,R,ic,sx⟩ := tree.model_l Z (sub _ ij)
   obtain_dep ⟨d,Y,S,jd,sy⟩ := tree.model_l Z (sub _ jj)
-  have mx := models _ ij _ _ _ ic sx
-  have my := models _ jj _ _ _ jd sy
+  haveₛ mx := models via [ic]
+  haveₛ my := models via [jd]
   exact ⟨X,P,Y,P,node ic mx,node jd my,spred_s1_of_emb_l I Z hw
-    ⟨c,R,d,S,mx.empty_pred_l I empty,my.empty_pred_l I empty,tree.elementary _ _ _ _ _ _ _ _ _ edge ic jd sx sy⟩⟩
+    ⟨c,R,d,S,mx.empty_pred_l I empty,my.empty_pred_l I empty,(fillₛ tree.elementary via [])⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

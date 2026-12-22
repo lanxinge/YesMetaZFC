@@ -65,11 +65,11 @@ theoremₛ woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g'
   have fa := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) type.tuple)
     (fun i hi => (hn i).mpr (Or.inl hi))
   have small : M.IsSetFunctionFromTo I a l Z := ⟨fa.1, fa.2.1, fun i hi => by
-    obtain_dep ⟨y, _, iy⟩ := fa.2.2 i hi
+    chaseₛ [fa] at i as ⟨y, _, iy⟩
     have ry := ((cut.2 i y).mp iy).2
     refine ⟨y, ?_, iy⟩
     by_cases eq : i = e
-    · exact ((fn0_function_l (ZF.modelsKP hZF) type.tuple).1.2 e y S (eq ▸ ry) rS).symm ▸ hS
+    · chaseₛ
     · exact labels y ((extend y).mpr (Or.inl ((set y).mpr ⟨i, hi, eq, ry⟩)))⟩
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite
   obtain_dep ⟨b, fb, kept, bx⟩ := tt_column_append_l hZF (on.mem hn.predecessor_mem) hn small
@@ -87,7 +87,7 @@ theoremₛ woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g'
     · intro hy
       rcases (extend y).mp hy with hy | eq
       · obtain_dep ⟨i, hi, ne, iy⟩ := (set y).mp hy
-        exact ⟨i, on.transitive l hn.predecessor_mem i hi, ne, (agree i y hi).mp iy⟩
+        chaseₛ
       · exact ⟨l, hn.predecessor_mem, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) l (eq.symm ▸ hel), eq.symm ▸ rx⟩
     · rintro ⟨i, hi, ne, iy⟩
       apply (extend y).mpr
@@ -145,8 +145,8 @@ theoremₛ Tg_setup_d.generic_continue_l {p}
   have hel := (setup.omega.members_areOrdinals (ZF.modelsKP hZF) k hkω).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨j, hk.predecessor_mem⟩ setup.empty
   obtain_dep ⟨μ, A, d, H, κ, C, V, E, P, m, r', u, q, hμ, hA, lower, above, hκ, language, hm,
-    full, elastic, root, _, last', nextSet, exceeds⟩ := woodin_game_continue_l hZFC hd setup.omega hel hN
-      oldLanguage.limit.1 hτχ hχ hY model type rS last set bound height node extend
+    full, elastic, root, _, last', nextSet, exceeds⟩ := fillₛ woodin_game_continue_l via
+      [setup.omega, oldLanguage.limit.1]
   -- 查询表使用自己的实际编译结果；只通过完整类型的语义转移弹性。
   obtain_dep ⟨C', V', E', q', data, target⟩ := setup.elastic.elim fun _ table =>
     table.get_l hZFC hκ hnω language.limit
@@ -268,7 +268,7 @@ theoremₛ Tg_setup_d.generic_dense_l {p}
   obtainₛ f₀, restrict := ⟪b ↾ i⟫ using I
   have ff₀ := restrict.isSetFunctionFromTo fb (setup.omega.transitive (ZF.modelsKP hZF) i hi)
   have kept a y (ay : Rd_entry_d a y f) : Rd_entry_d a y f₀ := by
-    have ha := fn.input_mem_of_pairMember ay
+    chaseₛ as ha : M.mem a n
     exact (restrict.2 a y).mpr ⟨ni a ha, (fill.2 a y).mpr
       ⟨setup.omega.transitive (ZF.modelsKP hZF) n hn a ha, Or.inl ⟨ha, ay⟩⟩⟩
   obtain_dep ⟨C₀, hC₀, values, _⟩ := ZF.v_finite_function_l hZF setup.omega setup.limit setup.rank hwX hi ff₀
@@ -293,11 +293,11 @@ theoremₛ Tg_setup_d.generic_dense_l {p}
     intro v hv
     obtain_dep ⟨j, y, pair⟩ := fn.1.1 v hv
     have jy : Rd_entry_d j y f := ⟨v, pair, hv⟩
-    obtain_dep ⟨v', cp, hv'⟩ := (old j y (ni j (fn.input_mem_of_pairMember jy))).mpr (kept j y jy)
+    obtain_dep ⟨v', cp, hv'⟩ := (old j y (ni j (by chaseₛ))).mpr (kept j y jy)
     exact (kpair_unique_l M hZF.1 pair cp).symm ▸ hv'
   have before j y (hj : M.mem j i) (jy : Rd_entry_d j y q) : M.mem y C :=
     ZF.v_mono_l I hZF hZ hC ((v_ordinal_l I hC).transitive χ above) y
-      (zz y (cZ y (values.output_mem_of_pairMember ((old j y hj).mp jy))))
+      (zz y (cZ y (by chaseₛ)))
   exact_pack ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', i, q, hκ, hC, ha, move, hμ, hA, lower, hm, constants,
     full, first, last', nextSet, (space q).mpr ⟨i', hi', fq⟩, sub, hEi, hi, last, before, legal⟩
 
@@ -344,7 +344,7 @@ noncomputable def tg_generic_target0_m : Formula 1 25 :=
   tg_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
 
 theoremₛ tg_generic_target0_closed_l : tg_generic_target0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_generic_target0_m]
+  closedₛ [tg_generic_target0_m]
 
 @[simp] theoremₛ tg_generic_target_closed_l .. (p ℓ s t k N β g a₀ b₀ κ C a u)
     (hp : p.closed_l) (h0 : ℓ.freeSupport = []) (h1 : s.freeSupport = []) (h2 : t.freeSupport = []) (h3 : k.freeSupport = []) (h4 : N.freeSupport = []) (h5 : β.freeSupport = []) (h6 : g.freeSupport = []) (h7 : a₀.freeSupport = []) (h8 : b₀.freeSupport = []) (h9 : κ.freeSupport = []) (h10 : C.freeSupport = []) (h11 : a.freeSupport = []) (h12 : u.freeSupport = []) : (tg_generic_target_m p ℓ s t k N β g a₀ b₀ κ C a u).FreeClosed := by
@@ -484,7 +484,7 @@ theoremₛ Tg_level_table_d.read_tracked_l .. {X Z R F}
   obtain_dep ⟨q₀, β, ent₀, eq, eβ⟩ := (image_entries_l e he table.1 q α).mp ent; subst q α
   obtain_dep ⟨a₀, k₀, t₀, g₀, code₀, key⟩ := (table.2 q₀ β).mp ent₀
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (rd_quad_image_l e he code₀).unique_l code
-  exact_pack ⟨n₀, h₀, a₀, k₀, t₀, g₀, β, i, rfl, hn₀, nh, ki, ia, key, rt, rg⟩
+  balance via []
 
 omit hi he in
 /-- 同一严格下降在扩张内部的最小高度上给出矛盾；不额外使用依赖选择。 -/
@@ -493,7 +493,7 @@ theoremₛ tg_tracked_min_l {ω H K enum R T G α} (hα : M.IsOrdinal α)
     ∃ β, M.IsOrdinal β ∧ Tg_tracked_d hM ω H K enum R T G β ∧
       ∀ γ, M.mem γ β → ¬ Tg_tracked_d hM ω H K enum R T G γ := by
   let ρ : Env M 7 := ⟨fun i => [ω, H, K, enum, R, T, G].get i, fun _ => ω⟩
-  let φ : UnarySchema 7 := { code := closedₛ tg_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  let φ : UnarySchema 7 := { code := closedₛ set! (α ω H K v R T G) ⟪⌜tg_tracked_m⌝ₚ(ω, H, K, v, R, T, G, α)⟫ }
   have sat β : φ.denote ρ β ↔ Tg_tracked_d hM ω H K enum R T G β := readₛ tg_tracked_sat_l hM hM.1 ..
   obtain_dep ⟨β, hβ, state, least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β, hβ, (sat β).mp state, fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩

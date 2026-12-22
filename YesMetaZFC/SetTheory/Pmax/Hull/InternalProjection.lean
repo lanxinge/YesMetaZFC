@@ -9,13 +9,13 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 分支存在量词求值于实际传递模型。 -/
-noncomputable def Mh_internal_projection_d {c K R : M.Domain} (src : Smem_d I c K R)
+noncomputable defₛ Mh_internal_projection_d {c K R} (src : Smem_d I c K R)
     (ω Q T x : (smdl_structure_l I (R := R) src.1.2.1).Domain) : Prop :=
   Formula.satisfies (⟨fun i => [ω,Q,T,x].get i,fun _ => ω⟩ : Env (smdl_structure_l I (R := R) src.1.2.1) 4)
     (mh_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
 
 /-- 传递背景只限制分支见证所在的位置，前缀和坐标一律按实际成员关系读取。 -/
-theoremₛ mh_projection_model_l {c K R} (src : Smem_d I c K R) (trK : M.TransitiveSet K)
+theoremₛ mh_projection_model_l .. (src) (trK : M.TransitiveSet K)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω Q T x : Term n) :
     Formula.satisfies ρ (mh_projection_m ω Q T x) ↔ ∃ q, M.mem q K ∧
       Mh_branch_d (ω.eval ρ).val (Q.eval ρ).val (T.eval ρ).val (x.eval ρ).val q := by
@@ -43,24 +43,24 @@ theoremₛ mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x}
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
   let N₀ := smdl_structure_l I (R := S) src.1.2.1
   let trK := ZF.h_transitive_l I Z hK
-  let w : N₀.Domain := ⟨ω,map.1.1.input_mem_of_pairMember wj⟩
-  let a : N₀.Domain := ⟨Q',map.1.1.input_mem_of_pairMember qj⟩
-  let b : N₀.Domain := ⟨T',map.1.1.input_mem_of_pairMember tj⟩
-  let w' : K₀.Domain := ⟨ω,map.1.1.output_mem_of_pairMember wj⟩
-  let a' : K₀.Domain := ⟨Q,map.1.1.output_mem_of_pairMember qj⟩
-  let b' : K₀.Domain := ⟨T,map.1.1.output_mem_of_pairMember tj⟩
-  obtain_dep ⟨y,yK,xy⟩ := map.1.1.2.2 x xN
+  let w : N₀.Domain := ⟨ω,by chaseₛ⟩
+  let a : N₀.Domain := ⟨Q',by chaseₛ⟩
+  let b : N₀.Domain := ⟨T',by chaseₛ⟩
+  let w' : K₀.Domain := ⟨ω,by chaseₛ⟩
+  let a' : K₀.Domain := ⟨Q,by chaseₛ⟩
+  let b' : K₀.Domain := ⟨T,by chaseₛ⟩
+  chaseₛ [map.1] at x as ⟨y,yK,xy⟩
   let u : N₀.Domain := ⟨x,xN⟩
   let v : K₀.Domain := ⟨y,yK⟩
   let η : Env K₀ 4 := ⟨fun i => [w',a',b',v].get i,fun _ => w'⟩
   let φ := mh_projection_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have trans := smap_source_l I Z hw src.1 dst.1 map φ (mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl) envₛ[w, a, b, u] η
-    (Fin.cases wj (Fin.cases qj (Fin.cases tj (Fin.cases xy (fun i => Fin.elim0 i)))))
+    (by rowₛ)
   have ambient : Formula.satisfies η φ ↔ Tp_projection_d I ω ω Q F T y := by
     refine (mh_projection_model_l Z dst trK η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans ?_
     balance [mh_projection_hmem_l, b'.property]
   have same (fx : Fn0_d ω ω x) : x = y := by
-    have wN := map.1.1.input_mem_of_pairMember wj
+    chaseₛ as wN : M.mem ω N
     have nat := map.natural_l Z hw trN trK src dst wN
     have e := map.fixed_function_l Z hw trN trK src dst wj nat wN xN fx (fun _ _ h => nat _ (fx.bound_l h).2)
     balance [map.1.1.1.2]
@@ -71,7 +71,7 @@ theoremₛ mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x}
     have p := eval.mp h
     have fy : Fn0_d ω ω y := p.elim fun _ h => fn0_of_function_l (ZF.modelsKP Z) h.2.2.1
     have fx := (map.function_l Z hw trN trK src dst wj wj xy).mpr fy
-    exact (same fx).symm ▸ p
+    balance [same]
   · intro p
     have fx : Fn0_d ω ω x := p.elim fun _ h => fn0_of_function_l (ZF.modelsKP Z) h.2.2.1
     exact eval.mpr (same fx ▸ p)

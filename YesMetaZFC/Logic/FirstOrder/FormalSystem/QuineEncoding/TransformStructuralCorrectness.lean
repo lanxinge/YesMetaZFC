@@ -185,8 +185,8 @@ theoremₛ syntax_transform_cons_shape
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetTail (.cons targetHead (.cons sourceTail (.cons sourceHead .nil))))
     have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-        (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-          finite_numeral_term n := fun _ n =>
+        (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+          numₘ(n) := fun _ n =>
       finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
     simpa only [subst_free, hNum, term_weaken_free_four] using
       FirstOrder.Derives.conj_intro

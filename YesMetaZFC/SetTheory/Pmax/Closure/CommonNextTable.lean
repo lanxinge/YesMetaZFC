@@ -47,12 +47,12 @@ theoremₛ Cl_limit_row_table_d.next_table_l
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨A,ia⟩ := (raw.function.2 i).mp iw
   have kb := (raw.critical i A ia).1
-  have crit : Cl_const0_d δ G P δ b := ⟨k,model.map.projection.input_mem_of_pairMember kb,kb,
+  have crit : Cl_const0_d δ G P δ b := ⟨k,by chaseₛ [model.map.projection] ,kb,
     fun t ht => (raw.critical_const t δ).mpr ⟨ht,rfl⟩⟩
   obtain_dep ⟨_,_,j,_,_,_,inj,read,jβ,δβ,fix,trace⟩ :=
-    h.common_seed_l CM wf hw u sub norm avoid rel pool model iso crit be
+    (fillₛ h.common_seed_l via [])
   obtain_dep ⟨N',J',nn,jj,carriers,ideals,un,small,links⟩ :=
-    h.row_images_l CM hw u rel pool model raw iso inj.1 read jβ count
+    (fillₛ h.row_images_l via [inj.1])
   have aX : M.mem a X := by
     obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
     obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
@@ -62,7 +62,7 @@ theoremₛ Cl_limit_row_table_d.next_table_l
     obtain_dep ⟨_,_,_,p,r,v,_,_,rW,code,cert,_,_⟩ := h.link si.predecessor_mem iy il lY lJ
     obtain_dep ⟨_,_,_,work,_⟩ := h.theory l W U lY lJ
     exact (h.union a).mpr ⟨l,lw,W,lY,cert.2.2.2.1 ▸ Rt_tuple_d.members_l code work.transitive rW 17⟩
-  obtain_dep ⟨a',_,aa⟩ := inj.1.2.2 a aX
+  chaseₛ [inj] at a as ⟨a',_,aa⟩
   have archive {i l A W S T : M.Domain} (il : M.mem i l)
       (ia : Rd_entry_d i A N') (is : Rd_entry_d i S J') (lw : Rd_entry_d l W N') (lt : Rd_entry_d l T J') :
       ∃ p s, ∃ _root : Co_pmax_condition_d Z ω Ω z p, ∃ w : Fin 19 → M.Domain,
@@ -81,17 +81,16 @@ theoremₛ Cl_limit_row_table_d.next_table_l
     exact_pack ⟨p,s,root,w,ip,hc,sw,tuple,new,wy,wL,fun Y' iy' => h.models.1.2 i Y Y' iy iy' ▸ leg,
       r,v,old,record,rs⟩
   let φ : BinarySchema 10 := {
-    code := closedₛ cl_next_record_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
+    code := closedₛ set! (y x z u v w a b c d e f) ⟪⌜cl_next_record_m⌝ₚ(z, u, v, w, a, b, c, d, e, f, x, y)⟫ }
   let ρ : Env M 10 := ⟨fun i => [ω,z,δ,a,β,a',E,N',J',j].get i,fun _ => a⟩
   have sat i s : φ.denote ρ i s ↔ Cl_next_record_d ω z δ a β a' E N' J' j i s :=
     readₛ cl_next_record_sat_l K ..
   obtain_dep ⟨_,F',ff,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
-    obtain_dep ⟨Y,_,iy⟩ := nn.2.2 i iw
-    obtain_dep ⟨L,_,il⟩ := jj.2.2 i iw
+    chaseₛ [nn] at i as ⟨Y,_,iy⟩
+    chaseₛ [jj] at i as ⟨L,_,il⟩
     obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,_,lY⟩ := nn.2.2 l lw
-    obtain_dep ⟨T,_,lJ⟩ := jj.2.2 l lw
+    chaseₛ [nn] at l as ⟨W,_,lY⟩
+    chaseₛ [jj] at l as ⟨T,_,lJ⟩
     obtain_dep ⟨p,s,_,w,ip,_,_,tuple,record,wy,wL,_,r,v,old,oldRecord,rs⟩ :=
       archive si.predecessor_mem iy il lY lJ
     exact ⟨s,(sat i s).mpr ⟨p,r,v,w,ip,rs,old,oldRecord,tuple,record,wy.symm ▸ iy,wL.symm ▸ il⟩⟩)
@@ -99,7 +98,7 @@ theoremₛ Cl_limit_row_table_d.next_table_l
       ∃ p, ∃ _root : Co_pmax_condition_d Z ω Ω z p, ∃ r, ∃ v : Fin 19 → M.Domain,
         Rd_entry_d i p E ∧ Rd_entry_d i r F' ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z β a' p v ∧
         v 12 = A ∧ v 15 = S := by
-    obtain_dep ⟨r,ir⟩ := (ff.2.1 i).mp (nn.input_mem_of_pairMember ia)
+    obtain_dep ⟨r,ir⟩ := (ff.2.1 i).mp (by chaseₛ)
     obtain_dep ⟨p,_,_,w,ip,_,_,_,tuple,cert,iw,iL⟩ := (sat i r).mp (chosen i r ir)
     obtain_dep ⟨Y,iy,_⟩ := (carriers i A).mp ia
     obtain_dep ⟨L,il,_⟩ := (ideals i S).mp is
@@ -114,13 +113,13 @@ theoremₛ Cl_limit_row_table_d.next_table_l
     · intro i A S ia is
       obtain_dep ⟨_,root,_,_,_,_,_,cert,wy,wL⟩ := row i A S ia is
       exact wy ▸ wL ▸ cl_limit_record_theory_l Z wf hw root cert
-    · chaseₛ
-  let ψ : BinarySchema 3 := {code := closedₛ cl_next_leg_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+    · balance via []
+  let ψ : BinarySchema 3 := {code := closedₛ set! (f i N u j) ⟪⌜cl_next_leg_m⌝ₚ(N, u, j, i, f)⟫}
   let η : Env M 3 := ⟨fun i => [N,N',j].get i,fun _ => j⟩
   have satLeg i f : ψ.denote η i f ↔ Cl_next_leg_d N N' j i f := readₛ cl_next_leg_sat_l Z.1 ..
   obtain_dep ⟨_,H,hH,legs⟩ := ZFC.collect_choice_l I CM ψ η ω (fun i iw => by
     obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨A,_,ia⟩ := nn.2.2 i iw
+    chaseₛ [nn] at i as ⟨A,_,ia⟩
     obtain_dep ⟨f,cut⟩ := res0_exists_l K j Y A
     exact ⟨f,(satLeg i f).mpr ⟨Y,A,iy,ia,cut⟩⟩)
   have arrows i Y A f c R d S (iy : Rd_entry_d i Y N) (ia : Rd_entry_d i A N')
@@ -130,18 +129,18 @@ theoremₛ Cl_limit_row_table_d.next_table_l
     have yy := h.models.1.2 i Y' Y iy' iy
     have bb := nn.1.2 i A' A ia' ia
     subst Y' A'
-    have iw := nn.input_mem_of_pairMember ia
-    obtain_dep ⟨L,_,iL⟩ := jj.2.2 i iw
+    chaseₛ as iw : M.mem i ω
+    chaseₛ [jj] at i as ⟨L,_,iL⟩
     obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,_,lY⟩ := nn.2.2 l lw
-    obtain_dep ⟨T,_,lJ⟩ := jj.2.2 l lw
+    chaseₛ [nn] at l as ⟨W,_,lY⟩
+    chaseₛ [jj] at l as ⟨T,_,lJ⟩
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,leg,_⟩ := archive si.predecessor_mem ia iL lY lJ
     obtain_dep ⟨g,vals,map⟩ := leg Y iy
-    have em := map c R d S src dst
+    haveₛ em := map via []
     have entries x y : Rd_entry_d x y f ↔ Rd_entry_d x y g := (cl_restrict_entry_l cut).trans
       ⟨fun ⟨xy,_,edge⟩ => (vals x y).mpr ⟨xy,edge⟩,fun edge =>
         let read := (vals x y).mp edge
-        ⟨read.1,em.1.1.output_mem_of_pairMember edge,read.2⟩⟩
+        ⟨read.1,by chaseₛ,read.2⟩⟩
     have shape : M.IsSetRelation I f := fun p hp => by
       balance via [cut.2.1]
     have eq := shape.eq_of_pairMember_iff Z.1 em.1.1.1.1 entries
@@ -172,9 +171,9 @@ theoremₛ Cl_limit_row_table_d.simultaneous_next_l ..
       (∀ i s, Rd_entry_d i s F' → ∃ r, Rd_entry_d r s j ∧ Cl_limit_code_d ω z δ a E i r) ∧
       ∀ A y, M.MemberSubset A δ → Rd_entry_d A y j → (M.mem δ y ↔ M.mem A U) := by
   obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,β,_,D,V,e,heights,rel,pool,model,raw,un,ord,_,count,iso,be⟩ :=
-    h.simultaneous_successor_l CM wf hw zero hΩ ef sub u norm avoid
+    (fillₛ h.simultaneous_successor_l via [])
   obtain_dep ⟨j,a',F',N',J',H,next,inj,read,δj,δβ,fix,aa,models,ideals,hH,legs,archives,trace⟩ :=
-    h.next_table_l CM wf hw zero ef u sub norm avoid rel pool model raw iso be count
+    (fillₛ h.next_table_l via [])
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨A,ia⟩ := (next.models.2 i).mp iw
   obtain_dep ⟨L,iL⟩ := (next.ideals.2 i).mp iw

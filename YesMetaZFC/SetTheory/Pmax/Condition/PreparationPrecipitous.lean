@@ -26,14 +26,13 @@ private theoremₛ co_check_table_hchi_l {ω η χ H X b W G} (hw : M.IsOmega ω
     M.mem W H := by
   letₛ D := ⟪W × ({b} as U)⟫ using I
   have small : M.CardinalLessOrEqual I U η := by
-    obtainₛ e, he := ⟪∅[M]⟫
+    letₛ e := ⟪∅[M]⟫
     exact ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (source := e) (fun x hx => (he x hx).elim))
       (fun x => (hU x).trans (or_iff_right (he x)).symm)
-  obtain_dep ⟨f,hf⟩ := ZF.infinite_product_l I Z hw inf size small hD
+  obtainₛ f from fillₛ ZF.infinite_product_l via [Z]
   let ρ : Env M 3 := ((⟨fun _ => b,fun _ => b⟩ : Env M 1).push H).push X
   let φ : UnarySchema 3 := {
-    code := closedₛ .imp (.mem .newest (.bound 1))
-      (.forallE (.imp (check_m (.bound 4) (.bound 1) .newest) (.mem .newest (.bound 3)))) }
+    code := closedₛ set! (x y z b) ⟪x ∈ y → ∀ t, ⌜check_m⌝ₚ(b, x, t) → t ∈ z⟫ }
   have read x : φ.denote ρ x ↔ M.mem x X → ∀ s, Check_d M b x s → M.mem s H := by
     simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff,check_sat_l M Z.1]
@@ -71,10 +70,10 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
         ∃ ω' κ' η' : E.Domain, Gval_d M C S C U ω ω' ∧ Gval_d M C S C U κ κ' ∧ Gval_d M C S C U η η' ∧
           Co_levy_ma_result_d J ω' κ' η' := by
   obtain_dep ⟨O,b,empty,bB,top⟩ := lcoll_on_order_l Z coll
-  obtain_dep ⟨w,k,a,t,T,cw,ck,ca,ct,_,_,nT,force⟩ := co_levy_ma_tail_name_l CM hw wη hκ κη reg strong rank coll O bB empty
+  obtain_dep ⟨w,k,a,t,T,cw,ck,ca,ct,_,_,nT,force⟩ := fillₛ co_levy_ma_tail_name_l via []
   obtain_dep ⟨pre,ccc,tailtop⟩ := co_ma_tail_structure_l Z.1 force
   have nz {p} (hp : M.mem p B) : p ≠ B := fun eq => KP.mem_irrefl_d K B (eq ▸ hp)
-  obtainₛ X, hX := ⟪η ∪ {η}⟫
+  letₛ X := ⟪η ∪ {η}⟫
   obtain_dep ⟨W,G,tab⟩ := check_image_exists_l Z b X
   have tr : M.TransitiveSet X := fun x hx y hy => (hX y).mpr (.inl (by
     rcases (hX x).mp hx with xη | rfl
@@ -90,35 +89,35 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
   have bη : M.mem b η := bu.symm ▸ reg.isCardinal.1.transitive ω wη u uω
   have tW := (tab.1 t).mpr ⟨b,(hX b).mpr (.inl bη),ct⟩
   obtain_dep ⟨C,S,step,L⟩ := two_step_on_l O Z supp aW nT bB pre
-  obtain_dep ⟨d,_,dC,dtop⟩ := two_step_top_l O Z step nT tW (nz bB) tailtop
-  obtain_dep ⟨P,F,hP,_,emb⟩ := two_step_embed_l O Z step L nT tW tailtop
+  obtain_dep ⟨d,_,dC,dtop⟩ := fillₛ two_step_top_l via [Z, nz bB]
+  obtain_dep ⟨P,F,hP,_,emb⟩ := fillₛ two_step_embed_l via [Z]
   have PB : P = B := Z.1.eq_of_same_members P B fun p => (hP p).trans ⟨And.left,fun hp => ⟨hp,nz hp,top p hp⟩⟩
   subst P
   have inj : M.IsSetInjectionFromTo I F B C := by
     refine ⟨⟨⟨emb.graph,emb.functional⟩,?_,?_⟩,emb.injective⟩
     · exact fun p => ⟨fun hp => emb.total p hp (nz hp),fun ⟨x,hx⟩ => (emb.domain p x hx).1⟩
     · intro p hp
-      obtain_dep ⟨x,hx⟩ := emb.total p hp (nz hp)
+      obtainₛ x from emb.total p hp (nz hp)
       exact ⟨x,(emb.domain p x hx).2.2.1,hx⟩
   obtain_dep ⟨BV,f,hf⟩ := lcoll_v_eta_equinum_l CM hw wη hκ κη reg strong rank coll
-  obtainₛ f', hf' := ⟪invₛ(f)⟫ via hf
-  obtainₛ G', hG' := ⟪invₛ(G)⟫ via tab.2.1
-  obtainₛ i, hi := ⟪idₛ(η)⟫ using I
+  letₛ f' := ⟪invₛ(f)⟫ via hf
+  letₛ G' := ⟪invₛ(G)⟫ via tab.2.1
+  letₛ i := ⟪idₛ(η)⟫ using I
   have inf : M.IsInfiniteCardinal I ω η := ⟨reg.isCardinal,
     ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wη)⟩
-  obtain_dep ⟨g,hg⟩ := ZF.infinite_insert_l I Z hw inf ⟨i,hi.1⟩ hX
+  obtainₛ g from ZF.infinite_insert_l I Z hw inf ⟨i,hi.1⟩ hX
   have Wη := ZF.exists_compositionInjection Z I hG'.1 hg
-  obtainₛ D, hD := ⟪B × W⟫ using I
+  letₛ D := ⟪B × W⟫ using I
   have sub : M.MemberSubset C D := fun x hx => by
     balance via [(step.conditions x).mp hx, hD]
-  obtainₛ j, hj := ⟪C ↪ D⟫ using I via sub
-  obtain_dep ⟨l,hl⟩ := ZF.infinite_product_l I Z hw inf ⟨f,hf.1⟩ Wη hD
+  obtainₛ j, hj := ⟪C ↪ D⟫ using I
+  obtainₛ l from ZF.infinite_product_l I Z hw inf ⟨f,hf.1⟩ Wη hD
   have eq := ZF.equinumerous_of_cardinalLessOrEqual Z I
     (ZF.exists_compositionInjection Z I hj hl) (ZF.exists_compositionInjection Z I hf'.1 inj)
   have cut : Co_cut_order_d I ω C S C := .inr ⟨rfl,B,R,B,b,a,T,W,O,
     (lcoll_on_closed_l CM hw coll).2.2,step,nT,
-    (forces_env_l Z.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp pre,
-    (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp ccc⟩
+    (forces_env_l Z.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp pre,
+    (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp ccc⟩
   have cert : Co_levy_ma_order_d I ω κ η C S := ⟨V,B,R,b,a,T,W,w,k,t,
     ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩,step,nT,
     (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (by rowₛ) b).mpr force⟩
@@ -128,16 +127,16 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
   have wχ := rχ.isCardinal.1.transitive η ηχ ω wη
   have bH := ZF.h_transitive_l I Z hH η (ZF.h_ordinal_l I Z rχ.isLimitOrdinal hH ηχ) b bη
   have WH := co_check_table_hchi_l CM hw inf rχ wχ ηχ hH bH tr tab Wη
-  obtain_dep ⟨e,he⟩ := ZFC.inaccessible_enumeration_l I CM hw wη reg strong rank
-  obtainₛ e', he' := ⟪invₛ(e)⟫ via he
+  obtainₛ e from fillₛ ZFC.inaccessible_enumeration_l via []
+  letₛ e' := ⟪invₛ(e)⟫ via he
   have BH := (hH B).mpr (ZF.hmem_of_subset_l I Z rχ.isLimitOrdinal (v_transitive_l I rank) BV ηχ ⟨e',he'.1⟩)
   have DH := ZFC.h_product_l CM hw rχ wχ hH BH WH hD
-  have CH := ZF.h_subsets_l I Z rχ.isLimitOrdinal hH DH C sub
+  haveₛ CH := ZF.h_subsets_l via [Z, rχ.isLimitOrdinal]
   refine ⟨CH,ZFC.h_relation_l CM hw rχ wχ hH CH CH ?_⟩
   intro p ps
   obtain_dep ⟨x,y,xy⟩ := step.graph p ps
   have h := (step.relation x y).mp ⟨p,xy,ps⟩
-  exact ⟨x,h.1,y,h.2.1,xy⟩
+  balance [h.1, h.2.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_LevyMAPreparation
@@ -182,8 +181,7 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
   let ZE := preserves_zf_l O Z g
   let ρ : Env M 9 := ⟨fun i => [ω,κ,b,k,δ,E,B,R,A].get i,fun _ => A⟩
   let φ : BinarySchema 9 := {
-    code := closedₛ co_safe_select_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-      (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
+    code := closedₛ set! (t n ω κ b k δ E B R A) ⟪⌜co_safe_select_m⌝ₚ(ω, κ, b, k, δ, E, B, R, A, n, t)⟫ }
   have read n t : φ.denote ρ n t ↔ Co_safe_select_d I ω κ b k δ E B R A n t :=
     readₛ co_safe_select_sat_l I Z.1 ((ρ.push n).push t) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
@@ -206,7 +204,7 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
       ∃ Y : F.Domain, F.mem Y W ∧ Qval_d M B R B G t Y := by
     obtain_dep ⟨n,nt⟩ := (d t).mp ht
     obtain_dep ⟨_,_,cert⟩ := source nt
-    obtain_dep ⟨Y,vY,pY,_,_⟩ := co_safe_row_value_l CM cert O g bg ck e ev
+    obtain_dep ⟨Y,vY,pY,_,_⟩ := fillₛ co_safe_row_value_l via []
     exact ⟨Y,v_subset_mem_l J rank pW (fun x hx => (pow x).mpr (pY.1 x hx)),vY⟩
   have fnT : F.IsSetFunctionFromTo J T (e D) W := by
     refine ⟨⟨tRel,?_⟩,?_,?_⟩
@@ -222,7 +220,7 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
         exact ⟨Y,(tRead _ _).mpr ⟨t,td,rfl,vY⟩⟩
       · rintro ⟨y,h⟩
         obtain_dep ⟨t,td,rfl,_⟩ := (tRead x y).mp h
-        exact (ef D (e t)).mpr ⟨t,td,rfl⟩
+        balance via []
     · intro x xD
       obtain ⟨t,td,rfl⟩ := (ef D x).mp xD
       obtain_dep ⟨Y,yW,vY⟩ := eval td
@@ -235,7 +233,7 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
   obtain_dep ⟨s,_,st,Yval⟩ := (tRead (e t) Y).mp vY
   have Yval' : Qval_d M B R B G t Y := ei st ▸ Yval
   obtain_dep ⟨U,nU,cert⟩ := source h
-  obtain_dep ⟨Y',vY',pred,semip,exactRow⟩ := co_safe_row_value_l CM cert O g bg ck e ev
+  obtain_dep ⟨Y',vY',pred,semip,exactRow⟩ := fillₛ co_safe_row_value_l via []
   have eq : Y' = Y := qval_unique_l vY' Yval'
   exact_pack ⟨eq ▸ pred,eq ▸ semip,m,U,ff.input_mem_of_pairMember h,rfl,nU,eq ▸ exactRow⟩
 
@@ -268,7 +266,7 @@ private theoremₛ co_nice_early_l {ω κ η V B R b s}
   have pB₀ : M.mem p B₀ := (early.1 p).mpr ⟨pCond.1,fun u y uy => by
     obtain_dep ⟨ξ,γ,int,ξη,γκ,yξ⟩ := pCond.2.1 u y uy
     have ξW := (int.mem_l M tr (rd_entry_transitive_l tr pW uy).1).1
-    have ξν := ZF.v_ordinal_height_l Z rankν (reg.1.mem ξη) ξW
+    haveₛ ξν := ZF.v_ordinal_height_l via [Z, reg.1.mem ξη]
     exact ⟨ξ,γ,int,oδ.transitive ν νδ ξ ξν,γκ,yξ⟩,pCond.2.2⟩
   exact_pack ⟨α,c,p,ακ,cc,pB₀,fun h => KP.mem_irrefl_d K B₀ (h ▸ pB₀),pair⟩
 
@@ -296,10 +294,10 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   intro S F seq
   obtain_dep ⟨s,A,ns₀,sV,sS,array,exactRow⟩ := co_lcoll_partition_names_l CM hw wη hκ κη rη sη
     rank col O bB empty top g bg e ei ef ev ns seq
-  obtain_dep ⟨ν,νη,earlier⟩ := co_nice_early_l CM rη.isLimitOrdinal rank col sV ns₀
+  obtain_dep ⟨ν,νη,earlier⟩ := fillₛ co_nice_early_l via [rη.isLimitOrdinal]
   obtain_dep ⟨k,ck,_,_⟩ := zf_check_l M Z bB κ
   obtain_dep ⟨δ,δη,κδ,νδ,rδ,_,B₀,R₀,early,rows⟩ :=
-    co_lcoll_woodin_semiproper_l CM hw hκ wd rank νη col empty ck array
+    (fillₛ co_lcoll_woodin_semiproper_l via [νη, array])
   have sub := oη.transitive.memberSubset δη
   let O₀ := (lcoll_on_order_l Z early).1
   obtain_dep ⟨G₀,g₀,t,p,a,d,j,tg,pg,agree,av,dv,ai,af,di,df,ji,jf,ground,stat,value⟩ :=
@@ -309,25 +307,25 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   have uEq : u = b := Z.1.eq_of_same_members u b (fun x => iff_of_false (eu x) (empty x))
   have Otop : ∀ q, M.mem q B₀ → Entry_d M q b R₀ := uEq ▸ ut
   have bB₀ : M.mem b B₀ := uEq ▸ ub
-  have bg₀ := g₀.upward t b tg bB₀ (Otop t (g₀.proper t tg).1)
+  haveₛ bg₀ := g₀.upward via [Otop t (g₀.proper t tg).1]
   have av₀ := check_map_change_l O₀ Z g₀ tg bg₀ a av
   have dv₀ := check_map_change_l O Z g pg bg d dv
   have de x : d x = e x := by
     balance [qval_unique_l, dv₀, ev] via [zf_check_l M Z bB x]
   have je x : j (a x) = e x := (ground x).trans (de x)
-  have ns₁ := earlier δ B₀ R₀ rδ.isCardinal.1 νδ early
+  haveₛ ns₁ := earlier .. rδ.isCardinal.1 νδ early
   have nsName := lcoll_nice_sub_name_l Z bB₀ ns₁
   obtain ⟨S₀,s₀⟩ := name_value_l (R := R₀) (z := B₀) (U := G₀) nsName
   have js : j S₀ = S := value s S₀ S s₀ sS
   have sp : Oc_stationary_d (a κ) S₀ := (stat S₀).mpr (by
     rw [js,de]; exact (ns_pos_iff_stationary_l ns S).mp seq.1)
-  obtain_dep ⟨CD,wa,ka,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O₀ hw hκ
-    (lcoll_on_closed_l CM hw early).1 g₀ bg₀ a ai af av₀
+  obtain_dep ⟨CD,wa,ka,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via
+    [hκ, (lcoll_on_closed_l CM hw early).1, av₀]
   let ZD := ZFC.models_zf_l CD
   let JD := kp_pair_l (ZF.modelsKP ZD)
   obtain_dep ⟨ℓ,H,c,T,add,lim,kℓ,rH,model⟩ := sp_core_exists_l CD wa ka.1
   have total n nω : ∃ U, Rd_entry_d n U A := (array.2.1 n).mp nω
-  obtain_dep ⟨L,lf,read⟩ := co_safe_rows_array_l CM rows total O₀ g₀ bg₀ ck a ai af av₀ lim kℓ rH
+  obtain_dep ⟨L,lf,read⟩ := fillₛ co_safe_rows_array_l via [rows, rH]
   have seq' : Id_part_seq_d (j (a ω)) (j (a κ)) J (j S₀) F := by
     rw [je,je,js]
     exact seq
@@ -335,7 +333,7 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   have keep X (h : Oc_stationary_d (a κ) X) : Oc_stationary_d (j (a κ)) (j X) := by
     rw [ground]
     exact (stat X).mp h
-  have mono := lcoll_on_sub_l K sub early col
+  haveₛ mono := lcoll_on_sub_l via [K, col]
   have exactRows n U x (nU : Rd_entry_d n U L) (xU : D.mem x U) :
       (∃ Y, Rd_entry_d (j n) Y F ∧ E.mem (j x) Y) ∨
         (∀ z, E.mem z (j x) → ¬ E.mem z (j S₀)) := by
@@ -379,8 +377,7 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
   let Z₁ := preserves_zf_l O₁ Z₀ g₁
   let ξ := ord_env_l E₀ (e η) D
   have sat := (forcing_closed_truth_l Z O g₀ (ccc_exists_m .newest (.bound 1))
-    (ccc_exists_m_freeClosed _ _ rfl rfl) (ord_env_l M a T) ξ
-    (Fin.cases (ev _ _ ca) (fun _ => vt))).mp ⟨b,bg,ccc⟩
+    (ccc_exists_m_freeClosed _ _ rfl rfl) (ord_env_l M a T) ξ (by rowₛ)).mp ⟨b,bg,ccc⟩
   obtain_dep ⟨ω',w',cd⟩ := (ccc_exists_sat_l I₀ C₀.1 ξ .newest (.bound 1)).mp sat
   have wEq : ω' = e ω := w'.eq_l C₀.1 wE
   have cccJ : Ccc_d E₀ I₀ (e ω) (e η) J (e η) := by
@@ -396,14 +393,13 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
   have kReg := ZFC.hartogs_regular_l I₀ C₀ wE ⟨ZF.omega_cardinal_l I₀ Z₀ wE,j,jj.1⟩ kE
   obtain ⟨NS₀,ns₀⟩ := ns_ideal_exists_l Z₀ (e κ)
   have prec₀ := co_lcoll_precipitous_l CM hw hκ wd rank coll empty g₀ bg e ei ef ev ns₀
-  obtain ⟨s₁,hs₁⟩ := g₁.inhabited
+  obtainₛ s₁ from g₁.inhabited
   obtain_dep ⟨e₁,hv,hf,hi⟩ := check_map_l O₁ Z₀ g₁ hs₁
   obtain ⟨NS₁,ns₁⟩ := ns_ideal_exists_l Z₁ (e₁ (e κ))
   have prec₁ := ccc_ns_precipitous_l O₁ C₀ g₁ wE wκE cccJ hs₁ e₁ hi hf hv kReg ns₀ prec₀ ns₁
   obtain_dep ⟨j,jm,_,jo,over⟩ := iso.symm_l
   let σ := (⟨fun n => [e₁ (e ω),e₁ (e κ),NS₁].get n,fun _ => NS₁⟩ : Env E₁ 3)
-  let φ : Formula 1 3 := .conj (ns_ideal_m (.bound 1) (.bound 2))
-    (id_precipitous_m (.bound 0) (.bound 1) (.bound 2))
+  let φ := set! (ω y J) ⟪⌜ns_ideal_m⌝ₚ(y, J) ∧ ⌜id_precipitous_m⌝ₚ(ω, y, J)⟫
   have stmt : Formula.satisfies σ φ := (Formula.satisfies_conj_iff ..).mpr
     ⟨by balance [Iff.mpr, ns_ideal_sat_l] ,
       by balance [Iff.mpr, id_precipitous_sat_l, Z₁.1]⟩

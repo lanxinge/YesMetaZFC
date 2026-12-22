@@ -50,7 +50,7 @@ theoremₛ It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F'}
     ⟨Fin.cases ⟨F, owned hf⟩ (Fin.cases ⟨L, owned hl⟩ (Fin.cases ⟨κ, owned hk⟩ (fun _ => ⟨ω, owned hw⟩))), fun _ => ⟨ω, owned hw⟩⟩
   let η : Env (smdl_structure_l I (R := S) ⟨ω', ωY⟩) 4 :=
     ⟨Fin.cases ⟨F', FY⟩ (Fin.cases ⟨L', LY⟩ (Fin.cases ⟨κ', κY⟩ (fun _ => ⟨ω', ωY⟩))), fun _ => ⟨ω', ωY⟩⟩
-  let φ : Formula 1 4 := ex_short_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+  let φ := set! (F L κ ω) ⟪⌜ex_short_m⌝ₚ(ω, κ, L, F)⟫
   have tr := smap_source_l I hZF hΩ mx my hs φ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hf (Fin.cases hl (Fin.cases hk (fun _ => hw))))
   exact ⟨owned hw, owned hk, owned hl, owned hf, tr.mpr loc⟩
@@ -65,9 +65,9 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Sc_inaccessible_d.pull_l
   obtain_dep ⟨hωY, hκY, h⟩ := big
   let ρ : Env (rt_model_l X ⟨⟨ω, hωX⟩⟩) 2 := ⟨Fin.cases ⟨κ, hκX⟩ (fun _ => ⟨ω, hωX⟩), fun _ => ⟨ω, hωX⟩⟩
   let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 2 := ⟨Fin.cases ⟨κ', hκY⟩ (fun _ => ⟨ω, hωY⟩), fun _ => ⟨ω, hωY⟩⟩
-  let φ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
+  let φ := set! (κ ω) ⟪⌜sc_inaccessible_m⌝ₚ(ω, κ)⟫
   have tr := smap_source_l I hZF hω mx.1 my.1 hs φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
-    ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hk (fun _ => hw))
+    ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (by rowₛ)
   exact ⟨hωX, hκX, (smem_formula_l I mx _ φ ρ).mpr (tr.mpr ((smem_formula_l I my _ φ η).mp h))⟩
 
 end
@@ -107,28 +107,28 @@ theoremₛ Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y'}
   have bt := ambient.transitive
   have ut := target.transitive
   intro n D A hn hd sub
-  obtain_dep ⟨D₀, hD, space⟩ := ambient.spaces κ n (hj.1.1.input_mem_of_pairMember hk) hn
+  obtain_dep ⟨D₀, hD, space⟩ := ambient.spaces κ n (by chaseₛ) hn
   have eq := hZF.1.eq_of_same_members D₀ D (fun f => (space f).trans (hd f).symm)
   subst D₀
-  obtain_dep ⟨D', hD', hDD⟩ := hj.1.1.2.2 D hD
-  have nat := hj.natural_l hZF hω bt ut mb mu ambient.omega_mem n hn
-  let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases κ (fun _ => n)), fun _ => n⟩
-  let η : Env M 3 := ⟨Fin.cases D' (Fin.cases κ' (fun _ => n)), fun _ => n⟩
+  chaseₛ [hj.1] at D as ⟨D', hD', hDD⟩
+  haveₛ nat := hj.natural_l via [ambient.omega_mem]
+  let ρ := envₛ[D, κ, n]
+  let η := envₛ[D', κ', n]
   have tr := hj.forall_delta_l hZF hω bt ut mb mu
     (ea_space_mem_m (.bound 3) (.bound 2) (.bound 1) .newest)
     (ea_space_mem_m_freeClosed (.bound 3) (.bound 2) (.bound 1) .newest rfl rfl rfl rfl)
-    (ea_space_mem_delta_l ..) ρ η (Fin.cases hDD (Fin.cases hk (fun _ => nat)))
+    (ea_space_mem_delta_l ..) ρ η (by rowₛ)
   have values f (hf : M.mem f U) : M.mem f D' ↔ Fn0_d n κ' f :=
     (ea_space_mem_read_l hZF.1 (η.push f) (.bound 3) (.bound 2) (.bound 1) .newest).mp
       (tr.mp (fun g _ => (ea_space_mem_read_l hZF.1 (ρ.push g) (.bound 3) (.bound 2) (.bound 1) .newest).mpr (hd g)) f hf)
   have hd' : Ep_space_d κ' n D' := fun f => ⟨fun hf => (values f (ut D' hD' f hf)).mp hf,
-    fun hf => (values f (target.functions n κ' f hn (ut κ' (hj.1.1.output_mem_of_pairMember hk)) hf)).mpr hf⟩
+    fun hf => (values f (target.functions n κ' f hn (ut κ' (by chaseₛ)) hf)).mpr hf⟩
   have read (owned : M.mem A B) : M.mem A X ↔ M.mem A Y := by
-    obtain_dep ⟨A', _, hAA⟩ := hj.1.1.2.2 A owned
+    chaseₛ [hj.1] at A as ⟨A', _, hAA⟩
     have agree := big n D' A' hn hd' ((hj.subset_l hZF hω bt ut mb mu hAA hDD).mp sub)
     exact (hj.member_l I hZF hω mb mu hAA hx).trans (agree.trans (hj.member_l I hZF hω mb mu hAA hy).symm)
-  exact ⟨fun h => (read (bt X (hj.1.1.input_mem_of_pairMember hx) A h)).mp h,
-    fun h => (read (bt Y (hj.1.1.input_mem_of_pairMember hy) A h)).mpr h⟩
+  exact ⟨fun h => (read (bt X (by chaseₛ) A h)).mp h,
+    fun h => (read (bt Y (by chaseₛ) A h)).mpr h⟩
 
 /-! ## 初等图回拉部分列
 
@@ -141,12 +141,12 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.partial_column_l {ω B R 
     (hCV : Rd_entry_d C V π) (hw : Rd_entry_d ω ω π) (hfg : Rd_entry_d f g π)
     (hf : M.mem f C) (gf : M.IsSetFunction I g) (bound : ∀ i x, Rd_entry_d i x g → M.mem i ω) :
     M.IsSetFunction I f ∧ ∀ i x, Rd_entry_d i x f → M.mem i ω ∧ M.mem x C := by
-  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases C (fun _ => ω)), fun _ => ω⟩
-  let η : Env M 3 := ⟨Fin.cases g (Fin.cases V (fun _ => ω)), fun _ => ω⟩
+  let ρ := envₛ[f, C, ω]
+  let η := envₛ[g, V, ω]
   have tr := smap_delta_l I hZF hω bt ut mb mu hj
     (sm_partial_shape_m (.bound 2) (.bound 1) .newest)
     (sm_partial_shape_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl)
-    (sm_partial_shape_delta_l ..) ρ η (Fin.cases hfg (Fin.cases hCV (fun _ => hw)))
+    (sm_partial_shape_delta_l ..) ρ η (by rowₛ)
   rw [sm_partial_shape_read_l hZF.1, sm_partial_shape_read_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
     obtain_dep ⟨i, x, pair⟩ := gf.1 p hp
@@ -160,27 +160,27 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.partial_column_l {ω B R 
   refine ⟨⟨fun p hp => by obtain_dep ⟨i, _, x, _, pair⟩ := shape p hp; exact ⟨i, x, pair⟩, ?_⟩, bd⟩
   intro i x y hx hy
   have hB := hj.1.1.input_mem_of_pairMember hfg
-  obtain_dep ⟨i', _, hi'⟩ := hj.1.1.2.2 i (rd_entry_transitive_l bt hB hx).1
-  obtain_dep ⟨x', _, hx'⟩ := hj.1.1.2.2 x (rd_entry_transitive_l bt hB hx).2
-  obtain_dep ⟨y', _, hy'⟩ := hj.1.1.2.2 y (rd_entry_transitive_l bt hB hy).2
+  chaseₛ [hj.1, (rd_entry_transitive_l bt hB hx).1] at i as ⟨i', _, hi'⟩
+  chaseₛ [hj.1, (rd_entry_transitive_l bt hB hx).2] at x as ⟨x', _, hx'⟩
+  chaseₛ [hj.1, (rd_entry_transitive_l bt hB hy).2] at y as ⟨y', _, hy'⟩
   have eq := gf.2 i' x' y' ((hj.entry_l hZF hω bt ut mb mu hi' hx' hfg).mp hx)
     ((hj.entry_l hZF hω bt ut mb mu hi' hy' hfg).mp hy)
-  exact hj.1.2 x y y' (eq ▸ hx') hy'
+  balance [hj.1.2]
 
 theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.partial_entry_preimage_l {ω B R b U S u π C V f g i i' y}
     (hω bt ut vt mb mu hj hCV hf gf hfg) (hi : Rd_entry_d i i' π) (hy : Rd_entry_d i' y g) :
     ∃ x, M.mem x C ∧ Rd_entry_d i x f ∧ Rd_entry_d x y π := by
-  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases i (fun _ => C)), fun _ => C⟩
-  let η : Env M 3 := ⟨Fin.cases g (Fin.cases i' (fun _ => V)), fun _ => V⟩
+  let ρ := envₛ[f, i, C]
+  let η := envₛ[g, i', V]
   have tr := hj.exists_delta_l hZF hω bt ut mb mu
     (sm_partial_pre_m (.bound 3) (.bound 2) (.bound 1) .newest)
     (sm_partial_pre_m_freeClosed (.bound 3) (.bound 2) (.bound 1) .newest rfl rfl rfl rfl)
-    (sm_partial_pre_delta_l ..) ρ η (Fin.cases hfg (Fin.cases hi (fun _ => hCV)))
-  have hyU := (rd_entry_transitive_l ut (hj.1.1.output_mem_of_pairMember hfg) hy).2
+    (sm_partial_pre_delta_l ..) ρ η (by rowₛ)
+  have hyU := (rd_entry_transitive_l ut (by chaseₛ) hy).2
   have hyV := (rd_entry_transitive_l vt ((hj.member_l I hZF hω mb mu hfg hCV).mp hf) hy).2
   obtain_dep ⟨x, hxB, wit⟩ := tr.mpr ⟨y, hyU, (sm_partial_pre_read_l hZF.1 (η.push y) (.bound 3) (.bound 2) (.bound 1) .newest).mpr ⟨hyV, hy⟩⟩
   obtain_dep ⟨hxC, hix⟩ := (sm_partial_pre_read_l hZF.1 (ρ.push x) (.bound 3) (.bound 2) (.bound 1) .newest).mp wit
-  obtain_dep ⟨z, _, hxz⟩ := hj.1.1.2.2 x hxB
+  chaseₛ [hj.1] at x as ⟨z, _, hxz⟩
   exact ⟨x, hxC, hix, gf.2 i' z y ((hj.entry_l hZF hω bt ut mb mu hi hxz hfg).mp hix) hy ▸ hxz⟩
 
 end
@@ -238,7 +238,7 @@ theoremₛ it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K'}
   have hy := (rt_smem_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.transitive nv ambient.pair ..).mp hy
   obtain_dep ⟨eqx, eqr⟩ := smdl_unique_l (kp_pair_l (ZF.modelsKP hZF)) hx.1 mx.1
   exact it_ultra_of_certificate_l hZFC (eqx ▸ eqr ▸ source) (eqx ▸ family) (eqx ▸ coherent) hx hy
-    (ambient.system_read_l hZF nv (w.eval η) (μ.eval η) (L.eval η) x r (F.eval η) O P Z A p T U hw system)
+    (fillₛ ambient.system_read_l via [hw])
     (rt_di_limit_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair A p T U q C S limit)
     ((rt_smdl_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.transitive nv ambient.pair ..).mp model)
     (rt_wc_graph_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair C S e collapse)
@@ -246,7 +246,7 @@ theoremₛ it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K'}
     (fn0_of_function_l (ZF.modelsKP hZF)
       ((rt_function_from_l ambient.transitive nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.pair ..).mp hi.1.1))
     (rt_ep_constants_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair x q i constants)
-    (rt_it_comp_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair i e (j.eval η) comp)
+    (fillₛ rt_it_comp_l via [ZF.modelsKP hZF, ambient.transitive, ambient.pair, comp])
 
 /-! ## 反射壳中原指定超幂边的回拉
 
@@ -265,16 +265,16 @@ theoremₛ it_ultra_pull_l {ω B R b U S u C V π X P K}
     (reflect : Lr_reflect_d (it_ultra_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)) V)
     (ρ : Env (rt_model_l C nc) 7) (η : Env M 7) (hw : (ρ.bound 6).val = ω)
     (images : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i) π)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (ρ.bound 5).val K X P) (mx : Smem_d I (ρ.bound 2).val X P)
+    (source : Ep_source_d I ω (ρ.bound 5).val K X P) (mx : Smem_d I (ρ.bound 2).val X P)
     (family : Em_source_d ω (ρ.bound 5).val (ρ.bound 4).val X (ρ.bound 3).val)
     (coherent : Ec_source_d I ω (ρ.bound 5).val (ρ.bound 4).val X (ρ.bound 3).val)
-    (big : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) (η.bound 6) (η.bound 5) (η.bound 4) (η.bound 3) (η.bound 2) (η.bound 1) (η.bound 0)) :
-    It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (ρ.bound 5).val (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 2).val (ρ.bound 1).val (ρ.bound 0).val := by
+    (big : It_ultra_d I (η.bound 6) (η.bound 5) (η.bound 4) (η.bound 3) (η.bound 2) (η.bound 1) (η.bound 0)) :
+    It_ultra_d I ω (ρ.bound 5).val (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 2).val (ρ.bound 1).val (ρ.bound 0).val := by
   have tr := hj.reflected_l hZF source.omega bt ut mb mu ambient.transitive nc hCV
     (it_ultra_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0))
     (it_ultra_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) reflect ρ η images
   exact it_ultra_read_l hZFC ambient nc ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-    hw source mx family coherent (tr.mpr ((it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 η ..).mpr big))
+    hw source mx family coherent (tr.mpr ((it_ultra_sat_l I hZF.1 η ..).mpr big))
 
 /-! ## 保留原树序的可数模型列及全初等边列
 
@@ -344,21 +344,21 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     big.tree.diagram.map_function big.tree.diagram.map_domain
   have ef := hj.column_l hZF hw sb.transitive su.transitive vt mb mu hCV omega hEE hE big.tree.move_function (fun i => (ed i).symm)
   have lf := hj.partial_column_l hZF hw sb.transitive su.transitive vt mb mu hCV omega hLL hL big.function (by
-    chaseₛ [big.levels, ed])
+    balance via [big.levels, ed])
   have imageL {i ρ} (hρ : Rd_entry_d i ρ L) : ∃ ρ', Rd_entry_d i ρ' L' ∧ Rd_entry_d ρ ρ' π := by
-    obtain_dep ⟨ρ', _, hρρ⟩ := hj.1.1.2.2 ρ (cb ρ (lf.2 i ρ hρ).2)
+    chaseₛ [hj.1] at ρ as ⟨ρ', _, hρρ⟩
     exact ⟨ρ', (hj.entry_l hZF hw sb.transitive su.transitive mb mu (nat i (lf.2 i ρ hρ).1) hρρ hLL).mp hρ, hρρ⟩
   have read {D f g i i' y} (ff : Fn0_d D C f) (gg : M.IsSetFunction I g) (hfg : Rd_entry_d f g π)
       (hi : Rd_entry_d i i' π) (hiD : M.mem i D) (hy : Rd_entry_d i' y g) :=
     hj.entry_preimage_l hZF hw sb.transitive su.transitive mb mu cb ff gg hfg hi hiD hy
   have image {f g i p} (ff : Fn0_d ω C f) (hfg : Rd_entry_d f g π) (hp : Rd_entry_d i p f) :
       ∃ p', Rd_entry_d i p' g ∧ Rd_entry_d p p' π := by
-    obtain_dep ⟨p', _, hpp⟩ := hj.1.1.2.2 p (cb p (ff.bound_l hp).2)
+    chaseₛ [hj.1] at p as ⟨p', _, hpp⟩
     exact ⟨p', (hj.entry_l hZF hw sb.transitive su.transitive mb mu (nat i (ff.bound_l hp).1) hpp hfg).mp hp, hpp⟩
   have payload {p p' κ ρ F} (hpp : Rd_entry_d p p' π) (pay : It_payload_d p κ ρ F) :
       ∃ κ' ρ' F', It_payload_d p' κ' ρ' F' ∧ Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π := by
     obtain_dep ⟨r, pr, rf⟩ := pay
-    have kr := pr.mem_l M sb.transitive (hj.1.1.input_mem_of_pairMember hpp)
+    have kr := pr.mem_l M sb.transitive (by chaseₛ)
     have lf := rf.mem_l M sb.transitive kr.2
     obtain_dep ⟨κ', _, hk⟩ := hj.1.1.2.2 κ kr.1
     obtain_dep ⟨r', _, hr⟩ := hj.1.1.2.2 r kr.2
@@ -367,7 +367,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     exact_pack ⟨κ', ρ', F', ⟨r', (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hpp hk hr).mp pr,
       (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hr hl hf).mp rf⟩, hk, hl, hf⟩
   have model {i a a' Y W} (ha : Rd_entry_d i a' Q') (haa : Rd_entry_d a a' π) (my : Smem_d I a' Y W) :
-      ∃ X P H σ, Smem_d I a X P ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω H X P ∧ Rd_entry_d X Y π ∧
+      ∃ X P H σ, Smem_d I a X P ∧ Ep_source_d I ω ω H X P ∧ Rd_entry_d X Y π ∧
         M.IsRestrictionOf I σ π X ∧ Smap_d I ω a a' X Y σ := by
     obtain_dep ⟨Y₀, W₀, N, my₀, sy⟩ := actual i a' ha
     obtain_dep ⟨ey, ew⟩ := smdl_unique_l I my₀.1 my.1
@@ -391,7 +391,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
   · intro o ho
     have hoω := (big.tree.diagram.model_domain o).mpr ⟨c', big.tree.root o ho⟩
     obtain_dep ⟨a, _, ha, haa⟩ := read qf big.tree.diagram.model_function hQQ (nat o hoω) hoω (big.tree.root o ho)
-    exact (hj.1.2 a c c' haa hcc) ▸ ha
+    chaseₛ
   · intro i
     exact ((fn0_function_l (ZF.modelsKP hZF) ef).2.1 i).symm.trans ((ed i).symm.trans (big.tree.move_domain i))
   · intro i j hjω succ
@@ -406,8 +406,8 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     obtain_dep ⟨r, pair, hr⟩ := hg'
     have hrT := (big.tree.diagram.map_domain r).mpr ⟨g', hr⟩
     have fixed := hj.fixed_pair_l hZF hw sb.transitive su.transitive mb mu
-      (sb.transitive T (hj.1.1.input_mem_of_pairMember hTT) r hrT) pair (nat k hk) (nat j hjω)
-    obtain_dep ⟨g, hgC, hg, hgg⟩ := read gf big.tree.diagram.map_function hGG fixed hrT hr
+      (sb.transitive T (by chaseₛ) r hrT) pair (nat k hk) (nat j hjω)
+    obtain_dep ⟨g, hgC, hg, hgg⟩ := fillₛ read via [big.tree.diagram.map_function]
     rcases step with ⟨empty, eq, codes, ident⟩ | active
     · have empty₀ x (hx : M.mem x p) : False := by
         obtain_dep ⟨x', _, hxx⟩ := hj.1.1.2.2 x (sb.transitive p (hj.1.1.input_mem_of_pairMember hpp) x hx)
@@ -417,7 +417,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
         have xy := rd_entry_transitive_l sb.transitive (cb g hgC) hxy
         obtain_dep ⟨x', _, hxx⟩ := hj.1.1.2.2 x xy.1
         obtain_dep ⟨y', _, hyy⟩ := hj.1.1.2.2 y xy.2
-        have equal := ident x' y' ((hj.entry_l hZF hw sb.transitive su.transitive mb mu hxx hyy hgg).mp hxy)
+        haveₛ equal := ident .. ((hj.entry_l hZF hw sb.transitive su.transitive mb mu hxx hyy hgg).mp hxy)
         exact hj.1.2 x y y' (equal ▸ hxx) hyy
       exact_pack ⟨k, a, d, e, g, p, pred, ha, hd, he, ⟨r, pair, hg⟩, hp, Or.inl ⟨empty₀, eq, codes₀, ident₀⟩⟩
     have data := active
@@ -429,7 +429,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     obtain_dep ⟨eqZ,eqH⟩ := smdl_unique_l I mz.1 mz'
     subst Z₀ H₀
     obtain_dep ⟨V₀,R₀,KV,mt,st⟩ := actual j b' hb'
-    obtain_dep ⟨loc',agree',ultra'⟩ := It_active_d.read_l hZF sy sz my mz mt st.transitive pay' active
+    obtain_dep ⟨loc',agree',ultra'⟩ := fillₛ It_active_d.read_l via [st.transitive, active]
     obtain_dep ⟨κ, ρ, F, pay, hκ, hρ, hF⟩ := it_payload_pull_l hZF hw sb.transitive su.transitive mb mu hj hpp pay'
     obtain_dep ⟨X, P, K₀, σ, mx, sx, hXY, res, hs⟩ := model ha' haa my
     obtain_dep ⟨N, O, K₁, τ, mn, sn, hNZ, _, _⟩ := model hd' hdd mz
@@ -438,7 +438,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     have loc := loc'.pull_l hZF hw mx.1 my.1 hs (lift omega loc'.1) (lift hκ loc'.2.1)
       (lift hρ loc'.2.2.1) (lift hF loc'.2.2.2.1)
     have agree := agree'.pull_l hZF hw (sb.read_source_l hZF) (su.read_source_l hZF) mb mu hj hκ hXY hNZ
-    have ko := (loc.ordinals_l (ZF.modelsKP hZF) sx.transitive sx.code).1
+    have ko := (fillₛ loc.ordinals_l .. sx.transitive sx.code).1
     obtain ⟨K₂, owner⟩ := sx.rebase_l loc.2.1
       (by obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I sx.code).mp loc
           simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
@@ -454,9 +454,9 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     let nc : Nonempty {x // M.mem x C} := ⟨⟨ω, fs.omega_mem⟩⟩
     let η : Env (rt_model_l C nc) 7 := ⟨Fin.cases ⟨g, hgC⟩ (Fin.cases ⟨e, heC⟩ (Fin.cases ⟨d, hdC⟩
       (Fin.cases ⟨F, lp.2⟩ (Fin.cases ⟨ρ, lp.1⟩ (Fin.cases ⟨κ, kp.1⟩ (fun _ => ⟨ω, fs.omega_mem⟩)))))), fun _ => ⟨ω, fs.omega_mem⟩⟩
-    let η' : Env M 7 := ⟨Fin.cases g' (Fin.cases b' (Fin.cases d' (Fin.cases F' (Fin.cases ρ' (Fin.cases κ' (fun _ => ω)))))), fun _ => ω⟩
+    let η' := envₛ[g', b', d', F', ρ', κ', ω]
     have ultra := it_ultra_pull_l hZFC sb.transitive su.transitive mb mu hj fs nc hCV reflect η η' rfl
-      (Fin.cases hgg (Fin.cases hee (Fin.cases hdd (Fin.cases hF (Fin.cases hρ (Fin.cases hκ (fun _ => omega))))))) parent mn family coherent ultra'
+      (by rowₛ) parent mn family coherent ultra'
     obtain_dep ⟨p₀,pay₀,active₀⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
       parent mn loc agree family coherent
     have eqp : p₀ = p := by
@@ -474,17 +474,17 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
       obtain_dep ⟨p', κ', F', hp', pay'⟩ := (big.levels i ρ').mp hl'
       obtain_dep ⟨p, _, hp, hpp⟩ := read ef big.tree.move_function hEE (nat i (lf.2 i ρ hl).1) (lf.2 i ρ hl).1 hp'
       obtain_dep ⟨κ, ρ₀, F, pay, _, hρ₀, _⟩ := it_payload_pull_l hZF hw sb.transitive su.transitive mb mu hj hpp pay'
-      exact ⟨p, κ, F, hp, (hj.1.2 ρ₀ ρ ρ' hρ₀ hρ) ▸ pay⟩
+      chaseₛ
     · rintro ⟨p, κ, F, hp, pay⟩
       obtain_dep ⟨p', hp', hpp⟩ := image ef hEE hp
       obtain_dep ⟨κ', ρ', F', pay', _, hρ, _⟩ := payload hpp pay
       obtain_dep ⟨ρ₀, _, hl, hρ₀⟩ := hj.partial_entry_preimage_l hZF hw sb.transitive su.transitive vt mb mu hCV hL big.function hLL (nat i (ef.bound_l hp).1)
         ((big.levels i ρ').mpr ⟨p', κ', F', hp', pay'⟩)
-      exact (hj.1.2 ρ₀ ρ ρ' hρ₀ hρ) ▸ hl
+      chaseₛ
   · intro i p κ ρ F hp pay
     obtain_dep ⟨p', hp', hpp⟩ := image ef hEE hp
     obtain_dep ⟨κ', ρ', F', pay', hκ, hρ, hF⟩ := payload hpp pay
-    obtain_dep ⟨a',Y,W,ha',my,_,strength,inaccessible⟩ := big.exactness i p' κ' ρ' F' hp' pay'
+    obtain_dep ⟨a',Y,W,ha',my,_,strength,inaccessible⟩ := fillₛ big.exactness via []
     obtain_dep ⟨a,_,ha,haa⟩ := read qf big.tree.diagram.model_function hQQ
       (nat i (ef.bound_l hp).1) (ef.bound_l hp).1 ha'
     obtain_dep ⟨X₀, P₀, H, σ, mx₀, sx, hXY, res, hs⟩ := model ha' haa my
@@ -495,7 +495,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
   · intro i j ρ φ hi hj' hij
     obtain_dep ⟨ρ', hi', hρ⟩ := imageL hi
     obtain_dep ⟨φ', hj', hφ⟩ := imageL hj'
-    exact (hj.member_l I hZF hw mb mu hρ hφ).mpr (big.increasing i j ρ' φ' hi' hj' hij)
+    balance [hj.member_l, big.increasing]
 
 end
 
@@ -531,48 +531,46 @@ theoremₛ Ic_history_d.attempt_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀
   have hi := (tree.model_domain i).mpr ⟨c, hc⟩
   have hoω := (tree.model_domain o).mpr ⟨c₀, hc₀⟩
   have root := tree.order.root_l hZF ho i hi
-  obtain_dep ⟨g, hg⟩ := hist.diagram.map_l hZF root
-  have j := hist.diagram.elementary o i g z₀ Z₀ R₀ z Z Rz hg hz₀ hz mz₀.1 mz.1
+  obtainₛ g from hist.diagram.map_l hZF root
+  haveₛ j := hist.diagram.elementary via [mz₀.1, mz.1]
   obtain_dep ⟨Qᵢ, Gᵢ, Uᵢ, tt, qq, gg, uu, diagram, enumeration, enums, maps, models⟩ :=
     it_countable_image_l hZF hω tree en full₀.source.transitive full.source.transitive mz₀ mz j
       (full₀.source.algebra_l (ZF.modelsKP hZF)) full₀.source.omega_mem hT hQ hG hU
   obtain_dep ⟨cᵢ, Xᵢ, Vᵢ, v, hcᵢ, mxᵢ, _, back, inverse⟩ := models i c X V hc mx
-  obtain_dep ⟨τ, terminal, composition⟩ := it_comp_elementary_l hZF back copied
+  obtain_dep ⟨τ, terminal, composition⟩ := fillₛ it_comp_elementary_l via []
   obtain_dep ⟨c₁, X₁, V₁, v₀, _, _, xx₀, back₀, inverse₀⟩ := models o c₀ X₀ V₀ hc₀ mx₀
-  have aa := hist.cuts o i X₀ A₀ π₀ z₀ Z₀ α₀ X A π z Z α g start here hg
-  have ss := ep_set_membership_l hZF full₀.source full.source mz₀ mz j first ma aa
-  obtain_dep ⟨q, _, pq⟩ := j.1.1.2.2 π₀ hπ
-  obtain_dep ⟨B', _, bb⟩ := j.1.1.2.2 B hB
-  obtain_dep ⟨R', _, rr⟩ := j.1.1.2.2 R hR
-  have ww := j.omega_l I hZF hω full₀.source.transitive full.source.transitive mz₀ mz full₀.source.omega_mem
+  haveₛ aa := hist.cuts via []
+  haveₛ ss := ep_set_membership_l via [full₀.source, full.source]
+  chaseₛ [j.1] at π₀ as ⟨q, _, pq⟩
+  chaseₛ [j.1] at B as ⟨B', _, bb⟩
+  chaseₛ [j.1] at R as ⟨R', _, rr⟩
+  haveₛ ww := j.omega_l via [full₀.source.transitive, full.source.transitive, full₀.source.omega_mem]
   have oo := j.natural_l hZF hω full₀.source.transitive full.source.transitive mz₀ mz full₀.source.omega_mem o hoω
-  let ρ (Q G U A S q B R : M.Domain) : Env M 11 := ⟨Fin.cases ω (Fin.cases T (Fin.cases Q
-    (Fin.cases G (Fin.cases U (Fin.cases A (Fin.cases S (Fin.cases o (Fin.cases q (Fin.cases B (fun _ => R)))))))))), fun _ => ω⟩
-  have images : ∀ k, Rd_entry_d ((ρ Q G U A₀ S₀ π₀ B R).bound k) ((ρ Qᵢ Gᵢ Uᵢ A S q B' R').bound k) g := by chaseₛ
+  let ρ (Q G U A S q B R : M.Domain) := envₛ[ω, T, Q, G, U, A, S, o, q, B, R]
+  have images : ∀ k, Rd_entry_d ((ρ Q G U A₀ S₀ π₀ B R).bound k) ((ρ Qᵢ Gᵢ Uᵢ A S q B' R').bound k) g := by rowₛ
   have image := space.full_image_l hZF full₀.source full.source mz₀ mz j
     (ρ Q G U A₀ S₀ π₀ B R) (ρ Qᵢ Gᵢ Uᵢ A S q B' R') rfl images diagram enumeration
   have fn := (j.function_l hZF hω full₀.source.transitive full.source.transitive mz₀ mz xx₀ aa pq).mp
     (fn0_of_function_l (ZF.modelsKP hZF) old.1.1)
-  obtain_dep ⟨f, hf⟩ := tree.map_l hZF root
-  have native := tree.elementary o i f c₀ X₀ V₀ c X V hf hc₀ hc mx₀ mx
+  obtainₛ f from tree.map_l hZF root
+  haveₛ native := tree.elementary via []
   have fZ := hf.elim fun _ h => (rd_entry_transitive_l full₀.source.transitive hG h.2).2
-  obtain_dep ⟨f', _, ff⟩ := j.1.1.2.2 f fZ
+  chaseₛ [j.1] at f as ⟨f', _, ff⟩
   have hf' := (maps o i f').mpr ⟨f, hf, ff⟩
   have prescribed x' y (hxy : Rd_entry_d x' y q) :
       ∃ f v, It_map_d Gᵢ o i f ∧ Rd_entry_d x' v f ∧ Rd_entry_d v y τ := by
-    obtain_dep ⟨x, hx, hxx⟩ := back₀.1.1.2.2 x' (fn.bound_l hxy).1
+    chaseₛ [back₀.1] at x' as ⟨x, hx, hxx⟩
     have xx := ((inverse₀ x' x).mp hxx).2
-    obtain_dep ⟨u, hu, hxu⟩ := old.1.1.2.2 x hx
-    obtain_dep ⟨v, hv, hxv⟩ := native.1.1.2.2 x hx
-    obtain_dep ⟨w, _, huw⟩ := j.1.1.2.2 u (full₀.source.transitive A₀ hA₀ u hu)
+    chaseₛ [old.1] at x as ⟨u, hu, hxu⟩
+    chaseₛ [native.1] at x as ⟨v, hv, hxv⟩
+    chaseₛ [j.1, (full₀.source.transitive A₀ hA₀ u hu)] at u as ⟨w, _, huw⟩
     have hxy' := (j.entry_l hZF hω full₀.source.transitive full.source.transitive mz₀ mz xx huw pq).mp hxu
     have eq := fn.2.2 x' (fn.bound_l hxy).1 w (fn.bound_l hxy').2 y (fn.bound_l hxy).2 hxy' hxy
-    have result := eq ▸ hist.squares o i X₀ A₀ π₀ z₀ Z₀ α₀ X A π z Z α f g
-      start here hf hg x u v w hxu hxv huw
-    obtain_dep ⟨v', _, vv⟩ := j.1.1.2.2 v (rd_entry_transitive_l full₀.source.transitive fZ hxv).2
+    have result := eq ▸ (fillₛ hist.squares .. start here hf hg x u v w hxu hxv huw)
+    chaseₛ [j.1, (rd_entry_transitive_l full₀.source.transitive fZ hxv).2] at v as ⟨v', _, vv⟩
     exact ⟨f', v', hf', (j.entry_l hZF hω full₀.source.transitive full.source.transitive mz₀ mz xx vv ff).mp hxv,
       (composition.2 v' y).mpr ⟨v, (inverse v' v).mpr ⟨hv, vv⟩, result⟩⟩
-  obtain_dep ⟨P, node, values⟩ := ja_node_of_l hZF hω diagram enumeration hi hcᵢ mxᵢ ma.1 terminal prescribed
+  obtain_dep ⟨P, node, values⟩ := fillₛ ja_node_of_l via [ma.1]
   have same := ja_value_image_l hZF hω tree diagram en enumeration full₀.source.transitive full.source.transitive
     mz₀ mz j full₀.source.omega_mem hG hU enums maps hc mx hcᵢ mxᵢ
     (fn0_of_function_l (ZF.modelsKP hZF) copied.1.1) inverse composition
@@ -606,40 +604,40 @@ theoremₛ Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ 
   obtain_dep ⟨Rx, _, Rz, _, _, _, mx, _, mz, _, source, _, _, _, pi⟩ := row
   obtain_dep ⟨Ry, _, Rv, _, _, _, my, _, mv, _, target, _, _, _, _⟩ := row'
   have hω := source.source.omega
-  have j := hist.diagram.elementary k l g z Z Rz v V Rv edge hz hv mz.1 mv.1
-  have hk := j.natural_l hZF hω source.source.transitive target.source.transitive mz mv source.source.omega_mem k node.length
-  have hsZ := source.source.transitive D (j.1.1.input_mem_of_pairMember dd) s hs
+  haveₛ j := hist.diagram.elementary via [mz.1, mv.1]
+  haveₛ hk := j.natural_l via [source.source.transitive, target.source.transitive, source.source.omega_mem, node.length]
+  have hsZ := source.source.transitive D (by chaseₛ) s hs
   have hP := (pair.mem_l M source.source.transitive hsZ).2
-  obtain_dep ⟨u, hu, su⟩ := j.1.1.2.2 s hsZ
-  obtain_dep ⟨P₁, _, pp⟩ := j.1.1.2.2 P hP
+  chaseₛ [j.1] at s as ⟨u, hu, su⟩
+  chaseₛ [j.1] at P as ⟨P₁, _, pp⟩
   have pair₁ := (j.kpair_l hZF hω source.source.transitive target.source.transitive mz mv su hk pp).mp pair
   have huD := ((mv.2 u D').mp ((j.relation_l I hZF hω mz.1 mv.1 su dd).mp
-    ((mz.2 s D).mpr ⟨hsZ, j.1.1.input_mem_of_pairMember dd, hs⟩))).2.2
+    ((mz.2 s D).mpr ⟨hsZ, by chaseₛ, hs⟩))).2.2
   obtain_dep ⟨k₁, P₂, pair₂, shifted⟩ := (space.nodes u).mp huD
   obtain_dep ⟨ek, ep⟩ := kpair_injective_l M pair₂ pair₁
   subst k₁ P₂
   have kl := hist.diagram.map_bound_l hZF edge
-  obtain_dep ⟨f, hf⟩ := tree.map_l hZF kl
-  have original := tree.elementary k l f c X Rx d Y Ry hf hc hd mx my
+  obtainₛ f from tree.map_l hZF kl
+  haveₛ original := tree.elementary via []
   have natural := j.natural_l hZF hω source.source.transitive target.source.transitive mz mv source.source.omega_mem
   have extend i p r (hip : Rd_entry_d i p P₁) (hir : Rd_entry_d i r P') : M.MemberSubset p r := by
     have ik := (shifted.domain i).mp ⟨p, hip⟩
     have hi := (tree.order.bound i k ik).1
     obtain_dep ⟨a, C, R, ha, mc⟩ := image₀.model_l hZF hi
-    obtain_dep ⟨e, he⟩ := (enum₀.domain i).mp hi
+    obtainₛ e from (enum₀.domain i).mp hi
     obtain_dep ⟨b, D, S, hb, md⟩ := image₁.model_l hZF hi
-    obtain_dep ⟨e', he'⟩ := (enum₁.domain i).mp hi
-    obtain ⟨p₀, hp₀⟩ := (node.domain i).mpr ik
+    obtainₛ e' from (enum₁.domain i).mp hi
+    obtainₛ p₀ from (node.domain i).mpr ik
     have fn₀ := (node.rows i p₀ a C R e hp₀ ha mc.1 he).1
     have fn := (shifted.rows i p b D S e' hip hb md.1 he').1
-    obtain_dep ⟨p₁, _, p01⟩ := j.1.1.2.2 p₀ (rd_entry_transitive_l source.source.transitive hP hp₀).2
+    chaseₛ [j.1, (rd_entry_transitive_l source.source.transitive hP hp₀).2] at p₀ as ⟨p₁, _, p01⟩
     have entry := (j.entry_l hZF hω source.source.transitive target.source.transitive mz mv (natural i hi) p01 pp).mp hp₀
     have eq := shifted.function.2 i p₁ p entry hip
     subst p₁
     intro a₁ ha₁
     obtain_dep ⟨n, hn, y, _, pairy⟩ := fn.1 a₁ ha₁
     have hny : Rd_entry_d n y p := ⟨a₁, pairy, ha₁⟩
-    obtain_dep ⟨x, _, hnx⟩ := fn₀.2.1 n hn
+    chaseₛ [fn₀] at n as ⟨x, _, hnx⟩
     obtain_dep ⟨y₀, _, xy⟩ := j.1.1.2.2 x (rd_entry_transitive_l source.source.transitive
       (rd_entry_transitive_l source.source.transitive hP hp₀).2 hnx).2
     have hny₀ := (j.entry_l hZF hω source.source.transitive target.source.transitive mz mv
@@ -647,9 +645,9 @@ theoremₛ Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ 
     have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 n y₀ y hny₀ hny
     subst y₀
     obtain_dep ⟨_, e₀, f₀, b, w, he₀, hf₀, hnb, hbw, hwx⟩ := (values i p₀ hp₀ n x).mp hnx
-    obtain_dep ⟨w', _, hww⟩ := original.1.1.2.2 w (pi.1.1.input_mem_of_pairMember hwx)
-    obtain ⟨f₁, hf₁⟩ := tree.map_l hZF (tree.order.trans i k l ik kl)
-    have hwy := hist.squares k l X A π z Z α Y B σ v V β f g left right hf edge w x w' y hwx hww xy
+    chaseₛ [original.1] at w as ⟨w', _, hww⟩
+    obtainₛ f₁ from tree.map_l hZF (tree.order.trans i k l ik kl)
+    haveₛ hwy := hist.squares .. left right hf edge w x w' y hwx hww xy
     have hnr := (later i r hir n y).mpr ⟨(hω.members_areOrdinals (ZF.modelsKP hZF) l next.length).transitive k lt n hn,
       e₀, f₁, b, w', he₀, hf₁, hnb, tree.comp i k l f₀ f f₁ hf₀ hf hf₁ b w w' hbw hww, hwy⟩
     obtain_dep ⟨a₂, pair₂, ha₂⟩ := hnr
@@ -686,7 +684,7 @@ theoremₛ Ic_history_d.embedding_l {ω T Q G E L H Q' G' i X A π z Z α k Y B 
   obtain_dep ⟨_, _, R, _, _, K, _, _, mz, _, source, _⟩ := row
   obtain_dep ⟨_, _, S, _, _, K', _, _, mv, _, target, _⟩ := row'
   exact_pack ⟨R, S, K, K', mz, mv, source.source, target.source,
-    hist.diagram.elementary i k g z Z R v V S edge hz hv mz.1 mv.1⟩
+    (fillₛ hist.diagram.elementary via [mz.1, mv.1])⟩
 
 end
 
@@ -722,7 +720,7 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
         M.IsSetFunction I F' ∧ M.IsDomainOf I B' F' ∧
         (∀ s δ, Rd_entry_d s δ F' → M.IsLimitOrdinal δ ∧ Sc_regular_d Z δ ∧ M.mem η' δ) ∧
         ∀ s t δ ε, Rd_entry_d s t R' → Rd_entry_d s δ F' → Rd_entry_d t ε F' → M.mem δ ε := by
-    obtain_dep ⟨R₀, Rz, _, _, mz₀, mz, source, target, j⟩ := hist.embedding_l hZF start here hg
+    obtain_dep ⟨R₀, Rz, _, _, mz₀, mz, source, target, j⟩ := fillₛ hist.embedding_l via []
     obtain_dep ⟨B', _, bb⟩ := j.1.1.2.2 B hB
     obtain_dep ⟨R', _, rr⟩ := j.1.1.2.2 R hR
     obtain_dep ⟨η', _, hh⟩ := j.1.1.2.2 η hη
@@ -731,21 +729,21 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
   have total i (hi : M.mem i ω) : ∃ δ, Jr_value_d I H G' T G U o F i δ := by
     obtain_dep ⟨_, X, A, π, z, Z, α, here, _⟩ := hist.at_l hZF hi
     obtain_dep ⟨g, a, S, q, B', R', P, s, Qᵢ, Gᵢ, Uᵢ, hg, _, _, bb, _, _, _, _, di, ei, _, pair, hs, node, values⟩ := attempt here
-    obtain_dep ⟨_, _, _, _, _, _, _, _, j⟩ := hist.embedding_l hZF start here hg
+    obtain_dep ⟨_, _, _, _, _, _, _, _, j⟩ := fillₛ hist.embedding_l via []
     obtain_dep ⟨F', _, ff⟩ := j.1.1.2.2 F hF
     obtain_dep ⟨B₁, _, _, bb₁, _, _, _, dom, _⟩ := image here hg ff
     have eq := j.1.1.1.2 B B₁ B' bb₁ bb
     subst B₁
     obtain ⟨δ, value⟩ := (dom s).mp hs
-    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, node.lift_l hZF di ei values, pair, value⟩
+    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, (fillₛ node.lift_l via []), pair, value⟩
   have unique i δ ε (h : Jr_value_d I H G' T G U o F i δ) (k : Jr_value_d I H G' T G U o F i ε) : δ = ε := by
     obtain_dep ⟨X, A, π, z, Z, α, g, F', P, s, here, hg, ff, lift, pair, value⟩ := h
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, g₁, F₁, P₁, s₁, here₁, hg₁, ff₁, lift₁, pair₁, value₁⟩ := k
-    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := here₁.unique_l (ZF.modelsKP hZF) hist.function here
+    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ here₁.unique_l .. hist.function here
     subst X₁ A₁ π₁ z₁ Z₁ α₁
     have eg := hist.diagram.map_unique_l hZF hg₁ hg
     subst g₁
-    obtain_dep ⟨_, _, _, _, _, _, _, _, j⟩ := hist.embedding_l hZF start here hg
+    obtain_dep ⟨_, _, _, _, _, _, _, _, j⟩ := fillₛ hist.embedding_l via []
     have ef := j.1.1.1.2 F F₁ F' ff₁ ff
     subst F₁
     have ep := lift₁.unique_l (ZF.modelsKP hZF) lift
@@ -754,9 +752,9 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     subst s₁
     obtain_dep ⟨_, _, _, _, _, _, fn, _⟩ := image here hg ff
     exact fn.2 s δ ε value value₁
-  letₛ V := ⟪i ∈ ω ↦ δ | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I with hV
+  letₛ V := ⟪i ∈ ω ↦ δ | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I
   letₛ D := ⟪i ∈ ω ↦ δ ∈ V | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I with df, ds
-  case bound => exact fun i δ hi hd => (hV δ).mpr ⟨i, hi, hd⟩
+  case bound => balance via []
   have spec i δ : Rd_entry_d i δ D ↔ Jr_value_d I H G' T G U o F i δ := (ds i δ).trans
     ⟨fun h => h.2, fun h => ⟨by
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, ⟨r, hr, _⟩, _⟩ := h
@@ -764,12 +762,12 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
   refine_pack ⟨D, df.1, df.2.1, spec, ?_, ?_⟩
   · intro i X A π z Z α δ here hd
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, g, F', P, s, here₁, hg, ff, _, _, value⟩ := (spec i δ).mp hd
-    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := here₁.unique_l (ZF.modelsKP hZF) hist.function here
+    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ here₁.unique_l .. hist.function here
     subst X₁ A₁ π₁ z₁ Z₁ α₁
-    obtain_dep ⟨_, _, _, _, _, _, _, target, j⟩ := hist.embedding_l hZF start here hg
+    obtain_dep ⟨_, _, _, _, _, _, _, target, j⟩ := fillₛ hist.embedding_l via []
     obtain_dep ⟨_, _, η', _, _, hh, _, _, regular, _⟩ := image here hg ff
     obtain_dep ⟨limit, reg, above⟩ := regular s δ value
-    exact_pack ⟨(rd_entry_transitive_l target.transitive (j.1.1.output_mem_of_pairMember ff) value).2,
+    exact_pack ⟨(rd_entry_transitive_l target.transitive (by chaseₛ) value).2,
       limit, reg, g, η', hg, hh, above⟩
   · intro k l g δ ε edge lt hd he
     obtain_dep ⟨X, A, π, z, Z, α, f, Fk, Pk, s, left, hf, ff, lift, pair, value⟩ := (spec k δ).mp hd
@@ -777,14 +775,14 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     obtain_dep ⟨f₀, _, Sk, qk, Bk, Rk, P₀, s₀, Qk, Gk, Uk, hf₀, _, _, bk, _, _, _, _, dk, ek, _, ps₀, hs, node, values⟩ := attempt left
     have eq := hist.diagram.map_unique_l hZF hf₀ hf
     subst f₀
-    have eq := (node.lift_l hZF dk ek values).unique_l (ZF.modelsKP hZF) lift
+    have eq := (fillₛ node.lift_l via []).unique_l (ZF.modelsKP hZF) lift
     subst P₀
     have eq := kpair_unique_l M hZF.1 ps₀ pair
     subst s₀
     obtain_dep ⟨h₀, _, Sl, ql, Bl, Rl, P₁, t₀, Ql, Gl, Ul, hh₀, _, _, bl, rl, _, _, _, dl, el, space', pt₀, _, next, later⟩ := attempt right
     have eq := hist.diagram.map_unique_l hZF hh₀ hh
     subst h₀
-    have eq := (next.lift_l hZF dl el later).unique_l (ZF.modelsKP hZF) lift'
+    have eq := (fillₛ next.lift_l via []).unique_l (ZF.modelsKP hZF) lift'
     subst P₁
     have eq := kpair_unique_l M hZF.1 pt₀ pair'
     subst t₀
@@ -792,11 +790,11 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     obtain_dep ⟨_, Rv, _, _, _, mv, _, target, jh⟩ := hist.embedding_l hZF start right hh
     obtain_dep ⟨_, _, hz, _⟩ := hist.row_l hZF left
     obtain_dep ⟨_, _, hv, _⟩ := hist.row_l hZF right
-    have j := hist.diagram.elementary k l g z Z Rz v V Rv edge hz hv mz.1 mv.1
+    haveₛ j := hist.diagram.elementary via [mz.1, mv.1]
     have cross x a b (ha : Rd_entry_d x a f) (hb : Rd_entry_d x b h) : Rd_entry_d a b g := by
       chaseₛ [hist.diagram]
-    obtain_dep ⟨u, su, tu⟩ := hist.attempt_extend_l hZF tree dk ek dl el left right edge lt node next values later pair pair' hs (cross B Bk Bl bk bl) space'
-    have hδ := (rd_entry_transitive_l source.transitive (jf.1.1.output_mem_of_pairMember ff) value).2
+    obtain_dep ⟨u, su, tu⟩ := fillₛ hist.attempt_extend_l via [cross B Bk Bl bk bl]
+    have hδ := (rd_entry_transitive_l source.transitive (by chaseₛ) value).2
     obtain_dep ⟨γ, _, dg⟩ := j.1.1.2.2 δ hδ
     have ug := (j.entry_l hZF source.omega source.transitive target.transitive mz mv su dg (cross F Fk Fl ff fh)).mp value
     chaseₛ
@@ -840,21 +838,21 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
       ∀ k l g δ ε, It_map_d G' k l g → M.mem k l → Rd_entry_d k δ D → Rd_entry_d l ε D →
         ∃ γ, Rd_entry_d δ γ g ∧ M.mem ε γ := by
   obtain_dep ⟨D, df, dom, values, heights, drop⟩ := fillₛ hist.rank_l via [tree.diagram]
-  obtain_dep ⟨E', L', copied, moves⟩ := hist.nice_l hZF tree levels ho start
+  obtain_dep ⟨E', L', copied, moves⟩ := fillₛ hist.nice_l via []
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rank₀, _, _⟩ := hist.row_l hZF start
   have contains {i X A π z Z α δ V} (here : Ic_at_d H i X A π z Z α) (hd : Rd_entry_d i δ D)
       (hV : M.mem V Z) (rv : Vr_d Z δ V) : M.MemberSubset A V := by
-    obtain_dep ⟨_, limit, _, g, ε, hg, he, below⟩ := heights i X A π z Z α δ here hd
-    obtain_dep ⟨_, _, _, _, mz₀, mz, source, target, j⟩ := hist.embedding_l hZF start here hg
-    have aa := hist.cuts o i X₀ A₀ π₀ z₀ Z₀ α₀ X A π z Z α g start here hg
+    obtain_dep ⟨_, limit, _, g, ε, hg, he, below⟩ := fillₛ heights via []
+    obtain_dep ⟨_, _, _, _, mz₀, mz, source, target, j⟩ := fillₛ hist.embedding_l via []
+    haveₛ aa := hist.cuts via []
     have ra := (j.hierarchy_l hZF source.omega source.transitive target.transitive mz₀ mz he aa).mp rank₀
-    exact (rv.compare_l hZF target.transitive hV (j.1.1.output_mem_of_pairMember aa) ra
+    exact (rv.compare_l hZF target.transitive hV (by chaseₛ) ra
       (limit.1.transitive ε below)).1
   have total i (hi : M.mem i ω) : ∃ a, Jr_cut_d J ω H D i a := by
     obtain_dep ⟨_, X, A, π, z, Z, α, here, _, _, row⟩ := hist.at_l hZF hi
     obtain ⟨δ, hd⟩ := (dom i).mp hi
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, small, full, _⟩ := row
-    obtain_dep ⟨hδ, limit, _⟩ := heights i X A π z Z α δ here hd
+    obtain_dep ⟨hδ, limit, _⟩ := fillₛ heights .. here hd
     obtain_dep ⟨V, hV, rv⟩ := (full.read_l hZF).1 δ hδ limit.1
     have sub := contains here hd hV rv
     have hw := sub ω small.omega_mem
@@ -863,18 +861,18 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
   have unique i a b (ha : Jr_cut_d J ω H D i a) (hb : Jr_cut_d J ω H D i b) : a = b := by
     obtain_dep ⟨X, A, π, z, Z, α, δ, V, S, here, hd, ma, hV, rv, _⟩ := ha
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, δ₁, V₁, S₁, here₁, hd₁, mb, hV₁, rv₁, _⟩ := hb
-    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := here₁.unique_l (ZF.modelsKP hZF) hist.function here
+    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ here₁.unique_l .. hist.function here
     subst X₁ A₁ π₁ z₁ Z₁ α₁
     have eq := df.2 i δ₁ δ hd₁ hd
     subst δ₁
     obtain_dep ⟨_, _, _, row⟩ := hist.row_l hZF here
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, full, _⟩ := row
-    have eq := rv₁.unique_l hZF full.source.transitive hV₁ hV rv
+    haveₛ eq := rv₁.unique_l via [full.source.transitive, rv]
     subst V₁
     exact (smem_unique_l J hZF.1 ma mb).1
   letₛ V := ⟪i ∈ ω ↦ a | Jr_cut_d(ω, H, D, i, a)⟫ using J with hV
   letₛ N := ⟪i ∈ ω ↦ a ∈ V | Jr_cut_d(ω, H, D, i, a)⟫ using J with nf, ns
-  case bound => exact fun i a hi ha => (hV a).mpr ⟨i, hi, ha⟩
+  case bound => balance via []
   have cut i a (ha : Rd_entry_d i a N) := ((ns i a).mp ha).2
   refine_pack ⟨E', L', D, N, copied, ⟨df, dom, nf.1, nf.2.1, ?_, ?_, ?_, ?_⟩, ?_, ?_, drop⟩
   · intro i z hz
@@ -896,13 +894,13 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
     obtain_dep ⟨e₁, e₂, e₃⟩ := pay₁.unique_l pay
     subst κ₁ ρ₁ F₁
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, _, V₁, _, here₁, _, ma₁, _, _, _, sub⟩ := cut i a ha
-    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := here₁.unique_l (ZF.modelsKP hZF) hist.function here
+    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ here₁.unique_l .. hist.function here
     subst X₁ A₁ π₁ z₁ Z₁ α₁
     obtain_dep ⟨eq, _⟩ := smdl_unique_l J ma₁.1 ma.1
     subst V₁
     obtain_dep ⟨_, _, _, row⟩ := hist.row_l hZF here
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, pi⟩ := row
-    exact ⟨sub ρ (pi.1.1.output_mem_of_pairMember hρ), sub F (pi.1.1.output_mem_of_pairMember hF)⟩
+    chaseₛ
   · intro i j p κ ρ F a V S succ hp pay ha ma
     obtain_dep ⟨X, A, π, z, Z, α, p₀, κ₀, ρ₀, F₀, κ₁, ρ₁, F₁, ai, hp₀, pay₀, _, hρ, _, pay₁⟩ := ((moves i p).mp hp).active_l pay
     have eq := (pay₁.unique_l pay).2.1
@@ -911,17 +909,17 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
     obtain_dep ⟨eq, _⟩ := smdl_unique_l J ma₁.1 ma.1
     subst V₁
     obtain_dep ⟨l, φ, U₀, V₀, D₀, t₀, c, d, R₀, S₀, _, _, _, _, same⟩ :=
-      (hist.past i j X A π z Z α Y B σ u U β ai aj succ.predecessor_mem).active_l
+      (fillₛ hist.past via [succ.predecessor_mem]).active_l
         (fun s t hs ht => lf.2 i s t hs ht) ((levels i ρ₀).mpr ⟨p₀, κ₀, F₀, hp₀, pay₀⟩)
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ep⟩ := hist.row_l hZF ai
     have eq := ep.1.1.1.2 ρ₀ φ ρ same.left_end hρ
     subst φ
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, es⟩ := hist.row_l hZF aj
-    exact sub ρ (es.1.1.output_mem_of_pairMember same.right_end)
+    exact sub ρ (by chaseₛ [same.right_end])
   · intro δ hd
     obtain_dep ⟨_, _, _, _, _, _, g, F', _, s, _, hg, ff, _, _, value⟩ := (values o δ).mp hd
-    have eq := hist.diagram.identity o g hg F F' ff
-    exact rank.regular s δ (eq.symm ▸ value)
+    haveₛ eq := hist.diagram.identity via []
+    balance [rank.regular]
   · intro i p hp empty
     rcases (moves i p).mp hp with ⟨hp, _⟩ | ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, r, ⟨u, v, _, _, pair⟩, _⟩
     · exact hp
@@ -965,22 +963,21 @@ theoremₛ it_copyable_failure_l {ω c X R T Q G E o θ A a S π}
   have limit : M.IsLimitOrdinal θ := by
     refine ⟨hθ, ⟨ω, ZF.v_ordinal_height_l hZF rank (hω.isOrdinal (ZF.modelsKP hZF)) hωA⟩, ?_⟩
     intro β hβ
-    have hβA := ZF.v_ordinal_mem_l I hZF rank hβ
+    haveₛ hβA := ZF.v_ordinal_mem_l via [hZF]
     obtain_dep ⟨p, hp, pair⟩ := algebra.pair β β hβA hβA
     obtain_dep ⟨γ, W, hγ, vw, sub⟩ := (ZF.v_unfold_l I hZF rank p).mp hp
     exact ⟨γ, hγ, ZF.v_ordinal_height_l hZF vw (hθ.mem hβ) (sub β ((pair β).mpr (Or.inl rfl)))⟩
-  obtain_dep ⟨U, B, W, F, en, space, regular⟩ := ja_failure_l hZFC tree mx.1 count ho ma
-    (fn0_of_function_l (ZF.modelsKP hZF) embed.1.1) limit.1 bad
-  let v : Fin 10 → M.Domain := Fin.cases T (Fin.cases Q (Fin.cases G
-    (Fin.cases U (Fin.cases π (Fin.cases A (Fin.cases θ (Fin.cases B (Fin.cases W (fun _ => F)))))))))
+  obtain_dep ⟨U, B, W, F, en, space, regular⟩ := fillₛ ja_failure_l via
+    [mx.1, fn0_of_function_l (ZF.modelsKP hZF) embed.1.1, limit.1]
+  let v : Fin 10 → M.Domain := [T, Q, G, U, π, A, θ, B, W, F].get
   obtain_dep ⟨P, _, ps⟩ := ZF.finite_params_l I hZF hω v
   obtain_dep ⟨δ, Z, hδ, above, outer, hP⟩ := ZFC.v_regular_cover_l I hZFC hω P
   have owned i : M.mem (v i) Z := v_transitive_l I outer P hP (v i) ((ps (v i)).mpr ⟨i, rfl⟩)
   have hθ : M.mem θ δ := ZF.v_ordinal_height_l hZF outer limit.1 (owned 6)
   obtain_dep ⟨B₀, F₀, hB₀, hF₀, cert, _⟩ := vr_source_l hZF outer hδ.isLimitOrdinal hθ rank
   have relative : Vr_d Z θ A := ⟨B₀, F₀, hB₀, hF₀, fun t _ => cert t⟩
-  obtain_dep ⟨z, row⟩ := ic_initial_row_l hZFC (it_source_mem_l hZF mx source) mx.1 ma embed above hδ outer (owned 5) relative limit
-  obtain_dep ⟨H,Q',G',hist,start⟩ := copy o X A π z Z θ ho row
+  obtain_dep ⟨z, row⟩ := fillₛ ic_initial_row_l via [it_source_mem_l hZF mx source, mx.1, ma, owned 5]
+  obtain_dep ⟨H,Q',G',hist,start⟩ := fillₛ copy via []
   obtain_dep ⟨E', L', D, N, copied, cut, root, pads, drop⟩ := hist.rank_cut_l hZF tree levels function en start ho ma space regular
     (owned 6) (owned 9) (owned 0) (owned 1) (owned 2) (owned 3) (owned 4) (owned 7) (owned 8)
   obtain_dep ⟨_, _, Rz, _, _, _, _, _, mz, _⟩ := row
@@ -991,7 +988,7 @@ theoremₛ it_copyable_failure_l {ω c X R T Q G E o θ A a S π}
   subst a₀
   obtain_dep ⟨_, _, _, _, _, _, _, _, model, _, full, _⟩ := row
   obtain ⟨rfl, _⟩ := smdl_unique_l I model.1 my.1
-  exact (full.read_l hZF).2.1
+  balance [full.read_l]
 
 /-! ## 可复制的可数原关系树返回原秩层
 
@@ -1013,9 +1010,9 @@ theoremₛ it_copyable_return_l {ω c X R T Q G E o θ A a S π}
   intro bad
   -- 失败产生原树序上的真实下降复制树；整套列图同时进入反射壳。
   obtain_dep ⟨δ, Z, z, Rz, Q', G', E', L', A', D', regular, above, outer, mz, copied, _, cuts, root, _, drop⟩ :=
-    it_copyable_failure_l hZFC tree copyable mx xt count ho rank ma embed bad
+    (fillₛ it_copyable_failure_l via [])
   have actual i a (ha : Rd_entry_d i a Q') := (copied.tree.sources i a ha).mem_l hZF (cuts.models i a ha)
-  let v : Fin 5 → M.Domain := Fin.cases z (Fin.cases E' (Fin.cases L' (Fin.cases A' (fun _ => D'))))
+  let v : Fin 5 → M.Domain := [z, E', L', A', D'].get
   obtain_dep ⟨B, Rb, b, K, U, Su, u, J, C, V, σ, q, g, sb, su, mb, mu, hs, countB, hC, fs, vt, hCV,
     hT, hq, hg, hTT, hQQ, hGG, diagram, _, reflect, params⟩ :=
     it_diagram_hull_l hZFC hw copied.tree.diagram copied.tree.sources v
@@ -1030,17 +1027,17 @@ theoremₛ it_copyable_return_l {ω c X R T Q G E o θ A a S π}
     hQQ hEE hAA hDD copied.tree.diagram actual cuts
   have hoω := (diagram.model_domain o).mpr ⟨c₀, small.tree.root o ho⟩
   -- 大根截断等于背景正则 Vβ；同一反塌缩的限制给出真实初始行。
-  obtain ⟨a₀, ha₀⟩ := (smallcuts.code_domain o).mp hoω
+  obtainₛ a₀ from (smallcuts.code_domain o).mp hoω
   obtain_dep ⟨a', _, haa⟩ := hs.1.1.2.2 a₀ (sb.transitive C hC a₀ (rd_entry_transitive_l fs.transitive hn ha₀).2)
   have ha' := (hs.entry_l hZF hw sb.transitive su.transitive mb mu
     (hs.natural_l hZF hw sb.transitive su.transitive mb mu sb.omega_mem o hoω) haa hDD).mp ha₀
-  obtain ⟨β, hβ⟩ := (cuts.height_domain o).mp hoω
-  obtain_dep ⟨V₀, P₀, mv₀, hV₀, vr, reg, hωV⟩ := cuts.ranks o z a' β Z Rz (copied.tree.root o ho) ha' hβ mz
+  obtainₛ β from (cuts.height_domain o).mp hoω
+  obtain_dep ⟨V₀, P₀, mv₀, hV₀, vr, reg, hωV⟩ := fillₛ cuts.ranks .. (copied.tree.root o ho) ha' hβ mz
   obtain_dep ⟨Z₀, R₀, _, mz₀, sz⟩ := actual o z (copied.tree.root o ho)
   obtain_dep ⟨ez, er⟩ := smdl_unique_l I mz₀.1 mz.1
   subst Z₀ R₀
   have βreg := (root β hβ).1
-  have βδ := ZF.v_ordinal_height_l hZF outer βreg.1.1 (sz.rank_height_l hZF hV₀ vr reg hωV).1
+  have βδ := ZF.v_ordinal_height_l hZF outer βreg.1.1 (fillₛ sz.rank_height_l via [hZF]).1
   obtain_dep ⟨W, vw⟩ := ZF.v_exists_l I hZF βreg.1.1
   obtain_dep ⟨P, F, hP, hF, vc, _⟩ := vr_source_l hZF outer regular.isLimitOrdinal βδ vw
   have eq := vr.unique_l hZF sz.transitive hV₀ (ZF.v_mem_l I hZF vw outer βδ) ⟨P, F, hP, hF, fun t _ => vc t⟩

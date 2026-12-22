@@ -68,12 +68,12 @@ private noncomputable def vargs_p : Prog :=
   .branch n (Prog.node (Prog.node (Prog.lit 1) j)
     (.call ((n.sub (Prog.lit 1)).pair (j.add (Prog.lit 1))))) (Prog.lit 0)
 
-private noncomputable def vargs_l (n j : Nat) := vargs_p.compute n (pair_l n j)
+private noncomputable defₛ vargs_l (n j : Nat) := vargs_p.compute n (pair_l n j)
 
 private theoremₛ vargs_rec {n j} (hn : Rec_d n) (hj : Rec_d j) :
     Rec_d (fun x => vargs_l (n x) (j x)) := vargs_p.compute_rec hn (hn.pair_m hj)
 
-private theoremₛ vargs_succ (n j : Nat) : vargs_l (n+1) j = node_l (node_l 1 j) (vargs_l n (j+1)) := by
+private theoremₛ vargs_succ (n j) : vargs_l (n+1) j = node_l (node_l 1 j) (vargs_l n (j+1)) := by
   simp [vargs_l,Prog.compute_step,vargs_p,Prog.value]
 
 private theoremₛ vargs_arg (j) {n i} (h : i < n) :
@@ -90,8 +90,8 @@ private theoremₛ var_lt {Δ : List sort_m} {u : sort_m} (v : Variable Δ u) : 
   | here => simp [Variable.index]
   | there _ ih => exact Nat.succ_lt_succ ih
 
-private noncomputable def forall_code_l (p : Nat) := node_l 8 (trans_at 2 0 p)
-private noncomputable def close_l (p n : Nat) := run_l id (fun z => forall_code_l (snd_l (snd_l z))) p n
+private noncomputable defₛ forall_code_l (p : Nat) := node_l 8 (trans_at 2 0 p)
+private noncomputable defₛ close_l (p n) := run_l id (fun z => forall_code_l (snd_l (snd_l z))) p n
 
 private theoremₛ close_rec {p n} (hp : Rec_d p) (hn) : Rec_d (fun z => close_l (p z) (n z)) :=
   Rec_d.run_m .id_m (Rec_d_node_m (.const_m 8)

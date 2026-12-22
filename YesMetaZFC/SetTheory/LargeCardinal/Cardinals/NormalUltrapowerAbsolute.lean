@@ -68,18 +68,18 @@ theoremₛ nu_power_pure_truth_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
+      obtain_dep ⟨q, hq, xq⟩ := fillₛ nu_power_forward_l via [x.property]
       exact ⟨⟨q, hq⟩, (ih hφ (ρ.push x) (η.push ⟨q, hq⟩) (Fin.cases xq images)).mp hx⟩
     · rintro ⟨q, hq⟩
-      obtain_dep ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
+      obtain_dep ⟨x, hx, xq⟩ := fillₛ nu_power_backward_l via [q.property]
       exact ⟨⟨x, hx⟩, (ih hφ (ρ.push ⟨x, hx⟩) (η.push q) (Fin.cases xq images)).mpr hq⟩
   case forallE φ ih =>
     constructor
     · intro all q
-      obtain_dep ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
+      obtain_dep ⟨x, hx, xq⟩ := fillₛ nu_power_backward_l via [q.property]
       balance [Iff.mp, ih, η.push, Fin.cases, (all ⟨x, hx⟩)]
     · intro all x
-      obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
+      obtain_dep ⟨q, hq, xq⟩ := fillₛ nu_power_forward_l via [x.property]
       balance [Iff.mpr, ih, η.push, Fin.cases, (all ⟨q, hq⟩)]
 
 theoremₛ nu_power_truth_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -108,7 +108,7 @@ theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdi
     (bounds : ∀ i, M.MemberSubset (ρ.bound i) V)
     (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨B, copy, _⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
+  obtain_dep ⟨B, copy, _⟩ := fillₛ nu_rank_transitive_copy_l via []
   let A : Structure := {
     Domain := {p : M.Domain × (N).Domain // M.MemberSubset p.1 V ∧ Nu_copy_d hZFC hU p.1 p.2}
     nonempty := ⟨⟨(V, B), (fun _ h => h), copy⟩⟩
@@ -140,7 +140,7 @@ theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdi
       have c : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hxV image
       exact ⟨⟨(x, q), (v_transitive_l I rank) x hxV, c⟩, hx, rfl⟩
     · rintro ⟨b, h, eq⟩
-      exact eq ▸ (nu_rank_copy_member_l hZFC hU hω hωκ hκ hn complete rank a.property.1 b.property.2 a.property.2).mpr h
+      exact eq ▸ (fillₛ nu_rank_copy_member_l via [a.property.1, b.property.2, a.property.2]).mpr h
   let θ : Env A n := ⟨fun i => ⟨(ρ.bound i, η.bound i), bounds i, images i⟩,
     fun _ => ⟨(V, B), (fun _ h => h), copy⟩⟩
   exact (Formula.closed_env_l φ closed (ρ := image_env_l f θ) (η := ρ) rfl).symm.trans

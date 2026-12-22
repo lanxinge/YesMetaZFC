@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Nu_seed_d {κ : M.Domain} (A e : M.Domain) (f : Nu_rep_m I κ) : Prop :=
+noncomputable defₛ Nu_seed_d {κ} (A e : M.Domain) (f : Nu_rep_m I κ) : Prop :=
   ∀ ξ y, Rd_entry_d ξ y f.graph → ∀ x, M.mem x y ↔
     M.mem x A ∧ ∃ β, Rd_entry_d x β e ∧ M.mem β ξ
 
@@ -22,9 +22,8 @@ theoremₛ nu_seed_rep_l {κ A e} : ∃ f : Nu_rep_m I κ, Nu_seed_d hZF A e f :
   letₛ f := ⟪ξ ∈ κ ↦ y ∈ (𝒫(A) as P) | ∀ x, x ∈ y ↔ x ∈ A ∧ ∃ β, Rd_entry_d(x, β, e) ∧ β ∈ ξ⟫ using I with hf, spec
   case total =>
     intro ξ _
-    let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
-      (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
-    obtain_dep ⟨y, hy⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases ξ (fun _ => e), fun _ => κ⟩ A
+    let ψ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪∃ y, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ y ∈ z⟫ }
+    obtainₛ y from ZF.separation_exists_d hZF ψ ⟨Fin.cases ξ (fun _ => e), fun _ => κ⟩ A
     refine ⟨y, (fun x => (hy x).trans ?_)⟩
     simp only [schema_read, ψ, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
@@ -44,15 +43,15 @@ theoremₛ nu_tail_l {κ U β} (hκ : M.IsOrdinal κ)
   obtainₛ B, hb := ⟪z ∈ κ | z ∉ A⟫
   obtainₛ P, hp := ⟪𝒫(κ)⟫
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU (fun ξ h => ((spec ξ).mp h).1) hb with hA | hB
-  · exact ⟨A, hA, spec⟩
-  · obtain_dep ⟨ξ, hξ, hβξ⟩ := nm_large_unbounded_l hZF hκ hU hn hc hB β hβ
+  · balance via []
+  · obtain_dep ⟨ξ, hξ, hβξ⟩ := fillₛ nm_large_unbounded_l via []
     exact (((hb ξ).mp hξ).2 ((spec ξ).mpr ⟨hU.1.1 B hB ξ hξ, hβξ⟩)).elim
 
 /-- 正规性对实际指标函数应用；原代表无需先有 κ 内值域。 -/
 theoremₛ nu_seed_member_l {κ U X A e}
     (hκ hU hn hc) (normal : Nm_normal_d κ U)
     (he : M.IsSetInjectionFromTo I e X κ) (sub : M.MemberSubset A X)
-    {s} (seed : Nu_seed_d hZF A e s) (f : Nu_rep_m I κ) :
+    {s} (seed : Nu_seed_d hZF A e s) (f) :
     Nu_mem_d I U f s ↔ ∃ x, M.mem x A ∧ ∃ c : Nu_rep_m I κ,
       Nu_const_d I x c ∧ Nu_eq_d I U f c := by
   constructor
@@ -73,14 +72,14 @@ theoremₛ nu_seed_member_l {κ U X A e}
       intro ξ _ β γ hb hc
       rcases hb with ⟨_, x, hx, ex⟩ | ⟨out, eq⟩ <;>
         rcases hc with ⟨_, y, hy, ey⟩ | ⟨out', eq'⟩
-      · exact he.1.1.2 x β γ ex ((f.function.2 ξ y x hy hx) ▸ ey)
+      · balance [he.1.1.2, f.function.2]
       · contradiction
       · contradiction
-      · exact eq.trans eq'.symm
+      · balance [eq.trans]
     case bound =>
       intro ξ hβ hξ hb
       rcases hb with ⟨_, x, _, hx⟩ | ⟨_, eq⟩
-      · exact he.1.output_mem_of_pairMember hx
+      · chaseₛ
       · exact eq.symm ▸ hξ
     have back ξ β (hξ : M.mem ξ B) (h : Rd_entry_d ξ β g) :
         ∃ x, Rd_entry_d ξ x f.graph ∧ Rd_entry_d x β e :=
@@ -88,7 +87,7 @@ theoremₛ nu_seed_member_l {κ U X A e}
     obtain_dep ⟨β, C, hβ, hC, fiber⟩ := normal B g hB (fn0_of_function_l (ZF.modelsKP hZF) hg)
       (fun ξ γ hξ hγ => by
         chaseₛ)
-    obtain ⟨ξ, hξ⟩ := hU.2.1 C hC
+    obtainₛ ξ from hU.2.1 C hC
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp hξ
     obtain_dep ⟨x, hx, ex⟩ := back ξ β hξB hξβ
     obtain_dep ⟨y, _, hy, hyA, _, _⟩ := total ξ hξB
@@ -99,12 +98,12 @@ theoremₛ nu_seed_member_l {κ U X A e}
     obtain_dep ⟨z, hz, ez⟩ := back ζ β hζB hζβ
     exact ⟨z, x, hz, constant ζ (hU.1.1 C hC ζ hζ), he.2 z x β ez ex⟩
   · rintro ⟨x, hxA, c, constant, eq⟩
-    obtain_dep ⟨β, hβ, ex⟩ := he.1.2.2 x (sub x hxA)
-    obtain_dep ⟨B, hB, tail⟩ := nu_tail_l hZF hκ hU hn hc hβ
+    chaseₛ [he] at x as ⟨β, hβ, ex⟩
+    obtain_dep ⟨B, hB, tail⟩ := fillₛ nu_tail_l via []
     have member : Nu_mem_d I U c s := by
       refine ⟨B, hB, fun ξ hξ => ?_⟩
       obtain ⟨hξκ, hβξ⟩ := (tail ξ).mp hξ
-      obtain_dep ⟨y, hy⟩ := s.total_l I hξκ
+      obtainₛ y from s.total_l I hξκ
       exact ⟨x, y, constant ξ hξκ, hy, (seed ξ y hy x).mpr ⟨hxA, β, ex, hβξ⟩⟩
     exact member.left_l I hU.1 (eq.symm_l I)
 
@@ -113,11 +112,11 @@ theoremₛ nu_seed_exists_l ..
     (hκ hU hn hc normal he sub) :
     ∃ s : Nu_raw_m I hU.1, ∀ q, nu_member_d I hU.1 q s ↔
       ∃ x, M.mem x A ∧ Nu_image_d I hU.1 x q := by
-  obtain_dep ⟨s, hs⟩ := nu_seed_rep_l hZF (κ := κ) (A := A) (e := e)
+  obtainₛ s from nu_seed_rep_l hZF (κ := κ) (A := A) (e := e)
   refine ⟨nu_class_l I hU.1 s, fun q => ?_⟩
   refine Quotient.inductionOn q (fun f => ?_)
   change Nu_mem_d I U f s ↔ ∃ x, M.mem x A ∧ Nu_image_d I hU.1 x (nu_class_l I hU.1 f)
-  refine (nu_seed_member_l hZF hκ hU hn hc normal he sub hs f).trans ?_
+  refine (fillₛ nu_seed_member_l via [f]).trans ?_
   constructor
   · rintro ⟨x, hx, c, constant, eq⟩
     exact ⟨x, hx, c, constant, ((nu_class_eq_l I hU.1 f c).mpr eq).symm⟩

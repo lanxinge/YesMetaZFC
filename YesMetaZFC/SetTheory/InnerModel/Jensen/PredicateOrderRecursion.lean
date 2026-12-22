@@ -14,17 +14,16 @@ open Definitional.Project
 universe u v
 variable {M : Structure.{u}}
 
-noncomputable def ra_order_lift_s (φ : S1_binary 0) : S1_binary 1 where
+noncomputable defₛ ra_order_lift_s (φ : S1_binary 0) : S1_binary 1 where
   matrix := {
     code := closedₛ φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ φ.matrix.delta0.bind_l _ }
 
-theoremₛ ra_order_lift_matrix_l (φ : S1_binary 0) (ρ : Env M 1) (η : Env M 0) (x y w : M.Domain) :
+theoremₛ ra_order_lift_matrix_l (φ) (ρ : Env M 1) (η : Env M 0) (x y w : M.Domain) :
     (ra_order_lift_s φ).matrix.toUnarySchema.denote ((ρ.push x).push y) w ↔
       φ.matrix.toUnarySchema.denote ((η.push x).push y) w := by
   simp only [schema_read, ra_order_lift_s, S1_binary.matrix_sat_l]
-  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code) (by rowₛ))
 
 private theoremₛ ra_order_lift_sat_l (φ ρ x y) :
     (ra_order_lift_s φ).schema.denote ρ x y ↔ φ.schema.denote ⟨Fin.elim0, ρ.free⟩ x y := by
@@ -42,7 +41,7 @@ theoremₛ ra_order_op_sat_l (K : M.Models KP) (ρ) (F p : M.Domain) :
     (fun _ _ _ _ h g => ra_order_state_unique_l K ((ra_order_state_sat_l K ..).mp h) ((ra_order_state_sat_l K ..).mp g))
   simp only [ra_order_op_s, S1_binary.comp_sat_l K, ra_order_lift_sat_l, rd_unary_sat_l K,
     image, ra_order_state_sat_l K, rw_join_sat_l K]
-  exact ⟨fun ⟨X, hx, Y, hy, hp⟩ => ⟨X, Y, hx, hy, hp⟩, fun ⟨X, Y, hx, hy, hp⟩ => ⟨X, hx, Y, hy, hp⟩⟩
+  balance via []
 
 private theoremₛ ra_order_op_total_l (K ρ F) :
     ∃ p, ra_order_op_s.schema.denote ρ F p := by
@@ -50,7 +49,7 @@ private theoremₛ ra_order_op_total_l (K ρ F) :
   obtain_dep ⟨Y, hy⟩ := KP.s1_image_l K ra_order_state_s ρ X
     (fun r _ => (ra_order_state_total_l K (ρ.bound 0) r).imp fun q h => (ra_order_state_sat_l K ρ r q).mpr h)
     (fun _ _ _ _ h g => ra_order_state_unique_l K ((ra_order_state_sat_l K ..).mp h) ((ra_order_state_sat_l K ..).mp g))
-  obtain_dep ⟨p, hp⟩ := rw_join_exists_l K Y
+  obtainₛ p from rw_join_exists_l K Y
   exact ⟨p, (ra_order_op_sat_l K ρ F p).mpr ⟨X, Y, hx, by simpa only [ra_order_state_sat_l K] using hy, hp⟩⟩
 
 theoremₛ ra_order_op_unique_l (K ρ) (F p q : M.Domain)
@@ -66,17 +65,17 @@ theoremₛ ra_order_op_unique_l (K ρ) (F p q : M.Domain)
 set_predicate Ra_order_rec_d / ra_order_rec_m (A a p) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ra_order_op_s).schema] (constₛ(1,A), a, p, A)⟫
 
-def ra_order_env_l (A : M.Domain) : Env M 1 := ⟨fun _ => A, fun _ => A⟩
+defₛ ra_order_env_l (A : M.Domain) : Env M 1 := ⟨fun _ => A, fun _ => A⟩
 
 theoremₛ ra_order_rec_read_l (k : M.Models KP) (ρ) (a p : M.Domain) :
     Rc_value_d ra_order_op_s ρ a p ↔ Ra_order_rec_d (ρ.bound 0) a p := by
   refine (rc_value_sat_l k.1 ..).symm.trans ?_
   exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s ra_order_op_s).schema.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.cases rfl (fun j => j.elim0) i)))))
+    (by rowₛ))
 
-theoremₛ ra_order_rec_exists_l (K : M.Models KPi) (A a : M.Domain) : ∃ p, Ra_order_rec_d A a p := by
+theoremₛ ra_order_rec_exists_l (K : M.Models KPi) (A a) : ∃ p, Ra_order_rec_d A a p := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨p, hp⟩ := rc_value_exists_l K ra_order_op_s (ra_order_env_l A)
+  obtainₛ p from rc_value_exists_l K ra_order_op_s (ra_order_env_l A)
     (ra_order_op_total_l k _) (ra_order_op_unique_l k _) a
   exact ⟨p, (rc_value_sat_l k.1 ..).mpr hp⟩
 
@@ -91,12 +90,12 @@ theoremₛ ra_order_rec_equation_l (K : M.Models KPi) .. (hp) :
   let k := (KPi.models_iff_l.mp K).1
   let ρ := ra_order_env_l A
   have state b r : Rc_value_d ra_order_op_s ρ b r ↔ Ra_order_rec_d A b r := (rc_value_sat_l k.1 ..).symm
-  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l K ra_order_op_s ρ (ra_order_op_unique_l k _) ((state a p).mpr hp)
+  obtain_dep ⟨F, _, hf, he⟩ := fillₛ rc_value_equation_l via [ra_order_op_unique_l k _, (state a p).mpr hp]
   obtain_dep ⟨X, Y, hx, hy, hj⟩ := (ra_order_op_sat_l k ρ F p).mp hf
   refine ⟨Y, hj, fun q => (hy q).trans ?_⟩
   constructor
   · rintro ⟨r, hr, hq⟩
-    obtain_dep ⟨b, hb⟩ := (hx r).mp hr
+    obtainₛ b from (hx r).mp hr
     obtain_dep ⟨hba, hbr⟩ := (he b r).mp hb
     exact ⟨b, hba, r, (state b r).mp hbr, hq⟩
   · rintro ⟨b, hb, r, hr, hq⟩
@@ -117,7 +116,7 @@ theoremₛ ra_order_rec_pair_l (K : M.Models KPi) .. (hp) :
   balance via [ra_order_rec_equation_l K hp]
 
 theoremₛ ra_order_value_exists_l (K : M.Models KPi) (A a) : ∃ U R, Ra_order_value_d A a U R := by
-  obtain_dep ⟨p, hp⟩ := ra_order_rec_exists_l K A a
+  obtainₛ p from ra_order_rec_exists_l K A a
   balance via [ra_order_rec_pair_l K hp]
 
 theoremₛ ra_order_value_unique_l (K : M.Models KPi) {A a U R V S}
@@ -140,7 +139,7 @@ theoremₛ ra_order_value_equation_l (K : M.Models KPi) .. (h) :
     obtain_dep ⟨V, S, tag⟩ := ra_order_rec_pair_l K hr
     exact ⟨b, hb, V, S, ⟨r, hr, tag⟩, (ra_order_state_pair_l k tag hq).mp step⟩
   · rintro ⟨b, hb, V, S, ⟨r, hr, tag⟩, step⟩
-    obtain_dep ⟨q, hq⟩ := (kp_pair_l k).total W T
+    obtainₛ q from (kp_pair_l k).total W T
     exact ⟨q, hq, (read q).mpr ⟨b, hb, r, hr, (ra_order_state_pair_l k tag hq).mpr step⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

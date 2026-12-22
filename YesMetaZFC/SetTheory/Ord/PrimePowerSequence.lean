@@ -10,16 +10,15 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence(index)` 是 `prime ^ exponent` 的模型内部解析关系。 -/
-noncomputable def IsPrimePowerAt
+noncomputable defₛ IsPrimePowerAt
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω one prime sequence index exponent : ℳ.Domain) : Prop :=
   ∃ power,
     ℳ.PairMember 𝕀 index power sequence ∧
       ℳ.IsPrimePower 𝕀 ω one power prime exponent
 /-- `sequence` 是固定素数底数的有限素数幂序列。 -/
-noncomputable def IsPrimePowerSequenceOfLength
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω one prime sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsPrimePowerSequenceOfLength
+    .. (𝕀) (ω one prime sequence length : ℳ.Domain) : Prop :=
   ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length ∧
     ∀ index,
       ℳ.mem index length →
@@ -35,8 +34,7 @@ theoremₛ exponent_unique
     (hFirst : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index first) (hSecond : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index second) :
     first = second := by
   obtain_dep ⟨firstPower, hFirstValue, hFirstPower⟩ := hFirst
-  obtain_dep ⟨secondPower, hSecondValue, hSecondPower⟩ := hSecond
-  balance [hFirstPower.exponent_eq_of_power_eq, hSequence.2.2.1.2]
+  balance [hFirstPower.exponent_eq_of_power_eq, hSequence.2.2.1.2] via [hSecond]
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
 /-- 素数幂序列每个有效位置的指数存在且唯一。 -/
@@ -72,7 +70,7 @@ theoremₛ sequence_unique_of_exponents
     have hIndex := (ha.1.2.2.2 index).mpr ⟨value, hv⟩
     obtain_dep ⟨exponent, firstPower, hFirstPowerValue, hFirstPower⟩ := ha.2 index hIndex
     obtain_dep ⟨secondPower, hSecondPowerValue, hSecondPower⟩ :=
-      h index exponent ⟨firstPower, hFirstPowerValue, hFirstPower⟩
+      (fillₛ h .. ⟨firstPower, hFirstPowerValue, hFirstPower⟩)
     have hValueEq : value = firstPower := by balance [ha.1.2.2.1.2]
     have hPowerEq : firstPower = secondPower := by balance [hFirstPower.power_unique]
     exact hValueEq ▸ hPowerEq ▸ hSecondPowerValue

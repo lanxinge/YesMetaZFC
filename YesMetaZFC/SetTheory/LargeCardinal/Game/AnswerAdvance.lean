@@ -90,11 +90,7 @@ theoremₛ tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_i
   have checked := check (by
     simp only [tg_answer_fields_m, Formula.satisfies_bind]
     apply (Formula.closed_env_l tg_answer0_m tg_answer0_closed_l (ρ := _) (η := _) ?_).mp answer
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (fun a => Fin.elim0 a))))))))))))))) i)
+    rowₛ)
   obtain_dep ⟨t, j, result⟩ := checked
   exact_pack ⟨v, t, j, pair, answer, result⟩
 

@@ -41,7 +41,7 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
   have trace b : ∃ Y, Fe_branch_codes_d I f b Y := by
     obtainₛ Y, yy := ⟪x ∈ X | Fe_prefix_image_d(f, b, x)⟫ using I
     exact ⟨Y, fun x => (yy x).trans ⟨fun xy => xy.2, fun ⟨s, sb, sx⟩ =>
-      ⟨ff.1.output_mem_of_pairMember sx, ⟨s, sb, sx⟩⟩⟩⟩
+      ⟨by chaseₛ, ⟨s, sb, sx⟩⟩⟩⟩
   obtainₛ F, fn, fr := ⟪b ∈ G ↦ Y ∈ P | Fe_branch_codes_d(f, b, Y)⟫ using I
   case unique =>
     exact fun b _ Y V y v => h.1.eq_of_same_members Y V (fun x =>
@@ -71,7 +71,7 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
     exact sf.2.1.eq h.1 tf.2.1
   have inf {b Y} (bg : M.mem b G) (yy : Fe_branch_codes_d I f b Y) : Sp_inf_d I ω Y := by
     obtain ⟨l, lf, _⟩ := labels ((gg b).mp bg) yy
-    exact ⟨fun x xy => ((yy x).mp xy).elim fun _ hx => xi.1 x (ff.1.output_mem_of_pairMember hx.2),
+    exact ⟨fun x xy => ((yy x).mp xy).elim fun _ hx => xi.1 x (by chaseₛ),
       fun ⟨n, nw, s, sf⟩ => ZF.omega_not_le_finite_l I h hw n nw (ZF.exists_compositionInjection h I lf sf)⟩
   have orth {b c Y V} (bg : M.mem b G) (cg : M.mem c G) (ne : b ≠ c)
       (yy : Fe_branch_codes_d I f b Y) (vv : Fe_branch_codes_d I f c V) : Fe_orth_d I ω Y V := by
@@ -85,13 +85,13 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
     obtainₛ B, br := ⟪ranₛ(r)⟫
     have finite := ZF.finite_image_l I h hw ⟨m, mw, ZF.exists_inclusionInjection h I (fun _ => id)⟩
       (⟨rf.1, rf.2.1, fun k km => (rf.2.2 k km).imp fun x kx => ⟨(br x).mpr ⟨k, kx.2⟩, kx.2⟩⟩ :
-        M.IsSetFunctionFromTo I r m B) (fun x xb => ((br x).mp xb).imp fun k kx => ⟨rf.input_mem_of_pairMember kx, kx⟩)
+        M.IsSetFunctionFromTo I r m B) (fun x xb => ((br x).mp xb).imp fun k kx => ⟨by chaseₛ, kx⟩)
     refine ⟨B, finite, fun x xy xv => ?_⟩
     obtain ⟨s, sb, sx⟩ := (yy x).mp xy
     obtain ⟨t, tc, tx⟩ := (vv x).mp xv
     have eq := ff.2 s t x sx tx
     subst t
-    obtain ⟨k, kw, sf⟩ := (ss s).mp (ff.1.input_mem_of_pairMember sx)
+    obtain ⟨k, kw, sf⟩ := (ss s).mp (by chaseₛ)
     have bs := (ds_restrict_iff_l I sf bf.1).mpr sb
     have cs := (ds_restrict_iff_l I sf cf.1).mpr tc
     have km : M.mem k m := by
@@ -103,15 +103,15 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
   obtain ⟨a, aa⟩ := ZF.equinumerous_powerSet_functionSpace h I hP dd zo gg
   obtain ⟨e, ei⟩ := size
   obtain ⟨J, ji⟩ := ZF.exists_compositionInjection h I ei aa.1
-  obtainₛ g, gf, gr := ⟪F ∘ J⟫ via ji.1, fn
+  obtainₛ g, gf, gr := ⟪F ∘ J⟫
   refine ⟨g, gf, fun k Y ky => ?_, fun k l Y V ky lv ne => ?_⟩
   · obtain ⟨_, b, _, by'⟩ := (gr k Y).mp ky
     have yy := ((fr b Y).mp by').2
-    exact ⟨inf (fn.input_mem_of_pairMember by') yy, fun x xy => ((yy x).mp xy).elim fun _ hx =>
+    exact ⟨inf (by chaseₛ) yy, fun x xy => ((yy x).mp xy).elim fun _ hx =>
       ff.1.output_mem_of_pairMember hx.2⟩
   · obtain ⟨_, b, kb, by'⟩ := (gr k Y).mp ky
     obtain ⟨_, c, lc, cv⟩ := (gr l V).mp lv
-    exact orth (fn.input_mem_of_pairMember by') (fn.input_mem_of_pairMember cv)
+    exact orth (fn.input_mem_of_pairMember by') (by chaseₛ)
       (fun eq => ne (ji.2 k l b kb (eq.symm ▸ lc)))
       (((fr b Y).mp by').2) (((fr c V).mp cv).2)
 

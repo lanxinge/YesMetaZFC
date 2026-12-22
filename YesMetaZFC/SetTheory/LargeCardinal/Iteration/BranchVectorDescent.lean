@@ -37,23 +37,23 @@ theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
         ∀ u D f b x, Rd_entry_d i u H → KPair_d M u D f → Rd_entry_d b x f → M.mem x γ' := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [H,G,o].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := { code := closedₛ it_vec_bound_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ set! (a i H G o) ⟪⌜it_vec_bound_m⌝ₚ(o, G, H, i, a)⟫ }
   have sat i a : φ.denote ρ i a ↔ It_vec_bound_d o G H i a :=
     readₛ it_vec_bound_sat_l Z ((ρ.push i).push a) ..
   obtain_dep ⟨F,ff,rows⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := η) (by
     intro i hi
     obtain_dep ⟨c,ic⟩ := (diagram.model_domain i).mp hi
     obtain_dep ⟨X,S,m,tr,ranks⟩ := models i c ic
-    obtain_dep ⟨u,_,iu⟩ := vectors.function.2.1 i hi
+    chaseₛ [vectors.function] at i as ⟨u,_,iu⟩
     obtain_dep ⟨D,f,p,fX⟩ := capture i u c X S iu ic m
     obtain_dep ⟨a,aX,r⟩ := ranks f fX
     obtain_dep ⟨V,hV,vr,fV⟩ := r.1
-    obtain_dep ⟨g,hg⟩ := diagram.map_l Z (diagram.order.root_l Z zero i hi)
+    obtainₛ g from diagram.map_l Z (diagram.order.root_l Z zero i hi)
     obtain_dep ⟨β,βW,oβ,t,bt,lt⟩ := cofinal o i g hg z c W R X S oz ic mW.1.1 m.1.1 a aX (vr.ordinal_l hV)
-    have βη := ZF.v_ordinal_height_l Z rank oβ βW
+    haveₛ βη := ZF.v_ordinal_height_l via []
     refine ⟨β,βη,(sat i β).mpr ⟨g,t,u,D,f,hg,bt,iu,p,?_⟩⟩
-    have map := diagram.elementary o i g z W R c X S hg oz ic mW.1 m.1
-    have ot := map.ordinal_l Z hw (v_transitive_l I rank) tr mW m bt oβ
+    haveₛ map := diagram.elementary .. hg oz ic mW.1 m.1
+    haveₛ ot := map.ordinal_l via [v_transitive_l I rank]
     intro b x bx
     obtain_dep ⟨D',f',p',_,_,vals⟩ := vectors.rows i u iu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
@@ -65,18 +65,18 @@ theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
   have ord := reg.isCardinal.1.mem γη
   have γW := ZF.v_ordinal_mem_l I Z rank γη
   refine ⟨γ,γη,γW,ord,fun i hi => ?_⟩
-  obtain_dep ⟨a,_,ia⟩ := ff.2.2 i hi
+  chaseₛ [ff] at i as ⟨a,_,ia⟩
   obtain_dep ⟨g,t,u,D,f,hg,ai,iu,p,read⟩ := (sat i a).mp (rows i a ia)
   have aγ := (upper a ((rA a).mpr ⟨i,ia⟩)).elim
     (fun eq => eq.symm ▸ βγ) (ord.transitive β βγ a)
   obtain_dep ⟨c,ic⟩ := (diagram.model_domain i).mp hi
   obtain_dep ⟨X,S,m,tr,_⟩ := models i c ic
-  have map := diagram.elementary o i g z W R c X S hg oz ic mW.1 m.1
-  obtain_dep ⟨γ',_,gg⟩ := map.1.1.2.2 γ γW
+  haveₛ map := diagram.elementary .. hg oz ic mW.1 m.1
+  chaseₛ [map.1] at γ as ⟨γ',_,gg⟩
   have oγ' := map.ordinal_l Z hw (v_transitive_l I rank) tr mW m gg ord
   have tg := (Smap_d.member_l I Z hw mW m map ai gg).mp aγ
   refine_pack ⟨g,γ',hg,gg,oγ',fun v E h b x iv vEh bx => ?_⟩
-  have same : h = f := by chaseₛ [vectors]
+  chaseₛ [vectors] as same : h = f
   exact oγ'.transitive t tg x (read b x (same ▸ bx))
 
 end
@@ -144,19 +144,19 @@ theoremₛ it_vector_image_l
     (fn : Fn0_d C θ F)
     (strict : ∀ u v a b, Rd_entry_d u v R → Rd_entry_d u a F → Rd_entry_d v b F → M.mem a b) :
     It_vlocal_d Y ω T' B' γ' C' R' θ' F' := by
-  letₛ z := ⟪∅[M]⟫ with hz
-  have hwj := map.omega_l I Z hw hx hy mx my wX
+  letₛ z := ⟪∅[M]⟫
+  haveₛ hwj := map.omega_l via []
   let nx : Nonempty {a // M.mem a X} := ⟨⟨ω,wX⟩⟩
-  let ny : Nonempty {a // M.mem a Y} := ⟨⟨ω,map.1.1.output_mem_of_pairMember hwj⟩⟩
+  let ny : Nonempty {a // M.mem a Y} := ⟨⟨ω,by chaseₛ⟩⟩
   have ex := rt_model_ext_l Z.1 hx nx
   have ey := rt_model_ext_l Z.1 hy ny
   let ρ : Env M 6 := ⟨fun i => [ω,T,B,γ,C,R].get i,fun _ => ω⟩
   let η : Env M 6 := ⟨fun i => [ω,T',B',γ',C',R'].get i,fun _ => ω⟩
   have images i : Rd_entry_d (ρ.bound i) (η.bound i) j :=
-    Fin.cases hwj (Fin.cases ht (Fin.cases hb (Fin.cases hγ (Fin.cases hc (Fin.cases hr (fun i => Fin.elim0 i)))))) i
-  let ξ : Env (rt_model_l X nx) 6 := ⟨fun i => ⟨ρ.bound i,map.1.1.input_mem_of_pairMember (images i)⟩,fun _ => ⟨ω,wX⟩⟩
-  let ζ : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i,map.1.1.output_mem_of_pairMember (images i)⟩,
-    fun _ => ⟨ω,map.1.1.output_mem_of_pairMember hwj⟩⟩
+    by revert i; rowₛ
+  let ξ : Env (rt_model_l X nx) 6 := ⟨fun i => ⟨ρ.bound i,by chaseₛ⟩,fun _ => ⟨ω,wX⟩⟩
+  let ζ : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i,by chaseₛ⟩,
+    fun _ => ⟨ω,by chaseₛ⟩⟩
   let φ := it_vlaw_m (.bound (0 : Fin 6)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
   have move := spred_source_l I Z hw ⟨c,S,d,V,mx.empty_pred_l I hz,my.empty_pred_l I hz,map⟩ nx ny φ
     (it_vlaw_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) ξ ζ images
@@ -189,10 +189,9 @@ theoremₛ it_vector_image_l
   have lawY := (it_vlaw_sat_l ey ζ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp (move.mp lawX)
   have fn' := (map.function_l Z hw hx hy mx my hc hθ hf).mp fn
   let ρ' : Env M 4 := ⟨Fin.cases C (Fin.cases R (Fin.cases θ (fun _ => F))),fun _ => F⟩
-  let η' : Env M 4 := ⟨Fin.cases C' (Fin.cases R' (Fin.cases θ' (fun _ => F'))),fun _ => F'⟩
+  let η' := envₛ[C', R', θ', F']
   have trans := smap_delta_l I Z hw hx hy mx my map (it_vstrict_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-    (it_vstrict_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (it_vstrict_delta_l ..) ρ' η'
-    (Fin.cases hc (Fin.cases hr (Fin.cases hθ (fun _ => hf))))
+    (it_vstrict_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (it_vstrict_delta_l ..) ρ' η' (by rowₛ)
   have strict' := (it_vstrict_sat_l Z.1 η' (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
     (trans.mp ((it_vstrict_sat_l Z.1 ρ' (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr
       (fun u _ v _ a _ b _ => strict u v a b)))
@@ -201,8 +200,8 @@ theoremₛ it_vector_image_l
   · intro u i f D hu hi hf hD h
     exact lawY.1 ⟨u,hu⟩ ⟨i,hi⟩ ⟨f,hf⟩ ⟨D,hD⟩ ((shapes hy ny _ _ _ _ _ _ _).mpr h)
   · intro u v i j f g uC vC hi hj hf hg h
-    let u' : (rt_model_l Y ny).Domain := ⟨u,hy C' (map.1.1.output_mem_of_pairMember hc) u uC⟩
-    let v' : (rt_model_l Y ny).Domain := ⟨v,hy C' (map.1.1.output_mem_of_pairMember hc) v vC⟩
+    let u' : (rt_model_l Y ny).Domain := ⟨u,hy C' (by chaseₛ) u uC⟩
+    let v' : (rt_model_l Y ny).Domain := ⟨v,hy C' (by chaseₛ) v vC⟩
     exact (rt_entry_l hy ny Z.1 u' v' (ζ.bound 5)).mp
       (lawY.2 u' v' ⟨i,hi⟩ ⟨j,hj⟩ ⟨f,hf⟩ ⟨g,hg⟩ uC vC ((edges hy ny _ _ _ _ _ _ _ _ _).mpr h))
 
@@ -221,9 +220,7 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     (tW : M.mem T W) (bW : M.mem B W)
     (cW : M.mem C W) (rW : M.mem R W) (θW : M.mem θ W) (fW : M.mem F W)
     (ordθ : M.IsOrdinal θ) (rank : Fn0_d C θ F)
-    (carrier : ∀ u, M.mem u C ↔ It_vector_d ω γ B u)
-    (rel : ∀ u v, Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v)
-    (strict : ∀ u v a b, Rd_entry_d u v R → Rd_entry_d u a F → Rd_entry_d v b F → M.mem a b)
+    (carrier rel strict)
     (nodes : ∀ i c, Rd_entry_d i c Q → ∃ X R K, Smem_d I c X R ∧ Ep_source_d I ω ω K X R ∧ Ec_closed_d τ X)
     (bounds : ∀ i, M.mem i ω → ∃ k γ', It_map_d G o i k ∧ Rd_entry_d γ γ' k ∧ M.IsOrdinal γ' ∧
       ∀ u D f b x, Rd_entry_d i u H → KPair_d M u D f → Rd_entry_d b x f → M.mem x γ') :
@@ -245,7 +242,7 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     obtain_dep ⟨c,ic⟩ := (diagram.model_domain i).mp hi
     obtain_dep ⟨X,S,K,m,src,closed⟩ := nodes i c ic
     obtain_dep ⟨k,γ',ik,jγ,_,values⟩ := bounds i hi
-    have map := diagram.elementary o i k z W _ c X S ik oz ic mW.1 m.1
+    haveₛ map := diagram.elementary .. ik oz ic mW.1 m.1
     obtain_dep ⟨T',_,jT⟩ := map.1.1.2.2 T tW
     obtain_dep ⟨C',_,jC⟩ := map.1.1.2.2 C cW
     obtain_dep ⟨R',_,jR⟩ := map.1.1.2.2 R rW
@@ -258,7 +255,7 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     have θord := map.ordinal_l Z hw tr src.transitive mW m jθ ordθ
     obtain_dep ⟨u,_,iu⟩ := vectors.function.2.1 i hi
     obtain_dep ⟨D,f,up,ff,dom,fx⟩ := vectors.capture_l Z CM diagram ic m src closed power size iu
-    have dx := sc_function_domain_mem_l Z hw src.transitive m src.theory fx ff
+    haveₛ dx := sc_function_domain_mem_l via [src.transitive, src.theory]
     have ix := src.transitive ω src.omega_mem i hi
     obtain_dep ⟨v,vx,vp⟩ := (src.algebra_l kp).kpair_l ix fx
     have fγ := ff.retarget_l (fun b x bx => values u D f b x iu up bx)
@@ -279,13 +276,13 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     intro i hi
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,v,_,_,_,_,_,_,_,_,_,law,_,_,_,_,vc,_,_,_,_,value⟩ := data i hi
     obtain_dep ⟨a,_,va⟩ := law.function.2.1 v vc
-    exact ⟨a,(sat i a).mpr ((value a).mpr va)⟩)
+    balance via [])
   refine ⟨D,⟨Θ,fn0_of_function_l kp dD⟩,?_,?_⟩
   · intro i a ia
     have hi := dD.input_mem_of_pairMember ia
     obtain_dep ⟨c,X,S,K,k,T',γ',C',R',θ',F',u,E,f,v,ic,m,src,_,ik,_,_,jF,ord,law,_,_,_,_,_,_,_,_,_,value⟩ := data i hi
     have va := (value a).mp ((sat i a).mp (read i a ia))
-    have map := diagram.elementary o i k z W _ c X S ik oz ic mW.1 m.1
+    haveₛ map := diagram.elementary via [mW.1, m.1]
     exact_pack ⟨ord.mem (law.function.bound_l va).2,c,X,S,ic,m.1.1,
       (rd_entry_transitive_l src.transitive (map.1.1.output_mem_of_pairMember jF) va).2⟩
   · intro i j g a b ij ig ia jb
@@ -295,15 +292,14 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
       dx,fx,ff,df,vi⟩ := data i hi
     obtain_dep ⟨d,Y,V,J,l,Tⱼ,γⱼ,Cⱼ,Rⱼ,θⱼ,Fⱼ,u',Dⱼ,h,w,jd,n,dst,_,jl,lT,lγ,lF,_,lj,ju,qu,qw,_,wc,
       dy,hy,fh,dh,wj⟩ := data j hj
-    have map := diagram.elementary i j g c X S d Y V ig ic jd m.1 n.1
-    have ki := diagram.elementary o i k z W _ c X S ik oz ic mW.1 m.1
-    have ljmap := diagram.elementary o j l z W _ d Y V jl oz jd mW.1 n.1
+    haveₛ map := diagram.elementary via [m.1, n.1]
+    haveₛ ki := diagram.elementary via [mW.1, m.1]
+    haveₛ ljmap := diagram.elementary via [mW.1, n.1]
     have va := (vi a).mp ((sat i a).mp (read i a ia))
     have wb := (wj b).mp ((sat j b).mp (read j b jb))
     obtain_dep ⟨t,_,at₀⟩ := map.1.1.2.2 a (rd_entry_transitive_l src.transitive
       (ki.1.1.output_mem_of_pairMember kF) va).2
-    obtain_dep ⟨Dfix,sub,f',A',fy,_,jf,fn,lt⟩ := vectors.transport_l Z diagram ic jd m n dst.transitive
-      src closed power size ij ig iu ju pu qu fx
+    obtain_dep ⟨Dfix,sub,f',A',fy,_,jf,fn,lt⟩ := fillₛ vectors.transport_l via [dst.transitive]
     obtain_dep ⟨γ',_,gγ⟩ := map.1.1.2.2 γᵢ (ki.1.1.output_mem_of_pairMember kγ)
     have eγ := ljmap.1.1.1.2 γ γ' γⱼ
       (diagram.comp o i j k g l ik ig jl γ γᵢ γ' kγ gγ) lγ
@@ -321,7 +317,7 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     have cmp := lj.compare w v' i j h f' wc vC iy jy hy fy
       ⟨qw,pv',ij,iT,fun b hb bj a _ c _ ba bc => by
         obtain_dep ⟨s,bs,as⟩ := lt b a ba
-        exact (fn0_function_l kp fγ).1.2 b s c bs bc ▸ as⟩
+        chaseₛ⟩
     obtain_dep ⟨F₀,_,jF⟩ := map.1.1.2.2 Fᵢ (ki.1.1.output_mem_of_pairMember kF)
     have eqF := ljmap.1.1.1.2 F F₀ Fⱼ (diagram.comp o i j k g l ik ig jl F Fᵢ F₀ kF jF) lF
     have vt := (map.entry_l Z hw src.transitive dst.transitive m n jv at₀ (eqF ▸ jF)).mp va

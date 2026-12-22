@@ -18,11 +18,11 @@ theoremₛ rc_full_trace_l {ω c' Y S D d t P E z n F r a}
       (M.mem s A ↔ ∃ f, M.mem f E ∧ Pe_assign_d I ω d Y S a f x ∧ Satisfies_d I ω c' z f) := by
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
   have bw := hω.transitive (ZF.modelsKP hZF) b hb
-  have context := sc_pe_context_l I model ext (theory.algebra model.2.1) hd hE
+  haveₛ context := sc_pe_context_l via [theory.algebra model.2.1]
   obtain_dep ⟨B, hB, truth⟩ := sc_pe_trace_raw_l hZF hω context theory code.2.1 code.2.2 hb bound ha
     (fun i f hi hf => repr i f (bw i hi) hf)
   obtain ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
-  obtain ⟨hA, read⟩ := hP.pointwise_l I (fn0_function_l (ZF.modelsKP hZF) ft) domain hB trace truth
+  obtain ⟨hA, read⟩ := fillₛ hP.pointwise_l via [fn0_function_l (ZF.modelsKP hZF) ft]
   refine ⟨A, hA, fun s x hsx => (read s x hsx).trans ?_⟩
   apply (pe_sat_full_l I hZF ext hE code.2.1 bound bw code.2.2 ha repr (ft.bound_l hsx).2 (domain s x hsx)).trans
   exact exists_congr fun f => and_congr_right fun _ => and_congr_right fun _ =>

@@ -62,7 +62,7 @@ theoremₛ mh_h_sigma1_collection_l {ω θ K c R} (hw lim wθ) (hK : H_d I θ K)
   let tr := ZF.h_transitive_l I Z hK
   let p (i : Fin (n+1)) := ((ρ.push a).bound i).val
   obtain_dep ⟨T,μ,trT,tK,μθ,inf,size,seed⟩ := mh_param_bound_l Z hw lim wθ hK p (fun i => ((ρ.push a).bound i).property)
-  obtain_dep ⟨Y,d,S,sub,contains,yμ,elem⟩ := selem_hull_bound_l I CM hw inf src.1 tK size
+  obtain_dep ⟨Y,d,S,sub,contains,yμ,elem⟩ := fillₛ selem_hull_bound_l via [src.1]
   obtain_dep ⟨B,f,j,b,U,trB,iso,bj,inv,dst,map⟩ := selem_collapse_l Z hw tr src sub elem
   obtain_dep ⟨g,gi⟩ := yμ
   have bμ := ZF.exists_compositionInjection Z I bj.1 gi
@@ -93,12 +93,11 @@ theoremₛ mh_h_sigma1_collection_l {ω θ K c R} (hw lim wθ) (hK : H_d I θ K)
   have closed : ψ.FreeClosed := φ.code.closed
   have move := smap_source_l I Z hw dst.1 src.1 map ψ closed (τ.push x₀) (ρ.push x)
     (Fin.cases (fix _ xT) (fun i => fix _ (ps i)))
-  obtain_dep ⟨y,hy⟩ := total x xa
-  obtain_dep ⟨u,hu⟩ := (Formula.satisfies_exists_iff _ _).mp
+  obtainₛ y from total x xa
+  obtainₛ u from (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨y, (BinarySchema.denote_iff φ ρ x y).mp hy⟩))
   have eq : (image_env_l i ((τ.push x₀).push u)).bound = ((ρ.push x).push (i u)).bound := by
-    funext k
-    exact Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) k
+    rowₛ
   refine ⟨i u,(smem_member_l I src.1 src.2 (i u) B₀).mpr u.property,
     (BinarySchema.denote_iff φ ρ x (i u)).mpr ?_⟩
   transferₛ from hu via i using [φ.code.closed]
@@ -119,7 +118,7 @@ theoremₛ mh_h_separation_l .. (lim hK src) (φ : UnarySchema n) (ρ a) :
     apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
     simp only [schema_read, ψ]
     exact lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e rfl
-      (Fin.cases rfl (fun _ => rfl))
+      (by rowₛ)
   obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η a.val
   have dK := ZF.h_subsets_l I Z lim hK a.property D (fun x dx => ((sep x).mp dx).1)
   let v : L.Domain := ⟨D,dK⟩
@@ -148,17 +147,17 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
     exact ext.eq_of_same_members
   | emptySet =>
     obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-    have oK := ZF.h_ordinal_l I Z lim hK (lim.1.transitive ω wθ o ow)
+    haveₛ oK := ZF.h_ordinal_l via [Z, lim.1.transitive ω wθ o ow]
     exact (Axioms.satisfies_emptySet_iff ρ).mpr ⟨⟨o,oK⟩,fun a h => empty a.val ((mem a _).mp h)⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff ρ).mpr
     intro a b
     obtain_dep ⟨T,μ,trT,_,μθ,_,size,at₀⟩ := mh_param_bound_l Z hw lim wθ hK
-      (Fin.cases a.val (fun _ : Fin 1 => b.val)) (Fin.cases a.property (fun _ => b.property))
+      (Fin.cases a.val (fun _ : Fin 1 => b.val)) (by rowₛ [a.property, b.property])
     obtainₛ p, pair := ⟪{a.val, b.val}⟫
     have pT : M.MemberSubset p T := fun x h => ((pair x).mp h).elim
       (fun hx => hx.symm ▸ (at₀ 0)) (fun hx => hx.symm ▸ (at₀ 1))
-    let v : L.Domain := ⟨p,(hK p).mpr (ZF.hmem_of_subset_l I Z lim trT pT μθ size)⟩
+    let v : L.Domain := ⟨p,(hK p).mpr (fillₛ ZF.hmem_of_subset_l via [Z])⟩
     exact ⟨v,fun x => (mem x v).trans ((pair x.val).trans (or_congr (same x a).symm (same x b).symm))⟩
   | union =>
     apply (Axioms.satisfies_union_iff ρ).mpr
@@ -168,13 +167,13 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
     have sub : M.MemberSubset U T := fun x hx => by
       obtain_dep ⟨y,ya,xy⟩ := (un x).mp hx
       balance [tc.1 y, tc.1, a.val, tc.2.1]
-    let v : L.Domain := ⟨U,(hK U).mpr (ZF.hmem_of_subset_l I Z lim tc.1 sub μθ size)⟩
+    let v : L.Domain := ⟨U,(hK U).mpr (fillₛ ZF.hmem_of_subset_l via [Z, tc.1])⟩
     refine ⟨v,fun x => (mem x v).trans ((un x.val).trans ⟨?_,?_⟩)⟩
     · rintro ⟨y,ya,xy⟩
       let y₀ : L.Domain := ⟨y,tr a.val a.property y ya⟩
       exact ⟨y₀,(mem y₀ a).mpr ya,(mem x y₀).mpr xy⟩
     · rintro ⟨y,ya,xy⟩
-      exact ⟨y.val,(mem y a).mp ya,(mem x y).mp xy⟩
+      balance via []
   | foundation =>
     apply (Axioms.foundation_sat_iff_d ρ).mpr
     intro a nonempty

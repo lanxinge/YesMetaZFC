@@ -44,7 +44,7 @@ theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
   rw [hδ] at tip last
   rw [hz,hδ] at arrow
   have kδ := (Smap_d.entry_l Z hw trD trY src dst map κσ δσ (img 14).2).mp κtip
-  have hist := co_history_eval_transitive_l Z hw init root history
+  haveₛ hist := co_history_eval_transitive_l via []
   obtain_dep ⟨tr,terminal⟩ := (co_member0_iff_l K).mp chart
   exact_pack ⟨w,img,check,hist,
     last,tip,tr,terminal,it_map0_iff_l.mp arrow,kδ,trace⟩
@@ -74,12 +74,12 @@ theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
         ∃ r, ∃ w : Fin 19 → M.Domain, M.mem r W ∧ Rt_tuple_d w r ∧ Cl_limit_record_d ω z δ a p w ∧
           w 1 = α ∧ w 2 = T ∧ w 3 = N ∧ w 4 = G ∧ w 5 = H ∧ w 12 = Y ∧ w 14 = j ∧ w 15 = J := by
   let Z := ZFC.models_zf_l CM
-  let I₀ := kp_pair_l (ZF.modelsKP Z)
+  let I₀ := kp_pair_l K
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨v,av,h,hQ,hi⟩ := cl_strength_archive_l CM wf hw zero P Q pq
+  obtain_dep ⟨v,av,h,hQ,hi⟩ := fillₛ cl_strength_archive_l via []
   obtain_dep ⟨own,v10,v17,v18,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l Z hw P Q root av
   obtain_dep ⟨_,_,_,cv,v6,v7,v8,v9,v16,_,vk⟩ := av
-  have fm := next.diagram.elementary z δ f Q.c Q.D Q.R b W U zf next.first bn Q.src.1 sw.1
+  haveₛ fm := next.diagram.elementary via [next.first, Q.src.1, sw.1]
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   obtain_dep ⟨zz,kk,jj,cc,aa,count⟩ := co_strength_root_fixed_l CM hw zero P Q.transitive Q.src wQ pq.1 (v9 ▸ own 9) tw sw fm
   obtain_dep ⟨w,img,cert,hist',last',tip,tr,src,zw,kw,trace⟩ :=
@@ -96,21 +96,20 @@ theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
     refine_pack ⟨cert,wz,wl,wb,wk.symm ▸ kw,P.D,P.R,?_,?_,?_⟩
     · have code : Rt_tuple_d (fun i : Fin 3 => [P.D,w 8,w 16].get i) p := wi.symm ▸ wa.symm ▸ P.code
       exact code
-    · exact wc.symm ▸ (co_member0_iff_l (ZF.modelsKP Z)).mpr ⟨P.transitive,P.src⟩
+    · exact wc.symm ▸ (co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩
     · exact wk.symm ▸ cl_condition_height_l Z P
   have par : Rd_entry_d P.a.val a (w 14) := wa ▸ wb ▸
     (show Rd_entry_d (w 16) (w 17) (w 14) from cert.2.2.2.2.2.2.2.1)
   obtain_dep ⟨hα,_,hT,hN,hG,hH,he,hY,hV,hj⟩ := co_history_unique_l Z wf hw zero P root hist hist'
     last last' en tip sy src ty tr zj zw kj kw aj par
-  have jm := hist.diagram.elementary z δ j P.c P.D P.R e Y V zj hist.first en P.src.1 sy.1
+  haveₛ jm := hist.diagram.elementary via [hist.first, P.src.1, sy.1]
   obtain_dep ⟨h',h'W,hh⟩ := fm.1.1.2.2 h hQ
   let ρ : Env M 3 := ⟨fun i => [v 12,Q.k.val,h].get i,fun _ => h⟩
   let η : Env M 3 := ⟨fun i => [w 12,δ,h'].get i,fun _ => h⟩
   have move := smap_delta_l I₀ Z hw Q.transitive tw Q.src sw fm (co_inj0_m (.bound 0) (.bound 1) (.bound 2))
-    (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ η
-    (Fin.cases (img 12).2 (Fin.cases kf (Fin.cases hh (fun i => Fin.elim0 i))))
+    (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ η (by rowₛ [(img 12).2, kf, hh])
   have sat (ξ : Env M 3) := co_inj0_sat_l Z.1 ξ (.bound 0) (.bound 1) (.bound 2)
-  have hh' := (co_inj0_iff_l (ZF.modelsKP Z)).mp ((sat η).mp (move.mp ((sat ρ).mpr ((co_inj0_iff_l (ZF.modelsKP Z)).mpr hi))))
+  have hh' := (co_inj0_iff_l K).mp ((sat η).mp (move.mp ((sat ρ).mpr ((co_inj0_iff_l K).mpr hi))))
   let K' := fm.native_models_l Z hw Q.src.1 sw.1 Q.kpD
   have pack (n : Nat) (u : Fin (n+1) → {x : M.Domain // M.mem x W}) :
       ∃ r, M.mem r W ∧ Rt_tuple_d (fun i => (u i).val) r := by

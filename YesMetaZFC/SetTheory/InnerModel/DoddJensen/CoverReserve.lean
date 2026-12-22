@@ -16,7 +16,7 @@ def Dj_repeat_d (k : M.Models KP) (ω δ R : M.Domain) : Prop :=
   ∃ P e D, Dj_power_d k ω δ P ∧ M.IsSetInjectionFromTo (kp_pair_l k) e P δ ∧
     Oc_club_d δ D ∧ M.mem e R ∧ M.mem D R ∧ ∀ κ, M.mem κ D → Dj_early_d k ω P e κ → Oc_repeat_d ω P e κ
 
-theoremₛ Dj_repeat_d.cc_l {Φ} {Q : M.Domain} (Z : M.Models ZF) (hw : M.IsOmega ω)
+theoremₛ Dj_repeat_d.cc_l {Φ} {Q} (Z : M.Models ZF) (hw : M.IsOmega ω)
     (rep : Dj_repeat_d (ZF.modelsKP Z) ω δ R)
     (g : Dj_lift_d (ZF.modelsKP Z) ω μ δ κ τ η B j A Φ)
     (hit : ∀ x, M.mem x R → ∃ y, Rd_entry_d y x j) (wide : Lr_wide_d ω κ)
@@ -27,7 +27,7 @@ theoremₛ Dj_repeat_d.cc_l {Φ} {Q : M.Domain} (Z : M.Models ZF) (hw : M.IsOmeg
   obtain_dep ⟨f, fe⟩ := hit e er
   obtain_dep ⟨L, ld⟩ := hit D dr
   exact g.repeat_cc_l Z hw wide pow num fe (repeat' κ (g.club_mem_l Z hw club ld)
-    (g.early_l Z hw pow num fe agree)) u vu va
+    (fillₛ g.early_l via [])) u vu va
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -51,13 +51,13 @@ theoremₛ Dj_failure_d.reserve_l (no : ¬ Im_measurable_d Z) (extra : M.Cardina
     obtain_dep ⟨e, num⟩ := h.power_size_l C hw inf hd no top.2 pow
     have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ y => y))
     have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
-    have reg := ZFC.hartogs_regular_l I C hw inf hd
+    haveₛ reg := ZFC.hartogs_regular_l via []
     obtainₛ G, read := ⟪κ ∈ δ | Dj_early_d(ω,P,e,κ)⟫
     have gd : M.MemberSubset G δ := fun i ig => ((read i).mp ig).1
-    rcases oc_repeat_or_separating_l C hw wd reg gd num with ⟨L, cl, rep⟩ | ⟨γ, T, gd, sub, sm, sep⟩
+    rcases (fillₛ oc_repeat_or_separating_l via []) with ⟨L, cl, rep⟩ | ⟨γ, T, gd, sub, sm, sep⟩
     · obtainₛ R', add := ⟪R ∪ {e}⟫
       obtainₛ E, put := ⟪R' ∪ {L}⟫
-      exact ⟨E, ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra add) put,
+      exact ⟨E, ZF.infinite_insert_l I Z hw inf (fillₛ ZF.infinite_insert_l via [Z]) put,
         fun y yr => (put y).mpr (.inl ((add y).mpr (.inl yr))),
         fun _ _ => .inr ⟨P, e, L, pow, num, cl, (put e).mpr (.inl ((add e).mpr (.inr rfl))),
           (put L).mpr (.inr rfl), fun a ad early => rep a ad ((read a).mpr ⟨cl.1.1 a ad,early⟩)⟩⟩

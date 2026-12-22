@@ -67,10 +67,10 @@ theoremₛ fj_point_absolute_l .. (limit rank power np) (ρ) (kt vt xt atm zt : 
   constructor
   · balance via []
   · rintro ⟨subZ, t, q, ht, hta, hq, f, hf⟩
-    have subκ := ZF.v_ordinal_subset_l I hZF rank
+    haveₛ subκ := ZF.v_ordinal_subset_l via []
     have subt : M.MemberSubset t V := fun x hx => subZ x ((ht x).mp hx).1
     have subq : M.MemberSubset q V := fun x hx => subκ x ((hq x).mp hx).2
-    have hfP := fj_graph_power_l hZF limit rank power subq subκ hf.1.1
+    haveₛ hfP := fj_graph_power_l via [hf.1.1]
     exact_pack ⟨subZ, ⟨t, (power t).mpr subt⟩, ⟨q, (power q).mpr subq⟩,
       ht, hta, hq, ⟨f, hfP⟩, hf⟩
 
@@ -83,7 +83,7 @@ theoremₛ fj_closed_absolute_l {ω κ V P} (hω : M.IsOmega ω) (limit)
   have vt := v_transitive_l I rank
   have trans := fj_power_transitive_l vt power
   have into x (hx : M.mem x V) : M.mem x P := (power x).mpr (vt x hx)
-  have omegaV := ZF.v_ordinal_mem_l I hZF rank above
+  haveₛ omegaV := ZF.v_ordinal_mem_l via []
   have subZ := (power (zt.eval ρ).val).mp (zt.eval ρ).property
   simp only [fs_closed_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_mem_iff, rt_function_from_formula_l trans np hZF.1 (KP.exists_pair (ZF.modelsKP hZF)),
@@ -94,7 +94,7 @@ theoremₛ fj_closed_absolute_l {ω κ V P} (hω : M.IsOmega ω) (limit)
   rw [hw]
   constructor
   · intro closed n s x hn fn edge
-    obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn (fn.mono_target_l I subZ)
+    obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via [fn.mono_target_l I subZ]
     have hnP := into n (vt ω omegaV n hn)
     have hxP := (rd_entry_transitive_l trans (ft.eval ρ).property edge).2
     exact closed ⟨n, hnP⟩ ⟨s, into s hsV⟩ ⟨x, hxP⟩ hn fn edge

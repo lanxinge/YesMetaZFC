@@ -35,7 +35,7 @@ private theoremₛ cl_large_not_l {X δ U A B} (u : Sf_ultra_d X δ U) (aX : M.m
   constructor
   · intro hn hy
     obtain_dep ⟨S,su,hs⟩ := (cl_large_and_l u.base _ _).mpr ⟨hy,hn⟩
-    obtain_dep ⟨i,hi⟩ := u.proper S su
+    obtainₛ i from u.proper S su
     exact (hs i hi).2 (hs i hi).1
   · intro hn
     rcases u.decides A B aX (fun i hi => ((a i).mp hi).1) bX ac with au | bu
@@ -56,7 +56,7 @@ private theoremₛ cl_point_eval_l {δ Y R} (ne : ∃ x, M.mem x Y) {n m} {f}
     exact ⟨v,vv,fun g' => (Formula.closed_env_l φ closed
       (ρ := ⟨Fin.addCases v a,g⟩) (η := ⟨Fin.addCases v a,g'⟩) rfl).mp h⟩
 
-private noncomputable def cl_none_l {α : Sort _} : Fin 0 → α := fun i => i.elim0
+private noncomputable defₛ cl_none_l {α} : Fin 0 → α := fun i => i.elim0
 
 private theoremₛ cl_row_point_l .. (ne) {n} {f}
     (fn) (φ : Formula 1 n) (closed : φ.FreeClosed) {s}
@@ -142,7 +142,7 @@ theoremₛ cl_common_los_l {ω δ X Y S c U R G o P C T W} (hw : M.IsOmega ω)
       ∃ v : Fin n → L.Domain, ∀ i, Rd_entry_d s (v i).val (f i) := by
     apply Classical.axiomOfChoice (r := fun (i : Fin n) (x : L.Domain) => Rd_entry_d s x.val (f i))
     intro i
-    obtain_dep ⟨x,hx,ix⟩ := (fn i).2.1 s sd
+    chaseₛ [(fn i)] at s as ⟨x,hx,ix⟩
     exact ⟨⟨x,hx⟩,ix⟩
   have eval {n} {f : Fin n → M.Domain} (fn : ∀ i, Fn0_d δ Y (f i)) (φ : Formula 1 n)
       (closed : φ.FreeClosed) {s} {v : Fin n → L.Domain} (ev : ∀ i, Rd_entry_d s (v i).val (f i)) :
@@ -173,7 +173,7 @@ theoremₛ cl_common_los_l {ω δ X Y S c U R G o P C T W} (hw : M.IsOmega ω)
       obtain_dep ⟨v,ev⟩ := point (f := Fin.cases g f) (Fin.cases gf fn) (u.base.bounds B bu s sb)
       have eq : (⟨(fun j : Fin n => v j.succ),γ⟩ : Env L n).push (v 0) = ⟨v,γ⟩ := by
         rw [Env.mk.injEq]
-        exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
+        exact ⟨by rowₛ,rfl⟩
       exact (eval fn (.existsE φ) closed (fun i => ev i.succ)).mpr
         ((Formula.satisfies_exists_iff ..).mpr ⟨v 0,eq.symm ▸ (eval (f := Fin.cases g f) (Fin.cases gf fn) φ closed ev).mp (large s sb)⟩)
     · rintro ⟨B,bu,large⟩
@@ -184,25 +184,25 @@ theoremₛ cl_common_los_l {ω δ X Y S c U R G o P C T W} (hw : M.IsOmega ω)
       obtain_dep ⟨g,gX,gf,choice⟩ := cl_common_witness_l Z hw cover src tr yX dX aX _ cl f
         (fun i => ((pool (f i)).mp (fg i)).1) (fun s sd sa => by
           obtain_dep ⟨v,ev⟩ := point fn sd
-          obtain_dep ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp
+          obtainₛ x from (Formula.satisfies_exists_iff ..).mp
             ((eval fn (.existsE φ) closed ev).mp ((aa s).mp sa).2)
           have e : (⟨v,γ⟩ : Env L n).push x = ⟨Fin.cases x v,γ⟩ := by
             rw [Env.mk.injEq]
-            exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
-          exact ⟨x,(cl_witness_point_l Z src.1.2.1 fn φ closed v ev x γ).mpr (e ▸ hx)⟩)
+            exact ⟨by rowₛ,rfl⟩
+          exact ⟨x,(fillₛ cl_witness_point_l via [closed, x, γ]).mpr (e ▸ hx)⟩)
       have gg := (pool g).mpr ⟨gX,gf.mono_target_l (fun x xy => by
         obtain_dep ⟨D,d,S,J,Q,sub,own,work⟩ := cover [Y] (by simpa using yX)
         exact sub x (work.transitive Y (own Y (by simp)) x xy))⟩
-      obtain_dep ⟨x,_,gx⟩ := model.map.projection.2.2 g gg
+      chaseₛ [model.map.projection] at g as ⟨x,_,gx⟩
       let w : N.Domain := ⟨x,(row x).mpr ⟨g,gg,gf,gx⟩⟩
       refine ⟨w,(ih (Fin.cases g f) (Fin.cases gg fg) (Fin.cases gf fn) (η.push w) (Fin.cases gx edge)).mpr
         ⟨A,au,fun s sa => ?_⟩⟩
       have sd := ((aa s).mp sa).1
       obtain_dep ⟨v,ev⟩ := point fn sd
-      obtain_dep ⟨y,yy,sy⟩ := gf.2.1 s sd
+      chaseₛ [gf] at s as ⟨y,yy,sy⟩
       let t : L.Domain := ⟨y,yy⟩
       balance [Iff.mpr, eval, Fin.cases,
-        ((cl_witness_point_l Z src.1.2.1 fn φ closed v ev t γ).mp (choice s t sa sy))]
+        ((fillₛ cl_witness_point_l via [closed, t, γ]).mp (choice s t sa sy))]
   have neg {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ih : E φ) : E (.neg φ) := by
     intro f fg fn η edge
     rw [Formula.satisfies_neg_iff,ih f fg fn η edge]
@@ -304,7 +304,7 @@ theoremₛ cl_common_constant_truth_l {ω δ X Y S c U R G o P C T W} (hw cover 
     (η f fg fn edge)
     (const : ∀ i s, M.mem s δ → Rd_entry_d s (ρ.bound i).val (f i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  have read := cl_common_los_l Z hw cover src tr yX dX u rel pool model row ne φ closed f fg fn η edge
+  haveₛ read := cl_common_los_l via []
   refine Iff.trans ?_ read.symm
   constructor
   · intro h
@@ -321,14 +321,14 @@ theoremₛ cl_common_extensional_l {ω δ X Y S c U R G o P C T W} (hw cover src
   refine ⟨fun x y eq => ?_⟩
   obtain_dep ⟨f,fg,ff,fx⟩ := (row x.val).mp x.property
   obtain_dep ⟨g,gg,gf,gy⟩ := (row y.val).mp y.property
-  let φ : Formula 1 2 := Formula.extensionalEq (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪x = y⟫
   have cl : φ.FreeClosed := (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩
-  let η : Env N 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
+  let η := envₛ[x, y]
   have yes : Formula.satisfies η φ := (Formula.satisfies_atom_extensionalEq_iff ..).mpr eq
-  have fg₀ : ∀ i, M.mem (Fin.cases f (fun _ : Fin 1 => g) i) G := Fin.cases fg (fun _ => gg)
-  have fn : ∀ i, Fn0_d δ Y (Fin.cases f (fun _ : Fin 1 => g) i) := Fin.cases ff (fun _ => gf)
+  have fg₀ : ∀ i, M.mem (Fin.cases f (fun _ : Fin 1 => g) i) G := by rowₛ
+  have fn : ∀ i, Fn0_d δ Y (Fin.cases f (fun _ : Fin 1 => g) i) := by rowₛ
   obtain_dep ⟨A,au,h⟩ := (cl_common_los_l Z hw cover src tr yX dX u rel pool model row ne φ cl
-    (Fin.cases f (fun _ => g)) fg₀ fn η (Fin.cases fx (fun _ => gy))).mp yes
+    (Fin.cases f (fun _ => g)) fg₀ fn η (by rowₛ)).mp yes
   have ext : Extensional L := (rf_ext_mem_l I Z.1 tr src).native_l I src.1.2.1
   obtain_dep ⟨z,zy⟩ := src.1.2.1
   apply Subtype.ext
@@ -347,7 +347,7 @@ theoremₛ cl_common_models_l {ω δ X Y S c U R G o P C T W} (hw cover src tr y
     (ne : ∃ x, M.mem x W) {𝒯} (h : (smdl_structure_l I (R := S) src.1.2.1).Models 𝒯) :
     (smdl_structure_l I (R := T) ne).Models 𝒯 := by
   refine ⟨by balance [cl_common_extensional_l] ,fun φ hφ => ?_⟩
-  obtain_dep ⟨a,ha⟩ := src.1.2.1
+  obtainₛ a from src.1.2.1
   apply (Structure.satisfiesSentence_iff ..).mpr
   intro g
   let ρ : Env (smdl_structure_l I (R := S) src.1.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨a,ha⟩⟩
@@ -366,6 +366,6 @@ theoremₛ cl_common_constant_class_l {ω δ X Y U G P C a} (hw cover yX dX) (ay
     (own δ (by simp)) (work.transitive Y yV a ay)
   have gY : Fn0_d δ Y g := gf.retarget_l (fun i y e => ((gc i y).mp e).2.symm ▸ ay)
   have gg := (pool g).mpr ⟨sub g gV,gY.mono_target_l (fun x xy => sub x (work.transitive Y yV x xy))⟩
-  chaseₛ [map.projection.2]
+  balance via [map.projection.2]
 
 end YesMetaZFC.SetTheory.Pmax

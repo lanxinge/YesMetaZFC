@@ -24,12 +24,12 @@ local_alias "K" => ZF.models_kpi_l Z
 variable (t : Ra_measured_m k ω d U W Y P)
 include t
 
-theoremₛ Ra_dec_d.lift_l (h : Ra_dec_d W P n D) (mw : M.mem m ω) (nm : M.mem n m) :
+theoremₛ Ra_dec_d.lift_l (h) (mw : M.mem m ω) (nm : M.mem n m) :
     Ra_dec_d W P m D := by
   obtain_dep ⟨A,na,a,aw,val⟩ := h
   exact ⟨A,t.ops.lift_l na mw nm,a,aw,val⟩
 
-theoremₛ Ra_dec_d.value_l (h : Ra_dec_d W P n D) :
+theoremₛ Ra_dec_d.value_l (h) :
     ∃ f : M.Domain → M.Domain, Ra_calc_d W P n f ∧
       ∀ x, M.mem x W → ((∃ y, M.mem y (f x)) ↔ D x) := by
   obtain_dep ⟨F,nf,a,aw,read⟩ := h
@@ -40,17 +40,17 @@ theoremₛ Ra_dec_d.value_l (h : Ra_dec_d W P n D) :
   exact (Ra_pos_d.read_l (t.base_l Z).trans (fn0_function_l k (t.bound_l Z nf)) (tag x)
     (rows x xw)).symm.trans (read x xw)
 
-theoremₛ Ra_dec_d.subst_l (h : Ra_dec_d W P n D) (a : Ra_calc_d W P n f) :
+theoremₛ Ra_dec_d.subst_l (h) (a : Ra_calc_d W P n f) :
     Ra_dec_d W P n (fun x => D (f x)) := by
   obtain_dep ⟨g,cg,val⟩ := h.value_l Z t
   exact ((a.comp_l Z t cg).test_l Z t).congr_l fun _ xw => val _ (a.into_l Z t xw)
 
-theoremₛ Ra_calc_d.query_l (a : Ra_calc_d W P n f) (nf : Rd_entry_d n F P) (pw : M.mem p W) :
+theoremₛ Ra_calc_d.query_l (a) (nf : Rd_entry_d n F P) (pw : M.mem p W) :
     Ra_dec_d W P n (fun x => Ra_pos_d W F p (f x)) :=
   Ra_dec_d.subst_l Z t (D := Ra_pos_d W F p) ⟨F,nf,p,pw,fun _ _ => Iff.rfl⟩ a
 
-theoremₛ Ra_calc_d.bounded_l (a : Ra_calc_d W P n f) (b : Ra_calc_d W P n g)
-    (pw : M.mem p W) {φ : Formula 1 3} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+theoremₛ Ra_calc_d.bounded_l (a) (b : Ra_calc_d W P n g)
+    (pw) {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (B : M.Domain → M.Domain → M.Domain → Prop)
     (read : ∀ ρ : Env M 3, Formula.satisfies ρ φ ↔ B (ρ.bound 2) (ρ.bound 1) (ρ.bound 0)) :
     Ra_dec_d W P n (fun x => B p (f x) (g x)) := by
@@ -65,8 +65,7 @@ theoremₛ Ra_calc_d.bounded_l (a : Ra_calc_d W P n f) (b : Ra_calc_d W P n g)
   obtain_dep ⟨c,cw,con⟩ := (t.base_l Z).const_l k pw
   let args : Fin 3 → M.Domain := Fin.cases r (Fin.cases l (fun _ => c))
   obtain_dep ⟨q,qw,val⟩ := t.base.truth_l Z t.omega t.old t.layer
-    (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model args
-    (Fin.cases rw (Fin.cases lw (fun _ => cw))) hd hc
+    (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model args (by rowₛ) hd hc
   refine (hv.query_l Z t (t.eval_l Z nw) qw).congr_l ?_
   intro x xw
   have vw := hv.into_l Z t xw

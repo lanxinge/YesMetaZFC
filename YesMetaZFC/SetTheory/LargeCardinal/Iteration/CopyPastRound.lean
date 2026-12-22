@@ -25,7 +25,7 @@ theoremₛ Ic_history_d.archive_agree_l
     ∃ φ, Ic_agree_d I X R A π N S B σ L l φ V W D t := by
   have support := (levels k L).mpr ⟨p,κ,F,move,payload⟩
   obtain_dep ⟨l₀,φ,V₀,W₀,D₀,t₀,c₀,d₀,R₀,S₀,qc₀,qd₀,mx₀,mn₀,agree⟩ :=
-    (hist.past k n X A π z Z α N B σ u U β old top lt).active_l (lf.2 k) support
+    (fillₛ hist.past via []).active_l (lf.2 k) support
   have ec := qf.2 k c₀ c qc₀ qc
   have ed := qf.2 n d₀ d qd₀ qd
   subst c₀ d₀
@@ -38,8 +38,7 @@ theoremₛ Ic_history_d.archive_agree_l
   obtain_dep ⟨R',_,_,_,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
   have eR := (smdl_unique_l I mx' mx).2
   subst R'
-  obtain_dep ⟨el,eV,eW,eD,et⟩ := agree.common_unique_l hZF common hω mx ma map ext
-  chaseₛ
+  balance via [agree.common_unique_l hZF common hω mx ma map ext]
 
 end
 
@@ -106,17 +105,17 @@ theoremₛ ic_copy_past_l
   obtain_dep ⟨D,hA,hB,rA,rB,_,hU⟩ := agree.work
   have square x x' y (xx : Rd_entry_d x x' σ) (xy : Rd_entry_d x y ks) : Rd_entry_d y x' π := by
     have yx := (inverse x y).mp xy
-    obtain_dep ⟨y',_,yy⟩ := left.1.1.2.2 y ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember yx)).1
+    chaseₛ [left.1, ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember yx)).1] at y as ⟨y',_,yy⟩
     exact right.1.1.1.2 x y' x' (agree.points y y' x yy yx) xx ▸ yy
   have carrier := data.2.2.1
   have image y : Rd_entry_d y V₀ Rx ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y ks := by
     constructor
     · intro hy
       have hd := (past.carrier y).mpr ⟨(mx.2.2.2 y V₀ hy).1,hy⟩
-      obtain_dep ⟨x,hx,yx⟩ := past.injection.1.2.2 y hd
+      chaseₛ [past.injection] at y as ⟨x,hx,yx⟩
       exact ⟨x,(carrier x).mpr ⟨hx,(past.image x).mpr ⟨y,hd,yx⟩⟩,(inverse x y).mpr yx⟩
     · rintro ⟨x,_,xy⟩
-      exact ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember ((inverse x y).mp xy))).2
+      exact ((past.carrier y).mp (by chaseₛ [past.injection.1])).2
   obtain_dep ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,_,hist₁,rows,codes,maps,last,bnd,_⟩ :=
     hist.copy_original_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data
       numbers source rank height loc quality hU hA rA rB agree.limit square image small common

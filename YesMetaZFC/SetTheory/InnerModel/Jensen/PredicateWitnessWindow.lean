@@ -59,31 +59,30 @@ variable (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
     (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ U L) (cl : Ra_closed_d H U)
 include Z oc lu og ord cl
 
-theoremₛ ja_witness_window_l (tu : M.mem t U) :
+theoremₛ ja_witness_window_l (tu) :
     ∃ D, M.mem D U ∧
       (∀ p, M.mem p D ↔ ∃ s, M.mem s U ∧ Ra_prior_d L s t ∧ Ra_report_d U H L s p) ∧
       ∃ p, M.mem p D ∧ Ra_report_d U H L t p := by
-  obtain_dep ⟨V,R,vu,ru,tv,tr,_,end'⟩ := ja_order_window_l Z oc lu og ord tu
+  obtain_dep ⟨V,R,vu,ru,tv,tr,_,end'⟩ := fillₛ ja_order_window_l via []
   obtain_dep ⟨T,cut⟩ := ra_cut_exists_l k H V
   have th := ra_cut_iff_l.mp cut
   have tu' := cl.2 V vu T cut
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_prior_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (s L t) ⟪⌜ra_prior_m⌝ₚ(L, s, t)⟫
     delta0 := deltaₛ ra_prior_delta_l .. }
-  let e : Env M 2 := ⟨Fin.cases R (fun _ => t),fun _ => V⟩
+  let e := envₛ[R, t]
   have sat s : φ.denote e s ↔ Ra_prior_d R s t := readₛ ra_prior_sat_l Z.1 ..
-  obtain_dep ⟨J,ju,seg⟩ := ja_separation_l Z oc lu vu φ e (Fin.cases ru (fun _ => tu))
+  obtain_dep ⟨J,ju,seg⟩ := ja_separation_l Z oc lu vu φ e (by rowₛ)
   have upto s : M.mem s J ↔ Ra_prior_d L s t :=
     (seg s).trans ((and_congr_right fun _ => sat s).trans (Ra_prior_d.local_l end' tv).symm)
   obtain_dep ⟨P,pu,sq⟩ := cl.1.exists_l k .prod vu vu vu
   let ψ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_window_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (d V T R) ⟪⌜ra_window_m⌝ₚ(V, T, R, d)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (ra_prior_delta_l ..) (.existsMem _ (kpair0_delta_l ..)))))) }
   let σ : Env M 3 := ⟨fun j => [V,T,R].get j,fun _ => V⟩
   have read d : ψ.denote σ d ↔ Ra_window_d V T R d := readₛ ra_window_sat_l Z.1 ..
-  obtain_dep ⟨G,gu,table⟩ := ja_separation_l Z oc lu pu ψ σ
-    (Fin.cases vu (Fin.cases tu' (Fin.cases ru (fun j => j.elim0))))
+  obtain_dep ⟨G,gu,table⟩ := ja_separation_l Z oc lu pu ψ σ (by rowₛ)
   have fiber s (sv : M.mem s V) p : Rd_fiber_d G s p ↔ Ra_report_d U H L s p := by
     apply forall_congr'
     intro q
@@ -106,7 +105,7 @@ theoremₛ ja_witness_window_l (tu : M.mem t U) :
     p,(all' p).mpr ⟨t,(upto t).mpr (.inl rfl),last⟩,(fiber t tv p).mp last⟩
   · rintro ⟨s,sj,hs⟩
     have sv := ((seg s).mp sj).1
-    exact ⟨s,end'.1 _ sv,(upto s).mp sj,(fiber s sv q).mp hs⟩
+    balance [end'.1]
   · rintro ⟨s,_,st,hs⟩
     exact ⟨s,(upto s).mpr st,(fiber s ((Ra_prior_d.local_l end' tv).mp st).1 q).mpr hs⟩
 

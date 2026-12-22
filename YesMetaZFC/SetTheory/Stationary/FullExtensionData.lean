@@ -26,8 +26,7 @@ end
 
 @[simp] theoremₛ fe_rel_closed_l (k : Bool) {d} (x y : Term d)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) : (fe_rel_m k x y).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [fe_rel_m, Formula.extensionalEq,
-    Definitional.Formula.FreeClosed, hx, hy]
+  cases k <;> closedₛ [fe_rel_m, Formula.extensionalEq, hx, hy]
 
 private theoremₛ fe_eval_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (X F z x : Term d) :
     Formula.satisfies ρ (ft_eval_m (𝒞 := kpair_convention_l) X F z x) ↔
@@ -77,7 +76,7 @@ theoremₛ fe_comparison_set_l (hZF k) (V P f g : M.Domain) : ∃ D,
   obtainₛ D, sep := ⟪a ∈ P | Fe_compare_d[k] (V, a, f, g)⟫
   exact ⟨D, sep⟩
 
-noncomputable def Fe_table_d (k : Bool) (V P J W Q T : M.Domain) : Prop :=
+noncomputable defₛ Fe_table_d (k) (V P J W Q T : M.Domain) : Prop :=
   (∀ w, M.mem w W ↔ ∃ f, M.mem f J ∧ ∃ g, M.mem g J ∧ KPair_d M w f g) ∧
   M.IsPowerSetOf Q P ∧ Fn0_d W Q T ∧ ∀ w D, Rd_entry_d w D T →
     ∀ a, M.mem a D ↔ M.mem a P ∧ ∃ f g, KPair_d M w f g ∧ Fe_compare_d k V a f g
@@ -99,7 +98,7 @@ theoremₛ fe_table_value_sat_l (hZF k) .. (ρ) (V P w D : Term d) :
   balance [fe_table_value_native_sat_l]
 
 /-- 所有有界地面代表的比较条件集收集成同一张真实函数表。 -/
-theoremₛ fe_table_exists_l (hZF k) (V P J : M.Domain) :
+theoremₛ fe_table_exists_l (hZF k V P J) :
     ∃ W Q T, Fe_table_d k V P J W Q T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   letₛ T := ⟪w ∈ (J × J as W) ↦ D ∈ (𝒫(P) as Q) |
@@ -129,7 +128,7 @@ theoremₛ fe_selected_relation_l (hZF) (A H T : M.Domain) : ∃ R,
     M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R A ∧ ∀ f g,
       Rd_entry_d f g R ↔ M.mem f A ∧ M.mem g A ∧ Fe_selected_d H T f g := by
   obtainₛ R, rel, read := ⟪f, g ∈ A | fe_selected_sat_l(H, T, f, g)⟫ using (kp_pair_l (ZF.modelsKP hZF))
-  exact ⟨R, rel, read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_FullExtensionSyntax
@@ -152,10 +151,10 @@ theoremₛ fe_fn_image_l (hM : Extensional M) (hE : Extensional E)
     Fn0_d a V f ↔ Fn0_d (e a) (e V) (e f) := by
   transferₛ via e
 
-noncomputable def Fe_allowed_d (J V H A : E.Domain) : Prop := ∀ f,
+noncomputable defₛ Fe_allowed_d (J V H A : E.Domain) : Prop := ∀ f,
   E.mem f A ↔ E.mem f J ∧ ∃ a, E.mem a H ∧ Fn0_d a V f
 
-theoremₛ fe_allowed_exists_l (hZF : E.Models ZF) (J V H : E.Domain) :
+theoremₛ fe_allowed_exists_l (hZF : E.Models ZF) (J V H) :
     ∃ A, Fe_allowed_d J V H A := by
   obtainₛ A, read := ⟪f ∈ J | ∃ y ∈ H, Fn0_d(y, V, f)⟫
   exact ⟨A, read⟩
@@ -201,7 +200,7 @@ theoremₛ fe_selected_read_l (hZF : M.Models ZF) (hE e inj full)
   · rintro ⟨a,ha,comp⟩
     obtain_dep ⟨w,code⟩ := I.total f g
     have hw := (table.1 w).mpr ⟨f,hf,g,hg,code⟩
-    obtain_dep ⟨D,_,edge⟩ := table.2.2.1.2.1 w hw
+    chaseₛ [table.2.2.1] at w as ⟨D,_,edge⟩
     exact_pack ⟨e w,e D,e a,image_kpair_l e full code,
       by balance [Iff.mp _ edge, image_entry_iff_l, KP.exists_pair, ZF.modelsKP] ,
       (generic (e a)).mpr ⟨a,ha,rfl⟩,
@@ -214,8 +213,8 @@ theoremₛ fe_allowed_rep_l (hZF hE e inj full)
     {x} (hx : E.mem x A) : ∃ r : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G,
       M.mem r.graph J ∧ Fn0_d r.condition V r.graph ∧ e r.graph = x := by
   obtain ⟨f,hf,rfl⟩ := (full J x).mp ((allowed x).mp hx).1
-  obtain_dep ⟨_,a,ha,fn⟩ := (fe_allowed_read_l hZF.1 hE e inj full generic allowed f).mp hx
-  obtainₛ X, hX := ⟪⋃a⟫
+  obtain_dep ⟨_,a,ha,fn⟩ := (fillₛ fe_allowed_read_l via [hZF.1, f]).mp hx
+  letₛ X := ⟪⋃a⟫
   have fun' := fn0_function_l (ZF.modelsKP hZF) fn
   exact ⟨⟨a,X,hX,f,fun'.1,fun'.2.1,ha⟩,hf,fn,rfl⟩
 

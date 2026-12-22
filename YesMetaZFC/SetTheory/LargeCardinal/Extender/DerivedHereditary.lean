@@ -49,13 +49,12 @@ theoremₛ eg_h_derived_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   have za := oa.transitive θ ta _ zt
   have tc := lim.1.transitive α ac _ ta
   have wa : M.MemberSubset ω α := fun i iw => oa.transitive ζ za _ (hw.subset_limitOrdinal k lz i iw)
-  have yw := ja_h_mem_l C hw lim hh wa ac ly
+  haveₛ yw := ja_h_mem_l via []
   have aW := ZF.h_ordinal_l I Z lim hh ac
   obtainₛ A',add := ⟪A ∪ {α}⟫
   have sub : M.MemberSubset A' W := fun x h => ((add x).mp h).elim (aw x) (fun e => e.symm ▸ aW)
   obtain_dep ⟨N,D,σ,H,d,b,V,tn,cn,wn,closed,emb,bij,ah,hw',np,wd,dz,move,bt,vu,ld,db,lb,lv,hv,size⟩ :=
-    ra_h_omega_level_l C hw reg hh inf pow large lz bw sub (ZF.infinite_insert_l I Z hw inf small add)
-      tc zt lu ht local'
+    (fillₛ ra_h_omega_level_l via [ZF.infinite_insert_l I Z hw inf small add])
   have tw := ZF.h_transitive_l I Z hh
   have e := spred_s1_of_emb_l I Z hw emb
   have map := e.bounded_l k tn tw
@@ -64,12 +63,12 @@ theoremₛ eg_h_derived_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
     transferₛ from wd via map.delta using [fixed,move] reading Formula.satisfies_mem_iff
   have zc := lim.1.transitive θ tc _ zt
   have wc := lim.1.transitive ζ zc _ wz
-  have cw := ra_h_closed_l C hw reg hh wc B
+  haveₛ cw := ra_h_closed_l via [B]
   obtain_dep ⟨β,_,ba⟩ := bij.2 α (ah _ ((add α).mpr (.inr rfl)))
   obtain_dep ⟨X,lt,xy,cut⟩ := e.power_preimage_l Z tn tw cn cw move bt vu ba ta old yw
   have ok : Ra_acceptable_d k D β := by
     obtain_dep ⟨_,_,_,_,sn,sw,arrow⟩ := e
-    have fin := arrow.s0_l.fin_map_l k sn sw tn tw
+    haveₛ fin := arrow.s0_l.fin_map_l via [sw]
     obtain_dep ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
     exact law.mpr acc
   have lines f (ff : Fn0_d ω ζ f) := ZFC.h_function_l C hw reg wc hh

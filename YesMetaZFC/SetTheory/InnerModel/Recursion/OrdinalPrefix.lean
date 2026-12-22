@@ -20,7 +20,7 @@ theoremₛ rc_ord_prefix_l {n} (φ : S1_binary n) (ρ : Env M n)
   let ψ := rc_value_s φ
   have sat i y : ψ.schema.denote ρ i y ↔ Rc_value_d φ ρ i y := rc_value_sat_l kp.1 ..
   have total i (iα : M.mem i α) := (earlier i iα).imp (fun y hy => (sat i y).mpr hy)
-  obtain_dep ⟨B,hB⟩ := KP.s1_collection_l kp ψ ρ α total
+  obtainₛ B from KP.s1_collection_l kp ψ ρ α total
   obtain_dep ⟨G,fn,edge⟩ := s1_function_l kp ψ ρ α B total
     (fun i _ y z hy hz => rc_value_unique_l K φ ρ single ((sat i y).mp hy) ((sat i z).mp hz)) (by
       intro i iα y hy

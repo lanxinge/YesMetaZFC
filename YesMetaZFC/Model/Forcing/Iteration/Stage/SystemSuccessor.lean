@@ -28,8 +28,8 @@ theoremₛ row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
       ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
         Row_system_supp_d I k ω F → Row_system_supp_d I k ω F' := by
   obtain_dep ⟨D, V, G, hD, hNext, hReg, hId, hLink, hSupp⟩ :=
-    row_successor_l hZF (h.stages α B R hB hR) hδ hA hT ht hP hTop
-  obtainₛ μ, hμ := ⟪succₛ(δ)⟫
+    (fillₛ row_successor_l via [h.stages α B R hB hR])
+  letₛ μ := ⟪succₛ(δ)⟫
   have links i P S (hi : Entry_d M i P F) (hiS : Entry_d M i S H) :
       Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) i P S D V := by
     have hiα : M.MemberSubset i α := by
@@ -53,7 +53,7 @@ theoremₛ row_system_cohen_l (hZF) {α δ F H e B R κ}
         (∀ i p, Entry_d M i p H' ↔ Entry_d M i p H ∨ (i = δ ∧ p = V)) ∧
         ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
           Row_system_supp_d I k ω F → Row_system_supp_d I k ω F' := by
-  have hs := h.stages α B R hB hR
+  haveₛ hs := h.stages via []
   have nz {p} (hp : M.mem p B) : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
   obtain_dep ⟨A, T, t, hNames, _⟩ := cohen_names_l hs.order hZF hκ
   obtain_dep ⟨μ, D, V, G, F', H', hμ, hSystem, hNext, hReg, hId, hF, hH, hS⟩ :=

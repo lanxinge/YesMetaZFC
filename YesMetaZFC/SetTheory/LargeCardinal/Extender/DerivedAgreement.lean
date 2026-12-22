@@ -32,11 +32,11 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A 
 include hw ob lv agree src emb dd map dz first second
 
 theoremₛ Eg_trace_d.support_l : M.MemberSubset ζ d' := by
-  have low := ja_generated_source_l Z hw ob lv agree.index
+  haveₛ low := ja_generated_source_l via [agree.index]
   obtain_dep ⟨z,zero,zw⟩ := hw.1.1
   obtain_dep ⟨n,succ,nw⟩ := hw.1.2 z zw
   obtain_dep ⟨D,E,dv,pow,de,img⟩ := low.spaces_l Z hw map dz nw
-  obtain_dep ⟨G,_,dg⟩ := emb.inject.1.2.2 D (agree.sub _ dv)
+  chaseₛ [emb.inject, (agree.sub _ dv)] at D as ⟨G,_,dg⟩
   have high := src.space_l Z hw emb dd nw pow dg
   intro i iz
   obtain_dep ⟨a,inj,zi⟩ := eg_single_support_l Z (show Num_d 0 z from zero) succ iz
@@ -51,22 +51,22 @@ theoremₛ Eg_parallel_d.member_l (cv : M.mem C V)
     M.mem x x' ↔ M.mem y y' := by
   obtain_dep ⟨m,a,f,left,ax,ay⟩ := p
   obtain_dep ⟨n,r,g,right,bx,by'⟩ := q
-  have bound := first.support_l Z hw ob lv agree src emb dd map dz second
-  have low := ja_generated_source_l Z hw ob lv agree.index
+  haveₛ bound := first.support_l via []
+  haveₛ low := ja_generated_source_l via [agree.index]
   obtain_dep ⟨u,T,tv,test⟩ := eg_check_exists_l Z hw ob lv agree.index cv left right false
   have left' : Eg_hit_d F u T ↔ M.mem x x' :=
     test.read_l Z hw ob lv agree.index cv left right src emb dd agree.sub bound first (fun _ h => h) ax bx tv
   have right' : Eg_hit_d F u T ↔ M.mem y y' :=
     test.read_l Z hw ob lv agree.index cv left right low map dz (fun _ h => h) (fun _ h => h)
       second (fun _ h => h) ay by' tv
-  exact left'.symm.trans right'
+  balance [left'.symm.trans]
 
 omit map dz first second in
 theoremₛ Eg_hull_d.named_l (ty : M.TransitiveSet Y) (sub : M.MemberSubset ζ d')
-    (hull : Eg_hull_d ω X j d ζ Y) (cv : M.mem C V) (cc : Rd_entry_d C C' j)
+    (hull : Eg_hull_d ω X j d ζ Y) (cv) (cc : Rd_entry_d C C' j)
     (yc : M.mem y C') : Eg_named_d ω V j d ζ C y := by
   obtain_dep ⟨n,nw,q,inj,rep⟩ := (hull.read y).mp (ty _ (emb.inject.1.output_mem_of_pairMember cc) _ yc)
-  obtain_dep ⟨f,fx,fun',val⟩ := rep.restrict_l Z hw src emb dd nw (inj.1.mono_target_l sub) cc yc
+  obtain_dep ⟨f,fx,fun',val⟩ := fillₛ rep.restrict_l via [inj.1.mono_target_l sub]
   obtain_dep ⟨D,dv,pow⟩ := (ja_generated_source_l Z hw ob lv agree.index).space n nw
   have cl := (ja_value_closed_l K ob lv).1
   obtain_dep ⟨B,bv,prod⟩ := ja_prod_l k cl dv cv
@@ -78,7 +78,7 @@ theoremₛ Eg_hull_d.named_l (ty : M.TransitiveSet Y) (sub : M.MemberSubset ζ d
 
 omit first second dd dz in
 /-- 常值名字只用空支撑，所以给出两个像中的同一组坐标。 -/
-theoremₛ eg_parallel_constant_l (cv : M.mem C V) (xc : M.mem x C)
+theoremₛ eg_parallel_constant_l (cv) (xc : M.mem x C)
     (xy : Rd_entry_d x y j) (xt : Rd_entry_d x t π) (ζ : M.Domain) :
     Eg_parallel_d ω V d ζ C j π y t := by
   have cl := (ja_value_closed_l K ob lv).1
@@ -88,7 +88,7 @@ theoremₛ eg_parallel_constant_l (cv : M.mem C V) (xc : M.mem x C)
   obtain_dep ⟨f,fv,pair⟩ := cl.exists_l k .pair pv pv pv
   have zx : Rd_entry_d z x f := ⟨p,tag,(pair p).mpr (.inl rfl)⟩
   have zj := emb.natural_l Z hw src.transitive zw (agree.sub _ zv)
-  have zp := map.natural_l Z hw (ja_value_trans_l K lv) zw zv
+  haveₛ zp := map.natural_l via [ja_value_trans_l K lv]
   obtain_dep ⟨g,_,fg⟩ := emb.inject.1.2.2 f (agree.sub _ fv)
   obtain_dep ⟨u,_,fu⟩ := map.inject.1.2.2 f fv
   have gy : Rd_entry_d z y g := by
@@ -103,22 +103,22 @@ theoremₛ eg_parallel_constant_l (cv : M.mem C V) (xc : M.mem x C)
   refine ⟨z,z,f,⟨zw,⟨empty ζ,fun i h => (zero i h).elim⟩,fv,D,sp,?_,?_,?_⟩,⟨g,fg,gy⟩,u,fu,ut⟩
   · intro w wf
     have eq : w = p := ((pair w).mp wf).elim id id
-    exact ⟨z,(one z).mpr rfl,x,xc,eq.symm ▸ tag⟩
+    balance [eq.symm]
   · intro s sd
-    exact ⟨x,xc,((one s).mp sd).symm ▸ zx⟩
+    balance via []
   · rintro i _ u _ v _ ⟨r,ir,rf⟩ ⟨s,is',sf⟩
     have rp : r = p := ((pair r).mp rf).elim id id
     have sp : s = p := ((pair s).mp sf).elim id id
-    exact (kpair_injective_l M (rp ▸ ir) (sp ▸ is')).2
+    chaseₛ
 
 variable (ty : M.TransitiveSet Y) (hull : Eg_hull_d ω X j d ζ Y)
 include ty hull
 
-theoremₛ Eg_parallel_d.equal_l (cv : M.mem C V) (tc : M.TransitiveSet C)
+theoremₛ Eg_parallel_d.equal_l (cv) (tc : M.TransitiveSet C)
     (hv : M.mem h V) (fn : Fn0_d d C h) (onto : ∀ y, M.mem y C → ∃ i, Rd_entry_d i y h)
     (p : Eg_parallel_d ω V d ζ C j π x y) : x = y := by
-  have low := ja_generated_source_l Z hw ob lv agree.index
-  have sub := first.support_l Z hw ob lv agree src emb dd map dz second
+  haveₛ low := ja_generated_source_l via [agree.index]
+  haveₛ sub := first.support_l via []
   obtain_dep ⟨U,_,cu⟩ := emb.inject.1.2.2 C (agree.sub _ cv)
   obtain_dep ⟨T,_,ct⟩ := map.inject.1.2.2 C cv
   have tu : M.TransitiveSet U := by
@@ -151,20 +151,20 @@ theoremₛ Eg_parallel_d.equal_l (cv : M.mem C V) (tc : M.TransitiveSet C)
   refine Z.1.eq_of_same_members u v fun r => ⟨?_,?_⟩
   · intro ru
     obtain_dep ⟨s,st,rs⟩ := cover r (tu _ uu r ru)
-    exact (same ru st rs).symm ▸ (match' rs).mp ru
+    balance [same]
   · intro rv
     have rt := tt _ vt _ rv
     obtain_dep ⟨s,_,sr⟩ := back r rt
     have su := (match' sr).mpr rv
-    exact same su rt sr ▸ su
+    balance [same]
 
 theoremₛ Eg_hull_d.agreement_l (x : M.Domain) (xv : M.mem x V) (y : M.Domain) :
     Rd_entry_d x y j ↔ Rd_entry_d x y π := by
   obtain_dep ⟨C,h,cv,tc,xc,hv,fn,onto⟩ := agree.small x xv
-  obtain_dep ⟨u,_,xu⟩ := emb.inject.1.2.2 x (agree.sub _ xv)
-  obtain_dep ⟨v,_,xv'⟩ := map.inject.1.2.2 x xv
+  chaseₛ [emb.inject, (agree.sub _ xv)] at x as ⟨u,_,xu⟩
+  chaseₛ [map.inject] at x as ⟨v,_,xv'⟩
   have p := eg_parallel_constant_l Z hw ob lv agree src emb map cv xc xu xv' ζ
-  have eq := p.equal_l Z hw ob lv agree src emb dd map dz first second ty hull cv tc hv fn onto
-  chaseₛ [emb.inject.1.1, map.inject.1.1]
+  haveₛ eq := p.equal_l via []
+  balance via [emb.inject.1.1, map.inject.1.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

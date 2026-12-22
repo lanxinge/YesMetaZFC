@@ -27,7 +27,7 @@ theoremₛ bounded_l (vd : M.mem v d) (bd : Ra_bounded_d v x) :
   have lim := (h.stages _ _ _ _ _ _ si).1.limit_l
   obtain_dep ⟨H,rank⟩ := ZF.v_exists_l I Z lim.1
   obtainₛ Q,sq := ⟪v ×ₖ v⟫
-  have vh := ZF.v_ordinal_mem_l I Z rank vd
+  haveₛ vh := ZF.v_ordinal_mem_l via []
   exact h.low_rank_l Z m si sj (.inr rfl) rank x (((ra_bounded_iff_l sq).mp bd).elim
     (v_subset_mem_l I rank vh) (v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim vh vh sq)))
 
@@ -40,10 +40,10 @@ theoremₛ gap_l (ux : M.MemberSubset U X) (ed : M.MemberSubset η d)
   have cl := ja_value_closed_l K oc lx
   have rx := src.inside R (ja_step_spec_l K src.step).2.2
   have bx := ra_index_mem_l K src.ordinal src.level rx tx cl.1
-  obtain_dep ⟨i,_,bi⟩ := (m.inject_l Z).1.2.2 b bx
-  obtain_dep ⟨Q,_,rq⟩ := (m.inject_l Z).1.2.2 R rx
+  chaseₛ [(m.inject_l Z).1, bx] at b as ⟨i,_,bi⟩
+  chaseₛ [(m.inject_l Z).1, rx] at R as ⟨Q,_,rq⟩
   obtain_dep ⟨_,_,_,_,sx,sy,map⟩ := m.graph
-  have fin := map.fin_map_l k sx sy tx m.trans
+  haveₛ fin := map.fin_map_l via [m.trans]
   obtain ⟨oi,lq⟩ := map.level_l I Z sx sy tx m.trans cl bi rq src.ordinal src.level
   rcases KP.ordinal_trichotomy_l k oi dst.ordinal with rfl | lt | gt
   · exact ⟨bi,ja_value_unique_l K lq dst.level ▸ rq⟩

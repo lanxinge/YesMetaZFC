@@ -21,7 +21,7 @@ theoremₛ il_delta_separate_l {c X R A} (src : Smem_d I c X R) (tr : M.Transiti
   have read (x : L.Domain) : φ.toUnarySchema.denote ξ x ↔ φ.toUnarySchema.denote ρ x.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     exact (smem_delta_image_l I src tr φ.delta0 (ξ.push x)).trans
-      (Formula.closed_env_l φ.code.erase φ.toUnarySchema.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
+      (Formula.closed_env_l φ.code.erase φ.toUnarySchema.code.closed (by rowₛ))
   refine ⟨B.val,B.property,fun x => ⟨?_,?_⟩⟩
   · intro h
     let y : L.Domain := ⟨x,tr B.val B.property x h⟩
@@ -43,7 +43,7 @@ theoremₛ il_delta_collect_l .. (src tr kp)
   have read (x y : L.Domain) : φ.toBinarySchema.denote ξ x y ↔ φ.toBinarySchema.denote ρ x.val y.val := by
     rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
     exact (smem_delta_image_l I src tr φ.delta0 ((ξ.push x).push y)).trans
-      (Formula.closed_env_l φ.code.erase φ.toBinarySchema.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+      (Formula.closed_env_l φ.code.erase φ.toBinarySchema.code.closed (by rowₛ))
   obtain ⟨B,collect⟩ := KP.collection_exists_d kp φ ξ a (fun x hx => by
     obtain_dep ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
     exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mpr h⟩)
@@ -62,7 +62,7 @@ theoremₛ il_rudimentary_of_kp_l (K : M.Models KP) {c X R}
   let a₀ : L.Domain := ⟨a,ha⟩
   let b₀ : L.Domain := ⟨b,hb⟩
   let c₀ : L.Domain := ⟨c,hc⟩
-  obtain_dep ⟨p,hp⟩ := rd_fun_exists_l kp k a₀ b₀ c₀
+  obtainₛ p from rd_fun_exists_l kp k a₀ b₀ c₀
   let ρ : Env L 4 := ⟨fun i => [a₀,b₀,c₀,p].get i,fun _ => p⟩
   let a' : Term 4 := .bound 0
   let b' : Term 4 := .bound 1

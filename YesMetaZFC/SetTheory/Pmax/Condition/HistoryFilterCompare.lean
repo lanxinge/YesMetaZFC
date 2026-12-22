@@ -17,8 +17,7 @@ theoremₛ co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
     {ω B G y} (h : Co_code_real_d ω B G y) : Co_code_real_d (e ω) (e B) (e G) (e y) := by
   refine ⟨?_,?_⟩
   · intro m my
-    obtain ⟨a,ay,rfl⟩ := (ef y m).mp my
-    balance [Iff.mpr, image_member_l, h.1]
+    balance [Iff.mpr, image_member_l, h.1] via [(ef y m).mp my]
   · intro i z iz
     obtain_dep ⟨i₀,z₀,edge,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iz
     let ρ : Env L 3 := ⟨fun j => [ω,y,z₀].get j,fun _ => y⟩
@@ -46,19 +45,18 @@ theoremₛ co_code_real_end_l {ω c d X Y R S j B G b g} (hw : M.IsOmega ω)
     intro a ay
     obtain ⟨a₀,aY,rfl⟩ := (smem_full_l I src trX y a).mp ay
     balance [Iff.mp, smem_member_l, src.1, src.2, read.1]
-  have ww := map.omega_l I Z hw trX trY src dst wX
-  have rr := ec_subset_omega_fixed_l Z hw trX trY src dst map wX y.property yω
+  haveₛ ww := map.omega_l via []
+  haveₛ rr := ec_subset_omega_fixed_l via [y.property]
   let ρ : Env L 4 :=
-    ⟨fun i => [⟨ω,wX⟩,⟨B,map.1.1.input_mem_of_pairMember bb⟩,⟨G,map.1.1.input_mem_of_pairMember gg⟩,y].get i,
+    ⟨fun i => [⟨ω,wX⟩,⟨B,by chaseₛ⟩,⟨G,by chaseₛ⟩,y].get i,
       fun _ => y⟩
   let η : Env N 4 :=
-    ⟨fun i => [⟨ω,map.1.1.output_mem_of_pairMember ww⟩,⟨b,map.1.1.output_mem_of_pairMember bb⟩,
-      ⟨g,map.1.1.output_mem_of_pairMember gg⟩,⟨y.val,map.1.1.output_mem_of_pairMember rr⟩].get i,
-      fun _ => ⟨y.val,map.1.1.output_mem_of_pairMember rr⟩⟩
+    ⟨fun i => [⟨ω,by chaseₛ⟩,⟨b,by chaseₛ⟩,
+      ⟨g,by chaseₛ⟩,⟨y.val,by chaseₛ⟩].get i,
+      fun _ => ⟨y.val,by chaseₛ⟩⟩
   let φ := co_code_real_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have closed : φ.FreeClosed := by balance [co_code_real_m_freeClosed, Eq.refl]
-  have move := smap_source_l I Z hw src.1 dst.1 map φ closed ρ η
-    (Fin.cases ww (Fin.cases bb (Fin.cases gg (Fin.cases rr (fun i => Fin.elim0 i)))))
+  have move := smap_source_l I Z hw src.1 dst.1 map φ closed ρ η (by rowₛ)
   let l := map.native_models_l Z hw src.1 dst.1 k
   have endRead := (co_code_real_sat_l (hE := l.1) η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
     (move.mp ((co_code_real_sat_l (hE := k.1) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr read))
@@ -135,21 +133,21 @@ theoremₛ co_history_filter_agree_l
     src.kappa_mem src.ideal_mem src.kp src.theory src.uniform wf src.limit src.bounded src.normal suc₀
   obtain_dep ⟨_,_,_,domain₁,read₁⟩ := il_succ_critical_read_l Z hw src.model s₁ src.transitive tr₁
     src.kappa_mem src.ideal_mem src.kp src.theory src.uniform wf src.limit src.bounded src.normal suc₁
-  obtain_dep ⟨η,_,kη⟩ := lmap₀.1.1.2.2 κ src.kappa_mem
+  chaseₛ [lmap₀.1, src.kappa_mem] at κ as ⟨η,_,kη⟩
   obtain_dep ⟨μ,kμ,μη⟩ := (comp₀.2 κ η).mp kη
   have κη := (Smap_d.member_l I Z hw s₀ end₀ tail₀ fix₀ μη).mp (shift₀ μ kμ)
   have entry : ∃ z, Rd_entry_d κ z F := by
     obtain_dep ⟨_,_,_,_,Y,_,_,_,_,fn,_⟩ := norm
-    obtain_dep ⟨Y',_,yy⟩ := lmap₀.1.1.2.2 Y.val Y.property
+    chaseₛ [lmap₀.1, Y.property] at Y.val as ⟨Y',_,yy⟩
     have f := (smem_fn0_l I Z.1 src.model src.transitive d Y G).mp fn
     have f' := (Smap_d.function_l Z hw src.transitive te₀ src.model end₀ lmap₀ kη yy g₀).mp f
     exact (f'.2.1 κ κη).imp fun _ h => h.2
   obtain_dep ⟨z,kz⟩ := entry
   have agree B (bX : M.mem B X) (sub : M.MemberSubset B κ) : M.mem B H₀ ↔ M.mem B H₁ := by
-    obtain_dep ⟨B₀,h₀,bb₀⟩ := m₀.1.1.2.2 B bX
-    obtain_dep ⟨B₁,h₁,bb₁⟩ := m₁.1.1.2.2 B bX
-    obtain_dep ⟨C₀,_,bC₀⟩ := tail₀.1.1.2.2 B₀ h₀
-    obtain_dep ⟨C₁,_,bC₁⟩ := tail₁.1.1.2.2 B₁ h₁
+    chaseₛ [m₀.1] at B as ⟨B₀,h₀,bb₀⟩
+    chaseₛ [m₁.1] at B as ⟨B₁,h₁,bb₁⟩
+    chaseₛ [tail₀.1] at B₀ as ⟨C₀,_,bC₀⟩
+    chaseₛ [tail₁.1] at B₁ as ⟨C₁,_,bC₁⟩
     have bc₀ := (comp₀.2 B C₀).mpr ⟨B₀,bb₀,bC₀⟩
     have bc₁ := (comp₁.2 B C₁).mpr ⟨B₁,bb₁,bC₁⟩
     obtain_dep ⟨y,read⟩ := co_ad_native_code_l Z src.kp wf e ei full sep nw hw height pow ma aκ xw norm

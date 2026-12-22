@@ -22,8 +22,8 @@ theoremₛ isSetCodedLinearOrder
   refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro value _ hSelf
     rcases (hRelation value value).mp hSelf with ⟨hl, _, h⟩ | ⟨hr, _, h⟩ | hCross
-    · exact hLeft.2.1.1 value hl h
-    · exact hRight.2.1.1 value hr h
+    · balance [hLeft.2.1.1]
+    · balance [hRight.2.1.1]
     · exact hDisjoint value hCross
   · intro left _ middle _ right _ hLM hMR
     rcases (hRelation left middle).mp hLM with ⟨hl, hm, hL⟩ | ⟨hl, hm, hR⟩ | ⟨hl, hm⟩
@@ -83,7 +83,7 @@ theoremₛ isSetCodedLinearOrder
   refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro pair hPair hSelf
     obtain_dep ⟨l, hl, r, hr, hCode⟩ := (hCarrier pair).mp hPair
-    rcases (lex_iff hCode hCode hl hr hl hr).mp hSelf with hR | ⟨_, hL⟩
+    rcases (fillₛ lex_iff via []).mp hSelf with hR | ⟨_, hL⟩
     · balance [hRight.2.1.1]
     · balance [hLeft.2.1.1]
   · intro p hp q hq s hs hPQ hQS
@@ -92,14 +92,14 @@ theoremₛ isSetCodedLinearOrder
     obtain_dep ⟨l₃, hl₃, r₃, hr₃, hc₃⟩ := (hCarrier s).mp hs
     rcases (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mp hPQ with hR₁₂ | ⟨hEq₁₂, hL₁₂⟩
     · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, _⟩
-      · chaseₛ [hRight.2.1]
+      · balance via [hRight.2.1]
       · obtain rfl := hExt.eq_of_same_members r₂ r₃ hEq₂₃
-        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₁₂
+        balance [lex_iff]
     · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, hL₂₃⟩
       · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
-        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₂₃
+        balance [lex_iff]
       · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
-        chaseₛ [hLeft.2.1]
+        balance via [hLeft.2.1]
   · intro p hp q hq
     obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
     obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq

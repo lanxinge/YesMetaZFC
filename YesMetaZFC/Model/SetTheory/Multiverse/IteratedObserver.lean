@@ -27,7 +27,7 @@ theoremₛ gh_sg_ill_l .. (hw)
   obtain_dep ⟨c,s,_⟩ := gh_family_code_l M hM
   have Z := ZFC.models_zf_l (B.models_l c)
   let K := ZF.modelsKP Z
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   have ns := gh_nonstandard_l K hω s
   let A := { x : M.native_l.Domain // M.native_l.mem x ω ∧ ¬ Std_d x }
   obtain_dep ⟨⟨a,ha⟩,na⟩ := omega_nonstd_l ns
@@ -35,9 +35,9 @@ theoremₛ gh_sg_ill_l .. (hw)
     rcases omega_cases_l K hω a.property.1 with h | ⟨b,hb,s⟩
     · exact (a.property.2 ⟨0,h⟩).elim
     · exact ⟨⟨b,hb,fun nb => a.property.2 ((std_succ_iff_l K.1 s).mpr nb)⟩,s.predecessor_mem⟩
-  obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice pred
+  obtainₛ r from Classical.axiomOfChoice pred
   let f : Nat → A := Nat.rec ⟨a,ha,na⟩ (fun _ x => r x)
-  obtain_dep ⟨n,hn⟩ := Classical.axiomOfChoice
+  obtainₛ n from Classical.axiomOfChoice
     (fun i : {x // B.model.mem x w} => gh_sg_num_std_l hw i.val i.property)
   let g (i : {x // B.model.mem x w}) : M.native_l.Domain := (f (n i)).val
   obtain_dep ⟨q,hq,e⟩ := gh_sg_fun_l hw (X := w) (Y := M.carrier) g
@@ -48,7 +48,7 @@ theoremₛ gh_sg_ill_l .. (hw)
     (show Num_d (n i'+1) j'.val from ⟨i'.val,hn i',step⟩)
   change M.native_l.mem (f (n j')).val (f (n i')).val
   rw [he]
-  exact hr (f (n i'))
+  balance [hr]
 
 theoremₛ gh_sg_observer_certificate_l {w : SG_set.{u}} (hw)
     (p : SG_set.{u})
@@ -61,7 +61,7 @@ theoremₛ gh_sg_observer_certificate_l {w : SG_set.{u}} (hw)
   obtain_dep ⟨M,rfl,Z,s,n⟩ := (hF c).mp hc
   have hM : Gh_family_d B M.code := ⟨M,rfl,Z,s,n⟩
   have e := (B.models_l Z).1
-  obtain_dep ⟨K,i,hi,_,_,b⟩ := gh_sg_encode_l hw M.native_l n
+  obtain_dep ⟨K,i,hi,_,_,b⟩ := fillₛ gh_sg_encode_l via []
   let j (a : M.native_l.Domain) : {x // B.model.mem x w} := ⟨(i a).val,b _ (i a).property⟩
   obtain_dep ⟨f,hf,_⟩ := gh_sg_inj_l hw (X := M.carrier) (Y := w) j
     (fun x y eq => hi (Subtype.ext (show (j x).val = (j y).val from congrArg Subtype.val eq)))
@@ -83,7 +83,7 @@ theoremₛ gh_sg_observer_certificate_l {w : SG_set.{u}} (hw)
       (mv_generic_read_l I Q).mpr g,(mv_ext_read_l Q e N).mpr f⟩
   · intro D hD R hR z hz p
     obtain_dep ⟨O,pos⟩ := (mv_set_order_read_l I M e ⟨D,hD⟩ ⟨R,hR⟩ ⟨z,hz⟩).mp p
-    obtain_dep ⟨G,N,k,r,_⟩ := gh_sg_forcing_l hw M hM _ _ _ O pos
+    obtain_dep ⟨G,N,k,r,_⟩ := fillₛ gh_sg_forcing_l via [O]
     exact_pack ⟨G,N.code,N.carrier,N.rel,N.spec,(hF N.code).mpr k,
       (mv_set_ext_read_l I M N e ⟨D,hD⟩ ⟨R,hR⟩ ⟨z,hz⟩ G).mpr r⟩
   · intro D hD U hU u
@@ -145,10 +145,10 @@ theoremₛ gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
   let A₀ := A.structure_m
   have AZ := gh_reduct_zfc_l A₀ ((A.models_iff_m elem (fo_theory ZFC)).mpr PZ)
   obtain_dep ⟨N,g,gi,go,gm,_⟩ := gh_sg_encode_l hw (reduct A₀) cnt
-  have NZ := gh_mem_models_l g go gm AZ
+  haveₛ NZ := gh_mem_models_l via []
   have h : Gh_family_d (gh_sg_m hw) N.code := ⟨N,rfl,gh_zfc_wf_l SG_set.mem_wf N NZ,
     by balance [gh_mem_sat_l, gh_reduct_sat_l] ,by
-      obtain_dep ⟨c,hc⟩ := cnt
+      obtainₛ c from cnt
       exact ⟨g ∘ c,go.comp hc⟩⟩
   let b (i : Fin n) : (reduct A₀).Domain := ⟨j.map .set (a i),by
     simpa only [f,dite_eq_left i.isLt] using seed i.val⟩

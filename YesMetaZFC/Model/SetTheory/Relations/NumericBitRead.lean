@@ -23,7 +23,7 @@ theoremₛ nr_edge_eq_l (ext)
     (ref ff g)
     (bits : Nr_bits_read_d A k f one (X 1) t R) (xw : M.mem x ω) (yw : M.mem y ω)
     (c : KPair_d M p x y) (read) : v = one ↔ Rd_entry_d x y R := by
-  refine (nr_bit_eq_l ext ref ff bits ((g.square_l p).mpr ⟨x,xw,y,yw,c⟩) read).trans ?_
+  refine (fillₛ nr_bit_eq_l via [(g.square_l p).mpr ⟨x,xw,y,yw,c⟩]).trans ?_
   exact ⟨fun h => ⟨p,c,h⟩,fun ⟨q,c',h⟩ => kpair_unique_l M ext c' c ▸ h⟩
 
 end YesMetaZFC.SetTheory.Internal

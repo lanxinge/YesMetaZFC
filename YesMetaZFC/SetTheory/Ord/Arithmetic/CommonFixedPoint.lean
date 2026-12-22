@@ -30,10 +30,10 @@ theoremₛ ordinalCompose_read_l {n} (f g : BinarySchema n) (ρ : Env M n) (x z 
   rfl
 
 /-- 将参数深度为 `n` 的二元 schema 提升到外加一个自由参数的深度 `n + 1`。 -/
-private noncomputable def liftParam {n} (p : BinarySchema n) : BinarySchema (n + 1) where
+private noncomputable defₛ liftParam {n} (p : BinarySchema n) : BinarySchema (n + 1) where
   code := closedₛ Formula.related p (TermVector.boundParameters n 3) (.bound 1) .newest
 
-private theorem liftParam_denote_iff {n} (p : BinarySchema n) (ρ : Env M n) (b : M.Domain) :
+private theoremₛ liftParam_denote_iff .. (p ρ) (b : M.Domain) :
     (p.liftParam).denote (ρ.push b) = p.denote ρ := by
   funext x y
   apply propext
@@ -77,7 +77,7 @@ theoremₛ normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchem
       (fun i hi => (total i (lim.1.mem hi)).imp fun _ h => h.1)
       (fun i hi a b ha hb => by
         obtain_dep ⟨_, _, eq⟩ := total i (lim.1.mem hi)
-        exact (eq a ha).trans (eq b hb).symm)
+        balance [eq])
     letₛ B := ⟪⋃C⟫ with un
     have range a : M.mem a C ↔ ∃ i, M.mem i δ ∧ ∃ t, g.denote ρ i t ∧ f.denote ρ t a :=
       (hc a).trans (exists_congr fun i => and_congr_right fun _ => read i a)
@@ -173,9 +173,9 @@ theoremₛ normal_common_fixed_limit_l (Z)
         ⟨hax.elim (fun xc => lim.1.transitive c cy x xc) (· ▸ cy),
          hac.elim (fun ac => lim.1.transitive c cy a ac) (· ▸ cy), fy, gy⟩⟩
     rcases KP.ordinal_trichotomy_l k oa ox with rfl | ax | xa
-    · exact fromAbove ox (Or.inr rfl) (Or.inr rfl)
+    · balance [fromAbove]
     · exact fromAbove ox (Or.inr rfl) (Or.inl ax)
-    · exact fromAbove oa (Or.inl xa) (Or.inr rfl)
+    · balance [fromAbove]
   have hp : M.IsOrdinalClassFunction (p.denote η) := by
     refine ⟨?_, fun x y _ d => ((read x y).mp d).1.1⟩
     intro x ox
@@ -221,7 +221,7 @@ theoremₛ normal_common_fixed_limit_l (Z)
     obtain_dep ⟨i, hi, iv⟩ := (ran v).mp vr
     obtain_dep ⟨y, yd, vy, _, fy, gy⟩ := bump i v hi iv
     exact_pack ⟨y, yd, (od.mem yd).transitive v vy x xv, fy, gy⟩
-  obtain_dep ⟨i, hi⟩ := lw.2.1
+  obtainₛ i from lw.2.1
   obtain_dep ⟨x, ix, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 (lw.1.mem hi)
   obtain_dep ⟨y, yd, _, ay, _, _⟩ := bump i x hi ix
   have lim : M.IsLimitOrdinal δ := ⟨od, ⟨y, yd⟩, fun x hx => (cofinal x hx).imp fun _ v => ⟨v.1, v.2.1⟩⟩

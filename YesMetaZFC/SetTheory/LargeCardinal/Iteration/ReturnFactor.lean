@@ -38,24 +38,24 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
     ∃ B, It_branch_d α T B ∧ M.mem a B := by
   have seq := cf.isIncreasing.1.1
   have ff : M.IsSetFunctionFromTo I F ω α := ⟨seq.2.1, seq.2.2, fun n hn => by
-    obtain_dep ⟨k, hk⟩ := (seq.2.2 n).mp hn
+    obtainₛ k from (seq.2.2 n).mp hn
     exact ⟨k, cf.value_mem hn hk, hk⟩⟩
   letₛ D := ⟪ω × α⟫ using I with hd
   let φ : BinarySchema 2 := {
-    code := closedₛ[it_branch_step_m_freeClosed (.bound 2) (.bound 3) (.bound 1) .newest rfl rfl rfl rfl]
-      it_branch_step_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => T), fun _ => a⟩
+    code := closedₛ
+      set! (y p F T) ⟪⌜it_branch_step_m⌝ₚ(F, T, p, y)⟫ }
+  let ρ := envₛ[F, T]
   have sat p y : φ.denote ρ p y ↔ It_branch_step_d F T p y := readₛ it_branch_step_read_l hZF.1 ..
   obtain_dep ⟨K, hk, ks⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) h.ordinal (by
     intro p hp
     obtain_dep ⟨n, hn, x, hx, hp⟩ := (hd p).mp hp
-    obtain_dep ⟨k, hka, hnk⟩ := ff.2.2 n hn
+    chaseₛ [ff] at n as ⟨k, hka, hnk⟩
     obtain_dep ⟨y, _, hxy, above⟩ := pruned x k hx hka
     exact ⟨y, (sat p y).mpr ⟨n, x, hp, hxy, fun k' hnk' => ff.1.2 n k' k hnk' hnk ▸ above⟩⟩) (by
     intro p y _ hy
     obtain_dep ⟨_, x, _, hxy, _⟩ := (sat p y).mp hy
-    exact (h.bound x y hxy).2)
-  obtain_dep ⟨g, hg, start, step⟩ := ZF.indexed_iteration_l I hZF hω hd (fn0_function_l (ZF.modelsKP hZF) hk) ha
+    balance [h.bound])
+  obtain_dep ⟨g, hg, start, step⟩ := fillₛ ZF.indexed_iteration_l via [fn0_function_l (ZF.modelsKP hZF) hk]
   have advance n m x y (hm : M.SuccessorOf m n) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g) :
       Rd_entry_d x y T ∧ ∀ k, Rd_entry_d n k F → k = y ∨ M.mem k y := by
     obtain_dep ⟨p, hp, hpy⟩ := step n m x y hm hx hy
@@ -63,8 +63,8 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact ⟨hxy, above⟩
   let ψ : BinarySchema 1 := {
-    code := closedₛ[rd_entry_m_freeClosed (.bound 1) .newest (.bound 2) rfl rfl rfl]
-      rd_entry_m (.bound 1) .newest (.bound 2) }
+    code := closedₛ
+      set! (y x R) ⟪⌜rd_entry_m⌝ₚ(x, y, R)⟫ }
   let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   have psat x y : ψ.denote η x y ↔ Rd_entry_d x y T := readₛ rd_entry_sat_l hZF.1 ..
   have chain n m x y (hnm : M.mem n m) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g) : Rd_entry_d x y T :=
@@ -73,27 +73,27 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
       (fun n m x y hm hx hy => (psat x y).mpr (advance n m x y hm hx hy).1) n m x y hnm hx hy)
   letₛ B := ⟪i ∈ α | ∃ n x, Rd_entry_d(n, x, g) ∧ Rd_entry_d(i, x, T)⟫ with read
   have points n x (hx : Rd_entry_d n x g) : M.mem x B :=
-    (read x).mpr ⟨hg.output_mem_of_pairMember hx, n, x, hx, h.refl x (hg.output_mem_of_pairMember hx)⟩
+    (read x).mpr ⟨by chaseₛ, n, x, hx, h.refl x (by chaseₛ)⟩
   have comparable i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
     obtain_dep ⟨_, n, x, hx, hix⟩ := (read i).mp hi
     obtain_dep ⟨_, m, y, hy, hjy⟩ := (read j).mp hj
     have cmp {i j n m x y} (hnm : M.mem n m) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g)
         (hix : Rd_entry_d i x T) (hjy : Rd_entry_d j y T) : Rd_entry_d i j T ∨ Rd_entry_d j i T :=
       h.chain i j y (h.trans i x y hix (chain n m x y hnm hx hy)) hjy
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (hg.input_mem_of_pairMember hx) m (hg.input_mem_of_pairMember hy) with eq | hnm | hmn
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (by chaseₛ) m (by chaseₛ) with eq | hnm | hmn
     · have eq := hZF.1.eq_of_same_members n m eq
       subst m
       exact h.chain i j y (hg.1.2 n x y hx hy ▸ hix) hjy
-    · exact cmp hnm hx hy hix hjy
-    · exact (cmp hmn hy hx hjy hix).symm
+    · balance [cmp]
+    · exact (fillₛ cmp via []).symm
   have cofinal i (hi : M.mem i α) : ∃ j, M.mem j B ∧ (i = j ∨ M.mem i j) := by
     letₛ D := ⟪ranₛ(F)⟫ with hd
     obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF.1 hd).2.2 i).mp hi
     obtain_dep ⟨n, hnk⟩ := (hd k).mp hk
-    have hn := ff.input_mem_of_pairMember hnk
+    chaseₛ as hn : M.mem n ω
     obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn
-    obtain_dep ⟨x, _, hx⟩ := hg.2.2 n hn
-    obtain_dep ⟨y, hyα, hy⟩ := hg.2.2 m hmω
+    chaseₛ [hg] at n as ⟨x, _, hx⟩
+    chaseₛ [hg] at m as ⟨y, hyα, hy⟩
     refine ⟨y, points m y hy, Or.inr ?_⟩
     rcases (advance n m x y hm hx hy).2 k hnk with rfl | hky
     · exact hik
@@ -128,7 +128,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_embedding_d.realizer_l {ω B Q G d Y V P} (hω : M.IsOmega ω)
-    (h : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y V P) : It_realizer_d hZF B Q G Y V P :=
+    (h : It_embedding_d I ω B Q G d Y V P) : It_realizer_d hZF B Q G Y V P :=
   ⟨h.function, h.domain, fun i f c X R hf hc mx =>
     ⟨fn0_of_function_l (ZF.modelsKP hZF) (h.elementary i f c X R hf hc mx).1.1,
       fun _ _ _ _ hx hy hr => ((h.elementary i f c X R hf hc mx).relation_l I hZF hω mx h.model hx hy).mp hr⟩,
@@ -143,21 +143,21 @@ theoremₛ It_realizer_d.restrict_l {B D Q G Y V P} (h : It_realizer_d hZF B Q G
   chaseₛ [h.domain, hp]
 
 theoremₛ It_realizer_d.map_l {ω α T Q G B L A p H R Y V P}
-    (realizer : It_realizer_d hZF B Q G Y V P) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+    (realizer : It_realizer_d hZF B Q G Y V P) (h : It_diagram_d I ω α T Q G)
     (inside : M.MemberSubset B α) (s : It_system_d B L Q G A p H R) :
     ∃ r, Fn0_d A Y r ∧ (∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ It_value_d P a y) ∧
       ∀ a b u v, Rd_entry_d a b H → Rd_entry_d a u r → Rd_entry_d b v r → u = v := by
   obtain_dep ⟨D, hq⟩ := h.family_l hZF
   have map i f (hf : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧ Fn0_d X Y f := by
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i ((realizer.domain i).mpr ⟨f, hf⟩))
-    exact_pack ⟨c, X, R, hc, mx, (realizer.maps i f c X R hf hc mx).1⟩
+    exact_pack ⟨c, X, R, hc, mx, (fillₛ realizer.maps via []).1⟩
   letₛ (point) r := ⟪a ∈ A ↦ y ∈ Y | It_value_d(P, a, y)⟫ using I with hr, rs
   case value =>
     intro a ha
     obtain_dep ⟨i, x, hi, hp, hx⟩ := (s.tags.nodes a).mp ha
-    obtain_dep ⟨f, hf⟩ := (realizer.domain i).mp hi
+    obtainₛ f from (realizer.domain i).mp hi
     obtain_dep ⟨c, X, R, hc, mx, ff⟩ := map i f hf
-    obtain_dep ⟨y, _, hxy⟩ := ff.2.1 x ((ep_at_read_l hq hc mx.1).mp hx)
+    chaseₛ [ff, ((ep_at_read_l hq hc mx.1).mp hx)] at x as ⟨y, _, hxy⟩
     refine ⟨y, (ff.bound_l hxy).2, ⟨i, x, f, hp, hf, hxy⟩, ?_⟩
     intro v hv
     obtain_dep ⟨j, y, g, hp', hg, hyv⟩ := hv
@@ -170,7 +170,7 @@ theoremₛ It_realizer_d.map_l {ω α T Q G B L A p H R Y V P}
   exact ⟨r, fn0_of_function_l (ZF.modelsKP hZF) hr, rs, compatible⟩
 
 theoremₛ it_realizer_wf_l {ω α T Q G B L A p H R q C S Y V P}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside s)
+    (h : It_diagram_d I ω α T Q G) (inside s)
     (limit : Di_limit_d A p H R q C S) (realizer) (wf : Wf_rel_d Y V) : Wf_rel_d C S := by
   obtain_dep ⟨D, hq⟩ := h.family_l hZF
   obtain_dep ⟨r, hr, rs, compatible⟩ := realizer.map_l hZF h inside s
@@ -184,24 +184,24 @@ theoremₛ it_realizer_wf_l {ω α T Q G B L A p H R q C S Y V P}
     obtain_dep ⟨j, z, f, hpa, hf, _⟩ := ((rs a u).mp hau).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hpa
     obtain_dep ⟨c, X, R₀, hc, mx⟩ := h.model_l hZF (inside k ((realizer.domain k).mpr ⟨f, hf⟩))
-    exact (realizer.maps k f c X R₀ hf hc mx).2 x y u v (read a k x f u hp hf hau)
+    exact (fillₛ realizer.maps via []).2 x y u v (read a k x f u hp hf hau)
       (read b k y f v hp' hf hbv) ((ep_rel_read_l hq hc mx.1).mp hxy)
-  exact (di_cone_wf_l hZF s.system limit hr wf compatible preserve).elim
+  exact (fillₛ di_cone_wf_l via [s.system]).elim
     fun _ hh => hh.2.2
 
 theoremₛ it_realized_branch_l {ω α T Q G B Y V P} (hω)
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (b : It_branch_d α T B) (ne : ∃ i, M.mem i B)
+    (h : It_diagram_d I ω α T Q G) (b : It_branch_d α T B) (ne : ∃ i, M.mem i B)
     (realizer wf) : It_wf_branch_d hZF ω α T Q G B := by
   obtain_dep ⟨L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ne
   exact_pack ⟨b, L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model,
-    it_realizer_wf_l hZF h b.subset s limit realizer wf⟩
+    (fillₛ it_realizer_wf_l via [b.subset])⟩
 
 /-- 共尾枝由最小后继递归构造，良基性由实际相容腿证明；两步都只用 ZF。 -/
 theoremₛ it_pruned_wf_branch_l {ω α T Q G F a Y V P} (hω h) (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α)
     (pruned : ∀ i k, M.mem i α → M.mem k α → ∃ j, M.mem j α ∧ Rd_entry_d i j T ∧ (k = j ∨ M.mem k j))
     (realizer : It_realizer_d hZF α Q G Y V P) (wf) :
     ∃ B, It_wf_branch_d hZF ω α T Q G B ∧ M.mem a B := by
-  obtain_dep ⟨B, b, haB⟩ := it_cofinal_branch_l hZF hω h.order cf ha pruned
+  obtain_dep ⟨B, b, haB⟩ := fillₛ it_cofinal_branch_l via [h.order]
   obtain_dep ⟨P', rp, _⟩ := realizer.restrict_l hZF b.subset
   exact ⟨B, it_realized_branch_l hZF hω h b ⟨a, haB⟩ rp wf, haB⟩
 
@@ -230,21 +230,21 @@ theoremₛ it_pruned_wf_branch_choice_l {ω α T Q G F Y V P} (hω h cf pruned r
 -/
 
 theoremₛ it_embedding_factor_l {ω α T Q G B L A p H R q c C V d Y W P}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
+    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (inside : M.MemberSubset B α)
     (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
     (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V)
-    (maps : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P) :
+    (maps : It_embedding_d I ω B Q G d Y W P) :
     ∃ e, Smap_d I ω c d C Y e ∧ ∀ a i x f z y, KPair_d M a i x → Rd_entry_d i f P →
       Rd_entry_d a z q → Rd_entry_d x y f → Rd_entry_d z y e := by
   obtain_dep ⟨D, hq⟩ := h.family_l hZF
   obtain_dep ⟨r, hr, rs, comm⟩ := (maps.realizer_l hZF hω).map_l hZF h inside s
   have cone i b X S (stage : Di_stage_d I A p R i b X S) : ∃ f, Smap_d I ω b d X Y f ∧
       ∀ a y, Rd_entry_d a y f ↔ M.mem a X ∧ Rd_entry_d a y r := by
-    obtain_dep ⟨a, ha⟩ := stage.1.2.1
+    obtainₛ a from stage.1.2.1
     have hi := (s.tags.projection.bound_l ((stage.2.1 a).mp ha).2).2
     obtain_dep ⟨c₀, Z, U, hc, mz⟩ := h.model_l hZF (inside i hi)
-    obtain_dep ⟨g, hg⟩ := (maps.domain i).mp hi
-    obtain_dep ⟨t, _, ht, _, ts, _⟩ := it_tag_iso_l hZF hω s.tags hq stage hc mz
+    obtainₛ g from (maps.domain i).mp hi
+    obtain_dep ⟨t, _, ht, _, ts, _⟩ := fillₛ it_tag_iso_l via [s.tags]
     obtain_dep ⟨f, hf, fs⟩ := smap_comp_l I hZF ht (maps.elementary i g c₀ Z U hg hc mz)
     refine ⟨f, hf, fun a y => ⟨?_, ?_⟩⟩
     · intro hay
@@ -253,19 +253,19 @@ theoremₛ it_embedding_factor_l {ω α T Q G B L A p H R q c C V d Y W P}
     · rintro ⟨ha, hay⟩
       obtain_dep ⟨_, j, x, u, hp, hu, hxy⟩ := (rs a y).mp hay
       chaseₛ [maps]
-  obtain_dep ⟨e, he, law, _⟩ := di_factor_elementary_l hZF hω s.system limit elementary model maps.model hr comm cone
+  obtain_dep ⟨e, he, law, _⟩ := fillₛ di_factor_elementary_l via [s.system, maps.model]
   exact ⟨e, he, fun a i x f z y hp hf hz hy => law a z y hz
     ((rs a y).mpr ⟨(limit.projection.bound_l hz).1, i, x, f, hp, hf, hy⟩)⟩
 
-noncomputable def It_return_at_d (ω z T Q G d Y π B : M.Domain) : Prop := ∃ L A p H R r c N V P σ,
+noncomputable defₛ It_return_at_d (ω z T Q G d Y π B : M.Domain) : Prop := ∃ L A p H R r c N V P σ,
   It_branch_d ω T B ∧ It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N V ∧
-    Smem_d I c N V ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N V P ∧ (∃ K, Ep_source_d I ω ω K N V) ∧
+    Smem_d I c N V ∧ It_cone_d I ω B Q G c N V P ∧ (∃ K, Ep_source_d I ω ω K N V) ∧
     Smap_d I ω c d N Y σ ∧ (∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f) ∧
     ∃ j, Rd_entry_d z j P ∧ It_comp_d j σ π ∧
     (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧ Wf_rel_d N V
 
 /-- 不指定分支的返回存在性。 -/
-noncomputable def It_return_d (ω z T Q G d Y π : M.Domain) : Prop := ∃ B, It_return_at_d hZF ω z T Q G d Y π B
+noncomputable defₛ It_return_d (ω z T Q G d Y π) : Prop := ∃ B, It_return_at_d hZF ω z T Q G d Y π B
 
 private theoremₛ it_factor_point_l {P₀ P r e i j₀ j B x v y}
     (law : ∀ a t u g z w, KPair_d M a t u → Rd_entry_d t g P → Rd_entry_d a z r → Rd_entry_d u w g → Rd_entry_d z w e)
@@ -276,11 +276,11 @@ private theoremₛ it_factor_point_l {P₀ P r e i j₀ j B x v y}
 
 /-- 任意长度的相容初等列都有实际传递极限，返回因子与每一条腿交换。 -/
 theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
-    (hω h) (b : It_branch_d α T B)
+    (hω h b)
     (hz : M.mem z B) (hc : Rd_entry_d z c₀ Q) (source : It_source_d hZF ω c₀)
     (my : Smem_d I d Y W) (maps) :
     ∃ L A p H R r c N V P' σ, It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N V ∧
-      Smem_d I c N V ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N V P' ∧ (∃ K, Ep_source_d I ω ω K N V) ∧
+      Smem_d I c N V ∧ It_cone_d I ω B Q G c N V P' ∧ (∃ K, Ep_source_d I ω ω K N V) ∧
       Smap_d I ω c d N Y σ ∧ (∀ i f, Rd_entry_d i f P' ↔ M.mem i B ∧ It_project_d r i f) ∧
       (∀ i f j, Rd_entry_d i f P → Rd_entry_d i j P' → It_comp_d j σ f) ∧
       (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
@@ -288,21 +288,21 @@ theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
   obtain_dep ⟨X₀, V₀, _, _, _, mx, _⟩ := source.objects
   have wf := (it_wf_mem_l (ZF.modelsKP hZF) my).read_l I my.1
   obtain_dep ⟨L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ⟨z, hz⟩
-  have wfC := it_realizer_wf_l hZF h b.subset s limit (maps.realizer_l hZF hω) wf
+  haveₛ wfC := it_realizer_wf_l via [b.subset, maps.realizer_l hZF hω]
   obtain_dep ⟨e, N, S, P', v, r, cone, ready, mn, nt, _, bij, hv, fr, rs, ps⟩ :=
-    it_limit_model_l hZF h b.subset s elem limit model wfC hz hc mx source
+    (fillₛ it_limit_model_l via [b.subset])
   obtain_dep ⟨N₀, S₀, K₀, mn₀, sn⟩ := ready.mem_l hZF ⟨N, S, mn, nt⟩
   obtain_dep ⟨eN, eS⟩ := smdl_unique_l I mn₀.1 mn.1
   subst N₀ S₀
   have next := di_limit_iso_l (ZF.modelsKP hZF) limit bij fr rs mn.1.2.2
     (fun _ _ _ _ hx hy => hv.relation_l I hZF hω model mn.1 hx hy)
-  obtain_dep ⟨σ, hs, law⟩ := it_embedding_factor_l hZF hω h b.subset s elem next mn.1 maps
+  obtain_dep ⟨σ, hs, law⟩ := fillₛ it_embedding_factor_l via [b.subset, mn.1]
   have wfN : Wf_rel_d N S := (it_wf_mem_l (ZF.modelsKP hZF) mn).read_l I mn.1
   refine_pack ⟨L, A, p, H, R, r, e, N, S, P', σ, s, next, mn, cone, ⟨K₀, sn⟩, hs, ps, ?_, ?_, wfN⟩
   intro i π j root hj
   obtain_dep ⟨a, X, U, ha, mdl⟩ := h.model_l hZF (b.subset i ((cone.domain i).mpr ⟨j, hj⟩))
-  have pi := maps.elementary i π a X U root ha mdl
-  have jj := cone.elementary i j a X U hj ha mdl
+  haveₛ pi := maps.elementary via []
+  haveₛ jj := cone.elementary via []
   have factor x v y := it_factor_point_l law (ps i j).mp hj root (x := x) (v := v) (y := y)
   refine ⟨pi.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · chaseₛ
@@ -310,12 +310,12 @@ theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
   exact ls
 
 theoremₛ it_embedding_return_l {ω T Q G B z c₀ d Y W P π}
-    (hω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (b : It_branch_d ω T B)
+    (hω) (h : It_diagram_d I ω ω T Q G) (b : It_branch_d ω T B)
     (hz hc source my maps) (root : Rd_entry_d z π P) :
     It_return_d hZF ω z T Q G d Y π := by
   obtain_dep ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready, hs, ps, law, ls, wfN⟩ :=
-    it_embedding_limit_l hZF hω h b hz hc source my maps
-  obtain_dep ⟨j, hj⟩ := (cone.domain z).mp hz
+    (fillₛ it_embedding_limit_l via [])
+  obtainₛ j from (cone.domain z).mp hz
   exact_pack ⟨B, L, A, p, H, R, r, c, N, V, P', σ, b, s, limit, mn, cone, ready, hs, ps, j, hj, law z π j root hj, ls, wfN⟩
 
 /-! ## 返回因子落实到同枝的指定实际极限
@@ -326,22 +326,22 @@ theoremₛ it_embedding_return_l {ω T Q G B z c₀ d Y W P π}
 
 theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
     (returned : It_return_at_d hZF ω o T Q G d Y π b)
-    (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
-    (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G c N R P) (leg : Rd_entry_d o j P) :
+    (hω : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G)
+    (cone : It_cone_d I ω b Q G c N R P) (leg : Rd_entry_d o j P) :
     ∃ σ, Smap_d I ω c d N Y σ ∧ It_comp_d j σ π := by
   obtain_dep ⟨L,A,p,H,S,q,c₀,N₀,R₀,P₀,σ₀,branch,system,limit,model,old,_,returnMap,projects,
     j₀,leg₀,square,order,_⟩ := returned
-  have elementary := system.elementary_l hZF hω diagram branch.subset order
-  obtain_dep ⟨e,map,law⟩ := it_embedding_factor_l hZF hω diagram branch.subset system elementary limit model.1 cone.toIt_embedding_d
+  haveₛ elementary := system.elementary_l via [branch.subset]
+  obtain_dep ⟨e,map,law⟩ := fillₛ it_embedding_factor_l via [branch.subset, model.1, cone.toIt_embedding_d]
   have onto : ∀ y, M.mem y N → ∃ x, M.mem x N₀ ∧ Rd_entry_d x y e := by
     intro y hy
     obtain_dep ⟨i,f,x,hf,xy⟩ := cone.cover y hy
     have hi := (cone.domain i).mpr ⟨f,hf⟩
-    obtain_dep ⟨g,hg⟩ := (old.domain i).mp hi
+    obtainₛ g from (old.domain i).mp hi
     obtain_dep ⟨a,X,W,ha,mx⟩ := diagram.model_l hZF (branch.subset i hi)
-    have left := old.elementary i g a X W hg ha mx
-    have right := cone.elementary i f a X W hf ha mx
-    obtain_dep ⟨v,hv,xv⟩ := left.1.1.2.2 x (right.1.1.input_mem_of_pairMember xy)
+    haveₛ left := old.elementary .. hg ha mx
+    haveₛ right := cone.elementary via []
+    chaseₛ [left.1] at x as ⟨v,hv,xv⟩
     exact ⟨v, hv, it_factor_point_l law (projects i g).mp hg hf xv xy⟩
   obtain_dep ⟨inv,bij,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I ⟨map.1,onto⟩
   have backMap : Smap_d I ω c c₀ N N₀ inv := smap_of_iso_l I hZF hω cone.model model.1 bij
@@ -350,8 +350,8 @@ theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
   obtain_dep ⟨σ,embed,composition⟩ := smap_comp_l I hZF backMap returnMap
   have ho := (cone.domain o).mpr ⟨j,leg⟩
   obtain_dep ⟨a,X,W,ha,mx⟩ := diagram.model_l hZF (branch.subset o ho)
-  have left := old.elementary o j₀ a X W leg₀ ha mx
-  have right := cone.elementary o j a X W leg ha mx
+  haveₛ left := old.elementary via []
+  haveₛ right := cone.elementary via []
   have point x v y := it_factor_point_l law (projects o j₀).mp leg₀ leg (x := x) (v := v) (y := y)
   have back x y : Rd_entry_d x y j₀ ↔ ∃ v, Rd_entry_d x v j ∧ Rd_entry_d v y inv := by
     constructor

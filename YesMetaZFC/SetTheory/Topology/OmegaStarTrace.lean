@@ -16,7 +16,7 @@ theoremₛ os_complement_l (K : M.Models KP) {ω P p A B} (power : M.IsPowerSetO
   constructor
   · intro bp ap
     obtain ⟨C,cp,ca,cb⟩ := p'.1.1.2.2.2 A B ap bp
-    obtain ⟨x,hx⟩ := p'.1.2.1 C cp
+    obtainₛ x from p'.1.2.1 C cp
     exact ((comp x).mp (cb x hx)).2 (ca x hx)
   · exact fun no => (FilterZF.maximal_decides_d K power p'.1 sub comp).resolve_left no
 
@@ -36,7 +36,7 @@ theoremₛ os_transport_l (Z) {ω P p f A} (power)
     (old : Os_free_d I ω p) (aw : M.MemberSubset A ω) (fn : M.IsSetInjectionFromTo I f ω A) :
     ∃ q, Os_free_d I ω q ∧ M.mem A q := by
   let kp := ZF.modelsKP Z
-  obtainₛ q, hq := ⟪A ∈ P | Os_image_filter_d(ω, f, p, A)⟫ using I
+  letₛ q := ⟪A ∈ P | Os_image_filter_d(ω, f, p, A)⟫ using I
   have read B : M.mem B q ↔ M.MemberSubset B ω ∧ Os_image_filter_d I ω f p B :=
     (hq B).trans (and_congr (power B) Iff.rfl)
   have large {B} (bw : M.MemberSubset B ω) (all : M.MemberSubset A B) : M.mem B q := by
@@ -70,7 +70,7 @@ theoremₛ os_transport_l (Z) {ω P p f A} (power)
   have prop : FilterZF.Proper_d q := by
     intro B bq
     obtain ⟨_,V,vp,v⟩ := (read B).mp bq
-    obtain ⟨x,hx⟩ := old.1.2.1 V vp
+    obtainₛ x from old.1.2.1 V vp
     balance via [(v x).mp hx]
   refine ⟨q,⟨FilterZF.maximal_of_decides_d kp filter' prop ?_,?_⟩,large aw (fun _ => id)⟩
   · intro B D bw comp
@@ -83,7 +83,7 @@ theoremₛ os_transport_l (Z) {ω P p f A} (power)
         obtain ⟨_,b,bb,xb⟩ := (v x).mp xv
         exact ((comp y).mp yd).2 (fn.1.1.2 x b y xb xy ▸ bb)
       · rintro ⟨xw,no⟩
-        obtain ⟨y,ya,xy⟩ := fn.1.2.2 x xw
+        chaseₛ [fn] at x as ⟨y,ya,xy⟩
         exact (w x).mpr ⟨xw,y,(comp y).mpr ⟨aw y ya,fun yb => no ((v x).mpr ⟨xw,y,yb,xy⟩)⟩,xy⟩
     exact (FilterZF.maximal_decides_d kp power old.1 (fun x hx => ((v x).mp hx).1) dis).imp
       (fun vp => (read B).mpr ⟨bw,V,vp,v⟩)
@@ -106,7 +106,7 @@ theoremₛ os_star_nonempty_l (h : M.Models ZF) {ω P S τ θ A} (hω : M.IsOmeg
     (space : Os_space_d I ω P S τ) (nv : Os_novak_gt_d I θ P S τ)
     (aw) (inf : ¬ Finite_d I ω A) :
     ∃ p, M.mem p S ∧ M.mem A p := by
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   obtain ⟨p,ps,_⟩ := nv e (ZF.exists_inclusionInjection h I (fun x hx => (he x hx).elim))
     (fun x hx => (he x hx).elim)
   obtain ⟨f,fn⟩ := sp_infinite_omega_l I h hω aw inf

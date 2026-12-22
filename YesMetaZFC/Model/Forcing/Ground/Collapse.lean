@@ -28,7 +28,7 @@ theoremₛ check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have hall (a : M.Domain) : ∃ y : E.Domain, ∃ t, Check_d M b a t ∧ Qval_d M B R z U t y := by
     obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF hbB a
     balance via [name_value_l (R := R) (z := z) (U := U) hn]
-  obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice hall
+  obtainₛ e from Classical.axiomOfChoice hall
   have hv a t (ht : Check_d M b a t) : Qval_d M B R z U t (e a) := by
     obtain_dep ⟨s, hs, hv⟩ := he a
     exact check_unique_l M hZF.1 (check_ind_l M hZF) b a s t hs ht ▸ hv
@@ -82,7 +82,7 @@ theoremₛ image_full_comp_l {F : SetTheory.Structure.{v}}
     obtain ⟨y, hy, rfl⟩ := (jf (e a) z).mp hz
     balance via [(ef a y).mp hy]
   · rintro ⟨x, hx, rfl⟩
-    exact (jf (e a) (j (e x))).mpr ⟨e x, (ef a (e x)).mpr ⟨x, hx, rfl⟩, rfl⟩
+    balance via []
 
 include hi in
 theoremₛ image_subset_iff_l {a b} : N.MemberSubset (e a) (e b) ↔ M.MemberSubset a b :=
@@ -116,9 +116,9 @@ theoremₛ image_entry_iff_l (hP : ∀ a b, ∃ p, Pair_d M p a b) (hN : Extensi
     exact ⟨e p, image_kpair_l e he hp, (he F (e p)).mpr ⟨p, hpF, rfl⟩⟩
   · rintro ⟨v, hv, hvF⟩
     obtain ⟨p, hpF, rfl⟩ := (he F v).mp hvF
-    obtain_dep ⟨s, hs⟩ := hP a a
-    obtain_dep ⟨t, ht⟩ := hP a b
-    obtain_dep ⟨q, hq⟩ := hP s t
+    obtainₛ s from hP a a
+    obtainₛ t from hP a b
+    obtainₛ q from hP s t
     have hq : KPair_d M q a b := ⟨s, t, (fun x => (hs x).trans ⟨fun h => h.elim id id, Or.inl⟩), ht, hq⟩
     have hqp := hi (kpair_unique_l N hN (image_kpair_l e he hq) hv)
     exact ⟨q, hq, hqp.symm ▸ hpF⟩
@@ -149,7 +149,7 @@ theoremₛ image_product_l {P X Y}
   · rintro ⟨x, hx, y, hy, hp⟩
     obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
     obtain ⟨b, hb, rfl⟩ := (he Y y).mp hy
-    obtain_dep ⟨q, hq⟩ := (kpair_interpretation_l M hEM hPM).total a b
+    obtainₛ q from (kpair_interpretation_l M hEM hPM).total a b
     exact (he P p).mpr ⟨q, (hP q).mpr ⟨a, ha, b, hb, hq⟩,
       kpair_unique_l N hEN (image_kpair_l e he hq) hp⟩
 
@@ -209,7 +209,7 @@ theoremₛ image_successor_l (hEM : Extensional M) {s a} (hs : M.SuccessorOf s a
   · rintro (hy | hy)
     · obtain ⟨c, hc, rfl⟩ := (he a y).mp hy
       exact ⟨c, (hs c).mpr (Or.inl hc), rfl⟩
-    · have hy := hEN.eq_of_same_members y (e a) hy
+    · haveₛ hy := hEN.eq_of_same_members .. hy
       exact ⟨a, hs.predecessor_mem, hy.symm⟩
 
 include hi in
@@ -317,7 +317,7 @@ open SetTheory
 universe u
 variable {M : Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
-noncomputable def Gval_d (M : Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
+noncomputable defₛ Gval_d (M : Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
     (x : M.Domain) (a : Name_quot_l M B R z U) : Prop :=
   ∃ b t, U b ∧ Check_d M b x t ∧ Qval_d M B R z U t a
 
@@ -331,15 +331,14 @@ theoremₛ Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     by
       balance [check_force_bases_l, (generic.proper b hb).1, (generic.proper c hc).1, (generic.proper p hp).1]⟩
 
-theoremₛ gval_exists_l (hZF generic) (x : M.Domain) :
+theoremₛ gval_exists_l (hZF generic x) :
     ∃ a, Gval_d M B R z U x a := by
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
+  obtainₛ b from generic.inhabited
   obtain_dep ⟨t,ht,nt,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
   balance via [name_value_l (R := R) (z := z) (U := U) nt]
 
 /-- 固定基条件的规范嵌入与基条件无关的关系完全一致。 -/
-theoremₛ gval_check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (generic : Generic_d M B R z U) {b} (hb : U b)
+theoremₛ gval_check_map_l (O hZF generic) {b} (hb : U b)
     (j : M.Domain → (extension_l M hZF B R z U).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M B R z U t (j x)) x a :
     Gval_d M B R z U x a ↔ j x = a := by
@@ -354,8 +353,8 @@ theoremₛ check_map_change_l (O hZF generic) {b c} (hb) (hc : U c)
   intro x t check
   have name := check_name_l M (check_range_l M hZF) (generic.proper c hc).1 check
   obtain_dep ⟨a,value⟩ := name_value_l (R := R) (z := z) (U := U) name
-  have eq := (gval_check_map_l O hZF generic hb j checks x a).mp ⟨c,t,hc,check,value⟩
-  exact eq.symm ▸ value
+  have eq := (fillₛ gval_check_map_l via [x, a]).mp ⟨c,t,hc,check,value⟩
+  balance [eq.symm]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -398,7 +397,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v w
 variable {N : Structure.{u}} {M : Structure.{v}} {E : Structure.{w}}
 
-noncomputable def Fn_read_d (k : N.Domain → M.Domain) (j : N.Domain → E.Domain) (F : E.Domain) (x : M.Domain) : Prop :=
+noncomputable defₛ Fn_read_d (k : N.Domain → M.Domain) (j : N.Domain → E.Domain) (F : E.Domain) (x : M.Domain) : Prop :=
   ∀ i y, Entry_d M i y x ↔ ∃ a b, k a = i ∧ k b = y ∧ Entry_d E (j a) (j b) F
 
 /-- 两个已识别的地坐标上，完整图方程直接化为同一条边的双向对应。 -/
@@ -470,14 +469,12 @@ theoremₛ Fn_read_d.range_l (hM) (hE : E.Models KP)
     (read) : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) (j B) := by
   refine ⟨fn.1,fn.2.1,fun i hi => ?_⟩
   obtain ⟨a,_,rfl⟩ := (jf D i).mp hi
-  obtain_dep ⟨y,hy,ay⟩ := fn.2.2 (j a) hi
+  chaseₛ [fn] at (j a) as ⟨y,hy,ay⟩
   obtain ⟨b,_,rfl⟩ := (jf A y).mp hy
   have edge := (read (k a) (k b)).mpr ⟨a,b,rfl,rfl,ay⟩
   balance via [fx.output_mem_of_pairMember edge, image_member_l k ki kf, image_member_l j ji jf]
 
-theoremₛ function_read_l (hM hE)
-    (k : N.Domain → M.Domain) (ki kf)
-    (j : N.Domain → E.Domain) (ji jf)
+theoremₛ function_read_l (hM hE k ki kf j ji jf)
     {D} {X x} {Y F}
     (fx : M.IsSetFunctionFromTo (kp_pair_l hM) x (k D) X)
     (fF : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) Y)
@@ -500,7 +497,7 @@ theoremₛ function_read_l (hM hE)
       obtain ⟨a,ha,rfl⟩ := (kf D i).mp (fx.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fx.1.2] ,ab'⟩
-    · chaseₛ
+    · balance via []
   refine ⟨read,?_,?_⟩
   · intro i y
     constructor
@@ -508,7 +505,7 @@ theoremₛ function_read_l (hM hE)
       obtain ⟨a,ha,rfl⟩ := (jf D i).mp (fF.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fF.1.2] ,ab⟩
-    · chaseₛ
+    · balance via []
   · intro g rg
     exact ⟨fun h => h.unique_l hM read rg fx.1.1,fun eq => eq.symm ▸ read⟩
 
@@ -609,10 +606,10 @@ include hi he hP hN
 omit hi hP hN in
 theoremₛ image_wf_reflect_l {X R} (h : Wf_rel_d (e X) (e R)) : Wf_rel_d X R := by
   intro Y hY hn
-  obtain_dep ⟨a, ha⟩ := hn
+  obtainₛ a from hn
   obtain_dep ⟨y, hy, hm⟩ := h (e Y) (fun x hx => by
     obtain ⟨b, hb, rfl⟩ := (he Y x).mp hx
-    exact (he X (e b)).mpr ⟨b, hY b hb, rfl⟩) ⟨e a, (he Y (e a)).mpr ⟨a, ha, rfl⟩⟩
+    balance via []) ⟨e a, (he Y (e a)).mpr ⟨a, ha, rfl⟩⟩
   obtain ⟨b, hb, rfl⟩ := (he Y y).mp hy
   exact ⟨b, hb, fun c hc ⟨p, hp, hpR⟩ => hm (e c) ((he Y (e c)).mpr ⟨c, hc, rfl⟩)
     ⟨e p, image_kpair_l e he hp, (he R (e p)).mpr ⟨p, hpR, rfl⟩⟩⟩
@@ -650,22 +647,22 @@ theoremₛ collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R 
     (hC : Ob_d A C) (hR : Ob_d A R) (hc : ∀ a, M.mem a C → Ob_d A a)
     (fn : Fn0_d (e C) T F) (hg : Wc_graph_d (e C) (e R) F) {x}
     (hx : ∃ a, Rd_entry_d a x F) : ∃ y, Hb_d A y ∧ e y = x := by
-  have hwN := wf_of_collapse_l hZN fn hg
+  haveₛ hwN := wf_of_collapse_l via []
   have hw := image_wf_reflect_l e he hwN
   obtain_dep ⟨S, G, hf, hG, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
-  have hGI := image_collapse_graph_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 hG
+  haveₛ hGI := image_collapse_graph_l via [KP.exists_pair (ZF.modelsKP hZF), hZN.1]
   have values a y (hay : Rd_entry_d a y G) : Ob_d A y := by
     let ρ : Env M 3 := ((⟨fun _ => C, fun _ => C⟩ : Env M 1).push R).push a
-    let φ : UnarySchema 3 := { code := closedₛ wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φ : UnarySchema 3 := { code := closedₛ set! (x a R X) ⟪⌜wc_value_m⌝ₚ(X, R, a, x)⟫ }
     have hy : Wc_value_d C R a y := ⟨G, hG, hay⟩
-    exact ob_closed_l hZF A φ ρ (Fin.cases (hc a (hf.bound_l hay).1) (Fin.cases hR (fun _ => hC)))
+    exact ob_closed_l hZF A φ ρ (by rowₛ [hc a (hf.bound_l hay).1, hR, hC])
       (fun z => by
         simp only [schema_read, φ]
         exact (wc_value_sat_l hZF.1 (ρ.push z) _ _ _ _).trans
           ⟨fun hz => wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw hz hy, fun he => he.symm ▸ hy⟩)
   obtain_dep ⟨a, hax⟩ := hx
   obtain_dep ⟨b, hb, hba⟩ := (he C a).mp (fn.bound_l hax).1
-  obtain_dep ⟨y, hy, hby⟩ := hf.2.1 b hb
+  chaseₛ [hf] at b as ⟨y, hy, hby⟩
   have hiy := (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 b y G).mp hby
   have eq := wc_value_unique_l hZN.1 (ZF.separates_l hZN) hwN ⟨e G, hGI, hba ▸ hiy⟩ ⟨F, hg, hax⟩
   exact ⟨y, ⟨S, trans, hy, fun z hz =>

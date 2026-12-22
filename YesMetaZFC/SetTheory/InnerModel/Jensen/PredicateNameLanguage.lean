@@ -27,7 +27,7 @@ theoremₛ Ra_tag_d.unique_l (k : M.Models KP) {n m} {X p x y : M.Domain}
   exact ⟨num_injective_l k hz hw,rfl⟩
 
 /-- 非空且对 rud 封闭的集合容纳每个固定的有限标号。 -/
-theoremₛ Rd_closed_d.numeral_l (k : M.Models KP) {X a} (cl : Rd_closed_d X) (az : M.mem a X) (n : Nat) :
+theoremₛ Rd_closed_d.numeral_l (k) {X a} (cl : Rd_closed_d X) (az : M.mem a X) (n : Nat) :
     ∃ z, M.mem z X ∧ Num_d n z := by
   induction n with
   | zero =>
@@ -35,16 +35,15 @@ theoremₛ Rd_closed_d.numeral_l (k : M.Models KP) {X a} (cl : Rd_closed_d X) (a
     exact ⟨z,zx,fun t h => ((diff t).mp h).2 ((diff t).mp h).1⟩
   | succ n ih =>
     obtain_dep ⟨z,zx,num⟩ := ih
-    obtainₛ y,hy := ⟪succₛ(z)⟫
+    letₛ y := ⟪succₛ(z)⟫
     exact ⟨y,rd_succ_closed_l k cl zx hy,z,num,hy⟩
 
-theoremₛ Rd_closed_d.pair_l (k : M.Models KP) {X x y} (cl : Rd_closed_d X)
+theoremₛ Rd_closed_d.pair_l (k) {X x y} (cl)
     (xx : M.mem x X) (yx : M.mem y X) : ∃ p, M.mem p X ∧ KPair_d M p x y := by
   obtain_dep ⟨p,h⟩ := (kp_pair_l k).total x y
   exact ⟨p,cl .opair x y x xx yx xx p (rd_opair_value_l k.1 h),h⟩
 
-theoremₛ Rd_closed_d.tag_l (k : M.Models KP) {X x} (cl : Rd_closed_d X)
-    (n : Nat) (hx : M.mem x X) : ∃ p, M.mem p X ∧ Ra_tag_d n X p x := by
+theoremₛ Rd_closed_d.tag_l (k) {X x} (cl n) (hx : M.mem x X) : ∃ p, M.mem p X ∧ Ra_tag_d n X p x := by
   obtain_dep ⟨z,zx,hz⟩ := cl.numeral_l k hx n
   balance via [cl.pair_l k zx hx]
 
@@ -55,7 +54,7 @@ include Z tr hs
 
 omit tr in
 /-- 可以直接插入带谓词语言的固定模板。 -/
-theoremₛ ra_idf_template_l {P : (Fin d → M.Domain) → Prop} (φ : Formula 1 d) (cl : φ.FreeClosed)
+theoremₛ ra_idf_template_l {P} (φ : Formula 1 d) (cl : φ.FreeClosed)
     (spec : ∀ ρ : Env (smdl_structure_l I (R := b.R) hs.1.2.1) d,
       Formula.satisfies ρ φ ↔ P (fun i => (ρ.bound i).val)) : b.defines P := by
   intro m G old s v ok
@@ -67,8 +66,7 @@ theoremₛ ra_idf_template_l {P : (Fin d → M.Domain) → Prop} (φ : Formula 1
     ⟨fun i => ⟨x i,((b.space f).mp fe).output_mem_of_pairMember (hx i)⟩,fun _ => ⟨u,ux⟩⟩
   exact (comp _ _ hs.1.2.1 _ b.space f fe ρ hx).trans (spec ρ)
 
-theoremₛ ra_idf_delta_l {P : (Fin d → M.Domain) → Prop} (φ : Formula 1 d)
-    (cl : φ.FreeClosed) (hd : φ.IsDelta0) (spec : ∀ ρ : Env M d, Formula.satisfies ρ φ ↔ P ρ.bound) :
+theoremₛ ra_idf_delta_l {P} (φ cl) (hd : φ.IsDelta0) (spec : ∀ ρ : Env M d, Formula.satisfies ρ φ ↔ P ρ.bound) :
     b.defines P :=
   ra_idf_template_l Z hs (pr_base_m φ) (pr_base_closed_l _ cl)
     (fun ρ => (pr_base_sat_l I (ZF.modelsKP Z) hs tr ρ φ hd).trans (spec _))
@@ -79,11 +77,11 @@ theoremₛ ra_idf_kpair_l (p i j : Fin d) :
     (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..)
     (fun ρ => kpair0_sat_l Z.1 ρ (.bound p) (.bound i) (.bound j))
 
-theoremₛ ra_idf_mem_l (i j : Fin d) :
+theoremₛ ra_idf_mem_l (i j) :
     b.defines (fun x => M.mem (x i) (x j)) :=
   ra_idf_delta_l Z tr hs (.mem (.bound i) (.bound j)) ⟨rfl,rfl⟩ (.mem ..) (fun _ => Iff.rfl)
 
-theoremₛ ra_idf_tag_l (n) (p i : Fin d) :
+theoremₛ ra_idf_tag_l (n p i) :
     b.defines (fun x => Ra_tag_d n b.X (x p) (x i)) := by
   have num : b.defines (fun x : Fin (d+1) → M.Domain => Num_d n (x 0)) :=
     ra_idf_delta_l Z tr hs (num0_m n .newest) (num0_closed_l n _ rfl)

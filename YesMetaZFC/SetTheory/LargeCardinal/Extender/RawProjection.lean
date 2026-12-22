@@ -31,7 +31,7 @@ theoremₛ ec_raw_push_l {ω c X R c' Y S j₀ κ L N F D E u v t P Q U V U' V' 
     (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E)
     (ts : ∀ s w, Rd_entry_d s w t ↔ M.mem s E ∧ Cp0_d m n κ r s w) : Push_d D E P Q U' V' t := by
   refine ⟨ft, fun A hA => ?_⟩
-  obtain_dep ⟨B, hB, pull⟩ := hP.pull_l hZF hω mx theory model hj ext d e p fp fu fv ft dv comm hQ hA
+  obtain_dep ⟨B, hB, pull⟩ := fillₛ hP.pull_l via []
   have sub : M.MemberSubset A D := by
     obtain_dep ⟨_, _, tr⟩ := (hP A).mp hA
     exact fun s hs => ((tr s).mp hs).1
@@ -95,13 +95,13 @@ theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q 
         (∀ x B, Rd_entry_d x B i₁ ↔ M.mem x Y ∧ ∃ f, M.mem f G₁ ∧ Rs_const_d E x f ∧ Rd_entry_d f B p₁) ∧
         ∀ x B C, Rd_entry_d x B i₀ → (Rd_entry_d B C j ↔ Rd_entry_d x C i₁) := by
   have trans := fs.transitive
-  have hDΓ := fk.1.input_mem_of_pairMember hDd
-  have hEΓ := fk.1.input_mem_of_pairMember hEe
+  chaseₛ as hDΓ : M.mem D Γ
+  chaseₛ as hEΓ : M.mem E Γ
   have hmΓ := trans ω fs.omega_mem m hm
   have hnΓ := trans ω fs.omega_mem n hn
   obtain_dep ⟨t, htΓ, ft, ts⟩ := sc_reindex_l hZF hω trans mg tg hmΓ hnΓ hκ
     (fs.functions m n r hm (trans n hnΓ) hr) hEΓ hr hD hE
-  obtain_dep ⟨p, hp, htp⟩ := fk.1.2.2 t htΓ
+  chaseₛ [fk] at t as ⟨p, hp, htp⟩
   have ext : Rf_ext_d I Y S := hj.extensional_l hZF hω mx.1 model (rf_ext_mem_l I hZF.1 hX mx)
   have collect := (sc_collection_iff_l I hZF hω mx.1 model
     (smem_ext_l I mx.1 mx.2 hX hZF.1) (ext.native_l I model.2.1) hj).mp collection
@@ -122,8 +122,8 @@ theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q 
     ep_pull_of_comp_l hD hE ft (model₀.map.functions f (hH.input_mem_of_pairMember hfg)) ts ((spec f g).mp hfg).2.2
   have any B C (hBC : Rd_entry_d B C j) f (hf : M.mem f B) : ∃ g, M.mem g C ∧ Ep_pull_d κ Y m n r f g := by
     have fp := model₀.map.member_l I hZF.1 hU.base (embed.1.1.input_mem_of_pairMember hBC) hf
-    obtain_dep ⟨g, hg, hfg⟩ := hH.2.2 f (model₀.map.projection.input_mem_of_pairMember fp)
-    obtain_dep ⟨C', _, gp⟩ := model₁.map.projection.2.2 g hg
+    chaseₛ [hH, (model₀.map.projection.input_mem_of_pairMember fp)] at f as ⟨g, hg, hfg⟩
+    chaseₛ [model₁.map.projection] at g as ⟨C', _, gp⟩
     have eq := embed.1.1.1.2 B C' C (lift f g B C' hfg fp gp) hBC
     exact ⟨g, eq ▸ model₁.map.representative_l I hV.base gp, pull f g hfg⟩
   obtain_dep ⟨i₀, hi₀, const₀⟩ := rc_constant_embedding_l hZF hω model ext (theory.map_l I hZF hω mx.1 model hj)
@@ -138,7 +138,7 @@ theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q 
   intro B C
   constructor
   · intro hBC
-    have hB := embed.1.1.input_mem_of_pairMember hBC
+    chaseₛ as hB : M.mem B C₀
     obtain_dep ⟨f, fp⟩ := (model₀.map.range B).mp hB
     have hf := model₀.map.representative_l I hU.base fp
     obtain_dep ⟨g, hg, fg⟩ := any B C hBC f hf
@@ -152,7 +152,7 @@ theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q 
     subst r'
     have fp := model₀.map.member_l I hZF.1 hU.base hB hf
     have gp := model₁.map.member_l I hZF.1 hV.base hC hg
-    obtain_dep ⟨g', _, hfg'⟩ := hH.2.2 f (model₀.map.projection.input_mem_of_pairMember fp)
+    chaseₛ [hH, (model₀.map.projection.input_mem_of_pairMember fp)] at f as ⟨g', _, hfg'⟩
     have eq := ep_pull_unique_l (ZF.modelsKP hZF) hr (pull f g' hfg') fg
     exact lift f g B C (eq ▸ hfg') fp gp
 

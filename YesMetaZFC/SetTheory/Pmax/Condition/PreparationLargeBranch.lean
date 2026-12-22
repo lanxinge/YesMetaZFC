@@ -7,10 +7,10 @@ open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def co_large_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 1 :=
+private noncomputable defₛ co_large_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 1 :=
   co_close_params_m n (mb_class_branch_m T R H (fun i => .bound i.castSucc) (.bound (Fin.last n)))
 
-private theoremₛ co_large_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
+private theoremₛ co_large_branch_closed_l .. (T R H) :
     (co_large_branch_m T R H).FreeClosed := co_close_params_closed_l _
       (mb_class_branch_closed_l T R H (fun i => .bound i.castSucc) (.bound (Fin.last n)) (fun _ => rfl) rfl)
 
@@ -70,7 +70,7 @@ theoremₛ co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domai
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  have kV := mh_h_kp_l CM hw lim wθ layer dst
+  haveₛ kV := mh_h_kp_l via []
   let ψ := co_large_branch_m A B C
   have close : ψ.FreeClosed := co_large_branch_closed_l A B C
   have forced := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer dst O' bQ bz size

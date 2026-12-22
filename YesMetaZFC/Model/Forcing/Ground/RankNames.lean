@@ -31,10 +31,10 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
   let ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
   have bp := (g.proper b gb).1
-  obtain_dep ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l CM hw above reg strong ground low
-  obtain_dep ⟨rL,sL⟩ := small_inaccessible_l CM hw above small μδ reg strong O g gb e ei ef ec
+  obtain_dep ⟨μ,μδ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
+  obtain_dep ⟨rL,sL⟩ := fillₛ small_inaccessible_l via []
   have wL := (image_member_l e ei ef).mpr above
-  have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+  haveₛ hwE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   let ξ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   obtainₛ K, km := ⟪t ∈ X | Name_d(B, t)⟫
   have kS : Supp_d M B K := by
@@ -50,10 +50,9 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
       ∃ s γ, M.mem s K ∧ Rk_d I s γ ∧ e s = t ∧ e γ = a := by
     obtain_dep ⟨s,γ,sg,st,ga⟩ := (image_entries_l e ef fn.1.1 t a).mp edge
     exact_pack ⟨s,γ,((rf s γ).mp sg).1,((rf s γ).mp sg).2,st,ga⟩
-  let ρ : Env E 2 := ⟨Fin.cases D (fun _ => e F),fun _ => D⟩
+  let ρ := envₛ[D, e F]
   let θ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
-      (rd_entry0_m .newest (.bound 1) (.bound 4))) }
+    code := closedₛ set! (y v z u) ⟪∃ x, ⌜rd_entry0_m⌝ₚ(x, v, z) ∧ ⌜rd_entry0_m⌝ₚ(x, y, u)⟫ }
   have tr x a : θ.denote ρ x a ↔ ∃ t, Entry_d E t x D ∧ Entry_d E t a (e F) := by
     simp only [schema_eval,θ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
     rfl
@@ -102,7 +101,7 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
         obtain_dep ⟨pc,lc⟩ := (least y c).mp hc
         exact ZE.1.eq_of_same_members a c (fun d => ⟨la c pc d,lc a pa d⟩))
       (fun y a _ ha => dom ((least y a).mp ha).1)
-    obtain_dep ⟨μ,μL,small⟩ := ZFC.inaccessible_member_small_l CE hwE wL rL sL rank xY
+    obtain_dep ⟨μ,μL,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [CE]
     obtain_dep ⟨β,βL,bound⟩ := ZF.ord_range_bound_l J ZE rL μL small hf
     obtain ⟨ν,νL,rfl⟩ := (ef δ β).mp βL
     obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
@@ -113,14 +112,14 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
       intro σ hσ p hp
       rcases (ss σ).mp hσ with old | same
       · obtain_dep ⟨s,c,pair,sk,cb⟩ := kS σ old p hp
-        exact ⟨s,c,pair,(ss s).mpr (.inl sk),cb⟩
+        balance via []
       · obtain_dep ⟨s,sk,c,ch,pair⟩ := (hT p).mp (same ▸ hp)
         exact ⟨s,c,pair,(ss s).mpr (.inl ((ls s).mp sk).1),((hH c).mp ch).symm ▸ bp⟩
     obtain_dep ⟨v,tv⟩ := name_value_l (R := R) (z := z) (U := G) ⟨S,tS,sS⟩
     obtain_dep ⟨s,_,sx⟩ := value_name_l x
     have sub : E.MemberSubset x v := by
       intro y hy
-      obtain_dep ⟨a,av,edge⟩ := bound.2.2 y hy
+      chaseₛ [bound] at y as ⟨a,av,edge⟩
       obtain_dep ⟨t,γ,tk,rγ,ty,rfl⟩ := repr ((least y a).mp ((fm y a).mp edge).2).1
       have tV := (ZF.rk_mem_l I Z rγ rV).mpr ((image_member_l e ei ef).mp av)
       obtain_dep ⟨p,pair⟩ := (I).total t b
@@ -128,7 +127,7 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
         ⟨t,b,⟨p,pair,(hT p).mpr ⟨t,(ls t).mpr ⟨tk,tV⟩,b,(hH b).mpr rfl,pair⟩⟩,gb,ty⟩
     obtain_dep ⟨q,nq,_,source,qx⟩ := normalize_name_l O Z g sS tS sx tv sub
     obtainₛ P, products := ⟪V × B⟫ using I
-    have vX := ZF.v_mem_l I Z rV ground νL
+    haveₛ vX := ZF.v_mem_l via [Z]
     have pX := ZF.v_product_mem_l I Z ground reg.isLimitOrdinal vX low products
     obtain_dep ⟨U,qu,su⟩ := nq
     have qX : M.mem q X := v_subset_mem_l I ground pX (fun p hp => by

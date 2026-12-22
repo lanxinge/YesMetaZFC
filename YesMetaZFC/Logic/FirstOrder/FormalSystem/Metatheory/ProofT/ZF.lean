@@ -80,7 +80,7 @@ noncomputable abbrev ZFClosedProofCertificate := ClosedProofCertificate zf_axiom
 open Automation.SyntaxNatCoding (formula_encode formula_encode_injective)
 
 /-- 核对结构证书的实际结论与目标 Project 闭句。 -/
-noncomputable def zf_certificate_check_l (c : ZFClosedProofCertificate)
+noncomputable defₛ zf_certificate_check_l (c : ZFClosedProofCertificate)
     (s : Project.Sentence) : Bool :=
   c.check_with_l (formula_encode pure_symbols_l) (fo_sentence s)
 
@@ -88,7 +88,7 @@ theoremₛ zf_certificate_sound_l {c}
     {s} (h : zf_certificate_check_l c s = true) : Project.Derives SetTheory.ZF s := by
   balance [ClosedProofCertificate.check_with_sound_l, formula_encode_injective]
 
-theoremₛ zf_derives_iff_certificate_l (s : Project.Sentence) :
+theoremₛ zf_derives_iff_certificate_l (s) :
     Project.Derives SetTheory.ZF s ↔
       ∃ c : ZFClosedProofCertificate, zf_certificate_check_l c s = true :=
   ⟨ClosedProofCertificate.check_with_complete_l zf_axiom_presentation_l (formula_encode pure_symbols_l),

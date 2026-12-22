@@ -48,7 +48,7 @@ theoremₛ external_map_l {A H}
   obtainₛ E, _rel, read := ⟪p, q ∈ D | Dj_ext_edge_d(κ, f, p, q)⟫ using I
   have sample := (h.stages o κ X U c R so).1.sample_l C hw cc
   have wf : Wf_rel_d D E := by
-    refine h.external_wf_l C hw zero so sj oj sample prod fam ?_
+    refine_balance [h.external_wf_l]
     intro p q pq g ξ g' η left right
     obtain_dep ⟨pd, qd, _, _, _, _, R, T, tag, tag', rt, xy, all⟩ := (read p q).mp pq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M left tag

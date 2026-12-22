@@ -18,11 +18,11 @@ set_predicate Rp_coord_d / rp_coord_m (p x y) in M using hE :=
 
 @[simp] theoremₛ rp_coord_closed_l {n} (i : Bool) (p x y : Term n)
     (hp : p.freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = []) : (rp_coord_m i p x y).FreeClosed := by
-  cases i <;> simp -implicitDefEqProofs [rp_coord_m, hp, hx, hy]
+  cases i <;> closedₛ [rp_coord_m, hp, hx, hy]
 theoremₛ rp_coord_delta_l .. (i p x y) : (rp_coord_m i p x y).IsDelta0 := by
   cases i <;> exact kpair0_delta_l ..
 
-noncomputable def Rp_proj_d (i : Bool) (p x : M.Domain) : Prop :=
+noncomputable defₛ Rp_proj_d (i) (p x : M.Domain) : Prop :=
   (∃ y, Rp_coord_d i p x y) ∨ (¬ Ri_valid_d p ∧ ∀ z, ¬ M.mem z x)
 variable (hE : Extensional M) (i : Bool) in
 set_predicate Rp_proj_bounds_d / rp_proj_m (p x) in M using hE satisfies rp_proj_read_l :=
@@ -44,10 +44,10 @@ theoremₛ rp_proj_sat_l (hE : Extensional M) .. (ρ : Env M n) (i p x) :
       · exact (kpair_union_l M h y).mpr (Or.inl rfl)
     balance via [hy]
 
-noncomputable def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
-  code := closedₛ[by simp -implicitDefEqProofs] rp_proj_m i (.bound 1) .newest
+noncomputable defₛ rp_proj_s (i) : Delta0BinarySchema 0 where
+  code := closedₛ rp_proj_m i (.bound 1) .newest
   delta0 := deltaₛ rp_proj_delta_l ..
-theoremₛ rp_proj_schema_l (hE) (ρ : Env M 0) (i) (p x : M.Domain) :
+theoremₛ rp_proj_schema_l (hE) (ρ : Env M 0) (i p x) :
     (rp_proj_s i).toBinarySchema.denote ρ p x ↔ Rp_proj_d i p x := by
   simp only [schema_read, rp_proj_s]
   balance [rp_proj_sat_l]

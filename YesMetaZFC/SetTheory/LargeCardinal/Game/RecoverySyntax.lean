@@ -34,20 +34,20 @@ theoremₛ tg_one_graph_recovery_l {ω e j k l n U D s t q₁ q₂ r δ S α a B
   have hel := ol.transitive k hl.predecessor_mem e hek
   obtain_dep ⟨A, c, H, r', f, h, π, hA, newModel, newType, ff, _, graph, orig, bij, perm⟩ := witness
   have moved i v x (vi : Rd_entry_d v i π) (hi : M.mem i l) : Rd_entry_d i x r ↔ Rd_entry_d v x r' := by
-    have hv := bij.1.1.input_mem_of_pairMember vi
+    chaseₛ as hv : M.mem v n
     have hin := on.transitive l hln.predecessor_mem i hi
     constructor
     · intro hx
       have fx := (orig i x hi).mp hx
-      exact (graph v x).mp ((perm v hv x (ff.output_mem_of_pairMember fx)).mpr ⟨i, hin, vi, fx⟩)
+      exact (graph v x).mp ((perm v hv x (by chaseₛ)).mpr ⟨i, hin, vi, fx⟩)
     · intro hx
       obtain_dep ⟨i', _, vi', fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
-      exact (orig i x hi).mpr (bij.1.1.1.2 v i' i vi' vi ▸ fx)
+      chaseₛ
   have seen i x (hi : M.mem i l) (hx : Rd_entry_d i x r) : ∃ v, M.mem v n ∧ Rd_entry_d v x r' := by
     obtain_dep ⟨v, hv, vi⟩ := bij.2 i (on.transitive l hln.predecessor_mem i hi)
     exact ⟨v, hv, (moved i v x vi hi).mp hx⟩
-  obtain_dep ⟨T, _, newRoot⟩ := newType.tuple.2.1 e (on.transitive l hln.predecessor_mem e hel)
-  obtain_dep ⟨β, _, newLast⟩ := newType.tuple.2.1 l hln.predecessor_mem
+  chaseₛ [newType.tuple, (on.transitive l hln.predecessor_mem e hel)] at e as ⟨T, _, newRoot⟩
+  chaseₛ [newType.tuple, hln.predecessor_mem] at l as ⟨β, _, newLast⟩
   obtain_dep ⟨g, _, set, node⟩ := (nodeQuery.2 c A H r' δ u T newModel (v_transitive_l I hA) newType newRoot).mp qn
   have hα := v_ordinal_l I hB
   have ne : S ≠ α := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) α
@@ -60,8 +60,7 @@ theoremₛ tg_one_graph_recovery_l {ω e j k l n U D s t q₁ q₂ r δ S α a B
       exact seen i p (ol.transitive k hl.predecessor_mem i hi) hx)
   subst T β
   obtain_dep ⟨z, hz, extension⟩ := tg_graph_extend_l (ZF.modelsKP hZF).1 (KP.exists_pair (ZF.modelsKP hZF)) hk ga node.2.2.1 sub
-  exact_pack ⟨A, c, H, r', g, z, π, hA, newModel, newType, bij, moved,
-    by balance [Iff.mp, maxQuery.2] , newRoot, newLast, set, node, hz, extension⟩
+  balance [Iff.mp, maxQuery.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -87,12 +86,12 @@ set_predicate Tg_reply_base_d / tg_reply_base0_m (ω e l n r b h) bound in M usi
 
 end
 
-noncomputable def tg_reply_base_m {d} (ω e l n r b h : Term d) : Formula 1 d :=
+noncomputable defₛ tg_reply_base_m {d} (ω e l n r b h : Term d) : Formula 1 d :=
   tg_reply_base0_m.bind (fun i => [ω, e, l, n, r, b, h].get i)
 
 theoremₛ tg_reply_base0_closed_l : tg_reply_base0_m.FreeClosed := tg_reply_base0_m_freeClosed
 
-@[simp] theoremₛ tg_reply_base_closed_l {d} (ω e l n r b h : Term d)
+@[simp] theoremₛ tg_reply_base_closed_l .. (ω e l n r b h)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
     (tg_reply_base_m ω e l n r b h).FreeClosed := by
@@ -119,7 +118,7 @@ theoremₛ tg_reply_base_l (hZF : M.Models ZF) {ω e l n} (hω : M.IsOmega ω)
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ U, pair := ⟪{ω, ω}⟫
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l J hZF hω n U
-  obtain_dep ⟨r, root⟩ := tt_root_query_l hZF hω he hen pool
+  obtain_dep ⟨r, root⟩ := fillₛ tt_root_query_l via []
   obtain_dep ⟨b, bound⟩ := tt_bound_query_l hZF hω hen hl ((pair ω).mpr (Or.inl rfl)) pool
   balance via [tt_height_query_l hZF hω hl pool]
 
@@ -166,12 +165,12 @@ set_predicate Tg_query_base_d / tg_query_base0_m (ω e l n k s t r m b h q) boun
 
 end
 
-noncomputable def tg_query_base_m {d} (ω e l n k s t r m b h q : Term d) : Formula 1 d :=
+noncomputable defₛ tg_query_base_m {d} (ω e l n k s t r m b h q : Term d) : Formula 1 d :=
   tg_query_base0_m.bind (fun i => [ω, e, l, n, k, s, t, r, m, b, h, q].get i)
 
 theoremₛ tg_query_base0_closed_l : tg_query_base0_m.FreeClosed := tg_query_base0_m_freeClosed
 
-@[simp] theoremₛ tg_query_base_closed_l {d} (ω e l n k s t r m b h q : Term d)
+@[simp] theoremₛ tg_query_base_closed_l .. (ω e l n k s t r m b h q)
     (hω : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hk : k.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) (hr : r.freeSupport = [])
     (hm : m.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hq : q.freeSupport = []) :
@@ -227,8 +226,7 @@ theoremₛ Tg_query_base_d.scope_l (hKP) {ω e l n k s t r m b h q V W}
     exact hs
     exact ht
     exact hk
-  exact ⟨by balance [root.scope_l] , by balance [max.scope_l] ,
-    by balance [bound.scope_l] , by balance [height.scope_l] , by balance [node.scope_l]⟩
+  balance [root.scope_l, max.scope_l, bound.scope_l, height.scope_l, node.scope_l]
 
 theoremₛ tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hl : M.mem l n) (hel : M.mem e l) :
@@ -255,8 +253,8 @@ theoremₛ Tg_query_base_d.rank_l (hZF) {ω e l n k s t r m b h q β Z}
     M.mem r Z ∧ M.mem m Z ∧ M.mem b Z ∧ M.mem h Z ∧ M.mem q Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨U, D, basis, pool, root, max, bound, height, node⟩ := base.1
-  obtain_dep ⟨A, hA, pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank ω s hw hs
-  obtain_dep ⟨B, hB, pair'⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank t k ht hk
+  obtain_dep ⟨A, hA, pair⟩ := fillₛ sc_v_pair_l .. limit rank ω s hw hs
+  obtain_dep ⟨B, hB, pair'⟩ := fillₛ sc_v_pair_l .. limit rank t k ht hk
   obtain_dep ⟨W, hW, aw, bw⟩ := v_joint_bound_l J rank hA hB
   have hU : M.mem U Z := v_subset_mem_l J rank hW (fun x hx => by
     rcases (basis x).mp hx with eq | eq | eq | eq
@@ -264,9 +262,9 @@ theoremₛ Tg_query_base_d.rank_l (hZF) {ω e l n k s t r m b h q β Z}
     exact eq.symm ▸ aw s ((pair s).mpr (Or.inr rfl))
     exact eq.symm ▸ bw t ((pair' t).mpr (Or.inl rfl))
     exact eq.symm ▸ bw k ((pair' k).mpr (Or.inr rfl)))
-  have hD := pool.rank_mem_l (ZF.modelsKP hZF) hω rank limit hw hn hU
+  haveₛ hD := pool.rank_mem_l via []
   have trans := v_transitive_l J rank D hD
-  exact ⟨trans r root.1, trans m max.1, trans b bound.1, trans h height.1, trans q node.1⟩
+  balance [root.1, max.1, bound.1, height.1, node.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -321,7 +319,7 @@ noncomputable def tc_recovered0_m : Formula 1 29 := tc_recovered_m
   (.bound 28) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
 
 theoremₛ tc_recovered0_closed_l : tc_recovered0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_recovered0_m]
+  closedₛ [tc_recovered0_m]
 
 section
 variable (hZF₀ : M.Models ZF)
@@ -363,6 +361,6 @@ theoremₛ tc_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     first, last, graph, set, root, qn, qm, witness⟩
   have data := witness
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, type, _⟩ := data
-  balance [tg_one_graph_recovery_l] via [base.scope_l I (ZF.modelsKP hZF) type.pool hwU hsU htU hkU]
+  balance [tg_one_graph_recovery_l] via [(fillₛ base.scope_l via [ZF.modelsKP hZF, type.pool])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

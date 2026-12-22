@@ -18,7 +18,7 @@ include s
 theoremₛ mem_iff_l {a b x y} (ax : Rd_entry_d a x j) (by' : Rd_entry_d b y j) :
     M.mem a b ↔ M.mem x y := by
   obtain_dep ⟨_, _, _, _, sx, sy, g⟩ := s.graph
-  exact g.mem_l k sx sy ax by'
+  balance [g.mem_l]
 
 theoremₛ edge_l {a b x y R S} (ax by')
     (rs : Rd_entry_d R S j) : Rd_entry_d a b R ↔ Rd_entry_d x y S := by
@@ -48,7 +48,7 @@ theoremₛ principal_delta_l (choice : Dj_choice_d κ X G) (d : φ.IsDelta0) (c 
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   have ex i : ∃ f, M.mem f G ∧ Rs_const_d κ (ρ.bound i) f :=
     ((main.2 _ _).mp (par i)).2.imp fun _ h => ⟨h.1, h.2.1⟩
-  obtain_dep ⟨f, hf⟩ := Classical.axiomOfChoice ex
+  obtainₛ f from Classical.axiomOfChoice ex
   obtain_dep ⟨ξ,xd⟩ := s.ne
   have hit := s.los_l Z choice d c ξ xd f (fun i => (hf i).1) η
     (fun i => s.const_at_l Z main xd (hf i).1 (hf i).2 (par i))

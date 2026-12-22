@@ -32,7 +32,7 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
   obtainₛ Q₀, mem := ⟪D ∪ {b}⟫
   have inf : M.IsInfiniteCardinal I ω κ :=
     ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive ω card.2)⟩
-  have sz := ZF.infinite_insert_l I Z hw inf size mem
+  haveₛ sz := ZF.infinite_insert_l via [Z]
   have sub {x} (hx : M.mem x Q₀) : M.mem x Q :=
     ((mem x).mp hx).elim (fun h => (dense.1 x h).1) (fun e => e.symm ▸ (g.proper b hb).1)
   have nz {x X} (hx : M.mem x X) : x ≠ X := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) X (e ▸ hx)
@@ -47,8 +47,8 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
   have top₀ x (hx : M.mem x Q₀) := (read x b).mpr ⟨hx,b₀,top x (sub hx)⟩
   have map : Dmap_d Q₀ T₀ Q₀ Q T Q F := by
     refine dmap_of_order_l O (fun x hx _ => ⟨x,(id x x).mpr ⟨hx,rfl⟩⟩) ?_ ?_ ?_ ?_
-    · chaseₛ
-    · exact fun x y v xy xv => ((id x y).mp xy).2.trans ((id x v).mp xv).2.symm
+    · balance via []
+    · balance via []
     · intro x y u v xu yv
       obtain_dep ⟨hx,e⟩ := (id x u).mp xu
       obtain_dep ⟨hy,e'⟩ := (id y v).mp yv
@@ -56,7 +56,7 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
       exact ⟨fun h => (read x y).mpr ⟨hx,hy,h⟩,fun h => ((read x y).mp h).2.2⟩
     · intro x hx hne
       obtain_dep ⟨y,yx,hy⟩ := dense.2 x hx hne
-      exact ⟨y,y,(id y y).mpr ⟨(mem y).mpr (Or.inl hy),rfl⟩,yx.2.2⟩
+      balance [yx.2.2]
   let G := Pull_generic_d M F S
   have gb : G b := ⟨b,(id b b).mpr ⟨b₀,rfl⟩,hb⟩
   have g₀ : Generic_d M Q₀ T₀ Q₀ G :=
@@ -115,16 +115,16 @@ theoremₛ Cr_task_domain_d.image_mem_of_base_l {ω B T} {B' T'}
   have eql := ZN.1.eq_of_same_members (e L) L' fun x =>
     ((image_product_l e ei ef labels) x).trans (labels' x).symm
   subst L'
-  have fs := image_fseq_l Z ZN e ei ef hw hw' seq
+  haveₛ fs := image_fseq_l via []
   constructor
   · intro h
     obtain_dep ⟨u,hu,s,hs,pair⟩ := (task' _).mp h
     obtain_dep ⟨u₀,s₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZN.1 e ei ef pair
     obtain_dep ⟨n,hn,f⟩ := (seq' (e s₀)).mp hs
     have ff : N.IsSetFunctionFromTo J (e s₀) n (e B) := ⟨f.1,f.2.1,fun i hi => by
-      obtain_dep ⟨y,hr,iy⟩ := f.2.2 i hi
+      chaseₛ [f] at i as ⟨y,hr,iy⟩
       obtain_dep ⟨_,y₀,_,_,rfl⟩ := image_entry_pull_l (ZF.modelsKP Z) ZN.1 e ei ef iy
-      exact ⟨e y₀,em.mpr ((real y₀).mp hr),iy⟩⟩
+      balance [em.mpr]⟩
     have sQ := (fs _).mpr ⟨n,hn,ff⟩
     exact (task a).mpr ⟨u₀,em.mp hu,s₀,em.mp sQ,pair₀⟩
   · intro h
@@ -132,7 +132,7 @@ theoremₛ Cr_task_domain_d.image_mem_of_base_l {ω B T} {B' T'}
     obtain_dep ⟨n,hn,f⟩ := (fs (e s)).mp (em.mpr hs)
     have reals : N.MemberSubset (e B) B' := fun x hx => by
       obtain ⟨y,hy,rfl⟩ := (ef B x).mp hx
-      exact (real y).mpr hy
+      balance [real]
     exact (task' _).mpr ⟨e u,em.mpr hu,e s,(seq' _).mpr ⟨n,hn,f.mono_target_l J reals⟩,
       image_kpair_l e ef pair⟩
 
@@ -143,7 +143,7 @@ theoremₛ Cr_task_domain_d.image_mem_iff_l ..
     N.mem (e a) T' ↔ M.mem a T := by
   refine_balance [t.image_mem_of_base_l, b.1, b'.1]
   intro y
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => y),fun _ => ω⟩
+  let ρ := envₛ[ω, y]
   exact (b'.2 (e y)).trans ⟨fun fn => (b.2 y).mpr (fn0_function_l (ZF.modelsKP Z)
     ((fn0_sat_l Z.1 ρ (.bound 0) (.bound 0) (.bound 1)).mp
       ((delta0_image_l e ei ef (fn0_delta_l ..) ρ).mpr
@@ -173,7 +173,7 @@ theoremₛ Cr_sharp_decision_d.compare_l {N : Structure.{v}} (ZM : M.Models ZF) 
     exact ⟨(point x).mp hx,(ef J _).mpr ⟨x,((cr_decision_top_l ZM d).mp hx).1,rfl⟩⟩
   · rintro ⟨hr,hJ⟩
     obtain ⟨x,_,rfl⟩ := (ef J r).mp hJ
-    exact (ef D _).mpr ⟨x,(point x).mpr hr,rfl⟩
+    balance via []
 
 variable (zC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l zC
@@ -208,9 +208,9 @@ theoremₛ cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C}
   obtain_dep ⟨j,jc,ifull,ii⟩ := check_map_l O Z g hb
   have eq : j = i := funext fun a => (gval_check_map_l O Z g hb j jc a (i a)).mp (ig a)
   subst j
-  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
+  haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have fa' : E.IsSetFunctionFromTo L (i η) (i ω) (i W) := image_function_l i ii ifull fa
-  have p' := p.ground_image_l Z ZE i ii ifull hw hw' fa
+  haveₛ p' := p.ground_image_l via []
   obtain_dep ⟨B',b'⟩ := baire_exists_l L ZE hw'
   obtain_dep ⟨D,Q₀,U,codes,params,labels,all⟩ := tasks
   have codes' := image_scode_l Z ZE i ii ifull hw hw' codes

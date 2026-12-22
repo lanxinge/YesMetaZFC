@@ -7,7 +7,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 noncomputable def onNaturals (graph : ProofT.Delta0ProofGraph) (body : SetOpenFormula [.set]) : SetSentence :=
-  ((((.fvar .here : SetOpenTerm [.set]) ∈ₘ ωₘ) ∧ₘ body) ⟶ₘ
-    ObjectNumeralReflection.atNumber graph body (.fvar .here)).forallFreeTop SetSort.set
+  ((((vₘ[.here] : SetOpenTerm [.set]) ∈ₘ ωₘ) ∧ₘ body) ⟶ₘ
+    ObjectNumeralReflection.atNumber graph body vₘ[.here]).forallFreeTop SetSort.set
 
 end YesMetaZFC.Automation.ObjectPositiveReflection

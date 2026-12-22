@@ -28,7 +28,7 @@ theoremₛ Eg_piece_d.local_l (lim : M.IsLimitOrdinal χ) (lu : InnerModel.Ja_va
     (ht : Ra_height_d χ U) (piece : Eg_piece_d ω χ F V R) (yu : M.mem Y U) :
     ∃ δ, M.mem δ χ ∧ ∀ γ, M.mem γ χ → M.MemberSubset δ γ →
       ∀ P, Eg_piece_d ω γ F V P → ∀ p, M.mem p Y → (M.mem p R ↔ M.mem p P) := by
-  obtain_dep ⟨δ,W,dc,_,⟨_,_,lw,height⟩,yw,_⟩ := ja_layer_pair_l Z lim lu ht yu yu
+  obtain_dep ⟨δ,W,dc,_,⟨_,_,lw,height⟩,yw,_⟩ := fillₛ ja_layer_pair_l via []
   have tr := ja_value_trans_l K lw
   refine ⟨δ,dc,?_⟩
   intro γ gc dg P small p py
@@ -49,17 +49,17 @@ theoremₛ Eg_piece_d.local_l (lim : M.IsLimitOrdinal χ) (lu : InnerModel.Ja_va
       ⟨fn.1.mono_target_l I (lim.1.transitive _ gc),fn.2⟩,x,xv,tag,hit⟩
 
 theoremₛ Eg_piece_d.club_or_absent_l (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal χ) (lu : InnerModel.Ja_value_d A χ U) (ht : Ra_height_d χ U)
+    (lim lu ht)
     (kc : M.mem κ χ) (num : Ra_local_size_d κ χ U)
-    (s : Ra_power_cut_d A χ U κ β X) (piece : Eg_piece_d ω χ F V R)
+    (s : Ra_power_cut_d A χ U κ β X) (piece)
     (hs : Spred_d I c U R S) (drop : Rth_drop_d k ω c U χ κ n D ρ) :
     (∃ J, Ra_approach_d k κ χ U J) ∨
       (Num_d 0 n ∧ ∃ δ, M.mem δ χ ∧ ∀ γ, M.mem γ χ → M.MemberSubset δ γ →
         ∀ P, Eg_piece_d ω γ F V P → ¬ M.mem P X) := by
-  rcases drop.club_or_cut_l Z hw hs lim lu ht kc num with club | ⟨zero,Y,yu,Q,cut,out⟩
+  rcases (fillₛ drop.club_or_cut_l via []) with club | ⟨zero,Y,yu,Q,cut,out⟩
   · exact .inl club
   obtain_dep ⟨δ,dc,agree⟩ := piece.local_l Z lim lu ht yu
-  obtain_dep ⟨T,f,_,tr,yt,fu,fn⟩ := ja_container_l Z hw lim lu ht kc num yu
+  obtain_dep ⟨T,f,_,tr,yt,fu,fn⟩ := fillₛ ja_container_l via []
   have ux := ja_value_mono_l K s.above lu s.level
   have cl := (ja_value_closed_l K s.ordinal s.level).1
   refine .inr ⟨zero,δ,dc,?_⟩

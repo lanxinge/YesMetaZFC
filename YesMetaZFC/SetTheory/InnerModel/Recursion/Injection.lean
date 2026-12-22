@@ -20,8 +20,7 @@ theoremₛ co_inj0_iff_l (K : M.Models KP) {X W f} :
   constructor
   · intro h
     have fn := fn0_function_l K h.1
-    exact ⟨fn,fun a b n an bn => h.2 a (fn.input_mem_of_pairMember an) b (fn.input_mem_of_pairMember bn)
-      n (fn.output_mem_of_pairMember an) an bn⟩
+    balance [h.2]
   · intro h
     exact ⟨fn0_of_function_l K h.1,fun a _ b _ n _ => h.2 a b n⟩
 

@@ -30,14 +30,13 @@ theoremₛ ja_cardinal_of_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     refine ⟨c,⟨co,ox.mem cx,?_⟩,.inr num⟩
     rintro i ic ⟨g,gx,gi⟩
     obtain_dep ⟨f,fx,fi⟩ := num
-    obtain_dep ⟨h,hx,hi⟩ := ja_comp_inj_l Z oa lx xx co (tx _ co _ ic) fx gx
-      ((co_inj0_iff_l k).mp fi) ((co_inj0_iff_l k).mp gi)
+    obtain_dep ⟨h,hx,hi⟩ := fillₛ ja_comp_inj_l via [tx _ co _ ic, (co_inj0_iff_l k).mp fi, (co_inj0_iff_l k).mp gi]
     exact min i ((read i).mpr ⟨ox.transitive c cx _ ic,h,hx,(co_inj0_iff_l k).mpr hi⟩) ic
   · exact ⟨ξ,⟨xx,ox,fun i h p => ne ⟨i,(read i).mpr ⟨h,p⟩⟩⟩,.inl rfl⟩
 
 include Z in
 /-- ξ 以内出现的任一真基数都不超过 ξ 的内部基数。 -/
-theoremₛ Ra_card_d.below_number_l (lev : Ra_level_d A X) (ox : M.IsOrdinal ξ)
+theoremₛ Ra_card_d.below_number_l (lev : Ra_level_d A X) (ox)
     (cc : Ra_card_d c X) (num : ξ = c ∨ Ra_number_d c X ξ)
     (gx : M.mem γ ξ) (card : Ra_card_d γ X) : γ = c ∨ M.mem γ c := by
   rcases num with rfl | ⟨f,fx,inj⟩
@@ -59,8 +58,8 @@ structure Ra_card_bound_d (X x T ξ c : M.Domain) : Prop where
   number : ξ = c ∨ Ra_number_d c X ξ
 
 include Z in
-theoremₛ Ra_card_bound_d.bound_l (lev : Ra_level_d A X)
-    (h : Ra_card_bound_d X x T ξ c) (gx : M.mem γ x) (card : Ra_card_d γ X) :
+theoremₛ Ra_card_bound_d.bound_l (lev)
+    (h : Ra_card_bound_d X x T ξ c) (gx : M.mem γ x) (card) :
     γ = c ∨ M.mem γ c :=
   Ra_card_d.below_number_l Z lev h.ordinal h.card h.number
     ((h.height γ).mpr ⟨h.transitive _ h.contains _ gx,card.2.1⟩) card

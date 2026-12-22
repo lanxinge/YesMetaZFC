@@ -48,7 +48,7 @@ theoremₛ Rdg_values_d.read_l (k : M.Models KP) (tab : Rdg_values_d d S T h D f
   obtain ⟨tr,fh,ff,has,read⟩ := tab
   obtain ⟨id',rt⟩ := fh.bound_l ir
   obtain_dep ⟨p,pd,tag⟩ := has i id' a as'
-  obtain_dep ⟨z,zt,pz⟩ := ff.2.1 p pd
+  chaseₛ [ff] at p as ⟨z,zt,pz⟩
   obtain_dep ⟨_,_,_,_,v,_,key,iv,az⟩ := read p pd z zt pz y
     (rd_entry_transitive_l tr rt ay).2 ⟨i,id',a,as',r,rt,tag,ir,ay⟩
   chaseₛ
@@ -64,12 +64,11 @@ theoremₛ ja_values_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     ∃ T f, M.mem T X ∧ M.mem f X ∧ Fn0_d D X f ∧ Rdg_values_d d S T h D f := by
   obtain_dep ⟨T,tx,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ rdg_select_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (p y d S T h) ⟪⌜rdg_select_m⌝ₚ(d, S, T, h, y, p)⟫
     delta0 := deltaₛ rdg_select_delta_l .. }
   let η : Env M 4 := ⟨fun i => [d,S,T,h].get i,fun _ => X⟩
   have sat y p : φ.denote η y p ↔ Rdg_select_d d S T h y p := readₛ rdg_select_sat_l Z.1 ..
-  obtain_dep ⟨f,fx,ff,read⟩ := ja_uniform_l Z oa lx bx tx φ η
-    (Fin.cases dx (Fin.cases sx (Fin.cases tx (Fin.cases hx (fun i => i.elim0))))) (by
+  obtain_dep ⟨f,fx,ff,read⟩ := ja_uniform_l Z oa lx bx tx φ η (by rowₛ) (by
       intro p _
       by_cases has : ∃ y, M.mem y T ∧ Rdg_at_d d S T h p y
       · obtain_dep ⟨y,yt,yes⟩ := has

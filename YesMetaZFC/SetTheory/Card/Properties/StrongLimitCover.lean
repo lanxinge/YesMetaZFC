@@ -29,8 +29,8 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
   have total : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro f ⟨i,ff⟩
     obtain_dep ⟨U,u⟩ := ZF.v_step_exists_l I Z ff.2.1 ff.2.2
-    obtainₛ D, hD := ⟪P ∪ U⟫
-    obtain_dep ⟨d,hd⟩ := ZF.exists_hartogsNumber Z I D
+    letₛ D := ⟪P ∪ U⟫
+    obtainₛ d from ZF.exists_hartogsNumber Z I D
     refine ⟨d,(sat f d).mpr ⟨U,D,u,hD,hd⟩,?_⟩
     intro e he
     obtain_dep ⟨U',D',u',hD',h⟩ := (sat f e).mp he
@@ -41,7 +41,7 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
     exact Z.1.eq_of_same_members e d fun x =>
       ⟨fun hx => (hd.2 x (h.1.mem hx)).mpr ((h.2 x (h.1.mem hx)).mp hx),
         fun hx => (h.2 x (hd.1.mem hx)).mpr ((hd.2 x (hd.1.mem hx)).mp hx)⟩
-  obtain_dep ⟨f,hf⟩ := ZF.recursiveSequence_exists Z I ρ φ total reg.isCardinal.1
+  obtainₛ f from ZF.recursiveSequence_exists Z I ρ φ total reg.isCardinal.1
   have at_stage {i d} (hi : M.mem i σ) (id : M.PairMember I i d f) := hf.2 i hi d id
   have value_card {i d} (hi : M.mem i σ) (id : M.PairMember I i d f) : M.IsCardinal I d := by
     obtain_dep ⟨g,_,h⟩ := hf.recursionValue_of_pairMember hi id
@@ -68,12 +68,12 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
   obtainₛ θ, un := ⟪⋃R⟫
   have cθ := Structure.IsUnionOf.isCardinal_of_members Z I un fun d dr => by
     obtain_dep ⟨i,id⟩ := (r d).mp dr
-    exact value_card ((hf.1.2.2 i).mpr ⟨d,id⟩) id
+    balance [hf.1.2.2]
   have within i (hi : M.mem i σ) d (id : M.PairMember I i d f) : M.mem d θ := by
     obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
     obtain_dep ⟨e,je⟩ := (hf.1.2.2 j).mp hj
     exact (un d).mpr ⟨e,(r e).mpr ⟨j,je⟩,by balance [inc.2]⟩
-  obtain_dep ⟨i,hi⟩ := reg.isLimitOrdinal.2.1
+  obtainₛ i from reg.isLimitOrdinal.2.1
   obtain_dep ⟨d,id⟩ := (hf.1.2.2 i).mp hi
   obtain_dep ⟨g,_,step⟩ := at_stage hi id
   obtain_dep ⟨U,D,_,hD,hd⟩ := (sat g d).mp step
@@ -84,7 +84,7 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
   have lim : M.IsLimitOrdinal θ := ⟨cθ.1,⟨a,aθ⟩,fun x hx => by
     obtain_dep ⟨b,br,xb⟩ := (un x).mp hx
     obtain_dep ⟨j,jb⟩ := (r b).mp br
-    exact ⟨b,within j ((hf.1.2.2 j).mpr ⟨b,jb⟩) b jb,xb⟩⟩
+    balance [hf.1.2.2]⟩
   have cofinal : M.IsCofinalOrdinalSequence I f σ θ := ⟨lim,inc,⟨cθ.1,vals,R,r,un⟩,within⟩
   refine ⟨θ,aθ,⟨cθ,?_⟩,⟨reg.isCardinal,⟨f,cofinal⟩,?_⟩⟩
   · intro a' a'θ P' p'
@@ -94,13 +94,13 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
     obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
     obtain_dep ⟨c,jc⟩ := (hf.1.2.2 j).mp hj
     obtainₛ P₀, p := ⟪𝒫(b)⟫
-    obtain ⟨ν,hν⟩ := cardinal_rep_l I CM P'
+    obtainₛ ν from cardinal_rep_l I CM P'
     obtainₛ l, ll := ⟪a' ↪ b⟫ using I via ((vals.2 i hi b ib).transitive a' ab)
     obtain_dep ⟨k,kk⟩ := ZF.power_injection_l I Z p' p ll
     obtain_dep ⟨e,ee⟩ := hν.2
     have νθ := cθ.1.transitive c (within j hj c jc) ν
       (growth hj ij ib jc p ν hν.1.1 (ZF.exists_compositionInjection Z I ee.1 kk))
-    obtainₛ e', ee' := ⟪invₛ(e)⟫ via ee
+    obtainₛ e', ee' := ⟪invₛ(e)⟫
     obtainₛ t, tt := ⟪ν ↪ θ⟫ using I via (cθ.1.transitive ν νθ)
     exact ⟨ZF.exists_compositionInjection Z I ee'.1 tt,fun eq => cθ.2 ν νθ (hν.2.trans Z I eq)⟩
   · rintro τ ⟨h,hh⟩
@@ -119,8 +119,8 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
       obtain_dep ⟨T,t,unt⟩ := hh.isLimit.2.2
       obtain_dep ⟨y,yt,cy⟩ := (unt c).mp (within b hb c bc)
       obtain_dep ⟨i,iy⟩ := (t y).mp yt
-      obtain_dep ⟨j,hj,yj⟩ := kk.2.2 y (hh.isSetFunctionFromTo.output_mem_of_pairMember iy)
-      have ij := (comp i j).mpr ⟨hh.isSetFunctionFromTo.input_mem_of_pairMember iy,y,iy,yj⟩
+      chaseₛ [kk, (hh.isSetFunctionFromTo.output_mem_of_pairMember iy)] at y as ⟨j,hj,yj⟩
+      have ij := (comp i j).mpr ⟨by chaseₛ [hh.isSetFunctionFromTo] ,y,iy,yj⟩
       obtain_dep ⟨e,je,ye⟩ := ((ind y j).mp yj).2.2.1
       have ce := (vals.2 j hj e je).transitive y ye c cy
       rcases bounds j ((s j).mpr ⟨i,ij⟩) with rfl | jb

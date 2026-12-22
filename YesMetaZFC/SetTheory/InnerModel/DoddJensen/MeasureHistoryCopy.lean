@@ -50,7 +50,7 @@ theoremₛ Dj_lim_copy_d.append_l (k : M.Models KP)
   · intro i h₀ c' X' A' R' d' Y' B' S' ih ic id' px py
     rcases (js i h₀).mp ih with ih | ⟨rfl,rfl⟩
     · have hi := (h.domain i).mpr ⟨h₀,ih⟩
-      exact h.stages i h₀ c' X' A' R' d' Y' B' S' ih ((old qs₀ hi).mp ic) ((old qs hi).mp id') px py
+      exact fillₛ h.stages .. ih ((old qs₀ hi).mp ic) ((old qs hi).mp id') px py
     · obtain rfl := last s.relation.model_domain qs₀ ic
       obtain rfl := last t.relation.model_domain qs id'
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sx.1 px.1
@@ -61,18 +61,18 @@ theoremₛ Dj_lim_copy_d.append_l (k : M.Models KP)
     · have hj := (h.domain j).mpr ⟨h₁,jh⟩
       have old₀ := mapOld gs₀ hj pmap
       have hi := (s.relation.order.bound i j (s.relation.map_bound_l old₀)).1
-      exact h.square i j h₀ h₁ p q ((old js hi).mp ih) jh old₀ (mapOld gs hj qmap)
+      exact fillₛ h.square .. ((old js hi).mp ih) jh old₀ (mapOld gs hj qmap)
     · subst j h₁
       rcases (js i h₀).mp ih with ih | ⟨hi,eq⟩
       · have hi := (h.domain i).mpr ⟨h₀,ih⟩
         exact leg i h₀ p q ih
           (mapNew gs₀ (fun p => (s.relation.order.bound i α (s.relation.map_bound_l p)).2) hi pmap)
           (mapNew gs (fun q => (t.relation.order.bound i α (t.relation.map_bound_l q)).2) hi qmap)
-      · chaseₛ [s'.relation, t'.relation]
+      · balance via [s'.relation, t'.relation]
   · intro i h₀ a' b' ih ia ib
     rcases (js i h₀).mp ih with ih | ⟨rfl,rfl⟩
     · have hi := (h.domain i).mpr ⟨h₀,ih⟩
-      exact h.critical i h₀ a' b' ih ((old ks₀ hi).mp ia) ((old ks hi).mp ib)
+      balance [h.critical]
     · exact (last s.index_domain ks₀ ia).symm ▸ (last t.index_domain ks ib).symm ▸ ab
   · intro i h₀
     exact ⟨fun ih => ⟨(h.domain i).mpr ⟨h₀,ih⟩,(js i h₀).mpr (.inl ih)⟩,
@@ -105,18 +105,18 @@ theoremₛ dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f
   obtain_dep ⟨J,seq,js⟩ := Structure.IsSequenceOfLength.exists_append (value := f) k I
     ⟨Structure.IsOrdinal.of_no_members zero,fe.1,fe.2.1⟩ td.relation.order.ordinal hβ
   have tag {i j} (ij : Rd_entry_d i j J) : i = z ∧ j = f :=
-    ((js i j).mp ij).elim (fun e => (zero i (fe.input_mem_of_pairMember e)).elim) id
+    ((js i j).mp ij).elim (fun e => (zero i (by chaseₛ)).elim) id
   have read {a X U L Q G K V c A R e Y S : M.Domain}
       (h : Dj_history_d k a X U β L Q G K V) (m : Dj_stage_model_d I X U c A R)
       (ze : Rd_entry_d z e Q) (sy : Smdl_d I e Y S) : X = Y ∧ c = e ∧ R = S := by
     obtain_dep ⟨b,W,B,at',_,my⟩ := h.measured_l ze sy
-    obtain ⟨_,rfl,rfl⟩ := h.root z b Y W e S zero at'
+    obtain ⟨_,rfl,rfl⟩ := fillₛ h.root via []
     obtain ⟨rfl,_,rfl⟩ := m.unique_l Z.1 my
     exact ⟨rfl,rfl,rfl⟩
   have index {a X U L Q G K V b : M.Domain} (h : Dj_history_d k a X U β L Q G K V)
       (zb : Rd_entry_d z b K) : b = a := by
     obtain_dep ⟨b',Y,W,e,S,at'⟩ := h.at_l hβ.predecessor_mem
-    balance [Eq.trans, h.index_function.2, at'.1, (h.root z b' Y W e S zero at').1]
+    balance [Eq.trans, h.index_function.2, at'.1, (fillₛ h.root via []).1]
   refine ⟨β,L,Q₀,G₀,K₀,U₀,Q,G,K,U',J,hβ,dj_copy_order_l k sd td ▸ p,t,
     ⟨seq.2.1,seq.2.2,?_,?_,?_⟩,(js z f).mpr (.inr ⟨rfl,rfl⟩)⟩
   · intro i j c₀ X₀ A₀ R₀ c₁ X₁ A₁ R₁ ij ic id' s' t'
@@ -124,8 +124,8 @@ theoremₛ dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f
     obtain ⟨rfl,rfl,rfl⟩ := read p sx ic s'.1
     obtain ⟨rfl,rfl,rfl⟩ := read t sy id' t'.1
     exact g
-  · chaseₛ [p.diagram, t.diagram]
-  · chaseₛ
+  · balance via [p.diagram, t.diagram]
+  · balance via []
 
 /-- 后继的旧入腿先通过前驱阶段，再通过超幂；两个交换方块的复合给出新方块。 -/
 theoremₛ dj_history_copy_successor_l (Z)
@@ -146,13 +146,13 @@ theoremₛ dj_history_copy_successor_l (Z)
   obtain_dep ⟨st,A,ms⟩ := s.stages ξ a X W c R sx
   obtain_dep ⟨tt,B,mt⟩ := t.stages ξ b Y V d S ty
   obtain_dep ⟨h₀,hξ⟩ := (h.domain ξ).mp pre.predecessor_mem
-  have g := h.stages ξ h₀ c X A R d Y B S hξ sx.2.2.1 ty.2.2.1 ms.2 mt.2
+  haveₛ g := h.stages .. hξ sx.2.2.1 ty.2.2.1 ms.2 mt.2
   obtain_dep ⟨a',X',W',e₀,c₁,R₁,d₁,S₁,f,next₀,_,src,dst,cf,crit,tip,code⟩ :=
-    st.copy_successor_l Z tt next ms mt g (h.critical ξ h₀ a b hξ sx.1 ty.1)
+    (fillₛ st.copy_successor_l via [h.critical ξ h₀ a b hξ sx.1 ty.1])
   obtain_dep ⟨β₀,l₀,q₀,g₀,k₀,P₀,c₁',R₁',j₀,hβ₀,s',st',src',last₀,qs₀,ks₀,gs₀⟩ :=
-    dj_diagram_successor_l Z sd pre sx.1 sx.2.2.1 ms st next₀
+    (fillₛ dj_diagram_successor_l via [sx.1, sx.2.2.1])
   obtain_dep ⟨β,l,q,g',k',P,d₁',S₁',j,hβ,t',tt',dst',last,qs,ks,gs⟩ :=
-    dj_diagram_successor_l Z td pre ty.1 ty.2.2.1 mt tt next
+    (fillₛ dj_diagram_successor_l via [ty.1, ty.2.2.1])
   have eq := Z.1.eq_of_same_members β₀ β fun i => (hβ₀ i).trans (hβ i).symm
   subst β₀
   obtain ⟨rfl,_,rfl⟩ := src.unique_l Z.1 src'
@@ -166,7 +166,7 @@ theoremₛ dj_history_copy_successor_l (Z)
     have hi := (h.domain i).mpr ⟨j,ij⟩
     have le := (dj_diagram_order_l k sd).mpr ⟨hi,pre.predecessor_mem,
       ((pre i).mp hi).elim Or.inr (fun same => .inl (Z.1.eq_of_same_members i ξ same))⟩
-    chaseₛ [sd.relation.map_l, td.relation.map_l, h.square, tip,
+    balance via [sd.relation.map_l, td.relation.map_l, h.square, tip,
       s'.relation.comp_graph_l, t'.relation.comp_graph_l, gs₀, gs]
   obtain_dep ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ src.2 dst.2 cf crit qs₀ qs ks₀ ks gs₀ gs leg
   have sub : M.MemberSubset α β := fun i hi => (hβ i).mpr (.inl hi)
@@ -237,12 +237,12 @@ theoremₛ Dj_history_d.copy_no_stop_l (Z)
     have hit : Dj_at_d q Kt u i a T N c R :=
       ⟨((pref.2.2.2.2.1.2 i a).mp st.1).2,((pref.2.2.2.2.2.2 i N).mp st.2.1).2,
         ((pref.2.2.1.2 i c).mp st.2.2.1).2,st.2.2.2⟩
-    obtain_dep ⟨_,_,next⟩ := long.successor i α a T N c R b Y W e S pre hit tip
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := dj_history_copy_successor_l Z s t h pre st next
+    obtain_dep ⟨_,_,next⟩ := fillₛ long.successor via []
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := fillₛ dj_history_copy_successor_l via []
     balance [s.stop_l, hβ.predecessor_mem]
-  · obtain_dep ⟨l',q',g',a',u',P,pr,next,_⟩ := long.limit α b Y W e S lim tip
+  · obtain_dep ⟨l',q',g',a',u',P,pr,next,_⟩ := fillₛ long.limit via []
     obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := pref.unique_l k pr
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := dj_history_copy_limit_l Z s t h lim next
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := fillₛ dj_history_copy_limit_l via []
     balance [s.stop_l, hβ.predecessor_mem]
 
 end YesMetaZFC.SetTheory.InnerModel

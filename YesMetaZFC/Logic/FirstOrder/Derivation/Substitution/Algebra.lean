@@ -14,8 +14,8 @@ variable {σ : Signature.{u, v, w}}
 namespace VariableSubstitution
 
 /-- 对槽位中的项做后续替换，显式保留组合边界供局部重写使用。 -/
-noncomputable def postcompose
-    {slots sourceBound sourceFree targetBound targetFree : SortContext σ}
+noncomputable defₛ postcompose
+    {slots sourceBound sourceFree targetBound targetFree}
     (b : VariableSubstitution σ sourceBound targetBound targetFree)
     (f : VariableSubstitution σ sourceFree targetBound targetFree)
     (substitution : VariableSubstitution σ slots sourceBound sourceFree) :
@@ -24,9 +24,8 @@ noncomputable def postcompose
 
 /-- 空槽位映射经任何项变换仍为空映射。 -/
 theoremₛ map_empty
-    {sourceBound sourceFree targetBound targetFree}
-    (b : VariableSubstitution σ sourceBound targetBound targetFree)
-    (f : VariableSubstitution σ sourceFree targetBound targetFree) :
+    ..
+    (b f) :
     (postcompose b f empty : VariableSubstitution σ [] targetBound targetFree) =
       (empty : VariableSubstitution σ [] targetBound targetFree) := by
   funext sort entry
@@ -243,8 +242,7 @@ end VariableSubstitution
     {sort} (term : Term σ bound sourceFree sort) :
     (term.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       term.substituteFree tail :=
-  Term.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
-    (VariableSubstitution.cons head tail) term
+  fillₛ Term.substituteMapped_weakenFree_tail .. (VariableSubstitution.cons head tail) term
 
 @[subst_free] theoremₛ Term.substituteFree_weakenFree_lift_m
     {bound sourceFree targetFree} (introduced τ)
@@ -277,8 +275,7 @@ end VariableSubstitution
     {sorts} (arguments : Arguments σ bound sourceFree sorts) :
     (arguments.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       arguments.substituteFree tail :=
-  Arguments.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
-    (VariableSubstitution.cons head tail) arguments
+  fillₛ Arguments.substituteMapped_weakenFree_tail .. (VariableSubstitution.cons head tail) arguments
 
 @[subst_free] theoremₛ Arguments.substituteFree_weakenFree_lift_m
     {bound sourceFree targetFree} (introduced τ)
@@ -372,8 +369,7 @@ end VariableSubstitution
     (head tail body) :
     (body.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       body.substituteFree tail :=
-  Formula.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
-    (VariableSubstitution.cons head tail) body
+  fillₛ Formula.substituteMapped_weakenFree_tail .. (VariableSubstitution.cons head tail) body
 
 @[subst_free] theoremₛ Term.instFreeTop_eq_substFree_m
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}

@@ -42,7 +42,7 @@ theoremₛ induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (mapValues PureCompletedStage.interpretation args) hBase (by
       intro input hInput hProperty
       have hNatural : mem 𝒩 input (w 𝒩) := hOmega.symm ▸ hInput
-      have hNext := hStep input hNatural ((hAgreement input hNatural).mpr ((hCorrect input).mp hProperty))
+      haveₛ hNext := hStep via [(hAgreement input hNatural).mpr ((hCorrect input).mp hProperty)]
       have hNextPure := (hCorrect _).mpr
         ((hAgreement _ ((omega_closed h𝒩).2 input hNatural)).mp hNext)
       rw [hSucc] at hNextPure

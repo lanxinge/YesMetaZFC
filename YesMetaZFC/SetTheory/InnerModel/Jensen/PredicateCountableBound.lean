@@ -31,11 +31,11 @@ include Z hw ld lb lv ht db num cut
 theoremₛ Ra_generated_d.countable_bound_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
     (cf : ¬ M.IsCofinality I ω b) (sub : M.MemberSubset E X) (size : M.CardinalLessOrEqual I E ω) :
     ∃ h, M.mem h X ∧ Fn0_d d X h ∧ ∀ x, M.mem x E → ∃ i, Rd_entry_d i x h := by
-  obtain_dep ⟨B,chain,all⟩ := gen.enumeration_l Z hw lb lv ht db num cut rv
+  obtain_dep ⟨B,chain,all⟩ := fillₛ gen.enumeration_l via []
   have total x (xe : M.mem x E) : ∃ v, M.mem v b ∧ Rdg_bound_d d b B x v := by
     obtain_dep ⟨h,hb,i,id',ix⟩ := all x (sub x xe)
     obtain ⟨hx,fn⟩ := chain.graph h hb
-    obtain_dep ⟨v,vb,bd⟩ := cut.bounded_l Z hw ld lb.1 lv lb ht db num hx fn
+    obtain_dep ⟨v,vb,bd⟩ := fillₛ cut.bounded_l via [lb.1]
     exact ⟨v,vb,h,hb,⟨i,id',ix⟩,fun t td y yb => bd t y td yb⟩
   obtainₛ F,fn,read := ⟪x ∈ E ↦ v ∈ b | v ∈ b ∧ Rdg_bound_d(d,b,B,x,v) ∧
     ∀ z ∈ v, ¬ Rdg_bound_d(d,b,B,x,z)⟫ using I
@@ -61,12 +61,12 @@ theoremₛ Ra_generated_d.countable_bound_l (rv : M.mem r V) (gen : Ra_generated
     intro no
     refine cf ((ZF.cf_omega_countable_l I Z hw).mpr
       ⟨T,⟨lb,tb,fun v => ⟨fun vb => ?_,fun ⟨t,ht,vt⟩ => lb.1.transitive t (tb t ht) _ vt⟩⟩,
-        ZF.range_size_l I Z (hw.isOrdinal k) size fn ran⟩)
+        (fillₛ ZF.range_size_l via [hw.isOrdinal k])⟩)
     exact Classical.byContradiction fun bad => no ⟨v,vb,fun t ht vt => bad ⟨t,ht,vt⟩⟩
   obtain_dep ⟨v,vb,bound⟩ := bd
   obtain_dep ⟨g,gb,t,td,z,zb,tz,vz⟩ := chain.cofinal v vb
   obtain ⟨gx,part⟩ := chain.graph g gb
-  have dx := (cut.agree_l Z hw lb lv ht db num).sub _ ((ht _).mp db).1
+  have dx := (fillₛ cut.agree_l via []).sub _ ((ht _).mp db).1
   obtain_dep ⟨h,hx,fh,complete⟩ := ja_complete_l Z cut.ordinal cut.level dx gx part
   refine ⟨h,hx,fh,fun x xe => ?_⟩
   obtain_dep ⟨u,ub,xu⟩ := fn.2.2 x xe

@@ -24,11 +24,11 @@ namespace Structure
 noncomputable abbrev OrdinalSegment (ℳ : Structure.{u}) (α : ℳ.Domain) :=
   { value : ℳ.Domain // ℳ.mem value α }
 /-- 序数成员类型上的严格隶属序。 -/
-noncomputable def OrdinalMembershipRelation (ℳ : Structure.{u})
-    {α : ℳ.Domain} (first second : ℳ.OrdinalSegment α) : Prop :=
+noncomputable defₛ OrdinalMembershipRelation (ℳ : Structure.{u})
+    {α} (first second : ℳ.OrdinalSegment α) : Prop :=
   ℳ.mem first.1 second.1
 /-- 两个序数成员序的不交序和关系。 -/
-noncomputable def OrdinalSumRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
+noncomputable defₛ OrdinalSumRelation (ℳ) (left right : ℳ.Domain) (first second :
       Sum (ℳ.OrdinalSegment left) (ℳ.OrdinalSegment right)) : Prop :=
   match first, second with
   | .inl first, .inl second => ℳ.mem first.1 second.1
@@ -36,7 +36,7 @@ noncomputable def OrdinalSumRelation (ℳ : Structure.{u}) (left right : ℳ.Dom
   | .inr _, .inl _ => False
   | .inr first, .inr second => ℳ.mem first.1 second.1
 /-- 两个序数成员序的第二坐标优先右字典序。 -/
-noncomputable def OrdinalRightLexicographicRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
+noncomputable defₛ OrdinalRightLexicographicRelation (ℳ left right) (first second :
       ℳ.OrdinalSegment left × ℳ.OrdinalSegment right) : Prop :=
   ℳ.mem first.2.1 second.2.1 ∨ (first.2.1 = second.2.1 ∧
       ℳ.mem first.1.1 second.1.1)
@@ -58,7 +58,7 @@ private noncomputable def strictOrderIsomorphism_of_bij
   right_inv := fun target => Classical.choose_spec (hSurj target)
   map_rel_iff := hRel
 /-- `left + right` 与 `left`、`right` 的不交序和严格序同构。 -/
-noncomputable def ordinalAddition_strictOrderIsomorphism
+noncomputable defₛ ordinalAddition_strictOrderIsomorphism
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sum left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
@@ -108,10 +108,10 @@ noncomputable def ordinalAddition_strictOrderIsomorphism
     · exact (ordinalAddition_values_mem_iff hZF 𝕀 hLeft (hRight.mem first.2) (hRight.mem second.2)
         (hTailValue first) (hTailValue second)).symm
 /-- `left · right` 与 `left × right` 的右字典序严格序同构。 -/
-noncomputable def ordinalMultiplication_strictOrderIsomorphism
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hProduct :
+noncomputable defₛ ordinalMultiplication_strictOrderIsomorphism
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left right} (hLeft hRight) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     StrictOrderIsomorphism (ℳ.OrdinalRightLexicographicRelation left right) (ℳ.OrdinalMembershipRelation (α := product)) := by
   classical

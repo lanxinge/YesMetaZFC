@@ -21,7 +21,7 @@ set_option autoImplicit false
 /-! ## 列表到有限函数图 -/
 
 /-- 从给定自然数位置开始，把列表实现为有限函数图。 -/
-noncomputable def standard_sequence_from {bound free : SetContext} (start : Nat) :
+noncomputable defₛ standard_sequence_from {bound free} (start : Nat) :
     List (SetTerm bound free) → SetTerm bound free
   | [] => ∅ₘ
   | element :: rest =>
@@ -34,7 +34,7 @@ noncomputable abbrev standard_sequence {bound free : SetContext}
   standard_sequence_from 0 elements
 
 @[simp] theoremₛ standard_sequence_from_nil
-    {bound free} (start : Nat) :
+    {bound free} (start) :
     standard_sequence_from start ([] : List (SetTerm bound free)) = ∅ₘ :=
   rfl
 

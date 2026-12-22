@@ -258,7 +258,7 @@ theoremₛ intrinsic_syntax_carrier_formula_mem_implies_omega
   let body : SetOpenFormula (SetSort.set :: free) :=
     related_formula_code_atₘ(
       symbols.weakenFree SetSort.set,
-      (.fvar .here : SetTerm [] (SetSort.set :: free)),
+      (vₘ[.here] : SetTerm [] (SetSort.set :: free)),
       code.weakenFree SetSort.set)
   have hExist : Γ ⊢ₘ[T] body.existsFreeTop SetSort.set := by
     simpa [body, related_formula_code_condition] using hCondition
@@ -270,7 +270,7 @@ theoremₛ intrinsic_syntax_carrier_formula_mem_implies_omega
   have hAtBody : Δ ⊢ₘ[T]
       related_formula_code_atₘ(
         symbols.weakenFree SetSort.set,
-        (.fvar .here : SetTerm [] (SetSort.set :: free)),
+        (vₘ[.here] : SetTerm [] (SetSort.set :: free)),
         code.weakenFree SetSort.set) := by
     simpa [body] using hBody
   have hBodyCondition := FirstOrder.Derives.iff_elim_left
@@ -281,7 +281,7 @@ theoremₛ intrinsic_syntax_carrier_formula_mem_implies_omega
       (related_formula_code_at_definition_instance_derives
         (Γ := Δ)
         (symbols.weakenFree SetSort.set)
-        (.fvar .here : SetTerm [] (SetSort.set :: free))
+        (vₘ[.here] : SetTerm [] (SetSort.set :: free))
         (code.weakenFree SetSort.set))) hAtBody
   have hCodeOmega : Δ ⊢ₘ[T]
       code.weakenFree SetSort.set ∈ₘ ωₘ :=

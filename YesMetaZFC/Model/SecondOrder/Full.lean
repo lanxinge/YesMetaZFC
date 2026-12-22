@@ -24,7 +24,7 @@ theoremₛ predicate_full (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
   (Model.Native.predicate_full_iff _).mpr (fun _ p => ⟨p, fun _ => Iff.rfl⟩)
 
 /-- Full 环境在规范 Henkin 结构中的逐字段实现。 -/
-noncomputable def Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
+noncomputable defₛ Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
     {b f : ObjContext.{u, v, w, i} σ} {r t : RelContext.{u, v, w, i} σ}
     (ρ : Env ℳ b f r t) : Henkin.Env (structure_of ℳ) b f r t where
   firstOrder := ρ.firstOrder
@@ -34,7 +34,7 @@ noncomputable def Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
 /-- 对象量词与关系量词都使用同一环境扩展，因而整个二阶公式保持真值。 -/
 theoremₛ satisfies_iff {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
     {b f : ObjContext.{u, v, w, i} σ} {r t : RelContext.{u, v, w, i} σ}
-    (φ : SecondOrder.Formula σ b f r t) (ρ : Env ℳ b f r t) :
+    (φ : SecondOrder.Formula σ b f r t) (ρ) :
     Henkin.Formula.satisfies ρ.to_henkin φ ↔ Formula.satisfies ρ φ := by
   induction φ with
   | falsum | truth | rel | equal | relBound | relFree => rfl

@@ -15,13 +15,13 @@ noncomputable abbrev num_l (ℳ : Structure.{0, 0, 0, u} signature_m) := ℳ.Car
 noncomputable def zero_l (ℳ : Structure.{0, 0, 0, u} signature_m) : num_l ℳ :=
   ℳ.funcInterp .zero .nil
 
-noncomputable def succ_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) : num_l ℳ :=
+noncomputable defₛ succ_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) : num_l ℳ :=
   ℳ.funcInterp .succ (.cons n .nil)
 
-noncomputable def add_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : num_l ℳ :=
+noncomputable defₛ add_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : num_l ℳ :=
   ℳ.funcInterp .add (.cons m (.cons n .nil))
 
-noncomputable def mul_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : num_l ℳ :=
+noncomputable defₛ mul_l .. (m n) : num_l ℳ :=
   ℳ.funcInterp .mul (.cons m (.cons n .nil))
 
 end YesMetaZFC.Model.Arithmetic

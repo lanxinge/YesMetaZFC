@@ -45,7 +45,7 @@ theoremₛ collapse_l {S R T f α} {u}
   have sv : M.MemberSubset S' β := by
     obtain_dep ⟨_, _, _, _, _, tv, src, dst, g, _⟩ := m.graph
     exact (g.subset_l Z hw m.trans tv src dst ss ab).mp sub
-  have vs := v_subset_mem_l I rank (ZF.v_ordinal_mem_l I Z rank bt) sv
+  haveₛ vs := v_subset_mem_l via [ZF.v_ordinal_mem_l I Z rank bt]
   obtain ⟨wf, ext⟩ := h.well_l Z hw (a := s) (r := r) ag rank read ss rr vs iso
   obtain_dep ⟨L, F, out⟩ := wc_iso_exists_l l (ZF.separates_l W) wf ext
   obtainₛ _, rev := ⟪invₛ(F)⟫ via W, (out.bijection_l l)
@@ -60,14 +60,12 @@ theoremₛ collapse_l {S R T f α} {u}
   obtainₛ Q, sq := ⟪S' ×ₖ L.val⟫
   have fv := v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim vs lv sq) (B := F.val)
     (fun p pf => (sq p).mpr (code.function.1 p pf))
-  let φ : Formula 1 3 := Formula.existsMem (.bound 0) (Formula.existsMem (.bound 1)
-    (wc_iso_m (.bound 3) (.bound 4) (.bound 1) .newest))
-  let ρ (D s r : M.Domain) : Env M 3 := ⟨Fin.cases D (Fin.cases s (fun _ => r)), fun _ => D⟩
+  let φ := set! (x A R) ⟪∃ B ∈ x, ∃ F ∈ x, ⌜wc_iso_m⌝ₚ(A, R, B, F)⟫
+  let ρ (D s r : M.Domain) := envₛ[D, s, r]
   have sat D s r : Formula.satisfies (ρ D s r) φ ↔ ∃ U, M.mem U D ∧ ∃ g, M.mem g D ∧ Wc_iso_d s r U g := by
     simp only [φ, Formula.satisfies_existsMem_iff, wc_iso_sat_l Z.1]; rfl
-  have rel := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ])
-    (.existsMem _ (.existsMem _ (wc_iso_delta_l ..))) (ρ A S R) (ρ G S' R')
-    (Fin.cases ag (Fin.cases ss (fun _ => rr)))
+  have rel := m.delta_l Z hw φ (by closedₛ)
+    (.existsMem _ (.existsMem _ (wc_iso_delta_l ..))) (ρ A S R) (ρ G S' R') (by rowₛ)
   obtain_dep ⟨T', ta, f', fa, iso'⟩ := (sat A S R).mp (rel.mpr ((sat G S' R').mpr
     ⟨L.val, (read _ lv).mpr L.property, F.val, (read _ fv).mpr F.property, code⟩))
   have et := iso'.unique_l Z iso
@@ -75,7 +73,7 @@ theoremₛ collapse_l {S R T f α} {u}
   subst T' f'
   obtain_dep ⟨H, th⟩ := m.value_l (h.subLevel _ ta)
   obtain_dep ⟨g, fg⟩ := m.value_l (h.subLevel _ fa)
-  have eq := (h.iso_image_l Z hw ss rr th fg iso).unique_l Z code
+  have eq := (fillₛ h.iso_image_l via []).unique_l Z code
   exact ⟨ta, fa, β, L.val, ab, eq ▸ th, code.transitive, dj_core_small_l Z hw (a := L) (d := v) size⟩
 
 theoremₛ fixed_collapse_l .. (ss : Rd_entry_d S S j) (rr : Rd_entry_d R R j)
@@ -84,7 +82,7 @@ theoremₛ fixed_collapse_l .. (ss : Rd_entry_d S S j) (rr : Rd_entry_d R R j)
   have m := h.toLr_map_d
   obtain_dep ⟨U', tu⟩ := m.value_l (h.subLevel _ ta)
   obtain_dep ⟨g', fg⟩ := m.value_l (h.subLevel _ fa)
-  have eq := (h.iso_image_l Z hw ss rr tu fg iso).unique_l Z iso
+  have eq := (fillₛ h.iso_image_l via []).unique_l Z iso
   have tt : Rd_entry_d T T j := eq ▸ tu
   exact ⟨tt, (m.fixed_l Z hw iso.transitive (fun x xt => (h.capture tt size x xt).imp fun _ p => p.2)).2⟩
 

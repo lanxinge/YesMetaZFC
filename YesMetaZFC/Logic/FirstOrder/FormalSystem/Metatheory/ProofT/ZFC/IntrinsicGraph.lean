@@ -189,11 +189,11 @@ theoremₛ intrinsic_zfc_graph_logical_transcript_condition
   balance [intrinsic_zfc_logical_transcript_condition]
 
 /-- 对象句子的普通内在可证性谓词。 -/
-noncomputable def intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=
+noncomputable defₛ intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=
   intrinsic_zfc_graph.provability (QuineEncoding.quote formula)
 
 theoremₛ intrinsic_zfc_provability_sigma1
-    (formula : SetSentence) :
+    (formula) :
     Formula.IsSigma1 set_levy_bound
       (intrinsic_zfc_provability formula) := by balance [intrinsic_zfc_graph.provability_sigma1]
 
@@ -211,13 +211,13 @@ theoremₛ intrinsic_zfc_rosser_assembly :
   fillₛ rosser_assembly_of_core .. intrinsic_zfc_graph intrinsic_zfc_numeral_mem_code_domain
 
 /-- 以内在后继链码域为定义域的 Rosser 谓词。 -/
-noncomputable def intrinsic_zfc_rosser_predicate
+noncomputable defₛ intrinsic_zfc_rosser_predicate
     (code : QuineEncoding.Code) : SetSentence :=
   intrinsic_zfc_graph.rosser_provability
     intrinsic_zfc_core.code_domain code
 
 theoremₛ intrinsic_zfc_rosser_predicate_sigma1
-    (code : QuineEncoding.Code) :
+    (code) :
     Formula.IsSigma1 set_levy_bound
       (intrinsic_zfc_rosser_predicate code) := by balance [intrinsic_zfc_graph.rosser_provability_sigma1]
 

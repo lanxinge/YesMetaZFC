@@ -25,7 +25,7 @@ theoremₛ cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
     (std : Omega_std_d w) : Cr_sharp_club_d Z₀ w r δ d := by
   let kp := ZF.modelsKP Z₀
   have ot := inc.1.1.1
-  have ord := ja_ordinal_subset_l (ZF.models_kpi_l Z₀) tc.1 ot level
+  haveₛ ord := ja_ordinal_subset_l via [ZF.models_kpi_l Z₀, tc.1]
   have tr := ja_transitive_l S (ZF.models_kpi_l Z₀) tc.1 level
   have base : M.MemberSubset r X := fun z hz => ja_seed_l S (ZF.models_kpi_l Z₀) level z (tc.1 r tc.2.1 z hz)
   have top ht := KP.mem_irrefl_d kp t (ZF.v_ordinal_height_l Z₀ rank ot (within t ht))
@@ -40,7 +40,7 @@ theoremₛ cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,C',_,_,e,_,_,_,_,lev,_,_,_,bij,normal,club,_,c',R',src',bp',ind',_⟩ :=
     height.relative_collapse_l Z₀ level tc ot space.1 real src weak family bp ind en.1.1 (measure.ultra.1.1 H large)
       ((ot.mem hδ).transitive w above) hwX zX nspace code sX sXS all std
-  obtainₛ u, hu := ⟪idₛ(w)⟫ using I₀
+  letₛ u := ⟪idₛ(w)⟫ using I₀
   have ne : ∃ x, M.mem x r := ⟨u,(space.2 u).mpr hu.1.1⟩
   exact_pack ⟨K,e,S,C',c',R',J,space.1,above,tc,real,ne,lev,src',tasks,club,bij.1.1,normal.1,bp',ind'⟩
 
@@ -61,7 +61,7 @@ theoremₛ cr_baire_source_short_l {ω m W B S X c R H J d f U δ μ}
   have trW := v_transitive_l I₀ rank
   have wW := ZF.v_ordinal_mem_l I₀ Z₀ rank above
   let nw : Nonempty {x // M.mem x W} := ⟨⟨ω,wW⟩⟩
-  obtain_dep ⟨_,_,source,theory⟩ := zc_inaccessible_l hZFC hb.1 above regular strong rank
+  obtain_dep ⟨_,_,source,theory⟩ := fillₛ zc_inaccessible_l via [hb.1]
   have zW := ZFC.models_zf_l (theory.membership_l I₀ Z₀ hb.1 source nw)
   have cut x : M.mem x m ↔ M.mem x W ∧ M.IsOrdinal x :=
     ⟨fun hx => ⟨ZF.v_ordinal_mem_l I₀ Z₀ rank hx,meas.1.1.mem hx⟩,
@@ -98,14 +98,14 @@ theoremₛ cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j 
   have trb := v_transitive_l I rank
   have wb := (rel.left w).mpr ⟨w₀,wc⟩
   have rb := (rel.left r).mpr ⟨A,rc⟩
-  have δb := ZF.v_ordinal_mem_l I NZ rank hδ
+  haveₛ δb := ZF.v_ordinal_mem_l via [NZ]
   have Hb := v_subset_mem_l I rank δb hH.1.1
   obtainₛ B, prod := ⟪δ × H⟫ using I via NZ
   have gb := v_subset_mem_l I rank (ZF.v_product_mem_l I NZ rank lim δb Hb prod) (by
     intro p hp
     obtain_dep ⟨i,u,pair⟩ := en.1.1 p hp
     let v : Rd_entry_d i u g := ⟨p,pair,hp⟩
-    exact (prod p).mpr ⟨i,en.input_mem_of_pairMember v,u,en.output_mem_of_pairMember v,pair⟩)
+    exact (prod p).mpr ⟨i,by chaseₛ,u,by chaseₛ,pair⟩)
   let B := rt_model_l b nb
   let v : B.Domain → (N).Domain := Subtype.val
   have vi : Function.Injective v := fun _ _ eq => Subtype.ext eq
@@ -160,7 +160,7 @@ theoremₛ cr_sharp_left_model_l (zE) (zF : F.Models ZF)
       ∃ (hw : F.mem (l w₀) T) (ha : F.mem (l A) T) (hα : F.mem (l α) T)
         (hB : F.mem (l BN) T) (hH : F.mem (l H₀) T) (hg : F.mem (l g₀) T),
         Cr_sharp_at_d zt ⟨l w₀,hw⟩ ⟨l A,ha⟩ ⟨l α,hα⟩ ⟨l BN,hB⟩ ⟨l H₀,hH⟩ ⟨l g₀,hg⟩ := by
-  obtain_dep ⟨α,H₀,g₀,αc,Hc,gc,left⟩ := cr_sharp_tower_l hZFC h zE rel trD rank lim hδ wc rc dc zb short
+  obtain_dep ⟨α,H₀,g₀,αc,Hc,gc,left⟩ := fillₛ cr_sharp_tower_l via [wc, zb, short]
   have enter {x : E.Domain} (hx : E.mem x D) : F.mem (l x) T := dT _ ((image_member_l l li lf).mpr hx)
   have hw := enter ((rel.right w₀).mpr ⟨w,wc⟩)
   have ha := enter ((rel.right A).mpr ⟨r,rc⟩)
@@ -168,7 +168,7 @@ theoremₛ cr_sharp_left_model_l (zE) (zF : F.Models ZF)
   have hB := enter ((rel.right BN).mpr ⟨d,dc⟩)
   have hH := enter ((rel.right H₀).mpr ⟨H,Hc⟩)
   have hg := enter ((rel.right g₀).mpr ⟨g,gc⟩)
-  obtain_dep ⟨B,eq,cert⟩ := (Cr_sharp_at_d.image_l zE zF l li lf left).in_transitive_l zF trT zt hw ha hα hH hg
+  obtain_dep ⟨B,eq,cert⟩ := (fillₛ Cr_sharp_at_d.image_l via []).in_transitive_l zF trT zt hw ha hα hH hg
   have eB : B = ⟨l BN,hB⟩ := Subtype.ext eq
   exact_pack ⟨α,H₀,g₀,αc,Hc,gc,left,hw,ha,hα,hB,hH,hg,eB ▸ cert⟩
 

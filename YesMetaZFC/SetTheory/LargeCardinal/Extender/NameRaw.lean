@@ -49,6 +49,6 @@ theoremₛ eg_raw_l (fin : Ra_fin_map_d k X A Y B j)
   obtain_dep ⟨z,zv,part,_,_,read⟩ := fillₛ eg_passive_l via []
   obtain_dep ⟨r,name,di⟩ := Spred_d.hereditary_interpret_l Z big
     (name := fun (p : N.Domain) y => Eg_denote_d ω V j d χ C p.val y) dst te pe cut xe sel read
-  exact ⟨z,r,zv,part,name,di⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

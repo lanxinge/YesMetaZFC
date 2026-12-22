@@ -17,7 +17,7 @@ theoremₛ check_cover_l (hZF : M.Models ZF) (b X : M.Domain) : ∃ T J,
     Tc_d (M := M) X T ∧ Check_graph_d M b J ∧
     ∀ x, M.mem x T → ∃ t, Entry_d M x t J := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨T, hT⟩ := ZF.tc_exists_l I hZF X
+  obtainₛ T from ZF.tc_exists_l I hZF X
   obtain_dep ⟨t, J, hJ, hTt⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b T
   exact ⟨T, J, hT, hJ, (hJ.2 T t hTt).1⟩
 
@@ -34,7 +34,7 @@ theoremₛ ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsO
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b F
-  obtainₛ A', hA' := ⟪A ∪ {J}⟫
+  letₛ A' := ⟪A ∪ {J}⟫
   obtain_dep ⟨χ, H, N, w, v, hN, hAN, hFN, hGN, hδN, hbN, hLift⟩ :=
     ng_family_forcing_l (δ := δ) (b := b) hZFC hω hF hG (ZF.countable_insert_l I hZF hω ha hA')
   exact_pack ⟨χ, H, N, w, v, J, hN, (fun a ha => hAN a ((hA' a).mpr (Or.inl ha))), hFN, hGN, hδN, hbN,

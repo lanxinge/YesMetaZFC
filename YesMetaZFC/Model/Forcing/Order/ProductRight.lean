@@ -135,12 +135,12 @@ theoremₛ Prod_d.right_extension_l .. (product O L) (K : Cond_order_d M C R C)
         Function.Injective e ∧ (∀ a y, y ∈ e a ↔ ∃ x, x ∈ a ∧ e x = y) ∧
         ∀ x a, Gval_d M P U P H x a → Gval_d M C R C G x (e a) := by
   obtain_dep ⟨F,fn,graph,map⟩ := product.right_map_l hZF O L hb top
-  obtain_dep ⟨c,hc⟩ := generic.inhabited
+  obtainₛ c from generic.inhabited
   obtain_dep ⟨q,hq,p,hp,pair⟩ := (product.pair c).mp (generic.proper c hc).1
-  obtain_dep ⟨d,hd,pd⟩ := fn.2.2 p hp
+  chaseₛ [fn] at p as ⟨d,hd,pd⟩
   have cd := (product.pair_order_l hZF (generic.proper c hc).1 hd pair ((graph p d).mp pd).2).mpr ⟨top q hq,L.refl p hp⟩
   have hit : ∃ p, Pull_generic_d M F G p := ⟨p,d,pd,generic.upward c d hc hd cd⟩
-  obtain_dep ⟨e,values,full,inj⟩ := stage_extension_l L K hZF map generic hit
+  obtain_dep ⟨e,values,full,inj⟩ := fillₛ stage_extension_l via []
   refine_pack ⟨Pull_generic_d M F G,by balance [reg_generic_l] ,e,inj,full,?_⟩
   rintro x a ⟨p,s,⟨q,pq,hq⟩,check,value⟩
   obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x

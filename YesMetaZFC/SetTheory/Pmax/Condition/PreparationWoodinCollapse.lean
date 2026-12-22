@@ -35,8 +35,8 @@ theoremₛ co_woodin_mem_force_l ..
     Name_d M (w 0) (w 3) ∧ Name_d M (w 0) (w 4) ∧
       Mem_force_d M (w 0) (w 1) (w 0) (w 2) (w 3) (w 4) := by
   obtain_dep ⟨_,_,mx,mn,map,zx,zn⟩ := strong.models
-  let x (k : Fin 5) : {a // M.mem a X} := ⟨v k,map.1.1.input_mem_of_pairMember (edges k)⟩
-  let y (k : Fin 5) : {a // M.mem a N} := ⟨w k,map.1.1.output_mem_of_pairMember (edges k)⟩
+  let x (k : Fin 5) : {a // M.mem a X} := ⟨v k,by chaseₛ⟩
+  let y (k : Fin 5) : {a // M.mem a N} := ⟨w k,by chaseₛ⟩
   let hx : Nonempty {a // M.mem a X} := ⟨x 0⟩
   let hy : Nonempty {a // M.mem a N} := ⟨y 0⟩
   let ξ : Env (rt_model_l X hx) 5 := ⟨x,fun _ => x 0⟩
@@ -46,19 +46,18 @@ theoremₛ co_woodin_mem_force_l ..
   have names (k : Fin 5) (n : Name_d M (v 0) (v k)) : Name_d M (w 0) (w k) := by
     let φ : Formula 1 5 := name_m (.bound 0) (.bound k)
     have src : Formula.satisfies ξ φ :=
-      (name_sat_l (rt_model_l X hx) ZX.1 ξ (.bound 0) (.bound k)).mpr
+      (fillₛ name_sat_l .. ZX.1 ξ (.bound 0) (.bound k)).mpr
         ((rt_name_iff_l Z trans hx ZX (B := x 0) (t := x k)).mp n)
     have dst : Formula.satisfies η φ := by transferₛ from src via strong.embedding
     balance [Iff.mpr, rt_name_iff_l, strong.transitive, Iff.mp, name_sat_l, ZN.1]
   have ns' := names 3 ns
   have nt' := names 4 nt
-  let φ : Formula 1 5 := mem_force_m (.bound 0) (.bound 1) (.bound 0) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (x R p s t) ⟪⌜mem_force_m⌝ₚ(x, R, x, p, s, t)⟫
   have src : Formula.satisfies ξ φ := by
     balance [Iff.mpr, mem_force_sat_l, ZX.1, Iff.mp, rt_mem_force_iff_l]
   have dst : Formula.satisfies η φ := by transferₛ from src via strong.embedding
   exact ⟨ns',nt',(rt_mem_force_iff_l Z strong.transitive hy ZN ns' nt').mpr
-    ((mem_force_sat_l (rt_model_l N hy) ZN.1 η (.bound 0) (.bound 1) (.bound 0) (.bound 2)
-      (.bound 3) (.bound 4)).mp dst)⟩
+    ((fillₛ mem_force_sat_l .. ZN.1 η (.bound 0) (.bound 1) (.bound 0) (.bound 2) (.bound 3) (.bound 4)).mp dst)⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparationWoodinForce
@@ -91,7 +90,7 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
     balance [rt_kpair_l, (KP.exists_pair K), Z.1]
   have pairMem {x y : M.Domain} (xX : M.mem x X) (yX : M.mem y X) {p : M.Domain}
       (h : KPair_d M p x y) : M.mem p X := by
-    obtain_dep ⟨q,hq⟩ := J.total ⟨x,xX⟩ ⟨y,yX⟩
+    obtainₛ q from J.total ⟨x,xX⟩ ⟨y,yX⟩
     exact (kpair_unique_l M Z.1 ((kp q _ _).mp hq) h) ▸ q.property
   have entry := rt_entry_l tr nx Z.1
   have cond (p : N.Domain) : Lcoll_on_cond_d J w k a p ↔ Lcoll_on_cond_d I w.val k.val a.val p.val := by
@@ -125,10 +124,10 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
   · intro h
     refine ⟨fun p => ⟨fun hp => ?_,fun hp => ?_⟩,fun z hz => ?_,fun p q => ⟨fun e => ?_,fun e => ?_⟩⟩
     · let p' : N.Domain := ⟨p,tr _ B.property p hp⟩
-      exact (cond p').mp ((h.1 p').mp hp)
+      balance [h.1]
     · let p' : N.Domain := ⟨p,condMem hp⟩
       exact (h.1 p').mpr ((cond p').mpr hp)
-    · chaseₛ [h.2]
+    · balance via [h.2]
     · obtain_dep ⟨pX,qX⟩ := rd_entry_transitive_l tr R.property e
       let p' : N.Domain := ⟨p,pX⟩
       let q' : N.Domain := ⟨q,qX⟩
@@ -170,33 +169,33 @@ theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
   have ew := strong.critical.fixed ω wδ
   have ek := strong.critical.fixed κ κδ
   have wη := reg.isCardinal.1.transitive δ δη ω wδ
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨B,map.1.1.input_mem_of_pairMember eC⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨B,by chaseₛ⟩⟩
   let D := rt_model_l X nx
   let E := rt_model_l N ny
   let ZX := ZFC.models_zf_l (zx.membership_l J hZ hw src nx)
   let ZN := ZFC.models_zf_l (zn.membership_l J hZ hw dst ny)
-  let w₀ : D.Domain := ⟨ω,map.1.1.input_mem_of_pairMember ew⟩
-  let k₀ : D.Domain := ⟨κ,map.1.1.input_mem_of_pairMember ek⟩
+  let w₀ : D.Domain := ⟨ω,by chaseₛ⟩
+  let k₀ : D.Domain := ⟨κ,by chaseₛ⟩
   let a₀ : D.Domain := ⟨δ,strong.critical.source⟩
-  let B₀ : D.Domain := ⟨B,map.1.1.input_mem_of_pairMember eC⟩
-  let R₀ : D.Domain := ⟨R,map.1.1.input_mem_of_pairMember eQ⟩
-  let w : E.Domain := ⟨ω,map.1.1.output_mem_of_pairMember ew⟩
-  let k : E.Domain := ⟨κ,map.1.1.output_mem_of_pairMember ek⟩
-  let a : E.Domain := ⟨δ',map.1.1.output_mem_of_pairMember strong.critical.image⟩
+  let B₀ : D.Domain := ⟨B,by chaseₛ⟩
+  let R₀ : D.Domain := ⟨R,by chaseₛ⟩
+  let w : E.Domain := ⟨ω,by chaseₛ⟩
+  let k : E.Domain := ⟨κ,by chaseₛ⟩
+  let a : E.Domain := ⟨δ',by chaseₛ [strong.critical.image]⟩
   have hX := ZFC.inaccessible_hereditary_l J CM hw wη reg lim rank
   have small : ∀ (p : M.Domain), M.MemberSubset p X → M.CardinalLessOrEqual J p ω →
       M.mem p X ∧ ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo J f p ω := by
     intro p px size
-    have pX := ZFC.h_small_closed_l J CM hw reg wη hX px wη size
+    haveₛ pX := ZFC.h_small_closed_l via [hX]
     obtain_dep ⟨f,inj⟩ := size
     obtain_dep ⟨Y,yX,py,wy⟩ := v_joint_bound_l J rank pX w₀.property
     refine ⟨pX,f,v_relation_mem_l J rank reg.isLimitOrdinal yX (fun z hz => ?_),inj⟩
     obtain_dep ⟨x,y,h⟩ := inj.1.1.1 z hz
     have edge : M.PairMember J x y f := ⟨z,h,hz⟩
-    exact ⟨x,py x (inj.1.input_mem_of_pairMember edge),y,wy y (inj.1.output_mem_of_pairMember edge),h⟩
+    exact ⟨x,py x (by chaseₛ),y,wy y (inj.1.output_mem_of_pairMember edge),h⟩
   have source : Lcoll_d (kp_pair_l (ZF.modelsKP ZX)) w₀ k₀ a₀ B₀ R₀ := by
     balance [Iff.mpr _ col, co_rt_lcoll_l]
-  let φ : Formula 1 5 := lcoll_on_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (ω κ J B R) ⟪⌜lcoll_on_m⌝ₚ(ω, κ, J, B, R)⟫
   have sat : Formula.satisfies envₛ[w₀, k₀, a₀, B₀, R₀] φ := by balance [Iff.mpr _ source, lcoll_on_sat_l, ZX.1]
   have target : Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q := by
     transferₛ from sat via strong.embedding using [strong.critical.image] reading lcoll_on_sat_l

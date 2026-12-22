@@ -16,7 +16,7 @@ private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
     (total : ∀ x, M.mem x D → ∃ y, M.mem y E ∧ r x y)
     (unique : ∀ x y v, M.mem x D → M.mem y E → M.mem v E → r x y → r x v → y = v) :
     ∃ G, Fn0_d D E G ∧ ∀ x y, Rd_entry_d x y G ↔ M.mem x D ∧ M.mem y E ∧ r x y := by
-  obtain_dep ⟨G,hG⟩ := sep φ ρ P
+  obtainₛ G from sep φ ρ P
   have row p : M.mem p G ↔ ∃ x, M.mem x D ∧ ∃ y, M.mem y E ∧ KPair_d M p x y ∧ r x y := by
     refine (hG p).trans ((and_congr_right fun _ => read p).trans ?_)
     exact ⟨And.right,fun h => ⟨h.elim fun x ⟨hx,y,hy,c,_⟩ => bound x y p hx hy c,h⟩⟩
@@ -30,8 +30,8 @@ private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
   refine ⟨G,⟨?_,?_,?_⟩,entries⟩
   · intro p hp
     balance via [row]
-  · chaseₛ
-  · exact fun x hx y hy v hv xy xv => unique x y v hx hy hv ((entries x y).mp xy).2.2 ((entries x v).mp xv).2.2
+  · balance via []
+  · balance via []
 
 private set_predicate Il_rank_reindex_row_d / il_rank_reindex_row_m (D E I T F h k p) in M :=
   ⟪∃ x ∈ D, ∃ j ∈ E, kpair0_sat_l(p,x,j) ∧ ∃ i ∈ I, ∃ a ∈ T,
@@ -46,15 +46,14 @@ theoremₛ il_rank_reindex_l (ext : Extensional M) (sep pair)
     ∃ G, Il_rank_num_d D R E S G := by
   let ρ : Env M 7 := ⟨fun i => [D,E,I,T,F,h,k].get i,fun _ => P⟩
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ il_rank_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) .newest
+    code := closedₛ set! (p D E I T F h k) ⟪⌜il_rank_reindex_row_m⌝ₚ(D, E, I, T, F, h, k, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
   let r x j := ∃ i, M.mem i I ∧ ∃ a, M.mem a T ∧ Rd_entry_d x i F ∧ Rd_entry_d i a h ∧ Rd_entry_d j a k
   have ht x (hx : M.mem x D) : ∃ j, M.mem j E ∧ r x j := by
-    obtain_dep ⟨i,hi,xi⟩ := rank.1.2.1 x hx
-    obtain_dep ⟨a,ha,ia⟩ := old.function.2.1 i hi
+    chaseₛ [rank.1] at x as ⟨i,hi,xi⟩
+    chaseₛ [old.function] at i as ⟨a,ha,ia⟩
     obtain_dep ⟨j,hj,ja⟩ := new.onto a ha
     exact_pack ⟨j,hj,i,hi,a,ha,xi,ia,ja⟩
   have hu x j l (hx : M.mem x D) (hj : M.mem j E) (hl : M.mem l E) :
@@ -85,16 +84,15 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
       (Rd_entry_d j x G ↔ Rd_entry_d i x F) := by
   let ρ : Env M 7 := ⟨fun i => [D,E,I,T,F,h,k].get i,fun _ => P⟩
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ il_anchor_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) .newest
+    code := closedₛ set! (p D E I T F h k) ⟪⌜il_anchor_reindex_row_m⌝ₚ(D, E, I, T, F, h, k, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
   let r j x := ∃ i, M.mem i I ∧ ∃ a, M.mem a T ∧ Rd_entry_d i x F ∧ Rd_entry_d i a h ∧ Rd_entry_d j a k
   have ht j (hj : M.mem j E) : ∃ x, M.mem x D ∧ r j x := by
-    obtain_dep ⟨a,ha,ja⟩ := new.function.2.1 j hj
+    chaseₛ [new.function] at j as ⟨a,ha,ja⟩
     obtain_dep ⟨i,hi,ia⟩ := old.onto a ha
-    obtain_dep ⟨x,hx,ix⟩ := anchor.1.2.1 i hi
+    chaseₛ [anchor.1] at i as ⟨x,hx,ix⟩
     exact_pack ⟨x,hx,i,hi,a,ha,ix,ia,ja⟩
   have hu j x y (hj : M.mem j E) (hx : M.mem x D) (hy : M.mem y D) :
       r j x → r j y → x = y := by
@@ -121,7 +119,7 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
   constructor
   · intro yx
     obtain_dep ⟨l,hl,li,ly⟩ := (anchor.2 i hi x hx ix y hy).mp yx
-    obtain_dep ⟨b,hb,lb⟩ := old.function.2.1 l hl
+    chaseₛ [old.function] at l as ⟨b,hb,lb⟩
     obtain_dep ⟨m,hm,mb⟩ := new.onto b hb
     exact ⟨m,hm,by balance [Iff.mpr, new.member, Iff.mp, old.member] ,by balance [Iff.mpr, value]⟩
   · rintro ⟨m,hm,mj,my⟩
@@ -129,7 +127,7 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
     exact (anchor.2 i hi x hx ix y hy).mpr ⟨l,hl,
       by balance [Iff.mpr, old.member, Iff.mp, new.member] ,ly⟩
 
-noncomputable def Il_param_archive_d (K : kpair_convention_l.Interpretation M) (ω P θ A : M.Domain)
+noncomputable defₛ Il_param_archive_d (K : kpair_convention_l.Interpretation M) (ω P θ A : M.Domain)
     (want : List (Fin 22 × M.Domain)) : Prop :=
   ∃ I J h E S k, M.MemberSubset I ω ∧ M.MemberSubset E ω ∧ Wc_iso_d I J θ h ∧ Wc_iso_d E S A k ∧
     Il_archive_record_d K ω P I J E S (fun v H => ∀ q ∈ want,
@@ -137,8 +135,7 @@ noncomputable def Il_param_archive_d (K : kpair_convention_l.Interpretation M) (
 
 /-- 档案的存在性只依赖真实参数值和秩域。给定任意实际副本，
     在同一数字平方上更换秩及匹配两列，候选边图和根行保持原值。 -/
-theoremₛ il_param_archive_l (ext sep pair)
-    (K : kpair_convention_l.Interpretation M)
+theoremₛ il_param_archive_l (ext sep pair K)
     {ω P θ A I J E S h k}
     (square)
     (iw : M.MemberSubset I ω) (ew)
@@ -150,7 +147,7 @@ theoremₛ il_param_archive_l (ext sep pair)
       Il_bad_archive_d K ω P I J E S (want.map (fun q => (q.1,code q.2))) := by
   constructor
   · rintro ⟨I₀,J₀,h₀,E₀,S₀,k₀,_,_,rank₀,ref₀,D,R,e,dw,rp,typed,bad,he,⟨F,hF⟩,H,hH,fixed⟩
-    obtain_dep ⟨G,hG⟩ := il_rank_reindex_l ext sep pair square dw iw rank₀ rank hF
+    obtainₛ G from il_rank_reindex_l ext sep pair square dw iw rank₀ rank hF
     obtain_dep ⟨U,hU,codeRead⟩ := il_anchor_reindex_l ext sep pair square dw ew ref₀ ref hH
     refine_pack ⟨D,R,e,dw,rp,typed,bad,he,⟨G,hG⟩,U,hU,?_⟩
     intro q hq

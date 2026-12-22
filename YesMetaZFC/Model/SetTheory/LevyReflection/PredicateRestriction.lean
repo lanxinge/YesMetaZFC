@@ -45,8 +45,7 @@ private theoremₛ Lr_map_d.chart_l :
   let a : M₀.Domain := ⟨A,m.src_l ab⟩
   let ρ : Env M₀ 5 := ⟨fun i => [w,u,v,b,a].get i,fun _ => w⟩
   let η : Env M 5 := ⟨fun i => [ω,L,C,Y,B].get i,fun _ => ω⟩
-  have eq := m.sat_l Z hw read ρ η (Fin.cases (fix _ wh) (Fin.cases (fix _ lh)
-    (Fin.cases (fix _ ch) (Fin.cases xy (Fin.cases ab (fun i => i.elim0))))))
+  have eq := m.sat_l Z hw read ρ η (by rowₛ)
   have low : Lr_chart_d l w u v b a :=
     (lr_chart_sat_l l ρ .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
       (eq.mpr ((lr_chart_sat_l k η .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr
@@ -66,7 +65,7 @@ private theoremₛ Lr_map_d.chart_l :
 include prod ops tr in
 theoremₛ Lr_map_d.predicate_l : ∃ f, M.IsRestrictionOf I f j X ∧ Spred_emb_d I ω X A Y B f := by
   obtain_dep ⟨c,R,J,T,cn,rn,jn,tn,src,tbl⟩ :=
-    m.chart_l Z hw read codes fix wh lh ch xy ab ne sub
+    (fillₛ m.chart_l via [codes, lh, xy])
   obtain_dep ⟨d,cd⟩ := m.value_l cn
   obtain_dep ⟨S,rs⟩ := m.value_l rn
   obtain_dep ⟨K,jk⟩ := m.value_l jn
@@ -79,6 +78,6 @@ theoremₛ Lr_map_d.predicate_l : ∃ f, M.IsRestrictionOf I f j X ∧ Spred_emb
   obtain_dep ⟨_,_,_,_,_,_,_,_,graph,_⟩ := m.graph
   obtain_dep ⟨f,res,full⟩ := sft_restriction_l Z delta hw graph.1 m.trans tr wh fix
     left.1 right.1 prod ops codes lh ch xy rs jk tu tbl
-  exact ⟨f,res,c,R,d,S,left,right,full⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

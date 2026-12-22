@@ -93,8 +93,7 @@ theoremₛ co_sequence_union_l ..
   have table {i r} {v : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (cv : Rt_tuple_d v r) :
       ∀ a, M.IsSetFunction I (v (ι a)) := by
     obtain_dep ⟨diag,_,_,_,ef,_,_,steps,_,_⟩ := (seq.read_l Z ir cv).2
-    exact Fin.cases diag.model_function (Fin.cases diag.map_function (Fin.cases steps.1
-      (Fin.cases ef (fun a => Fin.elim0 a))))
+    rowₛ [diag.model_function, diag.map_function, steps.1]
   have push {i r} {v w : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (cv : Rt_tuple_d v r)
       (k : Co_keeps_d (v 0) (v 2) (v 3) (v 4) (v 5) (w 2) (w 3) (w 4) (w 5)) :
       ∀ a p x, Rd_entry_d p x (v (ι a)) → Rd_entry_d p x (w (ι a)) := by
@@ -230,7 +229,7 @@ theoremₛ co_sequence_union_l ..
     obtain_dep ⟨_,_,_,_,_,_,_,_,limits,_⟩ := (seq.read_l Z ir cv).2
     have k := old ir cv
     obtain_dep ⟨j,ji,f,y,jf,yx⟩ := limits i c X R iv il ((k.1 i iv c).mp ic) src x xX
-    exact_pack ⟨j,ji,f,y,(k.2.1 j i f iv).mpr jf,yx⟩
+    balance [k.2.1]
   · intro i j iδ si p a J c X R f zp ka jJ jc src jf
     obtain_dep ⟨r,v,ir,cv,iv⟩ := cover i iδ
     obtain_dep ⟨diag,_,_,_,_,_,_,_,_,schedule⟩ := (seq.read_l Z ir cv).2

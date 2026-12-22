@@ -28,7 +28,7 @@ theoremₛ Rdg_low_d.entry_l (cut : Rdg_low_d D V f R) (fn : Fn0_d D X f) :
     have pf := cut.1 p pr
     obtain_dep ⟨_,_,_,yv,key⟩ := (cut.2 p pf).mp pr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
-    exact ⟨⟨p,tag,pf⟩,yv⟩
+    balance via []
   · rintro ⟨⟨p,tag,pf⟩,yv⟩
     exact ⟨p,tag,(cut.2 p pf).mpr ⟨i,(fn.bound_l ⟨p,tag,pf⟩).1,y,yv,tag⟩⟩
 
@@ -41,7 +41,7 @@ variable (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
     (num : Ra_local_size_d d b V) (cut : Ra_power_cut_d A b V d β X)
 include Z hw ld lb lv ht db num cut
 
-theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn : Fn0_d D X f) :
+theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn) :
     ∃ R, M.mem R V ∧ Rdg_low_d D V f R := by
   rcases KP.ordinal_trichotomy_l k lb.1 cut.ordinal with eq | lt | gt
   · obtain rfl := ja_value_unique_l K (eq ▸ lv) cut.level
@@ -52,14 +52,13 @@ theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn : F
     have cv := (ja_value_closed_l K lb.1 lv).1
     have dx := tx _ vx _ dv
     let φ : Delta0UnarySchema 2 := {
-      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-        (kpair0_m (.bound 2) (.bound 1) .newest))
+      code := closedₛ set! (p u z) ⟪∃ x ∈ u, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫
       delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
-    let ρ : Env M 2 := ⟨Fin.cases D (fun _ => V),fun _ => X⟩
+    let ρ := envₛ[D, V]
     have sat p : φ.denote ρ p ↔ ∃ i, M.mem i D ∧ ∃ y, M.mem y V ∧ KPair_d M p i y := by
       simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       rfl
-    obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z cut.ordinal cut.level fx φ ρ (Fin.cases dx (fun _ => vx))
+    obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z cut.ordinal cut.level fx φ ρ (by rowₛ)
     have cap : Rdg_low_d D V f R :=
       ⟨fun p h => ((read p).mp h).1,fun p pf => (read p).trans ((and_iff_right pf).trans (sat p))⟩
     have row p (pr : M.mem p R) := (cap.2 p (cap.1 _ pr)).mp pr
@@ -69,7 +68,7 @@ theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn : F
       have iv := tv D dv i id'
       exact cv .opair i y i iv yv iv p (rd_opair_value_l Z.1 tag)
     let ψ : Delta0BinarySchema 1 := {
-      code := closedₛ Formula.existsMem (.bound 2) (kpair0_m (.bound 1) (.bound 2) .newest)
+      code := closedₛ set! (p x z) ⟪∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫
       delta0 := deltaₛ .existsMem _ (kpair0_delta_l ..) }
     let η : Env M 1 := ⟨fun _ => V,fun _ => X⟩
     have fst p i : ψ.denote η i p ↔ ∃ y, M.mem y V ∧ KPair_d M p i y := by
@@ -86,18 +85,18 @@ theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn : F
       have iz : Rd_entry_d i z f := ⟨q,qz,cap.1 _ (fg.bound_l qi).1⟩
       obtain rfl := (fn0_function_l k fn).1.2 _ _ _ iy iz
       exact I.unique py qz
-    obtain_dep ⟨T,h,_,tr,dt,hv,num'⟩ := ja_container_l Z hw lb lv ht db num dv
+    obtain_dep ⟨T,h,_,tr,dt,hv,num'⟩ := fillₛ ja_container_l via []
     have ix := tx V vx d ((ht d).mp db).1
     obtain_dep ⟨v,vx',vi⟩ := ja_restrict_injection_l Z cut.ordinal cut.level (tx _ vx _ hv) dx ix num' (tr D dt)
-    obtain_dep ⟨w,wx,wi⟩ := ja_comp_inj_l Z cut.ordinal cut.level rx dx ix gx vx' inj vi
-    exact ⟨R,cut.small_l Z hw ld lb lv ht db num rx old wx wi,cap⟩
+    obtain_dep ⟨w,wx,wi⟩ := fillₛ ja_comp_inj_l via [cut.ordinal, cut.level]
+    exact ⟨R,(fillₛ cut.small_l via []),cap⟩
   · exact (KP.mem_irrefl_d k β (cut.above _ gt)).elim
 
 omit hw ld lb lv ht db num cut in
 theoremₛ Rdg_low_d.image_l (map : Ra_delta_map_d k X Y j)
     (ends : (V = X ∧ W = Y) ∨ Rd_entry_d V W j) (dd : Rd_entry_d D D' j)
     (fg : Rd_entry_d f g j) (rr : Rd_entry_d R R' j)
-    (fn : Fn0_d D X f) (gn : Fn0_d D' Y g) (cap : Rdg_low_d D V f R) :
+    (fn) (gn : Fn0_d D' Y g) (cap : Rdg_low_d D V f R) :
     Rdg_low_d D' W g R' := by
   rcases ends with ⟨rfl,rfl⟩ | vw
   · have eq := Z.1.eq_of_same_members R f fun p =>

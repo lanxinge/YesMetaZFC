@@ -35,8 +35,8 @@ theoremₛ mh_identity_mem_l {ω χ c d H R X S κ}
   obtainₛ f, hf, graph := ⟪a ∈ κ ↦ b ∈ κ | a = b⟫ using I
   have id : ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ f := fun ξ hξ => (graph ξ ξ).mpr ⟨hξ, rfl⟩
   have fn := fn0_of_function_l (ZF.modelsKP hZF) hf
-  have hfH := ZFC.h_function_l hZFC hω hχ hωχ hH (sub.subset κ hκ)
-    (fn0_function_l (ZF.modelsKP hZF) (fn.mono_target_l (ht κ (sub.subset κ hκ))))
+  haveₛ hfH := ZFC.h_function_l via
+    [sub.subset κ hκ, fn0_function_l (ZF.modelsKP hZF) (fn.mono_target_l (ht κ (sub.subset κ hκ)))]
   let L := smdl_structure_l I (R := R) model.1.2.1
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let ρ : Env L 1 := ⟨fun _ => ⟨κ, sub.subset κ hκ⟩, fun _ => ⟨κ, sub.subset κ hκ⟩⟩
@@ -45,13 +45,13 @@ theoremₛ mh_identity_mem_l {ω χ c d H R X S κ}
   have sat (g : L.Domain) : φ.denote ρ g ↔ Fn0_d κ κ g.val ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ g.val := by
     apply (UnarySchema.read_open _ _ ρ g).trans
     transferₛ via model
-  obtain_dep ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
+  obtainₛ g from selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
     ⟨⟨f, hfH⟩, (sat ⟨f, hfH⟩).mpr ⟨fn, id⟩⟩
   exact ⟨g.val, g.property, (sat ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩
 
 theoremₛ Mh_eval_d.point_l {ω χ c d H R X S κ α Y}
     (hω hχ hωχ hH model sub elem hκ) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) : M.mem α Y := by
-  obtain_dep ⟨f, hfx, hf, id⟩ := mh_identity_mem_l hZFC hω hχ hωχ hH model sub elem hκ
+  obtain_dep ⟨f, hfx, hf, id⟩ := fillₛ mh_identity_mem_l via []
   exact (eval α).mpr ⟨f, hfx, hf.mono_target_l ((ZF.h_transitive_l I hZF hH) κ (sub.subset κ hκ)), id α hα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -67,27 +67,26 @@ theoremₛ Mh_eval_d.small_l {κ H X α Y μ j} (hα : M.mem α κ) (hμ : M.IsO
     (small : M.IsSetInjectionFromTo I j X μ) (eval : Mh_eval_d κ H X α Y) :
     M.CardinalLessOrEqual I Y μ := by
   obtainₛ J, members := ⟪f ∈ X | Fn0_d(κ, H, f)⟫
-  obtainₛ e, he := ⟪J ↪ X⟫ using I via (fun f hf => ((members f).mp hf).1)
-  have smallJ := ZF.exists_compositionInjection hZF I he small
+  letₛ e := ⟪J ↪ X⟫ using I via (fun f hf => ((members f).mp hf).1)
+  haveₛ smallJ := ZF.exists_compositionInjection via []
   obtainₛ (point) g, hg, graph := ⟪f ∈ J ↦ y ∈ Y | Rd_entry_d(α, y, f)⟫ using I
   case value =>
     intro f hf
     obtain_dep ⟨u, fn⟩ := (members f).mp hf
-    obtain_dep ⟨y, _, hy₀⟩ := fn.2.1 α hα
+    chaseₛ [fn] at α as ⟨y, _, hy₀⟩
     refine ⟨y, (eval y).mpr ⟨f, u, fn, hy₀⟩, hy₀, ?_⟩
     chaseₛ
   apply ZF.ordinal_image_bound_l I hZF hμ smallJ hg
   intro y hy
-  obtain_dep ⟨f, hfx, hf, edge⟩ := (eval y).mp hy
-  chaseₛ
+  balance via [(eval y).mp hy]
 
 /-- 小旧壳在正则 κ 中的序数迹有一个实际上界。 -/
 theoremₛ mh_trace_bound_l {κ X μ j} (hκ : M.IsRegularCardinal I κ)
     (hμ : M.mem μ κ) (small) :
     ∃ β, M.mem β κ ∧ ∀ ξ, M.mem ξ X → M.mem ξ κ → ξ = β ∨ M.mem ξ β := by
   obtainₛ T, cap := ⟪z ∈ X | z ∈ κ⟫
-  obtainₛ e, he := ⟪T ↪ X⟫ using I via (fun ξ hξ => ((cap ξ).mp hξ).1)
-  have size := ZF.exists_compositionInjection hZF I he small
+  letₛ e := ⟪T ↪ X⟫ using I via (fun ξ hξ => ((cap ξ).mp hξ).1)
+  haveₛ size := ZF.exists_compositionInjection via []
   obtain_dep ⟨β, hβ, bound⟩ := (ZF.small_subset_bounded_l I hZF hκ
     (fun ξ hξ => ((cap ξ).mp hξ).2) hμ size).exists_bound
   exact ⟨β, hβ, fun ξ hξX hξκ => bound ξ ((cap ξ).mpr ⟨hξX, hξκ⟩)⟩

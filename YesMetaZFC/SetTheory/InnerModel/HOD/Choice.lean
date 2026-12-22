@@ -34,7 +34,7 @@ theoremₛ hod_choice_set_l (hZF : M.Models ZF) {A} (hA : Hod_d A)
   subst b
   balance [od_pick_unique_l]
 
-noncomputable def hod_model_l (hZF : M.Models ZF) : Structure.{u} where
+noncomputable defₛ hod_model_l (hZF) : Structure.{u} where
   Domain := {x : M.Domain // Hod_d x}
   nonempty := by
     obtainₛ e, he := ⟪∅[M]⟫
@@ -57,7 +57,7 @@ theoremₛ hod_model_choice_l (hZF) : (hod_model_l hZF).SatisfiesSentence Axioms
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro A hA
   have hn a (ha : M.mem a A.val) : ∃ x, M.mem x a := by
-    obtain ⟨x, hx⟩ := hA.1 ⟨a, hod_transitive_l A.property ha⟩ ha
+    obtainₛ x from hA.1 ⟨a, hod_transitive_l A.property ha⟩ ha
     exact ⟨x.val, hx⟩
   have hd a (ha : M.mem a A.val) b (hb : M.mem b A.val) (he : a ≠ b) :
       ¬ ∃ x, M.mem x a ∧ M.mem x b := by

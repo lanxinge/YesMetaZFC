@@ -57,7 +57,7 @@ set_predicate Ra_return_bounds_d / ra_return_m (d U W F x y) in M using e satisf
 theoremₛ ra_return_delta_l {n} (d U W F x y : Term n) : (ra_return_m d U W F x y).IsDelta0 :=
   .conj (.mem ..) (.existsMem _ (.conj (.atom ..) (.forallMem _ (.iff (.mem ..) (ra_section_delta_l ..)))))
 
-theoremₛ ra_return_sat_l (e : Extensional M) {n} (ρ : Env M n) (d U W F x y : Term n) :
+theoremₛ ra_return_sat_l (e) .. (ρ) (d U W F x y : Term n) :
     Formula.satisfies ρ (ra_return_m d U W F x y) ↔
       Ra_return_d (d.eval ρ) (U.eval ρ) (W.eval ρ) (F.eval ρ) (x.eval ρ) (y.eval ρ) :=
   (ra_return_read_l e ..).trans (and_congr Iff.rfl
@@ -69,7 +69,7 @@ variable (k : M.Models KP) (h : Rd_local_d W Y)
   (dw : M.MemberSubset d W)
 include k h cut dw
 
-theoremₛ measured_rows_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ measured_rows_l {n} (φ : Delta0BinarySchema n) (ρ)
     (par : ∀ j, Rd_enclosed_d Y (ρ.bound j)) {P : M.Domain → M.Domain → Prop}
     (sat : ∀ i p, φ.denote ρ i p ↔ M.mem i d ∧ P p i) :
     ∃ B, M.mem B Y ∧ ∀ p, M.mem p B ↔ M.mem p W ∧
@@ -79,7 +79,7 @@ theoremₛ measured_rows_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
   refine ⟨B,by',fun p => (read p).trans (and_congr_right fun pw =>
     exists_congr fun A => and_congr_right fun _ => forall_congr' fun i => iff_congr Iff.rfl ?_)⟩
   rw [rel.entry_l k,sat]
-  exact ⟨fun t => t.2.2,fun t => ⟨dw _ t.1,pw,t⟩⟩
+  balance via []
 
 variable (dy : M.mem d Y) (fy : Rd_enclosed_d Y F)
 include dy fy
@@ -87,11 +87,10 @@ include dy fy
 theoremₛ quant_table_l :
     ∃ B, M.mem B Y ∧ ∀ x, M.mem x B ↔ M.mem x W ∧ Ra_quant_d d U W F x := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ .conj (.mem (.bound 1) (.bound 2))
-      (ra_pos_m (.bound 3) (.bound 4) .newest (.bound 1))
+    code := closedₛ set! (p x z X H) ⟪x ∈ z ∧ ⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ .conj (.mem ..) (ra_pos_delta_l ..) }
   let ρ : Env M 3 := ⟨Fin.cases d (Fin.cases W (fun _ => F)),fun _ => W⟩
-  exact h.measured_rows_l k cut dw φ ρ (Fin.cases (h.subset_l k dy dw) (Fin.cases (h.self_l k) (fun _ => fy)))
+  exact h.measured_rows_l k cut dw φ ρ (by rowₛ [h.subset_l k dy dw, h.self_l k])
     (P := Ra_pos_d W F) fun i x => by
       simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,ra_pos_sat_l k.1]
       rfl
@@ -101,16 +100,14 @@ theoremₛ return_table_l :
     ∃ B, M.mem B Y ∧ M.MemberSubset B W ∧ ∀ ⦃p x y⦄, M.mem p W → KPair_d M p x y →
       (M.mem y d ∧ M.mem p B ↔ Ra_return_d d U W F x y) := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ .conj (.mem (.bound 1) (.bound 2))
-      (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
-        (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-          (ra_section_m (.bound 5) (.bound 6) (.bound 1) (.bound 3) .newest))))
+    code := closedₛ set! (p i z W F) ⟪i ∈ z ∧ ∃ x ∈ W, ∃ y ∈ W, ⌜kpair0_m⌝ₚ(p, x, y) ∧
+      ⌜ra_section_m⌝ₚ(W, F, x, i, y)⟫
     delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (ra_section_delta_l ..)))) }
   let ρ : Env M 3 := ⟨Fin.cases d (Fin.cases W (fun _ => F)),fun _ => W⟩
   let P p i := ∃ x, M.mem x W ∧ ∃ y, M.mem y W ∧ KPair_d M p x y ∧ Ra_section_d W F x i y
   obtain_dep ⟨B,by',read⟩ := h.measured_rows_l k cut dw φ ρ
-    (Fin.cases (h.subset_l k dy dw) (Fin.cases (h.self_l k) (fun _ => fy))) (P := P) (fun i p => by
+    (by rowₛ [h.subset_l k dy dw, h.self_l k, fy]) (P := P) (fun i p => by
       simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
         Formula.satisfies_existsMem_iff,kpair0_sat_l k.1,ra_section_sat_l k.1]
       rfl)

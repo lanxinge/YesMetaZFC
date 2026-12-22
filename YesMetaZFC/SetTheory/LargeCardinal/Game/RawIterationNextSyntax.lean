@@ -24,7 +24,7 @@ end
 @[simp] theoremₛ tg_raw_archive_step_closed_l {d} (s t : Fin 11 → Term d) (j : Term d)
     (hs : ∀ i, (s i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) (hj : j.freeSupport = []) :
     (tg_raw_archive_step_m s t j).FreeClosed := by
-  simp -implicitDefEqProofs [hs, ht, hj]
+  closedₛ [hs, ht, hj]
 
 theoremₛ tg_raw_archive_step_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ : Env M d) (s t j) :
@@ -51,7 +51,7 @@ end
 @[simp] theoremₛ tg_raw_archive_reset_closed_l .. (t) (S j : Term d)
     (ht) (hS : S.freeSupport = []) (hj) :
     (tg_raw_archive_reset_m t S j).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_archive_reset_m,Definitional.Formula.FreeClosed,ht,hS,hj]
+  closedₛ [tg_raw_archive_reset_m, ht, hS, hj]
 
 theoremₛ tg_raw_archive_reset_sat_l (I hE)
     .. (ρ t S j) :
@@ -82,7 +82,7 @@ private theoremₛ tg_raw_parent_old_closed_l {d} (v : Fin 20 → Term d) (a : F
     (hv : ∀ i, (v i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = [])
     (hk : k.freeSupport = []) (hj : j.freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) :
     (tg_raw_parent_old_m v a k j t).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_parent_old_m,Definitional.Formula.FreeClosed,hv,ha,hk,hj,ht]
+  closedₛ [tg_raw_parent_old_m, hv, ha, hk, hj, ht]
 
 private theoremₛ tg_raw_parent_old_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ : Env M d) (v a k j t) :
@@ -103,7 +103,7 @@ private theoremₛ tg_raw_parent_old_sat_l (I : kpair_convention_l.Interpretatio
     · exact Eq.mpr (congrArg (fun v => Rt_tuple_d v r) coords) code
     · have row : Tg_raw_archive_row_d.from_values_d (fun i => u (i.castAdd 2)) = s :=
         (congrArg Tg_raw_archive_row_d.from_values_d coords).trans (Tg_raw_archive_row_d.from_values_l s)
-      exact row.symm ▸ step
+      balance [row.symm]
 
 section
 variable (hZF : M.Models ZF)
@@ -117,7 +117,7 @@ end
 @[simp] theoremₛ tg_raw_iteration_parent_closed_l .. (v a)
     (k G : Term d) (t hv ha hk) (hG : G.freeSupport = []) (ht) :
     (tg_raw_iteration_parent_m v a k G t).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_iteration_parent_m,Definitional.Formula.FreeClosed,hv,ha,hk,hG,ht]
+  closedₛ [tg_raw_iteration_parent_m, hv, ha, hk, hG, ht]
 
 theoremₛ tg_raw_iteration_parent_sat_l (hZF : M.Models ZF) .. (ρ v a k G t) :
     Formula.satisfies ρ (tg_raw_iteration_parent_m v a k G t) ↔

@@ -34,7 +34,7 @@ theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
     rw [ef B p]
     constructor
     · rintro ⟨q,qB,rfl⟩
-      exact (P.carrier _).mpr ((qualify q).mp ((carrier q).mp qB))
+      balance [P.carrier]
     · intro hp
       obtain_dep ⟨q,eq⟩ := cover p ((hc p).mp ((P.carrier p).mp hp |>.elim
         (co_condition_hc_l Z hw' reg.isLimitOrdinal wΩ hc)))
@@ -67,7 +67,7 @@ theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
     rw [eqB,eqR]
     exact P.order
   have mem {p : N.Domain} := image_member_l e ei ef (a := p) (b := B)
-  refine_pack ⟨B,R,eqB,eqR,carrier,rel,edges,⟨?_,?_,?_⟩⟩
+  refine_pack ⟨B,R,eqB,eqR,carrier,rel,edges,?_,?_,?_⟩
   · exact fun a h => (entry a a R).mpr (order'.refl (e a) (mem.mpr h))
   · intro a b c ha hb hc ab bc
     exact (entry a c R).mpr
@@ -153,7 +153,7 @@ theoremₛ co_pmax_lr_l {ω Ω z} (wf : WellFounded M.mem)
       exact (zero t ht).elim
   change j w = ω at ew
   change j k = Ω at ek
-  obtain_dep ⟨B',R',P⟩ := co_pmax_poset_l CM wf hw zero hΩ
+  obtain_dep ⟨B',R',P⟩ := fillₛ co_pmax_poset_l via []
   have P' : Co_pmax_poset_d Z (j w) (j k) (j z₀) B' R' := by
     rw [ew,ek,ez]
     exact P
@@ -177,7 +177,7 @@ theoremₛ co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z}
           Check_d LR b w s → Qval_d LR B R B U s Y → Qval_d LR B R B U t x →
           (∀ y, y ∈ x → y ∈ Y) →
           ∃ a g : (LR).Domain, (LR).MemberSubset a w ∧ Check_d LR b a g ∧ Qval_d LR B R B U g x := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer⟩ := fillₛ co_pmax_lr_l via []
   let j : (LR).Domain → M.Domain := Subtype.val
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l Z
@@ -189,8 +189,8 @@ theoremₛ co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z}
     change Distributive_d (M := M) B.val R.val B.val w.val
     rw [ew]
     balance [outer.distributive_lr_l]
-  have close₀ := co_closed_reflect_l LZ CM j ji full close
-  have dist₀ := co_distributive_reflect_l LZ CM j ji full dist
+  haveₛ close₀ := co_closed_reflect_l via [LZ, ji]
+  haveₛ dist₀ := co_distributive_reflect_l via [LZ, ji]
   exact_pack ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer,close₀,dist₀,fun g => no_new_reals_l inner.order LZ g dist₀⟩
 
 end

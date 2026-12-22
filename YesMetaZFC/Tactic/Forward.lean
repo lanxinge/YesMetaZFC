@@ -44,8 +44,7 @@ private def suffixApp (fn : Syntax) (args : Array Term) (expected : Option Expr)
   let xs := Array.replicate gap (Arg.stx hole) ++ args.map fun s => Arg.stx s.raw
   return (← Term.elabAppArgs f #[] xs expected false false).headBeta
 
-elab:max "fillₛ " f:term:max " .. " xs:(colGt term:max)+ : term <= expected =>
-  suffixApp f xs expected
+syntax:max (name := fillTail) "fillₛ " term:max " .. " (colGt term:max)+ : term
 
 register_option forward.maxSteps : Nat := {
   defValue := 256
@@ -793,12 +792,23 @@ private def anchoredApp (fn : Syntax) (refs : Array Term) (pool : Option Cache) 
     let v ← instantiateMVars v
     let t ← instantiateMVars (← inferType v)
     -- 允许应用里的隐式对象由另一个前提确定。独立的空位不能充当证据。
-    if v.isMVar || t.isMVar || v.hasSorry then throwErrorAt ref "这里需要一份具体的局部证据或实参"
+    if v.isMVar || t.isMVar || v.hasSorry then
+      -- 等式搬运等实参可能还在等 Lean 确定类型。只在这条路径延后一次。
+      if !v.hasSorry then tryPostpone
+      throwErrorAt ref "这里需要一份具体的局部证据或实参"
     return Flow.Fact.mk t v none
   derive pool f pins expected start
 
-elab:max "fillₛ " f:term:max &" via " "[" vs:term,* "]" : term <= expected =>
-  Prod.fst <$> anchoredApp f vs.getElems none expected
+syntax:max (name := fillUsing) "fillₛ " term:max &" via " "[" term,* "]" : term
+
+/-- 投影和未标注类型的局部绑定没有外部期望类型。这时直接按实参推断，
+    已有期望类型含待定变量时仍交给 Lean 延后处理。 -/
+@[term_elab fillTail, term_elab fillUsing] def evalFill : TermElab := fun stx expected => do
+  if expected.isSome then tryPostponeIfNoneOrMVar expected
+  match stx with
+  | `(fillₛ $f:term .. $xs*) => suffixApp f xs expected
+  | `(fillₛ $f:term via [$vs,*]) => Prod.fst <$> anchoredApp f vs.getElems none expected
+  | _ => throwUnsupportedSyntax
 
 declare_syntax_cat forwardRow
 syntax ident (" : " term)? " := " term:max " .. " (colGt term:max)+ : forwardRow
@@ -976,7 +986,10 @@ syntax (name := suggestHave) "haveₛ? " ident (" : " term)? " := " term : tacti
       if title.isEmpty then return (← Term.elabTermAndSynthesize orig expected,none)
       return (← advise stx orig expected title 1,none)
 
-elab "fillₛ? " orig:term : term <= expected => do
-  advise (← getRef) orig expected "fillₛ " "fillₛ ".length
+syntax (name := suggestFill) "fillₛ? " term : term
+@[term_elab suggestFill] def evalSuggestFill : TermElab := fun stx expected => do
+  if expected.isSome then tryPostponeIfNoneOrMVar expected
+  let `(fillₛ? $orig:term) := stx | throwUnsupportedSyntax
+  advise stx orig expected "fillₛ " "fillₛ ".length
 
 end YesMetaZFC.Tactic.Forward

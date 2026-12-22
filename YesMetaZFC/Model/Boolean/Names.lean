@@ -91,7 +91,7 @@ theoremₛ eq_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
   unfold bv_mem
   apply congrArg 𝔹.iSup
   funext a
-  exact congrArg (𝔹.meet (G.val a G.root)) (eq_aux_symm 𝔹 G H a b)
+  balance [congrArg, G.val, eq_aux_symm]
 
 theoremₛ le_eq_iff (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (c : B) :
     𝔹.le c (bv_eq 𝔹 G H) ↔

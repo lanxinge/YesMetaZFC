@@ -39,8 +39,8 @@ theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
   let Z := PureModel.project_modelsZF h
   let A := reduct_m (PureZFCModels.models h)
   let PA := pure_models_pa_m h
-  let φ : OpenFormula σ₀ [.num, .num] := graph_m c (.fvar (.there .here)) (.fvar .here)
-  let ψ : OpenFormula τ [.set, .set] := .conj (omega_guard_m (.fvar .here)) (form_m φ)
+  let φ : OpenFormula σ₀ [.num, .num] := graph_m c vₘ[.there .here] vₘ[.here]
+  let ψ : OpenFormula τ [.set, .set] := .conj (omega_guard_m vₘ[.here]) (form_m φ)
   let θ : OpenFormula ℒ [.set, .set] := openFormula PureCompletedStage.interpretation ψ
   let P : BinarySchema 0 := ⟨translate (b := []) (f := [.set, .set]) (d := 2)
     (fun v => nomatch v) (fun v => v.position) θ⟩
@@ -55,8 +55,7 @@ theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     have e := correct Z.1 θ (fun i => nomatch i) (fun i => i.position)
       (templateEnv v) (PureSeparation.parameterEnv v (z N)).bound
       (fun i => nomatch i) (PureSeparation.parameter_lookup v (z N))
-    have e' := openFormula_correct (PureCompletedStage.expansion h) (PureCompletedStage.realizes h)
-      ψ (.cons b (.cons a .nil))
+    haveₛ e' := openFormula_correct .. (PureCompletedStage.realizes h) ψ (.cons b (.cons a .nil))
     exact e.trans e'
   have read (a b : omega_l N) : Row a.val b.val ↔ relation_l (ℳ := A) c a b := by
     let η : Env A [] [.num,.num] := (Env.empty.pushFree a).pushFree b
@@ -69,7 +68,7 @@ theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
         | there i => cases i with | here => rfl | there i => cases i
     have t := form_sat_m η φ
     rw [e] at t
-    have e' := t.trans (graph_sat_m c η (.fvar (.there .here)) (.fvar .here))
+    have e' := t.trans (graph_sat_m c η vₘ[.there .here] vₘ[.here])
     exact ⟨fun p => e'.mp p.2, fun p => ⟨b.property, e'.mpr p⟩⟩
   obtainₛ (point) G, hG, hg := ⟪a ∈ (w N : R.Domain) ↦ b ∈ (w N) | spec(a, b)⟫ using I
   case value =>
@@ -106,7 +105,7 @@ theoremₛ program_type_realize_m (h) (p : code_m)
     rintro d ⟨n, hn⟩
     obtain_dep ⟨f, hf, ht⟩ := finite n
     refine ⟨f, hf, fun i hi a e => ?_⟩
-    obtain_dep ⟨k, hk⟩ := (num_members_l K.1 hn).mp hi
+    obtainₛ k from (num_members_l K.1 hn).mp hi
     have q := (PureStandardCut.std_num_iff_m h k.val).mp hk
     have v := gf.1.2 i a (numeral N (eval_l p k.val)) e (q.symm ▸ edge k.val)
     exact v.symm ▸ ht k.val k.isLt)

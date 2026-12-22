@@ -21,7 +21,7 @@ theoremₛ Rq_prefix_hit_d.restrict_l {ω P U_t K₀ F t v s u n}
     (hit : Rq_prefix_hit_d P U_t K₀ F t v) : Rq_prefix_hit_d P U_t K₀ F s u := by
   let kp := ZF.modelsKP Z
   intro r rK rs l k D fr suc rd
-  obtain_dep ⟨U,_,kU⟩ := fr.2.1 k suc.predecessor_mem
+  chaseₛ [fr, suc.predecessor_mem] at k as ⟨U,_,kU⟩
   have kn := (fs.bound_l (kU.elim fun a h => ⟨a,h.1,rs a h.2⟩)).1
   obtain_dep ⟨p,pD,fp,pv⟩ := hit r rK (fun a h => st a (rs a h)) l k D fr suc rd
   have pf := fn0_function_l kp fp
@@ -67,8 +67,7 @@ theoremₛ Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     ((s k).mp km).elim ((hw.isOrdinal kp).mem nw).transitive.memberSubset
       (fun e y hy => (e y).mp hy)
   let ρ : Env M 6 := ⟨fun i => [U,X,t,F,U_t,P].get i,fun _ => n⟩
-  let φ : BinarySchema 6 := {code := closedₛ (rq_prefix_pull_m (.bound 7) (.bound 6) (.bound 5)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 6 := {code := closedₛ set! (E k U X t F a P) ⟪⌜rq_prefix_pull_m⌝ₚ(P, a, F, t, X, U, k, E)⟫}
   have sat k E : φ.denote ρ k E ↔ Rq_prefix_pull_d P U_t F t X U k E := readₛ rq_prefix_pull_sat_l Z.1 ..
   obtain_dep ⟨H,J,jf,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
     have kw := hw.transitive kp m mw k km
@@ -79,10 +78,10 @@ theoremₛ Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     have rf := cut.isSetFunctionFromTo tf lm
     have fr := fn0_of_function_l kp rf
     have rt := (ds_restrict_iff_l I rf tf.1).mp cut
-    obtain_dep ⟨V,_,kV⟩ := rf.2.2 k b.predecessor_mem
+    chaseₛ [rf, b.predecessor_mem] at k as ⟨V,_,kV⟩
     have ne : ∃ p, M.mem p r := kV.elim fun p h => ⟨p,h.2⟩
     have rk := tree.2 t tk r ((words r).mpr ⟨l,lw,rf⟩) rt
-    obtain_dep ⟨D,_,rd⟩ := c.function.2.2 r ((c.domain r).mpr ⟨rk,ne⟩)
+    chaseₛ [c.function, ((c.domain r).mpr ⟨rk,ne⟩)] at r as ⟨D,_,rd⟩
     obtain_dep ⟨dV,dx⟩ := c.row_at_l Z hw lw fr b kV rd
     have kV' := (cut.2 k V |>.mp kV).2
     obtain_dep ⟨Y,W,yy,ww,proj⟩ := cand.2 k n V U kV' nU (short k km)
@@ -101,15 +100,15 @@ theoremₛ Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     (fun v vd => ((val v).mp vd).1),val⟩
   intro r _ rt l k S fr b rs
   have rf := fn0_function_l kp fr
-  obtain_dep ⟨V,_,kV⟩ := rf.2.2 k b.predecessor_mem
+  chaseₛ [rf, b.predecessor_mem] at k as ⟨V,_,kV⟩
   have km := tf.input_mem_of_pairMember (kV.elim fun p h => ⟨p,h.1,rt p h.2⟩)
-  obtain_dep ⟨E,_,ke⟩ := jf.2.2 k km
+  chaseₛ [jf] at k as ⟨E,_,ke⟩
   obtain_dep ⟨l',r',S',fr',b',rt',rs',law⟩ := (read ke).2
   have eq := b'.eq Z.1 b
   subst l'
   have eq := ((ds_restrict_iff_l I (fn0_function_l kp fr') tf.1).mpr rt').eq Z.1
     ((ds_restrict_iff_l I rf tf.1).mpr rt)
-  chaseₛ [c]
+  balance via [c]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureCommonPrefix
@@ -128,11 +127,11 @@ theoremₛ Td_zip_d.length_l {n m X Y W t v b : M.Domain} (zip : Td_zip_d t v b)
   apply Z.1.eq_of_same_members
   intro i
   refine ⟨fun im => ?_,fun inn => ?_⟩
-  · obtain_dep ⟨p,_,ip⟩ := fb.2.1 i im
+  · chaseₛ [fb] at i as ⟨p,_,ip⟩
     obtain_dep ⟨a,_,ia,_,_⟩ := (zip i p).mp ip
-    exact (ft.bound_l ia).1
-  · obtain_dep ⟨a,_,ia⟩ := ft.2.1 i inn
-    obtain_dep ⟨u,_,iu⟩ := fv.2.1 i inn
+    chaseₛ
+  · chaseₛ [ft] at i as ⟨a,_,ia⟩
+    chaseₛ [fv] at i as ⟨u,_,iu⟩
     obtain_dep ⟨p,pr⟩ := (I).total a u
     exact (fb.bound_l ((zip i p).mpr ⟨a,u,ia,iu,pr⟩)).1
 
@@ -156,7 +155,7 @@ theoremₛ rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H}
     obtain_dep ⟨bh,n,nw,t,tk,v,ft,fv,zip,hit⟩ := (val b).mp bR
     obtain_dep ⟨m,mw,bf⟩ := (space b).mp bh
     obtain_dep ⟨k,kw,df⟩ := (space d).mp dH
-    have e := zip.length_l Z ft fv (fn0_of_function_l kp bf)
+    haveₛ e := zip.length_l via [fn0_of_function_l kp bf]
     subst m
     have dn := (ds_restrict_iff_l I df bf.1).mpr db
     have kn : M.MemberSubset k n := fun i ik => by
@@ -175,14 +174,14 @@ theoremₛ rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H}
     obtain_dep ⟨i,j,fi,fj,read⟩ := cl_pair_maps_l Z pair
     obtain_dep ⟨N,nf,recode⟩ := ZF.fseq_compose_l I Z fi ff
     obtain_dep ⟨a,af,rec⟩ := ZF.fseq_compose_l I Z fj ff
-    have full := td_zip_of_recode_l Z pair fi fj read ff recode rec
+    haveₛ full := td_zip_of_recode_l via []
     have localize n (nw : M.mem n ω) : ∃ t v, M.mem t K ∧
         M.IsSetFunctionFromTo I t n U_t ∧ M.MemberSubset t N ∧
         M.MemberSubset v a ∧ Rq_prefix_hit_d P U_t K₀ F t v := by
       obtain_dep ⟨b,br,cut⟩ := (tree_branch_l I Z hw space ff).mp path n nw
       obtain_dep ⟨_,m,mw,t,tk,v,ft,fv,zip,hit⟩ := (val b).mp br
       have bf := cut.isSetFunctionFromTo ff (hw.transitive kp n nw)
-      have e := zip.length_l Z ft fv (fn0_of_function_l kp bf)
+      haveₛ e := zip.length_l via [fn0_of_function_l kp bf]
       subst m
       obtain_dep ⟨tn,va⟩ := (zip.subset_l Z ft fv (fn0_of_function_l kp bf) full).mp
         ((ds_restrict_iff_l I bf ff.1).mp cut)
@@ -191,16 +190,16 @@ theoremₛ rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H}
       obtain_dep ⟨t,v,tk,tf,tn,_,_⟩ := localize n nw
       exact ⟨t,tk,(ds_restrict_iff_l I tf nf.1).mpr tn⟩)
     have nb := (bad.branches N).mpr ⟨fn0_of_function_l kp nf,np⟩
-    obtain_dep ⟨A,_,na⟩ := bad.function.2.2 N nb
+    chaseₛ [bad.function] at N as ⟨A,_,na⟩
     apply (bad.witness N A na).2.2
     refine ⟨a,fn0_of_function_l kp af,fun n D nd => ?_⟩
     obtain_dep ⟨U,nU,_⟩ := (bad.witness N A na).2.1 n D nd
-    obtain_dep ⟨m,suc,mw⟩ := hw.1.2 n (nf.input_mem_of_pairMember nU)
+    obtain_dep ⟨m,suc,mw⟩ := hw.1.2 n (by chaseₛ)
     obtain_dep ⟨t,v,tk,tf,tn,va,hit⟩ := localize m mw
     have e := ((ds_restrict_iff_l I tf nf.1).mpr tn).2 n U |>.mpr ⟨suc.predecessor_mem,nU⟩
     have ne : ∃ p, M.mem p t := e.elim fun p h => ⟨p,h.2⟩
     have t₀ := (c.domain t).mpr ⟨tk,ne⟩
-    obtain_dep ⟨S,_,ts⟩ := c.function.2.2 t t₀
+    chaseₛ [c.function] at t as ⟨S,_,ts⟩
     have ft := fn0_of_function_l kp tf
     obtain_dep ⟨p,ps,fp,pv⟩ := hit t t₀ (fun _ h => h) m n S ft suc ts
     exact ⟨p,(c.row_at_l Z hw mw ft suc e ts).2 p ps |>.2 N nb tn A D na nd,fp,

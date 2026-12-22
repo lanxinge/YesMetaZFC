@@ -49,12 +49,12 @@ theoremₛ Tg_context_d.realize_native_l {w X R η C}
   have fs := context.finite_l nx ground.1
   have rank := (rr_rank_native_l I nx (ZF.modelsKP ground) η₀ C₀).mp ((rr_rank_truth_l I).mpr context.rank)
   have limit : N.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp context.limit)
   obtain_dep ⟨W, pool⟩ := tt_pool_exists_l J ground omega (χ.bound 1).val (χ.bound 6).val
-  have hW := pool.rank_mem_l (ZF.modelsKP ground) omega rank limit fs.omega_mem finite (χ.bound 6).property
+  haveₛ hW := pool.rank_mem_l via [rank, fs.omega_mem, (χ.bound 6).property]
   obtain_dep ⟨A, E, names, seq, product⟩ := pool
-  have hA := names.rank_mem_l (ZF.modelsKP ground) omega rank limit fs.omega_mem finite (χ.bound 6).property
+  haveₛ hA := names.rank_mem_l via [rank, fs.omega_mem, (χ.bound 6).property]
   have hE := ZF.v_fseq_mem_l J ground rank limit omega fs.omega_mem hA seq
   let W₀ : (rt_model_l C₀ nc).Domain := ⟨W, hW⟩
   have hw₀ : (θ.bound 0).val = w₀ := Subtype.ext hw
@@ -62,8 +62,8 @@ theoremₛ Tg_context_d.realize_native_l {w X R η C}
   have pool' : Formula.satisfies σ (tt_pool_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)) :=
     (fs.pool_sat_l (ZF.modelsKP ground) nc σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) hw₀).mpr
       ⟨A, E, hA, hE, names, seq, product⟩
-  obtain_dep ⟨ν, bound, proof⟩ := tg_realize_assemble_l (context.kernel_l nx nc) ρ χ θ W₀
-    old candidate subtype program prior current (show N.mem (χ.bound 1).val (θ.bound 0).val from hw₀.symm ▸ finite) pool'
+  obtain_dep ⟨ν, bound, proof⟩ := fillₛ tg_realize_assemble_l via
+    [context.kernel_l nx nc, old, show N.mem (χ.bound 1).val (θ.bound 0).val from hw₀.symm ▸ finite, pool']
   have hwρ : (ρ.bound 16).val = w₀ := (congrArg Subtype.val (prior 0)).symm.trans hw₀
   let ξ : Env (rt_model_l C₀ nc) 9 :=
     ⟨fun i => [ρ.bound 16,ρ.bound 18,ρ.bound 24,ρ.bound 29,χ.bound 1,χ.bound 6,W₀,χ.bound 0,ν].get i, ρ.free⟩
@@ -263,7 +263,7 @@ theoremₛ Ic_common_d.continue_renewal_l
   have hτ := (rt_limit_l fs'.transitive nd native (ε.bound 3)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp candidateDomain.2.1)
   have hτV : Pn.mem (ε.bound 3).val Vn := (common.image _).mpr
-    ⟨_,common.injection.1.input_mem_of_pairMember (images 3),images 3⟩
+    ⟨_,by chaseₛ,images 3⟩
   have belowNext : Pn.mem (ε.bound 3).val (ρₛ.bound 15).val :=
     bound _ (KP.v_ordinal_height_l native rv hτ.1 hτV)
   obtain_dep ⟨πp,eqp,v₂,seed₂,a₂,round₂⟩ := tg_restart_read_l (target.kernel_l mp.2.1 nd) ρₛ ε εr
@@ -309,7 +309,7 @@ theoremₛ Ic_common_d.continue_renewal_l
   have rankC := (rr_rank_native_l I mp.2.1 native ηn Cn).mp ((rr_rank_truth_l I).mpr target.rank)
   have limitC : Pn.IsLimitOrdinal ηn := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ηn)).mp target.limit)
+      (by closedₛ) (fun _ : Fin 1 => ηn)).mp target.limit)
   have height := (tg_round_control_l native rankC limitC fs' nd ρ₂ round₂).2.isLimitOrdinal
   have language := ((tg_round0_sat_l ρ₂).mp round₂).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at language
@@ -323,7 +323,7 @@ theoremₛ Ic_common_d.continue_renewal_l
     have hxN := (mp.2.2.2 x γ' hx).1
     exact limitτ.1.transitive (ρ₂.bound 39).val higher ⟨x,hxN⟩
       ((limitτ.1.mem higher).transitive (ε.bound 3).val belowNext ⟨x,hxN⟩ (lower x hx))
-  have base := Tg_raw_saved_base_d.of_code_l I hZF.1 slice omegaSlice code lowerτ
+  haveₛ base := Tg_raw_saved_base_d.of_code_l via [hZF.1, code]
   have name := Tg_saved_name_d.of_code_l I hZF.1 code (show Rd_entry_d S₀ (ρ₂.bound 19).val.val q from treeName)
   have sourceOmega := numbers.omega_l I (ZF.modelsKP hZF) hΩ hN.1
   have sourceCofinal := cofinal.native_l I hZF.1 mn.2.1 (kp_pair_l hN) hN.1

@@ -53,7 +53,7 @@ theoremₛ Rth_plot_d.codes_l (fx : M.mem f X) :
   have kX : M.MemberSubset κ X := fun x h => tx x (kx x h)
   obtain_dep ⟨Q,qx,read⟩ := full f fx
   rcases lev.unfold_l.2.2 with ⟨empty,base⟩ | ⟨m,_,G,σ,mn,prev,step⟩
-  · obtain_dep ⟨v,vx,query⟩ := rth_lookup_l Z hw oa lx hs amen false
+  · obtain_dep ⟨v,vx,query⟩ := fillₛ rth_lookup_l via [false]
     obtain_dep ⟨E,ex,cut⟩ := amen.1.exists_l k .fiber qx vx qx
     refine ⟨E,ex,fun i => (cut i).trans ((query.base_l base read (ot.mem kt) kX).trans
       (and_congr_right fun _ => ?_))⟩
@@ -69,7 +69,7 @@ theoremₛ Rth_plot_d.codes_l (fx : M.mem f X) :
       rcases tab with ⟨_,tab⟩ | ⟨j,jn,_⟩
       · exact ⟨a,p,z,tag,(tab z).mp zt⟩
       · exact (empty j jn).elim
-  · obtain_dep ⟨v,vx,query⟩ := rth_lookup_l Z hw oa lx hs amen true
+  · obtain_dep ⟨v,vx,query⟩ := fillₛ rth_lookup_l via [true]
     obtain_dep ⟨E,ex,cut⟩ := amen.1.exists_l k .fiber qx vx qx
     have sx : M.MemberSubset σ X := fun x h => tx x (prev.unfold_l.2.1.sub_l ot x h)
     refine ⟨E,ex,fun i => (cut i).trans ((query.next_l amen.1 sx step read (ot.mem kt) kX).trans
@@ -93,9 +93,9 @@ theoremₛ Rth_plot_d.codes_l (fx : M.mem f X) :
       exact ⟨b,bs,q,qX,T,tX,hit,u,tag,(rth_lookup_next_l tr fx amen.1 (sx _ bs) qX tX tag).mpr
         ⟨w,wi,a,p,z,code,y,call,ok⟩⟩
 
-theoremₛ Rth_plot_d.cut_l (fx : M.mem f X) (fn : M.IsSetInjectionFromTo I f U κ)
+theoremₛ Rth_plot_d.cut_l (fx) (fn : M.IsSetInjectionFromTo I f U κ)
     (cut : Ra_cut_d H U W) : M.mem W X := by
-  obtain_dep ⟨E,ex,read⟩ := plot.codes_l Z hw ot tx oa lx hs amen lev kt full fx
+  obtain_dep ⟨E,ex,read⟩ := fillₛ plot.codes_l via []
   apply ja_preimage_mem_l Z oa lx fx ex
   intro w
   rw [ra_cut_iff_l.mp cut w]
@@ -107,8 +107,8 @@ theoremₛ Rth_plot_d.closed_l (lim : M.IsLimitOrdinal θ) (level : Ja_value_d A
   have sub : M.MemberSubset θ X := fun i h => ((ht i).mp h).1
   refine ⟨amen.1,?_⟩
   intro U ux W cut
-  obtain_dep ⟨V,g,_,tr,uv,gx,inj⟩ := ja_container_l Z hw lim level ht kt num ux
+  obtain_dep ⟨V,g,_,tr,uv,gx,inj⟩ := fillₛ ja_container_l via []
   obtain_dep ⟨f,fx,fn⟩ := ja_restrict_injection_l Z lim.1 level gx ux (sub _ kt) inj (tr U uv)
-  exact plot.cut_l Z hw lim.1 sub lim.1 level hs amen lev kt full fx fn cut
+  balance [plot.cut_l, lim.1]
 
 end YesMetaZFC.SetTheory.InnerModel

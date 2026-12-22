@@ -18,7 +18,7 @@ noncomputable def Separates_d (F : (Nat → Bool) → Prop) : Prop :=
 
 namespace SeparatorTree
 
-private noncomputable def good_d (p q : Nat → Nat) (z : Nat) : Prop :=
+private noncomputable defₛ good_d (p q : Nat → Nat) (z : Nat) : Prop :=
   ∀ i < fst_l z, ∀ t < fst_l z,
     (p (pair_l i t) = 1 → entry_l (snd_l z) i = 1) ∧
     (q (pair_l i t) = 1 → entry_l (snd_l z) i = 0)
@@ -36,7 +36,7 @@ private theoremₛ good_test_m {X} {p q} (hp : Prim X p) (hq : Prim X q) :
   intro z
   simp only [good_d, a, bit, fst_pair_l, snd_pair_l]
 
-private theoremₛ good_path_m (p q : Nat → Nat) (f : Nat → Bool) (n : Nat) :
+private theoremₛ good_path_m (p q) (f : Nat → Bool) (n : Nat) :
     good_d p q (bits_code_l (path_l f n)) ↔ ∀ i < n, ∀ t < n,
       (p (pair_l i t) = 1 → f i = true) ∧ (q (pair_l i t) = 1 → f i = false) := by
   simp only [good_d, bits_code_l, fst_pair_l, snd_pair_l, path_length]
@@ -93,13 +93,13 @@ open Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPairing Logic.Arithme
 open Logic.Arithmetic.BinaryWord
 set_option autoImplicit false
 
-noncomputable def level_d (T : Nat → Bool) (a k : Nat) : Prop := ∃ t < 2^k, T (a*2^k+t) = true
+noncomputable defₛ level_d (T : Nat → Bool) (a k : Nat) : Prop := ∃ t < 2^k, T (a*2^k+t) = true
 
-noncomputable def child_l (a : Nat) (b : Bool) : Nat := a+a+b.toNat
+noncomputable defₛ child_l (a) (b : Bool) : Nat := a+a+b.toNat
 
-noncomputable def parent_d (T : Nat → Bool) : Prop := ∀ y, 1 < y → T y = true → T (y/2) = true
+noncomputable defₛ parent_d (T) : Prop := ∀ y, 1 < y → T y = true → T (y/2) = true
 
-theoremₛ level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
+theoremₛ level_step_m (T a k) : level_d T a (k+1) ↔
     level_d T (child_l a false) k ∨ level_d T (child_l a true) k := by
   let b := 2^k
   let l := (a+a)*b
@@ -147,10 +147,10 @@ private theoremₛ level_test_m (T) : Test_d T (fun z => level_d T (fst_l z) (sn
   intro z
   simp only [level_d, adr, fst_pair_l, snd_pair_l]
 
-noncomputable def prefer_d (T : Nat → Bool) (b : Bool) (a : Nat) : Prop :=
+noncomputable defₛ prefer_d (T b a) : Prop :=
   ∃ k, 0<a ∧ ¬level_d T (child_l a (!b)) k ∧ level_d T (child_l a b) k
 
-theoremₛ prefer_ce_m (T) (b : Bool) : Ce_d T (prefer_d T b) := by
+theoremₛ prefer_ce_m (T b) : Ce_d T (prefer_d T b) := by
   have child (d : Bool) : Test_d T (fun z => level_d T (child_l (fst_l z) d) (snd_l z)) := by
     have f : primitive_l (fun z => child_l (fst_l z) d) :=
       (primitive_l.add_m .left .left).add_m (primitive_l.const_m d.toNat)

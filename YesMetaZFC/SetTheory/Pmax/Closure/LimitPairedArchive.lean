@@ -62,7 +62,7 @@ theoremₛ cl_paired_limit_archive_l
     il_pair_cones_l Z hw small large branch pair cone big
   have tα := (dom t).mpr ⟨δ,tk⟩
   obtain_dep ⟨f,tf⟩ := (big.domain t).mp tα
-  have em := big.elementary t f d W S tf td sw.1
+  haveₛ em := big.elementary .. tf td sw.1
   obtain_dep ⟨_,_,_,p,r₀,v,ip,hc,rW,tuple,cert,vy,_⟩ := stage.link il iy iL lw lJ
   obtain_dep ⟨p',root,_,_,ip',_,_,_,_,_⟩ := stage.row i Y L iy iL
   have eq := ef.2 i p' p ip' ip
@@ -76,9 +76,9 @@ theoremₛ cl_paired_limit_archive_l
     cl_limit_archive_history_l Z wf hw zero root work cert owned hc sep ωW nw hδ big.model em kp
       (mark t δ f tk tf) initial below crit readOrd o oe core (vy.symm ▸ markY t Y f ty tf)
       (fun x => (readC x).trans ⟨fun r => ⟨(big.model.2.2.2 x y r).1,r⟩,And.right⟩)
-  obtain_dep ⟨low,top⟩ := cl_limit_height_bounds_l CM hw hΩ lim hh dom smallHeight strict ord height
+  obtain_dep ⟨low,top⟩ := fillₛ cl_limit_height_bounds_l via []
   have βΩ := αΩ.elim (fun eq => Or.inl (top eq)) (fun aΩ => Or.inr (low aΩ))
-  have well := cl_archive_terminal_wf_l Z hw βlim hΩ.1 βΩ root.iterable hist ordinary cut
+  haveₛ well := cl_archive_terminal_wf_l via [hΩ.1, root.iterable]
   let D := smdl_structure_l I (R := R) cone.model.2.1
   have hit (x : D.Domain) := bij.1.1.2.2 x.val x.property
   let emb (x : D.Domain) : {y // M.mem y C} := ⟨Classical.choose (hit x),(Classical.choose_spec (hit x)).1⟩
@@ -102,7 +102,7 @@ theoremₛ cl_paired_limit_archive_l
   obtain_dep ⟨Y',e',collapse⟩ := wc_iso_exists_l K (ZF.separates_l Z) (cl_wf_rel_of_well_l well) ext
   obtainₛ s, sf, sread := ⟪e' ∘ r⟫ via bij.1.1, (fn0_function_l K collapse.function)
   have read x a : Rd_entry_d x a s ↔ ∃ u, Rd_entry_d x u r ∧ Rd_entry_d u a e' :=
-    (sread x a).trans (and_iff_right_of_imp fun ⟨_,xu,_⟩ => bij.1.1.input_mem_of_pairMember xu)
+    (sread x a).trans (and_iff_right_of_imp fun ⟨_,xu,_⟩ => by chaseₛ)
   have iso : Wc_iso_d X R Y' s := by
     refine ⟨collapse.transitive,fn0_of_function_l K sf,?_,?_,?_⟩
     · intro a aY
@@ -112,7 +112,7 @@ theoremₛ cl_paired_limit_archive_l
       obtain_dep ⟨u,xu,ua⟩ := (read x a).mp xa
       obtain_dep ⟨v,zv,va⟩ := (read z a).mp za
       have uv := (collapse.bijection_l K).1.2 u v a ua va
-      exact bij.1.2 x z v (uv ▸ xu) zv
+      chaseₛ
     · intro x _ z _ a _ b _ xa zb
       obtain_dep ⟨u,xu,ua⟩ := (read x a).mp xa
       obtain_dep ⟨v,zv,vb⟩ := (read z b).mp zb
@@ -122,7 +122,7 @@ theoremₛ cl_paired_limit_archive_l
         ((sub.relation u v).trans ((and_iff_right uc).trans ((and_iff_right vc).trans
           (collapse.member u uc v vc a aY b bY ua vb))))
   obtain_dep ⟨α',T',N',G',a',R',P',len,new,last,sm,lastCone,_,tip⟩ :=
-    cl_history_collapse_terminal_l Z hw βlim hist ordinary cut collapse
+    (fillₛ cl_history_collapse_terminal_l via [])
   have zβ := (hist.diagram.model_domain z).mpr ⟨root.c,hist.first⟩
   obtain_dep ⟨u,zu⟩ := (ordinary.domain z).mp zβ
   obtain_dep ⟨j,c₀,X₁,S₀,f₀,_,_,_,jf,jz,d₀,Y₀,V₁,_,_,_,zd,_,m₀,leg⟩ := legs.read z u zu
@@ -134,7 +134,7 @@ theoremₛ cl_paired_limit_archive_l
   have edge {x : M.Domain} {b y : M'.Domain} (hx : M.mem x root.D)
       (bx : Rd_entry_d b.val x σ) (by₀ : Rd_entry_d b y (w 14)) : Rd_entry_d x y.val u :=
     (leg.read x y.val).mpr ⟨eqY.symm ▸ hx,y.property,b,bx,fEq.symm ▸ by₀⟩
-  have um := edge root.k.property kσ kentry
+  haveₛ um := edge via [root.k.property]
   have ua := edge root.a.property aσ (show Rd_entry_d (w 16) (w 17) (w 14) from check.2.2.2.2.2.2.2.1)
   have uJ := edge root.J.property Jσ (show Rd_entry_d (w 8) (w 15) (w 14) from check.2.2.2.2.2.2.1)
   have mC := leg.fn.output_mem_of_pairMember um
@@ -194,7 +194,7 @@ theoremₛ cl_limit_row_from_tables_l
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I sv.1 mx
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I sw.1 my
     exact ⟨sv,sw,(table.link il iv iL lw lJ).1,table.nested_l CM il iv lw⟩
-  obtain_dep ⟨A,F,pair,mark,_⟩ := cl_limit_pair_rows_l CM hw small large rows common images
+  obtain_dep ⟨A,F,pair,mark,_⟩ := fillₛ cl_limit_pair_rows_l via []
   have theory t c k (tc : Rd_entry_d t c N') (tk : Rd_entry_d t k H) :
       ∃ W S, ∃ src : Smem_d I c W S, M.TransitiveSet W ∧
         ∃ kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP,
@@ -209,12 +209,11 @@ theoremₛ cl_limit_row_from_tables_l
     obtain_dep ⟨d,S',Q,work,sep,ωW,nw,height⟩ := table.theory l W J' lw lJ
     obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 work.model sw
     exact_pack ⟨W,_,sw,work.transitive,work.kp,sep,ωW,work.kappa_mem,nw,height⟩
-  obtain_dep ⟨t,ht⟩ := lim.2.1
+  obtainₛ t from lim.2.1
   obtain_dep ⟨δ,a,F₀,N₀,J₀,X₀,table,tk,Y,L,W,J',c,R,d,S,iy,iL,lw,lJ,tc,sy,td,sw⟩ := stage t ht
   obtain_dep ⟨T₁,A₁,p₁,S₁,R₁,q,c',X,R',P,cone,sys,raw,well,β,p,root,_,_,_,H',_,_,_,_,_,height,ip,βlim,
     _,_,_,C,_,e,α',T',N',G',a',R'',_,iso,_,len,hist,last,sm,_,params⟩ :=
-    cl_paired_limit_archive_l CM wf hw zero hΩ lim αΩ small large lin pair hh dom smallHeight strict theory move fix
-      table ef il iy iL lw lJ tk (mark t c Y R tc sy.1) td sw
+    (fillₛ cl_paired_limit_archive_l via [mark t c Y R tc sy.1])
   exact_pack ⟨T₁,A₁,p₁,S₁,R₁,q,c',X,R',P,cone,sys,raw,well,β,p,root,C,e,α',T',N',G',H',a',R'',
     height,ip,βlim,iso,len,hist,last,sm,params⟩
 

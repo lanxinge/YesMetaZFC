@@ -27,7 +27,7 @@ theoremₛ inductive_value (hℳ : Theory.Models ℳ theory) (source : Carrier �
     (PureStageSemantics.inductive_correct hℳ source)
 
 theoremₛ core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : 𝒩.Carrier s) :
-    (inductive_core_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+    (inductive_core_spec vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons candidate (.cons source .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element candidate ↔ Mem 𝒩 element source ∧
         ∀ inductiveSet, 𝒩.relInterp .isInductiveSet (.cons inductiveSet .nil) →
@@ -39,12 +39,12 @@ theoremₛ core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : �
 theoremₛ inductive_core (hℳ) :
     inductive_core_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := inductive_core_definition_instance
-    (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set]) (.fvar .here))
+    (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set]) vₘ[.here])
   intro candidate source
   intro _
   apply ((PureCompletedStage.realizes hℳ).function .inductiveCore (.cons source .nil) candidate).symm.trans
   apply (PureRelationSetOperations.inductiveCore_correct hℳ candidate source).trans
-  apply Iff.trans ?_ (core_semantics (E hℳ).model source candidate).symm
+  apply Iff.trans ?_ (fillₛ core_semantics .. source candidate).symm
   apply forall_congr'
   intro element
   apply iff_congr Iff.rfl
@@ -63,7 +63,7 @@ theoremₛ omega (hℳ) :
     (E hℳ).relation .isInductiveSet (.cons candidate .nil) ∧
       F hℳ .inductiveCore (.cons candidate .nil) = candidate
   exact ((PureCompletedStage.realizes hℳ).function .omega .nil candidate).symm.trans
-    ((PureRoundOneSpecifications.omega_core_spec hℳ candidate _ hCore).trans
+    ((fillₛ PureRoundOneSpecifications.omega_core_spec via [hCore]).trans
       (and_congr (inductive_value hℳ candidate).symm Iff.rfl))
 
 theoremₛ infinity_semantics (𝒩) :

@@ -123,7 +123,7 @@ theoremₛ relationCompositionSchema_correct (hℳ env element) :
 /-- 原函数项的两个槽是外层关系、内层关系；成员规格的执行顺序相反。 -/
 noncomputable def relationCompositionGraph : Formula ℒ [] (Project.fo_bound_context 3) :=
   applyTemplate (setGraph relationCompositionSchema)
-    (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
+    𝒂ₘ(vₘ[.here] , vₘ[.there (.there .here)] , vₘ[.there .here])
 
 theoremₛ relationComposition_order (output second first : Carrier ℳ) :
     relationCompositionGraph.satisfies (templateEnv (.cons output (.cons second (.cons first .nil)))) ↔

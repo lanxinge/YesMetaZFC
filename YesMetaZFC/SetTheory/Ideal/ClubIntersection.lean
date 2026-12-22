@@ -21,7 +21,7 @@ private theoremₛ ordinal_max_mem_l (hE : Extensional M) {κ α β}
     ∃ γ, M.mem γ κ ∧ M.mem α γ ∧ M.mem β γ := by
   rcases hκ.1.compare_eq_l hE hα hβ with rfl | hαβ | hβα
   · obtain_dep ⟨γ, hγκ, hαγ⟩ := hκ.2.2 α hα
-    exact ⟨γ, hγκ, hαγ, hαγ⟩
+    balance via []
   · obtain_dep ⟨γ, hγκ, hβγ⟩ := hκ.2.2 β hβ
     exact ⟨γ, hγκ, (hκ.1.mem hγκ).transitive β hβγ α hαβ, hβγ⟩
   · obtain_dep ⟨γ, hγκ, hαγ⟩ := hκ.2.2 α hα
@@ -51,7 +51,7 @@ private theoremₛ ordinal_succ_mem_limit_l {κ γ} (hKP : M.Models KP)
     rcases (hsEq δ).mp hδ with hδγ | rfl
     · exact (KP.mem_irrefl_d hKP _ (hγOrd.transitive δ hδγ γ hγδ)).elim
     · exact (KP.mem_irrefl_d hKP _ hγδ).elim
-  · exact ⟨s, hsκ, hsEq⟩
+  · balance via []
   · rcases (hsEq κ).mp hκs with hκγ | rfl
     · exact (KP.mem_irrefl_d hKP _ (hκ.1.transitive γ hγ κ hκγ)).elim
     · exact (KP.mem_irrefl_d hKP _ hγ).elim
@@ -66,7 +66,7 @@ theoremₛ fn0_to_interp_l (hZF : M.Models ZF) {A B F} (hF : Fn0_d A B F) :
   letₛ (point) G := ⟪a ∈ A ↦ b ∈ B | Rd_entry_d(a, b, F)⟫ using I with hG, read
   case value =>
     intro a ha
-    obtain_dep ⟨b, hb, h⟩ := hF.2.1 a ha
+    chaseₛ [hF] at a as ⟨b, hb, h⟩
     exact ⟨b, hb, h, fun c hc => hF.2.2 a ha b hb c (hF.bound_l hc).2 h hc⟩
   exact ⟨G, hG, fun a b => (read a b).trans ⟨fun ⟨_, h⟩ => h,
     fun h => ⟨(hF.bound_l h).1, h⟩⟩⟩
@@ -105,7 +105,7 @@ theoremₛ zf_least_in_ordinal_l (hZF) {k}
     · rfl
     · exact (hm₂ y₁ h₁₂ hφ₁).elim
     · exact (hm₁ y₂ h₂₁ hφ₂).elim
-  case bound => exact fun _ _ _ h => h.1
+  case bound => balance via []
   exact ⟨G, fn0_of_function_l K hG, fun x y hxy =>
     let ⟨hx, hyκ, hφ, _⟩ := (read x y).mp hxy
     ⟨hx, hyκ, hφ⟩⟩
@@ -125,7 +125,7 @@ private theoremₛ oc_fn_bound_l (hZF) {κ F γ}
     · have haκ := ((hs a).mp ha).elim (fun h => hκ.isCardinal.1.transitive γ hγ a h) (fun he => he ▸ hγ)
       chaseₛ
   letₛ ran := ⟪ranₛ(R)⟫
-  obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hsκ hRs hran).exists_bound
+  obtain_dep ⟨b, hbκ, hb⟩ := (fillₛ hκ.range_bounded_of_domain_mem via []).exists_bound
   obtain_dep ⟨δ, hδκ, hγδ, hbδ⟩ := ordinal_max_mem_l hZF.1 hκ.isLimitOrdinal hγ hbκ
   refine ⟨δ, hδκ, hγδ, fun ξ η hξ hξη => ?_⟩
   have hηran : M.mem η ran := (hran η).mpr ⟨ξ, (hR.2 ξ η).mpr ⟨(hs ξ).mpr hξ, (readG ξ η).mpr hξη⟩⟩
@@ -145,7 +145,7 @@ theoremₛ oc_fn_club_l (hZF) {ω κ F}
   let ρC : Env M 1 := (⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F
   letₛ C := ⟪α ∈ κ |
     Formula.satisfies_isLimitOrdinal_iff(α) ∧ ∀ ξ η, ξ ∈ α → rd_entry0_sat_l(ξ, η, F) → η ∈ α⟫ with spec
-  let φS : BinarySchema 1 := { code := closedₛ oc_step_cond_m (.bound 2) (.bound 1) .newest }
+  let φS : BinarySchema 1 := { code := closedₛ set! (δ γ F) ⟪⌜oc_step_cond_m⌝ₚ(F, γ, δ)⟫ }
   have hφS γ δ : φS.denote ρC γ δ ↔ Oc_step_cond_d F γ δ := readₛ oc_step_cond_sat_l hZF.1 ..
   obtain_dep ⟨G₀, hG₀, readG₀⟩ := zf_least_in_ordinal_l hZF φS ρC hκ.isCardinal.1
     (fun γ hγ => oc_fn_bound_l I hZF hκ hF hγ |>.imp fun δ hδ => ⟨hδ.1, (hφS γ δ).mpr hδ.2⟩)
@@ -157,7 +157,7 @@ theoremₛ oc_fn_club_l (hZF) {ω κ F}
   · obtain_dep ⟨β₀, hβ₀κ, hββ₀⟩ := hκ.isLimitOrdinal.2.2 β hβ
     obtain_dep ⟨g, hg, hg₀, hgs⟩ := ZFC.iterate_l I hZF hω hG hβ₀κ
     letₛ α := ⟪⋃(ranₛ(g) as ran)⟫
-    obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ hg hran).exists_bound
+    obtain_dep ⟨b, hbκ, hb⟩ := (fillₛ hκ.range_bounded_of_domain_mem via []).exists_bound
     have hαb : M.MemberSubset α b := by
       intro x hx
       obtain_dep ⟨γ, hγran, hxγ⟩ := (hα x).mp hx
@@ -167,7 +167,7 @@ theoremₛ oc_fn_club_l (hZF) {ω κ F}
     have hαTrans : M.TransitiveSet α := fun x hx y hy => by
       obtain_dep ⟨γ, hγran, hxγ⟩ := (hα x).mp hx
       obtain_dep ⟨n, hng⟩ := (hran γ).mp hγran
-      have hγκ := hg.output_mem_of_pairMember hng
+      chaseₛ as hγκ : M.mem γ κ
       exact (hα y).mpr ⟨γ, hγran, (hκ.isCardinal.1.mem hγκ).transitive x hxγ y hy⟩
     have hαOrd : M.IsOrdinal α := by
       balance [Structure.IsOrdinal.of_transitive_subset, hκ.isCardinal.1.mem]
@@ -179,17 +179,17 @@ theoremₛ oc_fn_club_l (hZF) {ω κ F}
       refine ⟨hαOrd, ⟨β, hβα⟩, fun ξ hξα => ?_⟩
       obtain_dep ⟨γ, hγran, hξγ⟩ := (hα ξ).mp hξα
       obtain_dep ⟨n, hng⟩ := (hran γ).mp hγran
-      obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n (hg.input_mem_of_pairMember hng)
-      obtain_dep ⟨δ, _, hmδ⟩ := hg.2.2 m hmω
+      obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n (by chaseₛ)
+      chaseₛ [hg] at m as ⟨δ, _, hmδ⟩
       have hδran : M.mem δ ran := (hran δ).mpr ⟨m, hmδ⟩
-      have hγδ := ((hφS γ δ).mp (readG₀ γ δ ((readG γ δ).mp (hgs n m γ δ hmn hng hmδ))).2.2).1
+      have hγδ := ((hφS γ δ).mp (readG₀ γ δ ((readG γ δ).mp (fillₛ hgs via []))).2.2).1
       exact ⟨γ, (hα γ).mpr ⟨δ, hδran, hγδ⟩, hξγ⟩
     refine ⟨α, (spec α).mpr ⟨hακ, hαLim, fun ξ η hξα hξη => ?_⟩, hβα⟩
     obtain_dep ⟨γ, hγran, hξγ⟩ := (hα ξ).mp hξα
     obtain_dep ⟨n, hng⟩ := (hran γ).mp hγran
-    obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n (hg.input_mem_of_pairMember hng)
-    obtain_dep ⟨δ, _, hmδ⟩ := hg.2.2 m hmω
-    have hstep := ((hφS γ δ).mp (readG₀ γ δ ((readG γ δ).mp (hgs n m γ δ hmn hng hmδ))).2.2).2
+    obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n (by chaseₛ)
+    chaseₛ [hg] at m as ⟨δ, _, hmδ⟩
+    have hstep := ((hφS γ δ).mp (readG₀ γ δ ((readG γ δ).mp (fillₛ hgs via []))).2.2).2
     exact (hα η).mpr ⟨δ, (hran δ).mpr ⟨m, hmδ⟩, hstep ξ η (Or.inl hξγ) hξη⟩
 
 private set_predicate Oc_inter_step_d / oc_inter_step_m (C₀ C₁ β α) in M :=
@@ -201,14 +201,14 @@ theoremₛ oc_inter_club_l (hZF) {ω κ C₀ C₁}
     (hC₀ : Oc_club_d κ C₀) (hC₁ : Oc_club_d κ C₁) :
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔ M.mem α C₀ ∧ M.mem α C₁ := by
   letₛ C := ⟪z ∈ C₀ | z ∈ C₁⟫
-  let φ : BinarySchema 2 := { code := closedₛ oc_inter_step_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (α β z u) ⟪⌜oc_inter_step_m⌝ₚ(u, z, β, α)⟫ }
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => C₀⟩ : Env M 0).push C₀).push C₁
   have hφ β α : φ.denote ρ β α ↔ Oc_inter_step_d C₀ C₁ β α := readₛ oc_inter_step_sat_l ..
   obtain_dep ⟨F, hF, readF⟩ := zf_least_in_ordinal_l hZF φ ρ hκ.isCardinal.1 (fun β hβ => by
     obtain_dep ⟨γ, hγC₀, hβγ⟩ := hC₀.2 β hβ
     obtain_dep ⟨α, hαC₁, hγα⟩ := hC₁.2 γ (hC₀.1.1 γ hγC₀)
     exact ⟨α, hC₁.1.1 α hαC₁, (hφ β α).mpr ⟨hαC₁, γ, hγC₀, hβγ, hγα⟩⟩)
-  obtain_dep ⟨CF, hCF, specF⟩ := oc_fn_club_l I hZF hω hωκ hκ hF
+  obtain_dep ⟨CF, hCF, specF⟩ := fillₛ oc_fn_club_l via []
   refine ⟨C, ⟨⟨fun α hα => hC₀.1.1 α ((hC α).mp hα).1, fun α hακ hacc => (hC α).mpr ⟨
     hC₀.1.2 α hακ ⟨hacc.1.imp (fun _ h => ⟨h.1, ((hC _).mp h.2).1⟩),
       fun β hβ => (hacc.2 β hβ).imp (fun _ h => ⟨h.1, h.2.1, ((hC _).mp h.2.2).1⟩)⟩,
@@ -219,13 +219,13 @@ theoremₛ oc_inter_club_l (hZF) {ω κ C₀ C₁}
   obtain_dep ⟨hακ, hαLim, hcl⟩ := (specF α).mp hαCF
   refine ⟨α, (hC α).mpr ⟨hC₀.mem_of_limit_subset_l hαLim hακ fun ξ hξ => ?_,
     hC₁.mem_of_limit_subset_l hαLim hακ fun ξ hξ => ?_⟩, hβα⟩
-  · obtain_dep ⟨η, _, hξη⟩ := hF.2.1 ξ (hκ.isCardinal.1.transitive α hακ ξ hξ)
+  · chaseₛ [hF, (hκ.isCardinal.1.transitive α hακ ξ hξ)] at ξ as ⟨η, _, hξη⟩
     have ⟨_, γ, hγC₀, hξγ, hγη⟩ := (hφ ξ η).mp (readF ξ η hξη).2.2
-    have hηα := hcl ξ η hξ hξη
+    haveₛ hηα := hcl via []
     exact ⟨γ, (hκ.isCardinal.1.mem hακ).transitive η hηα γ hγη, hξγ, hγC₀⟩
-  · obtain_dep ⟨η, _, hξη⟩ := hF.2.1 ξ (hκ.isCardinal.1.transitive α hακ ξ hξ)
+  · chaseₛ [hF, (hκ.isCardinal.1.transitive α hακ ξ hξ)] at ξ as ⟨η, _, hξη⟩
     have ⟨hηC₁, γ, _, hξγ, hγη⟩ := (hφ ξ η).mp (readF ξ η hξη).2.2
-    have hηα := hcl ξ η hξ hξη
+    haveₛ hηα := hcl via []
     exact ⟨η, hηα, (hκ.isCardinal.1.mem (hκ.isCardinal.1.transitive α hακ η hηα)).transitive
       γ hγη ξ hξγ, hηC₁⟩
 
@@ -244,31 +244,31 @@ theoremₛ oc_diagonal_club_l (hZF) {ω κ P H}
       M.mem α κ ∧ ∀ ξ A, M.mem ξ α → Rd_entry_d ξ A H → M.mem α A := by
   let ρH : Env M 1 := (⟨Fin.elim0, fun _ => H⟩ : Env M 0).push H
   letₛ D := ⟪α ∈ κ | ∀ ξ A, ξ ∈ α → rd_entry0_sat_l(ξ, A, H) → α ∈ A⟫ with spec
-  let φS : BinarySchema 1 := { code := closedₛ oc_diag_cond_m (.bound 2) (.bound 1) .newest }
+  let φS : BinarySchema 1 := { code := closedₛ set! (δ γ H) ⟪⌜oc_diag_cond_m⌝ₚ(H, γ, δ)⟫ }
   have hφS γ δ : φS.denote ρH γ δ ↔ Oc_diag_cond_d H γ δ := readₛ oc_diag_cond_sat_l hZF.1 ..
   obtain_dep ⟨F, hF, readF⟩ := zf_least_in_ordinal_l hZF φS ρH hκ.isCardinal.1 (fun γ hγ => by
     obtain_dep ⟨s, hsκ, hs⟩ := ordinal_succ_mem_limit_l K hκ.isLimitOrdinal hγ
-    let ψ : BinarySchema 2 := { code := closedₛ oc_diag_fiber_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let ψ : BinarySchema 2 := { code := closedₛ set! (η ξ γ H) ⟪⌜oc_diag_fiber_m⌝ₚ(H, γ, ξ, η)⟫ }
     let ρψ : Env M 2 := ρH.push γ
     have hψ ξ η : ψ.denote ρψ ξ η ↔ Oc_diag_fiber_d H γ ξ η := readₛ oc_diag_fiber_sat_l hZF.1 ..
     obtain_dep ⟨g₀, hg₀, readg₀⟩ := zf_least_in_ordinal_l hZF ψ ρψ hκ.isCardinal.1 (fun ξ hξ => by
       have hξκ := ((hs ξ).mp hξ).elim (fun h => hκ.isCardinal.1.transitive γ hγ ξ h) (fun he => he ▸ hγ)
-      obtain_dep ⟨A, _, hξA⟩ := hH.2.1 ξ hξκ
+      chaseₛ [hH] at ξ as ⟨A, _, hξA⟩
       obtain_dep ⟨η, hηA, hγη⟩ := (hC ξ A hξA).2 γ hγ
       exact ⟨η, (hC ξ A hξA).1.1 η hηA, (hψ ξ η).mpr ⟨A, hξA, hηA, hγη⟩⟩)
     obtain_dep ⟨g, hg, readg⟩ := fn0_to_interp_l I hZF hg₀
     letₛ ran := ⟪ranₛ(g)⟫
-    obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hsκ hg hran).exists_bound
+    obtain_dep ⟨b, hbκ, hb⟩ := (fillₛ hκ.range_bounded_of_domain_mem via []).exists_bound
     obtain_dep ⟨δ, hδκ, hγδ, hbδ⟩ := ordinal_max_mem_l hZF.1 hκ.isLimitOrdinal hγ hbκ
     refine ⟨δ, hδκ, (hφS γ δ).mpr ⟨hγδ, fun ξ A hξ hξA => ?_⟩⟩
-    obtain_dep ⟨η, _, hξη⟩ := hg₀.2.1 ξ ((hs ξ).mpr hξ)
+    chaseₛ [hg₀, ((hs ξ).mpr hξ)] at ξ as ⟨η, _, hξη⟩
     obtain_dep ⟨A', hξA', hηA', hγη⟩ := (hψ ξ η).mp (readg₀ ξ η hξη).2.2
     have eq := hH.2.2 ξ (hH.bound_l hξA).1 A' (hH.bound_l hξA').2 A (hH.bound_l hξA).2 hξA' hξA
     have hηran : M.mem η ran := (hran η).mpr ⟨ξ, (readg ξ η).mpr hξη⟩
     have hηδ : M.mem η δ := (hb η hηran).elim (fun he => he ▸ hbδ)
       (fun hηb => (hκ.isCardinal.1.mem hδκ).transitive b hbδ η hηb)
-    exact ⟨η, eq ▸ hηA', hγη, hηδ⟩)
-  obtain_dep ⟨CF, hCF, specCF⟩ := oc_fn_club_l I hZF hω hωκ hκ hF
+    balance via [])
+  obtain_dep ⟨CF, hCF, specCF⟩ := fillₛ oc_fn_club_l via []
   refine ⟨D, ⟨⟨fun α hα => ((spec α).mp hα).1, fun α hακ hacc => (spec α).mpr ⟨hακ, ?_⟩⟩, ?_⟩, spec⟩
   · intro ξ A hξα hξA
     apply (hC ξ A hξA).1.2 α hακ
@@ -282,20 +282,20 @@ theoremₛ oc_diagonal_club_l (hZF) {ω κ P H}
       (fun h => hγOrd.transitive γ₁ hγ₁γ ξ ((hαOrd.mem hγ₁α).transitive γ₀ h ξ hξγ₀))
       (fun he => hγOrd.transitive γ₁ hγ₁γ ξ (he ▸ hξγ₀))
     have hβγ : M.mem β γ := hβ.elim (fun h => hγOrd.transitive γ₁ hγ₁γ β h) (fun he => he ▸ hγ₁γ)
-    exact ⟨γ, hγα, hβγ, ((spec γ).mp hγD).2 ξ A hξγ hξA⟩
+    balance via []
   · intro β hβ
     obtain_dep ⟨α, hαCF, hβα⟩ := hCF.2 β hβ
     obtain_dep ⟨hακ, hαLim, hcl⟩ := (specCF α).mp hαCF
     refine ⟨α, (spec α).mpr ⟨hακ, fun ξ A hξα hξA => ?_⟩, hβα⟩
     apply (hC ξ A hξA).1.2 α hακ
-    obtain_dep ⟨δ₀, _, hξδ₀⟩ := hF.2.1 ξ (hκ.isCardinal.1.transitive α hακ ξ hξα)
+    chaseₛ [hF] at ξ as ⟨δ₀, _, hξδ₀⟩
     obtain ⟨_, hstep₀⟩ := (hφS ξ δ₀).mp (readF ξ δ₀ hξδ₀).2.2
     obtain_dep ⟨η₀, hη₀A, _, hη₀δ₀⟩ := hstep₀ ξ A (Or.inr rfl) hξA
-    have hδ₀α := hcl ξ δ₀ hξα hξδ₀
+    haveₛ hδ₀α := hcl via []
     have hη₀α := (hκ.isCardinal.1.mem hακ).transitive δ₀ hδ₀α η₀ hη₀δ₀
     refine ⟨⟨η₀, hη₀α, hη₀A⟩, fun β' hβ'α => ?_⟩
     obtain_dep ⟨γ, hγα, hξγ, hβ'γ⟩ := ordinal_max_le_l hZF.1 (hκ.isCardinal.1.mem hακ) hξα hβ'α
-    obtain_dep ⟨δ, _, hγδ⟩ := hF.2.1 γ (hκ.isCardinal.1.transitive α hακ γ hγα)
+    chaseₛ [hF, (hκ.isCardinal.1.transitive α hακ γ hγα)] at γ as ⟨δ, _, hγδ⟩
     have hδα := hcl γ δ hγα hγδ
     obtain_dep ⟨_, hstep⟩ := (hφS γ δ).mp (readF γ δ hγδ).2.2
     obtain_dep ⟨η, hηA, hγη, hηδ⟩ := hstep ξ A hξγ hξA
@@ -303,7 +303,7 @@ theoremₛ oc_diagonal_club_l (hZF) {ω κ P H}
     have hβ'η : M.mem β' η := hβ'γ.elim
       (fun h => (hκ.isCardinal.1.mem hακ |> fun hαOrd => (hαOrd.mem hηα).transitive γ hγη β' h))
       (fun he => he ▸ hγη)
-    exact ⟨η, hηα, hβ'η, hηA⟩
+    balance via []
 
 /-- 纯 ZF 中正则不可数基数上少于 κ 个 club 的交仍为 club。 -/
 theoremₛ oc_small_inter_club_l (hZF) {ω κ δ P H}
@@ -319,10 +319,10 @@ theoremₛ oc_small_inter_club_l (hZF) {ω κ δ P H}
     case value =>
       intro ξ _
       by_cases hξ : M.mem ξ δ
-      · obtain_dep ⟨A, _, hξA⟩ := hH.2.1 ξ hξ
+      · chaseₛ [hH] at ξ as ⟨A, _, hξA⟩
         refine ⟨A, (hP' A).mpr (.inl (hH.bound_l hξA).2), .inl ⟨hξ, hξA⟩, fun A' hA' => ?_⟩
         rcases hA' with hA' | hA'
-        · exact hH.2.2 ξ hξ A (hH.bound_l hξA).2 A' (hH.bound_l hA'.2).2 hξA hA'.2
+        · balance [hH.2.2]
         · exact (hA'.1 hξ).elim
       · refine ⟨κ, (hP' κ).mpr (.inr rfl), .inr ⟨hξ, rfl⟩, fun A' hA' => ?_⟩
         rcases hA' with hA' | hA'

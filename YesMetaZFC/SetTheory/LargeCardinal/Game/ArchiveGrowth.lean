@@ -38,12 +38,12 @@ theoremₛ Tg_archive_step_d.image_l {ω d N W j p q}
     Fin.cases (ia 1) (Fin.cases (ia 0) (Fin.cases (ia 2) (Fin.cases (ia 3)
       (Fin.cases (ia 4) (fun i => Fin.elim0 i)))))
   have moved i : Rd_entry_d (u i) (a' i) q := by
-    obtain_dep ⟨y,_,hy⟩ := right.1.1.2.2 (u i) (edge.output_mem_of_pairMember (images i))
+    chaseₛ [right.1] at (u i) as ⟨y,_,hy⟩
     have eq := left.2 _ y (a' i) (square _ _ _ (images i) hy) (old i)
     exact eq ▸ hy
   obtain_dep ⟨name,succ,real,labels,x,entry,graph⟩ :=
-    link.image_l hZF hw model target nt right a' b moved ib
+    (fillₛ link.image_l via [])
   have recovery : M.MemberSubset (a 4) (b 4) := fun r hr => (graph r).mpr (Or.inl hr)
-  exact_pack ⟨name,succ,Fin.cases real (Fin.cases labels (Fin.cases recovery (fun i => Fin.elim0 i))),x,entry,graph⟩
+  exact_pack ⟨name,succ,by rowₛ,x,entry,graph⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

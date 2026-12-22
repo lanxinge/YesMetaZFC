@@ -32,7 +32,7 @@ private theoremₛ sp_cap_l (Z : M.Models ZF) {ω P D} (hω : M.IsOmega ω) (hP 
     obtain ⟨S, hs, h⟩ := fe_prefix_range_l I Z hω hjw hD
     obtain ⟨U, hU, hu, cover⟩ := fe_finite_cover_l I Z hω hs (fun T ht => by
       obtain ⟨k, _, hkT⟩ := (h T).mp ht
-      exact ⟨(hP T).mp (hD.output_mem_of_pairMember hkT), fin k T hkT⟩)
+      exact ⟨(hP T).mp (by chaseₛ), fin k T hkT⟩)
     obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I Z hω hU).mp hu
     have exists_bound : ∃ c, M.mem c ω ∧ Sp_cap_d I D i c := by
       have hm : ∃ t, M.mem t ω ∧ Ev_ord_le_d i t ∧ M.MemberSubset b t := by
@@ -66,7 +66,7 @@ private theoremₛ sp_cap_l (Z : M.Models ZF) {ω P D} (hω : M.IsOmega ω) (hP 
     · exact e
     · exact (cdata.2.2 b h bdata.2.1).elim
     · exact (bdata.2.2 c h cdata.2.1).elim
-  case bound => exact fun i b _ h => h.1
+  case bound => balance via []
   have cap i b (h : M.PairMember I i b f) := (((ff i b).mp h).2).2
   refine ⟨f, hf, fun i j b c hij hi hj => ?_, fun i b hi => (cap i b hi).1⟩
   have hc := (cap j c hj).1
@@ -109,7 +109,7 @@ private theoremₛ sp_incr_ge_l (Z) {ω q i a} (hω)
   have hi := hq.input_mem_of_pairMember hia
   have ha := hq.output_mem_of_pairMember hia
   refine (o.compare_eq_l Z.1 hi ha).elim Or.inr (fun h => Or.inl (h.resolve_right (fun h => ?_)))
-  obtainₛ r, hr := ⟪q ↾ i⟫ using I
+  letₛ r := ⟪q ↾ i⟫ using I
   have rf := hr.isSetFunctionFromTo hq (o.transitive i hi)
   have inj : M.IsSetInjective I r := by
     intro x y b hx hy
@@ -133,18 +133,18 @@ private theoremₛ sp_window_unique_l (Z) {ω q i j a b c d x} (hω hq inc)
       (hx : M.mem x b) (hy : Ev_ord_le_d c x) : False := by
     obtain ⟨s, hs, _, hsb⟩ := h
     obtain ⟨_, _, hjc, _⟩ := g
-    have sj : Ev_ord_le_d s j := (o.compare_eq_l Z.1 (hq.input_mem_of_pairMember hsb)
-      (hq.input_mem_of_pairMember hjc)).elim Or.inr (fun h => Or.inl (h.resolve_right (fun h =>
+    have sj : Ev_ord_le_d s j := (o.compare_eq_l Z.1 (by chaseₛ)
+      (by chaseₛ)).elim Or.inr (fun h => Or.inl (h.resolve_right (fun h =>
       ((hs j).mp h).elim
-        (fun h => KP.mem_irrefl_d K j ((o.mem (hq.input_mem_of_pairMember hjc)).transitive i hij j h))
+        (fun h => KP.mem_irrefl_d K j ((o.mem (by chaseₛ)).transitive i hij j h))
         (fun h => KP.mem_irrefl_d K i (Z.1.eq_of_same_members j i h ▸ hij)))))
-    have xc : M.mem x c := sj.elim (fun h => (o.mem (hq.output_mem_of_pairMember hjc)).transitive b
+    have xc : M.mem x c := sj.elim (fun h => (o.mem (by chaseₛ)).transitive b
       (inc s j b c h hsb hjc) x hx) (fun e => hq.1.2 j b c (e ▸ hsb) hjc ▸ hx)
-    exact hy.elim (fun h => KP.mem_irrefl_d K c ((o.mem (hq.output_mem_of_pairMember hjc)).transitive x xc c h))
+    exact hy.elim (fun h => KP.mem_irrefl_d K c ((o.mem (by chaseₛ)).transitive x xc c h))
       (fun e => KP.mem_irrefl_d K c (e.symm ▸ xc))
   have hi : M.PairMember I i a q := h.elim fun _ h => h.2.1
   have hj : M.PairMember I j c q := g.elim fun _ h => h.2.1
-  exact (o.compare_eq_l Z.1 (hq.input_mem_of_pairMember hi) (hq.input_mem_of_pairMember hj)).elim id
+  exact (o.compare_eq_l Z.1 (by chaseₛ) (by chaseₛ)).elim id
     (fun hl => (hl.elim (fun h' => gap h' h g hxb hy) (fun h' => gap h' g h hxd hx)).elim)
 
 /-- 无界的递增函数族中有一条函数，其无穷多个相邻区间各含一个完整包。 -/
@@ -167,15 +167,15 @@ private theoremₛ sp_good_intervals_l (Z : M.Models ZFC) {ω W P J E D N H} (h�
   have hc := hf.output_mem_of_pairMember hac
   have hb := qf.output_mem_of_pairMember hjb
   rcases o.compare_eq_l z.1 hc hb with e | h | h
-  · obtain ⟨T, _, haT⟩ := pack.graph.2.2 a (qf.output_mem_of_pairMember hia)
+  · chaseₛ [pack.graph] at a as ⟨T, _, haT⟩
     exact (hit (bound i ((gg i).mpr ⟨hi, a, b, a, T, ⟨j, hj, hia, hjb⟩, haT, fun x hx =>
-      ⟨(o.compare_eq_l z.1 (qf.output_mem_of_pairMember hia)
+      ⟨(o.compare_eq_l z.1 (by chaseₛ)
         ((hP T).mp (pack.graph.output_mem_of_pairMember haT) x hx)).elim Or.inr
           (fun h => Or.inl (h.resolve_right (pack.late a T haT x hx))),
         e ▸ (cap a c hac).2 a T (Or.inr rfl) haT x hx⟩⟩))).elim
-  · obtain ⟨T, _, haT⟩ := pack.graph.2.2 a (qf.output_mem_of_pairMember hia)
+  · chaseₛ [pack.graph] at a as ⟨T, _, haT⟩
     exact (hit (bound i ((gg i).mpr ⟨hi, a, b, a, T, ⟨j, hj, hia, hjb⟩, haT, fun x hx =>
-      ⟨(o.compare_eq_l z.1 (qf.output_mem_of_pairMember hia)
+      ⟨(o.compare_eq_l z.1 (by chaseₛ)
         ((hP T).mp (pack.graph.output_mem_of_pairMember haT) x hx)).elim Or.inr
           (fun h => Or.inl (h.resolve_right (pack.late a T haT x hx))),
         (o.mem hb).transitive c h x ((cap a c hac).2 a T (Or.inr rfl) haT x hx)⟩⟩))).elim
@@ -194,7 +194,7 @@ private theoremₛ sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (h�
   obtain ⟨R, hr, hR⟩ := fe_prefix_range_l I Z hω hb pack.graph
   obtain ⟨U, hU, hu, cover⟩ := fe_finite_cover_l I Z hω hr (fun T ht => by
     obtain ⟨i, _, hiT⟩ := (hR T).mp ht
-    exact ⟨(hP T).mp (pack.graph.output_mem_of_pairMember hiT), (pack.finite i T hiT).1⟩)
+    exact ⟨(hP T).mp (by chaseₛ [pack.graph]), (pack.finite i T hiT).1⟩)
   obtain ⟨c, hc, bound⟩ := (fe_fin_iff_bound_l I Z hω hU).mp hu
   have ne : ∃ i, M.mem i S ∧ ¬ M.mem i c := Classical.byContradiction fun h =>
     inf ((fe_fin_iff_bound_l I Z hω hS).mpr ⟨c, hc, fun x hx => Classical.byContradiction
@@ -206,17 +206,17 @@ private theoremₛ sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (h�
     rcases o.compare_eq_l Z.1 hc (hS i hi) with e | h | h
     · exact e ▸ sp_incr_ge_l I Z hω qf inc hil
     · exact (sp_incr_ge_l I Z hω qf inc hil).elim
-        (fun h' => Or.inl ((o.mem (qf.output_mem_of_pairMember hil)).transitive i h' c h))
+        (fun h' => Or.inl ((o.mem (by chaseₛ)).transitive i h' c h))
         (fun e => Or.inl (e ▸ h))
     · exact (hic h).elim
   refine ⟨n, T, fun h => ?_, hnT, by balance [hits]⟩
-  obtain ⟨x, hx⟩ := (pack.finite n T hnT).2
+  obtainₛ x from (pack.finite n T hnT).2
   have hxc := bound x (cover T ((hR T).mpr ⟨n, h, hnT⟩) x hx)
   have hlw : M.mem l ω := win.elim fun _ h => qf.output_mem_of_pairMember h.2.1
   have hxl : M.mem x l := cl.elim (fun h => (o.mem hlw).transitive c h x hxc)
     (fun e => e ▸ hxc)
   exact (inside x hx).1.elim (fun h => KP.mem_irrefl_d K x
-    ((o.mem ((hP T).mp (pack.graph.output_mem_of_pairMember hnT) x hx)).transitive l h x hxl))
+    ((o.mem ((hP T).mp (by chaseₛ [pack.graph]) x hx)).transitive l h x hxl))
     (fun e => KP.mem_irrefl_d K x (e ▸ hxl))
 
 
@@ -235,7 +235,7 @@ theoremₛ sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω hP
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
-  obtain ⟨Q, hQN, unb, hQb, inc⟩ := ev_incr_unbounded_l I Z hω hN bOrd hb
+  obtain ⟨Q, hQN, unb, hQb, inc⟩ := fillₛ ev_incr_unbounded_l via []
   obtain ⟨S, _, split, hSs⟩ := hs.1
   letₛ g := ⟪p ∈ (Q × S as Ω) ↦ U ∈ P | Sp_indexed_cut_d(ω, p, U)⟫ using I with hg, map
   case total =>
@@ -255,7 +255,7 @@ theoremₛ sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω hP
   case bound =>
     exact fun p U _ h => (hP U).mpr (fun x hx => h.elim fun q h => h.elim fun A h =>
       ((h.2 x).mp hx).1)
-  obtainₛ H, hH := ⟪ranₛ(g)⟫
+  letₛ H := ⟪ranₛ(g)⟫
   have gr : M.IsSetFunctionFromTo I g Ω H := ⟨hg.1, hg.2.1, fun p hp =>
     (hg.2.2 p hp).imp fun U h => ⟨(hH U).mpr ⟨p, h.2⟩, h.2⟩⟩
   obtain ⟨_, fQ⟩ := hQb
@@ -265,20 +265,20 @@ theoremₛ sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω hP
   have small := ZF.ordinal_image_bound_l I z hκ.1.1
     (ZF.infinite_product_l I z hω hκ (ZF.exists_compositionInjection z I fQ fb)
       (ZF.exists_compositionInjection z I fS fs) hΩ) gr (fun U hU =>
-    ((hH U).mp hU).imp fun p h => ⟨hg.input_mem_of_pairMember h, h⟩)
-  refine ⟨H, fun U hU => ((hH U).mp hU).elim fun p h => hg.output_mem_of_pairMember h, small, ?_⟩
+    ((hH U).mp hU).imp fun p h => ⟨by chaseₛ, h⟩)
+  refine ⟨H, fun U hU => ((hH U).mp hU).elim fun p h => by chaseₛ, small, ?_⟩
   intro W B J E Y mode hW hJ hfin ad hY pos
-  obtain ⟨D, pack, sub⟩ := sp_positive_packets_l I Z hω hP mode hW hJ hfin ad hY pos
-  obtain ⟨q, G, hq, hG, good⟩ := sp_good_intervals_l I Z hω hP hN hQN unb pack
+  obtain ⟨D, pack, sub⟩ := fillₛ sp_positive_packets_l via []
+  obtain ⟨q, G, hq, hG, good⟩ := fillₛ sp_good_intervals_l via []
   have hGω i (hi : M.mem i G) := ((good i).mp hi).1
   obtain ⟨A, hA, splitA⟩ := split G hGω hG
-  obtain ⟨p, hp⟩ := I.total q A
+  obtainₛ p from I.total q A
   obtain ⟨T, _, hpT⟩ := hg.2.2 p ((hΩ p).mpr ⟨q, hq, A, hA, hp⟩)
   obtain ⟨q', A', hp', cut⟩ := ((map p T).mp hpT).2
   obtain ⟨eq, eq'⟩ := I.injective hp' hp
   subst q'
   subst A'
-  obtainₛ X, hX := ⟪z ∈ Y | z ∈ T⟫
+  letₛ X := ⟪z ∈ Y | z ∈ T⟫
   obtainₛ U, hU := ⟪z ∈ Y | z ∉ T⟫
   obtainₛ G₁, g₁ := ⟪z ∈ G | z ∈ A⟫
   obtainₛ G₀, g₀ := ⟪z ∈ G | z ∉ A⟫

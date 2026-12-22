@@ -66,12 +66,11 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
   have oV := ZF.v_ordinal_mem_l I z r ow
   have sing {x y : M.Domain} (h : M.IsSingletonOf x y) : ∀ a, M.mem a x ↔ a = y ∨ a = y :=
     fun a => (h a).trans ⟨Or.inl,fun h => h.elim id id⟩
-  have dV := ZF.v_doubleton_mem_l z I lim r oV oV (sing hd)
-  have eV := ZF.v_doubleton_mem_l z I lim r cV cV (sing he)
+  haveₛ dV := ZF.v_doubleton_mem_l via [sing hd]
+  haveₛ eV := ZF.v_doubleton_mem_l via [sing he]
   letₛ w := ⟪{c, ({({d, ({o, b} as t)} as v)} as p)}⟫ with hW
-  obtainₛ j, hj := ⟪{e, w}⟫
-  let s : Fin 6 → M.Domain :=
-    Fin.cases j (Fin.cases w (Fin.cases p (Fin.cases v (Fin.cases t (fun _ => b)))))
+  letₛ j := ⟪{e, w}⟫
+  let s : Fin 6 → M.Domain := [j, w, p, v, t, b].get
   have h : Rc_shell_d (M := M) o c d e b s := by
     refine ⟨rfl,fun i => Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ ?_))) i⟩
     · exact fun x => (hj x).trans (or_comm.trans (or_congr_right ⟨fun e => congrArg some e.symm,fun e => (Option.some.inj e).symm⟩))
@@ -87,7 +86,7 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
   have outside (i : Fin 6) : ¬ M.mem (s i) V :=
     Fin.reverseInduction (h.real ▸ out)
       (fun i ih hi => ih (v_transitive_l I r _ hi _ (next i))) i
-  obtain_dep ⟨a,ha⟩ := wt_collect_l (fun i : Fin 6 => ZF.rk_exists_l I z (s i))
+  obtainₛ a from wt_collect_l (fun i : Fin 6 => ZF.rk_exists_l I z (s i))
   have oa (i : Fin 6) := (ha i).ordinal I
   have step (i : Fin 5) := ZF.rk_member_l I z (ha i.succ) (ha i.castSucc) (next i)
   have down {k l : Nat} (kl : k < l) (l₀ : l < 6) :

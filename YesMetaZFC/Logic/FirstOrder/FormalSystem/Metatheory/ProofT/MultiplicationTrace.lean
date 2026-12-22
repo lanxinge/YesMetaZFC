@@ -18,8 +18,8 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private noncomputable def standard_multiplication_trace_elements
-    {free : SetContext} (left right : Nat) :
+private noncomputable defₛ standard_multiplication_trace_elements
+    {free} (left right : Nat) :
     List (SetOpenTerm free) :=
   (List.range (left + 1)).map (fun index => numₘ(index * right))
 
@@ -40,7 +40,7 @@ private theoremₛ standard_multiplication_trace_step
       (VariableRenaming.empty : VariableRenaming [] free) hClosed)
   have h := standard_numeral_trace_step (Γ := Γ) S.toFiniteSequenceEvaluationSupport
     (fun i => i * right) left index hIndex
-    ((.bvar .here) +ₘ (numₘ(right) : SetOpenTerm free).weakenBound SetSort.set) (by
+    (bₘ[.here] +ₘ (numₘ(right) : SetOpenTerm free).weakenBound SetSort.set) (by
       simpa [Formula.renameFree, Formula.rename, Renaming.free,
         Formula.renameMapped, Term.renameMapped, Arguments.renameMapped,
         finite_numeral_term_renameMapped, Nat.add_mul, Nat.one_mul, Nat.pow_succ,
@@ -51,9 +51,9 @@ private theoremₛ standard_multiplication_trace_step
     Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
     Term.instantiateTop_weakenBound, Term.instantiateTop_bvar_here] using! h
 
-private noncomputable def standard_multiplication_trace_step_formula
-    (left right : Nat) : SetSentence :=
-  let point : SetOpenTerm [SetSort.set] := .fvar .here
+private noncomputable defₛ standard_multiplication_trace_step_formula
+    (left right) : SetSentence :=
+  let point : SetOpenTerm [SetSort.set] := vₘ[.here]
   let trace : SetOpenTerm [] :=
     standard_sequence_from 0
       (standard_multiplication_trace_elements (free := []) left right)
@@ -67,7 +67,7 @@ private theoremₛ standard_multiplication_trace_step_forall
     ([] : Context signature []) ⊢ₘ[T]
       standard_multiplication_trace_step_formula left right := by
   let trace : SetOpenTerm [] := standard_sequence_from 0 (standard_multiplication_trace_elements left right)
-  let point : SetTerm [SetSort.set] [] := .bvar .here
+  let point : SetTerm [SetSort.set] [] := bₘ[.here]
   let body : SetFormula [SetSort.set] [] :=
     (trace.weakenBound SetSort.set ·ₘ Sₘ(point)) ≐ₘ ((trace.weakenBound SetSort.set ·ₘ point) +ₘ (numₘ(right) : SetOpenTerm []).weakenBound SetSort.set)
   have h := bounded_forall_numeral_intro

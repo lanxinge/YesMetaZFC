@@ -20,9 +20,9 @@ theoremₛ params_l (y : Fin n → N.Domain) : ∃ x : Fin n → M.Domain, ∀ i
   induction n with
   | zero => exact ⟨Fin.elim0,fun i => i.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨a,ha⟩ := h.onto (y 0)
-    obtain_dep ⟨f,hf⟩ := ih fun i => y i.succ
-    exact ⟨Fin.cases a f,Fin.cases ha (fun i => hf i)⟩
+    obtainₛ a from h.onto (y 0)
+    obtainₛ f from ih fun i => y i.succ
+    exact ⟨Fin.cases a f,by rowₛ⟩
 
 /-- 原二元公式中已有的参数可以任意取名。 -/
 theoremₛ binary_l (φ : BinarySchema n) (η : Env N n) :
@@ -33,8 +33,7 @@ theoremₛ binary_l (φ : BinarySchema n) (η : Env N n) :
   refine ⟨⟨closedₛ[cq] q⟩,rt_push_d σ n w,fun x y a b xa yb => ?_⟩
   simp only [schema_read]
   apply Iff.trans _ (BinarySchema.denote_iff φ η a b).symm
-  exact read (Fin.cases y (Fin.cases x w)) ((η.push a).push b)
-    (Fin.cases yb (Fin.cases xa (fun i => par i)))
+  exact read (Fin.cases y (Fin.cases x w)) ((η.push a).push b) (by rowₛ)
 
 end Iq_read_d
 
@@ -46,7 +45,7 @@ theoremₛ iq_precompose_l (q : BinarySchema k) (ρ : Env M k)
         p.denote ⟨Fin.cases b (fun _ => a),fun _ => a⟩ y v ∧ q.denote ρ u v := by
   let s : Fin 2 → Term (k+6) := Fin.cases (.bound 4) (fun _ => .bound 5)
   let t : Fin k → Term (k+6) := fun i => .bound i.succ.succ.succ.succ.succ.succ
-  have cs i : (s i).freeSupport = [] := Fin.cases rfl (fun _ => rfl) i
+  have cs i : (s i).freeSupport = [] := by revert i; rowₛ
   have ct i : (t i).freeSupport = [] := rfl
   let ψ : BinarySchema (k+2) := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,cs,ct]]
@@ -59,8 +58,7 @@ theoremₛ iq_precompose_l (q : BinarySchema k) (ρ : Env M k)
   apply exists_congr
   intro v
   let η := (((((ρ.push a).push b).push x).push y).push u).push v
-  have eq : (fun i => (s i).eval η) = Fin.cases b (fun _ => a) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+  have eq : (fun i => (s i).eval η) = Fin.cases b (fun _ => a) := by rowₛ
   rw [eq]
   rfl
 

@@ -24,7 +24,7 @@ theoremₛ intrinsic_zfc_nat_encode_injective : Function.Injective intrinsic_zfc
   intro left right h
   have hDecoded := congrArg intrinsic_zfc_nat_decode h
   rw [intrinsic_zfc_nat_decode_encode, intrinsic_zfc_nat_decode_encode] at hDecoded
-  exact Option.some.inj hDecoded
+  balance [Option.some.inj]
 
 @[simp] theoremₛ intrinsic_zfc_nat_check_encode (certificate) :
     intrinsic_zfc_nat_check (intrinsic_zfc_nat_encode certificate) certificate.conclusion = true := by
@@ -32,13 +32,13 @@ theoremₛ intrinsic_zfc_nat_encode_injective : Function.Injective intrinsic_zfc
 
 /-- 原理论的任意可证闭句均拥有一个可接受的自然数证明码。 -/
 theoremₛ intrinsic_zfc_nat_check_complete {formula : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] formula) :
+    (h : ⊢ₘ[intrinsic_zfc_theory] formula) :
     ∃ code, intrinsic_zfc_nat_check code formula = true :=
   NatEncode.check_complete intrinsic_zfc_axiom_codec h
 
 /-- 自然数检查器精确刻画原支撑公理理论的普通可证性。 -/
 theoremₛ intrinsic_zfc_derives_iff_nat_certificate (formula : SetSentence) :
-    Derives intrinsic_zfc_theory [] formula ↔ ∃ code, intrinsic_zfc_nat_check code formula = true := by
+    ⊢ₘ[intrinsic_zfc_theory] formula ↔ ∃ code, intrinsic_zfc_nat_check code formula = true := by
   constructor
   · exact intrinsic_zfc_nat_check_complete
   · balance [intrinsic_zfc_nat_check_sound] via []

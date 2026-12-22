@@ -11,13 +11,13 @@ set_option autoImplicit false
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-noncomputable def Single (ℳ : Structure.{0, 0, 0, x} ℒ) (output element : Carrier ℳ) : Prop :=
+noncomputable defₛ Single (ℳ : Structure.{0, 0, 0, x} ℒ) (output element : Carrier ℳ) : Prop :=
   ∀ member, membership ℳ member output ↔ member = element
 
-noncomputable def Pair (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
+noncomputable defₛ Pair (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
   ∀ member, membership ℳ member output ↔ member = left ∨ member = right
 
-noncomputable def Code (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
+noncomputable defₛ Code (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right) : Prop :=
   ∃ single pair, Single ℳ single left ∧ Pair ℳ pair left right ∧ Pair ℳ output single pair
 
 theoremₛ single_unique (hℳ : Theory.Models ℳ theory) {first second element}
@@ -28,7 +28,7 @@ theoremₛ pair_unique (hℳ) {first second left right}
     (hFirst : Pair ℳ first left right) (hSecond : Pair ℳ second left right) : first = second :=
   extensionality hℳ first second (fun member => (hFirst member).trans (hSecond member).symm)
 
-theoremₛ exists_code (hℳ) (left right : Carrier ℳ) :
+theoremₛ exists_code (hℳ left right) :
     ∃ output, Code ℳ output left right := by
   obtain ⟨single, hSingle⟩ := singleton hℳ left
   obtain ⟨pair, hPair⟩ := PureModel.pair hℳ left right
@@ -47,7 +47,7 @@ theoremₛ code_unique (hℳ) {first second left right}
 
 /-- 有序对各成员的交恰好是左坐标的单元素集。 -/
 theoremₛ code_intersection {output left right} (hCode : Code ℳ output left right)
-    (element : Carrier ℳ) :
+    (element) :
     (∀ member, membership ℳ member output → membership ℳ element member) ↔ element = left := by
   obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
   constructor
@@ -83,10 +83,10 @@ theoremₛ code_injective {output left right left' right'}
   · exact hRight'.elim (fun h' => h.trans h'.symm) Eq.symm
   · exact h
 
-noncomputable def Left (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
+noncomputable defₛ Left (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
   ∃ right, Code ℳ pair output right
 
-noncomputable def Right (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
+noncomputable defₛ Right (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair) : Prop :=
   ∃ left, Code ℳ pair left output
 
 theoremₛ left_unique {first second pair}
@@ -101,10 +101,10 @@ theoremₛ right_unique {first second pair}
   obtain ⟨left', hSecond⟩ := hSecond
   exact (code_injective hFirst hSecond).2
 
-noncomputable def PairMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right relation : Carrier ℳ) : Prop :=
+noncomputable defₛ PairMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right relation : Carrier ℳ) : Prop :=
   ∃ pair, Code ℳ pair left right ∧ membership ℳ pair relation
 
-noncomputable def IsRelation (ℳ : Structure.{0, 0, 0, x} ℒ) (relation : Carrier ℳ) : Prop :=
+noncomputable defₛ IsRelation (ℳ : Structure.{0, 0, 0, x} ℒ) (relation) : Prop :=
   ∀ pair, membership ℳ pair relation → ∃ left right, Code ℳ pair left right
 
 noncomputable def IsFunction (ℳ : Structure.{0, 0, 0, x} ℒ) (function : Carrier ℳ) : Prop :=

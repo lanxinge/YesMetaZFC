@@ -100,7 +100,7 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
   have cofβ : M.IsCofinalSubset β β := ⟨limβ,fun _ h => h,fun a =>
     ⟨limβ.2.2 a,fun ⟨b,hb,ab⟩ => limβ.1.transitive b hb a ab⟩⟩
   obtain_dep ⟨d,df,dc,dz⟩ := ZF.cc_strict_cofinal_from_l I Z hw cofβ ((hΩ.2 β limβ.1).mp βΩ) tβ
-  obtainₛ E, ef, er := ⟪C ∘ d⟫ via df, cf'
+  obtainₛ E, ef, er := ⟪C ∘ d⟫
   have hdf := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ)
     (ZF.h_ordinal_l I Z limΩ hH βΩ) df
   have hef := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ) hT ef
@@ -109,11 +109,11 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
   have spec : Cl_prefix_select_d ω β z t C T d E := by
     refine_pack ⟨fn0_of_function_l K df,fn0_of_function_l K ef,dz z zero,?_,?_,?_⟩
     · intro j jw i ij a _ b _ ia jb
-      exact dc.isIncreasing.2 i (df.input_mem_of_pairMember ia) j jw ij a b ia jb
+      balance [dc.isIncreasing.2]
     · intro a aβ
       obtain_dep ⟨b,bB,ab⟩ := (ub a).mp aβ
       obtain_dep ⟨i,ib⟩ := (br b).mp bB
-      exact_pack ⟨i,df.input_mem_of_pairMember ib,b,df.output_mem_of_pairMember ib,ib,ab⟩
+      chaseₛ
     · chaseₛ
   have trH := ZF.h_transitive_l I Z hH
   have tr : ∀ a, Hmem_d I Ω a → ∀ b, M.mem b a → Hmem_d I Ω b :=
@@ -132,10 +132,10 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
   · intro i p
     constructor
     · intro ip
-      obtain_dep ⟨a,_,r,_,ia,ar,ir⟩ := read i (ef.input_mem_of_pairMember ip)
+      obtain_dep ⟨a,_,r,_,ia,ar,ir⟩ := read i (by chaseₛ)
       exact ⟨a,ia,(ef.1.2 i r p ir ip) ▸ ar⟩
     · rintro ⟨a,ia,ap⟩
-      obtain_dep ⟨b,_,r,_,ib,br,ir⟩ := read i (df.input_mem_of_pairMember ia)
+      obtain_dep ⟨b,_,r,_,ib,br,ir⟩ := read i (by chaseₛ)
       have eq := df.1.2 i b a ib ia
       exact (cf.2 a r p (eq ▸ br) ap) ▸ ir
 
@@ -270,7 +270,7 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
     obtain_dep ⟨i,p,ip,R,xa⟩ := (au x).mp xb
     exact (hu x).mpr ⟨i,p,ip,R,cl_condition_parameter_subset_l Z R x xa⟩
   have dH := ZF.h_ordinal_l I Z limΩ hH δΩ
-  have bH := ZF.h_subsets_l I Z limΩ hH dH b sub
+  haveₛ bH := ZF.h_subsets_l via [Z]
   have ambient := (cl_prefix_unions_truth_l K A tr v (fun j => hc (own j))).mpr
     ⟨T,(hH _).mp tH,δ,(hH _).mp dH,b,(hH _).mp bH,spec⟩
   obtain_dep ⟨T',_,γ,γH,c,cH,oγ,all,hs,aps⟩ :=
@@ -315,7 +315,7 @@ theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B
       ∀ j r, Rd_entry_d j r C → ∀ P : Co_pmax_condition_d Z ω Ω z r,
         ∃ i s, Rd_entry_d i s E ∧ ∃ S : Co_pmax_condition_d Z ω Ω z s, Co_pmax_lt_d Z P S := by
   obtain_dep ⟨d,E,_,eH,df,ef,ed,zt,inc,cof,read⟩ :=
-    Q.name_prefix_chain_l CM hw zero hΩ hH limβ ((cd t).mpr ⟨p,tp⟩) βκ cH cf cd
+    (fillₛ Q.name_prefix_chain_l via [(cd t).mpr ⟨p,tp⟩])
   have adjacent {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p E) (jq : Rd_entry_d j q E) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (S : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P S := by
     obtain_dep ⟨k,ik,kp⟩ := (read i p).mp ip
@@ -327,7 +327,7 @@ theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B
   have later j r (jr : Rd_entry_d j r C) (P : Co_pmax_condition_d Z ω Ω z r) :
       ∃ i s, Rd_entry_d i s E ∧ ∃ S : Co_pmax_condition_d Z ω Ω z s, Co_pmax_lt_d Z P S := by
     obtain_dep ⟨i,k,ik,jk⟩ := cof j ((cd j).mpr ⟨r,jr⟩)
-    obtain_dep ⟨s,ks⟩ := (cd k).mp (df.output_mem_of_pairMember ik)
+    obtain_dep ⟨s,ks⟩ := (cd k).mp (by chaseₛ)
     obtain_dep ⟨ne,sr⟩ := desc jk jr ks
     obtain ⟨S⟩ := (ord.carrier s).mp (ord.relation.2 s r sr).1
     exact ⟨i,s,(read i s).mpr ⟨k,ik,ks⟩,S,((ord.edges r s P S).mp sr).resolve_left ne⟩
@@ -336,16 +336,15 @@ theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B
   refine_pack ⟨E,δ,a,F,N,J,V,eH,ef,ed,(read z p).mpr ⟨t,zt,tp⟩,lim,δκ,δH,aH,rows,archives,?_,?_,later⟩
   · intro x
     refine (hu x).trans ⟨?_,?_⟩
-    · chaseₛ
+    · balance via []
     · rintro ⟨j,r,jr,P,xκ⟩
       obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
       exact ⟨i,s,is,S,(cl_condition_height_l Z S).2.2.1.transitive P.k.val (co_strength_height_strict_l Z P S lt) x xκ⟩
   · intro x
     refine (au x).trans ⟨?_,?_⟩
-    · chaseₛ
+    · balance via []
     · rintro ⟨j,r,jr,P,xa⟩
       obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
-      exact ⟨i,s,is,S,(cl_strength_parameter_trace_l CM wf hw zero P S lt x
-        (cl_condition_parameter_subset_l Z P x xa)).mp xa⟩
+      exact ⟨i,s,is,S,(fillₛ cl_strength_parameter_trace_l via [cl_condition_parameter_subset_l Z P x xa]).mp xa⟩
 
 end YesMetaZFC.SetTheory.Pmax

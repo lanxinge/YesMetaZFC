@@ -29,22 +29,22 @@ theoremₛ ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
   have hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨hqV, Y, S, hY, stationary⟩ := hq
   obtain ⟨sub, trace⟩ := ft_le_read_l hZF.1 hY hX below
-  obtain_dep ⟨g, hg, graph⟩ := sp_condition_projection_l I hZF X A q trace
-  obtainₛ F, hF, comp := ⟪f ∘ g⟫ via hg, hf
+  obtain_dep ⟨g, hg, graph⟩ := fillₛ sp_condition_projection_l via [I]
+  obtainₛ F, hF, comp := ⟪f ∘ g⟫
   have reg z x (edge : M.PairMember I z x F) : M.mem x z := by
     obtain_dep ⟨_, a, hza, hax⟩ := (comp z x).mp edge
     exact (((graph z a).mp hza).2 x).mp (regressive a x hax) |>.1
   have target : M.IsSetFunctionFromTo I F q Y :=
     ⟨hF.1, hF.2.1, fun z hz => (hF.2.2 z hz).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
-  obtain_dep ⟨x, T, _, hT, fiber⟩ := fs_normal_l I hZFC hω stationary target reg
+  obtain_dep ⟨x, T, _, hT, fiber⟩ := fillₛ fs_normal_l via []
   have subT : M.MemberSubset T q := fun z hz => ((fiber z).mp hz).1
   obtain ⟨condition, belowT⟩ := ft_stationary_refine_l I hZF hω hV
     ⟨hqV, Y, S, hY, stationary⟩ hY subT hT
   have values z (hz : M.mem z T) : ∃ a, M.mem a A ∧ Sp_inter_d X z a ∧ M.PairMember I a x f := by
     chaseₛ
-  obtain ⟨z, hz⟩ := hT.2.2.1
+  obtainₛ z from hT.2.2.1
   obtain_dep ⟨a, _, _, hax⟩ := values z hz
-  exact_pack ⟨T, condition, subT, belowT, x, hf.output_mem_of_pairMember hax, values⟩
+  exact_pack ⟨T, condition, subT, belowT, x, by chaseₛ, values⟩
 
 /-- 常值加强的集合由分离直接构造，供已有 Generic_d.meets 调用。 -/
 theoremₛ ft_constant_set_l (hZF : M.Models ZF) (P X A f : M.Domain) : ∃ D,

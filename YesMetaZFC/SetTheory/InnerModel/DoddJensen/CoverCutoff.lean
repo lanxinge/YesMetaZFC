@@ -26,9 +26,9 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T} (hw : M.IsOmega ω)
-    (ok : M.IsOrdinal κ) (sm : Dj_small_d (ZF.modelsKP Z) ω κ Y)
-    (ct : Dj_core_d (ZF.modelsKP Z) ω T) (ty : M.MemberSubset T Y) :
-    Dj_small_d (ZF.modelsKP Z) ω κ T := by
+    (ok : M.IsOrdinal κ) (sm : Dj_small_d k ω κ Y)
+    (ct : Dj_core_d k ω T) (ty : M.MemberSubset T Y) :
+    Dj_small_d k ω κ T := by
   let D := dj_core_model_l Z ω
   let W := dj_core_zf_l Z hw
   let J := kp_pair_l (ZF.modelsKP W)
@@ -61,7 +61,7 @@ theoremₛ Dj_iterable_d.small_segment_l {p} (px : M.mem p X)
     have eq := ra_cut_unique_l Z.1 cp cut
     subst P
     exact ⟨T, β, L, E, ⟨fun i hi => ⟨(cut.1 i hi).1, hi⟩, fun _ _ hi => hi⟩, oβ, ord, seed, hull⟩
-  have size := part.critical_small_l C hw wk gen'
+  haveₛ size := part.critical_small_l via []
   have sub := ja_value_mono_l K ba ly lev
   have same i (iy : M.mem i Y) : M.mem i V ↔ M.mem i U :=
     ⟨fun iv => (tr.1 i iv).2, tr.2 i (sub i iy)⟩
@@ -72,7 +72,7 @@ theoremₛ Dj_iterable_d.small_segment_l {p} (px : M.mem p X)
 theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, M.mem x V ∧ ¬ M.mem x T) :
     ∃ b Y, M.MemberSubset b a ∧ Dj_cutoff_d k ω κ U V b Y ∧
       ∀ p, M.mem p X → (M.MemberSubset p κ ∨ M.MemberSubset p Q) → M.mem p Y := by
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => U), fun _ => U⟩
+  let ρ := { envₛ[V, U] with free := fun _ => U }
   let φ : UnarySchema 2 := ⟨closedₛ dj_has_trace_m (.bound 2) (.bound 1) .newest⟩
   have read i : φ.denote ρ i ↔ Dj_has_trace_d U V i := readₛ dj_has_trace_sat_l ..
   have top := (read a).mpr ⟨X, lx, fun x hx => (tr.1 x hx).1⟩
@@ -80,13 +80,13 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   obtain_dep ⟨Y, ly, vy⟩ := (read b).mp has
   have ba : M.MemberSubset b a := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oa.transitive b lt
     · exact (first a gt top).elim
   have st := it.stage_l Z
   have earlier p (px : M.mem p X) (kind : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
       ∃ c T, M.mem c b ∧ Ja_value_d U c T ∧ Dj_small_d k ω κ T ∧ M.mem κ T ∧ M.mem p T := by
-    obtain_dep ⟨c,T,oc,lt,small,kt,pt⟩ := it.small_segment_l C hw wk sq oa lx tr px kind
+    obtain_dep ⟨c,T,oc,lt,small,kt,pt⟩ := fillₛ it.small_segment_l via []
     have cb : M.mem c b := by
       obtain_dep ⟨x, xv, nx⟩ := esc T small
       rcases KP.ordinal_trichotomy_l k oc ob with eq | lt' | gt
@@ -117,7 +117,7 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   have initial : Dj_initial_d Y V X V :=
     ⟨b, a, ob, oa, ba, ja_value_trace_l K ob ly cut, ja_value_trace_l K oa lx tr,
       fun x xv => ⟨vy x xv, xv⟩, fun _ _ h => h⟩
-  have smallIt := it.initial_l Z initial ky
+  haveₛ smallIt := it.initial_l via [Z]
   refine ⟨b, Y, ba, ⟨lim, ly, cut, smallIt, ?_, esc⟩, ?_⟩
   · intro c cb S ls
     obtain_dep ⟨d, T, _, cd, lt, small⟩ := later c cb

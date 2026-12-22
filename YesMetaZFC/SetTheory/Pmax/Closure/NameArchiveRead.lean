@@ -15,8 +15,7 @@ private theoremₛ cl_name_range_move_l {ω c d X R Y S C C' T T' j}
     (sx : Smem_d I c X R) (sy : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (tt : Rd_entry_d T T' j) (cc : Rd_entry_d C C' j) (range : M.IsRangeOf I T C) :
     M.IsRangeOf I T' C' := by
-  let φ : Formula 1 2 := .forallE (.iff (.mem .newest (.bound 1))
-    (.existsE (rd_entry0_m .newest (.bound 1) (.bound 3))))
+  let φ := set! (z R) ⟪∀ y, y ∈ z ↔ ∃ x, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have free : φ.FreeClosed := by
     have entry := rd_entry0_m_freeClosed (.newest : Term 4) (.bound 1) (.bound 3) rfl rfl rfl
     exact ⟨⟨rfl,rfl⟩,entry⟩
@@ -30,7 +29,7 @@ private theoremₛ cl_name_range_move_l {ω c d X R Y S C C' T T' j}
     let L := smdl_structure_l I (R := V) sb.1.2.1
     let α : L.Domain := ⟨A,aB⟩
     let f : L.Domain := ⟨F,fB⟩
-    let ρ : Env L 2 := ⟨Fin.cases α (fun _ => f),fun _ => f⟩
+    let ρ := envₛ[α, f]
     have entry (y x : L.Domain) : Formula.satisfies ((ρ.push y).push x)
         (rd_entry0_m .newest (.bound 1) (.bound 3)) ↔ Rd_entry_d x.val y.val F :=
       (smem_delta_image_l I sb tr (rd_entry0_delta_l ..) _).trans (rd_entry0_sat_l Z.1 ..)
@@ -54,8 +53,7 @@ private theoremₛ cl_name_range_move_l {ω c d X R Y S C C' T T' j}
   let g := map.1.1.output_mem_of_pairMember cc
   exact (read sy ty β g).mp ((smap_source_l I Z hw sx.1 sy.1 map φ free
     ⟨Fin.cases ⟨T,α⟩ (fun _ => ⟨C,f⟩),fun _ => ⟨C,f⟩⟩
-    ⟨Fin.cases ⟨T',β⟩ (fun _ => ⟨C',g⟩),fun _ => ⟨C',g⟩⟩
-    (Fin.cases tt (fun _ => cc))).mp ((read sx tx α f).mpr range))
+    ⟨Fin.cases ⟨T',β⟩ (fun _ => ⟨C',g⟩),fun _ => ⟨C',g⟩⟩ (by rowₛ)).mp ((read sx tx α f).mpr range))
 
 private theoremₛ cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j}
     (hw tx ty sx sy map)
@@ -63,10 +61,9 @@ private theoremₛ cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j}
     (compl : ∀ α, M.mem α F ↔ M.mem α κ ∧ ¬ M.mem α E) :
     ∀ α, M.mem α F' ↔ M.mem α κ' ∧ ¬ M.mem α E' := by
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .conj (Formula.forallMem .newest (.conj (.mem .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))))
-      (Formula.forallMem (.bound 1) (.imp (.neg (.mem .newest (.bound 3))) (.mem .newest (.bound 1))))
+    code := closedₛ set! (x y z) ⟪(∀ u ∈ x, u ∈ y ∧ u ∉ z) ∧ ∀ u ∈ y, u ∉ z → u ∈ x⟫
     delta0 := deltaₛ .conj (.forallMem _ (.conj (.mem ..) (.neg (.mem ..)))) (.forallMem _ (.imp (.neg (.mem ..)) (.mem ..))) }
-  let env (F κ E : M.Domain) : Env M 3 := ⟨Fin.cases F (Fin.cases κ (fun _ => E)),fun _ => F⟩
+  let env (F κ E : M.Domain) := envₛ[F, κ, E]
   have sat F κ E : Formula.satisfies (env F κ E) φ.code.erase ↔
       ∀ α, M.mem α F ↔ M.mem α κ ∧ ¬ M.mem α E := by
     simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
@@ -74,7 +71,7 @@ private theoremₛ cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j}
     exact ⟨fun ⟨a,b⟩ x => ⟨a x,fun h => b x h.1 h.2⟩,
       fun h => ⟨fun x => (h x).mp,fun x xκ xe => (h x).mpr ⟨xκ,xe⟩⟩⟩
   exact (sat F' κ' E').mp ((smap_delta_l I Z hw tx ty sx sy map φ.code.erase φ.code.closed φ.delta0
-    (env F κ E) (env F' κ' E') (Fin.cases ff (Fin.cases kk (fun _ => ee)))).mp ((sat F κ E).mpr compl))
+    (env F κ E) (env F' κ' E') (by rowₛ)).mp ((sat F κ E).mpr compl))
 
 /-- 对每个实际加强档案，像条件族的所有自环都在原加强图中。
     这是固定关系上的逐元素检验，可在地面模型表述。 -/
@@ -97,9 +94,8 @@ theoremₛ Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g
   have srcRead := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
   have srcBits r (rT : M.mem r T) : Kh_counted_in_d Q.D ω r ∧
       Co_name_stage_bit_d (Kh_counted_in_d Q.D ω) Q.A₀ ω z f g r r i := by
-    obtain_dep ⟨cnt,rr⟩ := source r rT
-    exact ⟨cnt,by balance [Iff.mpr, srcRead, Iff.mp, codes]⟩
-  obtain_dep ⟨tr,sm,map,_,A',aa,elem'⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
+    balance via [source r rT]
+  obtain_dep ⟨tr,sm,map,_,A',aa,elem'⟩ := fillₛ Q.archive_stage_hc_l via [S]
   obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
   have moved := co_name_order_family_move_l Z hw Q.transitive tr Q.src sm map wH (wH.transitive_l zw) fH gH
     (wH.transitive_l iw) wH' (wH'.transitive_l zw) fH' gH' (wH'.transitive_l iw) tt aa
@@ -124,7 +120,7 @@ theoremₛ Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o 
     M.TransitiveSet (t 12) ∧ Smem_d I (t 11) (t 12) (t 13) ∧
     ∃ T' E', Rd_entry_d T T' (t 14) ∧ Rd_entry_d E E' (t 14) ∧
       Cl_name_marker_bits0_d ω S.k.val (t 12) T' E' V U := by
-  obtain_dep ⟨tr,sm,map,kk,A',aa,elem⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
+  obtain_dep ⟨tr,sm,map,kk,A',aa,elem⟩ := fillₛ Q.archive_stage_hc_l via [S]
   let lim := co_hartogs_omega_limit_l K hw hΩ
   let wΩ := cl_omega_below_hartogs_l K hw hΩ
   have srcElem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
@@ -132,10 +128,10 @@ theoremₛ Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o 
   obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have zH := wH.transitive_l zw
   have zH' := wH'.transitive_l zw
-  obtain_dep ⟨C',_,cc⟩ := map.1.1.2.2 C cD
-  obtain_dep ⟨T',_,tt⟩ := map.1.1.2.2 T tD
-  obtain_dep ⟨E',_,ee⟩ := map.1.1.2.2 E eD
-  obtain_dep ⟨F',_,ff⟩ := map.1.1.2.2 F fD
+  chaseₛ [map.1] at C as ⟨C',_,cc⟩
+  chaseₛ [map.1] at T as ⟨T',_,tt⟩
+  chaseₛ [map.1] at E as ⟨E',_,ee⟩
+  chaseₛ [map.1] at F as ⟨F',_,ff⟩
   have range' := cl_name_range_move_l CM hw Q.transitive tr Q.src sm map tt cc range
   have pos' := (co_name_chain_bits_move_l Z hw Q.transitive tr Q.src sm map
     wH zH fH gH (wH.transitive_l ow) wH' zH' fH' gH' (wH'.transitive_l ow) aa cc kk ee).mp pos

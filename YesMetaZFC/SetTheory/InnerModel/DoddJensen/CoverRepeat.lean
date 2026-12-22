@@ -23,10 +23,10 @@ theoremₛ club_mem_l {L D} (club : Oc_club_d δ D) (ld : Rd_entry_d L D j) :
     M.mem κ D := by
   have m := h.toLr_map_d
   let φ := oc_unbounded_m (.newest : Term 2) (.bound 1)
-  let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+  let ρ (a b : M.Domain) := envₛ[a, b]
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Oc_unbounded_d a b := oc_unbounded_sat_l ..
-  have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (oc_unbounded_delta_l ..)
-    (ρ κ L) (ρ δ D) (Fin.cases h.move (fun _ => ld))
+  have eq := m.delta_l Z hw φ (by closedₛ) (oc_unbounded_delta_l ..)
+    (ρ κ L) (ρ δ D) (by rowₛ [h.move, ld])
   have un := (sat κ L).mp (eq.mpr ((sat δ D).mpr club.2))
   have hit x (xk : M.mem x κ) : ∃ y, M.mem y κ ∧ M.mem x y ∧ M.mem y D := by
     obtain_dep ⟨y, yl, xy⟩ := un x xk
@@ -45,11 +45,11 @@ theoremₛ index_low_l {x y f b} (xy : Rd_entry_d x y j) (fe : Rd_entry_d f e j)
     simp only [φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
   have m := h.toLr_map_d
-  have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (.existsMem _ (rd_entry0_delta_l ..))
-    (ρ κ x f) (ρ δ y e) (Fin.cases h.move (Fin.cases xy (Fin.cases fe (fun i => i.elim0))))
+  have eq := m.delta_l Z hw φ (by closedₛ) (.existsMem _ (rd_entry0_delta_l ..))
+    (ρ κ x f) (ρ δ y e) (by rowₛ [h.move, xy, fe])
   obtain_dep ⟨i, ik, xi⟩ := (sat κ x f).mp (eq.mpr ((sat δ y e).mpr
     ⟨b, num.1.output_mem_of_pairMember yb, yb⟩))
-  exact num.1.1.2 y i b ((m.entry_l Z hw xy (h.fixed i ik) fe).mp xi) yb ▸ ik
+  balance [num.1.1.2, m.entry_l, h.fixed]
 
 theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
     (pow : Dj_power_d k ω δ P) (num fe)
@@ -66,9 +66,8 @@ theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
     obtain_dep ⟨_, x, ix, xy⟩ := (comp i y).mp iy
     have xv := (fn.bound_l ix).2
     obtain_dep ⟨sub, y', xy', ky⟩ := (u x).mp (vu x xv)
-    have law := m.delta_l Z hw (Formula.subset (.newest : Term 2) (.bound 1)) (by simp -implicitDefEqProofs)
-      (.atom ..) ⟨Fin.cases x (fun _ => κ), fun _ => x⟩ ⟨Fin.cases y (fun _ => δ), fun _ => y⟩
-      (Fin.cases xy (fun _ => h.move))
+    have law := m.delta_l Z hw (Formula.subset (.newest : Term 2) (.bound 1)) (by closedₛ)
+      (.atom ..) envₛ[x, κ] envₛ[y, δ] (by rowₛ [h.move])
     simp only [Formula.satisfies_subset_iff] at law
     exact ⟨m.unique_l xy' xy ▸ ky, (pow y).mpr ⟨law.mp sub, h.target x y (va x xv) xy⟩⟩
   have fp : Fn0_d ω P G := (fn0_of_function_l k fg).retarget_l fun i y iy => (image i y iy).2
@@ -84,8 +83,7 @@ theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
     apply empty
     refine ⟨z, zk, fun i x ix => ?_⟩
     obtain_dep ⟨y, xy⟩ := m.value_l (fb.bound_l ix).2
-    exact (m.mem_l Z hw (h.fixed z zk) xy).mpr
-      (common i y ((comp i y).mpr ⟨(fn.bound_l ix).1, x, ix, xy⟩))
+    balance [m.mem_l, h.fixed]
   · chaseₛ
 
 end Dj_lift_d

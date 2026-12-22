@@ -31,7 +31,7 @@ theoremₛ Cl_stage_frame_chain_d.append_frame_l
       ∀ i s, Rd_entry_d i s D' ↔ Rd_entry_d i s D ∨ i = ξ ∧ s = r := by
   let v : Fin 7 → M.Domain := fun i => [β,T,Q,G,H,As,L].get i
   obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
-  obtainₛ ζ, hζ := ⟪succₛ(ξ)⟫
+  letₛ ζ := ⟪succₛ(ξ)⟫
   have ord := KP.successor_isOrdinal K h.index hζ
   obtain_dep ⟨D',fn,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I
     ⟨h.index,h.frames.1,h.frames.2⟩ ord hζ
@@ -45,7 +45,7 @@ theoremₛ Cl_stage_frame_chain_d.append_frame_l
     rcases (read j q).mp jq with jq | ⟨hj,hq⟩
     · have hi := h.index.transitive j ((h.frames.2 j).mpr ⟨q,jq⟩) i ij
       have ip := ((read i p).mp ip).elim id (fun e => (KP.mem_irrefl_d K ξ (e.1 ▸ hi)).elim)
-      exact h.grows i j p q ij ip jq a b pa qb
+      balance [h.grows]
     · subst j q
       have ip := ((read i p).mp ip).elim id (fun e => (KP.mem_irrefl_d K ξ (e.1 ▸ ij)).elim)
       obtain_dep ⟨w,hw,sub,_⟩ := h.rows i p ip
@@ -68,7 +68,7 @@ theoremₛ Cl_stage_frame_chain_d.limit_step_l {ω Ω z α E D}
       ∀ i s, Rd_entry_d i s D' ↔ Rd_entry_d i s D ∨ i = α ∧ s = r := by
   obtain_dep ⟨T,Qs,Gs,H,As,L,base,pre⟩ := h.union_l CM hw lim.1
   obtain_dep ⟨η,U,Q,G,H',As',L',β,b,F,N,J,X,_,hη,next,tail,new,κ,a,_,_,_,_⟩ :=
-    base.limit_append_l CM wf hw zero hΩ lim αΩ ef
+    (fillₛ base.limit_append_l via [])
   obtain_dep ⟨ζ,D',r,hζ,chain,tag,read⟩ := h.append_frame_l CM (fun t ht => (hη t).mpr (.inl ht)) next (by
     intro i p ip v tag
     obtain_dep ⟨w,tw,into,run⟩ := h.rows i p ip
@@ -76,6 +76,6 @@ theoremₛ Cl_stage_frame_chain_d.limit_step_l {ω Ω z α E D}
     subst w
     exact (pre i p ip v tag).trans_l CM tail into run.models.2 base.toCl_stage_columns_d)
   have eq := Z.1.eq_of_same_members ζ η (fun t => (hζ t).trans (hη t).symm)
-  exact_pack ⟨η,U,Q,G,H',As',L',D',r,β,b,F,N,J,X,hη,eq ▸ chain,next,new,κ,a,tag,read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

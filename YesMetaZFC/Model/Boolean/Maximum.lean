@@ -100,17 +100,17 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u v w
 variable {B : Type v} {ι : Type u}
 
-noncomputable def sum_val (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) :
+noncomputable defₛ sum_val (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) :
     Option (Σ i, (F i).Domain) → Option (Σ i, (F i).Domain) → B
   | some ⟨i, a⟩, none => R.iSup (fun _ : a = (F i).root => w i)
   | some ⟨i, a⟩, some ⟨j, b⟩ => R.iSup (fun h : i = j => (F j).val (h ▸ a) b)
   | none, _ => R.bot
 
-noncomputable def root_sum (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) : BV_graph.{u, v} B where
+noncomputable defₛ root_sum (R F w) : BV_graph.{u, v} B where
   toWF_graph := SmallGraph.WF_graph.root_sum (fun i => (F i).toWF_graph)
   val := sum_val R F w
 
-@[simp] theoremₛ sum_val_root (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) (i : ι) :
+@[simp] theoremₛ sum_val_root (R F w) (i : ι) :
     (root_sum R F w).val (some ⟨i, (F i).root⟩) none = w i := R.iSup_proof rfl _
 
 @[simp] theoremₛ sum_val_step (R F w i) (a b : (F i).Domain) :
@@ -163,12 +163,12 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u v x
 variable {B : Type v} (𝔹 : CB_alg B) {ι : Type u}
 
-noncomputable def mix (F : ι → BV_graph.{u, v} B) (w : ι → B) : BV_graph.{u, v} B :=
+noncomputable defₛ mix (F : ι → BV_graph.{u, v} B) (w : ι → B) : BV_graph.{u, v} B :=
   root_sum 𝔹.toSup_order
     (fun a : Σ i, (F i).Child (F i).root => (F a.1).at_node a.2)
     (fun a => 𝔹.meet (w a.1) ((F a.1).val a.2 (F a.1).root))
 
-theoremₛ mix_mem (F : ι → BV_graph.{u, v} B) (w : ι → B) (G : BV_graph.{x, v} B) :
+theoremₛ mix_mem (F w) (G : BV_graph.{x, v} B) :
     bv_mem 𝔹 G (mix 𝔹 F w) = 𝔹.iSup (fun i => 𝔹.meet (w i) (bv_mem 𝔹 G (F i))) := by
   rw [mix, sum_mem]
   simp only [BA_alg.meet_assoc]

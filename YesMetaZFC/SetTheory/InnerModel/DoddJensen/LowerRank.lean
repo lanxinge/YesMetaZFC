@@ -29,7 +29,7 @@ theoremₛ Dj_iterate_d.low_rank_l (Z : M.Models ZF) {D X U i a Y W r H}
     (h.diagram.order.ordinal.compare_eq_l Z.1 hz hi).elim Or.inl
       (fun t => t.elim Or.inr (fun iz => (zero i iz).elim))
   obtain_dep ⟨b, A, B, d, S, sz⟩ := h.at_l hz
-  obtain ⟨rfl, rfl, rfl⟩ := h.root z b A B d S zero sz
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   obtain_dep ⟨f, ij⟩ := h.map_l hz hi zi
   exact fun x hx => (h.low_rank_l Z ij sz si rD rank x hx).1
 
@@ -43,17 +43,17 @@ theoremₛ Dj_stage_d.contains_j_l (Z) {ω D X U b Y θ H}
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   obtain_dep ⟨P, hp⟩ := ja_value_exists_l K U b
-  have height := ja_height_l Z hw hb.1 mul hp
+  haveₛ height := ja_height_l via [hb.1]
   have tr := ja_value_trans_l K hp
   have noMeasure : ∀ A, M.mem A P → ¬ M.mem A U := by
     intro A hA hU
     obtain_dep ⟨B, hB, tail⟩ := s.tails θ lt
     obtain_dep ⟨C, hC, ca, cb⟩ := s.ultra.base.meet A B hU hB
-    obtain_dep ⟨i, hi⟩ := s.ultra.proper C hC
+    obtainₛ i from s.ultra.proper C hC
     have oi := s.ordinal.mem (s.ultra.base.bounds C hC i hi)
     have small := (height i).mpr ⟨tr A hA i (ca i hi), oi⟩
     balance [KP.mem_irrefl_d, oi.transitive, tail, cb]
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have pure := ja_empty_l K he (ja_value_congr_l K hb.1 hp
     fun A hA => iff_of_false (noMeasure A hA) (he A))
   have eq := jh_value_unique_l K pure hb.2
@@ -66,7 +66,7 @@ theoremₛ Dj_stage_d.contains_j_l (Z) {ω D X U b Y θ H}
     · have dP := ja_value_mono_l K (hb.1.transitive a ab) ha hp D s.index
       exact (KP.mem_irrefl_d k D (s.ordinal.transitive θ lt D ((height D).mpr ⟨dP, s.ordinal⟩))).elim
   have oθ := s.ordinal.mem lt
-  obtain_dep ⟨F, hF⟩ := ZF.v_exists_l I Z oθ
+  obtainₛ F from ZF.v_exists_l I Z oθ
   have pF := (ja_rank_bound_l Z hw hb.1 mul hp hF).1
   exact ⟨pX, fun x hx => ZF.v_mono_l I Z hF hH (s.ordinal.transitive θ lt) x (pF x hx)⟩
 
@@ -94,7 +94,7 @@ theoremₛ dj_lower_directed_l (Z) {D X U E Y W H F}
     · exact ⟨E, oe, oe.transitive D de, fun _ h => h⟩
     · exact ⟨D, od, fun _ h => h, od.transitive E ed⟩
   obtain_dep ⟨δ, X', U', Y', W', lt, lim, s, t, comp⟩ := dj_compare_l Z oa p q
-  obtain_dep ⟨S, hS⟩ := ZF.v_exists_l I Z lim.1
+  obtainₛ S from ZF.v_exists_l I Z lim.1
   have dS := ZF.v_mono_l I Z hH hS (fun x hx => lim.1.transitive a lt x (da x hx))
   have eS := ZF.v_mono_l I Z hF hS (fun x hx => lim.1.transitive a lt x (ea x hx))
   have moveX x (hx : M.mem x X) (rank : M.mem x H) :=
@@ -120,7 +120,7 @@ theoremₛ dj_lower_contains_j_l (Z) {D X U b Y}
   obtain_dep ⟨θ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z I ω hY.1
   have oθ := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) hY.1 mul
   obtain_dep ⟨δ, T, N, _, _, lt, lim, p, _, _⟩ := dj_compare_l Z oθ it it
-  obtain_dep ⟨H, hH⟩ := ZF.v_exists_l I Z lim.1
+  obtainₛ H from ZF.v_exists_l I Z lim.1
   exact ⟨δ, T, N, H, p.iterable_l Z it, hH, by balance [p.stage_l.contains_j_l]⟩
 
 /-- 有可迭代前鼠模型时，定义中的纯 L 析取项已被低部覆盖。 -/
@@ -132,7 +132,7 @@ theoremₛ dj_lower_iff_l (Z) {D X U x}
   refine ⟨?_, Or.inr⟩
   rintro (⟨b, Y, hY, hx⟩ | hx)
   · obtain_dep ⟨δ, T, N, H, p, hH, yt, yh⟩ := dj_lower_contains_j_l Z it hY
-    exact ⟨δ, T, N, H, p, hH, yt x hx, yh x hx⟩
+    balance via []
   · exact hx
 
 theoremₛ Dj_lower_d.transitive_l (Z) {x y}

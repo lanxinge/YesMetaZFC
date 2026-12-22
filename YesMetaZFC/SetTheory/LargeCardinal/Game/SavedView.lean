@@ -49,18 +49,18 @@ theoremₛ Tg_saved_view_d.read_l (hE : Extensional M)
       (Formula.satisfies_orderedPairMem_iff I ρ (.bound 0) (.bound 1) (.bound 2))
   have same x y y' (xy : M.PairMember I x y g) (xy' : M.PairMember I x y' s) : y = y' := by
     obtain_dep ⟨x',_,xx'⟩ := left.2.2 x
-      ((old.common.carrier x).mp (old.common.injection.1.input_mem_of_pairMember xy)).1
+      ((old.common.carrier x).mp (by chaseₛ [old.common.injection.1])).1
     exact right.2 y y' x'
       ((entry y x' σ).mp (old.points x x' y ((entry x x' π).mpr xx') ((entry x y g).mpr xy)))
       ((entry y' x' σ).mp (now.points x x' y' ((entry x x' π).mpr xx') ((entry x y' s).mpr xy')))
   have en := numbers.2 m n₀ n index₀ index
-  have et := same (v 41) t₀ t (et ▸ it₀) it
-  have eκ := same (v 15) κ₀ κ (eκ ▸ iκ₀) iκ
-  have eu := same (v 11) u₀ u (eu ▸ iu₀) iu
+  haveₛ et := same .. (et ▸ it₀) it
+  haveₛ eκ := same .. (eκ ▸ iκ₀) iκ
+  haveₛ eu := same .. (eu ▸ iu₀) iu
   have source := (old.common.carrier (v 40)).mp
     (old.common.injection.1.input_mem_of_pairMember (es ▸ ix))
-  obtain_dep ⟨x',_,ix'⟩ := now.common.injection.1.2.2 (v 40) ((now.common.carrier (v 40)).mpr source)
-  have ex := same (v 40) x x' (es ▸ ix) ix'
-  exact ⟨en ▸ et ▸ eκ ▸ eu ▸ trace,x',ix',ex ▸ play⟩
+  chaseₛ [now.common.injection, ((now.common.carrier (v 40)).mpr source)] at (v 40) as ⟨x',_,ix'⟩
+  haveₛ ex := same .. (es ▸ ix) ix'
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

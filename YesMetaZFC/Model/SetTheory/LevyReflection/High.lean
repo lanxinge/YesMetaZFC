@@ -29,7 +29,7 @@ theoremₛ Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.I
     obtain_dep ⟨d, S, sub, elem⟩ := selem_of_skolem_l I Z hw hm h.codes nx
       (h.point_mem_l I Z hw hm closed) (h.closed_l I nx closed)
     exact ⟨N, d, S, sub, an, nm, elem, fun _ => trace⟩
-  · obtain_dep ⟨N, d, S, sub, an, nm, elem⟩ := selem_hull_bound_l I C hw inf hm ax am
+  · obtain_dep ⟨N, d, S, sub, an, nm, elem⟩ := fillₛ selem_hull_bound_l via []
     exact ⟨N, d, S, sub, an, nm, elem, fun p => (wm p).elim⟩
 
 def Lr_wide_d (ω κ : M.Domain) : Prop :=
@@ -47,8 +47,8 @@ theoremₛ ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j} (hw)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   intro wm x y xy high f fn
-  have fb := (fn0_function_l k fn).mono_target_l I (tr x (bij.1.1.input_mem_of_pairMember xy))
-  obtainₛ g, gf, comp := ⟪j ∘ f⟫ via fb, bij.1.1
+  have fb := (fn0_function_l k fn).mono_target_l I (tr x (by chaseₛ))
+  obtainₛ g, gf, comp := ⟪j ∘ f⟫
   obtainₛ D, ran := ⟪ranₛ(g)⟫
   have dw := ZF.range_size_l I Z (hw.isOrdinal k) (ZF.exists_inclusionInjection Z I (fun _ h => h)) gf ran
   have dn : M.MemberSubset D N := fun v hv => ((ran v).mp hv).elim fun _ iv => gf.output_mem_of_pairMember iv
@@ -57,11 +57,11 @@ theoremₛ ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j} (hw)
     obtain_dep ⟨i, iv⟩ := (ran v).mp hv
     obtain_dep ⟨_, u, iu, uv⟩ := (comp i v).mp iv
     exact (rel u x v y uv xy).mp (fn.bound_l iu).2
-  obtain_dep ⟨b, by', bn, db⟩ := trace wm y (bij.1.1.output_mem_of_pairMember xy) high D dn dy dw
+  obtain_dep ⟨b, by', bn, db⟩ := trace wm y (by chaseₛ) high D dn dy dw
   obtain_dep ⟨a, _, ab⟩ := bij.2 b bn
   refine ⟨a, (rel a x b y ab xy).mpr by', ?_⟩
   intro i u iu
-  obtain_dep ⟨v, _, uv⟩ := bij.1.1.2.2 u (fb.output_mem_of_pairMember iu)
+  chaseₛ [bij] at u as ⟨v, _, uv⟩
   exact (rel u a v b uv ab).mpr (db v ((ran v).mpr ⟨i, (comp i v).mpr ⟨(fn.bound_l iu).1, u, iu, uv⟩⟩))
 
 end YesMetaZFC.SetTheory

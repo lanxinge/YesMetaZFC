@@ -49,7 +49,7 @@ theoremₛ Cs_move_d.entry_l (hE) (hP : ∀ a b, ∃ p, KPair_d M p a b)
     Entry_d M a c p ↔ Entry_d M b c q := by
   constructor
   · rintro ⟨v, hv, vp⟩
-    obtain_dep ⟨w, hw⟩ := hP b c
+    obtainₛ w from hP b c
     exact ⟨w, hw, (h w).mpr ⟨v, vp, a, b, c, hv, hw, ab⟩⟩
   · rintro ⟨w, hw, wq⟩
     obtain_dep ⟨v, vp, a', b', d, hv, hw', ab'⟩ := (h w).mp wq
@@ -76,7 +76,7 @@ private theoremₛ cs_cell_total_l (hX : M.IsCartesianProduct I X κ ω)
     · exact ⟨i, hi, Or.inr (Or.inl ⟨xj, rfl⟩)⟩
     exact ⟨x, hx, Or.inr (Or.inr ⟨xi, xj, rfl⟩)⟩
   obtain_dep ⟨y, hy, xy⟩ := swap
-  obtain_dep ⟨b, hb⟩ := (I).total y n
+  obtainₛ b from (I).total y n
   exact_pack ⟨b, (hX b).mpr ⟨y, hy, n, hn, hb⟩, x, y, n, ha, hb, xy⟩
 
 private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
@@ -84,9 +84,9 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
   have total {v} (hv : M.mem v p) : ∃ w, Cs_pair_d i j v w := by
     obtain_dep ⟨a, c, hv'⟩ := hp.1.1.1 v hv
     obtain_dep ⟨b, _, ab⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ⟨v, hv', hv⟩).1
-    obtain_dep ⟨w, hw⟩ := (I).total b c
+    obtainₛ w from (I).total b c
     balance via []
-  obtainₛ q, hq := ⟪v ∈ p ↦ w | Cs_pair_d(i, j, v, w)⟫
+  letₛ q := ⟪v ∈ p ↦ w | Cs_pair_d(i, j, v, w)⟫
   case unique => exact fun v _ w t hw ht => hw.unique_l hZF.1 ht
   have f : Cs_move_d i j p q := hq
   have g : Cs_move_d i j q p := by
@@ -94,10 +94,10 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     constructor
     · intro vp
       obtain_dep ⟨w, vw⟩ := total vp
-      exact ⟨w, (f w).mpr ⟨v, vp, vw⟩, vw.symm_l⟩
+      balance [vw.symm_l]
     · rintro ⟨w, wq, wv⟩
       obtain_dep ⟨t, tp, tw⟩ := (f w).mp wq
-      exact (tw.symm_l.unique_l hZF.1 wv) ▸ tp
+      balance [tw.symm_l.unique_l, hZF.1]
   have edge {b c} (e : Entry_d M b c q) :
       ∃ a, Entry_d M a c p ∧ Cs_cell_d i j a b := by
     obtain_dep ⟨w, hw, wq⟩ := e
@@ -142,8 +142,7 @@ theoremₛ cohen_row_swap_l {B R} (hX)
     exact ⟨q, (hB q).mpr hq, f, g⟩
   obtainₛ F, hF, h := ⟪p ∈ B ↦ q ∈ B | Cs_move_d(i, j, p, q)⟫ using I
   case bound =>
-    exact fun p q hp hq => (total p hp).elim fun r hr =>
-      unique hr.2.1 hq ▸ hr.1
+    balance via []
   have e p q : Entry_d M p q F ↔ M.mem p B ∧ Cs_move_d i j p q :=
     h p q
   have flip {p q} (h : Entry_d M p q F) := (e p q).mp h
@@ -159,12 +158,10 @@ theoremₛ cohen_row_swap_l {B R} (hX)
     balance [unique, rev]
   · intro q hq
     obtain_dep ⟨p, hp, _, f⟩ := total q hq
-    exact ⟨p, hp, (e p q).mpr ⟨hp, f⟩⟩
+    balance via []
   · intro p q r s pr qs
     rw [hR p q, hR r s]
-    exact ⟨fun h => ⟨hF.output_mem_of_pairMember pr, hF.output_mem_of_pairMember qs,
-        mono (flip qs).2 (flip pr).2 h.2.2⟩,
-      fun h => ⟨(flip pr).1, (flip qs).1, mono (rev qs) (rev pr) h.2.2⟩⟩
+    chaseₛ
   · intro p q pq
     exact iff_of_false (fun e => KP.mem_irrefl_d (ZF.modelsKP hZF) B (e ▸ (flip pq).1))
       (fun e => KP.mem_irrefl_d (ZF.modelsKP hZF) B (e ▸ hF.output_mem_of_pairMember pq))
@@ -192,15 +189,15 @@ theoremₛ cs_fresh_l (hZFC : M.Models ZFC) {p} (hω : M.IsOmega ω)
     | nil => exact ⟨p, hp, fun _ h => h, fun _ h => (List.not_mem_nil h).elim⟩
     | cons i L ih =>
       obtain_dep ⟨S, hS, hsub, hL⟩ := ih
-      obtain_dep ⟨a, ha⟩ := J.total i ω
-      obtain_dep ⟨v, hv⟩ := J.total a ω
-      obtainₛ T, hT := ⟪S ∪ {v}⟫
+      obtainₛ a from J.total i ω
+      obtainₛ v from J.total a ω
+      letₛ T := ⟪S ∪ {v}⟫
       refine ⟨T, by balance [ZF.finite_insert_l] , fun x hx => (hT x).mpr (Or.inl (hsub x hx)), ?_⟩
       intro j hj
       rcases List.mem_cons.mp hj with rfl | hj
       · exact_pack ⟨v, (hT v).mpr (Or.inr rfl), a, ω, ω, hv, ha⟩
       · obtain_dep ⟨w, hw, hwj⟩ := hL j hj
-        exact ⟨w, (hT w).mpr (Or.inl hw), hwj⟩
+        balance via []
   obtain_dep ⟨S, hS, hpS, hL⟩ := cover
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   let φ : BinarySchema 0 := { code := closedₛ cs_used_m (.bound 1) .newest }
@@ -210,7 +207,7 @@ theoremₛ cs_fresh_l (hZFC : M.Models ZFC) {p} (hω : M.IsOmega ω)
     obtain_dep ⟨a, n, c, hv, ha⟩ := (hφ i v).mp hi
     obtain_dep ⟨b, m, d, hv', hb⟩ := (hφ j v).mp hj
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact (kpair_injective_l M ha hb).1)
+    chaseₛ)
   refine ⟨j, hj, ?_, fun v hv h => hS' v (hpS v hv) ((hφ j v).mpr h)⟩
   intro hj
   balance [hS', Iff.mpr, hφ] via [hL j hj]
@@ -236,8 +233,7 @@ theoremₛ cs_common_l (hω)
       exact ((hB p).mp hp).1.1.2 a c d ac ⟨v, eq ▸ hv, vp⟩
   obtain_dep ⟨r, hr, sub⟩ := ZF.fn_union_l I hZF hω ((hB p).mp hp) ((hB q).mp hq) agree
   have hr' := (hB r).mpr hr
-  exact ⟨r, hr', (hR r p).mpr ⟨hr', hp, sub.1⟩,
-    (hR r q).mpr ⟨hr', hq, sub.2⟩⟩
+  balance [sub.1]
 
 /-- 空条件在任意行交换下保持。 -/
 theoremₛ cs_empty_l {i j b} (hb : ∀ v, ¬ M.mem v b) : Cs_move_d i j b b :=

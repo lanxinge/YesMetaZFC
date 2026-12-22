@@ -42,9 +42,9 @@ theoremₛ ft_rank_exists_l (hZF) {ω δ V}
     YesMetaZFC.Model.Forcing.Internal.Cond_order_d M P R P ∧
     (∃ a, M.mem a P) := by
   obtain_dep ⟨P, R, carrier, order, valid, _⟩ := ft_exists_l hZF ω V
-  obtain ⟨α, hα⟩ := hδ.2.1
-  have ha := ZF.v_ordinal_mem_l (kp_pair_l (ZF.modelsKP hZF)) hZF hV hα
-  obtain_dep ⟨A, _, condition⟩ := ft_power_condition_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω hδ hV ha
+  obtainₛ α from hδ.2.1
+  haveₛ ha := ZF.v_ordinal_mem_l via []
+  obtain_dep ⟨A, _, condition⟩ := fillₛ ft_power_condition_l via []
   exact_pack ⟨P, R, carrier, order, valid, A, (carrier A).mpr condition⟩
 
 end YesMetaZFC.SetTheory.Stationary

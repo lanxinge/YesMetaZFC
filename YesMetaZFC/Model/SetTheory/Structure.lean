@@ -17,18 +17,18 @@ structure Env (ℳ : Structure.{u}) (depth : Nat) where
   free : FreeVarId → ℳ.Domain
 namespace Env
 /-- 在 de Bruijn 栈顶压入一个新对象。 -/
-def push {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (value : ℳ.Domain) : Env ℳ (depth + 1) where
+defₛ push {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (value : ℳ.Domain) : Env ℳ (depth + 1) where
   bound := fin_cases value env.bound
   free := env.free
 /-- 沿 bound-variable 嵌入重索引环境。 -/
-def reindex {ℳ : Structure.{u}} {sourceDepth targetDepth : Nat} (env : Env ℳ targetDepth) (indexMap : Fin sourceDepth → Fin targetDepth) :
+defₛ reindex {ℳ : Structure.{u}} {sourceDepth targetDepth : Nat} (env : Env ℳ targetDepth) (indexMap : Fin sourceDepth → Fin targetDepth) :
     Env ℳ sourceDepth where
   bound := env.bound ∘ indexMap
   free := env.free
 /-- 压栈后，提升的索引嵌入与环境重索引交换。 -/
 
-theorem reindex_push_lift {ℳ : Structure.{u}}
-    {sourceDepth targetDepth : Nat} (env : Env ℳ targetDepth) (value : ℳ.Domain) (indexMap : Fin sourceDepth → Fin targetDepth) :
+theoremₛ reindex_push_lift {ℳ}
+    {sourceDepth targetDepth} (env value indexMap) :
     (env.push value).reindex (BoundEmbedding.lift indexMap) = (env.reindex indexMap).push value := by
   rw [Env.mk.injEq]
   constructor
@@ -37,13 +37,13 @@ theorem reindex_push_lift {ℳ : Structure.{u}}
   · rfl
 /-- 两次压栈后按 `Fin.succ` 拉回，保留较早压入的对象。 -/
 
-theorem reindex_push_succ {ℳ : Structure.{u}}
-    {depth : Nat} (env : Env ℳ depth) (older newer : ℳ.Domain) : ((env.push older).push newer).reindex Fin.succ =
+theoremₛ reindex_push_succ {ℳ}
+    {depth} (env) (older newer : ℳ.Domain) : ((env.push older).push newer).reindex Fin.succ =
       env.push older :=
   rfl
 /-- 一元模式主变量下插入 binder 后，拉回环境只保留最新模式对象。 -/
 
-theorem reindex_push_unaryUnderOne {ℳ : Structure.{u}}
+theoremₛ reindex_push_unaryUnderOne {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (ordinal value : ℳ.Domain) : ((env.push ordinal).push value).reindex (BoundEmbedding.unaryUnderOne
           (parameterCount := parameterCount)) =
       env.push value := by
@@ -54,8 +54,8 @@ theorem reindex_push_unaryUnderOne {ℳ : Structure.{u}}
   · rfl
 /-- 一元模式穿过两个局部 binder 后，拉回环境保留模式对象与参数。 -/
 
-theorem reindex_push_unaryUnderTwo {ℳ : Structure.{u}}
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (source subset value : ℳ.Domain) : (((env.push source).push subset).push value).reindex
+theoremₛ reindex_push_unaryUnderTwo {ℳ}
+    {parameterCount} (env) (source subset value : ℳ.Domain) : (((env.push source).push subset).push value).reindex
         (BoundEmbedding.unaryUnderTwo (parameterCount := parameterCount)) =
       env.push value := by
   rw [Env.mk.injEq]
@@ -65,8 +65,8 @@ theorem reindex_push_unaryUnderTwo {ℳ : Structure.{u}}
   · rfl
 /-- 二元模式穿过一个局部 binder 后，拉回环境保留输入、输出与参数。 -/
 
-theorem reindex_push_binaryUnderOne {ℳ : Structure.{u}}
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (source input output : ℳ.Domain) : ((((env.push source).push input).push output).reindex
+theoremₛ reindex_push_binaryUnderOne {ℳ}
+    {parameterCount} (env) (source input output : ℳ.Domain) : ((((env.push source).push input).push output).reindex
         (BoundEmbedding.binaryUnderOne (parameterCount := parameterCount))) = (env.push input).push output := by
   rw [Env.mk.injEq]
   constructor
@@ -77,8 +77,8 @@ theorem reindex_push_binaryUnderOne {ℳ : Structure.{u}}
   · rfl
 /-- 二元模式穿过两个局部 binder 后，拉回环境保留输入、输出与参数。 -/
 
-theorem reindex_push_binaryUnderTwo {ℳ : Structure.{u}}
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (source collection input output : ℳ.Domain) :
+theoremₛ reindex_push_binaryUnderTwo {ℳ}
+    {parameterCount} (env) (source collection input output : ℳ.Domain) :
     (((((env.push source).push collection).push input).push output).reindex (BoundEmbedding.binaryUnderTwo (parameterCount := parameterCount))) =
       (env.push input).push output := by
   rw [Env.mk.injEq]
@@ -98,14 +98,14 @@ structure Extensional (ℳ : Structure.{u}) : Prop where
 namespace Extensional
 
 /-- 两集合具有同一成员规格时相等。 -/
-theorem eq_of_spec_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+theoremₛ eq_of_spec_l {ℳ : Structure.{u}} (h : Extensional ℳ)
     {A B : ℳ.Domain} {P : ℳ.Domain → Prop}
     (hA : ∀ x, ℳ.mem x A ↔ P x) (hB : ∀ x, ℳ.mem x B ↔ P x) : A = B :=
   h.eq_of_same_members A B fun x => (hA x).trans (hB x).symm
 
 /-- 外延结构中任意两个空集相等。 -/
-theorem eq_of_empty_l {ℳ : Structure.{u}} (h : Extensional ℳ)
-    {a b : ℳ.Domain} (ha : ∀ x, ¬ ℳ.mem x a) (hb : ∀ x, ¬ ℳ.mem x b) : a = b :=
+theoremₛ eq_of_empty_l .. (h)
+    {a b} (ha : ∀ x, ¬ ℳ.mem x a) (hb : ∀ x, ¬ ℳ.mem x b) : a = b :=
   h.eq_of_same_members a b fun x => iff_of_false (ha x) (hb x)
 
 end Extensional

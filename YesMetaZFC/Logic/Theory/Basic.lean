@@ -23,13 +23,13 @@ def empty {σ : Signature.{u, v, w}} : Theory σ :=
   fun _ => False
 
 /-- 单公理理论。 -/
-def singleton {σ : Signature.{u, v, w}}
+defₛ singleton {σ : Signature.{u, v, w}}
     (sentence : Sentence σ) : Theory σ :=
   fun candidate => candidate = sentence
 
 /-- 向理论加入一条闭句公理。 -/
-def insert {σ : Signature.{u, v, w}}
-    (sentence : Sentence σ) (T : Theory σ) : Theory σ :=
+defₛ insert ..
+    (sentence) (T : Theory σ) : Theory σ :=
   fun candidate => candidate = sentence ∨ T candidate
 
 /-- 两个理论的并。 -/
@@ -47,11 +47,11 @@ def Extends {σ : Signature.{u, v, w}}
     {T U : Theory σ}
     (h : ∀ sentence, T sentence ↔ U sentence) : T = U := by
   funext sentence
-  exact propext (h sentence)
+  balance [propext, h]
 
 /-- 有限公理化只枚举闭句。 -/
-def FinitelyAxiomatized {σ : Signature.{u, v, w}}
-    (T : Theory σ) : Prop :=
+defₛ FinitelyAxiomatized ..
+    (T) : Prop :=
   ∃ axioms : List (Sentence σ),
     ∀ sentence, T sentence ↔ sentence ∈ axioms
 
@@ -65,7 +65,7 @@ theoremₛ finitely_axiomatized_empty
 
 /-- 单公理理论是有限公理化的。 -/
 theoremₛ finitely_axiomatized_singleton
-    {σ : Signature.{u, v, w}} (sentence : Sentence σ) :
+    .. (sentence) :
     FinitelyAxiomatized (singleton sentence) := by
   refine ⟨[sentence], ?_⟩
   intro candidate

@@ -21,7 +21,7 @@ include hw sq agree d cc
 theoremₛ pass_l (a : M.Domain) (r : Dj_station_d k Λ κ X U δ a) :
     ∃ t e, Dj_pass_d k Λ κ X U δ V j t a e := by
   obtain_dep ⟨B,R,p,A,code,pres⟩ := r
-  obtain_dep ⟨G,H,F,pool,ext⟩ := d.extend_l C hw sq agree cc pres
+  obtain_dep ⟨G,H,F,pool,ext⟩ := fillₛ d.extend_l via []
   have low := d.square_l Z hw sq agree sq
   have choice := pres.choice_l Z pool (d.power_l Z hw sq agree)
   have fix := (d.leg.base_l Z d.orig).2.2.2
@@ -32,7 +32,7 @@ theoremₛ pass_l (a : M.Domain) (r : Dj_station_d k Λ κ X U δ a) :
   obtain_dep ⟨S,T,sys,root⟩ := d.moves
   obtain_dep ⟨_,oy,ly⟩ := yt.level
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oy ly).1
-  have hl := ext.placed_l C pool sq low choice src dst pres d.wd d.regular club top cut cl sys root
+  haveₛ hl := ext.placed_l via [d.wd, d.regular]
   obtain_dep ⟨m,W',q,E,main,trace,next,comp⟩ :=
     ext.raise_l Z pool sq low choice src dst pres d.trace hl fix
   obtain_dep ⟨e, dst⟩ := rd_quad_exists_l k H W' q E

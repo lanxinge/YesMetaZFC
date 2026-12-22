@@ -30,12 +30,12 @@ theoremₛ finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega �
   have wo := hw.isOrdinal kp
   have wn : M.MemberSubset ω ν := by
     rcases KP.ordinal_trichotomy_l kp wo nc.1 with e | lt | gt
-    · exact e ▸ fun _ => id
+    · balance [e]
     · exact nc.1.transitive ω lt
-    · obtainₛ G, GG := ⟪invₛ(g)⟫ via gb
+    · obtainₛ G, GG := ⟪invₛ(g)⟫
       exact (no ⟨ν,gt,G,GG.1⟩).elim
-  obtainₛ p, pi := ⟪ω ↪ ν⟫ using I via wn
-  obtainₛ f, ff, fr := ⟪g ∘ p⟫ via pi.1, gb.1.1
+  obtainₛ p, pi := ⟪ω ↪ ν⟫ using I
+  obtainₛ f, ff, fr := ⟪g ∘ p⟫
   have fi : M.IsSetInjectionFromTo I f ω U := ⟨ff,fun i j x ix jx => by
     chaseₛ⟩
   let φ : BinarySchema 2 := {code := closedₛ (fc_stage_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -43,18 +43,18 @@ theoremₛ finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega �
   have sat n i : φ.denote ρ n i ↔ Fc_stage_d I f F n i := readₛ fc_stage_sat_l I ..
   obtain ⟨D,df,dr⟩ := uniformize_formula_l I Z φ ρ (X := ω) (Y := κ) (by
     intro n nw
-    obtain ⟨x,xu,nx⟩ := ff.2.2 n nw
+    chaseₛ [ff] at n as ⟨x,xu,nx⟩
     obtain ⟨i,S,iS,xS⟩ := (view x).mp xu
     exact ⟨i,(dom i).mpr ⟨S,iS⟩,(sat n i).mpr ⟨x,S,nx,iS,xS⟩⟩)
   obtain ⟨b,bk,db⟩ := ZF.ord_range_bound_l I h reg wk (ZF.exists_inclusionInjection h I (fun _ => id)) df
   obtain ⟨B,bB⟩ := (dom b).mp bk
   have into : M.IsSetInjectionFromTo I f ω B := by
     refine ⟨⟨ff.1,ff.2.1,fun n nw => ?_⟩,fi.2⟩
-    obtain ⟨i,ib,ni⟩ := db.2.2 n nw
+    chaseₛ [db] at n as ⟨i,ib,ni⟩
     obtain ⟨x,S,nx,iS,xS⟩ := (sat n i).mp (dr n i ni)
     exact ⟨x,by balance [mono] ,nx⟩
   obtain ⟨m,mw,Q,q⟩ := fin b B bB
-  exact (ZF.cardinal_not_le_member_l I h (ZF.omega_cardinal_l I h hw) mw (ZF.exists_compositionInjection h I into q)).elim
+  balance [ZF.cardinal_not_le_member_l, ZF.omega_cardinal_l, ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZFC
 

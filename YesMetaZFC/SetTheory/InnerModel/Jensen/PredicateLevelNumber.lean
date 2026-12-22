@@ -31,7 +31,7 @@ private theoremₛ Ra_level_name_d.unique_l (pair : Ra_pairing_d k θ Q h)
   obtain_dep ⟨p,_,_,_,_,_,sp,n⟩ := s
   obtain_dep ⟨q,_,_,_,_,_,tq,m⟩ := t
   obtain rfl := sp.unique_l Z pair pair.inj.1.1 tq
-  exact ra_si_name_unique_l Z hw n m
+  balance [ra_si_name_unique_l]
 
 /-- 不要求 θ 是基数，也不要求 θ 本身在 X 内。 -/
 theoremₛ ja_level_number_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
@@ -44,7 +44,7 @@ theoremₛ ja_level_number_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   obtain_dep ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
   have eq := Z.1.eq_of_same_members δ θ (fun z => (ord z).trans (ht z).symm)
   subst δ
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l Z hw ob ly lim dy
+  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
   have pair : Ra_pairing_d k θ Q h := ⟨sq,inj⟩
   obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A X
   have vy := (ja_value_closed_l K ob ly).2 X xy V cut
@@ -60,15 +60,13 @@ theoremₛ ja_level_number_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
       (((ra_cut_iff_l.mp cut) u).trans (and_iff_right (tr T tX u ut))).symm
     exact ⟨i,term.1,p,px,T,tX,W,wX,term,copy⟩
   let φ : Delta0BinarySchema 5 := {
-    code := closedₛ ra_level_name_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 1) .newest
+    code := closedₛ set! (x i θ V Q h X) ⟪⌜ra_level_name_m⌝ₚ(θ, V, Q, h, X, i, x)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _
       (.conj (ra_term_delta_l ..) (ra_si_name_delta_l ..)))) }
   let ρ : Env M 5 := ⟨fun j => [θ,V,Q,h,X].get j,fun _ => X⟩
   have sat i x : φ.toBinarySchema.denote ρ i x ↔ Ra_level_name_d θ V Q h X i x :=
     readₛ ra_level_name_sat_l k ..
-  obtain_dep ⟨f,fy,fn,choose⟩ := ja_uniform_l Z ob ly xy dy φ ρ
-    (Fin.cases dy (Fin.cases vy (Fin.cases qy (Fin.cases hy (Fin.cases xy (fun j => j.elim0))))))
+  obtain_dep ⟨f,fy,fn,choose⟩ := ja_uniform_l Z ob ly xy dy φ ρ (by rowₛ)
     (fun x xx => (name x xx).imp fun i a => ⟨a.1,(sat i x).mpr a.2⟩)
   exact ⟨f,fy,fn0_function_l k fn,fun x y i xi yi =>
     ((sat i x).mp (choose x i xi)).unique_l Z hw pair ((sat i y).mp (choose y i yi))⟩

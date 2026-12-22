@@ -58,7 +58,7 @@ theoremₛ v_step_exists_l (hZF : M.Models ZF) {F δ} (hF : M.IsSetFunction I F)
 
 theoremₛ v_step_class_l (hZF) : M.IsClassFunctionOnTransfiniteSequences I (V_step_d I) := by
   rintro F ⟨δ, hF⟩
-  obtain_dep ⟨V, hV⟩ := v_step_exists_l I hZF hF.2.1 hF.2.2
+  obtainₛ V from v_step_exists_l I hZF hF.2.1 hF.2.2
   exact ⟨V, hV, fun W hW => v_step_unique_l I hZF.1 hW hV⟩
 
 /-- 任意内部序数处的层级实际存在，递归算子已由前一定理完整实现。 -/
@@ -68,7 +68,7 @@ theoremₛ v_exists_l (hZF) {α} (hα : M.IsOrdinal α) : ∃ V, V_d I α V := b
   have hClass : M.IsClassFunctionOnTransfiniteSequences I ((v_op_l 𝒞).denote ρ) := by
     rw [hOp]
     balance [v_step_class_l]
-  obtain_dep ⟨V, hV⟩ := recursionValue_exists hZF I ρ (v_op_l 𝒞) hClass hα
+  obtainₛ V from fillₛ recursionValue_exists via [hClass]
   exact ⟨V, by simpa only [V_d, hOp] using hV⟩
 
 theoremₛ v_unique_l (hZF) {α V W} (hV) (hW : V_d I α W) : V = W := by
@@ -81,7 +81,7 @@ theoremₛ v_unique_l (hZF) {α V W} (hV) (hW : V_d I α W) : V = W := by
     (by simpa only [V_d, hOp] using hV) (by simpa only [V_d, hOp] using hW)
 
 /-- 层级成员由较早层的子集刻画；所有较早层都由实际递归值关系给出。 -/
-theoremₛ v_unfold_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) x :
+theoremₛ v_unfold_l (hZF) {α V} (hV) x :
     M.mem x V ↔ ∃ β W, M.mem β α ∧ V_d I β W ∧ M.MemberSubset x W := by
   obtain_dep ⟨F, hF, hv⟩ := hV
   refine (hv x).trans ⟨?_, ?_⟩
@@ -89,10 +89,10 @@ theoremₛ v_unfold_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) x :
     have hβα := (hF.1.2.2 β).mpr ⟨W, hβ⟩
     exact ⟨β, W, hβα, hF.recursionValue_of_pairMember hβα hβ, hx⟩
   · rintro ⟨β, W, hβα, hW, hx⟩
-    obtain_dep ⟨U, hU⟩ := (hF.1.2.2 β).mp hβα
+    obtainₛ U from (hF.1.2.2 β).mp hβα
     have he := v_unique_l I hZF (hF.recursionValue_of_pairMember hβα hU) hW
     subst U
-    exact ⟨β, W, hU, hx⟩
+    balance via []
 
 theoremₛ v_mono_l (hZF) {α β V W} (hV) (hW : V_d I β W)
     (hαβ : M.MemberSubset α β) : M.MemberSubset V W := by
@@ -120,14 +120,14 @@ theoremₛ v_successor_l (hZF) {α β V W} (hV) (hW : V_d I β W)
     exact (v_unfold_l I hZF hW x).mpr ⟨α, V, hβ.predecessor_mem, hV, hx⟩
 
 /-- 没有最后索引时，当前层正是所有较早层的并；也包含零长度情形。 -/
-theoremₛ v_limit_mem_l (hZF : M.Models ZF) {α V} (hV : V_d I α V)
+theoremₛ v_limit_mem_l (hZF) {α V} (hV)
     (hlim : ∀ β, M.mem β α → ∃ γ, M.mem γ α ∧ M.mem β γ) x :
     M.mem x V ↔ ∃ β W, M.mem β α ∧ V_d I β W ∧ M.mem x W := by
   constructor
   · intro hx
     obtain_dep ⟨β, W, hβ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp hx
     obtain_dep ⟨γ, hγ, hβγ⟩ := hlim β hβ
-    obtain_dep ⟨U, hU⟩ := v_exists_l I hZF ((v_ordinal_l I hV).mem hγ)
+    obtainₛ U from v_exists_l I hZF ((v_ordinal_l I hV).mem hγ)
     exact ⟨γ, U, hγ, hU, (v_unfold_l I hZF hU x).mpr ⟨β, W, hβγ, hW, hxW⟩⟩
   · rintro ⟨β, W, hβ, hW, hx⟩
     balance [v_mono_l, ((v_ordinal_l I hV).transitive.memberSubset hβ)]
@@ -139,8 +139,8 @@ theoremₛ v_list_bound_l (hZF) {δ Z} (rank : V_d I δ Z)
     ∃ κ V, M.mem κ δ ∧ V_d I κ V ∧ ∀ x, x ∈ xs → M.mem x V := by
   induction xs with
   | nil =>
-    obtain ⟨κ,hκ⟩ := limit.2.1
-    obtain_dep ⟨V,hV⟩ := v_exists_l I hZF (limit.1.mem hκ)
+    obtainₛ κ from limit.2.1
+    obtainₛ V from v_exists_l I hZF (limit.1.mem hκ)
     exact ⟨κ,V,hκ,hV,by simp⟩
   | cons x xs ih =>
     obtain_dep ⟨κ,V,hκ,hV,bound⟩ := ih (fun a ha => inside a (by simp [ha]))

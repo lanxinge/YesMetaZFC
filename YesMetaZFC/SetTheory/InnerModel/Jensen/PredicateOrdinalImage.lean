@@ -30,7 +30,7 @@ theoremₛ rt_collect_l (tr : M.TransitiveSet X) (ne : Nonempty {x // M.mem x X}
   have sat (x y : N.Domain) : φ.toBinarySchema.denote η x y ↔ φ.toBinarySchema.denote e x.val y.val := by
     rw [BinarySchema.denote_iff,BinarySchema.denote_iff]
     apply (rt_model_delta_l tr ne φ.delta0 ((η.push x).push y)).trans
-    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
+    exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
   obtain_dep ⟨T,collect⟩ := KP.collection_exists_d kp φ η d (by
     intro x xd
     obtain_dep ⟨y,yx,h⟩ := total x.val xd
@@ -49,7 +49,7 @@ theoremₛ ja_subset_rank_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   obtain_dep ⟨R,rx,mem⟩ := (ja_value_closed_l K oa lx).1.exists_l k .mem dx dx dx
   have graph : Wc_graph_d D R r := by
     refine ⟨bij.1.1.1.1,fun x i xi => ?_⟩
-    have xd := bij.1.1.input_mem_of_pairMember xi
+    chaseₛ as xd : M.mem x D
     refine ⟨xd,fun y yd _ => (bij.1.1.2.1 y).mp yd,fun j => (rank.2.2 x i xi j).trans ?_⟩
     constructor
     · rintro ⟨y,yd,yx,yj⟩
@@ -58,10 +58,10 @@ theoremₛ ja_subset_rank_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
     · rintro ⟨y,yd,⟨p,py,pr⟩,yj⟩
       obtain_dep ⟨_,_,_,_,lt,tag⟩ := (mem p).mp pr
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M py tag
-      exact ⟨y,yd,lt,yj⟩
+      balance via []
   have fn := fn0_of_function_l k bij.1.1
   obtain ⟨dt,rt⟩ := collect.collapse_l Z oa lx dx rx (wf_of_collapse_l Z fn graph) fn graph
     (fun i it => (bij.2 i it).imp fun _ h => h.2)
-  exact ⟨δ,r,dt,rt,rank⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

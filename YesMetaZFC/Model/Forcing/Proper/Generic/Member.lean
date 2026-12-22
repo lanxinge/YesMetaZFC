@@ -34,7 +34,7 @@ theoremₛ at_dec_dense_l {B R z s t D} (O : Cond_order_d M B R z) (hD : At_dec_
   refine ⟨fun p hp => ⟨hD.1 p hp, ((hD.2 p (hD.1 p hp)).mp hp).1⟩, fun p hp hz => ?_⟩
   by_cases h : ∃ q, Below_d M B R z q p ∧ Wit_d M false B R z q s t
   · obtain_dep ⟨q, hq, hw⟩ := h
-    exact ⟨q, hq, (hD.2 q hq.1).mpr ⟨hq.2.1, Or.inl hw⟩⟩
+    balance [hD.2, hq.1, hq.2.1]
   · exact ⟨p, below_refl_l O hp hz, (hD.2 p hp).mpr ⟨hz, Or.inr (fun q hq hw => h ⟨q, hq, hw⟩)⟩⟩
 
 variable (hZFC : M.Models ZFC)
@@ -86,15 +86,14 @@ theoremₛ selem_at_dec_l {d N S B R z s t} (hS : Ssub_d I c d H T N S) (he : Se
     ⟨R, hS.subset R hR⟩).push ⟨z, hS.subset z hz⟩).push ⟨s, hS.subset s hsN⟩).push ⟨t, hS.subset t htN⟩
   let η : Env K 5 := ((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env K 1).push ⟨R, hR⟩).push
     ⟨z, hz⟩).push ⟨s, hsN⟩).push ⟨t, htN⟩
-  let φ : UnarySchema 5 := { code := closedₛ at_dec_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ set! (D t s z R B) ⟪⌜at_dec_m⌝ₚ(B, R, z, s, t, D)⟫ }
   have hφ (D : A.Domain) : φ.denote ρ D ↔ At_dec_d M B R z s t D.val := by
     apply (UnarySchema.read_open _ _ ρ D).trans
     exact (at_dec_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _ _ _).trans
       (smem_at_dec_l hZFC hω hχ hωχ hH hS.source hT _ _ _ _ _ D hs ht)
-  obtain_dep ⟨D, hD⟩ := at_dec_exists_l hZF B R z s t
+  obtainₛ D from at_dec_exists_l hZF B R z s t
   have hDH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (hS.subset B hB) D hD.1
-  obtain_dep ⟨D', hD'⟩ := selem_witness_l I hZF hω hS he φ ρ η
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+  obtainₛ D' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
     ⟨⟨D, hDH⟩, (hφ _).mpr hD⟩
   exact ⟨D'.val, D'.property, (hφ _).mp hD'⟩
 
@@ -135,9 +134,8 @@ theoremₛ selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he 
     ⟨t, hS.subset t htN⟩).push ⟨p, hS.subset p hp⟩
   let η := envₛ[K | p, t, s, z, R, B]
   let θ : BinarySchema 6 := {
-    code := closedₛ .conj (entry_m (.bound 1) .newest (.bound 3))
-      (.conj (entry_m (.bound 2) .newest (.bound 6))
-        (eq_force_m (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 4) (.bound 1))) }
+    code := closedₛ set! (t x y F s z a B) ⟪⌜entry_m⌝ₚ(x, t, F) ∧ ⌜entry_m⌝ₚ(y, t, a) ∧
+      ⌜eq_force_m⌝ₚ(B, a, z, y, s, x)⟫ }
   have hθ (a b : A.Domain) : θ.denote ρ a b ↔ Entry_d M a.val b.val t ∧
       Entry_d M p b.val R ∧ Eq_force_d M B R z p s a.val := by
     simp only [schema_eval, θ, Formula.satisfies_conj_iff,

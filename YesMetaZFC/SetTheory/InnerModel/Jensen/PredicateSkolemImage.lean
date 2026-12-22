@@ -22,15 +22,15 @@ theoremₛ Spred_s0map_d.function_image_l (k : M.Models KP)
     (mm : Rd_entry_d m m' j) (st : Rd_entry_d s t j)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) s m X) : M.IsSetFunctionFromTo (kp_pair_l k) t m' Y := by
   let I := kp_pair_l k
-  have sX := f.inject.1.input_mem_of_pairMember st
+  chaseₛ as sX : M.mem s X
   obtain_dep ⟨E,eX,range⟩ := cl.exists_l k .range sX sX sX
-  obtain_dep ⟨D,dY,ed⟩ := f.inject.1.2.2 E eX
+  chaseₛ [f.inject] at E as ⟨D,dY,ed⟩
   have cert := (fn0_of_function_l k fn).retarget_l (C := E) fun x y xy => (range y).mpr ⟨x,xy⟩
   let ρ (m E s : M.Domain) : Env M 3 := ⟨fun i => [m,E,s].get i,fun _ => s⟩
   let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have read m E s : Formula.satisfies (ρ m E s) φ ↔ Fn0_d m E s := fn0_sat_l k.1 ..
   have law := f.base_l I k sx sy tx ty (p := φ) (fn0_delta_l ..) (fn0_m_freeClosed (.bound 0) (.bound 1) (.bound 2) rfl rfl rfl)
-    (ρ m E s) (ρ m' D t) (Fin.cases mm (Fin.cases ed (Fin.cases st (fun l => l.elim0))))
+    (ρ m E s) (ρ m' D t) (by rowₛ)
   exact fn0_function_l k (((read m' D t).mp (law.mp ((read m E s).mpr cert))).mono_target_l (ty D dY))
 
 /-- 同一规范选值在图的两侧相符，而且目标的每个这样的返回值都有原像。 -/
@@ -65,9 +65,9 @@ theoremₛ Spred_s1map_d.sw_graph_l (Z : M.Models ZF)
   have ex := f.source (.existsE pr_skw_m) pr_skw_closed_l (.existsE pr_skw_sigma1_l) ρ η par
   obtain_dep ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp
     (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨⟨y,yY⟩,(right ⟨y,yY⟩).mpr val⟩))
-  obtain_dep ⟨v,_,xv⟩ := f.inject.1.2.2 x.val x.property
+  chaseₛ [f.inject, x.property] at x.val as ⟨v,_,xv⟩
   have src := (left x).mp hx
   have eq := ((read x.val v xv).mp src).unique_l val (ra_order_coherence_l K od hp).2.1
-  exact ⟨x.val,eq ▸ xv,src⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

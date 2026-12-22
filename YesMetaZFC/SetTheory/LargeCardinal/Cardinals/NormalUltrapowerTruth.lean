@@ -13,13 +13,13 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 
-noncomputable def nu_point_m {n d : Nat} (φ : Formula 0 n) (F : Fin n → Term d) (ξ : Term d) : Formula 1 d :=
+noncomputable defₛ nu_point_m {n d} (φ : Formula 0 n) (F : Fin n → Term d) (ξ : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
     (st_conj_m (fun i => rd_entry0_m (ξ.bind p) (w i) ((F i).bind p)))
     ((pure_raise_m φ).bind w))
 
-theoremₛ nu_point_closed_l {n d} (φ : Formula 0 n) (hφ : φ.FreeClosed)
-    (F : Fin n → Term d) (ξ : Term d) (hF : ∀ i, (F i).freeSupport = []) (hξ : ξ.freeSupport = []) :
+theoremₛ nu_point_closed_l .. (φ) (hφ : φ.FreeClosed)
+    (F ξ) (hF : ∀ i, (F i).freeSupport = []) (hξ : ξ.freeSupport = []) :
     (nu_point_m φ F ξ).FreeClosed := by
   apply st_bind_closed_l
   intro b p w hp hw
@@ -49,15 +49,15 @@ theoremₛ nu_point_sat_l {M : Structure.{u}} (hE : Extensional M) {n d : Nat} (
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-noncomputable def Nu_point_d {n : Nat} {κ : M.Domain} (φ : Formula 0 n)
+noncomputable defₛ Nu_point_d .. {κ} (φ)
     (r : Fin n → Nu_rep_m I κ) (o ξ : M.Domain) : Prop := ∃ w : Fin n → M.Domain,
   (∀ i, Rd_entry_d ξ (w i) (r i).graph) ∧
     Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ
 
-noncomputable def nu_parameter_env_l {n : Nat} {κ : M.Domain} (r : Fin n → Nu_rep_m I κ) (o : M.Domain) : Env M n :=
+noncomputable defₛ nu_parameter_env_l .. (r o) : Env M n :=
   ⟨fun i => (r i).graph, fun _ => o⟩
 
-noncomputable def nu_point_schema_m {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : UnarySchema n where
+noncomputable defₛ nu_point_schema_m .. (φ hφ) : UnarySchema n where
   code := closedₛ[nu_point_closed_l φ hφ _ _ (fun _ => rfl) rfl] nu_point_m φ (fun i => .bound i.succ) .newest
 
 theoremₛ nu_point_schema_sat_l .. {κ} (φ hφ)
@@ -66,7 +66,7 @@ theoremₛ nu_point_schema_sat_l .. {κ} (φ hφ)
   simp only [nu_point_schema_m, schema_read]
   balance [nu_point_sat_l, hKP.1]
 
-noncomputable def nu_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (F : Fin n → Term d) (ξ x : Term d) : Formula 1 d :=
+noncomputable defₛ nu_witness_m .. (φ : Formula 0 (n+1)) (F) (ξ x : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
     (st_conj_m (fun i => rd_entry0_m (ξ.bind p) (w i) ((F i).bind p)))
     ((pure_raise_m φ).bind (Fin.cases (x.bind p) w)))
@@ -103,7 +103,7 @@ theoremₛ nu_witness_sat_l {n d} (ρ φ F ξ x) :
       (congrArg (fun f => (⟨Fin.cases (x.eval ρ) (fun i => (w i).eval η), f⟩ : Env M (n+1))) he)
   exact eq ▸ pure_raise_sat_l φ _
 
-noncomputable def nu_witness_schema_m {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : BinarySchema n where
+noncomputable defₛ nu_witness_schema_m .. (φ : Formula 0 (n+1)) (hφ) : BinarySchema n where
   code := closedₛ[nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl] nu_witness_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest
 
 theoremₛ nu_witness_schema_sat_l .. (φ hφ r) (o ξ x : M.Domain) :
@@ -141,21 +141,20 @@ include hZF in
 theoremₛ nu_filter_l {κ U} (hU : FilterZF.Maximal_d (ℳ := M) κ U) :
     Nu_filter_d κ (fun A => M.mem A U) := by
   refine ⟨hU.1.1,hU.1.2.1,hU.1.2.2.2,hU.2.1,fun A B hA hB => ?_⟩
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   balance [FilterZF.maximal_decides_d hKP]
 
-noncomputable def Nu_holds_d {n : Nat} {κ : M.Domain} (U : M.Domain → Prop) (φ : Formula 0 n)
+noncomputable defₛ Nu_holds_d {n} {κ} (U : M.Domain → Prop) (φ : Formula 0 n)
     (r : Fin n → Nu_rep_m I κ) (o : M.Domain) : Prop :=
   ∃ A, U A ∧ ∀ ξ, M.mem ξ A → Nu_point_d hKP φ r o ξ
 
-theoremₛ nu_point_decode_l {n} {κ} (φ : Formula 0 n)
-    (r : Fin n → Nu_rep_m I κ) (o ξ : M.Domain) (w : Fin n → M.Domain)
+theoremₛ nu_point_decode_l .. (φ r) (o ξ : M.Domain) (w : Fin n → M.Domain)
     (hw : ∀ i, Rd_entry_d ξ (w i) (r i).graph) : Nu_point_d hKP φ r o ξ ↔
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ := by
   constructor
   · rintro ⟨v, hv, ht⟩
     exact (funext fun i => (r i).function.2 ξ (v i) (w i) (hv i) (hw i)) ▸ ht
-  · exact fun ht => ⟨w, hw, ht⟩
+  · balance via []
 
 theoremₛ nu_values_total_l .. {κ ξ} (r) (hξ : M.mem ξ κ) :
     ∃ w : Fin n → M.Domain, ∀ i, Rd_entry_d ξ (w i) (r i).graph :=
@@ -163,7 +162,7 @@ theoremₛ nu_values_total_l .. {κ ξ} (r) (hξ : M.mem ξ κ) :
 
 theoremₛ nu_point_neg_l .. (φ r o hξ) :
     Nu_point_d hKP (.neg φ) r o ξ ↔ ¬ Nu_point_d hKP φ r o ξ := by
-  obtain_dep ⟨w, hw⟩ := nu_values_total_l hZF r hξ
+  obtainₛ w from nu_values_total_l hZF r hξ
   exact (nu_point_decode_l hZF (.neg φ) r o ξ w hw).trans
     (not_congr (nu_point_decode_l hZF φ r o ξ w hw)).symm
 
@@ -173,7 +172,7 @@ include hU
 theoremₛ nu_holds_false_l .. (r o) :
     ¬ Nu_holds_d hZF U (.falsum : Formula 0 n) r o := by
   rintro ⟨A, hA, truth⟩
-  obtain ⟨ξ, hξ⟩ := hU.proper A hA
+  obtainₛ ξ from hU.proper A hA
   obtain_dep ⟨_, _, h⟩ := truth ξ hξ
   exact h
 
@@ -199,7 +198,7 @@ theoremₛ nu_holds_neg_l .. (φ) (hφ : φ.FreeClosed)
   constructor
   · rintro ⟨A, hA, ta⟩ ⟨B, hB, tb⟩
     obtain_dep ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
-    obtain ⟨ξ, hξ⟩ := hU.proper C hC
+    obtainₛ ξ from hU.proper C hC
     exact (nu_point_neg_l hZF φ r o (hU.bounds C hC ξ hξ)).mp (ta ξ (ca ξ hξ)) (tb ξ (cb ξ hξ))
   · intro no
     obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF (nu_point_schema_m φ hφ) (nu_parameter_env_l hKP r o) κ
@@ -221,7 +220,7 @@ theoremₛ nu_witness_function_l (hZFC : M.Models ZFC) .. (φ : Formula 0 (n+1))
         Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
   let ψ : BinarySchema (n+2) := {
     code := closedₛ[⟨⟨⟨rfl, rfl⟩, nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl⟩,
-      ⟨⟨rfl, rfl⟩, by simp -implicitDefEqProofs⟩⟩] .disj
+      ⟨⟨rfl, rfl⟩, by closedₛ⟩⟩] .disj
       (.conj (.mem (.bound 1) (.bound 2)) (nu_witness_m φ (fun i => .bound i.succ.succ.succ.succ) (.bound 1) .newest))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 3))) }
   let ρ : Env M (n+2) := ⟨Fin.cases A (Fin.cases o (fun i => (r i).graph)), fun _ => o⟩
@@ -239,7 +238,7 @@ theoremₛ nu_witness_function_l (hZFC : M.Models ZFC) .. (φ : Formula 0 (n+1))
       refine ⟨x, (read ξ x).mpr (.inl ⟨hξ, w, hw, ?_⟩)⟩
       have eq : (⟨w, fun _ => o⟩ : Env M n).push x = (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) := by
         apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
-        exact funext (Fin.cases rfl (fun _ => rfl))
+        rowₛ
       exact eq ▸ hx
     · exact ⟨o, (read ξ o).mpr (.inr ⟨hξ, rfl⟩)⟩)
   exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ x hξ h => ((read ξ x).mp (spec ξ x h)).elim And.right (fun h => (h.1 hξ).elim)⟩
@@ -248,9 +247,9 @@ theoremₛ nu_holds_exists_l (hZFC) .. (φ hφ r o) :
     Nu_holds_d hZF U (.existsE φ) r o ↔ ∃ s : Nu_rep_m I κ, Nu_holds_d hZF U φ (Fin.cases s r) o := by
   constructor
   · rintro ⟨A, hA, truth⟩
-    obtain_dep ⟨s, values⟩ := nu_witness_function_l hZF hZFC φ hφ r o A truth
+    obtain_dep ⟨s, values⟩ := fillₛ nu_witness_function_l via []
     refine ⟨s, A, hA, fun ξ hξ => ?_⟩
-    obtain_dep ⟨x, hx⟩ := s.total_l I (hU.bounds A hA ξ hξ)
+    obtainₛ x from s.total_l I (hU.bounds A hA ξ hξ)
     obtain_dep ⟨w, hw, ht⟩ := values ξ x hξ hx
     exact ⟨Fin.cases x w, Fin.cases hx hw, ht⟩
   · rintro ⟨s, A, hA, truth⟩
@@ -259,7 +258,7 @@ theoremₛ nu_holds_exists_l (hZFC) .. (φ hφ r o) :
     refine ⟨fun i => w i.succ, fun i => hw i.succ, w 0, ?_⟩
     have eq : (⟨fun i => w i.succ, fun _ => o⟩ : Env M n).push (w 0) = (⟨w, fun _ => o⟩ : Env M (n+1)) := by
       apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
-      exact funext (Fin.cases rfl (fun _ => rfl))
+      rowₛ
     exact eq.symm ▸ ht
 
 omit hU in
@@ -307,7 +306,7 @@ theoremₛ nu_holds_iff_l .. (φ ψ hφ hψ r o) :
     (fun _ => ⟨fun h => ⟨h.mp, h.mpr⟩, fun h => ⟨h.1, h.2⟩⟩), nu_holds_and_l hZF hU,
     nu_holds_imp_l hZF hU φ ψ hφ hψ,
     nu_holds_imp_l hZF hU ψ φ hψ hφ]
-  exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+  balance via []
 
 theoremₛ nu_holds_all_l (hZFC) .. (φ) (hφ : φ.FreeClosed)
     (r o) :
@@ -329,7 +328,7 @@ theoremₛ nu_holds_mem_l .. (r o) (i j : Fin n) :
     exact ⟨A, hA, fun ξ hξ => (truth ξ hξ).elim fun w hw => ⟨w i, w j, hw.1 i, hw.1 j, hw.2⟩⟩
   · rintro ⟨A, hA, truth⟩
     refine ⟨A, hA, fun ξ hξ => ?_⟩
-    obtain_dep ⟨w, hw⟩ := nu_values_total_l hZF r (hU.bounds A hA ξ hξ)
+    obtainₛ w from nu_values_total_l hZF r (hU.bounds A hA ξ hξ)
     obtain_dep ⟨x, y, hx, hy, hxy⟩ := truth ξ hξ
     refine ⟨w, hw, ?_⟩
     change M.mem (w i) (w j)

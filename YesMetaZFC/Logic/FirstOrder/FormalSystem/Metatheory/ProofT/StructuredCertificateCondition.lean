@@ -58,37 +58,37 @@ end CheckedVerifier
 /-! ## 证书标签与载荷边界 -/
 
 /-- 逻辑公理证书标签。 -/
-noncomputable def logical_certificate_code {bound free : SetContext}
+noncomputable defₛ logical_certificate_code {bound free}
     (certificate : SetTerm bound free) : SetTerm bound free :=
   godel_pairₘ(numₘ(0), certificate)
 
 /-- 理论公理证书标签。 -/
-noncomputable def theory_certificate_code {bound free : SetContext}
-    (certificate : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ theory_certificate_code ..
+    (certificate) : SetTerm bound free :=
   godel_pairₘ(numₘ(1), certificate)
 
 /-- MP 证书标签。 -/
-noncomputable def modus_ponens_certificate_code {bound free : SetContext}
+noncomputable defₛ modus_ponens_certificate_code {bound free}
     (implicationIndex premiseIndex : SetTerm bound free) :
     SetTerm bound free :=
   godel_pairₘ(numₘ(2),
     godel_pairₘ(implicationIndex, premiseIndex))
 
 /-- 全称一般化证书标签；载荷依次记录前行索引与抽象后的量词体码。 -/
-noncomputable def forall_generalization_certificate_code {bound free : SetContext}
+noncomputable defₛ forall_generalization_certificate_code {bound free}
     (premiseIndex bodyCode : SetTerm bound free) :
     SetTerm bound free :=
   godel_pairₘ(numₘ(3),
     godel_pairₘ(premiseIndex, bodyCode))
 
 /-- 证书载荷相对当前行证书码的有限界。 -/
-noncomputable def certificate_payload_bound {bound free : SetContext}
+noncomputable defₛ certificate_payload_bound {bound free}
     (certificates index payload : SetTerm bound free) :
     SetFormula bound free :=
   payload ∈ₘ Sₘ(certificates ·ₘ index)
 
 /-- 总证明码坐标相对总码的有限界。 -/
-noncomputable def proof_code_component_bound {bound free : SetContext}
+noncomputable defₛ proof_code_component_bound {bound free}
     (proofCode component : SetTerm bound free) :
     SetFormula bound free :=
   component ∈ₘ Sₘ(proofCode)
@@ -147,7 +147,7 @@ theoremₛ components_unique
 /-! ## 逐行证书条件 -/
 
 /-- MP 分支的内在条件；两个索引由连续的 free binder 直接承载。 -/
-noncomputable def modus_ponens_line_condition {bound free : SetContext}
+noncomputable defₛ modus_ponens_line_condition {bound free}
     (sequence certificates index : SetTerm bound free) :
     SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -163,11 +163,11 @@ noncomputable def modus_ponens_line_condition {bound free : SetContext}
   let indexTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     indexOne.weakenBound SetSort.set
   let implicationIndexOne : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let implicationIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let premiseIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let innerBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     ((certificatesTwo ·ₘ indexTwo) ≐ₘ
         modus_ponens_certificate_code implicationIndex premiseIndex) ∧ₘ
@@ -182,10 +182,10 @@ noncomputable def modus_ponens_line_condition {bound free : SetContext}
     index innerWitness
 
 /-- 理论公理分支的内在条件。 -/
-noncomputable def theory_certificate_line_condition
+noncomputable defₛ theory_certificate_line_condition
     (verifier : ObjectVerifier)
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free) :
+    ..
+    (sequence certificates index) :
     SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -194,7 +194,7 @@ noncomputable def theory_certificate_line_condition
   let indexOne : SetTerm (SetSort.set :: bound) free :=
     index.weakenBound SetSort.set
   let certificateCode : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let body : SetFormula (SetSort.set :: bound) free :=
     (certificatesOne ·ₘ indexOne ≐ₘ
         theory_certificate_code certificateCode) ∧ₘ
@@ -207,8 +207,8 @@ noncomputable def theory_certificate_line_condition
 全称一般化分支。前行必须严格早于当前行；量词体由前行公式执行一次
 `abstractFreeTop` 得到，当前行则恰为该体的全称闭包。
 -/
-noncomputable def forall_generalization_line_condition {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free) :
+noncomputable defₛ forall_generalization_line_condition ..
+    (sequence certificates index) :
     SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -223,9 +223,9 @@ noncomputable def forall_generalization_line_condition {bound free : SetContext}
   let indexTwo : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
     indexOne.weakenBound SetSort.set
   let premiseIndex : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let bodyCode : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let innerBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     ((certificatesTwo ·ₘ indexTwo) ≐ₘ
         forall_generalization_certificate_code premiseIndex bodyCode) ∧ₘ
@@ -240,10 +240,10 @@ noncomputable def forall_generalization_line_condition {bound free : SetContext}
     index bodyWitness
 
 /-- 逻辑、理论、MP 和全称一般化四个分支的内在析取结构。 -/
-noncomputable def line_condition_with_logical
-    (verifier : ObjectVerifier)
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free)
+noncomputable defₛ line_condition_with_logical
+    (verifier)
+    ..
+    (sequence certificates index)
     (logicalCondition : LogicalCondition) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -252,7 +252,7 @@ noncomputable def line_condition_with_logical
   let indexOne : SetTerm (SetSort.set :: bound) free :=
     index.weakenBound SetSort.set
   let certificateCode : SetTerm (SetSort.set :: bound) free :=
-    .bvar .here
+    bₘ[.here]
   let logicalBody : SetFormula (SetSort.set :: bound) free :=
     (certificatesOne ·ₘ indexOne ≐ₘ
         logical_certificate_code certificateCode) ∧ₘ
@@ -270,8 +270,7 @@ noncomputable def line_condition_with_logical
 
 /-- 逐行条件与任意类型化替换交换，避免下游重复展开四个证书分支。 -/
 @[simp] theoremₛ line_condition_with_logical_substituteMapped
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition)
+    (verifier logicalCondition)
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (sequence certificates index : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -302,16 +301,15 @@ noncomputable def line_condition_with_logical
 /-! ## 证明序列与总证明码条件 -/
 
 /-- 证明序列在每个定义域索引处满足公式条件和证书分支条件。 -/
-noncomputable def sequence_condition
-    (verifier : ObjectVerifier)
-    {bound free : SetContext}
-    (sequence certificates : SetTerm bound free)
-    (logicalCondition : LogicalCondition) : SetFormula bound free :=
+noncomputable defₛ sequence_condition
+    (verifier)
+    ..
+    (sequence certificates logicalCondition) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm (SetSort.set :: bound) free :=
     certificates.weakenBound SetSort.set
-  let index : SetTerm (SetSort.set :: bound) free := .bvar .here
+  let index : SetTerm (SetSort.set :: bound) free := bₘ[.here]
   let lineBody : SetFormula (SetSort.set :: bound) free :=
     verifier.formula_condition
         (sequenceOne ·ₘ index) ∧ₘ
@@ -331,12 +329,12 @@ noncomputable def sequence_condition
 四个外层有界存在量词依次绑定证明序列、证书序列、公式码和证书码；
 序列内部轨迹由 `SequenceCondition` 自身闭合，不再把轨迹编号暴露到公共接口。
 -/
-noncomputable def code_condition_body
-    (verifier : ObjectVerifier)
-    {bound free : SetContext}
+noncomputable defₛ code_condition_body
+    (verifier)
+    {bound free}
     (proofCode conclusion sequence certificates formulaCode certificateCode :
       SetTerm bound free)
-  (logicalCondition : LogicalCondition) : SetFormula bound free :=
+  (logicalCondition) : SetFormula bound free :=
   ((sequence_condition
       verifier sequence certificates logicalCondition ∧ₘ
     object_sequence_code_condition syntax_formula_code_set_term
@@ -373,9 +371,9 @@ theoremₛ code_condition_body_substituteMapped
     VariableSubstitution.liftBound, Term.substituteMapped_weakenBound]
 
 /-- 总证明码四层见证的依赖有界闭包计划。 -/
-noncomputable def code_condition_plan
-    {bound free : SetContext}
-    (proofCode : SetTerm bound free) :
+noncomputable defₛ code_condition_plan
+    ..
+    (proofCode) :
     BoundedWitnessPlan free bound
       (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: bound) :=
   let proofCodeOne : SetTerm (SetSort.set :: bound) free :=
@@ -395,16 +393,15 @@ noncomputable def code_condition_plan
           (.nil _))))
 
 /-- 总证明码模板在四层 bound 上下文中的矩阵。 -/
-noncomputable def code_condition_template_body
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition) :
+noncomputable defₛ code_condition_template_body
+    (verifier logicalCondition) :
     SetFormula
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
   let proofCode : SetOpenTerm [SetSort.set, SetSort.set] :=
-    .fvar .here
+    vₘ[.here]
   let conclusion : SetOpenTerm [SetSort.set, SetSort.set] :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let proofCodeOne : SetTerm [SetSort.set] [SetSort.set, SetSort.set] :=
     proofCode.weakenBound SetSort.set
   let conclusionOne : SetTerm [SetSort.set] [SetSort.set, SetSort.set] :=
@@ -434,19 +431,19 @@ noncomputable def code_condition_template_body
   let sequence : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there (.there (.there .here)))
+    bₘ[.there (.there (.there .here))]
   let certificates : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there (.there .here))
+    bₘ[.there (.there .here)]
   let formulaCode : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let certificateCode : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
-    .bvar .here
+    bₘ[.here]
   code_condition_body verifier proofCodeFour conclusionFour
     sequence certificates formulaCode certificateCode logicalCondition
 
@@ -456,11 +453,10 @@ noncomputable def code_condition_template_plan :
       [SetSort.set, SetSort.set]
       []
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-  code_condition_plan (.fvar .here)
+  code_condition_plan vₘ[.here]
 
-noncomputable def code_condition
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition) : FormulaTemplate.Binary where
+noncomputable defₛ code_condition
+    (verifier logicalCondition) : FormulaTemplate.Binary where
   body := bounded_witness_closure code_condition_template_plan
     (code_condition_template_body verifier logicalCondition)
 
@@ -468,7 +464,7 @@ noncomputable def code_condition
 @[simp] theoremₛ code_condition_apply
     (verifier logicalCondition)
     {bound free}
-    (proofCode conclusion : SetTerm bound free) :
+    (proofCode conclusion) :
     code_condition verifier logicalCondition proofCode conclusion =
       let proofCodeOne : SetTerm (SetSort.set :: bound) free :=
         proofCode.weakenBound SetSort.set
@@ -494,16 +490,16 @@ noncomputable def code_condition
         conclusionThree.weakenBound SetSort.set
       let sequence : SetTerm
           (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-        .bvar (.there (.there (.there .here)))
+        bₘ[.there (.there (.there .here))]
       let certificates : SetTerm
           (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-        .bvar (.there (.there .here))
+        bₘ[.there (.there .here)]
       let formulaCode : SetTerm
           (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-        .bvar (.there .here)
+        bₘ[.there .here]
       let certificateCode : SetTerm
           (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: bound) free :=
-        .bvar .here
+        bₘ[.here]
       bounded_witness_closure (code_condition_plan proofCode)
         (code_condition_body verifier proofCodeFour conclusionFour
           sequence certificates formulaCode certificateCode logicalCondition) := by
@@ -638,16 +634,16 @@ theoremₛ code_condition_intro
     cases entry <;> rfl
   let sequenceFour : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-    .bvar (.there (.there (.there .here)))
+    bₘ[.there (.there (.there .here))]
   let certificatesFour : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-    .bvar (.there (.there .here))
+    bₘ[.there (.there .here)]
   let formulaCodeFour : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-    .bvar (.there .here)
+    bₘ[.there .here]
   let certificateCodeFour : SetTerm
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-    .bvar .here
+    bₘ[.here]
   have hProofCodeFour :
       proofCodeFour.substituteMapped
         assignment.finalSubstitution VariableSubstitution.freeId = proofCode := by
@@ -699,16 +695,16 @@ theoremₛ code_condition_intro
   simpa [proofCodeOne, conclusionOne, proofCodeTwo, conclusionTwo,
     proofCodeThree, conclusionThree, proofCodeFour, conclusionFour,
     sequenceFour, certificatesFour, formulaCodeFour, certificateCodeFour] using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-! ## checked verifier 入口 -/
 
 namespace CheckedVerifier
 
 /-- checked verifier 的逐行条件。 -/
-noncomputable def line_condition
+noncomputable defₛ line_condition
     (verifier : CheckedVerifier)
-    {bound free : SetContext}
+    {bound free}
     (sequence certificates index : SetTerm bound free) :
     SetFormula bound free :=
   line_condition_with_logical
@@ -729,17 +725,17 @@ noncomputable def line_condition
   balance [line_condition_with_logical_substituteMapped]
 
 /-- checked verifier 的证明序列条件。 -/
-noncomputable def sequence_condition
-    (verifier : CheckedVerifier)
-    {bound free : SetContext}
-    (sequence certificates : SetTerm bound free) :
+noncomputable defₛ sequence_condition
+    (verifier)
+    ..
+    (sequence certificates) :
     SetFormula bound free :=
   StructuredCertificateCondition.sequence_condition
     verifier.as_object sequence certificates verifier.logical_condition
 
 /-- checked verifier 的总证明码条件。 -/
-noncomputable def code_condition
-    (verifier : CheckedVerifier)
+noncomputable defₛ code_condition
+    (verifier)
     : FormulaTemplate.Binary :=
   StructuredCertificateCondition.code_condition
     verifier.as_object verifier.logical_condition

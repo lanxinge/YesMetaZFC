@@ -50,17 +50,17 @@ theoremₛ Eg_at_d.factor_agree_l (nw : M.mem n ω) (inj : Fn0_d n χ a)
     transferₛ from ax via left.delta using [af,xy,vw,rd_entry0_delta_l] reading rd_entry0_sat_l
   have bz : Rd_entry_d b z w := by
     transferₛ from ax via right.delta using [ag,xz,vw',rd_entry0_delta_l] reading rd_entry0_sat_l
-  exact sw bz by' ▸ xz
+  balance [sw]
 
 theoremₛ Eg_hull_d.rigidity_l (hull : Eg_hull_d ω X j d χ U)
-    (low : ∀ ⦃i z⦄, M.mem i χ → Rd_entry_d i z f → Rd_entry_d i z g) : f = g := by
+    (low) : f = g := by
   apply (fn0_of_function_l k left.inject.1).ext_l Z.1 (fn0_of_function_l k right.inject.1)
   intro x xu
   obtain_dep ⟨n,nw,a,inj,val⟩ := (hull.read x).mp xu
   obtain_dep ⟨y,_,xy⟩ := left.inject.1.2.2 _ xu
   exact ⟨y,xy,val.factor_agree_l Z hw tu map hull.closed left right agree nw inj.1 xy low⟩
 
-theoremₛ Eg_hull_d.generators_agree_l (hull : Eg_hull_d ω X j d χ U)
+theoremₛ Eg_hull_d.generators_agree_l (hull)
     (oc : M.IsOrdinal χ) (sub : M.MemberSubset d X)
     (low : ∀ ⦃i z⦄, M.mem i χ → Eg_generator_d ω X j d i → Rd_entry_d i z f → Rd_entry_d i z g) :
     f = g := by

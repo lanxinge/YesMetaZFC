@@ -47,7 +47,7 @@ theoremₛ Sg_trace_d.extend_l {ω m F m' G s D b n R r} (h : Sg_trace_d I D b n
   obtain_dep ⟨l, nl, fr, nr, ⟨z, p, ez, zp, start⟩, rows⟩ := h
   refine ⟨l, nl, fr.mono_target_l I g.span, nr, ⟨z, p, ez, zp, start.extend_l I g⟩, fun i hi => ?_⟩
   obtain_dep ⟨j, jl, ij, a, b, ia, jb, op⟩ := rows i hi
-  exact ⟨j, jl, ij, a, b, ia, jb, op.extend_l I g⟩
+  balance [op.extend_l]
 
 /-- 在任意已有程序之后构造有穷析取，返回可逐行核验的整张根表。 -/
 theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
@@ -103,10 +103,10 @@ theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
       intro k hk
       rcases (ij k).mp hk with ki | eq
       · obtain_dep ⟨t, tj, kt, p, q, kp, tq, op⟩ := rows k ki
-        exact ⟨t, (jl t).mpr (.inl tj), kt, p, q, incl kp, incl tq, op.extend_l I g⟩
+        balance [op.extend_l]
       · have e := Z.1.eq_of_same_members k i eq
         subst k
-        exact ⟨j, jl.predecessor_mem, ij, r, q, incl ir, (read j q).mpr (.inr ⟨rfl, rfl⟩), op⟩
+        balance via []
   obtain_dep ⟨m, G, U, r, R, hG, hU, cut, span, sub, ru, trace⟩ := all n nw
   exact ⟨m, G, U, r, R, ⟨hG, cut, span, hU.1 r ru⟩, hU, sub, ru, trace⟩
 
@@ -129,7 +129,7 @@ theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
   obtain_dep ⟨l, nl, fv, nr, ⟨z, u, ze, zu, a, ha, hu⟩, rows⟩ := h
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ J from seval_exists_l I Z X R E F hF.2.1.1
   let η : Env M 10 := ⟨fun j => [x,f,l,V,m,F,E,R,X,D].get j, fun _ => f⟩
   let φ : UnarySchema 10 := {code := closedₛ (sg_trace_eval_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8)
     (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -145,7 +145,7 @@ theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
       subst e
       have eq := fv.1.2 z q u eq zu
       subst q
-      rw [sb_at_nor_l I Z hF hJ hu hf, sb_at_eq_l I Z hF hJ ha hE hf bx bx, or_self]
+      rw [sb_at_nor_l I Z hF hJ hu hf, (fillₛ sb_at_eq_l via []), or_self]
       exact iff_of_false (fun h => h rfl) (fun ⟨y, yz, _⟩ => ze y yz)
     · intro i iw ih j ij
       apply (sat j).mpr
@@ -163,10 +163,10 @@ theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
       · refine old.trans ⟨fun ⟨k, ki, hk⟩ => ⟨k, (ij k).mpr (.inl ki), hk⟩, ?_⟩
         rintro ⟨k, kj, kd, kx⟩
         rcases (ij k).mp kj with ki | same
-        · exact ⟨k, ki, kd, kx⟩
+        · balance via []
         · exact (kd (Z.1.eq_of_same_members k i same ▸ iD)).elim
-      · obtain_dep ⟨y, _, iy⟩ := ((hE f).mp hf).2.2 i iw
-        refine (sg_or_read_l I Z hF hJ disj hf).trans ((or_congr old (sb_at_eq_l I Z hF hJ eq hE hf bx iy)).trans ?_)
+      · chaseₛ [((hE f).mp hf)] at i as ⟨y, _, iy⟩
+        refine (fillₛ sg_or_read_l via []).trans ((or_congr old (fillₛ sb_at_eq_l via [hJ, eq])).trans ?_)
         constructor
         · rintro (⟨k, ki, kd, kx⟩ | rfl)
           · exact ⟨k, (ij k).mpr (.inl ki), kd, kx⟩

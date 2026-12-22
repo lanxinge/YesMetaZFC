@@ -59,8 +59,8 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
   have res {i Q G t g p c Y R : M.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (tg : It_map_d L t k g) (tp : It_map_d G t k p) (tc : Rd_entry_d t c Q) (sm : Smdl_d I c Y R) :
       ∀ x y, Rd_entry_d x y p ↔ M.mem x Y ∧ Rd_entry_d x y g := by
-    obtain_dep ⟨g',tg',read⟩ := common i i Q G Q G iq ig iq ig t k p p tp tp
-    exact known tg' tg ▸ (read c Y R c Y R tc tc sm sm).1
+    obtain_dep ⟨g',tg',read⟩ := fillₛ common via []
+    exact known tg' tg ▸ (fillₛ read via []).1
   have kLast : Rd_entry_d k j D := by
     obtain_dep ⟨p,tag,pt⟩ := toLast k len.predecessor_mem
     obtain_dep ⟨g,pg⟩ := (ld p).mp pt
@@ -76,10 +76,10 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
       let d := diag i Q G iq ig
       obtain_dep ⟨f,pf⟩ := (d.map_domain p).mp pt
       have kf : It_map_d G k k f := ⟨p,tag,pf⟩
-      chaseₛ [d]
-    · chaseₛ
+      balance via [d]
+    · balance via []
   refine ⟨C,D,⟨cd,⟨df,dd⟩,?_,?_,?_⟩,kLast⟩
-  · chaseₛ
+  · balance via []
   · intro t h i Q G r A c Y R v th iq ig ir ia tag tc sy
     obtain_dep ⟨g,tg,comp⟩ := (edges t h).mp th
     obtain ⟨f,if₀⟩ := (sd i).mp ((nd' i).mpr ⟨A,ia⟩)
@@ -89,21 +89,21 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
     obtain_dep ⟨d,W,T,iw,kd,src⟩ := atLast i Q iq
     obtain_dep ⟨W',iw',wa⟩ := (image i A).mp ia
     have eqW := nf.2 i W' W iw' iw
-    have cW := carrier i Q t k g c Y R d W T iq tg tc kd sy src.1
+    haveₛ cW := carrier via [src.1]
     refine ⟨(comp.2 Y A).mpr ⟨W,cW,eqW ▸ wa⟩,?_⟩
     intro p tp x y
     obtain_dep ⟨u,tu,cu⟩ := (fan t p).mp tp
     have read := res iq ig tg tu tc sy
-    have read' := (legs i W A f d T (v 0) (v 2) iw ia if₀ src dest).2
+    have read' := (fillₛ legs .. iw ia if₀ src dest).2
     have typ := (diag i Q G iq ig).elementary t k u c Y R d W T tu tc kd sy src.1
     constructor
     · intro xy
       obtain_dep ⟨m,xm,my⟩ := (cu.2 x y).mp xy
-      exact ⟨((read x m).mp xm).1,(comp.2 x y).mpr ⟨m,((read x m).mp xm).2,((read' m y).mp my).2⟩⟩
+      chaseₛ
     · rintro ⟨xY,xy⟩
       obtain_dep ⟨m,xm,my⟩ := (comp.2 x y).mp xy
       have xu := (read x m).mpr ⟨xY,xm⟩
-      exact (cu.2 x y).mpr ⟨m,xu,(read' m y).mpr ⟨typ.1.1.output_mem_of_pairMember xu,my⟩⟩
+      chaseₛ
   · intro t h ρ p th tρ tp
     obtain_dep ⟨g,tg,comp⟩ := (edges t h).mp th
     have ht := (dd t).mpr ⟨h,th⟩
@@ -122,6 +122,6 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
     have xδ : M.mem x δ := (le t ht).elim
       (fun l => od.transitive ρ (strict t k ρ δ l tρ kδ) x xρ)
       (fun e => (hf.2 k ρ δ (e ▸ tρ) kδ) ▸ xρ)
-    exact (comp.2 x x).mpr ⟨x,((read x x).mp (fx o G t k u ρ og tu tρ x xρ)).2,fix x xδ⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

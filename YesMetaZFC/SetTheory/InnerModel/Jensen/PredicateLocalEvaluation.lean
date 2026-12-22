@@ -67,7 +67,7 @@ theoremₛ Ra_measured_m.local_flag_l : Rd_enclosed_d C t.G := by
     obtain_dep ⟨x,xw,y,yw,tag⟩ := rel.bounded_l p pq
     exact h.inner .opair x y x xw yw xw p (rd_opair_value_l Z.1 tag)
   let ψ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => Q,fun _ => W⟩
   have sat x z (xw : M.mem x W) (zw : M.mem z W) :
@@ -83,17 +83,16 @@ theoremₛ Ra_measured_m.local_flag_l : Rd_enclosed_d C t.G := by
 
 theoremₛ Ra_measured_m.local_eval_l : M.mem t.H C := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ ra_tm_at_m (.bound 2) (.bound 3) .newest (.bound 1)
+    code := closedₛ set! (q y X G) ⟪⌜ra_tm_at_m⌝ₚ(X, G, q, y)⟫
     delta0 := deltaₛ ra_tm_at_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases W (fun _ => t.G),fun _ => W⟩
   have total := ra_tm_at_total_l Z h.trans h.inner t.base.functions_l.1
-  obtain_dep ⟨H,hc,fn,row⟩ := h.function_l k φ ρ
+  obtain_dep ⟨H,hc,fn,row⟩ := h.function_l k φ envₛ[W, t.G]
     (Fin.cases (h.self_l k) (fun _ => t.local_flag_l Z h vc)) (P := Ra_tm_at_d k W t.G)
     (fun _ _ _ _ => readₛ ra_tm_at_sat_l k ..)
     (fun x xw => (total x xw).imp fun _ v => ⟨v.1,v.2.1⟩) (by
       intro x y z xw _ _ a b
       obtain_dep ⟨_,_,_,eq⟩ := total x xw
-      exact (eq y a).symm.trans (eq z b))
+      balance [eq])
   have eval : Ra_tm_graph_d k W t.G H := ⟨fn0_function_l k fn,row⟩
   exact eval.unique_l Z h.trans h.inner t.base.functions_l.1 t.base.unfold_l.2.1 ▸ hc
 

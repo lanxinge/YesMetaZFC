@@ -24,8 +24,8 @@ open QuineEncoding
 set_option autoImplicit false
 
 /-! 闭代码上的 Rosser 谓词。 -/
-noncomputable def rosser_predicate
-    {T : SetTheory}
+noncomputable defₛ rosser_predicate
+    {T}
     (G : Delta0ProofGraph)
     (C : Core T)
     (code : QuineEncoding.Code) :
@@ -65,39 +65,38 @@ namespace RosserPresentation
 
 variable {Traw Thilbert : SetTheory}
 
-noncomputable def graph
+noncomputable defₛ graph
     (R : RosserPresentation Traw Thilbert) :
     Delta0ProofGraph :=
   R.proof.graph
 
-noncomputable def predicate
-    (R : RosserPresentation Traw Thilbert)
-    (code : QuineEncoding.Code) : SetSentence :=
+noncomputable defₛ predicate
+    (R code) : SetSentence :=
   rosser_predicate R.graph R.core code
 
-noncomputable def predicate_of
-    (R : RosserPresentation Traw Thilbert)
+noncomputable defₛ predicate_of
+    (R)
     (formula : SetSentence) : SetSentence :=
   R.predicate (IntrinsicQuotation.quote formula)
 
 private theoremₛ positive_internalization
-    (R : RosserPresentation Traw Thilbert)
+    (R)
     (hConsistent :
       Derives.Consistent Thilbert
         ([] : Context signature []))
     {formula : SetSentence}
     (hFormula : Derives Thilbert [] formula) :
-    Derives Thilbert [] (R.predicate_of formula) := by
+    ⊢ₘ[Thilbert] (R.predicate_of formula) := by
   rcases R.proof.realize hFormula with ⟨proofCode, hPositive⟩
   have hPositive' :
-      Derives Traw []
+      ⊢ₘ[Traw]
         (R.graph.condition
           (numₘ(proofCode))
           (IntrinsicQuotation.quote formula)) := by
     simpa [Delta1ProofPresentation.code] using! hPositive
   have hNoSmaller :
       ∀ code, code < proofCode →
-        Derives Traw []
+        ⊢ₘ[Traw]
           (¬ₘ R.graph.condition
             (numₘ(code))
             (IntrinsicQuotation.negation (IntrinsicQuotation.quote formula))) := by
@@ -117,12 +116,12 @@ private theoremₛ positive_internalization
 private theoremₛ negative_internalization
     (R hConsistent)
     {formula : SetSentence}
-    (hFormula : Derives Thilbert [] (Formula.neg formula)) :
-    Derives Thilbert []
+    (hFormula : ⊢ₘ[Thilbert] (Formula.neg formula)) :
+    ⊢ₘ[Thilbert]
       (¬ₘ R.predicate_of formula) := by
   rcases R.proof.realize hFormula with ⟨proofCode, hNegative⟩
   have hNegative' :
-      Derives Traw []
+      ⊢ₘ[Traw]
         (R.graph.condition
           (numₘ(proofCode))
           (IntrinsicQuotation.negation (IntrinsicQuotation.quote formula))) := by
@@ -130,7 +129,7 @@ private theoremₛ negative_internalization
       IntrinsicQuotation.quote_negation] using! hNegative
   have hNoSmaller :
       ∀ code, code ≤ proofCode →
-        Derives Traw []
+        ⊢ₘ[Traw]
           (¬ₘ R.graph.condition
             (numₘ(code))
             (IntrinsicQuotation.quote formula)) := by
@@ -153,20 +152,20 @@ theoremₛ independent_of_fixed_point
     (R)
     {fixedPoint : SetSentence}
     (hFixedPoint :
-      Derives Thilbert []
+      ⊢ₘ[Thilbert]
         (fixedPoint ↔ₘ ¬ₘ R.predicate_of fixedPoint))
     (hConsistent) :
     (¬ Derives Thilbert [] fixedPoint) ∧
       (¬ Derives Thilbert [] (Formula.neg fixedPoint)) := by
   constructor
   · intro hDerives
-    have hPredicate := positive_internalization R hConsistent hDerives
+    haveₛ hPredicate := positive_internalization via [R, hDerives]
     have hNegPredicate :=
       Derives.iff_elim_left hFixedPoint hDerives
     exact hConsistent (Derives.neg_elim hPredicate hNegPredicate)
   · intro hDerives
     have hNegPredicate :=
-      negative_internalization R hConsistent hDerives
+      (fillₛ negative_internalization via [R])
     have hFixedPointDerives :=
       Derives.iff_elim_right hFixedPoint hNegPredicate
     exact hConsistent (Derives.neg_elim hFixedPointDerives hDerives)
@@ -178,7 +177,7 @@ theoremₛ rosser_incompleteness
     (R : RosserPresentation Traw Thilbert)
     {fixedPoint : SetSentence}
     (hFixedPoint :
-      Derives Thilbert []
+      ⊢ₘ[Thilbert]
         (fixedPoint ↔ₘ ¬ₘ R.predicate_of fixedPoint))
     (hConsistent :
       Derives.Consistent Thilbert

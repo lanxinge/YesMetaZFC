@@ -40,9 +40,8 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
   obtain_dep ⟨D, hd, prod⟩ := cl.1.exists_l k .prod hk hp hk
   let ρ : Env M 4 := ⟨fun i => [κ,P,R,n].get i, fun _ => κ⟩
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
-        (ra_fs_append_m (.bound 7) (.bound 1) .newest (.bound 2)))))
+    code := closedₛ set! (p y z u n) ⟪∃ x ∈ y, ∃ r ∈ z, ⌜kpair0_m⌝ₚ(p, x, r) ∧ ∃ g ∈ u,
+      ⌜ra_fs_append_m⌝ₚ(n, r, g, x)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (ra_fs_append_delta_l ..)))) }
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ a, M.mem a κ ∧ ∃ s, M.mem s P ∧
@@ -50,8 +49,7 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l k.1, ra_fs_append_sat_l k.1]
     rfl
-  obtain_dep ⟨L, hl, sep⟩ := ja_separation_l Z oa lev hd φ ρ
-    (Fin.cases hk (Fin.cases hp (Fin.cases hr (Fin.cases hn (fun i => i.elim0)))))
+  obtain_dep ⟨L, hl, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
   have entry a s (hs : M.mem s P) : Rd_entry_d a s L ↔
       M.mem a κ ∧ ∃ t, M.mem t R ∧ Ra_fs_append_d n s t a := by
     constructor
@@ -75,7 +73,7 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
   · intro sb
     obtain_dep ⟨_, A', au, fiber'⟩ := (read s).mp sb
     have eq := Z.1.eq_of_same_members A' A fun a => (fiber' a).trans (fiber a).symm
-    exact cut.2 A aw (eq ▸ au)
-  · exact fun aq => (read s).mpr ⟨hs, A, (cut.1 A aq).2, fiber⟩
+    balance [cut.2]
+  · balance [cut.1]
 
 end YesMetaZFC.SetTheory.InnerModel

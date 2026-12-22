@@ -27,10 +27,10 @@ include hw tn cl wn map closed
 omit hw tn wn closed in
 theoremₛ Ra_delta_map_d.fixed_pair_l (xx : Rd_entry_d x x σ) (yy : Rd_entry_d y y σ)
     (tag : KPair_d M p x y) : Rd_entry_d p p σ := by
-  have xn := map.inject.1.input_mem_of_pairMember xx
-  have yn := map.inject.1.input_mem_of_pairMember yy
+  chaseₛ [map.inject.1] as xn : M.mem x N
+  chaseₛ [map.inject.1] as yn : M.mem y N
   have pn := cl .opair x y x xn yn xn p (rd_opair_value_l Z.1 tag)
-  obtain_dep ⟨q,_,pq⟩ := map.inject.1.2.2 p pn
+  chaseₛ [map.inject] at p as ⟨q,_,pq⟩
   have pair : KPair_d M q x y := by
     transferₛ from tag via map.delta using [pq,xx,yy,kpair0_delta_l] reading kpair0_sat_l
   exact I.unique pair tag ▸ pq
@@ -43,17 +43,17 @@ theoremₛ Ra_delta_map_d.fixed_syntax_l (prod : M.IsCartesianProduct I P ω ω)
     obtain_dep ⟨i,iw,p,pp,ip⟩ := (ops x).mp xl
     obtain_dep ⟨a,aw,b,bw,ab⟩ := (prod p).mp pp
     exact map.fixed_pair_l Z cl (nat i iw) (map.fixed_pair_l Z cl (nat a aw) (nat b bw) ab) ip
-  obtainₛ j,hj := ⟪idₛ(ω)⟫ using I
+  letₛ j := ⟪idₛ(ω)⟫ using I
   have size : M.CardinalLessOrEqual I ω ω := ⟨j,hj.1⟩
-  have small := ZF.countable_product_l I Z hw size (ZF.countable_product_l I Z hw size size prod) ops
-  have ll := map.fixed_countable_l Z hw tn cl wn closed small op
+  haveₛ small := ZF.countable_product_l via [ZF.countable_product_l I Z hw size size prod]
+  haveₛ ll := map.fixed_countable_l via [small]
   refine ⟨ll,map.fixed_countable_l Z hw tn cl wn closed (scode_countable_l I Z hw codes) ?_⟩
   intro a ac
   obtain_dep ⟨n,F,r,tag,prog,rn⟩ := (codes a).mp ac
   have fl : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi => by
     obtain_dep ⟨v,iv⟩ := (prog.2.1.2.2 i).mp hi
-    exact ⟨v,sfm_node_mem_l I Z hw prod ops (hw.transitive k n prog.1 i hi) (prog.2.2 i v iv),iv⟩⟩
-  exact map.fixed_pair_l Z cl (map.fixed_tuple_l Z hw tn cl wn op prog.1 (fn0_of_function_l k fl))
+    exact ⟨v,(fillₛ sfm_node_mem_l via [hw.transitive k n prog.1 i hi, prog.2.2 i v iv]),iv⟩⟩
+  exact map.fixed_pair_l Z cl (fillₛ map.fixed_tuple_l via [prog.1, fn0_of_function_l k fl])
     (nat r (hw.transitive k n prog.1 r rn)) tag
 
 end YesMetaZFC.SetTheory.InnerModel

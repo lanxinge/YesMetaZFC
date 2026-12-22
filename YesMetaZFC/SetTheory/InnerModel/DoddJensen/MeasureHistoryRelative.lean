@@ -44,6 +44,6 @@ theoremₛ la_measure_iterate_l {D X U i a Y V} (hD : La_d S D) (hX : La_d S X) 
   have ha : La_d S (e a₀) := a₀.property
   have hy : La_d S (e Y₀) := Y₀.property
   have hv : La_d S (e U₀) := U₀.property
-  exact ⟨ea ▸ ha, ey ▸ hy, eu ▸ hv⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

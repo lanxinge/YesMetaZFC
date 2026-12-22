@@ -106,7 +106,7 @@ private theoremₛ il_bad_root_sat_l (kp : M.Models KP) (ρ : Env M 23) :
 attribute [local irreducible] il_bad_root_m
 
 /-- 根记录的纯数字检验只查询载体、边和指定坐标。 -/
-noncomputable def Il_bad_number_d (I : kpair_convention_l.Interpretation M) (D R o : M.Domain)
+noncomputable defₛ Il_bad_number_d (I : kpair_convention_l.Interpretation M) (D R o : M.Domain)
     (v : Fin 22 → M.Domain) : Prop :=
   Rr_denote_d I D R il_bad_root_m (Fin.lastCases o v)
 
@@ -114,22 +114,22 @@ noncomputable def Il_bad_number_d (I : kpair_convention_l.Interpretation M) (D R
 noncomputable def il_bad_query_m : Nr_formula 23 :=
   nr_compile_m il_bad_root_m il_bad_root_closed_l
 
-theoremₛ il_bad_query_l (I : kpair_convention_l.Interpretation M)
+theoremₛ il_bad_query_l (I)
     {ω D R o} {v} (sub : M.MemberSubset D ω) :
     il_bad_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
       (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔ Il_bad_number_d I D R o v := by
   balance [nr_compile_sat_l]
 
 /-- 数字关系检验只读原二值实数解出的载体和边，再在这些编号上检查根记录。 -/
-noncomputable def Il_bad_real_d (I : kpair_convention_l.Interpretation M) (ω b D R o : M.Domain)
-    (v : Fin 22 → M.Domain) : Prop :=
+noncomputable defₛ Il_bad_real_d (I) (ω b D R o : M.Domain)
+    (v) : Prop :=
   Bc_binary_d ω b ∧ Wo_read_d I ω b D R ∧ M.mem o D ∧ (∀ x, ¬ M.mem x o) ∧
     (∀ i, M.mem (v i) D) ∧ Il_bad_number_d I D R o v
 
-noncomputable def il_bad_number_m {n} (D R o : Term n) (v : Fin 22 → Term n) : Formula 1 n :=
+noncomputable defₛ il_bad_number_m {n} (D R o : Term n) (v : Fin 22 → Term n) : Formula 1 n :=
   rr_rel0_m il_bad_root_m D R (Fin.lastCases o v)
 
-theoremₛ il_bad_number_delta_l {n} (D R o : Term n) (v : Fin 22 → Term n) :
+theoremₛ il_bad_number_delta_l {n} (D R o v) :
     (il_bad_number_m D R o v).IsDelta0 :=
   rr_rel0_delta_l ..
 
@@ -155,7 +155,7 @@ theoremₛ il_bad_number_sat_l (ext : Extensional M) (I)
     · simp only [t,Fin.lastCases_castSucc]
   unfold il_bad_number_m Il_bad_number_d
   rw [rr_rel0_sat_l ext I _ il_bad_root_closed_l]
-  exact Iff.of_eq (congrArg (Rr_denote_d I (D.eval ρ) (R.eval ρ) il_bad_root_m) eq)
+  balance [Iff.of_eq, congrArg, Rr_denote_d, D.eval, R.eval]
 
 /-- 在固定数字载体和边图上，成员满映射双向保持同一根检验。
     两侧只用外延性和实际 Kuratowski 配对。 -/
@@ -163,7 +163,7 @@ theoremₛ il_bad_number_image_l {N : Structure.{u}} (ext) (ext' : Extensional N
     (I) (J : kpair_convention_l.Interpretation N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ x y, N.mem y (e x) ↔ ∃ z, M.mem z x ∧ e z = y)
-    (D R o : M.Domain) (v : Fin 22 → M.Domain) :
+    (D R o v) :
     Il_bad_number_d I D R o v ↔ Il_bad_number_d J (e D) (e R) (e o) (fun i => e (v i)) := by
   transferₛ via e
 
@@ -179,7 +179,7 @@ theoremₛ Il_history0_d.bad_cols_l {S ω L C α T Q G z κ J H D W A U B i a b 
     ∃ E, (∀ x, M.mem x E ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d E R ↔ ∃ f, Il_bad_cols_d kp
         (fun k => [S,ω,L,C,α,T,Q,G,z,κ,J,H,D,W,A,U,B,i,a,b,f,c₀].get k)) := by
-  obtain_dep ⟨E,cut,bad⟩ := hist.bad_window_l Z hw dc last.predecessor_mem ji ab ic m
+  obtain_dep ⟨E,cut,bad⟩ := fillₛ hist.bad_window_l via [last.predecessor_mem]
   exact ⟨E,cut,bad.trans (exists_congr fun _ => ⟨fun h => ⟨zα,zero,root,last,h⟩,fun h => h.2.2.2.2⟩)⟩
 
 /-- 一旦给出了实际传递同构，数字检验恰好读出同一根记录与其中的坏历史。
@@ -228,7 +228,7 @@ theoremₛ il_bad_history_real_l {ω A U p₀ : M.Domain} (hw)
     simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using
       (show Rt_tuple_d v p₀ ∧ Il_bad_cols_d kp' v from ⟨tuple,hist⟩))
   obtain_dep ⟨record,check⟩ := (il_bad_root_sat_l kp' (⟨u,fun _ => ω⟩ : Env M 23)).mp
-    ((preserve il_bad_root_m il_bad_root_closed_l il_bad_root_delta_l).mpr sat)
+    ((fillₛ preserve .. il_bad_root_closed_l il_bad_root_delta_l).mpr sat)
   obtain_dep ⟨b,o,D,R,F,binary,ow,zero,read,iso,oq⟩ :=
     rc_read_on_l Z' hw trB (inside (Fin.last 22)) sizeB
   have oD := (iso.function.bound_l oq).1

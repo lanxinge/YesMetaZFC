@@ -26,16 +26,16 @@ theoremₛ transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
   intro y ih
   apply (hφ y).mpr
   let ψ : Delta0BinarySchema 0 := {
-    code := closedₛ .conj (Formula.isTransitive .newest) (.mem (.bound 1) .newest)
+    code := closedₛ set! (y x) ⟪Trans(y) ∧ x ∈ y⟫
     delta0 := deltaₛ .conj (.forallMem _ (.forallMem _ (.mem _ _))) (.mem _ _) }
   have hψ z T : ψ.toBinarySchema.denote ρ z T ↔ M.TransitiveSet T ∧ M.mem z T := by
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff,
       Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff]
     rfl
-  obtain ⟨C, hC⟩ := KP.collection_exists_d hKP ψ ρ y (fun z hz =>
+  obtainₛ C from KP.collection_exists_d hKP ψ ρ y (fun z hz =>
     ((hφ z).mp (ih z hz)).imp (fun T hT => (hψ z T).mpr hT))
-  obtainₛ D, hD := ⟪T ∈ C | Trans(T)⟫ via₀ hKP
-  obtainₛ U, hU := ⟪⋃D⟫
+  letₛ D := ⟪T ∈ C | Trans(T)⟫ via₀ hKP
+  letₛ U := ⟪⋃D⟫
   have hu : M.TransitiveSet U := by
     rintro a ha b hb
     obtain_dep ⟨T, hT, ha⟩ := (hU a).mp ha
@@ -50,6 +50,6 @@ theoremₛ transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
   intro a ha b hb
   rcases (hT a).mp ha with ha | rfl
   · exact (hT b).mpr (Or.inl (hu a ha b hb))
-  · exact (hT b).mpr (Or.inl (hy b hb))
+  · balance [hT]
 
 end YesMetaZFC.SetTheory.KPi

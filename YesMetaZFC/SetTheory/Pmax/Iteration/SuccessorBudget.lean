@@ -70,8 +70,8 @@ theoremₛ il_native_ideal_image_l {ω N d S C b T j κ J κ' J'}
       ⟨κ',h.1.1.output_mem_of_pairMember kk⟩ ⟨J',h.1.1.output_mem_of_pairMember jj⟩ := by
   let K := smdl_structure_l I (R := S) src.2.1
   let K' := smdl_structure_l I (R := T) dst.2.1
-  let k : K.Domain := ⟨κ,h.1.1.input_mem_of_pairMember kk⟩
-  let k' : K'.Domain := ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
+  let k : K.Domain := ⟨κ,by chaseₛ⟩
+  let k' : K'.Domain := ⟨κ',by chaseₛ⟩
   transferₛ from ideal via h
 
 /-- 同一个实际初等图把配对的原生闭性送到后继，即使后继仍只是原关系模型。 -/

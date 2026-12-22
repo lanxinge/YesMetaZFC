@@ -77,7 +77,7 @@ omit hirr
 theoremₛ tg_graph_extend_l {j k a g} (hs : M.SuccessorOf k j)
     (ha : Tg_graph_d I j a) (hg : Tg_graph_d I k g) (sub : M.MemberSubset a g) :
     ∃ z, Rd_entry_d j z g ∧ ∀ p, M.mem p g ↔ M.mem p a ∨ KPair_d M p j z := by
-  obtain_dep ⟨z, hz⟩ := (hg.2 j).mp hs.predecessor_mem
+  obtainₛ z from (hg.2 j).mp hs.predecessor_mem
   refine ⟨z, hz, fun p => ⟨?_, ?_⟩⟩
   · intro hp
     obtain_dep ⟨i, x, pair⟩ := hg.1.1 p hp

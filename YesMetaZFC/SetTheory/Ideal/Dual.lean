@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 set_predicate Id_dual_d / id_dual_m (D F J) in M :=
   ⟪∀ A, A ∈ J ↔ A ⊆ D ∧ ∃ B ∈ F,  ∀ x, x ∈ B ↔ x ∈ D ∧ ¬ x ∈ A⟫
 
-private theorem diff_symm_l {D A B : M.Domain}
+private theoremₛ diff_symm_l {D A B}
     (hBD : M.MemberSubset B D) (hA : ∀ x, M.mem x A ↔ M.mem x D ∧ ¬ M.mem x B) :
     ∀ x, M.mem x B ↔ M.mem x D ∧ ¬ M.mem x A := fun x =>
   ⟨fun hx => ⟨hBD x hx, fun hxa => ((hA x).mp hxa).2 hx⟩, fun ⟨hxD, hna⟩ =>
@@ -29,9 +29,8 @@ theoremₛ Id_dual_d.mem_iff_diff_l (hE : Extensional M) {D F J A B}
   obtain_dep ⟨_, B', hB'F, hB'⟩ := (h A).mp hA
   exact hE.eq_of_same_members B' B (fun x => (hB' x).trans (hB x).symm) ▸ hB'F
 
-theoremₛ Id_dual_d.filter_mem_iff_diff_l (hE) {D F J A B}
-    (h) (hBD : M.MemberSubset B D)
-    (hA : ∀ x, M.mem x A ↔ M.mem x D ∧ ¬ M.mem x B) : M.mem B F ↔ M.mem A J :=
+theoremₛ Id_dual_d.filter_mem_iff_diff_l (hE) ..
+    (h hBD hA) : M.mem B F ↔ M.mem A J :=
   (h.mem_iff_diff_l hE (fun x hx => ((hA x).mp hx).1) (diff_symm_l hBD hA)).symm
 
 section
@@ -87,7 +86,7 @@ theoremₛ id_dual_ideal_iff_filter_l (hZF) ..
         (fun x hx => ((hCC x).mp hx).1)
       exact_pack ⟨C, (h.mem_iff_diff_l E (fun x hx => ((hC x).mp hx).elim (hAD x) (hBD x)) hCC).mpr hCCF, hC⟩
     · obtain_dep ⟨_, B, hBF, hB⟩ := (h D).mp hDJ
-      obtain_dep ⟨x, hx⟩ := hp B hBF
+      obtainₛ x from hp B hBF
       exact ((hB x).mp hx).2 ((hB x).mp hx).1
   · rintro ⟨⟨hJD, ⟨o, ho, hoJ⟩, hdown, hunion⟩, hproper⟩
     refine_pack ⟨⟨hFD, ?_, ?_, ?_⟩, fun B hBF => ?_⟩
@@ -126,7 +125,7 @@ theoremₛ id_dual_maximal_pos_l (hZF) {D U J}
     refine_pack ⟨hu.1.1 A hAU, fun hAJ => ?_⟩
     obtain_dep ⟨_, B, hBU, hB⟩ := (h A).mp hAJ
     obtain_dep ⟨C, hCU, hCA, hCB⟩ := hu.1.2.2.2 A B hAU hBU
-    obtain_dep ⟨x, hx⟩ := hu.2.1 C hCU
+    obtainₛ x from hu.2.1 C hCU
     exact ((hB x).mp (hCB x hx)).2 (hCA x hx)
   · rintro ⟨hAD, hnAJ⟩
     letₛ P := ⟪𝒫(D)⟫
@@ -155,7 +154,7 @@ theoremₛ id_dual_complete_l (hZF) {κ D U J : M.Domain}
   letₛ (point) G := ⟪i ∈ δ ↦ B ∈ U | ∀ x, x ∈ B ↔ x ∈ D ∧ ¬ ∃ A, Rd_entry_d(i, A, F) ∧ x ∈ A⟫ using I with hG, read
   case value =>
     intro i hi
-    obtain_dep ⟨A, hAJ, hiA⟩ := hFn.2.1 i hi
+    chaseₛ [hFn] at i as ⟨A, hAJ, hiA⟩
     obtain_dep ⟨_, B, hBU, hB⟩ := (h A).mp hAJ
     have hPB : ∀ x, M.mem x B ↔ M.mem x D ∧ ¬ ∃ A', Rd_entry_d i A' F ∧ M.mem x A' := fun x =>
       (hB x).trans (and_congr_right fun _ => not_congr
@@ -171,7 +170,7 @@ theoremₛ id_dual_complete_l (hZF) {κ D U J : M.Domain}
     refine Classical.byContradiction fun hn => hnR ((hR x).mpr ⟨hxD, fun i hi S hSU hiS => ?_⟩)
     exact (((read i S).mp hiS).2 x).mpr ⟨hxD, fun ⟨A, hiA, hxA⟩ => hn ⟨i, A, hi, hiA, hxA⟩⟩
   · rintro ⟨i, A, hi, hiA, hxA⟩ hxR
-    obtain_dep ⟨S, hSU, hiS⟩ := hG.2.2 i hi
+    chaseₛ [hG] at i as ⟨S, hSU, hiS⟩
     exact (((read i S).mp hiS).2 x).mp (((hR x).mp hxR).2 i hi S hSU hiS) |>.2 ⟨A, hiA, hxA⟩
 
 /-- 正规超滤的对偶理想满足正规性。 -/

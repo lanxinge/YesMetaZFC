@@ -57,10 +57,10 @@ theoremₛ sbc_program_mem_l (form : Sfm_d I ω m F) (rm : M.mem r m) : M.mem F 
 variable (sheet : Sbc_sheet_d k U C φ) (dw : M.mem d ω)
 include hw tr cl wu sheet dw
 
-theoremₛ Sbc_trace_d.extend_l (form : Sfm_d I ω m F)
+theoremₛ Sbc_trace_d.extend_l (form)
     (trace : Sbc_trace_d k U ω C D V d m F q H) (g : Sbuild_d I ω m F n G r) :
     Sbc_trace_d k U ω C D V d n G q H := by
-  have gu := sbc_program_mem_l Z hw tr cl wu g.program g.root
+  haveₛ gu := sbc_program_mem_l via [g.program, g.root]
   have ow := hw.isOrdinal k
   have mu := ow.transitive m form.1
   intro z zh
@@ -78,8 +78,8 @@ theoremₛ Sbc_trace_d.extend_l (form : Sfm_d I ω m F)
     (sb_and0_read_l tr gu).mpr (((sb_and0_read_l tr fu).mp join).extend_l I g)⟩
 
 omit hw tr cl wu sheet dw in
-theoremₛ Sbc_trace_d.push_l (trace : Sbc_trace_d k U ω C D V d m F q H)
-    (is' : M.SuccessorOf j i) (jw : M.mem j ω) (am : M.mem a m) (rm : M.mem r m)
+theoremₛ Sbc_trace_d.push_l (trace)
+    (is' : M.SuccessorOf j i) (jw : M.mem j ω) (am : M.mem a m) (rm)
     (edge : Rd_entry_d i a H) (link : Sbc_link_d k U C D V d m F i a r)
     (tag : KPair_d M z j r) (ins : ∀ x, M.mem x G ↔ M.mem x H ∨ x = z) :
     Sbc_trace_d k U ω C D V d m F q G := by

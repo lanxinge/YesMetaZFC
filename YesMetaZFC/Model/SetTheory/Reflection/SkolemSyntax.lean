@@ -30,7 +30,7 @@ theoremₛ ssk_wit_decode_l (hE : Extensional M) {ω c X u a i n s f g x}
     subst h
     have he := senv_update_unique_l I hE hk hg
     exact he ▸ ht
-  · exact fun ht => ⟨n, f, g, hn, hs, hf, hg, ht⟩
+  · balance via []
 
 set_predicate Ssk_choice_d / ssk_choice_m (ω c X u p x) in M using I :=
   ⟪∃ a i t s, OrderedPairConvention.Interpretation.satisfies_code_iff(t, a, i) ∧

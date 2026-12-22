@@ -118,16 +118,16 @@ theoremₛ code_condition_outer_elim
         conclusionThree.weakenBound SetSort.set
       let sequence : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there (.there .here)))
+        bₘ[.there (.there (.there .here))]
       let certificates : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there .here))
+        bₘ[.there (.there .here)]
       let formulaCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there .here)
+        bₘ[.there .here]
       let certificateCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar .here
+        bₘ[.here]
       let body : SetFormula
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
         code_condition_body verifier.as_object proofCodeFour conclusionFour
@@ -187,16 +187,16 @@ theoremₛ code_condition_two_outer_elim
         conclusionThree.weakenBound SetSort.set
       let sequence : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there (.there .here)))
+        bₘ[.there (.there (.there .here))]
       let certificates : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there .here))
+        bₘ[.there (.there .here)]
       let formulaCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there .here)
+        bₘ[.there .here]
       let certificateCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar .here
+        bₘ[.here]
       let body : SetFormula
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
         code_condition_body verifier.as_object proofCodeFour conclusionFour
@@ -280,16 +280,16 @@ theoremₛ code_condition_four_outer_elim
         conclusionThree.weakenBound SetSort.set
       let sequence : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there (.there .here)))
+        bₘ[.there (.there (.there .here))]
       let certificates : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there (.there .here))
+        bₘ[.there (.there .here)]
       let formulaCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar (.there .here)
+        bₘ[.there .here]
       let certificateCode : SetTerm
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
-        .bvar .here
+        bₘ[.here]
       let body : SetFormula
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] free :=
         code_condition_body verifier.as_object proofCodeFour conclusionFour
@@ -491,8 +491,8 @@ theoremₛ code_body_falsum_of_terminal_mismatch
             (proof_sequence_graph_term
               (proof_sequence_decode (godel_unpair_value number).1) ·ₘ
                 numₘ(index))) :: Γ
-          ⊢ₘ[T] Formula.falsum) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+          ⊢ₘ[T] ⊥ₘ) :
+    Γ ⊢ₘ[T] ⊥ₘ := by
   let rows : List (List Nat) :=
     proof_sequence_decode (godel_unpair_value number).1
   let canonicalSequence : SetOpenTerm free :=
@@ -527,8 +527,8 @@ theoremₛ code_body_falsum_of_row_mismatch
         (conclusion ≐ₘ
             nat_sequence_graph_term
               ((proof_sequence_decode (godel_unpair_value number).1)[index]'hIndex)) :: Γ
-          ⊢ₘ[T] Formula.falsum) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+          ⊢ₘ[T] ⊥ₘ) :
+    Γ ⊢ₘ[T] ⊥ₘ := by
   let rows : List (List Nat) :=
     proof_sequence_decode (godel_unpair_value number).1
   let canonicalSequence : SetOpenTerm free :=
@@ -569,7 +569,7 @@ theoremₛ code_body_falsum_of_row_list_mismatch
           index + 1 →
         targetRow ≠
           (proof_sequence_decode (godel_unpair_value number).1)[index]'hIndex) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+    Γ ⊢ₘ[T] ⊥ₘ := by
   let rows : List (List Nat) :=
     proof_sequence_decode (godel_unpair_value number).1
   let canonicalSequence : SetOpenTerm free :=

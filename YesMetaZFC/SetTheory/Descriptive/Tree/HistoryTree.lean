@@ -35,7 +35,7 @@ theoremₛ Tr_pull_d.tree_l {ω X Y f F G T S}
 theoremₛ Tr_pull_d.branch_l {ω X Y f F G T S p q} (hw : M.IsOmega ω)
     (ff space target pull)
     (fp : M.IsSetFunctionFromTo I p ω X) (pq : Fseq_recode_d I f p q) : Branch_d F S p ↔ Branch_d G T q := by
-  have fq := pq.function_l I hZF ff fp
+  haveₛ fq := pq.function_l via []
   constructor
   · intro branch r hr rq
     obtain_dep ⟨n, hn, fr⟩ := (target r).mp hr
@@ -44,7 +44,7 @@ theoremₛ Tr_pull_d.branch_l {ω X Y f F G T S p q} (hw : M.IsOmega ω)
     have vq := sv.mono_l I pq ((ds_restrict_iff_l I fs fp.1).mp sp)
     have eq := ((ds_restrict_iff_l I fv fq.1).mpr vq).eq hZF.1 ((ds_restrict_iff_l I fr fq.1).mpr rq)
     obtain_dep ⟨_, t, ht, st⟩ := (pull s).mp (branch s ((space s).mpr ⟨n, hn, fs⟩) ((ds_restrict_iff_l I fs fp.1).mp sp))
-    exact (st.unique_l I hZF.1 sv).trans eq ▸ ht
+    balance [st.unique_l, hZF.1]
   · intro branch s hs sp
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
     obtain_dep ⟨t, ft, st⟩ := ZF.fseq_compose_l I hZF ff fs
@@ -68,7 +68,7 @@ theoremₛ Cg_follows_d.prefix_l {b} {ω X J σ n s f} (hw : M.IsOmega ω) (hn :
     (sub : M.MemberSubset s f) (follows : Cg_follows_d I b ω J σ f) : Cg_follows_d I b ω J σ s := by
   have cut := (ds_restrict_iff_l I fs ff).mpr sub
   intro i hi turn h rh v hv
-  have hin := fs.input_mem_of_pairMember hv
+  chaseₛ as hin : M.mem i n
   have rs : M.IsRestrictionOf I h f i := ⟨rh.1, fun k a => (rh.2 k a).trans
     ⟨fun ⟨hk, ht⟩ => ⟨hk, (cut.2 k a).mp ht |>.2⟩,
       fun ⟨hk, hs⟩ => ⟨hk, (cut.2 k a).mpr ⟨(hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive i hin k hk, hs⟩⟩⟩⟩
@@ -124,7 +124,7 @@ theoremₛ hg_section_branch_l {ω X F x S f} (hw space read)
     intro p hp
     obtain_dep ⟨i, a, pair⟩ := ff.1.1 p hp
     have ia : Rd_entry_d i a f := ⟨p, pair, hp⟩
-    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i (ff.input_mem_of_pairMember ia)
+    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i (by chaseₛ)
     obtain_dep ⟨s, fs, cut, _⟩ := ds_prefix_l I hZF hw ff hj
     have hs := branch s ((space s).mpr ⟨j, hj, fs⟩) ((ds_restrict_iff_l I fs ff.1).mp cut)
     obtain_dep ⟨q, pq, hq⟩ := (cut.2 i a).mpr ⟨succ.predecessor_mem, ia⟩

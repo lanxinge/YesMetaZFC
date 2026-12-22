@@ -15,7 +15,7 @@ attribute [local implicit_reducible] SetTheory.signature
 
 variable {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
 
-noncomputable def Gh_agree_d {Δ : SortContext ℒ} (a : FirstOrder.Env (model_l M) [] Δ)
+noncomputable defₛ Gh_agree_d {Δ} (a : FirstOrder.Env (model_l M) [] Δ)
     (b : FirstOrder.Env (model_l N) [] Δ) : Prop :=
   ∀ φ : OpenFormula ℒ Δ, φ.satisfies a ↔ φ.satisfies b
 
@@ -43,7 +43,7 @@ private theoremₛ agree_extend_l (K : M.Models KP) (L : N.Models KP) {w} {z}
       intro l member
       let φ := l.foldr FirstOrder.Formula.conj .truth
       have witness := (Formula.satisfies_existsFreeTop a φ).mpr ⟨x, (list_conj_l l _).mpr member⟩
-      obtain_dep ⟨y, hy⟩ := (Formula.satisfies_existsFreeTop b φ).mp ((h (φ.existsFreeTop s)).mp witness)
+      obtainₛ y from (Formula.satisfies_existsFreeTop b φ).mp ((h (φ.existsFreeTop s)).mp witness)
       exact ⟨y, (list_conj_l l _).mp hy⟩)
   refine ⟨y, fun φ => ⟨realize φ, ?_⟩⟩
   intro hy
@@ -108,19 +108,19 @@ theoremₛ gh_pointed_iso_l (K L) {w} {z}
   let G (x : M.Domain) (y : N.Domain) := ∃ n, (x,y) ∈ (p n).val
   have cmp {x x' : M.Domain} {y y' : N.Domain} (h₁ : G x y) (h₂ : G x' y') :
       (x = x' ↔ y = y') ∧ (M.mem x x' ↔ N.mem y y') := by
-    obtain_dep ⟨n, hn⟩ := h₁
-    obtain_dep ⟨m, hm⟩ := h₂
+    obtainₛ n from h₁
+    obtainₛ m from h₂
     exact agree_atoms_l (p (max n m)).property (chain (Nat.le_max_left ..) hn) (chain (Nat.le_max_right ..) hm)
   have total x : ∃ y, G x y := by
     obtain ⟨n, rfl⟩ := ha x
-    obtain_dep ⟨y, hy⟩ := (HF (n,p n)).2.1
+    obtainₛ y from (HF (n,p n)).2.1
     exact ⟨y,n+1,hy⟩
-  obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice total
+  obtainₛ e from Classical.axiomOfChoice total
   refine ⟨e, ⟨fun _ _ h => (cmp (he _) (he _)).1.mpr h, ?_⟩,
     fun x y => (cmp (he x) (he y)).2, fun q hq => (cmp (he _) ⟨0,hq⟩).1.mp rfl⟩
   intro y
   obtain ⟨n, rfl⟩ := hb y
-  obtain_dep ⟨x, hx⟩ := (HF (n,p n)).2.2
+  obtainₛ x from (HF (n,p n)).2.2
   exact ⟨x, (cmp (he x) ⟨n+1,hx⟩).1.mp rfl⟩
 
 /-- 可数可计算饱和模型在理论和标准系统相同时同构。 -/
@@ -130,8 +130,8 @@ theoremₛ gh_iso_l (K L) ..
     (theory : ∀ φ : Sentence ℒ, φ.TrueIn (model_l M) ↔ φ.TrueIn (model_l N)) :
     ∃ e : M.Domain → N.Domain, (Function.Injective e ∧ Function.Surjective e) ∧
       ∀ x y, M.mem x y ↔ N.mem (e x) (e y) := by
-  obtain_dep ⟨a,ha⟩ := a
-  obtain_dep ⟨b,hb⟩ := b
+  obtainₛ a from a
+  obtainₛ b from b
   balance via [gh_pointed_iso_l K L hw hz S T sys a b ha hb [] theory]
 
 end YesMetaZFC.SetTheory.Multiverse

@@ -28,7 +28,7 @@ theoremₛ shift_layer_l (ux : M.MemberSubset U X) (suc : M.SuccessorOf α δ) (
     ∃ H S, Fs_layer_d k ω δ Y H S ∧ ∀ ⦃i l f g⦄, Ot_shift_d I δ i l f → Rd_entry_d f g H →
       Dj_base_d k δ Y W δ Y W g ∧ ∀ x y, Rd_entry_d x y j → Rd_entry_d y y g := by
   obtain_dep ⟨N,fn,rn⟩ := h.indices_l Z top
-  have map := h.arrow_function_l oj so top
+  haveₛ map := h.arrow_function_l via []
   obtainₛ B, ran := ⟪ranₛ(j)⟫ via map
   obtainₛ P, dp := ⟪δ ⟶ δ⟫ using I
   obtainₛ D, dy := ⟪Y ⟶ Y⟫ using I
@@ -44,7 +44,7 @@ theoremₛ shift_layer_l (ux : M.MemberSubset U X) (suc : M.SuccessorOf α δ) (
     refine ⟨fun x xy => (h.term_l Z hw zero so top oj rn ran xy).imp fun _ q => (code _ _).mpr q,
       fun {_ _} xp => ((code _ _).mp xp).bounds_l Z hw, ?_, ?_⟩
     · intro i l f s
-      obtain_dep ⟨g,move⟩ := h.seed_shift_l Z zero so top oj ux suc reg rn ran s
+      obtain_dep ⟨g,move⟩ := fillₛ h.seed_shift_l via []
       exact ⟨g,(read f g).mpr ⟨(join f).mpr (.inl ((dp f).mpr (s.map_l I))),
         (join g).mpr (.inr ((dy g).mpr ((move.base_l Z st wy).inject_l Z).1)),move⟩⟩
     · exact fun {_ _ _ _} s fg => (shifts fg).action_l Z st wy hw wb fn s code
@@ -76,7 +76,7 @@ theoremₛ Dj_iterate_d.shift_l (hw : M.IsOmega ω) (wd : M.mem ω δ) (reg : M.
   obtain_dep ⟨c, R, so⟩ := h.root_at_l ⟨δ,da⟩ zero
   obtain_dep ⟨j, oj⟩ := h.map_l oa da ((h.diagram.order.ordinal.compare_eq_l Z.1 oa da).imp_right
     (fun t => t.resolve_right (zero δ)))
-  obtain_dep ⟨H,S,sys,move⟩ := h.shift_layer_l Z hw zero so top oj ux suc wd reg
+  obtain_dep ⟨H,S,sys,move⟩ := fillₛ h.shift_layer_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

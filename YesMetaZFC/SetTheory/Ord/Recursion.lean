@@ -13,30 +13,26 @@ universe u
 namespace Structure
 /-- `sequence` 是定义域恰为序数 `length` 的集合编码函数。 -/
 
-noncomputable def IsSequenceOfLength {ℳ : Structure.{u}}
+noncomputable defₛ IsSequenceOfLength {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal length ∧
     ℳ.IsSetFunction 𝕀 sequence ∧
       ℳ.IsDomainOf 𝕀 length sequence
 /-- `sequence` 是长度为 `length`、取值于 `target` 的集合编码函数。 -/
 
-noncomputable def IsSequenceIn {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsSequenceIn .. (𝕀) (sequence length target : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal length ∧
     ℳ.IsSetFunctionFromTo 𝕀 sequence length target
 /-- `sequence` 取值于 `target`，且长度严格小于序数 `bound`。 -/
-noncomputable def IsSequenceInBelow {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence bound target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsSequenceInBelow .. (𝕀) (sequence bound target : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal bound ∧
     ∃ length, ℳ.mem length bound ∧
       ℳ.IsSequenceIn 𝕀 sequence length target
 /-- `sequence` 是某个序数长度的集合编码函数。 -/
-noncomputable def IsTransfiniteSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence : ℳ.Domain) : Prop :=
+noncomputable defₛ IsTransfiniteSequence .. (𝕀 sequence) : Prop :=
   ∃ length, ℳ.IsSequenceOfLength 𝕀 sequence length
 /-- `sequence` 在每个位置都由其此前限制经 `operator` 给出。 -/
-noncomputable def ObeysRecursion {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ ObeysRecursion .. (𝕀) (operator : ℳ.Domain → ℳ.Domain → Prop) (sequence length) : Prop :=
   ∀ index, ℳ.mem index length →
     ∀ value, ℳ.PairMember 𝕀 index value sequence →
       ∃ restriction,
@@ -44,47 +40,39 @@ noncomputable def ObeysRecursion {ℳ : Structure.{u}}
           operator restriction value
 /-- `sequence` 是长度为 `length`、服从 `operator` 的递归序列。 -/
 
-noncomputable def IsRecursiveSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsRecursiveSequence .. (𝕀 operator sequence length) : Prop :=
   ℳ.IsSequenceOfLength 𝕀 sequence length ∧
     ℳ.ObeysRecursion 𝕀 operator sequence length
 /-- `sequence` 是长度为 `length`、取值于 `target` 的递归序列。 -/
 
-noncomputable def IsRecursiveSequenceIn {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop)
-    (sequence length target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsRecursiveSequenceIn .. (𝕀 operator sequence length target) : Prop :=
   ℳ.IsSequenceIn 𝕀 sequence length target ∧
     ℳ.ObeysRecursion 𝕀 operator sequence length
 /-- `value` 是由 `target` 值递归序列产生且仍属于 `target` 的递归值。 -/
-noncomputable def IsRecursionValueIn {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (α value target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsRecursionValueIn .. (𝕀 operator) (α value target : ℳ.Domain) : Prop :=
   ∃ sequence,
     ℳ.IsRecursiveSequenceIn 𝕀
         operator sequence α target ∧
       operator sequence value ∧
         ℳ.mem value target
 /-- `value` 是在 `α` 处由超限递归算子给出的值。 -/
-noncomputable def IsRecursionValue {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (α value : ℳ.Domain) : Prop :=
+noncomputable defₛ IsRecursionValue .. (𝕀 operator α value) : Prop :=
   ∃ sequence,
     ℳ.IsRecursiveSequence 𝕀 operator sequence α ∧
       operator sequence value
 /-- `operator` 在所有超限序列上全定义且单值。 -/
-noncomputable def IsClassFunctionOnTransfiniteSequences {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable defₛ IsClassFunctionOnTransfiniteSequences .. (𝕀 operator) : Prop :=
   ∀ sequence, ℳ.IsTransfiniteSequence 𝕀 sequence →
     ∃ value, operator sequence value ∧
       ∀ other, operator sequence other → other = value
 /-- `operator` 在所有长度小于 `bound` 的 `target` 值序列上全定义且单值。 -/
-noncomputable def IsClassFunctionOnSequencesInBelow {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (bound target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsClassFunctionOnSequencesInBelow .. (𝕀 operator bound target) : Prop :=
   ∀ sequence,
     ℳ.IsSequenceInBelow 𝕀 sequence bound target →
       ∃ value, operator sequence value ∧
         ∀ other, operator sequence other → other = value
 /-- `operator` 把长度小于 `bound` 的 `target` 值序列仍映入 `target`。 -/
-noncomputable def MapsSequencesInBelowInto {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (bound target : ℳ.Domain) : Prop :=
+noncomputable defₛ MapsSequencesInBelowInto .. (𝕀 operator bound target) : Prop :=
   ∀ sequence value,
     ℳ.IsSequenceInBelow 𝕀 sequence bound target →
       operator sequence value →
@@ -96,9 +84,9 @@ noncomputable def IsClassFunctionOnOrdinals (ℳ : Structure.{u}) (function : �
       ∀ other, function α other → other = value
 namespace IsSequenceOfLength
 /-- 空对象同时作为空函数图与空定义域时给出零长度序列。 -/
-theoremₛ empty {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {empty : ℳ.Domain} (hEmpty : ∀ value, ¬ ℳ.mem value empty) :
+theoremₛ empty ..
+    {𝒞} (𝕀)
+    {empty} (hEmpty : ∀ value, ¬ ℳ.mem value empty) :
     ℳ.IsSequenceOfLength 𝕀 empty empty :=
   ⟨Structure.IsOrdinal.of_no_members hEmpty,
    ⟨fun _ h => (hEmpty _ h).elim, fun _ _ _ ⟨p, _, hp⟩ => (hEmpty p hp).elim⟩,
@@ -108,9 +96,9 @@ theoremₛ empty {ℳ : Structure.{u}}
 结果序列的定义域是 `length` 的给定后继；其坐标恰为旧坐标，或新末坐标
 `(length, value)`。
 -/
-theoremₛ exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sequence length successor value : ℳ.Domain}
+theoremₛ exists_append .. (hKP : ℳ.Models SetTheory.KP)
+    {𝒞} (𝕀)
+    {sequence length successor value}
     (hSequence : ℳ.IsSequenceOfLength 𝕀 sequence length)
     (hSuccessorOrdinal : ℳ.IsOrdinal successor) (hSuccessor : ℳ.SuccessorOf successor length) :
     ∃ appended,
@@ -134,7 +122,7 @@ theoremₛ exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     hSequence.1.wellOrder.linear.irrefl length h h
   have hFunction : ℳ.IsSetFunction 𝕀 appended := ⟨hRelation, fun i a b ha hb => by
     rcases (hPairMember i a).mp ha with haO | ⟨rfl, rfl⟩ <;> rcases (hPairMember i b).mp hb with hbO | ⟨hi, rfl⟩
-    · exact hSequence.2.1.2 i a b haO hbO
+    · balance [hSequence.2.1.2]
     · exact (noSelf (hi ▸ haO)).elim
     · exact (noSelf hbO).elim
     · rfl⟩
@@ -147,13 +135,12 @@ theoremₛ exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
      fun ⟨o, ho⟩ => ((hPairMember input o).mp ho).elim
        (fun hoO => (hSuccessor input).mpr (Or.inl ((hSequence.2.2 input).mpr ⟨o, hoO⟩)))
        (fun ⟨hi, _⟩ => hi ▸ (hSuccessor length).mpr (Or.inr fun _ => Iff.rfl))⟩
-  exact ⟨appended, ⟨hSuccessorOrdinal, hFunction, hDomain⟩, hPairMember⟩
+  balance via []
 /-- 序列限制到任意较小索引后，定义域恰为该索引。 -/
-theoremₛ restriction {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {sequence length index restricted : ℳ.Domain} (hSequence :
-      ℳ.IsSequenceOfLength 𝕀 sequence length) (hIndex : ℳ.mem index length) (hRestriction :
+theoremₛ restriction ..
+    {𝒞}
+    {𝕀}
+    {sequence length index restricted} (hSequence) (hIndex : ℳ.mem index length) (hRestriction :
       ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
     ℳ.IsSequenceOfLength 𝕀 restricted index :=
   ⟨hSequence.1.mem hIndex,
@@ -191,12 +178,10 @@ theoremₛ eq_of_restriction_eq_of_last
       {input output : ℳ.Domain} (hVal : ℳ.PairMember 𝕀 input output left) :
       ℳ.PairMember 𝕀 input output right := by
     rcases (hFirstLength input).mp ((hL.2.2 input).mpr ⟨output, hVal⟩) with hPrev | hSame
-    · exact ((hRR.2 input output).mp (hREq ▸ (hLR.2 input output).mpr ⟨hPrev, hVal⟩)).2
-    · have hIn := hExt.eq_of_same_members input previous hSame
-      chaseₛ [hL.2.1]
-  exact fun i o =>
-    ⟨transfer hFirst hFirstRestriction hSecondRestriction hRestrictionEq hFirstLast hSecondLast,
-     transfer hSecond hSecondRestriction hFirstRestriction hRestrictionEq.symm hSecondLast hFirstLast⟩
+    · balance [hRR.2, hLR.2]
+    · haveₛ hIn := hExt.eq_of_same_members .. hSame
+      balance via [hL.2.1]
+  balance via []
 end IsSequenceOfLength
 
 private theoremₛ seq_eq_core {ℳ : Structure.{u}}
@@ -223,7 +208,7 @@ private theoremₛ seq_eq_core {ℳ : Structure.{u}}
     have hEq := hPrev i hi ra rb hRa hRb
     subst rb
     exact hOp hi hRa v w hoa hob ▸ hw
-  exact fun i v => ⟨tr hL hR i v, tr hR hL i v⟩
+  balance via []
 
 namespace IsRecursiveSequence
 /-- 递归序列限制到任意较小序数后仍是递归序列。 -/
@@ -242,13 +227,12 @@ theoremₛ restriction {ℳ : Structure.{u}}
        ((hRestriction.2 p v).mp hv).2
      ⟨prior, by balance [hRestriction.trans, hSequence.1.1.mem hIndex |>.transitive p hp], hOp⟩⟩
 /-- 递归序列在某位置的函数值正是该位置的超限递归值。 -/
-theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length index value : ℳ.Domain}
-    (hSequence : ℳ.IsRecursiveSequence 𝕀 operator sequence length)
-    (hIndex : ℳ.mem index length)
+theoremₛ recursionValue_of_pairMember ..
+    {𝒞}
+    {𝕀}
+    {operator}
+    {sequence length index value}
+    (hSequence hIndex)
     (hValue : ℳ.PairMember 𝕀 index value sequence) :
     ℳ.IsRecursionValue 𝕀 operator index value :=
   let ⟨r, hR, hOp⟩ := hSequence.2 index hIndex value hValue
@@ -261,7 +245,7 @@ theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
 theoremₛ eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ)
+    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt)
     (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 operator)
     {α left right : ℳ.Domain}
     (hLeft : ℳ.IsRecursiveSequence 𝕀 operator left α)
@@ -290,12 +274,12 @@ theoremₛ toRecursiveSequence {ℳ : Structure.{u}}
     ℳ.IsRecursiveSequence 𝕀 operator sequence length :=
   ⟨⟨hSequence.1.1, hSequence.1.2.1, hSequence.1.2.2.1⟩, hSequence.2⟩
 /-- 固定目标集值递归序列限制到较小序数后仍取值于同一目标集。 -/
-theoremₛ restriction {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length target index restricted : ℳ.Domain}
-    (hSequence : ℳ.IsRecursiveSequenceIn 𝕀 operator sequence length target)
+theoremₛ restriction ..
+    {𝒞}
+    {𝕀}
+    {operator}
+    {sequence length target index restricted}
+    (hSequence)
     (hIndex : ℳ.mem index length)
     (hRestriction : ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
     ℳ.IsRecursiveSequenceIn 𝕀 operator restricted index target :=
@@ -305,17 +289,16 @@ theoremₛ restriction {ℳ : Structure.{u}}
       ⟨o, hoT, (hRestriction.2 i o).mpr ⟨hi, hoS⟩⟩⟩,
    hRec.2⟩
 /-- 固定目标集值递归序列在某位置的值是同一目标集内的递归值。 -/
-theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length target index value : ℳ.Domain}
-    (hSequence : ℳ.IsRecursiveSequenceIn 𝕀 operator sequence length target)
-    (hIndex : ℳ.mem index length)
+theoremₛ recursionValue_of_pairMember ..
+    {𝒞}
+    {𝕀}
+    {operator}
+    {sequence length target index value}
+    (hSequence hIndex)
     (hValue : ℳ.PairMember 𝕀 index value sequence) :
     ℳ.IsRecursionValueIn 𝕀 operator index value target := by
   obtain_dep ⟨restricted, hRestriction, hOperator⟩ := hSequence.2 index hIndex value hValue
-  obtain_dep ⟨selected, hSelectedTarget, hSelected⟩ := hSequence.1.2.2.2 index hIndex
+  chaseₛ [hSequence.1.2] at index as ⟨selected, hSelectedTarget, hSelected⟩
   have hValueEq := hSequence.1.2.1.2 index value selected hValue hSelected
   subst selected
   exact ⟨restricted, hSequence.restriction hIndex hRestriction, hOperator, hSelectedTarget⟩
@@ -325,7 +308,7 @@ theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
 theoremₛ eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ)
+    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt)
     {bound target current left right : ℳ.Domain} (hBound : ℳ.IsOrdinal bound)
     (hCurrentWithin : current = bound ∨ ℳ.mem current bound)
     (hOperator : ∀ sequence, ℳ.IsSequenceInBelow 𝕀 sequence bound target →
@@ -363,8 +346,7 @@ set_predicate_rule isSequenceOfLength := satisfies_isSequenceOfLength_iff
 
 /-- 固定目标集值序列公式与纸面语义一致。 -/
 theoremₛ satisfies_isSequenceIn_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (sequence length target : Term depth) :
+    .. (𝕀 hExt) (env) (sequence length target : Term depth) :
     satisfies env (isSequenceIn 𝒞 sequence length target) ↔
       ℳ.IsSequenceIn 𝕀 (sequence.eval env) (length.eval env) (target.eval env) := by
   simp only [isSequenceIn, Structure.IsSequenceIn,
@@ -375,8 +357,7 @@ set_predicate_rule isSequenceIn := satisfies_isSequenceIn_iff
 
 /-- 有界固定目标集值序列公式与纸面语义一致。 -/
 theoremₛ satisfies_isSequenceInBelow_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (sequence bound target : Term depth) :
+    .. (𝕀 hExt) (env) (sequence bound target : Term depth) :
     satisfies env (isSequenceInBelow 𝒞 sequence bound target) ↔
       ℳ.IsSequenceInBelow 𝕀 (sequence.eval env) (bound.eval env) (target.eval env) := by
   simp only [isSequenceInBelow, Structure.IsSequenceInBelow,
@@ -388,8 +369,7 @@ set_predicate_rule isSequenceInBelow := satisfies_isSequenceInBelow_iff
 
 /-- 超限序列公式与纸面语义一致。 -/
 theoremₛ satisfies_isTransfiniteSequence_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (sequence : Term depth) :
+    .. (𝕀 hExt) (env sequence) :
     satisfies env (isTransfiniteSequence 𝒞 sequence) ↔
       ℳ.IsTransfiniteSequence 𝕀 (sequence.eval env) := by
   simp only [isTransfiniteSequence, Structure.IsTransfiniteSequence,
@@ -400,9 +380,9 @@ set_predicate_rule isTransfiniteSequence := satisfies_isTransfiniteSequence_iff
 
 /-- 递归方程公式与纸面逐位置语义一致。 -/
 theoremₛ satisfies_obeysRecursion_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (sequence length : Term depth) :
+    .. {𝒞} (𝕀)
+    {parameterCount depth} (env) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (sequence length) :
     satisfies env (obeysRecursion 𝒞 operator parameters sequence length) ↔
       ℳ.ObeysRecursion 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) := by
   simp only [obeysRecursion, Structure.ObeysRecursion, satisfies_forallMem_iff,
@@ -415,9 +395,8 @@ set_predicate_rule obeysRecursion := satisfies_obeysRecursion_iff
 
 /-- 递归序列公式与纸面语义一致。 -/
 theoremₛ satisfies_isRecursiveSequence_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (sequence length : Term depth) :
+    .. {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters sequence length) :
     satisfies env (isRecursiveSequence 𝒞 operator parameters sequence length) ↔
       ℳ.IsRecursiveSequence 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) := by
   simp only [schema_read, isRecursiveSequence, Structure.IsRecursiveSequence,
@@ -428,9 +407,8 @@ set_predicate_rule isRecursiveSequence := satisfies_isRecursiveSequence_iff
 
 /-- 固定目标集值递归序列公式与纸面语义一致。 -/
 theoremₛ satisfies_isRecursiveSequenceIn_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (sequence length target : Term depth) :
+    .. {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters sequence length target) :
     satisfies env (isRecursiveSequenceIn 𝒞 operator parameters sequence length target) ↔
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) (target.eval env) := by
   simp only [schema_read, isRecursiveSequenceIn, Structure.IsRecursiveSequenceIn,
@@ -441,9 +419,8 @@ set_predicate_rule isRecursiveSequenceIn := satisfies_isRecursiveSequenceIn_iff
 
 /-- 固定目标集内递归值公式与纸面语义一致。 -/
 theoremₛ satisfies_isRecursionValueIn_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (α value target : Term depth) :
+    .. {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters) (α value target : Term depth) :
     satisfies env (isRecursionValueIn 𝒞 operator parameters α value target) ↔
       ℳ.IsRecursionValueIn 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) (target.eval env) := by
   simp only [schema_read, isRecursionValueIn, Structure.IsRecursionValueIn,
@@ -456,9 +433,8 @@ set_predicate_rule isRecursionValueIn := satisfies_isRecursionValueIn_iff
 
 /-- 超限递归值公式与纸面语义一致。 -/
 theoremₛ satisfies_isRecursionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (α value : Term depth) :
+    .. {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters α value) :
     satisfies env (isRecursionValue 𝒞 operator parameters α value) ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) := by
   simp only [schema_read, isRecursionValue, Structure.IsRecursionValue,
@@ -471,7 +447,7 @@ set_predicate_rule isRecursionValue := satisfies_isRecursionValue_iff
 
 /-- 参数行决定递归算子时，直接以该算子读取递归值。 -/
 theoremₛ satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
-    (I : 𝒞.Interpretation M) (hE : Extensional M) {k d} (op : BinarySchema k)
+    (I hE) {k d} (op : BinarySchema k)
     (P : (Fin k → M.Domain) → M.Domain → M.Domain → Prop)
     (read : ∀ η : Env M k, op.denote η = P η.bound) (ρ : Env M d) (e : Fin k → Term d) (a x : Term d) :
     satisfies ρ (isRecursionValue 𝒞 op (TermVector.ofFn e) a x) ↔
@@ -482,8 +458,8 @@ theoremₛ satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairCon
 
 /-- 固定目标集值递归序列存在性模式的纸面语义。 -/
 theoremₛ satisfies_recursiveSequenceInExistence_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
+    .. {𝒞} (𝕀 hExt)
+    {parameterCount} (env : Env ℳ parameterCount) (operator) (target α : ℳ.Domain) :
     (operator.recursiveSequenceInExistence 𝒞).denote (env.push target) α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence α target := by
@@ -493,8 +469,8 @@ theoremₛ satisfies_recursiveSequenceInExistence_iff
   rfl
 /-- 固定目标集值递归序列唯一性模式的纸面语义。 -/
 theoremₛ satisfies_recursiveSequenceInUniqueness_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator target α) :
     (operator.recursiveSequenceInUniqueness 𝒞).denote (env.push target) α ↔
       ∀ left right,
         ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) left α target →
@@ -508,8 +484,8 @@ theoremₛ satisfies_recursiveSequenceInUniqueness_iff
   rfl
 /-- 固定目标集递归图有序对模式的纸面语义。 -/
 theoremₛ denote_recursionGraphPairIn_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α pair : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator) (target α pair : ℳ.Domain) :
     (operator.recursionGraphPairIn 𝒞).denote (env.push target) α pair ↔
       ∃ value,
         ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α value target ∧
@@ -522,8 +498,8 @@ theoremₛ denote_recursionGraphPairIn_iff
   rfl
 /-- 递归序列存在性模式与纸面存在命题一致。 -/
 theoremₛ satisfies_recursiveSequenceExistence_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator α) :
     (operator.recursiveSequenceExistence 𝒞).denote env α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
@@ -533,8 +509,8 @@ theoremₛ satisfies_recursiveSequenceExistence_iff
   rfl
 /-- 递归序列唯一性模式与纸面唯一命题一致。 -/
 theoremₛ satisfies_recursiveSequenceUniqueness_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator α) :
     (operator.recursiveSequenceUniqueness 𝒞).denote env α ↔
       ∀ left right,
         ℳ.IsRecursiveSequence 𝕀 (operator.denote env) left α →
@@ -548,8 +524,8 @@ theoremₛ satisfies_recursiveSequenceUniqueness_iff
   rfl
 /-- 递归图有序对模式恰好编码“索引及其递归值”。 -/
 theoremₛ denote_recursionGraphPair_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α pair : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator α pair) :
     (operator.recursionGraphPair 𝒞).denote env α pair ↔
       ∃ value,
         ℳ.IsRecursionValue 𝕀 (operator.denote env) α value ∧
@@ -562,8 +538,8 @@ theoremₛ denote_recursionGraphPair_iff
   rfl
 /-- `transfiniteRecursion` 的 schema 解释正是纸面递归值关系。 -/
 theoremₛ denote_transfiniteRecursion_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α value : ℳ.Domain) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount} (env operator) (α value : ℳ.Domain) :
     (operator.transfiniteRecursion 𝒞).denote env α value ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote env) α value := by
   simp only [BinarySchema.transfiniteRecursion,
@@ -572,9 +548,8 @@ theoremₛ denote_transfiniteRecursion_iff
   rfl
 /-- 局部序列类函数公式与纸面语义一致。 -/
 theoremₛ satisfies_isClassFunctionOnSequencesInBelow_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (bound target : Term depth) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters bound target) :
     satisfies env (isClassFunctionOnSequencesInBelow 𝒞 operator parameters bound target) ↔
       ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
   simp only [schema_read, isClassFunctionOnSequencesInBelow,
@@ -591,9 +566,8 @@ set_predicate_rule isClassFunctionOnSequencesInBelow := satisfies_isClassFunctio
 
 /-- 局部递归算子闭包公式与纸面映入关系一致。 -/
 theoremₛ satisfies_mapsSequencesInBelowInto_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
-    (parameters : TermVector parameterCount depth) (bound target : Term depth) :
+    {ℳ} {𝒞} (𝕀 hExt)
+    {parameterCount depth} (env operator parameters bound target) :
     satisfies env (mapsSequencesInBelowInto 𝒞 operator parameters bound target) ↔
       ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
   simp only [schema_read, mapsSequencesInBelowInto,
@@ -648,7 +622,7 @@ theoremₛ recursionValueIn_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env)
     hs₁ hs₂
   subst s₂
   obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨hBound, α, hOrdinalBound, hs₁.1⟩
-  exact (hu first ho₁).trans (hu second ho₂).symm
+  balance [hu]
 /-- ZF 中，函数式递归算子在任意给定序数长度上的递归序列唯一。 -/
 theoremₛ recursiveSequence_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
     (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
@@ -676,15 +650,15 @@ theoremₛ recursionValue_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (
   have hSeqEq := recursiveSequence_unique hZF 𝕀 env operator hOperator hs₁ hs₂
   subst s₂
   obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨α, hs₁.1⟩
-  exact (hu first ho₁).trans (hu second ho₂).symm
+  balance [hu]
 
 /-- 按既定唯一递归值构造当前长度的递归序列并导出其成员读法。 -/
-private theoremₛ recursiveSequence_build_core {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {k : Nat} (G : Definitional.Project.BinarySchema k) (η : Env ℳ k)
+private theoremₛ recursiveSequence_build_core .. (hZF)
+    {𝒞} (𝕀)
+    {k} (G : Definitional.Project.BinarySchema k) (η : Env ℳ k)
     (op : ℳ.Domain → ℳ.Domain → Prop)
     (P V : ℳ.Domain → ℳ.Domain → Prop)
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    {α} (hα : ℳ.IsOrdinal α)
     (hG : ∀ i p, G.denote η i p ↔ ∃ v, V i v ∧ 𝕀.Codes p i v)
     (hV_total : ∀ i, ℳ.mem i α → ∃ v, V i v)
     (hV_unique : ∀ i, ℳ.mem i α → ∀ a b, V i a → V i b → a = b)
@@ -704,7 +678,7 @@ private theoremₛ recursiveSequence_build_core {ℳ : Structure.{u}} (hZF : ℳ
       have hEq := hV_unique i hi va vb hva hvb
       subst vb
       exact 𝕀.unique hca hcb
-  obtain_dep ⟨seq, hSeqMem⟩ := exists_functionalImageOn hZF G η α hTotal hUnique
+  obtain_dep ⟨seq, hSeqMem⟩ := fillₛ exists_functionalImageOn via []
   have hPM (i v : ℳ.Domain) : ℳ.PairMember 𝕀 i v seq ↔ ℳ.mem i α ∧ V i v :=
     ⟨fun ⟨p, hpc, hpm⟩ => by
        obtain_dep ⟨s, hs, hg⟩ := (hSeqMem p).mp hpm
@@ -726,23 +700,23 @@ private theoremₛ recursiveSequence_build_core {ℳ : Structure.{u}} (hZF : ℳ
      fun ⟨v, hv⟩ => ((hPM i v).mp hv).1⟩
   have hRec : ℳ.ObeysRecursion 𝕀 op seq α := fun i hi v hv => by
     obtain_dep ⟨prior, hP, hOp⟩ := hV_elim i v ((hPM i v).mp hv).2
-    have hPS := hP_seq prior i hP
+    haveₛ hPS := hP_seq .. hP
     refine ⟨prior, ⟨hPS.2.1.1, fun x y => ⟨fun hxy => ?_, fun ⟨hx, hxy⟩ => ?_⟩⟩, hOp⟩
     · have hx : ℳ.mem x i := (hPS.2.2 x).mpr ⟨y, hxy⟩
-      exact ⟨hx, (hPM x y).mpr ⟨hα.transitive i hi x hx, hP_val prior i x y hP hx hxy⟩⟩
+      exact ⟨hx, (hPM x y).mpr ⟨hα.transitive i hi x hx, (fillₛ hP_val via [])⟩⟩
     · obtain_dep ⟨py, hpy⟩ := (hPS.2.2 x).mp hx
       have hEq := hV_unique x (hα.transitive i hi x hx) py y
         (hP_val prior i x py hP hx hpy) ((hPM x y).mp hxy).2
       exact hEq ▸ hpy
-  exact ⟨seq, ⟨⟨hα, hFun, hDom⟩, hRec⟩, hPM⟩
+  balance via []
 
 /--
 若当前长度的每个真前段都有固定目标集值递归序列，则可构造当前长度的同类序列。
 -/
-theoremₛ recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target current : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hCurrent : ℳ.IsOrdinal current)
+theoremₛ recursiveSequenceIn_of_predecessors .. (hZF)
+    {𝒞} (𝕀)
+    {parameterCount} (env operator)
+    {bound target current} (hBound) (hCurrent : ℳ.IsOrdinal current)
     (hCurrentWithin : current = bound ∨ ℳ.mem current bound)
     (hOperator : ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target)
     (hMaps : ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote env) bound target)
@@ -820,7 +794,7 @@ theoremₛ recursiveSequence_of_predecessors .. (hZF) {𝒞} (𝕀) {parameterCo
     (fun i hi => by
       obtain_dep ⟨p, hp⟩ := hPrevious i hi
       obtain_dep ⟨v, hv, _⟩ := hOperator p ⟨i, hp.1⟩
-      exact ⟨v, p, hp, hv⟩)
+      balance via [])
     (fun _ _ _ _ => recursionValue_unique hZF 𝕀 env operator hOperator)
     (fun _ _ hv => hv) (fun _ _ hp => hp.1)
     (fun _ _ _ _ hp hx hxy => hp.recursionValue_of_pairMember hx hxy)

@@ -37,7 +37,7 @@ theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
   obtain_dep ⟨b,gb⟩ := g.inhabited
   have extE := ext_extensional_l Q U
   have empty : ∃ t, Name_d M B t := by
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have pairE := val_pair_l kp wf (ground_setlike_l M) empty g
   have sepE : Sep0_schema_d E :=
@@ -47,9 +47,9 @@ theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
   have fullF a x : F.mem x (k (e a)) ↔ ∃ y, M.mem y a ∧ k (e y) = x :=
     image_full_comp_l e k full kfull a x
   have ωE := il_aux_omega_image_l kp wf extE e ei full hw
-  have ωF := il_aux_omega_image_l kp wf extF (k ∘ e) (ki.comp ei) fullF hw
+  haveₛ ωF := il_aux_omega_image_l via [ki.comp ei]
   have ordE := image_ordinal_l e ei full kp.1 (ext_foundation_l Q U) (hw.isOrdinal kp)
-  have ordF := image_ordinal_l (k ∘ e) (ki.comp ei) fullF kp.1 foundF (hw.isOrdinal kp)
+  haveₛ ordF := image_ordinal_l via [ki.comp ei, kp.1, hw.isOrdinal kp]
   have wordsE := image_fseq_weak_l kp extE wf e ei full hw space
   have wordsF := image_fseq_weak_l kp extF wf (k ∘ e) (ki.comp ei) fullF hw space
   obtainₛ A, prodA := ⟪ω ×ₖ ω⟫
@@ -67,7 +67,7 @@ theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
     obtain ⟨y,hy,rfl⟩ := (kfull K x).mp hx
     exact (kfull (e L) (k y)).mpr ⟨y,KL y hy,rfl⟩
   obtain_dep ⟨T,S,tree,_,edge⟩ := af_tree_exists_l (ω := e ω) (X := e ω) extE sepE (B := K) (prodE prodD)
-  obtain_dep ⟨treeF,edgeF⟩ := af_tree_image_l extE extF pair0E k ki kfull tree edge
+  obtain_dep ⟨treeF,edgeF⟩ := fillₛ af_tree_image_l via [extE]
   exact (af_desc_iff_l extE sepE pair0E ωE ordE wordsE (prodE prodA) (prodE prodC) KL tree
     (fun _ _ => af_edge_entry_l pair0E edge)).trans
       ((il_aux_descent_absolute_l extF kp sep power enum wf hw (C := L) O g gb e emap full k ki kfull ωF S).trans
@@ -119,13 +119,13 @@ theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_sche
   let T := il_weak_names_l kn wn (j B)
   let E := ext_structure_l Q U
   let F := ext_structure_l T G
-  have small := g.ground_pull_l kp kn.1 j ji jf
+  haveₛ small := g.ground_pull_l via [kn.1]
   obtain_dep ⟨e,D,S,h,D',S',h',emap,ei,ef,ωE,θE,dω,iso,dω',iso'⟩ :=
     il_aux_references_l kp sep wf hw oθ trA θX aX inh space O order small
   have empty {L : Structure.{u}} (k : L.Models KP) (P : L.Domain) : ∃ t, Name_d L P t := by
-    obtainₛ o, ho := ⟪∅[L]⟫
+    letₛ o := ⟪∅[L]⟫
     exact ⟨o,name_empty_l L (KP.exists_pair k) P o ho⟩
-  obtain_dep ⟨k,ki,kf,kval⟩ := il_weak_extension_image_l kp kn wf wn j ji jf B G
+  obtain_dep ⟨k,ki,kf,kval⟩ := fillₛ il_weak_extension_image_l via [B, G]
   have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x := by
     balance [image_full_comp_l]
   have ωF := il_aux_omega_image_l kp wf (ext_extensional_l T G) (k ∘ e) (ki.comp ei) full hw

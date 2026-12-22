@@ -29,13 +29,12 @@ theoremₛ order_segment_l {x} (xx : M.mem x X) :
   obtain_dep ⟨u, T, tx, D, ou, lt, xt⟩ := ja_order_cover_l Z oa lx xx
   obtain_dep ⟨_, p, _, _, cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u, ou, lt⟩
   have dx := (cert.2.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
-  obtain_dep ⟨U, uy, tu⟩ := f.inject.1.2.2 T tx
-  obtain_dep ⟨E, ey, de⟩ := f.inject.1.2.2 D dx
+  chaseₛ [f.inject] at T as ⟨U, uy, tu⟩
+  chaseₛ [f.inject] at D as ⟨E, ey, de⟩
   let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | T, D]
   let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | U, E]
   have sat := (pr_order_seg_read_l Z oa lx sx (fun _ _ => Iff.rfl) ρ).mpr ⟨u, ou, lt⟩
-  have out := f.sigma1_forward_l I pr_order_seg_sigma1_l pr_order_seg_closed_l ρ η
-    (Fin.cases tu (fun _ => de)) sat
+  have out := f.sigma1_forward_l I pr_order_seg_sigma1_l pr_order_seg_closed_l ρ η (by rowₛ) sat
   obtain_dep ⟨v, ov, lu⟩ := (pr_order_seg_read_l Z ob ly sy (fun _ _ => Iff.rfl) η).mp out
   exact ⟨T, D, U, E, xt, ra_order_inside_l K ou op lt ol tx, ra_order_inside_l K ov oq lu or' uy, tu, de⟩
 
@@ -60,17 +59,16 @@ theoremₛ minimum_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
   obtain_dep ⟨T, D, U, E, xt, i, i', tu, de⟩ := f.order_segment_l Z oa lx ob ly op ol oq or' sx sy
     (f.inject.1.input_mem_of_pairMember xy)
   obtain_dep ⟨H, hx, test⟩ := ja_separation_l Z oa lx (f.inject.1.input_mem_of_pairMember tu) φ ρ
-    (fun t => f.inject.1.input_mem_of_pairMember (par t))
-  obtain_dep ⟨G, _, hg⟩ := f.inject.1.2.2 H hx
+    (fun t => by chaseₛ)
+  chaseₛ [f.inject] at H as ⟨G, _, hg⟩
   have out := (delta_separates_l I (f.base_l I k sx sy tx ty) φ ρ η par hg tu).mp test
-  let ψ : Formula 1 3 := Formula.forallMem .newest (.neg (rd_entry0_m .newest (.bound 2) (.bound 3)))
-  let ξ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
+  let ψ := set! (z y R) ⟪∀ x ∈ z, ¬ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  let ξ (a b c : M.Domain) := envₛ[a, b, c]
   have read a b c : Formula.satisfies (ξ a b c) ψ ↔ ∀ t, M.mem t a → ¬ Rd_entry_d t b c := by
     simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, rd_entry0_sat_l Z.1]
     rfl
   have map := f.base_l I k sx sy tx ty (p := ψ) (.forallMem _ (.neg (rd_entry0_delta_l ..)))
-    (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed]) (ξ H x D) (ξ G y E)
-    (Fin.cases hg (Fin.cases xy (fun _ => de)))
+    (by closedₛ) (ξ H x D) (ξ G y E) (by rowₛ)
   have no t (th : M.mem t H) (lt : Rd_entry_d t x D) : False := by
     have v := (test t).mp th
     exact min t (i.1 t v.1) ((i.2 t x xt).mpr ⟨v.1, lt⟩) v.2

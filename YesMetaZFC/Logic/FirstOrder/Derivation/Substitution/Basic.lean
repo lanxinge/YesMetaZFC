@@ -214,7 +214,7 @@ theoremₛ Formula.renameMapped_eq_substituteMapped
 namespace VariableSubstitution
 
 /-- 将保排序 bound 重命名视为 bound 项值替换。 -/
-def of_bound_renaming {σ : Signature.{u, v, w}}
+defₛ of_bound_renaming {σ : Signature.{u, v, w}}
     {sourceBound targetBound free : SortContext σ}
     (ρ : VariableRenaming sourceBound targetBound) :
     VariableSubstitution σ sourceBound targetBound free :=
@@ -222,10 +222,9 @@ def of_bound_renaming {σ : Signature.{u, v, w}}
 
 /-- bound 重命名替换穿过一个新 binder 后仍保持重命名规范形。 -/
 @[simp] theoremₛ liftBound_of_bound_renaming
-    {σ : Signature.{u, v, w}}
-    {sourceBound targetBound free : SortContext σ}
-    (introduced)
-    (ρ : VariableRenaming sourceBound targetBound) :
+    {σ}
+    {sourceBound targetBound free}
+    (introduced ρ) :
     (liftBound introduced (of_bound_renaming (free := free) ρ) :
       VariableSubstitution σ (introduced :: sourceBound)
         (introduced :: targetBound) free) =

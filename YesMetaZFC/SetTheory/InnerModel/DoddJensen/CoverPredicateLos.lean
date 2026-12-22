@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l k
 namespace Dj_gap_quot_d
 
 /-- ρ 中各参数由同一目标坐标上的函数行表示。 -/
-defₛ los_d {l : M.Models KP} (q : Dj_gap_quot_d l η X Ξ r c T S F) (L N : M.Domain)
+defₛ los_d {l} (q : Dj_gap_quot_d l η X Ξ r c T S F) (L N : M.Domain)
     {n} (φ : Formula 1 n) : Prop :=
   ∀ ⦃v δ G⦄, Dj_window_d l v L δ N r X Ξ G → M.mem v η → ∀ ξ, M.mem ξ δ →
     ∀ h : Fin n → M.Domain, (∀ j, M.mem (h j) G) →
@@ -95,7 +95,7 @@ private theoremₛ equality_l (s t cs ct) : q.los_d L N (Formula.extensionalEq s
 
 /-- 目标存在的见证不一定由原支撑读出。扩域后拉回原来的反例表，
 在共同坐标处让它和新见证的真值表相交。 -/
-private theoremₛ exists_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' : θ.FreeClosed)
+private theoremₛ exists_l (t ct) {θ} (d : θ.IsDelta0) (c' : θ.FreeClosed)
     (child : q.los_d L N θ) : q.los_d L N (Formula.existsMem t θ) := by
   let χ : Formula 1 (n+1) := .conj (.mem .newest t.weaken) θ
   let φ := Formula.existsMem t θ
@@ -133,19 +133,18 @@ private theoremₛ exists_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' 
     have yg : M.mem y.image γ := by transferₛ from yu via b.delta using [y.move,b.move] reading Formula.satisfies_mem_iff
     obtain_dep ⟨ζ,p,l,zd,xp,yl,cp,clp⟩ := b.project (og.transitive δ dg ξ xd) (og.transitive y.image yg y.pt y.index)
     obtain_dep ⟨f,rows⟩ := q.args_l Z b ue lu zd w ve vu xd xp cp g hg (fun j => (ρ.bound j).val) rep
-    obtain_dep ⟨h,hh,hz,_⟩ := q.reindex_l Z b ue lu zd yu yl clp yz
+    obtain_dep ⟨h,hh,hz,_⟩ := fillₛ q.reindex_l via []
     have hf j := (rows j).1
     have test := step b ue ζ zd f hf (fun j => (rows j).2.1) h hh z hz
     obtain_dep ⟨i,⟨j,ij,jv,miss⟩,ok⟩ :=
       b.realize_l Z (b.pull_l Z zd xp (w.inter_l Z (w.principal_l Z xd) no)) test
     have iu := (xp.1.bound_l ij).1
     obtain_dep ⟨a,_,ia⟩ := (b.functions _ hh).2.1 i iu
-    obtain_dep ⟨e,he⟩ := dj_point_coords_l (fun j => b.functions _ (hf j)) iu
+    obtainₛ e from dj_point_coords_l (fun j => b.functions _ (hf j)) iu
     have good := (ok (Fin.cases a e) (Fin.cases ia he)).mpr ((body ρ z).mpr ⟨zt,sat⟩)
     let σ : Env M n := ⟨e,fun _ => j⟩
     have closed : χ.FreeClosed := ⟨⟨rfl,free⟩,c'⟩
-    have val := (body σ a).mp ((Formula.closed_env_l χ closed
-      (funext (Fin.cases rfl (fun _ => rfl)))).mp good)
+    have val := (body σ a).mp ((Formula.closed_env_l χ closed (by rowₛ)).mp good)
     exact miss ⟨e,fun t => (rows t).2.2 i j ij jv _ (he t),(Formula.satisfies_existsMem_iff ..).mpr ⟨a,val⟩⟩
   · obtain_dep ⟨h,hh,sel⟩ := w.choice.select g hg t ct d c'
     let y := w.term_l Z (⟨h,ξ,hh,xd⟩ : Dj_term_m G δ) ve
@@ -156,8 +155,7 @@ private theoremₛ exists_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' 
     obtain_dep ⟨u,hu,sat⟩ := sel i hi.1 ⟨e,he,ex⟩
     exact hit ((Formula.satisfies_existsMem_iff ..).mpr ⟨⟨z,zt⟩,(body ρ ⟨z,zt⟩).mp ((hi.2 u hu).mp sat)⟩)
 
-private theoremₛ forall_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' : θ.FreeClosed)
-    (child) : q.los_d L N (Formula.forallMem t θ) := by
+private theoremₛ forall_l (t ct) .. (d c' child) : q.los_d L N (Formula.forallMem t θ) := by
   refine q.congr_l Z (q.neg_l Z (q.exists_l Z m t ct (.neg d) c' (q.neg_l Z child))) ?_
   intro B ρ
   simp only [Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,Formula.satisfies_existsMem_iff,
@@ -176,10 +174,10 @@ theoremₛ los_l (d : φ.IsDelta0) (closed : φ.FreeClosed) : q.los_d L N φ := 
   induction d with
   | falsum =>
     intro _ _ _ w _ ξ xd _ _ _ _
-    exact (w.principal_l Z xd).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_falsum_iff]
+    exact (w.principal_l Z xd).mono_l fun _ _ _ _ => by deep_rfl
   | truth =>
     intro _ _ _ w _ ξ xd _ _ _ _
-    exact (w.principal_l Z xd).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_truth_iff]
+    exact (w.principal_l Z xd).mono_l fun _ _ _ _ => by deep_rfl
   | mem s t => exact q.mem_l Z s t closed.1 closed.2
   | atom r _ args =>
     cases r with

@@ -41,7 +41,7 @@ theoremₛ ew_fixed_push_l
     intro i ni
     obtain_dep ⟨x,xz,ix⟩ := ha.1.2.1 i ni
     exact ⟨x,ix,(ab.value_l ha.1 fs ix).mpr ((read x x).mpr ⟨xz,rfl⟩)⟩
-  exact eq ▸ test n nw a ha T U tu hit
+  balance [eq]
 
 theoremₛ Es_family_d.shift_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu : M.MemberSubset ω U)
     (g₀ : Ra_delta_map_d k U V g) (map : Ra_delta_map_d k V W π)
@@ -49,13 +49,13 @@ theoremₛ Es_family_d.shift_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu 
     (fam : Es_family_d I π d ζ S F) :
     ∃ j G s, Ra_delta_map_d k U W j ∧ Rd_entry_d κ ζ j ∧ Es_family_d I j κ ζ S G ∧
       Co_inj0_d ζ ζ s ∧ (∀ i, M.mem i ζ → Rd_entry_d i i s) ∧ Ew_push_d ω ζ ζ G F g s := by
-  obtain_dep ⟨j,G,im,kz,_,old,test⟩ := fam.factor_l Z g₀ map hw tu wu kd dz seq
+  obtain_dep ⟨j,G,im,kz,_,old,test⟩ := fillₛ fam.factor_l via []
   obtain_dep ⟨s,inj,fixed,push⟩ := ew_fixed_push_l Z fun n nw a ha x y xy h =>
     ⟨y,(test n nw a ha x y xy).mp h,fun _ e => e⟩
-  exact ⟨j,G,s,im,kz,old,inj,fixed,push⟩
+  balance via []
 
 /-- 扩大作用源而仍取原输入上界。小元组逐点不变，故测试集包含于自身的像。 -/
-theoremₛ Wd_crit_d.push_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X)
+theoremₛ Wd_crit_d.push_l (hw) (tx : M.TransitiveSet X)
     (emb : Ra_delta_map_d k X Y π) (crit : Wd_crit_d I X π d d')
     (meas : Em_source_d ω d ζ X F) :
     ∃ s, Co_inj0_d ζ ζ s ∧ (∀ i, M.mem i ζ → Rd_entry_d i i s) ∧ Ew_push_d ω ζ ζ F F π s := by
@@ -67,7 +67,7 @@ theoremₛ Wd_crit_d.push_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X)
   have nd := hw.subset_limitOrdinal k (crit.limit_l Z emb) n nw
   refine ⟨T,⟨V,av,tv⟩,fun t ht => ?_⟩
   have ft := (sp t).mp (ultra.base.bounds _ tv _ ht)
-  have tt := crit.fixed_seq_l Z emb nd (tx _ (emb.inject.1.input_mem_of_pairMember tu) _ ht) ft
+  haveₛ tt := crit.fixed_seq_l via [tx _ (emb.inject.1.input_mem_of_pairMember tu) _ ht]
   transferₛ from ht via emb.delta using [tt,tu] reading Formula.satisfies_mem_iff
 
 /-- 所有正测试都在低层，故载体变大时同一张测试表仍然适用。 -/

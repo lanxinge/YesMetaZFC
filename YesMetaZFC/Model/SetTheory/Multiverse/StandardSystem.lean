@@ -30,8 +30,8 @@ noncomputable def Mv_type_d {Δ : SortContext ℒ} (η : FirstOrder.Env (model_l
 
 /-- 用长度恰为 n 的下降链在 ω 中指定标准数 n。 -/
 private noncomputable def bit_m {Δ : SortContext ℒ} (a w : Variable Δ s) (n : Nat) : OpenFormula ℒ Δ :=
-  .existsE s (.conj (gh_mem_m (.bvar .here) (.fvar w))
-    (.conj (gh_mem_m (.bvar .here) (.fvar a)) (.conj (.neg (gh_chain_m (n+1))) (gh_chain_m n))))
+  .existsE s (.conj (gh_mem_m bₘ[.here] (.fvar w))
+    (.conj (gh_mem_m bₘ[.here] (.fvar a)) (.conj (.neg (gh_chain_m (n+1))) (gh_chain_m n))))
 
 private theoremₛ bit_sat_l (K : M.Models KP) {Δ}
     (η : FirstOrder.Env (model_l M) [] Δ) (a w : Variable Δ s) (hw : M.IsOmega (η.freeVal w))
@@ -64,8 +64,8 @@ private theoremₛ bi_grow_l (t x y : Nat) : x < bi_l t x y ∧ y < bi_l t x y :
 
 private theoremₛ bit_code_l .. (a w) :
     Rec_d (fun n => enc (bit_m a w n)) ∧ ∀ n, n ≤ enc (bit_m a w n) := by
-  let W := enc (gh_mem_m (.bvar (.here : Variable [s] s)) (.fvar w))
-  let A := enc (gh_mem_m (.bvar (.here : Variable [s] s)) (.fvar a))
+  let W := enc (gh_mem_m bₘ[(.here : Variable [s] s)] (.fvar w))
+  let A := enc (gh_mem_m bₘ[(.here : Variable [s] s)] (.fvar a))
   have eq n : enc (bit_m a w n) =
       bi_l 10 0 (bi_l 5 W (bi_l 5 A (bi_l 5 (bp 4 (gh_words_l (n+1))) (gh_words_l n)))) := by
     change bi_l 10 0 (bi_l 5 W (bi_l 5 A (bi_l 5 (bp 4 (enc (gh_chain_m (Γ := []) (Δ := Δ) (n+1))))
@@ -225,7 +225,7 @@ theoremₛ gh_ssy_realize_l (K) .. (hw S) {Δ} (η)
       have eq : φ (enc ψ) = ψ := (GhSyntax.read_encode_l VariableRenaming.id ψ
         (Nat.lt_succ_self _)).trans (GhSyntax.rename_id_l ψ)
       exact ⟨by rw [eq]; exact hp, congrArg enc eq⟩
-    obtain ⟨x, hx⟩ := finite T (by
+    obtainₛ x from finite T (by
       intro ψ h
       obtain ⟨n, hn, rfl⟩ := List.mem_map.mp h
       exact (from_code n (of_decide_eq_true (List.mem_filter.mp hn).2)).1)

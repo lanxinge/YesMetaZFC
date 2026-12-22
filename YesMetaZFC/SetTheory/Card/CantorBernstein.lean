@@ -13,7 +13,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- Cantor--Bernstein 构造中对 `reverse ∘ forward` 封闭的候选集合。 -/
-noncomputable def IsCantorBernsteinClosed {ℳ : Structure.{u}}
+noncomputable defₛ IsCantorBernsteinClosed {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (forward reverse source target closed : ℳ.Domain) : Prop :=
   (∀ input, ℳ.mem input source → (¬ ∃ output, ℳ.mem output target ∧
       ℳ.PairMember 𝕀 output input reverse) →
@@ -24,8 +24,7 @@ noncomputable def IsCantorBernsteinClosed {ℳ : Structure.{u}}
     ℳ.PairMember 𝕀 middle output reverse →
     ℳ.mem output closed
 /-- Cantor--Bernstein 分片函数在一个输入输出对上的纸面关系。 -/
-noncomputable def IsCantorBernsteinValue {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (forward reverse closed input output : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCantorBernsteinValue .. (𝕀) (forward reverse closed input output : ℳ.Domain) : Prop :=
   (ℳ.mem input closed ∧
     ℳ.PairMember 𝕀 input output forward) ∨ (¬ ℳ.mem input closed ∧
     ℳ.PairMember 𝕀 output input reverse)
@@ -34,8 +33,8 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- Cantor--Bernstein 闭集谓词的对象语言公式。 -/
-noncomputable def isCantorBernsteinClosed (𝒞 : OrderedPairConvention)
-    {depth : Nat} (forward reverse source target closed : Term depth) :
+noncomputable defₛ isCantorBernsteinClosed (𝒞 : OrderedPairConvention)
+    {depth} (forward reverse source target closed : Term depth) :
     Formula 1 depth :=
   .conj (Formula.forallMem source <|
       .imp (.neg <| Formula.existsMem target.weaken <|
@@ -47,9 +46,9 @@ noncomputable def isCantorBernsteinClosed (𝒞 : OrderedPairConvention)
               forward.weaken.weaken.weaken) (orderedPairMem 𝒞 (.bound 1) (.bound 0)
               reverse.weaken.weaken.weaken)) (.mem (.bound 0) closed.weaken.weaken.weaken)
 derive_free_closed isCantorBernsteinClosed
-theorem satisfies_isCantorBernsteinClosed_iff
+theoremₛ satisfies_isCantorBernsteinClosed_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (forward reverse source target closed : Term depth) :
+    {depth : Nat} (env : Env ℳ depth) (forward reverse source target closed) :
     satisfies env (isCantorBernsteinClosed 𝒞
           forward reverse source target closed) ↔
       ℳ.IsCantorBernsteinClosed 𝕀 (forward.eval env) (reverse.eval env) (source.eval env) (target.eval env) (closed.eval env) := by
@@ -66,7 +65,7 @@ theorem satisfies_isCantorBernsteinClosed_iff
   · rintro ⟨hBase, hClosed⟩
     refine ⟨hBase, ?_⟩
     intro input middle output hInput hForward hReverse
-    exact hClosed input hInput middle output ⟨hForward, hReverse⟩
+    balance via []
   · rintro ⟨hBase, hClosed⟩
     refine ⟨hBase, ?_⟩
     intro input hInput middle output hPairs
@@ -85,7 +84,7 @@ noncomputable def cantorBernsteinGraph (𝒞 : OrderedPairConvention) : BinarySc
         (.neg (.mem (.bound 2) (.bound 5))) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)))) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 end BinarySchema
 namespace Formula
-theorem satisfies_cantorBernsteinClosure_iff
+theoremₛ satisfies_cantorBernsteinClosure_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 4) (value : ℳ.Domain) :
     (UnarySchema.cantorBernsteinClosure 𝒞).denote env value ↔
       ∀ closed,
@@ -105,8 +104,8 @@ theorem satisfies_cantorBernsteinClosure_iff
   · intro h closed hClosed
     have hMember := h closed <| (hSemantic closed).mp hClosed
     simpa using hMember
-theorem denote_cantorBernsteinGraph_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 3) (input pair : ℳ.Domain) :
+theoremₛ denote_cantorBernsteinGraph_iff
+    .. (𝕀) (env : Env ℳ 3) (input pair : ℳ.Domain) :
     (BinarySchema.cantorBernsteinGraph 𝒞).denote
         env input pair ↔
       ∃ output,
@@ -125,24 +124,23 @@ end Formula
 end Project
 end Definitional
 namespace ZF
-private theorem input_mem_of_pairMember
+private theoremₛ input_mem_of_pairMember
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {function source target input output : ℳ.Domain} (hFunction :
       ℳ.IsSetFunctionFromTo 𝕀 function source target) (hPair : ℳ.PairMember 𝕀 input output function) :
     ℳ.mem input source := (hFunction.2.1 input).mpr ⟨output, hPair⟩
-private theorem output_mem_of_pairMember
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {function source target input output : ℳ.Domain} (hFunction :
-      ℳ.IsSetFunctionFromTo 𝕀 function source target) (hPair : ℳ.PairMember 𝕀 input output function) :
+private theoremₛ output_mem_of_pairMember
+    ..
+    {𝒞}
+    {𝕀}
+    {function source target input output} (hFunction hPair) :
     ℳ.mem output target := by chaseₛ
 /--
 Cantor--Bernstein 的具体单射形式：若存在给定的双向模型内部单射，则两集合等势。
 -/
-theorem equinumerous_of_injections
+theoremₛ equinumerous_of_injections
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {source target forward reverse : ℳ.Domain} (hForward :
@@ -248,7 +246,7 @@ theorem equinumerous_of_injections
           exact hExists
             ⟨current, hCurrentClosed, hForwardPair⟩
       have hInputReduced :=
-        hClosedMinimal reduced hReducedClosed input hInputClosed
+        (fillₛ hClosedMinimal via [hReducedClosed])
       exact ((hReduced input).mp hInputReduced).2 <| (hSingleton input).mpr rfl
   -- 在闭集上使用正向单射，在补集上使用逆向单射的逆关系。
   let graphEnv : Env ℳ 3 := {
@@ -352,7 +350,7 @@ theorem equinumerous_of_injections
         ⟨hInputEq, hOutputEq⟩
       subst sourceInput
       subst graphOutput
-      exact ⟨hSourceInput, hValue⟩
+      balance via []
     · rintro ⟨hInput, hValue⟩
       rcases 𝕀.total input output with
         ⟨pair, hPairCode⟩
@@ -360,7 +358,7 @@ theorem equinumerous_of_injections
       refine ⟨input, hInput, ?_⟩
       apply (Definitional.Project.Formula.denote_cantorBernsteinGraph_iff
           𝕀 graphEnv input pair).mpr
-      exact ⟨output, hValue, hPairCode⟩
+      balance via []
   -- 逐项验证函数图、定义域、值域、单射性与满射性。
   have hRelation : ℳ.IsSetRelation 𝕀 bijection := by
     intro pair hPair
@@ -377,8 +375,8 @@ theorem equinumerous_of_injections
   have hDomain : ℳ.IsDomainOf 𝕀 source bijection := by
     intro input
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   have hIntoTarget :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output target ∧
@@ -441,10 +439,10 @@ theorem equinumerous_of_injections
               ⟨hInputNotClosed, hReversePair⟩⟩⟩
   balance via []
 /-- Cantor--Bernstein 定理：双向基数不大于推出等势。 -/
-theorem equinumerous_of_cardinalLessOrEqual
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left right : ℳ.Domain} (hLeft : ℳ.CardinalLessOrEqual 𝕀 left right) (hRight : ℳ.CardinalLessOrEqual 𝕀 right left) :
+theoremₛ equinumerous_of_cardinalLessOrEqual
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left right} (hLeft : ℳ.CardinalLessOrEqual 𝕀 left right) (hRight : ℳ.CardinalLessOrEqual 𝕀 right left) :
     ℳ.Equinumerous 𝕀 left right := by
   rcases hLeft with ⟨forward, hForward⟩
   rcases hRight with ⟨reverse, hReverse⟩

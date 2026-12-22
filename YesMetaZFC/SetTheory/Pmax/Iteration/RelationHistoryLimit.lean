@@ -32,9 +32,9 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
       M.IsSetBijectionFromTo I f X D ∧ Smap_d I ω c e X D f ∧
       (∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y) := by
   obtain_dep ⟨d,Y,S,P',m,D,e,V,f,cq,hm,marks,cut,sub,bij,iso,vals⟩ :=
-    il_given_limit_l Z hw small large linear h cp
-  obtain_dep ⟨β,U,Q₁,G₁,u,hβ,p,order,models₁,maps₁⟩ := it_limit_diagram_l Z hw small hl linear cp
-  obtain_dep ⟨β',U',Q₂,G₂,v,hβ',q,order',models₂,maps₂⟩ := it_limit_diagram_l Z hw large hl linear cq
+    (fillₛ il_given_limit_l via [])
+  obtain_dep ⟨β,U,Q₁,G₁,u,hβ,p,order,models₁,maps₁⟩ := fillₛ it_limit_diagram_l via [cp]
+  obtain_dep ⟨β',U',Q₂,G₂,v,hβ',q,order',models₂,maps₂⟩ := fillₛ it_limit_diagram_l via [cq]
   have βeq : β' = β := Z.1.eq_of_same_members _ _ fun i => (hβ' i).trans (hβ i).symm
   have Ueq : U' = U := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) Z.1 q.order.relation p.order.relation
     (fun i j => (order' i j).trans (order i j).symm)
@@ -65,7 +65,7 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
     · exact a
   have limit_mem y : Rd_entry_d y m S ↔ ∃ x, Rd_entry_d x y f :=
     (cut y).symm.trans ⟨fun hy => by obtain_dep ⟨x,_,xy⟩ := bij.2 y hy; exact ⟨x,xy⟩,
-      fun ⟨x,xy⟩ => bij.1.1.output_mem_of_pairMember xy⟩
+      fun ⟨x,xy⟩ => by chaseₛ⟩
   have new_row : M.mem m Y ∧ M.IsSetInjectionFromTo I f X Y ∧
       (∀ y, Rd_entry_d y m S ↔ ∃ x, Rd_entry_d x y f) ∧
       ∀ x y a b, Rd_entry_d x a f → Rd_entry_d y b f → (Rd_entry_d x y R ↔ Rd_entry_d a b S) := by
@@ -80,15 +80,15 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
       · balance [h.row, old]
       · have en := tip h.marker_domain as ia
         have ek := tip h.factor_domain fs ik
-        have ec := tip small.model_domain models₁ ic
-        have ed := tip large.model_domain models₂ id
+        haveₛ ec := tip via [small.model_domain]
+        haveₛ ed := tip via [large.model_domain]
         subst n k c₀ d₀
         obtain ⟨rfl,rfl⟩ := smdl_unique_l I xc cp.model
         obtain ⟨rfl,rfl⟩ := smdl_unique_l I yd cq.model
         exact new_row
     · intro i j g a b ig ia jb
       rcases split j ((a'.2.2 j).mpr ⟨b,jb⟩) with hj | hj
-      · have g₀ := old_map hj maps₂ ig
+      · haveₛ g₀ := old_map via []
         have hi := (large.order.bound i j (large.map_bound_l Z g₀)).1
         balance [h.marker_move, old]
       · subst j
@@ -100,11 +100,11 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
           have ea := tip h.marker_domain as ia
           subst a
           have nd := (models₂ α d).mpr (.inr ⟨rfl,rfl⟩)
-          have fg := q.elementary α α g d Y S d Y S ig nd nd cq.model cq.model
+          haveₛ fg := q.elementary via [cq.model, cq.model]
           chaseₛ [q]
     · intro i j g k a b ig ik ia jb x y z w xy xz zw
       rcases split j ((f'.2.2 j).mpr ⟨b,jb⟩) with hj | hj
-      · have g₀ := old_map hj maps₁ ig
+      · haveₛ g₀ := old_map via [ig]
         have hi := (small.order.bound i j (small.map_bound_l Z g₀)).1
         balance [h.commute, (old_map hj maps₂ ik), (old hi fs ia), (old hj fs jb)]
       · subst j
@@ -114,7 +114,7 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
         · exact (vals y w).mpr ⟨i,g,k,a,x,z,by balance [tip_map] ,by balance [tip_map] ,old hi fs ia,xy,xz,zw⟩
         · subst i
           have ea := tip h.factor_domain fs ia
-          chaseₛ [p, q]
+          balance via [p, q]
   exact_pack ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',d,Y,S,P',m,D,e,V,f,u,v,hβ,p,q,paired,cq,order,models₁,models₂,
     maps₁,maps₂,as,fs,marks,cut,sub,bij,iso,vals⟩
 
@@ -176,7 +176,7 @@ theoremₛ il_history_limit_l {ω α T Q G C c X R P}
   have paired : Il_pair_rows_d I α Q G (U 2) (U 3) (U 4) (U 5) := by
     simpa only [eqQ,eqG] using pp
   obtain_dep ⟨β,T',Q₁,G₁,Q₂,G₂,A',F',d,Y,W,P',m,D,e,S,f,u,v,hβ,sm',lg',pair',cq,ord,qs,qt,
-    gs,gt,as,fs,_marks,cut,sub,fb,fe,vals⟩ := il_pair_limit_insert_l Z hw hl small lg br paired cp
+    gs,gt,as,fs,_marks,cut,sub,fb,fe,vals⟩ := fillₛ il_pair_limit_insert_l via []
   let w : Fin 8 → M.Domain := fun i => [β,T',Q₁,G₁,Q₂,G₂,A',F'].get i
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) w
   have inc : ∀ a : Fin 6, M.MemberSubset (U a) (w (Fin.natAdd 2 a)) := by

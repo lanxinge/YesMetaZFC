@@ -28,7 +28,7 @@ end
 
 @[simp] theoremₛ tg_raw_critical_closed_l {d} (p : Fin 9 → Term d)
     (hp : ∀ i, (p i).freeSupport = []) : (tg_raw_critical_m p).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_critical_m,Definitional.Formula.FreeClosed,hp]
+  closedₛ [tg_raw_critical_m, hp]
 
 theoremₛ tg_raw_critical_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ : Env M d) (p) :
@@ -79,7 +79,7 @@ end
 @[simp] theoremₛ tg_raw_request_closed_l {d} (r : Fin 24 → Term d) (v : Fin 46 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_raw_request_m r v).FreeClosed := by
-  simp -implicitDefEqProofs [hr, hv]
+  closedₛ [hr, hv]
 
 theoremₛ tg_raw_request_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
     (r v) : Formula.satisfies ρ (tg_raw_request_m r v) ↔
@@ -127,7 +127,7 @@ end
     (a : Fin 46 → Term d) (hg : ∀ i, (g i).freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) :
     (tg_raw_iteration_m g v a).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_iteration_m,Definitional.Formula.FreeClosed,hg,hv,ha]
+  closedₛ [tg_raw_iteration_m, hg, hv, ha]
 
 theoremₛ tg_raw_iteration_sat_l (hZF : M.Models ZF) .. (ρ : Env M d)
     (g v a) :

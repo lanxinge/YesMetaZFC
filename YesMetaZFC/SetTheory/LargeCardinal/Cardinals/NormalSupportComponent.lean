@@ -24,9 +24,9 @@ theoremₛ nm_component_elementary_l (hZFC : M.Models ZFC)
       (∀ f g, Rd_entry_d f g K ↔ M.mem f F ∧ Cp0_d E D X t f g) ∧
       Rp_lift_d I K p q j ∧ Smap_d I ω c d C N j := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,table,push⟩ := nm_power_project_l Z hw hκ wκ measure hm hn fa ia hd he hp hq v w
-  have u := nm_power_ultra_l Z hw hκ wκ measure hm hd v
-  have u' := nm_power_ultra_l Z hw hκ wκ measure hn he w
+  obtain_dep ⟨t,ft,table,push⟩ := fillₛ nm_power_project_l via []
+  haveₛ u := nm_power_ultra_l via [v]
+  haveₛ u' := nm_power_ultra_l via [w]
   have fs f := (ff f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have gs g := (fg g).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨K,fk,spec⟩ := cp0_projection_l kp ft fs gs
@@ -50,24 +50,24 @@ theoremₛ nm_component_one_l
       Rp_lift_d I K p q j ∧ M.IsSetBijectionFromTo I j C N ∧ Smap_d I ω c d C N j ∧
       ∀ B E B' E', Rd_entry_d B B' j → Rd_entry_d E E' j → (Rd_entry_d B E S ↔ Rd_entry_d B' E' T) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,table,push⟩ := nm_power_one_l Z hκ empty one measure.ultra hd hp hq w
-  have u' := nm_power_ultra_l Z hw hκ wκ measure hn hd w
+  obtain_dep ⟨t,ft,table,push⟩ := fillₛ nm_power_one_l via [measure.ultra]
+  haveₛ u' := nm_power_ultra_l via []
   have fs f := (ff f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have gs g := (fg g).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨K,fk,spec⟩ := cp0_projection_l kp push.1 fs gs
   obtain_dep ⟨j,inj,lift,rel⟩ := rp_full_projection_l I Z hp (FilterZF.maximal_relative_l kp measure.ultra hp)
     (FilterZF.maximal_relative_l kp u' hq) push old new (fn0_function_l kp fk) (fun f g h => ((spec f g).mp h).2)
-  obtainₛ r, fr, inv := ⟪invₛ(t)⟫ via ft
+  obtainₛ r, fr, inv := ⟪invₛ(t)⟫
   have all : M.IsSetSurjectiveOnto I j C N := by
     intro B hB
     obtain_dep ⟨g,gB⟩ := (new.map.range B).mp hB
-    have hg := (gs g).mp (new.map.projection.input_mem_of_pairMember gB)
+    have hg := (gs g).mp (by chaseₛ [new.map.projection])
     obtain_dep ⟨f,comp⟩ := cp0_exists_l kp (fn0_of_function_l kp fr.1.1) hg
     have rep : Cp0_d D κ X t f g := ⟨hg,fun z hz => by
-      obtain_dep ⟨a,ha,za⟩ := push.1.2.1 z hz
-      obtain_dep ⟨x,hx,zx⟩ := hg.2.1 z hz
+      chaseₛ [push.1] at z as ⟨a,ha,za⟩
+      chaseₛ [hg] at z as ⟨x,hx,zx⟩
       exact ⟨a,ha,x,hx,za,(comp.value_l (fn0_of_function_l kp fr.1.1) hg ((inv a z).mpr za)).mpr zx,zx⟩⟩
-    obtain_dep ⟨A,hA,fA⟩ := old.map.projection.2.2 f ((fs f).mpr comp.1)
+    chaseₛ [old.map.projection, ((fs f).mpr comp.1)] at f as ⟨A,hA,fA⟩
     exact ⟨A,hA,lift f g A B ((spec f g).mpr ⟨(fs f).mpr comp.1,rep⟩) fA gB⟩
   exact_pack ⟨t,K,j,table,spec,lift,⟨inj,all⟩,smap_of_iso_l I Z hw old.code new.code ⟨inj,all⟩ rel,rel⟩
 
@@ -82,13 +82,13 @@ theoremₛ nm_component_rep_l {ω κ ℓ S G X A n e D t}
     ∃ f, M.IsSetFunctionFromTo I f D X ∧
       ∀ z x, Rd_entry_d z x f ↔ M.mem z D ∧ Nm_component_d κ A e t z x := by
   let kp := ZF.modelsKP Z
-  obtainₛ q, qb, inv := ⟪invₛ(e)⟫ via index
+  obtainₛ q, qb, inv := ⟪invₛ(e)⟫
   obtainₛ f, ff, graph := ⟪z ∈ D ↦ x ∈ X | Nm_component_d(κ, A, e, t, z, x)⟫ using I
   case total =>
     intro z hz
     obtainₛ p, fp, read := ⟪z ∘ q⟫ via qb.1.1, (fn0_function_l kp ((full z).mp hz))
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
-      refine ⟨fun ib => (read a b).mpr ⟨index.1.1.output_mem_of_pairMember ia,i,(inv a i).mpr ia,ib⟩,?_⟩
+      refine ⟨fun ib => (read a b).mpr ⟨by chaseₛ,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
       obtain_dep ⟨_,j,aj,jb⟩ := (read a b).mp ab
       exact index.1.2 j i a ((inv a j).mp aj) ia ▸ jb
@@ -105,7 +105,7 @@ theoremₛ nm_component_rep_l {ω κ ℓ S G X A n e D t}
   case bound =>
     intro z x hz hx
     balance [nm_eval_mem_l, hx.choose_spec.2.2]
-  exact ⟨f,ff,graph⟩
+  balance via []
 
 /-- 放大支撑时，旧项在新坐标图上的代表就是旧代表沿实际坐标投影的复合。 -/
 theoremₛ nm_component_project_rep_l
@@ -128,7 +128,7 @@ theoremₛ nm_component_project_rep_l
       {f s} (ts : KPair_d M t f s) i c (ic : Rd_entry_d i c s) b :
       Rd_entry_d c b p ↔ Rd_entry_d c b q := by
     obtain_dep ⟨j,_,jc⟩ := ae.2 c (covers f s ts i c ic)
-    obtain_dep ⟨k,_,jk⟩ := fa.2.1 j (ae.1.1.input_mem_of_pairMember jc)
+    chaseₛ [fa] at j as ⟨k,_,jk⟩
     have kc := (labels.value_l fa fb jk).mp jc
     exact (fp j c b jc).symm.trans (((tab z r zr).value_l fa ((he z).mp (fu.bound_l zr).1) jk).trans (fq k c b kc))
   have result {r y} (zr : Rd_entry_d z r u)
@@ -147,17 +147,17 @@ theoremₛ nm_component_project_rep_l
   · intro zx
     obtain_dep ⟨r,zr,rx⟩ := (comp.entry_l fu ff).mp zx
     have hz := (fu.bound_l zr).1
-    obtainₛ h, ih, inv := ⟪invₛ(e')⟫ via be
+    obtainₛ h, ih, inv := ⟪invₛ(e')⟫
     obtainₛ q, fq, read := ⟪z ∘ h⟫ via ih.1.1, (fn0_function_l kp ((he z).mp hz))
     have table i a b (ia : Rd_entry_d i a e') : Rd_entry_d i b z ↔ Rd_entry_d a b q := by
-      refine ⟨fun ib => (read a b).mpr ⟨be.1.1.output_mem_of_pairMember ia,i,(inv a i).mpr ia,ib⟩,?_⟩
+      refine ⟨fun ib => (read a b).mpr ⟨by chaseₛ,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
       chaseₛ
     exact ⟨hz,q,fn0_of_function_l kp fq,table,forward zr table ((old r x).mp rx).2⟩
   · rintro ⟨hz,h⟩
-    obtain_dep ⟨r,hr,zr⟩ := fu.2.1 z hz
-    obtain_dep ⟨y,_,ry⟩ := ff.2.1 r hr
-    exact (comp.value_l fu ff zr).mpr (result zr ((old r y).mp ry).2 h ▸ ry)
+    chaseₛ [fu] at z as ⟨r,hr,zr⟩
+    chaseₛ [ff] at r as ⟨y,_,ry⟩
+    balance [comp.value_l]
 
 /-- 有限支撑比较与真实有限幂超滤下的逐点关系等价。这里的 f、g 是
 同一公共支撑上构造的全函数图，适用于约化幂已有的核与成员读取。 -/
@@ -183,7 +183,7 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
     have zS := (space z).mpr ⟨n,hn,fn0_function_l kp ((full z).mp hz)⟩
     exact (color z).trans ((and_iff_right zS).trans
       (nm_color_read_l Z space funs ht hu ae.2 fp table covers ev same))
-  refine Iff.trans ?_ (nm_cmp_color_l Z hw hκ wκ hℓ measure space funs ht hu hn ae ei aℓ covers color).symm
+  refine Iff.trans ?_ (fillₛ nm_cmp_color_l via []).symm
   constructor
   · rintro ⟨J,hJ,rel⟩
     obtain_dep ⟨jd,H,hH,pos⟩ := (pow J).mp hJ
@@ -210,26 +210,26 @@ theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
     intro z _
     classical
     by_cases hz : M.mem z D
-    · obtain_dep ⟨x,_,zx⟩ := ff.2.2 z hz
+    · chaseₛ [ff] at z as ⟨x,_,zx⟩
       exact ⟨x,(Or.inl zx)⟩
     · exact ⟨b,(Or.inr ⟨hz,rfl⟩)⟩
   case unique =>
     intro z _ x y hx hy
     rcases hx with hx | hx <;> rcases hy with hy | hy
     · balance [ff.1.2]
-    · exact (hy.1 (ff.input_mem_of_pairMember hx)).elim
-    · exact (hx.1 (ff.input_mem_of_pairMember hy)).elim
-    · exact hx.2.trans hy.2.symm
+    · exact (hy.1 (by chaseₛ)).elim
+    · exact (hx.1 (by chaseₛ)).elim
+    · balance [hx.2.trans]
   case bound =>
     intro z x _ hx
     rcases hx with hx | hx
-    · exact ff.output_mem_of_pairMember hx
+    · chaseₛ
     · exact hx.2.symm ▸ hb
   obtain_dep ⟨t,te⟩ := (I).total g e
   have term : Nm_term_d Z ω ℓ G t :=
     ⟨g,e,n,te,(funs g).mpr gg,hn,fn0_of_function_l kp (index.1.1.mono_target_l I aℓ),inc⟩
   obtain_dep ⟨r,rr,proj⟩ := nm_component_rep_l Z space funs term index full
-    (fun h s ts i a ia => index.1.1.output_mem_of_pairMember ((kpair_injective_l M ts te).2 ▸ ia))
+    (fun h s ts i a ia => by chaseₛ [(kpair_injective_l M ts te).2 ▸ ia])
   have forward z x (zx : Rd_entry_d z x r) : Rd_entry_d z x f := by
     obtain_dep ⟨hz,p,fp,pair,h,s,w,ts,wx,spec⟩ := (proj z x).mp zx
     obtain_dep ⟨eh,es⟩ := kpair_injective_l M ts te
@@ -242,7 +242,7 @@ theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
         chaseₛ
       · rintro h
         obtain_dep ⟨a,ia,ay⟩ := (spec i y).mp h
-        exact (pair i a y ia).mpr ay)
+        balance [pair])
     subst w
     exact (((graph z x).mp wx).2).elim id (fun h => (h.1 hz).elim)
   have eq : r = f := by
@@ -277,7 +277,7 @@ theoremₛ nm_component_embedding_l
       (∀ a b c d, Rd_entry_d a c j → Rd_entry_d b d j → (Rd_entry_d a b T₀ ↔ Rd_entry_d c d T)) ∧
       ∀ c, (∃ a, Rd_entry_d a c j) ↔ ∃ t, Rd_entry_d t c q ∧ Nm_supported_d A t := by
   let kp := ZF.modelsKP Z
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
+  haveₛ ultra := nm_power_ultra_l via []
   have cover {t g s : M.Domain} (h : Nm_supported_d A t) (p : KPair_d M t g s) i a (ia : Rd_entry_d i a s) : M.mem a A := by
     obtain_dep ⟨f,r,tr,h⟩ := h
     exact h i a ((kpair_injective_l M p tr).2 ▸ ia)
@@ -292,8 +292,8 @@ theoremₛ nm_component_embedding_l
         rcases eq with rfl | rfl
         · balance [cover]
         · balance [cover]) full pow
-      ((ff f).mp (model.map.projection.input_mem_of_pairMember fa))
-      ((ff g).mp (model.map.projection.input_mem_of_pairMember gb)) fs gt
+      ((ff f).mp (by chaseₛ [model.map.projection]))
+      ((ff g).mp (by chaseₛ [model.map.projection])) fs gt
   have equal {s t f g a b c d : M.Domain} (fa : Rd_entry_d f a p) (gb : Rd_entry_d g b p)
       (sc : Rd_entry_d s c q) (td : Rd_entry_d t d q) (hs : Nm_supported_d A s) (ht : Nm_supported_d A t)
       (fs : ∀ z x, Rd_entry_d z x f ↔ M.mem z D ∧ Nm_component_d κ A e s z x)
@@ -303,10 +303,10 @@ theoremₛ nm_component_embedding_l
     · constructor
       · rintro ⟨J,hJ,read⟩
         exact ⟨J,hJ,fun z hz => by
-          chaseₛ⟩
+          balance via []⟩
       · rintro ⟨J,hJ,read⟩
         exact ⟨J,hJ,fun z hz => by
-          chaseₛ⟩
+          balance via []⟩
     · exact ⟨fun h => (quot.projection.kernel_l Z.1 quot.equal sc td).mpr
         ((eqv s t).mpr ⟨(quot.projection.function.bound_l sc).1,(quot.projection.function.bound_l td).1,h⟩),
         fun eq => ((eqv s t).mp ((quot.projection.kernel_l Z.1 quot.equal sc td).mp eq)).2.2⟩
@@ -314,14 +314,14 @@ theoremₛ nm_component_embedding_l
   case value =>
     intro a ha
     obtain_dep ⟨f, fa⟩ := (model.map.range a).mp ha
-    obtain_dep ⟨t, g, ht, tg, read⟩ := nm_component_term_l Z space funs hb hn ae ei aℓ full
-      ((ff f).mp (model.map.projection.input_mem_of_pairMember fa))
-    obtain_dep ⟨c, hc, tc⟩ := quot.projection.function.2.1 t ((terms t).mpr ht)
-    have supp : Nm_supported_d A t := ⟨g, e, tg, fun _ _ ia => ae.1.1.output_mem_of_pairMember ia⟩
+    obtain_dep ⟨t, g, ht, tg, read⟩ := fillₛ nm_component_term_l via
+      [(ff f).mp (model.map.projection.input_mem_of_pairMember fa)]
+    chaseₛ [quot.projection.function] at t as ⟨c, hc, tc⟩
+    have supp : Nm_supported_d A t := ⟨g, e, tg, fun _ _ ia => by chaseₛ⟩
     refine ⟨c, hc, ⟨f, t, fa, tc, supp, read⟩, ?_⟩
     intro d hd
     obtain_dep ⟨h, u, ha, ud, hu, eval⟩ := hd
-    exact (equal fa ha tc ud supp hu read eval).mp rfl
+    balance [equal]
   have values a c : Rd_entry_d a c j ↔ Nm_component_graph_d κ A e D p q a c :=
     (graph a c).trans ⟨fun h => h.2,fun h =>
       ⟨model.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.1,h⟩⟩
@@ -329,7 +329,7 @@ theoremₛ nm_component_embedding_l
   · intro a b c ac bc
     obtain_dep ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
     obtain_dep ⟨g,t,gb,tc,ht,gt⟩ := (values b c).mp bc
-    exact (equal fa gb sc tc hs ht fs gt).mpr rfl
+    balance [equal]
   · intro a b c d ac bd
     obtain_dep ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
     obtain_dep ⟨g,t,gb,td,ht,gt⟩ := (values b d).mp bd
@@ -352,7 +352,7 @@ theoremₛ nm_component_embedding_l
     rintro ⟨t,tc,ht⟩
     obtain_dep ⟨f,hf,rf⟩ := nm_component_rep_l Z space funs ((terms t).mp (quot.projection.function.bound_l tc).1)
       ae full (fun _ _ ts => cover ht ts)
-    obtain_dep ⟨a,_,fa⟩ := model.map.projection.2.2 f ((ff f).mpr hf)
+    chaseₛ [model.map.projection, ((ff f).mpr hf)] at f as ⟨a,_,fa⟩
     exact ⟨a,(values a c).mpr ⟨f,t,fa,tc,ht,rf⟩⟩
 
 /-- 支撑包含给出实际初等过渡；送入同一原商时，直接取类与先扩大支撑再取类相同。 -/
@@ -375,26 +375,26 @@ theoremₛ nm_component_transition_l (hZFC)
     ∃ j, Smap_d I ω c d C N j ∧
       ∀ a b x y, Rd_entry_d a b j → Rd_entry_d a x j₀ → Rd_entry_d b y j₁ → x = y := by
   let kp := ZF.modelsKP Z
-  obtainₛ i, bi, inv := ⟪invₛ(e')⟫ via be
+  obtainₛ i, bi, inv := ⟪invₛ(e')⟫
   obtainₛ a, af, ca := ⟪i ∘ e⟫ via (ae.1.1.mono_target_l I ab), bi.1.1
   have old_label m n (mn : Rd_entry_d m n a) : ∃ x, Rd_entry_d m x e ∧ Rd_entry_d n x e' := by
     obtain_dep ⟨_,x,mx,xn⟩ := (ca m n).mp mn
     exact ⟨x,mx,(inv x n).mp xn⟩
   have ia : M.IsIncreasingOrdinalSequence I a m := ⟨⟨⟨ie.1.1.1,af.1,af.2.1⟩,
-    fun _ _ _ mn => ib.1.1.1.mem (af.output_mem_of_pairMember mn)⟩,fun i hi j hj ij x y ix jy => by
+    fun _ _ _ mn => ib.1.1.1.mem (by chaseₛ)⟩,fun i hi j hj ij x y ix jy => by
       obtain_dep ⟨u,iu,xu⟩ := old_label i x ix
       obtain_dep ⟨v,jv,yv⟩ := old_label j y jy
-      exact nm_inc_reflect_l Z hℓ ib (af.output_mem_of_pairMember ix) (af.output_mem_of_pairMember jy)
-        (bℓ v (be.1.1.output_mem_of_pairMember yv)) xu yv (ie.2 i hi j hj ij u v iu jv)⟩
+      exact (fillₛ nm_inc_reflect_l via [af.output_mem_of_pairMember ix, af.output_mem_of_pairMember jy,
+        bℓ v (be.1.1.output_mem_of_pairMember yv), ie.2 i hi j hj ij u v iu jv])⟩
   have labels : Cp0_d m n ℓ a e' e := ⟨fn0_of_function_l kp (ae.1.1.mono_target_l I (fun x hx => bℓ x (ab x hx))),
     fun i hi => by
       chaseₛ⟩
   obtain_dep ⟨u,L,j,read,push,fL,comp,lift,elem⟩ := fillₛ nm_component_elementary_l via [fn0_of_function_l kp af]
   refine ⟨j,elem,fun A₀ b x y aj ax by₀ => ?_⟩
   obtain_dep ⟨f,t,fp,tx,st,table⟩ := (oldChart A₀ x).mp ax
-  have fF := old.map.projection.input_mem_of_pairMember fp
-  obtain_dep ⟨g,hg,fg⟩ := fL.2.2 f fF
-  obtain_dep ⟨b',_,gb⟩ := new.map.projection.2.2 g hg
+  chaseₛ [old.map.projection] as fF : M.mem f F
+  chaseₛ [fL] at f as ⟨g,hg,fg⟩
+  chaseₛ [new.map.projection] at g as ⟨b',_,gb⟩
   have eq := elem.1.1.1.2 A₀ b' b (lift f g A₀ b' fg fp gb) aj
   subst b
   have ht := (terms t).mp (qr.bound_l tx).1
@@ -407,7 +407,7 @@ theoremₛ nm_component_transition_l (hZFC)
   have bx := (newChart b' x).mpr ⟨g,t,gb,tx,by
     obtain_dep ⟨h,s,ts,all⟩ := st
     exact ⟨h,s,ts,fun i a ia => ab a (all i a ia)⟩,spec⟩
-  exact fv.2 _ _ _ bx by₀
+  balance [fv.2]
 
 /-- 任意包含首标签的有限支撑商中，恰由首标签以下的代表给出的部分
 与原模型的实际正规超幂同构。 -/
@@ -438,23 +438,23 @@ theoremₛ nm_support_one_l
       fun i _ j _ ij a b ia jb => ((ids j b).mp jb).2 ▸ ((ids i a).mp ia).2 ▸ ij⟩
   obtainₛ D, dD := ⟪n ⟶ κ⟫ using I
   have hd z := (dD z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
-  obtainₛ Q, hQ := ⟪𝒫(D)⟫
+  letₛ P := ⟪𝒫(κ)⟫
+  letₛ Q := ⟪𝒫(D)⟫
   obtain_dep ⟨W,pow⟩ := nm_power_exists_l Z (n := n) (D := D) (U := U)
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn hd pow
+  haveₛ ultra := nm_power_ultra_l via []
   obtainₛ J, fJ := ⟪D ⟶ X⟫ using I
-  obtainₛ g, fg, _ := ⟪D ↦ B⟫ using I via hb
+  obtainₛ g, fg, _ := ⟪D ↦ B⟫ using I
   obtain_dep ⟨d',p',N',V',next⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((fJ f).mp hf)) ⟨g,(fJ g).mpr fg⟩ L
-  obtain_dep ⟨u,L',i,ut,table,lift,bi,_,atom⟩ := nm_component_one_l Z hw hκ wκ measure empty one hn hd hP hQ pow ff fJ old next
+  obtain_dep ⟨u,L',i,ut,table,lift,bi,_,atom⟩ := fillₛ nm_component_one_l via []
   obtain_dep ⟨k,ik,read,rel,range⟩ := fillₛ nm_component_embedding_l via []
-  obtainₛ j, fj, cj := ⟪k ∘ i⟫ via bi.1.1, ik.1
+  obtainₛ j, fj, cj := ⟪k ∘ i⟫
   refine ⟨j,⟨fj,?_⟩,?_,?_,?_⟩
   · chaseₛ
-  · chaseₛ
+  · balance via []
   · chaseₛ
   · intro f a x v fa hv constant ax
-    obtainₛ g, gg, vg := ⟪S ↦ v⟫ using I via hv
+    obtainₛ g, gg, vg := ⟪S ↦ v⟫ using I
     obtainₛ s, fs, _ := ⟪o ↦ o⟫ using I via (nℓ o one.predecessor_mem)
     obtain_dep ⟨t,tgs⟩ := (I).total g s
     have oω := (hw.isOrdinal kp).transitive n hn o one.predecessor_mem
@@ -462,21 +462,21 @@ theoremₛ nm_support_one_l
       fun i hi => (empty i hi).elim⟩,fun i hi => (empty i hi).elim⟩
     have tf : Nm_term_d Z ω ℓ G t := ⟨g,s,o,tgs,(funs g).mpr gg,oω,fn0_of_function_l kp fs,si⟩
     have t₀ : Nm_term_d Z ω o G t := ⟨g,s,o,tgs,(funs g).mpr gg,oω,
-      (fn0_of_function_l kp fs).retarget_l (fun i _ ia => (empty i (fs.input_mem_of_pairMember ia)).elim),si⟩
-    have st : Nm_supported_d n t := ⟨g,s,tgs,fun i _ ia => (empty i (fs.input_mem_of_pairMember ia)).elim⟩
+      (fn0_of_function_l kp fs).retarget_l (fun i _ ia => (empty i (by chaseₛ)).elim),si⟩
+    have st : Nm_supported_d n t := ⟨g,s,tgs,fun i _ ia => (empty i (by chaseₛ)).elim⟩
     obtain_dep ⟨r,fr,spec⟩ := nm_component_rep_l Z space funs tf be hd (fun h z tz i a ia =>
-      (empty i (fs.input_mem_of_pairMember ((kpair_injective_l M tgs tz).2.symm ▸ ia))).elim)
+      (empty i (by chaseₛ [(kpair_injective_l M tgs tz).2.symm ▸ ia])).elim)
     have value z y (zy : Rd_entry_d z y r) : y = v := by
       obtain_dep ⟨_,_,_,_,h,s,b,ts,by₀,_⟩ := (spec z y).mp zy
       exact ((vg b y).mp ((kpair_injective_l M ts tgs).1 ▸ by₀)).2
-    have fD := old.map.projection.input_mem_of_pairMember fa
+    chaseₛ [old.map.projection] as fD : M.mem f F
     have comp : Cp0_d D κ X u f r := ⟨fn0_of_function_l kp fr,fun z hz => by
-      obtain_dep ⟨b,hb,ob⟩ := ((hd z).mp hz).2.1 o one.predecessor_mem
-      obtain_dep ⟨y,_,zy⟩ := fr.2.2 z hz
+      chaseₛ [((hd z).mp hz), one.predecessor_mem] at o as ⟨b,hb,ob⟩
+      chaseₛ [fr] at z as ⟨y,_,zy⟩
       exact ⟨b,hb,v,hv,(ut z b).mpr ⟨hz,ob⟩,constant b hb,value z y zy ▸ zy⟩⟩
     have rr := (fJ r).mpr fr
-    obtain_dep ⟨a',_,ra⟩ := next.map.projection.2.2 r rr
-    obtain_dep ⟨y,_,ty⟩ := quot.projection.function.2.1 t ((terms t).mpr tf)
+    chaseₛ [next.map.projection] at r as ⟨a',_,ra⟩
+    chaseₛ [quot.projection.function] at t as ⟨y,_,ty⟩
     have ay := (cj a y).mpr ⟨old.map.projection.output_mem_of_pairMember fa,a',
       lift f r a a' ((table f r).mpr ⟨fD,comp⟩) fa ra,(read a' y).mpr ⟨r,t,ra,ty,st,spec⟩⟩
     exact_pack ⟨t,g,s,fj.1.2 a y x ay ax ▸ ty,t₀,tgs,fun b hb => (vg b v).mpr ⟨hb,rfl⟩⟩

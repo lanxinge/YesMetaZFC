@@ -33,28 +33,28 @@ theoremₛ fo_code_exists_l {β A} (hβ : M.IsOrdinal β) (power : M.IsPowerSetO
     · rintro ⟨hz, X, cap, type⟩
       have sub := (power z).mp hz
       have self : Sp_inter_d β z z := fun x => ⟨fun hx => ⟨hx, sub x hx⟩, And.left⟩
-      exact ⟨sub, cap.unique_l hZF.1 self ▸ type⟩
+      balance [cap.unique_l, hZF.1]
     · rintro ⟨sub, type⟩
       exact ⟨(power z).mpr sub, z, (fun x => ⟨fun hx => ⟨hx, sub x hx⟩, And.left⟩), type⟩
   have bound z α (edge : M.PairMember I z α f) : M.mem α A := by
     obtain_dep ⟨sub, type⟩ := (read z α).mp edge
     apply (power α).mpr
     rcases type.bound_l hZF hβ sub with eq | lt
-    · exact eq.symm ▸ (fun _ h => h)
+    · balance [eq.symm]
     · balance [hβ.transitive]
   exact ⟨f, ⟨fn.1, fn.2.1, fun z hz => (fn.2.2 z hz).imp fun α ha => ⟨bound z α ha.2, ha.2⟩⟩, fn.1.1, read⟩
 
 theoremₛ Fo_code_d.function_l {β A f} (code : Fo_code_d hZF β f)
     (hβ power) : M.IsSetFunctionFromTo I f A A := by
   obtain_dep ⟨g, fn, hc⟩ := fo_code_exists_l hZF hβ power
-  exact hc.unique_l hZF code ▸ fn
+  balance [hc.unique_l]
 
 /-- 规范图落在原极限秩层，无需额外小性或正规测度。 -/
 theoremₛ Fo_code_d.rank_l {m V β f} (code)
     (limit : M.IsLimitOrdinal m) (rank : V_d I m V) (hβ : M.mem β m) : M.mem f V := by
   obtainₛ A, power := ⟪𝒫(β)⟫
-  have hAV := v_power_mem_l I rank limit (ZF.v_ordinal_mem_l I hZF rank hβ) power
-  have fn := code.function_l hZF (limit.1.mem hβ) power
+  haveₛ hAV := v_power_mem_l via [ZF.v_ordinal_mem_l I hZF rank hβ]
+  haveₛ fn := code.function_l via [limit.1.mem hβ]
   balance [v_relation_mem_l, (fn0_of_function_l (ZF.modelsKP hZF) fn).1]
 
 /-- 每个 β<m 的规范图同时收集在地模型里，整个表不依赖 G。 -/
@@ -67,7 +67,7 @@ theoremₛ fo_table_exists_l .. (limit rank) :
     intro β hβ
     obtain_dep ⟨A, power⟩ := ZF.exists_powerSet hZF β
     balance via [fo_code_exists_l hZF (limit.1.mem hβ) power]
-  exact ⟨T, fn, graph⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_FullOrdinalTable
@@ -143,10 +143,10 @@ theoremₛ ft_rank_table_height_l (above : M.mem ω m) (regular : M.IsRegularCar
       Ft_image_d Z order generic m jm ∧ (N).mem (ft_class_l Z order generic s) jm ∧
       M.mem β m ∧ Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic s) := by
   obtain_dep ⟨s, same, support, hV, edge, fs, rk⟩ :=
-    ft_rank_table_rep_l hZFC hω rank carrier order generic table read r hrV fn
+    (fillₛ ft_rank_table_rep_l via [])
   obtain_dep ⟨jm, image, member⟩ := ft_representative_member_l Z order generic s
     (fn0_function_l (ZF.modelsKP Z) fs)
-  obtain_dep ⟨β, hβ, copy⟩ := ((ft_height_exact_l hZFC hω rank carrier order generic above regular strong cofinal image).2.1
+  obtain_dep ⟨β, hβ, copy⟩ := ((fillₛ ft_height_exact_l via []).2.1
     (ft_class_l Z order generic s)).mp member
   exact_pack ⟨s, jm, β, same, support, hV, edge, fs, rk, image, member, hβ, copy⟩
 
@@ -198,8 +198,8 @@ include hω limit rank carrier order generic in
 theoremₛ fe_ordinal_bounded_l {β f} (hβ : M.mem β m) (code : Fo_code_d Z β f) :
     ∃ r : Ft_rep_m I G, r.graph = f ∧ Fe_bounded_d Z V r ∧
       Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r) := by
-  obtain_dep ⟨r,eq,_,power,copy⟩ := fo_code_ordinal_l hZFC hω limit rank carrier order generic hβ code
-  have hAV := v_power_mem_l I rank limit (ZF.v_ordinal_mem_l I Z rank hβ) power
+  obtain_dep ⟨r,eq,_,power,copy⟩ := fillₛ fo_code_ordinal_l via []
+  haveₛ hAV := v_power_mem_l via [ZF.v_ordinal_mem_l I Z rank hβ]
   have fn := fn0_of_function_l (ZF.modelsKP Z) (code.function_l Z (limit.1.mem hβ) power)
   refine ⟨r,eq,⟨eq.symm ▸ code.rank_l Z limit rank hβ,?_⟩,copy⟩
   exact eq.symm ▸ fn.mono_target_l ((v_transitive_l I rank) r.condition hAV)
@@ -223,8 +223,8 @@ theoremₛ fe_rank_value_sound_l {B y} (value : Fe_rank_value_d (e F) (e T) q B 
   obtain ⟨r,hr,rfl⟩ := (quot.representatives f).mp (quot.function.bound_l fb).1
   obtain_dep ⟨β,t,edge,rfl,rfl⟩ := (image_entries_l e full ordFn.1.1 y h).mp yh
   obtain ⟨hβ,code⟩ := (ordRead β t).mp edge
-  obtain_dep ⟨o,ho,bo,copy⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ code
-  obtain_dep ⟨s,_,_,hs,rs,fs,rks⟩ := ft_rank_table_rep_l hZFC hω rank carrier order generic rankFn rankRead r hr.1 hr.2
+  obtain_dep ⟨o,ho,bo,copy⟩ := fillₛ fe_ordinal_bounded_l via []
+  obtain_dep ⟨s,_,_,hs,rs,fs,rks⟩ := fillₛ ft_rank_table_rep_l via [hr.1, hr.2]
   have bs : Fe_bounded_d Z V s := ⟨hs,fs.mono_target_l (ZF.v_ordinal_subset_l I Z rank)⟩
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full V V F).mp rankFn
   have rsE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 r.graph s.graph F).mp rs
@@ -232,17 +232,17 @@ theoremₛ fe_rank_value_sound_l {B y} (value : Fe_rank_value_d (e F) (e T) q B 
   subst g
   have oc : Rd_entry_d (e o.graph) c q := ho.symm ▸ hc
   have eq := (ft_class_eq_l Z order generic s o).mpr ((quot.equality s o c c bs bo gc oc).mp rfl)
-  exact_pack ⟨r,hr,fb,β,ft_class_l Z order generic o,hβ,rfl,copy,eq ▸ rks⟩
+  balance [ft_class_l]
 
 theoremₛ fe_rank_value_unique_l {B x y}
     (hx : Fe_rank_value_d (e F) (e T) q B x) (hy : Fe_rank_value_d (e F) (e T) q B y) : x = y := by
   obtain_dep ⟨r,hr,rd,α,p,_,ex,cp,rp⟩ :=
-    fe_rank_value_sound_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead ordFn ordRead hx
+    (fillₛ fe_rank_value_sound_l via [quot, hx])
   obtain_dep ⟨s,hs,sd,β,t,_,ey,ct,st⟩ :=
-    fe_rank_value_sound_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead ordFn ordRead hy
+    (fillₛ fe_rank_value_sound_l via [quot, hy])
   have eq := (ft_class_eq_l Z order generic r s).mpr ((quot.equality r s B B hr hs rd sd).mp rfl)
   have pt := rk_unique_l NI NZ.1 rp (eq.symm ▸ st)
-  have ab := ft_ordinal_injective_l hZFC hω rank carrier order generic cp (pt.symm ▸ ct)
+  haveₛ ab := ft_ordinal_injective_l .. hω rank carrier order generic cp (pt.symm ▸ ct)
   balance [ex.symm.trans, Eq.trans, congrArg]
 
 theoremₛ fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
@@ -252,14 +252,14 @@ theoremₛ fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCard
   obtain_dep ⟨x,xb⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xb).1
   obtain_dep ⟨s,_,β,_,_,hs,rs,fs,_,_,_,hβ,copy⟩ :=
-    ft_rank_table_height_l hZFC hω rank carrier order generic above regular strong cofinal rankFn rankRead r hr.1 hr.2
-  obtain_dep ⟨t,_,bt⟩ := ordFn.2.2 β hβ
+    (fillₛ ft_rank_table_height_l via [hr.1, hr.2])
+  chaseₛ [ordFn] at β as ⟨t,_,bt⟩
   have code := ((ordRead β t).mp bt).2
-  obtain_dep ⟨o,ho,bo,copyo⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ code
+  obtain_dep ⟨o,ho,bo,copyo⟩ := fillₛ fe_ordinal_bounded_l via []
   have bs : Fe_bounded_d Z V s := ⟨hs,fs.mono_target_l (ZF.v_ordinal_subset_l I Z rank)⟩
-  obtain_dep ⟨c,_,sc⟩ := quot.function.2.1 (e s.graph) ((quot.representatives _).mpr ⟨s,bs,rfl⟩)
-  obtain_dep ⟨d,_,od⟩ := quot.function.2.1 (e o.graph) ((quot.representatives _).mpr ⟨o,bo,rfl⟩)
-  have eq := ft_ordinal_unique_l hZFC hω rank carrier order generic copy copyo
+  chaseₛ [quot.function, ((quot.representatives _).mpr ⟨s,bs,rfl⟩)] at (e s.graph) as ⟨c,_,sc⟩
+  chaseₛ [quot.function, ((quot.representatives _).mpr ⟨o,bo,rfl⟩)] at (e o.graph) as ⟨d,_,od⟩
+  haveₛ eq := ft_ordinal_unique_l .. hω rank carrier order generic copy copyo
   have cd := (quot.equality s o c d bs bo sc od).mpr ((ft_class_eq_l Z order generic s o).mp eq)
   have oc : Rd_entry_d (e t) c q := ho ▸ cd.symm ▸ od
   exact_pack ⟨e β,(image_member_l e inj full).mpr hβ,e r.graph,e s.graph,e t,c,xb,
@@ -269,13 +269,13 @@ theoremₛ fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCard
 theoremₛ fe_rank_value_decrease_l {B D x y} (bd : Rd_entry_d B D L)
     (hx) (hy : Fe_rank_value_d (e F) (e T) q D y) : E.mem x y := by
   obtain_dep ⟨r,hr,rb,α,p,_,ex,cp,rp⟩ :=
-    fe_rank_value_sound_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead ordFn ordRead hx
+    (fillₛ fe_rank_value_sound_l via [quot, hx])
   obtain_dep ⟨s,hs,sd,β,t,_,ey,ct,st⟩ :=
-    fe_rank_value_sound_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead ordFn ordRead hy
+    (fillₛ fe_rank_value_sound_l via [quot, hy])
   have rs := (quot.membership r s B D hr hs rb sd).mp bd
   have pt := ZF.rk_member_l NI NZ rp st rs
   have ab := (ft_ordinal_member_l hZFC hω rank carrier order generic cp ct).mp pt
-  exact ex ▸ ey ▸ (image_member_l e inj full).mpr ab
+  balance [ex]
 
 /-- 实际图上的唯一式替换给出商载体上的真实秩函数。 -/
 theoremₛ fe_rank_function_l (above regular strong cofinal) : ∃ K,

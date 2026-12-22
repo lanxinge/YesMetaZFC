@@ -23,7 +23,7 @@ theoremₛ cl_hc_ranks_l (K : M.Models KP) (sep : Sep_schema_d M)
     (height : M.IsHartogsNumber (kp_pair_l K) κ ω) : Cl_hc_ranks_d ω κ := by
   intro A tr h
   obtain_dep ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
-  obtain_dep ⟨f,hf⟩ := h
+  obtainₛ f from h
   have count := co_relation_image_bound_l K (R := F) (hw.isOrdinal K)
     ⟨f,(co_inj0_iff_l K).mp hf⟩ onto (fun x y z hx hy hz xy xz => fn.2.2 x hx y hy z hz xy xz)
   exact ⟨θ,(height.2 θ ord).mpr count,F,fn,fun x _ y _ xy ξ _ η _ hx hy => dec x y ξ η hx hy (.single xy)⟩
@@ -60,13 +60,13 @@ theoremₛ cl_hc_rank_collapse_l {W T B b}
       | intro t _ ih =>
         intro x xt
         refine .intro x fun y yx => ?_
-        obtain_dep ⟨s,sθ,ys⟩ := rank.1.2.1 (x₀ y) (xa y)
+        chaseₛ [rank.1] at (x₀ y) as ⟨s,sθ,ys⟩
         have tθ := (rank.1.bound_l xt).2
         have st := rank.2 (x₀ y) (xa y) (x₀ x) (xa x) yx s sθ _ tθ ys xt
         exact ih ⟨s.val,drop s sθ⟩ st y ys
     refine ⟨fun x => ?_⟩
-    obtain_dep ⟨t,tθ,xt⟩ := rank.1.2.1 (x₀ x) (xa x)
-    exact access ⟨t.val,drop t tθ⟩ (wf.apply ⟨t.val,drop t tθ⟩) x xt
+    chaseₛ [rank.1] at (x₀ x) as ⟨t,tθ,xt⟩
+    exact fillₛ access .. (wf.apply ⟨t.val,drop t tθ⟩) x xt
   have well : Wf_rel_d D T := by
     intro U sub
     rintro ⟨x,hx⟩
@@ -111,16 +111,16 @@ theoremₛ cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B}
   let ne : ∃ x, M.mem x W := ⟨b,bW⟩
   let L := smdl_structure_l I (R := S) src.1.2.1
   let N := smdl_structure_l I (R := T) ne
-  have kp' := cl_common_models_l Z hw cover src tr yX dX u rel pool model row ne kp
-  obtain_dep ⟨g,s,gg,gY,gs,gc⟩ := cl_common_constant_class_l Z hw cover yX dX ωY pool model.map
+  haveₛ kp' := cl_common_models_l via []
+  obtain_dep ⟨g,s,gg,gY,gs,gc⟩ := fillₛ cl_common_constant_class_l via [ωY, model.map]
   let w : N.Domain := ⟨s,(row s).mpr ⟨g,gg,gY,gs⟩⟩
-  let ρ : Env L 2 := ⟨Fin.cases ⟨ω,ωY⟩ (fun _ => ⟨δ,δY⟩),fun _ => ⟨ω,ωY⟩⟩
-  let η : Env N 2 := ⟨Fin.cases w (fun _ => ⟨b,bW⟩),fun _ => w⟩
-  have kg := model.map.projection.input_mem_of_pairMember kb
+  let ρ := envₛ[L | ω, δ]
+  let η := envₛ[w, ⟨b,bW⟩]
+  chaseₛ [model.map.projection] as kg : M.mem k G
   have kY : Fn0_d δ Y k := (model.map.functions k kg).retarget_l (fun i y e => ((read i y).mp e).2.symm ▸ δY)
   let f : Fin 2 → M.Domain := Fin.cases g (fun _ => k)
   have const i s (sd : M.mem s δ) : Rd_entry_d s (ρ.bound i).val (f i) :=
-    Fin.cases ((gc s ω).mpr ⟨sd,rfl⟩) (fun _ => (read s δ).mpr ⟨sd,rfl⟩) i
+    by revert i; rowₛ
   have move (φ : Formula 1 2) (cl : φ.FreeClosed) :=
     cl_common_constant_truth_l Z hw cover src tr yX dX u rel pool model row ne φ cl ρ η f
       (Fin.cases gg fun _ => kg) (Fin.cases gY fun _ => kY) (Fin.cases gs fun _ => kb) const

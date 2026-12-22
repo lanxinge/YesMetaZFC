@@ -16,27 +16,27 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
+noncomputable defₛ boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
     (count : Nat) → (Fin count → 𝒩.Carrier .set) → Env 𝒩 (project_bound_context count) free
   | 0, _ => env
   | count + 1, values => (boundEnv env count (fun i => values i.succ)).pushBound (values 0)
 
-@[simp] theoremₛ boundEnv_variable {free : SetContext} (env : Env 𝒩 [] free)
-    {count : Nat} (values : Fin count → 𝒩.Carrier .set) (i : Fin count) :
+@[simp] theoremₛ boundEnv_variable .. (env)
+    {count} (values : Fin count → 𝒩.Carrier .set) (i : Fin count) :
     (boundEnv env count values).boundVal (project_bound_variable i) = values i := by
   induction count with
   | zero => exact Fin.elim0 i
   | succ count ih =>
     cases i using Fin.cases with
     | zero => rfl
-    | succ i => exact ih (fun j => values j.succ) i
+    | succ i => balance [ih]
 
 @[simp] theoremₛ boundEnv_free {free : SetContext} (env)
     {count : Nat} (values) {sort : SetSort} (entry : Variable free sort) :
     (boundEnv env count values).freeVal entry = env.freeVal entry := by
   induction count with
   | zero => rfl
-  | succ count ih => exact ih (fun i => values i.succ)
+  | succ count ih => balance [ih]
 
 @[simp] theoremₛ boundEnv_term .. (env) (values) (term : SetOpenTerm free) :
     (term.embedBoundClosed (project_bound_context count)).eval (boundEnv env count values) = term.eval env := by
@@ -76,15 +76,15 @@ theoremₛ quantify_satisfies .. (env)
     (anyOf formulas).satisfies env ↔ ∃ formula ∈ formulas, formula.satisfies env := by
   induction formulas <;> simp [anyOf, Formula.satisfies, *]
 
-noncomputable def exprValue {n : Nat} (𝒩 : Structure.{0,0,0,x} signature) (values : Fin n → 𝒩.Carrier .set) : Expr n → 𝒩.Carrier .set
+noncomputable defₛ exprValue {n} (𝒩 : Structure.{0,0,0,x} signature) (values : Fin n → 𝒩.Carrier .set) : Expr n → 𝒩.Carrier .set
   | .literal number => (finite_numeral_term number : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
   | .var i => values i
   | .succ body => 𝒩.funcInterp .successor (.cons (exprValue 𝒩 values body) .nil)
   | .pair left right => 𝒩.funcInterp .godelPairing (.cons (exprValue 𝒩 values left) (.cons (exprValue 𝒩 values right) .nil))
 
 theoremₛ numeral_eval {bound free} (env) (number : Nat) :
-    (finite_numeral_term number : SetTerm bound free).eval env =
-      (finite_numeral_term number : SetTerm [] []).eval (Env.empty : Env 𝒩 [] []) := by
+    (numₘ(number) : SetTerm bound free).eval env =
+      (numₘ(number) : SetTerm [] []).eval (Env.empty : Env 𝒩 [] []) := by
   induction number with
   | zero => rfl
   | succ number ih => exact congrArg (fun value => 𝒩.funcInterp .successor (.cons value .nil)) ih

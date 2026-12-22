@@ -36,36 +36,35 @@ private theoremₛ ra_r1_gen_range_sub_l (Z : M.Models ZF)
   obtain_dep ⟨γ,L,og,hL⟩ := ja_order_rep_l Z oa hC
   obtain_dep ⟨γ₁,L₁,og₁,hL₁⟩ := ja_order_rep_l Z ob₁ h₁
   obtain_dep ⟨P,_,fin,pr,hx⟩ := gen.name_l Z hw ob₁ h₁ s₁ og₁ hL₁ lim low₁
-    (f₁.inject.1.input_mem_of_pairMember p₁) (f₁.inject.1.input_mem_of_pairMember xx)
+    (by chaseₛ) (f₁.inject.1.input_mem_of_pairMember xx)
   obtain_dep ⟨z,_,zw⟩ := hw.1.1
   have pB := rd_finite_mem_l Z hw cl (low z (ra_limit_omega_l Z hw lim z zw)) fin (fun a ha => low a (pr a ha))
-  obtain_dep ⟨P',p'C,pp⟩ := fn.2.2 P pB
+  chaseₛ [fn] at P as ⟨P',p'C,pp⟩
   have pp₁ := ext₁ P P' pp
   have pp₂ := ext₂ P P' pp
-  let v₁ : {y // M.mem y Y₁} := ⟨u₁,f₁.inject.1.input_mem_of_pairMember p₁⟩
-  let v₂ : {y // M.mem y Y₂} := ⟨u₂,f₂.inject.1.input_mem_of_pairMember p₂⟩
-  let v : {y // M.mem y C} := ⟨p,f₁.inject.1.output_mem_of_pairMember p₁⟩
+  let v₁ : {y // M.mem y Y₁} := ⟨u₁,by chaseₛ⟩
+  let v₂ : {y // M.mem y Y₂} := ⟨u₂,by chaseₛ⟩
+  let v : {y // M.mem y C} := ⟨p,by chaseₛ⟩
   let η₁ : Env (smdl_structure_l I (R := R₁) s₁.1.2.1) 2 :=
-    ⟨Fin.cases ⟨P,f₁.inject.1.input_mem_of_pairMember pp₁⟩ (fun _ => v₁),fun _ => v₁⟩
+    envₛ[⟨P,f₁.inject.1.input_mem_of_pairMember pp₁⟩, v₁]
   let η₂ : Env (smdl_structure_l I (R := R₂) s₂.1.2.1) 2 :=
-    ⟨Fin.cases ⟨P,f₂.inject.1.input_mem_of_pairMember pp₂⟩ (fun _ => v₂),fun _ => v₂⟩
-  let η : Env (smdl_structure_l I (R := R) hc.1.2.1) 2 := ⟨Fin.cases ⟨P',p'C⟩ (fun _ => v),fun _ => v⟩
-  let x₁ : {y // M.mem y Y₁} := ⟨x,f₁.inject.1.input_mem_of_pairMember xx⟩
-  let x₀ : {y // M.mem y C} := ⟨x',f₁.inject.1.output_mem_of_pairMember xx⟩
-  have hs₁ := (pr_nv_point_read_l Z ob₁ h₁ og₁ hL₁ s₁ (η₁.push x₁)).mpr hx
+    envₛ[⟨P,f₂.inject.1.input_mem_of_pairMember pp₂⟩, v₂]
+  let η : Env (smdl_structure_l I (R := R) hc.1.2.1) 2 := envₛ[⟨P',p'C⟩, v]
+  let x₁ : {y // M.mem y Y₁} := ⟨x,by chaseₛ⟩
+  let x₀ : {y // M.mem y C} := ⟨x',by chaseₛ⟩
+  have hs₁ := (fillₛ pr_nv_point_read_l via [η₁.push x₁]).mpr hx
   have sat := f₁.sigma1_forward_l I pr_nv_point_sigma1_l pr_nv_point_closed_l (η₁.push x₁) (η.push x₀)
-    (Fin.cases xx (Fin.cases pp₁ (fun _ => p₁))) hs₁
-  have ex := f₂.source (.existsE pr_nv_point_m) pr_nv_point_closed_l (.existsE pr_nv_point_sigma1_l) η₂ η
-    (Fin.cases pp₂ (fun _ => p₂))
+    (by rowₛ) hs₁
+  have ex := f₂.source (.existsE pr_nv_point_m) pr_nv_point_closed_l (.existsE pr_nv_point_sigma1_l) η₂ η (by rowₛ)
   rw [Formula.satisfies_exists_iff,Formula.satisfies_exists_iff] at ex
-  obtain_dep ⟨y,hy⟩ := ex.mpr ⟨x₀,sat⟩
-  obtain_dep ⟨y',y'C,yy⟩ := f₂.inject.1.2.2 y.val y.property
+  obtainₛ y from ex.mpr ⟨x₀,sat⟩
+  chaseₛ [f₂.inject, y.property] at y.val as ⟨y',y'C,yy⟩
   have sy' := (f₂.source pr_nv_point_m pr_nv_point_closed_l pr_nv_point_sigma1_l (η₂.push y) (η.push ⟨y',y'C⟩)
-    (Fin.cases yy (Fin.cases pp₂ (fun _ => p₂)))).mp hy
-  have hy' := (pr_nv_point_read_l Z oa hC og hL hc (η.push ⟨y',y'C⟩)).mp sy'
-  have hx' := (pr_nv_point_read_l Z oa hC og hL hc (η.push x₀)).mp sat
+    (by rowₛ)).mp hy
+  have hy' := (fillₛ pr_nv_point_read_l via [η.push ⟨y',y'C⟩]).mp sy'
+  have hx' := (fillₛ pr_nv_point_read_l via [η.push x₀]).mp sat
   have eq : y' = x' := hy'.unique_l Z hw (ra_order_coherence_l K og hL).2.1 hx'
-  exact ⟨y.val,eq ▸ yy⟩
+  balance via []
 
 /-- 同一低层嵌入和同一目标参数唯一确定满足生成条件的 Σ₁ 延拓。 -/
 theoremₛ ra_r1_extension_unique_l (Z)
@@ -97,9 +96,9 @@ theoremₛ ra_r1_extension_unique_l (Z)
   have edges x y : Rd_entry_d x y g₁ ↔ Rd_entry_d x y g₂ := (read₁ x y).symm.trans (eqF.symm ▸ read₂ x y)
   have eqA : A₁ = A₂ := Z.1.eq_of_same_members A₁ A₂ fun x => by
     have marks (xY : M.mem x Y₁) : M.mem x A₁ ↔ M.mem x A₂ := by
-      obtain_dep ⟨y,_,xy⟩ := a.inject.1.2.2 x xY
+      chaseₛ [a.inject] at x as ⟨y,_,xy⟩
       exact (a.pred_l k s₁ hc xy).trans (b.pred_l k s₂ hc ((edges x y).mp xy)).symm
-    exact ⟨fun h => (marks (s₁.2.1 x h)).mp h, fun h => (marks (eqY.symm ▸ s₂.2.1 x h)).mpr h⟩
+    balance [s₁.2.1, eqY.symm, s₂.2.1]
   chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

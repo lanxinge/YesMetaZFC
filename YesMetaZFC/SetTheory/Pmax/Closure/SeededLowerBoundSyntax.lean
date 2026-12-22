@@ -162,7 +162,7 @@ theoremₛ cl_limit_step_data_delta_l {d} (ω z ξ E p δ A j q D J a κ : Term 
 theoremₛ cl_limit_step_data_closed_l .. (ω z ξ E p δ A j q D J a κ hω hz) (hξ : ξ.freeSupport = [])
     (hE hp hδ hA hj)
     (hq : q.freeSupport = []) (hD hJ ha hκ) : (cl_limit_step_data_m ω z ξ E p δ A j q D J a κ).FreeClosed :=
-  ⟨rt_tuple0_closed_l _ _ (Fin.cases hD (Fin.cases hJ (Fin.cases ha (fun i => i.elim0)))) hq,
+  ⟨rt_tuple0_closed_l _ _ (by rowₛ) hq,
     cl_upper_height_m_freeClosed _ _ _ hD hω hκ,⟨hξ,hκ⟩,
     cl_limit_archive_table_closed_l _ _ _ _ _ _ _ hD hω hz hκ ha hJ hE,
     cl_limit_seed_closed_l _ _ _ _ _ _ _ _ _ _ hD hω hz hκ ha hJ hp hδ hA hj⟩
@@ -182,8 +182,7 @@ theoremₛ cl_limit_step_data_sat_l (K) .. (ρ ω z ξ E p δ A j q D J a κ) :
       Cl_limit_step_data_d (ω.eval ρ) (z.eval ρ) (ξ.eval ρ) (E.eval ρ) (p.eval ρ) (δ.eval ρ)
         (A.eval ρ) (j.eval ρ) (q.eval ρ) (D.eval ρ) (J.eval ρ) (a.eval ρ) (κ.eval ρ) := by
   have ar : (fun i : Fin 3 => ([D,J,a].get i).eval ρ) =
-      (fun i : Fin 3 => [D.eval ρ,J.eval ρ,a.eval ρ].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+      (fun i : Fin 3 => [D.eval ρ,J.eval ρ,a.eval ρ].get i) := by rowₛ
   have tag := rt_tuple0_sat_l K.1 ρ (fun i : Fin 3 => [D,J,a].get i) q
   rw [ar] at tag
   simp only [cl_limit_step_data_m,Cl_limit_step_data_d,Formula.satisfies_conj_iff,tag,

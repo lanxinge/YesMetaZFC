@@ -19,34 +19,34 @@ attribute [local implicit_reducible] PureFunctionDefinitions.parameterSorts
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-noncomputable def Member (ℳ : Structure.{0, 0, 0, x} ℒ) (coordinate : RelationCoordinate)
+noncomputable defₛ Member (ℳ : Structure.{0, 0, 0, x} ℒ) (coordinate : RelationCoordinate)
     (relation element : Carrier ℳ) : Prop :=
   match coordinate with
   | .domain => ∃ other, PureKuratowski.PairMember ℳ element other relation
   | .range => ∃ other, PureKuratowski.PairMember ℳ other element relation
 
-noncomputable def body (coordinate : RelationCoordinate) : Formula ℒ [] [setSort, setSort] :=
+noncomputable defₛ body (coordinate) : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| match coordinate with
-  | .domain => pairMember (.fvar .here) (.bvar .here) (.fvar (.there .here))
-  | .range => pairMember (.bvar .here) (.fvar .here) (.fvar (.there .here))
+  | .domain => pairMember vₘ[.here] bₘ[.here] vₘ[.there .here]
+  | .range => pairMember bₘ[.here] vₘ[.here] vₘ[.there .here]
 
-noncomputable def coordinateGraph (coordinate : RelationCoordinate) : Formula ℒ [] [setSort, setSort] :=
+noncomputable defₛ coordinateGraph (coordinate) : Formula ℒ [] [setSort, setSort] :=
   PureFunctionDefinitions.comprehension (body coordinate)
 
-theoremₛ coordinate_correct (coordinate : RelationCoordinate) (output relation : Carrier ℳ) :
+theoremₛ coordinate_correct (coordinate) (output relation : Carrier ℳ) :
     (coordinateGraph coordinate).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
       ∀ element, membership ℳ element output ↔ Member ℳ coordinate relation element := by
   rw [coordinateGraph, PureFunctionDefinitions.comprehension_correct]
   cases coordinate <;> simp only [body, Formula.satisfies, pairMember_satisfies] <;> rfl
 
 /-- 同一坐标条件在 Project 语法中的分离模式。 -/
-noncomputable def coordinateSchema (coordinate : RelationCoordinate) : Project.UnarySchema 1 where
+noncomputable defₛ coordinateSchema (coordinate) : Project.UnarySchema 1 where
   code := closedₛ[by
     cases coordinate <;> simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]] .existsE <| match coordinate with
     | .domain => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound 2)
     | .range => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 2)
 theoremₛ schema_correct (hℳ : Theory.Models ℳ theory) (coordinate)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
+    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element) :
     (coordinateSchema coordinate).denote env element ↔
       Member ℳ coordinate (env.bound 0) element := by
   apply (Project.UnarySchema.denote_iff (coordinateSchema coordinate) env element).trans
@@ -67,7 +67,7 @@ theoremₛ code_mem_double_union (relation union doubleUnion pair left right : C
       membership ℳ element doubleUnion := by
     obtain_dep ⟨member, hMember, hElement⟩ := (PureKuratowski.code_union hCode element).mpr h
     exact (hDoubleUnion element).mpr ⟨member, (hUnion member).mpr ⟨pair, hPair, hMember⟩, hElement⟩
-  exact ⟨hCoordinate left (Or.inl rfl), hCoordinate right (Or.inr rfl)⟩
+  balance via []
 
 theoremₛ member_mem_double_union (coordinate : RelationCoordinate) (relation union doubleUnion element : Carrier ℳ)
     (hUnion : ∀ value, membership ℳ value union ↔
@@ -78,10 +78,10 @@ theoremₛ member_mem_double_union (coordinate : RelationCoordinate) (relation u
   cases coordinate with
   | domain =>
     obtain_dep ⟨other, pair, hCode, hPair⟩ := hMember
-    exact (code_mem_double_union relation union doubleUnion pair element other hUnion hDoubleUnion hPair hCode).1
+    exact (fillₛ code_mem_double_union via []).1
   | range =>
     obtain_dep ⟨other, pair, hCode, hPair⟩ := hMember
-    exact (code_mem_double_union relation union doubleUnion pair other element hUnion hDoubleUnion hPair hCode).2
+    exact (fillₛ code_mem_double_union via []).2
 
 /-- 分离得到的坐标集不依赖所选双重并集见证。 -/
 theoremₛ exists_coordinate (hℳ coordinate relation) :
@@ -104,7 +104,7 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | domain : Primitive .domain
   | range : Primitive .range
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph {symbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .domain => coordinateGraph .domain
@@ -122,7 +122,7 @@ theoremₛ range_correct (output relation) :
 
 /-- 原签名的定义域和值域均有任意输入的唯一纯图输出。 -/
 theoremₛ functional (hℳ)
-    {symbol} (primitive : Primitive symbol)
+    .. (primitive)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by

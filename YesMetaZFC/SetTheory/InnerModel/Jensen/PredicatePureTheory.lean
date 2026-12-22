@@ -52,29 +52,29 @@ variable (l : M.Models KP) in
 set_predicate Rth_level_d / rth_level_m (ω c X θ n D ρ) in M using l,l.1 :=
   ⟪∃ F, Rth_history_d(ω,c,X,θ,F) ∧ Rth_at_d(F,n,D,ρ)⟫
 
-theoremₛ Rth_base_d.read_l {l : M.Models KP} (h : Rth_base_d l ω c X θ D) :
+theoremₛ Rth_base_d.read_l {l} (h : Rth_base_d l ω c X θ D) :
     Rth_at_d D a p t ↔ M.mem a θ ∧ M.mem p X ∧ M.mem t X ∧ Ra_mc_d l ω c X a p t := by
   constructor
   · rintro ⟨w,wd,tag⟩
     obtain_dep ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wd
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
-    exact ⟨aa,px,tx,tab⟩
+    balance via []
   · rintro ⟨aa,px,tx,tab⟩
     obtain_dep ⟨w,tag⟩ := pc_triple_exists_l l a p t
     exact ⟨w,(h w).mpr ⟨a,aa,p,px,t,tx,tag,tab⟩,tag⟩
 
-theoremₛ Rth_next_d.read_l {l : M.Models KP} (h : Rth_next_d l ω c X θ D ρ G) :
+theoremₛ Rth_next_d.read_l {l} (h : Rth_next_d l ω c X θ D ρ G) :
     Rth_at_d G a p t ↔ M.mem a θ ∧ M.mem p X ∧ M.mem t X ∧ Rth_positive_d l ω c X D ρ a p t := by
   constructor
   · rintro ⟨w,wg,tag⟩
     obtain_dep ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wg
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
-    exact ⟨aa,px,tx,tab⟩
+    balance via []
   · rintro ⟨aa,px,tx,tab⟩
     obtain_dep ⟨w,tag⟩ := pc_triple_exists_l l a p t
     exact ⟨w,(h w).mpr ⟨a,aa,p,px,t,tx,tag,tab⟩,tag⟩
 
-theoremₛ Rth_positive_d.unique_l {l : M.Models KP}
+theoremₛ Rth_positive_d.unique_l {l}
     (h : Rth_positive_d l ω c X D ρ a p t) (g : Rth_positive_d l ω c X D ρ a p s) : t = s :=
   l.1.eq_of_same_members t s fun x => (h x).trans (g x).symm
 
@@ -95,13 +95,13 @@ theoremₛ rth_project_l (ot : M.IsOrdinal θ) (X D : M.Domain) :
   · exact ⟨θ,.inl rfl,fun a at' => Classical.byContradiction fun no =>
       hit ⟨a,(read a).mpr ⟨at',no⟩⟩⟩
 
-theoremₛ Rth_project_d.sub_l (h : Rth_project_d θ X D ρ) (ot : M.IsOrdinal θ) : M.MemberSubset ρ θ :=
+theoremₛ Rth_project_d.sub_l (h : Rth_project_d θ X D ρ) (ot) : M.MemberSubset ρ θ :=
   h.1.elim (fun e => e ▸ fun _ h => h) (fun h => ot.transitive _ h.1)
 
-theoremₛ Rth_project_d.ordinal_l (h : Rth_project_d θ X D ρ) (ot : M.IsOrdinal θ) : M.IsOrdinal ρ :=
+theoremₛ Rth_project_d.ordinal_l (h ot) : M.IsOrdinal ρ :=
   h.1.elim (fun e => e.symm ▸ ot) (fun h => ot.mem h.1)
 
-theoremₛ Rth_project_d.unique_l (l : M.Models KP) (ot : M.IsOrdinal θ)
+theoremₛ Rth_project_d.unique_l (l : M.Models KP) (ot)
     (h : Rth_project_d θ X D ρ) (g : Rth_project_d θ X D σ) : ρ = σ := by
   rcases KP.ordinal_trichotomy_l l (h.ordinal_l ot) (g.ordinal_l ot) with eq | lt | gt
   · exact eq
@@ -117,13 +117,13 @@ theoremₛ rth_base_l (ω c X θ : M.Domain) : ∃ D, Rth_base_d k ω c X θ D :
     ∃ a ∈ θ, ∃ p ∈ X, ∃ t ∈ X, rd_triple0_sat_l(w,a,p,t) ∧ Ra_mc_d(ω,c,X,a,p,t)⟫ with read
   refine ⟨D,fun w => (read w).trans (and_iff_right_of_imp ?_)⟩
   rintro ⟨a,aa,p,px,t,tx,⟨x,pt,ax⟩,_⟩
-  exact (hU w).mpr ⟨a,aa,x,(hB x).mpr ⟨p,px,t,tx,pt⟩,ax⟩
+  balance via []
 
 theoremₛ rth_next_l (ω c X θ D ρ : M.Domain) : ∃ G, Rth_next_d k ω c X θ D ρ G := by
   letₛ G := ⟪w ∈ (θ ×ₖ (X ×ₖ X as B) as U) |
     ∃ a ∈ θ, ∃ p ∈ X, ∃ t ∈ X, rd_triple0_sat_l(w,a,p,t) ∧ Rth_positive_d(ω,c,X,D,ρ,a,p,t)⟫ with read
   refine ⟨G,fun w => (read w).trans (and_iff_right_of_imp ?_)⟩
   rintro ⟨a,aa,p,px,t,tx,⟨x,pt,ax⟩,_⟩
-  exact (hU w).mpr ⟨a,aa,x,(hB x).mpr ⟨p,px,t,tx,pt⟩,ax⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

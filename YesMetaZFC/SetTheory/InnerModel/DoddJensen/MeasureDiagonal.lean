@@ -29,10 +29,10 @@ theoremₛ Dj_stage_d.sample_succ_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   have wf := rp_wf_of_countable_inter_l C hw wr ((rp_model0_iff_l k).mp raw.2.2.2) (by
     intro P fn
     obtain_dep ⟨H, τ, e, hk, _, wt, fe, _, meet⟩ := sample P fn
-    obtain_dep ⟨a, ah, _⟩ := fe.2.2 ω wt
+    chaseₛ [fe] at ω as ⟨a, ah, _⟩
     exact ⟨a, hk a ah, fun i A ia => meet i A ia a ah⟩)
   obtain_dep ⟨d, Y, W, j, next, _⟩ := dj_succ_of_wf_l Z st raw wf
-  exact ⟨d, Y, W, j, next⟩
+  balance via []
 
 private set_predicate Dj_diag_d / dj_diag_m (n B E a) in M :=
   ⟪∀ s ∈ B, Fn0_d(n,a,s) → ∃ t ∈ E, Ra_fs_append_d(n,s,t,a)⟫
@@ -64,32 +64,30 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have nn := fix n nk
   have fixed s (fs : Fn0_d n κ s) : Rd_entry_d s s f := by
-    obtain_dep ⟨t, _, st'⟩ := fn.2.2 s (st.tuple_mem_l Z hw hn fs)
+    chaseₛ [fn, (st.tuple_mem_l Z hw hn fs)] at s as ⟨t, _, st'⟩
     have ft : Fn0_d n b t := by transferₛ from fs via p
     suffices s = t from this.symm ▸ st'
     apply fs.ext_l Z.1 ft
     intro i hi
-    obtain_dep ⟨x, xk, ix⟩ := fs.2.1 i hi
+    chaseₛ [fs] at i as ⟨x, xk, ix⟩
     exact ⟨x, ix, (p.entry_l k sx sy tx ty (fix i (st.ordinal.transitive n nk i hi)) (fix x xk) st').mp ix⟩
-  obtain_dep ⟨B', _, bb⟩ := fn.2.2 B bx
-  obtain_dep ⟨E', _, ee⟩ := fn.2.2 E ex
+  chaseₛ [fn] at B as ⟨B', _, bb⟩
+  chaseₛ [fn] at E as ⟨E', _, ee⟩
   have large : Dj_diag_d n B' E' κ := by
     intro s sb fs
     have ss := fixed s fs
     obtain_dep ⟨A, ax, ak, au, row⟩ := rows s ((p.mem_l k sx sy ss bb).mpr sb)
-    obtain_dep ⟨A', _, aa⟩ := fn.2.2 A ax
+    chaseₛ [fn] at A as ⟨A', _, aa⟩
     have row' : Ra_last_row_d b A' E' n s := by transferₛ from row via p
     exact (row' κ kb).mp ((next.seed_l Z st aa ak).mp au)
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ dj_diag_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (a n B E) ⟪⌜dj_diag_m⌝ₚ(n, B, E, a)⟫
     delta0 := deltaₛ dj_diag_delta_l .. }
-  let η (u v : M.Domain) : Env M 3 := ⟨Fin.cases n (Fin.cases u (fun _ => v)), fun _ => n⟩
+  let η (u v : M.Domain) := envₛ[n, u, v]
   have read u v i : φ.toUnarySchema.denote (η u v) i ↔ Dj_diag_d n u v i := readₛ dj_diag_sat_l Z.1 ..
-  obtain_dep ⟨D, dx, sep⟩ := ja_separation_l Z oa lx st.index φ (η B E)
-    (Fin.cases (tx κ st.index n nk) (Fin.cases bx (fun _ => ex)))
-  obtain_dep ⟨D', _, dd⟩ := fn.2.2 D dx
-  have image := (delta_separates_l I (p.base_l I k sx sy tx ty) φ (η B E) (η B' E')
-    (Fin.cases nn (Fin.cases bb (fun _ => ee))) dd mv).mp sep
+  obtain_dep ⟨D, dx, sep⟩ := ja_separation_l Z oa lx st.index φ (η B E) (by rowₛ)
+  chaseₛ [fn] at D as ⟨D', _, dd⟩
+  have image := (delta_separates_l I (p.base_l I k sx sy tx ty) φ (η B E) (η B' E') (by rowₛ) dd mv).mp sep
   have dk : M.MemberSubset D κ := fun x hx => ((sep x).mp hx).1
   exact ⟨D, (next.seed_l Z st dd dk).mpr ((image κ).mpr ⟨kb, (read B' E' κ).mpr large⟩),
     fun i hi => (read B E i).mp ((sep i).mp hi).2⟩

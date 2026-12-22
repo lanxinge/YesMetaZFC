@@ -17,7 +17,7 @@ set_predicate Ec_closed_d / ec_closed_m (τ X) in M using Z.1 :=
 theoremₛ ec_closed_rank_l {η τ W} (reg : M.IsRegularCardinal I η)
     (τbound : M.mem τ η) (rank : V_d I η W) : Ec_closed_d τ W := by
   obtainₛ i, id := ⟪idₛ(τ)⟫ using I
-  have τW := ZF.v_ordinal_mem_l I Z rank τbound
+  haveₛ τW := ZF.v_ordinal_mem_l via []
   intro f hf
   obtain_dep ⟨_,_,_,own⟩ := ZF.v_small_function_l Z reg τbound ⟨i,id.1⟩ τW rank
     (fn0_function_l (ZF.modelsKP Z) hf)
@@ -40,8 +40,8 @@ theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
   have ht := owner.transitive
   have τY := ht L LY τ τL
   let ρ : Env M 3 := ⟨fun i => [A,J,ω].get i,fun _ => A⟩
-  let φ : BinarySchema 3 := {code := closedₛ Formula.existsMem (.bound 3) (.conj
-    (rd_entry0_m (.bound 2) .newest (.bound 3)) (ec_tuple_bound_m (.bound 5) .newest (.bound 1)))}
+  let φ : BinarySchema 3 := {code := closedₛ set! (β x R u ω) ⟪∃ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, w, R) ∧
+    ⌜ec_tuple_bound_m⌝ₚ(ω, w, β)⟫}
   have read i β : φ.denote ρ i β ↔ ∃ a, M.mem a J ∧ Rd_entry_d i a A ∧ Ec_tuple_bound_d ω a β := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,ec_tuple_bound_sat_l Z.1]
@@ -50,9 +50,9 @@ theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (ec_tuple_bound_delta_l ..))) ρ
-    (Fin.cases aY (Fin.cases jY (Fin.cases owner.omega_mem (fun i => Fin.elim0 i)))) τY LY (by
+    (by rowₛ [owner.omega_mem]) τY LY (by
       intro i hi
-      obtain_dep ⟨a,aj,ia⟩ := fa.2.1 i hi
+      chaseₛ [fa] at i as ⟨a,aj,ia⟩
       obtain_dep ⟨n,nw,ar⟩ := finite a aj
       obtain_dep ⟨β,hβ,bound⟩ := regular n (hL.1.transitive ω wL n nw) a (ht J jY a aj) ar
       refine ⟨β,hβ,(read i β).mpr ⟨a,aj,ia,?_⟩⟩
@@ -67,7 +67,7 @@ theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
   have dV := rank.relations_mem_l ht hV hL wV gV dY (by
     intro a ad p hp
     obtain_dep ⟨i,ia⟩ := (ds a).mp ad
-    obtain_dep ⟨β,_,iβ⟩ := ff.2.1 i (fa.bound_l ia).1
+    chaseₛ [ff] at i as ⟨β,_,iβ⟩
     obtain_dep ⟨b,_,ib,bt⟩ := (read i β).mp (fs i β iβ)
     have eq := (fn0_function_l (ZF.modelsKP Z) fa).1.2 i b a ib ia
     subst b
@@ -109,7 +109,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
     obtain_dep ⟨_,_,_,_,_,_,fn,_,_⟩ := (read i f).mp (selected i f h)
     exact fn.mem_l I)
   have gX := closed G fG
-  obtain_dep ⟨G',gN,gg⟩ := map.1.1.2.2 G gX
+  chaseₛ [map.1] at G as ⟨G',gN,gg⟩
   let v₀ : Fin 10 → Term 10 := Term.bound
   let ψ : BinarySchema 8 := {
     code := closedₛ[by simp -implicitDefEqProofs [v₀, Definitional.Formula.FreeClosed]] set[10] ⟪∃ x f D F,
@@ -131,9 +131,9 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
   have value {i x : M.Domain} (ix : Rd_entry_d i x s) :
       ∃ a F D, Rd_entry_d i a A ∧ Rd_entry_d i F G' ∧ Rf_fun_d I N S D F ∧ Rf_val_d I N S a x F := by
     have hi := (fs.bound_l ix).1
-    obtain_dep ⟨a,_,ia⟩ := fA.2.2 i hi
+    chaseₛ [fA] at i as ⟨a,_,ia⟩
     obtain_dep ⟨y,f,D,F,iy,if',ff,fF,val⟩ := (row i a).mp (rows i a ia)
-    obtain_dep ⟨D',_,dD⟩ := map.1.1.2.2 D (ff.elim fun h _ => h)
+    chaseₛ [map.1, (ff.elim fun h _ => h)] at D as ⟨D',_,dD⟩
     have eq := (fn0_function_l (ZF.modelsKP Z) fs).1.2 i y x iy ix
     exact_pack ⟨a,F,D',ia,(map.entry_l Z hw hx hn mx mn (fix i hi) fF gg).mp if',
       ff.map_l I Z hw mx.1 mn.1 map dD fF,eq ▸ val⟩
@@ -141,7 +141,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
   let t : L.Domain := ⟨τ,τN⟩
   let a₀ : L.Domain := ⟨A,aN⟩
   let g₀ : L.Domain := ⟨G',gN⟩
-  let η : Env L 2 := ⟨Fin.cases a₀ (fun _ => g₀),fun _ => t⟩
+  let η := envₛ[a₀, g₀]
   let v₁ : Fin 4 → Term 4 := Term.bound
   let χ : BinarySchema 2 := {
     code := closedₛ[by simp -implicitDefEqProofs [v₁, Definitional.Formula.FreeClosed]] set[4] ⟪∃ a f,
@@ -163,7 +163,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
     exact ⟨⟨x,hx⟩,(sat i ⟨x,hx⟩).mpr ⟨ac,fc,
       (entry i ac a₀).mpr ia,(entry i fc g₀).mpr iF,
       (rf_val_native_l I mn.1.2.1 en ac ⟨x,hx⟩ fc).mp ax⟩⟩)
-  let ζ : Env L 3 := ⟨Fin.cases T (Fin.cases B (fun _ => t)),fun _ => t⟩
+  let ζ := envₛ[T, B, t]
   have ft : Fn0_d τ B.val T.val := by
     have cert := (smem_delta_image_l I mn hn (fn0_delta_l (.bound 2) (.bound 1) (.bound 0)) ζ).mp
       ((fn0_sat_l en ζ (.bound 2) (.bound 1) (.bound 0)).mpr fn)
@@ -174,7 +174,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
   have uniqueness {i F F' : M.Domain} (u : Rd_entry_d i F G') (v : Rd_entry_d i F' G') :
       F = F' := by
     -- 函数列的内部值域由源内替换给出；初等性保持其函数图。
-    obtain_dep ⟨D,hD,ff⟩ := sc_range_source_l Z hw hx mx theory gX
+    obtain_dep ⟨D,hD,ff⟩ := fillₛ sc_range_source_l via []
     have fg : Fn0_d τ D G := fG.retarget_l fun {i x} ix => (ff x).mpr ⟨i,ix⟩
     obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D hD
     exact (fn0_function_l (ZF.modelsKP Z) ((map.function_l Z hw hx hn mx mn τj dd gg).mp fg)).1.2 i F F' u v
@@ -215,19 +215,19 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l Z owner.omega (owner.read_source_l Z) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l Z (owner.read_source_l Z) owner.code).transfer_l Z reverse
-  have ord := loc.ordinals_l (ZF.modelsKP Z) owner.transitive owner.code
+  haveₛ ord := loc.ordinals_l .. owner.transitive owner.code
   have ⟨_,_,hLY,_,pre⟩ := (it_local_mem_l I owner.code).mp loc
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have κL := pre.1.2.2.2.2.1
   have wL := hL.1.transitive κ κL ω pre.1.2.2.1
   have τL := hL.1.transitive κ κL τ τκ
-  have fixed := (ep_seed_collapse_l Z source ord.1.transitive hL.1.transitive family coherent
-    (loc.atoms_l Z (owner.read_source_l Z) owner.code)
-    ((loc.normal_l Z (owner.read_source_l Z) owner.code).transfer_l Z owner source agree.subset_l)
-    system limit wc (fn0_of_function_l (ZF.modelsKP Z) bij.1.1)).2
+  have fixed := (fillₛ ep_seed_collapse_l via [ord.1.transitive, hL.1.transitive,
+    loc.atoms_l Z (owner.read_source_l Z) owner.code,
+    (loc.normal_l Z (owner.read_source_l Z) owner.code).transfer_l Z owner source agree.subset_l,
+    fn0_of_function_l (ZF.modelsKP Z) bij.1.1]).2
   have hLN := ep_support_mem_l CM source family coherent system limit model hN hn he fixed ord.1 hL.1
   have hw := hj.omega_l I Z source.omega source.transitive hN hm hn source.omega_mem
-  obtain_dep ⟨_,base⟩ := source.successor_l Z hm hn hN hj (hj.1.1.output_mem_of_pairMember hw)
+  obtain_dep ⟨_,base⟩ := source.successor_l Z hm hn hN hj (by chaseₛ)
     (fun _ h => h) ((hj.small_l I Z source.omega hm.1 hn.1 hw).mp
       (source.cardinal_small.mono_mem_l I hm source.omega_mem source.below))
   obtain_dep ⟨_,target⟩ := base.rebase_l hLN (hL.1.transitive ω wL)
@@ -237,10 +237,10 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
   obtain_dep ⟨U,hU,rank,level,_,_,_⟩ := loc.rank_agree_l CM source owner target agree branches op oc
     ((sc_hierarchy_iff_l Z source.omega source.transitive hN hm hn hj).mp hierarchy)
     ((sc_power_iff_l Z source.omega source.transitive hN hm hn hj).mp power) sizes hL next strength
-  obtain_dep ⟨k,_,κk⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨k,_,κk⟩
   have crit := u₀.critical_l Z source family owner agree loc κL hm hn κk
   have τj := crit.fixed τ τκ
-  have τN := hj.1.1.output_mem_of_pairMember τj
+  chaseₛ as τN : M.mem τ N
   have uniform := target.collection.uniform_l I
     (sc_ordinal_small_l Z source.omega hN hn target.theory τN (ord.1.mem τκ))
   have hJ := ep_indices_mem_l Z owner hLY system.indices
@@ -248,8 +248,8 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
     closed τN τj (fun a ha => crit.fixed a (ord.1.transitive τ τκ a ha)) uniform ?_ ?_
   · intro x hx
     obtain_dep ⟨E,hE,Ex⟩ := bij.2 x hx
-    obtain_dep ⟨n,a,D,f,nw,aJ,_,space,hf,ff,repr⟩ := ep_repr_surjective_l Z family system limit hE
-    obtain_dep ⟨f',hf',image⟩ := hj.1.1.2.2 f hf
+    obtain_dep ⟨n,a,D,f,nw,aJ,_,space,hf,ff,repr⟩ := fillₛ ep_repr_surjective_l via []
+    chaseₛ [hj.1] at f as ⟨f',hf',image⟩
     have ax := ep_value_apply_l CM source family coherent system limit model hN hn he fixed constants comp
       image ⟨E,repr,Ex⟩
     exact_pack ⟨a,D,f,f',aJ,(rf_fun_mem_l I Z.1 source.transitive hm (source.space_mem_l Z nw space)).mpr
@@ -268,7 +268,7 @@ theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
     (size : M.CardinalLessOrEqual I A τ) (sub : M.MemberSubset A X) : M.mem A X := by
   classical
   by_cases nonempty : ∃ a, M.mem a A
-  · obtain_dep ⟨a,ha⟩ := nonempty
+  · obtainₛ a from nonempty
     obtain_dep ⟨e,inj⟩ := size
     obtain_dep ⟨f,fn,read⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) ha
     have fX := closed f ((fn0_of_function_l (ZF.modelsKP Z) fn).mono_target_l sub)
@@ -278,7 +278,7 @@ theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
     · intro hx
       balance [fn.output_mem_of_pairMember] via [(bs x).mp hx]
     · intro hx
-      obtain_dep ⟨i,_,xi⟩ := inj.1.2.2 x hx
+      chaseₛ [inj] at x as ⟨i,_,xi⟩
       exact (bs x).mpr ⟨i,read x i xi⟩
   · obtain_dep ⟨o,empty,ow⟩ := hw.1.1
     have eq := Z.1.eq_of_same_members o A
@@ -292,17 +292,17 @@ theoremₛ Ec_closed_d.small_graph_l (CM) {ω τ c X R A B F}
     (size) (f : Fn0_d A B F) (keys : M.MemberSubset A X)
     (values : ∀ a b, Rd_entry_d a b F → M.mem b X) : M.mem F X := by
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-  let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (kpair0_m (.bound 1) (.bound 2) .newest) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (p x z) ⟪∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫ }
   have sat a p : φ.denote ρ a p ↔ ∃ b, M.mem b B ∧ KPair_d M p a b := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
     rfl
   obtain_dep ⟨g,fg,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := F) (by
     intro a ha
     obtain_dep ⟨b,hb,p,hp,pF⟩ := f.2.1 a ha
-    exact ⟨p,pF,(sat a p).mpr ⟨b,hb,hp⟩⟩)
+    balance via [])
   have onto p (hp : M.mem p F) : ∃ a, M.mem a A ∧ M.PairMember I a p g := by
     obtain_dep ⟨a,ha,b,hb,pab⟩ := f.1 p hp
-    obtain_dep ⟨q,qF,aq⟩ := fg.2.2 a ha
+    chaseₛ [fg] at a as ⟨q,qF,aq⟩
     obtain_dep ⟨c,_,qac⟩ := (sat a q).mp (read a q aq)
     have cb := (fn0_function_l (ZF.modelsKP Z) f).1.2 a c b ⟨q,qac,qF⟩ ⟨p,pab,hp⟩
     subst c

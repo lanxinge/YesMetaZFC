@@ -50,11 +50,11 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
       Td_seed_section_d Z μ.Y J s l Y C K γ T := by
   let kp := ZF.modelsKP Z
   obtainₛ C, pc := ⟪𝒫(P)⟫
-  have wW := ZF.v_ordinal_mem_l I Z rank wη
-  have pW := v_power_mem_l I rank lim wW power
-  have cW := v_power_mem_l I rank lim pW pc
+  haveₛ wW := ZF.v_ordinal_mem_l via []
+  haveₛ pW := v_power_mem_l via []
+  haveₛ cW := v_power_mem_l via [pW]
   have ol := (hw.isOrdinal kp).mem lw
-  have lW := ZF.v_ordinal_mem_l I Z rank (lim.1.transitive ω wη l lw)
+  haveₛ lW := ZF.v_ordinal_mem_l via [lim.1.transitive ω wη l lw]
   obtainₛ (point) K, fn, rows := ⟪n ∈ l ↦ B ∈ C | Td_seed_domain_d(⌜μ.Y⌝ₛ, J, s, n, B)⟫ using I
   case value =>
     intro n hn
@@ -65,13 +65,13 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
     have fr := rs.isSetFunctionFromTo fs kl
     have sub := (ds_restrict_iff_l I fr fs.1).mp rs
     have rt := mark.tree.2 s sT r ((mark.words r).mpr ⟨k,kw,fr⟩) sub
-    obtain_dep ⟨u,_,ru⟩ := seeds.function.2.2 r ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)
+    chaseₛ [seeds.function, ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)] at r as ⟨u,_,ru⟩
     obtain_dep ⟨_, _, B, f, _, _, pair, fiber⟩ := seeds.read r u ru
     refine ⟨B, ?_, ⟨k,r,u,f,ns,fn0_of_function_l kp fr,sub,ru,pair⟩, ?_⟩
     · have eq := (kpair_injective_l M pair pair).1
       exact (pc B).mpr (fun x hx => by
         obtain_dep ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
-        exact code.1.output_mem_of_pairMember hx')
+        chaseₛ)
     · intro B' hb'
       obtain_dep ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := hb'
       obtain rfl := ns.eq Z.1 ns'
@@ -79,7 +79,7 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
         ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
       chaseₛ [seeds]
   obtainₛ X, px := ⟪l × C⟫ using I
-  have xW := ZF.v_product_mem_l I Z rank lim lW cW px
+  haveₛ xW := ZF.v_product_mem_l via [px]
   have kW := v_subset_mem_l I rank xW (fun x hx => by
     obtain_dep ⟨n,B,nb⟩ := fn.1.1 x hx
     exact (px x).mpr ⟨n,fn.input_mem_of_pairMember ⟨x,nb,hx⟩,B,fn.output_mem_of_pairMember ⟨x,nb,hx⟩,nb⟩)
@@ -99,8 +99,7 @@ theoremₛ Td_seed_section_d.image_l
     (ll : Rd_entry_d l l' g) (uu : Rd_entry_d U U' g) (cc : Rd_entry_d C C' g)
     (kk : Rd_entry_d K K' g) (gg : Rd_entry_d γ γ' g) (tt : Rd_entry_d T T' g) :
     ∀ a, M.mem a W₁ → (M.mem a T' ↔ Td_seed_test_d l' U' C' K' γ' a) := by
-  let φ : Formula 1 7 := .iff (.mem .newest (.bound 1))
-    (td_seed_test_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
+  let φ := set! (a y γ K C U l) ⟪a ∈ y ↔ ⌜td_seed_test_m⌝ₚ(l, U, C, K, γ, a)⟫
   let ρ : Env M 6 := ⟨fun i => [T,γ,K,C,U,l].get i,fun _ => l⟩
   let ξ : Env M 6 := ⟨fun i => [T',γ',K',C',U',l'].get i,fun _ => l'⟩
   have sat a : Formula.satisfies (ρ.push a) φ ↔ (M.mem a T ↔ Td_seed_test_d l U C K γ a) := by
@@ -112,7 +111,7 @@ theoremₛ Td_seed_section_d.image_l
   have cl : φ.FreeClosed :=
     ⟨⟨rfl,rfl⟩,by balance [td_seed_test_m_freeClosed, Eq.refl]⟩
   have same := map.forall_delta_l Z hw h₀ h₁ m₀ m₁ φ cl (.iff (.mem ..) (td_seed_test_delta_l ..))
-    ρ ξ (Fin.cases tt (Fin.cases gg (Fin.cases kk (Fin.cases cc (Fin.cases uu (Fin.cases ll (fun i => Fin.elim0 i)))))))
+    ρ ξ (by rowₛ)
   exact fun a ha => (sat' a).mp (same.mp (fun b _ => (sat b).mpr (sec.members b)) a ha)
 
 /-- 有限定义域表由真实实数族组成，其长度、下标与每个值均沿根嵌入固定。 -/
@@ -125,17 +124,17 @@ theoremₛ Td_seed_section_d.domains_fixed_l
     (pc : M.IsPowerSetOf C P) (power) (size : M.CardinalLessOrEqual I P τ) :
     Rd_entry_d K K g ∧ M.IsSetFunctionFromTo I K l C' := by
   have nat := map.natural_l Z source.omega source.transitive tr src dst source.omega_mem
-  obtain_dep ⟨K',_,kk⟩ := map.1.1.2.2 K kW
+  chaseₛ [map.1] at K as ⟨K',_,kk⟩
   have old := fn0_of_function_l (ZF.modelsKP Z) sec.domains
   have new := (map.function_l Z source.omega source.transitive tr src dst (nat l lw) cc kk).mp old
   have eq := old.ext_l Z.1 new fun n hn => by
-    obtain_dep ⟨B,bC,nB⟩ := sec.domains.2.2 n hn
+    chaseₛ [sec.domains] at n as ⟨B,bC,nB⟩
     have bW := (rd_entry_transitive_l source.transitive kW nB).2
     have fix := ec_real_family_fixed_l Z source closed src dst tr map power size bW
       (fun r hr => (power r).mp ((pc B).mp bC r hr))
     exact ⟨B,nB,(map.entry_l Z source.omega source.transitive tr src dst
       (nat n (source.omega.transitive (ZF.modelsKP Z) l lw n hn)) fix kk).mp nB⟩
-  exact ⟨eq.symm ▸ kk,fn0_function_l (ZF.modelsKP Z) (eq.symm ▸ new)⟩
+  chaseₛ
 
 /-- 实际种子列属于地面下降纤维沿同一根嵌入的像。 -/
 theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
@@ -172,33 +171,33 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   obtain_dep ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
   obtain_dep ⟨_, _, jz, _, _, S₁, _, _, _, _, _, m₁, _, model₁, _, _, _, _⟩ := hist.row_l Z last
   have tr₁ := model₁.source.transitive
-  have map := d.elementary o j g z W S₀ z₁ W₁ S₁ hg oz jz mW.1 m₁.1
-  obtain_dep ⟨β,_,γβ⟩ := map.1.1.2.2 γ γW
-  obtain_dep ⟨P',_,PP'⟩ := map.1.1.2.2 P₁ pW
-  obtain_dep ⟨R',_,RR'⟩ := map.1.1.2.2 R rW
+  haveₛ map := d.elementary via [mW.1, m₁.1]
+  chaseₛ [map.1] at γ as ⟨β,_,γβ⟩
+  chaseₛ [map.1] at P₁ as ⟨P',_,PP'⟩
+  chaseₛ [map.1] at R as ⟨R',_,RR'⟩
   obtain_dep ⟨r,ri⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨r,ri.1⟩
   obtain_dep ⟨KK,fc⟩ := sec.domains_fixed_l Z model.source closed₀ mW m₁ tr₁ map lw kW PP' p₁ power size
-  have ll := map.natural_l Z hw model.source.transitive tr₁ mW m₁ model.source.omega_mem l lw
+  haveₛ ll := map.natural_l via [model.source.transitive, model.source.omega_mem]
   refine ⟨R',RR',(sec.image_l Z hw model.source.transitive tr₁ mW m₁ map ll YY₁ PP' KK γβ RR' a aW).mpr ?_⟩
   have norm {n y : M.Domain} (hn : M.mem n l) (ny : Rd_entry_d n y a) :
       ∃ A₀, Rd_entry_d n A₀ K ∧ Fn0_d A₀ β y := by
     have coord := ((seq.coordinate n y).mp ny).2
     obtain_dep ⟨k,r,w,A₀,b,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,rh,rw,pair,fiber,nu,ui,ig,by₀,
       here,iz,hj₀,γβ₀,b₀V,a₀V,f₀V,fn⟩ :=
-      coord.capture_l Z CM (nw hn) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
+      (fillₛ coord.capture_l via [nw hn])
     have nA := (sec.domain n A₀).mpr ⟨hn,k,r,w,b,ns,fr,front hn ns fr rh,rw,pair⟩
     obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
     have tr := model₀.source.transitive
-    have step := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
+    haveₛ step := d.elementary via [m₀.1, m₁.1]
     have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
-    have closed := (hist.continuum_l Z CM tree empty root closed₀ power card i X₀ A₂ π₀ z₀ V₀ α₀ iw here).1
+    have closed := (fillₛ hist.continuum_l via []).1
     have keys x (hx : M.mem x A₀) : M.MemberSubset x ω := by
       obtain_dep ⟨h,_,_,he⟩ := (fiber.1 x).mp hx
-      exact (power x).mp (code.1.output_mem_of_pairMember he)
-    have AA := ec_real_family_fixed_l Z model₀.source closed m₀ m₁ tr₁ step power size a₀V keys
-    obtain_dep ⟨β₁,_,β₀β₁⟩ := step.1.1.2.2 β₀ b₀V
-    have eβ := map.1.1.1.2 γ β₁ β (d.comp o i j j₀ g₀ g hj₀ ig hg γ β₀ β₁ γβ₀ β₀β₁) γβ
+      exact (power x).mp (by chaseₛ)
+    haveₛ AA := ec_real_family_fixed_l via [model₀.source]
+    chaseₛ [step.1] at β₀ as ⟨β₁,_,β₀β₁⟩
+    have eβ := map.1.1.1.2 γ β₁ β (fillₛ d.comp .. hj₀ ig hg γ β₀ β₁ γβ₀ β₀β₁) γβ
     exact ⟨A₀,nA,(step.function_l Z hw tr tr₁ m₀ m₁ AA (eβ ▸ β₀β₁) by₀).mp fn⟩
   refine ⟨seq.function,?_,?_⟩
   · chaseₛ
@@ -207,13 +206,13 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   have co₁ := ((seq.coordinate m y).mp my).2
   obtain_dep ⟨k₀,s₀,w₀,D₀,f₀,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,s₀h,s₀w,wp,F₀,nu,ui,ig,fx,
     here,iz,_,_,b₀V,d₀V,f₀V,fn₀⟩ :=
-    co₀.capture_l Z CM (nw hn) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
+    (fillₛ co₀.capture_l via [nw hn])
   obtain_dep ⟨k₁,s₁,w₁,D₁,f₁,v,p₁',k,g₁,X₂,A₃,π₂,z₂,V₂,α₂,j₁,β₂,ms,ft,s₁h,s₁w,wq,F₁,mv,vk,kg,fy,
     there,kz,_,_,b₂V,d₁V,f₁V,fn₁⟩ :=
-    co₁.capture_l Z CM (nw hm) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
-  have s₁s := front hm ms ft s₁h
+    (fillₛ co₁.capture_l via [nw hm])
+  haveₛ s₁s := front via [ms]
   have mD := (sec.domain m D₁).mpr ⟨hm,k₁,s₁,w₁,f₁,ms,ft,s₁s,s₁w,wq⟩
-  have rD : M.mem r D₁ := by chaseₛ
+  chaseₛ as rD : M.mem r D₁
   have nk : M.mem n k₁ := (ms n).mpr (.inl nm)
   have sub : M.MemberSubset s₀ s₁ := by
     have ksub : M.MemberSubset k₀ k₁ := fun q hq => ((ns q).mp hq).elim
@@ -225,28 +224,28 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     exact ds_prefix_mono_l I fs₀ fs₁.1
       ((ds_restrict_iff_l I fs₀ fh).mpr s₀h) ((ds_restrict_iff_l I fs₁ fh).mpr s₁h) ksub
   have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
-  obtain_dep ⟨lt,ik⟩ := cut.edges n m u v p₀ p₁' i k nm (push s₀h nu) (push s₁h mv) ui vk
+  obtain_dep ⟨lt,ik⟩ := fillₛ cut.edges via [push s₀h nu, push s₁h mv]
   obtain ⟨g₂,ikg⟩ := d.map_l Z ik
   obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
   obtain_dep ⟨_, _, _, _, _, R₂, _, _, _, _, _, m₂, _, model₂, _, _, _, _⟩ := hist.row_l Z there
   have tr₂ := model₂.source.transitive
-  have step := d.elementary i k g₂ z₀ V₀ R₀ z₂ V₂ R₂ ikg iz kz m₀.1 m₂.1
-  have closed := (hist.continuum_l Z CM tree empty root closed₀ power card i X₀ A₂ π₀ z₀ V₀ α₀ iw here).1
+  haveₛ step := d.elementary via [m₀.1, m₂.1]
+  have closed := (fillₛ hist.continuum_l via []).1
   obtain_dep ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := fillₛ F₀.transport_l via [model₀.source]
-  have step₁ := d.elementary k j g₁ z₂ V₂ R₂ z₁ W₁ S₁ kg kz jz m₂.1 m₁.1
-  obtain_dep ⟨x',_,bx⟩ := step₁.1.1.2.2 b bV
-  have endMap := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
-  have xe := endMap.1.1.1.2 f₀ x' x (d.comp i k j g₂ g₁ g₀ ikg kg ig f₀ b x' fb bx) fx
+  haveₛ step₁ := d.elementary via [m₂.1, m₁.1]
+  chaseₛ [step₁.1] at b as ⟨x',_,bx⟩
+  haveₛ endMap := d.elementary via [m₀.1, m₁.1]
+  have xe := endMap.1.1.1.2 f₀ x' x (fillₛ d.comp .. ikg kg ig f₀ b x' fb bx) fx
   have bx' := xe ▸ bx
-  obtain_dep ⟨ξ₀,ξ₀β₂,rξ₀⟩ := fn₁.2.1 r rD
+  chaseₛ [fn₁] at r as ⟨ξ₀,ξ₀β₂,rξ₀⟩
   obtain_dep ⟨η,rη,lt⟩ := drop r ξ₀ rξ₀
   obtain_dep ⟨h,_,_,he⟩ := (F₁.1 r).mp rD
   have rr := ec_subset_omega_fixed_l Z hw tr₂ tr₁ m₂ m₁ step₁ model₂.source.omega_mem
-    (tr₂ D₁ d₁V r rD) ((power r).mp (code.1.output_mem_of_pairMember he))
-  obtain_dep ⟨ξ',_,ii⟩ := step₁.1.1.2.2 ξ₀ (tr₂ β₂ b₂V ξ₀ ξ₀β₂)
-  obtain_dep ⟨η',_,jj⟩ := step₁.1.1.2.2 η (tr₂ β' bβ η (fn.bound_l rη).2)
+    (tr₂ D₁ d₁V r rD) ((power r).mp (by chaseₛ))
+  chaseₛ [step₁.1, (tr₂ β₂ b₂V ξ₀ ξ₀β₂)] at ξ₀ as ⟨ξ',_,ii⟩
+  chaseₛ [step₁.1, (tr₂ β' bβ η (fn.bound_l rη).2)] at η as ⟨η',_,jj⟩
   have ry := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr ii fy).mp rξ₀
-  have ye : ξ' = ξ := by chaseₛ
+  chaseₛ as ye : ξ' = ξ
   have rx := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr jj bx').mp rη
   obtain_dep ⟨_,nD,fn'⟩ := norm hn nx
   exact ⟨η',(fn'.bound_l rx).2,rx,ye ▸ (Smap_d.member_l I Z hw m₂ m₁ step₁ ii jj).mp lt⟩

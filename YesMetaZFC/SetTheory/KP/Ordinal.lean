@@ -31,7 +31,7 @@ theoremₛ limit0_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (a) :
 
 theoremₛ ordinal_successor_l (hKP) {a} (ha : M.IsOrdinal a) :
     ∃ s, M.IsOrdinal s ∧ M.SuccessorOf s a := by
-  obtainₛ s, hs := ⟪a ∪ {a}⟫
+  letₛ s := ⟪a ∪ {a}⟫
   have ht : M.TransitiveSet s := fun b hb c hc => (hs c).mpr (Or.inl
     (((hs b).mp hb).elim (fun hb => ha.transitive b hb c hc) (fun he => he ▸ hc)))
   exact ⟨s, ordinal_of_transitive_l hKP ht (fun b hb =>
@@ -42,7 +42,7 @@ theoremₛ ordinal_successor_l (hKP) {a} (ha : M.IsOrdinal a) :
 /-- 传递集的全部序数由一次有界分离组成实际序数。 -/
 theoremₛ ordinal_part_l (hKP) {U} (hu : M.TransitiveSet U) :
     ∃ a, M.IsOrdinal a ∧ ∀ b, M.mem b a ↔ M.mem b U ∧ M.IsOrdinal b := by
-  obtainₛ a, ha := ⟪b ∈ U | Ord(b)⟫ via₀ hKP
+  letₛ a := ⟪b ∈ U | Ord(b)⟫ via₀ hKP
   have ht : M.TransitiveSet a := fun b hb c hc =>
     (ha c).mpr ⟨hu b ((ha b).mp hb).1 c hc, ((ha b).mp hb).2.mem hc⟩
   exact ⟨a, KP.ordinal_of_transitive_l hKP ht (fun b hb => ((ha b).mp hb).2), ha⟩

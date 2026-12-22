@@ -70,7 +70,7 @@ theoremₛ Td_archive_d.answer_l
   have hN := ZF.modelsKP native
   have data := (td_issued_sat_l J hN.1 ι).mp issued
   obtain_dep ⟨t,j,endt,hj,succ,fn,position,clock,event⟩ :=
-    td_issued_answer_history_l native ι issued b answer
+    (fillₛ td_issued_answer_history_l via [])
   have kept := old.mono_l I mn hN t.property
     (fun x hx hxH => endt.subset_l J (⟨x,hx⟩ : Nn.Domain) hxH)
   have seed := ((td_round0_sat_l ρ).mp round).1
@@ -83,7 +83,7 @@ theoremₛ Td_archive_d.answer_l
     (ρ.bound 22) (ρ.bound 21) (ρ.bound 47) (ρ.bound 48) (ρ.bound 49) powerCount alphabet letter
   let s : Td_archive_row_d M.Domain := ⟨fun k => (ρ.bound k).val,i,cA,A,RA,qA,L,U,zA,d,H,E⟩
   have source : Td_archive_source_d I Ω c₀ X₀ Ar Sr D₀ s :=
-    ⟨ma,fromA,(rr_truth_native_l I ma.2.1 td_round0_m td_round0_closed_l ρ.bound).mpr
+    ⟨ma,fromA,(fillₛ rr_truth_native_l .. td_round0_closed_l ρ.bound).mpr
       ((Formula.closed_env_l td_round0_m td_round0_closed_l (ρ := ρ)
         (η := ⟨ρ.bound,fun _ => ρ.bound 0⟩) rfl).mp round),
       numbers,below,small,cofinal,depth,enumeration,chosen,rootLow,lettersRoot,treeRoot,powerCount,supportBelow,
@@ -139,7 +139,7 @@ theoremₛ Td_archive_d.digit_l
     by_cases even : Gm_even_d K p.ω n
     · exact ⟨x,hx,fun _ => rfl,fun odd => (odd even).elim,
         by balance [rules.digit_l]⟩
-    · obtain_dep ⟨v,hv,value,ending⟩ := rules.digit_strategy_l native control hi hn hh fn div even
+    · obtain_dep ⟨v,hv,value,ending⟩ := fillₛ rules.digit_strategy_l via []
       exact ⟨v,hv,fun he => (even he).elim,fun _ => value,ending⟩
   obtain_dep ⟨v,hv,even,odd,t,j,m,endt,hj,hm,sj,sm,ft,ht,clock,event⟩ := choose
   exact_pack ⟨v,t,j,m,hv,even,odd,endt,hj,hm,sj,sm,ft,ht,clock,event,
@@ -163,7 +163,7 @@ theoremₛ Td_archive_d.aux_l
       Td_archive_d I Ω c₀ X₀ Ar Sr Da N R χ p.c.val p.e.val p.a.val z t.val D₀ q := by
   intro Nn K
   obtain_dep ⟨a,t,j,ha,value,endt,hj,sj,ft,ht,clock,aux,event⟩ :=
-    rules.aux_l native control hi hn hh fn div
+    (fillₛ rules.aux_l via [])
   exact_pack ⟨a,t,j,ha,value,endt,hj,sj,ft,ht,clock,aux,event,
     old.mono_l I mn (ZF.modelsKP native) t.property
       (fun x hx hxH => endt.subset_l K (⟨x,hx⟩ : Nn.Domain) hxH)⟩
@@ -188,7 +188,7 @@ theoremₛ Td_archive_d.select_l
   obtain_dep ⟨el,ek,eκ,eu⟩ := move.unique_l data.payload.1
   subst ℓ k κ u
   have earlier := (fork.resolve_left (fun h => ne h.1)).2.1
-  obtain_dep ⟨n,hn,idx⟩ := (numbers.predecessors m (ι.bound 19).val index (ι.bound 22).val).mp earlier
+  obtain_dep ⟨n,hn,idx⟩ := (fillₛ numbers.predecessors .. index (ι.bound 22).val).mp earlier
   obtain_dep ⟨r,entry⟩ := (sequence.2.2 (n)).mp hn
   exact_pack ⟨n,r,hn,idx,entry,old n r entry⟩
 

@@ -31,7 +31,7 @@ theoremₛ It_tag_d.label_l {B Q A p R u i} (h)
   have huj := (h.index u j x hp).mpr (h.projection.bound_l hui).1
   have eq := h.projection.2.2 u (h.projection.bound_l hui).1 j (h.projection.bound_l huj).2
     i (h.projection.bound_l hui).2 huj hui
-  exact ⟨x, eq ▸ hp, eq ▸ hx⟩
+  balance via []
 
 theoremₛ It_tag_d.relation_l {B Q A p R u v i x y} (h)
     (hu : KPair_d M u i x) (hv : KPair_d M v i y) :
@@ -44,7 +44,7 @@ theoremₛ it_model_family_l (K : M.Models KP) {α Q}
     (hf : M.IsSetFunction (kp_pair_l K) Q) (dom : M.IsDomainOf (kp_pair_l K) α Q) : ∃ D, Fn0_d α D Q := by
   obtain_dep ⟨D, hd⟩ := rd_fun_exists_l K .range Q Q Q
   exact ⟨D, fn0_of_function_l K ⟨hf, dom, fun i hi => by
-    obtain_dep ⟨c, hc⟩ := (dom i).mp hi
+    obtainₛ c from (dom i).mp hi
     exact ⟨c, (hd c).mpr ⟨i, hc⟩, hc⟩⟩⟩
 
 theoremₛ It_diagram_d.family_kp_l (K) {ω α T Q G}
@@ -64,16 +64,16 @@ structure It_rows_d (B Q G A p H R : M.Domain) : Prop where
   arrows : ∀ u v i j x y, KPair_d M u i x → KPair_d M v j y →
     (Rd_entry_d u v H ↔ M.mem u A ∧ M.mem v A ∧ It_arrow_d G i j x y)
 
-theoremₛ it_pair_pool_l (K : M.Models KP) (Q : M.Domain) :
+theoremₛ it_pair_pool_l (K) (Q : M.Domain) :
     ∃ U, ∀ ⦃s x y⦄, M.mem s Q → KPair_d M s x y → M.mem x U ∧ M.mem y U := by
-  obtain_dep ⟨B,b⟩ := KP.exists_union K Q
-  obtain_dep ⟨U,u⟩ := KP.exists_union K B
+  obtainₛ B, b := ⟪⋃Q⟫
+  obtainₛ U, u := ⟪⋃B⟫
   refine ⟨U,?_⟩
   intro s x y sq tag
   have point z (hz : z = x ∨ z = y) : M.mem z U := by
     obtain_dep ⟨w,ws,zw⟩ := (kpair_union_l M tag z).mpr hz
     exact (u z).mpr ⟨w,(b w).mpr ⟨s,sq,ws⟩,zw⟩
-  exact ⟨point x (.inl rfl),point y (.inr rfl)⟩
+  balance via []
 
 section
 variable (hE : Extensional M)
@@ -106,10 +106,10 @@ private theoremₛ it_sys_arrow_delta_l {d} (U V G u v : Term d) :
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.existsMem _ (.conj (it_map0_delta_l ..) (rd_entry0_delta_l ..))))))))
 
-theoremₛ it_tags_l (K : M.Models KP) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
+theoremₛ it_tags_l (K) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
   obtain_dep ⟨U,pool⟩ := it_pair_pool_l K Q
   obtain_dep ⟨V,models⟩ := it_pair_pool_l K U
-  obtain_dep ⟨H,un⟩ := KP.exists_union K V
+  obtainₛ H, un := ⟪⋃V⟫
   have code {i c X S} (ic : Rd_entry_d i c Q) (tag : KPair_d M c X S) :
       M.mem c U ∧ M.mem X V ∧ M.mem S V := by
     obtain_dep ⟨_,key,inQ⟩ := ic
@@ -127,9 +127,9 @@ theoremₛ it_tags_l (K : M.Models KP) (B Q : M.Domain) : ∃ A p R, It_tag_d B 
     · rintro ⟨i,x,ib,tag,c,X,S,ic,key,hx⟩
       obtain ⟨cu,xv,sv⟩ := code ic key
       have xh := (un x).mpr ⟨X,xv,hx⟩
-      exact ⟨(hd u).mpr ⟨i,ib,x,xh,tag⟩,i,ib,x,xh,tag,c,cu,X,xv,S,sv,ic,key,hx⟩
+      balance via []
   let φ₀ : Delta0BinarySchema 1 := {
-    code := closedₛ it_tag_proj_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (i u H) ⟪⌜it_tag_proj_m⌝ₚ(H, u, i)⟫
     delta0 := deltaₛ it_tag_proj_delta_l .. }
   let ψ := S1_binary.of_delta0 φ₀
   let η : Env M 1 := ⟨fun _ => H, fun _ => Q⟩
@@ -140,13 +140,13 @@ theoremₛ it_tags_l (K : M.Models KP) (B Q : M.Domain) : ∃ A p R, It_tag_d B 
     (fun u _ i j hi hj => by
       obtain_dep ⟨x, _, hx⟩ := (psat u i).mp hi
       obtain_dep ⟨y, _, hy⟩ := (psat u j).mp hj
-      exact (kpair_injective_l M hx hy).1)
+      chaseₛ)
     (fun u hu i hi => by
       obtain_dep ⟨j, x, hj, hp, _⟩ := (nodes u).mp hu
       obtain_dep ⟨y, _, hp'⟩ := (psat u i).mp hi
-      exact (kpair_injective_l M hp hp').1 ▸ hj)
+      chaseₛ)
   let χ : Delta0BinarySchema 5 := {
-    code := closedₛ it_tag_rel_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    code := closedₛ set! (v u U V B H Q) ⟪⌜it_tag_rel_m⌝ₚ(U, V, B, H, Q, u, v)⟫
     delta0 := deltaₛ it_tag_rel_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [U,V,B,H,Q].get i,fun _ => Q⟩
   have sat u v : χ.denote ρ u v ↔ It_tag_rel_d U V B H Q u v := readₛ it_tag_rel_sat_l K.1 ..
@@ -159,7 +159,7 @@ theoremₛ it_tags_l (K : M.Models KP) (B Q : M.Domain) : ∃ A p R, It_tag_d B 
   · intro u v
     refine (rs.entry_l K).trans (and_congr_right fun hu => and_congr_right fun hv => (sat u v).trans ⟨?_,?_⟩)
     · rintro ⟨i,_,x,_,y,_,ux,vy,c,_,X,_,S,_,ic,key,xy⟩
-      exact ⟨i,x,y,ux,vy,c,X,S,ic,key,xy⟩
+      balance via []
     · rintro ⟨i,x,y,ux,vy,c,X,S,ic,key,xy⟩
       obtain ⟨cu,xv,sv⟩ := code ic key
       obtain_dep ⟨a,b,ib,tag,hx⟩ := (nodes u).mp hu
@@ -168,13 +168,13 @@ theoremₛ it_tags_l (K : M.Models KP) (B Q : M.Domain) : ∃ A p R, It_tag_d B 
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M vy tag'
       exact ⟨i,ib,x,bound _ _ hx,y,bound _ _ hy,ux,vy,c,cu,X,xv,S,sv,ic,key,xy⟩
 
-theoremₛ it_rows_l (K : M.Models KP) (B Q G : M.Domain) :
+theoremₛ it_rows_l (K) (B Q G : M.Domain) :
     ∃ A p H R, It_rows_d B Q G A p H R := by
   obtain_dep ⟨A,p,R,tags⟩ := it_tags_l K B Q
   obtain_dep ⟨U,names⟩ := it_pair_pool_l K A
   obtain_dep ⟨V,arrows⟩ := it_pair_pool_l K G
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ it_sys_arrow_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (v u U V G) ⟪⌜it_sys_arrow_m⌝ₚ(U, V, G, u, v)⟫
     delta0 := deltaₛ it_sys_arrow_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [U,V,G].get i,fun _ => G⟩
   have sat u v : φ.denote ρ u v ↔ It_sys_arrow_d U V G u v := readₛ it_sys_arrow_sat_l K.1 ..

@@ -46,7 +46,7 @@ theoremₛ rth_true_atom_l
   rcases atom with ⟨i,j,op⟩ | ⟨i,j,op⟩ <;>
     obtain ⟨ib,jb⟩ := bound.operands_l I row op <;>
     obtain_dep ⟨x,_,ix⟩ := fn.2.2 i ib <;>
-    obtain_dep ⟨y,_,jy⟩ := fn.2.2 j jb
+    chaseₛ [fn] at j as ⟨y,_,jy⟩
   · exact ⟨i,j,x,y,ix,jy,.inl ⟨op,(ssat_rel_l I Z form ev row op space se ix jy).mp h⟩⟩
   · exact ⟨i,j,x,y,ix,jy,.inr ⟨op,(ssat_eq_l I Z form ev row op space se ix jy).mp h⟩⟩
 
@@ -93,12 +93,12 @@ theoremₛ rth_correct_next_l (on : M.IsOrdinal n) (add : M.SuccessorOf β n) (p
     (fun x h => tx x (ot.transitive _ at' x h)) ra cl rx prev wr next tab]
   constructor
   · rintro (atom | ⟨b,br,q,qx,T,_,hit,i,j,jb,body⟩)
-    · exact atom.true_l Z form space ev row se
+    · balance [atom.true_l]
     have bt := rt b br
     rcases body with ⟨op,eq,ib,no⟩ | ⟨op,x,y,xx,yx,key,write,yes⟩
     · subst q
       obtain ⟨ir,jr⟩ := node.refs_l I k op
-      rw [ssat_nor_l I Z form ev row op se]
+      rw [(fillₛ ssat_nor_l via [])]
       exact fun h => no (h.imp (child i ir s se p px arg b bt ib T hit).mpr
         (child j jr s se p px arg b bt jb T hit).mpr)
     · have jr := (node.refs_l I k op).2
@@ -113,13 +113,13 @@ theoremₛ rth_correct_next_l (on : M.IsOrdinal n) (add : M.SuccessorOf β n) (p
     · have iw := (hw.isOrdinal k).transitive r rw' i ir
       have jw := (hw.isOrdinal k).transitive r rw' j jr
       obtain_dep ⟨T,tx',hit⟩ := prev.2 ω wr p px
-      have no := (ssat_nor_l I Z form ev row op se).mp h
+      have no := (fillₛ ssat_nor_l via []).mp h
       exact .inr ⟨ω,wr,p,px,T,tx',hit,i,j,jw,.inl ⟨op,rfl,iw,fun yes =>
         no (yes.imp (child i ir s se p px arg ω wt iw T hit).mp (child j jr s se p px arg ω wt jw T hit).mp)⟩⟩
     · have jw := (hw.isOrdinal k).transitive r rw' j jr
-      obtain_dep ⟨x,y,xx,up,yes⟩ := (ssat_exists_l I Z form ev row op se).mp h
+      obtain_dep ⟨x,y,xx,up,yes⟩ := (fillₛ ssat_exists_l via []).mp h
       have yf := up.function_l I fn (bound.operands_l I row op).1 xx
-      have yx := rd_finite_seq_mem_l Z hw cl xx dw yf
+      haveₛ yx := rd_finite_seq_mem_l via [yf]
       obtain ⟨fx,_,kx⟩ := arg.mem_l tr px
       obtain_dep ⟨q,qx,key⟩ := rth_arg_l k cl fx yx kx
       obtain_dep ⟨T,tx',hit⟩ := prev.2 ω wr q qx
@@ -138,11 +138,11 @@ theoremₛ Rth_level_d.correct_l (h : Rth_level_d k ω c X θ n D ρ)
       Rth_correct_d(X,R,θ,E,F,m,t,i,G)⟫ using I
     exact ⟨B,read⟩
   · intro e empty _ _ g _
-    exact rth_correct_zero_l Z form bound space ev ot tx tr query empty (g.zero_l empty)
+    balance [rth_correct_zero_l, g.zero_l]
   · intro i iw ih j ij G σ g big
     obtain_dep ⟨A,τ,prev,next⟩ := g.prev_l hw ij
     have low := ih A τ prev (fun x xi => big x ((ij x).mpr (.inl xi)))
-    exact rth_correct_next_l Z form bound space ev hw ot tx tr cl dw query
-      (hw.members_areOrdinals k _ iw) ij prev.unfold_l.2.1 (big i ij.predecessor_mem _ _ prev) next low
+    exact fillₛ rth_correct_next_l via
+      [hw.members_areOrdinals k _ iw, prev.unfold_l.2.1, big i ij.predecessor_mem _ _ prev]
 
 end YesMetaZFC.SetTheory.InnerModel

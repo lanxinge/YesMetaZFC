@@ -15,11 +15,11 @@ local_alias "I" => kp_pair_l k
 variable {Q H : M.Domain}
 
 /-- 在 κ 方块上截取外部函数。其余值无需编码。 -/
-theoremₛ Dj_stock_d.restrict_l {P : M.Domain → Prop} {f}
+theoremₛ Dj_stock_d.restrict_l {P} {f}
     (pool : Dj_stock_d κ A G P) (sq : M.IsCartesianProduct I Q κ κ)
     (cq : P Q) (full : ∀ R, M.MemberSubset R Q → P R → M.mem R X) (fg : M.mem f G) :
     ∃ R, M.mem R X ∧ ∀ i, M.mem i κ → ∀ a, M.mem a κ → (Rd_entry_d i a R ↔ Rd_entry_d i a f) := by
-  let φ : Delta0UnarySchema 1 := {code := closedₛ .mem .newest (.bound 1),delta0 := deltaₛ .mem ..}
+  let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫,delta0 := deltaₛ .mem ..}
   obtain_dep ⟨R,cr,read⟩ := pool.sep cq φ ⟨fun _ => f,fun _ => f⟩ (fun _ => ((pool.read f).mp fg).2)
   have inter z : M.mem z R ↔ M.mem z Q ∧ M.mem z f := read z
   refine ⟨R, full R (fun p hp => ((inter p).mp hp).1) cr, ?_⟩
@@ -48,9 +48,7 @@ theoremₛ ordinal_rep_l {x y : Dj_term_m G δ} {u v : M.Domain} (xu : x.value F
   obtain_dep ⟨R, rx, restrict⟩ := pool.restrict_l Z sq cq full x.member
   obtain_dep ⟨S, _, rs⟩ := (s.inject).1.2.2 R rx
   obtain_dep ⟨E, E', ee, xy, val⟩ := (s.member_l Z xu yv).mp uv
-  let φ : Formula 1 3 := Formula.forallMem .newest (Formula.forallMem (.bound 1)
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
-      (Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 5)))))
+  let φ := set! (u y z) ⟪∀ x ∈ u, ∀ v ∈ u, ⌜rd_entry0_m⌝ₚ(x, v, y) → ∃ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, w, z)⟫
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have read a b c : Formula.satisfies (ρ a b c) φ ↔
       ∀ i, M.mem i a → ∀ l, M.mem l a → Rd_entry_d i l b → ∃ z, M.mem z a ∧ Rd_entry_d i z c := by
@@ -60,12 +58,11 @@ theoremₛ ordinal_rep_l {x y : Dj_term_m G δ} {u v : M.Domain} (xu : x.value F
   have pos := (read κ E R).mpr (by
     intro i ik l lk il
     obtain_dep ⟨a, b, ia, lb, ab⟩ := val i ik l lk il
-    have ak := low i a l b ia lb ab
-    exact ⟨a, ak, (restrict i ik a ak).mpr ia⟩)
+    haveₛ ak := low via []
+    balance via [])
   have abs := s.delta (p := φ) (.forallMem _ (.forallMem _ (.imp
     (rd_entry0_delta_l ..) (.existsMem _ (rd_entry0_delta_l ..)))))
-    (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (ρ κ E R) (ρ θ E' S)
-    (Fin.cases s.move (Fin.cases ee (fun _ => rs)))
+    (by closedₛ) (ρ κ E R) (ρ θ E' S) (by rowₛ [s.move, ee, rs])
   obtain_dep ⟨ξ, xd, hit⟩ := close rs x.index
     ((read θ E' S).mp (abs.mp pos) x.pt (s.sub _ x.index) y.pt (s.sub _ y.index) xy)
   let z : Dj_term_m G δ := ⟨H, ξ, hg, xd⟩
@@ -106,7 +103,7 @@ theoremₛ coordinates_l (ok : M.IsOrdinal κ) (od : M.IsOrdinal δ) :
   intro ξ xd
   obtain_dep ⟨v, _, xv⟩ := fn.2.2 ξ xd
   have eq := mc_fixed_transitive_l K od.transitive (fun _ h => h) xd (col.canonical_l K tr xv)
-  exact ((spec ξ ξ).mp (eq.symm ▸ xv)).2
+  balance [eq.symm]
 
 end Dj_real_d
 

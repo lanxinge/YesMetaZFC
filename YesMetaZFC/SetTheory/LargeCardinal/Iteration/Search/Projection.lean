@@ -41,12 +41,11 @@ theoremₛ itb_branches_l :
   obtain_dep ⟨W,wn,vs⟩ := rd_insert_closed_l k cl vn vn
   obtain_dep ⟨G,gn,points⟩ := itb_possible_l k tr ne l an wn al tn pn en rn yn vn pa qn ln hn proj solve
   let φ : Delta0UnarySchema 6 := {
-    code := closedₛ itb_on_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    code := closedₛ set! (i A V α p T f) ⟪⌜itb_on_m⌝ₚ(A, V, α, p, T, f, i)⟫
     delta0 := deltaₛ itb_on_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [A,V,α,p,T,G].get i,fun _ => A⟩
   have sat i : φ.denote ρ i ↔ Itb_on_d A V α p T G i := readₛ itb_on_sat_l (hE := k.1) ..
-  obtain_dep ⟨U,un,read⟩ := rt_delta_sep_l tr ne l φ ρ
-    (Fin.cases an (Fin.cases vn (Fin.cases al (Fin.cases pn (Fin.cases tn (Fin.cases gn (fun i => i.elim0))))))) al
+  obtain_dep ⟨U,un,read⟩ := rt_delta_sep_l tr ne l φ ρ (by rowₛ) al
   refine ⟨U,un,fun i => (read i).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,hit⟩
     obtain_dep ⟨x,xa,a,av,j,ja,xg,xj,ij⟩ := (sat i).mp hit
@@ -54,7 +53,7 @@ theoremₛ itb_branches_l :
     obtain_dep ⟨B,ans,on⟩ := marks.answer_l k tree proj (fun _ h => (ys _).mpr (.inl h))
     exact ⟨B,ans,(on i).mpr ⟨x,xa,a,av,j,ja,xf,xj,ij⟩⟩
   · rintro ⟨B,⟨X,D,g,trace,part⟩,ib⟩
-    obtain_dep ⟨f,marks,on⟩ := part.marks_l k trace ys vs tree proj ty
+    obtain_dep ⟨f,marks,on⟩ := fillₛ part.marks_l via []
     obtain_dep ⟨x,xa,a,av,j,ja,xf,xj,ij⟩ := (on i).mp ib
     exact ⟨trace.branch.subset _ ib,(sat i).mpr ⟨x,xa,a,av,j,ja,
       (points x a).mpr ⟨f,marks,xf⟩,xj,ij⟩⟩

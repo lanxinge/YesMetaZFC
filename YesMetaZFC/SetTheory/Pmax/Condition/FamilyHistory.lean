@@ -19,7 +19,7 @@ private theoremₛ co_order_pull_l {ω D C c R a T j Q U Q' U'}
     (qq : Rd_entry_d Q Q' j) (rr : Rd_entry_d U U' j) (order : Cond_order_d M Q' U' Q') :
     Cond_order_d M Q U Q := by
   have point x (hx : M.mem x Q) : ∃ y, M.mem y Q' ∧ Rd_entry_d x y j := by
-    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (td Q (map.1.1.input_mem_of_pairMember qq) x hx)
+    chaseₛ [map.1, (td Q (map.1.1.input_mem_of_pairMember qq) x hx)] at x as ⟨y,_,xy⟩
     exact ⟨y,(map.member_l I Z hw src dst xy qq).mp hx,xy⟩
   have edge {x y a b} (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) :
       Rd_entry_d x y U ↔ Rd_entry_d a b U' := by balance [map.entry_l Z]
@@ -137,7 +137,7 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
       certify s e ∧ Rd_entry_d e₀ e h.shells.j ∧
       (∀ i, Rd_entry_d (h.v i) (s.v i) h.shells.j) ∧ (∀ x, M.mem x X → Rd_entry_d x x h.shells.j) := by
   obtain_dep ⟨wχ,Ωχ,q',t',p',pow,ns,ord,top,size,qC,tC,cut,concrete,px,pC,nS,nC,budget⟩ :=
-    co_woodin_ma_hchi_data_l CM hw hΩ hη reg hC powη smallη
+    (fillₛ co_woodin_ma_hchi_data_l via [])
   have trC := ZF.h_transitive_l I Z hC
   have trK := ZF.h_transitive_l I Z hK
   have trH := ZF.h_transitive_l I Z hH
@@ -149,8 +149,7 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
   obtain_dep ⟨u,uC,inj⟩ := s.count
   obtain_dep ⟨L,J₀,LC,JC,prod₀,fn,table⟩ := kq_pair_hmem_l Z hw reg.isLimitOrdinal wχ hC
   let hs : Fin 8 → M.Domain := fun i => [s.p,q',t',p',Ω,L,J₀,e].get i
-  have memC : ∀ i, M.mem (hs i) C := Fin.cases s.inside (Fin.cases qC (Fin.cases tC
-    (Fin.cases (trC q' qC p' top.1) (Fin.cases ΩC (Fin.cases LC (Fin.cases JC (Fin.cases eC fun i => Fin.elim0 i)))))))
+  have memC : ∀ i, M.mem (hs i) C := by rowₛ [s.inside, trC q' qC p' top.1]
   obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
   have sub : M.MemberSubset S H := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
@@ -180,7 +179,7 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
   have wt : M.mem t h.D := h.map₀.1.1.input_mem_of_pairMember tj
   have κj' : Rd_entry_d (v' 18) Ω h.j := s.height ▸ images 18
   have ⟨lN,jN,_,_⟩ := h.tables L J₀ (mark 5) (mark 6) prod₀ fn
-  have tall := h.height Ω Fω Jω Dₑ Tₑ hΩ te seqω cntω np ext no
+  haveₛ tall := h.height via []
   obtain_dep ⟨g,pg,_,gD,gN⟩ := co_preparation_generic_l Z hw (ZFC.dc_l I CM hw) reg.isLimitOrdinal hC
     dst₁ trK h.src₁ h.trN h.map₁ ((h.inv₁ C h.D).mpr h.cut_entry) h.src₀ h.trD
     h.kpD h.kpN h.count wq wt tc pq

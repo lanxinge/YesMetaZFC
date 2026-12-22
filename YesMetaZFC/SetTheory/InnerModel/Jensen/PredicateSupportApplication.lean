@@ -24,27 +24,27 @@ private theoremₛ pr_na_pack_unique_l (Z : M.Models ZF) {ω : M.Domain} (hw : M
 -- 每行依次放取值的十二个证书、取值结果、名字支持和配对界；随后放支持的各个尾部。
 private abbrev pr_na_arity_l (n : Nat) := 15*n+(n+1)
 
-private def pr_na_slot_l {n} (i : Fin n) (j : Fin 15) : Fin (pr_na_arity_l n) :=
+private defₛ pr_na_slot_l {n} (i : Fin n) (j : Fin 15) : Fin (pr_na_arity_l n) :=
   ⟨15*i.val+j.val,by unfold pr_na_arity_l; omega⟩
 
-private def pr_na_tail_l {n} (i : Fin (n+1)) : Fin (pr_na_arity_l n) :=
+private defₛ pr_na_tail_l {n} (i : Fin (n+1)) : Fin (pr_na_arity_l n) :=
   ⟨15*n+i.val,by unfold pr_na_arity_l; omega⟩
 
-private def pr_na_row_t {n} (i : Fin n) (j : Fin 15) : Term (pr_na_arity_l n+3) :=
+private defₛ pr_na_row_t {n} (i : Fin n) (j) : Term (pr_na_arity_l n+3) :=
   .bound ((pr_na_slot_l i j).castAdd 3)
 
 private def pr_na_tail_t {n} (i : Fin (n+1)) : Term (pr_na_arity_l n+3) :=
   .bound ((pr_na_tail_l i).castAdd 3)
 
-private def pr_na_arg_t (n : Nat) (i : Fin 3) : Term (pr_na_arity_l n+3) := .bound (Fin.natAdd _ i)
+private defₛ pr_na_arg_t (n : Nat) (i : Fin 3) : Term (pr_na_arity_l n+3) := .bound (Fin.natAdd _ i)
 
-private noncomputable def pr_na_guard_m (n : Nat) : Formula 1 (pr_na_arity_l n+3) :=
+private noncomputable defₛ pr_na_guard_m (n) : Formula 1 (pr_na_arity_l n+3) :=
   .conj (pr_base_m (Formula.extensionalEq (pr_na_tail_t 0) (pr_na_arg_t n 1)))
     (rb_conj_m (fun i : Fin n => .conj
       (pr_base_m (ra_np_m (pr_na_row_t i 14) (pr_na_row_t i 13) (pr_na_tail_t i.succ) (pr_na_tail_t i.castSucc)))
       (pr_nv_eval_m (fun j => pr_na_row_t i ⟨j.val,by omega⟩) (pr_na_row_t i 12) (pr_na_arg_t n 2) (pr_na_row_t i 13))))
 
-private theoremₛ pr_na_guard_delta_l (n : Nat) : Pr_delta_d (pr_na_guard_m n) :=
+private theoremₛ pr_na_guard_delta_l (n) : Pr_delta_d (pr_na_guard_m n) :=
   .conj (.pure (.atom ..)) (.rb_conj_l (fun _ => .conj (.pure (ra_np_delta_l ..)) (pr_nv_eval_delta_l ..)))
 
 private theoremₛ pr_na_guard_closed_l (n) : (pr_na_guard_m n).FreeClosed :=
@@ -52,14 +52,13 @@ private theoremₛ pr_na_guard_closed_l (n) : (pr_na_guard_m n).FreeClosed :=
     (rb_conj_closed_l _).mpr (fun _ => ⟨pr_base_closed_l _ (ra_np_m_freeClosed _ _ _ _ rfl rfl rfl rfl),
       pr_nv_eval_closed_l _ _ _ _ (fun _ => rfl) rfl rfl rfl⟩)⟩
 
-private def pr_na_env_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain) :
+private defₛ pr_na_env_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain) :
     Env N (pr_na_arity_l n+3) := ⟨Fin.addCases a ρ.bound,ρ.free⟩
 
-private def pr_na_row_data_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D) :
+private defₛ pr_na_row_data_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D) :
     Fin (pr_na_arity_l n) → D := Fin.addCases (fun i : Fin (15*n) => a ⟨i.val/15,by omega⟩ ⟨i.val%15,by omega⟩) b
 
-private theoremₛ pr_na_row_data_row_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D)
-    (i : Fin n) (j : Fin 15) : pr_na_row_data_l a b (pr_na_slot_l i j) = a i j := by
+private theoremₛ pr_na_row_data_row_l {D} {n} (a b i j) : pr_na_row_data_l a b (pr_na_slot_l i j) = a i j := by
   have eq : pr_na_slot_l i j = (⟨15*i.val+j.val,by omega⟩ : Fin (15*n)).castAdd (n+1) := rfl
   rw [eq,pr_na_row_data_l,Fin.addCases_left]
   congr 1 <;> apply Fin.ext <;> dsimp <;> omega
@@ -78,8 +77,7 @@ private theoremₛ pr_na_eval_tail_l {N} {n} (ρ a i) : (pr_na_tail_t i).eval (p
   change Fin.addCases (motive := fun _ => N.Domain) a ρ.bound ((pr_na_tail_l i).castAdd 3) = _
   exact Fin.addCases_left ..
 
-private theoremₛ pr_na_eval_arg_l {N} {n} (ρ a)
-    (i : Fin 3) : (pr_na_arg_t n i).eval (pr_na_env_l ρ a) = ρ.bound i := by
+private theoremₛ pr_na_eval_arg_l {N} {n} (ρ a i) : (pr_na_arg_t n i).eval (pr_na_env_l ρ a) = ρ.bound i := by
   change Fin.addCases (motive := fun _ => N.Domain) a ρ.bound (Fin.natAdd _ i) = _
   exact Fin.addCases_right ..
 
@@ -192,7 +190,7 @@ private theoremₛ pr_na_pack_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr₀ := ja_value_trans_l (ZF.models_kpi_l Z) h₀
-  have ωρ₀ := ra_limit_omega_l Z hw lim₀
+  haveₛ ωρ₀ := ra_limit_omega_l via []
   have nat₀ x (hx : M.mem x ω) := low₀ x (ωρ₀ x hx)
   induction n with
   | zero =>
@@ -203,9 +201,9 @@ private theoremₛ pr_na_pack_l (Z)
     obtain_dep ⟨U',T,T',packs,tails⟩ := ih (fun i => pp i.succ) (fun i => pf i.succ) (fun i => pr i.succ)
     obtain ⟨tf,ts,tt⟩ := tails 0
     obtain_dep ⟨W,J,wB,jB,jf,jr,pack⟩ := ja_np_exists_l Z hw ob₀ h₀ lim₀ nat₀ low₀
-      (f.inject.1.input_mem_of_pairMember (pp 0)) (f.inject.1.input_mem_of_pairMember tt) (pf 0) tf (pr 0) ts
-    obtain_dep ⟨W',w'B,ww⟩ := f.inject.1.2.2 W wB
-    obtain_dep ⟨J',_,jj⟩ := f.inject.1.2.2 J jB
+      (by chaseₛ) (by chaseₛ) (pf 0) tf (pr 0) ts
+    chaseₛ [f.inject] at W as ⟨W',w'B,ww⟩
+    chaseₛ [f.inject] at J as ⟨J',_,jj⟩
     have pack' := (Ra_np_d.image_l k s₀ s f tr₀ tr ww (pp 0) tt jj).mp pack
     exact ⟨Fin.cases W' U',Fin.cases J T,Fin.cases J' T',Fin.cases ⟨w'B,pack'⟩ (fun i => packs i),
       Fin.cases ⟨jf,jr,jj⟩ (fun i => tails i)⟩
@@ -235,10 +233,10 @@ theoremₛ Ra_r1_d.pullback_family_l (Z)
   have low₀ x (hx : M.mem x ρ₀) := ((ht₀ x).mp hx).1
   obtain_dep ⟨U',T,T',pack,tails⟩ := pr_na_pack_l Z hw ob₀ h₀ lim₀ low₀ (ja_value_trans_l (ZF.models_kpi_l Z) h.level)
     s₀ h.model f (fun i => (ps i).2.2.1) (fun i => (ps i).1) (fun i => (ps i).2.1)
-  let Pu (i : Fin n) : N.Domain := ⟨P' i,h.initial _ (f.inject.1.output_mem_of_pairMember (ps i).2.2.1)⟩
+  let Pu (i : Fin n) : N.Domain := ⟨P' i,h.initial _ (by chaseₛ [(ps i).2.2.1])⟩
   let Uu (i : Fin n) : N.Domain := ⟨U' i,h.initial _ (pack i).1⟩
-  let Tu (i : Fin (n+1)) : N.Domain := ⟨T' i,h.initial _ (f.inject.1.output_mem_of_pairMember (tails i).2.2)⟩
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_na_query_l Z hw oa hC og hL hs hφ cφ
+  let Tu (i : Fin (n+1)) : N.Domain := ⟨T' i,h.initial _ (by chaseₛ [(tails i).2.2])⟩
+  obtain_dep ⟨ψ,hψ,cψ,read⟩ := fillₛ pr_na_query_l via []
   have test (z : N.Domain) : Formula.satisfies (⟨fun i => [z,Tu 0,⟨p,pc⟩].get i,fun _ => ⟨p,pc⟩⟩ : Env N 3) ψ ↔
       Formula.satisfies (η.push z) φ :=
     (read ⟨p,pc⟩ Pu Uu η.bound Tu (fun i => (pack i).2) (fun i => (ps i).2.2.2) z).trans (Formula.closed_env_l φ cφ rfl)

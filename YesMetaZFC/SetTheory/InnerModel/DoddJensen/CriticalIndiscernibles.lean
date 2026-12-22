@@ -43,12 +43,12 @@ theoremₛ shifts_l :
   have mv := mr.elim (fun e => e.symm ▸ rv) (ov.transitive r.val rv μ)
   have wr := mr.elim (fun e => e ▸ wm) (fun mr => lr.1.transitive μ mr ω wm)
   have wv := ov.transitive μ mv ω wm
-  obtain_dep ⟨T, P, E, atv, ce, swap⟩ := out.swap_l C hw wk card cut wm size mv reg vr
+  obtain_dep ⟨T, P, E, atv, ce, swap⟩ := fillₛ out.swap_l via []
   obtain_dep ⟨E', ce', tail⟩ := oc_tail_club_l k reg.isLimitOrdinal rv
   obtain_dep ⟨H, club, both⟩ := oc_inter_club_l I Z hw wv reg ce ce'
   have high x xh := ((tail x).mp ((both x).mp xh).2).2
   obtain_dep ⟨L, O, N, F, G, prod, ops, codes, oa, na, cf, cg, fr, gr, chart⟩ :=
-    dj_core_truth_l Z hw lr wr rv reg.isLimitOrdinal ar vr model
+    (fillₛ dj_core_truth_l via [reg.isLimitOrdinal])
   obtain_dep ⟨R', rank⟩ := ZF.v_exists_l I Z ov
   have sub : M.MemberSubset R.val R' := fun x xr =>
     (rk_image_mem_l W Z Subtype.val im.inj im.full vr rank ⟨x, R.property.transitive_l Z xr⟩).mp xr
@@ -90,7 +90,7 @@ theoremₛ club_l :
     ∃ H, Oc_club_d v.val H ∧ (∀ i, M.mem i H → M.mem r.val i) ∧
       Mc_indiscernible_d I ω c R.val A.val A.val H := by
   obtain_dep ⟨H, club, above, shifts⟩ :=
-    out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar model
+    (fillₛ out.shifts_l via [])
   have sub : M.MemberSubset H R.val := fun i ih =>
     ZF.v_ordinal_mem_l J W vr (show D.mem ⟨i, v.property.transitive_l Z (club.1.1 i ih)⟩ v from club.1.1 i ih)
   exact ⟨H, club, above, shifts.indiscernible_l Z hw model sub

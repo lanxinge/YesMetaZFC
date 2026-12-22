@@ -48,7 +48,7 @@ variable {Q T w u A S e L V d J P N c C R F : M.Domain}
 
 theoremₛ Qc_d.point_cmp_l (h : Qc_d hZF Q T w u A S e L V d J P N) {a b q}
     (ha : M.mem a A) (hb : M.mem b A) (qa : M.mem q a) (qb : M.mem q b) : Cmp_d M A S e a b := by
-  obtain_dep ⟨r,hr,qr⟩ := h.principal.2.2 q (((h.family a).mp ha).2 q qa)
+  chaseₛ [h.principal, (((h.family a).mp ha).2 q qa)] at q as ⟨r,hr,qr⟩
   have pr := ((h.graph q r).mp qr).2
   exact ⟨r,⟨hr,fun eq => h.empty q (eq ▸ pr.2.1),
     (h.order r a hr ha).mpr (pr.2.2 a ((h.family a).mp ha).1 qa)⟩,
@@ -70,8 +70,8 @@ theoremₛ Qc_d.conditions_l (h) (c : M.Domain) :
     intro v hv
     obtain_dep ⟨q,x,pair⟩ := clean.1 v hv
     obtain_dep ⟨_,_,b,xb,qb⟩ := (conditions q x).mp ⟨v,pair,hv⟩
-    obtain_dep ⟨a,ha,qa⟩ := h.principal.2.2 q (((h.family b).mp (h.projection.output_mem_of_pairMember xb)).2 q qb)
-    obtain_dep ⟨y,hy,ay⟩ := h.hom.function.2.2 a ha
+    chaseₛ [h.principal, (((h.family b).mp (h.projection.output_mem_of_pairMember xb)).2 q qb)] at q as ⟨a,ha,qa⟩
+    chaseₛ [h.hom.function] at a as ⟨y,hy,ay⟩
     obtain_dep ⟨m,meet⟩ := h.target.meet x y (h.projection.input_mem_of_pairMember xb) hy
     refine ⟨m, meet.1, ⟨q,x,a,y,pair,qa,ay,meet⟩, ?_⟩
     intro b' hb'
@@ -122,7 +122,7 @@ theoremₛ Qcp_d.order_l (k)
   refine ⟨?_,?_,?_⟩
   · intro v hv
     obtain_dep ⟨q,x,pair,hq,hx⟩ := typed v hv
-    exact (k.le_l hZF hv hv pair pair).mpr ⟨h.small.refl q hq,h.target.order.refl x hx⟩
+    exact (fillₛ k.le_l via []).mpr ⟨h.small.refl q hq,h.target.order.refl x hx⟩
   · intro a b t ha hb ht ab bt
     obtain_dep ⟨q,x,pair,hq,hx⟩ := typed a ha
     obtain_dep ⟨q',x',pair',hq',hx'⟩ := typed b hb
@@ -130,14 +130,14 @@ theoremₛ Qcp_d.order_l (k)
     have h₁ := (k.le_l hZF ha hb pair pair').mp ab
     have h₂ := (k.le_l hZF hb ht pair' pair'').mp bt
     exact (k.le_l hZF ha ht pair pair'').mpr
-      ⟨h.small.trans q q' q'' hq hq' hq'' h₁.1 h₂.1,h.target.order.trans x x' x'' hx hx' hx'' h₁.2 h₂.2⟩
+      ⟨(fillₛ h.small.trans via [h₁.1, h₂.1]),h.target.order.trans x x' x'' hx hx' hx'' h₁.2 h₂.2⟩
   · intro v _ vc
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((k.order v C).mp vc).2.1).elim
 
 theoremₛ Qc_d.refine_l (h) {x q a y}
     (hx : M.mem x L) (nz : x ≠ d) (qa : Entry_d M q a N) (ay : Entry_d M a y J) (xy : Entry_d M x y V) :
     ∃ r b, Below_d M Q T w r q ∧ Entry_d M x b P ∧ M.mem r b := by
-  obtain_dep ⟨b,hb,xb⟩ := h.projection.2.2 x hx
+  chaseₛ [h.projection] at x as ⟨b,hb,xb⟩
   have ba := ((h.adjoint x b xb).2.2 a y ay).mp xy
   have sub := (h.order b a hb (h.hom.function.input_mem_of_pairMember ay)).mp ba
   have nonempty : ∃ t, M.mem t b := by
@@ -176,7 +176,7 @@ theoremₛ Qcp_d.dense_l (k h) {a y x}
   obtain_dep ⟨q,b,hq,xb,qb⟩ := h.refine_l hZF hx nz ca ay xy
   obtain_dep ⟨v,pair⟩ := (I).total q x
   have hv := (k.mem_l hZF pair).mpr ⟨hq,nz,b,xb,qb⟩
-  obtain_dep ⟨m,_,vm⟩ := k.function.2.2 v hv
+  chaseₛ [k.function] at v as ⟨m,_,vm⟩
   obtain_dep ⟨_,_,_,_,meet⟩ := k.value_l hZF pair vm
   exact ⟨v,m,vm,(BooleanZF.meet_bounds_d I h.target.order meet).1⟩
 
@@ -220,11 +220,11 @@ theoremₛ Qcp_d.regular_l (k h) ..
     have bounds' := BooleanZF.meet_bounds_d I h.target.order meet'
     have zs := h.target.order.trans z b s hz.1 meet.1 (h.hom.function.output_mem_of_pairMember rs) hz.2.2 bounds.2
     obtain_dep ⟨t,a,ht,za,ta⟩ := h.refine_l hZF hz.1 hz.2.1 qr rs zs
-    have zs' := h.target.order.trans z b' s' hz.1 meet'.1 (h.hom.function.output_mem_of_pairMember rs') zb' bounds'.2
+    haveₛ zs' := h.target.order.trans .. hz.1 meet'.1 (h.hom.function.output_mem_of_pairMember rs') zb' bounds'.2
     have ar' := ((h.adjoint z a za).2.2 r' s' rs').mp zs'
     have tr' := (h.order a r' (h.projection.output_mem_of_pairMember za) (h.principal.output_mem_of_pairMember qr')).mp ar' t ta
     obtain_dep ⟨t',tt',tq'⟩ := ((h.graph q' r').mp qr').2.dense_l hZF h.small tr' t (below_refl_l h.small ht.1 ht.2.1)
-    have tq := h.small.trans t' t q tt'.1 ht.1 ((k.mem_l hZF pair).mp hv).1.1 tt'.2.2 ht.2.2
+    haveₛ tq := h.small.trans .. tt'.1 ht.1 ((k.mem_l hZF pair).mp hv).1.1 tt'.2.2 ht.2.2
     have tc := h.small.trans t' q c tt'.1 ((k.mem_l hZF pair).mp hv).1.1
       (h.cone.1 c (h.principal.input_mem_of_pairMember ca)).1 tq ((k.mem_l hZF pair).mp hv).1.2.2
     have t'a := ((h.family a).mp (h.projection.output_mem_of_pairMember za)).1.2.1 t t' ht.1 tt' ta

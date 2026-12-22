@@ -45,11 +45,11 @@ theoremₛ co_seed_generic_l {ω D c R Q T p} (hw : M.IsOmega ω) (dc : Dc_d I �
       Generic_d (smdl_structure_l I (R := R) src.1.2.1) ⟨Q,qD⟩ ⟨T,tD⟩ ⟨Q,qD⟩ (fun x => M.mem x.val U) := by
   obtain_dep ⟨h,hi⟩ := count
   obtain_dep ⟨e,ef,retract⟩ := ZF.injection_retract_l I Z hi (fun _ h => h) (tr Q qD p pq)
-  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l Z hw dc order ef pq
-  obtain_dep ⟨N,E,U,range,reads,entries,g,_⟩ := gn_run_filter_l Z hw order (fn0_of_function_l kp ef) ff fu run
-  have old x : M.mem x N ↔ M.mem x D := ⟨fun xN => ((range x).mp xN).elim fun _ h => ef.output_mem_of_pairMember h,
+  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := fillₛ gn_run_exists_l via []
+  obtain_dep ⟨N,E,U,range,reads,entries,g,_⟩ := fillₛ gn_run_filter_l via [fn0_of_function_l kp ef]
+  have old x : M.mem x N ↔ M.mem x D := ⟨fun xN => ((range x).mp xN).elim fun _ h => by chaseₛ,
     fun xd => by
-      obtain_dep ⟨i,_,xi⟩ := hi.1.2.2 x xd
+      chaseₛ [hi] at x as ⟨i,_,xi⟩
       exact (range x).mpr ⟨i,retract x i xi⟩⟩
   obtain_dep ⟨z,hz,_⟩ := hw.1.1
   have pu := (entries p).mpr ⟨pq,z,p,zero z hz,order.refl p pq⟩
@@ -58,7 +58,7 @@ theoremₛ co_seed_generic_l {ω D c R Q T p} (hw : M.IsOmega ω) (dc : Dc_d I �
   have mem := smem_member_l I src.1 src.2
   have inj : Function.Injective j := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
-  have localOrder := co_cond_order_native_l Z tr src kD qD tD qD order
+  haveₛ localOrder := co_cond_order_native_l via []
   have native := Gset_d.ground_global_kp_l Z.1 j inj full kD localOrder
     (fun A dense => (reads A.val).mpr ⟨(old _).mpr A.property,by balance [image_global_dense_kp_l Z.1]⟩) g
   refine ⟨U,pu,⟨g.proper,g.inhabited,g.upward,g.directed,?_⟩,native⟩
@@ -96,7 +96,7 @@ theoremₛ co_pos_generic_props_l {κ D c R P J q H}
     (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
     (raw : Il_pos_generic_d D R κ J q H) :
     FilterZF.Rel_ultra_d (ℳ := M) κ P H ∧ Co_normal_d D κ H ∧ ∀ A, M.mem A H → ¬ M.mem A J := by
-  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,_,ultra⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
+  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,_,ultra⟩ := fillₛ il_ideal_generic_l via []
   let L := smdl_structure_l I (R := R) src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
   let k : L.Domain := ⟨κ,κD⟩
@@ -120,7 +120,7 @@ theoremₛ co_pos_generic_props_l {κ D c R P J q H}
   subst q
   let q : L.Domain := ⟨Q,qD⟩
   let t : L.Domain := ⟨T,tD⟩
-  have order₀ := co_pos_order_l Z tr src kD qD tD ord
+  haveₛ order₀ := co_pos_order_l via []
   obtain_dep ⟨hD,positive,native⟩ := (il_pos_generic_iff_l Z src.1 k j q t order₀).mp raw
   let v (p : M.Domain) (ph : M.mem p H) : L.Domain := ⟨p,hD p ph⟩
   have proper p (ph : M.mem p H) : M.mem p Q ∧ p ≠ Q :=
@@ -155,8 +155,8 @@ theoremₛ co_seed_ideal_l {ω κ D c R P J p} (hw dc tr src kD count κD pD jD 
     (pp : M.mem p P) (pj : ¬ M.mem p J) :
     ∃ Q U, M.mem p U ∧ Il_pos_generic_d D R κ J Q U ∧ FilterZF.Rel_ultra_d (ℳ := M) κ P U ∧
       Co_normal_d D κ U ∧ ∀ A, M.mem A U → ¬ M.mem A J := by
-  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,order,_⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
-  obtain_dep ⟨U,pu,g,native⟩ := co_seed_generic_l Z hw dc tr src kD count qD tD order ((pos p).mpr ⟨pp,pj⟩)
+  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,order,_⟩ := fillₛ il_ideal_generic_l via []
+  obtain_dep ⟨U,pu,g,native⟩ := fillₛ co_seed_generic_l via [(pos p).mpr ⟨pp,pj⟩]
   let L := smdl_structure_l I (R := R) src.1.2.1
   let k : L.Domain := ⟨κ,κD⟩
   let j : L.Domain := ⟨J,jD⟩
@@ -165,7 +165,7 @@ theoremₛ co_seed_ideal_l {ω κ D c R P J p} (hw dc tr src kD count κD pD jD 
   have positive : Id_pos_carrier_d k j q := fun a => (mem a q).trans ((pos a.val).trans
     (and_congr ((power a.val).trans ((and_iff_right a.property).trans (co_native_subset_l Z tr src a k).symm))
       (not_congr (mem a j).symm)))
-  have raw := (il_pos_generic_iff_l Z src.1 k j q ⟨T,tD⟩ (co_pos_order_l Z tr src kD qD tD ord)).mpr
+  have raw := (il_pos_generic_iff_l Z src.1 k j q ⟨T,tD⟩ (fillₛ co_pos_order_l via [])).mpr
     ⟨fun x xu => tr Q qD x (g.proper x xu).1,positive,native⟩
   exact ⟨Q,U,pu,raw,by balance [co_pos_generic_props_l]⟩
 

@@ -59,7 +59,7 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
     ∃ f ∈ G, kpair0_sat_l(t,f,x)⟫ using I
   case unique =>
     rintro i _ x y ⟨_,t,it,_,_,tag⟩ ⟨_,u,iu,_,_,tag'⟩
-    exact (unique it iu tag tag').2
+    balance [unique]
   obtainₛ F, fn, read := ⟪i ∈ ω ↦ h ∈ H | h ∈ H ∧ ∃ t, rd_entry0_sat_l(i,t,S) ∧
     ∃ f ∈ G, (∃ x ∈ δ, kpair0_sat_l(t,f,x)) ∧ Cp0_d(κ,A,α,f,r,h)⟫ using I
   case total =>
@@ -67,7 +67,7 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
     obtain_dep ⟨t,f,x,it,fg,xd,tag⟩ := row i iw
     obtain ⟨ff,cf⟩ := (sp f).mp fg
     obtain_dep ⟨h,ch,cmp⟩ := ck.comp_l Z hw ca co cf cr ff fr
-    exact ⟨h,(space h).mpr ⟨ch,cmp.1⟩,t,it,f,fg,⟨x,xd,tag⟩,cmp⟩
+    balance [cmp.1]
   case unique =>
     rintro i _ h l ⟨_,t,it,f,fg,⟨x,_,tag⟩,p⟩ ⟨_,u,iu,g,_,⟨y,_,tag'⟩,q⟩
     obtain rfl := (unique it iu tag tag').1

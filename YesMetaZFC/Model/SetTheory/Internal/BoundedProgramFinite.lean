@@ -43,7 +43,7 @@ theoremₛ sg_set_bounded_l (Z) {ω e n j g t}
   obtain_dep ⟨m, G, U, q, _, c, hU, _, qU, test⟩ := sg_bset_build_l I Z (D := D) hw ht hn
     (hw.transitive k t ht j hj) (hw.transitive k t ht g hg) (ne hj) (ne hg) hF hT
   refine ⟨m, G, q, U, c.program, hU, qU, fun hs tr hE hf jf gf => ?_⟩
-  exact (test.read_l I Z hw ht hn hj hg nt c.program hs tr hE hf jf gf).trans
+  exact (fillₛ test.read_l via [c.program]).trans
     (and_congr Iff.rfl (forall_congr' fun x => imp_congr_right fun _ =>
       iff_congr Iff.rfl (exists_congr fun i => and_congr_right fun _ => and_congr (not_congr (skip i)) Iff.rfl)))
 

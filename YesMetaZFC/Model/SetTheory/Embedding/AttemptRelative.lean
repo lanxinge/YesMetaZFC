@@ -47,7 +47,7 @@ theoremₛ At_node_d.prefix_l {ω A R B S e τ n m p s}
     (fn0_function_l (ZF.modelsKP hZF) h.function).1).mpr sub
   have hnm : M.MemberSubset n m := fun i hi => by
     obtain_dep ⟨y, _, hiy⟩ := hs.2.1 i hi
-    exact (h.function.bound_l ((res.2 i y).mp hiy).2).1
+    chaseₛ [h]
   have entry i y (hi : M.mem i n) : Rd_entry_d i y s ↔ Rd_entry_d i y p :=
     (res.2 i y).trans (and_iff_right hi)
   refine ⟨hn, hs, fun i hi j hj => ?_, fun i hi x hx y hy he hτ => ?_, ?_⟩
@@ -57,7 +57,7 @@ theoremₛ At_node_d.prefix_l {ω A R B S e τ n m p s}
   · intro b l F E D q a t hb hF bound hE hD hq ha ht
     have ht' : Cp0_d b m B q p t := ⟨ht.1, fun i hi => by
       obtain_dep ⟨k, hk, y, hy, hik, hky, hiy⟩ := ht.2 i hi
-      exact ⟨k, hnm k hk, y, hy, hik, (entry k y hk).mp hky, hiy⟩⟩
+      balance via []⟩
     balance [h.elementary, hq.mono_target_l]
 
 theoremₛ at_node_of_l {ω c d A R B S j e τ n p}
@@ -71,12 +71,12 @@ theoremₛ at_node_of_l {ω c d A R B S j e τ n p}
     have ey := (fn0_function_l (ZF.modelsKP hZF) hp.1).1.2 i b y hpb hpy
     exact ex ▸ ey ▸ hab
   refine ⟨hnω, hp.1, fun i hi k hk => ⟨?_, ?_⟩, fun i hi x _ y _ hex hτ => ?_, ?_⟩
-  · chaseₛ [hp.1.2, hj.1.1.1]
+  · balance via [hp.1.2, hj.1.1.1]
   · rintro ⟨y, _, hiy, hky⟩
     obtain_dep ⟨x, hx, hix⟩ := he.2.1 i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)
     obtain_dep ⟨z, _, hkz⟩ := he.2.1 k (hω.transitive (ZF.modelsKP hZF) n hnω k hk)
-    exact ⟨x, hx, hix, (hj.1.2 z x y (maps k z y hk hkz hky) (maps i x y hi hix hiy)) ▸ hkz⟩
-  · chaseₛ [hp.1.2, hj.1.1.1]
+    chaseₛ
+  · balance via [hp.1.2, hj.1.1.1]
   · intro b l F E D q s t hb hF bound hE hD hq ha ht r hr
     have mapped : Cp0_d b A B s j t := ⟨ht.1, fun v hv => by
       obtain_dep ⟨i, _, x, hx, hvi, hix, hvx⟩ := ha.2 v hv
@@ -101,7 +101,7 @@ include hZF in
 theoremₛ at_index_bound_l {ω b q} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hq : Fn0_d b ω q) : ∃ n, M.mem n ω ∧ Fn0_d b n q := by
   have hf := fn0_function_l (ZF.modelsKP hZF) hq
-  obtainₛ D, hD := ⟪ranₛ(q)⟫
+  letₛ D := ⟪ranₛ(q)⟫
   have fd := hq.retarget_l (fun i x h => (hD x).mpr ⟨i, h⟩)
   have finite : Finite_d I ω D := ⟨b, hb, ZF.ordinal_image_bound_l I hZF ((hω.isOrdinal (ZF.modelsKP hZF)).mem hb)
     (ZF.exists_inclusionInjection hZF I (source := b) (fun _ h => h)) (fn0_function_l (ZF.modelsKP hZF) fd)
@@ -111,7 +111,7 @@ theoremₛ at_index_bound_l {ω b q} (hω : M.IsOmega ω) (hb : M.mem b ω)
   obtain_dep ⟨z, _, hz⟩ := hω.1.1
   obtain_dep ⟨n, hn, sub⟩ := ZF.finite_union_bound_l I hZF hω (hω.isOrdinal (ZF.modelsKP hZF)) hu ⟨z, hz⟩ finite
     (fun x hx => ((hD x).mp hx).elim fun _ hi => (hq.bound_l hi).2)
-  exact ⟨n, hn, fd.mono_target_l sub⟩
+  balance [fd.mono_target_l]
 
 include hZF in
 theoremₛ at_upper_l {ω i k} (hω) (hi : M.mem i ω) (hk : M.mem k ω) :
@@ -138,7 +138,7 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
   have ef := fn0_function_l (ZF.modelsKP hZF) he
   have jf := fn0_function_l (ZF.modelsKP hZF) hj.1
   have maps i x y (hix : Rd_entry_d i x e) (hiy : Rd_entry_d i y g) : Rd_entry_d x y j := by
-    obtain_dep ⟨k, hk, hxk⟩ := hι.2.1 x (he.bound_l hix).2
+    chaseₛ [hι] at x as ⟨k, hk, hxk⟩
     obtain_dep ⟨n, hn, hin, hkn⟩ := at_upper_l hZF hω (he.bound_l hix).1 hk
     obtain_dep ⟨p, node, res⟩ := branch n hn
     obtain_dep ⟨v, _, hip, hkp⟩ := (node.coherent i hin k hkn).mp ⟨x, (he.bound_l hix).2, hix, hsect x k hxk⟩
@@ -146,8 +146,8 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
     exact (hj.value_l hι hg hxk).mpr (eq ▸ ((res.2 k v).mp hkp).2)
   have inject : M.IsSetInjective I j := by
     intro x z y hxy hzy
-    obtain_dep ⟨i, hi, hxi⟩ := hι.2.1 x (hj.1.bound_l hxy).1
-    obtain_dep ⟨k, hk, hzk⟩ := hι.2.1 z (hj.1.bound_l hzy).1
+    chaseₛ [hι] at x as ⟨i, hi, hxi⟩
+    chaseₛ [hι] at z as ⟨k, hk, hzk⟩
     obtain_dep ⟨n, hnω, hin, hkn⟩ := at_upper_l hZF hω hi hk
     obtain_dep ⟨p, node, res⟩ := branch n hnω
     have hip := (res.2 i y).mpr ⟨hin, (hj.value_l hι hg hxi).mp hxy⟩
@@ -155,33 +155,33 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
     obtain_dep ⟨a, _, hia, hka⟩ := (node.coherent i hin k hkn).mpr ⟨y, (hj.1.bound_l hxy).2, hip, hkp⟩
     exact (ef.1.2 i x a (hsect x i hxi) hia).trans (ef.1.2 k z a (hsect z k hzk) hka).symm
   refine ⟨⟨⟨jf, inject⟩, ?_⟩, (fun x y hx hy hτ => ?_), maps⟩
-  · obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  · obtainₛ C from scode_exists_l I hZF hω
     refine ⟨C, hC, fun a f v ha hf hv assign => ?_⟩
     obtain_dep ⟨l, F, r, code⟩ := (hC a).mp ha
     obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
     have sub := hω.transitive (ZF.modelsKP hZF) b hb
-    obtainₛ s, hs := ⟪f ↾ b⟫ using I
-    obtainₛ t, ht := ⟪v ↾ b⟫ using I
+    letₛ s := ⟪f ↾ b⟫ using I
+    letₛ t := ⟪v ↾ b⟫ using I
     have sf := fn0_of_function_l (ZF.modelsKP hZF) (hs.isSetFunctionFromTo hf sub)
     have tf := fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo hv sub)
-    obtain_dep ⟨q, hq⟩ := cp0_exists_l (ZF.modelsKP hZF) sf hι
+    obtainₛ q from cp0_exists_l (ZF.modelsKP hZF) sf hι
     obtain_dep ⟨n, hnω, qn⟩ := at_index_bound_l hZF hω hb hq.1
     obtain_dep ⟨p, node, res⟩ := branch n hnω
     have source : Cp0_d b ω A q e s := ⟨sf, fun u hu => by
-      obtain_dep ⟨x, hx, hux⟩ := sf.2.1 u hu
-      obtain_dep ⟨i, hi, hxi⟩ := hι.2.1 x hx
-      exact ⟨i, hi, x, hx, (hq.value_l sf hι hux).mpr hxi, hsect x i hxi, hux⟩⟩
+      chaseₛ [sf] at u as ⟨x, hx, hux⟩
+      chaseₛ [hι] at x as ⟨i, hi, hxi⟩
+      balance [hq.value_l]⟩
     have target : Cp0_d b n B q p t := ⟨tf, fun u hu => by
-      obtain_dep ⟨x, hx, hux⟩ := sf.2.1 u hu
-      obtain_dep ⟨i, hi, hxi⟩ := hι.2.1 x hx
-      obtain_dep ⟨y, hy, hxy⟩ := hj.1.2.1 x hx
+      chaseₛ [sf] at u as ⟨x, hx, hux⟩
+      chaseₛ [hι] at x as ⟨i, hi, hxi⟩
+      chaseₛ [hj.1] at x as ⟨y, hy, hxy⟩
       have hui := (hq.value_l sf hι hux).mpr hxi
       have huv := assign u (sub u hu) x y ((hs.2 u x).mp hux).2 hxy
       chaseₛ⟩
-    obtainₛ E, hE := ⟪b ⟶ A⟫ using I
-    obtainₛ D, hD := ⟪b ⟶ B⟫ using I
-    obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
-    obtainₛ D₀, hD₀ := ⟪ω ⟶ B⟫ using I
+    letₛ E := ⟪b ⟶ A⟫ using I
+    letₛ D := ⟪b ⟶ B⟫ using I
+    letₛ E₀ := ⟪ω ⟶ A⟫ using I
+    letₛ D₀ := ⟪ω ⟶ B⟫ using I
     have left := ssat_spaces_l I hZF (R := R) code.2.1 bound hE₀ hE sub (fun _ h => h) code.2.2
       ((hE₀ f).mpr hf) ((hE s).mpr (fn0_function_l (ZF.modelsKP hZF) sf))
       (fun i x hi => ((hs.2 i x).trans (and_iff_right hi)).symm)
@@ -191,7 +191,7 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
     exact (satisfies_decode_l I hZF.1 hm code hE₀).trans (left.trans
       ((node.elementary b l F E D q s t hb code.2.1 bound hE hD qn source target r code.2.2).trans
         (right.symm.trans (satisfies_decode_l I hZF.1 hn code hD₀).symm)))
-  · obtain_dep ⟨i, hi, hxi⟩ := hι.2.1 x hx
+  · chaseₛ [hι] at x as ⟨i, hi, hxi⟩
     obtain_dep ⟨n, hni, hnω⟩ := hω.1.2 i hi
     obtain_dep ⟨p, node, res⟩ := branch n hnω
     exact (hj.value_l hι hg hxi).mpr ((res.2 i y).mp
@@ -284,7 +284,7 @@ theoremₛ at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term
     have fn : Fn0_d l L F := fn0_of_function_l (ZF.modelsKP hZF)
       ⟨hF.2.1.2.1, hF.2.1.2.2, fun a ha => ((hF.2.1.2.2 a).mp ha).imp
         fun x hx => ⟨(range x).mpr ⟨a, hx⟩, hx⟩⟩
-    have program := fb_program_of_l (ZF.modelsKP hZF) hF hb bound fn
+    haveₛ program := fb_program_of_l via [hF]
     obtain_dep ⟨E', D', C, H, C', H', space, space', ev, ev', test⟩ := h b l L F program
     have eqE := hZF.1.eq_of_same_members E' E (fun f =>
       ((fv_space_l (ZF.modelsKP hZF) hb hJ).mp space f).trans (hE f).symm)
@@ -327,12 +327,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def At_relative_d (hKP : M.Models KP) (Z ω A R B S e n p Q J K : M.Domain) : Prop :=
+noncomputable defₛ At_relative_d (hKP : M.Models KP) (Z ω A R B S e n p Q J K : M.Domain) : Prop :=
   ∀ b l L F, M.mem b Z → M.mem l Z → M.mem L Z → M.mem F Z → Fb_program_d hKP ω b l L F →
     ∃ E D C H C' H', M.mem E Z ∧ M.mem D Z ∧ M.mem C Z ∧ M.mem H Z ∧ M.mem C' Z ∧ M.mem H' Z ∧
       At_cert_d hKP ω A R B S e n p Q J K b l L F E D C H C' H'
 
-theoremₛ at_relative_sat_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
+theoremₛ at_relative_sat_l (hKP) {Z} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x : M.Domain // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d)
     (ω A R B S e n p Q J K : Term d) :
     Formula.satisfies ρ (at_elementary_m ω A R B S e n p Q J K) ↔ At_relative_d hKP Z

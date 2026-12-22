@@ -17,23 +17,23 @@ theoremₛ reg_surj_ccc_l (hZF : M.Models ZF) {ω P R z Q S w F}
   obtainₛ (point) K, hK, hk := ⟪q ∈ A ↦ p ∈ P | Entry_d(p, q, F)⟫ using I
   case value =>
     intro q hq
-    obtain ⟨p, hp⟩ := hs q (ha.1 q hq).1 (ha.1 q hq).2
+    obtainₛ p from hs q (ha.1 q hq).1 (ha.1 q hq).2
     exact ⟨p, (h.domain p q hp).1, hp, fun r hr => h.injective p r q hp hr⟩
   have edge {q p} (hp : Entry_d M q p K) := ((hk q p).mp hp).2
-  obtainₛ D, hD := ⟪ranₛ(K)⟫
+  letₛ D := ⟪ranₛ(K)⟫
   have hKD : M.IsSetInjectionFromTo I K A D := by
     refine ⟨⟨hK.1, hK.2.1, fun q hq => ?_⟩, fun q r p hq hr => h.functional p q r (edge hq) (edge hr)⟩
-    obtain_dep ⟨p, _, hp⟩ := hK.2.2 q hq
+    chaseₛ [hK] at q as ⟨p, _, hp⟩
     exact ⟨p, (hD p).mpr ⟨q, hp⟩, hp⟩
   have hd : Antichain_d M P R z D := by
     refine ⟨fun p hp => ?_, fun p r hp hr hpr => ?_⟩
-    · obtain ⟨q, hq⟩ := (hD p).mp hp
+    · obtainₛ q from (hD p).mp hp
       exact ⟨(h.domain p q (edge hq)).1, (h.domain p q (edge hq)).2.1⟩
-    · obtain ⟨q, hq⟩ := (hD p).mp hp
+    · obtainₛ q from (hD p).mp hp
       obtain ⟨s, hs⟩ := (hD r).mp hr
-      have he := ha.2 q s (hK.input_mem_of_pairMember hq) (hK.input_mem_of_pairMember hs)
+      have he := ha.2 q s (by chaseₛ) (by chaseₛ)
         ((h.compat p r q s (edge hq) (edge hs)).mpr hpr)
-      exact hK.1.2 q p r hq (he ▸ hs)
+      balance [hK.1.2]
   balance [ZF.exists_compositionInjection] via [hc D hd]
 
 end YesMetaZFC.Model.Forcing.Internal

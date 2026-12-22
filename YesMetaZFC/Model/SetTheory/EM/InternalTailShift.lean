@@ -35,18 +35,18 @@ theoremₛ ep_join_l (z : M.Models ZF) {ω H h n a v}
     · exact Or.inr ⟨j,(tail.2 j x).mpr ⟨hj,i,ij,ix⟩,ij⟩
   refine_pack ⟨k,s,hk,add,⟨fn0_of_function_l kp fs,⟨⟨⟨hw.members_areOrdinals kp k hk,fs.1,fs.2.1⟩,?_⟩,?_⟩⟩,head,tail⟩
   · intro i _ x ix
-    exact (parts ix).elim (fun ix => ha.2.1.2 i (fa.input_mem_of_pairMember ix) x ix)
-      (fun ⟨j,jx,_⟩ => hv.2.1.2 j (fv.input_mem_of_pairMember jx) x jx)
+    exact (parts ix).elim (fun ix => ha.2.1.2 i (by chaseₛ) x ix)
+      (fun ⟨j,jx,_⟩ => hv.2.1.2 j (by chaseₛ) x jx)
   · intro i _ j _ ij x y ix jy
     rcases parts ix with ix | ⟨i',ix',ia⟩ <;> rcases parts jy with jy | ⟨j',jy',ja⟩
-    · exact ha.2.2 i (fa.input_mem_of_pairMember ix) j (fa.input_mem_of_pairMember jy) ij x y ix jy
+    · balance [ha.2.2]
     · balance [sep]
-    · have ji := ZF.ordinalAddition_left_member_mem_value z I ho (no.mem (fv.input_mem_of_pairMember ix'))
+    · have ji := ZF.ordinalAddition_left_member_mem_value z I ho (no.mem (by chaseₛ))
           (fa.input_mem_of_pairMember jy) ia
       exact (KP.mem_irrefl_d kp i (((hw.members_areOrdinals kp k hk).mem (fs.input_mem_of_pairMember ix)).transitive
         j ji i ij)).elim
-    · have ih := fv.input_mem_of_pairMember ix'
-      have jh := fv.input_mem_of_pairMember jy'
+    · chaseₛ as ih : M.mem i' n
+      chaseₛ as jh : M.mem j' n
       have lt : M.mem i' j' := by
         rcases no.wellOrder.linear.compare i' ih j' jh with eq | lt | gt
         · have e := z.1.eq_of_same_members i' j' eq
@@ -77,7 +77,7 @@ theoremₛ ep_run_l (z) {ω κ β H e δ n}
   case unique =>
     intro i hi x y hx hy
     obtain_dep ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I δ (io i hi)
-    exact (u x hx).trans (u y hy).symm
+    balance [u]
   case bound =>
     exact fun i x hi hx => ZF.oa_finite_bound_l z I hw lim hd
       ((hw.isOrdinal kp).transitive n hn i hi) hx
@@ -85,16 +85,16 @@ theoremₛ ep_run_l (z) {ω κ β H e δ n}
   have read i x : Rd_entry_d i x t ↔ M.mem i n ∧ ∃ j, M.mem j β ∧ M.IsOrdinalAddition I j δ i ∧ Rd_entry_d j x e := by
     refine (comp i x).trans ⟨?_,?_⟩
     · chaseₛ
-    · chaseₛ
+    · balance via []
   refine ⟨t,⟨fn0_of_function_l kp ft,⟨⟨⟨hw.members_areOrdinals kp n hn,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩,read⟩
   · intro i _ x ix
     obtain_dep ⟨_,j,hj,_,jx⟩ := (read i x).mp ix
-    exact inc.1.2 j (sub j hj) x jx
+    balance [inc.1.2]
   · intro i hi j hj ij x y ix jy
     obtain_dep ⟨_,a,ha,ia,ax⟩ := (read i x).mp ix
     obtain_dep ⟨_,b,hb,jb,by₀⟩ := (read j y).mp jy
     have ab := (ZF.ordinalAddition_isNormalOrdinalFunction z I (lim.1.mem hd)).2.1 i j (io i hi) (io j hj) ij a b ia jb
-    exact inc.2 a (sub a ha) b (sub b hb) ab x y ax by₀
+    balance [inc.2]
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_InternalTailRows
@@ -128,7 +128,7 @@ private theoremₛ ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b
     obtain rfl := fs_tail_unique_l I z.1 bj hb
     obtain rfl := unique sj hs'
     obtain rfl := mc_join_unique_l I z no add ft ft' ht ht' bt bt'
-    exact ⟨x,ex,ey⟩
+    balance via []
   · balance via []
 
 set_option maxHeartbeats 500000 in
@@ -151,7 +151,7 @@ private theoremₛ ep_value_pool_l (z) {ω κ c X u o p l w h n k a S} :
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr ab
     obtain_dep ⟨v', hv, y', hy, pair⟩ := (prod r).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr pair
-    exact ⟨hv, hy, q⟩
+    balance via []
   · rintro ⟨hv, hy, h⟩
     obtain_dep ⟨r, vr⟩ := I.total v y
     exact ⟨r, vr, (sep r).mpr ⟨(prod r).mpr ⟨v, hv, y, hy, vr⟩, v, y, vr, h⟩⟩
@@ -206,13 +206,13 @@ theoremₛ ep_shift_l (z)
     intro r
     obtain_dep ⟨_,i,hi,iy⟩ := (tq.2 zero y).mp r
     exact ((ZF.ordinalAddition_zero_iff z I hz).mp hi) ▸ iy
-  obtain_dep ⟨y,_,zy⟩ := (ff ht).2.2 zero nz
+  chaseₛ [(ff ht)] at zero as ⟨y,_,zy⟩
   have xy := (bt zero y zy).elim (fun eq => eq ▸ xb)
     (fun by₀ => (ord.mem ((ff ht).output_mem_of_pairMember zy)).transitive b by₀ x xb)
   have oldReg : Ep_reg_d I ω c X u o p l w h s := ⟨x,y,eval,(first tail).mpr zy,xy⟩
   obtain_dep ⟨D,hD,ds⟩ := nu_tail_l z ord measure.ultra measure.nonprincipal measure.complete bc
   obtainₛ H', inter := ⟪z ∈ H | z ∈ D⟫
-  have hH' := FilterZF.inter_mem_d measure.ultra.1 hH hD inter
+  haveₛ hH' := FilterZF.inter_mem_d via [measure.ultra.1]
   letₛ S := ⟪s ∈ (n ⟶ H as F) | Formula.satisfies_isIncreasingOrdinalSequence_iff(s, n)⟫ using I with sep
   have typed s : M.mem s S ↔ Ep_tuple_d I n H s :=
     (sep s).trans (and_congr ((hF s).trans ⟨fn0_of_function_l kp, fn0_function_l kp⟩) Iff.rfl)
@@ -227,7 +227,7 @@ theoremₛ ep_shift_l (z)
       obtain_dep ⟨hj,γ,hγ,add,γy⟩ := (run j y).mp jy
       have xξ := (ord.mem (sub ξ ξH)).transitive b ((ds ξ).mp ξD).2 x (ab i x ix)
       rcases ZF.ordinalAddition_left_eq_or_mem z I (no.mem hj) add with eq | lt
-      · exact en.1.1.1.2 γ ξ y (eq ▸ δξ) γy ▸ xξ
+      · balance [en.1.1.1.2]
       · have ξy := inc.2 δ hδ γ hγ lt ξ y δξ γy
         exact (ord.mem ((ff hf).output_mem_of_pairMember jy)).transitive ξ ξy x xξ
     obtain_dep ⟨q,fq,aq,fqtail⟩ := join hf apart
@@ -273,17 +273,17 @@ theoremₛ ep_shift_l (z)
     obtain_dep ⟨m,j,_,sum,fj,qj,gj⟩ := ep_join_l z hw hk hn fq hg (by
       intro i j x y ix jy
       rcases (ZF.ordinalAddition_mem_iff z I no add).mp ((ff fq).input_mem_of_pairMember ix) with hi | ⟨p,hp,ip⟩
-      · exact ag i j x y ((head.2 i x).mpr ⟨hi,ix⟩) jy
-      · exact fg p j x y ((tail.2 p x).mpr ⟨hp,i,ip,ix⟩) jy)
+      · balance [ag]
+      · balance [tail.2])
     exact_pack ⟨m,j,sum,fj,qj,gj⟩
-  obtain_dep ⟨m,j,sum,fj,qj,gj⟩ := extend fq aq ftail hg (headApart hg ηH zg) fg
+  obtain_dep ⟨m,j,sum,fj,qj,gj⟩ := fillₛ extend via [headApart hg ηH zg]
   have yes := (ep_eq_read_l z no add (ff fr) aq ar gtail qj gj).mpr
     ⟨y,by balance [readVal] ,by balance [readVal]⟩
   obtain_dep ⟨s',fs',as',vtail⟩ := join hv av
   have at₀ i j a₀ y (ia : Rd_entry_d i a₀ a) (jy : Rd_entry_d j y t) : M.mem a₀ y :=
     (bt j y jy).elim (fun eq => eq ▸ ab i a₀ ia)
       (fun by₀ => (ord.mem ((ff ht).output_mem_of_pairMember jy)).transitive b by₀ a₀ (ab i a₀ ia))
-  obtain_dep ⟨m',j',sum',fj',sj',tj'⟩ := extend fs' as' vtail ht at₀ vt
+  obtain_dep ⟨m',j',sum',fj',sj',tj'⟩ := fillₛ extend via []
   obtain_dep ⟨_,_,uniq⟩ := ZF.ordinalAddition_existsUnique z I k no
   have me := (uniq m' sum').trans (uniq m sum).symm
   subst m'

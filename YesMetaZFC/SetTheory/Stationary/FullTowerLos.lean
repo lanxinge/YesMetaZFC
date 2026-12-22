@@ -36,7 +36,7 @@ theoremₛ ft_los_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
       cases t with
       | free j => cases hφ.2
       | bound j =>
-        change ft_member_d hZF order generic (ρ.bound i) (ρ.bound j) ↔ _
+        change (fillₛ ft_member_d .. (ρ.bound i) (ρ.bound j)) ↔ _
         rw [values i, values j]
         exact (ft_holds_mem_l hZF order generic r o i j).symm
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
@@ -60,22 +60,19 @@ theoremₛ ft_los_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     · rintro ⟨q, hq⟩
       induction q using Quotient.inductionOn with
       | h s =>
-        exact ⟨s, (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s))
-          (Fin.cases rfl (fun i => values i))).mp hq⟩
+        exact ⟨s, (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s)) (by rowₛ)).mp hq⟩
     · rintro ⟨s, hs⟩
       exact ⟨ft_class_l hZF order generic s, (ih hφ (Fin.cases s r)
-        (ρ.push (ft_class_l hZF order generic s)) (Fin.cases rfl (fun i => values i))).mpr hs⟩
+        (ρ.push (ft_class_l hZF order generic s)) (by rowₛ)).mpr hs⟩
   case forallE φ ih =>
     apply Iff.trans ?_ (ft_holds_all_l hZF hω hV carrier order generic hZFC φ hφ r o).symm
     change (∀ q, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push q) φ) ↔ _
     constructor
     · intro h s
-      exact (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s))
-        (Fin.cases rfl (fun i => values i))).mp (h _)
+      exact (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s)) (by rowₛ)).mp (h _)
     · intro h q
       induction q using Quotient.inductionOn with
-      | h s => exact (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s))
-          (Fin.cases rfl (fun i => values i))).mpr (h s)
+      | h s => exact (ih hφ (Fin.cases s r) (ρ.push (ft_class_l hZF order generic s)) (by rowₛ)).mpr (h s)
 
 /-- 原始商真正外延：纯语言的同前驱公式经 Łoś 回到地面实际相等。 -/
 theoremₛ ft_extensional_l : Extensional (N) := by
@@ -85,7 +82,7 @@ theoremₛ ft_extensional_l : Extensional (N) := by
     induction p using Quotient.inductionOn with
     | h t =>
       obtain ⟨o⟩ := M.nonempty
-      let r : Fin 2 → Ft_rep_m I G := Fin.cases s (Fin.cases t Fin.elim0)
+      let r : Fin 2 → Ft_rep_m I G := [s, t].get
       let ρ : Env (N) 2 := ⟨fun i => ft_class_l hZF order generic (r i), fun _ => ft_class_l hZF order generic s⟩
       let φ : Formula 0 2 := st_eq_m (.bound 0) (.bound 1)
       have raw : Definitional.Semantics.satisfies Semantics.interpretation ρ φ :=
@@ -110,7 +107,7 @@ theoremₛ ft_models_zfc_l : (N).Models ZFC := by
   have ground : Definitional.Semantics.satisfies Semantics.interpretation
       (⟨Fin.elim0, fun _ => o⟩ : Env M 0) φ :=
     (source_core_sat_l sentence.formula _).mpr (hZFC.2 sentence hs (fun _ => o))
-  obtain_dep ⟨a, ha⟩ := generic.inhabited
+  obtainₛ a from generic.inhabited
   have holds : Ft_holds_d hZF φ r o :=
     ⟨a, ha, fun i => Fin.elim0 i, fun _ _ => ⟨Fin.elim0, fun i => Fin.elim0 i, ground⟩⟩
   exact (source_core_sat_l sentence.formula ρ).mp
@@ -125,14 +122,14 @@ theoremₛ ft_elementary_l .. (φ hφ)
     (images : ∀ i, Ft_image_d hZF order generic (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
-  obtain_dep ⟨r, hr⟩ := wt_collect_l (α := Ft_rep_m I G)
+  obtainₛ r from wt_collect_l (α := Ft_rep_m I G)
     (P := fun i r => Ft_const_d I (ρ.bound i) r ∧ ft_class_l hZF order generic r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty
   apply (ft_los_l hZFC hω hV carrier order generic φ hφ r η (fun i => (hr i).2.symm) o).trans
   constructor
   · rintro ⟨a, ha, cover, truth⟩
     obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
-    obtain_dep ⟨z, hz⟩ := hs.2.2.1
+    obtainₛ z from hs.2.2.1
     obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).eval_unique_l I hZF.1 (hw i) ((hr i).1.eval_l hZF (cover i) hz)

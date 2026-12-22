@@ -53,14 +53,14 @@ theoremₛ capture_l {x} (i : M.Domain) (oi : M.IsOrdinal i) (cx : Dj_core_d k �
   have xh : M.mem x H.val := (hh u).mpr ⟨T, γ, tc, gt, _, inj.1⟩
   obtain_dep ⟨B, rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
   have tr := (tc.image_l (ZF.models_kpi_l W) K Subtype.val im.inj im.full).1
-  have ext := KP.kp_bijection_image_l l k Subtype.val im.inj im.full inj
+  haveₛ ext := KP.kp_bijection_image_l via [k, im.inj, im.full, inj]
   exact ⟨ρ, H.val, P, B, ordinal_down_l k oi reg.isCardinal.1 ii high, move, rank, xh,
     ZF.rk_transitive_bound_l I Z tr reg.isCardinal gr ⟨_, ext.1⟩ rank x tc.2.1⟩
 
 /-- 迭代到足够高处即可见到任意给定的 K 集合。 -/
 theoremₛ core_lower_l .. (cx) : Dj_lower_d k x := by
   obtain_dep ⟨ρ, T, P, B, _, move, rank, xt, xb⟩ :=
-    out.capture_l C hw wk card cut b cut.limit.1 cx
+    (fillₛ out.capture_l via [cut.limit.1])
   exact .inr ⟨ρ, T, P, B, move.iterable_l Z cut.iterable, rank, xt, xb⟩
 
 theoremₛ universe_l (x : M.Domain) : Dj_lower_d k x ↔ Dj_core_d k ω x :=
@@ -72,7 +72,7 @@ theoremₛ read_l {i r T P H x} (move : Dj_iterate_d k d.val Y V i r T P)
   have oi : M.IsOrdinal i := by
     obtain_dep ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := move
     exact ((dj_history0_iff_l k).mp rec).diagram.order.ordinal.mem step.predecessor_mem
-  obtain_dep ⟨_, _, _, _, ij, later, _, xt, _⟩ := out.capture_l C hw wk card cut i oi cx
+  obtain_dep ⟨_, _, _, _, ij, later, _, xt, _⟩ := fillₛ out.capture_l via []
   exact move.later_rank_l Z ij later rank sub xt
 
 end Dj_outer_d

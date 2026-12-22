@@ -32,7 +32,7 @@ noncomputable def of_operations_l (J : I → Type x) (s : (i : I) → J i → S)
   target i := t i.1
   value i := f i.1 i.2
 
-noncomputable def Closed_l (A : ∀ s, C s → Prop) : Prop :=
+noncomputable defₛ Closed_l (A : ∀ s, C s → Prop) : Prop :=
   ∀ i, (∀ j, A (F.sort i j) (F.arg i j)) → A (F.target i) (F.value i)
 
 /-- 实际最小闭包；递归前提仅出现在正位置。 -/
@@ -41,7 +41,7 @@ inductive Closure_l (A : ∀ s, C s → Prop) : ∀ s, C s → Prop where
   | rule (i : I) : (∀ j, Closure_l A (F.sort i j) (F.arg i j)) →
       Closure_l A (F.target i) (F.value i)
 
-theoremₛ closed_l (A : ∀ s, C s → Prop) : F.Closed_l (F.Closure_l A) :=
+theoremₛ closed_l (A) : F.Closed_l (F.Closure_l A) :=
   Closure_l.rule
 
 theoremₛ least_l {A B} (h : ∀ s a, A s a → B s a)
@@ -62,14 +62,14 @@ theoremₛ idempotent_l (A) {s a} :
   F.closure_iff_l (F.closed_l A)
 
 /-- 重编号或选取任意子族，不需要给指标选择逆函数。 -/
-noncomputable def reindex_l {J : Type y} (g : J → I) : RuleFamily_l C J where
+noncomputable defₛ reindex_l {J : Type y} (g : J → I) : RuleFamily_l C J where
   Arity j := F.Arity (g j)
   sort j := F.sort (g j)
   arg j := F.arg (g j)
   target j := F.target (g j)
   value j := F.value (g j)
 
-theoremₛ reindex_le_l {J : Type y} (g : J → I) {A : ∀ s, C s → Prop} {s a}
+theoremₛ reindex_le_l {J : Type y} (g) {A : ∀ s, C s → Prop} {s a}
     (h : (F.reindex_l g).Closure_l A s a) : F.Closure_l A s a :=
   (F.reindex_l g).least_l (B := F.Closure_l A) (fun _ _ => Closure_l.seed)
     (fun j h => Closure_l.rule (g j) h) h
@@ -83,7 +83,7 @@ theoremₛ reindex_iff_l {J : Type y} (g) (hg : Function.Surjective g)
   exact Closure_l.rule j h
 
 /-- 合并两个规则族；只提升输入指标，不提升模型载体。 -/
-noncomputable def sum_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J) : RuleFamily_l C (I ⊕ J) where
+noncomputable defₛ sum_l {J} (G : RuleFamily_l.{u, v, y, z} C J) : RuleFamily_l C (I ⊕ J) where
   Arity
     | .inl i => ULift.{z} (F.Arity i)
     | .inr i => ULift.{x} (G.Arity i)

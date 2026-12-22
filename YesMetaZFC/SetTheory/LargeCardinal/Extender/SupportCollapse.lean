@@ -53,7 +53,7 @@ theoremₛ Ew_raw_d.kernel_l (px : Rd_entry_d p x J) (qx : Rd_entry_d q x J) :
   exact bad (ew_ext_l Z hw ob lx dx base ((raw.node a).mp ag) ((raw.node b).mp bg)
     fun _ nr => ⟨step au bu nr,step bu au nr⟩)
 
-theoremₛ Ew_raw_d.subset_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
+theoremₛ Ew_raw_d.subset_l (px) (qy : Rd_entry_d q y J) :
     M.MemberSubset x y ↔ Ew_sub_d ω d ζ F p q := by
   have pg := (col.function.bound_l px).1
   have qg := (col.function.bound_l qy).1
@@ -71,7 +71,7 @@ theoremₛ Ew_raw_d.subset_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
     exact ((col.graph_l.2 q y qy).2.2 z).mpr ⟨r,rg,(raw.edge r q).mpr
       ⟨rg,qg,imp r ((raw.node r).mp rg) ((raw.edge r p).mp rp).2.2⟩,rz⟩
 
-theoremₛ Ew_raw_d.equal_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
+theoremₛ Ew_raw_d.equal_l (px qy) :
     x = y ↔ Ew_cmp_d true ω d ζ F p q := by
   refine ⟨fun eq => raw.kernel_l Z hw ob lx dx base col px (eq.symm ▸ qy),fun h => ?_⟩
   have fg {p q x y} (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J)
@@ -80,7 +80,7 @@ theoremₛ Ew_raw_d.equal_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
     exact ((ew_cmp_iff_l true).mp eq).mono_l fun _ _ same _ _ a b _ mem => same _ _ a b ▸ mem
   exact Z.1.eq_of_same_members x y fun t => ⟨fg px qy h t,fg qy px h.symm_l t⟩
 
-theoremₛ Ew_raw_d.member_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
+theoremₛ Ew_raw_d.member_l (px qy) :
     M.mem x y ↔ Ew_cmp_d false ω d ζ F p q := by
   rw [(col.graph_l.2 q y qy).2.2 x]
   have pg := (col.function.bound_l px).1

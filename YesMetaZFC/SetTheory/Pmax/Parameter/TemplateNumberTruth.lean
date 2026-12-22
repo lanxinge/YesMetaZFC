@@ -30,8 +30,8 @@ private theoremₛ kq_relation_cover_l {D R U}
     rw [Formula.satisfies_mem_iff]
     balance [edge]
   | atom s _ t =>
-    obtain_dep ⟨i,hi⟩ := rt_term_l (t 0) (closed 0)
-    obtain_dep ⟨j,hj⟩ := rt_term_l (t 1) (closed 1)
+    obtainₛ i from rt_term_l (t 0) (closed 0)
+    obtainₛ j from rt_term_l (t 1) (closed 1)
     cases s with
     | extensionalEq =>
       rw [Formula.satisfies_atom_extensionalEq_iff]
@@ -55,10 +55,9 @@ private theoremₛ kq_relation_cover_l {D R U}
     have read (a : {x : M.Domain // M.mem x D}) : Rr_denote_d I D R φ (Fin.cases a.val (fun i => (w i).val)) ↔
         Formula.satisfies ((⟨fun i => f (w i),fun _ => o⟩ : Env (rt_model_l U hn) _).push (f a)) φ := by
       let u : Fin (n+1) → {x : M.Domain // M.mem x D} := Fin.cases a w
-      have old : (fun i => (u i).val) = Fin.cases a.val (fun i => (w i).val) :=
-        funext (Fin.cases rfl (fun _ => rfl))
+      have old : (fun i => (u i).val) = Fin.cases a.val (fun i => (w i).val) := by rowₛ
       refine ((Iff.of_eq (congrArg (Rr_denote_d I D R φ) old)).symm.trans (ih closed u)).trans ?_
-      exact Formula.closed_env_l φ closed (funext (Fin.cases rfl (fun _ => rfl)))
+      exact Formula.closed_env_l φ closed (by rowₛ)
     exact ⟨fun ⟨a,ha,h⟩ => ⟨f ⟨a,ha⟩,(read ⟨a,ha⟩).mp h⟩,fun ⟨x,hx⟩ => by
       obtain ⟨a,rfl⟩ := onto x
       exact ⟨a.val,a.property,(read a).mpr hx⟩⟩
@@ -67,10 +66,9 @@ private theoremₛ kq_relation_cover_l {D R U}
     have read (a : {x : M.Domain // M.mem x D}) : Rr_denote_d I D R φ (Fin.cases a.val (fun i => (w i).val)) ↔
         Formula.satisfies ((⟨fun i => f (w i),fun _ => o⟩ : Env (rt_model_l U hn) _).push (f a)) φ := by
       let u : Fin (n+1) → {x : M.Domain // M.mem x D} := Fin.cases a w
-      have old : (fun i => (u i).val) = Fin.cases a.val (fun i => (w i).val) :=
-        funext (Fin.cases rfl (fun _ => rfl))
+      have old : (fun i => (u i).val) = Fin.cases a.val (fun i => (w i).val) := by rowₛ
       refine ((Iff.of_eq (congrArg (Rr_denote_d I D R φ) old)).symm.trans (ih closed u)).trans ?_
-      exact Formula.closed_env_l φ closed (funext (Fin.cases rfl (fun _ => rfl)))
+      exact Formula.closed_env_l φ closed (by rowₛ)
     exact ⟨fun h x => (onto x).elim fun a ha => ha ▸ (read a).mp (h _ a.property),
       fun h a ha => (read ⟨a,ha⟩).mpr (h (f ⟨a,ha⟩))⟩
 
@@ -142,7 +140,7 @@ theoremₛ Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
   have total (a : {x : E.Domain // E.mem x (e c.D)}) :
       ∃ x : (rt_model_l U hn).Domain, dec a.val x.val := by
     rcases contain a.val a.property with aB | ⟨i,ai⟩
-    · obtain_dep ⟨x,xV,h⟩ := fH.2.2 a.val aB
+    · chaseₛ [fH] at a.val as ⟨x,xV,h⟩
       exact ⟨⟨x,older x xV⟩,.inl h⟩
     · exact ⟨⟨r i,(vals _).mpr (.inr ⟨i,rfl⟩)⟩,.inr ⟨i,ai.symm,rfl⟩⟩
   obtain_dep ⟨f,df⟩ := Classical.axiomOfChoice total
@@ -162,8 +160,8 @@ theoremₛ Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
     · intro h
       rcases df a with ax | ⟨i,ai,xi⟩
       · rcases df b with by₀ | ⟨j,bj,yj⟩
-        · exact .inl ⟨(f a).val,fH.output_mem_of_pairMember ax,(f b).val,fH.output_mem_of_pairMember by₀,ax,by₀,h⟩
-        · exact .inr ⟨j,bj,(f a).val,fH.output_mem_of_pairMember ax,ax,yj ▸ h⟩
+        · exact .inl ⟨(f a).val,by chaseₛ,(f b).val,by chaseₛ,ax,by₀,h⟩
+        · exact .inr ⟨j,bj,(f a).val,by chaseₛ,ax,yj ▸ h⟩
       · exact (outside i (xi ▸ inV (f b).property h)).elim
   let w (i : Fin n) : {x : E.Domain // E.mem x (e c.D)} := ⟨e (c.tag i),tagD i⟩
   have here := kq_relation_cover_l ZE (hn := hn) f surj edges φ hc w o'

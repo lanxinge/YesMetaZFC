@@ -32,7 +32,7 @@ theoremₛ Eg_span_d.below_generator_l (hw : M.IsOmega ω) (oc : M.IsOrdinal χ)
   obtain_dep ⟨n,nw,q,inj,h⟩ := rep
   obtain_dep ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
   obtainₛ U,both := ⟪B ∪ {i}⟫
-  have small := ZF.finite_insert_l I Z hw fin both
+  haveₛ small := ZF.finite_insert_l via []
   have inside : M.MemberSubset U χ :=
     fun x hx => ((both x).mp hx).elim (sub x) (fun e => e.symm ▸ ic)
   obtain_dep ⟨m,mu,top⟩ := ZF.finite_max_l I Z hw oc small inside ⟨i,(both i).mpr (.inr rfl)⟩
@@ -67,13 +67,13 @@ variable (ty : M.TransitiveSet Y) (cd : M.MemberSubset χ d') (oc : M.IsOrdinal 
     (high : Eg_cofinal_d ω X j d χ)
 include ty cd oc high
 
-theoremₛ Eg_span_d.no_injection_l (rep : Eg_span_d ω X j d χ f) (ic : M.mem i χ)
+theoremₛ Eg_span_d.no_injection_l (rep ic)
     (inj : M.IsSetInjectionFromTo I f χ i) : False := by
-  obtain_dep ⟨γ,gc,ig,gen,small⟩ := rep.below_generator_l Z hw oc high ic
+  obtain_dep ⟨γ,gc,ig,gen,small⟩ := fillₛ rep.below_generator_l via []
   have gd := cd γ gc
   obtain_dep ⟨B,h⟩ := eg_hull_l Z hw src emb crit ty (crit.ordinal_image.transitive γ gd)
   have fb := (h.read f).mpr small
-  obtain_dep ⟨t,ti,gt⟩ := inj.1.2.2 γ gc
+  chaseₛ [inj] at γ as ⟨t,ti,gt⟩
   have tb := h.low _ ((oc.mem gc).transitive i ig t ti)
   obtain_dep ⟨D,db,fiber⟩ := h.closed.exists_l k .fiber fb tb fb
   have one : M.IsSingletonOf D γ := fun x => (fiber x).trans
@@ -83,10 +83,9 @@ theoremₛ Eg_span_d.no_injection_l (rep : Eg_span_d ω X j d χ f) (ic : M.mem 
 
 omit cd oc in
 /-- 在原支撑生成部分，χ 是基数。 -/
-theoremₛ Eg_hull_d.cardinal_l (ol : M.IsOrdinal L) (cl : M.mem χ L)
-    (bound : Eg_bound_d ω X j d L χ) (span : Eg_hull_d ω X j d L B) : Ra_card_d χ B := by
+theoremₛ Eg_hull_d.cardinal_l (ol : M.IsOrdinal L) (cl bound) (span : Eg_hull_d ω X j d L B) : Ra_card_d χ B := by
   have oc := ol.mem cl
-  have cd := crit.ordinal_image.transitive χ (bound.below_l Z hw src emb crit cl)
+  have cd := crit.ordinal_image.transitive χ (fillₛ bound.below_l via [])
   refine ⟨span.low _ cl,oc,?_⟩
   rintro i ic ⟨f,fb,inj⟩
   have rep := ((span.read f).mp fb).reduce_l Z hw src emb crit ty cd ol bound

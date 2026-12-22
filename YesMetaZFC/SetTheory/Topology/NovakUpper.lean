@@ -60,17 +60,17 @@ theoremₛ nv_open_tails_l (Z : M.Models ZFC) {ω κ ν P S τ J} (hw : M.IsOmeg
   have fD : M.IsSetFunctionFromTo I F ν D := ⟨ff.1, ff.2.1, fun a av =>
     (ff.2.2 a av).imp fun U au => ⟨(dr U).mpr ⟨a, au.2⟩, au.2⟩⟩
   have bound := ZF.ordinal_image_bound_l I h reg.isCardinal.1 (ZF.exists_inclusionInjection h I (fun _ => id)) fD
-    (fun U ud => ((dr U).mp ud).imp fun a au => ⟨ff.input_mem_of_pairMember au, au⟩)
+    (fun U ud => ((dr U).mp ud).imp fun a au => ⟨by chaseₛ, au⟩)
   intro enough
   obtain ⟨q, qs, common⟩ := enough D bound (fun U ud => by
     obtain ⟨a, au⟩ := (dr U).mp ud
-    exact ⟨ff.output_mem_of_pairMember au, dense a (ff.input_mem_of_pairMember au) U (((fr a U).mp au).2)⟩)
+    chaseₛ)
   let η := (⟨fun _ => J, fun _ => J⟩ : Env M 1).push q
   obtainₛ R, rr := ⟪a ∈ ν | Nv_time_d(J, q, a)⟫ using I
   have times a : M.mem a R ↔ Nv_time_d I J q a :=
     (rr a).trans ⟨fun ha => ha.2, fun ha => ⟨by
       obtain ⟨i, Y, yq, piece⟩ := ha
-      exact (data.piece i a Y piece).2.1, ha⟩⟩
+      balance [data.piece] , ha⟩⟩
   let χ : BinarySchema 2 := {code := closedₛ (nv_seen_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have see a i : χ.denote η a i ↔ Nv_seen_d I J q a i := readₛ nv_seen_sat_l I ..
   obtain ⟨g, gf, gr⟩ := ZFC.uniformize_formula_l I Z χ η (X := R) (Y := κ) (fun a ar => by
@@ -86,7 +86,7 @@ theoremₛ nv_open_tails_l (Z : M.Models ZFC) {ω κ ν P S τ J} (hw : M.IsOmeg
     exact free.2 B (inter_mem_d free.1.1 yq vq bb)
       ((fe_orth_iff_inter_l I h bb).mp (data.disjoint i a b Y V yp vp ne))⟩
   obtain ⟨a, av, upper⟩ := (ZF.small_subset_bounded_l I h reg (fun b br => ((rr b).mp br).1) kv ⟨g, gi⟩).exists_bound
-  obtain ⟨U, _, au⟩ := ff.2.2 a av
+  chaseₛ [ff] at a as ⟨U, _, au⟩
   obtain ⟨_, b, ab, seen⟩ := (((fr a U).mp au).2 q).mp (common U ((dr U).mpr ⟨a, au⟩))
   have br := (times b).mpr seen
   have bv := ((rr b).mp br).1
@@ -108,7 +108,7 @@ theoremₛ os_novak_omega2_l (Z) {ω κ ν c P S τ G} (hw)
   have vc : M.MemberSubset ν c := (sv.2.2 c pc.1 kc).elim
     (fun eq => eq ▸ fun _ => id) (fun vc => pc.1.1.transitive ν vc)
   obtain ⟨e, eb⟩ := pc.2
-  obtainₛ f, fi := ⟪ν ↪ c⟫ using I via vc
+  obtainₛ f, fi := ⟪ν ↪ c⟫ using I
   obtain ⟨T, mat⟩ := nv_refining_matrix_l I Z hw sc space.power gc hd
   obtain ⟨J, data⟩ := nv_pieces_l I Z hw kr sc.2.1 space.power pc (ZF.exists_compositionInjection h I fi eb.1) mat
   exact ⟨by balance [os_novak_omega1_l] , by balance [nv_open_tails_l, sv.2.1]⟩

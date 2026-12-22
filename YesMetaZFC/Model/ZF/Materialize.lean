@@ -11,23 +11,23 @@ namespace YesMetaZFC.Model.RankModel
 open Zermelo
 universe u
 
-noncomputable def rk_scan (r : V.{u}) (q : Query V.{u}) : V.{u} → Prop :=
+noncomputable defₛ rk_scan (r : V.{u}) (q : Query V.{u}) : V.{u} → Prop :=
   rk_min fun y => y ≺ r ∧ q.holds (· ≺ r) y
 
 noncomputable def rk_reach (r b : V.{u}) : Prop := ∀ t, t ≺ r →
   t ≼ b ∨ (∃ n, V.nat n ≺ r ∧ t ≼ V.nat n) ∨
     ∃ (q : Query V.{u}) (y : V.{u}), q.bounded b ∧ rk_scan r q y ∧ t ≼ y
 
-noncomputable def rk_good (r : V.{u}) : Prop :=
+noncomputable defₛ rk_good (r) : Prop :=
   (∃ t, t ≺ r) → ∃ b, b ≺ r ∧ rk_reach r b
 
 /-- 所有不高于 x 的秩都能到达时，把 x 纳入模型。 -/
-noncomputable def rk_domain (x : V.{u}) : Prop := ∀ r, r ≼ x → rk_good r
+noncomputable defₛ rk_domain (x : V.{u}) : Prop := ∀ r, r ≼ x → rk_good r
 
 theoremₛ rk_domain_mem (em : EM) {a x : V.{u}} (ha : rk_domain a) (hx : x ∈ a) : rk_domain x :=
   fun r h => ha r (rk_trans h (rk_weaken (rk_mem em hx)))
 
-theoremₛ rk_cut {r s} (h : r ≼ s) (k : s ≼ r) (x : V.{u}) : x ≺ r ↔ x ≺ s :=
+theoremₛ rk_cut {r s} (h : r ≼ s) (k : s ≼ r) (x) : x ≺ r ↔ x ≺ s :=
   ⟨fun e => rk_lt_le e h, fun e => rk_lt_le e k⟩
 
 theoremₛ rk_min_congr {P Q} (h : ∀ x, P x ↔ Q x) (a : V.{u}) :
@@ -35,7 +35,7 @@ theoremₛ rk_min_congr {P Q} (h : ∀ x, P x ↔ Q x) (a : V.{u}) :
   ⟨fun ⟨p, hp⟩ => ⟨(h a).mp p, fun b hb => hp b ((h b).mpr hb)⟩,
    fun ⟨q, hq⟩ => ⟨(h a).mpr q, fun b hb => hq b ((h b).mp hb)⟩⟩
 
-theoremₛ rk_scan_congr {r s} (h k) (q : Query V.{u}) (y : V.{u}) :
+theoremₛ rk_scan_congr {r s} (h k q) (y : V.{u}) :
     rk_scan r q y ↔ rk_scan s q y :=
   rk_min_congr (fun x => and_congr (rk_cut h k x) (q.holds_congr (rk_cut h k) (V.eq_refl x))) y
 
@@ -118,12 +118,12 @@ open Zermelo
 universe u
 
 private noncomputable abbrev Spec := V.{u} → Prop
-private noncomputable def unique_rank (P : Spec.{u}) := ∀ {a b}, P a → P b → a ≼ b
+private noncomputable defₛ unique_rank (P : Spec.{u}) := ∀ {a b}, P a → P b → a ≼ b
 
-private noncomputable def low (P : Spec.{u}) (b : V.{u}) : Prop :=
+private noncomputable defₛ low (P) (b : V.{u}) : Prop :=
   ∃ r, P r ∧ rk_min (fun z => z ≺ r ∧ rk_reach r z) b
 
-private noncomputable def output (P : Spec.{u}) (q : Query V.{u}) (y : V.{u}) : Prop :=
+private noncomputable defₛ output (P) (q : Query V.{u}) (y : V.{u}) : Prop :=
   ∃ r, P r ∧ rk_scan r q y
 
 private inductive Child : Spec.{u} → Spec.{u} → Prop where
@@ -157,13 +157,13 @@ private noncomputable def guard (p : Prop) (f : p → V.{u}) : V.{u} :=
 private theoremₛ guard_le {p : Prop} {f : p → V.{u}} (h : p) : f h ≼ guard p f :=
   rk_le_iff.mpr fun i => ⟨⟨⟨h⟩, i⟩, rk_refl _⟩
 
-private noncomputable def param_bound (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
+private noncomputable defₛ param_bound (P) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
   guard (∃ b, low P b) fun h => rec (low P) (.low h)
 
-private noncomputable def branch (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) (q : Query V.{u}) : V.{u} :=
+private noncomputable defₛ branch (P rec q) : V.{u} :=
   guard (∃ y, output P q y) fun h => rec (output P q) (.query q h)
 
-private noncomputable def step (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
+private noncomputable defₛ step (P rec) : V.{u} :=
   let g := param_bound P rec
   let a := rk_level (V.succ g)
   .sup (Option (ULift.{u} Nat ⊕ Query a.idx)) fun
@@ -171,14 +171,14 @@ private noncomputable def step (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u})
     | some (.inl n) => V.nat n.down
     | some (.inr k) => branch P rec (k.map a.elem)
 
-private noncomputable def bound (P : Spec.{u}) (h : Acc Child P) : V.{u} :=
+private noncomputable defₛ bound (P) (h : Acc Child P) : V.{u} :=
   Acc.rec (motive := fun _ _ => V.{u}) (fun P _ rec => step P rec) h
 
-private theoremₛ bound_eq (P : Spec.{u}) (h : Acc Child P) :
+private theoremₛ bound_eq (P h) :
     bound P h = step P (fun _ e => bound _ (h.inv e)) := by cases h; rfl
 
 private theoremₛ step_le (em : EM) {P} {r} (hr : P r) (hg : rk_good r)
-    (rec : ∀ B, Child B P → V.{u}) (ih : ∀ B (h : Child B P) y, B y → y ≼ rec B h) :
+    (rec) (ih : ∀ B (h : Child B P) y, B y → y ≼ rec B h) :
     r ≼ step P rec := by
   apply rk_le_iff.mpr
   intro i

@@ -71,7 +71,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
     · intro p hp
       obtain_dep ⟨i,iβ,c,_,tag⟩ := cn.2.1 p hp
       exact ⟨i,iβ,c,keep_model iβ ⟨p,tag,cn.1 p hp⟩,tag⟩
-    · chaseₛ [cert.1.2.1.2]
+    · balance via [cert.1.2.1.2]
   have gf : Fn0_d t b g := by
     refine ⟨?_,?_,fun p _ f _ e _ pf pe => (fn0_function_l K cert.1.2.2.1).1.2 p f e
       ((cl_restrict_entry_l cg).mp pf).2.2 ((cl_restrict_entry_l cg).mp pe).2.2⟩
@@ -79,13 +79,13 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
       obtain_dep ⟨i,it,f,_,tag⟩ := cg.2.1 p hp
       exact ⟨i,it,f,keep_arrow it ⟨p,tag,cg.1 p hp⟩,tag⟩
     · intro p pt
-      obtain_dep ⟨f,fb,pf⟩ := cert.1.2.2.1.2.1 p (ct.1 p pt)
+      chaseₛ [cert.1.2.2.1, (ct.1 p pt)] at p as ⟨f,fb,pf⟩
       exact ⟨f,keep_arrow pt pf,(cl_restrict_entry_l cg).mpr ⟨pt,fb,pf⟩⟩
   have members : Co_history_members0_d b β n := by
     intro i iβ c _ ic
     have old := (nt.mp ic).2
     obtain_dep ⟨A,_,R,_,sm,_⟩ := cert.2.1 i (inside i iβ) c (cert.1.2.1.bound_l old).2 old
-    have c := charts iβ old sm
+    haveₛ c := charts via []
     exact_pack ⟨A,c.2.1,R,c.2.2.1,sm,c.2.2.2⟩
   have toB {x} (hx : M.mem x b) := ((bound x).mp hx).1
   refine_pack ⟨b,t,n,g,h,⟨ct,cn,cg,ch,bound,fun _ _ => nt,fun _ _ _ => gt,fun _ _ => ht⟩,
@@ -93,8 +93,8 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
   · intro i iβ j jβ
     exact tt.trans ((and_iff_right jβ).trans (cert.1.1.2.2 i (inside i iβ) j (inside j jβ)))
   · balance via [members]
-  · chaseₛ [cert.1.2.2.2.2]
-  · chaseₛ [cert.1.2.2.2.2]
+  · balance via [cert.1.2.2.2.2]
+  · balance via [cert.1.2.2.2.2]
   · exact fun i _ j _ c _ A _ R _ d _ Y _ S _ f _ ic sm jd tm ij =>
       cl_archive_arrow_l K cert (nt.mp ic).2 sm (nt.mp jd).2 tm (gt.mp ij).2
   · refine ⟨?_,fun i hi U ub V vb iu iv => cert.2.2.2.1.2 i (inside i hi)
@@ -114,7 +114,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
       obtain_dep ⟨q,tag,pq⟩ := it_map0_iff_l.mp zp
       exact ((il_linear0_iff_l K.1).mp cert.1.1).1.bound z k ⟨q,tag,(cert.1.2.2.1.bound_l pq).1⟩ |>.1)
     obtain_dep ⟨E,_,V,_,rm,_⟩ := cert.2.1 z (cert.1.2.1.bound_l rs).1 r ra rs
-    have root := (cl_archive_arrow_l K cert rs rm kc cm zp).1
+    have root := (fillₛ cl_archive_arrow_l via [rs]).1
     chaseₛ
   · intro i iβ lim p pn r _ a _ tag s _ A _ u _ V _ model y hy
     obtain_dep ⟨k,ki,f,x,kf,xy⟩ := cert.2.2.2.2.2.read_l K (inside i iβ) lim

@@ -26,7 +26,7 @@ set_predicate nr_base0_native_d / nr_base0_m (Q T ω b τ p) bound in M satisfie
 end
 
 @[simp] theoremₛ nr_base0_closed_l : nr_base0_m.FreeClosed := by
-  simp -implicitDefEqProofs [nr_base0_m,Definitional.Formula.FreeClosed]
+  closedₛ [nr_base0_m]
 
 theoremₛ nr_base_native_l {N : Structure.{u}} (hN : Extensional N) (ρ : Env N 6) :
     Formula.satisfies ρ nr_base0_m ↔ ∃ t, Check_d N (ρ.bound 3) (ρ.bound 2) t ∧
@@ -57,8 +57,7 @@ theoremₛ nr_edge_delta_l {n} (X Q T b τ i y p : Term n) : (nr_edge_m X Q T b 
     (hX : X.freeSupport = []) (hQ : Q.freeSupport = []) (hT : T.freeSupport = [])
     (hw : ω.freeSupport = []) (hb : b.freeSupport = []) (hτ : τ.freeSupport = []) (hp : p.freeSupport = []) :
     (nr_base_m X Q T ω b τ p).FreeClosed :=
-  lr_rel_closed_l _ nr_base0_closed_l _ _ hX
-    (Fin.cases hQ (Fin.cases hT (Fin.cases hw (Fin.cases hb (Fin.cases hτ (Fin.cases hp (fun k => Fin.elim0 k)))))))
+  lr_rel_closed_l _ nr_base0_closed_l _ _ hX (by rowₛ)
 
 @[simp] theoremₛ nr_edge_closed_l .. (X Q T b τ i y p hX hQ hT hb hτ) (hi : i.freeSupport = []) (hy : y.freeSupport = []) (hp) :
     (nr_edge_m X Q T b τ i y p).FreeClosed :=
@@ -75,8 +74,7 @@ noncomputable def Nr_edge_d {M : Structure.{u}} (X Q T b τ i y p : M.Domain) : 
 theoremₛ nr_base_sat_l {M : Structure.{u}} {n} (ρ : Env M n) (X Q T ω b τ p) :
     Formula.satisfies ρ (nr_base_m X Q T ω b τ p) ↔
       Nr_base_d (X.eval ρ) (Q.eval ρ) (T.eval ρ) (ω.eval ρ) (b.eval ρ) (τ.eval ρ) (p.eval ρ) :=
-  lr_rel_arguments_l _ nr_base0_closed_l _ _ _ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))
+  lr_rel_arguments_l _ nr_base0_closed_l _ _ _ _ _ _ rfl (by rowₛ)
 
 theoremₛ nr_edge_sat_l {M} {n} (ρ X Q T b τ i y p) :
     Formula.satisfies ρ (nr_edge_m X Q T b τ i y p) ↔
@@ -91,8 +89,7 @@ local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left so
 theoremₛ nr_base_read_l (hN : Extensional N) (Q T ω b τ p : (N).Domain) :
     Nr_base_d X Q.val T.val ω.val b.val τ.val p.val ↔ ∃ t, Check_d N b ω t ∧ Fn_name_d N Q T Q p t t τ := by
   let ρ : Env N 6 := ⟨fun i => [Q,T,ω,b,τ,p].get i,fun _ => Q⟩
-  apply (lr_rel_decode_l I source.1 source.2 trans nr_base0_m nr_base0_closed_l ρ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))).trans
+  apply (lr_rel_decode_l I source.1 source.2 trans nr_base0_m nr_base0_closed_l ρ _ _ _ rfl (by rowₛ)).trans
   exact nr_base_native_l hN ρ
 
 theoremₛ nr_edge_read_l (hN) (Q T b τ i y p : (N).Domain) :
@@ -198,22 +195,19 @@ theoremₛ nr_branch_l {ω X Q T e f x u v w} (hw : M.IsOmega ω)
   · intro i j a b hi hj ia jb
     obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
     obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,cv,_⟩ := prefixes n hn
-    exact check.base_index i j a b hin hjn ((cv.2 i a).mpr ⟨hin,ia⟩) ((cv.2 j b).mpr ⟨hjn,jb⟩)
+    balance [check.base_index]
   · intro i j a b hi hj ia jb
     obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
     obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,_,cw⟩ := prefixes n hn
-    exact check.name_index i j a b hin hjn ((cw.2 i a).mpr ⟨hin,ia⟩) ((cw.2 j b).mpr ⟨hjn,jb⟩)
+    balance [check.name_index]
   · intro o a b p q τ ho ha hb empty oa ob aq bτ op
     obtain_dep ⟨n,hn,on,an,bn,_⟩ := upper o a b o ho ha hb ho
     obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,_,_,cv,cw⟩ := prefixes n hn
-    exact check.root o a b p q τ on an bn empty ((cv.2 o a).mpr ⟨on,oa⟩) ((cw.2 o b).mpr ⟨on,ob⟩)
-      ((ce.2 a q).mpr ⟨an,aq⟩) ((ce.2 b τ).mpr ⟨bn,bτ⟩) ((cf.2 o p).mpr ⟨on,op⟩)
+    balance [check.root]
   · intro i k a b y p q τ hi hk ha hb iy ik kp ia ib aq bτ
     obtain_dep ⟨n,hn,hin,hkn,an,bn⟩ := upper i k a b hi hk ha hb
     obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
-    exact check.digits i k a b y p q τ hin hkn an bn ((cx.2 i y).mpr ⟨hin,iy⟩) ((cu.2 i k).mpr ⟨hin,ik⟩)
-      ((cf.2 k p).mpr ⟨hkn,kp⟩) ((cv.2 i a).mpr ⟨hin,ia⟩) ((cw.2 i b).mpr ⟨hin,ib⟩)
-      ((ce.2 a q).mpr ⟨an,aq⟩) ((ce.2 b τ).mpr ⟨bn,bτ⟩)
+    balance [check.digits]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -287,8 +281,7 @@ theoremₛ Qs_force_d.image_l {N} (hM : Extensional M) (hN : Extensional N)
   refine ⟨e s,e t,(em_check_l hM hN e elem).mp cs,(em_check_l hM hN e elem).mp ct,?_⟩
   have moved := (em_forces_l e elem _ (hc)
     (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) Q T Q p).mp forced
-  exact (forces_env_l hN _ hc _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) _).mp moved
+  exact (forces_env_l hN _ hc _ _ (by rowₛ) _).mp moved
 
 theoremₛ Qs_force_d.strengthen_l .. (hc) {r ω a τ b p q}
     (h : Qs_force_d φ Q T r ω a τ b p) (hb : M.mem b Q) (hr : Name_d M Q r) (hτ : Name_d M Q τ)
@@ -309,18 +302,17 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
     {Z x : (E).Domain} (value : Qval_d M Q T Q G r Z) (query : Qval_d M Q T Q G τ x) :
     (∃ p, G p ∧ Qs_force_d φ Q T r ω a τ b p) ↔
       Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
-  obtain_dep ⟨j₀,checks,_,_⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨j₀,checks,_,_⟩ := fillₛ check_map_l via []
   have eq : j₀ = j := funext fun z => (gval_check_map_l O hZF generic hb j₀ checks z (j z)).mp (ground z)
   subst j₀
   have read s t (cs : Check_d M b ω s) (ct : Check_d M b a t) :
       (∃ p, G p ∧ Forces_d M Q T Q φ (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p) ↔
         Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
     let η : Env E 4 := ⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩
-    exact forcing_closed_truth_l hZF O generic _ hc envₛ[r, s, t, τ] η
-      (Fin.cases value (Fin.cases (checks ω s cs) (Fin.cases (checks a t ct) (Fin.cases query (fun i => Fin.elim0 i)))))
+    exact forcing_closed_truth_l hZF O generic _ hc envₛ[r, s, t, τ] η (by rowₛ [checks ω s cs, checks a t ct])
   constructor
   · rintro ⟨p,hp,s,t,cs,ct,force⟩
-    exact (read s t cs ct).mp ⟨p,hp,force⟩
+    balance via []
   · intro truth
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
     obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
@@ -350,15 +342,14 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 
-noncomputable def qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
+noncomputable defₛ qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
   qs_force_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theoremₛ qs_force0_closed_l {φ} (hc : φ.FreeClosed) : (qs_force0_m φ).FreeClosed := by
   balance [qs_force_closed_l, Eq.refl]
 
 /-- 符号查询的语法可用于任意正文；自由闭合性只用于它的模型读法。 -/
-private theoremₛ qs_signed_rel_l {M : Structure.{u}} {d} (φ : Formula 1 4) 
-    (hc) (ρ : Env M d) (X : Term d) (v : Fin 8 → Term d) :
+private theoremₛ qs_signed_rel_l {M : Structure.{u}} {d} (φ hc) (ρ : Env M d) (X : Term d) (v : Fin 8 → Term d) :
     Formula.satisfies ρ (lr_rel_m (qs_force0_m φ) X v) ↔
       Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) (qs_force0_m φ) (fun i => (v i).eval ρ) :=
   lr_rel_anchor_sat_l ⟨qs_force0_m φ, qs_force0_closed_l hc⟩ ρ X v
@@ -381,7 +372,7 @@ theoremₛ qs_check_delta_l {n} (φ) (X Q T r ω a b τ p : Term n) :
     (qs_check_m φ X Q T r ω a b τ p).FreeClosed :=
   lr_rel_closed_l _ (qs_force0_closed_l hc) _ _ hX (by rowₛ)
 
-noncomputable def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (X Q T r ω a b τ p : M.Domain) : Prop :=
+noncomputable defₛ Qs_check_d {M : Structure.{u}} (φ) (X Q T r ω a b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,r,ω,a,b,τ,p].get i,fun _ => X⟩ : Env M 9)
     (qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
 

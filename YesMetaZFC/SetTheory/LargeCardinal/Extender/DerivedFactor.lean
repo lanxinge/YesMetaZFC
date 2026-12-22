@@ -37,7 +37,7 @@ theoremₛ eg_compose_l :
   · intro x y z xz yz
     obtain_dep ⟨u,xu,uz⟩ := (read x z).mp xz
     obtain_dep ⟨v,yv,vz⟩ := (read y z).mp yz
-    exact g₀.inject.2 x y u xu ((map.inject.2 v u z vz uz) ▸ yv)
+    balance [g₀.inject.2, map.inject.2]
   · intro l φ hd hc ρ η val
     obtain_dep ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (read _ _).mp (val i))
     let σ : Env M l := ⟨t,ρ.free⟩
@@ -58,7 +58,7 @@ theoremₛ Es_family_d.factor_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu
   rw [old.trace_l Z seq U n nw a inj x (g₀.inject.1.input_mem_of_pairMember xy),
     fam.trace_l Z seq V n nw a inj y (g₀.inject.1.output_mem_of_pairMember xy)]
   refine and_congr ?_ ⟨?_,?_⟩
-  · have fixed := g₀.natural_l Z hw tu nw (wu _ nw)
+  · haveₛ fixed := g₀.natural_l via [wu _ nw]
     transferₛ via g₀.delta using [kd,fixed,xy,eg_arity_delta_l] reading eg_arity_sat_l
   · rintro ⟨T,xt,at'⟩
     obtain_dep ⟨v,xv,vt⟩ := (comp x T).mp xt

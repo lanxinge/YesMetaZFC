@@ -31,19 +31,19 @@ def index {S : Type u} {Γ : List S} {s : S} : Variable Γ s → Nat
   | .there entry => entry.index + 1
 
 /-- 变量位置严格落在其上下文长度内。 -/
-theorem index_lt_length {S : Type u} {Γ : List S} {s : S}
+theoremₛ index_lt_length {S : Type u} {Γ : List S} {s : S}
     (entry : Variable Γ s) : entry.index < Γ.length := by
   induction entry with
   | here => exact Nat.zero_lt_succ _
   | there previous ih => exact Nat.succ_lt_succ ih
 
 /-- 变量在有限上下文中的位置。 -/
-def position {S : Type u} {Γ : List S} {s : S}
-    (entry : Variable Γ s) : Fin Γ.length :=
+defₛ position ..
+    (entry) : Fin Γ.length :=
   ⟨entry.index, entry.index_lt_length⟩
 
 /-- 在上下文头部加入一个变量后，原变量仍然可用。 -/
-def weaken {S : Type u} {Γ : List S} {s : S} (introduced : S) :
+defₛ weaken {S : Type u} {Γ : List S} {s : S} (introduced : S) :
     Variable Γ s → Variable (introduced :: Γ) s :=
   .there
 
@@ -53,27 +53,27 @@ def newest {S : Type u} {Γ : List S} {s : S} :
   .here
 
 /-- 在上下文尾部加入变量后，原变量保持原有 de Bruijn 位置。 -/
-def appendRight {S : Type u} {Γ : List S} {s : S}
-    (introduced : S) : Variable Γ s → Variable (Γ ++ [introduced]) s
+defₛ appendRight .. {Γ} {s}
+    (introduced) : Variable Γ s → Variable (Γ ++ [introduced]) s
   | .here => .here
   | .there previous => .there (appendRight introduced previous)
 
 /-- 尾扩展不改变既有变量的 de Bruijn 位置。 -/
-@[simp] theorem index_appendRight {S : Type u} {Γ : List S} {s : S}
-    (introduced : S) (entry : Variable Γ s) :
+@[simp] theoremₛ index_appendRight ..
+    (introduced entry) :
     (appendRight introduced entry).index = entry.index := by
   induction entry with
   | here => rfl
   | there previous ih => exact congrArg Nat.succ ih
 
 /-- 上下文尾部新加入的变量。 -/
-def last {S : Type u} (Γ : List S) (s : S) : Variable (Γ ++ [s]) s :=
+defₛ last {S : Type u} (Γ : List S) (s : S) : Variable (Γ ++ [s]) s :=
   match Γ with
   | [] => .here
   | _ :: tail => .there (last tail s)
 
 /-- 尾部新变量的 de Bruijn 位置恰为原上下文长度。 -/
-@[simp] theorem index_last {S : Type u} (Γ : List S) (s : S) :
+@[simp] theoremₛ index_last .. (Γ s) :
     (last Γ s).index = Γ.length := by
   induction Γ with
   | nil => rfl
@@ -96,12 +96,12 @@ def empty {S : Type u} {Γ : List S} : VariableRenaming [] Γ :=
   fun entry => nomatch entry
 
 /-- 将整个源上下文嵌入扩展后的上下文。 -/
-def weaken {S : Type u} {Γ : List S} (introduced : S) :
+defₛ weaken {S : Type u} {Γ : List S} (introduced : S) :
     VariableRenaming Γ (introduced :: Γ) :=
   fun entry => .there entry
 
 /-- 将整个源上下文嵌入其尾扩展。 -/
-def appendRight {S : Type u} {Γ : List S} (introduced : S) :
+defₛ appendRight .. {Γ} (introduced) :
     VariableRenaming Γ (Γ ++ [introduced]) :=
   Variable.appendRight introduced
 
@@ -171,14 +171,14 @@ def free {σ : Signature.{u, v, w}}
   .map VariableRenaming.id ρ
 
 /-- 在 bound 上下文头部加入一个变量。 -/
-def weakenBound {σ : Signature.{u, v, w}}
+defₛ weakenBound {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (introduced : σ.SortSymbol) :
     Renaming σ bound free (introduced :: bound) free :=
   .bound (VariableRenaming.weaken introduced)
 
 /-- 在 free 上下文头部加入一个变量。 -/
-def weakenFree {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+defₛ weakenFree ..
+    {bound free} (introduced) :
     Renaming σ bound free bound (introduced :: free) :=
   .free (VariableRenaming.weaken introduced)
 
@@ -191,9 +191,9 @@ def emptyFree {σ : Signature.{u, v, w}}
   | _ :: _ => .free VariableRenaming.empty
 
 /-- 重命名穿过同一个新 binder；恒等重命名保持 `.id`。 -/
-def liftBound {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol) :
+defₛ liftBound ..
+    {sourceBound sourceFree targetBound targetFree}
+    (introduced) :
     Renaming σ sourceBound sourceFree targetBound targetFree →
       Renaming σ (introduced :: sourceBound) sourceFree
         (introduced :: targetBound) targetFree
@@ -294,7 +294,7 @@ abbrev Sentence (σ : Signature.{u, v, w}) :=
 mutual
 
 /-- 执行非恒等项重命名。公共入口 `Term.rename` 负责恒等快路径。 -/
-def Term.renameMapped {σ : Signature.{u, v, w}}
+defₛ Term.renameMapped {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree) :
@@ -307,10 +307,9 @@ def Term.renameMapped {σ : Signature.{u, v, w}}
         (Arguments.renameMapped boundRenaming freeRenaming arguments)
 
 /-- 执行非恒等参数列重命名。 -/
-def Arguments.renameMapped {σ : Signature.{u, v, w}}
+defₛ Arguments.renameMapped {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree) :
+    (boundRenaming freeRenaming) :
     {sorts : List σ.SortSymbol} →
       Arguments σ sourceBound sourceFree sorts →
         Arguments σ targetBound targetFree sorts
@@ -322,7 +321,7 @@ def Arguments.renameMapped {σ : Signature.{u, v, w}}
 end
 
 /-- 同时重命名项的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def Term.rename {σ : Signature.{u, v, w}}
+defₛ Term.rename {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
     {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
@@ -333,10 +332,10 @@ def Term.rename {σ : Signature.{u, v, w}}
       term.renameMapped boundRenaming freeRenaming
 
 /-- 同时重命名参数列的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def Arguments.rename {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
+defₛ Arguments.rename ..
+    {sourceBound sourceFree targetBound targetFree}
+    (ρ)
+    {sorts}
     (arguments : Arguments σ sourceBound sourceFree sorts) :
     Arguments σ targetBound targetFree sorts :=
   match ρ with
@@ -345,16 +344,16 @@ def Arguments.rename {σ : Signature.{u, v, w}}
       arguments.renameMapped boundRenaming freeRenaming
 
 /-- 项穿过一个新 binder。 -/
-def Term.weakenBound {σ : Signature.{u, v, w}}
+defₛ Term.weakenBound {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (introduced : σ.SortSymbol) (term : Term σ bound free sort) :
     Term σ (introduced :: bound) free sort :=
   term.rename (Renaming.weakenBound introduced)
 
 /-- 参数列穿过一个新 binder。 -/
-def Arguments.weakenBound {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (introduced : σ.SortSymbol)
+defₛ Arguments.weakenBound ..
+    {bound free} {sorts}
+    (introduced)
     (arguments : Arguments σ bound free sorts) :
     Arguments σ (introduced :: bound) free sorts :=
   arguments.rename (Renaming.weakenBound introduced)
@@ -378,7 +377,7 @@ def Arguments.embedBoundClosed {σ : Signature.{u, v, w}}
       (arguments.embedBoundClosed rest).weakenBound introduced
 
 /-- 按保排序映射改变项的 free 上下文。 -/
-def Term.renameFree {σ : Signature.{u, v, w}}
+defₛ Term.renameFree {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (ρ : VariableRenaming sourceFree targetFree)
     {sort : σ.SortSymbol} (term : Term σ bound sourceFree sort) :
@@ -386,10 +385,10 @@ def Term.renameFree {σ : Signature.{u, v, w}}
   term.rename (Renaming.free ρ)
 
 /-- 按保排序映射改变参数列的 free 上下文。 -/
-def Arguments.renameFree {σ : Signature.{u, v, w}}
-    {bound sourceFree targetFree : SortContext σ}
-    (ρ : VariableRenaming sourceFree targetFree)
-    {sorts : List σ.SortSymbol}
+defₛ Arguments.renameFree {σ}
+    {bound sourceFree targetFree}
+    (ρ)
+    {sorts}
     (arguments : Arguments σ bound sourceFree sorts) :
     Arguments σ bound targetFree sorts :=
   arguments.rename (Renaming.free ρ)
@@ -401,27 +400,24 @@ def Term.newestFree {σ : Signature.{u, v, w}}
   .fvar .here
 
 /-- 项穿过一个新 free 变量。 -/
-def Term.weakenFree {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (introduced : σ.SortSymbol) (term : Term σ bound free sort) :
+defₛ Term.weakenFree {σ}
+    {bound free} {sort}
+    (introduced term) :
     Term σ bound (introduced :: free) sort :=
   term.rename (Renaming.weakenFree introduced)
 
 /-- 参数列穿过一个新 free 变量。 -/
-def Arguments.weakenFree {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (introduced : σ.SortSymbol)
-    (arguments : Arguments σ bound free sorts) :
+defₛ Arguments.weakenFree {σ}
+    {bound free} {sorts}
+    (introduced arguments) :
     Arguments σ bound (introduced :: free) sorts :=
   arguments.rename (Renaming.weakenFree introduced)
 
 namespace Formula
 
 /-- 执行非恒等公式重命名。公共入口 `Formula.rename` 负责恒等快路径。 -/
-def renameMapped {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree) :
+defₛ renameMapped ..
+    (boundRenaming freeRenaming) :
     Formula σ sourceBound sourceFree → Formula σ targetBound targetFree
   | .falsum => .falsum
   | .truth => .truth
@@ -454,7 +450,7 @@ def renameMapped {σ : Signature.{u, v, w}}
           freeRenaming body)
 
 /-- 同时重命名公式的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def rename {σ : Signature.{u, v, w}}
+defₛ rename {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
     (formula : Formula σ sourceBound sourceFree) :
@@ -465,14 +461,14 @@ def rename {σ : Signature.{u, v, w}}
       renameMapped boundRenaming freeRenaming formula
 
 /-- 公式穿过一个新 binder。 -/
-def weakenBound {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
+defₛ weakenBound ..
+    {bound free} (introduced)
     (formula : Formula σ bound free) :
     Formula σ (introduced :: bound) free :=
   formula.rename (Renaming.weakenBound introduced)
 
 /-- 按保排序映射改变公式的 free 上下文。 -/
-def renameFree {σ : Signature.{u, v, w}}
+defₛ renameFree {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (ρ : VariableRenaming sourceFree targetFree)
     (formula : Formula σ bound sourceFree) :
@@ -480,9 +476,8 @@ def renameFree {σ : Signature.{u, v, w}}
   formula.rename (Renaming.free ρ)
 
 /-- 公式穿过一个新 free 变量。新变量在结果中按构造不可出现。 -/
-def weakenFree {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
-    (formula : Formula σ bound free) :
+defₛ weakenFree {σ}
+    {bound free} (introduced formula) :
     Formula σ bound (introduced :: free) :=
   formula.rename (Renaming.weakenFree introduced)
 

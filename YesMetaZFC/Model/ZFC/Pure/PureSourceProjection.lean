@@ -66,7 +66,7 @@ theoremₛ get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           have hpEq := List.mem_singleton.mp hp
           subst premise
           simpa [ObjectProjection.getTail, expr_node, List.map_cons, List.map_nil,
-            exprValue, List.getElem_cons_zero, List.getElem_cons_succ] using! ih hTail index hIndexTail)
+            exprValue, List.getElem_cons_zero, List.getElem_cons_succ] using! (fillₛ ih via []))
       simpa [ObjectProjection.getTail, expr_node, List.map_cons, List.map_nil,
         exprValue, List.getElem_cons_zero, List.getElem_cons_succ, fieldsCode] using! h
 
@@ -92,7 +92,7 @@ theoremₛ field_node (h𝒩) (tag : Nat)
       have hpEq := List.mem_singleton.mp hp
       subst premise
       simpa [ObjectProjection.fieldPositive, expr_node, List.map_cons, List.map_nil,
-        exprValue, List.getElem_cons_zero, List.getElem_cons_succ] using! get_list h𝒩 fields hFields index hIndex)
+        exprValue, List.getElem_cons_zero, List.getElem_cons_succ] using! (fillₛ get_list via []))
   simpa [ObjectProjection.fieldPositive, expr_node, List.map_cons, List.map_nil,
     exprValue, List.getElem_cons_zero, List.getElem_cons_succ, node] using! h
 

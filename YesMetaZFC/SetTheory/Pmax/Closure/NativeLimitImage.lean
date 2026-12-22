@@ -35,15 +35,15 @@ theoremₛ cl_native_limit_raw_l (Z : M.Models ZF) (k : W.Models KP)
   obtain_dep ⟨A,p,H,R,s⟩ := it_system_kp_l k d order inc ls (by
     intro i j f c X S b Y V x y z t hf ic jb sx sy _ xz yt
     have fi := (cl_image_it_map_iff_l K k e ei full).mp hf
-    have si := image_smdl_l e ei full k K sx
-    have sj := image_smdl_l e ei full k K sy
+    haveₛ si := image_smdl_l via [sx]
+    haveₛ sj := image_smdl_l via [sy]
     haveₛ em := d'.elementary .. fi ((rd i c Q).mp ic) ((rd j b Q).mp jb) si sj
     exact (rd x y S).trans ((em.relation_l J Z nw si sj ((rd x z f).mp xz) ((rd y t f).mp yt)).trans
       (rd z t V).symm))
-  obtain_dep ⟨i,hi⟩ := ne
+  obtainₛ i from ne
   obtain_dep ⟨c,ic⟩ := (d.model_domain i).mp hi
   obtain_dep ⟨X,S,sm⟩ := d.models i c ic
-  obtain_dep ⟨x,hx⟩ := sm.2.1
+  obtainₛ x from sm.2.1
   obtain_dep ⟨a,ax⟩ := I.total i x
   have ha := (s.tags.nodes a).mpr ⟨i,x,hi,ax,c,X,S,ic,sm.1,hx⟩
   balance via [di_model_exists_kp_l k s.system ⟨a,ha⟩]

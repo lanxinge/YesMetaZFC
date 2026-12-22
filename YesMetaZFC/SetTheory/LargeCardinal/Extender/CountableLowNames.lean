@@ -39,7 +39,7 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
       Ew_low_rows_d ω d ζ V π j T L A B D := by
   obtain_dep ⟨x,xt⟩ := ne
   obtain_dep ⟨_,iu⟩ := size
-  obtainₛ h,inc := ⟪T ↪ U⟫ using I via sub
+  obtainₛ h,inc := ⟪T ↪ U⟫ using I
   obtain_dep ⟨r,inj⟩ := ZF.exists_compositionInjection Z I inc iu
   obtain_dep ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xt
   obtainₛ M',pair := ⟪S ×ₖ V⟫
@@ -51,8 +51,7 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     intro i iw
     obtain_dep ⟨u,ut,iu⟩ := fl.2.2 i iw
     obtain_dep ⟨y,_,uy⟩ := fn.2.2 u (sub _ ut)
-    obtain_dep ⟨p,n,a,f,tag,name,val⟩ := (Ra_image_union_d.denote_l Z hw ob lv map dz small low
-      (inside u y ut uy)).2
+    obtain_dep ⟨p,n,a,f,tag,name,val⟩ := (fillₛ Ra_image_union_d.denote_l via [inside u y ut uy]).2
     obtain_dep ⟨v,af,nv⟩ := tag
     have as' := (seq a).mpr ⟨n,name.1,fn0_function_l k name.2.1.1⟩
     have pg := (triple p).mpr ⟨n,name.1,v,(pair v).mpr ⟨a,as',f,name.2.2.1,af⟩,nv⟩
@@ -76,7 +75,7 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     refine ⟨a,as',⟨p,n,f,ip,tag⟩,?_⟩
     rintro a' ⟨p',_,_,ip',tag'⟩
     obtain rfl := graph.1.2 i p p' ip ip'
-    exact (tag.unique_l tag').2.1
+    balance [tag.unique_l]
   obtainₛ (point) B,fb,br := ⟪i ∈ ω ↦ f ∈ V | ∃ p n a, rd_entry0_sat_l(i,p,J) ∧
     rd_triple0_sat_l(p,n,a,f)⟫ using I
   case value =>
@@ -85,13 +84,13 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     refine ⟨f,fv,⟨p,n,a,ip,tag⟩,?_⟩
     rintro f' ⟨p',_,_,ip',tag'⟩
     obtain rfl := graph.1.2 i p p' ip ip'
-    exact (tag.unique_l tag').2.2
+    balance [tag.unique_l]
   have sw : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   refine ⟨L,A,B,D,(fn0_of_function_l k fl).mono_target_l sub,fn0_of_function_l k fa,
-    fn0_of_function_l k fb,ZF.range_size_l I Z (hw.isOrdinal k) sw graph range,?_,node,?_⟩
+    fn0_of_function_l k fb,(fillₛ ZF.range_size_l via [hw.isOrdinal k]),?_,node,?_⟩
   · intro u ut
     obtain_dep ⟨i,iw,ui⟩ := inj.1.2.2 u ut
-    exact ⟨i,iw,back u i ui⟩
+    balance via []
   · intro i a f x ia ifi ix
     obtain_dep ⟨_,p,n,v,ip,tag⟩ := (ar i a).mp ia
     obtain_dep ⟨_,p',_,_,ip',tag'⟩ := (br i f).mp ifi

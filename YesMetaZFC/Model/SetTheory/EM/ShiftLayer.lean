@@ -30,17 +30,15 @@ theoremₛ Fs_system_d.fixed_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
   obtain ⟨_, fin, sub⟩ := s.finite xp
   obtain_dep ⟨d, dk, top⟩ : ∃ d, M.mem d κ ∧ ∀ i, M.mem i p → M.mem i d ∨ i = d := by
     by_cases ne : ∃ i, M.mem i p
-    · obtain_dep ⟨d, dp, top⟩ := ZF.finite_max_l I Z hw lim.1 fin sub ne
-      exact ⟨d, sub d dp, top⟩
+    · obtain_dep ⟨d, dp, top⟩ := fillₛ ZF.finite_max_l via [lim.1]
+      balance via []
     · obtain_dep ⟨d, dk⟩ := lim.2.1
       exact ⟨d,dk,fun i ip => (ne ⟨i,ip⟩).elim⟩
   obtain_dep ⟨D,c,read⟩ := oc_tail_club_l k lim dk
   refine ⟨D,⟨c,?_⟩,?_⟩
   · intro a ad b _ f h i j ij
     have fn := h.map_l I
-    exact (read i).trans ((and_congr
-      (iff_of_true (fn.input_mem_of_pairMember ij) (fn.output_mem_of_pairMember ij))
-      (h.order_l I (h.fix_l I ((read a).mp ad).2) ij)).trans (read j).symm)
+    balance [h.order_l, h.fix_l]
   · intro a b f g ad h fg
     obtain ⟨ak,da⟩ := (read a).mp ad
     exact (s.action h fg).fixed xp fun i ip => h.fix_l I
@@ -50,8 +48,8 @@ namespace Fs_layer_d
 variable (s : Fs_layer_d k ω κ X H S)
 include s
 
-theoremₛ bounded_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) {d} (dx : M.mem d X)
-    {φ : Formula 1 3} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
+theoremₛ bounded_l (hw lim) {d} (dx : M.mem d X)
+    {φ} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
     (P : M.Domain → M.Domain → M.Domain → Prop)
     (read : ∀ ρ : Env M 3, Formula.satisfies ρ φ ↔ P (ρ.bound 2) (ρ.bound 1) (ρ.bound 0)) :
     Rj_rel_d X (Fs_good_d k κ H) (P d) := by
@@ -67,8 +65,7 @@ theoremₛ bounded_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) {d} (dx : M
   apply s.toFs_system_d.form_l Z c row
   intro i j f g x y u v ic _ sh fg xu yv
   let η (a b : M.Domain) : Env M 3 := ⟨Fin.cases b (Fin.cases a (fun _ => d)), fun _ => d⟩
-  exact (read (η x y)).symm.trans ((s.delta sh fg dp cp (η x y) (η u v)
-    (Fin.cases yv (Fin.cases xu (fun _ => fix ic sh fg)))).trans (read (η u v)))
+  exact (read (η x y)).symm.trans ((s.delta sh fg dp cp (η x y) (η u v) (by rowₛ)).trans (read (η u v)))
 
 end Fs_layer_d
 
@@ -77,7 +74,7 @@ local_alias "z" => ZFC.models_zf_l A
 local_alias "l" => ZF.modelsKP z
 local_alias "J" => kp_pair_l l
 
-theoremₛ Fs_layer_d.algebra_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
+theoremₛ Fs_layer_d.algebra_l (hw) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal J κ) (s : Fs_layer_d l ω κ X H S) :
     Rj_algebra_d κ X (Fs_good_d l κ H) := by
   have t := s.toFs_system_d

@@ -21,7 +21,7 @@ set_predicate Ng_pair_d / ng_pair_m (B b s q) in M :=
 theoremₛ ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     (hS : ∀ s, M.mem s S → Name_d M B s) : ∃ T,
     (∀ q, M.mem q T ↔ ∃ s, M.mem s S ∧ Ng_pair_d M B b s q) ∧ ∀ q, M.mem q T → Name_d M B q := by
-  obtainₛ T, hT := ⟪s ∈ S ↦ q | Ng_pair_d(B, b, s, q)⟫
+  letₛ T := ⟪s ∈ S ↦ q | Ng_pair_d(B, b, s, q)⟫
   case total =>
     intro s _
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb s
@@ -50,21 +50,21 @@ theoremₛ ng_graph_l .. (hb hS)
     ∃ F : (E).Domain, (∀ p, p ∈ F → ∃ x y, KPair_d E p x y) ∧ ∀ x y, Entry_d E x y F ↔
       ∃ s, M.mem s S ∧ e s = x ∧ Qval_d M B R z U s y := by
   obtain_dep ⟨T, hT, hTN⟩ := ng_pair_family_l M hZF hb hS
-  obtain_dep ⟨t, ht⟩ := ng_name_exists_l M hZF B T
-  obtain_dep ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
+  obtainₛ t from ng_name_exists_l M hZF B T
+  obtainₛ F from name_value_l (R := R) (z := z) (U := U) ht.1
   have members p : p ∈ F ↔ ∃ s, M.mem s S ∧ ∃ y, Qval_d M B R z U s y ∧ KPair_d E p (e s) y := by
     rw [ng_value_l O hZF hU ht hF]
     constructor
     · rintro ⟨q, hq, hqp⟩
       obtain_dep ⟨s, hs, v, hv', hpair⟩ := (hT q).mp hq
-      obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) (hS s hs)
+      obtainₛ y from name_value_l (R := R) (z := z) (U := U) (hS s hs)
       exact ⟨s, hs, y, hy, by balance [nkpair_val_l, hv]⟩
     · rintro ⟨s, hs, y, hy, hp⟩
       obtain_dep ⟨v, hv', _, _⟩ := zf_check_l M hZF hb s
       obtain_dep ⟨q, hpair⟩ := nkpair_l M hZF B v s
       have hq := (hT q).mpr ⟨s, hs, v, hv', hpair⟩
-      obtain_dep ⟨w, hw⟩ := name_value_l (R := R) (z := z) (U := U) (hTN q hq)
-      have he := kpair_unique_l E (extension_ext_l O hZF hU) (nkpair_val_l O hZF hU hpair (hv s v hv') hy hw) hp
+      obtainₛ w from name_value_l (R := R) (z := z) (U := U) (hTN q hq)
+      have he := kpair_unique_l E (extension_ext_l O hZF hU) (fillₛ nkpair_val_l via [hv s v hv']) hp
       exact ⟨q, hq, he ▸ hw⟩
   have rel p (hp : p ∈ F) : ∃ x y, KPair_d E p x y := by
     obtain_dep ⟨s, _, y, _, hpair⟩ := (members p).mp hp
@@ -74,9 +74,9 @@ theoremₛ ng_graph_l .. (hb hS)
   · rintro ⟨p, hp, hpF⟩
     obtain_dep ⟨s, hs, v, hv, hp'⟩ := (members p).mp hpF
     obtain_dep ⟨hx, hy⟩ := kpair_injective_l E hp' hp
-    exact ⟨s, hs, hx, hy ▸ hv⟩
+    balance via []
   · rintro ⟨s, hs, rfl, hy⟩
-    obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e s) y
+    obtainₛ p from (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e s) y
     exact ⟨p, hp, (members p).mpr ⟨s, hs, y, hy, hp⟩⟩
 
 /-- 名称集合的规范像到 N[G] 的满射存在于泛型扩张内部。 -/
@@ -91,7 +91,7 @@ theoremₛ ng_surjection_l {b N S} {Y} (hb) (hS : Ng_source_d M B N S)
   obtain_dep ⟨F, hF, hf⟩ := ng_graph_l O hZF hU hb (fun s hs => ((hS s).mp hs).2) e hv
   have total x (hx : x ∈ e S) : ∃ y, y ∈ Y ∧ Entry_d E x y F := by
     obtain ⟨s, hs, rfl⟩ := (he S x).mp hx
-    obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) ((hS s).mp hs).2
+    obtainₛ y from name_value_l (R := R) (z := z) (U := U) ((hS s).mp hs).2
     exact ⟨y, (hY y).mpr ⟨s, ((hS s).mp hs).1, hy⟩, (hf (e s) y).mpr ⟨s, hs, rfl, hy⟩⟩
   refine ⟨F, ⟨⟨hF, ?_⟩, fun x => ⟨fun hx => (total x hx).elim fun y hy => ⟨y, hy.2⟩, ?_⟩, total⟩, ?_⟩
   · intro x y w hy hw

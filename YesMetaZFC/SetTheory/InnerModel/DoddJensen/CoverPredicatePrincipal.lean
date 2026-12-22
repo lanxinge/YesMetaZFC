@@ -26,7 +26,7 @@ private set_predicate Dj_some_d / dj_some_m (U V H) in M using e :=
 private theoremₛ dj_every_delta_l {n} (U V H : Term n) : (dj_every_m U V H).IsDelta0 :=
   .forallMem _ (.forallMem _ (rd_entry0_delta_l ..))
 
-private theoremₛ dj_some_delta_l {n} (U V H : Term n) : (dj_some_m U V H).IsDelta0 :=
+private theoremₛ dj_some_delta_l .. (U V H) : (dj_some_m U V H).IsDelta0 :=
   .existsMem _ (.existsMem _ (rd_entry0_delta_l ..))
 
 set_predicate Dj_gap_value_d / dj_gap_value_m (η X Ξ r F b t) in M using e :=
@@ -59,7 +59,7 @@ theoremₛ Dj_family_d.all_l (h : ∀ i, M.mem i x.dom → ∀ j, M.mem j y.dom 
   rintro i j ⟨p,tag,pu⟩
   obtain_dep ⟨i',ix,j',jy,tag'⟩ := (sq p).mp pu
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
-  exact h _ ix _ jy
+  balance [h]
 
 /-- 已命中的表在原矩形中非空。这里不需要两个目标坐标各自有原像。 -/
 theoremₛ Dj_family_d.some_l (test : x.test y P) :
@@ -69,7 +69,7 @@ theoremₛ Dj_family_d.some_l (test : x.test y P) :
   have low : Dj_some_d x.dom y.dom U := by
     transferₛ from yes via m.delta using [x.move,y.move,uv,dj_some_delta_l]
   obtain_dep ⟨i,_,j,_,ij⟩ := low
-  exact ⟨i,j,read ij⟩
+  balance via []
 
 include q
 
@@ -121,7 +121,7 @@ variable {n : Nat} (ρ : Env M n) (σ : Env Q n)
 include par
 
 /-- 常值嵌入保持有界真值。参数在同一坐标读出后，任一命中行均可还原原赋值。 -/
-theoremₛ delta_l {φ : Formula 1 n} (d : φ.IsDelta0) (cl : φ.FreeClosed) :
+theoremₛ delta_l {φ} (d : φ.IsDelta0) (cl : φ.FreeClosed) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   obtain_dep ⟨v,ve⟩ := m.limit.2.1
   obtain_dep ⟨u,ue,lu,_⟩ := m.raise ve

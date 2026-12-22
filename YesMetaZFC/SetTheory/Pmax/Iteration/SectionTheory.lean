@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任意实际正则遗传截面在其原生成员关系中满足的句子。 -/
-noncomputable def Il_regular_sentence_d (s : Sentence) : Prop :=
+noncomputable defₛ Il_regular_sentence_d (s : Sentence) : Prop :=
   ∀ (F : Structure.{u}) (CF : F.Models ZFC) {w χ D c R : F.Domain},
     let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CF))
     F.IsOmega w → F.IsRegularCardinal I χ → F.mem w χ → H_d I χ D →
@@ -21,12 +21,12 @@ set_predicate Co_regular_section_d / co_regular_section_m (w χ D) in M using (k
   ⟪Formula.satisfies_isOmega_iff(w) ∧ w ∈ χ ∧ Formula.satisfies_isRegularCardinal_iff(χ) ∧ H_d(χ,D)⟫
 
 /-- 在大壳中量化候选根，然后把原句子的量词限制到该根。 -/
-noncomputable def co_section_sentence_l (s : Sentence) : Sentence :=
+noncomputable defₛ co_section_sentence_l (s) : Sentence :=
   ⟨.forallE (.forallE (.forallE (.imp (co_regular_section_m (.bound 2) (.bound 1) .newest)
     (lr_rel_m s.formula .newest Fin.elim0)))),⟨co_regular_section_m_freeClosed _ _ _ rfl rfl rfl,
       lr_rel_closed_l _ s.freeClosed .newest Fin.elim0 rfl (fun i => Fin.elim0 i)⟩⟩
 
-theoremₛ co_section_sentence_sat_l (kp : M.Models KP) (s : Sentence) (ρ : Env M 0) :
+theoremₛ co_section_sentence_sat_l (kp : M.Models KP) (s) (ρ : Env M 0) :
     Formula.satisfies ρ (co_section_sentence_l s).formula ↔
       ∀ w χ D, Co_regular_section_d kp w χ D →
         Formula.satisfies (((ρ.push w).push χ).push D) (lr_rel_m s.formula .newest Fin.elim0) := by
@@ -88,7 +88,7 @@ theoremₛ il_section_theory_l (wf) {ω c N R} (hw)
     Il_section_theory_d Z ω src kp := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   intro w χ D ow wχ reg hered trD a S cut
-  obtain_dep ⟨x,hx⟩ := cut.1.2.1
+  obtainₛ x from cut.1.2.1
   let nD : Nonempty {x // M.mem x D.val} := ⟨⟨x,hx⟩⟩
   let u : L.Domain := ⟨x,tr D.val D.property x hx⟩
   let nL : Nonempty {x : L.Domain // L.mem x D} := ⟨⟨u,(smem_member_l I src.1 src.2 u D).mpr hx⟩⟩

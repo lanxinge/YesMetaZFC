@@ -29,7 +29,7 @@ theoremₛ preimage_l (cl : Ra_mclosed_d W P n C)
   obtain_dep ⟨_,_,_,_,src,dst,f⟩ := p.map.graph
   have da x (xd : M.mem x D) : M.mem x A := by
     obtain_dep ⟨_,_,xy⟩ := (pre _).mp xd
-    exact f.inject.1.input_mem_of_pairMember xy
+    chaseₛ
   refine ⟨?_,?_,?_⟩
   · intro x xd
     obtain_dep ⟨_,yc,xy⟩ := (pre x).mp xd
@@ -47,8 +47,7 @@ theoremₛ preimage_l (cl : Ra_mclosed_d W P n C)
     obtain_dep ⟨_,uc,xu⟩ := (pre _).mp xd
     have yr := ((p.ops.bound_l nf).2.2.bound_l xy).2
     obtain_dep ⟨v,_,yv⟩ := f.inject.1.2.2 y (tr R (f.inject.1.input_mem_of_pairMember p.carrier) y yr)
-    exact (pre _).mpr ⟨v,cl.2.2 _ ng _ uc _
-      ((f.entry_l k src dst tr p.map.trans xu yv fg).mp xy),yv⟩
+    balance [cl.2.2, f.entry_l, p.map.trans]
 
 theoremₛ image_l (cl : Ra_mclosed_d R p.Q n D)
     (im : ∀ y, M.mem y C ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y e) :
@@ -77,7 +76,7 @@ theoremₛ image_l (cl : Ra_mclosed_d R p.Q n D)
     have wd := cl.2.2 _ nf x xd _ xw
     obtain_dep ⟨v,_,wv⟩ := take wd
     have yv := (f.entry_l k src dst tr p.map.trans xy wv fg).mp xw
-    exact (im _).mpr ⟨w,wd,(fn0_function_l k (t.bound_l Z ng)).1.2 _ _ _ yv yz ▸ wv⟩
+    balance [fn0_function_l, t.bound_l]
 
 theoremₛ span_l (a : Ra_mspan_d W P n s q N i C) (fix : ∀ x, M.mem x b → Rd_entry_d x x e)
     (sb : M.MemberSubset s b) (uq : Rd_entry_d u q e)
@@ -97,14 +96,14 @@ theoremₛ span_l (a : Ra_mspan_d W P n s q N i C) (fix : ∀ x, M.mem x b → R
   intro B seed cl
   obtainₛ E,cut := ⟪y ∈ T | ∃ x ∈ B, rd_entry0_sat_l(x,y,e)⟫
   have im y : M.mem y E ↔ ∃ x, M.mem x B ∧ Rd_entry_d x y e :=
-    (cut y).trans ⟨And.right,fun v => ⟨fn.output_mem_of_pairMember v.choose_spec.2,v⟩⟩
+    (cut y).trans ⟨And.right,fun v => ⟨by chaseₛ,v⟩⟩
   have ce := a.2.2 _ ⟨fun x xs => (im _).mpr ⟨x,seed.1 x xs,fix x (sb x xs)⟩,
     (im _).mpr ⟨u,seed.2.1,uq⟩,fun j ji z jz => (im _).mpr
       ⟨z,seed.2.2 j ji z jz,fix z (low j ji z jz)⟩⟩ (p.image_l Z cl im)
   intro x xd
   obtain_dep ⟨y,yc,xy⟩ := (pre _).mp xd
   obtain_dep ⟨v,vb,vy⟩ := (im _).mp (ce y yc)
-  exact (p.map.inject_l Z).2 v x y vy xy ▸ vb
+  balance [p.map.inject_l]
 
 end Dj_program_copy_m
 end YesMetaZFC.SetTheory.InnerModel

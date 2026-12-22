@@ -69,7 +69,7 @@ theoremₛ ja_ob_pick_l (z) {B} {n} (φ : UnarySchema n) (ρ : Env M n)
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   obtain_dep ⟨t,tB,ht⟩ := yes
-  obtain_dep ⟨r,hr⟩ := (ob_code_l I z).mp tB
+  obtainₛ r from (ob_code_l I z).mp tB
   have ord {r t} (h : Ob_eval_d I r B t) : M.IsOrdinal r := h.elim fun _ g => od_eval_ordinal_l I z g.1
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
   let ψ : UnarySchema (n+1) := {

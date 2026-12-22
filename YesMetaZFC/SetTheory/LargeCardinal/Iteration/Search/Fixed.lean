@@ -54,11 +54,11 @@ theoremₛ Itp_leg_d.fixed_l (leg : Itp_leg_d U O P X q C f Y i V D g)
   refine ⟨?_,fun zx => (leg.member_l sys lim seg (low _ zx) xa).mp zx⟩
   intro za
   obtain_dep ⟨v,W,D',g',h,y,last,iv,ih,move,yz⟩ :=
-    leg.extend_l k sys lim seg diag maps cut (seg.iso.transitive _ ay _ za)
+    (fillₛ leg.extend_l via [seg.iso.transitive _ ay _ za])
   obtain_dep ⟨_,_,_,_,_,_,step⟩ := move
   have old u (ue : M.mem u E) w (uw : Rd_entry_d u w g) : Rd_entry_d u w g' := by
     have uu := fix iv ih u ue
-    exact leg.commute_l k sys lim last ih (step.inject.1.output_mem_of_pairMember uu) uu uw
+    exact fillₛ leg.commute_l via [step.inject.1.output_mem_of_pairMember uu]
   have yx := (last.member_l sys lim seg yz (old x xe a xa)).mpr za
   have yy := old y (tr _ xe _ yx) y (low _ yx)
   exact (fn0_function_l k last.graph).1.2 _ _ _ yy yz ▸ yx

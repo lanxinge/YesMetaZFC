@@ -22,8 +22,8 @@ local_alias "Dst" => smdl_structure_l I (R := D) sy.1.2.1
 variable {α O b β P G S : M.Domain}
 local_alias "V" => Dj_val_m s
 
-def Dj_compare_d {l : M.Models KP} (t : Dj_collapse_m l R η L a X N r Ξ) (O P : M.Domain) : Prop :=
-  ∀ ⦃s : Dj_site_m t⦄ (x y : Dj_val_m s), x.two_d y (fun a b => Rd_entry_d a b O ↔ Rd_entry_d x.val y.val P)
+defₛ Dj_compare_d {l} (t : Dj_collapse_m l R η L a X N r Ξ) (O P : M.Domain) : Prop :=
+  ∀ ⦃s : Dj_site_m t⦄ (x y : V), x.two_d y (fun a b => Rd_entry_d a b O ↔ Rd_entry_d x.val y.val P)
 
 include law
 
@@ -32,11 +32,11 @@ theoremₛ Dj_val_m.sigma₂_l (x y : V) {φ : Formula 1 2} (pr : Pr_sigma1_d φ
     (src : ∀ ρ : Env Src 2, Formula.satisfies ρ φ ↔ Q (ρ.bound 0).val (ρ.bound 1).val)
     (dst : ∀ ρ : Env Dst 2, Formula.satisfies ρ φ ↔ T (ρ.bound 0).val (ρ.bound 1).val) :
     x.two_d y (fun a b => Q a b ↔ T x.val y.val) := by
-  let σ : Env Dst 2 := ⟨Fin.cases ⟨x.val,x.inside_l⟩ (fun _ => ⟨y.val,y.inside_l⟩),fun _ => ⟨x.val,x.inside_l⟩⟩
+  let σ : Env Dst 2 := envₛ[⟨x.val,x.inside_l⟩, ⟨y.val,y.inside_l⟩]
   have test := law.sigma_l Z pr cl s (Fin.cases x.fn (fun _ => y.fn))
-    (Fin.cases x.member (fun _ => y.member)) σ (Fin.cases x.out (fun _ => y.out))
+    (by rowₛ [x.member, y.member]) σ (by rowₛ [x.out, y.out])
   refine test.mono_l fun i hit a b ia ib => ?_
-  let ρ : Env Src 2 := ⟨Fin.cases ⟨a,x.mem_l ia⟩ (fun _ => ⟨b,y.mem_l ib⟩),fun _ => ⟨a,x.mem_l ia⟩⟩
+  let ρ : Env Src 2 := envₛ[⟨a,x.mem_l ia⟩, ⟨b,y.mem_l ib⟩]
   exact (src ρ).symm.trans ((hit ρ (Fin.cases ia (fun _ => ib))).trans (dst σ))
 
 variable (oα : M.IsOrdinal α) (left : Ra_order_value_d R α X O)

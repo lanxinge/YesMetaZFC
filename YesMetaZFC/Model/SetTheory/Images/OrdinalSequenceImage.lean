@@ -61,7 +61,7 @@ private theoremₛ oc_read0_sat_l {L} (hL : L.Models KP) {n F H b a}
   · rintro ⟨m,i,dom,succ,_,ib,ia,ob,oa⟩
     have eq := dom.eq hL.1 seq.2.2
     subst m
-    exact_pack ⟨i,succ.predecessor_mem,succ,ib,ia,ob,oa⟩
+    balance via []
 
 include ei ef
 
@@ -69,7 +69,7 @@ theoremₛ oc_fold_image_l {ω F n c} (hw : M.IsOmega ω) (hn : M.mem n ω)
     (fn : M.IsSetFunction I F) (fold : Oc_fold_d I F n c) : Oc_fold_d J (e F) (e n) (e c) := by
   refine_balance [image_finite_recursion_l]
   intro H c i _ seq step
-  have seq' := image_sequence_l hM hN e ei ef seq
+  haveₛ seq' := image_sequence_l via []
   have read b a : Oc_read_d I F H b a ↔ Oc_read_d J (e F) (e H) (e b) (e a) := by
     let ρ : Env M 5 := ⟨fun k => [i,F,H,b,a].get k,fun _ => i⟩
     have tr := delta0_image_l e ei ef

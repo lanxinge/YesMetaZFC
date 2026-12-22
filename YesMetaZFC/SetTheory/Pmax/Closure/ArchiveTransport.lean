@@ -68,7 +68,7 @@ theoremₛ cl_pair_coordinates_l (e full)
     obtain_dep ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
     obtain ⟨u,_,rfl⟩ := (full p w).mp wp
     exact ((full u t).mp tw).imp fun a h => h.2
-  exact ⟨own x (.inl rfl),own y (.inr rfl)⟩
+  balance via []
 
 /-- 归档元组在模型内时，所有外部读出的坐标都有实际原像。 -/
 theoremₛ cl_tuple_coordinates_l (e full)
@@ -102,8 +102,7 @@ theoremₛ cl_chain_archive_image_l (K k e ei full)
   have tuple D : Rt_tuple_d (fun i : Fin 3 => [D,v 18,v 17].get i) q ↔
       Rt_tuple_d (fun i : Fin 3 => [e D,e (v 18),e (v 17)].get i) (e q) := by
     have eq : (fun i : Fin 3 => e ([D,v 18,v 17].get i)) =
-        (fun i : Fin 3 => [e D,e (v 18),e (v 17)].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+        (fun i : Fin 3 => [e D,e (v 18),e (v 17)].get i) := by rowₛ
     rw [← eq]
     balance [cl_tuple_image_l K.1 k.1]
   constructor

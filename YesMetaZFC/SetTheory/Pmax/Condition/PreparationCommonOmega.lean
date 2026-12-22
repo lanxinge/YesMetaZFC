@@ -38,21 +38,21 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
       intro p hp
       obtain_dep ⟨i,a,ia⟩ := inj.1.1.1 (j p) ((image_member_l j ji jf).mpr hp)
       have z : F.PairMember K i a (j D) := ⟨j p,ia,(image_member_l j ji jf).mpr hp⟩
-      obtain ⟨x,_,rfl⟩ := (jf (e κ) i).mp (inj.1.input_mem_of_pairMember z)
-      obtain ⟨y,_,rfl⟩ := (jf (e ω) a).mp (inj.1.output_mem_of_pairMember z)
-      obtain ⟨q,hq⟩ := J.total x y
+      obtain ⟨x,_,rfl⟩ := (jf (e κ) i).mp (by chaseₛ)
+      obtain ⟨y,_,rfl⟩ := (jf (e ω) a).mp (by chaseₛ)
+      obtainₛ q from J.total x y
       have same := ji (kpair_unique_l F kf.1 (image_kpair_l j jf hq) ia)
       exact ⟨x,y,same ▸ hq⟩
     refine ⟨⟨⟨rel,fun x y z xy xz => ji (inj.1.1.2 _ _ _ ((edge x y).mp xy) ((edge x z).mp xz))⟩,
       fun x => ⟨?_,?_⟩,?_⟩,fun x y z xz yz => ji (inj.2 _ _ _ ((edge x z).mp xz) ((edge y z).mp yz))⟩
     · intro hx
-      obtain_dep ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
+      chaseₛ [inj.1] at (j x) as ⟨y,hy,xy⟩
       obtain ⟨z,_,rfl⟩ := (jf (e ω) y).mp hy
       exact ⟨z,(edge x z).mpr xy⟩
     · rintro ⟨y,xy⟩
       exact (image_member_l j ji jf).mp (inj.1.input_mem_of_pairMember ((edge x y).mp xy))
     · intro x hx
-      obtain_dep ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
+      chaseₛ [inj.1] at (j x) as ⟨y,hy,xy⟩
       obtain ⟨z,zh,rfl⟩ := (jf (e ω) y).mp hy
       exact ⟨z,zh,(edge x z).mpr xy⟩
   have uncountable : ¬ F.CardinalLessOrEqual K (h κ) (h ω) := by
@@ -61,8 +61,8 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
       intro p hp
       obtain_dep ⟨a,b,ab⟩ := dD.1.1.1 p hp
       have edge : F.PairMember K a b D := ⟨p,ab,hp⟩
-      obtain ⟨i,iκ,rfl⟩ := (hf κ a).mp (dD.1.input_mem_of_pairMember edge)
-      obtain ⟨j₀,jω,rfl⟩ := (hf ω b).mp (dD.1.output_mem_of_pairMember edge)
+      obtain ⟨i,iκ,rfl⟩ := (hf κ a).mp (by chaseₛ)
+      obtain ⟨j₀,jω,rfl⟩ := (hf ω b).mp (by chaseₛ)
       obtain_dep ⟨q, s, t, si, st, tq⟩ := I.total i j₀
       have sT := (pow s).mpr (fun x hx => ((si x).mp hx).symm ▸ iκ)
       have tT := (pow t).mpr (fun x hx => ((st x).mp hx).elim (fun eq => eq.symm ▸ iκ)

@@ -19,11 +19,11 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     (hX : M.CardinalLessOrEqual I X κ) (hS : Fseq_space_d I ω X S) : M.CardinalLessOrEqual I S κ := by
   have hωκ := hω.subset_limitOrdinal (ZF.modelsKP hZF)
     (infiniteCardinal_isLimitOrdinal hZF I hω (omega_cardinal_l I hZF hω) hκ)
-  obtain ⟨Q, hQ⟩ := hX
-  obtainₛ W, hW := ⟪κ × κ⟫ using I
-  obtainₛ T, hT := ⟪idₛ(κ)⟫ using I
-  obtain ⟨J, hJ⟩ := infinite_product_l I hZF hω hκ ⟨T, hT.1⟩ ⟨T, hT.1⟩ hW
-  obtain ⟨H, hH⟩ := fseq_recursion_l I hZF hω κ X S Q J
+  obtainₛ Q from hX
+  letₛ W := ⟪κ × κ⟫ using I
+  letₛ T := ⟪idₛ(κ)⟫ using I
+  obtainₛ J from infinite_product_l I hZF hω hκ ⟨T, hT.1⟩ ⟨T, hT.1⟩ hW
+  obtainₛ H from fseq_recursion_l I hZF hω κ X S Q J
   have levels := fseq_numbering_l I hZF hω hωκ hS hW hQ hJ hH
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push H).push J
   let φ : BinarySchema 4 := {
@@ -43,12 +43,12 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro F hF
     obtain_dep ⟨n, hn, hf⟩ := (hS F).mp hF
-    obtain ⟨K, hK⟩ := (hH.1.2.2 n).mp hn
+    obtainₛ K from (hH.1.2.2 n).mp hn
     obtain_dep ⟨A, hA, hk⟩ := levels n hn K hK
-    obtain_dep ⟨t, ht, hFt⟩ := hk.1.2.2 F ((hA F).mpr hf)
-    obtain ⟨p, hp⟩ := I.total n t
-    obtain_dep ⟨z, _, hz⟩ := hJ.1.2.2 p ((hW p).mpr ⟨n, hωκ n hn, t, ht, hp⟩)
-    exact ⟨z, (hφ F z).mpr ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩⟩
+    chaseₛ [hk, ((hA F).mpr hf)] at F as ⟨t, ht, hFt⟩
+    obtainₛ p from I.total n t
+    chaseₛ [hJ, ((hW p).mpr ⟨n, hωκ n hn, t, ht, hp⟩)] at p as ⟨z, _, hz⟩
+    balance via []
   · intro F _ z w hz hw
     obtain_dep ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
     obtain_dep ⟨m, L, s, q, _, hg, hL, hFs, hq, hw⟩ := (hφ F w).mp hw
@@ -56,7 +56,7 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     subst m
     have he := hH.1.2.1.2 n K L hK hL
     subst L
-    have he : t = s := by chaseₛ
+    have he : t = s := by balance via []
     subst s
     have he := I.unique hp hq
     chaseₛ
@@ -71,18 +71,17 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     subst s
     have he := hH.1.2.1.2 n K L hK hL
     subst L
-    obtain_dep ⟨A, _, hk⟩ := levels n hn K hK
-    balance [hk.2]
+    balance via [levels n hn K hK]
 
 /-- 可数性是无限基数界的 ω 实例；沿用同一个内部递归编号。 -/
 theoremₛ countable_fseq_l (hZF) .. (hω)
     (hX : M.CardinalLessOrEqual I X ω) (hS) : M.CardinalLessOrEqual I S ω := by
-  obtainₛ T, hT := ⟪idₛ(ω)⟫ using I
+  letₛ T := ⟪idₛ(ω)⟫ using I
   exact fseq_bound_l I hZF hω ⟨omega_cardinal_l I hZF hω, T, hT.1⟩ hX hS
 
 /-- 从一个内部可数字母表直接装配有限序列全集及其内部单射。 -/
 theoremₛ fseq_countable_space_l (hZF) {ω X} (hω hX) : ∃ S, Fseq_space_d I ω X S ∧ M.CardinalLessOrEqual I S ω := by
-  obtain ⟨S, hS⟩ := fseq_space_exists_l I hZF hω X
+  obtainₛ S from fseq_space_exists_l I hZF hω X
   exact ⟨S, hS, by balance [countable_fseq_l]⟩
 
 /-- 有限列保持给定的无限序数大小界，不必先把该序数假定为基数。 -/
@@ -93,10 +92,10 @@ theoremₛ fseq_ordinal_bound_l (hZF) {ω μ A K} (hω)
   have hμδ := hs.predecessor_mem
   obtain_dep ⟨ν, hν, inf, ⟨g, hg⟩, _⟩ := common_cardinal_l I hZF ho
     (ordinal_down_l (modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) ho hw hμδ) hμδ hμδ
-  obtain ⟨e, he⟩ := ha
-  obtain ⟨q, hq⟩ := fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq
+  obtainₛ e from ha
+  obtainₛ q from fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq
   have sub : M.MemberSubset ν μ := ((hs ν).mp hν).elim (hμ.transitive ν) (fun eq x hx => (eq x).mp hx)
-  obtainₛ f, hf := ⟪ν ↪ μ⟫ using I via sub
+  obtainₛ f, hf := ⟪ν ↪ μ⟫ using I
   balance [exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZF

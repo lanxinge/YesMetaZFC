@@ -62,7 +62,7 @@ theoremₛ Tg_raw_iteration_d.choice_l
       Tg_raw_iteration_choice_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K := by
   obtain_dep ⟨r,code,initial⟩ := h.pack_l hZF
   obtain_dep ⟨X,D,K,choice⟩ := initial.choice_l hZFC root cut
-  exact_pack ⟨r,X,D,K,code,choice⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -125,7 +125,7 @@ theoremₛ Tg_raw_iteration_choice_d.validate_l
       have sr := (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 z s r hs (run.2.1 z hz)
       exact ⟨sr.symm ▸ h.initial,sr.symm ▸ zo.symm ▸ zero⟩
     · intro i hi ih j succ t ht
-      obtain_dep ⟨s,_,hs⟩ := run.1.2.1 i hi
+      chaseₛ [run.1] at i as ⟨s,_,hs⟩
       obtain_dep ⟨x,p,_,pair,entry⟩ := run.2.2 i j s t succ hs ht
       obtain_dep ⟨next,edge⟩ := h.step s x t p (ih s hs).1 pair entry
       exact ⟨next,tg_raw_iteration_edge_index_l hZF edge (ih s hs).2 succ⟩
@@ -142,7 +142,7 @@ theoremₛ Tg_raw_iteration_choice_d.run_l
     ∃ H, Tg_raw_iteration_run_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
   obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha ff range
-  exact ⟨H,by balance [h.validate_l]⟩
+  balance [h.validate_l]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
@@ -228,7 +228,7 @@ theoremₛ Tg_raw_iteration_next_d.keep_l
     fun i j hj => (order' i j (sub e.1 j hj)).trans (order i j hj),keep,?_⟩
   intro i hi
   have old := (e'.2.1 i (v 7)).mpr (Or.inl ((e.2.1 i (v 7)).mpr (Or.inl hi)))
-  exact g.tree.diagram.order.trans i (v 7) (w 7) old (g.tree.diagram.map_bound_l hZF even)
+  balance [g.tree.diagram.order.trans, g.tree.diagram.map_bound_l]
 
 variable {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H : M.Domain}
 
@@ -252,12 +252,12 @@ theoremₛ Tg_raw_iteration_run_d.span_l
       exact ⟨B,bs⟩
     · intro z hz s m hs coord
       obtain_dep ⟨v,code,eq⟩ := coord
-      have state := h.read_l hZF v hs code
+      haveₛ state := h.read_l via []
       exact eq ▸ state.tree.diagram.order.ordinal.empty_mem_of_nonempty (ZF.modelsKP hZF)
         ⟨v 7,state.successor.predecessor_mem⟩ hz
     · intro n hn ih j succ t m ht coord
-      obtain_dep ⟨s,_,hs⟩ := h.recursion.1.2.1 n hn
-      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := h.steps n j s t succ hs ht
+      chaseₛ [h.recursion.1] at n as ⟨s,_,hs⟩
+      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := fillₛ h.steps via []
       have old := h.read_l hZF v hs ps
       have bound := ih s (v 6) hs ⟨v,ps,rfl⟩
       have eq := coord.read_l w pt
@@ -282,7 +282,7 @@ theoremₛ Tg_raw_iteration_run_d.frames_l
     It_frames_d hZF (fun i : Fin 14 => i.castAdd 52) ω c X H := by
   have read {i s} {v : Fin 66 → M.Domain} (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) := h.read_l hZF v hs code
   have hw : M.IsOmega ω := by
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     obtain_dep ⟨_,_,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
     exact state.tree.omega
   refine ⟨h.recursion.1,?_,?_⟩
@@ -294,9 +294,9 @@ theoremₛ Tg_raw_iteration_run_d.frames_l
       state.levels_function,state.levels,state.request.sequence.2.1⟩
   · have next (i j s t) (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s H) (ht : Rd_entry_d j t H) :
         Tg_run_keep_d (fun i : Fin 14 => i.castAdd 52) s t := by
-      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := h.steps i j s t succ hs ht
+      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := fillₛ h.steps via []
       exact ⟨v,w,ps,pt,by balance [step.keep_l, read]⟩
-    exact fun _ _ _ _ _ _ hs ht ps pt => Tg_run_keep_d.merge_l hZF hw h.recursion.1 next hs ht ps pt
+    balance [Tg_run_keep_d.merge_l, h.recursion.1]
 
 /-- 完整所属模型、根边及根切片从操作所在的同一阶段进入并树。 -/
 theoremₛ Tg_raw_iteration_run_d.critical_l
@@ -318,7 +318,7 @@ theoremₛ Tg_raw_iteration_run_d.union_l
     (h) :
     ∃ U : Fin 6 → M.Domain, Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U := by
   have frames := h.frames_l hZF
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   obtain_dep ⟨v,code,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
   have hw := state.tree.omega
   obtain_dep ⟨U,tree,lf,levels,archive,columns⟩ := frames.union_l hZF hw
@@ -328,7 +328,7 @@ theoremₛ Tg_raw_iteration_run_d.union_l
     constructor
     · intro hi
       obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
-      obtain_dep ⟨s,_,hs⟩ := h.recursion.1.2.1 j hj
+      chaseₛ [h.recursion.1] at j as ⟨s,_,hs⟩
       obtain_dep ⟨v,code,state⟩ := (h.rows j s hs).1
       have index := (h.rows j s hs).2.read_l v code
       obtain_dep ⟨t,p,pair,hp⟩ := (state.request.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
@@ -338,6 +338,6 @@ theoremₛ Tg_raw_iteration_run_d.union_l
       have state := h.read_l hZF v hs code
       exact (hw.isOrdinal (ZF.modelsKP hZF)).transitive (v 18) state.request.finite i
         ((state.request.sequence.2.2 i).mpr ⟨t,p,pair,hp⟩)
-  · exact fun _ _ _ hs code _ _ hy => frames.order_l hZF columns hs code hy
+  · balance [frames.order_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

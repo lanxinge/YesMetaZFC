@@ -23,13 +23,13 @@ private theoremₛ dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V}
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨I, witness, covers⟩ := dj_lower_club_levels_l Z (fun x hx => (cover x hx).mp)
   obtain_dep ⟨a₀, x₀, h₀⟩ := root
-  obtainₛ J, hJ := ⟪I ∪ {a₀}⟫
+  letₛ J := ⟪I ∪ {a₀}⟫
   have aJ := (hJ a₀).mpr (.inr rfl)
   have rows a (ha : M.mem a J) : ∃ x, Dj_club_wit_d k κ F x a :=
     ((hJ a).mp ha).elim (witness a) (fun e => ⟨x₀, e.symm ▸ h₀⟩)
-  obtainₛ b, hb := ⟪⋃J⟫
+  letₛ b := ⟪⋃J⟫
   have ob := Structure.IsOrdinal.of_union k hb (fun a ha => (rows a ha).elim fun _ q => q.1)
-  obtain_dep ⟨B, hB⟩ := ja_value_exists_l K F b
+  obtainₛ B from ja_value_exists_l K F b
   obtain_dep ⟨U, cut, st, pre, _⟩ := dj_stage_sup_l (D := κ) Z ⟨a₀, aJ⟩ hb hB (by
     balance via [rows])
   refine ⟨b, B, U, ob, hB, cut, st, fun x hx => ⟨?_, ?_⟩⟩
@@ -55,7 +55,7 @@ theoremₛ dj_lower_h_stage_l (Z : M.Models ZFC) {ω κ F H D X U}
   let I := kp_pair_l k
   have cover x (hx : M.mem x H) := dj_lower_club_l Z hw wk reg club it ((hh x).mp hx)
   have wh := ZF.h_ordinal_l I z reg.isLimitOrdinal hh wk
-  obtain_dep ⟨a, ha⟩ := (cover ω wh).mp (dj_lower_ordinal_l z (hw.isOrdinal k))
+  obtainₛ a from (cover ω wh).mp (dj_lower_ordinal_l z (hw.isOrdinal k))
   obtain_dep ⟨b, B, W, ob, lev, cut, st, eq⟩ := dj_lower_club_slice_of_l z cover ⟨a, ω, ha⟩
   exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] , eq⟩
 
@@ -69,7 +69,7 @@ theoremₛ dj_lower_bounded_powers_l (Z) ..
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I z reg.isCardinal
   obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l z κ
-  obtain_dep ⟨_, B, W, _, _, _, ib, eq⟩ := dj_lower_h_stage_l Z hw wk reg club hh it
+  obtain_dep ⟨_, B, W, _, _, _, ib, eq⟩ := fillₛ dj_lower_h_stage_l via []
   exact ⟨B, W, ib, fun γ gk x sub => eq x (ZF.h_subsets_l I z reg.isLimitOrdinal hh
     (ZF.h_ordinal_l I z reg.isLimitOrdinal hh gk) x sub)⟩
 
@@ -111,7 +111,7 @@ theoremₛ dj_lower_club_stage_l (Z) {ω r V D X U} (hw)
   let I := kp_pair_l k
   obtain_dep ⟨κ, H, F, rk, wk, reg, hh, club, vh⟩ := dj_club_above_l Z hw (v_ordinal_l I rank) V
   have tr := ZF.h_transitive_l I z hh
-  obtain_dep ⟨b, B, W, ob, lev, cut, ib, eq⟩ := dj_lower_h_stage_l Z hw wk reg club hh it
+  obtain_dep ⟨b, B, W, ob, lev, cut, ib, eq⟩ := fillₛ dj_lower_h_stage_l via []
   exact ⟨κ, F, b, B, W, rk, wk, reg, club, ob, lev, cut, ib, fun x hx => eq x (tr V vh x hx)⟩
 
 /-- 有可迭代前鼠模型时，每个有界秩迹都由一个实际 club 谓词 Jensen 层给出。 -/

@@ -40,7 +40,7 @@ theoremₛ Eg_yes_d.mono_l (wy : M.MemberSubset W Y) (cut : Ra_cut_d H W G)
   obtain_dep ⟨p,pg,t,tw,⟨i,iw,num,tag⟩,ξ,bw,γ,gw,code⟩ := h
   exact ⟨p,(cut.1 _ pg).2,t,wy _ tw,⟨i,wy _ iw,num,tag⟩,ξ,wy _ bw,γ,wy _ gw,code⟩
 
-theoremₛ Eg_yes_d.restrict_l (tw : M.TransitiveSet W) (cut : Ra_cut_d H W G)
+theoremₛ Eg_yes_d.restrict_l (tw : M.TransitiveSet W) (cut)
     (code : Rd_quad_d t ξ γ a x) (tag : Ra_tag_d 1 Y p t)
     (pw : M.mem p W) (ph : M.mem p H) : Eg_yes_d W G a x := by
   obtain_dep ⟨i,_,one,pair⟩ := tag
@@ -57,12 +57,12 @@ theoremₛ Eg_active_d.positive_l (l : M.Models KP) (tx : M.TransitiveSet X)
   balance via [(act.star_l l ((act p).mp ph).1 tt tag tx (se_quad_l.mp code)).mp ph]
 
 include Z in
-theoremₛ Eg_active_d.certify_l (tx : M.TransitiveSet X) (wx : M.MemberSubset W X)
-    (cw : Rd_closed_d W) (cut : Ra_cut_d H W G) (iw : M.mem ξ W) (gw : M.mem γ W)
+theoremₛ Eg_active_d.certify_l (tx) (wx : M.MemberSubset W X)
+    (cw : Rd_closed_d W) (cut) (iw : M.mem ξ W) (gw : M.mem γ W)
     (aw : M.mem a W) (xw : M.mem x W) (star : Eg_star_d ω A A d b χ β F ξ γ a x) :
     Eg_yes_d W G a x := by
   obtain_dep ⟨t,code⟩ := rd_quad_exists_l k ξ γ a x
-  have tt := code.closed_l k cw iw gw aw xw
+  haveₛ tt := code.closed_l via [k]
   obtain_dep ⟨p,pw,i,iw',num,tag⟩ := cw.tag_l k 1 tt
   have ph := (act.star_l k (wx _ pw) (wx _ tt) ⟨i,wx _ iw',num,tag⟩ tx code).mpr star
   exact ⟨p,cut.2 _ pw ph,t,tt,⟨i,iw',num,tag⟩,ξ,iw,γ,gw,se_quad_l.mpr code⟩

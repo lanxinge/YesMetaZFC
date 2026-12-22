@@ -28,8 +28,8 @@ theoremₛ cl_history_filtration_inside_l
       (∀ i A, M.IsLimitOrdinal i → Rd_entry_d i A F →
         ∀ y, M.mem y A ↔ ∃ k B, M.mem k i ∧ Rd_entry_d k B F ∧ M.mem y B) ∧
       ∀ y, M.mem y θ ↔ ∃ i A, Rd_entry_d i A F ∧ M.mem y A := by
-  obtain_dep ⟨αE,S,sE,range⟩ := co_strength_range_history_l Z hw a.diagram hα a.linear zero a.first root
-    a.rows a.steps a.limits lb trW last zj κΘ trE srcE K wE jE
+  obtain_dep ⟨αE,S,sE,range⟩ := fillₛ co_strength_range_history_l via
+    [a.diagram, a.linear, a.first, a.rows, a.steps, a.limits]
   have lE := trE α αE l hα.predecessor_mem
   let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => W⟩
@@ -70,7 +70,7 @@ theoremₛ cl_history_filtration_inside_l
         exact (mem y A₀).trans ((h y.val).trans (and_congr (mem y θ₀).symm iy.symm))
     refine ⟨fun h => ⟨(fn₀.bound_l h).1,(transfer A (fn₀.bound_l h).1 (rd_entry_transitive_l trE F.property h).2).mp h⟩,?_⟩
     rintro ⟨il,h⟩
-    obtain_dep ⟨B,bU,ib⟩ := fn₀.2.1 i il
+    chaseₛ [fn₀] at i as ⟨B,bU,ib⟩
     have eq := Z.1.eq_of_same_members B A fun y =>
       (((transfer B il (trE U.val U.property B bU)).mp ib) y).trans (h y).symm
     exact eq ▸ ib
@@ -95,9 +95,9 @@ theoremₛ cl_history_filtration_inside_l
     have atLimit := co_strength_limit_image_l Z a.diagram a.linear a.limits iα li id row.1 lb last.1 it y
     refine (pull iA it).trans ((and_congr_right fun _ => atLimit).trans ⟨?_,?_⟩)
     · rintro ⟨yt,k,ki,g,x,kg,xy⟩
-      obtain_dep ⟨B,_,kB⟩ := fn₀.2.1 k (lim.1.transitive i il k ki)
-      exact ⟨k,B,ki,kB,(pull kB kg).mpr ⟨yt,x,xy⟩⟩
-    · chaseₛ
+      chaseₛ [fn₀, (lim.1.transitive i il k ki)] at k as ⟨B,_,kB⟩
+      balance via []
+    · balance via []
   · intro y
     refine ⟨fun yt => ?_,fun ⟨i,A,ia,ya⟩ => ((((read i A).mp ia).2 y).mp ya).1⟩
     obtain_dep ⟨i,il,f,x,it,xy⟩ := a.limits l b W V hα.predecessor_mem lim lb last.1 y ((height y).mp yt).1
@@ -117,7 +117,7 @@ theoremₛ cl_history_filtration_counted_inside_l
       ∀ i A, Rd_entry_d i A F.val ↔ M.mem i l ∧
         ∀ y, M.mem y A ↔ M.mem y θ.val ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
   obtain_dep ⟨θ,U,F,tE,uE,fE,_,height,fn,read,inc,cont,cover⟩ :=
-    cl_history_filtration_inside_l Z hw zero root a hα lim lb trW last zj κΘ trE srcE K wE jE
+    (fillₛ cl_history_filtration_inside_l via [])
   let N := smdl_structure_l I (R := L) srcE.1.2.1
   let l₀ : N.Domain := ⟨l,lE⟩
   let θ₀ : N.Domain := ⟨θ,tE⟩
@@ -133,9 +133,9 @@ theoremₛ cl_history_filtration_counted_inside_l
     have il := (fn.bound_l iA').1
     obtain_dep ⟨d,Y,S,id,trY,stage⟩ := a.rows i.val ((hα i.val).mpr (.inl il))
     obtain_dep ⟨f,jf⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
-    obtain_dep ⟨yE,fE⟩ := own i.val d Y S f id trY stage jf
-    obtain_dep ⟨p,pE,pinj⟩ := count i.val d Y S il id stage.1
-    have fm := a.diagram.elementary i.val l f d Y S b W V jf id lb stage.1 last.1
+    obtain_dep ⟨yE,fE⟩ := fillₛ own via []
+    obtain_dep ⟨p,pE,pinj⟩ := fillₛ count via [stage.1]
+    haveₛ fm := a.diagram.elementary via [stage.1, last.1]
     obtain_dep ⟨g,gE,inj⟩ := co_relation_image_inside_l Z srcE trE K ωE yE A.property fE pE (hw.isOrdinal K₀) pinj
       (fun y ya => by
         obtain_dep ⟨_,u,x,iu,xy⟩ := (((read i.val A.val).mp iA').2 y).mp ya
@@ -198,7 +198,7 @@ theoremₛ cl_history_filtration_club_inside_l
   have pf' : Fn0_d l₀ θ p₀ := by
     have pf₀ : Fn0_d l θ.val p := eq ▸ pf
     transferₛ from pf₀ via srcE
-  have lim' := co_hartogs_omega_limit_l K hw' height
+  haveₛ lim' := co_hartogs_omega_limit_l via []
   obtain_dep ⟨V,B,second,readB⟩ := cl_prefix_filtration_l K (hw'.isOrdinal K) lim' height pf' (fun y hy => by
     obtain_dep ⟨x,xy⟩ := onto y.val (eq.symm ▸ (mem y θ).mp hy)
     let x₀ : N.Domain := ⟨x,(rd_entry_transitive_l trE pE xy).1⟩
@@ -216,8 +216,8 @@ theoremₛ cl_history_filtration_club_inside_l
     let k₀ : N.Domain := ⟨k,cap.1⟩
     let δ₀ : N.Domain := ⟨δ,cap.2⟩
     exact (mem δ₀ i₀).mp (closed k₀ δ₀ ((mem k₀ i₀).mpr ki) ((entry k₀ δ₀ D).mpr kd))
-  obtain_dep ⟨A,_,iA⟩ := first.fn.2.1 i₀ ((mem i₀ l₀).mpr il)
-  obtain_dep ⟨B',_,iB⟩ := second.fn.2.1 i₀ ((mem i₀ l₀).mpr il)
+  chaseₛ [first.fn, ((mem i₀ l₀).mpr il)] at i₀ as ⟨A,_,iA⟩
+  chaseₛ [second.fn, ((mem i₀ l₀).mpr il)] at i₀ as ⟨B',_,iB⟩
   let y₀ : N.Domain := ⟨y,trE θ.val θ.property y (eq ▸ yβ)⟩
   have hr := (((readF i A.val).mp ((entry i₀ A F).mp iA)).2 y).trans
     (and_iff_right (eq ▸ yβ))

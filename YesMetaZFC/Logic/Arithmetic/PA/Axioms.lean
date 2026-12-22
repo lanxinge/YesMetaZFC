@@ -12,13 +12,13 @@ set_option autoImplicit false
 /-- 只把首个自由变量替为其后继，其他参数不动。 -/
 noncomputable def next_m {Δ : SortContext signature_m} :
     VariableSubstitution signature_m (.num :: Δ) [] (.num :: Δ) :=
-  VariableSubstitution.cons (succ_m (.fvar .here))
+  VariableSubstitution.cons (succ_m vₘ[.here])
     (VariableSubstitution.of_renaming (VariableRenaming.weaken sort_m.num))
 
-noncomputable def induction_m {Δ : SortContext signature_m}
+noncomputable defₛ induction_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
   .imp (.conj (φ.instantiateFreeTop zero_m)
-    ((Formula.imp φ (φ.substituteFree next_m)).forallFreeTop sort_m.num))
+    ((φ ⟶ₘ (φ.substituteFree next_m)).forallFreeTop sort_m.num))
     (φ.forallFreeTop sort_m.num)
 
 inductive axiom_m : Sentence signature_m → Prop where
@@ -31,23 +31,23 @@ noncomputable def theory_m : Theory signature_m := axiom_m
 theoremₛ extends_q_m : Theory.Extends theory_m Q.theory_m := axiom_m.robinson
 
 /-- 将归纳公理的参数闭包重新打开，不引入额外归纳原则。 -/
-theoremₛ induction_derives_m {Δ : SortContext signature_m}
-    (φ : Formula signature_m [] (.num :: Δ)) : Derives theory_m [] (induction_m φ) :=
+theoremₛ induction_derives_m ..
+    (φ) : ⊢ₘ[theory_m] (induction_m φ) :=
   fillₛ Metatheory.Derives.forall_close_open .. (Derives.theory_axiom (axiom_m.induction φ))
 
 /-- 使用当前公式的归纳实例就能在任意局部上下文中归纳。 -/
 theoremₛ induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : OpenFormula signature_m (.num :: Δ)} (instance_m : Provable T (induction_m φ))
-    (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
+    (h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ) (.imp φ (φ.substituteFree next_m))) :
-    Derives T Γ (φ.forallFreeTop sort_m.num) := by
+    Γ ⊢ₘ[T] (φ.forallFreeTop sort_m.num) := by
   balance [Derives.imp_elim, Derives.of_provable, Derives.conj_intro, Derives.forall_intro]
 
 theoremₛ induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : Formula signature_m [] (.num :: Δ)}
     (h₀ h₁) :
-    Derives T Γ (φ.forallFreeTop sort_m.num) :=
+    Γ ⊢ₘ[T] (φ.forallFreeTop sort_m.num) :=
   induction_from_m (Derives.theory_weaken hPA (induction_derives_m φ)) h₀ h₁
 
 end YesMetaZFC.Logic.Arithmetic.PA

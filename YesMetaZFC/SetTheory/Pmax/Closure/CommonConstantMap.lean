@@ -24,7 +24,7 @@ theoremₛ cl_const_unique_l {δ X U G P C x q r}
   obtain_dep ⟨f,fg,fq,fc⟩ := h
   obtain_dep ⟨g,gg,gr,gc⟩ := k
   have eq := rs_const_unique_l K₀.1 (map.functions f fg) (map.functions g gg) fc gc
-  exact map.projection.1.2 f q r fq (eq.symm ▸ gr)
+  balance [map.projection.1.2, eq.symm]
 
 /-- 常值类的成员关系直接由同一超滤子的逐点读值给出。 -/
 theoremₛ cl_const_mem_l {δ X U R G c P C T x y q r}
@@ -45,8 +45,8 @@ theoremₛ cl_const_mem_l {δ X U R G c P C T x y q r}
     exact ⟨δ,u.base.top,fun i id =>
       let fx := fc i id
       let gy := gc i id
-      ⟨x,ff.output_mem_of_pairMember fx,y,gf.output_mem_of_pairMember gy,fx,gy,
-        (cl_mem_graph_l K rel).mpr ⟨ff.output_mem_of_pairMember fx,gf.output_mem_of_pairMember gy,xy⟩⟩⟩
+      ⟨x,by chaseₛ,y,by chaseₛ,fx,gy,
+        (cl_mem_graph_l K rel).mpr ⟨by chaseₛ,by chaseₛ,xy⟩⟩⟩
 
 /-- 给定每个源点的实际常值类，以 Δ₀ 函数图构造整个共同嵌入。 -/
 theoremₛ cl_constant_map_native_l (K₀) {δ X U G P C T V e}
@@ -56,7 +56,7 @@ theoremₛ cl_constant_map_native_l (K₀) {δ X U G P C T V e}
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
   let I₀ := kp_pair_l K₀
   let φ : Delta0BinarySchema 5 := {
-    code := closedₛ cl_const_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    code := closedₛ set! (y x δ G P C e) ⟪⌜cl_const_value_m⌝ₚ(δ, G, P, C, e, x, y)⟫
     delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (.conj (rd_entry0_delta_l ..) (.forallMem _ (rd_entry0_delta_l ..))))
       (rd_entry0_delta_l ..)) }
   let ρ : Env M 5 := ⟨fun i => [δ,G,P,C,e].get i,fun _ => δ⟩
@@ -68,12 +68,12 @@ theoremₛ cl_constant_map_native_l (K₀) {δ X U G P C T V e}
     (fun x hx => by
       obtain_dep ⟨q,h⟩ := classes x hx
       obtain_dep ⟨y,yV,qy⟩ := iso.function.2.1 q (h.elim fun f h => map.projection.output_mem_of_pairMember h.2.1)
-      exact ⟨y,yV,(sat x y).mpr ⟨q,h,qy⟩⟩)
+      balance via [])
     (fun x _ y z xy xz => by
       obtain_dep ⟨q,xq,qy⟩ := (sat x y).mp xy
       obtain_dep ⟨r,xr,rz⟩ := (sat x z).mp xz
       have eq := cl_const_unique_l K₀ map xq xr
-      exact (fn0_function_l K₀ iso.function).1.2 q y z qy (eq.symm ▸ rz))
+      chaseₛ [iso])
   have read x y := (tab x y).trans (and_congr_right fun _ => sat x y)
   refine ⟨j,⟨fn0_function_l K₀ jf,?_⟩,read⟩
   intro x y z xz yz
@@ -98,7 +98,7 @@ theoremₛ cl_constant_map_l {δ X U G P C T V e}
   intro x hx
   obtain_dep ⟨f,fX,ff,fc⟩ := cl_constant_cover_l Z cover δX hx
   have fg := (pool f).mpr ⟨fX,ff⟩
-  obtain_dep ⟨q,_,fq⟩ := map.projection.2.2 f fg
+  chaseₛ [map.projection] at f as ⟨q,_,fq⟩
   exact ⟨q,f,fg,fq,fun i hi => (fc i x).mpr ⟨hi,rfl⟩⟩
 
 /-- 在一个传递行与其共同坍塌后的传递像中，常值实参的原生真值逐公式保持。 -/
@@ -120,11 +120,11 @@ theoremₛ cl_const_row_truth_l {ω δ X Y S c U R G o P C T W A a L σ j V e}
   let D := smdl_structure_l I (R := L) dst.1.2.1
   have vals (i : Fin n) : ∃ f q, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f q P ∧
       (∀ s, M.mem s δ → Rd_entry_d s (ρ.bound i).val f) ∧ M.mem q W ∧ Rd_entry_d q (η.bound i).val σ := by
-    obtain_dep ⟨f,q,fg,ff,fq,fv⟩ := cl_common_constant_class_l Z hw cover yX δX (ρ.bound i).property pool model.map
+    obtain_dep ⟨f,q,fg,ff,fq,fv⟩ := fillₛ cl_common_constant_class_l via [(ρ.bound i).property, model.map]
     have point s (hs : M.mem s δ) := (fv s _).mpr ⟨hs,rfl⟩
     have fc : Cl_const0_d δ G P (ρ.bound i).val q := ⟨f,fg,fq,point⟩
     have qw := (row q).mpr ⟨f,fg,ff,fq⟩
-    obtain_dep ⟨x,_,qx⟩ := iso.function.2.1 q qw
+    chaseₛ [iso.function] at q as ⟨x,_,qx⟩
     obtain_dep ⟨_,r,cr,ry⟩ := (read _ _).mp (edge i)
     have eq := cl_const_unique_l K model.map fc cr
     have eq' := (fn0_function_l K big.function).1.2 q x (η.bound i).val (keep q x qx) (eq.symm ▸ ry)
@@ -196,8 +196,7 @@ theoremₛ Cl_limit_row_table_d.common_delta_l
   have dst : Smem_d I₀ d' A S' := ⟨model',mem'⟩
   have target t : M.mem (η.bound t) A := by
     have xW := own (ρ.bound t) (List.mem_ofFn.mpr ⟨t,rfl⟩)
-    obtain_dep ⟨f,q,fg,ff,fq,point⟩ := cl_common_constant_class_l Z₀ hw (cl_work_cover_chain_l CM hw h)
-      wX δX xW pool model.map
+    obtain_dep ⟨f,q,fg,ff,fq,point⟩ := fillₛ cl_common_constant_class_l via [cl_work_cover_chain_l CM hw h, model.map]
     have qw := ((raw.read l W W' lw lw').2 q).mpr ⟨f,fg,ff,fq⟩
     obtain_dep ⟨y,hy,qy⟩ := iso.function.2.1 q qw
     obtain_dep ⟨_,r,old,ry⟩ := (read _ _).mp (edges t)

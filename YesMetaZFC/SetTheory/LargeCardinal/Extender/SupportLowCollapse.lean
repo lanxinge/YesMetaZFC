@@ -38,7 +38,7 @@ theoremₛ Ra_image_union_d.denote_l (low : Ra_image_union_d π V U) (xu : M.mem
   have et : M.mem E T := by
     transferₛ from dc via map.delta using [de,ct] reading Formula.satisfies_mem_iff
   have xt := tt _ et _ xe
-  have src := ja_generated_source_l Z hw ob lv (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   obtain_dep ⟨n,a,f,⟨nw,inj,fv,D₀,sp,fun'⟩,val⟩ :=
     eg_single_names_l Z hw src map dz ct hv fn onto xt
   obtain_dep ⟨p,code⟩ := pc_triple_exists_l k n a f
@@ -66,12 +66,12 @@ theoremₛ Ew_raw_d.present_l (tu : M.TransitiveSet U)
   case unique =>
     intro p pg x y px py
     obtain_dep ⟨_,_,uniq⟩ := ((raw.node p).mp pg).denote_l Z hw ob lv map dz
-    exact (uniq x px).symm.trans (uniq y py)
+    balance [uniq]
   have law p x := (read p x).trans (and_iff_right_of_imp node)
   refine ⟨J,⟨tu,fn0_of_function_l k fn,?_,?_⟩,law⟩
   · intro x xu
     obtain_dep ⟨p,px⟩ := cover x xu
-    exact ⟨p,node px,(law p x).mpr px⟩
+    balance via []
   · intro p pg x _ px y yu
     have eq {q} (qy : Eg_denote_d ω V π d ζ V q y) : Ew_cmp_d false ω d ζ F q p ↔ M.mem y x :=
       qy.compare_raw_l Z hw ob lv map dz base trace ((law p x).mp px) false
@@ -80,7 +80,7 @@ theoremₛ Ew_raw_d.present_l (tu : M.TransitiveSet U)
       obtain_dep ⟨q,qy⟩ := cover y yu
       exact ⟨q,node qy,(raw.edge q p).mpr ⟨node qy,pg,(eq qy).mpr yx⟩,(law q y).mpr qy⟩
     · rintro ⟨q,_,qp,qy⟩
-      exact (eq ((law q y).mp qy)).mp ((raw.edge q p).mp qp).2.2
+      balance [eq, law, raw.edge]
 
 theoremₛ Ew_raw_d.interpret_l :
     ∃ U J, Ra_image_union_d π V U ∧ Wc_map_d G R U J ∧
@@ -92,15 +92,15 @@ theoremₛ Ew_raw_d.interpret_l :
     refine (un x).trans ⟨?_,?_⟩
     · rintro ⟨E,et,xe⟩
       obtain_dep ⟨D,de⟩ := (ran E).mp et
-      exact ⟨D,map.inject.1.input_mem_of_pairMember de,E,de,xe⟩
+      chaseₛ [map.inject]
     · rintro ⟨D,_,E,de,xe⟩
       exact ⟨E,(ran E).mpr ⟨D,de⟩,xe⟩
   have cover {x} (xu : M.mem x U) := Ra_image_union_d.denote_l Z hw ob lv map dz small low xu
   have inside p x (px : Eg_denote_d ω V π d ζ V p x) : M.mem x U := by
-    obtain_dep ⟨D,E,dv,de,xe⟩ := px.enclosed_l Z hw ob lv map dz
+    obtain_dep ⟨D,E,dv,de,xe⟩ := fillₛ px.enclosed_l via []
     exact (low x).mpr ⟨D,dv,E,de,xe⟩
   obtain_dep ⟨J,col,law⟩ := raw.present_l Z hw ob lv map dz base trace (fun _ h => (cover h).1)
     inside (fun _ h => (cover h).2)
-  exact ⟨U,J,low,col,law⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

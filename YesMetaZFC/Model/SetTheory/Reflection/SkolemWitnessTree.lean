@@ -42,8 +42,8 @@ theoremₛ Sh_tree_d.of_closed_l {ω c X R u C L T E K Q D J Y d h F A N e}
     (sub : M.MemberSubset N X) (closed : Fc_closed_d I ω T K N)
     (fe : Fn0_d ω N e) (onto : M.IsSetSurjectiveOnto I e ω N) :
     ∃ f, M.IsSetFunctionFromTo I f ω Y ∧ Branch_d F A f ∧ Fseq_recode_d I d f e := by
-  obtain_dep ⟨v,fv,run⟩ := cl_witness_l hZF hw tree.positions tree.tasks tree.index tree.skolem.params
-    tree.skolem.domain tree.skolem.graph sub closed fe onto
+  obtain_dep ⟨v,fv,run⟩ := fillₛ cl_witness_l via
+    [tree.positions, tree.tasks, tree.index, tree.skolem.params, tree.skolem.domain, tree.skolem.graph]
   obtain_dep ⟨f,ff,de,hv⟩ := cl_pair_word_l hZF tree.letters tree.left tree.right tree.coordinates (fe.mono_target_l sub) fv
   exact ⟨f,ff,cl_tree_branch_l hZF tree.left tree.right tree.sequences tree.nodes ff de hv run,de⟩
 
@@ -55,7 +55,7 @@ theoremₛ Ssk_d.tree_l {ω c X R u C L T E K} (hw)
   have countT := ZF.countable_product_l I hZF hw (scode_countable_l I hZF hw K₀.codes) ⟨id,identity.1⟩ K₀.labels
   obtain_dep ⟨Q,positions,countQ⟩ := ZF.fseq_countable_space_l I hZF hw (X := ω) ⟨id,identity.1⟩
   obtainₛ D, tasks := ⟪T × Q⟫ using I
-  obtain_dep ⟨J,index⟩ := ZF.countable_product_l I hZF hw countT countQ tasks
+  obtain_dep ⟨J,index⟩ := fillₛ ZF.countable_product_l via []
   obtainₛ Y, letters := ⟪X × ω⟫ using I
   obtain_dep ⟨d,h,left,right,coordinates⟩ := cl_pair_maps_l hZF letters
   obtain_dep ⟨F,sequences⟩ := ZF.fseq_space_exists_l I hZF hw Y
@@ -67,13 +67,13 @@ theoremₛ sh_tree_exists_l (hZFC : M.Models ZFC) {ω c X R B} (hw)
     (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (sub : M.MemberSubset B X) (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) B ω) :
     let hZF := ZFC.models_zf_l hZFC
-    let I₀ := kp_pair_l (ZF.modelsKP hZF)
+    let I₀ := I
     ∃ u C L T E K Q D J Y d h F A, Sh_tree_d hZF ω c X R u C L T E K Q D J Y d h F A ∧
       ∃ N e f, M.MemberSubset B N ∧ Fn0_d ω N e ∧ M.IsSetSurjectiveOnto I₀ e ω N ∧
         M.IsSetFunctionFromTo I₀ f ω Y ∧ Branch_d F A f ∧ Fseq_recode_d I₀ d f e := by
   dsimp only
   have hZF := ZFC.models_zf_l hZFC
-  let I₀ := kp_pair_l (ZF.modelsKP hZF)
+  let I₀ := I
   obtainₛ id, identity := ⟪idₛ(ω)⟫ using I₀
   obtain_dep ⟨u,C,L,T,E,K,N,skolem,hull,countN,point,_⟩ := ssk_hull_bound_l I₀ hZFC hw
     ⟨ZF.omega_cardinal_l I₀ hZF hw,id,identity.1⟩ model sub count
@@ -81,8 +81,8 @@ theoremₛ sh_tree_exists_l (hZFC : M.Models ZFC) {ω c X R B} (hw)
   obtain ⟨ι,inj⟩ := countN
   obtain_dep ⟨e,fe,retract⟩ := ZF.injection_retract_l I₀ hZF inj (fun _ h => h) point
   have onto : M.IsSetSurjectiveOnto I₀ e ω N := fun x hx => by
-    obtain_dep ⟨i,hi,xi⟩ := inj.1.2.2 x hx
-    exact ⟨i,hi,retract x i xi⟩
+    chaseₛ [inj] at x as ⟨i,hi,xi⟩
+    balance via []
   obtain_dep ⟨f,ff,branch,de⟩ := data.of_closed_l hZF hw hull.2.1 hull.2.2.1 (fn0_of_function_l (ZF.modelsKP hZF) fe) onto
   exact_pack ⟨u,C,L,T,E,K,Q,D,J,Y,d,h,F,A,data,N,e,f,hull.1,by balance [fn0_of_function_l] ,onto,ff,branch,de⟩
 

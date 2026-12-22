@@ -32,7 +32,7 @@ theoremₛ jt_params_l {ω X Q T B} (hw : M.IsOmega ω) (hQ : M.mem Q X) (hT : M
   intro i x ix
   obtain_dep ⟨j,next,hj⟩ := hw.1.2 i (fb.bound_l ix).1
   obtain_dep ⟨k,next',_⟩ := hw.1.2 j hj
-  exact ⟨k,(second.2 k x).mpr (Or.inr ⟨j,(first.2 j x).mpr (Or.inr ⟨i,ix,next⟩),next'⟩)⟩
+  balance [second.2, first.2]
 
 /-- 有限指定参数和原无限参数列一同登记，随后加入偏序的两项参数。 -/
 theoremₛ jt_params_finite_l .. (hw hQ hT fb) {n} (s : Fin n → M.Domain) (inside : ∀ i, M.mem (s i) X) :

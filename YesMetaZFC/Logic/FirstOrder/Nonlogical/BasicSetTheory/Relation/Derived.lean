@@ -42,9 +42,9 @@ theoremₛ domain_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := relation_domain_operator_theory) (Γ := Γ)
     (domain_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons relation .nil))
     (by exact Or.inl rfl)
@@ -61,9 +61,9 @@ theoremₛ range_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := relation_range_operator_theory) (Γ := Γ)
     (range_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons relation .nil))
     (by exact Or.inl rfl)
@@ -240,7 +240,7 @@ theoremₛ relation_coordinate_unique
       relation_coordinate_spec coordinate relation first ⟶ₘ
         relation_coordinate_spec coordinate relation second ⟶ₘ
           (first ≐ₘ second) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     (element ∈ₘ double_union_term
       (relation.weakenFree SetSort.set)) ∧ₘ

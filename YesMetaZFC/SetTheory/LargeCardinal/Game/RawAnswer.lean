@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Internal
 universe u
 
 /-- 给定原生合法输入产生的实际落子、十一项追加和完整下一请求。 -/
-noncomputable def Tg_raw_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable defₛ Tg_raw_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {N R : M.Domain} (nx : ∃ x, M.mem x N)
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -80,7 +80,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 theoremₛ Tg_context_d.answer_raw_l {N R w η C}
-    (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N) :
+    (context : Tg_context_d I w N R η C) (nx) :
     let N₀ := smdl_structure_l I (R := R) nx
     let Cn : N₀.Domain := ⟨C,context.member⟩
     ∀ _hN : N₀.Models KP, ∀ nc : Nonempty {x : N₀.Domain // N₀.mem x Cn},
@@ -139,7 +139,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have rankχ := (rr_rank_native_l I nx hN χ ⟨V,common.right_rank.2.1⟩).mp common.right_rank
   have ordinalχ := v_ordinal_l (kp_pair_l hN) rankχ
   have rawOrdinal : Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => χ.val) :=
-    (rr_truth_native_l I nx (KP.ord0_m .newest) (by simp -implicitDefEqProofs) (fun _ : Fin 1 => χ)).mpr
+    (rr_truth_native_l I nx (KP.ord0_m .newest) (by closedₛ) (fun _ : Fin 1 => χ)).mpr
       ((KP.ord0_sat_l hN _ .newest).mpr ordinalχ)
   obtain_dep ⟨v,t,q,pair,next,endt,trace,advance⟩ :=
     tg_answer_advance_l hN fs nc θ issued below request query reply
@@ -172,7 +172,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   let η₀ : N₀.Domain := ⟨η,context.height⟩
   have rankC := (rr_rank_native_l I nx hN η₀ Cn).mp ((rr_rank_truth_l I).mpr context.rank)
   have limitC : N₀.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp context.limit)
   obtain ⟨boundε,regularε⟩ := tg_issued_control_l hN rankC limitC fs nc ε issued'
   have ordinalε := regularε.isCardinal.1.mem boundε
@@ -181,7 +181,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
     intro x hx
     obtain_dep ⟨a,_,_,ax⟩ := (slice.endpoint.2.2 x).mp hx
     exact ordinalε.transitive (θ.bound 24).val growth
-      ⟨x,slice.injection.1.output_mem_of_pairMember ax⟩ (lowerγ x hx)
+      ⟨x,by chaseₛ [slice.injection.1]⟩ (lowerγ x hx)
   -- 记录、数字后继与十一项追加都使用本次实际 ε。
   obtain_dep ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
     Cn fs.transitive fs.pair nc ε issued'
@@ -219,8 +219,8 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
       (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (ε.bound 20).val.val m₀ r₀ :=
     ⟨s,code₀,model,saved,numbers₀,sourceName,sourceBase,sourceCofinal,χ.val,V,Γ,g,common,Or.inr rfl,roots,
       by balance [archive]⟩
-  have updated := Tg_raw_archive_views_d.push_l I raised fresh entries
-  have linked := Tg_raw_archive_links_d.push_l I oldLinks code₀ sourceLink entries
+  haveₛ updated := Tg_raw_archive_views_d.push_l via [fresh]
+  haveₛ linked := Tg_raw_archive_links_d.push_l via []
   have requestε : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ.val z m' H' rε.val p frame
       (fun i => (ε.bound i).val.val) := by
     refine_pack ⟨context,recordε,valuesε,sameω,index.omega,index.numbers,hm',imageIndex,seq',linked,

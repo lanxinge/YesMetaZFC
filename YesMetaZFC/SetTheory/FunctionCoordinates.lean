@@ -41,11 +41,11 @@ theoremₛ function_coords_l (hZF : M.Models ZF) {X C Y Z F}
     case bound =>
       intro i v _ hv
       obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := hv
-      obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (hF.output_mem_of_pairMember hic)
+      obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (by chaseₛ)
       obtain ⟨rfl, rfl⟩ := I.injective hc hc'
       cases k <;> assumption
     exact ⟨G, hG, fun i c y z hic hc => (hg i _).mpr
-      ⟨hF.input_mem_of_pairMember hic, ⟨c, y, z, hic, hc, rfl⟩⟩⟩
+      ⟨by chaseₛ, ⟨c, y, z, hic, hc, rfl⟩⟩⟩
   obtain_dep ⟨G, hG, hg⟩ := project false
   obtain_dep ⟨H, hH, hh⟩ := project true
   exact ⟨G, H, hG, hH, fun i c y z hic hc => ⟨hg i c y z hic hc, hh i c y z hic hc⟩⟩

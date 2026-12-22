@@ -41,7 +41,7 @@ theoremₛ capture_power_l {S P} (hd : M.IsHartogsNumber I δ μ)
   have m := h.toLr_map_d
   obtain_dep ⟨T, V, at', rank, lim, dt, slice⟩ := h.slice
   obtainₛ Q, sq := ⟪δ ×ₖ δ⟫
-  have dv := ZF.v_ordinal_mem_l I Z rank dt
+  haveₛ dv := ZF.v_ordinal_mem_l via []
   have qv := ZF.v_product_mem_l I Z rank lim dv dv sq
   have sv := (low Q sq).elim (v_subset_mem_l I rank dv) (v_subset_mem_l I rank qv)
   obtain_dep ⟨R, H, rh, ra, ht⟩ := m.subsets_l Z hw at' ss

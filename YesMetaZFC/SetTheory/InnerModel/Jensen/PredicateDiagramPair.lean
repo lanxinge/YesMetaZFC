@@ -29,11 +29,11 @@ theoremₛ Ra_power_cut_d.diagram_l (acc : Ra_acceptable_d k A β)
     ∃ B R S, M.mem B V ∧ M.mem R V ∧ M.mem S V ∧ Rdg_data_d ω V X A D B R S f := by
   obtain_dep ⟨C,cards⟩ := ra_card_set_l Z X
   have cl := cards.closed_l Z hw cut.ordinal cut.level acc
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via []
   obtain_dep ⟨B,R,bv,rv,table⟩ := rdg_low_table_l Z cut.ordinal cut.level (ja_value_closed_l K lb.1 lv).1
     agree cl wv dv fx fn
-  obtain_dep ⟨S,sv,low⟩ := cut.low_values_l Z hw ld lb lv ht db num dv fx fn
-  exact ⟨B,R,S,bv,rv,sv,⟨C,cards,table⟩,low⟩
+  obtain_dep ⟨S,sv,low⟩ := fillₛ cut.low_values_l via []
+  balance via []
 
 end
 
@@ -46,8 +46,8 @@ theoremₛ Rdg_data_d.image_l (hw : M.IsOmega ω)
     (data : Rdg_data_d ω V X A D B R S f) : Rdg_data_d ω W Y P D' B' R' T g := by
   obtain_dep ⟨C,cards,tab⟩ := data.table
   obtain_dep ⟨E,next⟩ := ra_card_set_l Z Y
-  have marks := map.card_set_l Z hw oa lx acc cards ty co next
-  have table := tab.image_l Z hw oa lx ty map fin (cards.closed_l Z hw oa lx acc) marks dd bb rr fg wx
+  haveₛ marks := map.card_set_l via []
+  haveₛ table := tab.image_l via [cards.closed_l Z hw oa lx acc]
   exact ⟨⟨E,next,table⟩,data.low.image_l Z map ends dd fg ss tab.1 table.1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

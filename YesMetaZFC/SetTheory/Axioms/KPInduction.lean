@@ -11,13 +11,13 @@ open Definitional.Project
 
 namespace Axioms.Schema
 
-noncomputable def mi_core_m {n} (φ : UnarySchema n) : Formula 1 n :=
+noncomputable defₛ mi_core_m {n} (φ : UnarySchema n) : Formula 1 n :=
   .imp (.forallE (.imp (Formula.forallMem .newest (φ.code.erase.rename BoundEmbedding.unaryUnderOne)) φ.code.erase))
     (.forallE φ.code.erase)
 
-noncomputable def mi_axiom {n} (φ : UnarySchema n) : Sentence :=
+noncomputable defₛ mi_axiom .. (φ) : Sentence :=
   Sentence.forallClosure (mi_core_m φ) (by
-    simp -implicitDefEqProofs [mi_core_m, Definitional.Formula.FreeClosed])
+    closedₛ [mi_core_m])
 
 end Axioms.Schema
 

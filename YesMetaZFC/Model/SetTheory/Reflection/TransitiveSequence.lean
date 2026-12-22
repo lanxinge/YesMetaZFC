@@ -44,7 +44,7 @@ theoremₛ rt_ordinal_l (a) (h : M.IsOrdinal a.val) : (rt_model_l X hn).IsOrdina
       fun x hx y hy => (h.wellOrder.linear.compare x.val hx y.val hy).imp
         (fun eq z => eq z.val) id⟩
   · intro B sub ne
-    obtain_dep ⟨x, hx⟩ := ne
+    obtainₛ x from ne
     obtain_dep ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
     exact ⟨⟨z, hX B.val B.property z hz⟩, hz, fun y hy => (least y.val hy).imp (fun eq t => eq t.val) id⟩
 
@@ -94,7 +94,7 @@ theoremₛ rt_omega_eq_l (hKP) {ω} (hω : M.IsOmega ω)
       ⟨fun ha => back ⟨a,hX w.val w.property a ha⟩ ha,sub a⟩
 
 /-- 只使用源内实际配对闭包，解释本身不作选择。 -/
-noncomputable def rt_pair_l (hE : Extensional M) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b) :
+noncomputable defₛ rt_pair_l (hE) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b) :
     kpair_convention_l.Interpretation (rt_model_l X hn) :=
   kpair_interpretation_l _ (rt_model_ext_l hE hX hn) (fun a b => by
     obtain_dep ⟨p, hp, pair⟩ := hp a.val b.val a.property b.property
@@ -125,7 +125,7 @@ theoremₛ rt_function_l (f) :
     · obtain_dep ⟨a, b, hp'⟩ := relation p.val hp
       have ab := hp'.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (pair p _ _).mpr hp'⟩
-    · exact Subtype.ext (functional a.val b.val c.val ((entry a b f).mp hab) ((entry a c f).mp hac))
+    · exact Subtype.ext (fillₛ functional .. ((entry a b f).mp hab) ((entry a c f).mp hac))
 
 theoremₛ rt_function_from_l (f A B) :
     (rt_model_l X hn).IsSetFunctionFromTo J f A B ↔ M.IsSetFunctionFromTo I f.val A.val B.val := by
@@ -254,8 +254,8 @@ theoremₛ rt_cofinal_up_l (hKP) (f μ κ : (N).Domain)
   have ff := (rt_function_from_l hX nx hE hP hp f μ κ).mp h.isSetFunctionFromTo
   have values : M.IsOrdinalValuedSequence I f.val μ.val :=
     ⟨⟨(rt_ordinal_iff_l hX nx hKP μ).mp h.2.1.1.1.1, ff.1, ff.2.1⟩,
-      fun _ _ _ hv => hk.1.mem (ff.output_mem_of_pairMember hv)⟩
-  refine ⟨hk, ⟨values, ?_⟩, ⟨hk.1, values, ?_⟩, fun _ _ _ hv => ff.output_mem_of_pairMember hv⟩
+      fun _ _ _ hv => hk.1.mem (by chaseₛ)⟩
+  refine ⟨hk, ⟨values, ?_⟩, ⟨hk.1, values, ?_⟩, fun _ _ _ hv => by chaseₛ⟩
   · intro a ha b hb hab x y hx hy
     have ax := rd_entry_transitive_l hX f.property hx
     have by' := rd_entry_transitive_l hX f.property hy
@@ -270,7 +270,7 @@ theoremₛ rt_cofinal_down_l (f μ κ R) (range : M.IsRangeOf I R.val f.val)
   have ff := (rt_function_from_l hX nx hE hP hp f μ κ).mpr h.isSetFunctionFromTo
   have hk : (N).IsLimitOrdinal κ := by
     refine ⟨rt_ordinal_l hX nx κ h.1.1, ?_, ?_⟩
-    · obtain_dep ⟨x, hx⟩ := h.1.2.1
+    · obtainₛ x from h.1.2.1
       exact ⟨⟨x, hX κ.val κ.property x hx⟩, hx⟩
     · intro x hx
       obtain_dep ⟨y, hy, hxy⟩ := h.1.2.2 x.val hx
@@ -280,7 +280,7 @@ theoremₛ rt_cofinal_down_l (f μ κ R) (range : M.IsRangeOf I R.val f.val)
       fun _ _ v hv => rt_ordinal_l hX nx v (h.1.1.mem (h.isSetFunctionFromTo.output_mem_of_pairMember
         ((rt_entry_l hX nx hE ..).mp hv)))⟩
   refine ⟨hk, ⟨values, ?_⟩, ⟨hk.1, values, R, by balance [Iff.mpr, rt_range_l] ,
-    (rt_union_l hX nx κ R).mpr (h.range_isCofinalSubset hE range).2.2⟩, fun _ _ _ hv => ff.output_mem_of_pairMember hv⟩
+    (rt_union_l hX nx κ R).mpr (h.range_isCofinalSubset hE range).2.2⟩, fun _ _ _ hv => by chaseₛ⟩
   intro a ha b hb hab x y hx hy
   exact h.2.1.2 a.val ha b.val hb hab x.val y.val
     ((rt_entry_l hX nx hE ..).mp hx) ((rt_entry_l hX nx hE ..).mp hy)
@@ -338,7 +338,7 @@ theoremₛ rt_function_formula_l .. (ρ f) :
     · obtain_dep ⟨a, b, pair⟩ := rel p.val hp
       have ab := pair.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, pair⟩
-    · exact Subtype.ext (func a.val b.val c.val h.1 h.2)
+    · exact Subtype.ext (fillₛ func .. h.1 h.2)
 
 theoremₛ rt_domain_formula_l .. (ρ) (A f : Term d) :
     Formula.satisfies ρ (Formula.isDomain kpair_convention_l A f) ↔ M.IsDomainOf I (A.eval ρ).val (f.eval ρ).val := by
@@ -520,7 +520,7 @@ theoremₛ rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRel
 theoremₛ rt_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d I c.val A.val R.val := by
   refine and_congr (rt_kpair_l hE hP hZ nz pair c A R) (and_congr ?_ ?_)
   · exact ⟨fun ⟨x, hx⟩ => ⟨x.val, hx⟩, fun ⟨x, hx⟩ => ⟨⟨x, hZ A.val A.property x hx⟩, hx⟩⟩
-  · refine and_congr (rt_relation_l hE hP hZ nz pair R) ?_
+  · refine and_congr (fillₛ rt_relation_l via [R]) ?_
     constructor
     · intro h x y hxy
       have xy := rd_entry_transitive_l hZ R.property hxy
@@ -639,7 +639,7 @@ theoremₛ rt_cartesian_l (P A B) :
     · rintro ⟨a, ha, b, hb, hp⟩
       let a' : (N).Domain := ⟨a, hZ A.val A.property a ha⟩
       let b' : (N).Domain := ⟨b, hZ B.val B.property b hb⟩
-      obtain_dep ⟨q, hq⟩ := (J).total a' b'
+      obtainₛ q from (J).total a' b'
       have eq := (I).unique hp ((code ..).mp hq)
       exact eq ▸ (h q).mpr ⟨a', ha, b', hb, hq⟩
   · intro h p
@@ -652,7 +652,7 @@ theoremₛ rt_cartesian_l (P A B) :
 
 theoremₛ rt_relation_on_l (R A : (N).Domain) :
     (N).IsSetRelationOn J R A ↔ M.IsSetRelationOn I R.val A.val := by
-  refine and_congr (rt_relation_l hE hP hZ nz pair R) ?_
+  refine and_congr (fillₛ rt_relation_l via [R]) ?_
   constructor
   · intro h x y hxy
     have xy := rd_entry_transitive_l hZ R.property hxy
@@ -707,7 +707,7 @@ theoremₛ rt_order_collapse_l (F R A P : (N).Domain) :
     (N).IsWellOrderCollapseFunction J F R A P ↔
       M.IsWellOrderCollapseFunction I F.val R.val A.val P.val := by
   have entry := rt_entry_l hZ nz hE
-  refine and_congr (rt_function_l hZ nz hE hP pair F)
+  refine and_congr (fillₛ rt_function_l via [F])
     (and_congr (rt_domain_l hE hP hZ nz pair P F)
       (and_congr (rt_initial_segment_l hE hP hZ nz pair P R A) ?_))
   constructor

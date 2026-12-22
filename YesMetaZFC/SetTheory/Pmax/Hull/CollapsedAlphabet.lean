@@ -58,7 +58,7 @@ theoremₛ mh_product_collapse_l {ω X c R Y d S j P A B P' A' B'}
   let φ := Formula.isCartesianProduct kpair_convention_l (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   exact (mh_product_model_l Z src trX kpX ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map φ (Formula.isCartesianProduct_freeClosed _ _ _ _ rfl rfl rfl) ρ σ
-      (Fin.cases p (Fin.cases a (Fin.cases b (fun i => Fin.elim0 i))))).trans
+      (by rowₛ)).trans
         (mh_product_model_l Z dst trY kpY σ (.bound 0) (.bound 1) (.bound 2)))
 
 end YesMetaZFC.SetTheory.Pmax

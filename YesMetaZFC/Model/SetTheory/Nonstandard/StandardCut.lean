@@ -39,7 +39,7 @@ theoremₛ std_succ_iff_l (hE) {x y}
 /-- 非标准自然数严格大于标准初段的每一点。 -/
 theoremₛ ns_above_l (K) {ω x y} (hw)
     (hx : M.mem x ω) (hn : ¬ Std_d x) (hy) : M.mem y x := by
-  obtain ⟨k, hk⟩ := hy
+  obtainₛ k from hy
   rcases (hw.membershipWellOrder K).linear.compare y (num_mem_l K.1 hw hk) x hx with h | h | h
   · exact (hn ⟨k, K.1.eq_of_same_members y x h ▸ hk⟩).elim
   · exact h
@@ -57,7 +57,7 @@ theoremₛ std_overspill_l (hE) {ω s} (hw)
     obtain_dep ⟨z, hz, _⟩ := hw.1.1
     refine ⟨⟨z, hz, h z ⟨0, hz⟩⟩, ?_⟩
     intro x hx
-    obtain ⟨k, hk⟩ := std x hx
+    obtainₛ k from std x hx
     obtain_dep ⟨y, hy, _⟩ := hw.1.2 x (num_mem_l hE hw hk)
     exact ⟨y, hy, h y ⟨k + 1, x, hk, hy⟩⟩
   exact hn (fun x hx => std x (hw.2 s ind x hx))
@@ -82,7 +82,7 @@ theoremₛ std_of_acc_l (K) {ω x} (hw)
     intro hx
     rcases omega_cases_l K hw hx with h | ⟨y, hy, hs⟩
     · exact ⟨0, h⟩
-    · obtain ⟨k, hk⟩ := ih y hs.predecessor_mem hy
+    · obtainₛ k from ih y hs.predecessor_mem hy
       exact ⟨k + 1, y, hk, hs⟩
 
 theoremₛ std_acc_iff_l (K) {ω x} (hw hx) : Acc M.mem x ↔ Std_d x :=

@@ -26,19 +26,19 @@ theoremₛ send_l (fw : M.mem f s.W) (fx : Dj_output_d t.F t.B f s.ξ x)
   obtain_dep ⟨y,_,uy⟩ := t.total_l Z s uw
   exact ⟨uw,y,(q.2 x y).mpr ⟨s.v,s.low,s.δ,s.win.move,s.ξ,s.coord,f,fa,u,ua,fn,un,fu,fx,uy⟩,uy⟩
 
-theoremₛ represent_l (fw : M.mem f s.W) (fx : Dj_output_d t.F t.B f s.ξ x) (xy : Rd_entry_d x y b) :
+theoremₛ represent_l (fw fx) (xy : Rd_entry_d x y b) :
     ∃ u, M.mem u s.W ∧ Rd_entry_d f u g ∧ Dj_output_d t.F t.B u s.ξ y := by
-  obtain_dep ⟨u,_,fu⟩ := e.inject.1.2.2 f (e.stock _ ((s.win.pool _).mp fw).2)
+  chaseₛ [e.inject, (e.stock _ ((s.win.pool _).mp fw).2)] at f as ⟨u,_,fu⟩
   obtain_dep ⟨uw,_,xz,uz⟩ := e.send_l Z t q s fw fx fu
-  exact ⟨u,uw,fu,(fn0_function_l k q.1).1.2 _ _ _ xz xy ▸ uz⟩
+  balance [fn0_function_l, q.1]
 
-theoremₛ delta_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed) (ρ σ : Env M n)
+theoremₛ delta_l {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) (ρ σ : Env M n)
     (args : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) b) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   obtain_dep ⟨s,f,fw,rows⟩ := t.tuple_l Z ρ.bound fun i => (q.1.bound_l (args i)).1
   obtain_dep ⟨u,read⟩ := dj_fin_rows_l fun i => e.represent_l Z t q s (fw i) (rows i) (args i)
   have uw i := (read i).1
-  have left := t.delta_l Z s hd hc f fw ρ rows
+  haveₛ left := t.delta_l via []
   have right := t.delta_l Z s hd hc u uw σ fun i => (read i).2.2
   have both := s.win.inter_l Z left right
   obtain_dep ⟨i,iv,first,last⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) both

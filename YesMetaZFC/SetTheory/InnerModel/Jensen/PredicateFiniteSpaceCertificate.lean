@@ -60,7 +60,7 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
   let I := kp_pair_l k
   have add {f g x : M.Domain} (hf : M.IsSetFunctionFromTo I f i X) (hx : M.mem x X)
       (h : Ra_fs_append_d i f g x) : M.IsSetFunctionFromTo I g j X := by
-    obtain_dep ⟨p, hp⟩ := I.total i x
+    obtainₛ p from I.total i x
     have mem := h.mem_l hp Z.1
     have graph a b : M.PairMember I a b g ↔ M.PairMember I a b f ∨ (a = i ∧ b = x) := by
       constructor
@@ -74,7 +74,7 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
       k I (KP.successor_isOrdinal k oi hs) hs (value := x)
     have eq := hG.2.1.1.eq_of_pairMember_iff Z.1 rel (fun a b => (rd a b).trans (graph a b).symm)
     have fn : M.IsSetFunctionFromTo I G j X := ⟨hG.2.1, hG.2.2, fun a ha => by
-      obtain_dep ⟨b, hb⟩ := (hG.2.2 a).mp ha
+      obtainₛ b from (hG.2.2 a).mp ha
       exact ⟨b, ((rd a b).mp hb).elim hf.output_mem_of_pairMember (fun h => h.2.symm ▸ hx), hb⟩⟩
     exact eq ▸ fn
   constructor
@@ -85,14 +85,14 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
     · intro hg
       obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs hg
       obtain_dep ⟨G, hG, app'⟩ := next.2 f ((hE f).mpr hf) x hx
-      obtain_dep ⟨p, hp⟩ := I.total i x
+      obtainₛ p from I.total i x
       have eq := Z.1.eq_of_same_members G g fun a => (app'.mem_l hp Z.1 a).trans (app.mem_l hp Z.1 a).symm
       exact eq ▸ hG
   · intro hD
     refine ⟨fun g hg => ?_, fun f hf x hx => ?_⟩
     · obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs ((hD g).mp hg)
       exact ⟨f, (hE f).mpr hf, x, hx, app⟩
-    · obtain_dep ⟨p, hp⟩ := I.total i x
+    · obtainₛ p from I.total i x
       obtainₛ g, ins := ⟪f ∪ {p}⟫
       have app : Ra_fs_append_d i f g x := ⟨fun p hp => (ins p).mpr (.inl hp), p, (ins p).mpr (.inr rfl), hp,
         fun a => (ins a).mp⟩
@@ -111,8 +111,8 @@ theoremₛ Ra_fs_cert_d.space_l (Z) {ω X b E m D H} (hw : M.IsOmega ω)
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   obtain_dep ⟨bn, hs, fn, ⟨e, _, he, B, _, eB, zero⟩, step, edge⟩ := h
   have bw : M.mem b ω := (hw'.eq_l Z.1 hw) ▸ (nat b).mpr bn
-  let φ : UnarySchema 3 := { code := closedₛ ra_fs_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => m)), fun _ => X⟩
+  let φ : UnarySchema 3 := { code := closedₛ set! (i X H m) ⟪⌜ra_fs_stage_m⌝ₚ(m, H, X, i)⟫ }
+  let ρ := envₛ[X, H, m]
   have sat i : φ.denote ρ i ↔ Ra_fs_stage_d k m H X i := by
     simp only [φ, schema_read]
     balance [ra_fs_stage_sat_l]
@@ -159,15 +159,15 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
   have uniq {i F G : M.Domain} (hf : M.IsFunctionSpace I F i X) (hg : M.IsFunctionSpace I G i X) :
       F = G := Z.1.eq_of_same_members F G fun f => (hf f).trans (hg f).symm
   obtainₛ H, hn, read := ⟪i ∈ m ↦ F ∈ C | sat(i, F)⟫ using I
-  case total => exact fun i hi => (ex i hi).imp (fun F h => h.2)
+  case total => balance via []
   case bound =>
     intro i F hi h
     obtain_dep ⟨G, gC, hg⟩ := ex i hi
-    exact (uniq hg h) ▸ gC
-  have hc := rd_finite_seq_mem_l Z hw cl hx mw hn
+    balance [uniq]
+  haveₛ hc := rd_finite_seq_mem_l via []
   obtain_dep ⟨D, dc, ran⟩ := cl.exists_l k .range hc hc hc
   have fn : Fn0_d m D H := fn0_of_function_l k ⟨hn.1, hn.2.1, fun i hi => by
-    obtain_dep ⟨F, _, hF⟩ := hn.2.2 i hi
+    chaseₛ [hn] at i as ⟨F, _, hF⟩
     exact ⟨F, (ran F).mpr ⟨i, hF⟩, hF⟩⟩
   obtain_dep ⟨e, he, ew⟩ := hw.1.1
   have em : M.mem e m := by
@@ -175,7 +175,7 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
     · exact eq.symm ▸ hs.predecessor_mem
     · exact (hs e).mpr (.inl lt)
     · exact (he b gt).elim
-  obtain_dep ⟨B, bD, eB⟩ := fn.2.1 e em
+  chaseₛ [fn] at e as ⟨B, bD, eB⟩
   refine ⟨m, D, H, wc m mw, dc, hc, (nat b).mp bw, hs, fn,
     ⟨e, em, he, B, bD, eB, (ra_fs_zero_iff_l Z he).mpr (((read e B).mp eB).2)⟩,
     ?_, (read b E).mpr ⟨hs.predecessor_mem, hE⟩⟩
@@ -188,8 +188,8 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
     · rcases (sj b).mp gt with bi | eq
       · exact (KP.mem_irrefl_d k b ((ow.mem bw).transitive i ib b bi)).elim
       · exact (KP.mem_irrefl_d k b (Z.1.eq_of_same_members b i eq ▸ ib)).elim
-  obtain_dep ⟨B, hb, iB⟩ := fn.2.1 i ((hs i).mpr (.inl ib))
-  obtain_dep ⟨G, hg, jG⟩ := fn.2.1 j jm
+  chaseₛ [fn, ((hs i).mpr (.inl ib))] at i as ⟨B, hb, iB⟩
+  chaseₛ [fn] at j as ⟨G, hg, jG⟩
   exact ⟨j, jm, sj, B, hb, G, hg, iB, jG, (ra_fs_next_iff_l Z ((ow.mem bw).mem ib) sj
     (((read i B).mp iB).2)).mpr (((read j G).mp jG).2)⟩
 

@@ -11,14 +11,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def sg_tag_s {n} (φ : S1_binary n) : S1_binary n where
+noncomputable defₛ sg_tag_s {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (kpair0_m (.bound 3) (.bound 4) (.bound 1))
         (φ.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 1) .newest)))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))) }
 
-theoremₛ sg_tag_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
+theoremₛ sg_tag_sat_l (hKP : M.Models KP) .. (φ) (ρ : Env M n) (x p : M.Domain) :
     (sg_tag_s φ).schema.denote ρ x p ↔ ∃ y, φ.schema.denote ρ x y ∧ KPair_d M p x y := by
   rw [S1_binary.sat_l]
   simp only [schema_read, sg_tag_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l hKP.1, S1_binary.matrix_sat_l]
@@ -29,15 +29,15 @@ theoremₛ sg_tag_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n
   obtainₛ T, ht := ⟪{y, W}⟫
   exact_pack ⟨T, y, (ht y).mpr (Or.inl rfl), W, (ht W).mpr (Or.inr rfl), hp, hw⟩
 
-noncomputable def Sg_table_d {n} (φ : S1_binary n) (ρ : Env M n) (X F : M.Domain) : Prop :=
+noncomputable defₛ Sg_table_d .. (φ ρ) (X F : M.Domain) : Prop :=
   ∀ p, M.mem p F ↔ ∃ x, M.mem x X ∧ ∃ y, φ.schema.denote ρ x y ∧ KPair_d M p x y
-noncomputable def sg_table_s {n} (φ : S1_binary n) : S1_binary n := (sg_tag_s φ).image
+noncomputable defₛ sg_table_s .. (φ) : S1_binary n := (sg_tag_s φ).image
 
 private theoremₛ tag_total_l (hKP) .. (φ ρ) {X}
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y) (x) (hx : M.mem x X) :
     ∃ p, (sg_tag_s φ).schema.denote ρ x p := by
-  obtain ⟨y, hy⟩ := ht x hx
-  obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
+  obtainₛ y from ht x hx
+  obtainₛ p from (kp_pair_l hKP).total x y
   exact ⟨p, (sg_tag_sat_l hKP φ ρ x p).mpr ⟨y, hy, hp⟩⟩
 
 private theoremₛ tag_unique_l (hKP) .. (φ ρ) {X}
@@ -57,7 +57,7 @@ theoremₛ sg_table_sat_l (hKP) .. (φ ρ) (X F : M.Domain)
 
 theoremₛ sg_table_exists_l (hKP) .. (φ ρ X ht hu) :
     ∃ F, Sg_table_d φ ρ X F := by
-  obtain ⟨F, hf⟩ := KP.s1_image_l hKP (sg_tag_s φ) ρ X (tag_total_l hKP φ ρ ht) (tag_unique_l hKP φ ρ hu)
+  obtain ⟨F, hf⟩ := fillₛ KP.s1_image_l via [tag_total_l hKP φ ρ ht, tag_unique_l hKP φ ρ hu]
   exact ⟨F, fun p => (hf p).trans (exists_congr fun x => and_congr_right fun _ => sg_tag_sat_l hKP φ ρ x p)⟩
 
 theoremₛ Sg_table_d.entry_l (hKP) {n} {φ : S1_binary n} {ρ : Env M n} {X F x y : M.Domain}
@@ -67,7 +67,7 @@ theoremₛ Sg_table_d.entry_l (hKP) {n} {φ : S1_binary n} {ρ : Env M n} {X F x
     obtain_dep ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
     chaseₛ
   · rintro ⟨hx, hy⟩
-    obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
+    obtainₛ p from (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hf p).mpr ⟨x, hx, y, hy, hp⟩⟩
 
 theoremₛ pn_eval_domain_l {v x : M.Domain} (hx : Pn_eval_d v x) : Pn_valid_d v :=

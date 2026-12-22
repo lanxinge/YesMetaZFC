@@ -70,7 +70,7 @@ theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
         ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ v => v)⟩ hμ
       have eq := cof.eq reg
       have wm := (hμ.2 ω (hw.isOrdinal k)).mpr (ZF.exists_inclusionInjection Z I (fun _ v => v))
-      exact (KP.mem_irrefl_d k μ (eq ▸ wm)).elim
+      balance via []
     · exact lt
   obtain_dep ⟨_, nw⟩ := (hμ.2 ν inf.1.1).mp nm
   exact ZF.exists_compositionInjection Z I tn nw

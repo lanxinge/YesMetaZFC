@@ -22,7 +22,7 @@ private theoremₛ cl_rp_asymm_l {X κ U R f g}
   have ey := (fn0_function_l K gf).1.2 i v y iv iy
   have xl := ((cl_mem_graph_l K Rmem).mp xy).2.2
   have yl : M.mem y x := ex ▸ ey ▸ ((cl_mem_graph_l K Rmem).mp vw).2.2
-  obtainₛ D, hD := ⟪{x, y}⟫
+  letₛ D := ⟪{x, y}⟫
   obtain_dep ⟨s,sD,min⟩ := KP.mem_minimal_exists_d K ⟨x,(hD x).mpr (.inl rfl)⟩
   rcases (hD s).mp sD with rfl | rfl
   · exact min y ((hD y).mpr (.inr rfl)) yl
@@ -43,7 +43,7 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
       (∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T) ∧ Wc_iso_d D T γ J ∧
       ∀ x β, Rd_entry_d x β J ↔ M.mem x D ∧ M.mem β γ ∧
         ∃ f, M.mem f G ∧ Cl_canonical_d β p f ∧ Rd_entry_d f x P := by
-  have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gb)
+  have gf := model.map.functions g (by chaseₛ [model.map.projection])
   obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have γsub : M.MemberSubset γ X := by
     obtain_dep ⟨B,_,_,sub,inside,tr,_,_,_⟩ := cover [γ] (by simpa using γX)
@@ -51,17 +51,17 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
   have choose a (aγ : M.mem a γ) : ∃ f x, M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P ∧ M.mem x D := by
     obtain_dep ⟨f,fX,ff,cf⟩ := cl_canonical_cover_l Z cover kX (γsub a aγ) pX (o.mem aγ)
     have fG := (pool f).mpr ⟨fX,ff⟩
-    obtain_dep ⟨x,xC,fx⟩ := model.map.projection.2.2 f fG
+    chaseₛ [model.map.projection] at f as ⟨x,xC,fx⟩
     obtain_dep ⟨n,nκ,na⟩ := onto a aγ
     exact_pack ⟨f,x,fG,cf,fx,(below x).mpr ⟨xC,(model.relation f g x b fx gb).mpr
       (cl_canonical_less_l Z base Rmem tail o aγ nκ na ff gf cf cg)⟩⟩
   have name x (xD : M.mem x D) : ∃ a f, M.mem a γ ∧ M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P := by
     obtain_dep ⟨xC,xb⟩ := (below x).mp xD
     obtain_dep ⟨h,hx⟩ := (model.map.range x).mp xC
-    obtain_dep ⟨hX,hf⟩ := (pool h).mp (model.map.projection.input_mem_of_pairMember hx)
+    obtain_dep ⟨hX,hf⟩ := (pool h).mp (by chaseₛ [model.map.projection])
     obtain_dep ⟨a,f,aγ,fX,ff,cf,eq⟩ := fillₛ cl_canonical_predecessor_l via [(model.relation h g x b hx gb).mp xb]
     have fG := (pool f).mpr ⟨fX,ff⟩
-    obtain_dep ⟨y,_,fy⟩ := model.map.projection.2.2 f fG
+    chaseₛ [model.map.projection] at f as ⟨y,_,fy⟩
     have ex := (rp_kernel_l I Z.1 base model.map hx fy).mpr eq
     exact_pack ⟨a,f,aγ,fG,cf,ex.symm ▸ fy⟩
   have compare {a d f h x y} (aγ : M.mem a γ) (dγ : M.mem d γ)
@@ -80,9 +80,9 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
       subst d
       have ef := cl_canonical_unique_l Z ff hf cf ch
       subst h
-      exact (cl_rp_asymm_l Z base proper Rmem ff ff fh fh).elim
+      exact (fillₛ cl_rp_asymm_l via []).elim
     · exact ad
-    · exact (cl_rp_asymm_l Z base proper Rmem ff hf fh (forward da dγ aγ hf ff ch cf)).elim
+    · exact (fillₛ cl_rp_asymm_l via [ff, forward da dγ aγ hf ff ch cf]).elim
   obtainₛ (via [name]) J, fn, tab :=
     ⟪x ∈ D ↦ a ∈ γ | a ∈ γ ∧ ∃ f ∈ G, Cl_canonical_d(a, p, f) ∧ Rd_entry_d(f, x, P)⟫ using I
   case unique =>
@@ -97,13 +97,13 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
     · exact (none ((compare aγ dγ fG hG cf ch fx hx).mpr ad)).elim
     · exact (none ((compare dγ aγ hG fG ch cf hx fx).mpr da)).elim
   refine ⟨D,J,below,⟨o.transitive,fn0_of_function_l K fn,?_,?_,?_⟩,tab⟩
-  · chaseₛ
+  · balance via []
   · intro x _ y _ a _ xa ya
     obtain_dep ⟨_,_,f,fG,cf,fx⟩ := (tab x a).mp xa
     obtain_dep ⟨_,_,h,hG,ch,hy⟩ := (tab y a).mp ya
     have eq := cl_canonical_unique_l Z ((pool f).mp fG).2 ((pool h).mp hG).2 cf ch
-    exact model.map.projection.1.2 f x y fx (eq.symm ▸ hy)
-  · chaseₛ
+    balance [model.map.projection.1.2]
+  · balance via []
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
 theoremₛ cl_canonical_initial_l ..
@@ -117,7 +117,7 @@ theoremₛ cl_canonical_initial_l ..
   obtain_dep ⟨g,gX,gf,cg⟩ := cl_canonical_cover_l Z cover kX γX pX o
   obtain_dep ⟨R,Rmem⟩ := rd_fun_exists_l K .mem X X X
   obtain_dep ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z base gX gf R
-  obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
+  chaseₛ [model.map.projection] at g as ⟨b,_,gb⟩
   obtain_dep ⟨D,J,below,iso,read⟩ := cl_canonical_initial_in_l Z cover base proper inSource normal tail
     ok o kX γX pX pf onto Rmem pool model cg gb
   balance via []

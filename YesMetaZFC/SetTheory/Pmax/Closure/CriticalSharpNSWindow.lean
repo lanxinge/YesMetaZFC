@@ -34,7 +34,7 @@ private theoremₛ cl_ind_fixed_club_l (Z : M.Models ZF) {ω Ω κ K₀ j}
   intro i hi
   obtain_dep ⟨iΩ,il,closed⟩ := (read i).mp hi
   have iκ := oκ.transitive Ω Ωκ i iΩ
-  obtain_dep ⟨a,_,ia⟩ := jb.1.1.2.2 i iκ
+  chaseₛ [jb] at i as ⟨a,_,ia⟩
   obtain_dep ⟨r,A,hr,hA,un⟩ := normal.2.2 i iκ a ⟨il,ia⟩
   have sub : M.MemberSubset a i := by
     intro z hz
@@ -44,7 +44,7 @@ private theoremₛ cl_ind_fixed_club_l (Z : M.Models ZF) {ω Ω κ K₀ j}
     have uΩ := reg.isCardinal.1.transitive i iΩ u ui
     exact il.1.transitive b (closed u b ui ((fs.2 u b).mpr ⟨uΩ,uj⟩)) z zb
   have lower := nm_no_drop_l I Z oκ jb.1.1 (fun u v x y uv ux vy => normal.1.2 u
-    (jb.1.1.input_mem_of_pairMember ux) v (jb.1.1.input_mem_of_pairMember vy) uv x y ux vy) i a ia
+    (by chaseₛ) v (by chaseₛ) uv x y ux vy) i a ia
   rcases (normal.1.1.2 i iκ a ia).trichotomy Z.1 il.1 (KP.difference_exists_d K) (KP.intersection_exists_d K a i) with eq | lt | gt
   · exact (Z.1.eq_of_same_members a i eq) ▸ ia
   · exact (lower lt).elim
@@ -64,7 +64,7 @@ private set_predicate Cl_em_index_d / cl_em_index_m (ω κ j s a) in M using
 
 /-- 同一个测度源的常值像给出后继函数类以下的全部序数。其参数只取自
     恒等类加 ω 长的实际初段，序数图逐项保持并反映成员关系。 -/
-noncomputable def Cl_ns_em_window_d {Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
+noncomputable defₛ Cl_ns_em_window_d {Ω} {U} (hU : Nu_filter_d Ω U)
     (ω c X B κ e H j θ₀ ℓ : M.Domain) (s f : Nu_rep_m I Ω) : Prop :=
   let N := nu_pred_structure_l I hU Z
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
@@ -97,8 +97,8 @@ noncomputable def Cl_ns_em_window_d {Ω : M.Domain} {U : M.Domain → Prop} (hU 
 
 /-- 比较的两张序数图来自同一原测度源及其原始超幂像。地面图的值域为 γ，
     原始商中的图以实际后继函数类为整个值域。 -/
-noncomputable def Cl_ns_em_pair_d {Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
-    (ω B κ j θ ℓ γ : M.Domain) (s f : Nu_rep_m I Ω) : Prop :=
+noncomputable defₛ Cl_ns_em_pair_d .. (hU)
+    (ω B κ j θ ℓ γ : M.Domain) (s f) : Prop :=
   ∃ X c R e H V b P h,
     Ep_window_source_d Z ω c X B κ e H R ∧
     Rd_entry_d θ b e ∧ (∀ x, M.mem x V ↔ M.mem x B ∨ ∃ i, M.mem i ℓ ∧ Rd_entry_d i x e) ∧
@@ -109,7 +109,7 @@ noncomputable def Cl_ns_em_pair_d {Ω : M.Domain} {U : M.Domain → Prop} (hU : 
 /-- 正规泛型包含原枚举的极限不动点俱乐部。先识别下一点的实际指标，再将同源
     全内部项截口沿 Łoś 送入已有的原始商。 -/
 theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} {U}
-    (hU : Nu_filter_d Ω U) {s f}
+    (hU) {s f}
     (hw) (reg : M.IsRegularCardinal I Ω) (wΩ oκ Ωκ)
     (jb : M.IsSetBijectionFromTo I j κ K₀) (normal : M.IsNormalOrdinalSequence I j κ)
     (small)
@@ -130,7 +130,7 @@ theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} 
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
   have oΩ := reg.isCardinal.1
   obtain_dep ⟨D,dD,fixed⟩ := cl_ind_fixed_club_l Z hw wΩ reg oκ Ωκ jb normal small
-  have dU := cl_ns_club_l K (ns_is_ideal_l I Z hw wΩ reg ns) ns pos order gen dD
+  haveₛ dU := cl_ns_club_l via [K, ns_is_ideal_l I Z hw wΩ reg ns]
   have index i a (hi : M.mem i D) (ia : Rd_entry_d i a f.graph) : Cl_em_index_d Z ω κ j i a := by
     have iΩ := dD.1.1 i hi
     have iκ := oκ.transitive Ω Ωκ i iΩ
@@ -141,7 +141,7 @@ theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} 
       ((bl.1.mem tβ).transitive i it x) (fun eq => (Z.1.eq_of_same_members x i eq).symm ▸ it)) tβ
     have θΩ := oΩ.transitive β bΩ θ θβ
     have θκ := oκ.transitive Ω Ωκ θ θΩ
-    obtain_dep ⟨b,bK,θb⟩ := jb.1.1.2.2 θ θκ
+    chaseₛ [jb] at θ as ⟨b,bK,θb⟩
     have i_b := normal.1.2 i iκ θ θκ succ.predecessor_mem i b (fixed i hi) θb
     have next : Cl_ind_next_d C i b := by
       refine ⟨(Cread b).mpr ⟨bK,small θ b θΩ θb⟩,i_b,?_⟩
@@ -163,35 +163,35 @@ theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} 
       · exact (old.2.2 b gt next.1 next.2.1).elim
     exact_pack ⟨θ,β,succ,sum,θβ,oκ.transitive Ω Ωκ β bΩ,bl,fixed i hi,eq.symm ▸ θb⟩
   obtain ⟨w,hw₀⟩ := nu_const_exists_l I Z (κ := Ω) ω
-  obtain_dep ⟨d,hd⟩ := nu_const_exists_l I Z (κ := Ω) c
-  obtain_dep ⟨Y,hY⟩ := nu_const_exists_l I Z (κ := Ω) X
-  obtain_dep ⟨A,hA⟩ := nu_const_exists_l I Z (κ := Ω) B
-  obtain_dep ⟨k,hk⟩ := nu_const_exists_l I Z (κ := Ω) κ
-  obtain_dep ⟨v,hv⟩ := nu_const_exists_l I Z (κ := Ω) e
-  obtain_dep ⟨l,hl⟩ := nu_const_exists_l I Z (κ := Ω) j
+  obtainₛ d from nu_const_exists_l I Z (κ := Ω) c
+  obtainₛ Y from nu_const_exists_l I Z (κ := Ω) X
+  obtainₛ A from nu_const_exists_l I Z (κ := Ω) B
+  obtainₛ k from nu_const_exists_l I Z (κ := Ω) κ
+  obtainₛ v from nu_const_exists_l I Z (κ := Ω) e
+  obtainₛ l from nu_const_exists_l I Z (κ := Ω) j
   obtain_dep ⟨rH,hH⟩ := nu_const_exists_l I Z (κ := Ω) H
   obtain_dep ⟨rR,hR⟩ := nu_const_exists_l I Z (κ := Ω) R₀
   let a := nu_pred_class_l I hU s
   let b := nu_pred_class_l I hU f
   let r : Fin 5 → Nu_rep_m I Ω := Fin.cases w (Fin.cases k (Fin.cases l (Fin.cases s fun _ => f)))
   let τ : Env N 5 := ⟨fun i => nu_pred_class_l I hU (r i),fun _ => a⟩
-  let ψ : Formula 1 5 := cl_em_index_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let ψ := set! (ω κ j s a) ⟪⌜cl_em_index_m⌝ₚ(ω, κ, j, s, a)⟫
   have sat := (nu_pred_project_l hU CM ψ (cl_em_index_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) r τ (fun _ => rfl) Ω).mpr (by
     refine ⟨D,dU,?_⟩
     intro i hi
     have iΩ := dD.1.1 i hi
     obtain_dep ⟨y,iy⟩ := (f.domain i).mp iΩ
     let p : Fin 5 → M.Domain := Fin.cases ω (Fin.cases κ (Fin.cases j (Fin.cases i fun _ => y)))
-    exact ⟨p,Fin.cases (hw₀ i iΩ) (Fin.cases (hk i iΩ) (Fin.cases (hl i iΩ) (Fin.cases (diag i iΩ) fun _ => iy))),
+    exact ⟨p,(by rowₛ [hw₀ i iΩ, hk i iΩ, hl i iΩ, diag i iΩ]),
       (cl_em_index_sat_l Z (⟨p,fun _ => Ω⟩ : Env M 5) ..).mpr (index i y hi iy)⟩)
   obtain_dep ⟨θ,β,succ,sum,θβ,bk,bl,aa,θb⟩ := (cl_em_index_sat_l nZ τ ..).mp sat
   let t : Fin 7 → Nu_rep_m I Ω := Fin.cases w (Fin.cases d (Fin.cases Y (Fin.cases A (Fin.cases k (Fin.cases v fun _ => l)))))
-  let ρ : Env M 7 := ⟨Fin.cases ω (Fin.cases c (Fin.cases X (Fin.cases B (Fin.cases κ (Fin.cases e fun _ => j))))),fun _ => ω⟩
+  let ρ : Env M 7 := envₛ[ω, c, X, B, κ, e, j]
   let η : Env N 7 := ⟨fun i => nu_pred_class_l I hU (t i),fun _ => a⟩
-  let φ : Formula 1 7 := ep_ordinal_windows_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+  let φ := set! (ω c X u δ e j) ⟪⌜ep_ordinal_windows_m⌝ₚ(ω, c, X, u, u, δ, e, j)⟫
   have ims i : Nu_pred_image_d I hU (ρ.bound i) (η.bound i) := by
     refine ⟨t i,?_,rfl⟩
-    exact Fin.cases hw₀ (Fin.cases hd (Fin.cases hY (Fin.cases hA (Fin.cases hk (Fin.cases hv fun _ => hl))))) i
+    revert i; rowₛ
   have pass := (nu_pred_elementary_l hU CM φ (ep_ordinal_windows_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl)
     ρ η ims).mpr ((ep_ordinal_windows_sat_l Z ρ ..).mpr win)
   have nwin := (ep_ordinal_windows_sat_l nZ η ..).mp pass
@@ -251,7 +251,7 @@ theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} 
       · obtain_dep ⟨r,ir⟩ := (Fto i).mp hi
         have rβ := (Ffrom r).mpr ⟨i,ir⟩
         have rκ := src'.2.2.2.2.2.2.2.1.1.1.1.transitive β bk r rβ
-        obtain_dep ⟨q,_,rq⟩ := src'.2.2.2.2.2.2.1.1.1.2.2 r rκ
+        chaseₛ [src'.2.2.2.2.2.2.1] at r as ⟨q,_,rq⟩
         exact ⟨q,Or.inr ⟨i,r,ir,ix,rq⟩⟩
     · rintro ⟨q,h | ⟨i,r,ir,ix,_⟩⟩
       · exact Or.inl h.1

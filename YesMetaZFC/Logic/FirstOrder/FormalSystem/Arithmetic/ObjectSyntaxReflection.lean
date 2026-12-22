@@ -13,12 +13,12 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 -- 行形状与检查器共用 ObjectFormulaSyntax 中的 ranked 证明。
 
-noncomputable def atInput {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable defₛ atInput {bound free} (graph : ProofT.Delta0ProofGraph)
     (input : SetTerm bound free) : SetFormula bound free :=
   let lifted := ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
-  let b : SetTerm bound (.set :: .set :: .set :: free) := .fvar (.there (.there .here))
-  let f : SetTerm bound (.set :: .set :: .set :: free) := .fvar (.there .here)
-  let c : SetTerm bound (.set :: .set :: .set :: free) := .fvar .here
+  let b : SetTerm bound (.set :: .set :: .set :: free) := vₘ[.there (.there .here)]
+  let f : SetTerm bound (.set :: .set :: .set :: free) := vₘ[.there .here]
+  let c : SetTerm bound (.set :: .set :: .set :: free) := vₘ[.here]
   forallNatural (forallNatural (forallNatural (ObjectHorn.allOf
     ([Row.term b f lifted, Row.arguments b f c lifted, Row.formula b f lifted].map fun row =>
       let root := ProofT.IntrinsicQuotation.node row.tag row.fields

@@ -73,7 +73,7 @@ theoremₛ co_bounded_table_inside_l {c E R D F}
     (inside : ∀ x y, M.mem x D → Rd_entry_d x y F → M.mem y E) :
     M.mem F E := by
   obtain_dep ⟨U,uE,coll⟩ := il_delta_collect_l Z src tr k φ ρ params dE (fun x xd => by
-    chaseₛ)
+    balance via [])
   obtain_dep ⟨B,bE,rel,graph⟩ := co_bounded_graph_inside_l Z tr src k dE uE φ ρ params
   have eq : B = F := by
     apply rel.eq_of_pairMember_iff Z.1 fn.1
@@ -98,15 +98,15 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     ∃ J, M.mem J E ∧ M.IsSetFunction I J ∧ M.IsDomainOf I α J ∧
       ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
         M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f := by
-  have close := il_kp_rudimentary_l Z src trE k
+  haveₛ close := il_kp_rudimentary_l via []
   have make i (iα : M.mem i α) :
       ∃ t p d f, M.mem t E ∧ Co_trace_box0_d W A i t p ∧
         Rd_entry_d i d N ∧ It_map_d G i l f ∧ KPair_d M p d f := by
     obtain_dep ⟨d,Y,V,id,trY,sm⟩ := stage i iα
-    obtain_dep ⟨f,hf⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
-    have tail := diag.elementary i l f d Y V b W S hf id lb sm.1 last.1
+    obtainₛ f from diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
+    haveₛ tail := diag.elementary via [sm.1, last.1]
     obtain_dep ⟨C,cE,rows,range⟩ := co_stage_range_l Z diag hf
-      (fun xy => tail.1.1.output_mem_of_pairMember xy) trE src k (trE α aE i iα) wE AE read
+      (fun xy => by chaseₛ) trE src k (trE α aE i iα) wE AE read
     obtain_dep ⟨yE,fE,B,h,bE,hE,rel,iso,inv⟩ :=
       co_strength_range_collapse_l Z hw trY sm last tail trE src k (Co_zf_core_d.separates_l core) cE range
     have memRel : Rd_fun_d .mem Y Y Y V := by
@@ -135,25 +135,23 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     exact_pack ⟨t,p,d,f,tE,⟨(box 7).2,C,(box 0).2,B,(box 1).2,Y,(box 2).2,V,(box 3).2,
       d,(box 4).2,h,(box 5).2,f,(box 6).2,pack,cert⟩,id,hf,pack⟩
   let ψ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.existsMem .newest (co_trace_box0_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest)
+    code := closedₛ set! (t i W A) ⟪∃ p ∈ t, ⌜co_trace_box0_m⌝ₚ(W, A, i, t, p)⟫
     delta0 := deltaₛ .existsMem _ (co_trace_box0_delta_l ..) }
-  let η : Env M 2 := ⟨Fin.cases W (fun _ => A),fun _ => A⟩
+  let η := envₛ[W, A]
   have spec i t : ψ.toBinarySchema.denote η i t ↔ ∃ p, M.mem p t ∧ Co_trace_box0_d W A i t p := by
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
     rfl
-  obtain_dep ⟨D,dE,collect⟩ := il_delta_collect_l Z src trE k ψ η
-    (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))) aE (fun i iα => by
+  obtain_dep ⟨D,dE,collect⟩ := il_delta_collect_l Z src trE k ψ η (by rowₛ) aE (fun i iα => by
       obtain_dep ⟨t,p,_,_,tE,tst,_,_,_⟩ := make i iα
-      exact ⟨t,tE,(spec i t).mpr ⟨p,tst.1,tst⟩⟩)
+      balance [tst.1])
   -- 有界收集得到证书族 D，所有实际记录 p 均落在其并集中。
   letₛ U := ⟪⋃D⟫
   have uE := close .union D D D dE dE dE U hU
   let δ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (co_trace_box0_m (.bound 4) (.bound 5) (.bound 2) .newest (.bound 1))
+    code := closedₛ set! (p i z W A) ⟪∃ t ∈ z, ⌜co_trace_box0_m⌝ₚ(W, A, i, t, p)⟫
     delta0 := deltaₛ .existsMem _ (co_trace_box0_delta_l ..) }
   let ρ := η.push D
-  obtain_dep ⟨J,jE,rel,graph⟩ := co_bounded_graph_inside_l Z trE src k aE uE δ ρ
-    (Fin.cases dE (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))))
+  obtain_dep ⟨J,jE,rel,graph⟩ := co_bounded_graph_inside_l Z trE src k aE uE δ ρ (by rowₛ)
   have tab i p : Rd_entry_d i p J ↔ M.mem i α ∧ M.mem p U ∧ ∃ t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
     refine (graph i p).trans (and_congr Iff.rfl (and_congr Iff.rfl ?_))
     simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
@@ -208,19 +206,17 @@ theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
   obtain_dep ⟨d,Y,V,jd,new⟩ := diag.model_l Z jα
   obtain ⟨f,if₀⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
   obtain_dep ⟨h,jh⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear jα)
-  have gm := diag.elementary i j g a X U d Y V ig ia jd old new
+  haveₛ gm := diag.elementary via [ig]
   obtain_dep ⟨aE,fE⟩ := owned iα ia if₀
   obtain_dep ⟨dE,hE⟩ := owned jα jd jh
   have xE := (old.1.mem_l M trE aE).1
   have yE := (new.1.mem_l M trE dE).1
   -- 末腿在 W 中相遇便刻画过渡图。其值属于 Y，故由 E 的传递性直接得到内部性。
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)))
+    code := closedₛ set! (w x z u v) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  refine co_bounded_table_inside_l Z trE src k xE gm.1.1.1 gm.1.1.2.1 φ envₛ[W, f, h]
-    (Fin.cases wE (Fin.cases fE (Fin.cases hE (fun i => Fin.elim0 i)))) ?_
-    (fun _ y _ xy => trE Y yE y (gm.1.1.output_mem_of_pairMember xy))
+  refine co_bounded_table_inside_l Z trE src k xE gm.1.1.1 gm.1.1.2.1 φ envₛ[W, f, h] (by rowₛ) ?_
+    (fun _ y _ xy => trE Y yE y (by chaseₛ))
   intro x y _
   apply Iff.trans _ (co_strength_edge_factor_l Z diag ig if₀ jh ia jd lb old new last x y).symm
   simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
@@ -229,24 +225,22 @@ theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
 /-- 从联合表分离出实际模型表，所得集合精确等于原图中的模型表。 -/
 theoremₛ co_strength_model_table_inside_l {ω α T N G l J c E R}
     (diag hα linear trE src k aE jE read) : M.mem N E := by
-  have close := il_kp_rudimentary_l Z src trE k
+  haveₛ close := il_kp_rudimentary_l via []
   obtain_dep ⟨U,ran⟩ := rd_fun_exists_l kp .range J J J
   have uE := close .range J J J jE jE jE U ran
   obtain_dep ⟨B,bE,coord⟩ := co_pair_bound_l kp close uE
   -- 从 J 的值取第一坐标，只有见证 p、f 需要额外的有界量词。
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
-      (.conj (kpair0_m (.bound 1) (.bound 2) .newest) (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))))
+    code := closedₛ set! (v x z u R) ⟪∃ w ∈ z, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(w, v, y) ∧ ⌜rd_entry0_m⌝ₚ(x, w, R)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let ρ : Env M 3 := ⟨fun n => [U,B,J].get n,fun _ => J⟩
   have pack {i d} (iα : M.mem i α) (id : Rd_entry_d i d N) :
       ∃ p, M.mem p U ∧ ∃ f, M.mem f B ∧ KPair_d M p d f ∧ Rd_entry_d i p J := by
-    obtain_dep ⟨f,hf⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
+    obtainₛ f from diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
     obtain_dep ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
     have pu := (ran p).mpr ⟨i,ip⟩
     exact ⟨p,pu,f,(coord p d f pu pf).2,pf,ip⟩
-  refine co_bounded_table_inside_l Z trE src k aE diag.model_function diag.model_domain φ ρ
-    (Fin.cases uE (Fin.cases bE (Fin.cases jE (fun i => Fin.elim0 i)))) ?_ ?_
+  refine co_bounded_table_inside_l Z trE src k aE diag.model_function diag.model_domain φ ρ (by rowₛ) ?_ ?_
   · intro i d iα
     have sat : φ.toBinarySchema.denote ρ i d ↔
         ∃ p, M.mem p U ∧ ∃ f, M.mem f B ∧ KPair_d M p d f ∧ Rd_entry_d i p J := by
@@ -263,7 +257,7 @@ theoremₛ co_strength_order_inside_l ..
     (order : It_order_d α T) (linear trE src k aE) :
     M.mem T E := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ .disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest)
+    code := closedₛ set! (y x) ⟪x ∈ y ∨ x = y⟫
     delta0 := deltaₛ .disj (.mem ..) (.atom ..) }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => α⟩
   obtain_dep ⟨B,bE,rel,read⟩ :=

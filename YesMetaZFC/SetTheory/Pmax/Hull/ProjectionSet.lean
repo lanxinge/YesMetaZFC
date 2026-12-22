@@ -7,14 +7,14 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private noncomputable def mh_projection_set_m {n} (ω Q T A D : Term n) : Formula 1 n :=
+private noncomputable defₛ mh_projection_set_m {n} (ω Q T A D : Term n) : Formula 1 n :=
   .forallE (.iff (.mem .newest D.weaken) (.conj (.mem .newest A.weaken)
     (mh_projection_m ω.weaken Q.weaken T.weaken .newest)))
 
-private theoremₛ mh_projection_set_closed_l {n} (ω Q T A D : Term n) (hw : ω.freeSupport = [])
+private theoremₛ mh_projection_set_closed_l .. (ω Q T A D) (hw : ω.freeSupport = [])
     (hq : Q.freeSupport = []) (ht : T.freeSupport = []) (ha : A.freeSupport = []) (hd : D.freeSupport = []) :
     (mh_projection_set_m ω Q T A D).FreeClosed := by
-  simp -implicitDefEqProofs [mh_projection_set_m, mh_projection_m, Definitional.Formula.FreeClosed, hw, hq, ht, ha, hd]
+  closedₛ [mh_projection_set_m, mh_projection_m, hw, hq, ht, ha, hd]
 
 private theoremₛ mh_projection_set_model_l {c K R} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω Q T A D) :
@@ -38,11 +38,11 @@ theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
   let N₀ := smdl_structure_l I (R := S) src.1.2.1
   let trK := ZF.h_transitive_l I Z hK
-  have aK := map.1.1.output_mem_of_pairMember aj
-  have tK := map.1.1.output_mem_of_pairMember tj
+  chaseₛ as aK : M.mem A K
+  chaseₛ as tK : M.mem T K
   obtainₛ D, sep := ⟪x ∈ A | Tp_projection_d(ω, ω, Q, F, T, x)⟫ using I
   have sub : M.MemberSubset D A := fun x h => ((sep x).mp h).1
-  have dK := ZF.h_subsets_l I Z lim hK aK D sub
+  haveₛ dK := ZF.h_subsets_l via []
   have real x (p : Tp_projection_d I ω ω Q F T x) : M.mem x A :=
     p.elim fun _ h => (reals.2 x).mpr h.2.2.1
   have read x : M.mem x D ↔ Tp_projection_d I ω ω Q F T x :=
@@ -65,7 +65,7 @@ theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
   have transfer := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) closed ρ η graph
   obtain_dep ⟨u,pu⟩ := (Formula.satisfies_exists_iff _ _).mp
     (transfer.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨v,p₀⟩))
-  obtain_dep ⟨E,eK,ue⟩ := map.1.1.2.2 u.val u.property
+  chaseₛ [map.1, u.property] at u.val as ⟨E,eK,ue⟩
   let e : K₀.Domain := ⟨E,eK⟩
   have pe := (smap_source_l I Z hw src.1 dst.1 map φ closed (ρ.push u) (η.push e) (Fin.cases ue graph)).mp pu
   have eq : E = D := Z.1.eq_of_same_members E D fun x =>
@@ -73,16 +73,16 @@ theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
      fun hx => ((decode e).mp pe ⟨x,trK D dK x hx⟩).mpr hx⟩
   have ud : Rd_entry_d u.val D j := eq ▸ ue
   refine_pack ⟨D,u.val,u.property,ud,sub,read,fun x xN => ?_⟩
-  obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x xN
-  have wN := map.1.1.input_mem_of_pairMember wj
+  chaseₛ [map.1] at x as ⟨y,_,xy⟩
+  chaseₛ as wN : M.mem ω N
   have nat := map.natural_l Z hw trN trK src dst wN
   have fix (fx : Fn0_d ω ω x) : x = y := map.1.1.1.2 x x y
     (map.fixed_function_l Z hw trN trK src dst wj nat wN xN fx (fun _ _ h => nat _ (fx.bound_l h).2)) xy
   refine (map.member_l I Z hw src dst xy ud).trans ⟨fun hy => ?_,fun hx => ?_⟩
   · have fy := fn0_of_function_l (ZF.modelsKP Z) ((reals.2 y).mp (sub y hy))
     have fx := (map.function_l Z hw trN trK src dst wj wj xy).mpr fy
-    exact (read x).mp ((fix fx).symm ▸ hy)
+    balance [read]
   · have fx := fn0_of_function_l (ZF.modelsKP Z) ((reals.2 x).mp (real x hx))
-    exact fix fx ▸ (read x).mpr hx
+    balance [fix]
 
 end YesMetaZFC.SetTheory.Pmax

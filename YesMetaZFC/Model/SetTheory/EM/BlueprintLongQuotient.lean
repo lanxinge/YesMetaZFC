@@ -62,7 +62,7 @@ theoremₛ bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P 
       ∀ s t, Bp_mem_d (kp_pair_l (ZF.modelsKP Z)) ω B α T Δ s t → M.mem (r s).val (r t).val := by
   classical
   let kp := ZF.modelsKP Z
-  obtainₛ B₀, hB₀ := ⟪B ∪ {B}⟫
+  letₛ B₀ := ⟪B ∪ {B}⟫
   have b₀ := (hB₀ B).mpr (Or.inr rfl)
   have bb : M.MemberSubset B B₀ := fun x hx => (hB₀ x).mpr (Or.inl hx)
   have bx : M.MemberSubset B₀ X := fun x hx => ((hB₀ x).mp hx).elim (subB x) (fun h => h.symm ▸ weak.point)
@@ -96,13 +96,13 @@ universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-noncomputable def Bl_types_d (ω B α T : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable defₛ Bl_types_d (ω B α T : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∃ R : Setoid (Bp_term_m I ω B α T),
     (∀ s t, R.r s t ↔ Bp_atom_on_d I ω B α T P false s t) ∧
     ∃ mem : Quotient R → Quotient R → Prop,
       ∀ s t, mem (Quotient.mk R s) (Quotient.mk R t) ↔ Bp_atom_on_d I ω B α T P true s t
 
-noncomputable def Bl_wf_d (ω B α T : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable defₛ Bl_wf_d (ω B α T P) : Prop :=
   ∃ R : Setoid (Bp_term_m I ω B α T),
     (∀ s t, R.r s t ↔ Bp_atom_on_d I ω B α T P false s t) ∧
     ∃ mem : Quotient R → Quotient R → Prop, _root_.WellFounded mem ∧

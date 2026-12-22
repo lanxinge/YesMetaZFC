@@ -10,13 +10,13 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- `κ` 是弱不可达基数：不可数、正则且是极限基数。 -/
-noncomputable def isWeaklyInaccessibleCardinal (𝒞 : OrderedPairConvention)
-    {depth : Nat} (ω κ : Term depth) : Formula 1 depth :=
+noncomputable defₛ isWeaklyInaccessibleCardinal (𝒞 : OrderedPairConvention)
+    {depth} (ω κ : Term depth) : Formula 1 depth :=
   .conj (isUncountableCardinal 𝒞 ω κ) <|
     .conj (isRegularCardinal 𝒞 κ) (isLimitCardinal 𝒞 κ)
 /-- `κ` 是强不可达基数：不可数、正则且是强极限基数。 -/
-noncomputable def isStronglyInaccessibleCardinal (𝒞 : OrderedPairConvention)
-    {depth : Nat} (ω κ : Term depth) : Formula 1 depth :=
+noncomputable defₛ isStronglyInaccessibleCardinal (𝒞)
+    .. (ω κ) : Formula 1 depth :=
   .conj (isUncountableCardinal 𝒞 ω κ) <|
     .conj (isRegularCardinal 𝒞 κ) (isStrongLimitCardinal 𝒞 κ)
 end Formula

@@ -93,8 +93,7 @@ theoremₛ quant_l {F' G'} (a : Rd_entry_d i F P) (b : Rd_entry_d i G Q) (c : Rd
     (s.bound_l Z a) (t.bound_l Z b) (v U at') t.omega h.uncountable h.regular h.filter h.club
     h.fixed eu ran (cl.2.2 _ c) left right
 
-theoremₛ return_l {F' G'} (a : Rd_entry_d i F P) (b : Rd_entry_d i G Q) (c : Rd_entry_d i G' Q)
-    (v : Ra_sync_d j n H C i F G) (left : Ra_rgraph_d θ D X F F') (right : Ra_rgraph_d θ D Y G G') :
+theoremₛ return_l {F' G'} (a b c v) (left : Ra_rgraph_d θ D X F F') (right : Ra_rgraph_d θ D Y G G') :
     Ra_sync_d j n H C i F' G' := by
   intro U at'
   obtain ⟨cl,ran,eu,_⟩ := h.scope_l Z at'
@@ -107,7 +106,7 @@ theoremₛ coord_l {left} (a : Ra_coord_graph_d left X F) (b : Ra_coord_graph_d 
     Ra_sync_d j n H C i F G :=
   fun _ _ => h.map.coord_link_l Z s.model t.model (s.base_l Z).trans (t.base_l Z).trans a b
 
-theoremₛ zip_l {F' G' T'} (a : Rd_entry_d i F P) (b : Rd_entry_d i G P) (c : Rd_entry_d i T P)
+theoremₛ zip_l {F' G' T'} (a) (b : Rd_entry_d i G P) (c : Rd_entry_d i T P)
     (a' : Rd_entry_d i F' Q) (b' : Rd_entry_d i G' Q) (c' : Rd_entry_d i T' Q)
     (v : Ra_sync_d j n H C i F F') (w : Ra_sync_d j n H C i G G')
     (left : ∀ ⦃x a b p⦄, Rd_entry_d x a F → Rd_entry_d x b G → KPair_d M p a b → Rd_entry_d x p T)
@@ -119,9 +118,9 @@ theoremₛ zip_l {F' G' T'} (a : Rd_entry_d i F P) (b : Rd_entry_d i G P) (c : R
     (s.bound_l Z a) (s.bound_l Z b) (s.bound_l Z c) (t.bound_l Z a') (t.bound_l Z b') (t.bound_l Z c')
     (v U q) (w U q) left right
 
-theoremₛ comp_l {F' G' T'} (a : Rd_entry_d i F P) (b : Rd_entry_d i G P) (c : Rd_entry_d i T P)
-    (a' : Rd_entry_d i F' Q) (b' : Rd_entry_d i G' Q) (c' : Rd_entry_d i T' Q)
-    (v : Ra_sync_d j n H C i F F') (w : Ra_sync_d j n H C i G G')
+theoremₛ comp_l {F' G' T'} (a) (b : Rd_entry_d i G P) (c : Rd_entry_d i T P)
+    (a' b' c')
+    (v : Ra_sync_d j n H C i F F') (w)
     (left : ∀ ⦃x y z⦄, Rd_entry_d x y F → Rd_entry_d y z G → Rd_entry_d x z T)
     (right : ∀ ⦃x y z⦄, Rd_entry_d x y F' → Rd_entry_d y z G' → Rd_entry_d x z T') :
     Ra_sync_d j n H C i T T' := by

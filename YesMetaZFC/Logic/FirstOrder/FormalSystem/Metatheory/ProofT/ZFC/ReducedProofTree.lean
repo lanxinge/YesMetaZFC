@@ -18,24 +18,24 @@ noncomputable def codec : AxiomCodec decoder where
   encode := ReducedAxiomPacket.encodeTree
   roundtrip := ReducedAxiomPacket.tree_roundtrip
 
-noncomputable def encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) : Nat :=
+noncomputable defₛ encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) : Nat :=
   ProofTreeCode.encode codec proof.proof
 
-noncomputable def checked (code : Nat) (formula : SetSentence) : Bool := ProofTreeCode.checked decoder code formula
+noncomputable defₛ checked (code : Nat) (formula : SetSentence) : Bool := ProofTreeCode.checked decoder code formula
 
 theoremₛ checked_sound {code} {formula} (h : checked code formula = true) :
-    Derives intrinsic_zfc_theory [] formula :=
+    ⊢ₘ[intrinsic_zfc_theory] formula :=
   ReducedAxioms.derives_iff.mp (ProofTreeCode.checked_sound decoder h)
 
-theoremₛ checked_encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) :
+theoremₛ checked_encode (proof) :
     checked (encode proof) proof.conclusion = true := ProofTreeCode.checked_encode codec proof
 
-theoremₛ checked_complete {formula : SetSentence} (h : Derives intrinsic_zfc_theory [] formula) :
+theoremₛ checked_complete {formula : SetSentence} (h : ⊢ₘ[intrinsic_zfc_theory] formula) :
     ∃ code, checked code formula = true :=
   ProofTreeCode.checked_complete codec (ReducedAxioms.derives_iff.mpr h)
 
-theoremₛ derives_iff (formula : SetSentence) :
-    Derives intrinsic_zfc_theory [] formula ↔ ∃ code, checked code formula = true :=
+theoremₛ derives_iff (formula) :
+    ⊢ₘ[intrinsic_zfc_theory] formula ↔ ∃ code, checked code formula = true :=
   ⟨checked_complete, fun ⟨_, h⟩ => checked_sound h⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProofTree

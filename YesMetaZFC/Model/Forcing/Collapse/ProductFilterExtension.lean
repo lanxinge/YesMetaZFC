@@ -32,7 +32,7 @@ theoremₛ fp_ground_extend_l {ω A n m q t} {F F'}
   subst n₀ m₀
   have succ' := image_successor_l (hEN := hM.1) e inj full hN.1 succ
   obtain_dep ⟨K,nK,sK⟩ := new (e n) (e s) succ'.predecessor_mem ((entry n s t).mp ns)
-  have cut' := image_restriction_l hN hM e inj full fr.function.1 last.prefix_restriction
+  haveₛ cut' := image_restriction_l via [fr.function.1, last.prefix_restriction]
   have fn' := image_sequence_l hN hM e inj full ⟨hw.members_areOrdinals (ZF.modelsKP hN) m hm,fr.function,fr.domain⟩
   refine ⟨r,fr,(fp_ready_snoc_l J hM.1 succ' fn'.2.1 cut' ((entry n s r).mp last.last_value) ff keep nK).mpr ⟨old,sK⟩,?_⟩
   intro i a ia

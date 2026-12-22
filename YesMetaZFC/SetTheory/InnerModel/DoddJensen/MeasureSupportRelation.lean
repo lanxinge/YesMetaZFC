@@ -42,17 +42,16 @@ theoremₛ relation_edge_l {A E E' m n P D F J F' J' s v ξ η g h' B T t u}
   have dst := (h.stages j b Y W d S sj).1
   have fn := h.arrow_function_l oj so sj
   obtain_dep ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ := ss.merge_l Z hw dst.ordinal hn hm vv
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
-  obtain_dep ⟨D', _, dd⟩ := fn.2.2 D dx
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
+  chaseₛ [fn] at D as ⟨D', _, dd⟩
   have fixed a (ha : M.mem a ω) := h.fixed_l Z oj so.1 (hw.subset_limitOrdinal k st.limit_l a ha)
   have sub := st.ordinal.transitive l (hw.subset_limitOrdinal k st.limit_l l hl)
-  have qq := h.fixed_tuple_l Z oj so sj hw hn (fq.mono_target_l sub)
-  have rr := h.fixed_tuple_l Z oj so sj hw hm (fr.mono_target_l sub)
-  have kb := h.critical o j f κ b oj so.1 sj.1
+  haveₛ qq := h.fixed_tuple_l via [Z, fq.mono_target_l sub]
+  haveₛ rr := h.fixed_tuple_l via [Z, fr.mono_target_l sub]
+  haveₛ kb := h.critical .. oj so.1 sj.1
   let ρ (a P D F J E : M.Domain) : Env M 11 := ⟨fun i => [a,l,n,m,q,r,P,D,F,J,E].get i, fun _ => a⟩
   let φ : Delta0UnarySchema 11 := {
-    code := closedₛ dj_edge_test_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) .newest
+    code := closedₛ set! (t κ l n m q r P D F J E) ⟪⌜dj_edge_test_m⌝ₚ(κ, l, n, m, q, r, P, D, F, J, E, t)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (cp0_delta_l ..) (.conj (cp0_delta_l ..) (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))))) }
@@ -71,10 +70,9 @@ theoremₛ relation_edge_l {A E E' m n P D F J F' J' s v ξ η g h' B T t u}
   intro w fw iw
   obtain_dep ⟨w₁, _, w₂, _, i, ik, a, ak, cq, cr, wi, wa, ia⟩ :=
     (read κ P D F J E w).mp (pos w fw iw)
-  obtain_dep ⟨x, _, ix⟩ := fg.2.1 i ik
-  obtain_dep ⟨y, _, ay⟩ := fh.2.1 a ak
-  exact ⟨w₁, w₂, x, y, cq, cr, (comp.value_l ff fg wi).mpr ix, (comp'.value_l fj fh wa).mpr ay,
-    color i a x y ix ay ia⟩
+  chaseₛ [fg] at i as ⟨x, _, ix⟩
+  chaseₛ [fh] at a as ⟨y, _, ay⟩
+  balance [comp.value_l, comp'.value_l]
 
 end Dj_history_d
 

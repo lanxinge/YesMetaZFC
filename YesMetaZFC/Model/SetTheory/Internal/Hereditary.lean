@@ -75,7 +75,7 @@ theoremₛ ssk_mem_decode_l (hE) {ω X u a i s x c R} (h) :
   constructor
   · rintro ⟨d, S, hd, hx, ht⟩
     exact ⟨hx, (smem_unique_l I hE hd h).1 ▸ ht⟩
-  · exact fun hx => ⟨c, R, h, hx⟩
+  · balance via []
 
 /-- 参数依次为内部 ω、载体、基点、公式码、变量号和有限赋值图。 -/
 noncomputable def ssk_mem_s (𝒞 : OrderedPairConvention) : UnarySchema 6 := {
@@ -109,7 +109,7 @@ theoremₛ smem_formula_l {c X R} (h : Smem_d I c X R)
 theoremₛ smem_delta_image_l {c X R} (hm : Smem_d I c X R) (hX : M.TransitiveSet X)
     {n} {φ} (hd : φ.IsDelta0) (ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ρ) φ := by
-  obtain_dep ⟨x, hx⟩ := hm.1.2.1
+  obtainₛ x from hm.1.2.1
   let ne : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   transferₛ via [(smem_formula_l I hm ne φ ⟨ρ.bound,ρ.free⟩), hX]
 

@@ -41,7 +41,7 @@ theoremₛ eg_support_bound_l (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
   obtain_dep ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
   have join : M.IsUnionOf χ χ := fun t =>
     ⟨lc.2.2 t,fun ⟨s,sc,ts⟩ => lc.1.transitive s sc t ts⟩
-  obtain_dep ⟨ξ,ic,old⟩ := ZF.finite_union_bound_l I Z hw lc.1 join lc.2.1 fin sub
+  obtain_dep ⟨ξ,ic,old⟩ := fillₛ ZF.finite_union_bound_l via [lc.1, lc.2.1]
   have fn := inj.1.retarget_l (C := ξ) fun i x ix => old x ((ran x).mpr ⟨i,ix⟩)
   exact ⟨ξ,ic,(co_inj0_iff_l k).mpr ⟨fn0_function_l k fn,((co_inj0_iff_l k).mp inj).2⟩⟩
 
@@ -52,24 +52,24 @@ theoremₛ eg_support_mono_l (l : M.Models KP) (inj : Co_inj0_d n ξ q) (sub : M
 variable (hw : M.IsOmega ω) (ht : Ra_height_d χ W) (cw : Rd_closed_d W)
 include Z hw ht cw
 
-theoremₛ eg_support_mem_l (nw : M.mem n ω) (inj : Co_inj0_d n χ q) (wc : M.MemberSubset ω χ) :
+theoremₛ eg_support_mem_l (nw) (inj : Co_inj0_d n χ q) (wc : M.MemberSubset ω χ) :
     M.mem q W := rd_finite_seq_mem_l Z hw cw ((ht n).mp (wc n nw)).1 nw
       (fn0_function_l k (inj.1.mono_target_l (fun _ h => ((ht _).mp h).1)))
 
-theoremₛ Eg_word_d.mem_l (lc : M.IsLimitOrdinal χ) (vw : M.MemberSubset V W)
+theoremₛ Eg_word_d.mem_l (lc) (vw : M.MemberSubset V W)
     (word : Eg_word_d ω V d χ C p) : M.mem p W := by
   obtain_dep ⟨n,q,f,tag,nw,inj,fv,_⟩ := word
   have wc := hw.subset_limitOrdinal k lc
-  exact cw .triple n q f ((ht n).mp (wc n nw)).1 (eg_support_mem_l Z hw ht cw nw inj wc)
+  exact cw .triple n q f ((ht n).mp (wc n nw)).1 (fillₛ eg_support_mem_l via [])
     (vw _ fv) p (rd_triple_value_l Z.1 tag)
 
-theoremₛ eg_word_iff_l (lc : M.IsLimitOrdinal χ) (ob : M.IsOrdinal b)
+theoremₛ eg_word_iff_l (lc) (ob : M.IsOrdinal b)
     (lv : InnerModel.Ja_value_d A b V) (dv : M.mem d V) :
     Eg_word_d ω V d χ C p ↔ ∃ ξ q, M.mem ξ W ∧ M.mem q W ∧ Eg_word_at_d ω V d C p ξ q := by
   constructor
   · rintro ⟨n,q,f,tag,nw,inj,fv,fn⟩
     obtain_dep ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc nw inj
-    exact ⟨ξ,q,((ht ξ).mp ic).1,eg_support_mem_l Z hw ht cw nw inj (hw.subset_limitOrdinal k lc),
+    exact ⟨ξ,q,((ht ξ).mp ic).1,(fillₛ eg_support_mem_l via [hw.subset_limitOrdinal k lc]),
       lc.1.mem ic,n,nw,f,fv,tag,(eg_code_iff_l Z hw ob lv dv).mpr ⟨nw,small,fv,fn⟩⟩
   · rintro ⟨ξ,q,iw,_,oi,n,nw,f,fv,tag,code⟩
     obtain_dep ⟨_,inj,_,fn⟩ := (eg_code_iff_l Z hw ob lv dv).mp code

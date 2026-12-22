@@ -69,10 +69,10 @@ private theoremₛ move_l {b i x y} (step : M.SuccessorOf b i) (in' : M.mem i n)
   · intro j jn l ln jl z w jz lw
     obtain_dep ⟨_, r, jr, rz⟩ := (comp j z).mp jz
     obtain_dep ⟨_, q, lq, qw⟩ := (comp l w).mp lw
-    exact (map.member_l I Z hw model model rz qw).mp (is'.2 j jn l ln jl r q jr lq)
+    balance [map.member_l, is'.2]
   · intro j jn ji z w jz jw
     rcases range j z jz with ⟨rfl, rfl⟩ | ⟨ne, hit⟩
-    · exact (fn0_function_l k ft).1.2 _ _ _ iy jw
+    · chaseₛ
     exact same j jn (fun jb => ((step j).mp jb).elim ji (fun eq => ne (Z.1.eq_of_same_members j i eq))) z w hit jw
 
 variable {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M) in
@@ -101,7 +101,7 @@ theoremₛ indiscernible_l : Mc_indiscernible_d I ω c X B u H := by
       obtain_dep ⟨x, _, jx⟩ := fv.2.1 j jn
       obtain_dep ⟨y, _, jy⟩ := fw.2.1 j jn
       exact ⟨x, jx, (same j jn (empty j) x y jx jy).symm ▸ jy⟩)
-    exact eq ▸ Iff.rfl
+    balance [eq]
   have inn := bn i step.predecessor_mem
   have prev := (sat i).mp (ih i step.predecessor_mem) hi (iv.1.1.1.transitive i inn)
   obtain_dep ⟨x, xh, ix⟩ := fv.2.1 i inn
@@ -111,7 +111,7 @@ theoremₛ indiscernible_l : Mc_indiscernible_d I ω c X B u H := by
       (same : Mc_after_d n b v w) (ix : Rd_entry_d i x v) (iy : Rd_entry_d i y w) (xy : M.mem x y) :
       Mc_truth_d I ω c X B u n a p v ↔ Mc_truth_d I ω c X B u n a p w := by
     obtain_dep ⟨g, q, map, uu, fix, fq, iq, comp, tail⟩ :=
-      h.move_l Z hw model hx ord step inn fv fw iv iw same ix iy xy
+      (fillₛ h.move_l via [])
     exact (map.mc_truth_l I Z hw fix uu hn hm (fn0_function_l k hp)
       (fn0_function_l k (fv.mono_target_l hx)) (fn0_function_l k (fq.mono_target_l hx)) comp ha).trans
         (prev q w fq fw iq iw tail)
@@ -121,8 +121,7 @@ theoremₛ indiscernible_l : Mc_indiscernible_d I ω c X B u H := by
     by_cases jb : M.mem j b
     · have ji' := Z.1.eq_of_same_members j i (((step j).mp jb).resolve_left ji)
       subst j
-      exact ((fn0_function_l k fv).1.2 i z x jz ix).trans
-        (eq.trans ((fn0_function_l k fw).1.2 i y q iy jq))
+      chaseₛ
     balance [same]
   · balance [raise']
   · exact (raise' fw fv iw iv (fun j jn jb z q jz jq => (same j jn jb q z jq jz).symm) iy ix gt).symm

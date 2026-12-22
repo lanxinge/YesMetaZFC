@@ -30,7 +30,7 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
   obtain_dep ⟨o,empty,ow⟩ := hw.1.1
   have zw : M.mem z ω := (Z.1.eq_of_same_members o z (fun t => iff_of_false (empty t) (zero t))) ▸ ow
   obtain_dep ⟨V,U,A,H,o,i,f,g,tables,_,sub,hH,ow,iw,index,codes,run⟩ :=
-    co_pmax_name_run_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc ew ek ez ord outer name
+    (fillₛ co_pmax_name_run_lr_l via [])
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
@@ -79,7 +79,7 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
       have qualify := Q.archive_name_qualify_l CM P' R' eD eJ wf hw hΩ zero zw iw hH baire sub index
         (fun p a => (codes p a).2.2) source atR' xt'
       refine_pack ⟨X₁,b₂,ei ex₁ ▸ xt₁,ei eb₁ ▸ bt₂,fun a ax => ?_,?_⟩
-      · exact mem.mp (outer.relation.2 (e a) (e a) (qualify (e a) (eX₁ ▸ mem.mpr ax))).1
+      · balance [mem.mp, outer.relation.2, mem.mpr]
       · apply (cl_name_marker_bits0_image_l W.1 Z.1 e ei ef).mpr
         obtain_dep ⟨_,row⟩ := P'.row_l Z wf hw
         have height := (cl_chain_archive_read_l Z hw P' R' row atR').2.1
@@ -89,6 +89,6 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
   obtainₛ D, cut := ⟪q ∈ B | Cl_name_pick0_d(w, z₀, B, V, U, q)⟫ via modelZF
   refine_pack ⟨V,U,D,tables,cut,fun p _ q qp => ?_⟩
   obtain_dep ⟨r,rq,cert⟩ := extend q qp.1
-  exact ⟨r,rq,(cut r).mpr ⟨rq.1,cert⟩⟩
+  balance [rq.1]
 
 end YesMetaZFC.SetTheory.Pmax

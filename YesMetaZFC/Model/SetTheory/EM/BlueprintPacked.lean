@@ -13,7 +13,7 @@ private noncomputable def bp_unpack_l {A : Type v} {n m : Nat} (e : Fin (n+2) �
     Fin (n+m+1) → A :=
   Fin.lastCases (e (Fin.last (n+1))) (Fin.addCases (fun i => e i.castSucc.castSucc) (fun j => w (j.natAdd 3)))
 
-private noncomputable def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d : Nat)
+private noncomputable defₛ bp_pack_body_m {n m} (φ : Formula 1 (n+m+1)) (d : Nat)
     (e : Fin (n+2) → Term d) (w : Fin (3+m) → Term d) : Formula 1 d :=
   let ω := w (Fin.castAdd m (0 : Fin 3))
   let l := w (Fin.castAdd m (1 : Fin 3))
@@ -25,10 +25,10 @@ private noncomputable def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d
           (.conj (num_m i.val .newest) (rd_entry0_m .newest (w (i.natAdd 3)).weaken p.weaken))))
           (φ.bind (bp_unpack_l e w))))))
 
-private noncomputable def bp_pack_m {n m : Nat} (φ : Formula 1 (n+m+1)) : Formula 1 (n+2) :=
+private noncomputable defₛ bp_pack_m .. (φ) : Formula 1 (n+2) :=
   st_bind_m (3+m) (bp_pack_body_m φ)
 
-private theoremₛ bp_pack_closed_l {n m} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) :
+private theoremₛ bp_pack_closed_l .. (φ) (cl : φ.FreeClosed) :
     (bp_pack_m φ).FreeClosed := by
   refine_balance [st_bind_closed_l]
   intro d e w he hw
@@ -103,7 +103,7 @@ private theoremₛ bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
     apply (Formula.closed_env_l φ cl (fixed ?_)).mp h
     intro j
     obtain_dep ⟨i,hi,edge⟩ := rows j
-    exact fn.1.2 i _ _ (eqp ▸ edge) ((hp.entries i (r j)).mpr ⟨j,hi,rfl⟩)
+    balance [fn.1.2, eqp, hp.entries, r]
   · intro h
     let w : Fin (3+m) → N.Domain := Fin.addCases (Fin.cases ω (Fin.cases l (fun _ => p))) r
     have eq j : w (j.natAdd 3) = r j := Fin.addCases_right j
@@ -117,7 +117,7 @@ private theoremₛ bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
     · simp only [w,c,Fin.addCases_left]
       exact code
     · intro j
-      obtain_dep ⟨i,hi⟩ := num_exists_l (ZF.modelsKP z) j.val
+      obtainₛ i from num_exists_l (ZF.modelsKP z) j.val
       refine ⟨i,hi,?_⟩
       simp only [w,c,Fin.addCases_left,Fin.addCases_right]
       exact (hp.entries i (r j)).mpr ⟨j,hi,rfl⟩
@@ -138,7 +138,7 @@ private theoremₛ bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : 
     obtain ⟨j,hj,rfl⟩ := (hp.entries i a).mp ia
     exact ⟨j,number hj,rfl⟩
   · rintro ⟨j,hj,rfl⟩
-    obtain ⟨i₀,hi₀⟩ := num_exists_l (ZF.modelsKP zL) j.val
+    obtainₛ i₀ from num_exists_l (ZF.modelsKP zL) j.val
     have eq := num_unique_l z.1 (number hi₀) hj
     exact eq ▸ (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP zL)) z.1 i₀ (r j) p).mp
       ((hp.entries i₀ (r j)).mpr ⟨j,hi₀,rfl⟩)
@@ -154,8 +154,8 @@ theoremₛ bp_pack_map_l {ω B} (space) (r : List {x // M.mem x B}) :
         Rs_pack_d I ω q b → Rd_entry_d x b f := by
   let kp := ZF.modelsKP z
   obtain_dep ⟨o,empty,_⟩ := space.1.1.1
-  obtain_dep ⟨t,ht⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
-  obtain_dep ⟨n,hn⟩ := num_exists_l kp r.length
+  obtainₛ t from wt_seq_exists_l I kp (fun i => (r.get i).val)
+  obtainₛ n from num_exists_l kp r.length
   obtain_dep ⟨f,map⟩ := rs_cons_map_l z space empty (num_mem_l z.1 space.1 hn)
     (ht.function_l I kp hn (fun i => (r.get i).property))
   refine ⟨o,t,f,map,fun x hx q b hq pack => (map.read x b).mpr ⟨hx,q,?_,pack⟩⟩
@@ -220,11 +220,11 @@ theoremₛ bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P T
   let xq := ⟨x,hx⟩ :: r
   let v (i : Fin (r.length + 1)) : L.Domain := ⟨(xq.get i).val,reals _ (xq.get i).property⟩
   have vB i : L.mem (v i) ⟨B,bX⟩ := (xq.get i).property
-  obtain_dep ⟨d,hd⟩ := num_exists_l (ZF.modelsKP zX) (r.length+1)
-  obtain_dep ⟨q,hq⟩ := wt_seq_exists_l U (ZF.modelsKP zX) v
+  obtainₛ d from num_exists_l (ZF.modelsKP zX) (r.length+1)
+  obtainₛ q from wt_seq_exists_l U (ZF.modelsKP zX) v
   have fq := hq.function_l U (ZF.modelsKP zX) hd vB
   obtain_dep ⟨b,hb,pack,code⟩ := rs_pack_exists_l zX space (num_mem_l zX.1 space.1 hd) fq
-  obtain_dep ⟨p,hp⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => b.val)
+  obtainₛ p from wt_seq_exists_l I kp (fun _ : Fin 1 => b.val)
   have fp := hp.function_l I kp h₁ (fun _ => hb)
   have oneω := num_mem_l z.1 hw h₁
   obtain_dep ⟨j,hj,task,_⟩ := family.index_l z ((family.codes a).mpr ⟨l,F,k,ha⟩)

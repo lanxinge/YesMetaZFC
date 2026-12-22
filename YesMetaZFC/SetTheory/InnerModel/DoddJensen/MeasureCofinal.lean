@@ -25,8 +25,8 @@ theoremₛ Ra_fin_map_d.trace_image_l {C W} (cw : Rd_entry_d C W j) :
     ∃ P Q, Ra_cut_d U C P ∧ Rd_entry_d P Q j ∧ Ra_cut_d V W Q := by
   obtain_dep ⟨a,oa,lev⟩ := st.level
   obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k U C
-  have px := (ja_value_closed_l K oa lev).2 C (map.inject.1.input_mem_of_pairMember cw) P cut
-  obtain_dep ⟨Q,_,pq⟩ := map.inject.1.2.2 P px
+  have px := (ja_value_closed_l K oa lev).2 C (by chaseₛ [map.inject.1]) P cut
+  chaseₛ [map.inject] at P as ⟨Q,_,pq⟩
   exact ⟨P,Q,cut,pq,map.cut cw pq cut⟩
 
 include de co
@@ -48,15 +48,15 @@ private theoremₛ Dj_stage_d.local_image_l {x y} (hx : M.mem x Y) (hy : M.mem y
   obtain_dep ⟨P,P',cut,pp,cut'⟩ := map.trace_image_l Z st bw
   obtain_dep ⟨E,step⟩ := rd_step_exists_l k B
   obtain_dep ⟨L,last⟩ := rd_step_exists_l k E
-  have ex := rd_step_closed_l k cl bx tb step
-  have ll := rd_step_closed_l k cl ex (rd_step_transitive_l Z.1 tb step) last
+  haveₛ ex := rd_step_closed_l via [k]
+  haveₛ ll := rd_step_closed_l via [k, rd_step_transitive_l Z.1 tb step]
   obtain_dep ⟨L',_,move⟩ := f.inject.1.2.2 L ll
   obtain_dep ⟨Q,Q',cq,qq,cq'⟩ := map.trace_image_l Z st move
   obtain_dep ⟨H,hh,fib⟩ := rt_fibers_l k cl bx tb
   obtain_dep ⟨H',_,shift⟩ := f.inject.1.2.2 H hh
   obtain_dep ⟨R,R',cr,rr,cr'⟩ := map.trace_image_l Z st shift
-  have ultra := dj_local_ultra_l Z tx bx ll st.ultra step last cut cq
-  have norm := dj_local_normal_l k tx tb bx db hh st.ultra st.normal fib cut cr
+  haveₛ ultra := dj_local_ultra_l via [st.ultra]
+  haveₛ norm := dj_local_normal_l via [k, st.ultra, st.normal]
   refine ⟨W,P',Q',R',tw,inW x (by simp),inW y (by simp),cut',
     fun _ h => (cq'.1 _ h).2,fun _ h => (cr'.1 _ h).2,?_,?_⟩
   · transferₛ from ultra via f.delta using [de,bw,pp,qq,dj_local_ultra_delta_l]
@@ -68,16 +68,16 @@ private theoremₛ Dj_stage_d.tail_image_l :
   obtain_dep ⟨a,oa,lx⟩ := st.level
   obtain_dep ⟨B,bx,tb,db⟩ := ja_transitive_enclosure_l Z lx st.index
   obtain_dep ⟨L,ll,pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa lx).1 bx tb db
-  obtain_dep ⟨L',_,move⟩ := f.inject.1.2.2 L ll
+  chaseₛ [f.inject] at L as ⟨L',_,move⟩
   obtain_dep ⟨P,Q,cut,pq,cut'⟩ := map.trace_image_l Z st move
-  have src := dj_local_tails_l (ja_value_trans_l K lx) ll st.ultra cut st.tails pool
+  haveₛ src := dj_local_tails_l via [ja_value_trans_l K lx, st.ultra, st.tails]
   have dst : Dj_local_tails_d e Q := by
     have delta {n} (a b : Term n) : (dj_local_tails_m a b).IsDelta0 :=
       .forallMem _ (.existsMem _ (.forallMem _ (.mem ..)))
     transferₛ from src via f.delta using [de,pq,delta]
   intro x xe
   obtain_dep ⟨A,aq,tail⟩ := dst x xe
-  exact ⟨A,(cut'.1 A aq).2,tail⟩
+  balance [cut'.1]
 
 theoremₛ Dj_stage_d.cofinal_l (vy : M.MemberSubset V Y) (ly : Ra_level_d V Y) : Dj_stage_d e Y V := by
   have oe : M.IsOrdinal e := by transferₛ from st.ordinal via f.delta using [de] reading KP.ord0_sat_l
@@ -110,6 +110,6 @@ theoremₛ Dj_stage_d.cofinal_l (vy : M.MemberSubset V Y) (ly : Ra_level_d V Y) 
     obtain_dep ⟨W,_,_,_,tw,aw,gw,cut,_,sub,_,rule⟩ := pair (vy _ av) gy
     have localFn := fn.retarget_l (C := W) fun _ _ h => (rd_entry_transitive_l tw gw h).2
     obtain_dep ⟨y,ye,E,er,all⟩ := rule A (cut.2 A aw av) g gw localFn fun i hi v _ iv => reg i v hi iv
-    exact ⟨y,E,ye,sub _ er,all⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

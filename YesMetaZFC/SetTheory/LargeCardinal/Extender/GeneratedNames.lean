@@ -37,7 +37,7 @@ omit crit in
 theoremₛ Eg_name_d.value_l (image : Rd_entry_d d d' j) (vx : M.MemberSubset V X) (cd : M.MemberSubset χ d')
     (cc : Rd_entry_d C c' j) (name : Eg_name_d ω V d χ C n q f) :
     ∃ y, M.mem y c' ∧ Ee_value_d j q f y ∧ ∀ z, Ee_value_d j q f z → y = z := by
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb image name.1
+  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via [name.1]
   obtain_dep ⟨g,_,fg⟩ := emb.inject.1.2.2 f (vx f name.2.2.1)
   have fn := name.2.2.2.at_l Z.1 sp
   have to' : Fn0_d D' c' g := by
@@ -46,19 +46,19 @@ theoremₛ Eg_name_d.value_l (image : Rd_entry_d d d' j) (vx : M.MemberSubset V 
   refine ⟨y,yc,⟨g,fg,qy⟩,?_⟩
   rintro z ⟨h,fh,qz⟩
   obtain rfl := emb.inject.1.1.2 f g h fg fh
-  exact (fn0_function_l k to').1.2 q y z qy qz
+  chaseₛ
 
 include ty span cd ol bound in
 theoremₛ Eg_hull_d.names_iff_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A b V)
-    (agree : Ra_agree_d d V X) (cv : M.mem C V) (cc : Rd_entry_d C c' j) (y : M.Domain) :
+    (agree : Ra_agree_d d V X) (cv : M.mem C V) (cc) (y : M.Domain) :
     M.mem y c' ↔ Eg_named_d ω V j d χ C y := by
   constructor
   · intro yc
-    have rep := (span.read y).mp (ty _ (emb.inject.1.output_mem_of_pairMember cc) _ yc)
+    have rep := (span.read y).mp (ty _ (by chaseₛ [emb.inject.1]) _ yc)
     balance via [rep.low_function_l Z hw src emb crit ty cd ol bound ob lv agree cv cc yc]
   · rintro ⟨n,q,f,name,val⟩
     obtain_dep ⟨z,zc,_,uniq⟩ := name.value_l Z hw src emb crit.image agree.sub cd cc
-    exact uniq y val ▸ zc
+    balance [uniq]
 
 omit src in
 include ty in
@@ -74,7 +74,7 @@ theoremₛ Wd_crit_d.critical_level_l (co : Ra_cofinal_d Y j)
   obtain_dep ⟨E,_,de⟩ := emb.inject.1.2.2 D dx
   have he := emb.height_l k crit.image de ht
   obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A X
-  have lx' := ja_value_trace_l K oa lx cut
+  haveₛ lx' := ja_value_trace_l via [K]
   have oa' := oa.mem aa
   have ld' := ja_value_congr_l K oa' ld (B := P) (fun x h =>
     ⟨fun p => cut.2 x (tx D dx x h) p,fun p => (cut.1 x p).2⟩)
@@ -99,16 +99,16 @@ theoremₛ Wd_crit_d.critical_level_l (co : Ra_cofinal_d Y j)
   have full : Ra_fin_map_d k X A Y B j := by
     refine ⟨fin.inject,fin.member,fin.transitive,?_,fin.rud⟩
     intro u v w z uw vz q
-    have ux := emb.inject.1.input_mem_of_pairMember uw
+    chaseₛ as ux : M.mem u X
     apply fin.cut uw vz
     exact ⟨fun i iv => ⟨(q.1 i iv).1,cut.2 i (tx u ux i (q.1 i iv).1) (q.1 i iv).2⟩,
       fun i iu ip => q.2 i iu (cut.1 i ip).2⟩
-  exact ⟨aa,D,E,B,ld,ht,de,he,by',lev,full,le⟩
+  balance via []
 
 omit src in
 include ty span cd ol bound in
 /-- 共用同一份 J_b 和同一支撑界。低名字恰好穷尽 J_{j(d)}，d 值名字恰好穷尽 j(d)。 -/
-theoremₛ Eg_hull_d.low_names_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value_d A α X)
+theoremₛ Eg_hull_d.low_names_l (oa lx)
     (acc : Ra_acceptable_d k A α) (db : M.mem d b) (card : Ra_card_d b X)
     (small : Ra_local_size_d d b X) :
     ∃ V D B E, InnerModel.Ja_value_d A b V ∧ Ra_agree_d d V X ∧
@@ -118,11 +118,11 @@ theoremₛ Eg_hull_d.low_names_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value
       (∀ y, M.mem y E ↔ Eg_named_d ω V j d χ D y) ∧
       (∀ y, M.mem y d' ↔ Eg_named_d ω V j d χ d y) := by
   obtain_dep ⟨_,lim,V,lv,ht,low,cut⟩ :=
-    card.successor_level_l Z hw (crit.limit_l Z emb) oa lx db small acc
-  have agree := cut.agree_l Z hw lim lv ht db low
-  have base := ja_generated_source_l Z hw oa lx crit.source
+    (fillₛ card.successor_level_l via [crit.limit_l Z emb])
+  haveₛ agree := cut.agree_l via []
+  haveₛ base := ja_generated_source_l via [crit.source]
   have co := span.cofinal_l Z hw base emb crit.image
-  obtain_dep ⟨_,D,E,B,ld,hd,de,he,by',lev,fin,le⟩ := crit.critical_level_l Z hw emb ty co oa lx
+  obtain_dep ⟨_,D,E,B,ld,hd,de,he,by',lev,fin,le⟩ := fillₛ crit.critical_level_l via []
   have dv := ja_value_mem_l K db ld lv
   exact ⟨V,D,B,E,lv,agree,ld,hd,dv,de,he,by',lev,fin,le,
     span.names_iff_l Z hw base emb crit ty cd ol bound lim.1 lv agree dv de,

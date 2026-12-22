@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l k
 variable (t : Ra_measured_m k ω d U W Y P) (nw : M.mem n ω) {r : Nat}
 include t
 
-theoremₛ run_l {u : M.Domain → M.Domain} (cu : Ra_calc_d W P n u) (pw : M.mem p W) :
+theoremₛ run_l {u} (cu : Ra_calc_d W P n u) (pw : M.mem p W) :
     ∃ f : M.Domain → M.Domain, Ra_calc_d W P n f ∧ ∀ i, M.mem i W → Ra_tm_d k W t.G p (u i) (f i) := by
   have h : M.mem n ω := by
     obtain_dep ⟨_,nf,_⟩ := cu
@@ -46,8 +46,8 @@ theoremₛ pack_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W
     have uw := cu.into_l Z t iw
     exact Fin.cases (left uw (pair i)) fun j => (rows j).2 (right uw (pair i)) (values i iw j)
 
-theoremₛ truth_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W P n (f j))
-    {φ : Formula 1 r} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ truth_l (f cf)
+    {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     Ra_dec_d W P n (fun i => Formula.satisfies (⟨fun j => f j i,fun _ => i⟩ : Env M r) φ) := by
   obtain_dep ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
   obtain_dep ⟨p,pw,truth⟩ := t.base.truth_l Z t.omega t.old t.layer
@@ -55,8 +55,8 @@ theoremₛ truth_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d 
   exact (cu.query_l Z t (t.eval_l Z nw) pw).congr_l fun i iw =>
     truth _ (cu.into_l Z t iw) ⟨fun j => f j i,fun _ => i⟩ (vals i iw)
 
-theoremₛ pick_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W P n (f j))
-    {φ : Formula 1 (r+1)} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ pick_l (f cf)
+    {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     let ρ (i : M.Domain) : Env M r := ⟨fun j => f j i,fun _ => i⟩
     Ra_dec_d W P n (fun i => ∃ y, M.mem y W ∧ Formula.satisfies ((ρ i).push y) φ) ∧
       ∃ g : M.Domain → M.Domain, Ra_calc_d W P n g ∧ ∀ i, M.mem i W →

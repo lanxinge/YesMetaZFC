@@ -38,7 +38,7 @@ theoremₛ Lr_approach_d.prior_l (ji : M.mem j i) (jy : Rd_entry_d j Y R) :
     fun x hx => (part x).mpr ⟨j,ji,Y,jy,hx⟩⟩
 
 omit li in
-theoremₛ Lr_approach_d.earlier_l (ji : M.mem j i) (earlier : Lr_prefix_d R j P) :
+theoremₛ Lr_approach_d.earlier_l (ji) (earlier : Lr_prefix_d R j P) :
     M.mem P H ∧ M.MemberSubset P H ∧
     (∃ S, M.mem S H ∧ M.IsRestrictionOf I S R j) ∧
     ∃ a, M.mem a H ∧ M.MemberSubset a H ∧ Lr_above_d k μ j P a := by
@@ -52,7 +52,7 @@ omit li in
 theoremₛ Lr_approach_d.indices_l : M.MemberSubset i H := by
   intro j ji
   obtain_dep ⟨P,earlier⟩ := h.prefix_l Z (h.seq.1.transitive i im _ ji)
-  obtain_dep ⟨_,_,_,a,_,low,above⟩ := h.earlier_l Z im part ji earlier
+  obtain_dep ⟨_,_,_,a,_,low,above⟩ := fillₛ h.earlier_l via []
   exact low j above.2.1
 
 theoremₛ Lr_approach_d.trace_transitive_l (xw : M.mem x H) (xm : M.mem x μ) :
@@ -60,7 +60,7 @@ theoremₛ Lr_approach_d.trace_transitive_l (xw : M.mem x H) (xm : M.mem x μ) :
   obtain_dep ⟨r,ri,Y,ry,xy⟩ := (part x).mp xw
   obtain_dep ⟨j,ji,rj⟩ := li.2.2 r ri
   obtain_dep ⟨P,earlier⟩ := h.prefix_l Z (h.seq.1.transitive i im _ ji)
-  obtain_dep ⟨_,_,_,a,_,low,above⟩ := h.earlier_l Z im part ji earlier
+  obtain_dep ⟨_,_,_,a,_,low,above⟩ := fillₛ h.earlier_l via []
   have xa := above.2.2.2.1 x ((earlier x).mpr ⟨r,rj,Y,ry,xy⟩) xm
   exact fun _ t => low _ ((h.seq.1.mem above.1).transitive _ xa _ t)
 
@@ -79,23 +79,23 @@ theoremₛ Lr_approach_d.closed_l (hw : M.IsOmega ω) :
       exact ⟨B,(ran B).mpr ⟨r,rb⟩,xb⟩
     · rintro ⟨B,bl,xb⟩
       obtain_dep ⟨r,rb⟩ := (ran B).mp bl
-      exact ⟨r,B,rb,xb⟩
+      balance via []
   refine ⟨fun x l => (part x).mpr ⟨j,ji,Y,jy,ay _ l⟩,ZF.fc_chain_closed_l I Z hw li.1 li.2.1 seq ran un ?_ ?_⟩
-  · exact fun r s B D rs rb sd => (h.nested_l Z rs ((res.2 r B).mp rb).2 ((res.2 s D).mp sd).2).2
+  · balance [h.nested_l, res.2]
   · intro r B rb
     obtain_dep ⟨_,_,_,_,_,cl,_⟩ := h.step ((res.2 r B).mp rb).2
     exact cl
 
 
 omit h im part li in
-theoremₛ Lr_approach_d.internal_l (hw : M.IsOmega ω) (h : Lr_approach_d k ω μ W A T K R)
+theoremₛ Lr_approach_d.internal_l (hw) (h : Lr_approach_d k ω μ W A T K R)
     (im : M.mem i μ) (part : Lr_prefix_d R i H) (li : M.IsLimitOrdinal i)
     (unc : ¬ M.IsCofinality I ω i) : Fc_internal_d I ω H := by
   obtainₛ S,res := ⟪R ↾ i⟫ using I
   refine fc_internal_limit_l I Z hw li unc (h.seq.restriction im res) (part.seen_l k res) ?_ ?_
-  · exact fun r s B D rs rb sd => (h.nested_l Z rs ((res.2 r B).mp rb).2 ((res.2 s D).mp sd).2).2
+  · balance [h.nested_l, res.2]
   · intro j Y jy
     obtain ⟨ji,jr⟩ := (res.2 j Y).mp jy
-    exact (h.prior_l Z im part li ji jr).1
+    balance [h.prior_l]
 
 end YesMetaZFC.SetTheory

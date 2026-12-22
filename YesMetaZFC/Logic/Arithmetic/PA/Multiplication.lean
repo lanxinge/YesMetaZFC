@@ -14,7 +14,7 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
 theoremₛ zero_mul_m (t : Term signature_m [] Δ .num) :
-    Derives T Γ (.equal (mul_m zero_m t) zero_m) := by
+    Γ ⊢ₘ[T] (.equal (mul_m zero_m t) zero_m) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
     .equal (mul_m zero_m (.fvar .here)) zero_m
@@ -27,16 +27,16 @@ theoremₛ zero_mul_m (t : Term signature_m [] Δ .num) :
         (Derives.assumption List.mem_cons_self))
 
 theoremₛ mul_one_m (t) :
-    Derives T Γ (.equal (mul_m t (succ_m zero_m)) t) := by
+    Γ ⊢ₘ[T] (.equal (mul_m t (succ_m zero_m)) t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   exact Derives.eq_trans (Q.mul_succ_m hQ t zero_m)
     (Derives.eq_trans (add_left_congr_m t (Q.mul_zero_m hQ t)) (zero_add_m hO t))
 
 theoremₛ one_mul_m (t) :
-    Derives T Γ (.equal (mul_m (succ_m zero_m) t) t) := by
+    Γ ⊢ₘ[T] (.equal (mul_m (succ_m zero_m) t) t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .equal (mul_m (succ_m zero_m) (.fvar .here)) (.fvar .here)
+    .equal (mul_m (succ_m zero_m) vₘ[.here]) vₘ[.here]
   change Derives T Γ (φ.instantiateFreeTop t)
   apply Fragment.term_m hO (φ := φ) rfl
   · balance [Q.mul_zero_m]
@@ -45,12 +45,12 @@ theoremₛ one_mul_m (t) :
       Derives.assumption, List.mem_cons_self]
 
 theoremₛ succ_mul_m (s t : Term signature_m [] Δ .num) :
-    Derives T Γ (.equal (mul_m (succ_m s) t) (add_m (mul_m s t) t)) := by
+    Γ ⊢ₘ[T] (.equal (mul_m (succ_m s) t) (add_m (mul_m s t) t)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .equal (mul_m (succ_m u) (.fvar .here)) (add_m (mul_m u (.fvar .here)) (.fvar .here))
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .equal (mul_m (succ_m u) vₘ[.here]) (add_m (mul_m u vₘ[.here]) vₘ[.here])
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, u, Formula.instantiateFreeTop_equal, mul_m, add_m, succ_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -64,12 +64,12 @@ theoremₛ succ_mul_m (s t : Term signature_m [] Δ .num) :
       (φ.substituteMapped VariableSubstitution.boundId next_m)
     simp only [φ, u, Formula.substituteMapped, mul_m, add_m, succ_m,
       Term.substituteMapped, Arguments.substituteMapped, next_weaken_m]
-    apply Derives.eq_trans (Q.mul_succ_m hQ (succ_m u) (.fvar .here))
+    apply Derives.eq_trans (Q.mul_succ_m hQ (succ_m u) vₘ[.here])
     apply Derives.eq_trans (add_left_congr_m (succ_m u)
       (Derives.assumption List.mem_cons_self))
     apply Derives.eq_trans (Q.add_succ_m hQ _ u)
     apply Derives.eq_trans (succ_congr_m
-      (add_right_comm_m hO (mul_m u (.fvar .here)) (.fvar .here) u))
+      (add_right_comm_m hO (mul_m u vₘ[.here]) vₘ[.here] u))
     balance [Derives.eq_symm, Derives.eq_trans, Q.add_succ_m, succ_congr_m, add_left_congr_m,
       Q.mul_succ_m]
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ t
@@ -79,12 +79,12 @@ theoremₛ succ_mul_m (s t : Term signature_m [] Δ .num) :
   exact h
 
 theoremₛ mul_comm_m (s t) :
-    Derives T Γ (.equal (mul_m s t) (mul_m t s)) := by
+    Γ ⊢ₘ[T] (.equal (mul_m s t) (mul_m t s)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .equal (mul_m u (.fvar .here)) (mul_m (.fvar .here) u)
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .equal (mul_m u vₘ[.here]) (mul_m vₘ[.here] u)
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, u, Formula.instantiateFreeTop_equal, mul_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -96,9 +96,9 @@ theoremₛ mul_comm_m (s t) :
       (φ.substituteMapped VariableSubstitution.boundId next_m)
     simp only [φ, u, Formula.substituteMapped, mul_m,
       Term.substituteMapped, Arguments.substituteMapped, next_weaken_m]
-    exact Derives.eq_trans (Q.mul_succ_m hQ u (.fvar .here))
+    exact Derives.eq_trans (Q.mul_succ_m hQ u vₘ[.here])
       (Derives.eq_trans (add_left_congr_m u (Derives.assumption List.mem_cons_self))
-        (Derives.eq_symm (succ_mul_m hO (.fvar .here) u)))
+        (Derives.eq_symm (succ_mul_m hO vₘ[.here] u)))
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ t
   simp only [φ, u, Formula.instantiateFreeTop_equal, mul_m,
     Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
@@ -106,14 +106,14 @@ theoremₛ mul_comm_m (s t) :
   exact h
 
 theoremₛ mul_add_m (s t u : Term signature_m [] Δ .num) :
-    Derives T Γ (.equal (mul_m s (add_m t u)) (add_m (mul_m s t) (mul_m s u))) := by
+    Γ ⊢ₘ[T] (.equal (mul_m s (add_m t u)) (add_m (mul_m s t) (mul_m s u))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
   let t₁ := t.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .equal (mul_m s₁ (add_m t₁ (.fvar .here)))
-      (add_m (mul_m s₁ t₁) (mul_m s₁ (.fvar .here)))
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .equal (mul_m s₁ (add_m t₁ vₘ[.here]))
+      (add_m (mul_m s₁ t₁) (mul_m s₁ vₘ[.here]))
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, s₁, t₁, Formula.instantiateFreeTop_equal, mul_m, add_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -127,10 +127,10 @@ theoremₛ mul_add_m (s t u : Term signature_m [] Δ .num) :
       (φ.substituteMapped VariableSubstitution.boundId next_m)
     simp only [φ, s₁, t₁, Formula.substituteMapped, mul_m, add_m,
       Term.substituteMapped, Arguments.substituteMapped, next_weaken_m]
-    apply Derives.eq_trans (mul_right_congr_m s₁ (Q.add_succ_m hQ t₁ (.fvar .here)))
+    apply Derives.eq_trans (mul_right_congr_m s₁ (Q.add_succ_m hQ t₁ vₘ[.here]))
     apply Derives.eq_trans (Q.mul_succ_m hQ s₁ _)
     apply Derives.eq_trans (add_left_congr_m s₁ (Derives.assumption List.mem_cons_self))
-    apply Derives.eq_trans (add_assoc_m hO (mul_m s₁ t₁) (mul_m s₁ (.fvar .here)) s₁)
+    apply Derives.eq_trans (add_assoc_m hO (mul_m s₁ t₁) (mul_m s₁ vₘ[.here]) s₁)
     balance [Derives.eq_symm, add_right_congr_m, Q.mul_succ_m]
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ u
   simp only [φ, s₁, t₁, Formula.instantiateFreeTop_equal, mul_m, add_m,
@@ -140,20 +140,20 @@ theoremₛ mul_add_m (s t u : Term signature_m [] Δ .num) :
 
 /-- 乘法对左侧和的分配由交换律与已证分配律组合，不重复归纳。 -/
 theoremₛ add_mul_m (s t u) :
-    Derives T Γ (.equal (mul_m (add_m s t) u) (add_m (mul_m s u) (mul_m t u))) := by
+    Γ ⊢ₘ[T] (.equal (mul_m (add_m s t) u) (add_m (mul_m s u) (mul_m t u))) := by
   apply Derives.eq_trans (mul_comm_m hO (add_m s t) u)
   apply Derives.eq_trans (mul_add_m hO u s t)
   apply Derives.eq_trans (add_left_congr_m (mul_m u t) (mul_comm_m hO u s))
   balance [add_right_congr_m, mul_comm_m]
 
 theoremₛ mul_assoc_m (s t u) :
-    Derives T Γ (.equal (mul_m (mul_m s t) u) (mul_m s (mul_m t u))) := by
+    Γ ⊢ₘ[T] (.equal (mul_m (mul_m s t) u) (mul_m s (mul_m t u))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
   let t₁ := t.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .equal (mul_m (mul_m s₁ t₁) (.fvar .here)) (mul_m s₁ (mul_m t₁ (.fvar .here)))
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .equal (mul_m (mul_m s₁ t₁) vₘ[.here]) (mul_m s₁ (mul_m t₁ vₘ[.here]))
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, s₁, t₁, Formula.instantiateFreeTop_equal, mul_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -167,11 +167,11 @@ theoremₛ mul_assoc_m (s t u) :
       (φ.substituteMapped VariableSubstitution.boundId next_m)
     simp only [φ, s₁, t₁, Formula.substituteMapped, mul_m,
       Term.substituteMapped, Arguments.substituteMapped, next_weaken_m]
-    apply Derives.eq_trans (Q.mul_succ_m hQ (mul_m s₁ t₁) (.fvar .here))
+    apply Derives.eq_trans (Q.mul_succ_m hQ (mul_m s₁ t₁) vₘ[.here])
     apply Derives.eq_trans (add_left_congr_m (mul_m s₁ t₁) (Derives.assumption List.mem_cons_self))
     exact Derives.eq_symm (Derives.eq_trans
-      (mul_right_congr_m s₁ (Q.mul_succ_m hQ t₁ (.fvar .here)))
-      (mul_add_m hO s₁ (mul_m t₁ (.fvar .here)) t₁))
+      (mul_right_congr_m s₁ (Q.mul_succ_m hQ t₁ vₘ[.here]))
+      (mul_add_m hO s₁ (mul_m t₁ vₘ[.here]) t₁))
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ u
   simp only [φ, s₁, t₁, Formula.instantiateFreeTop_equal, mul_m,
     Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,

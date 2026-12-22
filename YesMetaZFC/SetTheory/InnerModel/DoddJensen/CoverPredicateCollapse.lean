@@ -41,7 +41,7 @@ theoremₛ Dj_lift_d.predicate_collapse_l {S P} (be : M.mem b η) (sub : M.Membe
   obtain_dep ⟨p,pp,pa,hp⟩ := pull pl
   obtain_dep ⟨_,fa,β,H,bb,th,tr,small⟩ := g.collapse_l Z hw rfl ct be sub sa pa iso
   obtain_dep ⟨h,fh⟩ := m.value_l (g.subLevel f fa)
-  have out := g.iso_image_l Z hw ss pp th fh iso
+  haveₛ out := g.iso_image_l via [Z]
   have code : Wc_map_d s p H h := ⟨tr,out.function,out.onto,
     fun u _ x _ ux y _ => (out.graph_l.2 u x ux).2.2 y⟩
   have model := (ja_class_l Z R).inner_l
@@ -60,17 +60,17 @@ theoremₛ Dj_lift_d.predicate_collapse_l {S P} (be : M.mem b η) (sub : M.Membe
     (ZF.hmem_of_subset_l J W lt ty (fun _ h => h) (μ := u) bt (dj_small_core_l Z hw (a := y) (d := u) small)))
 
 theoremₛ Dj_lift_d.gap_small_l (gap : Ra_first_gap_d R η L a X Y)
-    (be : M.mem b η) (tr : M.TransitiveSet T) (tx : M.mem T X)
+    (be) (tr : M.TransitiveSet T) (tx : M.mem T X)
     (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I f T b) : M.mem T L := by
   obtain_dep ⟨_,_,_,sub,sl,pl,iso⟩ := gap.code_l Z be tr tx fx inj
-  exact g.predicate_collapse_l C hw ct wt it cr rel ln lev be sub sl pl iso
+  balance [g.predicate_collapse_l]
 
 variable (ll : Ja_value_d R η L)
 include ll
 
 theoremₛ Dj_lift_d.predicate_height_l : Ra_height_d η L := by
   obtain_dep ⟨_,_,_,_,lim,_⟩ := g.slice
-  have ht := cr.predicate_height_l C hw wt ct it lev rel
+  haveₛ ht := cr.predicate_height_l via []
   have out : ¬ M.mem η L := fun el => KP.mem_irrefl_d k t.val
     ((ht t.val).mpr ⟨(g.toLr_map_d.mem_l Z hw g.image ln).mp el,lim.1⟩)
   intro x
@@ -82,16 +82,15 @@ theoremₛ Dj_lift_d.predicate_height_l : Ra_height_d η L := by
   · exact (out (ja_value_trans_l K ll x xl η gt)).elim
 
 /-- 若前驱层已压缩 η，读回其序数关系会使 η 成为自身高度层的成员。 -/
-theoremₛ Dj_lift_d.gap_cardinal_l (gap : Ra_first_gap_d R η L a X Y) :
+theoremₛ Dj_lift_d.gap_cardinal_l (gap) :
     Dj_no_collapse_d k η X := by
   obtain_dep ⟨_,_,_,_,lim,_⟩ := g.slice
   rcases KP.ordinal_trichotomy_l k g.height gap.ordinal with eq | lt | gt
   · have same := ja_value_unique_l K (eq ▸ ll) gap.level
     exact same ▸ g.no_collapse_l Z hw rfl ct ln (cr.jensen_l Z hw lim.1 lev)
   · intro u ue f fx inj
-    have el := g.gap_small_l C hw ct wt it cr rel ln lev gap ue g.height.transitive
-      (ja_value_ordinals_l K gap.ordinal gap.level η lt) fx inj
-    have ht := g.predicate_height_l C hw ct wt it cr rel ln lev ll
+    haveₛ el := g.gap_small_l via [g.height.transitive, ja_value_ordinals_l K gap.ordinal gap.level η lt]
+    haveₛ ht := g.predicate_height_l via []
     exact KP.mem_irrefl_d k η ((ht η).mpr ⟨el,g.height⟩)
   · exact (KP.mem_irrefl_d k a (gap.above a gt)).elim
 

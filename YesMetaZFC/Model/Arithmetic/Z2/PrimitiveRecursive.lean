@@ -19,8 +19,8 @@ theoremₛ graph_m (c : code_m) : ∃ X : set_l ℳ, ∀ x y p : num_l ℳ,
       (mem_l p X ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y) := by
   let φ : OpenFormula Logic.Arithmetic.signature_m [.num] :=
     .existsE .num (.existsE .num (.conj
-      (Logic.Arithmetic.Pairing.graph_m (.bvar (.there .here)) (.bvar .here) (.fvar .here))
-      (Logic.Arithmetic.PrimitiveRecursive.graph_m c (.bvar (.there .here)) (.bvar .here))))
+      (Logic.Arithmetic.Pairing.graph_m bₘ[.there .here] bₘ[.here] vₘ[.here])
+      (Logic.Arithmetic.PrimitiveRecursive.graph_m c bₘ[.there .here] bₘ[.here])))
   obtain ⟨X, hX⟩ := comprehension_m hZ₂ (Logic.Arithmetic.PA.Translation.formula_m φ) Env.empty
   have hφ (p : num_l ℳ) : (Logic.Arithmetic.PA.Translation.formula_m φ).satisfies (Env.empty.pushFree p) ↔
       ∃ x y, Arithmetic.Pairing.graph_l (ℳ := reduct_m ℳ) x y p ∧

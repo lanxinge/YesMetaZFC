@@ -53,7 +53,7 @@ private theoremₛ co_hc_check_l {ω Ω HC} (hw : M.IsOmega ω)
     (fun a ha => by
       obtain ⟨i,rfl⟩ := (fread a).mp ha
       exact hv i) wΩ (ZF.finite_countable_l I Z hw fin)
-  obtain_dep ⟨A,μ,tc,mΩ,⟨f,inj⟩⟩ := (hc F).mp FH
+  obtain_dep ⟨A,μ,tc,mΩ,f,inj⟩ := (hc F).mp FH
   let x : Fin (n + m) → M.Domain := Fin.addCases v w
   obtain_dep ⟨E,_,eread⟩ := ZF.finite_params_l I Z hw x
   obtainₛ D, add := ⟪E ∪ {A}⟫
@@ -89,7 +89,7 @@ theoremₛ co_short_archive_hc_l {ω Ω z c X R κ J HC P L C}
       Co_short_check_d kp (fun j => [ω,L,C,α,T,Q,G,z,κ,J,H,i,b,B,S,f,c].get j) a ∧
       (∀ j : Fin 10, M.mem ([α,T,Q,G,H,i,b,B,S,f].get j) HC) ∧ ∀ j, M.mem (a j) HC := by
   obtain_dep ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,last,diag,lin,root,steps,limits,ib,mdl,desc,small⟩ :=
-    co_hc_short_bad_l CM hw hΩ hc zero src tr count κX JX kx th un bad
+    (fillₛ co_hc_short_bad_l via [])
   obtainₛ d, id := ⟪idₛ(ω)⟫ using I
   have ow := hw.isOrdinal kp
   have wΩ := (hΩ.2 ω ow).mpr ⟨d,id.1⟩
@@ -109,7 +109,7 @@ theoremₛ co_short_archive_hc_l {ω Ω z c X R κ J HC P L C}
       (Fin.cases (small 1) (Fin.cases (small 2) (Fin.cases (small 3) ?_))))))
     refine Fin.cases zH (Fin.cases kH (Fin.cases jH (Fin.cases (small 4)
       (Fin.cases (small 5) (Fin.cases (small 6) (Fin.cases (small 7) ?_))))))
-    exact Fin.cases (small 8) (Fin.cases (small 9) (Fin.cases cH (fun j => j.elim0)))
+    rowₛ [small 8, small 9]
   let p : Fin 17 → Term 23 := fun j => .bound (Fin.castAdd 6 j)
   let q : Fin 6 → Term 23 := fun j => .bound (Fin.natAdd 17 j)
   have sat (t : Fin 6 → M.Domain) :
@@ -155,7 +155,7 @@ theoremₛ co_iter_syntax_hc_l {ω Ω HC P L C} (hw : M.IsOmega ω)
   have nΩ := reg.isCardinal.1.transitive ω wΩ n pg.1
   have nh := ZF.h_ordinal_l I Z reg.isLimitOrdinal hc nΩ
   have rh := ZF.h_transitive_l I Z hc n nh r rn
-  have fh := ZFC.h_function_l CM hw reg wΩ hc nh ((sfm_letter_function_l kp hw pg prod ops).mono_target_l I
+  have fh := ZFC.h_function_l CM hw reg wΩ hc nh ((fillₛ sfm_letter_function_l via [pg]).mono_target_l I
     (ZF.h_transitive_l I Z hc L lH))
   balance [ZFC.h_kpair_l]
 
@@ -175,7 +175,7 @@ theoremₛ co_iterable_reflect_l {ω Ω z c X R κ U}
     (it : Co_iterable_d Z (e ω) (e Ω) (e z) (e c) (e κ) (e U)) :
     Co_iterable_d W ω Ω z c κ U := by
   intro α T Q G H bound diag lin root steps limits i b B S ib dst
-  obtain_dep ⟨diag',lin',steps',lim'⟩ := il_iteration_image_l W Z e ei ef hw hw' diag lin root src kx.1 steps limits
+  obtain_dep ⟨diag',lin',steps',lim'⟩ := fillₛ il_iteration_image_l via [Z, kx.1]
   have bound' t (tα : M.mem t (e α)) : t = e Ω ∨ M.mem t (e Ω) := by
     obtain ⟨j,jα,rfl⟩ := (ef α t).mp tα
     exact (bound j jα).imp (congrArg e) ((image_member_l e ei ef).mpr)
@@ -213,12 +213,12 @@ theoremₛ co_iterable_absolute_l {ω Ω z c X R κ U}
   obtain_dep ⟨C,code⟩ := scode_exists_l J W hw
   have move {A B D : N.Domain} (h : N.IsCartesianProduct J A B D) :=
     image_product_l (hEM := W.1) (hPM := KP.exists_pair kq) (hEN := Z.1) (hPN := KP.exists_pair kp) e ei ef h
-  have code' := Internal.image_scode_l e ei ef W Z hw hw' code
+  haveₛ code' := Internal.image_scode_l via [Z]
   obtainₛ F, id := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ.2 (e ω) (hw'.isOrdinal kp)).mpr ⟨F,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw' ⟨ZF.omega_cardinal_l I Z hw',F,id.1⟩ hΩ
   obtain_dep ⟨HC,hc⟩ := ZF.h_exists_l I Z reg.isCardinal
-  obtain_dep ⟨LH,CH⟩ := co_iter_syntax_hc_l CM hw' reg wΩ hc (move prod) (move letters) code'
+  obtain_dep ⟨LH,CH⟩ := fillₛ co_iter_syntax_hc_l via [move prod, move letters]
   obtain_dep ⟨α,T,Q,G,H,i,b,B,S,f,a,aΩ,check,small,smallA⟩ :=
     co_short_archive_hc_l CM hw' hΩ hc noelem src' (image_transitive_l e ef tr) cnt
       (mem.mpr κX) (mem.mpr UX) kx' th un (move prod) (move letters) code' LH CH bad
@@ -233,7 +233,7 @@ theoremₛ co_iterable_absolute_l {ω Ω z c X R κ U}
       (Fin.cases (read 1) (Fin.cases (read 2) (Fin.cases (read 3) ?_)))))) j
     refine Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases (read 4)
       (Fin.cases (read 5) (Fin.cases (read 6) (Fin.cases (read 7) ?_))))))
-    exact Fin.cases (read 8) (Fin.cases (read 9) (Fin.cases rfl (fun j => j.elim0)))
+    rowₛ [read 8, read 9]
   have inner : Co_short_check_d kq cols d :=
     (co_short_check_image_l W CM e ei ef cols d).mpr (by rw [eq,funext readA]; exact check)
   obtain_dep ⟨hist,_,root,entry,md,desc⟩ := inner
@@ -255,16 +255,16 @@ omit ei ef in
 /-- 同一第一不可数序数上的普通可迭代性在母背景与实际 L(ℝ) 中一致。
     根所需的分离运算和统一化只在外层验证一次。 -/
 theoremₛ co_iterable_lr_l {ω Ω} (wf hw)
-    (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) Ω ω) :
+    (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP Z)) Ω ω) :
     ∃ w k : (L).Domain, w.val = ω ∧ k.val = Ω ∧ (L).IsOmega w ∧ (L).IsHartogsNumber J₀ k w ∧
       ∀ {z c X R κ U : (L).Domain},
       (∀ a, ¬ (L).mem a z) → (src : Smdl_d J₀ c X R) → (L).TransitiveSet X →
       (L).CardinalLessOrEqual J₀ X w → (L).mem κ X → (L).mem U X →
       (smdl_structure_l J₀ (R := R) src.2.1).Models KP →
-      Sc_theory_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω X.val R.val →
-      Sc_uniform_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω X.val R.val κ.val →
-      (Co_iterable_d W₀ w k z c κ U ↔ Co_iterable_d (ZFC.models_zf_l CM) ω Ω z.val c.val κ.val U.val) := by
-  let ambient := ZFC.models_zf_l CM
+      Sc_theory_d (kp_pair_l (ZF.modelsKP Z)) ω X.val R.val →
+      Sc_uniform_d (kp_pair_l (ZF.modelsKP Z)) ω X.val R.val κ.val →
+      (Co_iterable_d W₀ w k z c κ U ↔ Co_iterable_d Z ω Ω z.val c.val κ.val U.val) := by
+  let ambient := Z
   obtain_dep ⟨w,k,ew,ek,ow,ok,hc⟩ := lr_hc_agreement_l ambient hw hΩ
   refine_pack ⟨w,k,ew,ek,ow,ok,?_⟩
   intro z c X R κ U zero src tr count κX UX hkp th un

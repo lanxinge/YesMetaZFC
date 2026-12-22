@@ -28,14 +28,14 @@ theoremₛ nm_stage_realize_l (hZFC : M.Models ZFC)
     (edge : ∀ t u, Rd_entry_d t u Q ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
     (quot : Nm_quotient_d Z A Q E q C T) : ∃ q j Y d K, Nm_stage_d Z ω i U G D q j Y d K := by
   obtain_dep ⟨A₀,Q₀,E₀,q₀,C₀,T₀,c₀,terms₀,edge₀,eqv₀,quot₀,model₀,finite⟩ :=
-    nm_prefix_realize_l Z hZFC hw hκ wκ oi le measure space funs source diag terms edge quot
+    (fillₛ nm_prefix_realize_l via [])
   obtain_dep ⟨Y,j,ty,bj,atom⟩ := nm_quotient_collapse_l hZFC hw hκ wκ oi measure space funs xt terms₀ edge₀ diag eqv₀ quot₀
-  obtain_dep ⟨x,hx⟩ := model₀.2.1
-  obtain_dep ⟨y,hy,_⟩ := bj.1.1.2.2 x hx
+  obtainₛ x from model₀.2.1
+  chaseₛ [bj] at x as ⟨y,hy,_⟩
   obtain_dep ⟨d,K,mem⟩ := smdl_membership_l I Z ⟨y,hy⟩
   have element := smap_of_iso_l I Z hw model₀ mem.1 bj (fun a b x y ax by₀ =>
     (atom a b x y ax by₀).trans ⟨fun h => (mem.2 x y).mpr
-      ⟨bj.1.1.output_mem_of_pairMember ax,bj.1.1.output_mem_of_pairMember by₀,h⟩,fun h => ((mem.2 x y).mp h).2.2⟩)
+      ⟨by chaseₛ,by chaseₛ,h⟩,fun h => ((mem.2 x y).mp h).2.2⟩)
   exact_pack ⟨q₀,j,Y,d,K,A₀,Q₀,E₀,C₀,T₀,c₀,terms₀,edge₀,eqv₀,quot₀,model₀,finite,ty,mem,bj,element⟩
 
 /-- 过渡把一个原项在早晚两个传递模型中的值对应起来。 -/
@@ -46,8 +46,8 @@ theoremₛ nm_stage_map_l {ω i ℓ U G D q j Y d K p l Z₀ b R}
       ∀ t x y, Nm_stage_value_d q j t x → Nm_stage_value_d p l t y → Rd_entry_d x y k := by
   obtain_dep ⟨A,Q,E,C,T,c,terms,edge,eqv,quot,model,fin,_,mem,bj,jj⟩ := old
   obtain_dep ⟨A',Q',E',C',T',c',terms',edge',eqv',quot',model',fin',_,mem',bl,jl⟩ := new
-  obtain_dep ⟨g,eg,read⟩ := nm_prefix_elementary_l Z hw le terms terms' edge edge' eqv eqv' quot quot' model model' fin fin'
-  obtainₛ j₀, bi, inv := ⟪invₛ(j)⟫ via bj
+  obtain_dep ⟨g,eg,read⟩ := fillₛ nm_prefix_elementary_l via []
+  obtainₛ j₀, bi, inv := ⟪invₛ(j)⟫
   have elem := smap_of_iso_l I Z hw mem.1 model bi (fun a b x y ax by₀ =>
     (jj.relation_l I Z hw model mem.1 ((inv a x).mp ax) ((inv b y).mp by₀)).symm)
   obtain_dep ⟨f,ef,cf⟩ := smap_comp_l I Z elem eg
@@ -69,10 +69,10 @@ theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
       ∀ y, (∃ b, Rd_entry_d b y k) ↔ ∃ t, Nm_stage_value_d q j t y ∧ Nm_supported_d A t := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨A₀,Q,E,C₀,T₀,c',terms,edge,eqv,quot,model,finite,_,_,bj,jj⟩ := stage
-  obtain_dep ⟨x,hx⟩ := source.1.2.1
+  obtainₛ x from source.1.2.1
   obtainₛ F, ff := ⟪P ⟶ X⟫ using I
-  obtainₛ f, fg, _ := ⟪P ↦ x⟫ using I via hx
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
+  obtainₛ f, fg, _ := ⟪P ↦ x⟫ using I
+  haveₛ ultra := nm_power_ultra_l via []
   obtain_dep ⟨c₀,p,C,T,localModel⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨f,(ff f).mpr fg⟩ R
   obtain_dep ⟨l,el,read,range⟩ := fillₛ nm_component_cone_l via []
@@ -82,11 +82,11 @@ theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
     constructor
     · intro by₀
       obtain_dep ⟨_,a,ba,ay⟩ := (ck b y).mp by₀
-      obtain_dep ⟨a',_,ta⟩ := quot.projection.function.2.1 t ((terms t).mpr tt)
+      chaseₛ [quot.projection.function] at t as ⟨a',_,ta⟩
       have ba' := (read b a').mpr ⟨f,t,fb,ta,ht,rep⟩
       exact ⟨a,el.1.1.1.2 b a' a ba' ba ▸ ta,ay⟩
     · rintro ⟨a,ta,ay⟩
-      exact (ck b y).mpr ⟨localModel.map.projection.output_mem_of_pairMember fb,a,
+      exact (ck b y).mpr ⟨by chaseₛ [localModel.map.projection] ,a,
         (read b a).mpr ⟨f,t,fb,ta,ht,rep⟩,ay⟩
   · intro y
     constructor
@@ -107,16 +107,16 @@ theoremₛ nm_stage_ground_l (hZFC)
   obtainₛ e, be := ⟪idₛ(o)⟫ using I
   have inc : M.IsIncreasingOrdinalSequence I e o := ⟨⟨⟨Structure.IsOrdinal.of_no_members empty,be.1.1.1,be.1.1.2.1⟩,
     fun i hi => (empty i hi).elim⟩,fun i hi => (empty i hi).elim⟩
-  obtainₛ P, hP := ⟪o ⟶ κ⟫ using I
+  letₛ P := ⟪o ⟶ κ⟫ using I
   have full v := (hP v).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨V,pow⟩ := nm_power_exists_l Z (n := o) (D := P) (U := U)
   obtain_dep ⟨G₀,c₀,p,C,T,k,ff,model,elem,read,_⟩ := nm_stage_chart_l Z hw hκ wκ hℓ measure space funs source diag
     stage ho be inc (fun x hx => (empty x hx).elim) full pow
-  obtain_dep ⟨b,eb,cb⟩ := rp_full_diagonal_l hZFC hw (nm_power_ultra_l Z hw hκ wκ measure ho full pow) source.1 model ff
+  obtain_dep ⟨b,eb,cb⟩ := rp_full_diagonal_l hZFC hw (fillₛ nm_power_ultra_l via []) source.1 model ff
   obtain_dep ⟨a,ea,ca⟩ := smap_comp_l I Z eb elem
   refine ⟨a,ea,fun x t y hx ht gt => ?_⟩
-  obtain_dep ⟨f,hf,cf,tf⟩ := nm_component_ground_rep_l Z space funs ht be full gt
-  obtain_dep ⟨F,hF,fF⟩ := model.map.projection.2.2 f ((ff f).mpr hf)
+  obtain_dep ⟨f,hf,cf,tf⟩ := fillₛ nm_component_ground_rep_l via []
+  chaseₛ [model.map.projection, ((ff f).mpr hf)] at f as ⟨F,hF,fF⟩
   have xb := (cb x F).mpr ⟨hx,f,(ff f).mpr hf,cf,fF⟩
   refine (ca x y).trans ⟨?_,?_⟩
   · rintro ⟨_,E,xE,Ey⟩

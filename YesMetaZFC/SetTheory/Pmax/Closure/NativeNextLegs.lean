@@ -49,7 +49,7 @@ theoremₛ cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Doma
     obtain_dep ⟨d,S,_,right,_,_⟩ := next.root_fields_l K ia
     have sy : W.MemberSubset Y X := fun x hx => (union x).mpr ⟨i,iw,Y,iy,hx⟩
     have sa : W.MemberSubset A V := fun x hx => (union' x).mpr ⟨i,iw,A,ia,hx⟩
-    obtain_dep ⟨P,space⟩ := cl_countable_space_l K pair index (co_injection_restrict_l K sy ((co_inj0_iff_l K).mp gi)) sub power
+    obtain_dep ⟨P,space⟩ := fillₛ cl_countable_space_l via [pair, co_injection_restrict_l K sy ((co_inj0_iff_l K).mp gi)]
     obtain_dep ⟨Q,space'⟩ := cl_countable_space_l K pair index (co_injection_restrict_l K sa ((co_inj0_iff_l K).mp gi')) sub power
     obtain_dep ⟨f,map,edge⟩ := ambient i Y A c R d S iy ia left right
     exact ⟨f,(sat i f).mpr ⟨Y,A,c,R,d,S,iy,ia,left,right,
@@ -63,6 +63,6 @@ theoremₛ cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Doma
   subst Y₀ A₀
   obtain ⟨rfl,rfl⟩ := smem_unique_l I K.1 left left₀
   obtain ⟨rfl,rfl⟩ := smem_unique_l I K.1 right right₀
-  exact ⟨map,edge⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

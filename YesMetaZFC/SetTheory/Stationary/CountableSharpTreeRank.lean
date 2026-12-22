@@ -82,15 +82,15 @@ theoremₛ cr_tree_local_extension_l {c X R} (src : Smem_d I c X R) (tr : M.Tran
     exact ⟨fun a ha => m.mp (t.1 _ (m.mpr ha)),fun a ha b hb below =>
       m.mp (t.2 _ (m.mpr ha) _ (m.mpr hb) ((image_subset_iff_l (M := N) (N := M) Subtype.val ni nf (a := b) (b := a)).mpr below))⟩
   obtain_dep ⟨_,_,j,_,ji,_,jf,values,_⟩ := local_ground_extension_l Z src tr ZN O₀ g e ei ef eg
-  obtain_dep ⟨b,hb⟩ := h.inhabited
+  obtainₛ b from h.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O₀ ZN h hb
   have kg t := (gval_check_map_l O₀ ZN h hb k kc t (k t)).mpr rfl
   have same t : j (k t) = e t.val := by
     obtain_dep ⟨p,v,hp,cv,vt⟩ := kg t
     exact ((eg t.val).unique_l O Z g ⟨p.val,v.val,hp,
-      image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 cv,values v _ vt⟩).symm
+      (fillₛ image_check_l via [ZF.modelsKP ZN, Z.1]),values v _ vt⟩).symm
   have wL := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZL) wN
-  have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+  haveₛ wE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have cover' : Cr_tree_total_d ZE (fun i => [j (k w),j (k Y),j (k F),j (k T),j (k S)].get i) := by
     have eq : (fun i => [j (k w),j (k Y),j (k F),j (k T),j (k S)].get i) =
         (fun i => [e w.val,e Y.val,e F.val,e T.val,e S.val].get i) :=
@@ -98,7 +98,7 @@ theoremₛ cr_tree_local_extension_l {c X R} (src : Smem_d I c X R) (tr : M.Tran
         (Fin.cases (same T) (Fin.cases (same S) (fun i => Fin.elim0 i))))))
     exact eq.symm ▸ cover
   exact ⟨k,kg,cover'.reflect_l CL ZE j ji jf wL ((same w).symm ▸ wE)
-    (image_product_l k ki kf pair₀) (image_fseq_l ZN ZL k ki kf wN wL space₀)
+    (image_product_l k ki kf pair₀) (fillₛ image_fseq_l via [ZL])
     (image_tree_l k ki kf (tree pos)) (image_tree_l k ki kf (tree neg))⟩
 
 /-- 任一正条件上的检查名覆盖，在接受它的实际商中成为同一五项参数的真值。 -/
@@ -108,7 +108,7 @@ theoremₛ Cr_force_cover_d.truth_l {P Q w Y F T S}
     (j : M.Domain → (extension_l M Z P Q P G).Domain)
     (ground : ∀ a, Gval_d M P Q P G a (j a)) :
     Cr_tree_total_d (preserves_zf_l O Z g) (fun i => [j w,j Y,j F,j T,j S].get i) := by
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨τ,check,force⟩ := h b (g.proper b hb).1 (g.proper b hb).2
   let E := extension_l M Z P Q P G
   let ξ : Env M 5 := ⟨τ,fun _ => b⟩
@@ -133,7 +133,7 @@ theoremₛ cr_force_cover_countable_pull_l {c X R}
   let ZN := ZFC.models_zf_l CN
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I src tr
-  have O₀ : Cond_order_d N P Q P := image_cond_order_reflect_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
+  have O₀ : Cond_order_d N P Q P := fillₛ image_cond_order_reflect_l via [ZF.modelsKP ZN, Z.1, ni]
   intro b hb ne
   obtain ⟨τ,check⟩ := Classical.axiomOfChoice (fun i : Fin 5 =>
     (zf_check_l N ZN hb ([w,Y,F,T,S].get i)).imp fun _ h => h.1)
@@ -155,8 +155,7 @@ theoremₛ cr_force_cover_countable_pull_l {c X R}
     obtain_dep ⟨y,vy⟩ := name_value_l (R := Q) (z := P) (U := G ∘ Subtype.val) (names i)
     change Qval_d N P Q P (G ∘ Subtype.val) (τ i) (k ([w,Y,F,T,S].get i))
     exact ((kg _).unique_l O₀ ZN h ⟨b,τ i,gb,check i,vy⟩).symm ▸ vy
-  have eq : η.bound = (fun i => [k w,k Y,k F,k T,k S].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  have eq : η.bound = (fun i => [k w,k Y,k F,k T,k S].get i) := by rowₛ
   have sat := (cr_tree_total_sat_l (preserves_zf_l O₀ ZN h) η).mpr (eq.symm ▸ covered)
   exact (Formula.satisfies_neg_iff η cr_tree_total_m).mp
     ((forcing_closed_truth_l ZN O₀ h (.neg cr_tree_total_m) cr_tree_total_m_freeClosed ξ η value).mp

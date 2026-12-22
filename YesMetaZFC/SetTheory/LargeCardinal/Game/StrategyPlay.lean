@@ -72,7 +72,7 @@ theoremₛ Tg_run_code_d.choice_l {ω c o C γ Z A S r}
   obtain_dep ⟨k, m, ⟨v,code,_,eq⟩, succ, next, edge, move⟩ := (action s x t).mp act
   obtain_dep ⟨w,pack,_,eq'⟩ := run
   have kn : k = n := by balance [eq.symm.trans, Eq.trans, congrFun, rt_tuple_inj_l]
-  exact_pack ⟨m,kn ▸ succ,next,((valid t).mp vt).choose_spec.2,edge,kn ▸ move⟩
+  balance via []
 
 end Choice
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -103,11 +103,11 @@ theoremₛ Tg_run_choice_d.valid_l {ω c o C γ Z A S r X D K a f H}
       have ur := (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 z u r hu (run.2.1 z hz)
       exact ur.symm ▸ zo.symm ▸ ⟨h.initial,h.name⟩
     · intro i hi ih j succ t ht
-      obtain_dep ⟨s,_,hs⟩ := run.1.2.1 i hi
+      chaseₛ [run.1] at i as ⟨s,_,hs⟩
       obtain_dep ⟨x,p,_,pair,entry⟩ := run.2.2 i j s t succ hs ht
       obtain_dep ⟨m,ms,next,name,_,_⟩ := h.step i s x t p (ih s hs).1 (ih s hs).2 pair entry
-      exact ms.eq hZF.1 succ ▸ ⟨next,name⟩
-  exact fun n u hu => all n (run.1.bound_l hu).1 u hu
+      balance [ms.eq, hZF.1]
+  balance [run.1.bound_l]
 
 set_predicate Tg_response_d / tg_response_m (ω A X K r a s y) in M using I, hZF, hZF.1 :=
   ⟪∃ n H u p t m q,
@@ -118,11 +118,11 @@ set_predicate Tg_response_d / tg_response_m (ω A X K r a s y) in M using I, hZF
 theoremₛ Tg_run_choice_d.response_l {ω c o C γ Z A S r X D K a s n}
     (h hw ho)
     (ha : M.mem a A) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n A) : ∃ y, Tg_response_d hZF ω A X K r a s y := by
-  obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fs.1 (fun _ _ hx => fs.output_mem_of_pairMember hx)
-  obtain_dep ⟨u,hu,nu⟩ := run.1.2.1 n hn
+  obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fs.1 (fun _ _ hx => by chaseₛ)
+  chaseₛ [run.1] at n as ⟨u,hu,nu⟩
   obtain_dep ⟨p,pair⟩ := (I).total u a
-  obtain_dep ⟨t,_,pt⟩ := h.function.2.1 p ((h.product p).mpr ⟨u,hu,a,ha,pair⟩)
-  have valid := h.valid_l hZF hw ho run n u nu
+  chaseₛ [h.function, ((h.product p).mpr ⟨u,hu,a,ha,pair⟩)] at p as ⟨t,_,pt⟩
+  haveₛ valid := h.valid_l via []
   obtain_dep ⟨m,succ,_,_,_,move⟩ := h.step n u a t p valid.1 valid.2 pair pt
   obtain_dep ⟨_,q,y,_,real,_,last,_⟩ := move.last_l hZF
   exact_pack ⟨y,n,H,u,p,t,m,q,fs.2.1,run,nu,pair,pt,succ,real,last⟩
@@ -139,11 +139,11 @@ theoremₛ Tg_run_choice_d.response_unique_l {ω c o C γ Z A S r X D K a s x y}
   have pp := (I).unique pair (uu.symm ▸ pair')
   have tt := (fn0_function_l (ZF.modelsKP hZF) h.function).1.2 p t t' pt (pp.symm ▸ pt')
   have mm := succ'.eq hZF.1 succ
-  have valid := h.valid_l hZF hw ho run n u nu
+  haveₛ valid := h.valid_l via [run]
   obtain_dep ⟨l,ls,next,_,_,_⟩ := h.step n u a t p valid.1 valid.2 pair pt
   have next := ls.eq hZF.1 succ ▸ next
   have qq := next.real_unique_l hZF real (tt.symm ▸ mm ▸ real')
-  exact (fn0_function_l (ZF.modelsKP hZF) (real.function_l I)).1.2 n x y last (qq.symm ▸ last')
+  balance [fn0_function_l, real.function_l, qq.symm]
 
 theoremₛ Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F}
     (h hw ho ha) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
@@ -152,7 +152,7 @@ theoremₛ Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F}
   case value =>
     intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-    obtain_dep ⟨y,hy⟩ := h.response_l hZF hw ho ha hn fs
+    obtainₛ y from fillₛ h.response_l via []
     refine ⟨y, ?_, hy, ?_⟩
     · obtain_dep ⟨n,_,_,_,_,_,q,_,_,_,_,_,_,real,last⟩ := hy
       exact ((real.function_l I).bound_l last).2
@@ -186,8 +186,8 @@ theoremₛ Tg_run_choice_d.play_l {ω c o C γ Z A S r X D K a F σ f H}
       exact ⟨(fn0_function_l (ZF.modelsKP hZF) (real.function_l I)).1.1,fun i y =>
         ⟨fun hi => (hz i ((real.function_l I).bound_l hi).1).elim,fun hi => (hz i hi.1).elim⟩⟩
     · intro n hn ih m succ t q mt real
-      obtain_dep ⟨u,_,nu⟩ := run.1.2.1 n hn
-      have valid := h.valid_l hZF hw ho run n u nu
+      chaseₛ [run.1] at n as ⟨u,_,nu⟩
+      haveₛ valid := h.valid_l via [run, nu]
       obtain_dep ⟨x,p,inp,pair,pt⟩ := run.2.2 n m u t succ nu mt
       obtain_dep ⟨m',succ',next,_,_,move⟩ := h.step n u x t p valid.1 valid.2 pair pt
       have mm := succ'.eq hZF.1 succ
@@ -197,14 +197,14 @@ theoremₛ Tg_run_choice_d.play_l {ω c o C γ Z A S r X D K a F σ f H}
       subst q'
       have cut := ih u s nu old
       have fs := fn0_function_l (ZF.modelsKP hZF) (old.function_l I)
-      obtain_dep ⟨z,_,nz⟩ := ff.2.1 n hn
+      chaseₛ [ff] at n as ⟨z,_,nz⟩
       have yz : y = z := by
         by_cases he : Gm_even_d I ω n
         · exact (even he).trans (inp.elim (fun hx => fn.1.2 n x z hx.2 nz) (fun hx => (hx.1 ⟨he,z,nz⟩).elim))
         · have xa : x = a := inp.elim (fun hx => (he hx.1).elim) And.right
-          obtain_dep ⟨G,grun⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fs.1 (fun _ _ hs => fs.output_mem_of_pairMember hs)
-          obtain_dep ⟨u',_,nu'⟩ := grun.1.2.1 n hn
-          have uu := run.prefix_l hZF hw (fn0_function_l (ZF.modelsKP hZF) h.function).1 fn.1 grun hn cut u u' nu nu'
+          obtain_dep ⟨G,grun⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fs.1 (fun _ _ hs => by chaseₛ)
+          chaseₛ [grun.1] at n as ⟨u',_,nu'⟩
+          haveₛ uu := run.prefix_l via [(fn0_function_l (ZF.modelsKP hZF) h.function).1, fn.1]
           have response : Tg_response_d hZF ω A X K r a s y :=
             ⟨n,G,u,p,t,m,q,fs.2.1,grun,uu.symm ▸ nu',xa ▸ pair,pt,succ,real,last⟩
           have sy := (values s y).mpr ⟨(space s).mpr ⟨n,hn,fs⟩,response⟩
@@ -215,26 +215,26 @@ theoremₛ Tg_run_choice_d.play_l {ω c o C γ Z A S r X D K a F σ f H}
       obtain_dep ⟨i,v,pair⟩ := fq.1.1 p hp
       have iv : Rd_entry_d i v q := ⟨p,pair,hp⟩
       have entry : Rd_entry_d i v f := by
-        rcases (succ i).mp (fq.input_mem_of_pairMember iv) with hi | eq
+        rcases (succ i).mp (by chaseₛ) with hi | eq
         · obtain_dep ⟨l,k,d⟩ := endt
           chaseₛ [cut, d.prefix_restriction]
         · have eq := hZF.1.eq_of_same_members i n eq
           chaseₛ
       obtain_dep ⟨p',pair',hp'⟩ := entry
       exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
-  exact fun n u s nu real => all n (run.1.bound_l nu).1 u s nu real
+  balance [run.1.bound_l]
 
 theoremₛ Tg_run_choice_d.sequence_l ..
     (h hw ho ha space sf values ff follows) : ∃ H,
       Tg_sequence_d hZF ω c o C γ Z A X H ∧ (∀ i u, Rd_entry_d i u H → Tg_run_name_d S u) ∧
       ∀ i u, Rd_entry_d i u H → ∃ n s, M.SuccessorOf n i ∧ Tg_run_real_d I A n u s ∧ M.IsRestrictionOf I s f n := by
   have fn := fn0_function_l (ZF.modelsKP hZF) ff
-  obtain_dep ⟨G,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fn.1 (fun _ _ hi => fn.output_mem_of_pairMember hi)
+  obtain_dep ⟨G,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fn.1 (fun _ _ hi => by chaseₛ)
   obtainₛ (point) H, hf, hs := ⟪i ∈ ω ↦ u ∈ X | ∃ n, Formula.satisfies_isSuccessor_iff(n, i) ∧ Rd_entry_d(n, u, G)⟫ using I
   case value =>
     intro i hi
     obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
-    obtain_dep ⟨u,_,nu⟩ := run.1.2.1 n hn
+    chaseₛ [run.1] at n as ⟨u,_,nu⟩
     refine ⟨u, (run.1.bound_l nu).2, ⟨n,succ,nu⟩, ?_⟩
     intro v hv
     obtain_dep ⟨m,mi,mv⟩ := hv
@@ -243,20 +243,20 @@ theoremₛ Tg_run_choice_d.sequence_l ..
   refine ⟨H,⟨by balance [fn0_of_function_l] ,?_,?_⟩,?_,?_⟩
   · intro i u hu
     obtain_dep ⟨n,ni,nu⟩ := read i u hu
-    exact ⟨n,ni,(h.valid_l hZF hw ho run n u nu).1⟩
+    balance [h.valid_l]
   · intro i j u v succ hu hv
     obtain_dep ⟨n,ni,nu⟩ := read i u hu
     obtain_dep ⟨m,mj,mv⟩ := read j v hv
     have nj := ni.eq hZF.1 succ
     obtain_dep ⟨x,p,_,pair,pv⟩ := run.2.2 n m u v (nj.symm ▸ mj) nu mv
-    have valid := h.valid_l hZF hw ho run n u nu
+    haveₛ valid := h.valid_l via [run, nu]
     exact (h.step n u x v p valid.1 valid.2 pair pv).choose_spec.2.2.2.1
   · intro i u hu
     obtain_dep ⟨n,_,nu⟩ := read i u hu
-    exact (h.valid_l hZF hw ho run n u nu).2
+    balance [h.valid_l]
   · intro i u hu
     obtain_dep ⟨n,ni,nu⟩ := read i u hu
-    obtain_dep ⟨s,real⟩ := (h.valid_l hZF hw ho run n u nu).1.real_l hZF
+    obtain_dep ⟨s,real⟩ := (fillₛ h.valid_l via []).1.real_l hZF
     exact ⟨n, s, ni, real, by balance [h.play_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

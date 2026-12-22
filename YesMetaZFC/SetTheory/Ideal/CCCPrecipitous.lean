@@ -60,7 +60,7 @@ private theoremₛ ext_surjective_enum_l {M : Structure.{u}} (hZF : M.Models ZF)
     · obtain_dep ⟨w, hw⟩ := h
       exact ⟨w, fun _ => hw⟩
     · exact ⟨y₀, fun h' => absurd h' h⟩
-  obtain_dep ⟨enumE, henumE⟩ := Classical.axiomOfChoice htot
+  obtainₛ enumE from Classical.axiomOfChoice htot
   refine ⟨enumE, fun x => ?_⟩
   obtain_dep ⟨t, _, htx⟩ := value_name_l (R := R) (z := z) (U := U) x
   obtain ⟨n, rfl⟩ := henumM t
@@ -86,7 +86,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
   let E := extension_l M hZF B R z U_B
-  have hEZFC := preserves_zfc_l O hZFC hUB
+  haveₛ hEZFC := preserves_zfc_l via []
   have hEZF := ZFC.models_zf_l hEZFC
   apply Classical.byContradiction
   intro hnPrecE
@@ -95,7 +95,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
   obtain_dep ⟨c_ω, hcω, hcω_name, _⟩ := zf_check_l M hZF hbB ω
   obtain_dep ⟨c_D, hcD, hcD_name, _⟩ := zf_check_l M hZF hbB D
   obtain_dep ⟨c_J, hcJ, hcJ_name, _⟩ := zf_check_l M hZF hbB J
-  let φBad : Formula 1 4 := gen_not_prec_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+  let φBad := set! (x y z u) ⟪⌜gen_not_prec_m⌝ₚ(u, z, y, x)⟫
   have hφBadClosed : φBad.FreeClosed := by balance [gen_not_prec_m_freeClosed, Eq.refl]
   let ρBad : Env M 4 :=
     ((((⟨Fin.elim0, fun _ => c_ω⟩ : Env M 0).push c_ω).push c_D).push c_J).push τ_JG
@@ -127,9 +127,9 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       exact ⟨e A, (he J (e A)).mpr ⟨A, hAJ, rfl⟩, hXA⟩
     · rintro ⟨Y, hYJ, hXY⟩
       obtain ⟨A, hAJ, rfl⟩ := (he J Y).mp hYJ
-      exact ⟨A, hAJ, hXY⟩
+      balance via []
   obtain_dep ⟨q_bad, hq_badU, hq_badFor⟩ :=
-    (forcing_truth_l O hZF hUB φBad hφBadClosed ρBad ηBad hηBad).mpr hBadSat
+    (fillₛ forcing_truth_l via [hφBadClosed, hηBad]).mpr hBadSat
   obtain_dep ⟨p, hpU, hpq, hpb⟩ := hUB.directed q_bad b hq_badU hb
   have hpB := (hUB.proper p hpU).1
   have hpz := (hUB.proper p hpU).2
@@ -187,20 +187,20 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     intro i
     match i with
     | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ => rfl
-  obtain_dep ⟨U_B0, hUB0, hp₀UB0⟩ := internal_generic_l hO₀ enumM₀ henumM₀ hp₀B hp₀z
+  obtain_dep ⟨U_B0, hUB0, hp₀UB0⟩ := fillₛ internal_generic_l via [hO₀, hp₀B]
   have hb₀UB0 : U_B0 b₀ := by balance [hUB0.upward]
   let E₀ := extension_l M₀ hM₀ZF B₀ R₀ z₀ U_B0
-  have hE₀ZFC := preserves_zfc_l hO₀ hM₀ZFC hUB0
+  haveₛ hE₀ZFC := preserves_zfc_l via [hO₀]
   have hE₀ZF := ZFC.models_zf_l hE₀ZFC
   have hE₀KP := ZF.modelsKP hE₀ZF
   let I_E₀ := kp_pair_l hE₀KP
   obtain_dep ⟨e₀, hv₀, he₀, hi₀⟩ := check_map_l hO₀ hM₀ZF hUB0 hb₀UB0
   have hmemE₀ {x y} : M₀.mem x y ↔ E₀.mem (e₀ x) (e₀ y) := (image_member_l e₀ hi₀ he₀).symm
-  obtain ⟨enumE₀, henumE₀⟩ := ext_surjective_enum_l hM₀ZF enumM₀ henumM₀ (e₀ D₀)
+  obtainₛ enumE₀ from fillₛ ext_surjective_enum_l via [e₀ D₀]
   let ηBad₀ : Env E₀ 4 := qenv_l hM₀ZF ρBad₀ hρBad₀
   have hηBad₀ : Env_val_d (R := R₀) (z := z₀) (U := U_B0) hM₀ZF ρBad₀ ηBad₀ := by balance [qenv_val_l]
   have hBadSat₀ : Formula.satisfies ηBad₀ φBad :=
-    (forcing_truth_l hO₀ hM₀ZF hUB0 φBad hφBadClosed ρBad₀ ηBad₀ hηBad₀).mp ⟨p₀, hp₀UB0, hp₀For⟩
+    (fillₛ forcing_truth_l via [hφBadClosed, hηBad₀]).mp ⟨p₀, hp₀UB0, hp₀For⟩
   let J_G0 := ηBad₀.bound 0
   have hω₀eq : ηBad₀.bound 3 = e₀ ω₀ := qval_unique_l ⟨hρBad₀ (.bound 3), rfl⟩ (hv₀ ω₀ c_ω₀ hcω₀)
   have hD₀eq : ηBad₀.bound 2 = e₀ D₀ := qval_unique_l ⟨hρBad₀ (.bound 2), rfl⟩ (hv₀ D₀ c_D₀ hcD₀)
@@ -215,9 +215,9 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     constructor
     · rintro ⟨Y, hYJ, hXY⟩
       obtain ⟨B₁, hB₁J, rfl⟩ := (he₀ J₀ Y).mp hYJ
-      exact ⟨B₁, hB₁J, hXY⟩
+      balance via []
     · rintro ⟨B₁, hB₁J, hXY⟩
-      exact ⟨e₀ B₁, (he₀ J₀ (e₀ B₁)).mpr ⟨B₁, hB₁J, rfl⟩, hXY⟩))
+      balance via []))
   have hnPrec₀ : ¬ Id_precipitous_d (e₀ ω₀) (e₀ D₀) J_G0 := hBadSat₀.2
   have hωE₀ := image_omega_kp_l e₀ hi₀ he₀ hM₀ZF hE₀KP hω₀
   have ⟨S_E, F_E, hSeqE, hNoE⟩ : ∃ S F, Id_part_seq_d (e₀ ω₀) (e₀ D₀) J_G0 S F ∧
@@ -228,7 +228,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     id_no_branch_rank_l (ZFC.models_zfdc_l hE₀ZFC) hωE₀ hSeqE hNoE
   obtain_dep ⟨θ₀, hθ₀, hθeq⟩ := no_new_ordinals_l hO₀ hM₀ZF hUB0 hb₀B e₀ hv₀ he₀ hi₀ hθE
   subst θ_E
-  letₛ Q₀ := ⟪X ∈ 𝒫(D₀) | X ∉ J₀⟫ with hQ₀
+  letₛ Q₀ := ⟪X ∈ 𝒫(D₀) | X ∉ J₀⟫
   change Id_pos_carrier_d D₀ J₀ Q₀ at hQ₀
   obtain_dep ⟨R_Q0, hRQ0, O_Q0, _⟩ := id_quotient_order_l (ZF.modelsKP hM₀ZF) Q₀
   letₛ F_D0θ0 := ⟪D₀ ⟶ θ₀⟫ using I_M₀ with hFD0θ0_fn
@@ -247,13 +247,13 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
   have ⟨_, hIdG0, _⟩ := id_gen_ideal_l hE₀ZF e₀ hi₀ he₀ hId₀ hGen₀
   have hD₀QE : E₀.mem (e₀ D₀) Q_E := (hQE (e₀ D₀)).mpr ⟨fun _ h => h, hIdG0.2⟩
   have hUQE_D0 : U_QE (e₀ D₀) :=
-    hUQE.upward S_E (e₀ D₀) hUQES_E hD₀QE ((hRQE S_E (e₀ D₀)).mpr ⟨hSEQE, hD₀QE, hSeqE.1.1⟩)
+    (fillₛ hUQE.upward via [hD₀QE, (hRQE S_E (e₀ D₀)).mpr ⟨hSEQE, hD₀QE, hSeqE.1.1⟩])
   let U_Q0 : M₀.Domain → Prop := fun A => M₀.mem A Q₀ ∧ U_QE (e₀ A)
   have hUQ0 : Generic_d M₀ Q₀ R_Q0 Q₀ U_Q0 := by balance [ccc_gen_predense_l]
   have hD₀Q₀ : M₀.mem D₀ Q₀ := (hQ₀ D₀).mpr ⟨fun _ h => h, hId₀.2⟩
   have hUQ0_D0 : U_Q0 D₀ := ⟨hD₀Q₀, hUQE_D0⟩
   let K₀ := extension_l M₀ hM₀ZF Q₀ R_Q0 Q₀ U_Q0
-  have hK₀ZFC := preserves_zfc_l O_Q0 hM₀ZFC hUQ0
+  haveₛ hK₀ZFC := preserves_zfc_l via [hUQ0]
   have hK₀ZF := ZFC.models_zf_l hK₀ZFC
   have hK₀KP := ZF.modelsKP hK₀ZF
   let I_K := kp_pair_l hK₀KP
@@ -282,8 +282,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       obtain_dep ⟨u', hu', q', hq', hkw'⟩ := (hProd₂ w).mp hwP
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hkw hkw'
       obtain_dep ⟨g', hg', β', hβ', hku'⟩ := (hProd₁ u).mp hu'
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hku hku'
-      balance via []
+      balance via [kpair_injective_l M₀ hku hku']
     · refine ⟨(hProd₂ w).mpr ⟨u, (hProd₁ u).mpr ⟨g, hg, β, hβ, hku⟩, q, hq, hkw⟩, ?_⟩
       balance via []
   have hTrk_tot : ∀ g, M₀.mem g F_D0θ0 → ∃ β q u w,
@@ -314,8 +313,8 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       obtain ⟨hg_eq, hβ_eq⟩ := kpair_injective_l M₀ hku hku'
       rw [← hq_eq, ← hg_eq, ← hβ_eq] at hval
       exact (value_truth_l O_Q0 hM₀ZF hUQ0 hUQ0_D0 e_K he_K hv_K hτrk_val g₀ β₀).mp ⟨q₀, hq, hval⟩
-    have hrk₁ := extract hku₁ hkw₁ hw₁ hq₁
-    have hrk₂ := extract hku₂ hkw₂ hw₂ hq₂
+    haveₛ hrk₁ := extract via [hw₁]
+    haveₛ hrk₂ := extract via [hw₂]
     have hPRel₂₁ : Rd_entry_d (e_K g₂) (e_K g₁) P_K := by
       refine (hPKRel (e_K g₂) (e_K g₁)).mpr ⟨hmemK.mp hg₂, hmemK.mp hg₁, e_K B₀,
         (hHK (e_K B₀)).mpr ⟨B₀, hB₀, rfl⟩, fun y hy => ?_⟩
@@ -332,7 +331,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       ⟨e_K g₂, e_K β₂, hmemK.mp hg₂, hPRel₂₁, hrk₂, Or.inl rfl⟩
     balance [hmemK.mpr]
   let L := extension_l E₀ hE₀ZF Q_E R_QE Q_E U_QE
-  have hLZFC := preserves_zfc_l O_QE hE₀ZFC hUQE
+  haveₛ hLZFC := preserves_zfc_l via [hUQE]
   have hLZF := ZFC.models_zf_l hLZFC
   have hLKP := ZF.modelsKP hLZF
   let I_L := kp_pair_l hLKP
@@ -344,7 +343,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     · intro hy
       obtain ⟨cE, hcE, rfl⟩ := (he_j (e₀ a) y).mp hy
       obtain ⟨c, hc, rfl⟩ := (he₀ a cE).mp hcE
-      exact ⟨c, hc, rfl⟩
+      balance via []
     · rintro ⟨c, hc, rfl⟩
       exact (he_j (e₀ a) (k c)).mpr ⟨e₀ c, (he₀ a (e₀ c)).mpr ⟨c, hc, rfl⟩, rfl⟩
   have hmemL {x y} : E₀.mem x y ↔ L.mem (j x) (j y) := (image_member_l j hi_j he_j).symm
@@ -352,7 +351,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
   obtain_dep ⟨H_QE, hHQE, _⟩ := hUQE.value_set_l hE₀ZF O_QE j fun a => by
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l E₀ hE₀ZF hD₀QE a
     exact ⟨e₀ D₀, t, hUQE_D0, ht, hv_j a t ht⟩
-  letₛ H₀ := ⟪z ∈ H_QE | z ∈ ⌜k Q₀⌝ₛ⟫ with hH₀
+  letₛ H₀ := ⟪z ∈ H_QE | z ∈ ⌜k Q₀⌝ₛ⟫
   have specH₀ z : L.mem z H₀ ↔ ∃ q, U_Q0 q ∧ k q = z := by
     rw [hH₀ z]
     constructor
@@ -368,8 +367,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
   let ρWit : Env L 6 := (((((⟨Fin.elim0, fun _ => j F_E⟩ : Env L 0).push (j F_E)).push
     H_QE).push (j G_E)).push (k F_D0θ0)).push H₀ |>.push (k T_rk)
   let φWit : BinarySchema 6 := {
-    code := closedₛ wit_rank_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-      (.bound 1) .newest }
+    code := closedₛ set! (y x z u v w a b) ⟪⌜wit_rank_m⌝ₚ(b, a, w, v, u, z, x, y)⟫ }
   have hφWit n_L β_L : φWit.denote ρWit n_L β_L ↔
       ∃ W_L A_L, L.mem A_L W_L ∧ ∃ p_L f_L,
         Rd_entry_d n_L W_L (j F_E) ∧ L.mem A_L H_QE ∧
@@ -435,7 +433,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
         (∀ y v, E₀.mem y Y_E → Rd_entry_d y v f_E → Rd_entry_d y v (e₀ g₀)) ∧
         U_Q0 q₀ ∧ KPair_d M₀ u₀ g₀ β ∧ KPair_d M₀ w₀ u₀ q₀ ∧ M₀.mem w₀ T_rk := by
     intro n β hn hβ hnd
-    have hsat := (hφWit (k n) (k β)).mp (readDL (k n) (k β) hnd)
+    have hsat := (hφWit (k n) (k β)).mp (fillₛ readDL .. hnd)
     obtain_dep ⟨W_L, A_L, hALWL, p_L, f_L, hnWL, hALH, hkpL, hpfL, g_L, hgLF, Y_L, hYLH, hAgL,
       q_L, hqLH, u_L, w_L, hkuL, hkwL, hwLT⟩ := hsat
     obtain ⟨A_E, hUAE, rfl⟩ := (hHQE A_L).mp hALH
@@ -474,9 +472,9 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     exact_pack ⟨W_E, A_E, f_E, g₀, Y_E, q₀, u₀, w₀, hnWE, hAEW, hUAE, ⟨p_E, hpEK, hpfE, hfEF⟩,
       hg₀F, hUYE, hAgE, hq₀U, hku₀, hkw₀, hmemLk.mpr hwLT⟩
   obtain_dep ⟨Wn, A₁, f₁, g₀₁, Y₁, q₁, u₁', w₁', hnWn, hA₁Wn, hUA₁, ⟨pE₁, hpEK₁, hpf₁, hf₁F⟩,
-    hg₀₁, hUY₁, hAg₁, hq₁U, hku₁, hkw₁, hw₁⟩ := unpack n₀ β₁ hn₀ω hβ₁α hnu₁
+    hg₀₁, hUY₁, hAg₁, hq₁U, hku₁, hkw₁, hw₁⟩ := fillₛ unpack via [hβ₁α]
   obtain_dep ⟨Wm, A₂, f₂, g₀₂, Y₂, q₂, u₂', w₂', hmWm, hA₂Wm, hUA₂, ⟨pE₂, hpEK₂, hpf₂, hf₂F⟩,
-    hg₀₂, hUY₂, hAg₂, hq₂U, hku₂, hkw₂, hw₂⟩ := unpack m₀ β₂ hm₀ω hβ₂α hmu₂
+    hg₀₂, hUY₂, hAg₂, hq₂U, hku₂, hkw₂, hw₂⟩ := fillₛ unpack via [hβ₂α]
   have hm₀n₀E := image_successor_l e₀ hi₀ he₀ (hEN := hE₀ZF.1) hM₀ZF.1 hm₀n₀
   have hA₂A₁ : E₀.MemberSubset A₂ A₁ := by balance [part_step_subset_l, hmemE₀.mp]
   obtain_dep ⟨Z₁, hUZ₁, hZ₁A₂, hZ₁Y₁⟩ := hUQE.directed A₂ Y₁ hUA₂ hUY₁
@@ -495,8 +493,8 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
     obtain_dep ⟨y₁, _, hxy₁⟩ := ((hFDθE f₁).mp hf₁F).2.1 (e₀ x) hzD
     obtain_dep ⟨y₂, _, hxy₂⟩ := ((hFDθE f₂).mp hf₂F).2.1 (e₀ x) hzD
     have hy₂₁ : E₀.mem y₂ y₁ := by balance [hGstepE, (e₀ m₀), (hmemE₀.mp hn₀ω), (e₀ x), (hZEA₂ (e₀ x) hz)]
-    have hag₁ := hAg₁ (e₀ x) y₁ (hZEY₁ (e₀ x) hz) hxy₁
-    have hag₂ := hAg₂ (e₀ x) y₂ (hZEY₂' (e₀ x) hz) hxy₂
+    haveₛ hag₁ := hAg₁ via [hZEY₁ (e₀ x) hz]
+    haveₛ hag₂ := hAg₂ via [hZEY₂' (e₀ x) hz]
     obtain_dep ⟨pr₁, hprK₁, hprM₁⟩ := hag₁
     obtain ⟨pr₁₀, hpr₁₀, rfl⟩ := (he₀ g₀₁ pr₁).mp hprM₁
     obtain_dep ⟨x₁, _, y₁', _, hkp₁₀⟩ := ((hFD0θ0 g₀₁).mp hg₀₁).1 pr₁₀ hpr₁₀
@@ -518,8 +516,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       obtain ⟨x, hx, rfl⟩ := (he₀ B₀ z).mp hz
       balance [hmemE₀.mp, hB₀D₀],
     fun heJ => hB₀nJ (((id_gen_ideal_l hE₀ZF e₀ hi₀ he₀ hId₀ hGen₀).1 B₀ hB₀D₀).mp heJ)⟩
-  have hUB₀ : U_Q0 B₀ := ⟨hB₀Q, hUQE.upward Z_E (e₀ B₀) hUZE hB₀QE
-    ((hRQE Z_E (e₀ B₀)).mpr ⟨hZEQ, hB₀QE, hZEB₀⟩)⟩
+  have hUB₀ : U_Q0 B₀ := ⟨hB₀Q, (fillₛ hUQE.upward via [(hRQE Z_E (e₀ B₀)).mpr ⟨hZEQ, hB₀QE, hZEB₀⟩])⟩
   have hβ₂₁ : M₀.mem β₂ β₁ := hTrk_lt g₀₁ g₀₂ β₁ β₂ q₁ q₂ u₁' u₂' w₁' w₂' B₀
     hg₀₁ hg₀₂ hβ₁α hβ₂α hq₁U hq₂U hUB₀ hku₁ hkw₁ hw₁ hku₂ hkw₂ hw₂ fun x hx y₁ y₂ h₁ h₂ => by
       obtain_dep ⟨y₁', y₂', h₁', h₂', hy'⟩ := ((specB₀ x).mp hx).2
@@ -528,7 +525,7 @@ theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.
       have hg₂fn := (hFD0θ0 g₀₂).mp hg₀₂
       have hy₁ : y₁ = y₁' := by balance [hg₁fn.2.2, (hg₁fn.bound_l h₁).2, (hg₁fn.bound_l h₁').2]
       have hy₂ : y₂ = y₂' := by balance [hg₂fn.2.2, (hg₂fn.bound_l h₂).2, (hg₂fn.bound_l h₂').2]
-      exact hy₁ ▸ hy₂ ▸ hy'
+      balance [hy₁]
   balance [hmin, k, hmemLk.mp]
 
 /-- ω-c.c. 强迫保持非平稳理想 `NS_κ` 的 precipitous 性。 -/
@@ -551,7 +548,7 @@ theoremₛ ccc_ns_precipitous_l {M} {B R z}
   let I := kpI hZF
   have hId := ns_is_ideal_l I hZF hω hωκ hκ hNSM
   have hComp := ns_complete_l I hZFC hω hωκ hκ hNSM
-  have hGen := (ccc_ns_generated_l O hZFC hU hω hωκ hc hb e hi he hv hκ hNSM hNSE).1
+  have hGen := (fillₛ ccc_ns_generated_l via []).1
   balance [ccc_preserves_precipitous_l]
 
 /-- 由可测基数 κ 出发，经 ω-c.c. Cohen 实数强迫得到任意大连续统且同时保持 `κ`-完备非主 precipitous 理想的模型。 -/
@@ -587,9 +584,9 @@ theoremₛ cohen_measurable_precipitous_l {M} (hZFC)
   have hEZFC := hcr.1
   have hEZF := ZFC.models_zf_l hEZFC
   obtain_dep ⟨J_G, hGen⟩ := id_gen_exists_l hEZF e he κ J
-  obtain_dep ⟨_, hIdG, hNonpG⟩ := id_gen_ideal_l hEZF e hi he hId hGen
-  have hCompG := ccc_gen_complete_l O hZFC hUB hω hω₀κ hc hb e hi he hv hId hComp hGen
-  have hPrecG := ccc_preserves_precipitous_l O hZFC hUB hω hω₀κ hc hb e hi he hv hId hComp hPrec hGen
-  exact_pack ⟨J_G, hGen, hIdG, hNonpG hNonp, hCompG, hPrecG⟩
+  obtain_dep ⟨_, hIdG, hNonpG⟩ := fillₛ id_gen_ideal_l via []
+  haveₛ hCompG := ccc_gen_complete_l via []
+  haveₛ hPrecG := ccc_preserves_precipitous_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Ideal

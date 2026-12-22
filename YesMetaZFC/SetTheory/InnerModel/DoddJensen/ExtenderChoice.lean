@@ -55,7 +55,7 @@ theoremₛ Dj_present_d.choice_l {γ ε L P}
     refine ⟨u, ja_value_trans_l K lx _ tl u ut, ?_⟩
     simp only [θ, schema_read, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-    exact ⟨ut, val⟩)
+    balance via [])
   refine ⟨g, gg, fun i ik hi => ?_⟩
   simpa only [θ, Definitional.ClosedFormula.erase_of_open] using sel i ((read i).mpr ⟨ik, hi⟩)
 

@@ -29,7 +29,7 @@ set_predicate Ol_counterexample_d / ol_counterexample_m (ω T a) in M :=
     entry_sat_l(r, p, R) ∧ entry_sat_l(r, q, R) ∧ ol_force_rank_sat_l(B, R, z, p, ω, α, T) ∧
     ol_force_failure_sat_l(B, R, z, q, ω, α, a)⟫
 
-noncomputable def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
+noncomputable defₛ Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
   ∃ (B R z : M.Domain) (O : Cond_order_d M B R z) (G : M.Domain → Prop)
     (g : Generic_d M B R z G) (b : M.Domain) (_gb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain),
@@ -37,7 +37,7 @@ noncomputable def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop 
     ∃ α, M.IsOrdinal α ∧ Ol_rank_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j α) (j T) ∧
       ¬ Ol_sentence_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j α) (j a)
 
-theoremₛ ol_counterexample_of_generic_l (Z : M.Models ZF) {ω T a}
+theoremₛ ol_counterexample_of_generic_l (Z) {ω T a}
     (bad : Ol_bad_generic_d Z ω T a) : Ol_counterexample_d ω T a := by
   obtain_dep ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
   let E := preserves_zf_l O Z g

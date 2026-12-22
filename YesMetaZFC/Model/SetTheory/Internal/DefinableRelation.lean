@@ -54,13 +54,13 @@ theoremₛ Idf_rel_d.unpack_l (hw) (space : M.IsFunctionSpace I E ω X)
   exact ⟨⟨ω,X,R,E,n,F,t,i,j,hw,space,hF,ht,hi,hj,ne⟩,rfl,rfl,rfl,rfl,read⟩
 
 /-- 原始关系由一条关系指令读取。 -/
-theoremₛ idf_rel_self_l (hw : M.IsOmega ω) (X R : M.Domain) (space) : Idf_rel_d I ω X R E R := by
+theoremₛ idf_rel_self_l (hw) (X R : M.Domain) (space) : Idf_rel_d I ω X R E R := by
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
   obtain_dep ⟨a,n,F,t,c,form,tc,op⟩ := sformula_rel_l I Z hw iw jw
   refine ⟨n,F,t,i,j,form.2.1,form.2.2,iw,jw,
     fun e => KP.mem_irrefl_d (ZF.modelsKP Z) j (e ▸ ij.predecessor_mem),?_⟩
-  obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R E F form.2.1.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F form.2.1.2.1.1
   balance [ssat_rel_l, form.2.1]
 
 variable {I}
@@ -83,7 +83,7 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
   have eval f (fe : M.mem f b.E) x y (ix : M.PairMember I i x f) (jy : M.PairMember I j y f) :
       Ssat_d I b.X b.R b.E F n t f ↔ P x y := by
     let p : Fin 2 → M.Domain := Fin.cases x (fun _ => y)
-    have args : ∀ l, M.PairMember I (v l) (p l) f := Fin.cases ix (fun _ => jy)
+    have args : ∀ l, M.PairMember I (v l) (p l) f := by rowₛ
     exact read f fe p args
   let X := b.X
   let R := b.R
@@ -91,7 +91,7 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
   obtainₛ Q,rel,edge := ⟪x,y ∈ X | Idf_row_d(X,R,E,F,n,t,i,j,x,y)⟫ using I
   have val x y (xx : M.mem x X) (yx : M.mem y X) : M.PairMember I x y Q ↔ P x y := by
     refine (edge x y).trans ⟨fun ⟨_,_,f,fe,ix,jy,h⟩ => (eval f fe x y ix jy).mp h,fun h => ?_⟩
-    obtainₛ g,gn,gx := ⟪b.ω ↦ x⟫ using I via xx
+    obtainₛ g,gn,gx := ⟪b.ω ↦ x⟫ using I
     obtain_dep ⟨a,upd,an⟩ := senv_update_exists_l I Z gn jw yx
     have ix := (upd.2 i x).mpr (.inr ⟨ne,by balance via [gx,iw]⟩)
     have jy := (upd.2 j y).mpr (.inl ⟨rfl,rfl⟩)
@@ -100,7 +100,6 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
   refine ⟨Q,⟨n,F,t,i,j,add.program,add.root,iw,jw,ne,?_⟩,rel,val⟩
   intro f fe x y ix jy
   have fn := (b.space f).mp fe
-  exact (eval f fe x y ix jy).trans
-    (val x y (fn.output_mem_of_pairMember ix) (fn.output_mem_of_pairMember jy)).symm
+  balance [eval]
 
 end YesMetaZFC.SetTheory.Internal

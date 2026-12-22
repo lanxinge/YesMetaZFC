@@ -52,10 +52,10 @@ private theoremₛ ra_pc_leaves_finite_l (Z) {ω T F P} (hw : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP Z)
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   let φ : BinarySchema 1 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (ra_pc_leaf_row_m (.bound 2) (.bound 1) .newest) }
+    code := closedₛ set! (b p T) ⟪b ∈ T ∧ ⌜ra_pc_leaf_row_m⌝ₚ(T, p, b)⟫ }
   have sat p b : φ.denote ρ p b ↔ M.mem b T ∧ Ra_pc_leaf_row_d T p b := by
     simp only [φ, schema_read, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, ra_pc_leaf_row_sat_l Z.1]; rfl
-  obtainₛ G, hG := ⟪p ∈ F | ∃ b ∈ T, Ra_pc_leaf_row_d(T, p, b)⟫
+  letₛ G := ⟪p ∈ F | ∃ b ∈ T, Ra_pc_leaf_row_d(T, p, b)⟫
   apply ZF.finite_defined_image_l I Z hw (ZF.finite_subset_l I Z hf (fun p hp => ((hG p).mp hp).1)) φ ρ
   · intro p hp
     exact (((hG p).mp hp).2).imp (fun b => (sat p b).mpr)
@@ -67,9 +67,9 @@ private theoremₛ ra_pc_leaves_finite_l (Z) {ω T F P} (hw : M.IsOmega ω)
   · intro b
     refine (h b).trans ⟨?_, ?_⟩
     · rintro ⟨bT, p, hp, row⟩
-      exact ⟨p, (hG p).mpr ⟨hp, ⟨b, bT, row⟩⟩, (sat p b).mpr ⟨bT, row⟩⟩
+      balance via []
     · rintro ⟨p, hp, row⟩
-      exact ⟨((sat p b).mp row).1, p, ((hG p).mp hp).1, ((sat p b).mp row).2⟩
+      balance via []
 
 variable (k : M.Models KP) in
 set_predicate Ra_pc_param_d / ra_pc_param_m (ω A C x P) in M using k, k.1, (kp_pair_l k) :=
@@ -106,13 +106,13 @@ theoremₛ ra_pc_param_least_l (Z) .. (hw oa hC hx) :
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  obtainₛ B, hB := ⟪P ∈ C | Ra_pc_param_d(ω, A, C, x, P)⟫
+  letₛ B := ⟪P ∈ C | Ra_pc_param_d(ω, A, C, x, P)⟫
   have read P : M.mem P B ↔ Ra_pc_param_d k ω A C x P :=
     (hB P).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
-  obtain_dep ⟨R, hR⟩ := ra_pc_param_exists_l Z hw oa hC hx
+  obtainₛ R from ra_pc_param_exists_l Z hw oa hC hx
   obtain_dep ⟨P, hp, least⟩ := op_least_l Z I hw od ⟨R, (read R).mpr hR⟩ (fun Q hq => by
     obtain_dep ⟨fin, sub⟩ := ((read Q).mp hq).bounds_l Z hw tr
-    exact ⟨fin, fun b hb => (memδ b).mpr (sub b hb)⟩)
+    balance via [])
   exact ⟨P, (read P).mp hp, fun Q hq => least Q ((read Q).mpr hq)⟩
 
 /-- 最小叶参数集的实际降序函数图也属于原层。 -/

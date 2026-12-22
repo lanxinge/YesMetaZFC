@@ -28,7 +28,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
 include oa lev hs
 
 /-- 把三元基本运算的三个输入合在一个参数中，供单槽查询使用。 -/
-theoremₛ ra_rud_query_l (o : Rd_sym) :
+theoremₛ ra_rud_query_l (o) :
     ∃ φ : Formula 1 2, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
       ∀ (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2),
         Formula.satisfies ρ φ ↔ ∃ x y z, Rd_triple_d (ρ.bound 1).val x y z ∧
@@ -36,7 +36,7 @@ theoremₛ ra_rud_query_l (o : Rd_sym) :
   have t := ja_base_l K oa lev hs.1.2.1
   let φ := ra_rud_wit_m o (.newest : Term 3) (.bound 2) (.bound 1)
   have hd : φ.IsDelta0 := ra_rud_wit_delta_l ..
-  have cl : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  have cl : φ.FreeClosed := by closedₛ
   let P (q w : M.Domain) := ∃ T, M.mem T X ∧ Ra_rud_wit_d o T q w
   have read (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2) :
       Formula.satisfies ρ (.existsE (pr_base_m φ)) ↔ P (ρ.bound 1).val (ρ.bound 0).val := by
@@ -49,7 +49,7 @@ theoremₛ ra_rud_query_l (o : Rd_sym) :
   intro ρ
   refine (read ρ).trans ⟨?_,?_⟩
   · rintro ⟨_,_,x,_,y,_,z,_,u,h⟩
-    exact ⟨x,y,z,u,h⟩
+    balance via []
   rintro ⟨x,y,z,code,h⟩
   obtain_dep ⟨T,tx,tr,qt⟩ := ja_transitive_enclosure_l Z lev (ρ.bound 1).property
   obtain_dep ⟨r,yz,xr⟩ := code
@@ -59,7 +59,7 @@ theoremₛ ra_rud_query_l (o : Rd_sym) :
 
 include hw closed well g
 
-theoremₛ Ra_grade_d.rud_l (o : Rd_sym) :
+theoremₛ Ra_grade_d.rud_l (o) :
     ∃ p, M.mem p X ∧ ∀ ⦃q x y z w⦄, M.mem q X → Rd_triple_d q x y z →
       Rd_fun_d o x y z w → Ra_tm_d k X G p q w := by
   have t := ja_base_l K oa lev hs.1.2.1
@@ -75,13 +75,13 @@ theoremₛ Ra_grade_d.rud_l (o : Rd_sym) :
   obtain ⟨yx,zx⟩ := yz.mem_l M t.trans rx
   exact run qx (t.closed o x y z xx yx zx w h) ⟨x,y,z,⟨r,yz,xr⟩,h⟩
 
-theoremₛ Ra_grade_d.combine_l (o : Rd_sym) (ax : M.mem a X) (bx : M.mem b X) (dx : M.mem d X) :
+theoremₛ Ra_grade_d.combine_l (o) (ax : M.mem a X) (bx : M.mem b X) (dx : M.mem d X) :
     ∃ p, M.mem p X ∧ ∀ ⦃u x y z w⦄, Ra_tm_d k X G a u x → Ra_tm_d k X G b u y →
       Ra_tm_d k X G d u z → Rd_fun_d o x y z w → Ra_tm_d k X G p u w := by
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨q,qx,pair⟩ := t.pair_l k bx dx
   obtain_dep ⟨r,rx,triple⟩ := t.pair_l k ax qx
-  obtain_dep ⟨l,lx,op⟩ := g.rud_l Z hw oa lev closed well hs o
+  obtain_dep ⟨l,lx,op⟩ := fillₛ g.rud_l via [o]
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k rx lx
   refine ⟨p,px,?_⟩
   intro u x y z w hu hv hj val
@@ -102,6 +102,6 @@ theoremₛ Ra_grade_d.inverse_l (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I
   obtain_dep ⟨B,hb⟩ := rd_fun_exists_l k .fiber f y f
   have single : M.IsSingletonOf B x :=
     fun z => (hb z).trans ⟨fun zy => inj.2 z x y zy xy,fun e => e.symm ▸ xy⟩
-  exact un (fiber (con yx) (var yx) (con yx) hb) (ra_unwrap_l single)
+  balance [un, fiber, con, var, ra_unwrap_l]
 
 end YesMetaZFC.SetTheory.InnerModel

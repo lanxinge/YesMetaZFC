@@ -48,7 +48,7 @@ theoremₛ Ew_reduction_d.cut_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
       exact tx z (ext.map.inject.1.output_mem_of_pairMember xz) _ yz
     · intro yx
       obtain_dep ⟨x,z,xz,yz⟩ := ext.cofinal y yx
-      exact ⟨x,full.symm ▸ ext.map.inject.1.input_mem_of_pairMember xz,z,xz,yz⟩
+      chaseₛ [ext.map.inject]
   · have bx := ja_value_ordinals_l K cut.ordinal cut.level b₀ lt
     have vx := ja_value_mem_l K lt lv cut.level
     obtain_dep ⟨y,_,vy⟩ := ext.map.inject.1.2.2 V₀ vx

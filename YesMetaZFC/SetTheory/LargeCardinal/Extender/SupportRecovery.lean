@@ -31,7 +31,7 @@ theoremₛ Ew_raw_d.recover_l (base : Ew_source_d k ω d ζ X F)
     (trace : Eg_trace_d ω d ζ X j F) (raw : Ew_raw_d ω d ζ X F G R) :
     ∃ J, Wc_map_d G R Y J ∧ Ew_diag_d d ζ J j ∧
       ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω X j d ζ X p x := by
-  have src := ja_generated_source_l Z hw ob lx (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   have inside p x (val : Eg_denote_d ω X j d ζ X p x) : M.mem x Y := by
     obtain_dep ⟨n,a,f,_,⟨nw,inj,fx,fn⟩,hit⟩ := val
     exact (hull.read x).mpr ⟨n,nw,a,inj,f,fx,fn,hit⟩
@@ -39,7 +39,7 @@ theoremₛ Ew_raw_d.recover_l (base : Ew_source_d k ω d ζ X F)
     obtain_dep ⟨n,nw,a,inj,f,fx,fn,hit⟩ := (hull.read x).mp xy
     obtain_dep ⟨p,tag⟩ := pc_triple_exists_l k n a f
     exact ⟨p,n,a,f,tag,⟨nw,inj,fx,fn⟩,hit⟩
-  obtain_dep ⟨J,col,read⟩ := raw.present_l Z hw ob lx map dz base trace ty inside cover
+  obtain_dep ⟨J,col,read⟩ := fillₛ raw.present_l via []
   refine ⟨J,col,?_,read⟩
   intro x y xy
   obtain_dep ⟨p,⟨n,a,f,tag,name⟩,px⟩ := src.constant_l Z hw ζ (map.inject.1.input_mem_of_pairMember xy)
@@ -54,8 +54,8 @@ theoremₛ Eg_hull_d.recover_l (ne : ∃ x, M.mem x d) :
       ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω X j d ζ X p x := by
   obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
   obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq j d
-  have base := fam.direct_l Z hw ob lx ne map dz seq
+  haveₛ base := fam.direct_l via []
   obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
-  balance via [raw.recover_l Z hw ob lx map dz ty hull base (fam.trace_l Z seq X)]
+  balance via [(fillₛ raw.recover_l via [fam.trace_l Z seq X])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

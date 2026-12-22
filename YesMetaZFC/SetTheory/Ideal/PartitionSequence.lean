@@ -44,7 +44,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨p, hp, hpR⟩
       chaseₛ
     · rintro ⟨hi, hj, hij⟩
-      obtain_dep ⟨p, hp⟩ := I.total i j
+      obtainₛ p from I.total i j
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have wf : Wf_rel_d ω R := by
     intro A _ h
@@ -56,14 +56,13 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     balance [id_part_of_enum_l] via [enum E]
   let ρ : Env M 7 := ⟨fun i => [ω,D,J,S,H,ν,t].get i,fun _ => ω⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ part_first_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-      (.bound 8) (.bound 9) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (W n G ω D J S H ν t) ⟪⌜part_first_m⌝ₚ(ω, D, J, S, H, ν, t, G, n, W)⟫ }
   have read G n W : φ.denote (ρ.push G) n W ↔ Part_first_d ω D J S H ν t G n W :=
     readₛ part_first_sat_l kp.1 (((ρ.push G).push n).push W) ..
   have total n G (hn : M.mem n ω) (fg : M.IsSetFunction I G)
       (_ : ∀ i, M.mem i ω → Rd_entry_d i n R → ∃ W, M.mem W P ∧ M.PairMember I i W G) :
       ∃ W, M.mem W P ∧ φ.denote (ρ.push G) n W := by
-    obtain_dep ⟨E,eP,nE⟩ := hH.2.2 n hn
+    chaseₛ [hH] at n as ⟨E,eP,nE⟩
     have subE := (hP E).mp eP
     have d := dense n E hn nE
     have candidates : ∃ W, M.mem W P ∧ Part_next_d ω D J S H G n W := by
@@ -86,7 +85,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
         have eq : i = j := Structure.SuccessorOf.predecessor_eq kp.1 (ow.mem hi) s sj
         subst j
         have eq := fg.2 i V U iv ju
-        exact eq ▸ ((cut b).mp (wC b hb)).2
+        balance [eq]
       · obtain_dep ⟨W,wE,p⟩ := partition subE d
         obtain_dep ⟨wP,wH⟩ := base p wE
         exact ⟨W,wP,p,wH,fun i hi V hV => (h ⟨i,hi,V,hV⟩).elim⟩
@@ -97,7 +96,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨j,hj,least⟩ := oν.wellOrder.least C (fun a ha => ((index a).mp ha).1)
       ⟨i,(index i).mpr ⟨hi,W,iw,wG⟩⟩
     obtain_dep ⟨hjν,V,jv,vG⟩ := (index j).mp hj
-    refine_pack ⟨V,ft.output_mem_of_pairMember jv,(read G n V).mpr ⟨j,hjν,jv,vG,fun k kj U ku hu => ?_⟩⟩
+    refine_pack ⟨V,by chaseₛ,(read G n V).mpr ⟨j,hjν,jv,vG,fun k kj U ku hu => ?_⟩⟩
     have hkν := oν.transitive j hjν k kj
     rcases least k ((index k).mpr ⟨hkν,U,ku,hu⟩) with eq | jk
     · exact oν.wellOrder.linear.irrefl j hjν ((kp.1.eq_of_same_members _ _ eq).symm ▸ kj)
@@ -117,7 +116,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · exact (mj i ij W iw ((next W).mp wG)).elim
     · exact (mi j ji V jv ((next V).mpr vK)).elim
   letₛ Z := ⟪ω ×ₖ P⟫
-  obtain_dep ⟨K,hK⟩ := power Z
+  obtainₛ K from power Z
   obtain_dep ⟨F,ff,step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hZ hK wf
   have selected {n W} (e : Rd_entry_d n W F) : Part_next_d ω D J S H F n W := by
     balance via [(read F n W).mp (step n W e)]
@@ -127,7 +126,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨n,W,h⟩ := ff.1.1 p hp
     exact ⟨n,W,ff.input_mem_of_pairMember ⟨p,h,hp⟩,h⟩
   · intro n hn
-    exact (ff.2.2 n hn).imp fun _ h => h.2
+    balance [ff.2.2]
   · exact fun n m Wn Wm b hn s en em hb => (selected em).2.2 n hn Wn ⟨s,en,(selected en).1⟩ b hb
 
 end YesMetaZFC.SetTheory.Ideal

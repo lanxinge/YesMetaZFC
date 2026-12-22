@@ -51,14 +51,14 @@ theoremₛ eg_stage_iff_l (hist : Ra_history_d A s W G) (tw : M.mem T W) :
   · rintro ⟨part,r,rs,rt⟩
     exact ⟨r,hist.1.mem rs,read r T rt,ra_height_part_iff_l.mp part⟩
   · rintro ⟨r,or',lt,part⟩
-    have rs := ra_level_lt_l K hist.1 or' lw lt tw
-    obtain_dep ⟨B,_,rb⟩ := hist.2.1.2.1 r rs
+    haveₛ rs := ra_level_lt_l via [K, hist.1]
+    chaseₛ [hist.2.1] at r as ⟨B,_,rb⟩
     exact ⟨ra_height_part_iff_l.mpr part,r,rs,ja_value_unique_l K (read r B rb) lt ▸ rb⟩
 
 include Z in
 /-- 出现高度引理排除了所有包含 U 的更大测试层。 -/
 theoremₛ eg_slice_iff_l (ob : M.IsOrdinal β) (db : M.mem δ β) (bb : M.mem b β)
-    (hist : Ra_history_d A s W G) (ht : Ra_height_d δ W)
+    (hist) (ht : Ra_height_d δ W)
     (oi : M.IsOrdinal i) (lu : InnerModel.Ja_value_d A i U)
     (out : ∀ T P, M.MemberSubset U T → Eg_piece_d ω χ F T P → ¬ M.mem P W)
     (left : Eg_piece_d ω χ F U R) (right : Eg_piece_d ω δ F U S)
@@ -76,8 +76,8 @@ theoremₛ eg_slice_iff_l (ob : M.IsOrdinal β) (db : M.mem δ β) (bb : M.mem b
       (right.entry_l k nw wide (sub x xt)).mp hit⟩
   · rintro ⟨di,ib,gb,T,Q,P,lt,lq,piece,pq,xt,⟨n,nw,inj,ar⟩,hit⟩
     have gd := (ht γ).mpr ⟨gw,ob.mem gb⟩
-    have tw := lt.mem_l Z frame ((ht ξ).mpr ⟨iw,(ob.mem bb).mem ib⟩)
-    have qw := lq.mem_l Z frame gd
+    haveₛ tw := lt.mem_l via [(ht ξ).mpr ⟨iw,(ob.mem bb).mem ib⟩]
+    haveₛ qw := lq.mem_l via []
     have pw := ja_value_trans_l K lw _ qw _ pq
     have sub : M.MemberSubset T U := by
       obtain_dep ⟨r,or',tr,_⟩ := lt

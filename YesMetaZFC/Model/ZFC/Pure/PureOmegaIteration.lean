@@ -78,8 +78,8 @@ theoremₛ sequencePure_correct (hℳ) .. (hRep) (sequence length seed : Carrier
   rfl
 
 noncomputable def graph (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort] :=
-  .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil))
-    (applyTemplate (sequencePure step) (.cons (.fvar .here) (.cons (.bvar .here) (.cons (.fvar (.there .here)) .nil))))
+  .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons bₘ[.here] .nil))
+    (applyTemplate (sequencePure step) 𝒂ₘ(vₘ[.here] , bₘ[.here] , vₘ[.there .here]))
 
 theoremₛ graph_correct (hℳ) .. (hRep sequence seed) :
     (graph step).satisfies (templateEnv (.cons sequence (.cons seed .nil))) ↔
@@ -115,9 +115,9 @@ theoremₛ functional (hℳ) .. (hRep hTotal seed) :
   have hFunction : (Project.FirstOrderSemantics.reduct ℳ).IsClassFunctionOnTransfiniteSequences
       (PureKuratowskiProject.interpretation hℳ) ((history step).denote env) :=
     hOperator.symm ▸ operator_functional hℳ hTotal seed
-  obtain ⟨sequence,hSequence⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists
-    (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) env (history step) hFunction
-    ((omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)))
+  obtain ⟨sequence,hSequence⟩ := fillₛ _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists via [
+    project_modelsZF hℳ, hFunction,
+    (omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))]
   refine ⟨sequence,(graph_correct hℳ hRep sequence seed).mpr (hOperator ▸ hSequence),?_⟩
   intro other hOther
   have hOther := (graph_correct hℳ hRep other seed).mp hOther
@@ -157,6 +157,6 @@ theoremₛ iterates_of_graph (hℳ) {step : Project.BinarySchema 0}
     obtain_dep ⟨next,hNext,_⟩ := hTotal (value hℳ sequence input)
     obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨succ hℳ input,hRestriction⟩
     have hEqual := (hUnique _ hOutput).trans (hUnique next (Or.inr (Or.inl ⟨_,hSuccessor,hNext⟩))).symm
-    exact hEqual.symm ▸ hNext
+    balance [hEqual.symm]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureOmegaIteration

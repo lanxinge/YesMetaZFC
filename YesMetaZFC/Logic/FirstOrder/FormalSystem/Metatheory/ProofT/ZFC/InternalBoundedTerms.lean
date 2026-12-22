@@ -11,20 +11,19 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-noncomputable def boundedAt (universal : Bool) (body : SetFormula [.set] free) (limit : SetOpenTerm free) : SetOpenFormula free :=
+noncomputable defₛ boundedAt (universal : Bool) (body : SetFormula [.set] free) (limit : SetOpenTerm free) : SetOpenFormula free :=
   if universal then ObjectBoundedReflection.allAt body limit else ObjectBoundedReflection.existsAt body limit
 
-noncomputable def boundedBody (universal : Bool) (body : SetOpenFormula (.set :: free)) : SetOpenFormula (.set :: free) :=
-  boundedAt universal (body.abstractFreeTop.weakenFree SetSort.set) (.fvar .here)
+noncomputable defₛ boundedBody (universal) (body : SetOpenFormula (.set :: free)) : SetOpenFormula (.set :: free) :=
+  boundedAt universal (body.abstractFreeTop.weakenFree SetSort.set) vₘ[.here]
 
-noncomputable def boundedResult (universal : Bool) (body : SetOpenFormula (.set :: free)) (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
+noncomputable defₛ boundedResult (universal) (body : SetOpenFormula (.set :: free)) (limit) : SetOpenFormula (.set :: free) :=
   boundedAt universal (body.abstractFreeTop.weakenFree SetSort.set) (limit.weakenFree SetSort.set)
 
-noncomputable def boundedEquality (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
-  limit.weakenFree SetSort.set ≐ₘ .fvar .here
+noncomputable defₛ boundedEquality (limit) : SetOpenFormula (.set :: free) :=
+  limit.weakenFree SetSort.set ≐ₘ vₘ[.here]
 
-theoremₛ boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool)
-    (body : SetFormula [.set] free) (limit : SetOpenTerm free) :
+theoremₛ boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal body limit) :
     formula 𝒩 values (boundedAt universal body limit) =
       node 𝒩 (if universal then 9 else 10) [node 𝒩 (if universal then 7 else 5)
         [(node 𝒩 2 [(node 𝒩 RelationSymbol.membership.ctorIdx []), (node 𝒩 0 [node 𝒩 0 []]), term 𝒩 values limit]),
@@ -34,7 +33,7 @@ theoremₛ boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool
   all_goals rw [ObjectCodeInstantiation.term_weakenBound]; rfl
 
 theoremₛ boundedResult_code (values) (named : 𝒩.Carrier .set)
-    (universal positive : Bool) (body : SetOpenFormula (.set :: free)) (limit) :
+    (universal positive : Bool) (body limit) :
     formula 𝒩 (ObjectCodeInstantiation.prepend named values) (polarity positive (boundedResult universal body limit)) =
       formula 𝒩 values (polarity positive (boundedAt universal body.abstractFreeTop limit)) := by
   have h : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedResult universal body limit) =
@@ -46,11 +45,11 @@ theoremₛ boundedResult_code (values) (named : 𝒩.Carrier .set)
   | false => exact congrArg (fun code => node 𝒩 4 [code]) h
 
 theoremₛ bounded_transport_derives (universal positive body limit) :
-    Derives intrinsic_zfc_theory [] (.imp (boundedEquality limit)
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (boundedEquality limit)
       (.imp (polarity positive (boundedBody universal body)) (polarity positive (boundedResult universal body limit)))) := by
   apply source_complete
   intro 𝒩 _ env
-  change (limit.weakenFree SetSort.set).eval env = (.fvar .here : SetOpenTerm (.set :: free)).eval env → _
+  change (limit.weakenFree SetSort.set).eval env = (vₘ[.here] : SetOpenTerm (.set :: free)).eval env → _
   intro he
   have ht : (boundedBody universal body).satisfies env ↔ (boundedResult universal body limit).satisfies env := by
     cases universal <;> simp only [boundedBody, boundedResult, boundedAt, Bool.false_eq_true, ite_false, ite_true,

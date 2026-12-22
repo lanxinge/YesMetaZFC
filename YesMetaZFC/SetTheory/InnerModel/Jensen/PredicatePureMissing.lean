@@ -35,7 +35,7 @@ theoremₛ rth_positive_exists_l (c X D ρ a p : M.Domain) :
     ∃ u, Rd_quad_d(u,p,b,q,T) ∧ Ra_mc_row_d(ω,c,X,a,u,z)⟫
   refine ⟨t,fun z => (read z).trans (and_iff_right_of_imp ?_)⟩
   rintro ⟨_,_,_,_,_,_,_,_,_,x,y,j,s,xy,js,xa,seq,b,i,_,_,_,_,iw,idx,num,_⟩
-  have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
+  haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
   exact (hu z).mpr ⟨x,xa,y,(hp y).mpr ⟨j,jw,s,(hs s).mpr seq,js⟩,xy⟩
 
 theoremₛ Rth_level_d.table_l (h : Rth_level_d k ω c X θ n D ρ) (a p : M.Domain) :
@@ -71,7 +71,7 @@ theoremₛ Rth_level_d.entry_l (h : Rth_level_d k ω c X θ n D ρ) :
     · exact (h.zero_l empty).read_l.mpr ⟨at',px,tx,read⟩
     · obtain_dep ⟨B,σ,v,next⟩ := h.prev_l hw su
       obtain ⟨rfl,rfl⟩ := u.unique_l Z hw ot v
-      exact next.read_l.mpr ⟨at',px,tx,f⟩
+      balance [next.read_l.mpr]
 
 theoremₛ Rth_drop_d.missing_l (kt : M.mem κ θ) (h : Rth_drop_d k ω c X θ κ n D ρ) :
     M.mem ρ θ ∧ ∃ p, M.mem p X ∧ ∃ t, Rth_table_d k ω c X θ n ρ p t ∧ ¬ M.mem t X := by

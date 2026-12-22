@@ -31,14 +31,14 @@ set_predicate CH_d / ch_m[𝒞] () bound in M using I :=
 
 end
 
-noncomputable def ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨ch_m 𝒞, ch_m_freeClosed 𝒞⟩
+noncomputable defₛ ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨ch_m 𝒞, ch_m_freeClosed 𝒞⟩
 
-noncomputable def ZFC_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = ch_sentence_l 𝒞
+noncomputable defₛ ZFC_CH (𝒞) : Theory := fun s => ZFC s ∨ s = ch_sentence_l 𝒞
 
-noncomputable def not_ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence :=
+noncomputable defₛ not_ch_sentence_l (𝒞) : Sentence :=
   ⟨.neg (ch_m 𝒞), by simp only [Definitional.Formula.FreeClosed]; exact ch_m_freeClosed 𝒞⟩
 
-noncomputable def ZFC_not_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = not_ch_sentence_l 𝒞
+noncomputable defₛ ZFC_not_CH (𝒞) : Theory := fun s => ZFC s ∨ s = not_ch_sentence_l 𝒞
 
 namespace ZF
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -52,8 +52,8 @@ theoremₛ hartogs_bound_l (hZF : M.Models ZF) {κ X} (hκ : M.IsOrdinal κ)
       (KP.intersection_exists_d (ZF.modelsKP hZF) α κ) with he | hακ | hκα
   · exact False.elim (hn (hZF.1.eq_of_same_members α κ he ▸ hαX))
   · exact hακ
-  · obtainₛ F, hF := ⟪κ ↪ α⟫ using I via (hα.transitive κ hκα)
-    obtain ⟨G, hG⟩ := hαX
+  · letₛ F := ⟪κ ↪ α⟫ using I via (hα.transitive κ hκα)
+    obtainₛ G from hαX
     exact False.elim (hn (ZF.exists_compositionInjection hZF I hF hG))
 
 /-- 超过 ω₁ 的可区分实数族直接否定原 CH 句子的语义。 -/
@@ -69,7 +69,7 @@ theoremₛ not_ch_l (hZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf
     ⟨fun h => (hκ.2 α (hκ'.1.mem h)).mpr ((hκ'.2 α (hκ'.1.mem h)).mp h),
       fun h => (hκ'.2 α (hκ.1.mem h)).mpr ((hκ.2 α (hκ.1.mem h)).mp h)⟩)
   subst κ'
-  obtain ⟨F, hF⟩ := hμP
+  obtainₛ F from hμP
   balance [hn, ZF.exists_compositionInjection] via [hCH]
 
 end ZF
@@ -84,8 +84,8 @@ theoremₛ continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω
   let hZF := models_zf_l hZFC
   have hn : ¬ M.CardinalLessOrEqual I κ ω := by
     rintro ⟨G, hG⟩
-    obtain ⟨F, hF⟩ := hb
-    have hPω := ZF.exists_compositionInjection hZF I hF hG
+    obtainₛ F from hb
+    haveₛ hPω := ZF.exists_compositionInjection via []
     have hc := ZF.cardinalLess_powerSet hZF I hP
     balance [hc.2, ZF.equinumerous_of_cardinalLessOrEqual, hc.1]
   exact_pack ⟨ω, P, κ, hω, hP, by balance [ZF.hartogs_bound_l] , hb⟩

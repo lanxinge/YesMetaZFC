@@ -21,7 +21,7 @@ theoremₛ rs_pullback_eq_l (hZF : M.Models ZF) {ω c X R D E P Q U V t f g f' g
     (hD : M.mem D X) (hP : Source_d X D P) (hU : Rel_ultra_d D P U) (hV : Rel_ultra_d E Q V)
     (ht : Push_d D E P Q U V t) (hf : Sfun_d X D f) (hg : Sfun_d X D g)
     (hF : Cp0_d E D X t f f') (hG : Cp0_d E D X t g g') : Rp_eq_d X U f g ↔ Rp_eq_d X V f' g' := by
-  obtain_dep ⟨A, hAX, ha⟩ := sc_equalizer_l I hZF hω hX hm theory hD hf hg.1
+  obtain_dep ⟨A, hAX, ha⟩ := fillₛ sc_equalizer_l via [hm, hf, hg.1]
   have hAP := (hP A).mpr ⟨hAX, fun v hv => ((ha v).mp hv).1⟩
   obtain_dep ⟨B, hB, hb, he⟩ := ht.2 A hAP
   have spec v : M.mem v B ↔ M.mem v E ∧ ∃ x, M.mem x X ∧ Rd_entry_d v x f' ∧ Rd_entry_d v x g' := by
@@ -31,7 +31,7 @@ theoremₛ rs_pullback_eq_l (hZF : M.Models ZF) {ω c X R D E P Q U V t f g f' g
       exact ⟨hv, x, hx, (hF.value_l ht.1 (hf.function_l hX) hvw).mpr hfx,
         (hG.value_l ht.1 (hg.function_l hX) hvw).mpr hgx⟩
     · rintro ⟨hv, x, hx, hfx, hgx⟩
-      obtain_dep ⟨w, hw, hvw⟩ := ht.1.2.1 v hv
+      chaseₛ [ht.1] at v as ⟨w, hw, hvw⟩
       exact ⟨hv, w, (ha w).mpr ⟨hw, x, hx, (hF.value_l ht.1 (hf.function_l hX) hvw).mp hfx,
         (hG.value_l ht.1 (hg.function_l hX) hvw).mp hgx⟩, hvw⟩
   exact (rp_eq_member_l hU hAP ha).symm.trans (he.symm.trans (rp_eq_member_l hV hB spec))
@@ -93,17 +93,17 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
     ((hG₀ g).mp hg).1 ((hG₀ g).mp hg).2
   have s₁ g (hg : M.mem g G₁) := sc_function_domain_l (theory.algebra_l _ (ZF.modelsKP hZF) hX hm)
     ((hG₁ g).mp hg).1 ((hG₁ g).mp hg).2
-  obtain_dep ⟨K, hK, hk⟩ := rs_pullback_family_l hZF hω hX hm theory hD₁ hD₀ htX ht.1 hG₀ hG₁
+  obtain_dep ⟨K, hK, hk⟩ := fillₛ rs_pullback_family_l via [ht.1]
   obtain_dep ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU₀.base hU₁.base hM₀.map hM₁.map hK (fun f g f' g' hf hg =>
     rs_pullback_eq_l I hZF hω hX hm theory hD₀ hP₀ hU₀ hU₁ ht
       (s₀ f (hK.input_mem_of_pairMember hf)) (s₀ g (hK.input_mem_of_pairMember hg)) ((hk f f').mp hf).2.2 ((hk g g').mp hg).2.2)
-  obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ A from scode_exists_l I hZF hω
+  letₛ E := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨K, j, hK, hk, ⟨hj, A, hA, fun z e₀ e₁ hz he₀ he₁ hh => ?_⟩, lift⟩
   obtain_dep ⟨n, F, r, hcode⟩ := (hA z).mp hz
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hcode.2.1
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
-  obtain_dep ⟨a₀, ha₀, finite⟩ := rp_finite_representatives_l I hZF hω hb hM₀.map he₀
+  obtain_dep ⟨a₀, ha₀, finite⟩ := fillₛ rp_finite_representatives_l via [hM₀.map]
   obtain_dep ⟨u₀, hu₀, eval₀⟩ := smap_assign_exists_l I hZF hM₀.map.projection ha₀
   obtain_dep ⟨u₁, hu₁, image⟩ := smap_assign_exists_l I hZF hj.1 hu₀
   -- 两端的新赋值只需在本公式的内部有限支撑上与原赋值一致。
@@ -114,39 +114,39 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
     refine ⟨forward i x hi, fun hx => ?_⟩
     chaseₛ [hf.2, hg.1]
   have left := agree hu₀ he₀ (fun i B hi hiB => by
-    obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i (bω i hi)
-    obtain_dep ⟨C, _, hgC⟩ := hM₀.map.projection.2.2 g hg
+    chaseₛ [ha₀] at i as ⟨g, hg, hig⟩
+    chaseₛ [hM₀.map.projection] at g as ⟨C, _, hgC⟩
     exact hu₀.1.2 i C B (eval₀ i (bω i hi) g C hig hgC) hiB ▸ finite i hi g C hig hgC)
   have right := agree hu₁ he₁ (fun i C hi hiC => by
-    obtain_dep ⟨B, hB, hiB⟩ := hu₀.2.2 i (bω i hi)
-    obtain_dep ⟨D, _, hBD⟩ := hj.1.2.2 B hB
+    chaseₛ [hu₀] at i as ⟨B, hB, hiB⟩
+    chaseₛ [hj] at B as ⟨D, _, hBD⟩
     exact hu₁.1.2 i D C (image i (bω i hi) B D hiB hBD) hiC ▸
       hh i (bω i hi) B D ((left i B hi).mp hiB) hBD)
   have truth {o C T f g} (model : Smdl_d I o C T)
       (hf : M.IsSetFunctionFromTo I f ω C) (hg : M.IsSetFunctionFromTo I g ω C)
       (same : Senv_agree_d I b f g) : Satisfies_d I ω o z f ↔ Satisfies_d I ω o z g := by
-    obtainₛ Q, hQ := ⟪ω ⟶ C⟫ using I
+    letₛ Q := ⟪ω ⟶ C⟫ using I
     exact (satisfies_decode_l I hZF.1 model hcode hQ).trans
       ((ssat_agree_l I hZF hcode.2.1 bound hQ hcode.2.2 ((hQ f).mpr hf) ((hQ g).mpr hg) same).trans
         (satisfies_decode_l I hZF.1 model hcode hQ).symm)
   apply (truth hM₀.code hu₀ he₀ left).symm.trans
   apply Iff.trans ?_ (truth hM₁.code hu₁ he₁ right)
-  obtainₛ a₁, ha₁, comp := ⟪K ∘ a₀⟫ via ha₀, hK
+  obtainₛ a₁, ha₁, comp := ⟪K ∘ a₀⟫
   have a₀X : M.IsSetFunctionFromTo I a₀ ω X := ⟨ha₀.1, ha₀.2.1, fun i hi =>
     (ha₀.2.2 i hi).imp fun g hg => ⟨((hG₀ g).mp hg.1).1, hg.2⟩⟩
   have a₁X : M.IsSetFunctionFromTo I a₁ ω X := ⟨ha₁.1, ha₁.2.1, fun i hi =>
     (ha₁.2.2 i hi).imp fun g hg => ⟨((hG₁ g).mp hg.1).1, hg.2⟩⟩
   have r₀ : Rs_eval_d I ω D₀ X R p₀ a₀ u₀ := by
     intro i hi
-    obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i hi
-    obtain_dep ⟨B, _, hgp⟩ := hM₀.map.projection.2.2 g hg
+    chaseₛ [ha₀] at i as ⟨g, hg, hig⟩
+    chaseₛ [hM₀.map.projection] at g as ⟨B, _, hgp⟩
     exact_pack ⟨g, B, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), hgp, by balance [eval₀]⟩
   have r₁ : Rs_eval_d I ω D₁ X R p₁ a₁ u₁ := by
     intro i hi
-    obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i hi
-    obtain_dep ⟨B, _, hgp⟩ := hM₀.map.projection.2.2 g hg
-    obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g hg
-    obtain_dep ⟨C, _, hgp'⟩ := hM₁.map.projection.2.2 g' hg'
+    chaseₛ [ha₀] at i as ⟨g, hg, hig⟩
+    chaseₛ [hM₀.map.projection] at g as ⟨B, _, hgp⟩
+    chaseₛ [hK] at g as ⟨g', hg', hgg⟩
+    chaseₛ [hM₁.map.projection] at g' as ⟨C, _, hgp'⟩
     exact_pack ⟨g', C, (comp i g').mpr ⟨hi, g, hig, hgg⟩, by balance [Iff.mpr, rf_fun_mem_l, hZF.1, s₁] , hgp',
       by balance [image, eval₀, lift]⟩
   have point v w (hvw : Rd_entry_d v w t) f :
@@ -154,16 +154,16 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
     constructor
     · intro h i hi
       obtain_dep ⟨g, x, hig, _, hwx, hix⟩ := h i hi
-      have hg := ha₀.output_mem_of_pairMember hig
-      obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g hg
+      chaseₛ as hg : M.mem g G₀
+      chaseₛ [hK] at g as ⟨g', hg', hgg⟩
       exact_pack ⟨g', x, (comp i g').mpr ⟨hi, g, hig, hgg⟩, by balance [Iff.mpr, rf_fun_mem_l, hZF.1, s₁] ,
         (rf_val_mem_l I hZF.1 hX hm ((hG₁ g').mp hg').1).mpr
           ((((hk g g').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mpr
             ((rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mp hwx)), hix⟩
     · intro h i hi
       obtain_dep ⟨g', x, hig', _, hvx, hix⟩ := h i hi
-      obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i hi
-      obtain_dep ⟨g'', hg'', hgg⟩ := hK.2.2 g hg
+      chaseₛ [ha₀] at i as ⟨g, hg, hig⟩
+      chaseₛ [hK] at g as ⟨g'', hg'', hgg⟩
       have eq := ha₁.1.2 i g' g'' hig' ((comp i g'').mpr ⟨hi, g, hig, hgg⟩)
       exact_pack ⟨g, x, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), (rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mpr
         ((((hk g g'').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mp
@@ -174,15 +174,15 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
   have trace v : M.mem v C ↔ M.mem v D₁ ∧
       ∃ f, M.mem f E ∧ Pe_assign_d I ω D₁ X R a₁ f v ∧ Satisfies_d I ω c z f := by
     refine (hC v).trans ⟨?_, ?_⟩
-    · chaseₛ
-    · chaseₛ [ht.1.2]
+    · balance via []
+    · balance via [ht.1.2]
   have read {D P U A : M.Domain} (hU : Rel_ultra_d D P U) (hAP : M.mem A P) (ψ : M.Domain → Prop)
       (hA : ∀ v, M.mem v A ↔ M.mem v D ∧ ψ v) : M.mem A U ↔ ∃ B, M.mem B U ∧ ∀ v, M.mem v B → ψ v := by
     refine ⟨fun h => ⟨A, h, fun v hv => ((hA v).mp hv).2⟩, ?_⟩
     rintro ⟨B, hB, hb⟩
     exact hU.upward B A hB hAP (fun v hv => (hA v).mpr ⟨hU.base.bounds B hB v hv, hb v hv⟩)
-  have los₀ := rs_satisfies_l hZF hω hX hm theory uniform₀ hD₀ hP₀ hU₀ hG₀ hM₀ hE hA ((hE a₀).mpr a₀X) hu₀ r₀ hz
-  have los₁ := rs_satisfies_l hZF hω hX hm theory uniform₁ hD₁ hP₁ hU₁ hG₁ hM₁ hE hA ((hE a₁).mpr a₁X) hu₁ r₁ hz
+  haveₛ los₀ := rs_satisfies_l via [(hE a₀).mpr a₀X]
+  haveₛ los₁ := rs_satisfies_l via [(hE a₁).mpr a₁X]
   exact los₀.trans ((read hU₀ hBP _ hB).symm.trans (measure.symm.trans ((read hU₁ hCQ _ trace).trans los₁.symm)))
 
 end YesMetaZFC.SetTheory.Internal

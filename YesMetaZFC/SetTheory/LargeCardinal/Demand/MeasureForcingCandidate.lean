@@ -45,7 +45,7 @@ theoremₛ rq_reindex_charts_l (CN : N.Models ZFC)
     obtain_dep ⟨p,hp,s,hs,hc⟩ := code
     exact ⟨e p,image_kpair_l e ef hp,e s,image_kpair_l e ef hs,image_kpair_l e ef hc⟩
   let ρ : Env N 3 := ⟨fun i => [π,F,e L].get i,fun _ => π⟩
-  let φ : BinarySchema 3 := {code := closedₛ (rq_reindexed_chart_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 3 := {code := closedₛ set! (d V π F K) ⟪⌜rq_reindexed_chart_m⌝ₚ(K, F, π, V, d)⟫}
   have sat V d : φ.denote ρ V d ↔ Rq_reindexed_chart_d (e L) F π V d := readₛ rq_reindexed_chart_sat_l ZN.1 ..
   obtain_dep ⟨D,K,kf,law⟩ := ZFC.collect_choice_l J CN φ ρ V_t (fun V v_t => by
     obtain_dep ⟨U,_,uv⟩ := bij.2 V v_t
@@ -75,17 +75,17 @@ theoremₛ rq_reindex_charts_l (CN : N.Models ZFC)
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := (quad code).unique_l oldcode'
     obtain_dep ⟨rfl,rfl,_,rfl⟩ := newcode.unique_l newcode'
     refine_pack ⟨A',r,code',v,comp,fun B => (basis B).trans (and_congr_right fun _ => ?_),h,?_⟩
-    · chaseₛ
+    · balance via []
     · intro f a fa
       have hf := (fn0_function_l kp old.function).input_mem_of_pairMember uc
       obtain_dep ⟨n,Y,G,γ,w,_,c',_,_,h₀⟩ := old.row U c uc
       obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := code.unique_l c'
-      exact ag (e f) ((image_member_l e ei ef).mpr (h₀.function.input_mem_of_pairMember fa))
-        (e a) ((image_member_l e ei ef).mpr (h₀.function.output_mem_of_pairMember fa)) ((edge f a q).mp fa)
+      exact ag (e f) ((image_member_l e ei ef).mpr (by chaseₛ [h₀.function]))
+        (e a) ((image_member_l e ei ef).mpr (by chaseₛ [h₀.function])) ((edge f a q).mp fa)
   refine ⟨D,K,⟨fn0_of_function_l kn kf,fun V d vd => ?_⟩,bij,fun U c X A δ q V uc code uv => ?_⟩
-  · obtain_dep ⟨u,_,uv⟩ := bij.2 V (kf.input_mem_of_pairMember vd)
-    obtain ⟨U,u_t,rfl⟩ := (ef U_t u).mp (bij.1.1.input_mem_of_pairMember uv)
-    obtain_dep ⟨c,_,uc⟩ := old.function.2.1 U u_t
+  · obtain_dep ⟨u,_,uv⟩ := bij.2 V (by chaseₛ)
+    obtain ⟨U,u_t,rfl⟩ := (ef U_t u).mp (by chaseₛ)
+    chaseₛ [old.function] at U as ⟨c,_,uc⟩
     obtain_dep ⟨n,X,A,δ,q,nw,code,xx,_,_⟩ := old.row U c uc
     obtain_dep ⟨A',r,cd,v,_,_,h,_⟩ := read uc code uv vd
     exact_pack ⟨e n,e X,A',e δ,r,(image_member_l e ei ef).mpr nw,cd,
@@ -103,9 +103,9 @@ theoremₛ rq_reindex_words_l {ω U_t L i} {V_t π}
   let kp := ZF.modelsKP Z
   let kn := ZF.modelsKP ZN
   obtain_dep ⟨L',words'⟩ := ZF.fseq_space_exists_l J ZN hw' V_t
-  have es := image_fseq_l Z ZN e ei ef hw hw' words
-  obtain_dep ⟨F,fb,law,_⟩ := ZF.fseq_recode_l J ZN hw' es words' bij
-  obtainₛ G, gb, inv := ⟪invₛ(F)⟫ via fb
+  haveₛ es := image_fseq_l via []
+  obtain_dep ⟨F,fb,law,_⟩ := fillₛ ZF.fseq_recode_l via []
+  obtainₛ G, gb, inv := ⟪invₛ(F)⟫
   have ei' := image_injection_l (hEN := ZN.1) (hPN := KP.exists_pair kn) e ei ef ii
   obtain_dep ⟨i',fn,comp⟩ := ZF.exists_compositionFunction ZN J gb.1.1 ei'.1
   refine ⟨L',i',words',⟨fn,?_⟩,fun t' j => ?_⟩
@@ -116,10 +116,10 @@ theoremₛ rq_reindex_words_l {ω U_t L i} {V_t π}
       obtain_dep ⟨t,k,tk,eq,ej⟩ := (image_entries_l e ef ii.1.1.1 u j).mp uj
       exact ⟨t,k,tk,ej,((law (e t) t').mp ((inv t' (e t)).mp (eq.symm ▸ tu))).2⟩
     · rintro ⟨t,k,tk,rfl,rec⟩
-      have tl := ii.1.input_mem_of_pairMember tk
+      chaseₛ as tl : M.mem t L
       have it := (image_entry_iff_l e ei ef (KP.exists_pair kp) ZN.1 t k i).mp tk
       have tg := (inv t' (e t)).mpr ((law (e t) t').mpr ⟨(image_member_l e ei ef).mpr tl,rec⟩)
-      exact (comp t' (e k)).mpr ⟨gb.1.1.input_mem_of_pairMember tg,e t,tg,it⟩
+      exact (comp t' (e k)).mpr ⟨by chaseₛ,e t,tg,it⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureForcingIndex
@@ -164,7 +164,7 @@ private theoremₛ rq_sections_image_l {ω P Q T s t n U l X} {t' U'}
   · rintro ⟨E,V,Y,r,nV,ev,yy,fr,rs,sec⟩
     have eq := tf'.2 (e n) V U' nV nU'
     subst V
-    have xx' := rq_words_image_l Z ZN e ei ef hw hw' lw xx
+    haveₛ xx' := rq_words_image_l via []
     obtain_dep ⟨a,ae⟩ := v.2.1 E ev
     have eq := (fn0_function_l kn ((xx' a).mp (v.1.1 E ev a ae))).2.1.eq ZN.1
       (fn0_function_l kn ((yy a).mp ((sec a).mp ae).1)).2.1
@@ -172,8 +172,8 @@ private theoremₛ rq_sections_image_l {ω P Q T s t n U l X} {t' U'}
     subst l
     have eq := ZN.1.eq_of_same_members Y (e X) fun a => (yy a).trans (xx' a).symm
     subst Y
-    obtain_dep ⟨m,r₀,_,rf,mn,er⟩ := image_finite_function_pull_l Z ZN e ei ef hw hw'
-      ((image_member_l e ei ef).mpr nw) (fn0_function_l kn fr)
+    obtain_dep ⟨m,r₀,_,rf,mn,er⟩ := fillₛ image_finite_function_pull_l via
+      [(image_member_l e ei ef).mpr nw, fn0_function_l kn fr]
     have eq := ei mn
     subst m
     subst r
@@ -205,9 +205,9 @@ theoremₛ rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L} {t' V_t K π}
   have conc {n U : M.Domain} {V : N.Domain} (nU : Rd_entry_d n U t) (uv : Rd_entry_d (e U) V π) :
       (∃ E, Td_section_test_d ω P Q T s t n E) ↔
         ∃ E, Td_section_test_d (e ω) (e P) (e Q) (e T) (e s) t' (e n) E := by
-    obtain_dep ⟨c,_,uc⟩ := old.function.2.1 U (ft.bound_l nU).2
+    chaseₛ [old.function] at U as ⟨c,_,uc⟩
     obtain_dep ⟨i,X,A,δ,q,iw,code,xx,u,h⟩ := old.row U c uc
-    obtain_dep ⟨d,A',r,vd,cd,v,comp,base,h',_⟩ := lifted.read U c X A δ q V uc code uv
+    obtain_dep ⟨d,A',r,vd,cd,v,comp,base,h',_⟩ := fillₛ lifted.read via []
     exact rq_sections_image_l Z ZN e ei ef hw hw' (nw nU) iw xx u v base tf.1 tf'.1 nU (to nU uv)
   have back (sections : ∀ n U, Rd_entry_d n U t → ∃ E, Td_section_test_d ω P Q T s t n E)
       {n m U V : M.Domain} {U' V' : N.Domain}
@@ -216,16 +216,15 @@ theoremₛ rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L} {t' V_t K π}
       Rq_project_at_d P n m U V ↔ Rq_project_at_d (e P) (e n) (e m) U' V' := by
     obtain_dep ⟨c,X,A,δ,q,uc,code,xx,u,h⟩ := old.at_section_l Z (ft.bound_l nU).2 (sections n U nU) nU tf.1.2
     obtain_dep ⟨d,Y,B,γ,r,vd,code',yy,v,h'⟩ := old.at_section_l Z (ft.bound_l mV).2 (sections m V mV) mV tf.1.2
-    obtain_dep ⟨c',A',q',uc',cc,u',_,ub,_,_⟩ := lifted.read U c X A δ q U' uc code uv
-    obtain_dep ⟨d',B',r',vd',dd,v',_,vb,_,_⟩ := lifted.read V d Y B γ r V' vd code' vv
+    obtain_dep ⟨c',A',q',uc',cc,u',_,ub,_,_⟩ := fillₛ lifted.read via [uc]
+    obtain_dep ⟨d',B',r',vd',dd,v',_,vb,_,_⟩ := fillₛ lifted.read via [vd]
     balance [rq_project_image_l, nw, u.1, v.1]
   have letter {n U : M.Domain} (nU : Rd_entry_d n U t) :=
     lifted.map.1.1.2.2 (e U) ((image_member_l e ei ef).mpr (ft.bound_l nU).2)
   constructor
   · intro c
     refine ⟨fun n V nv => ?_,fun n m U V nu mv nm => ?_⟩
-    · obtain_dep ⟨i,W,iw,rfl,wv⟩ := pull nv
-      balance [Iff.mp, conc, c.1]
+    · balance [Iff.mp, conc, c.1] via [pull nv]
     · obtain_dep ⟨i,W,iw,rfl,wu⟩ := pull nu
       obtain_dep ⟨j,Y,jy,rfl,yv⟩ := pull mv
       have ij := (image_subset_iff_l e ei ef).mp nm

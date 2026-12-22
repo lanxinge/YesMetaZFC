@@ -27,7 +27,7 @@ private theoremₛ Dj_moved_d.bound_l {ρ} (code : Rd_triple_d s D T W) (re : M.
   have upper {x y} (xe : M.mem x η) (ye : M.mem y η) :
       ∃ v, M.mem v η ∧ M.mem x v ∧ M.mem y v := by
     rcases lim.1.compare_eq_l Z.1 xe ye with rfl | lt | gt
-    · chaseₛ [lim.2]
+    · balance via [lim.2]
     · obtain_dep ⟨v,ve,yv⟩ := lim.2.2 y ye
       exact ⟨v,ve,(lim.1.mem ve).transitive y yv x lt,yv⟩
     · obtain_dep ⟨v,ve,xv⟩ := lim.2.2 x xe
@@ -43,9 +43,9 @@ private theoremₛ Dj_moved_d.bound_l {ρ} (code : Rd_triple_d s D T W) (re : M.
     refine ⟨u,ue,tu v vu ω wv,tu v vu ρ rv,?_⟩
     intro j x jn jx
     rcases (step j).mp jn with ji | eq
-    · exact tu a au x (h.index_lt_l Z ji jx here.1)
+    · balance [tu, h.index_lt_l, here.1]
     · obtain rfl := Z.1.eq_of_same_members j i eq
-      exact (h.index_function.2 _ _ _ here.1 jx) ▸ au
+      balance [h.index_function.2, here.1]
   · exact (KP.mem_irrefl_d k n (hw.subset_limitOrdinal k ln n move.finite)).elim
 
 /-- 可把所有额外的有限支撑位置吸收到序数段，保留原来的单个参数像。 -/
@@ -58,7 +58,7 @@ theoremₛ Dj_moved_d.generated_l (short : Dj_short_d k ω η s) :
   have na := step.predecessor_mem
   obtain_dep ⟨u,ue,wu,ru,bound⟩ := move.bound_l Z hw lim we tag re h na
   obtain_dep ⟨r,ord,us⟩ := KP.ordinal_successor_l k (lim.1.mem ue)
-  have pe := oc_succ_in_lim_l k lim ue us
+  haveₛ pe := oc_succ_in_lim_l via [k]
   have rd := move.above r pe
   obtainₛ z,zero := ⟪∅[M]⟫
   have oz := h.diagram.order.ordinal
@@ -66,7 +66,7 @@ theoremₛ Dj_moved_d.generated_l (short : Dj_short_d k ω η s) :
   obtain_dep ⟨e,P,root⟩ := h.root_at_l ⟨n,na⟩ zero
   obtain_dep ⟨f,leg⟩ := h.map_l za na ((oz.compare_eq_l Z.1 za na).imp_right fun t => t.resolve_right (zero n))
   obtain_dep ⟨q,A,β,O,J,B,_,_,_,fin,op,cut,ob,order,seed,hull,range,_⟩ :=
-    h.generator_range_l Z hw leg root tip gen
+    (fillₛ h.generator_range_l via [])
   have src := h.trace_model_l Z m.2.2.1 root
   have dst := h.trace_model_l Z m.2.2.1 tip
   obtain rfl := ra_cut_unique_l Z.1 dst.1 cut
@@ -89,7 +89,7 @@ theoremₛ Dj_moved_d.generated_l (short : Dj_short_d k ω η s) :
   have rc x xr := inc x ((ins x).mpr (.inl xr))
   have wc : M.MemberSubset ω C := fun x xw =>
     rc x (ord.transitive ω ((us ω).mpr (.inl wu)) x xw)
-  have closed := cl.rud_l Z hw oa lev ob order dst.2 uc
+  haveₛ closed := cl.rud_l via [dst.2]
   have arrow := ((h.elementary_l Z).arrows z n f e T W P c X U S leg root.2.2.1 tip.2.2.1 src.2 dst.2).s0_l I
   obtain_dep ⟨b,ob',lt⟩ := (h.stages _ _ _ _ _ _ root).1.level
   intro y yx
@@ -104,6 +104,6 @@ theoremₛ Dj_moved_d.generated_l (short : Dj_short_d k ω η s) :
   obtain_dep ⟨D'',_,dd⟩ := arrow.inject.1.2.2 D' dt
   have graph := arrow.function_image_l k src.2 dst.2 (ja_value_trans_l K lt) tx
     (ja_value_closed_l K ob' lt).1 dd ff' (fn0_function_l k ff)
-  exact cl.apply_l Z hw oa lev dst.2 ob order fc tc graph.1 ty
+  balance [cl.apply_l, dst.2, graph.1]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -63,8 +63,8 @@ theoremₛ it_rel_diagram_image_l {α L Q G} (h : It_rel_diagram_d (kp_pair_l k)
       ∃ a b Y S, Rd_entry_d a b Q ∧ Smdl_d (kp_pair_l k) b Y S ∧ e a = i ∧ e b = c ∧ e Y = X ∧ e S = R := by
     obtain_dep ⟨a, b, ab, ha, rfl⟩ := (image_entries_l e full h.model_function.1 _ _).mp ic
     obtain_dep ⟨Y, S, m₀⟩ := h.models a b ab
-    balance via [smdl_unique_l (kp_pair_l l) (image_smdl_l e ei full k l m₀) m]
-  refine ⟨(dj_linear_order_image_l k l e ei full h.order linear).1,
+    balance via [(fillₛ smdl_unique_l .. (image_smdl_l e ei full k l m₀) m)]
+  refine ⟨(fillₛ dj_linear_order_image_l via [h.order]).1,
     KP.kp_function_image_l k l e ei full h.model_function, kp_domain_image_l k l e ei full h.model_domain, ?_,
     KP.kp_function_image_l k l e ei full h.map_function, kp_domain_image_l k l e ei full h.map_domain, ?_, ?_, ?_⟩
   · intro i c ic
@@ -72,16 +72,16 @@ theoremₛ it_rel_diagram_image_l {α L Q G} (h : It_rel_diagram_d (kp_pair_l k)
     obtain_dep ⟨X, R, m⟩ := h.models a b ab
     exact ⟨e X, e R, by balance [image_smdl_l]⟩
   · intro i j f c X R d Y S ij ic jd sx sy
-    obtain_dep ⟨i₀, j₀, f₀, ij₀, rfl, rfl, rfl⟩ := it_map_pull_l k l e ei full ij
+    obtain_dep ⟨i₀, j₀, f₀, ij₀, rfl, rfl, rfl⟩ := fillₛ it_map_pull_l via []
     obtain_dep ⟨a, c₀, X₀, R₀, ac, sx₀, ea, rfl, rfl, rfl⟩ := model ic sx
     obtain_dep ⟨b, d₀, Y₀, S₀, bd, sy₀, eb, rfl, rfl, rfl⟩ := model jd sy
-    obtain_dep ⟨fn, rep⟩ := h.relation i₀ j₀ f₀ c₀ X₀ R₀ d₀ Y₀ S₀ ij₀ (ei ea ▸ ac) (ei eb ▸ bd) sx₀ sy₀
+    obtain_dep ⟨fn, rep⟩ := fillₛ h.relation .. ij₀ (ei ea ▸ ac) (ei eb ▸ bd) sx₀ sy₀
     refine ⟨by balance [KP.kp_injection_image_l] , fun x y z t xz yt => ?_⟩
     obtain_dep ⟨x₀, z₀, h₁, rfl, rfl⟩ := (image_entries_l e full fn.1.1.1 _ _).mp xz
     obtain_dep ⟨y₀, t₀, h₂, rfl, rfl⟩ := (image_entries_l e full fn.1.1.1 _ _).mp yt
-    exact read.symm.trans ((rep x₀ y₀ z₀ t₀ h₁ h₂).trans read)
+    balance [read.symm.trans]
   · intro i f ii x y xy
-    obtain_dep ⟨a, b, f₀, ab, ea, rfl, rfl⟩ := it_map_pull_l k l e ei full ii
+    obtain_dep ⟨a, b, f₀, ab, ea, rfl, rfl⟩ := fillₛ it_map_pull_l via []
     obtain_dep ⟨x₀, y₀, xy₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     have eq : a = b := ei ea
     exact congrArg e (h.identity b f₀ (eq ▸ ab) x₀ y₀ xy₀)
@@ -91,7 +91,7 @@ theoremₛ it_rel_diagram_image_l {α L Q G} (h : It_rel_diagram_d (kp_pair_l k)
     obtain_dep ⟨_, _, p₀, _, _, _, rfl⟩ := it_map_pull_l k l e ei full im
     obtain_dep ⟨x₀, y₀, xy₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     obtain_dep ⟨_, z₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full yz
-    exact read.mp (h.comp a b c f₀ g₀ p₀ ab ((it_map_image_l k l e ei full).mpr jm) ((it_map_image_l k l e ei full).mpr im)
-      x₀ y₀ z₀ xy₀ (read.mpr yz))
+    exact read.mp (fillₛ h.comp ..
+      ab ((it_map_image_l k l e ei full).mpr jm) ((it_map_image_l k l e ei full).mpr im) x₀ y₀ z₀ xy₀ (read.mpr yz))
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}}
 
 noncomputable def Js_rep_d (C : M.Domain) : Prop := ∃ a R, M.IsOrdinal a ∧ Js_value_d a C R
-noncomputable def Js_access_d (C x : M.Domain) : Prop :=
+noncomputable defₛ Js_access_d (C x : M.Domain) : Prop :=
   ∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem U C ∧ M.mem x U
 
 theoremₛ js_comparable_l (hM : M.Models KPi) {a b U R V S}
@@ -26,8 +26,8 @@ theoremₛ js_comparable_l (hM : M.Models KPi) {a b U R V S}
   · subst b
     obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hu hv
     exact Or.inl (rw_end_refl_l (fun _ _ h => (js_value_bounded_l hM hu).entry_l h))
-  · exact Or.inl (js_end_l hM hb hab hu hv)
-  · exact Or.inr (js_end_l hM ha hba hv hu)
+  · balance [Or.inl, js_end_l]
+  · balance [Or.inr, js_end_l]
 
 theoremₛ js_access_pair_l (hM) {C x y} (hx : Js_access_d C x) (hy : Js_access_d C y) :
     ∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem U C ∧ M.mem x U ∧ M.mem y U := by
@@ -38,7 +38,7 @@ theoremₛ js_access_pair_l (hM) {C x y} (hx : Js_access_d C x) (hy : Js_access_
   · exact_pack ⟨a, U, R, ha, hu, hUC, hx, h.1 y hy⟩
 
 noncomputable def js_access_s : Delta0UnarySchema 1 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+  code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
       (.conj (js_seen_m (.bound 5) (.bound 3) (.bound 2))
         (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.mem (.bound 4) (.bound 1)))))))
@@ -46,7 +46,7 @@ noncomputable def js_access_s : Delta0UnarySchema 1 where
     (.conj (js_seen_delta_l ..) (.conj (kpair0_delta_l ..) (.mem _ _))))))
 
 theoremₛ js_access_sat_l (hM) {C} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (ρ : Env M 0) (x : M.Domain) :
+    (hc : M.TransitiveSet C) (ρ : Env M 0) (x) :
     js_access_s.toUnarySchema.denote (ρ.push C) x ↔ Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   simp only [schema_eval, js_access_s, Formula.satisfies_existsMem_iff,
@@ -57,7 +57,7 @@ theoremₛ js_access_sat_l (hM) {C} (hC : Rd_closed_d C)
   · rintro ⟨a, _, p, _, U, hU, R, _, h, hp, hx⟩
     exact_pack ⟨a, U, R, h.1, ⟨p, h.state_l, hp⟩, hU, hx⟩
   · rintro ⟨a, U, R, ha, ⟨p, hp, hpUR⟩, hU, hx⟩
-    have h := js_seen_of_in_l hKP hc ha (js_state_in_l hM hC hc ρ ha hp hpUR hU)
+    haveₛ h := js_seen_of_in_l via [js_state_in_l hM hC hc ρ ha hp hpUR hU]
     exact_pack ⟨a, h.2.1, p, h.2.2.1, U, hU, R, (po_pair_bound_l hc h.2.2.1 hpUR).2, h, hpUR, hx⟩
 
 theoremₛ js_rep_access_l (hM) .. (hC)
@@ -106,7 +106,7 @@ theoremₛ js_cut_l (hM) .. (hC hc)
       constructor
       · intro hx
         obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := cover x hx
-        exact_pack ⟨a, (ix a).mpr ⟨ha, U, R, hu, hUC⟩, U, R, hu, hx⟩
+        balance via []
       · rintro ⟨a, ha, U, R, hu, hx⟩
         obtain_dep ⟨_, W, T, hw, hWC⟩ := (ix a).mp ha
         have he := (js_value_unique_l hM hu hw).1
@@ -169,7 +169,7 @@ theoremₛ js_next_in_l (hM) {C a U R} (hC : Rd_closed_d C)
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
   obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
-  have step := js_successor_l hM ha hs hu hv
+  haveₛ step := js_successor_l via []
   exact_pack ⟨b, V, S, hb, hv, by balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1] , step⟩
 
 theoremₛ js_access_rud_l (hM) {C x y z v} (hC) (k : Rd_sym)

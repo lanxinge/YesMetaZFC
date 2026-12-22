@@ -46,7 +46,7 @@ theoremₛ Dj_stage_d.club_rows_l (vt : M.mem v θ) (fn : Fn0_d v T f) :
       ∀ z, M.mem z H → (M.mem z x ↔ M.mem x V) := by
   obtain_dep ⟨b,ob,lt⟩ := st.level
   let φ : BinarySchema 3 := ⟨closedₛ dj_decision_m⟩
-  let ρ : Env M 3 := ⟨Fin.cases θ (Fin.cases V (fun _ => f)),fun _ => θ⟩
+  let ρ := envₛ[θ, V, f]
   have sat i B : φ.denote ρ i B ↔ Dj_decision_d B i θ V f := readₛ dj_decision_sat_l Z.1 _
   obtain_dep ⟨g,gn,choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := v) (Y := V) (by
     intro i iv
@@ -56,13 +56,13 @@ theoremₛ Dj_stage_d.club_rows_l (vt : M.mem v θ) (fn : Fn0_d v T f) :
       exact ⟨B,bv,(sat i B).mpr fun y iy => (fn0_function_l k fn).1.2 i x y ix iy ▸ read⟩
     by_cases low : M.MemberSubset x θ
     · by_cases xv : M.mem x V
-      · exact ⟨x,xv,fun _ _ zx => iff_of_true zx xv⟩
+      · balance via []
       obtain_dep ⟨B,bt,diff⟩ := (ja_value_closed_l K ob lt).1.exists_l k .diff st.index xt st.index
       exact ⟨B,(st.ultra.decides x B xt low bt diff).resolve_left xv,
         fun _ z zb => iff_of_false ((diff z).mp zb).2 xv⟩
     · exact ⟨θ,st.ultra.base.top,fun h => (low h).elim⟩)
   have gf := (fn0_of_function_l k gn).mono_target_l (C := F) fun x xv => (cut.1 x xv).2
-  obtain_dep ⟨H,ch,all⟩ := oc_filter_small_inter_l C hw wt reg vt club gf
+  obtain_dep ⟨H,ch,all⟩ := fillₛ oc_filter_small_inter_l via []
   refine ⟨H,ch,?_⟩
   intro i x ix low z zh
   obtain_dep ⟨B,_,ib⟩ := gn.2.2 i (fn.bound_l ix).1
@@ -78,7 +78,7 @@ include lift old inc et ce fix tt
 theoremₛ Dj_layer_lift_d.decision_l (low : M.MemberSubset x.val θ) :
     ∃ H, Oc_club_d θ H ∧ ∀ z, M.mem z H → (M.mem z x.val ↔ M.mem x.val A) := by
   have fn := (s.win.functions _ x.member).mono_target_l inc
-  obtain_dep ⟨D,cd,read⟩ := st.club_rows_l C hw wt reg club cut (et s.v s.low) fn
+  obtain_dep ⟨D,cd,read⟩ := fillₛ st.club_rows_l via [et s.v s.low]
   obtain_dep ⟨H,ch,meet⟩ := oc_inter_club_l I Z hw wt reg cd ce
   refine ⟨H,ch,?_⟩
   intro z zh

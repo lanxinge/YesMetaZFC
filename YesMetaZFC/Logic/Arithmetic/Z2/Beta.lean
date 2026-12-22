@@ -10,32 +10,32 @@ open FirstOrder
 set_option autoImplicit false
 variable {Γ Δ : SortContext signature_m}
 
-noncomputable def modulus_m (c i : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable defₛ modulus_m (c i : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   succ_m (mul_m (succ_m i) c)
 
-noncomputable def divisor_m (c i M : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
-  .existsE .num (.equal (mul_m ((modulus_m c i).weakenBound sort_m.num) (.bvar .here))
+noncomputable defₛ divisor_m (c i M : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+  .existsE .num (.equal (mul_m ((modulus_m c i).weakenBound sort_m.num) bₘ[.here])
     (M.weakenBound sort_m.num))
 
-noncomputable def inverse_m (c i M : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+noncomputable defₛ inverse_m (c i M) : Formula signature_m Γ Δ :=
   .existsE .num (.existsE .num
-    (.equal (mul_m ((M.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar (.there .here)))
-      (add_m (succ_m zero_m) (mul_m (.bvar .here)
+    (.equal (mul_m ((M.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.there .here])
+      (add_m (succ_m zero_m) (mul_m bₘ[.here]
         (((modulus_m c i).weakenBound sort_m.num).weakenBound sort_m.num)))))
 
-noncomputable def remainder_m (b c i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
-  .existsE .num (.equal (add_m (mul_m (.bvar .here) ((modulus_m c i).weakenBound sort_m.num))
+noncomputable defₛ remainder_m (b c i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+  .existsE .num (.equal (add_m (mul_m bₘ[.here] ((modulus_m c i).weakenBound sort_m.num))
     (a.weakenBound sort_m.num)) (b.weakenBound sort_m.num))
 
-noncomputable def graph_m (b c i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+noncomputable defₛ graph_m (b c i a) : Formula signature_m Γ Δ :=
   .existsE .num (.conj
-    (.equal (add_m (mul_m (.bvar .here) ((modulus_m c i).weakenBound sort_m.num))
+    (.equal (add_m (mul_m bₘ[.here] ((modulus_m c i).weakenBound sort_m.num))
       (a.weakenBound sort_m.num)) (b.weakenBound sort_m.num))
     (lt_m (a.weakenBound sort_m.num) ((modulus_m c i).weakenBound sort_m.num)))
 
 noncomputable def invariant_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) :
     OpenFormula signature_m (.num :: .num :: .num :: Δ) :=
-  .imp (le_m (.fvar .here) (.fvar (.there .here)))
+  .imp (le_m vₘ[.here] vₘ[.there .here])
     (Arithmetic.Beta.prefix_m φ lt_m le_m divisor_m inverse_m remainder_m)
 
 end YesMetaZFC.Logic.Arithmetic.Z2.Beta

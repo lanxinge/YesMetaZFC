@@ -31,15 +31,14 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
   obtain_dep ⟨B, by', ab⟩ := fn.2.2 A ax
   obtain_dep ⟨g, _, fg⟩ := fn.2.2 f fx
   let ρ (d h r : M.Domain) : Env M 4 := ⟨fun i => [d,α,h,r].get i, fun _ => α⟩
-  let φ : Formula 1 4 := dj_bounded_range_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+  let φ := set! (κ α f A) ⟪⌜dj_bounded_range_m⌝ₚ(κ, α, f, A)⟫
   have read d h r : Formula.satisfies (ρ d h r) φ ↔ Dj_bounded_range_d d α h r := dj_bounded_range_sat_l Z.1 ..
   have src : Dj_bounded_range_d κ α f A := by
     intro x xk
     obtain_dep ⟨y, yp, xy⟩ := inj.1.2.2 x xk
     exact ⟨y, (ran y).mpr ⟨x, xy⟩, xy, pow y yp⟩
   have eq := s.delta_l Z (p := φ) (.forallMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..))))
-    (dj_bounded_range_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ρ κ f A) (ρ δ g B)
-    (Fin.cases s.move (Fin.cases (fix α ak) (Fin.cases fg (Fin.cases ab (fun i => i.elim0)))))
+    (dj_bounded_range_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ρ κ f A) (ρ δ g B) (by rowₛ [s.move, fix α ak, fg, ab])
   obtain_dep ⟨y, yb, ky, ya⟩ := (read δ g B).mp (eq.mp ((read κ f A).mpr src)) κ kd
   have yx := (p.subsets_l Z (fun i hi => ok.transitive α ak i (ya i hi))).mpr (s.trans B by' y yb)
   obtain_dep ⟨z, _, yz⟩ := fn.2.2 y yx
@@ -49,11 +48,11 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
     (fun i ia => fix i (ok.transitive α ak i ia)) (fix α ak) yz (.inl ya)
   subst z
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let η (h : M.Domain) : Env M 2 := ⟨Fin.cases y (fun _ => h), fun _ => y⟩
+  let η (h : M.Domain) := envₛ[y, h]
   have sat h i : ψ.denote (η h) i ↔ Rd_entry_d i y h := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨R, S, rs, left, right⟩ := (s.frame_l Z).separate_l Z s.move ψ (η f) (η g) (Fin.cases yz (fun _ => fg))
+  obtain_dep ⟨R, S, rs, left, right⟩ := (s.frame_l Z).separate_l Z s.move ψ (η f) (η g) (by rowₛ)
   have ks := (right κ).mpr ⟨kd, (sat g κ).mpr ky⟩
   obtain_dep ⟨i, ir⟩ := (s.frame_l Z).witness_l Z (show Dj_at_seed_d j κ (fun i => M.mem i R) from ⟨R, S, rs, ks, fun _ h => h⟩)
   obtain ⟨ik, iy⟩ := (left i).mp ir
@@ -61,10 +60,10 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
     inj.2 t i y ((sat f t).mp ((left t).mp tr).2) ((sat f i).mp iy)
   have ii := fix i ik
   let χ := Formula.forallMem (.bound 0 : Term 2) (Formula.extensionalEq .newest (.bound 2))
-  let ξ (r : M.Domain) : Env M 2 := ⟨Fin.cases r (fun _ => i), fun _ => i⟩
+  let ξ (r : M.Domain) := envₛ[r, i]
   have read' r : Formula.satisfies (ξ r) χ ↔ ∀ t, M.mem t r → t = i := by
     simp only [χ, Formula.satisfies_forallMem_iff, Formula.satisfies_extensionalEq_iff_eq Z.1]; rfl
-  have eq' := s.delta_l Z (p := χ) (.forallMem _ (.atom ..)) (by simp [χ]) (ξ R) (ξ S) (Fin.cases rs (fun _ => ii))
+  have eq' := s.delta_l Z (p := χ) (.forallMem _ (.atom ..)) (by simp [χ]) (ξ R) (ξ S) (by rowₛ)
   have ki := (read' S).mp (eq'.mp ((read' R).mpr single)) κ ks
   exact KP.mem_irrefl_d k κ (ki ▸ ik)
 

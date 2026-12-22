@@ -19,7 +19,7 @@ theoremₛ sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R} (hw : M
   classical
   let L := smdl_structure_l I (R := R) src.1.2.1
   let D₀ : L.Domain := ⟨D,hD⟩
-  obtain_dep ⟨m,v,φ,_,vw,closed,read⟩ := sfm_decompile_l Z wf hw program hr
+  obtain_dep ⟨m,v,φ,_,vw,closed,read⟩ := fillₛ sfm_decompile_l via []
   have fn := (space f).mp hf
   obtain_dep ⟨a,values⟩ := Classical.axiomOfChoice (fun k : Fin m => fn.2.2 (v k) (vw k))
   let ρ : Env L m := ⟨fun k => ⟨a k,(values k).1⟩,fun _ => D₀⟩

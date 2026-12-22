@@ -13,8 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Js_pred_d (U R x I : M.Domain) : Prop := ∀ y, M.mem y I ↔ M.mem y U ∧ Rd_entry_d y x R
-noncomputable def Js_initial_d (x I : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem y I ↔ Js_lt_d y x
+noncomputable defₛ Js_pred_d (U R x I : M.Domain) : Prop := ∀ y, M.mem y I ↔ M.mem y U ∧ Rd_entry_d y x R
+noncomputable defₛ Js_initial_d (x I) : Prop := L_d x ∧ ∀ y, M.mem y I ↔ Js_lt_d y x
 
 set_predicate Js_pred_bounds_d / js_pred_m (U R x I) in M satisfies js_pred_read_l :=
   ⟪(∀ y ∈ I, y ∈ U ∧ rd_entry0_sat_l(y, x, R)) ∧
@@ -26,8 +26,7 @@ theoremₛ js_pred_delta_l {n} (U R x I : Term n) : (js_pred_m U R x I).IsDelta0
 theoremₛ js_pred_sat_l (hE : Extensional M) .. (ρ : Env M n) (U R x I) :
     Formula.satisfies ρ (js_pred_m U R x I) ↔ Js_pred_d (U.eval ρ) (R.eval ρ) (x.eval ρ) (I.eval ρ) := by
   rw [js_pred_read_l hE, Js_pred_bounds_d, Js_pred_d]
-  exact ⟨fun ⟨h, g⟩ y => ⟨h y, fun hy => g y hy.1 hy.2⟩,
-    fun h => ⟨fun y => (h y).mp, fun y hy hxy => (h y).mpr ⟨hy, hxy⟩⟩⟩
+  balance via []
 
 theoremₛ js_initial_at_l (hM : M.Models KPi) {a U R x I} (ha : M.IsOrdinal a)
     (h : Js_value_d a U R) (hx : M.mem x U) : Js_initial_d x I ↔ Js_pred_d U R x I := by
@@ -47,12 +46,11 @@ theoremₛ js_initial_in_l (hM) {C x} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hx : Js_access_d C x) : ∃ I, M.mem I C ∧ Js_initial_d x I := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, U, R, ha, ⟨p, hp, hpUR⟩, hUC, hx⟩ := hx
-  obtain_dep ⟨T, hTC, ht, hpT, _⟩ := js_state_in_l hM hC hc (js_env_l x) ha hp hpUR hUC
-  have bounds := po_pair_bound_l ht hpT hpUR
-  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
+  obtain_dep ⟨T, hTC, ht, hpT, _⟩ := fillₛ js_state_in_l via [js_env_l x]
+  haveₛ bounds := po_pair_bound_l via []
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ := ((js_env_l x).push R).push x
-  obtain_dep ⟨I, hIC, hi⟩ := rd_separation_l hKP hC hc hTC ht φ ρ
-    (Fin.cases (ht U bounds.1 x hx) (Fin.cases bounds.2 (fun i => Fin.elim0 i))) bounds.1
+  obtain_dep ⟨I, hIC, hi⟩ := rd_separation_l hKP hC hc hTC ht φ ρ (by rowₛ [ht U bounds.1 x hx, bounds.2]) bounds.1
   have pred : Js_pred_d U R x I := fun y => (hi y).trans
     (and_congr_right fun _ => rd_entry0_sat_l hKP.1 (ρ.push y) .newest (.bound 1) (.bound 2))
   exact ⟨I, hIC, (js_initial_at_l hM ha ⟨p, hp, hpUR⟩ hx).mpr pred⟩
@@ -81,7 +79,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Js_initial_cert_d (ρ : Env M 0) (T x I : M.Domain) : Prop :=
+noncomputable defₛ Js_initial_cert_d (ρ : Env M 0) (T x I : M.Domain) : Prop :=
   ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧ ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧
     M.IsOrdinal a ∧ KPair_d M p U R ∧
     (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T ∧
@@ -90,7 +88,7 @@ noncomputable def Js_initial_cert_d (ρ : Env M 0) (T x I : M.Domain) : Prop :=
 noncomputable def js_initial_s : S1_binary 0 where
   matrix := {
     -- 量词后的槽位为 R,U,p,a,T,I,x；完整输出 I 由双向有界成员条件核验。
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
         (.conj (KP.ord0_m (.bound 3)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
           (.conj (js_wit_m (.bound 3) (.bound 2) (.bound 4))
@@ -99,7 +97,7 @@ noncomputable def js_initial_s : S1_binary 0 where
       (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..)
         (.conj (.mem _ _) (js_pred_delta_l ..)))))))) }
 
-theoremₛ js_initial_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x I T : M.Domain) :
+theoremₛ js_initial_matrix_l (hKP : M.Models KP) (ρ x I T) :
     js_initial_s.matrix.toUnarySchema.denote ((ρ.push x).push I) T ↔ Js_initial_cert_d ρ T x I := by
   simp only [schema_read, js_initial_s, Js_initial_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, js_pred_sat_l hKP.1]; rfl
@@ -117,9 +115,9 @@ theoremₛ js_initial_cert_in_l (hM) {C x I} (hC : Rd_closed_d C)
   obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
   have pred := (js_initial_at_l hM ha hu hx).mp hi
   obtain_dep ⟨p, hp, hpUR⟩ := hu
-  obtain_dep ⟨T, hTC, ht, hpT, hm⟩ := js_state_in_l hM hC hc ρ ha hp hpUR hUC
+  obtain_dep ⟨T, hTC, ht, hpT, hm⟩ := fillₛ js_state_in_l via [ρ]
   obtain_dep ⟨A, F, hf, haA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
-  have bounds := po_pair_bound_l ht hpT hpUR
+  haveₛ bounds := po_pair_bound_l via []
   exact_pack ⟨T, hTC, a, ht A hf.domain a haA, p, hpT, U, bounds.1, R, bounds.2, ha, hpUR, hm, hx, pred⟩
 
 theoremₛ js_initial_sat_l (hM ρ x I) :
@@ -144,8 +142,7 @@ theoremₛ js_initial_local_l (hM) .. (hC hc) (cover : ∀ x, M.mem x C → Js_a
     have read := js_initial_matrix_l hKP η x.val I.val T.val
     rw [UnarySchema.denote_iff] at read
     apply Iff.trans ?_ read
-    exact Formula.closed_env_l _ js_initial_s.matrix.code.closed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+    exact Formula.closed_env_l _ js_initial_s.matrix.code.closed (by rowₛ)
   rw [S1_binary.sat_l]; simp only [matrix]
   refine ⟨fun ⟨_, h⟩ => h.sound_l hM, fun hi => ?_⟩
   obtain_dep ⟨T, hTC, ht⟩ := js_initial_cert_in_l hM hC hc (cover x.val x.property) hi η

@@ -35,7 +35,7 @@ theoremₛ function_support_l (hE : Extensional M) {D V r} (fr : Fn0_d D V r)
   obtain ⟨q,eq⟩ := h.onto p (ht r (h.function.bound_l er).2 p hp)
   have hq := (h.member q r p r eq er).mpr hp
   obtain_dep ⟨x,hx,y,hy,pair'⟩ := fr.1 q hq
-  have xa := h.kpair_first_l ht pair' pair eq (fixed x hx)
+  haveₛ xa := h.kpair_first_l via [fixed x hx]
   subst x
   have yb := fr.2.2 a ha y hy b hb ⟨q,pair',hq⟩ ⟨p,pair,hp⟩
   subst y
@@ -68,8 +68,8 @@ theoremₛ binary_fixed_l (hE) {ω z c s r v} (basis : Mc_nat_d ω z c s)
     obtain_dep ⟨q,qp,hq⟩ := edge
     exact kpair_unique_l M hE qp pair ▸ hq
   rcases bits n y ⟨p,pair,hp⟩ with eq | succ
-  · exact cs p (in_graph ((basis.constant_entry n y).mpr ⟨hn,eq⟩))
-  · exact ss p (in_graph ((basis.successor_entry n y).mpr ⟨hn,succ⟩))
+  · balance [cs, in_graph, basis.constant_entry]
+  · balance [ss, in_graph, basis.successor_entry]
 
 end Mc_map_d
 end YesMetaZFC.SetTheory

@@ -22,10 +22,10 @@ set_predicate fn_check0_native_d / fn_check0_m (B R z b T w c t u f) bound in M 
 
 end
 @[simp] theoremₛ fn_check0_closed_l : fn_check0_m.FreeClosed := by
-  simp -implicitDefEqProofs [fn_check0_m,Definitional.Formula.FreeClosed]
+  closedₛ [fn_check0_m]
 
 noncomputable def nentry0_m : Formula 1 8 := nentry_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-@[simp] theoremₛ nentry0_closed_l : nentry0_m.FreeClosed := by simp -implicitDefEqProofs [nentry0_m]
+@[simp] theoremₛ nentry0_closed_l : nentry0_m.FreeClosed := by closedₛ [nentry0_m]
 
 section
 variable {M : YesMetaZFC.SetTheory.Structure}
@@ -53,15 +53,15 @@ set_predicate fn_code0_native_d / fn_code0_m (W B R z f A D T) bound in M satisf
 end
 
 @[simp] theoremₛ fn_code0_closed_l : fn_code0_m.FreeClosed := by
-  simp -implicitDefEqProofs [fn_code0_m,Definitional.Formula.FreeClosed]
+  closedₛ [fn_code0_m]
 
-noncomputable def Fn_bg_d {M : Structure.{u}} (X B R z D A H x : M.Domain) : Prop :=
+noncomputable defₛ Fn_bg_d {M : Structure.{u}} (X B R z D A H x : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,B,R,z,D,A,H,x].get i,fun _ => x⟩ : Env M 8) fn_code0_m
 
-noncomputable def fn_bg_m {d} (X B R z D A H x : Term d) : Formula 1 d :=
+noncomputable defₛ fn_bg_m {d} (X B R z D A H x : Term d) : Formula 1 d :=
   fn_code0_m.bind (fun i => [X,B,R,z,D,A,H,x].get i)
 
-@[simp] theoremₛ fn_bg_closed_l {d} (X B R z D A H x : Term d)
+@[simp] theoremₛ fn_bg_closed_l {d} (X B R z D A H x)
     (hX : X.freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hD : D.freeSupport = []) (hA : A.freeSupport = []) (hH : H.freeSupport = []) (hx : x.freeSupport = []) :
     (fn_bg_m X B R z D A H x).FreeClosed := by
@@ -80,7 +80,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hM : Ext
 local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include hM trans
 
-theoremₛ fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.Domain) :
+theoremₛ fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x) :
     Fn_bg_d X B.val T.val z.val D.val A.val H x ↔
       Fn_code_d Subtype.val B T z D A (fun p => M.mem p.val H) x := by
   let ρ : Env M 8 := ⟨fun i => [X,B.val,T.val,z.val,D.val,A.val,H,x].get i,fun _ => x⟩
@@ -154,7 +154,7 @@ theoremₛ Fn_code_d.real_value_l (hM : M.Models KP) (hN : N.Models ZF)
   have hE := preserves_zf_l O hN g
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hN g hb
   obtain_dep ⟨y,value⟩ := name_value_l (R := R) (z := z) (U := U) fn.2.2.1
-  have fy := fn_name_val_l O hN g fn hp (checks ω t ct) (checks A w cw) value
+  haveₛ fy := fn_name_val_l via [checks ω t ct, checks A w cw]
   have result : Fn_read_d k j y x := fun i c => (read i c).trans
     (exists_congr fun a => exists_congr fun b => and_congr_right fun _ => and_congr_right fun _ =>
       nentry_truth_l hN O g hb value j checks a b)
@@ -172,7 +172,7 @@ theoremₛ fn_code_real_lift_l (hM) (hN : Extensional N) (hL : L.Models ZF)
     (accepted : ∀ p, U p → V (e p)) (real code) : Fn_code_d l (e B) (e R) (e z) (e ω) (e A) V x := by
   obtain_dep ⟨b,p,t,w,τ,hb,hp,ct,cw,fn,read⟩ := code
   let E := extension_l L hL (e B) (e R) (e z) V
-  have hE := preserves_zf_l O hL generic
+  haveₛ hE := preserves_zf_l via []
   have typed : Fn_name_d L (e B) (e R) (e z) (e p) (e t) (e w) (e τ) := by transferₛ from fn via elem
   have edge {a c q : N.Domain} (h : Nentry_d B R z b τ a c q) :
       Nentry_d (e B) (e R) (e z) (e b) (e τ) (e a) (e c) (e q) := by
@@ -186,7 +186,7 @@ theoremₛ fn_code_real_lift_l (hM) (hN : Extensional N) (hL : L.Models ZF)
   have rows (a : L.Domain) (ha : L.mem a (e ω)) :
       ∃ c, Entry_d M (l a) (l c) x ∧ Entry_d E (j a) (j c) y := by
     have haM : M.mem (l a) (k ω) := fixedω ▸ (image_member_l l li lf).mpr ha
-    obtain_dep ⟨c,hc,ac⟩ := fx.2.2 (l a) haM
+    chaseₛ [fx] at (l a) as ⟨c,hc,ac⟩
     obtain_dep ⟨a₀,c₀,ea,ec,q,hq,force⟩ := (read (l a) c).mp ac
     have ha₀ := (image_member_l k ki kf).mp (ea.symm ▸ haM)
     have hc₀ := (image_member_l k ki kf).mp (ec.symm ▸ hc)
@@ -220,11 +220,11 @@ theoremₛ fn_value_real_pull_l (hM) (hN : N.Models ZF) (hL e elem k ki kf l li)
   have hD := preserves_zf_l O' hL gV
   let f : E.Domain → D.Domain := em_lift_l hN.1 hL.1 e elem accepted
   have ef : Pe_d f := em_lift_elementary_l hN hL e elem accepted O gU gV
-  obtain_dep ⟨b,hb⟩ := gU.inhabited
+  obtainₛ b from gU.inhabited
   obtain_dep ⟨a,checks,full,inj⟩ := check_map_l O hN gU hb
   have commute s : f (a s) = j (e s) := by
     obtain_dep ⟨t,ct,_⟩ := zf_check_l N hN (gU.proper b hb).1 s
-    have vg : Gval_d L (e B) (e R) (e z) V (e s) (f (a s)) :=
+    have vg : (fillₛ Gval_d .. (e s) (f (a s))) :=
       ⟨e b,e t,accepted b hb,(em_check_l hN.1 hL.1 e elem).mp ct,
         by balance [em_lift_value_l, checks]⟩
     balance [vg.unique_l, ground]
@@ -234,21 +234,20 @@ theoremₛ fn_value_real_pull_l (hM) (hN : N.Models ZF) (hL e elem k ki kf l li)
   have fn₀ : Fn0_d (a ω) (a ω) y₀ := by
     let ρ : Env E 3 := ⟨fun i => [a ω,a ω,y₀].get i,fun _ => y₀⟩
     exact (fn0_sat_l hE.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((ef (fn0_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ).mpr
+      ((ef (fn0_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) ρ).mpr
         ((fn0_sat_l hD.1 (image_env_l f ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (by
           change Fn0_d (f (a ω)) (f (a ω)) (f y₀)
           simpa only [commute,eq] using fn)))
   have fx := fn0_function_l hM real
   have rows s (hs : N.mem s ω) : ∃ t, Entry_d M (k s) (k t) x ∧ Entry_d E (a s) (a t) y₀ := by
-    obtain_dep ⟨v,hv,sv⟩ := fx.2.2 (k s) ((image_member_l k ki kf).mpr hs)
+    chaseₛ [fx] at (k s) as ⟨v,hv,sv⟩
     obtain ⟨t,ht,rfl⟩ := (kf ω v).mp hv
     obtain_dep ⟨s',t',es,et,edge⟩ := (read (k s) (k t)).mp sv
     have es' : s' = e s := li (es.trans (fixed s hs).symm)
     have et' : t' = e t := li (et.trans (fixed t ht).symm)
     refine ⟨t,sv,(em_entry_l hE.1 hD.1 f ef (a s) (a t) y₀).mpr ?_⟩
     simpa only [commute,eq,es',et'] using edge
-  have old := (function_read_l hM (ZF.modelsKP hE) k ki kf a inj full fx
-    (fn0_function_l (ZF.modelsKP hE) fn₀) rows).1
+  have old := (fillₛ function_read_l via [fn0_function_l (ZF.modelsKP hE) fn₀]).1
   exact_pack ⟨a,y₀,v₀,(fun s => (gval_check_map_l O hN gU hb a checks s (a s)).mpr rfl),fn₀,old⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -288,12 +287,8 @@ theoremₛ Rg_closed_d.real_code_inside_l {P X B T z D A H x}
     apply exists_congr
     intro q
     apply and_congr_right (fun _ => and_congr_right (fun _ => ?_))
-    exact lr_rel_arguments_l nentry0_m nentry0_closed_l _ _ _ _ _ _ rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
-  have owned : ∀ i, M.mem (ρ.bound i) P :=
-    Fin.cases hX (Fin.cases hB (Fin.cases hT (Fin.cases hz
-      (Fin.cases (trans X hX b hb) (Fin.cases (trans X hX τ hτ) (Fin.cases hH (fun i => Fin.elim0 i)))))))
+    exact lr_rel_arguments_l nentry0_m nentry0_closed_l _ _ _ _ _ _ rfl (by rowₛ)
+  have owned : ∀ i, M.mem (ρ.bound i) P := by rowₛ [trans X hX b hb, trans X hX τ hτ]
   obtain_dep ⟨f,hf,shape,entries⟩ := closed φ ρ X hX owned
   have eq := shape.eq_of_pairMember_iff hZF.1 rel (fun a b => (entries a b).trans (graph a b).symm)
   exact eq ▸ hf
@@ -320,9 +315,7 @@ theoremₛ fn_bg_image_l {X B R z D A H x}
   let η : Env N 8 := ⟨fun k => [e X,e B,e R,e z,e D,e A,e H,e x].get k,fun _ => e x⟩
   have envEq : image_env_l e ρ = η := by
     have bound : (image_env_l e ρ).bound = η.bound := by
-      funext k
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))) k
+      rowₛ
     exact congrArg (fun b => (⟨b,fun _ => e x⟩ : Env N 8)) bound
   change Formula.satisfies ρ fn_code0_m at code
   change Formula.satisfies η fn_code0_m

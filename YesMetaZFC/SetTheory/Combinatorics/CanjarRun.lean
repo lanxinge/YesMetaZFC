@@ -31,7 +31,7 @@ private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U 
       ∀ i p B g t, Ev_cof_at_d I F i p B g → M.PairMember I i t L → Ev_avoid_projection_d I ω U t p := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  have wd := ev_d_gt_omega_l I h hw hN dc hd
+  haveₛ wd := ev_d_gt_omega_l via []
   let φ : BinarySchema 6 := {code := closedₛ (ev_cof_marked_m (𝒞 := 𝒞)
     (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push N |>.push e |>.push Seed |>.push U |>.push L
@@ -42,27 +42,27 @@ private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U 
   obtain ⟨F, full⟩ := ZFC.transfinite_dependent_choice_l I Z hw dc.1 φ ρ (by
     intro i F id seq
     obtain ⟨μ, μd, μi, im, least⟩ := ev_stage_quota_l I h hw dc wd id
-    obtain ⟨p, hp, pp, pf, un⟩ := ev_cof_filter_union_l I h init proper free (read seq)
-    obtain ⟨B, hb, size⟩ := ev_cof_basis_union_l I Z hw μi im basis bs (read seq) un
+    obtain ⟨p, hp, pp, pf, un⟩ := fillₛ ev_cof_filter_union_l via [read seq]
+    obtain ⟨B, hb, size⟩ := fillₛ ev_cof_basis_union_l via [read seq]
     obtain ⟨P, C, hP, fp, pp', cb, cs, avoid⟩ := prepare i μ p B id μd μi hp pp pf
       (fun T ht => (un T).mpr (Or.inl ht)) hb size
     obtain ⟨v, hv, vr⟩ := ev_cof_functions_l I h (read seq)
-    obtainₛ Y, hY := ⟪ranₛ(v)⟫
+    letₛ Y := ⟪ranₛ(v)⟫
     have vy : M.IsSetFunctionFromTo I v i Y := ⟨hv.1, hv.2.1, fun j hj =>
       (hv.2.2 j hj).imp fun g hg => ⟨(hY g).mpr ⟨j, hg.2⟩, hg.2⟩⟩
     have ys := ZF.ordinal_image_bound_l I h μi.1.1 im vy (fun g hg => ((hY g).mp hg).imp fun j jg =>
-      ⟨hv.input_mem_of_pairMember jg, jg⟩)
-    obtain ⟨f, fn, ef⟩ := en.2.2 i id
-    obtainₛ H, hH := ⟪Y ∪ {f}⟫
+      ⟨by chaseₛ, jg⟩)
+    chaseₛ [en] at i as ⟨f, fn, ef⟩
+    letₛ H := ⟪Y ∪ {f}⟫
     have hn : M.MemberSubset H N := fun g hg => ((hH g).mp hg).elim
-      (fun hg => ((hY g).mp hg).elim fun _ jg => hv.output_mem_of_pairMember jg) (fun e => e.symm ▸ fn)
+      (fun hg => ((hY g).mp hg).elim fun _ jg => by chaseₛ) (fun e => e.symm ▸ fn)
     obtain ⟨q, B', g, hq, proper, qf, lb, ls, pq, gn, inc, dom⟩ :=
-      ev_canjar_adjoin_l I Z hw hN hd μd μi hP fp cb cs hn (ZF.infinite_insert_l I h hw μi ys hH)
+      (fillₛ ev_canjar_adjoin_l via [hd, cb, ZF.infinite_insert_l I h hw μi ys hH])
     obtain ⟨r, code⟩ := ev_cof_code_l I q B' g
     refine ⟨r, (sat F r).mpr ⟨⟨i, q, B', g, seq.1.2.2, code, hq, proper, qf, lb, ?_, gn, inc,
       fun T ht => pq T (pp' T ((un T).mpr (Or.inl ht))), ?_, ?_⟩, ?_⟩⟩
     · intro ν νi iν
-      obtain ⟨u, hu⟩ := ls
+      obtainₛ u from ls
       balance [ZF.exists_compositionInjection] via [least ν νi iν]
     · intro j p' B' f' row
       exact ⟨fun T tp => pq T (pp' T ((un T).mpr (Or.inr ⟨j, p', B', f', row, tp⟩))),
@@ -82,7 +82,7 @@ private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U 
 /-- 支配族和旧阶段函数同时进入下一阶段的比较集。 -/
 theoremₛ ev_cof_run_l (Z) .. (hw hN dc hd en init proper free basis bs) :
     ∃ F, M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F d := by
-  obtainₛ O, hO := ⟪∅[M]⟫
+  letₛ O := ⟪∅[M]⟫
   exact (ev_cof_marked_run_l I Z hw hN dc hd en init proper free basis bs (U := Seed) (L := O)
     (fun _ _ p B _ _ _ hp _ pf _ hb bs => ⟨p, B, hp, pf, fun _ h => h, hb, bs,
       fun _ ⟨r, _, hr⟩ => (hO r hr).elim⟩)).imp fun _ h => h.1
@@ -97,7 +97,7 @@ theoremₛ ev_mildenberger_run_l (Z) {ω N d δ e Seed B₀ U H L} (hw hN dc hd)
     ∃ F, M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F d ∧
       ∀ i p B g t, Ev_cof_at_d I F i p B g → M.PairMember I i t L → Ev_avoid_projection_d I ω U t p := by
   let h := ZFC.models_zf_l Z
-  have wd := ev_d_gt_omega_l I h hw hN dc hd
+  haveₛ wd := ev_d_gt_omega_l via []
   refine_balance [ev_cof_marked_run_l]
   intro i μ p B id μd μi hp proper free seed basis' bs'
   classical
@@ -118,48 +118,48 @@ theoremₛ ev_cof_finish_l (Z) {ω P N d δ e D Seed F} (hw)
       ∀ i q B g, Ev_cof_at_d I F i q B g → M.MemberSubset q p := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨V, hv, vp, vf, un⟩ := ev_cof_filter_union_l I h init proper free seq
+  obtain ⟨V, hv, vp, vf, un⟩ := fillₛ ev_cof_filter_union_l via []
   obtain ⟨p, hp, sub⟩ := uf_extend_l Z hw hv vp
   have pf : Ev_free_d I ω p := by
     intro T tf tp
     have tw := hp.1.1 T tp
     obtain ⟨n, nw, bound⟩ := (fe_fin_iff_bound_l I h hw tw).mp tf
-    obtainₛ B, hB := ⟪z ∈ ω | z ∉ T⟫
+    letₛ B := ⟪z ∈ ω | z ∉ T⟫
     have bs := tails B (fun i hi => ((hB i).mp hi).1) ⟨n, nw, fun i iw ni => (hB i).mpr
       ⟨iw, fun it => KP.mem_irrefl_d K n (((hw.isOrdinal K).mem nw).transitive i (bound i it) n ni)⟩⟩
     have bp := sub B ((un B).mpr (Or.inl bs))
     obtain ⟨A, ap, aT, ab⟩ := hp.1.2.2.2 T B tp bp
-    obtain ⟨i, hi⟩ := hp.2.1 A ap
+    obtainₛ i from hp.2.1 A ap
     exact ((hB i).mp (ab i hi)).2 (aT i hi)
   have extend i q B g (row : Ev_cof_at_d I F i q B g) : M.MemberSubset q p :=
     fun T ht => sub T ((un T).mpr (Or.inr ⟨i, q, B, g, row, ht⟩))
   obtain ⟨L, l⟩ := cf.hasCofinalSequence
   have lfn : M.IsSetFunctionFromTo I L δ d := ⟨l.isIncreasing.1.1.2.1, l.isIncreasing.1.1.2.2, fun k hk =>
     ((l.isIncreasing.1.1.2.2 k).mp hk).imp fun j kj => ⟨l.value_mem hk kj, kj⟩⟩
-  obtainₛ R, hR := ⟪ranₛ(L)⟫
+  letₛ R := ⟪ranₛ(L)⟫
   have cofinal := l.range_isCofinalSubset h.1 hR
   obtain ⟨v, hv, read⟩ := ev_cof_functions_l I h seq
-  obtainₛ u, hu, comp := ⟪v ∘ L⟫ via lfn, hv
-  obtainₛ H, hH := ⟪ranₛ(u)⟫
+  obtainₛ u, hu, comp := ⟪v ∘ L⟫
+  letₛ H := ⟪ranₛ(u)⟫
   have uh : M.IsSetFunctionFromTo I u δ H := ⟨hu.1, hu.2.1, fun k hk =>
     (hu.2.2 k hk).imp fun g hg => ⟨(hH g).mpr ⟨k, hg.2⟩, hg.2⟩⟩
   have size := ZF.ordinal_image_bound_l I h cf.isCardinal.1 (ZF.exists_inclusionInjection h I (fun _ h => h)) uh
-    (fun g hg => ((hH g).mp hg).imp fun k kg => ⟨uh.input_mem_of_pairMember kg, kg⟩)
-  refine ⟨p, H, hp, pf, ⟨fun g hg => ((hH g).mp hg).elim fun _ kg => hu.output_mem_of_pairMember kg, ?_⟩, size, extend⟩
+    (fun g hg => ((hH g).mp hg).imp fun k kg => ⟨by chaseₛ, kg⟩)
+  refine ⟨p, H, hp, pf, ⟨fun g hg => ((hH g).mp hg).elim fun _ kg => by chaseₛ, ?_⟩, size, extend⟩
   intro f fn
   obtain ⟨g, gd, fg⟩ := dom.2 f fn
   obtain ⟨i, id, ig⟩ := en g gd
   obtain ⟨j, jr, ij⟩ := (cofinal.2.2 i).mp id
   obtain ⟨k, kj⟩ := (hR j).mp jr
-  have kd := lfn.input_mem_of_pairMember kj
-  have jd := lfn.output_mem_of_pairMember kj
+  chaseₛ as kd : M.mem k δ
+  chaseₛ as jd : M.mem j d
   obtain ⟨q, B, a, ir⟩ := ev_cof_at_l I seq id
   obtain ⟨T, U, b, jR⟩ := ev_cof_at_l I seq jd
   have row := ev_cof_read_l I h seq jR
   have gp := ev_mod_le_mono_l I (extend i q B a ir) ((ev_cof_read_l I h seq ir).visit g ig)
   have ab := ev_mod_le_mono_l I (extend j T U b jR) (row.previous i q B a ij ir).2
   have fg' := ev_mod_le_of_eventual_l I h hw hP hp pf ((hN f).mp fn) ((hN g).mp (dom.1 g gd)) fg
-  have fa := ev_mod_le_trans_l I h hw hp.1 ((hN a).mp (ev_cof_read_l I h seq ir).func) fg' gp ((hN g).mp (dom.1 g gd)).1
+  haveₛ fa := ev_mod_le_trans_l via [hp.1, (hN a).mp (ev_cof_read_l I h seq ir).func, ((hN g).mp (dom.1 g gd)).1]
   exact ⟨b, (hH b).mpr ⟨k, (comp k b).mpr ⟨kd, j, kj, (read j b).mpr ⟨T, U, jR⟩⟩⟩,
     ev_mod_le_trans_l I h hw hp.1 ((hN b).mp row.func) fa ab ((hN a).mp (ev_cof_read_l I h seq ir).func).1⟩
 
@@ -171,7 +171,7 @@ theoremₛ ev_canjar_exists_l (Z) {ω P N d δ} (hw hP hN dc hd cf) :
   have enN : M.IsSetFunctionFromTo I e d N := ⟨en.1, en.2.1, fun i hi =>
     (en.2.2 i hi).imp fun f hf => ⟨dom.1 f hf.1, hf.2⟩⟩
   obtain ⟨Seed, B, init, proper, free, basis, size, tails⟩ := ev_tail_base_l I h hw
-  obtain ⟨F, seq⟩ := ev_cof_run_l I Z hw hN dc hd enN init proper free basis size
-  balance via [ev_cof_finish_l I Z hw hP hN cf dom onto init proper free tails seq]
+  obtain ⟨F, seq⟩ := fillₛ ev_cof_run_l via []
+  balance via [(fillₛ ev_cof_finish_l via [])]
 
 end YesMetaZFC.SetTheory.Combinatorics

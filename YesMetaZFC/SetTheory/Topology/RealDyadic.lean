@@ -100,7 +100,7 @@ theoremₛ rd_dy_trans_l {ω z o Q q r p} (w : M.IsOrdinal ω)
   apply (rd_dy_lt_read_l I a c).mpr
   rcases (rd_dy_lt_read_l I a b).mp qr with first | ⟨rfl,rfl,fd⟩
   · rcases (rd_dy_lt_read_l I b c).mp rp with next | ⟨rfl,rfl,_⟩
-    · exact .inl (rd_whole_trans_l w nw kw first next)
+    · exact .inl (fillₛ rd_whole_trans_l via [])
     · exact .inl first
   · rcases (rd_dy_lt_read_l I b c).mp rp with next | ⟨rfl,rfl,bd⟩
     · exact .inl next
@@ -153,7 +153,7 @@ theoremₛ rd_dy_dense_l (h) ..
         (rd_dy_lt_read_l I c b).mpr fr⟩
   rcases (rd_dy_lt_read_l I a b).mp qr with whole | ⟨st,nm,i,ib,ia,agree⟩
   · obtain ⟨F,fw,ff,lt,_⟩ := rd_frac_extend_l I h hω aw af d.zw
-    exact middle fw ff lt (.inl whole)
+    balance [middle]
   · obtain ⟨F,fw,ff,lt,keep⟩ := rd_frac_extend_l I h hω aw af (bw i ib)
     exact middle fw ff lt (.inr ⟨st,nm,i,ib,fun x => ia ((keep i (.inr rfl)).mpr x),
       fun j ji => (keep j (.inl ji)).symm.trans (agree j ji)⟩)

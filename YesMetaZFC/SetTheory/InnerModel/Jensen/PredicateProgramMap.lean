@@ -29,10 +29,10 @@ theoremₛ mclosed_on_l {C} (cl : Ra_mclosed_d X P n H) (im : Ev_image_d I f H J
   intro G mg y yj b yb
   obtain_dep ⟨x,xu,xy⟩ := (im y).mp yj
   obtain_dep ⟨F,mf,fn,v⟩ := pull G mg
-  obtain_dep ⟨a,_,xa⟩ := fn.2.1 x (cl.1 _ xu)
+  chaseₛ [fn, (cl.1 _ xu)] at x as ⟨a,_,xa⟩
   exact (im b).mpr ⟨a,cl.2.2 F mf x xu a xa,v _ _ _ _ xy (jc y yj) xa yb⟩
 
-theoremₛ mclosed_image_l (cl : Ra_mclosed_d X P n H) (im : Ev_image_d I f H J)
+theoremₛ mclosed_image_l (cl im)
     (pull : ∀ G, Rd_entry_d n G Q → ∃ F, Rd_entry_d n F P ∧ Fn0_d X X F ∧ Ra_comm_d f F G) :
     Ra_mclosed_d Y Q n J :=
   m.mclosed_on_l Z cl im (C := J) (fun _ h => h) fun G ng => by
@@ -49,11 +49,11 @@ theoremₛ comm_l (tx : M.TransitiveSet X) (uv : Rd_entry_d U V f) (fg : Rd_entr
   obtain_dep ⟨p,tag,pf⟩ := xa
   obtain_dep ⟨q,_,pq⟩ := m.inject.1.2.2 p (tx F (m.inject.1.input_mem_of_pairMember fg) p pf)
   have xx := ((res.2 x y).mp xy).2
-  have rq := m.rud .opair xx av xx pq (rd_opair_value_l Z.1 tag)
+  haveₛ rq := m.rud .. xx av xx pq (rd_opair_value_l Z.1 tag)
   obtain_dep ⟨r,r0⟩ := I.total y v
   have yv : Rd_entry_d y v G :=
     ⟨r,r0,rd_fun_unique_l Z.1 rq (rd_opair_value_l Z.1 r0) ▸ (m.member pq fg).mp pf⟩
-  exact (res.2 a b).mpr ⟨au,(fn0_function_l k gn).1.2 _ _ _ yv yb ▸ av⟩
+  chaseₛ
 
 end Ra_fin_map_d
 end YesMetaZFC.SetTheory.InnerModel

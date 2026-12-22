@@ -48,8 +48,8 @@ theoremₛ rs_cons_map_l (z : M.Models ZF) {ω B o n t}
   · rcases (cs.2 _ s).mp is with ⟨_,rfl⟩ | ⟨k,_,step⟩
     · balance [xy]
     · exact (empty k step.predecessor_mem).elim
-  · have kw := (space.1.isOrdinal kp).transitive n nw k (tail.input_mem_of_pairMember kr)
+  · have kw := (space.1.isOrdinal kp).transitive n nw k (by chaseₛ)
     have ks := (cs.successor_l I z space.1 empty kw step).mp is
-    rw [tail.1.2 k r s kr ks]
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive

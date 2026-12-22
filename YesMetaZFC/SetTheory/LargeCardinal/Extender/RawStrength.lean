@@ -97,23 +97,23 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
   · intro α A hαA E
     constructor
     · rintro ⟨hE, sub⟩
-      have hEH := closedH A E (ft.1.output_mem_of_pairMember hαA) hE
-        ((image A).mpr ⟨α.val, ft.1.input_mem_of_pairMember hαA, hαA⟩) sub
+      have hEH := closedH A E (by chaseₛ) hE
+        ((image A).mpr ⟨α.val, by chaseₛ, hαA⟩) sub
       obtain_dep ⟨x, hx, hxE⟩ := (image E).mp hEH
       let x' : N₀.Domain := ⟨x, ((carrier x).mp hx).1⟩
       refine ⟨x', fun y hy => ?_, hxE⟩
       have hyZ := collapse.transitive x' ((carrier x).mp hx).2 y hy
-      obtain_dep ⟨P, hP, hyP⟩ := ft.1.2.2 y.val ((carrier y.val).mpr ⟨y.property, hyZ⟩)
+      chaseₛ [ft, ((carrier y.val).mpr ⟨y.property, hyZ⟩)] at y.val as ⟨P, hP, hyP⟩
       exact (atoms y α P A hyP hαA).mpr (sub P hP ((atoms y x' P E hyP hxE).mp hy))
     · rintro ⟨x, sub, hxE⟩
-      refine ⟨ft.1.output_mem_of_pairMember hxE, fun P _ hPE => ?_⟩
+      refine ⟨by chaseₛ, fun P _ hPE => ?_⟩
       obtain_dep ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
-      let y' : N₀.Domain := ⟨y, ((carrier y).mp (ft.1.input_mem_of_pairMember hyP)).1⟩
+      let y' : N₀.Domain := ⟨y, ((carrier y).mp (by chaseₛ)).1⟩
       balance [Iff.mp, atoms, (sub y' hyx)]
   · intro α x hα sub
     have hxX := v_subset_mem_l KpN rank (source.transitive ℓ hℓ α hα) sub
     balance via [ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)]
   · obtain_dep ⟨x, _, sub, missing⟩ := es.2
-    exact ⟨x, sub, fun E hxE => missing ((carrier x.val).mp (ft.1.input_mem_of_pairMember hxE)).2⟩
+    exact ⟨x, sub, fun E hxE => missing ((carrier x.val).mp (by chaseₛ)).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -22,7 +22,7 @@ inductive Pattern where
   | pairing (left right : Pattern)
   deriving Repr
 
-noncomputable def Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
+noncomputable defₛ Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
   match pattern with
   | .literal value => value
   | .first => first
@@ -30,7 +30,7 @@ noncomputable def Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
   | .successor body => body.eval first second + 1
   | .pairing left right => godel_pair_value (left.eval first second) (right.eval first second)
 
-noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
+noncomputable defₛ Pattern.term {bound free} (pattern)
     (first second : SetTerm bound free) : SetTerm bound free :=
   match pattern with
   | .literal value => numₘ(value)
@@ -39,7 +39,7 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
   | .successor body => Sₘ(body.term first second)
   | .pairing left right => godel_pairₘ(left.term first second, right.term first second)
 
-@[simp] theoremₛ Pattern.term_substituteMapped (pattern : Pattern)
+@[simp] theoremₛ Pattern.term_substituteMapped (pattern)
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (first second : SetTerm sourceBound sourceFree)
     (bs : VariableSubstitution signature sourceBound targetBound targetFree)
@@ -62,8 +62,8 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
   balance [pattern.term_substituteMapped]
 
 theoremₛ Pattern.evaluate {T} (C : CertificateCore T)
-    (pattern) (first second : Nat) :
-    Derives T [] (pattern.term (numₘ(first) : Code) (numₘ(second)) ≐ₘ numₘ(pattern.eval first second)) := by
+    (pattern first second) :
+    ⊢ₘ[T] (pattern.term (numₘ(first) : Code) (numₘ(second)) ≐ₘ numₘ(pattern.eval first second)) := by
   induction pattern with
   | literal value => exact Metatheory.Derives.equality_refl _
   | first => exact Metatheory.Derives.equality_refl _
@@ -72,25 +72,23 @@ theoremₛ Pattern.evaluate {T} (C : CertificateCore T)
   | pairing left right ihLeft ihRight =>
       balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
 
-noncomputable def inner {bound free : SetContext} (pattern : Pattern)
+noncomputable defₛ inner {bound free} (pattern)
     (raw first : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound (Sₘ(raw))
     (.equal (raw.weakenBound SetSort.set)
-      (pattern.term (first.weakenBound SetSort.set) (.bvar .here)))
+      (pattern.term (first.weakenBound SetSort.set) bₘ[.here]))
 
 /-- 输入码本身界定两个见证；模式是固定的有限表达式。 -/
-noncomputable def graph {bound free : SetContext} (pattern : Pattern)
-    (raw : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ graph .. (pattern raw) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound (Sₘ(raw))
-    (inner pattern (raw.weakenBound SetSort.set) (.bvar .here))
+    (inner pattern (raw.weakenBound SetSort.set) bₘ[.here])
 
-theoremₛ graph_delta0 {bound free} (pattern)
-    (raw : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (graph pattern raw) := by
+theoremₛ graph_delta0 .. (pattern raw) : Formula.IsDelta0 set_levy_bound (graph pattern raw) := by
   balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.equal]
 
 @[simp] theoremₛ inner_instantiateTop {free} (pattern)
     (raw witness : SetOpenTerm free) :
-    (inner pattern (raw.weakenBound SetSort.set) (.bvar .here)).instantiateTop witness =
+    (inner pattern (raw.weakenBound SetSort.set) bₘ[.here]).instantiateTop witness =
       inner pattern raw witness := by
   simp [inner, Formula.LevyBound.boundedExists, set_levy_bound,
     Formula.LevyBound.membership, Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
@@ -103,7 +101,7 @@ theoremₛ positive .. (C)
     (pattern) (raw first second : Nat)
     (hFirst : first ≤ raw) (hSecond : second ≤ raw)
     (hValue : raw = pattern.eval first second) :
-    Derives T [] (graph pattern (numₘ(raw) : Code)) := by
+    ⊢ₘ[T] (graph pattern (numₘ(raw) : Code)) := by
   apply bounded_exists_intro _ _ (numₘ(first))
     (numeral_mem_of_lt hSuccessor (Nat.lt_succ_of_le hFirst))
   rw [inner_instantiateTop]
@@ -117,7 +115,7 @@ theoremₛ positive .. (C)
 theoremₛ negative {T} (C pattern raw)
     (hReject : ∀ first, first ≤ raw → ∀ second, second ≤ raw →
       raw ≠ pattern.eval first second) :
-    Derives T [] (¬ₘ graph pattern (numₘ(raw) : Code)) := by
+    ⊢ₘ[T] (¬ₘ graph pattern (numₘ(raw) : Code)) := by
   apply bounded_exists_numeral_neg C.toFiniteCore (raw + 1)
   intro first hFirst
   rw [inner_instantiateTop]
@@ -137,7 +135,7 @@ theoremₛ negative {T} (C pattern raw)
       (C.numeral_ne (hReject first (Nat.le_of_lt_succ hFirst) second (Nat.le_of_lt_succ hSecond))))
 
 @[simp] theoremₛ graph_instantiateTop (pattern) (witness : Code) :
-    (graph pattern (.bvar .here : SetTerm [SetSort.set] [])).instantiateTop witness =
+    (graph pattern (bₘ[.here] : SetTerm [SetSort.set] [])).instantiateTop witness =
       graph pattern witness := by
   simp [graph, inner, Formula.LevyBound.boundedExists, set_levy_bound,
     Formula.LevyBound.membership, Formula.instantiateTop, Formula.substitute,
@@ -147,40 +145,39 @@ theoremₛ negative {T} (C pattern raw)
 
 /-- 已求值的紧凑码项可直接进入同一个图，不要求把码实际展开为一元 numeral。 -/
 theoremₛ transport {T : SetTheory} (pattern) {left right : Code}
-    (hEq : Derives T [] (left ≐ₘ right))
-    (hGraph : Derives T [] (graph pattern left)) :
-    Derives T [] (graph pattern right) := by
+    (hEq : ⊢ₘ[T] (left ≐ₘ right))
+    (hGraph : ⊢ₘ[T] (graph pattern left)) :
+    ⊢ₘ[T] (graph pattern right) := by
   have h := FirstOrder.Derives.eq_subst
-    (body := graph pattern (.bvar .here : SetTerm [SetSort.set] [])) hEq
+    (body := graph pattern (bₘ[.here] : SetTerm [SetSort.set] [])) hEq
     (by rw [graph_instantiateTop pattern left]; exact hGraph)
   rw [graph_instantiateTop pattern right] at h
   exact h
 
 theoremₛ transport_neg .. (pattern) {left right}
     (hEq)
-    (hGraph : Derives T [] (¬ₘ graph pattern left)) :
-    Derives T [] (¬ₘ graph pattern right) := by
+    (hGraph : ⊢ₘ[T] (¬ₘ graph pattern left)) :
+    ⊢ₘ[T] (¬ₘ graph pattern right) := by
   have h := FirstOrder.Derives.eq_subst
-    (body := .neg (graph pattern (.bvar .here : SetTerm [SetSort.set] []))) hEq
+    (body := .neg (graph pattern (bₘ[.here] : SetTerm [SetSort.set] []))) hEq
     (by rw [Formula.instantiateTop_neg, graph_instantiateTop pattern left]; exact hGraph)
   rw [Formula.instantiateTop_neg, graph_instantiateTop pattern right] at h
   exact h
 
 /-- 单孔模式由调用方指定作用域；另一个孔固定为零。 -/
-noncomputable def unaryGraph {bound free : SetContext} (pattern : Pattern)
+noncomputable defₛ unaryGraph {bound free} (pattern)
     (scope raw : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound scope
     (.equal (raw.weakenBound SetSort.set)
-      (pattern.term (.bvar .here) (numₘ(0))))
+      (pattern.term bₘ[.here] (numₘ(0))))
 
-theoremₛ unaryGraph_delta0 {bound free} (pattern)
-    (scope raw : SetTerm bound free) :
+theoremₛ unaryGraph_delta0 {bound free} (pattern scope raw) :
     Formula.IsDelta0 set_levy_bound (unaryGraph pattern scope raw) :=
   Formula.IsDelta0.bounded_exists _ (Formula.IsDelta0.equal _ _)
 
 theoremₛ unary_positive .. (C hSuccessor pattern) (scope raw index : Nat)
     (hIndex : index < scope) (hValue : raw = pattern.eval index 0) :
-    Derives T [] (unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
+    ⊢ₘ[T] (unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
   refine_balance [bounded_exists_intro, numeral_mem_of_lt]
   simp only [Formula.instantiateTop_equal, Term.instantiateTop_weakenBound,
     Pattern.term_instantiateTop]
@@ -189,7 +186,7 @@ theoremₛ unary_positive .. (C hSuccessor pattern) (scope raw index : Nat)
 
 theoremₛ unary_negative {T} (C pattern scope raw)
     (hReject : ∀ index, index < scope → raw ≠ pattern.eval index 0) :
-    Derives T [] (¬ₘ unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
+    ⊢ₘ[T] (¬ₘ unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
   apply bounded_exists_numeral_neg C.toFiniteCore scope
   intro index hIndex
   simp only [Formula.instantiateTop_equal, Term.instantiateTop_weakenBound,
@@ -206,7 +203,7 @@ theoremₛ unary_negative {T} (C pattern scope raw)
 
 @[simp] theoremₛ unaryGraph_instantiateTop (pattern) (scope witness : Code) :
     (unaryGraph pattern (scope.weakenBound SetSort.set)
-      (.bvar .here : SetTerm [SetSort.set] [])).instantiateTop witness =
+      (bₘ[.here] : SetTerm [SetSort.set] [])).instantiateTop witness =
       unaryGraph pattern scope witness := by
   simp [unaryGraph, Formula.LevyBound.boundedExists, set_levy_bound,
     Formula.LevyBound.membership, Formula.instantiateTop, Formula.substitute,
@@ -216,22 +213,22 @@ theoremₛ unary_negative {T} (C pattern scope raw)
 
 theoremₛ unary_transport {T} (pattern scope) {left right}
     (hEq)
-    (hGraph : Derives T [] (unaryGraph pattern scope left)) :
-    Derives T [] (unaryGraph pattern scope right) := by
+    (hGraph : ⊢ₘ[T] (unaryGraph pattern scope left)) :
+    ⊢ₘ[T] (unaryGraph pattern scope right) := by
   have h := FirstOrder.Derives.eq_subst
     (body := unaryGraph pattern (scope.weakenBound SetSort.set)
-      (.bvar .here : SetTerm [SetSort.set] [])) hEq
+      (bₘ[.here] : SetTerm [SetSort.set] [])) hEq
     (by rw [unaryGraph_instantiateTop pattern scope left]; exact hGraph)
   rw [unaryGraph_instantiateTop pattern scope right] at h
   exact h
 
 theoremₛ unary_transport_neg {T} (pattern scope) {left right}
     (hEq)
-    (hGraph : Derives T [] (¬ₘ unaryGraph pattern scope left)) :
-    Derives T [] (¬ₘ unaryGraph pattern scope right) := by
+    (hGraph : ⊢ₘ[T] (¬ₘ unaryGraph pattern scope left)) :
+    ⊢ₘ[T] (¬ₘ unaryGraph pattern scope right) := by
   have h := FirstOrder.Derives.eq_subst
     (body := .neg (unaryGraph pattern (scope.weakenBound SetSort.set)
-      (.bvar .here : SetTerm [SetSort.set] []))) hEq
+      (bₘ[.here] : SetTerm [SetSort.set] []))) hEq
     (by rw [Formula.instantiateTop_neg, unaryGraph_instantiateTop pattern scope left]; exact hGraph)
   rw [Formula.instantiateTop_neg, unaryGraph_instantiateTop pattern scope right] at h
   exact h

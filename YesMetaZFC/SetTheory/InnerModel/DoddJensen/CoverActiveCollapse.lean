@@ -48,7 +48,7 @@ theoremₛ Dj_marked_m.cutoff_l (a : Ra_mspan_d W P n h.s h.q h.r.N i A)
   obtain_dep ⟨D,dv,tail⟩ := (h.r.stage_l Z).tails x xt
   obtain_dep ⟨u,_,ud,zu,m,fix,_⟩ := h.fresh_l Z a iz dv
   obtain_dep ⟨_,_,_,_,src,dst,f⟩ := m.graph
-  exact (f.mem_l k src dst (fix x xa) zu).mpr (tail u ud)
+  balance [f.mem_l]
 
 theoremₛ Dj_marked_m.reduce_l (lim : M.IsLimitOrdinal l) (lt : M.MemberSubset l θ) :
     Nonempty (Dj_reduced_m h l) := by

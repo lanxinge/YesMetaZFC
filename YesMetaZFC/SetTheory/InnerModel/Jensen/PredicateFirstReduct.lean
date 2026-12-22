@@ -22,10 +22,10 @@ theoremₛ ja_pr1_layer_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have ow := hw.isOrdinal k
-  obtain_dep ⟨β, B, ob, mb, hB, height⟩ := ja_height_exists_l Z (A := A) hw (ja_pr1_limit_l Z hw oa hC sub hρ)
+  obtain_dep ⟨β, B, ob, mb, hB, height⟩ := ja_height_exists_l Z (A := A) hw (fillₛ ja_pr1_limit_l via [])
   have le : M.MemberSubset β α := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | lt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oa.transitive β lt
     · obtain_dep ⟨δ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
       obtain ⟨e, _, ew⟩ := hw.1.1
@@ -64,15 +64,15 @@ private theoremₛ ra_r1_query_mem_l (Z) {ω A β B ρ x t j s b q}
   have xb := sub x xr
   have cl := (ja_value_closed_l K ob hB).1
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
-  have jb := ja_natural_mem_l Z hB xb ((nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw))
-  have sb := rd_finite_seq_mem_l Z hw cl xb bw (hs.mono_target_l I sub)
+  haveₛ jb := ja_natural_mem_l via [(nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw)]
+  haveₛ sb := rd_finite_seq_mem_l via [xb, hs.mono_target_l I sub]
   balance [cl .opair, rd_opair_value_l, Z.1, cl]
 
 theoremₛ ra_r1_exists_l (Z) {ω A α c C ρ p Q} (hw oa hC sub hρ) (hQ : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) :
     ∃ β B d R, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨β, B, ob, le, bc, mul, hB, height⟩ := ja_pr1_layer_l Z hw oa hC sub hρ
+  obtain_dep ⟨β, B, ob, le, bc, mul, hB, height⟩ := fillₛ ja_pr1_layer_l via []
   have inc : M.MemberSubset Q B := by
     intro q hq
     obtain_dep ⟨x, t, j, s, tag, key, xr, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := (hQ q).mp hq

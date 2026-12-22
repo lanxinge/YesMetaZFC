@@ -43,7 +43,7 @@ theoremₛ co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S}
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let kp := mh_h_kp_l CM hw reg.isLimitOrdinal wχ hered src
+  let kp := fillₛ mh_h_kp_l via [reg.isLimitOrdinal]
   have tr := ZF.h_transitive_l I Z hered
   refine (Structure.satisfiesSentence_iff L (co_ordinal_uniform_s φ)).mpr fun f => ?_
   let ρ : Env L 0 := ⟨Fin.elim0,f⟩
@@ -60,7 +60,7 @@ theoremₛ co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S}
   change ∀ A, L.MemberSubset A (η.bound (Fin.last n)) → _
   change η.bound (Fin.last n) = κ at same
   rw [same]
-  exact un φ ⟨fun i => η.bound i.castSucc,η.free⟩
+  balance [un]
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -92,7 +92,7 @@ theoremₛ co_large_uniform_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  have kV := mh_h_kp_l CM hw lim wθ layer dst
+  haveₛ kV := mh_h_kp_l via []
   have close := co_large_uniform_closed_l φ
   have forced := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer dst O' bQ bz size
     (fun _ : Fin 1 => κ') (fun _ => kσ) (co_large_uniform_m φ) close (co_large_uniform_valid_l φ)

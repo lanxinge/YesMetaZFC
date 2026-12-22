@@ -25,7 +25,7 @@ theoremₛ ra_def_section_l (hw : M.IsOmega ω) (model : Smdl_d I c X R)
   obtain_dep ⟨a,pair⟩ := I.total F t
   have form : Sformula_d I ω a n F t := ⟨pair,fn,tn⟩
   obtain_dep ⟨b,jb,bw⟩ := hw.1.2 j jw
-  obtainₛ s,sn,val := ⟪b ↦ y⟫ using I via yx
+  obtainₛ s,sn,val := ⟪b ↦ y⟫ using I
   obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I Z sn yx (ω := ω)
   have jy := (fill.2 j y).mpr ⟨jw,.inl ⟨jb.predecessor_mem,(val j y).mpr ⟨jb.predecessor_mem,rfl⟩⟩⟩
   refine ⟨a,n,F,t,b,s,y,i,form,bw,sn,yx,iw,fun x => (cut x).trans (and_congr_right fun xd => ?_)⟩
@@ -35,9 +35,9 @@ theoremₛ ra_def_section_l (hw : M.IsOmega ω) (model : Smdl_d I c X R)
     ((upd.2 j y).mpr (.inr ⟨Ne.symm ne,jy⟩))).symm
 
 /-- 对一个有名字的集合，底层元素 x 的隶属测试就是在表中查询 ⟨0,x⟩ 与该名字。 -/
-theoremₛ Ra_named_d.def_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-    (hs : Spred_d I c X y R) (space : M.IsFunctionSpace I E ω X)
-    (h : Ra_named_d I ω X R E U) (ud : M.MemberSubset U D) (dx : M.MemberSubset D X) :
+theoremₛ Ra_named_d.def_l (hw) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
+    (hs : Spred_d I c X y R) (space)
+    (h : Ra_named_d I ω X R E U) (ud : M.MemberSubset U D) (dx) :
     Ra_def_subset_d I ω c X D U := by
   obtain_dep ⟨B,⟨_,_,f,Q,pres,base⟩,ub⟩ := h
   obtain_dep ⟨q,qx,qu⟩ := pres.2.1 U ub
@@ -61,21 +61,21 @@ theoremₛ Ra_named_d.def_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_
     exact (pres.2.2.2 p q x U (base p px x xx t) qu).mp pq
 
 /-- 宏后继中落在 D 上的子集都可由底层的内部公式定义，不要求 D 本身在底层。 -/
-theoremₛ ra_def_of_step_l {B} (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
+theoremₛ ra_def_of_step_l {B} (hw oa lev)
     (step : Ja_step_d B X Y) (hs : Spred_d I c X B R)
-    (uy : M.mem U Y) (ud : M.MemberSubset U D) (dx : M.MemberSubset D X) :
+    (uy : M.mem U Y) (ud dx) :
     Ra_def_subset_d I ω c X D U := by
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  exact (ra_named_step_l Z hw oa lev hs space step uy).def_l Z hw oa lev hs space ud dx
+  exact (fillₛ ra_named_step_l via []).def_l Z hw oa lev hs space ud dx
 
 section
 local_alias "k" => ZF.modelsKP Z
 local_alias "J" => kp_pair_l k
 
 /-- 固定谓词提升式 (2.1) 的相对域版本。 -/
-theoremₛ ja_step_def_iff_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
+theoremₛ ja_step_def_iff_l (hw oa lev)
     (step : Ja_step_d A X Y) (hs : Spred_d J c X A R)
-    (dy : M.mem D Y) (dx : M.MemberSubset D X) (ud : M.MemberSubset U D) :
+    (dy : M.mem D Y) (dx ud) :
     M.mem U Y ↔ Ra_def_subset_d J ω c X D U := by
   have cut := ra_cut_iff_l.mpr (fun z => (and_iff_right_of_imp (hs.2.1 z)).symm)
   exact ⟨fun uy => ra_def_of_step_l Z hw oa lev step hs uy ud dx,

@@ -34,7 +34,7 @@ theoremₛ oc_after_finite_l (ik : M.mem i κ) (acc : Oc_acc_d C i) (vi : M.mem 
     rcases oi.compare_eq_l Z.1 vi ai with eq | va | av
     · obtain_dep ⟨b,bi,ab,bc⟩ := acc.2 a ai
       exact ⟨b,bc,eq.symm ▸ ab,bi,fun y yp yi => (oi.mem bi).transitive a ab y (past y yp yi)⟩
-    · exact ⟨a,ac,va,ai,past⟩
+    · balance via []
     · obtain_dep ⟨b,bi,vb,bc⟩ := acc.2 v vi
       exact ⟨b,bc,vb,bi,fun y yp yi =>
         (oi.mem bi).transitive v vb y ((oi.mem vi).transitive a av y (past y yp yi))⟩
@@ -47,7 +47,7 @@ include c der hw fin
 /-- 选 b 为第一个落入 [i,j) 的支撑坐标在 C 中的下端点。
 沿 a 到 b 的移位反拉时，这个坐标一定严格下降。 -/
 theoremₛ Oc_shift_d.gap_l (id' : M.mem i D) (ij : M.mem i j) (jd : M.mem j D)
-    (vi : M.mem v i) (hit : ¬ Oc_avoid_d i j p) :
+    (vi) (hit : ¬ Oc_avoid_d i j p) :
     ∃ a b, M.mem a C ∧ M.mem b C ∧ M.mem v a ∧ M.mem a b ∧ M.mem b j ∧ Oc_avoid_d a b p ∧
       ∀ f, Ot_shift_d I κ a b f → ∃ r, M.mem r p ∧ ¬ M.PairMember I r r f := by
   have jk := ((der j).mp jd).1

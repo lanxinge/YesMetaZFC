@@ -29,13 +29,13 @@ theoremₛ Dj_break_d.full_iterate_l {Q a X i θ T B} {d}
   obtain_dep ⟨u, H, P, c, R, last⟩ := h.at_l suc.predecessor_mem
   have full : Dj_iterate_d k d.val X V i u H P :=
     ⟨α, L, Q', G, D', F, c, R, suc, (dj_history0_iff_l k).mpr h, last⟩
-  obtain_dep ⟨S, small, _⟩ := br.cutoff_iterate_l C hw wk card cut full
+  obtain_dep ⟨S, small, _⟩ := fillₛ br.cutoff_iterate_l via []
   obtain ⟨eq, _, bp⟩ := small.unique_l Z move
   subst u P
-  exact ⟨H, full⟩
+  balance via []
 
 /-- 极限层的像给出测度，大层的像则由这一测度和自己的序数高度恢复。 -/
-theoremₛ Dj_break_d.placement_l {μ Q a X} {d} {r : M.Domain}
+theoremₛ Dj_break_d.placement_l {μ Q a X} {d} {r}
     (no : ¬ Im_measurable_d Z) (wk card)
     (ym : M.CardinalLessOrEqual I Y μ) (mr : M.mem μ r)
     (wr : M.mem ω r) (reg : M.IsRegularCardinal I r)
@@ -47,7 +47,7 @@ theoremₛ Dj_break_d.placement_l {μ Q a X} {d} {r : M.Domain}
   obtain_dep ⟨F,club⟩ := Ideal.oc_club_filter_exists_l Z r
   obtain_dep ⟨θ,T,B,le,lim,move,_,cb⟩ := (cut.iterable.diagonal_l C hw ym mr wr reg next club
     (cut.enumerable_l C hw wk card)).resolve_right (fun p => no p.1)
-  obtain_dep ⟨H, full⟩ := br.full_iterate_l C hw wk card cut it lim.1 move
+  obtain_dep ⟨H, full⟩ := fillₛ br.full_iterate_l via [lim.1]
   obtain_dep ⟨v, ov, lv⟩ := full.stage_l.level
   exact ⟨θ, H, B, le, lim, full, cb.jensen_l Z hw ov lv, cb⟩
 

@@ -17,10 +17,10 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev add (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :=
   (E hℳ).function .naturalAddition (.cons left (.cons right .nil))
 
-noncomputable def Finite (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) : Prop :=
+noncomputable defₛ Finite (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ function ∧ membership ℳ (domain hℳ function) (omega hℳ)
 
-theoremₛ finite_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext Nonlogical.BasicSetTheory.signature}
+theoremₛ finite_correct (hℳ) {bound free : SortContext Nonlogical.BasicSetTheory.signature}
     (env : Env (E hℳ).model bound free) (sequence : Term Nonlogical.BasicSetTheory.signature bound free Nonlogical.BasicSetTheory.SetSort.set) :
     (FormalSystem.finite_sequence_condition sequence).satisfies env ↔ Finite hℳ (sequence.eval env) := by
   change ((E hℳ).relation .isFunction (.cons (sequence.eval env) .nil) ∧
@@ -54,10 +54,10 @@ theoremₛ function_ext (hℳ) {first second}
   rw [pair_correct hℳ hFirst,pair_correct hℳ hSecond]
   constructor
   · rintro ⟨hInput,hOutput⟩
-    exact ⟨hDomain ▸ hInput,by balance [hOutput.trans, hValues]⟩
+    balance [hOutput.trans]
   · rintro ⟨hInput,hOutput⟩
     have hIn := hDomain.symm ▸ hInput
-    exact ⟨hIn,hOutput.trans (hValues input hIn).symm⟩
+    balance [hOutput.trans]
 
 theoremₛ mapping_domain (hℳ) {function source target}
     (hMap : PureMappingDefinitions.IsMapping ℳ function source target) : domain hℳ function = source :=

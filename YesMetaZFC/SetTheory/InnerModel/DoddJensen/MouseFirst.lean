@@ -49,13 +49,12 @@ theoremₛ Dj_first_d.pull_l
   have pool : Dj_basis_layers_d l o b p := by
     let ρ : Env N 3 := ⟨Fin.cases o (Fin.cases b (fun _ => p)),fun _ => o⟩
     let ξ : Env M 3 := ⟨Fin.cases ω (Fin.cases θ (fun _ => Q)),fun _ => ω⟩
-    have eq := h.sat_l Z hw layers ρ ξ (Fin.cases (h.omega_l Z hw) (Fin.cases et (fun _ => pq)))
+    have eq := h.sat_l Z hw layers ρ ξ (by rowₛ [h.omega_l Z hw])
     transferₛ from (basis.pool_l C hw lim.1) via eq
   have localFirst : Dj_first_d l o b u r := by
     let ρ : Env N 4 := ⟨Fin.cases o (Fin.cases b (Fin.cases u (fun _ => r))),fun _ => o⟩
     let ξ : Env M 4 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases T (fun _ => t))),fun _ => ω⟩
-    have eq := h.sat_l Z hw read ρ ξ
-      (Fin.cases (h.omega_l Z hw) (Fin.cases et (Fin.cases mv (fun _ => st))))
+    have eq := h.sat_l Z hw read ρ ξ (by rowₛ [h.omega_l Z hw])
     transferₛ from first via eq
   have le := (h.limit_l Z hw et).mpr lim
   have front := pool.2.1.front_l Z hw h basis le pq

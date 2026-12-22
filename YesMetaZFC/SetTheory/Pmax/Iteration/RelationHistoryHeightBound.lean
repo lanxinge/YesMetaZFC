@@ -38,7 +38,7 @@ theoremₛ il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t}
       ¬ (∀ i j a b, M.SuccessorOf j i → Rd_entry_d i b g → Rd_entry_d j a g →
         ∃ k, Ab_address0_d (X 1) J a b k ∧ Rd_entry_d k one f) := by
     obtain_dep ⟨w,hist,agree,bits⟩ := read f ff ok
-    have wf := valid w hist agree
+    haveₛ wf := valid via []
     intro desc
     exact wf_no_desc_l Z hw wf gg (fun i j b a ij ib ja =>
       (bits a b (gg.bound_l ja).2 (gg.bound_l ib).2).mpr (desc i j a b ij ib ja))
@@ -76,17 +76,15 @@ theoremₛ il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν 
       Il_archive_data_d ω P I₀ J₀ E S₀ D R' H' il_height_query_m fixed e ∧
       Wc_iso_d D R' B F ∧ Cp0_d E D B H' F k ∧ Rd_entry_d (e 20).val O F ∧
       Fn0_d β ω f ∧ ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d u v O ↔ M.mem a b) := by
-  obtain_dep ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := il_height_cols_rank_l ZC
-    hw diag lin zα empty root src κX JX kx th un steps limits sizeα sizeX prod ops codes end' last dst.1
-    lim rank wV lV cV aV rV νμ lim₀ rank₀ μθ lim₁ rank₁
+  obtain_dep ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := fillₛ il_height_cols_rank_l via [dst.1]
   have wo := same (1,ω) (by simp [il_height_slots_m])
   have fixSlots q (hq : q ∈ fixed) : Rd_entry_d q.2.val (v q.1) k := by
     obtain_dep ⟨a,ha,qa⟩ := fix q hq
     exact (same (q.1,a) ha).symm ▸ qa
   obtain_dep ⟨_,_,B,D,R',F,H',e,_,iso,data,cp,slot⟩ :=
     il_height_code_l ZC hw lim₁ rank₁ aw ew ref ord prod pA ωA wo vr cols fixed fixSlots
-  obtain_dep ⟨f,ff,spec⟩ := edges.transport_l K' Z' hw tr dst row.new_model row.elem oβ sub
-  exact_pack ⟨B,D,R',F,H',v 20,f,e,data,iso,cp,slot,ff,spec⟩
+  obtain_dep ⟨f,ff,spec⟩ := fillₛ edges.transport_l via [Z', row.new_model, row.elem]
+  balance via []
 
 end Source
 

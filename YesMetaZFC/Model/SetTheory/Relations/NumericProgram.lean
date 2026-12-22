@@ -92,8 +92,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     have pX := (grid.rows_l n p).mpr ⟨e,ep,trivial⟩
     have sw := tw s (.tail _ (c.root_tag_l φ s))
     let ts : Fin 3 → M.Domain := fun i => [t,s,s].get i
-    have tw' (i : Fin 3) : M.mem (ts i) ω := Fin.cases (tw t (.head _))
-      (Fin.cases sw (Fin.cases sw (fun j => Fin.elim0 j))) i
+    have tw' (i : Fin 3) : M.mem (ts i) ω := by revert i; rowₛ [tw t (.head _)]
     have chk := (nr_same_rule_l ext pair ew ref ωA (rows n h) ff ts .neg
       (fun i p r pX c => keys n h _ _ _ (tw' i) pX c)).mp (pass _ (.head _))
     exact (chk p pX).trans (not_congr (ih s c height (fun x hx => tw x (.tail _ hx))
@@ -116,7 +115,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     have left := ih s c h₁ l (fun r hr => pass r (.tail _ (List.mem_append_left _ hr))) e ep
     have right := jh v a h₂ r (fun r hr => pass r (.tail _ (List.mem_append_right _ hr))) e ep
     cases b
-    · exact and_congr left right
+    · balance [and_congr]
     · balance [or_congr]
     · balance [imp_congr]
     · balance [iff_congr]

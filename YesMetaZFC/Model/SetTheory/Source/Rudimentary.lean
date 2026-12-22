@@ -28,8 +28,7 @@ theoremₛ Sc_theory_d.rud_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
       rfl
     obtain_dep ⟨W,wx,test⟩ := sc_separate_source_l I Z hw tr src th φ (by
       simp only [φ,schema_read]
-      exact rd_member_delta_l ..) ρ
-      (Fin.cases ax (Fin.cases bx (Fin.cases ux (fun i => i.elim0)))) bc
+      exact rd_member_delta_l ..) ρ (by rowₛ) bc
     have eq : W = v := Z.1.eq_of_same_members W v fun t => (test t).trans (Iff.trans
       ⟨fun h => (sat t).mp h.2,fun h => ⟨bound t h,(sat t).mpr h⟩⟩ (hv t).symm)
     exact eq ▸ wx
@@ -51,7 +50,7 @@ theoremₛ Sc_theory_d.rud_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
     exact take op px hp
   | opair =>
     obtain_dep ⟨p,px,hp⟩ := alg.kpair_l ax bx
-    exact take op px (rd_opair_value_l Z.1 hp)
+    balance [take, rd_opair_value_l, Z.1]
   | triple =>
     obtain_dep ⟨p,px,hp⟩ := alg.kpair_l bx ux
     obtain_dep ⟨q,qx,hq⟩ := alg.kpair_l ax px
@@ -59,7 +58,7 @@ theoremₛ Sc_theory_d.rud_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
   | adj =>
     obtain_dep ⟨p,px,hp⟩ := alg.kpair_l bx ux
     obtain_dep ⟨q,qx,hq⟩ := alg.pair a p ax px
-    exact take op qx (rd_adj_value_l Z.1 hp hq)
+    balance [take, rd_adj_value_l, Z.1]
   | diff => exact cut op ax fun _ h => h.1
   | range =>
     obtain_dep ⟨B,bc,bound⟩ := alg.envelope_l ax

@@ -17,10 +17,7 @@ include hE sep hw
 theoremₛ wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R a y) : x = y := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : UnarySchema 2 := {
-    code := closedₛ .forallE (.forallE (.imp
-      (.conj (wc_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1))
-        (wc_value_m (.bound 4) (.bound 3) (.bound 2) .newest))
-      (Formula.extensionalEq (.bound 1) .newest))) }
+    code := closedₛ set! (a R X) ⟪∀ u v, ⌜wc_value_m⌝ₚ(X, R, a, u) ∧ ⌜wc_value_m⌝ₚ(X, R, a, v) → u = v⟫ }
   have hφ a : φ.denote ρ a ↔ ∀ x y, Wc_value_d X R a x ∧ Wc_value_d X R a y → x = y := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, wc_value_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]
@@ -36,9 +33,9 @@ theoremₛ wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d 
       exact he.symm ▸ ((hG.2 a y hay).2.2 t).mpr ⟨b, hb, hba, hbt⟩
     exact hE.eq_of_same_members x y (fun z => ⟨by balance [sub] , by balance [sub]⟩)))
   have ha := hx.elim fun F h => (h.1.2 a x h.2).1
-  exact (hφ a).mp (hall a ha) x y ⟨hx, hy⟩
+  balance via []
 
-theoremₛ wc_value_equation_l {a x} (hx : Wc_value_d X R a x) y :
+theoremₛ wc_value_equation_l .. (hx) y :
     M.mem y x ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Wc_value_d X R b y := by
   obtain_dep ⟨F, hF, hax⟩ := hx
   constructor
@@ -50,7 +47,7 @@ theoremₛ wc_value_equation_l {a x} (hx : Wc_value_d X R a x) y :
       ((hF.2 a x hax).2.2 z).mpr ⟨b, hb, hba, hbz⟩
 
 omit hE sep hw in
-theoremₛ wc_union_entry_l {C F : M.Domain} (hF : M.IsUnionOf F C) a x :
+theoremₛ wc_union_entry_l {C F} (hF : M.IsUnionOf F C) a x :
     Rd_entry_d a x F ↔ ∃ G, M.mem G C ∧ Rd_entry_d a x G :=
   ⟨fun ⟨p, hp, hpF⟩ => ((hF p).mp hpF).elim fun G h => ⟨G, h.1, p, hp, h.2⟩,
     fun ⟨G, hG, p, hp, hpG⟩ => ⟨p, hp, (hF p).mpr ⟨G, hG, hpG⟩⟩⟩
@@ -86,7 +83,7 @@ theoremₛ wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : 
     · rintro ⟨q, hq, hqG⟩
       rcases (hG q).mp hqG with hqF | rfl
       · exact Or.inl ⟨q, hq, hqF⟩
-      · exact Or.inr (kpair_injective_l M hq hp)
+      · balance [Or.inr, kpair_injective_l]
     · rintro (⟨q, hq, hqF⟩ | ⟨rfl, rfl⟩)
       · exact ⟨q, hq, (hG q).mpr (Or.inl hqF)⟩
       · exact ⟨p, hp, (hG p).mpr (Or.inr rfl)⟩
@@ -97,23 +94,23 @@ theoremₛ wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : 
   have step {b y} (hy : Wc_step_d X R F b y) : Wc_step_d X R G b y := by
     refine ⟨fun c hc hcb => ?_, fun t => ?_⟩
     · obtain_dep ⟨z, hcz⟩ := hy.1 c hc hcb
-      exact ⟨z, (hg c z).mpr (Or.inl hcz)⟩
+      balance via []
     · constructor
       · intro ht
         obtain_dep ⟨c, hc, hcb, hct⟩ := (hy.2 t).mp ht
-        exact ⟨c, hc, hcb, (hg c t).mpr (Or.inl hct)⟩
+        balance via []
       · rintro ⟨c, hc, hcb, hct⟩
         obtain_dep ⟨z, hcz⟩ := hy.1 c hc hcb
-        exact (agree hct hcz).symm ▸ (hy.2 z).mpr ⟨c, hc, hcb, hcz⟩
+        balance [hy.2]
   refine ⟨⟨?_, ?_⟩, (hg a x).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro q hq
     rcases (hG q).mp hq with hq | rfl
     · balance [hF.1]
-    · exact ⟨a, x, hp⟩
+    · balance via []
   · intro b y hby
     rcases (hg b y).mp hby with hby | ⟨rfl, rfl⟩
-    · exact ⟨(hF.2 b y hby).1, step (hF.2 b y hby).2⟩
-    · exact ⟨ha, step hx⟩
+    · balance [hF.2]
+    · balance via []
 
 end YesMetaZFC.SetTheory
 end _merged_0_RelationRecursion
@@ -132,26 +129,26 @@ variable {M : Structure.{u}} (kp : M.Models KP) (sep : Sep_schema_d M) {X R : M.
 include kp sep
 
 theoremₛ wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_value_d X R a x := by
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (a R X) ⟪∃ x, ⌜wc_value_m⌝ₚ(X, R, a, x)⟫ }
   have hφ a : φ.denote envₛ[R, X] a ↔ ∃ x, Wc_value_d X R a x := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, wc_value_sat_l kp.1]; rfl
   apply (hφ a).mp
   refine_balance [wf_rel_ind_sep_l]
   intro a ha ih
   apply (hφ a).mpr
-  obtainₛ D, hD := ⟪b ∈ X | rd_entry0_sat_l(b, a, R)⟫ via₀ kp
-  obtainₛ (via [hD, ih, hφ]) C₀, hC₀ := ⟪∀ b ∈ D, ∃ F ∈ C₀, wc_graph0_sat_l(X, R, F) ∧ wc_row_sat_l(b, F)⟫
-  obtainₛ C, hC := ⟪F ∈ C₀ | wc_graph0_sat_l(X, R, F)⟫ via₀ kp
-  obtainₛ F, hF := ⟪⋃C⟫
+  letₛ D := ⟪b ∈ X | rd_entry0_sat_l(b, a, R)⟫ via₀ kp
+  letₛ (via [hD, ih, hφ]) C₀ := ⟪∀ b ∈ D, ∃ F ∈ C₀, wc_graph0_sat_l(X, R, F) ∧ wc_row_sat_l(b, F)⟫
+  letₛ C := ⟪F ∈ C₀ | wc_graph0_sat_l(X, R, F)⟫ via₀ kp
+  letₛ F := ⟪⋃C⟫
   have hg := wc_union_l kp.1 sep hw (fun G hG => ((hC G).mp hG).2) hF
   have total b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ y, Rd_entry_d b y F := by
     obtain_dep ⟨G, hG, hg, y, hby⟩ := hC₀ b ((hD b).mpr ⟨hb, hba⟩)
     exact ⟨y, (wc_union_entry_l hF b y).mpr ⟨G, (hC G).mpr ⟨hG, hg⟩, hby⟩⟩
-  obtain_dep ⟨V, hV⟩ := rd_fun_exists_l kp .range F F F
-  obtainₛ x, hx := ⟪y ∈ V | ∃ b ∈ X, rd_entry0_sat_l(b, a, R) ∧ rd_entry0_sat_l(b, y, F)⟫ via₀ kp
+  obtainₛ V from rd_fun_exists_l kp .range F F F
+  letₛ x := ⟪y ∈ V | ∃ b ∈ X, rd_entry0_sat_l(b, a, R) ∧ rd_entry0_sat_l(b, y, F)⟫ via₀ kp
   have he y : M.mem y x ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Rd_entry_d b y F :=
     (hx y).trans (⟨And.right, fun ⟨b, hb, hba, hby⟩ => ⟨(hV y).mpr ⟨b, hby⟩, b, hb, hba, hby⟩⟩)
-  obtain_dep ⟨p, hp⟩ := (kp_pair_l kp).total a x
+  obtainₛ p from (kp_pair_l kp).total a x
   obtainₛ G, hG := ⟪F ∪ {p}⟫
   exact ⟨x, G, wc_adjoin_l sep hw kp hg ha ⟨total, he⟩ hp hG⟩
 
@@ -167,7 +164,7 @@ theoremₛ wc_collapse_l (hw) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d X R F ∧
     rfl
   have total a (ha : M.mem a X) := (wc_value_exists_l kp sep hw ha).imp fun x hx => (hφ a x).mpr hx
   have unique a (_ : M.mem a X) x y hx hy := wc_value_unique_l kp.1 sep hw ((hφ a x).mp hx) ((hφ a y).mp hy)
-  obtain_dep ⟨T, hT⟩ := KP.s1_image_l kp φ ρ X total unique
+  obtainₛ T from fillₛ KP.s1_image_l via [total]
   obtain_dep ⟨F, fn, hf⟩ := s1_function_l kp φ ρ X T total unique (fun a ha x hx => (hT x).mpr ⟨a, ha, hx⟩)
   have entry a x : Rd_entry_d a x F ↔ M.mem a X ∧ Wc_value_d X R a x :=
     (hf a x).trans (and_congr_right fun _ => hφ a x)
@@ -182,22 +179,22 @@ theoremₛ wc_collapse_l (hw) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d X R F ∧
   · intro x hx y hy
     obtain_dep ⟨a, hax⟩ := (range x).mp hx
     obtain_dep ⟨b, hb, _, hby⟩ := (wc_value_equation_l kp.1 sep hw ((entry a x).mp hax).2 y).mp hy
-    exact (range y).mpr ⟨b, (entry b y).mpr ⟨hb, hby⟩⟩
+    balance via []
 
 omit kp sep in
 /-- 任意实际全域坍塌图都反映内部良基性，供编码关系与模型间回拉使用。 -/
 theoremₛ wf_of_collapse_l (hZF : M.Models ZF) {T F} (fn : Fn0_d X T F) (hg : Wc_graph_d X R F) : Wf_rel_d X R := by
   intro Y hY hn
-  obtainₛ Z, hZ := ⟪a ∈ Y ↦ x | Rd_entry_d(a, x, F)⟫
-  case total => exact fun a ha => (fn.2.1 a (hY a ha)).imp fun x hx => hx.2
+  letₛ Z := ⟪a ∈ Y ↦ x | Rd_entry_d(a, x, F)⟫
+  case total => chaseₛ
   case unique =>
     chaseₛ
-  obtain_dep ⟨a, ha⟩ := hn
-  obtain_dep ⟨x, _, hax⟩ := fn.2.1 a (hY a ha)
+  obtainₛ a from hn
+  chaseₛ [fn] at a as ⟨x, _, hax⟩
   obtain_dep ⟨x, hx, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (hZ x).mpr ⟨a, ha, hax⟩⟩
   obtain_dep ⟨a, ha, hax⟩ := (hZ x).mp hx
   refine ⟨a, ha, fun b hb hba => ?_⟩
-  obtain_dep ⟨y, _, hby⟩ := fn.2.1 b (hY b hb)
+  chaseₛ [fn] at b as ⟨y, _, hby⟩
   exact hm y ((hZ y).mpr ⟨b, hb, hby⟩)
     (((hg.2 a x hax).2.2 y).mpr ⟨b, hY b hb, hba, hby⟩)
 

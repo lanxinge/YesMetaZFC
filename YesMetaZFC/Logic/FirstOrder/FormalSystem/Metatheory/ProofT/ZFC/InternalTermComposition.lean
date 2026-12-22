@@ -17,17 +17,16 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def termEqualityCode {free : SetContext} (𝒩 : Structure.{0,0,0,x} signature)
+noncomputable defₛ termEqualityCode {free} (𝒩 : Structure.{0,0,0,x} signature)
     (values : Nat → 𝒩.Carrier .set) (input : SetOpenTerm free) (result : 𝒩.Carrier .set) :=
   node 𝒩 3 [term 𝒩 values input, result]
 
 /-- 数值封闭性及任意合法结果数码的实际等式证明。 -/
-noncomputable def TermEvaluates {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
-    (input : SetOpenTerm free) : Prop :=
+noncomputable defₛ TermEvaluates {free : SetContext} (env : Env 𝒩 [] free) (values input) : Prop :=
   mem 𝒩 (input.eval env) (w 𝒩) ∧ ∀ result, mem 𝒩 result (w 𝒩) →
     PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) result → ProvableCode 𝒩 (termEqualityCode 𝒩 values input result)
 
-noncomputable def BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : BinaryTerm) : Prop :=
+noncomputable defₛ BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : BinaryTerm) : Prop :=
   ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
     mem 𝒩 (binaryValue 𝒩 operation left right) (w 𝒩) ∧
     ∀ first second result, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
@@ -35,8 +34,7 @@ noncomputable def BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operat
       mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result →
         ProvableCode 𝒩 (evaluationCode 𝒩 operation first second result)
 
-theoremₛ termAt_code {free} (values : Nat → 𝒩.Carrier .set)
-    (operation : BinaryTerm) (left right : SetOpenTerm free) :
+theoremₛ termAt_code {free} (values operation) (left right : SetOpenTerm free) :
     term 𝒩 values (ObjectNumeralEvaluation.termAt operation left right) =
       term 𝒩 (ObjectCodeInstantiation.prepend (term 𝒩 values left) (fun _ => term 𝒩 values right)) operation := by
   apply ObjectCodeInstantiation.term_mapped
@@ -55,25 +53,25 @@ theoremₛ evaluationCode_eq (operation) (first second result : 𝒩.Carrier .se
     (operation.weakenFree SetSort.set), result] = _
   rw [ObjectCodeInstantiation.term_weakenFree]
 
-noncomputable def liftThree {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: .set :: free) :=
+noncomputable defₛ liftThree .. (input) : SetOpenTerm (.set :: .set :: .set :: free) :=
   ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
 
-theoremₛ liftThree_code {free} (values first second result) (input : SetOpenTerm free) :
+theoremₛ liftThree_code .. (values first second result input) :
     term 𝒩 (ObjectCodeInstantiation.prepend result (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)))
       (liftThree input) = term 𝒩 values input := by
   simp only [liftThree, term, ObjectCodeInstantiation.term_weakenFree]
 
-noncomputable def compositionLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
-  liftThree left ≐ₘ (.fvar (.there (.there .here)))
-noncomputable def compositionRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
-  liftThree right ≐ₘ (.fvar (.there .here))
-noncomputable def compositionOperation {free : SetContext} (operation : BinaryTerm) : SetOpenFormula (.set :: .set :: .set :: free) :=
-  ObjectNumeralEvaluation.termAt operation (.fvar (.there (.there .here))) (.fvar (.there .here)) ≐ₘ (.fvar .here)
-noncomputable def compositionResult {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
-  ObjectNumeralEvaluation.termAt operation (liftThree left) (liftThree right) ≐ₘ (.fvar .here)
+noncomputable defₛ compositionLeft .. (left) : SetOpenFormula (.set :: .set :: .set :: free) :=
+  liftThree left ≐ₘ vₘ[.there (.there .here)]
+noncomputable defₛ compositionRight .. (right) : SetOpenFormula (.set :: .set :: .set :: free) :=
+  liftThree right ≐ₘ vₘ[.there .here]
+noncomputable defₛ compositionOperation {free : SetContext} (operation) : SetOpenFormula (.set :: .set :: .set :: free) :=
+  ObjectNumeralEvaluation.termAt operation vₘ[.there (.there .here)] vₘ[.there .here] ≐ₘ vₘ[.here]
+noncomputable defₛ compositionResult .. (operation left right) : SetOpenFormula (.set :: .set :: .set :: free) :=
+  ObjectNumeralEvaluation.termAt operation (liftThree left) (liftThree right) ≐ₘ vₘ[.here]
 
 theoremₛ composition_derives .. (operation left right) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (.imp (compositionLeft left) (.imp (compositionRight right)
         (.imp (compositionOperation (free := free) operation) (compositionResult operation left right)))) := by
   apply source_complete
@@ -84,7 +82,7 @@ theoremₛ composition_derives .. (operation left right) :
   exact hp
 
 theoremₛ compose_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    {free : SetContext} (env values) (hv : NumeralValues 𝒩 values)
     (operation left right)
     (hl : mem 𝒩 (left.eval env) (w 𝒩)) (hr : mem 𝒩 (right.eval env) (w 𝒩))
     (hout : mem 𝒩 (binaryValue 𝒩 operation (left.eval env) (right.eval env)) (w 𝒩))
@@ -97,7 +95,7 @@ theoremₛ compose_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hOperation : ProvableCode 𝒩 (evaluationCode 𝒩 operation first second result)) :
     ProvableCode 𝒩 (termEqualityCode 𝒩 values (ObjectNumeralEvaluation.termAt operation left right) result) := by
   let extended := ObjectCodeInstantiation.prepend result (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values))
-  have he := numeralValues_prepend (numeralValues_prepend (numeralValues_prepend hv hl hf hFirst) hr hs hSecond) hout ho hResult
+  haveₛ he := numeralValues_prepend via [numeralValues_prepend (numeralValues_prepend hv hl hf hFirst) hr hs hSecond, ho]
   have hL : formula 𝒩 extended (compositionLeft left) = termEqualityCode 𝒩 values left first := by
     change node 𝒩 3 [term 𝒩 extended (liftThree left), first] = _
     rw [liftThree_code]; rfl

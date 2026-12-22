@@ -26,7 +26,7 @@ theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω
   have no := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
   have mo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
   obtain_dep ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
-  let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases m (Fin.cases f (fun _ => g))), fun _ => A⟩
+  let ρ := envₛ[n, m, f, g]
   let φ : BinarySchema 4 := {
     code := closedₛ .disj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
       (.conj (.mem .newest (.bound 4)) (.conj (Formula.isOrdinalAddition 𝒞 (.bound 2) (.bound 3) .newest)
@@ -43,37 +43,37 @@ theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω
   case total =>
     intro i hi
     rcases (ordinalAddition_mem_iff hZF I mo hk).mp hi with hi | ⟨j, hj, ha⟩
-    · obtain_dep ⟨x, _, hx⟩ := hf.2.2 i hi
+    · chaseₛ [hf] at i as ⟨x, _, hx⟩
       exact ⟨x, (Or.inl hx)⟩
-    · obtain_dep ⟨x, _, hx⟩ := hg.2.2 j hj
+    · chaseₛ [hg] at j as ⟨x, _, hx⟩
       exact ⟨x, (Or.inr ⟨j, hj, ha, hx⟩)⟩
   case unique =>
     intro i _ x y hx hy
     rcases hx with hx | ⟨j, hj, ha, hx⟩ <;>
       rcases hy with hy | ⟨l, hl, hb, hy⟩
     · balance [hf.1.2]
-    · exact (disjoint i l (hf.input_mem_of_pairMember hx) hl hb).elim
-    · exact (disjoint i j (hf.input_mem_of_pairMember hy) hj ha).elim
+    · exact (disjoint i l (by chaseₛ) hl hb).elim
+    · exact (disjoint i j (by chaseₛ) hj ha).elim
     · have eq := ordinalAddition_right_injective hZF I no (mo.mem hj) (mo.mem hl) ha hb; subst l
       balance [hg.1.2]
   case bound =>
     intro i x _ hx
     exact hx.elim hf.output_mem_of_pairMember
-      (fun ⟨_, _, _, hx⟩ => hg.output_mem_of_pairMember hx)
+      (fun ⟨_, _, _, hx⟩ => by chaseₛ)
   have graph i x : M.PairMember I i x F ↔ M.PairMember I i x f ∨
       ∃ j, M.mem j m ∧ M.IsOrdinalAddition I i n j ∧ M.PairMember I j x g := by
     rw [he i x]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     exact (ordinalAddition_mem_iff hZF I mo hk).mpr (h.elim
-      (fun h => Or.inl (hf.input_mem_of_pairMember h)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))
+      (fun h => Or.inl (by chaseₛ)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))
   refine_pack ⟨k, F, by balance [ordinalAddition_mem_omega] , hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
   · chaseₛ
   · intro j x
     constructor
     · intro h
-      have hj := hg.input_mem_of_pairMember h
+      chaseₛ as hj : M.mem j m
       obtain_dep ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
-      exact ⟨hj, i, hi, (graph i x).mpr (Or.inr ⟨j, hj, hi, h⟩)⟩
+      balance via []
     · chaseₛ
 
 end YesMetaZFC.SetTheory

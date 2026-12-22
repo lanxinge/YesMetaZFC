@@ -29,9 +29,9 @@ theoremₛ Pull_d.comp_l {D E F t s u A B C : M.Domain} (h : Pull_d E t A B) (k 
   refine (k v).trans ⟨?_, ?_⟩
   · rintro ⟨hv, w, hw, hvw⟩
     obtain_dep ⟨_, x, hx, hwx⟩ := (h w).mp hw
-    exact ⟨hv, x, hx, (hu.value_l hs ht hvw).mpr hwx⟩
+    balance [hu.value_l]
   · rintro ⟨hv, x, hx, hvx⟩
-    obtain_dep ⟨w, hw, hvw⟩ := hs.2.1 v hv
+    chaseₛ [hs] at v as ⟨w, hw, hvw⟩
     exact ⟨hv, w, (h w).mpr ⟨hw, x, hx, (hu.value_l hs ht hvw).mp hvx⟩, hvw⟩
 
 theoremₛ Push_d.comp_l {D E F P Q R U V W t s u}

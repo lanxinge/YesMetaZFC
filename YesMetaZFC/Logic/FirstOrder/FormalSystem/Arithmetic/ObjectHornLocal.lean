@@ -11,18 +11,18 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def unary (rules : List Rule) : FormulaTemplate.Unary where
-  body := condition rules (.fvar .here)
+noncomputable defₛ unary (rules : List Rule) : FormulaTemplate.Unary where
+  body := condition rules vₘ[.here]
 
-@[simp] theoremₛ unary_apply (rules : List Rule) {bound free} (root : SetTerm bound free) :
+@[simp] theoremₛ unary_apply (rules) {bound free} (root : SetTerm bound free) :
     unary rules root = condition rules root := by
   simp [unary, FormulaTemplate.apply_one, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable defₛ localTest {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank) :
+    (rules) (rank : Nat → Nat) (descending : Descending rules rank) :
     ObjectCheckedTrace.LocalTest T where
   condition := unary rules
   delta0 := condition_delta0 _ _

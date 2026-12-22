@@ -57,11 +57,11 @@ theoremₛ Wc_map_d.well_founded_l (hKP : M.Models KP) .. (h) :
     Wf_rel_d A R := by
   intro Y hs ⟨a, ha⟩
   obtainₛ Z, read := ⟪x ∈ B | ∃ a ∈ Y, rd_entry0_sat_l(a, x, F)⟫ via₀ hKP
-  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
+  chaseₛ [h.function] at a as ⟨x, hx, hax⟩
   obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
   obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
-  obtain_dep ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
+  chaseₛ [h.function] at c as ⟨v, hv, hcv⟩
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
     ((h.equation b (hs b hb) y hyB hby v hv).mpr ⟨c, hs c hc, hcb, hcv⟩)
 
@@ -81,7 +81,7 @@ theoremₛ Wc_map_d.unique_l (hZF) {A R B C F G}
   have sub {B C F G} (h : Wc_map_d A R B F) (g : Wc_map_d A R C G) : M.MemberSubset B C := by
     intro x hx
     obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
-    obtain_dep ⟨y, hy, hay⟩ := g.function.2.1 a ha
+    chaseₛ [g.function] at a as ⟨y, hy, hay⟩
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
@@ -89,8 +89,8 @@ theoremₛ Wc_map_d.graph_unique_l (hZF) {A R B C F G}
     (h g) : F = G := by
   apply h.function.ext_l hZF.1 g.function
   intro a ha
-  obtain_dep ⟨x, _, hax⟩ := h.function.2.1 a ha
-  obtain_dep ⟨y, _, hay⟩ := g.function.2.1 a ha
+  chaseₛ [h.function] at a as ⟨x, _, hax⟩
+  chaseₛ [g.function] at a as ⟨y, _, hay⟩
   exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 

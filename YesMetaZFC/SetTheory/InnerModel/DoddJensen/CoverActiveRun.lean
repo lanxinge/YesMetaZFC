@@ -66,17 +66,17 @@ theoremₛ inc_l (ij : M.mem i j) (ix : Rd_entry_d i x r.N) (jy : Rd_entry_d j y
     M.mem x y :=
   r.history.index_lt_l Z ij ((r.res.2 _ _).mp ix).2 ((r.res.2 _ _).mp jy).2
 
-theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix : Rd_entry_d i x r.N) (y : M.Domain) :
+theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix) (y : M.Domain) :
     M.mem y x ↔ ∃ j z, M.mem j i ∧ Rd_entry_d j z r.N ∧ M.mem y z := by
   obtain ⟨it,ik⟩ := (r.res.2 _ _).mp ix
   refine (r.history.index_limit_l Z li ik y).trans ⟨?_,?_⟩
   · rintro ⟨j,z,ji,jz,yz⟩
     exact ⟨j,z,ji,(r.res.2 _ _).mpr ⟨(r.stage_l Z).ordinal.transitive i it j ji,jz⟩,yz⟩
-  · chaseₛ [r.res]
+  · balance via [r.res]
 
 theoremₛ cofinal_l (xt : M.mem x θ) : ∃ i y, M.mem i θ ∧ Rd_entry_d i y r.N ∧ M.mem x y := by
   obtain_dep ⟨i,y,it,iy,xy⟩ := (r.history.index_limit_l Z (r.stage_l Z).limit_l r.tip.1 x).mp xt
-  exact ⟨i,y,it,(r.res.2 _ _).mpr ⟨it,iy⟩,xy⟩
+  balance [r.res.2]
 
 theoremₛ tail_l (xt : M.mem x T) (sub : M.MemberSubset x θ) :
     ∃ i, M.mem i θ ∧ ∀ j z, (i = j ∨ M.mem i j) → Rd_entry_d j z r.N →
@@ -87,7 +87,7 @@ theoremₛ tail_l (xt : M.mem x T) (sub : M.MemberSubset x θ) :
     tail j z a.1 ij a.2⟩
 
 theoremₛ shift_l (ux : M.MemberSubset U X) (reg : M.IsRegularCardinal I θ)
-    (ij : M.mem i j) (ix : Rd_entry_d i x r.N) (jy : Rd_entry_d j y r.N) :
+    (ij ix jy) :
     ∃ g, Dj_base_d k θ T V θ T V g ∧ Rd_entry_d x y g ∧
       (∀ a b, Rd_entry_d a b r.f → Rd_entry_d b b g) ∧
       ∀ l z, M.mem l i → Rd_entry_d l z r.N → Rd_entry_d z z g := by

@@ -25,18 +25,16 @@ theoremₛ wc_below_l {t z B} (tz : Rd_entry_d t z H) (tr : M.TransitiveSet z)
   have fn := fn0_of_function_l k (res.isSetFunctionFromTo (fn0_function_l k iso.function) sub)
   have out := fn.retarget_l (C := z) fun b y by' => by
     obtain ⟨bb,hy⟩ := (res.2 b y).mp by'
-    exact (below hy).mp bb
+    balance [below]
   refine ⟨G,tr,out,?_,?_,?_⟩
   · intro y yz
     obtain_dep ⟨b,_,by'⟩ := iso.onto y (iso.transitive z zu y yz)
     have bb := (below by').mpr yz
-    exact ⟨b,bb,(res.2 b y).mpr ⟨bb,by'⟩⟩
+    chaseₛ
   · intro b bb d db y yz by' dy
-    exact iso.injective b (sub b bb) d (sub d db) y (iso.transitive z zu y yz)
-      ((res.2 _ _).mp by').2 ((res.2 _ _).mp dy).2
+    balance [iso.injective]
   · intro b bb d db x xz y yz bx dy
-    exact iso.member b (sub b bb) d (sub d db) x (iso.transitive z zu x xz) y (iso.transitive z zu y yz)
-      ((res.2 _ _).mp bx).2 ((res.2 _ _).mp dy).2
+    balance [iso.member]
 
 variable (m : Dj_family_d k R η L a X N r Ξ) (q : Dj_gap_quot_d k η X Ξ r c T S F)
   (h : Dj_gap_principal_d η X Ξ r T F J)
@@ -49,13 +47,13 @@ theoremₛ Dj_gap_principal_d.collapse_l :
       ∀ ⦃v δ⦄, M.mem v η → Rd_entry_d v δ r → Rd_entry_d v δ g := by
   have inj := h.inject_l Z m q
   have bij := iso.bijection_l k
-  obtainₛ g,fn,read := ⟪H ∘ J⟫ via inj.1,bij.1.1
+  obtainₛ g,fn,read := ⟪H ∘ J⟫
   have map : Ra_delta_map_d k X U g := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro x y z xz yz
       obtain_dep ⟨_,b,xb,bz⟩ := (read x z).mp xz
       obtain_dep ⟨_,d,yd,dz⟩ := (read y z).mp yz
-      exact inj.2 x y d (bij.1.2 b d z bz dz ▸ xb) yd
+      balance [inj.2]
     · intro n φ d cl ρ σ par
       obtain_dep ⟨t,rows⟩ := dj_fin_rows_l fun i => ((read _ _).mp (par i)).2
       obtain_dep ⟨b,bt⟩ := q.model.2.1
@@ -72,7 +70,7 @@ theoremₛ Dj_gap_principal_d.collapse_l :
   have oz : M.IsOrdinal z := by transferₛ from ov via map.delta using [vz] reading KP.ord0_sat_l
   obtain_dep ⟨B,P,cut,part⟩ := h.ordinal_l Z m q ve mv vt
   obtain_dep ⟨G,col⟩ := wc_below_l Z iso tz oz.transitive cut
-  exact col.unique_l Z part ▸ vz
+  balance [col.unique_l]
 
 /-- 每个目标元素落在一个源端小集的像里。大小按背景计算。 -/
 def Dj_small_cofinal_d (l : M.Models KP) (η U g : M.Domain) : Prop :=

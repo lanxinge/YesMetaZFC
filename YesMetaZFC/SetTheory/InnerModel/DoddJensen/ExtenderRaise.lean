@@ -36,9 +36,9 @@ theoremₛ principal_map_finite_l {m V'} (main)
     s.principal_delta_l Z main choice d c
   refine ⟨s.principal_inj_l Z main, ?_, ?_, ?_, ?_⟩
   · intro a b x y ax by'
-    let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+    let ρ (a b : M.Domain) := envₛ[a, b]
     have test := abs (φ := .mem (.newest : Term 2) (.bound 1)) (.mem ..) ⟨rfl, rfl⟩
-      (ρ a b) (ρ x y) (Fin.cases ax (fun _ => by'))
+      (ρ a b) (ρ x y) (by rowₛ)
     rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff] at test
     exact test
   · intro a x ax ta
@@ -56,8 +56,8 @@ theoremₛ principal_map_finite_l {m V'} (main)
     let φ := rd_graph_m r (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
     have read a b c d : Formula.satisfies (ρ a b c d) φ ↔ Rd_fun_d r a b c d := rd_graph_sat_l k ..
     have eq := abs (φ := φ) (rd_graph_delta_l ..) (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)
-      (ρ a b c d) (ρ u v w z) (Fin.cases au (Fin.cases bv (Fin.cases cw (Fin.cases dz (fun i => i.elim0)))))
-    exact (read u v w z).mp (eq.mp ((read a b c d).mpr val))
+      (ρ a b c d) (ρ u v w z) (by rowₛ)
+    balance [read]
 
 /-- 目标入层后，得到与原模型同源的下一张表示。保留常值图和交换关系，
 以便逐层提升能被搬运的公式复杂度。 -/
@@ -71,7 +71,7 @@ theoremₛ raise_l (cv : M.mem V Λ) (ct : M.mem T Λ) (fixed : ∀ i, M.mem i �
   have crit := pres.critical_l Z s.limit.1
   obtain_dep ⟨m, main⟩ := s.principal_map_l Z (fun x xa => (pool.stock_l Z).constant_l Z cd sub (pool.1.trans_l Z _ cd x (sub x xa)) xa)
   obtain_dep ⟨V', cut⟩ := ra_cut_exists_l k V T
-  have main' := s.principal_map_finite_l Z pool sq full choice origin target pres main cut
+  haveₛ main' := s.principal_map_finite_l via []
   have small : Ra_fin_map_d k L U A W p := by
     have orig := (ra_fin_map_iff_l k).mp pres.2.2.2.2.2.2.1
     have fn := fn0_of_function_l k orig.inject.1
@@ -79,7 +79,7 @@ theoremₛ raise_l (cv : M.mem V Λ) (ct : M.mem T Λ) (fixed : ∀ i, M.mem i �
     exact ⟨⟨fn0_function_l k fa, orig.inject.2⟩, orig.member, orig.transitive, orig.cut, orig.rud⟩
   obtain_dep ⟨q, next, leg⟩ := small.comp_l Z main'
   obtainₛ A', ran' := ⟪ranₛ(q)⟫ via next.inject.1
-  obtain_dep ⟨b, ob, lt⟩ := s.level_l Z pool sq full choice origin target pres
+  obtain_dep ⟨b, ob, lt⟩ := fillₛ s.level_l via []
   have kt := main.1.2.1 δ crit.hit
   obtain_dep ⟨v, _, dv⟩ := kt
   have eq := s.constant_subset_l Z pool sq full crit s.move (fun _ h => h) (fun _ h => h)
@@ -88,11 +88,11 @@ theoremₛ raise_l (cv : M.mem V Λ) (ct : M.mem T Λ) (fixed : ∀ i, M.mem i �
     (fun x xv => (cut.1 x xv).1), ct, pool.1.cut_l Z cv ct cut, (ra_fin_map_iff_l k).mpr next,
     leg κ δ δ base.move (eq ▸ dv), ?_, ran'⟩, leg⟩
   intro i ik
-  obtain_dep ⟨z, _, iz⟩ := main.1.2.1 i (crit.lower i ik)
+  chaseₛ [main.1] at i as ⟨z, _, iz⟩
   have part := s.limit.1.transitive i ik
   have zi := s.constant_subset_l Z pool sq full crit (fixed i ik) part
     (fun x hx => crit.above x (part x hx)) (fun _ _ => Iff.rfl) ((main.2 _ _).mp iz).2
-  exact leg i i i (low i ik) (zi ▸ iz)
+  balance [leg]
 
 end Dj_extension_d
 

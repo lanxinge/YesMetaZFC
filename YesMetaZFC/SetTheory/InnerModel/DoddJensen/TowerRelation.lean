@@ -82,7 +82,7 @@ theoremₛ forward_l (a b : Dj_node_m ω H) (ab : M.SuccessorOf b.i a.i) {x u v}
     (xu : Rd_entry_d x u a.p) (xv : Rd_entry_d x v b.p) : Rd_entry_d u v a.m := by
   have h := t.step a b ab
   have ua := ((t.present_l Z a).2.2.2.2.2.2.2.2.2 u).mpr ⟨x, xu⟩
-  obtain_dep ⟨w, _, uw⟩ := h.main.1.2.1 u ua
+  chaseₛ [h.main.1] at u as ⟨w, _, uw⟩
   exact ((t.base_l Z b).inject_l Z).1.1.2 x w v (h.comp x u w xu uw) xv ▸ uw
 
 end Dj_tower_d

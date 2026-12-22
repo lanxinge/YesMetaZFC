@@ -73,9 +73,9 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
     intro p hp
     obtain_dep ⟨i,hi,j,hj,pair⟩ := (prod' p).mp hp
     rcases (succ i).mp hi with hi | eq
-    · obtain_dep ⟨y,_,edge⟩ := fn.2.2 p ((prod p).mpr ⟨i,hi,j,hj,pair⟩)
-      exact ⟨y,⟨i,j,pair,hj,Or.inl ⟨hi,edge⟩⟩⟩
-    · obtain_dep ⟨y,_,edge⟩ := enum.2.2 j hj
+    · chaseₛ [fn, ((prod p).mpr ⟨i,hi,j,hj,pair⟩)] at p as ⟨y,_,edge⟩
+      balance via []
+    · chaseₛ [enum] at j as ⟨y,_,edge⟩
       exact ⟨y,⟨i,j,pair,hj,Or.inr ⟨hZF.1.eq_of_same_members i d eq,edge⟩⟩⟩
   case unique =>
     intro p _ y z hy hz
@@ -90,8 +90,8 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
   case bound =>
     intro p y _ h
     obtain_dep ⟨i,j,_,_,hy|hy⟩ := h
-    · exact sub y (fn.output_mem_of_pairMember hy.2)
-    · exact enum.output_mem_of_pairMember hy.2
+    · balance [sub]
+    · chaseₛ
   refine ⟨d',F',succ,⟨hd',P',prod',fn'⟩,fun p y => ?_⟩
   rw [graph]
   refine ⟨And.right,fun h => ⟨?_,h⟩⟩
@@ -125,7 +125,7 @@ theoremₛ Cq_append_d.new_l (hKP) {ω d F E F' p j y}
   refine ⟨fun h => ?_,fun h => (append p y).mpr ⟨d,j,pair,hj,Or.inr ⟨rfl,h⟩⟩⟩
   obtain_dep ⟨i',j',pair',_,old|new⟩ := (append p y).mp h
   · exact (KP.mem_irrefl_d hKP d ((I.injective pair' pair).1 ▸ old.1)).elim
-  · exact (I.injective pair' pair).2 ▸ new.2
+  · balance [I.injective]
 
 /-- 队列的实际深度保证代码指向已出生的行；其余时刻使用给定的默认点。 -/
 theoremₛ cq_pick_l (hZF) {ω d X F z₀}
@@ -136,15 +136,15 @@ theoremₛ cq_pick_l (hZF) {ω d X F z₀}
   · obtain_dep ⟨n,i,j,succ,hi,hj,code⟩ := task
     have oi := hω.members_areOrdinals (ZF.modelsKP hZF) i hi
     have od := hω.members_areOrdinals (ZF.modelsKP hZF) d table.1
-    haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, oc_pair_left_bound_l I hZF hω hi hj code, succ.predecessor_mem]
+    haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, (fillₛ oc_pair_left_bound_l via []), succ.predecessor_mem]
     obtain_dep ⟨P,prod,fn⟩ := table.2
     obtain_dep ⟨p,pair⟩ := I.total i j
-    obtain_dep ⟨z,hz,pz⟩ := fn.2.2 p ((prod p).mpr ⟨i,hid,j,hj,pair⟩)
+    chaseₛ [fn, ((prod p).mpr ⟨i,hid,j,hj,pair⟩)] at p as ⟨z,hz,pz⟩
     refine ⟨z,hz,fun n' i' j' p' succ' _ _ code' pair' => ?_⟩
     have hn' := hω.transitive (ZF.modelsKP hZF) d table.1 n' succ'.predecessor_mem
     have en := succ'.predecessor_eq hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) n' hn') succ
     obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I hZF (en ▸ code') code
-    exact I.unique pair pair' ▸ pz
+    balance [I.unique]
   · exact ⟨z₀,hz,fun n i j _ succ hi hj code _ => (task ⟨n,i,j,succ,hi,hj,code⟩).elim⟩
 
 /-- 每对内部编号的服务深度仍属 ω，且严格大于其出生行编号。 -/
@@ -154,7 +154,7 @@ theoremₛ cq_service_l (hZF) {ω i j} (hω)
   have hKP := ZF.modelsKP hZF
   have oi := hω.members_areOrdinals hKP i hi
   obtain_dep ⟨n,code⟩ := oc_pair_exists_l I hZF oi (hω.members_areOrdinals hKP j hj)
-  obtain_dep ⟨d,succ,hd⟩ := hω.1.2 n (oc_pair_natural_l I hZF hω hi hj code)
+  obtain_dep ⟨d,succ,hd⟩ := hω.1.2 n (fillₛ oc_pair_natural_l via [])
   exact_pack ⟨n, d, code, succ, hd,
     by balance [ordinal_down_l, hω.members_areOrdinals, oc_pair_left_bound_l, succ.predecessor_mem]⟩
 

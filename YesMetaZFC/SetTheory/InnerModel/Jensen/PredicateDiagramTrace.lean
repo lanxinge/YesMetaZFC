@@ -22,7 +22,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Rnm_diagram_d.different_l {l : M.Models KP}
+theoremₛ Rnm_diagram_d.different_l {l}
     (cv : Rd_closed_d V) (vy : M.MemberSubset V Y) (diag : Rnm_diagram_d l V Y B s E)
     (iv : M.mem i V) (one : Num_d 1 i) (wv : M.mem w V) (uv : M.mem u V)
     (xy : M.mem x Y) (zy : M.mem z Y)
@@ -49,12 +49,10 @@ theoremₛ Rnm_diagram_d.low_l (wu : M.mem w U) (xv : M.mem x V)
   obtain_dep ⟨a,au,zero⟩ := h.2.2.1.numeral_l k wu 0
   obtain_dep ⟨i,iu,one⟩ := h.2.2.1.numeral_l k wu 1
   let η : Env N₀ 3 := ⟨fun j => [⟨a,h.1 _ au⟩,⟨i,h.1 _ iu⟩,⟨w,h.1 _ wu⟩].get j,fun _ => ⟨x,xv⟩⟩
-  have inside : ∀ j, M.mem (η.bound j).val U :=
-    Fin.cases au (Fin.cases iu (Fin.cases wu (fun j => j.elim0)))
-  let q : Formula 1 6 := .conj (kpair0_m (.bound 1) (.bound 3) (.bound 2))
-    (rd_triple0_m .newest (.bound 4) (.bound 5) (.bound 1))
+  have inside : ∀ j, M.mem (η.bound j).val U := by rowₛ
+  let q : Formula 1 6 := set! (p y z u v w) ⟪⌜kpair0_m⌝ₚ(y, u, z) ∧ ⌜rd_triple0_m⌝ₚ(p, v, w, y)⟫
   have dq : q.IsDelta0 := .conj (kpair0_delta_l ..) (rd_triple0_delta_l ..)
-  have cq : q.FreeClosed := by constructor <;> simp -implicitDefEqProofs
+  have cq : q.FreeClosed := by constructor <;> closedₛ
   let φ : Formula 1 4 := .existsE (.existsE (.conj (pr_base_m q) (.neg (.mem .newest .newest))))
   have pr : Pr_sigma1_d φ := .existsE (.existsE (.bounded (.conj (.pure dq) (.neg (.predicate _)))))
   have cf : φ.FreeClosed := ⟨pr_base_closed_l _ cq,rfl,rfl⟩
@@ -82,7 +80,7 @@ theoremₛ Rnm_diagram_d.low_l (wu : M.mem w U) (xv : M.mem x V)
       have rv := cv .triple i w u (h.1 _ iu) (h.1 _ wu) uv r (rd_triple_value_l Z.1 tag)
       exact ⟨⟨u,uv⟩,⟨r,rv⟩,(row ..).mpr ⟨⟨code,tag⟩,fun rE => (diff uv code tag).mp rE eq.symm⟩⟩
   obtain ⟨y,yu,hit⟩ := h.witnesses_l Z hw dst tv pr cf η inside ⟨⟨x,xv⟩,(read _).mpr rfl⟩
-  exact (read y).mp hit ▸ yu
+  balance [read]
 
 theoremₛ Rnm_diagram_d.pull_l (hull : Rnm_hull_d k Y B s U H) :
     ∀ x, M.mem x V → (M.mem x H ↔ M.mem x U) := by

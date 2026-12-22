@@ -24,10 +24,10 @@ def Rth_branch_d (l : M.Models KP) (X F s t p w b q T : M.Domain) : Prop :=
      (Sop_d (kp_pair_l l) 3 w i j ∧ ∃ x y, M.mem x X ∧ M.mem y X ∧
        Rth_arg_d q F y t ∧ Se_write_d s i x y ∧ Rd_entry_d j t T))
 
-theoremₛ rth_op_mem_l {d : Nat} (tr : M.TransitiveSet X) (wx : M.mem w X)
+theoremₛ rth_op_mem_l {d} (tr : M.TransitiveSet X) (wx : M.mem w X)
     (op : Sop_d (kp_pair_l l) d w i j) : M.mem i X ∧ M.mem j X := by
   obtain_dep ⟨v,_,_,pair,tag⟩ := op
-  exact pair.mem_l M tr (tag.mem_l M tr wx).2
+  balance [pair.mem_l, tag.mem_l]
 
 theoremₛ rth_arg_eq_l (l : M.Models KP) (h : Rth_arg_d p F s t) (g : Rth_arg_d q F s t) : p = q := by
   obtain_dep ⟨_,_,_,_,nz,z⟩ := h
@@ -64,7 +64,7 @@ theoremₛ rth_eval_iff_l (ux : M.mem u X) :
   have wx := (rd_entry_transitive_l tr fx row).2
   constructor
   · rintro ⟨v,vx,h,k⟩
-    obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := rth_head_read_l arg fn row ctx h
+    obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := fillₛ rth_head_read_l via []
     rcases k with ⟨⟨op,ix,jy⟩,xy⟩ | ⟨op,ix,jx⟩ | ⟨tag,jb,body⟩
     · exact .inl ⟨_,_,_,_,ix,jy,.inl ⟨op,xy⟩⟩
     · exact .inl ⟨_,_,_,_,ix,jx,.inr ⟨op,rfl⟩⟩
@@ -107,7 +107,7 @@ theoremₛ rth_base_read_l (base : Rth_base_d l ω c X θ G) (tab : Rth_at_d G a
 
 theoremₛ rth_next_read_l (cl : Rd_closed_d X) (rx : M.MemberSubset ρ X)
     (prev : Rth_project_d θ X D ρ) (wr : M.mem ω ρ)
-    (next : Rth_next_d l ω c X θ D ρ G) (tab : Rth_at_d G a p Q) :
+    (next : Rth_next_d l ω c X θ D ρ G) (tab) :
     Rd_entry_d r t Q ↔ Rth_atom_d l R s w ∨
       ∃ b, M.mem b ρ ∧ ∃ q, M.mem q X ∧ ∃ T, M.mem T X ∧ Rth_at_d D b q T ∧
         Rth_branch_d l X F s t p w b q T := by
@@ -115,7 +115,7 @@ theoremₛ rth_next_read_l (cl : Rd_closed_d X) (rx : M.MemberSubset ρ X)
   have eval {b q T u} (br : M.mem b ρ) (qx : M.mem q X) (tx : M.mem T X)
       (tag : Rd_quad_d u p b q T) :
       Rth_eval_d l X R r u ↔ Rth_atom_d l R s w ∨ Rth_branch_d l X F s t p w b q T := by
-    have ux := tag.closed_l l cl px (rx _ br) qx tx
+    haveₛ ux := tag.closed_l via [rx _ br]
     have ⟨_,_,_,_,ph⟩ := tag
     rw [rth_eval_iff_l tr px arg fn row (.inr ((se_key_l ph).mpr rfl)) ux]
     refine or_congr Iff.rfl ⟨?_,fun yes => ⟨b,q,T,tag,yes⟩⟩
@@ -129,8 +129,8 @@ theoremₛ rth_next_read_l (cl : Rd_closed_d X) (rx : M.MemberSubset ρ X)
   · rintro (atom | ⟨b,br,q,qx,T,tx,hit,branch⟩)
     · obtain_dep ⟨T,tx,hit⟩ := prev.2 ω wr p px
       obtain_dep ⟨u,tag⟩ := rd_quad_exists_l l p ω p T
-      exact ⟨ω,wr,p,px,T,tx,hit,u,tag,(eval wr px tx tag).mpr (.inl atom)⟩
+      balance via []
     · obtain_dep ⟨u,tag⟩ := rd_quad_exists_l l p b q T
-      exact ⟨b,br,q,qx,T,tx,hit,u,tag,(eval br qx tx tag).mpr (.inr branch)⟩
+      balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

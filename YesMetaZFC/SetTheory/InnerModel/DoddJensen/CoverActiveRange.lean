@@ -72,12 +72,12 @@ theoremₛ Dj_regular_lift_d.cover_l (inf : M.IsInfiniteCardinal I ω μ)
   obtainₛ G,read := ⟪x ∈ W | ∃ y ∈ S, rd_entry0_sat_l(x,y,f)⟫
   have pre x : M.mem x G ↔ ∃ y, M.mem y S ∧ Rd_entry_d x y f :=
     (read x).trans ⟨And.right,fun t => ⟨map.inject.1.input_mem_of_pairMember t.choose_spec.2,t⟩⟩
-  have closed := r.closed_preimage_l C u eq st sub cut cut' st' rud app pre
+  haveₛ closed := r.closed_preimage_l via []
   have sg : M.MemberSubset s G := by
     intro x xs
     obtain_dep ⟨y,ys,xy⟩ := low x xs
     exact (pre x).mpr ⟨y,ys,h.target.extend (g.height.transitive s se x xs) xy⟩
-  have all := gen.generate G sg ((pre p).mpr ⟨q,qs,pq⟩) closed
+  haveₛ all := gen.generate via [(pre p).mpr ⟨q,qs,pq⟩]
   refine ⟨H,hc,size,?_⟩
   intro x xe y xy
   obtain_dep ⟨v,vs,xv⟩ := (pre x).mp (all x xe)

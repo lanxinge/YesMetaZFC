@@ -41,7 +41,7 @@ theoremₛ kq_pair_table_l {ω} (hw : M.IsOmega ω) :
   case value =>
     intro p hp
     obtain_dep ⟨a,ha,b,hb,ab⟩ := (prod p).mp hp
-    obtain_dep ⟨k,hk⟩ := oc_pair_exists_l I Z ((hw.isOrdinal kp).mem ha) ((hw.isOrdinal kp).mem hb)
+    obtainₛ k from oc_pair_exists_l I Z ((hw.isOrdinal kp).mem ha) ((hw.isOrdinal kp).mem hb)
     refine ⟨k, ?_, ⟨a,b,ab,hk⟩, ?_⟩
     · balance [oc_pair_natural_l]
     · intro k' h'
@@ -94,25 +94,24 @@ theoremₛ kq_pair_fixed_l {ω X c R Y d S j L J}
     (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω) :
     Rd_entry_d L L j ∧ Rd_entry_d J J j := by
-  have ww := map.omega_l I Z hw trX trY src dst wX
+  haveₛ ww := map.omega_l via []
   have nat := map.natural_l Z hw trX trY src dst wX
   have fix p (pl : M.mem p L) : Rd_entry_d p p j := by
     obtain_dep ⟨a,aw,b,bw,code⟩ := (prod p).mp pl
     exact map.fixed_pair_l Z hw trX trY src dst (trX L lX p pl) code (nat a aw) (nat b bw)
-  obtain_dep ⟨L',_,ll⟩ := map.1.1.2.2 L lX
+  chaseₛ [map.1] at L as ⟨L',_,ll⟩
   have read : ∀ p, M.mem p L' → ∃ a b, M.mem a ω ∧ M.mem b ω ∧ KPair_d M p a b := by
-    let φ : Formula 1 2 := Formula.forallMem (.bound 1) (Formula.existsMem (.bound 1)
-      (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest)))
-    let ρ (p : M.Domain) : Env M 2 := ⟨Fin.cases ω (fun _ => p),fun _ => ω⟩
+    let φ := set! (z u) ⟪∀ p ∈ u, ∃ x ∈ z, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫
+    let ρ (p : M.Domain) := envₛ[ω, p]
     have sat p : Formula.satisfies (ρ p) φ ↔ ∀ q, M.mem q p → ∃ a b, M.mem a ω ∧ M.mem b ω ∧ KPair_d M q a b := by
       simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       exact forall_congr' fun q => forall_congr' fun h =>
         ⟨fun ⟨a,aw,b,bw,h⟩ => ⟨a,b,aw,bw,h⟩,fun ⟨a,b,aw,bw,h⟩ => ⟨a,aw,b,bw,h⟩⟩
     have move := smap_delta_l I Z hw trX trY src dst map φ (by decide)
-      (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ L) (ρ L') (Fin.cases ww (fun _ => ll))
+      (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ L) (ρ L') (by rowₛ)
     exact (sat L').mp (move.mp ((sat L).mpr (fun p hp => by
       obtain_dep ⟨a,aw,b,bw,h⟩ := (prod p).mp hp
-      exact ⟨a,b,aw,bw,h⟩)))
+      balance via [])))
   have eq := Z.1.eq_of_same_members L L' fun p =>
     ⟨fun hp => (map.member_l I Z hw src dst (fix p hp) ll).mp hp,
      fun hp => by
@@ -120,6 +119,6 @@ theoremₛ kq_pair_fixed_l {ω X c R Y d S j L J}
        exact (prod p).mpr ⟨a,aw,b,bw,code⟩⟩
   have ll' : Rd_entry_d L L j := eq.symm ▸ ll
   exact ⟨ll',map.fixed_function_l Z hw trX trY src dst ll' fix wX jX (fn0_of_function_l kp fn)
-    (fun _ y h => nat y (fn.output_mem_of_pairMember h))⟩
+    (fun _ y h => nat y (by chaseₛ))⟩
 
 end YesMetaZFC.SetTheory.Pmax

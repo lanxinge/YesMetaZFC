@@ -38,7 +38,7 @@ theoremₛ sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
     have kc := (TermVector.freeClosed_bind_iff_of_closed θ ht ts).mpr hc
     have e i : (Project.fo_term ((ts.bind θ) i) (kc i)).eval ρ =
         (Project.fo_term (ts i) (hc i)).eval τ := by
-      simpa only [TermVector.get_bind] using ptm_substitute (ts i) (hc i) θ ht ρ τ h
+      simpa only [TermVector.get_bind] using (fillₛ ptm_substitute via [hc i])
     cases r with
     | extensionalEq =>
       exact (sat_weaken (s := SetSort.set) (.equal (Project.fo_term ((ts.bind θ) 0) (kc 0))
@@ -58,7 +58,7 @@ theoremₛ sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
         fun p x hx q => (sat_mem _ _ _).mpr ((k x 1) ▸ (sat_mem _ _ _).mp
           (p x hx ((sat_mem _ _ _).mpr ((k x 0).symm ▸ (sat_mem _ _ _).mp q))))⟩
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, hc.1, ik, hc.2]
   | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
   | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]
@@ -72,7 +72,7 @@ theoremₛ sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
         fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mpr p⟩⟩
 
 /-- 首个自由变量限定见证，第二个自由变量限定关系正文。 -/
-noncomputable def sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrder.Formula ℒ b (.set :: .set :: f) := by
+noncomputable defₛ sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrder.Formula ℒ b (.set :: .set :: f) := by
   let z := (gl_form φ).weakenFree SetSort.set
   cases φ with
   | existsE s p =>
@@ -83,7 +83,7 @@ noncomputable def sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrde
   | _ => exact z
 
 /-- 五个范围参数依次为 E、J、I、W、R；前件读取 I，结论读取 J。 -/
-noncomputable def sc_input {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f) :
+noncomputable defₛ sc_input .. (post : Bool) (φ) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -100,7 +100,7 @@ noncomputable def sc_input {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f)
   | _ => exact z
 
 /-- 只扩大存在见证的范围，关系正文及其参数保持原样。 -/
-theoremₛ sc_witness_up {b f} (φ : FirstOrder.Formula ℒ b f) (r w v : V.{u})
+theoremₛ sc_witness_up {b f} (φ) (r w v : V.{u})
     (h : V.sub w v) (ρ) :
     sat (sc_witness φ) ((ρ.pushFree r).pushFree w) →
       sat (sc_witness φ) ((ρ.pushFree r).pushFree v) := by
@@ -126,7 +126,7 @@ private theoremₛ sc_four {b f} (φ ρ) (a c d e : V.{u}) :
   (sc_extra (φ.weakenFree SetSort.set) (ρ.pushFree a) c d e).trans (sat_weaken φ ρ a)
 
 /-- 两个输入范围和正文范围固定时，扩大候选范围保持整个收集前件或结论。 -/
-theoremₛ sc_input_up {b f} (post : Bool) (φ) (r i j w v e : V.{u})
+theoremₛ sc_input_up {b f} (post φ) (r i j w v e : V.{u})
     (h ρ) :
     sat (sc_input post φ) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) →
       sat (sc_input post φ) (((((ρ.pushFree r).pushFree v).pushFree i).pushFree j).pushFree e) := by
@@ -148,7 +148,7 @@ theoremₛ sc_input_up {b f} (post : Bool) (φ) (r i j w v e : V.{u})
   | _ => exact k.mp
 
 /-- 容器在 E 中，容器的输入全称量词使用 J。 -/
-noncomputable def sc_result {b f} (φ : FirstOrder.Formula ℒ b f) :
+noncomputable defₛ sc_result .. (φ) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -159,7 +159,7 @@ noncomputable def sc_result {b f} (φ : FirstOrder.Formula ℒ b f) :
   | _ => exact z
 
 /-- 输入集合来自 I；其成员从 I 收集，结论可以在另一个输入范围 J 上使用。 -/
-noncomputable def sc_core {b f} (φ : FirstOrder.Formula ℒ b f) :
+noncomputable defₛ sc_core .. (φ) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -178,18 +178,17 @@ noncomputable def sc_core {b f} (φ : FirstOrder.Formula ℒ b f) :
   | _ => exact z
 
 /-- 原收集核心的实际语法像，没有改写模式正文。 -/
-noncomputable def sc_collection {n} (φ : Project.BinarySchema n) :
+noncomputable defₛ sc_collection {n} (φ : Project.BinarySchema n) :
     FirstOrder.Formula ℒ (Project.fo_bound_context n) [.set, .set, .set, .set, .set] :=
   sc_core (Project.fo_formula (Axioms.Schema.collectionCore φ) (Axioms.Schema.collection_core_closed φ))
 
 /-- 保留全部候选的实际集合；正文解释与候选范围相互独立。 -/
-noncomputable def sc_collect {n} (φ : Project.BinarySchema n) (r i w : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) : V.{u} :=
+noncomputable defₛ sc_collect {n} (φ r i w)
+    (ρ : Env.{u} (Project.fo_bound_context n) []) (a) : V.{u} :=
   V.sep w (fun y => ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y))
 
-theoremₛ sc_collect_mem {n} (φ : Project.BinarySchema n) (r i w)
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a y : V.{u}) :
+theoremₛ sc_collect_mem {n} (φ r i w ρ) (a y : V.{u}) :
     y ∈ sc_collect φ r i w ρ a ↔ y ∈ w ∧ ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
       sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
   V.sep_mem w y _ (fun e h => st_use h (fun ⟨x, hx, ha, hr⟩ => nn_in ⟨x, hx, ha,
@@ -265,7 +264,7 @@ noncomputable def sc_prefix : Nat → {b f : SortContext ℒ} → FirstOrder.For
         (.rel .membership (.cons (.bvar .here) (.cons (.fvar .here) .nil))) (sc_prefix n p))
     | _ => exact z
 
-private theoremₛ sc_close {s n} (φ hc) (k : Nat) (r i j w e)
+private theoremₛ sc_close .. (φ hc) (k : Nat) (r i j w e)
     (h : ∀ ρ : Env.{u} (Project.fo_bound_context n) [],
       sat (sc_prefix k (Project.fo_formula φ hc)) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e)) :
     sat (sc_prefix (n+k) (Project.fo_formula (Definitional.Formula.forallClosure n φ)

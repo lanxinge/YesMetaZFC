@@ -28,7 +28,7 @@ theoremₛ vt_basic_to_bracket_l (Z : M.Models ZF) {ω X τ O G} (hω : M.IsOmeg
   case unique => exact fun _ _ U V h g => Z.1.eq_of_same_members U V fun x => (h x).trans (g x).symm
   have fin := ZF.finite_image_l I Z hω hg fn
     (fun W hw => ((hC W).mp hw).imp fun V h => ⟨h.1, (edge V W).mpr h⟩)
-  obtainₛ D, hD := ⟪C ∪ {O}⟫
+  letₛ D := ⟪C ∪ {O}⟫
   refine ⟨D, ZF.finite_insert_l I Z hω fin hD,
     ?_, fun F hne => ?_⟩
   · intro W hw
@@ -44,7 +44,7 @@ theoremₛ vt_basic_to_bracket_l (Z : M.Models ZF) {ω X τ O G} (hω : M.IsOmeg
       · obtain ⟨V, hv, hvw⟩ := (hC W).mp hw
         obtain ⟨x, hx, hxv⟩ := h.2 V hv
         exact ⟨x, hx, (hvw x).mpr ⟨h.1 x hx, hxv⟩⟩
-      · exact hne.imp (fun x hx => ⟨hx, h.1 x hx⟩)
+      · balance [h.1]
     · intro h
       refine ⟨fun x hx => ?_, fun V hv => ?_⟩
       · obtain ⟨W, hw, hxw⟩ := h.1 x hx

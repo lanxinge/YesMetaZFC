@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pm_min_d (v x : M.Domain) : Prop := Pn_eval_d v x ∧ ∀ u, Pn_eval_d u x → ¬ Pn_lt_d u v
+noncomputable defₛ Pm_min_d (v x : M.Domain) : Prop := Pn_eval_d v x ∧ ∀ u, Pn_eval_d u x → ¬ Pn_lt_d u v
 theoremₛ Pm_min_d.valid_l {v x : M.Domain} (hx : Pm_min_d v x) : Pn_valid_d v := pn_eval_domain_l hx.1
 
 theoremₛ pm_min_unique_l (hM : M.Models KPi) {v w x : M.Domain} (hv : Pm_min_d v x) (hw : Pm_min_d w x) : v = w := by
@@ -23,7 +23,7 @@ theoremₛ pm_min_unique_l (hM : M.Models KPi) {v w x : M.Domain} (hv : Pm_min_d
 
 theoremₛ pm_min_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨w, hw⟩ := (pn_cover_l hM x).mp hx
+  obtainₛ w from (pn_cover_l hM x).mp hx
   have hwv := pn_eval_domain_l hw
   obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hwv
   obtainₛ S, hs := ⟪I ∪ {w}⟫
@@ -32,7 +32,7 @@ theoremₛ pm_min_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v 
   let ρ := jh_env_l x
   obtain_dep ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
   let η := (ρ.push F).push x
-  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain_dep ⟨U, hu⟩ := KP.separation_exists_d hKP φ η S
   have hU v : M.mem v U ↔ M.mem v S ∧ Pn_eval_d v x := by
     have sat : φ.denote η v ↔ Rd_entry_d v x F := readₛ rd_entry0_sat_l hKP.1 _ _ _ _
@@ -52,7 +52,7 @@ theoremₛ pm_min_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v 
   · subst u; exact pn_irrefl_l hM hvv huv
   · balance [pn_irrefl_l, pn_trans_l]
 
-theoremₛ pm_min_iff_l (hM) (x : M.Domain) : L_d x ↔ ∃ v, Pm_min_d v x :=
+theoremₛ pm_min_iff_l (hM x) : L_d x ↔ ∃ v, Pm_min_d v x :=
   ⟨pm_min_exists_l hM, fun ⟨v, hv⟩ => (pn_cover_l hM x).mpr ⟨v, hv.1⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -70,13 +70,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pm_build_d (ρ : Env M 0) (v x : M.Domain) : Prop := ∃ I F,
+noncomputable defₛ Pm_build_d (ρ : Env M 0) (v x : M.Domain) : Prop := ∃ I F,
   pi_initial_s.schema.denote ρ v I ∧ (sg_table_s pn_eval_s).schema.denote ρ I F ∧ pn_eval_s.schema.denote ρ v x ∧
     ∀ u, M.mem u I → ¬ Rd_entry_d u x F
 
 noncomputable def pm_min_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (pi_initial_s.matrix_m Fin.elim0 (.bound 6) (.bound 4) (.bound 2)) <|
           .conj ((sg_table_s pn_eval_s).matrix_m Fin.elim0 (.bound 4) (.bound 3) (.bound 1)) <|
@@ -86,7 +86,7 @@ noncomputable def pm_min_s : S1_binary 0 where
       (.conj (pi_initial_s.matrix.delta0.bind_l _) (.conj ((sg_table_s pn_eval_s).matrix.delta0.bind_l _)
         (.conj (pn_eval_s.matrix.delta0.bind_l _) (.forallMem _ (.neg (rd_entry0_delta_l ..)))))))))) }
 
-theoremₛ pm_min_build_l (hKP : M.Models KP) (ρ : Env M 0) (x v : M.Domain) :
+theoremₛ pm_min_build_l (hKP : M.Models KP) (ρ x v) :
     pm_min_s.schema.denote ρ x v ↔ Pm_build_d ρ v x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pm_min_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,

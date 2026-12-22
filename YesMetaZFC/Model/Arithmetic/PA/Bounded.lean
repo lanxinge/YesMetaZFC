@@ -88,7 +88,7 @@ theoremₛ Expr.unique (p ρ) {u v} (hu : p.value ρ u) (hv : p.value ρ v) : u=
   | succ p ih =>
     obtain ⟨x,hx,rfl⟩ := hu
     obtain ⟨y,hy,rfl⟩ := hv
-    exact congrArg succ_l (ih ρ hx hy)
+    balance [congrArg, ih]
   | bin o p q hp hq =>
     obtain_dep ⟨x,y,hx,hy,hm⟩ := hu
     obtain_dep ⟨a,b,ha,hb,hn⟩ := hv
@@ -241,7 +241,7 @@ private theoremₛ check_cases_m (h) (c a y : num_l A) :
   · rintro ⟨d',t',a',y',e,r⟩
     obtain ⟨e₀,e₁⟩ := pair_inj h e
     obtain ⟨rfl,rfl⟩ := pair_inj h e₁
-    exact ⟨d',t',e₀,r⟩
+    balance via []
   · rintro ⟨d,t,e,r⟩
     exact_pack ⟨d,t,a,y,congrArg (fun z => key z a y) e,r⟩
 
@@ -253,7 +253,7 @@ private theoremₛ row_m (h i d a y) :
   · rintro ⟨d',t',e,r⟩
     obtain ⟨rfl,rfl⟩ := pair_inj h e
     exact r
-  · exact fun r => ⟨d,N i,rfl,r⟩
+  · balance via []
 
 /-- 标准公式码的值在任意模型赋值上正确，栈和结果都允许非标准。 -/
 theoremₛ correct_m (h p) (xs : List (num_l A)) (y) :
@@ -305,7 +305,7 @@ theoremₛ correct_m (h p) (xs : List (num_l A)) (y) :
       obtain ⟨rfl,rfl⟩ := pair_inj h e
       exact ⟨x,z,(hp xs x).mp a,(hq xs z).mp b,hv⟩
     · rintro ⟨x,z,a,b,hv⟩
-      exact_pack ⟨N p.code,N q.code,x,z,rfl,(hp xs x).mpr a,(hq xs z).mpr b,hv⟩
+      balance via []
   | ex b p hb hp =>
     rw [Expr.code,pn_num h,pn_num h,row_m h]
     simp [table,exR,Rule.sat,Formula.satisfies]

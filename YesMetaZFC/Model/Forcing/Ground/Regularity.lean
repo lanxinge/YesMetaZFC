@@ -23,10 +23,10 @@ theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE :
   have fE := image_function_l (hEN := ZE.1) (hPN := KP.exists_pair t) e ei ef fn
   obtain_dep ⟨R,rR,_⟩ := cf.isLimit.2.2
   have foundation := fun (X : M.Domain) => KP.mem_minimal_exists_d t (set := X)
-  have cofinal := image_cofinal_subset_l e ei ef ZN.1 foundation (cf.range_isCofinalSubset ZN.1 rR)
+  haveₛ cofinal := image_cofinal_subset_l via [ZN.1, cf.range_isCofinalSubset ZN.1 rR]
   have vals : M.IsOrdinalValuedSequence J (e f) (e ν) :=
     ⟨⟨by balance [image_ordinal_l, ZN.1, cf.isIncreasing.1.1.1] ,fE.1,fE.2.1⟩,
-      fun _ _ _ hx => cofinal.1.1.mem (fE.output_mem_of_pairMember hx)⟩
+      fun _ _ _ hx => cofinal.1.1.mem (by chaseₛ)⟩
   have inc : M.IsIncreasingOrdinalSequence J (e f) (e ν) := by
     refine ⟨vals,fun i hi j hj ij x y ix jy => ?_⟩
     obtain_dep ⟨i₀,x₀,ix₀,rfl,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
@@ -42,7 +42,7 @@ theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE :
     · rintro ⟨i,ix⟩
       obtain_dep ⟨j,y,jy,_,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
       exact em.mpr ((rR y).mpr ⟨j,jy⟩)
-  exact ⟨cofinal.1,inc,⟨cofinal.1.1,vals,e R,rE,cofinal.2.2⟩,fun _ _ _ hx => fE.output_mem_of_pairMember hx⟩
+  exact ⟨cofinal.1,inc,⟨cofinal.1.1,vals,e R,rE,cofinal.2.2⟩,fun _ _ _ hx => by chaseₛ⟩
 
 /-- 较小模型中的基数或共尾性反例图原样进入大模型。 -/
 theoremₛ image_regular_down_l .. (ZN ZE e ei ef)

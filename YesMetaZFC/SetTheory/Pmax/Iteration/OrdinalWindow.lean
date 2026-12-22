@@ -39,19 +39,19 @@ theoremₛ il_h_local_rank_l {ω θ X c R}
     Il_local_rank_d (M := smdl_structure_l I (R := R) src.1.2.1) := by
   let K := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z hs
-  obtain_dep ⟨V,hV⟩ := ZF.v_exists_l I Z card.1
+  obtainₛ V from ZF.v_exists_l I Z card.1
   intro (x : K.Domain)
   obtain_dep ⟨A,μ,tc,μθ,size⟩ := (hs x.val).mp x.property
   have ax := (hs A).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) μθ size)
-  have aV := ZF.rk_transitive_mem_l I Z tc.1 card μθ size hV
-  obtain ⟨β,hβ⟩ := ZF.rk_exists_l I Z A
+  haveₛ aV := ZF.rk_transitive_mem_l via [tc.1]
+  obtainₛ β from ZF.rk_exists_l I Z A
   have oβ := hβ.ordinal I
-  have βx := ZF.h_ordinal_l I Z lim hs ((ZF.rk_mem_l I Z hβ hV).mp aV)
+  haveₛ βx := ZF.h_ordinal_l via [(ZF.rk_mem_l I Z hβ hV).mp aV]
   obtain_dep ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
   have fn' : Fn0_d A β F := (fn0_of_function_l (ZF.modelsKP Z) fn).retarget_l
     (fun a b ab => ZF.rk_member_l I Z ((read a b).mp ab).2 hβ ((read a b).mp ab).1)
   obtainₛ P, prod := ⟪A × β⟫ using I
-  have px := ZF.h_product_limit_l Z hw lim wθ hs ax βx prod
+  haveₛ px := ZF.h_product_limit_l via [wθ, hs, prod]
   have fx := ZF.h_subsets_l I Z lim hs px F (fun p hp => (prod p).mpr (fn'.1 p hp))
   let a : K.Domain := ⟨A,ax⟩
   let b : K.Domain := ⟨β,βx⟩
@@ -66,7 +66,7 @@ theoremₛ il_h_local_rank_l {ω θ X c R}
     intro a _ b _ γ _ δ _ ab ag bd
     balance [ZF.rk_member_l, ((read a γ).mp ag).2, ((read b δ).mp bd).2]
   have cert : Il_rank_window_d x ⟨A, ax⟩ ⟨β, βx⟩ ⟨F, fx⟩ := by transferₛ from good via src
-  exact ⟨a,b,f,cert⟩
+  balance via []
 
 /-- 局部秩的原句沿实际初等图双向传递，包括坍塌与未判良基的行。 -/
 theoremₛ il_local_rank_iff_l {ω c X R a Y S j} (hw)

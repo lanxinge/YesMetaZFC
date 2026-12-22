@@ -26,7 +26,7 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
     obtain_dep ⟨p,tag,pe⟩ := xy
     exact bound ((pairset p).mpr (.inr pe)) tag
   let φ : Delta0BinarySchema 5 := {
-    code := closedₛ cl_last_leg0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    code := closedₛ set! (f t G k e R B) ⟪⌜cl_last_leg0_m⌝ₚ(G, k, e, R, B, t, f)⟫
     delta0 := deltaₛ .existsMem _ (.conj (it_map0_delta_l ..) (it_comp0_delta_l ..)) }
   let ρ : Env M 5 := ⟨fun i => [G,k,e,R,B].get i,fun _ => k⟩
   let ψ := S1_binary.of_delta0 φ
@@ -70,7 +70,7 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
   refine ⟨D,⟨fun p hp => ?_,fun t f h a b => unique ((law t f).mp ((edge t f).mp a).2)
     ((law t h).mp ((edge t h).mp b).2)⟩,fun t => ?_,fun t f => (edge t f).trans ?_⟩
   · balance via [(read p).mp hp]
-  · exact ⟨fun ht => (total t ht).imp fun f hf => (edge t f).mpr ⟨ht,hf⟩,fun ⟨f,tf⟩ => ((edge t f).mp tf).1⟩
+  · balance via []
   · refine ⟨fun h => (law t f).mp h.2,fun h => ⟨?_,(law t f).mpr h⟩⟩
     obtain_dep ⟨g,⟨p,tag,pg⟩,_⟩ := h
     exact (ord.bound t k ⟨p,tag,(kd p).mpr ⟨g,pg⟩⟩).1
@@ -85,8 +85,8 @@ theoremₛ cl_last_fan_kp_l {ω α T Q G k c Y R d A S e}
   refine ⟨P,⟨dst,pf,pd,?_,?_⟩,read⟩
   · intro t f b X V tf tb sm
     obtain_dep ⟨g,tg,gf⟩ := (read t f).mp tf
-    obtain_dep ⟨f₀,lift,law⟩ := smap_comp_kp_l K (diag.elementary t k g b X V c Y R tg tb kc sm src) em
+    obtain_dep ⟨f₀,lift,law⟩ := smap_comp_kp_l K (fillₛ diag.elementary via []) em
     exact (It_comp_d.unique_l K.1 ⟨lift.1.1.1.1,law⟩ gf) ▸ lift
-  · chaseₛ [diag]
+  · balance via [diag]
 
 end YesMetaZFC.SetTheory.Pmax

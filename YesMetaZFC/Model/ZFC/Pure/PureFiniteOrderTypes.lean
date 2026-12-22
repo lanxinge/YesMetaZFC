@@ -18,13 +18,13 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def Iso (hℳ : Theory.Models ℳ theory) (relation carrier ordinal function : Carrier ℳ) : Prop :=
+noncomputable defₛ Iso (hℳ : Theory.Models ℳ theory) (relation carrier ordinal function : Carrier ℳ) : Prop :=
   (Project.FirstOrderSemantics.reduct ℳ).IsSetBijectionFromTo (PureKuratowskiProject.interpretation hℳ) function carrier ordinal ∧
     ∀ left right, membership ℳ left carrier → membership ℳ right carrier →
       (PureKuratowski.PairMember ℳ left right relation ↔ membership ℳ (value hℳ function left) (value hℳ function right))
 
-theoremₛ iso_function_correct (hℳ : Theory.Models ℳ theory) {relation carrier ordinal : Carrier ℳ}
-    (hLinear : Linear relation carrier) (hOrdinal : (Project.FirstOrderSemantics.reduct ℳ).IsOrdinal ordinal) (function : Carrier ℳ) :
+theoremₛ iso_function_correct (hℳ) {relation carrier ordinal : Carrier ℳ}
+    (hLinear : Linear relation carrier) (hOrdinal : (Project.FirstOrderSemantics.reduct ℳ).IsOrdinal ordinal) (function) :
     (E hℳ).relation .isOrderIsomorphism (.cons function (.cons relation (.cons carrier (.cons (epsilon hℳ ordinal) (.cons ordinal .nil))))) ↔
       Iso hℳ relation carrier ordinal function := by
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isOrderIsomorphism]
@@ -96,13 +96,13 @@ theoremₛ collapse_iso (hℳ) {relation carrier ordinal function : Carrier ℳ}
   refine ⟨⟨⟨hMap,by balance [hFunction.isSetInjective, project_modelsZF, PureKuratowskiProject.interpretation]⟩,?_⟩,?_⟩
   · intro output hOutput
     obtain_dep ⟨input,hPair⟩ := (hRange output).mp hOutput
-    exact ⟨input,(hFunction.2.1 input).mpr ⟨output,hPair⟩,hPair⟩
+    balance [hFunction.2.1]
   · intro left right hLeft hRight
     balance [hFunction.relation_iff_mem, (project_modelsZF hℳ), (application_member hℳ hMap hLeft),
       (application_member hℳ hMap hRight)]
 
 noncomputable def preimageCondition : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.membership_formula
-  (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here)) (.fvar (.there (.there .here)))
+  (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here]) vₘ[.there (.there .here)]
 
 /-- 每个非空子集有最大元，故坍缩序型不能包含内部 ω。 -/
 theoremₛ type_natural (hℳ) ..
@@ -142,7 +142,7 @@ theoremₛ type_natural (hℳ) ..
       have hSelf : membership ℳ (value hℳ function maximum) (value hℳ function maximum) :=
         (congrArg (membership ℳ (value hℳ function maximum)) hEqualValue).mp hSelfMember
       exact False.elim (hMaxOrdinal.wellOrder.linear.irrefl _ hSelf hSelf)
-    · have hEdge := hMaximal nextInput hNextP hEqual
+    · haveₛ hEdge := hMaximal .. hNextP hEqual
       have hMember := (pair_preserves hℳ hIso hNextPair (application_member hℳ hIso.1.1.1 hMaxIn.1)).mp hEdge
       have hSelf := hMaxOrdinal.transitive _ hMember _ hSelfMember
       exact False.elim (hMaxOrdinal.wellOrder.linear.irrefl _ hSelf hSelf)
@@ -150,19 +150,19 @@ theoremₛ type_natural (hℳ) ..
 theoremₛ natural_type_exists (hℳ) ..
     (hLinear) (hLeast : Extremes relation carrier false) (hGreatest) :
     ∃ ordinal, membership ℳ ordinal (omega hℳ) ∧ ∃ function, Iso hℳ relation carrier ordinal function := by
-  have hOrder := well_order hℳ hLinear hLeast
+  haveₛ hOrder := well_order via []
   obtain_dep ⟨ordinal,hType,_⟩ := _root_.YesMetaZFC.SetTheory.ZF.wellOrderType_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hOrder
-  have hOrdinal := hType.isOrdinal (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hOrder
+  haveₛ hOrdinal := hType.isOrdinal via [project_modelsZF hℳ]
   obtain_dep ⟨function,hFunction,hRange⟩ := hType
-  have hIso := collapse_iso hℳ hOrder hFunction hRange
+  haveₛ hIso := collapse_iso via []
   exact ⟨ordinal,by balance [type_natural] ,function,hIso⟩
 
 theoremₛ natural_type_unique (hℳ) {relation carrier first second f g}
     (hLinear hLeast)
     (hFirst : membership ℳ first (omega hℳ)) (hSecond : membership ℳ second (omega hℳ))
     (hF : Iso hℳ relation carrier first f) (hG : Iso hℳ relation carrier second g) : first = second := by
-  obtain_dep ⟨_,_,hUnique⟩ := _root_.YesMetaZFC.SetTheory.ZF.wellOrderType_existsUnique (project_modelsZF hℳ)
-    (PureKuratowskiProject.interpretation hℳ) (well_order hℳ hLinear hLeast)
+  obtain_dep ⟨_,_,hUnique⟩ := fillₛ _root_.YesMetaZFC.SetTheory.ZF.wellOrderType_existsUnique via
+    [project_modelsZF hℳ, well_order hℳ hLinear hLeast]
   exact (hUnique first (iso_type hℳ ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) first hFirst) hF)).trans
     (hUnique second (iso_type hℳ ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) second hSecond) hG)).symm
 

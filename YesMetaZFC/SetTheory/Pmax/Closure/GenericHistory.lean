@@ -315,9 +315,9 @@ theoremₛ co_generic_history_union_l
     have zs := lr.history.diagram.order.forward _ _ (lr.history.diagram.map_bound_l ZE jh)
     have uEq := hist.diagram.map_unique_l ZE zu (((keep lr (j s) (member.mpr sα)).arrows (j z) zs (j h)).mp jh)
     obtain_dep ⟨d,X,R,sd,m⟩ := old.diagram.model_l W sα
-    have em := old.diagram.elementary z s h P.c P.D P.R d X R zh old.first sd P.src.1 m
-    obtain_dep ⟨a₀,_,ha⟩ := em.1.1.2.2 P.k.val P.k.property
-    have aEq : a = j a₀ := (image_smap_l j ji jf W ZE hw ow P.src.1 m em).1.1.1.2 _ _ _
+    haveₛ em := old.diagram.elementary via [old.first, P.src.1]
+    chaseₛ [em.1, P.k.property] at P.k.val as ⟨a₀,_,ha⟩
+    have aEq : a = j a₀ := (fillₛ image_smap_l via [P.src.1]).1.1.1.2 _ _ _
       (uEq ▸ ka) ((entry P.k.val a₀ h).mp ha)
     obtain ⟨x₀,x₀a,rfl⟩ := (jf a₀ x).mp (aEq ▸ xa)
     obtain ⟨C'⟩ := (qualify r).mp ⟨C⟩
@@ -329,14 +329,14 @@ theoremₛ co_generic_history_union_l
         pk ▸ (image_entry_iff_l e ei ef (KP.exists_pair L) Z.1 P.k.val a₀ h).mp ha⟩
     haveₛ xx := fix .. ((co_history_leg_iff_l W Z e ei ef).mp sg) js ((image_member_l e ei ef).mpr x₀a)
     exact fEq.symm ▸ (entry x₀ x₀ g).mp ((image_entry_iff_l e ei ef (KP.exists_pair L) Z.1 x₀ x₀ g).mpr xx)
-  · exact fun _ gq U lt _ av i hi => keep (row gq U lt av) i hi
+  · balance via []
   · intro k hk
     obtain_dep ⟨q,_,U,_,rfl⟩ := (marks k).mp hk
     exact member.mpr (height U)
   · intro i iΩ
     obtain ⟨t,ht,rfl⟩ := (jf Ω i).mp iΩ
     obtain_dep ⟨q,gq,_,U,hi,lt⟩ := above gp P t ht
-    exact ⟨j U.k.val,(marks _).mpr ⟨q,gq,U,lt,rfl⟩,member.mpr hi⟩
+    balance [member.mpr]
   · intro α hα
     balance via [above gp P α hα]
   · intro q gq U lt
@@ -348,7 +348,7 @@ theoremₛ co_generic_history_union_l
     have zk := r.history.diagram.order.forward _ _ (r.history.diagram.map_bound_l ZE zf')
     exact ⟨j (v 14),((keep r _ ks).arrows _ zk _).mp zf',
       (entry P.k.val U.k.val (v 14)).mp kf,(entry P.a.val U.a.val (v 14)).mp af⟩
-  · exact fun _ _ gq gr U V => common gq gr U V
+  · balance via []
 
 /-- 实际 L(ℝ) 的每个普通 Pmax 泛型中，每个根给出全长传递历史、公共参数及严格加强下交换的末腿。 -/
 theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
@@ -388,9 +388,9 @@ theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
   let W₀ := InnerModel.Relative.lr_model_zf_l Z
   let N₀ := InnerModel.Relative.lr_model_l Z
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,extend⟩ :=
-    co_pmax_extension_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_extension_lr_l via [])
   obtain_dep ⟨w',k',z',B',R',ew',ek',ez',pos',_,dense⟩ :=
-    co_pmax_dense_height_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_dense_height_lr_l via [])
   have w'Eq : w' = w := Subtype.ext (ew'.trans ew.symm)
   have k'Eq : k' = k := Subtype.ext (ek'.trans ek.symm)
   have z'Eq : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
@@ -413,7 +413,7 @@ theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,?_⟩
   intro G generic
   obtain_dep ⟨ZE₀,j,X,ji,jf,⟨b,gb,check⟩,hX,_,ow,ok,reg,_,_⟩ := extend G generic
-  obtain_dep ⟨A,readA⟩ := co_generic_parameter_union_l W₀ ZE₀ j ji jf pos generic hX
+  obtain_dep ⟨A,readA⟩ := fillₛ co_generic_parameter_union_l via []
   have lift {q} (Q : Co_pmax_condition_d W₀ w k z₀ q) :=
     (co_condition_absolute_l W₀ e ei ef CM (p := q) wf ow₀ (ew.symm ▸ hw)
       (ew.symm ▸ ek.symm ▸ hΩ) old empty).mp (show Nonempty _ from ⟨Q⟩)
@@ -454,16 +454,16 @@ theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
       (fun α hα q gq => by
         obtain_dep ⟨D,read,_,meet⟩ := dense α hα
         obtain_dep ⟨r,gr,rq,hr⟩ := meet G generic q gq
-        exact ⟨r,gr,rq,(read r).mp hr⟩) hX
+        balance via []) hX
     have wf₀ : WellFounded N₀.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
     let I₁ := kp_pair_l (ZF.modelsKP W₀)
     have wfP : WellFounded (smdl_structure_l I₁ (R := P.R) P.src.1.2.1).mem :=
       Subrelation.wf (fun h => (smem_member_l I₁ P.src.1 P.src.2 _ _).mp h) (InvImage.wf Subtype.val wf₀)
     have ranks := co_local_ranks_l P.kpD (Co_zf_core_d.separates_l P.circle.core) wfP
-    let src := image_smem_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src
+    let src := fillₛ image_smem_l via [ZF.modelsKP ZE₀, P.src]
     have kp₀ := image_smdl_models_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src.1 P.kpD
-    obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src.1
-    have rank' := co_local_ranks_image_l f onto rel P.kpD.1 kp₀.1 ranks
+    obtain_dep ⟨f,_,onto,_,rel⟩ := fillₛ image_smdl_iso_l via [ZF.modelsKP ZE₀, P.src.1]
+    haveₛ rank' := co_local_ranks_image_l via [P.kpD.1, kp₀.1]
     have zeroE a (ha : (extension_l N₀ W₀ B R B G).mem a (j z₀)) : False := by
       obtain_dep ⟨t,ht,_⟩ := (jf z₀ a).mp ha
       balance [empty]
@@ -472,22 +472,22 @@ theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
     obtain_dep ⟨u,Y,terminal⟩ := co_generic_terminal_l ZE₀ ow ok reg zeroE src
       (image_transitive_l j jf P.transitive) ((image_member_l j ji jf).mpr P.k.property)
       kE kp₀ rank' hist fixed fix
-    obtain_dep ⟨a,ua,aΩ,aTrace⟩ := terminal.parameter_trace_l ZE₀ ow src
-      (image_transitive_l j jf P.transitive) (memE.mpr P.a.property) (subE P) hist
+    obtain_dep ⟨a,ua,aΩ,aTrace⟩ := fillₛ terminal.parameter_trace_l via
+      [src, image_transitive_l j jf P.transitive, memE.mpr P.a.property, subE P]
     have same : a = A := ZE₀.1.eq_of_same_members _ _ fun x => by
       constructor
       · intro hx
         obtain ⟨y,yΩ,rfl⟩ := (jf k x).mp (aΩ x hx)
         obtain_dep ⟨q,gq,U,lt,yk⟩ := cofinal y yΩ
         obtain_dep ⟨f,zf,kf,af⟩ := marker q gq U lt
-        exact (readA _).mpr ⟨q,gq,U,by balance [Iff.mp, aTrace, memE.mpr]⟩
+        balance [readA]
       · intro hx
         obtain_dep ⟨q,gq,U,xU⟩ := (readA x).mp hx
         obtain ⟨y,yU,rfl⟩ := (jf U.a.val x).mp xU
         obtain_dep ⟨r,gr,V,pr,qr⟩ := common p q gp gq P U
         have yV := (trace U V qr y (sub U y yU)).mp yU
         obtain_dep ⟨f,zf,kf,af⟩ := marker r gr V pr
-        exact (aTrace _ f _ _ zf kf af _ (memE.mpr (sub V y yV))).mpr (memE.mpr yV)
+        balance [aTrace]
     exact_pack ⟨T,Q,F,H,u,Y,hist,terminal,same ▸ ua,archives,keep,markers,common⟩
   refine_pack ⟨ZE₀,j,X,ji,jf,fun a => (gval_check_map_l pos.order W₀ generic gb j check a (j a)).mpr rfl,
     hX,ow,ok,reg,A,subA,readA,?_,roots,?_⟩
@@ -505,7 +505,7 @@ theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
   have ⟨_,x₁,_,g₁,_⟩ := compare hq
   obtain_dep ⟨_,_,_,_,d,S,C,_,_,_,_,_,cone,_,root,_⟩ := hr.terminal
   let src := image_smem_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) Q.src
-  have f := cone.elementary _ _ _ _ _ root hr.history.first src.1
-  exact ⟨f.1.1.1.2 _ _ _ g₀ g₁,f.1.1.1.2 _ _ _ x₀ x₁⟩
+  haveₛ f := cone.elementary via [hr.history.first, src.1]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

@@ -17,25 +17,25 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 属于 `source` 的某个成员。 -/
-noncomputable def union_witness_condition {bound free : SetContext}
+noncomputable defₛ union_witness_condition {bound free}
     (source element : SetTerm bound free) : SetFormula bound free :=
-  let witness : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let witness : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((witness ∈ₘ source.weakenFree SetSort.set) ∧ₘ
     (element.weakenFree SetSort.set ∈ₘ witness))
     |>.existsFreeTop SetSort.set
 
 /-- `union` 恰好由 `source` 的所有成员的成员组成。 -/
-noncomputable def union_spec {bound free : SetContext}
+noncomputable defₛ union_spec {bound free}
     (source union : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification union
     (union_witness_condition
       (source.weakenFree SetSort.set) element)
 
 /-- 对固定集合断言其并集存在。 -/
-noncomputable def union_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let union : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ union_exists ..
+    (source) : SetFormula bound free :=
+  let union : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (union_spec (source.weakenFree SetSort.set) union)
     |>.existsFreeTop SetSort.set
 
@@ -67,14 +67,14 @@ noncomputable def union_operator_theory : SetTheory :=
   Theory.insert union_definition_axiom union_theory
 
 /-- `element` 属于 `left` 或 `right`。 -/
-noncomputable def binary_union_member_condition {bound free : SetContext}
+noncomputable defₛ binary_union_member_condition {bound free}
     (left right element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ left) ∨ₘ (element ∈ₘ right)
 
 /-- `candidate` 是 `left` 与 `right` 的二元并。 -/
-noncomputable def binary_union_spec {bound free : SetContext}
+noncomputable defₛ binary_union_spec {bound free}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (binary_union_member_condition
       (left.weakenFree SetSort.set)
@@ -114,7 +114,7 @@ noncomputable def binary_union_spec {bound free : SetContext}
 /-- 二元并规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ binary_union_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (left right union : SetTerm bound free) :
+    (left right union) :
     (binary_union_spec left right union).weakenFree introduced =
       binary_union_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (union.weakenFree introduced) := by
@@ -134,9 +134,9 @@ noncomputable def binary_union_definition_instance {bound free : SetContext}
 noncomputable def binary_union_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (binary_union_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在配对与一元并函数符号理论上加入二元并函数符号。 -/
@@ -208,7 +208,7 @@ theoremₛ union_unique
     Γ ⊢ₘ[extensionality_theory]
       union_spec source left ⟶ₘ
         union_spec source right ⟶ₘ (left ≐ₘ right) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     union_witness_condition
       (source.weakenFree SetSort.set) element
@@ -228,7 +228,7 @@ theoremₛ union_eq_iff_spec
       FirstOrder.Derives.assumption List.mem_cons_self
     let body : Formula signature [SetSort.set] free :=
       union_spec
-        (source.weakenBound SetSort.set) (.bvar .here)
+        (source.weakenBound SetSort.set) bₘ[.here]
     have hCongruence := Metatheory.Derives.equality_iff_of_equality
       (T := union_operator_theory)
       (Γ := (candidate ≐ₘ union) :: Γ) body hEquality
@@ -274,7 +274,7 @@ theoremₛ union_term_congr_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] (⋃ₘ left) ≐ₘ (⋃ₘ right) := by
   let termContext : SetTerm [SetSort.set] free :=
-    ⋃ₘ (.bvar .here : SetTerm [SetSort.set] free)
+    ⋃ₘ (bₘ[.here] : SetTerm [SetSort.set] free)
   simpa [termContext] using!
     (Metatheory.Derives.term_context_congr_of_equality
       (T := T) (Γ := Γ) termContext hEquality)
@@ -315,9 +315,9 @@ theoremₛ binary_union_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := binary_union_operator_theory) (Γ := Γ)
     (binary_union_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact Or.inl rfl)
@@ -354,7 +354,7 @@ theoremₛ pair_union_spec_implies_binary_union_spec
   apply FirstOrder.Derives.imp_intro
   unfold binary_union_spec membership_specification
   apply FirstOrder.Derives.forall_intro
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let Δ : Context signature (SetSort.set :: free) :=
     FreshVariable.extendContext SetSort.set
       (union_spec pair union :: pair_spec left right pair :: Γ)
@@ -386,7 +386,7 @@ theoremₛ pair_union_spec_implies_binary_union_spec
       hUnionAt' hElementInUnion
     apply FirstOrder.Derives.exists_elim hExists
     let witness : SetOpenTerm
-        (SetSort.set :: SetSort.set :: free) := .fvar .here
+        (SetSort.set :: SetSort.set :: free) := vₘ[.here]
     let element' : SetOpenTerm
         (SetSort.set :: SetSort.set :: free) :=
       element.weakenFree SetSort.set
@@ -518,15 +518,15 @@ theoremₛ binary_union_term_congr_of_equalities
       (leftFirst ∪ₘ leftSecond) ≐ₘ
         (rightFirst ∪ₘ rightSecond) := by
   let firstContext : SetTerm [SetSort.set] free :=
-    (.bvar .here : SetTerm [SetSort.set] free) ∪ₘ
+    (bₘ[.here] : SetTerm [SetSort.set] free) ∪ₘ
       leftSecond.weakenBound SetSort.set
   let secondContext : SetTerm [SetSort.set] free :=
     rightFirst.weakenBound SetSort.set ∪ₘ
-      (.bvar .here : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
   have hFirstContext (first : SetOpenTerm free) :
       firstContext.instantiateTop first = first ∪ₘ leftSecond := by
     change
-      (((Term.bvar .here : SetTerm [SetSort.set] free)
+      (((bₘ[.here] : SetTerm [SetSort.set] free)
           |>.instantiateTop first) ∪ₘ
         ((leftSecond.weakenBound SetSort.set).instantiateTop first)) =
           first ∪ₘ leftSecond
@@ -536,7 +536,7 @@ theoremₛ binary_union_term_congr_of_equalities
       secondContext.instantiateTop second = rightFirst ∪ₘ second := by
     change
       (((rightFirst.weakenBound SetSort.set).instantiateTop second) ∪ₘ
-        ((Term.bvar .here : SetTerm [SetSort.set] free)
+        ((bₘ[.here] : SetTerm [SetSort.set] free)
           |>.instantiateTop second)) = rightFirst ∪ₘ second
     rw [Term.instantiateTop_weakenBound,
       Term.instantiateTop_bvar_here]

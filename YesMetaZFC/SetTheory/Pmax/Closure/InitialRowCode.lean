@@ -23,7 +23,7 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ei.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hH wΩ
   have xH := (hH X).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal rows.transitive (fun _ h => h) wΩ rows.count)
   have trH := ZF.h_transitive_l I Z hH
@@ -58,7 +58,7 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   have FH := graph rows.archives.1 rows.archives.2 archive
   have NH := graph rows.models.1 rows.models.2 (fun _ _ => own)
   have JH := graph rows.ideals.1 rows.ideals.2 (fun _ _ => ideal)
-  have gH := ZFC.h_function_l CM hw reg wΩ hH xH (inj.1.mono_target_l I (trH ω wH))
+  haveₛ gH := ZFC.h_function_l via [inj.1.mono_target_l I (trH ω wH)]
   obtain_dep ⟨o,oz,ow⟩ := hw.1.1
   have zw : M.mem z ω := Z.1.eq_of_same_members o z (fun x => iff_of_false (oz x) (zero x)) ▸ ow
   have zH := trH ω wH z zw
@@ -71,7 +71,7 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l K v
   have cells : ∀ i, M.mem (v i) H := by
     rowₛ
-  have pH := co_hchi_tuple_l CM hw reg wΩ hH code cells
+  haveₛ pH := co_hchi_tuple_l via []
   obtain_dep ⟨T,h,cover⟩ := (kc_cover_hmem_l Z hΩ wΩ).mpr ((hH p).mp pH)
   obtain_dep ⟨f₀,f₁,index⟩ := kc_index_exists_l Z hw
   balance via [kc_object_encode_l Z hw zw index cover]
@@ -87,7 +87,7 @@ theoremₛ cl_descending_table_real_l ..
       Kc_index_d I ω f₀ f₁ ∧ Bc_binary_d ω b ∧ Kc_iso_d ω z f₀ f₁ b D T k p := by
   obtain_dep ⟨δ,a,F,N,J,X,lim,δΩ,rows,_,_,archive⟩ := cl_descending_limit_table_l CM wf hw zero hΩ chain dom step
   obtain_dep ⟨g,p,f₀,f₁,b,D,T,k,inj,code,index,bin,iso⟩ :=
-    rows.real_code_l CM wf hw zero hΩ δΩ chain dom archive
-  exact_pack ⟨δ,a,F,N,J,X,g,p,f₀,f₁,b,D,T,k,lim,δΩ,rows,inj,code,index,bin,iso⟩
+    (fillₛ rows.real_code_l via [])
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

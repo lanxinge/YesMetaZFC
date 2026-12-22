@@ -22,11 +22,10 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
     (hωX : M.mem ω X) (hA : M.MemberSubset A X) (hn : M.mem n ω) (hf : Fn0_d n A f) : M.mem f X := by
   -- 收集原图的全部有限限制；归纳量词随后都限定于这一实际集合。
   obtainₛ G, collected := ⟪∀ k ∈ ω, ∃ g ∈ G, res0_sat_l(g, f, k, A)⟫
-  case total => exact fun k _ => res0_exists_l hKP f k A
-  let ρ : Env M 5 := ⟨Fin.cases X (Fin.cases G (Fin.cases f (Fin.cases A (fun _ => n)))), fun _ => f⟩
+  case total => balance [res0_exists_l]
+  let ρ := envₛ[X, G, f, A, n]
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ .imp (Formula.subset .newest (.bound 5)) (Formula.forallMem (.bound 2)
-      (.imp (res0_m .newest (.bound 4) (.bound 1) (.bound 5)) (.mem .newest (.bound 2))))
+    code := closedₛ set! (A y z F B w) ⟪A ⊆ w → ∀ R ∈ z, ⌜res0_m⌝ₚ(R, F, A, B) → R ∈ y⟫
     delta0 := deltaₛ .imp (.atom ..) (.forallMem _ (.imp (res0_delta_l ..) (.mem ..))) }
   have sat k : φ.toUnarySchema.denote ρ k ↔
       (M.MemberSubset k n → ∀ g, M.mem g G → Res0_d g f k A → M.mem g X) := by
@@ -54,7 +53,7 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
       have hg : M.IsRestrictionOf I g t k := ⟨lower.1, fun a b => (lower.2 a b).trans
         ⟨fun ⟨ha, hab⟩ => ⟨ha, (upper.2 a b).mpr ⟨km a ha, hab⟩⟩,
           fun ⟨ha, hab⟩ => ⟨ha, ((upper.2 a b).mp hab).2⟩⟩⟩
-      obtain_dep ⟨x, hx, hkx⟩ := hf.2.1 k hs.predecessor_mem
+      chaseₛ [hf, hs.predecessor_mem] at k as ⟨x, hx, hkx⟩
       have hkX := hX ω hωX k hk
       obtain_dep ⟨s, hsX, singleton⟩ := pair k k hkX hkX
       obtain_dep ⟨b, hbX, both⟩ := pair k x hkX (hA x hx)
@@ -121,29 +120,29 @@ theoremₛ sc_finite_partial_l {ω c X R D n f} (hω : M.IsOmega ω)
     intro a _
     classical
     by_cases ha : M.mem a D
-    · obtain_dep ⟨b, _, hb⟩ := hf.2.1 a ha
+    · chaseₛ [hf] at a as ⟨b, _, hb⟩
       exact ⟨b, (Or.inl ⟨ha, hb⟩)⟩
     · exact ⟨ω, (Or.inr ⟨ha, rfl⟩)⟩
   case unique =>
     intro a _ b c hb hc
     rcases hb with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;>
       rcases hc with ⟨ha', hb'⟩ | ⟨ha', hb'⟩
-    · exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 a b c hb hb'
+    · chaseₛ
     · exact (ha' ha).elim
     · exact (ha ha').elim
-    · exact hb.trans hb'.symm
+    · balance [hb.trans]
   case bound => exact fun a b _ hb => hb.elim (fun h => (hf.bound_l h.2).2) (fun h => h.2.symm ▸ hωX)
   have hg := sc_finite_function_l (ZF.modelsKP hZF) hω hX (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).pair (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).union hωX (fun _ h => h) hn (fn0_of_function_l (ZF.modelsKP hZF) fg)
   obtain_dep ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hg
-  let η : Env M 2 := ⟨Fin.cases D (fun _ => C), fun _ => D⟩
+  let η := envₛ[D, C]
   let ψ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ set! (p u z) ⟪∃ x ∈ u, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫ }
   have ps p : ψ.denote η p ↔ ∃ a, M.mem a D ∧ ∃ b, M.mem b C ∧ KPair_d M p a b := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   obtain_dep ⟨q, hq, qs⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
     (by
       simp only [schema_read, ψ]
-      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) η (Fin.cases hD (fun _ => hC)) hg
+      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) η (by rowₛ) hg
   have eq : q = f := hZF.1.eq_of_same_members q f fun p => by
     constructor
     · intro hp

@@ -34,41 +34,40 @@ theoremₛ Spred_s1map_d.small_subset_l (Z : M.Models ZF)
   have tx := ja_value_trans_l K h₀
   have ty := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
-  have dB := f.inject.1.input_mem_of_pairMember dx
+  chaseₛ as dB : M.mem D B₀
   obtain_dep ⟨p,pB,fin,op,T,tB,W,wB,name⟩ := ra_si_name_cover_l Z hw ob₀ h₀ dB
-  obtain_dep ⟨p',p'C,pp⟩ := f.inject.1.2.2 p pB
-  obtain_dep ⟨T',t'C,tt⟩ := f.inject.1.2.2 T tB
-  obtain_dep ⟨W',w'C,ww⟩ := f.inject.1.2.2 W wB
+  chaseₛ [f.inject] at p as ⟨p',p'C,pp⟩
+  chaseₛ [f.inject] at T as ⟨T',t'C,tt⟩
+  chaseₛ [f.inject] at W as ⟨W',w'C,ww⟩
   have name' := (f.si_name_l Z s₀ s tx ty (ja_value_closed_l K ob₀ h₀) tt ww pp dx).mp name
   obtain_dep ⟨v,vp⟩ := support pp fin (fun a ha => (ht₀ a).mpr ⟨tx p pB a ha,op a ha⟩)
-  let v₀ : {a // M.mem a Y} := ⟨v,h.inject.1.input_mem_of_pairMember vp⟩
+  let v₀ : {a // M.mem a Y} := ⟨v,by chaseₛ⟩
   let v₁ : {a // M.mem a C} := ⟨p',p'C⟩
   let η : Env (smdl_structure_l I (R := R') s'.1.2.1) 1 := ⟨fun _ => v₀, fun _ => v₀⟩
   let θ : Env (smdl_structure_l I (R := R) s.1.2.1) 1 := ⟨fun _ => v₁, fun _ => v₁⟩
-  let x₁ : {a // M.mem a C} := ⟨x,f.inject.1.output_mem_of_pairMember dx⟩
+  let x₁ : {a // M.mem a C} := ⟨x,by chaseₛ⟩
   have query : Formula.satisfies (θ.push x₁) pr_si_name_m :=
     (pr_si_name_sat_l I Z s ty cl _).mpr ⟨T',t'C,W',w'C,name'⟩
   have ex := h.source (.existsE pr_si_name_m) pr_si_name_closed_l (.existsE pr_si_name_sigma1_l) η θ (fun _ => vp)
   rw [Formula.satisfies_exists_iff, Formula.satisfies_exists_iff] at ex
-  obtain_dep ⟨y,hy⟩ := ex.mpr ⟨x₁,query⟩
-  obtain_dep ⟨z,zC,yz⟩ := h.inject.1.2.2 y.val y.property
+  obtainₛ y from ex.mpr ⟨x₁,query⟩
+  chaseₛ [h.inject, y.property] at y.val as ⟨z,zC,yz⟩
   let z₁ : {a // M.mem a C} := ⟨z,zC⟩
-  have hz := (h.source pr_si_name_m pr_si_name_closed_l pr_si_name_sigma1_l (η.push y) (θ.push z₁)
-    (Fin.cases yz (fun _ => vp))).mp hy
+  have hz := (h.source pr_si_name_m pr_si_name_closed_l pr_si_name_sigma1_l (η.push y) (θ.push z₁) (by rowₛ)).mp hy
   obtain_dep ⟨U,_,V,_,nameZ⟩ := (pr_si_name_sat_l I Z s ty cl (θ.push z₁)).mp hz
   have eq := ra_si_name_unique_l Z hw nameZ name'
   have yx : Rd_entry_d y.val x g := eq ▸ yz
   have ⟨ξB,oξ⟩ := (ht₀ ξ).mp lt
-  obtain_dep ⟨ξ',_,ξξ⟩ := f.inject.1.2.2 ξ ξB
+  chaseₛ [f.inject] at ξ as ⟨ξ',_,ξξ⟩
   have sg := h.s0_l I
   have yξ := (sg.subset_l I k s' s trY ty yx (ord lt ξξ)).mpr ((f.subset_l I k s₀ s tx ty dx ξξ).mp sub)
   have same : y.val = D := Z.1.eq_of_same_members y.val D fun a => by
     have test (aξ : M.mem a ξ) : M.mem a y.val ↔ M.mem a D := by
       have aB := tx ξ ξB a aξ
-      obtain_dep ⟨a',_,aa⟩ := f.inject.1.2.2 a aB
+      chaseₛ [f.inject] at a as ⟨a',_,aa⟩
       have low := (ht₀ a).mpr ⟨aB,oξ.mem aξ⟩
       exact (sg.mem_l k s' s (ord low aa) yx).trans (f.mem_l k s₀ s aa dx).symm
-    exact ⟨fun ha => (test (yξ a ha)).mp ha, fun ha => (test (sub a ha)).mpr ha⟩
+    balance via []
   exact same ▸ yx
 
 /-- 共尾有界初等图可把目标中的列截面反射回源层。 -/
@@ -84,10 +83,10 @@ theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S 
   have ⟨ξX,oξ⟩ := (hx ξ).mp hξ
   have uX := cl .pair t t t ht ht ht U pair
   have wX := cl .prod ξ U ξ ξX uX ξX W prod
-  obtain_dep ⟨ξ',ξ'Y,ξξ⟩ := f.inject.1.2.2 ξ ξX
-  obtain_dep ⟨t',t'Y,tt⟩ := f.inject.1.2.2 t ht
-  obtain_dep ⟨U',_,uu⟩ := f.inject.1.2.2 U uX
-  obtain_dep ⟨W',w'Y,ww⟩ := f.inject.1.2.2 W wX
+  chaseₛ [f.inject] at ξ as ⟨ξ',ξ'Y,ξξ⟩
+  chaseₛ [f.inject] at t as ⟨t',t'Y,tt⟩
+  chaseₛ [f.inject] at U as ⟨U',_,uu⟩
+  chaseₛ [f.inject] at W as ⟨W',w'Y,ww⟩
   have lt := (hy ξ').mpr ⟨ξ'Y,(f.ordinal_l k sx sy tx ty ξξ).mp oξ⟩
   obtain_dep ⟨D,hd⟩ := ra_cut_exists_l k Q W'
   have dY := amen ξ' lt t' t'Y U' W'
@@ -104,7 +103,7 @@ theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S 
       pr_mem_sat_l I k s,pr_cut_term_sat_l I k s tr]
     rfl
   have test := f.source φ ⟨pr_mem_closed_l _ _ rfl rfl,pr_cut_closed_l _ _ rfl rfl⟩
-    (.some _ (.cut ..)) η θ (Fin.cases ab (fun _ => ww))
+    (.some _ (.cut ..)) η θ (by rowₛ)
   obtain_dep ⟨x,_,hc⟩ := (read sx tx η).mp (test.mpr ((read sy ty θ).mpr ⟨⟨D,dY⟩,db,hd⟩))
   exact ra_cut_unique_l k.1 hc cut ▸ x.property
 

@@ -15,7 +15,7 @@ theoremₛ nm_support_subset_l {A R E q C T s} (quot : Nm_quotient_d Z A R E q C
     ∃ H, Nm_support_subset_d q s H := by
   obtainₛ H, sep := ⟪x ∈ C | ∃ t, Nm_supported_d(s, t) ∧ rd_entry0_sat_l(t, x, q)⟫
   refine ⟨H,fun x => (sep x).trans ?_⟩
-  exact ⟨And.right,fun ⟨t,ht,tx⟩ => ⟨(quot.projection.function.bound_l tx).2,⟨t,ht,tx⟩⟩⟩
+  balance [quot.projection.function.bound_l]
 
 private theoremₛ nm_support_subset_mono_l {q A B H K}
     (h : Nm_support_subset_d q A H) (k : Nm_support_subset_d q B K) (sub : M.MemberSubset A B) : M.MemberSubset H K := by
@@ -23,7 +23,7 @@ private theoremₛ nm_support_subset_mono_l {q A B H K}
   obtain_dep ⟨t,⟨f,s,ts,covers⟩,tx⟩ := (h x).mp hx
   exact (k x).mpr ⟨t,⟨f,s,ts,fun i a ia => sub a (covers i a ia)⟩,tx⟩
 
-noncomputable def Nm_finite_system_d (ω ℓ q C T J L B p F V e : M.Domain) : Prop :=
+noncomputable defₛ Nm_finite_system_d (ω ℓ q C T J L B p F V e : M.Domain) : Prop :=
       Di_system_d J L B p F V ∧ Di_limit_d B p F V e C T ∧
       (∀ H, M.mem H J ↔ ∃ s, Finite_d I ω s ∧ M.MemberSubset s ℓ ∧ Nm_support_subset_d q s H) ∧
       (∀ i j, Rd_entry_d i j L ↔ M.mem i J ∧ M.mem j J ∧ M.MemberSubset i j) ∧
@@ -33,10 +33,10 @@ noncomputable def Nm_finite_system_d (ω ℓ q C T J L B p F V e : M.Domain) : P
       ∀ a b i j x y, Rd_entry_d a i p → Rd_entry_d b j p → Rd_entry_d a x e → Rd_entry_d b y e →
         (Rd_entry_d a b V ↔ i = j ∧ Rd_entry_d x y T)
 
-noncomputable def Nm_finite_limit_d (ω ℓ q C T : M.Domain) : Prop :=
+noncomputable defₛ Nm_finite_limit_d (ω ℓ q C T) : Prop :=
   ∃ J L B p F V e, Nm_finite_system_d Z ω ℓ q C T J L B p F V e
 
-noncomputable def Nm_finite_elem_d (ω ℓ q C T : M.Domain) : Prop :=
+noncomputable defₛ Nm_finite_elem_d (ω ℓ q C T) : Prop :=
   ∃ J L B p F V e, Nm_finite_system_d Z ω ℓ q C T J L B p F V e ∧ Di_elementary_d I ω L B p F V
 
 /-- 所有内部有限支撑的像形成实际定向集合族。沿原商投影连接各分量，
@@ -48,7 +48,7 @@ theoremₛ nm_support_finite_limit_l {ω ℓ G A R E q C T} (hw : M.IsOmega ω)
   obtainₛ D, sep := ⟪s ∈ 𝒫(ℓ) | Finite_d(ω, s)⟫ using I
   have small s : M.mem s D ↔ Finite_d I ω s ∧ M.MemberSubset s ℓ := (sep s).trans and_comm
   let η : Env M 1 := ⟨fun _ => q,fun _ => q⟩
-  let ψ : BinarySchema 1 := {code := closedₛ nm_support_subset_m (.bound 2) (.bound 1) .newest}
+  let ψ : BinarySchema 1 := {code := closedₛ set! (B A q) ⟪⌜nm_support_subset_m⌝ₚ(q, A, B)⟫}
   have read s H : ψ.denote η s H ↔ Nm_support_subset_d q s H := readₛ nm_support_subset_sat_l Z.1 ..
   have has s : ∃ H, Nm_support_subset_d q s H := nm_support_subset_l Z quot
   obtain_dep ⟨J,family⟩ := ZF.exists_functionalImageOn Z ψ η D
@@ -69,17 +69,17 @@ theoremₛ nm_support_finite_limit_l {ω ℓ G A R E q C T} (hw : M.IsOmega ω)
     exact ⟨k,(support k).mpr ⟨u,by balance [ZF.finite_union_l] ,fun x hx => ((un x).mp hx).elim (sl x) (tl x),uk⟩,
       nm_support_subset_mono_l si uk (fun a ha => (un a).mpr (Or.inl ha)),
       nm_support_subset_mono_l tj uk (fun a ha => (un a).mpr (Or.inr ha))⟩
-  obtain_dep ⟨L,B,p,F,V,_,_,_,_,sys,_,_,_,_,order,tags,_,e,fe,tag,move,rel,_⟩ := di_union_l Z bounds directed quot.wf
+  obtain_dep ⟨L,B,p,F,V,_,_,_,_,sys,_,_,_,_,order,tags,_,e,fe,tag,move,rel,_⟩ := fillₛ di_union_l via [quot.wf]
   have stage i x : (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i J ∧ M.mem x i := by
     constructor
     · chaseₛ
     · rintro ⟨hi,hx⟩
       obtain_dep ⟨a,ax⟩ := (I).total i x
       have ha := (tags a).mpr ⟨i,hi,x,hx,ax⟩
-      obtain_dep ⟨j,_,aj⟩ := sys.index.2.1 a ha
-      obtain_dep ⟨y,_,ay⟩ := fe.2.1 a ha
+      chaseₛ [sys.index] at a as ⟨j,_,aj⟩
+      chaseₛ [fe] at a as ⟨y,_,ay⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ax (tag a j y aj ay)
-      exact ⟨a,aj,ay⟩
+      balance via []
   have coverage x : M.mem x C ↔ ∃ a, Rd_entry_d a x e := by
     refine ⟨?_,fun ⟨a,ax⟩ => (fe.bound_l ax).2⟩
     intro hx
@@ -104,7 +104,7 @@ theoremₛ nm_stage_iso_l
     (range : ∀ x, (∃ a, Rd_entry_d a x j) ↔ ∃ b, Rd_entry_d b H p ∧ Rd_entry_d b x e) :
     ∃ i, M.IsSetBijectionFromTo I i C' Y ∧ Smap_d I ω c' d C' Y i ∧
       ∀ a b x, Rd_entry_d a b i → Rd_entry_d b x e → Rd_entry_d a x j := by
-  obtain_dep ⟨k,ik,proj,rel⟩ := di_projection_l Z sys lim stage
+  obtain_dep ⟨k,ik,proj,rel⟩ := fillₛ di_projection_l via []
   have same x : (∃ a, Rd_entry_d a x j) ↔ ∃ a, Rd_entry_d a x k := by
     refine (range x).trans ?_
     exact exists_congr fun a => ⟨fun ⟨ah,ax⟩ => (proj a x).mpr ⟨(stage.2.1 a).mpr ⟨(sys.index.bound_l ah).1,ah⟩,ax⟩,
@@ -112,18 +112,18 @@ theoremₛ nm_stage_iso_l
   obtainₛ (point) i, fi, tab := ⟪a ∈ C' ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, j) ∧ Rd_entry_d(b, x, k)⟫ using I
   case value =>
     intro a ha
-    obtain_dep ⟨x, _, ax⟩ := inj.1.2.2 a ha
+    chaseₛ [inj] at a as ⟨x, _, ax⟩
     obtain_dep ⟨b, bx⟩ := (same x).mp ⟨a, ax⟩
     refine ⟨b, ik.1.input_mem_of_pairMember bx, ⟨x, ax, bx⟩, ?_⟩
     chaseₛ
   have table a b : Rd_entry_d a b i ↔ ∃ x, Rd_entry_d a x j ∧ Rd_entry_d b x k :=
     (tab a b).trans ⟨fun h => h.2,fun h =>
-      ⟨inj.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
+      ⟨by chaseₛ,h⟩⟩
   have bi : M.IsSetBijectionFromTo I i C' Y := ⟨⟨fi,fun a b y ay by₀ => by
     chaseₛ⟩,fun b hb => by
     chaseₛ⟩
   have elem := smap_of_iso_l I Z hw model stage.1 bi (fun a b x y ax by₀ => by
-    chaseₛ)
+    balance via [])
   refine ⟨i,bi,elem,fun a b x ab bx => ?_⟩
   chaseₛ
 
@@ -150,13 +150,13 @@ theoremₛ nm_support_stage_model_l
       M.IsSetBijectionFromTo I i C' Y ∧ Smap_d I ω c' d C' Y i ∧
       ∀ a b x, Rd_entry_d a b i → Rd_entry_d b x e → Rd_entry_d a x j := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨n,f,hn,fb,inc⟩ := nm_support_order_l Z hw hℓ finite aℓ
+  obtain_dep ⟨n,f,hn,fb,inc⟩ := fillₛ nm_support_order_l via []
   obtainₛ D, hd := ⟪n ⟶ κ⟫ using I
   have full s := (hd s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨W,pow⟩ := nm_power_exists_l Z (n := n) (D := D) (U := U)
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
+  haveₛ ultra := nm_power_ultra_l via []
   obtainₛ G', ff := ⟪D ⟶ X⟫ using I
-  obtainₛ g, fg, _ := ⟪D ↦ b⟫ using I via hb
+  obtainₛ g, fg, _ := ⟪D ↦ b⟫ using I
   obtain_dep ⟨c',p',C',T',model⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨g,(ff g).mpr fg⟩ R
   obtain_dep ⟨j,inj,chart,atoms,range⟩ := fillₛ nm_component_embedding_l via [source.2]
@@ -182,18 +182,18 @@ theoremₛ nm_component_cone_l
   let kp := ZF.modelsKP Z
   obtain_dep ⟨J,L,B,p,F,V,e,⟨sys,lim,carriers,_,row,_,_⟩,elm⟩ := finite
   obtain_dep ⟨H,read⟩ := nm_support_subset_l Z quot (s := A)
-  obtain_dep ⟨b,hb⟩ := source.1.2.1
+  obtainₛ b from source.1.2.1
   obtain_dep ⟨j,inj,chart,atoms,range⟩ := fillₛ nm_component_embedding_l via [source.2]
-  obtainₛ v, iv := ⟪invₛ(f)⟫ via bf
+  obtainₛ v, iv := ⟪invₛ(f)⟫
   have hH := (carriers H).mpr ⟨A,⟨n,hn,v,iv.1⟩,aℓ,read⟩
   have same x := (range x).trans ((exists_congr fun _ => and_comm).trans (read x).symm)
-  obtain_dep ⟨a,ha⟩ := model.code.2.1
-  obtain_dep ⟨x,_,ax⟩ := inj.1.2.2 a ha
+  obtainₛ a from model.code.2.1
+  chaseₛ [inj] at a as ⟨x,_,ax⟩
   obtain_dep ⟨b,bH,_⟩ := (row H x).mpr ⟨hH,(same x).mp ⟨a,ax⟩⟩
   obtain_dep ⟨c₀,Y,K,stage⟩ := di_stage_exists_l Z sys bH
   obtain_dep ⟨i,_,ei,move⟩ := nm_stage_iso_l Z hw sys lim stage model.code inj atoms
     (fun x => (same x).trans ((and_iff_right hH).symm.trans (row H x).symm))
-  obtain_dep ⟨k,ek,table⟩ := di_elementary_limit_l Z hw sys lim elm stage target
+  obtain_dep ⟨k,ek,table⟩ := fillₛ di_elementary_limit_l via []
   obtain_dep ⟨l,el,comp⟩ := smap_comp_l I Z ei ek
   have eq : l = j := (fn0_of_function_l kp el.1.1).ext_l Z.1 (fn0_of_function_l kp inj.1) (fun a ha => by
     chaseₛ)
@@ -222,7 +222,7 @@ theoremₛ nm_support_finite_elementary_l (hZFC : M.Models ZFC)
     case total =>
       intro a ha
       obtain_dep ⟨b,bj,ab⟩ := sys.total a i j ((s.2.1 a).mp ha).2 le
-      exact ⟨b,⟨(t.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩
+      balance [t.2.1, sys.index.bound_l]
     case unique =>
       intro a _ b c ab ac
       obtain_dep ⟨hb,ab⟩ := ab
@@ -237,14 +237,13 @@ theoremₛ nm_support_finite_elementary_l (hZFC : M.Models ZFC)
       ∃ f, Smap_d I ω c₀ c₁ X₀ X₁ f ∧
         ∀ a b, Rd_entry_d a b f ↔ M.mem a X₀ ∧ M.mem b X₁ ∧ Rd_entry_d a b F := by
     obtain_dep ⟨n,a,D,P,H,c',p',Y,R',i,k,hn,ba,ia,hd,hP,hH,old,ii,ai,bk,ek,ck⟩ :=
-      nm_support_stage_model_l Z hw hκ wκ hℓ measure space funs source hb terms edge diag eqv quot fin₀ sub₀ h₀ read₀ sys lim row stage₀
+      (fillₛ nm_support_stage_model_l via [stage₀])
     obtain_dep ⟨m,a',D',P',H',d',q',Y',T',j,k',hm,bb,ib,he,hQ,hJ,new,ij,aj,bk',ek',ck'⟩ :=
-      nm_support_stage_model_l Z hw hκ wκ hℓ measure space funs source hb terms edge diag eqv quot fin₁ sub₁ h₁ read₁ sys lim row stage₁
+      (fillₛ nm_support_stage_model_l via [stage₁])
     obtainₛ Q₀, pow₀ := ⟪𝒫(D)⟫
     obtainₛ Q₁, pow₁ := ⟪𝒫(D')⟫
-    obtain_dep ⟨u,eu,cu⟩ := nm_component_transition_l Z hZFC hw hκ wκ measure hn hm hℓ ba bb ia ib sub sub₁ hd he
-      pow₀ pow₁ hP hQ source.1 hH hJ old new space funs terms quot.projection.function ai aj ij.1.1
-    obtainₛ v, bv, inv := ⟪invₛ(k)⟫ via bk
+    obtain_dep ⟨u,eu,cu⟩ := fillₛ nm_component_transition_l via [source.1, quot.projection.function, ij.1.1]
+    obtainₛ v, bv, inv := ⟪invₛ(k)⟫
     have ev := smap_of_iso_l I Z hw stage₀.1 old.code bv (fun a b x y ax by₀ =>
       (ek.relation_l I Z hw old.code stage₀.1 ((inv a x).mp ax) ((inv b y).mp by₀)).symm)
     obtain_dep ⟨w,ew,cw⟩ := smap_comp_l I Z ev eu
@@ -253,30 +252,30 @@ theoremₛ nm_support_finite_elementary_l (hZFC : M.Models ZFC)
     have forward {x y : M.Domain} (xy : Rd_entry_d x y f) : M.mem x X₀ ∧ M.mem y X₁ ∧ Rd_entry_d x y F := by
       obtain_dep ⟨hx,b,xb,by₀⟩ := (cf x y).mp xy
       obtain_dep ⟨_,a,xa,ab⟩ := (cw x b).mp xb
-      have hy := ef.1.1.output_mem_of_pairMember xy
-      chaseₛ [lim.projection.2, stage₀.2, stage₁.2]
+      chaseₛ as hy : M.mem y X₁
+      balance via [lim.projection.2, stage₀.2, stage₁.2]
     refine ⟨f,ef,fun x y => ⟨forward,fun ⟨hx,hy,xy⟩ => ?_⟩⟩
-    obtain_dep ⟨z,hz,xz⟩ := ef.1.1.2.2 x hx
+    chaseₛ [ef.1] at x as ⟨z,hz,xz⟩
     exact sys.unique x z y H₁ ((stage₁.2.1 z).mp hz).2 ((stage₁.2.1 y).mp hy).2 (forward xz).2.2 xy ▸ xz
   intro H₀ H₁ c₀ X₀ S₀ c₁ X₁ S₁ stage₀ stage₁ le
   obtain_dep ⟨h₀,h₁,_⟩ := (order H₀ H₁).mp le
   obtain_dep ⟨A₀,fin₀,a₀,read₀⟩ := (supports H₀).mp h₀
   obtain_dep ⟨A₁,fin₁,a₁,read₁⟩ := (supports H₁).mp h₁
   obtainₛ A₂, union := ⟪A₀ ∪ A₁⟫
-  have fin₂ := ZF.finite_union_l I Z hw fin₀ fin₁ union
+  haveₛ fin₂ := ZF.finite_union_l via []
   have a₂ : M.MemberSubset A₂ ℓ := fun a ha => ((union a).mp ha).elim (a₀ a) (a₁ a)
   have sub₀ : M.MemberSubset A₀ A₂ := fun a ha => (union a).mpr (Or.inl ha)
   have sub₁ : M.MemberSubset A₁ A₂ := fun a ha => (union a).mpr (Or.inr ha)
   obtain ⟨H₂,read₂⟩ := nm_support_subset_l Z quot (s := A₂)
   have h₂ := (supports H₂).mpr ⟨A₂,fin₂,a₂,read₂⟩
-  obtain_dep ⟨x,hx⟩ := stage₀.1.2.1
-  obtain_dep ⟨v,_,xv⟩ := lim.projection.2.1 x ((stage₀.2.1 x).mp hx).1
+  obtainₛ x from stage₀.1.2.1
+  chaseₛ [lim.projection, ((stage₀.2.1 x).mp hx).1] at x as ⟨v,_,xv⟩
   have vH := ((row H₀ v).mp ⟨x,((stage₀.2.1 x).mp hx).2,xv⟩).2
   obtain_dep ⟨z,z₂,_⟩ := (row H₂ v).mpr ⟨h₂,by balance [nm_support_subset_mono_l]⟩
   obtain_dep ⟨c₂,X₂,S₂,stage₂⟩ := di_stage_exists_l Z sys z₂
-  obtain_dep ⟨g,eg,rg⟩ := inclusion fin₀ fin₂ sub₀ a₀ a₂ h₀ h₂ read₀ read₂ stage₀ stage₂
-  obtain_dep ⟨j,ej,rj⟩ := inclusion fin₁ fin₂ sub₁ a₁ a₂ h₁ h₂ read₁ read₂ stage₁ stage₂
-  obtain_dep ⟨f,ff,rf⟩ := function stage₀ stage₁ le
+  obtain_dep ⟨g,eg,rg⟩ := fillₛ inclusion via [fin₀]
+  obtain_dep ⟨j,ej,rj⟩ := fillₛ inclusion via [fin₁]
+  obtain_dep ⟨f,ff,rf⟩ := fillₛ function via []
   exact ⟨f,smap_factor_l I Z eg ej ff (fun x y z xy yz => (rg x z).mpr
     ⟨((rf x y).mp xy).1,((rj y z).mp yz).2.1,sys.comp x y z ((rf x y).mp xy).2.2 ((rj y z).mp yz).2.2⟩),rf⟩
 

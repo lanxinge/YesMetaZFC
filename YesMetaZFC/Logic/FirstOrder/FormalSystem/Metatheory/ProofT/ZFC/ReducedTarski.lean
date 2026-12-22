@@ -15,20 +15,20 @@ set_option autoImplicit false
 universe x
 
 /-- 用当前 quotation 将候选一元公式应用于闭句的编码。 -/
-noncomputable def predicate_m (P : FormulaTemplate.Unary) (φ : SetSentence) : SetSentence :=
+noncomputable defₛ predicate_m (P : FormulaTemplate.Unary) (φ : SetSentence) : SetSentence :=
   P (IntrinsicQuotation.quote φ)
 
-noncomputable def liarSentence_m (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable defₛ liarSentence_m (P) : SetSentence :=
   ObjectTarski.liarSentence_m intrinsic_zfc_core.code_domain P
 
-theoremₛ liar_fixed_point_m (P : FormulaTemplate.Unary) :
-    Derives intrinsic_zfc_theory []
+theoremₛ liar_fixed_point_m (P) :
+    ⊢ₘ[intrinsic_zfc_theory]
       (liarSentence_m P ↔ₘ ¬ₘ predicate_m P (liarSentence_m P)) :=
   ObjectTarski.liar_fixed_point_m ReducedRosser.diagonalSupport P
 
 /-- 每个候选真谓词都有一个在原理论中可反驳的真值等价式。 -/
 theoremₛ liar_refutes_m (P) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (¬ₘ (predicate_m P (liarSentence_m P) ↔ₘ liarSentence_m P)) :=
   Tarski.liar_refutes_m (liar_fixed_point_m P)
 

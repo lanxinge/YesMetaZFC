@@ -29,8 +29,8 @@ private theorem range_exists_mem_iff {I : 𝒞.Interpretation M} {R F : M.Domain
   ⟨fun ⟨y, yr, ay⟩ => ((rr y).mp yr).imp fun _ jy => ⟨y, jy, ay⟩,
    fun ⟨j, y, jy, ay⟩ => ⟨y, (rr y).mpr ⟨j, jy⟩, ay⟩⟩
 
-private theorem succ_mem_limit (kp : M.Models KP) (hExt : Extensional M)
-    {L j i : M.Domain} (lo : M.IsLimitOrdinal L) (s : M.SuccessorOf j i) (il : M.mem i L) :
+private theoremₛ succ_mem_limit (kp : M.Models KP) (hExt : Extensional M)
+    {L j i} (lo : M.IsLimitOrdinal L) (s : M.SuccessorOf j i) (il : M.mem i L) :
     M.mem j L := by
   obtain ⟨k, kk, ik⟩ := lo.2.2 i il
   exact ordinal_down_l kp (KP.successor_isOrdinal kp (lo.1.mem il) s) lo.1
@@ -79,7 +79,7 @@ theoremₛ cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       exact Z.1.eq_of_same_members y x (fun a =>
         (((read y hy).resolve_right (fun h => h.1 li)).2 a).trans (hx a).symm)
     · letₛ A := ⟪x ∈ α | Cf_normal_pick_d(S, f, F, i, x)⟫ using I with a_view
-      obtain ⟨y, yα, iy⟩ := ff.2.2 i ik
+      chaseₛ [ff] at i as ⟨y, yα, iy⟩
       have hi : ∃ x, M.mem x A := by
         have up {a} (ad : d = a ∨ M.mem d a) (ya : y = a ∨ M.mem y a) (aα : M.mem a α) :
             ∃ x, M.mem x A := by
@@ -90,9 +90,9 @@ theoremₛ cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
           exact ⟨x, (a_view x).mpr ⟨sub x xS, xS, ⟨y, iy, yx⟩, fun j v jv =>
             (db v ((rr v).mpr ⟨j, jv⟩)).elim (fun e => e.symm ▸ dx) (xo.transitive d dx v)⟩⟩
         rcases ao.compare_eq_l Z.1 dα yα with e | dy | yd
-        · exact up (Or.inl e) (Or.inl rfl) yα
-        · exact up (Or.inr dy) (Or.inl rfl) yα
-        · exact up (Or.inl rfl) (Or.inr yd) dα
+        · balance [up]
+        · balance [up]
+        · balance [up]
       obtain ⟨x, xa, least⟩ := ao.least_eq_l Z.1 (fun x hx => ((a_view x).mp hx).1) hi
       obtain ⟨xα, xpick⟩ := (a_view x).mp xa
       have earlier y (yx : M.mem y x) (hy : Cf_normal_pick_d I S f F i y) : False :=
@@ -112,9 +112,9 @@ theoremₛ cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       ((M.IsLimitOrdinal i ∧ ∀ a, M.mem a x ↔ ∃ j y, M.PairMember I j y F ∧ M.mem a y) ∨
         (¬ M.IsLimitOrdinal i ∧ Cf_normal_pick_d I S f F i x ∧
           ∀ y, M.mem y x → ¬ Cf_normal_pick_d I S f F i y)) := by
-    obtain ⟨F, res, step⟩ := run.2 i (gf.input_mem_of_pairMember ix) x ix
+    obtain ⟨F, res, step⟩ := run.2 i (by chaseₛ) x ix
     obtain ⟨j, jd, c⟩ := (sat F x).mp step
-    exact ⟨F, res, jd.eq Z.1 (res.isDomainOf gf.2.1 (ko.transitive i (gf.input_mem_of_pairMember ix))) ▸ c⟩
+    exact ⟨F, res, jd.eq Z.1 (res.isDomainOf gf.2.1 (ko.transitive i (by chaseₛ))) ▸ c⟩
   have inc_succ {i j x y} (ij : M.mem i j) (ix : M.PairMember I i x g) (jy : M.PairMember I j y g)
       (non : ¬ M.IsLimitOrdinal j) : M.mem x y := by
     obtain ⟨F, res, row⟩ := read j y jy
@@ -129,32 +129,32 @@ theoremₛ cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       (fun bi => KP.mem_irrefl_d kp i ((l.1.mem s.predecessor_mem).transitive b bi i ib))
       (fun e => KP.mem_irrefl_d kp i (Z.1.eq_of_same_members b i e ▸ ib))
   have ord : M.IsOrdinalValuedSequence I g κ :=
-    ⟨⟨ko, gf.1, gf.2.1⟩, fun _ _ _ e => ao.mem (gf.output_mem_of_pairMember e)⟩
+    ⟨⟨ko, gf.1, gf.2.1⟩, fun _ _ _ e => ao.mem (by chaseₛ)⟩
   have inc : M.IsIncreasingOrdinalSequence I g κ := ⟨ord, fun i ik j jk ij x y ix jy => by
     obtain ⟨F, res, row⟩ := read j y jy
     rcases row with ⟨lim, union⟩ | ⟨non, _⟩
     · obtain ⟨k, kk, s⟩ := succ ik
-      obtain ⟨v, _, kv⟩ := gf.2.2 k kk
+      chaseₛ [gf] at k as ⟨v, _, kv⟩
       exact (union x).mpr ⟨k, v, (res.2 k v).mpr ⟨succ_mem_limit kp Z.1 lim s ij, kv⟩,
         inc_succ s.predecessor_mem ix kv (nonlim s)⟩
     · balance [inc_succ]⟩
   letₛ R := ⟪ranₛ(g)⟫ with rr
-  refine ⟨g, ⟨al, inc, ⟨ao, ord, R, rr, ?_⟩, fun _ _ _ e => gf.output_mem_of_pairMember e⟩,
+  refine ⟨g, ⟨al, inc, ⟨ao, ord, R, rr, ?_⟩, fun _ _ _ e => by chaseₛ⟩,
     ⟨ord, ?_⟩, fun i x ix h => ?_⟩
   · intro x
     refine ⟨fun xα => ?_, fun ⟨y, yr, xy⟩ =>
-      ao.transitive y (((rr y).mp yr).elim fun _ e => gf.output_mem_of_pairMember e) x xy⟩
+      ao.transitive y (((rr y).mp yr).elim fun _ e => by chaseₛ) x xy⟩
     obtain ⟨R', rr', uu⟩ := fc.isLimit.2.2
     obtain ⟨y, yR, xy⟩ := (uu x).mp xα
     obtain ⟨i, iy⟩ := (rr' y).mp yR
-    have ik := ff.input_mem_of_pairMember iy
+    chaseₛ as ik : M.mem i κ
     obtain ⟨j, jk, s⟩ := succ ik
-    obtain ⟨v, vα, jv⟩ := gf.2.2 j jk
+    chaseₛ [gf] at j as ⟨v, vα, jv⟩
     obtain ⟨F, _, row⟩ := read j v jv
     obtain ⟨w, jw, wv⟩ := (row.resolve_left (fun h => nonlim s h.1)).2.1.2.1
     have yw := fc.isIncreasing.2 i ik j jk s.predecessor_mem y w iy jw
     exact ⟨v, (rr v).mpr ⟨j, jv⟩, (ao.mem vα).transitive w wv x
-      ((ao.mem (ff.output_mem_of_pairMember jw)).transitive y yw x xy)⟩
+      ((ao.mem (by chaseₛ)).transitive y yw x xy)⟩
   · rintro i ik x ⟨lim, ix⟩
     obtain ⟨F, res, row⟩ := read i x ix
     have fF := res.isSetFunctionFromTo gf (ko.transitive i ik)
@@ -172,7 +172,7 @@ theoremₛ cf_normal_prefix_l {κ α f i β}
     ∃ F R, M.IsRestrictionOf I F f i ∧ M.IsRangeOf I R F ∧ M.IsCofinalOrdinalSequence I F i β := by
   let ko := cf.isIncreasing.1.1.1
   let ff := cf.isSetFunctionFromTo
-  have ik := ff.input_mem_of_pairMember ib
+  chaseₛ as ik : M.mem i κ
   obtain ⟨F, R, res, rr, bu⟩ := normal.2 i ik β ⟨lim, ib⟩
   have eo := cf.isLimitOrdinal.1.mem (ff.output_mem_of_pairMember ib)
   have fr := res.isSetFunctionFromTo ff (ko.transitive i ik)
@@ -180,12 +180,11 @@ theoremₛ cf_normal_prefix_l {κ α f i β}
     balance [cf.isIncreasing.2, ko.transitive] via [(res.2 j v).mp jv]
   have βl : M.IsLimitOrdinal β := by
     obtain ⟨j, ji⟩ := lim.2.1
-    obtain ⟨v, _, jv⟩ := fr.2.2 j ji
+    chaseₛ [fr] at j as ⟨v, _, jv⟩
     exact ⟨eo, ⟨v, below jv⟩, fun x xb => ((bu x).mp xb).imp fun y h =>
       ⟨((rr y).mp h.1).elim fun _ => below, h.2⟩⟩
   have ord : M.IsOrdinalValuedSequence I F i :=
     ⟨⟨lim.1, fr.1, fr.2.1⟩, fun _ _ _ e => eo.mem (below e)⟩
   refine ⟨F, R, res, rr, ⟨βl, ⟨ord, ?_⟩, ⟨eo, ord, R, rr, bu⟩, fun _ _ _ e => below e⟩⟩
-  exact fun j ji k ki jk x y jx ky => cf.isIncreasing.2 j (ko.transitive i ik j ji) k
-    (ko.transitive i ik k ki) jk x y ((res.2 j x).mp jx).2 ((res.2 k y).mp ky).2
+  balance [cf.isIncreasing.2]
 end YesMetaZFC.SetTheory.ZF

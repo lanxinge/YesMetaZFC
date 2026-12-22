@@ -68,24 +68,24 @@ theoremₛ il_history_lift_successor_l
   have ic := (inputQ ξ c).mpr ⟨hs.predecessor_mem,ξc⟩
   obtain ⟨p,zp₀⟩ := fixed.map_l Z (into z ((seq.domain z).mpr ⟨s,root⟩))
   have zp := (inputG z ξ p).mpr ⟨hs.predecessor_mem,zp₀⟩
-  have ep := small.elementary z ξ p c₀ X₀ R₀ c X R zp zc' ic mx₀ mx
-  have rootMap := (fr.pair.row z m₀ f₀ c₀ X₀ R₀ n₀ N₀ W₀ zm' zf' zc' zn' mx₀ mn₀).2.1
-  obtain_dep ⟨κ,_,ki⟩ := ep.1.1.2.2 κ₀ (rootMap.1.input_mem_of_pairMember k₀)
-  obtain_dep ⟨J,_,ji⟩ := ep.1.1.2.2 J₀ (rootMap.1.input_mem_of_pairMember j₀)
+  haveₛ ep := small.elementary via []
+  have rootMap := (fillₛ fr.pair.row .. zm' zf' zc' zn' mx₀ mn₀).2.1
+  chaseₛ [ep.1] at κ₀ as ⟨κ,_,ki⟩
+  chaseₛ [ep.1] at J₀ as ⟨J,_,ji⟩
   obtain_dep ⟨H₀,hH,given⟩ := steps.2 α ξ ha hs
-  have given := given p κ J c X R a B V j zp₀ ki ji ξc mx αa dst ξj
+  haveₛ given := given .. zp₀ ki ji ξc mx αa dst ξj
   obtain_dep ⟨n,N,W,in₀,mn⟩ := fr.large.model_l Z hs.predecessor_mem
   obtain_dep ⟨q,m,f,ζ,P,J',D,d,S,zq,im,if₀,mq,kq,jq',jq,kf,jf,cut,sub,fb,fe,
       kp₁,kp₂,th₁,th₂,u₁,u₂,kD,pD,jD,mN,budget,ideal⟩ :=
     il_history_state_l Z hw small fr.large fr.pair zc' zn' ic in₀ zm' zf' zp mx₀ mn₀ mx mn
       k₀ j₀ ki ji mk mm mp mj kpX kpN thX thN uX uN bd id
   obtain_dep ⟨L,b,C,S₁,l,m',D',d',S',f',ζ',P',J'',hf,archive,ml,cut',sub',bj,ef,square,_⟩ :=
-    il_given_successor_l Z hw mx sub cut mN pD fe fb kf jf kp₁ kp₂ th₁ th₂ u₁ u₂ budget ideal given
+    (fillₛ il_given_successor_l via [budget, ideal, given])
   have su := (given.arrow_l Z).2
   obtain_dep ⟨big',sv⟩ := archive.arrow_l Z
   have inj : M.IsSetInjectionFromTo I f' B C := ⟨bj.1.1.mono_target_l I sub'.subset,bj.1.2⟩
   have onto y : Rd_entry_d y m' S₁ ↔ ∃ x, Rd_entry_d x y f' :=
-    (cut' y).symm.trans ⟨fun yd => (bj.2 y yd).imp fun _ h => h.2,fun ⟨x,xy⟩ => bj.1.1.output_mem_of_pairMember xy⟩
+    (cut' y).symm.trans ⟨fun yd => (bj.2 y yd).imp fun _ h => h.2,fun ⟨x,xy⟩ => by chaseₛ⟩
   have atomic x y a b (xa : Rd_entry_d x a f') (yb : Rd_entry_d y b f') :
       Rd_entry_d x y V ↔ Rd_entry_d a b S₁ :=
     (ef.relation_l I Z hw dst sub'.target xa yb).trans
@@ -103,7 +103,7 @@ theoremₛ il_history_lift_successor_l
     · intro h
       exact ((hs i).mpr ((small.order.forward i ξ h).elim
         (fun e => .inr (e ▸ fun _ => Iff.rfl)) Or.inl))
-    · chaseₛ
+    · balance via []
   have oldG i k g (hk : M.mem k α) : It_map_d (w 3) i k g ↔ It_map_d G₀ i k g := by
     obtain_dep ⟨e,read⟩ := maps
     exact (read i k g).trans ⟨fun h => h.elim (fun a => ((inputG i k g).mp a).2)
@@ -113,7 +113,7 @@ theoremₛ il_history_lift_successor_l
       It_map_d G₀ i k g ∧ It_map_d G₀ k α t ∧ It_map_d (w 3) k α t := by
     obtain_dep ⟨g,ig⟩ := fixed.map_l Z (into i hi)
     exact_pack ⟨ξ,g,j,hs.predecessor_mem,ig,ξj,sj⟩
-  have pre' := il_input_append_align_l Z fixed fr'.small linear ha hs' αa seq' inputT inputQ ext models oldG legs
+  haveₛ pre' := il_input_append_align_l via [fr'.small]
   exact_pack ⟨H',s,w,cs,hs',pre',entries,H₀,a,j,n,N,W,q,ζ,J',f,L,b,C,S₁,l,hH,αa,sj,
     push (old 2) in₀,mn,q',kq,jq,push (old 5) if₀,hf,ib,bj',archive⟩
 

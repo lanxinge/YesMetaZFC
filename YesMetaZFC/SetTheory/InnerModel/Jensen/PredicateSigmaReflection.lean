@@ -26,9 +26,9 @@ theoremₛ Spred_s1_emb_d.exists_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M
   obtain_dep ⟨a,ax⟩ := sx.1.2.1
   obtain_dep ⟨b,by'⟩ := sy.1.2.1
   let u : Env (smdl_structure_l I (R := R) sx.1.2.1) n :=
-    ⟨fun i => ⟨ρ.bound i,map.inject.1.input_mem_of_pairMember (image i)⟩,fun _ => ⟨a,ax⟩⟩
+    ⟨fun i => ⟨ρ.bound i,by chaseₛ⟩,fun _ => ⟨a,ax⟩⟩
   let v : Env (smdl_structure_l I (R := S) sy.1.2.1) n :=
-    ⟨fun i => ⟨η.bound i,map.inject.1.output_mem_of_pairMember (image i)⟩,fun _ => ⟨b,by'⟩⟩
+    ⟨fun i => ⟨η.bound i,by chaseₛ⟩,fun _ => ⟨b,by'⟩⟩
   have law := map.source (.existsE (pr_base_m φ.code.erase)) (pr_base_closed_l _ φ.code.closed)
     (.existsE (.bounded (.pure φ.delta0))) u v image
   rw [pr_exists_base_l I k sx tx u φ,pr_exists_base_l I k sy ty v φ] at law
@@ -43,11 +43,11 @@ theoremₛ Spred_s1_emb_d.exists_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M
 omit tx ty f in
 theoremₛ Ra_delta_map_d.omega_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω)
     (map : Ra_delta_map_d k X Y j) (wx : M.mem ω X) : Rd_entry_d ω ω j := by
-  obtain_dep ⟨v,_,wv⟩ := map.inject.1.2.2 ω wx
+  chaseₛ [map.inject] at ω as ⟨v,_,wv⟩
   have fixed : Omega0_d v ↔ v = ω := omega0_iff_l (ZF.models_kpi_l Z) hw
   have hv : Omega0_d v := by
     transferₛ from ((omega0_iff_l (ZF.models_kpi_l Z) hw).mpr rfl) via map.delta
       using [wv,omega0_delta_l] reading omega0_sat_l
-  exact fixed.mp hv ▸ wv
+  balance [fixed.mp]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 标签 z 的截面以实际 Kuratowski 有序对表示预算图。 -/
-noncomputable def Wd_budget_d (A z a b : M.Domain) : Prop :=
+noncomputable defₛ Wd_budget_d (A z a b : M.Domain) : Prop :=
   ∃ p q, M.mem p A ∧ KPair_d M p z q ∧ KPair_d M q a b
 
 /-- 极限秩窗包含其任意两个坐标的实际有序对。 -/
@@ -18,10 +18,10 @@ theoremₛ wd_pair_mem_l (hZF : M.Models ZF) {μ V p a b}
     (ha : M.mem a V) (hb : M.mem b V) (hp : KPair_d M p a b) : M.mem p V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV ha hb
-  obtainₛ P, hP := ⟪𝒫(Y)⟫
+  letₛ P := ⟪𝒫(Y)⟫
   have haP : M.mem a P := (hP a).mpr hAY
   have hbP : M.mem b P := (hP b).mpr hBY
-  obtainₛ s, hs := ⟪{p}⟫
+  letₛ s := ⟪{p}⟫
   have hsV := v_relation_mem_l I hV hμ (v_power_mem_l I hV hμ hY hP) (F := s)
     (fun x hx => ⟨a, haP, b, hbP, (hs x).mp hx ▸ hp⟩)
   balance [v_transitive_l, ((hs p).mpr rfl)]
@@ -43,19 +43,19 @@ theoremₛ wd_budget_predicate_l (hZF) {δ X f z D}
       · exact ⟨q, hq, (kpair_injective_l M hpq hpr).2.symm ▸ hr⟩
       · exact (no ⟨q, hpq⟩).elim
     · rintro ⟨q, hab, hq⟩
-      obtain_dep ⟨p, hp⟩ := I.total z q
+      obtainₛ p from I.total z q
       have hentry : M.PairMember I a b f := ⟨q, hab, hq⟩
       have ha := ZF.v_ordinal_mem_l I hZF hX (hf.input_mem_of_pairMember hentry)
       have hb := ZF.v_ordinal_mem_l I hZF hX (hf.output_mem_of_pairMember hentry)
-      have hqX := wd_pair_mem_l hZF hX hδ ha hb hab
+      haveₛ hqX := wd_pair_mem_l via []
       exact ⟨p, q, (spec p).mpr ⟨wd_pair_mem_l hZF hX hδ hz hqX hp, Or.inl ⟨q, hq, hp⟩⟩, hp, hab⟩
   · rw [spec]
     exact and_congr_right fun _ => ⟨fun h => h.elim (fun ⟨q, _, hq⟩ => (hp ⟨q, hq⟩).elim) And.left,
       fun h => Or.inr ⟨h, hp⟩⟩
 
-private noncomputable def wd_kpair_m {n} (p a b : Term n) : Formula 1 n :=
+private noncomputable defₛ wd_kpair_m {n} (p a b : Term n) : Formula 1 n :=
   spred_core_l (source_core_l (kpair0_m p a b))
-private theoremₛ wd_kpair_m_freeClosed {n} (p a b : Term n) (hp : p.freeSupport = [])
+private theoremₛ wd_kpair_m_freeClosed {n} (p a b) (hp : p.freeSupport = [])
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (wd_kpair_m p a b).FreeClosed := by
   balance [spred_core_closed_l, source_core_closed_l, kpair0_m_freeClosed]
 
@@ -108,8 +108,8 @@ private theoremₛ wd_budget_unique_l (hZF) {ω X A N B i z}
     ∀ a b c, Wd_budget_d B z a b → Wd_budget_d B z a c → b = c := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, R, d, S, hx, hy, hi⟩ := h
-  let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, hi.1.1.input_mem_of_pairMember hz⟩
-  let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, hi.1.1.output_mem_of_pairMember hz⟩
+  let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, by chaseₛ⟩
+  let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let φ : Formula 1 1 := .forallE (.forallE (.forallE (.imp
     (.conj (wd_budget_m (.bound 3) (.bound 2) (.bound 1)) (wd_budget_m (.bound 3) (.bound 2) .newest))
     (spred_core_l (source_core_l (Formula.extensionalEq (.bound 1) .newest))))))
@@ -149,14 +149,12 @@ theoremₛ wd_budget_map_l (hZF) {ω X A N B i z a a' b b'}
     Wd_budget_d A z a b ↔ Wd_budget_d B z a' b' := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, R, d, S, hx, hy, hi⟩ := h
-  let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, hi.1.1.input_mem_of_pairMember hz⟩
-  let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, hi.1.1.output_mem_of_pairMember hz⟩
+  let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, by chaseₛ⟩
+  let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let ρ : Env (smdl_structure_l I (R := R) hx.1.2.1) 3 :=
-    ⟨Fin.cases ⟨b, hi.1.1.input_mem_of_pairMember hb⟩
-      (Fin.cases ⟨a, hi.1.1.input_mem_of_pairMember ha⟩ (fun _ => x)), fun _ => x⟩
+    envₛ[⟨b, hi.1.1.input_mem_of_pairMember hb⟩, ⟨a, hi.1.1.input_mem_of_pairMember ha⟩, x]
   let η : Env (smdl_structure_l I (R := S) hy.1.2.1) 3 :=
-    ⟨Fin.cases ⟨b', hi.1.1.output_mem_of_pairMember hb⟩
-      (Fin.cases ⟨a', hi.1.1.output_mem_of_pairMember ha⟩ (fun _ => y)), fun _ => y⟩
+    envₛ[⟨b', hi.1.1.output_mem_of_pairMember hb⟩, ⟨a', hi.1.1.output_mem_of_pairMember ha⟩, y]
   transferₛ via [(wd_budget_sat_l hZF hX hx ρ (.bound 2) (.bound 1) .newest), hi,
     (wd_budget_sat_l hZF hN hy η (.bound 2) (.bound 1) .newest)] using [hx.1, hy.1]
 
@@ -175,12 +173,12 @@ theoremₛ wd_budget_agree_l (hZF) {ω κ L X R A V N S B i k z a b}
     (hz : M.mem z V) (ha : M.mem a L) (hb : M.mem b L) :
     Wd_budget_d A z a b ↔ Wd_budget_d B z a b := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨q, hq⟩ := I.total a b
-  obtain_dep ⟨p, hp⟩ := I.total z q
+  obtainₛ q from I.total a b
+  obtainₛ p from I.total z q
   have hqV := wd_pair_mem_l hZF hV hL (ZF.v_ordinal_mem_l I hZF hV ha) (ZF.v_ordinal_mem_l I hZF hV hb) hq
   have hpV := wd_pair_mem_l hZF hV hL hz hqV hp
   have read := wd_budget_code_l hZF.1 hp hq
-  exact (read A).trans ((h.agreement p hpV).trans (read B).symm)
+  balance [read, h.agreement]
 
 /-- 额外谓词的非预算标签在同一强性见证的全部秩窗口中可按背景集合直接读取。 -/
 theoremₛ wd_budget_other_l (hZF) {δ ω κ L X R A V N S B i k z D p}
@@ -191,7 +189,7 @@ theoremₛ wd_budget_other_l (hZF) {δ ω κ L X R A V N S B i k z D p}
     (hp : M.mem p V) (htag : ¬ ∃ q, KPair_d M p z q) : M.mem p B ↔ M.mem p D := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hpX := ZF.v_mono_l I hZF hV hX ((v_ordinal_l I hX).transitive L hLδ) p hp
-  exact (h.agreement p hp).symm.trans ((other p htag).trans ⟨And.right, fun hD => ⟨hpX, hD⟩⟩)
+  balance [h.agreement]
 /-- 任一不同标签的二元关系在其三个坐标都进入窗口时保持原值。 -/
 theoremₛ wd_budget_other_entry_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i k z t D a b}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hLδ : M.mem L δ)
@@ -201,12 +199,12 @@ theoremₛ wd_budget_other_entry_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B
     (hne : t ≠ z) (ht : M.mem t V) (ha : M.mem a V) (hb : M.mem b V) :
     Wd_budget_d B t a b ↔ Wd_budget_d D t a b := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨q, hq⟩ := I.total a b
-  obtain_dep ⟨p, hp⟩ := I.total t q
+  obtainₛ q from I.total a b
+  obtainₛ p from I.total t q
   have hpV := wd_pair_mem_l hZF hV hL ht (wd_pair_mem_l hZF hV hL ha hb hq) hp
   have label : ¬ ∃ q, KPair_d M p z q := fun ⟨_, hz⟩ => hne (kpair_injective_l M hp hz).1
   have read := wd_budget_code_l hZF.1 hp hq
-  exact (read B).trans ((wd_budget_other_l hZF hX hLδ hV h other hpV label).trans (read D).symm)
+  exact (read B).trans ((fillₛ wd_budget_other_l via []).trans (read D).symm)
 /-- 实际预算图给出同一个闭包临界点。超过该点预算的强度窗口在目标读回该值，
 并保留同一初等嵌入、谓词、秩覆盖与可数闭性。额外谓词 D 的其他标签随同传输。 -/
 theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
@@ -235,7 +233,7 @@ theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
   obtain_dep ⟨A, hA, graph, other⟩ := wd_budget_predicate_l hZF hX hδ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I hZF hX hzδ) (D := D) hf
   obtain_dep ⟨κ, hκ, family⟩ := strength A hA
-  obtain_dep ⟨β, hβ, hκβ⟩ := hf.2.2 κ hκ
+  chaseₛ [hf] at κ as ⟨β, hβ, hκβ⟩
   have unique {L R V N S B i k} (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i k) :
       ∀ a b c, Wd_budget_d B z a b → Wd_budget_d B z a c → b = c := by
     have hωκ := ed_critical_omega_l I hZF hω h.embedding (v_transitive_l I hX) h.transitive h.critical
@@ -253,15 +251,15 @@ theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
   · exact hκβ
   · -- 在覆盖原值的窗口中，原值与其像同时是同一固定输入的目标值。
     intro a b ha hab
-    have hbδ := hf.output_mem_of_pairMember hab
+    chaseₛ as hbδ : M.mem b δ
     obtain_dep ⟨L, R, V, N, S, B, i, k, _, hκL, hbL, rL, _, hV, h⟩ := family b hbδ
     have haL := rL.isLimitOrdinal.1.transitive κ hκL a ha
-    have value := read hκL rL hV h haL hbL hab
+    haveₛ value := read via []
     have ht := v_transitive_l I hX
     have hωκ := ed_critical_omega_l I hZF hω h.embedding ht h.transitive h.critical
     have jz := h.critical.fixed z (h.critical.ordinal.transitive ω hωκ z hzω)
     obtain_dep ⟨_, _, _, _, _, _, hi⟩ := h.embedding
-    obtain_dep ⟨b', _, jb⟩ := hi.1.1.2.2 b (ZF.v_ordinal_mem_l I hZF hX hbδ)
+    chaseₛ [hi.1, (ZF.v_ordinal_mem_l I hZF hX hbδ)] at b as ⟨b', _, jb⟩
     have hb' := (wd_budget_map_l hZF hω ht h.transitive h.embedding jz (h.critical.fixed a ha) jb).mp
       ((graph a b).mpr hab)
     have eq := unique h a b b' value hb'

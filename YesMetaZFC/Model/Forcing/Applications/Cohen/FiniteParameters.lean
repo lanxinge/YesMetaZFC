@@ -46,9 +46,9 @@ theoremₛ cr_unique_row_l (O : Cond_order_d M B R B)
   obtain_dep ⟨r, hr, rp, rq⟩ := cs_common_l ZZ hω hB hR hp hq (move p q pq) fresh
   have nz {p} (hp : M.mem p B) : p ≠ B :=
     fun eq => KP.mem_irrefl_d (ZF.modelsKP ZZ) B (eq ▸ hp)
-  obtain_dep ⟨V, hV, vr⟩ := internal_generic_l O enum onto hr (nz hr)
+  obtain_dep ⟨V, hV, vr⟩ := fillₛ internal_generic_l via [nz hr]
   have vo := hV.upward r o vr hoB ((hR r o).mpr ⟨hr, hoB, fun x hx => (ho x hx).elim⟩)
-  obtain_dep ⟨t, ht⟩ := cr_name_exists_l (ω := ω) (l := l) ZZ hoB j
+  obtainₛ t from cr_name_exists_l (ω := ω) (l := l) ZZ hoB j
   have name k : Name_d M B (ρ.bound k) := by
     rcases params k with ⟨a, ha⟩ | ⟨a, _, ha⟩
     · balance [check_name_l, (check_range_l M ZZ)]
@@ -59,7 +59,7 @@ theoremₛ cr_unique_row_l (O : Cond_order_d M B R B)
     · have ai : a ≠ i := fun e => ni (e ▸ ha)
       have aj : a ≠ j := fun e => nj (List.mem_cons_of_mem i (e ▸ ha))
       exact cr_name_swap_l ZZ hF move oo (Or.inr (Or.inr ⟨ai, aj, rfl⟩)) ha' ha'
-  have aA := cr_family_swap_l ZZ hF move oo hi hj nA hA
+  haveₛ aA := cr_family_swap_l via [ZZ]
   have st := cr_name_swap_l ZZ hF move oo (Or.inl ⟨rfl, rfl⟩) hs ht
   let ψ := od_unique_s φ
   have hmap : ∀ k, Nmap_d M F (((ρ.push A).push s).bound k) (((ρ.push A).push t).bound k) := by
@@ -67,10 +67,10 @@ theoremₛ cr_unique_row_l (O : Cond_order_d M B R B)
   have hnames : ∀ k, Name_d M B (((ρ.push A).push s).bound k) := by balance [fin_cases, hs.1]
   have hq' := (aut_forces_closed_l ZZ hF ψ.code.erase ψ.code.closed _ _ hnames hmap pq).mp h
   let E := extension_l M ZZ B R B V
-  obtain_dep ⟨u, hu⟩ := name_value_l (R := R) (z := B) (U := V) nA
-  obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := B) (U := V) hs.1
-  obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := B) (U := V) ht.1
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun k => name_value_l (R := R) (z := B) (U := V) (name k))
+  obtainₛ u from name_value_l (R := R) (z := B) (U := V) nA
+  obtainₛ x from name_value_l (R := R) (z := B) (U := V) hs.1
+  obtainₛ y from name_value_l (R := R) (z := B) (U := V) ht.1
+  obtainₛ v from Classical.axiomOfChoice (fun k => name_value_l (R := R) (z := B) (U := V) (name k))
   let η : Env E n := ⟨v, fun _ => x⟩
   have sat_x : ψ.denote η u x :=
     (BinarySchema.denote_iff ψ η u x).mpr ((forcing_closed_truth_l ZZ O hV ψ.code.erase ψ.code.closed ((ρ.push A).push s)
@@ -117,12 +117,12 @@ private theoremₛ cr_conj_sat_l .. (ρ : Env M d) (L) :
       change (Formula.satisfies ρ (.conj f (Formula.conjunction (g :: L)))) ↔ _
       simp only [Formula.satisfies_conj_iff, ih, List.forall_mem_cons]
 
-private noncomputable def cr_seq_m {d k} (v : Fin k → Term d) (A s : Term d) : Formula 1 d :=
+private noncomputable defₛ cr_seq_m {d k} (v : Fin k → Term d) (A s : Term d) : Formula 1 d :=
   .conj (.existsE (.conj (num_m k .newest) (fn0_m .newest A.weaken s.weaken)))
     (Formula.conjunction (List.ofFn fun i : Fin k =>
       .existsE (.conj (num_m i.val .newest) (entry_m .newest (v i).weaken s.weaken))))
 
-private theoremₛ cr_seq_closed_l {d k} (v : Fin k → Term d) (A s : Term d)
+private theoremₛ cr_seq_closed_l .. (v A s)
     (hv : ∀ i, (v i).freeSupport = []) (hA : A.freeSupport = []) (hs : s.freeSupport = []) :
     (cr_seq_m v A s).FreeClosed := by
   refine ⟨⟨num_closed_l _ _ rfl, fn0_m_freeClosed _ _ _ rfl (by simpa using hA) (by simpa using hs)⟩, ?_⟩
@@ -180,13 +180,13 @@ theoremₛ cr_op_read_l (Z) {ω A f}
   let I := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨a, s, p, aω, fs, ps, ob⟩ := (op_statement_l Z hω).mp hf
   obtain_dep ⟨k, ka⟩ := standard a aω
-  obtain_dep ⟨q, hq⟩ := (ob_code_l I Z).mp ob
+  obtainₛ q from (ob_code_l I Z).mp ob
   have oq : M.IsOrdinal q := hq.elim fun _ h => od_eval_ordinal_l I Z h.1
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin k => show ∃ x, M.mem x A ∧ ∃ b,
+  obtainₛ v from Classical.axiomOfChoice (fun i : Fin k => show ∃ x, M.mem x A ∧ ∃ b,
       Num_d i.val b ∧ Entry_d M b x s from by
     obtain_dep ⟨b, nb⟩ := num_exists_l (ZF.modelsKP Z) i.val
-    obtain_dep ⟨x, xA, bx⟩ := fs.2.2 b (num_lt_l Z.1 nb ka i.isLt)
-    exact ⟨x, xA, b, nb, bx⟩)
+    chaseₛ [fs, (num_lt_l Z.1 nb ka i.isLt)] at b as ⟨x, xA, bx⟩
+    balance via [])
   refine_pack ⟨k, v, q, oq, fun i => (hv i).1, fun ξ x fx y => (cr_read_sat_l Z v q ξ A y).trans ⟨?_, ?_⟩⟩
   · rintro ⟨g, t, d, ⟨⟨a', ka', ft⟩, rows⟩, pd, og, gy⟩
     have eq := num_unique_l Z.1 ka' ka

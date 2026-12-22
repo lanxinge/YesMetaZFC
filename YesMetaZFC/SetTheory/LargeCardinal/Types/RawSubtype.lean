@@ -78,19 +78,19 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
   have inside (x y : N₀.Domain) (hx : N₀.mem x β) (hxy : Rd_entry_d x y jN) : N₀.mem y Y₁ := by
     obtain_dep ⟨b,_,hxb⟩ := agreement.injection.1.2.2 x.val
       ((carrier x.val).mpr ⟨x.property,finite.transitive β hβU x hx⟩)
-    obtain_dep ⟨E,_,hbE⟩ := embed.1.1.2.2 b (agreement.injection.1.output_mem_of_pairMember hxb)
-    exact ((carrier₁ y.val).mp (ft.1.input_mem_of_pairMember ((commute x y b E hx hxy hxb).mpr hbE))).2
-  have hU₁ := inside U (ρ.bound 5) hU iU
-  have hu₁ := inside u (ρ.bound 9) hu iu
+    chaseₛ [embed.1, (agreement.injection.1.output_mem_of_pairMember hxb)] at b as ⟨E,_,hbE⟩
+    exact ((carrier₁ y.val).mp (by chaseₛ)).2
+  haveₛ hU₁ := inside .. hU iU
+  haveₛ hu₁ := inside .. hu iu
   have hj := ultra.elementary_l ground mx.1 my.1
   have nt := ultra.transitive_l ground my.1
-  obtain_dep ⟨A',_,iA⟩ := hj.1.1.2.2 A₀ (source.transitive β hβX A₀ hA)
-  have ha₁ := inside A₀ A' hA iA
+  chaseₛ [hj.1, (source.transitive β hβX A₀ hA)] at A₀ as ⟨A',_,iA⟩
+  haveₛ ha₁ := inside .. hA iA
   have natural := hj.natural_l ground source.omega source.transitive nt mx my source.omega_mem
   let a : Env N₀ 3 := ⟨fun i => [ρ.bound 1,U,A₀].get i,fun _ => w⟩
   let b : Env N₀ 3 := ⟨fun i => [ρ.bound 1,ρ.bound 5,A'].get i,fun _ => w⟩
   have moved := smap_delta_l (kp_pair_l hN) ground source.omega source.transitive nt mx my hj
-    (tn_names0_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) (tn_names0_delta_l ..) a b
+    (tn_names0_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) (tn_names0_delta_l ..) a b
     (Fin.cases (natural _ hn) (Fin.cases iU (Fin.cases iA (fun i => Fin.elim0 i))))
   have names' : Tn_names_d (ρ.bound 1) (ρ.bound 5) A' := by
     balance [Iff.mp, tn_names0_sat_l,
@@ -121,16 +121,16 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots ha₁ names' (values.symm ▸ subtype)
   obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i : Fin 17 => ft.1.2.2 (ρ.bound i).val
     ((carrier₁ _).mpr ⟨(ρ.bound i).property,members i⟩))
-  let H : C₀.Domain := ⟨Hβ,embed.1.1.output_mem_of_pairMember hbH⟩
+  let H : C₀.Domain := ⟨Hβ,by chaseₛ⟩
   have vh i : C₀.mem ⟨v i,(hv i).1⟩ H :=
-    (full (v i)).mpr ⟨_,ft.1.input_mem_of_pairMember (hv i).2,(hv i).2⟩
+    (full (v i)).mpr ⟨_,by chaseₛ,(hv i).2⟩
   let nv : Nonempty {x : C₀.Domain // C₀.mem x H} := ⟨⟨⟨v 0,(hv 0).1⟩,vh 0⟩⟩
   let ε : Env (rt_model_l H nv) 17 := ⟨fun i => ⟨⟨v i,(hv i).1⟩,vh i⟩,fun _ => ⟨⟨v 0,(hv 0).1⟩,vh 0⟩⟩
   have ht : C₀.TransitiveSet H := by
     intro x hx y hy
     obtain_dep ⟨a,_,hax⟩ := (full x.val).mp hx
     obtain_dep ⟨b,_,hby⟩ := (pred a x.val hax y.val).mp hy
-    exact (full y.val).mpr ⟨b,ft.1.input_mem_of_pairMember hby,hby⟩
+    exact (full y.val).mpr ⟨b,by chaseₛ,hby⟩
   have transferred := (rr_native_slice_l I nx next.2.1 Y₁ H nu nv carrier₁ ft full pred
     tg_subtype0_m tg_subtype0_closed_l θ ε (fun i => (hv i).2)).mp reflected
   have actual := ts_subtype_source_l hc ht nv ε (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)

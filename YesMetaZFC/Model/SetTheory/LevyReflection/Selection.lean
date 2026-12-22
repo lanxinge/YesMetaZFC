@@ -58,7 +58,7 @@ private theoremₛ Lr_map_d.selection_l (m : Lr_map_d k ω N j Φ) (read : sel �
   let d : N₀.Domain := ⟨D,dn⟩
   let ρ : Env N₀ 3 := ⟨fun i => [a,r,d].get i,fun _ => a⟩
   let η : Env M 3 := ⟨fun i => [A',R',D'].get i,fun _ => A'⟩
-  have law := m.sat_l Z hw read ρ η (Fin.cases aa (Fin.cases rr (Fin.cases dd (fun i => i.elim0))))
+  have law := m.sat_l Z hw read ρ η (by rowₛ)
   have low : Lr_possible_d a r d :=
     (lr_possible_sat_l l ρ .newest (.bound 1) (.bound 2)).mp (law.mpr
       ((lr_possible_sat_l k η .newest (.bound 1) (.bound 2)).mpr (lr_possible_l Z A' R' D')))

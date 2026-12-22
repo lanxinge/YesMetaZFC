@@ -40,9 +40,9 @@ theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   obtain ⟨φ,hφ,cφ,uniform⟩ := ra_mc_formula_l Z hw
   have test := uniform ob ly sy cy
   let arg : Fin 3 → Term 4 := fun i => .bound (([0,2,1] : List (Fin 4)).get i)
-  let tag : Formula 1 4 := rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest
+  let tag : Formula 1 4 := set! (z y x p) ⟪⌜rd_triple0_m⌝ₚ(p, x, y, z)⟫
   have dt : tag.IsDelta0 := rd_triple0_delta_l ..
-  have ct : tag.FreeClosed := by simp -implicitDefEqProofs [tag]
+  have ct : tag.FreeClosed := by closedₛ [tag]
   obtain ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dt) (pr_base_closed_l _ ct) (hφ.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
   obtain_dep ⟨p,py⟩ := sy.1.2.1
@@ -51,7 +51,7 @@ theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (p := .existsE (.existsE (.existsE ψ))) (.existsE (.existsE (.existsE hψ))) cψ η (fun j => j.elim0)
   obtainₛ P,cut := ⟪w ∈ Y | Ssk_wit_d(ω,e,Y,p,u,i,s,w)⟫ using I
   have defP : Ra_s1_subset_d I ω e Y Y P := ⟨u,n,F,r,m,s,p,i,ha,mw,fn,py,iw,cut⟩
-  have sy' := ja_rel_mem_l Z oa lx yy bx sy
+  haveₛ sy' := ja_rel_mem_l via []
   have px := (defP.def_l I).mem_l Z hw oa lx yy sy' yy (fun _ h => h) sy.1
   have row (w b q z : N₀.Domain) :
       Formula.satisfies ((((η.push w).push b).push q).push z) ψ ↔
@@ -70,7 +70,7 @@ theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     obtain ⟨b',q',z',ok⟩ := eval
     have ⟨tag',hit⟩ := (row _ b' q' z').mp ok
     obtain ⟨eb,eq,ez⟩ := tag'.unique_l code
-    exact eb ▸ eq ▸ ez ▸ hit
+    balance [eb]
   · intro hit
     obtain_dep ⟨w,code⟩ := pc_triple_exists_l k b q z
     have wy := cy.1 .triple b q z by' qy zy w (rd_triple_value_l Z.1 code)
@@ -116,22 +116,20 @@ theoremₛ ja_inner_second_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (ay : M.mem a Y) (py : M.mem p Y) (nx : M.mem N X) (ny : M.MemberSubset N Y)
     (read : ∀ z, M.mem z t ↔ M.mem z N ∧ Rth_cut_row_d k ω e Y δ a p z) : M.mem t X := by
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨P,px,table⟩ := ja_inner_master_l Z hw ob ly sy oa lx yy bx
+  obtain_dep ⟨P,px,table⟩ := fillₛ ja_inner_master_l via []
   obtain_dep ⟨τ,τx,height⟩ := ja_ordinal_part_l Z oa lx yy
   have ot := (Ra_height_d.nonempty_limit_l Z ob ly (show Ra_height_d τ Y from height) ay).1
   have dx : M.mem δ X := by
     rcases KP.ordinal_trichotomy_l k od ot with eq | lt | gt
     · exact eq.symm ▸ τx
-    · exact tx τ τx δ lt
+    · balance [tx]
     · exact (KP.mem_irrefl_d k τ ((height τ).mpr ⟨dy _ gt,ot⟩)).elim
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ rth_inner_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (z Y P δ a p) ⟪⌜rth_inner_row_m⌝ₚ(Y, P, δ, a, p, z)⟫
     delta0 := deltaₛ rth_inner_row_delta_l .. }
   let η : Env M 5 := ⟨fun i => [Y,P,δ,a,p].get i,fun _ => X⟩
   have sat z : φ.denote η z ↔ Rth_inner_row_d Y P δ a p z := readₛ rth_inner_row_sat_l Z.1 ..
-  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx nx φ η
-    (Fin.cases yy (Fin.cases px (Fin.cases dx (Fin.cases (tx _ yy _ ay) (Fin.cases (tx _ yy _ py)
-      (fun i => i.elim0))))))
+  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx nx φ η (by rowₛ [yy, px, dx, tx _ yy _ ay, tx _ yy _ py])
   have eq : t = W := Z.1.eq_of_same_members t W fun z => (read z).trans
     ((and_congr_right fun zn =>
       (rth_inner_row_l Z hw ob ly dy ay (ny _ zn) table).trans (sat z).symm).trans (sep z).symm)

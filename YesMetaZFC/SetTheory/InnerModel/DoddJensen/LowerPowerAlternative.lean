@@ -42,7 +42,7 @@ theoremₛ dj_lower_power_alternative_l {d} (wd : M.mem ω d.val) (card : D.IsCa
     obtain_dep ⟨_, _, _, it⟩ := dj_core_iterable_l C hw mouse.2.1
     obtainₛ o, wo := ⟪ωₛ[D]⟫ via W
     have im := dj_core_inner_l Z ω
-    have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+    haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
     have od : D.mem o d := Eq.mpr (congrArg (fun i => M.mem i d.val) eq) wd
     have inf : D.IsInfiniteCardinal J o d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive o od)⟩
     obtain_dep ⟨t, nt⟩ := ZF.exists_hartogsNumber W J d

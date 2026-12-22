@@ -28,14 +28,14 @@ theoremₛ Ra_delta_map_d.line_l (vw : Rd_entry_d V U σ) (ff : Fn0_d ω V f) :
   refine ⟨g,fg,gg,fun i x y ix iy => ?_⟩
   obtain ⟨iw,xv⟩ := ff.bound_l ix
   obtain_dep ⟨v,_,xv'⟩ := map.inject.1.2.2 x (tn _ vn _ xv)
-  have ii := map.natural_l Z hw tn iw (tn _ wn _ iw)
+  haveₛ ii := map.natural_l via [tn _ wn _ iw]
   have iv : Rd_entry_d i v g := by
     transferₛ from ix via map.delta using [ii,xv',fg,rd_entry0_delta_l] reading rd_entry0_sat_l
-  exact (fn0_function_l k gg).1.2 _ _ _ iv iy ▸ xv'
+  chaseₛ
 
-theoremₛ Ra_delta_map_d.fixed_line_l (vv : Rd_entry_d V V σ) (ff : Fn0_d ω V f)
+theoremₛ Ra_delta_map_d.fixed_line_l (vv : Rd_entry_d V V σ) (ff)
     (fixed : ∀ x, M.mem x V → Rd_entry_d x x σ) : Rd_entry_d f f σ := by
-  obtain_dep ⟨g,fg,gg,row⟩ := map.line_l Z hw tn wn closed vv ff
+  obtain_dep ⟨g,fg,gg,row⟩ := fillₛ map.line_l via []
   have eq : f = g := by
     refine ff.ext_l Z.1 gg fun i iw => ?_
     chaseₛ [ff.2, gg.2, map.inject.1.1]

@@ -23,14 +23,14 @@ noncomputable def denote {ℳ : Structure.{u}} {parameterCount : Nat}
   ClosedFormula.denote (M := ℳ) schema.code (env.push value).bound
 
 /-- 把闭模式嵌入开放语言时得到同一满足关系。 -/
-theorem denote_iff {M : Structure.{u}} {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
+theoremₛ denote_iff {M : Structure.{u}} {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
     φ.denote ρ x ↔ Formula.satisfies (ρ.push x) φ.code.erase :=
   ClosedFormula.denote_iff φ.code _
 
 /-- 将闭合的具名正文用作模式时，按原正文的满足关系读取。 -/
-@[simp] theorem read_open {M : Structure.{u}} {n} (p : Formula 1 (n + 1))
-    (h : p.FreeClosed) (ρ : Env M n) (x : M.Domain) :
-    (UnarySchema.mk (ClosedFormula.of_open p h)).denote ρ x ↔ Formula.satisfies (ρ.push x) p :=
+@[simp] theoremₛ read_open .. (p : Formula 1 (n + 1))
+    (h : p.FreeClosed) (ρ x) :
+    (UnarySchema.mk (closedₛ[h] p)).denote ρ x ↔ Formula.satisfies (ρ.push x) p :=
   ClosedFormula.denote_of_open p h (ρ.push x)
 
 end UnarySchema
@@ -45,14 +45,14 @@ noncomputable def denote {ℳ : Structure.{u}} {parameterCount : Nat}
   ClosedFormula.denote (M := ℳ) schema.code ((env.push input).push output).bound
 
 /-- 把闭模式嵌入开放语言时得到同一满足关系。 -/
-theorem denote_iff {M : Structure.{u}} {n} (φ : BinarySchema n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ denote_iff {M : Structure.{u}} {n} (φ : BinarySchema n) (ρ : Env M n) (x y : M.Domain) :
     φ.denote ρ x y ↔ Formula.satisfies ((ρ.push x).push y) φ.code.erase :=
   ClosedFormula.denote_iff φ.code _
 
 /-- 将闭合的具名正文用作模式时，按原正文的满足关系读取。 -/
-@[simp] theorem read_open {M : Structure.{u}} {n} (p : Formula 1 (n + 2))
-    (h : p.FreeClosed) (ρ : Env M n) (x y : M.Domain) :
-    (BinarySchema.mk (ClosedFormula.of_open p h)).denote ρ x y ↔ Formula.satisfies ((ρ.push x).push y) p := by
+@[simp] theoremₛ read_open .. (p : Formula 1 (n + 2))
+    (h : p.FreeClosed) (ρ x y) :
+    (BinarySchema.mk (closedₛ[h] p)).denote ρ x y ↔ Formula.satisfies ((ρ.push x).push y) p := by
   balance [ClosedFormula.denote_of_open]
 
 end BinarySchema

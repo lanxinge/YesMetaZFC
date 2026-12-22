@@ -27,8 +27,8 @@ private theoremₛ lift_closed
     {T : SetTheory} {free : SetContext}
     {formula : SetSentence}
     (hFormula :
-      Derives T ([] : Context signature []) formula) :
-    Derives T ([] : Context signature free)
+      ⊢ₘ[T] formula) :
+    ⊢ₘ[T]
       (Formula.renameFree
         (VariableRenaming.empty : VariableRenaming [] free)
         formula) := by balance [FirstOrder.Derives.free_renaming]
@@ -60,23 +60,23 @@ private theoremₛ neg_numeral_equality_rename_empty
   simp only [Formula.renameFree, Formula.rename, Renaming.free,
     Formula.renameMapped, finite_numeral_term_renameMapped]
 
-private noncomputable def pair_right_context {free : SetContext}
-    (tag : Nat) : SetTerm [SetSort.set] free :=
+private noncomputable defₛ pair_right_context {free}
+    (tag) : SetTerm [SetSort.set] free :=
   godel_pairing_term
     (Term.weakenBound SetSort.set (numₘ(tag) : SetTerm [] free))
-    (.bvar .here)
+    bₘ[.here]
 
-private noncomputable def pair_left_context {free : SetContext}
+private noncomputable defₛ pair_left_context {free}
     (right : SetTerm [] free) : SetTerm [SetSort.set] free :=
   godel_pairing_term
-    (.bvar .here)
+    bₘ[.here]
     (Term.weakenBound SetSort.set right)
 
-private noncomputable def pair_right_context_of_left {free : SetContext}
+private noncomputable defₛ pair_right_context_of_left {free}
     (left : SetTerm [] free) : SetTerm [SetSort.set] free :=
   godel_pairing_term
     (Term.weakenBound SetSort.set left)
-    (.bvar .here)
+    bₘ[.here]
 
 /-- 固定左坐标时，等式可穿过 Gödel 配对项。 -/
 theoremₛ tagged_code_congr
@@ -166,11 +166,11 @@ theoremₛ falsum_of_tagged_code
       Γ ⊢ₘ[T]
         payload ≐ₘ numₘ(value))
     (hInvalid : raw ≠ godel_pair_value tag value) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+    Γ ⊢ₘ[T] ⊥ₘ := by
   have hCodeGround :=
     tagged_code_congr tag payload value hPayloadEquality
   have hGround :
-      Derives T ([] : Context signature []) (
+      ⊢ₘ[T] (
         godel_pairₘ(numₘ(tag), numₘ(value)) ≐ₘ
           numₘ(godel_pair_value tag value)) :=
     C.pair_value tag value
@@ -260,7 +260,7 @@ theoremₛ pair_right_unique
       rw [← hCode, godel_unpair_value_spec]
     simpa [conclusion, hCoordinates.2] using hPayloadEquality
   · have hFalse :
-        Δ ⊢ₘ[T] Formula.falsum :=
+        Δ ⊢ₘ[T] ⊥ₘ :=
       falsum_of_tagged_code
         C
         tag value raw
@@ -268,7 +268,7 @@ theoremₛ pair_right_unique
         (FirstOrder.Derives.eq_refl
           (T := T) (Γ := Δ) (numₘ(raw)))
         hPairAt hPayloadEquality hCode
-    exact FirstOrder.Derives.falsum_elim hFalse
+    balance [FirstOrder.Derives.falsum_elim]
 
 /-- 地面配对等式唯一锁定左坐标。 -/
 theoremₛ pair_left_unique

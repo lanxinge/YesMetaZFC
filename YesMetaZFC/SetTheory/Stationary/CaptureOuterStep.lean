@@ -29,7 +29,7 @@ end
 @[simp] theoremₛ co_data_closed_l {n} (ω δ : Term n) (v : Fin 5 → Term n)
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (co_data_m (𝒞 := 𝒞) ω δ v).FreeClosed := by
-  simp -implicitDefEqProofs [co_data_m,Definitional.Formula.FreeClosed,hw,hd,hv]
+  closedₛ [co_data_m, hw, hd, hv]
 
 section
 variable (hKP : M.Models KP)
@@ -50,7 +50,7 @@ theoremₛ co_package_exists_l (hZFC : M.Models ZFC) {ω δ} (hω : M.IsOmega ω
   have data := woodin
   obtain_dep ⟨_,V,_,_,regular,_,rank,_⟩ := data
   obtainₛ U, power := ⟪𝒫(V)⟫
-  obtain_dep ⟨A,B,F,fn,ready,select⟩ := cp_selector_exists_l hZFC hω woodin rank
+  obtain_dep ⟨A,B,F,fn,ready,select⟩ := fillₛ cp_selector_exists_l via []
   let v : Fin 5 → M.Domain := fun i => [V,U,A,B,F].get i
   obtain_dep ⟨r,finite,read⟩ := ZF.finite_params_l J Z hω v
   exact_pack ⟨r,ZF.finite_countable_l J Z hω finite,v,fun i => (read (v i)).mpr ⟨i,rfl⟩,
@@ -75,12 +75,12 @@ theoremₛ co_table_exists_l (hZFC) {ω L η} (hω)
       rd_entry0_sat_l Z.1,co_package_sat_l J (ZF.modelsKP Z)]; rfl
   obtain_dep ⟨B,T,table,choice⟩ := ZFC.collect_choice_l J hZFC ψ ρ ω (by
     intro i hi
-    obtain_dep ⟨δ,_,edge⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨δ,_,edge⟩
     obtain_dep ⟨r,package⟩ := co_package_exists_l hZFC hω (woodin i δ edge)
-    exact ⟨r,(read i r).mpr ⟨δ,edge,package⟩⟩)
+    balance via [])
   refine ⟨B,T,table,fun i δ r eδ er => ?_⟩
   obtain_dep ⟨δ',eδ',package⟩ := (read i r).mp (choice i r er)
-  exact fn.1.2 i δ' δ eδ' eδ ▸ package
+  balance [fn.1.2]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CaptureTowers
@@ -105,7 +105,7 @@ set_predicate Co_state_d / co_state_m (ω η T H v:3) in M using I :=
 @[simp] theoremₛ co_state_closed_l {n} (ω η T H : Term n) (v : Fin 3 → Term n)
     (hw : ω.freeSupport = []) (he : η.freeSupport = []) (ht : T.freeSupport = []) (hh : H.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (co_state_m (𝒞 := 𝒞) ω η T H v).FreeClosed := by
-  simp -implicitDefEqProofs [co_state_m,Definitional.Formula.FreeClosed,hw,he,ht,hh,hv]
+  closedₛ [co_state_m, hw, he, ht, hh, hv]
 
 set_predicate Co_link_d / co_link_m (ω η v:3 w:3) in M using I :=
   ⟪Formula.satisfies_isSuccessor_iff(w[0] , v[0]) ∧ Formula.satisfies_subset_iff(v[1] , w[1]) ∧
@@ -118,7 +118,7 @@ set_predicate Co_link_d / co_link_m (ω η v:3 w:3) in M using I :=
 @[simp] theoremₛ co_link_closed_l .. (ω η) (v w : Fin 3 → Term n)
     (hw he hv) (hz : ∀ i, (w i).freeSupport = []) :
     (co_link_m (𝒞 := 𝒞) ω η v w).FreeClosed := by
-  simp -implicitDefEqProofs [co_link_m,Definitional.Formula.FreeClosed,hw,he,hv,hz]
+  closedₛ [co_link_m, hw, he, hv, hz]
 
 omit I in
 /-- 调用完整内层闭包，再冻结 P(Vδ)；仅要求相邻高度严格上升。 -/
@@ -139,20 +139,20 @@ theoremₛ co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
   obtain_dep ⟨hn, ⟨c,R,d,S,model,sub,elem⟩, count, hw, he, hT, ha, δ, V, eδ, rank, haV⟩ := state
   obtainₛ identity, bijection := ⟪idₛ(ω)⟫ using J
   have naturals := ch_countable_subset_l hZFC hω regular above hH model sub elem hw hw ⟨identity,bijection.1⟩
-  obtain_dep ⟨r,_,er⟩ := table.2.2 (v 0) hn
+  chaseₛ [table, hn] at (v 0) as ⟨r,_,er⟩
   have hr := mh_function_value_mem_l Z hω (ZF.h_transitive_l J Z hH) model sub elem hT (naturals _ hn)
     (fn0_of_function_l (ZF.modelsKP Z) table) er
   obtain_dep ⟨small,q,inside,limit,rank',power,select,ready,reply⟩ := data (v 0) δ r eδ er
-  have all := ch_countable_subset_l hZFC hω regular above hH model sub elem hw hr small
+  haveₛ all := ch_countable_subset_l via []
   have eqV := ZF.v_unique_l J Z rank' rank
   have haV' : M.mem (v 2) (q 0) := Eq.mpr (congrArg (M.mem (v 2)) eqV) haV
   obtain_dep ⟨Y,elemY,countY,xy,keep,capture⟩ := cs_close_l hZFC hω regular above hH limit rank' select ready reply
     ⟨c,R,d,S,model,sub,elem⟩ count hw (all _ (inside 4)) ha haV'
   obtain_dep ⟨j,succ,hj⟩ := hω.1.2 (v 0) hn
-  obtain_dep ⟨ε,_,eε⟩ := fn.2.2 j hj
-  obtain_dep ⟨r',_,er'⟩ := table.2.2 j hj
+  chaseₛ [fn] at j as ⟨ε,_,eε⟩
+  chaseₛ [table] at j as ⟨r',_,er'⟩
   obtain_dep ⟨_,q',_,limit',rankε,_⟩ := data j ε r' eε er'
-  have hδε := increasing (v 0) j δ ε succ eδ eε
+  haveₛ hδε := increasing .. succ eδ eε
   have hVV := ZF.v_mem_l J Z rank' rankε hδε
   have hUV := v_power_mem_l J rankε limit' hVV power
   have old : M.MemberSubset (v 2) (q 1) := fun x hx =>

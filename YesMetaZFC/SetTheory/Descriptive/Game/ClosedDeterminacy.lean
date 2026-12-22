@@ -93,8 +93,8 @@ theoremₛ cg_first_unique_l (hKP : M.Models KP) {ω A S L i j p q f}
   obtain_dep ⟨m, hm, fm, sm, badp, beforep⟩ := first
   obtain_dep ⟨n, hn, fn, sn, badq, beforeq⟩ := second
   have eq : p = q := by
-    rcases ds_prefix_compare_l (kp_pair_l hKP) hKP.1 hω hm hn (fn0_function_l hKP fm)
-      (fn0_function_l hKP fn) hf pf qf with pq | qp
+    rcases (fillₛ ds_prefix_compare_l ..
+      hKP.1 hω hm hn (fn0_function_l hKP fm) (fn0_function_l hKP fn) hf pf qf) with pq | qp
     · have qp : M.MemberSubset q p := Classical.byContradiction (fun no => badp (beforeq p hp pq no))
       exact hKP.1.eq_of_same_members p q (fun x => ⟨pq x, qp x⟩)
     · have pq : M.MemberSubset p q := Classical.byContradiction (fun no => badq (beforep q hq qp no))
@@ -233,7 +233,7 @@ theoremₛ cg_selector_l {ω e F L g} (hw) (he : ∀ x, ¬ M.mem x e) :
     · balance [si.unique_l]
     · exact (no' (seen h i si)).elim
     · exact (no (seen h j sj)).elim
-    · exact ie.trans je.symm
+    · balance [ie.trans]
   case bound =>
     intro h i _ hi
     exact hi.elim And.left (fun h => h.1.symm ▸ num_mem_l hZF.1 hw (show Num_d 0 e from he))
@@ -324,7 +324,7 @@ set_predicate Cg_win_d / cg_win_m (ω X F J B W σ) in M using I, hE :=
 @[simp] theoremₛ cg_follows_closed_l (p : Bool) {d} (ω J σ f : Term d)
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : σ.freeSupport = []) (hf : f.freeSupport = []) :
     (cg_follows_m p ω J σ f).FreeClosed := by
-  cases p <;> simp -implicitDefEqProofs [cg_follows_m, Definitional.Formula.FreeClosed, hw, hj, hs, hf]
+  cases p <;> closedₛ [cg_follows_m, hw, hj, hs, hf]
 
 @[simp] theoremₛ cg_win_closed_l (p) .. (ω X F J B W σ : Term d)
     (hw) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj)
@@ -354,7 +354,7 @@ set_predicate Cg_tail_follows_d / cg_tail_follows_m (ω J s σ f) in M using I, 
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : s.freeSupport = [])
     (hσ : σ.freeSupport = []) (hf : f.freeSupport = []) :
     (cg_tail_follows_m p ω J s σ f).FreeClosed := by
-  cases p <;> simp -implicitDefEqProofs [cg_tail_follows_m, Definitional.Formula.FreeClosed, hw, hj, hs, hσ, hf]
+  cases p <;> closedₛ [cg_tail_follows_m, hw, hj, hs, hσ, hf]
 
 variable (hE : Extensional M) (p : Bool) in
 set_predicate Cg_tail_win_d / cg_tail_win_m (ω X F J B W s σ) in M using I, hE :=
@@ -372,10 +372,10 @@ theoremₛ Cg_tail_win_d.root_l {p ω X F J B W e σ}
   ⟨win.1, fun f hf follows => win.2 f hf (fun x hx => (he x hx).elim)
     (fun i hi turn h hr _ v hv => follows i hi turn h hr v hv)⟩
 
-noncomputable def Cg_ii_d (ω X F J B W Q : M.Domain) : Prop := ∀ s,
+noncomputable defₛ Cg_ii_d (ω X F J B W Q : M.Domain) : Prop := ∀ s,
   M.mem s Q ↔ M.mem s F ∧ ∃ σ, Cg_tail_win_d I false ω X F J B W s σ
 
-theoremₛ cg_ii_l (hZF : M.Models ZF) (ω X F J B W : M.Domain) : ∃ Q, Cg_ii_d I ω X F J B W Q := by
+theoremₛ cg_ii_l (hZF : M.Models ZF) (ω X F J B W) : ∃ Q, Cg_ii_d I ω X F J B W Q := by
   obtainₛ Q, sep := ⟪s ∈ F | ∃ y, Cg_tail_win_d[false] (ω, X, F, J, B, W, s, y)⟫ using I
   exact ⟨Q, sep⟩
 
@@ -425,10 +425,10 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
       by_cases hin : M.mem i n
       · chaseₛ
       · by_cases hij : P i
-        · exact ⟨a, (sat g a).mpr ⟨i, hi, fg₀, Or.inr ⟨hin, Or.inr ⟨hij, rfl⟩⟩⟩⟩
-        · obtain_dep ⟨v, _, hv⟩ := strategy.2.1 g ((space g).mpr ⟨i, hi, fg⟩)
-          exact ⟨v, (sat g v).mpr ⟨i, hi, fg₀, Or.inr ⟨hin, Or.inl ⟨hij, hv⟩⟩⟩⟩
-    obtain_dep ⟨v, hv⟩ := total
+        · balance via []
+        · chaseₛ [strategy, ((space g).mpr ⟨i, hi, fg⟩)] at g as ⟨v, _, hv⟩
+          balance via []
+    obtainₛ v from total
     refine ⟨v, hv, fun w hw => ?_⟩
     obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp hv
     obtain_dep ⟨l, _, fl, hl⟩ := (sat g w).mp hw
@@ -441,7 +441,7 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
       · exact (bad hin).elim
     · rcases hk with ⟨hn, _⟩ | ⟨_, ⟨_, hv⟩ | ⟨hj, _⟩⟩
       · exact (hn' hn).elim
-      · exact (fn0_function_l (ZF.modelsKP hZF) strategy).1.2 g w v hw hv
+      · chaseₛ
       · exact (hj' hj).elim
     · rcases hk with ⟨hn, _⟩ | ⟨_, ⟨hj, _⟩ | ⟨_, rfl⟩⟩
       · exact (hn' hn).elim
@@ -450,11 +450,11 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) ω X := by
     intro g v _ hv
     obtain_dep ⟨i, _, _, ⟨_, hv⟩ | ⟨_, ⟨_, hv⟩ | ⟨_, rfl⟩⟩⟩ := (sat g v).mp hv
-    · exact fs.output_mem_of_pairMember hv
-    · exact (strategy.bound_l hv).2
+    · chaseₛ
+    · chaseₛ
     · exact ha
-  obtain_dep ⟨f, rec⟩ := ZF.recursiveSequenceIn_exists hZF I ρ φ
-    (hω.isOrdinal (ZF.modelsKP hZF)) (hω.isOrdinal (ZF.modelsKP hZF)) (Or.inl rfl) function into
+  obtain_dep ⟨f, rec⟩ := fillₛ ZF.recursiveSequenceIn_exists via
+    [hω.isOrdinal (ZF.modelsKP hZF), hω.isOrdinal (ZF.modelsKP hZF), Or.inl rfl, into]
   have ff := rec.1.2
   have read i v (hi : M.mem i ω) (hv : Rd_entry_d i v f) : ∃ g, M.IsRestrictionOf I g f i ∧
       ((M.mem i n ∧ Rd_entry_d i v s) ∨
@@ -468,8 +468,8 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
     intro p hp
     obtain_dep ⟨i, v, pair⟩ := fs.1.1 p hp
     have his : Rd_entry_d i v s := ⟨p, pair, hp⟩
-    have hin := fs.input_mem_of_pairMember his
-    obtain_dep ⟨w, _, hiw⟩ := ff.2.2 i (hω.transitive (ZF.modelsKP hZF) n hn i hin)
+    chaseₛ as hin : M.mem i n
+    chaseₛ [ff, (hω.transitive (ZF.modelsKP hZF) n hn i hin)] at i as ⟨w, _, hiw⟩
     obtain_dep ⟨_, _, ⟨_, hws⟩ | ⟨bad, _⟩⟩ := read i w (hω.transitive (ZF.modelsKP hZF) n hn i hin) hiw
     · have eq := fs.1.2 i w v hws his
       obtain_dep ⟨q, qp, hq⟩ := eq ▸ hiw
@@ -480,7 +480,7 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
   obtain_dep ⟨g, gr, ⟨hin, hsv⟩ | ⟨_, ⟨_, value⟩ | ⟨bad, _⟩⟩⟩ := read i v hi hv
   · have hhv : Rd_entry_d i v h := hsv.elim fun p hp => ⟨p, hp.1, sh p hp.2⟩
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hr.2 i v).mp hhv).1).elim
-  · exact gr.eq hZF.1 hr ▸ value
+  · balance [gr.eq]
   · have hn : ¬ P i := by cases ι <;> simpa [P] using turn
     exact (hn bad).elim
 
@@ -523,7 +523,7 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
       by_cases turn : M.mem i J
       · chaseₛ
       · chaseₛ
-    obtain_dep ⟨v, hv⟩ := total
+    obtainₛ v from total
     refine ⟨v, hv, fun w hw => ?_⟩
     obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp hv
     obtain_dep ⟨l, _, fl, hl⟩ := (sat g w).mp hw
@@ -531,17 +531,17 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
     have el := fl.domain_eq_l hZF.1 fg₀
     subst k l
     rcases hl with ⟨turn, hw⟩ | ⟨turn, hw⟩ <;> rcases hk with ⟨own, hv⟩ | ⟨own, hv⟩
-    · exact (fn0_function_l (ZF.modelsKP hZF) hs).1.2 g w v hw hv
+    · chaseₛ
     · exact (own turn).elim
     · exact (turn own).elim
-    · exact (fn0_function_l (ZF.modelsKP hZF) ht).1.2 g w v hw hv
+    · chaseₛ
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) ω X := by
     intro g v _ hv
     obtain_dep ⟨_, _, _, ⟨_, hv⟩ | ⟨_, hv⟩⟩ := (sat g v).mp hv
-    · exact (hs.bound_l hv).2
-    · exact (ht.bound_l hv).2
-  obtain_dep ⟨f, rec⟩ := ZF.recursiveSequenceIn_exists hZF I ρ φ
-    (hw.isOrdinal (ZF.modelsKP hZF)) (hw.isOrdinal (ZF.modelsKP hZF)) (Or.inl rfl) function into
+    · chaseₛ
+    · chaseₛ
+  obtain_dep ⟨f, rec⟩ := fillₛ ZF.recursiveSequenceIn_exists via
+    [hw.isOrdinal (ZF.modelsKP hZF), hw.isOrdinal (ZF.modelsKP hZF), Or.inl rfl, into]
   have read i v (hi : M.mem i ω) (hv : Rd_entry_d i v f) : ∃ g, M.IsRestrictionOf I g f i ∧
       ((M.mem i J ∧ Rd_entry_d g v σ) ∨ (¬ M.mem i J ∧ Rd_entry_d g v τ)) := by
     obtain_dep ⟨g, cut, step⟩ := rec.2 i hi v hv
@@ -552,12 +552,12 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
   refine ⟨f, rec.1.2, ?_, ?_⟩
   · intro i hi turn h cut v hv
     obtain_dep ⟨g, cut', ⟨_, value⟩ | ⟨bad, _⟩⟩ := read i v hi hv
-    · exact cut'.eq hZF.1 cut ▸ value
+    · balance [cut'.eq]
     · exact (bad turn).elim
   · intro i hi turn h cut v hv
     obtain_dep ⟨g, cut', ⟨bad, _⟩ | ⟨_, value⟩⟩ := read i v hi hv
     · exact (turn bad).elim
-    · exact cut'.eq hZF.1 cut ▸ value
+    · balance [cut'.eq]
 
 /-- 同一无限图的相邻限制恰为一次实际末项追加。 -/
 theoremₛ ds_cut_end_l {ω V h n m s t z} (hw)
@@ -565,7 +565,7 @@ theoremₛ ds_cut_end_l {ω V h n m s t z} (hw)
     (left : M.IsRestrictionOf I s h n) (right : M.IsRestrictionOf I t h m)
     (point : Rd_entry_d n z h) : Fseq_end_d I ω t s z := by
   have fs := left.isSetFunctionFromTo hf (hw.transitive (ZF.modelsKP hZF) n hn)
-  obtain_dep ⟨m',u,_,fu,ends⟩ := ZF.fseq_end_exists_l I hZF hw hn fs (hf.output_mem_of_pairMember point)
+  obtain_dep ⟨m',u,_,fu,ends⟩ := fillₛ ZF.fseq_end_exists_l via [hf.output_mem_of_pairMember point]
   have data := ends
   obtain_dep ⟨a,b,d⟩ := data
   have eqb := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
@@ -576,7 +576,7 @@ theoremₛ ds_cut_end_l {ω V h n m s t z} (hw)
   have sub := (ds_restrict_iff_l I fs hf.1).mp left
   have sub' := ds_append_sub_l I hZF.1 fs ends sub point
   have rest := (ds_restrict_iff_l I fu hf.1).mpr sub'
-  exact rest.eq hZF.1 right ▸ ends
+  balance [rest.eq, hZF.1]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -591,7 +591,7 @@ universe u
 variable {M : Structure.{u}}
 
 set_predicate Cg_splice_d / cg_splice_m (n a K h v) in M :=
-  ⟪(¬ (∃ x, rd_entry0_sat_l(n, x, h)) ∧ Formula.satisfies_extensionalEq_iff_eq(v, a)) ∨ (∃ x, ∃ σ,
+  ⟪(¬ (∃ x, rd_entry0_sat_l(n, x, h)) ∧ Formula.satisfies_extensionalEq_iff_eq(v, a)) ∨ (∃ x σ,
     rd_entry0_sat_l(n, x, h) ∧ rd_entry0_sat_l(x, σ, K) ∧ rd_entry0_sat_l(h, v, σ))⟫
 
 variable (hZF : M.Models ZF)
@@ -604,10 +604,10 @@ theoremₛ cg_splice_l {ω X F Z n a K} (space : Fseq_space_d I ω X F)
   classical
   have total h (hh : M.mem h F) : ∃ v, Cg_splice_d n a K h v := by
     by_cases read : ∃ x, Rd_entry_d n x h
-    · obtain_dep ⟨x, hx⟩ := read
+    · obtainₛ x from read
       obtain_dep ⟨_, _, fn⟩ := (space h).mp hh
-      obtain_dep ⟨τ, hτ, ht⟩ := table.2.2 x (fn.output_mem_of_pairMember hx)
-      obtain_dep ⟨v, _, hv⟩ := ((strategies τ).mp hτ).2.2 h hh
+      chaseₛ [table] at x as ⟨τ, hτ, ht⟩
+      chaseₛ [((strategies τ).mp hτ)] at h as ⟨v, _, hv⟩
       exact ⟨v, Or.inr ⟨x, τ, hx, ht, hv⟩⟩
     · exact ⟨a, Or.inl ⟨read, rfl⟩⟩
   have unique h (hh : M.mem h F) v w (hv : Cg_splice_d n a K h v) (hw : Cg_splice_d n a K h w) : v = w := by
@@ -620,14 +620,14 @@ theoremₛ cg_splice_l {ω X F Z n a K} (space : Fseq_space_d I ω X F)
         subst y
         have e := table.1.2 x σ τ hσ hτ
         subst τ
-        exact ((strategies σ).mp (table.output_mem_of_pairMember hσ)).1.2 h v w hv hw
+        exact ((strategies σ).mp (by chaseₛ)).1.2 h v w hv hw
   obtainₛ σ, fn, read := ⟪h ∈ F ↦ v ∈ X | Cg_splice_d(n, a, K, h, v)⟫ using I
   case bound =>
     intro h v _ hv
     rcases hv with ⟨_, rfl⟩ | ⟨_, τ, _, hτ, hv⟩
     · exact ha
-    · exact ((strategies τ).mp (table.output_mem_of_pairMember hτ)).output_mem_of_pairMember hv
-  exact ⟨σ, fn, read⟩
+    · exact ((strategies τ).mp (by chaseₛ)).output_mem_of_pairMember hv
+  balance via []
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -652,14 +652,14 @@ theoremₛ cg_glue_l {ω X F J B W Z s n a K} (hω : M.IsOmega ω)
   obtain_dep ⟨σ, fn, read⟩ := cg_splice_l hZF space strategies ha table
   refine ⟨σ, by balance [fn0_of_function_l] , fun f hf sf follows => ?_⟩
   have ff := (runs f).mp hf
-  obtain_dep ⟨x, hx, hfx⟩ := ff.2.2 n hn
+  chaseₛ [ff] at n as ⟨x, hx, hfx⟩
   have head : ¬ M.mem n J → x = a := by
     intro turn
     have play := follows n hn turn s ((ds_restrict_iff_l I hs ff.1).mpr sf) (fun _ h => h) x hfx
     rcases ((read s x).mp play).2 with ⟨_, eq⟩ | ⟨v, _, hv, _⟩
     · exact eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (hs.input_mem_of_pairMember hv)).elim
-  obtain_dep ⟨τ, _, hτ⟩ := table.2.2 x hx
+  chaseₛ [table] at x as ⟨τ, _, hτ⟩
   obtain_dep ⟨m, t, hm, ft, endt⟩ := ZF.fseq_end_exists_l I hZF hω hn hs hx
   have tf := ds_append_sub_l I hZF.1 hs endt sf hfx
   have tail := wins x hx head τ hτ t endt
@@ -739,7 +739,7 @@ theoremₛ cg_ii_some_l {ω X F J B W Z Q s n a t} (hω : M.IsOmega ω)
 /-- 不在收益树中的有限证据使 II 立即获胜；常值图就是所需的真实策略。 -/
 theoremₛ cg_ii_bad_l {ω X F J B W Q T s a} (positions)
     (body : Body_d F B T W) (hs : M.mem s F) (bad : ¬ M.mem s T) (ha) : M.mem s Q := by
-  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I via ha
+  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I
   exact (positions s).mpr ⟨hs, σ, by balance [fn0_of_function_l] ,
     fun f _ sf _ win => bad (((body f).mp win).2 s hs sf)⟩
 
@@ -768,7 +768,7 @@ theoremₛ cg_avoid_l {ω X F J B W Z Q a} (hω : M.IsOmega ω)
     ∃ σ, Fn0_d F X σ ∧ ∀ s x, Rd_entry_d s x σ → Cg_avoid_d K ω X J Q s x := by
   classical
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push J).push Q
-  let φ : BinarySchema 4 := { code := closedₛ cg_avoid_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ set! (x s Q J X ω) ⟪⌜cg_avoid_m⌝ₚ(ω, X, J, Q, s, x)⟫ }
   have sat s x : φ.denote ρ s x ↔ Cg_avoid_d K ω X J Q s x := readₛ cg_avoid_sat_l K hZF.1 _ _ _ _ _ _ _
   obtain_dep ⟨σ, fn, read⟩ := ZFC.uniformize_formula_l K hZFC φ ρ (X := F) (Y := X) (by
     intro s hsF
@@ -834,14 +834,14 @@ theoremₛ cg_avoid_run_l {ω X F J B W Z Q e σ f} (hω : M.IsOmega ω)
       obtain_dep ⟨i, hi, _, _, _⟩ := ft₀.1 p hp
       exact empty ⟨i, hi⟩) (he p))
     exact root (eq ▸ ht)
-  obtain_dep ⟨i, hi, next⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn nonempty
+  obtain_dep ⟨i, hi, next⟩ := fillₛ hω.exists_predecessor_of_mem_of_nonempty via []
   obtain_dep ⟨p, fp, pr, _⟩ := ds_prefix_l I hZF hω ff hi
   have pf := (ds_restrict_iff_l I fp ff.1).mp pr
   have outside : ¬ M.mem p Q := fun hp => least i next.predecessor_mem ((sat i).mpr
     ⟨hi, p, hp, by balance [fn0_of_function_l] , pf⟩)
   have tr := (ds_restrict_iff_l I ft ff.1).mpr tf
   have pt := ds_prefix_mono_l I fp ft.1 pr tr (no.transitive i next.predecessor_mem)
-  obtain_dep ⟨x, hx, read⟩ := ff.2.2 i hi
+  chaseₛ [ff] at i as ⟨x, hx, read⟩
   have endt : Fseq_end_d I ω t p x := ⟨n, i,
     ⟨⟨hn, no, ft.1, ft.2.1⟩, hi, next, ⟨hi, (hω.isOrdinal (ZF.modelsKP hZF)).mem hi, fp.1, fp.2.1⟩,
       (ds_restrict_iff_l I fp ft.1).mpr pt, (tr.2 i x).mpr ⟨next.predecessor_mem, read⟩⟩⟩
@@ -881,7 +881,7 @@ theoremₛ cg_tree_det_l {ω X F J B W T a} (hω : M.IsOmega ω)
   by_cases root : M.mem e Q
   · obtain_dep ⟨_, σ, win⟩ := (positions e).mp root
     exact Or.inr ⟨σ, win.root_l K he⟩
-  · obtain_dep ⟨σ, fn, avoid⟩ := cg_avoid_l hZFC hω space runs strategies positions ha
+  · obtain_dep ⟨σ, fn, avoid⟩ := fillₛ cg_avoid_l via []
     refine Or.inl ⟨σ, fn, fun f hf follows => (body f).mpr ⟨hf, fun s hs sf => ?_⟩⟩
     apply Classical.byContradiction
     intro bad
@@ -892,6 +892,6 @@ theoremₛ cg_tree_det_l {ω X F J B W T a} (hω : M.IsOmega ω)
 theoremₛ cg_closed_det_l {ω X F J B W O a} (hω space runs ha)
     (sub : M.MemberSubset W B) (complement : ∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W)
     (opened : Open_d F B O) : Cg_det_d K ω X F J B W := by
-  balance [cg_tree_det_l] via [tree_of_closed_l (ZF.modelsKP hZF) sub complement opened]
+  balance [cg_tree_det_l] via [(fillₛ tree_of_closed_l via [ZF.modelsKP hZF])]
 
 end YesMetaZFC.SetTheory.Descriptive

@@ -12,15 +12,15 @@ open Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPairing Logic.Arithme
 open Logic.Arithmetic.BinaryWord PA.Scott ScottCoding
 set_option autoImplicit false
 
-noncomputable def Hit_d (C f : Nat → Bool) (j : Nat) : Prop := C j=true ∧ ∃ k, snd_l j = word_l f k
+noncomputable defₛ Hit_d (C f : Nat → Bool) (j : Nat) : Prop := C j=true ∧ ∃ k, snd_l j = word_l f k
 
 noncomputable def Compact_d (F : (Nat → Bool) → Prop) : Prop :=
   ∀ C, F C → (∀ f, F f → ∃ j, Hit_d C f j) → ∃ n, ∀ f, F f → ∃ j < n, Hit_d C f j
 
-private noncomputable def safe_d (C : Nat → Bool) (z : Nat) : Prop :=
+private noncomputable defₛ safe_d (C) (z : Nat) : Prop :=
   ∀ j < fst_l z, ∀ k < fst_l z+1, C j=true → snd_l j ≠ read_heap_l z k
 
-private theoremₛ safe_test_m (C : Nat → Bool) : Test_d C (safe_d C) := by
+private theoremₛ safe_test_m (C) : Test_d C (safe_d C) := by
   let j (a : Nat) := snd_l (fst_l a)
   let node (a : Nat) := read_heap_l (fst_l (fst_l a)) (snd_l a)
   have hj : primitive_l j := primitive_l.snd_m .left
@@ -32,7 +32,7 @@ private theoremₛ safe_test_m (C : Nat → Bool) : Test_d C (safe_d C) := by
   apply ((line.all_m (primitive_l.next_m (primitive_l.fst_m .left))).all_m primitive_l.left).congr_m
   intro z; simp only [safe_d, j, node, fst_pair_l, snd_pair_l]
 
-private theoremₛ safe_word_m (C f : Nat → Bool) (n : Nat) :
+private theoremₛ safe_word_m (C f) (n : Nat) :
     safe_d C (bits_code_l (path_l f n)) ↔ ∀ j < n, ∀ k ≤ n, C j=true → snd_l j ≠ word_l f k := by
   have len : fst_l (bits_code_l (path_l f n)) = n := by simp [bits_code_l]
   simp only [safe_d, len, Nat.lt_succ_iff]
@@ -136,7 +136,7 @@ theoremₛ hit_sat_m (η) (T B : Variable Δ S) {Z f}
     (hz : ∀ i, (η.freeVal T).val i ↔ Z i=true) (hf)
     (j : Num_m Γ Δ) : (hit_m T B j).satisfies η ↔ Hit_d Z f (j.eval η) := by
   have word (s a k : Z2.num_l 𝒩) := word_sat_m (((η.pushBound s).pushBound a).pushBound k) B hf
-    (.bvar .here) (.bvar (.there .here))
+    bₘ[.here] bₘ[.there .here]
   simp only [hit_m, Formula.satisfies, pair_sat_m, Term.eval_weakenBound, word]
   change ((η.freeVal T).val (j.eval η) ∧ ∃ s a k : Nat, pair_l s a = j.eval η ∧ word_l f k = a) ↔ _
   refine and_congr (hz _) ⟨?_, ?_⟩
@@ -147,12 +147,12 @@ theoremₛ hit_sat_m (η) (T B : Variable Δ S) {Z f}
 
 private theoremₛ some_hit_m (η T B) ..
     (hz hf) :
-    (Formula.existsE N (hit_m T B (.bvar .here))).satisfies η ↔ ∃ j, Hit_d Z f j :=
+    (Formula.existsE N (hit_m T B bₘ[.here])).satisfies η ↔ ∃ j, Hit_d Z f j :=
   exists_congr (fun j => hit_sat_m (η.pushBound (show Z2.num_l 𝒩 from j)) T B hz hf _)
 
 private theoremₛ bounded_hit_m (η T B) ..
     (hz hf) (t : Num_m Γ Δ) :
-    (ex_lt_m t (hit_m T B (.bvar .here))).satisfies η ↔ ∃ j : Nat, Nat.lt j (t.eval η) ∧ Hit_d Z f j :=
+    (ex_lt_m t (hit_m T B bₘ[.here])).satisfies η ↔ ∃ j : Nat, Nat.lt j (t.eval η) ∧ Hit_d Z f j :=
   (ex_lt_sat_m η _ _).trans (exists_congr (fun j => and_congr Iff.rfl
     (hit_sat_m (η.pushBound (show Z2.num_l 𝒩 from j)) T B hz hf _)))
 

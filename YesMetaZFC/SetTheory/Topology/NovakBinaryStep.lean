@@ -33,14 +33,14 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
       ∀ s B t C, M.PairMember I s B f → M.PairMember I t C F → M.IsRestrictionOf I s t n →
         Fe_subset_d I ω C B := by
   let h := ZFC.models_zf_l Z
-  obtain ⟨j, L, ij, jl, split⟩ := nv_split_level_l I Z hw reg wk mat xi ia sw ff.1 hits
+  obtain ⟨j, L, ij, jl, split⟩ := fillₛ nv_split_level_l via [ff.1]
   obtainₛ Q, qq := ⟪L × L⟫ using I
   let φ : BinarySchema 4 := {code := closedₛ (nv_pair_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X |>.push f |>.push L
   have sat s p : φ.denote ρ s p ↔ Nv_pair_d I ω X f L s p := readₛ nv_pair_sat_l I h.1 ..
   obtain ⟨g, gg, choice⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := S) (Y := Q) (fun s ss => by
-    obtain ⟨B, _, sb⟩ := ff.1.2.2 s ss
+    chaseₛ [ff] at s as ⟨B, _, sb⟩
     obtain ⟨C, D, cl, dl, ne, c, d⟩ := split s B sb
     obtain ⟨p, pp⟩ := I.total C D
     exact ⟨p, (qq p).mpr ⟨C, cl, D, dl, pp⟩, (sat s p).mpr ⟨B, C, D, sb, cl, dl, ne, c, d, pp⟩⟩)
@@ -53,13 +53,13 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     obtain ⟨B, U, V, sb, ul, vl, ne, u, v, uv⟩ := (sat s p).mp (choice s p sp)
     obtain ⟨au, bv⟩ := I.injective pp uv
     rcases last with ⟨tz, e⟩ | ⟨to', e⟩
-    · exact ⟨s, B, z, sb, st, tz, (e.trans au).symm ▸ ul, (e.trans au).symm ▸ u⟩
-    · exact ⟨s, B, o, sb, st, to', (e.trans bv).symm ▸ vl, (e.trans bv).symm ▸ v⟩
+    · balance [e.trans]
+    · balance [e.trans]
   obtainₛ (via [decode]) F, fi, edge := ⟪t ∈ R ↦ C ∈ L | Nv_label_d(n, z, o, g, t, C)⟫ using I
   case total =>
     intro t tr
     obtain ⟨s, ss, st⟩ := restrict t tr
-    obtain ⟨p, _, sp⟩ := gg.2.2 s ss
+    chaseₛ [gg] at s as ⟨p, _, sp⟩
     obtain ⟨_, A', B', _, _, _, _, _, _, pp⟩ := (sat s p).mp (choice s p sp)
     obtain ⟨a, ad, na⟩ := ((rd t).mp tr).2.2 n nm.predecessor_mem
     exact ((letters a).mp ad).elim
@@ -77,18 +77,18 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     subst U
     subst V
     rcases last with ⟨tz, eq⟩ | ⟨to', eq⟩ <;> rcases last' with ⟨tz', eq'⟩ | ⟨to'', eq'⟩
-    · exact eq.trans eq'.symm
+    · balance [eq.trans]
     · exact (zo (((rd t).mp tr).1.2 n z o tz to'')).elim
     · exact (zo (((rd t).mp tr).1.2 n o z to' tz').symm).elim
-    · exact eq.trans eq'.symm
+    · balance [eq.trans]
   have inj : M.IsSetInjectionFromTo I F R L := ⟨fi, by
       intro t u C tc uc
       obtain ⟨tr, tc⟩ := (edge t C).mp tc
       obtain ⟨ur, uc⟩ := (edge u C).mp uc
       obtain ⟨s, B, a, sb, st, ta, cl, cb⟩ := decode tc
       obtain ⟨s', B', b, sb', su, ub, _, cb'⟩ := decode uc
-      have eq := nv_hit_unique_l I h hw (mat.level i A ia).1 (ff.1.output_mem_of_pairMember sb)
-        (ff.1.output_mem_of_pairMember sb') cb.1
+      have eq := nv_hit_unique_l I h hw (mat.level i A ia).1 (by chaseₛ)
+        (by chaseₛ) cb.1
           (nv_almost_hit_l I h hw ((mat.level j L jl).1.1 C cl) cb'.1)
       subst B'
       have eq := ff.2 s s' B sb sb'
@@ -121,16 +121,16 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
             (vr : M.IsRestrictionOf I s v n) (wr : M.IsRestrictionOf I s w n)
             (va : M.PairMember I n a v) (wa : M.PairMember I n a w) (vx : M.PairMember I k x v) :
             M.PairMember I k x w := by
-          rcases (nm k).mp (vf.input_mem_of_pairMember vx) with kn | ke
-          · exact ((wr.2 k x).mp ((vr.2 k x).mpr ⟨kn, vx⟩)).2
+          rcases (nm k).mp (by chaseₛ) with kn | ke
+          · balance [wr.2, vr.2]
           · have eq := h.1.eq_of_same_members k n ke
-            chaseₛ [vf.1]
-        exact ⟨by balance [transfer] , by balance [transfer]⟩)⟩
+            balance via [vf.1]
+        balance via [])⟩
   refine ⟨j, L, F, ij, jl, inj, fun t C tc => ?_, fun s B t C sb tc st => ?_⟩
   · balance via [decode ((edge t C).mp tc).2]
   · obtain ⟨s', B', _, sb', st', _, _, cb⟩ := decode ((edge t C).mp tc).2
     have eq := st.eq h.1 st'
     subst s'
-    exact ff.1.1.2 s B' B sb' sb ▸ cb.1
+    balance [ff.1.1.2, cb.1]
 
 end YesMetaZFC.SetTheory.Topology

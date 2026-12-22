@@ -77,14 +77,14 @@ private theoremₛ ra_order_join_in_l (k) {C B Y p}
     rw [(rp_proj_pair_l k.1 tag i).mp hv]
     cases i <;> first | exact bounds.1 | exact bounds.2
   have coordinate i W (hW : Rp_union_d i Y W) : Si_cert_d C (rp_union_s i) ξ Y W := by
-    obtain_dep ⟨D, hD, _, hd⟩ := rp_image_bounded_l k cl tc hB tb hY sub i ξ (projection i)
+    obtain_dep ⟨D, hD, _, hd⟩ := fillₛ rp_image_bounded_l via [ξ, projection i]
     obtain_dep ⟨P, hP, tp, _, hDP⟩ := rd_bounded_enclosed_l k cl hB tb hD (fun v hv => by
       obtain_dep ⟨q, hq, hv⟩ := (hd v).mp hv
       balance [projection])
     have im : Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ξ Y D := by
       apply si_image_l k cl hB tb ⟨P, hP, tp, hDP⟩ _ ξ
       · intro q hq
-        obtain_dep ⟨v, hv⟩ := rp_proj_total_l k i q
+        obtainₛ v from rp_proj_total_l k i q
         exact ⟨v, (hd v).mpr ⟨q, hq, hv⟩, q, sub q hq,
           (S1_binary.of_delta0_matrix_l ..).mpr ((rp_proj_schema_l k.1 ..).mpr hv)⟩
       · intro v hv
@@ -133,7 +133,7 @@ theoremₛ ra_order_op_in_l (k ρ) {C B F p}
       obtain_dep ⟨r, w, hr, hw, hm⟩ := steps x ((hx x).mp hxX)
       have eq := ra_order_state_unique_l k h
         ((ra_order_state_sat_l k ρ x r).mp ((ra_order_state_s.sat_l ρ x r).mpr ⟨w, hm⟩))
-      exact ⟨eq.symm ▸ hr, x, hxX, w, hw, eq.symm ▸ hm⟩
+      balance via []
     · rintro ⟨_, x, hxX, w, _, hm⟩
       exact ⟨x, hxX, (ra_order_state_sat_l k ρ x q).mp ((ra_order_state_s.sat_l ρ x q).mpr ⟨w, hm⟩)⟩
   subst Y'
@@ -146,12 +146,12 @@ theoremₛ ra_order_op_in_l (k ρ) {C B F p}
     apply si_image_l k cl.1 hB tb ⟨L, hL, tl, hYL⟩ _ ρ
     · intro x h
       obtain_dep ⟨q, w, hq, hw, hm⟩ := steps x ((hx x).mp h)
-      exact ⟨q, (spec q).mpr ⟨hq, x, h, w, hw, hm⟩, w, hw, hm⟩
-    · exact fun q h => ((spec q).mp h).2
+      balance via []
+    · balance via []
   have joined := ra_order_join_in_l k cl.1 tc hB tb hY (fun q h => ((spec q).mp h).1) ρ hj (by
     intro q hq
     obtain_dep ⟨x, _, _, _, W, T, _, _, _, tag⟩ := (hy q).mp hq
-    exact ⟨W, T, tag⟩)
+    balance via [])
   balance [si_comp_l, cl.1]
 
 end YesMetaZFC.SetTheory.InnerModel

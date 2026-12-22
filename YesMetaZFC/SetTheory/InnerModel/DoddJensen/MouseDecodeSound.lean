@@ -27,7 +27,7 @@ theoremₛ Dj_origin_d.short_l {Y V γ σ} (or' : M.IsOrdinal r)
   · subst σ
     balance via []
   · obtain_dep ⟨τ, _, next⟩ := KP.ordinal_successor_l k oρ
-    have low := dj_successor_le_l k oρ (or'.mem sr) next lt
+    haveₛ low := dj_successor_le_l via [k, or'.mem sr]
     have tr := low.elim (fun eq => eq.symm ▸ sr) (or'.transitive σ sr τ)
     have td := oc_succ_in_lim_l k st.limit_l gen.1 next
     exact ⟨d, X, U, ρ, τ, p, code, mouse, tr, next,

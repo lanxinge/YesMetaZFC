@@ -26,7 +26,7 @@ theoremₛ co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x}
       M.TransitiveSet D ∧ M.mem y D ∧ M.IsSetInjectionFromTo I f D Ω ∧
       Formula.satisfies (⟨fun i => [u,y,NS,A].get i,fun _ => A⟩ : Env M 4) ψ := by
   obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
-    co_condition_align_ns_l CM hw hΩ ns zero root count iterable
+    (fillₛ co_condition_align_ns_l via [])
   obtain_dep ⟨s,sj,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns zero root count aX hγ hist Ωd trY dst zj kΩ JJ
     trace reg Ωχ layer pow powK
   obtainₛ i, id := ⟪idₛ(ω)⟫ using I
@@ -35,12 +35,12 @@ theoremₛ co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x}
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩
   have size := co_terminal_size_l Z hw inf regΩ.isLimitOrdinal hγ.predecessor_mem hist Ωd dst.1
   have map := hist.1.elementary z Ω j c X R d Y R' zj hist.2.2.1 Ωd root.model.1 dst.1
-  obtain_dep ⟨u,uY,xu⟩ := map.1.1.2.2 x xX
+  chaseₛ [map.1] at x as ⟨u,uY,xu⟩
   obtainₛ iΩ, idΩ := ⟪idₛ(Ω)⟫ using I
   have Ωμ := (hμ.2 Ω hΩ.1).mpr ⟨iΩ,idΩ.1⟩
   obtain_dep ⟨y, ⟨D,β,tc,bμ,g,ginj⟩, sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
   obtain_dep ⟨l,linj⟩ := (hμ.2 β (hμ.1.mem bμ)).mp bμ
-  obtainₛ f, finj := ⟪l ∘ g⟫ via ginj, linj
+  obtainₛ f, finj := ⟪l ∘ g⟫
   have wχ := reg.isCardinal.1.transitive Ω Ωχ ω wΩ
   have dK := (layer D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal tc.1 (fun _ h => h) Ωχ ⟨f,finj⟩)
   have yK := ZF.h_transitive_l I Z layer D dK y tc.2.1
@@ -49,8 +49,7 @@ theoremₛ co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x}
   have uK : M.mem u K := (layer u).mpr (ZF.hmem_of_transitive_l I Z trY uY Ωχ size)
   let v : Fin 6 → M.Domain := fun i => [s.p,u,y,A,D,f].get i
   obtain_dep ⟨e,code⟩ := rt_tuple_exists_l kp v
-  have slots : ∀ i, M.mem (v i) K := Fin.cases s.inside (Fin.cases uK (Fin.cases yK
-    (Fin.cases aK (Fin.cases dK (Fin.cases fK (fun i => i.elim0))))))
+  have slots : ∀ i, M.mem (v i) K := by rowₛ [s.inside]
   exact_pack ⟨s,e,u,y,D,f,by balance [co_hchi_tuple_l] ,
     code,sj.symm ▸ xu,tc.1,tc.2.1,finj,sat⟩
 
@@ -78,17 +77,16 @@ theoremₛ co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x 
   have Ω' : Rd_entry_d (w 18) Ω j := h.height ▸ we 18
   have entries : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j := by
     refine Fin.cases xx (Fin.cases (ve 1) (Fin.cases (ve 2) (Fin.cases ns' ?_)))
-    exact Fin.cases (ve 3) (Fin.cases (ve 4) (Fin.cases (ve 5)
-      (Fin.cases Ω' (Fin.cases (we 23) (fun t => t.elim0)))))
+    rowₛ [ve 3, ve 4, ve 5, we 23]
   have pull (φ : Formula 1 9) (closed : φ.FreeClosed) (bounded : φ.IsDelta0) :=
     (smap_delta_l I Z hw trU trK src dst map φ closed bounded ρ η entries).mpr
   let τ : Fin 4 → Term 9 := fun i => [.bound 1,.bound 2,.bound 3,.bound 4].get i
   have tc i : (τ i).freeSupport = [] := by
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun t => t.elim0)))) i
+    revert i; rowₛ
   have slots (env : Env M 9) : Definitional.Env.substitute env τ =
       (⟨fun i => [env.bound 1,env.bound 2,env.bound 3,env.bound 4].get i,env.free⟩ : Env M 4) := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   have matrix (env : Env M 9) := (Formula.satisfies_bind env τ ψ).trans (Iff.of_eq (congrArg
     (fun r : Env M 4 => Formula.satisfies r ψ) (slots env)))
   refine_pack ⟨v,w,vc,wc,ve,we,?_,?_,?_,?_,(matrix ρ).mp (fillₛ pull ..

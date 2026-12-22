@@ -27,7 +27,7 @@ noncomputable def powerset_l (A : Type u) : BA_alg (A → Prop) where
   le_imp_iff _ _ _ := ⟨fun h x ⟨hx, hy⟩ => h x hx hy, fun h x hx hy => h x ⟨hx, hy⟩⟩
   double_neg _ := funext (fun _ => propext Classical.not_not)
 
-noncomputable def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A) where
+noncomputable defₛ boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A) where
   mem := F.sets
   top_mem := F.upward F.univ_mem (fun _ _ h => h)
   upward h k := F.upward h (fun {x} hx => k x hx)
@@ -35,7 +35,7 @@ noncomputable def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A
     intro s t hs ht
     balance [F.inter_mem]
 
-noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A where
+noncomputable defₛ set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A where
   sets := F.mem
   univ_mem := F.upward F.top_mem (fun _ _ => True.intro)
   upward := by
@@ -46,7 +46,7 @@ noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A wh
     balance [F.meet_mem]
 
 /-- 每个适当集合滤子都有超滤扩张；选择只在通用 Tarski 证明中使用。 -/
-theoremₛ tarski_filter_extension_l {A : Type u} (F : Filter A) (hF : Proper F) :
+theoremₛ tarski_filter_extension_l .. (F) (hF : Proper F) :
     ∃ U : Filter A, IsUltrafilter U ∧ Extends F U := by
   have hp : (boolean_l F).Proper_l := by
     change ¬ F.sets emptySet

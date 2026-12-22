@@ -19,7 +19,7 @@ theoremₛ evaluate_congr (first second : Relations 𝒩)
   | rel symbol args => balance [hSame]
   | equal left right => rfl
   | neg body ih => balance [not_congr, ih]
-  | conj left right ihLeft ihRight => exact and_congr (ihLeft env) (ihRight env)
+  | conj left right ihLeft ihRight => balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
   | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
   | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]

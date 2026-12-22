@@ -57,16 +57,16 @@ theoremₛ Eg_active_d.entry_l (tx : M.mem t X) (code : Rd_quad_d t ξ γ a x) :
     exact (act.star_l k ((act p).mp ph).1 tx tag tr code).mp ph
   · intro star
     obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 1 tx
-    exact ⟨p,(act.star_l k px tx tag tr code).mpr star,tag⟩
+    exact ⟨p,(fillₛ act.star_l via [k]).mpr star,tag⟩
 
 theoremₛ Eg_active_d.def_iff_l (hw : M.IsOmega ω) (hs : Spred_d I c X H R)
     (next : Ja_step_d P X Y) (dy : M.mem D Y) (dx : M.MemberSubset D X) (wd : M.MemberSubset W D) :
     M.mem W Y ↔ Ra_def_subset_d I ω c X D W := by
   have out : ¬ M.mem β X := fun h => KP.mem_irrefl_d k β ((ht β).mpr ⟨h,ob⟩)
-  exact app.def_iff_l Z out act.tags_l hw ob (act.level_l Z ob lx ht app) ht hs next dy dx wd
+  balance [app.def_iff_l, act.tags_l, act.level_l]
 
 omit app in
-theoremₛ Eg_active_d.successor_l (hw : M.IsOmega ω) (hs : Spred_d I c X H R) :
+theoremₛ Eg_active_d.successor_l (hw hs) :
     ∃ P Y, Ra_append_d X H β P ∧ InnerModel.Ja_value_d P β X ∧ Ja_step_d P X Y ∧
       ∀ W, M.MemberSubset W X → (M.mem W Y ↔ Ra_def_subset_d I ω c X X W) := by
   obtain_dep ⟨P,app⟩ := ra_append_exists_l Z X H β

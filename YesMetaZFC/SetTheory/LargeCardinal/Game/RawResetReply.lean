@@ -104,9 +104,9 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have rankC := (rr_rank_native_l I mn.2.1 hN ⟨η,context.height⟩ ⟨C,context.member⟩).mp
     ((rr_rank_truth_l I).mpr context.rank)
   have limitC : Nn.IsLimitOrdinal ⟨η,context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => ⟨η,context.height⟩)).mp context.limit)
-  have height := (tg_round_control_l hN rankC limitC fs nc ρ round).2.isLimitOrdinal
+  have height := (fillₛ tg_round_control_l via [rankC, round]).2.isLimitOrdinal
   have eκ : (ρ.bound 21).val = (ι.bound 24).val := Subtype.ext (request 14)
   have ew : (ρ.bound 16).val.val = w := (request 0).trans hw
   have body := ((tg_round0_sat_l ρ).mp round).2
@@ -149,11 +149,11 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have hκV := ZF.v_ordinal_mem_l (kp_pair_l hN) native rankV (eκ.symm ▸ growth)
   obtain_dep ⟨hU,hD,hu,hl,hn',_,_,labelLow,digits⟩ := tg_round_members_l native
     source.omega rankC fs nc ρ (Subtype.ext ew) rankV limitτ hκV round
-  have hWB : Nn.mem W B₀ := ((bc W.val).mp (ft.1.input_mem_of_pairMember layer)).2
+  have hWB : Nn.mem W B₀ := ((bc W.val).mp (by chaseₛ)).2
   obtain_dep ⟨transB,pairB,nb₀,ψ,values,replyB⟩ := data.reply_pool_l native height rankV limitτ
     (height.1.transitive L hLδ (ρ.bound 15).val hτL) hU hD hu pool hWB (digits 0) (digits 1)
     (fun i => digits i.succ.succ)
-  let HVn : Pn.Domain := ⟨HV,embed.1.1.output_mem_of_pairMember hbHV⟩
+  let HVn : Pn.Domain := ⟨HV,by chaseₛ⟩
   obtain_dep ⟨ε,replyPoints,reply⟩ := tg_reply_raw_image_l I mn.2.1 mp.2.1 hP
     B₀ HVn pairB nb₀ ψ replyB bc ft fullPool predPool
   let vals := tg_round_reply_values_d (fun i => (ρ.bound i).val) ⟨w,context.omega_mem⟩ κ₁ U₁ D₁ u₁
@@ -173,8 +173,7 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
       (ε.bound ([10,11,15,16,17,18,19,20,21].get i)).val j₂ := by
     have eq : vals ([10,11,15,16,17,18,19,20,21].get i) =
         (ρ.bound ([36,38,47,48,49,50,51,52,53].get i)).val :=
-      Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))) i
+      by revert i; rowₛ
     have matched : (ρ.bound ([36,38,47,48,49,50,51,52,53].get i)).val.val =
         (ι.bound ([36,37,38,39,40,41,42,43,44].get i)).val.val :=
       Fin.cases (request 5) (Fin.cases (request 6) (Fin.cases (request 7) (Fin.cases (request 8)

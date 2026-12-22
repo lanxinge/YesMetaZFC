@@ -21,7 +21,7 @@ theoremₛ Ra_tclosed_d.image_l (cl : Ra_tclosed_d X G V)
   have pull x (xv : M.mem x V) := f.inject.1.2.2 x (cl.1 _ xv)
   refine ⟨fun y h => ?_,?_,?_⟩
   · obtain_dep ⟨_,_,xy⟩ := (image y).mp h
-    exact f.inject.1.output_mem_of_pairMember xy
+    chaseₛ
   · intro o a b c h₁ h₂ h₃ y val
     obtain_dep ⟨r,rv,ra⟩ := (image a).mp h₁
     obtain_dep ⟨s,sv,sb⟩ := (image b).mp h₂
@@ -46,23 +46,23 @@ theoremₛ Ra_thull_d.pull_l (cx : Rd_closed_d X)
   obtainₛ W,read := ⟪y ∈ Y | ∃ x ∈ V, rd_entry0_sat_l(x,y,j)⟫
   have image y : M.mem y W ↔ ∃ x, M.mem x V ∧ Rd_entry_d x y j :=
     (read y).trans ⟨And.right,fun ⟨x,xv,xy⟩ => ⟨f.inject.1.output_mem_of_pairMember xy,x,xv,xy⟩⟩
-  have cw := cl.image_l Z sx sy f tx ty fn comm image
+  haveₛ cw := cl.image_l via []
   have uw := h.2.2.2.2 W (fun x xs => (image x).mpr ⟨x,sv x xs,fix x xs⟩)
     ((image B).mpr ⟨A,av,ab⟩) ((image q).mpr ⟨p,pv,pq⟩) cw
   intro x xx
   obtain_dep ⟨y,yu,xy⟩ := bij.1.1.2.2 x xx
   obtain_dep ⟨z,zv,zy⟩ := (image y).mp (uw _ yu)
-  exact f.inject.2 z x y zy xy ▸ zv
+  balance [f.inject.2]
 
 omit fn in
 /-- 对任意目标闭集取逆像。用于把整层的逐点像放进目标小壳。 -/
-theoremₛ Ra_tclosed_d.preimage_l (cx : Rd_closed_d X) (ff : M.IsSetFunctionFromTo I F Y Y)
+theoremₛ Ra_tclosed_d.preimage_l (cx) (ff : M.IsSetFunctionFromTo I F Y Y)
     (cl : Ra_tclosed_d Y F W) (pre : ∀ x, M.mem x V ↔ ∃ y, M.mem y W ∧ Rd_entry_d x y j) :
     Ra_tclosed_d X G V := by
   have sub : M.MemberSubset V X := by
     intro x xv
     obtain_dep ⟨_,_,xy⟩ := (pre x).mp xv
-    exact f.inject.1.input_mem_of_pairMember xy
+    chaseₛ
   refine ⟨sub,?_,?_⟩
   · intro o a b c av bv cv x hx
     obtain_dep ⟨r,rw,ar⟩ := (pre a).mp av

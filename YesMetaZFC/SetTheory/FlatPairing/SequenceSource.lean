@@ -30,23 +30,23 @@ theoremₛ rt_fs_trace_l (A f H : (N).Domain) :
       let z' : (N).Domain := ⟨z, trans ω hωY z hzω⟩
       exact (entry z' z' H).mp (zero z' (fun x => hz x.val))
     · intro i j p q x succ hp hq hx
-      have ip := rt_fp_coordinates_l I hZF hω hW H.property hp
-      have jq := rt_fp_coordinates_l I hZF hω hW H.property hq
-      have ix := rt_fp_coordinates_l I hZF hω hW f.property hx
+      haveₛ ip := rt_fp_coordinates_l via [H.property, hp]
+      haveₛ jq := rt_fp_coordinates_l via [H.property, hq]
+      haveₛ ix := rt_fp_coordinates_l via [f.property]
       let i' : (N).Domain := ⟨i, ip.1⟩
       let j' : (N).Domain := ⟨j, jq.1⟩
       let p' : (N).Domain := ⟨p, ip.2⟩
       let q' : (N).Domain := ⟨q, jq.2⟩
       let x' : (N).Domain := ⟨x, ix.2⟩
-      exact (fp_fixed_l hZF.1 hω).mpr (step i' j' p' q' x' ((successor j' i').mpr succ)
-        ((entry i' p' H).mpr hp) ((entry j' q' H).mpr hq) ((entry i' x' f).mpr hx))
+      exact (fp_fixed_l hZF.1 hω).mpr (fillₛ step ..
+        ((successor j' i').mpr succ) ((entry i' p' H).mpr hp) ((entry j' q' H).mpr hq) ((entry i' x' f).mpr hx))
   · rintro ⟨hH, zero, step⟩
     refine ⟨fn.mpr hH, ?_, ?_⟩
     · intro z hz
       exact (entry z z H).mpr (zero z.val (fun x hx => hz ⟨x, trans z.val z.property x hx⟩ hx))
     · intro i j p q x succ hp hq hx
-      exact (fp_fixed_l hZF.1 hω).mp (step i.val j.val p.val q.val x.val ((successor j i).mp succ)
-        ((entry i p H).mp hp) ((entry j q H).mp hq) ((entry i x f).mp hx))
+      exact (fp_fixed_l hZF.1 hω).mp (fillₛ step ..
+        ((successor j i).mp succ) ((entry i p H).mp hp) ((entry j q H).mp hq) ((entry i x f).mp hx))
 
 /-- 整条轨道是 A 的子集，确实属于当前外层，故不是仅有外向蕴含的相对化。 -/
 theoremₛ rt_fs_code_l (A f n p : (N).Domain) {ν}

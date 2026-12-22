@@ -115,7 +115,7 @@ theoremₛ readTree_inverse (fuel : Nat) (tokens : List Nat) (tree : Tree) (rest
       | cons count tokens =>
         obtain_dep ⟨⟨children, tail⟩, hForest, hResult⟩ := Option.bind_eq_some_iff.mp h
         cases hResult
-        obtain ⟨hTokens, hCount⟩ := readForest_inverse fuel count tokens children rest hForest
+        obtain ⟨hTokens, hCount⟩ := fillₛ readForest_inverse via []
         rw [treeTokens, ← hCount, List.cons_append, List.cons_append, ← hTokens]
 termination_by fuel
 
@@ -131,8 +131,8 @@ theoremₛ readForest_inverse (fuel count : Nat) (tokens) (trees : List Tree) (r
       obtain_dep ⟨⟨head, tail⟩, hHead, hTail⟩ := Option.bind_eq_some_iff.mp h
       obtain_dep ⟨⟨children, final⟩, hChildren, hResult⟩ := Option.bind_eq_some_iff.mp hTail
       cases hResult
-      have hHead := readTree_inverse fuel tokens head tail hHead
-      obtain ⟨hTail, hCount⟩ := readForest_inverse fuel count tail children rest hChildren
+      haveₛ hHead := readTree_inverse via []
+      obtain ⟨hTail, hCount⟩ := fillₛ readForest_inverse .. hChildren
       constructor
       · rw [hHead, hTail, List.flatMap_cons, List.append_assoc]
       · simp [hCount]
@@ -166,7 +166,7 @@ theoremₛ encode_of_decode {code} {tree} (h : decode code = some tree) : encode
           have hEmpty : tail = [] := by simpa using hEmpty
           subst tail
           cases hResult
-          have hPayload := readTree_inverse _ payload tree [] hDecoded
+          haveₛ hPayload := readTree_inverse via []
           simp only [List.append_nil] at hPayload
           rw [hPayload] at hPacked
           rw [hCode, hPacked]

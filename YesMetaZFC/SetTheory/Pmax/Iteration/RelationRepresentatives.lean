@@ -78,10 +78,10 @@ theoremₛ il_cut_trace_l {B}
         ((sub.relation x F.val).trans ((and_iff_right xd).trans (and_iff_right fD))).symm
     exact ⟨fun ⟨y,xy,yq⟩ => by
         have e := ((rows x y).mp xy).2
-        exact ⟨x,(rows x x).mpr ⟨xe,rfl⟩,val.mp (e.symm ▸ yq)⟩,
+        balance [val.mp, e.symm],
       fun ⟨y,xy,yf⟩ => by
         have e := ((rows x y).mp xy).2
-        exact ⟨x,(rows x x).mpr ⟨xe,rfl⟩,val.mpr (e.symm ▸ yf)⟩⟩
+        balance [val.mpr, e.symm]⟩
   · rintro ⟨Q,qD,trace⟩
     apply (source A).mpr
     refine ⟨Q,sub.subset Q qD,fun x => (trace x).trans (and_congr_right fun _ => ?_)⟩
@@ -108,7 +108,7 @@ theoremₛ il_cut_representatives_l (big : Fn0_d E N t) :
   have full := il_cut_map_full_l Z sub mN cut tr
   let k : L.Domain := ⟨κ,κD⟩
   let h : K.Domain := ⟨m,mN⟩
-  obtain_dep ⟨small,cd⟩ := il_cut_coordinates_l Z sub mN κD cut tr coords rows big
+  obtain_dep ⟨small,cd⟩ := fillₛ il_cut_coordinates_l via []
   have smallDom s x (sx : Rd_entry_d s x t) : Rd_entry_d x κ S := by
     obtain ⟨se,rfl⟩ := (rows s x).mp sx
     balance [cd]
@@ -133,7 +133,7 @@ theoremₛ il_cut_representatives_l (big : Fn0_d E N t) :
     have gn := fd.mono_target_l sub.subset
     have fgn := (il_fn_image_l e ei full kpD.1 kpN.1 k B f).mp ff
     refine (specG g).mpr ⟨gn,e B,e f,fgn,
-      (rc_graph_native_l I sub.source.2.1 kpN.1 big gn (e f)).mpr ?_⟩
+      (fillₛ rc_graph_native_l .. kpN.1 big gn (e f)).mpr ?_⟩
     intro s x y sx
     have xD := (small.bound_l sx).2
     let x₀ : L.Domain := ⟨x.val,xD⟩
@@ -142,7 +142,7 @@ theoremₛ il_cut_representatives_l (big : Fn0_d E N t) :
     by_cases yD : M.mem y.val D
     · let y₀ : L.Domain := ⟨y.val,yD⟩
       have yy : e y₀ = y := Subtype.ext rfl
-      exact ((rc_graph_native_l I sub.target.2.1 kpD.1 small fd f).mp dec s x₀ y₀ sx).trans
+      exact ((fillₛ rc_graph_native_l .. kpD.1 small fd f).mp dec s x₀ y₀ sx).trans
         (xx ▸ yy ▸ (il_entry_image_l e ei full kpD.1 kpN.1 x₀ y₀ f))
     · exact iff_of_false (fun h => yD (fd.bound_l h).2) (fun h => by
         obtain_dep ⟨z,_,ez⟩ := (full B y).mp (fgn.bound_l h).2
@@ -162,14 +162,14 @@ theoremₛ il_cut_representatives_l (big : Fn0_d E N t) :
       obtain_dep ⟨_,q,_,pair,pp⟩ := hp
       exact (ec y).mpr ⟨q,(eb q).mpr ⟨p,pf,(pp q).mpr (.inr rfl)⟩,(pair y).mpr (.inr rfl)⟩)
     have ff₀ := (il_fn_image_l e ei full kpD.1 kpN.1 k C f₀).mpr ff'
-    have bigChart := (rc_graph_native_l I sub.source.2.1 kpN.1 big gn f).mp dec
+    have bigChart := (fillₛ rc_graph_native_l .. kpN.1 big gn f).mp dec
     have gd : Fn0_d E D g := gn.retarget_l (fun x y xy => by
       have xe := (gn.bound_l xy).1
       let v : K.Domain := ⟨x,(big.bound_l ((rows x x).mpr ⟨xe,rfl⟩)).2⟩
       let w : K.Domain := ⟨y,(gn.bound_l xy).2⟩
       exact (cut y).mpr (ff.bound_l ((bigChart x v w ((rows x x).mpr ⟨xe,rfl⟩)).mp xy)).2)
     refine (specF g).mpr ⟨gd,C,f₀,(ff₀ : Fn0_d k C f₀),
-      (rc_graph_native_l I sub.target.2.1 kpD.1 small gd f₀).mpr ?_⟩
+      (fillₛ rc_graph_native_l .. kpD.1 small gd f₀).mpr ?_⟩
     intro s x y sx
     exact (bigChart s (e x) (e y) sx).trans
       (ef ▸ (il_entry_image_l e ei full kpD.1 kpN.1 x y f₀)).symm

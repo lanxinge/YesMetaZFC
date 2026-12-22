@@ -50,7 +50,7 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨q, g, nq, qq⟩ := nj
     have eq := tree.sequence.2.1.2 n p q np nq
     subst q
-    exact (I.injective pp qq).1
+    balance [I.injective]
   obtain ⟨j, jk, ej⟩ := ZF.ord_range_bound_l I h reg wk (ZF.exists_inclusionInjection h I (fun _ => id)) ef
   obtain ⟨L, jl⟩ := (mat.sequence.2.2 j).mp jk
   have above {n p i f} (np : M.PairMember I n p H) (code : I.Codes p i f) : M.mem i j :=
@@ -66,7 +66,7 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨p, f, s, np, pp, _, sb⟩ := at'
     obtain ⟨a, g, A, S, pp', aa, ss, gf, xb⟩ := tree.row n p np
     obtain ⟨rfl, rfl⟩ := I.injective pp pp'
-    exact ⟨A, aa, gf.1.output_mem_of_pairMember sb, xb s B sb, above np pp⟩
+    exact ⟨A, aa, by chaseₛ, xb s B sb, above np pp⟩
   have unique {b n i k B C} (ba : Nv_branch_at_d I H b n i B) (ca : Nv_branch_at_d I H b n k C) : B = C := by
     obtain ⟨p, f, s, np, pp, sb, sf⟩ := ba
     obtain ⟨q, g, t, nq, qq, tb, tg⟩ := ca
@@ -122,15 +122,15 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
       · subst m
         obtainₛ O, emp := ⟪∅[M]⟫
         exact Or.inl ⟨O, ZF.finite_empty_l I h hw emp, fun x xu => Or.inl (ff.1.2 n U V nu mv ▸ xu)⟩
-      · exact Or.inr (restrict nm nu mv)
-      · exact Or.inl (restrict mn mv nu)
-    obtain ⟨p, pf, _, sp, free, _⟩ := fi_almost_chain_filter_l I h hw sets chain
-    obtain ⟨Y, yw, yi, low⟩ := fi_countable_pseudointersection_l I h hw hP pf free sp size
+      · balance [Or.inr, restrict]
+      · balance [Or.inl, restrict]
+    obtain ⟨p, pf, _, sp, free, _⟩ := fillₛ fi_almost_chain_filter_l via []
+    obtain ⟨Y, yw, yi, low⟩ := fillₛ fi_countable_pseudointersection_l via []
     obtain ⟨C, cl, yc⟩ := (mat.level j L jl).2 Y ⟨yw, yi⟩
     have contain n U V (nu : M.PairMember I n U f) (sub : M.MemberSubset U V) : Fe_subset_d I ω Y V := by
       obtain ⟨F, fin, uf⟩ := low U ((sr U).mpr ⟨n, nu⟩)
       exact ⟨F, fin, fun x xy => (uf x xy).imp_left (sub x)⟩
-    obtain ⟨U, _, zu⟩ := ff.2.2 z zw
+    chaseₛ [ff] at z as ⟨U, _, zu⟩
     obtain ⟨_, _, _, uu⟩ := read z U zu
     refine ⟨C, cl, fun xc => yc (fe_orth_almost_left_l I h hw (contain z U X zu (fun x xu => ((uu x).mp xu).1)) xc), ?_⟩
     intro n i B nb
@@ -153,8 +153,8 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     intro b c C bc cc
     apply Classical.byContradiction
     intro ne
-    have bf := (gg b).mp (gf.input_mem_of_pairMember bc)
-    have cf := (gg c).mp (gf.input_mem_of_pairMember cc)
+    have bf := (gg b).mp (by chaseₛ)
+    have cf := (gg c).mp (by chaseₛ)
     obtain ⟨n, x, y, nw, nx, ny, ne'⟩ := ds_differ_l I h.1 bf cf ne
     obtain ⟨m, mn, mw⟩ := hw.1.2 n nw
     obtain ⟨p, mp⟩ := (tree.sequence.2.2 m).mp mw
@@ -165,20 +165,20 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨D, da, tD⟩ := ff.1.2.2 t ((ss t).mpr tf)
     have cb := ((ends b C).mp (gr b C bc)).2 m i B ⟨p, f, s, mp, pp, sb, sB⟩
     have cd := ((ends c C).mp (gr c C cc)).2 m i D ⟨p, f, t, mp, pp, tc, tD⟩
-    have bd := nv_hit_unique_l I h hw (mat.level i A ia).1 ba da cb
-      (nv_almost_hit_l I h hw ((mat.level j L jl).1.1 C (gf.output_mem_of_pairMember bc)) cd)
+    haveₛ bd := nv_hit_unique_l via
+      [(mat.level i A ia).1, ba, nv_almost_hit_l I h hw ((mat.level j L jl).1.1 C (gf.output_mem_of_pairMember bc)) cd]
     subst D
     have eq := ff.2 s t B sB tD
     subst t
     exact ne' (sf.1.2 n x y ((sb.2 n x).mpr ⟨mn.predecessor_mem, nx⟩)
       ((tc.2 n y).mpr ⟨mn.predecessor_mem, ny⟩))⟩
   obtain ⟨a, aa⟩ := ZF.equinumerous_powerSet_functionSpace h I hP dd zo gg
-  obtainₛ k, kf, kr := ⟪g ∘ a⟫ via aa.1.1, gf
+  obtainₛ k, kf, kr := ⟪g ∘ a⟫
   refine ⟨j, L, k, jl, ⟨kf, ?_⟩, fun b C bc => ?_⟩
   · intro b c C bc cc
     obtain ⟨_, u, bu, uC⟩ := (kr b C).mp bc
     obtain ⟨_, v, cv, vC⟩ := (kr c C).mp cc
-    exact aa.1.2 b c u bu (inj.2 u v C uC vC ▸ cv)
+    balance [aa.1.2, inj.2]
   · obtain ⟨_, u, _, uC⟩ := (kr b C).mp bc
     exact ((ends u C).mp (gr u C uC)).1
 

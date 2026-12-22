@@ -19,10 +19,10 @@ private theoremₛ ol_list_rank_l (Z : M.Models ZF) (s : List M.Domain) :
     induction s with
     | nil => exact (KP.exists_empty (ZF.modelsKP Z)).imp fun _ _ x hx => (List.not_mem_nil hx).elim
     | cons y s ih =>
-      obtain_dep ⟨A,hA⟩ := ih
-      obtainₛ B, hB := ⟪A ∪ {y}⟫
+      obtainₛ A from ih
+      letₛ B := ⟪A ∪ {y}⟫
       exact ⟨B,fun x hx => (hB x).mpr (((List.mem_cons.mp hx).elim Or.inr (fun h => Or.inl (hA x h))))⟩
-  obtain_dep ⟨A,hA⟩ := cover s
+  obtainₛ A from cover s
   obtain_dep ⟨α,X,rX,aX⟩ := ZF.v_cover_l I Z A
   exact ⟨α,X,rX,fun x hx => v_transitive_l I rX A aX x (hA x hx)⟩
 
@@ -47,7 +47,7 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   -- 原扩张的代码集就是地面代码集的规范像，故理论中的每个代码属于 Vω。
   have tK : M.MemberSubset T K := by
     let ZH := preserves_zf_l L Z h
-    have hwH := image_omega_kp_l i inj ifull Z (ZF.modelsKP ZH) hw
+    haveₛ hwH := image_omega_kp_l via [Z, ZF.modelsKP ZH]
     obtain_dep ⟨F,cF⟩ := scode_exists_l I Z hw
     obtain_dep ⟨_,_,_,_,_,_,_,_,U,_,_,cU,sub,_⟩ := hT
     have eu := scode_unique_l _ ZH.1 cU (image_scode_l Z ZH i inj ifull hw hwH cF)
@@ -79,12 +79,12 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   clear hT ha eq
   obtain_dep ⟨P,U,car,order,OP,_⟩ := ft_exists_l Z ω V
   have kv := ZF.v_mem_l I Z rK rV ωδ
-  have sv := v_power_mem_l I rV regular.isLimitOrdinal kv pow
+  haveₛ sv := v_power_mem_l via [regular.isLimitOrdinal]
   obtain_dep ⟨c,cpick,absorb⟩ := ft_absorb_l C hw regular.isLimitOrdinal rV (ZF.v_ordinal_mem_l I Z rV ωδ) car order O
     (large Q (below Q (hy Q (by simp)))) kv (ZFC.v_omega_countable_l C hw rK)
   obtain_dep ⟨G,g,gc⟩ := internal_generic_l OP d onto cpick (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cpick))
   obtain_dep ⟨pred,part⟩ := absorb g gc
-  obtain_dep ⟨e,ei,ef,eg,W,_,_,limW,rankW,_,_,_,_,_,A,q,F,S₀,f,quot,iso⟩ := fe_woodin_p_l C hw wd rV car order g
+  obtain_dep ⟨e,ei,ef,eg,W,_,_,limW,rankW,_,_,_,_,_,A,q,F,S₀,f,quot,iso⟩ := fillₛ fe_woodin_p_l via []
   let E := extension_l M Z P U P G
   let CE := preserves_zfc_l OP C g
   let ZE := ZFC.models_zf_l CE
@@ -109,11 +109,9 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   -- 相对化后的反例公式有界，沿塔嵌入及坍塌传输；三个句法参数由坍塌固定。
   have moved : Formula.satisfies (ol_cut_env_l X' (e ω) (e T) (e a)) ol_cut_body_m := by
     have raw := (ft_project_elementary_l C hw rV (car.refines_l _) order g ol_cut_body_m ol_cut_body_closed_l
-      (ol_cut_env_l X ω T a) (ol_cut_env_l (J X) (J ω) (J T) (J a))
-      (Fin.cases (img a) (Fin.cases (img T) (Fin.cases (img ω) (Fin.cases (img X) (fun i => i.elim0)))))).mpr bad
+      (ol_cut_env_l X ω T a) (ol_cut_env_l (J X) (J ω) (J T) (J a)) (by rowₛ [img a, img T, img ω, img X])).mpr bad
     exact (fe_collapse_delta_l C hw ωδ regular strong rV car order g quot iso (img V) (v_transitive_l _ rδ)
-      ol_cut_body_m ol_cut_body_closed_l (lr_rel_delta_l ..) _ _
-      (Fin.cases (fix a sa) (Fin.cases (fix T sT) (Fin.cases (fix ω sω) (Fin.cases cX (fun i => i.elim0)))))).mp raw
+      ol_cut_body_m ol_cut_body_closed_l (lr_rel_delta_l ..) _ _ (by rowₛ [fix a sa, fix T sT, fix ω sω])).mp raw
   obtain_dep ⟨dE,ontoE⟩ := extension_countable_l Z (B := P) (R := U) (z := P) (G := G) d onto
   haveₛ failE := ol_local_counterexample_up_l via [((fix T sT).member_l Z order g quot iso cX).mp (Jmem.mp tX),
     ((fix a sa).member_l Z order g quot iso cX).mp (Jmem.mp aX)]
@@ -123,9 +121,9 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   let Z'' := preserves_zf_l O' Z' g'
   have first := (ol_valid_sat_l (kp_pair_l (ZF.modelsKP Z')) Z'.1 _ (.bound 2) (.bound 1) .newest).mp
     ((ol_force_truth_l O Z h' hb' j' jc' ol_valid_body_m ol_valid_body_closed_l ω T a).mp ⟨p,ph',forced⟩)
-  obtain_dep ⟨c',hc'⟩ := g'.inhabited
+  obtainₛ c' from g'.inhabited
   obtain_dep ⟨k',kc',_,_⟩ := check_map_l O' Z' g' hc'
-  have second := ol_valid_extension_l Z' first O' g' hc' k' kc'
+  haveₛ second := ol_valid_extension_l via []
   have vE : Ol_valid_d IE (e ω) (e T) (e a) := (ol_valid_sat_l IE ZE.1 _ (.bound 2) (.bound 1) .newest).mp
     ((comparison.formula_l e (k' ∘ j') eg
       (fun x => (gval_check_map_l O' Z' g' hc' k' kc' (j' x) (k' (j' x))).mpr rfl)

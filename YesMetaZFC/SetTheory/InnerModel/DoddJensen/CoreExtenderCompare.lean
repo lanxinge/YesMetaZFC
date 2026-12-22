@@ -36,7 +36,7 @@ theoremₛ expand_l {B H R L} (a : Dj_board_d k ω κ j δ A G T F)
   have hp := b.2.2.2.1
   obtain_dep ⟨z,tag,zx⟩ := fx
   exact ⟨(hp f).mpr (((sp f).mp fg).imp_left fun fn => fn.mono_target_l sub),
-    z,tag,s.coherent_l C hw ca ka sub sp hp q ta p z x zx⟩
+    z,tag,(fillₛ s.coherent_l via [hw])⟩
 
 variable (fx : Dj_eval_d k ω κ j δ f ξ x) (gy : Dj_eval_d k ω κ j δ g η y)
 include fx gy
@@ -63,7 +63,7 @@ theoremₛ unique_l (other : Dj_eval_d k ω κ j δ f ξ y) : x = y :=
   (s.compare_l C hw fx other).1.mpr ((s.compare_l C hw fx fx).1.mp rfl)
 
 omit gy in
-theoremₛ in_board_l (a : Dj_board_d k ω κ j δ A G T F) (fg) : Dj_realize_d F f ξ x := by
+theoremₛ in_board_l (a fg) : Dj_realize_d F f ξ x := by
   obtain_dep ⟨_,_,_,_,_,_,xd,_⟩ := show Dj_eval_d k ω κ j δ f ξ x from fx
   obtain_dep ⟨u,_,fu⟩ := (s.read_l C hw a).1.value_l Z ⟨f,ξ,fg,xd⟩
   exact (s.unique_l C hw fx (y := u) ⟨A,G,T,F,a,fg,xd,fu⟩).symm ▸ fu

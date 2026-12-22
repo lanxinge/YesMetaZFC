@@ -41,7 +41,7 @@ variable (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem �
     (col : Wc_map_d G R U J) (image : Wc_map_d G' R' V J')
 include oa ly dy target motion col image
 
-theoremₛ Ew_motion_d.formula_l {l} {φ : Formula 1 l} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+theoremₛ Ew_motion_d.formula_l {l} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (ρ η : Env M l) (par : ∀ i, Ew_pair_d J L J' (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨ps,rep⟩ := Classical.axiomOfChoice par
@@ -53,7 +53,7 @@ theoremₛ Ew_motion_d.formula_l {l} {φ : Formula 1 l} (hd : φ.IsDelta0) (hc :
   have move i := motion.2 (val i).2.1
   have dx := map.inject.1.input_mem_of_pairMember dd
   exact (raw.los_l Z hw ob lx dx base col (ps := ps) (η := ρ) left hd hc).trans
-    ((ew_shift_iff_l Z hw ob lx base map dd sub inj push target nodes next move hd hc).trans
+    ((fillₛ ew_shift_iff_l via []).trans
       (out.los_l Z hw oa ly dy target image (ps := qs) (η := η) right hd hc).symm)
 
 theoremₛ Ew_motion_d.collapse_l :
@@ -65,18 +65,17 @@ theoremₛ Ew_motion_d.collapse_l :
     obtain_dep ⟨p,pg,px⟩ := col.onto x xu
     obtain_dep ⟨q,qg,pq⟩ := motion.1.2.1 p pg
     obtain_dep ⟨y,_,qy⟩ := image.function.2.1 q qg
-    exact ⟨y,p,q,px,pq,qy⟩
+    balance via []
   case bound =>
     rintro _ _ _ ⟨_,_,_,_,qy⟩
-    exact (image.function.bound_l qy).2
+    chaseₛ [image]
   case unique =>
     rintro x _ y z ⟨p,q,px,pq,qy⟩ ⟨p',q',px',pq',qz⟩
     have eq := raw.kernel_l Z hw ob lx dx base col px px'
     have node {u v} (uv : Rd_entry_d u v J) := (raw.node u).mp (col.function.bound_l uv).1
     have dest {u v} (uv : Rd_entry_d u v J') := (out.node u).mp (image.function.bound_l uv).1
     exact (out.equal_l Z hw oa ly dy target image qy qz).mpr
-      (eq.shift_l Z hw ob lx base map dd sub inj push (node px) (node px') (dest qy) (dest qz)
-        (motion.2 pq) (motion.2 pq'))
+      (fillₛ eq.shift_l via [node px, node px', dest qy, dest qz, motion.2 pq, motion.2 pq'])
   have law : Ew_square_d J L J' τ := fun x y =>
     (read x y).trans (and_iff_right_of_imp fun ⟨_,_,px,_⟩ => (col.function.bound_l px).2)
   have elem {l} {φ : Formula 1 l} (hd : φ.IsDelta0) (hc : φ.FreeClosed) (ρ η : Env M l)
@@ -85,9 +84,9 @@ theoremₛ Ew_motion_d.collapse_l :
       hd hc ρ η (fun i => (law _ _).mp (val i))
   refine ⟨τ,⟨⟨fn,?_⟩,@elem⟩,law⟩
   intro x y z xz yz
-  let ρ (x y : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
+  let ρ (x y : M.Domain) := envₛ[x, y]
   have eq := elem (φ := Formula.extensionalEq .newest (.bound 1)) (.atom ..)
-    (by simp -implicitDefEqProofs) (ρ x y) (ρ z z) (Fin.cases xz (fun _ => yz))
+    (by closedₛ) (ρ x y) (ρ z z) (by rowₛ)
   simp only [Formula.satisfies_extensionalEq_iff_eq Z.1] at eq
   exact eq.mpr rfl
 

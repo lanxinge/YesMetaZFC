@@ -16,7 +16,7 @@ private theoremₛ it_iso_inverse_l {B N s t}
     (inv_raw : ∀ x y, Rd_entry_d x y t ↔ M.mem x B ∧ Rd_entry_d y x s) :
     M.IsSetBijectionFromTo I t B N ∧ ∀ x y, Rd_entry_d x y t ↔ Rd_entry_d y x s := by
   have inv x y : Rd_entry_d x y t ↔ Rd_entry_d y x s :=
-    (inv_raw x y).trans ⟨And.right, fun h => ⟨hsb.1.1.output_mem_of_pairMember h, h⟩⟩
+    (inv_raw x y).trans ⟨And.right, fun h => ⟨by chaseₛ, h⟩⟩
   refine ⟨⟨⟨ht, fun x₁ x₂ y h₁ h₂ =>
     hsb.1.1.1.2 y x₁ x₂ ((inv x₁ y).mp h₁) ((inv x₂ y).mp h₂)⟩,
     fun y hy => ?_⟩, inv⟩
@@ -56,18 +56,18 @@ theoremₛ It_active_d.collapse_l
   subst Y₁ S₁
   have localData := loc
   obtain_dep ⟨hwX,hκ,hℓ,hF,_⟩ := localData
-  obtain_dep ⟨κ',hκ',kκ⟩ := fx.1.1.2.2 κ hκ
-  obtain_dep ⟨ℓ',hℓ',lℓ⟩ := fx.1.1.2.2 ℓ hℓ
-  obtain_dep ⟨F',hF',fF⟩ := fx.1.1.2.2 F hF
+  chaseₛ [fx.1] at κ as ⟨κ',hκ',kκ⟩
+  chaseₛ [fx.1] at ℓ as ⟨ℓ',hℓ',lℓ⟩
+  chaseₛ [fx.1] at F as ⟨F',hF',fF⟩
   have ext : Rf_ext_d I X R := fun x hx₀ y hy same => congrArg Subtype.val
     (hx.1.eq_of_same_members ⟨x,hx₀⟩ ⟨y,hy⟩ (fun t => same t.val t.property))
-  obtain ⟨wω,digits⟩ := numbers.omega_image_mem_l I Z hw ext mx mx' cx.transitive fx
+  obtain ⟨wω,digits⟩ := fillₛ numbers.omega_image_mem_l via [cx.transitive]
   obtain_dep ⟨z',numbers',zs⟩ := rr_layer_mem_l I Z mx' cx.transitive owner.omega_mem (hw.transitive kp)
   have bx := cx.bijection_l kp
   have by₀ := cy.bijection_l kp
   have digit n m' : Rd_entry_d n m' z' ↔ ∃ m, Rd_entry_d n m z ∧ Rd_entry_d m m' σ := by
     constructor
-    · chaseₛ [numbers.injection.1.2]
+    · balance via [numbers.injection.1.2]
     · rintro ⟨m,nm,mm'⟩
       exact (zs n m').mpr ⟨numbers.injection.1.input_mem_of_pairMember nm,
         fx.1.1.1.2 m n m' (digits n m nm) mm'⟩
@@ -77,20 +77,20 @@ theoremₛ It_active_d.collapse_l
     fun _ _ _ a a' B B' _ _ _ _ _ ak aa BB => (chart a' B').mpr ⟨a,B,ak,aa,BB⟩
   have identity := agreement'.identity_l Z mx' my' cx.transitive cy.transitive
   have fs := owner.read_source_l Z
-  have agree := agreement'.mem_l Z fs mx' my' cy.transitive zs
+  haveₛ agree := agreement'.mem_l via [cy.transitive]
   have locality := loc.map_l Z hw mx mx'.1 fx wω kκ lℓ fF
-  obtain_dep ⟨u,_,ku⟩ := agreement.injection.1.2.2 κ agreement.critical
-  have hκY : M.mem κ' Y' := by chaseₛ [fy.1.1.2, agreement.injection.1]
+  chaseₛ [agreement.injection, agreement.critical] at κ as ⟨u,_,ku⟩
+  chaseₛ [fy.1.1.2, agreement.injection.1] as hκY : M.mem κ' Y'
   have ord := (locality.ordinals_l kp cx.transitive ⟨c',mx'⟩).1
-  have hN' := fx.native_models_l Z hw mx mx'.1 hx
+  haveₛ hN' := fx.native_models_l via [mx'.1]
   have hωκ' : M.mem ω κ' := ((mx'.2 ω κ').mp
     (locality.read_l I mx'.1.2.1 (kp_pair_l hN') hN'.1
       ⟨ω, locality.1⟩ ⟨κ', locality.2.1⟩ ⟨ℓ', locality.2.2.1⟩ ⟨F', locality.2.2.2.1⟩).uncountable).2.2
   obtain_dep ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω hωκ')
-    (sc_ordinal_small_l Z hw cy.transitive my' parent.theory hκY ord)
+    (fillₛ sc_ordinal_small_l via [cy.transitive, parent.theory])
   have family := (locality.measures_l Z hw fs ⟨c',mx'⟩ owner.theory).transfer_l agree
   have coherent := (locality.coherent_l Z fs ⟨c',mx'⟩).transfer_l Z agree
-  obtain_dep ⟨J',O',Z',A',q',V',W',r',a,B,U,system,lim,mb,_⟩ := ep_ultrapower_l Z source family coherent
+  obtain_dep ⟨J',O',Z',A',q',V',W',r',a,B,U,system,lim,mb,_⟩ := fillₛ ep_ultrapower_l via []
   have raw' := system.toEp_graph_d.raw_l Z fs mx' owner.theory source my' hκ' hℓ' hF' numbers' zs
     agreement' identity family coherent
   have length' x : M.mem x ℓ' ↔ M.mem x X' ∧ Rd_entry_d x ℓ' R' :=
@@ -100,10 +100,10 @@ theoremₛ It_active_d.collapse_l
     source.cardinal_mem source.finite.mem_l (source.finite_l kp) (source.cardinal_small_l kp)
   have small n m D y (hn : M.mem n ω) (nm : Rd_entry_d n m z)
       (ds : Er_space_d I X R κ m D) (Dy : Rd_entry_d D y k) : Rf_small_d I Y S y := by
-    obtain_dep ⟨D',_,DD⟩ := fx.1.1.2.2 D (ds.elim fun h _ => h 0)
+    chaseₛ [fx.1, (ds.elim fun h _ => h 0)] at D as ⟨D',_,DD⟩
     obtain_dep ⟨y',hy',yy⟩ := fy.1.1.2.2 y (agreement.injection.1.output_mem_of_pairMember Dy)
     have ds' : Er_space_d I X' R' κ' n D' := Rr_truth_d.map_l I Z hw mx mx'.1 fx
-      (ep_space_m_freeClosed _ _ _ rfl rfl rfl) ds (Fin.cases DD (Fin.cases (digits n m nm) (fun _ => kκ)))
+      (ep_space_m_freeClosed _ _ _ rfl rfl rfl) ds (by rowₛ)
     have sp := ((er_space_mem_l I Z.1 fs mx' hκ' hn).mp ds').2
     have eq := identity D' y' ((chart D' y').mpr ⟨D,y,Dy,DD,yy⟩)
     subst y'
@@ -130,8 +130,8 @@ theoremₛ It_active_d.collapse_l
   · intro x _ y₁ y₂ h₁ h₂
     exact hsb.1.2 y₁ y₂ x h₁ h₂
   · intro x _ y hxy
-    exact hsb.1.1.input_mem_of_pairMember hxy
-  obtain ⟨bt, inv⟩ := it_iso_inverse_l Z hsb ht inv_raw
+    chaseₛ
+  obtain ⟨bt, inv⟩ := fillₛ it_iso_inverse_l via []
   have et := smap_of_iso_l I Z hw mb mn bt (fun x y x₀ y₀ h₁ h₂ =>
     (es.relation_l I Z hw mn mb ((inv x x₀).mp h₁) ((inv y y₀).mp h₂)).symm)
   obtain_dep ⟨e,ee,ec⟩ := smap_comp_l I Z et fn
@@ -150,12 +150,11 @@ theoremₛ It_active_d.collapse_l
   have ultra : It_ultra_d I ω κ' ℓ' F' d' b' i :=
     ⟨Y',S',N',T',J',O',Z',A',q',V',W',r',a,B,U,u,e,my',mn',system,lim,mb,
       iso.graph_l,be,ee,eu,(fillₛ Er_constants_d.mem_l via [Z, cu]),ei,comp⟩
-  obtain_dep ⟨p',pay',active'⟩ := ultra.active_l Z fs mx' owner.theory source my' locality agree family coherent
+  obtain_dep ⟨p',pay',active'⟩ := fillₛ ultra.active_l via [owner.theory]
   refine_pack ⟨κ,ℓ,F,κ',ℓ',F',i,p',K,payload,kκ,lℓ,fF,pay',active',locality,agree,source,family,coherent,ultra,?_⟩
   intro x x' y y' xx xy yy
   obtain_dep ⟨v,hv,yv⟩ := es.1.1.2.2 y (embed.1.1.output_mem_of_pairMember xy)
-  have xv := (square j u (fn0_of_function_l kp embed.1.1) (fn0_of_function_l kp eu.1.1)
-    constants cu x x' y v xx xy).mp yv
+  have xv := (fillₛ square via [fn0_of_function_l kp embed.1.1, fn0_of_function_l kp eu.1.1, v]).mp yv
   exact (comp.2 x' y').mpr ⟨v,xv,(ec v y').mpr ⟨hv,y,(inv v y).mpr yv,yy⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

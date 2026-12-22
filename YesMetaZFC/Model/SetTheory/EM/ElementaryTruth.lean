@@ -44,7 +44,7 @@ theoremₛ Smap_d.mc_truth_l (hw : M.IsOmega ω) (map : Smap_d I ω c d X Y j)
     rcases (ZF.ordinalAddition_mem_iff Z I om add).mp ik with h | ⟨b, bm, plus⟩
     · exact ((head'.2 i y).mp (st i h x y ((head.2 i x).mpr ⟨h, iq⟩) xy)).2
     · have bx := (tail.2 b x).mpr ⟨bm, i, plus, iq⟩
-      have yx := emb.1.2 x y x xy (fix x (hp.output_mem_of_pairMember bx))
+      have yx := emb.1.2 x y x xy (fix x (by chaseₛ))
       subst y
       obtain_dep ⟨_, e, ed, ex⟩ := (tail'.2 b x).mp bx
       obtain_dep ⟨_, _, unique'⟩ := ZF.ordinalAddition_existsUnique Z I n (om.mem bm)

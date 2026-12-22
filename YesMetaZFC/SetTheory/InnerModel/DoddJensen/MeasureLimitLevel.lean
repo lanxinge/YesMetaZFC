@@ -20,7 +20,7 @@ theoremₛ dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     (closed : ∀ s : Dj_lim_node_m I Q P, Ra_closed_d s.pred s.carrier) : Ra_closed_d V Y := by
   refine ⟨?_, ?_⟩
   · intro op a b c ha hb hc t rt
-    let v : Fin 3 → {z // M.mem z Y} := Fin.cases ⟨a, ha⟩ (Fin.cases ⟨b, hb⟩ (fun _ => ⟨c, hc⟩))
+    let v : Fin 3 → {z // M.mem z Y} := [⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩].get
     obtain ⟨s, x, eq⟩ := dj_lim_params_l h root v
     let ρ : s.env_m 3 := ⟨x, fun _ => x 0⟩
     let η : Env (smdl_structure_l I (R := W) dst.1.2.1) 3 := ⟨v, fun _ => v 0⟩
@@ -37,9 +37,9 @@ theoremₛ dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     obtain ⟨s, x, eq⟩ := dj_lim_params_l h root (fun _ : Fin 1 => ⟨a, ha⟩)
     let ρ : s.env_m 1 := ⟨x, fun _ => x 0⟩
     let η : Env (smdl_structure_l I (R := W) dst.1.2.1) 1 := ⟨fun _ => ⟨a, ha⟩, fun _ => ⟨a, ha⟩⟩
-    obtain_dep ⟨u, hu⟩ := ra_cut_exists_l k s.pred (x 0).val
+    obtainₛ u from ra_cut_exists_l k s.pred (x 0).val
     have sat := (pr_exists_cut_l I k s.stage (tx s) ρ).mpr ⟨u, (closed s).2 _ (x 0).property u hu, hu⟩
-    let p : Formula 1 1 := .existsE (pr_cut_m (.bound 1) .newest)
+    let p := class! ⟪x | ∃ y, ⌜pr_cut_m⌝ₚ(x, y)⟫
     have dp : Pr_sigma1_d p := .existsE (.bounded (.cut _ _))
     have cp : p.FreeClosed := pr_cut_closed_l _ _ rfl rfl
     have tr := dj_lim_sigma_l (dst := dst) k h move dp cp s ρ η eq

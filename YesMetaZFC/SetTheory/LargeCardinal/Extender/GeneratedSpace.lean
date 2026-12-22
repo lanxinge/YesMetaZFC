@@ -47,10 +47,10 @@ theoremₛ Eg_source_d.space_l (nw : M.mem n ω) (sp : Ep_space_d d n D) (dd : R
     transferₛ from cert via emb.delta using [image,nn,dd,mb,rs,gh,ra_fs_cert_delta_l] reading ra_fs_cert_sat_l
   exact fun q => (new.space_l Z hw q).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
 
-theoremₛ Eg_source_d.spaces_l (nw : M.mem n ω) :
+theoremₛ Eg_source_d.spaces_l (nw) :
     ∃ D D', M.mem D X ∧ Ep_space_d d n D ∧ Rd_entry_d D D' j ∧ Ep_space_d d' n D' := by
   obtain_dep ⟨D,dx,sp⟩ := src.space n nw
-  obtain_dep ⟨D',_,dd⟩ := emb.inject.1.2.2 D dx
+  chaseₛ [emb.inject] at D as ⟨D',_,dd⟩
   exact ⟨D,D',dx,sp,dd,src.space_l Z hw emb image nw sp dd⟩
 
 omit src hw image in
@@ -73,21 +73,21 @@ theoremₛ Wd_crit_d.fixed_seq_l (crit : Wd_crit_d I X j d d') (md : M.mem m d) 
   exact eq.symm ▸ hh
 
 /-- 用源函数的值域给目标值一个属于像的集合界。 -/
-theoremₛ Eg_at_d.enclose_l (nw : M.mem n ω)
+theoremₛ Eg_at_d.enclose_l (nw)
     (rep : Eg_at_d X j d n q y) : ∃ B B', M.mem B X ∧ Rd_entry_d B B' j ∧ M.mem y B' := by
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb image nw
+  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via []
   obtain_dep ⟨f,fx,fun',g,fg,val⟩ := rep
   obtain_dep ⟨B,bx,ran⟩ := src.closed.exists_l k .range fx fx fx
-  obtain_dep ⟨B',_,bb⟩ := emb.inject.1.2.2 B bx
+  chaseₛ [emb.inject] at B as ⟨B',_,bb⟩
   have fn := (fun'.at_l Z.1 sp).retarget_l (C := B) (fun x z xz => (ran z).mpr ⟨x,xz⟩)
   have gt : Fn0_d D' B' g := by
     transferₛ from fn via emb.delta using [dd,bb,fg,fn0_delta_l] reading fn0_sat_l
-  exact ⟨B,B',bx,bb,(gt.bound_l val).2⟩
+  chaseₛ
 
 theoremₛ Eg_span_d.mem_l (ty : M.TransitiveSet Y)
     (rep : Eg_span_d ω X j d χ y) : M.mem y Y := by
   obtain_dep ⟨n,nw,_,_,at'⟩ := rep
-  obtain_dep ⟨_,B,_,bb,yb⟩ := at'.enclose_l Z hw src emb image nw
-  exact ty B (emb.inject.1.output_mem_of_pairMember bb) y yb
+  obtain_dep ⟨_,B,_,bb,yb⟩ := fillₛ at'.enclose_l via []
+  exact ty B (by chaseₛ [emb.inject.1]) y yb
 
 end YesMetaZFC.SetTheory.LargeCardinal

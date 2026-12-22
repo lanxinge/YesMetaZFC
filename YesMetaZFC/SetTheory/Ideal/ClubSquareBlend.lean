@@ -27,14 +27,14 @@ theoremₛ oc_omega_floor_l (Z : M.Models ZF) {ω α} (hw : M.IsOmega ω) (ao : 
       obtain ⟨i,ij,p,pi,r,rw,xp⟩ := (ZF.ordinalMultiplication_mem_iff Z I wo jo bj).mp xb
       obtain ⟨s,ss,sw⟩ := hw.1.2 r rw
       obtain ⟨y,ys,_⟩ := ZF.ordinalAddition_existsUnique Z I p (wo.mem sw)
-      have po := ZF.ordinalMultiplication_isOrdinal Z I wo (jo.mem ij) pi
+      haveₛ po := ZF.ordinalMultiplication_isOrdinal via [jo.mem ij]
       exact ⟨y,(ZF.ordinalMultiplication_mem_iff Z I wo jo bj).mpr ⟨i,ij,p,pi,s,sw,ys⟩,
         ZF.ordinalAddition_isIncreasingOnOrdinals Z I po r s (wo.mem rw) (wo.mem sw) ss.predecessor_mem x y xp ys⟩
     · exact Or.inl (fun x hx => ne ⟨x,hx⟩)
   · rintro c ⟨m,mw,k,ko,ck,ac⟩
     obtain ⟨rfl,rfl⟩ := un k m ⟨ko,mw,c,ck,ac⟩
     obtain ⟨_,_,eq⟩ := ZF.ordinalMultiplication_existsUnique Z I ω jo
-    exact (eq c ck).trans (eq b bj).symm
+    balance [eq]
 
 set_predicate Oc_shelah_exception_d / oc_shelah_exception_m (ω χ α) in M using I :=
   ⟪∃ b, Oc_omega_floor_d(ω,α,b) ∧ Formula.satisfies_isCofinality_iff(χ,b)⟫
@@ -62,7 +62,7 @@ theoremₛ oc_shelah_blend_prefix_l {ω χ α b T F F' C}
   refine and_congr_right fun h => and_congr_right fun exc => exists_congr fun D => and_congr ?_ Iff.rfl
   have βb := club.1.1 β βW
   have βα := bα.elim (fun e => e ▸ βb) (ao.transitive b · β βb)
-  exact (sub.2 β D).trans (and_iff_right βα)
+  balance [sub.2]
 
 
 /-- 极限序数就是自己的有限尾起点。 -/

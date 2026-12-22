@@ -21,7 +21,7 @@ universe u v w x
 namespace Env
 
 /-- 两个环境在完整 bound 上下文上逐点一致。 -/
-noncomputable def SameBoundStack {σ : Signature.{u, v, w}}
+noncomputable defₛ SameBoundStack {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : Env M bound free) : Prop :=
@@ -74,11 +74,11 @@ end SameBoundStack
 两个环境在给定自由变量支持上一致。
 bound 赋值整体一致；free 赋值只比较支持中的上下文位置。
 -/
-noncomputable def AgreesOn {σ : Signature.{u, v, w}}
+noncomputable defₛ AgreesOn {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (support : FreeSupport σ free)
-    (left right : Env M bound free) : Prop :=
+    (left right) : Prop :=
   SameBoundStack left right ∧
     ∀ {sort} (entry : Variable free sort),
       support.Contains entry.position →
@@ -90,7 +90,7 @@ namespace AgreesOn
 theoremₛ refl {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
-    (support : FreeSupport σ free) (env : Env M bound free) :
+    (support) (env : Env M bound free) :
     AgreesOn support env env :=
   ⟨SameBoundStack.refl env, fun _ _ => rfl⟩
 
@@ -278,7 +278,7 @@ noncomputable def AllSameBoundStack {σ : Signature.{u, v, w}}
 end Supported
 
 /-- 在给定支持上用 source 覆盖 base 的 free 赋值。 -/
-noncomputable def overlay {σ : Signature.{u, v, w}}
+noncomputable defₛ overlay {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (support : FreeSupport σ free)
@@ -330,19 +330,15 @@ theoremₛ overlay_agreesOn_base_of_disjoint {σ : Signature.{u, v, w}}
         exact False.elim (hNotMem hValue)
 
 /-- 按列表顺序合并有限支持环境；较早条目的支持优先。 -/
-noncomputable def merge {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (base : Env M bound free) :
+noncomputable defₛ merge ..
+    (base) :
     List (Supported M bound free) → Env M bound free
   | [] => base
   | entry :: rest => overlay entry.support entry.env (merge base rest)
 
 /-- 合并环境保留基环境的完整 bound 赋值。 -/
-theoremₛ merge_sameBoundStack {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (base : Env M bound free) (entries : List (Supported M bound free)) :
+theoremₛ merge_sameBoundStack ..
+    (base) (entries : List (Supported M bound free)) :
     SameBoundStack (merge base entries) base := by
   induction entries with
   | nil =>

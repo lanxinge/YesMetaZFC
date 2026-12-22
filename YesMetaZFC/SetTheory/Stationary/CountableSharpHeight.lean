@@ -42,18 +42,18 @@ theoremₛ cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
   have limitF := (rt_limit_l tr nt f d).mp reg.isLimitOrdinal
   have limit : N.IsLimitOrdinal δ := by
     refine ⟨image_ordinal_reflect_l j ji jf zF.1 limitF.1,?_,?_⟩
-    · obtain_dep ⟨x,hx⟩ := limitF.2.1
+    · obtainₛ x from limitF.2.1
       balance via [(jf δ x).mp hx]
     · intro x hx
       obtain_dep ⟨y,hy,hxy⟩ := limitF.2.2 (j x) (mem.mpr hx)
       obtain ⟨a,ha,rfl⟩ := (jf δ y).mp hy
-      exact ⟨a,ha,mem.mp hxy⟩
+      balance [mem.mp]
   have graph {μ g : N.Domain} (hμ : N.mem μ δ) (fn : N.IsSetFunctionFromTo I g μ δ) : F.mem (j g) T := by
     apply capture
     intro p hp
     obtain_dep ⟨x,y,pair⟩ := fn.1.1 p hp
     let xy : Rd_entry_d x y g := ⟨p,pair,hp⟩
-    exact ⟨x,y,limit.1.transitive μ hμ x (fn.input_mem_of_pairMember xy),fn.output_mem_of_pairMember xy,pair⟩
+    exact ⟨x,y,limit.1.transitive μ hμ x (by chaseₛ),by chaseₛ,pair⟩
   have imageFn {μ g} (fn : N.IsSetFunctionFromTo I g μ δ) : F.IsSetFunctionFromTo J (j g) (j μ) (j δ) :=
     image_function_l (hEN := zF.1) (hPN := KP.exists_pair f) j ji jf fn
   have forbid (μ : N.Domain) (hμ : N.mem μ δ) (g : N.Domain) (cofinal : N.IsCofinalOrdinalSequence I g μ δ) : False := by
@@ -69,19 +69,19 @@ theoremₛ cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
       constructor
       · intro hy
         obtain ⟨v,hv,rfl⟩ := (jf Q y).mp hy
-        obtain_dep ⟨x,hx⟩ := (range v).mp hv
+        obtainₛ x from (range v).mp hv
         exact ⟨j x,(ent x v g).mp hx⟩
       · rintro ⟨x,xy⟩
         obtain_dep ⟨u,v,uv,_,rfl⟩ := (image_entries_l j jf cofinal.isSetFunctionFromTo.1.1 x y).mp xy
         exact mem.mpr ((range v).mpr ⟨u,uv⟩)
     have cof := image_cofinal_subset_l j ji jf zN.1 (fun _ => KP.mem_minimal_exists_d f) (cofinal.range_isCofinalSubset zN.1 range)
     have cf : F.IsCofinalOrdinalSequence J (j g) (j μ) (j δ) := by
-      refine ⟨limitF,⟨vals,?_⟩,⟨limitF.1,vals,j Q,rangeF,cof.2.2⟩,fun _ _ _ hx => fn.output_mem_of_pairMember hx⟩
+      refine ⟨limitF,⟨vals,?_⟩,⟨limitF.1,vals,j Q,rangeF,cof.2.2⟩,fun _ _ _ hx => by chaseₛ⟩
       intro i hi i' hi' ii y y' iy iy'
       obtain ⟨i,hi₀,rfl⟩ := (jf μ i).mp hi
       obtain ⟨i',hi₁,rfl⟩ := (jf μ i').mp hi'
-      obtain ⟨y,_,rfl⟩ := (jf δ y).mp (fn.output_mem_of_pairMember iy)
-      obtain ⟨y',_,rfl⟩ := (jf δ y').mp (fn.output_mem_of_pairMember iy')
+      obtain ⟨y,_,rfl⟩ := (jf δ y).mp (by chaseₛ)
+      obtain ⟨y',_,rfl⟩ := (jf δ y').mp (by chaseₛ)
       exact mem.mpr (cofinal.2.1.2 i hi₀ i' hi₁ (mem.mp ii) y y' ((ent _ _ _).mpr iy) ((ent _ _ _).mpr iy'))
     have ft := (rt_function_from_l tr nt zF.1 (KP.exists_pair f) pairT c a d).mpr fn
     obtainₛ Y, yr := ⟪ranₛ(c)⟫
@@ -101,9 +101,9 @@ theoremₛ cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
     have fn := imageFn bj.1.1
     have inj : F.IsSetInjectionFromTo J (j g) (j μ) (j δ) := ⟨fn,by
       intro x y z xz yz
-      obtain ⟨x,hx,rfl⟩ := (jf μ x).mp (fn.input_mem_of_pairMember xz)
-      obtain ⟨y,hy,rfl⟩ := (jf μ y).mp (fn.input_mem_of_pairMember yz)
-      obtain ⟨z,hz,rfl⟩ := (jf δ z).mp (fn.output_mem_of_pairMember xz)
+      obtain ⟨x,hx,rfl⟩ := (jf μ x).mp (by chaseₛ)
+      obtain ⟨y,hy,rfl⟩ := (jf μ y).mp (by chaseₛ)
+      obtain ⟨z,hz,rfl⟩ := (jf δ z).mp (by chaseₛ)
       exact congrArg j (bj.1.2 _ _ _ ((ent _ _ _).mpr xz) ((ent _ _ _).mpr yz))⟩
     have bh : F.IsSetBijectionFromTo J (j g) (j μ) (j δ) := ⟨inj,by
       intro y hy
@@ -169,7 +169,7 @@ theoremₛ cs_support_value_bound_l {B R b σ S μ : M.Domain}
     exact (eval.function.bound_l (read ((supp_entry_l M supp tS tp).1) tx)).2
   have size := ZFC.surjection_bound_l J (preserves_zfc_l O hZFC g)
     (fn0_function_l (ZF.modelsKP zN) eval.function) (fun x hx => eval.onto x hx)
-  obtainₛ a, aa := ⟪A ↪ Y⟫ using J via sub
+  obtainₛ a, aa := ⟪A ↪ Y⟫ using J
   obtain_dep ⟨u,uu⟩ := size
   obtainₛ v, vv := ⟪u ∘ a⟫ via aa, uu
   balance [ZF.exists_compositionInjection, (image_injection_l k ki kf inj)]
@@ -186,7 +186,7 @@ theoremₛ cs_low_name_bound_l {ω m W B R b τ : M.Domain} (hw : M.IsOmega ω) 
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     ∃ μ, M.mem μ m ∧ N.CardinalLessOrEqual J A (k μ) := by
   obtain_dep ⟨S,sW,tS,supp⟩ := np_small_support_l Z rank reg.isLimitOrdinal tW (qval_name_l value)
-  obtain_dep ⟨μ,μm,small⟩ := ZFC.inaccessible_member_small_l hZFC hw above reg strong rank sW
+  obtain_dep ⟨μ,μm,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rank, sW]
   exact ⟨μ, μm, by balance [cs_support_value_bound_l, acc.inv]⟩
 
 /-- 原小强迫的两个序数坐标有旧平方为界，故右侧正则性可由 T 反射。 -/
@@ -206,7 +206,7 @@ theoremₛ cs_product_height_l (zF) {m W B R b δ c S : M.Domain}
     (extension_l M Z B R b G).IsRegularCardinal (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z gen))) (k δ) := by
   let N := extension_l M Z B R b G
   let zN := preserves_zf_l O Z gen
-  have dW := ZF.v_ordinal_mem_l I Z rank hδ
+  haveₛ dW := ZF.v_ordinal_mem_l via [Z]
   have dT : F.mem (l (k δ)) T := eq.symm ▸ fixed δ dW
   have dc : (⟨l (k δ),dT⟩ : (rt_model_l T nt).Domain) = ⟨e δ,fixed δ dW⟩ := Subtype.ext eq
   apply cs_regular_reflect_l zN zF l li lf tr dT zt (dc.symm ▸ reg)

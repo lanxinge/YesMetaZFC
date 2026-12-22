@@ -31,13 +31,13 @@ theoremₛ js_irrefl_l (hM) (x : M.Domain) : ¬ Js_lt_d x x := by
 
 theoremₛ js_trans_l (hM) {x y z : M.Domain} (hxy : Js_lt_d x y) (hyz : Js_lt_d y z) : Js_lt_d x z := by
   obtain_dep ⟨a, U, R, ha, hu, hy, hz, hyz⟩ := hyz
-  have hx := js_less_initial_l hM ha hu hy hxy
+  haveₛ hx := js_less_initial_l via []
   exact (js_less_at_l hM ha hu hx hz).mpr ((js_coherence_l hM ha hu).2.1.linear.2.1.2 x hx y hy z hz
     ((js_less_at_l hM ha hu hx hy).mp hxy) hyz)
 
 theoremₛ js_compare_l (hM) {x y : M.Domain} (hx : L_d x) (hy : L_d y) :
     x = y ∨ Js_lt_d x y ∨ Js_lt_d y x := by
-  obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases x (fun _ => y)) (Fin.cases hx (fun _ => hy))
+  obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases x (fun _ => y)) (by rowₛ)
   obtain_dep ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
   exact (ho.linear.2.2 x (hU 0) y (hU 1)).elim
     (fun he => Or.inl ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members x y he))
@@ -54,7 +54,7 @@ theoremₛ js_min_l (hM) {X} (hX : ∀ x, M.mem x X → L_d x)
 
 noncomputable def js_not_less_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    code := closedₛ .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (js_less_s.matrix.delta0.bind_l _) }
 
 theoremₛ js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain) :
@@ -63,8 +63,7 @@ theoremₛ js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain
       (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest) ↔
       js_less_s.matrix.toUnarySchema.denote ((ρ.push y).push x) T := by
     rw [S1_binary.matrix_sat_l]
-    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) js_less_s.matrix.code)
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) js_less_s.matrix.code) (by rowₛ))
   rw [S1_binary.sat_l, S1_binary.sat_l]
   simp only [schema_read, js_not_less_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE]
   change (∃ T, x = y ∨ Formula.satisfies (((ρ.push x).push y).push T)

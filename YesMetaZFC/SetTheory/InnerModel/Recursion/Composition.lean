@@ -50,8 +50,7 @@ theoremₛ Cp0_d.value_l {A B C t f g v w x : M.Domain} (h : Cp0_d A B C t f g)
   obtain_dep ⟨w', hw', y, hy, htw, hfy, hgy⟩ := h.2 v (ht.bound_l hw).1
   have eq := ht.2.2 v (ht.bound_l hw).1 w' hw' w (ht.bound_l hw).2 htw hw
   subst w'
-  exact ⟨fun hx => (h.1.2.2 v (h.1.bound_l hx).1 x (h.1.bound_l hx).2 y hy hx hgy).symm ▸ hfy,
-    fun hx => (hf.2.2 w (ht.bound_l hw).2 x (hf.bound_l hx).2 y hy hx hfy).symm ▸ hgy⟩
+  balance [h.1.2.2, h.1.bound_l]
 
 /-- 复合图的任意边精确经过唯一的中间值。 -/
 theoremₛ Cp0_d.entry_l {A B C f g h x z : M.Domain} (comp : Cp0_d A B C f g h)
@@ -59,8 +58,8 @@ theoremₛ Cp0_d.entry_l {A B C f g h x z : M.Domain} (comp : Cp0_d A B C f g h)
     Rd_entry_d x z h ↔ ∃ y, Rd_entry_d x y f ∧ Rd_entry_d y z g := by
   constructor
   · intro xz
-    obtain_dep ⟨y,_,xy⟩ := ff.2.1 x (comp.1.bound_l xz).1
-    exact ⟨y,xy,(comp.value_l ff fg xy).mp xz⟩
+    chaseₛ [ff, (comp.1.bound_l xz).1] at x as ⟨y,_,xy⟩
+    balance [comp.value_l]
   · rintro ⟨y,xy,yz⟩
     balance [Iff.mpr, comp.value_l]
 
@@ -68,9 +67,9 @@ theoremₛ Cp0_d.assoc_l {A B C X t s u f g k : M.Domain}
     (ht : Fn0_d B A t) (hs : Fn0_d C B s) (hu : Cp0_d C B A s t u) (hf : Fn0_d A X f)
     (hg : Cp0_d B A X t f g) (hk : Cp0_d C B X s g k) : Cp0_d C A X u f k := by
   refine ⟨hk.1, fun v hv => ?_⟩
-  obtain_dep ⟨w, hw, hvw⟩ := hs.2.1 v hv
-  obtain_dep ⟨z, hz, hwz⟩ := ht.2.1 w hw
-  obtain_dep ⟨x, hx, hvx⟩ := hk.1.2.1 v hv
+  chaseₛ [hs] at v as ⟨w, hw, hvw⟩
+  chaseₛ [ht] at w as ⟨z, hz, hwz⟩
+  chaseₛ [hk.1] at v as ⟨x, hx, hvx⟩
   exact_pack ⟨z, hz, x, hx, (hu.value_l hs ht hvw).mpr hwz,
     by balance [Iff.mp, hg.value_l, hk.value_l, hg.1] , hvx⟩
 
@@ -81,14 +80,13 @@ theoremₛ Cp0_d.retarget_l {A B X Y t f g : M.Domain} (h : Cp0_d A B X t f g)
     exact (h.1.2.2 v (h.1.bound_l hx).1 x (h.1.bound_l hx).2 y hy hx hvy).symm ▸ (hf.bound_l hwy).2
   refine ⟨h.1.retarget_l bound, fun v hv => ?_⟩
   obtain_dep ⟨w, hw, x, _, hvw, hwx, hvx⟩ := h.2 v hv
-  exact_pack ⟨w, hw, x, (hf.bound_l hwx).2, hvw, hwx, hvx⟩
+  balance [hf.bound_l]
 
 theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
     ∃ t, Cp0_d m n K q s t := by
-  let ρ : Env M 3 := ⟨Fin.cases s (Fin.cases q (fun _ => n)), fun _ => n⟩
+  let ρ := envₛ[s, q, n]
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (rd_entry0_m .newest (.bound 1) (.bound 3)))
+    code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, z)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   have sat i x : (S1_binary.of_delta0 φ).schema.denote ρ i x ↔
       ∃ r, M.mem r n ∧ Rd_entry_d i r q ∧ Rd_entry_d r x s := by
@@ -105,7 +103,7 @@ theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
 /-- KP 内部直接生成恒等图，同时返回逐点读取方程。 -/
 theoremₛ fn0_identity_l (hKP) (X : M.Domain) :
     ∃ q, Fn0_d X X q ∧ ∀ x y, Rd_entry_d x y q ↔ M.mem x X ∧ x = y := by
-  let φ : Delta0BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest, delta0 := deltaₛ .atom _ _ _ }
+  let φ : Delta0BinarySchema 0 := { code := closedₛ set! (y x) ⟪x = y⟫, delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
   have sat x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ x = y :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
@@ -118,7 +116,7 @@ theoremₛ fn0_identity_l (hKP) (X : M.Domain) :
 /-- KP 内的常值图，值域只须含给定常值。 -/
 theoremₛ fn0_constant_l (K : M.Models KP) {A B c} (cB : M.mem c B) :
     ∃ F, Fn0_d A B F ∧ ∀ x y, Rd_entry_d x y F ↔ M.mem x A ∧ y = c := by
-  let φ : Delta0BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 2),delta0 := deltaₛ .atom ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ set! (y _ z) ⟪y = z⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env M 1 := ⟨fun _ => c,fun _ => c⟩
   have read x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ y = c :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..)
@@ -132,9 +130,9 @@ theoremₛ fn0_constant_l (K : M.Models KP) {A B c} (cB : M.mem c B) :
 theoremₛ cp0_projection_l (hKP) {m n K q H D} (hq)
     (hH : ∀ s, M.mem s H ↔ Fn0_d n K s) (hD : ∀ t, M.mem t D ↔ Fn0_d m K t) :
     ∃ p, Fn0_d H D p ∧ ∀ s t, Rd_entry_d s t p ↔ M.mem s H ∧ Cp0_d m n K q s t := by
-  let ρ : Env M 4 := ⟨Fin.cases q (Fin.cases K (Fin.cases n (fun _ => m))), fun _ => m⟩
+  let ρ := envₛ[q, K, n, m]
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (t s q K n m) ⟪⌜cp0_m⌝ₚ(m, n, K, q, s, t)⟫
     delta0 := deltaₛ cp0_delta_l .. }
   have sat s t : (S1_binary.of_delta0 φ).schema.denote ρ s t ↔ Cp0_d m n K q s t :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ cp0_sat_l hKP.1 ..)
@@ -150,7 +148,7 @@ theoremₛ cp0_projection_id_l {n X D q p} (hD : ∀ f, M.mem f D → Fn0_d n X 
     (hs : ∀ f g, Rd_entry_d f g p ↔ M.mem f D ∧ Cp0_d n n X q f g) :
     ∀ f g, Rd_entry_d f g p ↔ M.mem f D ∧ f = g := by
   have fixed f (hf : M.mem f D) : Rd_entry_d f f p := (hs f f).mpr ⟨hf, hD f hf, fun i hi => by
-    chaseₛ⟩
+    balance via []⟩
   chaseₛ
 
 /-- 坐标函数的复合诱导反向的实际投影复合。 -/
@@ -161,8 +159,8 @@ theoremₛ cp0_projection_comp_l {m n l X D E F q s u p r t}
     (hR : ∀ f g, Rd_entry_d f g r → Cp0_d n l X s f g)
     (hT : ∀ f g, M.mem f F → Cp0_d m l X u f g → Rd_entry_d f g t) : Cp0_d F E D r p t := by
   refine ⟨ht, fun f hf => ?_⟩
-  obtain_dep ⟨g, hg, hfg⟩ := hr.2.1 f hf
-  obtain_dep ⟨k, hk, hgk⟩ := hp.2.1 g hg
+  chaseₛ [hr] at f as ⟨g, hg, hfg⟩
+  chaseₛ [hp] at g as ⟨k, hk, hgk⟩
   exact_pack ⟨g, hg, k, hk, hfg, hgk, by balance [hT, Cp0_d.assoc_l, hF, hR, hP]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

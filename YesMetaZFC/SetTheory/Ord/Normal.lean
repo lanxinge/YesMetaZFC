@@ -9,15 +9,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence` 是长度为 `length` 的序数值序列。 -/
-noncomputable def IsOrdinalValuedSequence {ℳ : Structure.{u}}
+noncomputable defₛ IsOrdinalValuedSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsSequenceOfLength 𝕀 sequence length ∧
     ∀ index, ℳ.mem index length →
       ∀ value, ℳ.PairMember 𝕀 index value sequence →
         ℳ.IsOrdinal value
 /-- `sequence` 是不下降序数序列。 -/
-noncomputable def IsNondecreasingOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsNondecreasingOrdinalSequence .. (𝕀 sequence length) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ left, ℳ.mem left length →
       ∀ right, ℳ.mem right length → ℳ.mem left right →
@@ -26,8 +25,7 @@ noncomputable def IsNondecreasingOrdinalSequence {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 right rightValue sequence →
             leftValue = rightValue ∨ ℳ.mem leftValue rightValue
 /-- `sequence` 是严格递增序数序列。 -/
-noncomputable def IsIncreasingOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsIncreasingOrdinalSequence .. (𝕀 sequence length) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ left, ℳ.mem left length →
       ∀ right, ℳ.mem right length → ℳ.mem left right →
@@ -36,21 +34,18 @@ noncomputable def IsIncreasingOrdinalSequence {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 right rightValue sequence →
             ℳ.mem leftValue rightValue
 /-- `limit` 是序数值序列全部值的上确界。 -/
-noncomputable def IsOrdinalSequenceLimit {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (limit sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsOrdinalSequenceLimit .. (𝕀) (limit sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal limit ∧
     ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
       ∃ range,
         ℳ.IsRangeOf 𝕀 range sequence ∧
           ℳ.IsUnionOf limit range
 /-- `limit` 是不下降序数序列的极限。 -/
-noncomputable def IsLimitOfNondecreasingOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (limit sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsLimitOfNondecreasingOrdinalSequence .. (𝕀 limit sequence length) : Prop :=
   ℳ.IsNondecreasingOrdinalSequence 𝕀 sequence length ∧
     ℳ.IsOrdinalSequenceLimit 𝕀 limit sequence length
 /-- 序列在定义域内的每个非零极限位置都等于此前值域的并。 -/
-noncomputable def IsContinuousOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsContinuousOrdinalSequence .. (𝕀 sequence length) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ index, ℳ.mem index length →
       ∀ value,
@@ -61,32 +56,31 @@ noncomputable def IsContinuousOrdinalSequence {ℳ : Structure.{u}}
             ℳ.IsRangeOf 𝕀 range restriction ∧
               ℳ.IsUnionOf value range
 /-- `sequence` 是严格递增且连续的序数序列。 -/
-noncomputable def IsNormalOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
+noncomputable defₛ IsNormalOrdinalSequence .. (𝕀 sequence length) : Prop :=
   ℳ.IsIncreasingOrdinalSequence 𝕀 sequence length ∧
     ℳ.IsContinuousOrdinalSequence 𝕀 sequence length
 /-- `function` 是序数类上的全定义、单值且序数值类函数。 -/
-noncomputable def IsOrdinalClassFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable defₛ IsOrdinalClassFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ℳ.IsClassFunctionOnOrdinals function ∧
     ∀ α value,
       ℳ.IsOrdinal α → function α value →
         ℳ.IsOrdinal value
 /-- `function` 在序数类上严格递增。 -/
-noncomputable def IsIncreasingOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable defₛ IsIncreasingOnOrdinals (ℳ function) : Prop :=
   ∀ left right,
     ℳ.IsOrdinal left → ℳ.IsOrdinal right → ℳ.mem left right →
       ∀ leftValue rightValue,
         function left leftValue → function right rightValue →
           ℳ.mem leftValue rightValue
 /-- `function` 在每个非零极限序数处等于此前值集合的并。 -/
-noncomputable def IsContinuousOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable defₛ IsContinuousOnOrdinals (ℳ function) : Prop :=
   ∀ α value,
     ℳ.IsLimitOrdinal α ∧ function α value →
       ∃ range, (∀ member, ℳ.mem member range ↔
           ∃ input, ℳ.mem input α ∧ function input member) ∧
         ℳ.IsUnionOf value range
 /-- `function` 是序数类上的正规函数。 -/
-noncomputable def IsNormalOrdinalFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable defₛ IsNormalOrdinalFunction (ℳ function) : Prop :=
   ℳ.IsOrdinalClassFunction function ∧
     ℳ.IsIncreasingOnOrdinals function ∧
       ℳ.IsContinuousOnOrdinals function
@@ -112,10 +106,10 @@ theoremₛ limit_value {ℳ : Structure.{u}}
   refine ⟨hNormal.1.2 α value hLimit.1 hValue, ?_, fun p hp => ?_⟩
   · obtain_dep ⟨i, hi⟩ := hLimit.2.1
     obtain_dep ⟨v, hv, _⟩ := hNormal.1.1 i (hLimit.1.mem hi)
-    exact ⟨v, normal_image_mem_limit hNormal hLimit hRange hUnion hi hv⟩
+    exact ⟨v, (fillₛ normal_image_mem_limit via [])⟩
   · obtain_dep ⟨c, hcR, hpc⟩ := (hUnion p).mp hp
     obtain_dep ⟨i, hi, hci⟩ := (hRange c).mp hcR
-    exact ⟨c, normal_image_mem_limit hNormal hLimit hRange hUnion hi hci, hpc⟩
+    exact ⟨c, (fillₛ normal_image_mem_limit via []), hpc⟩
 /-- 复合正规函数在极限处的成员可由某个指标及其中间像的复合值控制。 -/
 private theoremₛ compose_limit_witness {ℳ : Structure.{u}}
     {outer inner : ℳ.Domain → ℳ.Domain → Prop}
@@ -157,23 +151,23 @@ theoremₛ compose_limit_union_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
   · obtain_dep ⟨cv, hcvR, hvc⟩ := (hUnion v).mp hv
     obtain_dep ⟨i, hi, iv, hiv, hov⟩ := (hRange cv).mp hcvR
     exact (hoU v).mpr ⟨cv, (hoR cv).mpr
-      ⟨iv, normal_image_mem_limit hInner hLimit hiR hiU hi hiv, hov⟩, hvc⟩
+      ⟨iv, (fillₛ normal_image_mem_limit via []), hov⟩, hvc⟩
   · obtain_dep ⟨i, iv, cv, hi, hiv, hcv, hvc⟩ :=
-      compose_limit_witness hOuter hInner hLimit hInnerLimit hOuterLimit hv
+      (fillₛ compose_limit_witness via [])
     exact (hUnion v).mpr ⟨cv, (hRange cv).mpr ⟨i, hi, iv, hiv, hcv⟩, hvc⟩
 /--
 两对正规函数在极限以下逐点复合值相同，则第一对复合极限值的每个成员
 也属于第二对复合极限值。
 -/
 theoremₛ compose_limit_member_of_pointwise_eq
-    {ℳ : Structure.{u}}
-    {firstOuter firstInner secondOuter secondInner : ℳ.Domain → ℳ.Domain → Prop}
+    {ℳ}
+    {firstOuter firstInner secondOuter secondInner}
     (hFirstOuter : ℳ.IsNormalOrdinalFunction firstOuter)
     (hFirstInner : ℳ.IsNormalOrdinalFunction firstInner)
     (hSecondOuter : ℳ.IsNormalOrdinalFunction secondOuter)
     (hSecondInner : ℳ.IsNormalOrdinalFunction secondInner)
-    {limit firstInnerLimit firstLimit secondInnerLimit secondLimit : ℳ.Domain}
-    (hLimit : ℳ.IsLimitOrdinal limit)
+    {limit firstInnerLimit firstLimit secondInnerLimit secondLimit}
+    (hLimit)
     (hFirstInnerLimit : firstInner limit firstInnerLimit)
     (hFirstLimit : firstOuter firstInnerLimit firstLimit)
     (hSecondInnerLimit : secondInner limit secondInnerLimit)
@@ -183,10 +177,10 @@ theoremₛ compose_limit_member_of_pointwise_eq
         firstInner index firstInnerValue → firstOuter firstInnerValue firstValue →
         secondInner index secondInnerValue → secondOuter secondInnerValue secondValue →
           firstValue = secondValue)
-    {value : ℳ.Domain} (hValue : ℳ.mem value firstLimit) :
+    {value} (hValue : ℳ.mem value firstLimit) :
     ℳ.mem value secondLimit := by
   obtain_dep ⟨i, fiv, fv, hi, hfiv, hfv, hvfv⟩ :=
-    compose_limit_witness hFirstOuter hFirstInner hLimit hFirstInnerLimit hFirstLimit hValue
+    (fillₛ compose_limit_witness via [])
   obtain_dep ⟨siv, hsiv, _⟩ := hSecondInner.1.1 i (hLimit.1.mem hi)
   have hsivO := hSecondInner.1.2 i siv (hLimit.1.mem hi) hsiv
   obtain_dep ⟨sv, hsv, _⟩ := hSecondOuter.1.1 siv hsivO
@@ -194,10 +188,10 @@ theoremₛ compose_limit_member_of_pointwise_eq
   have hsivL := hSecondInner.2.1 i limit (hLimit.1.mem hi) hLimit.1 hi siv secondInnerLimit hsiv hSecondInnerLimit
   have hsvL := hSecondOuter.2.1 siv secondInnerLimit hsivO hSIL.1 hsivL sv secondLimit hsv hSecondLimit
   exact (hSecondOuter.1.2 secondInnerLimit secondLimit hSIL.1 hSecondLimit).transitive sv hsvL value
-    (hPointwise i hi fiv fv siv sv hfiv hfv hsiv hsv ▸ hvfv)
+    ((fillₛ hPointwise via []) ▸ hvfv)
 /-- 两对正规函数在极限以下逐点复合值相同，则它们的复合极限值相等。 -/
 theoremₛ compose_limit_eq_of_pointwise_eq
-    {ℳ : Structure.{u}} (hExt)
+    {ℳ} (hExt)
     {firstOuter firstInner secondOuter secondInner}
     (hFirstOuter hFirstInner hSecondOuter hSecondInner)
     {limit firstInnerLimit firstLimit secondInnerLimit secondLimit}
@@ -262,8 +256,7 @@ set_predicate_rule isIncreasingOrdinalSequence := satisfies_isIncreasingOrdinalS
 
 /-- 序数序列极限公式与“值域之并”语义一致。 -/
 theoremₛ satisfies_isOrdinalSequenceLimit_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (limit sequence length : Term depth) :
+    .. (𝕀 hExt) (env) (limit sequence length : Term depth) :
     satisfies env (isOrdinalSequenceLimit 𝒞 limit sequence length) ↔
       ℳ.IsOrdinalSequenceLimit 𝕀 (limit.eval env) (sequence.eval env) (length.eval env) := by
   simp only [isOrdinalSequenceLimit, Structure.IsOrdinalSequenceLimit,
@@ -314,8 +307,8 @@ set_predicate_rule isNormalOrdinalSequence := satisfies_isNormalOrdinalSequence_
 
 /-- 序数类函数公式与纸面语义一致。 -/
 theoremₛ satisfies_isClassFunctionOnOrdinals_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (function : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) :
+    .. (hExt)
+    {parameterCount depth} (env) (function : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) :
     satisfies env (isClassFunctionOnOrdinals function parameters) ↔
       ℳ.IsClassFunctionOnOrdinals (function.denote (parameters.evalEnv env)) := by
   simp only [isClassFunctionOnOrdinals, Structure.IsClassFunctionOnOrdinals,
@@ -343,8 +336,7 @@ set_predicate_rule isOrdinalClassFunction := satisfies_isOrdinalClassFunction_if
 
 /-- 序数类上的严格递增公式与纸面语义一致。 -/
 theoremₛ satisfies_isIncreasingOnOrdinals_iff
-    {ℳ : Structure.{u}}
-    {parameterCount depth : Nat} (env : Env ℳ depth) (function : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) :
+    .. (env function parameters) :
     satisfies env (isIncreasingOnOrdinals function parameters) ↔
       ℳ.IsIncreasingOnOrdinals (function.denote (parameters.evalEnv env)) := by
   simp only [isIncreasingOnOrdinals, Structure.IsIncreasingOnOrdinals,
@@ -357,8 +349,7 @@ set_predicate_rule isIncreasingOnOrdinals := satisfies_isIncreasingOnOrdinals_if
 
 /-- 序数类上的连续公式与纸面语义一致。 -/
 theoremₛ satisfies_isContinuousOnOrdinals_iff
-    {ℳ : Structure.{u}}
-    {parameterCount depth : Nat} (env : Env ℳ depth) (function : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) :
+    .. (env function parameters) :
     satisfies env (isContinuousOnOrdinals function parameters) ↔
       ℳ.IsContinuousOnOrdinals (function.denote (parameters.evalEnv env)) := by
   simp only [isContinuousOnOrdinals, Structure.IsContinuousOnOrdinals,

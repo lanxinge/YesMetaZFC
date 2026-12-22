@@ -60,7 +60,7 @@ private theoremₛ separate_l .. (φ : UnarySchema n) (ρ X) :
   obtain_dep ⟨U, tr, inside, close⟩ := rc.reflection_l (lr_queries_l φ.code.erase φ.code.closed) (ρ.push X).bound
   let w : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : Delta0UnarySchema (n+1) := {
-    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))]
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (by rowₛ)]
       lr_rel_m φ.code.erase (.bound 1) w
     delta0 := deltaₛ lr_rel_delta_l .. }
   obtain_dep ⟨Y, cut⟩ := rc.bounded_l cl ψ (ρ.push U) X
@@ -69,13 +69,13 @@ private theoremₛ separate_l .. (φ : UnarySchema n) (ρ X) :
   apply (UnarySchema.denote_iff φ ρ x).trans
   simp only [ψ, schema_read]
   exact lr_reflect_core_l φ.code.erase φ.code.closed close (ρ.push x) ((ρ.push U).push x) (.bound 1) w
-    rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (tr X (inside 0) x hx) (fun i => inside i.succ))
+    rfl (by rowₛ) (Fin.cases (tr X (inside 0) x hx) (fun i => inside i.succ))
 
 private theoremₛ power_l (X) : ∃ B : N.Domain, N.IsPowerSetOf B X := by
   obtainₛ S, power := ⟪𝒫(X.val)⟫
   obtain_dep ⟨r, V, rank, sv⟩ := ZF.v_cover_l I Z S
   obtain_dep ⟨D, cut⟩ := rc.cut r V rank
-  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom .. }
   let ρ : Env N 1 := ⟨fun _ => X, fun _ => X⟩
   obtain_dep ⟨B, sep⟩ := rc.bounded_l cl φ ρ D
   have sat x : φ.toUnarySchema.denote ρ x ↔ N.MemberSubset x X := readₛ Formula.satisfies_subset_iff ..
@@ -161,7 +161,7 @@ theoremₛ rc_model_choice_l (tr : ∀ {a b}, P a → M.mem b a → P b)
   intro A hA
   obtain_dep ⟨C, hc, choose⟩ := choose A.val A.property
     (fun a ha => by
-      obtain ⟨x, hx⟩ := hA.1 ⟨a, tr A.property ha⟩ ha
+      obtainₛ x from hA.1 ⟨a, tr A.property ha⟩ ha
       exact ⟨x.val, hx⟩)
     (by
       intro a ha b hb ne ⟨x, hx, hy⟩

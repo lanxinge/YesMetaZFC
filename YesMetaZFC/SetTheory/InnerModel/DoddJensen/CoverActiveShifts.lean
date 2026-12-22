@@ -47,12 +47,12 @@ theoremₛ Dj_regular_lift_d.shifts_l (tt : Rd_entry_d θ θ h.target.g) :
     · intro i l f b sh fb
       obtain_dep ⟨g,fg,q⟩ := unpack fb
       obtain ⟨m,low⟩ := move sh fg
-      exact code.action_l Z h gap m low (sys.action sh fg) q
+      balance [code.action_l, sys.action]
   obtain_dep ⟨B₀,cb,seed⟩ := sys.seeds
   obtain_dep ⟨B₁,cc,fixed⟩ := r.fixed
   obtain_dep ⟨B₂,cd,both⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb cc
   obtain_dep ⟨_,ou,lu⟩ := h.lift.level
-  refine ⟨E,D,system,t.iso.transitive,?_,t.map.inject.1.output_mem_of_pairMember tt,?_,B₂,cd,?_⟩
+  refine ⟨E,D,system,t.iso.transitive,?_,by chaseₛ [t.map.inject.1] ,?_,B₂,cd,?_⟩
   · intro x y z xu yu pair
     exact (ja_value_closed_l K ou lu).1 .opair x y x xu yu xu z (rd_opair_value_l Z.1 pair)
   · intro i l f b sh fb φ hd hc

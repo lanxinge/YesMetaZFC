@@ -235,16 +235,16 @@ theoremₛ cp_parse_some_l .. (hd hc) : (cp_parse_l φ).isSome := by
     simp [cp_parse_l, hp, hq]
   | neg h ih =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp⟩ := Option.isSome_iff_exists.mp (ih hc)
+    obtainₛ p from Option.isSome_iff_exists.mp (ih hc)
     simp [cp_parse_l, hp]
   | conj h k ih jh | disj h k ih jh | imp h k ih jh | iff h k ih jh =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp⟩ := Option.isSome_iff_exists.mp (ih hc.1)
-    obtain_dep ⟨q, hq⟩ := Option.isSome_iff_exists.mp (jh hc.2)
+    obtainₛ p from Option.isSome_iff_exists.mp (ih hc.1)
+    obtainₛ q from Option.isSome_iff_exists.mp (jh hc.2)
     simp [cp_parse_l, hp, hq]
   | forallMem t h ih =>
     have hc := Formula.forallMem_freeClosed t _ |>.mp hc
-    obtain_dep ⟨p, hp⟩ := Option.isSome_iff_exists.mp (ih hc.2)
+    obtainₛ p from Option.isSome_iff_exists.mp (ih hc.2)
     cases t with
     | free i => cases hc.1
     | bound i =>
@@ -252,17 +252,17 @@ theoremₛ cp_parse_some_l .. (hd hc) : (cp_parse_l φ).isSome := by
       simp [hp]
   | existsMem t h ih =>
     have hc := Formula.existsMem_freeClosed t _ |>.mp hc
-    obtain_dep ⟨p, hp⟩ := Option.isSome_iff_exists.mp (ih hc.2)
+    obtainₛ p from Option.isSome_iff_exists.mp (ih hc.2)
     cases t with
     | free i => cases hc.1
     | bound i =>
       change (do let q ← cp_parse_l _; pure (Cp_test.any i q)).isSome
       simp [hp]
 
-noncomputable def cp_delta_l {n} (φ : Delta0UnarySchema n) : Cp_code (n + 1) :=
+noncomputable defₛ cp_delta_l {n} (φ : Delta0UnarySchema n) : Cp_code (n + 1) :=
   cp_test_code_l ((cp_parse_l φ.code.erase).get (cp_parse_some_l φ.delta0 φ.code.closed))
 
-theoremₛ cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
+theoremₛ cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ) (ρ : Env M n)
     (x y : M.Domain) : Cp_eval_d (cp_delta_l φ) (ρ.push x) y ↔ Cp_bit_d (φ.toUnarySchema.denote ρ x) y := by
   obtain_dep ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
   have he : cp_delta_l φ = cp_test_code_l p := by simp [cp_delta_l, hp]

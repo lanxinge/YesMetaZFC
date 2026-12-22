@@ -64,18 +64,18 @@ theoremₛ forest_bound (base hBase input)
       Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right (by decide) h)
     rw [forestCost, Nat.pow_succ, Nat.pow_mul]
     exact cons_bound (Nat.le_trans hBase (Nat.le_pow (Nat.pow_pos (by decide))))
-      (Nat.le_trans (tree_bound base hBase head hTokens.1) (mono (Nat.le_add_right _ _)))
-      (Nat.le_trans (forest_bound base hBase tail hTokens.2) (mono (Nat.le_add_left _ _)))
+      (Nat.le_trans (fillₛ tree_bound via [hTokens.1]) (mono (Nat.le_add_right _ _)))
+      (Nat.le_trans (fillₛ forest_bound via [hTokens.2]) (mono (Nat.le_add_left _ _)))
 termination_by sizeOf input
 end
 
-noncomputable def tokens (input : List Nat) (tail : Nat) : Nat := input.foldr ObjectPacket.token tail
+noncomputable defₛ tokens (input : List Nat) (tail : Nat) : Nat := input.foldr ObjectPacket.token tail
 
-@[simp] theoremₛ tokens_nil (tail : Nat) : tokens [] tail = tail := rfl
+@[simp] theoremₛ tokens_nil (tail) : tokens [] tail = tail := rfl
 @[simp] theoremₛ tokens_cons (head : Nat) (rest : List Nat) (tail) :
     tokens (head :: rest) tail = ObjectPacket.token head (tokens rest tail) := rfl
 
-theoremₛ tokens_bytes (input : List Nat) (tail) :
+theoremₛ tokens_bytes (input tail) :
     tokens input tail = ObjectPacket.bytes (input.flatMap varint) tail := by
   induction input <;> simp_all [tokens_cons, ObjectPacket.token, ObjectPacket.bytes]
 
@@ -103,7 +103,7 @@ theoremₛ tokens_length (input) : input.length < tokens input 1 := by
 theoremₛ tokens_member (input n) (h : n ∈ input) : n ≤ tokens input 1 := by
   induction h with
   | head => exact ObjectPacket.token_number_le _ _
-  | tail _ _ ih => exact Nat.le_trans ih (ObjectPacket.token_tail_le _ _)
+  | tail _ _ ih => balance [Nat.le_trans, ObjectPacket.token_tail_le]
 
 /-- 任意成功包的原始树码都低于由包本身计算的固定项。 -/
 theoremₛ packet_bound (input) : treeValue input ≤ tableBoundValue (NatPacket.encode input) := by
@@ -113,7 +113,7 @@ theoremₛ packet_bound (input) : treeValue input ≤ tableBoundValue (NatPacket
   rw [hCode] at hLength
   have hBound := tree_bound (NatPacket.encode input + 8) (by omega) input (by
     intro n hn
-    have h := tokens_member (1 :: treeTokens input) n (List.mem_cons_of_mem 1 hn)
+    haveₛ h := tokens_member .. (List.mem_cons_of_mem 1 hn)
     rw [hCode] at h
     omega)
   exact Nat.le_trans hBound (Nat.pow_le_pow_right (by omega)

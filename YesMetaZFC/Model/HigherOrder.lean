@@ -94,22 +94,22 @@ theoremₛ ext {σ : Signature.{u, v, w}}
   · exact funext (fun sort => funext (hFree sort))
 
 /-- 在统一的 bound 栈顶部压入一个值。 -/
-noncomputable def push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) : Env M where
+noncomputable defₛ push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) : Env M where
   boundVal
     | 0 => value
     | index + 1 => env.boundVal index
   freeVal := env.freeVal
 /-- 删除 bound 栈前面的若干值。 -/
-noncomputable def drop {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount : Nat) (env : Env M) : Env M where
+noncomputable defₛ drop .. (amount : Nat) (env) : Env M where
   boundVal := fun index => env.boundVal (index + amount)
   freeVal := env.freeVal
 /-- 解释 `shiftAbove amount cutoff` 时跳过环境中的同一段。 -/
-noncomputable def skip {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount cutoff : Nat) (env : Env M) : Env M where
+noncomputable defₛ skip .. (amount cutoff : Nat) (env) : Env M where
   boundVal := fun index =>
     if index < cutoff then env.boundVal index else env.boundVal (index + amount)
   freeVal := env.freeVal
 /-- 在 bound 栈的指定深度插入一个值。 -/
-noncomputable def insertAt {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (depth : Nat) (value : M.Domain) (env : Env M) : Env M where
+noncomputable defₛ insertAt .. (depth : Nat) (value env) : Env M where
   boundVal := fun index =>
     if index < depth then
       env.boundVal index
@@ -119,7 +119,7 @@ noncomputable def insertAt {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x
       env.boundVal (index - 1)
   freeVal := env.freeVal
 @[simp]
-theoremₛ push_bound_zero {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) : (env.push value).boundVal 0 = value :=
+theoremₛ push_bound_zero .. (env value) : (env.push value).boundVal 0 = value :=
   rfl
 @[simp]
 theoremₛ push_bound_succ .. (env value) (index : Nat) :
@@ -170,7 +170,7 @@ theoremₛ insertAt_push_bound .. (depth : Nat) (env) (inserted value : M.Domain
           | succ index =>
               simp [insertAt, Nat.succ_lt_succ_iff, hLt, hEq]
 /-- 环境逐项尊重当前绑定上下文和自由变量标注。 -/
-noncomputable def WellSorted {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (context : Context σ) (env : Env M) : Prop :=
+noncomputable defₛ WellSorted {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (context : Context σ) (env) : Prop :=
   (∀ index sort, Context.lookup? context index = some sort →
     M.sortInterp sort (env.boundVal index)) ∧ (∀ sort id, M.sortInterp sort (env.freeVal sort id))
 /-- 压入一个对应 sort 的值后，环境仍尊重扩展后的上下文。 -/
@@ -188,11 +188,11 @@ theoremₛ wellSorted_push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x
         balance [hEnv.1]
   · exact hEnv.2
 /-- 从每个 simple type 的非空性选择一个规范 typed 环境。 -/
-noncomputable def canonical {σ : Signature.{u, v, w}} (M : Structure.{u, v, w, x} σ) : Env M where
+noncomputable defₛ canonical {σ} (M : Structure.{u, v, w, x} σ) : Env M where
   boundVal := fun _ => Classical.choice M.nonempty
   freeVal := fun sort _ => Classical.choose (M.sortNonempty sort)
 /-- 规范环境在空 bound 上下文下类型正确。 -/
-theoremₛ canonical_wellSorted {σ} (M : Structure.{u, v, w, x} σ) : (canonical M).WellSorted [] := by
+theoremₛ canonical_wellSorted .. (M) : (canonical M).WellSorted [] := by
   constructor
   · intro index sort hLookup
     simp [Context.lookup?] at hLookup
@@ -231,14 +231,14 @@ theoremₛ Term.eval_eq_of_env_eq {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} (env₁ env₂ : Env M) (hBound : ∀ index, env₁.boundVal index = env₂.boundVal index)
     (hFree : ∀ sort id, env₁.freeVal sort id = env₂.freeVal sort id) (term : Term σ) : Term.eval env₁ term = Term.eval env₂ term := by
 
-  cases Env.ext env₁ env₂ hBound hFree
+  cases (fillₛ Env.ext via [])
   rfl
 
 /-- 项列表解释只依赖环境的逐点取值。 -/
 theoremₛ Term.evalList_eq_of_env_eq .. (env₁ env₂ hBound hFree) (terms : List (Term σ)) :
     terms.map (Term.eval env₁) = terms.map (Term.eval env₂) := by
 
-  cases Env.ext env₁ env₂ hBound hFree
+  cases (fillₛ Env.ext via [])
   rfl
 
 mutual
@@ -311,7 +311,7 @@ theoremₛ Formula.satisfies_iff_of_wellFormed_env
       simp [Formula.Satisfies]
   | rel symbol hArguments =>
       simp only [Formula.Satisfies]
-      rw [Term.evalList_eq_of_argsWellSorted_env hArguments hBound hFree]
+      rw [(fillₛ Term.evalList_eq_of_argsWellSorted_env via [])]
   | equal hLeft hRight =>
       simp only [Formula.Satisfies]
       rw [Term.eval_eq_of_wellSorted_env hLeft hBound hFree,
@@ -338,7 +338,7 @@ namespace TermSubstitution
 `targetEnv` 是从 `sourceEnv` 按 substitution 更新自由变量得到的环境。
 bound 栈保持一致；命中的 free variable 在目标环境中解释为 replacement 在源环境中的值。
 -/
-noncomputable def EnvMatches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+noncomputable defₛ EnvMatches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     {M : Structure.{u, v, w, x} σ} (substitution : TermSubstitution σ) (sourceEnv targetEnv : Env M) : Prop :=
   (∀ index, targetEnv.boundVal index = sourceEnv.boundVal index) ∧
     ∀ sort id,
@@ -347,8 +347,8 @@ noncomputable def EnvMatches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort
         | some replacement => Term.eval sourceEnv replacement
         | none => sourceEnv.freeVal sort id
 /-- 从可采纳 substitution 与源环境构造目标环境。 -/
-noncomputable def semanticEnv {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
-    {M : Structure.{u, v, w, x} σ} (substitution : TermSubstitution σ) (sourceEnv : Env M) : Env M where
+noncomputable defₛ semanticEnv {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+    {M : Structure.{u, v, w, x} σ} (substitution sourceEnv) : Env M where
   boundVal := sourceEnv.boundVal
   freeVal := fun sort id =>
     match substitution.lookup sort id with
@@ -399,11 +399,11 @@ end EnvMatches
 end TermSubstitution
 namespace FreeVarRenaming
 /-- 自由变量平移对应的环境投影关系。 -/
-noncomputable def EnvMatches {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (offset : Nat) (sourceEnv targetEnv : Env M) : Prop :=
+noncomputable defₛ EnvMatches {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (offset : Nat) (sourceEnv targetEnv : Env M) : Prop :=
   (∀ index, targetEnv.boundVal index = sourceEnv.boundVal index) ∧
     ∀ sort id, targetEnv.freeVal sort id = sourceEnv.freeVal sort (id + offset)
 /-- 从平移后的源环境构造原编号可消费的目标环境。 -/
-noncomputable def semanticEnv {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (offset : Nat) (sourceEnv : Env M) : Env M where
+noncomputable defₛ semanticEnv .. (offset sourceEnv) : Env M where
   boundVal := sourceEnv.boundVal
   freeVal := fun sort id => sourceEnv.freeVal sort (id + offset)
 /-- 自由变量投影环境保持空上下文类型正确性。 -/
@@ -719,7 +719,7 @@ theoremₛ eval_eta .. (contract env domain codomain) (function : Term σ) (hFun
     simp only [Env.push_bound_zero]
     rw [Term.eval_shiftAbove]
     congr 1
-  rw [hPointwise, contract.eta domain codomain _ hFunction]
+  rw [hPointwise, (fillₛ contract.eta via [])]
 end ExtensionalContract
 namespace ExtensionalWitnessContract
 /-- 显式 `diff left right` 项在函数不等时确实给出区分实参。 -/

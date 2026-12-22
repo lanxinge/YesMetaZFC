@@ -23,7 +23,7 @@ theoremₛ fj_environment_l {ω} (hω : M.IsOmega ω) (κ U W F L : M.Domain) :
     obtainₛ S, hs := ⟪{a}⟫
     obtainₛ f, hf, _ := ⟪S ↦ o⟫ using I via ho
     exact ⟨S, hs, f, hf, fun x y _ hx hy =>
-      ((hs x).mp (hf.input_mem_of_pairMember hx)).trans ((hs y).mp (hf.input_mem_of_pairMember hy)).symm⟩
+      ((hs x).mp (by chaseₛ)).trans ((hs y).mp (by chaseₛ)).symm⟩
   have pair_count (a b S : M.Domain) (pair : Pair_d M S a b) : M.CardinalLessOrEqual I S ω := by
     obtain_dep ⟨A, ha, sizeA⟩ := singleton a
     obtain_dep ⟨B, hb, sizeB⟩ := singleton b
@@ -31,7 +31,7 @@ theoremₛ fj_environment_l {ω} (hω : M.IsOmega ω) (κ U W F L : M.Domain) :
       (fun x => (pair x).trans (or_congr (ha x).symm (hb x).symm))
   letₛ B := ⟪({κ, U} as A) ∪ ({W, F} as D)⟫
   have size := ZF.countable_union_two_l I Z hω (pair_count κ U A hA) (pair_count W F D hD) hB
-  obtainₛ P, hP := ⟪{B, L}⟫
+  letₛ P := ⟪{B, L}⟫
   obtain_dep ⟨χ, H, regular, above, rank, hPH⟩ := ZFC.h_cover_l I hZFC hω P
   have trans := ZF.h_transitive_l I Z rank
   have hBH := trans P hPH B ((hP B).mpr (.inl rfl))

@@ -38,20 +38,20 @@ theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
   have eval y : Formula.satisfies (η y) pr_nv_point_m ↔ Ra_nv_val_d k A C L p P' y.val :=
     pr_nv_point_read_l Z oa hC og hL hs (η y)
   obtain_dep ⟨a,n,F,r,i,m,s,s',ha,iw,mw,_,fs',ss,_,_,read⟩ :=
-    h.pullback_program_l Z hw hC hs pc ob₀ h₀ lim₀ low₀ s₀ f pp pf pr pr_nv_point_sigma1_l pr_nv_point_closed_l
+    (fillₛ h.pullback_program_l via [pr_nv_point_sigma1_l, pr_nv_point_closed_l])
   obtain_dep ⟨z,num⟩ := sc_num_exists_l I Z hw ha.1
   have zw := sc_num_natural_l I Z hw num
   obtain_dep ⟨l,idx⟩ := oc_pair_exists_l I Z ((hw.isOrdinal k).mem zw) ((hw.isOrdinal k).mem iw)
-  have lw := oc_pair_natural_l I Z hw zw iw idx
+  haveₛ lw := oc_pair_natural_l via [idx]
   have ll := f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ l lw
-  have sB := f.inject.1.input_mem_of_pairMember ss
+  chaseₛ as sB : M.mem s B₀
   obtain_dep ⟨t,kt⟩ := I.total l s
   have tB := cl₀ .opair l s l (nat₀ l lw) sB (nat₀ l lw) t (rd_opair_value_l Z.1 kt)
-  obtain_dep ⟨t',_,tt⟩ := f.inject.1.2.2 t tB
+  chaseₛ [f.inject] at t as ⟨t',_,tt⟩
   have kt' := (f.kpair_l k s₀ h.model tr₀ tr ll ss tt).mp kt
   obtain_dep ⟨T,tT,sing⟩ := cl₀.exists_l k .pair tB tB tB
   obtain_dep ⟨U,uB,prod⟩ := cl₀.exists_l k .prod (f.inject.1.input_mem_of_pairMember bb) tT tT
-  obtain_dep ⟨U',u'B,uu⟩ := f.inject.1.2.2 U uB
+  chaseₛ [f.inject] at U as ⟨U',u'B,uu⟩
   let σ (b U t : M.Domain) : Env M 3 := ⟨fun i => [b,U,t].get i,fun _ => b⟩
   let cov := Formula.forallMem (.bound 0 : Term 3) (Formula.existsMem (.bound 2) (kpair0_m .newest (.bound 1) (.bound 4)))
   have covRead b U t : Formula.satisfies (σ b U t) cov ↔
@@ -71,7 +71,7 @@ theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
   have ρo := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) h.index.1 h.index.2.2
   have xr := ρo.transitive b' br x xb
   have hx := (read ⟨x,val.mem_l trC⟩).mpr ((eval _).mpr val)
-  have yes := ((spred_read_l I k h.model q' q').1).mp ((h.query_l Z hw xr kt' pair' mw fs' iw idx num ha).2.mpr hx)
+  have yes := ((spred_read_l I k h.model q' q').1).mp ((fillₛ h.query_l via []).2.mpr hx)
   let σ₀ := envₛ[(smdl_structure_l I (R := R₀) s₀.1.2.1) | b, U, t]
   let σ₁ := envₛ[(smdl_structure_l I (R := S) h.model.1.2.1) | b', U', t']
   let ψ : Formula 1 3 := pr_some_m (.bound 0) (pr_some_m (.bound 2)
@@ -88,11 +88,11 @@ theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
       pr_base_sat_l I k s tr _ _ (kpair0_delta_l ..),kpair0_sat_l Z.1,pr_eval_l,Formula.satisfies_mem_iff]
     exact ⟨fun ⟨y,hy,q,hq,hp,mark⟩ => ⟨y,q,hy,hq,hp,(spred_read_l I k s q.val q.val).1.mp mark⟩,
       fun ⟨y,q,hy,hq,hp,mark⟩ => ⟨y,hy,q,hq,hp,(spred_read_l I k s q.val q.val).1.mpr mark⟩⟩
-  have found := (test h.model tr σ₁).mpr ⟨⟨x,tr b' (f.inject.1.output_mem_of_pairMember bb) x xb⟩,
+  have found := (test h.model tr σ₁).mpr ⟨⟨x,tr b' (by chaseₛ) x xb⟩,
     ⟨q',tr U' u'B q' q'U'⟩,xb,q'U',pair',yes⟩
   obtain_dep ⟨y,q,hy,_,pair,mark⟩ := (test s₀ tr₀ σ₀).mp
-    ((f.source ψ cs ds σ₀ σ₁ (Fin.cases bb (Fin.cases uu (Fin.cases tt (fun i => i.elim0))))).mpr found)
-  obtain_dep ⟨y',y'B,yy⟩ := f.inject.1.2.2 y.val y.property
+    ((f.source ψ cs ds σ₀ σ₁ (by rowₛ)).mpr found)
+  chaseₛ [f.inject, y.property] at y.val as ⟨y',y'B,yy⟩
   have yb := (f.mem_l k s₀ h.model yy bb).mp hy
   have yr := ρo.transitive b' br y' yb
   have rel := h.pullback_section_l Z hw ob₀ h₀ lim₀ low₀ s₀ f yy ss yr mw fs' iw idx num ha kt pair

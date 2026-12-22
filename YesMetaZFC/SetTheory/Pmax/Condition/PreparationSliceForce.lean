@@ -25,7 +25,7 @@ theoremₛ co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
       Check_d (smdl_structure_l I (R := S) src.1.2.1) b x t ∧
       Check_d M b.val x.val t.val ∧ Name_d M B.val t.val := by
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let k := mh_h_kp_l CM hw lim wχ hH src
+  let k := fillₛ mh_h_kp_l via []
   have tr := ZF.h_transitive_l I Z hH
   have sep : Sep_schema_d L := mh_h_separation_l CM lim hH src
   have mem := smem_member_l I src.1 src.2
@@ -42,14 +42,14 @@ theoremₛ co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
       change (M.mem y H → Formula.satisfies (η.push y) (lr_rel_m φ.code.erase (.bound 1) e)) ↔ _
       exact forall_congr' fun hy =>
         (lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed
-          (ρ.push ⟨y,hy⟩) (η.push y) (.bound 1) e rfl (Fin.cases rfl (fun _ => rfl))).trans
+          (ρ.push ⟨y,hy⟩) (η.push y) (.bound 1) e rfl (by rowₛ)).trans
           (UnarySchema.denote_iff φ ρ ⟨y,hy⟩).symm
     have h := check_ind_l M Z ψ η (fun y ih => (sat y).mpr fun hy => step ⟨y,hy⟩ (fun z zy =>
       (sat z.val).mp (ih z.val ((mem z ⟨y,hy⟩).mp zy)) z.property)) a.val
     exact (sat a.val).mp h a.property
   obtain_dep ⟨t,ht,_,_⟩ := check_weak_l L k sep ind ((mem b B).mpr hb) x
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ h => Subtype.ext h
-  have image := image_check_l Subtype.val inj (smem_full_l I src tr) k Z.1 ht
+  haveₛ image := image_check_l .. inj (smem_full_l I src tr) k Z.1 ht
   exact ⟨t,ht,image,check_name_l M (check_range_l M Z) hb image⟩
 
 /-- 遗传片段的名字借背景商求值，量词恰好遍历该片段的名字值。
@@ -67,7 +67,7 @@ theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
   let L := smdl_structure_l I (R := S) src.1.2.1
   let E := extension_l M Z B.val R.val z.val U
   let F := rt_model_l Y ny
-  let k := mh_h_kp_l CM hw lim wχ hH src
+  let k := fillₛ mh_h_kp_l via []
   have tr := ZF.h_transitive_l I Z hH
   have full := smem_full_l I src tr
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ h => Subtype.ext h
@@ -95,7 +95,7 @@ theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
   let V (t : L.Domain) (x : F.Domain) := Qval_d M B.val R.val z.val U t.val x.val
   have rd : Name_read_d (B := B) (R := R) (z := z) (U := fun p => U p.val) V := {
     value t ht := by
-      obtain_dep ⟨x,hx⟩ := name_value_l (R := R.val) (z := z.val) (U := U) ((atomName t).mp ht)
+      obtainₛ x from name_value_l (R := R.val) (z := z.val) (U := U) ((atomName t).mp ht)
       exact ⟨⟨x,(get x).mpr ⟨t.val,t.property,hx⟩⟩,hx⟩
     cover x := by
       obtain_dep ⟨t,th,tx⟩ := (get x.val).mp x.property
@@ -146,7 +146,7 @@ theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function
       ⟨Fin.cases μ (fun i => (ρ.bound i).val),fun _ => μ⟩ p.val) :
     Forces_d (smdl_structure_l I (R := S) src.1.2.1) B R z φ ρ p := by
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let k := mh_h_kp_l CM hw lim wχ hH src
+  let k := fillₛ mh_h_kp_l via []
   let P := Forces_d L B R z φ ρ
   have tr := ZF.h_transitive_l I Z hH
   have mem := smem_member_l I src.1 src.2
@@ -155,14 +155,14 @@ theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function
   have realized {U} (g : Generic_d M B.val R.val z.val U) (pu : U p.val) :
       Regular_d L B R z P ∧ ∃ s : L.Domain, U s.val ∧ P s := by
     let E := extension_l M Z B.val R.val z.val U
-    obtain_dep ⟨Y,hY⟩ := name_value_l (R := R.val) (z := z.val) (U := U) name.1
+    obtainₛ Y from name_value_l (R := R.val) (z := z.val) (U := U) name.1
     have get := ng_value_l O Z g name hY
     have value (x : L.Domain) (h : Name_d M B.val x.val) :
         ∃ y : {a : E.Domain // E.mem a Y}, Qval_d M B.val R.val z.val U x.val y.val := by
-      obtain_dep ⟨a,ha⟩ := name_value_l (R := R.val) (z := z.val) (U := U) h
+      obtainₛ a from name_value_l (R := R.val) (z := z.val) (U := U) h
       exact ⟨⟨a,(get a).mpr ⟨x.val,x.property,ha⟩⟩,ha⟩
-    obtain_dep ⟨a,ha⟩ := Classical.axiomOfChoice (fun i => value (ρ.bound i) (names (.bound i)))
-    obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice (fun i => value (ρ.free i) (names (.free i)))
+    obtainₛ a from Classical.axiomOfChoice (fun i => value (ρ.bound i) (names (.bound i)))
+    obtainₛ b from Classical.axiomOfChoice (fun i => value (ρ.free i) (names (.free i)))
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨b 0⟩
     let η : Env (rt_model_l (M := E) Y ny) n := ⟨a,b⟩
     let ξ : Env E (n+1) := ⟨Fin.cases Y (fun i => (a i).val),fun _ => Y⟩
@@ -174,9 +174,9 @@ theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function
       _ ξ (Fin.cases hY ha)).mp ⟨p.val,pu,force⟩
     have sat := (sc_relative_sat_l (ng_transitive_l O Z g tr get) ny φ closed η ξ (.bound 0)
       (fun i => .bound i.succ) rfl (fun _ => rfl)).mp hξ
-    have e := co_slice_eval_l CM hw lim wχ hH src O g get ny φ closed ρ η val
+    haveₛ e := co_slice_eval_l via [val]
     exact ⟨e.1,e.2.mpr sat⟩
-  obtain_dep ⟨U,g,pu⟩ := internal_generic_l O enum onto hp hz
+  obtain_dep ⟨U,g,pu⟩ := fillₛ internal_generic_l via []
   apply Classical.byContradiction
   intro no
   have r := (realized g pu).1
@@ -184,7 +184,7 @@ theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function
   have below := smem_below_l I src.1 src.2 tr B R z
   have q₀ := (below q p).mp qp
   obtain_dep ⟨G,g,qG⟩ := internal_generic_l O enum onto q₀.1 q₀.2.1
-  obtain_dep ⟨_,s,sG,hs⟩ := realized g (g.upward q.val p.val qG hp q₀.2.2)
+  obtain_dep ⟨_,s,sG,hs⟩ := realized g (fillₛ g.upward via [q₀.2.2])
   have loc := g.ground_pull_l k Z.1 Subtype.val inj full (B := B) (R := R) (z := z)
   obtain_dep ⟨u,uG,uq,us⟩ := loc.directed q s qG sG
   have u₀ := loc.proper u uG
@@ -271,11 +271,10 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let f : Fin (n+1) → Term (8+n) := Fin.cases (a 7) b
   have nf : Forces_d N Q T z' ψ ⟨Fin.cases μ' (fun i => (b i).eval η),fun _ => μ'⟩ p' := by
     have eval {D : Structure.{u}} (σ : Env D (8+n)) :
-        (fun i => (f i).eval σ) = Fin.cases ((a 7).eval σ) (fun i => (b i).eval σ) :=
-      funext (Fin.cases rfl (fun _ => rfl))
+        (fun i => (f i).eval σ) = Fin.cases ((a 7).eval σ) (fun i => (b i).eval σ) := by rowₛ
     have read := force_at_anchor_sat_l Z.1 ψ ψc τ f (a 3) (a 4) (a 5) (a 6) (a 7)
     have forc := read.mpr (by simpa only [eval,h3,h4,h5,h6,h7,tail] using force)
-    have closedf : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+    have closedf : ∀ i, (f i).freeSupport = [] := by rowₛ
     have moved := (move _ (force_at_closed_l _ _ _ _ _ _ ψc closedf rfl rfl rfl rfl)).mp forc
     simpa only [eval,Q,T,z',p',μ'] using
       (force_at_anchor_sat_l ne ψ ψc η f (a 3) (a 4) (a 5) (a 6) (a 7)).mp moved
@@ -287,8 +286,8 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let v : L'.Domain := ⟨z',zH⟩
   let h : L'.Domain := ⟨p',pH⟩
   have ww : N.mem w χ' := by balance [entry, Eq.refl]
-  have k' := mh_h_kp_l nn wO lχ ww hχ src'
-  obtainₛ e, he := ⟪∅[L']⟫
+  haveₛ k' := mh_h_kp_l via [ww, src']
+  letₛ e := ⟪∅[L']⟫
   have en := (smem_name_l nn wO lχ ww hχ src'.1 src'.2 q e).mp
     (name_empty_l L' (KP.exists_pair k') q e he)
   let σ : Env L' n := ⟨fun i => ⟨(b i).eval η,
@@ -299,7 +298,7 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let ζ : Env L' (4+n) := ⟨Fin.addCases (fun i => [q,r,v,h].get i) σ.bound,fun _ => e⟩
   have ev (i : Fin (4+n)) : (u i).eval η = (ζ.bound i).val := Fin.addCases
     (motive := fun i => (u i).eval η = (ζ.bound i).val)
-    (fun j => by simp only [u,ζ,Fin.addCases_left]; exact Fin.cases rfl (by rowₛ) j)
+    (fun j => by simp only [u,ζ,Fin.addCases_left]; revert j; rowₛ)
     (fun j => by simp only [u,ζ,Fin.addCases_right]; rfl) i
   have yes : Formula.satisfies η Φ := (lr_rel_decode_l in₀ src'.1 src'.2 (ZF.h_transitive_l in₀ zn hχ)
     θ θc ζ η (a 2) u rfl ev).mpr ((force_at_anchor_sat_l k'.1 φ closed ζ t (s 0) (s 1) (s 2) (s 3) (s 0)).mpr
@@ -310,9 +309,9 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let ρ₀ : Env L (4+n) := ⟨Fin.addCases (fun i => [B,R,z,p].get i) ρ.bound,fun _ => B⟩
   have ev₀ (i : Fin (4+n)) : (u i).eval τ = (ρ₀.bound i).val := Fin.addCases
     (motive := fun i => (u i).eval τ = (ρ₀.bound i).val)
-    (fun j => by simp only [u,ρ₀,Fin.addCases_left,head]; exact Fin.cases rfl (by rowₛ) j)
+    (fun j => by simp only [u,ρ₀,Fin.addCases_left,head]; revert j; rowₛ)
     (fun j => by simp only [u,ρ₀,Fin.addCases_right,tail]) i
-  have k := mh_h_kp_l CM hw lim wχ hH src
+  haveₛ k := mh_h_kp_l via [hw]
   have read := (lr_rel_decode_l I src.1 src.2 (ZF.h_transitive_l I Z hH) θ θc ρ₀ τ (a 2) u h2 ev₀).mp
     ((move Φ Φc).mpr yes)
   apply (forces_env_l k.1 φ closed ⟨ρ.bound,fun _ => B⟩ ρ (fun _ => rfl) p).mp

@@ -61,8 +61,8 @@ theoremₛ dj_diagram_successor_l (Z) {α L Q G K ξ a X U c A R b Y V e}
   have sub := fun y hy => ((pred y).mp hy).1
   obtain_dep ⟨d, S, target⟩ := spred_exists_l (kp_pair_l k) Z ⟨b, st.index⟩ sub
   have cut : Ra_cut_d V Y V := ⟨fun y hy => ⟨sub y hy, hy⟩, fun _ _ hy => hy⟩
-  obtain_dep ⟨P, col, last⟩ := dj_successor_column_l Z old hα ia ic src stage succ target
-  obtain_dep ⟨β, L', Q', G', K', j, hβ, chart, qs, ks, gs, _⟩ := dj_diagram_append_l Z old st cut target col
+  obtain_dep ⟨P, col, last⟩ := fillₛ dj_successor_column_l via []
+  obtain_dep ⟨β, L', Q', G', K', j, hβ, chart, qs, ks, gs, _⟩ := fillₛ dj_diagram_append_l via []
   exact ⟨β, L', Q', G', K', P, d, S, j, hβ, chart, st, ⟨cut, target⟩, last, qs, ks, gs⟩
 
 theoremₛ dj_diagram_limit_l (Z) {α L Q G K b Y V P}
@@ -76,7 +76,7 @@ theoremₛ dj_diagram_limit_l (Z) {α L Q G K b Y V P}
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) := by
   obtain_dep ⟨d, S, target, stage, col⟩ := dj_limit_column_l Z old lim.2.1 succ
   have cut : Ra_cut_d V Y V := ⟨fun y hy => ⟨target.2.1 y hy, hy⟩, fun _ _ hy => hy⟩
-  obtain_dep ⟨β, L', Q', G', K', e, hβ, chart, qs, ks, gs, _⟩ := dj_diagram_append_l Z old stage cut target col
+  obtain_dep ⟨β, L', Q', G', K', e, hβ, chart, qs, ks, gs, _⟩ := fillₛ dj_diagram_append_l via []
   exact ⟨β, L', Q', G', K', d, S, e, hβ, chart, stage, ⟨cut, target⟩, qs, ks, gs⟩
 
 end YesMetaZFC.SetTheory.InnerModel

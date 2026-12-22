@@ -27,13 +27,13 @@ theoremₛ co_preparation_generic_l {ω χ H d S N c R j C a b P Q T p}
       Generic_d (smdl_structure_l I (R := R) src.1.2.1) ⟨Q,qN⟩ ⟨T,tN⟩ ⟨Q,qN⟩ (fun x => M.mem x.val U) := by
   dsimp only
   have subsets := mh_hereditary_subsets_l Z hw lim hC outer trH src trN map aC Q qa
-  obtain_dep ⟨U,pu,g,gs⟩ := co_seed_generic_l Z hw dc tra small ka count qa ta O pq
+  obtain_dep ⟨U,pu,g,gs⟩ := fillₛ co_seed_generic_l via []
   let L := smdl_structure_l I (R := R) src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src trN
-  have ord := co_cond_order_native_l Z trN src kN (trN a (map.1.1.input_mem_of_pairMember aC) Q qa)
-    (trN a (map.1.1.input_mem_of_pairMember aC) T ta) (trN a (map.1.1.input_mem_of_pairMember aC) Q qa) O
+  have ord := co_cond_order_native_l Z trN src kN (trN a (by chaseₛ) Q qa)
+    (trN a (by chaseₛ) T ta) (trN a (by chaseₛ) Q qa) O
   exact ⟨U,pu,g,gs,Gset_d.ground_global_kp_l Z.1 e ei full kN ord (fun D dense =>
     subsets D.val D.property (fun x hx => (image_global_dense_kp_l Z.1 e ei full kN dense).1 x hx |>.1)) g⟩
 

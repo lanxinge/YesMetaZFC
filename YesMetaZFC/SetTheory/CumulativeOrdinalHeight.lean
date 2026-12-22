@@ -18,11 +18,9 @@ theoremₛ KP.v_ordinal_height_l {δ U κ}
   obtain_dep ⟨B,F,cert⟩ := vc_complete_l hKP rank
   have height := v_ordinal_l I rank
   have trans := v_transitive_l I rank
-  let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases U (fun _ => F)),fun _ => δ⟩
+  let ρ := envₛ[B, U, F]
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
-      (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
-        (.imp (KP.ord0_m .newest) (.imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2))))))
+    code := closedₛ set! (x u z R) ⟪∀ y ∈ u, ∀ a ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → ⌜KP.ord0_m⌝ₚ(a) → a ∈ y → a ∈ x⟫
     delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.imp (KP.ord0_delta_l _) (.imp (.mem ..) (.mem ..))))) }
   have read β : φ.toUnarySchema.denote ρ β ↔

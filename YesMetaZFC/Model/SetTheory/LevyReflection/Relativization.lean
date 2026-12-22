@@ -38,7 +38,7 @@ noncomputable def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
   | _, _, .forallE φ, X, e => Formula.forallMem X (lr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
 /-- 限定量词的模型真值。赋值直接取模型元素，两个核心原子沿用背景模型的解释。 -/
-noncomputable def Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
+noncomputable defₛ Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True
   | _, .mem s t, v => M.mem (s.eval ⟨v, free⟩) (t.eval ⟨v, free⟩)
@@ -65,7 +65,7 @@ theoremₛ lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n 
       Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind, term ρ e (ts 0),
       term ρ e (ts 1)]
   | neg φ ih => balance [not_congr, ih]
-  | conj φ ψ ih jh => exact and_congr (ih ρ e X) (jh ρ e X)
+  | conj φ ψ ih jh => balance [and_congr, ih, jh]
   | disj φ ψ ih jh => balance [or_congr, ih, jh]
   | imp φ ψ ih jh => balance [imp_congr, ih, jh]
   | iff φ ψ ih jh => balance [iff_congr, ih, jh]
@@ -129,7 +129,7 @@ theoremₛ lr_reflect_core_l .. (φ hφ) {X}
   revert hφ ρ θ T e hT he hρ
   induction φ generalizing d <;> intro hφ h ρ θ T e hT he hρ
     <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [lr_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t => simp only [lr_rel_m, Formula.satisfies_mem_iff, term ρ θ e he s hφ.1, term ρ θ e he t hφ.2]
   case atom r hr ts =>
     cases r <;> simp only [lr_rel_m, Formula.satisfies_atom_extensionalEq_iff, Formula.satisfies_atom_subset_iff,
@@ -153,7 +153,7 @@ theoremₛ lr_reflect_core_l .. (φ hφ) {X}
       obtain_dep ⟨x, hx⟩ := hx
       obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
       exact ⟨y, hyX, by balance [Iff.mp, tr, UnarySchema.read_open]⟩
-    · exact fun ⟨x, hxX, hx⟩ => ⟨x, (tr x hxX).mpr hx⟩
+    · balance via []
   case forallE φ ih =>
     classical
     let ψ : UnarySchema _ := ⟨closedₛ[hφ] φ⟩
@@ -170,7 +170,7 @@ theoremₛ lr_reflect_core_l .. (φ hφ) {X}
     obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
     exact (read y).mp hy ((tr y hyX).mpr (hx y hyX))
 
-noncomputable def Lr_reflect_d {n} (φ : Formula 1 n) (X : M.Domain) : Prop := ∀ ρ : Env M n,
+noncomputable defₛ Lr_reflect_d .. (φ X) : Prop := ∀ ρ : Env M n,
   (∀ i, M.mem (ρ.bound i) X) → (Formula.satisfies ρ φ ↔
     Formula.satisfies (ρ.push X) (lr_rel_m φ .newest (fun i => .bound i.succ)))
 

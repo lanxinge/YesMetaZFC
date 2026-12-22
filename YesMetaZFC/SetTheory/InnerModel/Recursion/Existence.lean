@@ -26,12 +26,12 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
   apply (hψ x).mp (hi ψ ρ ?_ x)
   intro x ih
   apply (hψ x).mpr
-  obtain_dep ⟨B, hB⟩ := KP.s1_collection_l hKP (rc_value_s φ) ρ x (fun a ha =>
+  obtainₛ B from KP.s1_collection_l hKP (rc_value_s φ) ρ x (fun a ha =>
     ((hψ a).mp (ih a ha)).imp (fun y hy => (rc_value_sat_l hKP.1 φ ρ a y).mpr hy))
-  obtainₛ C, hC := ⟪⋃B⟫
+  letₛ C := ⟪⋃B⟫
   let η := ρ.push B
   let χ : Delta0UnarySchema (n + 1) := {
-    code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 1) (Formula.existsMem .newest
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem .newest
       (rc_cert_m φ (fun i => .bound ⟨i.val + 4, by omega⟩) .newest (.bound 2) (.bound 1)))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (rc_cert_delta_l ..)) }
   have hχ F : χ.toUnarySchema.denote η F ↔ ∃ T, M.mem T B ∧ ∃ A, M.mem A T ∧ Rc_cert_d φ ρ A F T := by
@@ -42,7 +42,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
     rw [hP' F, hχ F]
     exact ⟨fun ⟨_, T, hT, A, _, h⟩ => ⟨T, hT, A, h⟩,
       fun ⟨T, hT, A, h⟩ => ⟨(hC F).mpr ⟨T, hT, h.graph⟩, T, hT, A, h.domain, h⟩⟩
-  obtainₛ G, hG := ⟪⋃P⟫
+  letₛ G := ⟪⋃P⟫
   have entry a b : Rd_entry_d a b G ↔ ∃ F, M.mem F P ∧ Rd_entry_d a b F := by
     constructor
     · rintro ⟨p, hp, hpg⟩
@@ -55,8 +55,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
     exact h.value_l hf
   obtain_dep ⟨H, hH, hPH⟩ := KPi.transitive_cover_l hM P
   have bound a b (h : Rd_entry_d a b G) : M.mem a H ∧ M.mem b H := by
-    obtain_dep ⟨F, hF, hf⟩ := (entry a b).mp h
-    balance [rd_entry_transitive_l, hH]
+    balance [rd_entry_transitive_l, hH] via [(entry a b).mp h]
   obtainₛ D, hD' := ⟪a ∈ H | ∃ b ∈ H, rd_entry0_sat_l(a, b, G)⟫ via₀ hKP
   have hD a : M.mem a D ↔ ∃ b, Rd_entry_d a b G := by
     rw [hD' a]
@@ -68,15 +67,15 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
       obtain_dep ⟨T, _, A, hF⟩ := (hP F).mp hFP
       obtain_dep ⟨a, _, b, _, hab⟩ := hF.function.1 p hpf
       have he : Rd_entry_d a b G := ⟨p, hab, hp⟩
-      exact ⟨a, (hD a).mpr ⟨b, he⟩, b, (bound a b he).2, hab⟩
-    · obtain_dep ⟨b, hb⟩ := (hD a).mp ha
-      exact ⟨b, (bound a b hb).2, hb⟩
+      balance via []
+    · obtainₛ b from (hD a).mp ha
+      balance via []
   have trans : M.TransitiveSet D := by
     intro a ha b hb
-    obtain_dep ⟨v, hv⟩ := (hD a).mp ha
+    obtainₛ v from (hD a).mp ha
     obtain_dep ⟨F, hFP, haf⟩ := (entry a v).mp hv
     obtain_dep ⟨T, _, A, hF⟩ := (hP F).mp hFP
-    obtain_dep ⟨w, _, hw⟩ := hF.function.2.1 b (hF.hereditary a (hF.function.bound_l haf).1 b hb)
+    chaseₛ [hF.function, (hF.hereditary a (hF.function.bound_l haf).1 b hb)] at b as ⟨w, _, hw⟩
     exact (hD b).mpr ⟨w, (entry b w).mpr ⟨F, hFP, hw⟩⟩
   have children : M.MemberSubset x D := by
     intro a ha
@@ -93,20 +92,20 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
     refine ⟨R, ⟨hRF.1, fun b c => (hRF.2 b c).trans (and_congr_right fun hb => ?_)⟩,
       (φ.sat_l ρ R y).mpr ⟨w, hw⟩⟩
     constructor
-    · exact fun h => (entry b c).mpr ⟨F, hFP, h⟩
+    · balance via []
     · intro h
-      obtain_dep ⟨v, _, hv⟩ := hF.function.2.1 b (hF.hereditary a (hF.function.bound_l haf).1 b hb)
+      chaseₛ [hF.function, (hF.hereditary a (hF.function.bound_l haf).1 b hb)] at b as ⟨v, _, hv⟩
       chaseₛ
   classical
   by_cases hx : M.mem x D
-  · obtain_dep ⟨y, _, hy⟩ := fn.2.1 x hx
+  · chaseₛ [fn] at x as ⟨y, _, hy⟩
     exact ⟨y, value x y hy⟩
-  · obtain_dep ⟨R, hR⟩ := res0_exists_l hKP G x H
-    have hRG := res0_restriction_l hKP fn hR
-    obtain_dep ⟨y, hy⟩ := ht R
-    obtain_dep ⟨p, hp⟩ := I.total x y
+  · obtainₛ R from res0_exists_l hKP G x H
+    haveₛ hRG := res0_restriction_l via []
+    obtainₛ y from ht R
+    obtainₛ p from I.total x y
     obtainₛ F, hF := ⟪G ∪ {p}⟫
-    obtainₛ A, hA := ⟪D ∪ {x}⟫
+    letₛ A := ⟪D ∪ {x}⟫
     obtainₛ T, hT := ⟪H ∪ {y}⟫
     have entries a b : Rd_entry_d a b F ↔ Rd_entry_d a b G ∨ (a = x ∧ b = y) := by
       constructor
@@ -122,18 +121,18 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
       · intro q hq
         rcases (hF q).mp hq with hq | rfl
         · obtain_dep ⟨a, ha, b, hb, hq⟩ := fn.1 q hq
-          exact ⟨a, (hA a).mpr (Or.inl ha), b, (hT b).mpr (Or.inl hb), hq⟩
+          balance via []
         · exact ⟨x, (hA x).mpr (Or.inr rfl), y, (hT y).mpr (Or.inr rfl), hp⟩
       · intro a ha
         rcases (hA a).mp ha with ha | he
         · chaseₛ
-        · exact ⟨y, (hT y).mpr (Or.inr rfl), (entries a y).mpr (Or.inr ⟨he, rfl⟩)⟩
+        · balance via []
       · rcases (entries a b).mp hb with hb | hb <;>
           rcases (entries a c).mp hc with hc | hc
         · balance [rc_value_unique_l, value]
         · exact (hx (hc.1 ▸ (fn.bound_l hb).1)).elim
         · exact (hx (hb.1 ▸ (fn.bound_l hc).1)).elim
-        · exact hb.2.trans hc.2.symm
+        · balance [hb.2.trans]
     have trans' : M.TransitiveSet A := by
       intro a ha b hb
       exact (hA b).mpr (Or.inl (((hA a).mp ha).elim (fun ha => trans a ha b hb) (fun he => children b (he ▸ hb))))
@@ -142,7 +141,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
       refine ⟨hS.1, fun b c => (hS.2 b c).trans (and_congr_right fun hb => ?_)⟩
       exact ⟨fun h => (entries b c).mpr (Or.inl h), fun h => ((entries b c).mp h).elim id
         (fun he => (hn (he.1 ▸ hb)).elim)⟩
-    obtain ⟨U, hU⟩ := rc_cert_cover_l hM φ ρ trans' fn' (by
+    obtainₛ U from rc_cert_cover_l hM φ ρ trans' fn' (by
       intro a ha v hv
       rcases (hA a).mp ha with ha | he
       · have hvg : Rd_entry_d a v G := ((entries a v).mp hv).elim id (fun he => (hx (he.1 ▸ ha)).elim)
@@ -165,8 +164,8 @@ theoremₛ rc_value_equation_l (hM) .. (φ ρ hu)
   have hgF := res0_restriction_l hKP hf.function hg
   refine ⟨G, hgF.1, (φ.sat_l ρ G Y).mpr ⟨w, hw⟩, fun b v => (hgF.2 b v).trans ?_⟩
   refine ⟨fun ⟨hb, hv⟩ => ⟨hb, hf.value_l hv⟩, fun ⟨hb, hv⟩ => ?_⟩
-  obtain_dep ⟨z, _, hz⟩ := hf.function.2.1 b (hf.hereditary a ha b hb)
+  chaseₛ [hf.function, (hf.hereditary a ha b hb)] at b as ⟨z, _, hz⟩
   have he := rc_value_unique_l hM φ ρ hu hv (hf.value_l hz)
-  exact ⟨hb, he.symm ▸ hz⟩
+  balance [he.symm]
 
 end YesMetaZFC.SetTheory.InnerModel

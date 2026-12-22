@@ -65,7 +65,7 @@ private theoremₛ ck_coordinates_l {F L p a b}
     (hp : M.mem p F) (ab : KPair_d M p a b) : M.mem a L ∧ M.mem b L := by
   obtain_dep ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
   obtain_dep ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
-  exact ⟨cover p hp U up a au, cover p hp V vp b bv⟩
+  balance via []
 
 private theoremₛ ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
     ∃ L, ∀ p, M.mem p F → ∀ V, M.mem V p → ∀ x, M.mem x V → M.mem x L := by
@@ -117,7 +117,7 @@ theoremₛ ck_ops_weak_l (kp) (sep : Sep_schema_d M) : Check_ops_d M where
       obtain_dep ⟨U, up, fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
       obtain_dep ⟨V, vp, lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
       exact_pack ⟨p, U, up, F, fu, V, vp, L, lv, c, box, t, (ck_coordinates_l cover rF rt).2, r, rt, rF⟩
-    obtain_dep ⟨D, hD⟩ := ck_double_union_l kp C
+    obtainₛ D from ck_double_union_l kp C
     letₛ A := ⟪F ∈ D | Check_graph_d(b, F)⟫ via sep with read
     refine ⟨A, fun F hF => ((read F).mp hF).2, fun y hy => ?_⟩
     obtain_dep ⟨p, pC, U, up, F, fu, _, _, _, _, _, box, t, _, yt⟩ := hC y hy

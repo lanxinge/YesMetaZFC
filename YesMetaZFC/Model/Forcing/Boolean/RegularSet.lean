@@ -62,7 +62,7 @@ theoremₛ bv_mem_graph_l (B R z b τ Q : M.Domain) : ∃ P F, M.IsPowerSetOf P 
     refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  exact ⟨P,F,hP,fn,values⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_NameValue
@@ -78,7 +78,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ropen_d (B R z V : M.Domain) : Prop :=
+noncomputable defₛ Ropen_d (B R z V : M.Domain) : Prop :=
   (∀ p, M.mem p V → M.mem p B ∧ p ≠ z) ∧ Regular_d M B R z (fun p => M.mem p V)
 
 set_predicate Ropen_check_d / ropen_m (B R z V) in M satisfies ropen_read_l :=
@@ -103,7 +103,7 @@ theoremₛ ropen_sat_l {d} (ρ : Env M d) (B R z V : Term d) :
     exact ⟨bound,(fun p hp q _ hq => lower p q (bound p hp).1 hq hp),
       fun p hp hz dense => closed p hp hz (fun q hq => (dense q hq.1 hq).imp fun r hr => hr.2)⟩
 
-theoremₛ ropen_family_l (B R z : M.Domain) : ∃ K, ∀ V, M.mem V K ↔ Ropen_d B R z V := by
+theoremₛ ropen_family_l (B R z) : ∃ K, ∀ V, M.mem V K ↔ Ropen_d B R z V := by
   letₛ K := ⟪V ∈ (𝒫(B) as P) | ropen_sat_l(B, R, z, V)⟫ with members
   refine ⟨K,fun V => (members V).trans ?_⟩
   exact ⟨And.right,fun h => ⟨(hP V).mpr (fun p hp => (h.1 p hp).1),h⟩⟩
@@ -157,7 +157,7 @@ theoremₛ ropen_sup_l {B R z K S} (O)
     intro q hq
     obtain_dep ⟨r,hr,hD⟩ := dense q hq
     obtain_dep ⟨U,hU,hu⟩ := (union r).mp hD
-    exact ⟨r,hr,bound U hU r hu⟩
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_RegularSet

@@ -52,7 +52,7 @@ include hw tr lb ly yx diag jobs
 
 private theoremₛ rnm_check_l (db : M.mem δ β) (lv : Ja_value_d A δ V)
     (rv : M.mem r V) (cap : Ra_cut_d E V G) (cut : Ra_cut_d P V F)
-    (iv : M.mem i V) (zero : Num_d 0 i) (jv : M.mem j V) (one : Num_d 1 j) :
+    (iv) (zero : Num_d 0 i) (jv : M.mem j V) (one : Num_d 1 j) :
     Rnm_record_d k ω c X B Y s r ↔ Rnm_check_d V G F i j r := by
   have tv := ja_value_trans_l K lv
   have cv := (ja_value_closed_l K (lb.1.mem db) lv).1
@@ -112,17 +112,15 @@ theoremₛ Rnm_diagram_d.records_l (ce : Ra_closed_d E Y) (cp : Ra_closed_d P Y)
   have lly := ce.2 _ vy _ ec
   have fy := cp.2 _ vy _ fc
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ rnm_check_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (r V E P i j) ⟪⌜rnm_check_m⌝ₚ(V, E, P, i, j, r)⟫
     delta0 := deltaₛ rnm_check_delta_l .. }
   let η : Env M 5 := ⟨fun t => [V,L,F,i,j].get t,fun _ => Y⟩
   have sat r : φ.denote η r ↔ Rnm_check_d V L F i j r := readₛ rnm_check_sat_l k ..
-  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z lb.1 ly dy φ η
-    (Fin.cases vy (Fin.cases lly (Fin.cases fy (Fin.cases (ty _ vy _ iv)
-      (Fin.cases (ty _ vy _ jv) (fun t => t.elim0))))))
+  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z lb.1 ly dy φ η (by rowₛ [vy, lly, fy, ty _ vy _ iv, ty _ vy _ jv])
   have eq : Q = W := by
     refine Z.1.eq_of_same_members Q W fun r => (ra_cut_iff_l.mp cap r).trans (Iff.trans ?_ (sep r).symm)
     refine and_congr_right fun rd => (read r).trans ((and_iff_right (ty D dy _ rd)).trans ?_)
-    exact (rnm_check_l Z hw tr lb ly yx diag jobs db lv (tv D dv _ rd) ec fc iv zero jv one).trans (sat r).symm
+    exact (fillₛ rnm_check_l via [tv D dv _ rd]).trans (sat r).symm
   exact eq.symm ▸ wy
 
 end YesMetaZFC.SetTheory.InnerModel

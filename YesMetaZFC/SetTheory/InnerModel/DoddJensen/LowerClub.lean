@@ -29,7 +29,7 @@ theoremₛ Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F}
   let I := kp_pair_l k
   have lim := ZF.infiniteCardinal_isLimitOrdinal z I hw (ZF.omega_cardinal_l I z hw)
     ⟨reg.isCardinal, ZF.exists_inclusionInjection z I (reg.isCardinal.1.transitive ω wκ)⟩
-  obtain_dep ⟨α, L, Q, G, K, V, sa, hist, row⟩ := it.cardinal_fixed_l Z hw wκ reg.isCardinal μκ small
+  obtain_dep ⟨α, L, Q, G, K, V, sa, hist, row⟩ := fillₛ it.cardinal_fixed_l via [reg.isCardinal]
   have h := (dj_history0_iff_l k).mp hist
   obtain_dep ⟨Y, W, c, R, sy⟩ := h.at_index_l row
   have move : Dj_iterate_d k D X U κ κ Y W := ⟨α, L, Q, G, K, V, c, R, sa, hist, sy⟩
@@ -75,7 +75,7 @@ theoremₛ dj_lower_club_l (Z) {ω κ F D X U x}
     have jμ := ZF.infinite_union_two_l I z hw inf (ZF.exists_compositionInjection z I h₁ h₂) sμ un
     obtain_dep ⟨d, C, W, S, it', cμ, hS, jc, vs⟩ := (t.iterable_l z it).lower_hull_l Z hw inf tr sub jμ
       ((un r).mpr (.inr rs.predecessor_mem)) rδ hr
-    obtain_dep ⟨Y, U', move, itY, cut, level⟩ := it'.regular_iterate_l Z hw reg wκ μκ cμ club
+    obtain_dep ⟨Y, U', move, itY, cut, level⟩ := fillₛ it'.regular_iterate_l via []
     have hY := (move.low_rank_l z (.inr rfl) hS x (vs x xh)).mp (jc x ((un x).mpr (.inl tc.2.1)))
     obtain_dep ⟨b, ob, hy⟩ := level
     balance via []

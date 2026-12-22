@@ -30,7 +30,7 @@ theoremₛ Ra_thull_d.number_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
   have cl := (ja_value_closed_l K oa lx).1
   have tr := ja_value_trans_l K lx
   obtain_dep ⟨d,dx,pack⟩ := cl.pair_l k hull.2.1 hull.2.2.1
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l Z hw ob ly lk ky
+  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
   have pair : Ra_pairing_d k κ Q h := ⟨sq,inj⟩
   have wk := hw.subset_limitOrdinal k lk
   obtain_dep ⟨S,read,rud,op,start⟩ := ra_term_set_l Z hw wk low cl pair tr G d
@@ -43,8 +43,7 @@ theoremₛ Ra_thull_d.number_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     qy hy pair fn.1 (fun x xx => ((read x).mp (all x xx)).2)
 
 /-- 新的 κ 子集使旧层在紧接着的宏后继中可编号。只要求谓词是 κ 上的关系。 -/
-theoremₛ ja_new_subset_number_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
-    (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (step : Ja_step_d A X Y)
+theoremₛ ja_new_subset_number_l (hw lk oa lx) (step : Ja_step_d A X Y)
     (rel : M.IsSetRelationOn I A κ) (kx : M.mem κ X)
     (wy : M.mem W Y) (wk : M.MemberSubset W κ) (out : ¬ M.mem W X) :
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
@@ -69,7 +68,7 @@ theoremₛ ja_new_subset_number_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     (bound i hi).elim (sub i) (fun e => e.symm ▸ kx)
   obtain_dep ⟨p,hull⟩ := test.generated_l Z hw oa lx og ord model grade os
     (fun i iw => ks' i (hw.subset_limitOrdinal k lk i iw)) sx ks' rel ax ks.predecessor_mem out
-  have gy := (grade.mem_l Z hw oa lx model step cut og ord).1
-  exact hull.number_l Z hw lk oa lx ob lu xy ky sub gy grade.functions_l.1 bound
+  have gy := (fillₛ grade.mem_l via []).1
+  balance [hull.number_l, grade.functions_l.1]
 
 end YesMetaZFC.SetTheory.InnerModel

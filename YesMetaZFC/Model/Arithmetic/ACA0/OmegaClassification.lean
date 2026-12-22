@@ -51,10 +51,10 @@ private theoremₛ arith_family_m (hI : Ideal_d F) (closed : EnumClosed_d F) (hx
     balance [Family_d.binary_m, arith_family_m, (Bool.and_eq_true_iff.mp hp).1,
       (Bool.and_eq_true_iff.mp hp).2, Test_d.iff_m]
   | .existsE .num p, hp =>
-    apply (Family_d.ex_m closed (arith_family_m hI closed hx p hp (push_l ν) (push_m hv))).congr_m
+    apply (Family_d.ex_m closed (fillₛ arith_family_m via [push_m hv])).congr_m
     intro i; simp only [push_l, fst_pair_l, snd_pair_l, Formula.satisfies]; rfl
   | .forallE .num p, hp =>
-    have ep := arith_family_m hI closed hx p hp (push_l ν) (push_m hv)
+    haveₛ ep := arith_family_m via [push_m hv]
     apply (Family_d.not_m hI (Family_d.ex_m closed (Family_d.not_m hI ep))).congr_m
     intro i; simp only [push_l, fst_pair_l, snd_pair_l, Formula.satisfies, not_exists, Classical.not_not]; rfl
   | .forallE .set _, h | .existsE .set _, h => exact nomatch h

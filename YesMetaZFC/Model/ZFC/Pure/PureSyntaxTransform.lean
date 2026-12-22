@@ -54,7 +54,7 @@ theoremₛ replace_correct (hℳ) {bound free : SortContext S}
       rw [PureNaturalTuple.eval hℳ]
       rfl
 
-noncomputable def condition : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
+noncomputable def condition : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.there (.there (.there (.there (.there (.there .here)))))]
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))))) condition
 
@@ -69,17 +69,17 @@ theoremₛ condition_mono (hℳ) {first second}
 
 noncomputable def step : Formula S [] [s,s] :=
   .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| 
-  let original := applyTemplate condition (.cons (.bvar (.there (.there (.there (.there (.there (.there .here))))))) (.cons (.bvar (.there (.there (.there (.there (.there .here)))))) (.cons (.bvar (.there (.there (.there (.there .here))))) (.cons (.bvar (.there (.there (.there .here)))) (.cons (.bvar (.there (.there .here))) (.cons (.bvar (.there .here)) (.cons (.bvar .here) .nil)))))))
-  (Formula.conj (.equal (.fvar .here) (PureNaturalTuple.term [(.bvar (.there (.there (.there (.there (.there (.there .here))))))),(.bvar (.there (.there (.there (.there (.there .here)))))),(.bvar (.there (.there (.there (.there .here))))),(.bvar (.there (.there (.there .here)))),(.bvar (.there (.there .here))),(.bvar (.there .here)),(.bvar .here)]))
-    (PredicateExpansion.expand replace (.fvar (.there .here)) original))
+  let original := applyTemplate condition 𝒂ₘ(bₘ[.there (.there (.there (.there (.there (.there .here)))))] , bₘ[.there (.there (.there (.there (.there .here))))] , bₘ[.there (.there (.there (.there .here)))] , bₘ[.there (.there (.there .here))] , bₘ[.there (.there .here)] , bₘ[.there .here] , bₘ[.here])
+  (Formula.conj (.equal vₘ[.here] (PureNaturalTuple.term [bₘ[.there (.there (.there (.there (.there (.there .here)))))] ,bₘ[.there (.there (.there (.there (.there .here))))] ,bₘ[.there (.there (.there (.there .here)))] ,bₘ[.there (.there (.there .here))] ,bₘ[.there (.there .here)] ,bₘ[.there .here] ,bₘ[.here]]))
+    (PredicateExpansion.expand replace vₘ[.there .here] original))
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureSyntaxStage.interpretation step
 
 theoremₛ body_correct (hℳ) (state output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil state output ↔
       ∃ a0 a1 a2 a3 a4 a5 a6, output = PureNaturalTuple.value hℳ [a0,a1,a2,a3,a4,a5,a6] ∧ Condition hℳ state a0 a1 a2 a3 a4 a5 a6 := by
   apply (openFormula_correct (E hℳ) (PureSyntaxStage.realizes hℳ) step (.cons output (.cons state .nil))).trans
-  change (∃ a0 a1 a2 a3 a4 a5 a6, output = (PureNaturalTuple.term [(.bvar (.there (.there (.there (.there (.there (.there .here))))))),(.bvar (.there (.there (.there (.there (.there .here)))))),(.bvar (.there (.there (.there (.there .here))))),(.bvar (.there (.there (.there .here)))),(.bvar (.there (.there .here))),(.bvar (.there .here)),(.bvar .here)]).eval (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6) ∧
-    (PredicateExpansion.expand replace (.fvar (.there .here)) (applyTemplate condition (.cons (.bvar (.there (.there (.there (.there (.there (.there .here))))))) (.cons (.bvar (.there (.there (.there (.there (.there .here)))))) (.cons (.bvar (.there (.there (.there (.there .here))))) (.cons (.bvar (.there (.there (.there .here)))) (.cons (.bvar (.there (.there .here))) (.cons (.bvar (.there .here)) (.cons (.bvar .here) .nil))))))))).satisfies (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6)) ↔ _
+  change (∃ a0 a1 a2 a3 a4 a5 a6, output = (PureNaturalTuple.term [bₘ[.there (.there (.there (.there (.there (.there .here)))))] ,bₘ[.there (.there (.there (.there (.there .here))))] ,bₘ[.there (.there (.there (.there .here)))] ,bₘ[.there (.there (.there .here))] ,bₘ[.there (.there .here)] ,bₘ[.there .here] ,bₘ[.here]]).eval (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6) ∧
+    (PredicateExpansion.expand replace vₘ[.there .here] (applyTemplate condition 𝒂ₘ(bₘ[.there (.there (.there (.there (.there (.there .here)))))] , bₘ[.there (.there (.there (.there (.there .here))))] , bₘ[.there (.there (.there (.there .here)))] , bₘ[.there (.there (.there .here))] , bₘ[.there (.there .here)] , bₘ[.there .here] , bₘ[.here]))).satisfies (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6)) ↔ _
   apply exists_congr; intro a0
   apply exists_congr; intro a1
   apply exists_congr; intro a2
@@ -88,7 +88,7 @@ theoremₛ body_correct (hℳ) (state output : Carrier ℳ) :
   apply exists_congr; intro a5
   apply exists_congr; intro a6
   apply and_congr
-  · change output = (PureNaturalTuple.term [(.bvar (.there (.there (.there (.there (.there (.there .here))))))),(.bvar (.there (.there (.there (.there (.there .here)))))),(.bvar (.there (.there (.there (.there .here))))),(.bvar (.there (.there (.there .here)))),(.bvar (.there (.there .here))),(.bvar (.there .here)),(.bvar .here)]).eval (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6) ↔ _
+  · change output = (PureNaturalTuple.term [bₘ[.there (.there (.there (.there (.there (.there .here)))))] ,bₘ[.there (.there (.there (.there (.there .here))))] ,bₘ[.there (.there (.there (.there .here)))] ,bₘ[.there (.there (.there .here))] ,bₘ[.there (.there .here)] ,bₘ[.there .here] ,bₘ[.here]]).eval (((((((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s])).pushBound a0).pushBound a1).pushBound a2).pushBound a3).pushBound a4).pushBound a5).pushBound a6) ↔ _
     rw [PureNaturalTuple.eval hℳ]
     rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
@@ -133,7 +133,7 @@ theoremₛ state_unique (hℳ) {other : Carrier ℳ}
 
 theoremₛ equation (hℳ a0 a1 a2 a3 a4 a5 a6) :
     membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2,a3,a4,a5,a6]) (state hℳ) ↔ Condition hℳ (state hℳ) a0 a1 a2 a3 a4 a5 a6 := by
-  apply ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalTuple.ambient hℳ 7) (body_bounded hℳ) (body_mono hℳ) (state_graph hℳ)).1 _).trans
+  apply ((fillₛ PureLeastFixedPoint.fixed via [body_bounded hℳ, body_mono hℳ, state_graph hℳ]).1 _).trans
   apply (body_correct hℳ _ _).trans
   constructor
   · rintro ⟨b0,b1,b2,b3,b4,b5,b6,hEq,h⟩
@@ -144,17 +144,17 @@ theoremₛ equation (hℳ a0 a1 a2 a3 a4 a5 a6) :
   · balance via []
 
 noncomputable def querySource : Formula S [] [s,s,s,s,s,s,s,s] := membership_formula
-  (PureNaturalTuple.term [(.fvar (.there .here)),(.fvar (.there (.there .here))),(.fvar (.there (.there (.there .here)))),(.fvar (.there (.there (.there (.there .here))))),(.fvar (.there (.there (.there (.there (.there .here)))))),(.fvar (.there (.there (.there (.there (.there (.there .here))))))),(.fvar (.there (.there (.there (.there (.there (.there (.there .here))))))))]) (.fvar .here)
+  (PureNaturalTuple.term [vₘ[.there .here] ,vₘ[.there (.there .here)] ,vₘ[.there (.there (.there .here))] ,vₘ[.there (.there (.there (.there .here)))] ,vₘ[.there (.there (.there (.there (.there .here))))] ,vₘ[.there (.there (.there (.there (.there (.there .here)))))] ,vₘ[.there (.there (.there (.there (.there (.there (.there .here))))))]]) vₘ[.here]
 noncomputable def query : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureSyntaxStage.interpretation querySource
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
-    (applyTemplate query (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))))))
+    (applyTemplate (PureLeastFixedPoint.graph body) (.cons bₘ[.here] .nil))
+    (applyTemplate query 𝒂ₘ(bₘ[.here] , vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))] , vₘ[.there (.there (.there (.there (.there (.there .here)))))]))
 
 theoremₛ query_correct (hℳ) (candidate a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     query.satisfies (templateEnv (.cons candidate (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))))) ↔ membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2,a3,a4,a5,a6]) candidate := by
   apply (openFormula_correct (E hℳ) (PureSyntaxStage.realizes hℳ) querySource (.cons candidate (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))))).trans
-  change membership ℳ ((PureNaturalTuple.term [(.fvar (.there .here)),(.fvar (.there (.there .here))),(.fvar (.there (.there (.there .here)))),(.fvar (.there (.there (.there (.there .here))))),(.fvar (.there (.there (.there (.there (.there .here)))))),(.fvar (.there (.there (.there (.there (.there (.there .here))))))),(.fvar (.there (.there (.there (.there (.there (.there (.there .here))))))))]).eval
+  change membership ℳ ((PureNaturalTuple.term [vₘ[.there .here] ,vₘ[.there (.there .here)] ,vₘ[.there (.there (.there .here))] ,vₘ[.there (.there (.there (.there .here)))] ,vₘ[.there (.there (.there (.there (.there .here))))] ,vₘ[.there (.there (.there (.there (.there (.there .here)))))] ,vₘ[.there (.there (.there (.there (.there (.there (.there .here))))))]]).eval
     (templateEnv (.cons candidate (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))))) : Env (E hℳ).model [] [s,s,s,s,s,s,s,s])) candidate ↔ _
   rw [PureNaturalTuple.eval hℳ]
   rfl

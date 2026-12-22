@@ -21,7 +21,7 @@ theoremₛ ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
     (fun i hi => (normal.1.1 i (lim.1.mem hi)).imp fun _ h => h.1)
     (fun i hi a b ha hb => by
       obtain_dep ⟨_, _, unique⟩ := normal.1.1 i (lim.1.mem hi)
-      exact (unique a ha).trans (unique b hb).symm)
+      balance [unique])
     (fun i b hi ib => (rr b).mpr ⟨i, hi, ib⟩)
   have rf : M.IsRangeOf I R f := fun b => (rr b).trans (exists_congr fun i => (fr i b).symm)
   have ol : M.IsOrdinalValuedSequence I f α := ⟨⟨lim.1, ff.1, ff.2.1⟩, fun i hi b ib =>
@@ -32,13 +32,13 @@ theoremₛ ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
     ⟨bl.1, ol, R, rf, un⟩, ?_⟩, fr⟩
   intro i hi b ib
   obtain_dep ⟨j, hj, ij⟩ := lim.2.2 i hi
-  obtain_dep ⟨c, cr, jc⟩ := ff.2.2 j hj
+  chaseₛ [ff] at j as ⟨c, cr, jc⟩
   exact (un b).mpr ⟨c, cr, by balance [normal.2.1, lim.1.mem, And.right, Iff.mp, fr]⟩
 
 /-- 将满足等价关系的二元模式直接送入 `ZF.normal_cofinal_l`。 -/
-private theorem normal_cofinal_by_iff_l {Z : M.Models ZF} {n} (φ : BinarySchema n) (ρ : Env M n)
+private theoremₛ normal_cofinal_by_iff_l {Z : M.Models ZF} {n} (φ ρ)
     {R : M.Domain → M.Domain → Prop} (hiff : ∀ i b, φ.denote ρ i b ↔ R i b)
-    (normal : M.IsNormalOrdinalFunction R) {α β} (lim : M.IsLimitOrdinal α) (hval : R α β) :
+    (normal : M.IsNormalOrdinalFunction R) {α β} (lim) (hval : R α β) :
     ∃ f, M.IsCofinalOrdinalSequence I f α β ∧
       ∀ i b, M.PairMember I i b f ↔ M.mem i α ∧ R i b := by
   have rel : φ.denote ρ = R := funext fun i => funext fun b => propext (hiff i b)

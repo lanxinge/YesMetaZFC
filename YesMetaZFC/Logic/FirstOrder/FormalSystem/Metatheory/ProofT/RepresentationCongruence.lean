@@ -17,8 +17,8 @@ theoremₛ inconsistent_of_quote_collision
     {T : SetTheory} (condition : FormulaTemplate.Binary)
     {code : Nat} {left right : SetSentence}
     (hQuote : quote left = quote right)
-    (hPositive : Derives T [] (condition (finite_numeral_term code) (quote left)))
-    (hNegative : Derives T [] (.neg (condition (finite_numeral_term code) (quote right)))) :
+    (hPositive : ⊢ₘ[T] (condition numₘ(code) (quote left)))
+    (hNegative : ⊢ₘ[T] (.neg (condition numₘ(code) (quote right)))) :
     ¬ Derives.Consistent T ([] : Context signature []) := by
   intro hConsistent
   rw [hQuote] at hPositive
@@ -29,20 +29,20 @@ theoremₛ checked_congr_of_representation
     {T : SetTheory} (condition)
     (quotation : SetSentence → Code) (checked : Nat → SetSentence → Bool)
     (positive : ∀ n φ, checked n φ = true →
-      Derives T [] (condition (finite_numeral_term n) (quotation φ)))
+      ⊢ₘ[T] (condition numₘ(n) (quotation φ)))
     (negative : ∀ n φ, checked n φ = false →
-      Derives T [] (.neg (condition (finite_numeral_term n) (quotation φ))))
+      ⊢ₘ[T] (.neg (condition numₘ(n) (quotation φ))))
     (hConsistent : Derives.Consistent T ([] : Context signature []))
     {left right : SetSentence} (hQuote : quotation left = quotation right) (code : Nat) :
     checked code left = checked code right := by
   cases hLeft : checked code left <;> cases hRight : checked code right
   · rfl
-  · have hP := positive code right hRight
-    have hN := negative code left hLeft
+  · haveₛ hP := positive via []
+    haveₛ hN := negative via []
     rw [hQuote] at hN
     exact False.elim (hConsistent (Derives.neg_elim hP hN))
-  · have hP := positive code left hLeft
-    have hN := negative code right hRight
+  · haveₛ hP := positive via []
+    haveₛ hN := negative via []
     rw [hQuote] at hP
     exact False.elim (hConsistent (Derives.neg_elim hP hN))
   · rfl

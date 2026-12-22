@@ -18,7 +18,7 @@ theoremₛ co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G}
   have step {i y} (iy : Rd_entry_d i y G) : (M.mem i ω ∧ Rd_entry_d i y B) ∨
       (¬ M.mem i ω ∧ ∃ R F, M.IsRestrictionOf I R G i ∧ M.IsRangeOf I F R ∧ Co_ad_next0_d ω F y) := by
     have iα := (fn.bound_l iy).1
-    obtain_dep ⟨R,cut,hr⟩ := rc_ord_prefix_steps_l K co_ad_step_s _ single ord values i iα y iy
+    obtain_dep ⟨R,cut,hr⟩ := fillₛ rc_ord_prefix_steps_l via []
     obtain_dep ⟨j,F,_,_,f,r,mode⟩ := (co_ad_step_sat_l kp ..).mp hr
     have eq := (cut.isDomainOf df (ord.transitive i iα)).eq kp.1 (fn0_function_l kp f).2.1
     subst j
@@ -57,8 +57,7 @@ theoremₛ co_ad_rows_range_l (K : M.Models KP) {ω G F} (hw)
     have mb := h m my my
     exact KP.mem_irrefl_d K b (((hw.isOrdinal K).mem bw).transitive m mb b bm)
   · refine ⟨fun y yF => ?_,fun y yF z zF ne => ?_⟩
-    · obtain ⟨i,iy⟩ := (ran y).mp yF
-      balance [rows.1]
+    · balance [rows.1] via [(ran y).mp yF]
     · obtain ⟨i,iy⟩ := (ran y).mp yF
       obtain ⟨j,jz⟩ := (ran z).mp zF
       classical

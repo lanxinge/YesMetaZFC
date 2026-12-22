@@ -27,7 +27,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
   obtain_dep ⟨G,og⟩ := (gd o).mp ow
   have ord := (diag o Q G oq og).order
   have no := KP.mem_irrefl_d K α
-  obtainₛ η, hη := ⟪succₛ(α)⟫
+  letₛ η := ⟪succₛ(α)⟫
   have oη := KP.successor_isOrdinal K ord.ordinal hη
   have index t : M.mem t η ↔ M.mem t α ∨ t = α :=
     (hη t).trans (or_congr Iff.rfl ⟨K.1.eq_of_same_members t α,fun e => e ▸ fun _ => Iff.rfl⟩)
@@ -65,7 +65,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
     refine ⟨fun t s hs => keep hs (us t s),fun t k ht => keep ht (hr t k),
       fun t a ht => keep ht (ar t a),fun t s f hs => keep hs (lr t s f),?_⟩
     intro i Q G Q' G' iq ig iq' ig'
-    obtain_dep ⟨Q₀,G₀,_,_,_,iq₀,ig₀,_,_,_,_,_,_,qr,gr,_⟩ := cols i Q' G' iq' ig'
+    obtain_dep ⟨Q₀,G₀,_,_,_,iq₀,ig₀,_,_,_,_,_,_,qr,gr,_⟩ := fillₛ cols via []
     have eq := qf.2 i Q₀ Q iq₀ iq
     have eq' := gf.2 i G₀ G ig₀ ig
     subst Q₀ G₀
@@ -106,42 +106,41 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
     obtain_dep ⟨W,lW⟩ := (nd' l).mp lw
     obtain_dep ⟨J,iJ⟩ := (jd' i).mp iw
     obtain_dep ⟨J',lJ⟩ := (jd' l).mp lw
-    exact rowXY lW A₀ (link i l A₀ W J J' hl.predecessor_mem ia iJ lW lJ).1
+    exact rowXY lW A₀ (fillₛ link .. hl.predecessor_mem ia iJ lW lJ).1
   have restrict {i Q' G' t s g : M.Domain} (iq : Rd_entry_d i Q' A) (ig : Rd_entry_d i G' B)
       (tg : It_map_d G' t s g) : ∃ f, It_map_d L' t s f ∧ ∀ c X R, Rd_entry_d t c Q' → Smdl_d I c X R →
         ∀ x y, Rd_entry_d x y g ↔ M.mem x X ∧ Rd_entry_d x y f := by
     obtain_dep ⟨Q,G,r,e₀,v,iq₀,ig₀,ir,tag,iy,sm,fan,dgm,qr,gr,es⟩ := cols i Q' G' iq ig
     rcases (gr t s g).mp tg with tg | ⟨hs,⟨ht,hg⟩ | tg₀⟩
     · have ht := (bound ord (diag i Q G iq₀ ig₀).map_domain tg).1
-      obtain_dep ⟨f,tf,read⟩ := common i i Q G Q G iq₀ ig₀ iq₀ ig₀ t s g g tg tg
+      obtain_dep ⟨f,tf,read⟩ := fillₛ common via []
       exact ⟨f,(lr t s f).mpr (.inl tf),fun c X R tc sx =>
         (read c X R c X R ((keep ht (qr t c)).mp tc) ((keep ht (qr t c)).mp tc) sx sx).1⟩
     · subst t s g
       refine ⟨e,(lr _ _ e).mpr (.inr ⟨rfl,.inl ⟨rfl,rfl⟩⟩),fun c X R tc sx => ?_⟩
       obtain_dep ⟨_,eq,_⟩ := map_entry iq tc ((qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)) sx sm
       subst X
-      chaseₛ
+      balance via []
     · subst s
       have ht := (fan.domain t).mpr ⟨g,tg₀⟩
       obtain_dep ⟨j,tj⟩ := (incoming.common.2 t).mp ht
       refine ⟨j,(lr _ _ j).mpr (.inr ⟨rfl,.inr tj⟩),fun c X R tc sx => ?_⟩
-      exact (incoming.restrict t j i Q G r (v 1) c X R v tj iq₀ ig₀ ir iy tag ((keep ht (qr t c)).mp tc) sx).2 g tg₀
+      exact (fillₛ incoming.restrict .. tj iq₀ ig₀ ir iy tag ((keep ht (qr t c)).mp tc) sx).2 g tg₀
   have next_carrier i Q' t s f c X R d Y S (iq : Rd_entry_d i Q' A) (tf : It_map_d L' t s f)
       (tc : Rd_entry_d t c Q') (sd : Rd_entry_d s d Q') (sx : Smdl_d I c X R) (sy : Smdl_d I d Y S) :
       Rd_entry_d X Y f := by
     obtain_dep ⟨G',ig⟩ := (bf.2 i).mp ((af.2 i).mpr ⟨Q',iq⟩)
     obtain_dep ⟨Q,G,r,_,v,iq₀,ig₀,ir,tag,ia,dst,_,_,qr,_,_⟩ := cols i Q' G' iq ig
     rcases (lr t s f).mp tf with tf | ⟨hs,⟨ht,eq⟩ | tf₀⟩
-    · obtain_dep ⟨ht,hs⟩ := bound ord ld tf
-      balance [carrier, Iff.mp, keep, qr]
+    · balance [carrier, Iff.mp, keep, qr] via [bound ord ld tf]
     · subst t s f
       have ac : Rd_entry_d α (v 0) Q' := (qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)
-      chaseₛ
+      balance via []
     · subst s
       have ht := (incoming.common.2 t).mpr ⟨f,tf₀⟩
       obtain_dep ⟨_,ey,_⟩ := map_entry iq sd ((qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)) sy dst
       subst Y
-      exact (incoming.restrict t f i Q G r (v 1) c X R v tf₀ iq₀ ig₀ ir ia tag ((keep ht (qr t c)).mp tc) sx).1
+      exact (fillₛ incoming.restrict via [(keep ht (qr t c)).mp tc]).1
   have tipH {k} (hk : Rd_entry_d α k H') : k = β :=
     ((hr α k).mp hk).elim (fun h => (no ((hd α).mpr ⟨k,h⟩)).elim) And.right
   have tipA {b₀} (hb : Rd_entry_d α b₀ As') : b₀ = b :=
@@ -169,7 +168,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       obtain_dep ⟨w,_,tδ,ta,table,charts⟩ := packs t p tp
       obtain_dep ⟨c,Y,R,iy,tc,src⟩ := charts i Q iq₀
       obtain_dep ⟨_,_,tr,_,hδ,ha⟩ := Cl_countable_rows_native_d.root_fields_l K table iy
-      have map := (incoming.restrict t j i Q G r (v 1) c Y R v tj iq₀ ig₀ ir ia tag tc src.1).2 g tg₀
+      have map := (fillₛ incoming.restrict .. tj iq₀ ig₀ ir ia tag tc src.1).2 g tg₀
       obtain_dep ⟨move,param,fix⟩ := incoming.marks t j (w 0) (w 1) tj tδ ta
       have oldH {k} (hk : Rd_entry_d t k H') : k = w 0 := hf.2 t k (w 0) ((keep ht (hr t k)).mp hk) tδ
       have oldA {a} (ha : Rd_entry_d t a As') : a = w 1 := af₀.2 t a (w 1) ((keep ht (ar t a)).mp ha) ta
@@ -182,7 +181,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       fun i G t s f k ig tf => (values i G t s f ig tf).2.1 k,
       fun i G t s f a b ig tf => (values i G t s f ig tf).2.2 a b,
       ?_,hH.2.1,hH.2.2,lf',ld',?_,?_,?_⟩
-    · chaseₛ
+    · balance via []
     · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
       obtain_dep ⟨p,tp,fp⟩ := restrict iq ig tf
       obtain_dep ⟨q,tq,gq⟩ := restrict lq lg tg
@@ -195,7 +194,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       rcases (lr t t f).mp tf with tf | ⟨eq,⟨_,rfl⟩ | tf⟩
       · balance [diagonal]
       · exact ((er x y).mp xy).2
-      · exact (no (eq ▸ (incoming.common.2 t).mpr ⟨f,tf⟩)).elim
+      · balance [no]
     · intro t k tk
       exact ((hr t k).mp tk).elim (small t k) (fun e => e.2.symm ▸ βΩ)
     · intro t s k l ts tk sl

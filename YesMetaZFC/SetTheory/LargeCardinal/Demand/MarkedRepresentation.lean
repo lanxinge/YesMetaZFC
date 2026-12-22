@@ -78,17 +78,17 @@ theoremₛ Td_fiber_product_d.tag_section_l
     · exact zero e
     · rcases src with ⟨e,_⟩ | su
       · exact zero e
-      · exact (old.function.1.2 s V U' sv su) ▸ rv
+      · balance [old.function.1.2]
   obtainₛ E, value := ⟪v ∈ X | ∃ y ∈ D, Fn0_d(n, Q, y) ∧ Td_zip_d(x, v, y)⟫
   obtain_dep ⟨R',inverse⟩ := ed_pull_l Z Y f E
   have sub : M.MemberSubset R R' := by
     intro a aR
     have fa := ((sec.members a).mp aR).1
     have aY := (yspace a).mpr (fn0_function_l kp fa)
-    obtain_dep ⟨v,vX,av⟩ := tag.2.2.1 a aY
+    chaseₛ [tag.2] at a as ⟨v,vX,av⟩
     obtain_dep ⟨_,fv,vt⟩ := (tag.1 a v).mp av
     obtain_dep ⟨b,fb,bw⟩ := td_zip_exists_l Z pair fw fa
-    have bT := (product.fiber n b w a s R nw fb fw fa bw wt idx.2.1 read sR).mpr aR
+    have bT := (fillₛ product.fiber via [idx.2.1]).mpr aR
     obtain_dep ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z map (fn0_function_l kp fb)
     obtain_dep ⟨_,q',q'D,bq'⟩ := (pull b).mp bT
     have qD := bq'.unique_l I Z.1 bq ▸ q'D
@@ -128,11 +128,10 @@ theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   obtain_dep ⟨N,_,sections,_,complete⟩ := h
   let ρ : Env M 6 := ⟨fun i => [N,x,D,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 6 := {code := closedₛ (td_section_test_m (.bound 7) (.bound 6) (.bound 5)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 6 := {code := closedₛ set! (E n N x D Q P ω) ⟪⌜td_section_test_m⌝ₚ(ω, P, Q, D, x, N, n, E)⟫}
   have sat n E : φ.denote ρ n E ↔ Td_section_test_d ω P Q D x N n E := readₛ td_section_test_sat_l Z.1 ..
   obtain_dep ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
-    chaseₛ)
+    balance via [])
   have hit n R (nR : Rd_entry_d n R E) := (sat n R).mp (read n R nR)
   obtain_dep ⟨b,fb,thread⟩ := complete C E (fn0_of_function_l kp fn) (fun n R nR => by
     balance via [hit])
@@ -140,7 +139,7 @@ theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
   have qf := fn0_function_l kp fq
   refine ⟨q,qf,(tree_branch_l I Z hw words qf).mpr ?_,⟨fn0_function_l kp fx,fun i u => ?_⟩⟩
   · intro n nw
-    obtain_dep ⟨R,_,nR⟩ := fn.2.2 n nw
+    chaseₛ [fn] at n as ⟨R,_,nR⟩
     obtain_dep ⟨U,X,s,_,_,_,fs,sx,sec⟩ := hit n R nR
     obtain_dep ⟨v,vR,fv,vb⟩ := thread n R nR
     obtain_dep ⟨_,r,rD,fr,sr⟩ := (sec v).mp vR
@@ -148,7 +147,7 @@ theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
     exact ⟨r,rD,(ds_restrict_iff_l I (fn0_function_l kp fr) qf.1).mpr sub⟩
   · constructor
     · intro iu
-      obtain_dep ⟨v,_,iv⟩ := fb.2.1 i (fx.bound_l iu).1
+      chaseₛ [fb] at i as ⟨v,_,iv⟩
       obtain_dep ⟨p,c⟩ := (I).total u v
       exact ⟨p,v,(zip i p).mpr ⟨u,v,iu,iv,c⟩,c⟩
     · rintro ⟨p,v,ip,c⟩
@@ -163,17 +162,17 @@ private theoremₛ td_tag_columns_l
   obtain_dep ⟨d,e,fd,fe,law⟩ := cl_pair_maps_l Z sync.alphabet
   obtain_dep ⟨y,fy,wy⟩ := ZF.fseq_compose_l I Z fd fw
   obtain_dep ⟨t,ft,wt⟩ := ZF.fseq_compose_l I Z fe fw
-  have zip := td_zip_of_recode_l Z sync.alphabet fd fe law fw wy wt
+  haveₛ zip := td_zip_of_recode_l via [sync.alphabet]
   have into {i a} (ia : Rd_entry_d i a y) : Rd_entry_d i a x := by
-    obtain_dep ⟨b,_,ib⟩ := ft.2.2 i (fy.input_mem_of_pairMember ia)
+    chaseₛ [ft] at i as ⟨b,_,ib⟩
     obtain_dep ⟨c,ab⟩ := (I).total a b
     have ic := (zip i c).mpr ⟨a,b,ia,ib,ab⟩
-    have bA : M.mem b A := by chaseₛ
+    chaseₛ as bA : M.mem b A
     obtain_dep ⟨u,_,v,_,uv⟩ := (sync.aux b).mp bA
     exact ((cols.rows i a u v).mp ⟨c,b,ic,ab,uv⟩).1
   have same := fy.1.1.eq_of_pairMember_iff Z.1 cols.real.1.1 (fun i a => ⟨into,fun ia => by
     chaseₛ [fy.2, cols.real, cols.real.1]⟩)
-  exact ⟨t,ft,same ▸ zip⟩
+  balance via []
 
 /-- 由通常投影恢复的同步枝，沿其标记和辅助列产生同一池中的真实集中完备塔。 -/
 theoremₛ Td_fiber_product_d.represent_l (CM)
@@ -201,15 +200,15 @@ theoremₛ Td_fiber_product_d.represent_l (CM)
   obtain_dep ⟨w,h,k,fw,wp,cols,complete⟩ :=
     (prod.projection_l Z sync hw bp space words bij assoc pull).mp hx
   obtain_dep ⟨t,ft,xt⟩ := td_tag_columns_l Z sync fw cols
-  have hm := cols.mark_branch_l Z mark hw ((sync.branch_iff_l Z hw fw).mp wp)
+  haveₛ hm := cols.mark_branch_l via [(sync.branch_iff_l Z hw fw).mp wp]
   obtain_dep ⟨N,fn,rows,coherent,threads⟩ := fillₛ tags.tower_l via [mark.words, cols.mark, fn0_of_function_l kp ft]
   refine ⟨N,fn,?_,coherent,threads⟩
   intro n nw
-  obtain_dep ⟨U,_,nU⟩ := fn.2.1 n nw
+  chaseₛ [fn] at n as ⟨U,_,nU⟩
   obtain_dep ⟨_,v,s,t₀,st,sh,tt,kU⟩ := (rows n U).mp nU
   have fs := fn0_function_l kp st.2.1
   have sT := hm s ((mark.words s).mpr ⟨n,nw,fs⟩) sh
-  obtain_dep ⟨R,_,sR⟩ := fiber.function.2.2 s sT
+  chaseₛ [fiber.function] at s as ⟨R,_,sR⟩
   obtain_dep ⟨a,fa,ax,_⟩ := ds_prefix_l I Z hw cols.real nw
   obtain_dep ⟨u,uT,uw⟩ := (tree_branch_l I Z hw sync.words fw).mp wp n nw
   have fu := uw.isSetFunctionFromTo fw (hw.transitive kp n nw)
@@ -220,8 +219,8 @@ theoremₛ Td_fiber_product_d.represent_l (CM)
     · intro ib
       obtain ⟨in₀,ib₀⟩ := (rs.2 i b).mp ib
       have iw := hw.transitive kp n nw i in₀
-      obtain_dep ⟨y,_,iy⟩ := cols.real.2.2 i iw
-      obtain_dep ⟨l,_,il⟩ := cols.number.2.2 i iw
+      chaseₛ [cols.real] at i as ⟨y,_,iy⟩
+      chaseₛ [cols.number] at i as ⟨l,_,il⟩
       obtain_dep ⟨p,q,ip,py,qb⟩ := (cols.rows i y b l).mpr ⟨iy,ib₀,il⟩
       exact_pack ⟨y,l,p,q,(uw.2 i p).mpr ⟨in₀,ip⟩,py,qb⟩
     · rintro ⟨y,l,p,q,ip,py,qb⟩

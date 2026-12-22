@@ -39,10 +39,10 @@ theoremₛ bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
   obtainₛ G, _rel, hG := ⟪i, n ∈ ω | Bg_edge_d(F, e, i, n)⟫ using I
   obtain ⟨f, hf, proper⟩ := gc_greedy_l I Z hω hm hk (G := G) (by
     intro n hn
-    obtainₛ A, hA := ⟪i ∈ n | Bg_edge_d(F, e, i, n)⟫ using I
+    letₛ A := ⟪i ∈ n | Bg_edge_d(F, e, i, n)⟫ using I
     have aa i : M.mem i A ↔ Bg_edge_d I F e i n :=
       (hA i).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
-    obtain ⟨V, hVB, hV⟩ := layout.blocks.1.2.2 n hn
+    chaseₛ [layout.blocks] at n as ⟨V, hVB, hV⟩
     obtain ⟨T, hT, hTm⟩ := bound V hVB
     let χ : BinarySchema 3 := {code := closedₛ (bg_min_m (𝒞 := 𝒞)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -68,7 +68,7 @@ theoremₛ bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
       (fun i x _ h => by
         have ⟨he, hx⟩ := ((read i x).mp h).1
         have ⟨hq, hv, _⟩ := bg_point_read_l I layout hV hx
-        exact (hT x).mpr ⟨(hX x).mpr ⟨hq, he⟩, hv⟩)
+        balance via [])
       (fun i j x _ _ hi hj => (bg_point_read_l I layout hV ((read i x).mp hi).1.2).2.2 j
         ((read j x).mp hj).1.2)
     obtain ⟨_, hg⟩ := hTm
@@ -76,7 +76,7 @@ theoremₛ bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
     exact ⟨fun h => ⟨h.1, (hG i n).mpr ⟨o.transitive n hn i h.1, hn, h⟩⟩,
       fun h => ((hG i n).mp h.2).2.2⟩)
   refine ⟨f, k, hkω, hf, fun i n c h hi hn => ?_⟩
-  exact proper i n c h.1 ((hG i n).mpr ⟨o.transitive n (hf.input_mem_of_pairMember hn) i h.1,
+  exact proper i n c h.1 ((hG i n).mpr ⟨o.transitive n (by chaseₛ) i h.1,
     hf.input_mem_of_pairMember hn, h⟩) hi hn
 
 set_predicate Bg_fiber_d / bg_fiber_m (f c A) in M using I :=
@@ -99,14 +99,14 @@ theoremₛ bg_family_l (Z) {ω E D P Ω K} (hP : M.IsPowerSetOf P ω)
       ∀ e f c, M.PairMember I e f D → M.mem c ω → ∃ A, M.mem A H ∧ Bg_fiber_d I f c A := by
   obtainₛ H, hh := ⟪A ∈ P | Bg_family_d(ω, E, D, A)⟫ using I
   have fiber f c (h : ∀ i, M.PairMember I i c f → M.mem i ω) : ∃ A, Bg_fiber_d I f c A := by
-    obtainₛ A, hA := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
+    letₛ A := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
     exact ⟨A, fun i => (hA i).trans ⟨And.right, fun hx => ⟨h i hx, hx⟩⟩⟩
   obtainₛ (point) g, hg, map := ⟪p ∈ Ω ↦ A ∈ H | Bg_family_index_d(D, p, A)⟫ using I
   case value =>
     intro p hp
     obtain ⟨e, he, c, hcw, hp⟩ := (hΩ p).mp hp
-    obtain ⟨f, _, hf⟩ := hD.2.2 e he
-    obtain ⟨A, hA⟩ := fiber f c (fun i h => hd e f hf i c h)
+    chaseₛ [hD] at e as ⟨f, _, hf⟩
+    obtainₛ A from fiber f c (fun i h => hd e f hf i c h)
     refine ⟨A, ?_, ⟨e, c, hp, f, hf, hA⟩, ?_⟩
     · exact (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
         e, he, c, hcw, f, hf, hA⟩
@@ -118,12 +118,12 @@ theoremₛ bg_family_l (Z) {ω E D P Ω K} (hP : M.IsPowerSetOf P ω)
       exact Z.1.eq_of_same_members A B (fun i => (hA i).trans (hB i).symm)
   refine ⟨H, g, fun A hA => ((hh A).mp hA).1, hg, fun A hA => ?_, fun e f c hf hc => ?_⟩
   · obtain ⟨_, e, he, c, hc, f, hf, h⟩ := (hh A).mp hA
-    obtain ⟨p, hp⟩ := I.total e c
+    obtainₛ p from I.total e c
     have hpΩ := (hΩ p).mpr ⟨e, he, c, hc, hp⟩
     exact ⟨p, hpΩ, (map p A).mpr ⟨hpΩ, ⟨e, c, hp, f, hf, h⟩⟩⟩
-  · obtain ⟨A, hA⟩ := fiber f c (fun i h => hd e f hf i c h)
+  · obtainₛ A from fiber f c (fun i h => hd e f hf i c h)
     exact ⟨A, (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
-      e, hD.input_mem_of_pairMember hf, c, hc, f, hf, hA⟩, hA⟩
+      e, by chaseₛ, c, hc, f, hf, hA⟩, hA⟩
 
 /-- 未被有限染色的任何颜色类分裂的无限集，最终落在其中一个类内。 -/
 theoremₛ bg_mono_l (Z) {ω S k f} (hω)
@@ -134,14 +134,14 @@ theoremₛ bg_mono_l (Z) {ω S k f} (hω)
   let K := ZF.modelsKP Z
   apply Classical.byContradiction
   intro no
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  letₛ P := ⟪𝒫(ω)⟫
   let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   have fiber c : ∃ A, Bg_fiber_d I f c A := by
-    obtainₛ A, hA := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
-    exact ⟨A, fun i => (hA i).trans ⟨fun h => h.2, fun h => ⟨hf.input_mem_of_pairMember h, h⟩⟩⟩
+    letₛ A := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
+    exact ⟨A, fun i => (hA i).trans ⟨fun h => h.2, fun h => ⟨by chaseₛ, h⟩⟩⟩
   let φ : BinarySchema 1 := {code := closedₛ (bg_fiber_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   have read c A : φ.denote η c A ↔ Bg_fiber_d I f c A := readₛ bg_fiber_sat_l I ..
-  obtainₛ H, hH := ⟪A ∈ P | ∃ c ∈ k, Bg_fiber_d(f, c, A)⟫ using I
+  letₛ H := ⟪A ∈ P | ∃ c ∈ k, Bg_fiber_d(f, c, A)⟫ using I
   have hh A : M.mem A H ↔ ∃ c, M.mem c k ∧ Bg_fiber_d I f c A := by
     exact (hH A).trans ⟨And.right, fun h => ⟨(hP A).mpr (fun i hi => by
       obtain ⟨c, _, h⟩ := h
@@ -163,8 +163,8 @@ theoremₛ bg_mono_l (Z) {ω S k f} (hω)
     exact ⟨V, hv, fun i hi ha => h i (hS i hi) hi ha⟩)
   apply inf (ZF.finite_subset_l I Z ((hj U).mp hU).2 ?_)
   intro i hi
-  obtain ⟨c, hc, hic⟩ := hf.2.2 i (hS i hi)
-  obtain ⟨A, hA⟩ := fiber c
+  chaseₛ [hf] at i as ⟨c, hc, hic⟩
+  obtainₛ A from fiber c
   exact cov i hi ⟨A, (hh A).mpr ⟨c, hc, hA⟩, (hA i).mpr hic⟩
 
 
@@ -178,16 +178,16 @@ private theoremₛ bg_pair_l (Z : M.Models ZFC) .. (hω hS inf) :
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
-  let φ : BinarySchema 1 := {code := closedₛ (bg_hop_m (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 1 := {code := closedₛ set! (k i S) ⟪⌜bg_hop_m⌝ₚ(S, i, k)⟫}
   let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
   have sat i k : φ.denote ρ i k ↔ Bg_hop_d S i k := readₛ bg_hop_sat_l ..
   obtain ⟨G, hG, move⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := S) (Y := S) (by
     intro i hi
-    obtain ⟨j, hj⟩ := bg_next_l I z hω hS inf i (hS i hi)
-    obtain ⟨k, hk⟩ := bg_next_l I z hω hS inf j (hS j hj.1)
+    obtainₛ j from fillₛ bg_next_l via [hS i hi]
+    obtainₛ k from fillₛ bg_next_l via [hS j hj.1]
     exact ⟨k, hk.1, (sat i k).mpr ⟨j, hj, hk⟩⟩)
   obtain ⟨o₀, _, ho⟩ := hω.1.1
-  obtain ⟨r, hr⟩ := bg_next_l I z hω hS inf o₀ ho
+  obtainₛ r from fillₛ bg_next_l via []
   obtain ⟨i, hi, _⟩ := KP.mem_minimal_exists_d K ⟨r, hr.1⟩
   obtain ⟨H, hH, _, step⟩ := ZFC.iterate_l I z hω hG hi
   let η : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
@@ -224,7 +224,7 @@ theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (h
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
-  obtain ⟨F, C, layout⟩ := bg_layout_l I Z hω hB hQ wide
+  obtain ⟨F, C, layout⟩ := fillₛ bg_layout_l via []
   let φ : BinarySchema 2 := {code := closedₛ (bg_color_m (𝒞 := 𝒞)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F
@@ -232,27 +232,27 @@ theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (h
   obtain ⟨_, D, hD, d⟩ := ZFC.collect_choice_l I Z φ ρ E (by
     intro e he
     obtain ⟨X, small, hX⟩ := narrow e he
-    exact (bg_color_l I z hω hB layout hX small).imp fun f h => (sat e f).mpr h)
+    exact (fillₛ bg_color_l via []).imp fun f h => (sat e f).mpr h)
   have color e f (hf : M.PairMember I e f D) := (sat e f).mp (d e f hf)
-  obtainₛ Ω, hΩ := ⟪E × ω⟫ using I
+  letₛ Ω := ⟪E × ω⟫ using I
   obtain ⟨H, g, HP, hg, onto, fibers⟩ := bg_family_l I z hP hD hΩ (by
     intro e f hf i c hic
     obtain ⟨k, _, f, _⟩ := color e f hf
-    exact f.input_mem_of_pairMember hic)
-  have wκ := sp_s_gt_omega_l I Z hω hP hκ hs
+    chaseₛ)
+  haveₛ wκ := sp_s_gt_omega_l via []
   obtain ⟨ν, hν, νinf, hαν, _⟩ := ZF.common_cardinal_l I z hκ.1 wκ ha wκ
   obtain ⟨_, fE⟩ := hE
   obtain ⟨_, fν⟩ := hαν
-  have small := ZF.ordinal_image_bound_l I z νinf.1.1
-    (ZF.infinite_product_l I z hω νinf (ZF.exists_compositionInjection z I fE fν) νinf.2 hΩ) hg onto
-  obtain ⟨S, hS, inf, unsplit⟩ := sp_small_unsplit_l I hs hν HP small
+  haveₛ small := ZF.ordinal_image_bound_l via
+    [νinf.1.1, ZF.infinite_product_l I z hω νinf (ZF.exists_compositionInjection z I fE fν) νinf.2 hΩ]
+  obtain ⟨S, hS, inf, unsplit⟩ := fillₛ sp_small_unsplit_l via []
   obtain ⟨L, hL, cofinal⟩ := bg_pair_l I Z hω hS inf
   obtainₛ r, rr := ⟪x ∈ Q | Bg_select_d(F, L, S, x)⟫ using I
   refine ⟨r, fun x hx => ((rr x).mp hx).1, ?_, ?_⟩
   · rintro ⟨n, hn, bound⟩
     obtain ⟨l, i, hli, hin⟩ := cofinal n hn
-    have hi := hS i (hL.output_mem_of_pairMember hli)
-    obtain ⟨j, hj⟩ := bg_next_l I z hω hS inf i hi
+    have hi := hS i (by chaseₛ)
+    obtainₛ j from bg_next_l I z hω hS inf i hi
     have hjn : M.mem n j := by
       rcases o.compare_eq_l z.1 hn hi with e | h | h
       · exact e ▸ hj.2.1
@@ -264,12 +264,12 @@ theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (h
     obtain ⟨_, g⟩ := hT
     obtainₛ _, hTU := ⟪T ↪ U⟫ using I via (fun x hx => by
       have p := (tt x).mp hx
-      have info := bg_point_read_l I layout hV p
+      haveₛ info := bg_point_read_l via []
       exact (hU x).mpr ⟨(rr x).mpr ⟨info.1, l, i, j, hli, hj, p⟩, info.2.1⟩)
     obtain ⟨_, hJU⟩ := ZF.exists_compositionInjection z I g.1 hTU
     balance [ZF.finite_ordinal_not_le_l, hS, hj.1, ZF.exists_compositionInjection]
   · intro e he
-    obtain ⟨f, _, hf⟩ := hD.2.2 e he
+    chaseₛ [hD] at e as ⟨f, _, hf⟩
     obtain ⟨k, hk, cf, proper⟩ := color e f hf
     obtain ⟨c, A, hc, hA, U, hU, trim⟩ := bg_mono_l I z hω hS inf hk cf (by
       intro c A hc hA
@@ -284,11 +284,11 @@ theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (h
     obtain ⟨V, hV, vv⟩ := fe_prefix_range_l I z hω hmω layout.blocks.1
     obtain ⟨R, _, hR, cov⟩ := fe_finite_cover_l I z hω hV (fun T hTV => by
       obtain ⟨i, _, hiT⟩ := (vv T).mp hTV
-      have h := hB.2.2 T (layout.blocks.1.output_mem_of_pairMember hiT)
-      exact ⟨fun x hx => hB.1 x (h.1 x hx), h.2.1⟩)
+      have h := hB.2.2 T (by chaseₛ [layout.blocks.1])
+      balance [hB.1, h.1, h.2.1])
     refine ⟨R, hR, fun x hx hxe => ?_⟩
     obtain ⟨_, l, i, j, hli, hj, hp⟩ := (rr x).mp hx
-    have hiS := hL.output_mem_of_pairMember hli
+    chaseₛ as hiS : M.mem i S
     have hi := hS i hiS
     have hjω := hS j hj.1
     have hib : M.mem i b := Classical.byContradiction (fun hib => by
@@ -302,8 +302,8 @@ theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (h
       · exact e.symm ▸ hm.predecessor_mem
       · exact (hm j).mpr (Or.inl h)
       · exact (hj.2.2 s hs.1 his h).elim
-    obtain ⟨U, _, hjU⟩ := layout.blocks.1.2.2 j hjω
-    exact cov U ((vv U).mpr ⟨j, hjm, hjU⟩) x (bg_point_read_l I layout hjU hp).2.1
+    chaseₛ [layout.blocks] at j as ⟨U, _, hjU⟩
+    exact cov U ((vv U).mpr ⟨j, hjm, hjU⟩) x (fillₛ bg_point_read_l via []).2.1
 
 
 end YesMetaZFC.SetTheory.Combinatorics

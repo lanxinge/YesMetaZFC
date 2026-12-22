@@ -32,14 +32,14 @@ theoremₛ id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
     fun p q r hp _ hr' hpq hqr => (hr p r).mpr ⟨hp, hr', fun x hx =>
       ((hr q r).mp hqr).2.2 x (((hr p q).mp hpq).2.2 x hx)⟩,
     fun p _ hp => False.elim (KP.mem_irrefl_d hKP Q ((hr p Q).mp hp).2.1)⟩, fun r hr => ?_⟩
-  chaseₛ
+  balance via []
 
 theoremₛ id_below_iff_l (hKP) {Q R p q}
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
     (hp : M.mem p Q) : Below_d M Q R Q q p ↔ M.mem q Q ∧ M.MemberSubset q p := by
   constructor
   · rintro ⟨hq, _, hqp⟩
-    exact ⟨hq, ((hR q p).mp hqp).2.2⟩
+    balance via []
   · rintro ⟨hq, hqp⟩
     exact_pack ⟨hq, fun he => KP.mem_irrefl_d hKP Q (he ▸ hq), (hR q p).mpr ⟨hq, hp, hqp⟩⟩
 
@@ -99,10 +99,10 @@ theoremₛ id_generic_meets_part_l (hZF) ..
     obtain_dep ⟨A, C, hAW, hCpos, hCA, hCq⟩ := hW.2.2.2 q ((hQ q).mp hqQ) hqsubS
     have hCQ := (hQ C).mpr hCpos
     exact_pack ⟨C, (id_below_iff_l K hR hqQ).mpr ⟨hCQ, hCq⟩, (specEW C).mpr ⟨hCQ, A, hAW, hCA⟩⟩
-  obtain_dep ⟨q, hqU, hqEW⟩ := hU.meets S hUS EW hdense
+  obtain_dep ⟨q, hqU, hqEW⟩ := fillₛ hU.meets via []
   obtain_dep ⟨hqQ, A, hAW, hqA⟩ := (specEW q).mp hqEW
   have hAQ := (hQ A).mpr (hW.2.1 A hAW).1
-  have hUA := hU.upward q A hqU hAQ ((hR q A).mpr ⟨hqQ, hAQ, hqA⟩)
+  haveₛ hUA := hU.upward via [(hR q A).mpr ⟨hqQ, hAQ, hqA⟩]
   refine_pack ⟨A, hAW, hUA, fun B hBW hUB => ?_⟩
   obtain_dep ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
   have hrQ := (hU.proper r hrU).1
@@ -122,7 +122,7 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
     obtain_dep ⟨e, he, heJ⟩ := hId.1.2.1
     exact ((hQ r).mp hrQ).2 (hId.1.2.2.1 e r heJ fun x hx => False.elim (hre x hx))
   · intro hnUB
-    obtain ⟨p₀, hp₀⟩ := hU.inhabited
+    obtainₛ p₀ from hU.inhabited
     have hp₀Q := (hU.proper p₀ hp₀).1
     letₛ EA := ⟪C ∈ Q | (C ⊆ A ∨ C ⊆ B)⟫ via₀ hKP with specEA
     have hdense : Dense_d M Q R Q (fun C => M.mem C EA) p₀ := by
@@ -139,8 +139,8 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
           apply ((hQ q).mp hqQ).2
           exact hId.1.2.2.1 U₀ q hU₀ fun x hx => by
             by_cases hxA : M.mem x A
-            · exact (hU₀m x).mpr (Or.inl ((hqA x).mpr ⟨hx, hxA⟩))
-            · exact (hU₀m x).mpr (Or.inr ((hqB x).mpr ⟨hx, hxA⟩))
+            · balance via []
+            · balance via []
         have hqBQ := (hQ qB).mpr ⟨hqBD, hnB⟩
         exact_pack ⟨qB, (id_below_iff_l hKP hR hqQ).mpr ⟨hqBQ, fun x hx => ((hqB x).mp hx).1⟩,
           (specEA qB).mpr ⟨hqBQ, Or.inr fun x hx =>
@@ -148,12 +148,12 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
       · have hqAQ := (hQ qA).mpr ⟨hqAD, hApos⟩
         exact_pack ⟨qA, (id_below_iff_l hKP hR hqQ).mpr ⟨hqAQ, fun x hx => ((hqA x).mp hx).1⟩,
           (specEA qA).mpr ⟨hqAQ, Or.inl fun x hx => ((hqA x).mp hx).2⟩⟩
-    obtain_dep ⟨C, hCU, hCEA⟩ := hU.meets p₀ hp₀ EA hdense
+    obtain_dep ⟨C, hCU, hCEA⟩ := fillₛ hU.meets via []
     have up {X} (hXD : M.MemberSubset X D) (hCX : M.MemberSubset C X) (hCQ : M.mem C Q) : U X :=
       have hXQ : M.mem X Q := (hQ X).mpr ⟨hXD, fun hXJ => ((hQ C).mp hCQ).2 (hId.1.2.2.1 X C hXJ hCX)⟩
       hU.upward C X hCU hXQ ((hR C X).mpr ⟨hCQ, hXQ, hCX⟩)
     obtain ⟨hCQ, hCA | hCB⟩ := (specEA C).mp hCEA
-    · exact up hAD hCA hCQ
+    · balance [up]
     · exact False.elim (hnUB (up (fun x hx => ((hB x).mp hx).1) hCB hCQ))
 
 /-- 稠密性只在 A 以下使用，正规化在 KP 中完成。 -/
@@ -168,7 +168,7 @@ theoremₛ id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r}
   have dense : Dense_d M Q R Q (fun p => M.mem p E) A := by
     intro q hq
     obtain_dep ⟨qq, qa⟩ := (id_below_iff_l kp hR aq).mp hq
-    obtain_dep ⟨g, hg⟩ := res0_exists_l kp r q κ
+    obtainₛ g from res0_exists_l kp r q κ
     have lift {a b} (h : Rd_entry_d a b g) : Rd_entry_d a b r := ⟨h.choose, h.choose_spec.1, hg.1 _ h.choose_spec.2⟩
     have gf : Fn0_d q κ g := ⟨hg.2.1,
       fun a ha => (hr.2.1 a (qa a ha)).imp fun b hb => ⟨hb.1, (hg.2.2 a ha b hb.1).mpr hb.2⟩,
@@ -225,7 +225,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨p, hp, hpR⟩
       chaseₛ
     · rintro ⟨hi, hj, hij⟩
-      obtain_dep ⟨p, hp⟩ := I.total i j
+      obtainₛ p from I.total i j
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have wf : Wf_rel_d α R := by
     intro A _ h
@@ -233,10 +233,10 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨i, hi, fun j hj e => least j hj ((rel j i).mp e).2.2⟩
   letₛ P := ⟪α ×ₖ ({(∅[M] as o), ({o} as u)} as B)⟫
   have ne : o ≠ u := fun h => ho o (h.symm ▸ (hu o).mpr rfl)
-  obtain_dep ⟨K, hK⟩ := power P
+  obtainₛ K from power P
   let ρ : Env M 6 := ⟨fun n => [α, Q, f, S, o, u].get n, fun _ => o⟩
   let ψ : BinarySchema 7 := {
-    code := closedₛ part_mark_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (y i G α Q f S o u) ⟪⌜part_mark_m⌝ₚ(α, Q, f, S, o, u, G, i, y)⟫ }
   have read G i y : ψ.denote (ρ.push G) i y ↔
       (y = u ∧ Part_keep_d α Q f S u G i) ∨ (y = o ∧ ¬ Part_keep_d α Q f S u G i) :=
     readₛ part_mark_sat_l kp.1 (((ρ.push G).push i).push y) ..
@@ -244,8 +244,8 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
       (_ : ∀ j, M.mem j α → Rd_entry_d j i R → ∃ y, M.mem y B ∧ M.PairMember I j y G) :
       ∃ y, M.mem y B ∧ ψ.denote (ρ.push G) i y := by
     by_cases h : Part_keep_d α Q f S u G i
-    · exact ⟨u, (hB u).mpr (.inr rfl), (read G i u).mpr (.inl ⟨rfl, h⟩)⟩
-    · exact ⟨o, (hB o).mpr (.inl rfl), (read G i o).mpr (.inr ⟨rfl, h⟩)⟩
+    · balance via []
+    · balance via []
   have unique i G H y z (hi : M.mem i α) (_ : M.IsSetFunction I G) (_ : M.IsSetFunction I H)
       (same : ∀ j t, M.mem j α → Rd_entry_d j i R → (M.PairMember I j t G ↔ M.PairMember I j t H))
       (hy : ψ.denote (ρ.push G) i y) (hz : ψ.denote (ρ.push H) i z) : y = z := by
@@ -263,7 +263,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have mark i (hi : M.mem i α) : Rd_entry_d i u G ↔ Part_keep_d α Q f S u G i := by
     refine ⟨fun e => ?_, fun h => ?_⟩
     · exact ((read G i u).mp (step i u e)).elim And.right (fun he => (ne he.1.symm).elim)
-    · obtain_dep ⟨y, _, e⟩ := g.2.2 i hi
+    · chaseₛ [g] at i as ⟨y, _, e⟩
       rcases (read G i y).mp (step i y e) with ⟨rfl, _⟩ | ⟨_, hn⟩
       · exact e
       · exact (hn h).elim
@@ -297,7 +297,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have as : M.MemberSubset a S := fun x hx => bs x (ab x hx)
     by_cases h : Part_conflict_d α Q f u G i a
     · obtain_dep ⟨j, hj, _, jg, d, jd, c, cq, ca, cd⟩ := h
-      exact_pack ⟨d, c, (sel d).mpr ⟨ff.output_mem_of_pairMember jd, j, hj, jd, jg⟩,
+      exact_pack ⟨d, c, (sel d).mpr ⟨by chaseₛ, j, hj, jd, jg⟩,
         (hQ c).mp cq, cd, fun x hx => ab x (ca x hx)⟩
     · exact_pack ⟨a, a, (sel a).mpr ⟨ha, i, hi, ia, (mark i hi).mpr ((keep ia).mpr ⟨as, h⟩)⟩,
         (hQ a).mp (sub a ha), fun _ h => h, ab⟩

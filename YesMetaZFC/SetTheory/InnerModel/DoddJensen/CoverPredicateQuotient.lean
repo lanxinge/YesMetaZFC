@@ -87,7 +87,7 @@ theoremₛ constant_l {v δ b} (ve : M.mem v η) (mv : Rd_entry_d v δ r)
   obtain_dep ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K m.ordinal m.level).1 vx bx
   exact ⟨⟨v,δ,f,s,ve,mv,sd,m.admit ve fx fn,fn⟩,rfl,fun i iv => (read i b).mpr ⟨iv,rfl⟩⟩
 
-theoremₛ quotient_l (h : Dj_gap_raw_d η X Ξ r D E) :
+theoremₛ quotient_l (h) :
     ∃ c T S F, Dj_gap_quot_d k η X Ξ r c T S F ∧ (Wf_rel_d T S ↔ Wf_rel_d D E) := by
   obtainₛ P,pow := ⟪𝒫(D)⟫
   obtainₛ (point) F,fn,row := ⟪p ∈ D ↦ B ∈ P | ∀ q, q ∈ B ↔ q ∈ D ∧ rd_entry0_sat_l(q,p,E)⟫ using I
@@ -112,7 +112,7 @@ theoremₛ quotient_l (h : Dj_gap_raw_d η X Ξ r D E) :
     refine (((row p b).mp pb).2 q).trans ⟨?_,?_⟩
     · rintro ⟨qd,qp⟩
       obtain_dep ⟨y,qy⟩ := (h.domain q).mp qd
-      exact ⟨y,qy,(h.test_l qy px).mp qp⟩
+      balance [h.test_l]
     · rintro ⟨y,qy,test⟩
       exact ⟨(h.domain q).mpr ⟨y,qy⟩,(h.test_l qy px).mpr test⟩
   have eq {x y : Rep} {b d} (xb : Dj_realize_d F x.fn x.pt b) (yd : Dj_realize_d F y.fn y.pt d) :

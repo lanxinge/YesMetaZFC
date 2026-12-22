@@ -33,8 +33,8 @@ theoremₛ Tg_iteration_d.archive_low_l
   have left := state.tree.diagram.elementary o row.i row.p c₀ X₀ R₀ row.c row.X row.R
     links.2.2.1 state.root_node links.2.1 root.model mx
   haveₛ right := state.tree.diagram.elementary .. state.root_map state.root_node state.node root.model state.model
-  have source := root.map_l hZF state.tree.omega mx left
-  have target := root.map_l hZF state.tree.omega state.model right
+  haveₛ source := root.map_l via [state.tree.omega]
+  haveₛ target := root.map_l via [state.tree.omega, state.model]
   have hx := ZFC.models_zf_l (source.native_l I hZF state.tree.omega)
   let N := smdl_structure_l I (R := row.R) mx.2.1
   obtain ⟨z₀,numbers⟩ := numbers
@@ -47,14 +47,14 @@ theoremₛ Tg_iteration_d.archive_low_l
   have rankB := (rr_rank_native_l I mx.2.1 (ZF.modelsKP hx) αn Bn).mp rank
   have rankU := (rr_rank_native_l I mx.2.1 (ZF.modelsKP hx) Ln Un).mp common.common.left_rank
   have limit : N.IsLimitOrdinal αn := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => αn)).mp limit)
   -- 原回答中保存的域属于共同秩段，且其原生极限高度至少为 γ。
   obtain_dep ⟨nc,ρ,pack,round,_,member,_,_,_⟩ := saved.read_l I hZF.1
   have same : w 15 = (ρ.bound 15).val.val := congrFun (code.inj_l I hZF.1 pack) 17
   have lower : It_lower_d I γ row.X row.R (ρ.bound 15).val.val := same ▸ lower
   obtain_dep ⟨α',z',height',below⟩ := lower
-  have eq := (height'.unique_l (ZF.modelsKP hZF) height saved.ext).1
+  have eq := (fillₛ height'.unique_l .. height saved.ext).1
   subst α'
   have answer := ((tg_round0_sat_l _).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at answer
@@ -78,11 +78,11 @@ theoremₛ Tg_iteration_d.archive_low_l
     numbers state.request.numbers (v_transitive_l (kp_pair_l (ZF.modelsKP hx)) rankU) omegaU).1
   refine ⟨source,target,omegaImage,?_⟩
   intro g x y hg point image
-  obtain_dep ⟨x',hX,hgx⟩ := layer.injection.1.2.2 g hg
+  chaseₛ [layer.injection] at g as ⟨x',hX,hgx⟩
   have hΓ : M.mem x' Γ := (common.common.carrier x').mpr ⟨hX,
     v_transitive_l (kp_pair_l (ZF.modelsKP hx)) rankU Bn inside ⟨x',hX⟩
       ((layer.image x').mpr ⟨g,hg,hgx⟩)⟩
-  chaseₛ [common.common.injection.1.2, right.1.1.1, common.common.injection]
+  balance via [common.common.injection.1.2, right.1.1.1, common.common.injection]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -110,43 +110,41 @@ theoremₛ Tg_iteration_d.archive_transport_l
     (point : Rd_entry_d i n z) (value : Rf_val_d I row.X row.R n x q) :
     ∃ n' x', Rd_entry_d i n' (v 3) ∧ Rd_entry_d n n' j ∧ Rd_entry_d x x' j ∧
       Rf_val_d I (v 0) (v 1) n' x' s := by
-  obtain_dep ⟨source,target,omega,_⟩ := state.archive_low_l hZF root row entry tuple common
+  obtain_dep ⟨source,target,omega,_⟩ := fillₛ state.archive_low_l via []
   have hX := ZF.modelsKP (ZFC.models_zf_l (source.native_l I hZF state.tree.omega))
   let N := smdl_structure_l I (R := row.R) source.model.2.1
   let P := smdl_structure_l I (R := v 1) target.model.2.1
   let U : N.Domain := ⟨row.U,common.common.left_rank.2.1⟩
   let L : N.Domain := ⟨row.L,common.common.left_rank.1⟩
   have trans := v_transitive_l (kp_pair_l hX)
-    ((rr_rank_native_l I source.model.2.1 hX L U).mp common.common.left_rank)
+    ((fillₛ rr_rank_native_l .. hX L U).mp common.common.left_rank)
   let sn : N.Domain := ⟨q,(value.bounds_l I).2.2⟩
   let ni : N.Domain := ⟨n,(value.bounds_l I).1⟩
   let xi : N.Domain := ⟨x,(value.bounds_l I).2.1⟩
-  have old := (rf_val_native_l I source.model.2.1 hX.1 ni xi sn).mp value
+  have old := (fillₛ rf_val_native_l .. hX.1 ni xi sn).mp value
   have member : N.mem sn U :=
-    ((common.common.carrier q).mp (common.common.injection.1.input_mem_of_pairMember short)).2
+    ((common.common.carrier q).mp (by chaseₛ [common.common.injection.1])).2
   have bounds := rd_entry_transitive_l trans member old
   have pick (a : N.Domain) (ha : N.mem a U) : ∃ b : P.Domain, Rd_entry_d a.val b.val j := by
-    obtain_dep ⟨b,hb,image⟩ := common.common.injection.1.2.2 a.val ((common.common.carrier a.val).mpr ⟨a.property,ha⟩)
+    chaseₛ [common.common.injection, ((common.common.carrier a.val).mpr ⟨a.property,ha⟩)] at a.val as ⟨b,hb,image⟩
     exact ⟨⟨b,hb⟩,image⟩
   obtain_dep ⟨ni',in'⟩ := pick ni bounds.1
   obtain_dep ⟨xi',ix'⟩ := pick xi bounds.2
-  let sn' : P.Domain := ⟨s,common.common.injection.1.output_mem_of_pairMember short⟩
+  let sn' : P.Domain := ⟨s,by chaseₛ [common.common.injection.1]⟩
   have move := rr_graph_delta_l I source.model.2.1 target.model.2.1
-    ⟨q,common.common.injection.1.input_mem_of_pairMember short⟩
+    ⟨q,by chaseₛ [common.common.injection.1]⟩
     (fun y hy => ((common.common.carrier y).mp hy).1)
     (fun y t hy ht ty => (common.common.carrier t).mpr ⟨ht,
       trans ⟨y,((common.common.carrier y).mp hy).1⟩ ((common.common.carrier y).mp hy).2 ⟨t,ht⟩ ty⟩)
     common.common.injection common.common.pred
-    (rd_entry0_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
+    (rd_entry0_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) (rd_entry0_delta_l ..)
     (⟨fun k => [ni,xi,sn].get k,fun _ => sn⟩ : Env N 3)
-    (⟨fun k => [ni',xi',sn'].get k,fun _ => sn'⟩ : Env P 3)
-    (Fin.cases in' (Fin.cases ix' (Fin.cases short (fun k => Fin.elim0 k))))
+    (⟨fun k => [ni',xi',sn'].get k,fun _ => sn'⟩ : Env P 3) (by rowₛ)
   have ey := target.ext.native_l I target.model.2.1
   have moved : Rd_entry_d ni' xi' sn' := by transferₛ from old via move
   have low : Rd_entry_d row.w row.U row.R :=
-    ((common.common.carrier row.w).mp (common.common.injection.1.input_mem_of_pairMember omega)).2
-  have graph := (common.common.layer_image_l (ZF.modelsKP hZF) source.model.2.1 target.ext
-    numbers state.request.numbers trans low).2
+    ((common.common.carrier row.w).mp (by chaseₛ [common.common.injection.1])).2
+  have graph := (fillₛ common.common.layer_image_l via [target.ext, state.request.numbers, trans]).2
   exact_pack ⟨ni'.val,xi'.val,(graph i ni'.val).mpr ⟨n,point,in'⟩,in',ix',
     by balance [Iff.mpr, rf_val_native_l, target.model.2.1]⟩
 

@@ -61,7 +61,7 @@ variable (hw : M.IsOmega ω) (raw : Dj_gap_raw_d η X X r D E)
 include Z raw fn hw in
 /-- 预留目标坐标的代价至多为 ω。无需把代表函数或整个反证列放进壳。 -/
 theoremₛ Dj_gap_raw_d.points_l :
-    ∃ C, Dj_gap_points_d ω w C ∧ M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) C ω := by
+    ∃ C, Dj_gap_points_d ω w C ∧ M.CardinalLessOrEqual (kp_pair_l k) C ω := by
   obtainₛ A,ua := ⟪⋃ D⟫
   obtainₛ B,ub := ⟪⋃ A⟫
   obtainₛ (point) f,hf,row := ⟪i ∈ ω ↦ s ∈ B | ∃ p g, rd_entry0_sat_l(i,p,w) ∧ kpair0_sat_l(p,g,s)⟫ using I
@@ -116,16 +116,16 @@ theoremₛ Dj_gap_raw_d.escape_l (inside : M.MemberSubset X A) (pts : Dj_gap_poi
   letₛ W := ⟪y ∈ (⋃ U as V') | Dj_gap_read_d(w,σ,j,y)⟫ with read
   have value i (iw : M.mem i ω) : ∃ p f s g u y, Rd_entry_d i p w ∧ KPair_d M p f s ∧
       Rd_entry_d f g σ ∧ Rd_entry_d u s j ∧ Rd_entry_d u y g ∧ M.mem y W := by
-    obtain_dep ⟨p,pd,ip⟩ := fn.2.1 i iw
+    chaseₛ [fn] at i as ⟨p,pd,ip⟩
     obtain_dep ⟨x,tag⟩ := (raw.domain p).mp pd
-    obtain_dep ⟨g,_,fg⟩ := src.inject.1.2.2 x.fn (inside _ x.member)
+    chaseₛ [src.inject, (inside _ x.member)] at x.fn as ⟨g,_,fg⟩
     obtain_dep ⟨u,us⟩ := hit x.pt ((pts _).mpr ⟨i,iw,p,x.fn,ip,tag⟩)
     obtain_dep ⟨v,dv,vd⟩ := commute x.move
     have uv : M.mem u v := by transferₛ from x.index via dst.delta using [us,vd] reading Formula.satisfies_mem_iff
     obtain_dep ⟨T,ta,ft,_⟩ := room x x
-    obtain_dep ⟨Y,yu,ty⟩ := src.inject.1.2.2 T ta
+    chaseₛ [src.inject] at T as ⟨Y,yu,ty⟩
     have gg : Fn0_d v Y g := by transferₛ from ft via src.delta using [dv,ty,fg] reading fn0_sat_l
-    obtain_dep ⟨y,hy,uy⟩ := gg.2.1 u uv
+    chaseₛ [gg] at u as ⟨y,hy,uy⟩
     exact ⟨p,x.fn,x.pt,g,u,y,ip,tag,fg,us,uy,(read y).mpr ⟨(hV' y).mpr ⟨Y,yu,hy⟩,i,p,x.fn,x.pt,g,u,ip,tag,fg,us,uy⟩⟩
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain_dep ⟨_,_,_,_,_,z,_,_,_,_,_,zw⟩ := value o ow
@@ -139,7 +139,7 @@ theoremₛ Dj_gap_raw_d.escape_l (inside : M.MemberSubset X A) (pts : Dj_gap_poi
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M px tag
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M qy tag'
   have step := (raw.test_l qy px).mp (desc i l p q il ip lq)
-  exact min d dw (dj_gap_back_l Z src dst room commute step hj fg vt us vd ub)
+  balance [min, dj_gap_back_l]
 
 omit src dst room commute raw fn desc in
 /-- 给任一源的恒等分解实例化交换图。于是反证必用到后图遗漏的坐标。 -/
@@ -152,7 +152,7 @@ theoremₛ Dj_gap_bad_d.omits_l (bad : Dj_gap_bad_d ω η X r w C)
   obtain_dep ⟨σ,ff,read⟩ := fn0_identity_l k A
   have id : Ra_delta_map_d k A A σ := by
     refine ⟨⟨fn0_function_l k ff,?_⟩,?_⟩
-    · exact fun x y z xz yz => ((read _ _).mp xz).2.trans ((read _ _).mp yz).2.symm
+    · balance via []
     · intro n φ _ cl ρ τ par
       exact Formula.closed_env_l φ cl (funext fun i => ((read _ _).mp (par i)).2)
   have inc : M.MemberSubset X A := fun x hx => (add x).mpr (.inl hx)

@@ -32,7 +32,7 @@ theoremₛ dj_stage_directed_l (Z : M.Models ZF) {D Y F U b}
     · intro A B ha hb
       obtain_dep ⟨T, V, st, c, inc, aT, bT⟩ := cover A B (cut.1 A ha).1 (cut.1 B hb).1
       obtain_dep ⟨E, he, ea, eb⟩ := st.ultra.base.meet A B (into c aT ha) (into c bT hb)
-      exact ⟨E, out c inc he, ea, eb⟩
+      balance via []
     · intro A ha
       have aY := (cut.1 A ha).1
       obtain_dep ⟨T, V, st, c, _, aT, _⟩ := cover A A aY aY
@@ -42,7 +42,7 @@ theoremₛ dj_stage_directed_l (Z : M.Models ZF) {D Y F U b}
       balance [out, st.ultra.upward, into]
     · intro A B aY ad bY diff
       obtain_dep ⟨T, V, st, c, inc, aT, bT⟩ := cover A B aY bY
-      exact (st.ultra.decides A B aT ad bT diff).imp (out c inc) (out c inc)
+      exact (fillₛ st.ultra.decides via []).imp (out c inc) (out c inc)
   refine ⟨⟨b, ob, ja_value_trace_l K ob lev cut⟩, root.ordinal, dY, ultra, ?_, ?_⟩
   · intro A f ha fy fn reg
     obtain_dep ⟨T, V, st, c, inc, aT, fT⟩ := cover A f (cut.1 A ha).1 fy
@@ -50,10 +50,10 @@ theoremₛ dj_stage_directed_l (Z : M.Models ZF) {D Y F U b}
     have tr := ja_value_trans_l K levT
     have fn' := fn.retarget_l (fun _ _ h => (rd_entry_transitive_l tr fT h).2)
     obtain_dep ⟨y, B, hy, hb, spec⟩ := st.normal A f (into c aT ha) fT fn' reg
-    exact ⟨y, B, hy, out c inc hb, spec⟩
+    balance via []
   · intro x xd
     obtain_dep ⟨A, ha, all⟩ := root.tails x xd
-    exact ⟨A, out trace sub ha, all⟩
+    balance via []
 
 /-- 同一谓词上实际可迭代层的非空集，在层号的并处给出前鼠模型。 -/
 theoremₛ dj_stage_sup_l (Z) {D F I b Y}
@@ -70,7 +70,7 @@ theoremₛ dj_stage_sup_l (Z) {D F I b Y}
   have ob := Structure.IsOrdinal.of_union k hb (fun a ha => (rows a ha).1)
   have lift {a X} (ha : M.mem a I) (hx : Ja_value_d F a X) : M.MemberSubset X Y :=
     ja_value_mono_l K (fun t ht => (hb t).mpr ⟨a, ha, ht⟩) hx lev
-  obtain_dep ⟨a, ha⟩ := hne
+  obtainₛ a from hne
   obtain_dep ⟨_, X, W, hx, _, it⟩ := rows a ha
   have dY := lift ha hx D (it.stage_l Z).index
   have pre x (hx' : M.mem x Y) : ∃ a X W, M.mem a I ∧ Ja_value_d F a X ∧ Ra_cut_d F X W ∧

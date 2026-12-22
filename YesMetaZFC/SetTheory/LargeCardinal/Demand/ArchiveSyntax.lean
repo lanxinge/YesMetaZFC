@@ -53,19 +53,16 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Td_archive_row_d.from_values_d {α : Type u} (v : Fin 73 → α) : Td_archive_row_d α :=
+noncomputable defₛ Td_archive_row_d.from_values_d {α : Type u} (v : Fin 73 → α) : Td_archive_row_d α :=
   ⟨fun i => v (i.castAdd 11),v 62,v 63,v 64,v 65,v 66,v 67,v 68,v 69,v 70,v 71,v 72⟩
 
-@[simp] theoremₛ Td_archive_row_d.values_from_l {α : Type u} (v : Fin 73 → α) :
+@[simp] theoremₛ Td_archive_row_d.values_from_l .. (v) :
     (Td_archive_row_d.from_values_d v).values_d = v := by
   funext i
   refine Fin.addCases (m := 62) (n := 11) ?_ ?_ i
   · intro i
     exact Fin.addCases_left i
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
+  · rowₛ
 
 theoremₛ Td_archive_row_d.from_values_l {α : Type u} (s : Td_archive_row_d α) :
     Td_archive_row_d.from_values_d s.values_d = s := by
@@ -76,21 +73,21 @@ theoremₛ Td_archive_row_d.from_values_l {α : Type u} (s : Td_archive_row_d α
   simp only [Td_archive_row_d.from_values_d,Td_archive_row_d.values_d] at eq ⊢
   congr 1
 
-noncomputable def td_code_raw_m {d} (X R S δ : Term d) : Formula 1 d :=
+noncomputable defₛ td_code_raw_m {d} (X R S δ : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := kpair_convention_l) (td_code_m (.bound 0) (.bound 1)) X R
     (Fin.cases S (fun _ : Fin 1 => δ))
 
-@[simp] theoremₛ td_code_raw_closed_l {d} (X R S δ : Term d)
+@[simp] theoremₛ td_code_raw_closed_l .. (X R S δ)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (hs : S.freeSupport = [])
     (hd : δ.freeSupport = []) : (td_code_raw_m X R S δ).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hx hr (Fin.cases hs (fun _ => hd))
+  rr_truth_closed_l _ (by closedₛ) _ _ _ hx hr (by rowₛ)
 
 theoremₛ td_code_raw_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env M d)
     (X R S δ) : Formula.satisfies ρ (td_code_raw_m X R S δ) ↔
       Td_code_d I (X.eval ρ) (R.eval ρ) (S.eval ρ) (δ.eval ρ) := by
-  rw [td_code_raw_m,rr_truth_sat_l I _ _ (by simp -implicitDefEqProofs)]
+  rw [td_code_raw_m,rr_truth_sat_l I _ _ (by closedₛ)]
   have eq : (fun i : Fin 2 => ((Fin.cases S (fun _ : Fin 1 => δ) : Fin 2 → Term d) i).eval ρ) =
-      Fin.cases (S.eval ρ) (fun _ => δ.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases (S.eval ρ) (fun _ => δ.eval ρ) := by rowₛ
   exact iff_of_eq (congrArg (Rr_truth_d I (X.eval ρ) (R.eval ρ) (td_code_m (.bound 0) (.bound 1))) eq)
 
 -- 固定项：Ω,c₀,X₀,Ar,Sr,D₀。
@@ -114,7 +111,7 @@ end
 @[simp] theoremₛ td_archive_source_closed_l {d} (g : Fin 6 → Term d) (v : Fin 73 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (td_archive_source_m g v).FreeClosed := by
-  simp -implicitDefEqProofs [hg, hv]
+  closedₛ [hg, hv]
 
 theoremₛ td_archive_source_sat_l (I) (hE : Extensional M)
     {d} (ρ g v) :
@@ -170,6 +167,6 @@ theoremₛ td_archive_view_sat_l (I)
   intro _
   apply and_congr ?_ Iff.rfl
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

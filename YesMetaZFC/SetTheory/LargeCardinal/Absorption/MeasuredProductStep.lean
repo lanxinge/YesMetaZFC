@@ -37,18 +37,18 @@ theoremₛ nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
       ∀ x, Rp_bg_d Z source (ZFC.models_zf_l (cert.native_l I Z hw)) ω A T H x ↔
         Rp_bg_d Z target hN' (e ω) (e A) (e T) H x := by
   obtain_dep ⟨_,_,_,_,_,_,_,d,Y,S,j,K,_,_,target,trans',_,_,_,_,map,_,_,move,strict,fixed⟩ :=
-    nm_rank_step_l hZFC hw wκ hκ hU hn complete normal rank source trans inκ
+    (fillₛ nm_rank_step_l via [])
   have theory := cert.map_l Z hw target.1 map
   have hN := ZFC.models_zf_l (cert.native_l I Z hw)
   have hN' := ZFC.models_zf_l (theory.native_l I Z hw)
-  have eχ := fixed χ.val χ.property χV
-  have eW := fixed W.val W.property WV
+  haveₛ eχ := fixed .. χ.property χV
+  haveₛ eW := fixed .. W.property WV
   have hχ := map.1.1.output_mem_of_pairMember eχ
-  have hW := map.1.1.output_mem_of_pairMember eW
+  chaseₛ as hW : M.mem W.val Y
   have rX := (rr_rank_mem_l I (ZF.modelsKP Z) source trans χ.property W.property).mpr rx
   have rY := ((rr_rank_truth_l I).mp rX).map_l I Z hw source.1 target.1 map
     (w := Fin.cases W.val (fun _ : Fin 1 => χ.val))
-    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases eW (fun _ => eχ))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (by rowₛ)
   have ry := (rr_rank_mem_l I (ZF.modelsKP Z) target trans' hχ hW).mp ((rr_rank_truth_l I).mpr rY)
   have points x (hx : M.mem x W.val) :=
     fixed x (trans W.val W.property x hx) (v_transitive_l I rank W.val WV x hx)

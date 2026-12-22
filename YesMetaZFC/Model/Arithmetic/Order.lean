@@ -11,10 +11,10 @@ open Logic FirstOrder Logic.Arithmetic
 set_option autoImplicit false
 universe u
 
-noncomputable def le_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
+noncomputable defₛ le_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
   ∃ k : num_l ℳ, add_l m k = n
 
-noncomputable def lt_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
+noncomputable defₛ lt_l .. (m n) : Prop :=
   le_l (succ_l m) n
 
 theoremₛ le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}

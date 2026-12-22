@@ -10,7 +10,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 noncomputable def template : FormulaTemplate.Binary where
-  body := condition (.fvar .here) (.fvar (.there .here))
+  body := condition vₘ[.here] vₘ[.there .here]
 
 theoremₛ template_apply {bound free} (packet treeCode : SetTerm bound free) :
     template packet treeCode = condition packet treeCode := by
@@ -30,14 +30,14 @@ theoremₛ packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPack
     (fun i : Fin 3 => [treeValue input, NatPacket.encode input, tree input 1][i])
     (list_bounds [treeValue input, NatPacket.encode input, tree input 1] root (by
       simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-      exact ⟨hInput, hPacket, hBody⟩)) nofun
+      balance via [])) nofun
     (List.forall_mem_cons.mpr ⟨?_, List.forall_mem_singleton.mpr (tree_accept input 1)⟩)
   change Acceptance rules (nodeValue 1 [1, tree input 1, NatPacket.encode input])
   rw [encode_eq]
   exact affine_accept true 1 _ (by decide)
 
 /-- 先核对版本字节，再将全部可能的树交给同一个前缀反演。 -/
-theorem reject_code (packet code : Nat)
+theoremₛ reject_code (packet code : Nat)
     (bad : ∀ x : Tree, treeValue x = code → NatPacket.encode x ≠ packet) :
     Rejection rules (nodeValue 5 [packet, code]) := by
   apply Rejection.of_tagged heads_tagged
@@ -54,7 +54,7 @@ theorem reject_code (packet code : Nat)
     exact bad x hx (by rw [encode_eq, ht, h])
   · exact ⟨_, List.mem_cons_self, affine_reject true 1 (v 2) (v 1) (fun ha => h ha.2)⟩
 
-theoremₛ packet_reject (packet : Nat) (input) (hBad : NatPacket.encode input ≠ packet) :
+theoremₛ packet_reject (packet input) (hBad : NatPacket.encode input ≠ packet) :
     Rejection rules (nodeValue 5 [packet, treeValue input]) := by
   apply reject_code
   intro x hx
@@ -64,26 +64,26 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (packet input) (h : NatPacket.decode packet = some input) :
-    Derives T [] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
+    ⊢ₘ[T] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   exact ObjectHorn.node_positive C S hPower hInfinity 5 [packet, treeValue input]
     (NatPacket.encode_of_decode h ▸ packet_accept input)
 
 /-- 失败包和成功包的错误候选树使用同一个否定出口，无规范性前提。 -/
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (packet input) (h : NatPacket.decode packet ≠ some input) :
-    Derives T [] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.node_negative C A 5 [packet, treeValue input]
     (packet_reject packet input
       (fun hCode => h ((NatPacket.decode_eq_some_iff packet input).mpr hCode)))
 
 theoremₛ positive_at_tree {T} (C S hPower hInfinity packet input) (h : NatPacket.decode packet = some input) :
-    Derives T [] (condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 5 (.cons (.eq_refl _)
     (.cons (.eq_symm (tree_evaluate C input)) .nil)))
     (positive C S hPower hInfinity packet input h)
 
 theoremₛ negative_at_tree {T} (C A packet input) (h : NatPacket.decode packet ≠ some input) :
-    Derives T [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 5 (.cons (.eq_refl _)
     (.cons (.eq_symm (tree_evaluate C input)) .nil))) (negative C A packet input h)
 

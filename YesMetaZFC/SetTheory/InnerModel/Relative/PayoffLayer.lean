@@ -20,7 +20,7 @@ theoremₛ la_payoff_layer_l
       M.MemberSubset A.val U ∧ M.MemberSubset B U := by
   let hM := ZF.models_kpi_l hZF
   let hKP := ZF.modelsKP hZF
-  obtainₛ X, hX := ⟪A.val ∪ B⟫
+  letₛ X := ⟪A.val ∪ B⟫
   have hmem : ∀ x, M.mem x X → La_d S x := by
     intro x hx
     rcases (hX x).mp hx with hxA | hxB
@@ -50,7 +50,7 @@ theoremₛ la_payoff_witness_family_l
   have read x T W : la_family_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push T) W ↔ La0_d S T x := by
     simp only [la_family_s, schema_read]
     balance [la0_sat_l]
-  obtain ⟨C, hC⟩ := KP.s1_collection_l hKP la_family_s (ja_env_l S) A.val (by
+  obtainₛ C from KP.s1_collection_l hKP la_family_s (ja_env_l S) A.val (by
     intro x hx
     obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp
       (la_transitive_l S (ZF.models_kpi_l hZF) seed.2.1 A.property hx)
@@ -59,7 +59,7 @@ theoremₛ la_payoff_witness_family_l
   refine ⟨C, ?_⟩
   intro x hx
   obtain_dep ⟨T, hT, W, _, ht⟩ := hC x hx
-  exact ⟨T, hT, (read x T W).mp ht⟩
+  balance via []
 
 /-! 一旦递归证书载体保留其 Jensen 层归属，`La0_d` 中的全部对象就能
 回收到同一个相对内模型。这个桥显式记录后续 producer 必须携带的最弱
@@ -79,17 +79,17 @@ theoremₛ la0_layered_mem_l
 /-! 这是把递归证书族送入相对内模型所需的最小结构化证书。
 `pool` 保证证书池本身属于某个 Jensen 层，`layer` 为每个成员保留同样的
 层归属，`cover` 则保存收益成员的原始 `La0_d` 见证。 -/
-noncomputable def La0_layered_family_d (S A : M.Domain) : Prop :=
+noncomputable defₛ La0_layered_family_d (S A : M.Domain) : Prop :=
   ∃ C, (∃ a Y, Ja_d S a Y ∧ M.mem C Y) ∧
     (∀ x, M.mem x A → ∃ T, M.mem T C ∧ La0_d S T x) ∧
     (∀ T, M.mem T C → ∃ a Y, Ja_d S a Y ∧ M.mem T Y)
 
 /-! 一个单独命名的层归属字段。把反复出现的 `∃ a Y, ...` 提升为可复用的
 接口，后续证书生产器可以直接消费这个字段，而不必重新展开 Jensen 层定义。 -/
-noncomputable def La0_layer_mem_d (S T : M.Domain) : Prop :=
+noncomputable defₛ La0_layer_mem_d (S T : M.Domain) : Prop :=
   ∃ a Y, Ja_d S a Y ∧ M.mem T Y
 
-theoremₛ la0_layer_mem_d_iff (S T : M.Domain) :
+theoremₛ la0_layer_mem_d_iff (S T) :
     La0_layer_mem_d S T ↔ ∃ a Y, Ja_d S a Y ∧ M.mem T Y := Iff.rfl
 
 noncomputable def la0_collection_s : BinarySchema 1 where
@@ -157,7 +157,7 @@ theoremₛ la0_ja_value_inner_outer_l
     balance [Iff.mp _ h, rc_value_sat_l, ja_env_l]
   rcases hv with ⟨T, A, F, hcert, haA, hentry⟩
   have hcert' := la0_rc_cert_inner_outer_l hZF hS hcert
-  have hentry' := la0_rd_entry_inner_outer_l hZF hS hentry
+  haveₛ hentry' := la0_rd_entry_inner_outer_l via []
   have hv' : Rc_value_d (M := M) ja_op_s (ja_env_l S) a.val Y.val :=
     ⟨T.val, A.val, F.val, hcert', haA, hentry'⟩
   balance [Iff.mpr, rc_value_sat_l, hZF.1, a.val, Y.val]
@@ -193,7 +193,7 @@ theoremₛ la0_inner_of_outer_l
   let hx0 := hx
   rcases hx with ⟨a, Y, ha, hxy⟩
   let a' : N.Domain := ⟨a, la_ordinal_l S hM hS ha.1⟩
-  obtain_dep ⟨Y', hY'⟩ := ja_value_exists_l (M := N) s
+  obtainₛ Y' from ja_value_exists_l (M := N) s
     (ZF.models_kpi_l (la_model_zf_l S hZF hS)) a'
   have heq : Y = Y'.val := by balance [la0_ja_value_inner_outer_l, ja_value_unique_l, ha.2]
   have hmem : N.mem ⟨x, hx0⟩ Y' := by
@@ -237,7 +237,7 @@ theoremₛ la0_internal_collection_l
   let N := la_model_l S hM
   let s : N.Domain := ⟨S, la_seed_l S hM⟩
   let ρ : Env N 1 := ja_env_l s
-  obtain ⟨C, hC⟩ := la_full_collection_l S hZF hS la0_collection_s ρ A (by
+  obtainₛ C from la_full_collection_l S hZF hS la0_collection_s ρ A (by
     intro x hx
     obtain_dep ⟨T, hT⟩ := la_witness_l (M := N) s (la_model_ext_l S hM hS) x |>.mp
       (la0_inner_of_outer_l hZF hS x.property)
@@ -252,7 +252,7 @@ theoremₛ la0_internal_collection_l
     apply (la0_sat_l (M := N) (ZF.modelsKP (la_model_zf_l S hZF hS))
       ((ρ.push x).push T) (.bound 2) (.bound 0) (.bound 1)).mp
     simpa [la0_collection_s, schema_eval] using hT
-  exact ⟨T, hTC, hT'⟩
+  balance via []
 
 /-! 这里实际构造递归证书载体的 Jensen 层归属字段。证书池 `C` 本身是
 相对内模型元素，故 `C.property` 给出一个层 `U`；相对 Jensen 层的传递性
@@ -268,7 +268,7 @@ theoremₛ la0_internal_collection_with_layer_l
           La0_layer_mem_d S T.val := by
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
-  obtain_dep ⟨C, hC⟩ := la0_internal_collection_l hZF hS
+  obtainₛ C from la0_internal_collection_l hZF hS
   obtain_dep ⟨a, U, hU, hCU⟩ := C.property
   refine ⟨C, ?_⟩
   intro x hx
@@ -346,7 +346,7 @@ theoremₛ la0_internal_layered_family_l
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
   let s : N.Domain := ⟨S, la_seed_l S hM⟩
-  obtain_dep ⟨C, hC⟩ := la0_internal_collection_l (S := S) hZF hS
+  obtainₛ C from la0_internal_collection_l (S := S) hZF hS
   obtain_dep ⟨a, Y, hY, hCY⟩ := la0_inner_of_outer_l (S := S) hZF hS C.property
   refine ⟨C, ⟨a, Y, hY, hCY⟩, hC, ?_⟩
   intro T hTC
@@ -395,7 +395,7 @@ theoremₛ la0_layered_family_l
     La0_layered_family_d S A.val := by
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
-  obtain_dep ⟨C, hC⟩ := la0_internal_collection_l hZF hS
+  obtainₛ C from la0_internal_collection_l hZF hS
   obtain_dep ⟨a, U, hU, hCU⟩ := C.property
   refine ⟨C.val, ⟨a, U, hU, hCU⟩, ?_, ?_⟩
   · intro x hx

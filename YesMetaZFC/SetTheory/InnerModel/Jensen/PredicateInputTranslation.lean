@@ -68,14 +68,14 @@ theoremₛ sbc_translation_l (cl : Rd_closed_d U) (bw : M.mem b ω)
     (ha : Ss1_formula_d I ω x m F r) (bound : Sbound_d I F b) :
     ∃ y n G t, Ss1_formula_d I ω y n G t ∧ Sbc_translation_d k U ω C b V d m F r n G t := by
   obtain_dep ⟨⟨_,form,rm⟩,T,Y,roots,ry⟩ := ha
-  have fu := sbc_program_mem_l Z hw tu cl wu form rm
-  obtain_dep ⟨q,qt,D,H,du,hu,path,edge⟩ := sbc_path_l Z tu cl fu form bound roots ry
+  haveₛ fu := sbc_program_mem_l via []
+  obtain_dep ⟨q,qt,D,H,du,hu,path,edge⟩ := fillₛ sbc_path_l via []
   obtain_dep ⟨l,L,B,P,a,g,legal,_,ab,pu,trace,row⟩ :=
-    sbc_trace_build_l Z hw tu cl wu sheet dw slots D bw form roots.1 qt
+    (fillₛ sbc_trace_build_l via [D, roots.1])
   have all : Ss1_roots_d I L l B B := ⟨legal,legal.1,fun _ h => .inl h⟩
   obtain_dep ⟨n,G,S,t,W,k',more,ts,binds⟩ := sg_bind_build_l I Z hw bw g.program all ab
   obtain_dep ⟨y,tag⟩ := I.total G t
-  have gu := sbc_program_mem_l Z hw tu cl wu k'.program k'.root
+  haveₛ gu := sbc_program_mem_l via [k'.program, k'.root]
   have aN := k'.span _ (legal.1 _ ab)
   obtain_dep ⟨j,bj,jw⟩ := hw.1.2 b bw
   have fn : M.IsSetFunctionFromTo I W j n := by
@@ -89,8 +89,8 @@ theoremₛ sbc_translation_l (cl : Rd_closed_d U) (bw : M.mem b ω)
     obtain_dep ⟨z,iz⟩ := (form.2.1.2.2 i).mp im
     exact ⟨z,(rd_entry_transitive_l tu fu iz).2,iz⟩
   have build := g.comp I k'
-  exact ⟨y,n,G,t,⟨⟨tag,k'.program,k'.root⟩,B,S,more,ts⟩,fb_program_of_l k form bw bound source,
+  exact ⟨y,n,G,t,⟨⟨tag,k'.program,k'.root⟩,B,S,more,ts⟩,(fillₛ fb_program_of_l via [form]),
     build.span,fun i _ w _ iw => ((build.cut.2 i w).mp iw).2,q,roots.1.1 _ qt,D,du,H,hu,P,pu,a,aN,W,wU,j,jw,
-    path,edge,trace.extend_l Z hw tu cl wu sheet dw g.program k',row,(sg_bind0_read_l tu gu bj).mpr binds⟩
+    path,edge,(fillₛ trace.extend_l via [g.program]),row,(sg_bind0_read_l tu gu bj).mpr binds⟩
 
 end YesMetaZFC.SetTheory.InnerModel

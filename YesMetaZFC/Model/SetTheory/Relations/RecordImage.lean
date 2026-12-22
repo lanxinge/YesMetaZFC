@@ -18,7 +18,7 @@ noncomputable abbrev Rf_record_d {n} (X R : M.Domain) (φ : Formula 1 (n+1)) (C 
 noncomputable abbrev Rf_tuple_d {n} (X R : M.Domain) (v : Fin (n+1) → M.Domain) (r : M.Domain) : Prop :=
   Rr_truth_d I X R (rt_tuple_m (fun i : Fin (n+1) => .bound i.succ) .newest) (Fin.cases r v)
 
-noncomputable def rf_record_m {d n} (φ : Formula 1 (n+1)) (X R C r : Term d) : Formula 1 d :=
+noncomputable defₛ rf_record_m {d n} (φ : Formula 1 (n+1)) (X R C r : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := 𝒞) (rt_record_in0_m φ) X R (Fin.cases C (fun _ => r))
 
 variable {n : Nat} in
@@ -28,8 +28,8 @@ set_predicate existing Rf_tuple_d / rf_tuple_m (X R v:(n+1) r) in M using I, n,
       rt_tuple_closed_l _ _ (fun _ => rfl) rfl) :=
   ⟪rr_truth_sat_l(X, R, consₛ(r, v))⟫
 
-@[simp] theoremₛ rf_record_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (X R C r : Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
+@[simp] theoremₛ rf_record_closed_l .. (φ) (closed : φ.FreeClosed)
+    (X R C r) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hC : C.freeSupport = []) (hr : r.freeSupport = []) : (rf_record_m (𝒞 := 𝒞) φ X R C r).FreeClosed :=
   rr_truth_closed_l _ (rt_record_in0_closed_l φ closed) X R _ hX hR (Fin.cases hC (fun _ => hr))
 
@@ -38,7 +38,7 @@ theoremₛ rf_record_sat_l .. (ρ : Env M d) (φ closed X R C r) :
       Rf_record_d I (X.eval ρ) (R.eval ρ) φ (C.eval ρ) (r.eval ρ) := by
   rw [rf_record_m, rr_truth_sat_l I ρ _ (rt_record_in0_closed_l φ closed)]
   have eq : (fun i : Fin 2 => ((Fin.cases C (fun _ => r) : Fin 2 → Term d) i).eval ρ) =
-      Fin.cases (C.eval ρ) (fun _ => r.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases (C.eval ρ) (fun _ => r.eval ρ) := by rowₛ
   rw [eq]
 
 end YesMetaZFC.SetTheory.Internal
@@ -66,8 +66,7 @@ theoremₛ rf_pair_sat_l {d} (ρ : Env M d) (X R u a b : Term d) :
       Rf_pair_d I (X.eval ρ) (R.eval ρ) (u.eval ρ) (a.eval ρ) (b.eval ρ) := by
   simp only [rf_pair_read_l I, Rf_pair_check_d, Rf_pair_d]
   have e : Surface.sp_cons (u.eval ρ) (Surface.sp_cons (a.eval ρ) (Surface.sp_cons (b.eval ρ) Fin.elim0)) =
-      (Fin.cases (u.eval ρ) (Fin.cases (a.eval ρ) (fun _ => b.eval ρ)) : Fin 3 → M.Domain) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+      (Fin.cases (u.eval ρ) (Fin.cases (a.eval ρ) (fun _ => b.eval ρ)) : Fin 3 → M.Domain) := by rowₛ
   rw [e]
 
 theoremₛ Rf_pair_d.bounds_l {X R u a b} (h : Rf_pair_d I X R u a b) :
@@ -98,7 +97,7 @@ local_alias "N" => smdl_structure_l I (R := R) nx
 theoremₛ rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
     (C r : (N).Domain) : Rf_record_d I X R φ C.val r.val ↔ Rt_record_in_d φ C r := by
   have eq : (fun i : Fin 2 => ((Fin.cases C (fun _ => r) : Fin 2 → (N).Domain) i).val) =
-      Fin.cases C.val (fun _ => r.val) := funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases C.val (fun _ => r.val) := by rowₛ
   have read := rr_truth_native_l I nx (rt_record_in0_m φ) (rt_record_in0_closed_l φ closed)
     (Fin.cases C (fun _ => r))
   rw [eq] at read
@@ -107,8 +106,7 @@ theoremₛ rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed
 theoremₛ rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domain) (r) :
     Rf_tuple_d I X R (fun i => (v i).val) r.val ↔ Rt_tuple_d v r := by
   let ρ : Env N (n+2) := ⟨Fin.cases r v, fun _ => r⟩
-  have eq : (fun i : Fin (n+2) => (ρ.bound i).val) = Fin.cases r.val (fun i => (v i).val) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+  have eq : (fun i : Fin (n+2) => (ρ.bound i).val) = Fin.cases r.val (fun i => (v i).val) := by rowₛ
   have read := (rr_truth_native_l I nx _ (rt_tuple_closed_l _ _ (fun _ => rfl) rfl) ρ.bound).trans
     (rt_tuple_sat_l ext ρ (fun i => .bound i.succ) .newest)
   rw [eq] at read
@@ -121,7 +119,7 @@ theoremₛ Rf_tuple_d.inj_l {n} {v w : Fin (n+1) → M.Domain} {r : M.Domain}
   have av := a.elim fun m _ => m
   have bv := b.elim fun m _ => m
   let nx : ∃ x, M.mem x X := ⟨r, av 0⟩
-  let N₀ := smdl_structure_l I (R := R) nx
+  let N₀ := N
   let f : Fin (n+1) → N₀.Domain := fun i => ⟨v i, av i.succ⟩
   let g : Fin (n+1) → N₀.Domain := fun i => ⟨w i, bv i.succ⟩
   have eq := rt_tuple_inj_l
@@ -148,7 +146,7 @@ theoremₛ rf_record_save_l (ext) .. (φ closed C trans)
     (nc) (ρ : Env (rt_model_l C nc) (n+1))
     (valid : Formula.satisfies ρ φ) : ∃ r : (N).Domain,
       Rf_record_d I X R φ C.val r.val ∧ Rf_tuple_d I X R (fun i => (ρ.bound i).val.val) r.val := by
-  obtain_dep ⟨r, record, tuple⟩ := rt_record_in_save_l ext φ closed trans pair nc ρ valid
+  obtain_dep ⟨r, record, tuple⟩ := fillₛ rt_record_in_save_l via [valid]
   exact ⟨r, by balance [Iff.mpr, rf_record_native_l] ,
     by balance [Iff.mpr, rf_tuple_native_l]⟩
 
@@ -157,7 +155,7 @@ theoremₛ Rf_record_d.values_l (ext) .. (φ closed C r trans nc)
     {v} (record : Rf_record_d I X R φ C.val r.val)
     (tuple : Rf_tuple_d I X R v r.val) : ∃ ρ : Env (rt_model_l C nc) (n+1),
       (∀ i, (ρ.bound i).val.val = v i) ∧ Formula.satisfies ρ φ := by
-  obtain_dep ⟨_, ρ, saved, valid⟩ := (rf_record_read_l I nx ext φ closed C r trans nc).mp record
+  obtain_dep ⟨_, ρ, saved, valid⟩ := (fillₛ rf_record_read_l via [closed, r, nc]).mp record
   have hv := tuple.elim fun mem _ => fun i : Fin (n+1) => mem i.succ
   let w : Fin (n+1) → (N).Domain := fun i => ⟨v i, hv i⟩
   have eq := rt_tuple_inj_l ((rf_tuple_native_l I nx ext _ r).mp saved)
@@ -189,11 +187,11 @@ theoremₛ Smap_d.record_image_l (hZF : M.Models ZF) {ω c d X R Y S j C r}
       M.PairMember I r s.val j ∧ (∀ i, M.PairMember I (v i) (ρ.bound i).val.val j) ∧
       Rf_record_d I Y S φ D.val s.val ∧ Rf_tuple_d I Y S (fun i => (ρ.bound i).val.val) s.val ∧
       Formula.satisfies ρ φ := by
-  obtain_dep ⟨s, hs, hrs⟩ := map.1.1.2.2 r (record.elim fun mem _ => mem 1)
+  chaseₛ [map.1, (record.elim fun mem _ => mem 1)] at r as ⟨s, hs, hrs⟩
   have saved : Rf_record_d I Y S φ D.val s := record.map_l I hZF hω mx my map
-    (rt_record_in0_closed_l φ closed) (Fin.cases image (fun _ => hrs))
+    (rt_record_in0_closed_l φ closed) (by rowₛ)
   have values (i : Fin (n+1)) : ∃ w, M.PairMember I (v i) w j := by
-    obtain_dep ⟨w, _, hw⟩ := map.1.1.2.2 (v i) (tuple.elim fun mem _ => mem i.succ)
+    chaseₛ [map.1, (tuple.elim fun mem _ => mem i.succ)] at (v i) as ⟨w, _, hw⟩
     exact ⟨w, hw⟩
   obtain_dep ⟨w, hw⟩ := Classical.axiomOfChoice values
   have copied : Rf_tuple_d I Y S w s := tuple.map_l I hZF hω mx my map

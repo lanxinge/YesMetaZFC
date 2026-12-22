@@ -173,7 +173,7 @@ theoremₛ natural_mem_successor_trans
       FirstOrder.Derives.assumption (by simp [Δ])
     have hSuccessorEquality : Δ ⊢ₘ[T]
         Sₘ(middle) ≐ₘ Sₘ(upper) :=
-      successor_term_congr_of_equality middle upper hEquality
+      (fillₛ successor_term_congr_of_equality .. hEquality)
     balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
       FirstOrder.Derives.context_weaken_cons]
   · let Δ : Context signature free :=
@@ -210,7 +210,7 @@ private theoremₛ structural_sequence_code_row_condition_instantiateTop
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here)) =
+          bₘ[.here]) =
       object_sequence_code_row_condition sequence trace code (numₘ(index)) := by
   simp [object_sequence_code_row_condition,
     object_sequence_code_step_condition,
@@ -225,7 +225,7 @@ private theoremₛ structural_sequence_code_trace_body_instantiateTop
         (object_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here)) =
+          bₘ[.here]) =
       object_sequence_code_trace_body sequence code trace := by
   simp [object_sequence_code_trace_body,
     object_sequence_code_pointwise_condition,
@@ -239,12 +239,12 @@ private theoremₛ structural_sequence_code_trace_body_instantiateTop
 /-! ## 宿主递归 -/
 
 /-- 一次直接结构配数递推。 -/
-noncomputable def object_sequence_code_step {free : SetContext}
+noncomputable defₛ object_sequence_code_step {free}
     (accumulator element : SetOpenTerm free) : SetOpenTerm free :=
   Sₘ(godel_pairₘ(accumulator, element))
 
 /-- 从任意对象初值开始的直接结构配数折叠。 -/
-noncomputable def object_sequence_code_from {free : SetContext}
+noncomputable defₛ object_sequence_code_from {free}
     (seed : SetOpenTerm free) : List (SetOpenTerm free) → SetOpenTerm free
   | [] => seed
   | element :: rest =>
@@ -252,15 +252,15 @@ noncomputable def object_sequence_code_from {free : SetContext}
         (object_sequence_code_step seed element) rest
 
 /-- 零初值的直接结构配数值。 -/
-noncomputable def object_sequence_code_value {free : SetContext}
+noncomputable defₛ object_sequence_code_value {free}
     (elements : List (SetOpenTerm free)) : SetOpenTerm free :=
   godel_pairₘ(
     object_sequence_code_from (numₘ(0)) elements,
     numₘ(elements.length))
 
 /-- 从任意初值开始的直接结构配数轨迹。 -/
-noncomputable def object_sequence_code_trace_from {free : SetContext}
-    (seed : SetOpenTerm free) : List (SetOpenTerm free) →
+noncomputable defₛ object_sequence_code_trace_from ..
+    (seed) : List (SetOpenTerm free) →
       List (SetOpenTerm free)
   | [] => [seed]
   | element :: rest =>
@@ -268,14 +268,13 @@ noncomputable def object_sequence_code_trace_from {free : SetContext}
         (object_sequence_code_step seed element) rest
 
 /-- 零初值的直接结构配数轨迹。 -/
-noncomputable def object_sequence_code_trace {free : SetContext}
-    (elements : List (SetOpenTerm free)) : List (SetOpenTerm free) :=
+noncomputable defₛ object_sequence_code_trace ..
+    (elements) : List (SetOpenTerm free) :=
   object_sequence_code_trace_from (numₘ(0)) elements
 
 /-- 对象项编码的原递归就是列表折叠，不展开对象项的语法。 -/
 theoremₛ object_sequence_code_from_eq_foldl
-    {free} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) :
+    .. (seed elements) :
     object_sequence_code_from seed elements =
       elements.foldl object_sequence_code_step seed := by
   induction elements generalizing seed with
@@ -362,8 +361,7 @@ theoremₛ object_sequence_code_trace_from_step
   obtain_dep ⟨hIndex, _⟩ := List.getElem_of_getElem? hElement
   rw [object_sequence_code_trace_from_eq_scanl, List.getElem?_succ_scanl,
     ← object_sequence_code_trace_from_eq_scanl,
-    object_sequence_code_trace_from_getElem? seed elements index
-      (Nat.le_of_lt hIndex), hElement]
+    (fillₛ object_sequence_code_trace_from_getElem? via [seed, Nat.le_of_lt hIndex]), hElement]
   rfl
 
 /-! ## 对象层递归不变量 -/
@@ -394,7 +392,7 @@ theoremₛ object_sequence_code_trace_from_mem_omega
     obtain_dep ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
     simpa only [object_sequence_code_trace_from_length, Nat.lt_add_one_iff] using hLt
   have hValueEq := Option.some.inj
-    (hGet.symm.trans (object_sequence_code_trace_from_getElem? seed elements index hIndex))
+    (hGet.symm.trans (fillₛ object_sequence_code_trace_from_getElem? via [seed]))
   rw [hValueEq]
   exact object_sequence_code_from_mem_omega S seed (elements.take index) hSeed
     (fun element hElement => hElements element (List.mem_of_mem_take hElement))
@@ -434,9 +432,9 @@ theoremₛ object_sequence_code_point_mem_successor_from
     (hPoint : Γ ⊢ₘ[T] point ∈ₘ seed) :
     Γ ⊢ₘ[T]
       point ∈ₘ Sₘ(object_sequence_code_from seed elements) := by
-  exact fillₛ S.natural_mem_successor_trans via [object_sequence_code_from_mem_omega S seed elements hSeed hElements,
+  exact fillₛ S.natural_mem_successor_trans via [(fillₛ object_sequence_code_from_mem_omega via []),
     S.member_successor_of_member seed point hPoint,
-    object_sequence_code_seed_mem_successor S seed elements hSeed hElements]
+    (fillₛ object_sequence_code_seed_mem_successor via [])]
 
 theoremₛ object_sequence_code_element_mem_successor
     .. (S)
@@ -541,7 +539,7 @@ theoremₛ object_sequence_code_point_mem_terminal
         numₘ(elements.length))) := by
   have hFinalOmega : Γ ⊢ₘ[T]
       object_sequence_code_from seed elements ∈ₘ ωₘ :=
-    object_sequence_code_from_mem_omega S seed elements hSeed hElements
+    (fillₛ object_sequence_code_from_mem_omega via [])
   have hLengthOmega : Γ ⊢ₘ[T]
       (numₘ(elements.length) : SetOpenTerm free) ∈ₘ ωₘ :=
     S.finite_numeral_mem_omega elements.length
@@ -617,7 +615,7 @@ theoremₛ object_sequence_code_condition_intro_standard
         [S.toFiniteSequenceSpaceSupport, S.finite_numeral_mem_omega elements.length])
   have hCodeOmega : Γ ⊢ₘ[T] code ∈ₘ ωₘ := by
     simpa [code] using
-      object_sequence_code_terminal_mem_omega S elements hElementOmega
+      (fillₛ object_sequence_code_terminal_mem_omega via [])
   have hSequenceDomain : Γ ⊢ₘ[T]
       domₘ(sequence) ≐ₘ numₘ(elements.length) := by
     simpa [sequence] using
@@ -629,7 +627,7 @@ theoremₛ object_sequence_code_condition_intro_standard
     have hLengthMember : Γ ⊢ₘ[T]
         (numₘ(elements.length) : SetOpenTerm free) ∈ₘ Sₘ(code) := by
       simpa [code] using
-        object_sequence_code_terminal_domain_bound S elements hElementOmega
+        (fillₛ object_sequence_code_terminal_domain_bound via [])
     balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
   have hTraceSpace : Γ ⊢ₘ[T]
       trace ∈ₘ seq_spaceₘ(ωₘ) := by
@@ -680,7 +678,7 @@ theoremₛ object_sequence_code_condition_intro_standard
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   have hRowsNumeral : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound
         (numₘ(elements.length)) rowBody :=
@@ -744,7 +742,7 @@ theoremₛ object_sequence_code_condition_intro_standard
           (sequence.weakenBound SetSort.set)
           (trace.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))
+          bₘ[.here])
     exact hRows
   have hTraceFinal : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(elements.length) ≐ₘ
@@ -798,12 +796,12 @@ theoremₛ object_sequence_code_condition_intro_standard
   change Γ ⊢ₘ[T]
     Formula.instantiateTop trace
       ((Formula.LevyBound.membership ProofT.set_levy_bound
-          (.bvar .here)
+          bₘ[.here]
           ((seq_spaceₘ(ωₘ)).weakenBound ProofT.set_levy_bound.sort)) ∧ₘ
         object_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))
+          bₘ[.here])
   rw [Formula.instantiateTop_conj]
   rw [instantiate_top_membership,
     structural_sequence_code_trace_body_instantiateTop]

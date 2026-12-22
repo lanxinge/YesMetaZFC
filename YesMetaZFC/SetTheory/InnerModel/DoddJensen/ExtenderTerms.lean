@@ -35,7 +35,7 @@ structure Dj_ext_d (k : M.Models KP) (κ X θ δ Y j A G : M.Domain) : Prop exte
   equal : ∀ f g, M.mem f G → M.mem g G → Dj_matrix_in_d κ X (Dj_apply_d f g Eq)
   member : ∀ f g, M.mem f G → M.mem g G → Dj_matrix_in_d κ X (Dj_apply_d f g M.mem)
 
-theoremₛ Dj_stock_d.extender_l {Q T} {P : M.Domain → Prop} (base : Dj_frame_d k κ X θ Y j)
+theoremₛ Dj_stock_d.extender_l {Q T} {P} (base : Dj_frame_d k κ X θ Y j)
     (sub : M.MemberSubset δ θ) (ne : ∃ ξ, M.mem ξ δ) (joint : Dj_directed_d κ δ j)
     (sq : M.IsCartesianProduct I Q κ κ) (cq : P Q)
     (full : ∀ R, M.MemberSubset R Q → P R → M.mem R X)
@@ -45,13 +45,13 @@ theoremₛ Dj_stock_d.extender_l {Q T} {P : M.Domain → Prop} (base : Dj_frame_
     pool.matrix_l Z sq cq full ct at' fg gg φ ⟨Fin.elim0, fun _ => κ⟩ (fun i => i.elim0)
   refine ⟨base,sub,ne,joint,fun f hf => ((pool.read f).mp hf).1,?_,?_⟩
   · let φ : Delta0BinarySchema 0 := {
-      code := closedₛ Formula.extensionalEq (.bound 1) .newest
+      code := closedₛ set! (y x) ⟪x = y⟫
       delta0 := deltaₛ .atom .. }
     have eq : φ.denote (ℳ := M) ⟨Fin.elim0, fun _ => κ⟩ = Eq :=
       funext fun x => funext fun y => propext (readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..)
     intro f g fg gg
     exact eq ▸ mat fg gg φ
-  · let φ : Delta0BinarySchema 0 := { code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem .. }
+  · let φ : Delta0BinarySchema 0 := { code := closedₛ set! (y x) ⟪x ∈ y⟫, delta0 := deltaₛ .mem .. }
     have eq : φ.denote (ℳ := M) ⟨Fin.elim0, fun _ => κ⟩ = M.mem :=
       funext fun x => funext fun y => propext (readₛ Formula.satisfies_mem_iff ..)
     intro f g fg gg

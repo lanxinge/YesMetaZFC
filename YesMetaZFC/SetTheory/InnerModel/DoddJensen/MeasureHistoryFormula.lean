@@ -12,24 +12,24 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private def Pr_truth_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain) {n}
+private defₛ Pr_truth_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain) {n}
     (p : Formula 1 n) (v : Fin n → M.Domain) : Prop :=
   ∃ x, ∃ hx : M.mem x X, ∃ hv : ∀ i, M.mem (v i) X,
     Formula.satisfies (⟨fun i => ⟨v i, hv i⟩, fun _ => ⟨x, hx⟩⟩ :
       Env (smdl_structure_l I (R := R) ⟨x, hx⟩) n) p
 
-private noncomputable def pr_truth_m {d n} (p : Formula 1 n) (X R : Term d) (v : Fin n → Term d) :
+private noncomputable defₛ pr_truth_m {d n} (p) (X R : Term d) (v : Fin n → Term d) :
     Formula 1 d :=
   .conj (.existsE (.mem .newest X.weaken))
     (.conj (rr_params_m v X) (rr_rel_m kpair_convention_l p X R v))
 
-@[simp] private theoremₛ pr_truth_m_freeClosed {d n} (p : Formula 1 n) (cp : p.FreeClosed)
-    (X R : Term d) (v : Fin n → Term d) (cx : X.freeSupport = []) (cr : R.freeSupport = [])
+@[simp] private theoremₛ pr_truth_m_freeClosed {d n} (p) (cp : p.FreeClosed)
+    (X R v) (cx : X.freeSupport = []) (cr : R.freeSupport = [])
     (cv : ∀ i, (v i).freeSupport = []) : (pr_truth_m p X R v).FreeClosed :=
   ⟨⟨rfl, (Definitional.Term.freeSupport_weaken X).trans cx⟩,
     rr_params_closed_l v X cv cx, rr_rel_closed_l kpair_convention_l p cp X R v cx cr cv⟩
 
-private theoremₛ pr_truth_sat_l (I : kpair_convention_l.Interpretation M) {n} (p cp) {d} (ρ : Env M d) (X R v) :
+private theoremₛ pr_truth_sat_l (I) {n} (p cp) {d} (ρ : Env M d) (X R v) :
     Formula.satisfies ρ (pr_truth_m p X R v) ↔ Pr_truth_d I (X.eval ρ) (R.eval ρ) p (fun i => (v i).eval ρ) := by
   rw [pr_truth_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, rr_params_sat_l, Formula.satisfies_exists_iff]
   simp only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
@@ -50,7 +50,7 @@ private theoremₛ pr_truth_env_l (I) {X R}
   · rintro ⟨x, hx, hv, h⟩
     exact (Formula.closed_env_l p cp (funext fun i => Subtype.ext rfl)).mp h
   · intro h
-    obtain_dep ⟨x, hx⟩ := nx
+    obtainₛ x from nx
     exact ⟨x, hx, fun i => (ρ.bound i).property,
       (Formula.closed_env_l p cp (funext fun i => Subtype.ext rfl)).mpr h⟩
 
@@ -69,12 +69,12 @@ private theoremₛ dj_pmap_iff_l (k : M.Models KP) .. (p cp)
     exact (pr_truth_env_l I sx.2.1 p cp ρ).symm.trans
       ((h _ _ rep).trans (pr_truth_env_l I sy.2.1 p cp η))
   · intro h v w rep
-    obtain_dep ⟨x, hx⟩ := sx.2.1
-    obtain_dep ⟨y, hy⟩ := sy.2.1
+    obtainₛ x from sx.2.1
+    obtainₛ y from sy.2.1
     let ρ : Env (smdl_structure_l I (R := R) sx.2.1) n :=
-      ⟨fun i => ⟨v i, fn.input_mem_of_pairMember (rep i)⟩, fun _ => ⟨x, hx⟩⟩
+      ⟨fun i => ⟨v i, by chaseₛ⟩, fun _ => ⟨x, hx⟩⟩
     let η : Env (smdl_structure_l I (R := S) sy.2.1) n :=
-      ⟨fun i => ⟨w i, fn.output_mem_of_pairMember (rep i)⟩, fun _ => ⟨y, hy⟩⟩
+      ⟨fun i => ⟨w i, by chaseₛ⟩, fun _ => ⟨y, hy⟩⟩
     exact (pr_truth_env_l I sx.2.1 p cp ρ).trans
       ((h ρ η rep).trans (pr_truth_env_l I sy.2.1 p cp η).symm)
 
@@ -85,7 +85,7 @@ private set_predicate Dj_row_map0_d / dj_row_map_m[p] (j Q G) in M using k, cp, 
     dj_pmap_sat_l(X, R, Y, S, f)⟫
 
 /-- 固定一个公式，检查终点为给定阶段的所有箭头。 -/
-def Dj_row_map_d (k : M.Models KP) {n} (p : Formula 1 n) (j Q G : M.Domain) : Prop :=
+defₛ Dj_row_map_d (k) .. (p) (j Q G : M.Domain) : Prop :=
   ∀ i f c X R d Y S, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
     ∀ (sx : Smdl_d (kp_pair_l k) c X R) (sy : Smdl_d (kp_pair_l k) d Y S),
       Pr_map_d (kp_pair_l k) sx sy f p
@@ -95,20 +95,20 @@ private theoremₛ dj_row_map0_iff_l (k) {α L Q G j}
     Dj_row_map0_d p k j Q G ↔ Dj_row_map_d k p j Q G := by
   constructor
   · intro h i f c X R d Y S ij ic jd sx sy
-    have fn := (D.relation i j f c X R d Y S ij ic jd sx sy).1.1
+    have fn := (fillₛ D.relation via []).1.1
     balance [Iff.mp, dj_pmap_iff_l,
       (h i f c X R d Y S ij ic jd ((smdl0_iff_l k).mpr sx) ((smdl0_iff_l k).mpr sy))]
   · intro h i f c X R d Y S ij ic jd sx sy
     have s := (smdl0_iff_l k).mp sx
     have t := (smdl0_iff_l k).mp sy
-    have fn := (D.relation i j f c X R d Y S ij ic jd s t).1.1
+    have fn := (fillₛ D.relation via []).1.1
     balance [Iff.mpr, dj_pmap_iff_l, h]
 
-private noncomputable def dj_row_fragment_m {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d) :
+private noncomputable defₛ dj_row_fragment_m {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d) :
     Formula 1 d :=
   A.foldr (fun a r => .conj (dj_row_map_m a.2 j Q G) r) .truth
 
-private theoremₛ dj_row_fragment_closed_l {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d)
+private theoremₛ dj_row_fragment_closed_l {d} (A j Q G)
     (cp : ∀ p ∈ A, p.2.FreeClosed) (cj : j.freeSupport = []) (cq : Q.freeSupport = []) (cg : G.freeSupport = []) :
     (dj_row_fragment_m A j Q G).FreeClosed := by
   induction A with

@@ -65,11 +65,11 @@ theoremₛ Sg_query_d.read_l (Z) {ω D n m F V W j u k r q}
   have ns := (ow.mem t'w).transitive n tn
   have ir := KP.mem_irrefl_d K k
   have nk : ¬ M.mem n k := fun h => ir ((ow.mem kw).transitive n h k kn)
-  obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   have read h (he : M.mem h E) (tail : Senv_tail_d I ω k f h) :
       Ssat_d I X R E F m z h ↔ M.PairMember I j P h ∧ M.PairMember I u p h ∧ Ssat_d I X R E F m r h := by
-    obtain_dep ⟨P',_,jP⟩ := ((hE h).mp he).2.2 j (ow.transitive k kw j jk)
-    obtain_dep ⟨p',_,up⟩ := ((hE h).mp he).2.2 u (ow.transitive k kw u uk)
+    chaseₛ [((hE h).mp he), (ow.transitive k kw j jk)] at j as ⟨P',_,jP⟩
+    chaseₛ [((hE h).mp he), (ow.transitive k kw u uk)] at u as ⟨p',_,up⟩
     have np' := (tail n nw nk p).mp np
     have kb' := (tail k kw ir b).mp kb
     have range x : M.mem x P ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ M.PairMember I i x h := by
@@ -79,7 +79,7 @@ theoremₛ Sg_query_d.read_l (Z) {ω D n m F V W j u k r q}
       (bset.read_l I Z hw t'w nw tj tk ns hF hs tr hE he jP kb').trans ⟨fun h =>
         Z.1.eq_of_same_members P' P fun x => ⟨fun hx => (range x).mpr ((h.2 x (h.1 x hx)).mp hx),
           fun hx => (h.2 x (hp x hx)).mpr ((range x).mp hx)⟩, fun eq => eq.symm ▸ ⟨hp,fun x _ => range x⟩⟩
-    have hb := sb_at_eq_l I Z hF hH idp hE he up np'
+    haveₛ hb := sb_at_eq_l via []
     have pairEq {i x y} (ix : M.PairMember I i x h) : x = y ↔ M.PairMember I i y h :=
       ⟨fun eq => eq ▸ ix, ((hE h).mp he).1.2 i x y ix⟩
     exact (sb_and_read_l I Z hF hH body he).trans ((and_congr_right fun _ => sb_and_read_l I Z hF hH pair he).trans

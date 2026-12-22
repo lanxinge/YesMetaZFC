@@ -31,7 +31,7 @@ theoremₛ Rth_table_d.club_l (at' : M.mem a θ)
     (read : ∀ z, M.mem z X → (M.mem z t ↔ ∃ v, M.mem v X ∧ Rd_entry_d z v W)) :
     ∃ C, Ra_approach_d k κ θ X C := by
   obtain_dep ⟨α,at'',Y,ly,ay⟩ := (ja_limit_l K lim lx _).mp ((ht a).mp at').1
-  obtain_dep ⟨U,f,ux,tr,yu,fx,fn⟩ := ja_container_l Z hw lim lx ht kt num (ja_value_mem_l K at'' ly lx)
+  obtain_dep ⟨U,f,ux,tr,yu,fx,fn⟩ := fillₛ ja_container_l via [ja_value_mem_l K at'' ly lx]
   have low := tab.bounded_l Z hw (ja_value_closed_l K (lim.1.mem at'') ly).1
     (ja_nat_subset_l Z hw ly ay) (ja_value_trans_l K ly a ay)
   have sub z (zt : M.mem z t) := tr Y yu z (low z zt)
@@ -55,18 +55,17 @@ theoremₛ Rth_drop_d.positive_club_l (mn : M.mem m n) :
   have en := ((hw.isOrdinal k).mem drop.1.unfold_l.1).empty_mem_of_nonempty k ⟨m,mn⟩ zero
   obtain_dep ⟨E,τ,first⟩ := rth_level_exists_l Z hw lim.1 c X e ew
   obtain_dep ⟨H,base⟩ := rth_plot_l Z ω c X θ e
-  have ch := base.closed_l Z hw hs amen first kt (first.unfold_l.2.1.2 κ (drop.2.2 _ en _ _ first))
-    lim lx ht num
+  haveₛ ch := base.closed_l via [first.unfold_l.2.1.2 κ (drop.2.2 _ en _ _ first)]
   have source := tab
   rcases source with ⟨empty,_⟩ | ⟨i,im,G,σ,_,prev,next⟩
   · exact (empty m mn).elim
-  have high := drop.previous_l Z hw lim.1 sub lim.1 lx hs lim lx ht idX idθ num im prev
+  haveₛ high := drop.previous_l via [lim.1, lim.1, prev]
   have eq : σ = θ := Z.1.eq_of_same_members σ θ fun x => ⟨prev.unfold_l.2.1.sub_l lim.1 x,high x⟩
   subst σ
   obtain_dep ⟨P,plot⟩ := rth_plot_l Z ω c X θ i
-  have cp := plot.closed_l Z hw hs amen prev kt (prev.unfold_l.2.1.2 κ kt) lim lx ht num
-  have cd := prev.closed_l Z hw lim lx ht plot cp
+  haveₛ cp := plot.closed_l via [prev.unfold_l.2.1.2 κ kt]
+  haveₛ cd := prev.closed_l via []
   obtain_dep ⟨W,cw,read⟩ := next.witness_l Z lim lx (sub ρ rt) px cd ch hw ht base zero prev
-  exact tab.club_l Z hw lim lx ht kt num rt out cw read
+  balance [tab.club_l]
 
 end YesMetaZFC.SetTheory.InnerModel

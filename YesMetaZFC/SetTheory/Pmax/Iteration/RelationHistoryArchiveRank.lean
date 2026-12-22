@@ -14,7 +14,7 @@ theoremₛ il_fn0_rank_l {ν V A B f} (lim : M.IsLimitOrdinal ν) (rank : V_d I 
   obtain_dep ⟨X,xV,ax,bx⟩ := v_joint_bound_l I rank aV bV
   exact v_relation_mem_l I rank lim xV (fun p hp => by
     obtain_dep ⟨a,ha,b,hb,pair⟩ := fn.1 p hp
-    exact ⟨a,ax a ha,b,bx b hb,pair⟩)
+    balance via [])
 
 theoremₛ rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Domain}
     (lim rank) (cols : ∀ i, M.mem (v i) V) (code : Rt_tuple_d v p) : M.mem p V := by
@@ -22,7 +22,7 @@ theoremₛ rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Do
   | zero => exact code ▸ cols 0
   | succ n ih =>
     obtain_dep ⟨q,pair,rest⟩ := code
-    exact ZF.v_kpair_mem_l Z lim rank (cols 0) (ih (fun i => cols i.succ) rest) pair
+    balance [ZF.v_kpair_mem_l, cols, ih]
 
 /-- 规范坐标属于原行，代表是坐标到原行的函数，商点是代表族的实际子集。
     这些限界及两份真值表的载体限界一起控制整个后继记录的秩。 -/
@@ -40,7 +40,7 @@ theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S �
     intro A hA
     have ⟨_,_,tr⟩ := (sets.1 A hA)
     exact (pow A).mpr tr.1
-  have aV := v_subset_mem_l I rank pV admissible
+  haveₛ aV := v_subset_mem_l via []
   have uV := v_subset_mem_l I rank pV (fun B hB => admissible B ((rul0_iff_l.mp ul).admissible B hB))
   obtain_dep ⟨D,DV,dx,xx⟩ := v_joint_bound_l I rank dV xV
   have gV := v_relations_mem_l I rank lim DV (fun f hf q hq => by
@@ -52,11 +52,11 @@ theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S �
   have rV := v_relation_mem_l I rank lim zV (fun p hp => by
     obtain_dep ⟨x,y,xy⟩ := m.code.2.2.1 p hp
     have ⟨hx,hy⟩ := m.code.2.2.2 x y ⟨p,xy,hp⟩
-    exact ⟨x,hx,y,hy,xy⟩)
+    balance via [])
   have c₀V := ZF.v_kpair_mem_l Z lim rank zV rV m.code.1
-  have prV := il_fn0_rank_l Z lim rank gV zV (fn0_of_function_l kp m.map.projection)
-  obtain_dep ⟨jV,kV,tV,u₀V⟩ := chart.rank_l Z hw lim rank wV cV xV zV
-  obtain_dep ⟨j'V,k'V,t'V,u'V⟩ := rename.rank_l Z hw lim rank wV cV zV bV
+  haveₛ prV := il_fn0_rank_l via [fn0_of_function_l kp m.map.projection]
+  obtain_dep ⟨jV,kV,tV,u₀V⟩ := fillₛ chart.rank_l via []
+  obtain_dep ⟨j'V,k'V,t'V,u'V⟩ := fillₛ rename.rank_l via []
   refine_balance [rt_tuple_rank_l (v := v)]
   refine Fin.cases (v_transitive_l I rank X xV _ gen.1) ?_
   refine Fin.cases dV (Fin.cases (il_fn0_rank_l Z lim rank dV xV ft) ?_)

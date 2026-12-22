@@ -44,10 +44,10 @@ theoremₛ Dj_cutoff_d.homogeneous_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   let ρ : Env M 4 := ⟨fun i => [ω,S,A,E].get i, fun _ => ω⟩
   have inside : ∀ i, M.mem (ρ.bound i) Y := by rowₛ
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ dj_color_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (y x z u v w) ⟪⌜dj_color_m⌝ₚ(z, u, v, w, x, y)⟫
     delta0 := deltaₛ dj_color_delta_l .. }
   let ψ : Delta0BinarySchema 4 := {
-    code := closedₛ dj_color_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1)
+    code := closedₛ set! (y x z u v w) ⟪⌜dj_color_m⌝ₚ(z, u, v, w, y, x)⟫
     delta0 := deltaₛ dj_color_delta_l .. }
   have read i H : φ.denote ρ i H ↔ Dj_color_d ω S A E i H := readₛ dj_color_sat_l Z.1 ..
   have pick H i : ψ.toBinarySchema.denote ρ H i ↔ Dj_color_d ω S A E i H := readₛ dj_color_sat_l Z.1 ..
@@ -56,7 +56,7 @@ theoremₛ Dj_cutoff_d.homogeneous_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   have ty := (ja_value_closed_l K cut.limit.1 ly).2 B by' T trace
   have tv : M.MemberSubset T V := fun x xt => (trace.1 x xt).2
   have total i (ia : M.mem i α) : ∃ H, M.mem H T ∧ ψ.toBinarySchema.denote ρ H i := by
-    obtain_dep ⟨n, nw, edge⟩ := arity.2.1 i ia
+    chaseₛ [arity] at i as ⟨n, nw, edge⟩
     obtain_dep ⟨H, hv, color⟩ := st.homogeneous_l C hw cc nw (tr α (low α ak) i ia) ey
     have inc s (ss : M.mem s S) (fs : Fn0_d n H s) : M.IsIncreasingOrdinalSequence I s n := by
       obtain_dep ⟨m, _, fm, is'⟩ := (space s).mp ss
@@ -71,7 +71,7 @@ theoremₛ Dj_cutoff_d.homogeneous_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   obtain_dep ⟨H, _, hv, meet⟩ := st.complete_l Z ty tv ak fy ff
   refine ⟨H, hv, fun i n edge => ?_⟩
   obtain ⟨ia, nw⟩ := arity.bound_l edge
-  obtain_dep ⟨D, dt, id'⟩ := ff.2.1 i ia
+  chaseₛ [ff] at i as ⟨D, dt, id'⟩
   have sub : M.MemberSubset H D := fun x xh => ((meet x).mp xh).2 i ia D dt id'
   have tuple s (fs : Fn0_d n H s) (inc : M.IsIncreasingOrdinalSequence I s n) :=
     (space s).mpr ⟨n, nw, fs.mono_target_l (st.ultra.base.bounds H hv), inc⟩

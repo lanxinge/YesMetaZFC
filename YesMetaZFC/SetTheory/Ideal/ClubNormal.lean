@@ -32,35 +32,35 @@ theoremₛ oc_normal_range_club_l (Z : M.Models ZF) {κ α f R}
   obtain ⟨y,yr,by'⟩ := (rc.2.2 b).mp bα
   obtain ⟨j,jy⟩ := (rr y).mp yr
   obtain ⟨i,id,least⟩ := ko.least_eq_l Z.1 (fun i h => ((above i).mp h).1)
-    ⟨j,(above j).mpr ⟨ff.input_mem_of_pairMember jy,y,jy,by'⟩⟩
+    ⟨j,(above j).mpr ⟨by chaseₛ,y,jy,by'⟩⟩
   obtain ⟨ik,x,ix,bx⟩ := (above i).mp id
   have smaller {k v} (ki : M.mem k i) (kv : M.PairMember I k v f) : M.mem v b := by
     rcases ao.compare_eq_l Z.1 (ff.output_mem_of_pairMember kv) bα with e | lt | gt
     · exact (no ((rr b).mpr ⟨k,e ▸ kv⟩)).elim
     · exact lt
-    · exact ((least k ((above k).mpr ⟨ff.input_mem_of_pairMember kv,v,kv,gt⟩)).elim
+    · exact ((least k ((above k).mpr ⟨by chaseₛ,v,kv,gt⟩)).elim
         (fun e => KP.mem_irrefl_d kp i (e ▸ ki))
         (fun h => KP.mem_irrefl_d kp i ((ko.mem ik).transitive k ki i h))).elim
   have idx {k v} (kv : M.PairMember I k v f) (vb : M.mem v b) : M.mem k i := by
-    have kk := ff.input_mem_of_pairMember kv
-    have vx := (ao.mem (ff.output_mem_of_pairMember ix)).transitive b bx v vb
+    chaseₛ as kk : M.mem k κ
+    have vx := (ao.mem (by chaseₛ)).transitive b bx v vb
     rcases ko.compare_eq_l Z.1 kk ik with e | lt | gt
     · subst k
       exact (KP.mem_irrefl_d kp x (ff.1.2 i v x kv ix ▸ vx)).elim
     · exact lt
     · have xv := cf.isIncreasing.2 i ik k kk gt x v ix kv
-      exact (KP.mem_irrefl_d kp x ((ao.mem (ff.output_mem_of_pairMember ix)).transitive v vx x xv)).elim
+      exact (KP.mem_irrefl_d kp x ((ao.mem (by chaseₛ)).transitive v vx x xv)).elim
   rcases js_ordinal_cases_l Z.1 (ko.mem ik) with empty | ⟨k,ki,sc⟩ | lim
   · obtain ⟨v,vb,vr⟩ := acc.1
     obtain ⟨k,kv⟩ := (rr v).mp vr
-    exact empty k (idx kv vb)
+    balance [empty, idx]
   · have kk := ko.transitive i ik k ki
-    obtain ⟨v,_,kv⟩ := ff.2.2 k kk
+    chaseₛ [ff] at k as ⟨v,_,kv⟩
     obtain ⟨w,wb,vw,wr⟩ := acc.2 v (smaller ki kv)
     obtain ⟨l,lw⟩ := (rr w).mp wr
     rcases (sc l).mp (idx lw wb) with lt | eq
     · exact KP.mem_irrefl_d kp v ((ao.mem (ff.output_mem_of_pairMember kv)).transitive w
-        (cf.isIncreasing.2 l (ff.input_mem_of_pairMember lw) k kk lt w v lw kv) v vw)
+        (cf.isIncreasing.2 l (by chaseₛ) k kk lt w v lw kv) v vw)
     · have e := Z.1.eq_of_same_members l k eq
       subst l
       exact KP.mem_irrefl_d kp v (ff.1.2 k w v lw kv ▸ vw)
@@ -85,9 +85,9 @@ theoremₛ oc_normal_range_subset_l (Z) {κ α f R S}
   intro x xr
   obtain ⟨i,ix⟩ := (rr x).mp xr
   by_cases lim : M.IsLimitOrdinal i
-  · have ik := ff.input_mem_of_pairMember ix
-    obtain ⟨F,V,res,vr,pc⟩ := ZF.cf_normal_prefix_l I cf norm lim ix
-    have xα := ff.output_mem_of_pairMember ix
+  · chaseₛ as ik : M.mem i κ
+    obtain ⟨F,V,res,vr,pc⟩ := fillₛ ZF.cf_normal_prefix_l via []
+    chaseₛ as xα : M.mem x α
     have unb t (tx : M.mem t x) : ∃ y, M.mem y x ∧ M.mem t y ∧ M.mem y S := by
       obtain ⟨v,vV,tv⟩ := ((pc.range_isCofinalSubset Z.1 vr).2.2 t).mp tx
       obtain ⟨j,jv⟩ := (vr v).mp vV
@@ -98,7 +98,7 @@ theoremₛ oc_normal_range_subset_l (Z) {κ α f R S}
         (fun a ha => ((ss a).mp ha).elim ((lim.1.mem bi).transitive j jb a)
           (fun e => (Z.1.eq_of_same_members a j e).symm ▸ jb)) bi
       have sk := ko.transitive i ik s si
-      obtain ⟨y,yα,sy⟩ := ff.2.2 s sk
+      chaseₛ [ff] at s as ⟨y,yα,sy⟩
       have yx := cf.isIncreasing.2 s sk i ik si y x sy ix
       have vy := cf.isIncreasing.2 j (ko.transitive i ik j ji) s sk ss.predecessor_mem v y jv sy
       have non : ¬ M.IsLimitOrdinal s := Oc_acc_d.not_successor_l kp (ko.mem sk) ss ∘
@@ -115,10 +115,10 @@ theoremₛ oc_club_cf_member_l (Z : M.Models ZFC) {κ θ C}
   let h := ZFC.models_zf_l Z
   let ko := reg.isCardinal.1
   obtain ⟨f,cf,norm,select⟩ := ZF.cf_normal_cofinal_l I h reg club.1.1 club.2
-  obtain ⟨i,ik,ti⟩ := cf.isSetFunctionFromTo.2.2 θ tk
+  chaseₛ [cf.isSetFunctionFromTo] at θ as ⟨i,ik,ti⟩
   obtain ⟨F,R,res,rr,pc⟩ := ZF.cf_normal_prefix_l I cf norm tr.isLimitOrdinal ti
   obtainₛ Q, qr := ⟪ranₛ(f)⟫ via cf.isSetFunctionFromTo
-  have sub := oc_normal_range_subset_l I h cf norm qr club.1 select
+  haveₛ sub := oc_normal_range_subset_l via [club.1]
   exact ⟨i,sub i ((qr i).mpr ⟨θ,ti⟩),cf_regular_length_l I Z tr pc⟩
 
 end YesMetaZFC.SetTheory.Ideal

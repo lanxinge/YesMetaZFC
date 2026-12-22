@@ -29,10 +29,9 @@ theoremₛ cl_tape_prefix_union_l {ω κ z E S F α}
   obtain_dep ⟨T,Q,G,H,As,L,base,keep⟩ := cl_frame_view_union_l K frames hw tape.1.1 sep unω tr dV
   have kept {i r s v u w} (ir : Rd_entry_d i r F) (slot : Cl_tape_slots_d r s v u w) :
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
-    have col := write i r s v u w ir slot
-    obtain_dep ⟨_,_,tag,_,_⟩ := slot
-    balance [keep]
-  let φ : BinarySchema 1 := {code := closedₛ cl_tape_package_value_m (.bound 2) (.bound 1) .newest}
+    haveₛ col := write via []
+    balance [keep] via [slot]
+  let φ : BinarySchema 1 := {code := closedₛ set! (p t F) ⟪⌜cl_tape_package_value_m⌝ₚ(F, t, p)⟫}
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have sat t p : φ.denote ρ t p ↔ Cl_tape_package_value_d F t p := readₛ cl_tape_package_value_sat_l K.1 ..
   obtain_dep ⟨P,_,fn,read⟩ := uniform φ ρ α ακ (by

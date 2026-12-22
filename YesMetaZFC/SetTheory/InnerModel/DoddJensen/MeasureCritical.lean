@@ -24,11 +24,11 @@ theoremₛ dj_const_const_l (Z : M.Models ZF) {κ X U R c G p C T B E x y}
     (hb : Dj_const_class_d κ p x B) (he : Dj_const_class_d κ p y E) :
     Rd_entry_d B E T ↔ M.mem x y := by
   obtain_dep ⟨g, hg, val⟩ := he
-  have fn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
+  have fn := h.map.functions g (by chaseₛ [h.map.projection])
   rw [dj_const_member_l Z hr hU.base h hx hb hg]
   constructor
   · rintro ⟨A, hA, spec⟩
-    obtain_dep ⟨i, hi⟩ := hU.proper A hA
+    obtainₛ i from hU.proper A hA
     chaseₛ
   · exact fun hxy => ⟨κ, hU.base.top, fun i hi => ⟨y, val i hi, hxy⟩⟩
 
@@ -41,11 +41,11 @@ theoremₛ dj_regressive_class_l (Z) {κ X U G p C A f B}
     (reg : ∀ i y, M.mem i A → Rd_entry_d i y f → M.mem y i) :
     ∃ y V, M.mem y κ ∧ M.mem V U ∧ (∀ i, M.mem i V → Rd_entry_d i y f) ∧
       Dj_const_class_d κ p y B := by
-  have fG := (hG f).mp (h.projection.input_mem_of_pairMember hf)
+  have fG := (hG f).mp (by chaseₛ [h.projection])
   obtain_dep ⟨y, V, hy, hV, val⟩ := hn A f hA fG.1 fG.2 reg
   have hyX := tX κ hκ y hy
   obtain_dep ⟨J, _, g, hg, gy⟩ := dj_const_class_exists_l Z cX hκ hG h hyX
-  have e : B = J := (rp_kernel_l (kp_pair_l (ZF.modelsKP Z)) Z.1 hU h hf hg).mpr
+  have e : B = J := (fillₛ rp_kernel_l .. Z.1 hU h hf hg).mpr
     ⟨V, hV, fun i hi => ⟨y, hyX, val i hi, gy i (hU.bounds V hV i hi)⟩⟩
   exact ⟨y, V, hy, hV, val, g, e.symm ▸ hg, gy⟩
 
@@ -59,9 +59,9 @@ theoremₛ dj_ordinal_predecessor_l (Z) {κ X U R c G p C T B E x}
     ∃ y, M.mem y x ∧ Dj_const_class_d κ p y B := by
   have hxX := tX κ hκ x hx
   obtain_dep ⟨g, hg, gx⟩ := he
-  obtain_dep ⟨f, hf⟩ := (h.map.range B).mp (h.code.2.2.2 B E hb).1
-  have fG := (hG f).mp (h.map.projection.input_mem_of_pairMember hf)
-  have fn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
+  obtainₛ f from (h.map.range B).mp (h.code.2.2.2 B E hb).1
+  have fG := (hG f).mp (by chaseₛ [h.map.projection])
+  have fn := h.map.functions g (by chaseₛ [h.map.projection])
   obtain_dep ⟨A, hA, read⟩ := (h.relation f g B E hf hg).mp hb
   have below i (hi : M.mem i A) y (hiy : Rd_entry_d i y f) : M.mem y x := by
     chaseₛ
@@ -71,8 +71,7 @@ theoremₛ dj_ordinal_predecessor_l (Z) {κ X U R c G p C T B E x}
     (fun i z hi hiz =>
       (oκ.mem (hU.base.bounds L hL i hi)).transitive x (hs i (hLS i hi)) z (below i (hLA i hi) z hiz))
   obtain_dep ⟨W, hW, wA, wV⟩ := hU.base.meet A V hA hV
-  obtain_dep ⟨i, hi⟩ := hU.proper W hW
-  exact ⟨y, by balance [below, wA, val, wV] , hj⟩
+  balance via [hU.proper W hW]
 
 /-- 任何实际传递坍塌都逐点固定 κ 以下的常值类。 -/
 theoremₛ dj_fixed_below_l (Z) {κ X U R c G p C T Y F}
@@ -80,10 +79,9 @@ theoremₛ dj_fixed_below_l (Z) {κ X U R c G p C T Y F}
     (hU : Sf_ultra_d X κ U) (hn tails hr hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F) :
     ∀ x, M.mem x κ → ∀ B z, Dj_const_class_d κ p x B → Rd_entry_d B z F → x = z := by
-  let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases F (fun _ => κ)), fun _ => κ⟩
-  let φ : UnarySchema 3 := { code := closedₛ (.imp (.mem .newest (.bound 3))
-    (.forallE (.forallE (.imp (.conj (dj_const_class_m (.bound 5) (.bound 3) (.bound 2) (.bound 1))
-      (rd_entry0_m (.bound 1) .newest (.bound 4))) (Formula.extensionalEq (.bound 2) .newest))))) }
+  let ρ := envₛ[p, F, κ]
+  let φ : UnarySchema 3 := { code := closedₛ set! (x p R D) ⟪x ∈ D → ∀ v y,
+    ⌜dj_const_class_m⌝ₚ(D, p, x, v) ∧ ⌜rd_entry0_m⌝ₚ(v, y, R) → x = y⟫ }
   have sat x : φ.denote ρ x ↔ (M.mem x κ →
       ∀ B z, Dj_const_class_d κ p x B → Rd_entry_d B z F → x = z) := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -101,7 +99,7 @@ theoremₛ dj_fixed_below_l (Z) {κ X U R c G p C T Y F}
     · intro hy
       have hyκ := oκ.transitive x hx y hy
       obtain_dep ⟨J, hJ, hj⟩ := dj_const_class_exists_l Z cX hκ hG h.map (tX κ hκ y hyκ)
-      obtain_dep ⟨w, hw, hjw⟩ := hF.function.2.1 J hJ
+      chaseₛ [hF.function] at J as ⟨w, hw, hjw⟩
       have e := (sat y).mp (ih y hy) hyκ J w hj hjw
       have edge := (dj_const_const_l Z hr hU h (tX κ hκ y hyκ) hxX hj hB).mpr hy
       exact e.symm ▸ (hF.member J hJ B bt.1 w hw z bt.2 hjw hb).mp edge
@@ -109,7 +107,7 @@ theoremₛ dj_fixed_below_l (Z) {κ X U R c G p C T Y F}
       have hyY := hF.transitive z bt.2 y hy
       obtain_dep ⟨J, hJ, hjy⟩ := hF.onto y hyY
       have edge := (hF.member J hJ B bt.1 y hyY z bt.2 hjy hb).mpr hy
-      obtain_dep ⟨v, hv, hj⟩ := dj_ordinal_predecessor_l Z oκ tX cX hκ hU hn tails hr hG h hx hB edge
+      obtain_dep ⟨v, hv, hj⟩ := fillₛ dj_ordinal_predecessor_l via []
       exact (sat v).mp (ih v hv) (oκ.transitive x hx v hv) J y hj hjy ▸ hv
   intro x
   exact (sat x).mp ((KPi.models_iff_l.mp (ZF.models_kpi_l Z)).2 φ ρ step x)
@@ -125,7 +123,7 @@ theoremₛ dj_no_new_subsets_l (Z) {U a X κ R c G p C T Y F b}
   have cx := (ja_value_closed_l K oa hX).1
   have fixed := dj_fixed_below_l Z oκ tx cx hκ hU hn tails hr hG h hF
   obtain_dep ⟨B, hB, hb⟩ := hF.onto b hb
-  obtain_dep ⟨f, hf⟩ := (h.map.range B).mp hB
+  obtainₛ f from (h.map.range B).mp hB
   obtain_dep ⟨A, hA, spec⟩ := dj_collapsed_trace_l Z oa hX hκ hκ hU hr hG h hF hf hb
   have e : A = b := by
     apply Z.1.eq_of_same_members
@@ -133,11 +131,11 @@ theoremₛ dj_no_new_subsets_l (Z) {U a X κ R c G p C T Y F b}
     constructor
     · intro hy
       obtain_dep ⟨hyk, J, z, hj, hz, hzb⟩ := (spec y).mp hy
-      exact (fixed y hyk J z hj hz).symm ▸ hzb
+      balance [fixed]
     · intro hy
       have hyk := sub y hy
       obtain_dep ⟨J, hJ, hj⟩ := dj_const_class_exists_l Z cx hκ hG h.map (tx κ hκ y hyk)
-      chaseₛ [hF]
+      balance via [hF]
   exact e ▸ hA
 
 /-- 旧 κ 子集由截断函数代表。取 b=κ 时，代表元逐点是恒等函数。 -/
@@ -153,8 +151,8 @@ theoremₛ dj_clip_collapse_l (Z) {U a X κ R c G p C T Y F b}
   have cx := (ja_value_closed_l K oa hX).1
   have fixed := dj_fixed_below_l Z oκ tx cx hκ hU hn tails hr hG h hF
   obtain_dep ⟨f, hf, fn, clip⟩ := ja_clip_l Z oa hX hκ hb
-  obtain_dep ⟨B, hB, hp⟩ := h.map.projection.2.2 f ((hG f).mpr ⟨hf, fn⟩)
-  obtain_dep ⟨z, hz, hzF⟩ := hF.function.2.1 B hB
+  chaseₛ [h.map.projection] at f as ⟨B, hB, hp⟩
+  chaseₛ [hF.function] at B as ⟨z, hz, hzF⟩
   have eq : z = b := by
     apply Z.1.eq_of_same_members
     intro y
@@ -162,28 +160,28 @@ theoremₛ dj_clip_collapse_l (Z) {U a X κ R c G p C T Y F b}
     · intro hy
       have hyY := hF.transitive z hz y hy
       obtain_dep ⟨J, hJ, hyF⟩ := hF.onto y hyY
-      obtain_dep ⟨g, hg⟩ := (h.map.range J).mp hJ
+      obtainₛ g from (h.map.range J).mp hJ
       have edge := (hF.member J hJ B hB y hyY z hz hyF hzF).mpr hy
       obtain_dep ⟨A, hA, spec⟩ := (h.relation g f J B hg hp).mp edge
-      have gn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
+      have gn := h.map.functions g (by chaseₛ [h.map.projection])
       have memClip i t (hi : M.mem i A) (hit : Rd_entry_d i t g) : M.mem t b ∧ M.mem t i := by
         chaseₛ
       obtain_dep ⟨t, V, ht, hV, val, hj⟩ := dj_regressive_class_l Z tx cx hκ hU.base hn hG h.map hA hg
         (fun i t hi hit => (memClip i t hi hit).2)
       obtain_dep ⟨W, hW, wA, wV⟩ := hU.base.meet A V hA hV
-      obtain_dep ⟨i, hi⟩ := hU.proper W hW
-      exact fixed t ht J y hj hyF ▸ (memClip i t (wA i hi) (val i (wV i hi))).1
+      obtainₛ i from hU.proper W hW
+      balance [fixed]
     · intro hy
       have hyκ := sub y hy
       have hyX := tx κ hκ y hyκ
       obtain_dep ⟨J, hJ, hj⟩ := dj_const_class_exists_l Z cx hκ hG h.map hyX
-      obtain_dep ⟨w, hw, hwF⟩ := hF.function.2.1 J hJ
+      chaseₛ [hF.function] at J as ⟨w, hw, hwF⟩
       obtain_dep ⟨A, hA, ht⟩ := tails y hyκ
       have edge := (dj_const_member_l Z hr hU.base h hyX hj hp).mpr ⟨A, hA, fun i hi => by
-        obtain_dep ⟨v, _, hiv⟩ := fn.2.1 i (hU.base.bounds A hA i hi)
-        exact ⟨v, hiv, (((clip i v).mp hiv).2 y).mpr ⟨hy, ht i hi⟩⟩⟩
-      exact (fixed y hyκ J w hj hwF).symm ▸ (hF.member J hJ B hB w hw z hz hwF hzF).mp edge
-  exact ⟨f, B, clip, hp, eq ▸ hzF⟩
+        chaseₛ [fn, (hU.base.bounds A hA i hi)] at i as ⟨v, _, hiv⟩
+        balance via []⟩
+      balance [fixed, hF.member]
+  balance via []
 
 /-- 单步坍塌在 κ 上与原 Jensen 层拥有完全相同的子集。 -/
 theoremₛ dj_preserve_subsets_l (Z) {U a X κ R c G p C T Y F b}
@@ -191,8 +189,8 @@ theoremₛ dj_preserve_subsets_l (Z) {U a X κ R c G p C T Y F b}
     (hU : Sf_ultra_d X κ U) (hn tails hr hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF sub) : M.mem b X ↔ M.mem b Y := by
   refine ⟨fun hb => ?_, fun hb => dj_no_new_subsets_l Z oa hX oκ hκ hU hn tails hr hG h hF hb sub⟩
-  obtain_dep ⟨_, B, _, _, hB⟩ := dj_clip_collapse_l Z oa hX oκ hκ hU hn tails hr hG h hF hb sub
-  exact (hF.function.bound_l hB).2
+  obtain_dep ⟨_, B, _, _, hB⟩ := fillₛ dj_clip_collapse_l via []
+  chaseₛ [hF]
 
 /-- 恒等类坍塌为 κ，并严格落在常值 κ 的坍塌像之内。 -/
 theoremₛ dj_seed_l (Z) {U a X κ R c G p C T Y F}
@@ -212,7 +210,7 @@ theoremₛ dj_seed_l (Z) {U a X κ R c G p C T Y F}
       fun e t => ⟨fun ht => ⟨oκ.transitive i hi t (e ▸ ht), e ▸ ht⟩,
         fun ht => e.symm ▸ ht.2⟩⟩
   obtain_dep ⟨J, hJ, g, hg, val⟩ := dj_const_class_exists_l Z cx hκ hG h.map hκ
-  obtain_dep ⟨z, hz, hJz⟩ := hF.function.2.1 J hJ
+  chaseₛ [hF.function] at J as ⟨z, hz, hJz⟩
   have edge := (h.relation f g B J hf hg).mpr ⟨κ, hU.base.top, fun i hi => ⟨i, tx κ hκ i hi,
     κ, hκ, (idVal i i).mpr ⟨hi, rfl⟩, val i hi, (hr i κ).mpr ⟨tx κ hκ i hi, hκ, hi⟩⟩⟩
   exact ⟨f, B, J, z, idVal, hf, hB, ⟨g, hg, val⟩, hJz,

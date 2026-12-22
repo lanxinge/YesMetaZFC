@@ -48,8 +48,7 @@ theoremₛ sc_uniform_of_schema_l (wf : WellFounded M.mem) {ω c X R D} (hw : M.
 
 /-- 先编译有界公式，再用小定义域上的统一化得到共同值域。
     值域只在选取函数以后出现，无需预先给各见证一个源内的界。 -/
-theoremₛ Sc_uniform_d.delta_l {ω c X R D A} (hw : M.IsOmega ω) (src : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (dx : M.mem D X) (sel : Sc_uniform_d I ω X R D)
+theoremₛ Sc_uniform_d.delta_l {ω c X R D A} (hw src tr) (dx : M.mem D X) (sel : Sc_uniform_d I ω X R D)
     (ax : M.mem A X) (sub : M.MemberSubset A D) {m} (φ : Delta0BinarySchema m)
     (ρ : Env M m) (par : ∀ i, M.mem (ρ.bound i) X)
     (total : ∀ x, M.mem x A → ∃ y, M.mem y X ∧ φ.toBinarySchema.denote ρ x y) :
@@ -66,7 +65,7 @@ theoremₛ Sc_uniform_d.delta_l {ω c X R D A} (hw : M.IsOmega ω) (src : Smem_d
     apply (BinarySchema.denote_iff φ.toBinarySchema η ⟨x,xx⟩ ⟨y,yx⟩).trans
     apply (smem_delta_image_l I src tr φ.delta0 ((η.push ⟨x,xx⟩).push ⟨y,yx⟩)).trans
     apply Iff.trans _ (BinarySchema.denote_iff φ.toBinarySchema ρ x y).symm
-    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
+    exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
   obtain_dep ⟨f,B,fx,bx,fn,law⟩ := (sc_uniform_mem_l I Z.1 tr src dx).mp sel
     E F n r i j g A space prog hr hi hj ne hg ax sub fun x xa =>
       (total x xa).imp fun y h => ⟨h.1,(test x y (tr A ax x xa) h.1).mpr h.2⟩

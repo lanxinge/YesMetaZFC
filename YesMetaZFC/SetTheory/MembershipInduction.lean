@@ -36,9 +36,8 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     readₛ hull_step_sat_l M I hZF.1 ((ρ.push F).push v) (.bound 2) (.bound 1) (.bound 0)
   have ho : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro F ⟨a, ha⟩
-    obtainₛ R, hR := ⟪ranₛ(F)⟫ via ha.2
-    letₛ T := ⟪⋃(⋃R as S)⟫
-    obtainₛ v, hv := ⟪T ∪ {x}⟫
+    letₛ R := ⟪ranₛ(F)⟫ via ha.2
+    letₛ v := ⟪(⋃(⋃R as S) as T) ∪ {x}⟫
     have h : Hull_step_d M I x F v := by
       intro z
       rw [hv z]
@@ -46,7 +45,7 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
       · rintro (hz | hz)
         · obtain_dep ⟨y, hy, hz⟩ := (hT z).mp hz
           obtain_dep ⟨t, ht, hy⟩ := (hS y).mp hy
-          obtain ⟨i, hi⟩ := (hR t).mp ht
+          obtainₛ i from (hR t).mp ht
           exact Or.inr ⟨i, t, y, hi, hy, hz⟩
         · exact Or.inl hz
       · rintro (hz | ⟨i, t, y, hi, hy, hz⟩)
@@ -54,8 +53,8 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
         · exact Or.inl ((hT z).mpr ⟨y, (hS y).mpr ⟨t, (hR t).mpr ⟨i, hi⟩, hy⟩, hz⟩)
     exact ⟨v, (hφ F v).mpr h, fun w hw =>
       hZF.1.eq_of_same_members w v (fun z => ((hφ F w).mp hw z).trans (h z).symm)⟩
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtain ⟨F, hF⟩ := ZF.recursiveSequence_exists hZF I ρ φ ho (hω.isOrdinal (ZF.modelsKP hZF))
+  letₛ ω := ⟪ωₛ[M]⟫
+  obtainₛ F from ZF.recursiveSequence_exists hZF I ρ φ ho (hω.isOrdinal (ZF.modelsKP hZF))
   obtainₛ R, hR := ⟪ranₛ(F)⟫ via hF.1.2
   obtainₛ S, hS := ⟪⋃R⟫
   have hs z : M.mem z S ↔ ∃ i t, M.PairMember I i t F ∧ M.mem z t := by
@@ -67,14 +66,14 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
       exact (hS z).mpr ⟨t, (hR t).mpr ⟨i, hi⟩, hz⟩
   refine ⟨S, ?_, ?_⟩
   · obtain_dep ⟨i, _, hi⟩ := hω.1.1
-    obtain ⟨t, ht⟩ := (hF.1.2.2 i).mp hi
+    obtainₛ t from (hF.1.2.2 i).mp hi
     obtain_dep ⟨P, _, hp⟩ := hF.2 i hi t ht
     exact (hs x).mpr ⟨i, t, ht, ((hφ P t).mp hp x).mpr (Or.inl rfl)⟩
   · intro z hz y hy
     obtain_dep ⟨i, t, hi, hz⟩ := (hs z).mp hz
     have hiω := (hF.1.2.2 i).mpr ⟨t, hi⟩
     obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hiω
-    obtain ⟨v, hv⟩ := (hF.1.2.2 j).mp hjω
+    obtainₛ v from (hF.1.2.2 j).mp hjω
     obtain_dep ⟨P, hp, hstep⟩ := hF.2 j hjω v hv
     exact (hs y).mpr ⟨j, v, hv, ((hφ P v).mp hstep y).mpr
       (Or.inr ⟨i, t, z, (hp.2 i t).mpr ⟨hj.predecessor_mem, hi⟩, hz, hy⟩)⟩
@@ -85,7 +84,7 @@ theoremₛ ZF.mem_ind_l (hZF) ..
   intro n φ ρ h x
   classical
   obtain_dep ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF I x
-  obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ.neg ρ S
+  obtainₛ T from ZF.separation_exists_d hZF φ.neg ρ S
   have ht y : M.mem y T ↔ M.mem y S ∧ ¬ φ.denote ρ y := by
     simpa only [UnarySchema.neg, Formula.satisfies_neg_iff, schema_eval] using hT y
   apply Classical.byContradiction

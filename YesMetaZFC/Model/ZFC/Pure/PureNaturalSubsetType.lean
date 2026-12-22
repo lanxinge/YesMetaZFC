@@ -16,10 +16,10 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def Bounded (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) : Prop :=
+noncomputable defₛ Bounded (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) : Prop :=
   ∃ bound, membership ℳ bound (omega hℳ) ∧ ∀ input, membership ℳ input subset → membership ℳ input bound
 
-theoremₛ bounded_correct (hℳ : Theory.Models ℳ theory) {subset}
+theoremₛ bounded_correct (hℳ) {subset}
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) :
     (E hℳ).relation .isBoundedSubset (.cons subset (.cons (epsilon hℳ (omega hℳ)) (.cons (omega hℳ) .nil))) ↔ Bounded hℳ subset := by
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isBoundedSubset]
@@ -35,11 +35,11 @@ theoremₛ bounded_correct (hℳ : Theory.Models ℳ theory) {subset}
   · rintro ⟨bound,hBound,hUpper⟩
     exact ⟨hSubset,bound,hBound,fun input hInput => ⟨hSubset input hInput,hBound,hUpper input hInput⟩⟩
 
-noncomputable def guard : Formula S [] [s,s] := Nonlogical.BasicSetTheory.subset_formula (.fvar (.there .here)) Nonlogical.BasicSetTheory.omega_term
+noncomputable def guard : Formula S [] [s,s] := Nonlogical.BasicSetTheory.subset_formula vₘ[.there .here] Nonlogical.BasicSetTheory.omega_term
 
-noncomputable def specification : Formula S [] [s,s] := Nonlogical.BasicSetTheory.natural_subset_type_condition (.fvar (.there .here)) (.fvar .here)
+noncomputable def specification : Formula S [] [s,s] := Nonlogical.BasicSetTheory.natural_subset_type_condition vₘ[.there .here] vₘ[.here]
 
-noncomputable def Spec (hℳ : Theory.Models ℳ theory) (subset output : Carrier ℳ) : Prop :=
+noncomputable defₛ Spec (hℳ) (subset output : Carrier ℳ) : Prop :=
   membership ℳ output (succ hℳ (omega hℳ)) ∧
     (Bounded hℳ subset → membership ℳ output (omega hℳ) ∧ ∃ function, Iso hℳ (epsilon hℳ subset) subset output function) ∧
       (¬ Bounded hℳ subset → output = omega hℳ)
@@ -69,7 +69,7 @@ theoremₛ specification_correct (hℳ) ..
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
-theoremₛ body_correct (hℳ) (subset output : Carrier ℳ) :
+theoremₛ body_correct (hℳ subset output) :
     body.satisfies (templateEnv (.cons output (.cons subset .nil))) ↔
       (∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) ∧ Spec hℳ subset output := by
   apply (openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) (.conj guard specification) (.cons output (.cons subset .nil))).trans
@@ -90,7 +90,7 @@ theoremₛ exists_body (hℳ) ..
   classical
   by_cases hBounded : Bounded hℳ subset
   · obtain_dep ⟨bound,hBound,hUpper⟩ := hBounded
-    have hOrder := PureBoundedNaturalOrder.natural_order hℳ hBound hUpper
+    haveₛ hOrder := PureBoundedNaturalOrder.natural_order via []
     obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
     exact ⟨output,(body_correct hℳ subset output).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) output).mpr (Or.inl hOutput),
       fun _ => ⟨hOutput,hIso⟩,fun hNo => False.elim (hNo ⟨bound,hBound,hUpper⟩)⟩⟩

@@ -52,7 +52,7 @@ theoremₛ co_lcoll_factor_over_l {ω κ δ γ B R C S} (hw : M.IsOmega ω)
         ⟨fun h => congrArg inv h,fun h => (right (k z)).symm.trans ((congrArg φ h).trans (right (φ y)))⟩)
   obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw early).1, av]
   have kept X : Oc_stationary_d (a κ) X ↔ Oc_stationary_d (d κ) (j X) := by
-    have r := (closed_stationary_l OT CE gt wE kE close tg k ki kf kv X).symm.trans
+    have r := (fillₛ closed_stationary_l via [X]).symm.trans
       (prep_iso_stationary_l inv ent inv_onto (κ := k (a κ)) (S := k X)).symm
     exact jc κ ▸ r
   refine_pack ⟨U,gu,b,p,a,d,j,bu,pg,agree,av,dv,ai,af,di,df,inv_inj.comp ki,jf,jc,kept,?_⟩

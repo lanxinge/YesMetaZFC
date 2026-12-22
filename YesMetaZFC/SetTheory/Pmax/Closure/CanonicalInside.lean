@@ -63,7 +63,7 @@ theoremₛ cl_canonical_exists_l (K) (sep : Sep_schema_d M) {κ β p}
   · obtain_dep ⟨A,R,F,h⟩ := ((read i x).mp ix).2
     balance [cl_slice_unique_l] via [((read i y).mp iy).2]
 
-private noncomputable def Cl_first_d (i β p h n : M.Domain) : Prop :=
+private noncomputable defₛ Cl_first_d (i β p h n : M.Domain) : Prop :=
   ∃ t θ A R F a, Rd_entry_d i t h ∧ Cl_slice0_d i β p A R θ F ∧ Rd_entry_d a t F ∧
     M.mem n i ∧ Rd_entry_d n a p ∧ ∀ j, M.mem j n → ¬ Rd_entry_d j a p
 
@@ -83,7 +83,7 @@ private noncomputable def cl_first_s : S1_binary 3 where
     code := closedₛ cl_first_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
     delta0 := deltaₛ cl_first_box0_delta_l ..}
 
-private theoremₛ cl_first_sat_l (K) (β p h i n : M.Domain) :
+private theoremₛ cl_first_sat_l (K β p h i n) :
     cl_first_s.schema.denote (⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3) i n ↔ Cl_first_d i β p h n := by
   rw [S1_binary.sat_l]
   have read W : cl_first_s.matrix.toUnarySchema.denote (((⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3).push i).push n) W ↔ Cl_first_box0_d i β p h n W := by
@@ -130,7 +130,7 @@ theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
     have eq := hf.2 i t u it iu
     subst u
     have aB := s'.carrier_l.mpr (s.carrier_l.mp (s.2.2.2.function.bound_l a_t).1)
-    obtain_dep ⟨v,_,av⟩ := s'.2.2.2.function.2.1 a aB
+    chaseₛ [s'.2.2.2.function] at a as ⟨v,_,av⟩
     have e := cl_slice_rank_l K sep ob (fun _ x => x) s s' a_t av
     have ab := (s'.2.2.2.bijection_l K).1.2 a b t (e.symm ▸ av) bu
     subst b
@@ -141,7 +141,7 @@ theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
   refine ⟨r,rf,fun i n ir => edge ((read i n).mp ((rows i n).mp ir).2),?_⟩
   intro i n t a ir it na
   obtain_dep ⟨u,θ,A,R,F,b,iu,s,bu,_,nb,_⟩ := (read i n).mp ((rows i n).mp ir).2
-  exact_pack ⟨A,R,θ,F,s,(pf.2 n b a nb na) ▸ (hf.2 i u t iu it) ▸ bu⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_CanonicalFunction
@@ -204,8 +204,8 @@ theoremₛ cl_canonical_inside_l .. (src tr K)
     obtain_dep ⟨a,b,ab⟩ := fn.1 q qf
     have tag := image_kpair_l e full ab
     have de := direct a.val b.val ⟨q.val,tag,tf⟩
-    exact ⟨a.val,de.1,b.val,b.property,tag⟩
-  · chaseₛ
+    balance [de.1]
+  · balance via []
 
 /-- 在容纳 h 与正集 C 的工作行内构造正规性所需的回归图。 -/
 theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}

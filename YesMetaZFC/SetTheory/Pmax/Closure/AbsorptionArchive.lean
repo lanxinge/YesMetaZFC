@@ -44,14 +44,14 @@ theoremₛ cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p'}
     Cl_saved_archive_d X ω z δ a J p ↔ Cl_saved_archive_d Y ω z' δ' a' J' p' := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
-  have ww := map.omega_l I Z hw tX tY src dst wX
+  haveₛ ww := map.omega_l via []
   let v : Fin 6 → M.Domain := fun i => [ω,z,δ,a,J,p].get i
   let w : Fin 6 → M.Domain := fun i => [ω,z',δ',a',J',p'].get i
   have pairs : ∀ i, Rd_entry_d (v i) (w i) f := by rowₛ
-  let ρ : Env L 6 := ⟨fun i => ⟨v i,map.1.1.input_mem_of_pairMember (pairs i)⟩,fun _ => ⟨ω,wX⟩⟩
-  let η : Env N 6 := ⟨fun i => ⟨w i,map.1.1.output_mem_of_pairMember (pairs i)⟩,
-    fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
-  let φ : Formula 1 6 := cl_saved_native_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+  let ρ : Env L 6 := ⟨fun i => ⟨v i,by chaseₛ⟩,fun _ => ⟨ω,wX⟩⟩
+  let η : Env N 6 := ⟨fun i => ⟨w i,by chaseₛ⟩,
+    fun _ => ⟨ω,by chaseₛ⟩⟩
+  let φ := set! (ω z δ a J p) ⟪⌜cl_saved_native_m⌝ₚ(ω, z, δ, a, J, p)⟫
   have closed : φ.FreeClosed := by balance [cl_saved_native_m_freeClosed, Eq.refl]
   let kn := map.native_models_l Z hw src.1 dst.1 kp
   have left : Formula.satisfies ρ φ ↔ Cl_saved_archive_d X ω z δ a J p :=
@@ -67,14 +67,14 @@ theoremₛ cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A'}
     ∀ p, M.mem p A' → Kh_counted_in_d Y ω p ∧ Cl_saved_archive_d Y ω z' δ' a' J' p := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
-  have ww := map.omega_l I Z hw tX tY src dst wX
+  haveₛ ww := map.omega_l via []
   let v : Fin 6 → M.Domain := fun i => [ω,z,δ,a,J,A].get i
   let w : Fin 6 → M.Domain := fun i => [ω,z',δ',a',J',A'].get i
   have pairs : ∀ i, Rd_entry_d (v i) (w i) f := by rowₛ
-  let ρ : Env L 6 := ⟨fun i => ⟨v i,map.1.1.input_mem_of_pairMember (pairs i)⟩,fun _ => ⟨ω,wX⟩⟩
-  let η : Env N 6 := ⟨fun i => ⟨w i,map.1.1.output_mem_of_pairMember (pairs i)⟩,
-    fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
-  let ψ : Formula 1 7 := cl_saved_native_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+  let ρ : Env L 6 := ⟨fun i => ⟨v i,by chaseₛ⟩,fun _ => ⟨ω,wX⟩⟩
+  let η : Env N 6 := ⟨fun i => ⟨w i,by chaseₛ⟩,
+    fun _ => ⟨ω,by chaseₛ⟩⟩
+  let ψ := set! (p ω z δ a J _) ⟪⌜cl_saved_native_m⌝ₚ(ω, z, δ, a, J, p)⟫
   let φ : Formula 1 6 := .forallE (.imp (.mem .newest (.bound 6))
     (.conj (kh_counted_m (.bound 1) .newest) ψ))
   have closed : φ.FreeClosed := ⟨⟨rfl,rfl⟩,kh_counted_closed_l _ _ rfl rfl,
@@ -110,7 +110,7 @@ private theoremₛ cl_saved_strength_from_l {ω Ω z p s D J}
     Co_pmax_lt_d Z P Q := by
   obtain_dep ⟨v,own,record,ideal⟩ := saved
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := cl_limit_record_read_l Z hw P root record
+  obtain_dep ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := fillₛ cl_limit_record_read_l via []
   have low : Co_ns_trace0_d (v 15) (v 12) J := ideal ▸
     (show Co_ns_trace0_d (v 15) (v 12) (v 18) from record.1.2.2.2.2.2.2.2.2)
   obtain_dep ⟨A,aD,h,hD,small⟩ := count

@@ -22,7 +22,7 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     ∃ H, M.mem H U ∧ ∀ i n R, Rd_entry_d i n A → Rd_entry_d i R F →
       Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
+  obtain_dep ⟨V, Q, _, hQ, tables⟩ := fillₛ mh_iteration_l via []
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2
   have fSingle := (fn0_function_l (ZF.modelsKP hZF) colors).1.2
   have qSingle := (fn0_function_l (ZF.modelsKP hZF) hQ).1.2
@@ -30,10 +30,10 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     ∃ n C R, Rd_entry_d(i, n, A) ∧ Rd_entry_d(n, C, Q) ∧ Rd_entry_d(i, R, F) ∧ Rd_entry_d(R, H, C)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨n, hn, hin⟩ := arity.2.1 i hi
-    obtain_dep ⟨C, _, hnC⟩ := hQ.2.1 n hn
-    obtain_dep ⟨R, hR, hiR⟩ := colors.2.1 i hi
-    obtain_dep ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
+    chaseₛ [arity] at i as ⟨n, hn, hin⟩
+    chaseₛ [hQ] at n as ⟨C, _, hnC⟩
+    chaseₛ [colors] at i as ⟨R, hR, hiR⟩
+    chaseₛ [(tables n C hnC).1] at R as ⟨H, _, hRH⟩
     refine ⟨H, ((tables n C hnC).1.bound_l hRH).2, ⟨n, C, R, hin, hnC, hiR, hRH⟩, ?_⟩
     intro K hk
     obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := hk
@@ -52,10 +52,10 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     have eq := fSingle i T R hiT hiR
     subst T
     exact (tables n C hmC).2 R H hTH
-  obtain_dep ⟨H, hHU, intersection⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hμ index
-    (fn0_of_function_l (ZF.modelsKP hZF) hL)
+  obtain_dep ⟨H, hHU, intersection⟩ := fillₛ nm_indexed_intersection_l via
+    [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hL]
   refine ⟨H, hHU, fun i n R hin hiR => ?_⟩
-  obtain_dep ⟨K, _, hiK⟩ := hL.2.2 i (arity.bound_l hin).1
+  chaseₛ [hL] at i as ⟨K, _, hiK⟩
   exact (selected i n R K hin hiR hiK).mono_l I
     (fun x hx => ((intersection x).mp hx).2 i K hiK)
 

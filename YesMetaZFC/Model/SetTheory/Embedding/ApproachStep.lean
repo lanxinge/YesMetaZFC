@@ -41,12 +41,12 @@ theoremₛ lr_approach_step_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I R 
   have mw : M.MemberSubset μ W := fun x h => ZF.h_ordinal_l I Z lw hh (mc x h)
   have inside {Y} (sub : M.MemberSubset Y W) (bound : Fc_below_d I ω μ Y) : M.mem Y W := by
     obtain_dep ⟨a,am,_,size⟩ := bound
-    exact ZFC.h_small_closed_l I C hw high wc hh sub (mc _ am) size
-  obtain_dep ⟨L,P,ran,_,pw,sp,seen⟩ := ZFC.fc_small_prefix_l I C hw wm reg im seq rows
+    exact fillₛ ZFC.h_small_closed_l via [mc _ am]
+  obtain_dep ⟨L,P,ran,_,pw,sp,seen⟩ := fillₛ ZFC.fc_small_prefix_l via []
   have old j B (jb : Rd_entry_d j B R) := inside (rows jb).1 (rows jb).2
   have fr : M.IsSetFunctionFromTo I R i W := ⟨seq.2.1,seq.2.2,
     fun j h => ((seq.2.2 j).mp h).imp fun B jb => ⟨old j B jb,jb⟩⟩
-  have rw' := ZFC.h_function_l C hw high wc hh (mw i im) fr
+  haveₛ rw' := ZFC.h_function_l via [mw i im]
   have sw := ZF.range_size_l I Z (om.mem im)
     (ZF.exists_inclusionInjection Z I (source := i) (fun _ h => h)) fr ran
   have sl := fc_below_l I Z om wm im sw

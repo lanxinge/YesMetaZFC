@@ -31,7 +31,7 @@ theoremₛ co_table_append_l {α H U} (hf : M.IsSetFunction I H) :
   refine ⟨V,⟨fun q qV => ?_,fun i u v iu iv => ?_⟩,read⟩
   · rcases (add q).mp qV with qa | rfl
     · balance [cut.1]
-    · exact ⟨α,U,pair⟩
+    · balance via []
   · rcases (read i u).mp iu with ⟨iα,iu⟩ | ⟨eq,hU⟩
     · rcases (read i v).mp iv with ⟨_,iv⟩ | ⟨eq,_⟩
       · balance [hf.2 i]
@@ -58,7 +58,7 @@ theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X 
       (∀ i u, Rd_entry_d i u H' ↔ (M.mem i α ∧ Rd_entry_d i u H) ∨ (i = α ∧ u = U)) ∧
       Rd_entry_d α d Q' ∧ It_map_d G' ξ α j := by
   obtain_dep ⟨dst,map⟩ := succ.arrow_l Z
-  obtain_dep ⟨β,T',Q',G',e,hβ,new,order,models,maps,edge⟩ := it_diagram_extend_l Z hw diag hα xc src dst map
+  obtain_dep ⟨β,T',Q',G',e,hβ,new,order,models,maps,edge⟩ := fillₛ it_diagram_extend_l via []
   obtain_dep ⟨H',hfun,filters⟩ := co_table_append_l Z steps.1
   have no := KP.mem_irrefl_d kp α
   have split i (hi : M.mem i β) : M.mem i α ∨ i = α :=
@@ -68,7 +68,7 @@ theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X 
   have mapOld i k f (kα : M.mem k α) : It_map_d G' i k f ↔ It_map_d G i k f :=
     (maps i k f).trans ⟨fun h => h.elim id (fun h => (no (h.1 ▸ kα)).elim),Or.inl⟩
   obtain_dep ⟨c₀,D₀,R₀,zc₀,root⟩ := diag.model_l Z (diag.order.bound z ξ (diag.map_bound_l Z zp)).1
-  have rootMap := diag.elementary z ξ p c₀ D₀ R₀ c X R zp zc₀ xc root src
+  haveₛ rootMap := diag.elementary via []
   have newSteps : Il_input_successors_d Z ω β Q' G' z κ₀ J₀ H' := by
     refine ⟨hfun,fun i k hi sk => ?_⟩
     rcases split i hi with iα | eq
@@ -91,7 +91,7 @@ theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X 
     intro i a B S hi lim ia sa y yB
     rcases split i hi with iα | eq
     · obtain_dep ⟨k,ki,f,x,kf,xy⟩ := limits i a B S iα lim (mOld i a iα ia) sa y yB
-      exact_pack ⟨k,ki,f,x,(mapOld k i f iα).mpr kf,xy⟩
+      balance via []
     · subst i
       obtain_dep ⟨k,kα,ξk⟩ := lim.2.2 ξ hα.predecessor_mem
       rcases (hα k).mp kα with kξ | eq
@@ -101,7 +101,7 @@ theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X 
     (models α d).mpr (.inr ⟨rfl,rfl⟩),edge⟩
   intro i k kβ ik
   rcases split k kβ with kα | eq
-  · exact (order i k).mpr (.inl (linear i k kα ik))
+  · balance [order]
   · subst k
     rcases (hα i).mp ik with iξ | eq
     · exact (order i α).mpr (.inr ⟨rfl,.inr (linear i ξ hα.predecessor_mem iξ)⟩)
@@ -173,18 +173,18 @@ theoremₛ co_history_seed_successor_l
       Rd_entry_d κ κ' j ∧ M.mem κ κ' ∧ (∀ x, M.mem x κ → Rd_entry_d x x j) ∧
       ∀ B y, M.mem B P → Rd_entry_d B y j → (M.mem κ y ↔ M.mem B U) := by
   obtain_dep ⟨q,U,t,o,F,π,B,S,j,d,aU,bcount,raw,archive,succ,coord⟩ :=
-    co_seed_raw_successor_l Z hw dc tr src kD count κD pD jD lim bound th unif power ideal normal ap aj
+    (fillₛ co_seed_raw_successor_l via [])
   obtain_dep ⟨γ,T₀,Q₀,G₀,H₀,hγ,orig,lin,st,lm,qr,_,_,ao,_⟩ :=
-    co_history_add_successor_l Z hw hα diag linear steps limits zp kκ jJ xc src.1 succ
+    (fillₛ co_history_add_successor_l via [src.1])
   have bounded i (iγ : M.mem i γ) : i = Ω ∨ M.mem i Ω := .inr
     (((hγ i).mp iγ).elim (oΩ.transitive α αΩ i) (fun eq => (Z.1.eq_of_same_members i α eq).symm ▸ αΩ))
   have wf := iterable γ T₀ Q₀ G₀ H₀ bounded orig lin ((qr z c₀).mpr (.inl zc)) st lm α o B S ao
     (succ.arrow_l Z).1
   obtain_dep ⟨Y,a,S₁,j₁,κ',trY,sy,cy,mj,step,kj,klt,fix,read⟩ :=
-    co_seed_collapse_l Z hw tr src κD lim.1 bcount raw archive coord (co_internal_wf_l Z (succ.arrow_l Z).1 wf)
+    (fillₛ co_seed_collapse_l via [lim.1, co_internal_wf_l Z (succ.arrow_l Z).1 wf])
   obtain_dep ⟨β,T',Q',G',H',hβ,out,ln,st',lm',qr',gr',hr',aq,jg⟩ :=
-    co_history_add_successor_l Z hw hα diag linear steps limits zp kκ jJ xc src.1 step
-  exact_pack ⟨β,T',Q',G',H',U,Y,a,S₁,j₁,κ',hβ,out,ln,st',lm',qr',gr',hr',aq,jg,aU,trY,sy,cy,kj,klt,fix,read⟩
+    (fillₛ co_history_add_successor_l via [src.1, step])
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_HistoryIterability

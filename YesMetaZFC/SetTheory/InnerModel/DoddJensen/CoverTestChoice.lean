@@ -29,7 +29,7 @@ theoremₛ terms_l (f : Fin n → M.Domain) (good : ∀ j, M.mem (f j) h.Ξ) :
 
 include ve pool
 
-theoremₛ trace_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : Formula 1 n}
+theoremₛ trace_l (f) (fd : ∀ j, M.mem (f j) D) {φ}
     (hd : φ.IsDelta0) (cl : φ.FreeClosed) :
     ∃ W, M.mem W L ∧ ∀ i, M.mem i W ↔ M.mem i v ∧ Dj_point_d f φ i := by
   obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((pool _).mp (fd j)).2
@@ -40,12 +40,12 @@ theoremₛ trace_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : Fo
   have fn := fun j => ((pool _).mp (fd j)).1
   refine ⟨W,h.degree.low_l h.next.predecessor_mem h.grade ve ⟨q,qx,cut⟩,
     fun i => (cut i).trans (and_congr_right fun iv => ?_)⟩
-  obtain_dep ⟨e,he⟩ := dj_point_coords_l fn iv
+  obtainₛ e from dj_point_coords_l fn iv
   exact (truth i ((h.base_l Z).trans v (h.low_l Z ve) i iv) ⟨e,fun _ => i⟩ (run i e he)).trans
     (dj_point_env_l fn iv e he φ).symm
 
 /-- 统一见证不受任何层内集合界的限制。 -/
-theoremₛ choose_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : Formula 1 (n+1)}
+theoremₛ choose_l (f fd) {φ}
     (hd : φ.IsDelta0) (cl : φ.FreeClosed) :
     ∃ W g, M.mem W L ∧ M.mem g D ∧
       (∀ i, M.mem i W ↔ M.mem i v ∧ Dj_witness_d X f φ i) ∧
@@ -62,13 +62,13 @@ theoremₛ choose_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : F
   refine ⟨W,g,h.degree.low_l h.next.predecessor_mem h.grade ve ⟨q,qx,cut⟩,gd,?_,?_⟩
   · intro i
     refine (cut i).trans (and_congr_right fun iv => ⟨fun hit => ?_,?_⟩)
-    · obtain_dep ⟨e,he⟩ := dj_point_coords_l fn iv
+    · obtainₛ e from dj_point_coords_l fn iv
       exact ⟨e,he,(row i iv e he).1.mp hit⟩
     · rintro ⟨e,he,yes⟩
-      exact (row i iv e he).1.mpr yes
+      balance [row]
   · intro i iw
     obtain ⟨iv,hit⟩ := (cut i).mp iw
-    obtain_dep ⟨e,he⟩ := dj_point_coords_l fn iv
+    obtainₛ e from dj_point_coords_l fn iv
     obtain ⟨success,select⟩ := row i iv e he
     obtain_dep ⟨y,zy,good⟩ := select (success.mp hit)
     let ρ := (⟨e,fun _ => i⟩ : Env M n).push y

@@ -24,7 +24,7 @@ section
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 
-private theoremₛ Dj_mouse_sync_m.later_l {F : List M.Domain} {e P R H}
+private theoremₛ Dj_mouse_sync_m.later_l {F} {e P R H}
     (hw : M.IsOmega ω) (q : Dj_mouse_sync_m k ω η τ S T s n ν B p [dj_later_f] F)
     (ed : Rd_entry_d e d q.σ) (px : Rd_entry_d P X q.σ) (ru : Rd_entry_d R U q.σ)
     (hy : Rd_entry_d H Y q.σ) (run : Dj_later_d k s n d X U Y) : Dj_later_d k q.t q.l e P R H := by
@@ -39,8 +39,7 @@ private theoremₛ Dj_mouse_sync_m.later_l {F : List M.Domain} {e P R H}
   let y : N.Domain := ⟨H,m.src_l hy⟩
   let ρ : Env N 6 := ⟨fun i => [t,a,b,x,u,y].get i,fun _ => t⟩
   let ξ : Env M 6 := ⟨fun i => [s,n,d,X,U,Y].get i,fun _ => s⟩
-  have par : ∀ i, Rd_entry_d (ρ.bound i).val (ξ.bound i) q.σ :=
-    Fin.cases q.seed (Fin.cases q.step (Fin.cases ed (Fin.cases px (Fin.cases ru (Fin.cases hy fun i => i.elim0)))))
+  have par : ∀ i, Rd_entry_d (ρ.bound i).val (ξ.bound i) q.σ := by rowₛ [q.seed, q.step, ed, px, ru, hy]
   have eq := m.sat_l Z hw (show dj_later_f ∈ [dj_later_f] from List.mem_singleton.mpr rfl) ρ ξ par
   have back : Dj_later_d l t a b x u y :=
     (dj_later_sat_l l l.1 ρ .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp

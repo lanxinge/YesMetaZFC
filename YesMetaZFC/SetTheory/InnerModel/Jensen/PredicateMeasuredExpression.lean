@@ -35,7 +35,7 @@ theoremₛ Ra_measured_m.var_l (nw : M.mem n ω) : Ra_calc_d W P n (fun x => x) 
   obtain_dep ⟨q,qw,pair⟩ := (t.base_l Z).closed.pair_l k t.index xw
   exact ⟨q,qw,pair,right.value_l qw pair⟩
 
-theoremₛ Ra_measured_m.constant_l (nw : M.mem n ω) (pw : M.mem p W) :
+theoremₛ Ra_measured_m.constant_l (nw) (pw : M.mem p W) :
     Ra_calc_d W P n (fun _ => p) := by
   obtain_dep ⟨L,nl,left⟩ := t.coord_l Z nw true
   refine ⟨L,nl,p,pw,fun x xw => ?_⟩
@@ -77,7 +77,7 @@ theoremₛ pair_l (j : Ra_calc_d W P n g) :
   obtain_dep ⟨_,_,px',ug⟩ := right pw xw ab (gb x xw)
   exact ⟨u,uw,px,zip uf (I.unique px' px ▸ ug) (tag x)⟩
 
-theoremₛ apply_l (nf : Rd_entry_d n F P)
+theoremₛ apply_l (nf)
     (run : ∀ x, M.mem x W → Rd_entry_d (f x) (g x) F) : Ra_calc_d W P n g := by
   obtain_dep ⟨_,ng,p,pw,read⟩ := h
   obtain_dep ⟨H,nh,comp⟩ := t.comp_l Z ng nf
@@ -85,14 +85,14 @@ theoremₛ apply_l (nf : Rd_entry_d n F P)
   obtain_dep ⟨w,ww,tag,val⟩ := read x xw
   exact ⟨w,ww,tag,comp val (run x xw)⟩
 
-theoremₛ map_l (nf : Rd_entry_d n F P) :
+theoremₛ map_l (nf) :
     ∃ v : M.Domain → M.Domain, Ra_calc_d W P n v ∧
       ∀ x, M.mem x W → Rd_entry_d (f x) (v x) F := by
   obtain_dep ⟨u,read⟩ := rj_eval_l (t.bound_l Z nf)
   have rows x xw := read (f x) (h.into_l Z t xw)
   exact ⟨fun x => u (f x),h.apply_l Z t nf (g := fun x => u (f x)) rows,rows⟩
 
-theoremₛ comp_l (j : Ra_calc_d W P n g) : Ra_calc_d W P n (fun x => g (f x)) := by
+theoremₛ comp_l (j) : Ra_calc_d W P n (fun x => g (f x)) := by
   obtain_dep ⟨F,nf,p,pw,read⟩ := j
   obtain_dep ⟨v,hv,tag⟩ := (t.constant_l Z (t.ops.bound_l nf).1 pw).pair_l Z t h
   refine hv.apply_l Z t nf ?_
@@ -108,7 +108,7 @@ theoremₛ test_l : Ra_dec_d W P n (fun x => ∃ y, M.mem y (f x)) := by
 
 end Ra_calc_d
 
-theoremₛ Ra_measured_m.split_l (nw : M.mem n ω) :
+theoremₛ Ra_measured_m.split_l (nw) :
     ∃ l r : M.Domain → M.Domain, Ra_calc_d W P n l ∧ Ra_calc_d W P n r ∧
       ∀ p x y, M.mem p W → KPair_d M p x y → l p = x ∧ r p = y := by
   obtain_dep ⟨F,nf,left⟩ := t.coord_l Z nw true

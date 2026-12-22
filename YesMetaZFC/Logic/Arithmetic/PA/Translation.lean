@@ -66,7 +66,7 @@ noncomputable def renaming_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming 
     renaming_m ρ (variable_m v) = variable_m (ρ v) := by
   induction v with
   | here => rfl
-  | there v h => exact h (fun v => ρ (.there v))
+  | there v h => balance [h]
 
 noncomputable def substitution_m {Γ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ) :
     VariableSubstitution τ (context_m Γ) (context_m Θ) (context_m Ξ) :=

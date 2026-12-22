@@ -69,7 +69,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
   obtain_dep ⟨Square,Pack,grid,pack⟩ := co_ad_nat_index_l Z k sep e ei full Q.omega nw
   have square := (oc_grid_read_l k.1 (KP.exists_pair k)).mp grid
   obtain_dep ⟨T₀,N₀,G₀,H,α,T,N,G,d,Y,S,L,j,b,h₀,order,lin,counted,len,h,tip,tr,sm,cone,legs,keep,zj,kj,pb,params,prefixes,tail⟩ :=
-    Q.name_run_endpoint_l CM wf hw zero hΩ ez cs view ip P
+    (fillₛ Q.name_run_endpoint_l via [P])
   have ambient : It_diagram_d I (e Q.w) (e Q.k) (e T₀) (e N₀) (e G₀) := by
     simpa only [e,Q.omega_eq] using h₀.diagram
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
@@ -80,7 +80,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
       have ec := h₀.diagram.model_function.2 _ _ _ tc₁ tc'
       obtain_dep ⟨ey,_⟩ := smdl_unique_l I (ec ▸ sm'.1) (image_smdl_l e ei full k K s₀)
       change Y' = Y₀.val at ey
-      obtain_dep ⟨U,f,cover⟩ := (Q.name_counted_iff_l CM Y₀).mpr (ey ▸ counted (e t) c' Y' S' tc₁ sm')
+      obtain_dep ⟨U,f,cover⟩ := (Q.name_counted_iff_l CM Y₀).mpr (ey ▸ (fillₛ counted via [tc₁]))
       exact cl_countable_space_l k square pack
         (co_injection_restrict_l k (cover.1 Y₀ cover.2.1) ((co_inj0_iff_l k).mp cover.2.2)) wsub power
   have diag := cl_diagram_pull_l K k e ei full order ambient (by
@@ -100,7 +100,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
   have eL := cl_limit_projects_identify_l Z k e ei full diag system.tags raw.projection col.function comp cone₁ law
     lf ld project
   obtain_dep ⟨d₀,S₀,sm₀,ed,eS⟩ := cl_smem_code_pull_l Z k e ei full (eY.symm ▸ sm)
-  have zj₀ : Rd_entry_d z j (e L₀) := by chaseₛ [h₀.diagram, h₀.first]
+  have zj₀ : Rd_entry_d z j (e L₀) := by balance via [h₀.diagram, h₀.first]
   obtain_dep ⟨a,f,af,ea,ef⟩ := image_entry_pull_l k K.1 e ei full zj₀
   have zf : Rd_entry_d z' f L₀ := ei (ea.trans ez.symm) ▸ af
   change d₀.val = d at ed
@@ -167,7 +167,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
       have rκ := limK.1.transitive β βκ R.k.val rβ
       have crit := (read R.k.val R.k.val).mpr ⟨rκ,v 14,eg.symm ▸ zv,rk⟩
       have tR := (bl.1.mem rβ).transitive l (view.height l q lq R) t tl
-      exact bl.1.transitive R.k.val rβ η (inc t R.k.val η R.k.val tR tη crit)
+      exact bl.1.transitive R.k.val rβ η (fillₛ inc via [])
     have trY : M.TransitiveSet Y₀.val := eY.symm ▸ tr
     have tip' : Rd_entry_d Q.k.val d₀.val N'.val := by rwa [en,ed]
     -- 任意末理想成员都有早期代表。随后在 V4 的临界点读取原后继滤子。
@@ -177,13 +177,13 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
       obtain ⟨γ₀,γk₀,rfl⟩ := (full Q.k γ).mp γk
       have γα := h'.diagram.order.ordinal.transitive Q.k.val last.predecessor_mem γ₀.val γk
       obtain_dep ⟨c,X,R,γc,trX,src⟩ := h'.rows γ₀.val γα
-      have gm := h'.diagram.elementary _ _ _ _ _ _ _ _ _ γg γc tip' src.1 endSm.1
-      have uX := gm.1.1.input_mem_of_pairMember UV
+      haveₛ gm := h'.diagram.elementary via [src.1, endSm.1]
+      chaseₛ as uX : M.mem U X
       obtain_dep ⟨B,clubSet,_,height,_,club,closed,_⟩ := Q.name_run_club_l CM hw ew run
       obtain_dep ⟨cut₀,club₀,cut₀_read⟩ := cl_name_tail_club_l k lim club ((cs.2.2 i).mpr ⟨p,ip⟩)
       obtain_dep ⟨cut,cutClub,cut_read⟩ := cl_name_tail_club_l k lim club₀ γk₀
       let V₀ : W.Domain := ⟨V,Q.transitive Y₀.val Y₀.property V vY⟩
-      obtain_dep ⟨κ,L,B,κk,jl,_,row⟩ := root.image_l Z hw trY endSm term
+      obtain_dep ⟨κ,L,B,κk,jl,_,row⟩ := fillₛ root.image_l via []
       have eκ := term.1.1.1.2 P.k.val κ Q.k.val κk kg
       have eJ := term.1.1.1.2 P.J.val L J jl jJ
       subst κ L
@@ -220,9 +220,9 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
       obtain_dep ⟨c',X',R',βc,trX',dst⟩ := h'.rows β.val βα
       obtain ⟨v,γv⟩ := h'.leg_l Z βα (.inr (mem.mpr γβ))
       obtain ⟨w,βw⟩ := h'.leg_l Z last.predecessor_mem (.inr (mem.mpr βκ))
-      have vm := h'.diagram.elementary _ _ _ _ _ _ _ _ _ γv γc βc src.1 dst.1
-      have wm := h'.diagram.elementary _ _ _ _ _ _ _ _ _ βw βc tip' dst.1 endSm.1
-      have pm := h'.diagram.elementary _ _ _ _ _ _ _ _ _ zβ h'.first βc P.src.1 dst.1
+      haveₛ vm := h'.diagram.elementary via [γv, src.1, dst.1]
+      haveₛ wm := h'.diagram.elementary via [βw, dst.1, endSm.1]
+      haveₛ pm := h'.diagram.elementary via [h'.first, P.src.1, dst.1]
       obtain_dep ⟨A,aX,ua⟩ := vm.1.1.2.2 U uX
       obtain_dep ⟨V',_,aV⟩ := wm.1.1.2.2 A aX
       have ev := gm.1.1.1.2 U V' V (h'.diagram.comp _ _ _ _ _ _ γv βw γg _ _ _ ua aV) UV
@@ -240,31 +240,30 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
     obtain_dep ⟨vs,D,dc,avoid⟩ := (Q.ns V₀).mp (mem.mp VJ)
     have subV : M.MemberSubset V Q.k.val := by
       intro t ht
-      obtain ⟨s,hs,rfl⟩ := (full V₀ t).mp ht
-      balance [mem.mpr, vs]
+      balance via [(full V₀ t).mp ht]
     have j₁ : Rd_entry_d P.J.val J j := ef ▸ jJ
-    have endMap := h.diagram.elementary _ _ _ _ _ _ _ _ _ zj h.first tip P.src.1 sm.1
+    haveₛ endMap := h.diagram.elementary via [h.first, P.src.1, sm.1]
     obtain_dep ⟨γ,γk,g,U,γg,UV⟩ := h.limits Q.k.val d Y S len.predecessor_mem limK tip sm.1 V (eY ▸ vY)
     have γα := h.diagram.order.ordinal.transitive Q.k.val len.predecessor_mem γ γk
     obtain_dep ⟨cγ,Xγ,Rγ,γc,_,sγ⟩ := h.rows γ γα
-    have gm := h.diagram.elementary _ _ _ _ _ _ _ _ _ γg γc tip sγ.1 sm.1
+    haveₛ gm := h.diagram.elementary via [sγ.1, sm.1]
     have iκ := (view.conditions.2 i.val).mpr ⟨p.val,first⟩
     obtain_dep ⟨l,q,il,_,lq,R,γR⟩ := view.later_l Z limK iκ γk
     have pr := view.strict il first lq P R
-    obtain_dep ⟨v,vr,_⟩ := cl_strength_archive_l CM wf hw zero P R pr
+    obtain_dep ⟨v,vr,_⟩ := fillₛ cl_strength_archive_l via []
     obtain_dep ⟨vrow,zvr,fR,fr,_,_⟩ := tail l q il lq R v vr
     obtain_dep ⟨own,rec,idR⟩ := cl_chain_archive_limit_record_l Z hw P R root vr
-    obtain_dep ⟨_,_,_,trR,sr,_,kr,_,jr,_⟩ := cl_limit_record_read_l Z hw P root rec
+    obtain_dep ⟨_,_,_,trR,sr,_,kr,_,jr,_⟩ := fillₛ cl_limit_record_read_l via []
     have rα := (h.diagram.model_domain R.k.val).mpr ⟨v 11,vrow⟩
     obtain ⟨hR,γhR⟩ := h.leg_l Z rα (.inr γR)
-    have pR := h.diagram.elementary _ _ _ _ _ _ _ _ _ zvr h.first vrow P.src.1 sr.1
-    have gR := h.diagram.elementary _ _ _ _ _ _ _ _ _ γhR γc vrow sγ.1 sr.1
-    have mR := h.diagram.elementary _ _ _ _ _ _ _ _ _ fr vrow tip sr.1 sm.1
-    obtain_dep ⟨A,aR,UA⟩ := gR.1.1.2.2 U (gm.1.1.input_mem_of_pairMember UV)
+    haveₛ pR := h.diagram.elementary via [h.first, P.src.1, sr.1]
+    haveₛ gR := h.diagram.elementary via [sγ.1, sr.1]
+    haveₛ mR := h.diagram.elementary via [sr.1, sm.1]
+    obtain_dep ⟨A,aR,UA⟩ := gR.1.1.2.2 U (by chaseₛ)
     have av : Rd_entry_d A V fR := by chaseₛ [h.diagram]
-    obtain_dep ⟨κ,_,rκ⟩ := mR.1.1.2.2 R.k.val (pR.1.1.output_mem_of_pairMember kr)
+    obtain_dep ⟨κ,_,rκ⟩ := mR.1.1.2.2 R.k.val (by chaseₛ)
     have ek := endMap.1.1.1.2 P.k.val κ Q.k.val (h.diagram.comp _ _ _ _ _ _ zvr fr zj _ _ _ kr rκ) kj
-    obtain_dep ⟨J',_,rJ⟩ := mR.1.1.2.2 (v 15) (pR.1.1.output_mem_of_pairMember jr)
+    obtain_dep ⟨J',_,rJ⟩ := mR.1.1.2.2 (v 15) (by chaseₛ)
     have ej := endMap.1.1.1.2 P.J.val J' J (h.diagram.comp _ _ _ _ _ _ zvr fr zj _ _ _ jr rJ) j₁
     have atR := (Smap_d.member_l I Z hw sr sm mR av (ej ▸ rJ))
     have subA := (mR.subset_l Z hw trR tr sr sm av (ek ▸ rκ)).mpr subV
@@ -287,10 +286,10 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
     obtain_dep ⟨⟨m,rm,readm⟩,_,_⟩ := cl_chain_archive_join_l CM wf hw zero P R T root rroot pr rt vr ut wt
     obtain_dep ⟨_,_,_,_,_,wlen,_,_,st,_⟩ := cl_chain_archive_read_l Z hw P T root wt
     have rT := co_strength_height_strict_l Z R T rt
-    have mRT := ((prefixes β.val t iβ bt w wt T.k.val wlen.predecessor_mem).arrows R.k.val (.inr rT) m).mp rm
-    obtain_dep ⟨trow,_,fT,ft,_,fixT⟩ := tail β.val t iβ bt T w wt
-    have mm := h.diagram.elementary _ _ _ _ _ _ _ _ _ mRT vrow trow sr.1 st.1
-    have mt := h.diagram.elementary _ _ _ _ _ _ _ _ _ ft trow tip st.1 sm.1
+    have mRT := ((fillₛ prefixes via [wlen.predecessor_mem]).arrows R.k.val (.inr rT) m).mp rm
+    obtain_dep ⟨trow,_,fT,ft,_,fixT⟩ := fillₛ tail via [T]
+    haveₛ mm := h.diagram.elementary via [mRT, sr.1, st.1]
+    haveₛ mt := h.diagram.elementary via [st.1, sm.1]
     have bV : Rd_entry_d B V fT := by chaseₛ [h.diagram]
     have βV := (Smap_d.member_l I Z hw st sm mt (fixT β.val βT) bV).mp βB
     balance [avoid, mem.mp]

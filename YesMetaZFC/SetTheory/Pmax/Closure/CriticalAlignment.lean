@@ -33,7 +33,7 @@ theoremₛ cl_history_critical_inside_l
         (∀ k δ, M.mem k i → Rd_entry_d k δ D.val → M.mem δ i) → Rd_entry_d i i D.val := by
   obtain_dep ⟨F,inc,read,_,cont⟩ := co_history_geometry_l Z hw a.diagram a.linear zero a.first root a.rows a.steps a.limits
   have ll := (read l l).mpr ⟨hα.predecessor_mem,j,zj,κl⟩
-  obtain_dep ⟨A,hA⟩ := rd_fun_exists_l K₀ .range G G G
+  obtainₛ A from rd_fun_exists_l K₀ .range G G G
   have aE := il_kp_rudimentary_l Z srcE trE K .range G G G gE gE gE A hA
   let N := smdl_structure_l I (R := L) srcE.1.2.1
   let l₀ : N.Domain := ⟨l,lE⟩
@@ -45,7 +45,7 @@ theoremₛ cl_history_critical_inside_l
   have entry := image_entry_iff_l incl (fun _ _ h => Subtype.ext h) (smem_full_l I srcE trE) (KP.exists_pair K) Z.1
   have mem (x y : N.Domain) := smem_member_l I srcE.1 srcE.2 x y
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ cl_critical_read_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (δ i A G z κ) ⟪⌜cl_critical_read_m⌝ₚ(A, G, z, κ, i, δ)⟫
     delta0 := deltaₛ cl_critical_read_delta_l .. }
   let ρ : Env N 4 := ⟨fun i => [A₀,G₀,z₀,κ₀].get i,fun _ => l₀⟩
   have sat (i δ : N.Domain) :
@@ -88,8 +88,8 @@ theoremₛ cl_history_critical_inside_l
     exact inc.2 i ((hα i).mpr (.inl il)) j ((hα j).mpr (.inl jl)) ij δ η (toF il iv) (toF jl jv)
   have ii := co_critical_fixed_of_closed_l Z inc cont ((hα i).mpr (.inl il)) li (fun k v ki kvF => by
     have kl := (a.diagram.order.ordinal.mem hα.predecessor_mem).transitive i il k ki
-    exact closed k v ki ((exactRead k v).mpr ⟨kl,((read k v).mp kvF).2⟩))
-  exact (exactRead i i).mpr ⟨il,((read i i).mp ii).2⟩
+    balance [closed])
+  balance via []
 
 /-- 若实际早期行的序数均低于 γ，则 γ 行的原临界像恰为 γ。 -/
 theoremₛ cl_history_height_fixed_l {ω z c X R κ J P α T Q G H γ}
@@ -102,8 +102,8 @@ theoremₛ cl_history_height_fixed_l {ω z c X R κ J P α T Q G H γ}
   have hit := co_critical_fixed_of_closed_l Z inc cont γα lim (fun i b iγ ib => by
     obtain_dep ⟨iα,f,zf,κb⟩ := (read i b).mp ib
     obtain_dep ⟨d,Y,S,id,_,dst⟩ := h.rows i iα
-    have map := h.diagram.elementary _ _ _ _ _ _ _ _ _ zf h.first id root.model.1 dst.1
-    exact bound i d Y S iγ id dst b (map.1.1.output_mem_of_pairMember κb) (inc.1.2 i iα b ib))
+    haveₛ map := h.diagram.elementary via [h.first, root.model.1, dst.1]
+    balance [map.1.1, inc.1.2])
   exact ((read γ γ).mp hit).2
 
 end YesMetaZFC.SetTheory.Pmax

@@ -23,7 +23,7 @@ theoremₛ Smap_d.native_models_l {ω c X R d Y S j} {𝒯}
   refine ⟨targetExt.native_l I my.2.1, fun φ hφ => ?_⟩
   rw [Structure.satisfiesSentence_iff]
   intro f
-  obtain ⟨x, hx⟩ := mx.2.1
+  obtainₛ x from mx.2.1
   let g : FreeVarId → (smdl_structure_l I (R := R) mx.2.1).Domain := fun _ => ⟨x, hx⟩
   exact (smap_source_l I hZF hω mx my map φ.formula φ.freeClosed
     ⟨Fin.elim0, g⟩ ⟨Fin.elim0, f⟩ (fun i => Fin.elim0 i)).mp

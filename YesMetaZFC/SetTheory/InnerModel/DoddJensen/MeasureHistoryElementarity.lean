@@ -57,7 +57,7 @@ theoremₛ Dj_history_d.limit_access_l (Z) {D X U α L Q G K V j b Y W d S}
       Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) q g P Y W ∧
       Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y W S ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i j ∧ It_map_d G i j f := by
-  obtain_dep ⟨l, q, g, a, u, P, pref, next, legs⟩ := h.limit j b Y W d S lim sj
+  obtain_dep ⟨l, q, g, a, u, P, pref, next, legs⟩ := fillₛ h.limit via []
   obtain_dep ⟨_, B, dst⟩ := h.stages j b Y W d S sj
   have old := h.prefix_l lim.1 (h.diagram.order.ordinal.transitive j hj) pref
   obtain ⟨rfl, access⟩ := next.access_l Z old dst
@@ -72,7 +72,7 @@ private theoremₛ pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.
   intro ρ η rep
   have mid i : ∃ y, M.mem y Y ∧ Rd_entry_d (ρ.bound i).val y f ∧ Rd_entry_d y (η.bound i).val g := by
     chaseₛ
-  obtain_dep ⟨y, hy⟩ := sy.2.1
+  obtainₛ y from sy.2.1
   let σ : Env (smdl_structure_l I (R := S) sy.2.1) n :=
     ⟨fun i => ⟨Classical.choose (mid i), (Classical.choose_spec (mid i)).1⟩, fun _ => ⟨y, hy⟩⟩
   exact (hf ρ σ fun i => (Classical.choose_spec (mid i)).2.1).trans
@@ -106,10 +106,10 @@ private theoremₛ Dj_history_d.fragment_l (Z) ..
         obtain_dep ⟨g, ig⟩ := h.diagram.map_l il
         obtain_dep ⟨t, T, R', lt', sm⟩ := h.diagram.model_l hl
         obtain_dep ⟨a, N, C, sl, stage, model⟩ := h.measured_l lt' sm
-        obtain_dep ⟨e, ej, next⟩ := h.successor l j a T N t R' b Y W d S jl sl sj
-        have last := dj_succ_arrow_l Z stage next model dst
+        obtain_dep ⟨e, ej, next⟩ := fillₛ h.successor via []
+        haveₛ last := dj_succ_arrow_l via []
         have first := ih l jl.predecessor_mem p hp i g c X R t T R' ig ic lt' sx sm
-        have fn := (h.diagram.relation i l g c X R t T R' ig ic lt' sx sm).1.1
+        have fn := (fillₛ h.diagram.relation via [ig]).1.1
         exact pr_map_comp_l k fn (h.diagram.comp_graph_l ig ej ij) first (last.source p.2 cp dp)
       · obtain_dep ⟨l, q, g, a, u, P, pref, access, target, legs⟩ := h.limit_access_l Z hj lim sj
         have old := h.prefix_l lim.1 (oα.transitive j hj) pref
@@ -140,7 +140,7 @@ theoremₛ Dj_history_d.formula_l (Z) ..
     (h) {n} (p : Formula 1 n)
     (cp : p.FreeClosed) (dp : Pr_sigma1_d p) (j : M.Domain) (hj) :
     Dj_row_map_d (ZF.modelsKP Z) p j Q G := by
-  obtain_dep ⟨A, hA⟩ := dj_lim_sigma_support_l (M := M) dp cp
+  obtainₛ A from dj_lim_sigma_support_l (M := M) dp cp
   let B := (⟨n, p⟩ : Σ n, Formula 1 n) :: A
   have forms a (ha : a ∈ B) : a.2.FreeClosed ∧ Pr_sigma1_d a.2 := by
     rcases List.mem_cons.mp ha with rfl | ha
@@ -161,7 +161,7 @@ theoremₛ Dj_history_d.elementary_l (Z) ..
     balance via [h.measured_l ic sm]
   · intro i j f c X A R d Y B S ij ic jd sx sy
     have hj := (h.diagram.order.bound i j (h.diagram.map_bound_l ij)).2
-    exact ⟨(h.diagram.relation i j f c X R d Y S ij ic jd sx.1 sy.1).1, fun p cp dp =>
+    exact ⟨(fillₛ h.diagram.relation via [sx.1, sy.1]).1, fun p cp dp =>
       h.formula_l Z p cp dp j hj i f c X R d Y S ij ic jd sx.1 sy.1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

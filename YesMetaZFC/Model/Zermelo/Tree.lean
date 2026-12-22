@@ -76,11 +76,11 @@ theoremₛ eq_trans : ∀ {a b c : V.{u}}, eq a b → eq b c → eq a c
        fun l => st_use (k.2 l) (fun ⟨j, d⟩ =>
         st_use (h.2 j) (fun ⟨i, e⟩ => nn_in ⟨i, eq_trans e d⟩))⟩
 
-noncomputable def mem (a b : V.{u}) : Prop := ¬¬∃ i, eq a (b.elem i)
+noncomputable defₛ mem (a b : V.{u}) : Prop := ¬¬∃ i, eq a (b.elem i)
 noncomputable instance : Membership V.{u} V.{u} := ⟨fun b a => mem a b⟩
 noncomputable instance mem_st (a b : V.{u}) : St (a ∈ b) := st_not
 
-theoremₛ elem_mem (a : V.{u}) (i : a.idx) : a.elem i ∈ a := nn_in ⟨i, eq_refl _⟩
+theoremₛ elem_mem (a) (i : a.idx) : a.elem i ∈ a := nn_in ⟨i, eq_refl _⟩
 
 theoremₛ mem_left {a b c : V.{u}} (e : eq a b) : a ∈ c ↔ b ∈ c :=
   ⟨fun h => st_use h (fun ⟨i, d⟩ => nn_in ⟨i, eq_trans (eq_symm e) d⟩),
@@ -101,7 +101,7 @@ theoremₛ ext {a b : V.{u}} (h : ∀ x, x ∈ a ↔ x ∈ b) : eq a b := by
         fun j => st_use ((h (g j)).mpr (elem_mem (.sup κ g) j))
           (fun ⟨i, e⟩ => nn_in ⟨i, eq_symm e⟩)⟩
 
-theoremₛ eq_iff (a b : V.{u}) : eq a b ↔ ∀ x, x ∈ a ↔ x ∈ b :=
+theoremₛ eq_iff (a b) : eq a b ↔ ∀ x, x ∈ a ↔ x ∈ b :=
   ⟨fun e _ => mem_right e, ext⟩
 
 theoremₛ eq_congr {a b c d : V.{u}} (h : eq a c) (k : eq b d) : eq a b ↔ eq c d :=
@@ -135,10 +135,10 @@ theoremₛ foundation (a) :
 noncomputable def empty : V.{u} := .sup PEmpty PEmpty.elim
 theoremₛ empty_mem (x : V.{u}) : ¬ x ∈ empty := fun h => h (fun ⟨i, _⟩ => i.elim)
 
-noncomputable def sep (a : V.{u}) (p : V.{u} → Prop) : V.{u} :=
+noncomputable defₛ sep (a) (p : V.{u} → Prop) : V.{u} :=
   .sup {i : a.idx // p (a.elem i)} (fun i => a.elem i.val)
 
-theoremₛ sep_mem (a x) (p : V.{u} → Prop) [∀ x, St (p x)]
+theoremₛ sep_mem (a x p) [∀ x, St (p x)]
     (h : ∀ {x y}, eq x y → p x → p y) :
     x ∈ sep a p ↔ x ∈ a ∧ p x := by
   constructor
@@ -147,11 +147,11 @@ theoremₛ sep_mem (a x) (p : V.{u} → Prop) [∀ x, St (p x)]
   · intro ⟨k, hx⟩
     exact st_use k (fun ⟨i, e⟩ => nn_in ⟨⟨i, h e hx⟩, e⟩)
 
-noncomputable def sub (a b : V.{u}) : Prop := ∀ x, x ∈ a → x ∈ b
+noncomputable defₛ sub (a b) : Prop := ∀ x, x ∈ a → x ∈ b
 noncomputable instance sub_st (a b : V.{u}) : St (sub a b) := st_all
 
 /-- 所有指标谓词直接组成小类型；无需枚举子集或选择呈现。 -/
-noncomputable def power (a : V.{u}) : V.{u} :=
+noncomputable defₛ power (a) : V.{u} :=
   .sup (a.idx → Prop) (fun p => .sup {i : a.idx // p i} (fun i => a.elem i.val))
 
 theoremₛ power_mem (a x) : x ∈ power a ↔ sub x a := by
@@ -168,7 +168,7 @@ theoremₛ power_mem (a x) : x ∈ power a ↔ sub x a := by
     exact (Iff.intro (fun hy => ⟨h y hy, hy⟩) And.right).trans
       (sep_mem a y (fun z => z ∈ x) (fun e => (mem_left e).mp)).symm
 
-noncomputable def union (a : V.{u}) : V.{u} :=
+noncomputable defₛ union (a) : V.{u} :=
   .sup ((i : a.idx) × (a.elem i).idx) (fun i => (a.elem i.1).elem i.2)
 
 theoremₛ union_mem (a x) : x ∈ union a ↔ ¬¬∃ y, y ∈ a ∧ x ∈ y := by
@@ -181,7 +181,7 @@ theoremₛ union_mem (a x) : x ∈ union a ↔ ¬¬∃ y, y ∈ a ∧ x ∈ y :=
     exact st_use hy (fun ⟨i, e⟩ => st_use ((mem_right e).mp hx)
       (fun ⟨j, d⟩ => nn_in ⟨⟨i, j⟩, d⟩))
 
-noncomputable def pair (a b : V.{u}) : V.{u} :=
+noncomputable defₛ pair (a b) : V.{u} :=
   .sup (ULift Bool) (fun i => match i.down with | false => a | true => b)
 
 theoremₛ pair_mem (a b x) : x ∈ pair a b ↔ ¬¬(eq x a ∨ eq x b) := by
@@ -196,7 +196,7 @@ theoremₛ pair_mem (a b x) : x ∈ pair a b ↔ ¬¬(eq x a ∨ eq x b) := by
     exact st_use h (fun k => k.elim (fun e => nn_in ⟨⟨false⟩, e⟩)
       (fun e => nn_in ⟨⟨true⟩, e⟩))
 
-noncomputable def succ (a : V.{u}) : V.{u} :=
+noncomputable defₛ succ (a) : V.{u} :=
   .sup (Sum a.idx PUnit) (fun i => match i with | .inl i => a.elem i | .inr _ => a)
 
 theoremₛ succ_mem (a x) : x ∈ succ a ↔ ¬¬(x ∈ a ∨ eq x a) := by

@@ -31,7 +31,7 @@ theoremₛ rd_nat_square_mem_l {ω C t X η P} (hw : M.IsOmega ω) (tr : M.Trans
   have finiteX := ZF.finite_product_l I Z hw finiteT finiteT prod
   have f := fn0_function_l k sq.2.2.2.1
   have onto : M.IsSetSurjectiveOnto I P X η := sq.2.2.2.2.1
-  have finiteη := ZF.finite_image_l I Z hw finiteX f onto
+  haveₛ finiteη := ZF.finite_image_l via []
   have inc : M.MemberSubset η ω := by
     intro d hd
     obtain_dep ⟨p, hp, pd⟩ := onto d hd
@@ -42,7 +42,7 @@ theoremₛ rd_nat_square_mem_l {ω C t X η P} (hw : M.IsOmega ω) (tr : M.Trans
   have prod' : M.IsCartesianProduct I V X η := fun p => (v p).trans
     ⟨fun ⟨a, b, ha, hb, hp⟩ => ⟨a, ha, b, hb, hp⟩, fun ⟨a, ha, b, hb, hp⟩ => ⟨a, b, ha, hb, hp⟩⟩
   have sub : M.MemberSubset P V := fun p hp => (prod' p).mpr (sq.2.2.2.1.1 p hp)
-  have finiteP := ZF.finite_subset_l I Z (ZF.finite_product_l I Z hw finiteX finiteη prod') sub
+  haveₛ finiteP := ZF.finite_subset_l via [ZF.finite_product_l I Z hw finiteX finiteη prod']
   exact ⟨xC, ηC, rd_finite_mem_l Z hw cl tc finiteP (fun p hp => tr V vC p (sub p hp))⟩
 
 /-- 局部证书的所有存在见证都可在原层取到。 -/
@@ -57,12 +57,12 @@ theoremₛ ja_nat_seq_cert_l {ω A α C n s c} (hw) (oa : M.IsOrdinal α)
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have nt : M.MemberSubset ω C := fun i hi => ja_natural_mem_l Z hC hc ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
   obtain_dep ⟨t, X, η, P, H, tw, cert⟩ := code.finite_certificate_l Z hw hf hn
-  obtain ⟨xC, ηC, pC⟩ := rd_nat_square_mem_l Z hw tr cl nt tw cert.2.1
+  obtain ⟨xC, ηC, pC⟩ := fillₛ rd_nat_square_mem_l via [cert.2.1]
   have hH : M.mem H C := by
     obtain_dep ⟨n, _, m, mt, _, _, hg, _⟩ := cert.2.2
     exact rd_finite_seq_mem_l Z hw cl hc (hw.transitive k t tw m mt)
       ((fn0_function_l k hg).mono_target_l I (fun y yt => nt y (hw.transitive k t tw y yt)))
-  exact ⟨t, X, η, P, H, nt t tw, xC, ηC, pC, hH, cert⟩
+  balance via []
 
 private noncomputable def pr_nat_seq_m : Formula 1 2 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (pr_base_m
@@ -98,7 +98,7 @@ private theoremₛ pr_nat_seq_sat_l {ω A B α C R e} (hw oa hC) (hs : Spred_d I
       (fn0_function_l k fn).mono_target_l I (fun y yt => hw.transitive k _ tw y yt)⟩
   · rintro ⟨code, n, hn, hf⟩
     obtain_dep ⟨t, X, η, P, H, ht, hx, he, hp, hh, cert⟩ :=
-      ja_nat_seq_cert_l Z hw oa hC (ρ.bound 1).property hf hn code
+      (fillₛ ja_nat_seq_cert_l via [(ρ.bound 1).property])
     exact ⟨⟨t, ht⟩, ⟨X, hx⟩, ⟨η, he⟩, ⟨P, hp⟩, ⟨H, hh⟩, (read _ _ _ _ _).mpr cert⟩
 
 /-- 一个实际的内部 Σ₁ 公式读回自然数列。唯一性为原有限列编码的单射性。 -/
@@ -109,10 +109,10 @@ theoremₛ ja_nat_seq_internal_l .. (hw) :
         (Satisfies_d I ω e a f ↔ Oc_seq_d I ω x b ∧ ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo I x n ω) := by
   obtain_dep ⟨a, n, F, r, v, ha, hv, h⟩ := pr_s1_code_l I Z hw pr_nat_seq_s1_l pr_nat_seq_closed_l
   refine ⟨a, n, F, r, v 0, v 1, ha, hv 0, hv 1, fun {e α C A B R f b x} oa hC hs hf hb hx => ?_⟩
-  let y : {z // M.mem z C} := ⟨x, hf.output_mem_of_pairMember hx⟩
-  let z : {z // M.mem z C} := ⟨b, hf.output_mem_of_pairMember hb⟩
-  let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 := ⟨Fin.cases y (fun _ => z), fun _ => y⟩
-  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f := Fin.cases hx (Fin.cases hb (fun i => Fin.elim0 i))
+  let y : {z // M.mem z C} := ⟨x, by chaseₛ⟩
+  let z : {z // M.mem z C} := ⟨b, by chaseₛ⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, z]
+  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f := by rowₛ
   exact (h.sat_l I Z ha.1 hs (ja_value_trans_l (ZF.models_kpi_l Z) hC) hf ρ par).trans
     (pr_nat_seq_sat_l Z hw oa hC hs ρ)
 

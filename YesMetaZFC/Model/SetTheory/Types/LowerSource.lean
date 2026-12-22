@@ -20,15 +20,15 @@ noncomputable def tf_lower_type_s : UnarySchema 7 where
         ⌜tf_query_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 3 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ,
           ⌜(.bound 4 : Term 8)⌝ₛ, ⌜(.bound 2 : Term 8)⌝ₛ, ⌜(.bound 1 : Term 8)⌝ₛ, p)))⟫
 
-noncomputable def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 d :=
+noncomputable defₛ tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 d :=
   pred_m tf_lower_type_s (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n (Fin.cases τ
     (Fin.cases C (fun _ => ω))))))) t
 
-@[simp] theoremₛ tf_lower_type_closed_l {d} (ω C τ n A h δ t : Term d)
+@[simp] theoremₛ tf_lower_type_closed_l .. (ω C τ n A h δ t)
     (hw : ω.freeSupport = []) (hc : C.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (ha : A.freeSupport = []) (hh : h.freeSupport = []) (hd : δ.freeSupport = []) (hu : t.freeSupport = []) :
     (tf_lower_type_m ω C τ n A h δ t).FreeClosed :=
-  pred_m_freeClosed tf_lower_type_s _ _ (by rowₛ) hu
+  fillₛ pred_m_freeClosed .. (by rowₛ) hu
 
 /-- 低层类型的实际原式只读已给的有限坐标。 -/
 theoremₛ tf_lower_type_read_l .. (ρ : Env M d) (ω C τ n A h δ t) :
@@ -69,8 +69,8 @@ private theoremₛ tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν 
   have ht := v_transitive_l Q hY
   have ct := v_transitive_l Q hC
   have hwC := ZF.v_ordinal_mem_l Q hZF hC hωξ
-  have huC := tt_constants_rank_l hZF hC hξ hτξ hB constants
-  have hdC := pool.rank_mem_l (ZF.modelsKP hZF) hω hC hξ hwC hn huC
+  haveₛ huC := tt_constants_rank_l via []
+  haveₛ hdC := pool.rank_mem_l via []
   have ba := ZF.v_mono_l Q hZF hB hA ((v_ordinal_l Q hA).transitive τ.val (ZF.v_ordinal_height_l hZF hA (v_ordinal_l Q hB) hτA))
   have ua : M.MemberSubset U A.val := fun x hx => ((constants x).mp hx).elim (ba x) (fun eq => eq.symm ▸ hτA)
   have const (B' U' D' : (N).Domain) :
@@ -104,7 +104,7 @@ private theoremₛ tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν 
       have hd : M.mem p D'.val := ed.symm ▸ hp
       exact (truth p' hd).mpr ((query B' U' D' p' hp).mpr hq)
   · intro truth
-    let B' : (N).Domain := ⟨B, ht C.val C.property B (ZF.v_mem_l Q hZF hB hC hτξ)⟩
+    let B' : (N).Domain := ⟨B, ht C.val C.property B (fillₛ ZF.v_mem_l via [])⟩
     let U' : (N).Domain := ⟨U, ht C.val C.property U huC⟩
     let D' : (N).Domain := ⟨D, ht C.val C.property D hdC⟩
     exact_pack ⟨B', (rt_fp_v_l Q hZF hω hY hωY τ B').mpr hB, U', huC, D', hdC,
@@ -127,7 +127,7 @@ theoremₛ tf_lower_type_source_l {d} (ρ : Env N d) (w C τ n A h δ t : Term d
       (⟨Fin.cases (t.eval ρ) (Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ) (Fin.cases (n.eval ρ)
         (Fin.cases (τ.eval ρ) (Fin.cases (C.eval ρ) (fun _ => ⟨ω, hωY⟩))))))), fun _ => h.eval ρ⟩ : Env N 8).bound := by
     rowₛ
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_lower_type_s.code.erase tf_lower_type_s.code.closed env).trans
+  exact (Formula.satisfies_bind _ _ _).trans ((fillₛ Formula.closed_env_l via [tf_lower_type_s.code.closed]).trans
     (tf_lower_type_values_l hZF hω hY hωY (C.eval ρ) (τ.eval ρ) (n.eval ρ) (A.eval ρ) (h.eval ρ) (δ.eval ρ) (t.eval ρ)
       hC hξ hωξ hτξ hA hων hτA hB constants pool hm hn tuple point agree))
 

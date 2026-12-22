@@ -33,7 +33,7 @@ theoremₛ js_successor_l (hM) {a b U R V S} (ha : M.IsOrdinal a)
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hd hU
       obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hKP.1 h hw
       exact rw_end_refl_l (fun _ _ h => (rw_successor_bounded_l hw).entry_l h)
-  obtain ⟨rfl, rfl⟩ := rw_join_top_l hKP.1 hv hr bound ((hy A Q).mpr ⟨a, hs.predecessor_mem, U, R, hU, hw⟩) top
+  obtain ⟨rfl, rfl⟩ := fillₛ rw_join_top_l via [hKP.1, (hy A Q).mpr ⟨a, hs.predecessor_mem, U, R, hU, hw⟩]
   exact hw
 
 theoremₛ js_limit_l (hM) .. (ha : M.IsLimitOrdinal a) (h) (x : M.Domain) :
@@ -84,7 +84,7 @@ theoremₛ js_finite_stage_l (hM : M.Models KPi) {a U R} (ha : M.IsLimitOrdinal 
   let hE := (KPi.models_iff_l.mp hM).1.1
   induction L with
   | nil =>
-    obtain_dep ⟨b, hb⟩ := ha.2.1
+    obtainₛ b from ha.2.1
     obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
     exact_pack ⟨b, hb, V, S, hv, fun _ h => (List.not_mem_nil h).elim⟩
   | cons x L ih =>
@@ -143,16 +143,16 @@ theoremₛ js_witness_prefix_l (hM : M.Models KPi) (ρ : Env M 0) {a p T}
     (rc_value_sat_l hKP.1 ..).symm.trans (js_state_env_l ρ b q)
   have fn : Fn0_d a T G := by
     refine ⟨hg.2.1, fun b hb => ?_, fun b hb q hq r hr hqr hrr => ?_⟩
-    · obtain_dep ⟨q, hq, he⟩ := hf.function.2.1 b (hf.hereditary a ha b hb)
-      exact ⟨q, hq, (res.2 b q).mpr ⟨hb, he⟩⟩
-    · exact hf.function.2.2 b (hf.hereditary a ha b hb) q hq r hr ((res.2 b q).mp hqr).2 ((res.2 b r).mp hrr).2
+    · chaseₛ [hf.function, (hf.hereditary a ha b hb)] at b as ⟨q, hq, he⟩
+      chaseₛ
+    · chaseₛ [hf]
   refine_pack ⟨G, hGT, w, hwT, fn, fun b q => (res.2 b q).trans ?_, hw⟩
   constructor
   · exact fun ⟨hb, hq⟩ => ⟨hb, (value b q).mp (hf.value_l hq)⟩
   · rintro ⟨hb, hq⟩
-    obtain_dep ⟨r, _, hr⟩ := hf.function.2.1 b (hf.hereditary a ha b hb)
+    chaseₛ [hf.function] at b as ⟨r, _, hr⟩
     have he := js_state_unique_l hM ((value b r).mp (hf.value_l hr)) hq
-    exact ⟨hb, he ▸ hr⟩
+    balance via []
 
 theoremₛ js_prefix_op_l (hM ρ) {a p F B}
     (hp : Js_state_d a p) (hf : Fn0_d a B F)

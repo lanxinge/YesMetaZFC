@@ -50,25 +50,18 @@ noncomputable def Co_strength_history_d (ω z c κ J a D B b : M.Domain) : Prop 
     M.mem j D ∧ M.mem Y D ∧ Rd_entry_d a b j ∧ Rd_entry_d J J' j ∧ Co_ns_trace0_d J' Y B
 
 /-- `q < p` 保留原条件的实际 HC 证书和理想迹。 -/
-noncomputable def Co_pmax_lt_d {ω Ω z p q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
+noncomputable defₛ Co_pmax_lt_d {ω Ω z p q} (P : Co_pmax_condition_d Z ω Ω z p)
     (Q : Co_pmax_condition_d Z ω Ω z q) : Prop :=
   Kh_counted_in_d Q.D ω p ∧ Co_strength_history_d Z ω z P.c P.k.val P.J.val P.a.val Q.D Q.J.val Q.a.val
 
 /-- 在原三元组坐标上保留真实加强的指定末箭头。 -/
-noncomputable def Co_strength_at_root_d (ω z c κ J a D B b j : M.Domain) : Prop :=
-  ∃ α T N G H i d Y S J',
-    M.SuccessorOf α i ∧ It_diagram_d I ω α T N G ∧
-    (∀ h l, M.mem l α → M.mem h l → Rd_entry_d h l T) ∧
-    Rd_entry_d z c N ∧ Il_input_successors_d Z ω α N G z κ J H ∧ Il_input_limits_d Z α N G ∧
-    Rd_entry_d i d N ∧ M.TransitiveSet Y ∧ Smem_d I d Y S ∧ It_map_d G z i j ∧
-    M.mem j D ∧ M.mem Y D ∧ Rd_entry_d a b j ∧ Rd_entry_d J J' j ∧ Co_ns_trace0_d J' Y B
+noncomputable defₛ Co_strength_at_root_d (ω z c κ J a D B b j : M.Domain) : Prop :=
+  exposeₛ [j] from Co_strength_history_d Z ω z c κ J a D B b
 
-noncomputable def Co_strength_at_d {ω Ω z p q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
-    (Q : Co_pmax_condition_d Z ω Ω z q) (j : M.Domain) : Prop :=
+noncomputable defₛ Co_strength_at_d .. (P Q j) : Prop :=
   Co_strength_at_root_d Z ω z P.c P.k.val P.J.val P.a.val Q.D Q.J.val Q.a.val j
 
-theoremₛ co_strength_at_iff_l {ω Ω z p q} (P : Co_pmax_condition_d Z ω Ω z p)
-    (Q : Co_pmax_condition_d Z ω Ω z q) :
+theoremₛ co_strength_at_iff_l .. (P Q) :
     Co_strength_history_d Z ω z P.c P.k.val P.J.val P.a.val Q.D Q.J.val Q.a.val ↔ ∃ j, Co_strength_at_d Z P Q j := by
   constructor
   · rintro ⟨α,T,N,G,H,i,d,Y,S,j,J',h⟩
@@ -101,8 +94,8 @@ theoremₛ co_strength_last_height_l {ω Ω z p q α T Q₀ G i d Y S j J'}
     (tr : M.TransitiveSet Y) (dst : Smem_d I d Y S) (edge : It_map_d G z i j)
     (jJ : Rd_entry_d P.J.val J' j) (trace : Co_ns_trace0_d J' Y Q.J.val) :
     Rd_entry_d P.k.val Q.k.val j := by
-  have e := diag.elementary z i j P.c P.D P.R d Y S edge root last P.src.1 dst.1
-  obtain_dep ⟨k,kY,kj⟩ := e.1.1.2.2 P.k.val P.k.property
+  haveₛ e := diag.elementary via [P.src.1, dst.1]
+  chaseₛ [e.1, P.k.property] at P.k.val as ⟨k,kY,kj⟩
   have bJ : Id_bounded_d k J' := by transferₛ from P.bounded via e using [P.transitive, P.src]
   have ord {D c R} (s : Smem_d I c D R) (tr : M.TransitiveSet D)
       (k : (smdl_structure_l I (R := R) s.1.2.1).Domain)

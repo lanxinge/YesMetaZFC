@@ -61,7 +61,7 @@ private theoremₛ Dj_prepared_d.not_all_low_l {D X U α L Q G R H}
   have fn : Fn0_d ω η c := fn0_of_function_l k
     ⟨cut.isSetFunction h.index_function,cut.isDomainOf h.index_domain up,by
       chaseₛ [h.index_domain, cut]⟩
-  have cb := prep.critical_sequence_l C hw wm reg top lim front first et st seq fn
+  haveₛ cb := prep.critical_sequence_l via []
   obtain_dep ⟨z,zero,zw⟩ := hw.1.1
   have lw : M.IsLimitOrdinal ω := ⟨hw.isOrdinal k,⟨z,zw⟩,fun i iw =>
     (hw.1.2 i iw).imp fun _ q => ⟨q.2,q.1.predecessor_mem⟩⟩
@@ -71,14 +71,14 @@ private theoremₛ Dj_prepared_d.not_all_low_l {D X U α L Q G R H}
     have eb := top.src_l et
     rcases KP.ordinal_trichotomy_l k stage.ordinal lim.1 with eq | lt | gt
     · exact eq.symm ▸ eb
-    · exact top.trans η eb d lt
+    · balance [top.trans]
     obtain_dep ⟨i,a,iw,ia,ea⟩ := (h.index_limit_l Z lw tip.1 η).mp gt
     exact (KP.mem_irrefl_d k η (lim.1.transitive a (low i iw a ia) η ea)).elim
   obtain_dep ⟨_,_,root⟩ := h.root_at_l ⟨ω,wa⟩ zero
   have wd := ordinal_down_l k lw.1 stage.ordinal
     (ra_limit_omega_l Z hw (h.stages _ _ _ _ _ _ root).1.limit_l) (h.index_lt_l Z zw root.1 tip.1)
   obtain_dep ⟨_,level⟩ := h.tail_level_l Z sub lw tip cut
-  obtain ⟨tail,restore⟩ := lr_move_rules_l C hw top no read
+  obtain ⟨tail,restore⟩ := fillₛ lr_move_rules_l via []
   let r : N.Domain := ⟨c,cb⟩
   let b : N.Domain := ⟨d,db⟩
   obtain ⟨_,yb,vb⟩ := tail.capture_l Z top.trans top.ne_l l (ξ := o) (c := r) (d := b) wd level stage

@@ -30,7 +30,7 @@ theoremₛ bl_trace_map_l (h : M.Models ZF) {ω P C B} (hp : M.IsPowerSetOf P ω
   obtainₛ H, hr := ⟪ranₛ(g)⟫
   exact ⟨g, H, ⟨gf.1, gf.2.1, fun A ab =>
     (gf.2.2 A ab).imp fun T at' => ⟨(hr T).mpr ⟨A, at'.2⟩, at'.2⟩⟩,
-    fun T th => ((hr T).mp th).elim fun _ at' => gf.output_mem_of_pairMember at',
+    fun T th => ((hr T).mp th).elim fun _ at' => by chaseₛ,
     fun T th => ((hr T).mp th).imp fun A at' => ⟨gf.input_mem_of_pairMember at', at'⟩,
     fun A T at' => ((gr A T).mp at').2⟩
 
@@ -45,11 +45,11 @@ theoremₛ bl_joint_base_l (h) {ω C B g H F} (hw : M.IsOmega ω)
   have rG : M.IsSetFunctionFromTo I r F G := ⟨rf.1, rf.2.1, fun A af =>
     (rf.2.2 A af).imp fun T at' => ⟨(gr T).mpr ⟨A, at'.2⟩, at'.2⟩⟩
   have size := ZF.finite_image_l I h hw fin rG
-    (fun T tg => ((gr T).mp tg).imp fun A at' => ⟨rf.input_mem_of_pairMember at', at'⟩)
+    (fun T tg => ((gr T).mp tg).imp fun A at' => ⟨by chaseₛ, at'⟩)
   obtain ⟨T, tt⟩ := fi_meet_l h ω G
-  refine ⟨T, ⟨G, fun U ug => ((gr U).mp ug).elim fun _ au => rf.output_mem_of_pairMember au, size, tt⟩, fun i => ?_⟩
+  refine ⟨T, ⟨G, fun U ug => ((gr U).mp ug).elim fun _ au => by chaseₛ, size, tt⟩, fun i => ?_⟩
   exact (tt i).trans (and_congr_right fun iw => ⟨fun all A af => by
-    obtain ⟨U, ug, au⟩ := rG.2.2 A af
+    chaseₛ [rG] at A as ⟨U, ug, au⟩
     exact (((trace A U ((rr.2 A U).mp au).2) i).mp (all U ug)).2,
     fun all U ug => by
       obtain ⟨A, au⟩ := (gr U).mp ug
@@ -65,7 +65,7 @@ theoremₛ bl_trace_centered_l (Z : M.Models ZFC) {ω C B g H} (hw)
   let wo := hw.isOrdinal (ZF.modelsKP h)
   intro U base fin
   obtain ⟨G, gh, size, uu⟩ := base
-  let φ : BinarySchema 1 := {code := closedₛ (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))}
+  let φ : BinarySchema 1 := {code := closedₛ set! (x y R) ⟪⟨x, y⟩[𝒞] ∈ R⟫}
   let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   have sat T A : φ.denote ρ T A ↔ M.PairMember I A T g := by
     simp only [φ, schema_eval, Formula.satisfies_orderedPairMem_iff I]
@@ -77,11 +77,11 @@ theoremₛ bl_trace_centered_l (Z : M.Models ZFC) {ω C B g H} (hw)
     (ef.2.2 T tg).imp fun A ta => ⟨(ff A).mpr ⟨T, ta.2⟩, ta.2⟩⟩
   have fB : M.MemberSubset F B := fun A af => ((ff A).mp af).elim fun _ ta => ef.output_mem_of_pairMember ta
   have finite := ZF.finite_image_l I h hw size eF
-    (fun A af => ((ff A).mp af).imp fun T ta => ⟨ef.input_mem_of_pairMember ta, ta⟩)
+    (fun A af => ((ff A).mp af).imp fun T ta => ⟨by chaseₛ, ta⟩)
   obtain ⟨n, nw, short⟩ := (fe_fin_iff_bound_l I h hw (fun i iu => ((uu i).mp iu).1)).mp fin
   obtain ⟨m, mw, nm, joint⟩ := center F fB finite n nw
   have mu := (uu m).mpr ⟨mw, fun T tg => by
-    obtain ⟨A, af, ta⟩ := eF.2.2 T tg
+    chaseₛ [eF] at T as ⟨A, af, ta⟩
     exact ((trace A T ((sat T A).mp (er T A ta))) m).mpr ⟨mw, joint A af⟩⟩
   exact KP.mem_irrefl_d (ZF.modelsKP h) m ((wo.mem mw).transitive n nm m (short m mu))
 
@@ -99,29 +99,29 @@ theoremₛ bl_centered_orth_l (Z) {ω P N b μ A B C} (hw)
   let K := ZF.modelsKP h
   let wo := hw.isOrdinal K
   obtain ⟨d, dc, hd⟩ := ev_d_exists_l I Z hw hN
-  have md : M.mem μ d := (ev_b_le_d_l I h hw hN bc dc hb hd).elim
+  have md : M.mem μ d := (fillₛ ev_b_le_d_l via []).elim
     (fun eq => eq ▸ mb) (fun bd => dc.1.transitive b bd μ mb)
   obtain ⟨κ, kc, e, eb⟩ := ZFC.cardinal_rep_l I Z B
   have wκ : M.MemberSubset ω κ := by
     rcases KP.ordinal_trichotomy_l K wo kc.1 with eq | lt | lt
-    · exact eq ▸ (fun _ => id)
+    · balance [eq]
     · exact kc.1.transitive ω lt
-    · obtainₛ r, rb := ⟪invₛ(e)⟫ via eb
+    · obtainₛ r, rb := ⟪invₛ(e)⟫
       exact (bi ⟨κ, lt, r, rb.1⟩).elim
-  obtainₛ j, ji := ⟪ω ↪ κ⟫ using I via wκ
-  obtainₛ f, fi := ⟪e ∘ j⟫ via ji, eb.1
+  obtainₛ j, ji := ⟪ω ↪ κ⟫ using I
+  obtainₛ f, fi := ⟪e ∘ j⟫
   obtain ⟨g, H, gf, _, onto, trace⟩ := bl_trace_map_l I h hP (C := C) (B := B)
-  obtainₛ p, ph := ⟪B ↪ A⟫ using I via inside
+  obtainₛ p, ph := ⟪B ↪ A⟫ using I
   obtain ⟨u, ui⟩ := small
   have hs := ZF.ordinal_image_bound_l I h mi.1.1 (ZF.exists_compositionInjection h I ph ui) gf onto
-  obtainₛ v, vf, vr := ⟪g ∘ f⟫ via fi.1, gf
-  obtain ⟨J, jinf, almost, joint⟩ := fillₛ fi_centered_pseudo_l via [bl_trace_centered_l I Z hw onto trace center]
+  obtainₛ v, vf, vr := ⟪g ∘ f⟫
+  obtain ⟨J, jinf, almost, joint⟩ := fillₛ fi_centered_pseudo_l via [(fillₛ bl_trace_centered_l via [])]
   obtain ⟨s, sb, inc⟩ := sp_increasing_enum_l I h hw jinf.1 jinf.2
   have sf : M.IsSetFunctionFromTo I s ω ω :=
     ⟨sb.1.1.1, sb.1.1.2.1, fun m mw => (sb.1.1.2.2 m mw).imp fun n hn => ⟨jinf.1 n hn.1, hn.2⟩⟩
   obtainₛ C', cc, read := ⟪C ∘ s⟫ via sf, blocks.1
   have reindexed : Bl_seq_d I ω P C' := ⟨cc, fun m U mu => by
-    chaseₛ [blocks.2, sb.1] ,
+    balance via [blocks.2, sb.1] ,
     fun i j U V iu jv ne => by
       obtain ⟨_, m, im, mu⟩ := (read i U).mp iu
       obtain ⟨_, n, jn, nv⟩ := (read j V).mp jv
@@ -130,8 +130,8 @@ theoremₛ bl_centered_orth_l (Z) {ω P N b μ A B C} (hw)
     ⟨⟨fi.1.1, fi.1.2.1, fun i iw => (fi.1.2.2 i iw).imp fun E ie => ⟨inside E ie.1, ie.2⟩⟩, fi.2⟩
   have hits i E (ie : M.PairMember I i E f) :
       ∃ t, M.mem t ω ∧ ∀ m, M.mem m ω → ¬ M.mem m t → Bl_trace_d I C' E m := by
-    have iw := fi.1.input_mem_of_pairMember ie
-    obtain ⟨T, _, et⟩ := gf.2.2 E (fi.1.output_mem_of_pairMember ie)
+    chaseₛ as iw : M.mem i ω
+    chaseₛ [gf] at E as ⟨T, _, et⟩
     have it := (vr i T).mpr ⟨iw, E, ie, et⟩
     obtain ⟨n, nw, lower⟩ := (fe_subset_tail_l I h hw jinf.1).mp (almost i T it)
     obtain ⟨x, xj, nx⟩ : ∃ x, M.mem x J ∧ ¬ M.mem x n :=
@@ -139,22 +139,22 @@ theoremₛ bl_centered_orth_l (Z) {ω P N b μ A B C} (hw)
         ⟨n, nw, fun x xj => Classical.byContradiction fun xn => no ⟨x, xj, xn⟩⟩)
     obtain ⟨t, tw, tx⟩ := sb.2 x xj
     refine ⟨t, tw, fun m mw mt => ?_⟩
-    obtain ⟨y, yj, my⟩ := sb.1.1.2.2 m mw
+    chaseₛ [sb] at m as ⟨y, yj, my⟩
     have ny : ¬ M.mem y n := by
       rcases wo.compare_eq_l h.1 mw tw with eq | lt | gt
       · subst m
         exact sb.1.1.1.2 t x y tx my ▸ nx
-      · exact (mt lt).elim
+      · balance [mt]
       · exact fun yn => nx ((wo.mem nw).transitive y yn x (inc t m x y gt tx my))
     obtain ⟨U, yu, z, zu, ze⟩ := ((trace E T et y).mp (lower y yj ny)).2
     exact ⟨U, (read m U).mpr ⟨mw, y, my, yu⟩, z, zu, ze⟩
   obtain ⟨t, M', p', R, tw, tail, sel, ran, ri, orth⟩ :=
     bl_cofinite_selector_l I Z hw hP hN bc hb mb ⟨u, ui⟩ reindexed ad fA hits
-  obtain ⟨_, _, trace'⟩ := bl_selector_bij_l I reindexed sel ran
+  obtain ⟨_, _, trace'⟩ := fillₛ bl_selector_bij_l via []
   obtain ⟨W, finite, earlier⟩ := fe_prefix_range_l I h hw tw sf
-  have ww : M.MemberSubset W ω := by chaseₛ
+  chaseₛ as ww : M.MemberSubset W ω
   refine ⟨R, ri, orth, fun F fB fin n nw => ?_⟩
-  obtain ⟨T, base, common⟩ := bl_joint_base_l I h hw gf trace fB fin
+  obtain ⟨T, base, common⟩ := fillₛ bl_joint_base_l via []
   obtain ⟨u, uw, bound⟩ := (fe_fin_iff_bound_l I h hw ww).mp finite
   obtain ⟨m, mj, mt, nm, um⟩ : ∃ m, M.mem m J ∧ M.mem m T ∧ M.mem n m ∧ M.mem u m := by
     apply Classical.byContradiction

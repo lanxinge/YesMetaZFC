@@ -28,18 +28,18 @@ theoremₛ marked_nonstd_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {a
   rw [Nat.testBit_lt_two_pow hi] at one
   cases one
 
-private noncomputable def prm_m {Γ Δ : SortContext signature_m} : Term signature_m Γ Δ s :=
+private noncomputable defₛ prm_m {Γ Δ} : Term signature_m Γ Δ s :=
   match Δ with
-  | .num :: .num :: _ => .fvar (.there .here)
+  | .num :: .num :: _ => vₘ[.there .here]
   | _ => zero_m
 
 private noncomputable def Rel (A : Structure.{0,0,0,u} signature_m) := num_l A → num_l A → num_l A → Prop
 
-private noncomputable def sat_d (G : B) (R : Rel A) : Prop :=
+private noncomputable defₛ sat_d (G : B) (R : Rel A) : Prop :=
   ∀ {Γ Δ} (ρ : Env A Γ (s::s::Δ)) (x y : Term signature_m Γ (s::s::Δ) s),
     (G x y).satisfies ρ ↔ R (ρ.freeVal (.there .here)) (x.eval ρ) (y.eval ρ)
 
-private noncomputable def fun_d (R : Rel A) : Prop := ∀ a x y z, R a x y → R a x z → y = z
+private noncomputable defₛ fun_d (R) : Prop := ∀ a x y z, R a x y → R a x z → y = z
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 
@@ -129,18 +129,18 @@ private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
           exact ⟨_,_,Numeral.pair_m h _ _,Numeral.pair_m h _ _,nG a ha _⟩
       exact ⟨_,_,by simpa only [pair_unpair_l] using Numeral.pair_m h (fst_l i) (snd_l i),step _ _⟩
 
-private noncomputable def cert_m (G : B) (j : Nat) {Γ Δ : SortContext signature_m}
+private noncomputable defₛ cert_m (G) (j : Nat) {Γ Δ}
     (x t : Term signature_m Γ Δ s) : Formula signature_m Γ Δ :=
   .existsE s (.existsE s (.conj
-    (Logic.Arithmetic.Pairing.graph_m ((x.weakenBound s).weakenBound s) (numeral_m j) (.bvar (.there .here)))
-    (.conj (Logic.Arithmetic.Pairing.graph_m (.bvar (.there .here)) ((t.weakenBound s).weakenBound s) (.bvar .here))
-      (G (.bvar .here) (numeral_m 1)))))
+    (Logic.Arithmetic.Pairing.graph_m ((x.weakenBound s).weakenBound s) (numeral_m j) bₘ[.there .here])
+    (.conj (Logic.Arithmetic.Pairing.graph_m bₘ[.there .here] ((t.weakenBound s).weakenBound s) bₘ[.here])
+      (G bₘ[.here] (numeral_m 1)))))
 
-private noncomputable def cert_d (R : Rel A) (a x t : num_l A) (j : Nat) : Prop :=
+private noncomputable defₛ cert_d (R) (a x t : num_l A) (j) : Prop :=
   ∃ p q, Pairing.graph_l x (N j) p ∧ Pairing.graph_l p t q ∧ R a q (N 1)
 
-private theoremₛ cert_sat (G : B) (R : Rel A) (hg : sat_d G R) {Γ Δ : SortContext signature_m}
-    (ρ : Env A Γ (s::s::Δ)) (x t : Term signature_m Γ (s::s::Δ) s) (j : Nat) :
+private theoremₛ cert_sat (G R) (hg : sat_d G R) {Γ Δ : SortContext signature_m}
+    (ρ : Env A Γ (s::s::Δ)) (x t : Term signature_m Γ (s::s::Δ) s) (j) :
     (cert_m G j x t).satisfies ρ ↔ cert_d R (ρ.freeVal (.there .here)) (x.eval ρ) (t.eval ρ) j := by
   unfold sat_d at hg
   simp only [cert_m,cert_d,Formula.satisfies,Pairing.graph_sat_m,Term.eval_weakenBound,Numeral.eval_m,hg]
@@ -168,8 +168,8 @@ theoremₛ ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y}
     simpa only [ok,Logic.Arithmetic.PrimitiveRecursive.fst_pair_l,Logic.Arithmetic.PrimitiveRecursive.snd_pair_l]
       using (ev (pair_l i j)).symm
   let φ : OpenFormula signature_m [s,s] := .existsE s (.conj
-    (cert_m G 1 (.fvar .here) (.bvar .here))
-    (.forallE s (.imp (le_m (.bvar .here) (.bvar (.there .here))) (.neg (cert_m G 0 (.fvar .here) (.bvar .here))))))
+    (cert_m G 1 vₘ[.here] bₘ[.here])
+    (.forallE s (.imp (le_m bₘ[.here] bₘ[.there .here]) (.neg (cert_m G 0 vₘ[.here] bₘ[.here])))))
   let ρ := Env.empty.pushFree a
   have sat (i : Nat) : φ.satisfies (ρ.pushFree (N i)) ↔
       ∃ t, cert_d R a (N i) t 1 ∧ ∀ z, le_l z t → ¬ cert_d R a (N i) z 0 := by

@@ -7,18 +7,17 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def ja_order_param_s (φ : S1_binary 0) : S1_binary 1 where
+private noncomputable defₛ ja_order_param_s (φ : S1_binary 0) : S1_binary 1 where
   matrix := {
     code := closedₛ φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ φ.matrix.delta0.bind_l _ }
 
-private theoremₛ ja_order_param_sat_l (φ : S1_binary 0) (ρ : Env M 1) (x y : M.Domain) :
+private theoremₛ ja_order_param_sat_l (φ) (ρ : Env M 1) (x y : M.Domain) :
     (ja_order_param_s φ).schema.denote ρ x y ↔ φ.schema.denote ⟨Fin.elim0,ρ.free⟩ x y := by
   simp only [schema_read, S1_binary.sat_l,ja_order_param_s,S1_binary.matrix_sat_l]
   apply exists_congr
   intro w
-  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code) (by rowₛ))
 
 private noncomputable def ja_order_insert0_s : Delta0BinarySchema 1 := {
   code := closedₛ .conj (Formula.subset (.bound 1) .newest) <| .conj (.mem (.bound 2) .newest) <|
@@ -52,19 +51,18 @@ private theoremₛ ja_order_op_sat_l (K : M.Models KP) (ρ) (F p : M.Domain) :
     (fun q _ r s hr hs => rw_state_unique_l K.1 ((state q r).mp hr) ((state q s).mp hs))
   simp only [schema_read, ja_order_op_s,S1_binary.comp_sat_l K,im,state,ja_order_insert_sat_l K.1,
     ja_order_param_sat_l,rd_unary_sat_l K,rw_join_sat_l K]
-  exact ⟨fun ⟨X,hX,Y,hY,B,hB,hp⟩ => ⟨X,Y,B,hX,hY,hB,hp⟩,
-    fun ⟨X,Y,B,hX,hY,hB,hp⟩ => ⟨X,hX,Y,hY,B,hB,hp⟩⟩
+  balance via []
 
 private theoremₛ ja_order_op_total_l (K ρ F) :
     ∃ p, ja_order_op_s.schema.denote ρ F p := by
-  obtain_dep ⟨X,hX⟩ := rd_fun_exists_l K .range F F F
+  obtainₛ X from rd_fun_exists_l K .range F F F
   have state x y : (ja_order_param_s rw_state_s).schema.denote ρ x y ↔ Rw_state_d x y :=
     (ja_order_param_sat_l ..).trans (rw_state_sat_l K ..)
-  obtain_dep ⟨Y,hY⟩ := KP.s1_image_l K (ja_order_param_s rw_state_s) ρ X
+  obtainₛ Y from KP.s1_image_l K (ja_order_param_s rw_state_s) ρ X
     (fun q _ => (rw_state_total_l K q).imp fun r hr => (state q r).mpr hr)
     (fun q _ r s hr hs => rw_state_unique_l K.1 ((state q r).mp hr) ((state q s).mp hs))
   obtainₛ B, hB := ⟪Y ∪ {ρ.bound 0}⟫
-  obtain_dep ⟨p,hp⟩ := rw_join_exists_l K B
+  obtainₛ p from rw_join_exists_l K B
   exact ⟨p,(ja_order_op_sat_l K ρ F p).mpr ⟨X,Y,B,hX,fun q => (hY q).trans
     (exists_congr fun r => and_congr_right fun _ => state r q),hB,hp⟩⟩
 
@@ -113,7 +111,7 @@ private theoremₛ ja_order_state_equation_l (K : M.Models KPi) {s a p} (hp) :
 
 theoremₛ ja_order_value_exists_l (K : M.Models KPi) (s a : M.Domain) : ∃ U R, Ja_order_value_d s a U R := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨p,hp⟩ := rc_value_exists_l K ja_order_op_s (ja_env_l s) (ja_order_op_total_l h _) (ja_order_op_unique_l h _) a
+  obtainₛ p from rc_value_exists_l K ja_order_op_s (ja_env_l s) (ja_order_op_total_l h _) (ja_order_op_unique_l h _) a
   have state : Ja_order_state_d s a p := (rc_value_sat_l h.1 ..).mpr hp
   balance via [ja_order_state_equation_l K state]
 
@@ -175,7 +173,7 @@ theoremₛ ja_order_coherence_l (K) (wf : WellFounded M.mem) ..
       · have w := prev b ba V T t
         exact .inr (rw_end_trans_l (w.2.2.2.2 c cb W L D F l next) (rw_successor_correct_l h w.2.1 step).2.2)
     refine ⟨?_,(rw_join_wellorder_l h hu hr (fun A S e => (state A S e).2.1) coord chain).1,?_,
-      rw_join_end_l hu hr coord chain ((read C O).mpr (.inl ⟨rfl,rfl⟩)),?_⟩
+      (fillₛ rw_join_end_l via [(read C O).mpr (.inl ⟨rfl,rfl⟩)]),?_⟩
     · intro x xu y yx
       obtain_dep ⟨A,S,e,xA⟩ := (rp_union_entry_l hu x).mp xu
       exact (rp_union_entry_l hu y).mpr ⟨A,S,e,(state A S e).1 x xA y yx⟩
@@ -184,7 +182,7 @@ theoremₛ ja_order_coherence_l (K) (wf : WellFounded M.mem) ..
       obtain_dep ⟨x,xA,y,yA,tag⟩ := (state A S e).2.2.1 p pS
       exact ⟨x,(rp_union_entry_l hu x).mpr ⟨A,S,e,xA⟩,y,(rp_union_entry_l hu y).mpr ⟨A,S,e,yA⟩,tag⟩
     · intro b ba V T A S t step
-      exact rw_join_end_l hu hr coord chain ((read A S).mpr (.inr ⟨b,ba,V,T,t,step⟩))
+      exact fillₛ rw_join_end_l via [(read A S).mpr (.inr ⟨b,ba,V,T,t,step⟩)]
 
 theoremₛ ja_order_end_l (K : M.Models KPi) (wf) {s C O a b U R V S}
     (seed tr wo hb)
@@ -192,8 +190,8 @@ theoremₛ ja_order_end_l (K : M.Models KPi) (wf) {s C O a b U R V S}
     Rw_end_d U R V S := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨A,T,step⟩ := rw_successor_exists_l h U R
-  have old := ja_order_coherence_l K wf seed tr wo hb a (ob.mem ab) u
-  have new := ja_order_coherence_l K wf seed tr wo hb b ob v
+  haveₛ old := ja_order_coherence_l via [ob.mem ab]
+  haveₛ new := ja_order_coherence_l via []
   balance [rw_end_trans_l, (rw_successor_correct_l h old.2.1 step).2.2, new.2.2.2.2]
 
 theoremₛ ja_order_mem_l (K : M.Models KPi) (wf) {s C O a b U R V S}
@@ -201,8 +199,8 @@ theoremₛ ja_order_mem_l (K : M.Models KPi) (wf) {s C O a b U R V S}
     M.mem U V := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨A,T,step⟩ := rw_successor_exists_l h U R
-  have old := ja_order_coherence_l K wf seed tr wo hb a (ob.mem ab) u
-  have new := ja_order_coherence_l K wf seed tr wo hb b ob v
+  haveₛ old := ja_order_coherence_l via [ob.mem ab]
+  haveₛ new := ja_order_coherence_l via []
   obtain_dep ⟨D,hd,sub⟩ := (rw_successor_correct_l h old.2.1 step).1
   exact (new.2.2.2.2 a ab U R A T u step).1 U ((sub U).mpr (.inl hd.predecessor_mem))
 
@@ -222,7 +220,7 @@ theoremₛ ja_order_successor_l (K : M.Models KPi) (wf) {s C O a b U R V S}
     (seed tr wo hb oa) (ab : M.SuccessorOf b a) (u) (v : Ja_order_value_d s b V S) :
     Rw_successor_d U R V S := by
   let h := (KPi.models_iff_l.mp K).1
-  have old := ja_order_coherence_l K wf seed tr wo hb a oa u
+  haveₛ old := ja_order_coherence_l via []
   obtain_dep ⟨A,T,step⟩ := rw_successor_exists_l h U R
   have next := (rw_successor_correct_l h old.2.1 step).2.2
   obtain_dep ⟨B,hu,hr,read⟩ := ja_order_value_equation_l K seed v
@@ -253,9 +251,9 @@ theoremₛ ja_order_limit_l (K : M.Models KPi) (wf) {s C O a U R}
   rcases (read D S).mp e with ⟨rfl,rfl⟩ | ⟨b,ba,V,T,w,step⟩
   · obtain_dep ⟨b,ba⟩ := lim.2.1
     obtain_dep ⟨A,L,h⟩ := ja_order_value_exists_l K s b
-    exact_pack ⟨b,ba,A,L,h,(ja_order_coherence_l K wf seed tr wo hb b (lim.1.mem ba) h).2.2.2.1.1 x xd⟩
+    exact_pack ⟨b,ba,A,L,h,(fillₛ ja_order_coherence_l via [lim.1.mem ba]).2.2.2.1.1 x xd⟩
   · obtain_dep ⟨c,ca,bc⟩ := lim.2.2 b ba
     obtain_dep ⟨A,L,h⟩ := ja_order_value_exists_l K s c
-    exact_pack ⟨c,ca,A,L,h,((ja_order_coherence_l K wf seed tr wo hb c (lim.1.mem ca) h).2.2.2.2 b bc V T D S w step).1 x xd⟩
+    exact_pack ⟨c,ca,A,L,h,((fillₛ ja_order_coherence_l via [lim.1.mem ca]).2.2.2.2 b bc V T D S w step).1 x xd⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

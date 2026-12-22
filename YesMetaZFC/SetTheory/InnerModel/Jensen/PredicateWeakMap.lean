@@ -34,13 +34,13 @@ theoremₛ pick_l (xx : M.mem x X) : ∃ u, Ra_pick_d X L x u := by
   refine ⟨x,xx,.inr ⟨fun y hy => ne ⟨y,hy⟩,rfl⟩,?_⟩
   rintro z _ zx (hit | ⟨_,rfl⟩)
   · exact ne ⟨z,hit⟩
-  · exact wo.linear.2.1.1 _ xx zx
+  · balance [wo.linear.2.1.1]
 
-theoremₛ box_l (hw : M.IsOmega ω) (xx : M.mem x X) : ∃ u, Ra_box_min_d A X L x u := by
+theoremₛ box_l (hw : M.IsOmega ω) (xx) : ∃ u, Ra_box_min_d A X L x u := by
   obtain_dep ⟨a,oa,lx⟩ := s.level
   obtain_dep ⟨w,wx,all⟩ := ra_box_uniform_l Z hw oa lx xx
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ ra_box_m (.bound 2) .newest (.bound 1)
+    code := closedₛ set! (t w A) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
   let e : Env M 1 := ⟨fun _ => A,fun _ => x⟩
   have read y : φ.denote e y x ↔ Ra_box_d A x y := readₛ ra_box_sat_l k ..
@@ -71,7 +71,7 @@ theoremₛ pick_l (xy : Rd_entry_d x y f) (uv : Rd_entry_d u v f)
   exact ⟨m.inject.1.output_mem_of_pairMember uv,(sat v y).mp yes,
     fun z zy zv h => first z zy zv ((sat z y).mpr h)⟩
 
-theoremₛ box_l (xy : Rd_entry_d x y f) (uv : Rd_entry_d u v f)
+theoremₛ box_l (xy uv)
     (src : Ra_box_min_d A X L x u) : Ra_box_min_d B Y P y v := by
   obtain_dep ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
   obtain ⟨⟨a,oa,lx⟩,α,op,ord⟩ := s.trace_l Z cu
@@ -84,7 +84,7 @@ theoremₛ box_l (xy : Rd_entry_d x y f) (uv : Rd_entry_d u v f)
     ra_box_local_l (fun r rz => ty r (ty z zy r rz)) cv
   obtain ⟨yes,first⟩ := j.box_minimum_l Z oa lx ob ly op ord oq ord' sx sy xy uv
     ((left u src.1).mp src.2.1) (fun z zx zu h => src.2.2 z zx zu ((left z zx).mpr h))
-  have vy := m.inject.1.output_mem_of_pairMember uv
+  chaseₛ as vy : M.mem v Y
   exact ⟨vy,(right v vy).mpr yes,fun z zy zv h => first z zy zv ((right z zy).mp h)⟩
 
 theoremₛ weak_image_l (hw : M.IsOmega ω) (hx : M.MemberSubset H X)
@@ -93,7 +93,7 @@ theoremₛ weak_image_l (hw : M.IsOmega ω) (hx : M.MemberSubset H X)
   have rud : Rd_closed_d H := fun r x y z xh yh zh a op => cl.2.1 a ⟨r,x,y,z,xh,yh,zh,op⟩
   refine ⟨fun _ h => h,?_,?_⟩
   · rintro v ⟨r,a,b,c,aj,bj,cj,val⟩
-    exact m.rud_image_l Z hx rud im r a b c aj bj cj v val
+    balance [m.rud_image_l]
   intro y yj v val
   obtain_dep ⟨x,xh,xy⟩ := (im y).mp yj
   have get u (uh : M.mem u H) := m.inject.1.2.2 u (hx u uh)

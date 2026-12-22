@@ -57,11 +57,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     · balance [PureDependentSchemaSets.functional]
     · balance [PureDependentSchemaSets.functional]
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
+noncomputable defₛ value (hℳ) : Kind → Carrier ℳ
   | .specialization => (expansion hℳ).function .specializationAxiomSet .nil
   | .vacuousQuantifier => (expansion hℳ).function .vacuousQuantifierAxiomSet .nil
   | .equalitySubstitution => (expansion hℳ).function .equalitySubstitutionAxiomSet .nil
@@ -107,7 +107,7 @@ theoremₛ old_transfer (hℳ) .. (body)
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureLogicalSchemaStage.realizes hℳ, realizes hℳ]
 
-noncomputable def oldTerm {bound free : SortContext S} : PureLogicalSchemaSets.Kind → Term S bound free s
+noncomputable defₛ oldTerm {bound free} : PureLogicalSchemaSets.Kind → Term S bound free s
   | .implicationDistribution => implication_distribution_axiom_set_term
   | .selfImplication => self_implication_axiom_set_term
   | .weakening => weakening_axiom_set_term
@@ -118,13 +118,13 @@ noncomputable def oldTerm {bound free : SortContext S} : PureLogicalSchemaSets.K
   | .quantifierDistribution => quantifier_distribution_axiom_set_term
   | .equalityReflexivity => equality_reflexivity_axiom_set_term
 
-noncomputable def oldValue (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSchemaSets.Kind) : Carrier ℳ :=
+noncomputable defₛ oldValue (hℳ) (kind : PureLogicalSchemaSets.Kind) : Carrier ℳ :=
   (oldTerm kind).eval (templateEnv .nil : Env (expansion hℳ).model [] [])
 
-theoremₛ old_membership (hℳ) (kind : PureLogicalSchemaSets.Kind) (code) :
+theoremₛ old_membership (hℳ kind code) :
     membership ℳ code (oldValue hℳ kind) ↔
       (PureLogicalSchemaSets.condition kind).satisfies (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) := by
-  have hOld : (Formula.iff (membership_formula (.fvar .here) (oldTerm kind)) (PureLogicalSchemaSets.condition kind)).satisfies
+  have hOld : (Formula.iff (membership_formula vₘ[.here] (oldTerm kind)) (PureLogicalSchemaSets.condition kind)).satisfies
       (templateEnv (.cons code .nil) : Env (PureLogicalSchemaStage.expansion hℳ).model [] [s]) := by
     cases kind
     case implicationDistribution => exact PureLogicalSchemaStage.membership_specification hℳ .implicationDistribution code

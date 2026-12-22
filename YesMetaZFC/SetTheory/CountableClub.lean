@@ -44,14 +44,14 @@ theoremₛ ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsO
     (hf : M.IsSetFunctionFromTo I f ω X) (hu : Cc_union_d I f N)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A κ) : M.CardinalLessOrEqual I N κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtainₛ Y, hY := ⟪ranₛ(f)⟫
+  letₛ Y := ⟪ranₛ(f)⟫
   have hfY : M.IsSetFunctionFromTo I f ω Y := ⟨hf.1, hf.2.1, fun i hi => by
-    obtain_dep ⟨A, _, hiA⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨A, _, hiA⟩
     exact ⟨A, (hY A).mpr ⟨i, hiA⟩, hiA⟩⟩
-  obtain ⟨G, hG⟩ := ZFC.surjection_bound_l I hZFC hfY (fun A hA => by
-    obtain_dep ⟨i, hi⟩ := (hY A).mp hA
-    exact ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
-  obtain_dep ⟨H, hH⟩ := hκ.2
+  obtainₛ G from ZFC.surjection_bound_l I hZFC hfY (fun A hA => by
+    obtainₛ i from (hY A).mp hA
+    chaseₛ)
+  obtainₛ H from hκ.2
   apply ZFC.infinite_union_l I hZFC hω hκ (ZF.exists_compositionInjection hZF I hG hH)
   · intro x
     exact (hu x).trans ⟨fun ⟨i, A, hi, hx⟩ => ⟨A, (hY A).mpr ⟨i, hi⟩, hx⟩,
@@ -63,7 +63,7 @@ theoremₛ ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsO
 theoremₛ ZFC.cc_union_countable_l (hZFC) .. (hω hf hu)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A ω) : M.CardinalLessOrEqual I N ω := by
   let hZF := ZFC.models_zf_l hZFC
-  obtainₛ F, hF := ⟪idₛ(ω)⟫ using I
+  letₛ F := ⟪idₛ(ω)⟫ using I
   exact ZFC.cc_union_bound_l I hZFC hω ⟨ZF.omega_cardinal_l I hZF hω, F, hF.1⟩ hf hu hc
 
 /-- 全部内部可数子集组成实际 club，供闭包构造直接使用。 -/
@@ -78,6 +78,6 @@ theoremₛ ZFC.cc_all_l (hZFC) .. (hω) (X : M.Domain) :
   refine (hc N).mpr ⟨?_, cc_union_countable_l I hZFC hω hf hu (fun A hA => ((hc A).mp hA).2)⟩
   intro x hx
   obtain_dep ⟨i, A, hi, hx⟩ := (hu x).mp hx
-  exact ((hc A).mp (hf.output_mem_of_pairMember hi)).1 x hx
+  chaseₛ
 
 end YesMetaZFC.SetTheory

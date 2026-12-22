@@ -52,7 +52,7 @@ theoremₛ delta_image_m {θ} (h : delta_theory_m θ) : RCA0.ParamInd.delta_theo
 theoremₛ rca_image_m {θ} (h : theory_m θ) : RCA0.theory_m (formula_m θ) :=
   RCA0.ParamInd.rca_extends_m (induction_image_m h)
 
-theoremₛ translates_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} (h : Derives theory_m Γ φ) :
+theoremₛ translates_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} (h : Γ ⊢ₘ[theory_m] φ) :
     Derives RCA0.theory_m (Γ.map formula_m) (formula_m φ) :=
   derives_of_axioms_m (fun hθ => Provable.theory_axiom (rca_image_m hθ)) h
 

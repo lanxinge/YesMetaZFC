@@ -19,10 +19,10 @@ theoremₛ s1_function_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M 
     · rintro ⟨p, hp, hpF⟩
       chaseₛ
     · rintro ⟨hx, hφ⟩
-      obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
+      obtainₛ p from (kp_pair_l hKP).total x y
       exact ⟨p, hp, (hf p).mpr ⟨x, hx, y, hφ, hp⟩⟩
   refine ⟨F, ⟨?_, ?_, fun x hx y _ z _ hy hz => hu x hx y z ((entry x y).mp hy).2 ((entry x z).mp hz).2⟩, entry⟩
-  · chaseₛ
-  · chaseₛ
+  · balance via []
+  · balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

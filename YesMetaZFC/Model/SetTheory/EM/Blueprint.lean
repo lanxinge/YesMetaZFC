@@ -27,7 +27,7 @@ set_predicate Bp_set_d / bp_set_m (ω c X B u H J D) in M using I :=
 
 theoremₛ bp_exists_l (hZF : M.Models ZF) (ω c X B u H J : M.Domain) :
     ∃ D, Bp_set_d I ω c X B u H J D := by
-  obtainₛ D, hD := ⟪j ∈ J | Bp_truth_d(ω, c, X, B, u, H, j)⟫ using I
+  letₛ D := ⟪j ∈ J | Bp_truth_d(ω, c, X, B, u, H, j)⟫ using I
   exact ⟨D, hD⟩
 
 theoremₛ Bp_set_d.unique_l (hE : Extensional M) {ω c X B u H J D E}
@@ -44,8 +44,7 @@ theoremₛ Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s}
   constructor
   · intro hd
     obtain_dep ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
-    obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I task
-    balance [truth]
+    balance via [ht.unique_l I task]
   · intro truth
     refine (h j).mpr ⟨hj, a, n, p, task, fun t ht hit => ?_⟩
     balance [Iff.mp _ truth, ind]

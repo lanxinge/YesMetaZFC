@@ -25,7 +25,7 @@ theoremₛ mv_finite_witness_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain) (φ :
       Mv_rel_formula_d B.pair_l ⟨proj_m φ,proj_closed_l φ rfl⟩ K.carrier K.rel Fin.elim0 ↔
         φ.TrueIn (native_l K) := by
     obtain ⟨a⟩ := K.native_l.nonempty
-    have r := mv_rel_formula_read_l B.pair_l K ⟨proj_m φ,proj_closed_l φ rfl⟩ a Fin.elim0
+    haveₛ r := mv_rel_formula_read_l .. ⟨proj_m φ,proj_closed_l φ rfl⟩ a Fin.elim0
     have eq : (fun i : Fin 0 => (Fin.elim0 i : K.native_l.Domain).val) = Fin.elim0 :=
       funext fun i => i.elim0
     have move := congrArg (Mv_rel_formula_d B.pair_l ⟨proj_m φ,proj_closed_l φ rfl⟩ K.carrier K.rel) eq
@@ -84,8 +84,8 @@ theoremₛ gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns :
   classical
   let I := V.pair_l
   let KP₀ := ZF.modelsKP V.zf
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (num_exists_l KP₀)
-  obtain_dep ⟨g,hg⟩ := decode_exists_l V Z hv
+  obtainₛ v from Classical.axiomOfChoice (num_exists_l KP₀)
+  obtainₛ g from decode_exists_l V Z hv
   let f (n : Nat) := GhSyntax.read_m [] [] [] VariableRenaming.id (n+1) n
   have num (K : V.world_m) {F b} (s : V.model.IsFunctionSpace I F V.omega K.carrier) (h : V.model.mem b F)
       (φ : FirstOrder.Sentence ℒ) :

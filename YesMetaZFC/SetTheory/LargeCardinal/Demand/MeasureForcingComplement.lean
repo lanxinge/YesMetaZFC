@@ -52,23 +52,22 @@ theoremₛ rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d 
     image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair ke) e ei ef ff
   have epair {F X Y : M.Domain} (p : M.IsCartesianProduct I F X Y) :=
     image_product_l (hEN := ZE.1) (hPN := KP.exists_pair ke) e ei ef p
-  have hw' := image_omega_kp_l e ei ef Z ke hw
+  haveₛ hw' := image_omega_kp_l via [Z]
   have ewords {X F : M.Domain} (w : Fseq_space_d I ω X F) := image_fseq_l Z ZE e ei ef hw hw' w
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain ⟨k,size⟩ : M.CardinalLessOrEqual I B μ := by
     obtain_dep ⟨l,li⟩ := sm_power_condition_bound_l Z names power ⟨o,ow⟩
-    obtain_dep ⟨s,si⟩ := bound
-    balance [ZF.exists_compositionInjection Z]
-  have oκ' := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) oκ
+    balance [ZF.exists_compositionInjection Z] via [bound]
+  haveₛ oκ' := image_ordinal_l via [Z.1, internal_foundation_l O Z gen]
   have card := small_cardinal_l O CM gen hw (budget.cardinal.1.transitive κ budget.above ω wκ)
     (budget.cardinal.1.transitive κ budget.above μ hμ) ⟨k,size⟩ hb e ei ef ec budget.cardinal
-  obtain_dep ⟨U, pow, f, fi⟩ := sm_power_bound_l CM O gen hb ei ef ec names power
+  obtain_dep ⟨U, pow, f, fi⟩ := fillₛ sm_power_bound_l via []
   obtain_dep ⟨g,gi⟩ := bound
   have newSize := ZF.exists_compositionInjection ZE K fi (einj gi)
-  obtain_dep ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := rq_force_pool_l CM O gen hb ei ef ec hw hμ size pool chart
+  obtain_dep ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := fillₛ rq_force_pool_l via []
   obtain_dep ⟨A,J',charts,align⟩ := rq_reindex_charts_l Z ZE e ei ef CE hw hw' chart lift bij graph
   obtain_dep ⟨L',i',words',index',number⟩ := rq_reindex_words_l Z ZE e ei ef hw hw' words index bij
-  obtainₛ inv, ib, _ := ⟪invₛ(π)⟫ via bij
+  obtainₛ inv, ib, _ := ⟪invₛ(π)⟫
   obtain_dep ⟨h,hi⟩ := small
   have sc := ZF.exists_compositionInjection ZE K ib.1 (einj hi)
   -- 同一对配对词域经字母双射重编，故原规模界仍严格低于保持的 θ。
@@ -83,15 +82,15 @@ theoremₛ rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d 
   obtain_dep ⟨j,jf⟩ := βle
   have size' : ¬ XE.CardinalLessOrEqual K (e θ) H₁ := by
     rintro ⟨a,af⟩
-    obtainₛ t, td := ⟪d ∘ a⟫ via af, db.1
+    obtainₛ t, td := ⟪d ∘ a⟫
     exact ZF.cardinal_not_le_member_l K ZE card (mem.mpr βθ) (ZF.exists_compositionInjection ZE K td (einj jf))
   have label V a (h : Rq_label_bound_d J' V a) : XE.mem a (e Λ) := by
     obtain_dep ⟨d,X,A,δ,q,vd,cd,ad⟩ := h
     obtain_dep ⟨u,_,uv⟩ := bij.2 V ((fn0_function_l ke charts.function).input_mem_of_pairMember vd)
-    obtain ⟨U,u_t,rfl⟩ := (ef U_t u).mp (bij.1.1.input_mem_of_pairMember uv)
-    obtain_dep ⟨c,_,uc⟩ := chart.function.2.1 U u_t
+    obtain ⟨U,u_t,rfl⟩ := (ef U_t u).mp (by chaseₛ)
+    chaseₛ [chart.function] at U as ⟨c,_,uc⟩
     obtain_dep ⟨n,X₀,A₀,δ₀,q₀,_,cc,_,_,_⟩ := chart.row U c uc
-    obtain_dep ⟨d',A',r,vd',cd',_,_,_,_,_⟩ := align.read U c X₀ A₀ δ₀ q₀ V uc cc uv
+    obtain_dep ⟨d',A',r,vd',cd',_,_,_,_,_⟩ := fillₛ align.read .. uc cc uv
     have eq := (fn0_function_l ke charts.function).1.2 V d' d vd' vd
     subst d'
     have eq := (cd.unique_l cd').2.2.1

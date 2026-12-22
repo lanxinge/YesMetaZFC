@@ -25,8 +25,8 @@ theoremₛ Co_generic_root_d.real_trace_l
   obtain_dep ⟨_,prow⟩ := P.row_l W wf hw
   obtain_dep ⟨_,_,_,_,dY,SY,C,_,_,_,trY,srcY,cone,_,zu,_,_,_,_⟩ := root.terminal
   let src := image_smem_l j ji jf k K P.src
-  have head := cone.elementary _ _ _ _ _ zu root.history.first src.1
-  obtain_dep ⟨A',aY,aa⟩ := head.1.1.2.2 (j A₀) ((image_member_l j ji jf).mpr aP)
+  haveₛ head := cone.elementary .. zu root.history.first src.1
+  chaseₛ [head.1] at (j A₀) as ⟨A',aY,aa⟩
   have wP : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have wX := (image_member_l j ji jf).mpr wP
   obtain_dep ⟨C₀,sub,cof,mark⟩ := root.markers
@@ -52,17 +52,17 @@ theoremₛ Co_generic_root_d.real_trace_l
   obtain_dep ⟨b,lb⟩ := root.history.leg_l Z iΩ (.inr li)
   obtain_dep ⟨g,ig⟩ := (cone.domain _).mp iΩ
   obtain_dep ⟨s,_,sx⟩ := ((cone.toIt_embedding_d.comp_l Z root.history.diagram (fun _ h => h) lb lh ig).2 _ _).mp tx
-  have first := root.history.diagram.elementary _ _ _ _ _ _ _ _ _ f root.history.first id src.1 dst.1
-  have tail := cone.elementary _ _ _ _ _ ig id dst.1
-  have wD := first.1.1.output_mem_of_pairMember (first.omega_l I Z ow (image_transitive_l j jf P.transitive) trD src dst wX)
+  haveₛ first := root.history.diagram.elementary .. f root.history.first id src.1 dst.1
+  haveₛ tail := cone.elementary .. ig id dst.1
+  have wD := first.1.1.output_mem_of_pairMember (fillₛ first.omega_l via [image_transitive_l j jf P.transitive])
   have trace : Cl_trace_step_d (j A) (j (v 12)) (j A₀) (j (v 14)) :=
     (cl_trace_step_image_l K k j ji jf).mp ⟨A₁,aD,arc,trA⟩
   obtain_dep ⟨A₂,ai,ea,ta⟩ := trace
-  obtain_dep ⟨A₃,_,ab⟩ := tail.1.1.2.2 A₂ ai
+  chaseₛ [tail.1] at A₂ as ⟨A₃,_,ab⟩
   have eq := head.1.1.1.2 _ _ _ (cone.commute _ _ _ _ _ f zu ig _ _ _ ea ab) aa
   have own := (tail.member_l I Z ow dst srcY sx (eq ▸ ab)).symm
   have st := tail.1.1.input_mem_of_pairMember sx
-  have ww := tail.omega_l I Z ow trD trY dst srcY wD
+  haveₛ ww := tail.omega_l via []
   have nat := tail.natural_l Z ow trD trY dst srcY wD
   have fn := tail.function_l Z ow trD trY dst srcY ww ww sx
   have fixed (fr : Fn0_d (j ω) (j ω) s) : s = x :=
@@ -100,8 +100,7 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   obtain_dep ⟨D,read,dense⟩ := dense
   let ρ : Env N 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
-    code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
-      (.conj (.neg (Formula.extensionalEq (.bound 2) .newest)) (.mem .newest (.bound 3))) }
+    code := closedₛ set! (x R y u) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ¬ (y = x) ∧ x ∈ u⟫ }
   have sat q : φ.denote ρ q ↔ Entry_d N q p R ∧ p ≠ q ∧ N.mem q D := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l W.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq W.1,Formula.satisfies_mem_iff]
@@ -120,31 +119,31 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   rw [tJ,ta] at tag
   have eq : D₀ = S.D := congrFun (rt_tuple_inj_l tag S.code) 0
   subst D₀
-  have ce := (smem_unique_l (kp_pair_l k) W.1 ((co_member0_iff_l k).mp model).2 S.src).1
+  have ce := (fillₛ smem_unique_l .. W.1 ((co_member0_iff_l k).mp model).2 S.src).1
   have trace : Cl_trace_cone_d ω z S.c S.k.val S.J.val S.a.val B A A₀ := by
     change Cl_trace_cone_d ω z C₀ (t 10) (t 18) (t 17) B A A₀ at stable
     rwa [ce,tk,tJ,ta] at stable
   obtain_dep ⟨T',Q',F',H',u',Y',root'⟩ := roots q gq S
   obtain_dep ⟨_,_,comp,ju,_⟩ := fillₛ co_generic_root_compare_l via []
   obtain_dep ⟨A',_,aa,realTrace⟩ := root'.real_trace_l W Z j ji jf wfN hw ow S (fun r gr => (gen.proper r gr).1) aD real trace
-  obtain_dep ⟨J',jj,nsTrace⟩ := ns q gq S T' Q' F' H' u' Y' root'
+  obtain_dep ⟨J',jj,nsTrace⟩ := fillₛ ns via [gq]
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,srcY,cone,_,zu,ku,_,_,_⟩ := root'.terminal
   let src := image_smem_l j ji jf k K S.src
-  have map := cone.elementary _ _ _ _ _ zu root'.history.first src.1
+  haveₛ map := cone.elementary .. zu root'.history.first src.1
   have w' : Co_witness_in_d K ψ (j S.D) (j S.k.val) (j (t 14)) (j S.J.val) (j A₀) (j x) :=
     (co_witness_image_l K k j ji jf ψ).mp (tk ▸ tJ ▸ wit)
   have xS : N.mem x S.D := by
     obtain_dep ⟨b,v,C,g,_,_,_,_,⟨c,pair,ct⟩,_⟩ := wit
     obtain_dep ⟨s,sc,xs⟩ := (kpair_union_l N pair x).mpr (.inl rfl)
     balance [S.transitive, (S.transitive c (S.transitive (t 14) (own 14) c ct) s sc)]
-  obtain_dep ⟨x',_,xx'⟩ := map.1.1.2.2 (j x) ((image_member_l j ji jf).mpr xS)
+  chaseₛ [map.1] at (j x) as ⟨x',_,xx'⟩
   obtain_dep ⟨l,v,C,g,lY,vY,_,_,entry,tC,vC,inj,matrix⟩ := co_witness_move_l Z ow
     (image_transitive_l j jf S.transitive) tr src srcY map ku ju jj aa xx' w'
   obtain_dep ⟨l₀,_,_,_,l₀S,_,_,_,xl₀,_⟩ := w'
-  obtain_dep ⟨l',_,ll'⟩ := map.1.1.2.2 l₀ l₀S
+  chaseₛ [map.1] at l₀ as ⟨l',_,ll'⟩
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,pc,_,zp,_,_,_,_⟩ := root.terminal
   let psrc := image_smem_l j ji jf k K P.src
-  have pmap := pc.elementary _ _ _ _ _ zp root.history.first psrc.1
+  haveₛ pmap := pc.elementary .. zp root.history.first psrc.1
   have old : l' = y := pmap.1.1.1.2 _ _ _ ((comp.2 _ _).mpr ⟨l₀,xl₀,ll'⟩) xy
   have same := (map.entry_l Z ow (image_transitive_l j jf S.transitive) tr src srcY xx' ll' ju).mp xl₀
   have lval := pmap.1.1.1.2 _ _ _ entry same
@@ -153,7 +152,7 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   have agree := co_matrix_trace_l tr
     (fun t ht => ⟨fun h => (nsTrace.1 t h).2,fun h => nsTrace.2 t ht h⟩)
     (fun t ht => (cl_parameter_trace_iff_l.mp realTrace t).trans (and_iff_left ht))
-    ψ (Fin.cases l (fun _ => v)) (Fin.cases lY (fun _ => vY))
+    ψ (Fin.cases l (fun _ => v)) (by rowₛ)
   exact ⟨v,ZF.hmem_of_transitive_l I Z tC vC Ωμ ⟨g,inj⟩,(lval.trans old) ▸ agree.mp matrix⟩
 
 end YesMetaZFC.SetTheory.Pmax

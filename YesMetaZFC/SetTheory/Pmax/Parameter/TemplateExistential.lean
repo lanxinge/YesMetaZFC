@@ -27,8 +27,8 @@ theoremₛ kq_fseq_native_l {X c R ω Q} (src : Smem_d I c X R) (tr : M.Transiti
   have mem (x y : N.Domain) := smem_member_l I src.1 src.2 x y
   have inside (x : N.Domain) (sub : M.MemberSubset x.val D) : M.mem x.val P.val :=
     (mem x P).mp ((pow x).mpr fun y yx => (mem y d).mpr (sub y.val ((mem y x).mp yx)))
-  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))}
-  let ρ : Env N 2 := ⟨Fin.cases ⟨ω,wX⟩ (fun _ => ⟨Q,qX⟩),fun _ => d⟩
+  let φ : UnarySchema 2 := {code := closedₛ set! (F y B) ⟪∃ A ∈ y, ⌜fn0_m⌝ₚ(A, B, F)⟫}
+  let ρ := envₛ[N | ω, Q]
   obtain_dep ⟨F,fX,read⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact .existsMem _ (fn0_delta_l ..)) ρ P
@@ -39,7 +39,7 @@ theoremₛ kq_fseq_native_l {X c R ω Q} (src : Smem_d I c X R) (tr : M.Transiti
   refine ⟨F,fX,fun f => ⟨?_,?_⟩⟩
   · intro h
     obtain_dep ⟨n,nw,ff⟩ := (eval f).mp ((read f).mp h).2
-    exact ⟨n,nw,fn0_function_l kp ff⟩
+    balance [fn0_function_l]
   · rintro ⟨n,nw,ff⟩
     have fN := sc_finite_function_l kp hw tr alg.pair alg.union wX (tr Q qX) nw (fn0_of_function_l kp ff)
     have fD : M.MemberSubset f D := fun p hp => (prod p).mpr (by
@@ -99,7 +99,7 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ := envₛ[N | ω, P, Q, K, H, g, T]
   let φ : UnarySchema 7 := {
-    code := closedₛ kq_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+    code := closedₛ set! (b ω P Q K H g T) ⟪⌜kq_pull_node_m⌝ₚ(ω, P, Q, K, H, g, T, b)⟫ }
   obtain_dep ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact kq_pull_node_delta_l ..) ρ ⟨F,fX⟩
@@ -110,10 +110,10 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
         by balance [Iff.mp, kq_zip0_iff_l]⟩
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,bz,wz⟩
       obtain_dep ⟨m,_,fb⟩ := (space b).mp bF
-      have eq := bz.length_l Z fs fv (fn0_of_function_l kp fb)
+      haveₛ eq := bz.length_l via [fn0_of_function_l kp fb]
       subst m
       have fb₀ := fn0_of_function_l kp fb
-      exact_pack ⟨n,nw,s,map.function.input_mem_of_pairMember st,t,map.function.output_mem_of_pairMember st,
+      exact_pack ⟨n,nw,s,by chaseₛ [map.function] ,t,by chaseₛ [map.function] ,
         v,(labels v).mpr ⟨n,nw,fn0_function_l kp fv⟩,w,wt,fs,ft,fv,fb₀,fw,st,
         by balance [Iff.mpr, kq_zip0_iff_l] ,by balance [Iff.mpr, kq_zip0_iff_l]⟩
   let η : Env M 7 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
@@ -123,7 +123,7 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
     (spec b).trans (and_congr_right fun bF => (sat b).trans (read b bF))
   obtain_dep ⟨V,vTree,vSpec⟩ := tp_prefix_pull_l Z map words space t₀
   have eq := Z.1.eq_of_same_members U V fun b => (pull b).trans (vSpec b).symm
-  exact_pack ⟨F,U,space,uX,eq.symm ▸ vTree,pull⟩
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_TemplatePullback
@@ -154,7 +154,7 @@ private theoremₛ kq_left_real_l {X c R ω P Q L q}
   have proj := (left.projection_l I Z fq).mp rows
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 4 := ⟨fun i => [⟨ω,wX⟩,⟨P,pX⟩,⟨Q,qX⟩,⟨q,bX⟩].get i,fun _ => ⟨q,bX⟩⟩
-  let φ : UnarySchema 4 := {code := closedₛ kq_left_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest}
+  let φ : UnarySchema 4 := {code := closedₛ set! (e ω P Q q) ⟪⌜kq_left_entry_m⌝ₚ(ω, P, Q, q, e)⟫}
   have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
@@ -180,7 +180,7 @@ private theoremₛ kq_left_real_l {X c R ω P Q L q}
       have bP := (kpair_injective_l M p' pab).2 ▸ b'P
       exact (spec e).mpr ⟨(prod e).mpr ⟨i,iw,a,aw,ia⟩,
         (read e).mpr ⟨i,iw,a,aw,ia,p,pQ,b,bP,ip,pab⟩⟩
-  exact ⟨x,eq ▸ yX,proj⟩
+  balance via []
 
 /-- 对实际子树，没有约束绑定值必须预先属于工作模型。整树回收提供其中真正的见证实数。 -/
 theoremₛ kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T}
@@ -205,7 +205,7 @@ theoremₛ kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T}
   subst F'
   obtain_dep ⟨x,t,z,xB,cons,pack,h⟩ := has
   have fx := fn0_of_function_l kp ((ba.2 x).mp xB)
-  obtain_dep ⟨q,fq,qU,_⟩ := (pull.projection_l Z map hw words space pair fx pack.1.1 (eval x t z xB cons pack)).mpr h
+  obtain_dep ⟨q,fq,qU,_⟩ := (fillₛ pull.projection_l via [pack.1.1, eval x t z xB cons pack]).mpr h
   obtain_dep ⟨r,rX,fr,rU⟩ := mh_branch_rank_capture_l Z src tr hw rank wX qX uX space trU ⟨q,fq,qU⟩
   obtain_dep ⟨y,yX,left⟩ := kq_left_real_l Z src tr sep wX pX qX lX rX fr pair prod
   have yB := (ba.2 y).mpr left.1
@@ -213,8 +213,7 @@ theoremₛ kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T}
   obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l I Z hw hz yB aw tail
   obtain_dep ⟨u,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
   exact_pack ⟨y,yX,yB,b,t,u,ab,ft,cons,pack,
-    (pull.projection_l Z map hw words space pair (fn0_of_function_l kp left.1) pack.1.1
-      (eval y t u yB cons pack)).mp ⟨r,fr,rU,left⟩⟩
+    (fillₛ pull.projection_l via [fn0_of_function_l kp left.1, pack.1.1, eval y t u yB cons pack]).mp ⟨r,fr,rU,left⟩⟩
 
 /-- 准备档案给出的原生理论足以在同一模型内回收相邻量词模板的见证。 -/
 theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
@@ -227,9 +226,9 @@ theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
     (v : Fin n → M.Domain) (vX : ∀ i, M.mem (v i) X) (vB : ∀ i, M.mem (v i) B)
     (yes : Rt_truth_d A B (.existsR φ) v) :
     ∃ y, M.mem y X ∧ M.mem y B ∧ Rt_truth_d A B φ (Fin.cases y v) := by
-  obtain_dep ⟨kpX,weak,_,_,th,_⟩ := il_source_theory_l Z wf hw src tr theory
+  obtain_dep ⟨kpX,weak,_,_,th,_⟩ := fillₛ il_source_theory_l via []
   have alg := th.algebra_l I kp tr src
-  obtain_dep ⟨s,sX,seq⟩ := kq_sequence_mem_l Z src tr kpX v vX
+  obtain_dep ⟨s,sX,seq⟩ := fillₛ kq_sequence_mem_l via []
   obtain_dep ⟨o,hz,ow⟩ := hw.1.1
   have no : Num_d 0 o := hz
   obtain_dep ⟨a,na⟩ := num_exists_l kp n
@@ -246,7 +245,7 @@ theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
     exact (cons.2 j x).mpr (.inr ⟨i,edge,ij⟩)
   have has : ∃ x t z, M.mem x B ∧ Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z := by
     obtain_dep ⟨y,yB,truth⟩ := yes
-    obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l I Z hw hz yB aw fB
+    obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := fillₛ cons_exists_l via []
     obtain_dep ⟨z,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
     exact_pack ⟨y,t,z,yB,cons,pack,by balance [Iff.mpr, same, repr.truth_l, Fin.cases, cons_seq]⟩
   obtain_dep ⟨y,yX,yB,b,t,z,ab,ft,cons,pack,branch⟩ :=

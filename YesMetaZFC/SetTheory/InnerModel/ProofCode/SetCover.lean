@@ -29,19 +29,19 @@ theoremₛ pc_named_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c p : M.Domain) :
   exact ⟨fun ⟨T, h, _, F, _, x, _, hf, hx, hp⟩ => ⟨x, ⟨h, T, F, hf, hx⟩, hp⟩,
     fun ⟨x, ⟨h, T, F, hf, hx⟩, hp⟩ => ⟨T, h, (hf.at_l hx).1, F, hf.graph, x, (hf.at_l hx).2.2.1, hf, hx, hp⟩⟩
 
-noncomputable def Pc_table_d (C F : M.Domain) : Prop :=
+noncomputable defₛ Pc_table_d (C F : M.Domain) : Prop :=
   ∀ p, M.mem p F ↔ ∃ c, M.mem c C ∧ ∃ x, Pc_eval_d c x ∧ KPair_d M p c x
 
 noncomputable def pc_table_s : S1_binary 0 := pc_named_s.image
 
-theoremₛ pc_table_sat_l (hM : M.Models KPi) (ρ) (C F : M.Domain)
+theoremₛ pc_table_sat_l (hM : M.Models KPi) (ρ C F)
     (hc : ∀ c, M.mem c C → Ps_valid_d c) : pc_table_s.schema.denote ρ C F ↔ Pc_table_d C F := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [pc_table_s, S1_binary.image_sat_l hKP]
   · simp only [pc_named_sat_l hKP]; rfl
   · intro c h
-    obtain_dep ⟨x, hx⟩ := ps_eval_total_l hM (hc c h)
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total c x
+    obtainₛ x from ps_eval_total_l hM (hc c h)
+    obtainₛ p from (kp_pair_l hKP).total c x
     exact ⟨p, (pc_named_sat_l hKP ρ c p).mpr ⟨x, hx, hp⟩⟩
   · intro c _ p q hp hq
     obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
@@ -55,8 +55,8 @@ theoremₛ pc_table_exists_l (hM C hc) :
   let ρ := jh_env_l C
   obtain ⟨F, hf⟩ := KP.s1_image_l hKP pc_named_s ρ C (by
     intro c h
-    obtain_dep ⟨x, hx⟩ := ps_eval_total_l hM (hc c h)
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total c x
+    obtainₛ x from ps_eval_total_l hM (hc c h)
+    obtainₛ p from (kp_pair_l hKP).total c x
     exact ⟨p, (pc_named_sat_l hKP ρ c p).mpr ⟨x, hx, hp⟩⟩) (by
     intro c _ p q hp hq
     obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
@@ -94,7 +94,7 @@ variable {M : Structure.{u}}
 
 noncomputable def pc_code_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (pc_cert_m .newest (.bound 2)) (pc_at_m .newest (.bound 1) (.bound 3) (.bound 4))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..))) }
 
@@ -112,21 +112,21 @@ theoremₛ pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem 
   let η := jh_env_l X
   obtain ⟨B, hb⟩ := KP.s1_collection_l hKP pc_code_s η X (by
     intro x h
-    obtain_dep ⟨c, hc⟩ := (pc_coded_iff_l hM x).mpr (hx x h)
+    obtainₛ c from (pc_coded_iff_l hM x).mpr (hx x h)
     exact ⟨c, (pc_code_sat_l hKP η x c).mpr hc⟩)
-  let e : Fin 3 → Fin 5 := Fin.cases 0 (Fin.cases 2 (fun _ => 1))
+  let e : Fin 3 → Fin 5 := [0, 2, 1].get
   let ρ := (η.push X).push B
   let δ : Delta0UnarySchema 2 := {
     code := closedₛ[by simp -implicitDefEqProofs [pc_code_s.matrix.code.closed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (pc_code_s.matrix.code.erase.rename e))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (pc_code_s.matrix.delta0.rename_l e)) }
   have he c x w : (((ρ.push c).push x).push w).reindex e = ((η.push x).push c).push w := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   have hδ c : δ.toUnarySchema.denote ρ c ↔ ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧
       pc_code_s.matrix.toUnarySchema.denote ((η.push x).push c) w := by
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtainₛ C, hC := ⟪c ∈ B | hδ(c)⟫ via₀ hKP
+  letₛ C := ⟪c ∈ B | hδ(c)⟫ via₀ hKP
   have source c (hc : M.mem c C) : ∃ x, M.mem x X ∧ Pc_eval_d c x := by
     obtain_dep ⟨x, hx, w, _, hw⟩ := ((hC c).mp hc).2
     exact ⟨x, hx, (pc_code_sat_l hKP η x c).mp ((pc_code_s.sat_l η x c).mpr ⟨w, hw⟩)⟩
@@ -141,14 +141,14 @@ theoremₛ pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem 
   refine ⟨C, F, hf, ⟨?_, ?_, ?_⟩, fun x hx => ?_⟩
   · intro p hp
     obtain_dep ⟨c, hc, x, hx, hp⟩ := (hf p).mp hp
-    exact ⟨c, hc, x, bound hc hx, hp⟩
+    balance via []
   · intro c hc
     obtain_dep ⟨x, hx, h⟩ := source c hc
-    exact ⟨x, hx, hf.entry_l.mpr ⟨hc, h⟩⟩
+    balance [hf.entry_l.mpr]
   · intro c _ x _ y _ hx hy
     exact pc_eval_unique_l hM (hf.entry_l.mp hx).2 (hf.entry_l.mp hy).2
   · obtain_dep ⟨c, hc, he⟩ := onto x hx
-    exact ⟨c, hc, hf.entry_l.mpr ⟨hc, he⟩⟩
+    balance [hf.entry_l.mpr]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_SetCover

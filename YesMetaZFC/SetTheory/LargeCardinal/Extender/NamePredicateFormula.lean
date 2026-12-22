@@ -43,16 +43,15 @@ theoremₛ eg_request_formula_l :
     ∃ ψ : BinarySchema 4, ∀ (p x : N.Domain) (y z : M.Domain),
       Eg_denote_d ω V j d χ C p.val y → M.mem x.val V → Rd_entry_d x.val z j →
       (ψ.denote ρ p x ↔ M.mem y z) := by
-  let body : Formula 1 10 := eg_request_m (.bound 7) (.bound 8) (.bound 9) (.bound 5)
-    (.bound 4) (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  let body := set! (u n q f x p _ V d C) ⟪⌜eg_request_m⌝ₚ(V, d, C, p, x, u, n, q, f)⟫
+  have closed : body.FreeClosed := by closedₛ [body]
   let test : Formula 1 10 := .conj (.mem .newest .newest) (pr_base_m body)
   have ct : test.FreeClosed := ⟨⟨rfl,rfl⟩,pr_base_closed_l _ closed⟩
   let ψ : BinarySchema 4 := {
     code := closedₛ[(rt_exists_closed_l (d := 6) (n := 4) test).mpr ct] rt_exists_m 4 test }
   refine ⟨ψ,fun p x y z den xv xz => ?_⟩
   obtain_dep ⟨n,q,f,tag,name,val⟩ := den
-  apply Iff.trans _ (name.belongs_l Z hw ob lv dv vx cv emb trace cl piece val xv xz).symm
+  apply Iff.trans _ (fillₛ name.belongs_l via []).symm
   have read (v : Fin 4 → N.Domain) :
       Formula.satisfies (rt_push_d ((ρ.push p).push x) 4 v) test ↔
         M.mem (v 0).val R ∧ Eg_request_d V d C p.val x.val (v 0).val (v 1).val (v 2).val (v 3).val := by
@@ -65,7 +64,7 @@ theoremₛ eg_request_formula_l :
   constructor
   · rintro ⟨v,ur,tag',D,Dv,pow,T,tv,inv,entry⟩
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l tag'
-    exact ⟨D,Dv,pow,T,tv,inv,_,entry,ur⟩
+    balance via []
   · rintro ⟨D,Dv,pow,T,tv,inv,u,pair,ur⟩
     have uw := hs.2.1 u ur
     have qw := (po_pair_bound_l tw uw pair).1

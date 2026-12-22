@@ -37,7 +37,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
           (∀ x, M.mem x γ → ∃ q, N.mem q (nu_pred_class_l I hU g) ∧ H x q) ∧
           (∀ q, N.mem q (nu_pred_class_l I hU g) ↔ ∃ x, M.mem x γ ∧ H x q) ∧
           ∀ x y q r, H x q → H y r → (N.mem q r ↔ M.mem x y) := by
-  obtain_dep ⟨hU,model,s,diag,below,subsets⟩ := cl_ns_raw_subsets_l CM hw wΩ reg ns pos order gen
+  obtain_dep ⟨hU,model,s,diag,below,subsets⟩ := fillₛ cl_ns_raw_subsets_l via []
   let N := nu_pred_structure_l I hU Z
   let nk := ZF.modelsKP (ZFC.models_zf_l model)
   obtain_dep ⟨f,ff,fs⟩ := cl_ind_next_graph_l Z hΩ.1 club
@@ -55,36 +55,36 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
     obtain_dep ⟨x,ox,ix⟩ := hr i hi
     exact ⟨fun _ => x,fun _ => ix,(KP.ord0_sat_l K (⟨fun _ => x,fun _ => Ω⟩ : Env M 1) .newest).mpr ox⟩
   refine_pack ⟨hU,s,fr,gr,model,diag,fs,gs,?_,ordinalClass s (fun i hi => ⟨i,hΩ.1.mem hi,diag i hi⟩),below,?_,?_,?_⟩
-  · obtain_dep ⟨c,hc⟩ := nu_const_exists_l I Z (κ := Ω) C
+  · obtainₛ c from nu_const_exists_l I Z (κ := Ω) C
     let r : Fin 3 → Nu_rep_m I Ω := Fin.cases c (Fin.cases s fun _ => fr)
     let ρ : Env N 3 := ⟨fun i => nu_pred_class_l I hU (r i),fun _ => nu_pred_class_l I hU c⟩
-    let φ : Formula 1 3 := cl_ind_next_m (.bound 0) (.bound 1) (.bound 2)
+    let φ := set! (C a b) ⟪⌜cl_ind_next_m⌝ₚ(C, a, b)⟫
     have fc : φ.FreeClosed := cl_ind_next_m_freeClosed _ _ _ rfl rfl rfl
     have sat := (nu_pred_project_l hU CM φ fc r ρ (fun _ => rfl) Ω).mpr (by
       refine ⟨Ω,hU.top,?_⟩
       intro i hi
-      obtain_dep ⟨b,_,ib⟩ := ff.2.1 i hi
+      chaseₛ [ff] at i as ⟨b,_,ib⟩
       let v : Fin 3 → M.Domain := Fin.cases C (Fin.cases i fun _ => b)
-      exact ⟨v,Fin.cases (hc i hi) (Fin.cases (diag i hi) fun _ => ib),
+      exact ⟨v,(by rowₛ [hc i hi, diag i hi]),
         (cl_ind_next_sat_l (⟨v,fun _ => Ω⟩ : Env M 3) ..).mpr ((fs i b).mp ib).2⟩)
     exact ⟨nu_pred_class_l I hU c,⟨c,hc,rfl⟩,(cl_ind_next_sat_l ρ ..).mp sat⟩
-  · chaseₛ
+  · balance via []
   · apply ordinalClass fr
     intro i hi
-    obtain_dep ⟨x,hx,ix⟩ := ff.2.1 i hi
+    chaseₛ [ff] at i as ⟨x,hx,ix⟩
     exact ⟨x,hΩ.1.mem hx,ix⟩
-  · obtain_dep ⟨u,hu⟩ := nu_const_exists_l I Z (κ := Ω) γ
-    obtain_dep ⟨v,hv⟩ := nu_const_exists_l I Z (κ := Ω) π
+  · obtainₛ u from nu_const_exists_l I Z (κ := Ω) γ
+    obtainₛ v from nu_const_exists_l I Z (κ := Ω) π
     let r : Fin 4 → Nu_rep_m I Ω := Fin.cases s (Fin.cases u (Fin.cases v fun _ => gr))
     let ρ : Env N 4 := ⟨fun i => nu_pred_class_l I hU (r i),fun _ => nu_pred_class_l I hU u⟩
-    let φ : Formula 1 4 := cl_otp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+    let φ := set! (i β p θ) ⟪⌜cl_otp_m⌝ₚ(i, β, p, θ)⟫
     have fc : φ.FreeClosed := by balance [cl_otp_m_freeClosed, Eq.refl]
     have sat := (nu_pred_project_l hU CM φ fc r ρ (fun _ => rfl) Ω).mpr (by
       refine ⟨Ω,hU.top,?_⟩
       intro i hi
-      obtain_dep ⟨b,_,ib⟩ := gf.2.1 i hi
+      chaseₛ [gf] at i as ⟨b,_,ib⟩
       let a : Fin 4 → M.Domain := Fin.cases i (Fin.cases γ (Fin.cases π fun _ => b))
-      exact ⟨a,Fin.cases (diag i hi) (Fin.cases (hu i hi) (Fin.cases (hv i hi) fun _ => ib)),
+      exact ⟨a,(by rowₛ [diag i hi, hu i hi, hv i hi]),
         (cl_otp_sat_l K (⟨a,fun _ => Ω⟩ : Env M 4) ..).mpr ((gs i b).mp ib).2⟩)
     obtain_dep ⟨A,R,F,slice⟩ := (cl_otp_sat_l nk ρ ..).mp sat
     let T : N.Domain := nu_pred_class_l I hU gr
@@ -103,7 +103,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
       · intro qa
         obtain_dep ⟨_,i,id,iq⟩ := slice.carrier_l.mp qa
         obtain_dep ⟨a,aΩ,ia⟩ := (below i).mp id
-        obtain_dep ⟨x,xγ,ax⟩ := p.1.1.2.2 a aΩ
+        chaseₛ [p] at a as ⟨x,xγ,ax⟩
         obtain_dep ⟨z,xz⟩ := nu_pred_image_total_l I hU Z x
         have iz := (nu_pred_entry_l hU CM ia xz iπ).mpr ax
         exact ⟨x,xγ,(inj.1.1.2 i q z iq iz).symm ▸ xz⟩
@@ -118,7 +118,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
     · intro x xγ
       obtain_dep ⟨a,xa⟩ := nu_pred_image_total_l I hU Z x
       have aA := (source a).mpr ⟨x,xγ,xa⟩
-      obtain_dep ⟨y,yT,ay⟩ := iso.function.2.1 a aA
+      chaseₛ [iso.function] at a as ⟨y,yT,ay⟩
       exact_pack ⟨y,yT,a,aA,xa,ay⟩
     · intro y
       constructor
@@ -164,25 +164,25 @@ theoremₛ cl_ns_bounded_const_l {Ω A β} {U} (hU : Nu_filter_d Ω U)
   obtain_dep ⟨e,ee⟩ := small
   obtain_dep ⟨b,ib⟩ := nu_pred_image_total_l I hU Z β
   obtain_dep ⟨E,iE⟩ := nu_pred_image_total_l I hU Z e
-  have inj := nu_pred_injection_l hU CM ip ib iE ee
-  obtain_dep ⟨v,vb,qv⟩ := inj.1.2.2 q qp
+  haveₛ inj := nu_pred_injection_l via []
+  chaseₛ [inj] at q as ⟨v,vb,qv⟩
   have bs := (seed.2 b).mpr ⟨β,βΩ,ib⟩
   obtain_dep ⟨a,_,av⟩ := (seed.2 v).mp (seed.1.transitive b bs v vb)
-  let φ : Formula 1 3 := Formula.existsMem (.bound 0) (rd_entry0_m .newest (.bound 2) (.bound 3))
+  let φ := set! (z y R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have fc : φ.FreeClosed := ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
-  let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases a fun _ => e),fun _ => A⟩
-  let τ : Env N 3 := ⟨Fin.cases p (Fin.cases v fun _ => E),fun _ => p⟩
+  let ρ := envₛ[A, a, e]
+  let τ := envₛ[p, v, E]
   have left : Formula.satisfies ρ φ ↔ ∃ x, M.mem x A ∧ Rd_entry_d x a e := by
     simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have right : Formula.satisfies τ φ ↔ ∃ x, N.mem x p ∧ Rd_entry_d x v E := by
     simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l nZ.1]
     rfl
-  obtain_dep ⟨x,hx,xe⟩ := left.mp ((nu_pred_elementary_l hU CM φ fc ρ τ (Fin.cases ip (Fin.cases av fun _ => iE))).mp
+  obtain_dep ⟨x,hx,xe⟩ := left.mp ((nu_pred_elementary_l hU CM φ fc ρ τ (by rowₛ)).mp
     (right.mpr ⟨q,qp,qv⟩))
   obtain_dep ⟨t,xt⟩ := nu_pred_image_total_l I hU Z x
   have eq := inj.2 t q v ((nu_pred_entry_l hU CM xt av iE).mpr xe) qv
-  exact ⟨x,hx,eq ▸ xt⟩
+  balance via []
 
 /-- 常值嵌入逐个保持并反映标准自然数码。 -/
 theoremₛ cl_ns_num_l {Ω x : M.Domain} {U : M.Domain → Prop} (hU) {m : Nat}
@@ -220,8 +220,8 @@ theoremₛ cl_ns_syntax_l {ω Ω} {U} (hU s) (hw : M.IsOmega ω) (wΩ : M.mem ω
     exact ⟨i,(nu_pred_image_member_l I hU in₀ iw).mp hn,in₀⟩
   · obtain_dep ⟨C,k,hC,ck⟩ := scode_numbering_l I Z hw
     obtain_dep ⟨D,iD⟩ := nu_pred_image_total_l I hU Z C
-    let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => C),fun _ => ω⟩
-    let τ : Env N 2 := ⟨Fin.cases w (fun _ => D),fun _ => w⟩
+    let ρ := envₛ[ω, C]
+    let τ := envₛ[w, D]
     have d := (scode_sat_l (kp_pair_l (ZF.modelsKP nZ)) nZ.1 τ (.bound 0) (.bound 1)).mp
       ((nu_pred_elementary_l hU CM (scode_m (.bound 0) (.bound 1)) (scode_m_freeClosed _ _ rfl rfl) ρ τ
         (Fin.cases iw fun _ => iD)).mpr ((scode_sat_l I Z.1 ρ (.bound 0) (.bound 1)).mpr hC))
@@ -292,8 +292,7 @@ theoremₛ cl_ns_em_labels_l {ω Ω ℓ} {U} (hU s hw) (oΩ : M.IsOrdinal Ω) (s
   · obtain_dep ⟨k,hk,kw⟩ := nw.1.1
     obtain_dep ⟨n,hn,nk⟩ := (nat k).mp kw
     have empty x (hx : M.mem x n) : False := by
-      obtain_dep ⟨q,xq⟩ := nu_pred_image_total_l I hU Z x
-      balance [hk, Iff.mpr, nu_pred_image_member_l]
+      balance [hk, Iff.mpr, nu_pred_image_member_l] via [nu_pred_image_total_l I hU Z x]
     exact Or.inr ⟨n,hn,k,nk,(ZF.ordinalAddition_zero_iff Z I empty).mpr rfl,
       (ZF.ordinalAddition_zero_iff nZ J hk).mpr rfl⟩
 

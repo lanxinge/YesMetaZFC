@@ -51,7 +51,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw
 
 /-- 一个有界的 K 关系足以生成整个遗传片段。 -/
-theoremₛ Dj_local_seed_d.predicate_l {t : D.Domain} (card : D.IsCardinal J t)
+theoremₛ Dj_local_seed_d.predicate_l {t} (card : D.IsCardinal J t)
     (it : M.mem i t.val) (seed : Dj_local_seed_d k ω i t.val T) :
     ∃ a R, M.mem a t.val ∧ M.IsSetRelationOn I R a ∧ Dj_core_d k ω R ∧
       ∀ x, Dj_hered_d k ω t.val x → Ja_member_d R x := by
@@ -77,7 +77,7 @@ theoremₛ Dj_local_seed_d.predicate_l {t : D.Domain} (card : D.IsCardinal J t)
       exact ⟨x.val,y.val,Model.Forcing.Internal.image_kpair_l (M := D) (N := M) e im.full pair⟩
     · intro x y xy
       obtain_dep ⟨u,v,rfl,rfl,uv⟩ := KP.kp_edge_reflect_l l k e im.inj im.full rel.1 xy
-      exact ⟨(rel.2 u v uv).1,(rel.2 u v uv).2⟩
+      balance [rel.2]
   obtain_dep ⟨A,tc,all⟩ := seed.2.2
   have oa := (KP.kp_ord_image_l l k e im.inj im.full).mp ca.1
   exact ⟨a.val,R.val,below,out,R.property,fun x hx =>

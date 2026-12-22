@@ -49,7 +49,7 @@ theoremₛ Tg_raw_answer_result_d.input_l
   have fs := context.finite_l nx native.1
   let J := rt_pair_l fs.transitive nc native.1 fs.pair
   have ext := rt_model_ext_l native.1 fs.transitive nc
-  obtain_dep ⟨y,hy,xy⟩ := letters.1.1.2.2 x input
+  chaseₛ [letters] at x as ⟨y,hy,xy⟩
   have hy₀ := (carrier y).mp hy
   let a : P.Domain := ⟨⟨y,hy₀.1⟩,fs.transitive (θ.bound 6).val (θ.bound 6).property ⟨y,hy₀.1⟩ hy₀.2⟩
   have point : Rd_entry_d x a.val.val p := ((restriction.2 x y).mp xy).2
@@ -77,6 +77,6 @@ theoremₛ Tg_raw_answer_result_d.input_l
   refine_pack ⟨m',H',r',r,y₀,f',ε,successor,hyA,?_,control,next,code,entries,play,endt,keep,proper⟩
   intro e
   have eq := congrArg (fun a => a.val.val) (even (parity.mpr e))
-  exact injective y₀ x a.val.val (Eq.mp (congrArg (fun a => Rd_entry_d y₀ a p) eq) played) point
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

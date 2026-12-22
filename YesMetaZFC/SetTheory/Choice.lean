@@ -32,7 +32,7 @@ theorem choice_set_l (A : M.Domain)
   exact hc A ⟨hn, hd⟩
 
 /-- 原选择集公理给出一个模型内关系，为源集的每个非空内部子集唯一选值。 -/
-theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S : M.Domain) :
+theoremₛ selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S : M.Domain) :
     ∃ C, ∀ T, M.MemberSubset T S → (∃ x, M.mem x T) →
       ∃ x, M.mem x T ∧ M.PairMember I T x C ∧
         ∀ y, M.mem y T → M.PairMember I T y C → y = x := by
@@ -55,7 +55,7 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
     intro a haA
     obtain_dep ⟨_, T, _, ⟨x, hx⟩, ht⟩ := (ha a).mp haA
     obtain_dep ⟨p, hp⟩ := I.total T x
-    exact ⟨p, (ht p).mpr ⟨x, hx, hp⟩⟩) (by
+    balance via []) (by
     intro a haA b hbA hn ⟨p, hpa, hpb⟩
     obtain_dep ⟨_, T, _, _, ht⟩ := (ha a).mp haA
     obtain_dep ⟨_, V, _, _, hv⟩ := (ha b).mp hbA
@@ -74,7 +74,7 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
   obtain_dep ⟨x, hx, hc⟩ := (ht p).mp hpa
   refine ⟨x, hx, ⟨p, hc, hpC⟩, fun y hy ⟨q, hq, hqC⟩ => ?_⟩
   have he := hp q ⟨hqC, (ht q).mpr ⟨y, hy, hq⟩⟩
-  exact (I.injective (he ▸ hq) hc).2
+  balance [I.injective]
 
 section Syntax
 omit h
@@ -98,7 +98,7 @@ end
 noncomputable def enum_step_m (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ enum_step_body_m 𝒞 (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theorem enum_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ enum_step_sat_l .. (I)
     (hE : Extensional M) (ρ : Env M 3) (F x : M.Domain) :
     (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x := by
   simp only [schema_read, enum_step_m]
@@ -107,7 +107,7 @@ theorem enum_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
 end Syntax
 
 /-- 每个集合是某个内部序数的集合编码满射像；空集也由零长度枚举统一处理。 -/
-theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S : M.Domain) :
+theoremₛ ordinal_enum_l .. (I S) :
     ∃ κ F, M.IsOrdinal κ ∧ M.IsSetFunctionFromTo I F κ S ∧ M.IsSetSurjectiveOnto I F κ S := by
   classical
   let hZF := models_zf_l h
@@ -120,7 +120,7 @@ theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
     have hop : M.IsClassFunctionOnTransfiniteSequences I ((enum_step_m 𝒞).denote ρ) := by
       intro F _
       let φ : UnarySchema 1 := {
-        code := closedₛ .neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))) }
+        code := closedₛ set! (y R) ⟪¬ (∃ x, ⟨x, y⟩[𝒞] ∈ R)⟫ }
       obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF φ (⟨fun _ => F, fun _ => F⟩ : Env M 1) S
       have ht : Rem_d I S F T := by
         intro x
@@ -142,7 +142,7 @@ theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
         have := hu hv; subst V
         exact hy.elim (fun hy => False.elim (hn ⟨y, hy.1⟩)) And.right
     obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I S
-    obtain_dep ⟨F, hF⟩ := ZF.recursiveSequence_exists hZF I ρ (enum_step_m 𝒞) hop hκ.1
+    obtain_dep ⟨F, hF⟩ := fillₛ ZF.recursiveSequence_exists via [hop, hκ.1]
     have step i x (hi : M.PairMember I i x F) :
         ∃ f, M.IsRestrictionOf I f F i ∧ Enum_step_d I S C a f x := by
       obtain_dep ⟨f, hf, hx⟩ := hF.2 i ((hF.1.2.2 i).mpr ⟨x, hi⟩) x hi
@@ -168,8 +168,8 @@ theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
         by_cases hmem : ∃ i, M.PairMember I i y F
         · chaseₛ
         · exact False.elim (hx.1 y ((ht y).mpr ⟨hy, fun ⟨i, hi⟩ => hmem ⟨i, ((hf'.2 i y).mp hi).2⟩⟩))
-    rcases hκ.1.wellOrder.linear.compare i (hf.input_mem_of_pairMember hi)
-        j (hf.input_mem_of_pairMember hj) with he | hij | hji
+    rcases hκ.1.wellOrder.linear.compare i (by chaseₛ)
+        j (by chaseₛ) with he | hij | hji
     · exact h.1.eq_of_same_members i j he
     · exact False.elim (impossible hi hj hij)
     · exact False.elim (impossible hj hi hji)

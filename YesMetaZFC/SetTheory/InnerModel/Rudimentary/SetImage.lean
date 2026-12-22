@@ -22,7 +22,7 @@ theoremₛ rd_family_image_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     have hnT : Nonempty {x : M.Domain // M.mem x T} := hn.elim fun ⟨a, ha⟩ => ⟨⟨a, ut a ha⟩⟩
     let φ : Formula 1 4 := rd_member_m k (.bound 1) (.bound 2) (.bound 3) (.bound 0)
     obtain_dep ⟨R, hRC, hR⟩ := rt_delta_l hKP hC hTC ht hnT φ
-      (by simp -implicitDefEqProofs [φ]) (rd_member_delta_l ..) id
+      (by closedₛ) (rd_member_delta_l ..) id
     have hR : Rt_table_d T (fun e => Rd_mem_d k (e 1).val (e 2).val (e 3).val (e 0).val) R :=
       hR.congr_l fun e => rd_member_sat_l hKP _ k _ _ _ _
     obtain_dep ⟨P, hPC, hP⟩ := rt_power_l hKP hC hU 2
@@ -39,8 +39,8 @@ theoremₛ rd_family_image_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
       obtain_dep ⟨e, he, _⟩ := (hP p).mp hp
       exact_pack ⟨(e 0).val, (e 1).val, (e 2).val, (e 0).property, (e 1).property, (e 2).property, (fiber e he).mp hz⟩
     · rintro ⟨a, b, c, ha, hb, hc, hz⟩
-      let e : Rt_env U 2 := Fin.cases ⟨a, ha⟩ (Fin.cases ⟨b, hb⟩ (fun _ => ⟨c, hc⟩))
-      obtain ⟨p, hp⟩ := rt_tuple_exists_l hKP (fun i => (e i).val)
+      let e : Rt_env U 2 := [⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩].get
+      obtainₛ p from rt_tuple_exists_l hKP (fun i => (e i).val)
       exact ⟨p, (hP p).mpr ⟨e, hp, trivial⟩, (fiber e hp).mpr hz⟩
   · obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hU hU hU
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)

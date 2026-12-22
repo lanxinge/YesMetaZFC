@@ -73,14 +73,12 @@ theoremₛ Ew_raw_d.pair_l (tu : M.TransitiveSet U) (size : M.CardinalLessOrEqua
     · exact (raw.node p).mpr ((rows.node p pe).enlarge_l agree.sub agree.sub)
     · exact (col.function.bound_l qz).1
   obtain_dep ⟨D₁,ed,dg,ds,names⟩ := ew_representatives_l Z hw dc col m.inject.1 sm eg
-    (ZF.countable_insert_l I Z hw small add)
+    (fillₛ ZF.countable_insert_l via [Z])
   have qd := ed q ((add q).mpr (.inr rfl))
   have dx := agree.sub _ agree.index
   obtain_dep ⟨X',R',count,nonempty,yes,read⟩ := raw.diagram_l Z hw oa lx dx base col diag fin co
     (ja_value_closed_l K oa lx) acc dg ds
-  obtain_dep ⟨f,e,left,fe,all,sync⟩ := rows.realize_l C hw reg wc hh tn cl wn closed emb
-    (ja_value_trans_l K lv) vv tu size yy pp up base.nonempty dc map dz sub seq fam fl fa fb
-    count (nonempty ⟨q,qd⟩) yes
+  obtain_dep ⟨f,e,left,fe,all,sync⟩ := fillₛ rows.realize_l via [ja_value_trans_l K lv, base.nonempty, nonempty ⟨q,qd⟩]
   obtain_dep ⟨h,right,keep,eval⟩ := (read e fe all).evaluate_l Z raw dg names m card
   have refl : Ra_agree_d d V V := ⟨agree.index,fun _ h => h,agree.small,fun _ h _ => h⟩
   have old := fam.supports_l Z hw ob lv base.nonempty refl (ja_value_closed_l K ob lv).1 map dz seq

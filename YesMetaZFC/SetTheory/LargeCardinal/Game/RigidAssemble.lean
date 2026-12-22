@@ -50,12 +50,12 @@ theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
       exact nε.symm ▸ hi
     · change M.mem (ε.bound 0) (ρ.bound 5)
       exact ωε.symm ▸ hwU
-    · let φ : Formula 1 4 := tt_pool_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+    · let φ := set! (ω n U D) ⟪⌜tt_pool_m⌝ₚ(ω, n, U, D)⟫
       let f : Fin 4 → Term 29 := fun i => [.bound 0,.bound 3,.bound 5,.bound 6].get i
       let g : Fin 4 → Term 29 := fun i => [.bound 0,.bound 3,.bound 9,.bound 10].get i
       change Formula.satisfies ξ (φ.bind g)
       apply (Formula.satisfies_bind ξ g φ).mpr
-      apply (Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ]) ?_).mp
+      apply (Formula.closed_env_l φ (by closedₛ) ?_).mp
         ((Formula.satisfies_bind ρ f φ).mp oldPool)
       funext i
       exact Fin.cases ωε.symm (Fin.cases nε.symm (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
@@ -80,12 +80,12 @@ theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
       obtain_dep ⟨v, drop, ⟨hg, hd⟩, _⟩ := elastic
       simp only [Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       refine ⟨v, ?_, hg, hd⟩
-      let φ : Formula 1 5 := td_dcp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+      let φ := set! (n m D t u) ⟪⌜td_dcp_m⌝ₚ(n, m, D, t, u)⟫
       let f : Fin 5 → Term 13 := fun i => [.bound 5,.bound 2,.bound 8,.bound 1,.bound 0].get i
       let g : Fin 5 → Term 30 := fun i => [.bound 14,.bound 15,.bound 17,.bound 21,.bound 0].get i
       change Formula.satisfies (ξ.push v) (φ.bind g)
       apply (Formula.satisfies_bind (ξ.push v) g φ).mpr
-      apply (Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ]) ?_).mp
+      apply (Formula.closed_env_l φ (by closedₛ) ?_).mp
         ((Formula.satisfies_bind (χ.push v) f φ).mp drop)
       funext i
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
@@ -95,16 +95,13 @@ theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
       refine_balance [Iff.mpr, Formula.satisfies_bind]
       apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l ?_).mp
         ((tg_query_row_iff_l _).mp queries).1
-      funext i
-      exact Fin.cases (ωψ.trans ωε.symm) (Fin.cases eψ (Fin.cases lψ
-        (Fin.cases (nψ.trans mχ.symm) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
-    · let φ : Formula 1 4 := tt_pool_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+      rowₛ [ωψ.trans ωε.symm, eψ, lψ, nψ.trans mχ.symm]
+    · let φ := set! (ω n U D) ⟪⌜tt_pool_m⌝ₚ(ω, n, U, D)⟫
       let f : Fin 4 → Term 29 := fun i => [.bound 0,.bound 9,.bound 11,.bound 12].get i
       let g : Fin 4 → Term 29 := fun i => [.bound 0,.bound 14,.bound 15,.bound 17].get i
       change Formula.satisfies ξ (φ.bind g)
       apply (Formula.satisfies_bind ξ g φ).mpr
-      apply (Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ]) ?_).mp
+      apply (Formula.closed_env_l φ (by closedₛ) ?_).mp
         ((Formula.satisfies_bind ρ f φ).mp fullPool)
       funext i
       exact Fin.cases ωε.symm (Fin.cases mχ.symm (Fin.cases eqV.symm (Fin.cases rfl (fun j => Fin.elim0 j)))) i

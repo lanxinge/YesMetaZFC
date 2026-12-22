@@ -23,25 +23,25 @@ theoremₛ ev_push_basis_l (h) {D E f U V B μ} (fn)
     obtain ⟨T, im⟩ := ev_image_l I h fn (hu.1 A au)
     refine ⟨T, ?_, im, fun _ hc => im.unique_l I h.1 hc⟩
     obtain ⟨S, hs⟩ := fe_pull_exists_l I h fn T
-    exact (push T).mpr ⟨fun y hy => ((im y).mp hy).elim fun x ⟨_, xy⟩ => fn.output_mem_of_pairMember xy,
+    exact (push T).mpr ⟨fun y hy => ((im y).mp hy).elim fun x ⟨_, xy⟩ => by chaseₛ,
       S, hu.2.2.1 A S au (fun x hx => by
         obtain ⟨y, _, xy⟩ := fn.2.2 x (hu.1 A au x hx)
         exact (hs x).mpr ⟨y, (im y).mpr ⟨x, hx, xy⟩, xy⟩)
-        (fun x hx => ((hs x).mp hx).elim fun y ⟨_, xy⟩ => fn.input_mem_of_pairMember xy), hs⟩
+        (fun x hx => ((hs x).mp hx).elim fun y ⟨_, xy⟩ => by chaseₛ), hs⟩
   obtainₛ C, hc := ⟪ranₛ(g)⟫
   have gc : M.IsSetFunctionFromTo I g B C := ⟨hg.1, hg.2.1, fun A ha =>
     (hg.2.2 A ha).imp fun T ht => ⟨(hc T).mpr ⟨A, ht.2⟩, ht.2⟩⟩
-  refine ⟨C, ⟨fun T ht => ((hc T).mp ht).elim fun A at' => hg.output_mem_of_pairMember at', ?_⟩,
+  refine ⟨C, ⟨fun T ht => ((hc T).mp ht).elim fun A at' => by chaseₛ, ?_⟩,
     ZF.ordinal_image_bound_l I h μo bs gc (fun T ht => ((hc T).mp ht).imp fun A at' =>
-      ⟨hg.input_mem_of_pairMember at', at'⟩)⟩
+      ⟨by chaseₛ, at'⟩)⟩
   intro T tv
   obtain ⟨_, S, su, pre⟩ := (push T).mp tv
   obtain ⟨A, ab, as⟩ := basis.2 S su
-  obtain ⟨W, wc, aw⟩ := gc.2.2 A ab
+  chaseₛ [gc] at A as ⟨W, wc, aw⟩
   refine ⟨W, wc, fun y hy => ?_⟩
   obtain ⟨x, hx, xy⟩ := (((read A W).mp aw).2 y).mp hy
   obtain ⟨z, zt, xz⟩ := (pre x).mp (as x hx)
-  exact fn.1.2 x z y xz xy ▸ zt
+  balance [fn.1.2]
 
 set_predicate Ev_fiber_upper_d / ev_fiber_upper_m (ω f g h) in M using I :=
   ⟪Formula.satisfies_isFunctionFromTo_iff(h, ω, ω) ∧ ∀ i j a b,
@@ -62,7 +62,7 @@ theoremₛ ev_fiber_upper_l (h) {ω f g} (hw : M.IsOmega ω)
   let o := hw.isOrdinal K
   obtain ⟨z, hz, zw⟩ := hw.1.1
   have value {j b} (hb : Ev_fiber_max_d I f g j b) : M.mem b ω := hb.1.elim
-    (fun ⟨i, _, ib⟩ => gf.output_mem_of_pairMember ib) (fun zero =>
+    (fun ⟨i, _, ib⟩ => by chaseₛ) (fun zero =>
       (h.1.eq_of_same_members b z (fun x => iff_of_false (zero x) (hz x))).symm ▸ zw)
   have le0 b (bw : M.mem b ω) : Ev_ord_le_d z b :=
     (o.compare_eq_l h.1 zw bw).elim Or.inr (fun c => c.elim Or.inl (fun hb => (hz b hb).elim))
@@ -76,10 +76,10 @@ theoremₛ ev_fiber_upper_l (h) {ω f g} (hw : M.IsOmega ω)
     have cell : Fi_fiber_d I f j A := fun i => (ha i).trans ⟨fun ⟨x, xs, ix⟩ => (hs x).mp xs ▸ ix,
       fun ij => ⟨j, (hs j).mpr rfl, ij⟩⟩
     have aw : M.MemberSubset A ω := fun i hi => ff.input_mem_of_pairMember ((cell i).mp hi)
-    obtain ⟨V, hV⟩ := ev_image_l I h gf aw
+    obtainₛ V from ev_image_l I h gf aw
     have eq a : M.mem a V ↔ Ev_fiber_values_d I f g j a :=
       (hV a).trans (exists_congr fun i => and_congr (cell i) Iff.rfl)
-    obtainₛ r, hr := ⟪g ↾ A⟫ using I
+    letₛ r := ⟪g ↾ A⟫ using I
     have rt := hr.isSetFunctionFromTo gf aw
     have rv : M.IsSetFunctionFromTo I r A V := ⟨rt.1, rt.2.1, fun i hi => (gf.2.2 i (aw i hi)).imp fun a ha =>
       ⟨(hV a).mpr ⟨i, hi, ha.2⟩, (hr.2 i a).mpr ⟨hi, ha.2⟩⟩⟩
@@ -88,7 +88,7 @@ theoremₛ ev_fiber_upper_l (h) {ω f g} (hw : M.IsOmega ω)
     classical
     by_cases ne : ∃ a, M.mem a V
     · obtain ⟨b, bv, max⟩ := ZF.finite_max_l I h hw o vf
-        (fun a av => ((eq a).mp av).elim fun i ⟨_, ia⟩ => gf.output_mem_of_pairMember ia) ne
+        (fun a av => ((eq a).mp av).elim fun i ⟨_, ia⟩ => by chaseₛ) ne
       exact ⟨b, ⟨Or.inl ((eq b).mp bv), fun a av => max a ((eq a).mpr av)⟩⟩
     · exact ⟨z, ⟨Or.inr hz, fun a av => (ne ⟨a, (eq a).mpr av⟩).elim⟩⟩
   case unique =>
@@ -115,24 +115,24 @@ theoremₛ ev_push_dom_l (Z : M.Models ZFC) {ω N f U V H μ} (hw)
   have sat g u : φ.denote ρ g u ↔ Ev_fiber_upper_d I ω f g u := readₛ ev_fiber_upper_sat_l I h.1 ..
   obtain ⟨_, v, hv, read⟩ := ZFC.collect_choice_l I Z φ ρ H (fun g hg =>
     (ev_fiber_upper_l I h hw fn ((hN g).mp (dom.1 g hg)) fib).imp fun u hu => (sat g u).mpr hu)
-  obtainₛ Q, hQ := ⟪ranₛ(v)⟫
+  letₛ Q := ⟪ranₛ(v)⟫
   have vq : M.IsSetFunctionFromTo I v H Q := ⟨hv.1, hv.2.1, fun g hg =>
     (hv.2.2 g hg).imp fun u hu => ⟨(hQ u).mpr ⟨g, hu.2⟩, hu.2⟩⟩
   refine ⟨Q, ⟨fun u hu => ((hQ u).mp hu).elim fun g gu => (hN u).mpr ((sat g u).mp (read g u gu)).1, ?_⟩,
-    ZF.ordinal_image_bound_l I h μo hs vq (fun u hu => ((hQ u).mp hu).imp fun g gu => ⟨hv.input_mem_of_pairMember gu, gu⟩)⟩
+    ZF.ordinal_image_bound_l I h μo hs vq (fun u hu => ((hQ u).mp hu).imp fun g gu => ⟨by chaseₛ, gu⟩)⟩
   intro a ha
   obtainₛ b, bf, readb := ⟪a ∘ f⟫ via fn, ((hN a).mp ha)
   obtain ⟨g, hg, W, wu, cmp⟩ := dom.2 b ((hN b).mpr bf)
-  obtain ⟨u, uq, gu⟩ := vq.2.2 g hg
+  chaseₛ [vq] at g as ⟨u, uq, gu⟩
   have upper := (sat g u).mp (read g u gu)
-  obtain ⟨T, hT⟩ := ev_compare_set_l I h ω a u
-  obtain ⟨S, hS⟩ := fe_pull_exists_l I h fn T
+  obtainₛ T from ev_compare_set_l I h ω a u
+  obtainₛ S from fe_pull_exists_l I h fn T
   have sw : M.MemberSubset S ω := fun i hi => ((hS i).mp hi).elim fun j ⟨_, ij⟩ => fn.input_mem_of_pairMember ij
   refine ⟨u, uq, T, (push T).mpr ⟨fun j hj => ((hT j).mp hj).1, S, hu.2.2.1 W S wu (fun i iw => ?_) sw, hS⟩, hT⟩
   obtain ⟨_, x, y, ix, iy, xy⟩ := (cmp i).mp iw
   obtain ⟨_, j, ij, jx⟩ := (readb i x).mp ix
-  have jw := fn.output_mem_of_pairMember ij
-  obtain ⟨z, zw, jz⟩ := upper.1.2.2 j jw
+  chaseₛ as jw : M.mem j ω
+  chaseₛ [upper.1] at j as ⟨z, zw, jz⟩
   have yz := upper.2 i j y z ij iy jz
   have xz : Ev_ord_le_d x z := by
     rcases xy with xy | rfl <;> rcases yz with yz | rfl

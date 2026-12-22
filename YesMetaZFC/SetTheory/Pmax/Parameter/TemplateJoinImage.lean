@@ -39,7 +39,7 @@ theoremₛ kq_pair_table_image_l {ω L J} (hw : M.IsOmega ω)
   · rintro ⟨p,pL,ab,pk⟩
     obtain ⟨p₀,pL₀,rfl⟩ := (ef L p).mp pL
     obtain_dep ⟨a₀,aw,b₀,bw,pab⟩ := (prod p₀).mp pL₀
-    obtain ⟨k₀,_,rfl⟩ := (ef ω k).mp (funE.output_mem_of_pairMember pk)
+    obtain ⟨k₀,_,rfl⟩ := (ef ω k).mp (by chaseₛ)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E ab (image_kpair_l e ef pab)
     exact ⟨em.mpr aw,em.mpr bw,oc_pair_image_l Z ZE e ei ef
       ((tab a₀ b₀ k₀).mp ⟨p₀,pL₀,pab,(entry p₀ k₀ J).mpr pk⟩).2.2⟩
@@ -61,7 +61,7 @@ theoremₛ kq_join_graph_image_l {ω L J N o F g} (map : Pf_map_d I ω F g)
   refine ⟨by balance [pf_map_image_l] ,fun u v n uv nw fu => ?_⟩
   obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
-  have h := read u₀ v₀ n₀ uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)
+  haveₛ h := read .. uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)
   transferₛ from h via e
 
 end YesMetaZFC.SetTheory.Pmax

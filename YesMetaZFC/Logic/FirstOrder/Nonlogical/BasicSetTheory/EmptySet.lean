@@ -17,40 +17,40 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- 恒假分离谓词。 -/
-noncomputable def empty_predicate {free : SetContext} : SetPredicate free where
-  body := ¬ₘ ((.bvar .here : SetTerm [SetSort.set] free) ≐ₘ .bvar .here)
+noncomputable defₛ empty_predicate {free} : SetPredicate free where
+  body := ¬ₘ ((bₘ[.here] : SetTerm [SetSort.set] free) ≐ₘ bₘ[.here])
 
 /-- 规范新元素不等于自身的否定条件。 -/
 noncomputable def empty_condition {bound free : SetContext} :
     SetFormula bound (SetSort.set :: free) :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ¬ₘ (element ≐ₘ element)
 
 /-- 一个集合没有元素的成员规格。 -/
-noncomputable def empty_set_spec {bound free : SetContext}
+noncomputable defₛ empty_set_spec {bound free}
     (empty : SetTerm bound free) : SetFormula bound free :=
   membership_specification empty empty_condition
 
 /-- 空集存在性的闭句。 -/
 noncomputable def empty_set_exists : SetSentence :=
-  let candidate : SetOpenTerm [SetSort.set] := .fvar .here
+  let candidate : SetOpenTerm [SetSort.set] := vₘ[.here]
   (empty_set_spec candidate).existsFreeTop SetSort.set
 
 /-- 一个集合至少含有一个元素。 -/
-noncomputable def set_has_member {bound free : SetContext}
+noncomputable defₛ set_has_member {bound free}
     (source : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (element ∈ₘ source.weakenFree SetSort.set).existsFreeTop SetSort.set
 
 /-- 一个集合没有任何元素。 -/
-noncomputable def set_has_no_members {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ set_has_no_members ..
+    (source) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (¬ₘ (element ∈ₘ source.weakenFree SetSort.set)).forallFreeTop SetSort.set
 
 /-- 一个集合不等于空集常量。 -/
-noncomputable def set_nonempty_condition {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ set_nonempty_condition ..
+    (source) : SetFormula bound free :=
   ¬ₘ (source ≐ₘ (∅ₘ : SetTerm bound free))
 
 /-- 由恒假分离实例生成的空集理论。 -/
@@ -64,7 +64,7 @@ noncomputable def empty_set_definition_instance {bound free : SetContext}
 
 /-- 空集常量的闭定义公理。 -/
 noncomputable def empty_set_definition_axiom : SetSentence :=
-  let candidate : SetOpenTerm [SetSort.set] := .fvar .here
+  let candidate : SetOpenTerm [SetSort.set] := vₘ[.here]
   Metatheory.Formula.forall_close
     (empty_set_definition_instance candidate)
 
@@ -102,49 +102,8 @@ theoremₛ empty_separation_spec_iff
             (member ↔ₘ ¬ₘ reflexive)) := by
     apply FirstOrder.Derives.imp_intro
     apply FirstOrder.Derives.iff_intro
-    · apply FirstOrder.Derives.iff_intro
-      · derive_prop
-      · have hNotReflexive :
-            (¬ₘ reflexive) ::
-              (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
-                reflexive :: FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
-              ¬ₘ reflexive :=
-          FirstOrder.Derives.assumption (T := T) List.mem_cons_self
-        have hSourceMember :
-            (¬ₘ reflexive) ::
-              (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
-                reflexive :: FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
-              sourceMember :=
-          FirstOrder.Derives.contradiction_elim
-          (FirstOrder.Derives.assumption (T := T) (by simp : reflexive ∈
-            ((¬ₘ reflexive) ::
-              (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
-                reflexive :: FreshVariable.extendContext SetSort.set Γ)))
-          hNotReflexive
-        have hConjunction := FirstOrder.Derives.conj_intro
-          hSourceMember hNotReflexive
-        exact FirstOrder.Derives.iff_elim_right
-          (FirstOrder.Derives.assumption (T := T) (by simp :
-            (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ∈
-              ((¬ₘ reflexive) ::
-                (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
-                  reflexive :: FreshVariable.extendContext SetSort.set Γ)))
-          hConjunction
-    · apply FirstOrder.Derives.iff_intro
-      · derive_prop
-      · have hConjunction :
-            (sourceMember ∧ₘ ¬ₘ reflexive) ::
-              (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
-                FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
-                  sourceMember ∧ₘ ¬ₘ reflexive :=
-          FirstOrder.Derives.assumption (T := T) List.mem_cons_self
-        exact FirstOrder.Derives.iff_elim_right
-          (FirstOrder.Derives.assumption (T := T) (by simp :
-            (member ↔ₘ ¬ₘ reflexive) ∈
-              ((sourceMember ∧ₘ ¬ₘ reflexive) ::
-                (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
-                  FreshVariable.extendContext SetSort.set Γ)))
-          (FirstOrder.Derives.conj_elim_right hConjunction)
+    · derive_prop
+    · derive_prop
   simpa [SetPredicate.separation_condition, SetPredicate.atNewest,
     empty_condition, empty_predicate, element, member, sourceMember,
     reflexive, FreshVariable.newest] using!

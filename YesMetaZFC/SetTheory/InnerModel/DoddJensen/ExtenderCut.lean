@@ -29,8 +29,7 @@ theoremₛ Dj_present_d.cut_family_l {L D W p g}
   have sub : M.MemberSubset A D := fun y ya => ((ran y).mp ya).elim fun _ xy =>
     j'.inject.1.output_mem_of_pairMember xy
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (ra_cut_m (.bound 5) .newest (.bound 2)))
+    code := closedₛ set! (x y z R A) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ⌜ra_cut_m⌝ₚ(A, w, y)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (ra_cut_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases g (fun _ => W)), fun _ => D⟩
   have read i y : φ.denote ρ y i ↔ ∃ x, M.mem x D ∧ Rd_entry_d i x g ∧ Ra_cut_d W x y := by
@@ -41,12 +40,11 @@ theoremₛ Dj_present_d.cut_family_l {L D W p g}
     obtain_dep ⟨v, _, iv, val⟩ := (read i y).mp h
     exact (fn0_function_l k fg).1.2 i v x iv ix ▸ val
   obtain_dep ⟨_,_,ob,lev⟩ := pool.1.2
-  obtain_dep ⟨h, ch, fh, spec⟩ := ja_uniform_l Z ob lev pool.1.1 cd φ ρ
-    (Fin.cases cd (Fin.cases cg (fun _ => cw))) (by
+  obtain_dep ⟨h, ch, fh, spec⟩ := ja_uniform_l Z ob lev pool.1.1 cd φ ρ (by rowₛ) (by
       intro i ik
       obtain_dep ⟨x, xa, ix⟩ := fg.2.1 i ik
       obtain_dep ⟨y, ya, val⟩ := cut i x ix
-      exact ⟨y, sub y ya, (read i y).mpr ⟨x, sub x xa, ix, val⟩⟩)
+      balance via [])
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix (spec i y iy)⟩
   intro i y iy
   obtain_dep ⟨_, _, ix⟩ := fg.2.1 i (fh.bound_l iy).1
@@ -79,9 +77,9 @@ theoremₛ cut_l {ξ f g x y} (xd : M.mem ξ δ) (fg : M.mem f G) (gg)
     have measure := s.measure_l Z pool sq full choice origin target pres (x := ⟨c, η, cg, yd⟩) cz
     obtain_dep ⟨i, ⟨v, iv, val⟩, he, hp, hm⟩ :=
       s.realize_l Z (s.pull_l Z yd xl pt) (s.inter_l Z left (s.inter_l Z right measure))
-    obtain_dep ⟨x', _, vx⟩ := (s.functions _ fg).2.1 v (xl.1.bound_l iv).2
-    obtain_dep ⟨y', _, vy⟩ := (s.functions _ gg).2.1 v (xl.1.bound_l iv).2
-    obtain_dep ⟨z', _, iz⟩ := wc.1.2.1 i (xl.1.bound_l iv).1
+    chaseₛ [(s.functions _ fg), (xl.1.bound_l iv).2] at v as ⟨x', _, vx⟩
+    chaseₛ [(s.functions _ gg), (xl.1.bound_l iv).2] at v as ⟨y', _, vy⟩
+    chaseₛ [wc.1, (xl.1.bound_l iv).1] at i as ⟨z', _, iz⟩
     have ix := (fa.value_l xl.1 (s.functions _ fg) iv).mpr vx
     have iy := (gb.value_l xl.1 (s.functions _ gg) iv).mpr vy
     rw [s.member_l Z (y := u) wz gy, s.member_l Z (y := t) wz fx, ← he z' x' iz ix, ← hp z' y' iz iy,
@@ -92,7 +90,7 @@ theoremₛ cut_l {ξ f g x y} (xd : M.mem ξ δ) (fg : M.mem f G) (gg)
   · exact (check z (s.trans_l Z x (s.bound_l Z (x := t) fx) z h.1)).mpr h
 
 theoremₛ closed_l : Ra_closed_d V T := by
-  refine ⟨s.rud_l Z pres pool choice, ?_⟩
+  refine ⟨(fillₛ s.rud_l via []), ?_⟩
   intro x xt y cut
   obtain_dep ⟨t, tx⟩ := s.onto_l Z xt
   obtain_dep ⟨g, gg, all⟩ := pres.cut_family_l Z pool t.member

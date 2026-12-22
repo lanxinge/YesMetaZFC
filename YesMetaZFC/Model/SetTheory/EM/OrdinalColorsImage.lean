@@ -36,7 +36,7 @@ theoremₛ tuples_image_l (wo : N.IsOmega (e ω)) (s : N.Domain) :
       (bp_inc_image_l Z W e ei full f (hw.members_areOrdinals k n nw) (fun _ h => ok.mem h)).mp inc⟩
   · rintro ⟨n, nw, fn, inc⟩
     obtain_dep ⟨m, q, mw, fq, rfl, rfl⟩ :=
-      image_finite_function_pull_l Z W e ei full hw wo nw (fn0_function_l l fn)
+      (fillₛ image_finite_function_pull_l via [fn0_function_l l fn])
     exact (image_member_l e ei full).mpr ((t.tuples q).mpr ⟨m, mw, fn0_of_function_l k fq,
       (bp_inc_image_l Z W e ei full fq (hw.members_areOrdinals k m mw) (fun _ h => ok.mem h)).mpr inc⟩)
 
@@ -47,14 +47,14 @@ theoremₛ indiscernible_l {H} (sub : M.MemberSubset H κ)
        (∀ s, Fn0_d n (e H) s → N.IsIncreasingOrdinalSequence J s n → ¬ Rd_entry_d i s (e E)))) :
     Mc_indiscernible_d I ω c X B u H := by
   intro a b F r n m p s q code nw mw fp fs fq si qi
-  obtain_dep ⟨i, edge, read⟩ := t.read a b F r n m p code nw mw fp
+  obtain_dep ⟨i, edge, read⟩ := fillₛ t.read via [nw]
   have entry := image_entry_iff_l e ei full (KP.exists_pair k) W.1
   have ord x (xh : M.mem x H) := ok.mem (sub x xh)
   have lift {s} (fs : Fn0_d n H s) (inc : M.IsIncreasingOrdinalSequence I s n) :
       Fn0_d (e n) (e H) (e s) ∧ N.IsIncreasingOrdinalSequence J (e s) (e n) := by
     have fn := fn0_function_l k fs
     exact ⟨fn0_of_function_l l (image_function_l (hEN := W.1) (hPN := KP.exists_pair l) e ei full fn),
-      (bp_inc_image_l Z W e ei full fn inc.1.1.1 ord).mp inc⟩
+      (fillₛ bp_inc_image_l via [inc.1.1.1]).mp inc⟩
   obtain ⟨ss, is'⟩ := lift fs si
   obtain ⟨qq, iq⟩ := lift fq qi
   have sat v (fv : Fn0_d n H v) := (entry i v E).symm.trans (read v (fv.mono_target_l sub))

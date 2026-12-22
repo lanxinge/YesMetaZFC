@@ -81,12 +81,12 @@ theoremₛ cl_countable_rows_source_l {C c R : M.Domain}
     let w : Fin 19 → (W[K,src,R]).Domain := fun n => ⟨v n,Rt_tuple_d.members_l tag tr r₀.property n⟩
     let ρ : Env W[K,src,R] 3 := ⟨fun i => [L,Y,U].get i,fun _ => L⟩
     let η : Env W[K,src,R] 4 := ⟨fun i => [ω,T₀,g₀,p₀].get i,fun _ => ω⟩
-    let ψ : Formula 1 3 := co_ns_trace0_m (.bound 0) (.bound 1) (.bound 2)
+    let ψ := set! (J Y z) ⟪⌜co_ns_trace0_m⌝ₚ(J, Y, z)⟫
     have read : Formula.satisfies (image_env_l (Subtype.val : (W[K,src,R]).Domain → M.Domain) ρ) ψ ↔
         Co_ns_trace0_d L.val Y.val U.val := co_ns_trace0_sat_l ..
     have truth : Formula.satisfies ρ ψ := by balance [Iff.mpr, smem_delta_image_l, co_ns_trace0_delta_l]
     have trace₀ : Co_ns_trace0_d L Y U := (co_ns_trace0_sat_l ρ ..).mp truth
-    let χ : Formula 1 4 := kc_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+    let χ := set! (ω T h x) ⟪⌜kc_cover_m⌝ₚ(ω, T, h, x)⟫
     have read₀ : Formula.satisfies (image_env_l (Subtype.val : (W[K,src,R]).Domain → M.Domain) η) χ ↔
         Kc_cover_d ω.val T g p := kc_cover_sat_l Z.1 ..
     have truth₀ : Formula.satisfies η χ := by balance [Iff.mpr, smem_delta_image_l, kc_cover_delta_l]
@@ -169,7 +169,7 @@ theoremₛ Cl_limit_row_table_d.decode_condition_l
   have fn := (co_injection_inside_l Z P.src P.transitive P.kpD (v 8).property (v 0).property (v 9).property).mpr inj
   have small := co_injection_restrict_l P.kpD sub fn
   let ρ : Env W 1 := ⟨fun _ => v 2,fun _ => v 2⟩
-  let φ : Formula 1 1 := KP.ord0_m .newest
+  let φ := class! ⟪x | ⌜KP.ord0_m⌝ₚ(x)⟫
   have truth : Formula.satisfies ρ φ := by transferₛ from row.limit.1 via P.src
   have oδ : W.IsOrdinal (v 2) := (KP.ord0_sat_l P.kpD ρ .newest).mp truth
   have eq : v 0 = P.w := Subtype.ext P.omega_eq.symm

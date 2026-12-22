@@ -17,7 +17,7 @@ open scoped Symbols
 
 /-! ## 良序 -/
 
-noncomputable def well_order_condition {bound free : SetContext}
+noncomputable defₛ well_order_condition {bound free}
     (relation carrier : SetTerm bound free) : SetFormula bound free :=
   is_linear_order_formula relation carrier ∧ₘ
     natural_order_least_element_condition relation carrier
@@ -30,8 +30,8 @@ noncomputable def well_order_definition_instance {bound free : SetContext}
 noncomputable def well_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (well_order_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 noncomputable def well_order_theory : SetTheory :=
   Theory.insert well_order_definition_axiom
@@ -39,7 +39,7 @@ noncomputable def well_order_theory : SetTheory :=
 
 /-! ## 有限自然数项 -/
 
-noncomputable def finite_numeral_term {bound free : SetContext} : Nat → SetTerm bound free
+noncomputable defₛ finite_numeral_term {bound free} : Nat → SetTerm bound free
   | 0 => (∅ₘ : SetTerm bound free)
   | number + 1 => Sₘ(finite_numeral_term number)
 

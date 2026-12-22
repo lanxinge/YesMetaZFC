@@ -32,7 +32,7 @@ theoremₛ sbc_path_delta_l {d} (U b m F q H : Term d) : (sbc_path_m U b m F q H
     (.conj (.atom ..) (num0_delta_l ..)) (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (sb_at0_delta_l ..) (.conj (rd_entry0_delta_l ..) (sbc_add_delta_l ..))))))))))
 
-theoremₛ Sbc_path_d.step_l {k : M.Models KP} (tr : M.TransitiveSet U) (fu : M.mem F U)
+theoremₛ Sbc_path_d.step_l {k} (tr : M.TransitiveSet U) (fu : M.mem F U)
     (path : Sbc_path_d k U b m F q H) (row : Rd_entry_d r D H) :
     M.mem r m ∧ M.mem D U ∧ ((r = q ∧ Num_d 0 D) ∨
       ∃ i, M.mem i b ∧ ∃ j, M.mem j r ∧ ∃ E, M.mem E U ∧ Sb_at_d (kp_pair_l k) 3 F r i j ∧
@@ -50,7 +50,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 /-- 在包含程序的传递基本运算闭集中给出前缀的记录和覆盖槽集。 -/
-theoremₛ sbc_path_l (tr : M.TransitiveSet U) (cl : Rd_closed_d U) (fu : M.mem F U)
+theoremₛ sbc_path_l (tr) (cl : Rd_closed_d U) (fu)
     (form : Sfm_d I ω m F) (bound : Sbound_d I F b)
     (roots : Ss1_roots_d I F m T V) (rv : M.mem r V) :
     ∃ q, M.mem q T ∧ ∃ D H, M.mem D U ∧ M.mem H U ∧ Sbc_path_d k U b m F q H ∧ Rd_entry_d r D H := by
@@ -92,7 +92,7 @@ theoremₛ sbc_path_l (tr : M.TransitiveSet U) (cl : Rd_closed_d U) (fu : M.mem 
     · obtain_dep ⟨s,sm,d,dU,t,body⟩ := prev z zg
       refine ⟨s,sm,d,dU,t,body.imp_right ?_⟩
       rintro ⟨l,lb,v,vs,u,uu,record,h,ok⟩
-      exact ⟨l,lb,v,vs,u,uu,record,lift h,ok⟩
+      balance via []
     · exact ⟨a,am,D,du,tag,.inr ⟨i,ib,j,jr,E,eu,(sb_at0_read_l tr fu).mpr op,lift edge,
         (ins i).mpr (.inr rfl),fun x h => (ins x).mpr (.inl h),fun x => (ins x).mp⟩⟩
 

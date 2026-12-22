@@ -39,7 +39,7 @@ theoremₛ Il_history_sequence_d.frames_l {H} (seq : Il_history_sequence_d Z (ω
     refine ⟨?_,?_,?_⟩
     · intro r v hr code
       obtain_dep ⟨i,ir⟩ := (range r).mp hr
-      exact (read ir code).2.1
+      balance [read]
     · intro i hi
       obtain_dep ⟨r,ir⟩ := (seq.domain i).mp hi
       obtain_dep ⟨v,code,len,_⟩ := seq.rows i r ir
@@ -60,7 +60,7 @@ theoremₛ Il_history_sequence_d.frames_l {H} (seq : Il_history_sequence_d Z (ω
       · exact_pack ⟨r,v,hr,cr,fun _ _ h => h,by balance [seq.keep j]⟩
   exact ⟨C,range,frames,fun s v hs code => by
     obtain_dep ⟨i,ir⟩ := (range s).mp hs
-    exact (read ir code).2.2⟩
+    balance [read]⟩
 
 end
 
@@ -109,12 +109,12 @@ theoremₛ il_history_root_l {ω d D V c N R m} (hw : M.IsOmega ω)
       Il_history_sequence_d Z (ω := ω) (α := v 0) (T := v 1) (Q := v 2) (G := v 3) H ∧
       Rd_entry_d z d (v 2) ∧ Rd_entry_d z c (v 4) ∧ Rd_entry_d z m (v 6) ∧
       ∃ f, Rd_entry_d z f (v 7) ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
-  obtain_dep ⟨z,α,T,Q,G,Q',G',A,F,f,hz,hs,small,large,pair,_,zd,zc,zm,zf,identity⟩ := il_pair_root_l Z hw sub hm cut
+  obtain_dep ⟨z,α,T,Q,G,Q',G',A,F,f,hz,hs,small,large,pair,_,zd,zc,zm,zf,identity⟩ := fillₛ il_pair_root_l via []
   let v : Fin 8 → M.Domain := fun i => [α,T,Q,G,Q',G',A,F].get i
   have frame : Il_frame_d I ω α T v := ⟨fun _ h => h,fun i j => ⟨fun h => ⟨h,(small.order.bound i j h).2⟩,And.left⟩,
     small,large,pair⟩
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
-  obtainₛ C, hC := ⟪{r}⟫
+  letₛ C := ⟪{r}⟫
   obtainₛ H, fn, vals := ⟪α ↦ r⟫ using I via ((hC r).mpr rfl)
   have one i (hi : M.mem i α) : i = z := ((hs i).mp hi).elim (fun h => (hz i h).elim) (Z.1.eq_of_same_members i z)
   refine_pack ⟨z,r,H,v,hz,hs,code,(vals z r).mpr ⟨hs.predecessor_mem,rfl⟩,frame,⟨fn.1,fn.2.1,?_,?_⟩,
@@ -149,14 +149,14 @@ theoremₛ Il_history_sequence_d.append_l {ω α T Q G H r : M.Domain}
     rcases (entries i s).mp is with is₀ | ⟨ei,es⟩
     · obtain_dep ⟨u,uc,hu,su,uq,ug⟩ := seq.rows i s is₀
       refine_pack ⟨u,uc,hu,⟨fun j hj => opt (su.length j hj),fun j k => ?_,su.small,su.large,su.pair⟩,?_,?_⟩
-      · exact (su.order j k).trans (and_congr_left fun hk => (oldcmp j k (su.length k hk)).symm)
+      · balance [su.order, and_congr_left, oldcmp, su.length]
       · intro j x
-        exact (uq j x).trans (and_congr_right fun hj => (oldmodel j x (su.length j hj)).symm)
+        balance [uq, and_congr_right, oldmodel, su.length]
       · intro j k f
-        exact (ug j k f).trans (and_congr_right fun hk => (oldarrow j k f (su.length k hk)).symm)
+        balance [ug, and_congr_right, oldarrow, su.length]
     · subst i s
       refine_pack ⟨v,code,hs,frame,?_,?_⟩
-      · chaseₛ [frame.small]
+      · balance via [frame.small]
       · intro i j f
         exact ⟨fun g => ⟨(frame.small.order.bound i j (frame.small.map_bound_l Z g)).2,g⟩,And.right⟩
   · intro i j t s u w ij it js uc wc
@@ -185,7 +185,7 @@ theoremₛ il_history_append_limit_l {ω α T Q G H c X R P}
         ∀ y, M.mem y Y → ∃ i g x, M.mem i α ∧ It_map_d (v 5) i α g ∧ Rd_entry_d x y g := by
   obtain_dep ⟨C,range,fam,input⟩ := seq.frames_l Z small
   obtain_dep ⟨r,v,code,hs,frame,ord,models,⟨e,arrows⟩,inc,d,Y,W,P',m,D,e₀,S,f,ad,am,af,
-    model,sub,cut,fb,fe,legs,cover,move⟩ := il_history_limit_l Z hw hl small br fam input cp
+    model,sub,cut,fb,fe,legs,cover,move⟩ := fillₛ il_history_limit_l via []
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have oldcmp {i j : M.Domain} (hj : M.mem j α) : Rd_entry_d i j (v 1) ↔ Rd_entry_d i j T :=
     (ord i j).trans ⟨fun h => h.elim id (fun h => (no (h.1 ▸ hj)).elim),Or.inl⟩

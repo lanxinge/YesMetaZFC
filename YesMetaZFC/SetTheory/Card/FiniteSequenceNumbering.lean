@@ -51,13 +51,13 @@ theoremₛ fseq_snoc_total_l (hZF : M.Models ZF) {κ X W Q J L A m n F}
     (hJ : M.IsSetFunctionFromTo I J W κ) (hA : M.IsFunctionSpace I A m X)
     (hL : M.IsSetFunctionFromTo I L A κ) (hs) (hF : M.IsSetFunctionFromTo I F n X) :
     ∃ z, M.mem z κ ∧ Fseq_snoc_d I Q J L m F z := by
-  obtainₛ P, hP := ⟪F ↾ m⟫ using I
+  letₛ P := ⟪F ↾ m⟫ using I
   have hm : M.MemberSubset m n := fun i hi => (hs i).mpr (Or.inl hi)
-  obtain_dep ⟨a, ha, hPa⟩ := hL.2.2 P ((hA P).mpr (hP.isSetFunctionFromTo hF hm))
-  obtain_dep ⟨x, hx, hFx⟩ := hF.2.2 m hs.predecessor_mem
-  obtain_dep ⟨b, hb, hxb⟩ := hQ.2.2 x hx
-  obtain ⟨p, hp⟩ := I.total a b
-  obtain_dep ⟨z, hz, hpz⟩ := hJ.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)
+  chaseₛ [hL, ((hA P).mpr (hP.isSetFunctionFromTo hF hm))] at P as ⟨a, ha, hPa⟩
+  chaseₛ [hF, hs.predecessor_mem] at m as ⟨x, hx, hFx⟩
+  chaseₛ [hQ] at x as ⟨b, hb, hxb⟩
+  obtainₛ p from I.total a b
+  chaseₛ [hJ, ((hW p).mpr ⟨a, ha, b, hb, hp⟩)] at p as ⟨z, hz, hpz⟩
   balance via []
 
 /-- 同一内部递归表在每个内部自然数层都给出实际单射 X^n → κ。 -/
@@ -81,7 +81,7 @@ theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ ∀ i, ¬ M.mem i z :=
       (hStep.2 F z).trans (and_congr_right fun _ => and_congr_right fun _ => fseq_at_zero_l I hZF.1 hd hn F z)
-    obtainₛ A, hA := ⟪n ⟶ X⟫ using I
+    letₛ A := ⟪n ⟶ X⟫ using I
     have total F (hF : M.mem F A) : ∃ z, M.mem z κ ∧ M.PairMember I F z K :=
       ⟨n, hωκ n hnω, (he F n).mpr ⟨(hS F).mpr ⟨n, hnω, (hA F).mp hF⟩, hωκ n hnω, (hA F).mp hF, hn⟩⟩
     refine ⟨A, hA, ⟨⟨hStep.1, ?_⟩, ?_, total⟩, ?_⟩
@@ -94,20 +94,20 @@ theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}
       have hf := ((he F z).mp hz).2.2.1
       have hg := ((he G z).mp hw).2.2.1
       exact hf.1.1.eq_of_pairMember_iff hZF.1 hg.1.1 (fun i x =>
-        iff_of_false (fun h => hn i (hf.input_mem_of_pairMember h)) (fun h => hn i (hg.input_mem_of_pairMember h)))
+        iff_of_false (fun h => hn i (by chaseₛ)) (fun h => hn i (by chaseₛ)))
   · intro m hm ih n hn K hK
     -- 后继层先限制到 m，再用固定的 J 合并前缀与末项编号。
     have hnω := (hH.1.2.2 n).mpr ⟨K, hK⟩
     obtain_dep ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
     have hd := (hH.restriction hnω hP).1.2.2
-    obtain ⟨L, hL⟩ := (hH.1.2.2 m).mp hm
+    obtainₛ L from (hH.1.2.2 m).mp hm
     obtain_dep ⟨A, hA, hInj⟩ := ih L hL
     have hLP := (hP.2 m L).mpr ⟨hn.predecessor_mem, hL⟩
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ Fseq_snoc_d I Q J L m F z :=
       (hStep.2 F z).trans (and_congr_right fun _ => and_congr_right fun _ =>
         fseq_at_succ_l I hZF.1 hd (hP.isSetFunction hH.1.2.1) (hω.members_areOrdinals (ZF.modelsKP hZF) m hm) hn hLP F z)
-    obtainₛ B, hB := ⟪n ⟶ X⟫ using I
+    letₛ B := ⟪n ⟶ X⟫ using I
     have total F (hF : M.mem F B) : ∃ z, M.mem z κ ∧ M.PairMember I F z K := by
       obtain_dep ⟨z, hz, hf⟩ := fseq_snoc_total_l I hZF hW hQ.1 hJ.1 hA hInj.1 hn ((hB F).mp hF)
       exact ⟨z, hz, (he F z).mpr ⟨(hS F).mpr ⟨n, hnω, (hB F).mp hF⟩, hz, (hB F).mp hF, hf⟩⟩

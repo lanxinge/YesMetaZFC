@@ -43,7 +43,7 @@ private theoremₛ nm_relative_abs_l {X} (tr : M.TransitiveSet X)
       exact ⟨c.val,hc,(inter _ _ c).mp eq⟩
     · obtain_dep ⟨c,hc,ca,cb⟩ := h.base.meet ⟨a,tr U.val U.property a ha⟩ ⟨b,tr U.val U.property b hb⟩ ha hb
       exact ⟨c.val,hc,(sub c _).mp ca,(sub c _).mp cb⟩
-    · obtain_dep ⟨x,hx⟩ := h.proper ⟨a,tr U.val U.property a ha⟩ ha
+    · obtainₛ x from h.proper ⟨a,tr U.val U.property a ha⟩ ha
       exact ⟨x.val,hx⟩
   · intro h
     refine_pack ⟨⟨fun a ha => (sub a D).mpr (h.field.bounds a.val ha),h.field.top,fun a ha => ?_,fun a b ha hb => ?_⟩,
@@ -52,11 +52,11 @@ private theoremₛ nm_relative_abs_l {X} (tr : M.TransitiveSet X)
       fun a ha => ?_,fun a b ha hb eq => h.decides a.val b.val ha hb ((diff D a b).mp eq)⟩
     · obtain_dep ⟨b,hb,eq⟩ := h.field.diff a.val ha
       exact ⟨⟨b,tr P.val P.property b hb⟩,hb,(diff D a _).mpr eq⟩
-    · obtain_dep ⟨c,hc,eq⟩ := h.field.inter a.val b.val ha hb
+    · obtain_dep ⟨c,hc,eq⟩ := fillₛ h.field.inter .. ha hb
       exact ⟨⟨c,tr P.val P.property c hc⟩,hc,(inter a b _).mpr eq⟩
-    · obtain_dep ⟨c,hc,ca,cb⟩ := h.base.meet a.val b.val ha hb
+    · obtain_dep ⟨c,hc,ca,cb⟩ := fillₛ h.base.meet .. ha hb
       exact ⟨⟨c,tr U.val U.property c hc⟩,hc,(sub _ a).mpr ca,(sub _ b).mpr cb⟩
-    · obtain_dep ⟨x,hx⟩ := h.proper a.val ha
+    · obtainₛ x from h.proper a.val ha
       exact ⟨⟨x,tr a.val a.property x hx⟩,hx⟩
 
 private set_predicate Nm_above_d / nm_above_m (x v) in M :=
@@ -93,27 +93,25 @@ private theoremₛ nm_uniform_l {ω c X R k} (hw : M.IsOmega ω)
       fun _ hx _ hb _ hc => ff.2.2 _ hx _ hb _ hc,
       fun x _ y _ z _ xz yz => ((graph x z).mp xz).2.trans ((graph y z).mp yz).2.symm⟩⟩
 
-private theoremₛ nm_ext_l {c X R} (xt : M.TransitiveSet X) (mx : Smem_d I c X R) :
+private theoremₛ nm_ext_l .. (xt mx) :
     Wc_ext_d X R := by
   intro x hx y hy eq
   exact Z.1.eq_of_same_members x y fun z =>
     ⟨fun h => ((mx.2 z y).mp ((eq z (xt x hx z h)).mp ((mx.2 z x).mpr ⟨xt x hx z h,hx,h⟩))).2.2,
      fun h => ((mx.2 z x).mp ((eq z (xt y hy z h)).mpr ((mx.2 z y).mpr ⟨xt y hy z h,hy,h⟩))).2.2⟩
 
-private theoremₛ nm_make_model_l {ω c X R k u} (hw : M.IsOmega ω)
-    (xt : M.TransitiveSet X) (mx : Smem_d I c X R) (th : Sc_theory_d I ω X R)
-    (kx : M.mem k X) (u₀ : FilterZF.Base_d k u) :
+private theoremₛ nm_make_model_l {ω c X R k u} (hw xt mx th kx) (u₀ : FilterZF.Base_d k u) :
     ∃ G o g C T, (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d k X f) ∧ Rp_model_d I k X u R o G g C T := by
   obtain_dep ⟨G,gs⟩ := rp_family_exists_l (ZF.modelsKP Z) k X X
   obtain_dep ⟨f,hf,ff,_⟩ := sc_identity_l Z hw xt mx th kx
   obtain_dep ⟨o,g,C,T,model⟩ := rp_model_exists_l I Z u₀ (fun f hf => ((gs f).mp hf).2)
     ⟨f,(gs f).mpr ⟨hf,ff.mono_target_l (xt k kx)⟩⟩ R
-  exact_pack ⟨G,o,g,C,T,gs,model⟩
+  balance via []
 
 /-- 源只使用其内部幂集。返回图把这个幂集和测度对应到包含全部子集的目标层。 -/
 private theoremₛ nm_relative_return_l {ω c d X R Y S π k κ u U}
-    (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (j : Smap_d I ω c d X Y π)
+    (hw xt) (yt : M.TransitiveSet Y)
+    (mx) (my : Smem_d I d Y S) (j : Smap_d I ω c d X Y π)
     (kk : Rd_entry_d k κ π) (uu : Rd_entry_d u U π) (power : Sc_power_d X)
     (subsets : ∀ A, M.MemberSubset A κ → M.mem A Y) (hU : Nm_measure_d κ U) :
     ∃ P Q, FilterZF.Source_d X k P ∧ FilterZF.Source_d Y κ Q ∧
@@ -123,7 +121,7 @@ private theoremₛ nm_relative_return_l {ω c d X R Y S π k κ u U}
   have uX := j.1.1.input_mem_of_pairMember uu
   have UY := j.1.1.output_mem_of_pairMember uu
   obtain_dep ⟨P,pX,hP⟩ := power k kX
-  obtain_dep ⟨Q,qY,pq⟩ := j.1.1.2.2 P pX
+  chaseₛ [j.1] at P as ⟨Q,qY,pq⟩
   have hQ := j.power_l Z hw xt yt mx my kk pq hP
   have Qall : M.IsPowerSetOf Q κ := fun A => (hQ A).trans ⟨And.right,fun h => ⟨subsets A h,h⟩⟩
   have v := FilterZF.maximal_relative_l (ZF.modelsKP Z) hU.ultra Qall
@@ -157,7 +155,7 @@ theoremₛ nm_copy_step_l ..
         ∀ x y, Rd_entry_d x y j₁ ↔ M.mem x Y ∧ ∃ B, Rd_entry_d x B l ∧ Rd_entry_d B y F := by
   have kp := ZF.modelsKP Z
   have kX := j.1.1.input_mem_of_pairMember kk
-  have κY := j.1.1.output_mem_of_pairMember kk
+  chaseₛ as κY : M.mem κ Y
 
   have hk : M.IsOrdinal k := by transferₛ from hκ via j
   haveₛ ty := theory.map_l .. Z hw mx.1 my.1 j
@@ -165,9 +163,9 @@ theoremₛ nm_copy_step_l ..
           (smem_ext_l I my.1 my.2 yt Z.1) j
         sx := nm_uniform_l .. hZFC hw xt mx theory collect kX hk
         sy := nm_uniform_l .. hZFC hw yt my ty cy κY hκ
-  obtain_dep ⟨P,Q,p,q,uf,vf⟩ := nm_relative_return_l hZFC hw xt yt mx my j kk uu power subsets measure
-  obtain_dep ⟨G,o,p₀,C₀,T₀,g,m₀⟩ := nm_make_model_l hZFC hw xt mx theory kX uf.base
-  obtain_dep ⟨H,t,p₁,C₁,T₁,h,m₁⟩ := nm_make_model_l hZFC hw yt my ty κY vf.base
+  obtain_dep ⟨P,Q,p,q,uf,vf⟩ := fillₛ nm_relative_return_l via []
+  obtain_dep ⟨G,o,p₀,C₀,T₀,g,m₀⟩ := fillₛ nm_make_model_l via [uf.base]
+  obtain_dep ⟨H,t,p₁,C₁,T₁,h,m₁⟩ := fillₛ nm_make_model_l via [vf.base]
   obtain_dep ⟨i₀,ei₀,ci₀⟩ := rs_constant_embedding_l Z hw xt mx theory sx kX p uf g m₀
   obtain_dep ⟨i₁,ei₁,ci₁⟩ := rs_constant_embedding_l Z hw yt my ty sy κY q vf h m₁
   obtain_dep ⟨K,e,hK,ke,ee,lift⟩ := rs_copy_embedding_l Z hw xt yt mx my j theory sx sy kk p q uf vf
@@ -195,9 +193,9 @@ theoremₛ nm_copy_step_l ..
   · intro x y x₁ y₁ xy xx yy
     obtain_dep ⟨_,B,xB,Bx⟩ := (si x x₁).mp xx
     obtain_dep ⟨_,f,hf,fc,fB⟩ := (ci₀ x B).mp xB
-    obtain_dep ⟨f',_,ff⟩ := j.1.1.2.2 f ((g f).mp hf).1
+    chaseₛ [j.1] at f as ⟨f',_,ff⟩
     have kf := (ke f f').mpr ⟨hf,ff⟩
-    obtain_dep ⟨D,_,fD⟩ := m₁.map.projection.2.2 f' (hK.output_mem_of_pairMember kf)
+    chaseₛ [m₁.map.projection] at f' as ⟨D,_,fD⟩
     have yD := (ci₁ y D).mpr ⟨j.1.1.output_mem_of_pairMember xy,f',
       hK.output_mem_of_pairMember kf,constant xy ff fc,fD⟩
     obtain_dep ⟨_,E,yE,Ey⟩ := (sj₁ y y₁).mp yy
@@ -213,11 +211,11 @@ theoremₛ nm_copy_step_l ..
         (as v).trans (and_congr_right fun _ => readₛ nm_above_sat_l ..)
       obtain_dep ⟨x',_,xx'⟩ := j.1.1.2.2 x (xt k kX x xk)
       obtain_dep ⟨A',_,aa⟩ := j.1.1.2.2 A aX
-      let ρ₀ : Env M 3 := ⟨Fin.cases A (Fin.cases k (fun _ => x)),fun _ => x⟩
-      let ρ₁ : Env M 3 := ⟨Fin.cases A' (Fin.cases κ (fun _ => x')),fun _ => x'⟩
+      let ρ₀ := envₛ[A, k, x]
+      let ρ₁ := envₛ[A', κ, x']
       have moved := j.forall_delta_l Z hw xt yt mx my (nm_tail_slice_m (.bound 1) (.bound 2) (.bound 3) .newest)
         (nm_tail_slice_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (nm_tail_slice_delta_l ..)
-        ρ₀ ρ₁ (Fin.cases aa (Fin.cases kk (fun _ => xx')))
+        ρ₀ ρ₁ (by rowₛ)
       have out : ∀ v, M.mem v Y → (M.mem v A' ↔ M.mem v κ ∧ M.mem x' v) := fun v hv =>
         (nm_tail_slice_sat_l _ _ _ _ _).mp (moved.mp (fun w _ => (nm_tail_slice_sat_l _ _ _ _ _).mpr (spec w)) v hv)
       have xκ := (j.member_l I Z hw mx my xx' kk).mp xk
@@ -249,10 +247,10 @@ theoremₛ nm_copy_step_l ..
       exact ordinal_down_l kp (hk.mem xk) (ordK.mem vk) (hi.ordinal_le_l Z hw xt tx mx ex ix (hk.mem xk))
         (((wc₀.2 B v Bv).2.2 x₁).mpr ⟨E,ei₀.1.1.output_mem_of_pairMember xE,EB,Ex⟩)
     have uX := j.1.1.input_mem_of_pairMember uu
-    have UY := j.1.1.output_mem_of_pairMember uu
+    chaseₛ as UY : M.mem U Y
     let y₀ : Nonempty {a // M.mem a Y} := ⟨⟨κ,κY⟩⟩
     have internalU : Nm_measure_d (M := smdl_structure_l I (R := S) my.1.2.1) ⟨κ,κY⟩ ⟨U,UY⟩ := by
-      transferₛ from (nm_measure_transitive_l Z.1 yt κY UY subsets measure)
+      transferₛ from (fillₛ nm_measure_transitive_l via [Z.1])
         via [smem_formula_l I my y₀] using [rfl, rfl]
     have internalu := (nm_measure_map_l Z hw xt yt mx my j
       (k := ⟨k,kX⟩) (u := ⟨u,uX⟩) kk uu).mpr internalU
@@ -287,7 +285,7 @@ theoremₛ nm_copy_step_l ..
       have ct : Nu_const_d I x' T := constant xx tt tc
       have member : (fillₛ nu_member_d .. (nu_class_l I measure.ultra.1 F) (nu_class_l I measure.ultra.1 T)) := by
         apply (nu_class_member_l I measure.ultra.1 F T).mpr
-        obtain_dep ⟨A,hA,s⟩ := (m₁.relation f' t' E' D' fE' tD').mp ED'
+        obtain_dep ⟨A,hA,s⟩ := (fillₛ m₁.relation .. fE' tD').mp ED'
         exact ⟨A,hA,fun v hv => by
           obtain_dep ⟨y,_,z,_,vy,vz,yz⟩ := s v hv
           exact ⟨y,z,vy,vz,((my.2 y z).mp yz).2.2⟩⟩
@@ -308,8 +306,8 @@ theoremₛ nm_copy_step_l ..
         ⟨y,yX,byf v hv,rc v (uf.base.bounds B hB v hv)⟩⟩
       exact ⟨y,yx,eq.symm ▸ yL⟩
     -- 用返回图和后继图写出固定点断言，在背景内部作集合归纳。
-    let ψ : UnarySchema 3 := { code := closedₛ nm_fix_m (.bound 1) (.bound 2) (.bound 3) .newest }
-    let η : Env M 3 := ⟨Fin.cases π (Fin.cases V (fun _ => i)),fun _ => i⟩
+    let ψ : UnarySchema 3 := { code := closedₛ set! (x π V i) ⟪⌜nm_fix_m⌝ₚ(π, V, i, x)⟫ }
+    let η := envₛ[π, V, i]
     have sat x : ψ.denote η x ↔ Nm_fix_d π V i x := readₛ nm_fix_sat_l Z.1 ..
     have all x := ZF.mem_ind_l M Z I ψ η (by
       intro x ih

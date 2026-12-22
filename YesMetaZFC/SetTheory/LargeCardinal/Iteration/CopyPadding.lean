@@ -30,7 +30,7 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
     · exact (inactive ρ ((levels n ρ).mpr ⟨p, κ, F, hp, pay⟩)).elim
   obtain_dep ⟨empty, ek, ed, ident₀⟩ := pad
   subst k d
-  obtain_dep ⟨r, hr⟩ := (hist.domain n).mp hm.predecessor_mem
+  obtainₛ r from (hist.domain n).mp hm.predecessor_mem
   obtain_dep ⟨b₀, X, A, π, z, Z, α, cell, hb₀, hz, row⟩ := hist.rows n r hr
   have eq := tree.diagram.model_function.2 n b₀ b hb₀ hb
   subst b₀
@@ -57,7 +57,7 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
     rw [ss, hist.order]
     constructor
     · rintro (⟨hij, hj⟩ | ⟨eq, h⟩)
-      · exact ⟨hij, (split j).mpr (Or.inl hj)⟩
+      · balance via []
       · subst j
         rcases h with eq | hik
         · subst i
@@ -83,18 +83,18 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
     · intro i t ht
       rcases (entries i t).mp ht with ht | ⟨ei, et⟩
       · obtain_dep ⟨b, Y, B, σ, u, U, β, cell, hb, hu, row⟩ := hist.rows i t ht
-        exact_pack ⟨b, Y, B, σ, u, U, β, cell, hb, (qs i u).mpr (Or.inl hu), row⟩
+        balance via []
       · subst i t
-        exact_pack ⟨b, X, A, π, z, Z, α, cell, hd, (qs m z).mpr (Or.inr ⟨rfl, rfl⟩), row₀⟩
+        balance via []
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ ai aj hij
       rcases (split j).mp (bound aj) with hj | eq
       · exact fillₛ hist.past .. ((old (hist.diagram.order.ordinal.transitive j hj i hij)).mp ai) ((old hj).mp aj) hij
       · subst j
-        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
+        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ aj.unique_l .. jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
         have ai := (old hij).mp ai
         rcases (hm i).mp hij with hin | eq
-        · rcases hist.past i n X₁ A₁ π₁ z₁ Z₁ α₁ X A π z Z α ai ar hin with
+        · rcases (fillₛ hist.past via []) with
             ⟨c₀, hci, hcn, rest⟩ | ⟨k, ρ, l, φ, U₀, V₀, D₀, t₀, c₀, d₀, R₀, S₀, hik, hk, hρ, first, hci, hdn, mc, md, same⟩
           · have eq := tree.diagram.model_function.2 n c₀ b hcn hb
             subst c₀
@@ -105,7 +105,7 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
               hik, (hm k).mpr (Or.inl hk), hρ, first, hci, hd, mc, md, same⟩
         · have eq := hZF.1.eq_of_same_members i n eq
           subst i
-          obtain_dep ⟨e₁, e₂, e₃, _, _, _⟩ := ai.unique_l (ZF.modelsKP hZF) hist.function ar
+          obtain_dep ⟨e₁, e₂, e₃, _, _, _⟩ := fillₛ ai.unique_l .. hist.function ar
           subst X₁ A₁ π₁
           exact Or.inl ⟨b, hb, hd, rfl, rfl, rfl, inactive⟩
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ g ai aj hg
@@ -114,41 +114,41 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
           (fun eq => eq.symm ▸ hj) (fun hi => hist.diagram.order.ordinal.transitive j hj i hi)
         exact fillₛ hist.cuts .. ((old hi).mp ai) ((old hj).mp aj) (gold hj hg)
       · subst j
-        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
+        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ aj.unique_l .. jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
         rcases (gs i m g).mp hg with hg₀ | ⟨_, ⟨ei, _⟩ | ⟨g₀, hg₀, comp⟩⟩
         · exact (ir m (hist.diagram.order.bound i m (hist.diagram.map_bound_l hZF hg₀)).2).elim
         · subst i
-          rw [(ai.unique_l (ZF.modelsKP hZF) jf.2.1 top).2.1]
+          rw [(fillₛ ai.unique_l .. jf.2.1 top).2.1]
           chaseₛ [diagram]
-        · exact (comp.2 A₁ A).mpr ⟨A, hist.cuts i n X₁ A₁ π₁ z₁ Z₁ α₁ X A π z Z α g₀
-            ((old (hist.diagram.order.bound i n (hist.diagram.map_bound_l hZF hg₀)).1).mp ai) ar hg₀, (js A A).mpr ⟨hA, rfl⟩⟩
+        · exact (comp.2 A₁ A).mpr ⟨A, (fillₛ hist.cuts via
+          [(old (hist.diagram.order.bound i n (hist.diagram.map_bound_l hZF hg₀)).1).mp ai]), (js A A).mpr ⟨hA, rfl⟩⟩
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g ai aj hf hg x x' y y' hxx hxy hyy
       rcases (split j).mp (bound aj) with hj | eq
       · have hi := (tree.diagram.order.forward i j (tree.diagram.map_bound_l hZF hf)).elim
           (fun eq => eq.symm ▸ hj) (fun hi => hist.diagram.order.ordinal.transitive j hj i hi)
         exact fillₛ hist.squares via [(old hi).mp ai, (old hj).mp aj, gold hj hg]
       · subst j
-        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
+        obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ aj.unique_l .. jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
         rcases (gs i m g).mp hg with hg₀ | ⟨_, ⟨ei, _⟩ | ⟨g₀, hg₀, comp⟩⟩
         · exact (ir m (hist.diagram.order.bound i m (hist.diagram.map_bound_l hZF hg₀)).2).elim
         · subst i
-          obtain_dep ⟨e₁, e₂, e₃, _, _, _⟩ := ai.unique_l (ZF.modelsKP hZF) jf.2.1 top
+          obtain_dep ⟨e₁, e₂, e₃, _, _, _⟩ := fillₛ ai.unique_l .. jf.2.1 top
           subst X₁ A₁ π₁
           exact tree.diagram.identity m f hf x y hxy ▸ diagram.identity m g hg x' y' hyy ▸ hxx
         · have hik := (hist.order i n).mp (hist.diagram.map_bound_l hZF hg₀)
           have ai₀ := (old (hist.diagram.order.bound i n (hist.diagram.map_bound_l hZF hg₀)).1).mp ai
           obtain_dep ⟨b₁, hb₁, _, R₁, _, _, _, _, _, mi, _, _, _, _, _, _, _, em⟩ := hist.row_l hZF ai₀
-          obtain ⟨f₀, hf₀⟩ := tree.diagram.map_l hZF hik.1
-          have ef := tree.diagram.elementary i n f₀ b₁ X₁ R₁ b X Rx hf₀ hb₁ hb mi mx
-          obtain_dep ⟨v, hv, hxv⟩ := ef.1.1.2.2 x (em.1.1.input_mem_of_pairMember hxx)
-          obtain_dep ⟨w, _, hvw⟩ := (tree.diagram.elementary n m j₀ b X Rx b X Rx hj₀ hb hd mx mx).1.1.2.2 v hv
-          have eq : w = y := by chaseₛ [tree.diagram]
+          obtainₛ f₀ from tree.diagram.map_l hZF hik.1
+          haveₛ ef := tree.diagram.elementary via [hf₀]
+          chaseₛ [ef.1] at x as ⟨v, hv, hxv⟩
+          chaseₛ [(tree.diagram.elementary n m j₀ b X Rx b X Rx hj₀ hb hd mx mx).1] at v as ⟨w, _, hvw⟩
+          have eq : w = y := by balance via [tree.diagram]
           obtain_dep ⟨v', hxv', hv'y⟩ := (comp.2 x' y').mp hyy
           have ev : v = y := (ident₀ v w hvw).trans eq
           have ev' := ((js v' y').mp hv'y).2
-          exact ev ▸ ev' ▸ hist.squares i n X₁ A₁ π₁ z₁ Z₁ α₁ X A π z Z α f₀ g₀ ai₀ ar hf₀ hg₀ x x' v v' hxx hxv hxv'
+          exact ev ▸ ev' ▸ (fillₛ hist.squares .. ai₀ ar hf₀ hg₀ x x' v v' hxx hxv hxv')
     · intro i j k N B σ u U β X₁ A₁ π₁ z₁ Z₁ α₁ P C τ v V γ p₁ κ ρ F f succ pred' ai ak aj hp₁ pay hf
       rcases (split j).mp (bound aj) with hj | eq
       · exact fillₛ hist.steps via [(old (hist.diagram.order.ordinal.transitive j hj i succ.predecessor_mem)).mp ai,
@@ -158,7 +158,7 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
         exact (inactive ρ (eq ▸ (levels i ρ).mpr ⟨p₁, κ, F, hp₁, pay⟩)).elim
     · intro i j p₁ succ hjl hp₁ empty₁
       rcases (split j).mp hjl with hj | eq
-      · chaseₛ [hist]
+      · balance via [hist]
       · subst j
         have eq := succ.predecessor_eq hZF.1 (hist.diagram.order.ordinal.mem succ.predecessor_mem) hm
         subst i
@@ -181,11 +181,11 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
   have last {N B σ u U β} : Ic_at_d J m N B σ u U β ↔ Ic_at_d H n N B σ u U β := by
     constructor
     · intro aj
-      obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
+      obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ aj.unique_l .. jf.2.1 top
       subst N B σ u U β
       exact ar
     · intro ai
-      obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := ai.unique_l (ZF.modelsKP hZF) hist.function ar
+      obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ ai.unique_l .. hist.function ar
       subst N B σ u U β
       exact top
   have code d : Rd_entry_d m d Q ↔ Rd_entry_d n d Q :=
@@ -207,7 +207,7 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
       ai, aj, qi, qj, mi, mj, common⟩ := ha
     obtain_dep ⟨e₁, e₂, e₃, _, _, _⟩ := ((old hm.predecessor_mem).mp ai).unique_l (ZF.modelsKP hZF) hist.function ar
     subst X₁ A₁ π₁
-    have eq := (aj.unique_l (ZF.modelsKP hZF) jf.2.1 top).2.1
+    have eq := (fillₛ aj.unique_l .. jf.2.1 top).2.1
     subst B
     have eq := tree.diagram.model_function.2 n c₁ b qi hb
     subst c₁
@@ -217,12 +217,12 @@ theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
     subst R₁
     have eq := (smdl_unique_l I mj mx).2
     subst R
-    exact common.not_refl_l hZF hω mx ma emb
+    exact fillₛ common.not_refl_l via []
   refine_pack ⟨l, J, S', Q'', G'', hl, result,
     sub hist.function.1 (fun i t ht => (entries i t).mpr (Or.inl ht)),
     sub hist.diagram.model_function.1 (fun i a ha => (qs i a).mpr (Or.inl ha)), sub hist.diagram.map_function.1 gm, ?_⟩
   intro N R B σ u U β χ an bound
-  obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := an.unique_l (ZF.modelsKP hZF) hist.function ar
+  obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ an.unique_l .. hist.function ar
   subst N B σ u U β
   refine ⟨top, bound.ordinal, ?_, ?_⟩
   · rcases bound.origin with empty | ⟨i, hi, height⟩

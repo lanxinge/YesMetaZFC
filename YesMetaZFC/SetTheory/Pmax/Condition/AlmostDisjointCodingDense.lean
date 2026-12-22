@@ -15,7 +15,7 @@ theoremₛ Co_code_poset_d.stem_compatible_l {ω κ B Y Z P R}
   obtain_dep ⟨s₁,H₀,b,d⟩ := (O.point q).mp hq
   obtain ⟨rfl,rfl⟩ := (kp_pair_l K).injective tag a
   obtain ⟨rfl,rfl⟩ := (kp_pair_l K).injective tag' b
-  obtainₛ J, hJ := ⟪F ∪ H⟫
+  letₛ J := ⟪F ∪ H⟫
   obtain_dep ⟨r,rp⟩ := (kp_pair_l K).total s J
   have hr := (O.point r).mpr ⟨s,J,rp,c.1,c.2.1,
     fun i iJ => ((hJ i).mp iJ).elim (c.2.2.1 i) (d.2.2.1 i),
@@ -31,7 +31,7 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
     (iz : Rd_entry_d i z Z) (ni : ¬ M.mem i F) (nw : M.mem n ω) :
     ∃ m, M.mem m ω ∧ M.mem m z ∧ M.mem n m ∧ Co_code_avoid_d Y Z F m := by
   have ow := hw.isOrdinal K
-  obtain_dep ⟨L,hL⟩ := kp_finite_list_l K wf hw f
+  obtainₛ L from kp_finite_list_l K wf hw f
   have bound (Q : List M.Domain) (incl : ∀ j ∈ Q, M.mem j F) :
       ∃ b, M.mem b ω ∧ M.MemberSubset n b ∧
         ∀ j ∈ Q, ∀ t, Rd_entry_d j t Z → ∀ m, M.mem m z → M.mem m t → M.mem m b := by
@@ -40,7 +40,7 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
     | cons j Q ih =>
       obtain_dep ⟨b,bw,nb,old⟩ := ih (fun r hr => incl r (List.mem_cons_of_mem _ hr))
       have jF := incl j (List.mem_cons_self ..)
-      obtain_dep ⟨t,tY,jt⟩ := fn.2.1 j (sub j jF)
+      chaseₛ [fn] at j as ⟨t,tY,jt⟩
       obtain_dep ⟨c,cw,new⟩ := rows.2 i j z t iz jt (fun eq => ni (eq.symm ▸ jF))
       obtain_dep ⟨d,dw,bd,cd⟩ : ∃ d, M.mem d ω ∧ M.MemberSubset b d ∧ M.MemberSubset c d := by
         rcases ow.wellOrder.linear.compare b bw c cw with eq | bc | cb
@@ -58,7 +58,7 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
   have mw := inf.1 m mz
   refine ⟨m,mw,mz,by balance [ordinal_down_l, ow.mem] ,?_⟩
   intro j jF t _ jt mt
-  exact KP.mem_irrefl_d K b ((ow.mem bw).transitive m (h j ((hL j).mp jF) t jt m mz mt) b bm)
+  exact KP.mem_irrefl_d K b ((ow.mem bw).transitive m (fillₛ h via [(hL j).mp jF]) b bm)
 
 set_predicate Co_code_hit0_d / co_code_hit0_m (B Y Z i n s F) in M :=
   ⟪(i ∉ B ∧ i ∈ F) ∨ (i ∈ B ∧ ∃ z ∈ Y, rd_entry0_sat_l(i,z,Z) ∧ ∃ m ∈ s, n ∈ m ∧ m ∈ z)⟫
@@ -100,17 +100,17 @@ theoremₛ co_code_task_l {ω κ B V Y Z P R i n} (O wf hw) (wκ : M.MemberSubse
         (mem q).mpr ⟨hq,t,dt,H,dH,qtag,hit⟩⟩
     classical
     by_cases iB : M.mem i B
-    · obtain_dep ⟨z,zY,iz⟩ := fn.2.1 i iκ
+    · chaseₛ [fn] at i as ⟨z,zY,iz⟩
       have no : ¬ M.mem i F := fun hi => (cond.2.2.1 i hi).2 iB
       obtain_dep ⟨m,mw,mz,nm,avoid⟩ := co_code_gap_l K wf hw fn rows cond.2.2.2
         (fun j jF => (cond.2.2.1 j jF).1) iz no nw
-      obtainₛ t, ht := ⟪s ∪ {m}⟫
+      letₛ t := ⟪s ∪ {m}⟫
       apply ins (t := t) (H := F)
       · exact ⟨fun a aT => ((ht a).mp aT).elim (cond.1 a) (fun eq => eq.symm ▸ mw),
           kp_finite_insert_l K hw cond.2.1 ht,cond.2.2⟩
       · exact ⟨fun a aS => (ht a).mpr (.inl aS),fun _ v => v,fun a aT no => (((ht a).mp aT).resolve_left no).symm ▸ avoid⟩
       · exact .inr ⟨iB,z,zY,iz,m,(ht m).mpr (.inr rfl),nm,mz⟩
-    · obtainₛ H, hH := ⟪F ∪ {i}⟫
+    · letₛ H := ⟪F ∪ {i}⟫
       exact ins ⟨cond.1,cond.2.1,fun a aH => ((hH a).mp aH).elim (cond.2.2.1 a)
         (fun eq => eq.symm ▸ ⟨iκ,iB⟩),kp_finite_insert_l K hw cond.2.2.2 hH⟩
         ⟨fun _ h => h,fun a h => (hH a).mpr (.inl h),fun _ h no => (no h).elim⟩

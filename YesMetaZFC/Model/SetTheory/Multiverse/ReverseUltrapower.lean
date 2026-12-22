@@ -32,7 +32,7 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
   obtain_dep ⟨i,_,io,im,iq⟩ := gh_nu_iso_l Q Z ultra.1 hp
   let L := nu_structure_l I ultra.1 Z
   have QZ := gh_mem_models_l i io im (nu_models_zfc_l KZ ultra)
-  obtain_dep ⟨j,hj⟩ := Classical.axiomOfChoice (nu_image_total_l I ultra.1 Z)
+  obtainₛ j from Classical.axiomOfChoice (nu_image_total_l I ultra.1 Z)
   let f (x : K.native_l.Domain) := i (j x)
   have pe : Pe_d f := by
     intro n φ cl ρ
@@ -41,24 +41,24 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
       (formula_image_l i io im φ η)
   have mem (x y : K.native_l.Domain) : Q.native_l.mem (f x) (f y) ↔ K.native_l.mem x y :=
     (im (j x) (j y)).symm.trans (nu_image_member_l I ultra.1 ultra.2.1 (hj x) (hj y))
-  obtainₛ a, ha := ⟪ωₛ[K.native_l]⟫
-  obtainₛ b, hb := ⟪ωₛ[Q.native_l]⟫
+  letₛ a := ⟪ωₛ[K.native_l]⟫
+  letₛ b := ⟪ωₛ[Q.native_l]⟫
   have ssy (P : Nat → Prop) : Mv_ssy_d K.native_l P ↔ Mv_ssy_d Q.native_l P := by
     refine ⟨fun ⟨x,hx⟩ => ⟨f x,fun n => ?_⟩,?_⟩
-    · obtain_dep ⟨k,hk⟩ := num_exists_l (ZF.modelsKP Z) n
+    · obtainₛ k from num_exists_l (ZF.modelsKP Z) n
       exact (gh_trace_at_l QZ.1 ((gh_pe_num_l pe n).mp hk)).trans
         ((mem k x).trans ((gh_trace_at_l KZ.1 hk).symm.trans (hx n)))
     · rintro ⟨x,hx⟩
       obtain ⟨t,rfl⟩ := io x
       obtain_dep ⟨s,_,hs⟩ := nu_trace_l KZ ultra a t
       refine ⟨s,fun n => ?_⟩
-      obtain_dep ⟨k,hk⟩ := num_exists_l (ZF.modelsKP Z) n
+      obtainₛ k from num_exists_l (ZF.modelsKP Z) n
       exact (gh_trace_at_l KZ.1 hk).trans
         ((hs k (j k) (num_mem_l Z.1 ha hk) (hj k)).symm.trans
           ((im (j k) t).trans ((gh_trace_at_l QZ.1 ((gh_pe_num_l pe n).mp hk)).symm.trans (hx n))))
-  obtain_dep ⟨k,hk⟩ := gh_enum_of_inj_l K.native_l.nonempty
+  obtainₛ k from gh_enum_of_inj_l K.native_l.nonempty
     (Subtype.val : K.native_l.Domain → V.model.Domain) (fun _ _ eq => Subtype.ext eq) count
-  obtain_dep ⟨m,hm⟩ := gh_enum_of_inj_l Q.native_l.nonempty
+  obtainₛ m from gh_enum_of_inj_l Q.native_l.nonempty
     (Subtype.val : Q.native_l.Domain → V.model.Domain) (fun _ _ eq => Subtype.ext eq) count
   have agree := GhTruth.gh_pe_point_l KZ.1 QZ.1 pe a₀
   obtain_dep ⟨g,⟨gi,go⟩,gm,gu⟩ := gh_pointed_iso_l (ZF.modelsKP (ZFC.models_zf_l QZ))
@@ -68,7 +68,7 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
   obtain_dep ⟨s,hs,js⟩ := hj x
   have pair := iq s
   rw [js] at pair
-  exact ⟨s,hs,pair⟩
+  balance via []
 
 theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
@@ -78,7 +78,7 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
   let B := gh_sg_m hw
   obtain_dep ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω Ms
   obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
@@ -102,7 +102,7 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     balance [image_entry_iff_l, KP.exists_pair, ZF.modelsKP, MZ.1]
   have reps (t : K.native_l.Domain) : (∃ C, Fn0_d d C t) ↔ ∃ C, Fn0_d (e d) C (e t) := by
     let ρ : Env K.native_l 2 := ⟨fun i => [d,t].get i,fun _ => t⟩
-    let ψ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))
+    let ψ := set! (A F) ⟪∃ B, ⌜fn0_m⌝ₚ(A, B, F)⟫
     have read : Formula.satisfies ρ ψ ↔ ∃ C, Fn0_d d C t :=
       (Formula.satisfies_exists_iff ρ _).trans
         (exists_congr fun x => fn0_sat_l Z.1 (ρ.push x) (.bound 1) .newest (.bound 2))
@@ -125,7 +125,7 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     ((graphs _).mp ⟨t.function,t.domain⟩).2⟩
   have vo : Function.Surjective v := by
     intro t
-    obtain_dep ⟨r,hr⟩ := eo t.graph
+    obtainₛ r from eo t.graph
     have h₁ : M.native_l.IsSetFunction J (e r) := hr.symm ▸ t.function
     have h₂ : M.native_l.IsDomainOf J (e d) (e r) := hr.symm ▸ t.domain
     obtain ⟨r₁,r₂⟩ := (graphs r).mpr ⟨h₁,h₂⟩
@@ -166,16 +166,16 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     refine ⟨?_,?_,?_⟩
     · intro s
       obtain ⟨t,rfl⟩ := vo s
-      obtain_dep ⟨x,hx⟩ := hp.total t
-      exact ⟨r x,push t x hx⟩
+      obtainₛ x from hp.total t
+      balance via []
     · intro x
       obtain ⟨a,rfl⟩ := ro x
-      obtain_dep ⟨s,hs⟩ := hp.onto a
-      exact ⟨v s,push s a hs⟩
+      obtainₛ s from hp.onto a
+      balance via []
     · intro s t x y sx ty
       obtain_dep ⟨a,i,rfl,rfl,ai⟩ := read s x sx
       obtain_dep ⟨b,j,rfl,rfl,bj⟩ := read t y ty
-      have law := hp.atoms a b i j ai bj
+      haveₛ law := hp.atoms .. ai bj
       exact ⟨ri.eq_iff.trans (law.1.trans (atom (fun _ _ => ei.eq_iff.symm) a b)),
         ((em _ _).symm.trans (gm _ _).symm).trans (law.2.trans (atom em a b))⟩
   obtain_dep ⟨s,hs,read_u⟩ := fc u
@@ -192,9 +192,9 @@ theoremₛ gh_sg_reverse_ultrapower_l .. (hw M hM) :
       Gh_family_d (gh_sg_m hw) P.code ∧ P.native_l.IsOmega a ∧ (gh_sg_m hw).ultrapower_d P M z a U q := by
   obtain_dep ⟨cM,_,_⟩ := gh_family_code_l M hM
   have Z := (gh_sg_m hw).models_l cM
-  obtainₛ a, ha := ⟪ωₛ[M.native_l]⟫
+  letₛ a := ⟪ωₛ[M.native_l]⟫
   obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z ha
   obtain_dep ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM a U hU
-  exact_pack ⟨M,z,a,U,q,hM,ha,h⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Multiverse

@@ -38,7 +38,7 @@ theoremₛ ra_row_cut_l (oi : M.IsOrdinal i) (un : Oc_row_union_d I θ P i a)
     · rintro ⟨zt,r,rj,rz⟩
       have ri := oi.transitive j ji r rj
       have za := (un z).mpr ⟨zt,r,ri,rz⟩
-      exact (all z za).mpr ⟨r,rj,(read r z ri za).mpr rz⟩
+      balance via []
   · rintro ⟨j,ji,u⟩
     refine ⟨fun z zy => ?_,j,ji,fun z za => ?_⟩
     · obtain_dep ⟨zt,r,rj,rz⟩ := (u z).mp zy
@@ -56,15 +56,15 @@ theoremₛ ja_rows_approach_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (ht
   obtain_dep ⟨i,a,ik,at',un,window⟩ := cut ξ xt
   obtain_dep ⟨R,rx,read⟩ := old i a ik at'
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_row_cut_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (y R i a) ⟪⌜ra_row_cut_m⌝ₚ(R, i, a, y)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.forallMem _
       (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))) }
   let ρ : Env M 3 := ⟨fun j => [R,i,a].get j,fun _ => X⟩
   have sat y : φ.toUnarySchema.denote ρ y ↔ Ra_row_cut_d R i a y := readₛ ra_row_cut_sat_l Z.1 ..
   obtain_dep ⟨D,dx,sep⟩ := ja_separation_l Z oa lx ((ht ξ).mp xt).1 φ ρ
-    (Fin.cases rx (Fin.cases ((ht i).mp (sub i ik)).1 (Fin.cases ((ht a).mp at').1 (fun j => j.elim0))))
+    (by rowₛ [rx, ((ht i).mp (sub i ik)).1, ((ht a).mp at').1])
   refine ⟨D,dx,fun y => (sep y).trans ?_⟩
   have test := (sat y).trans ((ra_row_cut_l Z (lk.1.mem ik) un read).trans (window y).symm)
-  exact (and_congr_right fun _ => test).trans ⟨And.right,fun h => ⟨h.2,h⟩⟩
+  balance [and_congr_right]
 
 end YesMetaZFC.SetTheory.InnerModel

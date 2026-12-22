@@ -38,8 +38,8 @@ theoremₛ Ra_delta_map_d.trace_square_l (lx : Ra_level_d L X) (cl : Ra_closed_d
     obtain_dep ⟨S,_,rs⟩ := left.inject.1.2.2 R rx
     obtain_dep ⟨E',_,de'⟩ := right.inject.1.2.2 D' (top.inject.1.output_mem_of_pairMember dd)
     obtain_dep ⟨S',_,rs'⟩ := right.inject.1.2.2 R' (top.inject.1.output_mem_of_pairMember rr)
-    have ee := sq _ _ _ _ dd de de'
-    have ss := sq _ _ _ _ rr rs rs'
+    haveₛ ee := sq .. dd de de'
+    haveₛ ss := sq .. rr rs rs'
     have old := left.cut de rs cap
     have new := right.cut de' rs' (top.cut dd rr cap)
     have sub := te x (all x (by simp))

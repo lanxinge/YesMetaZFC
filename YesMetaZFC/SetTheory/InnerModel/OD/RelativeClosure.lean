@@ -21,7 +21,7 @@ theoremₛ oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : O
     ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) s n A := by
   constructor
   · rintro ⟨v, n, hv, hn, hf⟩
-    exact ⟨n, hv.2 ω hω.1 n hn, by balance [fn0_function_l]⟩
+    balance [hv.2, hω.1, fn0_function_l]
   · exact fun ⟨n, hn, hf⟩ => ⟨ω, n, hω, hn, by balance [fn0_of_function_l]⟩
 
 variable (hE : Extensional M) (k : Bool) in
@@ -30,14 +30,14 @@ set_predicate Oa_param_d / oa_param_m (A p) in M using hE :=
     else Formula.satisfies_extensionalEq_iff_eq(p, A)⟫
 
 @[simp] theoremₛ oa_param_closed_l {d} (k : Bool) (A p : Term d) (hA : A.freeSupport = []) (hp : p.freeSupport = []) :
-    (oa_param_m k A p).FreeClosed := by cases k <;> simp -implicitDefEqProofs [oa_param_m, Definitional.Formula.FreeClosed, hA, hp]
+    (oa_param_m k A p).FreeClosed := by cases k <;> closedₛ [oa_param_m, hA, hp]
 
 variable (hE : Extensional M) (k : Bool) in
 set_predicate Oa_d / oa_m (A x) in M using hE :=
   ⟪∃ p, Oa_param_d[k] (A, p) ∧ ob_sat_l(p, x)⟫
 
 @[simp] theoremₛ oa_closed_l .. (k) (A x : Term d) (hA) (hx : x.freeSupport = []) :
-    (oa_m k A x).FreeClosed := by simp -implicitDefEqProofs [oa_m, Definitional.Formula.FreeClosed, hA, hx]
+    (oa_m k A x).FreeClosed := by closedₛ [oa_m, hA, hx]
 
 theoremₛ oa_bracket_l {A x : M.Domain} : Oa_d false A x ↔ Ob_d A x :=
   ⟨fun ⟨p, hp, h⟩ => (show p = A from hp) ▸ h, fun h => ⟨A, rfl, h⟩⟩
@@ -56,9 +56,9 @@ theoremₛ oa_seed_l (hZF k) (A : M.Domain) :
   cases k with
   | false => exact ⟨A, rfl, ob_parameter_l hZF A⟩
   | true =>
-    obtainₛ ω, hω := ⟪ωₛ[M]⟫
+    letₛ ω := ⟪ωₛ[M]⟫
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total A e
+    obtainₛ p from (kp_pair_l (ZF.modelsKP hZF)).total A e
     have hs : Oa_seq_d A e := ⟨ω, e, hω, heω,
       (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim)⟩
     exact ⟨p, ⟨e, hs, hp⟩, (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).1⟩
@@ -88,26 +88,26 @@ theoremₛ oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
   | true =>
     obtain_dep ⟨s, hs, hp⟩ := hp
     obtain_dep ⟨t, ht, hq⟩ := hq
-    obtainₛ ω, hω := ⟪ωₛ[M]⟫
+    letₛ ω := ⟪ωₛ[M]⟫
     let I := kp_pair_l (ZF.modelsKP hZF)
     obtain_dep ⟨n, hn, hs⟩ := (oa_seq_decode_l hZF hω).mp hs
     obtain_dep ⟨m, hm, ht⟩ := (oa_seq_decode_l hZF hω).mp ht
     obtain_dep ⟨l, F, hl, _, hF, hS, hT⟩ := ZF.fseq_join_l I hZF hω hn hm hs ht
-    obtain_dep ⟨r, hr⟩ := I.total A F
+    obtainₛ r from I.total A F
     obtain_dep ⟨ha, hf⟩ := ob_pair_components_l hZF r (ob_parameter_l hZF r) hr
     have hno := ob_ordinal_l hZF r (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     have hmo := ob_ordinal_l hZF r (hω.members_areOrdinals (ZF.modelsKP hZF) m hm)
     have hso : Ob_d r s := by
       let φ : UnarySchema 2 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
-      let ρ : Env M 2 := ⟨Fin.cases F (fun _ => n), fun _ => F⟩
-      exact ob_closed_l hZF r φ ρ (Fin.cases hf (fun _ => hno)) (fun g => by
+      let ρ := envₛ[F, n]
+      exact ob_closed_l hZF r φ ρ (by rowₛ) (fun g => by
         simp only [schema_read, φ]
         exact (Formula.satisfies_isRestriction_iff I (ρ.push g) .newest (.bound 1) (.bound 2)).trans
           ⟨fun hg => hg.eq hZF.1 hS, fun he => he.symm ▸ hS⟩)
     have hto : Ob_d r t := by
       let φ : UnarySchema 3 := { code := closedₛ fs_tail_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
-      let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases n (fun _ => m)), fun _ => F⟩
-      exact ob_closed_l hZF r φ ρ (Fin.cases hf (Fin.cases hno (fun _ => hmo))) (fun g => by
+      let ρ := envₛ[F, n, m]
+      exact ob_closed_l hZF r φ ρ (by rowₛ) (fun g => by
         simp only [schema_read, φ]
         exact (fs_tail_sat_l I hZF.1 (ρ.push g) (.bound 2) (.bound 3) (.bound 1) .newest).trans
           ⟨fun hg => fs_tail_unique_l I hZF.1 hg hT, fun he => he.symm ▸ hT⟩)
@@ -128,7 +128,7 @@ theoremₛ oa_finite_l (hZF k) (A : M.Domain) {n} (v : Fin n → M.Domain)
 
 theoremₛ oa_unique_l (hZF k A) {n} (φ : UnarySchema n)
     (ρ : Env M n) (hρ : ∀ i, Oa_d k A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Oa_d k A x := by
-  obtain_dep ⟨p, hp, h⟩ := oa_finite_l hZF k A ρ.bound hρ
+  obtain_dep ⟨p, hp, h⟩ := fillₛ oa_finite_l via []
   exact ⟨p, hp, by balance [ob_closed_l]⟩
 
 theoremₛ oa_parameter_l (hZF k A) : Oa_d k A A :=
@@ -140,17 +140,16 @@ theoremₛ oa_ordinal_l (hZF k A) {x} (hx : M.IsOrdinal x) : Oa_d k A x := by
 /-- A 的每个成员都能作为圆括号参数：用实际单项序列保存它。 -/
 theoremₛ op_member_l (hZF) {A a} (ha : M.mem a A) : Op_d A a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 e heω
-  obtainₛ f, hf, hF := ⟪n ↦ a⟫ using I via ha
-  obtain_dep ⟨p, hp⟩ := I.total A f
+  obtainₛ f, hf, hF := ⟪n ↦ a⟫ using I
+  obtainₛ p from I.total A f
   have hfO := (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).2
-  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 1) }
-  let ρ : Env M 2 := ⟨Fin.cases f (fun _ => e), fun _ => f⟩
+  let φ : UnarySchema 2 := { code := closedₛ set! (y R x) ⟪⟨x, y⟩[kpair_convention_l] ∈ R⟫ }
+  let ρ : Env M 2 := envₛ[f, e]
   have hfa := (hF e a).mpr ⟨hn.predecessor_mem, rfl⟩
-  have ho : Ob_d p a := ob_closed_l hZF p φ ρ
-    (Fin.cases hfO (fun _ => ob_ordinal_l hZF p (Structure.IsOrdinal.of_no_members he)))
+  have ho : Ob_d p a := ob_closed_l hZF p φ ρ (by rowₛ [hfO, ob_ordinal_l hZF p (Structure.IsOrdinal.of_no_members he)])
     (fun y => by
       simp only [schema_read, φ]
       exact (Formula.satisfies_orderedPairMem_iff I (ρ.push y) (.bound 2) .newest (.bound 1)).trans

@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l K
 theoremₛ sc_separation_schema_l {ω c X R} (hw : M.IsOmega ω) (src : Smem_d I c X R)
     (sep : Sc_separation_d I ω X R) : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1) := by
   intro m φ ρ D
-  obtain_dep ⟨_,n,F,r,v,p,num,read⟩ := source_compile_l I Z hw φ.code.erase φ.code.closed
+  obtain_dep ⟨_,n,F,r,v,p,num,read⟩ := fillₛ source_compile_l via [I, φ.code.closed]
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l K (num i) (e.symm ▸ num j))
   have vw i := num_mem_l Z.1 hw (num i)
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
@@ -28,7 +28,7 @@ theoremₛ sc_separation_schema_l {ω c X R} (hw : M.IsOmega ω) (src : Smem_d I
       (u.2 _ _).mpr (.inr ⟨fun e => Fin.succ_ne_zero i (inj e),params i.succ⟩))
   refine ⟨fun ⟨g,u,h⟩ => (value g u).mp h,fun h => ?_⟩
   obtain_dep ⟨g,u,_⟩ := senv_update_exists_l I Z ((space f).mp ff) (vw 0) x.property
-  exact ⟨g,u,(value g u).mpr h⟩
+  balance via []
 
 theoremₛ sc_separation_iff_l (wf : WellFounded M.mem) .. (hw src) (tr : M.TransitiveSet X) :
     Sc_separation_d I ω X R ↔ Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1) :=

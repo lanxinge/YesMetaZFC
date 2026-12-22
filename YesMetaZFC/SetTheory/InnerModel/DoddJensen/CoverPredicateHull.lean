@@ -44,14 +44,14 @@ theoremₛ Dj_predicate_gap_d.restrict_l (hw : M.IsOmega ω)
     fun {_ φ} d c ρ σ h => m.delta_l Z hw φ c d ρ σ fun i => (part (h i)).2⟩
 
 /-- 在任一高度发现新的低编码，都可取其首次出现处。 -/
-theoremₛ Ja_member_d.bounded_gap_l (hw : M.IsOmega ω) (oe : M.IsOrdinal η) (le : Ja_value_d R η L)
+theoremₛ Ja_member_d.bounded_gap_l (hw) (oe : M.IsOrdinal η) (le : Ja_value_d R η L)
     (be : M.mem b η) (low : Ra_bounded_d b x) (mem : Ja_member_d R x) (out : ¬ M.mem x L) :
     ∃ a X Y, Ra_first_gap_d R η L a X Y := by
   obtain_dep ⟨α,T,oa,lt,xt⟩ := mem
   obtain_dep ⟨β,lim,ab⟩ := kp_ordinal_limit_above_l k (ZF.separates_l Z) hw oa
   obtain_dep ⟨U,lu⟩ := ja_value_exists_l K R β
   have xu := ja_value_mono_l K (lim.1.transitive α ab) lt lu x xt
-  balance via [ra_first_gap_l Z oe lim le lu be xu low out]
+  balance via [(fillₛ ra_first_gap_l via [])]
 
 end
 

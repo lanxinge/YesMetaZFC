@@ -22,7 +22,7 @@ theoremₛ dmap_local_l {P U Q V g d} (OQ : Cond_order_d M Q V Q) (dQ : M.mem d 
   intro q hq nq p y py qy
   obtain_dep ⟨s,x,sx,xq⟩ := dense q (below_trans_l OQ dQ ⟨hq,nq,qy⟩ (range p y py))
   refine ⟨s,(domain s x sx).1,(domain s x sx).2.1,fun t w tw ts => ?_⟩
-  have wx := mono t s w x tw sx ts
+  haveₛ wx := mono via []
   have hw := (domain t w tw).2.2
   exact ⟨w,⟨hw.1,hw.2,OQ.trans w x q hw.1 (domain s x sx).2.2.1 hq wx xq⟩,OQ.refl w hw.1⟩
 
@@ -45,7 +45,7 @@ theoremₛ Dmap_at_d.precompose_l {P U C S Q V f g a}
     refine ⟨q, (last.domain x q xq).2.2.1, ⟨x, px, xq⟩, ?_⟩
     intro y py
     obtain_dep ⟨b, pb, by'⟩ := py
-    exact last.functional x q y xq ((first.functional p x b px pb).symm ▸ by')
+    balance [last.functional, first.functional]
   have graph p q : Entry_d M p q h ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g :=
     (raw p q).trans ⟨fun h => h.2,fun ⟨x,px,xq⟩ =>
       ⟨(first.domain p x px).1.1,⟨x,px,xq⟩⟩⟩
@@ -92,12 +92,12 @@ theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
   obtain_dep ⟨G,g,j,ji,jf,jg⟩ := pair.right_extension_l Z O OE OP hb top gen
   let U := extension_l M Z A S A G
   let zU := preserves_zf_l OE Z g
-  obtain_dep ⟨p,hp⟩ := g.inhabited
+  obtainₛ p from g.inhabited
   obtain_dep ⟨k,ck,kf,ki⟩ := check_map_l OE Z g hp
   have kg x := (gval_check_map_l OE Z g hp k ck x (k x)).mpr rfl
   have cert := stage.last_certificate_l Z hw ho h₁ succ fa row ⟨ω,card.2⟩
-  obtain_dep ⟨a,fn,onto⟩ := cert.value_l Z OE g hp k ki kf ck
-  obtain_dep ⟨q,hq⟩ := gen.inhabited
+  obtain_dep ⟨a,fn,onto⟩ := fillₛ cert.value_l via []
+  obtainₛ q from gen.inhabited
   obtain_dep ⟨l,cl,lf,li⟩ := check_map_l OP Z gen hq
   have lg x := (gval_check_map_l OP Z gen hq l cl x (l x)).mpr rfl
   have eq x : j (k x) = l x := (jg x (k x) (kg x)).unique_l OP Z gen (lg x)
@@ -139,10 +139,10 @@ theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
     have io := ((succ i).mp hi).elim (fun h => (empty _ h).elim) (Z.1.eq_of_same_members _ _)
     subst i
     exact fa.2 o x κ ix row ▸ fun _ h => h)
-  have psize := ZF.infinite_product_l I Z hw inf small size pair.pair
+  haveₛ psize := ZF.infinite_product_l via [Z, inf, pair.pair]
   obtain_dep ⟨C,R₀,space,OC,order⟩ := fseq_collapse_order_l Z hw κ
   obtain_dep ⟨f,last,_,_⟩ := kripke_generic_l zC OP hw card psize space OC order gen hc lower
-  obtain_dep ⟨d,_,_,first⟩ := stage.first_map_l Z hw empty succ fa row space OC order
+  obtain_dep ⟨d,_,_,first⟩ := fillₛ stage.first_map_l via [space]
   balance via [last.precompose_l Z first OP cP]
 
 end YesMetaZFC.Model.Forcing.Internal

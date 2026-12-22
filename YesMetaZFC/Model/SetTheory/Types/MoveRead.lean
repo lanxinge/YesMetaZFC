@@ -34,8 +34,8 @@ theoremₛ li_type_exists_l {ω e γ U D ν} (hω : M.IsOmega ω)
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   have hνη := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨z, hzω, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩)
-  obtain_dep ⟨X, hX⟩ := ZF.v_exists_l I hZF hη
-  have point := ZF.v_ordinal_mem_l I hZF hX hνη
+  obtainₛ X from ZF.v_exists_l I hZF hη
+  haveₛ point := ZF.v_ordinal_mem_l via []
   obtain_dep ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨ν, point⟩
   obtain_dep ⟨t, truth, _⟩ := tt_truth_exists_l I hZF ω c e e ν D
   exact_pack ⟨t, η, X, c, R, sum, hX, model, point,
@@ -79,8 +79,8 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 原公式的纸面赋值 (δ,a₀,…,aₖ₋₁)，不选择任何载体基点。 -/
-noncomputable def Tt_realized_d.point_env_l {ω c X R n s δ U D t : M.Domain}
-    (h : Tt_realized_d I ω c X R n s δ U D t) {k : Nat} (a : Fin k → M.Domain)
+noncomputable defₛ Tt_realized_d.point_env_l {ω c X R n s δ U D t}
+    (h : Tt_realized_d I ω c X R n s δ U D t) {k} (a : Fin k → M.Domain)
     (ha : ∀ i, M.mem (a i) U) : Env (smdl_structure_l I (R := R) h.model.2.1) (k+1) :=
   ⟨Fin.cases ⟨δ, h.point⟩ (fun i => ⟨a i, h.constants (a i) (ha i)⟩), fun _ => ⟨δ, h.point⟩⟩
 
@@ -91,18 +91,18 @@ local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε}
     (hω : M.IsOmega ω) (h : Tt_realized_d Q ω c X R n s δ U D t)
     (g : Tt_realized_d Q ω d Y S n r ε U D t) {k}
-    (φ : Formula 1 (k+1)) (hφ : φ.FreeClosed) (a : Fin k → M.Domain) (ha : ∀ i, M.mem (a i) U) :
+    (φ : Formula 1 (k+1)) (hφ : φ.FreeClosed) (a ha) :
     Formula.satisfies (h.point_env_l Q a ha) φ ↔ Formula.satisfies (g.point_env_l Q a ha) φ := by
-  obtain_dep ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => (Q).total (a i) (a i))
+  obtainₛ b from Classical.axiomOfChoice (fun i => (Q).total (a i) (a i))
   let v : Fin (k+1) → M.Domain := Fin.cases n b
   have names : ∀ i, Tn_name_d n U (v i) :=
     Fin.cases (Or.inr (Or.inl rfl)) (fun i => Or.inr (Or.inr ⟨a i, ha i, hb i⟩))
   have values {c X R s δ} (h : Tt_realized_d Q ω c X R n s δ U D t) :
       ∀ i, Tn_value_d n s δ (v i) ((h.point_env_l Q a ha).bound i).val :=
     Fin.cases (Or.inr (Or.inl ⟨rfl, rfl⟩)) (fun i => Or.inr (Or.inr (hb i)))
-  obtain_dep ⟨p, _, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ v names
-  exact (read c X R s δ t h (h.point_env_l _ a ha) (values h)).symm.trans
-    (read d Y S r ε t g (g.point_env_l _ a ha) (values g))
+  obtain_dep ⟨p, _, read⟩ := fillₛ tt_fixed_query_l via [h.pool]
+  exact (fillₛ read via [values h]).symm.trans
+    (fillₛ read via [values g])
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -181,7 +181,7 @@ theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D
   · rintro ⟨b, V, h, hb, hv, hh, matrix, truth⟩
     have eq := (layer b V ((add b).mp hb)).mp hv
     have flat := eq ▸ (fn h n V).mp hh
-    have agree := (tm_assign_iff_l hZF names assign tuple flat).mp (eq ▸ (mat b V h).mp matrix)
+    have agree := (fillₛ tm_assign_iff_l via []).mp (eq ▸ (mat b V h).mp matrix)
     balance [Iff.mp, query]
   · intro truth
     let b : (N).Domain := ⟨β, ZF.v_ordinal_mem_l Q hZF hY hβ⟩
@@ -191,7 +191,7 @@ theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D
       (fp_function_rank_l Q hZF hω hA hων (fun i hi => ZF.v_ordinal_mem_l Q hZF hA (hων i (hω.transitive (ZF.modelsKP hZF) _ hn i hi))) flat)
     let h' : (N).Domain := ⟨h, hhY⟩
     exact_pack ⟨b, V, h', (add b).mpr rfl, (layer b V rfl).mpr rfl, (fn h' n V).mpr flat,
-      (mat b V h').mpr ((tm_assign_iff_l hZF names assign tuple flat).mpr agree), (query b V h' rfl agree).mpr truth⟩
+      (mat b V h').mpr ((fillₛ tm_assign_iff_l via []).mpr agree), (query b V h' rfl agree).mpr truth⟩
 
 end YesMetaZFC.SetTheory.Internal
 

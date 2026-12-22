@@ -23,7 +23,7 @@ private theoremₛ nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g
   obtain_dep ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
   obtain_dep ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
   refine ⟨E,hE,fun i hi => ?_⟩
-  chaseₛ [f.function, g.function]
+  balance via [f.function, g.function]
 
 private theoremₛ nu_pred_refl_l (f : Nu_rep_m I₀ κ) : Nu_pred_atom_d I₀ U Eq f f :=
   ⟨κ,hU.top,fun _ hi => (f.total_l I₀ hi).imp fun _ h => ⟨_,h,h,rfl⟩⟩
@@ -35,9 +35,9 @@ noncomputable def nu_pred_setoid_l : Setoid (Nu_rep_m I₀ κ) where
 
 noncomputable abbrev Nu_pred_raw_m := Quotient (nu_pred_setoid_l I₀ hU)
 
-noncomputable def nu_pred_class_l (f : Nu_rep_m I₀ κ) : Nu_pred_raw_m I₀ hU := Quotient.mk _ f
+noncomputable defₛ nu_pred_class_l (f) : Nu_pred_raw_m I₀ hU := Quotient.mk _ f
 
-noncomputable def nu_pred_member_d (x y : Nu_pred_raw_m I₀ hU) : Prop :=
+noncomputable defₛ nu_pred_member_d (x y : Nu_pred_raw_m I₀ hU) : Prop :=
   Quotient.liftOn₂ x y (Nu_pred_atom_d I₀ U M.mem) (fun _ _ _ _ h g => propext
     ⟨fun m => nu_pred_move_l I₀ hU m h g,
       fun m => nu_pred_move_l I₀ hU m (nu_pred_symm_l I₀ h) (nu_pred_symm_l I₀ g)⟩)
@@ -46,11 +46,11 @@ theoremₛ nu_pred_class_eq_l (f g : Nu_rep_m I₀ κ) :
     nu_pred_class_l I₀ hU f = nu_pred_class_l I₀ hU g ↔ Nu_pred_atom_d I₀ U Eq f g :=
   ⟨Quotient.exact,fun h => Quotient.sound (s := nu_pred_setoid_l I₀ hU) h⟩
 
-noncomputable def Nu_pred_image_d (x : M.Domain) (q : Nu_pred_raw_m I₀ hU) : Prop :=
+noncomputable defₛ Nu_pred_image_d (x : M.Domain) (q : Nu_pred_raw_m I₀ hU) : Prop :=
   ∃ f : Nu_rep_m I₀ κ, Nu_const_d I₀ x f ∧ nu_pred_class_l I₀ hU f = q
 
-theoremₛ nu_pred_image_total_l (z : M.Models ZF) (x : M.Domain) : ∃ q, Nu_pred_image_d I₀ hU x q := by
-  obtain_dep ⟨f,hf⟩ := nu_const_exists_l I₀ z (κ := κ) x
+theoremₛ nu_pred_image_total_l (z : M.Models ZF) (x) : ∃ q, Nu_pred_image_d I₀ hU x q := by
+  obtainₛ f from nu_const_exists_l I₀ z (κ := κ) x
   exact ⟨nu_pred_class_l I₀ hU f,f,hf,rfl⟩
 
 private theoremₛ nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y : M.Domain}
@@ -58,7 +58,7 @@ private theoremₛ nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x 
     Nu_pred_atom_d I₀ U P f g ↔ P x y := by
   refine ⟨?_,fun h => ⟨κ,hU.top,fun i hi => ⟨x,y,hf i hi,hg i hi,h⟩⟩⟩
   rintro ⟨A,hA,read⟩
-  obtain_dep ⟨i,hi⟩ := hU.proper A hA
+  obtainₛ i from hU.proper A hA
   obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
   have iκ := hU.bounds A hA i hi
   exact (f.function.2 i a x ia (hf i iκ)) ▸ (g.function.2 i b y ib (hg i iκ)) ▸ ab
@@ -76,7 +76,7 @@ theoremₛ nu_pred_image_member_l ..
   obtain ⟨g,hg,rfl⟩ := hy
   balance [nu_pred_const_atom_l]
 
-noncomputable def nu_pred_structure_l (z : M.Models ZF) : Structure.{u} where
+noncomputable defₛ nu_pred_structure_l (z) : Structure.{u} where
   Domain := Nu_pred_raw_m I₀ hU
   mem := nu_pred_member_d I₀ hU
   nonempty := by
@@ -102,7 +102,7 @@ theoremₛ nu_pred_project_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)
     Formula.satisfies ρ φ ↔ ∃ A, U A ∧ ∀ ξ, M.mem ξ A → ∃ v : Fin n → M.Domain,
       (∀ i, Rd_entry_d ξ (v i) (r i).graph) ∧ Formula.satisfies (⟨v,fun _ => o⟩ : Env M n) φ := by
   refine (source_core_sat_l φ ρ).symm.trans
-    ((nu_pred_los_l hU CM (source_core_l φ) (source_core_closed_l φ closed) r ρ read o).trans ?_)
+    ((fillₛ nu_pred_los_l via [source_core_closed_l φ closed, o]).trans ?_)
   exact exists_congr fun A => and_congr_right fun _ => forall_congr' fun ξ =>
     imp_congr_right fun _ => exists_congr fun v => and_congr_right fun _ => source_core_sat_l φ (⟨v,fun _ => o⟩ : Env M n)
 
@@ -114,7 +114,7 @@ theoremₛ nu_pred_models_zfc_l : (N).Models ZFC := by
       induction b using Quotient.inductionOn with
       | h g =>
         obtain ⟨o⟩ := M.nonempty
-        let r : Fin 2 → Nu_rep_m I κ := Fin.cases f (fun _ => g)
+        let r : Fin 2 → Nu_rep_m I κ := [f, g].get
         let ρ : Env N 2 := ⟨fun i => nu_pred_class_l I hU (r i),fun _ => nu_pred_class_l I hU f⟩
         let φ : Formula 0 2 := st_eq_m (.bound 0) (.bound 1)
         have holds := (nu_pred_los_l hU CM φ (st_eq_closed_l _ _ rfl rfl) r ρ (fun _ => rfl) o).mp
@@ -138,14 +138,14 @@ theoremₛ nu_pred_models_zfc_l : (N).Models ZFC := by
 theoremₛ nu_pred_elementary_l .. (φ closed)
     (ρ : Env M n) (τ : Env N n) (images : ∀ i, Nu_pred_image_d I hU (ρ.bound i) (τ.bound i)) :
     Formula.satisfies τ φ ↔ Formula.satisfies ρ φ := by
-  obtain_dep ⟨r,hr⟩ := wt_collect_l images
+  obtainₛ r from wt_collect_l images
   obtain ⟨o⟩ := M.nonempty
   let ψ := source_core_l φ
   have core := source_core_closed_l φ closed
   refine (source_core_sat_l φ τ).symm.trans ((nu_pred_los_l hU CM ψ core r τ (fun i => (hr i).2.symm) o).trans ?_)
   constructor
   · rintro ⟨A,hA,truth⟩
-    obtain_dep ⟨i,hi⟩ := hU.proper A hA
+    obtainₛ i from hU.proper A hA
     obtain_dep ⟨w,hw,yes⟩ := truth i hi
     have same : w = ρ.bound := funext fun j => (r j).function.2 i (w j) (ρ.bound j) (hw j)
       ((hr j).1 i (hU.bounds A hA i hi))
@@ -160,12 +160,12 @@ theoremₛ nu_pred_entry_l {x y e : M.Domain} {p q g : (N).Domain}
     Rd_entry_d p q g ↔ Rd_entry_d x y e := by
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
   let J := kp_pair_l (ZF.modelsKP nZ)
-  let σ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => e)),fun _ => e⟩
-  let τ : Env N 3 := ⟨Fin.cases p (Fin.cases q (fun _ => g)),fun _ => g⟩
-  let ψ : Formula 1 3 := Formula.orderedPairMem kpair_convention_l (.bound 0) (.bound 1) (.bound 2)
+  let σ := envₛ[x, y, e]
+  let τ := envₛ[p, q, g]
+  let ψ := set! (x y R) ⟪⟨x, y⟩[kpair_convention_l] ∈ R⟫
   have hc : ψ.FreeClosed := Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl
   exact (Formula.satisfies_orderedPairMem_iff J τ ..).symm.trans
-    ((nu_pred_elementary_l hU CM ψ hc σ τ (Fin.cases hx (Fin.cases hy fun _ => he))).trans
+    ((nu_pred_elementary_l hU CM ψ hc σ τ (by rowₛ)).trans
       (Formula.satisfies_orderedPairMem_iff I σ ..))
 
 theoremₛ nu_pred_injection_l {X Y e : M.Domain} {P Q g : (N).Domain}
@@ -174,12 +174,12 @@ theoremₛ nu_pred_injection_l {X Y e : M.Domain} {P Q g : (N).Domain}
     (N).IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)))) g P Q := by
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
   let J := kp_pair_l (ZF.modelsKP nZ)
-  let ρ : Env M 3 := ⟨Fin.cases e (Fin.cases X (fun _ => Y)),fun _ => Y⟩
-  let τ : Env N 3 := ⟨Fin.cases g (Fin.cases P (fun _ => Q)),fun _ => Q⟩
+  let ρ := envₛ[e, X, Y]
+  let τ := envₛ[g, P, Q]
   let φ : Formula 1 3 := Formula.isInjectionFromTo kpair_convention_l (.bound 0) (.bound 1) (.bound 2)
   have fc : φ.FreeClosed := Formula.isInjectionFromTo_freeClosed _ _ _ _ rfl rfl rfl
   exact (Formula.satisfies_isInjectionFromTo_iff J nZ.1 τ ..).mp
-    ((nu_pred_elementary_l hU CM φ fc ρ τ (Fin.cases he (Fin.cases hX fun _ => hY))).mpr
+    ((nu_pred_elementary_l hU CM φ fc ρ τ (by rowₛ)).mpr
       ((Formula.satisfies_isInjectionFromTo_iff I Z.1 ρ ..).mpr inj))
 
 end

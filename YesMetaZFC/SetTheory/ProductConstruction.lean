@@ -17,14 +17,14 @@ noncomputable def orderedPairWithLeft (𝒞 : OrderedPairConvention) : BinarySch
 end BinarySchema
 namespace Formula
 /-- `row` 恰好由固定左坐标与右集合各元素组成的有序对编码构成。 -/
-noncomputable def isCartesianRow (𝒞 : OrderedPairConvention)
-    {depth : Nat} (row left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isCartesianRow (𝒞 : OrderedPairConvention)
+    {depth} (row left right : Term depth) : Formula 1 depth :=
   .forallE <| .iff (.mem Term.newest row.weaken) <|
     Formula.existsMem right.weaken <|
       𝒞.code (.bound 1) left.weaken.weaken Term.newest
 derive_free_closed isCartesianRow
 /-- 固定左坐标的有序对模式按合同解释。 -/
-theorem denote_orderedPairWithLeft_iff
+theoremₛ denote_orderedPairWithLeft_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (right pair : ℳ.Domain) :
     (Definitional.Project.BinarySchema.orderedPairWithLeft 𝒞).denote
         env right pair ↔
@@ -34,9 +34,9 @@ theorem denote_orderedPairWithLeft_iff
     𝕀.satisfies_code_iff]
   rfl
 /-- 笛卡尔积行公式与纸面逐坐标语义一致。 -/
-theorem satisfies_isCartesianRow_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (row left right : Term depth) :
+theoremₛ satisfies_isCartesianRow_iff
+    .. {𝒞} (𝕀)
+    {depth} (env : Env ℳ depth) (row left right) :
     satisfies env (isCartesianRow 𝒞 row left right) ↔
       ∀ pair, ℳ.mem pair (row.eval env) ↔
         ∃ rightValue, ℳ.mem rightValue (right.eval env) ∧
@@ -70,7 +70,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 固定左坐标与右集合时，模型内部存在对应的笛卡尔积行。 -/
-theorem exists_cartesianRow
+theoremₛ exists_cartesianRow
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) :
     ∃ row, ∀ pair, ℳ.mem pair row ↔
@@ -99,9 +99,8 @@ theorem exists_cartesianRow
     exact ⟨rightValue, hRightValue, by
       balance [Iff.mpr, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩
 /-- ZF 模型中任意两个集合都有按给定合同编码的笛卡尔积。 -/
-theorem exists_cartesianProduct
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) :
+theoremₛ exists_cartesianProduct
+    .. (hZF) (𝕀 left right) :
     ∃ product, ℳ.IsCartesianProduct 𝕀 product left right := by
   let env : Env ℳ 1 := {
     bound := fun _ => right
@@ -152,7 +151,7 @@ theorem exists_cartesianProduct
 end ZF
 namespace Structure.IsCartesianProduct
 /-- 右坐标是二元并时，笛卡尔积相应分解为两个笛卡尔积之并。 -/
-theorem union_right
+theoremₛ union_right
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -194,13 +193,11 @@ theorem union_right
           rightValue, (hRightUnion rightValue).mpr <| Or.inr hRightValue,
           hCode⟩
 /-- 右坐标集合不交时，相应的两个笛卡尔积也不交。 -/
-theorem disjoint_right
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {leftProduct rightProduct left rightLeft rightRight : ℳ.Domain} (hLeftProduct :
-      ℳ.IsCartesianProduct 𝕀 leftProduct left rightLeft) (hRightProduct :
-      ℳ.IsCartesianProduct 𝕀 rightProduct left rightRight) (hRightDisjoint :
+theoremₛ disjoint_right
+    ..
+    {𝒞}
+    {𝕀}
+    {leftProduct rightProduct left rightLeft rightRight} (hLeftProduct hRightProduct) (hRightDisjoint :
       ℳ.IsDisjoint rightLeft rightRight) :
     ℳ.IsDisjoint leftProduct rightProduct := by
   intro pair hPair

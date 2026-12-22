@@ -33,8 +33,8 @@ theoremₛ Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a 
   · have old : Dj_at_d q a u i a₀ X₀ U₀ c R :=
       ⟨((pref.2.2.2.2.1.2 i a₀).mp st.1).2, ((pref.2.2.2.2.2.2 i U₀).mp st.2.1).2,
         ((pref.2.2.1.2 i c).mp st.2.2.1).2, st.2.2.2⟩
-    balance [dj_succ_disjoint_l] via [long.successor i α a₀ X₀ U₀ c R b Y W d S si old tip]
-  · obtain_dep ⟨l', q', g', a', u', P, p, next, _⟩ := long.limit α b Y W d S lim tip
+    balance [dj_succ_disjoint_l] via [(fillₛ long.successor via [])]
+  · obtain_dep ⟨l', q', g', a', u', P, p, next, _⟩ := fillₛ long.limit via []
     obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := pref.unique_l k p
     balance [dj_limit_disjoint_l]
 
@@ -62,7 +62,7 @@ theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
   · exact .inl good
   · right
     obtain_dep ⟨α', oα', sα⟩ := KP.ordinal_successor_l k oα
-    let φ : UnarySchema 3 := {code := closedₛ dj_has_history_m (.bound 1) (.bound 2) (.bound 3) .newest}
+    let φ : UnarySchema 3 := {code := closedₛ set! (α D X U) ⟪⌜dj_has_history_m⌝ₚ(D, X, U, α)⟫}
     let ρ : Env M 3 := ⟨fun i => [D, X, U].get i, fun _ => α⟩
     have read β : φ.denote ρ β ↔ F β := by
       have e : φ.denote ρ β ↔ Dj_has_history0_d k D X U β := by
@@ -94,7 +94,7 @@ theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
         obtain_dep ⟨a, Y, W, c, R, si⟩ := h.at_l pre.predecessor_mem
         obtain_dep ⟨r, result, _⟩ := dj_succ_out_total_l Z (h.stages i a Y W c R si).1
         rcases result with ⟨b, T, N, f, _, _, _, next⟩ | ⟨_, fail⟩
-        · obtain_dep ⟨ν, l, q, g, k', u, hn, extend, _⟩ := dj_history_successor_l Z h pre si next
+        · obtain_dep ⟨ν, l, q, g, k', u, hn, extend, _⟩ := fillₛ dj_history_successor_l via []
           exact (absent ⟨l, q, g, k', u, align hn ▸ extend⟩).elim
         · exact ⟨β, L, Q, G, K, V, want hβ, h, .inl ⟨i, a, Y, W, c, R, pre, si, fail⟩⟩
       · obtain_dep ⟨L, Q, G, K, V, h⟩ := old β hβ

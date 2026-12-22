@@ -19,10 +19,9 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
   let kp := modelsKP Z
   obtainₛ P, prod := ⟪S × S⟫ using I
   obtainₛ U, un := ⟪⋃P⟫
-  have pν := infinite_product_l I Z hw inf size size prod
+  haveₛ pν := infinite_product_l via []
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => S⟩
-  let φ : BinarySchema 0 := {code := closedₛ .existsE (.existsE (.conj
-    (kpair0_m (.bound 3) (.bound 1) .newest) (pair0_m (.bound 2) (.bound 1) .newest)))}
+  let φ : BinarySchema 0 := {code := closedₛ set! (z u) ⟪∃ x y, ⌜kpair0_m⌝ₚ(u, x, y) ∧ ⌜pair0_m⌝ₚ(z, x, y)⟫}
   have read p t : φ.denote ρ p t ↔ ∃ a b, KPair_d M p a b ∧ Pair_d M t a b := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,pair0_sat_l Z.1]
@@ -61,7 +60,7 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
     intro x hx y hy
     rcases (wp x).mp hx with hv | hp
     · rcases (hV x).mp hv with hs | hu
-      · exact ws y (tr x hs y hy)
+      · balance [ws, tr]
       · obtain_dep ⟨p,hp,xp⟩ := (un x).mp hu
         obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
         exact ws y (((kpair_union_l M code y).mp ⟨x,xp,hy⟩).elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb))
@@ -85,7 +84,7 @@ theoremₛ h_product_limit_l {ω θ K A B P} (hw)
     (fun xt => .inl (t.1 x xt y xy)) (fun xu => .inr (u.1 x xu y xy)))
   have size := infinite_union_two_l I Z hw inf (exists_compositionInjection Z I ff kf)
     (exists_compositionInjection Z I gg lf) sp
-  obtain_dep ⟨W,wt,wν,_,rows⟩ := h_pair_container_l Z hw inf tr size
+  obtain_dep ⟨W,wt,wν,_,rows⟩ := fillₛ h_pair_container_l via []
   apply (hK P).mpr (hmem_of_subset_l I Z lim wt ?_ νθ wν)
   intro p hp
   obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
@@ -99,7 +98,7 @@ theoremₛ h_kpair_limit_l {ω θ H p a b} (hw lim wθ) (hc : H_d I θ H)
   have aH := (hc A).mpr (hmem_of_subset_l I Z lim aA.1 (fun _ h => h) αθ aα)
   have bH := (hc B).mpr (hmem_of_subset_l I Z lim bB.1 (fun _ h => h) βθ bβ)
   obtainₛ P, prod := ⟪A × B⟫ using I
-  exact h_transitive_l I Z hc P (h_product_limit_l Z hw lim wθ hc aH bH prod) p
+  exact h_transitive_l I Z hc P (fillₛ h_product_limit_l via []) p
     ((prod p).mpr ⟨a,aA.2.1,b,bB.2.1,code⟩)
 
 theoremₛ h_union_limit_l {θ H A U} (lim)

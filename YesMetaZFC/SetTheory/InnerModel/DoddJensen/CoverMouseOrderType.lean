@@ -47,7 +47,7 @@ private theoremₛ no_short_l (p : Dj_trace_enum_d z A b g) (ab : M.mem a b) : F
   obtainₛ (point) F,fn,read := ⟪i ∈ b ↦ j ∈ a | ∃ x, rd_entry0_sat_l(i,x,g) ∧ rd_entry0_sat_l(j,x,f)⟫ using I
   case value =>
     intro i ib
-    obtain_dep ⟨x,xz,ix⟩ := p.2.1.2.1 i ib
+    chaseₛ [p.2.1, ib] at i as ⟨x,xz,ix⟩
     have xa := (p.2.2.1 x xz).mpr ⟨i,ib,ix⟩
     obtain_dep ⟨j,ja,jx⟩ := (h.2.2.1 x xz).mp xa
     refine ⟨j,ja,⟨x,ix,jx⟩,?_⟩
@@ -57,14 +57,14 @@ private theoremₛ no_short_l (p : Dj_trace_enum_d z A b g) (ab : M.mem a b) : F
     · exact eq
     · exact (KP.mem_irrefl_d k _ ((h.order_l jx ly).mp lt)).elim
     · exact (KP.mem_irrefl_d k _ ((h.order_l ly jx).mp gt)).elim
-  obtain_dep ⟨t,ta,at'⟩ := fn.2.2 a ab
+  chaseₛ [fn] at a as ⟨t,ta,at'⟩
   refine nm_no_drop_l I Z p.1 fn ?_ a t at' ta
   intro i j u v ij iu jv
   obtain_dep ⟨_,x,ix,ux⟩ := (read i u).mp iu
   obtain_dep ⟨_,y,jy,vy⟩ := (read j v).mp jv
-  exact (h.order_l ux vy).mpr ((p.order_l ix jy).mp ij)
+  balance [h.order_l, p.order_l]
 
-theoremₛ unique_l (p : Dj_trace_enum_d z A b g) : a = b := by
+theoremₛ unique_l (p) : a = b := by
   rcases KP.ordinal_trichotomy_l k h.1 p.1 with e | lt | gt
   · exact e
   · exact (h.no_short_l Z p lt).elim

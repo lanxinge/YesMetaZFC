@@ -31,24 +31,23 @@ theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) {P} (lx : Ra_level_d P X)
     obtain_dep ⟨y,yy⟩ := ne
     obtain_dep ⟨x,z,xz,_⟩ := co y yy
     obtain_dep ⟨U,ux,tu,_⟩ := ja_transitive_enclosure_l Z hx (f.inject.1.input_mem_of_pairMember xz)
-    obtain_dep ⟨V,_,uv⟩ := f.inject.1.2.2 U ux
+    chaseₛ [f.inject] at U as ⟨V,_,uv⟩
     exact ⟨U,V,uv,tu,f.transitive uv tu,fun _ h => (List.not_mem_nil h).elim⟩
   | cons y L ih =>
     obtain_dep ⟨U,V,uv,_,_,old⟩ := ih (fun z hz => hL z (List.mem_cons_of_mem _ hz))
     obtain_dep ⟨W,D,wd,yd⟩ := co y (hL y (List.mem_cons_self ..))
     have get x (xx : M.mem x X) := ja_transitive_enclosure_l Z hx xx
-    obtain_dep ⟨B,bx,tb,ub⟩ := get U (f.inject.1.input_mem_of_pairMember uv)
+    obtain_dep ⟨B,bx,tb,ub⟩ := get U (by chaseₛ [f.inject.1])
     obtain_dep ⟨P,px,tp,sub,all⟩ := rd_finite_enclosed_l k cl bx tb [W] fun z hz =>
       get z ((List.mem_singleton.mp hz).symm ▸ f.inject.1.input_mem_of_pairMember wd)
-    obtain_dep ⟨Q,_,pq⟩ := f.inject.1.2.2 P px
+    chaseₛ [f.inject] at P as ⟨Q,_,pq⟩
     have tq := f.transitive pq tp
     refine ⟨P,Q,pq,tp,tq,fun z hz => ?_⟩
     rcases List.mem_cons.mp hz with rfl | h
     · exact tq D ((f.member wd pq).mp (all W (List.mem_singleton.mpr rfl))) _ yd
     · exact tq V ((f.member uv pq).mp (sub U ub)) z (old z h)
 
-theoremₛ sigma1_l {c R d S P} (f : Ra_fin_map_d k X A Y B j)
-    (lx : Ra_level_d P X) (cl : Ra_closed_d A X) (ty : M.TransitiveSet Y) (co : Ra_cofinal_d Y j)
+theoremₛ sigma1_l {c R d S P} (f lx) (cl : Ra_closed_d A X) (ty : M.TransitiveSet Y) (co)
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) :
     Spred_s1map_d I c R d S j sx.1 sy.1 := by
   obtain_dep ⟨a, oa, hx⟩ := lx
@@ -71,10 +70,10 @@ theoremₛ sigma1_l {c R d S P} (f : Ra_fin_map_d k X A Y B j)
       exact v.property) sy.1.2.1
   have mem y (yd : y ∈ D) := all y.val (List.mem_map_of_mem yd)
   have into i := mem (η.bound i) (List.mem_append_left _ (List.mem_ofFn.mpr ⟨i, rfl⟩))
-  have ux := f.inject.1.input_mem_of_pairMember uv
-  have vy := f.inject.1.output_mem_of_pairMember uv
+  chaseₛ as ux : M.mem U X
+  chaseₛ as vy : M.mem V Y
   obtain_dep ⟨P, cut⟩ := ra_cut_exists_l k A U
-  obtain_dep ⟨Q, _, pq⟩ := f.inject.1.2.2 P (cl.2 U ux P cut)
+  chaseₛ [f.inject, (cl.2 U ux P cut)] at P as ⟨Q, _, pq⟩
   let ξ : Env M (n+2) := ⟨Fin.cases U (Fin.cases P (fun i => (ρ.bound i).val)), fun _ => U⟩
   let ζ : Env M (n+2) := ⟨Fin.cases V (Fin.cases Q (fun i => (η.bound i).val)), fun _ => V⟩
   have src : Pr_trace_env_d I (hs := sx) r u t ρ ξ :=

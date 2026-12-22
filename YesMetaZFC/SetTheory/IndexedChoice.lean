@@ -22,14 +22,14 @@ theoremₛ indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (
   have hZF := models_zf_l hZFC
   obtainₛ D, hD := ⟪ω × X⟫ using I
   let e : Fin (n+2) → Term (n+4) := Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+4, by omega⟩))
-  have he : ∀ i, (e i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  have he : ∀ i, (e i).freeSupport = [] := by rowₛ
   let ψ : BinarySchema n := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, he]] .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest) (pred_m φ e (.bound 2)))) }
   have hψ p y : ψ.denote ρ p y ↔ ∃ i x, I.Codes p i x ∧ φ.denote ((ρ.push i).push x) y := by
     have henv i x : (⟨fun k => (e k).eval ((((ρ.push p).push y).push i).push x),
         ((((ρ.push p).push y).push i).push x).free⟩ : Env M (n+2)) = (ρ.push i).push x := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, pred_sat_l M, henv]
     rfl
@@ -38,9 +38,9 @@ theoremₛ indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
     obtain_dep ⟨y, hy, hxy⟩ := ht i x hi hx
     exact ⟨y, hy, (hψ p y).mpr ⟨i, x, hp, hxy⟩⟩)
-  obtain_dep ⟨F, hF, hz, hs⟩ := ZF.indexed_iteration_l I hZF hω hD hK ha
+  obtain_dep ⟨F, hF, hz, hs⟩ := fillₛ ZF.indexed_iteration_l via []
   refine ⟨F, hF, hz, fun i j x y hij hix hjy => ?_⟩
-  obtain_dep ⟨p, hp, hpy⟩ := hs i j x y hij hix hjy
+  obtain_dep ⟨p, hp, hpy⟩ := fillₛ hs via []
   obtain_dep ⟨i', x', hp', hxy⟩ := (hψ p y).mp (hk p y hpy)
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
   exact hxy

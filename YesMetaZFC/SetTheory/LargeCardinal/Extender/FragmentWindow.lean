@@ -58,7 +58,7 @@ private theoremₛ eg_missing_iff_l (g : Ra_history_d A i W G) (h : Ra_history_d
       (not_congr (exists_congr fun _ => and_congr_right fun _ => piece.clip_l sub))
   constructor
   · rintro ⟨_,_,_,_,rt,zh,no⟩
-    exact (read rt zh).mpr no
+    balance [read]
   · intro no
     obtain_dep ⟨T,tw,rt⟩ := g.2.1.2.1 r ri
     obtain_dep ⟨H,hu,zh⟩ := h.2.1.2.1 z za
@@ -67,7 +67,7 @@ private theoremₛ eg_missing_iff_l (g : Ra_history_d A i W G) (h : Ra_history_d
 include Z in
 theoremₛ Eg_piece_d.window_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (ib : M.mem i β) (ab : M.mem a β) (lw : InnerModel.Ja_value_d A i W)
-    (bx : M.mem B X) (piece : Eg_piece_d ω χ F W B) :
+    (bx : M.mem B X) (piece) :
     ∃ R, M.mem R X ∧ ∀ r z, M.mem r i → M.mem z a → (Rd_entry_d r z R ↔ Eg_absent_d ω χ F A r z) := by
   have cl := ja_value_closed_l K ob lx
   have tr := ja_value_trans_l K lx
@@ -80,13 +80,11 @@ theoremₛ Eg_piece_d.window_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d
   have ax := ja_value_ordinals_l K ob lx a ab
   obtain_dep ⟨P,px,prod⟩ := ja_prod_l k cl.1 ix ax
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ eg_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
+    code := closedₛ set! (p i a W U B G N) ⟪⌜eg_cell_m⌝ₚ(i, a, W, U, B, G, N, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (eg_missing_delta_l ..))) }
   let ρ : Env M 7 := ⟨fun t => [i,a,W,U,B,G,N].get t,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_cell_d i a W U B G N p := readₛ eg_cell_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z ob lx px φ ρ
-    (Fin.cases ix (Fin.cases ax (Fin.cases wx (Fin.cases ux (Fin.cases bx (Fin.cases gx
-      (Fin.cases nx (fun j => j.elim0))))))))
+  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z ob lx px φ ρ (by rowₛ)
   refine ⟨R,rx,fun r z ri za => Iff.trans ?_ (eg_missing_iff_l Z g h piece ri za)⟩
   constructor
   · rintro ⟨p,rz,pr⟩

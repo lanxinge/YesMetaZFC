@@ -47,7 +47,7 @@ theoremₛ eg_closed_quotient_l (dc : Dc_d I ω) (ob : M.IsOrdinal b)
   obtainₛ π,res := ⟪σ ↾ V⟫ using I
   have map : Ra_delta_map_d k V W π := by
     refine ⟨⟨res.isSetFunctionFromTo full.inject.1 vn,?_⟩,?_⟩
-    · exact fun x y z xz yz => full.inject.2 x y z ((res.2 x z).mp xz).2 ((res.2 y z).mp yz).2
+    · chaseₛ [full.inject, res]
     · exact fun hd hc ρ η h => full.delta hd hc ρ η fun i => ((res.2 _ _).mp (h i)).2
   have sub : M.MemberSubset π σ := by
     intro t tπ
@@ -62,7 +62,7 @@ theoremₛ eg_closed_quotient_l (dc : Dc_d I ω) (ob : M.IsOrdinal b)
   have agree : Ra_agree_d d V X := ⟨dv,vx,small,power⟩
   have cx := (ja_value_closed_l K oa lx).1
   obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
-  have wf := raw.wf_l Z hw tn tw cl wn emb dz closed lines ne dc seq fam sub
+  haveₛ wf := raw.wf_l via []
   obtain_dep ⟨Y,J,col⟩ := wc_map_exists_l Z wf
   obtain_dep ⟨j,diag,im,co,hull,trace,move,low⟩ :=
     raw.derived_l Z hw ob lv agree oa lx map high ne seq fam col

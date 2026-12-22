@@ -24,7 +24,7 @@ theoremₛ inhabited_m : Nonempty {P // Family_d L P} := by
 
 noncomputable abbrev structure_l := set_structure_l (reduct_m L) (Family_d L) (inhabited_m L)
 
-noncomputable def embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) : Str_emb L (structure_l L) where
+noncomputable defₛ embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) : Str_emb L (structure_l L) where
   map | .num, n => n | .set, X => predicate_l L X
   map_injective
     | .num => fun _ _ e => e
@@ -33,7 +33,7 @@ noncomputable def embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L
   function_eq
     | .zero, .nil | .succ, .cons _ .nil | .add, .cons _ (.cons _ .nil) | .mul, .cons _ (.cons _ .nil) => rfl
 
-theoremₛ surjective_m (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) :
+theoremₛ surjective_m (h) :
     ∀ s, Function.Surjective ((embedding_l L h).map s)
   | .num => fun n => ⟨n, rfl⟩
   | .set => fun X => by

@@ -50,10 +50,7 @@ theoremₛ Ic_common_d.demand_view_l
   let a : Env Xn 10 := ρ.reindex (fun i => [19,0,9,1,2,3,12,13,14,15].get i)
   have valid : Formula.satisfies a ee_language0_m := by
     exact (Formula.closed_env_l ee_language0_m ee_language0_closed_l (by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (fun i => Fin.elim0 i)))))))))) i)).mp
+      rowₛ)).mp
       ((Formula.satisfies_bind ..).mp language)
   let Un : Xn.Domain := ⟨U,common.left_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX (⟨L,common.left_rank.1⟩ : Xn.Domain) Un).mp common.left_rank
@@ -93,10 +90,8 @@ theoremₛ Ic_common_d.demand_view_l
   let α : Env Xn 5 := ρ.reindex (fun i => [25,26,27,28,9].get i)
   let β : Env Yn 5 := ⟨fun i => [v 1,v 2,v 3,v 4,θ.bound 2].get i,θ.free⟩
   have links : ∀ i, Rd_entry_d (α.bound i).val (β.bound i).val t :=
-    Fin.cases (images 1) (Fin.cases (images 2) (Fin.cases (images 3)
-      (Fin.cases (images 4) (Fin.cases (points 2) (fun i => Fin.elim0 i)))))
-  have finite : ∀ i, Xn.mem (α.bound i) (ρ.bound 19) :=
-    Fin.cases hj (Fin.cases hd (Fin.cases hq (Fin.cases hn (Fin.cases record.finite (fun i => Fin.elim0 i)))))
+    by rowₛ [images 1, images 2, images 3, images 4, points 2]
+  have finite : ∀ i, Xn.mem (α.bound i) (ρ.bound 19) := by rowₛ [record.finite]
   have digits := common.layer_image_l (ZF.modelsKP hZF) mx.2.1
     (right.extensional_l hZF hΩ mb my ext) source target (v_transitive_l (kp_pair_l hX) rank) (low 0)
   have arity : Td_arity_d (kp_pair_l hX) (α.bound 0) (α.bound 1) (α.bound 2) (α.bound 3) (α.bound 4) :=
@@ -105,7 +100,7 @@ theoremₛ Ic_common_d.demand_view_l
   have moved := (smap_numeric_model_peer_l hZF hΩ mb mx my left right ext
     (left.extensional_l hZF hΩ mb mx ext) (right.extensional_l hZF hΩ mb my ext) root source target
     (td_arity_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (by simp -implicitDefEqProofs) α β (fun i => by
+    (by closedₛ) α β (fun i => by
       obtain_dep ⟨n,_,hn⟩ := (source.image _).mp (finite i)
       exact Or.inr ⟨n,hn,(digits.2 n _).mpr ⟨_,hn,links i⟩⟩)).mp
         ((td_arity_sat_l (kp_pair_l hX) hX.1 α (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr arity)

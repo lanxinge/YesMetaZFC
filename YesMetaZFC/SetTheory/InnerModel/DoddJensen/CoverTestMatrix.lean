@@ -15,8 +15,8 @@ variable (h : Dj_test_m k ω R η L a X Y N r)
 include h ve pool
 
 /-- 同一低界内的两个独立坐标。比较式在有序对上求值，下降到 L 后才送入 r。 -/
-theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ : Formula 1 2}
-    (hd : φ.IsDelta0) (cl : φ.FreeClosed) {P : M.Domain → M.Domain → Prop}
+theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ}
+    (hd : φ.IsDelta0) (cl : φ.FreeClosed) {P}
     (read : ∀ ρ : Env M 2, Formula.satisfies ρ φ ↔ P (ρ.bound 0) (ρ.bound 1)) :
     Dj_matrix_in_d v L (Dj_apply_d f g P) := by
   obtain ⟨fn,fa⟩ := (pool f).mp fd
@@ -33,8 +33,8 @@ theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ : Formula 1 2}
     (ra_order_coherence_l K h.index h.order).2.1 h.model (h.limit_l Z) h.height vl vl hQ
     h.next.predecessor_mem h.grade (show Ra_test_d X T Q W from ⟨t,tx,cut⟩)
   refine ⟨W,wl,fun i iv j jv => ?_⟩
-  obtain_dep ⟨x,_,ix⟩ := fn.2.1 i iv
-  obtain_dep ⟨y,_,jy⟩ := gn.2.1 j jv
+  chaseₛ [fn] at i as ⟨x,_,ix⟩
+  chaseₛ [gn] at j as ⟨y,_,jy⟩
   have val w (pair : KPair_d M w i j) : M.mem w W ↔ Dj_apply_d f g P i j := by
     have wq := (hQ w).mpr ⟨i,iv,j,jv,pair⟩
     exact ((cut w).trans (and_iff_right wq)).trans

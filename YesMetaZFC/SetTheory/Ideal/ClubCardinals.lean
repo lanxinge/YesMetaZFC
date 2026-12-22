@@ -24,7 +24,7 @@ theoremₛ ot_uncountable_tail_l (hw : M.IsOmega ω) (un : M.IsUncountableCardin
   · exact ot_addition_tail_l Z I (o.mem an) o (eq.symm ▸ sum)
   rcases (ZF.ordinalAddition_mem_iff Z I o sum).mp nb with na | ⟨i,hin,ni⟩
   · exact (KP.mem_irrefl_d k ν (o.transitive a an ν na)).elim
-  · exact (KP.mem_irrefl_d k ν (ZF.ordinal_add_mem_l I Z hw un an hin ni)).elim
+  · exact (KP.mem_irrefl_d k ν (fillₛ ZF.ordinal_add_mem_l via [])).elim
 
 /-- 严格大于 δ 的基数是极限基数，或是某个不小于 δ 的基数的后继。 -/
 theoremₛ ZF.cardinal_cases_above_l (wd : M.mem ω δ) (cd : M.IsCardinal I δ)
@@ -39,7 +39,7 @@ theoremₛ ZF.cardinal_cases_above_l (wd : M.mem ω δ) (cd : M.IsCardinal I δ)
   obtain_dep ⟨κ,kn,inf,ak,dk⟩ := ZF.common_cardinal_l I Z cn.1 (cn.1.transitive δ dn ω wd) an dn
   have sub : M.MemberSubset δ κ := by
     rcases cn.1.compare_eq_l Z.1 dn kn with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact inf.1.1.transitive δ lt
     · exact (ZF.cardinal_not_le_member_l I Z cd gt dk).elim
   obtain_dep ⟨b,next⟩ := ZF.exists_hartogsNumber Z I κ
@@ -47,7 +47,7 @@ theoremₛ ZF.cardinal_cases_above_l (wd : M.mem ω δ) (cd : M.IsCardinal I δ)
   rcases KP.ordinal_trichotomy_l k next.1 cn.1 with eq | lt | gt
   · exact (bad ⟨κ,sub,kn,inf.1,eq ▸ next⟩).elim
   · exact ⟨b,lt,next.isCardinal Z I,(next.2 a (cn.1.mem an)).mpr ak⟩
-  · exact (KP.mem_irrefl_d k ν (bn _ gt)).elim
+  · balance via []
 
 namespace Ideal
 
@@ -72,9 +72,9 @@ theoremₛ Oc_cardinal_grid_d.acc_l (grid : Oc_cardinal_grid_d I δ ν S)
     obtainₛ _,inc := ⟪r ↪ γ⟫ using I via o.transitive r rg
     exact ZF.cardinal_not_le_member_l I Z cr ar (ZF.exists_compositionInjection Z I inc bij.1)
   · obtain_dep ⟨r,rg,_,cr,ar⟩ := above a ag
-    exact ⟨r,rg,cr,ar⟩
+    balance via []
 
-theoremₛ oc_cardinal_club_l (od : M.IsOrdinal δ) (dn : M.mem δ ν)
+theoremₛ oc_cardinal_club_l (od dn)
     (lim : M.IsLimitCardinal I ν) :
     ∃ S, Oc_cardinal_grid_d I δ ν S ∧ Oc_club_d ν S ∧ (∃ z, M.mem z S ∧ ∀ x, ¬ M.mem x z) := by
   obtainₛ S,grid := ⟪a ∈ ν | (∀ x, x ∉ a) ∨ (δ ⊆ a ∧ Formula.satisfies_isCardinal_iff(a))⟫ using I
@@ -100,7 +100,7 @@ theoremₛ oc_cardinal_club_l (od : M.IsOrdinal δ) (dn : M.mem δ ν)
       · exact (zero δ (eq.symm ▸ dn)).elim
       · exact lt
       · exact (zero _ gt).elim
-    exact ⟨z,(grid z).mpr ⟨zn,.inl zero⟩,zero⟩
+    balance via []
 
 end Ideal
 

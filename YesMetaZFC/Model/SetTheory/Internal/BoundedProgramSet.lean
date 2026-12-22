@@ -46,8 +46,8 @@ private theoremₛ sg_iff_build_l (Z : M.Models ZF) {ω n F T p q} (hw : M.IsOme
 
 private theoremₛ sg_ball_build_l (Z) {ω n F T p i j} (hw hF hT hp) (iw : M.mem i ω) (jw : M.mem j ω) (ne : i ≠ j) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧ Sg_ball_d I G r i j p := by
-  obtain_dep ⟨a, A, U, h, hU, tu, nU, no⟩ := sb_nor_build_l I Z hw hF hT hp hp
-  obtain_dep ⟨b, B, r, V, k, hV, uv, rV, ex⟩ := sb_bex_build_l I Z hw h.program hU nU iw jw ne
+  obtain_dep ⟨a, A, U, h, hU, tu, nU, no⟩ := fillₛ sb_nor_build_l via []
+  obtain_dep ⟨b, B, r, V, k, hV, uv, rV, ex⟩ := fillₛ sb_bex_build_l via [h.program]
   obtain_dep ⟨m, G, W, g, hW, vw, bW, all⟩ := sb_nor_build_l I Z hw k.program hV rV rV
   exact ⟨m, G, b, W, (h.comp I k).comp I g, hW, fun _ hz => vw _ (uv _ (tu _ hz)), bW,
     n, r, no.extend_l I (k.comp I g), ex.extend_l I g, all⟩
@@ -80,7 +80,7 @@ private theoremₛ sg_iff_read_l (Z) {ω X R E F n H r p q f}
     (hF) (hH : Seval_d I X R E F n H) (h) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ (Ssat_d I X R E F n p f ↔ Ssat_d I X R E F n q f) := by
   obtain_dep ⟨a, b, both, neither, either⟩ := h
-  rw [sg_or_read_l I Z hF hH either hf, sb_and_read_l I Z hF hH both hf, sb_at_nor_l I Z hF hH neither hf]
+  rw [(fillₛ sg_or_read_l via []), sb_and_read_l I Z hF hH both hf, (fillₛ sb_at_nor_l via [])]
   exact ⟨fun h => h.elim (fun h => ⟨fun _ => h.2, fun _ => h.1⟩)
     (fun h => ⟨fun p => (h (.inl p)).elim, fun q => (h (.inr q)).elim⟩),
     fun h => (Classical.em _).elim (fun p => .inl ⟨p, h.mp p⟩) (fun p => .inr (fun h' => h'.elim p (p ∘ h.mpr)))⟩
@@ -109,10 +109,10 @@ theoremₛ Sg_bset_d.read_l (Z) {ω D t n m F V j g r} (hw tw nw) (jt : M.mem j 
       ∀ x, M.mem x b → (M.mem x P ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ M.PairMember I i x f) := by
   let k := ZF.modelsKP Z
   have ff := (hE f).mp hf
-  have pc := tr P (ff.output_mem_of_pairMember jf)
-  have bc := tr b (ff.output_mem_of_pairMember gf)
+  have pc := tr P (by chaseₛ)
+  have bc := tr b (by chaseₛ)
   obtain_dep ⟨p, a, u, d, e, v, range, ag, all₁, dj, same, all₂, both⟩ := h
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   have xv {x} {s} (h : Senv_update_d I f t x s) := (h.2 t x).mpr (.inl ⟨rfl, rfl⟩)
   have gs {x} {s} (h : Senv_update_d I f t x s) := (h.agree_l I (KP.mem_irrefl_d k t) g b gt).mp gf
   have js {x} {s} (h : Senv_update_d I f t x s) := (h.agree_l I (KP.mem_irrefl_d k t) j P jt).mp jf
@@ -123,14 +123,14 @@ theoremₛ Sg_bset_d.read_l (Z) {ω D t n m F V j g r} (hw tw nw) (jt : M.mem j 
       Ssat_d I X R E F m e s ↔ (M.mem x P ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ M.PairMember I i x f) := by
     have hE' := (hE s).mpr (upd.function_l I ff tw (bc x xb))
     refine (sg_iff_read_l I Z hF hH same hE').trans (iff_congr
-      (sb_guard_read_l I Z hF hH dj hs hE hE' (xv upd) (js upd)) ((range.read_l I Z hw nw hF hE hE' (xv upd)).trans ?_))
+      (fillₛ sb_guard_read_l via [xv upd, js upd]) ((range.read_l I Z hw nw hF hE hE' (xv upd)).trans ?_))
     exact exists_congr fun i => and_congr_right fun in' => and_congr_right fun _ =>
       (upd.agree_l I (KP.mem_irrefl_d k t) i x (nt i in')).symm
-  refine (sb_and_read_l I Z hF hH both hf).trans (and_congr ?_ ?_)
-  · refine (sg_ball_read_l I Z hF hH all₁ hs tr hE hf jf).trans ⟨?_, fun h x xp s upd => (read₁ x xp s upd).mpr (h x xp)⟩
+  refine (fillₛ sb_and_read_l via []).trans (and_congr ?_ ?_)
+  · refine (fillₛ sg_ball_read_l via [hH, all₁]).trans ⟨?_, fun h x xp s upd => (read₁ x xp s upd).mpr (h x xp)⟩
     intro h x xp
     balance [Iff.mp, read₁, h] via [senv_update_exists_l I Z ff tw (pc x xp)]
-  · refine (sg_ball_read_l I Z hF hH all₂ hs tr hE hf gf).trans ⟨?_, fun h x xb s upd => (read₂ x xb s upd).mpr (h x xb)⟩
+  · refine (fillₛ sg_ball_read_l via [hH, all₂]).trans ⟨?_, fun h x xb s upd => (read₂ x xb s upd).mpr (h x xb)⟩
     intro h x xb
     balance via [senv_update_exists_l I Z ff tw (bc x xb), read₂, h]
 

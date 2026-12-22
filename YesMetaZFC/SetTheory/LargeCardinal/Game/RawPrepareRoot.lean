@@ -27,12 +27,12 @@ theoremₛ Tg_root_slice_d.model_back_l
     (low : ∀ i, Rd_entry_d (θ.bound i).val V S) (valid : Formula.satisfies θ φ) :
     ∃ ρ : Env (smdl_structure_l I (R := R) mx.2.1) n,
       (∀ i, Rd_entry_d (ρ.bound i).val (θ.bound i).val g) ∧ Formula.satisfies ρ φ := by
-  obtain_dep ⟨a,ha⟩ := Classical.axiomOfChoice (fun i => (target.image _).mp (low i))
+  obtainₛ a from Classical.axiomOfChoice (fun i => (target.image _).mp (low i))
   have points i := target.root _ _ (ha i).2
   have members i := right.1.1.input_mem_of_pairMember (points i)
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => left.1.1.2.2 (a i) (members i))
-  obtain_dep ⟨e,he⟩ := mb.2.1
-  obtain_dep ⟨f,hf⟩ := mx.2.1
+  obtainₛ v from Classical.axiomOfChoice (fun i => left.1.1.2.2 (a i) (members i))
+  obtainₛ e from mb.2.1
+  obtainₛ f from mx.2.1
   let α : Env (smdl_structure_l I (R := R₀) mb.2.1) n :=
     ⟨fun i => ⟨a i,members i⟩,fun _ => ⟨e,he⟩⟩
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) n :=
@@ -63,11 +63,11 @@ theoremₛ Tg_root_slice_d.back_l
       ⟨C,left.1.1.output_mem_of_pairMember source.context⟩ nc) n,
       (∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val g) ∧ Formula.satisfies ρ φ := by
   let Xn := smdl_structure_l I (R := R) mx.2.1
-  let Cn : Xn.Domain := ⟨C,left.1.1.output_mem_of_pairMember source.context⟩
+  let Cn : Xn.Domain := ⟨C,by chaseₛ [source.context]⟩
   obtain_dep ⟨a,preimages⟩ := Classical.axiomOfChoice (fun i => (target.image _).mp (low i))
   have values i : ∃ x : (rt_model_l Cn nc).Domain,
       Rd_entry_d (a i) x.val.val j := by
-    obtain_dep ⟨x,hx,ax⟩ := source.injection.1.2.2 (a i) (preimages i).1
+    chaseₛ [source.injection] at (a i) as ⟨x,hx,ax⟩
     have ap := source.root _ _ ax
     have aq := target.root _ _ (preimages i).2
     have member := (right.relation_l I hZF hΩ mb my aq target.context).mpr (θ.bound i).property
@@ -114,7 +114,7 @@ theoremₛ Tg_root_slice_d.reply_members_l
   have rank := (rr_rank_native_l I my.2.1 hY gp Vp).mp target.rank
   have limit : Yn.IsLimitOrdinal gp := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => gp)).mp target.limit)
+      (by closedₛ) (fun _ : Fin 1 => gp)).mp target.limit)
   have all := tg_reply_base_scope_l hY omega fs nd θ rank limit hw hn low valid
   obtain_dep ⟨ψ,images,truth⟩ := source.back_l hZF target square hΩ mb mx my left right ct fs.transitive
     nc nd tg_reply_base0_m tg_reply_base0_closed_l θ all valid
@@ -165,9 +165,9 @@ theoremₛ Tg_root_slice_d.common_objects_l
   let I : kpair_convention_l.Interpretation M := ⟨KPair_d M,realizes,total,unique,injective⟩
   let Yn := smdl_structure_l I (R := S) my.2.1
   have current a x (ha : M.mem a D₀) (ax : Rd_entry_d a x q) : Rd_entry_d a x s' := by
-    obtain_dep ⟨y,_,ay⟩ := target.injection.1.2.2 a ha
+    chaseₛ [target.injection] at a as ⟨y,_,ay⟩
     exact function.2 a y x (target.root a y ay) ax ▸ ay
-  obtain_dep ⟨a,ha,ga⟩ := common.injection.1.2.2 γ ((common.carrier γ).mpr ⟨source.rank.1,hγ⟩)
+  chaseₛ [common.injection, ((common.carrier γ).mpr ⟨source.rank.1,hγ⟩)] at γ as ⟨a,ha,ga⟩
   have height : a = γ' := congrArg Subtype.val
     (ext.eq_of_same_members (⟨a,ha⟩ : Yn.Domain) ⟨γ',target.rank.1⟩ (fun z => by
       constructor
@@ -180,10 +180,10 @@ theoremₛ Tg_root_slice_d.common_objects_l
       · intro hz
         obtain_dep ⟨b,hb,bγ,bz⟩ := (target.endpoint.2.2 z.val).mp hz
         have bD := target.injection.1.input_mem_of_pairMember bz
-        obtain_dep ⟨x,_,bx⟩ := source.injection.1.2.2 b bD
+        chaseₛ [source.injection] at b as ⟨x,_,bx⟩
         exact (common.pred γ a ga z.val).mpr ⟨x,(source.endpoint.2.2 x).mpr ⟨b,hb,bγ,bx⟩,
           (square b bD x (source.root b x bx) z.val).mpr (target.root b z.val bz)⟩))
-  obtain_dep ⟨B,hB,vB⟩ := common.injection.1.2.2 Vg ((common.carrier Vg).mpr ⟨source.rank.2.1,hV⟩)
+  chaseₛ [common.injection, ((common.carrier Vg).mpr ⟨source.rank.2.1,hV⟩)] at Vg as ⟨B,hB,vB⟩
   have layer : B = Vg' := congrArg Subtype.val
     (ext.eq_of_same_members (⟨B,hB⟩ : Yn.Domain) ⟨Vg',target.rank.2.1⟩ (fun z => by
       constructor
@@ -194,7 +194,7 @@ theoremₛ Tg_root_slice_d.common_objects_l
           ((square b hb x (source.root b x bx) z.val).mp xz)⟩
       · intro hz
         obtain_dep ⟨b,hb,bz⟩ := (target.image z.val).mp hz
-        obtain_dep ⟨x,_,bx⟩ := source.injection.1.2.2 b hb
+        chaseₛ [source.injection] at b as ⟨x,_,bx⟩
         exact (common.pred Vg B vB z.val).mpr ⟨x,(source.image x).mpr ⟨b,hb,bx⟩,
           (square b hb x (source.root b x bx) z.val).mpr (target.root b z.val bz)⟩))
   exact ⟨height ▸ ga,layer ▸ vB⟩
@@ -212,7 +212,7 @@ theoremₛ Tg_root_slice_d.inverse_square_l
   intro a ha x ax y
   constructor
   · intro xy
-    obtain_dep ⟨z,_,az⟩ := source.injection.1.2.2 a ha
+    chaseₛ [source.injection] at a as ⟨z,_,az⟩
     have zx := (square a ha z (source.root a z az) x).mpr ax
     exact inj.2 z y x zx ((inverse x y).mp xy) ▸ source.root a z az
   · intro ay

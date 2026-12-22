@@ -38,13 +38,13 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
   have hB := map.native_models_l hZF work.omega mx my.1 hN
   have ext : Rf_ext_d I N T := fun a ha b hb same => congrArg Subtype.val
     (hN.1.eq_of_same_members ⟨a, ha⟩ ⟨b, hb⟩ (fun x => same x.val x.property))
-  have hw := (numbers.omega_image_mem_l I hZF work.omega ext mx my work.transitive map).1
+  have hw := (fillₛ numbers.omega_image_mem_l via [work.omega, work.transitive]).1
   let w' : B.Domain := ⟨Ω, work.omega_mem⟩
-  let ξ' : B.Domain := ⟨κ, map.1.1.output_mem_of_pairMember hξ⟩
-  let ℓ' : B.Domain := ⟨L, map.1.1.output_mem_of_pairMember hℓ⟩
-  let e' : B.Domain := ⟨F, map.1.1.output_mem_of_pairMember he⟩
+  let ξ' : B.Domain := ⟨κ, by chaseₛ⟩
+  let ℓ' : B.Domain := ⟨L, by chaseₛ⟩
+  let e' : B.Domain := ⟨F, by chaseₛ⟩
   obtain_dep ⟨H₀, _, sh⟩ := (source.sequences_l hN).1 ℓ strong.2.2.1
-  obtain_dep ⟨v, hv, hV⟩ := map.1.1.2.2 V.val V.property
+  chaseₛ [map.1, V.property] at V.val as ⟨v, hv, hV⟩
   obtain_dep ⟨a, ha, hδ⟩ := map.1.1.2.2 δ.val δ.property
   obtain_dep ⟨k, hk, hK⟩ := map.1.1.2.2 K.val K.property
   obtain_dep ⟨b, hb, hH⟩ := map.1.1.2.2 H₀.val H₀.property
@@ -57,11 +57,11 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
   have seq (a b : A.Domain) (a' b' : B.Domain)
       (haa : Rd_entry_d a.val a'.val σ) (hbb : Rd_entry_d b.val b'.val σ)
       (finite : Fseq_space_d (kp_pair_l hN) w a b) : Fseq_space_d I Ω a'.val b'.val := by
-    let ρ : Env A 3 := ⟨Fin.cases b (Fin.cases a (fun _ => w)), fun _ => w⟩
-    let η : Env B 3 := ⟨Fin.cases b' (Fin.cases a' (fun _ => w')), fun _ => w'⟩
+    let ρ := envₛ[b, a, w]
+    let η := envₛ[b', a', w']
     have tr := smap_source_l I hZF work.omega mx my.1 map
       (fseq_space_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ η (Fin.cases hbb (Fin.cases haa (fun _ => hw)))
+      (by closedₛ) ρ η (by rowₛ)
     have native := (fseq_space_sat_l (kp_pair_l hB) hB.1 η (.bound 2) (.bound 1) .newest).mp
       (tr.mp ((fseq_space_sat_l (kp_pair_l hN) hN.1 ρ (.bound 2) (.bound 1) .newest).mpr finite))
     have read := (sc_fseq_native_l I my.1.2.1 hB.1 w' a' b').mpr (fun f => (native f).trans
@@ -79,27 +79,25 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
   let ρ : Env A 7 := ⟨fun i => [H₀, K, e, V, ℓ, ξ, w].get i, fun _ => w⟩
   let η : Env B 7 := ⟨fun i => [H', K', e', V', ℓ', ξ', w'].get i, fun _ => w'⟩
   let θ : Env M 7 := image_env_l Subtype.val η
-  let φ : Formula 1 7 := .conj (ex_local_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2))
-    (.conj (ex_inaccessible_m (.bound 6) (.bound 3) (.bound 4))
-      (ex_strength0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))
+  let φ := set! (H K F X L κ ω) ⟪⌜ex_local_m⌝ₚ(ω, κ, L, X, F) ∧ ⌜ex_inaccessible_m⌝ₚ(ω, X, L) ∧
+    ⌜ex_strength0_m⌝ₚ(ω, κ, L, X, F, K, H)⟫
   have valid : Formula.satisfies ρ φ := ⟨
     by balance [Iff.mpr, ex_local_sat_l, source.transitive, source.code] ,
     by balance [Iff.mpr, ex_inaccessible_sat_l, source.transitive] ,
     by balance [Iff.mpr, ex_strength0_sat_l, source.finite_l]⟩
-  have moved := lift φ (by exact ⟨by simp -implicitDefEqProofs,
-    by simp -implicitDefEqProofs, by simp -implicitDefEqProofs⟩)
+  have moved := lift φ (by exact ⟨by closedₛ,
+    by closedₛ, by closedₛ⟩)
     (.conj (ex_local_delta_l ..) (.conj (ex_inaccessible_delta_l ..) (ex_strength0_delta_l ..))) ρ η
-    (Fin.cases hH (Fin.cases hK (Fin.cases he (Fin.cases hV (Fin.cases hℓ (Fin.cases hξ
-      (Fin.cases hw (fun i => Fin.elim0 i)))))))) valid
+    (by rowₛ) valid
   have strength : Ex_strength_d I Ω κ L v F := by
     balance [Iff.mp _ moved.2.2, ex_strength0_sat_l, ZF.modelsKP]
   -- 原 Vδ 的像只需是工作源中的相对秩段；极限高度由有界公式读回。
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) my work.transitive ha hv).mp
     ((rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp ((rr_rank_native_l I mx.2.1 hN δ V).mpr rank)).map_l
-      I hZF work.omega mx my.1 map (by simp -implicitDefEqProofs) (Fin.cases hV (fun _ => hδ))))
+      I hZF work.omega mx my.1 map (by closedₛ) (by rowₛ)))
   have limit : M.IsLimitOrdinal a := (KP.limit0_sat_l (ZF.modelsKP hZF)
     (image_env_l (M := B) (N := M) Subtype.val (⟨fun _ => δ', fun _ => δ'⟩ : Env B 1)) .newest).mp
-      (lift (KP.limit0_m .newest) (by simp -implicitDefEqProofs) (KP.limit0_delta_l ..)
+      (lift (KP.limit0_m .newest) (by closedₛ) (KP.limit0_delta_l ..)
         ⟨fun _ => δ, fun _ => δ⟩ ⟨fun _ => δ', fun _ => δ'⟩ (fun _ => hδ)
         ((KP.limit0_sat_l hN (⟨fun _ => δ, fun _ => δ⟩ : Env A 1) .newest).mpr height))
   have vt := relative.transitive_l work.transitive hv
@@ -108,17 +106,17 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
     (ex_local_sat_l I θ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) vt ⟨cv, mv⟩).mp moved.1
   have inaccessible := (ex_inaccessible_sat_l θ (.bound 6) (.bound 3) (.bound 4) vt).mp moved.2.1
   have below : M.MemberSubset Ω κ := by
-    let p : Env A 2 := ⟨Fin.cases ξ (fun _ => w), fun _ => w⟩
-    let q : Env B 2 := ⟨Fin.cases ξ' (fun _ => w'), fun _ => w'⟩
+    let p := envₛ[ξ, w]
+    let q := envₛ[ξ', w']
     have mapped := lift (Formula.subset (.bound 1) .newest)
       (by decide)
-      (.atom ..) p q (Fin.cases hξ (fun _ => hw))
+      (.atom ..) p q (by rowₛ)
       ((Formula.satisfies_subset_iff p (.bound 1) .newest).mpr source.below)
     balance [Iff.mp _ mapped, Formula.satisfies_subset_iff]
   -- 临界点的小性由工作源中的序数恒等图给出，再沿同一秩段提升三项性质。
   obtain ⟨K₀, owner⟩ := work.rebase_l ξ'.property below
     (sc_ordinal_small_l hZF work.omega work.transitive my work.theory ξ'.property
-      (small.ordinals_l (ZF.modelsKP hZF) vt ⟨cv, mv⟩).1)
+      (fillₛ small.ordinals_l .. vt ⟨cv, mv⟩).1)
   exact ⟨K₀, owner, small.of_rank_l hZF owner hv relative limit ⟨cv, mv⟩,
     by balance [strength.of_rank_l, work.transitive] ,
     inaccessible.of_rank_l hZF work.transitive algebra.pair hv relative limit⟩
@@ -142,7 +140,7 @@ theoremₛ It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F}
   let v : Fin 4 → A.Domain := Fin.cases e₀ (Fin.cases ℓ₀ (Fin.cases ξ₀ (fun _ => w₀)))
   have coordinates : (fun i => (v i).val) =
       Fin.cases e (Fin.cases ℓ (Fin.cases ξ (fun _ => w))) := by
-    funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i
+    funext i; revert i; rowₛ
   have native := (rr_truth_native_l I mx.2.1 it_native_quality0_m
     it_native_quality0_closed_l v).mp (coordinates.symm ▸ truth)
   obtain_dep ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=

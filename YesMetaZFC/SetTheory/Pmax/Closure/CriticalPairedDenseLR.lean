@@ -37,17 +37,17 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
       zero R uR vR wR uκ vp wp dis
     have lt : Co_pmax_lt_d Z R Q := ⟨count,(co_strength_at_iff_l Z R Q).mpr ⟨j,at₀⟩⟩
     obtain_dep ⟨_,row⟩ := R.row_l Z wf hw
-    obtain_dep ⟨t,arc,_⟩ := cl_strength_archive_l CM wf hw zero R Q lt
-    exact_pack ⟨q,Q,lt,t,arc,(cl_chain_archive_arrow_l CM wf hw zero R Q row at₀ arc).symm ▸ mark⟩
+    obtain_dep ⟨t,arc,_⟩ := fillₛ cl_strength_archive_l via []
+    exact_pack ⟨q,Q,lt,t,arc,(fillₛ cl_chain_archive_arrow_l via []).symm ▸ mark⟩
   rcases below with rfl | pr
-  · obtain_dep ⟨q,Q,lt,t,arc,mark⟩ := extension P uP vP wP uκ vp wp dis
+  · obtain_dep ⟨q,Q,lt,t,arc,mark⟩ := fillₛ extension via []
     exact_pack ⟨q,Q,(cl_strength_code_iff_l Z P R Q Q).mp lt,t,arc,mark⟩
-  obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P R pr
+  obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
   obtain_dep ⟨own,_,_,jR,hist,tip,rd,tr,sm,zr,kr,zp⟩ := cl_chain_archive_read_l Z hw P R root av
-  have e := hist.diagram.elementary z R.k.val (v 14) P.c P.D P.R (v 11) (v 12) (v 13) zr hist.first rd P.src.1 sm.1
-  obtain_dep ⟨U',uY,uu⟩ := e.1.1.2.2 U uP
-  obtain_dep ⟨V',vY,vv⟩ := e.1.1.2.2 V vP
-  obtain_dep ⟨W',wY,ww⟩ := e.1.1.2.2 W wP
+  haveₛ e := hist.diagram.elementary via [hist.first, P.src.1, sm.1]
+  chaseₛ [e.1] at U as ⟨U',uY,uu⟩
+  chaseₛ [e.1] at V as ⟨V',vY,vv⟩
+  chaseₛ [e.1] at W as ⟨W',wY,ww⟩
   have subR := R.transitive (v 12) (own 12)
   have u'κ := (e.subset_l Z hw P.transitive tr P.src sm uu kr).mp uκ
   have arch := av
@@ -57,25 +57,25 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
   have jJ : Rd_entry_d P.J.val (v 15) (v 14) := vJ ▸ jJ₀
   have pos {B B'} (b : Rd_entry_d B B' (v 14)) (bpos : Id_pos_d P.k.val P.J.val B) : Id_pos_d R.k.val R.J.val B' :=
     ⟨(e.subset_l Z hw P.transitive tr P.src sm b kr).mp bpos.1,fun h =>
-      bpos.2 ((e.member_l I Z hw P.src sm b jJ).mpr (trace.2 B' (e.1.1.output_mem_of_pairMember b) h))⟩
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => W),fun _ => V⟩
-  let η : Env M 2 := ⟨Fin.cases V' (fun _ => W'),fun _ => V'⟩
+      bpos.2 ((e.member_l I Z hw P.src sm b jJ).mpr (trace.2 B' (by chaseₛ) h))⟩
+  let ρ := envₛ[V, W]
+  let η := envₛ[V', W']
   let φ := cl_pair_disjoint_m (.bound (0 : Fin 2)) (.bound 1)
   have dis' := (cl_pair_disjoint_sat_l η ..).mp ((smap_delta_l I Z hw P.transitive tr P.src sm e φ
     (cl_pair_disjoint_m_freeClosed _ _ rfl rfl) (.forallMem _ (.neg (.mem ..))) ρ η (Fin.cases vv fun _ => ww)).mp
     ((cl_pair_disjoint_sat_l ρ ..).mpr dis))
   obtain_dep ⟨q,Q,rq,u,au,mark⟩ := extension R (subR _ uY) (subR _ vY) (subR _ wY) u'κ (pos vv vp) (pos ww wp) dis'
-  have pq := co_pmax_lt_trans_l CM wf hw zero P R Q pr rq
+  haveₛ pq := co_pmax_lt_trans_l via []
   obtain_dep ⟨_,rrow⟩ := R.row_l Z wf hw
-  obtain_dep ⟨w,aw,_⟩ := cl_strength_archive_l CM wf hw zero P Q pq
-  obtain_dep ⟨⟨t,rt,restrict⟩,_,_⟩ := cl_chain_archive_join_l CM wf hw zero P R Q root rrow pr rq av au aw
+  obtain_dep ⟨w,aw,_⟩ := fillₛ cl_strength_archive_l via [pq]
+  obtain_dep ⟨⟨t,rt,restrict⟩,_,_⟩ := fillₛ cl_chain_archive_join_l via []
   obtain_dep ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q root aw
-  have before := ((cl_chain_archive_prefix_l CM wf hw zero P R Q root pr rq av aw _ tip.predecessor_mem).arrows z
+  have before := ((fillₛ cl_chain_archive_prefix_l via [tip.predecessor_mem]).arrows z
     (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zr)) _).mp zr
   obtain_dep ⟨γ, γQ, π, πQ, D, dQ, U'', uQ, V'', vQ, C, cQ, uu', vv', compare⟩ := mark
-  have aU := wh.diagram.comp z R.k.val Q.k.val (v 14) t (w 14) before rt zw U U' U'' uu ((restrict U' U'').mpr ⟨uY,uu'⟩)
-  have bV := wh.diagram.comp z R.k.val Q.k.val (v 14) t (w 14) before rt zw V V' V'' vv ((restrict V' V'').mpr ⟨vY,vv'⟩)
-  exact_pack ⟨q,Q,rq,w,aw,γ,γQ,π,πQ,D,dQ,U'',uQ,V'',vQ,C,cQ,aU,bV,compare⟩
+  haveₛ aU := wh.diagram.comp .. before rt zw U U' U'' uu ((restrict U' U'').mpr ⟨uY,uu'⟩)
+  haveₛ bV := wh.diagram.comp .. before rt zw V V' V'' vv ((restrict V' V'').mpr ⟨vY,vv'⟩)
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_CriticalPairedDense
@@ -94,7 +94,7 @@ theoremₛ cl_paired_in_image_l (K : M.Models KP) (k : E.Models KP)
     Cl_paired_in_d Y κ j A B ↔ Cl_paired_in_d (e Y) (e κ) (e j) (e A) (e B) := by
   transferₛ via e
 
-private noncomputable def cl_paired_pick_m {d} (ω z c κ J a q U V : Term d) : Formula 1 d :=
+private noncomputable defₛ cl_paired_pick_m {d} (ω z c κ J a q U V : Term d) : Formula 1 d :=
   let t : Fin 19 → Term (d+1+19) := fun i => .bound ⟨i.val,by omega⟩
   let lift := fun (x : Term d) => rt_lift_m 19 x.weaken
   let D : Term (d+1+19) := rt_lift_m 19 .newest
@@ -113,9 +113,9 @@ private theoremₛ cl_paired_pick_closed_l {n} (w z c κ J a q U V : Fin n) :
   refine ⟨rt_tuple0_closed_l _ _ ?_ rfl, co_strength_check0_m_freeClosed _ (fun _ => rfl),
     cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
     by balance [cl_paired_in_m_freeClosed, Eq.refl]⟩
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  rowₛ
 
-private theoremₛ cl_paired_pick_sat_l (K) {d} (ρ : Env M d) (ω z c κ J a q U V : Term d) :
+private theoremₛ cl_paired_pick_sat_l (K) {d} (ρ : Env M d) (ω z c κ J a q U V) :
     Formula.satisfies ρ (cl_paired_pick_m ω z c κ J a q U V) ↔
       ∃ t, Cl_chain_archive_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (κ.eval ρ) (J.eval ρ) (a.eval ρ) (q.eval ρ) t ∧
         ∃ D, Rt_tuple_d (fun i : Fin 3 => [D,t 18,t 17].get i) (q.eval ρ) ∧
@@ -193,7 +193,7 @@ theoremₛ cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z} {w h z₀ B R p U V W
     cl_paired_pick_sat_l(w, z₀, ⌜P.c⌝ₛ, ⌜P.k.val⌝ₛ, ⌜P.J.val⌝ₛ, ⌜P.a.val⌝ₛ, q, U, V)⟫ via modelZF
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨R'⟩ := (outer'.carrier (e r)).mp (mem.mpr rp.1)
-  have pr := (outer'.edges (e p) (e r) P' R').mp ((rd r p R).mp rp.2.2)
+  have pr := (fillₛ outer'.edges .. P' R').mp ((rd r p R).mp rp.2.2)
   change M.MemberSubset (e U) (e P.k.val) at uκ
   change Id_pos_d (e P.k.val) (e P.J.val) (e V) at vp
   change Id_pos_d (e P.k.val) (e P.J.val) (e W) at wp

@@ -50,22 +50,22 @@ theoremₛ Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c�
         Rd_entry_d b.val b' k → Rd_entry_d f.val f' k →
         Er_eval_d I ω L N T z Γ Y k r u.val E → Rd_entry_d f' F j → Rf_val_d I C W' a E F) := by
   obtain_dep ⟨_, table⟩ := h.codes
-  obtain_dep ⟨o, _, hαo⟩ := table.2.1 α hα
+  chaseₛ [table] at α as ⟨o, _, hαo⟩
   obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
   obtain_dep ⟨n, m, β, d, v₀, hn, fα, hnm, fβ, gβ, fb, space, hd, hβv,
     D, i, t, y, P, U₀, G, s, C₀, W₀, dc, fi, id, rt, ft, hdy, _, source, ultra, measure, family, quotient⟩ :=
     (h.components α o hαo).read_l hZF hω model theory model identity nx hN U w ξ ℓ e numbers finite powers
       carrier ownerClosed fk image pred closed hξ length loc
-  have hy := fk.1.output_mem_of_pairMember hdy
+  chaseₛ as hy : M.mem y Y
   let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨y, hy⟩
   have domain v x (hvx : Rd_entry_d v x t) : Rd_entry_d x y S := (pred d.val y hdy x).mpr
     ⟨v, ((dc v).mp ((rt.2 v x).mp hvx).1).2, ((rt.2 v x).mp hvx).2⟩
   have en := ext.native_l I model.2.1
   have uniform := collection.uniform_l I (small y hy ((image y).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hd⟩, hdy⟩))
-  obtain_dep ⟨v, hv, stage⟩ := h.stage_l hZF hω diagram limit target hαo quotient.code
+  obtain_dep ⟨v, hv, stage⟩ := fillₛ h.stage_l via [quotient.code]
   have ht := rc_coordinate_l hZF hω model ext theory d' ft domain family
-  obtain_dep ⟨B, hB, htB⟩ := quotient.map.projection.2.2 t ht
-  obtain_dep ⟨a, _, hBa⟩ := hv.1.1.2.2 B hB
+  chaseₛ [quotient.map.projection] at t as ⟨B, hB, htB⟩
+  chaseₛ [hv.1] at B as ⟨a, _, hBa⟩
   have repr {f B E} (hf : Rd_entry_d f B s) (hBE : Rd_entry_d B E v) : Ep_repr_d r α f E := by
     obtain_dep ⟨_, u, pair, huE⟩ := (stage B E).mp hBE
     exact ⟨u, B, pair, quotient.map.representative_l I ultra.base hf, huE⟩
@@ -86,9 +86,9 @@ theoremₛ Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c�
   have apply f g E F (ff : Rf_fun_d I Y S y f) (graph : Rc_graph_d I Y S t f g)
       (value : Ep_repr_d r α g E) (imageF : Rd_entry_d f F j) : Rf_val_d I C W' a E F := by
     obtain_dep ⟨B', hgB, hBE⟩ := read value
-    obtain_dep ⟨K, hK, hfK⟩ := hl.1.1.2.2 f (ff.mem_l I)
+    chaseₛ [hl.1, (ff.mem_l I)] at f as ⟨K, hK, hfK⟩
     obtain_dep ⟨_, k', hk, constant, hkK⟩ := (const f K).mp hfK
-    obtain_dep ⟨F', _, hKF⟩ := hv.1.1.2.2 K hK
+    chaseₛ [hv.1] at K as ⟨F', _, hKF⟩
     obtain_dep ⟨α₀, D₀, k₀, fk₀, const₀, value₀⟩ := constants f F imageF
     have eq := h.constant_l hZF nx (kp_pair_l hN) hN.1 w ξ ℓ e numbers length loc diagram limit
       (quotient.map.functions k' hk) fk₀ constant const₀ (repr hkK hKF) value₀
@@ -99,11 +99,11 @@ theoremₛ Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c�
   · intro x B E pair hxE
     have hB := (ep_at_read_l table hαo quotient.code.1).mp (h.at_l (limit.projection.bound_l hxE).1 pair)
     obtain_dep ⟨g, gp⟩ := (quotient.map.range B).mp hB
-    obtain_dep ⟨_, f, ff, graph⟩ := (family g).mp (quotient.map.projection.input_mem_of_pairMember gp)
-    exact_pack ⟨f, g, ff, graph, x, B, pair, quotient.map.representative_l I ultra.base gp, hxE⟩
+    obtain_dep ⟨_, f, ff, graph⟩ := (family g).mp (by chaseₛ [quotient.map.projection])
+    balance [quotient.map.representative_l]
   · intro b f u b' f' E F ff pair hbb hff value imageF
     obtain_dep ⟨fn, g, decode, rep⟩ := value.function_l hZF numbers hN.1 model.2.1 en U u β f d b
       finite.transitive carrier fk pred ⟨n, m.val, hn, fα, hnm, fβ, gβ⟩ ff pair dc ft rt hdy hbb hff
-    exact apply f' g E F fn decode rep imageF
+    balance [apply]
 
 end YesMetaZFC.SetTheory.LargeCardinal

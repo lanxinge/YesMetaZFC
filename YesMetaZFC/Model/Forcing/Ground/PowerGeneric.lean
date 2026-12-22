@@ -33,9 +33,9 @@ theoremₛ Pc_count_d.enumeration_l {Ω c X R}
     refine ⟨fun hy => ?_,fun hy => ((source.2 y A.val).mp hy.2).2.2⟩
     have inside := trans A.val A.property y hy
     exact ⟨inside,(source.2 y A.val).mpr ⟨inside,A.property,hy⟩⟩
-  obtain_dep ⟨i,fi⟩ := rr_cardinal_bound_l hZF source.1.2.1 (ZF.modelsKP native) A P members carrier small
+  obtain_dep ⟨i,fi⟩ := fillₛ rr_cardinal_bound_l via [small]
   obtain_dep ⟨k,fk⟩ := size
-  obtainₛ a, fa := ⟪k ∘ i⟫ via fi, fk
+  obtainₛ a, fa := ⟪k ∘ i⟫
   obtain_dep ⟨v,hv⟩ := inh
   have hv' : M.mem v.val A.val := ((source.2 v.val A.val).mp hv).2.2
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fa (fun _ hx => hx) hv'
@@ -62,7 +62,7 @@ theoremₛ Pc_count_d.generic_l .. (hw : M.IsOmega Ω) (dc : Dc_d I Ω)
     ⟨fun q hq => ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP native) Q (eq ▸ hq)⟩,
       fun q hq ne => ⟨q,below_refl_l O hq ne,hq⟩⟩
   obtain_dep ⟨e,fe,onto⟩ := count.enumeration_l hZF source trans native δ P D power coding ⟨Q,self⟩
-  have order := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O
+  haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
   have dense : ∀ E, M.mem E D.val → Dense_set_d M Q.val T.val Q.val E := by
     intro E hE
     obtain_dep ⟨E₀,hE₀,eq⟩ := (full D E).mp hE

@@ -11,15 +11,15 @@ noncomputable def tc_real_reach_d (M : Structure.{u}) : Nat → M.Domain → M.D
   | 0, x, A => x = A
   | n + 1, x, A => x = A ∨ ∃ y, M.mem y A ∧ tc_real_reach_d M n x y
 
-private noncomputable def cr_reach_m (n : Nat) {d} (x A : Term d) : Formula 1 d :=
+private noncomputable defₛ cr_reach_m (n : Nat) {d} (x A : Term d) : Formula 1 d :=
   match n with
   | 0 => Formula.extensionalEq x A
   | k + 1 => .disj (Formula.extensionalEq x A) (Formula.existsMem A (cr_reach_m k x.weaken .newest))
 
-private theoremₛ cr_reach_free_l (n : Nat) {d} (x A : Term d) (hx : x.freeSupport = []) (hA : A.freeSupport = []) :
+private theoremₛ cr_reach_free_l (n) .. (x A) (hx : x.freeSupport = []) (hA : A.freeSupport = []) :
     (cr_reach_m n x A).FreeClosed := by
   induction n generalizing d with
-  | zero => simp -implicitDefEqProofs [cr_reach_m, hx, hA]
+  | zero => closedₛ [cr_reach_m, hx, hA]
   | succ n ih =>
     have tail := ih x.weaken .newest (by simpa using hx) rfl
     simp -implicitDefEqProofs [cr_reach_m, Formula.existsMem, Definitional.Formula.FreeClosed, hx, hA] at tail ⊢
@@ -45,7 +45,7 @@ theoremₛ tc_real_reach_l (z : M.Models ZF) {ω A T} (hω : M.IsOmega ω)
   let φ : UnarySchema 1 := {
     code := closedₛ[cr_reach_free_l 4 _ _ rfl rfl] cr_reach_m 4 .newest (.bound 1) }
   have hit x : φ.denote envₛ[A] x ↔ tc_real_reach_d M 4 x A := readₛ cr_reach_sat_l z.1 4 ..
-  obtainₛ S, hS := ⟪x ∈ T | hit(x)⟫
+  letₛ S := ⟪x ∈ T | hit(x)⟫
   have read x : M.mem x S ↔ tc_real_reach_d M 4 x A :=
     (hS x).trans ⟨And.right, fun h => ⟨tc_real_reach_mem_l tc.1 tc.2.1 4 h, h⟩⟩
   have hs : M.TransitiveSet S := by

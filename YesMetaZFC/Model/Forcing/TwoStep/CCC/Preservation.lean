@@ -24,9 +24,9 @@ theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Mod
     Forces_d M B R z (Formula.cardinalLessOrEqual kpair_convention_l (.bound 0) (.bound 1))
       (ord_env_l M t w) b := by
   let ρ : Env M 14 := (((((((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push W).push C).push S).push D).push t).push g).push ω).push w
-  let pre : Formula 1 2 := preord_m (.bound 0) (.bound 1)
-  let ccc : Formula 1 2 := ccc_exists_m (.bound 0) (.bound 1)
-  let names : Fin 2 → Term 14 := Fin.cases (.bound 9) (fun _ => .bound 8)
+  let pre := set! (A T) ⟪⌜preord_m⌝ₚ(A, T)⟫
+  let ccc := set! (B R) ⟪⌜ccc_exists_m⌝ₚ(B, R)⟫
+  let names : Fin 2 → Term 14 := [.bound 9, .bound 8].get
   let α : Formula 1 14 := .conj (two_step_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5))
     (.conj (name_m (.bound 13) (.bound 8)) (.conj (force_at_m pre names (.bound 13) (.bound 12) (.bound 11) (.bound 10))
       (.conj (force_at_m ccc names (.bound 13) (.bound 12) (.bound 11) (.bound 10))
@@ -47,7 +47,7 @@ theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Mod
     rfl
   have hpre : pre.FreeClosed := preord_m_freeClosed _ _ rfl rfl
   have hccc : ccc.FreeClosed := ccc_exists_m_freeClosed _ _ rfl rfl
-  have hn : ∀ i, (names i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  have hn : ∀ i, (names i).freeSupport = [] := by rowₛ
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
     exact_pack ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
@@ -57,37 +57,35 @@ theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Mod
       name_m_freeClosed _ _ rfl rfl, Formula.isOmega_freeClosed _ rfl, check_m_freeClosed _ _ _ rfl rfl rfl⟩
   let φ : Formula 1 2 := Formula.cardinalLessOrEqual kpair_convention_l (.bound 0) (.bound 1)
   have hφ : φ.FreeClosed := Formula.cardinalLessOrEqual_freeClosed _ _ _ rfl rfl
-  let es : Fin 2 → Term 14 := Fin.cases (.bound 3) (fun _ => .bound 0)
+  let es : Fin 2 → Term 14 := [.bound 3, .bound 0].get
   have henv (N : SetTheory.Structure.{u}) (hE : Extensional N) (η : Env N 14) (ψ : Formula 1 2) (hψ : ψ.FreeClosed) p :
       Forces_d N (η.bound 13) (η.bound 12) (η.bound 11) ψ ⟨fun i => (names i).eval η, η.free⟩ p ↔
       Forces_d N (η.bound 13) (η.bound 12) (η.bound 11) ψ (ord_env_l N (η.bound 9) (η.bound 8)) p :=
-    forces_env_l hE ψ hψ _ _ (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p
+    forces_env_l hE ψ hψ _ _ (by rowₛ) p
   have result := forces_of_generics_l φ hφ α hα es (.bound 13) (.bound 12) (.bound 11) (.bound 10)
-    (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
-    (fun N hN η L _ _ _ hraw U hU hbU ξ hv => ?_) hZF ρ O
-    (Fin.cases ht (fun _ => hwn)) h.base hb
+    (by rowₛ) rfl rfl rfl rfl
+    (fun N hN η L _ _ _ hraw U hU hbU ξ hv => ?_) hZF ρ O (by rowₛ) h.base hb
     ((raw M hZF.1 ρ).mpr ⟨h, hT, (henv M hZF.1 ρ pre hpre b).mpr hP,
       (henv M hZF.1 ρ ccc hccc b).mpr hC, hd, hi, hg, hω, hw⟩)
-  · exact (forces_env_l hZF.1 φ hφ _ (ord_env_l M t w)
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) b).mp result
+  · exact (forces_env_l hZF.1 φ hφ _ (ord_env_l M t w) (by rowₛ) b).mp result
   · obtain_dep ⟨hs, hTn, hpre', hccc', ha, hidx, hgn, hωN, hcheck⟩ := (raw N hN.1 η).mp hraw
     have hpre' := (henv N hN.1 η pre hpre _).mp hpre'
     have hccc' := (henv N hN.1 η ccc hccc _).mp hccc'
     let E := extension_l N hN (η.bound 13) (η.bound 12) (η.bound 11) U
     have hE := preserves_zf_l L hN hU
     let J := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hE))
-    obtain ⟨Q, hQ⟩ := name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) (show Name_d N (η.bound 13) (η.bound 9) from ⟨_, hs.root, hs.closed⟩)
-    obtain ⟨V, hV⟩ := name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) hTn
-    obtain ⟨G, hG⟩ := name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) hgn
+    obtainₛ Q from name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) (show Name_d N (η.bound 13) (η.bound 9) from ⟨_, hs.root, hs.closed⟩)
+    obtainₛ V from name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) hTn
+    obtainₛ G from name_value_l (R := η.bound 12) (z := η.bound 11) (U := U) hgn
     have hval : Env_val_d hN (ord_env_l N (η.bound 9) (η.bound 8)) (ord_env_l E Q V) := by
       intro v
       cases v with
       | free _ => exact hV
-      | bound i => exact Fin.cases hQ (fun _ => hV) i
+      | bound i => revert i; rowₛ
     obtain_dep ⟨ν, hν, hcE⟩ := (ccc_exists_sat_l J hE.1 _ _ _).mp
       ((forcing_truth_l L hN hU ccc hccc _ _ hval).mp ⟨_, hbU, hccc'⟩)
     obtain_dep ⟨e, he, hm, hinj⟩ := check_map_l L hN hU hbU
-    have hωE := image_omega_kp_l e hinj hm hN (ZF.modelsKP hE) hωN
+    haveₛ hωE := image_omega_kp_l via [ZF.modelsKP hE]
     have heq := hν.eq_l hE.1 hωE
     have hwv := qval_unique_l (he _ _ hcheck) (hv 1)
     apply (Formula.satisfies_cardinalLessOrEqual_iff J hE.1 ξ _ _).mpr
@@ -133,7 +131,7 @@ theoremₛ two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     obtain_dep ⟨w, hw, hwn, _⟩ := zf_check_l M hZF h.base ω
     have hcount := step_index_forces_countable_l O hZF h hT hP hC hd ht hg hi hω hw hwn hb
     let φ : UnarySchema 2 := { code := closedₛ[inj_body_closed_l] inj_body_m }
-    obtain_dep ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (Fin.cases ht (fun _ => hwn))
+    obtain_dep ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (by rowₛ)
     have hinj : Inj_name_d M B R z b t w f := ⟨ht, hwn, hf, (hmax b h.base hb).mp hcount⟩
     refine_balance [ccc_name_cover_l, h.base]
     intro x hx

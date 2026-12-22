@@ -17,7 +17,7 @@ theoremₛ cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Doma
     image_entry_pull_l k K.1 e ei full ab
   have tag {r : W.Domain} {v : Fin 4 → W.Domain} :=
     cl_tuple_image_l K.1 k.1 e ei full (v := v) (p := r)
-  have f := cl_fn_domain_image_l K k e ei full h.function h.domain
+  haveₛ f := cl_fn_domain_image_l via [h.function, h.domain]
   refine ⟨f.1,f.2,?_⟩
   intro t j tj
   obtain_dep ⟨t,j,tj₀,rfl,rfl⟩ := pull tj
@@ -42,15 +42,15 @@ theoremₛ cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Doma
 /-- 共同入腿的值域并由两次实际值域和一次并集形成。 -/
 theoremₛ cl_limit_leg_range_l (k) {D} :
     ∃ V, ∀ y, W.mem y V ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j := by
-  obtain ⟨B,hB⟩ := rd_fun_exists_l k .range D D D
-  obtainₛ U, hU := ⟪⋃B⟫
-  obtain ⟨V,hV⟩ := rd_fun_exists_l k .range U U U
+  obtainₛ B from rd_fun_exists_l k .range D D D
+  letₛ U := ⟪⋃B⟫
+  obtainₛ V from rd_fun_exists_l k .range U U U
   refine ⟨V,fun y => ⟨?_,?_⟩⟩
   · intro yV
     obtain_dep ⟨x,p,tag,hp⟩ := (hV y).mp yV
     obtain_dep ⟨j,jB,pj⟩ := (hU p).mp hp
     obtain ⟨t,tj⟩ := (hB j).mp jB
-    exact_pack ⟨t,j,x,tj,p,tag,pj⟩
+    balance via []
   · rintro ⟨t,j,x,tj,p,tag,pj⟩
     exact (hV y).mpr ⟨x,p,tag,(hU p).mpr ⟨j,(hB j).mpr ⟨t,tj⟩,pj⟩⟩
 

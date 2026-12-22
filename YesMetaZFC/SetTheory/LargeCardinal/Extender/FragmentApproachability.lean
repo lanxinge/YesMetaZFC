@@ -40,8 +40,7 @@ theoremₛ Eg_hull_d.fragment_club_l (hw : M.IsOmega ω)
   have pool r (rb : M.mem r b) :
       ∃ W R, InnerModel.Ja_value_d A r W ∧ M.mem R X ∧ Eg_piece_d ω χ F W R := by
     obtain_dep ⟨W,lw⟩ := ja_value_exists_l K A r
-    obtain_dep ⟨R,rx,piece⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index
-      cl agree.sub agree.small (ja_value_mem_l K rb lw lv)
+    obtain_dep ⟨R,rx,piece⟩ := fillₛ trace.piece_l via [same.index, agree.sub, agree.small, ja_value_mem_l K rb lw lv]
     exact ⟨W,R,lw,rx,piece⟩
   obtainₛ P,_rel,edge := ⟪i,z ∈ β | i ∈ b ∧ Eg_absent_d(ω,χ,F,A,i,z)⟫ using I
   have read i z (ib : M.mem i b) (zb : M.mem z β) :
@@ -61,9 +60,8 @@ theoremₛ Eg_hull_d.fragment_club_l (hw : M.IsOmega ω)
       exact ⟨z,zb,fun iz => (eg_absent_iff_l Z lw lh).mp ((read i z ib zb).mp iz) ⟨R,rh,piece⟩⟩
     · intro z zb
       obtain_dep ⟨H,lh⟩ := ja_value_exists_l K A z
-      obtain_dep ⟨i,U,ib,lu,out⟩ := span.occurrence_l Z hw lim lx lb lv (ja_value_mem_l K bb lv lx)
-        agree cv dc ce xe wx same.index same.small emb crit (ja_value_trans_l K ly) cd cl ol bound trace
-        (ja_value_mem_l K zb lh lx)
+      obtain_dep ⟨i,U,ib,lu,out⟩ := fillₛ span.occurrence_l via
+        [ja_value_mem_l K bb lv lx, same.index, same.small, ja_value_trans_l K ly, ja_value_mem_l K zb lh lx]
       exact ⟨i,ib,(read i z ib zb).mpr ⟨U,H,lu,lh,fun ⟨R,rh,p⟩ => out U R (fun _ h => h) p rh⟩⟩
   obtain_dep ⟨J,club⟩ := ja_rows_approach_l Z ob lx ht lb ob sub rows (by
     intro i a ib ab

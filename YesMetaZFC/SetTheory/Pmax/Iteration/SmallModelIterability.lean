@@ -57,7 +57,7 @@ theoremₛ il_small_history_wf_l
   obtain_dep ⟨b',C,E,ib',largeDst⟩ := large.model_l Z iα
   obtain ⟨n,in₀⟩ := (pairs.marker_domain i).mp iα
   obtain ⟨f,if₀⟩ := (pairs.factor_domain i).mp iα
-  obtain_dep ⟨_,fn,_,rel⟩ := pairs.row i n f b B W b' C E in₀ if₀ ib ib' dst largeDst
+  obtain_dep ⟨_,fn,_,rel⟩ := fillₛ pairs.row .. in₀ if₀ ib ib' dst largeDst
   classical
   let j (x : (smdl_structure_l I (R := W) dst.2.1).Domain) :=
     (fn.1.2.2 x.val x.property).choose
@@ -66,6 +66,6 @@ theoremₛ il_small_history_wf_l
   let e (x : (smdl_structure_l I (R := W) dst.2.1).Domain) :
       (smdl_structure_l I (R := E) largeDst.2.1).Domain := ⟨j x,(jf x).1⟩
   exact Subrelation.wf (fun {x y} xy => (rel x.val y.val (j x) (j y) (jf x).2 (jf y).2).mp xy)
-    (InvImage.wf e (good b' C E ib' largeDst))
+    (InvImage.wf e (fillₛ good via [ib']))
 
 end YesMetaZFC.SetTheory.Pmax

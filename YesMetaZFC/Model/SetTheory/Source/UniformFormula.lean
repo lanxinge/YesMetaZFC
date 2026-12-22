@@ -23,19 +23,19 @@ theoremₛ co_close_params_sat_l .. (φ) (ρ : Env M 1) :
   induction n with
   | zero =>
     refine ⟨fun h η f q => ?_,fun h => h ρ rfl rfl⟩
-    have e : η = ρ := Env.mk.injEq .. |>.mpr ⟨funext (Fin.cases q (fun i => Fin.elim0 i)),f⟩
+    have e : η = ρ := Env.mk.injEq .. |>.mpr ⟨by rowₛ,f⟩
     exact e.symm ▸ h
   | succ n ih =>
     rw [co_close_params_m,ih]
     constructor
     · intro h η f q
       let ξ : Env M (n+1) := ⟨fun i => η.bound i.succ,η.free⟩
-      have e : ξ.push (η.bound 0) = η := Env.mk.injEq .. |>.mpr ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
+      have e : ξ.push (η.bound 0) = η := Env.mk.injEq .. |>.mpr ⟨by rowₛ,rfl⟩
       exact e ▸ (Formula.satisfies_forall_iff ξ φ).mp (h ξ f q) (η.bound 0)
     · intro h ξ f q
       exact (Formula.satisfies_forall_iff ξ φ).mpr fun x => h (ξ.push x) f q
 
-noncomputable def co_uniform_m {n d} (φ : BinarySchema n) (e : Fin n → Term d) (κ : Term d) : Formula 1 d :=
+noncomputable defₛ co_uniform_m {n d} (φ : BinarySchema n) (e : Fin n → Term d) (κ : Term d) : Formula 1 d :=
   .forallE (.imp (Formula.subset .newest κ.weaken)
     (.imp (Formula.forallMem .newest (.existsE
       (binary_pred_m φ (fun i => (e i).weaken.weaken.weaken) (.bound 1) .newest)))
@@ -43,9 +43,9 @@ noncomputable def co_uniform_m {n d} (φ : BinarySchema n) (e : Fin n → Term d
         (.forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
           (binary_pred_m φ (fun i => (e i).weaken.weaken.weaken.weaken.weaken) (.bound 1) .newest)))))))))
 
-private theoremₛ co_uniform_closed_l {n d} (φ : BinarySchema n) (e : Fin n → Term d) (κ : Term d)
+private theoremₛ co_uniform_closed_l .. (φ e κ)
     (he : ∀ i, (e i).freeSupport = []) (hk : κ.freeSupport = []) : (co_uniform_m φ e κ).FreeClosed := by
-  simp -implicitDefEqProofs [co_uniform_m,Definitional.Formula.FreeClosed,he,hk]
+  closedₛ [co_uniform_m, he, hk]
 
 theoremₛ co_uniform_sat_l (ext : Extensional M) .. (φ e κ) (ρ : Env M d) : Formula.satisfies ρ (co_uniform_m φ e κ) ↔
       let η : Env M n := ⟨fun i => (e i).eval ρ,ρ.free⟩
@@ -90,6 +90,6 @@ theoremₛ co_ordinal_uniform_decode_l (ext) {κ} (oκ : M.IsOrdinal κ)
   have h := (Structure.satisfiesSentence_iff M _).mp (sat φ) ρ.free
   have q := (Formula.satisfies_forall_iff ρ _).mp h κ
   have yes := (Formula.satisfies_imp_iff (ρ.push κ) ..).mp q ((Formula.satisfies_isOrdinal_iff (ρ.push κ) .newest).mpr oκ)
-  exact (Formula.closed_env_l _ (co_large_uniform_closed_l φ) (funext (Fin.cases rfl (fun i => Fin.elim0 i)))).mp yes
+  exact (Formula.closed_env_l _ (co_large_uniform_closed_l φ) (by rowₛ)).mp yes
 
 end YesMetaZFC.SetTheory.Pmax

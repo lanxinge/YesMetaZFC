@@ -9,8 +9,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有界函数图是实际直积的子集。公式的值域界用于构造图，无需替换。 -/
-theorem exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {n} (φ : BinarySchema n) (ρ : Env M n) {X Y : M.Domain}
+theoremₛ exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {n} (φ : BinarySchema n) (ρ : Env M n) {X Y}
     (total : ∀ a, M.mem a X → ∃ b, φ.denote ρ a b)
     (unique : ∀ a, M.mem a X → ∀ b c, φ.denote ρ a b → φ.denote ρ a c → b = c)
     (bound : ∀ a b, M.mem a X → φ.denote ρ a b → M.mem b Y) :
@@ -41,7 +41,7 @@ theorem exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have fn : M.IsSetFunction (kp_pair_l kp) F := by
     refine ⟨fun p hp => ?_,fun a b c ab ac => ?_⟩
     · exact (sat p).mp ((hF p).mp hp).2 |>.imp fun a h => h.imp fun _ => And.left
-    · exact unique a ((read a b).mp ab).1 b c ((read a b).mp ab).2 ((read a c).mp ac).2
+    · balance [unique]
   have dom a : M.mem a X ↔ ∃ b, M.PairMember (kp_pair_l kp) a b F :=
     ⟨fun ha => (total a ha).imp fun b h => (read a b).mpr ⟨ha,h⟩,
       fun ⟨b,h⟩ => ((read a b).mp h).1⟩

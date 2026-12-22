@@ -76,7 +76,7 @@ theoremₛ nm_fibers_use_l {c X R f x B : M.Domain} (tx src)
   have mem := smem_member_l I src.1 src.2
   have rd (a b f : N.Domain) : Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val :=
     (rf_val_native_l I src.1.2.1 ex a b f).symm.trans (rf_val_mem_l I Z.1 tx src f.property)
-  have sg := (rf_fun_native_l I src.1.2.1 ex D g).mp ((rf_fun_mem_l I Z.1 tx src D.property).mpr hf)
+  have sg := (fillₛ rf_fun_native_l .. ex D g).mp ((rf_fun_mem_l I Z.1 tx src D.property).mpr hf)
   obtain_dep ⟨y,hy,A,hA,eq⟩ := fibers t ((mem t V).mpr hx) g sg b ((mem b U).mpr hB) (fun a ha => by
     obtain_dep ⟨z,hz,az⟩ := pred a.val ((mem a b).mp ha)
     let z₀ : N.Domain := ⟨z,tx t.val t.property z hz⟩
@@ -114,14 +114,13 @@ theoremₛ nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y}
     (trace : Ed_filter_d I j a D u) (ff : Rd_entry_d f f' j) (xx : Rd_entry_d x x' j)
     (ay : Rd_entry_d a y f') (yx : M.mem y x') :
     ∃ B, M.mem B u ∧ ∀ v, M.mem v B → ∃ y, M.mem y x ∧ Rd_entry_d v y f := by
-  let φ : UnarySchema 2 := {code := closedₛ nm_seed_pre_m (.bound 1) (.bound 2) .newest}
-  let ρ : Env M 2 := ⟨Fin.cases x (fun _ => f),fun _ => x⟩
+  let φ : UnarySchema 2 := {code := closedₛ set! (v x f) ⟪⌜nm_seed_pre_m⌝ₚ(x, f, v)⟫}
+  let ρ := envₛ[x, f]
   have sat a : φ.denote ρ a ↔ Nm_seed_pre_d x f a := readₛ nm_seed_pre_sat_l Z.1 ..
   obtain_dep ⟨B,hB,read⟩ := sc_separate_source_l I Z hw tx src theory φ
-    (deltaₛ nm_seed_pre_delta_l ..) ρ
-    (Fin.cases (map.1.1.input_mem_of_pairMember xx) (fun _ => map.1.1.input_mem_of_pairMember ff))
+    (deltaₛ nm_seed_pre_delta_l ..) ρ (by rowₛ)
     (map.1.1.input_mem_of_pairMember dd)
-  obtain_dep ⟨B',_,BB'⟩ := map.1.1.2.2 B hB
+  chaseₛ [map.1] at B as ⟨B',_,BB'⟩
   have field : Nm_seed_pre_cover_d B x f D := fun v hv => (read v).trans ((and_iff_right hv).trans (sat v))
   have field' : Nm_seed_pre_cover_d B' x' f' D' := by
     transferₛ from field via map using [BB', xx, ff, dd]
@@ -172,7 +171,7 @@ theoremₛ nm_tail_low_step_l
   obtain_dep ⟨π,eπ,_,pr⟩ := nm_range_factor_l Z er el₀ rr (fun z hz => (range z).mpr (inside z hz))
   have pull z w (zw : Rd_entry_d z w l₀) (hw : M.mem w P) : ∃ v, Rd_entry_d v z π := by
     chaseₛ
-  obtain_dep ⟨V₁,_,vv⟩ := eJ.1.1.2.2 Vₛ.val Vₛ.property
+  chaseₛ [eJ.1, Vₛ.property] at Vₛ.val as ⟨V₁,_,vv⟩
   have vV := leg Vₛ.val V₁ V₀ vv vf
   obtain_dep ⟨D',dD⟩ := pull D K dK kP
   obtain_dep ⟨u,uU'⟩ := pull U₁ U₀ uK uP
@@ -201,13 +200,13 @@ theoremₛ nm_tail_low_step_l
   letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω Y₀ o Y₁ o k := ⟨c₀,R₀,c₁,R₁,m₀.empty_pred_l I empty,m₁.empty_pred_l I empty,ek⟩
   obtain_dep ⟨y₁, hy₁, ⟨f₂,fk,sy⟩, _⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
-  obtain_dep ⟨z,_,yz⟩ := el₁.1.1.2.2 y₁ hy₁
-  obtain_dep ⟨f',_,f'f⟩ := el₁.1.1.2.2 f₂ (ek.1.1.output_mem_of_pairMember fk)
+  chaseₛ [el₁.1] at y₁ as ⟨z,_,yz⟩
+  chaseₛ [el₁.1] at f₂ as ⟨f',_,f'f⟩
   have eq := el₀.1.1.1.2 f₁ f' f (move f₁ f₂ f' fk f'f) ff₁
   have az : Rd_entry_d a z f := eq ▸ (el₁.entry_l Z hw t₁ tw m₁ target.terminal sa yz f'f).mp sy
   have zy := (fn0_function_l kp ff).1.2 a z y az ay
-  obtain_dep ⟨x₂,hx₂,xx₂⟩ := ek.1.1.2.2 x₁ (eπ.1.1.output_mem_of_pairMember xx₀)
-  obtain_dep ⟨w,_,xw⟩ := el₁.1.1.2.2 x₂ hx₂
+  chaseₛ [ek.1] at x₁ as ⟨x₂,hx₂,xx₂⟩
+  chaseₛ [el₁.1] at x₂ as ⟨w,_,xw⟩
   have wx := el₀.1.1.1.2 x₁ w x (move x₁ x₂ w xx₂ xw) xx₁
   have yx₁ := (el₁.member_l I Z hw m₁ target.terminal (zy ▸ yz) (wx ▸ xw)).mpr yx
   obtain_dep ⟨h,eh,hs⟩ := smap_comp_l I Z eπ ek
@@ -261,12 +260,12 @@ theoremₛ nm_tail_predecessors_l
     · intro j oj ih jb P jP x xH xV y yP yx
       have ih i hi := ih i hi (seq.1.transitive j jb i hi)
       rcases js_ordinal_cases_l Z.1 oj with e | ⟨i,hi,hs⟩ | la
-      · exact base j P e jP ▸ yP
+      · balance [base]
       · have jℓ : M.mem j ℓ := ((succ j).mp jb).elim id (fun e =>
           (it_successor_not_limit_l Z.1 (oj.mem hi) ((Z.1.eq_of_same_members j ℓ e) ▸ hs) lim).elim)
         have iℓ := lim.1.transitive j jℓ i hi
         obtain_dep ⟨Q,iQ⟩ := (seq.2.2 i).mp (seq.1.transitive j jb i hi)
-        obtain_dep ⟨a,_,av⟩ := target.seeds.2.2 i iℓ
+        chaseₛ [target.seeds] at i as ⟨a,_,av⟩
         have h := good i Q iQ
         have inside z (hz : M.mem z Q) := h.2.2.2.1.elim (fun e => (KP.mem_irrefl_d kp ℓ (e ▸ iℓ)).elim) (fun m => m z hz)
         have h₀ := start i Q iQ
@@ -289,29 +288,29 @@ theoremₛ nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i}
     (comm : ∀ x y z, Rd_entry_d x y i → Rd_entry_d y z r → Rd_entry_d x z root)
     (keep : ∀ x, M.mem x H₀ → M.mem x V₀ → ∀ y, M.mem y H → M.mem y x → M.mem y H₀) :
     ∀ x, M.mem x N → Rd_entry_d x x i := by
-  let φ : UnarySchema 2 := {code := closedₛ nm_tail_fix_m (.bound 1) (.bound 2) .newest}
-  let ρ : Env M 2 := ⟨Fin.cases N (fun _ => i),fun _ => N⟩
+  let φ : UnarySchema 2 := {code := closedₛ set! (x N i) ⟪⌜nm_tail_fix_m⌝ₚ(N, i, x)⟫}
+  let ρ := envₛ[N, i]
   have sat x : φ.denote ρ x ↔ Nm_tail_fix_d N i x := readₛ nm_tail_fix_sat_l Z.1 ..
   have all x := ZF.mem_ind_l M Z I φ ρ (by
     intro x ih
     apply (sat x).mpr
     intro hx
-    obtain_dep ⟨u,hu,xu⟩ := ei.1.1.2.2 x (tX N nX x hx)
-    obtain_dep ⟨z,_,uz⟩ := e.1.1.2.2 u hu
+    chaseₛ [ei.1, (tX N nX x hx)] at x as ⟨u,hu,xu⟩
+    chaseₛ [e.1] at u as ⟨z,_,uz⟩
     have xz := comm x u z xu uz
     have zH := (h₀ z).mpr ⟨x,xz⟩
     have zV := (e₀.member_l I Z hw mX mW xz nV).mp hx
     have fx y (hy : M.mem y x) : Rd_entry_d y y i := (sat y).mp (ih y hy) (tN x hx y hy)
     have eq := Z.1.eq_of_same_members u x (fun w => ⟨fun wu => by
-      obtain_dep ⟨v,_,wv⟩ := e.1.1.2.2 w (tY u hu w wu)
+      chaseₛ [e.1, (tY u hu w wu)] at w as ⟨v,_,wv⟩
       have vz := (e.member_l I Z hw mY mW wv uz).mp wu
       obtain_dep ⟨y,yv⟩ := (h₀ v).mp (keep z zH zV v ((h v).mpr ⟨w,wv⟩) vz)
       have yx := (e₀.member_l I Z hw mX mW yv xz).mpr vz
-      obtain_dep ⟨w',_,yw'⟩ := ei.1.1.2.2 y (tX x (tX N nX x hx) y yx)
-      obtain_dep ⟨v',_,w'v'⟩ := e.1.1.2.2 w' (ei.1.1.output_mem_of_pairMember yw')
+      chaseₛ [ei.1] at y as ⟨w',_,yw'⟩
+      chaseₛ [e.1] at w' as ⟨v',_,w'v'⟩
       have ev := e₀.1.1.1.2 y v' v (comm y w' v' yw' w'v') yv
       have yw := e.1.2 w' w v (ev ▸ w'v') wv ▸ yw'
-      exact ei.1.1.1.2 y y w (fx y yx) yw ▸ yx,
+      balance [ei.1.1.1.2] ,
       fun wx => (ei.member_l I Z hw mX mY (fx w wx) xu).mp wx⟩)
     exact eq ▸ xu) x
   exact fun x => (sat x).mp (all x)

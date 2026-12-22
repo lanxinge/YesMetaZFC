@@ -37,13 +37,12 @@ theoremₛ co_bad_catalog_values_l (CM : M.Models ZFC) {ω κ V B R z b : M.Doma
   have vH : Qval_d M B R z G μ H := eH ▸ vH'
   have nν := qval_name_l vν
   obtain_dep ⟨s,ns,recipe⟩ := co_bad_recipe_exists_l Z (R := R) (z := z) (w := w) (k := k) (A := ν) nμ.1
-  have hn : ∀ i, Name_d M B (((co_bad_catalog_env_l w k μ ν).push s).bound i) :=
-    Fin.cases ns (Fin.cases nw (Fin.cases nk (Fin.cases nμ.1 (fun _ => nν))))
-  have fs := co_bad_recipe_force_l Z O nμ recipe hn bB bz
+  have hn : ∀ i, Name_d M B (((co_bad_catalog_env_l w k μ ν).push s).bound i) := by rowₛ [nμ.1]
+  haveₛ fs := co_bad_recipe_force_l via []
   obtain_dep ⟨D',vD'⟩ := name_value_l (R := R) (z := z) (U := G) ns
   have d' : Co_bad_catalog_d IE (e ω) (e κ) H A D' := by balance [co_bad_recipe_value_l, ev]
   have eq : D' = D := CE.1.eq_of_same_members _ _ (fun x => (d' x).trans (d x).symm)
-  exact_pack ⟨w,k,μ,s,cw,ck,nμ,vH,eq ▸ vD',fs,recipe⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparationBadHullNames
@@ -96,14 +95,14 @@ theoremₛ co_lcoll_bad_hull_stage_l {ω κ δ θ V B R b} (hw : M.IsOmega ω)
   obtain_dep ⟨W,main⟩ := ZF.v_exists_l IE ZE lim.1
   obtain_dep ⟨H,rH⟩ := ZF.v_exists_l IE ZE rE.isCardinal.1
   have hH := ZFC.inaccessible_hereditary_l IE CE wE wθE rE sE rH
-  have WH := ZF.v_mem_l IE ZE main rH ℓθ
+  haveₛ WH := ZF.v_mem_l via [rH]
   obtain_dep ⟨D,spec,stat⟩ := co_bad_hull_set_l CE wE κord wκE add main sub bad rE wθE hH WH
   obtain_dep ⟨i,ii⟩ := ZFC.inaccessible_enumeration_l IE CE wE wθE rE sE rH
-  obtainₛ j, jj := ⟪invₛ(i)⟫ via ii
+  obtainₛ j, jj := ⟪invₛ(i)⟫
   have κH : E.MemberSubset (e κ) H := fun x hx => ZF.v_ordinal_mem_l IE ZE rH
     (rE.isCardinal.1.transitive (e κ) eκθ x hx)
   obtain_dep ⟨Y,get⟩ := ng_set_l O Z g V
-  have hV := ZFC.inaccessible_hereditary_l I CM hw wθ rθ sθ rank
+  haveₛ hV := ZFC.inaccessible_hereditary_l via []
   have hY := (h_generic_l O CM g hw rθ wθ hV BV bg e ei ef ev get).2
   have same := h_unique_l IE ZE.1 hY hH
   exact_pack ⟨H,D,rH,hH,κH,⟨j,jj.1⟩,same ▸ get,spec,stat⟩
@@ -191,11 +190,11 @@ theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsO
         ⟨fun h => congrArg inv h,fun h => (right (k z)).symm.trans ((congrArg φ h).trans (right (φ y)))⟩)
   obtain_dep ⟨_,b₀,empty,bB,top⟩ := lcoll_on_order_l Z early
   obtain_dep ⟨q,qu⟩ := gu.inhabited
-  have b₀u := gu.upward q b₀ qu bB (top q (gu.proper q qu).1)
+  haveₛ b₀u := gu.upward via [top q (gu.proper q qu).1]
   have av₀ := check_map_change_l O Z gu bu b₀u a av
   obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw early).1, av]
   have kept X : Oc_stationary_d (a κ) X ↔ Oc_stationary_d (d κ) (j X) := by
-    have r := (closed_stationary_l OT CE gt wE kE close tg k ki kf kv X).symm.trans
+    have r := (fillₛ closed_stationary_l via [X]).symm.trans
       (prep_iso_stationary_l inv ent inv_onto (κ := k (a κ)) (S := k X)).symm
     exact jc κ ▸ r
   refine_pack ⟨U,gu,b₀,p,a,d,j,b₀u,empty,pg,agree,av₀,dv,ai,af,inv_inj.comp ki,jf,jc,kept,?_,?_⟩
@@ -205,13 +204,13 @@ theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsO
     exact (congrArg inv eq).symm.trans (left Y)
   intro A ν vν sub bad
   obtain_dep ⟨H,D,_,_,κH,size,get,spec,stat⟩ :=
-    co_lcoll_bad_hull_stage_l CM hw hκ κδ δθ rθ sθ rank early O empty gu b₀u a ai af av₀ sub bad
+    (fillₛ co_lcoll_bad_hull_stage_l via [δθ, bad])
   have θJ := (Jread θ).mpr ⟨θγ,fun θδ => KP.mem_irrefl_d K θ
     ((ordγ.mem θγ).transitive δ δθ θ θδ)⟩
   obtain_dep ⟨f,T,proj⟩ := co_lcoll_bad_projection_l CE wE kE κH ((image_member_l a ai af).mpr θJ) size
     colt OT gt tg k ki kf kv (fun X hX => let h := (spec X).mp hX; ⟨h.1,h.2.1⟩) stat
   let ρ : Env Tm 5 := ⟨fun i => [k (a κ),k H,k D,f,T].get i,fun _ => T⟩
-  let ψ : Formula 1 5 := co_bad_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let ψ := set! (κ H D f T) ⟪⌜co_bad_projection_m⌝ₚ(κ, H, D, f, T)⟫
   have sat : Formula.satisfies ρ ψ := (co_bad_projection_sat_l IT ZT.1 ρ ..).mpr proj
   have res := (co_bad_projection_sat_l IF ZF₀.1 (image_env_l inv ρ)
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp ((formula_image_l inv inv_onto ent ψ ρ).mp sat)
@@ -222,11 +221,11 @@ theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsO
   have wκ : M.mem ω κ := (hκ.2 ω (hw.isOrdinal K)).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   have wγ := ordγ.transitive κ κγ ω wκ
   have BV := ((lcoll_on_inacc_v_mem_l CM hw wγ rγ sγ κγ rankγ).2 δ δ B R δγ (fun _ h => h) early).1
-  have μV := co_ng_name_rank_l Z rankγ rγ.isLimitOrdinal BV (ZF.v_mem_l I Z rank rankγ θγ) nμ
+  have μV := co_ng_name_rank_l Z rankγ rγ.isLimitOrdinal BV (fillₛ ZF.v_mem_l via [Z]) nμ
   have sV := co_bad_recipe_rank_l Z rankγ rγ.isLimitOrdinal BV μV (qval_name_l vs) recipe
   refine_pack ⟨H,D,get,spec,⟨w,k₀,μ,s,cw,ck,nμ,vμ,vs,μV,sV,recipe,force⟩,inv f,inv T,proj',?_⟩
   obtain_dep ⟨_,b₁,em₁,b₁C,top₁⟩ := lcoll_on_order_l Z whole
-  have b₁G := g.upward p b₁ pg b₁C (top₁ p (g.proper p pg).1)
+  haveₛ b₁G := g.upward via [top₁ p (g.proper p pg).1]
   obtain_dep ⟨τ,nτ,τV,τT⟩ := lcoll_nice_sub_from_ext_l CM hw wγ hκ
     κγ rγ sγ rankγ whole OF em₁ b₁C g b₁G pg d di df dv proj'.2.1.1
   balance via []

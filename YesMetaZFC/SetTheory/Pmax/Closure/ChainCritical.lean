@@ -33,9 +33,9 @@ private theoremₛ cl_row_heights_l (F : M.Domain) :
     exact ⟨fun h x => ⟨fun hx => ⟨h.1 x hx,(h.2 x (h.1 x hx)).mp hx⟩,
       fun ⟨xd,ox⟩ => (h.2 x xd).mpr ox⟩,
       fun h => ⟨fun x hx => ((h x).mp hx).1,fun x xd => (h x).trans (and_iff_right xd)⟩⟩
-  obtain ⟨H,hH⟩ := KP.s1_image_l K ψ ρ R (fun D _ => by
+  obtainₛ H from KP.s1_image_l K ψ ρ R (fun D _ => by
     obtainₛ θ, cut := ⟪x ∈ D | Ord(x)⟫ via₀ K
-    exact ⟨θ,(sat D θ).mpr cut⟩)
+    balance via [])
     (fun D _ s t hs ht => Z.1.eq_of_same_members s t
       (fun x => ((sat D s).mp hs x).trans ((sat D t).mp ht x).symm))
   refine ⟨H,fun θ => (hH θ).trans ⟨?_,?_⟩⟩
@@ -77,7 +77,7 @@ theoremₛ cl_critical_initial_chain_l {α F X κ U}
     fun x xE => (union x).mpr ⟨i,(dom i).mpr ⟨E,iE⟩,E,iE,xE⟩
   have cover := cl_kp_cover_chain_l Z oa ne fn dom union nested (fun i E iE => by
     obtain_dep ⟨c,R,tr,src,k,sep,_⟩ := model i E iE
-    exact_pack ⟨c,R,tr,src,k,sep⟩)
+    balance via [])
   have large {i E C} (iE : Rd_entry_d i E F) (cE : M.mem C E) (club : Oc_club_d κ C) : M.mem C U := by
     obtain_dep ⟨c,R,tr,src,KD,_,k,J,eq,lim,base,bounded,norm,avoid⟩ := model i E iE
     have u : Sf_ultra_d X k.val U := eq.symm ▸ ultra
@@ -144,17 +144,17 @@ theoremₛ cl_critical_initial_seed_chain_l {ω α F H X κ p}
       (∀ n y, Rd_entry_d n y h ↔ M.mem n κ ∧ y = κ) ∧
       (∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e := by
-  have ideals j E V (jE : Rd_entry_d j E F) (jV : Rd_entry_d j V H) : Cl_ideal_row_d (ZF.modelsKP Z) κ E V := by
+  have ideals j E V (jE : Rd_entry_d j E F) (jV : Rd_entry_d j V H) : Cl_ideal_row_d K κ E V := by
     obtain_dep ⟨c,R,tr,src,KD,_,k,v,eq,ev,_,id,_,norm⟩ := model j E V jE jV
     exact_pack ⟨c,R,tr,src,KD,k,v,eq,ev,id,norm⟩
   obtain_dep ⟨_,U,_,pU,sub,ultra,norm,avoid⟩ :=
-    cl_chain_seed_ultra_l (ZF.modelsKP Z) (ZF.separates_l Z) hw count oa fn dom ig gd union nested ideals compatible iD iJ pD pos
+    cl_chain_seed_ultra_l K (ZF.separates_l Z) hw count oa fn dom ig gd union nested ideals compatible iD iJ pD pos
   obtain_dep ⟨W,R,G,c,P,C,T,h,b,B,Θ,e,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩ :=
     cl_critical_initial_chain_l Z oa ⟨i,(dom i).mpr ⟨D,iD⟩⟩ fn dom union nested (fun j E jE => by
       obtain_dep ⟨V,jV⟩ := (gd j).mp ((dom j).mpr ⟨E,jE⟩)
       obtain_dep ⟨c,R,tr,src,KD,sep,k,v,eq,ev,lim,id,bounded,norm⟩ := model j E V jE jV
       exact_pack ⟨c,R,tr,src,KD,sep,k,v,eq,lim,id.1,bounded,norm,fun A av => avoid j V A jV (ev ▸ av)⟩)
       cuts ultra sub norm
-  exact_pack ⟨U,W,R,G,c,P,C,T,h,b,B,Θ,e,pU,sub,ultra,norm,avoid,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

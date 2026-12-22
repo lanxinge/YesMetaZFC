@@ -7,10 +7,10 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket Intri
 open ObjectHorn
 set_option autoImplicit false
 
-noncomputable def radix (wide : Bool) : Nat := if wide then 256 else 128
-noncomputable def relation (wide : Bool) : Nat := if wide then 1 else 0
+noncomputable defₛ radix (wide : Bool) : Nat := if wide then 256 else 128
+noncomputable defₛ relation (wide) : Nat := if wide then 1 else 0
 
-theoremₛ radix_pos (wide : Bool) : 0 < radix wide := by cases wide <;> decide
+theoremₛ radix_pos (wide) : 0 < radix wide := by cases wide <;> decide
 
 theoremₛ affine_rules (wide) : rulesFor rules (relation wide) =
     [affineBase (relation wide) (radix wide), affineStep (relation wide) (radix wide)] := by
@@ -109,12 +109,12 @@ theoremₛ token_accept (n tail) : Acceptance rules (nodeValue 2 [n, tail, token
     · have hRest : 0 < n / 128 := by omega
       have hSmall : n / 128 < n := Nat.div_lt_self (by omega) (by decide)
       have hDigit : n % 128 < 128 := Nat.mod_lt _ (by decide)
-      have hAccept := token_large_accept (n % 128) (n / 128) tail hDigit hRest (ih _ hSmall)
-      have hValue := token_large (n % 128) (n / 128) tail hDigit hRest
+      haveₛ hAccept := token_large_accept via [ih _ hSmall]
+      haveₛ hValue := token_large via [tail]
       rw [Nat.mod_add_div] at hValue hAccept
       rwa [hValue]
 
-theoremₛ token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
+theoremₛ token_reject (n tail output) (hBad : token n tail ≠ output) :
     Rejection rules (nodeValue 2 [n, tail, output]) := by
   induction n using Nat.strongRecOn generalizing tail output with
   | ind n ih =>

@@ -20,7 +20,7 @@ noncomputable def index_l : code_m → Nat
 
 private noncomputable def bind_l (v : Nat) (g : Nat → Nat) := if v = 0 then 0 else g (v-1)
 private noncomputable def bind_p (v : Prog) (g : Prog → Prog) := Prog.branch v (g (v.sub (.lit 1))) (.lit 0)
-private noncomputable def call_p (e x : Prog) := Prog.call (e.pair x)
+private noncomputable defₛ call_p (e x : Prog) := Prog.call (e.pair x)
 
 private noncomputable def machine_p : Prog :=
   let e := (Prog.var 0).left
@@ -37,7 +37,7 @@ private noncomputable def machine_p : Prog :=
     Prog.branch n (bind_p (call_p e (a.pair (n.sub one))) (fun v =>
       call_p q (a.pair ((n.sub one).pair v)))) (call_p p a)]
 
-noncomputable def sim_l (k e x : Nat) : Nat := machine_p.compute k (pair_l e x)
+noncomputable defₛ sim_l (k e x : Nat) : Nat := machine_p.compute k (pair_l e x)
 
 theoremₛ sim_rec_m {k e x} (hk : Rec_d k) (he : Rec_d e) (hx : Rec_d x) :
     Rec_d (fun i => sim_l (k i) (e i) (x i)) := machine_p.compute_rec hk (he.pair_m hx)
@@ -57,21 +57,21 @@ private noncomputable def layer_l (r : Nat → Nat → Nat) : code_m → Nat →
       bind_l (r (index_l (.prec p q)) (pair_l a (n-1))) (fun v =>
         r (index_l q) (pair_l a (pair_l (n-1) v)))
 
-private theoremₛ instruction_m (r : Nat → Nat) (c : code_m) (x : Nat) :
+private theoremₛ instruction_m (r : Nat → Nat) (c : code_m) (x) :
     machine_p.value r (pair_l (pair_l (index_l c) x) 0) =
       layer_l (fun e a => r (pair_l e a)) c x := by
   have h (z : Nat) : entry_l (pair_l z 0) 0 = z := fst_pair_l _ _
   cases c <;> simp [machine_p, call_p, bind_p, bind_l, index_l, layer_l, Prog.value, h] <;> rfl
 
-private theoremₛ layer_m (k : Nat) (c x) :
+private theoremₛ layer_m (k c x) :
     sim_l (k+1) (index_l c) x = layer_l (sim_l k) c x :=
   (Prog.compute_step _ _ _).trans (instruction_m (machine_p.compute k) c x)
 
 /-- 不同合法燃料的正回答相同，所有充分大的燃料均返回结果。 -/
-private noncomputable def Stable_d (f : Nat → Nat) (a : Nat) : Prop :=
+private noncomputable defₛ Stable_d (f : Nat → Nat) (a : Nat) : Prop :=
   (∀ k, f k = 0 ∨ f k = a+1) ∧ ∃ b, ∀ k, b ≤ k → f k = a+1
 
-private theoremₛ pure_m (a : Nat) : Stable_d (fun _ => a+1) a :=
+private theoremₛ pure_m (a) : Stable_d (fun _ => a+1) a :=
   ⟨fun _ => .inr rfl, 0, fun _ _ => rfl⟩
 
 private theoremₛ bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat}

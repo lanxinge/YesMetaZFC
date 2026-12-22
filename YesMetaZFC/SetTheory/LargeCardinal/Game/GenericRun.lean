@@ -52,7 +52,7 @@ theoremₛ Tg_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
     ⟨p.b, setup.three.predecessor_mem⟩ hi hn div).mp own).elim ne₀ (fun h => ne₁ h.1)
   obtain_dep ⟨h₁', check, endt⟩ := legal
   have eq := fseq_end_rebuild_l K hZ.1 endt e₁; subst h₁'
-  have h₁R := control.step i h a h₁ hi hh (fh₁.output_mem_of_pairMember v₁) fh e₁ (Or.inl ⟨turn₀, check⟩)
+  haveₛ h₁R := control.step .. hi hh (fh₁.output_mem_of_pairMember v₁) fh e₁ (Or.inl ⟨turn₀, check⟩)
   have turn₁ := (owner.read_l hZ (setup.omega.isOrdinal (ZF.modelsKP hZ)) oc ⟨p.b, setup.three.predecessor_mem⟩ hj₁ hn div₁).mpr (Or.inl rfl)
   have h₂R := control.step j₁ h₁ w h₂ hj₁ h₁R (fh₂.output_mem_of_pairMember v₂)
     (fn0_of_function_l (ZF.modelsKP hZ) fh₁) e₂ (Or.inr ⟨turn₁, value⟩)
@@ -113,8 +113,7 @@ theoremₛ tg_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
   obtainₛ C, union := ⟪p.ω ∪ R⟫
   let ρ : Env M 8 := ⟨fun i => [p.ω, p.e, p.c, p.b, p.δ, p.A, X, R].get i, fun _ => p.ω⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ .conj (.mem .newest (.bound 9))
-      (tg_ready_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
+    code := closedₛ set! (h n ω e c b δ A X d) ⟪h ∈ d ∧ ⌜tg_ready_m⌝ₚ(ω, e, c, b, δ, A, X, n, h)⟫ }
   have sat n h : φ.denote ρ n h ↔ M.mem h R ∧ Tg_ready_d hZF p X n h := by
     have ready := tg_ready_sat_l hZF ((ρ.push n).push h)
       (⟨.bound 2, .bound 3, .bound 3, .bound 5, .bound 4, .bound 6, .bound 7,
@@ -167,13 +166,13 @@ theoremₛ Tg_ready_d.generic_step_l {p} {X F L G O σ R n m h}
   have hhF := ((control.legal h).mp ((control.positions h).mp hh).1).1
   have legalImage (a : M.Domain) := image_admit_l hM hN e hi he (a := a) setup.omega hw histories.1
     (fun s hs => ((histories.2 s).mp hs).1) hhF
-  obtain_dep ⟨a₀, ha₀, aux₀⟩ := setup.ready_move_l hZFC hd root ready
+  obtain_dep ⟨a₀, ha₀, aux₀⟩ := fillₛ setup.ready_move_l via []
   have current := ready
   obtain_dep ⟨_, l, z, hl, fh, div, _⟩ := current
   have admissible := histories.admit_l hM setup.omega hl ready.1 fh div ha₀ aux₀
   obtain_dep ⟨j, hj, ja₀⟩ := surj (e a₀) ((image_member_l e hi he).mpr ha₀)
-  obtain_dep ⟨i, a, h₁, w, h₂, l₂, y, ki, ga, h₁F, e₁, sw, h₂F, e₂, fh₂, own, tF, e₃⟩ := c.step (e h) x q t pair qt
-  have scan := c.least (e h) i ki ⟨j, e a₀, hj, ja₀, (legalImage a₀).mp admissible⟩
+  obtain_dep ⟨i, a, h₁, w, h₂, l₂, y, ki, ga, h₁F, e₁, sw, h₂F, e₂, fh₂, own, tF, e₃⟩ := fillₛ c.step via []
+  haveₛ scan := c.least .. ki ⟨j, e a₀, hj, ja₀, (legalImage a₀).mp admissible⟩
   obtain_dep ⟨a', ga', legal⟩ := scan.2.1
   have eq := (fn0_function_l (ZF.modelsKP hN) c.enumeration).1.2 i a' a ga' ga; subst a'
   obtain_dep ⟨a₁, ha₁, eq⟩ := (he X a).mp (c.enumeration.bound_l ga).2; subst a
@@ -257,7 +256,7 @@ theoremₛ Tg_setup_d.generic_states_l {p} {X F L G O σ R a}
       exact (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 p.e p.e B).mp
         ((read p.e p.e).mpr ⟨control.root, setup.ready_empty_l hZFC⟩)
     · intro n hn ih m succ h mh
-      obtain_dep ⟨s, _, ns⟩ := run.1.2.1 n hn
+      chaseₛ [run.1] at n as ⟨s, _, ns⟩
       obtain_dep ⟨n₀, s₀, state, en, es⟩ := (image_entries_l e he rel n s).mp (ih s ns)
       subst n s
       obtain ⟨hs₀, ready⟩ := (read n₀ s₀).mp state
@@ -281,11 +280,11 @@ theoremₛ Tg_setup_d.generic_round_l .. {X F L G O σ R a}
       Tg_aux_d hM p n₀ h₀ a₀ ∧ Tg_event_d I p.c n₀ p.e t₀ a₀ ∧
       Rd_entry_d (e h₀) i K ∧ Rd_entry_d i (e a₀) g ∧ Cg_scan_d hN (e p.ω) (e L) g (e h₀) i ∧
       ∃ h₁ b, M.IsSetFunction I h₁ ∧ Tg_answer_d hM p n₀ h₁ b ∧ Tg_event_d I p.c n₀ p.e h₁ a₀ ∧ Tg_event_d I p.c n₀ p.a t₀ b := by
-  obtain_dep ⟨h, _, nh⟩ := run.1.2.1 n hn
-  obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run n h nh
+  chaseₛ [run.1] at n as ⟨h, _, nh⟩
+  obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := fillₛ setup.generic_states_l via []
   subst n h
   obtain_dep ⟨m₀, succ, hm₀⟩ := setup.omega.1.2 n₀ ready.1
-  obtain_dep ⟨t, _, mt⟩ := run.1.2.1 (e m₀) ((image_member_l e hi he).mpr hm₀)
+  chaseₛ [run.1] at (e m₀) as ⟨t, _, mt⟩
   obtain_dep ⟨x, q, input, pair, qt⟩ := run.2.2 (e n₀) (e m₀) (e h₀) t
     (image_successor_l (hEN := hN.1) e hi he hM.1 succ) nh mt
   have hx : N.mem x (e p.A) := input.elim (fun h => (ff.bound_l h.2).2)

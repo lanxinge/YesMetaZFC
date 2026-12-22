@@ -58,11 +58,11 @@ theoremₛ sbc_index_l (ob : M.IsOrdinal β) (lu : Ja_value_d A β U)
     rd_finite_mem_l Z hw cl lU (ZF.finite_subset_l I Z
       ⟨m,form.2.1.1,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ sub)
       (fun x h => wu x ((hw.isOrdinal k).transitive m form.2.1.1 x (sub x h)))
-  have fu := sbc_program_mem_l Z hw (ja_value_trans_l K lu) cl wu form.2.1 form.2.2
+  haveₛ fu := sbc_program_mem_l via [ja_value_trans_l K lu, form.2.1, form.2.2]
   exact ⟨L,lU,b,bU,X,xU,n,nU,P,pU,t,tU,Y,yU,d,dU,Q,qU,H,hU,G,gU,c,cU,z',zU,T,finite roots.1.1,
     W,finite roots.2.1,ix,(ss1_roots0_read_l (ja_value_trans_l K lu) fu).mpr roots,rw⟩
 
-theoremₛ Sbc_index_d.row_l (tu : M.TransitiveSet U) (fu : M.mem F U)
+theoremₛ Sbc_index_d.row_l (tu fu)
     (h : Sbc_index_d k U j i a m F r) (tag : Rd_triple_d w x j s)
     (xa : M.mem x α) (lw : M.mem l ω) (sn : M.IsSetFunctionFromTo I s l α) :
     Ra_mc_row_d k ω c X α p w ↔ Ssk_wit_d I ω c X p a i s x := by
@@ -75,6 +75,6 @@ theoremₛ Sbc_index_d.row_l (tu : M.TransitiveSet U) (fu : M.mem F U)
     obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z idx' idx
     obtain rfl := sc_num_injective_l I Z hw num' num
     exact yes
-  · exact fun yes => ⟨x,t,j,s,xt,js,xa,⟨l,lw,sn⟩,z,i,a,m,F,r,iw,idx,num,ha,yes⟩
+  · balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

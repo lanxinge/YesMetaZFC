@@ -33,22 +33,22 @@ theoremₛ Td_seed_section_d.measure_l
   obtainₛ D, space := ⟪l ⟶ Y⟫ using I
   have dW := v_subset_mem_l I rank letters.words_mem (fun x hx => (letters.words x).mpr ⟨l,lw,(space x).mp hx⟩)
   obtainₛ P, power := ⟪𝒫(D)⟫
-  have pW := v_power_mem_l I rank lim dW power
-  obtain_dep ⟨D',_,DD'⟩ := map.1.1.2.2 D dW
-  have ll := map.natural_l Z hw tw tr src dst wW l lw
-  let φ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest)
-  let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases Y (fun _ => l)),fun _ => D⟩
-  let ξ : Env M 3 := ⟨Fin.cases D' (Fin.cases Y' (fun _ => l)),fun _ => D'⟩
+  haveₛ pW := v_power_mem_l via []
+  chaseₛ [map.1] at D as ⟨D',_,DD'⟩
+  haveₛ ll := map.natural_l via []
+  let φ := set! (F y B A) ⟪F ∈ y ↔ ⌜fn0_m⌝ₚ(A, B, F)⟫
+  let ρ := envₛ[D, Y, l]
+  let ξ := envₛ[D', Y', l]
   have transfer := map.forall_delta_l Z hw tw tr src dst φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
-    (.iff (.mem ..) (fn0_delta_l ..)) ρ ξ (Fin.cases DD' (Fin.cases YY' (fun _ => ll)))
+    (by closedₛ)
+    (.iff (.mem ..) (fn0_delta_l ..)) ρ ξ (by rowₛ)
   simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at transfer
   have words : ∀ x, M.mem x V → (M.mem x D' ↔ Fn0_d l Y' x) :=
     transfer.mp (fun x _ => (space x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
   have ad := (words a aV).mpr fn
   obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω W o V o g := ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  obtain_dep ⟨U,u,ultra⟩ := ed_ultrafilter_l I Z hw emb tw tr power pW DD' ad
+  obtain_dep ⟨U,u,ultra⟩ := fillₛ ed_ultrafilter_l via []
   have small : M.MemberSubset R D := fun x hx => (space x).mpr (fn0_function_l kp ((sec.members x).mp hx).1)
   exact_pack ⟨D,D',U,dW,space,DD',words,ad,u,ultra,(ed_filter_member_l I map.1.1.1 u small rR).mpr aR⟩
 
@@ -88,25 +88,25 @@ theoremₛ Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
   have hw := tree.omega
   have γW := ZF.v_ordinal_mem_l I Z rank γη
   obtain_dep ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,ms,fs,mv,vj,last,jz,hg,YY₁,aW,seq⟩ :=
-    seeds.sequence_l Z CM letters bad p work empty code power card closed₀ γW bound tree hist root cut fh sh sw
+    (fillₛ seeds.sequence_l via [])
   have mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T := p.time ▸ p.tree
-  have sT := ((seeds.domain s).mp (seeds.function.input_mem_of_pairMember sw)).1
+  have sT := ((seeds.domain s).mp (by chaseₛ [seeds.function])).1
   obtain_dep ⟨l',l'w,fs'⟩ := (mark.words s).mp (mark.tree.1 s sT)
   have fs₀ := fn0_function_l kp fs
   have lw := (fs₀.2.1.eq Z.1 fs'.2.1).symm ▸ l'w
-  obtain_dep ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := seeds.section_l Z letters mark hw code power rank lim wη sT lw fs₀
+  obtain_dep ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := fillₛ seeds.section_l via [letters, fs₀]
   obtain_dep ⟨R',RR',aR⟩ := fillₛ sec.concentrates_l via []
   obtain_dep ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
   obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, work₁, _, _, _, _⟩ := hist.row_l Z last
-  have map := hist.diagram.elementary o j g z W R₀ z₁ W₁ R₁ hg oz jz mW.1 m₁.1
-  obtain_dep ⟨D₀,D₁,U,dW,measure⟩ := sec.measure_l Z letters hw lw rank lim mW m₁ work₁.source.transitive map
-    work₀.source.omega_mem YY₁ aW seq.function RR' aR
+  haveₛ map := hist.diagram.elementary via [mW.1, m₁.1]
+  obtain_dep ⟨D₀,D₁,U,dW,measure⟩ := fillₛ sec.measure_l via
+    [work₁.source.transitive, work₀.source.omega_mem, seq.function]
   have jw := (hist.diagram.model_domain j).mpr ⟨z₁,jz⟩
-  have fixed := (hist.continuum_l Z CM tree empty root closed₀ power card j X₁ A₁ π₁ z₁ W₁ α₁ jw last).2 o g hg
+  have fixed := (fillₛ hist.continuum_l via []).2 o g hg
   have fix x (xχ : M.mem x χ) :=
     fixed x (succ.1.mem xχ) ((succ.2 x (succ.1.mem xχ)).mp xχ)
-  have complete := measure.complete_l Z hw rank lim mW m₁ work₁.source.transitive map succ.1 fix
-  chaseₛ
+  haveₛ complete := measure.complete_l via [work₁.source.transitive, succ.1]
+  balance via []
 
 /-- 投影律直接读取两个真实种子。地面子集按图限制取逆像，
     所有判断都沿实际三角形的三条嵌入。 -/
@@ -127,53 +127,51 @@ theoremₛ Td_seed_measure_d.project_l
       (M.mem A U ↔ M.mem B U') := by
   let kp := ZF.modelsKP Z
   have sx := v_transitive_l I rank
-  let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
+  let ψ : UnarySchema 1 := {code := closedₛ set! (x y) ⟪∃ z ∈ y, z ⊆ x⟫}
   obtainₛ B, law := ⟪x ∈ H | ∃ r ∈ A, r ⊆ x⟫
   have bH : M.MemberSubset B H := fun x hx => ((law x).mp hx).1
   have fiber : ∀ x, M.mem x H → (M.mem x B ↔ ∃ r, M.mem r A ∧ M.MemberSubset r x) :=
     fun x hx => (law x).trans ⟨And.right,fun h => ⟨hx,h⟩⟩
-  have AX := v_subset_mem_l I rank dX aD
-  have BX := v_subset_mem_l I rank hX bH
-  obtain_dep ⟨A₀,A₀V,AA₀⟩ := firstMap.1.1.2.2 A AX
-  obtain_dep ⟨A₁,A₁V,A₀A₁⟩ := edge.1.1.2.2 A₀ A₀V
-  have AA₁ := triangle A A₀ A₁ AA₀ A₀A₁
-  obtain_dep ⟨B₁,_,BB₁⟩ := endMap.1.1.2.2 B BX
-  have YY : Rd_entry_d Y₀ Y₁ g := by chaseₛ
-  have ff := (edge.function_l Z hw sV st m₀ mt (edge.natural_l Z hw sV st m₀ mt wV l lw)
+  haveₛ AX := v_subset_mem_l via [dX]
+  haveₛ BX := v_subset_mem_l via [hX]
+  chaseₛ [firstMap.1] at A as ⟨A₀,A₀V,AA₀⟩
+  chaseₛ [edge.1] at A₀ as ⟨A₁,A₁V,A₀A₁⟩
+  haveₛ AA₁ := triangle .. AA₀ A₀A₁
+  chaseₛ [endMap.1] at B as ⟨B₁,_,BB₁⟩
+  chaseₛ as YY : Rd_entry_d Y₀ Y₁ g
+  have ff := (edge.function_l Z hw sV st m₀ mt (fillₛ edge.natural_l via [])
     YY aimg).mp
-      ((first.image_words a (sV D' (firstMap.1.1.output_mem_of_pairMember first.image) a first.seed)).mp first.seed)
-  let φ : Formula 1 3 := Formula.forallMem (.bound 2) (.iff (.mem .newest (.bound 1))
-    (Formula.existsMem (.bound 2) (Formula.subset .newest (.bound 1))))
+      ((first.image_words a (sV D' (by chaseₛ [first.image]) a first.seed)).mp first.seed)
+  let φ := set! (x y z) ⟪∀ u ∈ z, u ∈ x ↔ ∃ v ∈ y, v ⊆ u⟫
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases A (fun _ => H)),fun _ => H⟩
   let ξ : Env M 3 := ⟨Fin.cases B₁ (Fin.cases A₁ (fun _ => H')),fun _ => H'⟩
   have same := smap_delta_l I Z hw sx st mx mt endMap φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
-    (.forallMem _ (.iff (.mem ..) (.existsMem _ (.atom ..)))) ρ ξ
-    (Fin.cases BB₁ (Fin.cases AA₁ (fun _ => late.image)))
+    (by closedₛ)
+    (.forallMem _ (.iff (.mem ..) (.existsMem _ (.atom ..)))) ρ ξ (by rowₛ [late.image])
   simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff] at same
   have bs := same.mp fiber b late.seed
   have comp : M.mem a' A₁ ↔ M.mem b B₁ := by
     refine ⟨fun ha => bs.mpr ⟨a',ha,(ds_restrict_iff_l I (fn0_function_l kp ff)
-      (fn0_function_l kp ((late.image_words b (st H' (endMap.1.1.output_mem_of_pairMember late.image) b late.seed)).mp late.seed)).1).mp restrict⟩,?_⟩
+      (fn0_function_l kp ((late.image_words b (st H' (by chaseₛ [late.image]) b late.seed)).mp late.seed)).1).mp restrict⟩,?_⟩
     intro hb
     obtain_dep ⟨r,ra,rb⟩ := bs.mp hb
     have rV := st A₁ A₁V r ra
-    obtain_dep ⟨D₁,_,D'D₁⟩ := edge.1.1.2.2 D' (firstMap.1.1.output_mem_of_pairMember first.image)
-    have DD₁ := triangle D D' D₁ first.image D'D₁
+    chaseₛ [edge.1, (firstMap.1.1.output_mem_of_pairMember first.image)] at D' as ⟨D₁,_,D'D₁⟩
+    haveₛ DD₁ := triangle .. first.image D'D₁
     have prop : ∀ r, M.mem r V₁ → (M.mem r D₁ ↔ Fn0_d l Y₁ r) := by
-      let ψ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest)
-      let η : Env M 3 := ⟨Fin.cases D' (Fin.cases Y₀ (fun _ => l)),fun _ => D'⟩
-      let ζ : Env M 3 := ⟨Fin.cases D₁ (Fin.cases Y₁ (fun _ => l)),fun _ => D₁⟩
-      have ll := edge.natural_l Z hw sV st m₀ mt wV l lw
+      let ψ := set! (F y B A) ⟪F ∈ y ↔ ⌜fn0_m⌝ₚ(A, B, F)⟫
+      let η := envₛ[D', Y₀, l]
+      let ζ := envₛ[D₁, Y₁, l]
+      haveₛ ll := edge.natural_l via []
       have tr := edge.forall_delta_l Z hw sV st m₀ mt ψ
-        (by simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed])
-        (.iff (.mem ..) (fn0_delta_l ..)) η ζ (Fin.cases D'D₁ (Fin.cases YY (fun _ => ll)))
+        (by closedₛ)
+        (.iff (.mem ..) (fn0_delta_l ..)) η ζ (by rowₛ)
       simp only [schema_read, ψ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at tr
       exact tr.mp first.image_words
     have rD := ((endMap.subset_l Z hw sx st mx mt AA₁ DD₁).mp aD) r ra
     have fr := fn0_function_l kp ((prop r rV).mp rD)
-    have fb := fn0_function_l kp ((late.image_words b (st H' (endMap.1.1.output_mem_of_pairMember late.image) b late.seed)).mp late.seed)
+    have fb := fn0_function_l kp ((late.image_words b (st H' (by chaseₛ [late.image]) b late.seed)).mp late.seed)
     have eq := ((ds_restrict_iff_l I fr fb.1).mpr rb).eq Z.1 restrict
     exact eq ▸ ra
   have old := ed_filter_member_l I firstMap.1.1.1 first.decisions aD AA₀

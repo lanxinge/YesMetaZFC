@@ -49,7 +49,7 @@ theoremₛ rectangle_l {D B D' B' E F} (dd' : Rd_entry_d D D' r) (bb' : Rd_entry
       obtain ⟨pe,pq⟩ := (cut p).mp ph
       obtain_dep ⟨u,ud,b,hb,tag'⟩ := (prod p).mp pq
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
-      exact ⟨ud,hb,p,tag,pe⟩
+      balance via []
     · rintro ⟨id',jb,p,tag,pe⟩
       exact ⟨p,tag,(cut p).mpr ⟨pe,(prod p).mpr ⟨i,id',j,jb,tag⟩⟩⟩
   have a : Dj_rect_d D B E H := fun i id' j jb ij => (rect i j).mpr ⟨id',jb,ij⟩
@@ -61,7 +61,7 @@ theoremₛ rectangle_l {D B D' B' E F} (dd' : Rd_entry_d D D' r) (bb' : Rd_entry
   exact ⟨H,K,hk,rect,fun i hi j hj => ⟨a' i hi j hj,b' i hi j hj⟩⟩
 
 /-- 式 (5.1)。任取原矩形上的精确比较表，判定只读取它的像。 -/
-theoremₛ rect_read_l {E F} (ef : Rd_entry_d E F r)
+theoremₛ rect_read_l .. (ef)
     (table : ∀ i j, Rd_entry_d i j E ↔ Dj_apply_d x.fn y.fn P i j) :
     x.test y P ↔ Rd_entry_d x.pt y.pt F := by
   refine ⟨?_,fun h => ⟨E,F,ef,h,fun i j => (table i j).mp⟩⟩
@@ -79,9 +79,9 @@ include w
 
 private theoremₛ row_l (xp : x.pads p) {i} (hi : M.mem i x.dom) :
     M.mem i v ∧ ∀ ⦃t⦄, Rd_entry_d i t p.fn → Rd_entry_d i t x.fn := by
-  obtain_dep ⟨s,_,is'⟩ := x.graph.2.1 i hi
+  chaseₛ [x.graph] at i as ⟨s,_,is'⟩
   have f := fn0_function_l k (w.functions _ p.member)
-  exact ⟨f.input_mem_of_pairMember (xp.2 is'),fun t it => f.1.2 i s t (xp.2 is') it ▸ is'⟩
+  balance [xp.2, f.1.2]
 
 /-- 对任何逐点关系，补值前后给出完全相同的双坐标测试。 -/
 theoremₛ test_iff_l (xp) (yq : y.pads q) :

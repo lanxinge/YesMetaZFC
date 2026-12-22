@@ -53,9 +53,9 @@ theoremₛ Vr_d.relation_cover_l {Z α V A B} (hZ hV hv) (hα : M.IsLimitOrdinal
   obtain_dep ⟨γ, hγ, hβγ⟩ := hα.2.2 β hβ
   obtain_dep ⟨δ, hδ, hγδ⟩ := hα.2.2 γ hγ
   obtain_dep ⟨ε, hε, hδε⟩ := hα.2.2 δ hδ
-  obtain_dep ⟨Q, hQ, hγQ⟩ := fn.2.1 γ hγ
-  obtain_dep ⟨T, hT, hδT⟩ := fn.2.1 δ hδ
-  obtain_dep ⟨W, hW, hεW⟩ := fn.2.1 ε hε
+  chaseₛ [fn] at γ as ⟨Q, hQ, hγQ⟩
+  chaseₛ [fn] at δ as ⟨T, hT, hδT⟩
+  chaseₛ [fn] at ε as ⟨W, hW, hεW⟩
   refine ⟨W, ((cert W (hZ C hC W hW)).2.2.2).mpr ⟨ε, hε, W, hW, hεW, fun _ h => h⟩, fun F hF bound => ?_⟩
   refine ((cert F hF).2.2.1 ε hε W hW hεW).mpr ⟨δ, hδε, T, hT, hδT, fun p hp => ?_⟩
   obtain_dep ⟨x, hx, y, hy, s, t, hs, ht, pair⟩ := bound p hp
@@ -93,10 +93,9 @@ theoremₛ Vr_d.ordinal_height_l {Z α V γ} (hZ hV hv) (hγ : M.IsOrdinal γ) (
     intro ξ hx hxW
     obtain_dep ⟨δ, hδ, U, _, hδU, xu⟩ := (eqn ξ (hZ W hW ξ hxW)).mp hxW
     exact ordinal_down_l (ZF.modelsKP hZF) hx hb (fun η hη => ih δ hδ U hδU η (hx.mem hη) (xu η hη)) hδ
-  let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F), fun _ => α⟩
-  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.forallE
-      (.imp (.mem .newest (.bound 1)) (.imp (KP.ord0_m .newest) (.mem .newest (.bound 2))))))) }
+  let ρ := envₛ[α, F]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪x ∈ z → ∀ y, ⌜rd_entry0_m⌝ₚ(x, y, R) →
+    ∀ a, a ∈ y → ⌜KP.ord0_m⌝ₚ(a) → a ∈ x⟫ }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ W, Rd_entry_d β W F → ∀ ξ, M.mem ξ W → M.IsOrdinal ξ → M.mem ξ β := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, KP.ord0_sat_l (ZF.modelsKP hZF)]; rfl
@@ -135,7 +134,7 @@ theoremₛ Vr_d.subsets_mem_l {Z α V A P} (hZ hV hv hα hA) (hP : M.mem P Z)
   obtain_dep ⟨B, F, _, _, cert⟩ := hv
   obtain_dep ⟨β, hβ, W, hW, hβW, aw⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA
   obtain_dep ⟨δ, hδ, hβδ⟩ := hα.2.2 β hβ
-  obtain_dep ⟨U, hU, hδU⟩ := (cert V hV).2.1.2.1 δ hδ
+  chaseₛ [(cert V hV).2.1] at δ as ⟨U, hU, hδU⟩
   exact ((cert P hP).2.2.2).mpr ⟨δ, hδ, U, hU, hδU, fun x hx =>
     ((cert x (hZ P hP x hx)).2.2.1 δ hδ U hU hδU).mpr
       ⟨β, hβδ, W, hW, hβW, fun y hy => aw y (bound x hx y hy)⟩⟩

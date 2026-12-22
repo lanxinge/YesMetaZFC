@@ -30,7 +30,7 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
     intro f hf
     obtain_dep ⟨n, hn, fn⟩ := (space f).mp hf
     obtain_dep ⟨H, run⟩ := gi_exists_l Z (b := true) hw prod response root ha fn.1
-      (fun _ _ e => fn.output_mem_of_pairMember e)
+      (fun _ _ e => by chaseₛ)
     balance via [run.1.2.1 n hn, fn.2.1]
   case unique =>
     intro f hf s t hs ht
@@ -42,10 +42,10 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
     exact run.agree_l Z hw (fn0_function_l (ZF.modelsKP Z) response).1 fn.1 run' hn
       (fun _ _ _ => Iff.rfl) s t ns mt
   have onto : M.IsSetSurjectiveOnto I L F S := fun s hs => by
-    chaseₛ
+    balance via []
   refine_pack ⟨S, L, space, fn, values, onto, fun count => ?_⟩
-  obtain_dep ⟨i, hi⟩ := ZFC.surjection_bound_l I CM fn onto
-  balance [ZF.exists_compositionInjection] via [ZF.countable_fseq_l I Z hw count space]
+  obtainₛ i from ZFC.surjection_bound_l I CM fn onto
+  balance [ZF.exists_compositionInjection] via [(fillₛ ZF.countable_fseq_l via [])]
 
 /-- 延长输入时，原轮号对应的状态逐字等于有限输入表中的值。 -/
 theoremₛ Td_history_table_d.prefix_l {ω X K r a A F S L f H n s p}
@@ -55,11 +55,11 @@ theoremₛ Td_history_table_d.prefix_l {ω X K r a A F S L f H n s p}
     Rd_entry_d p s L := by
   have hn := (run.1.bound_l ns).1
   have fn := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) n hn)
-  obtain_dep ⟨t,_,pt⟩ := table.function.2.2 p ((table.space p).mpr ⟨n,hn,fn⟩)
+  chaseₛ [table.function, ((table.space p).mpr ⟨n,hn,fn⟩)] at p as ⟨t,_,pt⟩
   obtain_dep ⟨m,J,_,dom,run',mt⟩ := ((table.values p t).mp pt).2
   have eq := dom.eq Z.1 fn.2.1
   subst m
-  exact (run.prefix_l Z hw kf ff.1 run' hn cut s t ns mt).symm ▸ pt
+  balance [run.prefix_l]
 
 structure Td_history_cut_d (T Q G E : M.Domain) (v : Fin 66 → M.Domain) : Prop where
   order : ∀ i j, M.mem j (v 6) → (Rd_entry_d i j T ↔ Rd_entry_d i j (v 7))
@@ -81,9 +81,9 @@ theoremₛ Td_history_table_d.stage_l {g} {X K r a A F S L f H n}
       M.mem n (v 6) ∧ Td_history_cut_d (U 0) (U 1) (U 2) (U 3) v := by
   have hw := run.omega_l Z
   obtain_dep ⟨p,_,cut,_⟩ := ds_prefix_l I Z hw ff nw
-  obtain_dep ⟨s,_,ns⟩ := run.recursion.1.2.1 n nw
+  chaseₛ [run.recursion.1] at n as ⟨s,_,ns⟩
   obtain_dep ⟨v,tuple,st⟩ := (run.rows n s ns).1
-  have h := table.prefix_l Z hw kf ff run.recursion ns cut
+  haveₛ h := table.prefix_l via [run.recursion]
   have entry {i a} (k : Fin 6) (e : Rd_entry_d i a (v (td_frame_idx_d ⟨8+k.val,by omega⟩))) :=
     u.entry_l Z ns tuple k e
   refine_pack ⟨p,s,v,cut,h,tuple,run.span_l Z ns ⟨v,tuple,rfl⟩,⟨by balance [u.restriction] ,?_,?_,?_⟩⟩
@@ -95,7 +95,7 @@ theoremₛ Td_history_table_d.stage_l {g} {X K r a A F S L f H n}
     have lift {b} : It_map_d (v 9) i j b → It_map_d (U 2) i j b := fun ⟨p,pair,pa⟩ => ⟨p,pair,entry 2 pa⟩
     refine ⟨fun ha => ?_,lift⟩
     have ij := u.tree.diagram.map_bound_l Z ha
-    obtain_dep ⟨b,hb⟩ := st.tree.diagram.map_l Z ((u.restriction n s v ns tuple i j hj).mp ij)
+    obtainₛ b from st.tree.diagram.map_l Z ((fillₛ u.restriction via [i]).mp ij)
     exact u.tree.diagram.map_unique_l Z (lift hb) ha ▸ hb
   · intro i j b hj succ
     refine ⟨fun ib => ?_,fun ib => entry 3 ib⟩
@@ -149,7 +149,7 @@ theoremₛ Td_choice_d.history_models_l (CM) {g} {A r X D K a F S L}
   have state s (hs : M.mem s S) : Td_state_code_d Z g s := by
     obtain_dep ⟨f,_,fs⟩ := table.onto s hs
     obtain_dep ⟨n,H,_,_,run,ns⟩ := ((table.values f s).mp fs).2
-    exact ((h.validate_l Z zero empty run).rows n s ns).1
+    exact ((fillₛ h.validate_l via []).rows n s ns).1
   obtain_dep ⟨U,tr,sU⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) S
   have inside s i x (hs : M.mem s S) (hx : Td_state_model_d s i x) : M.mem x U := by
     obtain_dep ⟨Q,⟨v,t,eq⟩,c,Y,R,ic,pair,xy⟩ := hx

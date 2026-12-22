@@ -114,7 +114,7 @@ theoremₛ image_ss1_formula_pull_l {ω} {a n F r}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (h : Ss1_formula_d J (e ω) a n F r) :
     ∃ a₀ n₀ F₀ r₀, Ss1_formula_d I ω a₀ n₀ F₀ r₀ ∧ e a₀ = a ∧ e n₀ = n ∧ e F₀ = F ∧ e r₀ = r := by
   obtain_dep ⟨⟨code, pg, hr⟩, T, U, labels, hU⟩ := h
-  obtain_dep ⟨n₀, F₀, pg₀, rfl, rfl⟩ := image_sfm_pull_l e ei full Z W hw hw' pg
+  obtain_dep ⟨n₀, F₀, pg₀, rfl, rfl⟩ := fillₛ image_sfm_pull_l via []
   obtain_dep ⟨r₀, hr₀, rfl⟩ := (full n₀ r).mp hr
   obtain_dep ⟨T₀, _, rfl⟩ := image_finite_subset_pull_l Z W e ei full hw hw' pg₀.1 labels.1.1
   obtain_dep ⟨U₀, _, rfl⟩ := image_finite_subset_pull_l Z W e ei full hw hw' pg₀.1 labels.2.1

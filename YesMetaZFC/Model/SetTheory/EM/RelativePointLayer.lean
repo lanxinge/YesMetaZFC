@@ -49,13 +49,13 @@ theoremₛ er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
       ∃ nw : Nonempty {x // M.mem x W}, (rt_model_l W nw).Models ZFC := by
   let U := rt_model_l C nc
   let N := rt_model_l X nx
-  let s : U.Domain := ⟨S,kf.input_mem_of_pairMember fix⟩
-  let t : N.Domain := ⟨S,kf.output_mem_of_pairMember fix⟩
-  let α : U.Domain := ⟨a,kf.input_mem_of_pairMember ab⟩
-  let β : N.Domain := ⟨b,kf.output_mem_of_pairMember ab⟩
+  let s : U.Domain := ⟨S,by chaseₛ⟩
+  let t : N.Domain := ⟨S,by chaseₛ⟩
+  let α : U.Domain := ⟨a,by chaseₛ⟩
+  let β : N.Domain := ⟨b,by chaseₛ⟩
   let K := ZF.models_kpi_l z
-  obtain ⟨w,hw⟩ := ja_value_exists_l s (ZF.models_kpi_l zC) α
-  obtain_dep ⟨v,hv,wv⟩ := kf.2.2 w.val w.property
+  obtainₛ w from ja_value_exists_l s (ZF.models_kpi_l zC) α
+  chaseₛ [kf, w.property] at w.val as ⟨v,hv,wv⟩
   let y : N.Domain := ⟨v,hv⟩
   have vy : Ja_value_d t β y := by transferₛ from hw via elem
   have up {D : M.Domain} (tr : M.TransitiveSet D) (nd : Nonempty {x // M.mem x D})
@@ -73,17 +73,16 @@ theoremₛ er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
   have WY : Rd_entry_d w.val Y k := eY ▸ wv
   have tw := ja_transitive_l S K ts wlev
   have ty := ja_transitive_l S K ts lev
-  let σ : Env U 2 := ⟨Fin.cases α (fun _ => w),fun _ => α⟩
-  let η : Env N 2 := ⟨Fin.cases β (fun _ => ⟨Y,YX⟩),fun _ => β⟩
-  let ψ : Formula 1 2 := .forallE (.iff (.mem .newest (.bound 1))
-    (.conj (.mem .newest (.bound 2)) (KP.ord0_m .newest)))
+  let σ := envₛ[α, w]
+  let η := envₛ[β, ⟨Y,YX⟩]
+  let ψ := set! (x y) ⟪∀ a, a ∈ x ↔ a ∈ y ∧ ⌜KP.ord0_m⌝ₚ(a)⟫
   have sat (T : Structure.{u}) (kT : T.Models KP) (ζ : Env T 2) : Formula.satisfies ζ ψ ↔
       ∀ y : T.Domain, T.mem y (ζ.bound 0) ↔ T.mem y (ζ.bound 1) ∧ T.IsOrdinal y := by
     simp only [ψ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_conj_iff,KP.ord0_sat_l kT]
     rfl
   have cutU (p : U.Domain) : U.mem p α ↔ U.mem p w ∧ U.IsOrdinal p := ((sat U (ZF.modelsKP zC) σ).mp
-    ((elem ψ (by decide) σ η (Fin.cases ab (fun _ => WY))).mpr
+    ((elem ψ (by decide) σ η (by rowₛ)).mpr
       ((sat N (ZF.modelsKP zX) η).mpr fun b => (cut b.val).trans
         (and_congr_right fun _ => (rt_ordinal_iff_l trX nx (ZF.modelsKP z) b).symm)))) p
   have height q : M.mem q a ↔ M.mem q w.val ∧ M.IsOrdinal q := by

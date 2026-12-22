@@ -44,7 +44,7 @@ theoremₛ name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (h
     obtain_dep ⟨a, b, hab, _, hb⟩ := hS x ((hW x).mp hx S hsS htS hS) v hv
     exact ⟨a, b, hab, (hW a).mpr (fun U hsU htU hU =>
       (supp_entry_l M hU ((hW x).mp hx U hsU htU hU) ⟨v, hab, hv⟩).1), hb⟩
-  · exact fun U hsU htU hU x hx => (hW x).mp hx U hsU htU hU
+  · balance via []
 
 theoremₛ name_hull_unique_l (hE) {B s t W W'}
     (h : Name_hull_d M B s t W) (h' : Name_hull_d M B s t W') : W = W' :=
@@ -102,15 +102,15 @@ theoremₛ mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M 
     obtain_dep ⟨s, r, b, hs, hrB, hsr, hdr, hab, hdb⟩ := (hψ a d).mp hψ'
     have hbB := (supp_entry_l M hW hs hab).2
     have hqr := below_trans_l O hrB ⟨hq.1, hq.2.1, hqd⟩ hdr
-    have hqb := O.trans q d b hq.1 hdB hbB hqd hdb
-    have he := hc r p s t q hrB hp hs ht hsr hφ hqr hq
+    haveₛ hqb := O.trans via [hq.1]
+    haveₛ he := hc .. hrB hp hs ht hsr hφ hqr hq
     have hl := (eq_force_unfold_l M hZF ⟨W, hs, hW⟩ htN).mp he |>.2.1
     balance [hl a, below_refl_l, hq.1, hq.2.1]
   · intro a b hab q hq hqb
     have ha := (supp_entry_l M hW ht hab).1
     refine_pack ⟨q, a, q, below_refl_l O hq.1 hq.2.1, ?_, O.refl q hq.1,
       eq_force_refl_l O hZF hq.1 ⟨W, ha, hW⟩⟩
-    exact (hU a q).mpr ⟨ha, hq.1, (hψ a q).mpr ⟨t, p, b, ht, hp, hφ, hq, hab, hqb⟩⟩
+    balance [hq.1]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -137,7 +137,7 @@ set_predicate Name_pool_d / name_pool_m (B s t W) in M :=
 
 theoremₛ name_pool_exists_l (hZF : M.Models ZF) {B s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ W, Name_pool_d M B s t W := by
-  obtain_dep ⟨S, hS⟩ := name_hull_exists_l M hZF hs ht
+  obtainₛ S from name_hull_exists_l M hZF hs ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   letₛ W := ⟪𝒫((S × B as X))⟫ using I
   refine ⟨W, S, hS, fun a => (hW a).trans ?_⟩
@@ -197,7 +197,7 @@ theoremₛ name_pool_represent_l {R z v} (O hZF h) (hv : Name_d M B v) :
     ∃ a, M.mem a W ∧ ∀ p, Mem_force_d M B R z p v s → Eq_force_d M B R z p a v := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push v
   let φ : BinarySchema 4 := {
-    code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
+    code := closedₛ set! (p s t z R B) ⟪⌜eq_force_m⌝ₚ(B, R, z, p, s, t)⟫ }
   have hφ a p : φ.denote ρ a p ↔ Eq_force_d M B R z p a v :=
     readₛ eq_force_sat_l M hZF.1 ((ρ.push a).push p) _ _ _ _ _ _
   have hn a (ha : M.mem a W) : Name_d M B a := ⟨W, ha, h.closed⟩
@@ -211,7 +211,7 @@ theoremₛ name_pool_represent_l {R z v} (O hZF h) (hv : Name_d M B v) :
   intro q hq
   obtain_dep ⟨r, b, c, hr, hbc, _, he⟩ := hp.2 q hq
   have hb := (supp_entry_l M h.closed h.left hbc).1
-  have he' := eq_force_symm_l hZF hv (hn b hb) he
+  haveₛ he' := eq_force_symm_l via [hn b hb]
   exact ⟨r, hr, (fillₛ eq_force_trans_l via [hn a ha, hn b hb, hm r b hr.1 hb ((hφ b r).mpr he')])⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -249,9 +249,9 @@ theoremₛ name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let χ : BinarySchema (n+5) := {
     code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
-      refine ⟨⟨by simp -implicitDefEqProofs, ?_⟩, by simp -implicitDefEqProofs, ?_⟩
-      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
-      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] .disj
+      refine ⟨⟨by simp -implicitDefEqProofs, ?_⟩, by closedₛ, ?_⟩
+      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (by rowₛ) rfl rfl rfl rfl
+      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (by rowₛ) rfl rfl rfl rfl] .disj
       (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
         (force_at_m φ.code.erase es (.bound 6) (.bound 5) (.bound 4) .newest))
       (.conj (Formula.extensionalEq (.bound 1) (.bound 2))
@@ -261,7 +261,7 @@ theoremₛ name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       (a = t ∧ Forces_d M B R z (.neg φ.code.erase) (η.push s) p) := by
     have he : (⟨fun i => (es i).eval ((δ.push a).push p), ((δ.push a).push p).free⟩ : Env M (n+1)) = η.push s := by
       apply congrArg (fun f => (⟨f, fun _ => s⟩ : Env M (n+1)))
-      exact funext (Fin.cases rfl (fun _ => rfl))
+      rowₛ
     simp only [schema_eval, χ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, force_at_sat_l, he]
     rfl
@@ -274,9 +274,9 @@ theoremₛ name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     rcases (hχ a p).mp hpa with ⟨ha, yes⟩ | ⟨ha, no⟩
     · rcases (hχ b q).mp hqb with ⟨hb, _⟩ | ⟨_, no⟩
       · rw [ha, hb]; exact eq_force_refl_l O hZF hrp.1 (hn s hs)
-      · exact (clash p q r hp hrp hrq yes no).elim
+      · exact (fillₛ clash via []).elim
     · rcases (hχ b q).mp hqb with ⟨_, yes⟩ | ⟨hb, _⟩
-      · exact (clash q p r hq hrq hrp yes no).elim
+      · exact (fillₛ clash via []).elim
       · rw [ha, hb]; exact eq_force_refl_l O hZF hrp.1 (hn t ht))
   have same p hp hf : Eq_force_d M B R z p a s := mix p s hp hs ((hχ s p).mpr (Or.inl ⟨rfl, hf⟩))
   refine ⟨a, ha, ?_, fun p hp hf => same p hp ((change_env s p).mp hf)⟩
@@ -313,7 +313,7 @@ set_predicate unique_native_d / unique_m (e:assign[n]) bound in M satisfies uniq
 
 end
 @[simp] theoremₛ unique_closed_l {n} (φ : UnarySchema n) : (unique_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [unique_m, Definitional.Formula.FreeClosed]
+  closedₛ [unique_m]
 
 theoremₛ unique_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) :
     Formula.satisfies ρ (unique_m φ) ↔ ∀ s t, φ.denote ρ s → φ.denote ρ t → s = t := by
@@ -352,7 +352,7 @@ theoremₛ forced_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p s
     exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).mp htφ
   have hImp := forces_mp_l hZF.1 (forces_regular_l O hZF a ξ hn).1
     (forces_regular_l O hZF (.imp b c) ξ hn) hp hz hU ha
-  have hEq := forces_mp_l hZF.1 (forces_regular_l O hZF b ξ hn).1 (forces_regular_l O hZF c ξ hn) hp hz hImp hb
+  haveₛ hEq := forces_mp_l via [hZF.1, (forces_regular_l O hZF b ξ hn).1, forces_regular_l O hZF c ξ hn]
   exact (code_eq_l M hZF.1 B R z (.bound 1) .newest ξ p).mp hEq
 
 end YesMetaZFC.Model.Forcing.Internal

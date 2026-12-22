@@ -31,24 +31,24 @@ theoremₛ pair_member (hℳ) (a b relation : Carrier ℳ) :
 
 theoremₛ ordered_predicate (hℳ a) :
     (E hℳ).relation .isOrderedPair (.cons a .nil) ↔ ∃ left right, PureKuratowski.Code ℳ a left right := by
-  have h := PureRelationDefinitions.isOrderedPair_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
+  have h := PureRelationDefinitions.isOrderedPair_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) vₘ[.here]
   rw [PureRelationDefinitions.isOrderedPair, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isOrderedPair (.cons a .nil)).symm.trans h
 
 theoremₛ relation_predicate (hℳ a) :
     (E hℳ).relation .isRelation (.cons a .nil) ↔ PureKuratowski.IsRelation ℳ a := by
-  have h := PureRelationDefinitions.isRelation_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
+  have h := PureRelationDefinitions.isRelation_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) vₘ[.here]
   rw [PureRelationDefinitions.isRelation, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isRelation (.cons a .nil)).symm.trans h
 
 theoremₛ function_predicate (hℳ a) :
     (E hℳ).relation .isFunction (.cons a .nil) ↔ PureKuratowski.IsFunction ℳ a := by
-  have h := PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
+  have h := PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) vₘ[.here]
   rw [PureRelationDefinitions.isFunction, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isFunction (.cons a .nil)).symm.trans h
 
 theoremₛ ordered_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
-    (ordered_pair_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
+    (ordered_pair_spec vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔
         element = 𝒩.funcInterp .singleton (.cons a .nil) ∨
@@ -58,21 +58,21 @@ theoremₛ ordered_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : �
   rfl
 
 theoremₛ ordered_condition_semantics (𝒩 a) :
-    (is_ordered_pair_condition (.fvar .here)).satisfies
+    (is_ordered_pair_condition vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ left right, a = 𝒩.funcInterp .orderedPair (.cons left (.cons right .nil)) := by
   simp only [is_ordered_pair_condition, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
 theoremₛ relation_condition_semantics (𝒩 a) :
-    (is_relation_condition (.fvar .here)).satisfies
+    (is_relation_condition vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element a → 𝒩.relInterp .isOrderedPair (.cons element .nil) := by
   simp only [is_relation_condition, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
 theoremₛ left_spec_semantics (𝒩 a output) :
-    (left_projection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+    (left_projection_spec vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, (∀ member, Mem 𝒩 member a → Mem 𝒩 element member) ↔ element = output := by
   simp only [left_projection_spec, intersection_member_condition,
@@ -80,7 +80,7 @@ theoremₛ left_spec_semantics (𝒩 a output) :
   rfl
 
 theoremₛ right_spec_semantics (𝒩 a output) :
-    (right_projection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+    (right_projection_spec vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∃ left, a = 𝒩.funcInterp .orderedPair (.cons left (.cons output .nil)) := by
   simp only [right_projection_spec, Formula.satisfies_existsFreeTop, Formula.satisfies]
@@ -91,7 +91,7 @@ theoremₛ ordered_pair (hℳ) :
   apply close_of_curried
   intro output b a
   apply (ordered_value hℳ a b output).trans
-  apply Iff.trans ?_ (ordered_spec_semantics (E hℳ).model a b output).symm
+  apply Iff.trans ?_ (fillₛ ordered_spec_semantics .. a b output).symm
   constructor
   · rintro ⟨single, pair, hSingle, hPair, hOutput⟩
     have hSingleEq := PureKuratowski.single_unique hℳ hSingle (singleton_value hℳ a)
@@ -125,7 +125,7 @@ theoremₛ left_projection (hℳ) :
   have hCode := (ordered_predicate hℳ a).mp hPair
   have hGraph := ((PureCompletedStage.realizes hℳ).function .leftProjection (.cons a .nil) output).symm
   exact (eq_comm.trans hGraph).trans ((PureRelationFunctions.left_spec hCode output).trans
-    (left_spec_semantics (E hℳ).model a output).symm)
+    (fillₛ left_spec_semantics .. a output).symm)
 
 theoremₛ right_projection (hℳ) :
     right_projection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -137,7 +137,7 @@ theoremₛ right_projection (hℳ) :
   apply (eq_comm.trans hGraph).trans
   apply (PureRelationFunctions.right_spec hCode output).trans
   exact (exists_congr (fun left => (ordered_value hℳ left output a).symm)).trans
-    (right_spec_semantics (E hℳ).model a output).symm
+    (fillₛ right_spec_semantics .. a output).symm
 
 /-- 无 guard 反转定义：任意输入都交换实际总投影，再组成有序对。 -/
 theoremₛ reverse (hℳ) :

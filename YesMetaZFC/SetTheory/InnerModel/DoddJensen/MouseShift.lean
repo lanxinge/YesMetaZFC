@@ -25,7 +25,7 @@ theoremₛ Dj_origin_d.exists_l {ω b Y V γ ρ q} (hw : M.IsOmega ω)
   obtain_dep ⟨c, R, m⟩ := spred_exists_l I Z ⟨b, st.index⟩ sub
   have sy : Dj_stage_model_d I Y V c V R := ⟨⟨fun x hx => ⟨sub x hx, hx⟩, fun _ _ hx => hx⟩, m⟩
   obtain_dep ⟨a, X, U, j, σ, p, d, S, sg, mouse, gen, sx, f, ab, pq, fix⟩ :=
-    it.mouse_core_l Z hw st sy bg qy fin ord
+    (fillₛ it.mouse_core_l via [])
   obtain rfl := step.eq Z.1 sg
   obtain_dep ⟨s, code⟩ := pc_triple_exists_l k a X U
   exact ⟨s, ⟨a, X, U, code, mouse⟩, a, X, U, p, j, code, mouse.2.1.stage_l Z,
@@ -38,7 +38,7 @@ theoremₛ Spred_s1_emb_d.parameter_l {ω X A Y B j p q} (hw : M.IsOmega ω)
     Finite_d I ω p ∧ ∀ i, M.mem i p → M.IsOrdinal i := by
   obtain_dep ⟨_, _, _, _, sx, sy, h⟩ := emb
   obtain_dep ⟨_, _, _, iso, inv⟩ := (h.s0_l I).range_collapse_l Z sx sy
-  balance via [iso.ordinal_parameter_l Z hw hx ((inv p q).mpr pq) fin ord]
+  balance via [(fillₛ iso.ordinal_parameter_l via [(inv p q).mpr pq])]
 
 theoremₛ Dj_shift_d.elementary_l {γ a X U b Y V f}
     (x : Dj_stage_d a X U) (y : Dj_stage_d b Y V)
@@ -47,7 +47,7 @@ theoremₛ Dj_shift_d.elementary_l {γ a X U b Y V f}
   obtain_dep ⟨c, R, sx⟩ := spred_exists_l I Z ⟨a, x.index⟩ ux
   obtain_dep ⟨d, S, sy⟩ := spred_exists_l I Z ⟨b, y.index⟩ vy
   obtain_dep ⟨_,_,ly⟩ := y.level
-  exact ⟨c,R,d,S,sx,sy,((ra_fin_map_iff_l k).mp h.1).sigma1_l Z x.level (x.level.closed_l (ZF.models_kpi_l Z)) (ja_value_trans_l K₀ ly) h.2.1 sx sy⟩
+  exact ⟨c,R,d,S,sx,sy,((ra_fin_map_iff_l k).mp h.1).sigma1_l Z x.level (x.level.closed_l K₀) (ja_value_trans_l K₀ ly) h.2.1 sx sy⟩
 
 /-- 在高层的比较像中读到一个初段及其参数，也能在低层同时读到二者。
     真初段本身是目标的元素，因而可和参数合成一个有序对。 -/
@@ -63,15 +63,15 @@ theoremₛ Dj_shift_d.initial_l {γ a X U b Y V f B W q z w}
   have tx := ja_value_trans_l K₀ lx
   have ty := ja_value_trans_l K₀ ly
   have m := e.s0_l I
-  obtain_dep ⟨A, p, ab, pq, _⟩ := m.kpair_preimage_l k sx sy tx ty wz pair
+  obtain_dep ⟨A, p, ab, pq, _⟩ := fillₛ m.kpair_preimage_l via []
   obtain_dep ⟨ν, _, on', _, _, lb, _, cw⟩ := init
   obtain_dep ⟨μ, om, la⟩ := (e.level_iff_l Z sx sy oa lx ob ly ab).mpr ⟨ν, on', lb⟩
-  have ax := e.inject.1.input_mem_of_pairMember ab
-  have ma := ra_level_lt_l K₀ oa om lx la ax
+  chaseₛ as ax : M.mem A X
+  haveₛ ma := ra_level_lt_l via [K₀]
   have aa := (m.mem_l k sx sy h.2.2.1 ab).mpr bb
   have pa := (m.mem_l k sx sy pq ab).mpr qb
   obtain_dep ⟨P, cp⟩ := ra_cut_exists_l k U A
-  obtain_dep ⟨Q, _, pw⟩ := e.inject.1.2.2 P ((ja_value_closed_l K₀ oa lx).2 A ax P cp)
+  chaseₛ [e.inject, ((ja_value_closed_l K₀ oa lx).2 A ax P cp)] at P as ⟨Q, _, pw⟩
   obtain rfl := ra_cut_unique_l Z.1 cw ((m.cut_l I k sx sy tx ty ab pw).mp cp)
   obtain_dep ⟨l, G, sa⟩ := spred_exists_l I Z ⟨a, aa⟩ (fun t ht => (cp.1 t ht).1)
   obtain_dep ⟨r, T, sb⟩ := spred_exists_l I Z ⟨b, bb⟩ (fun t ht => (cw.1 t ht).1)
@@ -91,7 +91,7 @@ theoremₛ Dj_origin_d.pull_l {ω γ ρ a X U b Y V f p q s}
     M.mem γ a ∧ M.mem p X ∧ Finite_d I ω p ∧ (∀ i, M.mem i p → M.IsOrdinal i) ∧
       Dj_origin_d k ω a X U ρ p s := by
   obtain_dep ⟨_, _, lx⟩ := (it.stage_l Z).level
-  obtain ⟨fp, op⟩ := Spred_s1_emb_d.parameter_l Z hw (ja_value_trans_l K₀ lx) emb pq fin ord
+  obtain ⟨fp, op⟩ := fillₛ Spred_s1_emb_d.parameter_l via [ja_value_trans_l K₀ lx]
   have low : M.mem γ b := by
     obtain_dep ⟨d, _, _, _, _, _, src, _, m, ⟨_, _, _, _, u, v, j⟩, db, _, same⟩ := gen
     exact ((j.s0_l I).mem_l k u v (same γ step.predecessor_mem) db).mp
@@ -100,7 +100,7 @@ theoremₛ Dj_origin_d.pull_l {ω γ ρ a X U b Y V f p q s}
     obtain_dep ⟨_, _, _, _, u, v, j⟩ := emb
     exact ⟨((j.s0_l I).mem_l k u v (fix γ step.predecessor_mem) ab).mpr low,
       j.inject.1.input_mem_of_pairMember pq⟩
-  obtain_dep ⟨t, _, h⟩ := Dj_origin_d.exists_l Z hw it sub hx.1 step hx.2 fp op
-  exact ⟨hx.1, hx.2, fp, op, (h.comp_l Z emb ab pq fix).unique_l Z hw st gen ▸ h⟩
+  obtain_dep ⟨t, _, h⟩ := fillₛ Dj_origin_d.exists_l via [hx.1, hx.2]
+  exact ⟨hx.1, hx.2, fp, op, (fillₛ h.comp_l via []).unique_l Z hw st gen ▸ h⟩
 
 end YesMetaZFC.SetTheory.InnerModel

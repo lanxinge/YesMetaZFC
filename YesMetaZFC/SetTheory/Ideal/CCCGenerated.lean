@@ -95,8 +95,7 @@ theoremₛ ccc_fn_cover_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   obtain_dep ⟨p, hp, hneg⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
   let δ := envₛ[p, f, b, z, R, B]
   let φ : BinarySchema 6 := {
-    code := closedₛ ccc_fiber_pred_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-      (.bound 1) .newest }
+    code := closedₛ set! (y x p f b z R B) ⟪⌜ccc_fiber_pred_m⌝ₚ(B, R, z, b, f, p, x, y)⟫ }
   have hφ x y : φ.denote δ x y ↔ ∃ q, Below_d M B R z q p ∧ Value_d M B R z b f q y x :=
     readₛ ccc_fiber_pred_sat_l M hZF.1 ((δ.push x).push y) _ _ _ _ _ _ _ _
   obtain_dep ⟨P, hP, K, hK, hKfiber⟩ := ZF.fiber_function_l I hZF φ δ X Y
@@ -118,19 +117,19 @@ theoremₛ ccc_fn_cover_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   exact (he C (e y₀)).mpr ⟨y₀, hy₀C, rfl⟩
 
 /-- 扩张 E 中由原模型理想 J 在载体 D 上生成的理想。 -/
-noncomputable def Id_gen_d {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
+noncomputable defₛ Id_gen_d {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
     (D J : M.Domain) (J_G : N.Domain) : Prop :=
   ∀ X, N.mem X J_G ↔ N.MemberSubset X (e D) ∧ ∃ A, M.mem A J ∧ N.MemberSubset X (e A)
 
 /-- ZF 中对任意成员满单射存在由原理想生成的理想载体。 -/
-theoremₛ id_gen_exists_l {M : Structure.{u}} {N : Structure.{v}} (hZF : N.Models ZF)
-    (e : M.Domain → N.Domain) (he : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (D J : M.Domain) : ∃ J_G, Id_gen_d e D J J_G := by
+theoremₛ id_gen_exists_l .. (hZF : N.Models ZF)
+    (e) (he : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+    (D J) : ∃ J_G, Id_gen_d e D J J_G := by
   letₛ J_G := ⟪X ∈ 𝒫(⌜e D⌝ₛ) | ∃ Y ∈ ⌜e J⌝ₛ, X ⊆ Y⟫ with hJG
   refine ⟨J_G, fun X => (hJG X).trans (and_congr_right fun _ => ⟨?_, ?_⟩)⟩
   · rintro ⟨Y, hYJ, hXY⟩
     obtain ⟨A, hAJ, rfl⟩ := (he J Y).mp hYJ
-    exact ⟨A, hAJ, hXY⟩
+    balance via []
   · exact fun ⟨A, hAJ, hXA⟩ => ⟨e A, (he J (e A)).mpr ⟨A, hAJ, rfl⟩, hXA⟩
 
 /-- 生成理想在地面集合上的成员迹与 J 一致，并保持理想与非主性。 -/
@@ -145,8 +144,7 @@ theoremₛ id_gen_ideal_l {M : Structure.{u}} {N : Structure.{v}} (hZF e) (hi : 
   have hsub {A B} : M.MemberSubset A B ↔ N.MemberSubset (e A) (e B) := by
     constructor
     · intro h y hy
-      obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
-      balance [hmem.mp, h]
+      balance via [(he A y).mp hy]
     · intro h x hx
       balance [hmem.mpr, h, e, hmem.mp]
   have htrace : ∀ A, M.MemberSubset A D → (N.mem (e A) J_G ↔ M.mem A J) := fun A hAD => by
@@ -168,16 +166,16 @@ theoremₛ id_gen_ideal_l {M : Structure.{u}} {N : Structure.{v}} (hZF e) (hi : 
     refine ⟨W, (hGen W).mpr ⟨fun z hz => ((hW z).mp hz).elim (hXD z) (hYD z), C, hCJ, fun z hz => ?_⟩, hW⟩
     rcases (hW z).mp hz with hzX | hzY
     · obtain ⟨a, haA, rfl⟩ := (he A z).mp (hXA z hzX)
-      exact hmem.mp ((hCAB a).mpr (Or.inl haA))
+      balance [hmem.mp]
     · obtain ⟨b, hbB, rfl⟩ := (he B z).mp (hYB z hzY)
-      exact hmem.mp ((hCAB b).mpr (Or.inr hbB))
+      balance [hmem.mp]
   · exact hId.2 ((htrace D (fun _ h => h)).mp hDG)
   · obtain ⟨x, hxD, rfl⟩ := (he D y).mp hy
     obtain_dep ⟨s, hsJ, hsx⟩ := hnp x hxD
     refine ⟨e s, (htrace s (hId.1.1 s hsJ)).mpr hsJ, fun z => ⟨fun hz => ?_, fun heq => ?_⟩⟩
     · obtain ⟨w, hw, rfl⟩ := (he s z).mp hz
       exact ((hsx w).mp hw).symm ▸ rfl
-    · exact heq ▸ hmem.mp ((hsx x).mpr rfl)
+    · balance [heq]
 
 private theoremₛ countable_surj_of_le_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
     {ω C y₀ : M.Domain} (hy₀ : M.mem y₀ C)
@@ -186,7 +184,7 @@ private theoremₛ countable_surj_of_le_l {M : SetTheory.Structure.{u}} (hZF : M
   classical
   have hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtain_dep ⟨g, hg⟩ := hCc
+  obtainₛ g from hCc
   letₛ (point) s := ⟪n ∈ ω ↦ v ∈ C |
     (v ∈ C ∧ ⟨v, n⟩[_] ∈ g) ∨ ((¬ ∃ v' ∈ C, ⟨v', n⟩[_] ∈ g) ∧ v = y₀)⟫ using I with hs, hsread
   case value =>
@@ -218,7 +216,7 @@ private theoremₛ countable_ideal_union_l .. (hZF : M.Models ZF)
     obtain_dep ⟨B, hBJ, hB⟩ := hComp ω G hωκ (hG0.mono_target_l hCJ)
     refine ⟨B, hBJ, fun A hAC x hx => ?_⟩
     obtain_dep ⟨n, hnω, hGA⟩ := hGonto A hAC
-    exact (hB x).mpr ⟨hId.1.1 A (hCJ A hAC) x hx, n, A, hnω, hGA, hx⟩
+    balance [hId.1.1]
   · obtain_dep ⟨o, ho, hoJ⟩ := hId.1.2.1
     exact ⟨o, hoJ, fun A hAC => False.elim (hne ⟨A, hAC⟩)⟩
 
@@ -236,7 +234,7 @@ theoremₛ ccc_gen_complete_l {M} {B R z}
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
   let E := extension_l M hZF B R z U
-  have hEZFC := preserves_zfc_l O hZFC hU
+  haveₛ hEZFC := preserves_zfc_l via []
   have hEZF := ZFC.models_zf_l hEZFC
   have hEKP := ZF.modelsKP hEZF
   let I := kpI hZF
@@ -244,40 +242,40 @@ theoremₛ ccc_gen_complete_l {M} {B R z}
   intro δ_E F_E hδκ hFE
   obtain ⟨δ, hδ, rfl⟩ := (he κ δ_E).mp hδκ
   let ρΦ : Env E 1 := (⟨Fin.elim0, fun _ => F_E⟩ : Env E 0).push F_E
-  let φΦ : BinarySchema 1 := { code := closedₛ gen_sub_witness_m (.bound 2) (.bound 1) .newest }
+  let φΦ : BinarySchema 1 := { code := closedₛ set! (Y i F) ⟪⌜gen_sub_witness_m⌝ₚ(F, i, Y)⟫ }
   have hφΦ i Y : φΦ.denote ρΦ i Y ↔ ∃ X, Rd_entry_d i X F_E ∧ E.MemberSubset X Y :=
     readₛ gen_sub_witness_sat_l E hEZF.1 ((ρΦ.push i).push Y) _ _ _
   obtain_dep ⟨Φ_E, hΦ_E, hΦread⟩ := ZFC.uniformize_formula_l I_E hEZFC φΦ ρΦ
     (X := e δ) (Y := e J) (fun i hiδ => by
-      obtain_dep ⟨X, hXJG, hiX⟩ := hFE.2.1 i hiδ
+      chaseₛ [hFE] at i as ⟨X, hXJG, hiX⟩
       obtain_dep ⟨_, A, hAJ, hXA⟩ := (hGen X).mp hXJG
       exact ⟨e A, (he J (e A)).mpr ⟨A, hAJ, rfl⟩, (hφΦ i (e A)).mpr ⟨X, hiX, hXA⟩⟩)
   have hΦ0 := fn0_of_function_l hEKP hΦ_E
-  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hU hc hb e hi he hv hΦ0
+  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via []
   let ρB : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
-  let φB : BinarySchema 1 := { code := closedₛ cov_bound_m (.bound 2) (.bound 1) .newest }
+  let φB : BinarySchema 1 := { code := closedₛ set! (B i K) ⟪⌜cov_bound_m⌝ₚ(K, i, B)⟫ }
   have hφB i B : φB.denote ρB i B ↔
       ∃ C, Rd_entry_d i C K ∧ ∀ A, M.mem A C → M.MemberSubset A B :=
     readₛ cov_bound_sat_l M hZF.1 ((ρB.push i).push B) _ _ _
   obtain_dep ⟨H, hH, hHread⟩ := ZFC.uniformize_formula_l I hZFC φB ρB (X := δ) (Y := J) (fun i hiδ => by
-    obtain_dep ⟨C, _, hiC⟩ := hK.2.1 i hiδ
+    chaseₛ [hK] at i as ⟨C, _, hiC⟩
     have hCP := (hK.bound_l hiC).2
     have hCJ : M.MemberSubset C J := (hP C).mp hCP
     obtain_dep ⟨B_i, hB_iJ, hB_i⟩ := fillₛ countable_ideal_union_l via [(hKcov i C hiδ hiC).1]
-    exact ⟨B_i, hB_iJ, (hφB i B_i).mpr ⟨C, hiC, hB_i⟩⟩)
+    balance via [])
   obtain_dep ⟨B_tot, hB_totJ, hB_tot⟩ := hComp δ H hδ (fn0_of_function_l hKP hH)
   letₛ B_E := ⟪x ∈ (e D) | ∃ i A, i ∈ ⌜e δ⌝ₛ ∧ rd_entry0_sat_l(i, A, F_E) ∧ x ∈ A⟫ with specBE
   refine ⟨B_E, (hGen B_E).mpr ⟨fun x hx => ((specBE x).mp hx).1, B_tot, hB_totJ, fun x hx => ?_⟩, specBE⟩
   obtain_dep ⟨_, i, A, hiδ, hiA, hxA⟩ := (specBE x).mp hx
   obtain ⟨i₀, hi₀δ, rfl⟩ := (he δ i).mp hiδ
-  obtain_dep ⟨C, _, hi₀C⟩ := hK.2.1 i₀ hi₀δ
-  obtain_dep ⟨Y, _, hi₀Y⟩ := hΦ_E.2.2 (e i₀) hiδ
+  chaseₛ [hK] at i₀ as ⟨C, _, hi₀C⟩
+  chaseₛ [hΦ_E] at (e i₀) as ⟨Y, _, hi₀Y⟩
   obtain_dep ⟨X', hi₀X', hX'Y⟩ := (hφΦ (e i₀) Y).mp (hΦread (e i₀) Y hi₀Y)
   have hAX' : A = X' := by balance [hFE.2.2, e, And.right, hFE.bound_l]
   have hYeC : E.mem Y (e C) := (hKcov i₀ C hi₀δ hi₀C).2 Y hi₀Y
   obtain ⟨A₀, hA₀C, rfl⟩ := (he C Y).mp hYeC
-  obtain_dep ⟨B_i, _, hi₀Bi⟩ := hH.2.2 i₀ hi₀δ
-  have hA₀Bi : M.MemberSubset A₀ B_i := by chaseₛ
+  chaseₛ [hH] at i₀ as ⟨B_i, _, hi₀Bi⟩
+  chaseₛ as hA₀Bi : M.MemberSubset A₀ B_i
   obtain ⟨z₀, hz₀A₀, rfl⟩ := (he A₀ x).mp (hX'Y x (hAX' ▸ hxA))
   exact (he B_tot (e z₀)).mpr ⟨z₀, (hB_tot z₀).mpr ⟨by
     balance [hId.1.1, hH.output_mem_of_pairMember, hA₀Bi] , i₀, B_i, hi₀δ, hi₀Bi, hA₀Bi z₀ hz₀A₀⟩, rfl⟩
@@ -310,18 +308,18 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
   have hKP := ZF.modelsKP hZF
   let I := kpI hZF
   let E := extension_l M hZF B R z U_B
-  have hEZFC := preserves_zfc_l O hZFC hUB
+  haveₛ hEZFC := preserves_zfc_l via []
   have hEZF := ZFC.models_zf_l hEZFC
   have hEKP := ZF.modelsKP hEZF
   let I_E := kpI hEZF
-  have ⟨htrace, hIdG, _⟩ := id_gen_ideal_l hEZF e hi he hId hGen
+  have ⟨htrace, hIdG, _⟩ := fillₛ id_gen_ideal_l via []
   have hmem {a b} : M.mem a b ↔ E.mem (e a) (e b) := (image_member_l e hi he).symm
   have hDQM : M.mem D Q_M := (hQM D).mpr ⟨fun _ h => h, hId.2⟩
   have hDQE : E.mem (e D) Q_E := (hQE (e D)).mpr ⟨fun _ h => h, hIdG.2⟩
   have hUeD : U (e D) := by
     obtain_dep ⟨X, hXU⟩ := hU.inhabited
     have hXQE := (hU.proper X hXU).1
-    exact hU.upward X (e D) hXU hDQE ((hRE X (e D)).mpr ⟨hXQE, hDQE, ((hQE X).mp hXQE).1⟩)
+    exact fillₛ hU.upward via [(hRE X (e D)).mpr ⟨hXQE, hDQE, ((hQE X).mp hXQE).1⟩]
   refine ⟨fun A hA => ⟨hA.1, fun he => KP.mem_irrefl_d hKP Q_M (he ▸ hA.1)⟩,
     ⟨D, hDQM, hUeD⟩, fun p q hp hq hpq => ⟨hq, hU.upward (e p) (e q) hp.2 ((hQE (e q)).mpr ?_) ?_⟩,
     fun A B hA hB => ?_, fun A₀ hA₀ 𝒟 hdense => ?_⟩
@@ -336,7 +334,7 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
     exact (hRE (e p) (e q)).mpr ⟨hpQE, hqQE, fun y hy => by
       obtain ⟨x, hx, rfl⟩ := (he p y).mp hy
       exact hmem.mp (((hRM p q).mp hpq).2.2 x hx)⟩
-  · obtain_dep ⟨C, hCU, hCA, hCB⟩ := hU.directed (e A) (e B) hA.2 hB.2
+  · obtain_dep ⟨C, hCU, hCA, hCB⟩ := fillₛ hU.directed .. hA.2 hB.2
     letₛ W := ⟪z ∈ A | z ∈ B⟫
     have hWQ : M.mem W Q_M := by
       refine (hQM W).mpr ⟨fun x hx => ((hQM A).mp hA.1).1 x ((hW x).mp hx).1, fun hWJ => ?_⟩
@@ -367,7 +365,7 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
       apply Classical.byContradiction
       intro hnone
       let ρΦ : Env E 1 := (⟨Fin.elim0, fun _ => X⟩ : Env E 0).push X
-      let φΦ : BinarySchema 1 := { code := closedₛ gen_inter_bound_m (.bound 2) (.bound 1) .newest }
+      let φΦ : BinarySchema 1 := { code := closedₛ set! (Y a X) ⟪⌜gen_inter_bound_m⌝ₚ(X, a, Y)⟫ }
       have hφΦ a Y : φΦ.denote ρΦ a Y ↔ ∀ x, E.mem x X → E.mem x a → E.mem x Y :=
         readₛ gen_inter_bound_sat_l E ((ρΦ.push a).push Y) _ _ _
       obtain_dep ⟨Φ_E, hΦ_E, hΦread⟩ := ZFC.uniformize_formula_l I_E hEZFC φΦ ρΦ
@@ -384,15 +382,15 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
             (hφΦ a (e B₀)).mpr fun x hxX hxa => hWB₀ x ((hW x).mpr ⟨hxX, hxa⟩)⟩)
       obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via [fn0_of_function_l hEKP hΦ_E]
       let ρB : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
-      let φB : BinarySchema 1 := { code := closedₛ cov_bound_m (.bound 2) (.bound 1) .newest }
+      let φB : BinarySchema 1 := { code := closedₛ set! (B i K) ⟪⌜cov_bound_m⌝ₚ(K, i, B)⟫ }
       have hφB a B : φB.denote ρB a B ↔
           ∃ C, Rd_entry_d a C K ∧ ∀ c, M.mem c C → M.MemberSubset c B :=
         readₛ cov_bound_sat_l M hZF.1 ((ρB.push a).push B) _ _ _
       obtain_dep ⟨H, hH, hHread⟩ := ZFC.uniformize_formula_l I hZFC φB ρB (X := 𝒟') (Y := J) (fun a ha => by
-        obtain_dep ⟨C, _, haC⟩ := hK.2.1 a ha
+        chaseₛ [hK] at a as ⟨C, _, haC⟩
         obtain_dep ⟨B_a, hB_aJ, hB_a⟩ := countable_ideal_union_l hZF hω hωκ hId hComp
           ((hP C).mp (hK.bound_l haC).2) (hKcov a C ha haC).1
-        exact ⟨B_a, hB_aJ, (hφB a B_a).mpr ⟨C, haC, hB_a⟩⟩)
+        balance via [])
       letₛ Z := ⟪x ∈ A₀ | ∀ a B, rd_entry0_sat_l(a, B, H) → x ∈ a → x ∈ B⟫ with specZ
       have hZA₀ : M.MemberSubset Z A₀ := fun x hx => ((specZ x).mp hx).1
       have hZD : M.MemberSubset Z D := fun x hx => ((hQM A₀).mp hA₀.1).1 x (hZA₀ x hx)
@@ -404,8 +402,8 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
         have haQM : M.mem a Q_M := haZ.1
         have haA₀ : M.MemberSubset a A₀ := fun x hx => hZA₀ x (((hRM a Z).mp haZ.2.2).2.2 x hx)
         have ha𝒟' : M.mem a 𝒟' := (spec𝒟 a).mpr ⟨ha𝒟, haQM, haA₀⟩
-        obtain_dep ⟨B_a, hB_aJ, haBa⟩ := hH.2.2 a ha𝒟'
-        have haSub : M.MemberSubset a B_a := by chaseₛ [haZ.2]
+        chaseₛ [hH] at a as ⟨B_a, hB_aJ, haBa⟩
+        have haSub : M.MemberSubset a B_a := by balance via [haZ.2]
         exact ((hQM a).mp haQM).2 (hId.1.2.2.1 B_a a hB_aJ haSub)
       have hXsubZ : E.MemberSubset X (e Z) := by
         intro y hyX
@@ -413,9 +411,9 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
         refine hmem.mp ((specZ x).mpr ⟨hxA₀, fun a B haB hxa => ?_⟩)
         have ha𝒟' : M.mem a 𝒟' := ((fn0_of_function_l hKP hH).bound_l haB).1
         obtain_dep ⟨C', haC', hC'B⟩ := (hφB a B).mp (hHread a B haB)
-        obtain_dep ⟨C, _, haC⟩ := hK.2.1 a ha𝒟'
+        chaseₛ [hK] at a as ⟨C, _, haC⟩
         have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l haC).2, (hK.bound_l haC').2]
-        obtain_dep ⟨Y, _, haY⟩ := hΦ_E.2.2 (e a) ((he 𝒟' (e a)).mpr ⟨a, ha𝒟', rfl⟩)
+        chaseₛ [hΦ_E, ((he 𝒟' (e a)).mpr ⟨a, ha𝒟', rfl⟩)] at (e a) as ⟨Y, _, haY⟩
         have hxY : E.mem (e x) Y := (hφΦ (e a) Y).mp (hΦread (e a) Y haY) (e x) hyX (hmem.mp hxa)
         obtain_dep ⟨c, hcC, heq⟩ := (he C Y).mp ((hKcov a C ha𝒟' haC).2 Y haY)
         have hxB : E.mem (e x) (e B) := by
@@ -432,7 +430,7 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
         obtain ⟨x, hx, rfl⟩ := (he a₀ y).mp hy
         exact hmem.mp (((hQM a₀).mp ha₀QM).1 x hx),
       fun hj => ((hQM a₀).mp ha₀QM).2 ((htrace a₀ ((hQM a₀).mp ha₀QM).1).mp hj)⟩
-    exact ⟨a₀, ⟨ha₀QM, hU.upward Y (e a₀) hYU ha₀QE ((hRE Y (e a₀)).mpr ⟨hYQE, ha₀QE, hYa⟩)⟩, h𝒟a₀⟩
+    exact ⟨a₀, ⟨ha₀QM, (fillₛ hU.upward via [(hRE Y (e a₀)).mpr ⟨hYQE, ha₀QE, hYa⟩])⟩, h𝒟a₀⟩
 
 /-- ω-c.c. 下，扩张中从 e(D) 到旧序数 θ 的任意函数都在某商泛型条件 Y 上等于旧函数。 -/
 theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
@@ -453,36 +451,36 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   have hKP := ZF.modelsKP hZF
   let I := kpI hZF
   let E := extension_l M hZF B R z U_B
-  have hEZF := preserves_zf_l O hZF hUB
+  haveₛ hEZF := preserves_zf_l via []
   have hEKP := ZF.modelsKP hEZF
   let _ := hθ
   have ⟨_, hIdG, _⟩ := id_gen_ideal_l hEZF e hi he hId hGen
-  have hCompG := ccc_gen_complete_l O hZFC hUB hω hωκ hc hb e hi he hv hId hComp hGen
-  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hUB hc hb e hi he hv hf
+  haveₛ hCompG := ccc_gen_complete_l via []
+  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via []
   letₛ F_ωθ := ⟪s ∈ 𝒫((ω × θ as P_ωθ)) | Fn0_d(ω, θ, s)⟫ using I with specF
   let ρS : Env M 2 := ((⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K).push ω
   let φS : BinarySchema 2 := {
-    code := closedₛ cov_surj_witness_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (s x ω K) ⟪⌜cov_surj_witness_m⌝ₚ(K, ω, x, s)⟫ }
   have hφS x s : φS.denote ρS x s ↔
       ∃ C, Rd_entry_d x C K ∧ Fn0_d ω C s ∧ ∀ v, M.mem v C → ∃ n, M.mem n ω ∧ Rd_entry_d n v s :=
     readₛ cov_surj_witness_sat_l M hZF.1 ((ρS.push x).push s) _ _ _ _
   obtain_dep ⟨S_fn, hS_fn, hSread⟩ := ZFC.uniformize_formula_l I hZFC φS ρS
     (X := D) (Y := F_ωθ) (fun x hxD => by
-      obtain_dep ⟨C, _, hxC⟩ := hK.2.1 x hxD
+      chaseₛ [hK] at x as ⟨C, _, hxC⟩
       have hCθ : M.MemberSubset C θ := (hP C).mp (hK.bound_l hxC).2
-      obtain_dep ⟨v₀, _, hxv₀⟩ := hf.2.1 (e x) ((he D (e x)).mpr ⟨x, hxD, rfl⟩)
+      chaseₛ [hf, ((he D (e x)).mpr ⟨x, hxD, rfl⟩)] at (e x) as ⟨v₀, _, hxv₀⟩
       obtain_dep ⟨y₀, hy₀C, _⟩ := (he C v₀).mp ((hKcov x C hxD hxC).2 v₀ hxv₀)
       obtain_dep ⟨s, hs0, hsonto⟩ := countable_surj_of_le_l hZF hy₀C (hKcov x C hxD hxC).1
       have hsθ : Fn0_d ω θ s := hs0.mono_target_l hCθ
       have hsF : M.mem s F_ωθ := (specF s).mpr ⟨fun q hq => by
         obtain_dep ⟨n, hn, v, hv, hcode⟩ := hsθ.1 q hq
         exact (hP_ωθ q).mpr ⟨n, hn, v, hv, hcode⟩, hsθ⟩
-      exact ⟨s, hsF, (hφS x s).mpr ⟨C, hxC, hs0, hsonto⟩⟩)
+      balance via [])
   have hS0 := fn0_of_function_l hKP hS_fn
   letₛ F_Dθ := ⟪g ∈ 𝒫((D × θ as P_Dθ)) | Fn0_d(D, θ, g)⟫ using I with specG
   let ρGS : Env M 3 := (((⟨Fin.elim0, fun _ => S_fn⟩ : Env M 0).push S_fn).push D).push θ
   let φGS : BinarySchema 3 := {
-    code := closedₛ seq_fiber_fn_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (g n θ D v) ⟪⌜seq_fiber_fn_m⌝ₚ(v, D, θ, n, g)⟫ }
   have hφGS n g : φGS.denote ρGS n g ↔ Fn0_d D θ g ∧
       ∀ x, M.mem x D → ∃ s y, Rd_entry_d x s S_fn ∧ Rd_entry_d x y g ∧ Rd_entry_d n y s :=
     readₛ seq_fiber_fn_sat_l M hZF.1 ((ρGS.push n).push g) _ _ _ _ _
@@ -492,9 +490,9 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         using I with hg, hgread
       case value =>
         intro x hxD
-        obtain_dep ⟨s, hsF, hxs⟩ := hS0.2.1 x hxD
+        chaseₛ [hS0] at x as ⟨s, hsF, hxs⟩
         have hsfn := ((specF s).mp hsF).2
-        obtain_dep ⟨y, hy, hny⟩ := hsfn.2.1 n hnω
+        chaseₛ [hsfn] at n as ⟨y, hy, hny⟩
         refine ⟨y, hy, ⟨s, hxs, hny⟩, ?_⟩
         chaseₛ
       have hg0 : Fn0_d D θ g := fn0_of_function_l hKP hg
@@ -523,7 +521,7 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       using I_E with hFA, hFAread
     case value =>
       intro n hn
-      obtain_dep ⟨g, _, ng⟩ := shifted.2.1 n hn
+      chaseₛ [shifted] at n as ⟨g, _, ng⟩
       letₛ A := ⟪y ∈ X |
         ∃ g, rd_entry0_sat_l(n, g, ⌜e G_seq⌝ₛ) ∧ ∀ v, rd_entry0_sat_l(y, v, f) → rd_entry0_sat_l(y, v, g)⟫
         with specA
@@ -543,16 +541,16 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     apply ((hQE X).mp hXQE).2
     refine hIdG.1.2.2.1 B_E X hBEJG fun y hyX => (hBE y).mpr ⟨((hQE X).mp hXQE).1 y hyX, ?_⟩
     obtain ⟨x, hxD, rfl⟩ := (he D y).mp (((hQE X).mp hXQE).1 y hyX)
-    obtain_dep ⟨v, hvθ, hfv⟩ := hf.2.1 (e x) ((he D (e x)).mpr ⟨x, hxD, rfl⟩)
-    obtain_dep ⟨C, _, hxC⟩ := hK.2.1 x hxD
+    chaseₛ [hf, ((he D (e x)).mpr ⟨x, hxD, rfl⟩)] at (e x) as ⟨v, hvθ, hfv⟩
+    chaseₛ [hK] at x as ⟨C, _, hxC⟩
     obtain_dep ⟨v₀, hv₀C, hve⟩ := (he C v).mp ((hKcov x C hxD hxC).2 v hfv)
     subst v
-    obtain_dep ⟨s, _, hxs⟩ := hS0.2.1 x hxD
+    chaseₛ [hS0] at x as ⟨s, _, hxs⟩
     obtain_dep ⟨C', hxC', hsfn0, hsonto⟩ := (hφS x s).mp (hSread x s hxs)
     have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hxC).2, (hK.bound_l hxC').2]
     obtain_dep ⟨n₀, hn₀ω, hn₀v₀⟩ := hsonto v₀ (hCC' ▸ hv₀C)
-    obtain_dep ⟨g₀, _, hn₀g₀⟩ := hG_seq.2.2 n₀ hn₀ω
-    obtain_dep ⟨A, _, hAn₀⟩ := hFA.2.2 (e n₀) ((he ω (e n₀)).mpr ⟨n₀, hn₀ω, rfl⟩)
+    chaseₛ [hG_seq] at n₀ as ⟨g₀, _, hn₀g₀⟩
+    chaseₛ [hFA] at (e n₀) as ⟨A, _, hAn₀⟩
     have hgspec := (hφGS n₀ g₀).mp (hG_read n₀ g₀ hn₀g₀)
     obtain_dep ⟨s', y', hxs', hxy', hn₀y'⟩ := hgspec.2 x hxD
     have hss' : s = s' := by balance [hS0.2.2, (hS0.bound_l hxs).2, (hS0.bound_l hxs').2]
@@ -564,14 +562,14 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       (((hFAread (e n₀) A).mp hAn₀).2 (e x)).mpr ⟨hyX, e g₀, heGmem, fun w hw => ?_⟩⟩
     chaseₛ
   obtain ⟨X₀, hX₀U⟩ := hU.inhabited
-  have hUeD : U (e D) := hU.upward X₀ (e D) hX₀U hDQE
-    ((hRE X₀ (e D)).mpr ⟨(hU.proper X₀ hX₀U).1, hDQE, ((hQE X₀).mp (hU.proper X₀ hX₀U).1).1⟩)
-  obtain_dep ⟨Z, hZU, hZcov⟩ := hU.meets (e D) hUeD E_cov hDenseCov
+  have hUeD : U (e D) := fillₛ hU.upward via
+    [hDQE, (hRE X₀ (e D)).mpr ⟨(hU.proper X₀ hX₀U).1, hDQE, ((hQE X₀).mp (hU.proper X₀ hX₀U).1).1⟩]
+  obtain_dep ⟨Z, hZU, hZcov⟩ := fillₛ hU.meets via [hDenseCov]
   obtain_dep ⟨_, n, g, hnω, hng, hmatch⟩ := (specCov Z).mp hZcov
   obtain ⟨n₀, hn₀ω, rfl⟩ := (he ω n).mp hnω
-  obtain_dep ⟨g₀, _, ng₀⟩ := hG_seq.2.2 n₀ hn₀ω
+  chaseₛ [hG_seq] at n₀ as ⟨g₀, _, ng₀⟩
   have eq := table.1.2 (e n₀) g (e g₀) hng (image ng₀)
   subst g
-  exact ⟨g₀, ((hφGS n₀ g₀).mp (hG_read n₀ g₀ ng₀)).1, Z, hZU, hmatch⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Ideal

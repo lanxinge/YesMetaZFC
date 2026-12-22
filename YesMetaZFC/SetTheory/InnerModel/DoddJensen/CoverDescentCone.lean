@@ -37,19 +37,18 @@ theoremₛ dj_clip_l {d} (ck : Dj_core_d k ω κ) (cb : Dj_core_d k ω β)
       ∀ i y, M.mem y β → Rd_entry_d i y f → Rd_entry_d i y g := by
   let ρ : Env M 3 := ⟨Fin.cases β (Fin.cases f (fun _ => d)), fun _ => d⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ dj_clip_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (y x z u v) ⟪⌜dj_clip_m⌝ₚ(z, u, v, x, y)⟫
     delta0 := deltaₛ .disj (rd_entry0_delta_l ..)
       (.conj (.atom ..) (.forallMem _ (.neg (rd_entry0_delta_l ..)))) }
   have read i y : φ.denote ρ i y ↔ Dj_clip_d β f d i y := readₛ dj_clip_sat_l Z.1 ..
   have single {i x y} (xb : M.mem x β) (yb : M.mem y β)
       (p : Dj_clip_d β f d i x) (q : Dj_clip_d β f d i y) : x = y := by
     rcases p with e | ⟨rfl, out⟩ <;> rcases q with h | ⟨rfl, none⟩
-    · exact (fn0_function_l k fn).1.2 i x y e h
+    · chaseₛ
     · exact (none x xb e).elim
     · exact (out y yb h).elim
     · rfl
-  obtain_dep ⟨g, cg, gg, spec⟩ := ck.graph_l Z hw cb φ ρ
-    (Fin.cases cb (Fin.cases cf (fun _ => cb.transitive_l Z db))) (by
+  obtain_dep ⟨g, cg, gg, spec⟩ := ck.graph_l Z hw cb φ ρ (by rowₛ [cb, cf, cb.transitive_l Z db]) (by
       intro i _
       by_cases yes : ∃ y, M.mem y β ∧ Rd_entry_d i y f
       · obtain_dep ⟨y, yb, iy⟩ := yes

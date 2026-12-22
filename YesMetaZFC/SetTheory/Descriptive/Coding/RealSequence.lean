@@ -37,9 +37,9 @@ theoremₛ rs_pack_exists_l (z : M.Models ZF) {ω B n s}
   have cell i k : Rd_entry_d i k R ↔ Rs_cell_d I s i k := by
     refine (read i k).trans ⟨fun h => h.2.2, ?_⟩
     rintro ⟨r,j,y,ir,jy,pair⟩
-    have f := (space.2 r).mp (seq.output_mem_of_pairMember ir)
-    exact ⟨(space.1.isOrdinal kp).transitive n hn i (seq.input_mem_of_pairMember ir),
-      oc_pair_natural_l I z space.1 (f.input_mem_of_pairMember jy) (f.output_mem_of_pairMember jy) pair,
+    have f := (space.2 r).mp (by chaseₛ)
+    exact ⟨(space.1.isOrdinal kp).transitive n hn i (by chaseₛ),
+      oc_pair_natural_l I z space.1 (by chaseₛ) (by chaseₛ) pair,
       ⟨r,j,y,ir,jy,pair⟩⟩
   obtain_dep ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
   refine ⟨b,(space.2 b).mpr (fn0_function_l kp bb.1),⟨bb,fun k => (rows k).trans ?_⟩,
@@ -80,13 +80,13 @@ theoremₛ rs_pack_prefix_l (z) {ω B n d q q' b b'}
       (k : M.Domain) (kd : M.mem k d) (h : ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b) :
       ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b' := by
     obtain_dep ⟨kw,i,iw,l,lw,outer,r,j,v,ir,jv,inner⟩ := (p.2 k).mp h
-    have fr := (space.2 r).mp (f.output_mem_of_pairMember ir)
-    have jw := fr.input_mem_of_pairMember jv
-    have vw := fr.output_mem_of_pairMember jv
+    have fr := (space.2 r).mp (by chaseₛ)
+    chaseₛ as jw : M.mem j ω
+    chaseₛ as vw : M.mem v ω
     have jk : M.MemberSubset j k := fun a ha => oc_pair_right_bound_l I z space.1 iw lw outer a
       (oc_pair_left_bound_l I z space.1 jw vw inner a ha)
-    have jd := ordinal_down_l kp (ow.mem jw) (ow.mem dw) jk kd
-    obtain_dep ⟨s,_,is⟩ := f'.2.2 i (f.input_mem_of_pairMember ir)
+    haveₛ jd := ordinal_down_l via [ow.mem jw, ow.mem dw]
+    chaseₛ [f', (f.input_mem_of_pairMember ir)] at i as ⟨s,_,is⟩
     exact (p'.2 k).mpr ⟨kw,i,iw,l,lw,outer,s,j,v,is,near i r s ir is j jd v jv,inner⟩
   intro k kd
   exact p.1.row_iff_l kp p'.1
@@ -103,13 +103,13 @@ theoremₛ rs_code_unique_l (z) {ω B n m s t b}
   have row {s t n m : M.Domain} (fs : M.IsSetFunctionFromTo I s n B) (ft : M.IsSetFunctionFromTo I t m B)
       (read : ∀ i k, Rs_cell_d I s i k ↔ Rs_cell_d I t i k) {i r : M.Domain} (ir : Rd_entry_d i r s) :
       Rd_entry_d i r t := by
-    have fr := (space.2 r).mp (fs.output_mem_of_pairMember ir)
+    have fr := (space.2 r).mp (by chaseₛ)
     obtain_dep ⟨j,_,hj⟩ := space.1.1.1
-    obtain_dep ⟨y,hy,jy⟩ := fr.2.2 j hj
+    chaseₛ [fr] at j as ⟨y,hy,jy⟩
     have o := space.1.isOrdinal (ZF.modelsKP z)
     obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem hj) (o.mem hy)
     obtain_dep ⟨u,_,_,iu,_,_⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
-    have fu := (space.2 u).mp (ft.output_mem_of_pairMember iu)
+    have fu := (space.2 u).mp (by chaseₛ)
     have same j y (jy : Rd_entry_d j y r) : Rd_entry_d j y u := by
       obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem (fr.input_mem_of_pairMember jy)) (o.mem (fr.output_mem_of_pairMember jy))
       obtain_dep ⟨u',j',y',iu',j'y',p⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩

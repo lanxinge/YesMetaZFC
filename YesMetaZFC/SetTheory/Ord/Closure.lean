@@ -12,31 +12,31 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- “当前输入处的全部函数值都是序数”的一元归纳模式。 -/
-noncomputable def ordinalValueClosure {parameterCount : Nat} (function : BinarySchema parameterCount) :
+noncomputable defₛ ordinalValueClosure {parameterCount} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isOrdinal Term.newest)
 /-- “当前序数以下的函数值都严格小于当前函数值”的一元归纳模式。 -/
-noncomputable def ordinalIncreasingAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
+noncomputable defₛ ordinalIncreasingAt .. (function) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .imp (.mem Term.newest (.bound 1)) <|
     .forallE <| .forallE <| .imp (.conj (Formula.related function (TermVector.boundParameters parameterCount 4) (.bound 2) (.bound 1)) (Formula.related function
           (TermVector.boundParameters parameterCount 4) (.bound 3) Term.newest)) (.mem (.bound 1) Term.newest)
 /-- “当前输入处的全部函数值都为空”的一元归纳模式。 -/
-noncomputable def emptyValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
+noncomputable defₛ emptyValueAt .. (function) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isEmpty Term.newest)
 /-- “当前输入处的全部函数值都非空”的一元归纳模式。 -/
-noncomputable def nonemptyValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
+noncomputable defₛ nonemptyValueAt .. (function) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest)
     (.existsE <| .mem Term.newest (.bound 1))
 /-- “当前输入不大于当前函数值”的一元归纳模式。 -/
-noncomputable def inputLeValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
+noncomputable defₛ inputLeValueAt .. (function) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) <|
     .disj (Formula.extensionalEq (.bound 1) Term.newest) (.mem (.bound 1) Term.newest)
 /-- “两个类关系在当前输入处的任意函数值相等”的一元归纳模式。 -/
-noncomputable def agreeAt {parameterCount : Nat} (first second : BinarySchema parameterCount) :
+noncomputable defₛ agreeAt {parameterCount} (first second : BinarySchema parameterCount) :
     UnarySchema parameterCount where
   code := closedₛ .forallE <| .forallE <| .imp (.conj (Formula.related first (TermVector.boundParameters parameterCount 3) (.bound 2) (.bound 1))
       (Formula.related second (TermVector.boundParameters parameterCount 3) (.bound 2) Term.newest)) (Formula.extensionalEq (.bound 1) Term.newest)
@@ -144,8 +144,7 @@ private theoremₛ induction_of_unarySchema {ℳ : Structure.{u}} (hZF : ℳ.Mod
 则它是序数值类函数。
 -/
 theoremₛ ordinalClassFunction_of_progressive
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount)
+    .. (hZF) (env) (function : Definitional.Project.BinarySchema parameterCount)
     (hClass : ℳ.IsClassFunctionOnOrdinals (function.denote env))
     (hProgressive : ∀ α, ℳ.IsOrdinal α → (∀ predecessor, ℳ.mem predecessor α →
         ∀ value, function.denote env predecessor value → ℳ.IsOrdinal value) →
@@ -239,8 +238,8 @@ theoremₛ normalValuesDominateInputs
         (Classical.byContradiction fun hNo => hVE fun m hm => hNo ⟨m, hm⟩) hEmpty))
   · have hp : ℳ.mem p current := hSucc.predecessor_mem
     obtain_dep ⟨pv, hpv, _⟩ := hNormal.1.1 p hpO
-    have hpCV := le_lt hCVO (hPrevious p hp pv hpv)
-      (hNormal.2.1 p current hpO hCurrent hp pv currentValue hpv hCurrentValue)
+    haveₛ hpCV := le_lt via
+      [hPrevious p hp pv hpv, hNormal.2.1 p current hpO hCurrent hp pv currentValue hpv hCurrentValue]
     exact of_subset fun m hm => ((hSucc m).mp hm).elim
       (fun hmp => hCVO.transitive p hpCV m hmp)
       fun hs => hZF.1.eq_of_same_members m p hs ▸ hpCV

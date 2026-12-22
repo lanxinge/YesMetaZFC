@@ -35,8 +35,8 @@ private theoremₛ node_min_l (hM : M.Models KPi) {T X p} {k}
         · intro a ha
           obtain_dep ⟨c, hc, ha⟩ := (hY a).mp ha
           balance [hp, ((sat c a).mp ha), hv]
-        · obtain_dep ⟨c, hc⟩ := hn
-          obtain_dep ⟨a, ha⟩ := total i c (hv c hc)
+        · obtainₛ c from hn
+          obtainₛ a from total i c (hv c hc)
           exact ⟨a, (hY a).mpr ⟨c, hc, (sat c a).mpr ha⟩⟩)
     exact ⟨a, U, fun c => (hU c).trans (and_congr_right fun _ => sat c a), hn,
       fun c hc b hb => hm c hc b ((sat c b).mpr hb)⟩
@@ -92,7 +92,7 @@ theoremₛ po_height_min_l (hM) {h X} (hh : KP.N0_d h)
     · balance [po_leaf_min_l]
     · -- 内部自然数非零即为后继；所有子码的高度可统一降到这个前驱。
       rcases hh.2.1 with he | ⟨p, hph, hp⟩
-      · obtain_dep ⟨c, hc⟩ := hun
+      · obtainₛ c from hun
         obtain_dep ⟨a, b, d, hs⟩ := hk c hc
         rcases ps_height_unfold_l hh (hx c (ux c hc)) with ⟨V, x, hv, _⟩ | ⟨V, l, x, y, z, _, ⟨m, hmh, _⟩, _⟩
         · exact (pc_leaf_node_false_l hKP hv hs).elim
@@ -100,7 +100,7 @@ theoremₛ po_height_min_l (hM) {h X} (hh : KP.N0_d h)
       · apply node_min_l hM ht (fun c hc => xt c (ux c hc)) hk ?_ ((hφ p).mp (ih p hph) (hh.mem_l hph)) hun
         intro c hc i a ha
         obtain_dep ⟨x, y, z, hn⟩ := hk c hc
-        have hc' := ps_height_children_l hKP hh hp (hx c (ux c hc)) hn
+        haveₛ hc' := ps_height_children_l via [hx c (ux c hc)]
         have fields := (po_node_fields_l ht (xt c (ux c hc)) hn).2
         have he := po_arg_unique_l i ha (fields i)
         rw [he]
@@ -133,7 +133,7 @@ theoremₛ ps_cert_hull_l (hM : M.Models KPi) {F T a C n c} (hf : Ps_cert_d F T)
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtain_dep ⟨closed, inc, _⟩ := rd_closure_spec_l hM hC
   let ρ := ((jh_env_l F).push F).push C
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪∀ y, ⌜rd_entry0_m⌝ₚ(x, y, R) → y ∈ z⟫ }
   have hφ h : φ.denote ρ h ↔ ∀ c, Rd_entry_d h c F → M.mem c C := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_mem_iff]; rfl
@@ -152,9 +152,9 @@ theoremₛ ps_cert_hull_l (hM : M.Models KPi) {F T a C n c} (hf : Ps_cert_d F T)
 theoremₛ po_code_bound_l (hM) {c} (hc : Ps_valid_d c) :
     ∃ a C, M.IsOrdinal a ∧ Rd_closure_d a C ∧ M.mem c C := by
   obtain_dep ⟨n, T, F, hf, hc⟩ := hc
-  obtainₛ B, hB := ⟪{T, T}⟫ via (KPi.models_iff_l.mp hM).1
+  letₛ B := ⟪{T, T}⟫ via (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, ha, hb⟩ := KPi.ordinal_bound_l hM B
-  obtain_dep ⟨C, hC⟩ := rd_closure_exists_l hM a
+  obtainₛ C from rd_closure_exists_l hM a
   exact ⟨a, C, ha, hC, ps_cert_hull_l hM hf (hb T ((hB T).mpr (Or.inl rfl))) hC hc⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -172,9 +172,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pn_name_d (v a h c : M.Domain) : Prop := Rd_triple_d v a h c ∧ M.IsOrdinal a ∧ KP.N0_d h ∧
+noncomputable defₛ Pn_name_d (v a h c : M.Domain) : Prop := Rd_triple_d v a h c ∧ M.IsOrdinal a ∧ KP.N0_d h ∧
   Ps_height_d h c ∧ ∃ C, Rd_closure_d a C ∧ M.mem c C
-noncomputable def Pn_valid_d (v : M.Domain) : Prop := ∃ a h c, Pn_name_d v a h c
+noncomputable defₛ Pn_valid_d (v) : Prop := ∃ a h c, Pn_name_d v a h c
 
 noncomputable def Pn_key_d (a h c b m d : M.Domain) : Prop :=
   M.mem a b ∨ (a = b ∧ (M.mem h m ∨ (h = m ∧ Po_lt_d c d)))
@@ -188,20 +188,20 @@ theoremₛ pn_lt_iff_l {v w a h c b m d : M.Domain} (hv : Rd_triple_d v a h c) (
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hv' hv
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hw' hw
     exact he
-  · exact fun he => ⟨a, h, c, b, m, d, hv, hw, he⟩
+  · balance via []
 
 theoremₛ pn_name_exists_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ v a h, Pn_name_d v a h c := by
   obtain_dep ⟨a, C, ha, hC, hcC⟩ := po_code_bound_l hM hc
   obtain_dep ⟨n, T, F, hf, hcn⟩ := hc
-  obtain_dep ⟨v, hv⟩ := pc_triple_exists_l (KPi.models_iff_l.mp hM).1 a n c
+  obtainₛ v from pc_triple_exists_l (KPi.models_iff_l.mp hM).1 a n c
   exact_pack ⟨v, a, n, hv, ha, (hf.at_l hcn).2.2.1, ⟨n, Or.inr rfl, T, F, hf, hcn⟩, C, hC, hcC⟩
 
-noncomputable def Pn_eval_d (v x : M.Domain) : Prop := ∃ a h c, Pn_name_d v a h c ∧ Pc_eval_d c x
+noncomputable defₛ Pn_eval_d (v x : M.Domain) : Prop := ∃ a h c, Pn_name_d v a h c ∧ Pc_eval_d c x
 
 theoremₛ pn_eval_total_l (hM) {v : M.Domain} (hv : Pn_valid_d v) : ∃ x, Pn_eval_d v x := by
   obtain_dep ⟨a, h, c, hv⟩ := hv
-  obtain_dep ⟨x, hx⟩ := ps_eval_total_l hM hv.2.2.2.1.valid_l
-  exact_pack ⟨x, a, h, c, hv, hx⟩
+  obtainₛ x from ps_eval_total_l hM hv.2.2.2.1.valid_l
+  balance via []
 
 theoremₛ pn_eval_unique_l (hM) {v x y : M.Domain} (hx : Pn_eval_d v x) (hy : Pn_eval_d v y) : x = y := by
   obtain_dep ⟨a, h, c, hv, hx⟩ := hx
@@ -209,12 +209,12 @@ theoremₛ pn_eval_unique_l (hM) {v x y : M.Domain} (hx : Pn_eval_d v x) (hy : P
   obtain ⟨_, _, rfl⟩ := pc_triple_inj_l hv.1 hw.1
   balance [pc_eval_unique_l]
 
-theoremₛ pn_cover_l (hM) (x : M.Domain) : L_d x ↔ ∃ v, Pn_eval_d v x := by
+theoremₛ pn_cover_l (hM x) : L_d x ↔ ∃ v, Pn_eval_d v x := by
   constructor
   · intro hx
     obtain_dep ⟨c, hc, hx⟩ := (pc_valid_cover_l hM x).mp hx
     obtain_dep ⟨v, a, h, hv⟩ := pn_name_exists_l hM hc
-    exact_pack ⟨v, a, h, c, hv, hx⟩
+    balance via []
   · rintro ⟨v, a, h, c, _, hx⟩; exact pc_eval_in_l_l hM hx
 
 end YesMetaZFC.SetTheory.InnerModel

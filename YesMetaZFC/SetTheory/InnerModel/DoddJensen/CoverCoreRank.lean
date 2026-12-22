@@ -27,7 +27,7 @@ theoremₛ Dj_core_d.rank_map_l (cx : Dj_core_d k ω X) :
   obtain_dep ⟨b, f, ob, fn, _, rank⟩ := ZF.rk_image_l J W tc.1
   obtainₛ r, res := ⟪f ↾ a⟫ using J via W
   have fr := res.isSetFunctionFromTo fn (tc.1 a tc.2.1)
-  have raw := KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full fr
+  haveₛ raw := KP.kp_function_from_to_image_l via [k, im.inj, im.full, fr]
   refine ⟨b.val, r.val, (KP.kp_ord_image_l l k Subtype.val im.inj im.full).mp ob, r.property,
     fn0_of_function_l k raw, fun x y i j xi yj xy => ?_⟩
   have lift {x i} (xi : Rd_entry_d x i r.val) :
@@ -63,7 +63,7 @@ theoremₛ Dj_core_power_d.descent_l {u} (ok : M.IsOrdinal κ) (cx)
   obtain_dep ⟨P, _, space⟩ := dj_function_space_l Z hw ck ca
   obtainₛ A, sep := ⟪h ∈ P | Dj_rank_row_d(κ, X, α, r, p, Y, h)⟫
   have read h := (sep h).trans (and_congr (space h) Iff.rfl)
-  have fn {f x} (fx : Rd_entry_d f x p) := (ul.1 f).mp (ul.2.map.projection.input_mem_of_pairMember fx)
+  have fn {f x} (fx : Rd_entry_d f x p) := (ul.1 f).mp (by chaseₛ [ul.2.map.projection])
   have row y (yy : M.mem y Y) : ∃ f h, Rd_entry_d f y p ∧ M.mem h A ∧ Cp0_d κ X α f r h := by
     obtain_dep ⟨f, fy⟩ := (ul.2.map.range y).mp (sub y yy)
     obtain_dep ⟨h, ch, comp⟩ := ck.comp_l Z hw cx ca (fn fy).1 cr (fn fy).2 fr
@@ -76,9 +76,8 @@ theoremₛ Dj_core_power_d.descent_l {u} (ok : M.IsOrdinal κ) (cx)
   obtain_dep ⟨Q, qv, point⟩ := (ul.2.relation f g z y fz gy).mp edge
   refine ⟨tg.1, w, wa, Q, vu Q qv, fun i iq => ?_⟩
   obtain_dep ⟨x, xx, y, yx, ix, iy, xy⟩ := point i iq
-  obtain_dep ⟨a, aa, xa⟩ := fr.2.1 x xx
-  obtain_dep ⟨b, ba, yb⟩ := fr.2.1 y yx
-  exact ⟨a, aa, b, ba, (wf.entry_l (fn fz).2 fr).mpr ⟨x, ix, xa⟩,
-    (tg.entry_l (fn gy).2 fr).mpr ⟨y, iy, yb⟩, mono x y a b xa yb ((src.2 x y).mp xy).2.2⟩
+  chaseₛ [fr] at x as ⟨a, aa, xa⟩
+  chaseₛ [fr] at y as ⟨b, ba, yb⟩
+  balance [wf.entry_l, tg.entry_l, src.2]
 
 end YesMetaZFC.SetTheory.InnerModel

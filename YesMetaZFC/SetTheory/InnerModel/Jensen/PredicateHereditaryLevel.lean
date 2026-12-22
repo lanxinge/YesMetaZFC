@@ -26,19 +26,19 @@ theoremₛ ja_h_mem_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ) (hh : H_d 
   have mc : M.mem μ χ := by
     rcases KP.ordinal_trichotomy_l k cm.1 ot with eq' | lt | gt
     · exact eq'.symm ▸ tc
-    · exact lim.1.transitive θ tc μ lt
+    · balance [lim.1.transitive]
     · exact (cm.2 θ gt (eq.symm Z I)).elim
   obtain_dep ⟨_,inv⟩ := eq.symm Z I
-  obtainₛ j,inj := ⟪ω ↪ θ⟫ using I via wt
+  obtainₛ j,inj := ⟪ω ↪ θ⟫ using I
   have inf : M.IsInfiniteCardinal I ω μ := ⟨cm,ZF.exists_compositionInjection Z I inj inv.1⟩
   exact (hh U).mpr (ZF.hmem_of_subset_l I Z lim (ja_value_trans_l K lu) (fun _ h => h) mc
     (ja_cardinal_bound_l Z hw inf ot lu ⟨_,inv.1⟩))
 
-theoremₛ ra_h_omega_level_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
-    (hh : H_d I χ W) (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPowerSetOf P ν)
+theoremₛ ra_h_omega_level_l (hw) (reg : M.IsRegularCardinal I χ)
+    (hh) (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPowerSetOf P ν)
     (large : ¬ M.CardinalLessOrEqual I ζ P) (lz : M.IsLimitOrdinal ζ)
     (bw : M.MemberSubset B W) (aw : M.MemberSubset A W) (small : M.CardinalLessOrEqual I A ν)
-    (tc : M.mem θ χ) (zt : M.mem ζ θ) (lu : Ja_value_d B θ U)
+    (tc) (zt : M.mem ζ θ) (lu)
     (ht : Ra_height_d θ U) (num : Ra_local_size_d ζ θ U) :
     ∃ N D σ H d b V, M.TransitiveSet N ∧ Ra_closed_d D N ∧ M.mem ω N ∧
       (∀ f, Fn0_d ω N f → M.mem f N) ∧ Spred_emb_d I ω N D W B σ ∧
@@ -52,18 +52,18 @@ theoremₛ ra_h_omega_level_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I �
   have tw := ZF.h_transitive_l I Z hh
   have tW := ZF.h_ordinal_l I Z lim hh tc
   have wt : M.MemberSubset ω θ := fun i iw => ot.transitive ζ zt _ (hw.subset_limitOrdinal k lz i iw)
-  have uw := ja_h_mem_l C hw lim hh wt tc lu
+  haveₛ uw := ja_h_mem_l via []
   obtainₛ T,add := ⟪A ∪ {θ}⟫
   have sub : M.MemberSubset T W := fun x h => ((add x).mp h).elim (aw x) (fun e => e.symm ▸ tW)
   obtain_dep ⟨N,D,σ,H,d,tn,cn,wn,closed,emb,bij,th,hw',np,wd,dz,move⟩ :=
-    ra_h_omega_hull_l C hw reg hh inf pow zc large bw sub (ZF.infinite_insert_l I Z hw inf small add)
+    ra_h_omega_hull_l C hw reg hh inf pow zc large bw sub (fillₛ ZF.infinite_insert_l via [Z])
   have e := spred_s1_of_emb_l I Z hw emb
   have map := e.bounded_l k tn tw
   obtain_dep ⟨b,_,bt⟩ := bij.2 θ (th _ ((add θ).mpr (.inr rfl)))
   have fixed := map.omega_l k Z hw wn
   have wz : M.mem ω ζ := by
     transferₛ from wd via map.delta using [fixed,move] reading Formula.satisfies_mem_iff
-  have cw := ra_h_closed_l C hw reg hh (lim.1.transitive ζ zc _ wz) B
+  haveₛ cw := ra_h_closed_l via [lim.1.transitive ζ zc _ wz, B]
   obtain_dep ⟨V,_,vu,ld,db,lb,lv,hb,sz⟩ :=
     e.local_preimage_l Z tn tw cn cw move bt lz ot zt lu uw ht num
   exact ⟨N,D,σ,H,d,b,V,tn,cn,wn,closed,emb,bij,fun x h => th _ ((add x).mpr (.inl h)),hw',np,

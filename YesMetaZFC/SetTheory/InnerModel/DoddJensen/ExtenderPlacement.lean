@@ -37,7 +37,7 @@ theoremₛ placed_l {b B P H S}
   have sub : M.MemberSubset A D := fun y ya => ((ran y).mp ya).elim fun _ xy =>
     (base.inject_l Z).1.output_mem_of_pairMember xy
   obtain_dep ⟨m, main⟩ := s.principal_map_l Z (fun x xa => (pool.stock_l Z).constant_l Z cd sub (pool.1.trans_l Z _ cd x (sub x xa)) xa)
-  obtain_dep ⟨v, vt, dv⟩ := main.1.2.1 δ crit.hit
+  chaseₛ [main.1, crit.hit] at δ as ⟨v, vt, dv⟩
   have eq := s.constant_subset_l Z pool sq full crit s.move (fun _ h => h) (fun _ h => h)
     (fun i ik => iff_of_true ik (crit.above i ik)) ((main.2 _ _).mp dv).2
   obtain_dep ⟨g, gg, _, coords⟩ := s.identity_l Z pool sq full crit
@@ -47,7 +47,7 @@ theoremₛ placed_l {b B P H S}
   have same x (xt : M.mem x T) : M.mem x V ↔ M.mem x P := ⟨fun xv => (cut.1 x xv).2, fun xp =>
     cut.2 x (s.subset_landing_l Z pool sq full crit cl xt ((club x).mp xp).1) xp⟩
   obtain_dep ⟨R, trace⟩ := ra_cut_exists_l k P T
-  exact (top.place_l C s.omega wd reg club oa (ja_value_congr_l K oa lt same) trace shift).2.1
+  exact (fillₛ top.place_l via [s.omega, ja_value_congr_l K oa lt same]).2.1
 
 end Dj_extension_d
 

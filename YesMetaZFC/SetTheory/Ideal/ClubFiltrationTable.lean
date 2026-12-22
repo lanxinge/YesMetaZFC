@@ -61,7 +61,7 @@ theoremₛ oc_shelah_filtration_table_l (Z : M.Models ZFC) {ω κ ν z}
     have ao := sc.1.mem αν
     obtain ⟨e,ei⟩ := (sc.2 α ao).mp αν
     obtain ⟨A,b,asub,bk,ale,za,acu⟩ := oc_series_seed_l I h hw wk reg.isCardinal (α := α) (z := z)
-    obtain ⟨F,ff,keep,cl⟩ := oc_filtration_create_l I Z hw wk reg ao ei asub bk ale
+    obtain ⟨F,ff,keep,cl⟩ := fillₛ oc_filtration_create_l via []
     refine ⟨F,(read α F).mpr ⟨ff,?_,cl⟩⟩
     intro i B ib
     obtain ⟨sub,pred⟩ := keep i B ib

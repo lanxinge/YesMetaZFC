@@ -36,7 +36,7 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
       Rd_entry_d a b R → Rd_entry_d c b R → Rd_entry_d e b R →
       Rd_entry_d a c R → Rd_entry_d c e R → Rd_entry_d a e R) :
     ∃ y g, M.mem y X ∧ Rd_entry_d z y f ∧ Rd_entry_d y b R ∧ Il_descent0_d ω X R y g := by
-  obtain_dep ⟨y,yX,zy⟩ := d.1.2.1 z zw
+  chaseₛ [d.1] at z as ⟨y,yX,zy⟩
   have yb := d.2.1 z zw y yX zy
   let ρ : Env M 4 := ⟨fun i => [ω,X,f,R].get i,fun _ => y⟩
   let η := ρ.push y
@@ -63,25 +63,25 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
       apply (holds m).mpr
       intro l lw lm x hx lx
       have mw := hw.transitive kp l lw m lm.predecessor_mem
-      chaseₛ [d.1.2, d.2]
+      balance via [d.1.2, d.2]
   obtainₛ (point) g, fn, read := ⟪n ∈ ω ↦ x ∈ X |
     ∃ s ∈ ω, Formula.satisfies_isSuccessor_iff(s, n) ∧ Rd_entry_d(s, x, f)⟫ using I
   case value =>
     intro n nw
     obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
-    obtain_dep ⟨x,_,sx⟩ := d.1.2.1 s sw
+    chaseₛ [d.1] at s as ⟨x,_,sx⟩
     refine ⟨x, (d.1.bound_l sx).2, ⟨s,sw,ns,sx⟩, ?_⟩
     intro c hc
     obtain_dep ⟨t,tw,tn,tc⟩ := hc
     exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
       ((Structure.SuccessorOf.eq Z.1 ns tn).symm ▸ tc)
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
-  · chaseₛ
+  · balance via []
   · intro n _ m _ mn x hx c hc nx mc
     obtain_dep ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
     obtain_dep ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2
     have eq := Structure.SuccessorOf.eq Z.1 mn sn
-    exact d.2.2 s sw t tw (eq ▸ tm) x hx c hc sx tc
+    balance [d.2.2]
 
 /-- 实际函数记录一段关系上的整条下降列。 -/
 noncomputable def Il_descent_d (ω X R f : M.Domain) : Prop :=
@@ -115,12 +115,12 @@ theoremₛ il_relation_descent_l {ω X R} (hw) (dc : Dc_d I ω) :
     obtainₛ S, spec := ⟪ranₛ(f)⟫
     have SX x (xs : M.mem x S) : M.mem x X := ((spec x).mp xs).elim fun _ ix => (fn.bound_l ix).2
     obtain_dep ⟨o,_,ow⟩ := hw.1.1
-    obtain_dep ⟨x,_,ox⟩ := fn.2.1 o ow
+    chaseₛ [fn] at o as ⟨x,_,ox⟩
     obtain_dep ⟨y,ys,min⟩ := wf S SX ⟨x,(spec x).mpr ⟨o,ox⟩⟩
     obtain_dep ⟨i,iy⟩ := (spec y).mp ys
     have h := fn.bound_l iy
     obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i h.1
-    obtain_dep ⟨z,zX,jz⟩ := fn.2.1 j jw
+    chaseₛ [fn] at j as ⟨z,zX,jz⟩
     exact min z ((spec z).mpr ⟨j,jz⟩) (step i h.1 j jw ij y h.2 z zX iy jz)
 
 /-- 限定一个实际窗口时，下降函数仍用原坐标，值域正好落在该窗口内。 -/
@@ -149,7 +149,7 @@ theoremₛ il_relation_external_wf_l {X R} (wf : WellFounded M.mem) (well : Wf_r
     | intro v _ ih =>
       intro a av
       refine .intro a fun c ca => ?_
-      obtain_dep ⟨u,_,cu⟩ := fn.2.1 c.val c.property
+      chaseₛ [fn, c.property] at c.val as ⟨u,_,cu⟩
       have uv := ((collapse.2 a.val v av).2.2 u).mpr ⟨c.val,c.property,ca,cu⟩
       balance [ih u uv]
   refine ⟨fun a => ?_⟩
@@ -181,10 +181,10 @@ theoremₛ il_descent_not_wf_l {ω c X R f} (hw) (src : Smdl_d I c X R)
       rintro ⟨i,ix⟩
       have iw := (down.1.bound_l ix).1
       obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
-      obtain_dep ⟨y,yX,jy⟩ := down.1.2.1 j jw
+      chaseₛ [down.1] at j as ⟨y,yX,jy⟩
       exact ih ⟨y,yX⟩ (down.2 i iw j jw ij x.val x.property y yX ix jy) ⟨j,jy⟩
   obtain_dep ⟨z,_,zw⟩ := hw.1.1
-  obtain_dep ⟨x,xX,zx⟩ := down.1.2.1 z zw
+  chaseₛ [down.1] at z as ⟨x,xX,zx⟩
   exact none ⟨x,xX⟩ (wf.apply ⟨x,xX⟩) ⟨z,zx⟩
 
 theoremₛ il_descent0_not_wf_l {ω c X R b f} (hw src)

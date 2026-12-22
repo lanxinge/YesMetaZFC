@@ -30,9 +30,9 @@ theoremₛ ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E} (hw : M.Is
   have cl := (ja_value_closed_l K oa hC).1
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have nt a (aw : M.mem a ω) : M.mem a C := ja_natural_mem_l Z hC hy ((nat a).mp ((hw'.eq_l Z.1 hw).symm ▸ aw))
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I Z Y R E F hF.2.1.1
-  let φ : UnarySchema 2 := { code := closedₛ ra_eval_rows_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases H (fun _ => C), fun _ => C⟩
+  obtainₛ H from seval_exists_l I Z Y R E F hF.2.1.1
+  let φ : UnarySchema 2 := { code := closedₛ set! (r H C) ⟪⌜ra_eval_rows_m⌝ₚ(C, H, r)⟫ }
+  let ρ := envₛ[H, C]
   have sat r : φ.denote ρ r ↔ Ra_eval_rows_d C H r := by
     simp only [φ, schema_read, ra_eval_rows_sat_l Z.1]; rfl
   have row r (hr : M.mem r n) : Ra_eval_rows_d C H r := (sat r).mp (sfm_induction_l I Z hF φ ρ (by
@@ -68,7 +68,7 @@ theoremₛ ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E} (hw : M.Is
     let σ : Env M 8 := ⟨fun k => [j, i, P, D, E, R, Y, b].get k, fun _ => C⟩
     have par : ∀ k, M.mem (σ.bound k) C := Fin.cases (nt j (ow.transitive b bw j jb)) <|
       Fin.cases (nt i (ow.transitive b bw i ib)) <| Fin.cases pC <| Fin.cases dC <|
-        Fin.cases hE <| Fin.cases hR <| Fin.cases hy <| Fin.cases (nt b bw) (fun j => Fin.elim0 j)
+        Fin.cases hE <| Fin.cases hR <| Fin.cases hy <| by rowₛ
     obtain_dep ⟨U, uc, tu, eU⟩ := ja_transitive_enclosure_l Z hC hE
     obtain_dep ⟨V, vc, tv, sub, intoV⟩ := rd_finite_enclosed_l k cl uc tu (List.ofFn σ.bound) (by
       intro a ha

@@ -69,7 +69,7 @@ theoremₛ co_condition_hc_l {ω Ω z p H} (hw : M.IsOmega ω)
   obtain_dep ⟨t,dp,u,jp,eq⟩ := P.code
   change u = P.a.val at eq
   subst u
-  exact ZF.h_kpair_limit_l Z hw lim wΩ hc dH (ZF.h_kpair_limit_l Z hw lim wΩ hc jH aH jp) dp
+  balance [ZF.h_kpair_limit_l]
 
 /-- 用分离构造原加强关系在 HC 上的实际图。限制到实际条件时，精确读回原严格加强。 -/
 theoremₛ co_strength_set_l {ω Ω z H} (hw lim wΩ hc) :
@@ -150,10 +150,10 @@ theoremₛ co_native_fields_l (K : M.Models KP) (ω κ J a : M.Domain) :
       Formula.satisfies (⟨Fin.cases ω (fun _ => κ),fun _ => ω⟩ : Env M 2) co_prepared_ma_m ∧
       Id_ideal_d κ J ∧ Id_normal_d κ J ∧ ∃ x, Co_parameter_witness_d K ω κ a x := by
   let η : Env M 4 := ⟨fun i => [ω,κ,J,a].get i,fun _ => ω⟩
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => κ),fun _ => ω⟩
+  let ρ := envₛ[ω, κ]
   have ma : Formula.satisfies η (co_prepared_ma_m.rename (Fin.castAdd 2)) ↔ Formula.satisfies ρ co_prepared_ma_m :=
     (Formula.satisfies_rename η (Fin.castAdd 2) co_prepared_ma_m).trans
-      (Formula.closed_env_l _ co_prepared_ma_closed_l (funext (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
+      (Formula.closed_env_l _ co_prepared_ma_closed_l (by rowₛ))
   exact and_congr (Formula.satisfies_isOmega_iff η (.bound 0))
     (and_congr (hartogs_sat_l (kp_pair_l K) K.1 η (.bound 1) (.bound 0))
       (and_congr ma (and_congr (id_ideal_sat_l η (.bound 1) (.bound 2))
@@ -191,8 +191,8 @@ theoremₛ co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c 
   let kp : L.Models KP := by balance [co_circle_code_kp_l]
   let v : Fin 4 → L.Domain := fun i => [w,k,j,b].get i
   have rows : (fun i => (v i).val) = Surface.sp_cons ω (Surface.sp_cons κ (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
-  have eval := (rr_truth_native_l I src.1.2.1 co_native_fields_m co_native_fields_closed_l v).mp (rows.symm ▸ fields)
+    by rowₛ
+  have eval := (fillₛ rr_truth_native_l .. co_native_fields_closed_l v).mp (rows.symm ▸ fields)
   obtain_dep ⟨om,height,ma,ideal,normal,parameter⟩ := (co_native_fields_l kp w k j b).mp eval
   exact_pack ⟨{
     D := D,c := c,R := R,src := src,transitive := tr,count := ⟨f,(co_inj0_iff_l K).mp inj⟩,
@@ -209,10 +209,10 @@ theoremₛ co_condition_base_of_l (wf) {ω Ω z p} (hw)
   let v : Fin 4 → L.Domain := fun i => [P.w,P.k,P.J,P.a].get i
   have rows : (fun i => (v i).val) = Surface.sp_cons ω
       (Surface.sp_cons P.k.val (Surface.sp_cons P.J.val (Surface.sp_cons P.a.val Fin.elim0))) :=
-    funext (Fin.cases P.omega_eq (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
+    by rowₛ [P.omega_eq]
   have eval := (co_native_fields_l P.kpD P.w P.k P.J P.a).mpr
     ⟨P.omega,P.height,P.ma,P.ideal,P.normal,P.parameter⟩
-  have fields := (rr_truth_native_l I P.src.1.2.1 co_native_fields_m co_native_fields_closed_l v).mpr eval
+  have fields := (fillₛ rr_truth_native_l .. co_native_fields_closed_l v).mpr eval
   exact_pack ⟨P.code,(co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩,⟨f,(co_inj0_iff_l K).mpr inj⟩,
     wD,P.k.property,P.J.property,P.a.property,
     (co_circle_code_iff_l Z wf hw P.src P.transitive P.k.property (kp_pair_l P.kpD)).mpr P.circle,
@@ -235,8 +235,8 @@ theoremₛ co_pmax_carrier_l (wf) {ω Ω z H} (hw)
     (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω H) :
     ∃ D, ∀ p, M.mem p D ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   let ρ : Env M 3 := ⟨fun i => [ω,Ω,z].get i,fun _ => z⟩
-  let φ : UnarySchema 3 := {code := closedₛ co_condition_code_m (.bound 1) (.bound 2) (.bound 3) .newest}
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z φ ρ H
+  let φ : UnarySchema 3 := {code := closedₛ set! (p ω Ω z) ⟪⌜co_condition_code_m⌝ₚ(ω, Ω, z, p)⟫}
+  obtainₛ D from ZF.separation_exists_d Z φ ρ H
   have form p : φ.denote ρ p ↔ Co_condition_code_d Z ω Ω z p :=
     readₛ co_condition_code_sat_l Z co_native_fields_closed_l (ρ.push p) ..
   have read (p : M.Domain) := (form p).trans (co_condition_code_iff_l Z wf (p := p) hw)

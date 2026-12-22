@@ -138,7 +138,7 @@ theoremₛ expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortS
   | rel symbol args => balance [hAtom]
   | equal left right => rfl
   | neg body ih => balance [not_congr, ih]
-  | conj left right ihLeft ihRight => exact and_congr (ihLeft env parameter) (ihRight env parameter)
+  | conj left right ihLeft ihRight => balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
   | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
   | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]
@@ -209,7 +209,7 @@ theoremₛ monotone {M} (selected first second)
     exact fun hBody => hBody.elim (fun hLeft => Or.inl (ihLeft env h.1 hLeft)) (fun hRight => Or.inr (ihRight env h.2 hRight))
   | imp left right _ ihRight =>
     have h := Bool.and_eq_true_iff.mp hPositive
-    exact fun hBody hLeft => ihRight env h.2 (hBody ((independent_correct selected first second hSame env left h.1).mpr hLeft))
+    exact fun hBody hLeft => ihRight env h.2 (hBody ((fillₛ independent_correct via [env, h.1]).mpr hLeft))
   | iff left right =>
     have h := Bool.and_eq_true_iff.mp hPositive
     balance [Iff.mp, iff_congr, independent_correct, h.1, h.2]

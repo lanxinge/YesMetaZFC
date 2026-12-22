@@ -17,8 +17,8 @@ theoremₛ finite_list_image_l {A : Type u} {B : Type v} (P : A → B → Prop) 
   induction L with
   | nil => exact ⟨[], fun _ => ⟨fun h => (List.not_mem_nil h).elim, fun ⟨_, ha, _⟩ => (List.not_mem_nil ha).elim⟩⟩
   | cons a L ih =>
-    obtain_dep ⟨b, hb⟩ := total a (List.mem_cons_self ..)
-    obtain_dep ⟨Q, hQ⟩ := ih (fun x hx => total x (List.mem_cons_of_mem _ hx))
+    obtainₛ b from total a (List.mem_cons_self ..)
+    obtainₛ Q from ih (fun x hx => total x (List.mem_cons_of_mem _ hx))
       (fun x hx => single x (List.mem_cons_of_mem _ hx))
     refine ⟨b :: Q, fun y => ⟨fun hy => ?_, fun ⟨x, hx, xy⟩ => ?_⟩⟩
     · exact (List.mem_cons.mp hy).elim (fun h => h ▸ ⟨a, List.mem_cons_self .., hb⟩)
@@ -49,8 +49,8 @@ private theoremₛ oc_finite_set_down_l (k : N.Models KP) (e : N.Domain → M.Do
     letₛ A := ⟪∅[N]⟫ with empty
     exact ⟨A, fun p => iff_of_false (fun h => ((full A p).mp h).elim fun x hx => empty x hx.1) List.not_mem_nil⟩
   | cons p L ih =>
-    obtain_dep ⟨a, ha⟩ := cover p (List.mem_cons_self ..)
-    obtain_dep ⟨A, hA⟩ := ih (fun x hx => cover x (List.mem_cons_of_mem _ hx))
+    obtainₛ a from cover p (List.mem_cons_self ..)
+    obtainₛ A from ih (fun x hx => cover x (List.mem_cons_of_mem _ hx))
     letₛ B := ⟪A ∪ {a}⟫
     refine ⟨B, fun x => (full B x).trans ⟨fun ⟨v, vB, hvx⟩ => ?_, fun hx => ?_⟩⟩
     · exact ((hB v).mp vB).elim
@@ -92,7 +92,7 @@ theoremₛ oc_finite_square_down_l (Z : M.Models ZF) (wf k e) (inj : Function.In
     obtain_dep ⟨a, b, aw, bw, tag⟩ := bounds p pX
     exact oc_pair_natural_l I Z hw aw bw ((cert.codes_l Z a b d).mpr ⟨p, pX, tag, pd⟩).1
   have fn := cert.2.2.2.1
-  obtain_dep ⟨L, readL⟩ := kp_natural_list_l kp wf hw (e t) tω
+  obtain_dep ⟨L, readL⟩ := fillₛ kp_natural_list_l via []
   let P := L.flatMap (fun a => L.map (fun b => (a, b)))
   have readP (a b : M.Domain) : (a, b) ∈ P ↔ M.mem a (e t) ∧ M.mem b (e t) := by
     simp only [P, List.mem_flatMap, List.mem_map, Prod.mk.injEq, readL]
@@ -121,7 +121,7 @@ theoremₛ oc_finite_square_down_l (Z : M.Models ZF) (wf k e) (inj : Function.In
   have down {S0 : M.Domain} (L0 : List M.Domain) (hL0 : ∀ x, M.mem x S0 ↔ x ∈ L0)
       (hCov : ∀ x, M.mem x S0 → ∃ y : N.Domain, e y = x) :
       ∃ A : N.Domain, e A = S0 := by
-    obtain_dep ⟨A, hA⟩ := oc_finite_set_down_l k e full L0 fun x hx => hCov x ((hL0 x).mpr hx)
+    obtainₛ A from oc_finite_set_down_l k e full L0 fun x hx => hCov x ((hL0 x).mpr hx)
     exact ⟨A, Z.1.eq_of_spec_l hA hL0⟩
   obtain_dep ⟨Y, eY⟩ := down Lx xl intoX
   obtain_dep ⟨ν, eν⟩ := down Ly yl fun x hx => into (inc x hx)

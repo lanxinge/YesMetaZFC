@@ -22,7 +22,7 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
     ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
       (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩
   have hoS := (hA.1 o).mpr ⟨o, hoω, empty X⟩
-  obtain_dep ⟨c₀, hc₀, _⟩ := hF.2.2 o hoS
+  chaseₛ [hF] at o as ⟨c₀, hc₀, _⟩
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
   · obtain_dep ⟨c₁, hc₁, ne⟩ := two
     obtain_dep ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
@@ -56,8 +56,8 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
   · have one x (hx : M.mem x X) : x = c₀ := Classical.byContradiction (fun ne => two ⟨x, hx, ne⟩)
     obtain_dep ⟨a, ha, hca⟩ := (Fs_stationary_d.union_l I hZF hω hA c₀).mp hc₀
     exact ⟨a, ha,
-      fun _ _ x _ _ edge => (one x (hF.output_mem_of_pairMember edge)).symm ▸ hca,
-      fun _ _ x _ _ edge => (one x (hG.output_mem_of_pairMember edge)).symm ▸ hca⟩
+      fun _ _ x _ _ edge => (one x (by chaseₛ)).symm ▸ hca,
+      fun _ _ x _ _ edge => (one x (by chaseₛ)).symm ▸ hca⟩
 
 private theoremₛ fs_avoider_l (hZF) {ω X S B u}
     (space : Fseq_space_d I ω X S) (members : ∀ a, M.mem a B → M.MemberSubset a X)
@@ -80,7 +80,7 @@ theoremₛ fs_partition_l (hZF) {ω X S A B C} (hω hA) (sub : M.MemberSubset B 
   have bmem a (ha : M.mem a B) := hA.2.1 a (sub a ha)
   have cmem a (ha : M.mem a C) := hA.2.1 a ((diff a).mp ha).1
   by_cases nonempty : ∃ u, M.mem u X
-  · obtain ⟨u, hu⟩ := nonempty
+  · obtainₛ u from nonempty
     by_cases hB : Fs_stationary_d I ω X S B
     · exact Or.inl hB
     · apply Or.inr
@@ -92,9 +92,9 @@ theoremₛ fs_partition_l (hZF) {ω X S A B C} (hω hA) (sub : M.MemberSubset B 
       by_cases haB : M.mem a B
       · balance [avoidB]
       · exact avoidC a ((diff a).mpr ⟨ha, haB⟩) closedG
-  · obtain ⟨a, ha⟩ := hA.2.2.1
+  · obtainₛ a from hA.2.2.1
     have closed F (hF : M.IsSetFunctionFromTo I F S X) : Fs_closed_d I ω F a :=
-      fun _ _ x _ _ edge => (nonempty ⟨x, hF.output_mem_of_pairMember edge⟩).elim
+      fun _ _ x _ _ edge => (nonempty ⟨x, by chaseₛ⟩).elim
     by_cases haB : M.mem a B
     · exact Or.inl ⟨hA.1, bmem, ⟨a, haB⟩, fun F hF => ⟨a, haB, closed F hF⟩⟩
     · have haC := (diff a).mpr ⟨ha, haB⟩

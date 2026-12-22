@@ -18,7 +18,7 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def condition : Nonlogical.BasicSetTheory.SetFormula [] [s,s] :=
-  Nonlogical.BasicSetTheory.finite_sequence_member_condition (.fvar (.there .here)) (.fvar .here)
+  Nonlogical.BasicSetTheory.finite_sequence_member_condition vₘ[.there .here] vₘ[.here]
 
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalRelations.interpretation condition
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := PureFunctionDefinitions.comprehension body
@@ -62,13 +62,13 @@ theoremₛ mapping_bounded (hℳ) (sequence length source product : Carrier ℳ)
 
 theoremₛ graph_correct (hℳ) (output source : Carrier ℳ) :
     graph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔
-      (Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+      (Nonlogical.BasicSetTheory.finite_sequence_space_spec vₘ[.there .here] vₘ[.here]).satisfies
         (templateEnv (.cons output (.cons source .nil)) : Env (PureStageTwoSemantics.expansion hℳ).model [] [s,s]) := by
   rw [graph, PureFunctionDefinitions.comprehension_correct]
   simp only [Nonlogical.BasicSetTheory.finite_sequence_space_spec, Formula.satisfies_forallFreeTop, Formula.satisfies]
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
+  exact iff_congr Iff.rfl (fillₛ openFormula_correct ..
     (PureStageTwoSemantics.realizes hℳ) condition (.cons element (.cons source .nil)))
 
 theoremₛ functional (hℳ source) :
@@ -79,7 +79,7 @@ theoremₛ functional (hℳ source) :
   obtain ⟨power, hPower⟩ := PureModel.power hℳ product
   apply PureSeparation.bounded_functional hℳ body (.cons source .nil) power
   intro sequence hSequence
-  have hCondition := (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
+  have hCondition := (fillₛ openFormula_correct ..
     (PureStageTwoSemantics.realizes hℳ) condition (.cons sequence (.cons source .nil))).mp hSequence
   obtain_dep ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
   balance [Iff.mpr, hPower, (mapping_bounded hℳ sequence length source product hLength hMapping hProduct)]

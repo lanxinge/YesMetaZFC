@@ -39,16 +39,16 @@ theoremₛ instantiate_top_membership
     (bound witness : SetOpenTerm free) :
     Formula.instantiateTop witness
         (set_levy_bound.membership
-          (.bvar .here) (bound.weakenBound SetSort.set)) =
+          bₘ[.here] (bound.weakenBound SetSort.set)) =
       witness ∈ₘ bound := by
   change
     @Formula.rel signature [] free RelationSymbol.membership
         ((Arguments.cons
-            (.bvar .here)
-            (Arguments.cons (bound.weakenBound SetSort.set) .nil)).instantiateTop
+            bₘ[.here]
+            𝒂ₘ(bound.weakenBound SetSort.set)).instantiateTop
           witness) =
       @Formula.rel signature [] free RelationSymbol.membership
-        (Arguments.cons witness (Arguments.cons bound .nil))
+        𝒂ₘ(witness, bound)
   rw [Arguments.instantiateTop_cons,
     Term.instantiateTop_bvar_here,
     Arguments.instantiateTop_cons,
@@ -70,7 +70,7 @@ theoremₛ bounded_exists_intro
       Γ ⊢ₘ[T]
         Formula.instantiateTop witness
           (set_levy_bound.membership
-            (.bvar .here) (bound.weakenBound SetSort.set)) := by
+            bₘ[.here] (bound.weakenBound SetSort.set)) := by
     rw [instantiate_top_membership]
     exact hBound
   apply FirstOrder.Derives.exists_intro witness
@@ -94,7 +94,7 @@ theoremₛ bounded_forall_intro
       Formula.LevyBound.boundedForall set_levy_bound bound body := by
   let guarded : SetFormula [SetSort.set] free :=
     set_levy_bound.membership
-        ((.bvar .here) : SetTerm [SetSort.set] free)
+        (bₘ[.here] : SetTerm [SetSort.set] free)
         (bound.weakenBound SetSort.set) ⟶ₘ
       body
   have hGuarded :
@@ -185,11 +185,11 @@ theoremₛ bounded_forall_of_bound_eq
     Γ ⊢ₘ[T] Formula.LevyBound.boundedForall set_levy_bound left body := by
   let template : SetFormula [SetSort.set] free :=
     Formula.LevyBound.boundedForall set_levy_bound
-      (.bvar .here) (body.weakenBoundUnderTop SetSort.set)
+      bₘ[.here] (body.weakenBoundUnderTop SetSort.set)
   have hAt : Γ ⊢ₘ[T] template.instantiateTop right := by
     change Γ ⊢ₘ[T]
       (Formula.LevyBound.boundedForall set_levy_bound
-        ((.bvar .here) : SetTerm [SetSort.set] free)
+        (bₘ[.here] : SetTerm [SetSort.set] free)
         (body.weakenBoundUnderTop SetSort.set)).instantiateTop right
     rw [Formula.LevyBound.boundedForall_instantiateTop_bvar]
     exact hBody
@@ -197,7 +197,7 @@ theoremₛ bounded_forall_of_bound_eq
     (FirstOrder.Derives.eq_symm hBound) hAt
   change Γ ⊢ₘ[T]
     (Formula.LevyBound.boundedForall set_levy_bound
-      ((.bvar .here) : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
       (body.weakenBoundUnderTop SetSort.set)).instantiateTop left at hResult
   rw [Formula.LevyBound.boundedForall_instantiateTop_bvar] at hResult
   exact hResult
@@ -215,19 +215,19 @@ theoremₛ bounded_forall_elim
       Γ ⊢ₘ[T]
         Formula.instantiateTop witness
           (set_levy_bound.membership
-            (.bvar .here) (bound.weakenBound SetSort.set)) := by
+            bₘ[.here] (bound.weakenBound SetSort.set)) := by
     rw [instantiate_top_membership]
     exact hBound
   balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.forall_elim (term := witness)]
 
 /-- 有界存在的成员 guard 与主体合取。 -/
-noncomputable def bounded_exists_body
-    {free : SetContext}
+noncomputable defₛ bounded_exists_body
+    ..
     (bound : SetOpenTerm free)
-    (body : SetFormula [SetSort.set] free) :
+    (body) :
     SetFormula [SetSort.set] free :=
   set_levy_bound.membership
-      ((.bvar .here) : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
       (bound.weakenBound SetSort.set) ∧ₘ body
 
 /-- 规范打开有界存在主体时，成员 guard 直接落到最新 free 槽。 -/
@@ -261,15 +261,15 @@ theoremₛ bounded_exists_body_openBoundTop
     Formula.openBoundLast prefixContext SetSort.set
         (Formula.existsE SetSort.set
           (set_levy_bound.membership
-              ((.bvar .here) : SetTerm
+              (bₘ[.here] : SetTerm
                 ((SetSort.set :: prefixContext) ++ [SetSort.set]) free)
               (bound.weakenBound SetSort.set) ∧ₘ body)) =
       Formula.existsE SetSort.set
         (set_levy_bound.membership
-            ((.bvar .here) : SetTerm
+            (bₘ[.here] : SetTerm
               (SetSort.set :: prefixContext)
               (SetSort.set :: free))
-            ((Term.openBoundLast prefixContext SetSort.set bound).weakenBound
+            ((fillₛ Term.openBoundLast .. bound).weakenBound
               SetSort.set) ∧ₘ
           Formula.openBoundLast (SetSort.set :: prefixContext)
             SetSort.set body)
@@ -280,7 +280,7 @@ theoremₛ bounded_exists_body_openBoundTop
   congr 2
   congr 1
   congr 2
-  exact Term.openBoundLast_weakenBound SetSort.set prefixContext SetSort.set bound
+  balance [Term.openBoundLast_weakenBound]
 
 /-- 有界存在消去：成员 guard 与公式体统一打开到规范 fresh 槽位。 -/
 theoremₛ bounded_exists_elim
@@ -336,7 +336,7 @@ theoremₛ bounded_exists_numeral_neg
       ((Formula.neg body).weakenFree SetSort.set) := by
     simpa [Formula.LevyBound.boundedForall, set_levy_bound,
       Formula.LevyBound.membership] using hAllAt
-  have hNeg := bounded_forall_elim _ _ _ hAllAt' hMember
+  haveₛ hNeg := bounded_forall_elim via [hAllAt']
   exact FirstOrder.Derives.neg_elim hInstance (by
     simpa [Δ, Formula.openBoundTop_eq_instantiateTop_weakenFree] using hNeg)
 

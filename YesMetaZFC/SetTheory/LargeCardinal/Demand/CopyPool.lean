@@ -56,7 +56,7 @@ theoremₛ Td_choice_d.copy_pool_l (CM : M.Models ZFC) {g}
     exact ⟨b,(valid b).mpr ⟨s',t',sb,s'X,s'valid,w,H',S',Q',G',wc,qt',next⟩,
       (reply u x b).mpr ⟨s,t,s',t',p,us,sb,sx,ps,H,S,Q,G,H',S',Q',G',quad,qt',subH,subQ,subG⟩⟩)
   have response := fn0_of_function_l (ZF.modelsKP Z) fn
-  obtain_dep ⟨C,L,table⟩ := td_history_table_l Z CM hw prod response hqV ha space
+  obtain_dep ⟨C,L,table⟩ := fillₛ td_history_table_l via []
   refine_pack ⟨L,q,V₀,D₀,J,C,⟨pair,hqV,hq,prod,response,?_⟩,table⟩
   intro u x w p px pw hu
   obtain_dep ⟨a,b⟩ := step u x w p px pw ((valid u).mpr hu)
@@ -83,8 +83,8 @@ private theoremₛ Td_copy_response_d.aligned_l {g}
     obtain rfl := cfn.1.2 o w q ow (copy.2.1 o empty)
     exact ⟨⟨t,resp.root⟩,resp.valid⟩
   · intro i iw ih j su s' w' js' jw'
-    obtain_dep ⟨s,_,is⟩ := orig.1.2.1 i iw
-    obtain_dep ⟨w,_,iw'⟩ := copy.1.2.1 i iw
+    chaseₛ [orig.1] at i as ⟨s,_,is⟩
+    chaseₛ [copy.1] at i as ⟨w,_,iw'⟩
     obtain_dep ⟨⟨p,ws⟩,valid⟩ := ih s w is iw'
     obtain_dep ⟨x,b,ix,sx,bs⟩ := orig.2.2 i j s s' su is js'
     obtain_dep ⟨y,c,iy,wy,cw⟩ := copy.2.2 i j w w' su iw' jw'
@@ -93,7 +93,7 @@ private theoremₛ Td_copy_response_d.aligned_l {g}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws wu
     obtain rfl := kpair_unique_l M Z.1 sx ux
     obtain rfl := kf.2 b s' v' bs bt
-    exact ⟨⟨t',wv⟩,next⟩
+    balance via []
 
 private set_predicate Td_copy_project_d / td_copy_project_m (G i t) in M using Z.1 :=
   ⟪∃ w s, rd_entry0_sat_l(i,w,G) ∧ kpair0_sat_l(w,s,t)⟫
@@ -112,10 +112,10 @@ private theoremₛ td_work_cut_l {ω T Q G E L n H₀ S Q₀ G₀ H Q' G'}
   have push {X Y i a : M.Domain} (sub : M.MemberSubset X Y) : Rd_entry_d i a X → Rd_entry_d i a Y :=
     fun ⟨p,pair,h⟩ => ⟨p,pair,sub p h⟩
   refine ⟨?_,?_,?_⟩
-  · chaseₛ [whole, finite.domain]
+  · balance via [whole, finite.domain]
   · intro i a hi
     refine ⟨fun ia => ?_,push subQ⟩
-    chaseₛ [finite.diagram, whole.diagram]
+    balance via [finite.diagram, whole.diagram]
   · intro i j f hj
     have lift {g} : It_map_d G₀ i j g → It_map_d G' i j g := fun ⟨q,pair,iq⟩ => ⟨q,pair,push subG iq⟩
     refine ⟨fun hf => ?_,lift⟩
@@ -139,20 +139,20 @@ theoremₛ Td_copy_pool_d.history_l (CM) {g}
   let hw := u.tree.omega
   obtain_dep ⟨q,V,D,K',C,resp,table⟩ := pool
   obtain_dep ⟨G,copied⟩ := gi_exists_l Z (b := true) hw resp.product resp.function resp.member ha ff.1
-    (fun _ _ e => ff.output_mem_of_pairMember e)
+    (fun _ _ e => by chaseₛ)
   have aligned := resp.aligned_l Z kf ff.1 hw run.recursion copied
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
-  let φ : BinarySchema 1 := { code := closedₛ td_copy_project_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ set! (t i G) ⟪⌜td_copy_project_m⌝ₚ(G, i, t)⟫ }
   have sat i b : φ.denote ρ i b ↔ Td_copy_project_d G i b := readₛ td_copy_project_sat_l Z ..
   have total i (hi : M.mem i (g 0)) : ∃ b, φ.denote ρ i b := by
-    obtain_dep ⟨w,_,iw⟩ := copied.1.2.1 i hi
-    obtain_dep ⟨s,_,is⟩ := run.recursion.1.2.1 i hi
+    chaseₛ [copied.1] at i as ⟨w,_,iw⟩
+    chaseₛ [run.recursion.1] at i as ⟨s,_,is⟩
     obtain_dep ⟨⟨b,pair⟩,_⟩ := aligned i hi s w is iw
     exact ⟨b,(sat i b).mpr ⟨w,s,iw,pair⟩⟩
   obtain_dep ⟨W,P,fp,graph⟩ := ZFC.collect_choice_l I CM φ ρ (g 0) total
   have read {i b} (ib : Rd_entry_d i b P) : Td_copy_project_d G i b := (sat i b).mp (graph i b ib)
   have enter {i w s b} (iw : Rd_entry_d i w G) (wb : KPair_d M w s b) : Rd_entry_d i b P := by
-    obtain_dep ⟨b',_,ib'⟩ := fp.2.2 i (copied.1.bound_l iw).1
+    chaseₛ [fp, (copied.1.bound_l iw).1] at i as ⟨b',_,ib'⟩
     obtain_dep ⟨w',s',iw',wb'⟩ := read ib'
     have eq := (fn0_function_l (ZF.modelsKP Z) copied.1).1.2 i w' w iw' iw
     exact (kpair_injective_l M (eq ▸ wb') wb).2 ▸ ib'
@@ -165,11 +165,11 @@ theoremₛ Td_copy_pool_d.history_l (CM) {g}
       Rd_quad_d b J S Q G' ∧ Ic_history_d Z (g 0) (U 0) (U 1) (U 2) (U 3) (U 4) m J S Q G' := by
     obtain_dep ⟨w,s,iw,ws⟩ := read ib
     have hi := (copied.1.bound_l iw).1
-    obtain_dep ⟨s',_,is⟩ := run.recursion.1.2.1 i hi
+    chaseₛ [run.recursion.1] at i as ⟨s',_,is⟩
     obtain_dep ⟨⟨b',wb'⟩,_⟩ := aligned i hi s' w is iw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws wb'
     obtain_dep ⟨v,J,S,Q,G',tuple,quad,history⟩ := frame is iw ws
-    have st := run.read_l Z is tuple
+    haveₛ st := run.read_l via []
     obtain_dep ⟨m,su,mw⟩ := hw.1.2 (v 5) st.finite
     exact_pack ⟨v 6,J,S,Q,G',su.eq Z.1 st.successor ▸ mw,run.span_l Z is ⟨v,tuple,rfl⟩,quad,
       by balance [run.copy_original_l]⟩
@@ -177,7 +177,7 @@ theoremₛ Td_copy_pool_d.history_l (CM) {g}
       Ic_extend_d b c := by
     obtain_dep ⟨w,s,iw,wb⟩ := read ib
     obtain_dep ⟨v,d,jv,vc⟩ := read jc
-    obtain_dep ⟨s',_,is⟩ := run.recursion.1.2.1 i (copied.1.bound_l iw).1
+    chaseₛ [run.recursion.1] at i as ⟨s',_,is⟩
     obtain_dep ⟨_,active⟩ := aligned i (copied.1.bound_l iw).1 s' w is iw
     obtain_dep ⟨x,p,_,wx,pv⟩ := copied.2.2 i j w v su iw jv
     obtain_dep ⟨_,a₀,a₁,b₁,c₁,p',wa,vb,ap,_,ext⟩ := show Td_copy_pair_d Z g X v ∧ Td_copy_reply_d K w x v
@@ -188,15 +188,14 @@ theoremₛ Td_copy_pool_d.history_l (CM) {g}
   obtain_dep ⟨H',Q',G',full,kept⟩ := fillₛ ic_sequence_union_l via [u.tree.diagram, fn0_of_function_l (ZF.modelsKP Z) fp]
   refine_pack ⟨H',Q',G',full,?_,?_⟩
   · intro H₀ S₀ Q₀ G₀ quad
-    obtain_dep ⟨o,empty,_⟩ := hw.1.1
-    balance [kept, enter, copied.2.1, resp.root]
+    balance [kept, enter, copied.2.1, resp.root] via [hw.1.1]
   · intro n p lw cut
-    obtain_dep ⟨w,_,nw⟩ := copied.1.2.1 n lw
+    chaseₛ [copied.1] at n as ⟨w,_,nw⟩
     have pw := table.prefix_l Z hw (fn0_function_l (ZF.modelsKP Z) resp.function).1 ff copied nw cut
-    obtain_dep ⟨s,_,ns⟩ := run.recursion.1.2.1 n lw
+    chaseₛ [run.recursion.1] at n as ⟨s,_,ns⟩
     obtain_dep ⟨⟨b,wb⟩,_⟩ := aligned n lw s w ns nw
     obtain_dep ⟨v,J,S,Q,G',tuple,quad,record⟩ := frame ns nw wb
-    obtain_dep ⟨a₀,a₁,a₂⟩ := kept n b J S Q G' (enter nw wb) quad
+    obtain_dep ⟨a₀,a₁,a₂⟩ := fillₛ kept via [enter nw wb]
     exact_pack ⟨w,s,b,v,J,S,Q,G',pw,wb,ns,tuple,quad,run.span_l Z ns ⟨v,tuple,rfl⟩,
       by balance [td_work_cut_l, run.copy_original_l]⟩
 
@@ -239,8 +238,8 @@ theoremₛ Td_mark_pool_d.input_cut_l
     (p) (fh : M.IsSetFunctionFromTo I h ω μ.Y)
     (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E) (nu : Rd_entry_d n u h) :
     ∃ q i, KPair_d M u q i ∧ M.mem i (μ.g 0) ∧ M.IsRestrictionOf I q f i := by
-  obtain_dep ⟨q,qF,i,iw,ui⟩ := (p.tree.alphabet u).mp (fh.output_mem_of_pairMember nu)
-  obtain_dep ⟨s,_,qs⟩ := p.table.function.2.2 q qF
+  obtain_dep ⟨q,qF,i,iw,ui⟩ := (p.tree.alphabet u).mp (by chaseₛ)
+  chaseₛ [p.table.function] at q as ⟨s,_,qs⟩
   exact ⟨q,i,ui,iw,(trace.records n u q i s nu ui qs).2.1⟩
 
 /-- 从指定原运行的有限初段在共用复制表上取并。该运行上的任一标记都能读回相同的复制行。 -/
@@ -258,7 +257,7 @@ theoremₛ Td_mark_pool_d.work_run_l (CM)
   have kf := (fn0_function_l (ZF.modelsKP Z) p.choice.function).1
   obtain_dep ⟨H,Q',G',hist,start,records⟩ := work.pool.history_l Z CM run u kf p.letter ff
   obtain_dep ⟨H₀, S₀, Q₀, G₀, pack, r, ⟨a,ar,aH⟩, cell⟩ := work.root
-  have first : Ic_at_d H o X A π z W α := ⟨r,⟨a,ar,(start H₀ S₀ Q₀ G₀ pack).1 a aH⟩,cell⟩
+  have first : Ic_at_d H o X A π z W α := ⟨r,⟨a,ar,(fillₛ start via []).1 a aH⟩,cell⟩
   refine_pack ⟨H,Q',G',p.time ▸ hist,first,?_⟩
   intro h valid cuts
   constructor
@@ -300,7 +299,7 @@ theoremₛ Td_mark_pool_d.marked_run_l (CM)
       Ic_at_d H o X A π z W α ∧ Td_mark_work_d L h H Q' G' (U 0) (U 1) (U 2) (U 3) := by
   obtain_dep ⟨f,P,B,U,ff,run,union,trace⟩ := p.tree.run_l Z p.table p.choice p.initial
     (p.zero.symm ▸ empty) p.letter (p.time.symm ▸ fh) path
-  obtain_dep ⟨H,Q',G',hist,root,marked⟩ := p.work_run_l Z CM work ff run union
+  obtain_dep ⟨H,Q',G',hist,root,marked⟩ := fillₛ p.work_run_l via []
   have tr : Td_mark_trace_d Z ω μ.L h f B (U 0) (U 1) (U 2) (U 3) := p.time ▸ trace
   have valid := ((p.time ▸ p.tree).branch_iff_l Z (p.time ▸ union.tree.omega) fh).mp path
   exact_pack ⟨f,B,U,H,Q',G',by simpa only [p.time,p.root] using union.tree,union.levels,tr,hist,root,
@@ -319,7 +318,7 @@ theoremₛ Td_mark_pool_d.word_run_l (CM)
       Ic_at_d H o X A π z W α ∧
       Tg_raw_critical_d I X (μ.g 4) (μ.g 5) (μ.g 6) (μ.g 7) o (U 1) (U 2) (U 3) ∧
       Td_mark_work_d L h H Q' G' (U 0) (U 1) (U 2) (U 3) := by
-  obtain_dep ⟨u,uY,nu⟩ := fh.2.2 n nl.predecessor_mem
+  chaseₛ [fh, nl.predecessor_mem] at n as ⟨u,uY,nu⟩
   obtain_dep ⟨q,qF,i,iw,ui⟩ := (p.tree.alphabet u).mp uY
   obtain_dep ⟨q',i',s,d,ui',ni,id,_,_,_⟩ := valid.1 n u nu
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ui ui'
@@ -329,19 +328,19 @@ theoremₛ Td_mark_pool_d.word_run_l (CM)
     exact (ff.2.1.eq Z.1 dom) ▸ ff
   obtain_dep ⟨f,ff,qf,_⟩ := ds_extend_l I Z (p.time.symm ▸ hw) iw (fn q qF id) p.letter
   obtain_dep ⟨P,run⟩ := p.choice.run_l Z p.initial (p.zero.symm ▸ empty) p.letter ff.1
-    (fun _ _ hit => ff.output_mem_of_pairMember hit)
+    (fun _ _ hit => by chaseₛ)
   obtain_dep ⟨U,union⟩ := run.union_l Z
-  obtain_dep ⟨H,Q',G',hist,root,marked⟩ := p.work_run_l Z CM work ff run union
+  obtain_dep ⟨H,Q',G',hist,root,marked⟩ := fillₛ p.work_run_l via []
   have raw := run.critical_l Z union
   rw [p.zero,p.root_carrier] at raw
   refine_pack ⟨U,H,Q',G',by simpa only [p.time,p.root] using union.tree,hist,root,raw,marked valid ?_⟩
   intro m v mv
-  obtain_dep ⟨r,rF,j,jw,vj⟩ := (p.tree.alphabet v).mp (fh.output_mem_of_pairMember mv)
-  have ml := fh.input_mem_of_pairMember mv
+  obtain_dep ⟨r,rF,j,jw,vj⟩ := (p.tree.alphabet v).mp (by chaseₛ)
+  chaseₛ as ml : M.mem m l
   rcases (nl m).mp ml with mn | eq
   · obtain_dep ⟨r',j',q',i',s,T,vj',ui',rq,_,_,_,_⟩ := valid.2 m n v u mn mv nu
     have e := kpair_injective_l M vj' vj
-    have rq' : M.MemberSubset r q := by chaseₛ
+    chaseₛ as rq' : M.MemberSubset r q
     obtain_dep ⟨r',j',s,d,vj',_,dom,_,_,_⟩ := valid.1 m v mv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vj vj'
     have rf : M.MemberSubset r f := fun x hx =>
@@ -396,7 +395,7 @@ theoremₛ Td_mark_pool_d.rank_work_l (CM) {ω o c X C V A π α R a S}
   obtainₛ P, power := ⟪𝒫(ω)⟫
   obtain ⟨τ,pc⟩ := ZFC.cardinal_rep_l I CM P
   obtain_dep ⟨D,_,read⟩ := ZF.finite_params_l I Z hw (fun j : Fin 3 => [A,α,τ].get j)
-  obtain_dep ⟨η,W,budget,dW⟩ := ic_rank_budget_l Z CM hw power pc ((read τ).mpr ⟨2,rfl⟩)
+  obtain_dep ⟨η,W,budget,dW⟩ := fillₛ ic_rank_budget_l via [(read τ).mpr ⟨2,rfl⟩]
   have inW j : M.mem ([A,α,τ].get j) W := v_transitive_l I budget.rank D dW _ ((read _).mpr ⟨j,rfl⟩)
   have αη := ZF.v_ordinal_height_l Z budget.rank lim.1 (inW 1)
   obtain_dep ⟨B,F,bW,fW,levels,_⟩ := vr_source_l Z budget.rank budget.regular.isLimitOrdinal αη rank

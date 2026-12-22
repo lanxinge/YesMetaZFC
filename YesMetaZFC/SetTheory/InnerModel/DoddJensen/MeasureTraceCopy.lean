@@ -27,10 +27,10 @@ theoremₛ dj_holds_copy_l (Z : M.Models ZF)
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
   have ty := ja_value_trans_l K hy
-  have dY := g.inject.1.input_mem_of_pairMember dd
+  chaseₛ as dY : M.mem d Y
   have fY i := g.inject.1.input_mem_of_pairMember (ff i)
   obtain_dep ⟨W,wY,tw,_,fW,inside⟩ := dj_coord_enclosure_l Z oa hy dY F fY
-  obtain_dep ⟨W',w'X,ww⟩ := g.inject.1.2.2 W wY
+  chaseₛ [g.inject] at W as ⟨W',w'X,ww⟩
   have tw' := (g.transitive_l I k sy.2 sx.2 ty tx ww).mp tw
   have inW i x y (xy : Rd_entry_d x y (F' i)) :=
     (rd_entry_transitive_l tw' ((g.mem_l k sy.2 sx.2 (ff i) ww).mp (fW i)) xy).2
@@ -38,7 +38,7 @@ theoremₛ dj_holds_copy_l (Z : M.Models ZF)
   let η : Env M (n+1) := ⟨Fin.cases W' F',fun _ => D⟩
   obtain_dep ⟨ψ,read⟩ := dj_point_schema_l k φ hφ cφ
   obtain_dep ⟨T,tY,hT⟩ := ja_separation_l Z oa hy dY ψ ρ (Fin.cases wY fY)
-  obtain_dep ⟨T',t'X,tt⟩ := g.inject.1.2.2 T tY
+  chaseₛ [g.inject] at T as ⟨T',t'X,tt⟩
   have sep := (delta_separates_l I (g.base_l I k sy.2 sx.2 ty tx) ψ ρ η (Fin.cases ww ff) tt dd).mp hT
   have s x := (hT x).trans (and_congr_right fun _ => read ρ x (fun i y => inside x y i))
   have t x := (sep x).trans (and_congr_right fun _ => read η x (fun i y => inW i x y))

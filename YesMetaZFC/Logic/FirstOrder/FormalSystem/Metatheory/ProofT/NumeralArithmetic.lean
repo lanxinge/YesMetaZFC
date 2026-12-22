@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 /-- 闭句推导的显式上下文别名，避免空列表导致 free 上下文无法推断。 -/
 private noncomputable abbrev closed_derives (T : SetTheory) (formula : SetSentence) :=
-  Derives T ([] : Context signature []) formula
+  ⊢ₘ[T] formula
 
 /--
 标准 numeral 的严格次序可由后继定义直接实现为成员关系。
@@ -56,11 +56,11 @@ theoremₛ numeral_mem_of_lt
       · have hlt : m < n := by
           omega
         have hPrevious :
-            Derives T ([] : Context signature free) (
+            ⊢ₘ[T] (
               numₘ(m) ∈ₘ numₘ(n)) :=
           ih hlt
         have hLift :
-        Derives T ([] : Context signature free) (
+        ⊢ₘ[T] (
           (numₘ(m) ∈ₘ numₘ(n)) ⟶ₘ
             (numₘ(m) ∈ₘ Sₘ(numₘ(n)))) :=
           FirstOrder.Derives.theory_weaken
@@ -186,7 +186,7 @@ theoremₛ numeral_not_mem_of_not_lt
               (Γ := [member])
               (numₘ(right)) (numₘ(left)))
         exact FirstOrder.Derives.iff_elim_left hIff (by
-          simpa [member, finite_numeral_term] using hMember)
+          derive_prop)
       apply FirstOrder.Derives.disj_elim hCases
       · exact FirstOrder.Derives.neg_elim
           (FirstOrder.Derives.assumption (by simp [member]))

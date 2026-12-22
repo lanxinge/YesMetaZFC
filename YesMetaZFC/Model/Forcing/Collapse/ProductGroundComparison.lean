@@ -100,12 +100,12 @@ theoremₛ Csurj_d.collapse_l {B R z i X Y a} (h O) (ha : M.mem a B) (nz : a ≠
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let ρ : Env M 9 := ⟨fun k => [B,R,z,i,X,Y,a,T,w].get k,fun _ => w⟩
   let e : Fin 2 → Term 9 := Fin.cases (.bound 7) (fun _ => .bound 8)
-  have names : ∀ k, Name_d M B ((e k).eval ρ) := Fin.cases nT (fun _ => nw)
+  have names : ∀ k, Name_d M B ((e k).eval ρ) := by rowₛ [nT, nw]
   have force := forces_of_generics_l φ coll_surj_s.code.closed csurj_raw_m csurj_raw_m_freeClosed
     e (.bound 0) (.bound 1) (.bound 2) (.bound 6)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
       obtain_dep ⟨⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩,checkT,checkW⟩ := (csurj_raw_sat_l N hN η).mp hraw
-      obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
+      obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
       obtain_dep ⟨f,fn,onto⟩ := Csurj_d.value_l hN ⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩ L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)
@@ -114,7 +114,7 @@ theoremₛ Csurj_d.collapse_l {B R z i X Y a} (h O) (ha : M.mem a B) (nz : a ≠
           ⟨(Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l L hN generic) (ξ.push f) .newest (.bound 1) (.bound 2)).mpr (eqT ▸ eqW ▸ fn),
            (Formula.satisfies_isSurjectiveOnto_iff _ (ξ.push f) .newest (.bound 1) (.bound 2)).mpr (eqT ▸ eqW ▸ onto)⟩⟩)
     hZF ρ O names ha nz ((csurj_raw_sat_l M hZF ρ).mpr ⟨⟨h.blocks,h.rows,h.function,h.order,h.input,h.output⟩,hT,hw⟩)
-  let σ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
+  let σ := { envₛ[M | T, w] with free := fun _ => w }
   have force' := (forces_env_l (B := B) (R := R) (z := z) hZF.1 φ coll_surj_s.code.closed
     ⟨fun k => (e k).eval ρ,ρ.free⟩ σ (Fin.cases rfl (fun _ => rfl)) a).mp force
   exact_pack ⟨a,T,w,ha,O.refl a ha,hT,hw,force'⟩
@@ -145,11 +145,11 @@ theoremₛ Fp_prefix_d.bound_l {ω A n C S κ} (stage : Fp_prefix_d hZF ω A n C
     obtain_dep ⟨s,is⟩ := (fp.domain i).mp hi
     obtain_dep ⟨α,m,ia,hm,fs⟩ := fp.coordinates i s is
     refine ⟨s,(rows s).mpr ⟨m,hm,fs.1,fs.2.1,fun j hj => ?_⟩,is⟩
-    obtain_dep ⟨x,hx,jx⟩ := fs.2.2 j hj
+    chaseₛ [fs] at j as ⟨x,hx,jx⟩
     exact ⟨x,by balance [bound],jx⟩
   have id := ZF.exists_inclusionInjection hZF I (fun (x : M.Domain) (hx : M.mem x κ) => hx)
-  letₛ f := ⟪C ↪ W⟫ using I via sub with hf
-  obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
+  letₛ f := ⟪C ↪ W⟫ using I via sub
+  obtainₛ g from fillₛ ZF.fseq_bound_l via [ZF.fseq_bound_l I hZF hw hκ id rows]
   balance [ZF.exists_compositionInjection]
 
 theoremₛ Fp_prefix_d.last_certificate_l {ω A n m C S κ} (stage : Fp_prefix_d hZF ω A m C S)
@@ -164,10 +164,10 @@ theoremₛ Fp_prefix_d.last_certificate_l {ω A n m C S κ} (stage : Fp_prefix_d
   have extend p (hp : M.mem p C) s (ns : Entry_d M n s p) t (ht : M.mem t B)
       (st : M.MemberSubset s t) : ∃ q, Below_d M C S C q p ∧ Entry_d M n t q := by
     have fp := (stage.conditions p).mp hp
-    obtain_dep ⟨q,s',fq,_,end₀⟩ := fp.split_l hZF hw hn hm succ fa alphabet space
+    obtain_dep ⟨q,s',fq,_,end₀⟩ := fillₛ fp.split_l via []
     have ns' := (end₀.entries_l I hZF.1 fq.domain n s').mpr (Or.inr ⟨rfl,rfl⟩)
     cases fp.function.2 n s' s ns' ns
-    obtain_dep ⟨r,fr,end₁⟩ := fq.snoc_l hZF hw hn succ alphabet ((space t).mp ht)
+    obtain_dep ⟨r,fr,end₁⟩ := fillₛ fq.snoc_l via [(space t).mp ht]
     have hr := (stage.conditions r).mpr fr
     exact ⟨r,⟨hr,mem_ne_self_l hZF hr,(stage.order r p).mpr ⟨hr,hp,
       (fp_snoc_order_l hZF fq.domain fq.domain end₁ end₀).mpr ⟨Fp_le_d.refl_l I q,st⟩⟩⟩,
@@ -227,7 +227,7 @@ theoremₛ Fp_prefix_d.comparison_l {ω A n m C S κ Q T}
   have infinite : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.1,ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive ω hκ.2)⟩
   have size := stage.bound_l hZF hw hm infinite bound
-  obtain_dep ⟨a,ha⟩ := generic.inhabited
+  obtainₛ a from generic.inhabited
   have collapse := stage.collapses_l hZF hw hn hm succ fa alphabet ⟨ω,hκ.2⟩ (generic.proper a ha).1
   balance via [kripke_generic_l hZFC (stage.order_l hZF) hw hκ size space L order generic ha collapse]
 
@@ -263,7 +263,7 @@ theoremₛ fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
       Generic_d N Q T Q (fun p => M.mem (k p) K) ∧
       Miso_over_d (extension_l N hZF Q T Q (fun p => M.mem (k p) K)) (extension_l N hZF C S C H)
         (Gval_d N Q T Q (fun p => M.mem (k p) K)) (Gval_d N C S C H) := by
-  obtain_dep ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l hN hw hn hm succ fa alphabet hκ bound space L order generic
+  obtain_dep ⟨a,Γ,ha,reg,small,iso⟩ := fillₛ stage.comparison_l via []
   letₛ K := ⟪p ∈ (k Q) | ∃ q, entry_sat_l(p, q, ⌜k Γ⌝ₛ) ∧ fp_ready_sat_l(⌜k m⌝ₛ, F, q)⟫ using J with members
   have read p : M.mem (k p) K ↔ Pull_generic_d N Γ H p := by
     refine (members (k p)).trans ⟨fun ⟨_,q,⟨v,pair,vg⟩,ready⟩ => ?_, fun ⟨q,pq,hq,ready⟩ =>

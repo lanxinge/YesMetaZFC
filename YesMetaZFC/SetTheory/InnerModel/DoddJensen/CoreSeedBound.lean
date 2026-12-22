@@ -36,7 +36,7 @@ theoremₛ dj_parameter_pair_l (hx : Hmem_d I θ x) (Φ : List Lr_formula) :
 theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
     M.mem x Y ↔ Hmem_d I θ x ∧ Dj_mouse_construct_d A x := by
   have inf : M.IsInfiniteCardinal I ω θ := ⟨ht, ZF.exists_inclusionInjection Z I (ht.1.transitive _ wt)⟩
-  have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw) inf
+  haveₛ lim := ZF.infiniteCardinal_isLimitOrdinal via [Z, ZF.omega_cardinal_l I Z hw]
   constructor
   · intro xy
     obtain_dep ⟨a, at', X, lx, xx⟩ := (Relative.ja_limit_l T K lim ly x).mp xy
@@ -46,15 +46,15 @@ theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
     have xb := rt_relative_layer_l K g.trans g.ne_l g.native (g.src_l aa) (g.src_l ii) tc lx
     exact ⟨ZF.hmem_of_transitive_l I Z g.trans (g.trans X xb x xx) mt bm, T, tc, θ, Y, ⟨ht.1, ly⟩, xy⟩
   · rintro ⟨hx, cx⟩
-    let p : Lr_formula := ⟨2, dj_mouse_construct_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
+    let p : Lr_formula := ⟨2, dj_mouse_construct_m .newest (.bound 1), by closedₛ⟩
     obtain_dep ⟨μ, B, j, mt, g, ⟨_, bm⟩, aa, xx⟩ := dj_parameter_pair_l C hw wt ht ha hx [p]
     let N := rt_model_l B g.ne_l
     let l := (KPi.models_iff_l.mp g.native).1
     let a : N.Domain := ⟨A, g.src_l aa⟩
     let u : N.Domain := ⟨x, g.src_l xx⟩
-    let ρ : Env N 2 := ⟨Fin.cases a (fun _ => u), fun _ => a⟩
-    let η : Env M 2 := ⟨Fin.cases A (fun _ => x), fun _ => A⟩
-    have mem : (⟨2, dj_mouse_construct_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ [p] := List.mem_cons_self ..
+    let ρ := envₛ[a, u]
+    let η := envₛ[A, x]
+    have mem : (⟨2, dj_mouse_construct_m .newest (.bound 1), by closedₛ⟩ : Lr_formula) ∈ [p] := List.mem_cons_self ..
     have c : Dj_mouse_construct_d a u := by transferₛ from cx via g
     obtain_dep ⟨R, i, X, tr, oi, lx, xX, _, ib, _⟩ := rt_dj_construct_l Z g (a := a) (u := u) c
     obtain rfl := tc_unique_l Z.1 tc tr

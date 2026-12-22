@@ -29,7 +29,7 @@ theoremₛ two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
   let E := extension_l M Z B R z G
   obtain_dep ⟨g₀,Q,D,J,hQ,hD,hJ,K,g₁,_⟩ := two_step_factors_l O Z h L nT pre g
   let H := Second_generic_d M Z B R z G V Q D
-  obtain ⟨x,hx⟩ := g.inhabited
+  obtainₛ x from g.inhabited
   obtain_dep ⟨p,s,ps,_,pb,_⟩ := (h.conditions x).mp (g.proper x hx).1
   have gb : G b := ⟨h.base,x,p,s,hx,ps,pb.2.2⟩
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O Z g₀ gb
@@ -40,7 +40,7 @@ theoremₛ two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
       Miso_over_d (extension_l M Z C S C V') (extension_l E (preserves_zf_l O Z g₀) Q J Q H)
         (Gval_d M C S C V') (fun a => Gval_d E Q J Q H (j a)) := by
     subst V'
-    obtain_dep ⟨f,val,mem,fi,fo⟩ := two_step_iso_l O Z g₀ h L hQ hD rel K g₁ gb
+    obtain_dep ⟨f,val,mem,fi,fo⟩ := fillₛ two_step_iso_l via []
     exact ⟨f,mem,fi,fo,curry_ground_l O Z g₀ h K g₁ (same ▸ g) f val fi gb j checks⟩
   exact_pack ⟨g₀,gb,Q,D,J,hQ,hD,hJ,K,g₁,j,checks,full,inj,over V same⟩
 

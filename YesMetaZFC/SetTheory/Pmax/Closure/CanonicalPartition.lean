@@ -55,7 +55,7 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
     · exact fun a _ b _ X _ Y _ h => apart a b X Y h.1 h.2.1 h.2.2
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf k K S.src
-  have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
+  haveₛ map := cone.elementary .. zu root.history.first src.1
   have send (a : N.Domain) := map.1.1.2.2 (e a) ((image_member_l j ji jf).mpr a.property)
   obtain_dep ⟨L',_,aL⟩ := send L
   obtain_dep ⟨P',_,aP⟩ := send P
@@ -80,23 +80,23 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
     obtain_dep ⟨p,pi,ps⟩ := is
     obtain_dep ⟨q,qi,qt⟩ := it
     exact (fn0_function_l K fn).1.2 p S T ps (kpair_unique_l E Z.1 pi qi ▸ qt)
-  case bound => exact fun i S _ is => is.elim fun _ h => (fn.bound_l h.2).2
+  case bound => chaseₛ
   have recover {i S} (is : Rd_entry_d i S f) := ((readF i S).mp is).2
   have real {p S} (ps : Rd_entry_d p S F') : Id_pos_d (j Ω) NS S := by
     obtain_dep ⟨pL,sP⟩ := fn.bound_l ps
     obtain ⟨sΩ,nJ⟩ := positive p pL S sP ps
-    exact ⟨sΩ,fun sNS => nJ (trace.2 S (rd_entry_transitive_l tr (map.1.1.output_mem_of_pairMember aF) ps).2 sNS)⟩
+    exact ⟨sΩ,fun sNS => nJ (trace.2 S (rd_entry_transitive_l tr (by chaseₛ) ps).2 sNS)⟩
   have separated {i l S T} (is : Rd_entry_d i S f) (lt : Rd_entry_d l T f) (ne : i ≠ l) : Cl_pair_disjoint_d S T := by
     obtain_dep ⟨p,pi,pS⟩ := recover is
     obtain_dep ⟨q,ql,qT⟩ := recover lt
     obtain_dep ⟨pL,sP⟩ := fn.bound_l pS
     obtain_dep ⟨qL,tP⟩ := fn.bound_l qT
     exact disjoint p pL q qL S sP T tP ⟨pS,qT,fun eq => ne (kpair_injective_l E pi (eq.symm ▸ ql)).1⟩
-  obtain_dep ⟨B,_,oB⟩ := ff.2.2 o ωo
-  obtain_dep ⟨C,_,nC⟩ := ff.2.2 n ωn
+  chaseₛ [ff] at o as ⟨B,_,oB⟩
+  chaseₛ [ff] at n as ⟨C,_,nC⟩
   refine_pack ⟨f,B,C,?_,?_,by balance [separated] ,fun i hi => (ff.2.2 i hi).imp fun _ h => h.2,?_,fun _ _ _ _ => separated⟩
-  · chaseₛ
-  · chaseₛ
-  · chaseₛ
+  · balance via []
+  · balance via []
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax

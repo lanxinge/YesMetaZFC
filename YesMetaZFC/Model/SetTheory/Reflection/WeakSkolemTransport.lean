@@ -21,7 +21,7 @@ theoremₛ Smap_assign_d.fill_l {ω n j s t u v f g}
   intro i hi x y hx hy
   rcases ((hf.2 i x).mp hx).2 with ⟨hin, hx⟩ | ⟨hin, rfl⟩
   · exact (hg.2 i y).mpr ⟨hi, Or.inl ⟨hin, h i hin x y hx hy⟩⟩
-  · exact (hg.2 i y).mpr ⟨hi, Or.inr ⟨hin, hj.2 _ y v hy hu⟩⟩
+  · balance [hg.2]
 
 /-- 有限参数下的公式见证直接由统一满足关系转移。 -/
 theoremₛ Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u v x y}
@@ -36,8 +36,7 @@ theoremₛ Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u 
   obtain_dep ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hi (h.1.1.output_mem_of_pairMember hx)
   obtain_dep ⟨C, hC, he⟩ := h.2
   exact (ssk_wit_decode_l I hZF.1 hn hs hf hf').trans
-    ((he a f' g' ((hC a).mpr ⟨l, F, r, ha⟩) hff' hgg'
-      ((hst.fill_l I h.1.1.1 hu hf hg).update_l I h.1.1.1 hx hf' hg')).trans
+    ((fillₛ he via [(hC a).mpr ⟨l, F, r, ha⟩, (hst.fill_l I h.1.1.1 hu hf hg).update_l I h.1.1.1 hx hf' hg']).trans
         (ssk_wit_decode_l I hZF.1 hn ht hg hg').symm)
 
 /-- 给定一个程序及见证坐标，构造支撑外且不同于该坐标的新变量。 -/
@@ -88,7 +87,7 @@ theoremₛ sfm_atmost_l (hZF) {ω n F i r} (hω hF hi) (hr : M.mem r n) : ∃ k 
   constructor
   · intro h z v hz hv hvT
     obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE q).mp hqE) hi hz
-    exact (read hz hv hw).mp (h z w hz hw) hvT
+    balance [read]
   · intro h z v hz hv
     balance [Iff.mpr, read, h] via [senv_update_exists_l I hZF ((hE f).mp hf) hi hz]
 
@@ -100,28 +99,28 @@ theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
   have wit {z w} (hz : M.PairMember I z w j) := h.wsk_wit_l I hZF ha hi hn hs ht hst hu hz
   constructor
   · intro H
-    obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-    obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+    letₛ E := ⟪ω ⟶ X⟫ using I
+    letₛ K := ⟪ω ⟶ Y⟫ using I
     obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
     obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
     obtain_dep ⟨k, m, G, z, hk, hb, he⟩ := sfm_atmost_l I hZF hω ha.2.1 hi ha.2.2
     obtain_dep ⟨f', hf', hff'⟩ := senv_update_exists_l I hZF hff hk H.1
     obtain_dep ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hk (h.1.1.output_mem_of_pairMember hx)
-    have source : Ssat_d I X R E G m z f' := (he X R E f x f' hE ((hE f).mpr hff) H.1 hf').mpr (by
+    have source : Ssat_d I X R E G m z f' := (fillₛ he via [R, (hE f).mpr hff, H.1]).mpr (by
       intro z w hz hw hT
       exact H.2.2 z hz ((ssk_wit_decode_l I hZF.1 hn hs hf hw).mpr
         ((satisfies_decode_l I hZF.1 hX ha hE).mpr hT)))
     have target := (h.ssat_l I hZF.1 hX hY hb.program hb.root hE hK
       ((hE f').mpr hff') ((hK g').mpr hgg')
       ((hst.fill_l I h.1.1.1 hu hf hg).update_l I h.1.1.1 hx hf' hg')).mp source
-    refine ⟨h.1.1.output_mem_of_pairMember hx, (wit hx).mp H.2.1, ?_⟩
+    refine ⟨by chaseₛ, (wit hx).mp H.2.1, ?_⟩
     intro z hz hT
     obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF hgg hi hz
-    exact (he Y S K g y g' hK ((hK g).mpr hgg) (h.1.1.output_mem_of_pairMember hx) hg').mp target
+    exact (fillₛ he via [S, (hK g).mpr hgg, h.1.1.output_mem_of_pairMember hx]).mp target
       z w hz hw ((satisfies_decode_l I hZF.1 hY ha hK).mp
         ((ssk_wit_decode_l I hZF.1 hn ht hg hw).mp hT))
   · intro H
-    refine ⟨h.1.1.input_mem_of_pairMember hx, (wit hx).mpr H.2.1, ?_⟩
+    refine ⟨by chaseₛ, (wit hx).mpr H.2.1, ?_⟩
     chaseₛ [h.1.1.2, H.2, h.1]
 
 /-- 即使目标的唯一值起初未知属于像，存在量词也将它拉回源结构。 -/
@@ -131,11 +130,11 @@ theoremₛ Smap_d.wsk_unique_exists_l (hZF) ..
     (∃ x, Wsk_unique_d I ω c X u a i s x) ↔ ∃ y, Wsk_unique_d I ω d Y v a i t y := by
   constructor
   · rintro ⟨x, hx⟩
-    obtain_dep ⟨y, _, hxy⟩ := h.1.1.2.2 x hx.1
-    exact ⟨y, by balance [Iff.mp, h.wsk_unique_l]⟩
+    chaseₛ [h.1, hx.1] at x as ⟨y, _, hxy⟩
+    balance [Iff.mp, h.wsk_unique_l]
   · rintro ⟨y, hy⟩
-    obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-    obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+    letₛ E := ⟪ω ⟶ X⟫ using I
+    letₛ K := ⟪ω ⟶ Y⟫ using I
     obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
     obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
     obtain_dep ⟨g', hg', _⟩ := senv_update_exists_l I hZF hgg hi hy.1
@@ -148,16 +147,16 @@ theoremₛ Smap_d.wsk_unique_exists_l (hZF) ..
     obtain_dep ⟨x, f', hx, hf', hT⟩ := (he X R E f ((hE f).mpr hff)).mp source
     have hw := (ssk_wit_decode_l I hZF.1 hn hs hf hf').mpr
       ((satisfies_decode_l I hZF.1 hX ha hE).mpr hT)
-    obtain_dep ⟨y', hy', hxy⟩ := h.1.1.2.2 x hx
+    chaseₛ [h.1] at x as ⟨y', hy', hxy⟩
     have eq := hy.2.2 y' hy' ((h.wsk_wit_l I hZF ha hi hn hs ht hst hu hxy).mp hw)
-    exact ⟨x, (h.wsk_unique_l I hZF hω hX hY ha hi hn hs ht hst hu (eq ▸ hxy)).mpr hy⟩
+    balance [h.wsk_unique_l]
 
 /-- 唯一值与默认值两分支均由初等性推出，不增加任何 Skolem 保持前提。 -/
 theoremₛ Smap_d.wsk_value_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
     (hω) (h : Smap_d I ω c d X Y j)
     (hX hY ha hi hn hs ht hst hu hx) :
     Wsk_value_d I ω c X u a i s x ↔ Wsk_value_d I ω d Y v a i t y := by
-  have eq : x = u ↔ y = v := by chaseₛ
+  chaseₛ as eq : x = u ↔ y = v
   balance [or_congr, h.wsk_unique_l, and_congr, not_congr, h.wsk_unique_exists_l]
 
 /-- 两张实际弱 Skolem 函数图的取值方程；输入域条件从代码及参数图自动推出。 -/

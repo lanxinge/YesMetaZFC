@@ -45,7 +45,7 @@ theoremₛ nv_hit_refine_l (h) {ω κ T X i j A L B}
   obtain ⟨C, cl, yc⟩ := (m.level j L jl).2 Y yi
   obtain ⟨D, da, cd⟩ := m.refines i j A L ij ia jl C cl
   have cb : ¬ Fe_orth_d I ω C B := fun cb => nv_hit_mono_l I yb yc (fe_orth_symm_l I cb)
-  have eq := nv_hit_unique_l I h hw (m.level i A ia).1 da ba cd cb
+  haveₛ eq := nv_hit_unique_l via [(m.level i A ia).1]
   exact ⟨C, cl, eq ▸ cd, nv_hit_mono_l I yx yc⟩
 
 /-- 对种子与节点的交集使用分裂测试，得到严格更晚一层的两个后继。 -/
@@ -67,12 +67,12 @@ theoremₛ nv_seed_split_l (h) {ω κ T X i A B}
       subst L
       obtainₛ O, emp := ⟪∅[M]⟫
       have bb : Fe_subset_d I ω B B := ⟨O, ZF.finite_empty_l I h hw emp, fun _ b => Or.inl b⟩
-      exact (ne ((nv_hit_unique_l I h hw (m.level i A ia).1 ba cl bb (bc C yc)).symm.trans
-        (nv_hit_unique_l I h hw (m.level i A ia).1 ba dl bb (bc D yd)))).elim
+      exact (ne ((fillₛ nv_hit_unique_l via [(m.level i A ia).1, bc C yc]).symm.trans
+        (fillₛ nv_hit_unique_l via [(m.level i A ia).1, bc D yd]))).elim
     · exact ij
     · obtain ⟨E, el, be⟩ := m.refines j i L A ji jl ia B ba
-      exact (ne ((nv_hit_unique_l I h hw (m.level j L jl).1 el cl be (bc C yc)).symm.trans
-        (nv_hit_unique_l I h hw (m.level j L jl).1 el dl be (bc D yd)))).elim
+      exact (ne ((fillₛ nv_hit_unique_l via [(m.level j L jl).1, bc C yc]).symm.trans
+        (fillₛ nv_hit_unique_l via [(m.level j L jl).1, bc D yd]))).elim
   have below C (cl : M.mem C L) (yc : ¬ Fe_orth_d I ω Y C) : Fe_subset_d I ω C B := by
     obtain ⟨E, ea, ce⟩ := m.refines i j A L ij ia jl C cl
     have cb := fun orth => bc C yc (fe_orth_symm_l I orth)

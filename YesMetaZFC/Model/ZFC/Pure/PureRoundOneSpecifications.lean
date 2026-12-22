@@ -81,7 +81,7 @@ theoremₛ membership_spec (hℳ) (output source product : Carrier ℳ)
   apply iff_congr Iff.rfl
   constructor
   · rintro ⟨left, right, hLeft, hRight, hCode, hMember⟩
-    exact ⟨(hProduct element).mpr ⟨left, hLeft, right, hRight, hCode⟩, left, right, hCode, hMember⟩
+    balance via []
   · rintro ⟨hElement, left, right, hCode, hMember⟩
     obtain_dep ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
     obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hCode hActual
@@ -127,12 +127,11 @@ theoremₛ symmetric_difference_spec (hℳ) (output left right union : Carrier �
   have hBound (element : Carrier ℳ) (h : symmetricDifferenceMember ℳ left right element) :
       membership ℳ element union :=
     (hUnion element).mpr (h.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1))
-  exact ⟨fun h element => (h element).trans ⟨fun h => ⟨hBound element h, h⟩, And.right⟩,
-    fun h element => (h element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩⟩
+  balance via []
 
 /-- 具体扩张对任意候选对象满足原语言的 ω 定义实例。 -/
 theoremₛ omega_definition_correct (hℳ candidate) :
-    (Nonlogical.BasicSetTheory.omega_definition_instance (.fvar .here)).satisfies
+    (Nonlogical.BasicSetTheory.omega_definition_instance vₘ[.here]).satisfies
       (templateEnv (.cons candidate .nil) : Env (PureStageSemantics.expansion hℳ).model []
         [Nonlogical.BasicSetTheory.SetSort.set]) := by
   let E := PureStageSemantics.expansion hℳ
@@ -147,6 +146,6 @@ theoremₛ omega_definition_correct (hℳ candidate) :
     PureStageSemantics.inductive_correct hℳ candidate
   change candidate = E.function .omega .nil ↔
     E.relation .isInductiveSet (.cons candidate .nil) ∧ E.function .inductiveCore (.cons candidate .nil) = candidate
-  exact hOmega.symm.trans ((omega_core_spec hℳ candidate _ hCore).trans (and_congr hInductive.symm Iff.rfl))
+  exact hOmega.symm.trans ((fillₛ omega_core_spec via [hCore]).trans (and_congr hInductive.symm Iff.rfl))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRoundOneSpecifications

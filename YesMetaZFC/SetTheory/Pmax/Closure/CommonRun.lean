@@ -43,14 +43,14 @@ private theoremₛ cl_source_restrict_l (K : M.Models KP) {X A B κ f}
       obtain_dep ⟨tf,tp⟩ := (h t).mp tr
       obtain_dep ⟨a,b,ha,_,ab⟩ := (prod t).mp tp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M xy ab
-      exact ⟨ha,t,xy,tf⟩
+      balance via []
     · rintro ⟨xa,t,xy,tf⟩
       have yk := (fn.bound_l ⟨t,xy,tf⟩).2
       exact ⟨t,xy,(h t).mpr ⟨tf,(prod t).mpr ⟨x,y,xa,yk,xy⟩⟩⟩
   refine ⟨r,by balance [closed] ,⟨?_,?_,?_⟩,exactRead⟩
   · intro t ht
     obtain_dep ⟨a,b,ha,hb,ab⟩ := (prod t).mp ((h t).mp ht).2
-    exact ⟨a,ha,b,hb,ab⟩
+    balance via []
   · chaseₛ
   · chaseₛ
 
@@ -70,7 +70,7 @@ private theoremₛ cl_positive_split_l {X κ J P p A}
     apply pos (id.down T p tJ ((power p).mp pP).1 ?_)
     intro x xp
     by_cases xa : M.mem x A
-    · exact (t x).mpr (.inl ((b x).mpr ⟨xp,xa⟩))
+    · balance via []
     · exact (t x).mpr (.inr ((d x).mpr ⟨xp,(c x).mpr ⟨field.bounds p pP x xp,xa⟩⟩))
   · exact ⟨B,bp,bj,fun x xb => ((b x).mp xb).1,.inl fun x xb => ((b x).mp xb).2⟩
 
@@ -83,8 +83,8 @@ theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
   obtain_dep ⟨p',p'P,nj,sub,dec⟩ : ∃ p', M.mem p' P ∧ ¬ M.mem p' J ∧ M.MemberSubset p' p ∧
       (M.MemberSubset a κ → M.MemberSubset p' a ∨ ∀ x, M.mem x p' → ¬ M.mem x a) := by
     by_cases s : M.MemberSubset a κ
-    · obtain_dep ⟨p',pP,nj,sub,h⟩ := cl_positive_split_l id power field pP pos ((power a).mpr ⟨aX,s⟩)
-      exact ⟨p',pP,nj,sub,fun _ => h⟩
+    · obtain_dep ⟨p',pP,nj,sub,h⟩ := fillₛ cl_positive_split_l via [(power a).mpr ⟨aX,s⟩]
+      balance via []
     · exact ⟨p,pP,pos,fun _ h => h,fun h => (s h).elim⟩
   have decide {q} (s : M.MemberSubset q p') (aκ : M.MemberSubset a κ) :
       M.MemberSubset q a ∨ ∀ x, M.mem x q → ¬ M.mem x a :=
@@ -103,7 +103,7 @@ theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
           (fun x y xs xy => reg x (hit x xs) y (rf.bound_l xy).2 ((read x y).mp xy).2)
         have qS x qx := ((hr x).mp qx).1
         refine ⟨q,(power q).mpr ⟨qX,qp.1⟩,qp.2,qS,.inr ⟨y,yk,fun x qx => ?_⟩⟩
-        exact ⟨hit x (qS x qx),((read x y).mp ((hr x).mp qx).2).2⟩
+        balance via []
       · exact ⟨s,sP,sj,fun _ h => h,.inl miss⟩
     have qp x hx := subS x (qs x hx)
     refine_pack ⟨q,qP,qj,fun x h => sub x (qp x h),decide qp,fun B _ _ bfn _ => ?_⟩
@@ -157,25 +157,25 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
   let I := kp_pair_l K
   obtainₛ S, prod := ⟪ω ×ₖ Q⟫
   let φ : Delta0BinarySchema 5 := {
-    code := closedₛ cl_run_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    code := closedₛ set! (n s ω X Q κ e) ⟪⌜cl_run_pick_m⌝ₚ(ω, X, Q, κ, e, s, n)⟫
     delta0 := deltaₛ cl_run_pick_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [ω,X,Q,κ,e].get i,fun _ => ω⟩
   have sat s n : φ.toBinarySchema.denote ρ s n ↔ Cl_run_pick_d ω X Q κ e s n := readₛ cl_run_pick_sat_l K.1 ..
   obtain_dep ⟨G,gf,choose⟩ := cl_least_ordinal_l K φ ρ (X := S) (hw.isOrdinal K) (fun s hs => by
     obtain_dep ⟨i,iw,p,pQ,tag⟩ := (prod s).mp hs
-    obtain_dep ⟨a,aX,ia⟩ := ef.2.1 i iw
+    chaseₛ [ef] at i as ⟨a,aX,ia⟩
     obtain_dep ⟨pP,nj⟩ := (pos p).mp pQ
-    obtain_dep ⟨q,qP,qj,sub,task⟩ := cl_common_task_refine_l K id power field pP nj aX
+    obtain_dep ⟨q,qP,qj,sub,task⟩ := fillₛ cl_common_task_refine_l via []
     obtain_dep ⟨n,nq⟩ := onto q ((power q).mp qP).1
     exact ⟨n,(ef.bound_l nq).1,(sat s n).mpr
       ⟨i,iw,p,pQ,a,aX,q,(pos q).mpr ⟨qP,qj⟩,tag,ia,nq,sub,task⟩⟩)
   let ψ : Delta0BinarySchema 4 := {
-    code := closedₛ cl_run_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (t s ω Q e G) ⟪⌜cl_run_next_m⌝ₚ(ω, Q, e, G, s, t)⟫
     delta0 := deltaₛ cl_run_next_delta_l .. }
   let η : Env M 4 := ⟨fun i => [ω,Q,e,G].get i,fun _ => ω⟩
   have step s t : ψ.toBinarySchema.denote η s t ↔ Cl_run_next_d ω Q e G s t := readₛ cl_run_next_sat_l K ..
   obtain_dep ⟨T,tf,values⟩ := co_bounded_graph_l K ψ η (A := S) (B := S) (fun s hs => by
-    obtain_dep ⟨n,nw,sn⟩ := gf.2.1 s hs
+    chaseₛ [gf] at s as ⟨n,nw,sn⟩
     obtain_dep ⟨i,iw,p,pQ,a,aX,q,qQ,sp,ia,nq,sub,task⟩ := (sat s n).mp (choose s n sn)
     obtain_dep ⟨j,succ,jw⟩ := hw.1.2 i iw
     obtain_dep ⟨t,tq⟩ := I.total j q
@@ -202,10 +202,9 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
   obtain ⟨s₀,tag₀⟩ := I.total z p₀
   obtain_dep ⟨h,hf,zero,iterate⟩ := kp_iterate_l K sep hw empty ((prod s₀).mpr ⟨z,zw,p₀,pQ,tag₀⟩) tf
   let χ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (kpair0_m .newest (.bound 2) (.bound 1)))
+    code := closedₛ set! (y x z R) ⟪∃ v ∈ z, ⌜rd_entry0_m⌝ₚ(x, v, R) ∧ ⌜kpair0_m⌝ₚ(v, x, y)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
-  let ξ : Env M 2 := ⟨Fin.cases S (fun _ => h),fun _ => h⟩
+  let ξ := envₛ[S, h]
   have atStage i p : χ.toBinarySchema.denote ξ i p ↔
       ∃ s, M.mem s S ∧ Rd_entry_d i s h ∧ KPair_d M s i p := by
     simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
@@ -229,8 +228,8 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
       obtain_dep ⟨p,_,ip⟩ := ih
       obtain_dep ⟨s,_,is,sp⟩ := (atStage i p).mp ip
       obtain_dep ⟨k,ks,kw⟩ := hw.1.2 i iw
-      obtain_dep ⟨t,tS,jt⟩ := hf.2.1 j (ks.eq K.1 succ ▸ kw)
-      obtain_dep ⟨i',j',p',q,sp',tq,ss,_,_⟩ := advance (iterate i j s t succ is jt)
+      chaseₛ [hf, (ks.eq K.1 succ ▸ kw)] at j as ⟨t,tS,jt⟩
+      obtain_dep ⟨i',j',p',q,sp',tq,ss,_,_⟩ := advance (fillₛ iterate via [])
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp' sp
       have jq := (atStage j q).mpr ⟨t,tS,jt,ss.eq K.1 succ ▸ tq⟩
       exact ⟨q,point j q jq,jq⟩

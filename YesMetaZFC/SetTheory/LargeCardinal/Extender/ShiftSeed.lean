@@ -59,11 +59,11 @@ include oa ly dy target motion col image
 omit push in
 theoremₛ Ew_square_d.seed_l (sq : Ew_square_d J L J' τ)
     (old : Ew_seeds_d ω d ζ J) (new : Ew_seeds_d ω δ ζ' J')
-    (nw : M.mem n ω) (ha : Co_inj0_d n ζ a) (ab : Cp0_d n ζ ζ' a s b) :
+    (nw ha ab) :
     Rd_entry_d a b τ := by
   have dx := map.inject.1.input_mem_of_pairMember dd
-  have src := ja_generated_source_l Z hw ob lx dx
-  obtain_dep ⟨p,q,pq,left,right⟩ := motion.projections_l Z hw src map dd sub inj raw nw ha ab
+  haveₛ src := ja_generated_source_l via [lx]
+  obtain_dep ⟨p,q,pq,left,right⟩ := fillₛ motion.projections_l via []
   obtain ⟨pg,qg⟩ := motion.1.bound_l pq
   obtain_dep ⟨r,ra,eval⟩ := old nw ha
   have pa : Rd_entry_d p a J := by
@@ -75,6 +75,6 @@ theoremₛ Ew_square_d.seed_l (sq : Ew_square_d J L J' τ)
   refine (sq a b).mpr ⟨p,q,pa,pq,out.replace_l Z hw oa ly dy target image qg wb ?_⟩
   intro e fe
   obtain_dep ⟨t,ct⟩ := cp0_exists_l k ab.1 fe
-  exact ⟨t,right e t ct,(value e fe t).mpr ct⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

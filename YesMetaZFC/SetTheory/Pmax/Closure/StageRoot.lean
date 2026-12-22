@@ -55,23 +55,23 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
   obtain_dep ⟨o,eo,ow⟩ := hw.1.1
   have eq := K.1.eq_of_same_members o z (fun x => iff_of_false (eo x) (zero x))
   have oz := (hw.isOrdinal K).mem (eq ▸ ow)
-  obtainₛ α, hα := ⟪succₛ(z)⟫
+  letₛ α := ⟪succₛ(z)⟫
   have ord := KP.successor_isOrdinal K oz hα
   have one {t} (ht : M.mem t α) : t = z :=
     ((hα t).mp ht).elim (fun e => (zero t e).elim) (K.1.eq_of_same_members t z)
   obtain_dep ⟨T,order,tr,_⟩ := it_linear_order_l K ord
-  obtainₛ P, hP := ⟪{δ}⟫
+  letₛ P := ⟪{δ}⟫
   obtain_dep ⟨H,hH,hr⟩ := fn0_constant_l K (A := α) ((hP δ).mpr rfl)
-  obtainₛ B, hB := ⟪{a}⟫
+  letₛ B := ⟪{a}⟫
   obtain_dep ⟨As,asf,ar⟩ := fn0_constant_l K (A := α) ((hB a).mpr rfl)
   obtain_dep ⟨e,_,es⟩ := fn0_identity_l K X
-  obtainₛ V, hV := ⟪{e}⟫
+  letₛ V := ⟪{e}⟫
   obtain_dep ⟨L,lf,lv⟩ := fn0_constant_l K (A := T) ((hV e).mpr rfl)
   have common t s f : It_map_d L t s f ↔ Rd_entry_d t s T ∧ f = e := by
     exact ⟨fun ⟨r,tag,rf⟩ => ⟨⟨r,tag,((lv r f).mp rf).1⟩,((lv r f).mp rf).2⟩,
       fun ⟨⟨r,tag,rt⟩,eq⟩ => ⟨r,tag,(lv r f).mpr ⟨rt,eq⟩⟩⟩
   let φ : BinarySchema 4 := {
-    code := closedₛ cl_root_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (p i ω α T N) ⟪⌜cl_root_column_m⌝ₚ(ω, α, T, N, i, p)⟫ }
   let ρ : Env M 4 := ⟨fun i => [ω,α,T,N].get i,fun _ => T⟩
   have sat i p : φ.denote ρ i p ↔ ∃ Q G e c Y R, Rd_entry_d i Y N ∧ Smem_d I c Y R ∧ KPair_d M p Q G ∧
       It_diagram_d I ω α T Q G ∧ (∀ t d, Rd_entry_d t d Q ↔ M.mem t α ∧ d = c) ∧
@@ -140,7 +140,7 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
     ⟨qf,qd,gf,gd,af.1,af.2.1,?_,packages,?_,?_,?_,?_,?_,?_,hf.1,hf.2.1,lg.1,lg.2.1,?_,?_,?_⟩,
     (hr z δ).mpr ⟨hα.predecessor_mem,rfl⟩,(ar z a).mpr ⟨hα.predecessor_mem,rfl⟩,
     (common z z e).mpr ⟨order.refl z hα.predecessor_mem,rfl⟩,wp,(sread z p).mpr ⟨hα.predecessor_mem,rfl⟩,charts⟩
-  · chaseₛ
+  · balance via []
   · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
     obtain_dep ⟨f₀,c,Y,R,iy,sm,_,qs,gs,fs⟩ := col i Q G iq ig
     obtain_dep ⟨g₀,d,V,S,iv,sn,_,qv,gv,vs⟩ := col l Q' G' lq lg
@@ -154,18 +154,18 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
         (fs : ∀ x y, Rd_entry_d x y f ↔ M.mem x W ∧ x = y) x y :
         Rd_entry_d x y f ↔ M.mem x W ∧ Rd_entry_d x y e := (fs x y).trans
       ⟨fun ⟨xW,eq⟩ => ⟨xW,(es x y).mpr ⟨row_into iw x xW,eq⟩⟩,fun ⟨xW,xy⟩ => ⟨xW,((es x y).mp xy).2⟩⟩
-    exact ⟨f₁.symm ▸ eqY.symm ▸ one iy fs,g₁.symm ▸ eqV.symm ▸ one iv vs⟩
+    balance [f₁.symm, eqY.symm, g₁.symm, eqV.symm]
   · intro i Q t s j c Y R d V S iq tj tc sd sy sv
     obtain_dep ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
     obtain_dep ⟨_,c₀,Y₀,R₀,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
     chaseₛ
-  · chaseₛ
-  · chaseₛ
-  · chaseₛ
+  · balance via []
+  · balance via []
+  · balance via []
   · intro t s hs ts
     exact (zero t (one hs ▸ ts)).elim
-  · chaseₛ
-  · chaseₛ
+  · balance via []
+  · balance via []
   · intro t s k l ts tk sl
     exact (zero t (one ((hr s l).mp sl).1 ▸ ts)).elim
 
@@ -194,6 +194,6 @@ theoremₛ Cl_limit_row_table_d.root_run_l {ω Ω z δ a E F N J X}
   intro t ht
   have eq := ((len t).mp ht).elim (fun tz => (zero t tz).elim) (K.1.eq_of_same_members t z)
   subst t
-  exact_pack ⟨δ,a,F,N,J,X,h,zδ,za,charts⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

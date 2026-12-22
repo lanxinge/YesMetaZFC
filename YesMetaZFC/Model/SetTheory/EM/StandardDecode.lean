@@ -27,7 +27,7 @@ theoremₛ ssat_standard_l (z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
         ssat_rel_l I z hF hH ra op hE hf (read i hi) (read j hj)⟩
     · refine ⟨st_eq_m (v i) (v j), by balance [st_eq_closed_l, closed] , fun _ ext hE hH ρ f hf read => ?_⟩
       rw [st_eq_sat_l ext]
-      exact (ssat_eq_l I z hF hH ra op hE hf (read i hi) (read j hj)).trans
+      exact (fillₛ ssat_eq_l via [read i hi, read j hj]).trans
         ⟨Subtype.ext, congrArg Subtype.val⟩
     · obtain_dep ⟨p,np⟩ := (wt_num_members_l z.1 nr i).mp hi
       obtain_dep ⟨q,nq⟩ := (wt_num_members_l z.1 nr j).mp hj
@@ -41,7 +41,7 @@ theoremₛ ssat_standard_l (z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
       obtain_dep ⟨φ,fc,rp⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr j hj) np w wc
       refine ⟨.existsE φ,fc,?_⟩
       intro c X R E H source ext hE hH ρ f hf read
-      refine (ssat_exists_l I z hF hH ra op hf).trans ?_
+      refine (fillₛ ssat_exists_l via []).trans ?_
       change (∃ x g, M.mem x X ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n j g) ↔ ∃ y, _
       have eval (y : (smdl_structure_l I (R := R) source.2.1).Domain) g
           (hg : Senv_update_d I f i y.val g) l (hl : M.mem l ω) :
@@ -51,10 +51,9 @@ theoremₛ ssat_standard_l (z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
         · exact (hg.2 l _).mpr (Or.inr ⟨e,by simpa [w,e] using read l hl⟩)
       constructor
       · rintro ⟨x,g,hx,hg,hs⟩
-        exact ⟨⟨x,hx⟩,(rp source ext hE hH (ρ.push ⟨x,hx⟩) g ((hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx))
-          (eval ⟨x,hx⟩ g hg)).mp hs⟩
+        exact ⟨⟨x,hx⟩,(fillₛ rp via [(hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx), eval ⟨x,hx⟩ g hg]).mp hs⟩
       · rintro ⟨y,hy⟩
         obtain_dep ⟨g,hg,fg⟩ := senv_update_exists_l I z ((hE f).mp hf) hi y.property
-        exact ⟨y.val,g,y.property,hg,(rp source ext hE hH (ρ.push y) g ((hE g).mpr fg) (eval y g hg)).mpr hy⟩
+        exact ⟨y.val,g,y.property,hg,(fillₛ rp via [(hE g).mpr fg, eval y g hg]).mpr hy⟩
 
 end YesMetaZFC.SetTheory.Internal

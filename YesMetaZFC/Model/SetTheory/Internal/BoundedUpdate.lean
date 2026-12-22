@@ -21,7 +21,7 @@ theoremₛ se_key_delta_l {n} (p i : Term n) : (se_key_m p i).IsDelta0 :=
 theoremₛ se_key_l (tag : KPair_d M p j y) : Se_key_d p i ↔ j = i := by
   constructor
   · rintro ⟨_,_,_,_,pair⟩
-    exact (kpair_injective_l M tag pair).1
+    chaseₛ
   · rintro rfl
     balance via [(kpair_union_l M tag y).mpr (.inr rfl)]
 

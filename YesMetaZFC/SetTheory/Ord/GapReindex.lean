@@ -37,19 +37,19 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
       obtain_dep ⟨y, _, ny⟩ := r.inject.1.2.2 n (l.inject.1.input_mem_of_pairMember nx)
       exact ⟨y, .inr ⟨n, nx, ny⟩⟩
     rcases ok.compare_eq_l Z.1 xk ak with eq | lt | gt
-    · exact jump (.inl eq.symm)
+    · balance [jump]
     · exact ⟨x, .inl ⟨lt, rfl⟩⟩
-    · exact jump (.inr gt)
+    · balance [jump]
   case unique =>
     rintro x _ y z (⟨xa, rfl⟩ | ⟨n, nx, ny⟩) (⟨xa', rfl⟩ | ⟨m, mx, mz⟩)
     · rfl
     · exact (early mx xa).elim
     · exact (early nx xa').elim
-    · exact r.inject.1.1.2 m y z (l.inject.2 n m x nx mx ▸ ny) mz
+    · balance [r.inject.1.1.2, l.inject.2]
   case bound =>
     rintro x y xk (⟨_, rfl⟩ | ⟨n, nx, ny⟩)
     · exact xk
-    · exact (lowR ny).mp ((lowL nx).mpr xk)
+    · balance [lowR]
   have edge n x y (nk : M.mem n κ) (nx : M.PairMember I n x u) (ny : M.PairMember I n y v) :=
     (read x y).mpr ⟨(lowL nx).mp nk, .inr ⟨n, nx, ny⟩⟩
   refine ⟨f, ⟨ab, bk, fn, fun x xa => (read x x).mpr ⟨ok.transitive a ak x xa, .inl ⟨xa, rfl⟩⟩,
@@ -58,7 +58,7 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
     have zk := ok.empty_mem_of_nonempty k ⟨b, bk⟩ hz
     obtain_dep ⟨x, _, zx⟩ := l.inject.1.2.2 z (sub z zk)
     obtain_dep ⟨y, _, zy⟩ := r.inject.1.2.2 z (sub z zk)
-    exact (l.root_l (sub a ak) hz zx).symm ▸ (r.root_l (sub b bk) hz zy).symm ▸ edge z x y zk zx zy
+    balance [l.root_l, r.root_l]
   · intro i j x y ix jy
     obtain_dep ⟨ik, left⟩ := (read i x).mp ix
     obtain_dep ⟨jk, right⟩ := (read j y).mp jy
@@ -71,24 +71,23 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
         ((r.range y).mp ⟨n, ny⟩).2.elim (· ▸ ib) (fun by' => oy.transitive b by' i ib)⟩
     rcases left with ⟨ia, rfl⟩ | ⟨n, ni, nx⟩ <;> rcases right with ⟨ja, rfl⟩ | ⟨m, mj, my⟩
     · rfl
-    · exact iff_of_true (small ia mj my).1 (small ia mj my).2
+    · balance [iff_of_true]
     · obtain_dep ⟨ji, jx⟩ := small ja ni nx
       exact iff_of_false (fun ij => KP.mem_irrefl_d k j ((ok.mem jk).transitive i ij j ji))
         (fun xj => KP.mem_irrefl_d k j ((ok.mem jk).transitive x xj j jx))
-    · exact (l.order n m i j ni mj).symm.trans (r.order n m x y nx my)
+    · balance [l.order, r.order]
   · intro y yk by'
     obtain_dep ⟨n, ny⟩ := (r.range y).mpr ⟨sub _ yk, .inr by'⟩
     obtain_dep ⟨x, _, nx⟩ := l.inject.1.2.2 n (r.inject.1.input_mem_of_pairMember ny)
-    exact ⟨x, edge n x y ((lowR ny).mpr yk) nx ny⟩
+    balance via []
 
-theoremₛ ot_gap_reindex_l {α} (reg : M.IsRegularCardinal I κ) (ab bk)
-    (sa : M.SuccessorOf α κ) :
+theoremₛ ot_gap_reindex_l .. (reg : M.IsRegularCardinal I κ) (ab bk sa) :
     ∃ f u v, Ot_shift_d I κ a b f ∧ Ot_reindex_d I α a α u ∧ Ot_reindex_d I α b α v ∧
       M.PairMember I κ κ u ∧ M.PairMember I κ κ v ∧
       ∀ n x y, M.mem n κ → M.PairMember I n x u → M.PairMember I n y v → M.PairMember I x y f := by
   obtain_dep ⟨u, l, ku⟩ := ot_cardinal_tail_l I Z reg (reg.isCardinal.1.transitive b bk a ab) sa
   obtain_dep ⟨v, r, kv⟩ := ot_cardinal_tail_l I Z reg bk sa
-  balance via [ot_gap_pair_l I Z reg.isCardinal.1 ab bk sa l r ku kv]
+  balance via [(fillₛ ot_gap_pair_l via [reg.isCardinal.1])]
 
 theoremₛ Ot_shift_d.fixed_tail_l {t} (reg) (s : Ot_shift_d I κ a b f)
     (bt : M.mem b t) (tt : M.PairMember I t t f) (xk : M.mem x κ) (xt : ¬ M.mem x t) :
@@ -105,6 +104,6 @@ theoremₛ Ot_shift_d.fixed_tail_l {t} (reg) (s : Ot_shift_d I κ a b f)
   · exact (xt lt).elim
   obtain_dep ⟨z,zx⟩ := r.onto_l I xk gt
   obtain_dep ⟨_, y, zy, yx⟩ := (edge z x).mp zx
-  exact (r.map_l I).1.2 z y x zy zx ▸ yx
+  balance [r.map_l]
 
 end YesMetaZFC.SetTheory

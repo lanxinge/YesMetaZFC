@@ -66,11 +66,11 @@ theoremₛ oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
           subst b'
           exact Z.1.eq_of_same_members D C (fun x => (db x).trans (cb x).symm)
         · exact (not' ⟨b,bf,cf⟩).elim
-      · obtain ⟨H,_,ah⟩ := gf.2.2 α αν
+      · chaseₛ [gf] at α as ⟨H,_,ah⟩
         have series := (gd α H ah).1
         obtain ⟨D,id⟩ := (series.2.1 i).mp ik
         obtain ⟨_,a,ak,bound⟩ := series.2.2.1 i D id
-        obtain ⟨C,cd,_,_⟩ := oc_shelah_direct_l I Z no αν bound ak Tt
+        obtain ⟨C,cd,_,_⟩ := fillₛ oc_shelah_direct_l via []
         refine finish (Or.inr ⟨at',Or.inr ⟨exc,H,D,ah,id,cd⟩⟩) ?_
         intro C' h
         rcases h with ⟨nt,_⟩ | ⟨_,⟨b',bf',cf',_⟩ | ⟨_,H',D',ah',id',cd'⟩⟩
@@ -92,7 +92,7 @@ theoremₛ oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
   let hf := run.1.2
   refine ⟨H,hf.1,hf.2.1,?_⟩
   intro α C ac
-  have αν := hf.input_mem_of_pairMember ac
+  chaseₛ as αν : M.mem α ν
   obtain ⟨F,res,step⟩ := run.2 α αν C ac
   obtain ⟨β,bd,v⟩ := (sat F C).mp step
   have e := bd.eq Z.1 (res.isDomainOf hf.2.1 (no.transitive α αν))

@@ -20,11 +20,11 @@ theoremₛ dj_table_pull_l (Z : M.Models ZF) {α β e F}
       ∀ i j x, Rd_entry_d i j e → (Rd_entry_d i x G ↔ Rd_entry_d j x F) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D,hD⟩ := it_model_family_l k hf dom
+  obtainₛ D from it_model_family_l k hf dom
   obtainₛ G, fg, read := ⟪F ∘ e⟫ via he, (fn0_function_l k hD)
   refine ⟨G,fg.1,fg.2.1,fun i j x ij => (read i x).trans ⟨?_,?_⟩⟩
   · chaseₛ
-  · exact fun jx => ⟨he.input_mem_of_pairMember ij,j,ij,jx⟩
+  · chaseₛ
 
 variable (e : Extensional M) in
 private set_predicate Dj_tag_shift_d / dj_tag_shift_m (F r s) in M using e :=
@@ -55,17 +55,17 @@ theoremₛ Dj_history_d.reindex_l (Z) {D X V α L Q G K U δ β e}
   obtain_dep ⟨l,ol,read, _⟩ := it_linear_order_l k r.ordinal
   have order {i j x y} (ix : Rd_entry_d i x e) (jy : Rd_entry_d j y e) : Rd_entry_d i j l ↔ Rd_entry_d x y L := by
     have eq : i = j ↔ x = y := ⟨fun eq => he.1.2 i x y ix (eq.symm ▸ jy),fun eq => r.inject.2 i j y (eq ▸ ix) jy⟩
-    exact ((read i j).trans ((and_iff_right (he.input_mem_of_pairMember ix)).trans
-      ((and_iff_right (he.input_mem_of_pairMember jy)).trans (or_congr eq (r.order i j x y ix jy))))).trans
-      ((dj_linear_order_read_l k h.relation.order h.linear).trans ((and_iff_right (he.output_mem_of_pairMember ix)).trans
-        (and_iff_right (he.output_mem_of_pairMember jy)))).symm
+    exact ((read i j).trans ((and_iff_right (by chaseₛ)).trans
+      ((and_iff_right (by chaseₛ)).trans (or_congr eq (r.order i j x y ix jy))))).trans
+      ((dj_linear_order_read_l k h.relation.order h.linear).trans ((and_iff_right (by chaseₛ)).trans
+        (and_iff_right (by chaseₛ)))).symm
   obtainₛ (point) F, ff, readF := ⟪u ∈ l ↦ v ∈ L | Dj_tag_shift_d(e, u, v)⟫ using I
   case value =>
     intro u ul
     obtain_dep ⟨i,j,ij⟩ := ol.relation u ul
     obtain ⟨hi,hj⟩ := ol.bound i j ⟨u,ij,ul⟩
-    obtain_dep ⟨x,_,ix⟩ := he.2.2 i hi
-    obtain_dep ⟨y,_,jy⟩ := he.2.2 j hj
+    chaseₛ [he] at i as ⟨x,_,ix⟩
+    chaseₛ [he] at j as ⟨y,_,jy⟩
     obtain_dep ⟨v,xy⟩ := I.total x y
     refine ⟨v, ?_, ⟨i,j,x,y,ij,ix,jy,xy⟩, ?_⟩
     · obtain_dep ⟨w,wxy,wL⟩ := (order ix jy).mp ⟨u,ij,ul⟩

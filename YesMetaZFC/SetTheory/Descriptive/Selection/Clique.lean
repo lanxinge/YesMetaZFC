@@ -60,9 +60,9 @@ theoremₛ dpc_pool_l (A R : M.Domain) : ∃ P, Dpc_pool_d A R P := by
     fun y h => (add y).mpr (.inl h),(add x).mpr (.inr rfl),fun y h => (add y).mp h⟩
   intro y yq z zq
   rcases (add y).mp yq with yp | rfl <;> rcases (add z).mp zq with zp | eq
-  · exact cl.2 _ yp _ zp
-  · exact eq.symm ▸ (ok.2 _ yp).2
-  · exact (ok.2 _ zp).1
+  · balance [cl.2]
+  · balance [eq.symm, ok.2]
+  · balance [ok.2]
   · subst z
     exact ok.1
 
@@ -75,8 +75,8 @@ theoremₛ Dpc_select_d.extend_l (h : Dpc_select_d A R D S) (pool : Dpc_pool_d A
   exact ⟨q,qp,fun y yq => (sub y yq).elim (ps y) (fun e => e.symm ▸ xs),pq,xq⟩
 
 theoremₛ Dpc_select_d.survive_l (k : M.Models KP) (h : Dpc_select_d A R D S)
-    (pool : Dpc_pool_d A R P) (hist : Dpc_kernel_d P D U α B F)
-    (pp : M.mem p P) (ps : M.MemberSubset p S) : M.mem p U := by
+    (pool) (hist : Dpc_kernel_d P D U α B F)
+    (pp ps) : M.mem p U := by
   obtainₛ G,read := ⟪q ∈ P | q ⊆ S⟫ via₀ k
   refine hist.greatest_l k (G := G) (fun _ hy => ((read _).mp hy).1) ?_ p ((read p).mpr ⟨pp,ps⟩)
   intro q qg d dd

@@ -41,9 +41,9 @@ theoremₛ Dmap_d.push_extension_l {P R z Q S w F a} (h O L) (ha : M.mem a Q)
     ⟨h.regular_l L,h.functional,fun p q pq =>
       ⟨(h.domain p q pq).2.1,(h.domain p q pq).2.2,top q (h.domain p q pq).2.1⟩,
       fun q hq => h.dense q hq.1 hq.2.1⟩
-  have target := localMap.push_generic_l hZF L ha generic
-  have iso := h.ground_l hZF O L target
+  haveₛ target := localMap.push_generic_l via []
+  haveₛ iso := h.ground_l via []
   rw [h.pull_push_l hZF O L generic] at iso
-  exact ⟨target,iso⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -39,7 +39,7 @@ private theoremₛ eg_single_delta_l {n} (z d C D h f : Term n) : (eg_single_m z
 include Z in
 theoremₛ eg_single_support_l (zero : Num_d 0 z) (step : M.SuccessorOf n z) (iz : M.mem i ζ) :
     ∃ a, Co_inj0_d n ζ a ∧ Rd_entry_d z i a := by
-  obtainₛ a,fn,read := ⟪n ↦ i ∈ ζ⟫ using I via iz
+  obtainₛ a,fn,read := ⟪n ↦ i ∈ ζ⟫ using I
   have one u (un : M.mem u n) : u = z :=
     ((step u).mp un).elim (fun h => (zero _ h).elim) (Z.1.eq_of_same_members u z)
   exact ⟨a,⟨fn0_of_function_l k fn,fun u hu v hv _ _ _ _ => (one u hu).trans (one v hv).symm⟩,
@@ -64,14 +64,13 @@ theoremₛ eg_single_names_l (cc : Rd_entry_d C C' π)
   obtain_dep ⟨a,inj,zi⟩ := eg_single_support_l Z (show Num_d 0 z from empty) step iz
   obtain_dep ⟨D,D',_,sp,ds,sp'⟩ := src.spaces_l Z hw map dd nw
   have zv := src.closed.naturals_l Z hw dv _ zw
-  have zz := map.natural_l Z hw src.transitive zw zv
+  haveₛ zz := map.natural_l via [src.transitive]
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ eg_first_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (s v z d h) ⟪⌜eg_first_m⌝ₚ(z, d, h, v, s)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let η : Env M 3 := ⟨fun t => [z,d,h].get t,fun _ => V⟩
   have sat v s : φ.denote η v s ↔ Eg_first_d z d h v s := readₛ eg_first_sat_l Z.1 ..
-  obtain_dep ⟨f,fv,fun',read⟩ := src.uniform_l Z nw sp cv φ η
-    (Fin.cases zv (Fin.cases dv (Fin.cases hv (fun t => t.elim0)))) (by
+  obtain_dep ⟨f,fv,fun',read⟩ := src.uniform_l Z nw sp cv φ η (by rowₛ) (by
       intro s sd
       obtain_dep ⟨u,ud,zu⟩ := ((sp s).mp sd).2.1 z step.predecessor_mem
       obtain_dep ⟨v,vc,uv⟩ := fn.2.1 u ud

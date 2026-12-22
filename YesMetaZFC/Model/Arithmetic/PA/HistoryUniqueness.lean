@@ -18,11 +18,11 @@ theoremₛ extend_m (b c n v : num_l ℳ) :
     ∃ d e, graph_l d e n v ∧
       ∀ i, lt_l i n → ∀ a, graph_l d e i a ↔ graph_l b c i a := by
   let φ : OpenFormula signature_m [.num, .num, .num, .num, .num, .num] :=
-    .disj (.conj (lt_m (.fvar (.there .here)) (.fvar (.there (.there .here))))
-      (Logic.Arithmetic.Beta.graph_m (.fvar (.there (.there (.there (.there (.there .here))))))
-        (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there .here)) (.fvar .here)))
-      (.conj (.equal (.fvar (.there .here)) (.fvar (.there (.there .here))))
-        (.equal (.fvar .here) (.fvar (.there (.there (.there .here))))))
+    .disj (.conj (lt_m vₘ[.there .here] vₘ[.there (.there .here)])
+      (Logic.Arithmetic.Beta.graph_m vₘ[.there (.there (.there (.there (.there .here))))]
+        vₘ[.there (.there (.there (.there .here)))] vₘ[.there .here] vₘ[.here]))
+      (.conj (.equal vₘ[.there .here] vₘ[.there (.there .here)])
+        (.equal vₘ[.here] vₘ[.there (.there (.there .here))]))
   let η := ((((Env.empty (M := ℳ)).pushFree b).pushFree c).pushFree v).pushFree n
   have hφ (i a : num_l ℳ) : φ.satisfies ((η.pushFree i).pushFree a) ↔
       (lt_l i n ∧ graph_l b c i a) ∨ (i = n ∧ a = v) := by
@@ -114,7 +114,7 @@ theoremₛ step_m {x n y z} (h : graph_l R S x n y) (hz : S x n y z) :
   intro i hi
   rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hEq | hin
   · subst i
-    exact ⟨y, z, (h n hns y).mpr hn, hz', hz⟩
+    balance via []
   · obtain_dep ⟨a, v, ha, hv, hG⟩ := hS i hin
     exact ⟨a, v, (h i hi a).mpr ha,
       (h (succ_l i) ((lt_succ_m (PA.qf_models_m hPA)).mpr hin) v).mpr hv, hG⟩
@@ -123,7 +123,7 @@ include hF hG in
 theoremₛ total_m (hR : ∀ x, ∃ a, R x a) (hS : ∀ x i a, ∃ d, S x i a d) (x n : num_l ℳ) :
     ∃ y, graph_l R S x n y := by
   let φ : OpenFormula signature_m [.num, .num] := .existsE .num
-    (Logic.Arithmetic.History.graph_m F G (.fvar (.there .here)) (.fvar .here) (.bvar .here))
+    (Logic.Arithmetic.History.graph_m F G vₘ[.there .here] vₘ[.here] bₘ[.here])
   have hφ (n : num_l ℳ) : φ.satisfies ((Env.empty.pushFree x).pushFree n) ↔
       ∃ y, graph_l R S x n y := by
     simp only [φ, Formula.satisfies, graph_sat_m F G R S hF hG]
@@ -159,13 +159,13 @@ theoremₛ unique_m {R : num_l ℳ → num_l ℳ → Prop}
   obtain_dep ⟨b, c, ⟨a, hRa, ha⟩, hy, h₁⟩ := hy
   obtain_dep ⟨d, e, ⟨v, hRv, hv⟩, hz, h₂⟩ := hz
   let φ : OpenFormula signature_m [.num, .num, .num, .num, .num, .num] :=
-    .imp (le_m (.fvar .here) (.fvar (.there .here)))
+    .imp (le_m vₘ[.here] vₘ[.there .here])
       (.forallE .num (.forallE .num (.imp
-        (Logic.Arithmetic.Beta.graph_m (.fvar (.there (.there .here)))
-          (.fvar (.there (.there (.there .here)))) (.fvar .here) (.bvar (.there .here)))
-        (.imp (Logic.Arithmetic.Beta.graph_m (.fvar (.there (.there (.there (.there .here)))))
-          (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar .here) (.bvar .here))
-          (.equal (.bvar (.there .here)) (.bvar .here))))))
+        (Logic.Arithmetic.Beta.graph_m vₘ[.there (.there .here)]
+          vₘ[.there (.there (.there .here))] vₘ[.here] bₘ[.there .here])
+        (.imp (Logic.Arithmetic.Beta.graph_m vₘ[.there (.there (.there (.there .here)))]
+          vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.here] bₘ[.here])
+          (.equal bₘ[.there .here] bₘ[.here])))))
   let η := (((((Env.empty (M := ℳ)).pushFree e).pushFree d).pushFree c).pushFree b).pushFree n
   have hφ (i : num_l ℳ) : φ.satisfies (η.pushFree i) ↔
       (le_l i n → ∀ p q, Beta.graph_l b c i p → Beta.graph_l d e i q → p = q) := by
@@ -180,7 +180,7 @@ theoremₛ unique_m {R : num_l ℳ → num_l ℳ → Prop}
       intro i hi hin p q hp hq
       obtain_dep ⟨r, s, hr, hs, hS₁⟩ := h₁ i hin
       obtain_dep ⟨t, w, ht, hw, hS₂⟩ := h₂ i hin
-      have hrt := hi (lt_le_m (PA.qf_models_m hPA) hin) r t hr ht
+      haveₛ hrt := hi via [lt_le_m (PA.qf_models_m hPA) hin]
       subst t
       balance [Eq.trans, Beta.unique_m, ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq))])
   balance [h n, le_refl_m, PA.q_models_m]

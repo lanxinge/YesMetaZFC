@@ -32,7 +32,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (hL : M.mem L X) (hB : M.mem B X)
+    (source : Ep_source_d I ω κ K X R₀) (hL : M.mem L X) (hB : M.mem B X)
     (hJ : M.mem J X) (hG : M.mem G X) (hV : M.mem V X) (hR : M.mem R X) (hF : M.mem F X)
     (hD : M.mem D X) (hs : M.mem s X) (fn : Fn0_d ω D s)
     (functional : ∀ a U V, Rd_entry_d a U F → Rd_entry_d a V F → U = V)
@@ -63,20 +63,19 @@ theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (eb_witness_delta_l ..))))))))))
-    ρ (Fin.cases hP (Fin.cases hs (Fin.cases hD (Fin.cases hG (Fin.cases hF (Fin.cases hR (Fin.cases hV
-      (Fin.cases hJ (Fin.cases hB (Fin.cases hL (Fin.cases source.finite.mem_l (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))))))
+    ρ (by rowₛ [source.finite.mem_l, source.cardinal_mem, source.omega_mem])
     source.omega_mem hT (fun i hi => by
       obtain_dep ⟨j, hji, hj⟩ := source.omega.1.2 i hi
-      obtain_dep ⟨u, hu, hiu⟩ := fn.2.1 i hi
-      obtain_dep ⟨v, hv, hjv⟩ := fn.2.1 j hj
-      obtain_dep ⟨a, ha, f, hff, b, hb, g, hg, vp, up, c, hc, U, hU, hcU, E, hE, constraint⟩ := links i j u v hji hiu hjv
-      obtain_dep ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total c E
+      chaseₛ [fn] at i as ⟨u, hu, hiu⟩
+      chaseₛ [fn] at j as ⟨v, hv, hjv⟩
+      obtain_dep ⟨a, ha, f, hff, b, hb, g, hg, vp, up, c, hc, U, hU, hcU, E, hE, constraint⟩ := fillₛ links via []
+      obtainₛ p from I.total c E
       have ep := (union E).mpr ⟨U, hU, hE⟩
       exact ⟨p, (product p).mpr ⟨c, hc, E, ep, hp⟩, (sat i p).mpr
         ⟨j, hj, hji, u, hu, v, hv, hiu, hjv, c, hc, E, ep, hp, a, ha, f, hff, b, hb, g, hg, vp, up, U, hU, hcU, hE, constraint⟩⟩)
   let η : Env M 3 := ⟨Fin.cases H (Fin.cases T (fun _ => P)), fun _ => P⟩
-  let ψ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
-    (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) (.bound 2) .newest))) }
+  let ψ : BinarySchema 3 := { code := closedₛ set! (z x R u v) ⟪∃ w ∈ u, ∃ y ∈ v,
+    ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ⌜kpair0_m⌝ₚ(w, z, y)⟫ }
   have first i c : ψ.denote η i c ↔ ∃ p, M.mem p T ∧ ∃ E, M.mem E P ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
@@ -84,11 +83,11 @@ theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) η
-    (Fin.cases hH (Fin.cases hT (fun _ => hP))) source.omega_mem hJ (fun i hi => by
+    (by rowₛ [hH, hT, hP]) source.omega_mem hJ (fun i hi => by
       chaseₛ)
-  let ε : Env M 3 := ⟨Fin.cases H (Fin.cases T (fun _ => J)), fun _ => J⟩
-  let χ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
-    (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) .newest (.bound 2)))) }
+  let ε : Env M 3 := envₛ[H, T, J]
+  let χ : BinarySchema 3 := { code := closedₛ set! (y x R u v) ⟪∃ w ∈ u, ∃ r ∈ v,
+    ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ⌜kpair0_m⌝ₚ(w, r, y)⟫ }
   have second i E : χ.denote ε i E ↔ ∃ p, M.mem p T ∧ ∃ c, M.mem c J ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
@@ -96,7 +95,7 @@ theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
     (by
       simp only [schema_read, χ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) ε
-    (Fin.cases hH (Fin.cases hT (fun _ => hJ))) source.omega_mem hP (fun i hi => by
+    (by rowₛ [hH, hT, hJ]) source.omega_mem hP (fun i hi => by
       chaseₛ)
   have chosen i c E (hic : Rd_entry_d i c A) (hiE : Rd_entry_d i E C) :
       ∃ j u v, M.SuccessorOf j i ∧ Rd_entry_d i u s ∧ Rd_entry_d j v s ∧ Eb_witness_d ω κ L B J K V R F G v u c E := by
@@ -106,12 +105,11 @@ theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
     subst p'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     obtain_dep ⟨j, _, hji, u, _, v, _, hiu, hjv, c', _, E', _, hp', hw⟩ := (sat i p).mp (select i p hip)
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-    balance via []
+    balance via [kpair_injective_l M hp' hp]
   refine_pack ⟨P, A, C, hP, hA, hC, fa, fc, ?_, ?_⟩
   · intro i c E U hic hiE hcU
     obtain_dep ⟨_, _, _, _, _, _, a, _, f, _, b, _, g, _, _, _, V', _, hcV, hE, _⟩ := chosen i c E hic hiE
-    exact functional c V' U hcV hcU ▸ hE
+    balance [functional]
   · intro i j u v c E hji hiu hjv hic hiE
     obtain_dep ⟨j', u', v', hji', hiu', hjv', hw⟩ := chosen i c E hic hiE
     have ej := Structure.SuccessorOf.eq hZF.1 hji' hji
@@ -164,19 +162,19 @@ theoremₛ eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s 
     ∃ v, Fn0_d ω B v ∧ Wf_desc_d R v := by
   have edge i j u v (hji : M.SuccessorOf j i) (hiu : Rd_entry_d i u s) (hjv : Rd_entry_d j v s) :
       ∃ x y, M.mem x B ∧ M.mem y B ∧ Eb_eval_d ω κ L e h v x ∧ Eb_eval_d ω κ L e h u y ∧ Rd_entry_d x y R := by
-    obtain_dep ⟨c, _, hic⟩ := fa.2.1 i (fn.bound_l hiu).1
-    obtain_dep ⟨E, _, hiE⟩ := fc.2.1 i (fn.bound_l hiu).1
+    chaseₛ [fa] at i as ⟨c, _, hic⟩
+    chaseₛ [fc] at i as ⟨E, _, hiE⟩
     obtain_dep ⟨r, hr, er⟩ := realize i c E hic hiE
-    exact (constraints i j u v c E hji hiu hjv hic hiE).realize_l (ZF.modelsKP hZF)
+    exact (fillₛ constraints via []).realize_l (ZF.modelsKP hZF)
       (fn0_of_function_l (ZF.modelsKP hZF) fe.1) fh hr er
   obtainₛ (point) v, vf, values := ⟪i ∈ ω ↦ x ∈ B |
     ∃ u ∈ D, Rd_entry_d(i, u, s) ∧ x ∈ B ∧ Eb_eval_d(ω, κ, L, e, h, u, x)⟫ using (kp_pair_l (ZF.modelsKP hZF))
   case value =>
     intro i hi
     obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i hi
-    obtain_dep ⟨u, hu, hiu⟩ := fn.2.1 i hi
-    obtain_dep ⟨v, _, hjv⟩ := fn.2.1 j hj
-    obtain_dep ⟨_, x, _, hx, _, ex, _⟩ := edge i j u v hji hiu hjv
+    chaseₛ [fn] at i as ⟨u, hu, hiu⟩
+    chaseₛ [fn] at j as ⟨v, _, hjv⟩
+    obtain_dep ⟨_, x, _, hx, _, ex, _⟩ := fillₛ edge via []
     refine ⟨x, hx, ⟨u, hu, hiu, hx, ex⟩, ?_⟩
     intro y hy
     obtain_dep ⟨v, _, hiv, _, ey⟩ := hy
@@ -200,7 +198,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R'}
-    (hDC : Dc_d I ω) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀)
+    (hDC : Dc_d I ω) (source : Ep_source_d I ω κ K X R₀)
     (branches : Sc_branch_d ω X) (power : Sc_power_d X) (family : Em_source_d ω κ L X F)
     (hL : M.mem L X) (hF : M.mem F X) (hB : M.mem B X) (hR : M.mem R' X)
     (relation : ∀ x y, M.mem x B → M.mem y B → (Rd_entry_d x y R' ↔ Rd_entry_d x y R))
@@ -212,10 +210,10 @@ theoremₛ ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R'}
       (∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) ∧
       M.mem s X ∧ Fn0_d ω D s ∧ Wf_desc_d Q s := by
   obtain_dep ⟨P, G, D, V, Q, e, pool, hV, hQ, range, _, _, _, edges, quotient, covers⟩ :=
-    eb_graph_l hZF source power family system limit hL hF hB hR relation
-  let ρ : Env M 3 := ⟨Fin.cases C (Fin.cases g (fun _ => e)), fun _ => C⟩
+    (fillₛ eb_graph_l via [])
+  let ρ := envₛ[C, g, e]
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5))) }
+    code := closedₛ set! (w x z u v) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫ }
   have sat i u : φ.denote ρ i u ↔ ∃ E, M.mem E C ∧ Rd_entry_d i E g ∧ Rd_entry_d u E e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨f, hf, select⟩ := dc_uniformize_formula_l hZF φ ρ source.omega hDC (X := D) (fun i hi => by
@@ -224,11 +222,10 @@ theoremₛ ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R'}
     intro i j u v hij hiu hjv
     obtain_dep ⟨E, _, hiE, hue⟩ := (sat i u).mp (select i u hiu)
     balance [Iff.mpr, quotient, desc] via [(sat j v).mp (select j v hjv)]
-  obtain_dep ⟨s, hs, sf, sd⟩ := branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩
-  balance via []
+  balance via [branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩]
 
 theoremₛ ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g}
-    (hDC) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+    (hDC) (source : Ep_source_d I ω κ K X R)
     (branches) (cover : Sc_cover_d X) (power family hL hF system limit)
     (model : Smdl_d I c C W) (elementary : Di_elementary_d I ω O A p T S)
     (fn desc) : ∃ B R' P G D V Q s,
@@ -236,7 +233,7 @@ theoremₛ ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g}
       Eb_pool_d ω κ L X B J K P G D ∧ M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧
       (∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) ∧
       M.mem s X ∧ Fn0_d ω D s ∧ Wf_desc_d Q s := by
-  obtain_dep ⟨B, hB, _, bounded⟩ := ep_desc_bound_l hZF source cover family system limit model elementary fn desc
+  obtain_dep ⟨B, hB, _, bounded⟩ := fillₛ ep_desc_bound_l via []
   obtain_dep ⟨b, code⟩ := source.code
   let membership : BinarySchema 0 := { code := .mem 1 0 }
   obtain_dep ⟨R', hR, _, rel⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory membership (.mem ..)
@@ -246,8 +243,8 @@ theoremₛ ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g}
   have relation x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y R' ↔ Rd_entry_d x y R :=
     ⟨fun h => (code.2 x y).mpr ⟨source.transitive B hB x hx, source.transitive B hB y hy, ((read x y).mp h).2.2⟩,
       fun h => (read x y).mpr ⟨hx, hy, ((code.2 x y).mp h).2.2⟩⟩
-  obtain_dep ⟨P, G, D, V, Q, s, data⟩ := ep_bounded_desc_l hZF hDC source branches power family hL hF hB hR relation system limit fn desc bounded
-  exact_pack ⟨B, R', P, G, D, V, Q, s, hB, hR, read, data⟩
+  obtain_dep ⟨P, G, D, V, Q, s, data⟩ := fillₛ ep_bounded_desc_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -264,7 +261,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一内部扩展器把源内代表下降图实现为原有界关系的下降图。 -/
 theoremₛ It_local_d.realize_desc_l {ω κ K X R K' Y R' L F B R₀ J P₀ G D V₀ s}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y R')
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (owner_branches : Sc_branch_d ω Y)
     (loc : It_local_d I ω Y R' κ L F) (hB : M.mem B X) (hR₀ : M.mem R₀ X)
@@ -297,7 +294,7 @@ theoremₛ It_local_d.source_wf_l {ω κ K X R K' Y R' L F J O Z A p T S q c C W
   apply wf_of_no_desc_l hZF hDC
   intro g fg dg
   obtain_dep ⟨B, R₀, P₀, G, D, V₀, Q, s, hB, hR₀, membership, pool, hV₀, _, _, edges, hs, fs, ds⟩ :=
-    ep_source_desc_l hZF hDC source branches cover power family (inside L hL) (inside F hF) system limit model elementary fg dg
+    (fillₛ ep_source_desc_l via [inside L hL, inside F hF])
   obtain_dep ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hB hR₀ system.indices pool hV₀ hs fs
     (fun i j u v hij hiu hjv => ((edges v u).mp (ds i j u v hij hiu hjv)).2.2)
   have wf : Wf_rel_d B R₀ := by
@@ -321,7 +318,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_local_d.limit_l {ω κ K X R K' Y S L F}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y S)
     (branches : Sc_branch_d ω X) (cover : Sc_cover_d X) (power : Sc_power_d X)
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (owner_branches : Sc_branch_d ω Y)
@@ -329,7 +326,7 @@ theoremₛ It_local_d.limit_l {ω κ K X R K' Y S L F}
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   obtain_dep ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, elementary⟩ :=
-    loc.apply_l hZFC source owner reverse
+    (fillₛ loc.apply_l via [])
   have wf := loc.source_wf_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power
     inside agree owner_branches system limit model elementary
   exact_pack ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf, elementary,

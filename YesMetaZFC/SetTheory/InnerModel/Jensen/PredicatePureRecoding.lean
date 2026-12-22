@@ -31,10 +31,10 @@ theoremₛ Rth_table_d.bounded_l (cl : Rd_closed_d B)
     (h : Rth_table_d k ω c X θ n a p t) : M.MemberSubset t B := by
   have one {u z} (row : Ra_mc_row_d k ω c X a u z) : M.mem z B := by
     obtain_dep ⟨x,v,j,s,xv,js,xa,⟨m,mw,fn⟩,b,i,_,_,_,_,iw,idx,num,_⟩ := row
-    have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
+    haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
     have xb := ab x xa
     have jb := wb j jw
-    have sb := rd_finite_seq_mem_l Z hw cl xb mw (fn.mono_target_l I ab)
+    haveₛ sb := rd_finite_seq_mem_l via [xb, fn.mono_target_l I ab]
     have vb := cl .opair j s j jb sb jb v (rd_opair_value_l Z.1 js)
     exact cl .opair x v x xb vb xb z (rd_opair_value_l Z.1 xv)
   intro z zt
@@ -66,12 +66,12 @@ private theoremₛ rth_transport_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
   have bx := tx b (prev.unfold_l.2.1.sub_l ot _ bs)
   constructor
   · rintro ⟨u,tag,yes⟩
-    have ux := tag.closed_l k cl px bx qx Qx
+    haveₛ ux := tag.closed_l via [k]
     obtain_dep ⟨r,qr,w,bw,pu⟩ := tag
     obtain_dep ⟨v,vx,yv⟩ := cl.pair_l k yx (pu.mem_l M tr ux).2
     exact ⟨v,⟨r,qr,w,bw,yv⟩,(read u v ux vx ⟨p,y,key,w,yv,pu⟩).mp yes⟩
   · rintro ⟨v,tag,yes⟩
-    have vx := tag.closed_l k cl yx bx qx Qx
+    haveₛ vx := tag.closed_l via [k]
     obtain_dep ⟨r,qr,w,bw,yv⟩ := tag
     obtain_dep ⟨u,ux,pu⟩ := cl.pair_l k px (yv.mem_l M tr vx).2
     exact ⟨u,⟨r,qr,w,bw,pu⟩,(read u v ux vx ⟨p,y,key,w,yv,pu⟩).mpr yes⟩
@@ -82,7 +82,7 @@ theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
     (wx : M.mem ω X) (wu : M.MemberSubset ω U)
     (aU : M.mem α U) (kU : M.mem κ U)
     (ab : M.SuccessorOf β α) (fx : M.mem f X)
-    (fn : M.IsSetInjectionFromTo I f β κ) (px : M.mem p X) (full : Rth_full_d X D κ) :
+    (fn : M.IsSetInjectionFromTo I f β κ) (px) (full : Rth_full_d X D κ) :
     M.mem t X := by
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K on' lx).1
@@ -97,9 +97,9 @@ theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
   obtain_dep ⟨y,key⟩ := pc_triple_exists_l k p f e
   have yx := cl .triple p f e px fx (kx _ ek) y (rd_triple_value_l Z.1 key)
   obtain_dep ⟨T,tX,low⟩ := full y yx
-  obtain_dep ⟨o,transport⟩ := rth_transport_l Z hw ot tx h tab tr cl px yx key low
+  obtain_dep ⟨o,transport⟩ := fillₛ rth_transport_l via []
   obtain_dep ⟨φ,spec⟩ := sbc_reader_l Z tr hs o
-  obtain_dep ⟨C,cx,sheet⟩ := ja_src_table_l Z on' lx uX tu cu φ
+  obtain_dep ⟨C,cx,sheet⟩ := fillₛ ja_src_table_l via [φ]
   have read z z' (move : Sbc_move_d k U ω C α κ f e z z') : M.mem z t ↔ M.mem z' T :=
     transport z z' fun _ _ ux vx param =>
       move.read_l Z hw wu sheet fn mark tu tr hs spec ax kx ux vx param
@@ -113,18 +113,14 @@ theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
     obtain_dep ⟨z',_,move⟩ := sbc_move_l Z hw wu sheet fn mark ol lu au ku ab row
     exact ⟨z',(read z z' move).mp zt,move⟩
   let ψ : Delta0UnarySchema 8 := {
-    code := closedₛ Formula.existsMem (.bound 1)
-      (sbc_move_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-        (.bound 1) .newest)
+    code := closedₛ set! (z y U ω C α κ f e) ⟪∃ r ∈ y, ⌜sbc_move_m⌝ₚ(U, ω, C, α, κ, f, e, z, r)⟫
     delta0 := deltaₛ .existsMem _ (sbc_move_delta_l ..) }
   let σ : Env M 8 := ⟨fun i => [T,U,ω,C,α,κ,f,e].get i,fun _ => X⟩
   have sat z : ψ.toUnarySchema.denote σ z ↔
       ∃ z', M.mem z' T ∧ Sbc_move_d k U ω C α κ f e z z' := by
     simp only [ψ,schema_read,Formula.satisfies_existsMem_iff,sbc_move_sat_l k]
     rfl
-  obtain_dep ⟨W,wx',cut⟩ := ja_separation_l Z on' lx uX ψ σ (Fin.cases tX
-    (Fin.cases uX (Fin.cases wx (Fin.cases cx (Fin.cases (sub α aU)
-      (Fin.cases (sub κ kU) (Fin.cases fx (Fin.cases (kx _ ek) (fun j => j.elim0)))))))))
+  obtain_dep ⟨W,wx',cut⟩ := ja_separation_l Z on' lx uX ψ σ (by rowₛ)
   have eq : t = W := by
     refine Z.1.eq_of_same_members t W fun z => (Iff.trans ?_ (cut z).symm)
     refine ⟨fun zt => ⟨tab.bounded_l Z hw cu wu au z zt,(sat z).mpr (hit z zt)⟩,?_⟩

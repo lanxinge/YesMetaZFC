@@ -28,7 +28,7 @@ theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn 
           ∀ i y, M.mem i n → M.PairMember I i y f → M.mem y X) := by
   obtain_dep ⟨m, G, u, hG, hu, all⟩ := sg_all_build_l I hZF hω hn hn
   obtain_dep ⟨b, succ, hb⟩ := hω.1.2 n hn
-  let φ : Formula 1 1 := sv_last_m .newest
+  let φ := class! ⟪x | ⌜sv_last_m⌝ₚ(x)⟫
   have hc : φ.FreeClosed := sv_last_m_freeClosed _ rfl
   obtain_dep ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
     (source_core_closed_l φ hc) (fun _ => n) hb (fun _ => succ.predecessor_mem) hG
@@ -37,14 +37,14 @@ theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn 
   obtain_dep ⟨a, ca⟩ := I.total H r
   have form : Sformula_d I ω a l H r := ⟨ca, ex.program, ex.root⟩
   refine_pack ⟨a, l, H, r, form, fun c Y R hm f fn => ?_⟩
-  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ Y⟫ using I
   have hf := (hE f).mpr fn
   have body X (hx : M.mem X Y) g (update : Senv_update_d I f n X g) :
       Ssat_d I Y R E G₂ m₂ w g ↔
         Formula.satisfies (⟨fun _ => ⟨X, hx⟩, fun _ => ⟨X, hx⟩⟩ :
           Env (smdl_structure_l I (R := R) hm.1.2.1) 1) φ ∧
           ∀ i y, M.mem i n → M.PairMember I i y f → M.mem y X := by
-    have fg := update.function_l I fn hn hx
+    haveₛ fg := update.function_l via []
     have hg := (hE g).mpr fg
     have hbg := (update.2 n X).mpr (Or.inl ⟨rfl, rfl⟩)
     have agree := update.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) n)
@@ -55,7 +55,7 @@ theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn 
     · rintro ⟨members, truth⟩
       exact ⟨truth, fun i y hi he => ((hm.2 y X).mp (members i y hi ((agree i y hi).mp he))).2.2⟩
     · rintro ⟨truth, members⟩
-      exact ⟨fun i y hi he => (hm.2 y X).mpr ⟨fg.output_mem_of_pairMember he, hx,
+      exact ⟨fun i y hi he => (hm.2 y X).mpr ⟨by chaseₛ, hx,
         by balance [members, Iff.mpr, agree]⟩, truth⟩
   refine (satisfies_decode_l I hZF.1 hm.1 form hE).trans ((quant Y R E f hf).trans ⟨?_, ?_⟩)
   · rintro ⟨X, g, hx, update, truth⟩
@@ -72,7 +72,7 @@ theoremₛ sg_guard_rank_l (hZF) .. (hω hn) :
         (Satisfies_d I ω c a f ↔ ∀ i y, M.mem i n → M.PairMember I i y f → M.mem y X) := by
   obtain_dep ⟨a, m, G, u, form, guard⟩ := sg_guard_build_l I hZF hω hn
   refine_pack ⟨a, m, G, u, form, fun ν μ X Y c R f hV hW hs hων hm fn => ?_⟩
-  have pow := ZF.v_successor_l I hZF hV hW hs
+  haveₛ pow := ZF.v_successor_l via []
   have hXY := (pow X).mpr (fun _ h => h)
   have hwY := (pow ω).mpr (fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi))
   let N := rt_model_l Y ⟨⟨ω, hwY⟩⟩
@@ -80,7 +80,7 @@ theoremₛ sg_guard_rank_l (hZF) .. (hω hn) :
       Formula.satisfies (⟨fun _ => ⟨Z, hZ⟩, fun _ => ⟨Z, hZ⟩⟩ :
         Env (smdl_structure_l I (R := R) hm.1.2.1) 1) (sv_last_m .newest) ↔ Z = X := by
     let ρ : Env N 1 := ⟨fun _ => ⟨Z, hZ⟩, fun _ => ⟨Z, hZ⟩⟩
-    exact (smem_formula_l I hm ⟨⟨ω, hwY⟩⟩ (sv_last_m .newest) ρ).symm.trans
+    exact (fillₛ smem_formula_l via [sv_last_m .newest, ρ]).symm.trans
       (sv_last_rank_l I hZF hω hV hW hs hwY ρ .newest)
   refine (guard c Y R hm f fn).trans ⟨?_, ?_⟩
   · rintro ⟨Z, hZ, hz, all⟩
@@ -130,7 +130,7 @@ theoremₛ Tg_guard_program_d.query_l {ω n κ U D l z p} (hω : M.IsOmega ω)
   have column i a : Rd_entry_d i a e ↔ (M.mem i b ∧ a = i) ∨ (i = b ∧ a = k) := by
     refine ⟨fun entry => ?_, fun h => h.elim (fun ⟨hi, eq⟩ => eq.symm ▸ old i hi)
       (fun ⟨eq, eq'⟩ => eq.symm ▸ eq'.symm ▸ last)⟩
-    rcases (hl i).mp (fn.input_mem_of_pairMember entry) with hi | eq
+    rcases (hl i).mp (by chaseₛ) with hi | eq
     exact Or.inl ⟨hi, fn.1.2 i a i entry (old i hi)⟩
     have eq := hZF.1.eq_of_same_members i b eq
     exact Or.inr ⟨eq, fn.1.2 i a k entry (eq.symm ▸ last)⟩
@@ -151,9 +151,9 @@ theoremₛ tt_guard_query_l {ω n κ U D} (hω) (hn : M.mem n ω)
         Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
         (M.mem p t ↔ Fn0_d n X s ∧ M.mem δ X ∧ M.mem κ X) := by
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  obtain_dep ⟨b, l, k, e, hb, hl, hlω, hk, fn, column⟩ := tg_column_l hZF hω hn hκ names
+  obtain_dep ⟨b, l, k, e, hb, hl, hlω, hk, fn, column⟩ := fillₛ tg_column_l via []
   obtain_dep ⟨z, program⟩ := tg_guard_program_l I hZF hω hlω
-  obtain_dep ⟨p, hp⟩ := (I).total z e
+  obtainₛ p from (I).total z e
   have hpD := (prod p).mpr ⟨z, program.2.1, e, (seq e).mpr ⟨l, hlω, fn⟩, hp⟩
   have code : Tg_guard_code_d n κ U l z p := ⟨b, k, e, N, hb, hl, names,
     by balance [fn0_of_function_l] , hk, hp,
@@ -169,11 +169,11 @@ theoremₛ tt_minus_guarded_l {ω ν μ κ B X Y c R n s δ U D t} (hω)
       (M.mem p t ↔ ∃ d S u, Smem_d I d X S ∧ Tm_minus_d I ω D t u ∧
         Tt_realized_d I ω d X S n s δ U D u) := by
   obtain_dep ⟨p, _, _, _, _, hp, read⟩ := tt_guard_query_l hZF hω type.finite ((constants κ).mpr (Or.inr rfl)) type.pool
-  have guard := read ν μ X Y c R s δ t hV hW hs hων hm type
+  haveₛ guard := read via []
   refine ⟨p, hp, guard, ⟨?_, ?_⟩⟩
   · intro ht
     obtain_dep ⟨tuple, point, critical⟩ := guard.mp ht
-    have hκν := ZF.v_ordinal_height_l hZF hV (v_ordinal_l I hB) critical
+    haveₛ hκν := ZF.v_ordinal_height_l via [v_ordinal_l I hB]
     have sub := ZF.v_mono_l I hZF hB hV ((v_ordinal_l I hV).transitive κ hκν)
     exact tt_minus_rank_l hZF hω hV hW hs type hm tuple point (fun x hx =>
       ((constants x).mp hx).elim (sub x) (fun eq => eq.symm ▸ critical))
@@ -217,15 +217,15 @@ set_predicate Tg_guard_program_check_d / tg_guard_program0_m (ω l z) bound in M
       (sc_sat_formula_l(ω, c, z, f) ↔ ∀ i y, i ∈ l → rd_entry0_sat_l(i, y, f) → y ∈ X)⟫
 
 theoremₛ tg_guard_program0_closed_l : tg_guard_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_guard_program0_m, Definitional.Formula.FreeClosed]
+  closedₛ [tg_guard_program0_m]
 
-noncomputable def tg_guard_program_m {d} (ω l z : Term d) : Formula 1 d :=
+noncomputable defₛ tg_guard_program_m {d} (ω l z : Term d) : Formula 1 d :=
   tg_guard_program0_m.bind (Fin.cases ω (Fin.cases l (fun _ => z)))
 
-@[simp] theoremₛ tg_guard_program_closed_l {d} (ω l z : Term d)
+@[simp] theoremₛ tg_guard_program_closed_l .. (ω l z)
     (hw : ω.freeSupport = []) (hl : l.freeSupport = []) (hz : z.freeSupport = []) :
     (tg_guard_program_m ω l z).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hw (Fin.cases hl (fun _ => hz))) _).mpr tg_guard_program0_closed_l
+  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (by rowₛ) _).mpr tg_guard_program0_closed_l
 
 variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
@@ -358,7 +358,7 @@ theoremₛ tt_code0_reflect_l {ω} (hω : M.IsOmega ω) (hw : M.mem ω X)
     (.conj (tn_names0_delta_l ..) (.conj (num0_delta_l 0 _) (.conj (fn0_delta_l ..) (kpair0_delta_l ..)))) _).mpr
   simp only [Formula.satisfies_conj_iff, tn_names0_sat_l hKP, num0_sat_l hKP.1, fn0_sat_l hKP.1,
     kpair0_sat_l hKP.1, @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨names, nb, fn, pair⟩
+  balance via []
 
 theoremₛ tt_code2_reflect_l .. (hω hw) (ρ) (n U z p a b : Term d) (hA names)
     (code : Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val

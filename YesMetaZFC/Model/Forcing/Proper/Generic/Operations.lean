@@ -32,7 +32,7 @@ theoremₛ ng_rule_decode_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3)) (ρ
   have row : (⟨Surface.sp_cons t (Surface.sp_cons s (Surface.sp_cons d (Surface.sp_cons c ρ.bound))),
       ρ.free⟩ : Env M (n+4)) = (((ρ.push c).push d).push s).push t := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   rw [← row]
   constructor
   · rintro ⟨ht, a', i', c', d', s', hl', hc', hd', hs', hp⟩
@@ -42,7 +42,7 @@ theoremₛ ng_rule_decode_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3)) (ρ
     have hss := nseq_unique_l M hZF.1 hs' hs
     subst c' d' s'
     exact ⟨ht, hp⟩
-  · exact fun ⟨ht, hp⟩ => ⟨ht, a, i, c, d, s, hl, hc, hd, hs, hp⟩
+  · balance via []
 
 variable (hE : Extensional M) {n : Nat} (φ : UnarySchema (n+3)) in
 set_predicate Ng_rule_has_d / ng_rule_has_m (ρ:assign[n] B R z b X l f p) in M using hE, φ :=
@@ -65,7 +65,7 @@ theoremₛ ng_rule_decide_exists_l (hZF) .. (φ ρ) (B R z b X l f : M.Domain) :
     exact ng_rule_has_sat_l hZF.1 φ (η.push p) (fun i => .bound ⟨i.val+8, by omega⟩)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨n+7, ψ, η, hψ⟩ B R z
-  obtainₛ D, hD := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
+  letₛ D := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
   exact ⟨D, fun p =>
     (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
 
@@ -136,7 +136,7 @@ theoremₛ ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b 
   obtain_dep ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
     intro k hk
     obtain_dep ⟨l, _, f, _, hlf⟩ := (hD k).mp hk
-    obtain_dep ⟨A, hA⟩ := ng_rule_decide_exists_l hZF φ ρ B R z b X l f
+    obtainₛ A from ng_rule_decide_exists_l hZF φ ρ B R z b X l f
     exact ⟨A, hX A (fun p hp => ((hA p).mp hp).1), (hψ k A).mpr ⟨l, f, hlf, hA⟩⟩)
   obtain_dep ⟨L, hL, hl⟩ := ZFC.uniformize_formula_l I hZFC χ η (X := D) (Y := X) (by
     intro k hk

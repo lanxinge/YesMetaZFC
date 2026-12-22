@@ -17,7 +17,7 @@ attribute [local irreducible] ReducedNaturalProofPresentation.presentation
 attribute [local irreducible] PureRosser.translate
 universe x
 
-noncomputable def provable_m (φ : Sentence ℒ) : Sentence ℒ :=
+noncomputable defₛ provable_m (φ : Sentence ℒ) : Sentence ℒ :=
   PureRosser.translate (ReducedProvability.provable (embed_m φ))
 
 noncomputable def consistency_m : Sentence ℒ := .neg (provable_m .falsum)
@@ -46,30 +46,30 @@ theoremₛ source_agreement_m (φ) :
     (ReducedProvability.provable φ)).trans (source_canonical_m h𝒩 φ).symm
 
 theoremₛ source_roundtrip_m (φ) :
-    Derives intrinsic_zfc_theory [] (.iff (ReducedProvability.provable φ)
+    ⊢ₘ[intrinsic_zfc_theory] (.iff (ReducedProvability.provable φ)
       (embed_m (PureRosser.translate (ReducedProvability.provable φ)))) :=
   embed_translate_m (source_agreement_m φ)
 
 /-- 原检查器接受某个嵌入句子证书，当且仅当裸 ZFC 能推导该纯句子。 -/
-theoremₛ checked_iff_m (φ : Sentence ℒ) :
+theoremₛ checked_iff_m (φ) :
     (∃ p, ReducedNaturalProofPresentation.presentation.checked p (embed_m φ) = true) ↔
-      Derives PureModel.theory [] φ := by
+      ⊢ₘ[PureModel.theory] φ := by
   constructor
   · rintro ⟨p, h⟩
     exact (derives_iff_m φ).mp (ReducedNaturalProofPresentation.presentation.checked_sound h)
   · balance [ReducedNaturalProofPresentation.presentation.checked_complete, embed_derives_m]
 
-theoremₛ necessitation_m {φ : Sentence ℒ} (h : Derives PureModel.theory [] φ) :
-    Derives PureModel.theory [] (provable_m φ) :=
+theoremₛ necessitation_m {φ : Sentence ℒ} (h : ⊢ₘ[PureModel.theory] φ) :
+    ⊢ₘ[PureModel.theory] (provable_m φ) :=
   PureRosser.translate_derives (ReducedProvability.necessitation (embed_derives_m h))
 
 theoremₛ distribution_m (φ ψ : Sentence ℒ) :
-    Derives PureModel.theory [] (.imp (provable_m (.imp φ ψ))
+    ⊢ₘ[PureModel.theory] (.imp (provable_m (.imp φ ψ))
       (.imp (provable_m φ) (provable_m ψ))) :=
   translate_derives_imp_imp_m (ReducedProvability.distribution (embed_m φ) (embed_m ψ))
 
 theoremₛ introspection_m (φ) :
-    Derives PureModel.theory [] (.imp (provable_m φ) (provable_m (provable_m φ))) := by
+    ⊢ₘ[PureModel.theory] (.imp (provable_m φ) (provable_m (provable_m φ))) := by
   haveₛ h := Derives.imp_elim via [Derives.logical_axiom (.biconditional_elim_left _ _),
     source_roundtrip_m (embed_m φ)]
   exact translate_derives_imp_m

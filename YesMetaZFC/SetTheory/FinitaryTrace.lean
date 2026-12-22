@@ -21,23 +21,22 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
   obtain_dep ⟨C₀, hC₀, e₀⟩ := cc_all_l I hZFC hω H
   obtain_dep ⟨C₁, hC₁, e₁⟩ := cc_all_l I hZFC hω X
   have count {Y N} (hYN : M.MemberSubset Y N) (hn : M.CardinalLessOrEqual I N ω) : M.CardinalLessOrEqual I Y ω := by
-    obtainₛ f, hf := ⟪Y ↪ N⟫ using I via hYN
-    obtain_dep ⟨g, hg⟩ := hn
-    balance [ZF.exists_compositionInjection]
+    obtainₛ f, hf := ⟪Y ↪ N⟫ using I
+    balance [ZF.exists_compositionInjection] via [hn]
   have hull Y (hY : M.MemberSubset Y X) (hy : M.CardinalLessOrEqual I Y ω) :
       ∃ N, Fc_seed_d I ω H T K A Y N ∧ M.CardinalLessOrEqual I N ω := by
-    obtainₛ B, hB := ⟪A ∪ Y⟫
-    have hb := ZF.countable_union_two_l I hZF hω ha hy hB
+    letₛ B := ⟪A ∪ Y⟫
+    haveₛ hb := ZF.countable_union_two_l via []
     obtain_dep ⟨L, hL, hBL, hcL⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC₀
       (fun x hx => ((hB x).mp hx).elim (hA x) (fun hx => hX x (hY x hx))) hb
     obtain_dep ⟨N, hn⟩ := ZF.fc_seed_exists_l I hZF hω hK hA (fun x hx => hX x (hY x hx))
     exact ⟨N, hn, count (hn.2.2.2.2 L (fun x hx => hBL x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBL x ((hB x).mpr (Or.inr hx))) hcL) (hC₀.members L hL).2⟩
-  obtainₛ C, hC := ⟪Y ∈ C₁ | ∃ N, Fc_trace_d(ω, H, T, K, A, X, Y, N)⟫ using I
+  letₛ C := ⟪Y ∈ C₁ | ∃ N, Fc_trace_d(ω, H, T, K, A, X, Y, N)⟫ using I
   refine ⟨C, ⟨fun Y hY => hC₁.members Y ((hC Y).mp hY).1, ?_, ?_⟩, ?_⟩
   · intro Y hY hy
     obtain_dep ⟨N, hn, hc⟩ := hull Y hY hy
-    obtainₛ Z, hZ := ⟪z ∈ N | z ∈ X⟫
+    letₛ Z := ⟪z ∈ N | z ∈ X⟫
     have hYZ x (hx : M.mem x Y) : M.mem x Z := by balance via [hZ, hn.2.1, hY]
     have hn' : Fc_seed_d I ω H T K A Z N := ⟨hn.1, (fun x hx => ((hZ x).mp hx).1), hn.2.2.1, hn.2.2.2.1,
       fun B hAB hZB hB => hn.2.2.2.2 B hAB (fun x hx => hZB x (hYZ x hx)) hB⟩
@@ -45,7 +44,7 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       count (fun x hx => ((hZ x).mp hx).1) hc⟩, N, hn', hc, hZ⟩, hYZ⟩
   · intro f Y hf hm hu
     have hf₁ := hf.mono_target_l I (fun B hB => ((hC B).mp hB).1)
-    have hYC₁ := hC₁.closed f Y hf₁ hm hu
+    haveₛ hYC₁ := hC₁.closed via []
     -- 为每项取唯一最小闭包，得到真实函数图；不使用任意外部见证序列。
     obtainₛ (via [hf.2.2, hC, e₀]) g, hg, eg :=
       ⟪i ∈ ω ↦ N ∈ C₀ | ∃ B, ⟨i, B⟩[_] ∈ f ∧ Fc_trace_d(ω, H, T, K, A, X, B, N)⟫ using I
@@ -67,12 +66,12 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
     have hn : Cc_union_d I g N := fun x => (hN x).trans
       ⟨fun ⟨B, hB, hx⟩ => (hR B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
         fun ⟨i, B, hi, hx⟩ => ⟨B, (hR B).mpr ⟨i, hi⟩, hx⟩⟩
-    have hNC₀ := hC₀.closed g N hg inc hn
+    haveₛ hNC₀ := hC₀.closed via []
     have trace x : M.mem x Y ↔ M.mem x N ∧ M.mem x X := by
       constructor
       · intro hx
         obtain_dep ⟨i, B, hiB, hxB⟩ := (hu x).mp hx
-        obtain_dep ⟨L, _, hiL⟩ := hg.2.2 i (hf.input_mem_of_pairMember hiB)
+        chaseₛ [hg] at i as ⟨L, _, hiL⟩
         obtain_dep ⟨E, hiE, hl⟩ := state i L hiL
         have he := hf.1.2 i E B hiE hiB
         subst E
@@ -84,11 +83,11 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
         balance via [hu, hl.2.2]
     have closed : Fc_closed_d I ω T K N := by
       rintro x ⟨n, s, t, p, hnω, hs, ht, hp, hx⟩
-      obtain_dep ⟨i, L, hiL, hsL⟩ := ZF.cc_fseq_bound_l I hZF hω hg inc hn hnω hs
+      obtain_dep ⟨i, L, hiL, hsL⟩ := fillₛ ZF.cc_fseq_bound_l via []
       obtain_dep ⟨B, _, hl⟩ := state i L hiL
       exact (hn x).mpr ⟨i, L, hiL, hl.1.2.2.2.1 x ⟨n, s, t, p, hnω, hsL, ht, hp, hx⟩⟩
     obtain_dep ⟨o, _, hoω⟩ := hω.1.1
-    obtain_dep ⟨L, _, hoL⟩ := hg.2.2 o hoω
+    chaseₛ [hg] at o as ⟨L, _, hoL⟩
     obtain_dep ⟨B, _, hL⟩ := state o L hoL
     have hseed : Fc_seed_d I ω H T K A Y N := ⟨
       (fun x hx => (hn x).mpr ⟨o, L, hoL, hL.1.1 x hx⟩),

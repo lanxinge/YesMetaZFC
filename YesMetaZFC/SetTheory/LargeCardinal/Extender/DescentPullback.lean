@@ -77,25 +77,23 @@ include series st ju acc right cn bn vn
 theoremₛ Lr_stage_d.pullback_l (rest : M.IsRestrictionOf I π σ V) (cf : M.IsCofinality I ω b)
     (pn : M.MemberSubset P N) (size : M.CardinalLessOrEqual I P ω) :
     Ew_pull_d k ω μ W₀ B L U j N A σ b V d W π ζ S F P := by
-  obtain_dep ⟨i,ij,iu,early⟩ := right.low_factor_l Z hw series (st.stationary.1 _ ju) (st.atStage j ju)
-    acc pn size cn bn cf lb lv vn ht db num
+  obtain_dep ⟨i,ij,iu,early⟩ := fillₛ right.low_factor_l via [st.stationary.1 _ ju, st.atStage j ju]
   obtain_dep ⟨H₀,N₀,A₀,σ₀,left,cl,_⟩ := st.realize i iu
   obtain_dep ⟨τ,b₀,V₀,d₀,g,elem,crit,law,hit,bb,sup,lim,lu,uv,height,low,sz,res,
-    f,fin,dd,union,co,back⟩ := early H₀ N₀ A₀ σ₀ left cl
+    f,fin,dd,union,co,back⟩ := fillₛ early via []
   have tv := ja_value_trans_l K lu
   have wu := ja_nat_subset_l Z hw lu ((height d₀).mp low).1
-  obtain_dep ⟨π₀,F₀,m,move,comp,measure,test⟩ := fam.factor_l Z f map hw tv wu dd dz seq
+  obtain_dep ⟨π₀,F₀,m,move,comp,measure,test⟩ := fillₛ fam.factor_l via []
   have old : M.IsRestrictionOf I π₀ σ₀ V₀ := by
     refine ⟨m.inject.1.1.1,fun x y => (comp x y).trans ⟨?_,?_⟩⟩
     · rintro ⟨t,xt,ty⟩
       obtain ⟨xv,xt'⟩ := (res.2 x t).mp xt
       obtain_dep ⟨z,xz,tz⟩ := (law x t).mp xt'
-      exact ⟨xv,right.2.1.2.1.1.1.2 t z y tz ((rest.2 t y).mp ty).2 ▸ xz⟩
+      chaseₛ [right.2.1.2.1.1.1, rest]
     · rintro ⟨xv,xy⟩
       obtain_dep ⟨t,tv,xt⟩ := f.inject.1.2.2 x xv
       obtain_dep ⟨z,xz,tz⟩ := (law x t).mp ((res.2 x t).mp xt).2
-      exact ⟨t,xt,(rest.2 t y).mpr ⟨tv,left.2.1.2.1.1.1.2 x z y xz xy ▸ tz⟩⟩
-  exact ⟨i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,ij,iu,left,cl,elem,crit,law,hit,bb,sup,lim,lu,uv,
-    height,low,sz,res,f,fin,dd,union,co,back,old,m,move,comp,measure,test⟩
+      chaseₛ [rest, left.2.1.2.1.1.1]
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

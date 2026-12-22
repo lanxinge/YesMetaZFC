@@ -13,13 +13,13 @@ universe u
 variable {M : Structure.{u}} {I : kpair_convention_l.Interpretation M}
 variable {Q G P Y V d W D' : M.Domain}
 
-def Dj_lim_measured_d (s : Dj_lim_node_m I Q P) (d : M.Domain) : Prop :=
+defₛ Dj_lim_measured_d (s : Dj_lim_node_m I Q P) (d : M.Domain) : Prop :=
   ∃ D U, Dj_stage_d D s.carrier U ∧ Ra_cut_d U s.carrier s.pred ∧ M.PairMember I D d s.map
 
 private def dj_lim_env4_l (D B P Q : M.Domain) : Env M 4 :=
   ⟨Fin.cases D (Fin.cases B (Fin.cases P (fun _ => Q))), fun _ => D⟩
 
-private theoremₛ dj_lim_bound_l (Z : M.Models ZF) (s : Dj_lim_node_m I Q P) {D U}
+private theoremₛ dj_lim_bound_l (Z : M.Models ZF) (s) {D U}
     (st : Dj_stage_d D s.carrier U) {n} (x : Fin n → {z // M.mem z s.carrier}) :
     ∃ B, M.mem B s.carrier ∧ M.TransitiveSet B ∧ M.mem D B ∧ ∀ i, M.mem (x i).val B := by
   obtain_dep ⟨a, oa, ha⟩ := st.level
@@ -51,10 +51,10 @@ private theoremₛ dj_lim_test_l (Z) (dst : Spred_d I d Y V W)
   have hA := cl.2 B hB A ca
   have hN := cl.2 L hL N cn
   have fn := (h.inject s).1
-  obtain_dep ⟨B', hB', bb⟩ := fn.2.2 B hB
-  obtain_dep ⟨L', hL', ll⟩ := fn.2.2 L hL
-  obtain_dep ⟨A', hA', aa⟩ := fn.2.2 A hA
-  obtain_dep ⟨N', hN', nn⟩ := fn.2.2 N hN
+  chaseₛ [fn] at B as ⟨B', hB', bb⟩
+  chaseₛ [fn] at L as ⟨L', hL', ll⟩
+  chaseₛ [fn] at A as ⟨A', hA', aa⟩
+  chaseₛ [fn] at N as ⟨N', hN', nn⟩
   have restrict {X T} (hx : M.mem X s.carrier) (hc : Ra_cut_d U X T) : Ra_cut_d s.pred X T := by
     exact ra_cut_iff_l.mpr fun x => ((ra_cut_iff_l.mp hc) x).trans (and_congr_right fun hxx =>
       (((ra_cut_iff_l.mp cut) x).trans (and_iff_right (tx X hx x hxx))).symm)
@@ -62,16 +62,14 @@ private theoremₛ dj_lim_test_l (Z) (dst : Spred_d I d Y V W)
   have cn' := (dj_lim_cut_l (dst := dst) k h move s tx ty ll nn).mp (restrict hL cn)
   let ρ : s.env_m 4 := ⟨Fin.cases ⟨D, st.index⟩ (Fin.cases ⟨B, hB⟩ (Fin.cases ⟨A, hA⟩ (fun _ => ⟨N, hN⟩))),
     fun _ => ⟨D, st.index⟩⟩
-  let η : Env (smdl_structure_l I (R := W) dst.1.2.1) 4 :=
-    ⟨Fin.cases ⟨D', fn.output_mem_of_pairMember dd⟩ (Fin.cases ⟨B', hB'⟩ (Fin.cases ⟨A', hA'⟩ (fun _ => ⟨N', hN'⟩))),
-      fun _ => ⟨D', fn.output_mem_of_pairMember dd⟩⟩
-  have tr := dj_lim_plain_l (dst := dst) k h move s tx ty dφ cφ ρ η (Fin.cases dd (Fin.cases bb (Fin.cases aa (fun _ => nn))))
+  let η := envₛ[(smdl_structure_l I (R := W) dst.1.2.1) | D', B', A', N']
+  have tr := dj_lim_plain_l (dst := dst) k h move s tx ty dφ cφ ρ η (by rowₛ)
   have eqρ : pr_env_l I (hs := s.stage) ρ = dj_lim_env4_l D B A N := by
     simp only [ρ, pr_env_l, dj_lim_env4_l, Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))), trivial⟩
+    exact ⟨by rowₛ, trivial⟩
   have eqη : pr_env_l I (hs := dst) η = dj_lim_env4_l D' B' A' N' := by
     simp only [η, pr_env_l, dj_lim_env4_l, Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))), trivial⟩
+    exact ⟨by rowₛ, trivial⟩
   rw [eqρ, eqη] at tr
   exact ⟨B', A', N', bb, ca', fun x hx => (cn'.1 x hx).2, tr.mp (test A N ca cn)⟩
 
@@ -92,9 +90,9 @@ private theoremₛ dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
   have cl := (ja_value_closed_l K oa ha).1
   obtain_dep ⟨E, he⟩ := rd_step_exists_l k B
   obtain_dep ⟨L, hl⟩ := rd_step_exists_l k E
-  have hE := rd_step_closed_l k cl hB tb he
-  have hL := rd_step_closed_l k cl hE (rd_step_transitive_l Z.1 tb he) hl
-  let φ : Formula 1 4 := dj_local_ultra_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+  haveₛ hE := rd_step_closed_l via []
+  haveₛ hL := rd_step_closed_l via [rd_step_transitive_l Z.1 tb he]
+  let φ := set! (D B P Q) ⟪⌜dj_local_ultra_m⌝ₚ(D, B, P, Q)⟫
   obtain_dep ⟨B', A', N', bb, ca, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
     (φ := φ) (dj_local_ultra_delta_l ..) (dj_local_ultra_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     (fun A N hp hn => (dj_local_ultra_sat_l (dj_lim_env4_l D B A N) _ _ _ _).mpr
@@ -105,7 +103,7 @@ private theoremₛ dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
 theoremₛ dj_lim_ultra_l : Sf_ultra_d Y D' V := by
   have marked x (hx : M.mem x V) := dst.2.1 x hx
   obtain_dep ⟨D, U, st, cut, dd⟩ := measured root
-  have top := (h.atoms root D D D' D' dd dd).2.mp (cut.2 D st.index st.ultra.base.top)
+  have top := (fillₛ h.atoms via []).2.mp (cut.2 D st.index st.ultra.base.top)
   have single x (hx : M.mem x V) : M.MemberSubset x D' ∧ ∃ t, M.mem t x := by
     obtain_dep ⟨B, A, N, spec, inside, trace, _⟩ := dj_lim_local_ultra_l Z dst h move root ty measured (fun _ : Fin 1 => ⟨x, marked x hx⟩)
     have ⟨sub, ne⟩ := spec.1 x (trace.2 x (inside 0) hx)
@@ -129,14 +127,14 @@ theoremₛ dj_lim_normal_l : Dj_press_down_d Y D' V := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   intro A f hA hf fn reg
-  let y : Fin 2 → {z // M.mem z Y} := Fin.cases ⟨A, dst.2.1 A hA⟩ (fun _ => ⟨f, hf⟩)
+  let y : Fin 2 → {z // M.mem z Y} := [⟨A, dst.2.1 A hA⟩, ⟨f, hf⟩].get
   obtain ⟨s, x, rep⟩ := dj_lim_params_l h root y
   obtain_dep ⟨D, U, st, cut, dd⟩ := measured s
   obtain_dep ⟨B, hB, tb, hDB, box⟩ := dj_lim_bound_l Z s st x
   obtain_dep ⟨a, oa, ha⟩ := st.level
   have tx := ja_value_trans_l K ha
   obtain_dep ⟨L, hL, fib⟩ := rt_fibers_l k (ja_value_closed_l K oa ha).1 hB tb
-  let φ : Formula 1 4 := dj_local_normal_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+  let φ := set! (D B P Q) ⟪⌜dj_local_normal_m⌝ₚ(D, B, P, Q)⟫
   obtain_dep ⟨B', A', N', bb, trace, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
     (φ := φ) (dj_local_normal_delta_l ..) (dj_local_normal_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     (fun P' Q' hp hq => (dj_local_normal_sat_l Z.1 (dj_lim_env4_l D B P' Q') _ _ _ _).mpr
@@ -162,7 +160,7 @@ theoremₛ dj_lim_tails_l : ∀ x, M.mem x D' → ∃ A, M.mem A V ∧ ∀ i, M.
   have tx := ja_value_trans_l K ha
   obtain_dep ⟨B, hB, tb, bd⟩ := ja_transitive_enclosure_l Z ha st.index
   obtain_dep ⟨L, hL, pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa ha).1 hB tb bd
-  let φ : Formula 1 4 := dj_local_tails_m (.bound 0) (.bound 3)
+  let φ := set! (D _ _ P) ⟪⌜dj_local_tails_m⌝ₚ(D, P)⟫
   obtain_dep ⟨B', A', N', _, _, sub, sat⟩ := dj_lim_test_l Z dst h move ty root st cut dd hB hL
     (φ := φ) (.forallMem _ (.existsMem _ (.forallMem _ (.mem ..)))) (dj_local_tails_m_freeClosed _ _ rfl rfl)
     (fun A N _ hn => (dj_local_tails_sat_l (dj_lim_env4_l D B A N) _ _).mpr

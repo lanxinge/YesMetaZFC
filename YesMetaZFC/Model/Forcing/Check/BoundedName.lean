@@ -98,7 +98,7 @@ private theoremₛ checked_subset_pool_l (kp sep)
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   obtain_dep ⟨F,K,S,hF,hS,low,hK,total⟩ := checked_catalog_l kp sep ind hb A
   letₛ P := ⟪K ×ₖ B⟫
-  obtain_dep ⟨H,hH⟩ := power P
+  obtainₛ H from power P
   have rows {t p} (ht : M.mem t H) (hp : M.mem p t) :
       ∃ a, M.mem a K ∧ ∃ r, M.mem r B ∧ KPair_d M p a r := (hP p).mp ((hH t).mp ht p hp)
   have support {t} (ht : M.mem t H) : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS
@@ -141,7 +141,7 @@ private theoremₛ checked_subset_pool_l (kp sep)
         obtain_dep ⟨q,c⟩ := (kp_pair_l kp).total d p
         have qP := (hP q).mpr ⟨d,(hK d).mpr ⟨a,ha,ad⟩,p,(g.proper p gp).1,c⟩
         exact (val_mem_l M tx).mpr ⟨d,p,⟨q,c,(hT q).mpr ⟨qP,⟨d,p,c,force⟩⟩⟩,gp,dv⟩
-    exact ⟨T,tH,eq ▸ tx⟩
+    balance via []
 
 /-- 一个名称同时收集旧集合在解释扩张中的全部子集。
     所有候选权表共用实际闭支撑；给定任意子集名，用原子真值在同一权表界内取精确代表。 -/
@@ -155,7 +155,7 @@ theoremₛ check_powerset_name_l (kp sep power wf)
   letₛ t := ⟪H ×ₖ ({b} as J)⟫
   have nt : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) suppV (fun p hp => by
     obtain_dep ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
-    exact ⟨s,r,c,lower s hs,((hJ r).mp hr).symm ▸ hb⟩)
+    balance via [])
   obtain_dep ⟨W,w,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U nt
   have member Y : Y ∈ W ↔ ∃ s, M.mem s H ∧ Val_d M B U s Y := by
     refine (val_mem_l M w).trans ⟨?_,?_⟩
@@ -186,7 +186,7 @@ theoremₛ check_subset_enum_name_l (kp sep power)
   letₛ P := ⟪ν ×ₖ A⟫
   let ρ : Env M 7 := ⟨fun j => [B,R,z,b,ν,L,A].get j,fun _ => b⟩
   let φ : BinarySchema 7 := {
-    code := closedₛ subset_slice_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (p w B R z b ν L A) ⟪⌜subset_slice_m⌝ₚ(B, R, z, b, ν, L, A, w, p)⟫ }
   have sat w p : φ.denote ρ w p ↔ Subset_slice_d B R z b ν L A w p :=
     readₛ subset_slice_sat_l kp.1 ((ρ.push w).push p) ..
   obtain_dep ⟨τ,S,sv,read⟩ := check_subset_name_l kp sep wf (A := P) g gb φ ρ
@@ -202,7 +202,7 @@ theoremₛ check_subset_enum_name_l (kp sep power)
     obtain_dep ⟨d,_,⟨p,hp,h⟩,dw⟩ := (read (e w)).mp m
     obtain_dep ⟨j,_,y,_,c,t,jt,hit⟩ := (sat d p).mp h
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M hw ((ei dw) ▸ c)
-    exact nv.mp ⟨p,hp,fn.1.2 i t s jt is ▸ hit⟩
+    chaseₛ
   · intro m
     obtain_dep ⟨y,hy,ex⟩ := (ground_map_full_l M wf A (e x)).mp (sub (e x) m)
     have hx : M.mem x A := ei ex ▸ hy

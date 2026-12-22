@@ -21,13 +21,13 @@ theoremₛ Dj_history_d.measure_iff_l {k}
   let I := kp_pair_l k
   obtain_dep ⟨_, P, src⟩ := h.stages i a A N c R si
   obtain_dep ⟨_, T, dst⟩ := h.stages j b B W d S sj
-  have rel := h.diagram.relation i j f c A R d B S ij si.2.2.1 sj.2.2.1 src.2.1 dst.2.1
+  haveₛ rel := h.diagram.relation .. ij si.2.2.1 sj.2.2.1 src.2.1 dst.2.1
   have cut {x X U P : M.Domain} (hx : M.mem x X) (hp : Ra_cut_d U X P) : M.mem x U ↔ M.mem x P :=
     ⟨hp.2 x hx, fun h => (hp.1 x h).2⟩
-  exact (cut (rel.1.1.input_mem_of_pairMember xy) src.1).trans
+  exact (cut (by chaseₛ) src.1).trans
     (((spred_read_l I k src.2 x x).1).symm.trans
       ((rel.2 x x y y xy xy).trans (((spred_read_l I k dst.2 y y).1).trans
-        (cut (rel.1.1.output_mem_of_pairMember xy) dst.1).symm)))
+        (cut (by chaseₛ) dst.1).symm)))
 
 /-- 每个极限处的临界点子集，都由此极限以前足够晚的临界点统一检验。 -/
 theoremₛ Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
@@ -41,7 +41,7 @@ theoremₛ Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
   have sub := h.diagram.order.ordinal.transitive j hj
   obtain_dep ⟨l, q, g, a, u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
   have old := h.prefix_l lim.1 sub pref
-  obtain_dep ⟨i₀, hi₀⟩ := lim.2.1
+  obtainₛ i₀ from lim.2.1
   obtain_dep ⟨f₀, ij₀⟩ := h.map_l (sub i₀ hi₀) hj (.inr hi₀)
   obtain_dep ⟨c₀, T₀, R₀, ic₀, sm₀⟩ := old.diagram.model_l hi₀
   obtain_dep ⟨_, _, B₀, _, _, src⟩ := old.measured_l ic₀ sm₀
@@ -59,20 +59,20 @@ theoremₛ Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
   have hm := (dj_successor_le_l k (lim.1.mem ht) (lim.1.mem hv) sm tv).elim
     (fun e => e.symm ▸ hv) (lim.1.transitive v hv m)
   obtain_dep ⟨a', T', N', c', R', ss⟩ := h.at_l (sub m hm)
-  obtain_dep ⟨e, te, next⟩ := h.successor t m a T N c R a' T' N' c' R' sm st ss
-  obtain_dep ⟨C, hC, BC⟩ := (h.arrow_function_l te st ss).2.2 B hB
+  obtain_dep ⟨e, te, next⟩ := fillₛ h.successor via []
+  chaseₛ [(h.arrow_function_l te st ss)] at B as ⟨C, hC, BC⟩
   obtain_dep ⟨g', mj⟩ := h.map_l (sub m hm) hj (.inr hm)
-  obtain_dep ⟨A', _, CA⟩ := (h.arrow_function_l mj ss sj).2.2 C hC
+  chaseₛ [(h.arrow_function_l mj ss sj)] at C as ⟨A', _, CA⟩
   obtain_dep ⟨p, tj⟩ := h.map_l (sub t ht) hj (.inr ht)
-  have BA := h.diagram.comp t m j e g' p te mj tj B C A' BC CA
-  have eA : A' = A := by chaseₛ [h.diagram]
+  haveₛ BA := h.diagram.comp .. te mj tj B C A' BC CA
+  have eA : A' = A := by balance via [h.diagram]
   subst A'
   have stage := (h.stages t a T N c R st).1
   obtain_dep ⟨_, _, hT⟩ := stage.level
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hT
   have subB : M.MemberSubset B a := by
     intro x hx
-    obtain_dep ⟨y, _, xy⟩ := (h.arrow_function_l tj st sj).2.2 x (tr B hB x hx)
+    chaseₛ [(h.arrow_function_l tj st sj), (tr B hB x hx)] at x as ⟨y, _, xy⟩
     have ya := subA y ((h.mem_iff_l tj xy BA).mp hx)
     exact (h.mem_iff_l tj xy (h.critical t j p a b tj ta sj.1)).mpr ya
   have lt := (dj_succ_stage_l Z stage next).2.1

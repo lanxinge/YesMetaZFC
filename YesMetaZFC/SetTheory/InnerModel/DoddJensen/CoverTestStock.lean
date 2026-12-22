@@ -56,7 +56,7 @@ theoremₛ admit_l (ve : M.mem v η) (fx : M.mem f X) (fn : Fn0_d v X f) : M.mem
   (h.stock f).mpr ⟨(ja_step_spec_l K h.step).2.1 f fx,h.grade.apply_l Z h.omega h.ordinal h.level
     h.index h.order h.model (h.low_l Z ve) fx fn⟩
 
-theoremₛ extend_l (ve : M.mem v η) (px : M.mem p X) :
+theoremₛ extend_l (ve) (px : M.mem p X) :
     ∃ f, M.mem f h.Ξ ∧ Fn0_d v X f ∧ ∀ i y, Rd_entry_d i y f → Ra_tm_d k X h.S p i y := by
   have cut := ra_cut_iff_l.mpr fun x => (and_iff_right_of_imp (h.model.2.1 x)).symm
   have ty := (h.grade.mem_l Z h.omega h.ordinal h.level h.model h.step cut h.index h.order).2
@@ -71,11 +71,11 @@ variable (ve : M.mem v η) (pool : ∀ f, M.mem f D ↔ Fn0_d v X f ∧ M.mem f 
 include ve pool
 
 /-- 代表的取值方程在整个新界上成立。 -/
-theoremₛ realize_l (px : M.mem p X) :
+theoremₛ realize_l (px) :
     ∃ f, M.mem f D ∧ ∀ i, M.mem i v → ∀ y, Rd_entry_d i y f ↔ Ra_tm_d k X h.S p i y := by
   obtain_dep ⟨g,ga,gn,val⟩ := h.extend_l Z ve px
   refine ⟨g,(pool g).mpr ⟨gn,ga⟩,fun i iv y => ⟨val i y,fun run => ?_⟩⟩
-  obtain_dep ⟨z,_,iz⟩ := gn.2.1 i iv
+  chaseₛ [gn] at i as ⟨z,_,iz⟩
   have t := h.base_l Z
   exact (val i z iz).unique_l Z t.trans t.closed h.grade.functions_l.1 run ▸ iz
 

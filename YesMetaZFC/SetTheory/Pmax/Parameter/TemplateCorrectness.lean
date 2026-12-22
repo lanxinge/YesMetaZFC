@@ -22,7 +22,7 @@ private theoremₛ kq_truth_restrict_l {A A' B C}
   | holds i => balance [trace, v, vC]
   | bounded φ hc _ => exact Formula.closed_env_l φ hc rfl
   | neg φ ih => balance [not_congr, ih]
-  | conj φ ψ ih jh => exact and_congr (ih v vC) (jh v vC)
+  | conj φ ψ ih jh => balance [and_congr, ih, jh]
   | existsR φ ih =>
     constructor
     · rintro ⟨y,yC,truth⟩
@@ -63,7 +63,7 @@ theoremₛ kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J}
   let N := smdl_structure_l I (R := U) dst.1.2.1
   let cY := iterate.1.1.output_mem_of_pairMember cc
   let vN (i : Fin n) : N.Domain := ⟨v i,trY C' cY (v i) (vC i)⟩
-  have wj := iterate.omega_l I Z hw trX trY src dst wX
+  haveₛ wj := iterate.omega_l via []
   have realsY := (kq_reals_move_l Z hw trX trY src dst iterate wj cc).mp realsX
   have into x (hc : M.mem x C') : M.mem x Y := trY C' cY x hc
   have sub : M.MemberSubset C' B := fun x hc => (ba.2 x).mpr (fn0_function_l kp ((realsY x (into x hc)).mp hc))

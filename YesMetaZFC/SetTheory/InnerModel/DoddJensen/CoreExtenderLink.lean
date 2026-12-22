@@ -79,7 +79,7 @@ theoremₛ link_jump_l (a : Dj_jump_d (Dj_long_piece_d k ω κ j α) x y)
   have fh := (hp f).mpr ((sp f).mp fg)
   obtain_dep ⟨w,_,xw⟩ := mn.1.2.1 x xa
   have eq := (t.diagram_l C hw t.wf).unique_l C hw (x := x) (y := w) ⟨A,B,n,p',xw⟩ b
-  have real := t.real_l C hw ca ta ka hp rl
+  haveₛ real := t.real_l via [hw]
   exact ⟨f,ξ,v,A,H,B,L,⟨ca,ta,ka,hp,rl⟩,fh,sub ξ ha,
     real.const_at_l Z mn (sub ξ ha) fh con (eq ▸ xw)⟩
 

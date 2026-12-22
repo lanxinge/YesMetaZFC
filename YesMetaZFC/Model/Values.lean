@@ -17,15 +17,14 @@ inductive Values {S : Type u} (Carrier : S → Type x) :
 namespace Values
 
 /-- 对异质值列逐排序应用一个载体映射。 -/
-noncomputable def map {S : Type u} {Source : S → Type x} {Target : S → Type y}
+noncomputable defₛ map {S : Type u} {Source : S → Type x} {Target : S → Type y}
     (f : ∀ sort, Source sort → Target sort) :
     {sorts : List S} → Values Source sorts → Values Target sorts
   | _, .nil => .nil
   | _, .cons value rest => .cons (f _ value) (map f rest)
 
-@[simp] theoremₛ map_nil {S : Type u}
-    {Source : S → Type x} {Target : S → Type y}
-    (f : ∀ sort, Source sort → Target sort) :
+@[simp] theoremₛ map_nil ..
+    (f) :
     map f (.nil : Values Source []) = .nil := rfl
 
 @[simp] theoremₛ map_cons ..

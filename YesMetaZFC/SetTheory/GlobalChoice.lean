@@ -33,16 +33,15 @@ theoremₛ gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
   have rel (η : Env M 4) : Formula.satisfies η (binary_pred_m φ Fin.elim0 (.bound 2) .newest) ↔
       φ.denote ⟨Fin.elim0, f⟩ (η.bound 2) (η.bound 0) := by
     rw [binary_pred_sat_l]
-    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.code)
-      (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.code) (by rowₛ))
   have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ M.mem x a ∧
       ∀ y, M.mem y a → x = y ∨ φ.denote ⟨Fin.elim0, f⟩ x y := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, rel]
     rfl
-  obtainₛ U, hU := ⟪⋃A⟫
-  obtain ⟨C, hC⟩ := separation_exists_d hZF ψ ρ U
+  letₛ U := ⟪⋃A⟫
+  obtainₛ C from separation_exists_d hZF ψ ρ U
   refine ⟨C, fun a ha => ?_⟩
   obtain_dep ⟨x, hx, hm⟩ := hw.2.2.2.1 a (hA.1 a ha)
   refine ⟨x, ⟨(hC x).mpr ⟨(hU x).mpr ⟨a, ha, hx⟩, (sat x).mpr ⟨a, ha, hx, hm⟩⟩, hx⟩, ?_⟩

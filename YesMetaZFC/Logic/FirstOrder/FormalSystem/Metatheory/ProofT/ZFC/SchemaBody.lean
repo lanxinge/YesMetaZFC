@@ -49,7 +49,7 @@ theoremₛ decode_spec (depth : Nat) (input : Tree) :
     obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     obtain ⟨hc, rfl⟩ := decode_spec _ p x hx
-    exact ⟨hc, rfl⟩
+    balance via []
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
     obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h

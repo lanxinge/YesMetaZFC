@@ -20,8 +20,8 @@ theoremₛ mh_regular_cover_l {ω θ K c R} (hw : M.IsOmega ω) (lim : M.IsLimit
     ∃ χ H, M.mem χ θ ∧ M.IsRegularCardinal I χ ∧ M.mem ω χ ∧ M.mem H K ∧ H_d I χ H ∧
       (∀ i, M.mem (a i) H) ∧ ∀ i, M.IsOrdinal (a i) → M.mem (a i) χ := by
   obtain_dep ⟨T,μ,trT,_,μθ,inf,size,memT⟩ := mh_param_bound_l Z hw lim wθ hK a aK
-  obtain ⟨χ,hχ⟩ := ZF.exists_hartogsNumber Z I μ
-  have reg := ZFC.hartogs_regular_l I CM hw inf hχ
+  obtainₛ χ from ZF.exists_hartogsNumber Z I μ
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have wχ := (hχ.2 ω (hw.isOrdinal kp)).mpr inf.2
   obtainₛ P, pow := ⟪𝒫(μ)⟫
   obtain_dep ⟨ν,νθ,g,gP⟩ := ZF.ordinal_small_bound_l I Z lim.1 (strong.2 μ μθ P pow)
@@ -41,12 +41,12 @@ theoremₛ mh_regular_cover_l {ω θ K c R} (hw : M.IsOmega ω) (lim : M.IsLimit
   let q : L.Domain := ⟨χ,χK⟩
   let ne : Nonempty {x // M.mem x K} := ⟨q⟩
   have kL := mh_collapse_kp_l CM hw lim wθ hK src src trK ej
-  have weak := mh_collapse_weak_ground_l CM hw lim wθ strong hK src src trK ej
+  haveₛ weak := mh_collapse_weak_ground_l via []
   have tq : L.TransitiveSet q := fun x xχ y yx => (smem_member_l I src.1 src.2 y q).mpr
     (hχ.1.transitive x.val ((smem_member_l I src.1 src.2 x q).mp xχ) y.val
       ((smem_member_l I src.1 src.2 y x).mp yx))
-  obtain_dep ⟨H,hH⟩ := kp_h_exists_l kL weak.sep weak.power tq
-  let ρ : Env (rt_model_l K ne) 2 := ⟨Fin.cases q (fun _ => H),fun _ => q⟩
+  obtainₛ H from kp_h_exists_l kL weak.sep weak.power tq
+  let ρ := envₛ[(rt_model_l K ne) | q, H]
   have actual : H_d I χ H.val := (mh_h_absolute_l Z hw lim wθ hK ne ρ (.bound 0) (.bound 1) χθ).mp
     ((smem_formula_l I src ne (h_m (.bound 0) (.bound 1)) ρ).mpr
       ((h_sat_l (kp_pair_l kL) kL.1 ⟨ρ.bound,ρ.free⟩ (.bound 0) (.bound 1)).mpr hH))

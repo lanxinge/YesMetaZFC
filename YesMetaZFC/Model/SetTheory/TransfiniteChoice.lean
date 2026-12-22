@@ -24,8 +24,8 @@ variable (Z : M.Models ZF)
 include Z in
 private theoremₛ tc_prefix_bound_exists_l {α P s} (hs : M.IsTransfiniteSequence I s) :
     ∃ X, Tc_prefix_bound_d I α P s X := by
-  obtain_dep ⟨i,hi⟩ := hs
-  obtainₛ R, hR := ⟪ranₛ(s)⟫ via hi.2
+  obtainₛ i from hs
+  letₛ R := ⟪ranₛ(s)⟫ via hi.2
   letₛ C := ⟪α × (⋃R as B)⟫ using I
   letₛ X := ⟪(𝒫(C) as E) ∪ P⟫
   exact_pack ⟨X,R,B,C,E,hR,hB,hC,hE,hX⟩
@@ -45,11 +45,11 @@ private theoremₛ tc_prefix_bound_unique_l {α P s X Y}
   subst E'
   exact Z.1.eq_of_same_members X Y fun x => (hx x).trans (gy x).symm
 
-private noncomputable def tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
+private noncomputable defₛ tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
   code := closedₛ .existsE (.conj (tc_prefix_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 4) (.bound 2) .newest)
     (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))) }
 
-private theoremₛ tc_layer_denote_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 2) (s Y : M.Domain) :
+private theoremₛ tc_layer_denote_l (hE : Extensional M) (Φ) (ρ : Env M 2) (s Y : M.Domain) :
     (tc_layer_s (𝒞 := 𝒞) Φ).denote ρ s Y ↔ ∃ X, Tc_prefix_bound_d I (ρ.bound 0) (ρ.bound 1) s X ∧ Lr_next_d I Φ X Y := by
   simp only [tc_layer_s,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     tc_prefix_bound_sat_l I,lr_next_sat_l I hE]
@@ -70,18 +70,18 @@ theoremₛ ZF.transfinite_choice_layers_l {n} {ω α a} (hw : M.IsOmega ω) (ha 
   have parP i : M.mem (ρ.bound i) P := (p _).mpr ⟨i.succ,rfl⟩
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
   let Φ : Lr_family := [⟨n+1,ψ⟩]
-  let η : Env M 2 := ⟨Fin.cases α (fun _ => P),fun _ => P⟩
+  let η := envₛ[α, P]
   have read s Y : (tc_layer_s (𝒞 := 𝒞) Φ).denote η s Y ↔
       ∃ X, Tc_prefix_bound_d I α P s X ∧ Lr_next_d I Φ X Y := tc_layer_denote_l I Z.1 Φ η s Y
   have op : M.IsClassFunctionOnTransfiniteSequences I ((tc_layer_s (𝒞 := 𝒞) Φ).denote η) := by
     intro s hs
-    obtain_dep ⟨X,hX⟩ := tc_prefix_bound_exists_l I Z hs
-    obtain_dep ⟨Y,hY⟩ := ZF.lr_next_exists_l I Z hw Φ X
+    obtainₛ X from tc_prefix_bound_exists_l I Z hs
+    obtainₛ Y from ZF.lr_next_exists_l I Z hw Φ X
     refine ⟨Y,(read s Y).mpr ⟨X,hX,hY⟩,fun V hV => ?_⟩
     obtain_dep ⟨X',hX',hv⟩ := (read s V).mp hV
     have ex := tc_prefix_bound_unique_l I Z hX' hX
     exact Lr_next_d.unique_l I Z (ex ▸ hv) hY
-  obtain_dep ⟨Q,hQ⟩ := ZF.recursiveSequence_exists Z I η (tc_layer_s Φ) op ha
+  obtainₛ Q from fillₛ ZF.recursiveSequence_exists via [op]
   refine ⟨Q,hQ.1,fun i Y iY => ?_⟩
   have hi := (hQ.1.2.2 i).mpr ⟨Y,iY⟩
   obtain_dep ⟨s,hs,step⟩ := hQ.2 i hi Y iY
@@ -130,8 +130,8 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
   let Z := ZFC.models_zf_l CM
   obtainₛ a, _ha := ⟪∅[M]⟫
   obtain_dep ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
-  obtainₛ R, hR := ⟪ranₛ(Q)⟫ via hQ.2
-  obtainₛ U, hU := ⟪⋃R⟫
+  letₛ R := ⟪ranₛ(Q)⟫ via hQ.2
+  letₛ U := ⟪⋃R⟫
   obtain_dep ⟨K,select⟩ := ZFC.selector_l CM I U
   let η : Env M (n+4) := (((ρ.push a).push K).push Q).push α
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
@@ -144,7 +144,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
       (by change Tc_pick_d I φ _ α Q K a s y ↔ _; rw [env])
   have chosen s Y : ∃ A, Tc_candidate_d (M := M) φ ρ Y s A := by
     let χ : UnarySchema (n+1) := ⟨φ.code⟩
-    obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d Z χ (ρ.push s) Y
+    obtainₛ A from ZF.separation_exists_d Z χ (ρ.push s) Y
     exact ⟨A,hA⟩
   have length_eq {s i j} (si : M.IsSequenceOfLength I s i) (sj : M.IsSequenceOfLength I s j) : i = j :=
     Z.1.eq_of_same_members i j (fun x => (si.2.2 x).trans (sj.2.2 x).symm)
@@ -155,7 +155,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
     by_cases hs : ∃ i, M.mem i α ∧ M.IsSequenceOfLength I s i
     · obtain_dep ⟨i,hi,si⟩ := hs
       obtain_dep ⟨Y,iY⟩ := (hQ.2.2 i).mp hi
-      obtain_dep ⟨A,hA⟩ := chosen s Y
+      obtainₛ A from chosen s Y
       have reduce y (hy : ψ.denote η s y) : (M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a) := by
         rcases (read s y).mp hy with ⟨j,hj,sj,V,B,jV,hB,pick⟩ | ⟨hn,_⟩
         · have e := length_eq sj si
@@ -174,7 +174,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
         exact (reduce z hz).elim (fun h => (empty z h.1).elim) And.right
     · refine ⟨a,(read s a).mpr (.inr ⟨hs,rfl⟩),fun y hy => ?_⟩
       exact ((read s y).mp hy).elim (fun ⟨i,hi,si,_⟩ => (hs ⟨i,hi,si⟩).elim) And.right
-  obtain_dep ⟨F,hF⟩ := ZF.recursiveSequence_exists Z I η ψ op ha
+  obtainₛ F from ZF.recursiveSequence_exists Z I η ψ op ha
   have rows i y (iy : M.PairMember I i y F) : ∃ s Y A, M.IsRestrictionOf I s F i ∧
       M.PairMember I i Y Q ∧ Tc_candidate_d (M := M) φ ρ Y s A ∧
       ((M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a)) := by
@@ -184,7 +184,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
     rcases (read s y).mp sy with ⟨j,hj,sj,Y,A,jY,hA,pick⟩ | ⟨hn,_⟩
     · have e := length_eq sj si
       subst j
-      exact_pack ⟨s,Y,A,rs,jY,hA,pick⟩
+      balance via []
     · exact (hn ⟨i,hi,si⟩).elim
   have owned i y (iy : M.PairMember I i y F) : ∃ Y, M.PairMember I i Y Q ∧ M.mem y Y := by
     obtain_dep ⟨_,Y,A,_,iY,hA,pick⟩ := rows i y iy

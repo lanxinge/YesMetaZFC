@@ -24,16 +24,16 @@ structure BridgeSpec (σ : Signature.{u, v, w}) where
 
 namespace BridgeSpec
 
-noncomputable def firstOrderEq (σ : Signature.{u, v, w}) : BridgeSpec σ where
+noncomputable defₛ firstOrderEq (σ : Signature.{u, v, w}) : BridgeSpec σ where
   fragment := Fragment.firstOrderEq
   support := Fragment.automationSupport Fragment.firstOrderEq
 
-noncomputable def secondOrderHenkin (σ : Signature.{u, v, w}) : BridgeSpec σ where
+noncomputable defₛ secondOrderHenkin (σ) : BridgeSpec σ where
   fragment := Fragment.defaultSecondOrder
   support := Fragment.automationSupport Fragment.defaultSecondOrder
 
-noncomputable def secondOrderFullSemanticOnly
-    (σ : Signature.{u, v, w}) : BridgeSpec σ where
+noncomputable defₛ secondOrderFullSemanticOnly
+    (σ) : BridgeSpec σ where
   fragment := Fragment.secondOrderFull
   support := Fragment.automationSupport Fragment.secondOrderFull
 
@@ -152,7 +152,7 @@ noncomputable def rel {σ : Signature.{u, v, w}}
     rw [arguments.sound env]
     rfl
 
-noncomputable def equal {σ : Signature.{u, v, w}}
+noncomputable defₛ equal {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (left right : TermView M bound free sort) :
@@ -172,7 +172,7 @@ noncomputable def neg {σ : Signature.{u, v, w}}
   prop := fun env => ¬ body.prop env
   sound := fun env => not_congr (body.sound env)
 
-noncomputable def conj {σ : Signature.{u, v, w}}
+noncomputable defₛ conj {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : FormulaView M bound free) : FormulaView M bound free where
@@ -180,31 +180,31 @@ noncomputable def conj {σ : Signature.{u, v, w}}
   prop := fun env => left.prop env ∧ right.prop env
   sound := fun env => and_congr (left.sound env) (right.sound env)
 
-noncomputable def disj {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (left right : FormulaView M bound free) : FormulaView M bound free where
+noncomputable defₛ disj {σ}
+    {M}
+    {bound free}
+    (left right) : FormulaView M bound free where
   deep := .disj left.deep right.deep
   prop := fun env => left.prop env ∨ right.prop env
   sound := fun env => or_congr (left.sound env) (right.sound env)
 
-noncomputable def imp {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (left right : FormulaView M bound free) : FormulaView M bound free where
+noncomputable defₛ imp {σ}
+    {M}
+    {bound free}
+    (left right) : FormulaView M bound free where
   deep := .imp left.deep right.deep
   prop := fun env => left.prop env → right.prop env
   sound := fun env => imp_congr (left.sound env) (right.sound env)
 
-noncomputable def iff {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (left right : FormulaView M bound free) : FormulaView M bound free where
+noncomputable defₛ iff {σ}
+    {M}
+    {bound free}
+    (left right) : FormulaView M bound free where
   deep := .iff left.deep right.deep
   prop := fun env => left.prop env ↔ right.prop env
   sound := fun env => iff_congr (left.sound env) (right.sound env)
 
-noncomputable def forallE {σ : Signature.{u, v, w}}
+noncomputable defₛ forallE {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (sort : σ.SortSymbol)
     (body : FormulaView M (sort :: bound) free) :
@@ -215,9 +215,9 @@ noncomputable def forallE {σ : Signature.{u, v, w}}
     intro env
     exact forall_congr' (fun value => body.sound (env.pushBound value))
 
-noncomputable def existsE {σ : Signature.{u, v, w}}
+noncomputable defₛ existsE {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (sort : σ.SortSymbol)
+    {bound free : SortContext σ} (sort)
     (body : FormulaView M (sort :: bound) free) :
     FormulaView M bound free where
   deep := .existsE sort body.deep
@@ -240,19 +240,17 @@ structure BridgeResult {σ : Signature.{u, v, w}}
 
 namespace BridgeResult
 
-noncomputable def deep {σ : Signature.{u, v, w}}
+noncomputable defₛ deep {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (result : BridgeResult M free) : OpenFormula σ free :=
   result.formula.deep
 
-noncomputable def prop {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (result : BridgeResult M free) : Env M [] free → Prop :=
+noncomputable defₛ prop ..
+    (result) : Env M [] free → Prop :=
   result.formula.prop
 
-theoremₛ sound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (result : BridgeResult M free) :
+theoremₛ sound ..
+    (result) :
     ∀ env, result.prop env ↔ Formula.satisfies env result.deep :=
   result.formula.sound
 

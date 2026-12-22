@@ -12,14 +12,14 @@ universe u v w
 variable {M : Structure.{u}} {E : Structure.{v}}
 
 /-- 外层序数的完整检查坐标。实际强迫扩张由无新序数定理供应此条件。 -/
-noncomputable def Cr_ordinal_cover_d (e : M.Domain → E.Domain) : Prop :=
+noncomputable defₛ Cr_ordinal_cover_d (e : M.Domain → E.Domain) : Prop :=
   ∀ α, E.IsOrdinal α → ∃ β, M.IsOrdinal β ∧ e β = α
 
 theoremₛ cr_ordinal_cover_l (z : M.Models ZF) {B T b} (O : Cond_order_d M B T b)
     {G} (g : Generic_d M B T b G)
     (e : M.Domain → (extension_l M z B T b G).Domain) (eg : ∀ a, Gval_d M B T b G a (e a)) :
     Cr_ordinal_cover_d e := by
-  obtain_dep ⟨p,hp⟩ := g.inhabited
+  obtainₛ p from g.inhabited
   obtain_dep ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O z g hp
   have eq : k = e := funext fun a => (gval_check_map_l O z g hp k ck a (e a)).mp (eg a)
   exact eq ▸ fun α ha => (ord α).mp ha
@@ -28,14 +28,13 @@ variable {U : Structure.{w}} {F : Structure} (z : U.Models ZFC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l z))
 
 /-- 指标 α 的全部成员通过满成员图与外部长度逐字对应；原子由外层实际蓝图成员读取。 -/
-noncomputable def Cr_outer_long_d (ω A : U.Domain) (l : U.Domain → F.Domain) (D : F.Domain) : Prop :=
+noncomputable defₛ Cr_outer_long_d (ω A : U.Domain) (l : U.Domain → F.Domain) (D : F.Domain) : Prop :=
   ∃ C T, Scode_d I ω C ∧ U.IsCartesianProduct I T C ω ∧
     ∀ γ, F.IsOrdinal γ → ∃ α, U.IsOrdinal α ∧ l α = γ ∧
       (∀ x, F.mem x γ ↔ ∃ a, U.mem a α ∧ l a = x) ∧
       Bl_wf_d (ZFC.models_zf_l z) ω A α T (fun a => F.mem (l a) D)
 
-noncomputable def Cr_sharp_external_d (e : M.Domain → E.Domain) (ω A : U.Domain) (l : U.Domain → F.Domain)
-    (D : F.Domain) : Prop :=
+noncomputable defₛ Cr_sharp_external_d (e ω A l D) : Prop :=
   Cr_ordinal_cover_d e → (∀ a, M.IsOrdinal a → Acc M.mem a) → Cr_outer_long_d z ω A l D
 
 /-- 同一个 SH32 蓝图的秩界在 V[H] 内产生。地面序数的外部可达性已足够，不要求
@@ -59,8 +58,8 @@ theoremₛ cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
     (long : Cr_long_d zU ω A (fun a => (extension_l E zE S V c s).mem (l a) D)) :
     Cr_outer_long_d zU ω A l D := by
   let U := extension_l M zM B T b g
-  have ordK := cr_ordinal_cover_l zM O gen k kg
-  have ordJ := cr_ordinal_cover_l zE OE outer j jg
+  haveₛ ordK := cr_ordinal_cover_l via [O]
+  haveₛ ordJ := cr_ordinal_cover_l via [OE]
   have accK (a : M.Domain) (ha : Acc M.mem a) : Acc U.mem (k a) := by
     induction ha with
     | intro a _ ih =>
@@ -105,14 +104,14 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "J" => kp_pair_l (ZF.modelsKP NZ)
 
 /-- 地面码在左蓝图中的实际迹与全乘积顶条件取值方程。 -/
-noncomputable def Cr_sharp_ground_d (e : M.Domain → E.Domain) (W ω δ B T σ : M.Domain) (BN : E.Domain) : Prop :=
+noncomputable defₛ Cr_sharp_ground_d (e : M.Domain → E.Domain) (W ω δ B T σ : M.Domain) (BN : E.Domain) : Prop :=
   ∀ u : M.Domain, M.mem u W → ∀ {o σw σδ σr : M.Domain}, (∀ x, ¬ M.mem x o) →
     Check_d M o ω σw → Check_d M o δ σδ → Check_d M o u σr →
     (E.mem (e u) BN ↔ Forces_d M B T B (cr_sharp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
       (⟨fun i => [σw,σ,σδ,σr].get i,fun _ => σ⟩ : Env M 4) o)
 
 /-- 共同外层中，两份实际成员图及地面低秩码的交换关系。 -/
-noncomputable def Cr_sharp_common_maps_d {F : Structure} {V : Structure} (e : M.Domain → E.Domain)
+noncomputable defₛ Cr_sharp_common_maps_d {F : Structure} {V : Structure} (e)
     (j : E.Domain → F.Domain) (l : V.Domain → F.Domain) (k : M.Domain → V.Domain)
     (W : M.Domain) : Prop :=
   Function.Injective j ∧
@@ -122,7 +121,7 @@ noncomputable def Cr_sharp_common_maps_d {F : Structure} {V : Structure} (e : M.
   ∀ a, M.mem a W → l (k a) = j (e a)
 
 /-- 从实际共同模型内部选择比较高度，保留原 B_N 和原全乘积的 sharp。 -/
-theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {Ht : E.Domain} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -192,10 +191,10 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     image_full_comp_l e j ef jf a x
   have old a (ha : M.mem a W) : F.mem (i a) X :=
     keep _ ((image_member_l j ji jf).mpr (fixed _ ((image_member_l e ei ef).mpr ha)))
-  obtain_dep ⟨c',S',src',th⟩ := zc_inaccessible_l hZFC h.omega above reg strong h.rank
+  obtain_dep ⟨c',S',src',th⟩ := fillₛ zc_inaccessible_l via [h.omega, h.rank]
   have native := ZFC.models_zf_l (th.native_l I Z h.omega)
-  have σW := name.rank_mem_l Z src' h.rank lim native wW bW product
-  obtain_dep ⟨μ,μm,μsize⟩ := cs_low_name_bound_l hZFC h.omega above reg strong h.rank σW acc O gH k ki kf kg av
+  haveₛ σW := name.rank_mem_l via [h.rank, native]
+  obtain_dep ⟨μ,μm,μsize⟩ := fillₛ cs_low_name_bound_l via [h.omega, h.rank]
   let σ₁ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
   let σ₂ : Env (N) 1 := ⟨fun _ => t,fun _ => t⟩
   have regt : (N).IsRegularCardinal J t := (Formula.satisfies_isRegularCardinal_iff J NZ.1 σ₂ .newest).mp
@@ -206,7 +205,7 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
       Formula.cardinalLess,Definitional.Formula.FreeClosed]) σ₁ σ₂ (fun _ => it)).mp
       ((Formula.satisfies_isStrongLimitCardinal_iff I Z.1 σ₁ .newest).mpr strong))
   have wt := ZF.v_ordinal_height_l NZ rank (space.1.isOrdinal (ZF.modelsKP NZ)) ((rel.left w).mpr ⟨e ω,wc⟩)
-  obtain_dep ⟨ν,νt,νsize⟩ := ZFC.inaccessible_member_small_l nz space.1 wt regt strongt rank ((rel.left r).mpr ⟨A,rc⟩)
+  obtain_dep ⟨ν,νt,νsize⟩ := fillₛ ZFC.inaccessible_member_small_l via [space.1, (rel.left r).mpr ⟨A,rc⟩]
   obtain ⟨ν',νc⟩ := (rel.left ν).mp (ZF.v_ordinal_mem_l J NZ rank νt)
   have νE := (rel.ordinal_l hZFC h (ZF.modelsKP z) tb lo.transitive νc).mp (regt.1.1.mem νt)
   have νF := image_ordinal_l j ji jf z.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) νE
@@ -261,8 +260,8 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     induction ha with
     | intro a _ ih =>
       refine .intro _ (fun x hx => ?_)
-      chaseₛ
-  have stdN := rel.omega_standard_l hZFC h tb space.1 wc (acE ω (acc.inv wW))
+      balance via []
+  haveₛ stdN := rel.omega_standard_l via [space.1, acE ω (acc.inv wW)]
   haveₛ short := cr_sharp_short_l via [bp, nspace]
   have bounds i a (edge : Entry_d M i a η) : M.MemberSubset a ρ :=
     (v_ordinal_l I h.boundRank).transitive.memberSubset (h.bound i a edge)

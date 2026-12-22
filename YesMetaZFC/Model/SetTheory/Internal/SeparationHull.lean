@@ -28,7 +28,7 @@ theoremₛ ssep_relation_l {c X R E F n r i f D A} (hX : M.TransitiveSet X)
     · intro ha
       have hx := hX A hA x ha
       obtain_dep ⟨hd, hs⟩ := (h x hx).mp ((mem x A hx hA).mpr ha)
-      exact ⟨(mem x D hx hD).mp hd, hs⟩
+      balance via []
     · rintro ⟨hd, hs⟩
       have hx := hX D hD x hd
       balance [Iff.mp, mem, ((h x hx).mpr ⟨(mem x D hx hD).mpr hd, hs⟩)]
@@ -66,7 +66,7 @@ theoremₛ sfm_sep_l (hZF) {ω n F r i s t b} (hω hF hr hi hs ht hsi hti) (hst 
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I s D f → (Ssat_d I X R E G m k f ↔ ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A) := by
-  obtain_dep ⟨m, G, k, build, read⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
+  obtain_dep ⟨m, G, k, build, read⟩ := fillₛ sfm_sep_raw_l via []
   refine ⟨m, G, k, build, fun X R E c f D hX hm hE hf hD => ?_⟩
   exact (read X R E f D hE hf hD).trans (exists_congr fun A => and_congr_right fun hA =>
     ssep_relation_l I hX hm (((hE f).mp hf).output_mem_of_pairMember hD) hA)
@@ -85,7 +85,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
     ∃ A, Ssep_d I X R E F n r i f D A := by
-  obtainₛ A, hA := ⟪x ∈ D | ∃ y, Senv_update_d(f, i, x, y) ∧ Ssat_d(X, R, E, F, n, r, y)⟫ using I
+  letₛ A := ⟪x ∈ D | ∃ y, Senv_update_d(f, i, x, y) ∧ Ssat_d(X, R, E, F, n, r, y)⟫ using I
   exact ⟨A, hA⟩
 
 /-- 一个内部自然数同时界住全部程序坐标和两个指定变量。 -/
@@ -124,19 +124,19 @@ theoremₛ smap_separation_l (hZF) {ω c d X R Y S j E F n r i f D D' P}
     (hP : M.IsPowerSetOf P D') (hPY : M.MemberSubset P Y)
     (hE : M.IsFunctionSpace I E ω X) (hF) (hr : M.mem r n) (hi)
     (hf : M.mem f E) (hD : M.PairMember I D D' j) : ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A := by
-  have hDX := hj.1.1.input_mem_of_pairMember hD
-  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
-  obtain_dep ⟨m, G, k, hG, code⟩ := sfm_sep_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
+  chaseₛ as hDX : M.mem D X
+  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := fillₛ sbound_fresh_l via []
+  obtain_dep ⟨m, G, k, hG, code⟩ := fillₛ sfm_sep_l via []
   obtain_dep ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hDX
   have hf' := (hE f').mpr hfu
   have hsD := (hu.2 s D).mpr (Or.inl ⟨rfl, rfl⟩)
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 hfu
-  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
-  obtain_dep ⟨B, hB⟩ := ssep_exists_l I hZF Y S K F n r i g D'
+  letₛ K := ⟪ω ⟶ Y⟫ using I
+  obtainₛ B from ssep_exists_l I hZF Y S K F n r i g D'
   have hBY := hPY B ((hP B).mpr fun x hx => ((hB x).mp hx).1)
-  have truth := (code Y S K d g D' hY hn hK ((hK g).mpr hg) (hfg s hs D D' hsD hD)).mpr ⟨B, hBY, hB⟩
+  have truth := (fillₛ code via [(hK g).mpr hg, hfg s hs D D' hsD hD]).mpr ⟨B, hBY, hB⟩
   have source := (hj.ssat_l I hZF.1 hm.1 hn.1 hG.program hG.root hE hK hf' ((hK g).mpr hg) hfg).mpr truth
-  obtain_dep ⟨A, hAX, hA⟩ := (code X R E c f' D hX hm hE hf' hsD).mp source
+  obtain_dep ⟨A, hAX, hA⟩ := (fillₛ code via []).mp source
   exact ⟨A, hAX, (ssep_agree_l I hZF hF hb hr hi hE hf hf' (hu.agree_l I hsb) (hX D hDX)).mpr hA⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -163,16 +163,16 @@ theoremₛ v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmeg
         M.mem f E → M.mem D B → ∃ C, M.mem C B ∧ Ssep_d I B S E F n r i f D C := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨a, ha⟩ := hδ.2.1
+  obtainₛ a from hδ.2.1
   obtain_dep ⟨c, R, hm, hR⟩ := smdl_membership_l I hZF ⟨a, ZF.v_ordinal_mem_l I hZF hY ha⟩
   have hYt := v_transitive_l I hY
   obtain_dep ⟨X, e, T, B, F, j, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hj⟩ :=
     selem_hull_collapse_l hZFC hω hYt ⟨hm, hR⟩ hA hc
   refine_pack ⟨B, c, R, d, S, j, hB, hb, ⟨hm, hR⟩, hs, hj, ?_, ?_⟩
-  · chaseₛ [hf.function.2]
+  · balance via [hf.function.2]
   · intro E F n r i f D hE hF hr hi hf hD
-    obtain_dep ⟨D', hDY, hDD⟩ := hj.1.1.2.2 D hD
-    obtainₛ P, hP := ⟪𝒫(D')⟫
+    chaseₛ [hj.1] at D as ⟨D', hDY, hDD⟩
+    letₛ P := ⟪𝒫(D')⟫
     exact smap_separation_l I hZF hω hB hYt hs ⟨hm, hR⟩ hj hP
       (hYt P (v_power_mem_l I hY hδ hDY hP)) hE hF hr hi hf hDD
 

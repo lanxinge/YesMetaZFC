@@ -25,12 +25,12 @@ theoremₛ ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.Is
     (rW : V_d I θ W) {p jW : (ft_structure_l Z order generic).Domain}
     (image : Ft_image_d Z order generic W jW) (hp : (ft_structure_l Z order generic).mem p jW) :
     ∃ r : Ft_rep_m I G, Fe_bounded_d Z W r ∧ ft_class_l Z order generic r = p := by
-  obtain_dep ⟨r,eq,fn⟩ := ft_image_representative_l Z order generic image hp
+  obtain_dep ⟨r,eq,fn⟩ := fillₛ ft_image_representative_l .. image hp
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1.1
   obtain_dep ⟨w,_,hw',aboveω,reg,lim,_,_⟩ := woodin
   have eq := hw'.eq_l Z.1 hw
   subst w
-  obtain_dep ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l zC hw aboveω reg lim rank hA
+  obtain_dep ⟨μ,μδ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
   have μθ := regular.isCardinal.1.transitive δ above μ μδ
   have hAW := ZF.v_mono_l I Z rank rW (regular.isCardinal.1.transitive.memberSubset above) _ hA
   obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular μθ small hAW rW fn
@@ -41,8 +41,7 @@ include hw rank carrier in
 theoremₛ ct_image_transitive_l .. (tr : M.TransitiveSet W)
     {jW} (image) :
     (ft_structure_l Z order generic).TransitiveSet jW := by
-  let φ : Formula 1 1 := Formula.forallMem .newest
-    (Formula.forallMem .newest (.mem .newest (.bound 2)))
+  let φ := class! ⟪x | ∀ y ∈ x, ∀ z ∈ y, z ∈ x⟫
   let ρ : Env M 1 := ⟨fun _ => W,fun _ => W⟩
   let σ : Env (ft_structure_l Z order generic) 1 := ⟨fun _ => jW,fun _ => jW⟩
   have src : Formula.satisfies ρ φ := by
@@ -81,7 +80,7 @@ theoremₛ ct_rank_pair_cover_l (p s : (ft_structure_l Z order generic).Domain) 
       obtain_dep ⟨jW',iW',hs⟩ := ft_representative_member_l Z order generic t (fn t ((ab B).mpr (.inr rfl)) b)
       have ne (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
         balance via [((carrier a).mp (generic.proper a ha).1).1]
-      exact_pack ⟨θ,W,jW,δθ,reg,rW,iW,hp,((ft_image_eq_l Z order generic ne iW' iW).mpr rfl) ▸ hs⟩
+      exact_pack ⟨θ,W,jW,δθ,reg,rW,iW,hp,((fillₛ ft_image_eq_l .. ne iW' iW).mpr rfl) ▸ hs⟩
 
 variable (e : M.Domain → (extension_l M (ZFC.models_zf_l zC) P R P G).Domain) (ei : Function.Injective e)
   (ef : ∀ a y, (extension_l M (ZFC.models_zf_l zC) P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
@@ -97,9 +96,9 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
         ∃ p, (ft_structure_l Z order generic).mem p jW ∧ Fe_corresponds_d Z order generic e W q p B) := by
   let ZE := preserves_zf_l (ct_order_l Z carrier order) Z generic
   obtain_dep ⟨H,hH,_⟩ := generic.value_set_l Z (ct_order_l Z carrier order) e ground
-  obtain_dep ⟨A,q,C,L,quot⟩ := fe_quotient_exists_l Z ZE e ei ef order generic hH W
+  obtain_dep ⟨A,q,C,L,quot⟩ := fillₛ fe_quotient_exists_l via [Z, W]
   have fwd (p : (ft_structure_l Z order generic).Domain) (hp : (ft_structure_l Z order generic).mem p jW) : ∃ B, (extension_l M Z P R P G).mem B C ∧ Fe_corresponds_d Z order generic e W q p B := by
-    obtain_dep ⟨r,hr,eq⟩ := ct_rank_rep_l zC hw woodin rank carrier order generic above regular rW image hp
+    obtain_dep ⟨r,hr,eq⟩ := fillₛ ct_rank_rep_l via []
     balance via [quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,hr,rfl⟩)]
   have back (B : (extension_l M Z P R P G).Domain) (hB : (extension_l M Z P R P G).mem B C) : ∃ p, (ft_structure_l Z order generic).mem p jW ∧ Fe_corresponds_d Z order generic e W q p B := by
     obtain_dep ⟨x,xB⟩ := (quot.range B).mp hB
@@ -108,14 +107,14 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
       (fn0_function_l (ZF.modelsKP Z) hr.2)
     have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
       balance via [((carrier a).mp (generic.proper a ha).1).1]
-    exact_pack ⟨_,((ft_image_eq_l Z order generic ne ijW' image).mpr rfl) ▸ mem,r,hr,rfl,xB⟩
-  have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
+    exact_pack ⟨_,((fillₛ ft_image_eq_l .. ne ijW' image).mpr rfl) ▸ mem,r,hr,rfl,xB⟩
+  haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
   have ext : Wc_ext_d C L := by
     intro B hB D hD same
     obtain_dep ⟨p,hp,pB⟩ := back B hB
     obtain_dep ⟨r,hr,rD⟩ := back D hD
     refine_balance [Iff.mp, pB.equality_l]
-    apply (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic).1.eq_of_same_members
+    apply (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier]).1.eq_of_same_members
     intro s
     constructor
     · intro sp
@@ -123,8 +122,8 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
       balance [Iff.mpr, sF.member_l, Iff.mp, same]
     · intro sr
       obtain_dep ⟨F,hF,sF⟩ := fwd s (tr r hr s sr)
-      balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))]
-  obtain_dep ⟨U,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP ZE) (ZF.separates_l ZE) (ct_quotient_wf_l zC hw woodin rank carrier order generic e ei ef ground quot) ext
+      balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((fillₛ sF.member_l via [rD]).mp sr))]
+  obtain_dep ⟨U,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP ZE) (ZF.separates_l ZE) (fillₛ ct_quotient_wf_l via []) ext
   refine_pack ⟨A,q,C,L,U,f,quot,iso,(fun p hp => ?_),back⟩
   obtain_dep ⟨B,hB,pB⟩ := fwd p hp
   balance via [iso.function.2.1 B hB]
@@ -167,9 +166,9 @@ theoremₛ ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     obtain_dep ⟨r,hr,rfl,ra⟩ := pa
     obtain_dep ⟨d,pd,dz⟩ := pz
     have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
-    obtain_dep ⟨b,_,rb⟩ := qu'.function.2.1 (e r.graph) ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)
+    chaseₛ [qu'.function, ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)] at (e r.graph) as ⟨b,_,rb⟩
     have br : Fe_corresponds_d Z order generic e W' q' _ b := ⟨r,hr',rfl,rb⟩
-    have eq := (br.equality_l Z order generic qu' pd).mp rfl
+    have eq := (fillₛ br.equality_l via [pd]).mp rfl
     exact ⟨_,d,ra,eq ▸ rb,dz⟩
   obtainₛ K, kFn, kLaw := ⟪a ∈ C ↦ z ∈ U' |
     ∃ t d, Rd_entry_d(t, a, q) ∧ Rd_entry_d(t, d, q') ∧ Rd_entry_d(d, z, f')⟫ using (kp_pair_l (ZF.modelsKP ZE))
@@ -177,12 +176,12 @@ theoremₛ ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     intro a ha
     obtain_dep ⟨p,_,r,hr,rfl,ra⟩ := back a ha
     have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
-    chaseₛ [qu', is']
+    balance via [qu', is']
   case unique =>
     intro a _ x y ax ay
     obtain_dep ⟨p,pa,px⟩ := decode ax
     obtain_dep ⟨r,ra,ry⟩ := decode ay
-    balance [Iff.mp, px.equality_l, ((pa.equality_l Z order generic qu ra).mpr rfl)]
+    balance [Iff.mp, px.equality_l, ((fillₛ pa.equality_l .. qu ra).mpr rfl)]
   case bound =>
     intro a _ _ az
     obtain_dep ⟨_,_,pz⟩ := decode az
@@ -192,28 +191,27 @@ theoremₛ ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
       E.mem w z ↔ ∃ b, E.mem b C ∧ Rd_entry_d b a L ∧ Rd_entry_d b w K := by
     obtain_dep ⟨p,hp,pa⟩ := back a (k.bound_l az).1
     obtain_dep ⟨s,sa,sz⟩ := decode ((kLaw a z).mp az).2
-    have pz : Fe_collapse_d Z order generic e W' q' f' p z :=
-      ((sa.equality_l Z order generic qu pa).mpr rfl) ▸ sz
+    have pz : (fillₛ Fe_collapse_d .. e W' q' f' p z) :=
+      ((fillₛ sa.equality_l .. qu pa).mpr rfl) ▸ sz
     constructor
     · intro wz
       have hwU := is'.transitive z (k.bound_l az).2 w wz
       obtain_dep ⟨d,_,dw⟩ := is'.onto w hwU
       obtain_dep ⟨t,td⟩ := (qu'.range d).mp (is'.function.bound_l dw).1
       obtain ⟨r,hr,rfl⟩ := (qu'.representatives t).mp (qu'.function.bound_l td).1
-      have rw : Fe_collapse_d Z order generic e W' q' f' (ft_class_l Z order generic r) w :=
+      have rw : (fillₛ Fe_collapse_d .. e W' q' f' (ft_class_l Z order generic r) w) :=
         ⟨d,⟨r,hr,rfl,td⟩,dw⟩
-      have rp := (rw.member_l Z order generic qu' is' pz).mpr wz
+      have rp := (fillₛ rw.member_l via [pz]).mpr wz
       obtain_dep ⟨b,rb⟩ := onto _ (tr p hp _ rp)
-      exact ⟨b,by balance [rb.target_l] ,by balance [Iff.mp, rb.member_l] ,
-        (kLaw b w).mpr ⟨by balance [rb.target_l] ,encode rb rw⟩⟩
+      balance [rb.target_l, Iff.mp, rb.member_l]
     · rintro ⟨b,hb,ba,bw⟩
       obtain_dep ⟨r,rb,rw⟩ := decode ((kLaw b w).mp bw).2
-      balance [Iff.mp, rw.member_l, ((rb.member_l Z order generic qu pa).mpr ba)]
+      balance [Iff.mp, rw.member_l, ((fillₛ rb.member_l .. qu pa).mpr ba)]
   have graph : Wc_graph_d C L K :=
     ⟨kFn.1.1,fun a x ax => ⟨(k.bound_l ax).1,
       fun b hb _ => (k.2.1 b hb).imp fun _ hy => hy.2,eqn a x ax⟩⟩
   obtain_dep ⟨a,pa,ax⟩ := px
-  have ay := (kLaw a y).mpr ⟨pa.target_l Z order generic qu,encode pa py⟩
+  have ay := (kLaw a y).mpr ⟨(fillₛ pa.target_l via []),encode pa py⟩
   exact wc_value_unique_l ZE.1 (ZF.separates_l ZE) (is.well_founded_l (ZF.modelsKP ZE)) ⟨f,is.graph_l,ax⟩ ⟨K,graph,ay⟩
 
 end YesMetaZFC.SetTheory.Stationary

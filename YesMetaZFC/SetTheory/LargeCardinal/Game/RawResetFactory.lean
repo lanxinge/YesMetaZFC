@@ -100,7 +100,7 @@ theoremₛ Tg_raw_request_d.reset_factory_l
         mn hN request.context nc ι := by
   intro right ground hN
   let hZF := ZFC.models_zf_l hZFC
-  let J₀ := kp_pair_l (ZF.modelsKP hZF)
+  let J₀ := I
   let Nn := smdl_structure_l J₀ (R := R) mn.2.1
   let context := request.context
   obtain_dep ⟨nc,ι,eq,issued,_⟩ := request.read_l J₀ (ZF.modelsKP hZF) hN.1
@@ -124,7 +124,7 @@ theoremₛ Tg_raw_request_d.reset_factory_l
     context.save_round_native_l hZF mn.2.1 ground
       (request.numbers.omega_l J₀ (ZF.modelsKP hZF) tree.omega hN.1) nc ρ round ew
   have limitL : Nn.IsLimitOrdinal L := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l J₀ mn.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l J₀ mn.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => L)).mp saved.limit)
   have above : Rd_entry_d χ L.val R := limitL.1.transitive (ι.bound 24).val (eχ ▸ high)
     ⟨χ,request.ordinal.1 0⟩ below
@@ -138,7 +138,7 @@ theoremₛ Tg_raw_request_d.reset_factory_l
   have rankC := (rr_rank_native_l J₀ mn.2.1 hN ⟨η,context.height⟩ ⟨C,context.member⟩).mp
     ((rr_rank_truth_l J₀).mpr context.rank)
   have limitC : Nn.IsLimitOrdinal ⟨η,context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l J₀ mn.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l J₀ mn.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => ⟨η,context.height⟩)).mp context.limit)
   have height := (tg_round_control_l hN rankC limitC fs nc ρ round).2.isLimitOrdinal
   have imageData := data
@@ -168,21 +168,20 @@ theoremₛ Tg_raw_request_d.reset_factory_l
   subst d'
   have parentNode := extension.2.2.1 n d qn
   have oldRoot := (extension.2.2.2.1 o n q hm.predecessor_mem).mpr request.origin
-  have pad := next.diagram.elementary n m j d N R d N R edge parentNode node mn mn
+  haveₛ pad := next.diagram.elementary via []
   obtain ⟨q₁,root₁⟩ := next.diagram.map_l hZF
     ((extension.2.1 o m).mpr (Or.inr ⟨rfl,Or.inr (tree.diagram.map_bound_l hZF request.origin)⟩))
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
-    obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
+    obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (by chaseₛ)
     have fixed : Rd_entry_d y y j := (identity y v hv).symm ▸ hv
     balance [next.diagram.comp]
-  have padRoot := next.diagram.elementary o m q₁ c₀ X₀ R₀ d N R root₁
-    (extension.2.2.1 o c₀ qr) node root.model mn
+  haveₛ padRoot := next.diagram.elementary via [extension.2.2.1 o c₀ qr, node, root.model]
   have same x y : Rd_entry_d x y q₁ ↔ Rd_entry_d x y q := by
     refine ⟨fun h => ?_,keep x y⟩
-    obtain_dep ⟨v,_,hv⟩ := right.1.1.2.2 x (padRoot.1.1.input_mem_of_pairMember h)
+    obtain_dep ⟨v,_,hv⟩ := right.1.1.2.2 x (by chaseₛ)
     exact (padRoot.1.1.1.2 x v y (keep x v hv) h) ▸ hv
   obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
-    extend θ m T₁ Q₁ G₁ E₁ n o next succ node parentNode oldRoot
+    (fillₛ extend via [])
   have composite x E : Rd_entry_d x E q₂ ↔
       M.mem x X₀ ∧ ∃ y, Rd_entry_d x y q₁ ∧ Rd_entry_d y E j₂ := by
     refine (rootGraph x E).trans (and_congr_right fun _ => ?_)

@@ -30,7 +30,7 @@ end
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hE : E.freeSupport = [])
     (hP : P.freeSupport = []) (ha : a.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (td_issue_payload_m ω δ E P a v).FreeClosed := by
-  simp -implicitDefEqProofs [hw, hd, hE, hP, ha, hv]
+  closedₛ [hw, hd, hE, hP, ha, hv]
 
 /-- 同一原辅助走法给出弹性行，实际有限 q 在原程序表中取出全部七槽。 -/
 theoremₛ Td_setup_d.issue_payload_l (hZFC : M.Models ZFC) {p}
@@ -73,10 +73,10 @@ set_predicate Td_issue_control_fields_d / td_issue_control_fields_m (p:12 ) in M
 
 end
 
-noncomputable def td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
+noncomputable defₛ td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issue_control_fields_m p.values_l
 
-@[simp] theoremₛ td_issue_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
+@[simp] theoremₛ td_issue_control_closed_l .. (p) (hp : p.closed_l) :
     (td_issue_control_m p).FreeClosed := by
   balance [td_issue_control_fields_m_freeClosed, p.values_closed_l]
 
@@ -377,11 +377,7 @@ theoremₛ td_issued_answer_history_l (ι : Env M 47) (issued : Formula.satisfie
     Definitional.Term.eval_weaken,td_answer_fields_m, Formula.satisfies_bind] at advance
   exact advance (ι.bound 46) data.time (ι.bound 19) data.round (ι.bound 20) data.position b
     data.history data.clock ((Formula.closed_env_l td_answer0_m td_answer0_closed_l (by
-      funext k
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-            (Fin.cases rfl (fun k => Fin.elim0 k))))))))))))))) k)).mp answer)
+      rowₛ)).mp answer)
 
 theoremₛ td_issued_next_l (ι issued)
     {b h j x}
@@ -438,7 +434,7 @@ theoremₛ td_issued_next_l (ι issued)
     rw [← eqκ]
     rcases growth with ⟨zero,_⟩ | ⟨n₀,a₀,ℓ₀,k₀,κ₀,u₀,sn₀,event₀,move₀,above⟩
     · exact (rules.empty (ι.bound 19) (Eq.mp (congrArg (M.mem (ι.bound 19)) zero) sn.predecessor_mem)).elim
-    · have ordinal := rules.omega.members_areOrdinals hKP (ι.bound 19) state.round
+    · haveₛ ordinal := rules.omega.members_areOrdinals via [hKP, state.round]
       have eq := sn.predecessor_eq hZF.1 ordinal sn₀
       subst n₀
       obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
@@ -521,17 +517,15 @@ theoremₛ Smap_d.demand_rank_step_l
     exact last.prefix_sequence.2.1.wellOrder.linear.irrefl m mm mm
   refine ⟨td_issued_rank_l hN ι issued,?_⟩
   intro α F rank
-  obtain_dep ⟨a,_,value⟩ := rank.function.2.1 (ι.bound 20) source.position
-  obtain_dep ⟨β,hβ,iα⟩ := map.1.1.2.2 α.val α.property
-  obtain_dep ⟨G,hG,iF⟩ := map.1.1.2.2 F.val F.property
-  obtain_dep ⟨b,hb,ia⟩ := map.1.1.2.2 a.val a.property
+  chaseₛ [rank.function, source.position] at (ι.bound 20) as ⟨a,_,value⟩
+  chaseₛ [map.1, α.property] at α.val as ⟨β,hβ,iα⟩
+  chaseₛ [map.1, F.property] at F.val as ⟨G,hG,iF⟩
+  chaseₛ [map.1, a.property] at a.val as ⟨b,hb,ia⟩
   let β' : P.Domain := ⟨β,hβ⟩
   let G' : P.Domain := ⟨G,hG⟩
   let b' : P.Domain := ⟨b,hb⟩
-  let φ : Formula 1 7 := .conj
-    (cg_rank0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (rd_entry0_m (.bound 5) (.bound 6) (.bound 4))
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
+  let φ := set! (ω X R α v x y) ⟪⌜cg_rank0_m⌝ₚ(ω, X, R, α, v) ∧ ⌜rd_entry0_m⌝ₚ(x, y, v)⟫
+  have closed : φ.FreeClosed := by closedₛ
   let ν : Env N 7 := ⟨fun i => [ι.bound 0,ι.bound 12,ι.bound 18,α,F,ι.bound 20,a].get i,fun _ => α⟩
   let η : Env P 7 := ⟨fun i => [ι'.bound 0,ι'.bound 12,ι'.bound 18,β',G',ι'.bound 20,b'].get i,fun _ => β'⟩
   -- 同一公式运输秩证书与旧历史的秩值，保证下降所比较的是原值的像。
@@ -547,7 +541,7 @@ theoremₛ Smap_d.demand_rank_step_l
   have h18 : ι'.bound 18 = ψ.bound 18 := (head 18).symm
   have rankNext : Cg_rank_d (ψ.bound 0) (ψ.bound 12) (ψ.bound 18) β' G' :=
     h0 ▸ h12 ▸ h18 ▸ rank'
-  obtain_dep ⟨d,_,last⟩ := rankNext.function.2.1 (ψ.bound 20) target.position
+  chaseₛ [rankNext.function, target.position] at (ψ.bound 20) as ⟨d,_,last⟩
   exact_pack ⟨a,β',G',b',d,value,iα,iF,ia,rankNext,last,
     by balance [rankNext.proper]⟩
 

@@ -51,7 +51,7 @@ theoremₛ member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbo
   · change (∃ depth, membership ℳ (PureSyntaxOperator.tuple hℳ .formula depth (zero hℳ) code)
       (PureRelatedSyntaxFixedPoint.state hℳ symbols)) at hSource
     obtain ⟨depth,hDepth⟩ := hSource
-    exact (PureRelatedSyntaxOperator.condition_bounded hℳ .formula
+    exact (fillₛ PureRelatedSyntaxOperator.condition_bounded ..
       ((PureRelatedSyntaxFixedPoint.equation hℳ .formula symbols depth (zero hℳ) code).mp hDepth)).2.2
 
 theoremₛ functional (hℳ kind symbols) :

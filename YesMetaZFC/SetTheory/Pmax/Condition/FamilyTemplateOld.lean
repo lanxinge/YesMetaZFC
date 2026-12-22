@@ -41,7 +41,7 @@ theoremₛ co_family_old_template_l (e ei ef)
     Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) (e ∘ v) ↔ Rt_truth_d A d.B φ v := by
   obtain_dep ⟨s,b,ws,_,pack,read⟩ := repr v vB
   obtain_dep ⟨a,na⟩ := num_exists_l K n
-  have ws' := kq_sequence_image_l CM ZE e ei ef ws
+  haveₛ ws' := kq_sequence_image_l via []
   have pack' := pack.image_l Z ZE e ei ef d.baire (ws.function_l I K na vB)
   have move : Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e T) (e b) ↔
       Tp_projection_d I ω ω d.Q d.F T b :=

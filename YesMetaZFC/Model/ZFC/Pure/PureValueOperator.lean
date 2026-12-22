@@ -22,7 +22,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 open PureSyntaxOperator (Kind tupleTerm tuple tag pair_mem_product product tag_natural)
 
 /-- 只对第三轮的三个新函数选择值，保留基础函数的既定取值。 -/
-noncomputable def E (hℳ : Theory.Models ℳ theory) : Expansion PureRelatedStage.interpretation ℳ where
+noncomputable defₛ E (hℳ : Theory.Models ℳ theory) : Expansion PureRelatedStage.interpretation ℳ where
   function symbol args := match symbol with
     | .relatedNonlogicalSymbolSet => (PureRelatedStage.expansion hℳ).function .relatedNonlogicalSymbolSet args
     | .relatedTermSet => (PureRelatedStage.expansion hℳ).function .relatedTermSet args
@@ -33,7 +33,7 @@ noncomputable def E (hℳ : Theory.Models ℳ theory) : Expansion PureRelatedSta
 theoremₛ round_two_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues PureRelatedStage.interpretation args = mapValues PureRoundTwoStage.interpretation args := rfl
 
-theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (E hℳ) where
+theoremₛ realizes (hℳ) : Realizes (E hℳ) where
   function := by
     refine update_m SyntaxEncode.function_roundtrip
       [.relatedNonlogicalSymbolSet, .relatedTermSet, .relatedFormulaSet]
@@ -61,7 +61,7 @@ noncomputable def replace : PredicateExpansion.Replacements S s := fun state sym
   | .termListValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
     membership_formula (tupleTerm .termList length code result) state
   | symbol,args => .rel symbol args
-noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
+noncomputable defₛ relations (hℳ) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
   | .termValue, args => membership ℳ (match args with
     | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
@@ -72,10 +72,10 @@ noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier �
   | symbol,args => (E hℳ).relation symbol args
 
 /-- 原子替换的语义先在抽象源结构中核验，避免把模型选择项展开进证明。 -/
-noncomputable def sourceTuple (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (length code result : 𝒩.Carrier s) : 𝒩.Carrier s :=
-  (tupleTerm kind (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
+noncomputable defₛ sourceTuple (𝒩 : Structure.{0,0,0,x} S) (kind) (length code result : 𝒩.Carrier s) : 𝒩.Carrier s :=
+  (tupleTerm kind vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).eval
     (templateEnv (.cons length (.cons code (.cons result .nil))) : Env 𝒩 [] [s,s,s])
-noncomputable def sourceRelations (𝒩 : Structure.{0,0,0,x} S) (state : 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
+noncomputable defₛ sourceRelations (𝒩) (state : 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
   match symbol,args with
   | .termValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
     𝒩.relInterp .membership (.cons (sourceTuple 𝒩 .term (𝒩.funcInterp .emptySet .nil) code result) (.cons state .nil))
@@ -83,7 +83,7 @@ noncomputable def sourceRelations (𝒩 : Structure.{0,0,0,x} S) (state : 𝒩.C
     𝒩.relInterp .membership (.cons (sourceTuple 𝒩 .termList length code result) (.cons state .nil))
   | symbol,args => 𝒩.relInterp symbol args
 
-theoremₛ source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free}
+theoremₛ source_replace_correct (𝒩) {bound free}
     (env : Env 𝒩 bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ sourceRelations 𝒩 (state.eval env) symbol (args.eval env) := by
@@ -97,8 +97,7 @@ theoremₛ source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free}
     · match args with
       | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) => rfl
 
-theoremₛ source_relations_actual (hℳ) (state : Carrier ℳ)
-    (symbol) (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
+theoremₛ source_relations_actual (hℳ state symbol) (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
     sourceRelations (E hℳ).model state symbol args ↔ relations hℳ state symbol args := by
   revert symbol
   refine rel_iff_m selected ?_ ?_
@@ -106,14 +105,14 @@ theoremₛ source_relations_actual (hℳ) (state : Carrier ℳ)
   · refine ⟨?_, ?_⟩ <;> intro args
     · match args with
       | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
-        change membership ℳ ((tupleTerm .term empty_set_term (.fvar .here) (.fvar (.there .here))).eval
+        change membership ℳ ((tupleTerm .term empty_set_term vₘ[.here] vₘ[.there .here]).eval
           (templateEnv (.cons code (.cons result .nil)) : Env (E hℳ).model [] [s,s])) state ↔ _
         rw [tuple_eval hℳ]
         change membership ℳ (tuple hℳ .term ((E hℳ).function .emptySet .nil) code result) state ↔ _
         rw [zero_eq hℳ]; rfl
     · match args with
       | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
-        change membership ℳ ((tupleTerm .termList (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
+        change membership ℳ ((tupleTerm .termList vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).eval
           (templateEnv (.cons length (.cons code (.cons result .nil))) : Env (E hℳ).model [] [s,s,s])) state ↔ _
         rw [tuple_eval hℳ]; rfl
 
@@ -135,30 +134,30 @@ noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s,s,s,s] :=
   | .term => .conj (.equal length empty_set_term) (term_value_condition carrier interpretation symbols assignment code result)
   | .termList => term_list_value_condition carrier interpretation symbols assignment length code result
   | .formula => .falsum
-noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) (kind : Kind)
+noncomputable defₛ Condition (hℳ state kind)
     (carrier interpretation symbols assignment length code result : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons length (.cons code (.cons result (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))))) (condition kind)
 theoremₛ positive (kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
 
 theoremₛ condition_mono (hℳ) {first second}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
-    (kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
+    (kind carrier interpretation symbols assignment length code result) :
     Condition hℳ first kind carrier interpretation symbols assignment length code result → Condition hℳ second kind carrier interpretation symbols assignment length code result := by
   refine_balance [positive_m, relations, positive]
   · rfl
   · exact ⟨fun _ => hSubset _, fun _ => hSubset _⟩
 
-noncomputable def branch (kind : Kind) : Formula S [] [s,s,s,s,s,s] :=
+noncomputable defₛ branch (kind) : Formula S [] [s,s,s,s,s,s] :=
   .existsE s <| .existsE s <| .existsE s <|
-  .conj (.equal (.fvar .here) (tupleTerm kind (.bvar (.there (.there .here))) (.bvar (.there .here)) (.bvar .here)))
-    (PredicateExpansion.expand replace (.fvar (.there .here)) (applyTemplate (condition kind) (.cons (.bvar (.there (.there .here))) (.cons (.bvar (.there .here)) (.cons (.bvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil)))))))))
+  .conj (.equal vₘ[.here] (tupleTerm kind bₘ[.there (.there .here)] bₘ[.there .here] bₘ[.here]))
+    (PredicateExpansion.expand replace vₘ[.there .here] (applyTemplate (condition kind) 𝒂ₘ(bₘ[.there (.there .here)] , bₘ[.there .here] , bₘ[.here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))])))
 noncomputable def step : Formula S [] [s,s,s,s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation step
 
-noncomputable def Step (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ) : Prop :=
+noncomputable defₛ Step (hℳ) (carrier interpretation symbols assignment state output : Carrier ℳ) : Prop :=
   ∃ kind length code result, output = tuple hℳ kind length code result ∧ Condition hℳ state kind carrier interpretation symbols assignment length code result
 
-theoremₛ branch_correct (hℳ kind) (carrier interpretation symbols assignment state output : Carrier ℳ) :
+theoremₛ branch_correct (hℳ kind carrier interpretation symbols assignment state output) :
     (branch kind).satisfies (templateEnv (.cons output (.cons state (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) : Env (E hℳ).model [] [s,s,s,s,s,s]) ↔
       ∃ length code result, output = tuple hℳ kind length code result ∧ Condition hℳ state kind carrier interpretation symbols assignment length code result := by
   change (∃ length code result, _ ∧ _) ↔ _
@@ -166,7 +165,7 @@ theoremₛ branch_correct (hℳ kind) (carrier interpretation symbols assignment
   apply exists_congr; intro code
   apply exists_congr; intro result
   apply and_congr
-  · change output = (tupleTerm kind (.bvar (.there (.there .here))) (.bvar (.there .here)) (.bvar .here)).eval
+  · change output = (tupleTerm kind bₘ[.there (.there .here)] bₘ[.there .here] bₘ[.here]).eval
       ((((templateEnv (.cons output (.cons state (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) : Env (E hℳ).model [] [s,s,s,s,s,s]).pushBound length).pushBound code).pushBound result) ↔ _
     rw [tuple_eval hℳ]; rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
@@ -197,13 +196,13 @@ theoremₛ body_mono (hℳ) (carrier interpretation symbols assignment first sec
   exact (body_correct hℳ carrier interpretation symbols assignment second output).mpr
     ⟨kind,length,code,result,hEqual,by balance [condition_mono]⟩
 
-noncomputable def resultRange (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ resultRange (hℳ carrier) : Carrier ℳ :=
   (E hℳ).function .binaryUnion (.cons carrier (.cons (omega hℳ) .nil))
 theoremₛ resultRange_correct (hℳ carrier result) :
     membership ℳ result (resultRange hℳ carrier) ↔ membership ℳ result carrier ∨ membership ℳ result (omega hℳ) :=
   (PureRelationSetOperations.binaryUnion_correct hℳ _ carrier (omega hℳ)).mp
     (((realizes hℳ).function .binaryUnion (.cons carrier (.cons (omega hℳ) .nil)) _).mpr rfl) result
-noncomputable def ambient (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) :=
+noncomputable defₛ ambient (hℳ carrier) :=
   product hℳ (omega hℳ) (product hℳ (omega hℳ) (product hℳ (omega hℳ) (resultRange hℳ carrier)))
 
 theoremₛ term_set_bounded (hℳ symbols code)
@@ -221,9 +220,9 @@ theoremₛ nil_bounded (hℳ) :
     membership ℳ ((structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] [])) (omega hℳ) :=
   PureTotalCodeBounds.raw_node hℳ (templateEnv .nil : Env (PureSyntaxStage.expansion hℳ).model [] []) .listNil empty_set_term
 theoremₛ cons_bounded (hℳ) (head tail : Carrier ℳ) :
-    membership ℳ ((structural_cons_code_term (.fvar .here) (.fvar (.there .here))).eval
+    membership ℳ ((structural_cons_code_term vₘ[.here] vₘ[.there .here]).eval
       (templateEnv (.cons head (.cons tail .nil)) : Env (E hℳ).model [] [s,s])) (omega hℳ) :=
-  PureTotalCodeBounds.raw_node hℳ (templateEnv (.cons head (.cons tail .nil)) : Env (PureSyntaxStage.expansion hℳ).model [] [s,s]) .listCons (godel_pairing_term (.fvar .here) (.fvar (.there .here)))
+  PureTotalCodeBounds.raw_node hℳ (templateEnv (.cons head (.cons tail .nil)) : Env (PureSyntaxStage.expansion hℳ).model [] [s,s]) .listCons (godel_pairing_term vₘ[.here] vₘ[.there .here])
 
 theoremₛ condition_bounded (hℳ state kind)
     (carrier interpretation symbols assignment length code result) (h : Condition hℳ state kind carrier interpretation symbols assignment length code result) :
@@ -238,8 +237,8 @@ theoremₛ condition_bounded (hℳ state kind)
   case termList =>
     change ((length = (E hℳ).function .emptySet .nil ∧ (code = (structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] []) ∧ result = (structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] []))) ∨
       ∃ previous head tail headValue tailValues, (((membership ℳ previous ((E hℳ).function .omega .nil) ∧ length = (E hℳ).function .successor (.cons previous .nil)) ∧
-        (code = (structural_cons_code_term (.fvar .here) (.fvar (.there .here))).eval (templateEnv (.cons head (.cons tail .nil)) : Env (E hℳ).model [] [s,s]) ∧
-        result = (structural_cons_code_term (.fvar .here) (.fvar (.there .here))).eval (templateEnv (.cons headValue (.cons tailValues .nil)) : Env (E hℳ).model [] [s,s]))) ∧ _)) at h
+        (code = (structural_cons_code_term vₘ[.here] vₘ[.there .here]).eval (templateEnv (.cons head (.cons tail .nil)) : Env (E hℳ).model [] [s,s]) ∧
+        result = (structural_cons_code_term vₘ[.here] vₘ[.there .here]).eval (templateEnv (.cons headValue (.cons tailValues .nil)) : Env (E hℳ).model [] [s,s]))) ∧ _)) at h
     rcases h with ⟨hLength,rfl,rfl⟩ | ⟨previous,head,tail,headValue,tailValues,⟨⟨hPrevious,hLength⟩,hCode,hResult⟩,_⟩
     · rw [zero_eq hℳ] at hLength
       exact ⟨hLength.symm ▸ zero_mem hℳ,nil_bounded hℳ,(resultRange_correct hℳ carrier _).mpr (Or.inr (nil_bounded hℳ))⟩

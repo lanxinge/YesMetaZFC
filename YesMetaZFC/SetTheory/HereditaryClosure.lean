@@ -20,8 +20,8 @@ theoremₛ h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmeg
   obtainₛ (via [tc_unique_l hZF.1]) C, hC, F, hF, hf := ⟪x ∈ A ↦ T | tc_sat_l(x, T)⟫ using I
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) ha hF (fun T hT => by
     obtain_dep ⟨x, hx, ht⟩ := (hC T).mp hT
-    exact ⟨x, hx, (hf x T).mpr ⟨hx, ht⟩⟩)
-  obtainₛ U, hU := ⟪⋃C⟫
+    balance via [])
+  letₛ U := ⟪⋃C⟫
   have hCt T (hT : M.mem T C) : M.TransitiveSet T := by
     balance via [(hC T).mp hT]
   have hUt : M.TransitiveSet U := by

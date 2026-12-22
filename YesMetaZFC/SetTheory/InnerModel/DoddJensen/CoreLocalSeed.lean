@@ -51,7 +51,7 @@ theoremₛ Dj_front_d.collect_l {B} (hr : M.IsOrdinal r) (front : Dj_front_d k �
     (fun h => h.symm ▸ U.property)⟩
   have mark : N.mem i U ∨ i = U := tu.imp id (fun same => Subtype.ext same)
   have cut' : Dj_cut_d k w.val U.val d.val i.val A := eq.symm ▸ cut
-  obtain_dep ⟨a, ha⟩ := im.dj_cut_l W C (r := d) wo wh mark family cut'
+  obtainₛ a from im.dj_cut_l W C (r := d) wo wh mark family cut'
   exact ⟨T, tc, ha ▸ a.property⟩
 
 open Ideal
@@ -69,7 +69,7 @@ theoremₛ dj_local_seed_l (wt : M.mem ω θ) (reg : M.IsRegularCardinal I θ) :
     have iz := (next.2 i (reg.isCardinal.1.mem it)).mpr ik
     refine ⟨κ, ζ, kt, inf, next, ?_, T, i, tc, iz, size⟩
     rcases KP.ordinal_trichotomy_l k next.1 reg.isCardinal.1 with eq | lt | gt
-    · exact eq ▸ fun _ m => m
+    · balance [eq]
     · exact reg.isCardinal.1.transitive ζ lt
     · exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal kt ((next.2 θ reg.isCardinal.1).mp gt)).elim
   obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l Z θ
@@ -80,7 +80,7 @@ theoremₛ dj_local_seed_l (wt : M.mem ω θ) (reg : M.IsRegularCardinal I θ) :
     have mice s (se : M.mem s E) : Dj_mouse_construct_d B s := by
       obtain_dep ⟨S, i, ts, iz, si⟩ := low s se
       exact all s ⟨S, i, ts, zt i iz, si⟩ (front s se).1.mouse_l
-    have eb := front.collect_l C hw lim.1 mice
+    haveₛ eb := front.collect_l via [lim.1]
     exact eb.mono_l Z ⟨T, tc, a, X, ⟨nt.1.mem az, ly⟩, xx⟩
   · refine .inr ⟨Y, U, (level ω wt).iterable, fun x hx cx => ?_⟩
     obtain_dep ⟨κ, ζ, kt, inf, nt, zt, xz⟩ := localize hx

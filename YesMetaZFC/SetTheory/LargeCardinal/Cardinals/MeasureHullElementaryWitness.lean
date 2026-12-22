@@ -22,9 +22,9 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
       (Ssat_d I H R E G m k f ↔ ∃ C, M.mem C H ∧ Suniform_d I H R E F n r i j f D C B) := by
   have into a (ha : M.mem a σ) := hω.transitive (ZF.modelsKP hZF) σ hσ a ha
   let p : Fin 3 → M.Domain := Fin.cases i (Fin.cases j (fun _ => t))
-  let φ : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
-  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ (by simp -implicitDefEqProofs [φ])
-    (rd_entry0_delta_l ..) p hσ (Fin.cases hi (Fin.cases hj (fun _ => ht)))
+  let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ (by closedₛ)
+    (rd_entry0_delta_l ..) p hσ (by rowₛ)
   obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
   obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_l I hZF hω h₂.program h₂.root (into i hi) (into j hj) (into s hs) hsi
   obtain_dep ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_function_l I hZF hω h₃.program hσ ht hs hu hus hut
@@ -40,12 +40,12 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
       ((hw.2 i x).mpr (Or.inr ⟨hij, (hv.2 i x).mpr (Or.inl ⟨rfl, rfl⟩)⟩))
       (Fin.cases ((hw.2 j y).mpr (Or.inl ⟨rfl, rfl⟩)) (fun _ => (hw.2 t B).mpr
         (Or.inr ⟨htj, (hv.2 t B).mpr (Or.inr ⟨hti, hB⟩)⟩)))
-    have atom := (a₁ H R E c w ρ trans model space ((space w).mpr hwf) params).trans (rd_entry0_sat_l hZF.1 ..)
+    have atom := (fillₛ a₁ via [model, (space w).mpr hwf, params]).trans (rd_entry0_sat_l hZF.1 ..)
     apply (sbin_value_l I hZF.1 hv hw).trans
     rw [a₂ H R E w ((space w).mpr hwf), ← h₁.sat_l I hZF hF hr H R E w]
     exact and_congr atom (sbin_value_l I hZF.1 hv hw).symm
   rw [a₆ H R E f hf, ← h₅.sat_l I hZF h₃.program h₃.root H R E f,
-    a₃ H R E c f D trans model space hf hD, a₅ H R E c f B D trans model space hf hB hD]
+    (fillₛ a₃ via []), (fillₛ a₅ via [])]
   constructor
   · rintro ⟨total, _, C, hC, fn⟩
     refine ⟨C, hC, fn, fun x y edge => ?_⟩
@@ -55,7 +55,7 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
     chaseₛ
   · rintro ⟨C, hC, fn, select⟩
     refine ⟨fun x hx => ?_, ((space f).mp hf).output_mem_of_pairMember hB, C, hC, fn⟩
-    obtain_dep ⟨y, hy, edge⟩ := fn.2.1 x hx
+    chaseₛ [fn] at x as ⟨y, hy, edge⟩
     exact ⟨y, trans C hC y hy, (point x y
       (trans D (((space f).mp hf).output_mem_of_pairMember hD) x hx) (trans C hC y hy)).mpr ⟨edge, select x y edge⟩⟩
 
@@ -108,24 +108,24 @@ theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
   have total₁ : Scollect_d I H R E F n r i j f₁ D H := fun x hx => by
     obtain_dep ⟨y, hy, truth⟩ := total x hx
     exact ⟨y, hy, by balance [Iff.mp, transfer₁, trans, sub.subset]⟩
-  obtain_dep ⟨B, C, hBH, hCH, fn, select⟩ := h_uniform_l hZFC hω hχ hωχ hH (sub.subset D hD) total₁
+  obtain_dep ⟨B, C, hBH, hCH, fn, select⟩ := fillₛ h_uniform_l via [sub.subset D hD, total₁]
   obtain_dep ⟨f₂, update₂, base₂⟩ := senv_update_exists_l I hZF base₁ ht hBH
   have hf₂ := (space f₂).mpr base₂
   have fsD₂ := (update₂.2 s D).mpr (Or.inr ⟨hst, fsD⟩)
   have ftB := (update₂.2 t B).mpr (Or.inl ⟨rfl, rfl⟩)
-  have truth₂ := (read H R E c f₂ D B trans model space hf₂ fsD₂ ftB).mpr ⟨C, hCH, fn, fun x y edge =>
+  have truth₂ := (fillₛ read via []).mpr ⟨C, hCH, fn, fun x y edge =>
     (sbin_agree_l I hZF program bound root hi hj space hf₁ hf₂ (update₂.agree_l I nott)
       (trans D (sub.subset D hD) x (fn.bound_l edge).1) (trans C hCH y (fn.bound_l edge).2)).mp (select x y edge)⟩
-  obtain_dep ⟨a, ha⟩ := (I).total G k
+  obtainₛ a from (I).total G k
   have code : Sformula_d I ω a m G k := ⟨ha, build.program, build.root⟩
   obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨B', f₃, hB'X, update₃, truth₃⟩ := stv_of_selem_l I hZF hω sub codes elem a t f₁
     ((codes a).mpr ⟨m, G, k, code⟩) ht params₁
     ⟨B, f₂, hBH, update₂, by balance [Iff.mpr, satisfies_decode_l, hZF.1, model.1]⟩
-  have base₃ := update₃.function_l I base₁ ht (sub.subset B' hB'X)
+  haveₛ base₃ := update₃.function_l via [sub.subset B' hB'X]
   have hf₃ := (space f₃).mpr base₃
-  obtain_dep ⟨C', hC'H, fn', select'⟩ := (read H R E c f₃ D B' trans model space hf₃
-    ((update₃.2 s D).mpr (Or.inr ⟨hst, fsD⟩)) ((update₃.2 t B').mpr (Or.inl ⟨rfl, rfl⟩))).mp
+  obtain_dep ⟨C', hC'H, fn', select'⟩ := (fillₛ read via
+    [(update₃.2 s D).mpr (Or.inr ⟨hst, fsD⟩), (update₃.2 t B').mpr (Or.inl ⟨rfl, rfl⟩)]).mp
       ((satisfies_decode_l I hZF.1 model.1 code space).mp truth₃)
   refine ⟨B', hB'X, fn'.mono_target_l (trans C' hC'H), fun x y edge => ?_⟩
   have hx := trans D (sub.subset D hD) x (fn'.bound_l edge).1
@@ -165,7 +165,7 @@ theoremₛ mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j}
       M.IsFunctionSpace I E ω H → M.mem f E → M.mem i ω → M.mem x H → M.mem y H →
       (Sbin_d I H R E G m k i j f x y ↔ Sbin_d I H R E F n r i j f x y ∨
         ¬∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z) := by
-  obtain_dep ⟨m₁, G₁, k₁, b₁, read₁⟩ := sfm_ex_l I hZF hω program hj root
+  obtain_dep ⟨m₁, G₁, k₁, b₁, read₁⟩ := fillₛ sfm_ex_l via []
   obtain_dep ⟨m₂, G₂, k₂, b₂, read₂⟩ := sfm_neg_l I hZF hω b₁.program b₁.root
   obtain_dep ⟨m, G, k, b₃, read₃⟩ := sfm_or_l I hZF hω b₂.program (b₂.span r (b₁.span r root)) b₂.root
   refine ⟨m, G, k, (b₁.comp I b₂).comp I b₃, fun H R E f i x y space hf hi hx hy => ?_⟩
@@ -209,8 +209,8 @@ theoremₛ mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     intro x hx
     have hxH := trans D (sub.subset D hD) x hx
     by_cases exists' : ∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   obtain_dep ⟨B, hBX, fn, select⟩ := fillₛ mh_uniform_mem_l via [build.program, build.root]
   refine ⟨B, hBX, fn, fun x y edge exists' => ?_⟩
   exact ((read H R E f i x y space hf hi (trans D (sub.subset D hD) x (fn.bound_l edge).1)

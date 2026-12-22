@@ -28,7 +28,7 @@ theoremₛ image_aut_l (hM : M.Models KP) (hN : N.Models KP)
   · intro p q s t ps qt
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p s).mp ps
     obtain_dep ⟨c,d,cd,rfl,rfl⟩ := (image_entries_l e full h.graph q t).mp qt
-    exact (entry a c R).symm.trans ((h.order a c b d ab cd).trans (entry b d R))
+    balance [entry, h.order]
   · intro p q pq
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p q).mp pq
     exact ⟨fun eq => congrArg e ((h.zero a b ab).mp (inj eq)),
@@ -76,10 +76,10 @@ theoremₛ Smem_d.filter_pull_set_l {c X R}
   apply (members p.val).trans
   constructor
   · rintro ⟨_,q,pq,hq⟩
-    obtain_dep ⟨a,b,ab,ap,bq⟩ := (image_entries_l Subtype.val full aut.graph p.val q).mp pq
+    obtain_dep ⟨a,b,ab,ap,bq⟩ := (fillₛ image_entries_l .. full aut.graph p.val q).mp pq
     exact ⟨b,inj ap ▸ ab,show M.mem b.val K from bq.symm ▸ hq⟩
   · rintro ⟨q,pq,hq⟩
     exact ⟨(image_member_l Subtype.val inj full).mpr (aut.domain p q pq).1,q.val,
-      (image_entries_l Subtype.val full aut.graph p.val q.val).mpr ⟨p,q,pq,rfl,rfl⟩,hq⟩
+      (fillₛ image_entries_l .. full aut.graph p.val q.val).mpr ⟨p,q,pq,rfl,rfl⟩,hq⟩
 
 end YesMetaZFC.SetTheory.Internal

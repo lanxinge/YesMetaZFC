@@ -14,9 +14,9 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-noncomputable def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
-noncomputable def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
+noncomputable defₛ node {n} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable defₛ cons {n} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
+noncomputable defₛ rawNode {n} (tag) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
 
 noncomputable def variableRule (isFree : Bool) : Rule where
   arity := 3
@@ -24,7 +24,7 @@ noncomputable def variableRule (isFree : Bool) : Rule where
   guards := [(.var 2, .var (if isFree then 1 else 0))]
 where rawNodeVar : Expr 3 := .node (.var 2) []
 
-noncomputable def applicationRule (symbol : FunctionSymbol) : Rule where
+noncomputable defₛ applicationRule (symbol : FunctionSymbol) : Rule where
   arity := 3
   head := node 0 [.var 0, .var 1, rawNode 2 (cons (node symbol.ctorIdx []) (.var 2))]
   premises := [node 1 [.var 0, .var 1, .literal (signature.funcDomain symbol).length, .var 2]]
@@ -58,7 +58,7 @@ noncomputable def argumentRules : List Rule := [nilRule, consRule]
 noncomputable def parameterRules : List Rule := [parameterNilRule, parameterConsRule, envelopeRule]
 noncomputable def rules : List Rule := termRules ++ argumentRules ++ parameterRules
 
-theoremₛ symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
+theoremₛ symbol_mem (symbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
   Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.function_roundtrip symbol))
 
 theoremₛ heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
@@ -81,16 +81,16 @@ theoremₛ rulesFor_two : rulesFor rules 2 = [parameterNilRule, parameterConsRul
 
 theoremₛ rulesFor_three : rulesFor rules 3 = [envelopeRule] := rfl
 
-noncomputable def termCondition {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :
+noncomputable defₛ termCondition {bound free} (boundCount freeCount input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 0 [boundCount, freeCount, input])
 
-noncomputable def parameterCondition {bound free : SetContext} (count input : SetTerm bound free) :
+noncomputable defₛ parameterCondition {bound free} (count input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 3 [count, input])
 
-theoremₛ term_delta0 {bound free} (boundCount freeCount input : SetTerm bound free) :
+theoremₛ term_delta0 .. (boundCount freeCount input) :
     Formula.IsDelta0 set_levy_bound (termCondition boundCount freeCount input) := ObjectHorn.condition_delta0 _ _
 
-theoremₛ parameter_delta0 {bound free} (count input : SetTerm bound free) :
+theoremₛ parameter_delta0 .. (count input) :
     Formula.IsDelta0 set_levy_bound (parameterCondition count input) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectTermSyntax

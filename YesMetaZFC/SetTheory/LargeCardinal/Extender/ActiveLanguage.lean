@@ -44,10 +44,10 @@ theoremₛ Eg_active_d.passive_l (px : M.mem p X) (tx : M.mem t X) (tag : Ra_tag
   apply (active p).trans
   refine ⟨?_,fun h => ⟨px,.inl ⟨t,tx,tag,h⟩⟩⟩
   rintro ⟨_,⟨u,_,tg,h⟩ | ⟨u,_,tg,_⟩⟩
-  · exact (tg.unique_l l₀ tag).2 ▸ h
+  · balance [tg.unique_l]
   · exact (Nat.succ_ne_zero 0 (tg.unique_l l₀ tag).1).elim
 
-theoremₛ Eg_active_d.star_l (px : M.mem p X) (tx : M.mem t X) (tag : Ra_tag_d 1 X p t)
+theoremₛ Eg_active_d.star_l (px tx) (tag : Ra_tag_d 1 X p t)
     (tr : M.TransitiveSet X) (h : Rd_quad_d t ξ γ a x) :
     M.mem p U ↔ Eg_star_d ω A A d b χ β F ξ γ a x := by
   obtain ⟨ix,gx,ax,xx⟩ := h.mem_l tr tx

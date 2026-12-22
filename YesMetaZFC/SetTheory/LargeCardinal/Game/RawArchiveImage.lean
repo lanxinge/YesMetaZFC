@@ -26,7 +26,7 @@ theoremₛ Tg_raw_archive_image_d.read_l (I : kpair_convention_l.Interpretation 
     (code : Tg_saved_code_d row.X row.R row.w row.U row.q w) :
     row.i = i ∧ ∃ j, Rd_entry_d row.i j P ∧ ∀ a, Rd_entry_d (w ([22,19,40,41,42].get a)) (v a) j := by
   obtain_dep ⟨r',old,entry',tuple',index,w',code',j,leg,images⟩ := h
-  have eq := archive m r' r entry' entry
+  haveₛ eq := archive .. entry' entry
   subst r'
   have eq := Tg_raw_archive_row_d.eq_l (rt_tuple_inj_l tuple' tuple)
   subst old
@@ -42,9 +42,9 @@ theoremₛ Tg_raw_archive_image_d.unique_l (I hE)
     (legs : ∀ i j, Rd_entry_d i j P → ∀ x y z, Rd_entry_d x y j → Rd_entry_d x z j → y = z)
     (hv : Tg_raw_archive_image_d D P m i v) (hw : Tg_raw_archive_image_d D P m k w) : i = k ∧ v = w := by
   obtain_dep ⟨r,row,entry,tuple,index,a,code,j,leg,images⟩ := hv
-  obtain_dep ⟨index',j',leg',images'⟩ := hw.read_l I hE archive entry tuple code
+  obtain_dep ⟨index',j',leg',images'⟩ := fillₛ hw.read_l via [I]
   have leg : Rd_entry_d row.i j P := index.symm ▸ leg
-  have eq := pf row.i j' j leg' leg
+  haveₛ eq := pf .. leg' leg
   subst j'
   exact ⟨index.symm.trans index',funext fun b => legs row.i j leg _ _ _ (images b) (images' b)⟩
 
@@ -82,21 +82,21 @@ theoremₛ Tg_raw_iteration_run_d.archive_read_l
 theoremₛ Tg_raw_iteration_run_d.archive_images_l
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
     {U} (u)
-    {b d N W P m r} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
+    {b d N W P m r} (cone : It_embedding_d I ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (row entry tuple) (hi : M.mem row.i b) :
     ∃ v : Fin 5 → M.Domain, M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
       Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ∧ Tg_raw_archive_image_d (U 5) P m row.i v := by
-  obtain_dep ⟨node,model,saved,⟨z,numbers⟩,_⟩ := h.archive_read_l hZF u row entry tuple
+  obtain_dep ⟨node,model,saved,⟨z,numbers⟩,_⟩ := fillₛ h.archive_read_l via []
   obtain_dep ⟨j,leg⟩ := (cone.domain row.i).mp hi
-  have map := cone.elementary row.i j row.c row.X row.R leg node model
+  haveₛ map := cone.elementary .. leg node model
   obtain_dep ⟨_,ρ,code,_⟩ := saved.read_l I hZF.1
   let w : Fin 54 → M.Domain := fun i => (ρ.bound i).val.val
   have code : Tg_saved_code_d row.X row.R row.w row.U row.q w := code
-  obtain_dep ⟨w',images,finite,valid⟩ := saved.image_node_l hZF u.tree.omega model numbers target nt map code
+  obtain_dep ⟨w',images,finite,valid⟩ := fillₛ saved.image_node_l via [u.tree.omega]
   let v : Fin 5 → M.Domain := fun i => w' ([22,19,40,41,42].get i)
   have points (i : Fin 5) : Rd_entry_d (w ([22,19,40,41,42].get i)) (v i) j := images _
-  exact_pack ⟨v,finite,fun i => map.1.1.output_mem_of_pairMember (points i),valid,
+  exact_pack ⟨v,finite,fun i => by chaseₛ,valid,
     r,row,entry,tuple,rfl,w,code,j,leg,points⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

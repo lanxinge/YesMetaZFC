@@ -39,7 +39,7 @@ theoremₛ Dj_collapse_m.pred_image_l (A : M.Domain) :
     ∃ S T, rd_entry0_sat_l(S,T,r) ∧ ξ ∈ T ∧ ∀ i ∈ S, ∀ x, rd_entry0_sat_l(i,x,f) → x ∈ A⟫
   refine ⟨V,fun y => (cut y).trans (and_iff_right_of_imp ?_)⟩
   rintro ⟨_,_,_,_,_,_,_,_,_,⟨_,_,by'⟩,_⟩
-  exact (t.iso.function.bound_l by').2
+  chaseₛ [t.iso]
 
 namespace Dj_pred_image_d
 variable (h : Dj_pred_image_d η X Ξ r t.F t.B A V)
@@ -48,13 +48,13 @@ include h
 theoremₛ sub_l : M.MemberSubset V t.U := by
   intro y yv
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,⟨_,_,by'⟩,_⟩ := (h y).mp yv
-  exact (t.iso.function.bound_l by').2
+  chaseₛ [t.iso]
 
 theoremₛ positive_l (x : Rep) (xy : Dj_output_d t.F t.B x.fn x.pt y)
     (hit : Dj_at_seed_d r x.pt fun i => ∀ u, Rd_entry_d i u x.fn → M.mem u A) : M.mem y V :=
   (h y).mpr ⟨x.dom,x.low,x.image,x.move,x.fn,x.member,x.pt,x.index,x.graph,xy,hit⟩
 
-theoremₛ negative_l (x : Rep) (xy : Dj_output_d t.F t.B x.fn x.pt y)
+theoremₛ negative_l (x xy)
     (miss : Dj_at_seed_d r x.pt fun i => ∀ u, Rd_entry_d i u x.fn → ¬ M.mem u A) : ¬ M.mem y V := by
   intro yv
   obtain_dep ⟨v,ve,δ,vd,f,fa,ξ,xd,fn,⟨c,fc,cy⟩,T,T',tt,xt,yes⟩ := (h y).mp yv

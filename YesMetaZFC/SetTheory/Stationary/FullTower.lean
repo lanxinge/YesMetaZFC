@@ -34,7 +34,7 @@ theoremₛ ft_le_read_l (hE : Extensional M) {a b X Y}
   obtain_dep ⟨X', Y', hX, hY, sub, trace⟩ := h
   cases hX.eq hE ha
   cases hY.eq hE hb
-  exact ⟨sub, trace⟩
+  balance via []
 
 theoremₛ ft_le_refl_l {a X} (h : M.IsUnionOf X a) : Ft_le_d (M := M) a a := by
   refine_pack ⟨X, X, h, h, fun _ hx => hx, fun z hz => ⟨z, hz, ?_⟩⟩
@@ -50,8 +50,7 @@ theoremₛ ft_le_trans_l (hE) {a b c}
   obtain_dep ⟨t, ht, zt⟩ := ab z hz
   obtain_dep ⟨v, hv, tv⟩ := bc t ht
   refine ⟨v, hv, fun x => ?_⟩
-  exact (tv x).trans ⟨fun h => ⟨((zt x).mp h.1).1, h.2⟩,
-    fun h => ⟨(zt x).mpr ⟨h.1, subYZ x h.2⟩, h.2⟩⟩
+  balance [tv]
 
 theoremₛ ft_le_antisymm_l (hE) ..
     (hab) (hba : Ft_le_d (M := M) b a) : a = b := by
@@ -70,7 +69,7 @@ theoremₛ ft_le_antisymm_l (hE) ..
   exact hE.eq_of_same_members a b (fun z => ⟨subset ha ab z, subset hb ba z⟩)
 
 /-- 载体保留精确条件定义，不先假设一个平稳塔偏序存在。 -/
-noncomputable def Ft_carrier_d (ω V P : M.Domain) : Prop := ∀ a, M.mem a P ↔ Ft_cond_d I ω V a
+noncomputable defₛ Ft_carrier_d (ω V P : M.Domain) : Prop := ∀ a, M.mem a P ↔ Ft_cond_d I ω V a
 
 /-- 全塔与可数塔共同使用的本地平稳加强性质。 -/
 structure Ft_refines_d (ω V P : M.Domain) : Prop where
@@ -80,9 +79,9 @@ structure Ft_refines_d (ω V P : M.Domain) : Prop where
 theoremₛ Ft_carrier_d.refines_l {ω V P} (h : Ft_carrier_d I ω V P) : Ft_refines_d I ω V P :=
   ⟨fun q hq => (h q).mp hq,fun _ T _ _ hT => (h T).mpr hT⟩
 
-theoremₛ ft_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) :
+theoremₛ ft_carrier_exists_l (hZF : M.Models ZF) (ω V) :
     ∃ P, Ft_carrier_d I ω V P := by
-  obtainₛ P, hP := ⟪a ∈ V | Ft_cond_d(ω, V, a)⟫ using I
+  letₛ P := ⟪a ∈ V | Ft_cond_d(ω, V, a)⟫ using I
   refine ⟨P, fun a => ?_⟩
   exact (hP a).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
 
@@ -115,7 +114,7 @@ theoremₛ ft_exists_l (hZF ω V) : ∃ P R,
     Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P ∧
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
-  obtain_dep ⟨P, hP⟩ := ft_carrier_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF ω V
+  obtainₛ P from ft_carrier_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF ω V
   balance via [ft_order_exists_l hZF hP]
 
 end YesMetaZFC.SetTheory.Stationary

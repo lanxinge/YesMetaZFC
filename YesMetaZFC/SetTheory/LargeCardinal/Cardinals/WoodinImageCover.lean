@@ -23,13 +23,13 @@ theoremₛ Wd_closed_strength_d.image_cover_l {ω δ κ L X R A V N S B i κ' K 
     strong.embedding strong.transitive hkδ strong.critical.image rankK
   have eq := map.1.1.1.2 K Q K' iq imageK
   subst Q
-  have hK'N := map.1.1.output_mem_of_pairMember imageK
+  chaseₛ as hK'N : M.mem K' N
   have fn := (cert K' hK'N).2.1
   intro x hx
   obtain_dep ⟨β,P,hβ,hP,sub⟩ := (ZF.v_unfold_l I hZF rankV x).mp hx
-  have hPV := ZF.v_mem_l I hZF hP rankV hβ
+  haveₛ hPV := ZF.v_mem_l via [hP]
   have coverP : M.MemberSubset P N := fun y hy => strong.cover y (v_transitive_l I rankV P hPV y hy)
-  have edge := read β P (strong.above β hβ) hP coverP
+  haveₛ edge := read via [strong.above β hβ]
   exact ((cert x (strong.cover x hx)).2.2.2).mpr
     ⟨β,strong.above β hβ,P,(fn.bound_l edge).2,edge,sub⟩
 

@@ -30,10 +30,10 @@ theoremₛ ja_layer_def_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
       (fun y : Fin 2 → J.Domain => Ra_layer_d A (y 0).val (y 1).val) := by
   have tx := ja_value_trans_l K lx
   have cl := ja_value_closed_l K oa (ja_value_trace_l K oa lx cut)
-  let s : Formula 1 2 := ra_height_part_m (.bound 0) (.bound 1)
-  have cs : s.FreeClosed := by simp -implicitDefEqProofs [s]
+  let s := set! (a U) ⟪⌜ra_height_part_m⌝ₚ(a, U)⟫
+  have cs : s.FreeClosed := by closedₛ
   have closed : (Definitional.Formula.conj (pr_level_m (.bound 1)) (pr_base_m s)).FreeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,cs]
+    closedₛ [cs]
   apply read.define_l _ closed
   intro η
   let U := (η.bound 1).val

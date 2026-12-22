@@ -16,8 +16,7 @@ private theoremₛ co_ad_least0_sat_l (K : M.Models KP) {n} (ρ : Env M n) (ω F
         ⟨Fin.cases (F.eval ρ) (fun _ => ω.eval ρ),ρ.free⟩ (S.eval ρ) (s.eval ρ) (r.eval ρ) (W.eval ρ) := by
   rw [ja_order_least0_sat_l co_ad_next_s K]
   have env : (fun i : Fin 2 => (Fin.cases (motive := fun _ : Fin 2 => Term n) F (fun _ => ω) i).eval ρ) =
-      Fin.cases (F.eval ρ) (fun _ : Fin 1 => ω.eval ρ) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases (F.eval ρ) (fun _ : Fin 1 => ω.eval ρ) := by rowₛ
   rw [env]
 
 noncomputable def co_ad_step0_m {n} (S s ω κ B G r W : Term n) : Formula 1 n :=
@@ -42,11 +41,9 @@ theoremₛ co_ad_step0_delta_l {n} (S s ω κ B G r W : Term n) : (co_ad_step0_m
       (.conj (.neg (.mem ..)) (ja_order_least0_delta_l ..))
 
 noncomputable def co_ad_step_s : S1_binary 5 :=
-  let p : Formula 1 8 := co_ad_step0_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-    (.bound 2) (.bound 1) .newest
+  let p := set! (x y z u v w a b) ⟪⌜co_ad_step0_m⌝ₚ(u, v, w, a, b, z, y, x)⟫
   have c : p.FreeClosed := by
-    simp -implicitDefEqProofs [p, co_ad_step0_m, Definitional.Formula.FreeClosed,
-      ja_order_least0_m_freeClosed, Fin.forall_fin_succ]
+    closedₛ [p, co_ad_step0_m, ja_order_least0_m_freeClosed, Fin.forall_fin_succ]
   { matrix := {
     code := closedₛ[c] p
     delta0 := deltaₛ co_ad_step0_delta_l .. } }
@@ -184,7 +181,7 @@ theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp
   let J := kp_pair_l k
-  obtain_dep ⟨X,hX⟩ := rd_fun_exists_l k .prod w w w
+  obtainₛ X from rd_fun_exists_l k .prod w w w
   have prod : N.IsCartesianProduct J X w w := fun p => (hX p).trans
     ⟨fun ⟨a,b,aw,bw,tag⟩ => ⟨a,aw,b,bw,tag⟩,fun ⟨a,aw,b,bw,tag⟩ => ⟨a,b,aw,bw,tag⟩⟩
   have grid := (oc_grid_read_l k.1 (KP.exists_pair k)).mpr prod
@@ -200,7 +197,7 @@ theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
         exact ⟨t,tw,st.predecessor_mem,(st j).mpr (.inl ji)⟩
     obtain_dep ⟨D,a,G,cert,_⟩ := oc_finite_square_down_l Z wf k e ei ef hw wω tw
     have pD := ((oc_grid_read_l k.1 (KP.exists_pair k)).mp cert.2.1 p).mpr ⟨i,it,j,jt,tag⟩
-    obtain_dep ⟨n,_,pn⟩ := cert.2.2.2.1.2.1 p pD
+    chaseₛ [cert.2.2.2.1] at p as ⟨n,_,pn⟩
     exact ⟨n,(co_ad_pair_sat_l k w p n).mpr ⟨t,D,a,G,tw,cert,pD,pn⟩⟩
   have classify p (pX : N.mem p X) n (h : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
       ∃ i j, N.mem i w ∧ N.mem j w ∧ KPair_d N p i j ∧ Oc_pair_d I (e i) (e j) (e n) := by
@@ -217,7 +214,7 @@ theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
     exact (image_member_l e ei ef).mp (wω.symm ▸ oc_pair_natural_l I Z hw
       (wω ▸ (image_member_l e ei ef).mpr iw) (wω ▸ (image_member_l e ei ef).mpr jw) h))
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ co_ad_cell0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (r i ω X C) ⟪⌜co_ad_cell0_m⌝ₚ(ω, X, C, i, r)⟫
     delta0 := deltaₛ co_ad_cell0_delta_l .. }
   let ρ : Env N 3 := ⟨fun i => [w,X,C].get i,fun _ => w⟩
   have sat i r : φ.toBinarySchema.denote ρ i r ↔ Co_ad_cell0_d w X C i r := readₛ co_ad_cell0_sat_l (hE := k.1) ..
@@ -261,7 +258,7 @@ theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
   · intro p hp n hn pn
     obtain ⟨q,hq,rfl⟩ := (ef X p).mp hp
     obtain ⟨a,ha,rfl⟩ := (ef w n).mp hn
-    obtain_dep ⟨W,hW⟩ := codes q hq a ha ((image_entry_iff_l e ei ef (KP.exists_pair k) l.1 q a C).mpr pn)
+    obtainₛ W from codes q hq a ha ((image_entry_iff_l e ei ef (KP.exists_pair k) l.1 q a C).mpr pn)
     let τ : Env N 4 := ⟨fun i => [w,q,a,W].get i,fun _ => w⟩
     exact ⟨e W, by transferₛ from hW via e⟩
   · intro i iw r ry ir
@@ -290,12 +287,12 @@ theoremₛ co_ad_base_cell_l (Z k e ei ef)
   · intro nr
     have nw := cell.1 n nr
     obtain_dep ⟨j,jw,p,pX,tag,pn⟩ := (cell.2 n nw).mp nr
-    exact ⟨nw,j,jw,read pX tag pn⟩
+    balance via []
   · rintro ⟨nw,j,jw,code⟩
     obtain_dep ⟨p,tag⟩ := (kp_pair_l k).total i j
     have pX := (prod p).mpr ⟨i,iw,j,jw,tag⟩
-    obtain_dep ⟨m,_,pm⟩ := fn.2.1 p pX
-    have eq := ei (oc_pair_unique_l (kp_pair_l (ZF.modelsKP Z)) Z (read pX tag pm) code)
+    chaseₛ [fn] at p as ⟨m,_,pm⟩
+    have eq := ei (fillₛ oc_pair_unique_l .. Z (read pX tag pm) code)
     exact (cell.2 n nw).mpr ⟨j,jw,p,pX,tag,eq ▸ pm⟩
 
 /-- 两个传递模型中构造的同编号纤维具有完全相同的环境像。 -/

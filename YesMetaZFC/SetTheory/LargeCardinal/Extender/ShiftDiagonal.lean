@@ -43,7 +43,7 @@ theoremₛ Ew_raw_d.replace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     exact (np.unique_l k fe px pt).trans (nq.unique_l k fe qt qz)
   exact (raw.equal_l Z hw ob lx dx base col pv qy).mpr eq ▸ pv
 
-theoremₛ Ew_const_d.image_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
+theoremₛ Ew_const_d.image_l (hw) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
     (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π)
     (pt : Rd_triple_d p n a f) (nw : M.mem n ω) (ha : Co_inj0_d n ζ a)
     (fu : Rd_entry_d f u π) (px : Ew_const_d d ζ p x) (xy : Rd_entry_d x y π)
@@ -58,31 +58,28 @@ theoremₛ Ew_const_d.image_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (ne
     transferₛ from old via map.delta using [de,xy,fu,ew_constant_on_delta_l] reading ew_constant_on_sat_l
   exact yes t ((sq t).mpr ht)
 
-theoremₛ Ew_const_d.move_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
-    (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d')
+theoremₛ Ew_const_d.move_l (hw src ne map dd) (sub : M.MemberSubset δ d')
     (np : Ew_node_d ω d ζ X p) (m : Ew_move_d ζ ζ' δ π s p q)
-    (px : Ew_const_d d ζ p x) (xy : Rd_entry_d x y π) : Ew_const_d δ ζ' q y := by
+    (px xy) : Ew_const_d δ ζ' q y := by
   obtain_dep ⟨n,a,f,b,u,v,pt,qt,ab,fu,read⟩ := m
   obtain_dep ⟨_,_,_,tag,nw,ha,_⟩ := np
   obtain ⟨rfl,rfl,rfl⟩ := pt.unique_l tag
   intro e fe
   obtain_dep ⟨t,ct⟩ := cp0_exists_l k ab.1 fe
   exact (Ew_value_d.read_l qt).mpr ⟨t,ct,(read t y).mpr
-    ⟨ct.1,px.image_l Z hw src ne map dd pt nw ha fu xy (ct.1.mono_target_l sub)⟩⟩
+    ⟨ct.1,(fillₛ px.image_l via [ct.1.mono_target_l sub])⟩⟩
 
-theoremₛ Ew_square_d.diagonal_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
-    (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d')
-    (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub raw) (out : Ew_raw_d ω δ ζ' Y F' G' R')
     (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem δ Y)
     (target : Ew_source_d k ω δ ζ' Y F') (motion : Ew_motion_d ζ ζ' δ π s G G' L)
-    (col : Wc_map_d G R U J) (image : Wc_map_d G' R' V J')
+    (col) (image : Wc_map_d G' R' V J')
     (sq : Ew_square_d J L J' τ) (old : Ew_diag_d d ζ J j) (new : Ew_diag_d δ ζ' J' j₀)
-    (xy : Rd_entry_d x y π) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j₀) : Rd_entry_d u v τ := by
+    (xy) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j₀) : Rd_entry_d u v τ := by
   obtain_dep ⟨p,pu,px⟩ := old xu
   obtain_dep ⟨q,qv,qy⟩ := new yv
   have pg := (col.function.bound_l pu).1
   obtain_dep ⟨r,rg,pr⟩ := motion.1.2.1 p pg
-  have ry := px.move_l Z hw src ne map dd sub ((raw.node p).mp pg) (motion.2 pr) xy
+  haveₛ ry := px.move_l via [(raw.node p).mp pg, motion.2 pr]
   exact (sq u v).mpr ⟨p,r,pu,pr,out.replace_l Z hw oa ly dy target image rg qv
     (fun e fe => ⟨y,ry e fe,qy e fe⟩)⟩
 

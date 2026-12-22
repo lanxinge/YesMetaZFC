@@ -96,7 +96,7 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
       subst e
       exact ⟨u,(fL.1.2 o t s (first o empty) es) ▸ ot⟩
     · intro n nw ih m succ b mb
-      obtain_dep ⟨a,_,na⟩ := fL.2.2 n nw
+      chaseₛ [fL] at n as ⟨a,_,na⟩
       obtain_dep ⟨u,nu⟩ := ih a na
       obtain_dep ⟨n',m',u',v,i,j,x,y,nu',mv,_,_,su',_⟩ :=
         ((rel a b).mp (step n m a b succ na mb)).2.2
@@ -108,11 +108,11 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
   obtain_dep ⟨L',fL',rec⟩ := ZF.fseq_compose_l I Z fr fE
   have decode n u (nu : Rd_entry_d n u L') : ∃ t, Rd_entry_d n t L ∧ KPair_d M t n u := by
     obtain_dep ⟨t,nt,tu⟩ := (rec.2 n u).mp nu
-    obtain_dep ⟨v,nv⟩ := idx n (fL.input_mem_of_pairMember nt) t nt
+    obtain_dep ⟨v,nv⟩ := idx n (by chaseₛ) t nt
     chaseₛ
   have owner n u (nu : Rd_entry_d n u L') : It_prefix_owner_d Z B P q S n u := by
     obtain_dep ⟨t,nt,nu'⟩ := decode n u nu
-    obtain_dep ⟨m,v,mv,_,own⟩ := ((state t).mp (fL.output_mem_of_pairMember nt)).2
+    obtain_dep ⟨m,v,mv,_,own⟩ := ((state t).mp (by chaseₛ)).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M mv nu'
     exact own
   let θ : BinarySchema 0 := { code := closedₛ it_owner_lt_m (.bound 1) .newest }
@@ -156,14 +156,14 @@ theoremₛ it_prefix_digit_iff_l {s i a} :
   balance via [(kpair_union_l M code b).mpr (.inr rfl)]
 
 private theoremₛ it_prefix_pull_truth3_l {ω a d N W X R g x₀ x₁ x₂ y₀ y₁ y₂}
-    (hw : M.IsOmega ω) (src : Smdl_d I a X R) (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
+    (hw) (src : Smdl_d I a X R) (dst : Smem_d I d N W) (tr)
     (leg : Smap_d I ω a d X N g) (φ : Formula 1 3) (hφ : φ.FreeClosed) (dφ : φ.IsDelta0)
     (h₀ : Rd_entry_d x₀ y₀ g) (h₁ : Rd_entry_d x₁ y₁ g) (h₂ : Rd_entry_d x₂ y₂ g)
     (before : Formula.satisfies (⟨fun l => [y₀, y₁, y₂].get l, fun _ => y₀⟩ : Env M 3) φ) :
     Rr_truth_d I X R φ (fun l => [x₀, x₁, x₂].get l) := by
   have good := (rr_truth_mem_l I tr dst φ dφ (fun l => [y₀, y₁, y₂].get l)).mpr
-    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember h₀) (by rowₛ), before⟩
-  exact good.pull_l I Z hw src dst.1 leg hφ (Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (fun i => Fin.elim0 i))))
+    ⟨by rowₛ, before⟩
+  exact good.pull_l I Z hw src dst.1 leg hφ (by rowₛ)
 
 /-- 有限节点只检查所属阶段、原树成员、长度及实数坐标。 -/
 noncomputable def It_prefix_test_d (ω o Q G B A₀ S₀ x n u : M.Domain) : Prop :=
@@ -177,28 +177,27 @@ noncomputable def It_prefix_test_d (ω o Q G B A₀ S₀ x n u : M.Domain) : Pro
 /-- 一行的树成员、长度和实数坐标，由有限节点的原关系解释读取。 -/
 theoremₛ It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S A₀ S₀ e x n u}
     (tree : It_tree_d Z ω c ω T Q G E) (empty : ∀ x, ¬ M.mem x o)
-    (branch : It_branch_d ω T B) (cone : It_cone_d I ω B Q G d N W P)
-    (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
+    (branch cone dst tr)
     (root : Rd_entry_d o e P) (ea : Rd_entry_d A₀ A e) (es : Rd_entry_d S₀ S e)
-    (fq : M.IsSetFunctionFromTo I q ω A) (proj : M.IsLeftFunctionProjection I x q ω ω)
+    (fq) (proj : M.IsLeftFunctionProjection I x q ω ω)
     (table : It_prefix_schedule_d Z ω B P q S C L) (row : Rd_entry_d n u L) :
     It_prefix_test_d Z ω o Q G B A₀ S₀ x n u := by
   let hw := tree.omega
   obtain_dep ⟨i,v,m,s,g,uv,ib,ni,su,hs,rs,ig,vs⟩ := table.owner n u row
-  obtain_dep ⟨a,ha⟩ := (tree.diagram.model_domain i).mp (branch.subset i ib)
+  obtainₛ a from (tree.diagram.model_domain i).mp (branch.subset i ib)
   obtain_dep ⟨X,R,w,K,z,src,core,numbers⟩ := (tree.sources i a ha).objects
-  have leg := cone.elementary i g a X R ig ha src
-  have num := numbers.omega_image_mem_l I Z hw core.ext src dst tr leg
-  obtain_dep ⟨j,hj⟩ := tree.diagram.map_l Z (tree.diagram.order.root_l Z empty i (branch.subset i ib))
+  haveₛ leg := cone.elementary .. ig ha src
+  haveₛ num := numbers.omega_image_mem_l via [core.ext]
+  obtainₛ j from tree.diagram.map_l Z (tree.diagram.order.root_l Z empty i (branch.subset i ib))
   have cmp := cone.toIt_embedding_d.comp_l Z tree.diagram branch.subset hj root ig
   obtain_dep ⟨Aᵢ,jA,gA⟩ := (cmp.2 A₀ A).mp ea
   obtain_dep ⟨Sᵢ,jS,gS⟩ := (cmp.2 S₀ S).mp es
   have mw : M.mem m ω := by
-    obtain_dep ⟨k,hk,kw⟩ := hw.1.2 n (table.function.input_mem_of_pairMember row)
+    obtain_dep ⟨k,hk,kw⟩ := hw.1.2 n (by chaseₛ [table.function])
     exact (hk.eq Z.1 su) ▸ kw
-  obtain_dep ⟨k,_,mk⟩ := numbers.injection.1.2.2 m mw
+  chaseₛ [numbers.injection] at m as ⟨k,_,mk⟩
   have mem := (leg.relation_l I Z hw src dst.1 vs gS).mpr
-    ((dst.2 s S).mpr ⟨leg.1.1.output_mem_of_pairMember vs,leg.1.1.output_mem_of_pairMember gS,hs⟩)
+    ((dst.2 s S).mpr ⟨by chaseₛ,by chaseₛ,hs⟩)
   refine_pack ⟨i,v,m,a,X,R,w,z,k,Aᵢ,Sᵢ,j,uv,ib,ni,su,ha,src,numbers,mk,hj,jA,jS,mem,?_,?_⟩
   · have before : Fn0_d m A s := fn0_of_function_l (ZF.modelsKP Z) (rs.isSetFunctionFromTo fq
       (hw.transitive (ZF.modelsKP Z) m mw))
@@ -219,18 +218,17 @@ noncomputable def It_prefix_link_d (Q G u v : M.Domain) : Prop :=
 
 /-- 两行按原树的实际边比较。较早代表的像在较晚模型中是较晚代表的初段。 -/
 theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u v}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G)
-    (branch cone dst tr) (fq : M.IsSetFunctionFromTo I q ω A) (table)
+    (hw diagram branch cone dst tr fq table)
     (nm : M.mem n m) (nu : Rd_entry_d n u L) (mv : Rd_entry_d m v L) : It_prefix_link_d Z Q G u v := by
   obtain_dep ⟨i,a,k,s,g,ua,ib,_,su,_,rs,ig,as⟩ := table.owner n u nu
   obtain_dep ⟨j,b,l,s',g',vb,jb,_,sv,_,rt,jg,bt⟩ := table.owner m v mv
-  have ij := table.increasing n m u v i j a b nm nu mv ua vb
-  obtain_dep ⟨f,hf⟩ := diagram.map_l Z (branch.forward_l diagram.order ib jb (.inr ij))
+  haveₛ ij := table.increasing via []
+  obtainₛ f from diagram.map_l Z (branch.forward_l diagram.order ib jb (.inr ij))
   obtain_dep ⟨t,at',ts⟩ := ((cone.toIt_embedding_d.comp_l Z diagram branch.subset hf ig jg).2 a s).mp as
   obtain_dep ⟨c,X,R,jc,mdl⟩ := diagram.model_l Z (branch.subset j jb)
-  have leg := cone.elementary j g' c X R jg jc mdl
-  have wn := table.function.input_mem_of_pairMember nu
-  have wm := table.function.input_mem_of_pairMember mv
+  haveₛ leg := cone.elementary via []
+  chaseₛ [table.function] as wn : M.mem n ω
+  chaseₛ [table.function] as wm : M.mem m ω
   have wk : M.mem k ω := by
     obtain_dep ⟨k',hk,hkw⟩ := hw.1.2 n wn
     exact hk.eq Z.1 su ▸ hkw
@@ -246,10 +244,9 @@ theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u
     exact kpair_unique_l M Z.1 pair' pair ▸ hp'
   let φ := Formula.subset (.bound 0 : Term 2) (.bound 1)
   have truth := (rr_truth_mem_l I tr dst φ (.atom _ _ _) (fun k => [s,s'].get k)).mpr
-    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember ts) (by rowₛ),(Formula.satisfies_subset_iff ..).mpr sub⟩
+    ⟨by rowₛ,(Formula.satisfies_subset_iff ..).mpr sub⟩
   exact_pack ⟨i,j,a,b,f,t,c,X,R,ua,vb,ij,hf,at',jc,mdl,
-    truth.pull_l I Z hw mdl dst.1 leg ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩)
-      (Fin.cases ts (Fin.cases bt (fun i => Fin.elim0 i)))⟩
+    truth.pull_l I Z hw mdl dst.1 leg ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩) (by rowₛ)⟩
 
 /-- 共尾标记及当前模型代表的完整有限检验。 -/
 structure It_prefix_tests_d (ω o Q G B A₀ S₀ x C L : M.Domain) : Prop where
@@ -258,15 +255,14 @@ structure It_prefix_tests_d (ω o Q G B A₀ S₀ x C L : M.Domain) : Prop where
   link : ∀ n m u v, M.mem n m → Rd_entry_d n u L → Rd_entry_d m v L → It_prefix_link_d Z Q G u v
 
 /-- 投影枝产生同一共尾枝上可用原阶段模型逐行检验的实际代表序列。 -/
-theoremₛ Tp_projection_d.prefix_tests_l (CM : M.Models ZFC) {ω o c T Q G E B d N W P A F S A₀ S₀ e x}
-    (tree empty branch cone dst tr root ea es)
-    (space : Fseq_space_d I ω A F) (proj : Tp_projection_d I ω ω A F S x) :
+theoremₛ Tp_projection_d.prefix_tests_l (CM) {ω o c T Q G E B d N W P A F S A₀ S₀ e x}
+    (tree empty branch cone dst tr root ea es space) (proj : Tp_projection_d I ω ω A F S x) :
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
   obtain_dep ⟨q,fq,path,coord⟩ := proj
   have oc := tree.root o empty
   obtain_dep ⟨X,R,_,_,_,mdl,_,_⟩ := (tree.sources o c oc).objects
-  have sN := (cone.elementary o e c X R root oc mdl).1.1.output_mem_of_pairMember es
-  obtain_dep ⟨C,L,tab⟩ := cone.prefix_schedule_l Z CM tree.omega tree.diagram branch tr sN space fq path
+  have sN := (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember es
+  obtain_dep ⟨C,L,tab⟩ := fillₛ cone.prefix_schedule_l via [tree.omega, tree.diagram]
   exact ⟨C,L,tab.function,fun _ _ => tab.row_truth_l Z tree empty branch cone dst tr root ea es fq coord,
     fun _ _ _ _ => tab.compatible_l Z tree.omega tree.diagram branch cone dst tr fq⟩
 

@@ -23,7 +23,7 @@ theoremₛ Spred_s0map_d.restrict_l {X A c R Y B d S j U P e G V Q h T}
     (tu : M.TransitiveSet U) (tv : M.TransitiveSet V) :
     ∃ g, Spred_s1map_d I e G h T g su.1 sv.1 ∧ M.IsRestrictionOf I g j U := by
   obtainₛ g, res := ⟪j ↾ U⟫ using I
-  have fn := res.isSetFunctionFromTo f.inject.1 (tx U (f.inject.1.input_mem_of_pairMember uv))
+  have fn := res.isSetFunctionFromTo f.inject.1 (tx U (by chaseₛ))
   have inV {x y} (xy : Rd_entry_d x y g) : M.mem y V := by
     have r := (res.2 x y).mp xy
     exact (f.mem_l k sx sy r.2 uv).mp r.1
@@ -58,11 +58,11 @@ theoremₛ Spred_s1map_d.level_iff_l {X A c R Y B d S j a b U V}
     (f : Spred_s1map_d I c R d S j sx.1 sy.1)
     (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y)
     (uv) : Ra_level_d A U ↔ Ra_level_d B V := by
-  let x := (⟨U, f.inject.1.input_mem_of_pairMember uv⟩ : {x // M.mem x X})
-  let y := (⟨V, f.inject.1.output_mem_of_pairMember uv⟩ : {y // M.mem y Y})
+  let x := (⟨U, by chaseₛ⟩ : {x // M.mem x X})
+  let y := (⟨V, by chaseₛ⟩ : {y // M.mem y Y})
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 1 := ⟨fun _ => x, fun _ => x⟩
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => y, fun _ => y⟩
-  let p : Formula 1 1 := pr_level_m .newest
+  let p := class! ⟪x | ⌜pr_level_m⌝ₚ(x)⟫
   have eq := f.source p (pr_level_closed_l .newest rfl) (.existsE (pr_level_at_sigma1_l ..)) ρ η (fun _ => uv)
   exact (pr_level_sat_l I Z sx (ja_value_trans_l K lx) (ja_value_closed_l K oa lx) ρ .newest).symm.trans
     (eq.trans (pr_level_sat_l I Z sy (ja_value_trans_l K ly) (ja_value_closed_l K ob ly) η .newest))

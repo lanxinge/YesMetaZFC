@@ -48,12 +48,12 @@ include inf in
 theoremₛ point_l {i} (ik : M.mem i κ) :
     ∃ b, M.mem b δ ∧ Dj_point_above_d k ω δ F P m i b := by
   obtainₛ r,res := ⟪j ↾ E⟫ using I
-  have reg := ZFC.hartogs_regular_l I C hw inf hd
+  haveₛ reg := ZFC.hartogs_regular_l via []
   obtain_dep ⟨c,cd,low⟩ := dj_support_bound_l C hw ((hd.2 ω (hw.isOrdinal k)).mpr inf.2) reg
     (fun t ht => ((g.basis t).mp ht).mouse_l) κ r
   have above : ∃ b, M.mem b δ ∧ M.mem κ b ∧ M.mem c b := by
     rcases hd.1.compare_eq_l Z.1 g.upper cd with eq | kc | ck
-    · chaseₛ [reg.isLimitOrdinal.2]
+    · balance via [reg.isLimitOrdinal.2]
     · obtain_dep ⟨b,bd,cb⟩ := reg.isLimitOrdinal.2.2 c cd
       exact ⟨b,bd,(hd.1.mem bd).transitive c cb κ kc,cb⟩
     · obtain_dep ⟨b,bd,kb⟩ := reg.isLimitOrdinal.2.2 κ g.upper
@@ -71,7 +71,7 @@ theoremₛ not_closed_l (no : ¬ Im_measurable_d Z) :
   have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
   have id : K.IsInfiniteCardinal J ⟨ω,dj_core_ordinal_l Z ω (hw.isOrdinal k)⟩ d :=
     ⟨cd,ZF.exists_inclusionInjection W J (cd.1.transitive _ wd)⟩
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) (dj_core_omega_l Z hw) id next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, dj_core_omega_l Z hw]
   obtain_dep ⟨D,V,u,T,w⟩ := dj_window_model_l C hw wd cd next hf
   have eq : D.val = P := Z.1.eq_of_same_members _ _ (fun x =>
     (w.basis.absolute_l Z hw x).trans (g.basis x).symm)
@@ -79,7 +79,7 @@ theoremₛ not_closed_l (no : ¬ Im_measurable_d Z) :
   have αδ := (g.long_bound_l C hw inf wm hd bad no (R := μ)
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) res oa desc first []).1
   have num' := g.numbered_l C hw wm hd bad agree num fm res
-  have td := bad.successor_below_l C hw inf hd
+  haveₛ td := bad.successor_below_l via []
   have low : M.mem α τ := bad.ordinal.transitive δ td α αδ
   exact num'.no_descent_l C hw w inf hd num.1 g.wide g.upper (bad.ordinal.transitive δ td κ g.upper)
     (eq.symm ▸ closed) reg hf (bad.ordinal.transitive α low) desc

@@ -14,9 +14,9 @@ local_alias "I" => kp_pair_l k
 theoremₛ Dj_base_d.flag_l {ξ P Q} (s : Dj_base_d k κ X U δ Y V j) (xd : M.mem ξ δ)
     (pq : Rd_entry_d P Q j) : Dj_at_seed_d j ξ (fun i => M.mem i P ↔ M.mem ξ Q) := by
   by_cases hit : M.mem ξ Q
-  · exact ⟨P, Q, pq, hit, fun i ip => iff_of_true ip hit⟩
+  · balance via []
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .neg (.mem .newest (.bound 1))
+    code := closedₛ set! (x y) ⟪x ∉ y⟫
     delta0 := deltaₛ .neg (.mem ..) }
   let ρ (a : M.Domain) : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have read a i : φ.denote (ρ a) i ↔ ¬ M.mem i a := by
@@ -49,11 +49,11 @@ theoremₛ subset_test_l {H u : M.Domain} {x : Dj_term_m G δ} (choice : Dj_choi
     (fun _ h => h) (fun i ik => iff_of_true ik (crit.above i ik)) ⟨g, gg, con, x.pt, x.index, gv⟩
   subst v
   have test := s.subset_l Z choice (.bound 0 : Term 2) (.bound 1) rfl rfl x.pt x.index
-    (Fin.cases x.fn (fun _ => g)) (Fin.cases x.member (fun _ => gg)) envₛ[u, δ] (Fin.cases xu (fun _ => gv))
+    (Fin.cases x.fn (fun _ => g)) (by rowₛ [x.member]) envₛ[u, δ] (Fin.cases xu (fun _ => gv))
   refine test.mono_l ?_
   intro i hi a ia
   have ik := ((s.functions _ x.member).bound_l ia).1
-  have sat := hi (Fin.cases a (fun _ => δ)) (Fin.cases ia (fun _ => con i ik))
+  have sat := hi (Fin.cases a (fun _ => δ)) (by rowₛ [con i ik])
   rw [Formula.satisfies_subset_iff, Formula.satisfies_subset_iff] at sat
   exact sat
 

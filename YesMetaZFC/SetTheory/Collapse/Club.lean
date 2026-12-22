@@ -21,11 +21,11 @@ include h tr Z
 theoremₛ fixed_l (sub : M.MemberSubset ξ H) (tx : M.TransitiveSet ξ) :
     ∀ x, M.mem x ξ → Rd_entry_d x x F := by
   intro x hx
-  obtain_dep ⟨y,_,xy⟩ := h.function.2.1 x (sub x hx)
+  chaseₛ [h.function] at x as ⟨y,_,xy⟩
   exact (mc_fixed_transitive_l K tx sub hx (h.toMc_map_d.canonical_l K tr xy)).symm ▸ xy
 
 /-- 若 H 与 β 的交本身是初段，β 的坍塌值就是这段。 -/
-theoremₛ segment_l (tx : M.TransitiveSet ξ) (bh : M.mem β H)
+theoremₛ segment_l (tx) (bh : M.mem β H)
     (cut : ∀ y, M.mem y ξ ↔ M.mem y β ∧ M.mem y H) : Rd_entry_d β ξ F := by
   obtain_dep ⟨v,vn,bv⟩ := h.function.2.1 β bh
   have fixed := h.fixed_l Z tr (fun y hy => ((cut y).mp hy).2) tx
@@ -68,7 +68,7 @@ theoremₛ club_l (hw : M.IsOmega ω) (wt : M.mem ω θ) (reg : M.IsRegularCardi
   have fn := res.isSetFunctionFromTo bj.1.1 (tr θ (h.function.bound_l tt).2)
   have seq := (fn0_of_function_l k fn).retarget_l (C := θ) fun x y xy =>
     (h.member _ _ _ _ ((inv x y).mp ((res.2 x y).mp xy).2) tt).mpr ((res.2 x y).mp xy).1
-  obtain_dep ⟨B,cb,closed⟩ := oc_fn_club_l I Z hw wt reg seq
+  obtain_dep ⟨B,cb,closed⟩ := fillₛ oc_fn_club_l via []
   obtain_dep ⟨E,ce,both⟩ := oc_inter_club_l I Z hw wt reg club cb
   refine ⟨tt,E,ce,fun i ie => ((both i).mp ie).1,?_⟩
   intro i ie

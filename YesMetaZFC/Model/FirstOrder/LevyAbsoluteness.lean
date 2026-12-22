@@ -21,7 +21,7 @@ universe u v w x y
 namespace LevyBound
 
 /-- 一个模型中有界关系的语义。 -/
-noncomputable def Holds {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable defₛ Holds {σ} (ℬ : LevyBound σ)
     (M : Structure.{u, v, w, x} σ)
     (element set : M.Carrier ℬ.sort) : Prop :=
   M.relInterp ℬ.relation
@@ -56,7 +56,7 @@ private theoremₛ map_pair_cast
   rfl
 
 @[simp] theoremₛ satisfies_membership
-    {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+    {σ : Signature.{u, v, w}} (ℬ)
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env)
     (element set : Term σ bound free ℬ.sort) :
@@ -104,7 +104,7 @@ structure LevyEmbedding {σ : Signature.{u, v, w}}
 namespace LevyEmbedding
 
 /-- 恒等嵌入的有界见证就是该对象本身。 -/
-noncomputable def refl {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable defₛ refl {σ} (ℬ : LevyBound σ)
     (ℳ : Structure.{u, v, w, x} σ) : LevyEmbedding ℬ ℳ ℳ where
   toStr_emb := Str_emb.refl ℳ
   bounded_preimage _ a _ := ⟨a, rfl⟩
@@ -176,7 +176,7 @@ theoremₛ delta0_absolute
       · intro hEqual
         rw [← embedding.toFn_map.term_eval_eq env left,
           ← embedding.toFn_map.term_eval_eq env right]
-        exact congrArg (embedding.map _) hEqual
+        balance [congrArg]
       · intro hEqual
         apply embedding.map_injective _
         simpa [embedding.toFn_map.term_eval_eq env left,

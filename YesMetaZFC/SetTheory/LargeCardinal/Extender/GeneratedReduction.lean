@@ -50,11 +50,11 @@ theoremₛ Eg_hull_d.generators_l (h : Eg_hull_d ω X j d χ B) (ol : M.IsOrdina
     ⟨f,fx,⟨D,space,fn.mono_target_l low⟩,val⟩)
 
 theoremₛ Eg_span_d.reduce_l (ty : M.TransitiveSet Y) (cd : M.MemberSubset χ d')
-    (ol : M.IsOrdinal L) (high : ∀ γ, M.mem γ L → Eg_generator_d ω X j d γ → M.mem γ χ)
+    (ol high)
     (rep : Eg_span_d ω X j d L y) : Eg_span_d ω X j d χ y := by
-  obtain_dep ⟨B,h⟩ := eg_hull_l Z hw src emb crit ty cd
+  obtain_dep ⟨B,h⟩ := fillₛ eg_hull_l via []
   obtain_dep ⟨n,nw,q,inj,val⟩ := rep
-  exact (h.read y).mp (fillₛ h.apply_l via [inj.1.mono_target_l (h.generators_l Z hw src emb crit ol high)])
+  exact (h.read y).mp (fillₛ h.apply_l via [inj.1.mono_target_l (fillₛ h.generators_l via [])])
 
 omit hw emb crit in
 include Z in
@@ -65,11 +65,11 @@ theoremₛ Eg_source_d.retarget_l (nw : M.mem n ω) (sp : Ep_space_d d n D)
       ∀ x, M.mem x D → ∀ z, M.mem z C → Rd_entry_d x z f → Rd_entry_d x z g := by
   have fn := fn0_function_l k fn₀
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ eg_preserve_m (.bound 2) (.bound 3) .newest (.bound 1)
+    code := closedₛ set! (x y f C) ⟪⌜eg_preserve_m⌝ₚ(f, C, x, y)⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
-  let e : Env M 2 := ⟨Fin.cases f (fun _ => C),fun _ => X⟩
+  let e := envₛ[f, C]
   have sat v x : φ.toBinarySchema.denote e v x ↔ Eg_preserve_d f C x v := readₛ eg_preserve_sat_l Z.1 ..
-  obtain_dep ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sp cx φ e (Fin.cases fx (fun _ => cx)) (by
+  obtain_dep ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sp cx φ e (by rowₛ) (by
     intro x xd
     obtain_dep ⟨u,_,xu⟩ := fn.2.2 x xd
     by_cases uc : M.mem u C
@@ -83,7 +83,7 @@ theoremₛ Eg_source_d.retarget_l (nw : M.mem n ω) (sp : Ep_space_d d n D)
 
 omit crit in
 /-- 若 y ∈ j(C)，则代表函数可改成 C 值。 -/
-theoremₛ Eg_at_d.restrict_l (image : Rd_entry_d d d' j) (nw : M.mem n ω) (seed : Fn0_d n d' q)
+theoremₛ Eg_at_d.restrict_l (image : Rd_entry_d d d' j) (nw) (seed : Fn0_d n d' q)
     (cc : Rd_entry_d C c' j) (yc : M.mem y c') (rep : Eg_at_d X j d n q y) :
     ∃ g, M.mem g X ∧ Ep_fun_d d C n g ∧ Ee_value_d j q g y := by
   have cx := emb.inject.1.input_mem_of_pairMember cc
@@ -94,9 +94,9 @@ theoremₛ Eg_at_d.restrict_l (image : Rd_entry_d d d' j) (nw : M.mem n ω) (see
     have bad : Num_d 0 c' := by
       transferₛ from zero via emb.delta using [cc,num0_delta_l,num0_closed_l 0 (.bound 0 : Term 1) rfl] reading num0_sat_l
     exact bad y yc
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb image nw
+  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via []
   obtain_dep ⟨f,fx,fun',f',ff,qy⟩ := rep
-  obtain_dep ⟨g,gx,hg,law⟩ := src.retarget_l Z nw sp cx ne fx (fun'.at_l Z.1 sp)
+  obtain_dep ⟨g,gx,hg,law⟩ := fillₛ src.retarget_l via [fun'.at_l Z.1 sp]
   obtain_dep ⟨g',_,gg⟩ := emb.inject.1.2.2 g gx
   have lift : Eg_agree_d D' c' f' g' := by
     transferₛ from law via emb.delta using [dd,cc,ff,gg,eg_agree_delta_l] reading eg_agree_sat_l
@@ -110,12 +110,11 @@ theoremₛ Eg_span_d.not_generator_l (gd : M.mem γ d') (rep : Eg_span_d ω X j 
   exact fun no => no ⟨n,nw,q,inj,val.restrict_l Z hw src emb crit.image nw seed crit.image gd⟩
 
 /-- 低函数表示。若 C 属于低层，目标值落在 j(C) 内，则代表函数本身属于低层。 -/
-theoremₛ Eg_span_d.low_function_l (ty : M.TransitiveSet Y) (cd : M.MemberSubset χ d')
-    (ol : M.IsOrdinal L) (high : ∀ γ, M.mem γ L → Eg_generator_d ω X j d γ → M.mem γ χ)
+theoremₛ Eg_span_d.low_function_l (ty cd ol high)
     (ob : M.IsOrdinal β) (lv : Ja_value_d A β V) (agree : Ra_agree_d d V X)
-    (cv : M.mem C V) (cc : Rd_entry_d C c' j) (yc : M.mem y c') (rep : Eg_span_d ω X j d L y) :
+    (cv : M.mem C V) (cc yc) (rep : Eg_span_d ω X j d L y) :
     ∃ n q f, M.mem n ω ∧ Co_inj0_d n χ q ∧ M.mem f V ∧ Ep_fun_d d C n f ∧ Ee_value_d j q f y := by
-  obtain_dep ⟨n,nw,q,inj,at'⟩ := rep.reduce_l Z hw src emb crit ty cd ol high
+  obtain_dep ⟨n,nw,q,inj,at'⟩ := fillₛ rep.reduce_l via []
   obtain_dep ⟨f,fx,fun',val⟩ := at'.restrict_l Z hw src emb crit.image nw (inj.1.mono_target_l cd) cc yc
   obtain_dep ⟨D,dv,space⟩ := ja_finite_space_l Z hw ob lv agree.index nw
   have sp : Ep_space_d d n D := fun u => (space u).trans ⟨fn0_of_function_l k,fn0_function_l k⟩

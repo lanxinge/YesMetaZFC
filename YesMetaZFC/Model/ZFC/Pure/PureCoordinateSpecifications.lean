@@ -71,12 +71,12 @@ theoremₛ coordinate_spec (coordinate) (output relation union doubleUnion : Car
 /-- 原映射条件在纯语言中显式计算定义域和值域。自由槽顺序为函数、源集、目标集。 -/
 noncomputable def mappingCondition : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
-    .conj (applyTemplate (graph .domain) (.cons (.bvar (.there .here)) (.cons (.fvar .here) .nil))) <|
-    .conj (applyTemplate (graph .range) (.cons (.bvar .here) (.cons (.fvar .here) .nil))) <|
-    .conj (PureRelationDefinitions.isFunction (.fvar .here)) <|
-    .conj (.equal (.fvar (.there .here)) (.bvar (.there .here))) <|
+    .conj (applyTemplate (graph .domain) 𝒂ₘ(bₘ[.there .here] , vₘ[.here])) <|
+    .conj (applyTemplate (graph .range) 𝒂ₘ(bₘ[.here] , vₘ[.here])) <|
+    .conj (PureRelationDefinitions.isFunction vₘ[.here]) <|
+    .conj (.equal vₘ[.there .here] bₘ[.there .here]) <|
       applyTemplate PureRelationDefinitions.subsetGraph
-        (.cons (.bvar .here) (.cons (.fvar (.there (.there .here))) .nil))
+        𝒂ₘ(bₘ[.here] , vₘ[.there (.there .here)])
 
 /-- 实际坐标图填满原映射定义；此等价仅假定裸 ZFC 模型，不再外加坐标规格。 -/
 theoremₛ mapping_definition (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :

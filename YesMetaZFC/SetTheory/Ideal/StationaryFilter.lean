@@ -43,7 +43,7 @@ theoremₛ meet_l {δ f} (dk : M.mem δ κ) (fn : Fn0_d δ U f) :
     · intro _ b
       exact Z.1.eq_of_same_members _ _ (fun x => (eq x).trans (b x).symm)
   obtainₛ h, fh, comp := ⟪g ∘ f⟫ via (fn0_function_l k fn),fg
-  obtain_dep ⟨D,cd,sub⟩ := oc_filter_small_inter_l C hw wk reg dk club (fn0_of_function_l k fh)
+  obtain_dep ⟨D,cd,sub⟩ := fillₛ oc_filter_small_inter_l via [fn0_of_function_l k fh]
   obtain_dep ⟨x,xs,xd⟩ := stat.2 D cd
   refine ⟨x,xs,fun i A ia => ?_⟩
   chaseₛ
@@ -119,7 +119,7 @@ theoremₛ source_l {B} (no : ∀ A, M.mem A B → ¬ Oc_splits_d κ S A) :
   · intro A au
     obtain_dep ⟨_,D,cd,da⟩ := (u A).mp au
     obtain_dep ⟨i,hi,id⟩ := stat.2 D cd
-    exact ⟨i,da i hi id⟩
+    balance via []
   · intro A B au _ bk ab
     obtain_dep ⟨_,D,cd,da⟩ := (u A).mp au
     exact (u B).mpr ⟨bk,D,cd,fun i hi id => ab i (da i hi id)⟩

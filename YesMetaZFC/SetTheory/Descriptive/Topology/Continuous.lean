@@ -21,13 +21,13 @@ set_predicate Ip_d / ip_m (B f K L) in M using I :=
   ⟪∀ x, x ∈ L ↔ x ∈ B ∧ (∃ y, Formula.satisfies_orderedPairMem_iff(x, y, f) ∧ y ∈ K)⟫
 
 theoremₛ ip_exists_l (hZF : M.Models ZF) (B f K : M.Domain) : ∃ L, Ip_d I B f K L := by
-  obtainₛ L, hL := ⟪x ∈ B | ∃ y, ⟨x, y⟩[_] ∈ f ∧ y ∈ K⟫ using I
+  letₛ L := ⟪x ∈ B | ∃ y, ⟨x, y⟩[_] ∈ f ∧ y ∈ K⟫ using I
   exact ⟨L, hL⟩
 
 theoremₛ ip_mem_l {B f K L x y} (hf : M.IsSetFunctionFromTo I f B B) (h : Ip_d I B f K L)
     (hxy : M.PairMember I x y f) : M.mem x L ↔ M.mem y K :=
   (h x).trans ⟨fun ⟨_, z, hz, hk⟩ => hf.1.2 x z y hz hxy ▸ hk,
-    fun hk => ⟨hf.input_mem_of_pairMember hxy, y, hxy, hk⟩⟩
+    fun hk => ⟨by chaseₛ, y, hxy, hk⟩⟩
 
 theoremₛ ip_unique_l (hE : Extensional M) {B f K L V} (h) (k : Ip_d I B f K V) : L = V :=
   hE.eq_of_same_members L V (fun x => (h x).trans (k x).symm)
@@ -40,7 +40,7 @@ theoremₛ ip_compl_l {B f K L U V} (hf)
     obtain_dep ⟨hxB, y, hxy, hy⟩ := (hL x).mp hx
     exact ⟨hxB, fun hxU => ((h y).mp hy).2 ((ip_mem_l I hf hK hxy).mp hxU)⟩
   · rintro ⟨hx, hn⟩
-    obtain_dep ⟨y, hy, hxy⟩ := hf.2.2 x hx
+    chaseₛ [hf] at x as ⟨y, hy, hxy⟩
     exact (ip_mem_l I hf hL hxy).mpr ((h y).mpr ⟨hy, fun h => hn ((ip_mem_l I hf hK hxy).mpr h)⟩)
 
 end YesMetaZFC.SetTheory.Descriptive

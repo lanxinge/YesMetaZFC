@@ -55,7 +55,7 @@ theoremₛ Ew_raw_d.section_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     (hull : Eg_hull_d ω X j d ζ Y) (trace : Eg_trace_d ω d ζ X j F) :
     Ew_section_d k ω D d b V β X σ ζ F ρ T B G R Y J j := by
   obtain_dep ⟨move,agree,ρ',T',_,sup',_,_,_,un',_,_,_,_,ends⟩ :=
-    hull.derived_section_l Z hw ld lb lv ht db num cut map pass high seq fam col.transitive im trace
+    (fillₛ hull.derived_section_l via [col.transitive])
   obtain rfl := Z.1.eq_of_same_members ρ ρ' fun x => (sup x).trans (sup' x).symm
   obtain rfl := Z.1.eq_of_same_members T T' fun x => (union x).trans (un' x).symm
   have dx := im.inject.1.input_mem_of_pairMember move
@@ -66,13 +66,11 @@ theoremₛ Ew_raw_d.section_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     fun x xv y => (agree x xv y).trans ((res.2 _ _).trans (and_iff_right xv)),
     ⟨A,E,ax,lev,el,part,common⟩,ends⟩
 
-theoremₛ eg_closed_section_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ eg_closed_section_l (hw) (dc : Dc_d I ω)
     (tn : M.TransitiveSet N) (tw : M.TransitiveSet W) (cn : Rd_closed_d N) (wn : M.mem ω N)
     (emb : Spred_s1_emb_d I N D W B σ) (closed : ∀ f, Fn0_d ω N f → M.mem f N)
     (lines : ∀ f, Fn0_d ω ζ f → M.mem f W) (dz : Rd_entry_d d ζ σ)
-    (vu : Rd_entry_d V U σ) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
-    (lv : InnerModel.Ja_value_d D b V) (ht : Ra_height_d b V) (db : M.mem d b)
-    (num : Ra_local_size_d d b V) :
+    (vu : Rd_entry_d V U σ) (ld lb lv ht db num) :
     ∃ π S F ρ T, M.IsRestrictionOf I π σ V ∧ Fseq_space_d I ω ζ S ∧ Es_family_d I π d ζ S F ∧
       Ra_delta_map_d k V U π ∧ Ra_fin_map_d k V D U B π ∧ M.IsLimitOrdinal ρ ∧
       Ra_image_union_d π b ρ ∧ Ra_image_union_d π V T ∧ InnerModel.Ja_value_d B ρ T ∧
@@ -81,7 +79,7 @@ theoremₛ eg_closed_section_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
         ∃ G R Y J j, Ew_section_d k ω D d b V β X σ ζ F ρ T B G R Y J j := by
   have dv := ((ht d).mp db).1
   have vn := tn _ ((emb.bounded_l k tn tw).inject.1.input_mem_of_pairMember vu)
-  have small := ja_enumerable_l Z hw lb lv ht db num
+  haveₛ small := ja_enumerable_l via []
   obtain_dep ⟨π,S,F,res,_,seq,fam,act⟩ := eg_closed_quotient_l Z hw tn tw cn wn emb dz closed
     lines ld.2.1 dc lb.1 lv vn dv small
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vu res

@@ -31,13 +31,13 @@ theoremₛ Sp_inter_d.comp_l {X Y z s t} (sub : M.MemberSubset X Y)
     (h : Sp_inter_d Y z s) (g : Sp_inter_d X s t) : Sp_inter_d X z t := by
   intro x
   rw [g x, h x]
-  exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, sub x h.2⟩, h.2⟩⟩
+  balance via []
 
 theoremₛ Sp_inter_d.restrict_l {X Y z s t} (sub)
     (h : Sp_inter_d Y z s) (g : Sp_inter_d X z t) : Sp_inter_d X s t := by
   intro x
   rw [g x, h x]
-  exact ⟨fun h => ⟨⟨h.1, sub x h.2⟩, h.2⟩, fun h => ⟨h.1.1, h.2⟩⟩
+  balance via []
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
@@ -51,15 +51,15 @@ theoremₛ sp_projection_exists_l (hZF : M.Models ZF) {X P}
   obtainₛ (via [sp_inter_exists_l (ZF.modelsKP hZF) X]) f, hf, graph := ⟪z ∈ Q ↦ t ∈ P | Sp_inter_d(X, z, t)⟫
   case unique => exact fun _ _ _ _ h k => h.unique_l hZF.1 k
   case bound => exact fun _ t _ h => (hP t).mpr fun x hx => ((h x).mp hx).2
-  exact ⟨f, hf, graph⟩
+  balance via []
 
 /-- 任意两个地面支撑都有实际幂集及投影，不给调用者留下存在性参数。 -/
 theoremₛ sp_projection_space_l (hZF) (X Y : M.Domain) :
     ∃ P Q f, M.IsPowerSetOf P X ∧ M.IsPowerSetOf Q Y ∧ Sp_projection_d I X P Q f := by
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ Q, hQ := ⟪𝒫(Y)⟫
-  obtain_dep ⟨f, hf⟩ := sp_projection_exists_l I hZF hP Q
-  exact_pack ⟨P, Q, f, hP, hQ, hf⟩
+  letₛ P := ⟪𝒫(X)⟫
+  letₛ Q := ⟪𝒫(Y)⟫
+  obtainₛ f from sp_projection_exists_l I hZF hP Q
+  balance via []
 
 theoremₛ Sp_projection_d.unique_l (hE) {X P Q f g}
     (h : Sp_projection_d I X P Q f) (k : Sp_projection_d I X P Q g) : f = g :=
@@ -73,7 +73,7 @@ theoremₛ Sp_projection_d.identity_l (hE) {X P f}
   apply and_congr_right
   intro hz
   have cap : Sp_inter_d X z z := fun x => ⟨fun hx => ⟨hx, (hP z).mp hz x hx⟩, And.left⟩
-  exact ⟨fun ht => cap.unique_l hE ht, fun he => he ▸ cap⟩
+  balance [cap.unique_l]
 
 /-- 向包含较小支撑的较大支撑投影时，每个小支撑子集都由自身取到。 -/
 theoremₛ Sp_projection_d.onto_l {X Y P Q f} (hP) (hQ : M.IsPowerSetOf Q Y)
@@ -92,11 +92,11 @@ theoremₛ Sp_projection_d.comp_l (hE) {X Y P Q V f g h}
   intro z t
   constructor
   · intro hzt
-    obtain_dep ⟨s, hs, hzs⟩ := hg.function.2.2 z (hh.function.input_mem_of_pairMember hzt)
-    obtain_dep ⟨v, _, hsv⟩ := hf.function.2.2 s hs
+    chaseₛ [hg.function, (hh.function.input_mem_of_pairMember hzt)] at z as ⟨s, hs, hzs⟩
+    chaseₛ [hf.function] at s as ⟨v, _, hsv⟩
     have cap := Sp_inter_d.comp_l sub ((hg.graph z s).mp hzs).2 ((hf.graph s v).mp hsv).2
     have eq := cap.unique_l hE ((hh.graph z t).mp hzt).2
-    exact ⟨s, hzs, eq ▸ hsv⟩
+    balance via []
   · rintro ⟨s, hzs, hst⟩
     obtain_dep ⟨hz, hs⟩ := (hg.graph z s).mp hzs
     exact (hh.graph z t).mpr ⟨hz, hs.comp_l sub ((hf.graph s t).mp hst).2⟩
@@ -106,7 +106,7 @@ set_predicate Sp_lift_d / sp_lift_m (X Q A B) in M :=
   ⟪∀ z, z ∈ B ↔ z ∈ Q ∧ ∃ t, t ∈ A ∧ Sp_inter_d(X, z, t)⟫
 
 theoremₛ sp_lift_exists_l (hZF) (X Q A : M.Domain) : ∃ B, Sp_lift_d X Q A B := by
-  obtainₛ B, hB := ⟪z ∈ Q | ∃ y ∈ A, Sp_inter_d(X, z, y)⟫
+  letₛ B := ⟪z ∈ Q | ∃ y ∈ A, Sp_inter_d(X, z, y)⟫
   exact ⟨B, hB⟩
 
 theoremₛ Sp_lift_d.unique_l (hE) {X Q A B C}
@@ -119,7 +119,7 @@ theoremₛ Sp_lift_d.value_l (hE) {X Q A B z t}
   refine ⟨?_, fun ha => (h z).mpr ⟨hz, t, ha, ht⟩⟩
   intro hzB
   obtain_dep ⟨_, s, hs, cap⟩ := (h z).mp hzB
-  exact cap.unique_l hE ht ▸ hs
+  balance [cap.unique_l]
 
 /-- 拉回一次或沿中间支撑分两次拉回给出同一个集合。 -/
 theoremₛ Sp_lift_d.comp_l (hKP) {X Y Q V A B C}
@@ -133,7 +133,7 @@ theoremₛ Sp_lift_d.comp_l (hKP) {X Y Q V A B C}
     obtain_dep ⟨_, t, ht, cut⟩ := (h s).mp hs
     exact ⟨t, ht, cap.comp_l sub cut⟩
   · rintro ⟨t, ht, cap⟩
-    obtain_dep ⟨s, hs⟩ := sp_inter_exists_l hKP Y z
+    obtainₛ s from sp_inter_exists_l hKP Y z
     have hsQ := (hQ s).mpr (fun x hx => ((hs x).mp hx).2)
     exact ⟨s, (h s).mpr ⟨hsQ, t, ht, hs.restrict_l sub cap⟩, hs⟩
 
@@ -142,7 +142,7 @@ theoremₛ Sp_projection_d.restrict_l (hZF) {X P Q f A B}
     (h : Sp_projection_d I X P Q f) (lift : Sp_lift_d X Q A B) :
     ∃ g, M.IsSetFunctionFromTo I g B A ∧
       ∀ z t, M.PairMember I z t g ↔ M.mem z B ∧ Sp_inter_d X z t := by
-  obtainₛ g, hg := ⟪f ↾ B⟫ using I
+  letₛ g := ⟪f ↾ B⟫ using I
   have sub : M.MemberSubset B Q := fun z hz => ((lift z).mp hz).1
   have fn := hg.isSetFunctionFromTo h.function sub
   have spec z t : M.PairMember I z t g ↔ M.mem z B ∧ Sp_inter_d X z t :=
@@ -150,8 +150,8 @@ theoremₛ Sp_projection_d.restrict_l (hZF) {X P Q f A B}
       fun hzt => ⟨hzt.1, (h.graph z t).mpr ⟨sub z hzt.1, hzt.2⟩⟩⟩
   refine ⟨g, ⟨fn.1, fn.2.1, ?_⟩, spec⟩
   intro z hz
-  obtain_dep ⟨t, _, hzt⟩ := fn.2.2 z hz
-  exact ⟨t, (lift.value_l hZF.1 (sub z hz) ((spec z t).mp hzt).2).mp hz, hzt⟩
+  chaseₛ [fn] at z as ⟨t, _, hzt⟩
+  balance [lift.value_l, hZF.1]
 
 /-- 任意加强条件上的交迹已有取值时，唯一交集直接收集成实际函数图。 -/
 theoremₛ sp_condition_projection_l (hZF) (X A B : M.Domain)
@@ -164,6 +164,6 @@ theoremₛ sp_condition_projection_l (hZF) (X A B : M.Domain)
     intro z t hz ht
     obtain_dep ⟨s, hs, cap⟩ := total z hz
     exact cap.unique_l hZF.1 ht ▸ hs
-  exact ⟨g, hg, graph⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

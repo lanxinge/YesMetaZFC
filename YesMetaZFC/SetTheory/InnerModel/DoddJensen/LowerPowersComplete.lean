@@ -42,7 +42,7 @@ theoremₛ Dj_high_level_d.hereditary_l (inf : M.IsInfiniteCardinal I ω κ) (ne
     (zt : M.MemberSubset ζ θ) (regular : M.IsRegularCardinal I θ)
     (level : Dj_high_level_d k κ θ F b B U) (strict : Dj_strict_d k ω θ F b)
     (club : Oc_club_filter_d θ F) (mem : Hmem_d I ζ x) (cx : Dj_core_d k ω x) : M.mem x B := by
-  obtain_dep ⟨r, A, T, a, X, rt, _, _, front, tc, at', layer, xx, ⟨_, inj⟩, _⟩ := cx.condense_l C hw inf next mem
+  obtain_dep ⟨r, A, T, a, X, rt, _, _, front, tc, at', layer, xx, ⟨_, inj⟩, _⟩ := fillₛ cx.condense_l via []
   have ax : M.MemberSubset A X := fun s sa =>
     Relative.ja_seed_l T K layer s (tc.1 A tc.2.1 s sa)
   obtainₛ _, i := ⟪A ↪ X⟫ using I via ax
@@ -56,17 +56,17 @@ theoremₛ Dj_high_level_d.hereditary_l (inf : M.IsInfiniteCardinal I ω κ) (ne
   have high := level.toRa_high_d
   have tr := part.trans_l C (ja_value_trans_l K level.level)
   have model := part.model_l C high next tb hw inf ne
-  have xh := rt_relative_layer_l K tr ne model ah (part.ordinal_l C high next tb a at') tc layer
+  haveₛ xh := rt_relative_layer_l via [K, model, part.ordinal_l C high next tb a at']
   exact ((part x).mp (tr X xh x xx)).1
 
 theoremₛ Dj_low_level_d.core_l (inf) (next : M.IsHartogsNumber I θ κ)
     (level : Dj_low_level_d k κ θ F P b B U) (big : ¬ M.CardinalLessOrEqual I P κ)
     (club) (sub : M.MemberSubset x κ) (cx) : M.mem x P := by
   have self : M.CardinalLessOrEqual I κ κ := ZF.exists_inclusionInjection Z I (fun _ h => h)
-  have mem := ZF.hmem_of_subset_l I Z (ZFC.hartogs_regular_l I C hw inf next).isLimitOrdinal
-    inf.1.1.transitive sub ((next.2 κ inf.1.1).mpr self) self
+  haveₛ mem := ZF.hmem_of_subset_l via
+    [Z, (ZFC.hartogs_regular_l I C hw inf next).isLimitOrdinal, inf.1.1.transitive, (next.2 κ inf.1.1).mpr self]
   exact (level.subsets x).mpr ⟨sub, (level.high_l C).hereditary_l C hw inf next
-    (fun _ h => h) (ZFC.hartogs_regular_l I C hw inf next) (level.bound_l C hw inf next big) club mem cx⟩
+    (fun _ h => h) (fillₛ ZFC.hartogs_regular_l via []) (fillₛ level.bound_l via []) club mem cx⟩
 
 local_alias "W" => dj_core_zf_l Z hw
 local_alias "l" => ZF.modelsKP W
@@ -76,10 +76,10 @@ theoremₛ Dj_cutoff_d.power_l {d} (wk : M.mem ω d.val) (card : D.IsCardinal J 
     (cut : Dj_cutoff_d k ω d.val U V b Y) (sub : M.MemberSubset x d.val) :
     M.mem x Y ↔ Dj_core_d k ω x := by
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
-  obtain_dep ⟨P, F, a, B, A, club, level, big, read⟩ := cut.club_l C hw wk card next
+  obtain_dep ⟨P, F, a, B, A, club, level, big, read⟩ := fillₛ cut.club_l via []
   have im := dj_core_inner_l Z ω
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq : w.val = ω := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun z => M.mem z d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   constructor

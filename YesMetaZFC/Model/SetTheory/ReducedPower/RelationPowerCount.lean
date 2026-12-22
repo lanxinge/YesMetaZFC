@@ -42,13 +42,12 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
     obtain_dep ⟨g,hg,graph,gE⟩ := h
     obtain_dep ⟨k,hk,constant,kA⟩ := value
     have fg := model.map.functions g hg
-    have read := (rc_graph_native_l I source.2.1 hN.1 ft fg
-      (⟨f,((inputs f).mp hf).1⟩ : N.Domain)).mp graph
-    refine (members E).mpr ⟨model.map.projection.output_mem_of_pairMember gE,
+    have read := (fillₛ rc_graph_native_l .. hN.1 ft fg (⟨f,((inputs f).mp hf).1⟩ : N.Domain)).mp graph
+    refine (members E).mpr ⟨by chaseₛ [model.map.projection] ,
       (model.relation g k E A gE kA).mpr ⟨D,base.top,?_⟩⟩
     intro s hs
-    obtain_dep ⟨x,hx,sx⟩ := ft.2.1 s hs
-    obtain_dep ⟨y,hy,sy⟩ := fg.2.1 s hs
+    chaseₛ [ft] at s as ⟨x,hx,sx⟩
+    chaseₛ [fg] at s as ⟨y,hy,sy⟩
     exact_pack ⟨y,hy,P.val,P.property,sy,constant s hs,
       ((function f hf).bound_l ((read s ⟨x,hx⟩ ⟨y,hy⟩ sx).mp sy)).2⟩
   let I₀ := I
@@ -57,7 +56,7 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
     intro f hf
     let f' : N.Domain := ⟨f,((inputs f).mp hf).1⟩
     obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
-    have graph := (rc_graph_native_l I source.2.1 hN.1 ft fg f').mpr read
+    have graph := (fillₛ rc_graph_native_l .. hN.1 ft fg f').mpr read
     have hg := (codes g).mpr ⟨fg,P,f',function f hf,read⟩
     balance via [model.map.projection.2.2 g hg]
   case unique =>
@@ -65,7 +64,7 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
     obtain_dep ⟨g,hg,graph,gE⟩ := h
     obtain_dep ⟨g',hg',graph',gE'⟩ := h'
     have eq := graph.unique_l I hZF.1 ft (model.map.functions g hg) (model.map.functions g' hg') graph'
-    exact model.map.projection.1.2 g E E' gE (eq.symm ▸ gE')
+    balance [model.map.projection.1.2, eq.symm]
   have onto E (hE : M.mem E H) : ∃ f, M.mem f K ∧ Rd_entry_d f E q := by
     obtain_dep ⟨g,hg,gE,_,f,ff,graph⟩ := rc_bounded_representative_l hZF hΩ source ext theory
       d ft domain base proper codes model ⟨P.property,value⟩ ((members E).mp hE).2

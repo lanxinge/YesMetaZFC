@@ -31,7 +31,7 @@ include Z tr
 
 theoremₛ la_tc_l {x T} (hx : La_d S x) (hT : Tc_d x T) : La_d S T := by
   have Zn := la_model_zf_l S Z tr
-  obtain_dep ⟨U, hU⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP Zn)) Zn (⟨x, hx⟩ : Nₛ.Domain)
+  obtainₛ U from ZF.tc_exists_l (kp_pair_l (ZF.modelsKP Zn)) Zn (⟨x, hx⟩ : Nₛ.Domain)
   have out := hU.image_l (ZF.models_kpi_l Zn) K₀ Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
   exact tc_unique_l Z.1 out hT ▸ U.property
 
@@ -39,7 +39,7 @@ theoremₛ la_tc_l {x T} (hx : La_d S x) (hT : Tc_d x T) : La_d S T := by
 theoremₛ la_seed_mono_l {T x} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
   obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
-  obtain_dep ⟨Y₀, hY₀⟩ := ja_value_exists_l (⟨T, hT⟩ : Nₛ.Domain) (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
+  obtainₛ Y₀ from ja_value_exists_l (⟨T, hT⟩ : Nₛ.Domain) (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
   have out := ja_value_image_l Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr) hY₀
   have he := ja_value_unique_l T K₀ out hy
   exact la_transitive_l S K₀ tr (he ▸ Y₀.property) xy
@@ -47,7 +47,7 @@ theoremₛ la_seed_mono_l {T x} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
 theoremₛ la_of_l_l {x} (hx : L_d x) : La_d S x := by
   obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
-  obtain_dep ⟨Y₀, hY₀⟩ := jh_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
+  obtainₛ Y₀ from jh_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
   have out := hY₀.image_l (N := M) Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
   have eq : Y₀.val = Y := jh_value_unique_l K₀ out hy
   have member : La_d S Y₀.val := Y₀.property
@@ -56,7 +56,7 @@ theoremₛ la_of_l_l {x} (hx : L_d x) : La_d S x := by
 
 theoremₛ la_predicate_value_l {A a Y} (hA : La_d S A) (ha : La_d S a)
     (hy : InnerModel.Ja_value_d A a Y) : La_d S Y := by
-  obtain_dep ⟨Y₀, hY₀⟩ := InnerModel.ja_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr))
+  obtainₛ Y₀ from InnerModel.ja_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr))
     (⟨A, hA⟩ : Nₛ.Domain) ⟨a, ha⟩
   have out := hY₀.image_l Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
   exact InnerModel.ja_value_unique_l K₀ out hy ▸ Y₀.property
@@ -75,7 +75,7 @@ theoremₛ la_predicate_order_l {A a C R} (hA ha)
 theoremₛ la_cut_l {A C T} (hA) (hC : La_d S C) (cut : Ra_cut_d A C T) : La_d S T := by
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .mem .newest (.bound 1)
+    code := closedₛ set! (x y) ⟪x ∈ y⟫
     delta0 := deltaₛ .mem _ _ }
   have sat x : φ.toUnarySchema.denote ρ x ↔ M.mem x A := readₛ Formula.satisfies_mem_iff ..
   obtain_dep ⟨B, hB, hb⟩ := la_separation_l S K₀ tr φ ρ (fun _ => hA) hC
@@ -87,10 +87,10 @@ omit tr in
 theoremₛ la_insert_l {a b T} (ha) (hb : La_d S b)
     (hT : ∀ x, M.mem x T ↔ M.mem x a ∨ x = b) : La_d S T := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨B, hB⟩ := rd_fun_exists_l k .pair b b b
-  obtain_dep ⟨C, hC⟩ := rd_fun_exists_l k .pair a B a
-  have hb₀ := la_closed_l S K₀ .pair hb hb hb hB
-  have hc₀ := la_closed_l S K₀ .pair ha hb₀ ha hC
+  obtainₛ B from rd_fun_exists_l k .pair b b b
+  obtainₛ C from rd_fun_exists_l k .pair a B a
+  haveₛ hb₀ := la_closed_l via [K₀]
+  haveₛ hc₀ := la_closed_l via [K₀, ha]
   have hu : Rd_fun_d .union C C C T := fun x => (hT x).trans ⟨fun h => h.elim
     (fun xa => ⟨a, (hC a).mpr (.inl rfl), xa⟩) (fun eq => ⟨B, (hC B).mpr (.inr rfl), (hB x).mpr (.inl eq)⟩),
     fun ⟨y, hy, xy⟩ => ((hC y).mp hy).elim (fun eq => .inl (eq ▸ xy))

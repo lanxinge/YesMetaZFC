@@ -67,7 +67,7 @@ theoremₛ minimum_m (hPA)
   intro h₀ h₁
   let χ := φ.renameFree (VariableRenaming.lift (VariableRenaming.weaken sort_m.num))
   let ψ : Formula signature_m [] (.num :: Δ) :=
-    (Formula.imp (le_m (.fvar .here) (.fvar (.there .here))) (.neg χ)).forallFreeTop sort_m.num
+    (Formula.imp (le_m vₘ[.here] vₘ[.there .here]) (.neg χ)).forallFreeTop sort_m.num
   have hχ (n m : num_l ℳ) : χ.satisfies ((η.pushFree n).pushFree m) ↔
       φ.satisfies (η.pushFree m) := by
     unfold χ Formula.renameFree

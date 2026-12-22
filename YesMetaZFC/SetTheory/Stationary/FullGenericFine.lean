@@ -20,7 +20,7 @@ theoremₛ ft_fine_refine_l (hZF : M.Models ZF) {ω δ V A X x q}
       ∀ z, M.mem z T → M.mem x z := by
   obtain_dep ⟨hqV, Y, S, hY, stationary⟩ := hq
   obtain ⟨sub, _⟩ := ft_le_read_l hZF.1 hY hX below
-  obtain_dep ⟨T, hT, fine⟩ := fs_fine_l I hZF hω stationary (sub x hx)
+  obtain_dep ⟨T, hT, fine⟩ := fillₛ fs_fine_l via [sub x hx]
   have subT : M.MemberSubset T q := fun z hz => ((fine z).mp hz).1
   obtain ⟨condition, belowT⟩ := ft_stationary_refine_l I hZF hω hV
     ⟨hqV, Y, S, hY, stationary⟩ hY subT hT
@@ -48,7 +48,7 @@ theoremₛ ft_generic_fine_l (hZF) {ω δ V P R A X x}
     intro q hq
     have qA := ((order q A).mp hq.2.2).2.2
     obtain_dep ⟨T, hT, sub, below, fine⟩ := ft_fine_refine_l I hZF hω hV hX hx (carrier.valid q hq.1) qA
-    have hTP := carrier.subset q T hq.1 sub hT
+    haveₛ hTP := carrier.subset via [hq.1]
     exact ⟨T, ⟨hTP, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hTP),
       (order T q).mpr ⟨hTP, hq.1, below⟩⟩,
       (read T).mpr ⟨hTP, ft_le_trans_l hZF.1 below qA, fine⟩⟩

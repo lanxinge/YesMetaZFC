@@ -27,8 +27,8 @@ theoremₛ Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z}
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hZ := ultra.transitive_l hZF hn.1
   have htX := v_subset_mem_l I hX hDX (fun p hp => ((type.truth p).mp hp).1)
-  obtain_dep ⟨t', _, htt⟩ := hj.1.1.2.2 t htX
-  obtain_dep ⟨D', _, hDD⟩ := hj.1.1.2.2 D hDX
+  chaseₛ [hj.1] at t as ⟨t', _, htt⟩
+  chaseₛ [hj.1] at D as ⟨D', _, hDD⟩
   obtain_dep ⟨hτ, nm, q, code, hq⟩ := subtype
   have omega : ∃ C H, KPair_d M q z C ∧ Fn0_d b H C ∧ ∃ e, KPair_d M e ω ω ∧ Rd_entry_d (σ 6) e C := by
     obtain_dep ⟨_, N, C, v, _, column, _, params, vals, pair⟩ := code

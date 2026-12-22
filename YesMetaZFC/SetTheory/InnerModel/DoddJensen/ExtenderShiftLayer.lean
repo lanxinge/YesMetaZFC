@@ -45,7 +45,7 @@ theoremₛ support_action_l (code : ∀ x p, Rd_entry_d x p R ↔ Dj_shift_param
     obtain_dep ⟨η,_,e⟩ := act.map.2.1 ξ (sys.finite xp).1
     obtain_dep ⟨v,yq,q⟩ := act.push xp e
     exact ⟨v,(code y v).mpr ⟨η,(m.mem_iff_l Z e m.move).mp xd,a,ag,yq,
-      s.coordinate_l Z m lift xd e ag ax xy⟩,q⟩
+      (fillₛ s.coordinate_l via [])⟩,q⟩
   · intro y v yv avoid
     obtain_dep ⟨η,yd,a,ag,yq,ay⟩ := (code y v).mp yv
     obtain_dep ⟨ξ,u,xp,e,q⟩ := act.pull yq avoid
@@ -84,13 +84,13 @@ theoremₛ shift_layer_l (choice : Dj_choice_d κ X G) (cl : Rd_closed_d T) (dt 
         (join p).mpr (.inr ((tc p).mpr (fn0_function_l k lift.1))),g,fg,lift⟩⟩
     · intro _ _ _ _ sh fp
       obtain_dep ⟨_,fg,lift⟩ := pull fp
-      exact s.support_action_l Z sys code sh fg (root sh fg).1 lift
+      exact fillₛ s.support_action_l via [(root sh fg).1]
   refine ⟨P,R,system,s.trans_l Z,?_,dt,?_,?_⟩
   · exact fun x y z xt yt pair => cl .opair x y x xt yt xt z (rd_opair_value_l Z.1 pair)
   · intro _ _ _ _ sh fp φ dp cp
     obtain_dep ⟨_,fg,lift⟩ := pull fp
     obtain ⟨m,fix⟩ := root sh fg
-    exact s.lift_delta_l Z m fix choice lift dp cp
+    balance [s.lift_delta_l]
   · obtain_dep ⟨E,c,seed⟩ := sys.seeds
     obtain_dep ⟨a,ag,id⟩ := coords
     refine ⟨E, c, ?_⟩

@@ -32,15 +32,15 @@ private theoremₛ countable_closed_l (e : Nat → M.Domain) (he : Function.Surj
   have hwN := check_name_l M (check_range_l M hZF) hb hw
   have hvN := check_name_l M (check_range_l M hZF) hb hv
   let ρ := hsub_env_l w v ν μ
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hμ.1 (Fin.cases hν.1 (Fin.cases hvN (fun _ => hwN)))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1, hν.1]
   apply forces_countable_l O hZF e he hsub_body_m hsub_body_closed_l ρ hρ hm.1 hm.2.1
   intro U hU hq η hη
-  have hbU := hU.upward q b hq hb hqb
+  haveₛ hbU := hU.upward via []
   let E := extension_l M hZF B R B U
   let J := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
-    ng_closed_lift_l O hZFC hU hbU hω hχ hωχ hH (hB i B hi hiB) hNH hn hw hF hG hc hi hiN hiB hiR hm hq
+    (fillₛ ng_closed_lift_l via [hB i B hi hiB])
   have hYeq : Y = η.bound 1 := hE.1.eq_of_same_members _ _
     (fun x => (hY x).trans (ng_value_l O hZF hU hν (hη 1) x).symm)
   have hZeq : Z = η.bound 0 := hE.1.eq_of_same_members _ _
@@ -71,10 +71,9 @@ theoremₛ ng_closed_forcing_l .. (hω hχ hωχ hH hNH hn hF hG hB hw hv hc) :
       (.imp (entry_m (.bound 1) .newest (.bound 7)) (.mem .newest (.bound 9))))))
     (.conj (check_m (.bound 3) (.bound 9) (.bound 1)) (.conj (check_m (.bound 3) (.bound 8) .newest)
       (ng_closed_m (.bound 9) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 7) (.bound 2) (.bound 1))))))))))))
-  let ψ : Formula 1 10 := hlift_m (.bound 9) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-    (.bound 8) (.bound 7) (.bound 2) (.bound 1) .newest
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  let ψ := set! (v w N b G F δ X χ ω) ⟪⌜hlift_m⌝ₚ(ω, δ, F, G, b, χ, X, N, w, v)⟫
+  have hφ : φ.FreeClosed := by closedₛ
+  have hψ : ψ.FreeClosed := by closedₛ
   have raw (K : SetTheory.Structure.{u}) (hK : K.Models ZFC) (η : Env K 10) : Formula.satisfies η φ ↔
       let J := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
       K.IsOmega (η.bound 9) ∧ K.IsRegularCardinal J (η.bound 8) ∧ K.mem (η.bound 9) (η.bound 8) ∧
@@ -124,16 +123,16 @@ theoremₛ ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   obtain_dep ⟨u, hu, huω⟩ := hω.1.1
   have htr := ZF.h_transitive_l I hZF hH
   have huH := htr ω (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hωχ) u huω
-  obtainₛ A', hA' := ⟪A ∪ {u}⟫
+  letₛ A' := ⟪A ∪ {u}⟫
   have hA'H : M.MemberSubset A' H := fun x hx => ((hA' x).mp hx).elim (hA x) (fun he => he.symm ▸ huH)
-  have ha' := ZF.countable_insert_l I hZF hω ha hA'
+  haveₛ ha' := ZF.countable_insert_l via [hZF]
   obtain_dep ⟨c, J, hModel, hMem⟩ := smdl_membership_l I hZF ⟨u, huH⟩
   obtain_dep ⟨a, V, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hModel.2.1
-  obtain_dep ⟨w, hw⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
+  obtainₛ w from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
   have bounds i B hi hiB := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (hB i B hi hiB)
   obtain_dep ⟨P, hP, hp⟩ := ng_joint_exists_l hZFC false ω δ F G b w D huH bounds
   obtain_dep ⟨Q, hQ, hq⟩ := ng_joint_exists_l hZFC true ω δ F G b w D huH bounds
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
+  letₛ id := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨id, hid.1⟩ hK.labels
   -- 运算族本身是实际三元集合；标签使用 (运算图,原规则)，无需宿主选择函数。
   letₛ O₂ := ⟪((u ∪ {K} as O₀) ∪ {P} as O₁) ∪ {Q}⟫ with h₂
@@ -154,7 +153,7 @@ theoremₛ ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   have hclosed := (hc N).mp hn.2.2.2.1
   have hkN := hclosed K ((hO K).mpr (Or.inl rfl))
   obtain_dep ⟨d, S', hSub, hElem⟩ := selem_of_skolem_l I hZF hω hModel hK.codes hn.2.2.1
-    (hK.point_mem_l I hZF hω hModel hkN) (hK.closed_l I hn.2.2.1 hkN)
+    (fillₛ hK.point_mem_l via [hZF]) (hK.closed_l I hn.2.2.1 hkN)
   exact_pack ⟨N, ⟨hω, hχ, hωχ, hH, hCount, c, J, d, S', ⟨hModel, hMem⟩, hSub, hElem⟩,
     (fun x hx => hn.1 x ((hA' x).mpr (Or.inl hx))), he,
     u, V, S, T, D, P, Q, ⟨hu, hK.codes, hK.params, hK.labels, hK.domain, hP, hQ, hp, hq⟩,
@@ -169,7 +168,7 @@ theoremₛ ng_trace_forcing_l {ω χ H δ F G b A X} (hω hχ hωχ hH)
       Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ (∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X) ∧
       Hlift_d M ω δ F G b χ H N w v := by
   obtain_dep ⟨C, w, hC, hw, h⟩ := ng_trace_club_l (b := b) hZFC hω hχ hωχ hH hB hA ha hX
-  obtain_dep ⟨v, hv⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
+  obtainₛ v from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
   refine ⟨C, w, v, hC, fun Y hY => ?_⟩
   obtain_dep ⟨N, hN, hAN, he, hc⟩ := h Y hY
   have hN' := hN

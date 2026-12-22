@@ -22,8 +22,7 @@ theoremₛ il_identity_trace_l {c X R κ D u B A}
   intro i
   constructor
   · intro iA
-    obtain_dep ⟨_,j,ij,jb⟩ := (trace i).mp iA
-    chaseₛ
+    balance via [(trace i).mp iA]
   · intro ib
     have iX := tr B bX i ib
     have iD := (cut i).mpr ((src.2 i κ).mpr ⟨iX,κX,sub i ib⟩)
@@ -51,8 +50,8 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
     (kp.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun s => e s.val s.property))
   let d : (smdl_structure_l I (R := R) src.1.2.1).Domain := ⟨κ,κX⟩
   have uF := rc_coordinate_l Z hw src.1 ext th d f domain family
-  obtain_dep ⟨v,vC,uv⟩ := model.map.projection.2.2 u uF
-  obtain_dep ⟨a,aY,va⟩ := bij.1.1.2.2 v vC
+  chaseₛ [model.map.projection] at u as ⟨v,vC,uv⟩
+  chaseₛ [bij] at v as ⟨a,aY,va⟩
   have subH {h} (hH : M.mem h H) : M.MemberSubset h κ := by
     have hX := gen.2.1 h hH
     have hQ := (gen.2.2.2.1 h hH).1
@@ -72,7 +71,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
     constructor
     · intro bU
       obtain_dep ⟨A,aH,hit⟩ := (trace B).mp bU
-      have e := il_identity_trace_l Z src trX cut coord (gen.2.1 A aH) κX (subH aH) hit
+      haveₛ e := il_identity_trace_l via [gen.2.1 A aH, subH aH]
       exact e.symm ▸ aH
     · intro bH
       exact (trace B).mpr ⟨B,bH,read_trace (gen.2.1 B bH) (subH bH)⟩
@@ -98,7 +97,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       ((model.relation u g v w uv gw).symm.trans
         ((rename.relation_l I Z hw model.code dst.1 va wB').trans
           ((dst.2 a B').trans ⟨fun h => h.2.2,fun h =>
-            ⟨aY,rename.1.1.output_mem_of_pairMember wB',h⟩⟩))))
+            ⟨aY,by chaseₛ,h⟩⟩))))
   let L := smdl_structure_l I (R := R) src.1.2.1
   have mem (r s : L.Domain) := smem_member_l I src.1 src.2 r s
   have cutκ i : M.mem i D ↔ M.mem i κ := (cut i).trans
@@ -138,7 +137,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       have hh := (gen.2.2.2.1 h.val hH).1
       exact ((gen.2.2.1 h.val h.property).mp hh).2
         ((src.2 h.val J).mpr ⟨h.property,jX,bounded h.val lh⟩)
-    have aU := (ultra.decides h.val A.val hQ aQ aSpec).resolve_left hU
+    have aU := (fillₛ ultra.decides via []).resolve_left hU
     obtain_dep ⟨r,ir,ri'⟩ := (comp.2 i i').mp ii'
     obtain_dep ⟨_,g,gF,const,gr⟩ := (rows i r).mp ir
     have vlt : Rp_rel_d I X U R g u := by
@@ -155,7 +154,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
     exact ((dst.2 i' a).mp ((rename.relation_l I Z hw model.code dst.1 ri' va).mp
       ((model.relation g u r v gr uv).mpr vlt))).2.2
   suffices upper : ∀ a', M.mem a' a → ∃ i, M.mem i κ ∧ Rd_entry_d i a' j₀ by
-    obtain_dep ⟨ζ,_,kζ⟩ := map.1.1.2.2 κ κX
+    chaseₛ [map.1] at κ as ⟨ζ,_,kζ⟩
     have av := (member κ ζ κX (fun _ h => h) kζ).mp ((filter κ).mp κU)
     have ordζ := Smap_d.ordinal_l Z hw trX trY src dst map kζ lim.1
     have oa := ordζ.mem av
@@ -163,13 +162,13 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       induction i using wf.induction with
       | h i ih =>
         intro iκ i' ii'
-        have ia := lower i i' iκ ii'
+        haveₛ ia := lower via []
         apply Z.1.eq_of_same_members
         intro t
         constructor
         · intro ti
           have tκ := lim.1.transitive i iκ t ti
-          obtain_dep ⟨t',_,tt'⟩ := map.1.1.2.2 t (trX κ κX t tκ)
+          chaseₛ [map.1] at t as ⟨t',_,tt'⟩
           exact (ih t ti tκ t' tt').symm ▸ (Smap_d.member_l I Z hw src dst map tt' ii').mp ti
         · intro ti'
           obtain_dep ⟨t₀,tκ,tt⟩ := upper t (oa.transitive i' ia t ti')
@@ -178,7 +177,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
     have eq := Z.1.eq_of_same_members κ a fun t => by
       constructor
       · intro tκ
-        obtain_dep ⟨t',_,tt'⟩ := map.1.1.2.2 t (trX κ κX t tκ)
+        chaseₛ [map.1] at t as ⟨t',_,tt'⟩
         exact (fix t tκ t' tt').symm ▸ lower t t' tκ tt'
       · intro ta
         obtain_dep ⟨t₀,tκ,tt⟩ := upper t ta
@@ -188,14 +187,14 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
   have a'Y : M.mem a' Y := trY a aY a' a'a
   obtain_dep ⟨r,rC,ra'⟩ := bij.2 a' a'Y
   obtain_dep ⟨g,gr⟩ := (model.map.range r).mp rC
-  have gF := model.map.projection.input_mem_of_pairMember gr
+  chaseₛ [model.map.projection] as gF : M.mem g F
   have rv : Rd_entry_d r v T := (rename.relation_l I Z hw model.code dst.1 ra' va).mpr
     ((dst.2 a' a).mpr ⟨a'Y,aY,a'a⟩)
   obtain_dep ⟨A,aU,reg⟩ := (model.relation g u r v gr uv).mp rv
   have aH := (filter A).mp aU
   let A₀ : L.Domain := ⟨A,gen.2.1 A aH⟩
   obtain_dep ⟨_,W,g₀,gf,chart⟩ := ((rc_family_native_l I src.1.2.1 kp.1 d f).mp family g).mp gF
-  let φ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env L 1 := ⟨fun _ => g₀,fun _ => A₀⟩
   have sat i x : (S1_binary.of_delta0 φ).schema.denote ρ i x ↔ Rd_entry_d i x g₀ :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)

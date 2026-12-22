@@ -15,7 +15,7 @@ theoremₛ rd_nat_bound_l (K : M.Models KP) {ω a b}
     ∃ m, M.mem m ω ∧ ∀ n, M.mem n ω → M.mem m n → M.mem a n ∧ M.mem b n := by
   let o := hω.isOrdinal K
   rcases o.compare_eq_l K.1 aw bw with rfl | lt | gt
-  · exact ⟨a,aw,fun _ _ h => ⟨h,h⟩⟩
+  · balance via []
   · exact ⟨b,bw,fun n nw bn => ⟨(o.mem nw).transitive b bn a lt,bn⟩⟩
   · exact ⟨a,aw,fun n nw an => ⟨an,(o.mem nw).transitive a an b gt⟩⟩
 

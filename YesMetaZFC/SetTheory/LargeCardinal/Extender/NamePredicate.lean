@@ -48,7 +48,7 @@ theoremₛ Eg_power_d.space_l (nw : M.mem n ω) (Dv : M.mem D V) (loc : Eg_power
 theoremₛ eg_code_iff_l : Eg_code_d ω V d χ C n q f ↔ Eg_name_d ω V d χ C n q f := by
   constructor
   · rintro ⟨nw,inj,fv,D,Dv,loc,fn⟩
-    exact ⟨nw,inj,fv,D,loc.space_l Z hw ob lv dv nw Dv,fn⟩
+    exact ⟨nw,inj,fv,D,(fillₛ loc.space_l via []),fn⟩
   · rintro ⟨nw,inj,fv,fn⟩
     obtain_dep ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nw
     have sp : Ep_space_d d n D := fun s => (space s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
@@ -69,11 +69,11 @@ theoremₛ Eg_name_d.belongs_l (vx : M.MemberSubset V X) (cv : M.mem C V)
     (name : Eg_name_d ω V d χ C n q f) (val : Ee_value_d j q f a)
     (xv : M.mem x V) (xz : Rd_entry_d x z j) :
     M.mem a z ↔ Eg_ask_d V d C R n q f x := by
-  obtain_dep ⟨D,P,Dv,sp,pv,inv,query⟩ := name.inverse_l Z emb trace cl piece hw ob lv dv vx cv val xv xz
+  obtain_dep ⟨D,P,Dv,sp,pv,inv,query⟩ := fillₛ name.inverse_l via []
   apply query.trans
   refine ⟨fun h => ⟨D,Dv,fun s _ => sp s,P,pv,inv,h⟩,?_⟩
   rintro ⟨E,ev,loc,Q,_,test,qr⟩
-  have sp' := loc.space_l Z hw ob lv dv name.1 ev
+  haveₛ sp' := loc.space_l via [name.1]
   obtain rfl := Z.1.eq_of_same_members D E (fun s => (sp s).trans (sp' s).symm)
   have eq : Q = P := Z.1.eq_of_same_members Q P fun s =>
     ⟨fun h => (inv.2 s (test.1 s h)).mpr ((test.2 s (test.1 s h)).mp h),
@@ -81,16 +81,12 @@ theoremₛ Eg_name_d.belongs_l (vx : M.MemberSubset V X) (cv : M.mem C V)
   exact eq ▸ qr
 
 /-- 原支撑 a 可以越过 χ。等价式右边只查代表 a 的低名字 (q,f)。 -/
-theoremₛ Eg_name_d.ask_iff_l (vx : M.MemberSubset V X) (cv : M.mem C V)
-    (emb : Ra_delta_map_d k X Y j) (trace : Eg_trace_d ω d L X j F)
-    (cl : M.MemberSubset χ L) (piece : Eg_piece_d ω χ F V R)
-    (name : Eg_name_d ω V d χ C n q f) (val : Ee_value_d j q f a)
-    (mw : M.mem m ω) (inj : Co_inj0_d m L a) (xv : M.mem x V) (ar : Eg_arity_d d m x) :
+theoremₛ Eg_name_d.ask_iff_l (vx cv emb trace cl piece name val mw) (inj : Co_inj0_d m L a) (xv ar) :
     Eg_hit_d F a x ↔ Eg_ask_d V d C R n q f x := by
   have xx := vx _ xv
   obtain_dep ⟨z,_,xz⟩ := emb.inject.1.2.2 x xx
   have hit : Eg_hit_d F a x ↔ M.mem a z := (trace m mw a inj x xx).trans
     ⟨fun ⟨_,y,xy,ay⟩ => emb.inject.1.1.2 x y z xy xz ▸ ay,fun h => ⟨ar,z,xz,h⟩⟩
-  exact hit.trans (name.belongs_l Z hw ob lv dv vx cv emb trace cl piece val xv xz)
+  balance [hit.trans, name.belongs_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

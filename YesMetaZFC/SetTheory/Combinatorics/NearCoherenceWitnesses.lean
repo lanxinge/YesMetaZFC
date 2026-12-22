@@ -14,8 +14,8 @@ private theoremₛ ev_push_image_mem_l (h : M.Models ZF) {ω f U V A T} (ff : M.
   have ab i (hi : M.mem i A) : M.mem i B := by
     obtain ⟨j, _, ij⟩ := ff.2.2 i (hu.1 A au i hi)
     exact (hb i).mpr ⟨j, (im j).mpr ⟨i, hi, ij⟩, ij⟩
-  exact (push T).mpr ⟨fun j hj => ((im j).mp hj).elim fun i ⟨_, ij⟩ => ff.output_mem_of_pairMember ij,
-    B, hu.2.2.1 A B au ab (fun i hi => ((hb i).mp hi).elim fun j ⟨_, ij⟩ => ff.input_mem_of_pairMember ij), hb⟩
+  exact (push T).mpr ⟨fun j hj => ((im j).mp hj).elim fun i ⟨_, ij⟩ => by chaseₛ,
+    B, hu.2.2.1 A B au ab (fun i hi => ((hb i).mp hi).elim fun j ⟨_, ij⟩ => by chaseₛ), hb⟩
 
 private theoremₛ ev_round_witness_l (h) {ω P U V f Q h₀ p q n} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hu : Maximal_d ω U) (hv : Maximal_d ω V)
@@ -39,7 +39,7 @@ private theoremₛ ev_round_witness_l (h) {ω P U V f Q h₀ p q n} (hw : M.IsOm
   · exact Or.inr ⟨qf, fq, Q₁, qq₁, eq.symm ▸ qq₂⟩
   obtain ⟨A, B, au, bv, psep⟩ := ev_push_separate_l I h hP pp₁ pp₂ pu pv ep pf pf
   obtain ⟨A', B', au', bv', qsep⟩ := ev_push_separate_l I h hP qq₁ qq₂ qu qv eq qf qf
-  obtainₛ Tail, hTail := ⟪z ∈ ω | z ∉ n⟫
+  letₛ Tail := ⟪z ∈ ω | z ∉ n⟫
   have nf : Finite_d I ω n := ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩
   have twU := (maximal_decides_d K hP hu (hw.transitive K n nw) hTail).resolve_left (uf n nf)
   have twV := (maximal_decides_d K hP hv (hw.transitive K n nw) hTail).resolve_left (vf n nf)
@@ -56,12 +56,12 @@ private theoremₛ ev_round_witness_l (h) {ω P U V f Q h₀ p q n} (hw : M.IsOm
   have proper : Proper_d Q := by
     intro T ht
     obtain ⟨_, B, bu, pre⟩ := (fu T).mp ht
-    obtain ⟨x, hx⟩ := hu.2.1 B bu
+    obtainₛ x from hu.2.1 B bu
     exact ((pre x).mp hx).imp fun y hy => hy.1
-  have wq := ev_push_image_mem_l I h ff hu.1 fu xu wX
-  have wq' := ev_push_image_mem_l I h ff hv.1 fv yv wY
+  haveₛ wq := ev_push_image_mem_l via [hu.1]
+  haveₛ wq' := ev_push_image_mem_l via [hv.1]
   obtain ⟨T, tq, tw, tw'⟩ := filt.2.2.2 W W' wq wq'
-  obtain ⟨j, hj⟩ := proper T tq
+  obtainₛ j from proper T tq
   obtain ⟨x, hx, xj⟩ := (wX j).mp (tw j hj)
   obtain ⟨y, hy, yj⟩ := (wY j).mp (tw' j hj)
   have xw := hu.1.1 X xu x hx
@@ -70,14 +70,14 @@ private theoremₛ ev_round_witness_l (h) {ω P U V f Q h₀ p q n} (hw : M.IsOm
   have impossibleQ k (xq : M.PairMember I x k q) (yq : M.PairMember I y k q) : False := qsep x y k (ca' x (xc x hx)) (db' y (yd y hy)) xq yq
   exfalso
   rcases o.compare_eq_l h.1 xw yw with e | xy | yx
-  · obtain ⟨k, _, xk⟩ := pf.2.2 x xw
+  · chaseₛ [pf] at x as ⟨k, _, xk⟩
     exact impossibleP k xk (e ▸ xk)
-  · obtain ⟨b, _, xb⟩ := hfn.2.2 x xw
+  · chaseₛ [hfn] at x as ⟨b, _, xb⟩
     rcases near x y b yw (Or.inl xy) xb (fiber x y j b xw ((hTail x).mp (xt x hx)).2 xj yj xb) with
       ⟨k, xk, yk⟩ | ⟨k, xk, yk⟩
     · balance [impossibleP]
     · balance [impossibleQ]
-  · obtain ⟨b, _, yb⟩ := hfn.2.2 y yw
+  · chaseₛ [hfn] at y as ⟨b, _, yb⟩
     rcases near y x b xw (Or.inl yx) yb (fiber y x j b yw ((hTail y).mp (yt y hy)).2 yj xj yb) with
       ⟨k, yk, xk⟩ | ⟨k, yk, xk⟩
     · balance [impossibleP]
@@ -110,10 +110,10 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
   have sat f r : φ.denote ρ f r ↔ Ev_round_code_d I ω f r := readₛ ev_round_code_sat_l I h.1 ..
   obtain ⟨_, R, rf, read⟩ := ZFC.collect_choice_l I Z φ ρ D (fun f hf => by
     obtain ⟨p, q, rounds⟩ := ev_adjacent_rounds_l I Z hw ((hN f).mp (dom.1 f hf))
-    obtain ⟨r, hr⟩ := I.total p q
+    obtainₛ r from I.total p q
     exact ⟨r, (sat f r).mpr ⟨p, q, hr, rounds⟩⟩)
   let η : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  obtainₛ L, hL := ⟪t ∈ N | Ev_round_map_d(R, t)⟫ using I
+  letₛ L := ⟪t ∈ N | Ev_round_map_d(R, t)⟫ using I
   have maps t : M.mem t L ↔ Ev_round_map_d I R t := by
     refine (hL t).trans ⟨And.right, fun data => ⟨?_, data⟩⟩
     obtain ⟨f, r, p, q, fr, code, eq⟩ := data
@@ -125,8 +125,8 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
   have zo' : z ≠ o := fun e => hz z (e.symm ▸ zo.predecessor_mem)
   letₛ E := ⟪D × ({z, o} as B)⟫ using I
   have eSize := ZF.infinite_product_l I h hw di ds (by
-    obtain ⟨g, hg⟩ := di.2
-    obtainₛ u, hu := ⟪B ↪ ω⟫ using I via
+    obtainₛ g from di.2
+    letₛ u := ⟪B ↪ ω⟫ using I via
       (fun x hx => ((hB x).mp hx).elim (fun e => e.symm ▸ zw) (fun e => e.symm ▸ ow))
     balance [ZF.exists_compositionInjection]) hE
   let θ : BinarySchema 2 := {code := closedₛ (ev_round_pick_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -134,7 +134,7 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
   have select i t : θ.denote σ i t ↔ Ev_round_pick_d I R z i t := readₛ ev_round_pick_sat_l I h.1 ..
   obtain ⟨_, v, vf, pick⟩ := ZFC.collect_choice_l I Z θ σ E (fun i ie => by
     obtain ⟨f, fd, b, bb, ib⟩ := (hE i).mp ie
-    obtain ⟨r, _, fr⟩ := rf.2.2 f fd
+    chaseₛ [rf] at f as ⟨r, _, fr⟩
     obtain ⟨p, q, code, _⟩ := (sat f r).mp (read f r fr)
     rcases (hB b).mp bb with eq | eq
     · exact ⟨p, (select i p).mpr ⟨f, b, r, p, q, ib, fr, code, Or.inl ⟨eq, rfl⟩⟩⟩
@@ -145,12 +145,12 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
   have onto : M.IsSetSurjectiveOnto I v E L := by
     intro t tl
     obtain ⟨f, r, p, q, fr, code, eq⟩ := (maps t).mp tl
-    have fd := rf.input_mem_of_pairMember fr
+    chaseₛ as fd : M.mem f D
     have choose b (bb : M.mem b B) : ∃ i u, M.mem i E ∧ M.PairMember I i u v ∧
         ((b = z ∧ u = p) ∨ (b ≠ z ∧ u = q)) := by
       obtain ⟨i, ib⟩ := I.total f b
       have ie := (hE i).mpr ⟨f, fd, b, bb, ib⟩
-      obtain ⟨u, _, iu⟩ := vc.2.2 i ie
+      chaseₛ [vc] at i as ⟨u, _, iu⟩
       obtain ⟨f', b', r', p', q', ib', fr', code', spec⟩ := (select i u).mp (pick i u iu)
       obtain ⟨rfl, rfl⟩ := I.injective ib ib'
       have er := rf.1.2 f r r' fr fr'
@@ -174,17 +174,17 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
     obtainₛ g, gf, comp := ⟪m ∘ f⟫ via ff, mf
     obtain ⟨h₀, hd, n, nw, eventually⟩ := dom.2 g ((hN g).mpr gf)
     have hfn := (hN h₀).mp (dom.1 h₀ hd)
-    obtain ⟨r, _, fr⟩ := rf.2.2 h₀ hd
+    chaseₛ [rf] at h₀ as ⟨r, _, fr⟩
     obtain ⟨p, q, code, props⟩ := (sat h₀ r).mp (read h₀ r fr)
     have cap x y j b (xw : M.mem x ω) (xn : ¬ M.mem x n) (xj : M.PairMember I x j f) (yj : M.PairMember I y j f)
         (xb : M.PairMember I x b h₀) : Ev_ord_le_d y b := by
-      obtain ⟨a, _, ja⟩ := mf.2.2 j (ff.output_mem_of_pairMember xj)
-      have yy := (idread y y).mpr ⟨ff.input_mem_of_pairMember yj, rfl⟩
-      have ya := bounds y j y a yj yy ja
+      obtain ⟨a, _, ja⟩ := mf.2.2 j (by chaseₛ)
+      have yy := (idread y y).mpr ⟨by chaseₛ, rfl⟩
+      haveₛ ya := bounds via []
       have xa := (comp x a).mpr ⟨xw, j, xj, ja⟩
-      have ab := eventually x xw xn a b xa xb
+      haveₛ ab := eventually via []
       rcases ya with ya | rfl <;> rcases ab with ab | rfl
-      · exact Or.inl (((hw.isOrdinal K).mem (hfn.output_mem_of_pairMember xb)).transitive a ab y ya)
+      · exact Or.inl (((hw.isOrdinal K).mem (by chaseₛ)).transitive a ab y ya)
       · exact Or.inl ya
       · exact Or.inl ab
       · exact Or.inr rfl

@@ -64,7 +64,7 @@ theoremₛ Dj_reduced_m.catalog_l {h : Dj_marked_m k ω η B d X U θ T V W Y P 
     obtain_dep ⟨z,za,xz⟩ := (m.arrow_function_l ov u.root here).2.2 x
       ((m.arrow_function_l u.leg u.root u.tip).input_mem_of_pairMember xy)
     obtain_dep ⟨w,_,zw⟩ := g.inject.1.2.2 z za
-    have xw := m.diagram.comp _ _ _ _ _ _ ov wf u.leg x z w xz zw
+    haveₛ xw := m.diagram.comp .. ov wf u.leg x z w xz zw
     exact ⟨z,za,(m.arrow_function_l u.leg u.root u.tip).1.2 _ _ _ xw xy ▸ zw⟩
   obtain_dep ⟨W₀,wa',ww⟩ := lift ((u.leg_l Z).gap_l Z h.sub h.above gap h.gap).2
   obtain_dep ⟨_,pq⟩ := h.root
@@ -77,9 +77,8 @@ theoremₛ Dj_reduced_m.catalog_l {h : Dj_marked_m k ω η B d X U θ T V W Y P 
   have na := sb n (h.naturals_l Z _ h.degree)
   obtain_dep ⟨C,hc,same⟩ := p.span_l Z (r.span.restrict_l Z cut)
     (fun x xa => m.fixed_l Z wf here.1 xa) sb qq low
-  obtain_dep ⟨t,ha,pack⟩ := dj_catalog_pack_l Z (ja_value_closed_l K oa lev).1 wa'
-    (g.inject.1.input_mem_of_pairMember p.order) (g.inject.1.input_mem_of_pairMember p.eval)
-    (inA _ na) (inA _ sa) qa p.ops hc
+  obtain_dep ⟨t,ha,pack⟩ := fillₛ dj_catalog_pack_l via [(ja_value_closed_l K oa lev).1,
+    g.inject.1.input_mem_of_pairMember p.order, g.inject.1.input_mem_of_pairMember p.eval, inA _ na, inA _ sa, p.ops]
   refine ⟨a,A,J,N,t,C,col,ha,pack,?_⟩
   intro i iw
   obtain_dep ⟨z,za,iz⟩ := col.2.1.2.1 i iw

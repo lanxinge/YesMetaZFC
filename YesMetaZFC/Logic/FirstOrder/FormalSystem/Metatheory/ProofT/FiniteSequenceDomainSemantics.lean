@@ -177,10 +177,7 @@ theoremₛ standard_sequence_from_domain_mem_implies_numeral_mem
   have hBound := FirstOrder.Derives.imp_elim
     hProjectionBound hPairCondition
   have hResult := FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      (index.weakenFree SetSort.set) (pair)₀ₘ
-        ((numₘ(start + elements.length)).weakenFree SetSort.set)
-        hIndexProjection)
+    (fillₛ membership_left_iff_of_equality .. ((numₘ(start + elements.length)).weakenFree SetSort.set) hIndexProjection)
     (by simpa [liftedElements] using hBound)
   change Ξ ⊢ₘ[T]
     (index ∈ₘ numₘ(start + elements.length)).weakenFree SetSort.set

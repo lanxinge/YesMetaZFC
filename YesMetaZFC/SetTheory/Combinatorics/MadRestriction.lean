@@ -25,8 +25,8 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
     (ww : M.MemberSubset W ω) (wi : ¬ Finite_d I ω W) (hit : Fe_mad_hits_d I ω A W H)
     (inf : ¬ Finite_d I ω H) : ∃ T, Fe_mad_d I ω T ∧ M.Equinumerous I H T := by
   let K := ZF.modelsKP h
-  obtain ⟨f, hf⟩ := sp_infinite_omega_l I h hw ww wi
-  obtainₛ g, hg, swap := ⟪invₛ(f)⟫ via hf
+  obtainₛ f from sp_infinite_omega_l I h hw ww wi
+  obtainₛ g, hg, swap := ⟪invₛ(f)⟫
   have inv i x : M.PairMember I x i g ↔ M.PairMember I i x f := swap x i
   have forward {a U} (row : Fe_pull_d I f a U) : M.MemberSubset U ω := fun i hi =>
     ((row i).mp hi).elim fun x ⟨_, ix⟩ => hf.1.1.input_mem_of_pairMember ix
@@ -35,7 +35,7 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
     obtainₛ B, hb := ⟪z ∈ a | z ∈ W⟫
     have sub : M.MemberSubset B W := fun x hx => ((hb x).mp hx).2
     have bu : Fe_pull_d I f B U := fun i => (row i).trans ⟨fun ⟨x, hx, ix⟩ =>
-      ⟨x, (hb x).mpr ⟨hx, hf.1.1.output_mem_of_pairMember ix⟩, ix⟩,
+      ⟨x, (hb x).mpr ⟨hx, by chaseₛ⟩, ix⟩,
       fun ⟨x, hx, ix⟩ => ⟨x, ((hb x).mp hx).1, ix⟩⟩
     exact ⟨B, sub, by balance [fe_pull_inverse_l] , hb⟩
   have nonfin {a U} (ha : M.mem a H) (row : Fe_pull_d I f a U) : ¬ Finite_d I ω U := by
@@ -44,7 +44,7 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
     obtain ⟨F, ff, cover⟩ := fe_pull_orth_l I h hg.1 gb gb ⟨U, uf, fun _ hx _ => hx⟩
     exact ((hit a).mp ha).2 ⟨F, ff, fun x xw xa => by
       have xb := (hb x).mpr ⟨xa, xw⟩
-      exact cover x xb xb⟩
+      balance [cover]⟩
   letₛ T := ⟪U ∈ (𝒫(ω) as P) | Fe_pre_family_d(f, H, U)⟫ using I with family
   obtainₛ (point) v, hv, read := ⟪a ∈ H ↦ U ∈ T | Fe_pull_d(f, a, U)⟫ using I
   case value =>
@@ -65,13 +65,13 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
       exact nonfin ha ar (ZF.finite_subset_l I h vf (fun x hx => hh x hx hx))
     · intro U hu
       obtain ⟨_, a, ha, hr⟩ := (family U).mp hu
-      exact ⟨a, ha, (read a U).mpr ⟨ha, hr⟩⟩
+      balance via []
   refine ⟨T, ⟨?_, ⟨?_, ?_⟩, ?_⟩, v, bv⟩
   · rintro ⟨n, hn, g, hg⟩
     exact inf ⟨n, hn, ZF.exists_compositionInjection h I bv.1 hg⟩
   · intro U hu
     obtain ⟨_, a, ha, hr⟩ := (family U).mp hu
-    exact ⟨forward hr, nonfin ha hr⟩
+    balance via []
   · intro U hu V hv ne
     obtain ⟨_, a, ha, ar⟩ := (family U).mp hu
     obtain ⟨_, b, hb, br⟩ := (family V).mp hv
@@ -110,11 +110,11 @@ theoremₛ fe_mad_hits_l (h) {ω c A W} (hw mad)
     intro hn
     obtain ⟨a, ha, no⟩ := mad.2.2 D (fun x hx => ww x ((hd x).mp hx).1) hn
     have ah := (read a).mpr ⟨ha, fun ⟨F, hf, orth⟩ => no ⟨F, hf, fun x hx => orth x ((hd x).mp hx).1⟩⟩
-    obtainₛ O, hO := ⟪∅[M]⟫
+    letₛ O := ⟪∅[M]⟫
     exact no ⟨O, ZF.finite_empty_l I h hw hO, fun x hx xa => (((hd x).mp hx).2 ((hu x).mpr ⟨a, ah, xa⟩)).elim⟩
   · obtain ⟨T, mt, eq⟩ := fe_mad_restrict_l I h hw mad ww wi read fin
-    obtain ⟨f, hf⟩ := lower T mt
-    obtain ⟨g, hg⟩ := eq.symm h I
+    obtainₛ f from lower T mt
+    obtainₛ g from eq.symm h I
     exact Or.inl (ZF.exists_compositionInjection h I hf hg.1)
 
 end YesMetaZFC.SetTheory.Combinatorics

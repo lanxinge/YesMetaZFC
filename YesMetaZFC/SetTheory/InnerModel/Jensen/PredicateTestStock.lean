@@ -29,7 +29,7 @@ theoremₛ ra_stock_exists_l (X Y G : M.Domain) : ∃ Ξ, Ra_stock_d k X Y G Ξ 
   obtainₛ Ξ,read := ⟪f ∈ Y | ∃ p ∈ X, ∀ i y, rd_entry0_sat_l(i,y,f) → Ra_tm_d(X,G,p,i,y)⟫
   exact ⟨Ξ,read⟩
 
-theoremₛ Ra_stock_d.sub_l {l : M.Models KP} (h : Ra_stock_d l X Y G Ξ) : M.MemberSubset Ξ Y :=
+theoremₛ Ra_stock_d.sub_l {l} (h : Ra_stock_d l X Y G Ξ) : M.MemberSubset Ξ Y :=
   fun _ e => ((h _).mp e).1
 
 theoremₛ Ra_stock_d.extend_l (oa : M.IsOrdinal α) (lev : Ja_value_d A α X) (step : Ja_step_d A X Y)
@@ -45,8 +45,7 @@ theoremₛ Ra_stock_d.extend_l (oa : M.IsOrdinal α) (lev : Ja_value_d A α X) (
     delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
   let σ : Env M 3 := ⟨Fin.cases p (Fin.cases X (fun _ => H)),fun _ => X⟩
   have read y i : φ.denote σ y i ↔ Ra_eval_row_d i y p X H := readₛ ra_eval_row_sat_l Z.1 _
-  obtain_dep ⟨f,fy,ff,rows⟩ := ja_uniform_l Z ob lw (sub _ vx) xy φ σ
-    (Fin.cases (sub p px) (Fin.cases xy (fun _ => hy))) (by
+  obtain_dep ⟨f,fy,ff,rows⟩ := ja_uniform_l Z ob lw (sub _ vx) xy φ σ (by rowₛ) (by
       intro i iv
       have ix := t.trans v vx i iv
       obtain_dep ⟨q,qx,pair⟩ := t.closed.pair_l k px ix
@@ -71,7 +70,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
 include hw oa lev og ord hs g
 
 /-- 读一张层内函数图的取值。应用于重标所用的低层投影。 -/
-theoremₛ Ra_grade_d.apply_l (vx : M.mem v X) (fx : M.mem f X) (fn : Fn0_d v X f) :
+theoremₛ Ra_grade_d.apply_l (vx) (fx : M.mem f X) (fn : Fn0_d v X f) :
     ∃ p, M.mem p X ∧ ∀ i y, Rd_entry_d i y f → Ra_tm_d k X G p i y := by
   have t := ja_base_l K oa lev hs.1.2.1
   let φ := ra_apply_wit_m (.newest : Term 3) (.bound 2) (.bound 1)
@@ -90,7 +89,7 @@ theoremₛ Ra_grade_d.apply_l (vx : M.mem v X) (fx : M.mem f X) (fn : Fn0_d v X 
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (by
       rintro _ y z _ _ _ ⟨_,_,_,_,_,_,_,_,s,sn,iy⟩ ⟨_,_,_,_,_,_,_,_,r,_,iz⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M s r
-      exact (fn0_function_l k sn).1.2 _ y z iy iz)
+      chaseₛ)
   obtain_dep ⟨b,bx,var⟩ := t.var_l k
   obtain_dep ⟨r,rx,pair⟩ := t.prefix_l k fx bx
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k rx ax

@@ -125,18 +125,18 @@ theoremₛ Td_game_d.raw_start_l
     exact (game.setup.empty j (zero ▸ succ.predecessor_mem)).elim)
   have rank : V_d K (ι.bound 24) B₁ := eqκ ▸ rank
   have limit : N.IsLimitOrdinal (ι.bound 24) := eqκ ▸ request.1
-  have omegaLow := ZF.v_ordinal_mem_l K native rank above
+  haveₛ omegaLow := ZF.v_ordinal_mem_l via [rank]
   have emptyBelow := limit.1.transitive p.ω above p.e heω
-  have rawRank := (rr_rank_native_l I certificate.model.2.1 (ZF.modelsKP native) (ι.bound 24) B₁).mpr rank
+  have rawRank := (fillₛ rr_rank_native_l .. (ZF.modelsKP native) (ι.bound 24) B₁).mpr rank
   have rawLimit := (rr_truth_native_l I certificate.model.2.1 (Formula.isLimitOrdinal .newest)
-    (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ι.bound 24)).mpr
+    (by closedₛ) (fun _ : Fin 1 => ι.bound 24)).mpr
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limit)
   obtain ⟨K₀,source⟩ := certificate.source_l hZF hΩ numbers
   obtain_dep ⟨o,m,T,Q,G₀,empty,succ,tree⟩ :=
     it_root_l hZF ⟨hΩ,X,R,p.ω.val,K₀,z,certificate.model,source,numbers⟩
   have node := tree.root o empty
   obtain_dep ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
-  have map := tree.diagram.elementary o o q c X R c X R edge node node certificate.model certificate.model
+  haveₛ map := tree.diagram.elementary via [certificate.model, certificate.model]
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
     chaseₛ [tree.diagram]
   obtainₛ A₀, carrier := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
@@ -144,7 +144,7 @@ theoremₛ Td_game_d.raw_start_l
     letters carrier
   obtain_dep ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
   have ho := num_mem_l hZF.1 hΩ (show Num_d 0 o from empty)
-  obtain_dep ⟨e,he,point⟩ := numbers.injection.1.2.2 o ho
+  chaseₛ [numbers.injection] at o as ⟨e,he,point⟩
   have ee : e = p.e.val := congrArg Subtype.val (native.1.eq_of_same_members (⟨e,he⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
       obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
@@ -255,7 +255,7 @@ structure Td_state_d (g : Fin 10 → M.Domain) (v : Fin 19 → M.Domain)
   owned : It_owned_d I (g 0) (v 8) (v 10)
 
 /-- 同一内部响应只读当前状态和原根字母，不依赖未来输入。 -/
-noncomputable def Td_parent_d (J : kpair_convention_l.Interpretation M) (Ω : M.Domain)
+noncomputable defₛ Td_parent_d (J : kpair_convention_l.Interpretation M) (Ω : M.Domain)
     (v : Fin 19 → M.Domain) (k G : M.Domain) (row : Td_archive_row_d M.Domain) : Prop :=
   ∃ j, It_map_d G k (v 6) j ∧
     ((k = v 5 ∧ ∀ x, ¬ M.mem x row.depth) ∨
@@ -282,7 +282,7 @@ set_predicate Td_digit0_native_d / td_digit0_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a1
 end
 
 theoremₛ td_digit0_closed_l : td_digit0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_digit0_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_digit0_m]
 
 theoremₛ td_digit0_sat_l (hKP) (ρ : Env M 11) :
     Formula.satisfies ρ td_digit0_m ↔
@@ -297,17 +297,17 @@ theoremₛ td_digit0_sat_l (hKP) (ρ : Env M 11) :
   rfl
 
 /-- 两条实际原边、原策略的实数步、精确追加行及奇父深度一起保存。 -/
-noncomputable def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
+noncomputable defₛ td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
   Fin.cases (u 0) (Fin.cases (u 19) (Fin.cases (u 6) (Fin.cases (u 17) (Fin.cases (h) (Fin.cases (t) (Fin.cases (b 20) (Fin.cases (b 21) (Fin.cases (y) (Fin.cases (z) (Fin.cases (u 20) (Fin.elim0)))))))))))
 
-theoremₛ td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
+theoremₛ td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b h t y z) :
     (fun i => f (td_digit_values_d u b h t y z i)) =
       td_digit_values_d (fun i => f (u i)) (fun i => f (b i)) (f h) (f t) (f y) (f z) := by rowₛ
 
-noncomputable def td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
+noncomputable defₛ td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
   fun i => v ([5,6,7,8,9,10,0,1,13].get i)
 
-theoremₛ td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
+theoremₛ td_copy_frame_values_l {α} (v) :
     td_copy_frame_d v = fun i => [v 5,v 6,v 7,v 8,v 9,v 10,v 0,v 1,v 13].get i := by rowₛ
 
 noncomputable def Td_run_step_d (g : Fin 10 → M.Domain) (x : M.Domain) (v w : Fin 19 → M.Domain)

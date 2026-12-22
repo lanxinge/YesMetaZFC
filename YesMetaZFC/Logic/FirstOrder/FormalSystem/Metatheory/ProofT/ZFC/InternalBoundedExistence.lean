@@ -10,7 +10,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
 theoremₛ bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
-    Derives intrinsic_zfc_theory [] (.iff (.neg (ObjectBoundedReflection.allBody (.neg body)))
+    ⊢ₘ[intrinsic_zfc_theory] (.iff (.neg (ObjectBoundedReflection.allBody (.neg body)))
       (ObjectBoundedReflection.existsBody body)) := by
   classical
   apply source_complete
@@ -31,7 +31,7 @@ theoremₛ bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_t
     {limit named : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 limit named) :
     FormulaReflects (env.pushFree limit) (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.existsBody body) := by
-  have he := numeralValues_prepend hv hl hn hg
+  haveₛ he := numeralValues_prepend via []
   refine_balance [reflection_of_iff, bounded_exists_duality]
   apply negation_reflection h𝒩 _ _ he
   refine_balance [bounded_forall_reflection]

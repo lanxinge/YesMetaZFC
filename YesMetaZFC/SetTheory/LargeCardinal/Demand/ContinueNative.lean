@@ -202,7 +202,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
       Td_code_d I H RH (ψ.bound 7).val (ψ.bound 5).val ∧
       Rd_entry_d mA' (ψ.bound 19).val zh := by
   intro Pn target ground hP
-  have fromRoot := tree.diagram.elementary o n qN c₀ X₀ R₀ cN N R origin qr current root.model mn
+  haveₛ fromRoot := tree.diagram.elementary via [root.model]
   have native := ZFC.models_zf_l ((root.map_l hZF tree.omega mn fromRoot).native_l I hZF tree.omega)
   have nativeP := ZFC.models_zf_l ground
   -- 第一证书的共同层及数字解释确实来自该次施加。
@@ -237,7 +237,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have ew : ε.bound 19 = (⟨wp,numbers.member⟩ : Pn.Domain) :=
     omegaP.eq_l hP.1 omega'
   have nums : Rr_layer_d I Ω P S (ε.bound 19).val zp := (congrArg Subtype.val ew).symm ▸ numbers
-  obtain_dep ⟨high,regular,_⟩ := sc_v_inaccessible_up_l hN height rankX card
+  obtain_dep ⟨high,regular,_⟩ := fillₛ sc_v_inaccessible_up_l via [card]
   have cofinal : ∃ ν : (smdl_structure_l I (R := R) mn.2.1).Domain,
       (smdl_structure_l I (R := R) mn.2.1).IsCofinality (kp_pair_l (ZF.modelsKP native)) ν
         ⟨L.val,common.left_rank.1⟩ ∧ (smdl_structure_l I (R := R) mn.2.1).mem w ν :=
@@ -377,7 +377,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have fromP : Smap_d I Ω c₀ cP X₀ P q₁ := first.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have domain : M.MemberSubset D₀ X₀ := by
     intro x hx
-    obtain_dep ⟨y,_,xy⟩ := slice.injection.1.2.2 x hx
+    chaseₛ [slice.injection] at x as ⟨y,_,xy⟩
     exact fromP.1.1.input_mem_of_pairMember (slice.root x y xy)
   obtain_dep ⟨CH,_,contextH⟩ := rootH.1.1.2.2 C₀
     (fromP.1.1.input_mem_of_pairMember slice.context)
@@ -442,7 +442,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have realH : Rd_entry_d (ε.bound 44).val sH gH :=
     (lowSquare (ε.bound 44) s₀ sH realLow ((inverse _ _).mpr realPoint)).mpr realImage
   -- 档案轮号沿同一原偶数父边搬运；随后实际生成新奇行的枚举和行码。
-  obtain_dep ⟨a,ha,ia⟩ := numsIssued.injection.1.2.2 mA hmA
+  chaseₛ [numsIssued.injection] at mA as ⟨a,ha,ia⟩
   have naturalMap := (numbersN.omega_map_l I hZF tree.omega mn mh embed
     (root.map_l hZF tree.omega mn fromRoot).ext targetH.ext numsIssued).2
   have ea := embed.1.1.1.2 _ _ _ (naturalMap mA _ _ index ia) (iι 19).2
@@ -456,7 +456,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
       pair answer keys ⟨sH,realH,realPlay⟩
   -- 两次插入分别使用旧父节点 k 和当前偶节点 n。
   obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,tree₁,extension₁,node₁,edge₁,move₁,root₁,critical₁⟩ :=
-    extend₁ m n T Q G E k o tree hm current parent oldOrigin
+    (fillₛ extend₁ via [])
   have cert₂ := second
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     _,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := cert₂
@@ -467,8 +467,8 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have current₁ := extension₁.2.2.1 n cN current
   have origin₁ := (extension₁.2.2.2.1 o n qN hm.predecessor_mem).mpr origin
   obtain_dep ⟨θ₂,T₂,Q₂,G₂,Eout,tree₂,extension₂,node₂,edge₂,move₂,root₂,critical₂⟩ :=
-    extend₂ θ m T₁ Q₁ G₁ E₁ n o tree₁ extension₁.1 node₁ current₁ origin₁
-  have linksTree := ((treeLinks.extend_l hZF tree extension₁).extend_l hZF tree₁ extension₂).push_l
+    (fillₛ extend₂ via [extension₁.1])
+  have linksTree := ((fillₛ treeLinks.extend_l via [tree]).extend_l hZF tree₁ extension₂).push_l
     tuple (extension₂.2.2.1 m cP node₁)
       ((extension₂.2.2.2.1 o m q₁ extension₁.1.predecessor_mem).mpr root₁) move₂ payload append
   have firstData := first

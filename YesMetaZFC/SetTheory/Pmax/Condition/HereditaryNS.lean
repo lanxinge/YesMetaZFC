@@ -43,7 +43,7 @@ theoremₛ co_hchi_ns_l {χ K Ω NS P Y J} (lim : M.IsLimitOrdinal χ) (layer : 
       let N := rt_model_l K hn
       Ns_ideal_d (M := N) ⟨Ω,ΩK⟩ ⟨NS,nK⟩ ∧
       ∀ A : N.Domain, N.mem A ⟨J,jK⟩ ↔ N.mem A ⟨Y,yK⟩ ∧ N.mem A ⟨NS,nK⟩ := by
-  have ΩK := ZF.h_ordinal_l I Z lim layer Ωχ
+  haveₛ ΩK := ZF.h_ordinal_l via []
   have nK := ZF.h_subsets_l I Z lim layer pK NS (fun A AJ => (power A).mpr ((ns A).mp AJ).1)
   exact ⟨ΩK,nK,by balance [co_native_ns_l, ZF.h_transitive_l, ZF.h_subsets_l] ,fun A => trace A.val⟩
 

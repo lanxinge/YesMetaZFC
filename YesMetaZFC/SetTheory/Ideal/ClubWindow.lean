@@ -43,8 +43,8 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
   have window {x j k} (xo : M.IsOrdinal x) (jo : M.IsOrdinal j) (ko : M.IsOrdinal k)
       (hx : Oc_omega_window_d I ω j x) (hy : Oc_omega_window_d I ω k x) : j = k := by
     obtain ⟨_,_,_,un⟩ := ZF.ordinalDivision_existsUnique_pair h I xo wo ⟨z,zw⟩
-    obtain ⟨n,hn⟩ := div jo hx
-    obtain ⟨m,hm⟩ := div ko hy
+    obtainₛ n from div jo hx
+    obtainₛ m from div ko hy
     exact ((un j n hn).1).trans ((un k m hm).1).symm
   let φ : BinarySchema 2 := {code := closedₛ (oc_window_row_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push α
@@ -63,15 +63,15 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
       obtain ⟨S,sr,ys⟩ := (bu y).mp yb
       obtain ⟨x,xs⟩ := (hR S).mp sr
       obtain ⟨j,jo,xj,ss⟩ := row x S xs
-      exact ⟨((ss y).mp ys).1,x,ff.input_mem_of_pairMember xs,j,jo,xj,((ss y).mp ys).2⟩
+      chaseₛ
     · rintro ⟨yα,x,xa,j,jo,xj,yj⟩
-      obtain ⟨S,_,xs⟩ := ff.2.2 x xa
+      chaseₛ [ff] at x as ⟨S,_,xs⟩
       obtain ⟨k,ko,xk,ss⟩ := row x S xs
       have eq := window (ao.mem (sub x xa)) jo ko xj xk
       exact (bu y).mpr ⟨S,(hR S).mpr ⟨x,xs⟩,(ss y).mpr ⟨yα,eq ▸ yj⟩⟩
   refine ⟨B,view,?_,?_,?_⟩
   · intro x xa
-    obtain ⟨S,_,xs⟩ := ff.2.2 x xa
+    chaseₛ [ff] at x as ⟨S,_,xs⟩
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
     exact (bu x).mpr ⟨S,(hR S).mpr ⟨x,xs⟩,(ss x).mpr ⟨sub x xa,xj⟩⟩
   · intro y x yb yx
@@ -85,14 +85,14 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
   · have fR : M.IsSetFunctionFromTo I F A R := ⟨ff.1,ff.2.1,fun x xa => (ff.2.2 x xa).imp fun S h =>
       ⟨(hR S).mpr ⟨x,h.2⟩,h.2⟩⟩
     have rs := ZF.ordinal_image_bound_l I h (reg.isCardinal.1.mem mk) size fR
-      (fun S sr => ((hR S).mp sr).imp fun x xs => ⟨ff.input_mem_of_pairMember xs,xs⟩)
+      (fun S sr => ((hR S).mp sr).imp fun x xs => ⟨by chaseₛ,xs⟩)
     refine ZFC.regular_small_union_l I Z hw wk reg mk rs bu (fun S sr => ⟨ω,wk,?_⟩)
     obtain ⟨x,xs⟩ := (hR S).mp sr
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
     obtainₛ (point) g, gf, gr := ⟪y ∈ S ↦ n ∈ ω | Oc_window_index_d(ω, j, y, n)⟫ using I
     case value =>
       intro y ys
-      obtain_dep ⟨n, hn⟩ := ((ss y).mp ys).2
+      obtainₛ n from ((ss y).mp ys).2
       refine ⟨n, hn.1, hn, ?_⟩
       intro n' hn'
       obtain ⟨nw,p,pj,yp⟩ := hn
@@ -105,6 +105,6 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
     have eq := (un p pj).trans (un p' pj').symm
     subst p'
     obtain ⟨_,_,un⟩ := ZF.ordinalAddition_existsUnique h I p (wo.mem nw)
-    exact (un y yp).trans (un v vp).symm
+    balance [un]
 
 end YesMetaZFC.SetTheory.Ideal

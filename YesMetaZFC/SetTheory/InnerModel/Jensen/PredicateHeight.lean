@@ -32,7 +32,7 @@ private theoremₛ rd_oa_finite_mem_l (Z) {ω X δ n x}
   let I := kp_pair_l k
   let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3))) }
-  let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => X), fun _ => δ⟩
+  let ρ := envₛ[δ, X]
   have sat j : φ.denote ρ j ↔ ∀ y, M.IsOrdinalAddition I y δ j → M.mem y X := by
     simp only [φ, schema_read, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isOrdinalAddition_iff I Z.1, Formula.satisfies_mem_iff]
@@ -46,7 +46,7 @@ private theoremₛ rd_oa_finite_mem_l (Z) {ω X δ n x}
       intro y hy
       obtain_dep ⟨v, hv, succ⟩ := (ZF.ordinalAddition_successor_iff Z I (hw.members_areOrdinals k j hj) hs).mp hy
       balance [rd_succ_closed_l, ((sat j).mp ih v hv)]
-  exact (sat n).mp (all n hn) x hx
+  balance [sat]
 
 variable (k : M.Models KP) in
 private set_predicate Ra_height_step_d / ra_height_step_m (ω A a) in M using k, k.1, (kp_pair_l k) :=
@@ -61,8 +61,8 @@ theoremₛ ja_rank_bound_l (Z) {ω A a δ X V}
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have ow := hw.isOrdinal k
-  let φ : UnarySchema 2 := { code := closedₛ ra_height_step_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => ω), fun _ => A⟩
+  let φ : UnarySchema 2 := { code := closedₛ set! (a A ω) ⟪⌜ra_height_step_m⌝ₚ(ω, A, a)⟫ }
+  let ρ := envₛ[A, ω]
   have sat b : φ.denote ρ b ↔ M.IsOrdinal b → ∀ δ Y V,
       M.IsOrdinalMultiplication I δ ω b → Ja_value_d A b Y → V_d I δ V → M.MemberSubset Y V ∧ M.MemberSubset δ Y := by
     simp only [φ, schema_read, ra_height_step_sat_l k]
@@ -80,10 +80,10 @@ theoremₛ ja_rank_bound_l (Z) {ω A a δ X V}
     obtain_dep ⟨e, he, ew⟩ := hw.1.1
     have ηξ : M.mem η ξ := (ZF.ordinalAddition_mem_iff Z I ow add).mpr
       (.inr ⟨e, ew, (ZF.ordinalAddition_zero_iff Z I he).mpr rfl⟩)
-    obtain ⟨W, hW⟩ := ZF.v_exists_l I Z oe
-    obtain ⟨B, hB⟩ := ja_value_exists_l K A c
+    obtainₛ W from ZF.v_exists_l I Z oe
+    obtainₛ B from ja_value_exists_l K A c
     have h := (sat c).mp (ih c succ.predecessor_mem) oc η B W prod hB hW
-    have step := ja_successor_l K oc succ hB hY
+    haveₛ step := ja_successor_l via []
     have bU : M.mem B U := (ZF.v_unfold_l I Z hU B).mpr ⟨η, W, ηξ, hW, h.1⟩
     have closed : Ra_closed_d A U := ⟨rd_v_limit_closed_l Z limit hU,
       fun x hx y cut => v_subset_mem_l I hU hx (fun t ht => (cut.1 t ht).1)⟩
@@ -103,7 +103,7 @@ theoremₛ ja_rank_bound_l (Z) {ω A a δ X V}
       obtain_dep ⟨c, cb, B, hB, xb⟩ := (ja_limit_l K lim hY x).mp hx
       have oc := ob.mem cb
       obtain_dep ⟨η, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oc
-      obtain ⟨W, hW⟩ := ZF.v_exists_l I Z (ZF.ordinalMultiplication_isOrdinal Z I ow oc mul)
+      obtainₛ W from ZF.v_exists_l I Z (ZF.ordinalMultiplication_isOrdinal Z I ow oc mul)
       have h := (sat c).mp (ih c cb) oc η B W mul hB hW
       have inT := (ht η).mpr ⟨c, cb, mul⟩
       exact ZF.v_mono_l I Z hW hU (fun y hy => (union y).mpr ⟨η, inT, hy⟩) x (h.1 x xb)
@@ -111,8 +111,8 @@ theoremₛ ja_rank_bound_l (Z) {ω A a δ X V}
       obtain_dep ⟨η, ηT, xη⟩ := (union x).mp hx
       obtain_dep ⟨c, cb, mul⟩ := (ht η).mp ηT
       have oc := ob.mem cb
-      obtain ⟨W, hW⟩ := ZF.v_exists_l I Z (ZF.ordinalMultiplication_isOrdinal Z I ow oc mul)
-      obtain ⟨B, hB⟩ := ja_value_exists_l K A c
+      obtainₛ W from ZF.v_exists_l I Z (ZF.ordinalMultiplication_isOrdinal Z I ow oc mul)
+      obtainₛ B from ja_value_exists_l K A c
       have h := (sat c).mp (ih c cb) oc η B W mul hB hW
       exact (ja_limit_l K lim hY x).mpr ⟨c, cb, B, hB, h.2 x xη⟩
 
@@ -126,8 +126,8 @@ theoremₛ ja_height_l (Z) {ω A a δ X}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have od := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) oa m
-  obtain ⟨V, hV⟩ := ZF.v_exists_l I Z od
-  have h := ja_rank_bound_l Z hw oa m hX hV
+  obtainₛ V from ZF.v_exists_l I Z od
+  haveₛ h := ja_rank_bound_l via []
   exact fun x => ⟨fun hx => ⟨h.2 x hx, od.mem hx⟩, fun ⟨hx, ox⟩ => KP.v_ordinal_height_l k hV ox (h.1 x hx)⟩
 
 /-- 序数截面的包含反映相对 Jensen 层的宏索引顺序。 -/
@@ -138,7 +138,7 @@ theoremₛ ja_index_le_of_ordinals_l (Z) {ω A a X B b Y}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   rcases KP.ordinal_trichotomy_l k oa ob with rfl | ab | ba
-  · exact fun _ h => h
+  · balance via []
   · exact ob.transitive a ab
   · obtain_dep ⟨ξ,mx,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
     obtain_dep ⟨η,my,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω ob

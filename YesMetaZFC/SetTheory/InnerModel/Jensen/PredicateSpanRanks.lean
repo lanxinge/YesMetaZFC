@@ -96,8 +96,8 @@ theoremₛ Ra_span_cert_d.span_l (col : Fn0_d ω b N) (h : Ra_span_cert_d ω b W
   rcases step with xs | rfl | ⟨j,jw,jx⟩ | ⟨o,a,b,c,ad,bd,cd,val⟩ | ⟨F,_,nf,y,yd,yx⟩
   · exact seed.1 x xs
   · exact seed.2.1
-  · exact seed.2.2 _ jw _ jx
-  · exact closed.2.1 o _ _ _ (da _ ad) (da _ bd) (da _ cd) _ val
-  · exact closed.2.2 F nf y (da _ yd) x yx
+  · balance [seed.2.2]
+  · balance [closed.2.1, da]
+  · balance [closed.2.2]
 
 end YesMetaZFC.SetTheory.InnerModel

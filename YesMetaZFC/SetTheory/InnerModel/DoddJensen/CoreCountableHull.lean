@@ -37,8 +37,8 @@ theoremₛ dj_countable_hull_l (inf : D.IsInfiniteCardinal J o v) (A : D.Domain)
   have vr := (rv v).mpr (.inr rfl)
   have wr : D.mem o r := by
     rcases KP.ordinal_trichotomy_l l (ho.isOrdinal l) inf.1.1 with eq | ov | vo
-    · exact (rv o).mpr (.inr eq)
-    · exact (rv o).mpr (.inl ov)
+    · balance [rv]
+    · balance [rv]
     · exact (ZF.omega_not_le_finite_l J W ho v vo inf.2).elim
   have rt : D.TransitiveSet r := by
     intro x xr y yx

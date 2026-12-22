@@ -32,9 +32,9 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
     ∃ μ, M.mem μ φ ∧ ∀ a b, M.mem a κ → Rd_entry_d a b σ → M.mem a μ ∧ M.mem b μ := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  have κU := hσ.1.1.input_mem_of_pairMember hκφ
+  chaseₛ as κU : M.mem κ U
   have κZ := (rd_entry_transitive_l owner.transitive hσZ hκφ).1
-  have φord := hσ.ordinal_l hZF owner.omega hU owner.transitive hm hn hκφ hκ
+  haveₛ φord := hσ.ordinal_l via [owner.omega, owner.transitive]
   have into a b (ha : M.mem a κ) (hab : Rd_entry_d a b σ) : M.mem b φ :=
     ((hn.2 b φ).mp ((hσ.relation_l I hZF owner.omega hm.1 hn.1 hab hκφ).mp
       ((hm.2 a κ).mpr ⟨hU κ κU a ha, κU, ha⟩))).2.2
@@ -50,10 +50,8 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
   have hzφ := owner.below z hzω
   let ρ : Env M 5 := ⟨Fin.cases σ (Fin.cases ι (Fin.cases κ (Fin.cases φ (fun _ => z)))), fun _ => z⟩
   let ψ : BinarySchema 5 := {
-    code := closedₛ .disj (ec_count_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
-      (.conj (.neg (Formula.existsMem (.bound 5)
-        (ec_count_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)))
-        (Formula.extensionalEq .newest (.bound 6))) }
+    code := closedₛ set! (y i σ ι κ w a) ⟪⌜ec_count_value_m⌝ₚ(σ, ι, κ, i, y) ∨ ¬ (∃ r ∈ w,
+      ⌜ec_count_value_m⌝ₚ(σ, ι, κ, i, r)) ∧ y = a⟫ }
   have sat i y : ψ.denote ρ i y ↔ P i y ∨ (¬ (∃ v, M.mem v φ ∧ P i v) ∧ y = z) := by
     simp only [ψ, schema_eval, Formula.satisfies_disj_iff, ec_count_value_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
@@ -65,14 +63,14 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
     ρ (Fin.cases hσZ (Fin.cases hιZ (Fin.cases κZ (Fin.cases owner.cardinal_mem
       (fun _ => owner.transitive ω owner.omega_mem z hzω))))) owner.omega_mem owner.cardinal_mem (fun i _ => by
         by_cases hi : ∃ y, M.mem y φ ∧ P i y
-        · chaseₛ
-        · exact ⟨z, hzφ, (sat i z).mpr (Or.inr ⟨hi, rfl⟩)⟩)
+        · balance via []
+        · balance via [])
   obtain_dep ⟨μ, hμ, bound⟩ := regular f hfZ hf
   refine ⟨μ, hμ, fun a b ha hab => ?_⟩
   obtain_dep ⟨p, hp, hpσ⟩ := hab
-  obtain_dep ⟨i, hi, hpi⟩ := countable.1.2.2 p hpσ
+  chaseₛ [countable] at p as ⟨i, hi, hpi⟩
   have hib : P i b := ⟨p, hpσ, a, ha, hp, hpi⟩
-  obtain_dep ⟨y, _, hiy⟩ := hf.2.1 i hi
+  chaseₛ [hf] at i as ⟨y, _, hiy⟩
   have eq : y = b := ((sat i y).mp (select i y hiy)).elim
     (fun hy => unique i y b hy hib) (fun h => (h.1 ⟨b, value_bound i b hib, hib⟩).elim)
   have hbμ := eq ▸ bound i y hiy

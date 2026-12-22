@@ -63,13 +63,13 @@ private theoremₛ named_args {l : List sort_m} (xs : Values (fun t => {a // nam
     obtain_dep ⟨ts,g⟩ := h
     exact ⟨.cons (const_tm i) ts,by simp only [Arguments.eval,Values.map_cons,const_eval_m,e,g]⟩
 
-noncomputable def names_l (h : witnesses_d M) : Substructure_m M where
+noncomputable defₛ names_l (h : witnesses_d M) : Substructure_m M where
   carrier := named_d M
   nonempty t := by cases t; exact ⟨const_val M 0,0,rfl⟩
   closed r xs := by
     obtain_dep ⟨ts,e⟩ := named_args xs
     let t : Term (lang Nat) [] [] s := .app r ts
-    let p : Formula (lang Nat) [s] [] := .equal (.bvar .here) (t.weakenBound s)
+    let p : Formula (lang Nat) [s] [] := .equal bₘ[.here] (t.weakenBound s)
     have test (x : M.Carrier s) : p.satisfies (Env.empty.pushBound x) ↔ x = t.eval Env.empty := by
       change x = (t.weakenBound s).eval (Env.empty.pushBound x) ↔ _
       rw [Term.eval_weakenBound]
@@ -80,7 +80,7 @@ noncomputable def names_l (h : witnesses_d M) : Substructure_m M where
     rw [← e]
     exact (test _).mp hi
 
-theoremₛ names_surjective_m (h : witnesses_d M) : Function.Surjective (const_val (names_l h).structure_m) := by
+theoremₛ names_surjective_m (h) : Function.Surjective (const_val (names_l h).structure_m) := by
   rintro ⟨a, ha⟩
   obtain_dep ⟨i, e⟩ := ha
   exact ⟨i, Subtype.ext e⟩
@@ -97,8 +97,8 @@ theoremₛ names_elem_m (h) : (names_l h).Elementary_m := by
   let τ : Substitution (lang Nat) b f [] [] := .map (fun i => c _ (hρ.1 i)) (fun i => c _ (hρ.2 i))
   have env : (Env.empty (M := M)).pullback τ = ρ := by
     apply Env.ext
-    · intro t i; exact value t (ρ.boundVal i) (hρ.1 i)
-    · intro t i; exact value t (ρ.freeVal i) (hρ.2 i)
+    · intro t i; exact fillₛ value .. (hρ.1 i)
+    · intro t i; exact fillₛ value .. (hρ.2 i)
   let p := φ.substitute (τ.liftBound s)
   have e (x : M.Carrier s) : p.satisfies (Env.empty.pushBound x) ↔ φ.satisfies (ρ.pushBound x) := by
     simp only [p,Formula.satisfies_substitute,Env.pullback_liftBound,env]

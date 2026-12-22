@@ -94,13 +94,41 @@ private def readFields (c : Transfer.Ctx) : MetaM Transfer.Ctx := do
       if !p.known.contains t then p := p.add t (← mkCongrArg fn f.proof)
   return {c with pool := p}
 
+/-- 宽度为 n+k 时只拆已知的 k 列，余下的 Fin n 用同一条全称证据。
+    不推测 n，也不逐个生成未知尾段的坐标。 -/
+private def provePrefix (c : Transfer.Ctx) (t : Expr) : MetaM Expr := do
+  if let some h ← c.proof? t then return h
+  let some (n,k) ← (Lean.Meta.isOffset? t.bindingDomain!.appArg!).run
+    | throwError "符号长度需要整行证据 {t}"
+  if k == 0 || k > chase.maxSteps.get (← getOptions) then
+    throwError "行前缀长度 {k} 需要整行证据"
+  let family := mkLambda `i .default t.bindingDomain! t.bindingBody!
+  withLetDecl `F (← inferType family) family fun f => do
+    let mut m := f
+    let mut cases := #[]
+    for j in [:k] do
+      let w ← Lean.Meta.mkOffset n (k-j-1)
+      let z := mkApp3 (mkConst ``Fin.mk) (mkNatSucc w) (mkNatLit 0) (mkApp (mkConst ``Nat.zero_lt_succ) w)
+      let p ← whnf (mkApp m z)
+      let some h ← c.proof? p | throwError "第 {j+1} 列缺少 {p}"
+      cases := cases.push (w,m,h)
+      m := mkLambda `i .default (mkApp (mkConst ``Fin) w) (mkApp m (mkApp2 (mkConst ``Fin.succ) w (mkBVar 0)))
+    let u ← withLocalDeclD `i (mkApp (mkConst ``Fin) n) fun i => do
+      mkForallFVars #[i] (← whnf (mkApp m i))
+    let some rest ← c.proof? u | throwError "前 {k} 列之后缺少整行证据 {u}"
+    let mut e := rest
+    for (w,fam,h) in cases.reverse do
+      e := mkApp4 (mkConst ``Fin.cases [.zero]) w fam h e
+    mkLetFVars #[f] e
+
 def proveRow (t : Expr) (xs : Array Flow.Fact) : MetaM Expr := do
   let mut pool ← Flow.localIndex
   for x in xs do pool := pool.add (pool.key x.type) x.proof true
   let mut c : Transfer.Ctx := {pool}
   if let some v := pool.known.find? (pool.key t) then return v
-  let some n ← (Lean.Meta.evalNat t.bindingDomain!.appArg!).run
-    | throwError "符号长度需要整行证据 {t}"
+  let w := t.bindingDomain!.appArg!
+  let some n ← (Lean.Meta.evalNat w <|> do Lean.Meta.evalNat (← whnf w)).run
+    | return ← provePrefix c t
   if n > chase.maxSteps.get (← getOptions) then throwError "行宽 {n} 超过 chase.maxSteps"
   let mut vs := #[]
   let mut read := false

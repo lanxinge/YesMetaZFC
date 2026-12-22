@@ -35,7 +35,7 @@ theoremₛ mv_collapse_bound_l {p w} (hw : M.IsOmega w) :
       ∃ n, M.mem n w ∧ ∀ i x, M.PairMember I i x p → M.mem i n := by
   refine ⟨fun ⟨f,v,n,hv,hn,b⟩ => ?_,fun ⟨f,n,hn,b⟩ => ⟨f,w,n,hw,hn,b⟩⟩
   have eq := hv.eq_l K.1 hw
-  exact ⟨f,n,eq ▸ hn,b⟩
+  balance via []
 
 theoremₛ mv_collapse_empty_l {b w} (hw) (hb : ∀ t, ¬ M.mem t b) : Mv_collapse_cond_d I b := by
   obtain_dep ⟨n,_,hn⟩ := hw.1.1
@@ -55,16 +55,16 @@ theoremₛ mv_collapse_cell_l {w i a t p} (hw) (hi : M.mem i w)
   refine ⟨(mv_collapse_bound_l K hw).mpr ⟨⟨?_,?_⟩,n,hn,?_⟩,row⟩
   · intro c hc
     exact ⟨i,a,((hp c).mp hc).symm ▸ ht⟩
-  · exact fun j x y jx jy => ((row j x).mp jx).2.trans ((row j y).mp jy).2.symm
+  · balance via []
   · exact fun j x h => ((row j x).mp h).1.symm ▸ s.predecessor_mem
 
 private theoremₛ mv_collapse_extend_l {p w} (hw) (hp : Mv_collapse_cond_d I p) (a : M.Domain) :
     ∃ q, Mv_collapse_cond_d I q ∧ M.MemberSubset p q ∧ ∃ i, M.PairMember I i a q := by
   obtain_dep ⟨h,n,hn,bound⟩ := (mv_collapse_bound_l K hw).mp hp
-  obtain_dep ⟨t,ht⟩ := (I).total n a
-  obtainₛ c, hc := ⟪{t}⟫
+  obtainₛ t from (I).total n a
+  letₛ c := ⟪{t}⟫
   obtain_dep ⟨f,cell⟩ := mv_collapse_cell_l K hw hn ht hc
-  obtainₛ q, hq := ⟪p ∪ c⟫
+  letₛ q := ⟪p ∪ c⟫
   obtain_dep ⟨s,ns,hs⟩ := hw.1.2 n hn
   have row i x : M.PairMember I i x q ↔ M.PairMember I i x p ∨ M.PairMember I i x c := by
     constructor
@@ -115,7 +115,7 @@ theoremₛ mv_collapse_poset_l {w} (hw : M.native_l.IsOmega w) :
     obtain_dep ⟨hp,hq,_⟩ := (hr p q).mp h
     have h' := (ord ⟨p,hp⟩ ⟨q,hq⟩).mp h
     exact ⟨(cond ⟨p,hp⟩).mpr h'.1,(cond ⟨q,hq⟩).mpr h'.2.1⟩
-  obtainₛ b, hb := ⟪∅[M.native_l]⟫
+  letₛ b := ⟪∅[M.native_l]⟫
   have bc := mv_collapse_empty_l K hw hb
   refine ⟨⟨A,R,hA,hR,⟨b.val,(cond b).mpr bc⟩,bounds,?_,?_⟩,cond,ord⟩
   · intro p hp
@@ -151,7 +151,7 @@ theoremₛ mv_collapse_generic_l .. (hw)
     g.2.2.1 p.val q.val hp ((ord p q).mpr ⟨fromG p hp,hq,sub⟩)
   refine ⟨?_,?_,?_⟩
   · intro b hb
-    obtain_dep ⟨p,hp⟩ := g.2.1
+    obtainₛ p from g.2.1
     exact lift (p := ⟨p,inM p (g.1 p hp)⟩) hp (mv_collapse_empty_l K hw hb) (fun t ht => (hb t ht).elim)
   · intro a
     let φ : Formula 1 2 := mv_collapse_hit_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
@@ -173,7 +173,7 @@ theoremₛ mv_collapse_generic_l .. (hw)
     obtain_dep ⟨h,i,t,ht,tp⟩ := (read r).mp hpd
     obtain_dep ⟨n,nw,le⟩ := ((mv_collapse_bound_l K hw).mp h).2
     have iw := hw.transitive K n nw i (le i a ⟨t,ht,tp⟩)
-    obtainₛ c, hc := ⟪{t}⟫
+    letₛ c := ⟪{t}⟫
     have cc := (mv_collapse_cell_l K hw iw ht hc).1
     exact_pack ⟨i,t,c,iw,ht,hc,lift (p := r) hp cc (fun t ht => ((hc t).mp ht).symm ▸ tp)⟩
   · intro i a b p q hp hq ip iq

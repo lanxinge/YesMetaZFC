@@ -46,7 +46,7 @@ theoremₛ dj_copy_check_iff_l (Z : M.Models ZF)
     exact ((ra_fin_map_iff_l k).mp (st i f c X A R d Y B S ij ic id' sx sy)).s0_l Z (level ic sx) ((level ic sx).closed_l (ZF.models_kpi_l Z)) (trans id' sy) sx sy
   · intro i f c X A R d Y B S ij ic id' sx sy
     obtain_dep ⟨_,_,hx⟩ := level ic sx
-    exact (ra_fin_map_iff_l k).mpr ((h.stages i f c X A R d Y B S ij ic id' sx sy).fin_map_l k sx sy
+    exact (ra_fin_map_iff_l k).mpr ((fillₛ h.stages via []).fin_map_l k sx sy
       (ja_value_trans_l Kp hx) (trans id' sy))
 
 variable (e : Extensional M) in

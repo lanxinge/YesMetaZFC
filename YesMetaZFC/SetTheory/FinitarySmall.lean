@@ -35,7 +35,7 @@ theoremₛ Fc_below_d.subset_l (size : Fc_below_d I ω μ A) (sub : M.MemberSubs
 theoremₛ Fc_below_d.bound_l (om) (size) : M.CardinalLessOrEqual I A μ := by
   obtain_dep ⟨ν,vm,_,f,inj⟩ := size
   obtainₛ _,inc := ⟪ν ↪ μ⟫ using I via (om.transitive ν vm)
-  exact ZF.exists_compositionInjection Z I inj inc
+  balance [ZF.exists_compositionInjection]
 
 theoremₛ Fc_below_d.union_l {U} (hw : M.IsOmega ω) (om wm) (size)
     (sb : Fc_below_d I ω μ B) (un : ∀ x, M.mem x U ↔ M.mem x A ∨ M.mem x B) :
@@ -101,13 +101,13 @@ theoremₛ ZFC.fc_small_prefix_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I
   refine ⟨L,U,ran,un,?_,ZFC.fc_small_union_l I C hw wm reg low un (fun B bl => (inL B bl).2),?_⟩
   · intro x xu
     obtain_dep ⟨B,bl,xb⟩ := (un x).mp xu
-    exact (inL B bl).1 x xb
+    balance [inL]
   · intro x
     refine (un x).trans ⟨?_,?_⟩
     · rintro ⟨B,bl,xb⟩
       balance via [ran]
     · rintro ⟨j,B,jb,xb⟩
-      exact ⟨B,(ran B).mpr ⟨j,jb⟩,xb⟩
+      balance via []
 
 omit reg wm in
 theoremₛ ZFC.fc_small_hull_l (fn : M.IsSetFunctionFromTo I K D X)

@@ -41,10 +41,10 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
       (Eg_hit_d F a x ↔ ∃ ξ γ, Eg_star_d ω A A d b χ β F ξ γ a x))
     (act : Eg_active_d ω A X d b χ β F H) (app : Ra_append_d X H β P) (step : Ja_step_d P X T)
     (zb : M.mem ζ β) : ∃ R, M.mem R T ∧ Eg_piece_d ω ζ F V R := by
-  have lp := act.level_l Z ob lx ht app
+  haveₛ lp := act.level_l via []
   have out : ¬ M.mem β X := fun h => KP.mem_irrefl_d k β ((ht β).mpr ⟨h,ob⟩)
   have hx : M.MemberSubset H X := fun q h => ((act q).mp h).1
-  have hT := app.mem_l Z out act.tags_l ob lp ht hx step
+  haveₛ hT := app.mem_l via [act.tags_l]
   obtain_dep ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
   obtain_dep ⟨U,lu⟩ := ja_value_exists_l K P α
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob ba lp lu)
@@ -54,26 +54,24 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
   have vx := ja_value_mem_l K bb lv lx
   have zx := ((ht ζ).mp zb).1
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ eg_full_code_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (w ω X V H ζ) ⟪⌜eg_full_code_m⌝ₚ(ω, X, V, H, ζ, w)⟫
     delta0 := deltaₛ eg_full_code_delta_l .. }
   let η : Env M 5 := ⟨fun i => [ω,X,V,H,ζ].get i,fun _ => X⟩
   have sat w : φ.toUnarySchema.denote η w ↔ Eg_full_code_d ω X V H ζ w := readₛ eg_full_code_sat_l Z.1 ..
-  obtain_dep ⟨R,rt,read⟩ := ja_separation_l Z oa lu xt φ η
-    (Fin.cases (sub _ wx) (Fin.cases xt (Fin.cases (sub _ vx)
-      (Fin.cases hT (Fin.cases (sub _ zx) (fun i => i.elim0))))))
+  obtain_dep ⟨R,rt,read⟩ := ja_separation_l Z oa lu xt φ η (by rowₛ)
   refine ⟨R,rt,fun w => (read w).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,yes⟩
     obtain_dep ⟨n,nw,a,_,inj,x,xv,ax,t,tx,i,_,l,_,code,q,qh,tag⟩ := (sat w).mp yes
     have hit := (act.star_l k (hx _ qh) tx tag tr (se_quad_l.mp code)).mp qh
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,good⟩ := hit
-    exact ⟨n,nw,a,inj,x,xv,ax,good⟩
+    balance via []
   · rintro ⟨n,nw,a,inj,x,xv,ax,hit⟩
     have fn := (co_inj0_iff_l k).mp inj
     have ab := (co_inj0_iff_l k).mpr ⟨fn.1.mono_target_l I (ob.transitive ζ zb),fn.2⟩
     have xx := tr _ vx _ xv
-    have aX := rd_finite_seq_mem_l Z hw cl wx nw (fn.1.mono_target_l I (tr _ zx))
+    haveₛ aX := rd_finite_seq_mem_l via [wx, fn.1.mono_target_l I (tr _ zx)]
     have arity := ((trace n nw a ab x xx).mp hit).1
-    obtain_dep ⟨i,l,part⟩ := (star n nw a ab x xv arity).mp hit
+    obtain_dep ⟨i,l,part⟩ := (fillₛ star via []).mp hit
     have ix := ((ht i).mp (ob.transitive b bb i part.2.1)).1
     have ll := ((ht l).mp part.2.2.1).1
     obtain_dep ⟨v,vX,pair⟩ := cl.pair_l k aX xx
@@ -81,7 +79,7 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     have code : Rd_quad_d t i l a x := ⟨v,pair,trip⟩
     have tx := cl .triple i l v ix ll vX t (rd_triple_value_l Z.1 trip)
     obtain_dep ⟨q,qx,tag⟩ := cl.tag_l k 1 tx
-    have qh := (act.star_l k qx tx tag tr code).mpr part
+    have qh := (fillₛ act.star_l via [k]).mpr part
     exact ⟨cl .opair a x a aX xx aX w (rd_opair_value_l Z.1 ax),
       (sat w).mpr ⟨n,nw,a,aX,inj,x,xv,ax,t,tx,i,ix,l,ll,se_quad_l.mpr code,q,qh,tag⟩⟩
 

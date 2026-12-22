@@ -20,6 +20,6 @@ theoremₛ KP.v_product_exists_l (hKP : M.Models KP) {δ U A B}
   obtainₛ P, product := ⟪A ×ₖ B⟫
   refine ⟨P,v_relation_mem_l J rank limit hY (fun p hp => ?_),product⟩
   obtain_dep ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
-  exact ⟨a,ay a ha,b,by' b hb,pair⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

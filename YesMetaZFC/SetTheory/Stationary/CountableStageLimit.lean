@@ -20,8 +20,8 @@ theoremₛ fe_stage_family_l (hE : E.Models ZF) {A C q J D F}
       ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
   let I := kp_pair_l (ZF.modelsKP hE)
   obtainₛ B, power := ⟪𝒫(C)⟫
-  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
-    (fe_stage_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1))) }
+  let φ : BinarySchema 4 := { code := closedₛ set! (B x V A q R) ⟪∃ r, ⌜rd_entry0_m⌝ₚ(x, r, R) ∧
+    ⌜fe_stage_m⌝ₚ(V, A, q, r, B)⟫ }
   let ρ : Env E 4 := ⟨fun i => [V,A,q,F].get i,fun _ => V⟩
   have read i X : φ.denote ρ i X ↔ ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
@@ -38,7 +38,7 @@ theoremₛ fe_stage_family_l (hE : E.Models ZF) {A C q J D F}
       obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
       exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)
   refine ⟨B,T,power,by balance [fn0_of_function_l] ,fun i X => (graph i X).trans ?_⟩
-  exact ⟨And.right,fun h => ⟨h.elim (fun _ h => (fn.bound_l h.1).1),h⟩⟩
+  chaseₛ
 
 /-- 载体图与每个分量的成员方程均实际给出；最后一式精确识别极限像的并。 -/
 theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
@@ -79,8 +79,7 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     obtain_dep ⟨j,edge⟩ := (range Y).mp hY
     obtain_dep ⟨Q,qe,stage⟩ := (readT j Y).mp edge
     obtain_dep ⟨i,Q',edge',_,rfl⟩ := (image_entries_l e full table.1.1 j Q).mp qe
-    obtain_dep ⟨δ,W,eδ,low,carrier⟩ := (read i Q').mp edge'
-    balance via []
+    balance via [(read i Q').mp edge']
   have sub : ∀ Y, E.mem Y J → E.MemberSubset Y C := by
     intro Y hY
     obtain_dep ⟨_,_,_,_,_,_,_,_,stage⟩ := decode Y hY
@@ -92,8 +91,7 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     obtain_dep ⟨j,Q',ε,W',_,eε,rankW',large,sz⟩ := decode Z hZ
     have imageSub {Q Q' : M.Domain} (sub : M.MemberSubset Q Q') : E.MemberSubset (e Q) (e Q') := by
       intro x hx
-      obtain ⟨a,ha,rfl⟩ := (full Q x).mp hx
-      balance [Iff.mpr, image_member_l, sub]
+      balance via [(full Q x).mp hx]
     have compare (he : M.MemberSubset δ ε) : E.MemberSubset Y Z := by
       balance [sy.mono_l, imageSub, small.mono_l, ZF.v_mono_l]
     rcases (v_ordinal_l I rank).wellOrder.linear.compare δ (bound i δ eδ) ε (bound j ε eε) with eq | lt | gt
@@ -102,14 +100,14 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     · exact ⟨Y,hY,(fun _ h => h),sz.mono_l sy (imageSub
         (large.mono_l I small (ZF.v_mono_l I hZF rankW' rankW ((v_ordinal_l I rankW).transitive ε gt))))⟩
   obtain_dep ⟨O,X,p,H,S,π,N,Rₙ,k,system,_,limit,wf,map,ordered,labelled,onto,l,lf,lp,lt,lr,comm⟩ :=
-    di_union_l hE sub directed (iso.well_founded_l (ZF.modelsKP hE))
+    (fillₛ di_union_l via [iso.well_founded_l (ZF.modelsKP hE)])
   obtain_dep ⟨k',embedding,law,relation,unique⟩ := di_factor_embedding_l hE system limit lf (by
     chaseₛ [system.index.2, hE]) (by
       intro a b i x y hai hbi hax hby
       exact ⟨⟨fun eq => (fn0_function_l (ZF.modelsKP hE) lf).1.2 b x y (eq ▸ hax) hby,
         fun eq => kpair_unique_l E hE.1 (lp a i x hai hax) (eq ▸ lp b i y hbi hby)⟩,
         (lr a b i i x y hai hbi hax hby).trans ⟨And.right,fun h => ⟨rfl,h⟩⟩⟩)
-  have eq := unique k map comm
+  haveₛ eq := unique via []
   subst k'
   exact_pack ⟨B,F,D,T,J,O,X,p,H,S,π,N,Rₙ,k,power,table,read,powerC,tableT,readT,range,system,limit,wf,
     by balance via []⟩

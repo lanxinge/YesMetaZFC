@@ -74,14 +74,14 @@ theoremₛ row_pr_move_l {ω χ H c J d N S α B R b β C T D V E x}
   obtain_dep ⟨p, τ, K, hx, hm, hτ, hK, hτK⟩ := hx
   have kl := row_link_comp_l hZF O hαβ k l
   obtain_dep ⟨σ, ν, η, hσ, hν, hη, hσK, hση, hστ⟩ :=
-    row_dense_name_l hZFC hω hχ hH hJ hSub hElem hB hR hD hV hE h O kl hd hm hK hτ hτK
+    (fillₛ row_dense_name_l via [])
   obtain_dep ⟨ρ, K', f, F, hρ, hK', hf, hF, happ, hρK, hσρ⟩ :=
     row_project_name_l hZF hω hχ hH hJ hSub hElem hβN hαβ h l hK hσ hσK
   obtain_dep ⟨q, hq, hpq, hqm, hl⟩ := hP ρ p K' hK' hρ hρK hm
-  obtain ⟨γ, hγ⟩ := gname_exists_l hZF (k.mem b h.base)
+  obtainₛ γ from gname_exists_l hZF (k.mem b h.base)
   have hργ := row_quot_accept_l hZF h.order L k hρ hq hpq hK' hρK hγ hl
   obtain_dep ⟨K'', hK'', hσ', hσK'⟩ := row_quot_transfer_l hZF h L k hq hpq hf hF hK hσ hρ hσK hσρ hγ hργ
-  obtain_dep ⟨y, hy⟩ := (I).total q σ
+  obtainₛ y from (I).total q σ
   exact_pack ⟨y, ⟨q, σ, K'', hy, hqm, hσ', hK'', hσK'⟩,
     p, τ, q, σ, K, ν, η, hx, hy, hpq, hσ, hK, hν, hη, hσK, hση, hστ,
     by balance [row_cut_project_l hZF]⟩
@@ -122,11 +122,9 @@ theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
         Row_pr_advance_d I F G b D V N A E i y z := by
   let ρ := envₛ[F, G, b, D, V, N, A, E]
   let θ : BinarySchema 8 := {
-    code := closedₛ row_pr_thread_m (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (x i F G b D _ N A _) ⟪⌜row_pr_thread_m⌝ₚ(F, G, b, D, N, A, i, x)⟫ }
   let φ : UnarySchema 10 := {
-    code := closedₛ row_pr_advance_m (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (y x i F G b D V N A E) ⟪⌜row_pr_advance_m⌝ₚ(F, G, b, D, V, N, A, E, i, x, y)⟫ }
   have hθ i y : θ.denote ρ i y ↔ Row_pr_thread_d I F G b D N A i y :=
     readₛ row_pr_thread_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _
   have hφ i y z : φ.denote ((ρ.push i).push y) z ↔ Row_pr_advance_d I F G b D V N A E i y z :=
@@ -139,14 +137,14 @@ theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
     obtain_dep ⟨j', hj', hjω⟩ := hω.1.2 i hiω
     have he := hZFC.1.eq_of_same_members j' j (fun t => (hj' t).trans (hj t).symm)
     have hjω := he ▸ hjω
-    obtain_dep ⟨γ, _, hjγ⟩ := hA.2.2 j hjω
+    chaseₛ [hA] at j as ⟨γ, _, hjγ⟩
     have hγδ := h.conditions.1.transitive β ((h.conditions.2.2 β).mpr ⟨D, hD⟩) γ (hi j γ hjγ).2
-    obtain_dep ⟨C, hC⟩ := (h.conditions.2.2 γ).mp hγδ
-    obtain_dep ⟨T, hT⟩ := (h.relations.2.2 γ).mp hγδ
-    obtain_dep ⟨U, hUN, hiU⟩ := hE.2.2 i hiω
+    obtainₛ C from (h.conditions.2.2 γ).mp hγδ
+    obtainₛ T from (h.relations.2.2 γ).mp hγδ
+    chaseₛ [hE] at i as ⟨U, hUN, hiU⟩
     have hαγ := hm i j α γ hj.predecessor_mem hiα hjγ
-    have hBN := selem_entry_value_l I hJ htr hZF hω hSub hElem hFN (hi i α hiα).1 h.conditions.2.1.2 hB
-    have hRN := selem_entry_value_l I hJ htr hZF hω hSub hElem hGN (hi i α hiα).1 h.relations.2.1.2 hR
+    haveₛ hBN := selem_entry_value_l via [hZF, (hi i α hiα).1, h.conditions.2.1.2]
+    haveₛ hRN := selem_entry_value_l via [hZF, (hi i α hiα).1, h.relations.2.1.2]
     obtain_dep ⟨z, hz, hm⟩ := row_pr_move_l hZFC hω hχ hH hJ hSub hElem (hi j γ hjγ).1 hαγ
       hBN hRN hDN hVN hUN (h.stages α B R hB hR) (h.stages γ C T hC hT).order
       (h.stages β D V hD hV).order (h.links α γ B R C T hB hR hC hT hαγ)
@@ -201,7 +199,7 @@ theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
       exact ⟨C, hC⟩
     · exact fun e he _ _ _ _ _ _ _ hij => (he i hij).elim
     · intro j hj ih k hk y β q σ hy hβ hq hik
-      obtain_dep ⟨z, _, hz⟩ := hQ.2.2 j hj
+      chaseₛ [hQ] at j as ⟨z, _, hz⟩
       obtain_dep ⟨γ, B, R, hγ, _, _, r, η, K, hr, _⟩ := hv j z hz
       obtain_dep ⟨k', γ', B', R', β', C', T', U, hk', hγ', hβ', _, _, _, _, _, hmove⟩ := hs j k z y hk hz hy
       have hek := hZF.1.eq_of_same_members k' k (fun t => (hk' t).trans (hk t).symm)
@@ -230,7 +228,7 @@ theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
     have hepq := (kpair_injective_l M (hexy ▸ hp) hq).1
     exact hepq ▸ self (rows i x α p τ hx hα hp) (fun _ h => h)
   · balance [earlier]
-  · have hqp := earlier j y β q σ hy hβ hq i hi x α p τ hx hα hp hji
+  · haveₛ hqp := earlier via []
     have hepq := hqp.eq hZF.1 (self (rows i x α p τ hx hα hp) hαβ)
     exact hepq.symm ▸ self (rows i x α p τ hx hα hp) (fun _ h => h)
 

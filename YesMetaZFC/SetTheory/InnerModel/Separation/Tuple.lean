@@ -43,8 +43,8 @@ theoremₛ rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Doma
   induction n with
   | zero => exact ⟨e 0, rfl⟩
   | succ n ih =>
-    obtain ⟨q, hq⟩ := ih (fun i => e i.succ)
-    obtain ⟨p, hp⟩ := (kp_pair_l hKP).total (e 0) q
+    obtainₛ q from ih (fun i => e i.succ)
+    obtainₛ p from (kp_pair_l hKP).total (e 0) q
     exact ⟨p, q, hp, hq⟩
 
 /-- 有限记录的各坐标在 rudimentary 闭集内时，记录本身也在。 -/
@@ -70,7 +70,7 @@ theoremₛ rt_env_inj_l {U : M.Domain} {n} {e f : Rt_env U n} {p : M.Domain}
 theoremₛ Rd_closed_d.exists_l {C} (hC : Rd_closed_d C) (hKP)
     (k : Rd_sym) {a b c} (ha : M.mem a C) (hb : M.mem b C) (hc : M.mem c C) :
     ∃ t, M.mem t C ∧ Rd_fun_d k a b c t := by
-  obtain ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
+  obtainₛ t from rd_fun_exists_l hKP k a b c
   exact ⟨t, by balance [hC] , ht⟩
 
 theoremₛ rt_power_l (hKP) {C U} (hC) (hU : M.mem U C) (n : Nat) :
@@ -136,10 +136,10 @@ theoremₛ rt_exists_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Pr
     obtain_dep ⟨e, ⟨r, hr, he⟩, hp⟩ := (hR q).mp hqR
     obtain ⟨_, hpr⟩ := kpair_injective_l M hq hr; subst r
     refine ⟨fun i => e i.succ, he, e 0, ?_⟩
-    have heq : Fin.cases (e 0) (fun i => e i.succ) = e := funext (Fin.cases rfl (fun _ => rfl))
+    have heq : Fin.cases (e 0) (fun i => e i.succ) = e := by rowₛ
     exact heq.symm ▸ hp
   · rintro ⟨e, he, x, hp⟩
-    obtain ⟨q, hq⟩ := (kp_pair_l hKP).total x.val p
+    obtainₛ q from (kp_pair_l hKP).total x.val p
     let f : Rt_env U (n + 1) := Fin.cases x e
     exact ⟨x.val, q, hq, (hR q).mpr ⟨f, ⟨p, hq, he⟩, hp⟩⟩
 

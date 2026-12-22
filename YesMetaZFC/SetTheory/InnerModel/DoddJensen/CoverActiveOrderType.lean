@@ -32,18 +32,18 @@ theoremₛ enum_l (ix : Rd_entry_d i x r.c) (iz : Rd_entry_d i z h.r.N) :
     · intro ya
       obtain_dep ⟨v,_,vy⟩ := r.onto.2 y ya
       have vx := (r.mem_l Z vy xz).mpr yz
-      exact ⟨v,vx,(res.2 _ _).mpr ⟨vx,vy⟩⟩
+      chaseₛ
     · rintro ⟨v,_,vy⟩
-      exact fn.output_mem_of_pairMember vy
+      chaseₛ
   · intro _ _ _ _ _ _ _ _ uv xy
     exact r.mem_l Z ((res.2 _ _).mp uv).2 ((res.2 _ _).mp xy).2
 
 theoremₛ prefix_l (a : Ra_mspan_d W P n h.s h.q h.r.N i A)
-    (ix : Rd_entry_d i x r.c) (iz : Rd_entry_d i z h.r.N) : ∃ f, Dj_trace_enum_d z A x f := by
+    (ix iz) : ∃ f, Dj_trace_enum_d z A x f := by
   obtain_dep ⟨f,p⟩ := r.enum_l Z ix iz
   exact ⟨f,p.congr_l fun _ => h.remove_l Z a iz r.limit.1 r.length (r.column.bound_l ix).1 r.span⟩
 
-theoremₛ agree_l (u : Dj_reduced_m h j) (ix : Rd_entry_d i x r.c) (iy : Rd_entry_d i y u.c) :
+theoremₛ agree_l (u : Dj_reduced_m h j) (ix) (iy : Rd_entry_d i y u.c) :
     x = y := by
   obtain_dep ⟨_,iz,_⟩ := r.original_l Z ix
   obtain_dep ⟨_,a⟩ := h.span_l Z i

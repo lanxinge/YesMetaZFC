@@ -68,8 +68,8 @@ theoremₛ dj_power_embedding_l (pow) (ultra : Rel_ultra_d v.val P V)
     (src) (ul : Dj_core_power_d k ω v.val H.val V R q G p B S) :
     ∃ j, Smap_d I ω c q H.val B j ∧ Wc_ext_d B S ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x H.val ∧ ∃ f, M.mem f G ∧ Rs_const_d v.val x f ∧ Rd_entry_d f y p := by
-  obtain ⟨tr, theory, uniform⟩ := dj_power_uniform_l C hw reg wt hh vh src
-  obtain ⟨source, space⟩ := dj_power_source_l C hw reg wt hh vh pow ul.1
+  obtain ⟨tr, theory, uniform⟩ := fillₛ dj_power_uniform_l via []
+  obtain ⟨source, space⟩ := fillₛ dj_power_source_l via [ul.1]
   obtain_dep ⟨j, elem, const⟩ := rs_constant_embedding_l Z hw tr src theory uniform vh source ultra space ul.2
   have ext : Wc_ext_d H.val R := by
     intro a ah b bh same

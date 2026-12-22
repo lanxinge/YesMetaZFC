@@ -8,23 +8,22 @@ open Definitional.Project InnerModel Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) : Formula 1 n :=
+noncomputable defₛ il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) : Formula 1 n :=
   il_param_archive_m (.bound ω) (.bound P) (.bound θ) (.bound A)
     (want.map (fun q => (q.1,.bound q.2)))
 
-theoremₛ il_archive_test_closed_l {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) :
+theoremₛ il_archive_test_closed_l .. (ω P θ A want) :
     (il_archive_test_m ω P θ A want).FreeClosed := by
   refine_balance [il_param_archive_closed_l, Eq.refl]
   intro q hq
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hq
   rfl
 
-noncomputable def il_ground_archive_m {n d} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
+noncomputable defₛ il_ground_archive_m {n d} (ω P θ A want)
     (a : Fin n → Term d) (B R z : Term d) : Formula 1 d :=
   some_check_forces_m (il_archive_test_m ω P θ A want) a B R z
 
-theoremₛ il_ground_archive_closed_l {n d} (ω P θ A want)
-    (a : Fin n → Term d) (B R z : Term d) (ha : ∀ i, (a i).freeSupport = [])
+theoremₛ il_ground_archive_closed_l .. (ω P θ A want a B R z) (ha : ∀ i, (a i).freeSupport = [])
     (hb : B.freeSupport = []) (hr : R.freeSupport = []) (hz : z.freeSupport = []) :
     (il_ground_archive_m ω P θ A want a B R z).FreeClosed := by
   balance [some_check_forces_closed_l, il_archive_test_closed_l]

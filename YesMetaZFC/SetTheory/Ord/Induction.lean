@@ -11,11 +11,11 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `successor` 的成员恰为 `predecessor` 的成员以及其自身。 -/
-noncomputable def SuccessorOf (ℳ : SetTheory.Structure.{u}) (successor predecessor : ℳ.Domain) : Prop :=
+noncomputable defₛ SuccessorOf (ℳ : SetTheory.Structure.{u}) (successor predecessor : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value successor ↔
     ℳ.mem value predecessor ∨ ℳ.SameMembers value predecessor
 /-- 非零极限序数的纸面语义。 -/
-noncomputable def IsLimitOrdinal (ℳ : SetTheory.Structure.{u}) (α : ℳ.Domain) : Prop :=
+noncomputable defₛ IsLimitOrdinal (ℳ) (α : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal α ∧ (∃ value, ℳ.mem value α) ∧
     ∀ predecessor, ℳ.mem predecessor α →
       ∃ larger, ℳ.mem larger α ∧ ℳ.mem predecessor larger
@@ -72,7 +72,7 @@ theoremₛ classify {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hExt : Ex
       ℳ.IsLimitOrdinal α := by
   classical
   by_cases hEmpty : ∀ v, ¬ ℳ.mem v α
-  · exact Or.inl hEmpty
+  · balance [Or.inl]
   have hNe : ∃ v, ℳ.mem v α :=
     Classical.byContradiction fun h => hEmpty fun v hv => h ⟨v, hv⟩
   by_cases hG : ∃ p, ℳ.mem p α ∧ ∀ v, ℳ.mem v α → ℳ.mem v p ∨ ℳ.SameMembers v p
@@ -101,8 +101,7 @@ theoremₛ satisfies_isEmpty_iff {ℳ : Structure.{u}} {depth : Nat} (env : Env 
 set_predicate_rule isEmpty := satisfies_isEmpty_iff
 
 /-- 对象公式中的后继关系与纸面语义一致。 -/
-theoremₛ satisfies_isSuccessor_iff {ℳ : Structure.{u}}
-    {depth : Nat} (env : Env ℳ depth) (successor predecessor : Term depth) :
+theoremₛ satisfies_isSuccessor_iff .. (env) (successor predecessor : Term depth) :
     satisfies env (isSuccessor successor predecessor) ↔
       ℳ.SuccessorOf (successor.eval env) (predecessor.eval env) := by
   simp only [isSuccessor, Structure.SuccessorOf,
@@ -128,7 +127,7 @@ set_predicate_rule isLimitOrdinal := satisfies_isLimitOrdinal_iff
 end Formula
 namespace UnarySchema
 /-- 一元模式的补性质。 -/
-noncomputable def neg {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+noncomputable defₛ neg {parameterCount} (schema : UnarySchema parameterCount) :
     UnarySchema parameterCount where
   code := .neg schema.code
 
@@ -136,74 +135,74 @@ noncomputable def neg {parameterCount : Nat} (schema : UnarySchema parameterCoun
     φ.neg.denote ρ x ↔ ¬ φ.denote ρ x := Iff.rfl
 
 /-- 该性质对序数递进。 -/
-noncomputable def progressiveCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ progressiveCore .. (schema) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isOrdinal Term.newest) <|
     .imp (Formula.forallMem Term.newest <|
         schema.code.erase.rename BoundEmbedding.unaryUnderOne)
       schema.code.erase
 /-- 该性质在所有序数上成立。 -/
 
-noncomputable def inductionCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ inductionCore .. (schema) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isOrdinal Term.newest) schema.code.erase
 /-- 性质在零序数处成立。 -/
 
-noncomputable def zeroCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ zeroCaseCore .. (schema) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isEmpty Term.newest) schema.code.erase
 /-- 性质对序数后继封闭。 -/
 
-noncomputable def successorCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ successorCaseCore .. (schema) : Formula 1 parameterCount :=
   .forallE <| .forallE <|
     .imp (Formula.isOrdinal (.bound 1)) <|
       .imp (schema.code.erase.rename Fin.succ) <|
         .imp (Formula.isSuccessor Term.newest (.bound 1)) (schema.code.erase.rename BoundEmbedding.unaryUnderOne)
 /-- 性质对非零极限序数封闭。 -/
 
-noncomputable def limitCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ limitCaseCore .. (schema) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isLimitOrdinal Term.newest) <|
     .imp (Formula.forallMem Term.newest <|
         schema.code.erase.rename BoundEmbedding.unaryUnderOne)
       schema.code.erase
 /-- 零、后继与非零极限三种闭包条件。 -/
-noncomputable def casesCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
+noncomputable defₛ casesCore .. (schema) : Formula 1 parameterCount :=
   .conj (zeroCaseCore schema) <|
     .conj (successorCaseCore schema) (limitCaseCore schema)
-private theoremₛ progressiveCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ progressiveCore_freeClosed .. (schema) :
     (progressiveCore schema).FreeClosed :=
   ⟨Formula.isOrdinal_freeClosed _ rfl,
    ⟨(Formula.forallMem_freeClosed _ _).mpr ⟨rfl, (Formula.freeClosed_rename _ _).mpr schema.code.closed⟩,
     schema.code.closed⟩⟩
-private theoremₛ inductionCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ inductionCore_freeClosed .. (schema) :
     (inductionCore schema).FreeClosed :=
   ⟨Formula.isOrdinal_freeClosed _ rfl, schema.code.closed⟩
-private theoremₛ zeroCaseCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ zeroCaseCore_freeClosed .. (schema) :
     (zeroCaseCore schema).FreeClosed :=
   ⟨Formula.isEmpty_freeClosed _ rfl, schema.code.closed⟩
-private theoremₛ successorCaseCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ successorCaseCore_freeClosed .. (schema) :
     (successorCaseCore schema).FreeClosed :=
   ⟨Formula.isOrdinal_freeClosed _ rfl,
    ⟨(Formula.freeClosed_rename _ _).mpr schema.code.closed,
     ⟨Formula.isSuccessor_freeClosed _ _ rfl rfl, (Formula.freeClosed_rename _ _).mpr schema.code.closed⟩⟩⟩
-private theoremₛ limitCaseCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ limitCaseCore_freeClosed .. (schema) :
     (limitCaseCore schema).FreeClosed :=
   ⟨Formula.isLimitOrdinal_freeClosed _ rfl,
    ⟨(Formula.forallMem_freeClosed _ _).mpr ⟨rfl, (Formula.freeClosed_rename _ _).mpr schema.code.closed⟩,
     schema.code.closed⟩⟩
-private theoremₛ casesCore_freeClosed {parameterCount : Nat} (schema : UnarySchema parameterCount) :
+private theoremₛ casesCore_freeClosed .. (schema) :
     (casesCore schema).FreeClosed :=
   ⟨zeroCaseCore_freeClosed schema, ⟨successorCaseCore_freeClosed schema, limitCaseCore_freeClosed schema⟩⟩
 /-- 超限归纳原理的闭句。 -/
 
-noncomputable def inductionSentence {parameterCount : Nat} (schema : UnarySchema parameterCount) : Sentence :=
+noncomputable defₛ inductionSentence .. (schema) : Sentence :=
   Sentence.forallClosure (.imp (progressiveCore schema) (inductionCore schema))
     ⟨progressiveCore_freeClosed schema, inductionCore_freeClosed schema⟩
 /-- 按零、后继与极限三类序数表述的超限归纳闭句。 -/
 
-noncomputable def caseInductionSentence {parameterCount : Nat} (schema : UnarySchema parameterCount) : Sentence :=
+noncomputable defₛ caseInductionSentence .. (schema) : Sentence :=
   Sentence.forallClosure (.imp (casesCore schema) (inductionCore schema))
     ⟨casesCore_freeClosed schema, inductionCore_freeClosed schema⟩
 /-- 递进公式的语义正是序数上的递进性质。 -/
 theoremₛ satisfies_progressiveCore_iff {ℳ : Structure.{u}}
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) :
+    {parameterCount : Nat} (env : Env ℳ parameterCount) (schema) :
     Formula.satisfies env (progressiveCore schema) ↔
       ∀ α, Structure.IsOrdinal ℳ α → (∀ predecessor, ℳ.mem predecessor α →
           Formula.satisfies (env.push predecessor) schema.code.erase) →
@@ -283,11 +282,11 @@ theoremₛ satisfies_inductionCore_of_cases .. (env) (schema) (hExt : Extensiona
   rcases Structure.IsOrdinal.classify hExt hc with hE | ⟨p, hp, hs⟩ | hL
   · exact hCases.1 c hE
   · exact hCases.2.1 p c hp (hPrev p hs.predecessor_mem) hs
-  · exact hCases.2.2 c hL hPrev
+  · balance [hCases.2.2]
 end UnarySchema
 namespace Delta0UnarySchema
 /-- `Δ₀` 一元模式对否定封闭。 -/
-noncomputable def neg {parameterCount : Nat} (schema : Delta0UnarySchema parameterCount) :
+noncomputable defₛ neg {parameterCount} (schema : Delta0UnarySchema parameterCount) :
     Delta0UnarySchema parameterCount where
   toUnarySchema := schema.toUnarySchema.neg
   delta0 := .neg schema.delta0
@@ -295,9 +294,9 @@ end Delta0UnarySchema
 end Project
 end Definitional
 
-private theoremₛ entails_schema_imp {T : Theory} {n : Nat}
-    {P Q : Definitional.Project.Formula 1 n}
-    {hc : (Definitional.Formula.imp P Q).FreeClosed}
+private theoremₛ entails_schema_imp {T} {n}
+    {P Q}
+    {hc}
     (h : ∀ {ℳ : Structure.{0}}, ℳ.Models T → ∀ (env : Env ℳ n),
       Definitional.Project.Formula.satisfies env P →
       Definitional.Project.Formula.satisfies env Q) :
@@ -322,13 +321,13 @@ private theoremₛ ordinalCounterexamples {ℳ : Structure.{u}} (hZF : ℳ.Model
     Definitional.Project.Formula.satisfies_neg_iff] using
     ZF.separation_exists_d hZF schema.neg env α
 /-- ZF 证明任意公式模式的超限归纳。 -/
-theoremₛ ordInduction {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) :
+theoremₛ ordInduction .. (schema) :
     SemanticallyEntails.{0} SetTheory.ZF schema.inductionSentence :=
   entails_schema_imp fun hZF env =>
     Definitional.Project.UnarySchema.satisfies_inductionCore_of_progressive env schema
       (ordinalCounterexamples hZF schema env)
 /-- ZF 中按零、后继与极限三类序数表述的超限归纳。 -/
-theoremₛ ordInductionCases {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) :
+theoremₛ ordInductionCases .. (schema) :
     SemanticallyEntails.{0} SetTheory.ZF
       schema.caseInductionSentence :=
   entails_schema_imp fun hZF env =>
@@ -348,14 +347,14 @@ private theoremₛ delta0OrdinalCounterexamples {ℳ : Structure.{u}} (hKP : ℳ
     Definitional.Project.Formula.satisfies_neg_iff] using
       KP.separation_exists_d hKP schema.neg env α
 /-- KP 证明 `Δ₀` 公式模式的超限归纳。 -/
-theoremₛ delta0OrdInduction {parameterCount : Nat} (schema : Definitional.Project.Delta0UnarySchema parameterCount) :
+theoremₛ delta0OrdInduction .. (schema) :
     SemanticallyEntails.{0} SetTheory.KP
       schema.toUnarySchema.inductionSentence :=
   entails_schema_imp fun hKP env =>
     Definitional.Project.UnarySchema.satisfies_inductionCore_of_progressive env schema.toUnarySchema
       (delta0OrdinalCounterexamples hKP schema env)
 /-- KP 中按零、后继与极限三类序数表述的 `Δ₀` 超限归纳。 -/
-theoremₛ delta0OrdInductionCases {parameterCount : Nat} (schema : Definitional.Project.Delta0UnarySchema parameterCount) :
+theoremₛ delta0OrdInductionCases .. (schema) :
     SemanticallyEntails.{0} SetTheory.KP
       schema.toUnarySchema.caseInductionSentence :=
   entails_schema_imp fun hKP env =>

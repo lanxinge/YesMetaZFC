@@ -71,8 +71,7 @@ theoremₛ Ic_history_d.copy_cert_l
   obtain_dep ⟨R',S,_,a,_,_,mn',mb,_,_,_,_,_,_,map⟩ := own
   have eq := (smdl_unique_l I mn' mn).2
   subst R'
-  obtain_dep ⟨el,eU,eV,eD,et⟩ := adjacent.common_unique_l hZF common tree.omega mn mb map target.ext
-  chaseₛ
+  balance via [adjacent.common_unique_l hZF common tree.omega mn mb map target.ext]
 
 /-- 原操作列、支撑列及工作历史沿已选活动边同步延长。 -/
 theoremₛ Ic_history_d.copy_original_cert_l
@@ -96,8 +95,8 @@ theoremₛ Ic_history_d.copy_original_cert_l
       M.MemberSubset H H₁ ∧ M.MemberSubset QT QT₁ ∧ M.MemberSubset GT GT₁ ∧
       Ic_at_d H₁ m P C τ v Y γ ∧ Ic_bound_d I H₁ Q₁ P Rp τ m l ∧
       Ic_agree_d I N R B σ P Rp C τ ℓ.val l ψ U₁ V₂ Δ t := by
-  obtain_dep ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := hist.original_extend_l hZF tree hm lf levels next extension move payload
-  have bound₁ := hist.bound_extend_l hZF tree next extension hm.predecessor_mem bound
+  obtain_dep ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := fillₛ hist.original_extend_l via []
+  haveₛ bound₁ := hist.bound_extend_l via [hm.predecessor_mem]
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hk := (tree.diagram.model_domain k).mpr ⟨c,hc⟩
   have order i : Rd_entry_d i k T₁ ↔ Rd_entry_d i k T :=
@@ -110,15 +109,15 @@ theoremₛ Ic_history_d.copy_original_cert_l
   have eq := tree.diagram.model_function.2 n b' b hb' hb
   subst b'
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,map⟩ := own
-  obtain_dep ⟨κ,_,hξ⟩ := map.1.1.2.2 ξ.val ξ.property
-  obtain_dep ⟨ψ,_,hℓ⟩ := map.1.1.2.2 ℓ.val ℓ.property
-  obtain_dep ⟨F,_,he⟩ := map.1.1.2.2 e.val e.property
+  chaseₛ [map.1, ξ.property] at ξ.val as ⟨κ,_,hξ⟩
+  chaseₛ [map.1, ℓ.property] at ℓ.val as ⟨ψ,_,hℓ⟩
+  chaseₛ [map.1, e.property] at e.val as ⟨F,_,he⟩
   obtain_dep ⟨Y,v,C,γ,τ,r,H₁,ST₁,QT₁,GT₁,succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
     hist₁.copy_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data numbers source rank height loc quality
       hξ hℓ he hU hD rA rB hη square parent_image parent_small common next hn hm pred
       (extension.2.2.1 k c hc) (extension.2.2.1 n b hb) hd edge move
       ((entries n ℓ.val).mpr (Or.inr ⟨rfl,rfl⟩)) lf₁ ai an bound₁ above
   have eq := succ.eq hZF.1 extension.1
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

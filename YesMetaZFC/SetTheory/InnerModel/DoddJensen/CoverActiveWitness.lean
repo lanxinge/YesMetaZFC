@@ -67,14 +67,14 @@ theoremₛ Dj_active_degree_d.root_l (leg : Dj_leg_d k d X U θ T V f)
     ∃ s q, (∃ r, Rd_entry_d r q f) ∧ Nonempty (Dj_mark_m ω η B W P n s q) := by
   obtain_dep ⟨v,D,F,p,x,ve,dw,bd,nf,pw,xy,_,out,read⟩ := deg.witness_l Z t dst.old
   obtain ⟨m,_,_,_⟩ := leg.base_l Z ux
-  obtain ⟨_,rw⟩ := leg.gap_l Z ux ed src dst
+  obtain ⟨_,rw⟩ := fillₛ leg.gap_l via []
   obtain_dep ⟨_,oi,lx⟩ := m.level
   obtain_dep ⟨_,_,_,_,sx,sy,g⟩ := m.graph
   have fin := g.fin_map_l k sx sy (ja_value_trans_l K lx) m.trans
   obtainₛ A,ran := ⟪ranₛ(f)⟫ via g.inject.1
   have cl := fin.closed_image_l Z (ja_value_closed_l K oi lx) ran
   have ta := (ran θ).mpr ⟨d,m.move⟩
-  have fa := t.local_l Z cl ((ran W).mpr ⟨R,rw⟩) ta nf
+  haveₛ fa := t.local_l via [(ran W).mpr ⟨R,rw⟩]
   obtain_dep ⟨G,gf⟩ := (ran F).mp fa
   have fix {z} (zt : M.mem z T) (low : Ra_bounded_d v z) :=
     let h := leg.bounded_l Z (ed _ ve) low

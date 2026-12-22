@@ -15,7 +15,7 @@ theoremₛ rt_definable_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     (hU : M.mem U C) (hUC : M.MemberSubset U C) (hu : M.TransitiveSet U)
     (hn : Nonempty {x : M.Domain // M.mem x U}) {n} (φ : UnarySchema n) (ρ : Env (rt_model_l U hn) n) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ ∃ hx : M.mem x U, φ.denote ρ ⟨x, hx⟩ := by
-  obtain ⟨d, hd⟩ := (show ∃ d, M.mem d U from hn.elim fun x => ⟨x.val, x.property⟩)
+  obtainₛ d from (show ∃ d, M.mem d U from hn.elim fun x => ⟨x.val, x.property⟩)
   let d' : (rt_model_l U hn).Domain := ⟨d, hd⟩
   let e : Rt_env U n := fun i => if h : i.val < n then ρ.bound ⟨i.val, h⟩ else d'
   have he i : e i.castSucc = ρ.bound i := by
@@ -29,6 +29,6 @@ theoremₛ rt_definable_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
   apply (Definitional.ClosedFormula.denote_iff φ.code _).symm.trans
   apply Iff.of_eq
   apply congrArg (Definitional.ClosedFormula.denote (M := rt_model_l U hn) φ.code)
-  exact funext (Fin.cases rfl he)
+  rowₛ
 
 end YesMetaZFC.SetTheory.InnerModel

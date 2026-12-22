@@ -35,43 +35,42 @@ theoremₛ cr_rank_reals_l (hE : E.Models ZF)
   obtain_dep ⟨r,ir⟩ := cr_image_total_l hZFC h B
   have ground x y {p q : (N).Domain} (ix : Cr_image_d hZFC h x p) (iy : Cr_image_d hZFC h y q) :
       (N).mem p q ↔ M.mem x y := by
-    let σ : Env M 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
-    let τ : Env (N) 2 := ⟨Fin.cases p (fun _ => q),fun _ => p⟩
-    exact (cr_ground_elementary_l hZFC h (.mem (.bound 0) (.bound 1)) (by decide) σ τ
-      (Fin.cases ix (fun _ => iy))).symm
+    let σ := envₛ[x, y]
+    let τ := envₛ[p, q]
+    exact (cr_ground_elementary_l hZFC h (.mem (.bound 0) (.bound 1)) (by decide) σ τ (by rowₛ)).symm
   have wb := (ground _ _ iw ib).mpr hw
   have rb := (ground _ _ ir ib).mpr hB
   obtain_dep ⟨v,wv⟩ := (rel.left w).mp wb
   obtain_dep ⟨A,rA⟩ := (rel.left r).mp rb
   obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h m
-  obtain_dep ⟨_,trans,_,m₀⟩ := cr_rank_model_l hZFC h iw it ib above regular strong
-  let σ : Env M 2 := ⟨Fin.cases ω (fun _ => B),fun _ => ω⟩
-  let τ : Env (N) 2 := ⟨Fin.cases w (fun _ => r),fun _ => w⟩
+  obtain_dep ⟨_,trans,_,m₀⟩ := fillₛ cr_rank_model_l via []
+  let σ := envₛ[ω, B]
+  let τ := envₛ[w, r]
   let φ : Formula 1 2 := baire_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
   have closed := baire_free_l (𝒞 := kpair_convention_l) (.bound (0 : Fin 2)) (.bound 1) rfl rfl
   have source : Baire_d J w r := (baire_sat_l J NZ.1 τ (.bound 0) (.bound 1)).mp
-    ((cr_ground_elementary_l hZFC h φ closed σ τ (Fin.cases iw (fun _ => ir))).mp
+    ((cr_ground_elementary_l hZFC h φ closed σ τ (by rowₛ)).mp
       ((baire_sat_l I Z.1 σ (.bound 0) (.bound 1)).mpr ⟨h.omega,space⟩))
   let nb : Nonempty {p // (N).mem p b} := ⟨⟨w,wb⟩⟩
   let w₀ : (rt_model_l b nb).Domain := ⟨w,wb⟩
   let r₀ : (rt_model_l b nb).Domain := ⟨r,rb⟩
   let v₀ : (rt_model_l D nd).Domain := ⟨v,(rel.right v).mpr ⟨w,wv⟩⟩
   let A₀ : (rt_model_l D nd).Domain := ⟨A,(rel.right A).mpr ⟨r,rA⟩⟩
-  let ξ : Env (rt_model_l b nb) 2 := ⟨Fin.cases w₀ (fun _ => r₀),fun _ => w₀⟩
-  let ν : Env (rt_model_l D nd) 2 := ⟨Fin.cases v₀ (fun _ => A₀),fun _ => v₀⟩
+  let ξ := envₛ[w₀, r₀]
+  let ν := envₛ[v₀, A₀]
   have φξ : Formula.satisfies ξ φ := by
     let hK := ZF.modelsKP (ZFC.models_zf_l m₀)
     apply (baire_sat_l (kp_pair_l hK) m₀.1 ξ (.bound 0) (.bound 1)).mpr
     exact ⟨rt_omega_l trans nb NZ.1 w₀ source.1,fun x => (source.2 x.val).trans
       ⟨fun hf => fn0_function_l hK ((rt_fn_l trans nb NZ.1 w₀ w₀ x).mpr (fn0_of_function_l (ZF.modelsKP NZ) hf)),
         fun hf => fn0_function_l (ZF.modelsKP NZ) ((rt_fn_l trans nb NZ.1 w₀ w₀ x).mp (fn0_of_function_l hK hf))⟩⟩
-  have moved := (rel.truth_l hZFC h nb nd φ closed ξ ν (Fin.cases wv (fun _ => rA))).mp φξ
+  have moved := (rel.truth_l hZFC h nb nd φ closed ξ ν (by rowₛ)).mp φξ
   have localReal : (rt_model_l D nd).IsOmega v₀ ∧
       ∀ x : (rt_model_l D nd).Domain, E.mem x.val A ↔ Fn0_d v₀ v₀ x := by
     let hK := ZF.modelsKP (ZFC.models_zf_l model)
     have h := (baire_sat_l (kp_pair_l hK) model.1 ν (.bound 0) (.bound 1)).mp moved
     exact ⟨h.1,fun x => (h.2 x).trans ⟨fn0_of_function_l hK,fn0_function_l hK⟩⟩
-  have ew := image_omega_kp_l e inj full Z (ZF.modelsKP hE) h.omega
+  haveₛ ew := image_omega_kp_l via [Z, ZF.modelsKP hE, h.omega]
   have eq : v = e ω := by
     balance [rt_omega_eq_l, ZF.modelsKP, localReal.1.isOrdinal, ZFC.models_zf_l, localReal.1]
   refine_pack ⟨A,w,r,iw,source,eq ▸ wv,rA,?_,?_⟩
@@ -87,6 +86,6 @@ theoremₛ cr_rank_reals_l (hE : E.Models ZF)
       obtain_dep ⟨p,px⟩ := (rel.right x).mp (td A A₀.property x hx)
       exact ⟨p,(rel.compare p r x A px rA).2.mpr hx,px⟩
     · rintro ⟨p,hp,px⟩
-      exact (rel.compare p r x A px rA).2.mp hp
+      balance [rel.compare]
 
 end YesMetaZFC.SetTheory.Stationary

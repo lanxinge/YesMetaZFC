@@ -21,7 +21,7 @@ theoremₛ exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hp : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) body)) :
     ProvableCode 𝒩 (formula 𝒩 values (body.existsFreeTop SetSort.set)) := by
-  have he := numeralValues_prepend hv hi hn hg
+  haveₛ he := numeralValues_prepend via []
   unfold ProvableCode at hp ⊢
   obtain_dep ⟨proof, hp, hProof⟩ := hp
   exact ReducedProofLogicalConstruction.exists_introduction h𝒩
@@ -33,7 +33,7 @@ theoremₛ exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (numeral_point h𝒩 body hv hn) hp hProof
 
 theoremₛ exists_neg_forall_derives (body) :
-    Derives intrinsic_zfc_theory [] (.imp ((Formula.neg body).existsFreeTop SetSort.set) (.neg (body.forallFreeTop SetSort.set))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (.imp ((Formula.neg body).existsFreeTop SetSort.set) (.neg (body.forallFreeTop SetSort.set))) := by
   apply Derives.imp_intro
   apply Derives.neg_intro
   have hUniversal : Derives intrinsic_zfc_theory
@@ -43,7 +43,7 @@ theoremₛ exists_neg_forall_derives (body) :
   have hExistential : Derives intrinsic_zfc_theory
       [body.forallFreeTop SetSort.set, (Formula.neg body).existsFreeTop SetSort.set]
       ((Formula.neg body).existsFreeTop SetSort.set) :=
-    Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
+    Derives.assumption (by table_mem)
   refine_balance [Derives.exists_elim]
   change Derives intrinsic_zfc_theory _ .falsum
   exact Derives.neg_elim

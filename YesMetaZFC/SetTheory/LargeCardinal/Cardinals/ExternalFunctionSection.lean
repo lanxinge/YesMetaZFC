@@ -19,14 +19,13 @@ theoremₛ countable_ground_bk_l :
   obtain_dep ⟨M, hZFC, wf, e, he⟩ := SetTheory.countable_ground_l
   exact ⟨M, ⟨Bk_countable.of_surjective e he⟩, hZFC, wf⟩
 
-noncomputable def ext_eval_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
+noncomputable defₛ ext_eval_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     {F X Y : M.Domain} (function : M.IsSetFunctionFromTo I F X Y)
     (x : M.Domain) (hx : M.mem x X) : M.Domain :=
   Classical.choose (function.2.2 x hx)
 
-theoremₛ ext_eval_spec_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
-    {F X Y : M.Domain} (function : M.IsSetFunctionFromTo I F X Y)
-    (x : M.Domain) (hx : M.mem x X) :
+theoremₛ ext_eval_spec_l .. {I}
+    {F X Y} (function x hx) :
     M.mem (ext_eval_l function x hx) Y ∧
       M.PairMember I x (ext_eval_l function x hx) F :=
   Classical.choose_spec (function.2.2 x hx)
@@ -37,10 +36,10 @@ theoremₛ ext_eval_unique_l .. {I}
     (hxy : M.PairMember I x y F) :
     ext_eval_l function x hx = y := by balance [function.1.2, (ext_eval_spec_l function x hx).2]
 
-noncomputable def ext_internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
+noncomputable defₛ ext_internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
   Classical.choose (num_exists_l hKP k)
 
-theoremₛ ext_internal_num_spec_l {hKP} (k : Nat) :
+theoremₛ ext_internal_num_spec_l {hKP} (k) :
     Num_d k (ext_internal_num_l (M := M) (hKP := hKP) k) := by balance [Classical.choose_spec]
 
 /-! 外部读取内部 ω-共尾序列。标准初段接口把可达的内部索引读成宿主自然数，
@@ -58,7 +57,7 @@ theoremₛ cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
   have ff : M.IsSetFunctionFromTo I F ω α := by
     refine ⟨seq.2.1, seq.2.2, ?_⟩
     intro n hn
-    obtain ⟨k, hk⟩ := (seq.2.2 n).mp hn
+    obtainₛ k from (seq.2.2 n).mp hn
     exact ⟨k, cf.value_mem hn hk, hk⟩
   let s : Nat → M.Domain := fun k =>
     ext_eval_l ff (ext_internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k)
@@ -70,9 +69,9 @@ theoremₛ cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
   · intro i hi
     rcases cf.isLimit.2.2 with ⟨range, hRange, hUnion⟩
     obtain_dep ⟨value, hvalueRange, hivalue⟩ := (hUnion i).mp hi
-    obtain ⟨index, hindex⟩ := (hRange value).mp hvalueRange
-    have hindexω := ff.input_mem_of_pairMember hindex
-    obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply index) hindexω
+    obtainₛ index from (hRange value).mp hvalueRange
+    chaseₛ as hindexω : M.mem index ω
+    obtainₛ k from std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply index) hindexω
     have hnum : Num_d k (ext_internal_num_l (M := M)
         (hKP := ZF.modelsKP hZF0) k) := ext_internal_num_spec_l (M := M)
       (hKP := ZF.modelsKP hZF0) k
@@ -97,7 +96,7 @@ theoremₛ Smap_d.output_mem_of_pairMember_l
     {ω c d X Y j x y : M.Domain} (h : Smap_d ι ω c d X Y j)
     (hxy : M.PairMember ι x y j) :
     M.mem y Y := by
-  exact h.1.1.output_mem_of_pairMember hxy
+  chaseₛ
 
 theoremₛ It_cone_d.image_member_l
     (hZF0) {ω B Q G d N W P i f c X R}
@@ -108,9 +107,9 @@ theoremₛ It_cone_d.image_member_l
     (hxy : M.PairMember (kp_pair_l (ZF.modelsKP hZF0)) x y f) :
     M.mem y N := by balance [Smap_d.output_mem_of_pairMember_l, cone.elementary]
 
-noncomputable def Smap_d.host_l
-    {M : Structure} {𝒞 : OrderedPairConvention} {ι : 𝒞.Interpretation M}
-    {ω c d X Y j : M.Domain} (h : Smap_d ι ω c d X Y j) :
+noncomputable defₛ Smap_d.host_l
+    {M} {𝒞} {ι}
+    {ω c d X Y j} (h) :
     {x : M.Domain // M.mem x X} → {y : M.Domain // M.mem y Y} :=
   fun x => ⟨Smap_d.value_l h x.property, Smap_d.value_mem_l h x.property⟩
 
@@ -141,14 +140,12 @@ theoremₛ Smap_d.host_comp_l
     change Rd_entry_d x.1 (Smap_d.host_l middle (Smap_d.host_l left x)).1 l
     exact coherent.2 x.1 (Smap_d.host_l middle (Smap_d.host_l left x)).1 |>.mpr
       ⟨(Smap_d.host_l left x).1, hleft, hmiddle⟩
-  exact direct.1.1.1.2 x.1 _ _ (Smap_d.host_graph_l direct x) hcomp
+  balance [direct.1.1.1.2, x.1, Smap_d.host_graph_l]
 
 /-! 锥的每个 owner embedding 现在可直接作为 host 函数 section 使用。 -/
-noncomputable def It_cone_d.owner_host_l
-    (hZF0 : M.Models ZF) {ω B Q G d N W P i f c X R : M.Domain}
-    (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF0)) ω B Q G d N W P)
-    (hf : Rd_entry_d i f P) (hc : Rd_entry_d i c Q)
-    (mx : Smdl_d (kp_pair_l (ZF.modelsKP hZF0)) c X R) :
+noncomputable defₛ It_cone_d.owner_host_l
+    (hZF0) ..
+    (cone hf hc mx) :
     {x : M.Domain // M.mem x X} → {y : M.Domain // M.mem y N} :=
   Smap_d.host_l (cone.elementary i f c X R hf hc mx)
 
@@ -156,8 +153,7 @@ theoremₛ It_cone_d.owner_host_graph_l
     (hZF0) {ω B Q G d N W P i f c X R}
     (cone hf hc mx x) :
     M.PairMember (kp_pair_l (ZF.modelsKP hZF0)) x.1
-      (It_cone_d.owner_host_l hZF0 cone hf hc mx x).1 f := by
-  exact Smap_d.host_graph_l (cone.elementary i f c X R hf hc mx) x
+      (It_cone_d.owner_host_l hZF0 cone hf hc mx x).1 f := by balance [Smap_d.host_graph_l]
 
 /-! 沿原树边搬运 owner 时，锥的 `commute` 可直接提升为 host 值的相容性。
 这里的 `stage` 是阶段模型之间的实际 `Smap_d` 图，故结论同时保留

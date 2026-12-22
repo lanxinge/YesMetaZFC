@@ -20,7 +20,7 @@ include hi he
 
 theoremₛ image_ordinal_reflect_l (hEN : Extensional N) {α} (hα : N.IsOrdinal (e α)) : M.IsOrdinal α := by
   have eq {a b} (h : N.SameMembers (e a) (e b)) : M.SameMembers a b := by
-    have h := hi (hEN.eq_of_same_members (e a) (e b) h)
+    have h := hi (fillₛ hEN.eq_of_same_members .. h)
     exact h ▸ fun _ => Iff.rfl
   have mem {a b} := image_member_l e hi he (a := a) (b := b)
   refine ⟨fun x hx y hy => mem.mp (hα.transitive (e x) (mem.mpr hx) (e y) (mem.mpr hy)), ⟨?_, ?_⟩⟩
@@ -31,7 +31,7 @@ theoremₛ image_ordinal_reflect_l (hEN : Extensional N) {α} (hα : N.IsOrdinal
     rcases hα.wellOrder.linear.compare (e x) (mem.mpr hx) (e y) (mem.mpr hy) with h | h | h
     · exact Or.inl (eq h)
     · exact Or.inr (Or.inl (mem.mp h))
-    · exact Or.inr (Or.inr (mem.mp h))
+    · balance [Or.inr, mem.mp]
   · intro X hX hn
     obtain_dep ⟨x, hx⟩ := hn
     obtain_dep ⟨y, hy, hm⟩ := hα.wellOrder.least (e X) (by
@@ -45,20 +45,19 @@ theoremₛ image_cofinal_subset_l (hEM : Extensional M)
     (hF : ∀ X, (∃ x, N.mem x X) → ∃ x, N.mem x X ∧ ∀ y, N.mem y X → ¬ N.mem y x)
     {A α} (hA : M.IsCofinalSubset A α) : N.IsCofinalSubset (e A) (e α) := by
   have mem {a b} := image_member_l e hi he (a := a) (b := b)
-  have hα := image_ordinal_l e hi he hEM hF hA.1.1
+  haveₛ hα := image_ordinal_l via [hA.1.1]
   refine ⟨⟨hα, ?_, ?_⟩, ?_, ?_⟩
-  · obtain_dep ⟨x, hx⟩ := hA.1.2.1
-    exact ⟨e x, mem.mpr hx⟩
-  · chaseₛ [hA.1.2]
+  · obtainₛ x from hA.1.2.1
+    balance [mem.mpr]
+  · balance via [hA.1.2]
   · intro y hy
-    obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
-    balance [mem.mpr, hA.2.1]
+    balance [mem.mpr, hA.2.1] via [(he A y).mp hy]
   · intro y
     constructor
     · intro hy
       obtain ⟨x, hx, rfl⟩ := (he α y).mp hy
       obtain_dep ⟨z, hz, hxz⟩ := (hA.2.2 x).mp hx
-      exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
+      balance [mem.mpr]
     · rintro ⟨z, hz, hyz⟩
       obtain ⟨a, ha, rfl⟩ := (he A z).mp hz
       balance [hα.transitive, mem.mpr, hA.2.1]
@@ -82,14 +81,14 @@ theoremₛ name_rank_graph_l (S : M.Domain) : ∃ A F,
   let I₀ := I
   obtainₛ (via [ZF.rk_exists_l I hZF, rk_unique_l I hZF.1]) A, hA, F, hF, hf :=
     ⟪s ∈ S ↦ α | Rk_d(s, α)⟫ using I₀
-  exact ⟨A, F, hF, hf⟩
+  balance via []
 
 /-- 条目左坐标沿三条成员边下降，故普通集合秩严格减小。 -/
 theoremₛ name_rank_drop_l {s b t α β} (hs : Rk_d I s α) (ht : Rk_d I t β)
     (h : Entry_d M s b t) : M.mem α β := by
   obtain_dep ⟨p, hp, hpt⟩ := h
   obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
-  obtain ⟨γ, hγ⟩ := ZF.rk_exists_l I hZF p
+  obtainₛ γ from ZF.rk_exists_l I hZF p
   balance [ht.ordinal.transitive, ZF.rk_member_l, hγ.ordinal.transitive] via [ZF.rk_exists_l I hZF a]
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
@@ -107,17 +106,17 @@ theoremₛ support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
   obtainₛ F, hF, hf := ⟪s ∈ S ↦ t ∈ S | t = s⟫ using I
   have he s t : Entry_d M s t F ↔ M.mem s S ∧ t = s :=
     hf s t
-  obtain ⟨t, ht⟩ := nseq_exists_l M hZF hb hF (fun s v hsv => by
+  obtainₛ t from nseq_exists_l M hZF hb hF (fun s v hsv => by
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
-    exact ⟨S, hs, hS⟩)
-  obtain_dep ⟨V, hV⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  obtain_dep ⟨pairs,h⟩ := nseq_value_l O hZF hU hb ht hV e hv
+    balance via [])
+  obtainₛ V from name_value_l (R := R) (z := z) (U := U) ht.1
+  obtain_dep ⟨pairs,h⟩ := fillₛ nseq_value_l via []
   refine ⟨V, pairs, fun x y => (h x y).trans ?_⟩
   constructor
   · rintro ⟨s, v, hsv, hsx, hvy⟩
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
-    exact ⟨v, hs, hsx, hvy⟩
-  · chaseₛ
+    balance via []
+  · balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -159,13 +158,11 @@ theoremₛ ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t
     image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hβ
   obtain_dep ⟨S, htS, hS⟩ := qval_name_l ht
   obtain_dep ⟨A, F, hF, hf⟩ := name_rank_graph_l hZF S
-  obtain_dep ⟨V, _, hV⟩ := support_values_l hZF O hU hb hS e hv
+  obtain_dep ⟨V, _, hV⟩ := fillₛ support_values_l via []
   let ρ : Env E 3 := ((⟨fun _ => e S, fun _ => V⟩ : Env E 1).push (e F)).push V
   let φ : UnarySchema 3 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (.mem .newest (.bound 3)) (.forallE (.forallE
-      (.imp (entry_m (.bound 2) (.bound 1) (.bound 3))
-        (.imp (entry_m (.bound 2) .newest (.bound 4))
-          (.imp (Formula.isOrdinal (.bound 1)) (Formula.subset (.bound 1) .newest)))))) }
+    code := closedₛ set! (x y z u) ⟪
+      x ∈ u → ∀ v w, ⌜entry_m⌝ₚ(x, v, y) → ⌜entry_m⌝ₚ(x, w, z) → Ord(v) → v ⊆ w⟫ }
   have hφ a : φ.denote ρ a ↔ (a ∈ e S → ∀ y β,
       Entry_d E a y V → Entry_d E a β (e F) → (E).IsOrdinal y → (E).MemberSubset y β) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
@@ -185,17 +182,17 @@ theoremₛ ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t
     intro δ hδ
     obtain_dep ⟨v, c, hvc, _, hvδ⟩ := (qval_mem_l O hZF hU hsy).mp hδ
     have hvS := (supp_entry_l M hS hs hvc).1
-    obtain_dep ⟨ε, _, hvε⟩ := hF.2.2 v hvS
+    chaseₛ [hF] at v as ⟨ε, _, hvε⟩
     have hε := ((hf v ε).mp hvε).2
     have hv' := (image_entry_iff_l e hi he hP hE.1 v c s).mp hvc
-    have bound := (hφ (e v)).mp (ih (e v) (e c) hv') ((he S (e v)).mpr ⟨v, hvS, rfl⟩)
+    have bound := (hφ (e v)).mp (fillₛ ih .. hv') ((he S (e v)).mpr ⟨v, hvS, rfl⟩)
       δ (e ε) ((hV (e v) δ).mpr ⟨v, hvS, rfl, hvδ⟩)
       ((image_entry_iff_l e hi he hP hE.1 v ε F).mp hvε) (hy.mem hδ)
     have hεγ := (image_member_l e hi he).mpr (name_rank_drop_l hZF hε hγ hvc)
     rcases ordinal_subset_cases_l (ZF.modelsKP hE) (hy.mem hδ) (ord hε.ordinal) bound with hh | hh
     · exact hh.symm ▸ hεγ
     · exact (ord hγ.ordinal).transitive (e ε) hεγ δ hh))
-  obtain_dep ⟨β, _, htβ⟩ := hF.2.2 t htS
+  chaseₛ [hF] at t as ⟨β, _, htβ⟩
   have hβα := rk_unique_l I hZF.1 ((hf t β).mp htβ).2 hα
   subst β
   exact (hφ (e t)).mp (hall (e t)) ((he S (e t)).mpr ⟨t, htS, rfl⟩) x (e α)
@@ -205,9 +202,9 @@ theoremₛ ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t
 theoremₛ no_new_ordinals_l .. (hx) :
     ∃ α, M.IsOrdinal α ∧ e α = x := by
   obtain_dep ⟨t, _, ht⟩ := value_name_l x
-  obtain ⟨β, hβ⟩ := ZF.rk_exists_l I hZF t
+  obtainₛ β from ZF.rk_exists_l I hZF t
   have hβE := image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hβ.ordinal
-  have bound := ordinal_name_bound_l O hZF hU hb e hv he hi ht hx hβ
+  haveₛ bound := ordinal_name_bound_l via []
   rcases ordinal_subset_cases_l (ZF.modelsKP (preserves_zf_l O hZF hU)) hx hβE bound with hh | hh
   · exact ⟨β, hβ.ordinal, hh.symm⟩
   · obtain_dep ⟨α, hα, hαx⟩ := (he β x).mp hh
@@ -229,8 +226,7 @@ theoremₛ extension_wellFounded_l (wf : WellFounded M.mem) : WellFounded (E).me
       exact ih c ((image_member_l e hi he).mp (ZF.rk_member_l J ZE rν rx yx)) y rν
   refine ⟨fun x => ?_⟩
   obtain ⟨ν,rν⟩ := ZF.rk_exists_l J ZE x
-  obtain ⟨a,_,rfl⟩ := old rν.ordinal
-  balance [accessible]
+  balance via [old rν.ordinal]
 
 omit hb e hv he hi in
 /-- 一次取得实际地嵌入及全部序数的覆盖性。 -/

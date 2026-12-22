@@ -50,13 +50,13 @@ theoremₛ rth_row_restrict_l (sub : M.MemberSubset a b) :
   · rintro ⟨x,t,j,s,xt,js,xa,⟨l,lw,fn⟩,h⟩
     have code := h
     obtain_dep ⟨_,_,_,_,_,_,iw,idx,num,_⟩ := code
-    have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
+    haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
     exact ⟨⟨x,t,j,s,xt,js,sub _ xa,⟨l,lw,fn.mono_target_l I sub⟩,h⟩,
       (rth_scope_l k ⟨t,js,xt⟩).mpr ⟨xa,jw,l,lw,fn⟩⟩
   · rintro ⟨⟨x,t,j,s,xt,js,_,_,h⟩,scope⟩
     balance via [(rth_scope_l k ⟨t,js,xt⟩).mp scope]
 
-theoremₛ Rth_table_d.restrict_l (ot : M.IsOrdinal θ) (sub : M.MemberSubset a b)
+theoremₛ Rth_table_d.restrict_l (ot : M.IsOrdinal θ) (sub)
     (lo : Rth_table_d k ω c X θ n a p Q) (hi : Rth_table_d k ω c X θ n b p T) :
     M.mem z Q ↔ M.mem z T ∧ Rth_scope_d ω a z := by
   rcases lo with ⟨zero,f⟩ | ⟨i,in',A,ρ,su,g,t⟩ <;>
@@ -71,7 +71,7 @@ theoremₛ Rth_table_d.restrict_l (ot : M.IsOrdinal θ) (sub : M.MemberSubset a 
     constructor
     · rintro ⟨r,rs,q,qx,P,px,hit,w,tag,row⟩
       obtain ⟨yes,scope⟩ := (rth_row_restrict_l Z hw sub).mp row
-      exact ⟨⟨r,rs,q,qx,P,px,hit,w,tag,yes⟩,scope⟩
+      balance via []
     · rintro ⟨⟨r,rs,q,qx,P,px,hit,w,tag,row⟩,scope⟩
       exact ⟨r,rs,q,qx,P,px,hit,w,tag,(rth_row_restrict_l Z hw sub).mpr ⟨row,scope⟩⟩
 
@@ -86,14 +86,14 @@ theoremₛ Rth_table_d.scope_l (tab : Rth_table_d k ω c X θ n b p T) (zb : M.m
   obtain_dep ⟨_,x,t,j,s,xt,js,xb,⟨l,lw,fn⟩,_,_,_,_,_,_,iw,idx,num,_⟩ := leaf
   obtain ⟨xy,ty⟩ := xt.mem_l M tr zy
   have sy := (js.mem_l M tr ty).2
-  have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
+  haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
   refine (rth_scope_l k ⟨t,js,xt⟩).mpr ⟨(ht _).mpr ⟨xy,ob.mem xb⟩,jw,l,lw,fn.1,fn.2.1,?_⟩
   intro i il
   obtain_dep ⟨v,vb,iv⟩ := fn.2.2 i il
   exact ⟨v,(ht _).mpr ⟨(rd_entry_transitive_l tr sy iv).2,ob.mem vb⟩,iv⟩
 
 /-- 升到参数域的极限时，截面性质由真初段的整表推出。 -/
-theoremₛ Rth_table_d.closed_on_l (ot : M.IsOrdinal θ)
+theoremₛ Rth_table_d.closed_on_l (ot)
     (lim : M.IsLimitOrdinal β) (lu : Ja_value_d B β U) (ht : Ra_height_d ν U)
     (on : M.IsOrdinal ν) (tab : Rth_table_d k ω c X θ n ν p T)
     (earlier : ∀ a, M.mem a ν → ∃ Q, M.mem Q U ∧ Rth_table_d k ω c X θ n a p Q) :
@@ -101,7 +101,7 @@ theoremₛ Rth_table_d.closed_on_l (ot : M.IsOrdinal θ)
   have cl := (ja_value_closed_l K lim.1 lu).1
   refine ⟨cl,?_⟩
   intro E eu W cut
-  obtain_dep ⟨b,Y,bn,_,⟨_,_,ly,height⟩,ey,_⟩ := ja_layer_pair_l Z lim lu ht eu eu
+  obtain_dep ⟨b,Y,bn,_,⟨_,_,ly,height⟩,ey,_⟩ := fillₛ ja_layer_pair_l via []
   obtain_dep ⟨Q,qu,low⟩ := earlier b bn
   have ty := ja_value_trans_l K ly
   apply (cl.with_pred_l k qu).2 E eu W
@@ -111,8 +111,8 @@ theoremₛ Rth_table_d.closed_on_l (ot : M.IsOrdinal θ)
     fun zq => ((low.restrict_l Z hw ot (on.transitive _ bn) tab).mp zq).1⟩
 
 /-- 取界恰好为旧高度的整张表。它的每个截面由某一张真低表给出。 -/
-theoremₛ Rth_level_d.master_l (ot : M.IsOrdinal θ) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d B ν U) (ht : Ra_height_d ν U)
+theoremₛ Rth_level_d.master_l (ot) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d B ν U) (ht)
     (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
     (ux : M.MemberSubset U X) (old : ∀ W, M.mem W X → M.MemberSubset W κ → M.mem W U)
     (lev : Rth_level_d k ω c X θ n D ρ) (nr : M.MemberSubset ν ρ) (px : M.mem p X) :

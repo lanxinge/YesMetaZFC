@@ -11,10 +11,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rw_fiber_min_d (f : M.Domain → M.Domain → Prop) (D R i x : M.Domain) : Prop :=
+defₛ Rw_fiber_min_d (f : M.Domain → M.Domain → Prop) (D R i x : M.Domain) : Prop :=
   M.mem i D ∧ f i x ∧ ∀ j, M.mem j D → Rd_entry_d j i R → ¬ f j x
 
-def Rw_fiber_cmp_d (f : M.Domain → M.Domain → Prop) (D R x y : M.Domain) : Prop :=
+defₛ Rw_fiber_cmp_d (f) (D R x y : M.Domain) : Prop :=
   ∃ i, M.mem i D ∧ ∃ j, M.mem j D ∧
     Rw_fiber_min_d f D R i x ∧ Rw_fiber_min_d f D R j y ∧ Rd_entry_d i j R
 
@@ -27,7 +27,7 @@ theoremₛ rw_fiber_cmp_congr_l {f g} {D R x y}
   exact exists_congr fun i => and_congr_right fun _ => exists_congr fun j =>
     and_congr_right fun _ => and_congr (min i x) (and_congr (min j y) Iff.rfl)
 
-noncomputable def rw_fiber_min_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema (n + 2) where
+noncomputable defₛ rw_fiber_min_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema (n + 2) where
   code := closedₛ .conj (.mem (.bound 1) (.bound 2))
     (.conj (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 1) .newest)
       (Formula.forallMem (.bound 2) (.imp (rd_entry0_m .newest (.bound 2) (.bound 4))
@@ -35,15 +35,15 @@ noncomputable def rw_fiber_min_s {n} (φ : Delta0BinarySchema n) : Delta0BinaryS
   delta0 := deltaₛ .conj (.mem ..) (.conj (φ.delta0.bind_l _)
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.neg (φ.delta0.bind_l _)))))
 
-theoremₛ rw_fiber_min_sat_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
-    (D R i x : M.Domain) : (rw_fiber_min_s φ).toBinarySchema.denote ((ρ.push R).push D) i x ↔
+theoremₛ rw_fiber_min_sat_l (K : M.Models KP) .. (φ) (ρ : Env M n)
+    (D R i x) : (rw_fiber_min_s φ).toBinarySchema.denote ((ρ.push R).push D) i x ↔
       Rw_fiber_min_d (φ.toBinarySchema.denote ρ) D R i x := by
   simp only [schema_eval, rw_fiber_min_s, Rw_fiber_min_d, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_neg_iff, rd_entry0_sat_l K.1, binary_pred_sat_l]
   rfl
 
-noncomputable def rw_fiber_cmp_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema (n + 2) where
+noncomputable defₛ rw_fiber_cmp_s .. (φ) : Delta0BinarySchema (n + 2) where
   code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
     (.conj (binary_pred_m (rw_fiber_min_s φ).toBinarySchema (fun i => .bound ⟨i.val + 4, by omega⟩)
         (.bound 1) (.bound 3))
@@ -119,8 +119,8 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
     subst k
     exact ⟨i, hi, l, hl, hix, hlz, by balance [tr]⟩
   · intro x hx y hy
-    obtain_dep ⟨i, hi⟩ := minFor hx
-    obtain_dep ⟨j, hj⟩ := minFor hy
+    obtainₛ i from minFor hx
+    obtainₛ j from minFor hy
     rcases cmp hi.1 hj.1 with e | h | h
     · subst j; exact Or.inl (unique i hi.1 x y hi.2.1 hj.2.1)
     · exact Or.inr (Or.inl ⟨i, hi.1, j, hj.1, hi, hj, h⟩)
@@ -134,7 +134,7 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
       simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, binary_pred_sat_l]; rfl
     obtainₛ E, read := ⟪i ∈ D | sat(i)⟫ via₀ K
     have neE : ∃ i, M.mem i E := by
-      obtain_dep ⟨x, hx⟩ := ne
+      obtainₛ x from ne
       obtain_dep ⟨i, hi, hix⟩ := (image x).mp (sub x hx)
       exact ⟨i, (read i).mpr ⟨hi, x, hx, hix⟩⟩
     obtain_dep ⟨i, hi, hm⟩ := least (fun j hj => ((read j).mp hj).1) neE
@@ -144,7 +144,7 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
       exact (hm j ((read j).mpr ⟨hj, x, hx, hjx⟩)).elim
         (fun e => irr j hj (e ▸ hji)) (fun hij => irr i hiD (tr hiD hj hiD hij hji))
     refine ⟨x, hx, fun y hy => ?_⟩
-    obtain_dep ⟨j, hj⟩ := minFor (sub y hy)
+    obtainₛ j from minFor (sub y hy)
     rcases hm j ((read j).mpr ⟨hj.1, y, hy, hj.2.1⟩) with e | h
     · subst j; exact Or.inl (unique i hiD x y hix hj.2.1)
     · exact Or.inr ⟨i, hiD, j, hj.1, hix', hj, h⟩

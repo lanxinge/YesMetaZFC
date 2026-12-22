@@ -22,9 +22,9 @@ set_predicate Tn_name_d / tn_name_m (n U a) in M :=
 theoremₛ tn_name_delta_l {d} (n U a : Term d) : (tn_name_m n U a).IsDelta0 :=
   .disj (.mem _ _) (.disj (.atom _ _ _) (.existsMem _ (kpair0_delta_l ..)))
 
-noncomputable def Tn_names_d (n U N : M.Domain) : Prop := ∀ a, M.mem a N ↔ Tn_name_d n U a
+noncomputable defₛ Tn_names_d (n U N : M.Domain) : Prop := ∀ a, M.mem a N ↔ Tn_name_d n U a
 
-theoremₛ tn_names_exists_l (hZF : M.Models ZF) (n U : M.Domain) : ∃ N, Tn_names_d n U N := by
+theoremₛ tn_names_exists_l (hZF : M.Models ZF) (n U) : ∃ N, Tn_names_d n U N := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   letₛ N := ⟪a ∈ ((succₛ(n) as m) ∪ (U × U as P) as B) | Tn_name_d(n, U, a)⟫ using I with sep
   refine ⟨N, fun a => (sep a).trans (⟨And.right, fun ha => ⟨?_, ha⟩⟩)⟩
@@ -46,19 +46,19 @@ theoremₛ tn_value_unique_l (hKP : M.Models KP) {n s δ Z a x y}
   rcases hx with hx | ⟨rfl, rfl⟩ | hx <;> rcases hy with hy | ⟨he, rfl⟩ | hy
   · balance [hf.1.2]
   · exact (KP.mem_irrefl_d hKP n (he ▸ hf.input_mem_of_pairMember hx)).elim
-  · exact (disjoint y (hf.input_mem_of_pairMember hx) hy).elim
-  · exact (KP.mem_irrefl_d hKP a (hf.input_mem_of_pairMember hy)).elim
+  · exact (disjoint y (by chaseₛ) hy).elim
+  · exact (KP.mem_irrefl_d hKP a (by chaseₛ)).elim
   · rfl
   · exact (hy.not_transitive_l M (KP.mem_irrefl_d hKP) hn.transitive).elim
-  · exact (disjoint x (hf.input_mem_of_pairMember hy) hx).elim
+  · exact (disjoint x (by chaseₛ) hx).elim
   · exact (hx.not_transitive_l M (KP.mem_irrefl_d hKP) (he.symm ▸ hn.transitive)).elim
-  · exact (kpair_injective_l M hx hy).1
+  · chaseₛ
 
 theoremₛ tn_value_exists_l (hKP) {n s δ U Z a}
     (hs) (hδ : M.mem δ Z) (hU : M.MemberSubset U Z) (ha : Tn_name_d n U a) :
     ∃ x, M.mem x Z ∧ Tn_value_d n s δ a x := by
   rcases ha with ha | rfl | ⟨x, hx, hp⟩
-  · obtain_dep ⟨x, hx, he⟩ := (fn0_function_l hKP hs).2.2 a ha
+  · chaseₛ [(fn0_function_l hKP hs)] at a as ⟨x, hx, he⟩
     exact ⟨x, hx, Or.inl he⟩
   · exact ⟨δ, hδ, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
   · exact ⟨x, hU x hx, Or.inr (Or.inr hp)⟩
@@ -81,7 +81,7 @@ theoremₛ tn_assign_exists_l (hZF) {n s δ U Z N b e}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hf := fn0_function_l (ZF.modelsKP hZF) he
   have total i (hi : M.mem i b) : ∃ x, M.mem x Z ∧ (∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x) := by
-    obtain_dep ⟨a, ha, hia⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨a, ha, hia⟩
     balance via [tn_value_exists_l (ZF.modelsKP hZF) hs hδ hU ((names a).mp ha)]
   have unique i x y (hx : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x) (hy : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a y) : x = y := by
     obtain_dep ⟨a, ha, hx⟩ := hx
@@ -90,7 +90,7 @@ theoremₛ tn_assign_exists_l (hZF) {n s δ U Z N b e}
     subst a'
     balance [tn_value_unique_l, ZF.modelsKP]
   obtainₛ r, hr, spec := ⟪i ∈ b ↦ x ∈ Z | ∃ a, Rd_entry_d(i, a, e) ∧ Tn_value_d(n, s, δ, a, x)⟫ using I
-  case bound => exact fun i x hi hx => by obtain_dep ⟨y, hy, hy'⟩ := total i hi; exact unique i x y hx hy' ▸ hy
+  case bound => balance via []
   refine ⟨r, ⟨hr.1.1, fun i x => (spec i x).trans (
     ⟨And.right, fun hh => ⟨?_, hh⟩⟩)⟩, by balance [fn0_of_function_l]⟩
   balance [hf.input_mem_of_pairMember] via [hh]
@@ -197,8 +197,8 @@ theoremₛ tf_fill_iff_l {ω X Z n s h δ b e r f g}
     by_cases hi : M.mem i ω
     · by_cases hx : M.mem x X
       · exact (matrix i hi x hx).trans (old i x hi).symm
-      · exact iff_of_false (fun h => hx (hg.output_mem_of_pairMember h)) (fun h => hx (hf.output_mem_of_pairMember h))
-    · exact iff_of_false (fun h => hi (hg.input_mem_of_pairMember h)) (fun h => hi (hf.input_mem_of_pairMember h))
+      · exact iff_of_false (fun h => hx (by chaseₛ)) (fun h => hx (by chaseₛ))
+    · exact iff_of_false (fun h => hi (by chaseₛ)) (fun h => hi (by chaseₛ))
   · exact fun agree i hi x _ => (agree i x).trans (old i x hi)
 
 end YesMetaZFC.SetTheory.Internal
@@ -251,14 +251,14 @@ theoremₛ tm_assign_iff_l {Z A e ν E n h s} (names : Fn0_d n Z E)
     ⟨fun ⟨a, _, ha, hx⟩ => (assign.2 i x).mpr ⟨a, ha, hx⟩,
       fun hx => by
         obtain_dep ⟨a, ha, hx⟩ := (assign.2 i x).mp hx
-        exact ⟨a, (fn0_function_l (ZF.modelsKP hZF) names).output_mem_of_pairMember ha, ha, hx⟩⟩
+        chaseₛ⟩
   constructor
   · intro matrix i x
     by_cases hi : M.mem i n
     · by_cases hx : M.mem x A
       · exact (matrix i hi x hx).trans (read i x)
-      · exact iff_of_false (fun h => hx (flat.output_mem_of_pairMember h)) (fun h => hx (fn.output_mem_of_pairMember h))
-    · exact iff_of_false (fun h => hi (flat.input_mem_of_pairMember h)) (fun h => hi (fn.input_mem_of_pairMember h))
+      · exact iff_of_false (fun h => hx (by chaseₛ)) (fun h => hx (by chaseₛ))
+    · exact iff_of_false (fun h => hi (by chaseₛ)) (fun h => hi (by chaseₛ))
   · exact fun agree i _ x _ => (agree i x).trans (read i x).symm
 
 end YesMetaZFC.SetTheory.Internal
@@ -296,10 +296,10 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
     ∃ x, Rd_entry_d(i, x, s) ∧ ((x = ν ∧ a = e) ∨ (x ≠ ν ∧ KPair_d(a, x, x)))⟫ using Q
   case total =>
     intro i hi
-    obtain_dep ⟨x, _, hx⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨x, _, hx⟩
     by_cases eq : x = ν
     · exact ⟨e, ⟨x, hx, Or.inl ⟨eq, rfl⟩⟩⟩
-    · obtain_dep ⟨a, ha⟩ := (Q).total x x
+    · obtainₛ a from (Q).total x x
       exact ⟨a, ⟨x, hx, Or.inr ⟨eq, ha⟩⟩⟩
   case unique =>
     intro i _ a b ha hb
@@ -320,7 +320,7 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
   have quote i a : Rd_entry_d i a E ↔ ∃ x, Rd_entry_d i x s ∧
       ((x = ν ∧ a = e) ∨ (x ≠ ν ∧ KPair_d M a x x)) :=
     (graph i a).trans (
-      ⟨And.right, fun ⟨x, hx, ha⟩ => ⟨fn.input_mem_of_pairMember hx, x, hx, ha⟩⟩)
+      ⟨And.right, fun ⟨x, hx, ha⟩ => ⟨by chaseₛ, x, hx, ha⟩⟩)
   have transfer {y a μ x} (mark : (y = ν ∧ a = e) ∨ (y ≠ ν ∧ KPair_d M a y y)) :
       Tn_value_d e e μ a x ↔ (y = ν ∧ x = μ) ∨ (y ≠ ν ∧ x = y) := by
     rcases mark with ⟨hy, ha⟩ | ⟨hne, code⟩
@@ -333,7 +333,7 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
         fun h => h.elim (fun h => (hne h.1).elim) (fun h => h.2.symm ▸ v)⟩
   have select i y (hy : Rd_entry_d i y s) : ∃ a, Rd_entry_d i a E ∧
       ((y = ν ∧ a = e) ∨ (y ≠ ν ∧ KPair_d M a y y)) := by
-    obtain_dep ⟨a, _, ha⟩ := ef.2.2 i (fn.input_mem_of_pairMember hy)
+    chaseₛ [ef] at i as ⟨a, _, ha⟩
     obtain_dep ⟨x, hx, mark⟩ := (quote i a).mp ha
     exact ⟨a, ha, fn.1.2 i x y hx hy ▸ mark⟩
   have assign : Tn_assign_d e e ν E s := by
@@ -346,7 +346,7 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
     · rintro ⟨a, ha, value⟩
       obtain_dep ⟨y, hy, mark⟩ := (quote i a).mp ha
       rcases (transfer mark).mp value with ⟨hyν, hxν⟩ | ⟨_, hxy⟩
-      · exact (hyν.trans hxν.symm) ▸ hy
+      · balance [hyν.trans]
       · exact hxy.symm ▸ hy
   refine ⟨E, by balance [fn0_of_function_l] , assign, quote, fun μ r hr i x => ?_⟩
   refine (hr.2 i x).trans ⟨?_, ?_⟩

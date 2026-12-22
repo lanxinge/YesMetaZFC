@@ -37,7 +37,7 @@ theoremₛ cl_slice_exists_l (K) (sep : Sep_schema_d M) {i β p}
     (o : M.IsOrdinal β) : ∃ A R θ F, Cl_slice0_d i β p A R θ F := by
   obtainₛ A, cut := ⟪x ∈ β | ∃ j ∈ i, rd_entry0_sat_l(j, x, p)⟫ via₀ K
   have sub : M.MemberSubset A β := fun x hx => ((cut x).mp hx).1
-  obtain_dep ⟨R,hR⟩ := rd_fun_exists_l K .mem A A A
+  obtainₛ R from rd_fun_exists_l K .mem A A A
   have edge {x y} := cl_mem_graph_l (x := x) (y := y) K hR
   have wf : Wf_rel_d A R := by
     intro B h ne
@@ -97,7 +97,7 @@ theoremₛ cl_slice_unique_l (K sep) {i β p A R θ F A' R' θ' F' : M.Domain}
   have sub {θ F θ' F'} (u : Wc_iso_d A R θ F) (v : Wc_iso_d A R θ' F') : M.MemberSubset θ θ' := by
     intro x hx
     obtain_dep ⟨a,ha,ax⟩ := u.onto x hx
-    obtain_dep ⟨y,hy,ay⟩ := v.function.2.1 a ha
+    chaseₛ [v.function] at a as ⟨y,hy,ay⟩
     exact (wc_value_unique_l K.1 sep wf ⟨F,u.graph_l,ax⟩ ⟨F',v.graph_l,ay⟩).symm ▸ hy
   exact K.1.eq_of_same_members θ θ' fun x => ⟨sub f f' x,sub f' f x⟩
 
@@ -153,13 +153,13 @@ theoremₛ cl_slice_point_l (K sep)
   refine ⟨fun hx => ?_,fun hx => ?_⟩
   · obtain_dep ⟨a,ha,ax⟩ := lo.onto x hx
     have aB := g.carrier_l.mpr ⟨sub a (h.1 a ha),(h.carrier_l.mp ha).2⟩
-    obtain_dep ⟨v,_,av⟩ := hi.function.2.1 a aB
+    chaseₛ [hi.function] at a as ⟨v,_,av⟩
     have eq := cl_slice_rank_l K sep (o.mem bγ) sub h g ax av
     exact eq.symm ▸ ((hi.graph_l.2 β y by₀).2.2 v).mpr
       ⟨a,aB,(cl_mem_graph_l K g.2.2.1).mpr ⟨aB,bg,h.1 a ha⟩,av⟩
   · obtain_dep ⟨a,ha,ab,ax⟩ := ((hi.graph_l.2 β y by₀).2.2 x).mp hx
     have aA := h.carrier_l.mpr ⟨((cl_mem_graph_l K g.2.2.1).mp ab).2.2,(g.carrier_l.mp ha).2⟩
-    obtain_dep ⟨v,vθ,av⟩ := lo.function.2.1 a aA
+    chaseₛ [lo.function] at a as ⟨v,vθ,av⟩
     exact cl_slice_rank_l K sep (o.mem bγ) sub h g av ax ▸ vθ
 
 end YesMetaZFC.SetTheory.Pmax

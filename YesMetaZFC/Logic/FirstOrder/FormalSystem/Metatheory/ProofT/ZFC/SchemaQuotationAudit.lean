@@ -135,7 +135,7 @@ theoremₛ no_legacy_nat_representation
   exact inconsistent_of_quote_collision (T := intrinsic_zfc_theory) (code := code)
     (left := formula) (right := Formula.hilbertize SetSort.set formula)
     condition (quote_hilbertize formula).symm
-    (positive code formula hPair.1)
+    (fillₛ positive .. hPair.1)
     (negative code (Formula.hilbertize SetSort.set formula) hPair.2) hConsistent
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaQuotationAudit

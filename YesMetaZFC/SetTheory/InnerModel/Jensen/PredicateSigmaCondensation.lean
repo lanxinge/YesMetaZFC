@@ -23,7 +23,7 @@ theoremₛ pr_exists_base_l (h : M.Models KP) {c X A R}
       φ.toUnarySchema.denote (pr_env_l I (hs := hs) ρ) y.val := by
     have env : pr_env_l I (hs := hs) (ρ.push y) = (pr_env_l I (hs := hs) ρ).push y.val := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     rw [pr_base_sat_l I h hs hx _ _ φ.delta0, env, UnarySchema.denote_iff]
   exact ⟨fun ⟨y, hy⟩ => ⟨y.val, y.property, (read y).mp hy⟩,
     fun ⟨y, hy, he⟩ => ⟨⟨y, hy⟩, (read ⟨y, hy⟩).mpr he⟩⟩
@@ -45,28 +45,26 @@ theoremₛ spred_s1_rud_closed_l (h) {X A Y B j}
   let fn := hj.inject.1
   constructor
   · intro k a b c ha hb hc y hky
-    obtain_dep ⟨a', ha', ea⟩ := fn.2.2 a ha
-    obtain_dep ⟨b', hb', eb⟩ := fn.2.2 b hb
-    obtain_dep ⟨c', hc', ec⟩ := fn.2.2 c hc
-    let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
-      ⟨Fin.cases ⟨a, ha⟩ (Fin.cases ⟨b, hb⟩ (fun _ => ⟨c, hc⟩)), fun _ => ⟨a, ha⟩⟩
-    let η : Env (smdl_structure_l I (R := S) ht.1.2.1) 3 :=
-      ⟨Fin.cases ⟨a', ha'⟩ (Fin.cases ⟨b', hb'⟩ (fun _ => ⟨c', hc'⟩)), fun _ => ⟨a', ha'⟩⟩
+    chaseₛ [fn] at a as ⟨a', ha', ea⟩
+    chaseₛ [fn] at b as ⟨b', hb', eb⟩
+    chaseₛ [fn] at c as ⟨c', hc', ec⟩
+    let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | a, b, c]
+    let η := envₛ[(smdl_structure_l I (R := S) ht.1.2.1) | a', b', c']
     let φ := jc_rud_s k
     have read (r : Env M 3) t : φ.toUnarySchema.denote r t ↔ Rd_fun_d k (r.bound 0) (r.bound 1) (r.bound 2) t := by
       simp only [schema_read, φ, jc_rud_s, rd_graph_sat_l h]; rfl
     obtain_dep ⟨v, hvY, hkv⟩ := hB.1.exists_l h k ha' hb' hc'
     have tr := hj.source (.existsE (pr_base_m φ.code.erase)) (pr_base_closed_l _ φ.code.closed)
-      (.existsE (.bounded (.pure φ.delta0))) ρ η (Fin.cases ea (Fin.cases eb (fun _ => ec)))
+      (.existsE (.bounded (.pure φ.delta0))) ρ η (by rowₛ)
     have target := (pr_exists_base_l I h ht hy η φ).mpr ⟨v, hvY, by balance [Iff.mpr, read, pr_env_l]⟩
     obtain_dep ⟨w, hwX, hkw⟩ := (pr_exists_base_l I h hs hx ρ φ).mp (tr.mpr target)
     exact rd_fun_unique_l h.1 ((read (pr_env_l I (hs := hs) ρ) w).mp hkw) hky ▸ hwX
   · intro x hx' v hv
-    obtain_dep ⟨u, hu, ex⟩ := fn.2.2 x hx'
+    chaseₛ [fn] at x as ⟨u, hu, ex⟩
     let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1 := ⟨fun _ => ⟨x, hx'⟩, fun _ => ⟨x, hx'⟩⟩
     let η : Env (smdl_structure_l I (R := S) ht.1.2.1) 1 := ⟨fun _ => ⟨u, hu⟩, fun _ => ⟨u, hu⟩⟩
-    obtain ⟨w, hw⟩ := ra_cut_exists_l h B u
-    let p : Formula 1 1 := .existsE (pr_cut_m (.bound 1) .newest)
+    obtainₛ w from ra_cut_exists_l h B u
+    let p := class! ⟪x | ∃ y, ⌜pr_cut_m⌝ₚ(x, y)⟫
     have cl : p.FreeClosed := pr_cut_closed_l (.bound 1 : Term 2) .newest rfl rfl
     have tr := hj.source p cl (.existsE (.bounded (.cut _ _))) ρ η (fun _ => ex)
     obtain_dep ⟨z, hz, hcut⟩ := (pr_exists_cut_l I h hs hx ρ).mp
@@ -101,11 +99,11 @@ theoremₛ spred_sigma1_condensation_l (Z) {ω A B C D a j}
   let K := ZF.models_kpi_l Z
   have td := ja_value_trans_l K hd
   have cd := ja_value_closed_l K oa hd
-  have cc := spred_s1_rud_closed_l I (ZF.modelsKP Z) ed hc td cd
+  haveₛ cc := spred_s1_rud_closed_l via [ZF.modelsKP Z]
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
   apply ra_covered_level_l Z hc cc
   intro x hx
-  obtain_dep ⟨y, hy, hxy⟩ := hj.inject.1.2.2 x hx
+  chaseₛ [hj.inject] at x as ⟨y, hy, hxy⟩
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1 := ⟨fun _ => ⟨x, hx⟩, fun _ => ⟨x, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) ht.1.2.1) 1 := ⟨fun _ => ⟨y, hy⟩, fun _ => ⟨y, hy⟩⟩
   have eq := hj.source pr_generation_m pr_generation_closed_l pr_generation_sigma1_l ρ η (fun _ => hxy)
@@ -120,16 +118,16 @@ theoremₛ spred_cofinal_level_l (Z) {ω A B X Y a j}
   apply ra_covered_level_l Z ty cy
   intro y hy
   obtain_dep ⟨U, V, huv, hyV⟩ := cof y hy
-  have hU := hj.inject.1.input_mem_of_pairMember huv
-  have hV := hj.inject.1.output_mem_of_pairMember huv
-  obtain ⟨ρ, hρ, cert⟩ := pr_generation_pool_total_l I Z hw sx oa hx hU
+  chaseₛ as hU : M.mem U X
+  chaseₛ as hV : M.mem V Y
+  obtain ⟨ρ, hρ, cert⟩ := fillₛ pr_generation_pool_total_l via []
   have ex i := hj.inject.1.2.2 (ρ.bound i).val (ρ.bound i).property
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 8 :=
     ⟨fun i => ⟨Classical.choose (ex i), (Classical.choose_spec (ex i)).1⟩, fun _ => ⟨V, hV⟩⟩
   have graph i : M.PairMember I (ρ.bound i).val (η.bound i).val j := (Classical.choose_spec (ex i)).2
   have eq : (η.bound 7).val = V := hj.inject.1.1.2 _ _ _ (graph 7) (hρ.symm ▸ huv)
   exact pr_generation_pool_sound_l I Z hw sy ty η
-    ((hj.source pr_generation_pool_m pr_generation_pool_closed_l (.bounded pr_generation_pool_delta_l) ρ η graph).mp cert)
+    ((fillₛ hj.source .. pr_generation_pool_closed_l (.bounded pr_generation_pool_delta_l) ρ η graph).mp cert)
     (eq.symm ▸ hyV)
 
 theoremₛ pr_level_at_sigma1_l {n} (a U : Term n) : Pr_sigma1_d (pr_level_at_m a U) :=
@@ -141,16 +139,15 @@ theoremₛ Spred_s0map_d.level_l (Z) {c d X Y A B R S j a b U V}
     (tx : M.TransitiveSet X) (ty) (cl : Ra_closed_d A X)
     (ab : M.PairMember I a b j) (uv : M.PairMember I U V j) (oa)
     (hU : Ja_value_d A a U) : M.IsOrdinal b ∧ Ja_value_d B b V := by
-  let i : {x // M.mem x X} := ⟨a,f.inject.1.input_mem_of_pairMember ab⟩
-  let i' : {x // M.mem x Y} := ⟨b,f.inject.1.output_mem_of_pairMember ab⟩
+  let i : {x // M.mem x X} := ⟨a,by chaseₛ⟩
+  let i' : {x // M.mem x Y} := ⟨b,by chaseₛ⟩
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨U,f.inject.1.input_mem_of_pairMember uv⟩ (fun _ => i),fun _ => i⟩
+    envₛ[⟨U,f.inject.1.input_mem_of_pairMember uv⟩, i]
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨V,f.inject.1.output_mem_of_pairMember uv⟩ (fun _ => i'),fun _ => i'⟩
+    envₛ[⟨V,f.inject.1.output_mem_of_pairMember uv⟩, i']
   have sat := (pr_level_at_sat_l I Z sx tx cl ρ (.bound 1) .newest).mpr ⟨oa,hU⟩
   exact pr_level_at_sound_l I Z sy ty η (.bound 1) .newest
-    (f.sigma1_forward_l I (pr_level_at_sigma1_l ..) (pr_level_at_closed_l _ _ rfl rfl) ρ η
-      (Fin.cases uv (fun _ => ab)) sat)
+    (f.sigma1_forward_l I (pr_level_at_sigma1_l ..) (pr_level_at_closed_l _ _ rfl rfl) ρ η (by rowₛ) sat)
 
 /-- 原层和坍塌层的宏观索引可比较，逆坍塌把每个可见层的索引送到原层索引以下。 -/
 theoremₛ spred_sigma1_height_l (Z) {A B C D b a j}
@@ -162,32 +159,29 @@ theoremₛ spred_sigma1_height_l (Z) {A B C D b a j}
   have cc := ja_value_closed_l K ob hc
   have cd := ja_value_closed_l K oa hd
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-  let src (x : {x // M.mem x C}) (y : {x // M.mem x C}) : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 :=
-    ⟨Fin.cases y (fun _ => x), fun _ => x⟩
-  let dst (x : {x // M.mem x D}) (y : {x // M.mem x D}) : Env (smdl_structure_l I (R := S) ht.1.2.1) 2 :=
-    ⟨Fin.cases y (fun _ => x), fun _ => x⟩
+  let src (x : {x // M.mem x C}) (y : {x // M.mem x C}) := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, x]
+  let dst (x : {x // M.mem x D}) (y : {x // M.mem x D}) := envₛ[(smdl_structure_l I (R := S) ht.1.2.1) | y, x]
   have indices i (hi : M.mem i b) k (ik : M.PairMember I i k j) : M.mem k a := by
     obtain ⟨U, hu⟩ := ja_value_exists_l K A i
-    have ui := ja_value_mem_l K hi hu hc
-    obtain_dep ⟨V, hv, uv⟩ := hj.inject.1.2.2 U ui
+    haveₛ ui := ja_value_mem_l via []
+    chaseₛ [hj.inject] at U as ⟨V, hv, uv⟩
     let ρ := src ⟨i, ja_value_ordinals_l K ob hc i hi⟩ ⟨U, ui⟩
-    let η := dst ⟨k, hj.inject.1.output_mem_of_pairMember ik⟩ ⟨V, hv⟩
-    let p : Formula 1 2 := pr_level_at_m (.bound 1) .newest
+    let η := dst ⟨k, by chaseₛ⟩ ⟨V, hv⟩
+    let p := set! (x y) ⟪⌜pr_level_at_m⌝ₚ(y, x)⟫
     have tr := hj.source p (pr_level_at_closed_l (.bound 1 : Term 2) .newest rfl rfl)
-      (pr_level_at_sigma1_l _ _) ρ η (Fin.cases uv (fun _ => ik))
+      (pr_level_at_sigma1_l _ _) ρ η (by rowₛ)
     have hk := (pr_level_at_sat_l I Z ht td cd η (.bound 1) .newest).mp
       (tr.mp ((pr_level_at_sat_l I Z hs tc cc ρ (.bound 1) .newest).mpr ⟨ob.mem hi, hu⟩))
     balance [ra_level_lt_l, hk.1, hk.2]
   have strict i k x y (ix : M.PairMember I i x j) (ky : M.PairMember I k y j) (hik : M.mem i k) : M.mem x y := by
-    let ρ := src ⟨i, hj.inject.1.input_mem_of_pairMember ix⟩ ⟨k, hj.inject.1.input_mem_of_pairMember ky⟩
-    let η := dst ⟨x, hj.inject.1.output_mem_of_pairMember ix⟩ ⟨y, hj.inject.1.output_mem_of_pairMember ky⟩
-    let p : Formula 1 2 := pr_mem_m (.bound 1) .newest
+    let ρ := src ⟨i, by chaseₛ⟩ ⟨k, by chaseₛ⟩
+    let η := dst ⟨x, by chaseₛ⟩ ⟨y, by chaseₛ⟩
+    let p := set! (x y) ⟪⌜pr_mem_m⌝ₚ(y, x)⟫
     have tr := hj.source p (pr_mem_closed_l (.bound 1 : Term 2) .newest rfl rfl)
-      (.bounded (.member _ _)) ρ η (Fin.cases ky (fun _ => ix))
+      (.bounded (.member _ _)) ρ η (by rowₛ)
     balance [Iff.mp, pr_mem_sat_l, (tr.mp ((pr_mem_sat_l I h hs ρ (.bound 1) .newest).mpr hik))]
-  let ρ : Env M 2 := ⟨Fin.cases j (fun _ => b), fun _ => a⟩
-  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 2)) (.forallE
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) (Formula.subset (.bound 1) .newest))) }
+  let ρ := envₛ[j, b]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x R z) ⟪x ∈ z → ∀ y, ⟨x, y⟩[𝒞] ∈ R → x ⊆ y⟫ }
   have sat i : φ.denote ρ i ↔ (M.mem i b → ∀ k, M.PairMember I i k j → M.MemberSubset i k) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]; rfl
@@ -196,14 +190,14 @@ theoremₛ spred_sigma1_height_l (Z) {A B C D b a j}
     apply (sat i).mpr
     intro hi k ik t ht'
     have ti := ob.transitive i hi t ht'
-    obtain_dep ⟨x, _, tx⟩ := hj.inject.1.2.2 t (ja_value_ordinals_l K ob hc t ti)
-    have hx := strict t i x k tx ik ht'
+    chaseₛ [hj.inject, (ja_value_ordinals_l K ob hc t ti)] at t as ⟨x, _, tx⟩
+    haveₛ hx := strict via []
     rcases KP.ordinal_trichotomy_l h (ob.mem ti) (oa.mem (indices t ti x tx)) with rfl | htX | hxT
     · exact hx
     · exact (oa.mem (indices i hi k ik)).transitive x hx t htX
     · exact (KP.mem_irrefl_d h x ((sat t).mp (ih t ht') ti x tx x hxT)).elim)
   intro i hi
-  obtain_dep ⟨k, _, ik⟩ := hj.inject.1.2.2 i (ja_value_ordinals_l K ob hc i hi)
+  chaseₛ [hj.inject, (ja_value_ordinals_l K ob hc i hi)] at i as ⟨k, _, ik⟩
   have hk := indices i hi k ik
   rcases KP.ordinal_trichotomy_l h (ob.mem hi) (oa.mem hk) with rfl | hiK | hkI
   · exact hk

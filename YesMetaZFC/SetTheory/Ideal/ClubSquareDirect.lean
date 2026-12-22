@@ -42,7 +42,7 @@ theoremₛ oc_shelah_direct_l (Z) {κ ν α T D a}
     have hit b (bx : M.mem b x) : ∃ y, M.mem y x ∧ M.mem b y ∧ M.mem y D := by
       obtain ⟨y,yx,by',yc⟩ := acc.2 b bx
       rcases ((direct y).mp yc).2 with yd | ya
-      · exact ⟨y,yx,by',yd.1⟩
+      · balance [yd.1]
       · obtain ⟨z,zy,bz,zd⟩ := ya.2 b by'
         exact ⟨z,(ao.mem xα).transitive y yx z zy,bz,zd⟩
     obtain ⟨b,bx,_⟩ := acc.1

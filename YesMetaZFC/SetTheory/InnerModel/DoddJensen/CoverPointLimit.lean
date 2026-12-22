@@ -35,8 +35,8 @@ theoremₛ Dj_numbered_map_d.no_chain_l
   obtain_dep ⟨big,v,u,U,rfl,rfl,iv,ru,vu,wu,hu⟩ := right.source_l C hw
   obtain_dep ⟨L,fn⟩ := chain.2.1
   have inside := fn.retarget_l (C := F.val) rows
-  obtain_dep ⟨B,h⟩ := w.chain_l C hw iv vt inside
-  obtain_dep ⟨p,seq,records⟩ := h.reserve_l C hw w inside ru vu wu hu
+  obtain_dep ⟨B,h⟩ := fillₛ w.chain_l via [vt]
+  obtain_dep ⟨p,seq,records⟩ := fillₛ h.reserve_l via []
   obtain_dep ⟨a,av,early⟩ := right.capture_l Z num wide seq
   obtain_dep ⟨b,bv,κ,kb,c,cb,E,r,ak,left,lower⟩ := closed a av
   have ov := big.limit.1

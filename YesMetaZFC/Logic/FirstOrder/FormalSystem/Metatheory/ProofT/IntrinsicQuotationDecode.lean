@@ -11,7 +11,7 @@ open _root_.YesMetaZFC.Automation.ObjectHorn
 set_option autoImplicit false
 
 mutual
-noncomputable def decodeTree (number : Nat) : Option Tree :=
+noncomputable defₛ decodeTree (number : Nat) : Option Tree :=
   match number with
   | 0 => none
   | n + 1 => do
@@ -20,7 +20,7 @@ noncomputable def decodeTree (number : Nat) : Option Tree :=
 termination_by number
 decreasing_by exact Nat.lt_succ_of_le (godel_unpair_value_right_le _)
 
-noncomputable def decodeForest (number : Nat) : Option (List Tree) :=
+noncomputable defₛ decodeForest (number) : Option (List Tree) :=
   match number with
   | 0 => none
   | n + 1 =>
@@ -112,7 +112,7 @@ decreasing_by
   · balance [Nat.le_trans, godel_unpair_value_right_le]
 end
 
-theoremₛ decodeTree_eq_some_iff (number : Nat) (input) :
+theoremₛ decodeTree_eq_some_iff (number input) :
     decodeTree number = some input ↔ treeValue input = number :=
   ⟨treeValue_of_decode, fun h => h ▸ decode_treeValue input⟩
 

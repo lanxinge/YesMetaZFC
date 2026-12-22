@@ -37,7 +37,7 @@ noncomputable def relationCovered : RelationSymbol → Bool
 theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureRoundTwoStage.functional hℳ
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ where
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
 
@@ -72,20 +72,20 @@ private theoremₛ drop_length_l {𝒩 : Structure.{0,0,0,x} S} {d c : 𝒩.Carr
   rwa [Formula.satisfies_substituteFree, pullback_free_arguments] at h
 
 theoremₛ term_definition (hℳ) (depth code : Carrier ℳ) :
-    (FormalSystem.term_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
+    (FormalSystem.term_code_at_definition_instance vₘ[.here] vₘ[.there .here]).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   refine drop_length_l (zero hℳ) (FormalSystem.term_code_at_definition_instance_substituteFree _ _ _) ?_
   exact (equation hℳ .term depth (zero hℳ) code).trans ((and_iff_right (zero_eq hℳ)).trans
     (satisfaction hℳ _ (.cons depth (.cons (zero hℳ) (.cons code .nil)))).symm)
 
 theoremₛ term_list_definition (hℳ) (depth length code : Carrier ℳ) :
-    (FormalSystem.term_list_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (FormalSystem.term_list_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons depth (.cons length (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   exact (equation hℳ .termList depth length code).trans
     (satisfaction hℳ _ (.cons depth (.cons length (.cons code .nil)))).symm
 
 theoremₛ formula_definition (hℳ depth code) :
-    (FormalSystem.formula_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
+    (FormalSystem.formula_code_at_definition_instance vₘ[.here] vₘ[.there .here]).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   refine drop_length_l (zero hℳ) (FormalSystem.formula_code_at_definition_instance_substituteFree _ _ _) ?_
   exact (equation hℳ .formula depth (zero hℳ) code).trans ((and_iff_right (zero_eq hℳ)).trans

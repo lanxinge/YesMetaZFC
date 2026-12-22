@@ -28,7 +28,7 @@ theoremₛ cl_recursive_append_l {op} {G α η r}
   · have eq := K.1.eq_of_same_members t α same
     subst t
     have eq := ((read α y).mp ty).elim (fun h => (ne ((tape.1.2.2 α).mpr ⟨y,h⟩)).elim) And.right
-    exact ⟨G,cut,eq.symm ▸ next⟩
+    balance [eq.symm]
 
 /-- 任意实际前段的后继写入同一递归，其滤子就是原调度选出的滤子。 -/
 theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U : M.Domain}
@@ -53,7 +53,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
       M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) G' (v' 0) ∧ M.IsRestrictionOf I G G' (v 0) ∧
       Rd_entry_d (v 0) r' G' ∧ Cl_tape_slots_d r' s' v' u' (fun i : Fin 6 => [β,b,F',N',J',V].get i) ∧
       u' 3 = U ∧ It_map_d (v' 6) k (v 0) j := by
-  obtain_dep ⟨_,run,old,_,_⟩ := cl_tape_state_read_l K tape ir slots
+  obtain_dep ⟨_,run,old,_,_⟩ := fillₛ cl_tape_state_read_l via []
   have old' : Cl_stage_package_d K ω z E (v 2) (v 4) (v 5) k
       (fun i : Fin 6 => [w 0,w 1,w 2,w 3,w 4,w 5].get i) := by
     balance via [old]
@@ -69,7 +69,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
     cl_native_run_append_l K hw codes uniform run next βΩ higher incoming
   have zj := (read k j len.predecessor_mem).mpr kj
   let v' : Fin 7 → M.Domain := fun i => [η,T,Q,A,D,B,L].get i
-  have βV : M.mem β V := by chaseₛ
+  chaseₛ as βV : M.mem β V
   obtain_dep ⟨g,gi⟩ := next.2
   obtain_dep ⟨e,ef,onto⟩ := co_stage_enum_kp_l K ⟨g,(co_inj0_iff_l K).mp gi⟩ βV
   have ok := tape.1.1.mem len.predecessor_mem
@@ -86,12 +86,12 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
   obtain_dep ⟨r',s',step,slot⟩ := cl_tape_pack_l K (v := v') (U := U) tape.1.2.2 hη run' tag last ef onto seed cont (by
     intro i y t iy a b c slot
     have hi := (tape.1.2.2 i).mpr ⟨y,iy⟩
-    have before := cl_tape_state_read_l K tape iy slot
+    haveₛ before := cl_tape_state_read_l via [iy]
     have sub : M.MemberSubset (a 0) (v 0) := fun x hx => ((before.1 x).mp hx).elim
       (tape.1.1.transitive i hi x) (fun same => (K.1.eq_of_same_members x i same).symm ▸ hi)
     have old := cl_stage_prefix_native_iff_l.mp (oldPre i y t iy a b c slot)
     balance [cl_stage_prefix_native_iff_l.mpr, old.trans_kp_l, before.2.1.2.1, run.2.1, run.2.2.2.1])
   obtain_dep ⟨G',tape',cut,edge⟩ := cl_recursive_append_l K tape hη step
-  exact_pack ⟨G',r',s',v',_,hη,step,tape',cut,edge,slot,rfl,zj⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

@@ -42,22 +42,22 @@ theoremₛ image_mc_truth_l {ω c X R B u n a p s m l F r}
       obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique zN K (e n)
         ((hwN.members_areOrdinals kN (e m) (em.mpr hm)).mem (em.mpr jm))
       have eq := ei (ek.trans ((unique k ka).trans
-        (unique (e b) (image_nat_add_l z zN e ei ef hw (hw.transitive kp m hm j jm) ab)).symm))
+        (unique (e b) (fillₛ image_nat_add_l via [hw.transitive kp m hm j jm])).symm))
       subst k₀
       exact (entry j y p).mp ((tail.2 j y).mpr ⟨jm,b,ab,k₀y⟩)
   have fillN := ssk_fill_image_l e ei ef kp kN qf.1.1 fill
-  have preN := image_restriction_l z zN e ei ef qf.1.1 pre
-  have cs := image_smdl_l e ei ef kp kN src
+  haveₛ preN := image_restriction_l via [qf.1.1]
+  haveₛ cs := image_smdl_l via []
   have prog := (image_sfm_l e ei ef z zN hw hwN).mp code.2.1
   have codeN : Sformula_d K (e ω) (e a) (e l) (e F) (e r) := ⟨image_kpair_l e ef code.1,prog,em.mpr code.2.2⟩
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ E', hE' := ⟪(e ω) ⟶ (e X)⟫ using K
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ E' := ⟪(e ω) ⟶ (e X)⟫ using K
   exact (mc_truth_decode_l I z hw hm hp hk add qf pre tail fill).trans
     ((satisfies_decode_l I z.1 src code hE).trans
       ((image_ssat_l e ei ef z zN hw hwN code.2.1 code.2.2 hE hE' ((hE f).mpr ff)).trans
         ((satisfies_decode_l K zN.1 cs codeN hE').symm.trans
           (mc_truth_decode_l K zN hwN (em.mpr hm) pN (em.mpr hk)
-            (image_nat_add_l z zN e ei ef hw hm add) qN preN tailN fillN).symm)))
+            (fillₛ image_nat_add_l via []) qN preN tailN fillN).symm)))
 
 theoremₛ bp_inc_image_l {A n s} (hs : M.IsSetFunctionFromTo I s n A)
     (hn : M.IsOrdinal n) (hA : ∀ a, M.mem a A → M.IsOrdinal a) :
@@ -76,7 +76,7 @@ theoremₛ bp_inc_image_l {A n s} (hs : M.IsSetFunctionFromTo I s n A)
       obtain_dep ⟨b,d,bd,rfl,rfl⟩ := (image_entries_l e ef hs.1.1 j y).mp jy
       exact em.mpr (inc.2 a (em.mp hi) b (em.mp hj) (em.mp ij) c d ac bd)
   · intro inc
-    exact ⟨⟨⟨hn,hs.1,hs.2.1⟩,fun _ _ x ix => hA x (hs.output_mem_of_pairMember ix)⟩,
+    exact ⟨⟨⟨hn,hs.1,hs.2.1⟩,fun _ _ x ix => hA x (by chaseₛ)⟩,
       fun i hi j hj ij x y ix jy => em.mp (inc.2 (e i) (em.mpr hi) (e j) (em.mpr hj) (em.mpr ij) (e x) (e y)
         ((entry i x s).mp ix) ((entry j y s).mp jy))⟩
 
@@ -98,18 +98,18 @@ theoremₛ bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g}
     image_function_l (hEN := zN.1) (hPN := KP.exists_pair kN) e ei ef h
   have indN : Mc_indiscernible_d K (e ω) (e c) (e X) (e B) (e u) (e H) := by
     intro a l F r n m p s t ha hn hm hp hs ht si ti
-    have codes := image_scode_l e ei ef z zN hw hwN family.codes
+    haveₛ codes := image_scode_l via [family.codes]
     obtain ⟨a₀,ha₀,rfl⟩ := (ef C a).mp ((codes a).mpr ⟨l,F,r,ha⟩)
     obtain_dep ⟨l₀,F₀,r₀,code⟩ := (family.codes a₀).mp ha₀
-    obtain_dep ⟨n₀,s₀,hn₀,sf,rfl,rfl⟩ := image_finite_function_pull_l z zN e ei ef hw hwN hn (fn0_function_l kN hs)
-    obtain_dep ⟨n₁,t₀,_,tf,ne,rfl⟩ := image_finite_function_pull_l z zN e ei ef hw hwN hn (fn0_function_l kN ht)
+    obtain_dep ⟨n₀,s₀,hn₀,sf,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l kN hs]
+    obtain_dep ⟨n₁,t₀,_,tf,ne,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l kN ht]
     have eqn : n₁ = n₀ := ei ne
     subst n₁
-    obtain_dep ⟨m₀,p₀,hm₀,pf,rfl,rfl⟩ := image_finite_function_pull_l z zN e ei ef hw hwN hm (fn0_function_l kN hp)
+    obtain_dep ⟨m₀,p₀,hm₀,pf,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l kN hp]
     have no := hw.members_areOrdinals kp n₀ hn₀
     have ho x (hx : M.mem x H) := ord.mem (hHκ x hx)
-    have si₀ := (bp_inc_image_l z zN e ei ef sf no ho).mpr si
-    have ti₀ := (bp_inc_image_l z zN e ei ef tf no ho).mpr ti
+    have si₀ := (fillₛ bp_inc_image_l via [sf]).mpr si
+    have ti₀ := (fillₛ bp_inc_image_l via [tf]).mpr ti
     have read {s} (hf : M.IsSetFunctionFromTo I s n₀ H) :=
       image_mc_truth_l z zN e ei ef hw hwN src hB hu hn₀ hm₀ pf (hf.mono_target_l I hHX) code
     exact (read sf).symm.trans ((ind a₀ l₀ F₀ r₀ n₀ m₀ p₀ s₀ t₀ code hn₀ hm₀ (fn0_of_function_l kp pf)
@@ -128,7 +128,7 @@ theoremₛ bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g}
     have codeN : Sformula_d K (e ω) (e a) (e l) (e F) (e r) := ⟨image_kpair_l e ef code.1,
       by balance [Iff.mp, image_sfm_l, code.2.1] ,em.mpr code.2.2⟩
     exact (bp.read_l I ind hj ⟨v,av,jp⟩ code hn hm (fn0_of_function_l kp pf) (fn0_of_function_l kp sh) si).trans
-      ((image_mc_truth_l z zN e ei ef hw hwN src hB hu hn hm pf (sh.mono_target_l I hHX) code).trans
+      ((fillₛ image_mc_truth_l via [pf, sh.mono_target_l I hHX, code]).trans
         (bp'.read_l K indN (em.mpr hj) ⟨e v,image_kpair_l e ef av,image_kpair_l e ef jp⟩ codeN
           (em.mpr hn) (em.mpr hm) (fn0_of_function_l kN (fn pf)) (fn0_of_function_l kN (fn sh)) siN).symm)
   have eq : e D = D' := by
@@ -139,8 +139,7 @@ theoremₛ bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g}
       obtain ⟨j,hj,rfl⟩ := (ef D y).mp hy
       exact (same j ((bp j).mp hj).1).mp hj
     · intro hy
-      obtain ⟨j,hj,rfl⟩ := (ef J y).mp ((bp' y).mp hy).1
-      balance [em.mpr, Iff.mpr, same]
-  exact ⟨eq.symm ▸ bp',indN⟩
+      balance via [(ef J y).mp ((bp' y).mp hy).1]
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.Internal

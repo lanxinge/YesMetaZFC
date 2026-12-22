@@ -66,7 +66,7 @@ theoremₛ club_read_l (reg : M.IsRegularCardinal I r.β) (club : Oc_club_filter
     obtain_dep ⟨y,yc,zy⟩ := cc.2 z (r.column.bound_l iz).2
     obtain ⟨ye,yd⟩ := (both y).mp yc
     obtain_dep ⟨j,jy⟩ := (ran y).mp ye
-    exact ⟨j,y,(r.column.bound_l jy).1,above iz jy zy,jy,dx y yd⟩
+    balance [r.column.bound_l]
   · rintro x _ ⟨sub,i,il,tail⟩
     obtain_dep ⟨z,zb,iz⟩ := r.column.2.1 i il
     obtain_dep ⟨D,cd,cut⟩ := oc_tail_club_l k (r.limit_l Z) zb

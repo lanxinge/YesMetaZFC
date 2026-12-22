@@ -24,9 +24,9 @@ theoremₛ dj_fin_rows_l {A : Type u} {n : Nat} {P : Fin n → A → Prop}
   induction n with
   | zero => exact ⟨Fin.elim0,fun i => i.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨x,hx⟩ := ex 0
-    obtain_dep ⟨f,hf⟩ := ih (P := fun i => P i.succ) (fun i => ex i.succ)
-    exact ⟨Fin.cases x f,Fin.cases hx (fun i => by simpa only [Fin.cases_succ] using hf i)⟩
+    obtainₛ x from ex 0
+    obtainₛ f from ih (P := fun i => P i.succ) (fun i => ex i.succ)
+    exact ⟨Fin.cases x f,by rowₛ⟩
 
 namespace Dj_gap_quot_d
 variable (q : Dj_gap_quot_d k η X Ξ r c T S F)
@@ -69,7 +69,7 @@ theoremₛ reindex_l (lv : M.IsLimitOrdinal v) (zd : M.mem ζ δ) {x : Rep}
 
 /-- 有限族逐项重标。只需对给定的有限行归纳，不选取全局的代表函数。 -/
 theoremₛ args_l {n} (lv zd) {d θ H} (old : Dj_window_d k d L θ N r X Ξ H)
-    (de : M.mem d η) (dv : M.mem d v) (it : M.mem ξ θ) (proj : Dj_proj_d v r ζ ξ p) (pre : Dj_relabel_d v X G p)
+    (de : M.mem d η) (dv : M.mem d v) (it : M.mem ξ θ) (proj : Dj_proj_d v r ζ ξ p) (pre)
     (h : Fin n → M.Domain) (hh : ∀ i, M.mem (h i) H) (b : Fin n → M.Domain)
     (rep : ∀ i, Dj_realize_d F (h i) ξ (b i)) :
     ∃ g : Fin n → M.Domain, ∀ j, M.mem (g j) G ∧ Dj_realize_d F (g j) ζ (b j) ∧

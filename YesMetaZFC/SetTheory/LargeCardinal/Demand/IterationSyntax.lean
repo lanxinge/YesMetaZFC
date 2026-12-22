@@ -29,7 +29,7 @@ end
 
 @[simp] theoremₛ td_archive_entry_closed_l {d} (g : Fin 17 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) : (td_archive_entry_m g).FreeClosed := by
-  simp -implicitDefEqProofs [hg]
+  closedₛ [hg]
 
 theoremₛ td_archive_entry_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (g) :
     Formula.satisfies ρ (td_archive_entry_m g) ↔
@@ -61,7 +61,7 @@ end
 
 @[simp] theoremₛ td_archive_closed_l {d} (g : Fin 16 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) : (td_archive_m g).FreeClosed := by
-  simp -implicitDefEqProofs [td_archive_m,Definitional.Formula.FreeClosed,hg]
+  closedₛ [td_archive_m, hg]
 
 theoremₛ td_archive_sat_l (hKP) .. (ρ g) :
     Formula.satisfies ρ (td_archive_m g) ↔
@@ -80,7 +80,7 @@ set_predicate Td_archive_links_native_d / td_archive_links_m (o Q G E D) in M sa
     (ho : o.freeSupport = []) (hq : Q.freeSupport = []) (hg : G.freeSupport = [])
     (he : E.freeSupport = []) (hd : D.freeSupport = []) :
     (td_archive_links_m o Q G E D).FreeClosed := by
-  simp -implicitDefEqProofs [td_archive_links_m,Definitional.Formula.FreeClosed,ho,hq,hg,he,hd]
+  closedₛ [td_archive_links_m, ho, hq, hg, he, hd]
 
 set_option maxRecDepth 2048 in
 theoremₛ td_archive_links_sat_l (hE : Extensional M) .. (ρ o Q G E D) :
@@ -98,7 +98,7 @@ theoremₛ td_archive_links_sat_l (hE : Extensional M) .. (ρ o Q G E D) :
     let s := Td_archive_row_d.from_values_d (fun i : Fin 73 => v (i.castAdd 2))
     have pack : Rt_tuple_d s.values_d (v 74) := 
       Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (v 74)) (Td_archive_row_d.values_from_l _)) tuple
-    exact h (v 73) (v 74) s entry pack
+    balance [h]
 
 set_predicate Td_clear_native_d / td_clear_m (D n T) in M satisfies td_clear_read_l :=
   ⟪∀ x3 : 75, rd_entry0_sat_l(x3[73] , x3[74] , D) → rt_tuple_sat_l(selectₛ(x3, fun (i : Fin 73) => i.castAdd 2) , x3[74]) →
@@ -107,7 +107,7 @@ set_predicate Td_clear_native_d / td_clear_m (D n T) in M satisfies td_clear_rea
 @[simp] theoremₛ td_clear_closed_l .. (D n T : Term d)
     (hd) (hn : n.freeSupport = []) (ht : T.freeSupport = []) :
     (td_clear_m D n T).FreeClosed := by
-  simp -implicitDefEqProofs [td_clear_m,Definitional.Formula.FreeClosed,hd,hn,ht]
+  closedₛ [td_clear_m, hd, hn, ht]
 
 set_option maxRecDepth 2048 in
 theoremₛ td_clear_sat_l (hE) .. (ρ D n T) :
@@ -124,7 +124,7 @@ theoremₛ td_clear_sat_l (hE) .. (ρ D n T) :
     let s := Td_archive_row_d.from_values_d (fun i : Fin 73 => v (i.castAdd 2))
     have pack : Rt_tuple_d s.values_d (v 74) := 
       Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (v 74)) (Td_archive_row_d.values_from_l _)) tuple
-    exact h (v 73) (v 74) s entry pack
+    balance [h]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_ArchiveCode
@@ -171,7 +171,7 @@ end
 @[simp] theoremₛ td_state_closed_l {d} (g : Fin 10 → Term d) (v : Fin 19 → Term d) (a : Fin 47 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) :
     (td_state_m g v a).FreeClosed := by
-  simp -implicitDefEqProofs [hg, hv, ha]
+  closedₛ [hg, hv, ha]
 
 theoremₛ td_state_sat_l (hZF : M.Models ZF) .. (ρ : Env M d)
     (g v a) :
@@ -184,7 +184,7 @@ theoremₛ td_state_sat_l (hZF : M.Models ZF) .. (ρ : Env M d)
       h.issued,h.static,h.numbers,h.slice,⟨h.below,h.omega_low,h.letters_low,h.letters_root,h.tree_root,
         h.round,h.sequence,h.index,h.bound,h.height⟩,h.archive,h.links,h.power,h.coding,h.levels_function,h.levels,h.clear,h.critical,h.owned⟩⟩
 
-noncomputable def Td_state_code_d (hZF : M.Models ZF) (g : Fin 10 → M.Domain) (s : M.Domain) : Prop :=
+noncomputable defₛ Td_state_code_d (hZF) (g : Fin 10 → M.Domain) (s : M.Domain) : Prop :=
   ∃ v : Fin 66 → M.Domain, Rt_tuple_d v s ∧
     Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i))
 

@@ -84,7 +84,7 @@ include pow num early
 omit ct inj in
 theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
   rintro T ⟨ct,f,cf,inj⟩
-  obtain_dep ⟨H,ch,same⟩ := dj_consistent_l C hw wd reg u ct inj no
+  obtain_dep ⟨H,ch,same⟩ := fillₛ dj_consistent_l via []
   obtainₛ A, part := ⟪α ∈ S | α ∈ H⟫
   have au := (u A).mpr ⟨fun α h => stat.1 α ((part α).mp h).1,H,ch,fun α h ah => (part α).mpr ⟨h,ah⟩⟩
   obtainₛ W, read := ⟪i ∈ δ | ∃ X ∈ T, X ⊆ δ ∧ rd_entry0_sat_l(X,i,f) ∧ X ∈ U⟫
@@ -96,12 +96,11 @@ theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
     obtain ⟨ha,ah⟩ := (part α).mp aa
     have ca := cd.transitive_l Z (stat.1 α ha)
     let φ : Delta0UnarySchema 4 := {
-      code := closedₛ dj_col_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+      code := closedₛ set! (i δ T f α) ⟪⌜dj_col_m⌝ₚ(δ, T, f, α, i)⟫
       delta0 := deltaₛ .existsMem _ (.conj (.atom ..) (.conj (rd_entry0_delta_l ..) (.mem ..))) }
     let ρ : Env M 4 := ⟨fun i => [δ,T,f,α].get i,fun _ => α⟩
     have sat i : φ.toUnarySchema.denote ρ i ↔ Dj_col_d δ T f α i := readₛ dj_col_sat_l Z.1 ..
-    obtain_dep ⟨B,cb,sep⟩ := ca.sep_l Z hw φ ρ
-      (Fin.cases cd (Fin.cases ct (Fin.cases cf (Fin.cases ca (fun i => i.elim0)))))
+    obtain_dep ⟨B,cb,sep⟩ := ca.sep_l Z hw φ ρ (by rowₛ)
     obtain_dep ⟨y,yp,b,ba,yb,eq⟩ := early α ha B (fun i ib => ((sep i).mp ib).1) cb
     refine ⟨y,yp,b,ba,yb,fun i ia => Iff.trans ?_ (eq i ia)⟩
     constructor
@@ -113,18 +112,18 @@ theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
       exact (read i).mpr ⟨inj.1.output_mem_of_pairMember xi,X,xt,xd,xi,
         (same α ha ah X i ia xd xi).mpr ax⟩
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ dj_take_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (X δ f W) ⟪⌜dj_take_m⌝ₚ(δ, f, W, X)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases δ (Fin.cases f (fun _ => W)),fun _ => T⟩
   have sat X : φ.toUnarySchema.denote ρ X ↔ Dj_take_d δ f W X := readₛ dj_take_sat_l Z.1 ..
-  obtain_dep ⟨V,cv,sep⟩ := ct.sep_l Z hw φ ρ (Fin.cases cd (Fin.cases cf (fun _ => ((pow W).mp wp).2)))
+  obtain_dep ⟨V,cv,sep⟩ := ct.sep_l Z hw φ ρ (by rowₛ [((pow W).mp wp).2])
   refine ⟨V,cv,ra_cut_iff_l.mpr (fun X => (sep X).trans (and_congr_right fun xt => (sat X).trans ?_))⟩
   constructor
   · rintro ⟨_,i,iw,xi⟩
     obtain_dep ⟨_,Y,_,_,yi,yu⟩ := (read i).mp iw
-    exact inj.2 Y X i yi xi ▸ yu
+    balance [inj.2]
   · intro xu
-    obtain_dep ⟨i,id,xi⟩ := inj.1.2.2 X xt
+    chaseₛ [inj] at X as ⟨i,id,xi⟩
     have xd := ((u X).mp xu).1
     exact ⟨xd,i,(read i).mpr ⟨id,X,xt,xd,xi,xu⟩,xi⟩
 

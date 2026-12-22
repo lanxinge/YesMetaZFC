@@ -34,12 +34,12 @@ theoremₛ Ra_measured_m.rud_l : Rd_closed_d C := by
   have code : Rd_triple_d q x y z := ⟨l,yz,xl⟩
   have ww := base.closed o x y z (cw x xc) (cw y yc) (cw z zc) w val
   obtain_dep ⟨φ,pr,closed,spec⟩ := ra_rud_query_l Z t.old t.layer t.model o
-  obtain_dep ⟨a,m,F,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr closed
-  have aa := rd_sformula_mem_l Z hw cl wa ha.1
+  obtain_dep ⟨a,m,F,r,v,ha,num,compile⟩ := fillₛ pr_s1_code_l via [I]
+  haveₛ aa := rd_sformula_mem_l via [ha.1]
   have iw := num_mem_l Z.1 hw (num 0)
   have ia := wa (v 0) iw
   obtainₛ s,fn,_ := ⟪(v 1) ↦ (v 0)⟫ using I via ia
-  have sa := rd_finite_seq_mem_l Z hw cl ia (num_mem_l Z.1 hw (num 1)) fn
+  haveₛ sa := rd_finite_seq_mem_l via [num_mem_l Z.1 hw (num 1)]
   let N := smdl_structure_l I (R := t.R) t.model.1.2.1
   have read (j : N.Domain) : Ssk_wit_d I ω t.c W q a (v 0) s j.val ↔ Rd_fun_d o x y z j.val := by
     refine (compile.default_read_l Z hw t.model base.trans (cw q qc) ha.1 num (num 1)
@@ -56,7 +56,7 @@ theoremₛ Ra_measured_m.rud_l : Rd_closed_d C := by
   obtain_dep ⟨p,pa,ab⟩ := cl.pair_l k aa ba
   obtain_dep ⟨u,uc,qp⟩ := pair qc (ac _ pa)
   have pack : Rd_quad_d u q a (v 0) s := ⟨b,is',p,ab,qp⟩
-  obtain_dep ⟨g,gw,ug⟩ := t.base.functions_l.1.2.2 u (cw u uc)
+  chaseₛ [t.base.functions_l.1] at u as ⟨g,gw,ug⟩
   have ans := (t.base.zero_l t.zero).decode_l base.trans pack ug
   have single := ans.success_l (fun _ _ _ _ h l => h.unique_l l (t.well_l Z)) j.property good
   obtain_dep ⟨h,ha',call⟩ := cl.sop_l k 3 ia ia

@@ -76,15 +76,15 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-noncomputable def Triple_carrier_d (B S X : M.Domain) : Prop := ∀ q, M.mem q X ↔
+noncomputable defₛ Triple_carrier_d (B S X : M.Domain) : Prop := ∀ q, M.mem q X ↔
   ∃ p s t, M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Triple_d M q p s t
 
 theoremₛ triple_exists_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     (p s t : M.Domain) : ∃ q, Triple_d M q p s t := by
-  obtain_dep ⟨a, ha⟩ := (kpair_interpretation_l M hE hP).total s t
+  obtainₛ a from (kpair_interpretation_l M hE hP).total s t
   balance via [(kpair_interpretation_l M hE hP).total p a]
 
-theoremₛ triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
+theoremₛ triple_carrier_l (kp : M.Models KP) (B S) :
     ∃ X, Triple_carrier_d M B S X := by
   letₛ X := ⟪B ×ₖ (S ×ₖ S as T)⟫
   refine ⟨X, fun q => (hX q).trans ?_⟩
@@ -92,7 +92,7 @@ theoremₛ triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
   · rintro ⟨p, hp, a, ha, hq⟩
     balance via [(hT a).mp ha]
   · rintro ⟨p, s, t, hp, hs, ht, a, ha, hq⟩
-    exact ⟨p, hp, a, (hT a).mpr ⟨s, hs, t, ht, ha⟩, hq⟩
+    balance via []
 
 structure Max_bisim_d (B R z X F : M.Domain) : Prop where
   subset : ∀ q, M.mem q F → M.mem q X
@@ -105,7 +105,7 @@ theoremₛ bisim_max_on_l (kp) (sep : Sep_schema_d M)
     (B R z : M.Domain) {X P} (hP : M.IsPowerSetOf P X) :
     ∃ F, Max_bisim_d M B R z X F := by
   obtainₛ C, hc := ⟪G ∈ 𝒫(X) | Bisim_d(B, R, z, G)⟫
-  obtainₛ F, hF := ⟪⋃C⟫
+  letₛ F := ⟪⋃C⟫
   have hg {G} (hG : M.mem G C) : ∀ q, M.mem q G → M.mem q F :=
     fun q hq => (hF q).mpr ⟨G, hG, hq⟩
   refine ⟨F, ⟨?_, ?_, fun G hG hb => hg ((hc G).mpr ⟨hG, hb⟩)⟩⟩
@@ -117,9 +117,9 @@ theoremₛ bisim_max_on_l (kp) (sep : Sep_schema_d M)
     obtain_dep ⟨hl, hr⟩ := ((hc G).mp hG).2 p s t ⟨q, hq, hqG⟩
     exact ⟨by balance [match_mono_l, hg] , by balance [match_mono_l, hg]⟩
 
-theoremₛ bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
+theoremₛ bisim_max_l (hZF : M.Models ZF) (B R z X) :
     ∃ F, Max_bisim_d M B R z X F := by
-  obtainₛ P, hP := ⟪𝒫(X)⟫
+  letₛ P := ⟪𝒫(X)⟫
   balance [bisim_max_on_l, ZF.modelsKP, ZF.separates_l]
 
 section Bounded
@@ -210,7 +210,7 @@ theoremₛ bisim_max_support_l (kp sep) {B R z S X}
   refine ⟨F,⟨?_,?_,?_⟩⟩
   · intro q qF
     obtain_dep ⟨G,gC,qG⟩ := (u q).mp qF
-    exact (cert G gC).1 q qG
+    balance [cert]
   · rintro p s t ⟨q,tag,qF⟩
     obtain_dep ⟨G,gC,qG⟩ := (u q).mp qF
     obtain_dep ⟨left,right⟩ := (cert G gC).2 p s t ⟨q,tag,qG⟩
@@ -218,7 +218,7 @@ theoremₛ bisim_max_support_l (kp sep) {B R z S X}
   · intro G sub sim q qG
     have qD := (cut q).mpr ⟨sub q qG,G,qG,(fb_cert_iff_l M hS hX).mpr ⟨sub,sim⟩⟩
     obtain_dep ⟨H,hW,qH,c⟩ := cover q qD
-    exact join ((valid H).mpr ⟨hW,c⟩) q qH
+    balance [join]
 
 end Bounded
 
@@ -229,9 +229,9 @@ theoremₛ bisim_unfold_l (hE hP)
     {p s t} (hp : M.mem p B) (hs : M.mem s S) (ht : M.mem t S) :
     Rel_d M F p s t ↔ Match_d M false B R z F p s t ∧ Match_d M true B R z F p t s := by
   refine ⟨hF.bisim p s t, fun h => ?_⟩
-  obtain_dep ⟨q, hq⟩ := triple_exists_l M hE hP p s t
+  obtainₛ q from triple_exists_l M hE hP p s t
   have hqX := (hX q).mpr ⟨p, s, t, hp, hs, ht, hq⟩
-  obtain_dep ⟨G, hG⟩ := set_insert_l M hP hU F q
+  obtainₛ G from set_insert_l M hP hU F q
   have hi r (hr : M.mem r F) : M.mem r G := (hG r).mpr (Or.inl hr)
   have hg : Bisim_d M B R z G := by
     rintro a b c ⟨r, hr, hrG⟩
@@ -248,7 +248,7 @@ theoremₛ bisim_unfold_l (hE hP)
 theoremₛ bisim_restrict_l (kp) {B R z S X F}
     (hS : Supp_d M B S) (hX) (hF : Bisim_d M B R z F) :
     ∃ G, (∀ q, M.mem q G ↔ M.mem q F ∧ M.mem q X) ∧ Bisim_d M B R z G := by
-  obtainₛ G, hG := ⟪z ∈ F | z ∈ X⟫
+  letₛ G := ⟪z ∈ F | z ∈ X⟫
   refine ⟨G, hG, ?_⟩
   rintro p s t ⟨q, hq, hqG⟩
   obtain_dep ⟨hqF, hqX⟩ := (hG q).mp hqG
@@ -265,7 +265,7 @@ theoremₛ bisim_restrict_l (kp) {B R z S X F}
     · exact ⟨w, hw, (hG w).mpr ⟨hwF, (hX w).mpr ⟨v, a, d, hv.1, ha, hdS, hw⟩⟩⟩
     · exact ⟨w, hw, (hG w).mpr ⟨hwF, (hX w).mpr ⟨v, d, a, hv.1, hdS, ha, hw⟩⟩⟩
   have h := hF p s t ⟨q, hq, hqF⟩
-  exact ⟨hm false hs ht h.1, hm true ht hs h.2⟩
+  balance [h.1, h.2]
 
 /-- 任意闭支撑上的最大关系计算全局内部等号力迫；支撑选择不改变结果。 -/
 theoremₛ eq_force_local_l (kp) {B R z S X F}
@@ -293,7 +293,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-noncomputable def Eq_match_d (k : Bool) (B R z p s t : M.Domain) : Prop :=
+noncomputable defₛ Eq_match_d (k : Bool) (B R z p s t : M.Domain) : Prop :=
   ∀ a b, Entry_d M a b s → ∀ q, Below_d M B R z q p → Entry_d M q b R →
     ∃ r d c, Below_d M B R z r q ∧ Entry_d M d c t ∧ Entry_d M r c R ∧
       (if k then Eq_force_d M B R z r d a else Eq_force_d M B R z r a d)
@@ -305,7 +305,7 @@ set_predicate Mem_force_d / mem_force_m (B R z p s t) in M :=
 
 private theoremₛ match_local_l (kp : M.Models KP) {B R z S X F}
     (hS : Supp_d M B S) (hX : Triple_carrier_d M B S X) (hF : Max_bisim_d M B R z X F)
-    (k : Bool) {p s t} (hs : M.mem s S) (ht : M.mem t S) :
+    (k) {p s t} (hs : M.mem s S) (ht : M.mem t S) :
     Match_d M k B R z F p s t ↔ Eq_match_d M k B R z p s t := by
   have he {r a d} (hr : M.mem r B) (ha : M.mem a S) (hd : M.mem d S) :
       (if k then Rel_d M F r d a else Rel_d M F r a d) ↔
@@ -329,8 +329,8 @@ theoremₛ eq_force_unfold_weak_l (kp) (sep : Sep_schema_d M)
     (hs : Name_d M B s) (ht : Name_d M B t) : Eq_force_d M B R z p s t ↔
       M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s := by
   obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
-  obtain_dep ⟨X, hX⟩ := triple_carrier_l M kp B S
-  obtain_dep ⟨F, hF⟩ := bisim_max_support_l M kp sep (R := R) (z := z) hS hX
+  obtainₛ X from triple_carrier_l M kp B S
+  obtainₛ F from bisim_max_support_l M kp sep (R := R) (z := z) hS hX
   have he hp : Eq_force_d M B R z p s t ↔
       Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s :=
     (eq_force_local_l M kp hS hX hF hp hsS htS).trans
@@ -371,8 +371,8 @@ theoremₛ fb_eq_table_delta_l {n} (B R z S F : Term n) : (fb_eq_table_m B R z S
 /-- 闭支撑上的双向匹配方程有实际集合解。 -/
 theoremₛ fb_eq_table_exists_l (kp sep)
     {B R z S} (hS) : ∃ F, Fb_eq_table_d M B R z S F := by
-  obtain_dep ⟨X,hX⟩ := triple_carrier_l M kp B S
-  obtain_dep ⟨F,hF⟩ := bisim_max_support_l M kp sep (R := R) (z := z) hS hX
+  obtainₛ X from triple_carrier_l M kp B S
+  obtainₛ F from bisim_max_support_l M kp sep (R := R) (z := z) hS hX
   refine ⟨F,fun p hp s hs t ht => (fb_rel_iff_l M).trans ?_⟩
   exact (bisim_unfold_l M kp.1 (KP.exists_pair kp) (KP.exists_union kp) hX hF hp hs ht).trans
     (and_congr (fb_match_iff_l M false hS hs ht).symm (fb_match_iff_l M true hS ht hs).symm)
@@ -433,9 +433,9 @@ theoremₛ fb_mem_read_l (kp sep wf) ..
 end Table
 
 /-- 原子真值是条件集内的实际可定义子集。 -/
-theoremₛ eq_force_set_l (hZF) (B R z s t : M.Domain) :
+theoremₛ eq_force_set_l (hZF B R z s t) :
     ∃ E, ∀ p, M.mem p E ↔ Eq_force_d M B R z p s t := by
-  obtainₛ E, hE := ⟪p ∈ B | Eq_force_d(B, R, z, p, s, t)⟫
+  letₛ E := ⟪p ∈ B | Eq_force_d(B, R, z, p, s, t)⟫
   exact ⟨E, fun p => (hE p).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

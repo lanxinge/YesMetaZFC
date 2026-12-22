@@ -31,19 +31,19 @@ theoremₛ Dj_iterable_d.lower_hull_l (Z : M.Models ZFC) {ω μ D X U S r V}
   obtain_dep ⟨a, oa, lev⟩ := stage.level
   obtain_dep ⟨c, A, R, src⟩ := dj_stage_model_exists_l z stage
   have la := ja_value_trace_l K oa lev src.1
-  obtain_dep ⟨H, Y, W, j, b, core⟩ := ra_c1_exists_l z hw oa la src.2 tr sub stage.index
+  obtain_dep ⟨H, Y, W, j, b, core⟩ := fillₛ ra_c1_exists_l via [src.2, stage.index]
   obtain_dep ⟨e, Q, c', R', dst, src', f⟩ := core.embedding
   obtain ⟨rfl, rfl⟩ := spred_unique_l I z.1 src.2 src'
   obtain ⟨ob, ly, _⟩ := core.level
-  obtain_dep ⟨d, st, dd⟩ := stage.pullback_l z src ob ly dst f
+  obtain_dep ⟨d, st, dd⟩ := fillₛ stage.pullback_l via [f]
   have my : Dj_stage_model_d I Y W e W Q :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨dst.2.1 x hx, hx⟩, And.right⟩, dst⟩
   have g := f.s0_l I
-  have it' := it.pullback_l z st stage my src g dd
+  haveₛ it' := it.pullback_l via [g]
   have rlow := (g.mem_l k dst src.2 (core.fixed r hr) dd).mpr rd
-  obtain_dep ⟨E, hE⟩ := ZF.v_exists_l I z st.ordinal
+  obtainₛ E from ZF.v_exists_l I z st.ordinal
   exact ⟨d, Y, W, E, it', by balance [core.bound_l] , hE,
-    fun x hx => core.range.1.1.input_mem_of_pairMember (core.fixed x hx),
+    fun x hx => by chaseₛ [core.fixed x hx] ,
     ZF.v_mono_l I z rank hE (st.ordinal.transitive r rlow)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

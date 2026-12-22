@@ -20,15 +20,15 @@ theoremₛ prepend_eta (values : Nat → α) : prepend (values 0) (fun i => valu
   funext i; cases i <;> rfl
 
 mutual
-noncomputable def tree (node : Nat → List α → α) : Tree → α
+noncomputable defₛ tree (node : Nat → List α → α) : Tree → α
   | .node tag fields => node tag (forest node fields)
-noncomputable def forest (node : Nat → List α → α) : List Tree → List α
+noncomputable defₛ forest (node) : List Tree → List α
   | [] => []
   | head :: tail => tree node head :: forest node tail
 end
 
 mutual
-noncomputable def term (node : Nat → List α → α) (values : Nat → α)
+noncomputable defₛ term (node values)
     {bound free : SetContext} {sort : SetSort} : Term signature bound free sort → α
   | .bvar entry => node 0 [node entry.index []]
   | .fvar entry => values entry.index
@@ -46,7 +46,7 @@ inductive FieldsRel {β : Type v} (R : α → β → Prop) : List α → List β
       FieldsRel R (left :: lefts) (right :: rights)
 
 /-- 变量的 AST 形状决定任意自由槽位赋值下的码值。 -/
-theoremₛ variable_of_encode (node : Nat → List α → α) (values)
+theoremₛ variable_of_encode (node values)
     {bound free : SetContext} {sort : SetSort} (isFree : Bool) (index : Nat) :
     (input : Term signature bound free sort) →
     SyntaxEncode.term input = .node (if isFree then 1 else 0) [leaf index] →
@@ -76,8 +76,8 @@ theoremₛ arguments_rel {β : Type v} (leftNode rightNode leftValues rightValue
       (arguments_rel leftNode rightNode leftValues rightValues R hNode hValues tail)
 end
 
-noncomputable def formula (node : Nat → List α → α) (values : Nat → α)
-    {bound free : SetContext} : SetFormula bound free → α
+noncomputable defₛ formula (node values)
+    {bound free} : SetFormula bound free → α
   | .falsum => node 0 []
   | .truth => node 1 []
   | .rel symbol args => node 2 (node symbol.ctorIdx [] :: arguments node values args)
@@ -98,11 +98,11 @@ theoremₛ formula_rel .. (leftNode rightNode leftValues rightValues R hNode)
   | falsum | truth => exact hNode _ [] [] .nil
   | rel symbol args =>
     exact hNode 2 _ _ (.cons (hNode symbol.ctorIdx [] [] .nil)
-      (arguments_rel leftNode rightNode leftValues rightValues R hNode hValues args))
+      (fillₛ arguments_rel via [args]))
   | equal left right =>
     exact hNode 3 _ _
-      (.cons (term_rel leftNode rightNode leftValues rightValues R hNode hValues left)
-        (.cons (term_rel leftNode rightNode leftValues rightValues R hNode hValues right) .nil))
+      (.cons (fillₛ term_rel via [left])
+        (.cons (fillₛ term_rel via [right]) .nil))
   | neg _ ih | forallE _ _ ih | existsE _ _ ih =>
     exact hNode _ _ _ (.cons (ih hValues) .nil)
   | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>

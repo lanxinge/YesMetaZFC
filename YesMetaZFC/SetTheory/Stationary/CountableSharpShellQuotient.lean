@@ -61,7 +61,7 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have cne : C ≠ d := fun eq => nh.localEmpty p (eq ▸ nh.point)
   have below a (ha : M.mem a L) : Entry_d M a C V :=
     (nh.localOrder a C ha cL).mpr ((nh.localFamily a).mp ha).2
-  obtain_dep ⟨x,hx⟩ := hU.inhabited
+  obtainₛ x from hU.inhabited
   obtain_dep ⟨a,ha,ha0,eq,good⟩ := (read x).mp (hU.proper x hx).1
   have cD : E.mem (k C) D := (read _).mpr ⟨C,cL,cne,rfl,fun u y hu hit uy => by
     obtain_dep ⟨r,hr,hy⟩ := good u y hu hit uy
@@ -70,12 +70,12 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have top y (hy : E.mem y D) : Entry_d E y (k C) U := by
     obtain ⟨v,hv,rfl⟩ := old y hy
     exact (edge _ _).mpr ⟨hy,cD,(entry _ _ _).mp (below v hv)⟩
-  have ht := hU.upward x (k C) hx cD (top x (hU.proper x hx).1)
+  haveₛ ht := hU.upward via [top x (hU.proper x hx).1]
   have subC {a} (ha : M.mem a C) : M.mem a P := (nh.cone.1 a ha).1
   have OC : Preord_d M C R :=
     ⟨fun a ha => O.refl a (subC ha),fun a b c ha hb hc => O.trans a b c (subC ha) (subC hb) (subC hc)⟩
-  obtain_dep ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := quotient_basis_l z ZE k ki kf OC fn D
-  have map := basis₀.map_l z ZE ki kf O nh.cone nh.localFamily nh.localOrder fn basis old edge mapFn tr
+  obtain_dep ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := fillₛ quotient_basis_l via [D]
+  haveₛ map := basis₀.map_l via [nh.cone, nh.localFamily, nh.localOrder]
   obtainₛ A₀, ran := ⟪ranₛ(F₀)⟫
   have sub : E.MemberSubset A₀ D := fun a ha => by
     balance [mapFn.output_mem_of_pairMember] via [(ran a).mp ha]
@@ -88,9 +88,9 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     ⟨mapFn.1,mapFn.2.1,fun a ha => (mapFn.2.2 a ha).imp fun q h => ⟨(ran q).mpr ⟨a,h.2⟩,h.2⟩⟩
   have sur : E.IsSetSurjectiveOnto J₀ F₀ B₀ A₀ := fun a ha => by
     obtain_dep ⟨p,pa⟩ := (ran a).mp ha
-    exact ⟨p,mapFn.input_mem_of_pairMember pa,pa⟩
+    chaseₛ
   have sm := basis₀.size_l z ZE ki kf (fun p hp => (nh.cone.1 p hp).1) size
-  have ord := image_ordinal_l k ki kf z.1 (internal_foundation_l OQ z small) oκ
+  haveₛ ord := image_ordinal_l via [z.1, internal_foundation_l OQ z small]
   exact_pack ⟨c,hc,k,ki,kf,kc,fun a => (gval_check_map_l OQ z small hc k kc a (k a)).mpr rfl,
     D,U,k C,A₀,_,OU,hU,ht,top,dense,by balance [ZF.ordinal_image_bound_l] ,iso.symm_l⟩
 
@@ -135,7 +135,7 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   let ZCE := preserves_zfc_l OQ zC small
   let ZE := ZFC.models_zf_l ZCE
   obtain_dep ⟨c,hc,k,ki,kf,kc,_,D,U,t,A,L,OU,hU,ht,top,dense,sz,iso⟩ :=
-    cr_shell_quotient_l Z O OQ card.1.1 size g gb i ii ifull ic ty within small
+    (fillₛ cr_shell_quotient_l via [card.1.1, small])
   let V := ext E ZE D U D L
   let ZV := preserves_zf_l OU ZE hU
   obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l OU ZE hU ht
@@ -155,9 +155,9 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
     exact ⟨fun ⟨b,hb,eq⟩ => by
       obtain ⟨c,hc,rfl⟩ := (ef a b).mp hb
       exact ⟨c,hc,eq⟩,fun ⟨b,hb,eq⟩ => ⟨e b,(ef a _).mpr ⟨b,hb,rfl⟩,eq⟩⟩
-  have ωE := image_omega_kp_l k ki kf Z (ZF.modelsKP ZE) hw
-  have ωF := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZF₀) hw
-  have ωV := image_omega_kp_l e ei ef ZE (ZF.modelsKP ZV) ωE
+  haveₛ ωE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
+  haveₛ ωF := image_omega_kp_l via [Z, ZF.modelsKP ZF₀]
+  haveₛ ωV := image_omega_kp_l via [ZF.modelsKP ZV]
   have cardE : E.IsUncountableCardinal (kp_pair_l (ZF.modelsKP ZE)) (k ω) (k κ) :=
     ⟨by balance [small_cardinal_l, card.2, card.1] ,
       (image_member_l k ki kf).mpr card.2⟩
@@ -167,15 +167,15 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
     image_function_l i ii ifull height
   have funV : V.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZV)) (e (k η)) (e (k ω)) (e (k W)) :=
     image_function_l e ei ef funE
-  have pE := p.ground_image_l Z ZE k ki kf hw ωE height
-  have pF := p.ground_image_l Z ZF₀ i ii ifull hw ωF height
-  have pV := pE.ground_image_l ZE ZV e ei ef ωE ωV funE
+  haveₛ pE := p.ground_image_l via [ki]
+  haveₛ pF := p.ground_image_l via [ii]
+  haveₛ pV := pE.ground_image_l via []
   have emptyE x (hx : E.mem x (k o)) : False := by
     balance [empty] via [(kf o x).mp hx]
   have rowE := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP Z)) ZE.1 o κ η).mp row
-  obtain_dep ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
-  obtain_dep ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
-  obtain_dep ⟨u,hu⟩ := rp_name_exists_l ZV ωV funV pV
+  obtainₛ n from rp_name_exists_l ZE ωE funE pE
+  obtainₛ m from rp_name_exists_l ZF₀ ωF funF pF
+  obtainₛ u from rp_name_exists_l ZV ωV funV pV
   have huF : Rp_name_d ZF₀ (i ω) (i η) (i B) (f u) := by
     let ψ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
     have a : Formula.satisfies envₛ[e (k ω), e (k η), e (k B), u] ψ := by balance [Iff.mpr, rp_name_sat_l]

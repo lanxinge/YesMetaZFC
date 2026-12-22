@@ -52,6 +52,6 @@ theoremₛ countable_consequence_l {Γ} {n} (φ ψ : Project.Formula 1 n)
     {M} (hM : M.Models Γ) (ρ)
     (h : Project.Formula.satisfies ρ φ) : Project.Formula.satisfies ρ ψ := by
   obtain_dep ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
-  exact (tr ψ hψ).mpr (valid N ((hTheory Γ).mpr hM) e he η ((tr φ hφ).mp h))
+  balance [tr]
 
 end YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics

@@ -21,7 +21,7 @@ theoremₛ ja_pr1_omega_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   rcases KP.ordinal_trichotomy_l k hρ.1 (hw.isOrdinal k) with eq | lt | lt
-  · exact fun x hx => eq.symm ▸ hx
+  · balance via []
   · obtain_dep ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, hs, uC, iw, spec⟩ := hρ.2.1
     have hfin : Finite_d I ω ρ := ⟨ρ, lt, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
     have sub : M.MemberSubset D ρ := fun x hx => ((spec x).mp hx).1
@@ -76,7 +76,7 @@ theoremₛ ra_mc_exists_l (Z) {ω c C ρ p} (hw) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I Z hw ρ
+  obtainₛ S from ZF.fseq_space_exists_l I Z hw ρ
   letₛ Q := ⟪q ∈ (ρ × (ω × S as P) as T) | Ra_mc_row_d(ω, c, C, ρ, p, q)⟫ using I
   refine ⟨Q, fun q => (hQ q).trans ⟨And.right, ?_⟩⟩
   intro h
@@ -123,10 +123,10 @@ theoremₛ Ra_mc_d.subset_mem_l (Z) {ω A α c C ρ p Q b s a n F r i D}
   obtain_dep ⟨z, num⟩ := sc_num_exists_l I Z hw ha.1
   have zw := sc_num_natural_l I Z hw num
   obtain_dep ⟨j, idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
-  have jw := oc_pair_natural_l I Z hw zw iw idx
+  haveₛ jw := oc_pair_natural_l via [idx]
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have jC := ja_natural_mem_l Z hC pC ((nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw))
-  have sC := rd_finite_seq_mem_l Z hw cl pC bw (hs.mono_target_l I sub)
+  haveₛ sC := rd_finite_seq_mem_l via [pC, hs.mono_target_l I sub]
   obtain_dep ⟨t, key⟩ := I.total j s
   have tC := cl .opair j s j jC sC jC t (rd_opair_value_l Z.1 key)
   exact cl .fiber Q t Q qC tC qC D (fun x => (spec x).trans (h.section_l Z hw key bw hs iw idx num ha).symm)
@@ -136,7 +136,7 @@ theoremₛ Ra_p1_d.master_l (Z) {ω A α c C ρ p}
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q ∧ ¬ M.mem Q C := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨Q, hQ⟩ := ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
+  obtainₛ Q from ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
   obtain_dep ⟨_, _, D, no, pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := h.2.1
   have empty := Structure.IsSequenceOfLength.empty I he

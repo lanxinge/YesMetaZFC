@@ -23,16 +23,16 @@ theoremₛ l_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n) (�
       φ.toBinarySchema.denote ρ x y ∧ L0_d T y := by
     simp only [schema_read, BinarySchema.denote_iff, ψ, Formula.satisfies_conj_iff, Definitional.Formula.weaken, Formula.satisfies_rename, l0_sat_l hKP]
     rfl
-  obtain ⟨B, hB⟩ := KP.s1_collection_l hKP ψ ρ X (by
+  obtainₛ B from KP.s1_collection_l hKP ψ ρ X (by
     intro x hx
     obtain_dep ⟨y, hy, hp⟩ := ht x hx
-    obtain ⟨T, hT⟩ := (l_witness_l hKP.1 y).mp hy
+    obtainₛ T from (l_witness_l hKP.1 y).mp hy
     exact ⟨y, (ψ.sat_l ρ x y).mpr ⟨T, (hψ x y T).mpr ⟨hp, hT⟩⟩⟩)
   obtain_dep ⟨a, Y, ha, hy⟩ := l_bound_witness_l hM B
   refine ⟨Y, l_layer_l hM ha, fun x hx => ?_⟩
   obtain_dep ⟨y, _, T, hT, hp⟩ := hB x hx
   have hp := (hψ x y T).mp hp
-  exact ⟨y, hy T hT y hp.2, hp.1⟩
+  balance [hp.2, hp.1]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Collection
@@ -45,14 +45,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def l_model_l (hM : M.Models KPi) : Structure.{u} where
+noncomputable defₛ l_model_l (hM : M.Models KPi) : Structure.{u} where
   Domain := {x : M.Domain // L_d x}
   nonempty := by
     obtain ⟨e, he⟩ := KP.exists_empty (KPi.models_iff_l.mp hM).1
     exact ⟨⟨e, l_ordinal_l hM (Structure.IsOrdinal.of_no_members he)⟩⟩
   mem x y := M.mem x.val y.val
 
-theoremₛ l_model_ext_l (hM : M.Models KPi) : Extensional (l_model_l hM) := by
+theoremₛ l_model_ext_l (hM) : Extensional (l_model_l hM) := by
   refine ⟨fun a b h => Subtype.ext ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, l_transitive_l hM a.property hx⟩).mp hx,
     fun hx => (h ⟨x, l_transitive_l hM b.property hx⟩).mpr hx⟩
@@ -65,8 +65,8 @@ theoremₛ l_model_delta_l (hM) {n} {φ} (hφ : φ.IsDelta0)
 
 theoremₛ l_closed_l (hM) (k : Rd_sym) {a b c t : M.Domain}
     (ha : L_d a) (hb : L_d b) (hc : L_d c) (ht : Rd_fun_d k a b c t) : L_d t := by
-  let e : Fin 3 → M.Domain := Fin.cases a (Fin.cases b (Fin.cases c Fin.elim0))
-  have he : ∀ i, L_d (e i) := Fin.cases ha (Fin.cases hb (Fin.cases hc (fun i => Fin.elim0 i)))
+  let e : Fin 3 → M.Domain := [a, b, c].get
+  have he : ∀ i, L_d (e i) := by rowₛ
   obtain_dep ⟨i, U, hi, hU⟩ := l_finite_bound_l hM e he
   obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 hi.1
   obtain ⟨V, hv⟩ := jh_value_exists_l hM s
@@ -123,26 +123,26 @@ theoremₛ l_model_kp_l (hM) : (l_model_l hM).Models KP := by
       Formula.satisfies_extensionalEq_iff_eq hE]
     exact hE.eq_of_same_members
   | emptySet =>
-    obtainₛ e, he := ⟪∅[M]⟫
+    letₛ e := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨e, l_ordinal_l hM (Structure.IsOrdinal.of_no_members he)⟩, fun z => he z.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtainₛ p, hp := ⟪{x.val, y.val}⟫
+    letₛ p := ⟪{x.val, y.val}⟫
     refine ⟨⟨p, l_closed_l hM .pair x.property y.property y.property hp⟩, fun z => ?_⟩
     exact (hp z.val).trans (or_congr (same z x).symm (same z y).symm)
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtainₛ y, hy := ⟪⋃x.val⟫
+    letₛ y := ⟪⋃x.val⟫
     refine ⟨⟨y, l_closed_l hM .union x.property x.property x.property hy⟩, fun z => (hy z.val).trans ?_⟩
     exact ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, l_transitive_l hM x.property ha⟩, ha, hz⟩,
       fun ⟨a, ha, hz⟩ => ⟨a.val, ha, hz⟩⟩
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
-    obtain ⟨z, hz⟩ := hx
+    obtainₛ z from hx
     obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP ⟨z.val, hz⟩
     exact ⟨⟨a, l_transitive_l hM x.property ha⟩, ha, fun z hz => hm z.val hz⟩
   | infinity =>

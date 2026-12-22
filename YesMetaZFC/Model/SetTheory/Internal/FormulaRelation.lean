@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def sr_pair_env_l {N : Structure} (x y : N.Domain) : Env N 2 :=
+noncomputable defₛ sr_pair_env_l {N} (x y : N.Domain) : Env N 2 :=
   ⟨Fin.cases y (fun _ => x), fun _ => x⟩
 
 theoremₛ smdl_formula_relation_l {c X R} (hm : Smdl_d I c X R)
@@ -20,8 +20,8 @@ theoremₛ smdl_formula_relation_l {c X R} (hm : Smdl_d I c X R)
     ∃ Q, M.IsSetRelationOn I Q X ∧ ∀ x y : (smdl_structure_l I (R := R) hm.2.1).Domain,
       Rd_entry_d x.val y.val Q ↔ Formula.satisfies (sr_pair_env_l (N := smdl_structure_l I (R := R) hm.2.1) x y) φ := by
   let ψ : BinarySchema 2 := {
-    code := closedₛ[rr_rel_closed_l kpair_convention_l φ hc _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) (Fin.cases .newest (fun _ => .bound 1)) }
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => R), fun _ => X⟩
+    code := closedₛ[rr_rel_closed_l kpair_convention_l φ hc _ _ _ rfl rfl (by rowₛ)] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) (Fin.cases .newest (fun _ => .bound 1)) }
+  let ρ := envₛ[X, R]
   obtain_dep ⟨Q, hQ, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ X
   refine ⟨Q, hQ, fun x y => ?_⟩
   apply (spec x.val y.val).trans
@@ -29,6 +29,6 @@ theoremₛ smdl_formula_relation_l {c X R} (hm : Smdl_d I c X R)
   apply (and_iff_right y.property).trans
   simp only [schema_read, ψ]
   exact rr_rel_sat_l I hm.2.1 φ hc (sr_pair_env_l (N := smdl_structure_l I (R := R) hm.2.1) x y)
-    ((ρ.push x.val).push y.val) (.bound 2) (.bound 3) _ rfl rfl (Fin.cases rfl (fun _ => rfl))
+    ((ρ.push x.val).push y.val) (.bound 2) (.bound 3) _ rfl rfl (by rowₛ)
 
 end YesMetaZFC.SetTheory.Internal

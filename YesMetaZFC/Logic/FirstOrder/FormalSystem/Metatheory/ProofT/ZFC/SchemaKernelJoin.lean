@@ -11,14 +11,14 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
+noncomputable defₛ run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
   (SchemaClosure.run kind n input).bind ObjectProjectQuotation.run
 
-noncomputable def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (middle n input output : SetTerm bound free) :
+noncomputable defₛ matrix {bound free} (kind) (middle n input output : SetTerm bound free) :
     SetFormula bound free :=
   SchemaJoin.condition (numₘ(kind.tag)) n input middle ∧ₘ ObjectProjectQuotation.condition middle output
 
-@[simp] theoremₛ matrix_substituteMapped {sb sf tb tf : SetContext} (kind : SchemaTemplate.Kind)
+@[simp] theoremₛ matrix_substituteMapped {sb sf tb tf : SetContext} (kind)
     (middle n input output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature sf tb tf) :
     (matrix kind middle n input output).substituteMapped bs fs = matrix kind
@@ -26,11 +26,11 @@ noncomputable def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) 
       (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [matrix, Formula.substituteMapped]
 
-noncomputable def template (kind : SchemaTemplate.Kind) : FormulaTemplate.Ternary where
-  body := quantify 1 (Sₘ(.fvar (.there (.there .here))))
-    (matrix kind (.bvar (project_bound_variable (0 : Fin 1))) (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
+noncomputable defₛ template (kind) : FormulaTemplate.Ternary where
+  body := quantify 1 (Sₘ(vₘ[.there (.there .here)]))
+    (matrix kind (.bvar (project_bound_variable (0 : Fin 1))) vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)])
 
-noncomputable def condition {bound free : SetContext} (kind : SchemaTemplate.Kind) (n input output : SetTerm bound free) :
+noncomputable defₛ condition {bound free} (kind) (n input output : SetTerm bound free) :
     SetFormula bound free := template kind n input output
 
 theoremₛ template_delta0 (kind) : Formula.IsDelta0 set_levy_bound (template kind).body :=
@@ -54,17 +54,17 @@ theoremₛ condition_delta0 {bound free} (kind) (n input output : SetTerm bound 
       | here => rfl
       | there v => cases v
 
-theoremₛ matrix_positive (kind) (n : Nat) (input middle output : Tree)
+theoremₛ matrix_positive (kind n) (input middle output : Tree)
     (hMiddle : SchemaClosure.run kind n input = some middle)
     (hOutput : ObjectProjectQuotation.run middle = some output) :
-    Derives intrinsic_zfc_theory [] (matrix kind (numₘ(treeValue middle)) (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (matrix kind (numₘ(treeValue middle)) (numₘ(n))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) :=
   FirstOrder.Derives.conj_intro (SchemaJoin.positive kind n input _ (by rw [hMiddle]; rfl))
     (KernelQuotation.positive middle output hOutput)
 
 theoremₛ matrix_negative (kind n input) (output middle : Nat)
     (hBad : (run kind n input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ matrix kind (numₘ(middle)) (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ matrix kind (numₘ(middle)) (numₘ(n))
       (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   classical
   apply FirstOrder.Derives.neg_intro
@@ -81,25 +81,25 @@ theoremₛ matrix_negative (kind n input) (output middle : Nat)
 
 theoremₛ positive (kind n input output)
     (h : run kind n input = some output) :
-    Derives intrinsic_zfc_theory [] (condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
   obtain_dep ⟨middle, hMiddle, hOutput⟩ := Option.bind_eq_some_iff.mp h
   unfold condition template FormulaTemplate.apply_three FormulaTemplate.instantiate
   apply quantify_positive (values := fun _ => treeValue middle)
   · intro i
     simpa [Term.substituteMapped, Arguments.substituteMapped, VariableSubstitution.cons, finite_numeral_term] using
       numeral_mem_of_lt intrinsic_zfc_arithmetic_support.contains_successor
-        (Nat.lt_succ_of_le (ObjectProjectQuotation.run_le middle output hOutput))
+        (Nat.lt_succ_of_le (fillₛ ObjectProjectQuotation.run_le via []))
   · simpa [Term.substituteMapped, VariableSubstitution.cons, numeralSubstitution, project_bound_index, Variable.index] using
       matrix_positive kind n input middle output hMiddle hOutput
 
 theoremₛ negative (kind n input output)
     (h : (run kind n input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   unfold condition template FormulaTemplate.apply_three FormulaTemplate.instantiate
   apply quantify_negative intrinsic_zfc_certificate_core.toFiniteCore (limit := output + 1)
   · rfl
   · intro values _
     simpa [Term.substituteMapped, VariableSubstitution.cons, numeralSubstitution, project_bound_index, Variable.index] using
-      matrix_negative kind n input output (values 0) h
+      (fillₛ matrix_negative .. (values 0) h)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaKernelJoin

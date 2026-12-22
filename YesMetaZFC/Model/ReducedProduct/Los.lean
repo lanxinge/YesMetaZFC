@@ -36,30 +36,29 @@ theoremₛ induction_l {P : Germ_l U A → Prop} (q : Germ_l U A)
 theoremₛ exists_rep_l (q) : ∃ a, class_l U a = q :=
   induction_l U (P := fun q => ∃ a, class_l U a = q) q (fun a => ⟨a, rfl⟩)
 
-noncomputable def map_l {B : I → Type w} (f : (i : I) → A i → B i) (q : Germ_l U A) : Germ_l U B :=
+noncomputable defₛ map_l {B : I → Type w} (f : (i : I) → A i → B i) (q) : Germ_l U B :=
   Quotient.liftOn q (fun a => class_l U (fun i => f i (a i)))
     (fun _ _ h => Quotient.sound (U.upward h (fun i hi => congrArg (f i) hi)))
 
-noncomputable def map₂_l {B : I → Type w} {C : I → Type x}
-    (f : (i : I) → A i → B i → C i) (q : Germ_l U A) (r : Germ_l U B) : Germ_l U C :=
+noncomputable defₛ map₂_l {B : I → Type w} {C : I → Type x}
+    (f : (i : I) → A i → B i → C i) (q) (r : Germ_l U B) : Germ_l U C :=
   Quotient.liftOn₂ q r (fun a b => class_l U (fun i => f i (a i) (b i)))
     (fun _ _ _ _ h k => Quotient.sound
       (U.upward (U.inter_mem h k) (fun i hi => by
         dsimp at hi ⊢
         rw [hi.1, hi.2])))
 
-noncomputable def pred_l (P : (i : I) → A i → Prop) (q : Germ_l U A) : Prop :=
+noncomputable defₛ pred_l (P : (i : I) → A i → Prop) (q) : Prop :=
   Quotient.liftOn q (fun a => U.sets (fun i => P i (a i))) (fun _ _ h =>
     propext (U.congr_l (U.upward h (fun i hi => congrArg (P i) hi ▸ Iff.rfl))))
 
-@[simp] theoremₛ map_class_l {B : I → Type w} (f : (i : I) → A i → B i)
-    (a) : map_l U f (class_l U a) = class_l U (fun i => f i (a i)) := rfl
+@[simp] theoremₛ map_class_l {B : I → Type w} (f a) : map_l U f (class_l U a) = class_l U (fun i => f i (a i)) := rfl
 
 @[simp] theoremₛ map₂_class_l {B : I → Type w} {C : I → Type x}
-    (f : (i : I) → A i → B i → C i) (a) (b : (i : I) → B i) :
+    (f a) (b : (i : I) → B i) :
     map₂_l U f (class_l U a) (class_l U b) = class_l U (fun i => f i (a i) (b i)) := rfl
 
-@[simp] theoremₛ pred_class_l (P : (i : I) → A i → Prop) (a) :
+@[simp] theoremₛ pred_class_l (P a) :
     pred_l U P (class_l U a) ↔ U.sets (fun i => P i (a i)) := Iff.rfl
 
 end Germ_l
@@ -85,7 +84,7 @@ variable (ℳ : I → Structure.{u, v, w, max x y} σ) (U : Filter I)
 noncomputable def Nonempty_m : Prop := ∀ s, Nonempty ((i : I) → (ℳ i).Carrier s)
 
 /-- 截面结构；其关系只用于提供一般一阶结构，商关系仍按滤子直接解释。 -/
-@[implicit_reducible] noncomputable def product_m (h : Nonempty_m ℳ) : Structure.{u, v, w, max x y} σ where
+@[implicit_reducible] noncomputable defₛ product_m (h : Nonempty_m ℳ) : Structure.{u, v, w, max x y} σ where
   Carrier s := (i : I) → (ℳ i).Carrier s
   nonempty := h
   funcInterp r ts i := (ℳ i).funcInterp r (ts.map (fun _ a => a i))
@@ -109,7 +108,7 @@ theoremₛ values_class_m {ss} (ts : Values (fun s => (i : I) → (ℳ i).Carrie
       rfl
 
 /-- 任意滤子的实际约化积；超滤性质仅在 Łoś 定理中需要。 -/
-@[implicit_reducible] noncomputable def structure_m (h : Nonempty_m ℳ) : Structure.{u, v, w, max x y} σ where
+@[implicit_reducible] noncomputable defₛ structure_m (h) : Structure.{u, v, w, max x y} σ where
   Carrier s := Germ_l U (fun i => (ℳ i).Carrier s)
   nonempty s := by
     obtain ⟨a⟩ := h s
@@ -117,18 +116,18 @@ theoremₛ values_class_m {ss} (ts : Values (fun s => (i : I) → (ℳ i).Carrie
   funcInterp r ts := Germ_l.map_l U (fun i => (ℳ i).funcInterp r) (values_m ℳ U ts)
   relInterp r ts := Germ_l.pred_l U (fun i => (ℳ i).relInterp r) (values_m ℳ U ts)
 
-noncomputable def projection_m (h : Nonempty_m ℳ) (i : I) : Fn_map (product_m ℳ h) (ℳ i) where
+noncomputable defₛ projection_m (h) (i : I) : Fn_map (product_m ℳ h) (ℳ i) where
   map _ a := a i
   function_eq _ _ := rfl
 
-noncomputable def quotient_m (h : Nonempty_m ℳ) : Fn_map (product_m ℳ h) (structure_m ℳ U h) where
+noncomputable defₛ quotient_m (h) : Fn_map (product_m ℳ h) (structure_m ℳ U h) where
   map _ := Germ_l.class_l U
   function_eq r ts := by
     change Germ_l.class_l U _ = Germ_l.map_l U _ (values_m ℳ U _)
     rw [values_class_m]
     rfl
 
-theoremₛ relation_class_m (h : Nonempty_m ℳ) (r : σ.RelSymbol)
+theoremₛ relation_class_m (h) (r : σ.RelSymbol)
     (ts : Values (product_m ℳ h).Carrier (σ.relDomain r)) :
     (structure_m ℳ U h).relInterp r (ts.map (quotient_m ℳ U h).map) ↔
       U.sets (fun i => (ℳ i).relInterp r (ts.map (projection_m ℳ h i).map)) := by
@@ -177,7 +176,7 @@ variable {σ : Signature.{u, v, w}} {I : Type x}
 variable (ℳ : I → Structure.{u, v, w, max x y} σ) (U : Filter I)
 
 /-- 存在公式在大集上有见证时，可由某个截面在大集上见证；仅为 Prop 合同。 -/
-noncomputable def Witness_m (h : Nonempty_m ℳ) : Prop :=
+noncomputable defₛ Witness_m (h : Nonempty_m ℳ) : Prop :=
   ∀ {b f s} (φ : Formula σ (s :: b) f) (ρ : Env (product_m ℳ h) b f),
     U.sets (fun i => ∃ a, Formula.satisfies ((ρ.map (projection_m ℳ h i).map).pushBound a) φ) →
       ∃ a : (i : I) → (ℳ i).Carrier s,
@@ -190,7 +189,7 @@ structure WitnessData_m where
     (∃ a, Formula.satisfies (ρ.pushBound a) φ) →
       Formula.satisfies (ρ.pushBound (value i φ ρ)) φ
 
-theoremₛ witness_of_data_m (F : WitnessData_m ℳ) (h : Nonempty_m ℳ) : Witness_m ℳ U h := by
+theoremₛ witness_of_data_m (F : WitnessData_m ℳ) (h) : Witness_m ℳ U h := by
   intro b f s φ ρ hφ
   exact ⟨fun i => F.value i φ (ρ.map (projection_m ℳ h i).map),
     U.upward hφ (fun i hi => F.satisfies i φ _ hi)⟩

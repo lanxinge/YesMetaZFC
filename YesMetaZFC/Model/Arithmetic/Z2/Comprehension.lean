@@ -21,10 +21,10 @@ noncomputable abbrev set_l (ℳ : Structure.{0, 0, 0, u} signature_m) := ℳ.Car
 noncomputable def zero_l (ℳ : Structure.{0, 0, 0, u} signature_m) : num_l ℳ :=
   ℳ.funcInterp .zero .nil
 
-noncomputable def succ_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) : num_l ℳ :=
+noncomputable defₛ succ_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) : num_l ℳ :=
   ℳ.funcInterp .succ (.cons n .nil)
 
-noncomputable def mem_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) (X : set_l ℳ) : Prop :=
+noncomputable defₛ mem_l .. (n) (X : set_l ℳ) : Prop :=
   ℳ.relInterp .mem (.cons n (.cons X .nil))
 
 end YesMetaZFC.Model.Arithmetic.Z2

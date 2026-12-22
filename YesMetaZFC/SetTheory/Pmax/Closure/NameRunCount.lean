@@ -52,12 +52,12 @@ theoremₛ cl_native_hc_family_l {ω κ A D p}
   by_cases ne : ∃ a, M.mem a A
   · obtain_dep ⟨a,aA⟩ := ne
     obtain_dep ⟨E,ef,er⟩ := co_stage_enum_kp_l K count aA
-    let φ : BinarySchema 2 := {code := closedₛ cl_hc_cover_choice_m (.bound 2) (.bound 3) (.bound 1) .newest}
-    let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => E),fun _ => E⟩
+    let φ : BinarySchema 2 := {code := closedₛ set! (T i ω E) ⟪⌜cl_hc_cover_choice_m⌝ₚ(ω, E, i, T)⟫}
+    let ρ := envₛ[ω, E]
     have read i T : φ.denote ρ i T ↔ Cl_hc_cover_choice_d ω E i T := readₛ cl_hc_cover_choice_sat_l K.1 ..
     obtain_dep ⟨F,R,fn,valid⟩ := uniform φ ρ ω (fun _ h => h) (by
       intro i iw
-      obtain_dep ⟨x,xA,ix⟩ := ef.2.1 i iw
+      chaseₛ [ef] at i as ⟨x,xA,ix⟩
       obtain_dep ⟨T,f,cert⟩ := small x xA
       exact ⟨T,(read i T).mpr ⟨x,f,ix,cert⟩⟩)
     have cert {i T} (iT : Rd_entry_d i T F) : ∃ x f, Rd_entry_d i x E ∧ Kc_cover_d ω T f x :=
@@ -75,15 +75,15 @@ theoremₛ cl_native_hc_family_l {ω κ A D p}
     have sub : M.MemberSubset A U := by
       intro x xA
       obtain_dep ⟨i,iw,ix⟩ := er x xA
-      obtain_dep ⟨T,_,iT⟩ := fn.2.1 i iw
+      chaseₛ [fn] at i as ⟨T,_,iT⟩
       obtain_dep ⟨y,_,iy,c⟩ := cert iT
       exact (cover x).mpr ⟨i,T,iT,(fn0_function_l K ef).1.2 i y x iy ix ▸ c.2.1⟩
     have rowCount i T (iT : Rd_entry_d i T F) : M.CardinalLessOrEqual I T ω := by
       obtain_dep ⟨_,f,_,c⟩ := cert iT
       exact ⟨f,(co_inj0_iff_l K).mp c.2.2⟩
-    obtain_dep ⟨G,gf,onto⟩ := cl_countable_family_surjection_l K choice fn rowCount cover grid pack (sub a aA)
+    obtain_dep ⟨G,gf,onto⟩ := fillₛ cl_countable_family_surjection_l via [sub a aA]
     obtainₛ S, ins := ⟪U ∪ {A}⟫
-    obtain_dep ⟨g,gi⟩ := cl_counted_adjoin_l K hw ht gf onto ins
+    obtain_dep ⟨g,gi⟩ := fillₛ cl_counted_adjoin_l via []
     have tS : M.TransitiveSet S := fun a ha b ba => (ins b).mpr (.inl
       (((ins a).mp ha).elim (fun au => tr a au b ba) (fun aa => sub b (aa ▸ ba))))
     exact ⟨S,g,tS,(ins A).mpr (.inr rfl),(co_inj0_iff_l K).mpr gi⟩
@@ -102,7 +102,7 @@ theoremₛ cl_native_graph_count_l {ω A C} (ow : M.IsOrdinal ω)
     (count)
     (fn : M.IsSetFunction I C) (dom : M.IsDomainOf I A C) : M.CardinalLessOrEqual I C ω := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (cl_native_graph_pair_m (.bound 1) .newest)
+    code := closedₛ set! (r i z) ⟪r ∈ z ∧ ⌜cl_native_graph_pair_m⌝ₚ(i, r)⟫
     delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) }
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
   have sat i r : φ.toBinarySchema.denote ρ i r ↔ M.mem r C ∧ Cl_native_graph_pair_d i r := by
@@ -155,7 +155,7 @@ private theoremₛ cl_name_pair_truth_l (ext : Extensional M) {P} (A : M.Domain)
   let v : Fin 3 → M.Domain := Fin.cases r (Fin.cases a (fun _ => b))
   let ρ : Env M 3 := ⟨v,fun _ => r⟩
   exact (kh_delta0_truth_l ext A tr cl_name_pair_body_l cl_name_pair_closed_l (kpair0_delta_l ..) v
-    (Fin.cases rh (Fin.cases ah (fun _ => bh))) rh).trans (kpair0_sat_l ext ρ .newest (.bound 1) (.bound 2))
+    (by rowₛ) rh).trans (kpair0_sat_l ext ρ .newest (.bound 1) (.bound 2))
 
 variable (CM : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l CM
@@ -184,7 +184,7 @@ theoremₛ Co_prepared_q_d.name_pair_counted_l {ω Ω A z X p₀ u x H a b r}
   have sat := (cl_name_pair_truth_l Z.1 A tr (hc ah) (hc bh)).mpr ⟨r,rh,tag⟩
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z ow) zero
   obtain_dep ⟨r',rh',tag'⟩ := (cl_name_pair_truth_l Z.1 Q.A₀ (fun _ h _ m => h.transitive_l m) ah bh).mp
-    ((elem 2 cl_name_pair_form_l (Fin.cases a (fun _ => b)) (Fin.cases ah (fun _ => bh))).mpr sat)
+    ((elem 2 cl_name_pair_form_l (Fin.cases a (fun _ => b)) (by rowₛ)).mpr sat)
   exact kpair_unique_l M Z.1 tag' tag ▸ rh'
 
 /-- 短运行图的值逐项有内部可数证书时，整张图在同一准备行内遗传可数。

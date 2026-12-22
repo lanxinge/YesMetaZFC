@@ -60,7 +60,7 @@ theoremₛ ropen_completion_l .. (O) :
     intro D hD
     constructor
     · intro dv J meet
-      have ja := BooleanZF.meet_bounds_d I order meet
+      haveₛ ja := BooleanZF.meet_bounds_d via []
       apply (read J C).mpr
       refine ⟨meet.1,hC,?_⟩
       intro p hp
@@ -81,7 +81,7 @@ theoremₛ ropen_completion_l .. (O) :
       ((a.2 V b.1).mpr ((b.2 V b.1).mp (order.refl V b.1)))
   have complete : ∀ A, M.MemberSubset A K → ∃ V, BooleanZF.Bsup_d I K S A V := by
     intro A sub
-    obtain_dep ⟨V,hV,upper,least⟩ := ropen_sup_l hZF O family sub
+    obtain_dep ⟨V,hV,upper,least⟩ := fillₛ ropen_sup_l via []
     exact ⟨V,hV,(fun U hU => (read U V).mpr ⟨sub U hU,hV,upper U hU⟩),
       fun W hW bound => (read V W).mpr ⟨hV,hW,least W hW (fun U hU => ((read U W).mp (bound U hU)).2.2)⟩⟩
   refine_pack ⟨K,S,e,family,empty,read,⟨⟨order,he,fun U hU => (read e U).mpr ⟨he,hU,fun p hp => (empty p hp).elim⟩,

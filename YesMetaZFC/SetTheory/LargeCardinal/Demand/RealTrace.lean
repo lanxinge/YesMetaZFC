@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Td_play_d (J : kpair_convention_l.Interpretation M) (c a h s : M.Domain) : Prop :=
+noncomputable defₛ Td_play_d (J : kpair_convention_l.Interpretation M) (c a h s : M.Domain) : Prop :=
   ∃ b, M.SuccessorOf b a ∧ ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x
 
 section
@@ -25,9 +25,9 @@ set_predicate Td_play0_native_d / td_play0_m (a0 a1 a2 a3) bound in M using J sa
 end
 
 theoremₛ td_play0_closed_l : td_play0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_play0_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_play0_m]
 
-theoremₛ td_play0_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 4) :
+theoremₛ td_play0_sat_l (J) (hE : Extensional M) (ρ : Env M 4) :
     Formula.satisfies ρ td_play0_m ↔ Td_play_d J (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
   balance [td_play0_read_l]
 
@@ -36,7 +36,7 @@ theoremₛ Td_play_d.mono_l {J} {c a h h' s}
   obtain_dep ⟨b,next,events⟩ := play
   exact ⟨b,next,fun i x ix => (events i x ix).mono_l J sub⟩
 
-noncomputable def Td_play_at_d (I : kpair_convention_l.Interpretation M) (X R c a h s : M.Domain) : Prop :=
+noncomputable defₛ Td_play_at_d (I) (X R c a h s : M.Domain) : Prop :=
   Rr_truth_d I X R td_play0_m (fun i => [c,a,h,s].get i)
 
 variable (I : kpair_convention_l.Interpretation M) in
@@ -48,7 +48,7 @@ set_predicate Td_play_at_native_d / td_play_at_m (X R c a h s) in M
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hc : c.freeSupport = [])
     (ha : a.freeSupport = []) (hh : h.freeSupport = []) (hs : s.freeSupport = []) :
     (td_play_at_m X R c a h s).FreeClosed := by
-  simp -implicitDefEqProofs [hX, hR, hc, ha, hh, hs]
+  closedₛ [hX, hR, hc, ha, hh, hs]
 
 theoremₛ td_play_at_sat_l (I) .. (ρ : Env M d) (X R c a h s) :
     Formula.satisfies ρ (td_play_at_m X R c a h s) ↔
@@ -56,7 +56,7 @@ theoremₛ td_play_at_sat_l (I) .. (ρ : Env M d) (X R c a h s) :
   rw [td_play_at_read_l I]
   unfold Td_play_at_d Td_play_at_native_d
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+  rowₛ
 
 theoremₛ td_play_native_l (I) {X R}
     (nx : ∃ x, M.mem x X) (hKP : (smdl_structure_l I (R := R) nx).Models KP)
@@ -64,11 +64,10 @@ theoremₛ td_play_native_l (I) {X R}
     Td_play_at_d I X R (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val ↔
       Td_play_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
   have values : (fun i => (ρ.bound i).val) =
-      (fun i => [(ρ.bound 0).val,(ρ.bound 1).val,(ρ.bound 2).val,(ρ.bound 3).val].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+      (fun i => [(ρ.bound 0).val,(ρ.bound 1).val,(ρ.bound 2).val,(ρ.bound 3).val].get i) := by rowₛ
   change Rr_truth_d I X R td_play0_m _ ↔ _
   exact (iff_of_eq (congrArg (Rr_truth_d I X R td_play0_m) values.symm)).trans
-    ((rr_truth_native_l I nx td_play0_m td_play0_closed_l ρ.bound).trans
+    ((fillₛ rr_truth_native_l .. td_play0_closed_l ρ.bound).trans
     ((Formula.closed_env_l td_play0_m td_play0_closed_l
       (ρ := ⟨ρ.bound,fun _ => ρ.bound 0⟩) (η := ρ) rfl).trans (td_play0_sat_l (kp_pair_l hKP) hKP.1 ρ)))
 
@@ -80,8 +79,8 @@ theoremₛ Td_play_at_d.mono_l (I) {cN X R c a h h' s}
   let v : Fin 4 → M.Domain := fun i => [c,a,h,s].get i
   let ρ : Env N 4 := ⟨fun i => ⟨v i,play.1 i⟩,fun _ => ⟨c,play.1 0⟩⟩
   let η : Env N 4 := ⟨fun i => [ρ.bound 0,ρ.bound 1,⟨h',member⟩,ρ.bound 3].get i,ρ.free⟩
-  exact (td_play_native_l I model.2.1 hKP η).mpr
-    (((td_play_native_l I model.2.1 hKP ρ).mp play).mono_l (fun x hx => sub x.val x.property hx))
+  exact (fillₛ td_play_native_l via [η]).mpr
+    (((fillₛ td_play_native_l via [ρ]).mp play).mono_l (fun x hx => sub x.val x.property hx))
 
 theoremₛ Td_play_at_d.image_l (I) (hZF : M.Models ZF)
     {Ω cN X R cP Y S j c a h s c' a' h'} (hΩ : M.IsOmega Ω)
@@ -89,8 +88,7 @@ theoremₛ Td_play_at_d.image_l (I) (hZF : M.Models ZF)
     (play)
     (points : ∀ i : Fin 3, M.PairMember I ([c,a,h].get i) ([c',a',h'].get i) j) :
     ∃ t, M.PairMember I s t j ∧ Td_play_at_d I Y S c' a' h' t := by
-  obtain_dep ⟨t,_,st⟩ := map.1.1.2.2 s (play.1 3)
-  exact ⟨t,st,Rr_truth_d.map_l I hZF hΩ mx my map td_play0_closed_l play
-    (Fin.cases (points 0) (Fin.cases (points 1) (Fin.cases (points 2) (Fin.cases st (fun i => Fin.elim0 i)))))⟩
+  chaseₛ [map.1, (play.1 3)] at s as ⟨t,_,st⟩
+  exact ⟨t,st,Rr_truth_d.map_l I hZF hΩ mx my map td_play0_closed_l play (by rowₛ [points 0, points 1, points 2])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

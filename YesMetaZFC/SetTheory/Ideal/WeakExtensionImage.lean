@@ -31,7 +31,7 @@ theoremₛ il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
   intro a x
   constructor
   · intro hx
-    exact ⟨⟨x.val,ext_transitive_l (il_weak_names_l kp wf B) (G ∘ j) a.property hx⟩,hx,Subtype.ext rfl⟩
+    exact ⟨⟨x.val,(fillₛ ext_transitive_l .. a.property hx)⟩,hx,Subtype.ext rfl⟩
   · rintro ⟨b,hb,rfl⟩
     exact hb
 

@@ -13,7 +13,7 @@ universe u v w
 noncomputable def candidate_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
     (φ : OpenFormula σ (s :: Δ)) (R : OpenFormula σ (s :: s :: Δ)) :
     OpenFormula σ (s :: Δ) :=
-  .conj φ ((Formula.imp R (.neg (φ.renameFree
+  .conj φ ((Formula.imp R (¬ₘ (φ.renameFree
     (VariableRenaming.lift (VariableRenaming.weaken s))))).forallFreeTop s)
 
 end YesMetaZFC.Logic.Arithmetic.Minimum

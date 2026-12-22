@@ -41,7 +41,7 @@ include sys
 theoremₛ move_l (reg : M.IsRegularCardinal I κ) (ij : M.mem i j) (jk : M.mem j κ) :
     ∃ f g, Ot_shift_d I κ i j f ∧ Rd_entry_d f g H ∧ Fs_action_d k κ X S i j f g := by
   obtainₛ α, step := ⟪succₛ(κ)⟫
-  obtain_dep ⟨f, _, _, s, _⟩ := ot_gap_reindex_l I Z reg ij jk step
+  obtain_dep ⟨f, _, _, s, _⟩ := fillₛ ot_gap_reindex_l via []
   obtain_dep ⟨g, fg⟩ := sys.realize s
   exact ⟨f,g,s,fg,sys.action s fg⟩
 
@@ -72,12 +72,12 @@ theoremₛ avoid_l {A d} (sub : M.MemberSubset A X) (ne : ∃ x, M.mem x A)
   apply Classical.byContradiction
   intro hit
   obtain_dep ⟨a,b,ac,bc,da,ab,bt,av,moved⟩ :=
-    c.gap_l I Z hw ok (fam q qb).1 der id' it td di hit
+    (fillₛ c.gap_l via [(fam q qb).1])
   obtain_dep ⟨f,g,s,fg,act⟩ := sys.move_l Z reg ab (c.1.1.1 b bc)
   obtain_dep ⟨z,r,zr,zy,image⟩ := act.pull yq av
   obtain_dep ⟨w,wq,shift⟩ := moved f s
-  have lt := s.support_lt_l I Z ok hw (fam q qb).1 (fam q qb).2 (sys.finite zr).2.2 image wq shift
-  rcases min r (inB (back ac bc da bt s fg z y zy ya) zr) with eq | gt
+  haveₛ lt := s.support_lt_l via [(fam q qb).1, (fam q qb).2, (sys.finite zr).2.2]
+  rcases min r (inB (fillₛ back via []) zr) with eq | gt
   · exact Op_lt_d.irrefl_l (eq ▸ lt)
   · exact lt.asymm_l k (fun v vq => ok.mem ((fam q qb).2 v vq)) gt
 

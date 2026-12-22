@@ -48,7 +48,7 @@ theoremₛ il_min_original_exists_l (kp sep)
     rfl
   obtain_dep ⟨i,hi,min₀⟩ := il_ordinal_least_l kp sep φ ρ (il_original_ordinals_l kp h).1 ((read γ).mpr ⟨χ,η,h⟩)
   obtain_dep ⟨a,b,bad⟩ := (read i).mp hi
-  let σ : Env M 2 := ⟨Fin.cases i (fun _ => J),fun _ => J⟩
+  let σ := envₛ[i, J]
   let ψ : UnarySchema 2 := {
     code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] .existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3)) }
   have read' a : ψ.denote σ a ↔ ∃ b, Il_original_bad_d kp i a b J := by
@@ -58,7 +58,7 @@ theoremₛ il_min_original_exists_l (kp sep)
   obtain_dep ⟨b',bad'⟩ := (read' a').mp ha
   let τ : Env M 3 := ⟨fun j => [i,a',J].get j,fun _ => J⟩
   let ξ : UnarySchema 3 := {
-    code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] il_bad_original_m (.bound 1) (.bound 2) .newest (.bound 3) }
+    code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] set! (x y z u) ⟪⌜il_bad_original_m⌝ₚ(y, z, x, u)⟫ }
   have read'' b : ξ.denote τ b ↔ Il_original_bad_d kp i a' b J := readₛ il_bad_original_sat_l kp (τ.push b) ..
   obtain_dep ⟨b₀,hb,min₂⟩ :=
     il_ordinal_least_l kp sep ξ τ (il_original_ordinals_l kp bad').2.2 ((read'' b').mpr bad')
@@ -82,7 +82,7 @@ theoremₛ il_window_seed_move_l {ω c X R d Y S q}
   let A := smdl_structure_l I (R := R) src.2.1
   let B := smdl_structure_l I (R := S) dst.2.1
   have point i : ∃ y : B.Domain, Rd_entry_d (s i).val y.val q := by
-    obtain_dep ⟨y,hy,sy⟩ := map.1.1.2.2 (s i).val (s i).property
+    chaseₛ [map.1, (s i).property] at (s i).val as ⟨y,hy,sy⟩
     exact ⟨⟨y,hy⟩,sy⟩
   obtain_dep ⟨t,tp⟩ := Classical.axiomOfChoice point
   let ρ : Env A 14 := ⟨fun i => Fin.addCases (m := 4) (n := 10) (motive := fun _ => A.Domain) a s i,fun _ => a 0⟩
@@ -94,9 +94,9 @@ theoremₛ il_window_seed_move_l {ω c X R d Y S q}
   have left : Formula.satisfies ρ φ ↔ Il_window_seed_d kp (a 0) (a 1) (a 2) (a 3) s := by
     simpa only [φ,ρ,u,v,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right] using
       il_window_seed_sat_l kp ρ (u 0) (u 1) (u 2) (u 3) v
-  have right : Formula.satisfies σ φ ↔ Il_window_seed_d (map.native_models_l Z hw src dst kp) (b 0) (b 1) (b 2) (b 3) t := by
+  have right : Formula.satisfies σ φ ↔ Il_window_seed_d (fillₛ map.native_models_l via []) (b 0) (b 1) (b 2) (b 3) t := by
     simpa only [φ,σ,u,v,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right] using
-      il_window_seed_sat_l (map.native_models_l Z hw src dst kp) σ (u 0) (u 1) (u 2) (u 3) v
+      il_window_seed_sat_l (fillₛ map.native_models_l via []) σ (u 0) (u 1) (u 2) (u 3) v
   have move (i : Fin 14) : Rd_entry_d (ρ.bound i).val (σ.bound i).val q := Fin.addCases
     (m := 4) (n := 10) (motive := fun j => Rd_entry_d (ρ.bound j).val (σ.bound j).val q)
     (fun i => by simpa only [ρ,σ,Fin.addCases_left] using graph i)

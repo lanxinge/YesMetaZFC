@@ -21,7 +21,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.query_request_l {ω κ K X R η C}
-    (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hierarchy : Sc_hierarchy_d X)
+    (context : Tg_context_d I ω X R η C) (source : Ep_source_d I ω κ K X R) (hierarchy : Sc_hierarchy_d X)
     (nc : Nonempty {x // M.mem x C}) (τ k e : (rt_model_l C nc).Domain)
     (limit : M.IsLimitOrdinal τ.val) (finite : M.mem k.val ω) (empty : ∀ x, ¬ M.mem x e.val) :
     Formula.satisfies (⟨fun i => [⟨ω, (context.omega_l source.code)⟩, τ, k, e, e].get i,
@@ -58,12 +58,12 @@ theoremₛ Tg_context_d.answer_query_l ..
   let ε : Env (rt_model_l C nc) 5 := ⟨fun i => [⟨ω, (context.omega_l source.code)⟩, τ, k, ρ.bound 1, ρ.bound 1].get i,
     fun _ => ⟨ω, (context.omega_l source.code)⟩⟩
   exact tg_control_query_l (rt_model_ext_l hZF.1 (context.read_l hZF source).1.transitive nc) ρ ε valid
-    (Subtype.ext hw.symm) below (context.query_request_l hZF source hierarchy nc τ k (ρ.bound 1) limit finite empty)
+    (Subtype.ext hw.symm) below (fillₛ context.query_request_l via [limit])
 
 /-- 当前表的查询回到回答的实际实现所在层；只搬运共同低秩参数。 -/
 theoremₛ Tg_context_d.answer_members_l {ω X R μ K η C Y S μ' K' η' D B T r c d π σ C₀ γ Z}
     (context) (current : Tg_context_d I ω Y S η' D)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
+    (owner : Ep_source_d I ω μ K X R) (source : Ep_source_d I ω μ' K' Y S)
     (mb : Smdl_d I r B T) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (j : Smap_d I ω r c B X π) (k : Smap_d I ω r d B Y σ)
     (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ)
@@ -87,12 +87,11 @@ theoremₛ Tg_context_d.answer_members_l {ω X R μ K η C Y S μ' K' η' D B T 
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at language
   have hn : M.mem (ρ.bound 24).val ω := hw ▸ language.1
   have hl := owner.omega.transitive (ZF.modelsKP hZF) (ρ.bound 24).val hn (ρ.bound 23).val language.2.2.1
-  obtain_dep ⟨_, hZ, rank, _⟩ := anchor.read_l (ZF.modelsKP hZF) owner.transitive mx
+  obtain_dep ⟨_, hZ, rank, _⟩ := fillₛ anchor.read_l .. owner.transitive mx
   have zt := rank.transitive_l owner.transitive hZ
   have low (i : Fin 4) : M.mem (θ.bound (i.castAdd 3)).val Z := by
     rw [same i]
-    exact Fin.cases (hw.symm ▸ hwZ) (Fin.cases (zt ω hwZ _ he)
-      (Fin.cases (zt ω hwZ _ hl) (Fin.cases (zt ω hwZ _ hn) (fun a => Fin.elim0 a)))) i
+    revert i; rowₛ [hw.symm ▸ hwZ, zt ω hwZ _ he, zt ω hwZ _ hl, zt ω hwZ _ hn]
   obtain_dep ⟨_, ψ, eqψ, valid⟩ := fillₛ target.reply_peer_l via [nc, current.member, (current.read_l hZF source).1,
     owner.transitive, (context.read_l hZF owner).1.transitive, (same 0).trans hw]
   have links (i : Fin 4) := (eqψ (i.castAdd 3)).trans (same i)
@@ -121,7 +120,7 @@ local_alias "slots" => (Fin.cases (p 47) (Fin.cases (p 48) (Fin.cases (p 49)
 
 theoremₛ Tg_context_d.answer_table_l {Y S μ' K' η' D B T r c d π σ C₀ γ Z L W κ U V u}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
+    (owner : Ep_source_d I ω μ K X R) (source : Ep_source_d I ω μ' K' Y S)
     (hierarchy : Sc_hierarchy_d Y)
     (mb : Smdl_d I r B T) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (j : Smap_d I ω r c B X π) (k : Smap_d I ω r d B Y σ)
@@ -186,8 +185,7 @@ theoremₛ Tg_context_d.answer_table_l {Y S μ' K' η' D B T r c d π σ C₀ γ
   have base : Formula.satisfies ζ tg_reply_base0_m := (Formula.satisfies_bind ψ g tg_reply_base0_m).mp
     ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2
   have same : ∀ i : Fin 4, (ζ.bound (i.castAdd 3)).val = [p 16, p 17, p 23, p 24].get i := by
-    intro i
-    exact Fin.cases (hw'.trans hw.symm) (Fin.cases he (Fin.cases el (Fin.cases en (fun a => Fin.elim0 a)))) i
+    rowₛ [hw'.trans hw.symm]
   obtain_dep ⟨hr, hb, hh⟩ := context.answer_members_l hZF current owner source mb mx my j k iC iD anchor target
     hγ hwZ nc nd ρ ζ hw round same base
   obtain_dep ⟨sub, v, drop, subtype, _⟩ := reply
@@ -216,7 +214,7 @@ local_alias "slots" => (Fin.cases (p 47) (Fin.cases (p 48) (Fin.cases (p 49)
 
 theoremₛ Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ γ Z L W}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
+    (owner : Ep_source_d I ω μ K X R) (source : Ep_source_d I ω μ' K' Y S)
     (hierarchy : Sc_hierarchy_d Y)
     (mb : Smdl_d I r B T) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (j : Smap_d I ω r c B X π) (k : Smap_d I ω r d B Y σ)
@@ -278,9 +276,7 @@ theoremₛ Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ 
     θ.bound 38, θ.bound 39, θ.bound 40, θ.bound 41, θ.bound 42, θ.bound 43, θ.bound 44]
   let s (i : Fin 7) : Term 22 := .bound (Fin.natAdd 15 i)
   have slotEq : (fun i => ((s i).eval ε).val) = slots := by
-    funext i
-    exact Fin.cases (same 7) (Fin.cases (same 8) (Fin.cases (same 9) (Fin.cases (same 10)
-      (Fin.cases (same 11) (Fin.cases (same 12) (Fin.cases (same 13) (fun a => Fin.elim0 a))))))) i
+    rowₛ [same 7, same 8, same 9, same 10, same 11, same 12, same 13]
   have legal : Formula.satisfies ε tg_reply0_m := by
     have read := current.reply_l hZF source nd ε (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)
@@ -385,10 +381,10 @@ theoremₛ Tg_real_d.unique_l (hE) {a X R ω C s t} (model xt hC fs nc ρ valid)
   let J := rt_pair_l fs.transitive nc hE fs.pair
   apply hs.1.ext_l hE ht.1
   intro i hi
-  obtain_dep ⟨x,_,hx⟩ := hs.1.2.1 i hi
-  obtain_dep ⟨y,_,hy⟩ := ht.1.2.1 i hi
+  chaseₛ [hs.1] at i as ⟨x,_,hx⟩
+  chaseₛ [ht.1] at i as ⟨y,_,hy⟩
   have eq := hs.2.entry_eq_l I hE model xt hC fs.transitive nc J ρ valid ht.2 hx hy
-  exact ⟨x,hx,eq.symm ▸ hy⟩
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -413,7 +409,7 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
   obtain_dep ⟨_, hZ, rankZ, fixedRoot⟩ := h.anchor.read_l kp h.source.source.transitive h.model
   let nc : Nonempty {z // M.mem z (v 5)} := ⟨⟨ω, (h.context.omega_l h.source.source.code)⟩⟩
   obtain_dep ⟨nd₀, ι₀, eu, issued⟩ := h.read_l hZF
-  let ι := h.model.slice_env_d I ⟨v 5, h.context.member⟩ nd₀ nc ι₀
+  let ι := fillₛ h.model.slice_env_d .. nc ι₀
   have issued : Formula.satisfies ι tg_issued0_m :=
     (h.model.slice_formula_l I ⟨v 5, h.context.member⟩ (h.source.source.transitive (v 5) h.context.member)
       nd₀ nc tg_issued0_m ι₀).mp issued
@@ -521,8 +517,8 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
   have δlimit := δ.limit_l kp sn.source.transitive (sn.source.algebra_l kp).pair
   have below := δlimit.1.transitive κ (eκ ▸ state'.bound) (ρ.bound 15).val (subset _ bound)
   obtain_dep ⟨B, S, _, _, _, mb, _⟩ := (h.tree.tree.sources o c₀ (h.tree.tree.root o ho)).objects
-  have jy := nice₁.tree.diagram.elementary o (v 6) π₁ c₀ B S a Y R root₁ (nice₁.tree.root o ho) node₁ mb my.1
-  have jn := nice₂.tree.diagram.elementary o β π₂ c₀ B S d N R₂ root₂ (nice₂.tree.root o ho) node₂ mb mn.1
+  haveₛ jy := nice₁.tree.diagram.elementary via [nice₁.tree.root o ho, my.1]
+  haveₛ jn := nice₂.tree.diagram.elementary via [nice₂.tree.root o ho, mn.1]
   obtain_dep ⟨rₛ, _, _, _⟩ := sn.read_l hZF
   have answer := cy.answer_history_l hZF n₁ ρ cn sy.source sn.source rₛ mb my mn
     jy jn image₁ image₂ anchor₁ anchor₂ hγ hωZ hW common level.member level.hierarchy limit
@@ -575,7 +571,7 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
     sn.source.transitive h.model mn owner.omega_mem (Eq.mp (congrArg (fun z => M.mem z ω) (request 2)) hk)
       (owner.transitive _ h.context.member _ (ι.bound 23).property) labels)
   have et : (θ.bound 23).val = (ρ.bound 41).val := et.trans (request 18).symm
-  have oldRoot := keepRoot (v 7) (v 16) h.root
+  haveₛ oldRoot := keepRoot .. h.root
   have fixedZ z (hz : M.mem z Z) : Rd_entry_d z z j := by
     obtain_dep ⟨z', _, iz⟩ := hj.1.1.2.2 z (owner.transitive Z hZ z hz)
     chaseₛ [nice₂.tree.diagram]
@@ -596,13 +592,13 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
   have events := events.mono_l I hZF.1 mn sn.source.transitive ft.transitive n₂ P (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 20) (ε.bound 20) keep
   have trace : Tg_trace_d I N R₂ ω C₂ (θ.bound 4).val (θ.bound 1).val (θ.bound 2).val
       (ι.bound 19).val (ε.bound 20).val (ρ.bound 41).val (ρ.bound 15).val (ρ.bound 11).val := en ▸ et ▸ trace
-  have events := Tg_past_events_d.push_l I hZF past ns newest entries events _ code trace
+  haveₛ events := Tg_past_events_d.push_l .. past ns newest entries events _ code trace
   have events : Tg_past_events_d I ω H N R₂ C₂ (ε.bound 4).val (ε.bound 1).val (ε.bound 2).val (ε.bound 20).val :=
     (coord 4).symm ▸ (coord 1).symm ▸
       (coord 2).symm ▸ events
   have plays := plays.mono_l I hZF.1 mn sn.source.transitive cn.member ft.transitive n₂ P (θ.bound 4) (θ.bound 3) (θ.bound 20) (ε.bound 20) keep
   have played := played.mono_l I hZF.1 mn sn.source.transitive cn.member ft.transitive n₂ P (θ.bound 4) (θ.bound 3) (θ.bound 20) (ε.bound 20) keep
-  have plays := Tg_past_play_d.push_l I hZF past ns newest entries plays _ code lowS played
+  haveₛ plays := Tg_past_play_d.push_l .. past ns newest entries plays _ code lowS played
   have plays : Tg_past_play_d I ω H Z N R₂ C₂ (ε.bound 4).val (ε.bound 3).val (ε.bound 20).val :=
     (coord 4).symm ▸ (coord 3).symm ▸ plays
   have oldPlay := real.2.map_l I hZF owner.omega h.model.1 mn.1 hj
@@ -644,7 +640,7 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
       have he := (fs_even_l hZF owner.omega ft n₂ (θ.bound 0) (θ.bound 19) ωθ).mpr (en.symm ▸ he)
       exact congrArg Subtype.val (even ((Descriptive.gm_even_sat_l P extP ψ (.bound 0) (.bound 19)).mpr he))
   let ε₀ := mn.native_env_d I C' inside nd n₂ ε
-  obtain_dep ⟨r₀, record, values⟩ := rf_record_save_l I mn.1.2.1 extN tg_issued0_m tg_issued0_closed_l C'
+  obtain_dep ⟨r₀, record, values⟩ := fillₛ rf_record_save_l .. extN tg_issued0_m tg_issued0_closed_l C'
     nativeFinite.transitive nativeFinite.pair nd ε₀ ((mn.native_formula_l I C' inside nd n₂ tg_issued0_m ε).mp legal)
   let r := r₀.val
   let w : Fin 18 → M.Domain := fun i => [N, R₂, L, K₂, η₂, C₂, β₂, β, T₂, Q₂, G₂, E₂, H₂, H, κ, d, π₂, r].get i

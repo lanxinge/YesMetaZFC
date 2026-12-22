@@ -35,9 +35,9 @@ theoremₛ Cl_stage_run_d.successor_append_l
     ((hk t).mp ht).imp id (Z.1.eq_of_same_members t k)
   have toLast t (ht : M.mem t α) : Rd_entry_d t k T :=
     (last t ht).elim (h.linear t k hk.predecessor_mem) (fun e => e.symm ▸ ord.refl k hk.predecessor_mem)
-  obtain_dep ⟨_,W,_,aW,sub,u,norm,avoid⟩ := old.seed_l CM hw iy iu ay pos
+  obtain_dep ⟨_,W,_,aW,sub,u,norm,avoid⟩ := fillₛ old.seed_l via []
   obtain_dep ⟨_,_,_,_,_,_,_,X',_,β,j,b,F',N',J',S,_,_,_,βΩ,_,_,_,_,next,inj,_,δβ,less,fix,ab,
-    carriers,_,⟨sf,sd⟩,tail,_,seed⟩ := old.simultaneous_next_l CM wf hw zero hΩ ef sub u norm avoid
+    carriers,_,⟨sf,sd⟩,tail,_,seed⟩ := fillₛ old.simultaneous_next_l via []
   obtain_dep ⟨D,df,dd,edges⟩ := cl_last_legs_kp_l K ord h.common_keys.1 h.common_keys.2 (e := j) toLast
   obtain_dep ⟨C,cf,cd,fans⟩ := cols.successor_fans_l CM toLast next atLast sf sd
     (fun i Y A f c R d V iy ia if₀ sy sa => (tail i Y A f c R d V iy ia if₀ sy sa).1)
@@ -48,18 +48,18 @@ theoremₛ Cl_stage_run_d.successor_append_l
   have restrict {i Q G t g p c Y R : M.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (tg : It_map_d L t k g) (tp : It_map_d G t k p) (tc : Rd_entry_d t c Q) (sm : Smdl_d I c Y R) :
       ∀ x y, Rd_entry_d x y p ↔ M.mem x Y ∧ Rd_entry_d x y g := by
-    obtain_dep ⟨g',tg',read⟩ := h.common i i Q G Q G iq ig iq ig t k p p tp tp
-    exact known tg' tg ▸ (read c Y R c Y R tc tc sm sm).1
+    obtain_dep ⟨g',tg',read⟩ := fillₛ h.common via []
+    exact known tg' tg ▸ (fillₛ read via []).1
   have higher t ε (tε : Rd_entry_d t ε H) : M.mem ε β := by
     rcases last t ((h.heights.2 t).mpr ⟨ε,tε⟩) with tk | tk
     · obtain_dep ⟨l,il⟩ := (next.ideals.2 o).mp ow
       obtain_dep ⟨Y,iy⟩ := (next.models.2 o).mp ow
       obtain_dep ⟨_,_,_,row,_⟩ := next.theory o Y l iy il
       balance [row.limit.1.transitive, h.strict]
-    · chaseₛ [h.heights.1]
+    · balance via [h.heights.1]
   have incoming : Cl_stage_incoming_d CM ω Ω z α Qs Gs H As E β b F' N' J' X' C D := by
     refine ⟨⟨cf,cd⟩,⟨df,dd⟩,?_,?_⟩
-    · chaseₛ
+    · balance via []
     · intro t v ε a₀ F₀ N₀ J₀ X₀ tv source tε ta stage
       obtain_dep ⟨g,tg,comp⟩ := (edges t v).mp tv
       have ht := (dd t).mpr ⟨v,tv⟩
@@ -67,8 +67,8 @@ theoremₛ Cl_stage_run_d.successor_append_l
         obtain_dep ⟨s,ts⟩ := (h.diagram o Q₀ G₀ oq og).map_l Z (toLast t ht)
         obtain_dep ⟨c,B,R,ib,tc,sm⟩ := stage o Q₀ oq
         have read := restrict oq og tg ts tc sm.1
-        have th : Rd_entry_d ε δ g := ((read ε δ).mp (h.move o G₀ t k s ε δ og ts tε kδ)).2
-        have tp : Rd_entry_d a₀ a g := ((read a₀ a).mp (h.parameter o G₀ t k s a₀ a og ts ta ka)).2
+        have th : Rd_entry_d ε δ g := ((read ε δ).mp (fillₛ h.move .. og ts tε kδ)).2
+        have tp : Rd_entry_d a₀ a g := ((read a₀ a).mp (fillₛ h.parameter .. og ts ta ka)).2
         refine ⟨(comp.2 ε β).mpr ⟨δ,th,δβ⟩,(comp.2 a₀ b).mpr ⟨a,tp,ab⟩,?_⟩
         intro x xε
         have xδ : M.mem x δ := by
@@ -77,7 +77,7 @@ theoremₛ Cl_stage_run_d.successor_append_l
             obtain_dep ⟨B,iB⟩ := (old.models.2 o).mp ow
             obtain_dep ⟨_,_,_,row,_⟩ := old.theory o B J₁ iB iI
             balance [row.limit.1.transitive, h.strict]
-          · chaseₛ [h.heights.1]
+          · balance via [h.heights.1]
         exact (comp.2 x x).mpr ⟨x,((read x x).mp (h.fix o G₀ t k s ε og ts tε x xε)).2,fix x xδ⟩
       refine ⟨marks.1,marks.2.1,marks.2.2,?_⟩
       intro l Y B iY iB
@@ -93,30 +93,30 @@ theoremₛ Cl_stage_run_d.successor_append_l
       have ey := source.models.1.2 l Y₀ Y iy₀ iY
       subst Y₀
       obtain_dep ⟨d,Y₁,V,iy₁,kd,dst⟩ := atLast l Q iq
-      have image := h.carrier l Q t k g c Y R d Y₁ V iq tg tc kd src.1 dst.1
-      have target : Rd_entry_d Y B v := by chaseₛ [old.models.1, comp]
+      haveₛ image := h.carrier .. iq tg tc kd src.1 dst.1
+      chaseₛ [old.models.1, comp] as target : Rd_entry_d Y B v
       have oldRead := restrict iq ig tg ts tc src.1
-      have tailRead := (tail l Y₁ B f d V (w 0) (w 2) iy₁ iB if₀ dst sm).2
+      have tailRead := (fillₛ tail .. iy₁ iB if₀ dst sm).2
       have stageMap := (h.diagram l Q G iq ig).elementary t k s c Y R d Y₁ V ts tc kd src.1 dst.1
       refine_pack ⟨target,Q,G,r,p,c,R,w,iq,ig,ir,tag,tp,tc,src,fun x y => ?_⟩
       chaseₛ
-  obtain_dep ⟨η,V,Qs',Gs',H',As',L',hη,nextRun,pre,tip,aTip,read⟩ := h.append_l CM wf hw next βΩ higher incoming
+  obtain_dep ⟨η,V,Qs',Gs',H',As',L',hη,nextRun,pre,tip,aTip,read⟩ := fillₛ h.append_l via []
   obtain_dep ⟨r,tag,rT⟩ := ord.refl k hk.predecessor_mem
   obtain_dep ⟨e,re⟩ := (h.common_keys.2 r).mp rT
   have ke : It_map_d L k k e := ⟨r,tag,re⟩
   have idcomp : It_comp_d e j j := by
     refine ⟨inj.1.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain_dep ⟨l,lw,Y,iY,xY⟩ := (old.union x).mp (inj.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨l,lw,Y,iY,xY⟩ := (old.union x).mp (by chaseₛ)
       obtain_dep ⟨Q,iq⟩ := (h.models.2 l).mp lw
       obtain_dep ⟨G,ig⟩ := (h.arrows.2 l).mp lw
       obtain_dep ⟨c,Y₀,R,iy₀,kc,src⟩ := atLast l Q iq
       have eq := old.models.1.2 l Y Y₀ iY iy₀
       have d := h.diagram l Q G iq ig
       obtain_dep ⟨s,ks⟩ := d.map_l Z (ord.refl k hk.predecessor_mem)
-      chaseₛ [d]
+      balance via [d]
     · rintro ⟨z,xz,zy⟩
-      exact (h.diagonal k e ke x z xz).symm ▸ zy
-  chaseₛ
+      balance [h.diagonal]
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

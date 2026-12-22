@@ -16,7 +16,7 @@ section
 variable (I : kpair_convention_l.Interpretation M)
 
 private theoremₛ tg_basis_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
-  simp -implicitDefEqProofs
+  closedₛ
 
 attribute [local simp] tg_basis_limit_closed_l
 
@@ -55,9 +55,9 @@ set_predicate existing Tg_saved_view_d / tg_saved_view0_m (X R w U q γ g N S w'
 
 theoremₛ tg_saved_view0_closed_l : tg_saved_view0_m.FreeClosed := tg_saved_view0_m_freeClosed
 
-noncomputable def tg_saved_view_m {d} (r : Fin 18 → Term d) : Formula 1 d := tg_saved_view0_m.bind r
+noncomputable defₛ tg_saved_view_m {d} (r : Fin 18 → Term d) : Formula 1 d := tg_saved_view0_m.bind r
 
-@[simp] theoremₛ tg_saved_view_closed_l {d} (r : Fin 18 → Term d)
+@[simp] theoremₛ tg_saved_view_closed_l .. (r)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_saved_view_m r).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ hr _).mpr tg_saved_view0_closed_l
 
@@ -82,10 +82,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Tg_archive_row_d.from_values_d {α : Type u} (v : Fin 13 → α) : Tg_archive_row_d α :=
+noncomputable defₛ Tg_archive_row_d.from_values_d {α : Type u} (v : Fin 13 → α) : Tg_archive_row_d α :=
   ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,v 8,v 9,v 10,v 11,v 12⟩
 
-@[simp] theoremₛ Tg_archive_row_d.values_from_l {α : Type u} (v : Fin 13 → α) :
+@[simp] theoremₛ Tg_archive_row_d.values_from_l .. (v) :
     (Tg_archive_row_d.from_values_d v).values_d = v := by rowₛ
 
 theoremₛ Tg_archive_row_d.from_values_l {α : Type u} (s : Tg_archive_row_d α) :
@@ -107,7 +107,7 @@ end
 
 @[simp] theoremₛ tg_archive_entry_closed_l {d} (r : Fin 18 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_archive_entry_m r).FreeClosed := by
-  simp -implicitDefEqProofs [hr]
+  closedₛ [hr]
 
 theoremₛ tg_archive_entry_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (r) :
     Formula.satisfies ρ (tg_archive_entry_m r) ↔
@@ -136,7 +136,7 @@ end
 
 @[simp] theoremₛ tg_archive_links_closed_l {d} (r : Fin 7 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_archive_links_m r).FreeClosed := by
-  simp -implicitDefEqProofs [hr]
+  closedₛ [hr]
 
 theoremₛ tg_archive_links_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ r) : Formula.satisfies ρ (tg_archive_links_m r) ↔
@@ -179,6 +179,6 @@ theoremₛ tg_archive_names_sat_l (I hE)
     have code' : Rt_tuple_d (Tg_archive_row_d.from_values_d (fun i => v (i.castAdd 2))).values_d (v 14) := by
       rw [Tg_archive_row_d.values_from_l]
       exact code
-    exact h (v 13) (v 14) (Tg_archive_row_d.from_values_d (fun i => v (i.castAdd 2))) entry code'
+    balance [h]
 
 end YesMetaZFC.SetTheory.LargeCardinal

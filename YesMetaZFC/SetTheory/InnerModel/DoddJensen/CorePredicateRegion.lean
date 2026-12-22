@@ -72,8 +72,8 @@ theoremₛ Dj_core_d.predicate_height_l (cr rel) : Ra_height_d t.val Y := by
   intro x
   refine ⟨fun xt => ⟨ja_value_ordinals_l (ZF.models_kpi_l Z) ot lev x xt,ot.mem xt⟩,?_⟩
   rintro ⟨xy,ox⟩
-  have h := ((cr.predicate_part_l C hw wt ct it lev rel x).mp xy).1
-  exact KP.v_ordinal_height_l k rank ox (h.rank_l Z hw ct rank)
+  have h := ((fillₛ cr.predicate_part_l via [x]).mp xy).1
+  balance [KP.v_ordinal_height_l, h.rank_l]
 
 theoremₛ Dj_local_pred_d.level_l (sub : M.MemberSubset t.val δ)
     (pred : Dj_local_pred_d k ω i δ R) : Dj_region_d k ω t.val Y := by

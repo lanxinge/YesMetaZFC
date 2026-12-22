@@ -29,10 +29,10 @@ private theoremₛ substituteMapped_template_satisfies
   have hForm : body.substituteMapped VariableSubstitution.empty fs = applyTemplate body args :=
     Formula.substituteMapped_congr (fun _ => rfl) hSub body
   rw [hForm]
-  exact applyTemplate_satisfies env body args
+  balance [applyTemplate_satisfies]
 
 theoremₛ unary_satisfies (template : FormulaTemplate.Unary)
-    {bound free : SetContext} (env : Env 𝒩 bound free) (term : SetTerm bound free) :
+    .. (env) (term : SetTerm bound free) :
     (template term).satisfies env ↔ template.body.satisfies (templateEnv (.cons (term.eval env) .nil)) := by
   exact substituteMapped_template_satisfies env template.body _ (.cons term .nil) fun entry => by
     cases entry with

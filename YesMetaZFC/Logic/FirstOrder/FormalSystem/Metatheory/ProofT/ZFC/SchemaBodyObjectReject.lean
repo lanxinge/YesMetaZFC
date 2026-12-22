@@ -230,7 +230,7 @@ private theoremₛ reject_unary_matched (tag depth binder input) (values : Fin 2
   rw [unary_check tag depth binder body hTag] at hBad
   refine ⟨SchemaObjectGraph.node (n := 2) 1 [if binder then .succ (.var 0) else .var 0, .var 1] ,
     List.mem_cons_self, ?_⟩
-  have hReject := ih (if binder then depth + 1 else depth) body (by simp; omega) hBad
+  haveₛ hReject := ih .. (by simp; omega) hBad
   cases binder
   · change Rejection rules (nodeValue 1 [values 0, values 1])
     rw [← hDepth, ← hBody]
@@ -257,7 +257,7 @@ private theoremₛ reject_binary_matched (tag depth input) (values : Fin 3 → N
   · refine ⟨SchemaObjectGraph.node (n := 3) 1 [.var 0, .var 2] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 1 [values 0, values 2])
     rw [← hDepth, ← hRight]
-    exact ih depth right (by simp; omega) hBad
+    exact fillₛ ih .. (by simp; omega) hBad
 
 /-- 对任意原始树递归构造拒绝证书，畸形构造通过全部规则头的反演排除。 -/
 theoremₛ check_reject (depth input hBad) :

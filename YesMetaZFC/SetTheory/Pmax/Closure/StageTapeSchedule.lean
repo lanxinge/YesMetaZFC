@@ -90,12 +90,12 @@ theoremₛ cl_tape_seed_select_native_l {ω Ω z E S F α T Q G H As L P k κ a 
     have edge := (ld p).mpr ⟨f,pf⟩
     obtain_dep ⟨t,pt⟩ := (d.map_domain p).mp edge
     have it : It_map_d g₀ i k t := ⟨p,ip,pt⟩
-    obtain_dep ⟨f₀, ⟨n,tag,nf⟩, read⟩ := common l l q g₀ q g₀ lq lg lq lg i k t t it it
+    obtain_dep ⟨f₀, ⟨n,tag,nf⟩, read⟩ := fillₛ common .. lq lg lq lg i k t t it it
     have e := lf.2 p f f₀ pf (kpair_unique_l M K.1 tag ip ▸ nf)
     subst f₀
     have read := (read c V R c V R ic ic src.1 src.1).1
     obtain_dep ⟨c',kc⟩ := (d.model_domain k).mp (d.order.bound i k ⟨p,ip,edge⟩).2
-    chaseₛ [d]
+    balance via [d]
   obtain_dep ⟨_,_,_,nd,_,jd,_,_,union⟩ := old.1
   by_cases req : ∃ A, Cl_tape_request_d S F L k κ X J A
   · obtain_dep ⟨A,r⟩ := req
@@ -125,7 +125,7 @@ theoremₛ cl_tape_prefix_last_l {ω Ω z E S F k r s}
   have gf := state.2.1.2.2.1
   intro i t p it f g h slot
   rcases (len i).mp ((tape.1.2.2 i).mpr ⟨t,it⟩) with ik | same
-  · exact old i t p ((cut.2 i t).mpr ⟨ik,it⟩) f g h slot
+  · balance [old]
   · have ei := K.1.eq_of_same_members i k same
     subst i
     have et := tape.1.2.1.2 k t r it kr
@@ -149,7 +149,7 @@ theoremₛ cl_tape_last_seed_l (sep : Sep_schema_d M) {ω Ω z E S F α k r s}
       (∀ B, Cl_tape_request_d S F (v 6) k (w 0) (w 5) (w 4) B → M.mem B U) ∧
       (Cl_tape_request_d S F (v 6) k (w 0) (w 5) (w 4) A ∨
         A = w 0 ∧ ¬ ∃ B, Cl_tape_request_d S F (v 6) k (w 0) (w 5) (w 4) B) := by
-  have state := cl_tape_state_read_l K tape kr slots
+  haveₛ state := cl_tape_state_read_l via []
   have eq := state.1.eq K.1 len
   have run := state.2.1
   have rows := state.2.2.1.2.2.1
@@ -213,7 +213,7 @@ theoremₛ Cl_stage_run_d.tape_stage_l {ω Ω z E S F α T Q G H As L i r s : M.
     M.IsSetFunctionFromTo I (u 2) ω (w 5) ∧ M.IsRangeOf I (w 5) (u 2) ∧
     ∀ l q, Rd_entry_d l q Q → ∃ c Y R, Rd_entry_d l Y (w 3) ∧ Rd_entry_d i c q ∧ Smem_d I c Y R := by
   obtain_dep ⟨_,valid⟩ := h.native_l CM wf hw roots
-  obtain_dep ⟨rows,δ,a,en,onto,charts⟩ := cl_tape_stage_native_l K valid run ir slots pre
+  obtain_dep ⟨rows,δ,a,en,onto,charts⟩ := fillₛ cl_tape_stage_native_l via [run]
   exact_pack ⟨by balance [Iff.mp, cl_countable_rows_iff_l] ,δ,a,fn0_function_l K en,
     (fun x => ⟨fun hx => (onto x hx).imp fun _ hn => hn.2,fun ⟨_,entry⟩ => (en.bound_l entry).2⟩),charts⟩
 

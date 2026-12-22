@@ -23,7 +23,7 @@ theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
     ∃ F, M.IsSetFunctionFromTo I F κ κ ∧ ∀ α β, M.mem α κ → M.mem β κ →
       ∃ i, M.mem i κ ∧ M.mem β i ∧ M.PairMember I i α F := by
   let w := omega_cardinal_l I Z hw
-  have lim := infiniteCardinal_isLimitOrdinal Z I hw w inf
+  haveₛ lim := infiniteCardinal_isLimitOrdinal via []
   letₛ P := ⟪κ × κ⟫ using I with prod
   obtain_dep ⟨g, gi⟩ := cartesianSquare_cardinalLessOrEqual_of_selfMultiplication Z I
     ⟨inf.1, Structure.Equinumerous.refl Z I κ⟩ prod (infiniteCardinal_selfMultiplication Z I hw w inf)
@@ -51,18 +51,18 @@ theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
     obtain_dep ⟨b, bκ, bβ⟩ := lim.2.2 β hβ
     have sub : M.MemberSubset b κ := lim.1.transitive b bκ
     have into : M.IsSetFunctionFromTo I J κ b := ⟨Jf.1, Jf.2.1, fun a ha => by
-      obtain_dep ⟨i, hi, ai⟩ := Jf.2.2 a ha
+      chaseₛ [Jf] at a as ⟨i, hi, ai⟩
       obtain_dep ⟨_, p, hp, pi⟩ := (jrow a i).mp ai
       have nb : ¬ M.mem β i := fun h => no ⟨p, i, pi, ⟨a, ((Hd a p).mp hp).2⟩, h⟩
       rcases lim.1.compare_eq_l Z.1 hi hβ with eq | lt | gt
-      · exact ⟨i, eq.symm ▸ bβ, ai⟩
+      · balance [eq.symm]
       · exact ⟨i, (lim.1.mem bκ).transitive β bβ i lt, ai⟩
       · exact (nb gt).elim⟩
     exact (inf.1.2 b bκ (equinumerous_of_cardinalLessOrEqual Z I (exists_inclusionInjection Z I sub)
       ⟨J, into, injective⟩)).elim
   obtain_dep ⟨p, i, pi, ⟨a, code⟩, bi⟩ := found
-  have hi := gi.1.output_mem_of_pairMember pi
+  chaseₛ as hi : M.mem i κ
   exact ⟨i, hi, bi, (comp i α).mpr
-    ⟨hi, p, retract p i pi, (left p α).mpr ⟨gi.1.input_mem_of_pairMember pi, ⟨a, code⟩⟩⟩⟩
+    ⟨hi, p, retract p i pi, (left p α).mpr ⟨by chaseₛ, ⟨a, code⟩⟩⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

@@ -29,7 +29,7 @@ theoremₛ hb_subset_hp_l (hZF) {A x : M.Domain} (h : Hb_d A x) : Hp_d A x := by
 
 /-- 传递参数 A 连同其全部成员属于 HOD(A)；一般 A 不附加这一断言。 -/
 theoremₛ hp_transitive_parameter_l (hZF) {A} (hA : M.TransitiveSet A) : Hp_d A A := by
-  obtainₛ S, hS := ⟪A ∪ {A}⟫
+  letₛ S := ⟪A ∪ {A}⟫
   refine ⟨S, ?_, (hS A).mpr (Or.inr rfl), fun x hx => ?_⟩
   · intro x hx y hy
     exact (hS y).mpr (Or.inl (((hS x).mp hx).elim (fun hx => hA x hx y hy) (fun he => he ▸ hy)))

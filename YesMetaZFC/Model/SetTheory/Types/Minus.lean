@@ -31,7 +31,7 @@ set_predicate Sr_minus_d / sr_minus_m (ω F n r G m u) in M using I :=
 theoremₛ sr_minus_build_l (hZF : M.Models ZF) {ω F n r} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : ∃ m G u, Sr_minus_d I ω F n r G m u := by
   obtain_dep ⟨b, m, G, T, hb, bound, state⟩ := sr_compile_l I hZF hω hF
-  obtain_dep ⟨v, hv, hrv⟩ := state.map.2.2 r hr
+  chaseₛ [state.map] at r as ⟨v, hv, hrv⟩
   obtain_dep ⟨m₁, G₁, w, h₁, top⟩ := sr_top_build_l I hZF hω hb state.program
   obtain_dep ⟨m₂, G₂, t, h₂, conj⟩ := sr_and_build_l I hZF hω h₁.program h₁.root (h₁.span v hv)
   obtain_dep ⟨l, H, h₃, ex⟩ := sr_ex_add_l I hZF hω h₂.program hb h₂.root
@@ -63,18 +63,18 @@ theoremₛ Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S 
   obtain_dep ⟨b, T, v, w, t, hb, bound, state, hrv, topcode, conj, cu, hcu, op⟩ := h
   have sub := hY X top.1
   have context := sr_context_l I hm hn sub top.1 hE hD
-  have row := state.correct_l I hZF hF bound context (state.map.input_mem_of_pairMember hrv) hrv
+  haveₛ row := state.correct_l via [state.map.input_mem_of_pairMember hrv]
   have ff := (hE f).mp hf
   have fg : M.IsSetFunctionFromTo I f ω Y := ⟨ff.1, ff.2.1, fun i hi =>
     (ff.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
   have hg := (hD f).mpr fg
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF Y S D G state.program.2.1.1
+  obtainₛ H from seval_exists_l I hZF Y S D G state.program.2.1.1
   have read Z g (hZ : M.mem Z Y) (update : Senv_update_d I f b Z g) :
       Ssat_d I Y S D G m t g ↔ Sr_top_d Y Z ∧ Ssat_d I Y S D G m v g := by
     have hg := (hD g).mpr (update.function_l I fg hb hZ)
     exact (conj.correct_l I hZF state.program hg).trans (and_congr
-      (topcode.correct_l I hZF hω state.program hn hY hD hg ((update.2 b Z).mpr (Or.inl ⟨rfl, rfl⟩))) Iff.rfl)
-  rw [ssat_exists_l I hZF state.program hH hcu op hg]
+      (fillₛ topcode.correct_l via [state.program, (update.2 b Z).mpr (Or.inl ⟨rfl, rfl⟩)]) Iff.rfl)
+  rw [(fillₛ ssat_exists_l via [state.program])]
   constructor
   · intro truth
     obtain_dep ⟨g, update, fn⟩ := senv_update_exists_l I hZF fg hb top.1
@@ -94,10 +94,10 @@ theoremₛ Sr_minus_d.satisfies_l (hZF) {ω F n r G m u c X R d Y S a a' f}
     (ha : Sformula_d I ω a n F r) (ha' : Sformula_d I ω a' m G u)
     (hm hn hY top)
     (hf : M.IsSetFunctionFromTo I f ω X) : Satisfies_d I ω c a f ↔ Satisfies_d I ω d a' f := by
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ Y⟫ using I
   exact (satisfies_decode_l I hZF.1 hm.1 ha hE).trans
-    ((h.correct_l I hZF hω ha.2.1 hm hn hY top hE hD ((hE f).mpr hf)).trans
+    ((fillₛ h.correct_l via [ha.2.1, (hE f).mpr hf]).trans
       (satisfies_decode_l I hZF.1 hn.1 ha' hD).symm)
 
 theoremₛ sr_minus_formula_l (hZF) {ω a n F r} (hω ha) : ∃ a' m G u, Sformula_d I ω a' m G u ∧ Sr_minus_d I ω F n r G m u := by
@@ -189,7 +189,7 @@ theoremₛ Smap_d.type_slots_l {ω X R c Y S d j D D'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hωX : M.mem ω X)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hD : Rd_entry_d D D' j) (h : Tt_slots_d ω D) : Tt_slots_d ω D' := by
-  have hωj := hj.omega_l I hZF hω hX hY hm hn hωX
+  haveₛ hωj := hj.omega_l via []
   transferₛ from h via hj reading tt_slots_sat_l
 
 end YesMetaZFC.SetTheory.Internal
@@ -210,8 +210,8 @@ theoremₛ tm_query_exists_l {ω p z e a} (hω : M.IsOmega ω) (hp : (I).Codes p
   have code := hz
   obtain_dep ⟨n, F, r, _, _, ha, _⟩ := code
   obtain_dep ⟨a', m, G, u, ha', lower⟩ := sr_minus_formula_l I hZF hω ha
-  obtain_dep ⟨z', hz'⟩ := sc_num_exists_l I hZF hω ha'
-  obtain_dep ⟨q, hq⟩ := (I).total z' e
+  obtainₛ z' from sc_num_exists_l I hZF hω ha'
+  obtainₛ q from (I).total z' e
   balance via []
 
 theoremₛ Tm_query_d.pool_l {ω p q n U D} (hω)
@@ -244,8 +244,8 @@ theoremₛ Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f}
   obtain_dep ⟨ez, ee⟩ := (I).injective cp hp
   subst z₀ e₀
   exact (tt_query_decode_l I (ZF.modelsKP hZF) hp hz hb he ha hf).trans
-    ((sc_sat_decode_l I hZF hω code₀).trans ((lower.satisfies_l I hZF hω form₀ form₁ hm hn hY top
-      (fn0_function_l (ZF.modelsKP hZF) ff)).trans ((sc_sat_decode_l I hZF hω code₁).symm.trans
+    ((sc_sat_decode_l I hZF hω code₀).trans ((fillₛ lower.satisfies_l via
+      [fn0_function_l (ZF.modelsKP hZF) ff]).trans ((sc_sat_decode_l I hZF hω code₁).symm.trans
         (tt_query_decode_l I (ZF.modelsKP hZF) cq (sc_num_natural_l I hZF hω code₁) hb he ha hf).symm)))
 
 /-- 最大元素给出的限制类型自动存在，且由原元组及同一常量域实现。 -/
@@ -256,7 +256,7 @@ theoremₛ Tt_realized_d.minus_l {ω d Y S n s δ U D t X} (hω)
       Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
   obtain_dep ⟨c, R, code⟩ := smdl_membership_l I hZF ⟨δ, point⟩
   obtain_dep ⟨u, truth, _⟩ := tt_truth_exists_l I hZF ω c n s δ D
-  refine_pack ⟨c, R, u, code, ?_, ⟨code.1, h.finite, tuple, point, constants, h.pool, truth⟩⟩
+  refine_pack ⟨c, R, u, code, ?_, code.1, h.finite, tuple, point, constants, h.pool, truth⟩
   intro p
   refine (truth p).trans (and_congr_right fun hpD => ?_)
   obtain_dep ⟨z, b, e, a, f, hp, hz, hb, he, ha, hf, ff, decode⟩ :=
@@ -264,7 +264,7 @@ theoremₛ Tt_realized_d.minus_l {ω d Y S n s δ U D t X} (hω)
   constructor
   · intro hp'
     obtain_dep ⟨a₀, code₀, _⟩ := decode.mp hp'
-    obtain_dep ⟨q, hq⟩ := tm_query_exists_l hZF hω hp code₀
+    obtainₛ q from fillₛ tm_query_exists_l via []
     exact ⟨q, hq, (h.truth q).mpr ⟨hq.pool_l hZF hω h.pool hpD,
       (hq.sat_l hZF hω code model hY top hp hz hb he ha hf ff).mp hp'⟩⟩
   · rintro ⟨q, hq, hqt⟩
@@ -289,6 +289,6 @@ theoremₛ tm_minus_project_l {ω D E t t₀ u} (hω)
     exact ⟨hp, (h p).mpr ⟨by balance [Iff.mpr, code.slots_l, sub] , q, code, qt⟩⟩
   · rintro ⟨hp, hu⟩
     obtain_dep ⟨_, q, code, hq⟩ := (h p).mp hu
-    exact ⟨hp, q, code, (cut q).mpr ⟨(code.slots_l hZF hω small).mp hp, hq⟩⟩
+    balance [code.slots_l]
 
 end YesMetaZFC.SetTheory.Internal

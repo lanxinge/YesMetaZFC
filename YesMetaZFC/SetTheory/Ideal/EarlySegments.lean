@@ -30,7 +30,7 @@ theoremₛ Oc_slice_d.early_l {A} (hw : M.IsOmega ω) (wd : M.mem ω δ) (reg : 
     intro κ ka
     obtain_dep ⟨y,yp,i,ik,yi,same⟩ := early κ ka
     have kd := ((u A).mp au).1 κ ka
-    exact ⟨i,ik,(read κ i).mpr ⟨kd,num.1.output_mem_of_pairMember yi,y,yp,yi,same⟩⟩)
+    chaseₛ)
   obtain_dep ⟨κ,kt,_⟩ := st.2 δ (oc_self_club_l reg.isLimitOrdinal)
   obtain_dep ⟨_,_,y,yp,yi,_⟩ := (read κ i).mp (row κ kt)
   have same z (zd : M.mem z δ) : M.mem z x ↔ M.mem z y := by

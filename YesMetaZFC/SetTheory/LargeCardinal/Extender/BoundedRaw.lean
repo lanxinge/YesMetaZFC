@@ -55,16 +55,16 @@ theoremₛ Eb_pool_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W D₀
         (fun a U h => (range U).mpr ⟨a, h⟩) relation ff gg fv gv)))
   refine ⟨v, vf, values, reads, fun E => ⟨?_, ?_⟩⟩
   · rintro ⟨u, hu, huE⟩
-    obtain_dep ⟨n, a, D', f, hn, _, ha, space, _, gf, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
+    obtain_dep ⟨n, a, D', f, hn, _, ha, space, _, gf, pair⟩ := fillₛ pool.read_l .. (owner.finite_l (ZF.modelsKP hZF)) hu
     obtain_dep ⟨_, a', f', pair', value⟩ := (values u E).mp huE
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     balance [ep_repr_bound_mem_l]
   · intro edge
-    obtain_dep ⟨_, n₀, hn₀, ha₀, D₁, space₀, ff₀⟩ := fv.source_l hZF family system limit
+    obtain_dep ⟨_, n₀, hn₀, ha₀, D₁, space₀, ff₀⟩ := fillₛ fv.source_l via []
     have eq := ff₀.domain_eq_l hZF.1 ff
     subst D₁
     obtain_dep ⟨n, a, D', f, hn, haJ, ha, space, hf, gf, value⟩ :=
-      ep_repr_bounded_l hZF source family system limit hn₀ ha₀ space₀ ff constant fv hB edge
+      (fillₛ ep_repr_bounded_l via [])
     obtain_dep ⟨u, pair⟩ := (I).total a f
     have hu := pool.node_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hn haJ ha space (owner.space_mem_l hZF hn space) ((common n D' f hn space gf).mp hf) gf pair
     exact ⟨u, hu, (values u E).mpr ⟨hu, a, f, pair, value⟩⟩

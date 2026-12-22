@@ -10,16 +10,16 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-noncomputable def Entry_path_d (M : SetTheory.Structure.{u}) : Nat → M.Domain → M.Domain → Prop
+noncomputable defₛ Entry_path_d (M : SetTheory.Structure.{u}) : Nat → M.Domain → M.Domain → Prop
   | 0, x, y => x = y
   | k + 1, x, y => ∃ a b, Entry_d M a b x ∧ Entry_path_d M k a y
 
-noncomputable def entry_path_m (k : Nat) {n} (x y : Term n) : Formula 1 n := match k with
+noncomputable defₛ entry_path_m (k : Nat) {n} (x y : Term n) : Formula 1 n := match k with
   | 0 => Formula.extensionalEq x y
   | k + 1 => .existsE (.existsE (.conj (entry_m (.bound 1) .newest x.weaken.weaken)
       (entry_path_m k (.bound 1) y.weaken.weaken)))
 
-@[simp] theoremₛ entry_path_m_freeClosed (k : Nat) {n} (x y : Term n)
+@[simp] theoremₛ entry_path_m_freeClosed (k) .. (x y)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) : (entry_path_m k x y).FreeClosed := by
   induction k generalizing n with
   | zero => exact (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨hx, hy⟩
@@ -36,7 +36,7 @@ theoremₛ entry_path_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (
       entry_sat_l M hE, ih, Definitional.Term.eval_weaken]
     rfl
 
-private noncomputable def entry_all_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
+private noncomputable defₛ entry_all_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
   code := closedₛ .forallE (.forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
     (pred_m φ (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 1))))
 
@@ -47,7 +47,7 @@ private theoremₛ entry_all_schema_l .. (hE)
     Formula.satisfies_imp_iff, entry_sat_l M hE, pred_sat_l M]
   rfl
 
-private noncomputable def entry_window_m {n} (φ : UnarySchema n) : Nat → UnarySchema n
+private noncomputable defₛ entry_window_m .. (φ) : Nat → UnarySchema n
   | 0 => { code := .truth }
   | k + 1 => { code := .conj φ.code (entry_all_schema_m (entry_window_m φ k)).code }
 
@@ -103,15 +103,15 @@ theoremₛ entry_path_name_l {M : SetTheory.Structure.{u}} {B x y} (k)
     exact ih (name_entry_l M hx hab).1 hay
 
 /-- 任意原对象的固定深度条目后继都组成实际模型集合。 -/
-theoremₛ entry_path_set_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (k x) :
+theoremₛ entry_path_set_l (M) (hZF : M.Models ZF) (k x) :
     ∃ D, ∀ y, M.mem y D ↔ Entry_path_d M k x y := by
   induction k generalizing x with
   | zero =>
-    obtainₛ D, hD := ⟪{x, x}⟫
+    letₛ D := ⟪{x, x}⟫
     exact ⟨D, fun y => (hD y).trans ⟨fun hh => hh.elim Eq.symm Eq.symm, fun hh => Or.inl hh.symm⟩⟩
   | succ k ih =>
-    obtain_dep ⟨A, hA⟩ := entry_domain_l M hZF x
-    obtainₛ F, hF := ⟪a ∈ A ↦ D | ∀ y, y ∈ D ↔ entry_path_sat_l[k] (a, y)⟫
+    obtainₛ A from entry_domain_l M hZF x
+    letₛ F := ⟪a ∈ A ↦ D | ∀ y, y ∈ D ↔ entry_path_sat_l[k] (a, y)⟫
     case unique => exact fun _ _ D E h g => hZF.1.eq_of_same_members D E fun y => (h y).trans (g y).symm
     obtainₛ D, hD := ⟪⋃F⟫
     refine ⟨D, fun y => ?_⟩
@@ -122,8 +122,8 @@ theoremₛ entry_path_set_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (k
       obtain_dep ⟨b, hab⟩ := (hA a).mp ha
       exact ⟨a, b, hab, (hE y).mp hy⟩
     · rintro ⟨a, b, hab, hay⟩
-      obtain_dep ⟨E, hE⟩ := ih a
-      exact (hD y).mpr ⟨E, (hF E).mpr ⟨a, (hA a).mpr ⟨b, hab⟩, hE⟩, (hE y).mpr hay⟩
+      obtainₛ E from ih a
+      balance via []
 
 /-- 泛型解释中条目的左坐标，可由原名称恰好三层下降的名称代表。 -/
 theoremₛ qval_entry_path_l {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}

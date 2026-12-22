@@ -25,7 +25,7 @@ variable (tw : M.TransitiveSet W) (donor : Ra_delta_map_d k W W' h) (zz : Rd_ent
 include tw donor zz
 
 theoremₛ ew_coordinates_l : ∃ s, Co_inj0_d ζ ζ' s ∧ M.IsRestrictionOf I s h ζ := by
-  have zw := donor.inject.1.input_mem_of_pairMember zz
+  chaseₛ [donor.inject.1] as zw : M.mem ζ W
   obtainₛ s,res := ⟪h ↾ ζ⟫ using I
   have fn := res.isSetFunctionFromTo donor.inject.1 (tw _ zw)
   refine ⟨s,(co_inj0_iff_l k).mpr ⟨fn0_function_l k ((fn0_of_function_l k fn).retarget_l ?_),
@@ -40,7 +40,7 @@ include hw cl
 theoremₛ ew_moved_sequence_l (res : M.IsRestrictionOf I s h ζ)
     (nw : M.mem n ω) (ha : Fn0_d n ζ a) (ab : Cp0_d n ζ ζ' a s b) : Rd_entry_d a b h := by
   have zw := donor.inject.1.input_mem_of_pairMember zz
-  have aw := rd_finite_seq_mem_l Z hw cl zw nw (fn0_function_l k (ha.mono_target_l (tw _ zw)))
+  haveₛ aw := rd_finite_seq_mem_l via [fn0_function_l k (ha.mono_target_l (tw _ zw))]
   have fixed i (iw : M.mem i ω) := donor.natural_l Z hw tw iw (cl.naturals_l Z hw zw i iw)
   obtain_dep ⟨c,_,ac⟩ := donor.inject.1.2.2 a aw
   have fc : Fn0_d n ζ' c := by
@@ -64,13 +64,13 @@ theoremₛ Es_family_d.coordinates_l (tv : M.TransitiveSet V) (wv : M.MemberSubs
   obtain_dep ⟨s,inj,res⟩ := ew_coordinates_l Z tw donor zz
   refine ⟨s,inj,res,?_⟩
   intro n a b T U nw ha ab tu hit
-  have hb := ew_move_inj_l k ha inj ab
-  have moved := ew_moved_sequence_l Z tw donor zz hw cl res nw ha.1 ab
+  haveₛ hb := ew_move_inj_l via [k]
+  haveₛ moved := ew_moved_sequence_l via [ha.1]
   obtain_dep ⟨ar,P,tp,ap⟩ := (fam.trace_l Z seq V n nw a ha T
     (map.inject.1.input_mem_of_pairMember tu)).mp hit
   obtain_dep ⟨Q,_,uq⟩ := right.inject.1.2.2 U (map.inject.1.output_mem_of_pairMember tu)
-  have pq := comm T U P Q tu tp uq
-  have nn := map.natural_l Z hw tv nw (wv _ nw)
+  haveₛ pq := comm .. tu tp uq
+  haveₛ nn := map.natural_l via [wv _ nw]
   refine ⟨U,(fam'.trace_l Z seq' Y n nw b hb U (map.inject.1.output_mem_of_pairMember tu)).mpr
     ⟨?_,Q,uq,?_⟩,fun _ h => h⟩
   · transferₛ from ar via map.delta using [step,nn,tu,eg_arity_delta_l] reading eg_arity_sat_l

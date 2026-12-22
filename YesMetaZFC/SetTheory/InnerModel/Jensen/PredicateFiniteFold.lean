@@ -36,7 +36,7 @@ theoremₛ ra_ff_exists_l (Z : M.Models ZF) {ω ρ X J e n s} (hw : M.IsOmega ω
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  let φ : UnarySchema 4 := {code := closedₛ ra_ff_total_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest}
+  let φ : UnarySchema 4 := {code := closedₛ set! (n ρ X J e) ⟪⌜ra_ff_total_m⌝ₚ(ρ, X, J, e, n)⟫}
   let η : Env M 4 := ⟨fun j => [ρ,X,J,e].get j,fun _ => e⟩
   have read i : φ.denote η i ↔ Ra_ff_total_d ρ X J e i := readₛ ra_ff_total_sat_l k (hE := Z.1) ..
   have all : ∀ n, M.mem n ω → φ.denote η n := by
@@ -47,7 +47,7 @@ theoremₛ ra_ff_exists_l (Z : M.Models ZF) {ω ρ X J e n s} (hw : M.IsOmega ω
       apply (read e).mpr
       intro s fs
       obtainₛ l, el := ⟪succₛ(e)⟫
-      obtainₛ H, fH, hH := ⟪l ↦ e⟫ using I via er
+      obtainₛ H, fH, hH := ⟪l ↦ e⟫ using I
       have ee := (hH e e).mpr ⟨el.predecessor_mem,rfl⟩
       exact ⟨l,H,e,el,fs,fn0_of_function_l k fH,ee,ee,fun i hi => (zero i hi).elim⟩
     · intro i iw ih j ij
@@ -60,7 +60,7 @@ theoremₛ ra_ff_exists_l (Z : M.Models ZF) {ω ρ X J e n s} (hw : M.IsOmega ω
       subst m
       have cr := (fh.bound_l ic).2
       obtain_dep ⟨p,kp⟩ := I.total c x
-      obtain_dep ⟨d,dr,pd⟩ := f.2.2 p ((hX p).mpr ⟨c,cr,x,xr,kp⟩)
+      chaseₛ [f, ((hX p).mpr ⟨c,cr,x,xr,kp⟩)] at p as ⟨d,dr,pd⟩
       obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
       have jw' := Structure.SuccessorOf.eq Z.1 ij' ij ▸ jw
       obtainₛ l, jl := ⟪succₛ(j)⟫
@@ -69,8 +69,7 @@ theoremₛ ra_ff_exists_l (Z : M.Models ZF) {ω ρ X J e n s} (hw : M.IsOmega ω
       refine ⟨l,G,d,jl,fs,fn0_of_function_l k fg,(hg e e).mpr (.inl eh),jd,fun u uj => ?_⟩
       rcases (ij u).mp uj with ui | eq
       · obtain_dep ⟨v,vj,uv,a,ar,b,br,c,cr,p,px,ua,ub,vc,kp,pc⟩ := steps u ui
-        exact ⟨v,(jl v).mpr (.inl vj),uv,a,ar,b,br,c,cr,p,px,(add.entry_l Z.1).mpr (.inl ua),
-          (hg u b).mpr (.inl ub),(hg v c).mpr (.inl vc),kp,pc⟩
+        balance [add.entry_l, Z.1]
       · have eq' := Z.1.eq_of_same_members u i eq
         subst u
         exact ⟨j,jl.predecessor_mem,ij,x,xr,c,cr,d,dr,p,(hX p).mpr ⟨c,cr,x,xr,kp⟩,
@@ -125,10 +124,10 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
       exact ne ((fh.1.2 n x c ux a.2.2.2.2.1).trans (fg.1.2 n y c uy b.2.2.2.2.1).symm))
     obtainₛ v, uv := ⟪succₛ(u)⟫
     have vl := ra_ff_next_mem_l k (ow.mem nw) un uv a.1
-    obtain_dep ⟨A,_,uA⟩ := fs.2.2 u un
-    obtain_dep ⟨B,_,uB⟩ := ft.2.2 u un
-    obtain_dep ⟨w,_,vw⟩ := fh.2.2 v vl
-    obtain_dep ⟨w',_,vw'⟩ := fg.2.2 v vl
+    chaseₛ [fs] at u as ⟨A,_,uA⟩
+    chaseₛ [ft] at u as ⟨B,_,uB⟩
+    chaseₛ [fh] at v as ⟨w,_,vw⟩
+    chaseₛ [fg] at v as ⟨w',_,vw'⟩
     have eq : w = w' := Classical.byContradiction fun ne' =>
       (max v ((d v).mpr ⟨vl,w,w',vw,vw',ne'⟩)).elim
         (fun vu => KP.mem_irrefl_d k v ((ol.mem vl).transitive u uv.predecessor_mem v vu))
@@ -139,18 +138,18 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
     have eq := inj.2 p q w pw qw
     exact ne (kpair_injective_l M kp (eq.symm ▸ kq)).1
   have agree {i x y} (ix : Rd_entry_d i x H) (iy : Rd_entry_d i y G) : x = y :=
-    Classical.byContradiction fun ne => no i ((d i).mpr ⟨fh.input_mem_of_pairMember ix,x,y,ix,iy,ne⟩)
+    Classical.byContradiction fun ne => no i ((d i).mpr ⟨by chaseₛ,x,y,ix,iy,ne⟩)
   apply fs.1.1.eq_of_pairMember_iff Z.1 ft.1.1
   intro i x
   have same {x y} (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : x = y := by
-    have hi := fs.input_mem_of_pairMember ix
+    chaseₛ as hi : M.mem i n
     obtainₛ j, ij := ⟪succₛ(i)⟫
     have jl := ra_ff_next_mem_l k (ow.mem nw) hi ij a.1
     have il := (a.1 i).mpr (.inl hi)
-    obtain_dep ⟨v,_,iv⟩ := fh.2.2 i il
-    obtain_dep ⟨v',_,iv'⟩ := fg.2.2 i il
-    obtain_dep ⟨w,_,jw⟩ := fh.2.2 j jl
-    obtain_dep ⟨w',_,jw'⟩ := fg.2.2 j jl
+    chaseₛ [fh] at i as ⟨v,_,iv⟩
+    chaseₛ [fg] at i as ⟨v',_,iv'⟩
+    chaseₛ [fh] at j as ⟨w,_,jw⟩
+    chaseₛ [fg] at j as ⟨w',_,jw'⟩
     have eq := agree jw jw'
     subst w'
     obtain_dep ⟨p,kp,pw⟩ := a.step_l k hi ij ix iv jw

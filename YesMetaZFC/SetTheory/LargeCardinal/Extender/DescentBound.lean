@@ -40,8 +40,8 @@ theoremₛ Ew_links_d.image_l (rel : Ew_links_d d S T h D L)
   exact ⟨ud,vd,r,s,ur,vs,hit r s pr qs⟩
 
 theoremₛ Ew_links_d.minimal_l (seq : Fseq_space_d I ω d S) (prod : M.IsCartesianProduct I D d S)
-    (tr : M.TransitiveSet T) (ht : M.mem h T) (rel : Ew_links_d d S T h D L)
-    (dd : M.mem D V) (im : Rd_entry_d D D' π) (ll : Rd_entry_d L L' π)
+    (tr : M.TransitiveSet T) (ht : M.mem h T) (rel)
+    (dd : M.mem D V) (im : Rd_entry_d D D' π) (ll)
     (wf : Wf_rel_d D' L') (ne : ∃ p, M.mem p U)
     (node : ∀ p, M.mem p U → Ew_node_d ω d ζ X p) (idx : ∀ p, M.mem p U → Ew_indexed_d d h p) :
     ∃ p, M.mem p U ∧ ∀ q, M.mem q U → ¬ Ew_cmp_d false ω d ζ F q p := by
@@ -60,6 +60,6 @@ theoremₛ Ew_links_d.minimal_l (seq : Fseq_space_d I ω d S) (prod : M.IsCartes
   obtain_dep ⟨_,p,pu,p',_,py,lab⟩ := (read y).mp yb
   refine ⟨p,pu,fun q qu qp => ?_⟩
   obtain_dep ⟨q',z,qz,tag,zb⟩ := cover q qu
-  exact min z zb (rel.image_l Z hw ob lv dv base raw col diag (node q qu) (node p pu) tag lab qz py ll qp)
+  balance [min, rel.image_l, node]
 
 end YesMetaZFC.SetTheory.LargeCardinal

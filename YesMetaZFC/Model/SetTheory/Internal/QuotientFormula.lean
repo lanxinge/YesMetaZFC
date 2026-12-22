@@ -36,26 +36,26 @@ theoremₛ iq_binary_l (p : BinarySchema k) {H : N.Domain → N.Domain → Prop}
   intro ρ y ha hy
   apply (binary_pred_sat_l p ρ a (w 0) (w 1)).trans
   rw [funext ha]
-  exact law _ _ _ _ (hy 0) (hy 1)
+  balance [law, hy]
 
 namespace Iq_def_d
 theoremₛ congr_l (h : Iq_def_d σ R P) (eq : ∀ t, P t ↔ Q t) : Iq_def_d σ R Q :=
   (funext fun t => propext (eq t) : P = Q) ▸ h
 
-theoremₛ subst_l (h : Iq_def_d σ R P) (f : Fin n → Fin m) :
+theoremₛ subst_l (h) (f : Fin n → Fin m) :
     Iq_def_d σ R (fun t => P (fun i => t (f i))) := by
   intro d a w ca cw
   obtain_dep ⟨q,cq,read⟩ := h a (fun i => w (f i)) ca (fun i => cw (f i))
   exact ⟨q,cq,fun ρ y ha hy => read ρ (fun i => y (f i)) ha fun i => hy (f i)⟩
 
-theoremₛ and_l (h : Iq_def_d σ R P) (g : Iq_def_d σ R Q) :
+theoremₛ and_l (h) (g : Iq_def_d σ R Q) :
     Iq_def_d σ R (fun y => P y ∧ Q y) := by
   intro d a w ca cw
   obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
   obtain_dep ⟨q,cq,rq⟩ := g a w ca cw
   exact ⟨.conj p q,⟨cp,cq⟩,fun ρ y ha hy => and_congr (rp ρ y ha hy) (rq ρ y ha hy)⟩
 
-theoremₛ iff_l (h : Iq_def_d σ R P) (g : Iq_def_d σ R Q) :
+theoremₛ iff_l (h g) :
     Iq_def_d σ R (fun y => P y ↔ Q y) := by
   intro d a w ca cw
   obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
@@ -90,7 +90,7 @@ theoremₛ neg_l (h : Iq_def_d σ R P) : Iq_def_d σ R (fun y => ¬ P y) := by
   obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
   exact ⟨.neg p,cp,fun ρ y ha hy => not_congr (rp ρ y ha hy)⟩
 
-theoremₛ all_l (h : Iq_def_d σ R B) (read : Iq_read_d D G σ R) :
+theoremₛ all_l (h : Iq_def_d σ R B) (read) :
     Iq_def_d σ R (fun y : Fin n → N.Domain => ∀ z, B (Fin.cases z y)) := by
   apply (h.neg_l.some_l read).neg_l.congr_l
   intro t
@@ -114,7 +114,7 @@ theoremₛ at_l (h : Iq_def_d σ R B) (i : Fin k) {z} (iz : R (σ.bound i) z) :
 
 end Iq_def_d
 /-- 增加一个解释外的参数，已有域和边公式只须跳过这一个位置。 -/
-theoremₛ Iq_read_d.extra_l (h : Iq_read_d D G σ R) (x : M.Domain) :
+theoremₛ Iq_read_d.extra_l (h) (x : M.Domain) :
     ∃ D' G', Iq_read_d D' G' (σ.push x) R := by
   let a : Fin k → Term (k+2) := fun i => .bound i.succ.succ
   let b : Fin k → Term (k+3) := fun i => .bound i.succ.succ.succ
@@ -125,11 +125,9 @@ theoremₛ Iq_read_d.extra_l (h : Iq_read_d D G σ R) (x : M.Domain) :
       binary_pred_m G b (.bound 1) .newest }
   refine ⟨D',G',fun u => ?_,h.onto,?_⟩
   · apply Iff.trans _ (h.domain u)
-    simp only [D',schema_read,pred_sat_l]
-    rfl
+    exact readₛ pred_sat_l ..
   · intro p t y z py tz
     apply Iff.trans _ (h.edge py tz)
-    simp only [G',schema_read,binary_pred_sat_l]
-    rfl
+    exact readₛ binary_pred_sat_l ..
 
 end YesMetaZFC.SetTheory.Internal

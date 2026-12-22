@@ -35,7 +35,7 @@ theoremₛ dj_stage_model_exists_l (Z : M.Models ZF) {D X U} (h : Dj_stage_d D X
   let k := ZF.modelsKP Z
   obtain_dep ⟨A, cut⟩ := ra_cut_exists_l k U X
   obtain_dep ⟨c, R, model⟩ := spred_exists_l (kp_pair_l k) Z ⟨D, h.index⟩ (fun x hx => (cut.1 x hx).1)
-  exact ⟨c, A, R, cut, model⟩
+  balance via []
 
 theoremₛ Dj_stage_model_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hE : Extensional M)
     {X U c A R d B S : M.Domain} (s : Dj_stage_model_d I X U c A R) (t : Dj_stage_model_d I X U d B S) :
@@ -43,7 +43,7 @@ theoremₛ Dj_stage_model_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.In
   have eq := ra_cut_unique_l hE s.1 t.1
   subst B
   have h := spred_unique_l I hE s.2 t.2
-  exact ⟨h.1, rfl, h.2⟩
+  balance [h.1, h.2]
 
 variable (hE : Extensional M) in
 set_predicate Dj_succ_d / dj_succ_m (D X U b Y V j) in M using hE :=
@@ -148,16 +148,16 @@ theoremₛ dj_succ_out_total_l (Z) .. (stage) :
   obtain_dep ⟨a, oa, ha⟩ := stage.level
   obtain_dep ⟨R, G, c, p, C, T, raw⟩ := dj_ultrapower_l Z oa ha stage.index stage.ultra.base
   suffices ex : ∃ r, Dj_succ_out_d D X U r by
-    obtain ⟨r, hr⟩ := ex
+    obtainₛ r from ex
     exact ⟨r, hr, fun s hs => hs.unique_l Z hr⟩
   classical
   by_cases wf : Wf_rel_d C T
   · obtain_dep ⟨b, Y, V, j, succ, _, _, _, _⟩ := dj_succ_of_wf_l Z stage raw wf
-    obtain ⟨u, hu⟩ := I.total Y V
-    obtain ⟨t, ht⟩ := I.total b u
-    obtain ⟨r, hr⟩ := I.total t j
+    obtainₛ u from I.total Y V
+    obtainₛ t from I.total b u
+    obtainₛ r from I.total t j
     exact ⟨r, Or.inl ⟨b, Y, V, j, t, ⟨u, hu, ht⟩, hr, succ⟩⟩
-  · obtainₛ e, he := ⟪∅[M]⟫
+  · letₛ e := ⟪∅[M]⟫
     exact ⟨e, Or.inr ⟨he, R, G, c, p, C, T, raw, wf⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

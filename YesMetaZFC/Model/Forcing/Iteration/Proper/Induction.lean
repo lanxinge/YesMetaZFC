@@ -38,15 +38,15 @@ theoremₛ row_pr_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγβ, hNγ, hA, hc, ha, hE, _, he, hQ, hx,
       hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _, _, _, hbound⟩ :=
-      row_pr_limit_thread_l hZFC h.1 hN hFN hGN hωN hβ hβN hPast hD hV hα hαN hB hR hK hτ hτK hp
+      (fillₛ row_pr_limit_thread_l via [h.1])
     have hγδ : M.mem γ δ := by
       by_cases he : γ = β
       · exact he.symm ▸ hβδ
       · have hγβ' := Structure.IsOrdinal.mem_of_properSubset hZFC.1 hc.1.1 hβ.1
           ⟨hγβ, fun hh => he (hZFC.1.eq_of_same_members γ β hh)⟩ (KP.difference_exists_d (ZF.modelsKP hZF) γ β)
         balance [h.1.conditions.1.transitive]
-    obtain_dep ⟨P, hP⟩ := (h.1.conditions.2.2 γ).mp hγδ
-    obtain_dep ⟨T, hT⟩ := (h.1.relations.2.2 γ).mp hγδ
+    obtainₛ P from (h.1.conditions.2.2 γ).mp hγδ
+    obtainₛ T from (h.1.relations.2.2 γ).mp hγδ
     obtain_dep ⟨F', G', hF, hG, _, hl⟩ := row_iteration_limit_l hZF hω hRule h hc.1 hP hT
     have bound r (hr : M.mem r D) (hrN : M.mem r N) : Row_d M γ r :=
       hbound r hrN ((h.1.stages β D V hD hV).rows r hr) (h.2.1 β D hD r hr)
@@ -95,7 +95,7 @@ theoremₛ row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
   -- 反例集合由实际原公式分离，故这里使用的是模型自身的序数归纳。
   refine (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction
     stage ?_ ?_ hβN α B R D V hαN hαβ hB hR hD hV
-  · obtainₛ C, hC := ⟪ξ ∈ β | ¬ (ξ ∈ N → Row_pil_stage_d(F, G, b, N, ξ))⟫ using I
+  · letₛ C := ⟪ξ ∈ β | ¬ (ξ ∈ N → Row_pil_stage_d(F, G, b, N, ξ))⟫ using I
     exact ⟨C, hC⟩
   · intro ξ hξ ih
     intro hξN
@@ -103,7 +103,7 @@ theoremₛ row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
     · intro α B R D V _ hαξ hB hR hD hV
       exact same (hZFC.1.eq_of_same_members α ξ (fun z => iff_of_false (fun ha => hz z (hαξ z ha)) (hz z))) hB hR hD hV
     · obtain_dep ⟨γ, hγ, hξγ⟩ := hs
-      have hγN := selem_predecessor_l I hM.2 (ZF.h_transitive_l I hZF hH) hZF hω hSub hElem hξN hγ hξγ
+      haveₛ hγN := selem_predecessor_l via [hM.2, ZF.h_transitive_l I hZF hH, hZF]
       have prev := ih γ hξγ.predecessor_mem hγN
       intro α B R D V hαN hαξ hB hR hD hV
       have hαδ := (h.1.conditions.2.2 α).mpr ⟨B, hB⟩
@@ -115,8 +115,8 @@ theoremₛ row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
           rcases (hξγ α).mp ha with ha | he
           · exact hγ.transitive.memberSubset ha
           · exact fun z hz => (he z).mp hz
-        obtain_dep ⟨C, hC⟩ := (h.1.conditions.2.2 γ).mp hγδ
-        obtain_dep ⟨T, hT⟩ := (h.1.relations.2.2 γ).mp hγδ
+        obtainₛ C from (h.1.conditions.2.2 γ).mp hγδ
+        obtainₛ T from (h.1.relations.2.2 γ).mp hγδ
         exact row_pil_comp_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem hγN hαγ
           (h.1.stages α B R hB hR) (h.1.stages γ C T hC hT).order
           (h.1.links α γ B R C T hB hR hC hT hαγ)
@@ -133,7 +133,7 @@ theoremₛ row_iteration_pr_l .. {φ} {ρ} {ω δ F G b A}
     ∃ χ H N, Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ M.mem δ N ∧
       ∀ β, M.mem β N → Row_pil_stage_d I F G b N β := by
   obtain_dep ⟨U, χ, H, N, w, v, J, hU, hN, hAN, hωN, hFN, hGN, hδN, _, hUN, _, hLift, _⟩ :=
-    row_iteration_pr_prepare_l hZFC hω hRule hPr h ha
+    (fillₛ row_iteration_pr_prepare_l via [])
   exact_pack ⟨χ, H, N, hN, hAN, hδN, by balance [row_pr_induction_l]⟩
 
 /-- 同时构造指定内部长度的迭代，并对任意内部可数种子提供完整区间装配。 -/
@@ -143,7 +143,7 @@ theoremₛ row_iteration_pr_exists_l .. {φ} {ρ} {ω δ}
       ∀ A, M.CardinalLessOrEqual I A ω → ∃ χ H N,
         Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ M.mem δ N ∧
           ∀ β, M.mem β N → Row_pil_stage_d I F G b N β := by
-  obtainₛ b, hb := ⟪∅[M]⟫
+  letₛ b := ⟪∅[M]⟫
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact ⟨b, F, G, h, fun _ ha => row_iteration_pr_l hZFC hω hRule hPr h ha⟩
 

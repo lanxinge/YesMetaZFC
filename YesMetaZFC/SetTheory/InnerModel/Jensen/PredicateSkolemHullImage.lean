@@ -50,7 +50,7 @@ theoremₛ Ra_sw_closed_d.image_l (Z)
   have tx := ja_value_trans_l K hx
   have ty := ja_value_trans_l K hy
   have cl := (ja_value_closed_l K oa hx).1
-  obtain ⟨nat,code⟩ := skolem_fixed_l Z hw oa hx hy sx sy g
+  obtain ⟨nat,code⟩ := fillₛ skolem_fixed_l via []
   obtainₛ J, r := ⟪j ↾ H⟫ using I
   have inc y (hy : M.mem y H') : M.mem y Y :=
     ((im y).mp hy).elim fun _ hy => f.inject.1.output_mem_of_pairMember hy.2
@@ -59,25 +59,25 @@ theoremₛ Ra_sw_closed_d.image_l (Z)
     refine ⟨⟨⟨jf.1,jf.2.1,?_⟩,fun x y z xz yz => f.inject.2 x y z ((r.2 x z).mp xz).2 ((r.2 y z).mp yz).2⟩,?_⟩
     · chaseₛ [jf.2, r]
     · intro y hy
-      exact ((im y).mp hy).imp fun x hx => ⟨hx.1,(r.2 x y).mpr hx⟩
-  obtainₛ E, inv, er := ⟪invₛ(J)⟫ via bij
+      chaseₛ
+  obtainₛ E, inv, er := ⟪invₛ(J)⟫
   refine ⟨inc,?_⟩
   intro u hu a n F l ha i hi b hb s fs y yY val
   obtain_dep ⟨v,vH,vu⟩ := (im u).mp hu
-  obtainₛ s₀, fn, read := ⟪E ∘ s⟫ via fs, inv.1.1
+  obtainₛ s₀, fn, read := ⟪E ∘ s⟫
   have fnX := fn.mono_target_l I h.1
-  have sX := rd_finite_seq_mem_l Z hw cl (h.1 v vH) hb fnX
-  obtain_dep ⟨t,_,st⟩ := f.inject.1.2.2 s₀ sX
+  haveₛ sX := rd_finite_seq_mem_l via [h.1 v vH]
+  chaseₛ [f.inject] at s₀ as ⟨t,_,st⟩
   have ft := g.function_image_l k sx sy tx ty cl (nat b hb) st fnX
   have eq := (fn0_of_function_l k ft).ext_l k.1 (fn0_of_function_l k fs) fun l hl => by
-    obtain_dep ⟨z,zH,lz⟩ := fs.2.2 l hl
-    obtain_dep ⟨x,_,zx⟩ := inv.1.1.2.2 z zH
+    chaseₛ [fs] at l as ⟨z,zH,lz⟩
+    chaseₛ [inv] at z as ⟨x,_,zx⟩
     have xz := ((r.2 x z).mp ((er z x).mp zx)).2
     have lx := (read l x).mpr ⟨hl,z,lz,zx⟩
     exact ⟨z,(g.entry_l k sx sy tx ty (nat l ((hw.isOrdinal k).transitive b hb l hl)) xz st).mp lx,lz⟩
   obtain_dep ⟨x,xy,src⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy vu (code a n F l ha)
     (nat i hi) (eq ▸ st)).2 y yY val
-  exact (im y).mpr ⟨x,h.2 v vH a n F l ha i hi b hb s₀ fn x (f.inject.1.input_mem_of_pairMember xy) src,xy⟩
+  balance [h.2, f.inject.1]
 
 /-- 目标的闭壳也可以沿同一图取实际原像。 -/
 theoremₛ Ra_sw_closed_d.preimage_l (Z)
@@ -94,23 +94,23 @@ theoremₛ Ra_sw_closed_d.preimage_l (Z)
   have tx := ja_value_trans_l K hx
   have ty := ja_value_trans_l K hy
   have cl := (ja_value_closed_l K oa hx).1
-  obtain ⟨nat,code⟩ := skolem_fixed_l Z hw oa hx hy sx sy g
+  obtain ⟨nat,code⟩ := fillₛ skolem_fixed_l via []
   have inc x (hx : M.mem x H) := ((pre x).mp hx).elim fun _ hx => f.inject.1.input_mem_of_pairMember hx.2
   refine ⟨inc,?_⟩
   intro u hu a n F l ha i hi b hb s fs x xX val
   obtain_dep ⟨v,vH,uv⟩ := (pre u).mp hu
   have fsX := fs.mono_target_l I inc
-  obtain_dep ⟨t,_,st⟩ := f.inject.1.2.2 s (rd_finite_seq_mem_l Z hw cl (inc u hu) hb fsX)
+  chaseₛ [f.inject, (rd_finite_seq_mem_l Z hw cl (inc u hu) hb fsX)] at s as ⟨t,_,st⟩
   have ft := g.function_image_l k sx sy tx ty cl (nat b hb) st fsX
   have ft' := fn0_function_l k ((fn0_of_function_l k ft).retarget_l (C := H') fun l y ly => by
-    have lb := ft.input_mem_of_pairMember ly
-    obtain_dep ⟨z,zH,lz⟩ := fs.2.2 l lb
+    chaseₛ as lb : M.mem l b
+    chaseₛ [fs] at l as ⟨z,zH,lz⟩
     obtain_dep ⟨y',yH,zy⟩ := (pre z).mp zH
     have ly' := (g.entry_l k sx sy tx ty (nat l ((hw.isOrdinal k).transitive b hb l lb)) zy st).mp lz
-    exact ft.1.2 l y' y ly' ly ▸ yH)
-  obtain_dep ⟨y,yY,xy⟩ := f.inject.1.2.2 x xX
+    balance [ft.1.2])
+  chaseₛ [f.inject] at x as ⟨y,yY,xy⟩
   have dst := ((f.sw_graph_l Z oa hx ob hy og hl od hp sx sy uv (code a n F l ha) (nat i hi) st).1 x y xy).mp val
-  exact (pre x).mpr ⟨y,by balance [h.2] ,xy⟩
+  balance [h.2]
 
 /-- 规范 Skolem 壳的像恰是目标层中由种子像生成的最小壳。 -/
 theoremₛ Ra_sw_hull_d.image_l (Z)
@@ -133,13 +133,13 @@ theoremₛ Ra_sw_hull_d.image_l (Z)
   intro D inc cl y hy'
   obtainₛ F, pF := ⟪x ∈ X | ∃ y ∈ D, rd_entry0_sat_l(x, y, j)⟫
   have pre x : M.mem x F ↔ ∃ y, M.mem y D ∧ Rd_entry_d x y j :=
-    (pF x).trans (⟨And.right,fun h => h.elim fun _ h => ⟨f.inject.1.input_mem_of_pairMember h.2,⟨_,h⟩⟩⟩)
+    (pF x).trans (⟨And.right,fun h => h.elim fun _ h => ⟨by chaseₛ,⟨_,h⟩⟩⟩)
   have sub : M.MemberSubset T F := by
     intro x hx
-    obtain_dep ⟨y,_,xy⟩ := f.inject.1.2.2 x (h.2.1.1 x (h.1 x hx))
+    chaseₛ [f.inject, (h.2.1.1 x (h.1 x hx))] at x as ⟨y,_,xy⟩
     exact (pre x).mpr ⟨y,inc y ((seed y).mpr ⟨x,hx,xy⟩),xy⟩
   obtain_dep ⟨x,xH,xy⟩ := (im y).mp hy'
-  obtain_dep ⟨z,zD,xz⟩ := (pre x).mp (h.2.2 F sub (cl.preimage_l Z hw oa hx ob hy og hl od hp sx sy f pre) x xH)
-  exact f.inject.1.1.2 x z y xz xy ▸ zD
+  obtain_dep ⟨z,zD,xz⟩ := (pre x).mp (h.2.2 F sub (fillₛ cl.preimage_l via []) x xH)
+  balance [f.inject.1.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel

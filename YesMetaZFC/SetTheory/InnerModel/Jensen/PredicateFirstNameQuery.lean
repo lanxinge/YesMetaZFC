@@ -22,9 +22,9 @@ private theoremₛ Ra_r1_d.native_query_l (Z : M.Models ZF)
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C p a i s e) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨z, hz⟩ := sc_num_exists_l I Z hw ha.1
+  obtainₛ z from sc_num_exists_l I Z hw ha.1
   have zw := sc_num_natural_l I Z hw hz
-  obtain_dep ⟨j, hj⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
+  obtainₛ j from oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
   obtain_dep ⟨t, key⟩ := I.total j s
   obtain_dep ⟨q, tag⟩ := I.total e t
   exact ⟨q, h.query_l Z hw er key tag bw fn iw hj hz ha⟩
@@ -41,8 +41,8 @@ theoremₛ Ra_r1_d.default_query_l (Z)
       (η.push ⟨e, h.initial e ((h.height e).mp er).1⟩) φ) := by
   have sub : M.MemberSubset ρ C := fun x hx => h.initial x ((h.height x).mp hx).1
   obtain_dep ⟨a, n, F, r, i, b, s, ha, iw, bw, fn, read⟩ :=
-    pr_s1_default_query_l Z hw hs tr sub pC er sp cp η low last
-  obtain_dep ⟨q, qB, qr⟩ := h.native_query_l Z hw ha iw bw fn er
+    (fillₛ pr_s1_default_query_l via [])
+  obtain_dep ⟨q, qB, qr⟩ := fillₛ h.native_query_l via [iw]
   exact ⟨q, qB, qr.trans (read ⟨e, sub e er⟩)⟩
 
 /-- 有限低序数集同样可作实参，实际主码行只保存它的序数枚举。 -/
@@ -79,10 +79,10 @@ theoremₛ Ra_r1_d.name_dom_l (Z)
   have fn' := fn.mono_target_l I sub
   obtain_dep ⟨a', m, G, t, h', read⟩ := ss1_witness_close_l I Z hw ha iw
   obtain_dep ⟨q, qB, qr⟩ := h.native_query_l Z hw h' iw bw fn er
-  have aC := ja_sformula_mem_l Z hw oa hC pC ha.1
+  haveₛ aC := ja_sformula_mem_l via [ha.1]
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC pC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ iw))
-  have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 pC bw fn'
+  haveₛ sC := rd_finite_seq_mem_l via [(ja_value_closed_l K oa hC).1, pC]
   let ρ₀ := envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | p, a, i, s]
   have sk := ja_skw_l Z hw oa hC hs same ρ₀ ha iw
   have val (x : {y // M.mem y C}) : Formula.satisfies (ρ₀.push x) pr_skw_m ↔ Ra_sw_val_d k A C L p a i s x.val := by

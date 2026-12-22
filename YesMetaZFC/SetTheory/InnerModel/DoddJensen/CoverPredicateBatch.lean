@@ -39,7 +39,7 @@ variable (tr : M.TransitiveSet W) (pw : M.MemberSubset P W)
 
 include tr pw in
 /-- 所有目标坐标都属于某个像中的集合，故仍在承载层内。 -/
-theoremₛ Dj_gap_reserve_d.inside_l {l : M.Models KP} (inv : Lr_inverse_d l P A j)
+theoremₛ Dj_gap_reserve_d.inside_l {l} (inv : Lr_inverse_d l P A j)
     (res : Dj_gap_reserve_d l ω μ τ R N j O) : M.MemberSubset O W := by
   intro s so
   have scan := res.resolve_right fun skip => skip.2 s so
@@ -93,7 +93,7 @@ theoremₛ dj_gap_batch_l (μ : M.Domain) :
   · obtain_dep ⟨A,j,inv⟩ := some
     obtainₛ Q,sq := ⟪P × P⟫ using I
     obtainₛ B,prod := ⟪P × Q⟫ using I
-    have sm := ZF.infinite_product_l I Z hw inf small (ZF.infinite_product_l I Z hw inf small small sq) prod
+    haveₛ sm := ZF.infinite_product_l via [Z, ZF.infinite_product_l I Z hw inf small small sq]
     obtainₛ V,pow := ⟪𝒫(W)⟫
     let φ : BinarySchema 5 := ⟨closedₛ dj_gap_task_m⟩
     let ρ : Env M 5 := ⟨fun i => [j,A,μ,ω,ν].get i,fun _ => W⟩

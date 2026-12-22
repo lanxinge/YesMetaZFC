@@ -70,7 +70,7 @@ private theoremₛ ra_op_least_l (e : Extensional M) (ops : Ra_finite_ops_d ω b
 
 include Z hw
 
-theoremₛ Ra_finite_ops_d.cert_l (ops : Ra_finite_ops_d ω b U W Y L H P) :
+theoremₛ Ra_finite_ops_d.cert_l (ops) :
     ∃ B R, Ra_op_cert_d ω b U W Y L H P B R := by
   let φ : BinarySchema 7 := ⟨closedₛ ra_op_reason_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest⟩

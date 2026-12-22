@@ -16,7 +16,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Sc_wf_d (X A R : M.Domain) : Prop :=
+noncomputable defₛ Sc_wf_d (X A R : M.Domain) : Prop :=
   ∀ Y, M.mem Y X → M.MemberSubset Y A → (∃ a, M.mem a Y) →
     ∃ a, M.mem a Y ∧ ∀ b, M.mem b Y → ¬ Rd_entry_d b a R
 
@@ -25,10 +25,10 @@ set_predicate Sc_collapse_check_d / sc_collapse_m () bound in M using hKP, hKP.1
   ⟪∀ A R, Sc_small_check_d(A) → wf_rel_sat_l(A, R) → wc_ext_sat_l(A, R) → ∃ B F, wc_iso_sat_l(A, R, B, F)⟫
 
 theoremₛ sc_collapse_closed_l : sc_collapse_m.FreeClosed := by
-  simp -implicitDefEqProofs [sc_collapse_m, Definitional.Formula.FreeClosed]
+  closedₛ [sc_collapse_m]
 
 /-- 小性、相对良基性和坍塌图均在同一个原关系模型内判断。 -/
-noncomputable def Sc_collapse_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (X R : M.Domain) : Prop :=
+noncomputable defₛ Sc_collapse_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (X R) : Prop :=
   ∀ nx : ∃ x, M.mem x X, ∀ ρ : Env (smdl_structure_l I (R := R) nx) 0,
     Formula.satisfies ρ sc_collapse_m
 
@@ -73,12 +73,12 @@ theoremₛ sc_collapse_sat_l (hKP : M.Models KP) .. (hX hn) (ρ : Env (rt_model_
     exact ⟨⟨B, hB⟩, ⟨F, hF⟩, hf⟩
 
 /-- 实际传递隶属实例读取原关系中的小坍塌句子。 -/
-theoremₛ sc_collapse_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hKP)
-    {c X R : M.Domain} (trans : M.TransitiveSet X) (model : Smem_d I c X R) :
+theoremₛ sc_collapse_mem_l .. (I hKP)
+    {c X R} (trans : M.TransitiveSet X) (model : Smem_d I c X R) :
     Sc_collapse_d I X R ↔
       ∀ A S, M.mem A X → M.mem S X → Sc_small_d X A → Sc_wf_d X A S → Wc_ext_d A S →
         ∃ B F, M.mem B X ∧ M.mem F X ∧ Wc_iso_d A S B F := by
-  obtain_dep ⟨x, hx⟩ := model.1.2.1
+  obtainₛ x from model.1.2.1
   let nx : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   constructor
   · intro h
@@ -98,7 +98,7 @@ theoremₛ sc_h_collapse_l (hZFC : M.Models ZFC) {ω χ H}
   intro A T hA _ _ hw he
   obtain_dep ⟨B, F, hB, hF, iso⟩ := ZFC.h_collapse_l hZFC hω hχ hωχ hH hA
     (fun Y hs => hw Y (ZF.h_subsets_l _ (ZFC.models_zf_l hZFC) hχ.isLimitOrdinal hH hA Y hs) hs)
-  exact ⟨B, F, hB, hF, iso.iso_l (ZFC.models_zf_l hZFC) he⟩
+  balance [iso.iso_l, ZFC.models_zf_l]
 
 theoremₛ sc_v_collapse_l (hZF : M.Models ZF) {δ V}
     (hδ : M.IsCardinal (kp_pair_l (ZF.modelsKP hZF)) δ) (hl : M.IsLimitOrdinal δ)
@@ -110,8 +110,8 @@ theoremₛ sc_v_collapse_l (hZF : M.Models ZF) {δ V}
   intro A T hA _ small hw he
   obtain_dep ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
   obtain_dep ⟨μ, f, hμ, _, idx⟩ := small
-  obtain_dep ⟨g, hg⟩ := idx.bound_l (ZF.modelsKP hZF)
-  obtainₛ q, hq, _ := ⟪invₛ(F)⟫ via (iso.bijection_l (ZF.modelsKP hZF))
+  obtainₛ g from idx.bound_l (ZF.modelsKP hZF)
+  letₛ q := ⟪invₛ(F)⟫ via (iso.bijection_l (ZF.modelsKP hZF))
   obtain_dep ⟨T, ν, tc, hν, size⟩ := ZF.hmem_of_subset_l I hZF hl iso.transitive (fun _ h => h)
     (ZF.v_ordinal_height_l hZF hV idx.ordinal hμ) (ZF.exists_compositionInjection hZF I hq.1 hg)
   have hB := ZF.rk_transitive_bound_l I hZF tc.1 hδ hν size hV B tc.2.1
@@ -124,8 +124,8 @@ theoremₛ sc_collapse_iff_l .. (I hZF)
     {ω c d X R Y S q} (hω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y q) :
     Sc_collapse_d I X R ↔ Sc_collapse_d I Y S := by
-  obtain_dep ⟨x, hx⟩ := mx.2.1
-  obtain_dep ⟨y, hy⟩ := my.2.1
+  obtainₛ x from mx.2.1
+  obtainₛ y from my.2.1
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) my.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
   exact ⟨fun h _ θ => (smap_source_l I hZF hω mx my map sc_collapse_m sc_collapse_closed_l
@@ -164,7 +164,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
   obtain_dep ⟨C, hC, range⟩ := sc_range_source_l hZF hω hX hm theory hq
   have hqf := hqf.retarget_l (fun a E ha => (range E).mpr ⟨a, ha⟩)
   have qonto E (hE : M.mem E C) : ∃ a, M.mem a A ∧ Rd_entry_d a E q := by
-    obtain_dep ⟨a, ha⟩ := (range E).mp hE
+    obtainₛ a from (range E).mp hE
     exact ⟨a, (hqf.bound_l ha).1, ha⟩
   have kernel a b E H x y (ha : Rd_entry_d a E q) (hb : Rd_entry_d b H q)
       (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) : E = H ↔ x = y := by
@@ -184,22 +184,21 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
       intro u
       have compare a b x y (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) (eq : x = y)
           (hu : Rd_entry_d u a Q) : Rd_entry_d u b Q := by
-        obtain_dep ⟨z, _, huz⟩ := he.2.1 u (relation.2 u a hu).1
+        chaseₛ [he, (relation.2 u a hu).1] at u as ⟨z, _, huz⟩
         exact (member u b z y huz hy).mpr (eq ▸ (member u a z x huz hx).mp hu)
       exact (left u).trans ((Iff.intro (compare a b x y hx hy eq) (compare b a y x hy hx eq.symm)).trans (right u).symm)
   obtainₛ (point) g, hg, gs := ⟪E ∈ C ↦ x ∈ B | ∃ a ∈ A, Rd_entry_d(a, E, q) ∧ Rd_entry_d(a, x, e)⟫ using I
   case value =>
     intro E hE
     obtain_dep ⟨a, ha, haE⟩ := qonto E hE
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
+    chaseₛ [he] at a as ⟨x, _, hax⟩
     refine ⟨x, (he.bound_l hax).2, ⟨a, ha, haE, hax⟩, ?_⟩
-    chaseₛ
+    balance via []
   have gspec E x := gs E x
-  let η : Env M 3 := ⟨Fin.cases Q (Fin.cases q (fun _ => A)), fun _ => A⟩
+  let η := envₛ[Q, q, A]
   let ψ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
-      (.conj (rd_entry0_m (.bound 1) (.bound 3) (.bound 5)) (.conj
-        (rd_entry0_m .newest (.bound 2) (.bound 5)) (rd_entry0_m (.bound 1) .newest (.bound 4))))) }
+    code := closedₛ set! (y w z u v) ⟪∃ x ∈ v, ∃ r ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧
+      ⌜rd_entry0_m⌝ₚ(r, y, u) ∧ ⌜rd_entry0_m⌝ₚ(x, r, z)⟫ }
   have sat' E H : ψ.denote η E H ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧
       Rd_entry_d a E q ∧ Rd_entry_d b H q ∧ Rd_entry_d a b Q := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
@@ -207,31 +206,29 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
-    η (Fin.cases hQ (Fin.cases hq (fun _ => hA))) hC hC
+    η (by rowₛ) hC hC
   have iso : Wc_iso_d C S B g := by
     refine ⟨hB, by balance [fn0_of_function_l] , ?_, ?_, ?_⟩
     · chaseₛ
+    · balance via []
     · chaseₛ
-    · chaseₛ
-  have small' := sc_small_image_l hZF hω hX hm theory hA hC hq small hqf qonto
+  haveₛ small' := sc_small_image_l via []
   obtain_dep ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have eB := iso'.unique_l hZF iso
   have eg := iso'.graph_unique_l hZF iso
   subst B' g'
-  let ξ : Env M 3 := ⟨Fin.cases g (Fin.cases q (fun _ => C)), fun _ => C⟩
+  let ξ := envₛ[g, q, C]
   let χ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
+    code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, z)⟫ }
   have comp a x : χ.denote ξ a x ↔ ∃ E, M.mem E C ∧ Rd_entry_d a E q ∧ Rd_entry_d E x g := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
     (by
       simp only [schema_read, χ]
-      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ
-    (Fin.cases hg' (Fin.cases hq (fun _ => hC))) hA hB' (fun a ha => by
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ (by rowₛ) hA hB' (fun a ha => by
       chaseₛ)
   have eq := fn.ext_l hZF.1 he (fun a ha => by
     chaseₛ)
-  exact ⟨hB', eq ▸ hf⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

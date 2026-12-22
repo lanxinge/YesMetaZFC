@@ -20,7 +20,7 @@ local_alias "I" => kp_pair_l k
 variable (hw : M.IsOmega ω)
 include hw
 
-def Dj_chart_d (p : M.Models KP) (ω μ Y R : M.Domain) : Prop :=
+defₛ Dj_chart_d (p : M.Models KP) (ω μ Y R : M.Domain) : Prop :=
   ∃ P L G A K U d S, M.IsCartesianProduct (kp_pair_l p) P ω ω ∧ M.IsCartesianProduct (kp_pair_l p) L ω P ∧
     Scode_d (kp_pair_l p) ω G ∧ M.TransitiveSet A ∧ M.CardinalLessOrEqual (kp_pair_l p) A μ ∧
     M.mem ω A ∧ M.mem L A ∧ M.mem G A ∧ Smem_d (kp_pair_l p) d Y S ∧ Sft_truth_d p ω Y S L G K U ∧
@@ -35,7 +35,7 @@ theoremₛ dj_chart_reserve_l (inf : M.IsInfiniteCardinal I ω μ) (hd : M.IsHar
   obtainₛ E₁, add := ⟪R ∪ {A}⟫
   obtainₛ E₂, put := ⟪E₁ ∪ {K}⟫
   obtainₛ E, ins := ⟪E₂ ∪ {U}⟫
-  have small := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra add) put
+  haveₛ small := ZF.infinite_insert_l via [Z, ZF.infinite_insert_l I Z hw inf extra add]
   have sub x hx := (ins x).mpr (.inl ((put x).mpr (.inl hx)))
   exact ⟨E, ZF.infinite_insert_l I Z hw inf small ins, fun x hx => sub x ((add x).mpr (.inl hx)),
     P, L, G, A, K, U, d, S, prod, ops, codes, tr, size, wa, la, ga, m, truth, sub A ((add A).mpr (.inr rfl)),
@@ -50,11 +50,11 @@ private theoremₛ dj_edge_table_l (xy : Rd_entry_d X Y j) (src : Smem_d I c X T
   have xb := m.src_l xy
   have cl := rt_rd_closed_l m.trans m.ne_l (KPi.models_iff_l.mp m.native).1 k
   obtain_dep ⟨U, tu⟩ := m.value_l (cl .mem X X X xb xb xb T (dj_membership_l Z src))
-  let ρ (x r : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => r), fun _ => x⟩
+  let ρ (x r : M.Domain) := envₛ[x, r]
   let φ := rd_graph_m .mem (.newest : Term 2) .newest .newest (.bound 1)
   have sat x r : Formula.satisfies (ρ x r) φ ↔ Rd_fun_d .mem x x x r := rd_graph_sat_l k ..
   have move := m.delta_l Z hw φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl) (rd_graph_delta_l ..)
-    (ρ X T) (ρ Y U) (Fin.cases xy (fun _ => tu))
+    (ρ X T) (ρ Y U) (by rowₛ)
   have eq := rd_fun_unique_l Z.1 ((sat Y U).mp (move.mp ((sat X T).mpr (dj_membership_l Z src))))
     (dj_membership_l Z dst)
   exact eq ▸ tu
@@ -67,14 +67,14 @@ theoremₛ Dj_chart_d.restrict_l (chart : Dj_chart_d k ω μ Y R) (hit : ∀ x, 
   have fix := (g.fix_small_l C hw tr sm (hit A ar)).2
   obtain_dep ⟨J, jk⟩ := hit K kr
   obtain_dep ⟨V, vu⟩ := hit U ur
-  have ts := dj_edge_table_l C hw g xy src dst
+  haveₛ ts := dj_edge_table_l via []
   have delta {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed) :=
     g.toLr_map_d.delta_l Z hw φ cp dp
   have left := (sft_truth_transfer_l Z delta (fix ω wa) (fix L la) (fix G ca) xy ts jk vu).mpr truth
   obtain_dep ⟨_, _, _, _, _, _, _, _, map, _⟩ := g.graph
   exact sft_restriction_l Z delta hw map.1 g.trans tr wa fix src.1 dst.1 prod ops codes la ca xy ts jk vu left
 
-def Dj_elementary_d (p : M.Models KP) (ω X Y j : M.Domain) : Prop :=
+defₛ Dj_elementary_d (p) (ω X Y j : M.Domain) : Prop :=
   ∃ c T d S f, Smem_d (kp_pair_l p) c X T ∧ Smem_d (kp_pair_l p) d Y S ∧
     M.IsRestrictionOf (kp_pair_l p) f j X ∧ Smap_d (kp_pair_l p) ω c d X Y f
 

@@ -13,12 +13,12 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ ZF.v_union_l (hZF : M.Models ZF) {C X} (hX : M.IsUnionOf X C)
     (hC : ∀ Y, M.mem Y C → ∃ α, V_d I α Y) : ∃ α, V_d I α X := by
-  obtainₛ D, hD := ⟪∀ Y ∈ C, ∃ α ∈ D, V_d(α, Y)⟫
-  obtainₛ S, hS := ⟪α ∈ D | ∃ Y ∈ C, v_sat_l(α, Y)⟫ using I
-  obtainₛ δ, hδ := ⟪⋃S⟫
+  letₛ D := ⟪∀ Y ∈ C, ∃ α ∈ D, V_d(α, Y)⟫
+  letₛ S := ⟪α ∈ D | ∃ Y ∈ C, v_sat_l(α, Y)⟫ using I
+  letₛ δ := ⟪⋃S⟫
   have hδo := Structure.IsOrdinal.of_union (modelsKP hZF) hδ (fun α hα =>
     ((hS α).mp hα).2.elim fun Y hY => v_ordinal_l I hY.2)
-  obtain ⟨V, hV⟩ := v_exists_l I hZF hδo
+  obtainₛ V from v_exists_l I hZF hδo
   have he : X = V := hZF.1.eq_of_same_members X V (fun x => by
     constructor
     · intro hx
@@ -31,6 +31,6 @@ theoremₛ ZF.v_union_l (hZF : M.Models ZF) {C X} (hX : M.IsUnionOf X C)
       obtain_dep ⟨α, hαS, hβα⟩ := (hδ β).mp hβ
       obtain_dep ⟨Y, hYC, hY⟩ := ((hS α).mp hαS).2
       exact (hX x).mpr ⟨Y, hYC, (v_unfold_l I hZF hY x).mpr ⟨β, W, hβα, hW, hxW⟩⟩)
-  exact ⟨δ, he.symm ▸ hV⟩
+  balance [he.symm]
 
 end YesMetaZFC.SetTheory

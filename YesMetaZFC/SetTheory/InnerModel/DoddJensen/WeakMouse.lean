@@ -36,23 +36,23 @@ private theoremₛ dj_subcollapse_l {C A Y V c R d S j H G X U F}
   refine ⟨g, ⟨⟨fn0_of_function_l k gf, ?_, ?_⟩, ?_⟩, ?_⟩
   · intro z zx
     obtain_dep ⟨y, yz⟩ := iso.onto z zx
-    exact (back yz).imp fun _ h => h.2
+    balance [back]
   · intro a b x y ax by'
     obtain_dep ⟨u, au, ux⟩ := rows ax
     obtain_dep ⟨v, bv, vy⟩ := rows by'
-    exact (m.mem_l k sc sy au bv).trans (iso.member u v x y ux vy)
+    balance [m.mem_l, iso.member]
   · intro a b x ax bx
     obtain_dep ⟨u, au, ux⟩ := rows ax
     obtain_dep ⟨v, bv, vx⟩ := rows bx
-    exact m.inject.2 a b v (iso.injective u v x ux vx ▸ au) bv
+    balance [m.inject.2, iso.injective]
   · intro x
     refine (read x).trans ⟨?_, ?_⟩
     · rintro ⟨y, yv, yx⟩
       obtain_dep ⟨u, uy, ux⟩ := back yx
-      exact ⟨u, (m.pred_l k sc sy uy).mpr yv, ux⟩
+      balance [m.pred_l]
     · rintro ⟨u, ua, ux⟩
       obtain_dep ⟨y, uy, yx⟩ := rows ux
-      exact ⟨y, (m.pred_l k sc sy uy).mp ua, yx⟩
+      balance [m.pred_l]
 
 theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
     (hw : M.IsOmega ω) (it : Dj_iterable_d k b Y V) (vy : M.MemberSubset V Y)
@@ -70,7 +70,7 @@ theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
   obtain_dep ⟨δ, od, ly⟩ := (it.stage_l Z).level
   have tr := ja_value_trans_l K lc
   have sub : M.MemberSubset γ C := tr γ (tr a st.index γ ga)
-  have pc := m.inject.1.input_mem_of_pairMember pq
+  chaseₛ as pc : M.mem p C
   obtain_dep ⟨D, ν, P, G, add, on', order, small⟩ := ra_sw_projectum_hull_l Z oa hw lc sub pc
   have seeds y : M.mem y T ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y j := by
     refine (seed y).trans ⟨?_, ?_⟩
@@ -91,17 +91,17 @@ theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
   have ca := known cb
   have aa := known ab
   have pl := Relative.la_transitive_l B K tc.1 ca pc
-  have dl := Relative.la_insert_l Z (Relative.la_ordinal_l B K tc.1 (st.ordinal.mem ga)) pl add
-  have gl := Relative.la_sw_hull_l Z tc.1 hw on' aa dl order small
+  haveₛ dl := Relative.la_insert_l via [Relative.la_ordinal_l B K tc.1 (st.ordinal.mem ga)]
+  haveₛ gl := Relative.la_sw_hull_l via [tc.1]
   obtain ⟨xl, gf⟩ := Relative.la_mostowski_l Z tc.1 gl tx coll
-  let η : Env M 2 := ⟨Fin.cases g (fun _ => A), fun _ => A⟩
+  let η := envₛ[g, A]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2))
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ y, M.mem y A ∧ Rd_entry_d y x g := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨W, wl, cut⟩ := Relative.la_separation_l B K tc.1 φ η (Fin.cases gf (fun _ => aa)) xl
+  obtain_dep ⟨W, wl, cut⟩ := Relative.la_separation_l B K tc.1 φ η (by rowₛ) xl
   have eq : W = U := Z.1.eq_of_same_members W U fun x => (cut x).trans
     ((and_congr Iff.rfl (sat x)).trans ((and_iff_right_of_imp (fun h => h.elim fun y hy =>
       (coll.function.bound_l hy.2).2)).trans (val x).symm))

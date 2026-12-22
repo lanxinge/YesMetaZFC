@@ -38,7 +38,7 @@ noncomputable def rd_graph_m {n} : Rd_sym → Term n → Term n → Term n → T
 @[simp] theoremₛ rd_graph_closed_l {n} (k : Rd_sym) (x y z w : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = []) :
     (rd_graph_m k x y z w).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [rd_graph_m, hx, hy, hz, hw]
+  cases k <;> closedₛ [rd_graph_m, hx, hy, hz, hw]
 
 theoremₛ rd_graph_delta_l .. (k x y z w) : (rd_graph_m k x y z w).IsDelta0 := by
   cases k
@@ -66,9 +66,9 @@ theoremₛ rd_graph_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (k x y z w) :
   | prod => exact image .prod
   | mid => exact image .mid
   | last => exact image .last
-  | range => exact image .range
+  | range => balance [image]
   | mem => exact image .mem
-  | fibers => exact image .fibers
+  | fibers => balance [image]
   | fiber => balance [rd_fiber0_sat_l, hKP.1]
   | diff =>
     rw [rd_graph_m, rd_diff_graph_sat_l, Rd_diff_bounds_d]
@@ -82,19 +82,19 @@ theoremₛ rd_graph_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (k x y z w) :
   | opair =>
     rw [rd_graph_m, kpair0_sat_l hKP.1]
     refine ⟨rd_opair_value_l hKP.1, fun h => ?_⟩
-    obtain_dep ⟨p, hp⟩ := I.total (x.eval ρ) (y.eval ρ)
+    obtainₛ p from I.total (x.eval ρ) (y.eval ρ)
     exact (rd_fun_unique_l hKP.1 (rd_opair_value_l hKP.1 hp) h) ▸ hp
   | triple =>
     rw [rd_graph_m, rd_triple0_sat_l hKP.1]
     refine ⟨rd_triple_value_l hKP.1, fun h => ?_⟩
-    obtain_dep ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
-    obtain_dep ⟨p, hp⟩ := I.total (x.eval ρ) q
+    obtainₛ q from I.total (y.eval ρ) (z.eval ρ)
+    obtainₛ p from I.total (x.eval ρ) q
     have hv := rd_triple_value_l hKP.1 (show Rd_triple_d p (x.eval ρ) (y.eval ρ) (z.eval ρ) from ⟨q, hq, hp⟩)
     exact (rd_fun_unique_l hKP.1 hv h) ▸ ⟨q, hq, hp⟩
   | adj =>
     rw [rd_graph_m, rd_adj_graph_sat_l hKP.1, Rd_adj_bounds_d]
     refine ⟨fun ⟨q, _, hq, hp⟩ => rd_adj_value_l hKP.1 hq hp, fun h => ?_⟩
-    obtain_dep ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
+    obtainₛ q from I.total (y.eval ρ) (z.eval ρ)
     obtainₛ p, hp := ⟪{x.eval ρ, q}⟫
     have he := rd_fun_unique_l hKP.1 (rd_adj_value_l hKP.1 hq hp) h
     exact ⟨q, he ▸ (hp q).mpr (Or.inr rfl), hq, he ▸ hp⟩

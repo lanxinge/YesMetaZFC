@@ -35,7 +35,7 @@ theoremₛ nextTerm_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · obtain rfl := List.mem_singleton.mp hf
     exact ho
 
-theoremₛ numeral_trace_zero_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_zero_derives : ⊢ₘ[intrinsic_zfc_theory]
     (template ∅ₘ (numₘ(ObjectNumeralSyntax.zeroCode)) : SetSentence) := by
   apply source_complete
   intro 𝒩 h𝒩 env
@@ -43,7 +43,7 @@ theoremₛ numeral_trace_zero_derives : Derives intrinsic_zfc_theory []
   exact PureSourceNumeralSyntax.zero h𝒩
 
 noncomputable def numeralTraceStep : SetOpenFormula [.set,.set] :=
-  template (Sₘ(.fvar .here)) (nextTerm (.fvar (.there .here)))
+  template (Sₘ(vₘ[.here])) (nextTerm vₘ[.there .here])
 
 theoremₛ numeral_trace_step_derives : Derives intrinsic_zfc_theory []
     (.imp ((naturalBody : SetOpenFormula [.set]).weakenFree SetSort.set)
@@ -52,7 +52,7 @@ theoremₛ numeral_trace_step_derives : Derives intrinsic_zfc_theory []
   intro 𝒩 h𝒩 env
   change mem 𝒩 (env.freeVal (.there .here)) (w 𝒩) → mem 𝒩 (env.freeVal .here) (w 𝒩) → _
   intro ho hi hg
-  have hg := (PureSourceNumeralSyntax.satisfies env (.fvar .here) (.fvar (.there .here))).mp hg
+  have hg := (PureSourceNumeralSyntax.satisfies env vₘ[.here] vₘ[.there .here]).mp hg
   rw [numeralTraceStep, ObjectNumeralTraceReflection.template_apply, PureSourceNumeralSyntax.satisfies, nextTerm_eval]
   balance [PureSourceNumeralSyntax.successor]
 
@@ -132,9 +132,9 @@ theoremₛ numeralTraceAt_satisfies {bound free : SetContext} (env : Env 𝒩 bo
 
 theoremₛ numeralTraceAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) :
-    (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [numeralTraceAt_satisfies, numeralTraceAt_satisfies]
   apply forall_congr'; intro output
@@ -159,7 +159,7 @@ theoremₛ numeral_trace_positive (h𝒩)
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input output) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) template.body) := by
   let property : SetOpenFormula [.set] :=
-    ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)
+    ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) → property.satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
     refine_balance [PureSourceInduction.induction]
@@ -178,9 +178,9 @@ theoremₛ numeral_trace_positive (h𝒩)
         ((numeralTraceAt_satisfies _ _).mp hProperty previous hp hPrevious first hf hFirst second hs hSecond)
   exact (numeralTraceAt_satisfies _ _).mp (hAll input hi) output ho hg first hf hFirst second hs hSecond
 
-theoremₛ numeral_trace_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectNumeralReflection.forallNatural
-      (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)) : SetSentence) := by
+      (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]) : SetSentence) := by
   apply source_complete
   intro 𝒩 h𝒩 env
   apply (forallNatural_satisfies _ _).mpr

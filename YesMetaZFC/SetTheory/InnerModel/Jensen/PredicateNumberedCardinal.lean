@@ -29,17 +29,17 @@ theoremₛ Ra_card_d.numbered_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
       Ra_local_size_d κ θ X ∧ Ra_agree_d κ X Y := by
   obtain_dep ⟨_,U,_,lim,lu,ht⟩ := card.level_l Z hw oa ly wt
   have ku := ((ht κ).mp kt).1
-  obtain_dep ⟨r,T,rt,_,⟨_,ot,lt,pt⟩,tt,_⟩ := ja_layer_pair_l Z lim lu ht ku ku
-  have lr := pt.nonempty_limit_l Z ot lt tt
+  obtain_dep ⟨r,T,rt,_,⟨_,ot,lt,pt⟩,tt,_⟩ := fillₛ ja_layer_pair_l via []
+  haveₛ lr := pt.nonempty_limit_l via []
   have kr := lr.1.transitive κ ((pt κ).mpr ⟨tt,card.2.1.mem kt⟩)
   have wide : Ra_local_size_d r θ Y := by
     intro i it
     obtain_dep ⟨f,fy,inj⟩ := num i it
     exact ⟨f,fy,(co_inj0_iff_l k).mpr
       ⟨fn0_function_l k (inj.1.mono_target_l kr),((co_inj0_iff_l k).mp inj).2⟩⟩
-  obtain_dep ⟨ta,lt,X,lx,hx,_,_⟩ := card.successor_level_l Z hw lr oa ly rt wide acc
-  have local' := card.local_size_l Z hw oa ly ta lt lx hx acc kt num
-  have cut := card.agree_l Z oa ly ta lx hx acc kt
-  exact ⟨ta,lt,X,lx,hx,local',cut.agree_l Z hw lt lx hx kt local'⟩
+  obtain_dep ⟨ta,lt,X,lx,hx,_,_⟩ := fillₛ card.successor_level_l via []
+  haveₛ local' := card.local_size_l via [ly, lx, kt]
+  haveₛ cut := card.agree_l via [ly, lx, kt]
+  balance [cut.agree_l]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -32,7 +32,7 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
     ∃ A H : (E).Domain, (E).IsPowerSetOf A (e ω) ∧ (E).IsSetInjectionFromTo J H (e κ) A ∧
       ∀ i, M.mem i κ → ∀ r, Entry_d E (e i) r H → ∀ a, r ≠ e a := by
   let hZF := ZFC.models_zf_l hZFC
-  have hE := preserves_zfc_l O hZFC hU
+  haveₛ hE := preserves_zfc_l via []
   let hEZF := ZFC.models_zf_l hE
   obtain_dep ⟨F, hF, hf⟩ := generic_function_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF)) O hZF hU hb
     (fun hp => ((hB _).mp (hU.proper _ hp).1).1) (fun p q h => ((hR p q).mp h).2.2)
@@ -41,7 +41,7 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
     (hf (e a) (e v)).mpr ⟨p, hp, a, v, h, rfl, rfl⟩
   let δ : Env E 2 := (⟨fun _ => F, fun _ => F⟩ : Env E 1).push (e l)
   let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (kpair_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 4))) }
+    code := closedₛ set! (b a t F) ⟪∃ v, ⌜kpair_m⌝ₚ(v, a, b) ∧ ⌜entry_m⌝ₚ(v, t, F)⟫ }
   have hφ x n : φ.denote δ x n ↔ ∃ a, KPair_d E a x n ∧ Entry_d E a (e l) F := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l E hE.1, entry_sat_l E hE.1]
@@ -67,7 +67,7 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
       have hnR := (row hyr hn hc).mpr (edge hp hcl)
       exact False.elim (hol (hi (hF.1.2 (e a) (e o) (e l) (edge hp hao) ((row hxr hn ha).mp hnR))))
   · intro i hiκ r hr a heq
-    obtain_dep ⟨p, hp, n, c, hn, hc, hd⟩ := row_diagonal_l hZFC hU hω hP hY hB hR hiκ a
+    obtain_dep ⟨p, hp, n, c, hn, hc, hd⟩ := fillₛ row_diagonal_l via [a]
     rcases hd with ⟨hna, hco⟩ | ⟨hna, hcl⟩
     · have hnR : e n ∈ r := heq.symm ▸ (image_member_l e hi he).mpr hna
       exact hol (hi (hF.1.2 (e c) (e o) (e l) (edge hp hco) ((row hr hn hc).mp hnR)))
@@ -108,15 +108,15 @@ theoremₛ cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models Z
   have hp := (cohen_spec_top_l I hZF ⟨ω, o, l, Y, P, hω, ho, hl, hY, hP, hB, hGraph, hR⟩).1
   let O : Cond_order_d M B R B := ⟨hp.1, hp.2,
     fun p _ h => False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((hR p B).mp h).2.1)⟩
-  have hc := fn_ccc_l M hZFC hω hYω hB hR
+  haveₛ hc := fn_ccc_l via [hYω]
   have hoB := (hB o).mpr (ZF.fn_empty_l I hZF hω ho)
   refine_pack ⟨ω, hω, O, ⟨o, hoB, fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) B (h ▸ hoB)⟩,
     hc, fun U hU => ⟨preserves_zfc_l O hZFC hU, ?_⟩⟩
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have hE := preserves_zf_l O hZF hU
-  have hωE := image_omega_kp_l e hi he hZF (ZF.modelsKP hE) hω
-  obtain_dep ⟨A, H, hA, hH, hnew⟩ := cohen_family_l O hZFC hU hω hP hY hol hB hR hb e hi he hv
+  haveₛ hωE := image_omega_kp_l via [ZF.modelsKP hE]
+  obtain_dep ⟨A, H, hA, hH, hnew⟩ := fillₛ cohen_family_l via []
   exact_pack ⟨b, hb, e, hi, he, hv, hωE, fun μ hμ => ccc_infinite_cardinal_l O hZFC hU hω hc hμ hb e hi he hv,
     A, H, hA, hH, hnew⟩
 

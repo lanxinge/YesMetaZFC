@@ -12,18 +12,18 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def rt_model_l (U : M.Domain) (hn : Nonempty {x : M.Domain // M.mem x U}) : Structure.{u} where
+noncomputable defₛ rt_model_l (U : M.Domain) (hn : Nonempty {x : M.Domain // M.mem x U}) : Structure.{u} where
   Domain := {x : M.Domain // M.mem x U}
   nonempty := hn
   mem x y := M.mem x.val y.val
 
 theoremₛ rt_model_ext_l (hE : Extensional M) {U} (hu : M.TransitiveSet U)
-    (hn : Nonempty {x : M.Domain // M.mem x U}) : Extensional (rt_model_l U hn) := by
+    (hn) : Extensional (rt_model_l U hn) := by
   refine ⟨fun a b h => Subtype.ext (hE.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, hu a.val a.property x hx⟩).mp hx,
     fun hx => (h ⟨x, hu b.val b.property x hx⟩).mpr hx⟩
 
-noncomputable def rt_env_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem x U}) {m n}
+noncomputable defₛ rt_env_l .. (hn) {m n}
     (f : Fin m → Fin (n + 1)) (e : Rt_env U n) : Env (rt_model_l U hn) m :=
   ⟨fun i => e (f i), fun _ => e 0⟩
 
@@ -33,7 +33,7 @@ theoremₛ rt_env_push_l .. (hn) {m n}
     Formula.satisfies (rt_env_l hn (Fin.cases 0 (fun i => (f i).succ)) (Fin.cases x e)) φ ↔
       Formula.satisfies ((rt_env_l hn f e).push x) φ := by
   apply Formula.closed_env_l _ hφ
-  exact funext (Fin.cases rfl (fun _ => rfl))
+  rowₛ
 
 theoremₛ rt_term_l {n} (t : Term n) (ht : t.freeSupport = []) : ∃ i, t = .bound i := by
   cases t with
@@ -55,8 +55,8 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
     obtain ⟨j, rfl⟩ := rt_term_l y hφ.2
     simpa only [Formula.satisfies_mem_iff] using! rt_mem_l hKP hC hU hu (f i) (f j)
   case atom m s hs ts =>
-    obtain ⟨i, hi⟩ := rt_term_l (ts.get 0) (hφ 0)
-    obtain ⟨j, hj⟩ := rt_term_l (ts.get 1) (hφ 1)
+    obtainₛ i from rt_term_l (ts.get 0) (hφ 0)
+    obtainₛ j from rt_term_l (ts.get 1) (hφ 1)
     cases s with
     | subset =>
       simpa only [Formula.satisfies_atom_subset_iff, hi, hj, Term.eval_bound] using!
@@ -86,16 +86,16 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
     balance [rt_iff_l] via [ih hφ.1 f, jh hφ.2 f]
   case forallE φ ih =>
     obtain_dep ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
-    obtain_dep ⟨S, hSC, hS⟩ := rt_forall_l hKP hC hU hRC hR
+    obtain_dep ⟨S, hSC, hS⟩ := fillₛ rt_forall_l via []
     refine ⟨S, hSC, hS.congr_l fun e => ?_⟩
     rw [Formula.satisfies_forall_iff]
-    exact forall_congr' fun x => rt_env_push_l hn f e x φ hφ
+    balance [forall_congr', rt_env_push_l]
   case existsE φ ih =>
     obtain_dep ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
     obtain_dep ⟨S, hSC, hS⟩ := rt_exists_l hKP hC hRC hR
     refine ⟨S, hSC, hS.congr_l fun e => ?_⟩
     rw [Formula.satisfies_exists_iff]
-    exact exists_congr fun x => rt_env_push_l hn f e x φ hφ
+    balance [exists_congr, rt_env_push_l]
 
 theoremₛ rt_model_delta_l .. (hu hn) {n} {φ}
     (hφ : φ.IsDelta0) (ρ : Env (rt_model_l U hn) n) :

@@ -38,25 +38,25 @@ include hw ob lv map dz
 theoremₛ Ew_node_d.denote_l (node : Ew_node_d ω d ζ V p) :
     ∃ x, Eg_denote_d ω V π d ζ V p x ∧ ∀ y, Eg_denote_d ω V π d ζ V p y → x = y := by
   obtain_dep ⟨n,a,f,tag,name⟩ := node
-  have src := ja_generated_source_l Z hw ob lv (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   obtain_dep ⟨C,cv,tc,fc⟩ := ja_transitive_enclosure_l Z lv name.2.2.1
-  obtain_dep ⟨C',_,cc⟩ := map.inject.1.2.2 C cv
+  chaseₛ [map.inject] at C as ⟨C',_,cc⟩
   obtain_dep ⟨x,_,val,uniq⟩ := (name.bound_l tc fc).value_l Z hw src map dz
     (fun _ h => h) (fun _ h => h) cc
   refine ⟨x,⟨n,a,f,tag,name,val⟩,?_⟩
   rintro y ⟨m,r,g,code,_,value⟩
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
-  exact uniq y value
+  balance [uniq]
 
 theoremₛ Eg_denote_d.enclosed_l (val : Eg_denote_d ω V π d ζ V p x) :
     ∃ C T, M.mem C V ∧ Rd_entry_d C T π ∧ M.mem x T := by
   obtain_dep ⟨n,a,f,_,name,out⟩ := val
-  have src := ja_generated_source_l Z hw ob lv (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   obtain_dep ⟨C,cv,tc,fc⟩ := ja_transitive_enclosure_l Z lv name.2.2.1
-  obtain_dep ⟨T,_,ct⟩ := map.inject.1.2.2 C cv
+  chaseₛ [map.inject] at C as ⟨T,_,ct⟩
   obtain_dep ⟨y,yt,_,uniq⟩ := (name.bound_l tc fc).value_l Z hw src map dz
     (fun _ h => h) (fun _ h => h) ct
-  exact ⟨C,T,cv,ct,uniq x out ▸ yt⟩
+  balance via []
 
 theoremₛ Eg_denote_d.compare_raw_l (base : Ew_source_d k ω d ζ V F)
     (trace : Eg_trace_d ω d ζ V π F) (px : Eg_denote_d ω V π d ζ V p x)
@@ -65,7 +65,7 @@ theoremₛ Eg_denote_d.compare_raw_l (base : Ew_source_d k ω d ζ V F)
   obtain_dep ⟨m,a,f,pt,left,ax⟩ := px
   obtain_dep ⟨n,r,g,qt,right,ry⟩ := qy
   have dv := map.inject.1.input_mem_of_pairMember dz
-  have src := ja_generated_source_l Z hw ob lv dv
+  haveₛ src := ja_generated_source_l via []
   obtain_dep ⟨B,bv,pair⟩ := src.closed.exists_l k .pair left.2.2.1 right.2.2.1 left.2.2.1
   obtain_dep ⟨C,cv,tc,bc⟩ := ja_transitive_enclosure_l Z lv bv
   have first := left.bound_l tc (tc _ bc _ ((pair f).mpr (.inl rfl)))

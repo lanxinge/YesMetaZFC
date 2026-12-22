@@ -33,7 +33,7 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
     {φ} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) :
     let I := kp_pair_l (ZF.modelsKP Z)
     let η (x : {y // M.mem y C}) : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
-      ⟨fun u => [x,⟨P',h.initial P' (f.inject.1.output_mem_of_pairMember pp)⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩
+      ⟨fun u => [x,⟨P',h.initial P' (by chaseₛ [f.inject.1])⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩
     ∃ a u D r i l F F', Ss1_formula_d I ω a u D r ∧ M.mem i ω ∧ M.mem l ω ∧
       M.IsSetFunctionFromTo I F l ρ₀ ∧ M.IsSetFunctionFromTo I F' l ρ ∧
       Rd_entry_d F F' j ∧ Rd_entry_d a a j ∧ Rd_entry_d i i j ∧
@@ -45,10 +45,10 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   let tr := ja_value_trans_l K h.level
   let trC := ja_value_trans_l K hC
   let cl₀ := (ja_value_closed_l K ob₀ h₀).1
-  have ωρ₀ := ra_limit_omega_l Z hw lim₀
+  haveₛ ωρ₀ := ra_limit_omega_l via []
   have nat₀ x (hx : M.mem x ω) := low₀ x (ωρ₀ x hx)
-  have pB := f.inject.1.input_mem_of_pairMember pp
-  have p'C := h.initial P' (f.inject.1.output_mem_of_pairMember pp)
+  chaseₛ as pB : M.mem P B₀
+  have p'C := h.initial P' (by chaseₛ)
   obtain_dep ⟨m,mw,le⟩ := pf
   obtain_dep ⟨n,s,nw,_,se⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
   have un : M.IsUnionOf ρ₀ ρ₀ := fun x => ⟨lim₀.2.2 x,fun ⟨b,br,xb⟩ => lim₀.1.transitive b br x xb⟩
@@ -56,16 +56,16 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   obtain_dep ⟨a,u,D,r,i,l,ha,iw,lw,nl,read⟩ := pr_s1_finite_value_l I Z hw nw hφ cφ
   have fn := se.1.1
   obtain_dep ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl (fn.mono_target_l I pr) br
-  have fB := rd_finite_seq_mem_l Z hw cl₀ pB lw (fF.mono_target_l I low₀)
-  have sB := rd_finite_seq_mem_l Z hw cl₀ pB nw (fn.mono_target_l I (tr₀ P pB))
+  haveₛ fB := rd_finite_seq_mem_l via [fF.mono_target_l I low₀]
+  haveₛ sB := rd_finite_seq_mem_l via [pB, fn.mono_target_l I (tr₀ P pB)]
   obtain_dep ⟨U,uB,tu,fU⟩ := ja_transitive_enclosure_l Z h₀ fB
   have src : Ra_pn_d U n l P b s F :=
     ⟨fn0_of_function_l k fn,se.2,cap,(fn0_of_function_l k fF).retarget_l (fun _ _ h => (rd_entry_transitive_l tu fU h).2),
       ra_fs_append_of_l k fn.1.1 fF.1.1 app⟩
-  obtain_dep ⟨U',_,uu⟩ := f.inject.1.2.2 U uB
-  obtain_dep ⟨b',_,bb⟩ := f.inject.1.2.2 b (low₀ b br)
-  obtain_dep ⟨s',_,ss⟩ := f.inject.1.2.2 s sB
-  obtain_dep ⟨F',_,ff⟩ := f.inject.1.2.2 F fB
+  chaseₛ [f.inject] at U as ⟨U',_,uu⟩
+  chaseₛ [f.inject] at b as ⟨b',_,bb⟩
+  chaseₛ [f.inject] at s as ⟨s',_,ss⟩
+  chaseₛ [f.inject] at F as ⟨F',_,ff⟩
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have fixed := f.hf_fixed_l Z hw rank s₀ h.model tr₀ tr cl₀ nat₀
   have hf x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
@@ -79,7 +79,7 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   have dst := (sat ..).mp ((f.base_l I k s₀ h.model tr₀ tr (ra_pn_delta_l ..) cp _ _ image).mp ((sat ..).mpr src))
   obtain_dep ⟨sf,onto,cap',fF',app'⟩ := dst
   have p'r := (f.low_image_l Z hw s₀ h.model tr₀ tr cl₀ nat₀ lim₀.1 h.height pp ⟨m,mw,le⟩ pr).2
-  have b'r := (h.height b').mpr ⟨f.inject.1.output_mem_of_pairMember bb,
+  have b'r := (h.height b').mpr ⟨by chaseₛ,
     (f.ordinal_l k s₀ h.model tr₀ tr bb).mp (lim₀.1.mem br)⟩
   have fr := fn0_function_l k (fF'.retarget_l (C := ρ) (fun y z yz =>
     ((app'.entry_l Z.1).mp yz).elim (fun h => p'r z (sf.bound_l h).2) (fun h => h.2.symm ▸ b'r)))
@@ -98,7 +98,7 @@ theoremₛ Ra_r1_d.pullback_witness_l (Z)
     {φ} (hφ cφ) :
     let I := kp_pair_l (ZF.modelsKP Z)
     let η (x : {y // M.mem y C}) : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
-      ⟨fun u => [x,⟨P',h.initial P' (f.inject.1.output_mem_of_pairMember pp)⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩
+      ⟨fun u => [x,⟨P',h.initial P' (by chaseₛ [f.inject.1])⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩
     (∃ x, Formula.satisfies (η x) φ) →
       ∃ (T T' : M.Domain) (x : {y // M.mem y C}), Finite_d I ω T ∧ M.MemberSubset T ρ₀ ∧ Rd_entry_d T T' j ∧
         Ra_nv_val_d (ZF.modelsKP Z) A C L p T' x.val ∧ Formula.satisfies (η x) φ := by
@@ -108,21 +108,21 @@ theoremₛ Ra_r1_d.pullback_witness_l (Z)
   let I := kp_pair_l k
   let tr₀ := ja_value_trans_l (ZF.models_kpi_l Z) h₀
   let tr := ja_value_trans_l (ZF.models_kpi_l Z) h.level
-  have ωρ₀ := ra_limit_omega_l Z hw lim₀
+  haveₛ ωρ₀ := ra_limit_omega_l via []
   have low₀ x (hx : M.mem x ρ₀) := ((ht₀ x).mp hx).1
   obtain_dep ⟨a,u,D,r,i,l,F,F',ha,iw,lw,fF,_,ff,aa,ii,test⟩ :=
     h.pullback_program_l Z hw hC hs pc ob₀ h₀ lim₀ low₀ s₀ f pp pf pr hφ cφ
-  have f'B := f.inject.1.output_mem_of_pairMember ff
-  have aC := h.initial a (f.inject.1.output_mem_of_pairMember aa)
-  have iC := h.initial i (f.inject.1.output_mem_of_pairMember ii)
+  chaseₛ as f'B : M.mem F' B
+  have aC := h.initial a (by chaseₛ)
+  have iC := h.initial i (by chaseₛ)
   let ξ : Env (smdl_structure_l I (R := R) hs.1.2.1) 4 :=
     ⟨fun q => [⟨p,pc⟩,⟨a,aC⟩,⟨i,iC⟩,⟨F',h.initial F' f'B⟩].get q,fun _ => ⟨p,pc⟩⟩
   have sk := ja_skw_l Z hw oa hC hs (fun _ _ => Iff.rfl) ξ ha iw
   obtain_dep ⟨x,satx,_⟩ := sk.2 (ex.imp fun x hx => (test x).mpr hx)
   have val := (pr_skw_read_l Z oa hC og hL hs (fun _ _ => Iff.rfl) (ξ.push x)).mp satx
   obtain_dep ⟨W,T,wB,tB,fin,small,name⟩ := ja_ns_exists_l Z hw ob₀ h₀ lim₀ ωρ₀ low₀ iw lw ha fF
-  obtain_dep ⟨W',w'B,ww⟩ := f.inject.1.2.2 W wB
-  obtain_dep ⟨T',_,tt⟩ := f.inject.1.2.2 T tB
+  chaseₛ [f.inject] at W as ⟨W',w'B,ww⟩
+  chaseₛ [f.inject] at T as ⟨T',_,tt⟩
   have name' := (Ra_ns_d.image_l k s₀ h.model f tr₀ tr ww tt aa ii ff).mp name
   exact ⟨T,T',x,fin,small,tt,⟨W',h.initial W' w'B,a,i,F',name',val⟩,(test x).mp (sk.1 x satx)⟩
 

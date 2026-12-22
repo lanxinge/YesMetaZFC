@@ -76,6 +76,6 @@ theoremₛ it_extension_sat_l (hE : Extensional M) .. (η) (α ξ k T Q G E β U
     Formula.satisfies η (it_extension_m α ξ k T Q G E β U Q' G' E') ↔
       It_extension_d (α.eval η) (ξ.eval η) (k.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η)
         (β.eval η) (U.eval η) (Q'.eval η) (G'.eval η) (E'.eval η) :=
-  it_extension_read_l hE η α ξ k T Q G E β U Q' G' E'
+  by balance [it_extension_read_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

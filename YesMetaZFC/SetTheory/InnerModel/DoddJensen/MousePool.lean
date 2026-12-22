@@ -37,7 +37,7 @@ theoremₛ Dj_basis_d.pool_l (C : M.Models ZFC) (hw : M.IsOmega ω) (ot : M.IsOr
     exact ⟨A, T, Y, cut, tc, ly, b, P, slice,
       Dj_mouse_construct_d.mono_l Z base ⟨T, tc, Relative.la_layer_l T K ⟨ot.mem ha, ly⟩⟩⟩
 
-theoremₛ Dj_basis_layers_d.hulls_l {k : M.Models KP} (pool : Dj_basis_layers_d k ω θ S)
+theoremₛ Dj_basis_layers_d.hulls_l {k} (pool : Dj_basis_layers_d k ω θ S)
     {s} (ss : M.mem s S) (D X U : M.Domain) (code : Rd_triple_d s D X U) : Dj_hulls_d k ω D X U := by
   obtain_dep ⟨_,_,_,tag,m⟩ := ((pool.1 s).mp ss).mouse_l
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l code tag
@@ -58,7 +58,7 @@ theoremₛ Dj_basis_layers_d.short_l {b S r s} (pool : Dj_basis_layers_d l w b S
     Dj_short_d l w r s ↔ Dj_short_d k w.val r.val s.val := by
   obtain_dep ⟨d, x, u, code, m⟩ := ((pool.1 s).mp ss).mouse_l
   have tag := rt_triple_image_l tr ne code
-  have check := pool.hulls_l ss d x u code
+  haveₛ check := pool.hulls_l via []
   obtain_dep ⟨_, _, _, c, h⟩ := mouse
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tag c
   constructor

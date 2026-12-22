@@ -41,8 +41,8 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
   have eqv : Qt_equiv_d D E := by
     refine ⟨?_, ?_, ?_⟩
     · chaseₛ
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   obtain_dep ⟨q, Q, hq⟩ := qt_map_exists_l hZF D E
   obtain_dep ⟨v, hv, commute, _⟩ := qt_descend_l hZF hq.function
     (fun B hB => (hq.range B).mp hB) hf (by
@@ -77,13 +77,13 @@ theoremₛ range_l (hZF) (h : Et_quotient_d D f X R E q Q v S)
   have vf := fn0_function_l (ZF.modelsKP hZF) h.values
   obtainₛ H, range := ⟪ranₛ(f)⟫
   have inside B x (hx : Rd_entry_d B x v) : M.mem x H := by
-    obtain_dep ⟨t, ht⟩ := (h.classes.range B).mp (h.values.bound_l hx).1
-    obtain_dep ⟨y, _, hy⟩ := hf.2.1 t (h.classes.function.bound_l ht).1
+    obtainₛ t from (h.classes.range B).mp (h.values.bound_l hx).1
+    chaseₛ [hf, (h.classes.function.bound_l ht).1] at t as ⟨y, _, hy⟩
     have e := vf.1.2 B y x (h.commute t B y ht hy) hx
     exact (range x).mpr ⟨t, e ▸ hy⟩
   refine ⟨H, h.values.retarget_l inside, range, ?_⟩
   intro x hx
-  obtain_dep ⟨t, ht⟩ := (range x).mp hx
+  obtainₛ t from (range x).mp hx
   chaseₛ [h.classes, h]
 
 /-- 模型内部的良基性通过已构造取值图回拉。 -/
@@ -103,11 +103,11 @@ theoremₛ external_wf_l (h)
       intro B hB
       constructor
       intro C hCB
-      obtain_dep ⟨y, hy, hCy⟩ := h.values.2.1 C.val C.property
-      exact ih ⟨y, hy⟩ ((h.atoms C.val B.val y x.val hCy hB).mp hCB) C hCy
+      chaseₛ [h.values, C.property] at C.val as ⟨y, hy, hCy⟩
+      exact ih ⟨y, hy⟩ ((fillₛ h.atoms .. hCy hB).mp hCB) C hCy
   constructor
   intro B
-  obtain_dep ⟨x, hx, hBx⟩ := h.values.2.1 B.val B.property
+  chaseₛ [h.values, B.property] at B.val as ⟨x, hx, hBx⟩
   exact lift ⟨x, hx⟩ (hw.apply ⟨x, hx⟩) B hBx
 
 end Et_quotient_d
@@ -144,14 +144,14 @@ theoremₛ et_flat_exists_l (hZF : M.Models ZF) {ω X u B} (hω : M.IsOmega ω)
     (c : M.Domain) (hu : M.mem u X) (hB : M.MemberSubset B X) :
     ∃ C T S D f, Et_flat_d I ω c X u B C T S D f := by
   obtain_dep ⟨C, P, T, A, K, w⟩ := wsk_exists_l I hZF hω c hu
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω B
-  obtainₛ D, hD := ⟪T × S⟫ using I
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω B
+  letₛ D := ⟪T × S⟫ using I
   have sub : M.MemberSubset D A := by
     intro p hp
     obtain_dep ⟨t, ht, s, hs, code⟩ := (hD p).mp hp
     obtain_dep ⟨n, hn, fn⟩ := (hS s).mp hs
     exact (w.domain p).mpr ⟨t, ht, s, (w.params s).mpr ⟨n, hn, fn.mono_target_l I hB⟩, code⟩
-  obtainₛ f, hf := ⟪K ↾ D⟫ using I
+  letₛ f := ⟪K ↾ D⟫ using I
   refine_pack ⟨C, T, S, D, f, hu, hB, w.codes, w.labels, hS, hD,
     hf.isSetFunctionFromTo w.graph sub, ?_⟩
   intro t x

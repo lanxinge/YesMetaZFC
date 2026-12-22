@@ -37,7 +37,7 @@ theoremₛ rc_bits_exists_l {ω D R} (hw : M.IsOmega ω) (sub : M.MemberSubset D
   refine_pack ⟨b,bits,U,un,read,fun i => ⟨?_,?_⟩,rel.1,fun i j => ⟨?_,?_⟩⟩
   · intro iD
     exact (edges i i).mpr ⟨iD,iD,.inl rfl⟩
-  · exact fun h => ((edges _ _).mp h).1
+  · balance via []
   · intro ij
     obtain_dep ⟨id,jd⟩ := rel.2 i j ij
     exact ⟨id,jd,fun eq => irr j (eq ▸ ij),(edges i j).mpr ⟨id,jd,.inr ij⟩⟩
@@ -97,17 +97,17 @@ theoremₛ rc_task_code_l {ω V o c d e n E D b} (hw : M.IsOmega ω) (r : V_d I 
     (he : M.IsSingletonOf e c) (ix : Rc_index_d I ω V n E D) (real : Fn0_d ω ω b) :
     ∃ p j y, Wt_seq_d I (fun _ : Fin 1 => b) p ∧ KPair_d M j c p ∧
       Rc_task_code_d I ω o c d e E D b y j := by
-  obtain_dep ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := rc_shell_exists_l z hw r ow cV hd he real
-  obtain_dep ⟨S,F,ss,labels,bi⟩ := ix.graph_l z inj out cover
+  obtain_dep ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := fillₛ rc_shell_exists_l via []
+  obtain_dep ⟨S,F,ss,labels,bi⟩ := fillₛ ix.graph_l via []
   obtainₛ R, rel, edge := ⟪i, j ∈ D | ∃ a b, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, b, F) ∧ a ∈ b⟫ using I
   have mem i j a b (ia : Rd_entry_d i a F) (jb : Rd_entry_d j b F) :
       Rd_entry_d i j R ↔ M.mem a b := by
-    refine ⟨?_,fun ab => (edge i j).mpr ⟨bi.1.1.input_mem_of_pairMember ia,
+    refine ⟨?_,fun ab => (edge i j).mpr ⟨by chaseₛ,
       bi.1.1.input_mem_of_pairMember jb,⟨a,b,ia,jb,ab⟩⟩⟩
     intro ij
     chaseₛ
   have irr i (ii : Rd_entry_d i i R) : False := by
-    obtain_dep ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
+    chaseₛ [bi] at i as ⟨x,_,ix⟩
     exact KP.mem_irrefl_d (ZF.modelsKP z) x ((mem i i x x ix ix).mp ii)
   obtain_dep ⟨y,bits,read⟩ := rc_bits_exists_l z hw (ix.sub_l z hw) rel irr
   have iso : Wc_iso_d D R T F := ⟨tr,by balance [fn0_of_function_l, bi.1.1] ,bi.2,
@@ -147,8 +147,8 @@ theoremₛ Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h}
   have inj {s : Fin 6 → M.Domain} {S F T R : M.Domain} (q : Wt_seq_d I s S) (l : Rc_labels_d E S F)
       (is : Wc_iso_d D R T F) : Function.Injective s := by
     intro k m eq
-    obtain_dep ⟨u,hu⟩ := num_exists_l kp k.val
-    obtain_dep ⟨v,hv⟩ := num_exists_l kp m.val
+    obtainₛ u from num_exists_l kp k.val
+    obtainₛ v from num_exists_l kp m.val
     have uF := row q l u (.inr k) hu
     have vF := row q l v (.inr m) hv
     have ⟨uD,aT⟩ := is.function.bound_l uF
@@ -217,8 +217,7 @@ theoremₛ Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h}
     have h₀ := iso.member i iD k kD _ (iso.function.bound_l ia₀).2 _ (iso.function.bound_l kt₀).2 ia₀ kt₀
     have h₁ := iso'.member i iD k kD _ (iso'.function.bound_l ia₁).2 _ (iso'.function.bound_l kt₁).2 ia₁ kt₁
     exact h₀.trans ((compare i k ih a t ia kt).trans h₁.symm)
-  exact ⟨fun h => (transfer (rel.2 _ _ h).1 (rel.2 _ _ h).2).mp h,
-    fun h => (transfer (rel'.2 _ _ h).1 (rel'.2 _ _ h).2).mpr h⟩
+  balance [rel.2, rel'.2]
 
 end YesMetaZFC.SetTheory.Descriptive
 end _merged_1_RootedTask

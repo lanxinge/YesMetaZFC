@@ -22,20 +22,20 @@ noncomputable abbrev at_node (G : SG_graph.{u}) (a : G.Domain) : SG_graph.{u} wh
   root := a
 
 /-- 双模拟的局部来回条件。 -/
-noncomputable def BS_rel (G : SG_graph.{u}) (H : SG_graph.{v}) (R : G.Domain → H.Domain → Prop) : Prop :=
+noncomputable defₛ BS_rel (G : SG_graph.{u}) (H : SG_graph.{v}) (R : G.Domain → H.Domain → Prop) : Prop :=
   ∀ a b, R a b →
     (∀ a', G.mem a' a → ∃ b', H.mem b' b ∧ R a' b') ∧
     (∀ b', H.mem b' b → ∃ a', G.mem a' a ∧ R a' b')
 
 /-- 两个根被某个实际双模拟关联。无需递归解释图的节点。 -/
-noncomputable def Bisim (G : SG_graph.{u}) (H : SG_graph.{v}) : Prop :=
+noncomputable defₛ Bisim (G H) : Prop :=
   ∃ R, BS_rel G H R ∧ R G.root H.root
 
-theoremₛ bs_refl (G : SG_graph.{u}) : G.Bisim G := by
+theoremₛ bs_refl (G) : G.Bisim G := by
   refine ⟨Eq, ?_, rfl⟩
   intro a b h
   subst b
-  exact ⟨fun a' h => ⟨a', h, rfl⟩, fun a' h => ⟨a', h, rfl⟩⟩
+  balance via []
 
 theoremₛ bs_symm {G : SG_graph.{u}} {H : SG_graph.{v}} (h : G.Bisim H) : H.Bisim G := by
   obtain_dep ⟨R, hR, hr⟩ := h
@@ -84,7 +84,7 @@ theoremₛ bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
         fun b hb => let ⟨a, ha, hab⟩ := h.2 b hb; ⟨a, ha, Or.inl hab⟩⟩
 
 /-- 一个图表示另一个图的某个成员。 -/
-noncomputable def Raw_mem (G : SG_graph.{u}) (H : SG_graph.{v}) : Prop :=
+noncomputable defₛ Raw_mem (G H) : Prop :=
   ∃ b, H.mem b H.root ∧ G.Bisim (H.at_node b)
 
 theoremₛ mem_forward {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
@@ -150,7 +150,7 @@ theoremₛ sum_step {i} {b} {c}
     (h : Sum_edge F c (some ⟨i, b⟩)) :
     ∃ a, (F i).mem a b ∧ c = some ⟨i, a⟩ := by
   cases h with
-  | step i h => exact ⟨_, h, rfl⟩
+  | step i h => balance via []
 
 /-- 分量嵌入在任意观察根处精确保留双模拟类型。 -/
 theoremₛ sum_at (i : ι) (a : (F i).Domain) :
@@ -178,8 +178,7 @@ theoremₛ sum_wf (hF : ∀ i, WellFounded (F i).mem) : WellFounded (root_sum F)
     intro a ih
     refine Acc.intro _ ?_
     intro c hc
-    obtain ⟨b, hb, rfl⟩ := sum_step F hc
-    balance [ih]
+    balance via [sum_step F hc]
   refine ⟨fun a => ?_⟩
   cases a with
   | some a => balance [h]

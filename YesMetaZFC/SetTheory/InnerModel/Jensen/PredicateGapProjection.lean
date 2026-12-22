@@ -48,26 +48,25 @@ theoremₛ ja_compress_subset_l (oa : M.IsOrdinal a) (lx : Ja_value_d R a X)
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ ra_low_image_m
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let σ : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => f⟩
+  let σ := envₛ[T, f]
   have read y : φ.denote σ y ↔ Ra_low_image_d y T f := readₛ ra_low_image_sat_l Z.1 _
-  obtain_dep ⟨E,ex,sep⟩ := ja_separation_l Z oa lx vx φ σ (Fin.cases tx (fun _ => fx))
+  obtain_dep ⟨E,ex,sep⟩ := ja_separation_l Z oa lx vx φ σ (by rowₛ)
   refine ⟨E,ex,fun y ey => ((sep y).mp ey).1,fun x => ⟨?_,?_⟩⟩
   · intro xt
     obtain_dep ⟨y,yv,xy⟩ := inj.1.2.2 x (td x xt)
     exact ⟨y,(sep y).mpr ⟨yv,(read y).mpr ⟨x,xt,xy⟩⟩,xy⟩
   · rintro ⟨y,ey,xy⟩
     obtain_dep ⟨z,zt,zy⟩ := (read y).mp ((sep y).mp ey).2
-    exact inj.2 z x y zy xy ▸ zt
+    balance [inj.2]
 
 /-- 前驱层中任意已存在的表，只要域在 Jη 内有小编号，就能完整降回 Jη。
 这里不使用投影假设。 -/
 theoremₛ Ra_first_gap_d.old_table_l (oe : M.IsOrdinal η)
-    (ve : M.mem v η) (fl : M.mem f L) (inj : M.IsSetInjectionFromTo I f D v)
-    (tx : M.mem T X) (td : M.MemberSubset T D) : M.mem T L := by
+    (ve : M.mem v η) (fl : M.mem f L) (inj tx td) : M.mem T L := by
   have fx := ja_value_mono_l K gap.above lev gap.level f fl
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
-  obtain_dep ⟨E,ex,sub,read⟩ := ja_compress_subset_l Z gap.ordinal gap.level vx fx inj tx td
-  exact ja_preimage_mem_l Z oe lev fl (gap.old ve ex (.inl sub)) read
+  obtain_dep ⟨E,ex,sub,read⟩ := fillₛ ja_compress_subset_l via [gap.ordinal, gap.level]
+  exact fillₛ ja_preimage_mem_l via [gap.old ve ex (.inl sub)]
 
 include hw hs
 
@@ -79,7 +78,7 @@ theoremₛ Ra_first_gap_d.s1_table_l (oe) (pr : Ra_pr1_d k ω c X ρ) (high : M.
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
   obtain_dep ⟨E,ex,low,dec⟩ := pr.image_separation_l Z hw gap.ordinal gap.level hs
     (ja_value_closed_l K gap.ordinal gap.level) (high v ve) (ja_value_trans_l K gap.level v vx) (sub f fl) inj defT
-  exact ja_preimage_mem_l Z oe lev fl (gap.old ve ex (.inl low)) dec
+  exact fillₛ ja_preimage_mem_l via [gap.old ve ex (.inl low)]
 
 include lim ht
 
@@ -91,16 +90,16 @@ theoremₛ Ra_first_gap_d.power_l {n} (ve) (nw : M.mem n ω) :
         ((M.mem T X ∧ M.MemberSubset T D) ∨
           (∃ c S ρ, Spred_d I c X R S ∧ Ra_pr1_d k ω c X ρ ∧ M.MemberSubset η ρ ∧ Ra_s1_subset_d I ω c X D T)) →
         M.mem T L := by
-  obtain_dep ⟨u,ue,lu,vu⟩ := ja_inner_limit_l Z lim lev ht ve
+  obtain_dep ⟨u,ue,lu,vu⟩ := fillₛ ja_inner_limit_l via []
   have ul := ((ht u).mp ue).1
   obtain_dep ⟨E,f,el,fl,space,inj⟩ :=
     ja_finite_into_l Z lim.1 lev hw lu ul ((ht v).mp ve).1 (lu.1.transitive v vu) nw
   refine ⟨E,el,space,?_⟩
   intro D T dl de h
-  obtain_dep ⟨g,gl,gi⟩ := ja_restrict_injection_l Z lim.1 lev fl dl ul inj de
+  obtain_dep ⟨g,gl,gi⟩ := fillₛ ja_restrict_injection_l via [lim.1]
   rcases h with ⟨tx,td⟩ | ⟨c,S,ρ,hs,pr,high,defT⟩
-  · exact gap.old_table_l Z lev lim.1 ue gl gi tx td
-  · exact gap.s1_table_l Z hw lev hs lim.1 pr high ue gl gi defT
+  · balance [gap.old_table_l, lim.1]
+  · balance [gap.s1_table_l, lim.1]
 
 include ie rel
 
@@ -172,10 +171,10 @@ theoremₛ Ra_first_gap_d.projection_l :
   obtain_dep ⟨ρ,p,hp,_⟩ := ja_p1_exists_l Z hw gap.ordinal gap.level hs (fun _ _ => Iff.rfl)
   refine ⟨c,S,ρ,p,hs,hp,?_⟩
   by_cases re : M.mem ρ η
-  · exact .inl ⟨re,gap.s1_generated_l Z hw lim lev ht ie rel hs hp re⟩
+  · exact .inl ⟨re,(fillₛ gap.s1_generated_l via [])⟩
   · have high : M.MemberSubset η ρ := by
       rcases KP.ordinal_trichotomy_l k oe hp.1.1 with rfl | er | lt
-      · exact fun _ h => h
+      · balance via []
       · exact hp.1.1.transitive η er
       · exact (re lt).elim
     exact .inr ⟨high,fun {_ _ _ _} => gap.s1_table_l Z hw lev hs oe hp.1 high⟩

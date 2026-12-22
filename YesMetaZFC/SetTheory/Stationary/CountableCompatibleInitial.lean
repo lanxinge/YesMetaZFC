@@ -23,7 +23,7 @@ theoremₛ ch_compatible_initial_l (hZFC : M.Models ZFC) {ω δ V W a b t H c R 
   have Z := ZFC.models_zf_l hZFC
   obtain_dep ⟨p,hp,_,pa,pb⟩ := ct_common_refine_l I Z hω limit rank ha hb ht ta tb
   obtain_dep ⟨_,U,K,union,stationary⟩ := hp.1
-  have hU := ft_support_rank_l I Z rank hp.1.1 union
+  haveₛ hU := ft_support_rank_l via [hp.1.1]
   have UH : M.MemberSubset U H := fun x hx => hVH x ((v_transitive_l I rank) U hU x hx)
   obtain_dep ⟨X,d,S,sx,ex,bx,count,z,hz,trace⟩ := ch_stationary_initial_l I hZFC hω model hBH smallB UH ⟨stationary,hp.2⟩
   obtain_dep ⟨_,A,_,ua,_⟩ := ha.1

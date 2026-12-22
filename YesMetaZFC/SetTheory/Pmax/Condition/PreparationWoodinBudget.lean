@@ -59,27 +59,27 @@ theoremₛ co_woodin_row_image_l {ω δ L X R A V N S B i δ' η n W U}
   have tr := v_transitive_l I rank
   have ωδ := ed_critical_omega_l I Z hw strong.embedding tr strong.transitive strong.critical
   obtain ⟨Vδ,vδ⟩ := ZF.v_exists_l I Z strong.critical.ordinal
-  obtain_dep ⟨t,ht⟩ := (I).total ω n
+  obtainₛ t from (I).total ω n
   have ωVδ := ZF.v_ordinal_mem_l I Z vδ ωδ
   have nVδ := (v_transitive_l I vδ) ω ωVδ n nω
-  have rδ := (strong.measurable_l Z hw rank lim δL).regular_l I Z
+  have rδ := (fillₛ strong.measurable_l via []).regular_l I Z
   have tVδ := wd_pair_mem_l Z vδ rδ.isLimitOrdinal ωVδ nVδ ht
   have tf := strong.low_fixed_l Z hw rank lim vL rL.isLimitOrdinal δL vδ t tVδ
   obtain_dep ⟨c,R₀,d,S₀,mx,mn,map⟩ := strong.embedding
-  obtain_dep ⟨U',_,ui⟩ := map.1.1.2.2 U UX
+  chaseₛ [map.1] at U as ⟨U',_,ui⟩
   let ρ : Env (smdl_structure_l I (R := R₀) mx.1.2.1) 3 :=
-    ⟨Fin.cases ⟨t,map.1.1.input_mem_of_pairMember tf⟩
+    ⟨Fin.cases ⟨t,by chaseₛ⟩
       (Fin.cases ⟨δ,strong.critical.source⟩ (fun _ => ⟨U,UX⟩)),fun _ => ⟨U,UX⟩⟩
   let ξ : Env (smdl_structure_l I (R := S₀) mn.1.2.1) 3 :=
-    ⟨Fin.cases ⟨t,map.1.1.output_mem_of_pairMember tf⟩
-      (Fin.cases ⟨δ',map.1.1.output_mem_of_pairMember strong.critical.image⟩
-        (fun _ => ⟨U',map.1.1.output_mem_of_pairMember ui⟩)),
-      fun _ => ⟨U',map.1.1.output_mem_of_pairMember ui⟩⟩
+    ⟨Fin.cases ⟨t,by chaseₛ⟩
+      (Fin.cases ⟨δ',by chaseₛ [strong.critical.image]⟩
+        (fun _ => ⟨U',by chaseₛ⟩)),
+      fun _ => ⟨U',by chaseₛ⟩⟩
   have src : Formula.satisfies ρ co_wd_row_m := (co_wd_row_sat_l Z tr mx ρ).mpr (fun β hβ τ =>
     (read β.val τ.val t β.property τ.property ht).trans
       ⟨fun h => (restr.2 β.val τ.val).mpr ⟨hβ,h⟩,fun h => ((restr.2 β.val τ.val).mp h).2⟩)
   have moved := (smap_source_l I Z hw mx.1 mn.1 map co_wd_row_m co_wd_row_closed_l ρ ξ
-    (Fin.cases tf (Fin.cases strong.critical.image (fun _ => ui)))).mp src
+    (by rowₛ [strong.critical.image])).mp src
   have dst := (co_wd_row_sat_l Z strong.transitive mn ξ).mp moved
   refine ⟨U',ui,fun β τ βL τV => ?_⟩
   have βV := ZF.v_ordinal_mem_l I Z vL βL
@@ -101,21 +101,20 @@ theoremₛ co_woodin_row_name_l {ω δ L X R A V N S B i δ' η b U U' α}
   obtain ⟨Vδ,vδ⟩ := ZF.v_exists_l I Z strong.critical.ordinal
   have bVδ := ZF.v_ordinal_mem_l I Z vδ
     (e₀ ▸ strong.critical.ordinal.transitive ω ωδ o oω : M.mem b δ)
-  have bf := strong.low_fixed_l Z hw rank lim vL rL.isLimitOrdinal δL vδ b bVδ
+  haveₛ bf := strong.low_fixed_l via [rL.isLimitOrdinal]
   obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
   have fi := map.1.1
-  obtain_dep ⟨α',_,ai⟩ := fi.2.2 α αX
+  chaseₛ [fi] at α as ⟨α',_,ai⟩
   let hX : Nonempty {x : M.Domain // M.mem x X} := ⟨⟨δ,strong.critical.source⟩⟩
-  let hN : Nonempty {x : M.Domain // M.mem x N} := ⟨⟨δ',fi.output_mem_of_pairMember strong.critical.image⟩⟩
+  let hN : Nonempty {x : M.Domain // M.mem x N} := ⟨⟨δ',by chaseₛ [strong.critical.image]⟩⟩
   let ρ : Env (rt_model_l X hX) 4 :=
-    ⟨Fin.cases ⟨δ,strong.critical.source⟩ (Fin.cases ⟨b,fi.input_mem_of_pairMember bf⟩
-      (Fin.cases ⟨U,fi.input_mem_of_pairMember ui⟩ (fun _ => ⟨α,αX⟩))),fun _ => ⟨α,αX⟩⟩
+    ⟨Fin.cases ⟨δ,strong.critical.source⟩ (Fin.cases ⟨b,by chaseₛ⟩
+      (Fin.cases ⟨U,by chaseₛ⟩ (fun _ => ⟨α,αX⟩))),fun _ => ⟨α,αX⟩⟩
   let ξ : Env (rt_model_l N hN) 4 :=
-    ⟨Fin.cases ⟨δ',fi.output_mem_of_pairMember strong.critical.image⟩ (Fin.cases ⟨b,fi.output_mem_of_pairMember bf⟩
-      (Fin.cases ⟨U',fi.output_mem_of_pairMember ui⟩ (fun _ => ⟨α',fi.output_mem_of_pairMember ai⟩))),
-      fun _ => ⟨α',fi.output_mem_of_pairMember ai⟩⟩
-  let φ : Formula 1 4 := .forallE (.imp (.mem .newest (.bound 1))
-    (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m .newest (.bound 3) (.bound 5)))))
+    ⟨Fin.cases ⟨δ',by chaseₛ [strong.critical.image]⟩ (Fin.cases ⟨b,by chaseₛ⟩
+      (Fin.cases ⟨U',by chaseₛ⟩ (fun _ => ⟨α',by chaseₛ⟩))),
+      fun _ => ⟨α',by chaseₛ⟩⟩
+  let φ := set! (v y z u) ⟪∀ x, x ∈ v → ∀ w, ⌜rd_entry0_m⌝ₚ(x, w, z) → ⌜rd_entry0_m⌝ₚ(w, y, u)⟫
   have closed : φ.FreeClosed :=
     ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
   have read {T : M.Domain} {ht : Nonempty {x : M.Domain // M.mem x T}}
@@ -126,11 +125,10 @@ theoremₛ co_woodin_row_name_l {ω δ L X R A V N S B i δ' η b U U' α}
           Rd_entry_d τ.val (ζ.bound 1).val (ζ.bound 3).val := by
     simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff]
     refine forall_congr' fun β => imp_congr Iff.rfl (forall_congr' fun τ => imp_congr ?_ ?_)
-    · exact (rt_model_delta_l tr ht (rd_entry0_delta_l ..) ((ζ.push β).push τ)).trans (rd_entry0_sat_l Z.1 ..)
-    · exact (rt_model_delta_l tr ht (rd_entry0_delta_l ..) ((ζ.push β).push τ)).trans (rd_entry0_sat_l Z.1 ..)
+    · transferₛ via tr
+    · transferₛ via tr
   have src := (read tr ρ).mpr (fun β hβ τ h => name.2 β.val τ.val hβ h)
-  have dst := (spred_source_l I Z hw strong.embedding hX hN φ closed ρ ξ
-    (Fin.cases strong.critical.image (Fin.cases bf (Fin.cases ui (fun _ => ai))))).mp src
+  have dst := (spred_source_l I Z hw strong.embedding hX hN φ closed ρ ξ (by rowₛ [strong.critical.image])).mp src
   refine ⟨α',ai,fun β τ βL τV e => ?_⟩
   exact (read strong.transitive ξ).mp dst ⟨β,strong.cover β (ZF.v_ordinal_mem_l I Z vL βL)⟩
     (strong.above β βL) ⟨τ,strong.cover τ τV⟩ e
@@ -175,15 +173,15 @@ private theoremₛ co_joint_budget_l {ω η F₀ F₂ F₃ ν}
     · exact ⟨b,bη,.inl (Z.1.eq_of_same_members a b same),.inl rfl⟩
     · exact ⟨b,bη,.inr ab,.inl rfl⟩
     · exact ⟨a,aη,.inl rfl,.inr ba⟩
-  let ρ : Env M 4 := ⟨Fin.cases F₀ (Fin.cases F₂ (Fin.cases F₃ (fun _ => ν))),fun _ => ν⟩
+  let ρ := envₛ[F₀, F₂, F₃, ν]
   let φ : BinarySchema 4 := {
-    code := closedₛ co_joint_budget_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (ζ ξ z u v ν) ⟪⌜co_joint_budget_m⌝ₚ(z, u, v, ν, ξ, ζ)⟫ }
   have sat ξ ζ : φ.denote ρ ξ ζ ↔ Co_joint_budget_d I F₀ F₂ F₃ ν ξ ζ :=
     readₛ co_joint_budget_sat_l I Z.1 ((ρ.push ξ).push ζ) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
   obtain_dep ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun ξ ξη => by
-    obtain_dep ⟨a,aη,ea⟩ := f₀.2.2 ξ ξη
-    obtain_dep ⟨b,bη,eb⟩ := f₂.2.2 ξ ξη
-    obtain_dep ⟨c,cη,ec⟩ := f₃.2.2 ξ ξη
+    chaseₛ [f₀] at ξ as ⟨a,aη,ea⟩
+    chaseₛ [f₂] at ξ as ⟨b,bη,eb⟩
+    chaseₛ [f₃] at ξ as ⟨c,cη,ec⟩
     obtain_dep ⟨u,uη,νu,ξu⟩ := upper νη ξη
     obtain_dep ⟨v,vη,av,bv⟩ := upper aη bη
     obtain_dep ⟨t,tη,ut,vt⟩ := upper uη vη
@@ -227,25 +225,25 @@ theoremₛ co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν}
   have limit : M.IsLimitOrdinal η := by
     obtain_dep ⟨_,_,_,_,r,_,_,_⟩ := wd
     exact r.isLimitOrdinal
-  have ζη := fn.output_mem_of_pairMember eζ
+  chaseₛ as ζη : M.mem ζ η
   obtain_dep ⟨rζ,sζ,_,_,bound⟩ := read δ ζ eζ
   obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,_,_,_,_,vL,strong,_⟩ := windows ν νη
-  have measure := strong.measurable_l Z hw rank limit δL
+  haveₛ measure := strong.measurable_l via []
   have ωδ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨o, oδ⟩ : ∃ o, M.mem o δ := by chaseₛ
+  obtain_dep ⟨o, oδ⟩ : ∃ o, M.mem o δ := by balance via []
   have oη := limit.1.transitive δ δη o oδ
-  obtain_dep ⟨a,aη,oa⟩ := fn.2.2 o oη
+  chaseₛ [fn] at o as ⟨a,aη,oa⟩
   have νa := (read o a oa).2.2.1
   have νδ := strong.critical.ordinal.transitive a (close o a oδ oa) ν νa
   refine_pack ⟨δ,ζ,P,δη,νδ,measure.regular_l I Z,measure.strong_limit_l I CM,ζη,rζ,sζ,?_,bound,?_,?_⟩
   · intro ξ y ξδ ey
-    obtain_dep ⟨a,_,ξa⟩ := fn.2.2 ξ (limit.1.transitive δ δη ξ ξδ)
+    chaseₛ [fn, (limit.1.transitive δ δη ξ ξδ)] at ξ as ⟨a,_,ξa⟩
     exact strong.critical.ordinal.transitive a (close ξ a ξδ ξa) y ((read ξ a ξa).2.2.2.2 y ey)
   · intro n U β τ t nω nU βX τX ht
     have ωX := (v_transitive_l I rank) δ strong.critical.source ω ωδ
     have tX := wd_pair_mem_l Z rank limit ωX ((v_transitive_l I rank) ω ωX n nω) ht
-    obtain_dep ⟨q,hq⟩ := (I).total β τ
-    obtain_dep ⟨p,hp⟩ := (I).total t q
+    obtainₛ q from (I).total β τ
+    obtainₛ p from (I).total t q
     have pX := wd_pair_mem_l Z rank limit tX (wd_pair_mem_l Z rank limit βX τX hq) hp
     have label : ¬ ∃ u, KPair_d M p z u := by
       rintro ⟨u,hu⟩
@@ -295,13 +293,13 @@ theoremₛ co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν}
     · exact ⟨ν,νη,.inr lt,.inl rfl⟩
     · exact ⟨κ,κη,.inl rfl,.inr gt⟩
   obtain_dep ⟨F₀,F₂,F₃,f₀,f₂,f₃,pred,bad⟩ :=
-    co_lcoll_bad_budget_l CM hw hκ wd rank col empty check array
+    (fillₛ co_lcoll_bad_budget_l via [])
   obtain_dep ⟨δ,ζ,W,δη,σδ,rδ,sδ,ζη,_,_,close,bound,read,windows⟩ :=
     co_woodin_array_budget_l CM (A := A) hw wd rank ση f₀ f₂ f₃ array.1
   have down {a} (ha : a = σ ∨ M.mem a σ) : M.mem a δ :=
     ha.elim (fun eq => eq.symm ▸ σδ) (rδ.isCardinal.1.transitive σ σδ a)
   have κδ := down kσ
-  obtain_dep ⟨χ,_,eχ⟩ := f₃.2.2 δ δη
+  chaseₛ [f₃] at δ as ⟨χ,_,eχ⟩
   refine_pack ⟨δ,χ,ζ,W,δη,κδ,down νσ,rδ,sδ,bound χ (.inr (.inr eχ)),ζη,?_,bad δ χ eχ κδ,?_⟩
   · exact pred δ κδ δη rδ sδ (fun x y hx h =>
       close x y hx (h.elim Or.inl (fun e => .inr (.inl e))))
@@ -309,9 +307,9 @@ theoremₛ co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν}
     obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,aL,ζL,rL,sL,vL,strong,agree⟩ := windows a aη
     refine_pack ⟨L,R,V,N,S,B,i,δ',Lη,δL,aL,ζL,rL,sL,vL,strong,?_⟩
     intro n U U₀ α nω edge U₀X restriction αX name
-    obtain_dep ⟨U',ui,exactRow⟩ := co_woodin_row_image_l Z hw rank rη.isLimitOrdinal vL rL δL strong nω U₀X restriction
-      (read n U · · · nω edge) (agree n U · · · nω edge)
-    obtain_dep ⟨α',ai,hit⟩ := co_woodin_row_name_l Z hw rank rη.isLimitOrdinal vL rL δL strong empty ui αX name
+    obtain_dep ⟨U',ui,exactRow⟩ := fillₛ co_woodin_row_image_l via
+      [rη.isLimitOrdinal, strong, (read n U · · · nω edge), (agree n U · · · nω edge)]
+    obtain_dep ⟨α',ai,hit⟩ := fillₛ co_woodin_row_name_l via [rη.isLimitOrdinal, strong]
     exact ⟨U',α',ui,ai,fun β τ βL τV =>
       let e := exactRow β τ βL τV
       ⟨e,fun h => hit β τ βL τV (e.mpr h)⟩⟩

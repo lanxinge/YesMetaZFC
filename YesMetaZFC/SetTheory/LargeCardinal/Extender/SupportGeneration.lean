@@ -32,7 +32,7 @@ variable (emb : Ra_delta_map_d k X Y j) (seed : Ew_seeds_d ω d ζ J)
 include emb seed
 
 theoremₛ Ew_raw_d.trace_l : Eg_trace_d ω d ζ X j F := by
-  have src := ja_generated_source_l Z hw ob lx dx
+  haveₛ src := ja_generated_source_l via []
   intro n nw a inj T tx
   obtain_dep ⟨D,dd,sp⟩ := src.space n nw
   obtain_dep ⟨p,pa,val⟩ := seed nw inj
@@ -49,13 +49,13 @@ theoremₛ Ew_raw_d.trace_l : Eg_trace_d ω d ζ X j F := by
       (sp t).mp ((base.measures.at_l Z.1 ab inj.1 sp).base.bounds _ tb t h)
     exact ⟨ar,U,tu,(read ar).mp ⟨B,ab,tb⟩⟩
   · rintro ⟨ar,E,te,ae⟩
-    exact (read ar).mpr (emb.inject.1.1.2 T E U te tu ▸ ae)
+    balance [emb.inject.1.1.2]
 
 theoremₛ Ew_raw_d.generate_l (co : Ra_cofinal_d Y j) : Eg_hull_d ω X j d ζ Y := by
-  have src := ja_generated_source_l Z hw ob lx dx
+  haveₛ src := ja_generated_source_l via []
   obtain_dep ⟨d',_,dd⟩ := emb.inject.1.2.2 d dx
   obtain_dep ⟨B,_,fin⟩ := emb.trace_l Z col.transitive A
-  have cl := emb.closed_l Z ob lx col.transitive co (ja_value_closed_l K ob lx) fin
+  haveₛ cl := emb.closed_l via [col.transitive, ja_value_closed_l K ob lx]
   refine ⟨fun y => ⟨?_,fun rep => rep.mem_l Z hw src emb dd col.transitive⟩,cl.1,
     fun _ _ h => emb.inject.1.output_mem_of_pairMember h,?_⟩
   · intro yy

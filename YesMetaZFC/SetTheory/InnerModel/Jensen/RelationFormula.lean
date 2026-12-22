@@ -18,7 +18,7 @@ variable {D : M.Domain} (h : Rj_chart_m L G D)
 
 def Rj_vary_d {L D : M.Domain} {G : M.Domain → Prop} (h : Rj_chart_m L G D)
     {n} (v : M.Domain → Env M n) : Prop :=
-  ∀ i, ∃ f, Rj_expr_d L G f ∧ ∀ x, (v x).bound i = h.π (f x)
+  ∀ i, ∃ f, Var f ∧ ∀ x, (v x).bound i = h.π (f x)
 
 section
 variable {h}
@@ -36,7 +36,7 @@ theoremₛ Rj_vary_d.push_l (p) (a : Var f) (b : Var g) :
     Rj_vary_d h (fun x => (v (f x)).push (h.π (g x))) := by
   intro i
   induction i using Fin.cases with
-  | zero => exact ⟨g, b, fun _ => rfl⟩
+  | zero => balance via []
   | succ i =>
     obtain_dep ⟨q, hq, eq⟩ := p i
     exact ⟨_, hq.comp_l t a, fun x => by simpa only [Env.push, fin_cases_succ] using eq (f x)⟩
@@ -65,7 +65,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     Good (fun x _ => Formula.satisfies (v x) φ) := by
   induction d with
   | falsum => exact ((t.truth_l).neg_l t).congr_l fun _ _ _ _ => by simp only [Formula.satisfies_falsum_iff, not_true]
-  | truth => exact (t.truth_l).congr_l fun _ _ _ _ => (Formula.satisfies_truth_iff _).symm
+  | truth => balance [t.truth_l]
   | mem u w =>
     obtain_dep ⟨f, a, e⟩ := p.term_l c.1
     obtain_dep ⟨g, b, e'⟩ := p.term_l c.2
@@ -77,7 +77,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
       obtain_dep ⟨g, b, e'⟩ := p.term_l (c 1)
       exact ((h.equal_l Z t).subst_l t a b).congr_l fun x _ _ _ => by
         rw [Formula.satisfies_atom_extensionalEq_iff, e x, e' x]
-        exact ⟨fun eq => eq ▸ fun _ => Iff.rfl, Z.1.eq_of_same_members _ _⟩
+        balance [Z.1]
     | subset =>
       obtain_dep ⟨f, a, e⟩ := p.term_l (c 0)
       obtain_dep ⟨g, b, e'⟩ := p.term_l (c 1)
@@ -105,7 +105,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     rw [Formula.satisfies_existsMem_iff, eq x]
     exact ⟨fun ⟨y, _, m, val⟩ => ⟨_, m, val⟩, fun ⟨u, um, val⟩ => by
       obtain_dep ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
-      exact ⟨y, yl, um, val⟩⟩
+      balance via []⟩
   | forallMem r d ih =>
     obtain ⟨hr, hc⟩ := (Formula.forallMem_freeClosed ..).mp c
     obtain_dep ⟨q, hq, eq⟩ := p.term_l hr
@@ -118,7 +118,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     rw [Formula.satisfies_forallMem_iff, eq x]
     exact ⟨fun all u um => by
       obtain_dep ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
-      exact all y yl um, fun all y _ => all (h.π y)⟩
+      balance [all] , fun all y _ => all (h.π y)⟩
 
 end Rj_chart_m
 

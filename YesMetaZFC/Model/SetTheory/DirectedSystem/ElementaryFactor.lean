@@ -35,16 +35,16 @@ theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
     exact ⟨⟨fun e => hk.1.1.1.2 y u v (e ▸ hxk) hyk, fun e => hk.1.2 x y v (e ▸ hxk) hyk⟩,
       (⟨fun hr => (stage.2.2 x y).mpr ⟨hxX, hyX, hr⟩, fun hr => ((stage.2.2 x y).mp hr).2.2⟩ :
         Rd_entry_d x y R ↔ Rd_entry_d x y S).trans (hk.relation_l I hZF hω stage.1 target hxk hyk)⟩
-  obtain_dep ⟨g, hg, law, _, unique⟩ := di_factor_embedding_l hZF h limit hf comm fiber
-  obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
-  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+  obtain_dep ⟨g, hg, law, _, unique⟩ := fillₛ di_factor_embedding_l via []
+  obtainₛ Z from scode_exists_l I hZF hω
+  letₛ E := ⟪ω ⟶ C⟫ using I
+  letₛ K := ⟪ω ⟶ Y⟫ using I
   refine ⟨g, ⟨hg, Z, hZ, fun z u v hz hu hv huv => ?_⟩, law, unique⟩
   obtain_dep ⟨n, F, r, code⟩ := (hZ z).mp hz
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
-  obtain_dep ⟨i, e, X, S, a, stage, ha, cover⟩ := di_finite_cover_l hZF hω h limit hb (fn0_of_function_l (ZF.modelsKP hZF) hu)
-  obtain_dep ⟨s, hs, ss⟩ := di_elementary_limit_l hZF hω h limit elementary stage model
+  obtain_dep ⟨i, e, X, S, a, stage, ha, cover⟩ := fillₛ di_finite_cover_l via [fn0_of_function_l (ZF.modelsKP hZF) hu]
+  obtain_dep ⟨s, hs, ss⟩ := fillₛ di_elementary_limit_l via []
   obtain_dep ⟨t, ht, ts⟩ := cone i e X S stage
   have haω := fn0_function_l (ZF.modelsKP hZF) ha
   obtain_dep ⟨u₀, hu₀, aus⟩ := smap_assign_exists_l I hZF hs.1.1 haω
@@ -55,18 +55,18 @@ theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
     refine ⟨forward i x hi, fun hx => ?_⟩
     chaseₛ [hf.2, hg.1]
   have left := agree hu hu₀ (fun j B hj hjB => by
-    obtain_dep ⟨x, hx, hjx⟩ := ha.2.1 j (bω j hj)
+    chaseₛ [ha] at j as ⟨x, hx, hjx⟩
     exact aus j (bω j hj) x B hjx ((ss x B).mpr ⟨hx, cover j x B hj hjx hjB⟩))
   have right := agree hv hv₀ (fun j y hj hjy => by
-    obtain_dep ⟨B, _, hjB⟩ := hu.2.2 j (bω j hj)
-    obtain_dep ⟨x, hx, hjx⟩ := ha.2.1 j (bω j hj)
-    obtain_dep ⟨y₀, _, hxy⟩ := ht.1.1.2.2 x hx
-    have hBy := law x B y₀ (cover j x B hj hjx hjB) ((ts x y₀).mp hxy).2
+    chaseₛ [hu] at j as ⟨B, _, hjB⟩
+    chaseₛ [ha] at j as ⟨x, hx, hjx⟩
+    chaseₛ [ht.1] at x as ⟨y₀, _, hxy⟩
+    haveₛ hBy := law .. (cover j x B hj hjx hjB) ((ts x y₀).mp hxy).2
     have eq := hv.1.2 j y₀ y (huv j (bω j hj) B y₀ hjB hBy) hjy
     exact eq ▸ avt j (bω j hj) x y₀ hjx hxy)
-  obtainₛ H, hH := ⟪ω ⟶ X⟫ using I
-  have old := hs.ssat_l I hZF.1 stage.1 model code.2.1 code.2.2 hH hE ((hH a).mpr haω) ((hE u₀).mpr hu₀) aus
-  have next := ht.ssat_l I hZF.1 stage.1 target code.2.1 code.2.2 hH hK ((hH a).mpr haω) ((hK v₀).mpr hv₀) avt
+  letₛ H := ⟪ω ⟶ X⟫ using I
+  haveₛ old := hs.ssat_l via [hZF.1, stage.1, code.2.1, code.2.2, (hH a).mpr haω, (hE u₀).mpr hu₀]
+  haveₛ next := ht.ssat_l via [hZF.1, stage.1, code.2.1, code.2.2, (hH a).mpr haω, (hK v₀).mpr hv₀]
   exact (satisfies_decode_l I hZF.1 model code hE).trans
     ((ssat_agree_l I hZF code.2.1 bound hE code.2.2 ((hE u).mpr hu) ((hE u₀).mpr hu₀) left).trans
       (old.symm.trans (next.trans ((ssat_agree_l I hZF code.2.1 bound hK code.2.2

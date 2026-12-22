@@ -45,7 +45,7 @@ theoremₛ kq_separate_delta_l {X c R} (src : Smem_d I c X R) (tr : M.Transitive
     ∃ D, M.mem D X ∧ ∀ p, M.mem p D ↔ M.mem p A.val ∧ φ.denote (image_env_l Subtype.val ρ) p := by
   let N := smdl_structure_l I (R := R) src.1.2.1
   let e : N.Domain → M.Domain := Subtype.val
-  obtain_dep ⟨D,hD⟩ := sep φ ρ A
+  obtainₛ D from sep φ ρ A
   have read (q : N.Domain) : φ.denote ρ q ↔ φ.denote (image_env_l e ρ) q.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     rw [← image_env_push_l e ρ q]
@@ -109,9 +109,9 @@ theoremₛ kq_prefix_read_l {ω B L J o a s n u v x t z}
     · exact .inl ⟨suc,(bit k kn).mp ⟨d,suc,kd⟩⟩
   · rintro (⟨sd,h⟩ | ⟨eq,no⟩)
     · obtain_dep ⟨e,se,ke⟩ := (bit k kn).mpr h
-      exact (se.eq Z.1 sd) ▸ ke
+      balance [se.eq]
     · subst d
-      obtain_dep ⟨e,_,ke⟩ := pack.1.1.2.1 k (w.transitive n nw k kn)
+      chaseₛ [pack.1.1] at k as ⟨e,_,ke⟩
       rcases pack.1.2 k e ke with e₀ | step
       · exact (Z.1.eq_of_same_members e o fun y => iff_of_false (e₀ y) (hz y)) ▸ ke
       · exact (no ((bit k kn).mp ⟨e,step,ke⟩)).elim
@@ -132,25 +132,24 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     ∃ g, M.mem g X ∧ Pf_map_d I ω F g ∧
       ∀ x t z, M.mem x B₀ → Cons_d I o x s t → Rs_pack_d I ω t z → Pf_eval_d g x z := by
   have tail := (fn0_function_l kp fs).mono_target_l I (fun r rb => (ba.2 r).mpr (fn0_function_l kp (reals r rb)))
-  obtain_dep ⟨f,map⟩ := rs_cons_map_l Z ba hz aw tail
+  obtain_dep ⟨f,map⟩ := fillₛ rs_cons_map_l via []
   obtain_dep ⟨g₀,g,eval⟩ := pf_map_exists_l Z ba space map.function
     (fun x y b c n xb yc nw => map.same_length x y b c xb yc n nw)
   have read {u v n : M.Domain} (uv : Rd_entry_d u v g₀) (nw : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_prefix_d ω B L J o a s n u v := by
     obtain_dep ⟨x,fx,ux,_⟩ := ds_extend_l I Z hw nw (fn0_function_l kp fu) ow
     have xB := (ba.2 x).mpr fx
-    obtain_dep ⟨z,zB,xz⟩ := map.function.2.2 x xB
+    chaseₛ [map.function] at x as ⟨z,zB,xz⟩
     obtain_dep ⟨_,t,cons,pack⟩ := (map.read x z).mp xz
-    exact kq_prefix_read_l Z hw hz ow table fs reals nw fu (g.length u v n uv nw fu)
-      (fn0_of_function_l kp fx) ((ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux)
-      (eval x z xz u v uv ((ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux)) cons pack
+    exact fillₛ kq_prefix_read_l via [g.length u v n uv nw fu, fn0_of_function_l kp fx,
+      (ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux,
+      eval x z xz u v uv ((ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux)]
   obtain_dep ⟨A,aX,prod⟩ := alg.product F F fX fX
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 8 := ⟨fun i => [⟨ω,wX⟩,⟨B,bX⟩,⟨L,lX⟩,⟨J,jX⟩,⟨o,tr ω wX o ow⟩,
     ⟨a,tr ω wX a aw⟩,⟨s,sX⟩,⟨F,fX⟩].get i,fun _ => ⟨F,fX⟩⟩
   let φ : UnarySchema 8 := {
-    code := closedₛ kq_prefix_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest }
+    code := closedₛ set! (p ω B L J o a s F) ⟪⌜kq_prefix_entry_m⌝ₚ(ω, B, L, J, o, a, s, F, p)⟫ }
   have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _
@@ -162,7 +161,7 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     constructor
     · intro h
       obtain_dep ⟨u,uF,v,vF,puv,n,nw,cert⟩ := (read₁ p).mp ((spec p).mp h).2
-      obtain_dep ⟨t,_,ut⟩ := g.function.2.2 u uF
+      chaseₛ [g.function] at u as ⟨t,_,ut⟩
       have known := read ut nw cert.1
       have z : v = t := (fn0_function_l kp cert.2.1).1.1.eq_of_pairMember_iff Z.1
         (fn0_function_l kp known.2.1).1.1 fun k e => ⟨
@@ -176,12 +175,12 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     · intro h
       obtain_dep ⟨u,v,puv⟩ := g.function.1.1 p h
       have e : Rd_entry_d u v g₀ := ⟨p,puv,h⟩
-      have uF := g.function.input_mem_of_pairMember e
-      have vF := g.function.output_mem_of_pairMember e
+      chaseₛ [g.function] as uF : M.mem u F
+      chaseₛ [g.function] as vF : M.mem v F
       obtain_dep ⟨n,nw,fu⟩ := (space u).mp uF
       exact (spec p).mpr ⟨(prod p).mpr ⟨u,uF,v,vF,puv⟩,
         (read₁ p).mpr ⟨u,uF,v,vF,puv,n,nw,read e nw (fn0_of_function_l kp fu)⟩⟩
   refine ⟨g₀,eq ▸ hg₁,g,fun x t z xB cons pack => eval x z ?_⟩
-  exact (map.read x z).mpr ⟨xB,t,cons,pack⟩
+  balance [map.read]
 
 end YesMetaZFC.SetTheory.Pmax

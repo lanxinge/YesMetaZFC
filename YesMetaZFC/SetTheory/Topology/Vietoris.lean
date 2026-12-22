@@ -47,21 +47,21 @@ theoremₛ vt_topology_l (Z) {ω X τ H} (hω : M.IsOmega ω)
   letₛ σ := ⟪U ∈ (𝒫(H) as P) | Vt_open_d(ω, H, τ, U)⟫ using I
   have read U : M.mem U σ ↔ Vt_open_d I ω H τ U :=
     (hσ U).trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have he' := ZF.finite_empty_l I Z hω he
   refine ⟨σ, ⟨fun U h => ((read U).mp h).1, ?_, ?_, ?_, ?_⟩, read⟩
   · exact (read H).mpr ⟨fun _ h => h, fun F h => ⟨X, hτ.2.1, e, he', fun x hx => (he x hx).elim,
       ⟨((hH F).mp h).1.1, fun x hx => (he x hx).elim⟩, fun _ h _ => h⟩⟩
   · exact ⟨e, he, (read e).mpr ⟨fun x hx => (he x hx).elim, fun x hx => (he x hx).elim⟩⟩
   · intro U V hu hv
-    obtainₛ W, hW := ⟪z ∈ U | z ∈ V⟫
+    letₛ W := ⟪z ∈ U | z ∈ V⟫
     obtain ⟨hU, hu⟩ := (read U).mp hu
     obtain ⟨_, hv⟩ := (read V).mp hv
     refine ⟨W, hW, (read W).mpr ⟨fun x hx => hU x ((hW x).mp hx).1, fun F hf => ?_⟩⟩
     obtain ⟨O, ho, G, g, hg, hF, h⟩ := hu F ((hW F).mp hf).1
     obtain ⟨O', ho', G', g', hg', hF', h'⟩ := hv F ((hW F).mp hf).2
     obtain ⟨O₀, hO₀, ho₀⟩ := hτ.2.2.2.1 O O' ho ho'
-    obtainₛ G₀, hG₀ := ⟪G ∪ G'⟫
+    letₛ G₀ := ⟪G ∪ G'⟫
     refine ⟨O₀, ho₀, G₀, by balance [ZF.finite_union_l] ,
       fun U h => ((hG₀ U).mp h).elim (hg U) (hg' U),
       ⟨fun x hx => (hO₀ x).mpr ⟨hF.1 x hx, hF'.1 x hx⟩,
@@ -86,10 +86,10 @@ theoremₛ vt_acc_iff_basic_l (Z) {ω H τ σ C F}
   · intro h O ho G hg hG htest k hk
     obtain ⟨U, hu, hU⟩ := vt_basic_l I Z ho hg hG
     obtain ⟨n, hn, hk', A, ha, hna⟩ := h U ((hσ U).mpr hu) ((hU F).mpr ⟨hF, htest⟩) k hk
-    exact ⟨n, hn, hk', A, hna, ((hU A).mp ha).2⟩
+    balance via []
   · intro h U hu hf k hk
     obtain ⟨O, ho, G, hg, hG, htest, hU⟩ := ((hσ U).mp hu).2 F hf
     obtain ⟨n, hn, hk', A, hna, ha⟩ := h O ho G hg hG htest k hk
-    exact ⟨n, hn, hk', A, hU A (hC n A hna) ha, hna⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Topology

@@ -18,15 +18,15 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureSyntaxStage.expansion hℳ
 open PureSyntaxOperator (pair pair_injective pair_mem_product)
 
-noncomputable def term {bound free : SortContext S} : List (Term S bound free s) → Term S bound free s
+noncomputable defₛ term {bound free} : List (Term S bound free s) → Term S bound free s
   | [] => empty_set_term
   | head :: tail => ordered_pair_term head (term tail)
 
-noncomputable def value (hℳ : Theory.Models ℳ theory) : List (Carrier ℳ) → Carrier ℳ
+noncomputable defₛ value (hℳ : Theory.Models ℳ theory) : List (Carrier ℳ) → Carrier ℳ
   | [] => zero hℳ
   | head :: tail => PureSyntaxOperator.pair hℳ head (value hℳ tail)
 
-theoremₛ eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ eval (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (fields : List (Term S bound free s)) :
     (term fields).eval env = value hℳ (fields.map (fun t => t.eval env)) := by
   induction fields with
@@ -44,9 +44,9 @@ theoremₛ injective (hℳ) {first second}
     | nil => contradiction
     | cons other rest =>
       obtain ⟨rfl,hTail⟩ := pair_injective hℳ hValue
-      exact congrArg (List.cons head) (ih (Nat.succ.inj hLength) hTail)
+      balance [congrArg, List.cons, ih, Nat.succ.inj]
 
-noncomputable def ambient (hℳ : Theory.Models ℳ theory) : Nat → Carrier ℳ
+noncomputable defₛ ambient (hℳ) : Nat → Carrier ℳ
   | 0 => omega hℳ
   | n + 1 => (PureSyntaxOperator.E hℳ).function .cartesianProduct (.cons (omega hℳ) (.cons (ambient hℳ n) .nil))
 

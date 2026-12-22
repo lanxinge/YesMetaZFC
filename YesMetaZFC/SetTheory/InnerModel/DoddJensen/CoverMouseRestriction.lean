@@ -54,13 +54,13 @@ private theoremₛ Dj_family_d.restrict_test_l {x y : Rep} (hit : x.test y M.mem
   have fx := sub _ x.member
   have gy := sub _ y.member
   let f : Fin 2 → M.Domain := Fin.cases x.fn (fun _ => y.fn)
-  obtain_dep ⟨T,ty,_,_,_,values⟩ := dj_coord_enclosure_l Z ob lev vy f (Fin.cases fx (fun _ => gy))
+  obtain_dep ⟨T,ty,_,_,_,values⟩ := dj_coord_enclosure_l Z ob lev vy f (by rowₛ)
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ dj_table_pair_m
     delta0 := deltaₛ dj_table_pair_delta_l }
   let ρ : Env M 4 := ⟨Fin.cases v (Fin.cases T (Fin.cases x.fn (fun _ => y.fn))),fun _ => T⟩
   have sat p : φ.denote ρ p ↔ Dj_table_pair_d p v T x.fn y.fn := readₛ dj_table_pair_sat_l Z.1 _
-  obtain_dep ⟨W,wy,form⟩ := ja_separation_l Z ob lev qy φ ρ (Fin.cases vy (Fin.cases ty (Fin.cases fx (fun _ => gy))))
+  obtain_dep ⟨W,wy,form⟩ := ja_separation_l Z ob lev qy φ ρ (by rowₛ)
   have eq : H = W := by
     apply Z.1.eq_of_same_members
     intro p
@@ -94,7 +94,7 @@ theoremₛ Dj_family_d.restrict_wf_l {F} (raw : Dj_gap_raw_d η X Ξ j D E)
   have qd := lo q qs
   obtain_dep ⟨x,px⟩ := (raw.domain p).mp pd
   obtain_dep ⟨y,qy⟩ := (raw.domain q).mp qd
-  obtain_dep ⟨H,P,hp,hit,yes⟩ := m.restrict_test_l Z host xy sub dom cut ((raw.test_l px qy).mp pq)
+  obtain_dep ⟨H,P,hp,hit,yes⟩ := fillₛ m.restrict_test_l via [(raw.test_l px qy).mp pq]
   exact min p ps (big.edge.mpr ⟨inc p pd,inc q qd,x.fn,x.pt,y.fn,y.pt,H,P,px,qy,hp,hit,yes⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -24,16 +24,16 @@ theoremₛ il_bad_window_reroot_l {ω α z κ J i a c X R d Y S π κ' J' a'}
     (later : i ≠ z) (bad : Il_bad_window_d Z ω α z κ J i a c) :
     Il_bad_window_d Z ω α z κ' J' i a' d := by
   obtain_dep ⟨T,Q,G,H,b,B,U,j,v,f,diag,linear,zα,empty,root,steps,limits,end',leg,last,model,av,down⟩ := bad
-  obtain_dep ⟨E,N,r,rows,zr,pack,fixed⟩ := il_history_reroot_rows_l ZC hw diag zα root src dst bj map
-  obtain_dep ⟨K,arrows⟩ := il_history_recode_arrows_l ZC hw diag rows
+  obtain_dep ⟨E,N,r,rows,zr,pack,fixed⟩ := fillₛ il_history_reroot_rows_l via []
+  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
   obtain_dep ⟨ι,back,read⟩ := il_recode_inverse_l Z hw src dst bj map
   have kp₀ := back.native_models_l Z hw dst src kp
-  have th₀ := th.map_l I Z hw dst src back
+  haveₛ th₀ := th.map_l via [Z]
   have ext : Rf_ext_d I Y S := fun a ha b hb same => congrArg Subtype.val
     (kp.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun t => same t.val t.property))
   have un₀ := il_uniform_image_l Z hw dst src ext (back.extensional_l Z hw dst src ext) back ((read κ' κ).mpr κπ) un
-  obtain_dep ⟨H',root',steps',_⟩ := il_recode_successors_l ZC hw diag rows arrows root src dst zr pack
-    (bj.1.1.input_mem_of_pairMember κπ) (bj.1.1.input_mem_of_pairMember Jπ) κπ Jπ kp₀ th₀ un₀ steps
+  obtain_dep ⟨H',root',steps',_⟩ := fillₛ il_recode_successors_l via
+    [bj.1.1.input_mem_of_pairMember κπ, bj.1.1.input_mem_of_pairMember Jπ]
   have new := il_recode_diagram_l Z hw diag rows arrows
   have limits' := il_recode_limits_l Z diag rows arrows limits
   obtain_dep ⟨c₀,X₀,R₀,p,b',B',U',σ,row⟩ := rows.node_l Z diag end'.predecessor_mem
@@ -42,10 +42,10 @@ theoremₛ il_bad_window_reroot_l {ω α z κ J i a c X R d Y S π κ' J' a'}
   subst b'
   obtain_dep ⟨eB,eU⟩ := smdl_unique_l I row.new_model model
   subst B' U'
-  have vB : M.mem v B := by chaseₛ [diag]
+  chaseₛ [diag] as vB : M.mem v B
   have vv := (fixed i p b σ row.archive row.code later).2 B U model v vB
   obtain_dep ⟨j',leg'⟩ := arrows.image_edge_l Z diag.map_domain leg
-  have a'v := (arrows.read z i j r p d b π σ j' leg zr row.archive pack row.code leg').2 a' v |>.mpr
+  have a'v := (fillₛ arrows.read via [row.archive, row.code]).2 a' v |>.mpr
     ⟨a,v,aπ,av,vv⟩
   exact_pack ⟨T,N,K,H',b,B,U,j',v,f,new,linear,zα,empty,root',steps',limits',end',leg',row.new_entry,model,a'v,down⟩
 
@@ -112,7 +112,7 @@ theoremₛ il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f}
   have inj : Function.Injective e := fun _ _ h => Subtype.ext h
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf e wf)
-  obtain_dep ⟨_,_,_,_,endα,empty,_,trH,κH,JH,ηH⟩ := il_window_seed_image_l kp Z weak.power wfL e inj full seed
+  obtain_dep ⟨_,_,_,_,endα,empty,_,trH,κH,JH,ηH⟩ := fillₛ il_window_seed_image_l via [Z, weak.power]
   obtain_dep ⟨zero,hzero,wzero⟩ := hw.1.1
   have eqz : zero = (s 4).val := Z.1.eq_of_same_members _ _ (fun x => iff_of_false (hzero x) (empty x))
   have zw := eqz ▸ wzero
@@ -138,24 +138,24 @@ theoremₛ il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f}
   obtain_dep ⟨b₀,B,V,q,m,g,v,w',kb,model,zq,km,kg,ηq,_,ζg,_,lt⟩ :=
     il_bad_tail_pair_l Z small large pair kα zp kd mid start' src.1 zf₀ ((identity _ _).mpr ⟨ηH,rfl⟩)
       (a 2).property ηp low ζC
-  have qm := large.elementary _ _ _ _ _ _ _ _ _ zq start' kb src.1 model
-  obtain_dep ⟨γ',_,γq⟩ := qm.1.1.2.2 (a 0).val (a 0).property
+  haveₛ qm := large.elementary via [src.1]
+  chaseₛ [qm.1, (a 0).property] at (a 0).val as ⟨γ',_,γq⟩
   have pB := qm.native_models_l Z hw src.1 model kp
-  have wB := (pair.row k m g d C U b₀ B V km kg kd kb mid model).2.1.1.output_mem_of_pairMember ζg
-  have oγ := image_ordinal_l e inj full kp.1 minimal og
+  have wB := (fillₛ pair.row via []).2.1.1.output_mem_of_pairMember ζg
+  haveₛ oγ := image_ordinal_l via [inj, kp.1]
   obtain_dep ⟨N',p',c',R',l,γ₁,t,v',tr,model',_,bij,collapse,lm,γl,wt,vv,δN,le,lt',read⟩ :=
-    il_bad_tail_collapse_l Z hw trN src model pB (earlier k kγ b₀ B V kb model) qm oγ γq short
-      wB (qm.1.1.output_mem_of_pairMember ηq) lt
+    il_bad_tail_collapse_l Z hw trN src model pB (fillₛ earlier via [kγ]) qm oγ γq short
+      wB (by chaseₛ) lt
   let L' := smdl_structure_l I (R := R') model'.1.2.1
   have all i : ∃ x : L'.Domain, Rd_entry_d (a i).val x.val l := by
-    obtain_dep ⟨x,hx,ax⟩ := lm.1.1.2.2 (a i).val (a i).property
+    chaseₛ [lm.1, (a i).property] at (a i).val as ⟨x,hx,ax⟩
     exact ⟨⟨x,hx⟩,ax⟩
   obtain_dep ⟨a',ap⟩ := Classical.axiomOfChoice all
   have γeq := lm.1.1.1.2 (a 0).val γ₁ (a' 0).val γl (ap 0)
   have vl := (read (a 2).val v').mpr ⟨(a 2).property,v,ηq,vv⟩
   have ηeq := lm.1.1.1.2 (a 2).val v' (a' 2).val vl (ap 2)
   let δ' : L'.Domain := ⟨δ,δN⟩
-  let ζ' : L'.Domain := ⟨t,collapse.1.1.output_mem_of_pairMember wt⟩
+  let ζ' : L'.Domain := ⟨t,by chaseₛ⟩
   have shorter : δ' = a' 0 ∨ L'.mem δ' (a' 0) := le.elim
     (fun e => Or.inl (Subtype.ext (e.trans γeq)))
     (fun e => Or.inr ((smem_member_l I model'.1 model'.2 δ' (a' 0)).mpr (γeq ▸ e)))
@@ -175,8 +175,8 @@ theoremₛ il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f}
   have mH := mm ▸ mp
   obtain_dep ⟨_,κ₁,κq,κc⟩ := (read (s 5).val (t' 5).val).mp (preserved 5 (by decide))
   obtain_dep ⟨_,J₁,Jq,Jc⟩ := (read (a 3).val (a' 3).val).mp (ap 3)
-  have κg := pair.commute _ _ _ _ _ _ zp zq zf₀ kg _ _ _ _ κp ((identity _ _).mpr ⟨κH,rfl⟩) κq
-  have Jg := pair.commute _ _ _ _ _ _ zp zq zf₀ kg _ _ _ _ Jp ((identity _ _).mpr ⟨JH,rfl⟩) Jq
+  haveₛ κg := pair.commute .. zp zq zf₀ kg _ _ _ _ κp ((identity _ _).mpr ⟨κH,rfl⟩) κq
+  haveₛ Jg := pair.commute .. zp zq zf₀ kg _ _ _ _ Jp ((identity _ _).mpr ⟨JH,rfl⟩) Jq
   have old : Il_bad_window_d Z ω β (s 4).val κ₀ J₀ δ ζ d :=
     ⟨T₀,Q₀,G₀,H₀,b,Y,S,leg',y',f',tail,lin,(tail.model_domain _).mpr ⟨d,root₀⟩,empty,root₀,after,cover,
       endβ,leg₀,last₀,dst,ζy,down⟩

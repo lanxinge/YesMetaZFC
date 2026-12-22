@@ -21,7 +21,7 @@ theoremₛ dj_large_iff_l (ck : Dj_core_d k ω κ)
     {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) (core : ∀ i, Dj_core_d k ω (ρ.bound i)) :
     (∃ X, M.mem X V ∧ ∀ i, M.mem i X → φ.toUnarySchema.denote ρ i) ↔ φ.toUnarySchema.denote η κ := by
-  obtain_dep ⟨X, _, read, iff⟩ := h.derived_l Z hw move kd u φ ρ η par
+  obtain_dep ⟨X, _, read, iff⟩ := fillₛ h.derived_l via [φ]
   obtain_dep ⟨Y, cy, write⟩ := ck.sep_l Z hw φ ρ core
   obtain rfl := Z.1.eq_of_same_members X Y (fun i => (read i).trans (write i).symm)
   have xp := (pow X).mpr ⟨fun i ix => ((read i).mp ix).1, cy⟩
@@ -39,16 +39,15 @@ include ck ce ef cf cg fa gh ax hy af hf
 
 theoremₛ dj_eval_eq_l : Rp_eq_d E V f g ↔ x = y := by
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
-      (rd_entry0_m (.bound 1) .newest (.bound 4)))
+    code := closedₛ set! (x v z u) ⟪∃ y ∈ v, ⌜rd_entry0_m⌝ₚ(x, y, z) ∧ ⌜rd_entry0_m⌝ₚ(x, y, u)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
+  let ρ (a b c : M.Domain) := envₛ[a, b, c]
   have sat a b c i : φ.toUnarySchema.denote (ρ a b c) i ↔
       ∃ z, M.mem z a ∧ Rd_entry_d i z b ∧ Rd_entry_d i z c := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
   have iff := dj_large_iff_l Z hw h move kd u pow ultra cut ck φ (ρ E f g) (ρ F A H)
-    (Fin.cases ef (Fin.cases fa (fun _ => gh))) (Fin.cases ce (Fin.cases cf (fun _ => cg)))
+    (by rowₛ) (by rowₛ)
   refine Iff.trans ?_ (iff.trans ((sat F A H κ).trans ?_))
   · exact exists_congr fun T => and_congr_right fun _ => forall_congr' fun i =>
       imp_congr_right fun _ => (sat E f g i).symm
@@ -56,19 +55,17 @@ theoremₛ dj_eval_eq_l : Rp_eq_d E V f g ↔ x = y := by
 
 theoremₛ dj_eval_mem_l : (∃ T, M.mem T V ∧ Dj_pointwise_d T E E f g) ↔ M.mem x y := by
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
-        (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (.mem (.bound 1) .newest))))
+    code := closedₛ set! (x y z u) ⟪∃ v ∈ y, ∃ w ∈ y, ⌜rd_entry0_m⌝ₚ(x, v, z) ∧ ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ v ∈ w⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
-  let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
+  let ρ (a b c : M.Domain) := envₛ[a, b, c]
   have sat a b c i : φ.toUnarySchema.denote (ρ a b c) i ↔
       ∃ r, M.mem r a ∧ ∃ s, M.mem s a ∧ Rd_entry_d i r b ∧ Rd_entry_d i s c ∧ M.mem r s := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1, Formula.satisfies_mem_iff]
     rfl
   have iff := dj_large_iff_l Z hw h move kd u pow ultra cut ck φ (ρ E f g) (ρ F A H)
-    (Fin.cases ef (Fin.cases fa (fun _ => gh))) (Fin.cases ce (Fin.cases cf (fun _ => cg)))
+    (by rowₛ) (by rowₛ)
   refine Iff.trans ?_ (iff.trans ((sat F A H κ).trans ?_))
   · exact exists_congr fun T => and_congr_right fun _ => forall_congr' fun i =>
       imp_congr_right fun _ => (sat E f g i).symm

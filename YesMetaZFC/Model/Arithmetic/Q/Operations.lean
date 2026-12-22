@@ -16,10 +16,10 @@ variable (hQ : Theory.Models ℳ Logic.Arithmetic.Q.theory_m)
 include hQ
 
 private noncomputable def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
-  .fvar .here
+  vₘ[.here]
 
 private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
-  .fvar (.there .here)
+  vₘ[.there .here]
 
 theoremₛ nonzero_m (n : num_l ℳ) : succ_l n ≠ zero_l ℳ :=
   (Logic.Arithmetic.Q.nonzero_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hQ

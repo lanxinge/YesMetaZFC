@@ -33,11 +33,11 @@ theoremₛ Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pma
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I P.src P.transitive
   have pull {G : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e G)) := image_entry_pull_l P.kpD K.1 e ei full ab
-  obtain_dep ⟨q',P',eD,eK,eJ,ea⟩ := h.condition_l CM wω zz wf hw chain dom roots
+  obtain_dep ⟨q',P',eD,eK,eJ,ea⟩ := fillₛ h.condition_l via []
   refine_pack ⟨q',P',eD,eK,eJ,ea,?_⟩
   intro i p ip Q₀
   have iw := (dom i).mpr ⟨p,ip⟩
-  obtain_dep ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := h.history_parameter_l CM wω zz wf hw chain iw ip Q₀
+  obtain_dep ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := fillₛ h.history_parameter_l via [Q₀]
   obtain_dep ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
   obtain_dep ⟨j',L₀,jL,ej,rfl⟩ := pull iL
   have trace := h.ideal_trace_l CM wω zz wf hw roots tape prod sched pos jY (ei ej ▸ jL)
@@ -89,7 +89,7 @@ theoremₛ cl_descending_lower_bound_code_l {ω Ω z E}
   have ed : M.IsDomainOf I ω E₀.val := eqE.symm ▸ dom
   have er i p (ip : Rd_entry_d i p E₀.val) := roots i p (eqE ▸ ip)
   obtain_dep ⟨T,Q,G,H,As,L,U,C,D,B,a,A,N,J,V,h⟩ :=
-    P.tape_terminal_l CM P.omega_eq zz wf hw zero hΩ ef er tape
+    (fillₛ P.tape_terminal_l via [P.omega_eq, tape])
   obtain_dep ⟨q',P',eD,_,eJ,_,lower⟩ := h.lower_bound_l CM P.omega_eq zz wf hw ef ed er
     (fun i p ip => count i p (eqE ▸ ip)) tape prod (fn0_function_l P.kpD fn).2.1 pos
   exact ⟨q',P',eD,eJ,fun i p ip Q => (lower i p (eqE.symm ▸ ip) Q).1⟩

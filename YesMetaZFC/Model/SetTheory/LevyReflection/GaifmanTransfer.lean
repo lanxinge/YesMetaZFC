@@ -30,15 +30,13 @@ include map
 
 theoremₛ member_l {x y X Y} (xy : r x y) (pair : r X Y) : M.mem x X ↔ N.mem y Y := by
   have mv := map.delta (n := 2) (φ := .mem .newest (.bound 1)) (.mem ..) (by simp [Definitional.Formula.FreeClosed])
-    ⟨Fin.cases x (fun _ => X), fun _ => x⟩ ⟨Fin.cases y (fun _ => Y), fun _ => y⟩
-    (Fin.cases xy (fun _ => pair))
+    envₛ[x, X] envₛ[y, Y] (by rowₛ)
   simp only [Formula.satisfies_mem_iff] at mv
   exact mv
 
 theoremₛ subset_l {X Y A B} (xa : r X A) (yb : r Y B) : M.MemberSubset X Y ↔ N.MemberSubset A B := by
-  have eq := map.delta (n := 2) (φ := Formula.subset .newest (.bound 1)) (.atom ..) (by simp -implicitDefEqProofs)
-    ⟨Fin.cases X (fun _ => Y), fun _ => X⟩ ⟨Fin.cases A (fun _ => B), fun _ => A⟩
-    (Fin.cases xa (fun _ => yb))
+  have eq := map.delta (n := 2) (φ := Formula.subset .newest (.bound 1)) (.atom ..) (by closedₛ)
+    envₛ[X, Y] envₛ[A, B] (by rowₛ)
   simp only [Formula.satisfies_subset_iff] at eq
   exact eq
 
@@ -56,11 +54,11 @@ theoremₛ pair_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) {X Y A B}
     simp only [p, Definitional.Formula.FreeClosed]
     exact ⟨lr_rel_closed_l φ cl x w (by simp [x]) (fun _ => rfl),
       lr_rel_closed_l φ cl y w (by simp [y]) (fun _ => rfl)⟩
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => Y), fun _ => X⟩
+  let ρ := envₛ[X, Y]
   let η : Env N 2 := ⟨Fin.cases A (fun _ => B), σ.free⟩
   have trans := map.delta (φ := lr_all_m n .newest p)
     (lr_all_delta_l _ (.iff (lr_rel_delta_l ..) (lr_rel_delta_l ..)))
-    (lr_all_closed_l _ _ _ rfl closed) ρ η (Fin.cases xa (fun _ => yb))
+    (lr_all_closed_l _ _ _ rfl closed) ρ η (by rowₛ)
   have here : Formula.satisfies ρ (lr_all_m n .newest p) := by
     apply (lr_all_sat_l n ρ .newest p).mpr
     intro u hu

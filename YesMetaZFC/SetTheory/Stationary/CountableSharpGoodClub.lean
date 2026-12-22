@@ -46,7 +46,7 @@ theoremₛ cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α�
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv wm)
   have wκ := (v_ordinal_l I rK).transitive χ χκ ω wχ
   obtain_dep ⟨_,_,_,_,regκ,strκ,_,_⟩ := seq.woodin o κ row
-  obtain_dep ⟨ν,να,f,sizeK⟩ := ZFC.inaccessible_level_small_l I CM hw wa regα strα κa rK
+  obtain_dep ⟨ν,να,f,sizeK⟩ := fillₛ ZFC.inaccessible_level_small_l via [rK]
   obtain_dep ⟨A,D,ba,sharp,towers⟩ := ct_sharp_compare_l CM hw std wdδ rankδ carrier order
     δκ rK wκ regκ strκ κa regα να ⟨f,sizeK⟩ αm meas
   obtain_dep ⟨C,bad⟩ := cr_bad_shell_set_l I Z ω χ α₀ X D
@@ -54,7 +54,7 @@ theoremₛ cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α�
   have wd := wdδ
   obtain_dep ⟨_,_,_,_,regδ,_,_,_⟩ := wd
   obtainₛ V₀, pow := ⟪𝒫(X)⟫
-  have cV := v_subset_mem_l I rankδ (v_power_mem_l I rankδ regδ.isLimitOrdinal xV pow)
+  have cV := v_subset_mem_l I rankδ (fillₛ v_power_mem_l via [regδ.isLimitOrdinal])
     (fun Y hy => (pow Y).mpr (((bad Y).mp hy).1.subset_l I))
   let O := ct_order_l Z carrier order
   have notstat : ¬ Cs_stationary_d I ω X T C := by
@@ -72,7 +72,7 @@ theoremₛ cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α�
     obtain_dep ⟨Y,w,k,a,U₀,yx,we,ke,ae,ur,bw⟩ := ct_bad_shell_seed_l CM hw wdδ
       rankδ carrier order xV tr un params
       (fun y hy => (bad y).mp hy) g gc i ii ifull iv π pi pf copies di
-    let ZN := ZFC.models_zf_l (ft_models_zfc_l CM hw rankδ (Ct_carrier_d.refines_l I carrier) order g)
+    let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
     exact cr_shell_witness_false_l CM hw seq height empty row lim bound below meas acc rankm κa αm wa regα strα rU
       bU sU prod rK pK rK' χκ wχ regχ strχ rV sub tr src dst O ZN g gc i ii ifull ic π pi pf
       yx we ke ae ur ba₁ cert ZH ZF₀ e el fixed ⟨ω,params.1⟩ ⟨α₀,params.2.2⟩ rfl rfl ew ea bw

@@ -69,11 +69,11 @@ theoremₛ Ra_card_set_d.closed_l : Ra_closed_d C X := by
   obtain_dep ⟨T,tx,pool⟩ := bound.card.pool_exists_l Z hw oa lx acc
   have marks := (bound.marks_l Z ⟨α,oa,lx⟩ pool tx cards).mp cut
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_card_mark_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (x c T) ⟪⌜ra_card_mark_m⌝ₚ(c, T, x)⟫
     delta0 := deltaₛ ra_card_mark_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases c (fun _ => T),fun _ => x⟩
+  let ρ := envₛ[c, T]
   have sat a : φ.denote ρ a ↔ Ra_card_mark_d c T a := readₛ ra_card_mark_sat_l k ..
-  obtain_dep ⟨D,dx,read⟩ := ja_separation_l Z oa lx xx φ ρ (Fin.cases bound.card.1 (fun _ => tx))
+  obtain_dep ⟨D,dx,read⟩ := ja_separation_l Z oa lx xx φ ρ (by rowₛ [bound.card.1, tx])
   have eq := Z.1.eq_of_same_members D P fun a => (read a).trans
     ⟨fun ⟨ax,h⟩ => (marks.2 _ ax).mpr ((sat _).mp h),fun ap =>
       ⟨marks.1 _ ap,(sat _).mpr ((marks.2 _ (marks.1 _ ap)).mp ap)⟩⟩

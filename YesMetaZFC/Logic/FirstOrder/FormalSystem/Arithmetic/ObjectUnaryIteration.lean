@@ -9,11 +9,11 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def value (tag : Nat) : Nat → Nat → Nat
+noncomputable defₛ value (tag : Nat) : Nat → Nat → Nat
   | 0, input => input
   | count + 1, input => nodeValue tag [value tag count input]
 
-noncomputable def tree (tag : Nat) : Nat → Tree → Tree
+noncomputable defₛ tree (tag) : Nat → Tree → Tree
   | 0, input => input
   | count + 1, input => .node tag [tree tag count input]
 
@@ -35,7 +35,7 @@ noncomputable def step : Rule where
   premises := [.node (.literal 0) [.var 0, .var 1, .var 2, .var 3]]
 
 noncomputable def rules : List Rule := [base, step]
-noncomputable def row (tag count input output : Nat) : Nat := nodeValue 0 [tag, count, input, output]
+noncomputable defₛ row (tag count input output : Nat) : Nat := nodeValue 0 [tag, count, input, output]
 
 private theoremₛ head_variables (rule : Rule) (h : rule ∈ rules) :
     ∀ i, i ∈ rule.head.variables :=
@@ -50,7 +50,7 @@ private theoremₛ accept_rule (rule) (hRule : rule ∈ rules) (values : Fin rul
     rcases hRule with rfl | rfl <;> exact nofun
   · exact hPremises
 
-theoremₛ accept (tag count input : Nat) : Acceptance rules (row tag count input (value tag count input)) := by
+theoremₛ accept (tag count input) : Acceptance rules (row tag count input (value tag count input)) := by
   induction count with
   | zero =>
     exact accept_rule base (by table_mem) (fun i : Fin 2 => [tag, input][i]) nofun
@@ -60,7 +60,7 @@ theoremₛ accept (tag count input : Nat) : Acceptance rules (row tag count inpu
       (List.forall_mem_singleton.mpr ih)
 
 /-- 输出数值完全任意；匹配后继头时才产生严格较小层数的拒绝前提。 -/
-theoremₛ reject (tag count input output : Nat) (hBad : value tag count input ≠ output) :
+theoremₛ reject (tag count input output) (hBad : value tag count input ≠ output) :
     Rejection rules (row tag count input output) := by
   induction count using Nat.strongRecOn generalizing tag input output with
   | ind count ih =>
@@ -79,28 +79,28 @@ theoremₛ reject (tag count input output : Nat) (hBad : value tag count input �
       intro he
       exact hBad (by rw [value, he])
 
-noncomputable def condition {bound free : SetContext} (tag count input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (tag count input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [tag, count, input, output])
 
-theoremₛ condition_delta0 {bound free} (tag count input output : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (tag count input output) :
     Formula.IsDelta0 set_levy_bound (condition tag count input output) := ObjectHorn.condition_delta0 _ _
 
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (tag count input output) (h : value tag count input = output) :
-    Derives T [] (condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[T] (condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) := by
   exact ObjectHorn.node_positive C S hPower hInfinity 0 [tag, count, input, output]
     (h ▸ accept tag count input)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (tag count input output) (h : value tag count input ≠ output) :
-    Derives T [] (¬ₘ condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectHorn.node_negative C A 0 [tag, count, input, output]
     (reject tag count input output h)
 
 private theoremₛ tree_arguments {T} (C tag count)
-    (input output : Tree) : Derives T []
+    (input output : Tree) : ⊢ₘ[T]
     (IntrinsicQuotation.node 0 [numₘ(tag), numₘ(count), numₘ(treeValue input), numₘ(treeValue output)] ≐ₘ
       IntrinsicQuotation.node 0 [numₘ(tag), numₘ(count), IntrinsicQuotation.tree input, IntrinsicQuotation.tree output]) :=
   node_congr 0 (.cons (.eq_refl _) (.cons (.eq_refl _)
@@ -108,12 +108,12 @@ private theoremₛ tree_arguments {T} (C tag count)
       (.cons (.eq_symm (tree_evaluate C output)) .nil))))
 
 theoremₛ positive_at_tree {T} (C S hPower hInfinity tag count input output) (h : tree tag count input = output) :
-    Derives T [] (condition (numₘ(tag)) (numₘ(count)) (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
+    ⊢ₘ[T] (condition (numₘ(tag)) (numₘ(count)) (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
   ObjectHorn.transport rules (tree_arguments C tag count input output)
     (positive C S hPower hInfinity tag count _ _ ((tree_value tag count input).symm.trans (congrArg treeValue h)))
 
 theoremₛ negative_at_tree {T} (C A tag count input output) (h : tree tag count input ≠ output) :
-    Derives T [] (¬ₘ condition (numₘ(tag)) (numₘ(count)) (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(tag)) (numₘ(count)) (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
   ObjectHorn.transport_negative rules (tree_arguments C tag count input output)
     (negative C A tag count _ _ (fun hValue => h (treeValue_injective ((tree_value tag count input).trans hValue))))
 

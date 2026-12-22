@@ -41,7 +41,7 @@ theoremₛ Eg_hull_d.continuous_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     obtain_dep ⟨n,nw,a,_,f,fx,fun',g,fg,ay⟩ := (hull.read y).mp yy
     obtain_dep ⟨D,dv,pow⟩ := low.space n nw
     have fn := fun'.at_l Z.1 pow
-    obtain_dep ⟨r,rb,bd⟩ := cut.output_bound_l Z hw ld lb lv ht db num dv fx (fn0_function_l k fn).1
+    obtain_dep ⟨r,rb,bd⟩ := fillₛ cut.output_bound_l via [(fn0_function_l k fn).1]
     obtain_dep ⟨t,_,rt⟩ := map.inject.1.2.2 r (tx _ (map.inject.1.input_mem_of_pairMember bb) _ rb)
     obtain_dep ⟨E,_,de⟩ := map.inject.1.2.2 D (sub _ dv)
     obtain_dep ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z cut.level fx
@@ -55,28 +55,27 @@ theoremₛ Eg_hull_d.continuous_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
   · rintro ⟨r,rb,t,rt,yt⟩
     have tb : M.mem t b' := by
       transferₛ from rb via map.delta using [rt,bb] reading Formula.satisfies_mem_iff
-    exact ob'.transitive t tb y yt
+    balance [ob'.transitive]
 
 /-- 代表是源内集合时，只需把它包进一个传递集合，便能界住由它算出的值。 -/
 theoremₛ Eg_hull_d.member_cofinal_l (lx : InnerModel.Ja_value_d A β X)
-    (map : Ra_delta_map_d k X Y j) (hull : Eg_hull_d ω X j μ L Y) : Ra_cofinal_d Y j := by
+    (map hull) : Ra_cofinal_d Y j := by
   intro y yy
   obtain_dep ⟨_,_,_,_,f,fx,_,g,fg,ay⟩ := (hull.read y).mp yy
   obtain_dep ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z lx fx
-  obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T tt
+  chaseₛ [map.inject] at T as ⟨U,_,tu⟩
   have trans : M.TransitiveSet U := by
     transferₛ from tr via map.delta using [tu] reading Formula.satisfies_isTransitive_iff
   have gu : M.mem g U := by
     transferₛ from ft via map.delta using [fg,tu] reading Formula.satisfies_mem_iff
   exact ⟨T,U,tu,(rd_entry_transitive_l trans gu ay).2⟩
 
-theoremₛ Eg_hull_d.successor_continuous_l (hw : M.IsOmega ω)
-    (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X) (acc : Ra_acceptable_d k A β)
-    (ld : M.IsLimitOrdinal d) (db : M.mem d b) (card : Ra_card_d b X)
-    (small : Ra_local_size_d d b X) (mb : M.mem μ b) (map : Ra_delta_map_d k X Y j)
-    (ty : M.TransitiveSet Y) (hull : Eg_hull_d ω X j μ L Y) (bb : Rd_entry_d b b' j) :
+theoremₛ Eg_hull_d.successor_continuous_l (hw)
+    (ob : M.IsOrdinal β) (lx) (acc : Ra_acceptable_d k A β)
+    (ld db) (card : Ra_card_d b X)
+    (small : Ra_local_size_d d b X) (mb map ty hull bb) :
     Ra_image_union_d j b b' := by
-  obtain_dep ⟨_,lb,V,lv,ht,num,cut⟩ := card.successor_level_l Z hw ld ob lx db small acc
-  exact hull.continuous_l Z hw ld lb lv ht db num cut mb map ty bb
+  obtain_dep ⟨_,lb,V,lv,ht,num,cut⟩ := fillₛ card.successor_level_l via []
+  exact fillₛ hull.continuous_l via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

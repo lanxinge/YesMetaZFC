@@ -41,10 +41,10 @@ theoremₛ Dj_raw_d.image_l {D X U R c G p C T} (h : Dj_raw_d D X U R c G p C T)
     constructor
     · intro hf
       obtain_dep ⟨g, hg, rfl⟩ := (full G f).mp hf
-      exact ⟨mem.mpr ((pool g).mp hg).1, (fn g).mp ((pool g).mp hg).2⟩
+      balance [mem.mpr]
     · rintro ⟨hf, ff⟩
       obtain_dep ⟨g, hg, rfl⟩ := (full X f).mp hf
-      exact mem.mpr ((pool g).mpr ⟨hg, (fn g).mpr ff⟩)
+      balance [mem.mpr]
   · transferₛ from raw via e using [l.1] reading rp_model0_sat_l
 
 theoremₛ Dj_succ_fail_d.image_l {D X U} (h : Dj_succ_fail_d D X U) :
@@ -69,13 +69,13 @@ theoremₛ Dj_succ_d.image_l {D X U b Y V j} (h : Dj_succ_d D X U b Y V j) :
       refine ⟨e B, mem.mpr hB, fun x hx => ?_⟩
       obtain_dep ⟨i, hi, rfl⟩ := (full B x).mp hx
       obtain_dep ⟨a, ha, ia⟩ := mark i hi
-      exact ⟨e a, mem.mpr ha, (entry i a f).mp ia⟩
+      balance [mem.mpr]
     · rintro ⟨B, hB, mark⟩
       obtain_dep ⟨A, hA, rfl⟩ := (full U B).mp hB
       refine ⟨A, hA, fun i hi => ?_⟩
       obtain_dep ⟨y, hy, iy⟩ := mark (e i) (mem.mpr hi)
       obtain_dep ⟨a, ha, rfl⟩ := (full U y).mp hy
-      exact ⟨a, ha, (entry i a f).mpr iy⟩
+      balance via []
   have mark_class B : Dj_mark_class_d U p B ↔ Dj_mark_class_d (e U) (e p) (e B) := by
     refine ⟨fun ⟨f, fp, h⟩ => ⟨e f, (entry f B p).mp fp, (mark f).mp h⟩, ?_⟩
     rintro ⟨g, gp, h⟩
@@ -85,8 +85,7 @@ theoremₛ Dj_succ_d.image_l {D X U b Y V j} (h : Dj_succ_d D X U b Y V j) :
     constructor
     · rintro ⟨f, fp, constant⟩
       refine ⟨e f, (entry f B p).mp fp, fun i hi => ?_⟩
-      obtain_dep ⟨j, hj, rfl⟩ := (full D i).mp hi
-      balance [Iff.mp, entry, constant]
+      balance via [(full D i).mp hi]
     · rintro ⟨g, gp, constant⟩
       obtain_dep ⟨f, B₀, fp, rfl, eq⟩ := (image_entries_l e full pp _ _).mp gp
       exact ⟨f, ei eq ▸ fp, fun i hi => (entry i x f).mpr (constant (e i) (mem.mpr hi))⟩
@@ -97,7 +96,7 @@ theoremₛ Dj_succ_d.image_l {D X U b Y V j} (h : Dj_succ_d D X U b Y V j) :
     · intro hy
       obtain_dep ⟨x, hx, rfl⟩ := (full V y).mp hy
       obtain_dep ⟨xY, B, bx, hB⟩ := (pred x).mp hx
-      exact ⟨mem.mpr xY, e B, (entry B x F).mp bx, (mark_class B).mp hB⟩
+      balance [mem.mpr]
     · rintro ⟨yY, B, by', hb⟩
       obtain_dep ⟨A, x, ax, rfl, rfl⟩ := (image_entries_l e full ff _ _).mp by'
       exact mem.mpr ((pred x).mpr ⟨mem.mp yY, A, ax, (mark_class A).mpr hb⟩)

@@ -18,8 +18,8 @@ theoremₛ Smap_d.sfun_l {ω c d X R Y S q D D' f f'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (hD : M.PairMember I D D' q) (hF : M.PairMember I f f' q) (hf : Sfun_d X D f) : Sfun_d Y D' f' := by
-  apply (rf_fun_mem_l I hZF.1 hY hn (hq.1.1.output_mem_of_pairMember hD)).mp
-  exact ((rf_fun_mem_l I hZF.1 hX hm (hq.1.1.input_mem_of_pairMember hD)).mpr hf).map_l
+  apply (rf_fun_mem_l I hZF.1 hY hn (by chaseₛ)).mp
+  exact ((rf_fun_mem_l I hZF.1 hX hm (by chaseₛ)).mpr hf).map_l
     I hZF hω hm.1 hn.1 hq hD hF
 
 /-- 两个原关系源中的同一真值集及其实际像，覆盖全部内部程序和像外新点。 -/
@@ -36,14 +36,14 @@ theoremₛ Smap_d.pe_trace_l {ω c d X R Y S q D D' E K F n r b a a'}
   have hE := hm.2.2.1
   have hK := hn.2.2.1
   obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
-  obtain_dep ⟨m, G, T, build⟩ := pe_compile_bound_l hZF hω hF hb hB ht
-  obtain_dep ⟨k, hk, hrk⟩ := build.2.1.2.2 r hr
+  obtain_dep ⟨m, G, T, build⟩ := fillₛ pe_compile_bound_l via []
+  chaseₛ [build.2.1] at r as ⟨k, hk, hrk⟩
   obtain_dep ⟨aD, update, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hm.2.2.2.1
   obtain_dep ⟨aD', update', haD'⟩ := senv_update_exists_l I hZF ((hK a').mp ha') hb hn.2.2.2.1
-  obtain_dep ⟨A, hAX, sep⟩ := source.separation E G m k t aD D hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
-  obtain_dep ⟨A', _, hAA⟩ := hq.1.1.2.2 A hAX
-  have next := hq.separation_l I hZF hω hm.2.1 hn.2.1 hE hK build.1 hk htω
-    ((hE aD).mpr haD) ((hK aD').mpr haD') (assign.update_l I hq.1.1.1 hD update update') hD hAA sep
+  obtain_dep ⟨A, hAX, sep⟩ := fillₛ source.separation .. hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
+  chaseₛ [hq.1] at A as ⟨A', _, hAA⟩
+  haveₛ next := hq.separation_l via
+    [hm.2.1, hn.2.1, build.1, (hE aD).mpr haD, (hK aD').mpr haD', assign.update_l I hq.1.1.1 hD update update']
   exact_pack ⟨A, A', hAX, hAA,
     by balance [Iff.mp, pe_separation_l] ,
     by balance [Iff.mp, pe_separation_l]⟩

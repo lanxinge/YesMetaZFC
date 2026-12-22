@@ -35,13 +35,13 @@ theoremₛ fs_power_stationary_l {ω X S P} (hS : Fseq_space_d I ω X S)
     (hP : M.IsPowerSetOf P X) : Fs_stationary_d I ω X S P :=
   ⟨hS, fun a ha => (hP a).mp ha, ⟨X, (hP X).mpr (fun _ h => h)⟩,
     fun _F hF => ⟨X, (hP X).mpr (fun _ h => h),
-      fun _ _ _ _ _ edge => hF.output_mem_of_pairMember edge⟩⟩
+      fun _ _ _ _ _ edge => by chaseₛ⟩⟩
 
 /-- 真实有限列空间和完整幂集同时构造，给出全平稳性的直接实例。 -/
 theoremₛ fs_all_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
     ∃ S P, M.IsPowerSetOf P X ∧ Fs_stationary_d I ω X S P := by
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtainₛ P, hP := ⟪𝒫(X)⟫
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
+  letₛ P := ⟪𝒫(X)⟫
   exact ⟨S, P, hP, fs_power_stationary_l I hS hP⟩
 
 /-- 全平稳集的并恰为其载体；常值运算通过空参数列强制每个指定点进入闭点。 -/
@@ -49,7 +49,7 @@ theoremₛ Fs_stationary_d.union_l (hZF) .. (hω h) : M.IsUnionOf X A := by
   intro x
   constructor
   · intro hx
-    obtainₛ F, hF, graph := ⟪S ↦ x⟫ using I via hx
+    obtainₛ F, hF, graph := ⟪S ↦ x⟫ using I
     obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F hF
     obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
     have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
@@ -63,7 +63,7 @@ theoremₛ Fs_stationary_d.union_l (hZF) .. (hω h) : M.IsUnionOf X A := by
 /-- 直接分离回归函数的一个实际纤维。 -/
 theoremₛ fs_fiber_exists_l (hZF) (A f x : M.Domain) :
     ∃ T, ∀ a, M.mem a T ↔ M.mem a A ∧ M.PairMember I a x f := by
-  obtainₛ T, hT := ⟪a ∈ A | ⟨a, x⟩[_] ∈ f⟫ using I
+  letₛ T := ⟪a ∈ A | ⟨a, x⟩[_] ∈ f⟫ using I
   exact ⟨T, hT⟩
 
 end YesMetaZFC.SetTheory.Stationary

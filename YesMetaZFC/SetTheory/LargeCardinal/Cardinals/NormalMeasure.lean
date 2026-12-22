@@ -34,9 +34,9 @@ theoremₛ nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term 
   simp (disch := assumption) only [nm_normal_read_l, Nm_normal_native_d, Nm_normal_d]
   exact ⟨fun h A f hA hf reg => by
     obtain_dep ⟨b,hb,B,hB,read⟩ := h A hA f hf (fun x hx y xy => reg x y hx xy)
-    exact ⟨b,B,hb,hB,read⟩,fun h A hA f hf reg => by
+    balance via [] ,fun h A hA f hf reg => by
     obtain_dep ⟨b,B,hb,hB,read⟩ := h A f hA hf (fun x y hx xy => reg x hx y xy)
-    exact ⟨b,hb,B,hB,read⟩⟩
+    balance via []⟩
 
 set_predicate Nm_measure_native_d / nm_measure_m (κ U) in M satisfies nm_measure_read_l :=
   ⟪FilterZF.maximal_sat_d(κ, U) ∧ Ed_nonprincipal_d(U) ∧ Ed_complete_d(κ, κ, U) ∧ nm_normal_sat_l(κ, U)⟫
@@ -59,32 +59,28 @@ theoremₛ ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U}
   -- 同一个种子属于 j(A)，故可以在种子 κ 处求 j(f) 的值。
   have hκk : M.mem κ k := (ed_subset_l I hZF hω h hX hY hjA hc.image).mp hAκ κ hκA
   have hfX : M.mem f X := v_relation_mem_l I hV hδ hc.source (fun p hp => hf.1 p hp)
-  obtain_dep ⟨f', _, hjf⟩ := hj.2.2 f hfX
+  chaseₛ [hj] at f as ⟨f', _, hjf⟩
   have hf' := (spred_function_l I hZF hω h hX hY hc.image hc.image hjf).mp hf
-  obtain_dep ⟨β, hβk, hκβ⟩ := hf'.2.1 κ hκk
-  let φ : Formula 1 3 := Formula.forallMem (.bound 2)
-    (Formula.forallMem (.bound 2)
-      (.imp (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))))
+  chaseₛ [hf'] at κ as ⟨β, hβk, hκβ⟩
+  let φ := set! (R u z) ⟪∀ x ∈ z, ∀ y ∈ u, ⌜rd_entry0_m⌝ₚ(x, y, R) → y ∈ x⟫
   have tr := spred_delta_l I hZF hω h hX hY φ
-    (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+    (by closedₛ)
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _))))
     ⟨Fin.cases f (Fin.cases κ (fun _ => A)), fun _ => κ⟩
-    ⟨Fin.cases f' (Fin.cases k (fun _ => A')), fun _ => κ⟩
-    (Fin.cases hjf (Fin.cases hc.image (fun _ => hjA)))
+    ⟨Fin.cases f' (Fin.cases k (fun _ => A')), fun _ => κ⟩ (by rowₛ [hc.image])
   simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
   -- 回归性给 β=j(f)(κ)<κ；临界点以下的 β 因而被 j 固定。
   have hβκ : M.mem β κ := tr.mp (fun x hx y _ hxy => regressive x y hx hxy) κ hκA β hβk hκβ
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   have hPX := hX P (v_power_mem_l I hV hδ hc.source hP)
   let ψ : Delta0UnarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2))
+    code := closedₛ set! (x y R u) ⟪x ∈ u ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
   -- 分离实际纤维 A∩f⁻¹{β}，并用种子在像纤维中的成员关系证明它仍属于原 U。
   obtain_dep ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
     ⟨Fin.cases β (Fin.cases f (fun _ => A)), fun _ => κ⟩
-    ⟨Fin.cases β (Fin.cases f' (fun _ => A')), fun _ => κ⟩
-    (Fin.cases (hc.fixed β hβκ) (Fin.cases hjf (fun _ => hjA)))
+    ⟨Fin.cases β (Fin.cases f' (fun _ => A')), fun _ => κ⟩ (by rowₛ [hc.fixed β hβκ])
   simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     rd_entry0_sat_l hZF.1] at spec large
   exact ⟨β, B, hβκ, large.mpr ⟨hκA, hκβ⟩,
@@ -106,7 +102,7 @@ theoremₛ wd_normal_ultrafilter_l (hZF) {δ α}
       M.IsCardinal I κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
   obtain_dep ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
-  obtain_dep ⟨F, hF⟩ := hr.2.1
+  obtainₛ F from hr.2.1
   have hl := hF.1
   obtain_dep ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
   obtain_dep ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
@@ -131,9 +127,9 @@ theoremₛ wd_normal_ultrafilter_l (hZF) {δ α}
     exact Structure.IsOrdinal.mem_of_properSubset hZF.1 hc.ordinal hc.ordinal_image
       ⟨hs, fun he => hc.moved (hZF.1.eq_of_same_members κ k he)⟩
       (KP.difference_exists_d (ZF.modelsKP hZF) κ k)
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   obtain_dep ⟨U, hU, hu, hp, complete, normal⟩ :=
-    ed_critical_normal_measure_l I hZF hω hV hl hj hN hc hκk hP
+    (fillₛ ed_critical_normal_measure_l via [])
   exact_pack ⟨ω, κ, U, hω, by balance [ed_critical_omega_l, v_transitive_l] ,
     hακ, hκδ, by balance [ed_cardinal_l, hc.ordinal] , hu, hp, complete, normal⟩
 

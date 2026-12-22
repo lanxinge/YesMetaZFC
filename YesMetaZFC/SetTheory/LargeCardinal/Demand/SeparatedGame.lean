@@ -186,10 +186,10 @@ set_predicate Td_rules_fields_d / td_rules_fields_m (p:12 X F L J) in M
 
 end
 
-noncomputable def td_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
+noncomputable defₛ td_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
   td_rules_fields_m p.values_l X F L J
 
-@[simp] theoremₛ td_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
+@[simp] theoremₛ td_rules_closed_l .. (p X F L J)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hF : F.freeSupport = [])
     (hL : L.freeSupport = []) (hJ : J.freeSupport = []) : (td_rules_m p X F L J).FreeClosed := by
   simp -implicitDefEqProofs [td_rules_m, p.values_closed_l hp, hX, hF, hL, hJ]
@@ -282,10 +282,10 @@ set_predicate Td_answer_control_fields_d / td_answer_control_fields_m (p:12 X R)
     Tg_event_d(p[4] ,n,p[2] ,t,v)⟫
 
 
-noncomputable def td_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term d) : Formula 1 d :=
+noncomputable defₛ td_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term d) : Formula 1 d :=
   td_answer_control_fields_m p.values_l X R
 
-@[simp] theoremₛ td_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
+@[simp] theoremₛ td_answer_control_closed_l .. (p X R)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (td_answer_control_m p X R).FreeClosed := by
   balance [td_answer_control_fields_m_freeClosed, p.values_closed_l]
@@ -330,9 +330,9 @@ theoremₛ Td_rules_d.aux_l (hZF : M.Models ZF) {p} {X F L G J σ R i n h}
   have turn : ¬ M.mem i J := fun h => ((rules.owner.read_l hZF (rules.omega.isOrdinal (ZF.modelsKP hZF))
     oc ⟨p.b, rules.three.predecessor_mem⟩ hi hn div).mp h).elim ne₁ (fun h => ne₂ h.1)
   have hG := ((control.positions h).mp hh).1
-  obtain_dep ⟨a, ha, value⟩ := control.strategy.2.1 h ((control.legal h).mp hG).1
+  chaseₛ [control.strategy, ((control.legal h).mp hG).1] at h as ⟨a, ha, value⟩
   obtain_dep ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) ha
-  have next := control.step i h a t hi hh ha fh endt (Or.inr ⟨turn, value⟩)
+  haveₛ next := control.step .. hi hh ha fh endt (Or.inr ⟨turn, value⟩)
   have check := ((rules.checks t).mp (control.legal.current_l ((control.positions t).mp next).1)).2
   have step := (td_step_read_l hZF (rules.omega.members_areOrdinals (ZF.modelsKP hZF) i hi)
     oc ⟨p.b, rules.three.predecessor_mem⟩ hn div).mp (check.end_l hZF fh endt)
@@ -356,10 +356,10 @@ set_predicate Td_aux_control_fields_d / td_aux_control_fields_m (p:12 X σ R) in
     td_aux_fields_sat_l(p,n,h,a) ∧ Tg_event_d(p[4] ,n,p[1] ,t,a)⟫
 
 
-noncomputable def td_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
+noncomputable defₛ td_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   td_aux_control_fields_m p.values_l X σ R
 
-@[simp] theoremₛ td_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ td_aux_control_closed_l .. (p X σ R)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_aux_control_m p X σ R).FreeClosed := by
   balance [td_aux_control_fields_m_freeClosed, p.values_closed_l]
@@ -410,7 +410,7 @@ theoremₛ Td_rules_d.start_l (hZF : M.Models ZF) {p} {X F L G J σ R}
       (ZF.ordinalAddition_zero_iff hZF I rules.empty).mpr rfl⟩
   have fe : Fn0_d p.e X p.e := ⟨fun x hx => (rules.empty x hx).elim,
     fun x hx => (rules.empty x hx).elim, fun x hx => (rules.empty x hx).elim⟩
-  obtain_dep ⟨a, h, j, ha, value, endt, hj, succ, fn, next, clock, aux, event⟩ := rules.aux_l hZF control he he control.root fe div
+  obtain_dep ⟨a, h, j, ha, value, endt, hj, succ, fn, next, clock, aux, event⟩ := fillₛ rules.aux_l via [control.root]
   refine_pack ⟨a, h, j, ha, value, endt, hj, succ, fn, next, clock, aux, event, ?_⟩
   obtain_dep ⟨ℓ,k,κ,u,d,q,N,m,x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     data,_,_,_,_,_,_,_,_,_,_,_,_,branch⟩ := aux
@@ -427,10 +427,10 @@ set_predicate Td_start_control_fields_d / td_start_control_fields_m (p:12 X σ R
     (∃ ℓ κ u, td_move_sat_l(a,ℓ,p[1] ,κ,u))⟫
 
 
-noncomputable def td_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
+noncomputable defₛ td_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   td_start_control_fields_m p.values_l X σ R
 
-@[simp] theoremₛ td_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ td_start_control_closed_l .. (p X σ R)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_start_control_m p X σ R).FreeClosed := by
   balance [td_start_control_fields_m_freeClosed, p.values_closed_l]
@@ -518,13 +518,9 @@ theoremₛ Td_setup_d.level_reply_l
   have groups' : Td_groups_d I p.ω p.e q r' a b := by
     constructor
     · intro x
-      exact (groups.1 x).trans
-        ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(old i x hi).mpr point⟩,
-          fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(old i x hi).mp point⟩⟩
+      balance [groups.1]
     · intro x
-      exact (groups.2 x).trans
-        ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(old i x hi).mpr point⟩,
-          fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(old i x hi).mp point⟩⟩
+      balance [groups.2]
   have heq := (setup.omega.members_areOrdinals (ZF.modelsKP hZF) q hq).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨d₀,arity.2.1.predecessor_mem⟩ setup.empty
   obtain ⟨t₀,pair₀⟩ := (I).total k ζ

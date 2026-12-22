@@ -76,7 +76,7 @@ theoremₛ force_code_closed_l {a n} (φ : Formula a n) (h : φ.FreeClosed) : (f
         (mem_code_m_freeClosed _ _ rfl (by simpa using h 0))
         (mem_code_m_freeClosed _ _ rfl (by simpa using h 1)))
   case neg φ ih => balance [neg_code_m_freeClosed, ih]
-  case conj φ ψ ih jh => exact ⟨ih h.1, jh h.2⟩
+  case conj φ ψ ih jh => balance [h.1, h.2]
   case disj φ ψ ih jh =>
     exact neg_code_m_freeClosed _ ⟨neg_code_m_freeClosed _ (ih h.1), neg_code_m_freeClosed _ (jh h.2)⟩
   case imp φ ψ ih jh => exact imp_code_m_freeClosed _ _ (ih h.1) (jh h.2)
@@ -99,7 +99,7 @@ theoremₛ fenv_param_l {n} (ρ : Env M n) (B R z p : M.Domain) :
 theoremₛ fenv_name_l .. (ρ) (B R z p x : M.Domain) :
     ((fenv_l ρ B R z p).push x).reindex name_shift_l = fenv_l (ρ.push x) B R z p := by
   rw [Env.mk.injEq]
-  exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))), rfl⟩
+  exact ⟨by rowₛ, rfl⟩
 
 private theoremₛ fenv_name_guard_l (hE : Extensional M) {n} (B R z : M.Domain)
     (φ : Formula 1 (n + 5)) (ρ : Env M n) (p x : M.Domain) :
@@ -235,7 +235,7 @@ theoremₛ eval_conj_l {P Q} {A C}
     Eval_d M B R z U (fun p => P p ∧ Q p) (A ∧ C) := by
   refine ⟨regular_conj_l h.1 k.1, ?_, ?_⟩
   · rintro ⟨p, hp, hP, hQ⟩
-    exact ⟨h.2.mp ⟨p, hp, hP⟩, k.2.mp ⟨p, hp, hQ⟩⟩
+    balance [h.2.mp, k.2.mp]
   · rintro ⟨hA, hC⟩
     obtain_dep ⟨p, hp, hP⟩ := h.2.mpr hA
     obtain_dep ⟨q, hq, hQ⟩ := k.2.mpr hC
@@ -371,14 +371,14 @@ private theoremₛ code_eval_all_l {n} {C : Formula 1 (n + 5)} {ρ : Env M n} {Q
       (∀ t, Name_d M B t → ∃ x : (E).Domain, V t x ∧ Q x) := by
     refine_balance [eval_all_sep_l]
     intro t ht
-    obtain_dep ⟨x, hx⟩ := rd.value t ht
+    obtainₛ x from rd.value t ht
     apply eval_congr_l (h t ht x hx)
     exact ⟨fun hQ => ⟨x, hx, hQ⟩, fun ⟨y, hy, hQ⟩ =>
       (show y = x from rd.unique hy hx) ▸ hQ⟩
   exact eval_congr_l hall ⟨fun h x => by
     obtain_dep ⟨t, ht, hx⟩ := rd.cover x
     obtain_dep ⟨y, hy, hQ⟩ := h t ht
-    exact (rd.unique hy hx) ▸ hQ,
+    balance [rd.unique] ,
    fun h t ht => by obtain_dep ⟨x, hx⟩ := rd.value t ht; exact ⟨x, hx, h x⟩⟩
 
 omit sep hU in
@@ -484,7 +484,7 @@ theoremₛ val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep
     (hρ : Val_env_d (E := ext_structure_l (name_domain_l M wf like B empty) U)
       (fun t x => Val_d M B U t x.val) ρ η) :
     Eval_d M B R z U (Forces_d M B R z φ ρ) (Formula.satisfies η φ) := by
-  let N := name_domain_l M wf like B empty
+  let N := fillₛ name_domain_l via []
   let E := ext_structure_l N U
   have names x : Ext_l N U x ↔ ∃ t, Val_d M B U t x := ext_iff_l M wf like B empty U x
   let rd : Name_read_d (B := B) (R := R) (z := z) (U := U) (E := E)
@@ -535,8 +535,8 @@ theoremₛ env_val_name_l .. (h) (t : Term n) :
 omit O hU in
 /-- 任意扩张赋值都可在 Prop 中提升为内部名称赋值，不导出全局选择函数。 -/
 theoremₛ lift_env_l {n} (η : Env E₀ n) : ∃ ρ : Env M n, Env_val_d hZF ρ η := by
-  obtain_dep ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.bound i))
-  obtain_dep ⟨f, hf⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.free i))
+  obtainₛ b from Classical.axiomOfChoice (fun i => value_name_l (η.bound i))
+  obtainₛ f from Classical.axiomOfChoice (fun i => value_name_l (η.free i))
   exact ⟨⟨b, f⟩, fun | .bound i => (hb i).2 | .free i => (hf i).2⟩
 
 /-- 同一公式归纳应用于原内部商。 -/

@@ -42,7 +42,7 @@ theoremₛ Itp_eval_d.same_l (src : Itp_node_d O P i V D) (fn : Fn0_d V Y g)
   have xv := (src.domain x).mpr (left.name_l sa tag).2.2.1
   have xa := (row xv tag _).mpr sa
   have xb := (row' xv tag _).mpr sb
-  exact fn.2.2 x xv _ (fn.bound_l xa).2 _ (fn.bound_l xb).2 xa xb
+  balance [fn.2.2]
 
 theoremₛ Itp_same_d.image_l (k : M.Models KP) (same : Itp_same_d i w w')
     (ij : M.mem i J) (ib : M.mem i B) (ib' : M.mem i B') (at' : Ep_at_d O i x)
@@ -78,7 +78,7 @@ theoremₛ Itp_eval_d.root_l (rows : It_rows_d J O G A p h t) :
   have ib' := (right.name_l sb' tag).2.1
   obtain_dep ⟨g,u,r₀⟩ := left.row_l k ij ib src
   obtain_dep ⟨g',v,r₁⟩ := right.row_l k ij ib' src
-  obtain rfl := u.agree_l Z hw diag maps target qy tr gen fix v ((r₀ av tag _).mpr sb) ((r₁ av tag _).mpr sb')
+  obtain rfl := fillₛ u.agree_l via [(r₀ av tag _).mpr sb, (r₁ av tag _).mpr sb']
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,leg⟩ := u
   exact ⟨ib,ib',left.same_l src leg.graph r₀ r₁⟩
 

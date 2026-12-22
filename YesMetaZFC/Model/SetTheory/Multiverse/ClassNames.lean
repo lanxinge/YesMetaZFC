@@ -14,13 +14,13 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u v
 
-noncomputable def Cv_supp_d (M : Structure.{u}) (P : M.Domain → Prop) (S : M.Domain) : Prop :=
+noncomputable defₛ Cv_supp_d (M : Structure.{u}) (P : M.Domain → Prop) (S : M.Domain) : Prop :=
   ∀ t, M.mem t S → ∀ z, M.mem z t → ∃ s p, KPair_d M z s p ∧ M.mem s S ∧ P p
 
 theoremₛ cv_supp_image_l {M : Structure.{u}} {N : Structure.{v}} (K : M.Models KP) (E : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ x y, N.mem y (e x) ↔ ∃ t, M.mem t x ∧ e t = y)
-    {P : M.Domain → Prop} {Q : N.Domain → Prop} (h : ∀ p, P p ↔ Q (e p)) (S : M.Domain) :
+    {P : M.Domain → Prop} {Q : N.Domain → Prop} (h : ∀ p, P p ↔ Q (e p)) (S) :
     Cv_supp_d M P S ↔ Cv_supp_d N Q (e S) := by
   have mem {x y} := image_member_l e inj full (a := x) (b := y)
   constructor
@@ -31,10 +31,10 @@ theoremₛ cv_supp_image_l {M : Structure.{u}} {N : Structure.{v}} (K : M.Models
     exact ⟨e s,e p,image_kpair_l e full pair,mem.mpr hs,(h p).mp hp⟩
   · intro supp t ht z hz
     obtain_dep ⟨s,p,pair,hs,hp⟩ := supp (e t) (mem.mpr ht) (e z) (mem.mpr hz)
-    obtain_dep ⟨s₀,p₀,code,rfl,rfl⟩ := image_kpair_pull_l K E e inj full pair
-    exact ⟨s₀,p₀,code,mem.mp hs,(h p₀).mpr hp⟩
+    obtain_dep ⟨s₀,p₀,code,rfl,rfl⟩ := fillₛ image_kpair_pull_l via []
+    balance [mem.mp]
 
-noncomputable def Cv_name_d {V : Mv_bg_m.{u}} (K : V.world_m) (P : V.model.Domain) (t : K.native_l.Domain) : Prop :=
+noncomputable defₛ Cv_name_d {V : Mv_bg_m.{u}} (K : V.world_m) (P : V.model.Domain) (t : K.native_l.Domain) : Prop :=
   ∃ S : K.native_l.Domain, V.model.mem t.val S.val ∧ Supp_d V.model P S.val
 
 structure Cv_model_d {V : Mv_bg_m.{u}} (K L : V.world_m) (P H F : V.model.Domain) : Prop where
@@ -57,7 +57,7 @@ structure Cv_model_d {V : Mv_bg_m.{u}} (K L : V.world_m) (P H F : V.model.Domain
       K.native_l.mem t S ∧ t.val = a ∧ V.model.PairMember V.pair_l t.val x F) ∧
     ∀ z, V.model.mem z f.val → ∃ a x, KPair_d V.model z a x
 
-theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
+theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
     (tr : V.model.TransitiveSet K.carrier) (sm : Smem_d V.pair_l K.code K.carrier K.rel)
     {P H} (pK : V.model.MemberSubset P K.carrier)
     (hP : V.model.MemberSubset H P) (hH : ∃ b, V.model.mem b H)
@@ -78,8 +78,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     cv_supp_image_l KP₁ V.zf.1 e ei full (Q := fun b => V.model.mem b P) (fun _ => Iff.rfl) S
   let ρ : Env V.model 2 := ⟨fun i => [K.carrier,P].get i,fun _ => P⟩
   let ψ : UnarySchema 2 := {
-    code := closedₛ (Formula.existsMem (.bound 1) (.conj (.mem (.bound 1) .newest) (supp_m (.bound 3) .newest))) }
-  obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d V.zf ψ ρ K.carrier
+    code := closedₛ set! (x y B) ⟪∃ S ∈ y, x ∈ S ∧ ⌜supp_m⌝ₚ(B, S)⟫ }
+  obtainₛ A from ZF.separation_exists_d V.zf ψ ρ K.carrier
   have src a (aA : V.model.mem a A) : V.model.mem a K.carrier := ((hA a).mp aA).1
   have name (t : K.native_l.Domain) : V.model.mem t.val A ↔ Cv_name_d K P t := by
     have read : ψ.denote ρ t.val ↔ ∃ S, V.model.mem S K.carrier ∧ V.model.mem t.val S ∧ Supp_d V.model P S := by
@@ -93,8 +93,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     obtain_dep ⟨S,tS,hS⟩ := nt
     exact (name t).mpr ⟨S,mem.mpr tS,(support S).mp (fun s hs z hz => by
       obtain_dep ⟨u,b,p,hu,hb⟩ := hS s hs z hz
-      exact ⟨u,b,p,hu,sub b hb⟩)⟩
-  obtain ⟨b₀,hb₀⟩ := hH
+      balance via [])⟩
+  obtainₛ b₀ from hH
   let b : K.native_l.Domain := ⟨b₀,pK _ (hP _ hb₀)⟩
   obtainₛ B₀, single := ⟪{b}⟫
   have bB := (single b).mpr rfl
@@ -104,13 +104,13 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     obtain_dep ⟨t,_,nt,_⟩ := zf_check_l K.native_l Z bB b
     exact ⟨t.val,from_set Bsub nt⟩
   obtain_dep ⟨R,X,F,edges,ev⟩ := nv_eval_exists_l V.zf H A
-  obtain_dep ⟨t,ht⟩ := nonempty
-  obtain_dep ⟨x,hx,_⟩ := ev.function.2.1 t ht
+  obtainₛ t from nonempty
+  chaseₛ [ev.function] at t as ⟨x,hx,_⟩
   obtain_dep ⟨c,Lr,lc,lr⟩ := smdl_membership_l J V.zf ⟨x,hx⟩
   let L : V.world_m := ⟨c,X,Lr,lc⟩
   have total' (t : K.native_l.Domain) (ht : V.model.mem t.val A) :
       ∃ x : L.native_l.Domain, V.model.PairMember J t.val x.val F := by
-    obtain_dep ⟨x,hx,tx⟩ := ev.function.2.1 t.val ht
+    chaseₛ [ev.function] at t.val as ⟨x,hx,tx⟩
     exact ⟨⟨x,hx⟩,tx⟩
   have unique (t x y : V.model.Domain) :
       V.model.PairMember J t x F → V.model.PairMember J t y F → x = y :=
@@ -138,10 +138,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     obtain_dep ⟨t',tt'⟩ := total' t (ck_name b a t bh ct)
     obtain_dep ⟨G,graph,ag⟩ := ct
     let ρ : Env V.model 2 := ⟨fun i => [G.val,F].get i,fun _ => F⟩
-    let θ : UnarySchema 2 := {code := closedₛ .forallE (.forallE (.imp
-      (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) (.bound 3)) (.imp
-      (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4))
-      (Formula.extensionalEq .newest (.bound 2)))))}
+    let θ : UnarySchema 2 := {code := closedₛ set! (x v z) ⟪∀ u y, ⟨x, u⟩[kpair_convention_l] ∈ v →
+      ⟨u, y⟩[kpair_convention_l] ∈ z → y = x⟫}
     have read a : θ.denote ρ a ↔ ∀ t x, V.model.PairMember J a t G.val → V.model.PairMember J t x F → x = a := by
       simp only [θ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
         Formula.satisfies_orderedPairMem_iff J, Formula.satisfies_extensionalEq_iff_eq V.zf.1]
@@ -159,7 +157,7 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
         obtain_dep ⟨r,s',ra,rs,hp'⟩ := (step.2 pair).mp hpt
         obtain ⟨rfl,_⟩ := kpair_injective_l K.native_l hp hp'
         have eq := (read r.val).mp (ih r.val (mem.mpr ra)) s.val y ((edge r s G).mp rs) sy
-        exact eq.symm ▸ mem.mpr ra
+        balance [eq.symm]
       · intro ya
         obtain ⟨r,ra,rfl⟩ := (full a₀ y).mp ya
         obtain_dep ⟨s,rs⟩ := step.1 r ra
@@ -181,7 +179,7 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
   · intro S hS
     -- 在地面中收集该支撑实际用到的条件，另纳入一个已接受条件。
     letₛ Y := ⟪B₀ ∪ (⋃(⋃(⋃S as Y₁) as Y₂) as Y₃)⟫
-    obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z χ η Y
+    obtainₛ D from ZF.separation_exists_d Z χ η Y
     have bD := (hD b).mpr ⟨(hY b).mpr (.inl bB),(cond b).mpr (hP _ hb₀)⟩
     have dP x (h : K.native_l.mem x D) := (cond x).mp ((hD x).mp h).2
     have ds : Supp_d K.native_l D S := by
@@ -199,7 +197,7 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
       obtain_dep ⟨hx,eq⟩ := (jrow x y).mp xy
       exact ⟨S,eq ▸ hx,ds⟩
     -- 将恒等图的第 i 项装配成有序对名称，其值为地对象 i 与名字 i 的值。
-    obtain_dep ⟨t,nt⟩ := nseq_exists_l K.native_l Z bD hj jname
+    obtain_dep ⟨t,nt⟩ := fillₛ nseq_exists_l via [bD, hj]
     obtain_dep ⟨f,tf⟩ := total' t (from_set dP nt.1)
     have pair_val {r s v : K.native_l.Domain} {x y z : V.model.Domain}
         (hv : Npair_d K.native_l D r s v) (rx : V.model.PairMember J r.val x F)
@@ -221,8 +219,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
         (rx : V.model.PairMember J r.val x F) (sy : V.model.PairMember J s.val y F)
         (vz : V.model.PairMember J v.val z F) : KPair_d V.model z x y := by
       obtain_dep ⟨a,c,ha,hc,hd⟩ := hv
-      obtain_dep ⟨u,au⟩ := total' a (from_set dP (npair_name_l K.native_l Z nr nr ha))
-      obtain_dep ⟨w,cw⟩ := total' c (from_set dP (npair_name_l K.native_l Z nr ns hc))
+      obtain_dep ⟨u,au⟩ := total' a (from_set dP (fillₛ npair_name_l via [ha]))
+      obtain_dep ⟨w,cw⟩ := total' c (from_set dP (fillₛ npair_name_l via [hc]))
       exact ⟨u.val,w.val,fun q => (pair_val ha rx rx au q).trans ⟨fun h => h.elim (fun e => e) (fun e => e),Or.inl⟩,
         pair_val hc rx sy cw,pair_val hd au cw vz⟩
     have members z : V.model.mem z f.val ↔ ∃ i : K.native_l.Domain, ∃ y,
@@ -238,14 +236,14 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
         have ni : Name_d K.native_l D i := ⟨S,hi,ds⟩
         obtain_dep ⟨c,cc,nc,_⟩ := zf_check_l K.native_l Z bD i
         obtain_dep ⟨q,cq⟩ := nkpair_l K.native_l Z D c i
-        obtain_dep ⟨z',qz'⟩ := total' q (from_set dP (nkpair_name_l K.native_l Z nc ni cq))
+        obtain_dep ⟨z',qz'⟩ := total' q (from_set dP (fillₛ nkpair_name_l via []))
         have zq : z'.val = z := by balance [kpair_unique_l, kval, check, V.zf.1]
         exact ⟨q,b,(nt.2 q b).mpr ⟨bD,i,i,c,(jrow i i).mpr ⟨hi,rfl⟩,cc,cq⟩,hb₀,zq ▸ qz'⟩
     refine ⟨f,fun a x => ⟨?_,?_⟩,fun z hz => ?_⟩
     · rintro ⟨q,p,qp⟩
       obtain_dep ⟨i,y,hi,iy,qi⟩ := (members q).mp qp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l V.model qi p
-      exact ⟨i,hi,rfl,iy⟩
+      balance via []
     · rintro ⟨i,hi,rfl,iy⟩
       obtain_dep ⟨q,qp⟩ := J.total i.val x
       exact ⟨q,qp,(members q).mpr ⟨i,x,hi,iy,qp⟩⟩

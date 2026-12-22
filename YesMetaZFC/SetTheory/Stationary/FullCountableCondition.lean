@@ -44,8 +44,8 @@ private theoremₛ ft_count_injection_choice_l {ω A X} (union : M.IsUnionOf X A
     refine ⟨f,(power f).mpr (fun p hp => ?_),(read a f).mpr fi⟩
     obtain_dep ⟨x,n,pair⟩ := fi.1.1.1 p hp
     have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
-    exact (hP p).mpr ⟨x,(union x).mpr ⟨a,ha,fi.1.input_mem_of_pairMember edge⟩,
-      n,fi.1.output_mem_of_pairMember edge,pair⟩)
+    exact (hP p).mpr ⟨x,(union x).mpr ⟨a,ha,by chaseₛ⟩,
+      n,by chaseₛ,pair⟩)
   exact ⟨S,F,fn,fun a f edge => (read a f).mp (choice a f edge)⟩
 
 private theoremₛ ft_count_mark_refine_l {ω δ V A X S F x q} (hw : M.IsOmega ω)
@@ -66,18 +66,18 @@ private theoremₛ ft_count_mark_refine_l {ω δ V A X S F x q} (hw : M.IsOmega 
   case value =>
     intro t ht
     obtain_dep ⟨a, ha, cap⟩ := (ft_le_read_l Z.1 uy union qA).2 t (cq t ht)
-    obtain_dep ⟨f, _, af⟩ := fn.2.2 a ha
-    obtain_dep ⟨n, nw, xn⟩ := (choice a f af).1.2.2 x ((cap x).mpr ⟨((hC t).mp ht).2, xX⟩)
+    chaseₛ [fn] at a as ⟨f, _, af⟩
+    chaseₛ [(choice a f af)] at x as ⟨n, nw, xn⟩
     refine ⟨n, sub n (wX n nw), ⟨a, ha, f, cap, af, xn⟩, ?_⟩
     rintro m ⟨b, _, g, tb, bg, xm⟩
     have ab := Sp_inter_d.unique_l Z.1 cap tb
     chaseₛ
   obtain_dep ⟨n,T,_,tstat,hT⟩ := fs_normal_l I h hw cstat hK (fun t n tn => by
-    chaseₛ)
+    balance via [])
   have tq : M.MemberSubset T q := fun t ht => cq t ((hT t).mp ht).1
   obtain_dep ⟨tcond,tq'⟩ := ft_stationary_refine_l I Z hw rank ⟨qV,Y,P,uy,stat⟩ uy tq tstat
   have reads t (ht : M.mem t T) := ((graph t n).mp ((hT t).mp ht).2).2
-  obtain_dep ⟨t,ht⟩ := tstat.2.2.1
+  obtainₛ t from tstat.2.2.1
   exact_pack ⟨T,n,tcond,tq,tq',color (reads t ht),
     ft_le_trans_l Z.1 tq' qA,reads⟩
 
@@ -99,9 +99,9 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     obtainₛ D, sep := ⟪q ∈ Q | ∃ n ∈ ω, Ft_count_mark_d(A, X, F, q, x, n)⟫
     obtain_dep ⟨q,gq,qd⟩ := gen.meets A ga D (by
       intro p hp
-      obtain_dep ⟨T,n,tc,sub,Tp,hn,mark⟩ := ft_count_mark_refine_l h hw rank union wX hx
-        fn choice (carrier.valid p hp.1) ((order p A).mp hp.2.2).2.2
-      have tQ := carrier.subset p T hp.1 sub tc
+      obtain_dep ⟨T,n,tc,sub,Tp,hn,mark⟩ := fillₛ ft_count_mark_refine_l via
+        [carrier.valid p hp.1, ((order p A).mp hp.2.2).2.2]
+      haveₛ tQ := carrier.subset via [hp.1]
       exact ⟨T,⟨tQ,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ tQ),(order T p).mpr ⟨tQ,hp.1,Tp⟩⟩,
         (sep T).mpr ⟨tQ,⟨n,hn,mark⟩⟩⟩)
     balance via [((sep q).mp qd).2]
@@ -112,7 +112,7 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     obtain_dep ⟨_,Yt,_,ut,st⟩ := carrier.valid T (gen.proper T gT).1
     obtain_dep ⟨_,Yp,_,up,_⟩ := carrier.valid p (gen.proper p gp).1
     obtain_dep ⟨_,Yq,_,uq,_⟩ := carrier.valid q (gen.proper q gq).1
-    obtain_dep ⟨t,ht⟩ := st.2.2.1
+    obtainₛ t from st.2.2.1
     obtain_dep ⟨v,hv,cv⟩ := (ft_le_read_l Z.1 ut up ((order T p).mp tp).2.2).2 t ht
     obtain_dep ⟨w,hw',cw⟩ := (ft_le_read_l Z.1 ut uq ((order T q).mp tq).2.2).2 t ht
     obtain_dep ⟨a,_,f,ca,af,xf⟩ := px.2 v hv
@@ -137,7 +137,7 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
       obtain rfl := kpair_unique_l E z.1 pair' (image_kpair_l e ef pair)
       obtain_dep ⟨u,m,p,mark⟩ := ((law _ _).mp ((ee _ _ _).mpr entry)).2.2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p pair
-      exact ⟨q₀,gq,mark⟩
+      balance via []
     · rintro ⟨q,gq,mark⟩
       have vD := (hD v).mpr ⟨x,hx,n,hn,pair⟩
       have qL := (law q v).mpr ⟨(hW q).mpr (Or.inl (gen.proper q gq).1),
@@ -150,7 +150,7 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     intro x hx
     obtain ⟨a,ha,rfl⟩ := (ef X x).mp hx
     obtain_dep ⟨q,n,gq,hn,m⟩ := choose a ha
-    exact ⟨e n,(read a n ha hn).mpr ⟨q,gq,m⟩⟩
+    balance via []
   case unique =>
     intro x hx n n' hn hn'
     obtain ⟨a,ha,rfl⟩ := (ef X x).mp hx
@@ -159,7 +159,7 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     obtain_dep ⟨p,gp,pm⟩ := (read a m ha hm).mp hn
     obtain_dep ⟨q,gq,qm⟩ := (read a m' ha hm').mp hn'
     obtain_dep ⟨_,F,inj,fa,fa'⟩ := joint gp gq pm qm
-    exact congrArg e (inj.1.1.2 a m m' fa fa')
+    balance [congrArg, inj.1.1.2]
   refine ⟨f,ff,fun x y n xn yn => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (ef X x).mp (ff.input_mem_of_pairMember xn)
   obtain ⟨b,hb,rfl⟩ := (ef X y).mp (ff.input_mem_of_pairMember yn)

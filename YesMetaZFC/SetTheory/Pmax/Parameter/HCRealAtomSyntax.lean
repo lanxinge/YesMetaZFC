@@ -28,11 +28,8 @@ theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
   obtain_dep ⟨R,wf,mems⟩ := wf_membership_l Z T
   let ρ : Env M 5 := ⟨fun i => [F,G,f,g,s].get i,fun _ => T⟩
   let φ : UnarySchema 5 := {
-    code := closedₛ .forallE (.forallE (.forallE
-      (.imp (rd_entry0_m (.bound 2) (.bound 3) (.bound 4))
-        (.imp (rd_entry0_m (.bound 1) .newest (.bound 5))
-          (.imp (kc_bit_m (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1))
-            (Formula.extensionalEq (.bound 3) .newest)))))) }
+    code := closedₛ set! (x y z f g b) ⟪∀ r s t, ⌜rd_entry0_m⌝ₚ(r, x, y) → ⌜rd_entry0_m⌝ₚ(s, t, z) →
+      ⌜kc_bit_m⌝ₚ(f, g, b, r, s) → x = t⟫ }
   have sat a : φ.denote ρ a ↔ ∀ i j v, Rd_entry_d i a F → Rd_entry_d j v G → Kc_bit_d f g s i j → a = v := by
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,kc_bit_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
@@ -50,16 +47,16 @@ theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
     · intro ca
       obtain_dep ⟨k,kw,kc,ki⟩ := left.child_l ia ca
       obtain_dep ⟨l,lw,lj,kl⟩ := forth k kw ki
-      obtain_dep ⟨d,_,ld⟩ := right.fn_l.2.1 l ((right.2.1 l lw).mpr lj.1)
+      chaseₛ [right.fn_l, ((right.2.1 l lw).mpr lj.1)] at l as ⟨d,_,ld⟩
       have cT := (left.fn_l.bound_l kc).2
       have eq := (sat c).mp (ih c cT ((mems c a).mpr ⟨cT,aT,ca⟩)) k l d kc ld kl
-      exact eq.symm ▸ (right.edge_l ld jv).mp lj
+      balance [eq.symm, right.edge_l]
     · intro cv
       obtain_dep ⟨l,lw,lc,lj⟩ := right.child_l jv cv
       obtain_dep ⟨k,kw,ki,kl⟩ := back l lw lj
-      obtain_dep ⟨d,dT,kd⟩ := left.fn_l.2.1 k ((left.2.1 k kw).mpr ki.1)
+      chaseₛ [left.fn_l, ((left.2.1 k kw).mpr ki.1)] at k as ⟨d,dT,kd⟩
       have da := (left.edge_l kd ia).mp ki
-      chaseₛ
+      balance via []
   exact (sat a).mp (wf_rel_ind_l Z wf φ ρ step a (left.fn_l.bound_l ia).2) i j v ia jv ij
 
 /-- 实际分离左右坍塌图中的相等值对，并以原二值编码把该关系放进实数。 -/
@@ -79,13 +76,13 @@ theoremₛ kc_match_complete_l ..
   obtain_dep ⟨a,ia,ja⟩ := (bit i j).mp ij
   constructor
   · intro k kw ki
-    obtain_dep ⟨d,_,kd⟩ := left.fn_l.2.1 k ((left.2.1 k kw).mpr ki.1)
+    chaseₛ [left.fn_l, ((left.2.1 k kw).mpr ki.1)] at k as ⟨d,_,kd⟩
     obtain_dep ⟨l,lw,ld,lj⟩ := right.child_l ja ((left.edge_l kd ia).mp ki)
-    exact ⟨l,lw,lj,(bit k l).mpr ⟨d,kd,ld⟩⟩
+    balance via []
   · intro l lw lj
-    obtain_dep ⟨d,_,ld⟩ := right.fn_l.2.1 l ((right.2.1 l lw).mpr lj.1)
+    chaseₛ [right.fn_l, ((right.2.1 l lw).mpr lj.1)] at l as ⟨d,_,ld⟩
     obtain_dep ⟨k,kw,kd,ki⟩ := left.child_l ia ((right.edge_l ld ja).mp lj)
-    exact ⟨k,kw,ki,(bit k l).mpr ⟨d,kd,ld⟩⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_HCRealBisimulation
@@ -264,9 +261,9 @@ theoremₛ kc_mem_truth_l {ω z A B f g b c D T F x E Y G y}
   constructor
   · rintro ⟨s,_,hm,test⟩
     obtain_dep ⟨j,jw,zj,jz⟩ := (kc_mem_point_sat_l Z.1 index.fst hz zw).mp test
-    obtain_dep ⟨v,_,jv⟩ := right.fn_l.2.1 j ((right.2.1 j jw).mpr jz.1)
-    have eq := kc_match_sound_l Z left right hm left.root_l jv zj
-    exact eq.symm ▸ (right.edge_l jv right.root_l).mp jz
+    chaseₛ [right.fn_l, ((right.2.1 j jw).mpr jz.1)] at j as ⟨v,_,jv⟩
+    haveₛ eq := kc_match_sound_l via [left.root_l]
+    balance [eq.symm, right.edge_l, right.root_l]
   · intro xy
     obtain_dep ⟨j,jw,jx,jz⟩ := right.child_l right.root_l xy
     obtain_dep ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right

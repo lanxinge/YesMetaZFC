@@ -24,11 +24,11 @@ include hw inf h u sq agree wide br
 
 omit hw inf h u sq agree wide br in
 theoremₛ Dj_iterable_d.subset_lower_l (Z : M.Models ZF) {κ X U x}
-    (it : Dj_iterable_d (ZF.modelsKP Z) κ X U)
-    (xx : M.mem x X) (sub : M.MemberSubset x κ) : Dj_lower_d (ZF.modelsKP Z) x := by
+    (it : Dj_iterable_d k κ X U)
+    (xx : M.mem x X) (sub : M.MemberSubset x κ) : Dj_lower_d k x := by
   have ok := (it.stage_l Z).ordinal
   obtain_dep ⟨d, Y, W, _, _, kd, lim, step, _, _⟩ := dj_compare_l Z ok it it
-  let I := kp_pair_l (ZF.modelsKP Z)
+  let I := kp_pair_l k
   obtain_dep ⟨H, rank⟩ := ZF.v_exists_l I Z lim.1
   obtain_dep ⟨T, rt⟩ := ZF.v_exists_l I Z ok
   exact .inr ⟨d, Y, W, H, step.iterable_l Z it, rank, (step.subsets_l Z sub).mp xx,
@@ -48,7 +48,7 @@ theoremₛ small_initial_l {b Y} (ba : M.mem b a) (ly : Ja_value_d U b Y)
     apply ra_cut_iff_l.mpr
     intro x
     exact (ra_cut_iff_l.mp tr x).trans (and_congr_right fun xy => (same x xy).symm)
-  have st := br.stage.restrict_l Z (br.ordinal.mem ba) (ja_value_congr_l K (br.ordinal.mem ba) ly same) sub ky tr
+  haveₛ st := br.stage.restrict_l via [Z, br.ordinal.mem ba, ja_value_congr_l K (br.ordinal.mem ba) ly same]
   have cc : Dj_cc_d ω κ W := fun _ fn =>
     h.family_meet_l Z hw sq agree wide u sm (fun x xw => (raw.1 x xw).2) fn
       (fun _ x ix => (raw.1 x (fn.bound_l ix).2).1)
@@ -67,11 +67,11 @@ private theoremₛ shrink_l {b Y x} (ob : M.IsOrdinal b) (ly ky) (xy : M.mem x Y
 theoremₛ proper_l .. (ba ly xy xk) : Dj_lower_d k x := by
   have ob := br.ordinal.mem ba
   by_cases ky : M.mem κ Y
-  · obtain_dep ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩ := br.shrink_l C hw inf h u ob ly ky xy xk
+  · obtain_dep ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩ := fillₛ br.shrink_l via []
     have da := ordinal_down_l k od br.ordinal db ba
     have sm := br.generated_l Z hw sq od lt (ja_value_mem_l K da lt br.level) kt
       (fun i ir => ((kr i).mp ir).imp_right (Z.1.eq_of_same_members i κ)) gen
-    obtain_dep ⟨_, _, _, it⟩ := br.small_initial_l C hw h u sq agree wide da lt kt sm
+    obtain_dep ⟨_, _, _, it⟩ := fillₛ br.small_initial_l via []
     exact it.subset_lower_l Z xt xk
   · exact .inl ⟨b, Y, ⟨ob, (h.toDj_hull_map_d.normal_l Z hw u).below_l Z ob ly ky⟩, xy⟩
 

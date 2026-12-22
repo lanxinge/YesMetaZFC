@@ -32,7 +32,7 @@ theoremₛ Li_pair_d.raise_prefix_l
     ∃ β Y d H s, M.SuccessorOf β μ ∧ V_d I β Y ∧ Smem_d I d Y H ∧
       Tt_realized_d I ω d Y H q s δ U D v ∧
       (∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) := by
-  obtain_dep ⟨V,hV⟩ := ZF.v_exists_l I hZF hδ.1
+  obtainₛ V from ZF.v_exists_l I hZF hδ.1
   obtain_dep ⟨one,so,ho⟩ := hw.1.2 e heω
   have zero : M.IsOrdinalAddition I ν ν e := (ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl
   have add := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mpr
@@ -47,7 +47,7 @@ theoremₛ Li_pair_d.raise_prefix_l
   obtain_dep ⟨t,zt,sb⟩ := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mp add'
   have et := (ZF.ordinalAddition_zero_iff hZF I empty).mp zt
   subst t
-  obtain_dep ⟨s,v',cut,drop',full⟩ := type'.dcp_l hZF hw succ pool
+  obtain_dep ⟨s,v',cut,drop',full⟩ := fillₛ type'.dcp_l via []
   have ev := drop.2.unique_l I hZF.1 drop'.2
   subst v'
   refine_pack ⟨β,Y,d,H,s,sb,hY,upper,full,fun i x hi => ?_⟩
@@ -123,7 +123,7 @@ theoremₛ tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z 
     · exact ⟨χ, hχ, Or.inl rfl, Or.inr gt⟩
   obtain_dep ⟨ξ, hξ, χξ, κξ⟩ := bound
   obtain_dep ⟨τ, _, _, C, V, Q, q', _, w, hξτ, hτδ, hτ, _, lang, _, realized, _, el⟩ :=
-    choose n r type.finite targetTuple ξ hξ
+    (fillₛ choose via [type.finite, hξ])
   have κτ := κξ.elim (fun eq => eq.symm ▸ hξτ) (hτ.1.transitive ξ hξτ κ)
   have witness : Ts_at_d hZF ω δ l s' n V Q w η :=
     ts_at_prefix_l hZF hω hY lower realized (fun i hi => (succ i).mpr (Or.inl hi)) kept

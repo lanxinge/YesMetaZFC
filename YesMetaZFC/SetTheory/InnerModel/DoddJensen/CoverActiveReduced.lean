@@ -30,42 +30,42 @@ theoremₛ mem_l (xz : Rd_entry_d x z r.e) (yw : Rd_entry_d y w r.e) : M.mem x y
 theoremₛ pred_l (xz : Rd_entry_d x z r.e) : M.mem x r.D ↔ M.mem z V := by
   obtain_dep ⟨_,_,_,_,src,dst,f⟩ := r.embedding
   exact ((f.s0_l I).pred_l k src dst xz).trans
-    ((ra_cut_iff_l.mp h.t.cut z).trans (and_iff_right (f.inject.1.output_mem_of_pairMember xz)))
+    ((ra_cut_iff_l.mp h.t.cut z).trans (and_iff_right (by chaseₛ)))
 
 theoremₛ omega_l : M.mem ω r.β :=
   (r.cut (r.fixed _ h.mark.naturals)).mpr (h.low _ (h.height.transitive _ h.mark.small _ h.mark.naturals))
 
 theoremₛ original_l (ix : Rd_entry_d i x r.c) :
     ∃ z, Rd_entry_d i z h.r.N ∧ Rd_entry_d x z r.e := by
-  obtain_dep ⟨z,_,iz⟩ := h.r.column.2.1 i (r.length _ (r.column.bound_l ix).1)
+  chaseₛ [h.r.column, (r.length _ (r.column.bound_l ix).1)] at i as ⟨z,_,iz⟩
   exact ⟨z,iz,r.point ix iz⟩
 
-theoremₛ inc_l (ij : M.mem i j) (ix : Rd_entry_d i x r.c) (jy : Rd_entry_d j y r.c) : M.mem x y := by
+theoremₛ inc_l (ij : M.mem i j) (ix) (jy : Rd_entry_d j y r.c) : M.mem x y := by
   obtain_dep ⟨_,iz,xz⟩ := r.original_l Z ix
   obtain_dep ⟨_,jw,yw⟩ := r.original_l Z jy
   exact (r.mem_l Z xz yw).mpr (h.r.inc_l Z ij iz jw)
 
 theoremₛ cofinal_l (xb : M.mem x r.β) : ∃ i y, M.mem i l ∧ Rd_entry_d i y r.c ∧ M.mem x y := by
-  obtain_dep ⟨z,za,xz⟩ := r.onto.1.1.2.2 x (r.tall x xb)
+  chaseₛ [r.onto, (r.tall x xb)] at x as ⟨z,za,xz⟩
   obtain_dep ⟨i,A,il,a,za'⟩ := r.span.earlier_l Z h.t r.limit za
-  obtain_dep ⟨y,_,iy⟩ := r.column.2.1 i il
+  chaseₛ [r.column] at i as ⟨y,_,iy⟩
   obtain_dep ⟨w,iw,yw⟩ := r.original_l Z iy
   exact ⟨i,y,il,iy,(r.mem_l Z xz yw).mpr (h.cutoff_l Z a iw za' ((r.cut xz).mp xb))⟩
 
-theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix : Rd_entry_d i x r.c) (wy : M.mem w x) :
+theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix) (wy : M.mem w x) :
     ∃ j y, M.mem j i ∧ Rd_entry_d j y r.c ∧ M.mem w y := by
   obtain_dep ⟨z,iz,xz⟩ := r.original_l Z ix
   obtain_dep ⟨v,_,wv⟩ := r.onto.1.1.2.2 w
-    (r.trans_l Z x (r.onto.1.1.input_mem_of_pairMember xz) w wy)
+    (r.trans_l Z x (by chaseₛ [r.onto.1.1]) w wy)
   obtain_dep ⟨j,u,ji,ju,vu⟩ := (h.r.cont_l Z li iz v).mp ((r.mem_l Z wv xz).mp wy)
-  obtain_dep ⟨y,_,jy⟩ := r.column.2.1 j (r.limit.1.transitive i (r.column.bound_l ix).1 j ji)
+  chaseₛ [r.column, (r.limit.1.transitive i (r.column.bound_l ix).1 j ji)] at j as ⟨y,_,jy⟩
   exact ⟨j,y,ji,jy,(r.mem_l Z wv (r.point jy ju)).mpr vu⟩
 
 theoremₛ limit_l : M.IsLimitOrdinal r.β := by
   refine ⟨r.ordinal,⟨ω,r.omega_l Z⟩,?_⟩
   intro x xb
   obtain_dep ⟨_,y,_,iy,xy⟩ := r.cofinal_l Z xb
-  exact ⟨y,(r.column.bound_l iy).2,xy⟩
+  balance [r.column.bound_l]
 
 theoremₛ height_l (full : l = θ) : r.β = θ := by
   rcases KP.ordinal_trichotomy_l k r.ordinal h.t.ordinal with eq | lt | gt

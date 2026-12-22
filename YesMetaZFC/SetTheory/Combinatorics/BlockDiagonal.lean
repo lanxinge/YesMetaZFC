@@ -52,7 +52,7 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
       balance via [ht]
     have hne : ∃ x, M.mem x T := Classical.byContradiction fun h => hn
       (ZF.exists_inclusionInjection Z I (fun x hx => (h ⟨x, hx⟩).elim))
-    obtain ⟨x, hx⟩ := hne
+    obtainₛ x from hne
     obtainₛ D, hD' := ⟪y ∈ ω | Bl_point_d(B, C, R, i, y)⟫ using I
     obtain ⟨y, hy, hm⟩ := KP.mem_minimal_exists_d K ⟨x, (hD' x).mpr ⟨nat ht x hx, T, ht, hx⟩⟩
     obtain ⟨hyω, S, hs, hyS⟩ := (hD' y).mp hy
@@ -84,7 +84,7 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
     obtain ⟨A, _, hiA, _, _, ht⟩ := pick i T hiT
     balance [hw, sub, ((ht x).mp hx).1] via [hY.2.2 i (hC.input_mem_of_pairMember hiA)]
   · rintro ⟨n, hn, h⟩
-    obtain ⟨T, _, ht⟩ := FF.2.2 n hn
+    chaseₛ [FF] at n as ⟨T, _, ht⟩
     obtain ⟨_, V, _, hv, hnT, hs⟩ := pick n T ht
     obtain ⟨D, hD, d, hd⟩ := h V hv
     obtainₛ e, he := ⟪T ↪ D⟫ using I via (fun x hx =>
@@ -96,18 +96,18 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
     obtain ⟨D, _, hD, cover⟩ := fe_finite_cover_l I Z hω hS (fun T hT => by
       obtain ⟨i, _, hit⟩ := (hs T).mp hT
       obtain ⟨_, V, _, hv, _, hT⟩ := pick i T hit
-      exact ⟨(hP T).mp (FF.output_mem_of_pairMember hit),
+      exact ⟨(hP T).mp (by chaseₛ),
         ZF.finite_subset_l I Z (hBF V hv) (fun x hx => ((hT x).mp hx).2.2)⟩)
     refine ⟨D, hD, fun x hx => ?_⟩
     obtain ⟨_, i, hi, T, hit, hxT⟩ := (spec x).mp hx
     obtain ⟨A', _, hiA', _, _, hT⟩ := pick i T hit
-    obtain ⟨V, _, hiV⟩ := hY.2.2 i hi
+    chaseₛ [hY] at i as ⟨V, _, hiV⟩
     have hxV := sub i A' V hiA' hiV x ((hT x).mp hxT).1
     rcases (hω.isOrdinal K).compare_eq_l Z.1 hi hn with h | h | h
     · subst i
       exact Or.inl (hY.1.2 n V A hiV hnA ▸ hxV)
     · exact Or.inr (cover T ((hs T).mpr ⟨i, h, hit⟩) x hxT)
-    · exact Or.inl (hdec n i A V h hnA hiV x hxV)
+    · balance [Or.inl, hdec]
   · intro e he
     obtain ⟨D, hD, hd⟩ := ho e he
     exact ⟨D, hD, fun x hx => hd x ((spec x).mp hx).1⟩
@@ -122,12 +122,12 @@ theoremₛ bl_diag_extract_l (Z) {ω W B P N C E κ a} (hω hBF hBD hP) (hN : M.
       (∀ i A, M.PairMember I i A C → Fe_subset_d I ω Q A) ∧
       ∀ e, M.mem e E → Fe_orth_d I ω Q e := by
   let K := ZF.modelsKP Z
-  obtain ⟨_, R, _, hR, hr, ho⟩ := fe_diag_union_l I Z hω hP hN hC hb hκ ha hE horth
+  obtain ⟨_, R, _, hR, hr, ho⟩ := fillₛ fe_diag_union_l via []
   obtain ⟨J, hJ, hw, hfin⟩ := bl_width_ideal_l I Z hω W B
   have packet i (hi : M.mem i ω) : ∃ T, Bl_pick_d I B C R i T := by
-    obtain ⟨A, _, hiA⟩ := hC.2.2 i hi
-    obtainₛ D, hD := ⟪z ∈ A | z ∉ R⟫
-    obtainₛ Y, hY := ⟪z ∈ A | z ∈ R⟫
+    chaseₛ [hC] at i as ⟨A, _, hiA⟩
+    letₛ D := ⟪z ∈ A | z ∉ R⟫
+    letₛ Y := ⟪z ∈ A | z ∈ R⟫
     obtain ⟨hAW, hp⟩ := hpos i A hiA
     have hDJ := hfin D (fun x hx => hAW x ((hD x).mp hx).1) ((fe_subset_iff_diff_l I Z hD).mp (hr i A hiA))
     have hy : ¬ Bl_bound_d I B Y i := by
@@ -143,7 +143,7 @@ theoremₛ bl_diag_extract_l (Z) {ω W B P N C E κ a} (hω hBF hBD hP) (hN : M.
     have hex : ∃ V T, M.mem V B ∧ ¬ M.CardinalLessOrEqual I T i ∧
         (∀ x, M.mem x T ↔ M.mem x Y ∧ M.mem x V) := Classical.byContradiction fun h =>
       hy (fun V hv => by
-        obtainₛ T, hT := ⟪z ∈ Y | z ∈ V⟫
+        letₛ T := ⟪z ∈ Y | z ∈ V⟫
         exact ⟨T, hT, Classical.byContradiction (fun ht => h ⟨V, T, hv, ht, hT⟩)⟩)
     obtain ⟨V, T, hv, ht, hT⟩ := hex
     exact ⟨T, A, V, hiA, hv, ht, fun x => (hT x).trans ((and_congr_left fun _ => hY x).trans and_assoc)⟩
@@ -162,18 +162,18 @@ theoremₛ bl_diag_packets_l (Z) .. (hω hBF hBD hP hN hC hY hb hκ ha hE sub hw
       (∀ i A, M.PairMember I i A Y → Fe_subset_d I ω Q A) ∧
       ∀ e, M.mem e E → Fe_orth_d I ω Q e := by
   let K := ZF.modelsKP Z
-  obtain ⟨_, R, _, hR, hr, ho⟩ := fe_diag_union_l I Z hω hP hN hC hb hκ ha hE horth
+  obtain ⟨_, R, _, hR, hr, ho⟩ := fillₛ fe_diag_union_l via []
   refine bl_diag_take_l I Z hω hBF hBD hP hC hY sub hw hdec (fun x hx => ((hR x).mp hx).1) ho ?_
   intro i hi
-  obtain ⟨A, hA, hiA⟩ := hC.2.2 i hi
+  chaseₛ [hC] at i as ⟨A, hA, hiA⟩
   obtain ⟨b, hb, tail⟩ := (fe_subset_tail_l I Z hω ((hP A).mp hA)).mp (hr i A hiA)
   obtain ⟨V, T, hV, hsize, hT⟩ := large i A hiA b hb
-  obtainₛ S, hS := ⟪z ∈ A | z ∈ R⟫
-  obtainₛ U, hU := ⟪z ∈ S | z ∈ V⟫
+  letₛ S := ⟪z ∈ A | z ∈ R⟫
+  letₛ U := ⟪z ∈ S | z ∈ V⟫
   have hu x : M.mem x U ↔ M.mem x A ∧ M.mem x R ∧ M.mem x V :=
     ((hU x).trans (and_congr_left fun _ => hS x)).trans and_assoc
   obtainₛ _, hTU := ⟪T ↪ U⟫ using I via (fun x hx => by
-    chaseₛ)
+    balance via [])
   exact ⟨U, A, V, hiA, hV, fun ⟨_, h⟩ => hsize (ZF.exists_compositionInjection Z I hTU h), hu⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

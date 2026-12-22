@@ -41,14 +41,13 @@ private theorem ordinalClassFunction_of_arithmetic
     · intro α hα hPrevious value hValue
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with hEmpty | ⟨predecessor, hPredOrd, hSucc⟩ | hLimit
-      · exact hZero hEmpty hValue
+      · balance [hZero]
       · have hPredMem : ℳ.mem predecessor α := (hSucc predecessor).mpr (Or.inr fun _ => Iff.rfl)
         exact hSuccStep hPredOrd hSucc (fun prev hPrev => hPrevious predecessor hPredMem prev hPrev) hValue
       · obtain_dep ⟨range, hRange, hUnion⟩ := hLimitStep hLimit hValue
         refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
         intro member hMember
-        obtain_dep ⟨index, hIndex, hMemberValue⟩ := (hRange member).mp hMember
-        balance [hPrevious]
+        balance via [(hRange member).mp hMember]
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 固定序数左参数的序数加法是序数值类函数。 -/

@@ -74,7 +74,7 @@ theoremₛ formula_witnessBound_le
       · balance [Nat.le_trans, ih, Nat.le_max_right]
 
 /-- 针对一个焦点公式与当前有限上下文计算下一枚全局新见证编号。 -/
-noncomputable def freshWitnessIndex
+noncomputable defₛ freshWitnessIndex
     (focus : Sentence (HSignature σ))
     (Γ : Context (HSignature σ) []) : Nat :=
   Nat.max (Formula.witnessBound focus) (witnessBound Γ)
@@ -82,8 +82,7 @@ noncomputable def freshWitnessIndex
 omit [DecidableEq σ.SortSymbol] in
 /-- 焦点公式不含其计算出的新见证编号。 -/
 theoremₛ focus_avoids_freshWitnessIndex
-    (focus : Sentence (HSignature σ))
-    (Γ : Context (HSignature σ) [])
+    (focus Γ)
     (sort : σ.SortSymbol) :
     ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) focus := by
   balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_max_left]
@@ -199,21 +198,21 @@ structure Stage {T : Theory (HSignature σ)} (background : Background T) where
 namespace Stage
 
 /-- 任意一致的有限闭句上下文都可直接作为构造种子。 -/
-noncomputable def seed {T : Theory (HSignature σ)}
-    (background : Background T)
+noncomputable defₛ seed ..
+    (background)
     (sentences : List (Sentence (HSignature σ)))
     (hConsistent : Derives.Consistent T sentences) :
     Stage background :=
   ⟨sentences, hConsistent⟩
 
 /-- 空上下文是默认初始阶段。 -/
-noncomputable def initial {T : Theory (HSignature σ)}
-    (background : Background T) : Stage background :=
+noncomputable defₛ initial ..
+    (background) : Stage background :=
   seed background [] background.consistent
 
 /-- 若闭句不可推出，则其否定给出一致反例种子。 -/
-noncomputable def refutation_seed {T : Theory (HSignature σ)}
-    (background : Background T)
+noncomputable defₛ refutation_seed ..
+    (background)
     (sentence : Sentence (HSignature σ))
     (hNotDerives : ¬ Derives T [] sentence) :
     Stage background :=
@@ -281,7 +280,7 @@ theoremₛ not_mem_of_negative
     hNegative.wf_consistent _ (by
       intro target hTarget
       rcases List.mem_cons.mp hTarget with rfl | hTarget
-      · exact Or.inr hSentence
+      · balance [Or.inr]
       · have hNegated : target = .neg sentence := by
           simpa using hTarget
         balance [Or.inl])
@@ -289,10 +288,10 @@ theoremₛ not_mem_of_negative
   balance [Derives.neg_elim, Derives.assumption, List.mem_cons_self, List.mem_cons_of_mem]
 
 /-- 正分支不是存在式时，只需保留 Lindenbaum 插入结果。 -/
-private noncomputable def positive_without_witness
+private noncomputable defₛ positive_without_witness
     {T : Theory (HSignature σ)}
     {background : Background T}
-    (current : Stage background)
+    (current)
     {sentence : Sentence (HSignature σ)}
     (hPositive : Derives.WF_Candidate T
       (Theory.insert sentence (Theory.ofList current.sentences)))
@@ -406,11 +405,10 @@ theoremₛ nonempty
     }⟩
 
 /-- 经典选择固定一个扩张；全部可信性质仍来自 `nonempty` 的证明。 -/
-noncomputable def choose
-    {T : Theory (HSignature σ)}
-    {background : Background T}
-    (current : Stage background)
-    (sentence : Sentence (HSignature σ)) :
+noncomputable defₛ choose
+    ..
+    {background}
+    (current sentence) :
     Extension current sentence :=
   Classical.choice (nonempty current sentence)
 
@@ -419,11 +417,11 @@ end Extension
 /-! ## 公平迭代与极限候选 -/
 
 /-- 候选理论决定每条闭句或其否定。 -/
-noncomputable def Decides (candidate : Theory (HSignature σ)) : Prop :=
+noncomputable defₛ Decides (candidate : Theory (HSignature σ)) : Prop :=
   ∀ sentence, candidate sentence ∨ candidate (.neg sentence)
 
 /-- 候选理论中的每个存在闭句都有一枚 Henkin 常量见证。 -/
-noncomputable def Witnessed (candidate : Theory (HSignature σ)) : Prop :=
+noncomputable defₛ Witnessed (candidate) : Prop :=
   ∀ sort (body : Formula (HSignature σ) [sort] []),
     candidate (.existsE sort body) →
       ∃ index,
@@ -444,7 +442,7 @@ namespace Construction
 noncomputable section
 
 /-- 按公平调度递归生成有限闭句阶段。 -/
-noncomputable def stage {T : Theory (HSignature σ)}
+noncomputable defₛ stage {T : Theory (HSignature σ)}
     {background : Background T}
     (initial : Stage background)
     (schedule : Schedule σ) : Nat → Stage background
@@ -454,9 +452,9 @@ noncomputable def stage {T : Theory (HSignature σ)}
         (schedule.sentence index)).next
 
 @[simp]
-theoremₛ stage_zero {T : Theory (HSignature σ)}
-    {background : Background T}
-    (initial : Stage background) (schedule : Schedule σ) :
+theoremₛ stage_zero ..
+    {background}
+    (initial schedule) :
     stage initial schedule 0 = initial :=
   rfl
 
@@ -521,9 +519,9 @@ theoremₛ witness_at {T : Theory (HSignature σ)}
     (schedule.sentence index)).witness sort body hShape hMember
 
 /-- 极限候选是全部有限阶段的并。 -/
-noncomputable def candidate {T : Theory (HSignature σ)}
-    {background : Background T}
-    (initial : Stage background) (schedule : Schedule σ) :
+noncomputable defₛ candidate ..
+    {background}
+    (initial schedule) :
     Theory (HSignature σ) :=
   fun sentence =>
     ∃ index, sentence ∈ (stage initial schedule index).sentences
@@ -624,9 +622,9 @@ theoremₛ candidate_witnessed
   exact ⟨witnessIndex, candidate_of_stage hWitness⟩
 
 /-- 公平调度生成完整 Henkin 候选。 -/
-noncomputable def result {T : Theory (HSignature σ)}
-    {background : Background T}
-    (initial : Stage background) (schedule : Schedule σ) :
+noncomputable defₛ result ..
+    {background}
+    (initial schedule) :
     Result background where
   candidate := candidate initial schedule
   wf := ⟨candidate_finitelyConsistent⟩

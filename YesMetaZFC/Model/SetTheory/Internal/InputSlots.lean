@@ -56,7 +56,7 @@ theoremₛ sbc_slots_l (hw : M.IsOmega ω) (bw : M.mem b ω) :
     · intro a c x ax cx
       rcases (read a x).mp ax with old | ⟨rfl,rfl⟩
       · rcases (read c x).mp cx with also | ⟨rfl,rfl⟩
-        · exact inj.2 a c x old also
+        · balance [inj.2]
         · exact (KP.mem_irrefl_d k _ (inj.1.output_mem_of_pairMember old)).elim
       · rcases (read c _).mp cx with old | ⟨rfl,_⟩
         · exact (KP.mem_irrefl_d k _ (inj.1.output_mem_of_pairMember old)).elim

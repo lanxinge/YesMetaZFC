@@ -32,10 +32,10 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
   obtain_dep ⟨R, hR, hr⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := D) (by
     intro s hsD
     obtain_dep ⟨i, hi, x, _, hs⟩ := (hD s).mp hsD
-    obtain_dep ⟨y, _, hsy⟩ := hF.2.2 s hsD
+    chaseₛ [hF] at s as ⟨y, _, hsy⟩
     obtain_dep ⟨j, hj, _⟩ := hω.1.2 i hi
-    obtain ⟨t, ht⟩ := I.total j y
-    exact ⟨t, (hψ s t).mpr ⟨i, x, j, y, hs, ht, hj, hsy⟩⟩) (by
+    obtainₛ t from I.total j y
+    balance via []) (by
     intro s _ t u ht hu
     obtain_dep ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
     obtain_dep ⟨i', x', j', y', hs', hu, hj', hy'⟩ := (hψ s u).mp hu
@@ -50,9 +50,9 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
     obtain_dep ⟨j', hj', hjω⟩ := hω.1.2 i hi
     have hej := Structure.SuccessorOf.eq hZF.1 hj' hj
-    exact (hD t).mpr ⟨j, hej ▸ hjω, y, hF.output_mem_of_pairMember hy, ht⟩)
+    exact (hD t).mpr ⟨j, hej ▸ hjω, y, by chaseₛ, ht⟩)
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
-  obtain ⟨s, hs⟩ := I.total o a
+  obtainₛ s from I.total o a
   obtain_dep ⟨G, hG, hz, hg⟩ := ZFC.iterate_l I hZF hω hR ((hD s).mpr ⟨o, hoω, a, ha, hs⟩)
   have coords : ∀ i, M.mem i ω → ∀ s, M.PairMember I i s G → ∃ x, I.Codes s i x := by
     apply hω.induction (fun i => ∀ s, M.PairMember I i s G → ∃ x, I.Codes s i x)
@@ -60,20 +60,20 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
       let θ : UnarySchema 1 := {
         code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
           (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
-      obtain ⟨C, hC⟩ := separation_exists_d hZF θ δ ω
+      obtainₛ C from separation_exists_d hZF θ δ ω
       exact ⟨C, fun i => by simpa only [schema_read, θ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, I.realizes] using! hC i⟩
     · intro e he t het
       have heo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
       chaseₛ
     · intro i hi ih j hij t hjt
-      obtain_dep ⟨r, _, hir⟩ := hG.2.2 i hi
+      chaseₛ [hG] at i as ⟨r, _, hir⟩
       obtain ⟨x, hri⟩ := ih r hir
-      obtain_dep ⟨i', x', j', y, hr', ht', hji, _⟩ := (hψ r t).mp ((hr r t).mp (hg i j r t hij hir hjt)).2
+      obtain_dep ⟨i', x', j', y, hr', ht', hji, _⟩ := (hψ r t).mp ((hr r t).mp (fillₛ hg via [])).2
       obtain ⟨hei, _⟩ := I.injective hri hr'
       subst i'
       have hej := Structure.SuccessorOf.eq hZF.1 hji hij
-      exact ⟨y, hej ▸ ht'⟩
+      balance via []
   let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
   let θ : BinarySchema 1 := { code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
     (𝒞.code .newest (.bound 2) (.bound 1))) }
@@ -87,20 +87,20 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
     obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp hx
     obtain_dep ⟨t, hit, ht⟩ := (hθ i y).mp hy
     have he := hG.1.2 i s t his hit
-    exact (I.injective hs (he.symm ▸ ht)).2) (by
+    balance [I.injective]) (by
     intro i x _ hx
     obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp hx
-    obtain_dep ⟨j, _, y, hy, hs'⟩ := (hD s).mp (hG.output_mem_of_pairMember his)
-    exact (I.injective hs' hs).2 ▸ hy)
+    obtain_dep ⟨j, _, y, hy, hs'⟩ := (hD s).mp (by chaseₛ)
+    balance [I.injective])
   refine ⟨Q, hQ, ?_, ?_⟩
   · intro e he
     have heo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
-    exact (hq e a).mpr ⟨heo.symm ▸ hoω, (hθ e a).mpr ⟨s, hz e he, heo.symm ▸ hs⟩⟩
+    balance [hq]
   · intro i j x y hij hix hjy
     obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp ((hq i x).mp hix).2
     obtain_dep ⟨t, hjt, ht⟩ := (hθ j y).mp ((hq j y).mp hjy).2
-    obtain_dep ⟨i', x', j', y', hs', ht', _, hsy⟩ := (hψ s t).mp ((hr s t).mp (hg i j s t hij his hjt)).2
+    obtain_dep ⟨i', x', j', y', hs', ht', _, hsy⟩ := (hψ s t).mp ((hr s t).mp (fillₛ hg via [])).2
     obtain ⟨_, hey⟩ := I.injective ht' ht
-    exact ⟨s, hs, hey ▸ hsy⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.ZF

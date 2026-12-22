@@ -60,7 +60,7 @@ theoremₛ aw_path_length_l (ext sep)
     · intro z zero t ht zt
       exact ⟨fun _ _ _ p hp => (zero p hp).elim,fun i is iz _ => (zero i is).elim⟩
     · intro i iw ih j ij t ht jt
-      obtain_dep ⟨s,sT,is⟩ := path.2.1 i iw
+      chaseₛ [path] at i as ⟨s,sT,is⟩
       obtain_dep ⟨n,nw,m,mw,fs,ft,nm,st⟩ := next i j s t ij is jt
       have facts := ih s sT is
       have within := facts.1 n nw fs
@@ -75,13 +75,13 @@ theoremₛ aw_path_length_l (ext sep)
         exact ((ij p).mp hp).elim (fun pI => (nm p).mpr (.inl (within p pI)))
           (fun e => (ext.eq_of_same_members p i e).symm ▸ im)
       · rcases (ij k).mp kji with lt | eq
-        · exact fun p hp => st p (facts.2 k lt u uT ku p hp)
+        · balance [facts.2]
         · have e := ext.eq_of_same_members k i eq
           chaseₛ
   intro j t jt
   have jT := path.bound_l jt
   obtain_dep ⟨a,b⟩ := all j jT.1 t jT.2 jt
-  exact ⟨a,fun i s hi hs => b i hi s (path.bound_l hs).2 hs⟩
+  chaseₛ
 
 private set_predicate Aw_used_d / aw_used_m (ω T H p) in M :=
   ⟪∃ n ∈ ω, ∃ t ∈ T, rd_entry0_sat_l(n,t,H) ∧ p ∈ t⟫
@@ -95,7 +95,7 @@ theoremₛ aw_path_union_l (ext sep)
     (path next) :
     ∃ f, Fn0_d ω X f ∧ ∀ p, M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
   have cols := aw_path_length_l ext sep hw ord path next
-  obtainₛ f, hf := ⟪p ∈ P | ∃ n ∈ ω, ∃ t ∈ T, rd_entry0_sat_l(n, t, H) ∧ p ∈ t⟫ via₀ sep
+  letₛ f := ⟪p ∈ P | ∃ n ∈ ω, ∃ t ∈ T, rd_entry0_sat_l(n, t, H) ∧ p ∈ t⟫ via₀ sep
   have read p : M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
     refine (hf p).trans ⟨?_,?_⟩
     · balance via []
@@ -112,10 +112,10 @@ theoremₛ aw_path_union_l (ext sep)
   refine ⟨f,⟨fun p hp => (square p).mp ((hf p).mp hp).1,?_,?_⟩,read⟩
   · intro i iw
     obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨t,tT,jt⟩ := path.2.1 j jw
+    chaseₛ [path] at j as ⟨t,tT,jt⟩
     obtain_dep ⟨m,mw,ft⟩ := word t tT
-    obtain_dep ⟨x,xX,ix⟩ := ft.2.1 i ((cols j t jt).1 m mw ft i ij.predecessor_mem)
-    exact ⟨x,xX,(edge i x).mpr ⟨j,t,jt,ix⟩⟩
+    chaseₛ [ft, ((cols j t jt).1 m mw ft i ij.predecessor_mem)] at i as ⟨x,xX,ix⟩
+    balance via []
   · intro i _ x _ y _ ix iy
     obtain_dep ⟨j,s,js,is⟩ := (edge i x).mp ix
     obtain_dep ⟨k,t,kt,it⟩ := (edge i y).mp iy

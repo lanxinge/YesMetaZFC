@@ -37,7 +37,7 @@ theoremₛ sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
   · intro hh x hx
     have hxX := hX D hDX x hx
     obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hxX
-    exact (read x g hxX hu).mp (hh x g hxX hu) hx
+    balance [read]
   · exact fun hh x g hx hu => (read x g hx hu).mpr (hh x)
 
 theoremₛ sfm_collect_l (hZF) {ω n F r i j s t b} (hω hF hr hi hj hs) (ht : M.mem t ω) (hsi) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t)
@@ -66,18 +66,18 @@ theoremₛ sfm_collect_l (hZF) {ω n F r i j s t b} (hω hF hr hi hj hs) (ht : M
         (sbin_agree_l I hZF hF hb hr hi hj hE hf hg (hu.agree_l I htb) hx hy).trans
         (sbin_value_l I hZF.1 hv hw)
       apply (sbin_value_l I hZF.1 hv hw).trans
-      rw [a₂ X R E v ((hE v).mpr hvf), a₁ X R E v y C hE ((hE v).mpr hvf) hjy htC,
+      rw [a₂ X R E v ((hE v).mpr hvf), (fillₛ a₁ via [R, (hE v).mpr hvf]),
         ← h₁.sat_l I hZF hF hr X R E v]
       exact and_congr memC val.symm
-    rw [a₃ X R E c g D hX hm hE hg ((hu.2 s D).mpr (Or.inr ⟨hst, hD⟩))]
+    rw [(fillₛ a₃ via [(hu.2 s D).mpr (Or.inr ⟨hst, hD⟩)])]
     exact forall_congr' fun x => imp_congr_right fun hx =>
       ⟨fun ⟨y, hy, hh⟩ => ⟨y, by balance [Iff.mp, point, hX]⟩,
         fun ⟨y, hy, hh⟩ => ⟨y, hX C hC y hy, (point x y (hX D hDX x hx) (hX C hC y hy)).mpr ⟨hy, hh⟩⟩⟩
   rw [a₄ X R E f hf]
   constructor
-  · exact fun ⟨C, g, hc, hu, hh⟩ => ⟨C, hc, (body C g hc hu).mp hh⟩
+  · balance via []
   · rintro ⟨C, hc, hh⟩
     obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hc
-    exact ⟨C, g, hc, hu, (body C g hc hu).mpr hh⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Internal

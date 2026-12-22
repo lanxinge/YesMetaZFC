@@ -24,15 +24,14 @@ theoremₛ rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t}
       M.MemberSubset A C ↔ M.MemberSubset B F := by
     constructor
     · intro inc s sb
-      obtain_dep ⟨_,x,xa,sx⟩ := (p s).mp sb
-      balance [Iff.mpr, q.value_l, inc]
+      balance [Iff.mpr, q.value_l, inc] via [(p s).mp sb]
     · intro inc x xa
       obtain ⟨s,sx⟩ := onto x (bounds A AP x xa)
-      exact (q.value_l ft sx).mp (inc s ((p.value_l ft sx).mpr xa))
+      balance [q.value_l, p.value_l]
   obtain_dep ⟨A,AP,top⟩ := images E h.field.top
   have eq := hE.eq_of_same_members A D (fun x => ⟨bounds A AP x,fun xd => by
     obtain ⟨s,sx⟩ := onto x xd
-    exact (top.value_l ft sx).mp (ft.bound_l sx).1⟩)
+    balance [top.value_l]⟩)
   subst A
   have fromU {B} (BV : M.mem B V) : ∃ A, M.mem A U ∧ Pull_d E t A B := by
     obtain_dep ⟨A,AP,ab⟩ := images B (h.admissible B BV)
@@ -84,7 +83,7 @@ theoremₛ rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t}
     obtain_dep ⟨F,FQ,cf⟩ := pulls C CP
     have d s : M.mem s F ↔ M.mem s E ∧ ¬ M.mem s B := by
       by_cases se : M.mem s E
-      · obtain_dep ⟨x,xd,sx⟩ := ft.2.1 s se
+      · chaseₛ [ft] at s as ⟨x,xd,sx⟩
         exact (cf.value_l ft sx).trans ((diff x).trans
           (and_congr (iff_of_true xd se) (not_congr (ab.value_l ft sx).symm)))
       · exact iff_of_false (fun sf => se ((cf s).mp sf).1) (fun h => se h.1)

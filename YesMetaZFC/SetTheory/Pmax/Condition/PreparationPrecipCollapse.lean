@@ -32,7 +32,7 @@ theoremₛ co_preparation_precip_collapse_l {ω η χ K H c d S R f : M.Domain} 
     let E := ext_structure_l (il_weak_names_l kp wf Q) U
     ∀ e : L.Domain → E.Domain, (∀ x, (e x).val = ground_map_l L wf x) →
       Formula.satisfies (⟨e ∘ v,fun _ => e (v 0)⟩ : Env E 2) co_prepared_precip_m := by
-  have kV := mh_h_kp_l CM hw reg.isLimitOrdinal wχ hH dst
+  haveₛ kV := mh_h_kp_l via [reg.isLimitOrdinal]
   have force := co_preparation_precip_force_l CM reg hH dst (Q := Q') (R := T') (b := p')
     w (ww.symm ▸ hw) hκ (ww.symm ▸ wχ) wd O' (ww.symm ▸ data) budget pQ pz
   have read := co_checked_force_collapse_l Z hw src dst map kp.1 kV.1 qw tw qw pw

@@ -12,7 +12,7 @@ set_option autoImplicit false
 theoremₛ open_substitute {bound free target : SetContext} (body : SetFormula (SetSort.set :: bound) free)
     (bs : VariableSubstitution signature bound [] target) (fs : VariableSubstitution signature free [] target) :
     (body.substituteMapped (VariableSubstitution.liftBound SetSort.set bs) (VariableSubstitution.weakenBound SetSort.set fs)).openBoundTop SetSort.set =
-      body.substituteMapped (VariableSubstitution.cons (.fvar .here) (fun entry => (bs entry).weakenFree SetSort.set))
+      body.substituteMapped (VariableSubstitution.cons vₘ[.here] (fun entry => (bs entry).weakenFree SetSort.set))
         (fun entry => (fs entry).weakenFree SetSort.set) := by
   unfold Formula.openBoundTop
   rw [Formula.substituteMapped_comp]
@@ -20,8 +20,8 @@ theoremₛ open_substitute {bound free target : SetContext} (body : SetFormula (
   · funext sort entry
     cases entry with
     | here => rfl
-    | there entry => exact Term.openBoundTop_weakenBound SetSort.set (bs entry)
+    | there entry => balance [Term.openBoundTop_weakenBound]
   · funext sort entry
-    exact Term.openBoundTop_weakenBound SetSort.set (fs entry)
+    balance [Term.openBoundTop_weakenBound]
 
 end YesMetaZFC.Automation.ObjectPositiveBinder

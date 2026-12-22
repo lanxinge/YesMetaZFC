@@ -45,9 +45,9 @@ theoremₛ Smap_d.slice_image_l ..
       (Formula.satisfies ρ φ ↔ Formula.satisfies σ φ) := by
   have values i : ∃ y : (rt_model_l (M := smdl_structure_l I (R := S) my.2.1) D nd).Domain,
       Rd_entry_d (ρ.bound i).val.val y.val.val j := by
-    obtain_dep ⟨y, hy, pair⟩ := map.1.1.2.2 (ρ.bound i).val.val (ρ.bound i).val.property
+    chaseₛ [map.1, (ρ.bound i).val.property] at (ρ.bound i).val.val as ⟨y, hy, pair⟩
     exact ⟨⟨⟨y, hy⟩, (map.relation_l I hZF hω mx my pair image).mp (ρ.bound i).property⟩, pair⟩
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice values
+  obtainₛ v from Classical.axiomOfChoice values
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let σ := (⟨v, fun _ => a⟩ : Env (rt_model_l (M := smdl_structure_l I (R := S) my.2.1) D nd) n)
@@ -73,9 +73,9 @@ theoremₛ smap_slice_peer_l {ω b B R x X S y Y T j k C₀}
     (ik : ∀ i, Rd_entry_d (v i) (σ.bound i).val.val k) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   let α : Env (smdl_structure_l I (R := R) mb.2.1) (n+1) :=
-    ⟨Fin.cases ⟨C₀, left.1.1.input_mem_of_pairMember iC⟩
-      (fun i => ⟨v i, left.1.1.input_mem_of_pairMember (ij i)⟩),
-      fun _ => ⟨C₀, left.1.1.input_mem_of_pairMember iC⟩⟩
+    ⟨Fin.cases ⟨C₀, by chaseₛ⟩
+      (fun i => ⟨v i, by chaseₛ⟩),
+      fun _ => ⟨C₀, by chaseₛ⟩⟩
   let β : Env (smdl_structure_l I (R := S) mx.2.1) (n+1) :=
     ⟨Fin.cases C (fun i => (ρ.bound i).val), fun _ => C⟩
   let γ : Env (smdl_structure_l I (R := T) my.2.1) (n+1) :=
@@ -99,15 +99,15 @@ theoremₛ smap_numeric_model_peer_l
     (values : ∀ i, ((ρ.bound i).val = w₁ ∧ (σ.bound i).val = w₂) ∨
       ∃ a, Rd_entry_d a (ρ.bound i).val z₁ ∧ Rd_entry_d a (σ.bound i).val z₂) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
-  have jl := root.omega_map_l I hZF hω mb mx left eb ex source
-  have kr := root.omega_map_l I hZF hω mb my right eb ey target
+  haveₛ jl := root.omega_map_l via [left]
+  haveₛ kr := root.omega_map_l via [right]
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val j ∧ Rd_entry_d a (σ.bound i).val k := by
     rcases values i with ⟨h,h'⟩ | ⟨a,ha,ha'⟩
-    · exact ⟨w₀,h.symm ▸ jl.1,h'.symm ▸ kr.1⟩
+    · balance [h.symm, jl.1, h'.symm, kr.1]
     · chaseₛ [root.injection.1.2, source.injection, jl, kr]
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice points
+  obtainₛ v from Classical.axiomOfChoice points
   let α : Env (smdl_structure_l I (R := R) mb.2.1) n :=
-    ⟨fun i => ⟨v i,left.1.1.input_mem_of_pairMember (hv i).1⟩,fun _ => ⟨w₀,root.member⟩⟩
+    ⟨fun i => ⟨v i,by chaseₛ⟩,fun _ => ⟨w₀,root.member⟩⟩
   exact (smap_source_l I hZF hω mb mx left φ closed α ρ (fun i => (hv i).1)).symm.trans
     (smap_source_l I hZF hω mb my right φ closed α σ (fun i => (hv i).2))
 
@@ -119,13 +119,13 @@ theoremₛ smap_numeric_slice_peer_l
     (values : ∀ i, ((ρ.bound i).val.val = w₁ ∧ (σ.bound i).val.val = w₂) ∨
       ∃ a, Rd_entry_d a (ρ.bound i).val.val z₁ ∧ Rd_entry_d a (σ.bound i).val.val z₂) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
-  have jl := root.omega_map_l I hZF hω mb mx left eb ex source
-  have kr := root.omega_map_l I hZF hω mb my right eb ey target
+  haveₛ jl := root.omega_map_l via [left]
+  haveₛ kr := root.omega_map_l via [right]
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val.val j ∧ Rd_entry_d a (σ.bound i).val.val k := by
     rcases values i with ⟨h, h'⟩ | ⟨a, ha, ha'⟩
-    · exact ⟨w₀, h.symm ▸ jl.1, h'.symm ▸ kr.1⟩
+    · balance [h.symm, jl.1, h'.symm, kr.1]
     · chaseₛ [root.injection.1.2, source.injection, jl, kr]
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice points
+  obtainₛ v from Classical.axiomOfChoice points
   exact smap_slice_peer_l hZF hω mb mx my left right C D ct dt nc nd iC iD φ closed ρ σ v
     (fun i => (hv i).1) (fun i => (hv i).2)
 

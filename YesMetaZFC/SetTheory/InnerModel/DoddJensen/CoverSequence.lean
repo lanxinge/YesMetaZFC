@@ -49,7 +49,7 @@ theoremₛ Dj_failure_d.top_size_l (n : D.IsHartogsNumber J t d) : M.CardinalLes
 theoremₛ Dj_failure_d.power_size_l {P} (no : ¬ Im_measurable_d Z)
     (n) (pow : Dj_power_d k ω δ P) : M.CardinalLessOrEqual I P δ := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have cd := KP.kp_cardinal_reflect_l l k e im.inj im.full (a := d) (hd.isCardinal Z I)
   have wd : D.mem o d := Eq.mpr (congrArg (fun z => M.mem z δ) eq) ((hd.2 ω (hw.isOrdinal k)).mpr inf.2)

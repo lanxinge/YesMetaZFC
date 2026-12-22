@@ -32,7 +32,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 从有界函数图、保序及稠密条件统一导出 `Dmap_d`。 -/
-private theoremₛ dmap_of_setFn_l (hZF : M.Models ZF) {J V P R F : M.Domain}
+private theoremₛ dmap_of_setFn_l (hZF : M.Models ZF) {J V P R F}
     (L : Cond_order_d M P R P) (fn : M.IsSetFunctionFromTo I F J P)
     (mapped : ∀ v v' p p', Entry_d M v p F → Entry_d M v' p' F → (Entry_d M p p' R ↔ Entry_d M v v' V))
     (dense : ∀ p, M.mem p P → ∃ v r, Entry_d M v r F ∧ Entry_d M r p R) :
@@ -44,7 +44,7 @@ private theoremₛ dmap_of_setFn_l (hZF : M.Models ZF) {J V P R F : M.Domain}
     fn.1.2 mapped (fun p hp _ => dense p hp)
 
 /-- 任意模型内空集均属于 `ω` 且作为零长序列映入任意字母表。 -/
-private theoremₛ empty_omega_seq_l (hZF : M.Models ZF) {ω o : M.Domain}
+private theoremₛ empty_omega_seq_l (hZF : M.Models ZF) {ω o}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o) :
     M.mem o ω ∧ ∀ Y, M.IsSetFunctionFromTo I o o Y := by
   obtain_dep ⟨o₀,empty₀,ho⟩ := hw.1.1
@@ -87,7 +87,7 @@ private theoremₛ fn_value_image_l (hZF : M.Models ZF) {V : Structure.{v}} {P�
     fn0_image_l hD hE inj full fn, read.image_l (KP.exists_pair (ZF.modelsKP hD)) hE.1 e inj full⟩
 
 /-- 利用不可数基数界把有限序列空间嵌入基数。 -/
-private theoremₛ fseq_card_bound_l {ω α κ Q} (hw : M.IsOmega ω)
+private theoremₛ fseq_card_bound_l {ω α κ Q} (hw)
     (hκ : M.IsUncountableCardinal I ω κ) (bound : M.MemberSubset α κ)
     (space : Fseq_space_d I ω α Q) : M.CardinalLessOrEqual I Q κ :=
   have infinite : M.IsInfiniteCardinal I ω κ :=
@@ -111,7 +111,7 @@ theoremₛ ft_order_l (n b P : M.Domain) : ∃ D U, Ft_order_d hZF n b P D U := 
 
 theoremₛ Fp_prefix_d.tail_factor_l {ω A n C S P R W}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W) :
+    (hw) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W) :
     ∃ b D U J V F, M.mem b C ∧ (∀ q, M.mem q C → Entry_d M q b S) ∧ Ft_order_d hZF n b P D U ∧
       M.mem b D ∧ (∀ t, M.mem t D → Entry_d M t b U) ∧
       Prod_d hZF C S D U J V ∧ Cond_order_d M J V J ∧ M.IsSetFunctionFromTo I F J P ∧
@@ -137,17 +137,17 @@ theoremₛ Fp_prefix_d.tail_factor_l {ω A n C S P R W}
     obtain_dep ⟨p, hp'', joined⟩ := combine q hq t ht
     refine ⟨p, hp'', ⟨q,t,qt,joined⟩, fun p' ⟨q',t',qt',joined'⟩ => ?_⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
-    exact joined.unique_l hZF.1 joined'
+    balance [joined.unique_l]
   have mapped v v' p p' (vp : Entry_d M v p F) (vp' : Entry_d M v' p' F) :
       Entry_d M p p' R ↔ Entry_d M v v' V := by
     obtain_dep ⟨hv,q,t,qt,joined⟩ := (graph v p).mp vp
     obtain_dep ⟨hv',q',t',qt',joined'⟩ := (graph v' p').mp vp'
     obtain_dep ⟨hq,ht⟩ := pair.components_l hZF hv qt
     obtain_dep ⟨hq',ht'⟩ := pair.components_l hZF hv' qt'
-    have le := joined.order_l hZF joined' ((stage.conditions q).mp hq).domain ((stage.conditions q').mp hq').domain
-      ((tail.conditions t).mp ht).2 ((tail.conditions t').mp ht').2
-    exact (product.order p p').trans ((and_iff_right (fn.output_mem_of_pairMember vp)).trans
-      ((and_iff_right (fn.output_mem_of_pairMember vp')).trans (le.trans ((and_congr
+    haveₛ le := joined.order_l via [((stage.conditions q).mp hq).domain, ((stage.conditions q').mp hq').domain,
+      ((tail.conditions t).mp ht).2, ((tail.conditions t').mp ht').2]
+    exact (product.order p p').trans ((and_iff_right (by chaseₛ)).trans
+      ((and_iff_right (by chaseₛ)).trans (le.trans ((and_congr
         ((stage.order q q').trans ⟨fun h => h.2.2,fun h => ⟨hq,hq',h⟩⟩).symm
         ((tail.order t t').trans ⟨fun h => h.2.2,fun h => ⟨ht,ht',h⟩⟩).symm).trans
         (pair.pair_order_l hZF hv hv' qt qt').symm))))
@@ -167,7 +167,7 @@ theoremₛ Fp_prefix_d.tail_factor_l {ω A n C S P R W}
     exact ⟨v,r,(graph v r).mpr ⟨(pair.pair v).mpr ⟨q,hq,t,ht,qt⟩,q,t,qt,joined⟩,
       (product.order r p).mpr ⟨(product.conditions r).mpr ⟨k,hk,fr⟩,hp,rp⟩⟩
   exact ⟨b,D,U,J,V,F,hb,top,tail,hbD,tailTop,pair,OP,fn,graph,
-    dmap_of_setFn_l hZF (product.order_l hZF) fn mapped dense⟩
+    (fillₛ dmap_of_setFn_l via [product.order_l hZF])⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -191,18 +191,18 @@ theoremₛ fp_block_pull_l {ω A W} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     ∃ k q, M.mem k ω ∧ Fp_at_d (kp_pair_l (ZF.modelsKP hM)) ω A k q ∧ e k = n ∧ e q = p := by
   letₛ Z := ⟪⋃W⟫
   obtain_dep ⟨S,rows⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hM)) hM hw Z
-  have rows' := image_fseq_l hM hN e inj full hw hw' rows
+  haveₛ rows' := image_fseq_l via []
   have fa' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fa
   have bounded : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) p n (e S) := by
     refine ⟨block.function,block.domain,fun i hi => ?_⟩
     obtain_dep ⟨s,is⟩ := (block.domain i).mp hi
     obtain_dep ⟨κ,m,ia,hm,fs⟩ := block.coordinates i s is
-    obtain ⟨κ₀,hκ₀,rfl⟩ := (full W κ).mp (fa'.output_mem_of_pairMember ia)
+    obtain ⟨κ₀,hκ₀,rfl⟩ := (full W κ).mp (by chaseₛ)
     have fs' : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) s m (e Z) := by
       refine ⟨fs.1,fs.2.1,fun j hj => ?_⟩
       chaseₛ
     exact ⟨s,(rows' s).mpr ⟨m,hm,fs'⟩,is⟩
-  obtain_dep ⟨k,q,hk,_,ek,eq⟩ := image_finite_function_pull_l hM hN e inj full hw hw' hn bounded
+  obtain_dep ⟨k,q,hk,_,ek,eq⟩ := fillₛ image_finite_function_pull_l via []
   exact_pack ⟨k,q,hk,(image_fp_at_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full).mpr (ek.symm ▸ eq.symm ▸ block),ek,eq⟩
 
 private theoremₛ fp_order_image_l {C S}
@@ -229,7 +229,7 @@ theoremₛ Fp_prefix_d.ground_image_l {ω A W n C S}
     obtain ⟨q,hq,rfl⟩ := (full C p).mp hp
     exact (image_fp_at_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full).mp ((stage.conditions q).mp hq)
   · intro block
-    obtain_dep ⟨k,q,hk,fq,ek,eq⟩ := fp_block_pull_l hM hN e inj full hw hw' fa ((image_member_l e inj full).mpr hn) block
+    obtain_dep ⟨k,q,hk,fq,ek,eq⟩ := fillₛ fp_block_pull_l via [fa, (image_member_l e inj full).mpr hn, block]
     have kn := inj ek
     subst k
     exact (full C p).mpr ⟨q,(stage.conditions q).mpr fq,eq⟩
@@ -243,13 +243,13 @@ theoremₛ Fp_product_d.ground_image_l {ω A W P R}
     obtain_dep ⟨n,hn,block⟩ := (product.conditions q).mp hq
     exact ⟨e n,(image_member_l e inj full).mpr hn,(image_fp_at_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full).mp block⟩
   · rintro ⟨n,hn,block⟩
-    obtain_dep ⟨k,q,hk,fq,_,eq⟩ := fp_block_pull_l hM hN e inj full hw hw' fa hn block
+    obtain_dep ⟨k,q,hk,fq,_,eq⟩ := fillₛ fp_block_pull_l via [block]
     exact (full P p).mpr ⟨q,(product.conditions q).mpr ⟨k,hk,fq⟩,eq⟩
 
 theoremₛ Fp_stage_d.ground_image_l {ω A W n C S b}
     (hw hw' fa hn)
     (stage : Fp_stage_d hM ω A n C S b) : Fp_stage_d hN (e ω) (e A) (e n) (e C) (e S) (e b) := by
-  refine ⟨stage.stage.ground_image_l hM hN e inj full hw hw' fa hn,?_,(image_member_l e inj full).mpr stage.member,?_⟩
+  refine ⟨(fillₛ stage.stage.ground_image_l via [hn]),?_,(image_member_l e inj full).mpr stage.member,?_⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (full S p).mp hp
     obtain_dep ⟨a,d,pair⟩ := stage.relation q hq
@@ -279,16 +279,16 @@ theoremₛ Prod_d.right_surjection_l {Q T P U C R b X Y} (product : Prod_d hZF Q
     let E := Internal.extension_l M hZF C R C G
     let J := kpair_interpretation_l E (extension_ext_l K hZF generic) (internal_pair_l K hZF generic)
     ∃ f, E.IsSetFunctionFromTo J f (j X) (j Y) ∧ E.IsSetSurjectiveOnto J f (j X) (j Y) := by
-  obtain_dep ⟨H,small,e,inj,full,over⟩ := product.right_extension_l hZF O L K hb top generic
+  obtain_dep ⟨H,small,e,inj,full,over⟩ := fillₛ product.right_extension_l via []
   let D := Internal.extension_l M hZF P U P H
   let E := Internal.extension_l M hZF C R C G
-  have hD := preserves_zf_l L hZF small
-  have hE := preserves_zf_l K hZF generic
-  obtain_dep ⟨a,ha⟩ := small.inhabited
+  haveₛ hD := preserves_zf_l via [L]
+  haveₛ hE := preserves_zf_l via [K]
+  obtainₛ a from small.inhabited
   obtain_dep ⟨k,checks,kfull,ki⟩ := check_map_l L hZF small ha
   have commute x : e (k x) = j x := (over x (k x)
     ((gval_check_map_l L hZF small ha k checks x (k x)).mpr rfl)).unique_l K hZF generic (ground x)
-  obtain_dep ⟨f,fn,onto⟩ := collapse.value_l hZF L small ha k ki kfull checks
+  obtain_dep ⟨f,fn,onto⟩ := fillₛ collapse.value_l via []
   have image := image_function_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e inj full fn
   refine ⟨e f,?_,?_⟩
   · simpa only [commute] using image
@@ -319,12 +319,12 @@ theoremₛ Prod_d.right_collapses_l {Q T P U C R b X Y a} (product O L K hb top 
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
   let ρ : Env M 12 := ⟨fun i => [Q,T,P,U,C,R,b,X,Y,a,t,w].get i,fun _ => w⟩
   let v : Fin 2 → Term 12 := Fin.cases (.bound 10) (fun _ => .bound 11)
-  have names : ∀ i, Name_d M C ((v i).eval ρ) := Fin.cases nt (fun _ => nw)
+  have names : ∀ i, Name_d M C ((v i).eval ρ) := by rowₛ [nt, nw]
   have nz : a ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ ha)
   have force := forces_of_generics_l φ coll_surj_s.code.closed α hα v (.bound 4) (.bound 5) (.bound 4) (.bound 9)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η K _ _ _ truth G generic accepted ξ values => by
       obtain_dep ⟨O,L,product,hb,top,collapse,ct,cw⟩ := (right_collapse_ctx_sat_l hN η _ _ _ _ _ _ _ _ _ _ _ _).mp truth
-      obtain_dep ⟨j,checks,_,_⟩ := check_map_l K hN generic accepted
+      obtain_dep ⟨j,checks,_,_⟩ := fillₛ check_map_l via []
       have ground x := (gval_check_map_l K hN generic accepted j checks x (j x)).mpr rfl
       obtain_dep ⟨f,fn,onto⟩ := product.right_surjection_l hN O L K hb top collapse generic j ground
       have eX := qval_unique_l (checks _ _ ct) (values 0)
@@ -336,7 +336,7 @@ theoremₛ Prod_d.right_collapses_l {Q T P U C R b X Y a} (product O L K hb top 
       · exact (Formula.satisfies_isSurjectiveOnto_iff _ (ξ.push f) .newest (.bound 1) (.bound 2)).mpr (eX ▸ eY ▸ onto))
     hZF ρ K names ha nz ((right_collapse_ctx_sat_l hZF ρ _ _ _ _ _ _ _ _ _ _ _ _).mpr ⟨O,L,product,hb,top,collapse,ct,cw⟩)
   -- 显式比较两个闭环境，避免为逐槽等式展开整个力迫递归。
-  let η : Env M 2 := ⟨Fin.cases t (fun _ => w),fun _ => w⟩
+  let η := { envₛ[M | t, w] with free := fun _ => w }
   have force' := (forces_env_l (B := C) (R := R) (z := C) hZF.1 φ coll_surj_s.code.closed
     ⟨fun i => (v i).eval ρ,ρ.free⟩ η (Fin.cases rfl (fun _ => rfl)) a).mp force
   exact_pack ⟨a,t,w,ha,K.refl a ha,ct,cw,force'⟩
@@ -377,13 +377,13 @@ theoremₛ fseq_pair_absorption_l {Q T P U b ω κ}
         (Gval_d M P U P F)
         (fun x => Gval_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G (j x)) := by
   obtain_dep ⟨C,R,product,OP⟩ := product_order_l hZF O L
-  obtain_dep ⟨g,iso⟩ := product.extension_l hZF O L OP top small hb j checks same K generic
+  obtain_dep ⟨g,iso⟩ := fillₛ product.extension_l via []
   have bound := ZF.infinite_product_l I hZF hw ⟨hκ.1,ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive ω hκ.2)⟩
     size (fseq_card_bound_l hZF hw hκ (fun _ hx => hx) space) product.pair
-  obtain_dep ⟨a,ha⟩ := g.inhabited
-  have collapse := product.right_collapses_l hZF O L OP (small.proper b hb).1 top
-    (fseq_psurj_l hZF hw space order ⟨ω,hκ.2⟩) (g.proper a ha).1
-  obtain_dep ⟨Γ,_,pulled,comparison⟩ := kripke_generic_l hZFC OP hw hκ bound space L order g ha collapse
+  obtainₛ a from g.inhabited
+  haveₛ collapse := product.right_collapses_l via
+    [(small.proper b hb).1, fseq_psurj_l hZF hw space order ⟨ω,hκ.2⟩, (g.proper a ha).1]
+  obtain_dep ⟨Γ,_,pulled,comparison⟩ := fillₛ kripke_generic_l via []
   exact ⟨Pull_generic_d M Γ (Prod_generic_d hZF C j G),pulled,comparison.trans_l iso⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -417,19 +417,19 @@ theoremₛ Fp_prefix_d.tail_extension_l {ω A n C S P R W}
               (Gval_d M P R P K) (fun x => Gval_d E (j D) (j U) (j D) G (j x)) := by
   let E := Internal.extension_l M hZF C S C H
   have O := stage.order_l hZF
-  have hE := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via []
   have L := product.order_l hZF
-  obtain_dep ⟨b,D,U,J,V,F,hb,top,tail,hbD,_,pair,OP,fn,graph,map⟩ := stage.tail_factor_l hZF product hw hn fa
-  obtain_dep ⟨a,ha⟩ := small.inhabited
-  have accepted := small.upward a b ha hb (top a (small.proper a ha).1)
+  obtain_dep ⟨b,D,U,J,V,F,hb,top,tail,hbD,_,pair,OP,fn,graph,map⟩ := fillₛ stage.tail_factor_l via []
+  obtainₛ a from small.inhabited
+  haveₛ accepted := small.upward via [top a (small.proper a ha).1]
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hZF small accepted
-  have tailOrder := image_cond_order_l (ZF.modelsKP hZF) hE.1 j inj full (tail.order_l hZF)
+  haveₛ tailOrder := image_cond_order_l via [ZF.modelsKP hZF, hE.1, tail.order_l hZF]
   refine_pack ⟨b,D,U,accepted,tail,hbD,j,inj,full,checks,tailOrder,fun G generic => ?_⟩
   obtain_dep ⟨prodG,iso⟩ := pair.extension_l hZF O (tail.order_l hZF) OP top small accepted j checks
     (fun _ _ _ _ => Iff.rfl) tailOrder generic
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   obtain_dep ⟨ho,topP⟩ := product.empty_top_l hZF hw empty
-  obtain_dep ⟨whole,comparison⟩ := map.push_extension_l hZF OP L ho topP prodG
+  obtain_dep ⟨whole,comparison⟩ := fillₛ map.push_extension_l via []
   let K := Push_generic_d P R F (Prod_generic_d hZF J j G)
   refine ⟨K,whole,?_,comparison.symm_l.trans_l iso⟩
   intro p
@@ -441,7 +441,7 @@ theoremₛ Fp_prefix_d.tail_extension_l {ω A n C S P R W}
     obtain ⟨t,ht,rfl⟩ := (full D t).mp (generic.proper t gt).1
     obtain_dep ⟨v,pt⟩ := (I).total p t
     have hv := (pair.pair v).mpr ⟨p,hpC,t,ht,pt⟩
-    obtain_dep ⟨r,hr,vr⟩ := fn.2.2 v hv
+    chaseₛ [fn] at v as ⟨r,hr,vr⟩
     obtain_dep ⟨_,q,t',qt,joined⟩ := (graph v r).mp vr
     obtain_dep ⟨eq, et⟩ := kpair_injective_l M qt pt; subst q t'
     exact_pack ⟨hpC,hpP,v,r,⟨hv,p,t,pt,hp,gt⟩,vr,(product.order r p).mpr
@@ -454,7 +454,7 @@ theoremₛ Fp_prefix_d.tail_extension_l {ω A n C S P R W}
     have qp : Fp_le_d I q p := fun i s is => by
       obtain_dep ⟨t, it, st⟩ := ((product.order r p).mp rp).2.2 i s is
       exact ⟨t, (cut.2 i t).mpr ⟨(((stage.conditions p).mp hpC).domain i).mpr ⟨s, is⟩, it⟩, st⟩
-    exact small.upward q p hq hpC ((stage.order q p).mpr ⟨(small.proper q hq).1, hpC, qp⟩)
+    balance [small.upward, stage.order, small.proper]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -493,7 +493,7 @@ theoremₛ fseq_pair_real_l {Q T P U b ω α κ}
   let E := Internal.extension_l M hZF Q T Q H
   let D := Internal.extension_l M hZF P U P F
   have hE := preserves_zf_l O hZF small
-  have hD := preserves_zf_l L hZF genericF
+  haveₛ hD := preserves_zf_l via [L, hZF]
   obtain_dep ⟨e,inj,full,fixed,_⟩ := iso.realize_l hE K generic hD.1
   have ground a : Gval_d M P U P F a (e (j a)) := (fixed a (e (j a))).mpr rfl
   refine ⟨F,genericF,iso,e,inj,full,ground,fun k τ x named =>
@@ -537,7 +537,7 @@ theoremₛ Fp_prefix_d.first_map_l {ω A o one C S κ P U}
   have onto p (hp : M.mem p P) : ∃ c, Entry_d M c p F := by
     obtain_dep ⟨ho,zero⟩ := empty_omega_seq_l hZF hw empty
     have zeroAt : Fp_at_d I ω A o o := ⟨(zero o).1,(zero o).2.1,fun _ _ ⟨z,_,hz⟩ => (empty z hz).elim⟩
-    obtain_dep ⟨c,fc,last⟩ := zeroAt.snoc_l hZF hw ho succ alphabet ((space p).mp hp)
+    obtain_dep ⟨c,fc,last⟩ := fillₛ zeroAt.snoc_l via [(space p).mp hp]
     exact ⟨c,(graph c p).mpr ⟨(stage.conditions c).mpr fc,
       (last.entries_l I hZF.1 zeroAt.domain o p).mpr (Or.inr ⟨rfl,rfl⟩)⟩⟩
   refine ⟨F,fn,graph,dmap_of_setFn_l hZF L fn ?_ (fun p hp => (onto p hp).elim fun c cp => ⟨c,p,cp,L.refl p hp⟩)⟩
@@ -554,7 +554,7 @@ theoremₛ Fp_prefix_d.first_map_l {ω A o one C S κ P U}
   · intro cd
     obtain_dep ⟨r,or,qr⟩ := ((stage.order c d).mp cd).2.2 o q oq
     have eq := ((stage.conditions c).mp hc).function.2 o r p or op
-    exact (order p q).mpr ⟨fn.output_mem_of_pairMember cp,fn.output_mem_of_pairMember dq,eq ▸ qr⟩
+    exact (order p q).mpr ⟨by chaseₛ,by chaseₛ,eq ▸ qr⟩
 
 theoremₛ Fp_prefix_d.first_generic_l {V : Structure.{v}} {ω A o one C S κ P U : M.Domain}
     (stage hw empty succ fa alphabet space L order)
@@ -562,17 +562,17 @@ theoremₛ Fp_prefix_d.first_generic_l {V : Structure.{v}} {ω A o one C S κ P 
     ∃ H : M.Domain → Prop, Generic_d M C S C H ∧
       Miso_over_d (Internal.extension_l M hZF C S C H) (Internal.extension_l M hZF P U P G) (Gval_d M C S C H) (Gval_d M P U P G) ∧
       ∀ k : M.Domain → V.Domain, ∀ τ x, Fn_value_d hZF k P U P ω τ G x → ∃ σ, Fn_value_d hZF k C S C ω σ H x := by
-  obtain_dep ⟨F,_,_,map⟩ := stage.first_map_l hZF hw empty succ fa alphabet space L order
+  obtain_dep ⟨F,_,_,map⟩ := fillₛ stage.first_map_l via []
   have O := stage.order_l hZF
-  obtain_dep ⟨p,hp⟩ := generic.inhabited
+  obtainₛ p from generic.inhabited
   have reg := map.regular_l L
   have hit := reg.dense_hit_l hZF L generic hp (fun q hq => map.dense q hq.1 hq.2.1)
-  have small := reg_generic_l O L hZF reg generic hit
-  have iso := map.ground_l hZF O L generic
+  haveₛ small := reg_generic_l via []
+  haveₛ iso := map.ground_l via []
   obtain_dep ⟨e,member,inj,onto,over⟩ := iso.symm_l
   have full := iso_full_of_onto_l member inj onto
-  have hE := preserves_zf_l L hZF generic
-  have hD := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via [L]
+  haveₛ hD := preserves_zf_l via [O]
   refine ⟨Pull_generic_d M F G,small,iso,fun k τ x named =>
     fn_value_image_l hZF hE hD inj full (fun a y hy => (over a y).mp hy) named⟩
 
@@ -599,16 +599,16 @@ theoremₛ Fp_prefix_d.named_real_l {ω A n C S P R W τ} {H G}
   subst H
   obtain_dep ⟨j,y,value,ground,fn,read⟩ := named
   obtain_dep ⟨small,e,inj,full,values,over⟩ := stage.extension_l hZF product hw hn fa generic
-  have hE := preserves_zf_l (stage.order_l hZF) hZF small
-  have hD := preserves_zf_l (product.order_l hZF) hZF generic
-  have target := values y τ value
-  have real := stage.real_value_l hZF hw hn fa product generic j ground value target fn
+  haveₛ hE := preserves_zf_l via [stage.order_l hZF]
+  haveₛ hD := preserves_zf_l via [product.order_l hZF]
+  haveₛ target := values via []
+  haveₛ real := stage.real_value_l via []
   exact ⟨⟨e ∘ j,e y,target,fun a => over a (j a) (ground a),
-    fn0_image_l hE hD inj full fn,
+    (fillₛ fn0_image_l via []),
     read.image_l (KP.exists_pair (ZF.modelsKP hE)) hD.1 e inj full⟩,
     fun y value => qval_unique_l target value ▸ real⟩
 
-theoremₛ Fp_prefix_d.countable_extend_l {ω A n C S P R W}
+theoremₛ Fp_prefix_d.countable_extend_l ..
     (stage product hw hn fa)
     (s : Nat → M.Domain) (onto : Function.Surjective s) {H}
     (small : Generic_d M C S C H) :
@@ -617,12 +617,12 @@ theoremₛ Fp_prefix_d.countable_extend_l {ω A n C S P R W}
         Fn_value_d hZF k P R P ω τ G x ∧
           ∀ y : (Internal.extension_l M hZF P R P G).Domain, Qval_d M P R P G τ y → Rp_value_d hZF ω A P R G y := by
   let E := Internal.extension_l M hZF C S C H
-  have hE := preserves_zf_l (stage.order_l hZF) hZF small
+  haveₛ hE := preserves_zf_l via [stage.order_l hZF]
   obtain_dep ⟨b,D,U,_,_,hb,j,inj,full,_,O,compose⟩ := stage.tail_extension_l hZF product hw hn fa small
   obtain_dep ⟨e,enum⟩ := extension_countable_l hZF (B := C) (R := S) (z := C) (G := H) s onto
   have positive : E.mem (j b) (j D) := (image_member_l j inj full).mpr hb
   have nz : j b ≠ j D := fun eq => KP.mem_irrefl_d (ZF.modelsKP hE) (j D) (eq ▸ positive)
-  obtain_dep ⟨K,generic,_⟩ := internal_generic_l O e enum positive nz
+  obtain_dep ⟨K,generic,_⟩ := fillₛ internal_generic_l via []
   obtain_dep ⟨G,g,keep,_⟩ := compose K generic
   exact ⟨G,g,keep,fun k τ x named => stage.named_real_l hZF product hw hn fa g keep k (τ := τ) (x := x) named⟩
 
@@ -658,13 +658,13 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
   obtain_dep ⟨ho,zero⟩ := empty_omega_seq_l hZF hw empty
   have hoQ := (smallSpace o).mpr ⟨o,ho,zero α⟩
   have top q (hq : M.mem q Q) : Entry_d M q o T := (smallOrder q o).mpr ⟨hq,hoQ,fun x hx => (empty x hx).elim⟩
-  obtain_dep ⟨a,ha⟩ := small.inhabited
-  have accepted := small.upward a o ha hoQ (top a (small.proper a ha).1)
+  obtainₛ a from small.inhabited
+  haveₛ accepted := small.upward via [top a (small.proper a ha).1]
   obtain_dep ⟨B,U,space,L,order⟩ := fseq_collapse_order_l hZF hw κ
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hZF small accepted
   let E := Internal.extension_l M hZF Q T Q H
   have hE := preserves_zf_l O hZF small
-  have oldOrder := image_cond_order_l (ZF.modelsKP hZF) hE.1 j inj full L
+  haveₛ oldOrder := image_cond_order_l via [ZF.modelsKP hZF, hE.1, L]
   obtain_dep ⟨e,enum⟩ := extension_countable_l hZF (B := Q) (R := T) (z := Q) (G := H) s onto
   have positive : E.mem (j o) (j B) := (image_member_l j inj full).mpr ((space o).mpr ⟨o,ho,zero κ⟩)
   obtain_dep ⟨K,big,_⟩ := internal_generic_l oldOrder e enum positive
@@ -678,7 +678,7 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
   obtain_dep ⟨i₂,mem₂,inj₂,onto₂,ground₂⟩ := firstIso.symm_l
   have full₂ := iso_full_of_onto_l mem₂ inj₂ onto₂
   have eq : (fun p => M.mem p C ∧ G p) = J := funext fun p => propext (keep p).symm
-  have lift := stage.extension_l hZF product hw hOne fa whole
+  haveₛ lift := stage.extension_l via [product, fa]
   rw [eq] at lift
   obtain_dep ⟨_,i₃,inj₃,full₃,values₃,ground₃⟩ := lift
   let ι := i₃ ∘ i₂ ∘ i₁
@@ -692,13 +692,13 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
     · rintro ⟨z,hz,rfl⟩
       exact (full₃ _ _).mpr ⟨i₂ (i₁ z),(full₂ _ _).mpr ⟨i₁ z,(full₁ a (i₁ z)).mpr ⟨z,hz,rfl⟩,rfl⟩,rfl⟩
   have fixed a y (hy : Gval_d M Q T Q H a y) : Gval_d M P R P G a (ι y) := by
-    have eq := (gval_check_map_l O hZF small accepted j checks a y).mp hy
+    have eq := (fillₛ gval_check_map_l via [checks, a, y]).mp hy
     subst y
     exact ground₃ a _ ((ground₂ a _).mp (ground₁ a))
   have capture ν (baseω : Gval_d M Q T Q H ω ν) x (fn : Fn0_d ν ν x) : Rp_value_d hZF ω A P R G (ι x) := by
-    have eqν := (gval_check_map_l O hZF small accepted j checks ω ν).mp baseω
+    have eqν := (fillₛ gval_check_map_l via [checks, ω, ν]).mp baseω
     subst ν
-    have fn₁ := fn0_image_l hE (preserves_zf_l L hZF genericF) inj₁ full₁ fn
+    haveₛ fn₁ := fn0_image_l via [preserves_zf_l L hZF genericF]
     haveₛ fn₂ := fn0_image_l via [preserves_zf_l L hZF genericF, preserves_zf_l (stage.order_l hZF) hZF first]
     obtain_dep ⟨τ,_,value⟩ := value_name_l (i₂ (i₁ x))
     have enter := stage.real_value_l (τ := τ) hZF hw hOne fa product whole
@@ -735,22 +735,22 @@ theoremₛ Rp_value_d.ground_image_l {ω A W P R}
     (ground : ∀ a, Gval_d N (e P) (e R) (e P) H a (k a))
     {x} (real : Rp_value_d hM ω A P R G x) :
     ∃ y, Rp_value_d hN (e ω) (e A) (e P) (e R) H y ∧ Fn_read_d (k ∘ e) j x y := by
-  have product' := product.ground_image_l hM hN e inj full hw hw' fa
+  haveₛ product' := product.ground_image_l via []
   have fa' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fa
   have hE := preserves_zf_l (product.order_l hM) hM g
   obtain_dep ⟨n,C,S,b,hn,stage,j₀,base₀,τ,z,vz,vx,fz⟩ := real
-  have stage' := stage.ground_image_l hM hN e inj full hw hw' fa hn
+  haveₛ stage' := stage.ground_image_l via []
   have hn' := (image_member_l e inj full).mpr hn
   obtain_dep ⟨small,f,fi,ff,values,over⟩ := stage.stage.extension_l hM product hw hn fa g
   obtain_dep ⟨small',f',_,ff',values',over'⟩ := stage'.stage.extension_l hN product' hw' hn' fa' h
-  have hD := preserves_zf_l (stage.stage.order_l hM) hM small
-  have hD' := preserves_zf_l (stage'.stage.order_l hN) hN small'
-  obtain_dep ⟨p,hp⟩ := small'.inhabited
+  haveₛ hD := preserves_zf_l via [stage.stage.order_l hM]
+  haveₛ hD' := preserves_zf_l via [stage'.stage.order_l hN]
+  obtainₛ p from small'.inhabited
   obtain_dep ⟨l,checks,_,_⟩ := check_map_l (stage'.stage.order_l hN) hN small' hp
   have base' a := (gval_check_map_l (stage'.stage.order_l hN) hN small' hp l checks a (l a)).mpr rfl
   have same' p : (M.mem p C ∧ G p) ↔ (N.mem (e p) (e C) ∧ H (e p)) :=
     and_congr (image_member_l e inj full).symm (same p)
-  obtain_dep ⟨σ,y,_,vy,fy,read⟩ := check_real_image_l hM hN e inj full (stage.stage.order_l hM) small small' same' j₀ base₀ l base' fz
+  obtain_dep ⟨σ,y,_,vy,fy,read⟩ := fillₛ check_real_image_l via [stage.stage.order_l hM]
   have moved := (read.image_l (KP.exists_pair (ZF.modelsKP hD)) hE.1 f fi ff).background_image_l f' ff'
     (fn0_function_l (ZF.modelsKP hD') fy).1.1
   have left : f ∘ j₀ = j := funext fun a => (over a (j₀ a) (base₀ a)).unique_l (product.order_l hM) hM g (base a)
@@ -772,7 +772,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 将 `Smem_d` 内层模型的全乘积与 `ω`、字母表函数一次提升至外层背景模型。 -/
-private theoremₛ smem_product_lift_l (hZF : M.Models ZF) {c X R : M.Domain}
+private theoremₛ smem_product_lift_l (hZF : M.Models ZF) {c X R}
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
     {ω A P T W}
@@ -786,7 +786,7 @@ private theoremₛ smem_product_lift_l (hZF : M.Models ZF) {c X R : M.Domain}
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have hw' : M.IsOmega ω.val := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have hw' : M.IsOmega ω.val := fillₛ image_omega_kp_l .. inj full native (ZF.modelsKP hZF) hw
   have fa' : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) A.val ω.val W.val :=
     image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fa
   exact ⟨hw', fa', product.ground_image_l native hZF Subtype.val inj full hw hw' fa⟩
@@ -798,10 +798,8 @@ variable (hZF : M.Models ZF) {c X R θ : M.Domain}
 include trans rank
 
 theoremₛ Smem_d.product_real_names_l
-    {ω A P T W}
-    (hw : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsOmega ω)
-    (fa : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsSetFunctionFromTo
-      (kp_pair_l (ZF.modelsKP native)) A ω W) (product : Fp_product_d native ω A P T)
+    ..
+    (hw fa product)
     {H} (generic : Generic_d M P.val T.val P.val H)
     (j : M.Domain → (Internal.extension_l M hZF P.val T.val P.val H).Domain)
     (ground : ∀ a, Gval_d M P.val T.val P.val H a (j a)) :
@@ -814,23 +812,23 @@ theoremₛ Smem_d.product_real_names_l
   let E := Internal.extension_l M hZF P.val T.val P.val H
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  obtain_dep ⟨hw', fa', product'⟩ := smem_product_lift_l hZF source trans native hw fa product
-  have g := generic.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val inj full
-  have hE := preserves_zf_l (product'.order_l hZF) hZF generic
+  obtain_dep ⟨hw', fa', product'⟩ := fillₛ smem_product_lift_l via []
+  haveₛ g := generic.ground_pull_l via [ZF.modelsKP native, hZF.1, inj]
+  haveₛ hE := preserves_zf_l via [product'.order_l hZF]
   refine ⟨g,fun x real => ?_⟩
   obtain_dep ⟨n,C,S,b,hn,stage,k,base,τ,y,value,target,fy⟩ := real
   -- 规范前缀唯一性同时固定条件域、顺序和顶条件。
   obtain ⟨n₀,hn₀,rfl⟩ := (full ω n).mp hn
   obtain_dep ⟨C₀,S₀,b₀,stage₀⟩ := product.stage_l native hw hn₀ fa
-  obtain_dep ⟨ec,es,eb⟩ := (stage₀.ground_image_l native hZF Subtype.val inj full hw hw' fa hn₀).unique_l hZF stage
+  obtain_dep ⟨ec,es,eb⟩ := (fillₛ stage₀.ground_image_l via []).unique_l hZF stage
   subst C S b
   obtain_dep ⟨small,f,fi,ff,keep,over⟩ := stage.stage.extension_l hZF product' hw' hn fa' generic
   let D := Internal.extension_l M hZF C₀.val S₀.val C₀.val (fun p => M.mem p C₀.val ∧ H p)
-  have hD := preserves_zf_l (stage.stage.order_l hZF) hZF small
+  haveₛ hD := preserves_zf_l via [stage.stage.order_l hZF]
   have commute a : f (k a) = j a :=
     (over a (k a) (base a)).unique_l (product'.order_l hZF) hZF generic (ground a)
   have same : f y = x := qval_unique_l (keep y τ value) target
-  obtain_dep ⟨q,hq⟩ := small.inhabited
+  obtainₛ q from small.inhabited
   obtain_dep ⟨k₀,kc,kf,_⟩ := check_map_l (stage.stage.order_l hZF) hZF small hq
   have eqk : k₀ = k := funext fun a => (gval_check_map_l (stage.stage.order_l hZF) hZF small hq k₀ kc a (k a)).mp (base a)
   subst k₀
@@ -845,7 +843,7 @@ theoremₛ Smem_d.product_real_names_l
     · rintro ⟨a₀,d₀,rfl,rfl,edge⟩
       have moved := (image_entry_iff_l f fi ff (KP.exists_pair (ZF.modelsKP hD)) hE.1 (k a₀) (k d₀) y).mp edge
       simpa only [commute,same] using moved
-  obtain ⟨σ,old⟩ := Smem_d.check_real_value_l hZF source trans rank native (stage₀.stage.order_l native) small named
+  obtain ⟨σ,old⟩ := fillₛ Smem_d.check_real_value_l via [stage₀.stage.order_l native]
   -- 原模型内的正则前缀包含保留已选定的规范名字。
   have restriction p : ((fun q => M.mem q C₀.val ∧ H q) ∘ (Subtype.val : N.Domain → M.Domain)) p ↔
       N.mem p C₀ ∧ (H ∘ Subtype.val) p := and_congr (image_member_l (M := N) (N := M) Subtype.val inj full) Iff.rfl
@@ -867,10 +865,10 @@ theoremₛ Smem_d.product_reals_l
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  obtain_dep ⟨hw', fa', product'⟩ := smem_product_lift_l hZF source trans native hw fa product
-  have hE := preserves_zf_l (product'.order_l hZF) hZF generic
-  obtain_dep ⟨g,names⟩ := Smem_d.product_real_names_l hZF source trans rank native hw fa product generic j ground
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨hw', fa', product'⟩ := fillₛ smem_product_lift_l via []
+  haveₛ hE := preserves_zf_l via [product'.order_l hZF]
+  obtain_dep ⟨g,names⟩ := fillₛ Smem_d.product_real_names_l via []
+  obtainₛ b from g.inhabited
   obtain_dep ⟨l,checks,_,_⟩ := check_map_l (product.order_l native) native g hb
   have base a := (gval_check_map_l (product.order_l native) native g hb l checks a (l a)).mpr rfl
   have forward y (real : Rp_value_d native ω A P T (H ∘ Subtype.val) y) :=
@@ -880,12 +878,11 @@ theoremₛ Smem_d.product_reals_l
     obtain_dep ⟨τ,⟨l₀,y,value,base₀,_,read⟩,old⟩ := names x real
     have eq : l₀ = l := funext fun a => (base₀ a).unique_l (product.order_l native) native g (base a)
     subst l₀
-    exact ⟨y,old y value,read⟩
+    balance via []
   · rintro ⟨y,real,read⟩
     obtain_dep ⟨z,rz,read'⟩ := forward y real
-    have fz := rz.function_l hZF hw' fa' product' generic j ground
-    have eq := read.unique_l (ZF.modelsKP hE) read' (fn0_function_l (ZF.modelsKP hE) fx).1.1
-      (fn0_function_l (ZF.modelsKP hE) fz).1.1
+    haveₛ fz := rz.function_l via [fa']
+    haveₛ eq := read.unique_l via [(fn0_function_l (ZF.modelsKP hE) fx).1.1, (fn0_function_l (ZF.modelsKP hE) fz).1.1]
     exact eq.symm ▸ rz
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -938,10 +935,10 @@ theoremₛ Smem_d.countable_absorb_names_l {c X R θ}
   have alphabet' := (image_entry_iff_l (M := N) (N := M) Subtype.val inj full
     (KP.exists_pair (ZF.modelsKP native)) hZF.1 o κ A).mp alphabet
   obtain_dep ⟨G,g,ι,ii,ifull,over,capture,_⟩ := product'.countable_absorb_l hZFC (V := M) hw' fa' empty' alphabet' hκ space bound O order s onto small
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j,checks,_,_⟩ := check_map_l (product'.order_l hZF) hZF g hb
   have ground a := (gval_check_map_l (product'.order_l hZF) hZF g hb j checks a (j a)).mpr rfl
-  have names := (Smem_d.product_real_names_l hZF source trans rank native hw fa product g j ground).2
+  have names := (fillₛ Smem_d.product_real_names_l via [product, ground]).2
   exact_pack ⟨G,g,ι,ii,ifull,over,j,ground,fun ν base x real =>
     ⟨capture ν base x real,by balance [names, ι, capture]⟩⟩
 

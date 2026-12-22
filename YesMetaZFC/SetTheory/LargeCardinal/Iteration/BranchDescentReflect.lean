@@ -25,7 +25,7 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p m.1.1
     exact_pack ⟨ci,X,S,ic,m,ax⟩
   have value i (hi : M.mem i B) : ∃ a f x, Rd_entry_d i a D ∧ Rd_entry_d i f P ∧ Rd_entry_d a x f ∧ M.mem x N := by
-    obtain_dep ⟨a,_,ia⟩ := fn.2.1 i (branch.subset i hi)
+    chaseₛ [fn, (branch.subset i hi)] at i as ⟨a,_,ia⟩
     obtain_dep ⟨f,fi⟩ := (cone.domain i).mp hi
     obtain_dep ⟨ci,X,S,ic,m,ax⟩ := src ia
     balance via [(cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax]
@@ -45,10 +45,10 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
   obtain_dep ⟨t,at₀,bt⟩ := desc.2.2 i j g a b ij ig ia jd
   obtain_dep ⟨ci,X,S,ic,m,aX⟩ := src ia
   obtain_dep ⟨cj,Y,T₀,jc,n,bY⟩ := src jd
-  have tY : M.mem t Y := by chaseₛ [diagram]
-  have leg := cone.elementary j h cj Y T₀ jh jc n.1
-  obtain_dep ⟨s,_,ts⟩ := leg.1.1.2.2 t tY
-  have a_s := cone.commute i j g f h ig fi jh a t s at₀ ts
+  chaseₛ [diagram] as tY : M.mem t Y
+  haveₛ leg := cone.elementary via [n.1]
+  chaseₛ [leg.1] at t as ⟨s,_,ts⟩
+  haveₛ a_s := cone.commute .. ig fi jh a t s at₀ ts
   have eq := (cone.elementary i f ci X S fi ic m.1).1.1.1.2 a s x a_s ax
   have yx := (leg.relation_l I Z hw n.1 mN.1 by₀ (eq ▸ ts)).mp ((n.2 b t).mpr ⟨bY,tY,bt⟩)
   exact min y ((uu y).mpr ⟨yN,⟨j,jb,b,h,jd,jh,by₀⟩⟩) yx
@@ -85,7 +85,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
         Smem_d I a X R ∧ Ep_source_d I ω ω J X R ∧ Smem_d I c Y S ∧ Rd_entry_d X Y π := by
     have hi := (diagram.model_domain i).mpr ⟨a,ia⟩
     have hA := bt C hC a (rd_entry_transitive_l fs.transitive hQ ia).2
-    obtain_dep ⟨c,_,ac⟩ := hπ.1.1.2.2 a hA
+    chaseₛ [hπ.1] at a as ⟨c,_,ac⟩
     have ic := (hπ.entry_l Z hw bt ut mb mu (nat i hi) ac hQQ).mp ia
     obtain_dep ⟨Y,S,_,m,s⟩ := nodes i c ic
     obtain_dep ⟨X,R,J,p,mx,sx,im,_,_⟩ := ep_set_source_pull_l Z sb su mb mu hπ ac m s.source
@@ -97,7 +97,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
     refine ⟨⟨C,smallFn⟩,?_,?_⟩
     · intro i x ix
       have hi := (smallFn.bound_l ix).1
-      obtain_dep ⟨y,_,xy⟩ := hπ.1.1.2.2 x (bt C hC x (smallFn.bound_l ix).2)
+      chaseₛ [hπ.1, (bt C hC x (smallFn.bound_l ix).2)] at x as ⟨y,_,xy⟩
       have iy := (hπ.entry_l Z hw bt ut mb mu (nat i hi) xy hDD).mp ix
       obtain_dep ⟨oy,c,Y,S,ic,cs,yY⟩ := desc.2.1 i y iy
       obtain_dep ⟨a,ia⟩ := (diagram.model_domain i).mp hi
@@ -119,6 +119,6 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
   obtain_dep ⟨branch,returned⟩ := it_copyable_return_l CM small.tree (small.copyable_l CM)
     m s.transitive countX zero rank mW restrict
   exact returned.no_desc_l Z hw diagram (fun i c ic => by
-    chaseₛ) smallDesc
+    balance via []) smallDesc
 
 end YesMetaZFC.SetTheory.LargeCardinal

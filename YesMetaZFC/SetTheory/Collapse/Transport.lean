@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {X B F : M.Domain}
 theoremₛ Mc_map_d.nonempty_l {X B F} (h : Mc_map_d X B F)
     (hn : Nonempty {x : M.Domain // M.mem x X}) : Nonempty {x : M.Domain // M.mem x B} := by
   obtain ⟨x⟩ := hn
-  obtain_dep ⟨y, hy, _⟩ := h.function.2.1 x.val x.property
+  chaseₛ [h.function, x.property] at x.val as ⟨y, hy, _⟩
   exact ⟨⟨y, hy⟩⟩
 
 theoremₛ Mc_map_d.core_formula_l (h)
@@ -33,28 +33,28 @@ theoremₛ Mc_map_d.core_formula_l (h)
     balance [h.member, he]
   case atom r hr ts => cases r <;> cases hr
   case neg φ ih => balance [not_congr, ih]
-  case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)
+  case conj φ ψ ih jh => balance [and_congr]
   case disj φ ψ ih jh => balance [or_congr, ih, hφ.1, jh, hφ.2]
   case imp φ ψ ih jh => balance [imp_congr, ih, hφ.1, jh, hφ.2]
   case iff φ ψ ih jh => balance [iff_congr, ih, hφ.1, jh, hφ.2]
   case forallE φ ih =>
     constructor
     · intro hs y
-      obtain ⟨a, ha⟩ := h.onto y.val y.property
+      obtainₛ a from h.onto y.val y.property
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
       balance [Iff.mp, ih, ρ.push, η.push, Fin.cases, (hs x)]
     · intro hs x
-      obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
+      chaseₛ [h.function, x.property] at x.val as ⟨b, hb, hab⟩
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
       balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases, (hs y)]
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
+      chaseₛ [h.function, x.property] at x.val as ⟨b, hb, hab⟩
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
       exact ⟨y, by balance [Iff.mp, ih, ρ.push, η.push, Fin.cases]⟩
     · rintro ⟨y, hy⟩
-      obtain ⟨a, ha⟩ := h.onto y.val y.property
+      obtainₛ a from h.onto y.val y.property
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
       exact ⟨x, by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases]⟩
 
@@ -74,10 +74,10 @@ theoremₛ Mc_map_d.params_l (h hX hB)
     induction n with
     | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
     | succ n ih =>
-      obtain ⟨f, hf⟩ := ih (fun i => v i.succ)
-      obtain ⟨a, ha⟩ := h.onto (v 0).val (v 0).property
+      obtainₛ f from ih (fun i => v i.succ)
+      obtainₛ a from h.onto (v 0).val (v 0).property
       exact ⟨Fin.cases ⟨a, (h.function.bound_l ha).1⟩ f, Fin.cases ha hf⟩
-  obtain ⟨f, hf⟩ := liftParams η.bound
+  obtainₛ f from liftParams η.bound
   exact ⟨⟨f, fun _ => u⟩, hf⟩
 
 end YesMetaZFC.SetTheory

@@ -102,7 +102,7 @@ private theoremₛ kc_desc_target_l {ω f g b D R c} (hw : M.IsOmega ω)
   apply cf.retarget_l
   intro i x ix
   obtain_dep ⟨j,step,jw⟩ := hw.1.2 i (cf.bound_l ix).1
-  obtain_dep ⟨y,_,jy⟩ := cf.2.1 j jw
+  chaseₛ [cf] at j as ⟨y,_,jy⟩
   exact (read.carrier x).mpr ((read.edges y x).mp (h i j x y step ix jy)).2.1
 
 theoremₛ kc_shape_closed_l .. (f g b) (hf : f.freeSupport = [])
@@ -124,7 +124,7 @@ theoremₛ kc_desc_closed_l .. (f g b c hf hg hb) (hc : c.freeSupport = []) :
   refine kc_all_closed_l _ _ hf (kc_all_closed_l _ _ (by simpa using hf)
     (kc_all_closed_l _ _ (by simpa using hf) (kc_all_closed_l _ _ (by simpa using hf) ?_)))
   refine ⟨?_,?_,?_,kc_edge_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb) rfl rfl⟩
-  · simp -implicitDefEqProofs [KP.succ0_m,Definitional.Formula.FreeClosed]
+  · closedₛ [KP.succ0_m]
   all_goals simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,hc]
 
 /-- 槽依次是配对的两列以及待检实数；新增的实数槽承载可能的下降。 -/
@@ -194,10 +194,10 @@ theoremₛ kc_collapse_l {ω z A B f g b} (hw dc hz zw Breal)
     ∃ D R Y F x, M.MemberSubset D ω ∧ Kc_rel_d f g b D R ∧ Kc_valid_d z D R ∧
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
-  obtain_dep ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
+  obtain_dep ⟨D,R,_,sub,read⟩ := fillₛ kc_relation_decode_l via []
   have h := (kc_valid_truth_l Z hw dc hz zw Breal index.fst sub read).mp valid
   obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) h.wf h.ext
-  obtain_dep ⟨x,_,root⟩ := bij.1.1.2.2 z h.root
+  chaseₛ [bij, h.root] at z as ⟨x,_,root⟩
   exact_pack ⟨D,R,Y,F,x,sub,read,h,trans,bij,root,fun i j a c ia jc =>
     (read.edges i j).symm.trans (edges i j a c ia jc)⟩
 
@@ -211,19 +211,19 @@ theoremₛ kc_collapse_alternative_l .. (hw dc hz zw index real)
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
   classical
-  obtain_dep ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
+  obtain_dep ⟨D,R,_,sub,read⟩ := fillₛ kc_relation_decode_l via []
   let ρ : Env M 3 := ⟨fun i => [f,g,b].get i,fun _ => ω⟩
   have sh : M.mem z D ∧ Wc_ext_d D R := by balance [Iff.mp, kc_shape_sat_l, Z.1, index.fst]
   by_cases wf : Wf_rel_d D R
   · obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
-    obtain_dep ⟨x,_,root⟩ := bij.1.1.2.2 z sh.1
+    chaseₛ [bij] at z as ⟨x,_,root⟩
     exact .inr ⟨D,R,Y,F,x,sub,read,sh.1,trans,bij,root,fun i j a c ia jc =>
       (read.edges i j).symm.trans (edges i j a c ia jc)⟩
   · left
     apply Classical.byContradiction
     intro no
     apply wf (wf_of_no_desc_l Z dc fun c cf d => no ?_)
-    let ξ : Env M 4 := ⟨Fin.cases c (fun i => [f,g,b].get i),fun _ => ω⟩
+    let ξ := envₛ[c, f, g, b]
     have cr := cf.mono_target_l sub
     exact ⟨c,cr,by balance [Iff.mpr, kc_desc_sat_l, Z.1, index.fst]⟩
 

@@ -128,7 +128,7 @@ theoremₛ pf_force_closed_l .. (φ) (h : φ.FreeClosed) : (pf_force_m φ).FreeC
     cases a
     exact pf_pure_closed_l _ (eq_code_m_freeClosed _ _ (by simpa using h 0) (by simpa using h 1))
   case neg φ ih => balance [pf_neg_closed_l, ih]
-  case conj φ ψ ih jh => exact ⟨ih h.1,jh h.2⟩
+  case conj φ ψ ih jh => balance [h.1, h.2]
   case disj φ ψ ih jh => exact pf_neg_closed_l _ ⟨pf_neg_closed_l _ (ih h.1),pf_neg_closed_l _ (jh h.2)⟩
   case imp φ ψ ih jh => exact pf_neg_closed_l _ ⟨ih h.1,pf_neg_closed_l _ (jh h.2)⟩
   case iff φ ψ ih jh =>

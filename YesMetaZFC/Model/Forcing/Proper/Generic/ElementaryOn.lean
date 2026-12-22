@@ -32,10 +32,10 @@ theoremₛ ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧
           Smem_d J c Y T ∧ Ssub_d J c d Y T Z S ∧ Selem_d J v c d := by
   let K₀ := ZF.modelsKP hZF
-  obtainₛ u, hu := ⟪∅[M]⟫
+  letₛ u := ⟪∅[M]⟫
   have un := name_empty_l M (KP.exists_pair K₀) B u hu
   have uX := hBound u (fun x hx => (hu x hx).elim)
-  obtainₛ A, hA := ⟪u ∪ {u}⟫
+  letₛ A := ⟪u ∪ {u}⟫
   have AX : M.MemberSubset A X := fun x hx =>
     ((hA x).mp hx).elim (fun h => (hu x h).elim) (fun e => e.symm ▸ uX)
   have uω : M.CardinalLessOrEqual I u ω :=
@@ -43,13 +43,13 @@ theoremₛ ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
   obtain_dep ⟨C₀,c₀,r₀⟩ := Ideal.cc_club_above_l I hZF hω hC AX (ZF.countable_insert_l I hZF hω uω hA)
   obtain ⟨μ,nμ⟩ := ng_name_exists_l M hZF B X
   obtain_dep ⟨w,hw,_,_⟩ := zf_check_l M hZF hb ω
-  obtain_dep ⟨D,hD⟩ := scode_exists_l I hZF hω
-  obtainₛ T, hT := ⟪D × ω⟫ using I
-  obtain_dep ⟨S,hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtainₛ P, hP := ⟪T × S⟫ using I
+  obtainₛ D from scode_exists_l I hZF hω
+  letₛ T := ⟪D × ω⟫ using I
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
+  letₛ P := ⟪T × S⟫ using I
   obtain_dep ⟨K,L,hK,hL,hk,hl⟩ := ng_operations_l hZFC (ssk_mem_s kpair_convention_l)
     (ng_elementary_env_l w μ u) B R z b ω uX hBound hP
-  obtainₛ J, hJ := ⟪idₛ(ω)⟫ using I
+  letₛ J := ⟪idₛ(ω)⟫ using I
   have tω := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hD) ⟨J,hJ.1⟩ hT
   obtain_dep ⟨C₁,c₁,r₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hK tω c₀
   obtain_dep ⟨C₂,c₂,r₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hL tω c₁
@@ -82,14 +82,14 @@ theoremₛ ng_elementary_on_l {ω A p X} (hω) (hP : Proper_d I ω B R z)
           (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
-  obtainₛ A', hA' := ⟪A ∪ {p}⟫
-  have ha := ZF.countable_insert_l I hZF hω hA hA'
+  letₛ A' := ⟪A ∪ {p}⟫
+  haveₛ ha := ZF.countable_insert_l via [hZF]
   have hpX := hX B (hBound B (fun _ h => h)) p hp
   have hA'X : M.MemberSubset A' X := fun x hx =>
     ((hA' x).mp hx).elim (hAX x) (fun he => he.symm ▸ hpX)
   obtain_dep ⟨c,T₀,hModel,hMem⟩ := smdl_membership_l I hZF ⟨p,hpX⟩
   obtain_dep ⟨C₀, hC₀, hMaster⟩ := hP X (hX B (hBound B (fun _ h => h)))
-  obtain_dep ⟨C,hC,lift⟩ := ng_elementary_club_l O hZFC hω hp hX hBound hC₀
+  obtain_dep ⟨C,hC,lift⟩ := fillₛ ng_elementary_club_l via []
   obtain_dep ⟨N,d,S₀,hSub,hElem,hAN,hN⟩ := selem_club_hull_l I hZFC hω hModel hC hA'X ha
   have hN₀ := (lift N hN).1
   have hCount := (hC₀.members N hN₀).2

@@ -31,10 +31,10 @@ include raw col
 theoremₛ Ew_raw_d.cardinal_test_l (acc : Ra_acceptable_d k A β)
     (px : Rd_entry_d p x J) (card : Ra_card_d x Y) :
     Ew_big_d ω d ζ F (fun e => ∀ y, Ew_value_d d ζ p e y → Ra_card_d y X) := by
-  obtain_dep ⟨j,diag,emb,co⟩ := raw.embedding_l Z hw ob lx dx base col
+  obtain_dep ⟨j,diag,emb,co⟩ := fillₛ raw.embedding_l via []
   obtain_dep ⟨C,src⟩ := ra_card_set_l Z X
   obtain_dep ⟨D,dst⟩ := ra_card_set_l Z Y
-  have fin := emb.card_set_l Z hw ob lx acc src col.transitive co dst
+  haveₛ fin := emb.card_set_l via [col.transitive]
   obtain_dep ⟨T,U,tu,xu⟩ := co x card.1
   obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k C T
   have tx := emb.inject.1.input_mem_of_pairMember tu
@@ -47,7 +47,7 @@ theoremₛ Ew_raw_d.cardinal_test_l (acc : Ra_acceptable_d k A β)
     (src y).mp (cut.1 y (ok _ _ py (rp e fe))).2
 
 /-- 有界真值已足以把反例单射读回源端，因而这一方向无需源可接受。 -/
-theoremₛ Ew_raw_d.cardinal_of_test_l (px : Rd_entry_d p x J)
+theoremₛ Ew_raw_d.cardinal_of_test_l (px)
     (big : Ew_big_d ω d ζ F (fun e => ∀ y, Ew_value_d d ζ p e y → Ra_card_d y X)) :
     Ra_card_d x Y := by
   have xy := (col.function.bound_l px).2
@@ -56,21 +56,20 @@ theoremₛ Ew_raw_d.cardinal_of_test_l (px : Rd_entry_d p x J)
   · let η : Env M 1 := ⟨fun _ => x,fun _ => x⟩
     apply (KP.ord0_sat_l k η .newest).mp
     apply (raw.los_l Z hw ob lx dx base col (ps := fun _ => p) (η := η) (fun _ => px)
-      (KP.ord0_delta_l _) (by simp -implicitDefEqProofs)).mpr
+      (KP.ord0_delta_l _) (by closedₛ)).mpr
     exact big.mono_l fun _ _ h ρ env => (KP.ord0_sat_l k ρ .newest).mpr (h _ (env 0)).2.1
   · rintro i ix ⟨f,fy,inj⟩
     obtain_dep ⟨q,qg,qi⟩ := col.onto i (col.transitive _ xy i ix)
     obtain_dep ⟨r,rg,rf⟩ := col.onto f fy
-    let φ : Formula 1 3 := .conj (.mem (.bound 1) .newest) (co_inj0_m .newest (.bound 1) (.bound 2))
+    let φ : Formula 1 3 := set! (X W f) ⟪W ∈ X ∧ ⌜co_inj0_m⌝ₚ(X, W, f)⟫
     let η (x i f : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases i (fun _ => f)),fun _ => X⟩
     let ps : Fin 3 → M.Domain := Fin.cases p (Fin.cases q (fun _ => r))
     have read x i f : Formula.satisfies (η x i f) φ ↔ M.mem i x ∧ Co_inj0_d x i f := by
       simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,co_inj0_sat_l Z.1]
       rfl
     have hd : φ.IsDelta0 := .conj (.mem ..) (co_inj0_delta_l ..)
-    have bad := (raw.los_l Z hw ob lx dx base col (ps := ps) (η := η x i f)
-      (Fin.cases px (Fin.cases qi (fun _ => rf))) hd
-      (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])).mp ((read x i f).mpr ⟨ix,inj⟩)
+    have bad := (raw.los_l Z hw ob lx dx base col (ps := ps) (η := η x i f) (by rowₛ) hd
+      (by closedₛ)).mp ((read x i f).mpr ⟨ix,inj⟩)
     obtain_dep ⟨e,fe,card,hit⟩ := big.compatible_l Z base hw bad
     obtain_dep ⟨y,_,py,_⟩ := np.value_l k fe
     obtain_dep ⟨u,_,qu,_⟩ := ((raw.node _).mp qg).value_l k fe
@@ -79,7 +78,7 @@ theoremₛ Ew_raw_d.cardinal_of_test_l (px : Rd_entry_d p x J)
     obtain ⟨uy,gi⟩ := (read y u g).mp (hit _ env)
     exact (card _ py).2.2 u uy ⟨g,gx,gi⟩
 
-theoremₛ Ew_raw_d.cardinal_iff_l (acc : Ra_acceptable_d k A β) (px : Rd_entry_d p x J) :
+theoremₛ Ew_raw_d.cardinal_iff_l (acc px) :
     Ra_card_d x Y ↔ Ew_big_d ω d ζ F (fun e => ∀ y, Ew_value_d d ζ p e y → Ra_card_d y X) :=
   ⟨raw.cardinal_test_l Z hw ob lx dx base col acc px,raw.cardinal_of_test_l Z hw ob lx dx base col px⟩
 

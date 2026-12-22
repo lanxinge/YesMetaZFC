@@ -58,7 +58,7 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
   have cg := ((r.target.generic_code_l I Z.1 r.transitive (ZF.modelsKP r.native) (r.w 5) (r.w 6) (r.w 5) F).mp coded).2
   have eqU : (fun q : N.Domain => M.mem q.val F) = U := funext fun q => propext (accepted q)
   have gU : Generic_d N (r.w 5) (r.w 6) (r.w 5) U := eqU ▸ cg
-  obtain_dep ⟨D,dense,g,iso⟩ := fseq_product_extension_l r.native r.frame.omega nw ninf nsub ps qs rp rq prod O L gU
+  obtain_dep ⟨D,dense,g,iso⟩ := fillₛ fseq_product_extension_l via [r.frame.omega, nsub, prod, gU]
   -- 在背景按同一张实际稠密图取滤子的逆像。
   let W := (r.w 3).val
   letₛ H' := ⟪q ∈ W | ∃ t ∈ F, entry_sat_l(q, t, ⌜D.val⌝ₛ)⟫ with pull
@@ -70,7 +70,7 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
       obtain_dep ⟨u,_,rfl⟩ := (fullN (r.w 5) t).mp ((coded.proper t ht).1)
       exact ⟨u,(entry q u).mpr ed,(accepted u).mp ht⟩
     · rintro ⟨t,ed,ht⟩
-      chaseₛ [dense.domain]
+      balance via [dense.domain]
   have same : (fun q : N.Domain => M.mem q.val H') = Pull_generic_d N D U := funext fun q => propext (member q)
   have transfer (V : N.Domain → Prop) (gen : Generic_d N (r.w 3) (r.w 4) (r.w 3) V)
       (iso : Miso_over_d (extension_l N r.native (r.w 3) (r.w 4) (r.w 3) V)

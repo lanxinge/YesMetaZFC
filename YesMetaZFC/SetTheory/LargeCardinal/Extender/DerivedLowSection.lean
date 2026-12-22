@@ -38,7 +38,7 @@ theoremₛ Eg_hull_d.derived_section_l :
       Ra_image_union_d j V U ∧ M.MemberSubset U Y ∧ M.mem ζ ρ ∧ Ra_local_size_d ζ ρ U ∧
       ((b = β ∧ V = X ∧ U = Y) ∨
         (M.mem b β ∧ Rd_entry_d b ρ j ∧ Rd_entry_d V U j ∧ Ra_card_d ρ Y ∧ Ra_agree_d ζ U Y)) := by
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via []
   have src := ja_generated_source_l Z hw cut.ordinal cut.level (agree.sub _ agree.index)
   obtain_dep ⟨d',_,dd⟩ := emb.inject.1.2.2 d (agree.sub _ agree.index)
   have same := hull.agreement_l Z hw lb.1 lv agree src emb dd map dz trace (fam.trace_l Z seq V) ty
@@ -58,7 +58,7 @@ theoremₛ Eg_hull_d.derived_section_l :
     have od := ld.1
     transferₛ from od via map.delta using [dz,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   have zr := (ht' ζ).mpr ⟨low.image_l Z lv map dz,oz⟩
-  have small := sup.local_size_l Z lv ht num map dz low lr.1 lu
+  haveₛ small := sup.local_size_l via [lr.1]
   refine ⟨high,same,ρ,U,lr,sup,image,lu,ht',low,span,uy,zr,small,?_⟩
   have co := hull.member_cofinal_l Z cut.level emb
   rcases KP.ordinal_trichotomy_l k lb.1 cut.ordinal with eq | lt | gt
@@ -76,9 +76,9 @@ theoremₛ Eg_hull_d.derived_section_l :
       Z.1.eq_of_same_members r ρ (fun x => (full x).trans (image x).symm) ▸ br
     have vu : Rd_entry_d V U j :=
       Z.1.eq_of_same_members T U (fun x => (all x).trans (span x).symm) ▸ vt
-    have card := emb.card_l Z src.transitive co br' (cut.cardinal_l Z hw lb lv ht db num bx)
+    haveₛ card := emb.card_l via [src.transitive, cut.cardinal_l Z hw lb lv ht db num bx]
     obtain_dep ⟨A',_,fin⟩ := emb.trace_l Z ty A
-    have target := emb.successor_image_l Z fin cut.ordinal cut.level lb lv br' hw ty co db high vu ht num agree
+    haveₛ target := emb.successor_image_l via [cut.ordinal, cut.level]
     exact .inr ⟨lt,br',vu,card,target.2.2.2.2⟩
   · exact (KP.mem_irrefl_d k β (cut.above _ gt)).elim
 

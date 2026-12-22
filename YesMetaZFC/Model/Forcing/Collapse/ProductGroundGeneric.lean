@@ -97,7 +97,7 @@ theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
     have ht := fn.input_mem_of_pairMember tv
     have hv := fn.output_mem_of_pairMember tv
     let ne {X x} (hx : M.mem x X) : x ≠ X := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) X (eq ▸ hx)
-    exact ⟨⟨ht, ne ht⟩, hv, ne hv⟩
+    balance via []
   · intro v hv _
     obtain_dep ⟨t,_,tv⟩ := bij.2 v hv
     exact ⟨t,v,tv,O.refl v hv⟩
@@ -115,7 +115,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-noncomputable def Fp_follow_d {C S b : M.Domain} {H : M.Domain → Prop} (ω D : M.Domain)
+noncomputable defₛ Fp_follow_d {C S b} {H} (ω D : M.Domain)
     (e : M.Domain → (extension_l M hZF C S b H).Domain)
     (K : (extension_l M hZF C S b H).Domain → Prop) (t : M.Domain) : Prop :=
   M.mem t D ∧ ∃ q s, Fseq_end_d I ω t q s ∧ H q ∧ K (e s)
@@ -141,20 +141,20 @@ theoremₛ Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a}
         (fun x => Gval_d (extension_l M hZF C S C H) (e B) (e U) (e B) K (e x)) := by
   have O := stage.order_l hZF
   have O' := next.order_l hZF
-  have hE := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via []
   obtain_dep ⟨J,T,F,product,OP,bij,edges,map⟩ :=
-    stage.successor_map_l hZF next hw hn hm succ fa.1 alphabet space L order
+    (fillₛ stage.successor_map_l via [fa.1])
   obtain_dep ⟨b,hb,top⟩ := stage.top_l hZF hw hn fa
-  have accepted := small.upward a b ha hb (top a (small.proper a ha).1)
+  haveₛ accepted := small.upward via [top a (small.proper a ha).1]
   have canonical := check_map_change_l O hZF small ha accepted e checks
   have bigOrder := image_cond_order_l (ZF.modelsKP hZF) hE.1 e ei ef L
   obtain_dep ⟨generic,iso⟩ := product.extension_l hZF O L OP top small accepted e canonical
     (fun _ _ _ _ => Iff.rfl) bigOrder big
   have reg := map.regular_l OP
-  obtain_dep ⟨p,hp⟩ := generic.inhabited
+  obtainₛ p from generic.inhabited
   have hit := reg.dense_hit_l hZF OP generic hp (fun q hq => map.dense q hq.1 hq.2.1)
-  have newGeneric := reg_generic_l O' OP hZF reg generic hit
-  have newIso := (map.ground_l hZF O' OP generic).trans_l iso
+  haveₛ newGeneric := reg_generic_l via []
+  have newIso := (fillₛ map.ground_l via []).trans_l iso
   have same : Pull_generic_d M F (Prod_generic_d hZF J e K) = Fp_follow_d hZF ω D e K := by
     funext t
     apply propext
@@ -163,7 +163,7 @@ theoremₛ Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a}
       obtain_dep ⟨ht,q',s',pair',ending⟩ := (edges t v).mp tv
       obtain_dep ⟨eq,es⟩ := (I).injective pair' pair
       subst q' s'
-      exact_pack ⟨ht,q,s,ending,hq,hs⟩
+      balance via []
     · rintro ⟨ht,q,s,ending,hq,hs⟩
       obtain_dep ⟨v,pair⟩ := (I).total q s
       have tv := (edges t v).mpr ⟨ht,q,s,pair,ending⟩
@@ -218,8 +218,8 @@ theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_
     subst n₀
     have seq : N.IsSequenceOfLength I t m :=
       ⟨hw.members_areOrdinals (ZF.modelsKP hN) m hm,ft.function,ft.domain⟩
-    have ft' := image_sequence_l hN hM k ki kf seq
-    have cut' := image_restriction_l hN hM k ki kf ft.function.1 data.prefix_restriction
+    haveₛ ft' := image_sequence_l via []
+    haveₛ cut' := image_restriction_l via [ft.function.1, data.prefix_restriction]
     have point := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP hN)) hM.1 n s t).mp data.last_value
     balance [fp_ready_snoc_l, image_successor_l, hN.1, hM.1, ft'.2.1]
   have accepted s : Em_generic_d e (fun s => M.mem (k s) K) (e s) ↔ M.mem (k s) K :=

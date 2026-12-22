@@ -33,7 +33,7 @@ theoremₛ term_code_at_definition_instance_derives
       term_code_at_definition_instance depth code := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     term_code_at_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -54,8 +54,8 @@ theoremₛ term_list_code_at_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set] :=
     term_list_code_at_definition_instance
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -75,7 +75,7 @@ theoremₛ formula_code_at_definition_instance_derives
       formula_code_at_definition_instance depth code := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     formula_code_at_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -100,12 +100,12 @@ theoremₛ syntax_transform_definition_instance_derives
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
         SetSort.set, SetSort.set, SetSort.set] :=
     syntax_transform_definition_instance
-      (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
-      (.fvar (.there (.there (.there (.there (.there .here))))))
-      (.fvar (.there (.there (.there (.there .here)))))
-      (.fvar (.there (.there (.there .here))))
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there (.there (.there (.there (.there .here)))))]
+      vₘ[.there (.there (.there (.there (.there .here))))]
+      vₘ[.there (.there (.there (.there .here)))]
+      vₘ[.there (.there (.there .here))]
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -132,8 +132,8 @@ theoremₛ free_variable_occurs_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set] :=
     free_variable_occurs_definition_instance
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -163,8 +163,8 @@ theoremₛ base_logical_axiom_set_definition_instance_derives
       ((code ∈ₘ BaseLogicAxiomsₘ) ↔ₘ
         base_logical_axiom_condition code) := by
   let body : SetOpenFormula [SetSort.set] :=
-    ((.fvar .here ∈ₘ BaseLogicAxiomsₘ) ↔ₘ
-      base_logical_axiom_condition (.fvar .here))
+    ((vₘ[.here] ∈ₘ BaseLogicAxiomsₘ) ↔ₘ
+      base_logical_axiom_condition vₘ[.here])
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_axiom_code_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -182,8 +182,8 @@ theoremₛ logical_axiom_code_definition_instance_derives
     Γ ⊢ₘ[logical_axiom_code_theory]
       (logical_axiom_codeₘ(code) ↔ₘ code ∈ₘ LogicAxiomsₘ) := by
   let body : SetOpenFormula [SetSort.set] :=
-    (logical_axiom_codeₘ(.fvar .here) ↔ₘ
-      (.fvar .here ∈ₘ LogicAxiomsₘ))
+    (logical_axiom_codeₘ(vₘ[.here]) ↔ₘ
+      (vₘ[.here] ∈ₘ LogicAxiomsₘ))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_axiom_code_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -205,10 +205,10 @@ theoremₛ modus_ponens_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set] :=
     (modus_ponensₘ(
-        .fvar (.there (.there .here)), .fvar (.there .here), .fvar .here) ↔ₘ
+        vₘ[.there (.there .here)] , vₘ[.there .here] , vₘ[.here]) ↔ₘ
       modus_ponens_condition
-        (.fvar (.there (.there .here)))
-        (.fvar (.there .here)) (.fvar .here))
+        vₘ[.there (.there .here)]
+        vₘ[.there .here] vₘ[.here])
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_rule_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -222,8 +222,8 @@ theoremₛ modus_ponens_definition_instance_derives
     hClosed
   have hNum : ∀ (τ : VariableSubstitution signature [SetSort.set, SetSort.set, SetSort.set] [] free)
       (n : Nat),
-      (finite_numeral_term n : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ (τ : VariableSubstitution signature [SetSort.set, SetSort.set, SetSort.set] [] free)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])),

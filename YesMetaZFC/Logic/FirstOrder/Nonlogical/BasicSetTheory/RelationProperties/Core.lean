@@ -246,10 +246,8 @@ theoremₛ mem_binary_union_left
       binary_union_operator_theory_subset_relation_plane_theory
       (binary_union_term_spec_derives (Γ := Δ) left right)
   apply FirstOrder.Derives.iff_elim_right
-    (binary_union_spec_membership_iff
-      left right (left ∪ₘ right) element hSpec)
-  exact FirstOrder.Derives.disj_intro_left
-    (FirstOrder.Derives.assumption (by simp [Δ]))
+    (fillₛ binary_union_spec_membership_iff .. element hSpec)
+  derive_prop
 
 /-- 右集合中的元素进入二元并。 -/
 theoremₛ mem_binary_union_right
@@ -265,10 +263,8 @@ theoremₛ mem_binary_union_right
       binary_union_operator_theory_subset_relation_plane_theory
       (binary_union_term_spec_derives (Γ := Δ) left right)
   apply FirstOrder.Derives.iff_elim_right
-    (binary_union_spec_membership_iff
-      left right (left ∪ₘ right) element hSpec)
-  exact FirstOrder.Derives.disj_intro_right
-    (FirstOrder.Derives.assumption (by simp [Δ]))
+    (fillₛ binary_union_spec_membership_iff .. element hSpec)
+  derive_prop
 
 /-- 若左集合包含于右集合，则二元并吸收到右集合。 -/
 theoremₛ binary_union_term_eq_right_of_subset
@@ -293,8 +289,7 @@ theoremₛ binary_union_term_eq_right_of_subset
     let Θ : Context signature (SetSort.set :: free) :=
       FreshVariable.extendContext SetSort.set Δ
     apply FirstOrder.Derives.iff_intro
-    · exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+    · derive_prop
     · have hChoice := FirstOrder.Derives.assumption
         (T := relation_plane_theory)
         (Γ := ((element ∈ₘ left.weakenFree SetSort.set) ∨ₘ
@@ -315,7 +310,7 @@ theoremₛ binary_union_term_eq_right_of_subset
           (left.weakenFree SetSort.set)
           (right.weakenFree SetSort.set) element hSubset
           (FirstOrder.Derives.assumption List.mem_cons_self)
-      · exact FirstOrder.Derives.assumption List.mem_cons_self
+      · derive_prop
   let element : SetOpenTerm (SetSort.set :: free) :=
     FreshVariable.newest
       (σ := signature) (free := free) SetSort.set
@@ -520,9 +515,7 @@ theoremₛ singleton_subset_of_mem
       member ∈ₘ {element.weakenFree SetSort.set}ₘ :=
     FirstOrder.Derives.assumption (by simp [Θ])
   have hEquality := FirstOrder.Derives.iff_elim_left
-    (singleton_spec_membership_iff
-      (element.weakenFree SetSort.set)
-      {element.weakenFree SetSort.set}ₘ member hSpec)
+    (fillₛ singleton_spec_membership_iff .. member hSpec)
     hMember
   have hElementSource : Θ ⊢ₘ[relation_plane_theory]
       element.weakenFree SetSort.set ∈ₘ source.weakenFree SetSort.set :=
@@ -555,7 +548,7 @@ theoremₛ mem_unordered_pair_left
       pairing_operator_theory_subset_relation_plane_theory
       (unordered_pair_term_spec_derives (Γ := Γ) left right)
   exact FirstOrder.Derives.iff_elim_right
-    (pair_spec_membership_iff left right {left, right}ₘ left hSpec)
+    (fillₛ pair_spec_membership_iff via [left])
     (FirstOrder.Derives.disj_intro_left
       (Metatheory.Derives.equality_refl
         (T := relation_plane_theory) (Γ := Γ) left))
@@ -571,7 +564,7 @@ theoremₛ mem_unordered_pair_right
       pairing_operator_theory_subset_relation_plane_theory
       (unordered_pair_term_spec_derives (Γ := Γ) left right)
   exact FirstOrder.Derives.iff_elim_right
-    (pair_spec_membership_iff left right {left, right}ₘ right hSpec)
+    (fillₛ pair_spec_membership_iff via [right])
     (FirstOrder.Derives.disj_intro_right
       (Metatheory.Derives.equality_refl
         (T := relation_plane_theory) (Γ := Γ) right))
@@ -587,8 +580,7 @@ theoremₛ singleton_mem_ordered_pair
       ordered_pair_operator_theory_subset_relation_plane_theory
       (ordered_pair_term_spec_derives (Γ := Γ) left right)
   exact FirstOrder.Derives.iff_elim_right
-    (pair_spec_membership_iff {left}ₘ {left, right}ₘ
-      ⟨left, right⟩ₘ {left}ₘ hSpec)
+    (fillₛ pair_spec_membership_iff .. {left}ₘ hSpec)
     (FirstOrder.Derives.disj_intro_left
       (Metatheory.Derives.equality_refl
         (T := relation_plane_theory) (Γ := Γ) {left}ₘ))
@@ -604,8 +596,7 @@ theoremₛ unordered_pair_mem_ordered_pair
       ordered_pair_operator_theory_subset_relation_plane_theory
       (ordered_pair_term_spec_derives (Γ := Γ) left right)
   exact FirstOrder.Derives.iff_elim_right
-    (pair_spec_membership_iff {left}ₘ {left, right}ₘ
-      ⟨left, right⟩ₘ {left, right}ₘ hSpec)
+    (fillₛ pair_spec_membership_iff .. {left, right}ₘ hSpec)
     (FirstOrder.Derives.disj_intro_right
       (Metatheory.Derives.equality_refl
         (T := relation_plane_theory) (Γ := Γ) {left, right}ₘ))
@@ -639,7 +630,7 @@ theoremₛ union_ordered_pair_term_eq_unordered_pair
       FirstOrder.Derives.iff_elim_right hDefinition hOrderedSpec
   have hUnionCongruence : Γ ⊢ₘ[relation_plane_theory]
       (⋃ₘ ordered) ≐ₘ (⋃ₘ kuratowski) :=
-    union_term_congr_of_equality ordered kuratowski hOrderedEquality
+    (fillₛ union_term_congr_of_equality .. hOrderedEquality)
   have hUnionBinary : Γ ⊢ₘ[relation_plane_theory]
       (⋃ₘ kuratowski) ≐ₘ binary := by
     have hDefinition := FirstOrder.Derives.theory_weaken

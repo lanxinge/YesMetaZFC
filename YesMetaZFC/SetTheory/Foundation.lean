@@ -29,7 +29,7 @@ theorem foundation_sat_iff_d {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Dom
 end Axioms
 namespace KP
 /-- 每个非空集合都具有一个与该集合不交的成员。 -/
-theorem mem_minimal_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) {set : ℳ.Domain} (hNonempty : ∃ value, ℳ.mem value set) :
+theoremₛ mem_minimal_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) {set : ℳ.Domain} (hNonempty : ∃ value, ℳ.mem value set) :
     ∃ minimal, ℳ.mem minimal set ∧
       ∀ value, ℳ.mem value set → ¬ ℳ.mem value minimal := by
   let free : FreeVarId → ℳ.Domain := fun _ =>
@@ -39,7 +39,7 @@ theorem mem_minimal_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.K
   exact (Axioms.foundation_sat_iff_d free).mp hFoundation
       set hNonempty
 /-- Foundation 排除集合的自隶属。 -/
-theorem mem_irrefl_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set : ℳ.Domain) :
+theoremₛ mem_irrefl_d .. (hKP) (set : ℳ.Domain) :
     ¬ ℳ.mem set set := by
   intro hSelf
   rcases exists_singleton hKP set with
@@ -52,7 +52,7 @@ theorem mem_irrefl_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set 
   subst minimal
   balance [hDisjoint, ((hSingleton set).mpr rfl)]
 /-- Foundation 排除包含所有对象的全集。 -/
-theorem no_universal_set_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
+theoremₛ no_universal_set_d .. (hKP) :
     ¬ ∃ universal, ∀ value, ℳ.mem value universal := by
   rintro ⟨universal, hUniversal⟩
   balance [mem_irrefl_d, hUniversal]

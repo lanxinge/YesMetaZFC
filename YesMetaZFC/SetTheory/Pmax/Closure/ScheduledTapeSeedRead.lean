@@ -25,7 +25,7 @@ theoremₛ cl_tape_successor_seed_l (kp : M.Models KP) {ω Ω z E S F T Q G H As
   have kΩ := (run.1.2.2 k).mpr ⟨r,kr⟩
   obtain_dep ⟨η,oη,succ⟩ := KP.ordinal_successor_l kp (lim.1.mem kΩ)
   obtain_dep ⟨γ,γΩ,kγ⟩ := lim.2.2 k kΩ
-  have ηΩ := ordinal_down_l kp oη lim.1 (co_successor_prefix_l kp.1 (lim.1.mem γΩ) kγ succ) γΩ
+  haveₛ ηΩ := ordinal_down_l via [lim.1, co_successor_prefix_l kp.1 (lim.1.mem γΩ) kγ succ]
   obtain ⟨b,ηb⟩ := (run.1.2.2 η).mp ηΩ
   obtain_dep ⟨F₀,s',cut,v',u',w',tag,state,seed,_,_⟩ := cl_tape_next_read_l kp run ηb
   obtain_dep ⟨r₀,s₀,g,k₀,kg,v₀,u₀,w₀,slot₀,avoid,request,trace⟩ := seed k succ

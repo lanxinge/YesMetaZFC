@@ -52,7 +52,7 @@ theoremₛ line_of_sequence
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm [SetSort.set] free :=
     certificates.weakenBound SetSort.set
-  let indexVariable : SetTerm [SetSort.set] free := .bvar .here
+  let indexVariable : SetTerm [SetSort.set] free := bₘ[.here]
   let lineBody : SetFormula [SetSort.set] free :=
     verifier.formula_condition
         (sequenceOne ·ₘ indexVariable) ∧ₘ
@@ -86,7 +86,7 @@ theoremₛ formula_and_line_of_sequence
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm [SetSort.set] free :=
     certificates.weakenBound SetSort.set
-  let indexVariable : SetTerm [SetSort.set] free := .bvar .here
+  let indexVariable : SetTerm [SetSort.set] free := bₘ[.here]
   let lineBody : SetFormula [SetSort.set] free :=
     verifier.formula_condition
         (sequenceOne ·ₘ indexVariable) ∧ₘ

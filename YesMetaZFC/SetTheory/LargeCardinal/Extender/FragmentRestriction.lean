@@ -59,7 +59,7 @@ theoremₛ Eg_piece_d.clip_l (piece : Eg_piece_d ω χ F W B) (sub : M.MemberSub
 
 include Z in
 theoremₛ Eg_piece_d.restrict_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value_d A α X)
-    (tx : M.mem T X) (bx : M.mem B X) (piece : Eg_piece_d ω χ F W B) (sub : M.MemberSubset T W) :
+    (tx : M.mem T X) (bx : M.mem B X) (piece sub) :
     ∃ R, M.mem R X ∧ Eg_piece_d ω χ F T R := by
   let φ : Delta0UnarySchema 1 := {
     code := closedₛ eg_second_m (.bound 1) .newest
@@ -73,7 +73,7 @@ theoremₛ Eg_piece_d.restrict_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value
 include Z in
 theoremₛ Eg_piece_d.bounded_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (ht : Ra_height_d β X) (wi : M.mem W X) (bi : M.mem B X)
-    (piece : Eg_piece_d ω χ F W B) :
+    (piece) :
     ∃ γ H, M.mem γ β ∧ Ra_layer_d A γ H ∧
       ∀ T, (M.mem T W ∨ T = W) → M.MemberSubset T W → ∃ R, M.mem R H ∧ Eg_piece_d ω χ F T R := by
   obtain_dep ⟨γ,H,gb,_,layer,wh,bh⟩ := ja_layer_pair_l Z lim lx ht wi bi
@@ -81,6 +81,6 @@ theoremₛ Eg_piece_d.bounded_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_
   obtain_dep ⟨a,oa,lh,_⟩ := layer
   intro T tw sub
   have th := tw.elim (ja_value_trans_l K lh W wh T) (fun eq => eq.symm ▸ wh)
-  exact piece.restrict_l Z oa lh th bh sub
+  balance [piece.restrict_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

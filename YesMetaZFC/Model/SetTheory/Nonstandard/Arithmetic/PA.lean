@@ -67,11 +67,11 @@ theoremₛ q_models_m (h : Theory.Models N intrinsic_zfc_theory) :
 variable {M : Structure.{0,0,0,u} ℒ}
 
 /-- 开放算术公式进入纯隶属语言，供分离模式读取。 -/
-noncomputable def pure_form_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :=
+noncomputable defₛ pure_form_m {Δ} (φ : Formula σ₀ [] Δ) :=
   openFormula PureCompletedStage.interpretation (form_m φ)
 
-theoremₛ pure_form_sat_m (h : Theory.Models M PureModel.theory) {Δ}
-    (φ : Formula σ₀ [] Δ) (ρ : Env (reduct_m (PureZFCModels.models h)) [] Δ) :
+theoremₛ pure_form_sat_m (h : Theory.Models M PureModel.theory) ..
+    (φ) (ρ : Env (reduct_m (PureZFCModels.models h)) [] Δ) :
     (pure_form_m φ).satisfies (templateEnv (mapValues PureCompletedStage.interpretation
         (vals_m (valuesOfAssignment ρ.freeVal)))) ↔ φ.satisfies ρ := by
   have e : env_m ρ = templateEnv (vals_m (valuesOfAssignment ρ.freeVal)) := by
@@ -121,7 +121,7 @@ theoremₛ pure_models_pa_m (h) :
     exact (sat x).mp (ind x.val ((H x.val).mp x.property))
 
 /-- 从原模型的算术约化到规范重扩张，底点恒等，只有 ω 的闭性证据改变。 -/
-noncomputable def canonical_iso_m (h : Theory.Models N intrinsic_zfc_theory) :
+noncomputable defₛ canonical_iso_m (h) :
     Str_iso (reduct_m h) (reduct_m (PureZFCModels.models (PureZFCModels.reduct_models h))) where
   map _ a := ⟨a.val, omega_agrees h ▸ a.property⟩
   function_eq f v := by

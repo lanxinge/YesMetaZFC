@@ -46,7 +46,7 @@ theoremₛ Dj_rows_d.factor_l (ck : Dj_core_d k ω κ) (ce : Dj_core_d k ω E)
     intro x xy
     obtain_dep ⟨f, fx⟩ := r.onto x xy
     obtain_dep ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
-    obtain_dep ⟨a, _, ka⟩ := (fn fx fa).2.1 κ kd
+    chaseₛ [(fn fx fa)] at κ as ⟨a, _, ka⟩
     refine ⟨a, ((fn fx fa).bound_l ka).2, ⟨f, A, fx, fa, ka⟩, ?_⟩
     intro b xb
     exact (compare ⟨f, A, fx, fa, ka⟩ xb).1.mp rfl

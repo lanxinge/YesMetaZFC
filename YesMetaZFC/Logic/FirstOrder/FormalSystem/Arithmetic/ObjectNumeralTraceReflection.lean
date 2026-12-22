@@ -8,7 +8,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 noncomputable def template : ProofT.FormulaTemplate.Binary :=
-  ⟨ObjectNumeralSyntax.condition (.fvar .here) (.fvar (.there .here))⟩
+  ⟨ObjectNumeralSyntax.condition vₘ[.here] vₘ[.there .here]⟩
 
 theoremₛ template_apply {bound free} (input output : SetTerm bound free) :
     template input output = ObjectNumeralSyntax.condition input output := by
@@ -17,18 +17,18 @@ theoremₛ template_apply {bound free} (input output : SetTerm bound free) :
   rw [ObjectNumeralSyntax.condition_substituteMapped]
   rfl
 
-noncomputable def nextTerm {bound free : SetContext} (output : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ nextTerm .. (output) : SetTerm bound free :=
   ProofT.IntrinsicQuotation.node 2 [numₘ(ObjectNumeralSyntax.successorSymbol), output]
 
 /-- 图真值、数码命名与内部可证明性都使用既有原公式。 -/
-noncomputable def atInput {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
-    (input : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ atInput .. (graph : ProofT.Delta0ProofGraph)
+    (input) : SetFormula bound free :=
   forallNatural
-    (ObjectNumeralSyntax.condition (input.weakenFree SetSort.set) (.fvar .here) ⟶ₘ
+    (ObjectNumeralSyntax.condition (input.weakenFree SetSort.set) vₘ[.here] ⟶ₘ
       forallNumeral (input.weakenFree SetSort.set)
-        (forallNumeral (.fvar (.there .here))
+        (forallNumeral vₘ[.there .here]
           ((NaturalProofPresentation.graph graph).provability
             (ObjectCodeInstantiation.formula ProofT.IntrinsicQuotation.node
-              (ObjectCodeInstantiation.prepend (.fvar (.there .here)) (fun _ => .fvar .here)) template.body))))
+              (ObjectCodeInstantiation.prepend vₘ[.there .here] (fun _ => vₘ[.here])) template.body))))
 
 end YesMetaZFC.Automation.ObjectNumeralTraceReflection

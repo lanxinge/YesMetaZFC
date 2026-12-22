@@ -46,13 +46,12 @@ theoremₛ Ra_power_cut_d.fixed_height_l : a = θ := by
       (ja_value_closed_l K cut.ordinal cut.level)
     have read := (ra_history_sound_l Z hist).2
     let φ : Delta0BinarySchema 5 := {
-      code := closedₛ ra_ord_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+      code := closedₛ set! (j r θ X a F g) ⟪⌜ra_ord_row_m⌝ₚ(θ, X, a, F, g, r, j)⟫
       delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (.forallMem _ (.iff (.mem ..) (.mem ..)))))) }
     let e : Env M 5 := ⟨fun i => [θ,X,a,F,g].get i,fun _ => X⟩
     have sat r j : φ.toBinarySchema.denote e r j ↔ Ra_ord_row_d θ X a F g r j := readₛ ra_ord_row_sat_l Z.1 ..
-    obtain_dep ⟨G,Gu,ranks,row⟩ := ja_uniform_l Z cut.ordinal cut.level ku tu φ e
-      (Fin.cases tu (Fin.cases xu (Fin.cases au (Fin.cases fu (Fin.cases gu (fun i => i.elim0)))))) (by
+    obtain_dep ⟨G,Gu,ranks,row⟩ := ja_uniform_l Z cut.ordinal cut.level ku tu φ e (by rowₛ) (by
         intro j jk
         obtain_dep ⟨i,ia,ji⟩ := fn.2.2 j jk
         obtain_dep ⟨B,bx,ib⟩ := hist.2.1.2.1 i ia
@@ -63,7 +62,7 @@ theoremₛ Ra_power_cut_d.fixed_height_l : a = θ := by
           (fun x xr => ((pr x).mp xr).2)
         exact ⟨r,(ht r).mpr ⟨rx,ord⟩,(sat r j).mpr ⟨i,ia,B,bx,ji,ib,
           fun x xt => (pr x).trans (and_iff_left (lim.1.mem xt))⟩⟩)
-    obtain_dep ⟨d,dt,bd⟩ := cut.bounded_l Z hw lk la.1 lx lim ht kt small Gu (fn0_function_l k ranks).1
+    obtain_dep ⟨d,dt,bd⟩ := fillₛ cut.bounded_l via [la.1, (fn0_function_l k ranks).1]
     obtain_dep ⟨i,ia,T,lt,dt'⟩ := (ja_limit_l K la lx d).mp ((ht d).mp dt).1
     obtain_dep ⟨j,jk,ji⟩ := onto i ia
     obtain_dep ⟨r,rt,jr⟩ := ranks.2.1 j jk
@@ -83,21 +82,21 @@ theoremₛ Ra_card_d.successor_level_l (acc : Ra_acceptable_d k A c) :
       Ra_local_size_d κ θ X ∧ Ra_power_cut_d A θ X κ c U := by
   have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lk.1
     (hw.subset_limitOrdinal k lk) card.2.1.transitive kt
-  have lim := card.limit_l Z hw oc lu wt
+  haveₛ lim := card.limit_l via []
   obtain_dep ⟨a,X,ac,la,lx,ht⟩ := card.level_l Z hw oc lu wt
-  have cut := card.agree_l Z oc lu ac lx ht acc kt
-  have sx := card.local_size_l Z hw oc lu ac la lx ht acc kt num
-  have eq := cut.fixed_height_l Z hw lk la lx ht lim kt sx (ja_value_mem_l K ac lx lu)
+  haveₛ cut := card.agree_l via [lu, lx, kt]
+  haveₛ sx := card.local_size_l via []
+  haveₛ eq := cut.fixed_height_l via [ja_value_mem_l K ac lx lu]
   subst a
-  exact ⟨ac,lim,X,lx,ht,sx,cut⟩
+  balance via []
 
 /-- 内部后继层的模型公理和遗传大小刻画使用同一个实际载体。 -/
-theoremₛ Ra_card_d.successor_model_l (acc : Ra_acceptable_d k A c) :
+theoremₛ Ra_card_d.successor_model_l (acc) :
     ∃ X, Ja_value_d A θ X ∧ Ra_height_d θ X ∧ M.mem X U ∧
       (∃ ne, (rt_model_l X ne).Models ZFCMinus) ∧
       ∀ x, M.mem x X ↔ ∃ T, M.mem T U ∧ M.TransitiveSet T ∧ M.mem x T ∧
         ∃ g, M.mem g U ∧ M.IsSetInjectionFromTo I g T κ := by
-  obtain_dep ⟨tc,lim,X,lx,ht,small,cut⟩ := card.successor_level_l Z hw lk oc lu kt num acc
+  obtain_dep ⟨tc,lim,X,lx,ht,small,cut⟩ := fillₛ card.successor_level_l via []
   have xu := ja_value_mem_l K tc lx lu
   have ne : Nonempty {x // M.mem x X} := ⟨⟨κ,((ht κ).mp kt).1⟩⟩
   exact ⟨X,lx,ht,xu,⟨ne,cut.model_l Z hw lk lim lx ht kt small xu ne⟩,

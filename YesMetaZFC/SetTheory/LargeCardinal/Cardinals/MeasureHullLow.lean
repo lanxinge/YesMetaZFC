@@ -28,19 +28,19 @@ theoremₛ mh_cut_exists_l (hZF : M.Models ZF) {κ H A f a}
   case total =>
     intro ξ _
     by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d ξ y f
-    · obtain_dep ⟨y, hy⟩ := h; exact ⟨y, (Or.inl hy)⟩
+    · obtainₛ y from h; exact ⟨y, (Or.inl hy)⟩
     · exact ⟨a, (Or.inr ⟨h, rfl⟩)⟩
   case unique =>
     intro ξ _ y z hy hz
     rcases hy with hy | hy <;> rcases hz with hz | hz
-    · exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 ξ y z hy.2 hz.2
+    · chaseₛ
     · exact False.elim (hz.1 ⟨y, hy⟩)
     · exact False.elim (hy.1 ⟨z, hz⟩)
-    · exact hy.2.trans hz.2.symm
+    · balance [hy.2.trans]
   case bound => exact fun ξ y _ hy => hy.elim And.left (fun h => h.2 ▸ ha)
   refine ⟨g, by balance [fn0_of_function_l] , ?_, ?_⟩
-  · exact fun ξ hξ y hy entry => (spec ξ y).mpr ⟨hξ, (Or.inl ⟨hy, entry⟩)⟩
-  · exact fun ξ hξ h => (spec ξ a).mpr ⟨hξ, (Or.inr ⟨h, rfl⟩)⟩
+  · balance via []
+  · balance via []
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -53,21 +53,19 @@ theoremₛ mh_cut_mem_l {ω χ c d H R X S κ A f a}
     (hκ : M.mem κ X) (hA : M.mem A X) (hfx : M.mem f X) (hax : M.mem a X)
     (hf ha) : ∃ g, M.mem g X ∧ Mh_cut_d κ A f a g := by
   have ht := ZF.h_transitive_l I hZF hH
-  obtain_dep ⟨g, hg⟩ := mh_cut_exists_l hZF hf ha
-  have hgH := ZFC.h_function_l hZFC hω hχ hωχ hH (sub.subset κ hκ)
-    ((fn0_function_l (ZF.modelsKP hZF) hg.1).mono_target_l I (ht A (sub.subset A hA)))
+  obtainₛ g from mh_cut_exists_l hZF hf ha
+  haveₛ hgH := ZFC.h_function_l via
+    [sub.subset κ hκ, (fn0_function_l (ZF.modelsKP hZF) hg.1).mono_target_l I (ht A (sub.subset A hA))]
   let L := smdl_structure_l I (R := R) model.1.2.1
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let ρ : Env L 4 := ⟨Fin.cases ⟨a, sub.subset a hax⟩ (Fin.cases ⟨f, sub.subset f hfx⟩
     (Fin.cases ⟨A, sub.subset A hA⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩))), fun _ => ⟨a, sub.subset a hax⟩⟩
-  let η : Env N 4 := ⟨Fin.cases ⟨a, hax⟩ (Fin.cases ⟨f, hfx⟩
-    (Fin.cases ⟨A, hA⟩ (fun _ => ⟨κ, hκ⟩))), fun _ => ⟨a, hax⟩⟩
-  let φ : UnarySchema 4 := { code := closedₛ mh_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let η := envₛ[N | a, f, A, κ]
+  let φ : UnarySchema 4 := { code := closedₛ set! (g a f A κ) ⟪⌜mh_cut_m⌝ₚ(κ, A, f, a, g)⟫ }
   have read (b : L.Domain) : φ.denote ρ b ↔ Mh_cut_d κ A f a b.val := by
     apply (UnarySchema.read_open _ _ ρ b).trans
     transferₛ via model
-  obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨g, hgH⟩, (read ⟨g, hgH⟩).mpr hg⟩
+  obtainₛ b from selem_witness_l I hZF hω sub elem φ ρ η (by rowₛ) ⟨⟨g, hgH⟩, (read ⟨g, hgH⟩).mpr hg⟩
   exact ⟨b.val, b.property, (read ⟨b.val, sub.subset b.val b.property⟩).mp hb⟩
 
 /-- 消费同一张小值域常值表和同一个点 α，得到完整的低片段等式。 -/
@@ -80,7 +78,7 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
     (eval : Mh_eval_d κ H X α Y) :
     ∀ y, M.mem y Y ∧ M.mem y A ↔ M.mem y X ∧ M.mem y A := by
   have ht := ZF.h_transitive_l I hZF hH
-  have incl := eval.contains_l hZFC hω hχ hωχ hH model sub elem hκ hα
+  haveₛ incl := eval.contains_l via []
   intro y
   constructor
   · rintro ⟨hyY, hyA⟩
@@ -93,13 +91,13 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
     have read (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val A := by
       apply (UnarySchema.denote_iff φ ρ a).trans
       transferₛ via model
-    obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
+    obtainₛ a from selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
     obtain_dep ⟨g, hgX, hg⟩ := fillₛ mh_cut_mem_l via [a.property, (read ⟨a.val, sub.subset a.val a.property⟩).mp ha]
-    obtain_dep ⟨b, hbA, hgb⟩ := table.2.1 g ((family g).mpr ⟨hgX, hg.1⟩)
-    have hyb : y = b := by chaseₛ [hg, hg.2]
-    have hbX := mh_value_mem_l I hZF hω ht model sub elem hκ hU hgX filter proper hg.1 (values g b hgb)
-    exact ⟨hyb.symm ▸ hbX, hyA⟩
-  · exact fun h => ⟨incl y h.1, h.2⟩
+    chaseₛ [table, ((family g).mpr ⟨hgX, hg.1⟩)] at g as ⟨b, hbA, hgb⟩
+    chaseₛ [hg, hg.2] as hyb : y = b
+    haveₛ hbX := mh_value_mem_l via [hZF, hg.1, values g b hgb]
+    balance [hyb.symm]
+  · balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

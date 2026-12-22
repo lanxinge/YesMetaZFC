@@ -27,12 +27,12 @@ theoremₛ Spred_s0map_d.parameter_order_l (k : M.Models KP)
     (g : Spred_s0map_d (kp_pair_l k) c R d S f sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (pr : Rd_entry_d p r f) (qt : Rd_entry_d q t f) :
     Op_lt_d p q ↔ Op_lt_d r t := by
-  let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
+  let ρ (a b : M.Domain) := envₛ[a, b]
   let φ := op_lt_m (.bound 0 : Term 2) (.bound 1)
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Op_lt_d a b := op_lt_sat_l ..
   have bd : φ.IsDelta0 := .existsMem _ (.conj (.neg (.mem ..)) (.forallMem _ (.imp (.neg (.mem ..)) (.mem ..))))
   exact (sat p q).symm.trans ((g.base_l (kp_pair_l k) k sx sy tx ty bd (op_lt_m_freeClosed _ _ rfl rfl)
-    (ρ p q) (ρ r t) (Fin.cases pr (fun _ => qt))).trans (sat r t))
+    (ρ p q) (ρ r t) (by rowₛ)).trans (sat r t))
 
 theoremₛ Dj_history_d.root_at_l {k} {D X U α L Q G K V z}
     (h : Dj_history_d k D X U α L Q G K V) (ne : ∃ i, M.mem i α) (hz : ∀ x, ¬ M.mem x z) :
@@ -59,7 +59,7 @@ theoremₛ Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U}
   have zκ := st.ordinal.empty_mem_of_nonempty k st.limit_l.2.1 zero
   obtain_dep ⟨f,j⟩ := h.map_l ((s z).mpr (.inl zκ)) s.predecessor_mem (.inr zκ)
   obtain_dep ⟨r,_,_,_,_,_,_,_,pr,fin,ord,_,_,_,_,_,_,_,_⟩ := h.generator_range_l zf hw j s₀ sκ std.1
-  have cut := h.club_trace_l zf hw wκ reg st.limit_l sκ Fcl
+  haveₛ cut := h.club_trace_l via [st.limit_l]
   obtain_dep ⟨β,oβ,hY⟩ := st.level
   have level := ja_value_congr_l Kp oβ hY (fun x hx => ⟨fun h => (cut.1 x h).2,cut.2 x hx⟩)
   exact ⟨β,ρ,r,oβ,fin,ord,p,α,L,Q,G,K,V,z,f,Y,W,c,R,std,s,(dj_history0_iff_l k).mpr h,zero,j,sκ,pr,cut,level⟩
@@ -97,7 +97,7 @@ theoremₛ Dj_key_d.unique_l (Z : M.Models ZF) {ω κ F D X U β γ ρ σ r t}
     · exact e
     · exact (KP.mem_irrefl_d k Y (ja_value_mem_l Kp lt hy hy')).elim
     · exact (KP.mem_irrefl_d k Y (ja_value_mem_l Kp gt hy' hy)).elim
-  exact ⟨eβ,rfl,(h.arrow_function_l ij s₀ sκ).1.2 p r t pr qt⟩
+  balance [h.arrow_function_l]
 
 /-- 同一比较阶段的相同排序数据确定同一个鼠模型。 -/
 theoremₛ dj_key_injective_l (Z) {ω κ F D X U E Y V β ρ r}
@@ -114,6 +114,6 @@ theoremₛ dj_key_injective_l (Z) {ω κ F D X U E Y V β ρ r}
   obtain_dep ⟨d',S',t₀⟩ := h'.root_at_l ⟨κ,s'.predecessor_mem⟩ zero'
   have agree w (hw : M.mem w A) : M.mem w B ↔ M.mem w B' :=
     ⟨fun h => cut'.2 w hw (cut.1 w h).2,fun h => cut.2 w hw (cut'.1 w h).2⟩
-  balance via [dj_generator_unique_l Z hw h h' ij ij' s₀ sa t₀ sb std.1 std'.1 subU subV agree pr qr]
+  balance via [(fillₛ dj_generator_unique_l via [std.1, std'.1])]
 
 end YesMetaZFC.SetTheory.InnerModel

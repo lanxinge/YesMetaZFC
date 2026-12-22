@@ -17,9 +17,9 @@ noncomputable def code_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : So
     OpenFormula σ (s :: Δ) :=
   -- 槽位 a,i,c,b,n,原参数；存在量词最终依次选择 b、c。
   let ψ : OpenFormula σ (s :: s :: s :: s :: s :: Δ) :=
-    .imp (L (.fvar (.there .here)) (.fvar (.there (.there (.there (.there .here))))))
-      (.iff (G (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
-        (.fvar (.there .here)) (.fvar .here))
+    .imp (L vₘ[.there .here] vₘ[.there (.there (.there (.there .here)))])
+      (.iff (G vₘ[.there (.there (.there .here))] vₘ[.there (.there .here)]
+        vₘ[.there .here] vₘ[.here])
         (FiniteRange.insert_m (FiniteRange.insert_m (FiniteRange.insert_m φ))))
   (((ψ.forallFreeTop s).forallFreeTop s).existsFreeTop s).existsFreeTop s
 

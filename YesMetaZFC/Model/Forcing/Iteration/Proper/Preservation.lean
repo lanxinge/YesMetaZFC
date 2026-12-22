@@ -34,11 +34,11 @@ theoremₛ row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.me
     exact_pack ⟨b, hsE, hbN, r, below_refl_l h.order hr.1 hr.2.1, hr.2.2⟩
   have cut r : M.IsRestrictionOf I b r b := ⟨(row_empty_l M (α := b) hb).graph, fun i s =>
     iff_of_false (fun ⟨v, _, hv⟩ => hb v hv) (fun hx => hb i hx.1)⟩
-  obtain_dep ⟨K, hK⟩ := row_quot_exists_l hZF h.base b D N
-  obtain ⟨τ, hτ⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b p
+  obtainₛ K from row_quot_exists_l hZF h.base b D N
+  obtainₛ τ from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b p
   have hτn := check_name_l M (check_range_l M hZF) h.base hτ
   have hbb := below_refl_l h.order h.base hz
-  have hτK := row_quot_check_l hZF h.order h.base hK hp hpN h.base (cut p) hτ h.base hbb.2.2
+  haveₛ hτK := row_quot_check_l via [h.order, h.base, h.base, cut p, h.base, hbb.2.2]
   obtain_dep ⟨q, hq, hpre, hqm, hl⟩ := hP τ b K hK hτn hτK hm
   have hdec : Row_dec_d I b B R b D N τ b p b τ :=
     ⟨hp, hpN, h.base, cut p, hτ, hbb, eq_force_refl_l h.order hZF h.base hτn⟩
@@ -67,9 +67,9 @@ theoremₛ row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) :
     ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
-  obtain_dep ⟨U, hU⟩ := row_iteration_pr_family_l hZFC hω hRule hPr h
+  obtainₛ U from fillₛ row_iteration_pr_family_l via []
   intro β D V hD hV X hDX
-  let t : Fin 7 → M.Domain := Fin.cases F (Fin.cases G (Fin.cases U (Fin.cases ω (Fin.cases b (Fin.cases β (fun _ => X))))))
+  let t : Fin 7 → M.Domain := [F, G, U, ω, b, β, X].get
   obtain_dep ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω t
   have memA i : M.mem (t i) A := (hA _).mpr ⟨i, rfl⟩
   obtain_dep ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
@@ -84,8 +84,8 @@ theoremₛ row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   have pil := row_pr_induction_l hZFC hRule h hU hN hLift (memN 0) (memN 1) (memN 2) (memN 3) β (memN 5)
   have hβδ := (h.1.conditions.2.2 β).mpr ⟨D, hD⟩
   have hbδ := h.1.conditions.1.empty_mem_of_nonempty (ZF.modelsKP hZF) ⟨β, hβδ⟩ h.1.empty
-  obtain_dep ⟨B, hB⟩ := (h.1.conditions.2.2 b).mp hbδ
-  obtain_dep ⟨R, hR⟩ := (h.1.relations.2.2 b).mp hbδ
+  obtainₛ B from (h.1.conditions.2.2 b).mp hbδ
+  obtainₛ R from (h.1.relations.2.2 b).mp hbδ
   have hP := pil b B R D V (memN 4) (fun x hx => (h.1.empty x hx).elim) hB hR hD hV
   obtain_dep ⟨q, hqp, hqm⟩ := row_pil_ground_l hZF h.1.empty (memN 4) (h.1.stages b B R hB hR)
     (fun q hq => (h.1.stages β D V hD hV).rows q hq |>.graph) hP hp ((he p).mp hpY).1
@@ -96,7 +96,7 @@ theoremₛ row_iteration_proper_exists_l .. {φ} {ρ} {ω δ}
     (hω) (hδ : M.IsOrdinal δ) (hRule hPr) :
     ∃ b F G, Row_iteration_d I true ω b φ ρ δ F G ∧
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
-  obtainₛ b, hb := ⟪∅[M]⟫
+  letₛ b := ⟪∅[M]⟫
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact ⟨b, F, G, h, by balance [row_iteration_proper_l]⟩
 

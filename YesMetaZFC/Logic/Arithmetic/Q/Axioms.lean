@@ -15,10 +15,10 @@ noncomputable abbrev parameters_m : Robinson.base_m → SortContext signature_m 
   Robinson.parameters_m sort_m.num
 
 /-- 参数槽依次为 x、y；全称闭包按上游的规范次序生成。 -/
-noncomputable def template_m (k : Robinson.base_m) : Formula signature_m [] (parameters_m k) :=
+noncomputable defₛ template_m (k : Robinson.base_m) : Formula signature_m [] (parameters_m k) :=
   Robinson.template_m (σ := signature_m) sort_m.num zero_m succ_m add_m mul_m k
 
-noncomputable def sentence_m (k : Robinson.base_m) : Sentence signature_m :=
+noncomputable defₛ sentence_m (k) : Sentence signature_m :=
   Metatheory.Formula.forall_close (template_m k)
 
 /-- 对象理论的公理谓词；不是 Lean 的新公理。 -/
@@ -30,8 +30,8 @@ noncomputable def theory_m : Theory signature_m := axiom_m
 /-- 任意扩张 Q 的理论都可按项替换实例化其公理，保留全部局部假设。 -/
 theoremₛ derives_m {T} (hQ : Theory.Extends T theory_m)
     {Δ} {Γ}
-    (k : Robinson.base_m) (ρ : VariableSubstitution signature_m (parameters_m k) [] Δ) :
-    Derives T Γ ((template_m k).substituteFree ρ) :=
+    (k) (ρ : VariableSubstitution signature_m (parameters_m k) [] Δ) :
+    Γ ⊢ₘ[T] ((template_m k).substituteFree ρ) :=
   fillₛ Metatheory.Derives.forall_close_elim .. ρ (Derives.theory_axiom (hQ (.base k)))
 
 end YesMetaZFC.Logic.Arithmetic.Q

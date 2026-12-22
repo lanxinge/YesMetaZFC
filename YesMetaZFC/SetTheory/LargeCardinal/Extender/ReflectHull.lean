@@ -23,7 +23,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
     (v : Fin n → M.Domain) (φ : Formula 1 m) (hφ : φ.FreeClosed) :
     ∃ B R b K U S u J C V π,
-      Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S ∧ Smem_d I b B R ∧ Smem_d I u U S ∧
+      Ep_source_d I ω ω K B R ∧ Ep_source_d I ω ω J U S ∧ Smem_d I b B R ∧ Smem_d I u U S ∧
       Smap_d I ω b u B U π ∧ M.CardinalLessOrEqual I B ω ∧ M.mem C B ∧ Fs_read_d ω C ∧ M.TransitiveSet V ∧
       Rd_entry_d C V π ∧ Lr_reflect_d φ V ∧ ∀ i, ∃ x, M.mem x C ∧ Rd_entry_d x (v i) π := by
   obtain_dep ⟨A, _, aset⟩ := ZF.finite_params_l I hZF hω (Fin.cases ω v)
@@ -67,7 +67,7 @@ theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
   obtain_dep ⟨K, source⟩ := target.pull_l hZF bt hωB mb mu hj hωB (hω.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)
   obtain_dep ⟨C, hCV⟩ := param 1
   obtain ⟨α, hαθ⟩ := param 2
-  have hC := hj.1.1.input_mem_of_pairMember hCV
+  chaseₛ as hC : M.mem C B
   have hωC := (rel ω C ω V hωπ hCV).mpr hωV
   obtain_dep ⟨D, H, hD, hH, certificate, _⟩ := vr_source_l hZF outer regular.isLimitOrdinal
     (ZF.v_ordinal_height_l hZF outer limit.1 (owned 2)) rank
@@ -75,7 +75,7 @@ theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
   have lc := (hj.limit_l hZF hω bt ut mb mu hαθ).mpr limit
   refine_pack ⟨B, R, b, K, U, S, u, J, C, V, π, source, target, mb, mu, hj, count, hC,
     source.rank_read_source_l hZF hC rc lc hωC, vt, hCV, reflect, fun i => ?_⟩
-  obtain_dep ⟨x, hx⟩ := param i.succ.succ.succ
+  obtainₛ x from param i.succ.succ.succ
   exact ⟨x, (rel x C (v i) V hx hCV).mpr (hv i), hx⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

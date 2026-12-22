@@ -30,10 +30,10 @@ theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
       ∀ x a, Rd_entry_d x a F → Rd_entry_d x a J := by
   have wf := cl_initial_wf_l K (D := D) (T := T) fun x xD => by
     obtain_dep ⟨A,θ,F,xA,_,initial,iso⟩ := cover x xD
-    exact ⟨A,xA,initial,iso.well_founded_l K⟩
+    balance [iso.well_founded_l]
   have irr x (xD : M.mem x D) (xx : Rd_entry_d x x T) : False := by
     obtain_dep ⟨A,θ,F,xA,_,_,iso⟩ := cover x xD
-    obtain_dep ⟨a,aθ,xa⟩ := iso.function.2.1 x xA
+    chaseₛ [iso.function] at x as ⟨a,aθ,xa⟩
     balance [KP.mem_irrefl_d, Iff.mp, iso.member]
   have ext : Wc_ext_d D T := by
     intro x xD y yD same
@@ -45,21 +45,21 @@ theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
   have keeps {A θ F} (init : Cl_initial_d A D T) (h : Wc_iso_d A T θ F) {x a} (xa : Rd_entry_d x a F) :
       Rd_entry_d x a J := by
     have xA := (h.function.bound_l xa).1
-    obtain_dep ⟨b,_,xb⟩ := iso.function.2.1 x (init.1 x xA)
+    chaseₛ [iso.function, (init.1 x xA)] at x as ⟨b,_,xb⟩
     exact (cl_initial_rank_l K sep init.1 init.2 (fun _ _ _ _ => Iff.rfl) h iso xa xb).symm ▸ xb
   have eq : B = Θ := K.1.eq_of_same_members B Θ fun a => by
     constructor
     · intro aB
       obtain_dep ⟨x,xD,xa⟩ := iso.onto a aB
       obtain_dep ⟨A,θ,F,xA,θW,initial,h⟩ := cover x xD
-      obtain_dep ⟨b,bθ,xb⟩ := h.function.2.1 x xA
+      chaseₛ [h.function] at x as ⟨b,bθ,xb⟩
       have e := (fn0_function_l K iso.function).1.2 x b a (keeps initial h xb) xa
       exact (un a).mpr ⟨θ,θW,e ▸ bθ⟩
     · intro aΘ
       obtain_dep ⟨θ,θW,aθ⟩ := (un a).mp aΘ
       obtain_dep ⟨A,F,initial,h⟩ := all θ θW
       obtain_dep ⟨x,_,xa⟩ := h.onto a aθ
-      exact (iso.function.bound_l (keeps initial h xa)).2
-  exact ⟨J,eq ▸ iso,fun _ _ _ initial h _ _ xa => keeps initial h xa⟩
+      chaseₛ [iso]
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

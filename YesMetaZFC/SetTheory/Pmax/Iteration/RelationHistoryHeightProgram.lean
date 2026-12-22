@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def il_height_rules_m (ω A k I J E S z one t : M.Domain) (X : Nat → M.Domain)
+noncomputable defₛ il_height_rules_m (ω A k I J E S z one t : M.Domain) (X : Nat → M.Domain)
     (b : Il_archive_layout M il_height_query_m) (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) :
     List (Af_rule M) :=
   il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one ::
@@ -50,31 +50,31 @@ private theoremₛ il_height_value_l (K) (sep : Sep_schema_d M)
     ∃ (B F : M.Domain) (w : Fin 22 → M.Domain), Wc_iso_d D R B F ∧ Cp0_d E D B H F k ∧
       Il_height_cols_d K w ∧ (∀ i, Rd_entry_d (e i.castSucc.castSucc).val (w i) F) ∧
       ∀ q ∈ fixed, ∀ a, Rd_entry_d q.2.val a k → w q.1 = a := by
-  obtain_dep ⟨n,hn⟩ := data.rank
+  obtainₛ n from data.rank
   obtain_dep ⟨_,_,g⟩ := hn.read_l K rank
   obtain_dep ⟨B,F,iso⟩ := wc_iso_exists_l K sep (g.wf_l K) data.extensional
   obtain_dep ⟨p,_,op⟩ := iso.function.2.1 _ (data.typed (Fin.last 22))
   obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 _ (data.typed i.castSucc))
   have edge i := (entries i).2
   have vals i x a (ix : Rd_entry_d i x H) (ia : Rd_entry_d i a k) : Rd_entry_d x a F := by
-    obtain_dep ⟨b,_,xb⟩ := iso.function.2.1 x (data.matching.1.bound_l ix).2
+    chaseₛ [iso.function, (data.matching.1.bound_l ix).2] at x as ⟨b,_,xb⟩
     exact (data.matching.read_l K sep ref iso i x a b ix ia xb) ▸ xb
   have sub : M.MemberSubset A B := by
     intro a aA
     obtain_dep ⟨i,iE,ia⟩ := ref.onto a aA
-    obtain_dep ⟨x,_,ix⟩ := data.matching.1.2.1 i iE
+    chaseₛ [data.matching.1] at i as ⟨x,_,ix⟩
     exact (iso.function.bound_l (vals i x a ix ia)).2
   refine_pack ⟨B,F,w,iso,⟨ref.function.mono_target_l sub,?_⟩,
-    ((il_height_eval_l K data.carrier e iso op edge).mp data.query).2,edge,?_⟩
-  · chaseₛ [data.matching.1.2, ref.function.2]
+    ((fillₛ il_height_eval_l via [data.carrier]).mp data.query).2,edge,?_⟩
+  · balance via [data.matching.1.2, ref.function.2]
   · intro q hq a ia
     balance [data.matching.read_l, data.slots, edge]
 
-noncomputable def Il_height_bits_d (ω P J one O f : M.Domain) : Prop :=
+noncomputable defₛ Il_height_bits_d (ω P J one O f : M.Domain) : Prop :=
   ∀ a b, M.mem a ω → M.mem b ω →
     (Rd_entry_d a b O ↔ ∃ i, Ab_address0_d P J a b i ∧ Rd_entry_d i one f)
 
-noncomputable def Il_height_address_d (P J A k t : M.Domain) : Prop :=
+noncomputable defₛ Il_height_address_d (P J A k t) : Prop :=
   ∀ a b i, Ab_address0_d P J a b i ↔ ∃ p, M.mem p P ∧ KPair_d M p a b ∧ Nr_tag_coord_d A k t p i
 
 /-- 传递锚上的真值编号决定程序的固定参数；两边的每个槽位都由同一实际图命中。 -/
@@ -105,7 +105,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 一次选齐算术检查的标记与实际禁止词，随后对所有原历史复用。 -/
 theoremₛ il_height_forbidden_l {ω z one A E S k I₀ J₀ L} {X}
     (hw) (words : Fseq_space_d I ω ω L)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) :
+    (fixed) :
     ∃ (b : Il_archive_layout M il_height_query_m) (t B : M.Domain),
       (b.tags_m ++ [t]).Nodup ∧ (∀ s ∈ (b.tags_m ++ [t]), M.mem s ω) ∧
       ∀ u, M.mem u B ↔ M.mem u L ∧ ∃ r ∈ il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed, r.reject_d u := by
@@ -129,8 +129,7 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
     (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_height_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (fixed)
-    (b : Il_archive_layout M il_height_query_m) (distinct : (b.tags_m ++ [t]).Nodup)
+    (fixed b) (distinct : (b.tags_m ++ [t]).Nodup)
     (tagω : ∀ s ∈ (b.tags_m ++ [t]), M.mem s ω)
     (spec : ∀ u, M.mem u B ↔ M.mem u L ∧ ∃ r ∈ il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed, r.reject_d u) :
     ∃ J, M.IsSetFunctionFromTo I J (X 1) ω ∧ Il_height_address_d (X 1) J A k t ∧
@@ -173,7 +172,7 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
     · rintro ⟨p,tag,hp⟩
       have pQ := (grid.square_l p).mpr ⟨a,aw,c,cw,tag⟩
       obtain_dep ⟨i,coord,e⟩ := (bits p pQ).mpr hp
-      exact ⟨i,(addr a c i).mpr ⟨p,pQ,tag,coord⟩,e⟩
+      balance via []
     · rintro ⟨i,ai,ei⟩
       obtain_dep ⟨p,pQ,tag,coord⟩ := (addr a c i).mp ai
       exact ⟨p,tag,(bits p pQ).mp ⟨i,coord,ei⟩⟩
@@ -191,7 +190,7 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
     obtain_dep ⟨check,ok⟩ := (pass ff).mp good
     obtain_dep ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok
     obtain_dep ⟨B',F,w,iso,cp,hist,slots,agree⟩ := il_height_value_l K (ZF.separates_l Z) rank ref data
-    have bits := (edgeCheck ff branch iso cp data.matching (slots 20)).mp check
+    have bits := (fillₛ edgeCheck via [data.matching, slots 20]).mp check
     exact ⟨w,hist,agree,exactBit bits⟩
 
 end YesMetaZFC.SetTheory.Pmax

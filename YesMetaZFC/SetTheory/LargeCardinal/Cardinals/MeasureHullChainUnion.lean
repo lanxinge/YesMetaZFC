@@ -46,8 +46,8 @@ theoremₛ mh_elementary_union_l (hZF) {ω c H R D N}
   obtain_dep ⟨A, hAD, hsA⟩ := ZF.fc_directed_fseq_l I hZF hω ⟨A₀, ha₀⟩ union directed n hn s hs
   obtain_dep ⟨B, hBD, hAB, hA₀B⟩ := directed A A₀ hAD ha₀
   obtain_dep ⟨d, S, sub, elem⟩ := stages B hBD
-  have tv := stv_of_selem_l I hZF hω sub codes elem
-  have closed := mh_skolem_closed_l I hZF sub.subset (hA₀B u hu₀) tv
+  haveₛ tv := stv_of_selem_l via []
+  haveₛ closed := mh_skolem_closed_l via [sub.subset, hA₀B u hu₀]
   obtain_dep ⟨x, hxB, hx⟩ := closed a i n s ha hi hn (hsA.mono_target_l I hAB) witness
   exact ⟨x, (union x).mpr ⟨B, hBD, hxB⟩, hx⟩
 

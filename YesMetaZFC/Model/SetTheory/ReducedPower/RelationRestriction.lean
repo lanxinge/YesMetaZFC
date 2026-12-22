@@ -30,7 +30,7 @@ theoremₛ rc_atom_trace_l {ω c X R c' Y S q D t P f g}
     code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
         (if k then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest)))) }
-  let ρ : Env (smdl_structure_l I (R := S) model.2.1) 2 := ⟨Fin.cases G (fun _ => F), fun _ => d⟩
+  let ρ := envₛ[G, F]
   have read s (x : (smdl_structure_l I (R := S) model.2.1).Domain) (hsx : Rd_entry_d s x.val t) :
       φ.denote ρ x ↔ Rp_atom_d I k Y S f g s := by
     have native : φ.denote ρ x ↔ ∃ y z : (smdl_structure_l I (R := S) model.2.1).Domain,
@@ -49,12 +49,12 @@ theoremₛ rc_atom_trace_l {ω c X R c' Y S q D t P f g}
       cases k
       · exact rel
       · exact Subtype.ext rel
-  obtain_dep ⟨B, hB, sep⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ ρ d
+  obtain_dep ⟨B, hB, sep⟩ := fillₛ sc_separate_raw_l via [φ, ρ, d]
   obtain_dep ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
   refine ⟨A, (hP A).mpr ⟨B, hB, trace⟩, fun s => (trace s).trans ?_⟩
   apply and_congr_right
   intro hs
-  obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s hs
+  chaseₛ [ft] at s as ⟨x, hx, hsx⟩
   refine ⟨fun ⟨y, hsy, hy⟩ => ?_, fun ha => ?_⟩
   · have eq := (fn0_function_l (ZF.modelsKP hZF) ft).1.2 s y x hsy hsx
     exact (read s ⟨x, hx⟩ hsx).mp ((sep ⟨x, hx⟩).mp (eq ▸ hy)).2
@@ -74,7 +74,7 @@ theoremₛ rc_restrict_model_l {ω c X R c' Y S q D t P U V o G p C T}
   have transfer k f g (hf : M.mem f G) (hg : M.mem g G) :
       (∃ A, M.mem A U ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s) ↔
         ∃ A, M.mem A V ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s := by
-    obtain_dep ⟨F, hF⟩ := hG f hf
+    obtainₛ F from hG f hf
     obtain_dep ⟨G, hG⟩ := hG g hg
     obtain_dep ⟨A, hA, trace⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G ft domain hP hF hG k
     refine ⟨fun ⟨B, hB, truth⟩ => ?_, fun ⟨B, hB, truth⟩ => ⟨B, ((hv B).mp hB).2, truth⟩⟩

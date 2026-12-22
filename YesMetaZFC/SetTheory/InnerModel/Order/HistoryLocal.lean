@@ -59,7 +59,7 @@ theoremₛ js_here_sat_l (ρ) {n} (η : Env M n) (C a p : Term n) :
   simp only [js_wit_meaning_l ρ]
 
 noncomputable def js_history_s : UnarySchema 0 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (KP.ord0_m .newest) <| .forallE <| .forallE <| .forallE <| .forallE <|
+  code := closedₛ .imp (KP.ord0_m .newest) <| .forallE <| .forallE <| .forallE <| .forallE <|
     .imp (js_state_m (.bound 4) .newest) <| .imp (kpair0_m .newest (.bound 2) (.bound 1)) <|
       .imp (.mem (.bound 2) (.bound 3)) <| .imp (Formula.isTransitive (.bound 3)) <|
         .imp (rd_closed_m (.bound 3)) (js_here_m (.bound 3) (.bound 4) .newest)
@@ -79,19 +79,19 @@ theoremₛ js_state_in_l (hM : M.Models KPi) {C a U R p} (hC hc ρ ha) (hp : Js_
   intro ha C U R p hp hpUR hUC hc hC
   have level : Js_value_d a U R := ⟨p, hp, hpUR⟩
   rcases js_ordinal_cases_l hKP.1 ha with he | ⟨b, hb, hs⟩ | hl
-  · have hz := js_zero_l hM he level
+  · haveₛ hz := js_zero_l via []
     have hU := hKP.1.eq_of_same_members U a (fun x => iff_of_false (hz.1 x) (he x)); subst U
     have hR := hKP.1.eq_of_same_members R a (fun x => iff_of_false (hz.2 x) (he x)); subst R
     balance [js_empty_in_l]
-  · obtain_dep ⟨q, hq⟩ := js_state_exists_l hM b
+  · obtainₛ q from js_state_exists_l hM b
     obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
     have hv : Js_value_d b V S := ⟨q, hq, hqVS⟩
-    have hVC := hc U hUC V (js_value_mem_l hM ha hb hv level)
+    have hVC := hc U hUC V (fillₛ js_value_mem_l via [])
     have prev := (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) C V S q hq hqVS hVC hc hC
     balance [js_successor_in_l]
   · refine_balance [js_limit_in_l]
     intro b hb
-    obtain_dep ⟨q, hq⟩ := js_state_exists_l hM b
+    obtainₛ q from js_state_exists_l hM b
     obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
     exact ⟨q, (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) U V S q hq hqVS
       (js_value_mem_l hM ha hb ⟨q, hq, hqVS⟩ level) (js_coherence_l hM ha level).1 (js_limit_closed_l hM hl level)⟩

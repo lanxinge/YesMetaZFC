@@ -37,12 +37,12 @@ theoremₛ Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg
   subst e₀
   have eqf := qf₀.unique_l I hZF.1 qf
   subst f₀
-  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
+  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := fillₛ hull.collapse_l via []
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,code,_⟩ :=
-    nr_value_l hZF source trans native.1 ω P V hw collapse O fe ff fx fu fv fw accepted run
+    (fillₛ nr_value_l via [native.1])
   refine_pack ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,collapse,code,?_⟩
   intro i z iz
-  obtain_dep ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
+  chaseₛ [collapse.collapse.function] at z as ⟨z',_,zz⟩
   exact ⟨z',zz,(collapse.inverse_entries z z').mpr zz⟩
 
 end YesMetaZFC.Model.Forcing.Internal

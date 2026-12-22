@@ -30,7 +30,7 @@ theoremₛ fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop
       E.mem w' κ' ∧ E.IsRegularCardinal (kp_pair_l (ZF.modelsKP ZE)) κ' ∧
       E.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP ZE)) κ' ∧ V_d (kp_pair_l (ZF.modelsKP ZE)) κ' X' := by
   intro _ _ wκ reg str rX
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l C hw rank (carrier.refines_l _) order g)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [carrier.refines_l _])
   let J := kp_pair_l (ZF.modelsKP ZN)
   let K := kp_pair_l (ZF.modelsKP ZE)
   have src {p x} (cx : Fe_collapse_d Z order g e V q f p x) := cx.source_l Z order g carrier hW
@@ -42,16 +42,16 @@ theoremₛ fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop
   let ρ : Env (rt_model_l W nW) 3 := ⟨Fin.cases ⟨X,src cX⟩ (Fin.cases ⟨κ,κW⟩ (fun _ => ⟨w,src cw⟩)),fun _ => ⟨w,src cw⟩⟩
   let η : Env (rt_model_l U nU) 3 := ⟨Fin.cases ⟨X',by balance [cX.target_l]⟩ (Fin.cases ⟨κ',by balance [cκ.target_l]⟩ (fun _ => ⟨w',by balance [cw.target_l]⟩)),fun _ => ⟨w',by balance [cw.target_l]⟩⟩
   have move φ closed := fe_collapse_truth_l C hw above regular strong rank carrier order g quot iso
-    hW nW nU φ closed ρ η (Fin.cases cX (Fin.cases cκ (fun _ => cw)))
+    hW nW nU φ closed ρ η (by rowₛ)
   have tU := v_transitive_l K rU
-  have inc := sc_v_inaccessible_l ZN rW κW wκ reg str
+  haveₛ inc := sc_v_inaccessible_l via []
   have incW := (sc_inaccessible_sat_l ZN.1 trW (sc_v_pair_l (ZF.modelsKP ZN) limitW rW) nW ρ (.bound 2) (.bound 1)).mpr inc
   have incU := (sc_inaccessible_sat_l ZE.1 tU (sc_v_pair_l (ZF.modelsKP ZE) limit rU) nU η (.bound 2) (.bound 1)).mp
     ((move _ (sc_inaccessible_m_freeClosed _ _ rfl rfl)).mp incW)
-  obtain_dep ⟨D,F,hD,hF,read,_⟩ := vr_source_l ZN rW limitW κδ rX
+  obtain_dep ⟨D,F,hD,hF,read,_⟩ := fillₛ vr_source_l via []
   have low := (vr_sat_l (ZF.modelsKP ZN) trW nW ρ (.bound 1) .newest).mpr ⟨D,F,hD,hF,fun t _ => read t⟩
   have dest := (vr_sat_l (ZF.modelsKP ZE) tU nU η (.bound 1) .newest).mp
     ((move _ (v_sigma_m_freeClosed _ _ rfl rfl)).mp low)
-  balance [dest.absolute_l, cX.target_l, v_subset_mem_l] via [sc_v_inaccessible_up_l (ZF.modelsKP ZE) limit rU incU]
+  balance [dest.absolute_l, cX.target_l, v_subset_mem_l] via [(fillₛ sc_v_inaccessible_up_l via [rU, incU])]
 
 end YesMetaZFC.SetTheory.Stationary

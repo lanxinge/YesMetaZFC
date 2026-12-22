@@ -26,7 +26,7 @@ theoremₛ ra_injection_pool_delta_l {l} (c Y T : Term l) : (ra_injection_pool_m
 theoremₛ Ra_card_d.pool_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d B β Y)
     (acc : Ra_acceptable_d k B β) (card : Ra_card_d c Y) (lr : M.IsLimitOrdinal r)
     (lt : Ja_value_d B r T) (ht : Ra_height_d c T) (ty : M.mem T Y) : Ra_injection_pool_d c Y T := by
-  have rb := ra_level_lt_l K ob lr.1 ly lt ty
+  haveₛ rb := ra_level_lt_l via [K, lr.1]
   intro γ gc i ig f fy inj
   have ic := card.2.1.transitive γ gc _ ig
   obtain_dep ⟨D,dt,prod⟩ := ja_prod_l k (ja_value_closed_l K lr.1 lt).1
@@ -44,7 +44,7 @@ theoremₛ Ra_injection_pool_d.image_l (ty : M.TransitiveSet Y)
     pool r rc a ar g (ty x (map.inject.1.input_mem_of_pairMember xy) g gx)
   have high : Ra_injection_pool_d c' y T' := by
     transferₛ from low via map.delta using [cc,xy,tt,ra_injection_pool_delta_l] reading ra_injection_pool_sat_l
-  exact high γ gc i ig f fy inj
+  balance [high]
 
 theoremₛ Ra_injection_pool_d.test_l (tv : M.TransitiveSet V) (pool : Ra_injection_pool_d c V T)
     (tt : M.mem T V) (gc : M.mem γ c) (gv : M.mem γ V) (og : M.IsOrdinal γ) :
@@ -68,16 +68,16 @@ theoremₛ Ra_delta_map_d.reflect_card_l (tx : M.TransitiveSet X)
   refine card.2.2 v vb ⟨g,gy,?_⟩
   transferₛ from inj via map.delta using [ab,iv,fg,co_inj0_delta_l] reading co_inj0_sat_l
 
-theoremₛ Ra_card_d.pool_exists_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
+theoremₛ Ra_card_d.pool_exists_l (hw ob)
     (lx : Ja_value_d A β X) (acc : Ra_acceptable_d k A β) (cc : Ra_card_d c X) :
     ∃ T, M.mem T X ∧ Ra_injection_pool_d c X T := by
   by_cases wc : M.mem ω c
   · obtain_dep ⟨r,T,rb,lr,lt,ht⟩ := cc.level_l Z hw ob lx wc
     have tx := ja_value_mem_l K rb lt lx
-    exact ⟨T,tx,cc.pool_l Z hw ob lx acc lr lt ht tx⟩
+    exact ⟨T,tx,(fillₛ cc.pool_l via [])⟩
   · have sub : M.MemberSubset c ω := by
       rcases KP.ordinal_trichotomy_l k cc.2.1 (hw.isOrdinal k) with rfl | cw | lt
-      · exact fun _ h => h
+      · balance via []
       · exact (hw.isOrdinal k).transitive c cw
       · exact (wc lt).elim
     exact ⟨c,cc.1,fun i ic j ji f _ h =>

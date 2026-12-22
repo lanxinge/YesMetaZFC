@@ -17,9 +17,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 theoremₛ bl_alphabet_l (z : M.Models ZF) (α B o p : M.Domain) (ne : o ≠ p) :
     ∃ A, Ep_alphabet_d α B A o p := by
   let J := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨C,hC⟩ := ZF.exists_cartesianRow z J o B
-  obtain_dep ⟨D,hD⟩ := ZF.exists_cartesianRow z J p α
-  obtainₛ A, hA := ⟪C ∪ D⟫
+  obtainₛ C from ZF.exists_cartesianRow z J o B
+  obtainₛ D from ZF.exists_cartesianRow z J p α
+  letₛ A := ⟪C ∪ D⟫
   exact ⟨A,ne,fun x => (hA x).trans (or_congr (hC x) (hD x))⟩
 
 set_predicate Bl_uses_d / bl_uses_m (p w a) in M :=
@@ -63,8 +63,8 @@ theoremₛ bl_place_exists_l {ω κ α H e S}
     ⟨cl.1,cl.2.1,fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(onto y).mpr ⟨x,h⟩,h⟩⟩
   have gj : M.IsSetBijectionFromTo I g S β :=
     ⟨⟨gf,cl.isSetInjective Z I order⟩,fun y hy => ((onto y).mp hy).imp fun x hx =>
-      ⟨gf.input_mem_of_pairMember hx,hx⟩⟩
-  obtainₛ j, bj := ⟪invₛ(g)⟫ via gj
+      ⟨by chaseₛ,hx⟩⟩
+  obtainₛ j, bj := ⟪invₛ(g)⟫
   obtain_dep ⟨i,ii⟩ := cnt
   have small : M.CardinalLessOrEqual I β ω := ZF.exists_compositionInjection Z I bj.1 ii
   have βκ : M.mem β κ := by
@@ -74,8 +74,8 @@ theoremₛ bl_place_exists_l {ω κ α H e S}
       exact (card.2 ω wκ (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_inclusionInjection Z I (oκ.transitive ω wκ)) h)).elim
     · exact lt
-    · obtainₛ l, hl := ⟪κ ↪ β⟫ using I via (ob.transitive κ gt)
-      obtain_dep ⟨q,hq⟩ := small
+    · letₛ l := ⟪κ ↪ β⟫ using I via (ob.transitive κ gt)
+      obtainₛ q from small
       exact (card.2 ω wκ (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_inclusionInjection Z I (oκ.transitive ω wκ)) (ZF.exists_compositionInjection Z I hl hq))).elim
   obtainₛ f, ff, comp := ⟪e ∘ g⟫ via (gf.mono_target_l I (oκ.transitive β βκ)), eH
@@ -117,7 +117,7 @@ theoremₛ bl_eval_exists_l (z) {ω α B A o p c X u C S T D K H f Q l w n}
       balance [ff.input_mem_of_pairMember] via [cover j ⟨i,a,ia,aj⟩])
   obtain_dep ⟨a,pair⟩ := J.total l s
   have ha := (weak.domain a).mpr ⟨l,lT,s,(weak.params s).mpr ⟨n,hn,sf⟩,pair⟩
-  obtain_dep ⟨x,hx,ax⟩ := weak.graph.2.2 a ha
+  chaseₛ [weak.graph] at a as ⟨x,hx,ax⟩
   balance via [(weak.spec a x).mp ax, sf.1.1]
 
 /-- 在任意实际序数长度上构造项域、成员比较表及其严格下降的实际秩图。 -/
@@ -140,22 +140,22 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
     intro h hh desc
     let ρ : Env M 2 := ⟨fun i => [h,p].get i,fun _ => p⟩
     let ψ : BinarySchema 2 := {
-      code := closedₛ[bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl] bl_seen_m (.bound 2) (.bound 3) (.bound 1) .newest }
+      code := closedₛ[bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl] set! (a i s p) ⟪⌜bl_seen_m⌝ₚ(s, p, i, a)⟫ }
     have uses i a : ψ.denote ρ i a ↔ ∃ t l w, Rd_entry_d i t h ∧
         KPair_d M t l w ∧ Bl_uses_d p w a := readₛ bl_seen_sat_l Z.1 ((ρ.push i).push a) ..
-    obtainₛ U, hU := ⟪a ∈ α | ∃ i ∈ ω, Bl_seen_d(h, p, i, a)⟫
+    letₛ U := ⟪a ∈ α | ∃ i ∈ ω, Bl_seen_d(h, p, i, a)⟫
     have support a : M.mem a U ↔ M.mem a α ∧ ∃ i, M.mem i ω ∧ ψ.denote ρ i a :=
       (hU a).trans (and_congr_right fun _ => exists_congr fun i =>
         and_congr_right fun _ => (uses i a).symm)
     have useα {n w a} (fn : M.IsSetFunctionFromTo I w n A) (ha : Bl_uses_d p w a) : M.mem a α := by
       obtain_dep ⟨i,b,ib,ba⟩ := ha
-      rcases (abc.read b).mp (fn.output_mem_of_pairMember ib) with ⟨v,vB,bv⟩ | ⟨v,vα,bv⟩
+      rcases (abc.read b).mp (by chaseₛ) with ⟨v,vB,bv⟩ | ⟨v,vα,bv⟩
       · exact (ne (kpair_injective_l M bv ba).1).elim
-      · exact (kpair_injective_l M bv ba).2 ▸ vα
+      · chaseₛ
     have cnt : M.CardinalLessOrEqual I U ω := by
       apply ZFC.countable_cover_l I zC hw ψ ρ (ZF.exists_inclusionInjection Z I (fun _ h => h))
       · intro i hi L hL
-        obtain_dep ⟨t,tF,it⟩ := hh.2.1 i hi
+        chaseₛ [hh] at i as ⟨t,tF,it⟩
         obtain_dep ⟨l,_,w,hw',tw⟩ := (terms t).mp tF
         obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
         refine bl_uses_countable_l zC hw (p := p) fn hn (fun a => (hL a).trans ⟨?_,?_⟩)
@@ -166,8 +166,8 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
           exact eq ▸ us
         · intro ha
           have read := (uses i a).mpr ⟨t,l,w,it,tw,ha⟩
-          exact ⟨(support a).mpr ⟨useα fn ha,i,hi,read⟩,read⟩
-      · exact fun a ha => ((support a).mp ha).2
+          balance via []
+      · balance via []
     obtain_dep ⟨f,ff,place⟩ := bl_place_exists_l zC card.1 wκ card oa (fun a ha => ((support a).mp ha).1) cnt eH inc
     have cover {i t l w} (it : Rd_entry_d i t h) (tw : KPair_d M t l w) : Bl_covers_d p w f := by
       obtain_dep ⟨l',_,w',hw',tw'⟩ := (terms t).mp (hh.bound_l it).2
@@ -193,7 +193,7 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
     have hf₀ : M.IsSetFunctionFromTo I h ω F₀ :=
       ⟨(fn0_function_l kp hh).1,(fn0_function_l kp hh).2.1,fun i hi =>
         (hh.2.1 i hi).imp fun t ht => ⟨(rF₀ t).mpr ⟨i,ht.2⟩,ht.2⟩⟩
-    obtainₛ q, qf, qread := ⟪g ∘ h⟫ via hf₀, gg
+    obtainₛ q, qf, qread := ⟪g ∘ h⟫
     obtain_dep ⟨P,wp,readP⟩ := wf_membership_l Z X
     refine_balance [wf_no_desc_l Z, fn0_of_function_l]
     intro i j x y ij ix jy
@@ -204,8 +204,8 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
     obtain_dep ⟨k',v',av',hx⟩ := ((rg a x).mp ax).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M bw' bw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M av' av
-    exact (readP y x).mpr ⟨qf.output_mem_of_pairMember jy,qf.output_mem_of_pairMember ix,
-      br f place (cover jb bw) (cover ia av) y x hy hx⟩
+    exact (readP y x).mpr ⟨by chaseₛ,by chaseₛ,
+      (fillₛ br via [cover jb bw, cover ia av])⟩
   obtain_dep ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l (ZF.modelsKP Z) (ZF.separates_l Z) wf
   obtain_dep ⟨β,v,ob,vf,_,read⟩ := ZF.rk_image_l I Z tr
   obtainₛ g, gf, values := ⟪v ∘ k⟫ via (fn0_function_l kp kf), vf

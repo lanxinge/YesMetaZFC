@@ -41,7 +41,7 @@ theoremₛ dj_small_truth_l (reg : M.IsRegularCardinal I χ) (wc : M.mem ω χ) 
     ZFC.h_relation_l C hw reg wc h ge je bound,ZFC.h_relation_l C hw reg wc h xe xe ?_,?_⟩
   · intro p pr
     obtain_dep ⟨x,y,xX,yX,_,tag⟩ := (dj_membership_l Z m p).mp pr
-    exact ⟨x,xX,y,yX,tag⟩
+    balance via []
   exact fillₛ ZFC.h_function_l via [inj.1.mono_target_l I (ZF.h_transitive_l I Z h ω (ZF.h_transitive_l I Z h A ae ω wa))]
 
 local_alias "D" => dj_core_model_l Z ω
@@ -52,7 +52,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 local_alias "o" => (⟨ω,dj_core_ordinal_l Z ω (hw.isOrdinal k)⟩ : D.Domain)
 
 theoremₛ dj_h_truth_l {t H} (reg : D.IsRegularCardinal J t) (wt : M.mem ω t.val)
-    (h : H_d J t H) (xh : M.mem X H.val) (ne : ∃ x, M.mem x X) :
+    (h : H_d J t H) (xh : M.mem X H.val) (ne) :
     Dj_small_truth_d k ω X H.val := by
   let x : D.Domain := ⟨X,H.property.transitive_l Z xh⟩
   have ho := dj_core_omega_l Z hw

@@ -37,16 +37,16 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     obtain ⟨iα,jα⟩ := diag.order.bound i j (diag.map_bound_l Z ijf)
     obtain_dep ⟨c,X,R,ic,_,si⟩ := stage i iα
     obtain_dep ⟨d,Y,W,jd,_,tj⟩ := stage j jα
-    have jp := diag.elementary z i p c₀ X₀ R₀ c X R zip zc ic root.1 si.1
-    obtain_dep ⟨J,_,jJ⟩ := jp.1.1.2.2 J₀ JX
+    haveₛ jp := diag.elementary via [root.1, si.1]
+    chaseₛ [jp.1] at J₀ as ⟨J,_,jJ⟩
     obtain_dep ⟨U,b',_,ab',lt,fix,_,_⟩ := schedule j i jα sj p a J c X R f zip ka jJ ic si ijf
-    have eq := (diag.elementary i j f c X R d Y W ijf ic jd si.1 tj.1).1.1.1.2 a b' b ab' ab
+    have eq := (fillₛ diag.elementary via [si.1, tj.1]).1.1.1.2 a b' b ab' ab
     exact ⟨eq ▸ lt,fix⟩
   obtain_dep ⟨F,K,C,r,cut,rng,club,cof,_,read,zr,kΩ,fixed⟩ :=
-    co_history_omega_height_l Z hw hΩ lim Ωα diag linear zero zc root tr₀ κX oκ stage count limits geom
+    (fillₛ co_history_omega_height_l via [])
   obtain_dep ⟨d,Y,W,Ωd,yt,endRow⟩ := stage Ω Ωα
-  have endMap := diag.elementary z Ω r c₀ X₀ R₀ d Y W zr zc Ωd root.1 endRow.1
-  obtain_dep ⟨J,JY,jJ⟩ := endMap.1.1.2.2 J₀ JX
+  haveₛ endMap := diag.elementary via [root.1, endRow.1]
+  chaseₛ [endMap.1] at J₀ as ⟨J,JY,jJ⟩
   have terminalIdeal := il_native_ideal_image_l Z hw root.1 endRow.1 endMap kΩ jJ ideal
   have subset {B} (BJ : M.mem B J) : M.MemberSubset B Ω := by
     have BY := yt J JY B BJ
@@ -73,17 +73,17 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     have ξα := inside ξ ξΩ
     obtain_dep ⟨e,V,T₁,ξe,vt,mid⟩ := stage ξ ξα
     obtain_dep ⟨_,p,zp,ka⟩ := (read ξ a).mp ((cut.2 ξ a).mp ξa).2
-    have rootMid := diag.elementary z ξ p c₀ X₀ R₀ e V T₁ zp zc ξe root.1 mid.1
-    obtain_dep ⟨J',_,jJ'⟩ := rootMid.1.1.2.2 J₀ JX
+    haveₛ rootMid := diag.elementary via [root.1, mid.1]
+    chaseₛ [rootMid.1] at J₀ as ⟨J',_,jJ'⟩
     obtain_dep ⟨s,is⟩ := diag.map_l Z (linear i ξ ξα iξ)
-    obtain_dep ⟨A',A'V,AA'⟩ := (diag.elementary i ξ s c X R e V T₁ is ic ξe src.1 mid.1).1.1.2.2 A AX
+    chaseₛ [(diag.elementary i ξ s c X R e V T₁ is ic ξe src.1 mid.1).1] at A as ⟨A',A'V,AA'⟩
     obtain ⟨t,ξt⟩ := diag.map_l Z (linear ξ Ω Ωα ξΩ)
-    have tail := diag.elementary ξ Ω t e V T₁ d Y W ξt ξe Ωd mid.1 endRow.1
+    haveₛ tail := diag.elementary via [mid.1, endRow.1]
     have follows {x y v} (xy : Rd_entry_d x y p) (xv : Rd_entry_d x v r) : Rd_entry_d y v t := by
       chaseₛ [diag]
     have aΩ := follows ka kΩ
     have J'J := follows jJ' jJ
-    have A'B : Rd_entry_d A' B t := by chaseₛ [diag]
+    chaseₛ [diag] as A'B : Rd_entry_d A' B t
     have A'a := (tail.subset_l Z hw vt yt mid endRow A'B aΩ).mpr sub
     obtain_dep ⟨η,oη,sh⟩ := KP.ordinal_successor_l kp (lim.1.mem ξΩ)
     obtain_dep ⟨δ,δΩ,ξδ⟩ := lim.2.2 ξ ξΩ
@@ -92,32 +92,32 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     have ηα := inside η ηΩ
     obtain ⟨h,ξh⟩ := diag.map_l Z (linear ξ η ηα sh.predecessor_mem)
     obtain_dep ⟨l,Z₁,R₁,ηl,_,next⟩ := stage η ηα
-    have seedMap := diag.elementary ξ η h e V T₁ l Z₁ R₁ ξh ξe ηl mid.1 next.1
+    haveₛ seedMap := diag.elementary via [mid.1, next.1]
     obtain_dep ⟨U,b,ηU,ab,lt,_,request,seed⟩ := schedule η ξ ηα sh p a J' e V T₁ h zp ka jJ' ξe mid ξh
     obtain_dep ⟨q,ηq,cert⟩ := steps.2 η ξ ηα sh
     have eU := steps.1.2 η q U ηq ηU
-    have succ := cert p a J' e V T₁ l Z₁ R₁ h zp ka jJ' ξe mid.1 ηl next.1 ξh
+    haveₛ succ := cert .. zp ka jJ' ξe mid.1 ηl next.1 ξh
     obtain_dep ⟨q₁,_,_,_,_,_,_,_,_,_,_,_,positive,_⟩ := succ
     have proper : M.mem A' U → ¬ M.mem A' J' := by
       intro Au Aj
       have Au' : M.mem A' q := eU.symm ▸ Au
       exact ((positive.2.2.1 A' A'V).mp (positive.2.2.2.1 A' Au').1).2
-        ((mid.2 A' J').mpr ⟨A'V,rootMid.1.1.output_mem_of_pairMember jJ',Aj⟩)
+        ((mid.2 A' J').mpr ⟨A'V,by chaseₛ,Aj⟩)
     obtain_dep ⟨o,zo⟩ := diag.map_l Z (diag.order.root_l Z zero η ηα)
     have ηb := (read η b).mpr ⟨ηα,o,zo,by balance [diag.comp]⟩
     obtain ⟨u,ηu⟩ := diag.map_l Z (linear η Ω Ωα ηΩ)
-    have last := diag.elementary η Ω u l Z₁ R₁ d Y W ηu ηl Ωd next.1 endRow.1
-    obtain_dep ⟨A'',zA,AA''⟩ := seedMap.1.1.2.2 A' A'V
-    obtain_dep ⟨B'',_,AB''⟩ := last.1.1.2.2 A'' zA
+    haveₛ last := diag.elementary via [next.1, endRow.1]
+    chaseₛ [seedMap.1] at A' as ⟨A'',zA,AA''⟩
+    chaseₛ [last.1] at A'' as ⟨B'',_,AB''⟩
     have eq := tail.1.1.1.2 A' B'' B (diag.comp ξ η Ω h u t ξh ηu ξt A' A'' B'' AA'' AB'') A'B
-    have mem := last.member_l I Z hw next endRow (fixed η Ω u b a ηu ηb lt) (show Rd_entry_d A'' B u from eq ▸ AB'')
+    have mem := last.member_l I Z hw next endRow (fillₛ fixed via []) (show Rd_entry_d A'' B u from eq ▸ AB'')
     exact_pack ⟨s,A',J',U,is,AA',A'a,by balance [tail.member_l] ,
       mem.symm.trans (seed A' A'' A'V A'a AA''),proper,request⟩
   have owner {B} (BY : M.mem B Y) : ∃ i c X R A f, M.mem i Ω ∧ Rd_entry_d i c Q ∧ Smem_d I c X R ∧
       M.mem A X ∧ It_map_d G i Ω f ∧ Rd_entry_d A B f := by
     obtain_dep ⟨i,iΩ,f,A,if',AB⟩ := limits Ω d Y W Ωα lim Ωd endRow.1 B BY
     obtain_dep ⟨c,X,R,ic,_,src⟩ := stage i (inside i iΩ)
-    have AX := (diag.elementary i Ω f c X R d Y W if' ic Ωd src.1 endRow.1).1.1.input_mem_of_pairMember AB
+    have AX := (fillₛ diag.elementary via [src.1, endRow.1]).1.1.input_mem_of_pairMember AB
     balance via []
   refine_pack ⟨d,Y,W,r,J,C,Ωd,yt,endRow,zr,kΩ,jJ,club,?_⟩
   intro B
@@ -141,9 +141,9 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     intro BJ
     have sub := ((ns B).mp BNS).1
     obtain_dep ⟨i,c,X,R,A,f,iΩ,ic,src,AX,if',AB⟩ := owner BY
-    obtain_dep ⟨e,ie,ef,er⟩ := enum i c X R iΩ ic src
+    obtain_dep ⟨e,ie,ef,er⟩ := fillₛ enum via []
     obtain_dep ⟨n,nA⟩ := (er A).mp AX
-    have nw := ef.input_mem_of_pairMember nA
+    chaseₛ as nw : M.mem n ω
     obtain_dep ⟨t,tn⟩ := (I).total i n
     obtain_dep ⟨D,tD⟩ := (sf t).mp ((product t).mpr ⟨i,iΩ,n,nw,tn⟩)
     obtain_dep ⟨a,ia⟩ := (dom i).mp iΩ

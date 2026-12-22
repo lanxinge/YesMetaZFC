@@ -60,7 +60,7 @@ variable (s : Dj_long_d k ω κ X θ Y j δ)
 include s
 
 omit hw in
-theoremₛ restrict_l (sub : M.MemberSubset α δ) (ne : ∃ i, M.mem i α)
+theoremₛ restrict_l (sub) (ne : ∃ i, M.mem i α)
     (dir : Dj_directed_d κ α j) : Dj_long_d k ω κ X θ Y j α :=
   ⟨⟨s.toDj_region_map_d,fun i hi => s.part i (sub i hi),ne,dir⟩,s.wf.restrict_l C sub⟩
 
@@ -76,14 +76,14 @@ theoremₛ read_l (b : Dj_board_d k ω κ j δ A G T F) :
 
 theoremₛ output_l (fx : Dj_eval_d k ω κ j δ f ξ x) : Dj_core_d k ω x := by
   obtain_dep ⟨A, G, T, F, ⟨ca,ta,ka,sp,raw⟩, fg, xd, v⟩ := fx
-  obtain_dep ⟨m,p⟩ := s.piece_l C hw ca ta ka sp raw
+  obtain_dep ⟨m,p⟩ := fillₛ s.piece_l via [hw]
   have ct := (s.diagram_l C hw s.wf).target_l C hw p
-  exact ct.transitive_l Z ((s.real_l C hw ca ta ka sp raw).bound_l Z (x := ⟨f,ξ,fg,xd⟩) v)
+  exact ct.transitive_l Z ((fillₛ s.real_l via [hw]).bound_l Z (x := ⟨f,ξ,fg,xd⟩) v)
 
 theoremₛ represent_l (cx : Dj_core_d k ω x) : ∃ f ξ, Dj_eval_d k ω κ j δ f ξ x := by
   obtain_dep ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,xt⟩ :=
     ((s.diagram_l C hw s.wf).equality_l C hw x).mpr cx
-  obtain_dep ⟨r,rx⟩ := (s.real_l C hw ca ta ka sp raw).onto_l Z xt
+  obtain_dep ⟨r,rx⟩ := (fillₛ s.real_l via [hw]).onto_l Z xt
   exact ⟨r.fn,r.pt,A,G,T,F,⟨ca,ta,ka,sp,raw⟩,r.member,r.index,rx⟩
 
 end Dj_long_d

@@ -42,11 +42,11 @@ theoremₛ fe_positive_pseudo_l (Z : M.Models ZFC) {ω P N d α C E} (hw : M.IsO
     obtain ⟨F, ff, fr⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := E) (Y := N) (fun B be => by
       have sub {n x} (nx : Fe_pos_at_d I C B n x) : M.mem x ω := by
         obtain ⟨A, na, xa, _⟩ := nx
-        exact (hP A).mp (cf.output_mem_of_pairMember na) x xa
+        exact (hP A).mp (by chaseₛ) x xa
       obtainₛ f, fn, edges := ⟪n ∈ ω ↦ x ∈ ω | Fe_pos_at_d(C, B, n, x)⟫ using I
       case total =>
         intro n nw
-        obtain ⟨A, ap, na⟩ := cf.2.2 n nw
+        chaseₛ [cf] at n as ⟨A, ap, na⟩
         obtain ⟨D, dd⟩ := KP.difference_exists_d K B A
         obtain ⟨x, xd, nx, least⟩ := bg_next_l I h hw (fun y yd => (hP A).mp ap y ((dd y).mp yd).1)
           (fun fin => pos n A na B be ((fe_subset_iff_diff_l I h dd).mpr fin)) n nw
@@ -67,16 +67,16 @@ theoremₛ fe_positive_pseudo_l (Z : M.Models ZFC) {ω P N d α C E} (hw : M.IsO
     have fS : M.IsSetFunctionFromTo I F E S := ⟨ff.1, ff.2.1, fun B be =>
       (ff.2.2 B be).imp fun f bf => ⟨(sr f).mpr ⟨B, bf.2⟩, bf.2⟩⟩
     have small := ZF.ordinal_image_bound_l I h (dc.1.mem ad) size fS
-      (fun f fs => ((sr f).mp fs).imp fun B bf => ⟨ff.input_mem_of_pairMember bf, bf⟩)
+      (fun f fs => ((sr f).mp fs).imp fun B bf => ⟨by chaseₛ, bf⟩)
     obtain ⟨g, gn, escape⟩ := ev_not_dominating_l I hd ad (fun f fs =>
-      ((sr f).mp fs).elim fun _ bf => ff.output_mem_of_pairMember bf) small
+      ((sr f).mp fs).elim fun _ bf => by chaseₛ) small
     have gf := (hN g).mp gn
     obtainₛ X, xx := ⟪x ∈ ω | Fe_pos_diag_d(C, g, x)⟫ using I
     have xw : M.MemberSubset X ω := fun x hx => ((xx x).mp hx).1
     have large B (be : M.mem B E) : ¬ Fe_subset_d I ω X B := by
       intro sub
       obtain ⟨n, nw, tail⟩ := (fe_subset_tail_l I h hw xw).mp sub
-      obtain ⟨f, fn, bf⟩ := ff.2.2 B be
+      chaseₛ [ff] at B as ⟨f, fn, bf⟩
       have f' := (hN f).mp fn
       apply escape f ((sr f).mpr ⟨B, bf⟩)
       refine ⟨n, nw, fun i iw ni a b iga ifb => ?_⟩
@@ -84,7 +84,7 @@ theoremₛ fe_positive_pseudo_l (Z : M.Models ZFC) {ω P N d α C E} (hw : M.IsO
       · exact Or.inr eq
       · exact Or.inl le
       · obtain ⟨A, ia, ba, bb, ib, _⟩ := (sat B f).mp (fr B f bf) i b ifb
-        have bw := f'.output_mem_of_pairMember ifb
+        chaseₛ as bw : M.mem b ω
         have nb : ¬ M.mem b n := fun bn => ni ((wo.mem nw).transitive b bn i ib)
         exact (bb (tail b ((xx b).mpr ⟨bw, ⟨i, A, a, ia, iga, ib, ba, lt⟩⟩) nb)).elim
     refine ⟨X, ⟨xw, fun fin => ?_⟩, fun n A na => ?_, large⟩
@@ -97,7 +97,7 @@ theoremₛ fe_positive_pseudo_l (Z : M.Models ZFC) {ω P N d α C E} (hw : M.IsO
       · chaseₛ
       · exact (nx ((wo.mem kw).transitive b (bound i b lt' ig) x lt)).elim
       · balance [dec]
-  · obtain ⟨X, xw, xi, lower⟩ := fe_pseudointersection_l I h hw hP cf inf dec
+  · obtain ⟨X, xw, xi, lower⟩ := fillₛ fe_pseudointersection_l via []
     exact ⟨X, ⟨xw, xi⟩, lower, fun B be => (ne ⟨B, be⟩).elim⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

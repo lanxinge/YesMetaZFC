@@ -36,13 +36,13 @@ theoremₛ il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω} (hw : M.IsOmega ω
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   obtain_dep ⟨F,_,hf⟩ := ZF.finite_params_l I Z hw (Fin.cases ω v)
-  obtain_dep ⟨B,hB⟩ := ZF.tc_exists_l I Z F
+  obtainₛ B from ZF.tc_exists_l I Z F
   obtain_dep ⟨A,tr,inc,tower⟩ := nr_pair_tower_exists_l K (ZF.exists_powerSet Z) hB.1
     (hw.isOrdinal K).transitive (d + 2)
   have wp := inc ω (hB.1 F hB.2.1 ω ((hf ω).mpr ⟨0,rfl⟩))
   have vp i := inc (v i) (hB.1 F hB.2.1 (v i) ((hf (v i)).mpr ⟨i.succ,rfl⟩))
   obtain_dep ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l K (ZF.separates_l Z) (fun a => by
-    obtain_dep ⟨S,hS⟩ := ZF.tc_exists_l I Z a
+    obtainₛ S from ZF.tc_exists_l I Z a
     obtain_dep ⟨β,f,oβ,fn,_,read⟩ := ZF.rk_image_l I Z hS.1
     refine_pack ⟨S,β,f,hS.2.1,hS.1,oβ,fn0_of_function_l K fn,?_⟩
     intro x _ y _ i _ j _ xy xi yj
@@ -185,7 +185,7 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
   have fi := smem_full_l I src tr
   have wm : WellFounded N.mem := Subrelation.wf (fun {x y} h => (image_member_l ι ii fi (a := x) (b := y)).mpr h)
     (InvImage.wf ι wf)
-  obtainₛ w₀, hw₀ := ⟪ωₛ[N]⟫
+  letₛ w₀ := ⟪ωₛ[N]⟫
   have wo : M.IsOmega w₀.val := image_omega_kp_l ι ii fi W K hw₀
   have ew₀ := wo.eq_l Z.1 hw
   obtain_dep ⟨z₀,empty,zω₀⟩ := hw₀.1.1

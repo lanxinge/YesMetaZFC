@@ -19,7 +19,7 @@ private theoremₛ cl_row_constant_native_l (K : M.Models KP) {ω z δ a E F N J
   obtain_dep ⟨c,R,tr,src,k,d,_,eq,_,_,_⟩ := theory i Y L iy il
   obtain_dep ⟨f,fY,fn,read⟩ := cl_constant_row_l K src tr k (eq ▸ d.property) xY
   have sub : M.MemberSubset Y X := fun y hy => (union y).mpr ⟨i,iw,Y,iy,hy⟩
-  exact ⟨f,sub f fY,fn.mono_target_l sub,read⟩
+  balance [fn.mono_target_l]
 
 /-- 全部原行代表及规范商在工作模型内形成实际集合，并保留临界点的常值类。 -/
 theoremₛ cl_common_raw_native_l (K) {ω z δ a E F N J X U}
@@ -37,8 +37,8 @@ theoremₛ cl_common_raw_native_l (K) {ω z δ a E F N J X U}
   obtain_dep ⟨G,pool⟩ := rp_family_exists_l K δ X X
   have fG := (pool f).mpr ⟨fX,fn⟩
   obtain_dep ⟨c,p,C,T,model⟩ := rp_model_kp_l K (R := R₀) base (fun h hG => ((pool h).mp hG).2) ⟨f,fG⟩
-  obtain_dep ⟨b,_,fb⟩ := model.map.projection.2.2 f fG
-  exact_pack ⟨R₀,G,c,p,C,T,f,b,rel,pool,model,fb,constant⟩
+  chaseₛ [model.map.projection] at f as ⟨b,_,fb⟩
+  balance via []
 
 /-- 相对超滤只读既有载体的子集，故成员满嵌入保留全部决定和按行的向上封闭。 -/
 private theoremₛ cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Injective e)
@@ -48,8 +48,7 @@ private theoremₛ cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.I
   have s {x y : W.Domain} := image_subset_iff_l e ei full (a := x) (b := y)
   refine ⟨⟨?_,m.mpr u.base.top,?_⟩,?_,?_,?_⟩
   · intro A aU
-    obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
-    balance [s.mpr, u.base.bounds]
+    balance [s.mpr, u.base.bounds] via [(full U A).mp aU]
   · intro A B aU bU
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
     obtain ⟨b,hb,rfl⟩ := (full U B).mp bU
@@ -58,7 +57,7 @@ private theoremₛ cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.I
   · intro A aU
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
     obtain_dep ⟨b,ba⟩ := u.proper a ha
-    exact ⟨e b,m.mpr ba⟩
+    balance [m.mpr]
   · intro A B aU bX bδ ab
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
     obtain ⟨b,hb,rfl⟩ := (full X B).mp bX
@@ -101,7 +100,7 @@ theoremₛ cl_collapse_pull_l (Z : M.Models ZF) (k) (sep : Sep_schema_d W)
   have ext : Wc_ext_d C T := by transferₛ from (h.extensional_l Z.1) via e
   obtain_dep ⟨V,p,iso⟩ := wc_iso_exists_l k sep wf ext
   have im : Wc_iso_d (e C) (e T) (e V) (e p) := by transferₛ from iso via e
-  exact ⟨V,p,iso,im.unique_l Z h,im.graph_unique_l Z h⟩
+  balance [im.unique_l, im.graph_unique_l]
 
 /-- 后继载体列和理想列都是共同箭头与原列的实际有界复合。 -/
 theoremₛ cl_common_row_columns_l (K) {ω z δ a E F N J X V j}
@@ -136,12 +135,12 @@ theoremₛ cl_common_row_columns_l (K) {ω z δ a E F N J X V j}
   refine_pack ⟨N',J',a',cn.1,cj.1,aa,fun i A => ⟨?_,?_⟩,fun i A => ⟨?_,?_⟩⟩
   · intro h
     obtain_dep ⟨Y,_,iy⟩ := fnN.2.1 i (cn.1.bound_l h).1
-    exact ⟨Y,iy,(cn.value_l fnN arrow iy).mp h⟩
+    balance [cn.value_l]
   · rintro ⟨Y,iy,ya⟩
     balance [Iff.mpr, cn.value_l]
   · intro h
     obtain_dep ⟨L,_,il⟩ := fnJ.2.1 i (cj.1.bound_l h).1
-    exact ⟨L,il,(cj.value_l fnJ arrow il).mp h⟩
+    balance [cj.value_l]
   · rintro ⟨L,il,la⟩
     balance [Iff.mpr, cj.value_l]
 
@@ -180,15 +179,15 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have mem {x y : W.Domain} := image_member_l e ei full (a := x) (b := y)
   have rd x y g := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y g
   have theory := h.toCl_row_core_d.ideal_source_l CM k e ei full rows
-  obtain_dep ⟨R,G,c,p,C,T,f,b,rel,pool,model,fb,constant⟩ := cl_common_raw_native_l k nw rows theory ultra.base
+  obtain_dep ⟨R,G,c,p,C,T,f,b,rel,pool,model,fb,constant⟩ := fillₛ cl_common_raw_native_l via [ultra.base]
   have imAvoid i L A (iL : Rd_entry_d i L (e J)) (aL : M.mem A L) (aU : M.mem A (e U)) : False := by
     obtain_dep ⟨_,_,_,_,jf,_,_⟩ := rows.1
     obtain_dep ⟨j,V,jV,rfl,rfl⟩ := (image_entries_l e full jf.1 i L).mp iL
     obtain ⟨a,aV,rfl⟩ := (full V A).mp aL
     balance [avoid j V, mem.mp]
   have imSub := (image_subset_iff_l e ei full).mpr sub
-  have imUltra := cl_ultra_image_l e ei full ultra
-  have imNorm := cl_normal_image_l K k e ei full norm
+  haveₛ imUltra := cl_ultra_image_l via []
+  haveₛ imNorm := cl_normal_image_l via []
   obtain_dep ⟨H,R₀,G₀,c₀,p₀,C₀,T₀,f₀,b₀,B,η,r,D,V,q,heights,rel₀,pool₀,model₀,raw,un,ord,_,ηCount,iso,bη⟩ :=
     h.simultaneous_successor_l CM wf hw zero ho ef imSub imUltra imNorm imAvoid
   have imRel : Rd_fun_d .mem (e X) (e X) (e X) (e R) := by transferₛ from rel via e reading rd_graph_sat_l
@@ -197,7 +196,7 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have fn (g : W.Domain) : Fn0_d δ X g ↔ Fn0_d (e δ) (e X) (e g) := by
     transferₛ via e
   have pEq : e G = G₀ := Z.1.eq_of_same_members (e G) G₀ fun g => by
-    chaseₛ
+    balance via []
   subst G₀
   let ρ : Env W 9 := ⟨fun i => [δ,X,U,R,c,G,p,C,T].get i,fun _ => X⟩
   let ts : Fin 9 → Term 9 := .bound
@@ -209,15 +208,15 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have ce := imModel.unique_l I K.1 model₀
   obtain_dep ⟨ec,et⟩ := I.injective imModel.code.1 (ce.symm ▸ model₀.code.1)
   subst C₀ T₀
-  have ep : e p = p₀ := by chaseₛ [imModel.map, model₀.map]
+  chaseₛ [imModel.map, model₀.map] as ep : e p = p₀
   subst p₀
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨Y,iy⟩ := (raw.function.2 i).mp iw
   have fb₀ := (raw.critical i Y iy).1
   have efb := (rd f b p).mp fb
-  have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fb)
+  have ff := model.map.functions f (by chaseₛ [model.map.projection])
   have eqf : e f = f₀ := ((fn f).mp ff).ext_l K.1
-    (model₀.map.functions f₀ (model₀.map.projection.input_mem_of_pairMember fb₀)) (fun i hi => by
+    (model₀.map.functions f₀ (by chaseₛ [model₀.map.projection])) (fun i hi => by
       obtain ⟨j,jδ,rfl⟩ := (full δ i).mp hi
       exact ⟨e δ,(rd j δ f).mp ((constant j δ).mpr ⟨jδ,rfl⟩),(raw.critical_const (e j) (e δ)).mpr ⟨hi,rfl⟩⟩)
   have eb := model₀.map.projection.1.2 f₀ (e b) b₀ (eqf ▸ efb) fb₀
@@ -229,23 +228,23 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   obtain_dep ⟨m,inj⟩ := rows.2
   have gCount := co_injection_restrict_l k (fun g hg => ((pool g).mp hg).1) ((co_inj0_iff_l k).mp inj)
   have cCount := co_relation_image_bound_l k (nw.isOrdinal k) gCount (R := p)
-    (fun B hB => ((model.map.range B).mp hB).imp fun f fB => ⟨model.map.projection.input_mem_of_pairMember fB,fB⟩)
+    (fun B hB => ((model.map.range B).mp hB).imp fun f fB => ⟨by chaseₛ [model.map.projection] ,fB⟩)
     (fun _ _ _ _ _ _ => model.map.projection.1.2 _ _ _)
   obtain_dep ⟨g,gCount⟩ := co_relation_image_bound_l k (nw.isOrdinal k) cCount (R := Q) col.onto
     (fun _ _ _ _ _ _ => (fn0_function_l k col.function).1.2 _ _ _)
   have count := co_injection_restrict_l k (col.transitive β bD) gCount
   have classes x (hx : W.mem x X) : ∃ a, Cl_const0_d δ G p x a := by
-    obtain_dep ⟨r,rX,rf,rr⟩ := cl_row_constant_native_l k rows theory hx
+    obtain_dep ⟨r,rX,rf,rr⟩ := fillₛ cl_row_constant_native_l via []
     have rG := (pool r).mpr ⟨rX,rf⟩
-    obtain_dep ⟨a,_,ra⟩ := model.map.projection.2.2 r rG
+    chaseₛ [model.map.projection] at r as ⟨a,_,ra⟩
     exact ⟨a,r,rG,ra,fun i hi => (rr i x).mpr ⟨hi,rfl⟩⟩
-  obtain_dep ⟨j,inj,readJ⟩ := cl_constant_map_native_l k classes ultra model.map col
+  obtain_dep ⟨j,inj,readJ⟩ := fillₛ cl_constant_map_native_l via [model.map]
   obtain_dep ⟨o,_,ow⟩ := nw.1.1
   obtain_dep ⟨_,_,_,nd,_,_,_,_,union⟩ := rows.1
   obtain_dep ⟨Y,oy⟩ := (nd o).mp ow
   obtain_dep ⟨_,_,_,_,δY,_⟩ := rows.root_fields_l k oy
   have δX := (union δ).mpr ⟨o,ow,Y,oy,δY⟩
-  have crit : Cl_const0_d δ G p δ b := ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,
+  have crit : Cl_const0_d δ G p δ b := ⟨f,by chaseₛ [model.map.projection] ,fb,
     fun i hi => (constant i δ).mpr ⟨hi,rfl⟩⟩
   have jβ := (readJ δ β).mpr ⟨δX,b,crit,read⟩
   have imConst {x a} (h : Cl_const0_d δ G p x a) : Cl_const0_d (e δ) (e G) (e p) (e x) (e a) := by
@@ -267,7 +266,7 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
     exact eq ▸ ny
   have seed A y (hA : W.MemberSubset A δ) (ay : Rd_entry_d A y j) : W.mem δ y ↔ W.mem A U :=
     mem.symm.trans ((trace (e A) (e y) ((image_subset_iff_l e ei full).mpr hA) (edge ay)).trans mem)
-  obtain_dep ⟨N',J',a',nf,jf,aa,nRead,jRead⟩ := cl_common_row_columns_l k nw rows theory (fn0_of_function_l k inj.1)
+  obtain_dep ⟨N',J',a',nf,jf,aa,nRead,jRead⟩ := fillₛ cl_common_row_columns_l via [fn0_of_function_l k inj.1]
   have align {S : W.Domain} {S₀ : M.Domain} (sf : Fn0_d ω D S) (tf : M.IsSetFunction I S₀)
       (td : M.IsDomainOf I (e ω) S₀) (keep : ∀ i Y, Rd_entry_d i Y S → Rd_entry_d (e i) (e Y) S₀) : e S = S₀ := by
     have rel := (fn0_function_l k sf).1.1
@@ -278,7 +277,7 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
     · obtain_dep ⟨j,y,jy,rfl,rfl⟩ := (image_entries_l e full rel i Y).mp h
       exact keep j y jy
     · obtain ⟨j,jw,rfl⟩ := (full ω i).mp ((td i).mpr ⟨Y,h⟩)
-      obtain_dep ⟨y,_,jy⟩ := sf.2.1 j jw
+      chaseₛ [sf] at j as ⟨y,_,jy⟩
       exact tf.2 (e j) (e y) Y (keep j y jy) h ▸ (rd j y S).mp jy
   have en := align nf successor.models.1 successor.models.2 (fun i A h => by
     obtain_dep ⟨Y,iy,ya⟩ := (nRead i A).mp h
@@ -295,8 +294,8 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have iw := (nd i).mpr ⟨Y,iy⟩
   have subY : W.MemberSubset Y X := fun x hx => (union x).mpr ⟨i,iw,Y,iy,hx⟩
   obtain ⟨g₀,ig⟩ := (hd.2 (e i)).mp (mem.mpr iw)
-  obtain_dep ⟨map,readg⟩ := legs (e i) (e Y) (e A) g₀ (e c) (e R) (e d) (e S) ((rd i Y N).mp iy)
-    (en ▸ (rd i A N').mp ia) ig (image_smem_l e ei full k K left) (image_smem_l e ei full k K right)
+  obtain_dep ⟨map,readg⟩ := fillₛ legs ..
+    ((rd i Y N).mp iy) (en ▸ (rd i A N').mp ia) ig (image_smem_l e ei full k K left) (image_smem_l e ei full k K right)
   obtain_dep ⟨g,cut⟩ := res0_exists_l k j Y D
   have restriction := res0_restriction_l k (fn0_of_function_l k inj.1) cut
   have fn := restriction.isSetFunctionFromTo inj.1 subY
@@ -306,10 +305,10 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
     · intro xy
       obtain_dep ⟨s,t,st,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
       have h := (restriction.2 s t).mp st
-      exact (readg (e s) (e t)).mpr ⟨mem.mpr h.1,edge h.2⟩
+      chaseₛ
     · intro xy
       obtain ⟨s,sY,rfl⟩ := (full Y x).mp (map.1.1.input_mem_of_pairMember xy)
-      obtain_dep ⟨t,_,st⟩ := fn.2.2 s sY
+      chaseₛ [fn] at s as ⟨t,_,st⟩
       have st₀ := (readg (e s) (e t)).mpr ⟨mem.mpr sY,edge ((restriction.2 s t).mp st).2⟩
       exact map.1.1.1.2 (e s) (e t) y st₀ xy ▸ (rd s t g).mp st)
   exact ⟨g,eq.symm ▸ map,restriction.2⟩

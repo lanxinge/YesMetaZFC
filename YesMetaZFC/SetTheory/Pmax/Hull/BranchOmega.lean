@@ -11,14 +11,14 @@ variable {M : Structure.{u}} (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private noncomputable def mb_hartogs_m {n} (κ ω : Term n) : Formula 1 n :=
+private noncomputable defₛ mb_hartogs_m {n} (κ ω : Term n) : Formula 1 n :=
   .conj (Formula.isOrdinal κ) (.forallE (.imp (Formula.isOrdinal .newest)
     (.iff (.mem .newest κ.weaken)
       (Formula.cardinalLessOrEqual kpair_convention_l .newest ω.weaken))))
 
 derive_free_closed mb_hartogs_m
 
-private theoremₛ mb_hartogs_sat_l (KP₀ : M.Models KP) {n} (ρ : Env M n) (κ ω : Term n) :
+private theoremₛ mb_hartogs_sat_l (KP₀ : M.Models KP) .. (ρ : Env M n) (κ ω) :
     Formula.satisfies ρ (mb_hartogs_m κ ω) ↔
       M.IsHartogsNumber (kp_pair_l KP₀) (κ.eval ρ) (ω.eval ρ) := by
   simp only [mb_hartogs_m,Structure.IsHartogsNumber,Formula.satisfies_conj_iff,
@@ -95,13 +95,13 @@ theoremₛ mh_collapse_functions_l {ω χ cf C K c R N d S j κ κ' D}
     (map) (kk : Rd_entry_d κ' κ j) (cd : Rd_entry_d D C j) :
     ∀ f, M.mem f N → M.IsSetFunctionFromTo I f κ' D → M.mem f D := by
   intro f fN fn
-  obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f fN
+  chaseₛ [map.1] at f as ⟨g,_,fg⟩
   have gf := (map.function_l Z hw trN trK src dst kk cd fg).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
   have kC := ZF.h_ordinal_l I Z cof.1 hC kχ
   obtainₛ i, ii := ⟪idₛ(κ)⟫ using I
   have gC := mh_cofinal_function_l CM hw hc wχ kχ kc hC kC ⟨i,ii.1⟩
     (fn0_function_l (ZF.modelsKP Z) gf)
-  exact (map.member_l I Z hw src dst fg cd).mpr gC
+  balance [map.member_l]
 
 end YesMetaZFC.SetTheory.Pmax

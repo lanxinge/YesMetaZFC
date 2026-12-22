@@ -27,7 +27,7 @@ include s t sub
 
 theoremₛ link_ord_l (xy : Dj_link_d k ω κ j α β x y) : M.IsOrdinal x ↔ M.IsOrdinal y := by
   have tr := s.link_delta_l C hw t sub (n := 1) (φ := KP.ord0_m .newest) (KP.ord0_delta_l ..)
-    (by simp -implicitDefEqProofs) ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
+    (by closedₛ) ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
   exact (KP.ord0_sat_l k ..).symm.trans (tr.trans (KP.ord0_sat_l k ..))
 
 theoremₛ link_above_l (xy) (ox : M.IsOrdinal x) : M.MemberSubset x y := by

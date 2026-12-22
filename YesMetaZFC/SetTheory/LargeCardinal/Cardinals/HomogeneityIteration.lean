@@ -46,31 +46,31 @@ theoremₛ mh_iteration_l {ω κ U S P} (hω : M.IsOmega ω) (hκ : M.IsOrdinal 
     intro p hp
     obtain_dep ⟨n, _, F, hFV, code⟩ := (hD p).mp hp
     have ff := fn0_of_function_l hKP ((hV F).mp hFV)
-    obtain_dep ⟨G, hG⟩ := mh_next_exists_l I hZF hκ hU normal hP ff z n
+    obtainₛ G from mh_next_exists_l I hZF hκ hU normal hP ff z n
     refine ⟨G, (hV G).mpr (fn0_function_l hKP hG.1), ⟨n, F, code, hG⟩, ?_⟩
     intro H hH
     obtain_dep ⟨j, J, codeH, step⟩ := hH
     obtain ⟨rfl, rfl⟩ := (I).injective code codeH
-    exact mh_next_unique_l I hZF.1 ff hG step
+    balance [mh_next_unique_l, hZF.1]
   -- 初始表为常值 κ；零元列只有空列，故任一合法表都齐化零元着色。
   obtainₛ F₀, hF₀, _ := ⟪P ↦ κ⟫ using I via hU.1.2.1
-  obtain_dep ⟨Q, hQ, first, next⟩ := ZF.indexed_iteration_l I hZF hω hD hK ((hV F₀).mpr hF₀)
+  obtain_dep ⟨Q, hQ, first, next⟩ := fillₛ ZF.indexed_iteration_l via [(hV F₀).mpr hF₀]
   have tables : ∀ n, M.mem n ω → ∀ F, Rd_entry_d n F Q → Mh_table_d I n P U F := by
     apply hω.induction (fun n => ∀ F, Rd_entry_d n F Q → Mh_table_d I n P U F)
-    · obtainₛ B, hB := ⟪n ∈ ω | ∀ y, rd_entry0_sat_l(n, y, Q) → Mh_table_d(n, P, U, y)⟫ using I
+    · letₛ B := ⟪n ∈ ω | ∀ y, rd_entry0_sat_l(n, y, Q) → Mh_table_d(n, P, U, y)⟫ using I
       exact ⟨B, hB⟩
     · intro e he F hF
       have eq := hQ.1.2 e F F₀ hF (first e he)
       subst F
       balance [mh_table_zero_l, fn0_of_function_l, hZF.1]
     · intro n hn ih m hmn G hmG
-      obtain_dep ⟨F, _, hnF⟩ := hQ.2.2 n hn
+      chaseₛ [hQ] at n as ⟨F, _, hnF⟩
       obtain_dep ⟨p, code, hpG⟩ := next n m F G hmn hnF hmG
       obtain_dep ⟨i, E, code', step⟩ := ((edges p G).mp hpG).2
       obtain_dep ⟨ei, eE⟩ := (I).injective code code'
       subst i E
       balance [mh_next_hom_l, ih, hU.1]
   exact ⟨V, Q, hV, fn0_of_function_l hKP hQ,
-    fun n F hF => tables n (hQ.input_mem_of_pairMember hF) F hF⟩
+    fun n F hF => tables n (by chaseₛ) F hF⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

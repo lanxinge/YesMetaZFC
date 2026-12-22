@@ -25,7 +25,7 @@ theoremₛ smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     constructor
     · intro hi
       let i' : L.Domain := ⟨i, hH D.val D.property i hi⟩
-      obtain_dep ⟨s, hs⟩ := (h i').mp ((smem_member_l I hM hT i' D).mpr hi)
+      obtainₛ s from (h i').mp ((smem_member_l I hM hT i' D).mpr hi)
       exact ⟨s.val, by balance [Iff.mp, smem_entry_l]⟩
     · rintro ⟨s, hs⟩
       have ht := trans_entry_l hH p.property hs
@@ -62,9 +62,9 @@ theoremₛ selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
       (smem_coord_l I hSub.source hT htr _ a)
   obtain_dep ⟨U, μ, hU, hμ, hu⟩ := (hH p).mp (hSub.subset p hp)
   have hDH := (hH D).mpr (ZF.hmem_of_subset_l I hZF hχ hU.1 (fun i hi => by
-    obtain_dep ⟨s, hs⟩ := (hD i).mp hi
+    obtainₛ s from (hD i).mp hi
     exact (trans_entry_l hU.1 hU.2.1 hs).1) hμ hu)
-  obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (fun _ => rfl)
+  obtainₛ a from selem_witness_l I hZF hω hSub hElem φ ρ η (fun _ => rfl)
     ⟨⟨D, hDH⟩, (hφ _).mpr hD⟩
   exact coord_unique_l M hZF.1 ((hφ _).mp ha) hD ▸ a.property
 
@@ -115,13 +115,13 @@ theoremₛ mstr_dense_sequence_l (hZF : M.Models ZF) {ω N D V}
   have hDC : M.mem D C := (mem D).mpr ⟨hD,
     (fun p hp => ⟨hp, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hp)⟩),
     fun p hp hn => ⟨p, ⟨hp, hn, L.refl p hp⟩, hp⟩⟩
-  obtainₛ f, hf := ⟪C ↪ N⟫ using I via (fun X hX => ((mem X).mp hX).1)
-  obtain_dep ⟨g, hg⟩ := hN
+  letₛ f := ⟪C ↪ N⟫ using I via (fun X hX => ((mem X).mp hX).1)
+  obtainₛ g from hN
   obtainₛ h, hh := ⟪g ∘ f⟫ via hf, hg
   obtain_dep ⟨E, hE, he⟩ := ZF.injection_retract_l I hZF hh (fun _ h => h) hDC
   refine ⟨E, hE.mono_target_l I (fun X hX => ((mem X).mp hX).1),
     fun _ _ hi => ((mem _).mp (hE.output_mem_of_pairMember hi)).2, fun X hXN hX => ?_⟩
-  obtain_dep ⟨i, hi, hXi⟩ := hh.1.2.2 X ((mem X).mpr ⟨hXN, hX⟩)
+  chaseₛ [hh] at X as ⟨i, hi, hXi⟩
   exact ⟨i, hi, he X i hXi⟩
 
 variable (hZFC : M.Models ZFC)

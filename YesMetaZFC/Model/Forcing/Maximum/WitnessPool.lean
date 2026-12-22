@@ -32,7 +32,7 @@ theoremₛ witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
     · exact ⟨e, hen, fun v hn hφ => (h ⟨v, hn, hφ⟩).elim⟩
   obtainₛ S, hS := ⟪s ∈ S₀ | Name_d(B, s)⟫
   let χ : BinarySchema (n+3) := {
-    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] force_at_m φ.code.erase (Fin.cases (.bound 1) es) (.bound 4) (.bound 3) (.bound 2) .newest }
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (by rowₛ) rfl rfl rfl rfl] force_at_m φ.code.erase (Fin.cases (.bound 1) es) (.bound 4) (.bound 3) (.bound 2) .newest }
   have hχ s p : χ.denote δ s p ↔ Forces_d M B R z φ.code.erase (ρ.push s) p := by
     simp only [schema_eval, χ, force_at_sat_l, args_cons_l, hδ]
     rfl

@@ -55,9 +55,9 @@ theoremₛ co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x}
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)
   obtain_dep ⟨ν,A',d',hν,_,_,proj,_,truth⟩ :=
-    co_family_budget_image_l CM d hw hΩ ad rank bV rV oβ pow size τβ prod pow' size' ρβ O gen e gb ei ef ec
+    (fillₛ co_family_budget_image_l via [])
   have hw' := d'.baire.1
-  have wf' := extension_wellFounded_l O Z gen (gen.proper b gb).1 e ec ef ei wf
+  haveₛ wf' := extension_wellFounded_l via [(gen.proper b gb).1, ef]
   obtainₛ g, id := ⟪idₛ(ω)⟫ using I
   obtainₛ g', id' := ⟪idₛ(e ω)⟫ using J
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,id.1⟩
@@ -68,7 +68,7 @@ theoremₛ co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x}
     (fun v h => hc.symm ▸ hc'.symm ▸ truth 7 co_iterable_hc_m v (hc ▸ h))
   have xP' : E.mem (e x) P'.D := same.symm ▸ (image_member_l e ei ef).mpr xP
   have z' y : ¬ E.mem y (e z) := fun h => (ef z y).mp h |>.elim fun a ha => zero a ha.1
-  obtain ⟨μ,hμ⟩ := ZF.exists_hartogsNumber ZE J ν
+  obtainₛ μ from ZF.exists_hartogsNumber ZE J ν
   obtain_dep ⟨q,s,a,v,Q,code,hz,hk,hJ,hc,ha,small,lt,proof⟩ :=
     co_witness_prepared_l CE d' hw' wf' hν hμ z' P' xP' ψ (fun _ ns => witness hν hμ proj ns)
   exact_pack ⟨ν,A',P',hν,same,cp,kp',jp,ap,proj,truth,q,s,a,v,Q,code,
@@ -105,8 +105,8 @@ theoremₛ co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L
   obtain_dep ⟨ν,A',P',hν,same,cp,kp',jp,ap,_,truth,q,s,a,v,Q,code,hz,hk,hJ,hc,ha,_,_,proof⟩ :=
     co_witness_outer_l CM d wf hw hΩ zero P xP ψ ad rank bV rV oβ pow size τβ prod pow' size' ρβ
       O gen e gb ei ef ec witness
-  have wf' := extension_wellFounded_l O Z gen (gen.proper b gb).1 e ec ef ei wf
-  have hw' := image_omega_kp_l e ei ef Z K₀ hw
+  haveₛ wf' := extension_wellFounded_l via [(gen.proper b gb).1, ef]
+  haveₛ hw' := image_omega_kp_l via [Z]
   have zero' y : ¬ E.mem y (e z) := fun h => (ef z y).mp h |>.elim fun a ha => zero a ha.1
   have xP' : E.mem (e x) P'.D := same.symm ▸ (image_member_l e ei ef).mpr xP
   have move {a b c : M.Domain} (p : M.IsCartesianProduct I a b c) : E.IsCartesianProduct J (e a) (e b) (e c) :=

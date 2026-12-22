@@ -43,7 +43,7 @@ theoremₛ ropen_local_generic_l {B R z C K S e} (O)
   · rintro X ⟨hx,p,_,px⟩
     exact ⟨hx,fun eq => empty p (eq ▸ px)⟩
   · rintro X Y ⟨hx,p,hp,px⟩ hy xy
-    exact ⟨hy,p,hp,(order X Y hx hy).mp xy p px⟩
+    balance via []
   · rintro X Y ⟨hx,hitX⟩ ⟨hy,hitY⟩
     obtain_dep ⟨Z,hz,values⟩ := inter hx hy
     exact ⟨Z,⟨hz,(ropen_hit_inter_l ((family X).mp hx).1 ((family Y).mp hy).1 values generic).mpr ⟨hitX,hitY⟩⟩,
@@ -60,12 +60,12 @@ theoremₛ ropen_local_generic_l {B R z C K S e} (O)
       have ha := (family A).mpr ⟨regular,fun p hp => ((family X).mp hx).2 p (ax p hp)⟩
       have nz : A ≠ e := fun eq => empty q (eq ▸ qa)
       obtain_dep ⟨Z,hz,zd⟩ := dense A ⟨ha,nz,(order A X ha hx).mpr ax⟩
-      obtain ⟨t,ht⟩ := nonempty hz.2.1
+      obtainₛ t from nonempty hz.2.1
       obtain_dep ⟨s,hs,sz⟩ := ropen_condition_refine_l hZF O hq.1 hq.2.1 minimal
         ((family Z).mp hz.1).1 ((order Z A hz.1 ha).mp hz.2.2) ht
       exact ⟨s,hs,(union s).mpr ⟨Z,(cut Z).mpr ⟨zd,hz.1⟩,sz⟩⟩
     obtain_dep ⟨q,hq,qu⟩ := generic.meets r hr U density
     obtain_dep ⟨Z,hz,qz⟩ := (union q).mp qu
-    exact ⟨Z,⟨((cut Z).mp hz).2,q,hq,qz⟩,((cut Z).mp hz).1⟩
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

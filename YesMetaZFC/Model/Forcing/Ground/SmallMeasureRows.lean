@@ -45,7 +45,7 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     refine (sep X).trans (and_congr_right fun _ => ⟨?_, ?_⟩)
     · rintro ⟨A, hA, s⟩
       obtain ⟨C, hC, rfl⟩ := (ef U A).mp hA
-      exact ⟨C, hC, s⟩
+      balance via []
     · exact fun ⟨A, hA, s⟩ => ⟨e A, (image_member_l e ei ef).mpr hA, s⟩
   have filter : FilterZF.IsFilter_d (ℳ := E) (e D) V := by
     refine ⟨fun X hX => ((basis X).mp hX).1,
@@ -64,7 +64,7 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
   have proper : FilterZF.Proper_d (ℳ := E) V := by
     intro X hX
     obtain_dep ⟨_,A,hA,sub⟩ := (basis X).mp hX
-    obtain_dep ⟨a,ha⟩ := ultra.2.1 A hA
+    obtainₛ a from ultra.2.1 A hA
     exact ⟨e a,sub _ ((image_member_l e ei ef).mpr ha)⟩
   refine ⟨V,basis,FilterZF.maximal_of_decides_d (ZF.modelsKP ZE) filter proper ?_⟩
   · intro X Y sub comp
@@ -73,11 +73,10 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     by_cases h : ∃ p, G p ∧ L p
     · obtain_dep ⟨p,hp,A,hA,hit⟩ := h
       refine Or.inl ((basis X).mpr ⟨sub,A,hA,?_⟩)
-      chaseₛ
+      balance via []
     · let ρ : Env M 3 := ⟨fun i => [b,t,U].get i,fun _ => b⟩
       let φ : BinarySchema 3 := {
-        code := closedₛ .disj (sm_large_m (.bound 2) (.bound 3) (.bound 4) (.bound 1))
-          (Formula.forallMem .newest (.neg (sm_hit_m (.bound 3) (.bound 4) (.bound 2) .newest))) }
+        code := closedₛ set! (y p b t U) ⟪⌜sm_large_m⌝ₚ(b, t, U, p) ∨ ∀ a ∈ y, ¬ ⌜sm_hit_m⌝ₚ(b, t, p, a)⟫ }
       have read p A : φ.denote ρ p A ↔ L p ∨ (∀ a, M.mem a A → ¬ Sm_hit_d b t p a) := by
         simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
           Formula.satisfies_neg_iff, sm_large_sat_l Z.1,sm_hit_sat_l Z.1,L]
@@ -99,7 +98,7 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
       refine (comp _).mpr ⟨by balance [Iff.mpr, image_member_l, ultra.1.1] ,fun ax => ?_⟩
       obtain_dep ⟨p,hp,pHit⟩ := (trace a).mp ax
       have pB := (gen.proper p hp).1
-      obtain_dep ⟨A,_,pA⟩ := hF.2.2 p pB
+      chaseₛ [hF] at p as ⟨A,_,pA⟩
       rcases (read p A).mp (law p A pA) with lg | avoids
       · exact h ⟨p,hp,lg⟩
       · balance [avoids, sect]
@@ -207,14 +206,13 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
       (diag = true → M.mem i a) → ∀ X, (E).mem X V →
       Rd_entry_d (e i) X F → (E).mem (e a) X := by
   classical
-  have CE := preserves_zfc_l O hZFC gen
+  haveₛ CE := preserves_zfc_l via []
   have ZE := ZFC.models_zf_l CE
   let I := kp_pair_l (ZF.modelsKP Z)
   let J := kp_pair_l (ZF.modelsKP ZE)
   let σ : Env E 2 := ⟨fun i => [V,F].get i,fun _ => V⟩
   let ψ : BinarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj
-      (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.subset (.bound 1) .newest)) }
+    code := closedₛ set! (u x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ u ⊆ y⟫ }
   have read i A : ψ.denote σ i A ↔
       ∃ X, (E).mem X V ∧ Rd_entry_d i X F ∧ (E).MemberSubset A X := by
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
@@ -229,7 +227,7 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
     intro q hq
     obtain_dep ⟨i,A,pair⟩ := hL.1.1 q hq
     have entry : Rd_entry_d i A L := ⟨q,pair,hq⟩
-    exact (prodE q).mpr ⟨i,hL.input_mem_of_pairMember entry,A,
+    exact (prodE q).mpr ⟨i,by chaseₛ,A,
       hL.output_mem_of_pairMember entry,pair⟩)
   have accept p (hp : G p) i A (r : Sm_row_d b t p i A) : Rd_entry_d (e i) (e A) L := by
     obtain_dep ⟨x,pair,hit⟩ := r
@@ -253,7 +251,7 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
     · exact ⟨D,top,(spec p D).mpr (fun h => (hp h).elim)⟩)
   obtain_dep ⟨C,hC,inter⟩ := sm_inter_l Z top complete hμ size fJ
   refine ⟨C,hC,fun a ha i hi guard X _ ix => ?_⟩
-  obtain_dep ⟨A,hAU,iA⟩ := hL.2.2 (e i) ((image_member_l e ei ef).mpr hi)
+  chaseₛ [hL] at (e i) as ⟨A,hAU,iA⟩
   obtain ⟨A,hA,rfl⟩ := (ef U A).mp hAU
   obtain_dep ⟨X',_,ix',sub⟩ := (read (e i) (e A)).mp (law _ _ iA)
   have eq := fF.1.2 (e i) X' X ix' ix
@@ -262,10 +260,10 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
   obtain rfl := kpair_unique_l E ZE.1 pair (image_kpair_l e ef pair₀)
   obtain_dep ⟨p,hp,hit⟩ := (trace x₀).mp hx
   have pB := (gen.proper p hp).1
-  obtain_dep ⟨D,_,pD⟩ := fJ.2.2 p pB
+  chaseₛ [fJ] at p as ⟨D,_,pD⟩
   have aA := (spec p D).mp (rows p D pD) (single p hp) a (inter p pB D pD a ha) i hi guard A hA
     ⟨x₀,pair₀,hit⟩
-  exact eq ▸ sub _ ((image_member_l e ei ef).mpr aA)
+  balance [eq]
 
 variable (hZFC) in
 /-- 小强迫中任意载体上的 κ 完备超滤由原测度一集生成，且精确保留地面迹。 -/
@@ -275,7 +273,7 @@ theoremₛ sm_complete_l (O gen hb) .. (ei ef ec) (hμ size)
       (∀ X, (E).mem X V ↔ (E).MemberSubset X (e D) ∧ ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X) ∧
       (∀ A, (E).mem (e A) V ↔ M.mem A U) := by
   have ZE := preserves_zf_l O Z gen
-  obtain_dep ⟨V,basis,v⟩ := sm_ultra_l hZFC O gen hb ei ef ec hμ size ultra complete
+  obtain_dep ⟨V,basis,v⟩ := fillₛ sm_ultra_l via []
   refine ⟨V,v,?_,basis,?_⟩
   · intro d hd F fn
     obtain ⟨l,hl,rfl⟩ := (ef κ d).mp hd
@@ -294,8 +292,7 @@ theoremₛ sm_complete_l (O gen hb) .. (ei ef ec) (hμ size)
   · intro A
     constructor
     · intro hA
-      obtain_dep ⟨sub,C,hC,ca⟩ := (basis _).mp hA
-      balance [ultra.1.2.2.1, Iff.mp, image_subset_iff_l]
+      balance [ultra.1.2.2.1, Iff.mp, image_subset_iff_l] via [(basis _).mp hA]
     · intro hA
       exact (basis _).mpr ⟨(image_subset_iff_l e ei ef).mpr (ultra.1.1 A hA),A,hA,fun _ h => h⟩
 
@@ -307,14 +304,14 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
       (∀ X, (E).mem X V ↔ (E).MemberSubset X (e κ) ∧ ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X) ∧
       (∀ A, (E).mem (e A) V ↔ M.mem A U) := by
   classical
-  have CE := preserves_zfc_l O hZFC gen
+  haveₛ CE := preserves_zfc_l via []
   have ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨V,ultra,complete,basis,trace⟩ := sm_complete_l hZFC O gen hb ei ef ec hμ size m.ultra m.complete
+  obtain_dep ⟨V,ultra,complete,basis,trace⟩ := fillₛ sm_complete_l via [m.ultra, m.complete]
   have nonprincipal : Ed_nonprincipal_d V := by
     intro x X single hX
     obtain_dep ⟨_,A,hA,sub⟩ := (basis X).mp hX
-    obtain_dep ⟨a,ha⟩ := m.ultra.2.1 A hA
+    obtainₛ a from m.ultra.2.1 A hA
     have ex : e a = x := (single _).mp (sub _ ((image_member_l e ei ef).mpr ha))
     exact m.nonprincipal a A (fun c => ⟨fun hc => ei
       (((single _).mp (sub _ ((image_member_l e ei ef).mpr hc))).trans ex.symm),
@@ -324,8 +321,7 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
     apply Classical.byContradiction
     intro fail
     let φ : BinarySchema 2 := {
-      code := closedₛ Formula.forallMem .newest
-        (.neg (.conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 2) (.bound 4)))) }
+      code := closedₛ set! (u y z R) ⟪∀ x ∈ u, ¬ (x ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, R))⟫ }
     let σ : Env E 2 := ⟨fun i => [A,f].get i,fun _ => V⟩
     have read i Y : φ.denote σ i Y ↔
         ∀ x, (E).mem x Y → ¬ ((E).mem x A ∧ Rd_entry_d x i f) := by
@@ -335,10 +331,10 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
     obtainₛ P, power := ⟪𝒫(e κ)⟫
     obtain_dep ⟨F,hF,rows⟩ := ZFC.uniformize_formula_l J CE φ σ (X := e κ) (Y := V) (by
       intro i hi
-      obtainₛ D, hD := ⟪x ∈ (e κ) | x ∈ A ∧ rd_entry0_sat_l(x, i, f)⟫
+      letₛ D := ⟪x ∈ (e κ) | x ∈ A ∧ rd_entry0_sat_l(x, i, f)⟫
       have fiber x : (E).mem x D ↔ (E).mem x A ∧ Rd_entry_d x i f :=
         (hD x).trans ⟨And.right,fun h => ⟨ultra.1.1 A hA x h.1,h⟩⟩
-      obtainₛ Y, hY := ⟪z ∈ (e κ) | z ∉ D⟫
+      letₛ Y := ⟪z ∈ (e κ) | z ∉ D⟫
       rcases FilterZF.maximal_decides_d (ZF.modelsKP ZE) power ultra
         (fun x hx => ultra.1.1 A hA x ((fiber x).mp hx).1) hY with dV | yV
       · exact (fail ⟨i,D,hi,dV,fiber⟩).elim
@@ -347,16 +343,16 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
       m.ultra.1.2.1 m.complete basis (fn0_of_function_l (ZF.modelsKP ZE) hF) true (fun H f => by
         obtain_dep ⟨C,hC,law⟩ := nm_diagonal_l Z o m.ultra m.normal f
         exact ⟨C,hC,fun a ha i _ guard A hA ia => ((law a).mp ha).2 i (guard rfl) A hA ia⟩)
-    have cV : (E).mem (e C) V := by chaseₛ
+    have cV : (E).mem (e C) V := by balance via []
     obtain_dep ⟨D,dV,da,dc⟩ := ultra.1.2.2.2 A (e C) hA cV
-    obtain_dep ⟨x,hx⟩ := ultra.2.1 D dV
+    obtainₛ x from ultra.2.1 D dV
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp (dc x hx)
     have aA := da (e a) hx
     have aκ := ultra.1.1 A hA (e a) aA
-    obtain_dep ⟨i,hi,ai⟩ := (fn0_function_l (ZF.modelsKP ZE) ff).2.2 (e a) aκ
+    chaseₛ [(fn0_function_l (ZF.modelsKP ZE) ff)] at (e a) as ⟨i,hi,ai⟩
     obtain ⟨i₀,hi₀,rfl⟩ := (ef κ i).mp hi
-    have ia := (image_member_l e ei ef).mp (reg (e a) (e i₀) aA ai)
-    obtain_dep ⟨Y,hY,iy⟩ := hF.2.2 (e i₀) ((image_member_l e ei ef).mpr hi₀)
+    have ia := (image_member_l e ei ef).mp (fillₛ reg .. aA ai)
+    chaseₛ [hF] at (e i₀) as ⟨Y,hY,iy⟩
     exact (read (e i₀) Y).mp (rows _ _ iy) (e a)
       (diag a ha i₀ hi₀ (fun _ => ia) Y hY iy) ⟨aA,ai⟩
 

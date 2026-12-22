@@ -36,7 +36,7 @@ theoremₛ row_iteration_closed_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : 
   have hc := row_iteration_closed_l hZFC hω hRule hCl h
   intro β D V hD hV U hU
   have hs := h.1.stages β D V hD hV
-  obtain_dep ⟨p, hp⟩ := hU.inhabited
+  obtainₛ p from hU.inhabited
   balance [closed_extension_l, (hc β D V hD hV), hs.order, hU.upward, hs.top, (hU.proper p hp).1, hs.base]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -48,12 +48,11 @@ theoremₛ It_ultra_d.trace_l (family : Em_source_d ω d L X F)
   obtain_dep ⟨U,au⟩ := family.total n a nw inj.1
   have measure := family.at_l Z.1 au inj.1 sp
   obtain_dep ⟨v,_,uv⟩ := map.1.1.2.2 u ux
-  obtain_dep ⟨g,gs,seed⟩ := ep_value_identity_l C src family coh sys lim model ty my he fix aj nw inj.1 sp
+  obtain_dep ⟨g,gs,seed⟩ := fillₛ ep_value_identity_l via [inj.1]
   obtain_dep ⟨f,_,fn,all',val⟩ := ep_value_constant_l Z src family sys lim const comp nw aj inj.1 sp ux uv
   have los := ep_delta_value_l C src family coh sys lim model ty my he aj inj.1 sp au (k := 2)
-    (.mem (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
-    (.mem ..) (Fin.cases g (fun _ => f)) ⟨Fin.cases a (fun _ => v),fun _ => v⟩
-    (Fin.cases seed (fun _ => val))
+    (.mem (.bound 0) (.bound 1)) (by closedₛ)
+    (.mem ..) (Fin.cases g (fun _ => f)) ⟨Fin.cases a (fun _ => v),fun _ => v⟩ (by rowₛ)
   constructor
   · rintro ⟨U',au',hu⟩
     obtain rfl := family.function _ _ _ au au'
@@ -63,7 +62,7 @@ theoremₛ It_ultra_d.trace_l (family : Em_source_d ω d L X F)
     have es := ((gs s (η.bound 0)).mp (read 0)).2
     have eu := (fn0_function_l k fn).1.2 s (η.bound 1) u (read 1) (all' s (sub s su))
     change M.mem (η.bound 0) (η.bound 1)
-    exact eu.symm ▸ es ▸ su
+    balance [eu.symm]
   · rintro ⟨arity,v',uv',av⟩
     obtain rfl := map.1.1.1.2 u v v' uv uv'
     obtain_dep ⟨A,_,large,sub,holds⟩ := los.mp av

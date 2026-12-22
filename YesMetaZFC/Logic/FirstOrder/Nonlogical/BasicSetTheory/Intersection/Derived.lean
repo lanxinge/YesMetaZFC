@@ -46,7 +46,7 @@ theoremₛ intersection_term_congr_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] (⋂ₘ left) ≐ₘ (⋂ₘ right) := by
   let context : SetTerm [SetSort.set] free :=
-    ⋂ₘ (.bvar .here : SetTerm [SetSort.set] free)
+    ⋂ₘ (bₘ[.here] : SetTerm [SetSort.set] free)
   simpa [context] using!
     (Metatheory.Derives.term_context_congr_of_equality
       (T := T) (Γ := Γ) context hEquality)
@@ -166,12 +166,12 @@ theoremₛ pair_common_member_condition_iff
     FirstOrder.Derives.assumption List.mem_cons_self
   have hLeftPair : Δ ⊢ₘ[T] left ∈ₘ pair :=
     FirstOrder.Derives.iff_elim_right
-      (pair_spec_membership_iff left right pair left hPair)
+      (fillₛ pair_spec_membership_iff .. left hPair)
       (FirstOrder.Derives.disj_intro_left
         (Metatheory.Derives.equality_refl (T := T) (Γ := Δ) left))
   have hRightPair : Δ ⊢ₘ[T] right ∈ₘ pair :=
     FirstOrder.Derives.iff_elim_right
-      (pair_spec_membership_iff left right pair right hPair)
+      (fillₛ pair_spec_membership_iff .. right hPair)
       (FirstOrder.Derives.disj_intro_right
         (Metatheory.Derives.equality_refl (T := T) (Γ := Δ) right))
   apply FirstOrder.Derives.iff_intro
@@ -193,7 +193,7 @@ theoremₛ pair_common_member_condition_iff
           pair right element)
         hCommon)
       (FirstOrder.Derives.context_weaken_cons hRightPair)
-    exact FirstOrder.Derives.conj_intro hLeft hRight
+    balance [FirstOrder.Derives.conj_intro]
   · unfold intersection_member_condition
     apply FirstOrder.Derives.forall_intro
     apply FirstOrder.Derives.imp_intro
@@ -284,7 +284,7 @@ theoremₛ pair_intersection_spec_implies_binary_intersection_spec
     (binary_intersection_spec
         (left.weakenBound SetSort.set)
         (right.weakenBound SetSort.set)
-        (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop replacement =
+        (bₘ[.here] : SetTerm [SetSort.set] free)).instantiateTop replacement =
       binary_intersection_spec left right replacement := by
   unfold binary_intersection_spec
   rw [membership_specification_instantiateTop]
@@ -328,7 +328,7 @@ theoremₛ binary_intersection_term_spec_derives
     binary_intersection_spec
       (left.weakenBound SetSort.set)
       (right.weakenBound SetSort.set)
-      (.bvar .here : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
   have hTransport := Metatheory.Derives.equality_iff_of_equality
     (T := binary_intersection_operator_theory) (Γ := Γ)
     body hDefinition
@@ -350,7 +350,7 @@ theoremₛ binary_intersection_unique
       binary_intersection_spec left right first ⟶ₘ
         (binary_intersection_spec left right second ⟶ₘ
           (first ≐ₘ second)) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     (element ∈ₘ left.weakenFree SetSort.set) ∧ₘ
       (element ∈ₘ right.weakenFree SetSort.set)
@@ -378,7 +378,7 @@ theoremₛ binary_intersection_eq_iff_spec
       binary_intersection_spec
         (left.weakenBound SetSort.set)
         (right.weakenBound SetSort.set)
-        (.bvar .here : SetTerm [SetSort.set] free)
+        (bₘ[.here] : SetTerm [SetSort.set] free)
     have hTransport := Metatheory.Derives.equality_iff_of_equality
       (T := binary_intersection_operator_theory) (Γ := Δ)
       body hEquality
@@ -416,19 +416,19 @@ theoremₛ binary_intersection_term_congr_of_equalities
       (leftFirst ∩ₘ leftSecond) ≐ₘ
         (rightFirst ∩ₘ rightSecond) := by
   let firstContext : SetTerm [SetSort.set] free :=
-    (.bvar .here : SetTerm [SetSort.set] free) ∩ₘ
+    (bₘ[.here] : SetTerm [SetSort.set] free) ∩ₘ
       leftSecond.weakenBound SetSort.set
   let secondContext : SetTerm [SetSort.set] free :=
     rightFirst.weakenBound SetSort.set ∩ₘ
-      (.bvar .here : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
   have hMiddle :
       firstContext.instantiateTop rightFirst =
         secondContext.instantiateTop leftSecond := by
     change
-      ((.bvar .here : SetTerm [SetSort.set] free).instantiateTop rightFirst) ∩ₘ
+      ((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop rightFirst) ∩ₘ
           ((leftSecond.weakenBound SetSort.set).instantiateTop rightFirst) =
         ((rightFirst.weakenBound SetSort.set).instantiateTop leftSecond) ∩ₘ
-          ((.bvar .here : SetTerm [SetSort.set] free).instantiateTop leftSecond)
+          ((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop leftSecond)
     rw [Term.instantiateTop_bvar_here,
       Term.instantiateTop_weakenBound,
       Term.instantiateTop_weakenBound,

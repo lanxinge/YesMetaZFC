@@ -32,11 +32,11 @@ include hZF trans native
 
 theoremₛ ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft_le_d (M := M) a.val b.val := by
   have cap (U z t : (𝒩).Domain) : Sp_inter_d U z t ↔ Sp_inter_d U.val z.val t.val := by
-    let ρ : Env 𝒩 3 := ⟨Fin.cases t (Fin.cases z (fun _ => U)),fun _ => U⟩
+    let ρ := envₛ[t, z, U]
     exact (sp_inter_sat_l ρ (.bound 2) (.bound 1) .newest).symm.trans
       (fj_inter_absolute_l trans nn ρ (.bound 2) (.bound 1) .newest)
   have unionMem (a : (𝒩).Domain) {U : M.Domain} (hu : M.IsUnionOf U a.val) : M.mem U N := by
-    obtainₛ v, hv := ⟪⋃a⟫
+    letₛ v := ⟪⋃a⟫
     exact ((rt_union_l trans nn v a).mp hv).eq hZF.1 hu ▸ v.property
   constructor
   · rintro ⟨X,Y,ux,uy,sub,all⟩
@@ -61,7 +61,7 @@ theoremₛ ft_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     Ft_cond_d J w W a ↔ Ft_cond_d I w.val W.val a.val := by
   have stationary (U S : (𝒩).Domain) (union : M.IsUnionOf U.val a.val) :
       Fs_stationary_d J w U S a ↔ Fs_stationary_d I w.val U.val S.val a.val := by
-    let ρ : Env 𝒩 4 := ⟨Fin.cases a (Fin.cases S (Fin.cases U (fun _ => w))),fun _ => w⟩
+    let ρ := envₛ[a, S, U, w]
     exact (fs_stationary_sat_l J native.1 ρ (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
       (cw_stationary_absolute_l hZF limit rank cover trans nn hω hw ρ (.bound 3) (.bound 2) (.bound 1) .newest rfl
         (ft_support_mem_l I hZF rank ha union))
@@ -70,8 +70,8 @@ theoremₛ ft_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     have union' := (rt_union_l trans nn U a).mp union
     exact ⟨haW,U.val,S.val,union',(stationary U S union').mp stat⟩
   · rintro ⟨haW,U,S,union,stat⟩
-    have hUV := ft_support_mem_l I hZF rank ha union
-    have hSV := ZF.v_fseq_mem_l I hZF rank limit hω hw hUV stat.1
+    haveₛ hUV := ft_support_mem_l via []
+    haveₛ hSV := ZF.v_fseq_mem_l via [stat.1]
     exact ⟨haW,⟨U,cover U hUV⟩,⟨S,cover S hSV⟩,by balance [Iff.mpr, rt_union_l] ,
       (stationary _ _ union).mpr stat⟩
 

@@ -44,7 +44,7 @@ theoremₛ pc_node_sat_l (hE : Extensional M) .. (ρ : Env M n) (T k c a b d) :
 theoremₛ pc_leaf_inj_l {T U c a b : M.Domain} (h : Pc_leaf_d T c a) (g : Pc_leaf_d U c b) : a = b := by
   obtain_dep ⟨_, _, _, hc⟩ := h
   obtain_dep ⟨_, _, _, hd⟩ := g
-  exact (kpair_injective_l M hc hd).2
+  chaseₛ
 
 theoremₛ pc_node_inj_l (hKP : M.Models KP) {T U k l c a b d x y z}
     (h : Pc_node_d (M := M) k T c a b d) (g : Pc_node_d l U c x y z) : k = l ∧ a = x ∧ b = y ∧ d = z := by

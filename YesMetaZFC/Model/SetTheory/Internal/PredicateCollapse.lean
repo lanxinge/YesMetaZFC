@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ spred_sub_l (h : M.Models KP) {c d U A R X S}
     (hm : Spred_d I c U A R) (hs : Ssub_d I c d U R X S) :
     ∃ C, Spred_d I d X C S ∧ ∀ x, M.mem x C ↔ M.mem x X ∧ M.mem x A := by
-  obtainₛ C, hC := ⟪z ∈ X | z ∈ A⟫
+  letₛ C := ⟪z ∈ X | z ∈ A⟫
   refine ⟨C, ⟨hs.target, fun x hx => ((hC x).mp hx).1, fun x y => ?_⟩, hC⟩
   rw [hs.relation x y, hm.2.2 x y, hC x]
   constructor
@@ -50,15 +50,15 @@ theoremₛ mc_spred_inverse_l (Z) {ω c X A R B F} (hw)
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  obtainₛ D, hD := ⟪y ∈ B | ∃ x ∈ A, Rd_entry_d(x, y, F)⟫
+  letₛ D := ⟪y ∈ B | ∃ x ∈ A, Rd_entry_d(x, y, F)⟫
   have spec y : M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F :=
     hD y |>.trans
       ⟨And.right, fun ⟨x, hx, hxy⟩ => ⟨(hf.function.bound_l hxy).2, x, hx, hxy⟩⟩
-  obtain ⟨x, hx⟩ := hm.1.2.1
-  obtain_dep ⟨b, hb, _⟩ := hf.function.2.1 x hx
+  obtainₛ x from hm.1.2.1
+  chaseₛ [hf.function] at x as ⟨b, hb, _⟩
   obtain_dep ⟨d, S, hs⟩ := spred_exists_l I Z ⟨b, hb⟩ (fun y hy => ((hD y).mp hy).1)
   have bij := hf.bijection_l h
-  obtainₛ j, hj, hji := ⟪invₛ(F)⟫ via bij
+  obtainₛ j, hj, hji := ⟪invₛ(F)⟫
   have mark x y (hxy : Rd_entry_d x y F) : M.mem x A ↔ M.mem y D := by
     refine ⟨fun hx => (spec y).mpr ⟨x, hx, hxy⟩, ?_⟩
     intro hy

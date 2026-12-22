@@ -44,8 +44,8 @@ theoremₛ Ra_card_d.relation_power_l (card : Ra_card_d σ X)
   obtain_dep ⟨D,dv,dd,miss⟩ := first.fresh
   have yu := ja_value_mono_l K first.above ly first.level
   have du := yu _ ((ht d).mp ds).1
-  obtain_dep ⟨f,fv,inj⟩ := ja_bounded_accept_l Z hw first.ordinal first.level first.step rd
-    ((ja_step_spec_l K first.step).2.1 d du) (os.mem ds) dv dd miss
+  obtain_dep ⟨f,fv,inj⟩ := fillₛ ja_bounded_accept_l via
+    [first.ordinal, first.level, first.step, (ja_step_spec_l K first.step).2.1 d du, os.mem ds]
   have fx := (ja_value_equation_l K lx f).mpr ⟨γ,ga,U,first.level,V,first.step,fv⟩
   have dx := ja_value_trans_l K lx _ card.1 d ds
   obtain_dep ⟨g,gx,small⟩ := ja_restrict_injection_l Z oa lx fx card.1 dx inj
@@ -54,15 +54,14 @@ theoremₛ Ra_card_d.relation_power_l (card : Ra_card_d σ X)
 
 theoremₛ Ra_pr1_d.relation_power_l (hs : Spred_d I c X A R)
     (proj : Ra_pr1_d k ω c X σ) (ba : M.MemberSubset β α)
-    (is' : M.mem i σ) (rel : M.IsSetRelationOn I A i) (as' : M.mem a σ)
-    (wx : M.mem W X) (wa : M.MemberSubset W a) : M.mem W Y := by
+    (is' rel as' wx wa) : M.mem W Y := by
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · obtain rfl := ja_value_unique_l K ly (eq.symm ▸ lx)
     exact wx
   · obtain_dep ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
     have sx : M.mem σ X := Z.1.eq_of_same_members r σ (fun j => (part j).trans (ht j).symm) ▸ rx
-    have card := proj.card_l Z hw oa lx hs (ja_value_closed_l K oa lx) sx
-    exact card.relation_power_l Z hw oa lx ob ly ht is' rel as' wx wa
+    haveₛ card := proj.card_l via [ja_value_closed_l K oa lx]
+    balance [card.relation_power_l]
   · exact (KP.mem_irrefl_d k α (ba _ gt)).elim
 
 end YesMetaZFC.SetTheory.InnerModel

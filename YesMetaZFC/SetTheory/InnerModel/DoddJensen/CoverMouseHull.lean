@@ -43,10 +43,10 @@ theoremₛ Dj_failure_d.mouse_hull_l (extra : M.CardinalLessOrEqual I V μ) (Φ 
       (∀ y, M.mem y H → ∃ x, Rd_entry_d x y j) ∧ (∀ y, M.mem y V → ∃ x, Rd_entry_d x y j) := by
   have inf : M.IsInfiniteCardinal I ω μ :=
     ⟨reg.isCardinal,ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wm)⟩
-  obtain_dep ⟨Y,U,stage⟩ := bad.stage_l C hw wm reg hd no
-  let φ : Lr_formula := ⟨1,dj_move_rules_m .newest,by simp -implicitDefEqProofs⟩
+  obtain_dep ⟨Y,U,stage⟩ := fillₛ bad.stage_l via []
+  let φ : Lr_formula := ⟨1,dj_move_rules_m .newest,by closedₛ⟩
   obtain_dep ⟨κ,η,B,j,A,Q,_,S,P,_,_,g,prep,cover,hit,fail⟩ :=
-    bad.missing_hull_l C hw inf wm hd no extra (φ :: Φ)
+    (fillₛ bad.missing_hull_l via [φ :: Φ])
   let h := g.toDj_lift_d
   have m := g.toLr_map_d
   have ct := bad.cardinal_l Z hw inf.1.1

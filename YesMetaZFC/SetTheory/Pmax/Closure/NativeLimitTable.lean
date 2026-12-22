@@ -100,27 +100,27 @@ theoremₛ Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : 
     exact co_injection_restrict_l K (P.transitive _ α.property) ff₀)
   have lim' : M.IsLimitOrdinal (e α) := ⟨ordinal lim.1,
     (by obtain_dep ⟨a,ha⟩ := lim.2.1; exact ⟨e a,mem.mpr ha⟩),by
-      chaseₛ [lim.2]⟩
+      balance via [lim.2]⟩
   obtain_dep ⟨T,Qs,Gs,H,As,L,U,run,keep⟩ := cl_tape_prefix_union_l P.kpD wo sep limκ P.circle.branch
     wsub scale.inside tape
   have v := cl_stage_run_native_view_l P.kpD run
   have h := cl_stage_run_image_l CM P.kpD e ei full wf wo nw sep limκ P.circle.branch
     wsub power upper roots₀ run
-  obtain_dep ⟨C,⟨_,cd,cones⟩⟩ := h.toCl_stage_columns_d.cones_l CM wf nw zz₀ hΩ₀ lim' (.inr αΩ)
+  obtain_dep ⟨C,_,cd,cones⟩ := h.toCl_stage_columns_d.cones_l CM wf nw zz₀ hΩ₀ lim' (.inr αΩ)
     h.linear h.heights.1 h.heights.2 h.small h.strict chain
   refine_pack ⟨T,Qs,Gs,H,As,L,U,run,lim',αΩ,h,keep,?_⟩
   intro i Q G iq ig
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair P.kpD) K.1 x y F
   have iq' := (rd i Q Qs).mp iq
   have ig' := (rd i G Gs).mp ig
-  have d := v.diagram i Q G iq ig
-  have d' := h.diagram (e i) (e Q) (e G) iq' ig'
+  haveₛ d := v.diagram via []
+  haveₛ d' := h.diagram .. iq' ig'
   have chartCount (t c Y R : W.Domain) (tc : Rd_entry_d t c Q) (sm : Smdl_d (kp_pair_l P.kpD) c Y R) :=
     cl_native_chart_count_l P.kpD v iq ig tc sm
   obtain_dep ⟨A,p,H₀,R,c,r,C₀,V,s,l,m⟩ := cl_native_limit_raw_l Z P.kpD e ei full
     nw lim.2.1 d v.linear d'
   obtain_dep ⟨b,ib⟩ := (cd (e i)).mp ((h.models.2 (e i)).mpr ⟨e Q,iq'⟩)
-  obtain_dep ⟨w,_,tr,sm,cone⟩ := cones (e i) b (e Q) (e G) ib iq' ig'
+  obtain_dep ⟨w,_,tr,sm,cone⟩ := fillₛ cones .. ib iq' ig'
   obtain_dep ⟨X,j,col,eX,law⟩ := cl_native_limit_collapse_l Z P.kpD sep e ei full nw d' s l m tr sm cone
   obtain_dep ⟨b,comp⟩ := cp0_exists_l P.kpD l.projection col.function
   obtain_dep ⟨D,df,dd,project⟩ := cl_native_limit_projects_l P.kpD d s comp.1 scale.inside uniform
@@ -142,7 +142,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : 
     obtain_dep ⟨x,xz⟩ := (l.range z).mp (col.function.bound_l zy).1
     exact ⟨x,(l.projection.bound_l xz).1,(comp.entry_l l.projection col.function).mpr ⟨z,xz,zy⟩⟩)
     (fun x y z _ _ _ xy xz => (fn0_function_l P.kpD comp.1).1.2 x y z xy xz)
-  obtain ⟨E₀,space⟩ := cl_indexed_space_l P.kpD square pack xc scale.naturals scale.bound power
+  obtain ⟨E₀,space⟩ := fillₛ cl_indexed_space_l via [xc, scale.naturals, scale.bound]
   obtain_dep ⟨d₀,R₀,sm₀,ed,er,inside⟩ := cl_native_limit_cone_l Z P.kpD sep e ei full wf wo nw limκ
     P.circle.branch wsub codes (fun t c Y R tc ms =>
       cl_countable_space_l P.kpD squareω packω (chartCount t c Y R tc ms) wsub power) space sm' cone'' df dd
@@ -197,7 +197,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I P.src P.transitive
   obtain_dep ⟨T,Qs,Gs,H,As,L,U,run,lim',αΩ,ambient,keep,columns⟩ :=
-    P.tape_limit_columns_l CM wω zz wf hw zero hΩ chain roots lim scale tape
+    (fillₛ P.tape_limit_columns_l via [])
   have eq : ω₀ = P.w := Subtype.ext (wω.trans P.omega_eq.symm)
   have wo : W.IsOmega ω₀ := eq.symm ▸ P.omega
   have ht : W.IsHartogsNumber (kp_pair_l k) P.k ω₀ := eq.symm ▸ P.height
@@ -212,7 +212,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co
   obtain_dep ⟨D,j₀,squareν,packν⟩ := scale.packing
   have view := cl_stage_run_native_view_l k run
   let φ : BinarySchema 5 := {
-    code := closedₛ cl_native_cone_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ set! (r i ω α v w ν) ⟪⌜cl_native_cone_code_m⌝ₚ(ω, α, v, w, ν, i, r)⟫ }
   let ρ : Env W 5 := ⟨fun i => [ω₀,α,Qs,Gs,ν].get i,fun _ => ω₀⟩
   have sat i r : φ.denote ρ i r ↔ Cl_native_cone_code_d k ω₀ α Qs Gs ν i r :=
     readₛ cl_native_cone_code_sat_l k ..

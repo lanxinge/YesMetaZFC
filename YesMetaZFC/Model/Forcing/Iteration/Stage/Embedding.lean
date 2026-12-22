@@ -59,8 +59,8 @@ theoremₛ row_link_embed_l (hZF : M.Models ZF) {α B R D V}
     refine ⟨a, ha, nz ha, fun q y hqy hqa => ?_⟩
     obtain ⟨hq, hy⟩ := (hG q y).mp hqy
     subst y
-    obtain ⟨r, hr⟩ := row_splice_exists_l M hZF α q p
-    obtain_dep ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp hap hq hqa hr
+    obtainₛ r from row_splice_exists_l M hZF α q p
+    obtain_dep ⟨hrD, hrp, hrq⟩ := fillₛ h.splice via []
     exact ⟨r, ⟨hrD, nz hrD, hrp⟩, hrq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

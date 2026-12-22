@@ -69,11 +69,11 @@ theoremₛ fj_criterion_absolute_l {ω κ V P T} (hω : M.IsOmega ω)
     refine ⟨hω, above', regular, strong, fun W A X S rankW hA stationary => ?_⟩
     have eq := ZF.v_unique_l I hZF rankW rank
     subst W
-    have hX := ft_support_mem_l I hZF rank hA (stationary.union_l I hZF hω)
+    haveₛ hX := ft_support_mem_l via [stationary.union_l I hZF hω]
     have hS := (power S).mpr (fj_fseq_subset_l hZF hω limit above rank (transV X hX) stationary.1)
     exact positive ⟨A, into A hA⟩ hA ⟨X, into X hX⟩ ⟨S, hS⟩ stationary
   · intro jonsson
-    chaseₛ [jonsson.2, jonsson.2.2, jonsson.2.2.2]
+    balance via [jonsson.2, jonsson.2.2, jonsson.2.2.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_FullyJonssonPower
@@ -108,14 +108,14 @@ theoremₛ nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete
   have limit := regular.isLimitOrdinal
   obtain_dep ⟨V, rank⟩ := ZF.v_exists_l I Z hk
   obtain_dep ⟨P, B, Q, power, copy, _, target, _, _, _⟩ :=
-    nu_rank_power_l hZFC hU hw above hk hn complete normal rank
+    (fillₛ nu_rank_power_l via [])
   obtain_dep ⟨T, space⟩ := ZF.fseq_space_exists_l I Z hw V
   have subT := fj_fseq_subset_l Z hw limit above rank (fun _ h => h) space
   have hTP := (power T).mpr subT
-  obtain_dep ⟨t, htQ, copyT⟩ := nu_power_forward_l hZFC hU hw above hk hn complete normal rank power copy target hTP
+  obtain_dep ⟨t, htQ, copyT⟩ := fillₛ nu_power_forward_l via []
   let k := nu_class_l I hU.1 s
   have copyκ : Nu_copy_d hZFC hU κ k := nu_identity_seed_l Z hk hU hn complete normal id
-  have hωV := ZF.v_ordinal_mem_l I Z rank above
+  haveₛ hωV := ZF.v_ordinal_mem_l via [Z]
   have subω := v_transitive_l I rank ω hωV
   have copyω : Nu_copy_d hZFC hU ω w := nu_rank_pred_l Z hZFC hw above hk hU hn complete rank hωV image
   have subκ := ZF.v_ordinal_subset_l I Z rank
@@ -127,20 +127,18 @@ theoremₛ nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete
   have hBQ := (target B).mpr (fun _ h => h)
   let np : Nonempty {x // M.mem x P} := ⟨⟨V, hVP⟩⟩
   let nq : Nonempty {x // (N).mem x Q} := ⟨⟨B, hBQ⟩⟩
-  let ρ : Env (rt_model_l P np) 4 :=
-    ⟨Fin.cases ⟨T, hTP⟩ (Fin.cases ⟨V, hVP⟩ (Fin.cases ⟨κ, hkP⟩ (fun _ => ⟨ω, hwP⟩))), fun _ => ⟨V, hVP⟩⟩
-  let η : Env (rt_model_l Q nq) 4 :=
-    ⟨Fin.cases ⟨t, htQ⟩ (Fin.cases ⟨B, hBQ⟩ (Fin.cases ⟨k, hkQ⟩ (fun _ => ⟨w, hwQ⟩))), fun _ => ⟨B, hBQ⟩⟩
-  let φ : Formula 1 4 := fj_criterion_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+  let ρ := envₛ[(rt_model_l P np) | T, V, κ, ω]
+  let η := envₛ[(rt_model_l Q nq) | t, B, k, w]
+  let φ := set! (T V κ ω) ⟪⌜fj_criterion_m⌝ₚ(ω, κ, V, T)⟫
   have hφ : φ.FreeClosed := by balance [fj_criterion_m_freeClosed, Eq.refl]
   have source : Formula.satisfies ρ φ :=
     (fj_criterion_absolute_l Z hw limit above rank power np ρ (.bound 3) (.bound 2) (.bound 1) (.bound 0)
       rfl rfl rfl rfl).mpr ⟨space, full⟩
   have moved := (nu_power_truth_l hZFC hU hw above hk hn complete normal rank power copy target φ hφ ρ η
-    (Fin.cases copyT (Fin.cases copy (Fin.cases copyκ (fun _ => copyω))))).mp source
-  have targetRank := nu_rank_identify_l hZFC hU hw above hk hn complete normal rank id copy
-  have targetLimit := nu_identity_limit_l hZFC hU limit hn complete normal id
-  obtain_dep ⟨targetOmega, targetAbove⟩ := nu_identity_omega_above_l hZFC hU hw above hk hn complete normal id image
+    (by rowₛ)).mp source
+  haveₛ targetRank := nu_rank_identify_l via []
+  haveₛ targetLimit := nu_identity_limit_l via []
+  obtain_dep ⟨targetOmega, targetAbove⟩ := fillₛ nu_identity_omega_above_l via []
   exact ((fj_criterion_absolute_l NZ targetOmega targetLimit targetAbove targetRank target nq η
     (.bound 3) (.bound 2) (.bound 1) (.bound 0) rfl rfl rfl rfl).mp moved).2
 
@@ -151,7 +149,7 @@ theoremₛ fully_jonsson_reflect_l (hn complete normal full) : ∃ C, M.mem C U 
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   obtain_dep ⟨s, id⟩ := nu_identity_exists_l Z κ
   obtain_dep ⟨w, image⟩ := nu_image_total_l I hU.1 Z ω
-  have target := nu_fully_jonsson_l hZFC hU hn complete normal full id image
+  haveₛ target := nu_fully_jonsson_l via []
   let φ : Formula 1 2 := fj_m (𝒞 := kpair_convention_l) (.bound 1) .newest
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   obtain_dep ⟨C, sep, reflect⟩ := nu_reflect_l hZFC hU φ (fj_m_freeClosed _ _ rfl rfl) ρ envₛ[w] (fun _ => image) id

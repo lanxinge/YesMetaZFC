@@ -29,7 +29,7 @@ theoremₛ it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F
     (inacc : Sc_inaccessible_d ω X L) (above : ∀ i μ, Rd_entry_d i μ H → M.mem μ L) :
     ∃ β U Q' G' E' H' b j p N V K₀ W κ',
       It_pnice_d hZF ω c₀ β U Q' G' E' H' ∧ It_extension_d α ξ k T Q G E β U Q' G' E' ∧
-      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F d b j ∧
+      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d I ω κ L F d b j ∧
       It_payload_d p κ L F ∧ Rd_entry_d ξ p E' ∧ Rd_entry_d ξ L H' ∧
       Smem_d I b N V ∧ Ic_model_d hZF ω L K₀ N V ∧ Wd_crit_d I Y j κ κ' ∧ M.MemberSubset L κ' ∧
       M.mem W X ∧ Vr_d X L W ∧ Er_level_d N L W ∧ Sc_rank_size_d I N L ∧ Es_strength_d X L N ∧
@@ -45,7 +45,7 @@ theoremₛ it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F
   obtain_dep ⟨N, V, b, j, K₀, W, target, ultra, ready, hW, common, level, sizes', exactness, agreement⟩ :=
     (fillₛ source.apply_l via [owner.source, owner.closed.bounded_l I, regular ω hωL])
   have hj := ultra.elementary_l hZF my.1 target.1
-  obtain_dep ⟨κ', _, hκj⟩ := hj.1.1.2.2 κ source.source.cardinal_mem
+  chaseₛ [hj.1, source.source.cardinal_mem] at κ as ⟨κ', _, hκj⟩
   have reverse : Ea_agree_d ω κ X Y := fun n D B hn hd sub => (agree n D B hn hd sub).symm
   have family := (loc.measures_l hZF owner.source.omega (owner.source.read_source_l hZF) owner.source.code owner.source.theory).transfer_l reverse
   have critical := ultra.critical_l hZF source.source family owner.source agree loc hκL my target hκj
@@ -59,7 +59,7 @@ theoremₛ it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F
     source.source my loc reverse family coherent
   obtain_dep ⟨β, U, Q', G', E', H', next, extension, hb, edge, move, support⟩ :=
     (fillₛ it_pnice_apply_l via [owner.source.transitive, it_source_mem_l hZF target omegaSource])
-  chaseₛ
+  balance via []
 
 /-- 原生秩段选出的扩展器实际加入工作 nice 树，并保留临界点及共同秩段。 -/
 theoremₛ it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ K K' L F a N T₀ σ z}
@@ -83,20 +83,20 @@ theoremₛ it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ 
       Smem_d I b N' S' ∧ Ic_model_d hZF ω L K₀ N' S' ∧ Wd_crit_d I Y j κ κ' ∧ M.MemberSubset L κ' ∧
       M.mem W X ∧ Vr_d X L W ∧ Er_level_d N' L W ∧ Sc_rank_size_d I N' L ∧ Es_strength_d X L N' ∧
       ∀ η, M.mem η L → Ea_agree_d ω η X N' := by
-  have quality := it_owner_l I ns hN w ν ℓ e δ V K₁ r numbers rank height small loc card strength
+  haveₛ quality := it_owner_l via []
   obtain_dep ⟨D, actual, up, strong, inaccessible⟩ :=
     quality.copy_l hZF ns mx map hN owner.source hν hℓ he
   have full : Ic_model_d hZF ω κ D X R := ⟨actual, owner.closed, owner.core⟩
-  exact it_working_apply_l hZFC tree succ hc hd mx my full source agree up strong inaccessible above
+  balance [it_working_apply_l]
 
 /-- 共同极限秩段上的原小超幂像，逐项就是新增完整树边的像。 -/
 theoremₛ it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ A L F K₁ R₁ a a' B S₁ f ζ V}
     (tree succ hc hd mx my)
     (owner : Ic_model_d hZF ω κ K X R) (source)
     (hA : M.mem A X) (cut : Vr_d X δ A) (hδ : M.IsLimitOrdinal δ)
-    (small : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₁ A R₁) (ma : Smem_d I a A R₁) (mb : Smem_d I a' B S₁)
-    (smallUltra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F a a' f)
-    (loc : It_local_d I ω A R₁ κ L F) (strength : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L A F)
+    (small : Ep_source_d I ω κ K₁ A R₁) (ma : Smem_d I a A R₁) (mb : Smem_d I a' B S₁)
+    (smallUltra : It_ultra_d I ω κ L F a a' f)
+    (loc : It_local_d I ω A R₁ κ L F) (strength : Ex_strength_d I ω κ L A F)
     (inacc : Sc_inaccessible_d ω A L) (hκL : M.mem κ L)
     (hV : M.mem V X) (rank : Vr_d X ζ V)
     (hV' : M.mem V Y) (rank' : Vr_d Y ζ V) (hζ : M.IsLimitOrdinal ζ)
@@ -104,7 +104,7 @@ theoremₛ it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ 
     ∃ β T' Q' G' E' H' d' j N R' K₀ W κ',
       It_pnice_d hZF ω c₀ β T' Q' G' E' H' ∧ It_extension_d α ξ k T Q G E β T' Q' G' E' ∧
       Rd_entry_d α d' Q' ∧ It_map_d G' k α j ∧ Smem_d I d' N R' ∧ Ic_model_d hZF ω L K₀ N R' ∧
-      It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F d d' j ∧ Wd_crit_d I Y j κ κ' ∧ M.MemberSubset L κ' ∧
+      It_ultra_d I ω κ L F d d' j ∧ Wd_crit_d I Y j κ κ' ∧ M.MemberSubset L κ' ∧
       (∃ p, Rd_entry_d ξ p E' ∧ It_payload_d p κ L F) ∧
       (∀ i μ, Rd_entry_d i μ H' → M.mem μ κ' ∨ μ = κ') ∧
       M.mem W X ∧ Vr_d X L W ∧ Er_level_d N L W ∧ (∀ μ, M.mem μ L → Ea_agree_d ω μ X N) ∧
@@ -112,25 +112,24 @@ theoremₛ it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ 
       ∃ V₀, M.mem V₀ Y ∧ Vr_d Y κ V₀ ∧ M.mem V₀ N ∧ Vr_d N κ V₀ ∧
         ∀ x, M.mem x V₀ → Rd_entry_d x x j := by
   have hζA := cut.ordinal_subset_l hZF owner.source.transitive hA ζ hζδ
-  obtain_dep ⟨hVA, cutV⟩ := Vr_d.rank_l hZF owner.source.transitive hA cut hδ hζA hV rank
+  obtain_dep ⟨hVA, cutV⟩ := fillₛ Vr_d.rank_l via [hZF, owner.source.transitive]
   have agree : Ea_agree_d ω κ Y X := fun n D B hn hd sub =>
     ((source.source.rank_agree_l hZF hV' rank' hζ hκV n D B hn hd sub).symm).trans
       (owner.source.rank_agree_l hZF hV rank hζ hκV n D B hn hd sub)
   obtain_dep ⟨β, T', Q', G', E', H', d', j, p, N, R', K₀, W, κ', next, extension, target, edge, ultra,
     payload, entry, support, mn, ready, critical, bound, hW, common, level, _, _, agreement⟩ :=
-    it_working_apply_l hZFC tree succ hc hd mx my owner source agree
-      (loc.of_rank_l hZF owner.source hA cut hδ ⟨_, ma⟩)
-      (strength.of_rank_l hZF owner.source.transitive hA cut hδ)
-      (inacc.of_rank_l hZF owner.source.transitive (owner.source.algebra_l (ZF.modelsKP hZF)).pair hA cut hδ) above
+    (fillₛ it_working_apply_l via [loc.of_rank_l hZF owner.source hA cut hδ ⟨_, ma⟩,
+      strength.of_rank_l hZF owner.source.transitive hA cut hδ,
+      inacc.of_rank_l hZF owner.source.transitive (owner.source.algebra_l (ZF.modelsKP hZF)).pair hA cut hδ])
   obtain_dep ⟨rₛ, pₛ, _, _⟩ := owner.read_l hZF
   have powerA := pₛ.rank_l owner.source.transitive hA cut hδ
-  have ord := loc.ordinals_l (ZF.modelsKP hZF) small.transitive small.code
+  haveₛ ord := loc.ordinals_l .. small.transitive small.code
   have same := it_ultra_common_l hZF small source.source powerA loc.2.2.1 loc.2.2.2.1
     (loc.measures_l hZF small.omega (small.read_source_l hZF) small.code small.theory) ma my mb mn smallUltra ultra hVA cutV hV' rank' hζ hκV
   obtain_dep ⟨V₀, hV₀, r₀⟩ := rₛ κ owner.source.cardinal_mem ord.1
-  obtain ⟨hV₀V, rV⟩ := rank.rank_l hZF owner.source.transitive hV hζ hκV hV₀ r₀
+  obtain ⟨hV₀V, rV⟩ := fillₛ rank.rank_l via [hZF, owner.source.transitive]
   have hV₀Y := source.source.transitive V hV' V₀ hV₀V
-  have rY := rank'.of_rank_l source.source.transitive hV' hV₀V rV
+  haveₛ rY := rank'.of_rank_l via [source.source.transitive]
   have hL := inacc.limit_l (ZF.modelsKP hZF) small.transitive (small.algebra_l (ZF.modelsKP hZF)).pair
   have upper : M.mem L κ' ∨ L = κ' := by
     rcases hL.1.trichotomy hZF.1 critical.ordinal_image (KP.difference_exists_d (ZF.modelsKP hZF))

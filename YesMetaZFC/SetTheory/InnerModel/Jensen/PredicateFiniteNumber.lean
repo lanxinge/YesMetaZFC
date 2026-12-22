@@ -22,7 +22,7 @@ include oa lev
 theoremₛ ja_inclusion_l (dc : M.mem D C) (kc : M.mem κ C) (sub : M.MemberSubset D κ) :
     ∃ f, M.mem f C ∧ M.IsSetInjectionFromTo I f D κ ∧ ∀ x, M.mem x D → Rd_entry_d x x f := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) .newest
+    code := closedₛ set! (y x) ⟪x = y⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => C⟩
   have eq x y : φ.toBinarySchema.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
@@ -32,7 +32,7 @@ theoremₛ ja_inclusion_l (dc : M.mem D C) (kc : M.mem κ C) (sub : M.MemberSubs
     ((eq z x).mp (read x z xz)).symm.trans ((eq z y).mp (read y z yz))⟩,?_⟩
   intro x hx
   obtain_dep ⟨y,_,xy⟩ := fn.2.1 x hx
-  exact (eq y x).mp (read x y xy) ▸ xy
+  balance [eq]
 
 private set_predicate Ra_fs_label_d / ra_fs_label_m (g a κ Q h n X E f) bound in M :=
   ⟪∃ t ∈ E, ∃ x ∈ X, ∃ i ∈ κ, Ra_fs_append_d(n,t,g,x) ∧ rd_entry0_sat_l(t,i,f) ∧
@@ -79,9 +79,7 @@ theoremₛ ja_finite_into_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kc)
       let ρ : Env M 7 := ⟨fun j => [κ,Q,h,b,X,E,f].get j,fun _ => C⟩
       have sat a g : φ.toBinarySchema.denote ρ a g ↔ Ra_fs_label_d g a κ Q h b X E f :=
         readₛ ra_fs_label_sat_l Z.1 _
-      obtain_dep ⟨r,rc,fn,val⟩ := ja_uniform_l Z oa lev gc kc φ ρ
-        (Fin.cases kc (Fin.cases qc (Fin.cases hc (Fin.cases bc
-          (Fin.cases xc (Fin.cases ec (Fin.cases fc (fun j => j.elim0)))))))) (by
+      obtain_dep ⟨r,rc,fn,val⟩ := ja_uniform_l Z oa lev gc kc φ ρ (by rowₛ) (by
           intro g gf
           obtain_dep ⟨t,x,ft,hx,app⟩ := ra_fs_append_decomp_l Z bs ((sg g).mp gf)
           have te := (sp t).mpr ft
@@ -97,6 +95,6 @@ theoremₛ ja_finite_into_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kc)
       obtain_dep ⟨q,tag⟩ := I.total b x
       exact Z.1.eq_of_same_members g g' fun p => (app.mem_l tag Z.1 p).trans (app'.mem_l tag Z.1 p).symm
   obtain_dep ⟨E,ec,f,fc,space,hf⟩ := (read n).mp (step n nw)
-  exact ⟨E,f,ec,fc,space,hf⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

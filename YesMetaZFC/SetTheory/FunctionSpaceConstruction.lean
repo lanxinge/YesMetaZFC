@@ -14,7 +14,7 @@ namespace Structure
 沿定义域双射和值域双射输送一个函数图。
 `domainMap` 正向从源定义域映到目标定义域，`baseMap` 正向从源值域映到目标值域。
 -/
-noncomputable def IsFunctionTransport {ℳ : Structure.{u}}
+noncomputable defₛ IsFunctionTransport {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (domainMap baseMap targetDomain targetBase input output : ℳ.Domain) :
     Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 output targetDomain targetBase ∧
@@ -28,8 +28,7 @@ noncomputable def IsFunctionTransport {ℳ : Structure.{u}}
 /--
 沿定义域单射扩张函数，并在单射像之外取固定默认值。
 -/
-noncomputable def IsFunctionExtension {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (domainMap baseMap defaultValue targetDomain targetBase
+noncomputable defₛ IsFunctionExtension .. (𝕀) (domainMap baseMap defaultValue targetDomain targetBase
       input output : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 output targetDomain targetBase ∧
     ∀ targetInput targetOutput,
@@ -45,12 +44,12 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 给定输入函数后，输送函数在单个目标输入上的值关系。 -/
-noncomputable def transportedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+noncomputable defₛ transportedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))
 /-- 把一个函数图整体输送到目标定义域和值域。 -/
-noncomputable def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable defₛ functionTransportValue (𝒞) : BinarySchema 4 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 4) (.bound 5)) <|
     .forallE <| .forallE <|
       .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
@@ -59,14 +58,14 @@ noncomputable def functionTransportValue (𝒞 : OrderedPairConvention) : Binary
             .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 6)) <|
             .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 7))
 /-- 定义域单射扩张后的单点值关系。 -/
-noncomputable def extendedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable defₛ extendedFunctionValue (𝒞) : BinarySchema 4 where
   code := closedₛ .disj (.existsE <| .existsE <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))) <|
     .conj (.neg <| .existsE <|
         Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)) (Formula.extensionalEq (.bound 0) (.bound 5))
 /-- 把一个函数整体扩张到更大的定义域。 -/
-noncomputable def functionExtensionValue (𝒞 : OrderedPairConvention) : BinarySchema 5 where
+noncomputable defₛ functionExtensionValue (𝒞) : BinarySchema 5 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 5) (.bound 6)) <|
     .forallE <| .forallE <| .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
       .conj (.mem (.bound 1) (.bound 7)) <|
@@ -78,7 +77,7 @@ noncomputable def functionExtensionValue (𝒞 : OrderedPairConvention) : Binary
 end BinarySchema
 namespace Formula
 /-- 单点输送值关系的纸面解释。 -/
-theorem denote_transportedFunctionValue_iff
+theoremₛ denote_transportedFunctionValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 3) (input output : ℳ.Domain) :
     (BinarySchema.transportedFunctionValue 𝒞).denote env input output ↔
       ∃ sourceInput sourceOutput,
@@ -94,8 +93,8 @@ theorem denote_transportedFunctionValue_iff
     Term.eval_bound_six_push]
   rfl
 /-- 整体函数输送模式的纸面解释。 -/
-theorem denote_functionTransportValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 4) (input output : ℳ.Domain) :
+theoremₛ denote_functionTransportValue_iff
+    .. (𝕀) (hExt : Extensional ℳ) (env : Env ℳ 4) (input output) :
     (BinarySchema.functionTransportValue 𝒞).denote env input output ↔
       ℳ.IsFunctionTransport 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) input output := by
   simp only [BinarySchema.functionTransportValue, schema_eval,
@@ -110,8 +109,8 @@ theorem denote_functionTransportValue_iff
     Term.eval_bound_six_push, Term.eval_bound_seven_push]
   rfl
 /-- 单点扩张值关系的纸面解释。 -/
-theorem denote_extendedFunctionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 4) (input output : ℳ.Domain) :
+theoremₛ denote_extendedFunctionValue_iff
+    .. (𝕀 hExt env input output) :
     (BinarySchema.extendedFunctionValue 𝒞).denote env input output ↔ (∃ sourceInput sourceOutput,
           ℳ.PairMember 𝕀 sourceInput input (env.bound 1) ∧
             ℳ.PairMember 𝕀 sourceInput sourceOutput (env.bound 0) ∧
@@ -129,8 +128,8 @@ theorem denote_extendedFunctionValue_iff
     Term.eval_bound_six_push]
   rfl
 /-- 整体函数扩张模式的纸面解释。 -/
-theorem denote_functionExtensionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 5) (input output : ℳ.Domain) :
+theoremₛ denote_functionExtensionValue_iff
+    .. (𝕀 hExt) (env : Env ℳ 5) (input output) :
     (BinarySchema.functionExtensionValue 𝒞).denote env input output ↔
       ℳ.IsFunctionExtension 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) (env.bound 4) input output := by
   simp only [BinarySchema.functionExtensionValue, schema_eval,
@@ -169,7 +168,7 @@ namespace ZF
 /--
 沿定义域和值域双射输送函数图，得到两个函数集之间的模型内部单射。
 -/
-theorem exists_functionSpaceTransportInjection
+theoremₛ exists_functionSpaceTransportInjection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sourceSpace targetSpace sourceDomain sourceBase
@@ -350,7 +349,7 @@ theorem exists_functionSpaceExtensionInjection
               ∃ sourceInput,
                 ℳ.PairMember 𝕀 sourceInput targetInput domainMap
           · rcases hImage with ⟨sourceInput, hDomainPair⟩
-            have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
+            chaseₛ as hSourceInput : ℳ.mem sourceInput sourceDomain
             rcases hInputFunction.2.2 sourceInput hSourceInput with
               ⟨sourceOutput, hSourceOutput, hInputPair⟩
             rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with
@@ -389,7 +388,7 @@ theorem exists_functionSpaceExtensionInjection
                 ⟨secondInput, _, hSecondDomain, _, _⟩
               exact False.elim <| hFirstDefault.1
                 ⟨secondInput, hSecondDomain⟩
-            · exact hFirstDefault.2.trans hSecondDefault.2.symm) (by
+            · balance [hFirstDefault.2.trans]) (by
           intro targetInput targetOutput _ hValue
           rw [Definitional.Project.Formula.denote_extendedFunctionValue_iff 𝕀 hZF.1]
             at hValue
@@ -478,9 +477,8 @@ theorem exists_functionSpaceExtensionInjection
       · exact False.elim <| hFirstDefault.1
           ⟨sourceInput, hDomainPair⟩
 /-- ZF 模型中任意源集和目标集都有相应的函数集。 -/
-theorem exists_functionSpace
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (source target : ℳ.Domain) :
+theoremₛ exists_functionSpace
+    .. (hZF) (𝕀) (source target : ℳ.Domain) :
     ∃ space, ℳ.IsFunctionSpace 𝕀 space source target := by
   rcases exists_cartesianProduct hZF 𝕀 source target with
     ⟨product, hProduct⟩
@@ -497,7 +495,7 @@ theorem exists_functionSpace
     Definitional.Project.Formula.satisfies_functionFromTo_iff
       𝕀 hZF.1 env function]
   constructor
-  · exact fun h => h.2
+  · balance via []
   · intro hFunction
     refine ⟨(hPower function).mpr ?_, hFunction⟩
     intro pair hPair

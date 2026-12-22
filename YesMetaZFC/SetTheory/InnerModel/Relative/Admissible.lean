@@ -18,14 +18,14 @@ theoremₛ la_collection_l (K : M.Models KPi) {S X} {n} (φ : Delta0BinarySchema
   let η := ρ.push S
   have env x y W : (((η.push x).push y).push W).reindex e = (ρ.push x).push y := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   have mat x y W : ψ.matrix.toUnarySchema.denote ((η.push x).push y) W ↔
       φ.toBinarySchema.denote ρ x y ∧ La0_d S W y := by
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_rename,env,la0_sat_l kp]
     rfl
   obtain ⟨B,rows⟩ := KP.s1_collection_l kp ψ η X (fun x hx => by
     obtain_dep ⟨y,hy,φy⟩ := total x hx
-    obtain_dep ⟨W,hW⟩ := (la_witness_l S kp.1 y).mp hy
+    obtainₛ W from (la_witness_l S kp.1 y).mp hy
     exact ⟨y,(ψ.sat_l ..).mpr ⟨W,(mat x y W).mpr ⟨φy,hW⟩⟩⟩)
   obtain_dep ⟨a,oa,upper⟩ := KPi.ordinal_bound_l K B
   obtain_dep ⟨Y,y⟩ := ja_value_exists_l S K a
@@ -51,7 +51,7 @@ theoremₛ la_model_collection_l .. (φ) (ρ : Env E n) (X : (E).Domain)
       (h.trans (BinarySchema.denote_iff φ.toBinarySchema (image_env_l e ρ) x.val y.val).symm)
   obtain_dep ⟨Y,lY,spec⟩ := la_collection_l K φ (image_env_l e ρ) (X := X.val) (fun x hx => by
     let x₀ : (E).Domain := ⟨x,la_transitive_l S K tr X.property hx⟩
-    obtain_dep ⟨y,hy⟩ := total x₀ hx
+    obtainₛ y from total x₀ hx
     exact ⟨y.val,y.property,(sat x₀ y).mp hy⟩)
   refine ⟨⟨Y,lY⟩,fun x hx => ?_⟩
   obtain_dep ⟨y,yY,hy⟩ := spec x.val hx
@@ -75,13 +75,13 @@ theoremₛ la_model_kp_l : (E).Models KP := by
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨z,la_ordinal_l S K tr (Structure.IsOrdinal.of_no_members hz)⟩,fun x => hz x.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtainₛ p, hp := ⟪{x.val, y.val}⟫
+    letₛ p := ⟪{x.val, y.val}⟫
     exact ⟨⟨p,la_closed_l S K .pair x.property y.property y.property hp⟩,
       fun z => (hp z.val).trans (or_congr (same z x).symm (same z y).symm)⟩
   | union =>
@@ -94,7 +94,7 @@ theoremₛ la_model_kp_l : (E).Models KP := by
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
-    obtain_dep ⟨z,hz⟩ := hx
+    obtainₛ z from hx
     obtain_dep ⟨y,hy,min⟩ := KP.mem_minimal_exists_d kp ⟨z.val,hz⟩
     exact ⟨⟨y,la_transitive_l S K tr x.property hy⟩,hy,fun q hq => min q.val hq⟩
   | infinity =>

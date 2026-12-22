@@ -66,7 +66,7 @@ theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
   letₛ t := ⟪S ×ₖ (j B)⟫ with prod
   have tn : Name_d N (j B) t := name_adjoin_l N (KP.exists_pair kn) (KP.exists_union kn) sup (fun p hp => by
     obtain_dep ⟨s,sS,r,rB,sr⟩ := (prod p).mp hp
-    exact ⟨s,r,sr,sS,rB⟩)
+    balance via [])
   have canonical : Ng_name_d N (j B) C t := by
     refine ⟨tn,fun s r => ⟨?_,?_⟩⟩
     · rintro ⟨p,sr,pt⟩
@@ -79,10 +79,10 @@ theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
     refine (val_mem_l N td).trans ⟨?_,?_⟩
     · rintro ⟨s,r,sr,_,sx⟩
       obtain_dep ⟨sC,ns,_⟩ := (canonical.2 _ _).mp sr
-      exact ⟨s,(read s).mpr ⟨sC,ns⟩,sx⟩
+      balance via []
     · rintro ⟨s,sS,sx⟩
       obtain_dep ⟨sC,ns⟩ := (read s).mp sS
-      exact ⟨s,b,(canonical.2 _ _).mpr ⟨sC,ns,bB⟩,bG,sx⟩
+      balance [canonical.2]
   refine ⟨t,(⟨D,(xeval D).mpr ⟨t,td⟩⟩ : F.Domain),canonical,td,fun x => ?_⟩
   change x.val ∈ D ↔ ∃ a : E.Domain, a.val = x.val
   rw [member]
@@ -91,11 +91,11 @@ theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
     obtain_dep ⟨sC,n⟩ := (read s).mp sS
     obtain ⟨a,rfl⟩ := (range s).mp sC
     obtain_dep ⟨Y,ay,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j)
-      (il_weak_name_down_l kp kn wf j ji jf subsets n)
+      (fillₛ il_weak_name_down_l via [])
     exact ⟨⟨Y,(aeval _).mpr ⟨a,ay⟩⟩,by balance [val_unique_l, weak_val_image_l, kn.1]⟩
   · rintro ⟨a,h⟩
     obtain_dep ⟨s,sx⟩ := (aeval a.val).mp a.property
-    have v := weak_val_image_l kp kn.1 wf wn j ji jf sx
+    haveₛ v := weak_val_image_l via [kn.1]
     exact ⟨j s,(read _).mpr ⟨(range _).mpr ⟨s,rfl⟩,v.elim fun _ h => h.1.1⟩,h ▸ v⟩
 
 end

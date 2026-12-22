@@ -56,15 +56,15 @@ theoremₛ Rwc_model_d.reduce_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : 
   have top {n} (grade : Rwc_grade_d k ω X N κ W Y c θ P n) {D ρ}
       (lev : Rth_level_d k ω c Y θ n D ρ) : ρ = θ := by
     obtain_dep ⟨E,e,S,Q,h,plot,_,two⟩ := grade
-    exact lev.column_top_l Z hw ot plot (show Rnm_tagged_d 2 Y Q E from two) lb ly ht h.2.1
+    exact fillₛ lev.column_top_l via [show Rnm_tagged_d 2 Y Q E from two, h.2.1]
   have grades : ∀ n, M.mem n ω → Rwc_grade_d k ω X N κ W Y c θ P n := by
     apply hw.induction (Rwc_grade_d k ω X N κ W Y c θ P)
     · obtainₛ L,read := ⟪n ∈ ω | Rwc_grade_d(ω,X,N,κ,W,Y,c,θ,P,n)⟫
       exact ⟨L,read⟩
     · intro j empty
       obtain rfl := num_unique_l Z.1 zero empty
-      have first := master.master_l Z model.1 hw lb.1 ly model.2.1 zero
-      exact insert model master first first
+      haveₛ first := master.master_l via [model.1, lb.1, model.2.1]
+      balance [insert]
     · intro n nw ih m add
       obtain_dep ⟨D,ρ,lev⟩ := rth_level_exists_l Z hw ot c Y n nw
       have eq := top ih lev
@@ -74,7 +74,7 @@ theoremₛ Rwc_model_d.reduce_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : 
       have two : Rnm_tagged_d 2 Y Q E := two
       obtain_dep ⟨G,next⟩ := rth_plot_l Z ω c Y θ m
       exact insert h next (one.sigma_l Z h.1 ty h.2.1.1)
-        (master.successor_l Z hw ot lb ly ht h.1 h.2.1 zero one lev prev two add next)
+        (fillₛ master.successor_l via [h.1, h.2.1])
   obtain_dep ⟨n,D,ρ,drop⟩ := model.2.2.1.project_l Z hw ot ty model.2.1.1 sub model.1 kt out
   have eq := top (grades n drop.1.unfold_l.1) drop.1
   exact KP.mem_irrefl_d k κ (drop.2.1 κ (eq.symm ▸ kt))

@@ -22,7 +22,7 @@ theoremₛ ra_order_wit_read_l (ρ : Env M 1) (a p T : M.Domain) :
     Ra_order_wit_d (ρ.bound 0) a p T ↔
       (rc_value_s ra_order_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T := by
   exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s ra_order_op_s).matrix.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))))))
+    (by rowₛ))
 
 variable (k : M.Models KP) in
 private set_predicate Ra_order_seen_d / ra_order_seen_m (A B a p) in M using k, k.1 :=
@@ -93,9 +93,9 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
     (prev b hb).imp fun _ h => ra_order_seen_of_in_l k ρ tb (oa.1.mem hb) h
   have see b (hb : M.mem b a) q (hq : Ra_order_rec_d (ρ.bound 0) b q) :
       Ra_order_seen_d (ρ.bound 0) B b q := by
-    obtain_dep ⟨r, hr⟩ := find b hb
+    obtainₛ r from find b hb
     exact ra_order_rec_unique_l K (ra_order_seen_state_l k ρ hr) hq ▸ hr
-  obtain_dep ⟨P, hP⟩ := ra_cut_exists_l k (ρ.bound 0) B
+  obtainₛ P from ra_cut_exists_l k (ρ.bound 0) B
   have hPC := cl.2 B hB P hP
   let η := ra_order_env_l P
   have same t (ht : M.mem t B) : M.mem t (ρ.bound 0) ↔ M.mem t P :=
@@ -108,7 +108,7 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
       ∃ q, M.mem q B ∧ Ra_order_seen_d P B b q := by
     simp only [schema_read, ra_order_indices_s, Formula.satisfies_existsMem_iff, ra_order_seen_sat_l k]
     rfl
-  obtain_dep ⟨I, hI, hi⟩ := rd_bounded_filter_l k cl.1 tc hB tb ra_order_indices_s (η.push B) params
+  obtain_dep ⟨I, hI, hi⟩ := fillₛ rd_bounded_filter_l via [cl.1, ra_order_indices_s, params]
   have e : I = a := by
     apply k.1.eq_of_same_members
     intro b
@@ -122,7 +122,7 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
       kpair0_sat_l k.1, ra_order_seen_sat_l k]
     exact exists_congr fun b => and_congr_right fun _ => exists_congr fun q =>
       and_congr_right fun _ => and_congr_right fun _ => trace b q
-  obtain_dep ⟨F, hF, hf⟩ := rd_bounded_filter_l k cl.1 tc hB tb ra_order_rows_s (η.push B) params
+  obtain_dep ⟨F, hF, hf⟩ := fillₛ rd_bounded_filter_l via [cl.1, ra_order_rows_s, params]
   have row z := (hf z).trans (and_congr_right fun _ => rowSat z)
   have entry b q : Rd_entry_d b q F ↔ M.mem b a ∧ Ra_order_rec_d (ρ.bound 0) b q := by
     constructor
@@ -137,11 +137,11 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
         b, h.2.1, q, h.2.2.1, tag, h⟩⟩
   have fn : Fn0_d a B F := by
     refine ⟨?_, ?_, fun i _ q _ r _ hq hr => ra_order_rec_unique_l K ((entry i q).mp hq).2 ((entry i r).mp hr).2⟩
-    · chaseₛ
+    · balance via []
     · intro i hi
       obtain_dep ⟨q, h⟩ := find i hi
       exact ⟨q, h.2.2.1, (entry i q).mpr ⟨hi, ra_order_seen_state_l k ρ h⟩⟩
-  have op := ra_order_op_in_l k ρ cl tc hB tb hF (ra_order_prefix_op_l K ρ hp fn entry) (by
+  have op := ra_order_op_in_l k ρ cl tc hB tb hF (fillₛ ra_order_prefix_op_l via []) (by
     intro x hx
     obtain_dep ⟨b, he⟩ := hx
     obtain_dep ⟨hb, hx⟩ := (entry b x).mp he
@@ -151,7 +151,7 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
     obtain_dep ⟨D, G, c, _, hxG⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ b x T).mp ((ra_order_wit_read_l ρ b x T).mp hm)
     have rBound := po_pair_bound_l c.trans (c.function.bound_l hxG).2 tag
     have hu := (ra_order_coherence_l K (oa.1.mem hb) ⟨x, hx, tag⟩).1
-    obtain_dep ⟨q, hq⟩ := ra_order_state_total_l k (ρ.bound 0) x
+    obtainₛ q from ra_order_state_total_l k (ρ.bound 0) x
     obtain_dep ⟨N, hN, _, hqN, mat⟩ := ra_order_state_in_l k ρ cb tb (po_pair_bound_l tb xu.2.2.1 tag).1
       hu tag ⟨T, hT, c.trans, rBound.2⟩ hq
     exact ⟨q, N, tb N hN q hqN, hN, mat⟩) (fun x ⟨i, hx⟩ => (fn.bound_l hx).2)
@@ -196,13 +196,13 @@ theoremₛ ra_order_history_in_l (K) {A C a U R p}
   rcases ob.classify k.1 with e | ⟨c, oc, hs⟩ | lim
   · have e' := k.1.eq_of_same_members U b (fun t => iff_of_false ((ra_order_zero_l K e lev).1 t) (e t))
     exact ra_order_empty_in_l K ρ cl tc (e' ▸ hU) e hp
-  · obtain_dep ⟨q, hq⟩ := ra_order_rec_exists_l K A c
+  · obtainₛ q from ra_order_rec_exists_l K A c
     obtain_dep ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
     have hV := tc U hU V (ra_order_mem_l K ob hs.predecessor_mem ⟨q, hq, qtag⟩ lev)
     have old := (sat c).mp (ih c hs.predecessor_mem) oc C V S q hq qtag hV tc cl
     balance [ra_order_successor_in_l]
   · refine ra_order_limit_in_l K ρ cl tc hU lim hp tag fun c hc => ?_
-    obtain_dep ⟨q, hq⟩ := ra_order_rec_exists_l K A c
+    obtainₛ q from ra_order_rec_exists_l K A c
     obtain_dep ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
     have hV := ra_order_mem_l K ob hc ⟨q, hq, qtag⟩ lev
     exact ⟨q, (sat c).mp (ih c hc) (ob.mem hc) U V S q hq qtag hV

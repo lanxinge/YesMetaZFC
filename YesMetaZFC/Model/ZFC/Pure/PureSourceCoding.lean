@@ -15,10 +15,10 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def numeral (𝒩 : Structure.{0,0,0,x} signature) (number : Nat) : 𝒩.Carrier .set :=
+noncomputable defₛ numeral (𝒩 : Structure.{0,0,0,x} signature) (number : Nat) : 𝒩.Carrier .set :=
   (numₘ(number) : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
 
-theoremₛ numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number : Nat) :
+theoremₛ numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number) :
     (numₘ(number) : SetTerm bound free).eval env = numeral 𝒩 number := by
   induction number with
   | zero => rfl
@@ -36,7 +36,7 @@ theoremₛ numeral_lt (h𝒩)
   | succ right ih =>
     apply (successor_spec h𝒩 _ _).mpr
     by_cases hEqual : left = right
-    · exact Or.inr (congrArg (numeral 𝒩) hEqual)
+    · balance [Or.inr, congrArg, numeral]
     · exact Or.inl (ih (by omega))
 
 theoremₛ pairing_spec (h𝒩)
@@ -46,8 +46,8 @@ theoremₛ pairing_spec (h𝒩)
       ((right = left ∨ mem 𝒩 right left) → pair 𝒩 left right =
         sum 𝒩 (sum 𝒩 (power 𝒩 left (numeral 𝒩 2)) left) right) := by
   have h := (intrinsic_zfc_arithmetic_support.pairing_definition_instance_derives
-    (Γ := []) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-    (.fvar .here : SetOpenTerm [.set,.set,.set])).sound h𝒩
+    (Γ := []) vₘ[.there .here] vₘ[.there (.there .here)]
+    (vₘ[.here] : SetOpenTerm [.set,.set,.set])).sound h𝒩
       (templateEnv (.cons (pair 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
   exact (h ⟨hLeft,hRight⟩).mp rfl
 
@@ -65,12 +65,12 @@ theoremₛ pairing_agrees (h𝒩)
     (exponentiation_agrees h𝒩 hInput hTwo).trans
       (congrArg (power (canonical h𝒩) input) (numeral_agrees h𝒩 2))
   have hLower : sum 𝒩 (power 𝒩 right (numeral 𝒩 2)) left =
-      sum (canonical h𝒩) (power (canonical h𝒩) right (numeral (canonical h𝒩) 2)) left := by
+      (fillₛ sum .. (power (canonical h𝒩) right (numeral (canonical h𝒩) 2)) left) := by
     have hPower : mem 𝒩 (power 𝒩 right (numeral 𝒩 2)) (w 𝒩) :=
       (specification h𝒩 .exponentiation hRight hTwo).1
     rw [addition_agrees h𝒩 hPower hLeft, hSquare right hRight]
   have hUpper : sum 𝒩 (sum 𝒩 (power 𝒩 left (numeral 𝒩 2)) left) right =
-      sum (canonical h𝒩) (sum (canonical h𝒩) (power (canonical h𝒩) left (numeral (canonical h𝒩) 2)) left) right := by
+      (fillₛ sum .. (sum (canonical h𝒩) (power (canonical h𝒩) left (numeral (canonical h𝒩) 2)) left) right) := by
     have hPower : mem 𝒩 (power 𝒩 left (numeral 𝒩 2)) (w 𝒩) :=
       (specification h𝒩 .exponentiation hLeft hTwo).1
     have hSum : mem 𝒩 (sum 𝒩 (power 𝒩 left (numeral 𝒩 2)) left) (w 𝒩) :=
@@ -115,8 +115,8 @@ theoremₛ fields_agrees (h𝒩)
       pairing_agrees h𝒩 hHead (fields_natural h𝒩 hTail)]
     change suc (canonical h𝒩) (pair (canonical h𝒩) (numeral 𝒩 1)
       (pair (canonical h𝒩) head (fieldsCode 𝒩 tail))) =
-        suc (canonical h𝒩) (pair (canonical h𝒩) (numeral (canonical h𝒩) 1)
-          (pair (canonical h𝒩) head (fieldsCode (canonical h𝒩) tail)))
+        suc (canonical h𝒩) (fillₛ pair ..
+          (numeral (canonical h𝒩) 1) (pair (canonical h𝒩) head (fieldsCode (canonical h𝒩) tail)))
     rw [show numeral 𝒩 1 = numeral (canonical h𝒩) 1 from numeral_agrees h𝒩 1, ih hTail]
 
 theoremₛ node_natural (h𝒩) (tag : Nat)

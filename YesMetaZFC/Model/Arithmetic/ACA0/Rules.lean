@@ -25,7 +25,7 @@ theoremₛ arith_induct_m (hA φ h η) (P : Z2.num_l 𝒩 → Prop)
 
 theoremₛ models_rca_m (hA) : Theory.Models 𝒩 Logic.Arithmetic.RCA0.theory_m := by
   intro φ hφ
-  have p : Derives theory_m [] φ := Logic.Arithmetic.RCA0.aca_axiom_m hφ
+  have p : ⊢ₘ[theory_m] φ := Logic.Arithmetic.RCA0.aca_axiom_m hφ
   exact p.sound hA Env.empty (by intro χ hχ; cases hχ)
 
 end YesMetaZFC.Model.Arithmetic.ACA0

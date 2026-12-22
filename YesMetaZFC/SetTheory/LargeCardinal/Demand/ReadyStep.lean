@@ -33,7 +33,7 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
     · exact ⟨χ,hχ,Or.inl rfl,Or.inr gt⟩
   obtain_dep ⟨dν,Z,hZ,hSZ⟩ := setup.low.read_l hZF setup.limit.1
   obtain_dep ⟨ω,l,μ,Y,c,R,hw,hl,hμ,hY,model,all⟩ :=
-    woodin_game_reset_l hZFC hd hZ dν hSZ setup.empty root
+    (fillₛ woodin_game_reset_l via [setup.empty])
   have eq := hw.eq_l hZF.1 setup.omega
   subst ω
   have eq := hl.eq hZF.1 setup.one
@@ -139,7 +139,7 @@ theoremₛ Td_histories_d.admit_l {p} {X F L i n h a}
     (histories : Td_histories_d hZF p X F L) (hw : M.IsOmega p.ω) (hi : M.mem i p.ω)
     (hn : M.mem n p.ω) (fn : Fn0_d i X h) (div : M.IsOrdinalDivision I i p.c n p.e)
     (ha : M.mem a X) (aux : Td_aux_d hZF p n h a) : Cg_admit_d hZF p.ω L h a := by
-  obtain_dep ⟨j,t,hj,ft,endt⟩ := ZF.fseq_end_exists_l I hZF hw hi (fn0_function_l (ZF.modelsKP hZF) fn) ha
+  obtain_dep ⟨j,t,hj,ft,endt⟩ := fillₛ ZF.fseq_end_exists_l via [fn0_function_l (ZF.modelsKP hZF) fn]
   obtain_dep ⟨j',i',d⟩ := endt
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   have ej := d.source.2.2.2.eq hZF.1 ft.2.1
@@ -240,7 +240,7 @@ theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
     ⟨p.b, setup.three.predecessor_mem⟩ hi hn div).mp own).elim ne₀ (fun h => ne₁ h.1)
   obtain_dep ⟨h₁', check, endt⟩ := legal
   have eq := fseq_end_rebuild_l K hZ.1 endt e₁; subst h₁'
-  have h₁R := control.step i h a h₁ hi hh (fh₁.output_mem_of_pairMember v₁) fh e₁ (Or.inl ⟨turn₀, check⟩)
+  haveₛ h₁R := control.step .. hi hh (fh₁.output_mem_of_pairMember v₁) fh e₁ (Or.inl ⟨turn₀, check⟩)
   have turn₁ := (owner.read_l hZ (setup.omega.isOrdinal (ZF.modelsKP hZ)) oc ⟨p.b, setup.three.predecessor_mem⟩ hj₁ hn div₁).mpr (Or.inl rfl)
   have h₂R := control.step j₁ h₁ w h₂ hj₁ h₁R (fh₂.output_mem_of_pairMember v₂)
     (fn0_of_function_l (ZF.modelsKP hZ) fh₁) e₂ (Or.inr ⟨turn₁, value⟩)

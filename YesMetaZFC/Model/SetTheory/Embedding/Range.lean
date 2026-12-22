@@ -24,11 +24,11 @@ private theoremₛ smap_comp_of_graph_l {ω c d e X Y Z j k l}
   obtain_dep ⟨v, hv, assign⟩ := lift f hf
   have compose : Smap_assign_d I ω k v u := by
     intro i hi y z hiy hyz
-    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain_dep ⟨y', _, hxy⟩ := h.1.1.2.2 x hx
+    chaseₛ [hf] at i as ⟨x, hx, hix⟩
+    chaseₛ [h.1] at x as ⟨y', _, hxy⟩
     have eq := hv.1.2 i y' y (assign i hi x y' hix hxy) hiy
     exact hfu i hi x z hix ((spec x z).mpr ⟨y, eq ▸ hxy, hyz⟩)
-  exact (read a f v ha hf hv assign).trans (next a v u ((hD a).mpr ((hC a).mp ha)) hv hu compose)
+  exact (fillₛ read via []).trans (fillₛ next via [(hD a).mpr ((hC a).mp ha)])
 
 theoremₛ smap_comp_l (hZF : M.Models ZF) ..
     (h g) : ∃ l, Smap_d I ω c e X Z l ∧
@@ -45,12 +45,12 @@ theoremₛ smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k}
       ∀ x z, Rd_entry_d x z l ↔ ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z k := by
   have hj := fn0_of_function_l K h.1.1
   have hk := fn0_of_function_l K g.1.1
-  obtain_dep ⟨l,hl⟩ := cp0_exists_l K hj hk
+  obtainₛ l from cp0_exists_l K hj hk
   have spec := fun x z => hl.entry_l (x := x) (z := z) hj hk
   refine ⟨l,smap_comp_of_graph_l (kp_pair_l K) h g (fn0_function_l K hl.1) spec ?_,spec⟩
   intro f hf
   have ff := fn0_of_function_l K hf
-  obtain_dep ⟨v,hv⟩ := cp0_exists_l K ff hj
+  obtainₛ v from cp0_exists_l K ff hj
   exact ⟨v,fn0_function_l K hv.1,fun i _ x y ix xy => (hv.entry_l ff hj).mpr ⟨x,ix,xy⟩⟩
 
 /-- 交换三角形中，两个到共同目标的初等图决定中间函数的完整初等性。 -/
@@ -66,10 +66,10 @@ theoremₛ smap_factor_l (hZF) {ω c d e X Y Z f g j}
   obtain_dep ⟨u, hu, su⟩ := smap_assign_exists_l I hZF hj.1.1 hs
   have tu : Smap_assign_d I ω g t u := by
     intro i hi x z hix hxz
-    obtain_dep ⟨y, hy, hxy⟩ := hf.2.2 x (ht.output_mem_of_pairMember hix)
-    obtain_dep ⟨w, _, hyw⟩ := hj.1.1.2.2 y hy
+    chaseₛ [hf] at x as ⟨y, hy, hxy⟩
+    chaseₛ [hj.1] at y as ⟨w, _, hyw⟩
     exact hg.1.1.1.2 x w z (comm x y w hxy hyw) hxz ▸ su i hi y w (assign i hi x y hix hxy) hyw
-  exact (read a t u ha ht hu tu).trans (next a s u ((hD a).mpr ((hC a).mp ha)) hs hu su).symm
+  exact (fillₛ read via []).trans (fillₛ next via [(hD a).mpr ((hC a).mp ha)]).symm
 
 attribute [chase_factor] smap_factor_l
 
@@ -98,18 +98,18 @@ theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
   obtainₛ (point) e, he, spec := ⟪E ∈ C ↦ z ∈ N | ∃ y, Rd_entry_d(E, y, g) ∧ Rd_entry_d(z, y, k)⟫ using I
   case value =>
     intro E hE
-    obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
+    chaseₛ [hg] at E as ⟨y, _, hEy⟩
     obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
-    refine ⟨z, hk.1.input_mem_of_pairMember hzy, ⟨y, hEy, hzy⟩, ?_⟩
+    refine ⟨z, by chaseₛ, ⟨y, hEy, hzy⟩, ?_⟩
     chaseₛ
   have bij : M.IsSetBijectionFromTo I e C N := by
     refine ⟨⟨he, fun E H z hE hH => ?_⟩, fun z hz => ?_⟩
     · chaseₛ
     · chaseₛ
   have elem := smap_of_iso_l I hZF hω hc hd bij (fun E H z w hEz hHw => by
-    chaseₛ)
+    balance via [])
   obtain_dep ⟨i', hi', cs⟩ := smap_comp_l I hZF hf elem
-  have eq : i' = i := by chaseₛ [cs, spec, comm]
+  chaseₛ [cs, spec, comm] as eq : i' = i
   exact eq ▸ hi'
 
 end YesMetaZFC.SetTheory.Internal

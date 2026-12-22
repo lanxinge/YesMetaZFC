@@ -33,7 +33,7 @@ private theoremₛ fb_below_delta_l {n} (B R z r p : Term n) : (fb_below_m B R z
 private theoremₛ fb_cons_env_eq_l {n} (ρ : Env M n) (s w : M.Domain) :
     (⟨Surface.sp_cons w (Surface.sp_cons s ρ.bound), ρ.free⟩ : Env M (n + 2)) = (ρ.push s).push w := by
   rw [Env.mk.injEq]
-  exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+  exact ⟨by rowₛ, rfl⟩
 
 private theoremₛ fb_supp_union_l {Q X Y Z} (x : Supp_d M Q X) (y : Supp_d M Q Y)
     (z : M.IsUnionOfTwo Z X Y) : Supp_d M Q Z := by
@@ -75,7 +75,7 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   have read x := ext_iff_l M wf like B empty U x
   obtain_dep ⟨t, tA⟩ := (read A.val).mp A.property
   have nt : Name_d M B t := tA.elim fun _ h => h.1.1
-  obtain_dep ⟨a, ha⟩ := Classical.axiomOfChoice fun i : Fin n => (read (η.bound i).val).mp (η.bound i).property
+  obtainₛ a from Classical.axiomOfChoice fun i : Fin n => (read (η.bound i).val).mp (η.bound i).property
   obtain_dep ⟨D, sD, tD, aD⟩ := fb_finite_support_l kp nt a (fun i => (ha i).elim fun _ h => h.1.1)
   let ρ : Env M n := ⟨a, fun _ => t⟩
   let η₀ : Env E n := ⟨η.bound, fun _ => A⟩
@@ -93,7 +93,7 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     have supp := (fb_support_iff_l M).mp ((hK S).mp kS).2
     obtain_dep ⟨w, b, c, hw, hb⟩ := supp s sS p hp
     exact ⟨w, b, c, (hJ w).mpr ⟨S, kS, hw⟩, hb⟩
-  obtain_dep ⟨b, hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   letₛ τ := ⟪J ×ₖ ({b} as I)⟫
   have nτ : Name_d M B τ := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) sJ (fun p hp => by
     obtain_dep ⟨w, jw, c, ic, tag⟩ := (hτ p).mp hp
@@ -127,7 +127,7 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   have sub : M.MemberSubset D T := fun d hd => (hT d).mpr (.inl hd)
   have wT : M.mem w T := (hT w).mpr (.inr wS)
   obtain_dep ⟨F, f⟩ := fb_eq_table_exists_l M kp sep (R := R) (z := z) sT
-  have ev := evaluate wT sub ((fb_support_iff_l M).mpr sT) f wy
+  haveₛ ev := evaluate via [(fb_support_iff_l M).mpr sT]
   obtain_dep ⟨r, hr, force⟩ := ev.2.mpr ((readTruth y).mp xy)
   let I₀ := kpair_interpretation_l M kp.1 (KP.exists_pair kp)
   letₛ Gq := ⟪q ∈ B | ∃ Z ∈ C, fb_cert_sat_l[φ.toBinarySchema] (ρ, B, R, z, D, s, q, Z)⟫ via sep

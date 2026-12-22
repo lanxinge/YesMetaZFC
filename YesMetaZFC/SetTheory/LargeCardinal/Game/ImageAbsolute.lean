@@ -41,9 +41,9 @@ theoremₛ tg_image_absolute_l {ω η C}
   obtain_dep ⟨W, rankW, hQW⟩ := queryRank
   have rankW := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp rankW
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at rankW hQW
-  have lo := (loc.ordinals_l (ZF.modelsKP hZF) source.transitive source.code).2
+  have lo := (fillₛ loc.ordinals_l .. source.transitive source.code).2
   obtain_dep ⟨V, rv⟩ := ZF.v_exists_l I hZF lo
-  have hVC := ZF.v_mem_l I hZF rv rankC (ZF.v_ordinal_height_l hZF rankC lo L.property)
+  haveₛ hVC := ZF.v_mem_l via [hZF, ZF.v_ordinal_height_l hZF rankC lo L.property]
   have eq := vr_agree_l hZF fs.transitive W.property rv (fs.transitive V hVC) rankW
   have fullW : V_d I L.val W.val := by rw [eq]; exact rv
   obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=

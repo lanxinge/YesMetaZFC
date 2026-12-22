@@ -89,7 +89,7 @@ private theoremₛ ja_en_at_height_l (Z) {B C ρ}
       have pB := cb .opair a b a aB bB aB p (rd_opair_value_l Z.1 kp)
       have wB := cb .opair i p i iB pB iB w (rd_opair_value_l Z.1 kw)
       obtain_dep ⟨n,on,sn⟩ := KP.ordinal_successor_l k (oρ.mem iρ)
-      have nB := rd_succ_closed_l k cb iB sn
+      haveₛ nB := rd_succ_closed_l via []
       obtain_dep ⟨G,gB,hG⟩ := localGraph n ((ht n).mpr ⟨nB,on⟩)
       obtain_dep ⟨X,xB,hX⟩ := ja_prod_l k cb nB nB
       obtain_dep ⟨U,uB,hU⟩ := cb.exists_l k .range gB gB gB
@@ -143,8 +143,8 @@ private theoremₛ ja_en_tail_l (Z) {ω ρ Y n δ G} (hw tr cl oρ gY) (hG : Oc_
     ∃ F, M.mem F Y ∧ Oc_en_d (ZF.modelsKP Z) δ F := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  let φ : UnarySchema 2 := {code := closedₛ ra_en_tail_m (.bound 1) (.bound 2) .newest}
-  let η : Env M 2 := ⟨Fin.cases ρ (fun _ => Y),fun _ => Y⟩
+  let φ : UnarySchema 2 := {code := closedₛ set! (n ρ Y) ⟪⌜ra_en_tail_m⌝ₚ(ρ, Y, n)⟫}
+  let η := envₛ[ρ, Y]
   have sat m : φ.denote η m ↔ ∀ t, M.mem t Y → M.IsOrdinalAddition I t ρ m →
       ∃ F, M.mem F Y ∧ Oc_en_d k t F := readₛ ra_en_tail_sat_l k ..
   have all := hw.induction (fun m => φ.denote η m) (ZF.separation_exists_d Z φ η ω) (by
@@ -152,15 +152,15 @@ private theoremₛ ja_en_tail_l (Z) {ω ρ Y n δ G} (hw tr cl oρ gY) (hG : Oc_
     apply (sat e).mpr
     intro t _ add
     have eq := (ZF.ordinalAddition_zero_iff Z I empty).mp add
-    exact ⟨G,gY,eq.symm ▸ hG⟩) (by
+    balance [eq.symm]) (by
       intro m mw ih v mv
       apply (sat v).mpr
       intro t tY add
       obtain_dep ⟨d,hd,st⟩ := (ZF.ordinalAddition_successor_iff Z I ((hw.isOrdinal k).mem mw) mv).mp add
       obtain_dep ⟨F,fY,hF⟩ := (sat m).mp ih d (tr t tY d st.predecessor_mem) hd
-      exact ja_en_succ_l Z cl tr (KP.successor_isOrdinal k (ZF.ordinalAddition_isOrdinal Z I oρ ((hw.isOrdinal k).mem mw) hd) st)
-        st tY fY hF)
-  exact (sat n).mp (all n nw) δ δY add
+      exact (fillₛ ja_en_succ_l via
+        [KP.successor_isOrdinal k (ZF.ordinalAddition_isOrdinal Z I oρ ((hw.isOrdinal k).mem mw) hd) st]))
+  balance [sat]
 
 variable (k : M.Models KP) in
 private set_predicate Ra_en_local_d / ra_en_local_m (A α) in M using k :=
@@ -188,13 +188,13 @@ theoremₛ ja_en_local_l (Z) .. (hw oa hY δY) (od : M.IsOrdinal δ) :
   have cb := (ja_value_closed_l K ob hB).1
   have cc := (ja_step_spec_l K step).1.1
   have tb := ja_value_trans_l K hB
-  have tc := ja_step_trans_l K tb step
+  haveₛ tc := ja_step_trans_l via []
   obtain_dep ⟨ρ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω ob
   have oρ := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) ob mul
-  have ht := ja_height_l Z hw ob mul hB
+  haveₛ ht := ja_height_l via []
   have lower i (iρ : M.mem i ρ) := (sat b).mp (ih b ba) ob B hB i ((ht i).mp iρ).1 (oρ.mem iρ)
   obtain_dep ⟨c,oc,sc⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨U,hU⟩ := ja_value_exists_l K A c
+  obtainₛ U from ja_value_exists_l K A c
   have eq := ja_step_unique_l K (ja_successor_l K ob sc hB hU) step
   obtain_dep ⟨τ,sum,_⟩ := ZF.ordinalAddition_existsUnique Z I ρ (hw.isOrdinal k)
   have prod := (ZF.ordinalMultiplication_successor_iff Z I (hw.isOrdinal k) ob sc).mpr ⟨ρ,mul,sum⟩
@@ -202,9 +202,9 @@ theoremₛ ja_en_local_l (Z) .. (hw oa hY δY) (od : M.IsOrdinal δ) :
   rcases (ZF.ordinalAddition_mem_iff Z I (hw.isOrdinal k) sum).mp tτ with tr' | ⟨n,nw,add⟩
   · obtain_dep ⟨G,hG,code⟩ := lower t tr'
     exact ⟨G,keep G ((ja_step_spec_l K step).2.1 G hG),code⟩
-  · obtain_dep ⟨G,gC,code⟩ := ja_en_at_height_l Z ht oρ bC tb tc cb cc lower
-    obtain_dep ⟨F,fC,cert⟩ := ja_en_tail_l Z hw tc cc oρ gC code nw tC add
-    exact ⟨F,keep F fC,cert⟩
+  · obtain_dep ⟨G,gC,code⟩ := fillₛ ja_en_at_height_l via []
+    obtain_dep ⟨F,fC,cert⟩ := fillₛ ja_en_tail_l via []
+    balance via []
 
 structure Ra_en_square_d (k : M.Models KP) (Y ρ G : M.Domain) : Prop where
   inside : M.mem G Y
@@ -231,7 +231,7 @@ theoremₛ ja_en_square_cases_l (Z) .. (hw oa hY lim rY) :
   have ty := oc_pair_types_l I Z hq
   have aσ := ordinal_down_l k ty.1 oσ co.1 sσ.predecessor_mem
   have bσ := ordinal_down_l k ty.2.1 oσ co.2 sσ.predecessor_mem
-  obtain_dep ⟨m,hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 oσ aσ bσ
+  obtainₛ m from Structure.IsOrdinalMaximum.exists_of_mem Z.1 oσ aσ bσ
   have mσ := hm.mem aσ bσ
   have om := oσ.mem mσ
   -- 已枚举各项的最大坐标不超过第 ρ 项的最大坐标。
@@ -244,12 +244,12 @@ theoremₛ ja_en_square_cases_l (Z) .. (hw oa hY lim rY) :
     have hmax : M.IsOrdinalMaximum a b m' := hm'
     have eq : m' = m := by
       rcases hmax with ⟨e,ba⟩ | ⟨e,ab⟩ <;> rcases hm with ⟨f,ba'⟩ | ⟨f,ab'⟩
-      · exact e.trans f.symm
+      · balance [e.trans]
       · exact (ba.elim (fun h => KP.mem_irrefl_d k a (h ▸ ab'))
           (fun h => KP.mem_irrefl_d k a ((oσ.mem aσ).transitive b h a ab'))).elim
       · exact (ba'.elim (fun h => KP.mem_irrefl_d k a (h ▸ ab))
           (fun h => KP.mem_irrefl_d k a ((oσ.mem aσ).transitive b h a ab))).elim
-      · exact e.trans f.symm
+      · balance [e.trans]
     subst m'
     have sub z (hz : M.mem z n ∨ z = n) : M.mem z m ∨ z = m :=
       lt.elim (fun nm => .inl (hz.elim (om.transitive n nm z) (fun e => e.symm ▸ nm)))
@@ -258,7 +258,7 @@ theoremₛ ja_en_square_cases_l (Z) .. (hw oa hY lim rY) :
   refine ⟨G,gY,hG,?_⟩
   rcases (sσ m).mp mσ with mr | eq
   · obtain_dep ⟨t,_,mt⟩ := KP.ordinal_successor_l k om
-    have lt := oc_succ_in_lim_l k lim mr mt
+    haveₛ lt := oc_succ_in_lim_l via []
     obtain_dep ⟨X,xY,hX⟩ := ja_prod_l k cl (tr ρ rY t lt) (tr ρ rY t lt)
     have ins z (hz : M.mem z m ∨ z = m) : M.mem z t :=
       (mt z).mpr (hz.elim Or.inl (fun e => .inr (e ▸ fun _ => Iff.rfl)))
@@ -276,7 +276,7 @@ theoremₛ ja_en_square_cases_l (Z) .. (hw oa hY lim rY) :
     refine .inl ⟨X,xY,hX,inj,fun p hp => ?_⟩
     obtain_dep ⟨x,xr,y,yr,kp⟩ := (hX p).mp hp
     obtain_dep ⟨i,code⟩ := oc_pair_exists_l I Z (lim.1.mem xr) (lim.1.mem yr)
-    obtain_dep ⟨n,hn⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 lim.1 xr yr
+    obtainₛ n from Structure.IsOrdinalMaximum.exists_of_mem Z.1 lim.1 xr yr
     have lt := (oc_pair_order_l Z kp kq code hq).mpr ⟨x,y,a,b,n,ρ,kp,kq,hn,hm,.inl (hn.mem xr yr)⟩
     exact ⟨i,lt,(hG.entry_l k i p).mpr ⟨lt,x,y,kp,code⟩⟩
 

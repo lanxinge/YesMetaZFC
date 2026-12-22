@@ -26,22 +26,22 @@ theoremₛ walk_sat_m (E : Step_m Δ) (R : Assignment 𝒩 Δ → D → D → D 
     Z2.Beta.graph_sat_m, Z2.lt_sat_m, hE, exists_eq_left, Term.eval_weakenBound]
   rfl
 
-noncomputable def root_l (𝒩 : Structure.{0,0,0,u} τ) : Z2.num_l 𝒩 := Z2.succ_l (Z2.zero_l 𝒩)
-noncomputable def left_l (a : D) : D := add_l (ℳ := M) a a
-noncomputable def right_l (a : D) : D := Z2.succ_l (left_l a)
+noncomputable def root_l (𝒩 : Structure.{0,0,0,u} τ) : D := Z2.succ_l (Z2.zero_l 𝒩)
+noncomputable defₛ left_l (a : D) : D := add_l (ℳ := M) a a
+noncomputable defₛ right_l (a) : D := Z2.succ_l (left_l a)
 
-noncomputable def Edge_d (T : Z2.set_l 𝒩) (a d : D) : Prop := Z2.mem_l d T ∧ (d = left_l a ∨ d = right_l a)
+noncomputable defₛ Edge_d (T : Z2.set_l 𝒩) (a d : D) : Prop := Z2.mem_l d T ∧ (d = left_l a ∨ d = right_l a)
 
-noncomputable def Inf_d (T : Z2.set_l 𝒩) (a : D) : Prop :=
+noncomputable defₛ Inf_d (T a) : Prop :=
   Z2.mem_l a T ∧ ∀ n, ∃ y, PA.Walk.walk_l (ℳ := M) (fun _ => Edge_d T) a n y
 
-noncomputable def Choose_d (T : Z2.set_l 𝒩) (_ a d : D) : Prop :=
+noncomputable defₛ Choose_d (T) (_ a d : D) : Prop :=
   Z2.mem_l d T ∧ ((Inf_d T (left_l a) ∧ d = left_l a) ∨ (¬ Inf_d T (left_l a) ∧ d = right_l a))
 
-noncomputable def BitStep_d (T B : Z2.set_l 𝒩) (i a d : D) : Prop :=
+noncomputable defₛ BitStep_d (T B : Z2.set_l 𝒩) (i a d : D) : Prop :=
   Z2.mem_l d T ∧ ((¬ Z2.mem_l i B ∧ d = left_l a) ∨ (Z2.mem_l i B ∧ d = right_l a))
 
-noncomputable def Path_d (T B : Z2.set_l 𝒩) : Prop :=
+noncomputable defₛ Path_d (T B) : Prop :=
   Z2.mem_l (root_l 𝒩) T ∧ ∀ n, ∃ y, PA.Walk.walk_l (ℳ := M) (BitStep_d T B) (root_l 𝒩) n y
 
 theoremₛ infinite_sat_m (T : Variable Δ S) (η x) :

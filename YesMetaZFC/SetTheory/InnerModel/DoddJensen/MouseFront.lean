@@ -41,7 +41,7 @@ theoremₛ Dj_extract_d.height_l {a r u : N.Domain}
   intro s short lt
   obtain_dep ⟨D, X, U, γ, ρ, p, code, _, rt, step, gen⟩ := short
   obtain_dep ⟨E, Y, V, i, b, W, R, C, P, q, tc, ir, move, init, bc, gb, qc, fin, ord, orig⟩ :=
-    lt.local_l Z hw code gen step lim rt
+    (fillₛ lt.local_l via [])
   obtain_dep ⟨_, _, _, c, m⟩ := small.mouse_l
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tc c
   let i' : N.Domain := ⟨i, h.trans r.val r.property i ir⟩
@@ -62,7 +62,7 @@ theoremₛ rt_dj_construct_l {a u : N.Domain} (hc : Dj_mouse_construct_d a u) :
   have full := rt_model_full_l h.trans h.ne_l
   obtain_dep ⟨T, tc, α, Y, ⟨oa, ly⟩, uy⟩ := hc
   have out := tc.image_l h.native K e ei full
-  have lv := Relative.ja_value_image_l e ei full ly
+  haveₛ lv := Relative.ja_value_image_l via [ly]
   exact ⟨T.val, α.val, Y.val, out, (rt_ordinal_iff_l h.trans h.ne_l k α).mp oa,
     lv, uy, T.property, α.property, Y.property⟩
 
@@ -72,8 +72,8 @@ theoremₛ dj_extract_reflect_l {a r u : N.Domain}
       by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (ex : Dj_extract_d k ω θ A x) : Dj_extract_d l ⟨ω, h.omega⟩ r a u := by
   let w : N.Domain := ⟨ω, h.omega⟩
-  let ρ : Env N 4 := ⟨Fin.cases w (Fin.cases r (Fin.cases a (fun _ => u))), fun _ => w⟩
-  let η : Env M 4 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases A (fun _ => x))), fun _ => ω⟩
+  let ρ := envₛ[w, r, a, u]
+  let η := envₛ[ω, θ, A, x]
   have reflect := h.sat_l Z hw mem ρ η (by rowₛ)
   exact (dj_extract_sat_l l ρ .newest (.bound 1) (.bound 2) (.bound 3)).mp
     (reflect.mpr ((dj_extract_sat_l k η .newest (.bound 1) (.bound 2) (.bound 3)).mpr ex))

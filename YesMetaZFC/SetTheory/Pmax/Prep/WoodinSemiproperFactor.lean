@@ -61,7 +61,7 @@ theoremₛ lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
     obtain_dep ⟨hf, hdom, hcnt⟩ := (h1.1 p).mp hp
     refine (h2.1 p).mpr ⟨hf, fun u y huy => ?_, hcnt⟩
     obtain_dep ⟨ξ, γ, hKu, hξ, hγ, hy⟩ := hdom u y huy
-    exact_pack ⟨ξ, γ, hKu, hSub ξ hξ, hγ, hy⟩
+    balance via []
   have hER : ∀ p q, Entry_d M p q R₁ ↔ M.mem p B₁ ∧ M.mem q B₁ ∧ Entry_d M p q R₂ := fun p q =>
     ⟨fun h => let ⟨hp, hq, hqp⟩ := (h1.2.2 p q).mp h; ⟨hp, hq, (h2.2.2 p q).mpr ⟨hBB p hp, hBB q hq, hqp⟩⟩,
      fun ⟨hp, hq, h⟩ => (h1.2.2 p q).mpr ⟨hp, hq, ((h2.2.2 p q).mp h).2.2⟩⟩
@@ -69,7 +69,7 @@ theoremₛ lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
     ⟨hBB q hq, fun hEq => KP.mem_irrefl_d hKP B₂ (hEq ▸ hBB q hq), ((hER q p).mp hEnt).2.2⟩
   have hSup : ∀ S, Supp_d M B₁ S → Supp_d M B₂ S := fun S hS t ht p hp => by
     obtain_dep ⟨s, b, hKp, hs, hb⟩ := hS t ht p hp
-    exact ⟨s, b, hKp, hs, hBB b hb⟩
+    balance via []
   exact ⟨hBB, hER, hBel, hSup, fun σ ⟨S, hσS, hS⟩ => ⟨S, hσS, hSup S hS⟩⟩
 
 /-- `Lcoll_nice_sub_d` 随条件集包含关系 `B₁ ⊆ B₂` 单调保持。 -/
@@ -142,7 +142,7 @@ theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨p, q, hKv⟩ := hCol.2.1 v hv
     obtain_dep ⟨hp, hq, _⟩ := (hCol.2.2 p q).mp ⟨v, hKv, hv⟩
     exact (hBxB v).mpr ⟨p, hp, q, hq, (prep_kpair_iff_l hZF.1 I v p q).mpr hKv⟩
-  exact ⟨hBV, hRV⟩
+  balance via []
 
 end InaccMembership
 
@@ -205,8 +205,8 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let E_α := extension_l M hZF B_α R_α B_α G_α
   have O_δ := (lcoll_on_order_l hZF hColδ).1
   have O_α := (lcoll_on_order_l hZF hColα).1
-  have hEδZF := preserves_zfc_l O_δ hZFC hGδ
-  have hEαZF := preserves_zfc_l O_α hZFC hGα
+  haveₛ hEδZF := preserves_zfc_l via [hGδ]
+  haveₛ hEαZF := preserves_zfc_l via [hGα]
   have _ := hφInj
   have hbδB : M.mem b_δ B_δ := (hGδ.proper b_δ hbδ).1
   have hbαB : M.mem b_α B_α := (hGα.proper b_α hbα).1
@@ -262,20 +262,20 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     refine hET_ZF.1.eq_of_same_members (φ y₁) (e_T y₂) fun w => ⟨fun hw => ?_, fun hw => ?_⟩
     · obtain ⟨w₀, rfl⟩ := hφSurj w
       obtain_dep ⟨s, p, hEnt_spt, hpGδ, hsw₀⟩ := (qval_mem_l O_δ hZF hGδ hy₁).mp ((hφMem w₀ y₁).mpr hw)
-      obtain ⟨hsS, hpBα⟩ := supp_entry_l M hS htS hEnt_spt
-      obtain_dep ⟨s_val, hs_val⟩ := name_value_l (R := R_α) (z := B_α) (U := G_α) (⟨S, hsS, hS⟩ : Name_d M B_α s)
-      have hSubEnt := fac_entry_map_l hZF.1 hET_ZF.1 e_comb hi_comb he_comb hEnt_spt
-      have hSubEq := (hInd_sat (e_comb s)).mp (ih (e_comb s) (e_comb p) hSubEnt)
+      obtain ⟨hsS, hpBα⟩ := fillₛ supp_entry_l via []
+      obtainₛ s_val from name_value_l (R := R_α) (z := B_α) (U := G_α) (⟨S, hsS, hS⟩ : Name_d M B_α s)
+      haveₛ hSubEnt := fac_entry_map_l via [hZF.1, hET_ZF.1]
+      have hSubEq := (hInd_sat (e_comb s)).mp (fillₛ ih via [])
         ((he_comb S (e_comb s)).mpr ⟨s, hsS, rfl⟩) (φ w₀) (e_T s_val) (hW₁_of s hsS hsw₀) (hW₂_of s hsS hs_val)
       exact hSubEq ▸ (he_T y₂ (e_T s_val)).mpr
         ⟨s_val, (qval_mem_l O_α hZF hGα hy₂).mpr ⟨s, p, hEnt_spt, (hAgree p hpBα).mpr hpGδ, hs_val⟩, rfl⟩
     · obtain ⟨w₀, hw₀y₂, rfl⟩ := (he_T y₂ w).mp hw
       obtain_dep ⟨s, p, hEnt_spt, hpGα, hsw₀⟩ := (qval_mem_l O_α hZF hGα hy₂).mp hw₀y₂
-      obtain ⟨hsS, hpBα⟩ := supp_entry_l M hS htS hEnt_spt
-      obtain_dep ⟨s_val, hs_val⟩ := name_value_l (R := R_δ) (z := B_δ) (U := G_δ)
+      obtain ⟨hsS, hpBα⟩ := fillₛ supp_entry_l via []
+      obtainₛ s_val from name_value_l (R := R_δ) (z := B_δ) (U := G_δ)
         (hSubNm s ⟨S, hsS, hS⟩ : Name_d M B_δ s)
-      have hSubEnt := fac_entry_map_l hZF.1 hET_ZF.1 e_comb hi_comb he_comb hEnt_spt
-      have hSubEq := (hInd_sat (e_comb s)).mp (ih (e_comb s) (e_comb p) hSubEnt)
+      haveₛ hSubEnt := fac_entry_map_l via [hZF.1, hET_ZF.1]
+      have hSubEq := (hInd_sat (e_comb s)).mp (fillₛ ih via [])
         ((he_comb S (e_comb s)).mpr ⟨s, hsS, rfl⟩) (φ s_val) (e_T w₀) (hW₁_of s hsS hs_val) (hW₂_of s hsS hsw₀)
       exact hSubEq ▸ (hφMem s_val y₁).mp
         ((qval_mem_l O_δ hZF hGδ hy₁).mpr ⟨s, p, hEnt_spt, (hAgree p hpBα).mp hpGα, hs_val⟩)))
@@ -320,7 +320,7 @@ theoremₛ lcoll_factor_nice_family_l .. (hZFC)
   refine ⟨A_α, hFam, (by balance [ns_nice_fam_name_name_l]), ?_⟩
   intro G_δ G_α hGδ hGα hAgree _ b_δ hbδ e_δ hv_δ b_α hbα e_α hi_α he_α hv_α E_T hET φ hφMem hφInj hφSurj
     e_T hi_T he_T hGrd ξ τ y_δ y_α hξ hEnt hyδ hyα
-  have hτName := lcoll_nice_sub_name_l hZF he₀Bα (hNice ξ τ hξ hEnt)
+  haveₛ hτName := lcoll_nice_sub_name_l via [hNice ξ τ hξ hEnt]
   have hEq : φ y_δ = e_T y_α := by balance [lcoll_factor_name_l]
   refine ⟨hEq, fun η _ => ?_⟩
   constructor

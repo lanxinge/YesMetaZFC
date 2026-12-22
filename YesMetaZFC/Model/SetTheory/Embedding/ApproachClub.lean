@@ -36,7 +36,7 @@ theoremₛ Lr_approach_d.size_l : M.Equinumerous I H i := by
       exact ⟨B,(ran B).mpr ⟨j,jb⟩,xb⟩
     · rintro ⟨B,bl,xb⟩
       obtain_dep ⟨j,jb⟩ := (ran B).mp bl
-      exact ⟨j,B,jb,xb⟩
+      balance via []
   have fn : M.IsSetFunctionFromTo I S i L := ⟨seq.2.1,seq.2.2,fun j ji =>
     ((seq.2.2 j).mp ji).imp fun B jb => ⟨(ran B).mpr ⟨j,jb⟩,jb⟩⟩
   obtain_dep ⟨ν,⟨cv,eq⟩,_⟩ := ZF.ordinalCardinal_existsUnique Z I li.1
@@ -50,7 +50,7 @@ theoremₛ Lr_approach_d.size_l : M.Equinumerous I H i := by
     obtain ⟨ji,jr⟩ := (res.2 j B).mp jb
     obtain_dep ⟨t,ti,jt⟩ := li.2.2 j ji
     obtain_dep ⟨P,earlier⟩ := h.prefix_l Z (h.seq.1.transitive i im _ ti)
-    obtain_dep ⟨_,_,_,a,ah,_,am,_,⟨u,pu⟩,_⟩ := h.earlier_l Z im part ti earlier
+    obtain_dep ⟨_,_,_,a,ah,_,am,_,⟨u,pu⟩,_⟩ := fillₛ h.earlier_l via [Z]
     obtainₛ b,bp := ⟪B ↪ P⟫ using I via (fun x h => (earlier x).mpr ⟨j,jt,B,jr,h⟩)
     obtainₛ g,ai := ⟪a ↪ i⟫ using I via (li.1.transitive a (tight _ ah am))
     obtain_dep ⟨_,ba⟩ := ZF.exists_compositionInjection Z I bp pu
@@ -67,9 +67,9 @@ theoremₛ Lr_approach_d.club_l (wm : M.mem ω μ) (reg : M.IsRegularCardinal I 
       (∀ x, M.mem x i ↔ M.mem x H ∧ M.mem x μ) ∧ M.Equinumerous I H i ∧
       ∀ j, M.mem j i → ∀ P, Lr_prefix_d R j P →
         ∃ a, M.mem a i ∧ Lr_above_d k μ j P a := by
-  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-    (lr_prefix_m (.bound 3) (.bound 2) .newest) (lr_above_m (.bound 4) (.bound 2) .newest (.bound 1)))}
-  let ρ : Env M 2 := ⟨Fin.cases R (fun _ => μ),fun _ => W⟩
+  let φ : BinarySchema 2 := {code := closedₛ set! (a i R μ) ⟪∃ P, ⌜lr_prefix_m⌝ₚ(R, i, P) ∧
+    ⌜lr_above_m⌝ₚ(μ, i, P, a)⟫}
+  let ρ := envₛ[R, μ]
   have sat i a : φ.denote ρ i a ↔ ∃ P, Lr_prefix_d R i P ∧ Lr_above_d k μ i P a := by
     simp only [φ,schema_read,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       lr_prefix_sat_l Z.1,lr_above_sat_l k]
@@ -78,7 +78,7 @@ theoremₛ Lr_approach_d.club_l (wm : M.mem ω μ) (reg : M.IsRegularCardinal I 
     intro i im
     obtain_dep ⟨Y,iy⟩ := (h.seq.2.2 i).mp im
     obtain_dep ⟨_,P,a,_,part,_,_,_,_,_,above⟩ := h.stage_l Z iy
-    exact ⟨a,above.1,(sat i a).mpr ⟨P,part,above⟩⟩)
+    balance [above.1])
   obtain_dep ⟨L,club,cut⟩ := oc_fn_club_l I Z hw wm reg (fn0_of_function_l k fn)
   refine ⟨L,club,fun i il => ?_⟩
   obtain ⟨im,li,cl⟩ := (cut i).mp il
@@ -94,6 +94,6 @@ theoremₛ Lr_approach_d.club_l (wm : M.mem ω μ) (reg : M.IsRegularCardinal I 
     obtain_dep ⟨a,ai,above⟩ := low t ti P pre
     exact li.1.transitive a ai x (above.2.2.2.1 x ((pre x).mpr ⟨j,jt,Y,jy,xy⟩) xm)
   exact ⟨fun x => ⟨fun xi => ⟨h.indices_l Z im part x xi,h.seq.1.transitive i im x xi⟩,
-    fun ⟨xh,xm⟩ => tight x xh xm⟩,h.size_l C hw im li part tight,low⟩
+    fun ⟨xh,xm⟩ => tight x xh xm⟩,(fillₛ h.size_l via []),low⟩
 
 end YesMetaZFC.SetTheory

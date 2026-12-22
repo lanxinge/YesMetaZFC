@@ -37,13 +37,13 @@ theoremₛ Spred_s0map_d.low_pair_l {q x y} (cl : Rd_closed_d X)
     (xk : M.mem x κ) (yk : M.mem y κ) (xy : KPair_d M q x y) : Rd_entry_d q q j := by
   have xx := fix x xk
   have yy := fix y yk
-  have qx := cl .opair x y x (g.inject.1.input_mem_of_pairMember xx) (g.inject.1.input_mem_of_pairMember yy)
-    (g.inject.1.input_mem_of_pairMember xx) q (rd_opair_value_l Z.1 xy)
-  obtain_dep ⟨p, _, qp⟩ := g.inject.1.2.2 q qx
+  have qx := cl .opair x y x (by chaseₛ) (by chaseₛ)
+    (by chaseₛ) q (rd_opair_value_l Z.1 xy)
+  chaseₛ [g.inject] at q as ⟨p, _, qp⟩
   have eq := kpair_unique_l M Z.1 ((g.kpair_l k sx sy tx ty xx yy qp).mp xy) xy
   exact eq ▸ qp
 
-theoremₛ Spred_s0map_d.low_relation_l {A B Q} (cl : Rd_closed_d X)
+theoremₛ Spred_s0map_d.low_relation_l {A B Q} (cl)
     (sq : M.IsCartesianProduct I Q κ κ) (ab) (sub : M.MemberSubset B Q) : A = B := by
   have pair q (hq : M.mem q Q) : Rd_entry_d q q j := by
     balance [g.low_pair_l] via [(sq q).mp hq]
@@ -51,9 +51,9 @@ theoremₛ Spred_s0map_d.low_relation_l {A B Q} (cl : Rd_closed_d X)
   intro z
   constructor
   · intro za
-    obtain_dep ⟨w, _, zw⟩ := g.inject.1.2.2 z (tx A (g.inject.1.input_mem_of_pairMember ab) z za)
+    chaseₛ [g.inject, (tx A (g.inject.1.input_mem_of_pairMember ab) z za)] at z as ⟨w, _, zw⟩
     have wb := (g.mem_l k sx sy zw ab).mp za
-    exact (g.inject.2 z w w zw (pair w (sub w wb))).symm ▸ wb
+    chaseₛ
   · intro zb
     balance [Iff.mpr, g.mem_l, pair, sub]
 
@@ -71,8 +71,8 @@ theoremₛ Ra_c1_d.bound_l {ω μ A α C ρ p H B D j b}
     M.CardinalLessOrEqual I B μ := by
   obtain_dep ⟨T, β, L, insert, oβ, order, hull⟩ := core.hull
   obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l z hw oβ order
-  have tμ := ZF.infinite_insert_l I z hw inf small insert
-  obtain_dep ⟨_, hq⟩ := ZFC.fc_hull_bound_l I Z hw inf fn inf.2 tμ closed
+  haveₛ tμ := ZF.infinite_insert_l via [z]
+  obtain_dep ⟨_, hq⟩ := fillₛ ZFC.fc_hull_bound_l via [inf.2]
   exact ZF.exists_compositionInjection z I core.range.1 hq
 
 section
@@ -82,7 +82,7 @@ local_alias "I₀" => kp_pair_l k₀
 
 /-- 先在 ZF 中取得保留低位参数的第一核。选择公理只在随后估算大小时使用。 -/
 theoremₛ ja_subset_core_l {ω κ F a X A}
-    (hw : M.IsOmega ω) (ok : M.IsOrdinal κ)
+    (hw) (ok : M.IsOrdinal κ)
     (pred : ∀ x, M.mem x F → M.MemberSubset x κ ∨
       ∃ i, M.mem i κ ∧ ∃ l, M.mem l κ ∧ KPair_d M x i l)
     (oa : M.IsOrdinal a) (lev : Ja_value_d F a X) (kx : M.mem κ X)
@@ -114,9 +114,9 @@ theoremₛ ja_subset_core_l {ω κ F a X A}
   have pair {p} (hp : ∃ i, M.mem i κ ∧ ∃ l, M.mem l κ ∧ KPair_d M p i l) :
       Rd_entry_d p p j := by
     obtain_dep ⟨_,ik,_,lk,tag⟩ := hp
-    exact g.low_pair_l z₀ dst src tb tr fix (ja_value_closed_l K ob lb).1 ik lk tag
+    exact fillₛ g.low_pair_l via [(ja_value_closed_l K ob lb).1]
   have agree x (xb : M.mem x B) : M.mem x D ↔ M.mem x F := by
-    obtain_dep ⟨y, yx, xy⟩ := g.inject.1.2.2 x xb
+    chaseₛ [g.inject] at x as ⟨y, yx, xy⟩
     have read := (g.pred_l k₀ dst src xy).trans
       ((ra_cut_iff_l.mp cut y).trans (and_iff_right yx))
     refine read.trans ⟨fun yf => ?_, fun xf => ?_⟩
@@ -126,14 +126,14 @@ theoremₛ ja_subset_core_l {ω κ F a X A}
     · have eq : x = y := (pred x xf).elim (fun h => same xy (.inl h))
         (fun h => g.inject.1.1.2 x x y (pair h) xy)
       exact eq ▸ xf
-  have levB := ja_value_congr_l K ob lb agree
+  haveₛ levB := ja_value_congr_l via []
   have cb : Ra_cut_d F B D := ⟨fun x xd => ⟨dst.2.1 x xd, (agree x (dst.2.1 x xd)).mp xd⟩,
     fun x xb => (agree x xb).mpr⟩
   obtain_dep ⟨u, _, _, β, L, T, _, _, ua, add, oβ, ord, gen⟩ := core.generated_l z₀ hw oa
     (ja_value_trace_l K oa lev cut) src
   have eq : u = A := by
     rcases ak with sub | ⟨Q, sq, sub⟩
-    · exact same ua (.inr sub)
+    · balance [same]
     · balance [g.low_relation_l z₀, (ja_value_closed_l K ob lb).1]
   subst u
   exact ⟨b, B, ob, ba, levB, core.range.1.1.input_mem_of_pairMember kk,
@@ -156,6 +156,6 @@ theoremₛ ja_subset_hull_l {ω μ κ F a X A}
     ja_subset_core_l z hw ok pred oa lev kx ax ak
   have seed x : M.mem x s ↔ M.mem x κ ∨ x = κ :=
     (ks x).trans (or_congr Iff.rfl ⟨z.1.eq_of_same_members x κ,fun e => e ▸ fun _ => Iff.rfl⟩)
-  exact ⟨b,B,ob,ba,lb,kb,ab,core.bound_l Z hw inf (ZF.infinite_insert_l I z hw inf small seed),s,ks,gen⟩
+  exact ⟨b,B,ob,ba,lb,kb,ab,core.bound_l Z hw inf (fillₛ ZF.infinite_insert_l via [z]),s,ks,gen⟩
 
 end YesMetaZFC.SetTheory.InnerModel

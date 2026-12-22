@@ -85,8 +85,8 @@ theoremₛ dj_key_lt_stable_l (Z)
   obtain_dep ⟨v,z',f',B₀,V₀,d,S,std₀',z0',j₀',ti₀,vq,cutB,hB₀⟩ := y₀.read_in_l Z h' hℓ
   obtain_dep ⟨c₀,R₀,sroot⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ z0
   obtain_dep ⟨d₀,S₀,troot⟩ := h'.root_at_l ⟨κ,s.predecessor_mem⟩ z0'
-  obtain ⟨eρ,eu⟩ := std₀.unique_l (h.stages z D X U c₀ R₀ sroot).1.ordinal std₁
-  obtain ⟨eσ,ev⟩ := std₀'.unique_l (h'.stages z' E Y V d₀ S₀ troot).1.ordinal std₂
+  obtain ⟨eρ,eu⟩ := std₀.unique_l (fillₛ h.stages .. sroot).1.ordinal std₁
+  obtain ⟨eσ,ev⟩ := std₀'.unique_l (fillₛ h'.stages .. troot).1.ordinal std₂
   subst ρ' σ' u₁ v₁
   have ez := Z.1.eq_of_same_members z₁ z (fun i => iff_of_false (z₁zero i) (z0 i))
   have ez' := Z.1.eq_of_same_members z₂ z' (fun i => iff_of_false (z₂zero i) (z0' i))
@@ -115,20 +115,20 @@ theoremₛ dj_key_lt_stable_l (Z)
       · exact (KP.mem_irrefl_d k A₁ (ja_value_mem_l Kp ba hB₁ hA₁)).elim
     subst b'
     obtainₛ o, zero := ⟪∅[M]⟫
-    have hi := r.inject.1.input_mem_of_pairMember iκ
+    chaseₛ [r.inject.1] as hi : M.mem i γ
     have ho := r.ordinal.empty_mem_of_nonempty k ⟨i,hi⟩ zero
-    obtain_dep ⟨ℓ',_,oℓ'⟩ := r.inject.1.2.2 o ho
-    have ez := r.root_l hℓ zero oℓ'
+    chaseₛ [r.inject] at o as ⟨ℓ',_,oℓ'⟩
+    haveₛ ez := r.root_l via []
     subst ℓ'
     have oi : o = i ∨ M.mem o i := (r.ordinal.compare_eq_l Z.1 ho hi).elim Or.inl
       (fun h => h.elim Or.inr (fun io => (zero i io).elim))
     obtain_dep ⟨j,oj⟩ := H.map_l ho hi oi
     have hℓκ := (m.maps o i ℓ κ j oℓ' iκ).mp oj
     have hℓκ' := (m'.maps o i ℓ κ j oℓ' iκ).mp oj
-    have pp := h.follow_l j₀ hℓκ j₁ up up'
-    have qq := h'.follow_l j₀' hℓκ' j₂ vq vq'
-    obtain_dep ⟨st,B,sA⟩ := h.stages ℓ ℓ A₀ U₀ c R si₀
-    obtain_dep ⟨en,C,sB⟩ := h.stages κ κ A₁ U₁ c₁ R₁ si₁
+    haveₛ pp := h.follow_l via []
+    haveₛ qq := h'.follow_l via []
+    obtain_dep ⟨st,B,sA⟩ := fillₛ h.stages .. si₀
+    obtain_dep ⟨en,C,sB⟩ := fillₛ h.stages .. si₁
     obtain_dep ⟨_,_,hA⟩ := st.level
     obtain_dep ⟨_,_,hB⟩ := en.level
     have ej := (h.elementary_l Z).arrows ℓ κ j c A₀ B R c₁ A₁ C R₁ hℓκ si₀.2.2.1 si₁.2.2.1 sA.2 sB.2
@@ -136,12 +136,12 @@ theoremₛ dj_key_lt_stable_l (Z)
     simpa only [Dj_key_lt_d,KP.mem_irrefl_d k a,KP.mem_irrefl_d k a',eq_self,false_or,true_and] using
       (or_congr Iff.rfl (and_congr Iff.rfl ord) :
         (M.mem ρ σ ∨ ρ = σ ∧ Op_lt_d p q) ↔ (M.mem ρ σ ∨ ρ = σ ∧ Op_lt_d p' q'))
-  · obtain ⟨ini,ne⟩ := dj_initial_of_height_l Z oa ob lt hA₀ hB₀ cutA cutB
-    obtain_dep ⟨ξ,_,hx,hy⟩ := dj_initial_strict_iterates_l Z H H' ini ne si ti
+  · obtain ⟨ini,ne⟩ := fillₛ dj_initial_of_height_l via []
+    obtain_dep ⟨ξ,_,hx,hy⟩ := fillₛ dj_initial_strict_iterates_l via []
     have lt' := dj_height_of_missing_l Z oa' ob' hA₁ hB₁ ⟨ξ,hx,hy⟩
     exact iff_of_true (.inl lt) (.inl lt')
-  · obtain ⟨ini,ne⟩ := dj_initial_of_height_l Z ob oa gt hB₀ hA₀ cutB cutA
-    obtain_dep ⟨ξ,_,hx,hy⟩ := dj_initial_strict_iterates_l Z H' H ini ne ti si
+  · obtain ⟨ini,ne⟩ := fillₛ dj_initial_of_height_l via []
+    obtain_dep ⟨ξ,_,hx,hy⟩ := fillₛ dj_initial_strict_iterates_l via []
     have gt' := dj_height_of_missing_l Z ob' oa' hB₁ hA₁ ⟨ξ,hx,hy⟩
     have no {a b ρ σ p q} (oa : M.IsOrdinal a) (ba : M.mem b a) : ¬ Dj_key_lt_d a ρ p b σ q := by
       rintro (ab | ⟨ab,_⟩)

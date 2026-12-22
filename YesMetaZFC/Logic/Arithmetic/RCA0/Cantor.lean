@@ -15,16 +15,16 @@ noncomputable def word_m (B : Variable Δ S) (n a : Num_m Γ Δ) : Formula τ Γ
 /-- j 属于覆盖集，且 j 的第二分量是 B 的某个有限前缀。 -/
 noncomputable def hit_m (C B : Variable Δ S) (j : Num_m Γ Δ) : Formula τ Γ Δ :=
   .conj (Z2.mem_m j (.fvar C)) (.existsE N (.existsE N (.existsE N (.conj
-    (Z2.Pairing.pair_m (.bvar (.there (.there .here))) (.bvar (.there .here)) (((j.weakenBound N).weakenBound N).weakenBound N))
-    (word_m B (.bvar .here) (.bvar (.there .here)))))))
+    (Z2.Pairing.pair_m bₘ[.there (.there .here)] bₘ[.there .here] (((j.weakenBound N).weakenBound N).weakenBound N))
+    (word_m B bₘ[.here] bₘ[.there .here])))))
 
 noncomputable def cover_m : OpenFormula τ [S] :=
-  (Formula.existsE N (hit_m (Δ := [S,S]) (.there .here) .here (.bvar .here))).forallFreeTop S
+  (Formula.existsE N (hit_m (Δ := [S,S]) (.there .here) .here bₘ[.here])).forallFreeTop S
 
 noncomputable def finite_m : OpenFormula τ [S] :=
-  ((ex_lt_m (.fvar (.there .here)) (hit_m (Δ := [S,N,S]) (.there (.there .here)) .here (.bvar .here))).forallFreeTop S).existsFreeTop N
+  ((ex_lt_m vₘ[.there .here] (hit_m (Δ := [S,N,S]) (.there (.there .here)) .here bₘ[.here])).forallFreeTop S).existsFreeTop N
 
-noncomputable def compact_m : Sentence τ := (Formula.imp cover_m finite_m).forallFreeTop S
+noncomputable def compact_m : Sentence τ := (cover_m ⟶ₘ finite_m).forallFreeTop S
 
 noncomputable def theory_m : Theory τ := Theory.insert compact_m RCA0.theory_m
 

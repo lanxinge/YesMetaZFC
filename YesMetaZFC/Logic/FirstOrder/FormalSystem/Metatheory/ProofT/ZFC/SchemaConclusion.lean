@@ -27,21 +27,21 @@ noncomputable def sourceSentence : Instance → Project.Sentence
   | .collection schema => _root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema
   | .replacement schema => _root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema
 
-noncomputable def conclusion (candidate : Instance) : SetSentence :=
+noncomputable defₛ conclusion (candidate : Instance) : SetSentence :=
   QuineEncoding.project_sentence (sourceSentence candidate)
 
 /-- 结论检查保留原始 AST 的精确相等标准。 -/
-noncomputable def check (candidate : Instance) (target : SetSentence) : Bool :=
+noncomputable defₛ check (candidate) (target : SetSentence) : Bool :=
   decide (formula_code (conclusion candidate) = formula_code target)
 
-@[simp] theoremₛ check_eq_true_iff (candidate : Instance) (target : SetSentence) :
+@[simp] theoremₛ check_eq_true_iff (candidate target) :
     check candidate target = true ↔ conclusion candidate = target := by
   simp only [check, decide_eq_true_eq]
   exact ⟨fun h => formula_code_injective h, congrArg formula_code⟩
 
 /-- 单一二元 Δ₀ 模板只检查两个已经得到的公式码是否相等。 -/
 noncomputable def condition : FormulaTemplate.Binary where
-  body := .equal (.fvar .here) (.fvar (.there .here))
+  body := .equal vₘ[.here] vₘ[.there .here]
 
 theoremₛ condition_delta0 {bound free} (expected target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition expected target) :=
@@ -50,7 +50,7 @@ theoremₛ condition_delta0 {bound free} (expected target : SetTerm bound free) 
 /-- 三类模式的正确结论均获得真实对象推导。 -/
 theoremₛ positive (candidate target)
     (h : check candidate target = true) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (condition (IntrinsicQuotation.quote (conclusion candidate))
         (IntrinsicQuotation.quote target)) := by
   have hEq := (check_eq_true_iff candidate target).mp h
@@ -60,7 +60,7 @@ theoremₛ positive (candidate target)
 /-- 任意错误结论的码相等条件均可在原支撑理论内否定，无一致性假设。 -/
 theoremₛ negative (candidate target)
     (h : check candidate target = false) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (¬ₘ condition (IntrinsicQuotation.quote (conclusion candidate))
         (IntrinsicQuotation.quote target)) := by
   apply IntrinsicQuotation.quote_ne intrinsic_zfc_certificate_core

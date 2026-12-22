@@ -69,11 +69,11 @@ theoremₛ mh_tree_iff_l {ω Q F T} (hw space) :
     · have eq := Z.1.eq_of_same_members m n eq
       have cut := (ds_restrict_iff_l I (eq ▸ ft : M.IsSetFunctionFromTo I t n Q) fs'.1).mpr sub
       have own := (ds_restrict_iff_l I fs' fs'.1).mpr (fun _ h => h)
-      exact (cut.eq Z.1 own).symm ▸ hs
+      balance [cut.eq]
     · obtain_dep ⟨p,hp,fp,ps⟩ := short m lt
       have a := (ds_restrict_iff_l I ft fs'.1).mpr sub
       have b := (ds_restrict_iff_l I (fn0_function_l kp fp) fs'.1).mpr ps
-      exact (a.eq Z.1 b).symm ▸ hp
+      balance [a.eq]
     · exact (KP.mem_irrefl_d kp n (mn n gt)).elim
   · intro tree s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp (tree.1 s hs)
@@ -89,10 +89,10 @@ private theoremₛ mh_match_restrict_l {ω Q x n m s t}
     (ft : Fn0_d m Q t) (fs : Fn0_d n Q s) (sub : M.MemberSubset t s)
     (mch : Mh_match_d n ω Q x s) : Mh_match_d m ω Q x t := by
   intro i im a aw ia
-  obtain_dep ⟨b,_,ib⟩ := ft.2.1 i im
+  chaseₛ [ft] at i as ⟨b,_,ib⟩
   have is : Rd_entry_d i b s := ib.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   obtain_dep ⟨p,pQ,ip,u,up,v,vu,pair⟩ := mch i (fs.bound_l is).1 a aw ia
-  exact_pack ⟨p,pQ,(fn0_function_l kp fs).1.2 i b p is ip ▸ ib,u,up,v,vu,pair⟩
+  chaseₛ
 
 theoremₛ mh_section_exists_l (ext : Extensional M) (sep : Sep_schema_d M)
     (ω Q T x : M.Domain) : ∃ C, Mh_section_d ω Q T x C := by
@@ -125,9 +125,9 @@ theoremₛ Mh_section_d.branch_l {ω Q F T x C q} (hw space sec)
       have fs := r.isSetFunctionFromTo fq (hw.transitive kp n hn)
       have sub := (ds_restrict_iff_l I fs fq.1).mp r
       obtain_dep ⟨m,_,f,mch⟩ := (sec.2 s (sec.1 s sC)).mp sC
-      obtain_dep ⟨b,_,ib⟩ := fs.2.2 i is.predecessor_mem
+      chaseₛ [fs, is.predecessor_mem] at i as ⟨b,_,ib⟩
       obtain_dep ⟨p,pQ,ip,u,up,v,vu,pair⟩ := mch i (f.bound_l ib).1 a aw ia
-      exact_pack ⟨p,pQ,ip.elim (fun t h => ⟨t,h.1,sub t h.2⟩),u,up,v,vu,pair⟩
+      balance via []
     · obtain_dep ⟨s,sC,r⟩ := pre n hn
       have fs := r.isSetFunctionFromTo fq (hw.transitive kp n hn)
       exact ⟨s,sec.1 s sC,fn0_of_function_l kp fs,(ds_restrict_iff_l I fs fq.1).mp r⟩
@@ -198,7 +198,7 @@ theoremₛ mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K} (hw : M.IsOmega 
     (ne : Nonempty {x : M.Domain // M.mem x K}) :
     (rt_model_l K ne).SatisfiesSentence mh_branch_rank_s := by
   let L := rt_model_l K ne
-  have tr := ZF.h_transitive_l I Z layer
+  haveₛ tr := ZF.h_transitive_l via []
   let w : L.Domain := ⟨ω,by balance [ZF.h_ordinal_l]⟩
   have ow := rt_omega_l tr ne Z.1 w hw
   refine (Structure.satisfiesSentence_iff L _).mpr fun f =>
@@ -214,7 +214,7 @@ theoremₛ mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K} (hw : M.IsOmega 
     classical
     obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I Z hw Q.val
     by_cases branch : ∃ q, M.IsSetFunctionFromTo I q ω Q.val ∧ Branch_d F T.val q
-    · obtain_dep ⟨q,hq⟩ := branch
+    · obtainₛ q from branch
       have qK := kq_function_hmem_l Z hw lim wθ layer w.property Q.property hq.1
       exact .inl ⟨⟨q,qK⟩,(mh_path_iff_l Z hw space).mpr hq⟩
     · obtain_dep ⟨a,R,rank,onto⟩ := tree_rank_onto_l Z hw (ZFC.dc_l I CM hw) space
@@ -226,10 +226,10 @@ theoremₛ mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K} (hw : M.IsOmega 
         rcases rank.ordinal.trichotomy Z.1 lim.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp a θ) with e | h | h
         · exact (ZF.cardinal_not_le_member_l I Z card μθ ⟨g,Z.1.eq_of_same_members a θ e ▸ gg⟩).elim
         · exact h
-        · obtainₛ j, hj := ⟪θ ↪ a⟫ using I via (rank.ordinal.transitive.memberSubset h)
+        · letₛ j := ⟪θ ↪ a⟫ using I via (rank.ordinal.transitive.memberSubset h)
           exact (ZF.cardinal_not_le_member_l I Z card μθ (ZF.exists_compositionInjection Z I hj gg)).elim
       have aK := ZF.h_ordinal_l I Z lim layer aθ
-      have rK := kq_function_hmem_l Z hw lim wθ layer T.property aK fn
+      haveₛ rK := kq_function_hmem_l via [T.property]
       exact .inr ⟨⟨a,aK⟩,⟨R,rK⟩,rank⟩
   exact eq.symm ▸ branch_or_rank
 
@@ -271,7 +271,7 @@ theoremₛ mh_projection_rank_capture_l {K c S ω Q F T x}
   have sec : Mh_section_d ω Q T x C.val := by balance [Iff.mp, mh_section_sat_l, Z.1]
   obtain_dep ⟨q,h⟩ := has
   have br := (mh_branch_iff_l Z hw space).mpr h
-  have treeC := sec.tree_l Z space tree
+  haveₛ treeC := sec.tree_l via []
   obtain_dep ⟨r,rK,fr,brC⟩ := mh_branch_rank_capture_l Z src tr hw sat wK qK C.property space treeC
     ⟨q,h.1,(sec.branch_l Z hw space h.1 br.2.1).mpr br⟩
   exact ⟨r,rK,by balance [Iff.mp, sec.branch_l, br.2.1]⟩

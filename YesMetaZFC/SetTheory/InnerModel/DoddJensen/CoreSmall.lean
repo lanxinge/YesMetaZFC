@@ -30,10 +30,10 @@ theoremₛ Dj_club_top_d.key_mem_l {a Y t v}
   have ty := ja_value_mono_l K₀ (oa.transitive c ca) lt ly
   have hist := (dj_history0_iff_l k).mp rec
   obtain_dep ⟨_, _, root⟩ := hist.root_at_l ⟨κ, suc.predecessor_mem⟩ zero
-  have fn := hist.arrow_function_l ij root at'
+  haveₛ fn := hist.arrow_function_l via []
   have rr := hist.fixed_l Z ij root.1 std.1.1
-  exact (ja_value_closed_l K₀ oa ly).1 .triple c ρ q cy (ty ρ (fn.output_mem_of_pairMember rr))
-    (ty q (fn.output_mem_of_pairMember pq)) v (rd_triple_value_l Z.1 tuple)
+  exact (ja_value_closed_l K₀ oa ly).1 .triple c ρ q cy (ty ρ (by chaseₛ))
+    (ty q (by chaseₛ)) v (rd_triple_value_l Z.1 tuple)
 
 end
 
@@ -46,12 +46,12 @@ theoremₛ Dj_club_top_d.small_mice_l {A} (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
     (top : Dj_club_top_d k κ F b B W)
     (fam : ∀ t, M.mem t A → Hmem_d I κ t ∧ Dj_mouse_code_d k ω t) : M.CardinalLessOrEqual I A κ := by
-  obtain_dep ⟨a, Y, bs, oa, ly, _, inj⟩ := top.successor_bound_l C hw wk reg club
+  obtain_dep ⟨a, Y, bs, oa, ly, _, inj⟩ := fillₛ top.successor_bound_l via []
   have keys t (ta : M.mem t A) : ∃ v, Dj_mouse_key_d k ω κ F t v := by
     obtain_dep ⟨⟨T, μ, tc, mk, _, size⟩, D, X, U, tx, mouse⟩ := fam t ta
     have xt := (rd_triple_mem_l tx tc.1 tc.2.1).2.1
     obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X xt)
-    have small := ZF.exists_compositionInjection z I inc size
+    haveₛ small := ZF.exists_compositionInjection via [z]
     obtain_dep ⟨c, ρ, q, data⟩ := mouse.regular_key_l C hw wk reg mk small club
     balance via [pc_triple_exists_l k c ρ q]
   obtainₛ (via [top.key_mem_l z oa bs.predecessor_mem ly]) g, fn, edge :=

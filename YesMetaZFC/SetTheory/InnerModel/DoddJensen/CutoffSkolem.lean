@@ -64,7 +64,7 @@ theoremₛ generated_l {x} (xy : M.mem x Y) :
   have by' := ja_value_mono_l K (cut.limit.1.transitive c cb) lb cut.layer
   have lc := ja_value_congr_l K (cut.limit.1.mem cb) lb fun z hz =>
     ((ra_cut_iff_l.mp cut.trace z).trans (and_iff_right (by' z hz))).symm
-  have pt := f.inject.1.input_mem_of_pairMember up
+  chaseₛ as pt : M.mem p T
   have xt : M.mem x T := by
     rcases cut.limit.1.compare_eq_l Z.1 cb db with eq | cd | dc
     · exact (miss (ja_value_unique_l K lt (eq ▸ lc) ▸ pt)).elim

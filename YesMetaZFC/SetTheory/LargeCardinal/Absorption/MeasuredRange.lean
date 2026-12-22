@@ -24,10 +24,10 @@ private theoremₛ nm_fun_pull_l {ω c d X R Y S σ D D' f f'}
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) (map : Smap_d I ω c d X Y σ)
     (dd : Rd_entry_d D D' σ) (ff : Rd_entry_d f f' σ) :
     Rf_fun_d I Y S D' f' → Rf_fun_d I X R D f := by
-  let d₀ : (smdl_structure_l I (R := R) mx.1.2.1).Domain := ⟨D,map.1.1.input_mem_of_pairMember dd⟩
-  let f₀ : (smdl_structure_l I (R := R) mx.1.2.1).Domain := ⟨f,map.1.1.input_mem_of_pairMember ff⟩
-  let d₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨D',map.1.1.output_mem_of_pairMember dd⟩
-  let f₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨f',map.1.1.output_mem_of_pairMember ff⟩
+  let d₀ : (smdl_structure_l I (R := R) mx.1.2.1).Domain := ⟨D,by chaseₛ⟩
+  let f₀ : (smdl_structure_l I (R := R) mx.1.2.1).Domain := ⟨f,by chaseₛ⟩
+  let d₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨D',by chaseₛ⟩
+  let f₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨f',by chaseₛ⟩
   have ex := (rf_ext_mem_l I Z.1 xt mx).native_l I mx.1.2.1
   have ey := (rf_ext_mem_l I Z.1 yt my).native_l I my.1.2.1
   intro h
@@ -49,15 +49,15 @@ theoremₛ nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H}
   have yt := target.transitive
   have space n D (hn : M.mem n ω) (ds : Ep_space_d κ n D) :
       ∃ D', Rd_entry_d D D' σ ∧ Ep_space_d κ' n D' := by
-    obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D (source.space_mem_l Z hn ds)
+    chaseₛ [map.1, (source.space_mem_l Z hn ds)] at D as ⟨D',_,dd⟩
     exact ⟨D', dd, by balance [ep_space_map_l]⟩
   intro y
   constructor
   · rintro ⟨a,a',n,D,f,hn,fa,inj,ds,hf,fn,aa,f',ff,ay⟩
     obtain_dep ⟨D',dd,ds'⟩ := space n D hn ds
-    have rf := (rf_fun_mem_l I Z.1 xt mx (map.1.1.input_mem_of_pairMember dd)).mpr (source.function_l Z hf fn)
+    have rf := (rf_fun_mem_l I Z.1 xt mx (by chaseₛ)).mpr (source.function_l Z hf fn)
     have moved := rf.map_l I Z hw mx.1 my.1 map dd ff
-    have actual := (rf_fun_mem_l I Z.1 yt my (map.1.1.output_mem_of_pairMember dd)).mp moved
+    have actual := (rf_fun_mem_l I Z.1 yt my (by chaseₛ)).mp moved
     exact_pack ⟨a,a',n,D',f',hn,fa,inj,ds',(range f').mpr ⟨f,ff⟩,actual.function_l yt,aa,ay⟩
   · rintro ⟨a,a',n,D',f',hn,fa,inj,ds',hf',fn',aa,ay⟩
     obtain_dep ⟨D,_,ds⟩ := source.space_l Z hn
@@ -65,10 +65,10 @@ theoremₛ nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H}
     have eq := Z.1.eq_of_same_members D₀ D' (fun x => (ds₀ x).trans (ds' x).symm)
     subst D₀
     obtain_dep ⟨f,ff⟩ := (range f').mp hf'
-    have fU := map.1.1.output_mem_of_pairMember ff
-    have rf := (rf_fun_mem_l I Z.1 yt my (map.1.1.output_mem_of_pairMember dd)).mpr (target.function_l Z fU fn')
+    chaseₛ as fU : M.mem f' U
+    have rf := (rf_fun_mem_l I Z.1 yt my (by chaseₛ)).mpr (target.function_l Z fU fn')
     have pulled := nm_fun_pull_l Z hw mx my xt yt map dd ff rf
-    have actual := (rf_fun_mem_l I Z.1 xt mx (map.1.1.input_mem_of_pairMember dd)).mp pulled
+    have actual := (rf_fun_mem_l I Z.1 xt mx (by chaseₛ)).mp pulled
     exact_pack ⟨a,a',n,D,f,hn,fa,inj,ds,actual.1,actual.function_l xt,aa,f',ff,ay⟩
 
 set_predicate Nm_active_value_d / nm_active_value_m (ω C F U ξ k i p A y) in M :=
@@ -94,8 +94,7 @@ theoremₛ nm_range_table_l {ω B T E C F U H₀} (hw) :
         ∀ y, M.mem y A ↔ M.mem y U ∧ Nm_branch_value_d ω B T E C F U H₀ i P y := by
   let ρ : Env M 8 := ⟨fun i => [ω,B,T,E,C,F,U,H₀].get i,fun _ => ω⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ nm_range_op_m (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
+    code := closedₛ set! (A P ω B T E C F U d) ⟪⌜nm_range_op_m⌝ₚ(ω, B, T, E, C, F, U, d, P, A)⟫ }
   have sat P A : φ.denote ρ P A ↔ Nm_range_op_d Z ω B T E C F U H₀ P A :=
     readₛ nm_range_op_sat_l Z Z.1 ..
   have op : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by

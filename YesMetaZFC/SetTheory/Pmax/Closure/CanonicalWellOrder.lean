@@ -31,7 +31,7 @@ theoremₛ cl_paired_generic_read_l {ω Ω z q U V} {G}
   obtain_dep ⟨γ,γS,π,πS,D,dS,C,cS,B,bS,L,lS,uc,vd,data⟩ := mark
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf k K S.src
-  have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
+  haveₛ map := cone.elementary .. zu root.history.first src.1
   have send (x : N.Domain) (xS : N.mem x S.D) := map.1.1.2.2 (j x) ((image_member_l j ji jf).mpr xS)
   obtain_dep ⟨γ',_,rγ⟩ := send γ γS
   obtain_dep ⟨π',_,rπ⟩ := send π πS
@@ -46,12 +46,12 @@ theoremₛ cl_paired_generic_read_l {ω Ω z q U V} {G}
     (Fin.cases C (Fin.cases B (fun _ => L)))))),fun _ => γ⟩
   let σ : Env E 7 := ⟨Fin.cases (j Ω) (Fin.cases γ' (Fin.cases π' (Fin.cases D'
     (Fin.cases C' (Fin.cases B' (fun _ => L')))))),fun _ => γ'⟩
-  let φ : Formula 1 7 := cl_paired_data0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+  let φ := set! (Ω γ π D U V W) ⟪⌜cl_paired_data0_m⌝ₚ(Ω, γ, π, D, U, V, W)⟫
   have old : Formula.satisfies ρ φ := (cl_paired_data0_sat_l k ρ ..).mpr data
   have lifted := (delta0_image_l j ji jf (cl_paired_data0_delta_l ..) ρ).mp old
   have move := smap_delta_l I ZE hw (image_transitive_l j jf S.transitive) tr src sm map φ
     (cl_paired_data0_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) (cl_paired_data0_delta_l ..)
-    (image_env_l j ρ) σ (Fin.cases ku (Fin.cases rγ (Fin.cases rπ (Fin.cases rd (Fin.cases rc (Fin.cases rb fun _ => rl))))))
+    (image_env_l j ρ) σ (by rowₛ)
   have h : Cl_paired_data0_d (j Ω) γ' π' D' C' B' L' := (cl_paired_data0_sat_l K σ ..).mp (move.mp lifted)
   exact ⟨γ',π',D',aC ▸ bB ▸ h.read_l K⟩
 
@@ -101,8 +101,7 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
   obtain_dep ⟨D,read,dense⟩ := fillₛ cl_paired_dense_lr_l via []
   let ρ : Env LR 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
-    code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
-      (.conj (.neg (Formula.extensionalEq (.bound 2) .newest)) (.mem .newest (.bound 3))) }
+    code := closedₛ set! (x R y u) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ¬ (y = x) ∧ x ∈ u⟫ }
   have pick q : φ.denote ρ q ↔ Entry_d LR q p R ∧ p ≠ q ∧ (LR).mem q D := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l L.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq L.1,Formula.satisfies_mem_iff]
@@ -114,13 +113,13 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
   obtain ⟨S⟩ := (inner.carrier q).mp qb
   have pq := ((inner.edges p q P S).mp qp).resolve_left ne
   obtain_dep ⟨_,row⟩ := P.row_l L wfL hwL
-  obtain_dep ⟨_,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l L hwL P S row arc
+  obtain_dep ⟨_,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := fillₛ cl_chain_archive_read_l via [S]
   have same : Y₀ = S.D := congrFun (rt_tuple_inj_l (ta ▸ tJ ▸ tag) S.code) 0
   obtain_dep ⟨T',Q',F',H',u',Y',hq⟩ := roots q gq S
   obtain_dep ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l L ZE CM e ei ef j ji jf wf hwL hw' ow hΩ'
     zeroL cover P S gq pq root hq arc
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_,_,_,_⟩ := root.terminal
-  have src := image_smem_l j ji jf (ZF.modelsKP L) K P.src
+  haveₛ src := image_smem_l via [K, P.src]
   have fn := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.1
   exact cl_paired_generic_read_l L ZE ji jf ow S hq (same ▸ tk ▸ mark) comp fn ua vb
 
@@ -142,14 +141,14 @@ theoremₛ cl_agreement_club_l {ω Ω γ p q} (hw : M.IsOmega ω) (wΩ : M.mem �
     (reg : M.IsRegularCardinal I Ω)
     (bp : M.IsSetBijectionFromTo I p Ω γ) (bq : M.IsSetBijectionFromTo I q Ω γ) :
     ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i C → ∀ a b, Cl_otp_d i γ p a → Cl_otp_d i γ q b → a = b := by
-  obtainₛ ip, pinv, pr := ⟪invₛ(p)⟫ via bp
-  obtainₛ iq, qinv, qr := ⟪invₛ(q)⟫ via bq
+  obtainₛ ip, pinv, pr := ⟪invₛ(p)⟫
+  obtainₛ iq, qinv, qr := ⟪invₛ(q)⟫
   have fp := fn0_of_function_l K bp.1.1
   have fq := fn0_of_function_l K bq.1.1
   have fi := fn0_of_function_l K pinv.1.1
   have fj := fn0_of_function_l K qinv.1.1
-  obtain_dep ⟨f,hf⟩ := cp0_exists_l K fp fj
-  obtain_dep ⟨g,hg⟩ := cp0_exists_l K fq fi
+  obtainₛ f from cp0_exists_l K fp fj
+  obtainₛ g from cp0_exists_l K fq fi
   obtain_dep ⟨C,hC,c⟩ := oc_fn_club_l I Z hw wΩ reg hf.1
   obtain_dep ⟨D,hD,d⟩ := oc_fn_club_l I Z hw wΩ reg hg.1
   obtain_dep ⟨E,hE,e⟩ := oc_inter_club_l I Z hw wΩ reg hC hD
@@ -159,11 +158,11 @@ theoremₛ cl_agreement_club_l {ω Ω γ p q} (hw : M.IsOmega ω) (wΩ : M.mem �
   have same {x} : (∃ j, M.mem j i ∧ Rd_entry_d j x p) ↔ ∃ j, M.mem j i ∧ Rd_entry_d j x q := by
     constructor
     · rintro ⟨j,ji,jx⟩
-      obtain_dep ⟨k,_,xk⟩ := fj.2.1 x (fp.bound_l jx).2
-      exact ⟨k,((c i).mp ic).2.2 j k ji ((hf.value_l fp fj jx).mpr xk),(qr x k).mp xk⟩
+      chaseₛ [fj] at x as ⟨k,_,xk⟩
+      balance [hf.value_l]
     · rintro ⟨j,ji,jx⟩
-      obtain_dep ⟨k,_,xk⟩ := fi.2.1 x (fq.bound_l jx).2
-      exact ⟨k,((d i).mp id).2.2 j k ji ((hg.value_l fq fi jx).mpr xk),(pr x k).mp xk⟩
+      chaseₛ [fi] at x as ⟨k,_,xk⟩
+      balance [hg.value_l]
   obtain_dep ⟨S,R,F,s⟩ := ha
   obtain_dep ⟨T,L,G,t⟩ := hb
   have s' : Cl_slice0_d i γ q S R a F :=
@@ -188,9 +187,9 @@ theoremₛ cl_canonical_powerset_l {ω Ω NS F P B C}
     (axiom₀ : ∀ A, M.MemberSubset A Ω → Id_pos_d Ω NS B → Id_pos_d Ω NS C → Cl_pair_disjoint_d B C →
       Cl_canonical_agreement_d K Ω A B) :
     ∃ μ f, M.IsHartogsNumber I μ Ω ∧ M.IsSetInjectionFromTo I f P μ := by
-  obtain ⟨μ,hμ⟩ := ZF.exists_hartogsNumber Z I Ω
+  obtainₛ μ from ZF.exists_hartogsNumber Z I Ω
   let ρ : Env M 3 := ⟨fun i => [Ω,F,B].get i,fun _ => Ω⟩
-  let φ : BinarySchema 3 := {code := closedₛ cl_canonical_gamma_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  let φ : BinarySchema 3 := {code := closedₛ set! (γ X Ω F B) ⟪⌜cl_canonical_gamma_m⌝ₚ(Ω, F, B, X, γ)⟫}
   have read X γ : φ.denote ρ X γ ↔ Cl_canonical_gamma_d K Ω F B X γ := readₛ cl_canonical_gamma_sat_l K ((ρ.push X).push γ) ..
   have bound {γ π} (ord : M.IsOrdinal γ) (bij : M.IsSetBijectionFromTo I π Ω γ) : M.mem γ μ :=
     (hμ.2 γ ord).mpr ((ZF.exists_inverseBijection Z I bij).imp fun _ h => h.1)
@@ -231,7 +230,7 @@ theoremₛ cl_canonical_powerset_l {ω Ω NS F P B C}
       by_cases eq : i = j
       · exact eq ▸ jX
       · exact (dis i j S T iS jT eq a aS aT).elim
-    exact (bit ax).symm.trans ((same a aL).trans (bit ay))
+    balance [bit]
   · exact iff_of_false (fun hi => inside ((pow X).mp (fn.bound_l xγ).1 i hi))
       (fun hi => inside ((pow Y).mp (fn.bound_l yγ).1 i hi))
 

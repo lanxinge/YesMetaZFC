@@ -45,7 +45,7 @@ theoremₛ dj_rank_inside_l (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (strong : M.IsStrongLimitCardinal I κ) (rank : V_d I κ L) : Dj_rank_inside_d κ L := by
   intro x xl
   obtain_dep ⟨α, T, ak, rt, xt⟩ := (ZF.v_limit_mem_l I Z rank reg.isLimitOrdinal.2.2 x).mp xl
-  obtain_dep ⟨u, uk, _, bound⟩ := ZFC.inaccessible_level_small_l I C hw wk reg strong ak rt
+  obtain_dep ⟨u, uk, _, bound⟩ := fillₛ ZFC.inaccessible_level_small_l via []
   obtain_dep ⟨a, card, f, bij⟩ := ZFC.cardinal_rep_l I C T
   have small := ZF.exists_compositionInjection Z I bij.1 bound
   have lt : M.mem a κ := by
@@ -55,7 +55,7 @@ theoremₛ dj_rank_inside_l (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     · obtainₛ _, inc := ⟪κ ↪ a⟫ using I via (card.1.transitive κ gt)
       obtain_dep ⟨_, g⟩ := small
       exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal uk (ZF.exists_compositionInjection Z I inc g)).elim
-  have tl := ZF.v_mem_l I Z rt rank ak
+  haveₛ tl := ZF.v_mem_l via [Z]
   obtainₛ Q, sq := ⟪a ×ₖ T⟫
   have ql := ZF.v_product_mem_l I Z rank reg.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank lt) tl sq
   have fl := v_subset_mem_l I rank ql (B := f) (by
@@ -75,14 +75,14 @@ theoremₛ dj_rank_test_l {r R} (wr : M.mem ω r.val) (reg : D.IsRegularCardinal
     (strong : D.IsStrongLimitCardinal J r) (rank : V_d J r R) :
     Dj_rank_inside_d r.val R.val ∧ ∀ B, Dj_core_d k ω B → Dj_rank_outside_d r.val R.val B := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have wo : D.mem o r := Eq.mpr (congrArg (fun z => M.mem z r.val) eq) wr
   have cm := dj_core_zfc_l C hw
-  have hh := ZFC.inaccessible_hereditary_l J cm ho wo reg strong rank
+  haveₛ hh := ZFC.inaccessible_hereditary_l via []
   have inside := dj_rank_inside_l cm ho wo reg strong rank
   let φ := dj_rank_inside_m (.newest : Term 2) (.bound 1)
-  let ρ : Env D 2 := ⟨Fin.cases r (fun _ => R), fun _ => r⟩
+  let ρ := envₛ[r, R]
   have raw := delta0_image_l e im.inj im.full (φ := φ) (dj_rank_inside_delta_l ..) ρ
   refine ⟨(dj_rank_inside_sat_l Z.1 (image_env_l (M := D) (N := M) e ρ) .newest (.bound 1)).mp
     (raw.mp ((dj_rank_inside_sat_l W.1 ρ .newest (.bound 1)).mpr inside)), ?_⟩
@@ -96,7 +96,7 @@ theoremₛ dj_rank_test_l {r R} (wr : M.mem ω r.val) (reg : D.IsRegularCardinal
     exact (hh x).mpr (ZF.hmem_of_transitive_l J W box.1 xt ir (ZF.range_size_l J W
       (reg.isCardinal.1.mem ir) (ZF.exists_inclusionInjection W J (fun _ p => p)) fn ran))
   let ψ := dj_rank_outside_m (.newest : Term 3) (.bound 1) (.bound 2)
-  let η : Env D 3 := ⟨Fin.cases r (Fin.cases R (fun _ => b)), fun _ => r⟩
+  let η := envₛ[r, R, b]
   have out := delta0_image_l e im.inj im.full (φ := ψ) (dj_rank_outside_delta_l ..) η
   exact (dj_rank_outside_sat_l Z.1 (image_env_l (M := D) (N := M) e η) .newest (.bound 1) (.bound 2)).mp
     (out.mp ((dj_rank_outside_sat_l W.1 η .newest (.bound 1) (.bound 2)).mpr outside))

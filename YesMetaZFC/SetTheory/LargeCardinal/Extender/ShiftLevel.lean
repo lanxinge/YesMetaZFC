@@ -54,10 +54,10 @@ theoremₛ Ew_raw_d.shift_level_l (hw : M.IsOmega ω)
   have lev : Ra_level_d A X := ⟨β,ob,lx⟩
   have map := fin.delta_l Z lev (ja_value_trans_l K ly) ⟨d,dx⟩
   obtain_dep ⟨good,U,V,J,J',j,j₀,L,τ,col,im,diag,left,cu,new,right,cv,motion,sq,lift,comm⟩ :=
-    raw.shift_l Z hw ob lx base map dd sub inj push out oa ly dy target wf
+    (fillₛ raw.shift_l via [])
   obtain_dep ⟨_,P,_,_,oldLev,_,oldFin⟩ := left.passive_l Z hw ob lx col.transitive cu ⟨d,dx⟩
   obtain_dep ⟨_,Q,_,_,newLev,_,newFin⟩ := right.passive_l Z hw oa ly im.transitive cv ⟨δ,dy⟩
-  have pass := lift.trace_square_l Z lev (ja_value_closed_l K ob lx) fin oldFin cu newFin comm
+  haveₛ pass := lift.trace_square_l via [ja_value_closed_l K ob lx]
   exact ⟨good,U,P,V,Q,J,J',j,j₀,L,τ,motion,diag,new,
     ⟨col,im,oldLev,newLev,oldFin,newFin,cu,cv,sq,lift,pass,comm⟩,
     fun acc => ra_card_square_l Z hw ob lx oa ly acc col.transitive im.transitive map fin

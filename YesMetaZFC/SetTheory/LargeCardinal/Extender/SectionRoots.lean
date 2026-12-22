@@ -55,12 +55,12 @@ theoremₛ Ew_section_d.roots_l (tn : M.TransitiveSet N) (tw : M.TransitiveSet W
   have left : M.MemberSubset T₀ Y' := fun y yt => vy' _ (sub y yt)
   have right : M.MemberSubset T₀ Y := by
     rcases sec.endpoint with ⟨_,_,rfl⟩ | ⟨_,_,_,_,ag⟩
-    · exact fun _ h => h
+    · balance via []
     · exact ag.sub
   obtain_dep ⟨_,Q,_,lev,elem,fin,same⟩ := sec.passive
   have qy : M.MemberSubset Q Y := by
     obtain_dep ⟨_,_,_,_,_,dst,_⟩ := elem
     exact dst.2.1
-  exact ⟨D₀,D',Q,cut,cut',dd,lev,fin,same,qy,ty',sub,left,right,ze⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

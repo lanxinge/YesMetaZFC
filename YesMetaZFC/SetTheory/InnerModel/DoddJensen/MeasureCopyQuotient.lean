@@ -22,24 +22,24 @@ private theoremₛ dj_rep_eq_holds_l (Z : M.Models ZF) {D X U F H : M.Domain}
   intro i _
   constructor
   · rintro ⟨x,_,fx,hx⟩
-    exact ⟨Fin.cases x (fun _ => x),Fin.cases fx (fun _ => hx),
+    exact ⟨Fin.cases x (fun _ => x),by rowₛ,
       (Formula.satisfies_extensionalEq_iff_eq Z.1 ..).mpr rfl⟩
   · rintro ⟨v,rep,read⟩
     have eq : v 0 = v 1 := (Formula.satisfies_extensionalEq_iff_eq Z.1 ..).mp read
     have fx : Rd_entry_d i (v 0) F := rep 0
     have hx : Rd_entry_d i (v 1) H := rep 1
-    exact ⟨v 0,(hf.bound_l fx).2,fx,eq.symm ▸ hx⟩
+    chaseₛ
 
 private theoremₛ dj_rep_mem_holds_l (Z) {D X U R c G p C T F H x y}
     (m : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (raw : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
     (h) (fx : Rd_entry_d F x p) (hy : Rd_entry_d H y p) :
     Rd_entry_d x y T ↔ Dj_holds_d U (Fin.cases F (fun _ => H)) dj_copy_mem_m := by
-  let v : {z // M.mem z C} := ⟨x,m.map.projection.output_mem_of_pairMember fx⟩
-  let w : {z // M.mem z C} := ⟨y,m.map.projection.output_mem_of_pairMember hy⟩
-  let η : Env (Dj_quotient_l Z m) 2 := ⟨Fin.cases v (fun _ => w),fun _ => v⟩
+  let v : {z // M.mem z C} := ⟨x,by chaseₛ [m.map.projection]⟩
+  let w : {z // M.mem z C} := ⟨y,by chaseₛ [m.map.projection]⟩
+  let η := envₛ[(Dj_quotient_l Z m) | v, w]
   exact (Formula.satisfies_mem_iff η (.bound 0) (.bound 1)).symm.trans
-    (dj_transfer_mem_l Z m raw h (.bound 0) (.bound 1) rfl rfl _ η (Fin.cases fx (fun _ => hy)))
+    (dj_transfer_mem_l Z m raw h (.bound 0) (.bound 1) rfl rfl _ η (by rowₛ))
 
 variable (e : Extensional M) in
 private set_predicate Dj_copy_edge_d / dj_copy_edge_m (p₀ j p x y) in M using e :=
@@ -68,19 +68,19 @@ theoremₛ Dj_raw_d.copy_l (Z)
     calc
       x = y ↔ Rp_eq_d Y B F H := rp_kernel_l I Z.1 hB.base m₀.map fx hy'
       _ ↔ Dj_holds_d B (Fin.cases F (fun _ => H)) dj_copy_eq_m :=
-        dj_rep_eq_holds_l Z hB.base (m₀.map.functions F (m₀.map.projection.input_mem_of_pairMember fx))
+        dj_rep_eq_holds_l Z hB.base (m₀.map.functions F (by chaseₛ [m₀.map.projection]))
       _ ↔ Dj_holds_d U (Fin.cases F' (fun _ => H')) dj_copy_eq_m :=
-        dj_holds_copy_l Z oa hy tx hB hU sy sx g dd (Fin.cases ff (fun _ => hh)) _
+        dj_holds_copy_l Z oa hy tx hB hU sy sx g dd (by rowₛ) _
           (.atom ..) ((Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩)
       _ ↔ Rp_eq_d X U F' H' :=
-        (dj_rep_eq_holds_l Z hU.base (m.map.functions F' (m.map.projection.input_mem_of_pairMember fx'))).symm
+        (dj_rep_eq_holds_l Z hU.base (m.map.functions F' (by chaseₛ [m.map.projection]))).symm
       _ ↔ x' = y' := (rp_kernel_l I Z.1 hU.base m.map fx' hy'').symm
   obtainₛ q, hq, edges := ⟪x ∈ C₀ ↦ y ∈ C | Dj_copy_edge_d(p₀, j, p, x, y)⟫ using I
   case total =>
     intro x hx
     obtain_dep ⟨F,fx⟩ := (m₀.map.range x).mp hx
-    have fG := m₀.map.projection.input_mem_of_pairMember fx
-    obtain_dep ⟨F',_,ff⟩ := g.inject.1.2.2 F ((raw₀.2.2.1 F).mp fG).1
+    chaseₛ [m₀.map.projection] as fG : M.mem F G₀
+    chaseₛ [g.inject, ((raw₀.2.2.1 F).mp fG).1] at F as ⟨F',_,ff⟩
     balance via [m.map.projection.2.2 F' (raw₀.copy_rep_l Z raw hy tx sy.2 sx.2 g dd fG ff)]
   case unique =>
     intro x _ y z yy zz
@@ -90,7 +90,7 @@ theoremₛ Dj_raw_d.copy_l (Z)
   case bound => exact fun x y _ hy => hy.elim fun _ ⟨_,_,_,hy'⟩ => m.map.projection.output_mem_of_pairMember hy'
   have edge x y : Rd_entry_d x y q ↔ Dj_copy_edge_d p₀ j p x y :=
     (edges x y).trans
-      ⟨And.right,fun h => ⟨h.elim fun _ ⟨_,fx,_,_⟩ => m₀.map.projection.output_mem_of_pairMember fx,h⟩⟩
+      ⟨And.right,fun h => ⟨h.elim fun _ ⟨_,fx,_,_⟩ => by chaseₛ [m₀.map.projection] ,h⟩⟩
   refine ⟨q,⟨hq,?_⟩,edge,?_⟩
   · intro x y z xz yz
     obtain_dep ⟨F,F',fx,ff,fz⟩ := (edge x z).mp xz
@@ -100,7 +100,7 @@ theoremₛ Dj_raw_d.copy_l (Z)
     obtain_dep ⟨F,F',fx,ff,fu⟩ := (edge x u).mp xu
     obtain_dep ⟨H,H',hy',hh,hv⟩ := (edge y v).mp yv
     exact (dj_rep_mem_holds_l Z m₀ raw₀.2.1 hB.base fx hy').trans
-      ((dj_holds_copy_l Z oa hy tx hB hU sy sx g dd (Fin.cases ff (fun _ => hh)) dj_copy_mem_m (.mem ..) ⟨rfl,rfl⟩).trans
+      ((dj_holds_copy_l Z oa hy tx hB hU sy sx g dd (by rowₛ) dj_copy_mem_m (.mem ..) ⟨rfl,rfl⟩).trans
         (dj_rep_mem_holds_l Z m raw.2.1 hU.base fu hv).symm)
 
 end YesMetaZFC.SetTheory.InnerModel

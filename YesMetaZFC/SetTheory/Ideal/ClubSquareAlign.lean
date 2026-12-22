@@ -37,7 +37,7 @@ theoremₛ oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
   let h := ZFC.models_zf_l Z
   let kp := ZF.modelsKP h
   let ao := no.mem αν
-  obtain ⟨U,_,aU⟩ := gf.2.2 α αν
+  chaseₛ [gf] at α as ⟨U,_,aU⟩
   obtain ⟨V,_,bV⟩ := gf.2.2 β (no.transitive α αν β βα)
   have u := (gd α U aU).1
   have v := (gd β V bV).1
@@ -50,7 +50,7 @@ theoremₛ oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
   obtain ⟨P,Pc,pr⟩ := oc_inter_club_l I h hw wk reg good.1 Qc
   refine ⟨P,⟨Pc,fun i ip => good.2 i ((pr i).mp ip).1⟩,?_⟩
   intro l lp S F D E aS bF lD lE
-  chaseₛ [gf.1, u.2.2.2]
+  balance via [gf.1, u.2.2.2]
 
 /-- 对长度小于 λ 的初段列，同时保留归纳所得的闭集并对齐过滤。 -/
 theoremₛ oc_shelah_alignment_l (Z) {ω κ ν η T G α R z f}
@@ -72,20 +72,20 @@ theoremₛ oc_shelah_alignment_l (Z) {ω κ ν η T G α R z f}
   have sat j E : φ.denote ρ j E ↔ Oc_shelah_align_row_d I ω κ ν T G α f j E := readₛ oc_shelah_align_row_sat_l I h.1 ..
   obtain ⟨P,F,Ff,Fr⟩ := ZFC.collect_choice_l J Z φ ρ η (by
     intro j jj
-    obtain ⟨β,βα,jβ⟩ := ff.2.2 j jj
-    obtain ⟨E,good,align⟩ := oc_shelah_align_one_l I Z hw wk reg no αν βα gf gd (ready j β jβ)
+    chaseₛ [ff] at j as ⟨β,βα,jβ⟩
+    obtain ⟨E,good,align⟩ := fillₛ oc_shelah_align_one_l via [ready j β jβ]
     exact ⟨E,(sat j E).mpr ⟨β,jβ,good,align⟩⟩)
   have f₀ := fn0_of_function_l kp Ff
   have fr j E (je : Rd_entry_d j E F) := (sat j E).mp (Fr j E je)
   obtain ⟨C,club,view⟩ := oc_small_inter_club_l I h hw wk reg hk f₀ (fun j E je =>
     ((fr j E je).elim fun β h => h.2.1.1))
   refine ⟨C,club,fun i j β ic jβ => ?_⟩
-  obtain ⟨E,_,jE⟩ := Ff.2.2 j (ff.input_mem_of_pairMember jβ)
+  chaseₛ [Ff] at j as ⟨E,_,jE⟩
   obtain ⟨β',jβ',er,align⟩ := fr j E jE
   have eq := ff.1.2 j β β' jβ jβ'
   subst β'
   have ie := ((view i).mp ic).2 j E jE
-  exact ⟨align i ie,er.2 i ie⟩
+  balance [er.2]
 
 /-- 对 λ 长的初段列取对角交，每一层同所有较早初段对齐。 -/
 theoremₛ oc_shelah_diagonal_l (Z) {ω κ ν T G α R z f}
@@ -106,20 +106,20 @@ theoremₛ oc_shelah_diagonal_l (Z) {ω κ ν T G α R z f}
   have sat j E : φ.denote ρ j E ↔ Oc_shelah_align_row_d I ω κ ν T G α f j E := readₛ oc_shelah_align_row_sat_l I h.1 ..
   obtain ⟨P,F,Ff,Fr⟩ := ZFC.collect_choice_l J Z φ ρ κ (by
     intro j jj
-    obtain ⟨β,βα,jβ⟩ := ff.2.2 j jj
-    obtain ⟨E,good,align⟩ := oc_shelah_align_one_l I Z hw wk reg no αν βα gf gd (ready j β jβ)
+    chaseₛ [ff] at j as ⟨β,βα,jβ⟩
+    obtain ⟨E,good,align⟩ := fillₛ oc_shelah_align_one_l via [ready j β jβ]
     exact ⟨E,(sat j E).mpr ⟨β,jβ,good,align⟩⟩)
   have f₀ := fn0_of_function_l kp Ff
   have fr j E (je : Rd_entry_d j E F) := (sat j E).mp (Fr j E je)
   obtain ⟨C,club,view⟩ := oc_diagonal_club_l I h hw wk reg f₀ (fun j E je =>
     ((fr j E je).elim fun β h => h.2.1.1))
   refine ⟨C,club,fun i j β ic ji jβ => ?_⟩
-  obtain ⟨E,_,jE⟩ := Ff.2.2 j (ff.input_mem_of_pairMember jβ)
+  chaseₛ [Ff] at j as ⟨E,_,jE⟩
   obtain ⟨β',jβ',er,align⟩ := fr j E jE
   have eq := ff.1.2 j β β' jβ jβ'
   subst β'
   have ie := ((view i).mp ic).2 j E ji jE
-  exact ⟨align i ie,er.2 i ie⟩
+  balance [er.2]
 
 
 private set_predicate Oc_shelah_bounds_d / oc_shelah_bounds_m (b S f j k) in M using I :=
@@ -153,23 +153,23 @@ theoremₛ oc_shelah_diagonal_bound_l (Z : M.Models ZF) {ω κ α b S f}
     have eb' : M.IsSetFunctionFromTo I e η b :=
       ⟨eb.1.1.1,eb.1.1.2.1,fun i hi => (eb.1.1.2.2 i hi).imp fun x hx => ⟨((vv x).mp hx.1).2,hx.2⟩⟩
     have vr : M.IsRangeOf I V e := fun x => ⟨fun h => (eb.2 x h).imp fun _ h => h.2,
-      fun ⟨_,ex⟩ => eb.1.1.output_mem_of_pairMember ex⟩
+      fun ⟨_,ex⟩ => by chaseₛ⟩
     obtain ⟨d,db,cover⟩ := (cf.range_bounded_of_domain_mem Z I ηκ eb' vr).exists_bound
     obtain ⟨y,yr,dy⟩ := ((fc.range_isCofinalSubset Z.1 rr).2.2 d).mp db
     obtain ⟨k,ky⟩ := (rr y).mp yr
-    exact ⟨k,ff.input_mem_of_pairMember ky,(sat j k).mpr ⟨A,y,jA,ky,fun x xa xb =>
-      (cover x ((vv x).mpr ⟨xa,xb⟩)).elim (fun e => e.symm ▸ dy) ((bo.mem (ff.output_mem_of_pairMember ky)).transitive d dy x)⟩⟩)
-  obtain ⟨C,club,view⟩ := oc_fn_club_l I Z hw wk reg jf
+    exact ⟨k,by chaseₛ,(sat j k).mpr ⟨A,y,jA,ky,fun x xa xb =>
+      (cover x ((vv x).mpr ⟨xa,xb⟩)).elim (fun e => e.symm ▸ dy) ((bo.mem (by chaseₛ)).transitive d dy x)⟩⟩)
+  obtain ⟨C,club,view⟩ := fillₛ oc_fn_club_l via []
   refine ⟨C,club,fun i A y ic ia iy => ?_⟩
   obtain ⟨ik,lim,closed⟩ := (view i).mp ic
   refine ⟨lim,fun x xa xb => ?_⟩
   obtain ⟨j,ji,D,jD,xD⟩ := (sf.2.2.2.2.1 i A lim ia x).mp xa
   have jk := ko.transitive i ik j ji
-  obtain ⟨k,kk,jk'⟩ := jf.2.1 j jk
+  chaseₛ [jf] at j as ⟨k,kk,jk'⟩
   obtain ⟨D',v,jD',kv,bnd⟩ := (sat j k).mp (jr j k jk').2.2
   have e := sf.1.2 j D D' jD jD'
   subst D'
   have vy := fc.isIncreasing.2 k kk i ik (closed j k ji jk') v y kv iy
-  exact (bo.mem (ff.output_mem_of_pairMember iy)).transitive v vy x (bnd x xD xb)
+  exact (bo.mem (by chaseₛ)).transitive v vy x (bnd x xD xb)
 
 end YesMetaZFC.SetTheory.Ideal

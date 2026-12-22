@@ -34,11 +34,11 @@ theoremₛ ev_blocks_order_l (h) {ω h₀ a x y n m} (hw) (ha : Ev_bounds_d I ω
   rcases o.compare_eq_l h.1 (ha.1.input_mem_of_pairMember nu) (ha.1.input_mem_of_pairMember mu) with eq | lt | mn
   · exact Or.inr eq
   · exact Or.inl lt
-  · have tn := ev_succ_le_l h hw (ha.1.input_mem_of_pairMember nu) (ha.1.input_mem_of_pairMember tv) mn mt
+  · haveₛ tn := ev_succ_le_l via [ha.1.input_mem_of_pairMember nu, ha.1.input_mem_of_pairMember tv]
     have vu : Ev_ord_le_d v' u := tn.elim (fun lt => Or.inl (ha.2.1 t n v' u lt tv nu))
       (fun eq => Or.inr (ha.1.1.2 n v' u (eq ▸ tv) nu))
-    have uw := ha.1.output_mem_of_pairMember nu
-    have vw := ha.1.output_mem_of_pairMember tv
+    chaseₛ [ha.1] as uw : M.mem u ω
+    chaseₛ [ha.1] as vw : M.mem v' ω
     have xu := ev_lt_ord_le_l (o.mem uw) (ev_ord_le_lt_l (o.mem vw) xy yv) vu
     exact (ux.elim (fun ux => KP.mem_irrefl_d K u ((o.mem uw).transitive x xu u ux))
       (fun e => KP.mem_irrefl_d K u (e.symm ▸ xu))).elim
@@ -48,20 +48,20 @@ theoremₛ ev_block_window_l (h) {ω h₀ a x y n m b} (hw ha xy) (hb : M.PairMe
     (yb : Ev_ord_le_d y b) (hx hy) : n = m ∨ M.SuccessorOf m n := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  have nm := ev_blocks_order_l I h hw ha xy hx hy
+  haveₛ nm := ev_blocks_order_l via []
   rcases nm with nm | eq
   · obtain ⟨j, u, v, jn, nu, jv, _, xv⟩ := hx
-    obtain ⟨k, kj, kw⟩ := hw.1.2 j (ha.1.input_mem_of_pairMember jv)
-    obtain ⟨w, ww, kw'⟩ := ha.1.2.2 k kw
+    obtain ⟨k, kj, kw⟩ := hw.1.2 j (by chaseₛ [ha.1])
+    chaseₛ [ha.1] at k as ⟨w, ww, kw'⟩
     obtain ⟨s, u', v', _, mu, _, uy, _⟩ := hy
-    have jm := ev_succ_le_l h hw (ha.1.input_mem_of_pairMember mu) (ha.1.input_mem_of_pairMember jv) nm jn
+    haveₛ jm := ev_succ_le_l via [ha.1.input_mem_of_pairMember mu, ha.1.input_mem_of_pairMember jv]
     rcases jm with jm | eq
-    · have km := ev_succ_le_l h hw (ha.1.input_mem_of_pairMember mu) kw jm kj
+    · haveₛ km := ev_succ_le_l via [ha.1.input_mem_of_pairMember mu]
       have wu : Ev_ord_le_d w u' := km.elim (fun lt => Or.inl (ha.2.1 k m w u' lt kw' mu))
         (fun eq => Or.inr (ha.1.1.2 m w u' (eq ▸ kw') mu))
       have bw := ha.2.2.2 j k v w kj jv kw' x b (Or.inl xv) hb
       have yw' := ev_ord_le_lt_l (o.mem ww) yb bw
-      have uw := ha.1.output_mem_of_pairMember mu
+      chaseₛ [ha.1] as uw : M.mem u' ω
       have yu := ev_lt_ord_le_l (o.mem uw) yw' wu
       exact (uy.elim (fun uy => KP.mem_irrefl_d K u' ((o.mem uw).transitive y yu u' uy))
         (fun e => KP.mem_irrefl_d K u' (e.symm ▸ yu))).elim

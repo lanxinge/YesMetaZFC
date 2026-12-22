@@ -44,14 +44,14 @@ private theoremₛ Sbc_symbol_d.unique_l (fn : M.IsSetFunction (kp_pair_l 𝕜) 
     (sn : M.IsSetFunctionFromTo (kp_pair_l 𝕜) s l α)
     (a : Sbc_symbol_d α f e l s i x j y) (c : Sbc_symbol_d α f e l s i x j z) : y = z := by
   rcases a with ⟨eq,xy⟩ | ⟨ne,h⟩ <;> rcases c with ⟨eq',xz⟩ | ⟨ne',g⟩
-  · exact fn.2 _ _ _ xy xz
+  · balance [fn.2]
   · exact (ne' eq).elim
   · exact (ne eq').elim
   rcases h with ⟨v,_,jv,vy⟩ | ⟨no,ye⟩ <;> rcases g with ⟨w,_,jw,wz⟩ | ⟨bad,ze⟩
   · chaseₛ
-  · exact (bad (sn.input_mem_of_pairMember jv)).elim
-  · exact (no (sn.input_mem_of_pairMember jw)).elim
-  · exact ye.trans ze.symm
+  · exact (bad (by chaseₛ)).elim
+  · exact (no (by chaseₛ)).elim
+  · balance [ye.trans]
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -62,7 +62,7 @@ theoremₛ sbc_word_l (ab : M.SuccessorOf β α) (fn : M.IsSetFunctionFromTo I f
     (mark : Rd_entry_d α e f) (sn : M.IsSetFunctionFromTo I s l α) (xa : M.mem x α)
     (slots : Sbc_slots_d b d V) (i : M.Domain) : ∃ t, Sbc_word_d α κ f e l s i x b V d t := by
   have vin := (co_inj0_iff_l k).mp slots.2.1
-  have ek := fn.output_mem_of_pairMember mark
+  chaseₛ as ek : M.mem e κ
   have one j : ∃ y, M.mem y κ ∧ Sbc_symbol_d α f e l s i x j y := by
     by_cases eq : j = i
     · obtain_dep ⟨y,yk,xy⟩ := fn.2.2 x ((ab x).mpr (.inl xa))
@@ -92,14 +92,14 @@ theoremₛ sbc_word_l (ab : M.SuccessorOf β α) (fn : M.IsSetFunctionFromTo I f
   refine ⟨t,fn0_of_function_l k tf,?_⟩
   intro j jb h _ jh y _ hy
   rcases ((read h y).mp hy).2 with ⟨a,_,ah,yes⟩ | no
-  · exact (vin.2 a j h ah jh) ▸ yes
+  · chaseₛ
   · exact (no.1 ⟨j,jb,jh⟩).elim
 
 variable {o : Bool} {a' P' Q' : M.Domain}
 
 private theoremₛ Sbc_symbol_d.value_l (fn : M.IsSetInjectionFromTo (kp_pair_l 𝕜) f β κ)
-    (mark : Rd_entry_d α e f) (sn : M.IsSetFunctionFromTo (kp_pair_l 𝕜) s l α)
-    (xa : M.mem x α) (fill : Senv_fill_d (kp_pair_l 𝕜) ω u l s F)
+    (mark) (sn : M.IsSetFunctionFromTo (kp_pair_l 𝕜) s l α)
+    (xa) (fill : Senv_fill_d (kp_pair_l 𝕜) ω u l s F)
     (up : Senv_update_d (kp_pair_l 𝕜) F i x G)
     (sym : Sbc_symbol_d α f e l s i x j y) (jz : Rd_entry_d j z G) :
     (y = e ∧ z = u) ∨ (y ≠ e ∧ Rd_entry_d z y f) := by
@@ -117,9 +117,8 @@ private theoremₛ Sbc_symbol_d.value_l (fn : M.IsSetInjectionFromTo (kp_pair_l 
   · exact .inl ⟨eq,(val.resolve_left (fun h => jl h.1)).2⟩
 
 theoremₛ Sbc_word_d.match_l (hw : M.IsOmega ω) (dw : M.mem d ω)
-    (fn : M.IsSetInjectionFromTo I f β κ) (mark : Rd_entry_d α e f)
-    (sn : M.IsSetFunctionFromTo I s l α) (xa : M.mem x α)
-    (slots : Sbc_slots_d b d V) (ib : M.mem i b)
+    (fn : M.IsSetInjectionFromTo I f β κ) (mark)
+    (sn : M.IsSetFunctionFromTo I s l α) (xa slots) (ib : M.mem i b)
     (word : Sbc_word_d α κ f e l s i x b V d t) (param : Sbc_param_d o u v f e)
     (fill : Senv_fill_d I ω u l s F) (up : Senv_update_d I F i x G)
     (all : M.IsSetFunctionFromTo I G ω X)
@@ -143,23 +142,22 @@ theoremₛ Sbc_word_d.match_l (hw : M.IsOmega ω) (dw : M.mem d ω)
   have val := sym.value_l fn mark sn xa fill up ja
   rintro (⟨eq,zu⟩ | ⟨ne,zy⟩)
   · have au := (val.resolve_right (fun h => h.1 eq)).2
-    exact au.trans zu.symm ▸ ja
+    balance [au.trans]
   · have ay := (val.resolve_left (fun h => ne h.1)).2
-    exact fn.2 a z y ay zy ▸ ja
+    balance [fn.2]
 
 /-- 同一条低实参串在每一种默认参数上精确重现原来的内部 Σ₁ 问题。 -/
-theoremₛ Sbc_translation_d.witness_l {φ : Sb_src 3}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
+theoremₛ Sbc_translation_d.witness_l {φ}
+    (hw) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
     (tu : M.TransitiveSet U) (wu : M.MemberSubset ω U)
     (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A o)
     (ax : M.MemberSubset α X) (kx : M.MemberSubset κ X)
-    (fn : M.IsSetInjectionFromTo I f β κ) (mark : Rd_entry_d α e f) (xa : M.mem x α)
+    (fn : M.IsSetInjectionFromTo I f β κ) (mark xa)
     (ha : Sformula_d I ω a m F r) (ha' : Sformula_d I ω a' n G r')
-    (fu : M.mem F U) (gu : M.mem G U) (dw : M.mem d ω) (slots : Sbc_slots_d b d V)
-    (ib : M.mem i b) (trans : Sbc_translation_d k U ω C b V d m F r n G r')
+    (fu : M.mem F U) (gu : M.mem G U) (dw slots ib) (trans : Sbc_translation_d k U ω C b V d m F r n G r')
     (lw : M.mem l ω) (sn : M.IsSetFunctionFromTo I s l α)
-    (word : Sbc_word_d α κ f e l s i x b V d t)
-    (ux : M.mem u X) (vx : M.mem v X) (param : Sbc_param_d o u v f e) :
+    (word)
+    (ux : M.mem u X) (vx : M.mem v X) (param) :
     Ssk_wit_d I ω c X u a i s x ↔ Ssk_wit_d I ω c X v a' i t e := by
   have iw := (hw.isOrdinal k).transitive _ dw i (slots.1 i ib)
   have ex := kx _ (fn.1.output_mem_of_pairMember mark)
@@ -172,7 +170,7 @@ theoremₛ Sbc_translation_d.witness_l {φ : Sb_src 3}
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
   rw [ssk_wit_decode_l I Z.1 lw sn' fill up,ssk_wit_decode_l I Z.1 dw tn' fill' up',
     satisfies_decode_l I Z.1 hs.1 ha space,satisfies_decode_l I Z.1 hs.1 ha' space]
-  exact trans.read_l Z hw tu wu sheet dw slots tr hs spec fu gu ha'.2.1 ha'.2.2 space
-    ((space Q).mpr qf) ((space Q').mpr qf') (word.match_l Z hw dw fn mark sn xa slots ib param fill up qf fill' up')
+  exact fillₛ trans.read_l via [ha'.2.1, ha'.2.2, (space Q).mpr qf, (space Q').mpr qf',
+    word.match_l Z hw dw fn mark sn xa slots ib param fill up qf fill' up']
 
 end YesMetaZFC.SetTheory.InnerModel

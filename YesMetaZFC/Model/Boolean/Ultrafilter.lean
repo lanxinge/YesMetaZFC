@@ -47,13 +47,13 @@ theoremₛ tarski_extension_l ..
         upward := by
           intro s t hs hst
           rcases hs with hsF | ⟨G, hG, hsG⟩
-          · exact Or.inl (F.upward hsF hst)
+          · balance [Or.inl, F.upward]
           · exact Or.inr ⟨G, hG, G.val.upward hsG hst⟩
         meet_mem := by
           intro s t hs ht
           rcases hs with hsF | ⟨G, hG, hsG⟩
           · rcases ht with htF | ⟨H, hH, htH⟩
-            · exact Or.inl (F.meet_mem hsF htF)
+            · balance [Or.inl, F.meet_mem]
             · exact Or.inr ⟨H, hH, H.val.meet_mem (H.property.2 s hsF) htH⟩
           · rcases ht with htF | ⟨H, hH, htH⟩
             · exact Or.inr ⟨G, hG, G.val.meet_mem hsG (G.property.2 t htF)⟩

@@ -19,8 +19,8 @@ theoremₛ ra_order_prefix_op_l (K : M.Models KPi) (ρ : Env M 1) {a p F B}
     (he : ∀ i q, Rd_entry_d i q F ↔ M.mem i a ∧ Ra_order_rec_d (ρ.bound 0) i q) :
     ra_order_op_s.schema.denote ρ F p := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨G, hg, hop, hG⟩ := rc_value_equation_l K ra_order_op_s ρ (ra_order_op_unique_l k ρ)
-    ((ra_order_rec_read_l k ρ a p).mpr hp)
+  obtain_dep ⟨G, hg, hop, hG⟩ := fillₛ rc_value_equation_l via
+    [ra_order_op_unique_l k ρ, (ra_order_rec_read_l k ρ a p).mpr hp]
   have e : F = G := Structure.IsSetRelation.eq_of_pairMember_iff k.1 (fn0_function_l k hf).1.1 hg
     (fun i q => (he i q).trans ((hG i q).trans (and_congr_right fun _ => ra_order_rec_read_l k ρ i q)).symm)
   exact e.symm ▸ hop
@@ -40,13 +40,13 @@ theoremₛ ra_order_witness_prefix_l (K ρ) {a p T}
     constructor
     · exact fun h => (ra_order_rec_read_l k ρ b q).mp (hf.value_l h)
     · intro h
-      obtain_dep ⟨v, _, hv⟩ := hf.function.2.1 b (hf.hereditary a ha b hb)
+      chaseₛ [hf.function, (hf.hereditary a ha b hb)] at b as ⟨v, _, hv⟩
       have e := ra_order_rec_unique_l K ((ra_order_rec_read_l k ρ b v).mp (hf.value_l hv)) h
       exact e ▸ hv
   refine ⟨G, hG, w, hw, ⟨hg.2.1, ?_, ?_⟩, read, hm⟩
   · intro b hb
-    obtain_dep ⟨v, hv, h⟩ := hf.function.2.1 b (hf.hereditary a ha b hb)
-    exact ⟨v, hv, (res.2 b v).mpr ⟨hb, h⟩⟩
+    chaseₛ [hf.function, (hf.hereditary a ha b hb)] at b as ⟨v, hv, h⟩
+    chaseₛ
   · exact fun b _ v _ w _ hv hw => ra_order_rec_unique_l K ((read b v).mp hv).2 ((read b w).mp hw).2
 
 theoremₛ ra_order_empty_in_l (K ρ) {C a p}
@@ -59,7 +59,7 @@ theoremₛ ra_order_empty_in_l (K ρ) {C a p}
     fun x hx => (empty x hx).elim⟩
   have entry b q : Rd_entry_d b q a ↔ M.mem b a ∧ Ra_order_rec_d (ρ.bound 0) b q :=
     iff_of_false (fun ⟨x, _, hx⟩ => empty x hx) (fun h => empty b h.1)
-  have op := ra_order_op_in_l k ρ cl tc ha ta ha (ra_order_prefix_op_l K ρ hp fn entry)
+  have op := ra_order_op_in_l k ρ cl tc ha ta ha (fillₛ ra_order_prefix_op_l via [])
     (fun _ ⟨_, ⟨x, _, hx⟩⟩ => (empty x hx).elim) (fun _ ⟨_, ⟨x, _, hx⟩⟩ => (empty x hx).elim)
   obtain_dep ⟨T, hT, tt, haT⟩ := rd_transitive_enclosed_l k cl.1 ha ta
   have cert : Rc_cert_d ra_order_op_s ρ a a T :=
@@ -99,19 +99,19 @@ theoremₛ ra_order_successor_in_l (K ρ) {C a b p q}
     constructor
     · exact fun h => (ra_order_rec_read_l k ρ i v).mp (c.value_l h)
     · intro h
-      obtain_dep ⟨u, _, hu⟩ := c.function.2.1 i (sub i hi)
+      chaseₛ [c.function] at i as ⟨u, _, hu⟩
       exact ra_order_rec_unique_l K ((ra_order_rec_read_l k ρ i u).mp (c.value_l hu)) h ▸ hu
   have fn : Fn0_d a B G := (cert.function.retarget_l fun i v hv =>
     tB v (c.function.bound_l ((gr.2 i v).mp hv).2).2)
   have op := ra_order_op_in_l k ρ cl tc hB tb (tc L hL G cert.graph)
-    (ra_order_prefix_op_l K ρ new fn read) (by
+    (fillₛ ra_order_prefix_op_l via []) (by
       intro r hr
       obtain_dep ⟨i, hir⟩ := hr
       obtain_dep ⟨hi, hir⟩ := (gr.2 i r).mp hir
       rcases (hs i).mp hi with hi | e
       · obtain_dep ⟨s, w, hs, hw, h⟩ := hsteps r ((hx r).mpr ⟨i, (read₀ i r).mpr
           ⟨hi, (ra_order_rec_read_l k ρ i r).mp (c.value_l hir)⟩⟩)
-        exact ⟨s, w, tB s hs, tB w hw, h⟩
+        balance via []
       · have e := k.1.eq_of_same_members i b e
         subst i
         have e := c.function.2.2 b hb r (c.function.bound_l hir).2 p (c.function.bound_l hbp).2 hir hbp

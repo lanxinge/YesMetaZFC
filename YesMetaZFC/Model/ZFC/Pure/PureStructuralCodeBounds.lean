@@ -29,14 +29,14 @@ theoremₛ pairing (hℳ : Theory.Models ℳ theory) {left right}
 
 theoremₛ numeral (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (number : Nat) :
-    membership ℳ ((finite_numeral_term number).eval env) (omega hℳ) := by
+    membership ℳ (numₘ(number).eval env) (omega hℳ) := by
   induction number with
   | zero =>
     change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .emptySet .nil) _
     rw [PureSyntaxOperator.zero_eq hℳ]
     exact zero_mem hℳ
   | succ number ih =>
-    change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor (.cons ((finite_numeral_term number).eval env) .nil)) _
+    change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor (.cons (numₘ(number).eval env) .nil)) _
     rw [PureSyntaxOperator.succ_eq hℳ]
     balance [succ_mem]
 
@@ -45,7 +45,7 @@ theoremₛ raw_node (hℳ) ..
     (hPayload : membership ℳ (payload.eval env) (omega hℳ)) :
     membership ℳ ((structural_raw_node_code_term tag payload).eval env) (omega hℳ) := by
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
-    (.cons ((E hℳ).function .godelPairing (.cons ((finite_numeral_term (structural_code_tag tag)).eval env) (.cons (payload.eval env) .nil))) .nil)) _
+    (.cons ((E hℳ).function .godelPairing (.cons (numₘ(structural_code_tag tag).eval env) (.cons (payload.eval env) .nil))) .nil)) _
   rw [PureSyntaxOperator.succ_eq hℳ]
   balance [succ_mem, pairing, numeral]
 
@@ -68,13 +68,13 @@ theoremₛ unary (hℳ) ..
     (env tag) (body : SetTerm bound free)
     (hBody : membership ℳ (body.eval env) (omega hℳ)) :
     membership ℳ ((structural_node_code_term tag [body]).eval env) (omega hℳ) :=
-  node hℳ env tag [body] (by simpa using hBody)
+  fillₛ node .. (by simpa using hBody)
 
 theoremₛ binary (hℳ) ..
     (env tag) (left right : SetTerm bound free)
     (hLeft : membership ℳ (left.eval env) (omega hℳ)) (hRight : membership ℳ (right.eval env) (omega hℳ)) :
     membership ℳ ((structural_node_code_term tag [left,right]).eval env) (omega hℳ) :=
-  node hℳ env tag [left,right] (by simpa using And.intro hLeft hRight)
+  fillₛ node .. (by simpa using And.intro hLeft hRight)
 
 theoremₛ term_at (hℳ) (depth code : Carrier ℳ)
     (hCode : (E hℳ).relation .isTermCodeAt (.cons depth (.cons code .nil))) :

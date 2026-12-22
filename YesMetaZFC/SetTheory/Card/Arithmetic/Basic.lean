@@ -11,7 +11,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sum` 是 `left + right`。 -/
-noncomputable def IsCardinalAddition {ℳ : Structure.{u}}
+noncomputable defₛ IsCardinalAddition {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sum left right : ℳ.Domain) : Prop :=
   ∃ leftSet rightSet union,
     ℳ.IsCardinalOf 𝕀 left leftSet ∧
@@ -20,16 +20,14 @@ noncomputable def IsCardinalAddition {ℳ : Structure.{u}}
           ℳ.IsUnionOfTwo union leftSet rightSet ∧
             ℳ.IsCardinalOf 𝕀 sum union
 /-- `product` 是 `left · right`。 -/
-noncomputable def IsCardinalMultiplication {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (product left right : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCardinalMultiplication .. (𝕀) (product left right : ℳ.Domain) : Prop :=
   ∃ leftSet rightSet cartesian,
     ℳ.IsCardinalOf 𝕀 left leftSet ∧
       ℳ.IsCardinalOf 𝕀 right rightSet ∧
         ℳ.IsCartesianProduct 𝕀 cartesian leftSet rightSet ∧
           ℳ.IsCardinalOf 𝕀 product cartesian
 /-- `power` 是 `base ^ exponent`。 -/
-noncomputable def IsCardinalExponentiation {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (power base exponent : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCardinalExponentiation .. (𝕀) (power base exponent : ℳ.Domain) : Prop :=
   ∃ baseSet exponentSet space,
     ℳ.IsCardinalOf 𝕀 base baseSet ∧
       ℳ.IsCardinalOf 𝕀 exponent exponentSet ∧

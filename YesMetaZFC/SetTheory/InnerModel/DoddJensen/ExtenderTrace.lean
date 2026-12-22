@@ -12,7 +12,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
-theoremₛ Dj_stock_d.trace_l {P : M.Domain → Prop} (pool : Dj_stock_d κ A G P)
+theoremₛ Dj_stock_d.trace_l {P} (pool : Dj_stock_d κ A G P)
     (ct : P T) (at' : M.MemberSubset A T)
     {n} (h : Fin n → M.Domain) (hg : ∀ t, M.mem (h t) G)
     {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) :

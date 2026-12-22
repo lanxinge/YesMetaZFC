@@ -24,14 +24,14 @@ theoremₛ nu_small_member_l {κ U X μ e}
     have values ξ (hξ : M.mem ξ A) : ∃ x, Rd_entry_d ξ x f.graph ∧ M.mem x X := by
       obtain_dep ⟨x, y, hx, hy, hxy⟩ := member ξ hξ
       exact ⟨x, hx, c.function.2 ξ y X hy (constant ξ (hU.1.1 A hA ξ hξ)) ▸ hxy⟩
-    obtain ⟨ξ, hξ⟩ := hU.2.1 A hA
+    obtainₛ ξ from hU.2.1 A hA
     obtain_dep ⟨a, _, ha⟩ := values ξ hξ
     obtainₛ R, range := ⟪ranₛ(f.graph)⟫ via f.function, f.domain
     have fn : M.IsSetFunctionFromTo I f.graph κ R :=
       ⟨f.function, f.domain, fun ξ hξ => (f.total_l I hξ).imp fun x hx => ⟨(range x).mpr ⟨ξ, hx⟩, hx⟩⟩
     obtain_dep ⟨g, cut⟩ := mh_cut_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fn) ha
-    obtain_dep ⟨x, B, hx, hB, fiber, _⟩ := nm_small_fiber_l hZF hU complete hμ small cut.1
-    obtain_dep ⟨d, hd⟩ := nu_const_exists_l I hZF (κ := κ) x
+    obtain_dep ⟨x, B, hx, hB, fiber, _⟩ := fillₛ nm_small_fiber_l via [cut.1]
+    obtainₛ d from nu_const_exists_l I hZF (κ := κ) x
     obtain_dep ⟨C, hC, ca, cb⟩ := hU.1.2.2.2 A B hA hB
     refine_pack ⟨x, hx, d, hd, C, hC, fun ζ hζ => ?_⟩
     obtain_dep ⟨y, fy, hy⟩ := values ζ (ca ζ hζ)
@@ -51,7 +51,7 @@ theoremₛ nu_small_pred_l ..
   intro p
   refine Quotient.inductionOn p (fun f => ?_)
   change Nu_mem_d I U f c ↔ ∃ x, M.mem x X ∧ Nu_image_d I hU.1 x (nu_class_l I hU.1 f)
-  refine (nu_small_member_l hZF hU complete hμ small hc f).trans ?_
+  refine (fillₛ nu_small_member_l via [f]).trans ?_
   exact ⟨fun ⟨x, hx, d, hd, eq⟩ => ⟨x, hx, d, hd, ((nu_class_eq_l I hU.1 f d).mpr eq).symm⟩,
     fun ⟨x, hx, d, hd, eq⟩ => ⟨x, hx, d, hd, (nu_class_eq_l I hU.1 f d).mp eq.symm⟩⟩
 
@@ -67,7 +67,7 @@ theoremₛ nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x}
   have regular := measurable.regular_l I hZF
   obtain_dep ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
   obtain_dep ⟨μ, hμ, e, he⟩ := fillₛ ZFC.inaccessible_level_small_l via [measurable.strong_limit_l I hZFC]
-  obtainₛ i, hi := ⟪x ↪ W⟫ using I via ((v_transitive_l I hW) x hxW)
+  letₛ i := ⟪x ↪ W⟫ using I via ((v_transitive_l I hW) x hxW)
   obtainₛ j, hj := ⟪e ∘ i⟫ via hi, he
   balance [nu_small_pred_l]
 

@@ -11,10 +11,10 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def ra_fin_rud_m {n} (a b c d u v w z : Term n) : Formula 1 n :=
+private noncomputable defₛ ra_fin_rud_m {n} (a b c d u v w z : Term n) : Formula 1 n :=
   rd_all_m fun r => .imp (rd_graph_m r a b c d) (rd_graph_m r u v w z)
 
-@[simp] private theoremₛ ra_fin_rud_m_freeClosed {n} (a b c d u v w z : Term n)
+@[simp] private theoremₛ ra_fin_rud_m_freeClosed .. (a b c d u v w z)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = []) (hd : d.freeSupport = [])
     (hu : u.freeSupport = []) (hv : v.freeSupport = []) (hw : w.freeSupport = []) (hz : z.freeSupport = []) :
     (ra_fin_rud_m a b c d u v w z).FreeClosed :=

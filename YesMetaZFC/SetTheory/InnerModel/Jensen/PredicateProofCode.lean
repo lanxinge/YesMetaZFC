@@ -92,7 +92,7 @@ theoremₛ ra_pc_unique_l (Z) {A F G T U n m c x y}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let ρ : Env M 2 := ⟨fun i => [G, F].get i, fun _ => T⟩
-  let φ : UnarySchema 2 := { code := closedₛ ra_pc_agree_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ set! (n G F) ⟪⌜ra_pc_agree_m⌝ₚ(F, G, n)⟫ }
   have sat i : φ.denote ρ i ↔ Ra_pc_agree_d F G i := by
     simp only [φ, schema_read, ra_pc_agree_sat_l Z.1]; rfl
   apply (sat n).mp ((KPi.models_iff_l.mp K).2 φ ρ ?_ n) c x y m hx hy

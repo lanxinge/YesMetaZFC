@@ -31,7 +31,7 @@ theoremₛ sg_set_build_l (hZF : M.Models ZF) {ω e n b p}
   obtain_dep ⟨m, G, u, all, quant⟩ := sfm_all_l I hZF hω iff.program hp iff.root
   refine_pack ⟨m, G, u, all.program, all.root, fun c X R E f A model trans hE hf ha => ?_⟩
   have fn := (hE f).mp hf
-  have hA := fn.output_mem_of_pairMember ha
+  chaseₛ as hA : M.mem A X
   have body x g (hx : M.mem x X) (update : Senv_update_d I f p x g) :
       Ssat_d I X R E G₂ m₂ u₂ g ↔
         (M.mem x A ↔ ∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x f) := by
@@ -45,14 +45,14 @@ theoremₛ sg_set_build_l (hZF : M.Models ZF) {ω e n b p}
     have entries : (∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x g) ↔
         ∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x f :=
       exists_congr fun i => and_congr_right fun hi => and_congr_right fun _ => (agree i x (np i hi)).symm
-    exact (both X R E g hg).trans (iff_congr ((rel X R E g x A hE hg px bA).trans member) (old.trans entries))
+    exact (both X R E g hg).trans (iff_congr ((fillₛ rel via [R]).trans member) (old.trans entries))
   refine (quant X R E f hE hf).trans ⟨?_, ?_⟩
   · intro all x
     by_cases hx : M.mem x X
     · obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF fn hp hx
       balance [Iff.mp, body, all]
     · exact iff_of_false (fun h => hx (trans A hA x h))
-        (fun ⟨_, _, _, h⟩ => hx (fn.output_mem_of_pairMember h))
+        (fun ⟨_, _, _, h⟩ => hx (by chaseₛ))
   · exact fun all x g hx update => (body x g hx update).mpr (all x)
 
 end YesMetaZFC.SetTheory.Internal

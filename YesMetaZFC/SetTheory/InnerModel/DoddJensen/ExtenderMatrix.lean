@@ -43,19 +43,19 @@ theoremₛ dj_pool_exists_l (host : Dj_host_d κ Λ) (A : M.Domain) : ∃ G, Dj_
   exact ⟨G, host, fun f => (sep f).trans (and_congr
     ((hS f).trans ⟨fn0_of_function_l k, fn0_function_l k⟩) Iff.rfl)⟩
 
-def Dj_apply_d (f g : M.Domain) (P : M.Domain → M.Domain → Prop) (i l : M.Domain) : Prop :=
+defₛ Dj_apply_d (f g : M.Domain) (P : M.Domain → M.Domain → Prop) (i l : M.Domain) : Prop :=
   ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d l y g ∧ P x y
 
 omit Z in
 theoremₛ dj_apply_iff_l {i l x y} (ff : Fn0_d κ A f) (fg : Fn0_d κ A g)
-    (ix : Rd_entry_d i x f) (ly : Rd_entry_d l y g) (P : M.Domain → M.Domain → Prop) :
+    (ix : Rd_entry_d i x f) (ly : Rd_entry_d l y g) (P) :
     Dj_apply_d f g P i l ↔ P x y := by
   refine ⟨?_, fun h => ⟨x, y, ix, ly, h⟩⟩
   rintro ⟨u, v, iu, lv, uv⟩
   chaseₛ
 
 /-- 先用代表函数构造矩阵，再用低部的一致性将它放入原层。 -/
-theoremₛ Dj_stock_d.matrix_l {P : M.Domain → Prop} {Q}
+theoremₛ Dj_stock_d.matrix_l {P} {Q}
     (sq : M.IsCartesianProduct I Q κ κ)
     (cq : P Q) (full : ∀ R, M.MemberSubset R Q → P R → M.mem R X)
     (pool : Dj_stock_d κ A G P) (ct : P T) (at' : M.MemberSubset A T)
@@ -81,13 +81,12 @@ theoremₛ Dj_stock_d.matrix_l {P : M.Domain → Prop} {Q}
     simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1,
       rd_entry0_sat_l Z.1, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨R, cr, sep⟩ := pool.sep cq ψ η
-    (Fin.cases ck (Fin.cases ct (Fin.cases cf (Fin.cases cg par))))
+  obtain_dep ⟨R, cr, sep⟩ := pool.sep cq ψ η (by rowₛ)
   refine ⟨R, full R (fun p hp => ((sep p).mp hp).1) cr, fun i ik l lk => ⟨?_, ?_⟩⟩
   · rintro ⟨p, pair, pr⟩
     obtain_dep ⟨a, _, b, _, tag, x, _, y, _, ix, ly, val⟩ := (read p).mp ((sep p).mp pr).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
-    exact ⟨x, y, ix, ly, val⟩
+    balance via []
   · rintro ⟨x, y, ix, ly, val⟩
     obtain_dep ⟨p, pair⟩ := I.total i l
     exact ⟨p, pair, (sep p).mpr ⟨(sq p).mpr ⟨i, ik, l, lk, pair⟩, (read p).mpr

@@ -83,8 +83,8 @@ noncomputable def project_bound_index
           Variable.index] using ih previous
 
 /-- 将 Project 的 `Fin` 重命名提升为内在保排序变量重命名。 -/
-noncomputable def project_bound_renaming
-    {sourceDepth targetDepth : Nat}
+noncomputable defₛ project_bound_renaming
+    {sourceDepth targetDepth}
     (indexMap : Fin sourceDepth → Fin targetDepth) :
     VariableRenaming (project_bound_context sourceDepth)
       (project_bound_context targetDepth) := by
@@ -94,17 +94,17 @@ noncomputable def project_bound_renaming
   exact project_bound_variable (indexMap (project_bound_index entry))
 
 @[simp] theoremₛ project_bound_renaming_variable
-    {sourceDepth targetDepth}
-    (indexMap : Fin sourceDepth → Fin targetDepth)
+    ..
+    (indexMap)
     (entry : Fin sourceDepth) :
     project_bound_renaming indexMap (project_bound_variable entry) =
       project_bound_variable (indexMap entry) := by
   simp [project_bound_renaming]
 
 /-- Project 重命名穿过一个 binder 时的有限位置映射。 -/
-noncomputable def project_lift_index_map
-    {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) :
+noncomputable defₛ project_lift_index_map
+    ..
+    (indexMap) :
     Fin (sourceDepth + 1) → Fin (targetDepth + 1) :=
   _root_.YesMetaZFC.SetTheory.BoundEmbedding.lift indexMap
 
@@ -144,7 +144,7 @@ theoremₛ project_bound_renaming_lift
         VariableRenaming.lift, Variable.index]
 
 /-- 自由闭合 Project 项的内在翻译。 -/
-noncomputable def project_term {depth : Nat}
+noncomputable defₛ project_term {depth}
     (term : Project.Term depth)
     (hClosed : term.freeSupport = []) :
     SetTerm (project_bound_context depth) [] :=
@@ -193,13 +193,13 @@ theoremₛ project_term_bind_bound
   balance [project_term_rename]
 
 /-- Project 隶属原子的 FormalSystem 版本。 -/
-noncomputable def project_mem {bound : SetContext}
+noncomputable defₛ project_mem {bound}
     (left right : SetTerm bound []) : SetFormula bound [] :=
   .rel RelationSymbol.membership
     (.cons left (.cons right .nil))
 
 /-- 自由闭合 Project 公式的内在翻译。 -/
-noncomputable def project_formula {availableStage : Nat} :
+noncomputable defₛ project_formula {availableStage} :
     {depth : Nat} →
       (formula : Project.Formula availableStage depth) →
       formula.FreeClosed →
@@ -277,8 +277,8 @@ theoremₛ project_formula_rename
       project_term_bind_bound indexMap right hClosed.2]
   | atom symbol hStage arguments =>
     cases symbol <;>
-      have hLeft := project_term_bind_bound indexMap (arguments 0) (hClosed 0) <;>
-      have hRight := project_term_bind_bound indexMap (arguments 1) (hClosed 1) <;>
+      haveₛ hLeft := project_term_bind_bound via [indexMap, hClosed 0] <;>
+      haveₛ hRight := project_term_bind_bound via [indexMap, hClosed 1] <;>
       simp [project_formula, _root_.YesMetaZFC.SetTheory.Definitional.Formula.rename,
         _root_.YesMetaZFC.SetTheory.Definitional.Formula.bind,
         _root_.YesMetaZFC.SetTheory.Definitional.TermVector.get_bind,
@@ -303,11 +303,11 @@ theoremₛ project_formula_rename
     simpa only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.rename,
       project_bound_renaming_lift] using ih (project_lift_index_map indexMap) hClosed
 /-- Project 句子的 FormalSystem 闭句像。 -/
-noncomputable def project_sentence (sentence : Project.Sentence) : SetSentence :=
+noncomputable defₛ project_sentence (sentence : Project.Sentence) : SetSentence :=
   project_formula sentence.formula sentence.freeClosed
 
 /-- Project 句子的直接 Quine 结构码。 -/
-noncomputable def project_sentence_code (sentence : Project.Sentence) : Code :=
+noncomputable defₛ project_sentence_code (sentence) : Code :=
   fs_quote (project_sentence sentence)
 
 end QuineEncoding

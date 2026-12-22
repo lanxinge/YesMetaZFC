@@ -13,8 +13,8 @@ private theoremₛ nr_pair_bound_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
   have power_tr {V P : M.Domain} (h : M.TransitiveSet V) (p : M.IsPowerSetOf P V) :
       M.TransitiveSet P :=
     fun a ha b hb => (p b).mpr (h b ((p a).mp ha b hb))
-  obtain ⟨P,hP⟩ := power A
-  obtain ⟨B,hB⟩ := power P
+  obtainₛ P from power A
+  obtainₛ B from power P
   have trP := power_tr tr hP
   refine ⟨B,power_tr trP hB,fun a ha => (hB a).mpr (trP a ((hP a).mpr (tr a ha))),?_⟩
   intro x y p hx hy h
@@ -29,16 +29,16 @@ set_predicate Nr_pair_cover_d / nr_pair_cover_m (X Y) in M using ext :=
 
 /-- 每一层容纳前一层及其全部有序对，底层容纳原数字域。
     深度由要检查的固定语法决定。 -/
-noncomputable def Nr_pair_tower_d (ω : M.Domain) : Nat → M.Domain → Prop
+noncomputable defₛ Nr_pair_tower_d (ω : M.Domain) : Nat → M.Domain → Prop
   | 0, A => M.MemberSubset ω A
   | n+1, A => ∃ X, Nr_pair_tower_d ω n X ∧ Nr_pair_cover_d X A
 
-noncomputable def nr_pair_tower_m {d} (n : Nat) (ω A : Term d) : Formula 1 d :=
+noncomputable defₛ nr_pair_tower_m {d} (n : Nat) (ω A : Term d) : Formula 1 d :=
   match n with
   | 0 => Formula.subset ω A
   | k+1 => .existsE (.conj (nr_pair_tower_m k ω.weaken .newest) (nr_pair_cover_m .newest A.weaken))
 
-theoremₛ nr_pair_tower_closed_l {d} (n : Nat) (ω A : Term d) (w : ω.freeSupport = []) (a : A.freeSupport = []) :
+theoremₛ nr_pair_tower_closed_l {d} (n ω A) (w : ω.freeSupport = []) (a : A.freeSupport = []) :
     (nr_pair_tower_m n ω A).FreeClosed := by
   induction n generalizing d with
   | zero => exact (Formula.subset_freeClosed_iff ..).mpr ⟨w,a⟩
@@ -64,7 +64,7 @@ theoremₛ nr_pair_tower_exists_l (kp : M.Models KP) (power)
     ∃ B, M.TransitiveSet B ∧ M.MemberSubset A B ∧ Nr_pair_tower_d ω d B := by
   induction d with
   | zero =>
-    obtainₛ B, hB := ⟪A ∪ ω⟫
+    letₛ B := ⟪A ∪ ω⟫
     refine ⟨B,?_,fun a ha => (hB a).mpr (.inl ha),fun a ha => (hB a).mpr (.inr ha)⟩
     intro a ha b hb
     exact (hB b).mpr (((hB a).mp ha).elim (fun h => .inl (trA a h b hb)) (fun h => .inr (trω a h b hb)))
@@ -93,7 +93,7 @@ theoremₛ Nr_grid_d.key_bound_l {A ω} {X Y} (g : Nr_grid_d ω X Y)
       have ⟨wD,xD⟩ := ih low
       refine ⟨fun x hx => sub x (wD x hx),fun n hn => ?_⟩
       by_cases h : n ≤ j
-      · exact fun p hp => sub p (xD n h p hp)
+      · balance via []
       · have eq : n = j+1 := by omega
         subst n
         intro p hp

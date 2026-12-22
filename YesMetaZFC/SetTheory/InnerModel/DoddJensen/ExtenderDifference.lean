@@ -24,12 +24,11 @@ theoremₛ Dj_base_d.distinguish_l {γ ε}
   obtain_dep ⟨_, _, lx⟩ := s.level
   have tr := ja_value_trans_l K lx
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .imp (.iff (.mem .newest (.bound 1)) (.mem .newest (.bound 2)))
-      (Formula.extensionalEq (.bound 1) (.bound 2))
+    code := closedₛ set! (x y z) ⟪(x ∈ y ↔ x ∈ z) → y = z⟫
     delta0 := deltaₛ .imp (.iff (.mem ..) (.mem ..)) (.atom ..) }
   intro f g fg gg
   let h : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
-  obtain_dep ⟨r, rg, test⟩ := s.select_l Z ly cy cv ran pool h (Fin.cases fg (fun _ => gg))
+  obtain_dep ⟨r, rg, test⟩ := s.select_l Z ly cy cv ran pool h (by rowₛ)
     pool.1.1 (fun _ p => p) φ (by
     intro i _ a b _ par
     let x := a 0
@@ -65,27 +64,25 @@ def Dj_projectable_d (κ X A G : M.Domain) : Prop :=
   ∀ p f, M.mem p X → Fn0_d κ κ p → M.mem f G → ∃ g, M.mem g G ∧ Cp0_d κ κ A p f g
 
 include Z in
-theoremₛ Dj_stock_d.reindex_l {P : M.Domain → Prop} {T} (pool : Dj_stock_d κ A G P) (ct : P T) (at' : M.MemberSubset A T)
+theoremₛ Dj_stock_d.reindex_l {P} {T} (pool : Dj_stock_d κ A G P) (ct : P T) (at' : M.MemberSubset A T)
     (inside : ∀ p, M.mem p X → Fn0_d κ κ p → P p) : Dj_projectable_d κ X A G := by
   intro p f px fp fg
   obtain ⟨ff, cf⟩ := (pool.read f).mp fg
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 1) .newest (.bound 4))
-      (rd_entry0_m .newest (.bound 2) (.bound 5)))
+    code := closedₛ set! (x y z u v) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases p (fun _ => f)), fun _ => κ⟩
   have read i y : φ.denote ρ y i ↔ ∃ x, M.mem x κ ∧ Rd_entry_d i x p ∧ Rd_entry_d x y f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,cg,fn,pick⟩ := pool.select ct φ ρ
-    (Fin.cases pool.index (Fin.cases (inside p px fp) (fun _ => cf))) (by
+  obtain_dep ⟨g,cg,fn,pick⟩ := pool.select ct φ ρ (by rowₛ [pool.index, inside p px fp, cf]) (by
       intro i ik
       obtain_dep ⟨x,xk,ix⟩ := fp.2.1 i ik
       obtain_dep ⟨y,ya,xy⟩ := ff.2.1 x xk
-      exact ⟨y,at' y ya,(read i y).mpr ⟨x,xk,ix,xy⟩⟩)
+      balance via [])
   have type := fn.retarget_l (C := A) fun i y iy => by
     obtain_dep ⟨_,_,_,xy⟩ := (read i y).mp (pick i y iy)
-    exact (ff.bound_l xy).2
+    chaseₛ
   refine ⟨g,(pool.read g).mpr ⟨type,cg⟩,type,fun i ik => ?_⟩
   obtain_dep ⟨y,ya,iy⟩ := type.2.1 i ik
   balance via [(read i y).mp (pick i y iy)]

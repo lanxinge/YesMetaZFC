@@ -53,7 +53,7 @@ theoremₛ decode_exists_l (B Z) {v}
     · exact GhSyntax.left_pr
     · exact GhSyntax.right_pr
     · exact GhSyntax.rest_pr
-  obtain_dep ⟨g, hg⟩ := Classical.axiomOfChoice (fun j => primitive_graph_l B Z (pr j))
+  obtainₛ g from Classical.axiomOfChoice (fun j => primitive_graph_l B Z (pr j))
   exact ⟨g, num, fun j => (hg j).1.1, fun j n => (hg j).2 n _ _ (num n) (num _)⟩
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth
@@ -146,7 +146,7 @@ theoremₛ observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   let y : (native_l M).Carrier .set := ⟨x, hx⟩
   have fr : Assigned_d M v (η.pushFree y).freeVal f := by balance [assign_push_l, B.natural]
   refine ⟨y, fun φ hφ => ?_⟩
-  obtain_dep ⟨t, ht⟩ := (accept (enc φ)).mp ⟨φ, hφ, rfl⟩
+  obtainₛ t from (accept (enc φ)).mp ⟨φ, hφ, rfl⟩
   let j := Arithmetic.NatPairing.pair_l (enc φ) t
   have eq : pick j = enc φ := by simp only [pick, j, ht, ite_true, Arithmetic.PrimitiveRecursive.fst_pair_l]
   haveₛ good := all via [ns_above_l K B.natural hd nd ⟨j, num j⟩, edge j _ _ (num _) (num _)]

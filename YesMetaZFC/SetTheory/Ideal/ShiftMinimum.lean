@@ -51,21 +51,21 @@ theoremₛ oc_shift_pull_l (ok : M.IsOrdinal κ) (s : Ot_shift_d I κ a b f)
   refine ev_finite_pull_l I Z (s.inject_l I Z ok) ?_ fin
   intro y yp
   rcases av y yp with ya | nb
-  · exact ⟨y,s.fix_l I ya⟩
+  · balance [s.fix_l]
   rcases ok.compare_eq_l Z.1 (pk y yp) s.2.1 with eq | yb | by'
-  · exact ⟨a,eq.symm ▸ s.move_l I⟩
+  · balance [eq.symm, s.move_l]
   · exact (nb yb).elim
-  · exact s.onto_l I (pk y yp) by'
+  · balance [s.onto_l]
 
 /-- 从第一处越界的坐标之前选一个空位。删去这段空隙就严格减小了支撑。 -/
-theoremₛ oc_support_min_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ)
+theoremₛ oc_support_min_l (hw reg)
     (ik : M.mem i κ) (di : M.mem δ i) (lim : M.IsLimitOrdinal i)
     (ne : ∃ p, M.mem p R) (fam : ∀ p, M.mem p R → Finite_d I ω p ∧ M.MemberSubset p κ)
     (pull : ∀ ⦃a b f p⦄, M.mem δ a → Ot_shift_d I κ a b f → M.mem p R → Oc_avoid_d a b p →
       ∃ q, M.mem q R ∧ Ev_image_d I f q p) :
     ∃ p, M.mem p R ∧ M.MemberSubset p i := by
   have ok := reg.isCardinal.1
-  obtain_dep ⟨p,pr,least⟩ := op_least_l Z I hw ok ne fam
+  obtain_dep ⟨p,pr,least⟩ := fillₛ op_least_l via []
   obtain ⟨fin,pk⟩ := fam p pr
   refine ⟨p,pr,?_⟩
   intro x xp
@@ -78,7 +78,7 @@ theoremₛ oc_support_min_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ)
   have bk := pk b bp
   have acc : Oc_acc_d i i := ⟨⟨δ,di,di⟩,fun z zi =>
     (lim.2.2 z zi).imp fun _ h => ⟨h.1,h.2,h.1⟩⟩
-  obtain_dep ⟨a,_,da,ai,bd⟩ := oc_after_finite_l I Z hw ok fin ik acc di
+  obtain_dep ⟨a,_,da,ai,bd⟩ := fillₛ oc_after_finite_l via []
   have ab := ((ok.compare_eq_l Z.1 ik bk).imp_right (fun h => h.resolve_right bi)).elim
     (fun eq => eq ▸ ai) (fun ib => (ok.mem bk).transitive i ib a ai)
   have av : Oc_avoid_d a b p := by
@@ -94,7 +94,7 @@ theoremₛ oc_support_min_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ)
   obtain_dep ⟨q,qr,im⟩ := pull da s pr av
   have move : ¬ M.PairMember I b b f := fun bb =>
     KP.mem_irrefl_d k b ((s.order_l I (s.move_l I) bb).mp ab)
-  have lt := s.support_lt_l I Z ok hw fin pk (fam q qr).2 im bp move
+  haveₛ lt := s.support_lt_l via [(fam q qr).2]
   rcases least q qr with eq | gt
   · exact Op_lt_d.irrefl_l (eq ▸ lt)
   · exact lt.asymm_l k (fun v vp => ok.mem (pk v vp)) gt

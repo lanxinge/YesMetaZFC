@@ -14,7 +14,7 @@ universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
 /-- 递归步的两个配对见证保持为关系，不选择任何内部数。 -/
-noncomputable def iteration_l (R : num_l ℳ → num_l ℳ → Prop) (a i v w : num_l ℳ) : Prop :=
+noncomputable defₛ iteration_l (R : num_l ℳ → num_l ℳ → Prop) (a i v w : num_l ℳ) : Prop :=
   ∃ p q, Pairing.graph_l i v p ∧ Pairing.graph_l a p q ∧ R q w
 
 noncomputable def relation_l : code_m → num_l ℳ → num_l ℳ → Prop
@@ -28,7 +28,7 @@ noncomputable def relation_l : code_m → num_l ℳ → num_l ℳ → Prop
       PA.History.graph_l (relation_l c)
         (iteration_l (relation_l d)) a n y
 
-theoremₛ iteration_sat_m (G : History.binary_m) (R : num_l ℳ → num_l ℳ → Prop)
+theoremₛ iteration_sat_m (G : History.binary_m) (R)
     (hG : ∀ {Γ Δ} (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num),
       (G s t).satisfies η ↔ R (s.eval η) (t.eval η))
     {Γ Δ} (η : Env ℳ Γ Δ) (x i a d : Term signature_m Γ Δ .num) :
@@ -111,7 +111,7 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
       obtain_dep ⟨b, hb, hcb⟩ := hc a
       refine ⟨b, ⟨a, ha, hb⟩, ?_⟩
       rintro z ⟨v, hv, hz⟩
-      exact hcb z (hda v hv ▸ hz)
+      balance [hcb]
   | prec c d hc hd =>
       let R := relation_l (ℳ := ℳ) c
       let S := iteration_l (relation_l (ℳ := ℳ) d)
@@ -143,7 +143,7 @@ theoremₛ total_m (c x) : ∃ y, relation_l c x y := by
 
 theoremₛ unique_m (c) {x y z : num_l ℳ} (hy : relation_l c x y) (hz : relation_l c x z) : y = z := by
   obtain_dep ⟨a, _, h⟩ := exists_unique_m hPA c x
-  exact (h y hy).trans (h z hz).symm
+  balance [h]
 
 end YesMetaZFC.Model.Arithmetic.PrimitiveRecursive
 end _merged_1_Totality

@@ -14,7 +14,7 @@ local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "k" => ZF.modelsKP L
 
 /-- 原 Pmax 最大性的结论使用原泛型名字商、该商自己的两个 Hartogs 高度及非平稳理想。 -/
-noncomputable def Co_pmax_max_d (ω Ω z B₀ : M.Domain) (A₀ : (N).Domain) (ψ : Co_matrix_m 2) : Prop :=
+noncomputable defₛ Co_pmax_max_d (ω Ω z B₀ : M.Domain) (A₀ : (N).Domain) (ψ : Co_matrix_m 2) : Prop :=
   ∃ w h z₀ C S : (N).Domain, w.val = ω ∧ h.val = Ω ∧ z₀.val = z ∧ Co_pmax_poset_d L w h z₀ C S ∧
       ∀ G₀, Generic_d N C S C G₀ →
         let E := extension_l N L C S C G₀
@@ -35,7 +35,7 @@ theoremₛ co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z} {A
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (sub : M.MemberSubset A₀.val B₀) (ψ : Co_matrix_m 2)
+    (sub : M.MemberSubset A₀.val B₀) (ψ)
     (rank : V_d I d.η V) (bV : M.mem B V) (rV : M.mem R V)
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
     (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
@@ -44,11 +44,11 @@ theoremₛ co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z} {A
     (names : ∀ i, Check_d M b ([ω,d.Q,d.F,d.Tpos].get i) (tn i))
     (forces : Forces_d M B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ⟨tn,fun _ => B⟩ b) :
     Co_pmax_max_d CM ω Ω z B₀ A₀ ψ := by
-  obtain_dep ⟨w,h,z₀,C,S,ew,eh,ez,hwN,_,ord,outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w,h,z₀,C,S,ew,eh,ez,hwN,_,ord,outer⟩ := fillₛ co_pmax_lr_l via []
   obtain_dep ⟨w₁,h₁,z₁,C₁,S₁,ew₁,eh₁,ez₁,ord₁,ideal⟩ :=
-    co_pmax_generic_ideal_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_generic_ideal_lr_l via [])
   obtain_dep ⟨w₂,h₂,z₂,C₂,S₂,ew₂,eh₂,ez₂,ord₂,choice⟩ :=
-    co_pmax_zfc_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_zfc_lr_l via [])
   have e₁ : w₁ = w := Subtype.ext (ew₁.trans ew.symm)
   have f₁ : h₁ = h := Subtype.ext (eh₁.trans eh.symm)
   have g₁ : z₁ = z₀ := Subtype.ext (ez₁.trans ez.symm)

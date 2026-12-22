@@ -68,8 +68,8 @@ theoremₛ Ra_generated_d.core_small_l {ρ p}
     obtain_dep ⟨_, _, _, _, _, _, _, seed, hull⟩ := gen
     exact hull.1 p ((seed p).mpr (.inr rfl))
   let q : D.Domain := ⟨p, cx.transitive_l Z px⟩
-  obtain_dep ⟨w, d, b, wo, wo', ed, inf, db, ⟨_, bd⟩⟩ := dj_ordinal_size_l C hw ok wk
-  obtainₛ s, hs := ⟪d ∪ {d}⟫ via l
+  obtain_dep ⟨w, d, b, wo, wo', ed, inf, db, _, bd⟩ := dj_ordinal_size_l C hw ok wk
+  letₛ s := ⟪d ∪ {d}⟫ via l
   have rs : D.MemberSubset r s := by
     intro i hi
     refine (hs i).mpr ?_

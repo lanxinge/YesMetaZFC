@@ -38,7 +38,7 @@ theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : 
   have gW := v_relation_mem_l I rank lim dW (fun p hp => by
     obtain_dep ⟨x,y,hp'⟩ := en.1.1 p hp
     have xy : M.PairMember I x y g := ⟨p,hp',hp⟩
-    exact ⟨x,en.input_mem_of_pairMember xy,y,club.1.1 y (en.output_mem_of_pairMember xy),hp'⟩)
+    exact ⟨x,by chaseₛ,y,club.1.1 y (by chaseₛ),hp'⟩)
   have tr := v_transitive_l I rank
   let w : N.Domain := ⟨ω,wW⟩
   let a : N.Domain := ⟨A,aW⟩
@@ -53,11 +53,11 @@ theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : 
     ⟨fun h => ⟨⟨x,tr a.val a.property x h⟩,h,rfl⟩,fun ⟨y,h,eq⟩ => eq ▸ h⟩
   have regN : N.IsRegularCardinal J α :=
     image_regular_down_l zw Z Subtype.val (fun _ _ eq => Subtype.ext eq) full reg
-  obtain_dep ⟨b,eq,s'⟩ := Cr_sharp_at_d.in_transitive_l Z s tr zw wW aW dW hW gW
+  obtain_dep ⟨b,eq,s'⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [zw]
   refine_pack ⟨w,a,α,b,rfl,rfl,rfl,eq,bn,⟨_,_,s'⟩,?_⟩
   obtain_dep ⟨_,_,c',R',_,hw',ab',tc',_,_,lev',src',tasks',club',_,_,bp',ind'⟩ := s'
   intro r
-  exact (cr_sharp_read_l zw hw' ab' regN tc' lev' src' club' ind' tasks' bp' r).trans
+  exact (fillₛ cr_sharp_read_l via [hw', r]).trans
     (show M.mem r.val b.val ↔ M.mem r.val D by rw [eq])
 
 /-- 原地面秩模型使用同一滤子得到实际名字商。商内固定高度的 sharp 公式
@@ -100,13 +100,13 @@ theoremₛ cr_rank_extension_sharp_l (CM : M.Models ZFC)
   let L := extension_l N ZN Q T z (G ∘ Subtype.val)
   have full := smem_full_l K s (v_transitive_l K rank)
   have vi : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  let OM := image_cond_order_l (ZF.modelsKP ZN) ZM.1 Subtype.val vi full O
+  let OM := fillₛ image_cond_order_l via [ZF.modelsKP ZN, ZM.1, vi]
   let ZE := preserves_zf_l OM ZM g
   let J := kp_pair_l (ZF.modelsKP ZE)
-  let ZL := preserves_zf_l O ZN (g.ground_pull_l (ZF.modelsKP ZN) ZM.1 Subtype.val vi full)
+  let ZL := preserves_zf_l O ZN (fillₛ g.ground_pull_l via [ZF.modelsKP ZN, ZM.1, vi])
   obtain_dep ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := rank_extension_l CM s hw wm reg strong rank ZN O g gb e ei ef ec
-  obtain_dep ⟨μ,μm,size⟩ := ZFC.inaccessible_member_small_l CM hw wm reg strong rank Q.property
-  obtain_dep ⟨re,st⟩ := small_inaccessible_l CM hw wm size μm reg strong OM g gb e ei ef ec
+  obtain_dep ⟨μ,μm,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [Q.property]
+  obtain_dep ⟨re,st⟩ := fillₛ small_inaccessible_l via [ei]
   have em {x y : M.Domain} : E.mem (e x) (e y) ↔ M.mem x y := @image_member_l M E e ei ef x y
   have we := em.mpr wm
   let ny : Nonempty {x // E.mem x Y} := ⟨⟨e ω,ZF.v_ordinal_mem_l J ZE rY we⟩⟩
@@ -120,13 +120,13 @@ theoremₛ cr_rank_extension_sharp_l (CM : M.Models ZFC)
   have jy x : E.mem (j x) Y := (jY (j x)).mpr ⟨x,rfl⟩
   let f (x : L.Domain) : Y₀.Domain := ⟨j x,jy x⟩
   have onto : Function.Surjective f := fun x => by
-    obtain_dep ⟨y,hy⟩ := (jY x.val).mp x.property
+    obtainₛ y from (jY x.val).mp x.property
     exact ⟨y,Subtype.ext hy⟩
   have mem x y : L.mem x y ↔ Y₀.mem (f x) (f y) := (@image_member_l L E j ji jf x y).symm
-  obtain ⟨w₀,hw₀⟩ := onto w
-  obtain ⟨a₀,ha₀⟩ := onto a
-  obtain ⟨d₀,hd₀⟩ := onto d
-  let ρ : Env L 2 := ⟨Fin.cases w₀ (fun _ => a₀),fun _ => w₀⟩
+  obtainₛ w₀ from onto w
+  obtainₛ a₀ from onto a
+  obtainₛ d₀ from onto d
+  let ρ := envₛ[w₀, a₀]
   let θ := baire_m (𝒞 := kpair_convention_l) (.bound 0 : Term 2) (.bound 1)
   have ba₀ : Baire_d (kp_pair_l (ZF.modelsKP ZL)) w₀ a₀ := by
     apply (baire_sat_l (kp_pair_l (ZF.modelsKP ZL)) ZL.1 ρ (.bound 0) (.bound 1)).mp
@@ -214,9 +214,9 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
   have nf := smem_full_l I src tr
   have tf := smem_full_l I dst (v_transitive_l I rank)
   have U : Cond_order_d K q t q := by simpa only [qeq,teq] using em_order_l ZN.1 ZK.1 e el O
-  have gn := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf
+  haveₛ gn := g.ground_pull_l via [ZF.modelsKP ZN, Z.1, ni]
   have gk : Generic_d K q t q (G ∘ Subtype.val) := g.ground_pull_l (ZF.modelsKP ZK) Z.1 Subtype.val ti tf
-  let OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
+  let OM := fillₛ image_cond_order_l via [ZF.modelsKP ZN, Z.1, ni]
   let ZE := preserves_zf_l OM Z g
   have kg a := (gval_check_map_l OM Z g gb k kc a (k a)).mpr rfl
   obtain_dep ⟨_,_,i,_,ii,_,_,iv,_⟩ := local_ground_extension_l Z src tr ZN O g k ki kf kg
@@ -234,15 +234,15 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
       Gval_d K q t q (G ∘ Subtype.val) (e u) (f y) := by
     obtain_dep ⟨p,v,hp,c,vy⟩ := h
     exact ⟨e p,e v,same p hp,(em_check_l ZN.1 ZK.1 e el).mp c,fv v y vy⟩
-  have fw : f w = w' := ji ((jg (e w₀) (f w) (fg gw)).trans (by rw [ew,jw]))
-  have fh : f h = h' := ji ((jg (e α₀) (f h) (fg gh)).trans (by rw [eα,jh]))
-  let ρ : Env L 2 := ⟨Fin.cases w (fun _ => a),fun _ => w⟩
+  have fw : f w = w' := ji ((fillₛ jg .. (fg gw)).trans (by rw [ew,jw]))
+  have fh : f h = h' := ji ((fillₛ jg .. (fg gh)).trans (by rw [eα,jh]))
+  let ρ := envₛ[L | w, a]
   have bf : Baire_d (kp_pair_l (ZF.modelsKP Z')) (f w) (f a) :=
     (baire_sat_l (kp_pair_l (ZF.modelsKP Z')) Z'.1 (image_env_l f ρ) (.bound 0) (.bound 1)).mp
       ((fe (baire_m (.bound (0 : Fin 2)) (.bound 1)) (baire_free_l _ _ rfl rfl) ρ).mp
         ((baire_sat_l (kp_pair_l (ZF.modelsKP ZL)) ZL.1 ρ (.bound 0) (.bound 1)).mpr b₀))
-  have fa := baire_unique_l (kp_pair_l (ZF.modelsKP Z')) Z'.1 (fw ▸ bf) bb
-  let ξ : Env L 3 := ⟨Fin.cases w (Fin.cases a (fun _ => J₀)),fun _ => w⟩
+  haveₛ fa := baire_unique_l .. Z'.1 (fw ▸ bf) bb
+  let ξ := envₛ[L | w, a, J₀]
   let ψ := cr_tasks_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have move := (cr_tasks_sat_l Z' (image_env_l f ξ) (.bound 0) (.bound 1) (.bound 2)).mp
     ((fe ψ (cr_tasks_m_freeClosed _ _ _ rfl rfl rfl) ξ).mp
@@ -253,9 +253,9 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
   have tasks' : Cr_task_domain_d (kp_pair_l (ZF.modelsKP ZE)) (j w') (j a') J := by
     simpa only [jw,ja] using tasks
   have task : L.mem r J₀ ↔ E.mem (j (f r)) J :=
-    (em_member_l f fe r J₀).trans (move.image_mem_iff_l Z' ZE j ji jfull bb ba' tasks' (f r)).symm
+    (em_member_l f fe r J₀).trans (fillₛ move.image_mem_iff_l via [f r]).symm
   obtain_dep ⟨μ,μχ,size⟩ := ZFC.inaccessible_member_small_l CM hw wχ regχ strχ rV qV
-  obtain_dep ⟨regE,_⟩ := small_inaccessible_l CM hw wχ size μχ regχ strχ OM g gb k ki kf kc
+  obtain_dep ⟨regE,_⟩ := fillₛ small_inaccessible_l via [ki]
   let K₀ := kp_pair_l (ZF.modelsKP ZE)
   obtain_dep ⟨V',rV'⟩ := ZF.v_exists_l K₀ ZE regE.isCardinal.1
   have hwV := ZF.v_ordinal_mem_l K₀ ZE rV' ((@image_member_l M E k ki kf ω χ).mpr wχ)
@@ -272,7 +272,7 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
     have vn : Name_d N Q v := ⟨S₁,(@image_member_l N M Subtype.val ni nf v S₁).mp us,
       (image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf).mpr supp⟩
     obtain_dep ⟨y,yv⟩ := name_value_l (R := T) (z := Q) (U := G ∘ Subtype.val) vn
-    have other := jv (e v) (f y) (fv v y yv)
+    haveₛ other := jv .. (fv v y yv)
     rw [fix v uV] at other
     exact ⟨y,qval_unique_l (iv v y yv) uval,qval_unique_l other uval⟩
   have fromShell (h : L.mem r J₀) : j (f r) = x := by

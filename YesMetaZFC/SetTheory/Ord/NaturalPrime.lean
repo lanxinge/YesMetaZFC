@@ -22,20 +22,20 @@ private theoremₛ ordAdd_eq
   let ⟨_, _, u⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 a hb; (u s₁ h₁).trans (u s₂ h₂).symm
 
 private theoremₛ ordMul_eq
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    {ℳ : Structure.{u}} (hZF)
     {𝒞 : OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
-    {a b p₁ p₂ : ℳ.Domain} (hb : ℳ.IsOrdinal b)
+    {a b p₁ p₂ : ℳ.Domain} (hb)
     (h₁ : ℳ.IsOrdinalMultiplication 𝕀 p₁ a b) (h₂ : ℳ.IsOrdinalMultiplication 𝕀 p₂ a b) : p₁ = p₂ :=
   let ⟨_, _, u⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 a hb; (u p₁ h₁).trans (u p₂ h₂).symm
 
 private theoremₛ omega_mem_not_mem_of_least
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {ω least x : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeastMem : ℳ.mem least ω)
+    .. (hZF)
+    {ω least x} (hω : ℳ.IsOmega ω) (hLeastMem : ℳ.mem least ω)
     (hxLt : ℳ.mem x least) (hLeast : least = x ∨ ℳ.mem least x) : False := by
-  have ho := hω.members_areOrdinals (ZF.modelsKP hZF) least hLeastMem
+  haveₛ ho := hω.members_areOrdinals via [ZF.modelsKP hZF]
   rcases hLeast with rfl | hlt
-  · exact ho.wellOrder.linear.irrefl least hxLt hxLt
-  · exact ho.wellOrder.linear.irrefl least (ho.transitive x hxLt least hlt) (ho.transitive x hxLt least hlt)
+  · balance [ho.wellOrder.linear.irrefl]
+  · balance [ho.wellOrder.linear.irrefl, ho.transitive]
 
 variable {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hE : Extensional ℳ)
 
@@ -54,8 +54,8 @@ theoremₛ natural_add_left_successor
     (hValue : ℳ.IsOrdinalAddition 𝕀 value successor right) :
     ℳ.SuccessorOf value previous := by
   have hk := ZF.modelsKP hZF
-  have hPO := hω.members_areOrdinals hk predecessor hPredecessor
-  have hRO := hω.members_areOrdinals hk right hRight
+  haveₛ hPO := hω.members_areOrdinals via [hPredecessor]
+  haveₛ hRO := hω.members_areOrdinals via [hRight]
   obtain_dep ⟨one, hOne, _⟩ := hω.exists_ordinalOne_mem
   have hOO := KP.ordinalOne_isOrdinal hk hOne
   obtain_dep ⟨sv, hSV, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 predecessor hOO
@@ -67,7 +67,7 @@ theoremₛ natural_add_left_successor
   have hOneRSucc := ZF.ordinalAddition_one_isSuccessor_on_omega hZF 𝕀 hω ⟨zero, hZero, hOneSucc⟩ right hRight oneR hOneR
   obtain_dep ⟨ra, hRA, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 predecessor
     (ZF.ordinalAddition_isOrdinal hZF 𝕀 hOO hRO hOneR)
-  have hVEq := ZF.ordinalAddition_assoc hZF 𝕀 hPO hOO hRO hSV hOneR hRA hValue
+  haveₛ hVEq := ZF.ordinalAddition_assoc via []
   obtain_dep ⟨cp, hCP, hCSucc⟩ := (ZF.ordinalAddition_successor_iff hZF 𝕀 hRO hOneRSucc).mp (hVEq ▸ hRA)
   exact (ordAdd_eq hZF hRO hCP hPrevious) ▸ hCSucc
 /-- 作为后续整除证明的公共接口：自然数加法在模型内部交换。 -/
@@ -84,11 +84,11 @@ theoremₛ natural_add_comm
   · exact letₛ D := ⟪x ∈ ω | ∀ y z, ordAdd(y, left, x) → ordAdd(z, x, left) → y = z⟫ using 𝕀 in ⟨D, hD⟩
   · intro empty hEmpty a b ha hb
     exact ((ZF.ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp ha).trans
-      (ZF.ordinalAddition_empty_left hZF 𝕀 hEmpty left (hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft) b hb).symm
+      (fillₛ ZF.ordinalAddition_empty_left via [hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft]).symm
   · intro p hp ih s hs a b ha hb
     obtain_dep ⟨ap, hap, has⟩ := (ZF.ordinalAddition_successor_iff hZF 𝕀 (hω.members_areOrdinals (ZF.modelsKP hZF) p hp) hs).mp ha
     obtain_dep ⟨bp, hbp, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 p (hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft)
-    have hbs := natural_add_left_successor hZF 𝕀 hω hp hs hLeft hbp hb
+    haveₛ hbs := natural_add_left_successor via []
     exact SuccessorOf.eq hZF.1 has ((ih ap bp hap hbp).symm ▸ hbs)
 /-- 两个自然数分别取后继后，加法值仍可交换。 -/
 theoremₛ natural_add_successor_swap
@@ -101,13 +101,13 @@ theoremₛ natural_add_successor_swap
     first = second := by
   have hk := ZF.modelsKP hZF
   have hLO := hω.members_areOrdinals hk left hLeft
-  have hRO := hω.members_areOrdinals hk right hRight
+  haveₛ hRO := hω.members_areOrdinals via [hRight]
   obtain_dep ⟨fp, hFP, hFS⟩ := (ZF.ordinalAddition_successor_iff hZF 𝕀 hRO hRightSuccessor).mp hFirst
   obtain_dep ⟨sp, hSP, hSS⟩ := (ZF.ordinalAddition_successor_iff hZF 𝕀 hLO hLeftSuccessor).mp hSecond
   obtain_dep rfl := ordAdd_eq hZF hRO hFP hBaseFirst
   obtain_dep rfl := ordAdd_eq hZF hLO hSP hBaseSecond
   obtain_dep rfl := natural_add_comm hZF 𝕀 hω hLeft hRight hBaseFirst hBaseSecond
-  exact SuccessorOf.eq hZF.1 hFS hSS
+  balance [SuccessorOf.eq, hZF.1]
 /-- 乘法左因子的后继递推在自然数右参数上成立。 -/
 theoremₛ natural_mul_left_successor_add
     .. (hZF)
@@ -117,8 +117,8 @@ theoremₛ natural_mul_left_successor_add
       value successor right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum previous right) :
     value = sum := by
   have hk := ZF.modelsKP hZF
-  have hPO := hω.members_areOrdinals hk predecessor hPredecessor
-  have hSO := KP.successor_isOrdinal hk hPO hSuccessor
+  haveₛ hPO := hω.members_areOrdinals via [hPredecessor]
+  haveₛ hSO := KP.successor_isOrdinal via []
   let P : ℳ.Domain → Prop := fun cur =>
     ∀ a b, ℳ.IsOrdinalMultiplication 𝕀 a successor cur →
       (∃ p, ℳ.IsOrdinalMultiplication 𝕀 p predecessor cur ∧ ℳ.IsOrdinalAddition 𝕀 b p cur) → a = b
@@ -136,18 +136,18 @@ theoremₛ natural_mul_left_successor_add
     obtain_dep ⟨fp, hFP, hFA⟩ := (ZF.ordinalMultiplication_successor_iff hZF 𝕀 hSO hCPO hCS).mp ha
     obtain_dep ⟨bp, hBP, hSPA⟩ := (ZF.ordinalMultiplication_successor_iff hZF 𝕀 hPO hCPO hCS).mp hsp
     obtain_dep ⟨mid, hMid, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 bp hCPO
-    have hBPO := ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hPO hCPO hBP
+    haveₛ hBPO := ZF.ordinalMultiplication_isOrdinal via [hBP]
     have hPEq := ih fp mid hFP ⟨bp, hBP, hMid⟩
     obtain_dep ⟨i₁, hi₁, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 cp hSO
     obtain_dep ⟨i₂, hi₂, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 predecessor hCSO
     obtain_dep ⟨bc, hBC, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 cp hPO
     obtain_dep ⟨bs, hBS, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 predecessor hCPO
     have hIEq := natural_add_successor_swap hZF 𝕀 hω hCP hPredecessor hCS hSuccessor hBC hBS hi₁ hi₂
-    have hi₁O := ZF.ordinalAddition_isOrdinal hZF 𝕀 hCPO hSO hi₁
+    haveₛ hi₁O := ZF.ordinalAddition_isOrdinal via [hi₁]
     obtain_dep ⟨la, hLA, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 bp hi₁O
-    obtain_dep ⟨ra, hRA, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 bp (ZF.ordinalAddition_isOrdinal hZF 𝕀 hPO hCSO hi₂)
+    obtain_dep ⟨ra, hRA, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 bp (fillₛ ZF.ordinalAddition_isOrdinal via [hi₂])
     have h1 := ZF.ordinalAddition_assoc hZF 𝕀 hBPO hCPO hSO hMid hi₁ hLA (hPEq ▸ hFA)
-    have h2 := ZF.ordinalAddition_assoc hZF 𝕀 hBPO hPO hCSO hSPA hi₂ hRA hba
+    haveₛ h2 := ZF.ordinalAddition_assoc via []
     exact h1.symm.trans ((ordAdd_eq hZF hi₁O hLA (hIEq ▸ hRA)).trans h2)
 /-- 两个自然数的模型内部乘法交换。 -/
 theoremₛ natural_mul_comm
@@ -173,7 +173,7 @@ theoremₛ natural_mul_comm
     obtain_dep ⟨fp, hFP, hFA⟩ := (ZF.ordinalMultiplication_successor_iff hZF 𝕀 hLO hPO hs).mp ha
     obtain_dep ⟨sp, hSP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 p hLO
     obtain_dep ⟨ss, hSS, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 sp hLO
-    have hSEq := natural_mul_left_successor_add hZF 𝕀 hω hp hs hLeft hSP hb hSS
+    haveₛ hSEq := natural_mul_left_successor_add via []
     have hPEq := ih fp sp hFP hSP
     exact (ordAdd_eq hZF hLO (hPEq ▸ hFA) hSS).trans hSEq.symm
 /-- 自然数的非零序数除法所产生的商仍属于 `ω`。 -/
@@ -186,15 +186,15 @@ theoremₛ nat_div_quotient_mem_omega
         dividend divisor quotient remainder) :
     ℳ.mem quotient ω := by
   obtain_dep ⟨hQO, hRD, prod, hProd, hDec⟩ := hDivision
-  have hDO := hω.members_areOrdinals (ZF.modelsKP hZF) dividend hDividend
+  haveₛ hDO := hω.members_areOrdinals via [ZF.modelsKP hZF, hDividend]
   have hDvO := hω.members_areOrdinals (ZF.modelsKP hZF) divisor hDivisor
-  have hQP := ZF.ordinalMultiplication_right_eq_or_mem hZF 𝕀 hDvO hDivisorNonempty hQO hProd
-  have hPD := ZF.ordinalAddition_left_eq_or_mem hZF 𝕀 (hDvO.mem hRD) hDec
+  haveₛ hQP := ZF.ordinalMultiplication_right_eq_or_mem via []
+  haveₛ hPD := ZF.ordinalAddition_left_eq_or_mem via [hDvO.mem hRD]
   rcases hQP with rfl | hQP <;> rcases hPD with rfl | hPD
   · exact hDividend
-  · exact hω.transitive (ZF.modelsKP hZF) dividend hDividend quotient hPD
-  · exact hω.transitive (ZF.modelsKP hZF) prod hDividend quotient hQP
-  · exact hω.transitive (ZF.modelsKP hZF) dividend hDividend quotient (hDO.transitive prod hPD quotient hQP)
+  · balance [hω.transitive, ZF.modelsKP]
+  · balance [hω.transitive, ZF.modelsKP]
+  · balance [hω.transitive, ZF.modelsKP, hDO.transitive]
 /-- 自然数整除关系对被除数的右乘封闭。 -/
 theoremₛ nat_dvd_mul_right
     .. (hZF)
@@ -205,14 +205,14 @@ theoremₛ nat_dvd_mul_right
     ℳ.IsNaturalDivisor 𝕀 ω divisor product := by
   obtain_dep ⟨hDiv, q, hQ, hFac⟩ := hDivides
   have hk := ZF.modelsKP hZF
-  have hDO := hω.members_areOrdinals hk divisor hDiv
+  haveₛ hDO := hω.members_areOrdinals via [hDiv]
   have hQO := hω.members_areOrdinals hk q hQ
-  have hRO := hω.members_areOrdinals hk right hRight
+  haveₛ hRO := hω.members_areOrdinals via [hRight]
   obtain_dep ⟨cq, hCQ, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 q hRO
   obtain_dep ⟨cp, hCP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 divisor
     (ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hQO hRO hCQ)
-  have hAssoc := ZF.ordinalMultiplication_assoc hZF 𝕀 hDO hQO hRO hFac hCQ hCP hProduct
-  exact ⟨hDiv, cq, ZF.ordinalMultiplication_mem_omega hZF 𝕀 hω hQ hRight hCQ, hAssoc ▸ hCP⟩
+  haveₛ hAssoc := ZF.ordinalMultiplication_assoc via []
+  exact ⟨hDiv, cq, (fillₛ ZF.ordinalMultiplication_mem_omega via [hCQ]), hAssoc ▸ hCP⟩
 /--
 若非零自然数同时整除一个和及其左项，则它也整除右余项。
 这是 Euclid 最小乘数下降中使用的加法消去律。
@@ -227,8 +227,8 @@ theoremₛ nat_dvd_add_right_cancel
   obtain_dep ⟨hDiv, lq, hLQ, hLP⟩ := hDividesLeft
   obtain_dep ⟨_, sq, hSQ, hSP⟩ := hDividesSum
   have hk := ZF.modelsKP hZF
-  have hDvO := hω.members_areOrdinals hk divisor hDiv
-  have hRO := hω.members_areOrdinals hk right hRight
+  haveₛ hDvO := hω.members_areOrdinals via [hDiv]
+  haveₛ hRO := hω.members_areOrdinals via [hRight]
   have hSO := hω.members_areOrdinals hk sum hSum
   have hLQO := hω.members_areOrdinals hk lq hLQ
   have hSQO := hω.members_areOrdinals hk sq hSQ
@@ -237,7 +237,7 @@ theoremₛ nat_dvd_add_right_cancel
     · exact .inl h
     · exact .inr h
     · have hSL := ZF.ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hDvO hDivisorNonempty sq lq hSQO hLQO h sum left hSP hLP
-      rcases ZF.ordinalAddition_left_eq_or_mem hZF 𝕀 hRO hAddition with hEq | hLS
+      rcases (fillₛ ZF.ordinalAddition_left_eq_or_mem via []) with hEq | hLS
       · exact (hSO.wellOrder.linear.irrefl sum (hEq ▸ hSL) (hEq ▸ hSL)).elim
       · have hs := hSO.transitive left hLS sum hSL
         exact (hSO.wellOrder.linear.irrefl sum hs hs).elim
@@ -248,14 +248,14 @@ theoremₛ nat_dvd_add_right_cancel
     have hREq := ZF.ordinalAddition_right_injective hZF 𝕀 (hω.members_areOrdinals hk left hLeft)
       hRO (Structure.IsOrdinal.of_no_members hZero) (hSumEq ▸ hAddition) ((ZF.ordinalAddition_zero_iff hZF 𝕀 hZero).mpr rfl)
     exact ⟨hDiv, zero, hZeroO, hREq ▸ hZP⟩
-  · obtain_dep ⟨rq, hQA, _⟩ := ZF.ordinalAddition_existsUnique_rightRemainder hZF 𝕀 hLQO hSQO hQM
+  · obtain_dep ⟨rq, hQA, _⟩ := fillₛ ZF.ordinalAddition_existsUnique_rightRemainder via [𝕀]
     have hRQO := Structure.IsOrdinalAddition.right_isOrdinal hQA
-    have hRQMem : ℳ.mem rq ω := (ZF.ordinalAddition_right_eq_or_mem hZF 𝕀 hLQO hRQO hQA).elim
+    have hRQMem : ℳ.mem rq ω := (fillₛ ZF.ordinalAddition_right_eq_or_mem via []).elim
       (fun h => h ▸ hSQ) (fun h => hω.transitive hk sq hSQ rq h)
     obtain_dep ⟨rp, hRP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 divisor hRQO
-    have hRPO := ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hDvO hRQO hRP
+    haveₛ hRPO := ZF.ordinalMultiplication_isOrdinal via [hRP]
     obtain_dep ⟨dist, hDist, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 left hRPO
-    have hDEq := ZF.ordinalMultiplication_add hZF 𝕀 hDvO hLQO hRQO hQA hSP hLP hRP hDist
+    haveₛ hDEq := ZF.ordinalMultiplication_add via []
     have hREq := ZF.ordinalAddition_right_injective hZF 𝕀 (hω.members_areOrdinals hk left hLeft)
       hRO hRPO hAddition (hDEq ▸ hDist)
     exact ⟨hDiv, rq, hRQMem, hREq ▸ hRP⟩
@@ -283,25 +283,25 @@ theoremₛ nat_dvd_mul_remainder
         remainderProduct factor remainder ∧
       ℳ.IsNaturalDivisor 𝕀 ω divisor remainderProduct := by
   have hk := ZF.modelsKP hZF
-  have hFO := hω.members_areOrdinals hk factor hFactor
-  have hBO := hω.members_areOrdinals hk blockBase hBlockBase
-  have hQO := hω.members_areOrdinals hk quotient hQuotient
-  have hRO := hω.members_areOrdinals hk remainder hRemainder
-  have hBlkO := ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hBO hQO hBlock
+  haveₛ hFO := hω.members_areOrdinals via [hFactor]
+  haveₛ hBO := hω.members_areOrdinals via [hBlockBase]
+  haveₛ hQO := hω.members_areOrdinals via [hQuotient]
+  haveₛ hRO := hω.members_areOrdinals via [hRemainder]
+  haveₛ hBlkO := ZF.ordinalMultiplication_isOrdinal via [hBlock]
   obtain_dep ⟨fbq, hFBQ, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 factor hBlkO
   obtain_dep ⟨afb, hAFB, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 factorBlock hQO
-  have hAssoc := ZF.ordinalMultiplication_assoc hZF 𝕀 hFO hBO hQO hFactorBlock hBlock hFBQ hAFB
+  haveₛ hAssoc := ZF.ordinalMultiplication_assoc via []
   have hDivFBQ : ℳ.IsNaturalDivisor 𝕀 ω divisor fbq :=
-    hAssoc ▸ nat_dvd_mul_right hZF 𝕀 hω hQuotient hAFB hDividesFactorBlock
+    hAssoc ▸ (fillₛ nat_dvd_mul_right via [])
   obtain_dep ⟨rp, hRP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 factor hRO
   obtain_dep ⟨dist, hDist, _⟩ := ZF.ordinalAddition_existsUnique hZF 𝕀 fbq
     (ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hFO hRO hRP)
-  have hDistEq := ZF.ordinalMultiplication_add hZF 𝕀 hFO hBlkO hRO hDecomposition hTotal hFBQ hRP hDist
-  have hBlkMem := ZF.ordinalMultiplication_mem_omega hZF 𝕀 hω hBlockBase hQuotient hBlock
+  haveₛ hDistEq := ZF.ordinalMultiplication_add via []
+  haveₛ hBlkMem := ZF.ordinalMultiplication_mem_omega via [hBlock]
   exact ⟨rp, hRP, nat_dvd_add_right_cancel hZF 𝕀 hω hDivisorNonempty
-    (ZF.ordinalMultiplication_mem_omega hZF 𝕀 hω hFactor hBlkMem hFBQ)
-    (ZF.ordinalMultiplication_mem_omega hZF 𝕀 hω hFactor hRemainder hRP)
-    (ZF.ordinalMultiplication_mem_omega hZF 𝕀 hω hFactor hMultiplier hTotal)
+    (fillₛ ZF.ordinalMultiplication_mem_omega via [hFBQ])
+    (fillₛ ZF.ordinalMultiplication_mem_omega via [hRP])
+    (fillₛ ZF.ordinalMultiplication_mem_omega via [hTotal])
     (hDistEq ▸ hDist) hDivFBQ hDividesTotal⟩
 namespace IsPrimeInOmega
 /--
@@ -320,7 +320,7 @@ theoremₛ nat_prime_dvd_mul
     ℳ.IsNaturalDivisor 𝕀 ω prime left ∨
       ℳ.IsNaturalDivisor 𝕀 ω prime right := by
   by_cases hDividesLeft : ℳ.IsNaturalDivisor 𝕀 ω prime left
-  · exact Or.inl hDividesLeft
+  · balance [Or.inl]
   · refine Or.inr ?_
     have hk := ZF.modelsKP hZF
     have hPNe : ∃ m, ℳ.mem m prime := ⟨one, hPrime.one_mem_prime⟩
@@ -339,18 +339,18 @@ theoremₛ nat_prime_dvd_mul
         ℳ.IsNaturalDivisor 𝕀 ω prime cp → ℳ.IsNaturalDivisor 𝕀 ω lm m := by
       intro m cp hm hCP hDvdCP
       obtain_dep ⟨q, r, hDiv, _⟩ := ZF.ordinalDivision_existsUnique_pair hZF 𝕀 (hω.members_areOrdinals hk m hm) hLO' hLNe
-      have hQMem := nat_div_quotient_mem_omega hZF 𝕀 hω hm hLMem hLNe hDiv
+      haveₛ hQMem := nat_div_quotient_mem_omega via []
       obtain_dep ⟨_, hRL, blk, hBlk, hDec⟩ := hDiv
       have hRMem := hω.transitive hk lm hLMem r hRL
-      obtain_dep ⟨rp, hRP, hDvdRP⟩ := nat_dvd_mul_remainder hZF 𝕀 hω hPNe hLeft hLMem hm hQMem hRMem hLProd hBlk hDec hCP hDvdLProd hDvdCP
+      obtain_dep ⟨rp, hRP, hDvdRP⟩ := fillₛ nat_dvd_mul_remainder via []
       have hRE : ∀ x, ¬ ℳ.mem x r := fun x hx =>
         omega_mem_not_mem_of_least hZF hω hLMem hRL (hLeast r ((hCands r).mpr ⟨hRMem, ⟨x, hx⟩, rp, hRP, hDvdRP⟩))
       have hEq := (ZF.ordinalAddition_zero_iff hZF 𝕀 hRE).mp hDec
       exact ⟨hLMem, q, hQMem, hEq ▸ hBlk⟩
-    rcases hPrime.only_trivial_divisors lm (hLDvd prime lp hPrime.prime_mem_omega hLP hDvdLP) with rfl | rfl
-    · have hLProdEq := ZF.ordinalMultiplication_one_right hZF 𝕀 hLO hPrime.one_is_one hLProd
+    rcases hPrime.only_trivial_divisors lm (fillₛ hLDvd via [hPrime.prime_mem_omega]) with rfl | rfl
+    · haveₛ hLProdEq := ZF.ordinalMultiplication_one_right via [hPrime.one_is_one]
       exact (hDividesLeft (hLProdEq ▸ hDvdLProd)).elim
-    · exact hLDvd right product hRight hProduct hDividesProduct
+    · balance [hLDvd]
 /-- 模型内部素数不整除一。 -/
 theoremₛ nat_prime_not_dvd_one
     .. (hZF) (𝕀) (hω hPrime) :
@@ -366,8 +366,8 @@ theoremₛ nat_prime_not_dvd_one
   · have hQNe : ∃ m, ℳ.mem m q := Classical.byContradiction fun h => hQE fun m hm => h ⟨m, hm⟩
     obtain_dep ⟨qp, hQP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 q hPO
     have hEq := natural_mul_comm hZF 𝕀 hω hPrime.prime_mem_omega hQ hOneP hQP
-    have hOrd := ZF.ordinalMultiplication_right_eq_or_mem hZF 𝕀 hQO hQNe hPO hQP
-    have hQPO := ZF.ordinalMultiplication_isOrdinal hZF 𝕀 hQO hPO hQP
+    haveₛ hOrd := ZF.ordinalMultiplication_right_eq_or_mem via []
+    haveₛ hQPO := ZF.ordinalMultiplication_isOrdinal via [hQP]
     have hOneQP : ℳ.mem one qp := hOrd.elim (fun h => h ▸ hPrime.one_mem_prime)
       (fun h => hQPO.transitive prime h one hPrime.one_mem_prime)
     exact hQPO.wellOrder.linear.irrefl qp (hEq ▸ hOneQP) (hEq ▸ hOneQP)
@@ -397,8 +397,8 @@ theoremₛ nat_prime_dvd_base_of_dvd_power
   obtain_dep ⟨pred, hPredMem, hLSucc⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hLMem hLNe
   obtain_dep ⟨prevP, hPrevP, hLProd⟩ := (ZF.ordinalExponentiation_successor_iff hZF 𝕀 hBO
     (hω.members_areOrdinals hk pred hPredMem) hLSucc).mp hLP
-  have hPrevPMem := ZF.ordinalExponentiation_mem_omega hZF 𝕀 hω hBase hPredMem hPrevP
-  rcases hPrime.nat_prime_dvd_mul hZF 𝕀 hω hPrevPMem hBase hLProd hDvdLP with hDvdPrev | hDvdBase
+  haveₛ hPrevPMem := ZF.ordinalExponentiation_mem_omega via [hPrevP]
+  rcases (fillₛ hPrime.nat_prime_dvd_mul via []) with hDvdPrev | hDvdBase
   · exact (omega_mem_not_mem_of_least hZF hω hLMem ((hLSucc pred).mpr (.inr fun _ => Iff.rfl))
       (hLeast pred ((hCands pred).mpr ⟨hPredMem, prevP, hPrevP, hDvdPrev⟩))).elim
   · exact hDvdBase
@@ -413,10 +413,10 @@ theoremₛ prime_dvd_power_of_exponent_nonempty
     (hExponentNonempty : ∃ member, ℳ.mem member exponent) :
     ℳ.IsNaturalDivisor 𝕀 ω prime power := by
   have hk := ZF.modelsKP hZF
-  obtain_dep ⟨pred, hPredMem, hExpSucc⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hPower.exponent_mem_omega hExponentNonempty
+  obtain_dep ⟨pred, hPredMem, hExpSucc⟩ := fillₛ hω.exists_predecessor_of_mem_of_nonempty via [hPower.exponent_mem_omega]
   obtain_dep ⟨prevP, hPrevP, hPProd⟩ := (ZF.ordinalExponentiation_successor_iff hZF 𝕀
-    (hPower.prime_is_prime.prime_isOrdinal hZF hω) (hω.members_areOrdinals hk pred hPredMem) hExpSucc).mp hPower.power_spec
-  have hPrevPMem := ZF.ordinalExponentiation_mem_omega hZF 𝕀 hω hPower.prime_is_prime.prime_mem_omega hPredMem hPrevP
+    (hPower.prime_is_prime.prime_isOrdinal hZF hω) (fillₛ hω.members_areOrdinals via []) hExpSucc).mp hPower.power_spec
+  haveₛ hPrevPMem := ZF.ordinalExponentiation_mem_omega via [hPower.prime_is_prime.prime_mem_omega]
   obtain_dep ⟨pp, hPP, _⟩ := ZF.ordinalMultiplication_existsUnique hZF 𝕀 prime (hω.members_areOrdinals hk prevP hPrevPMem)
   exact ⟨hPower.prime_is_prime.prime_mem_omega, prevP, hPrevPMem,
     (natural_mul_comm hZF 𝕀 hω hPrevPMem hPower.prime_is_prime.prime_mem_omega hPProd hPP) ▸ hPP⟩
@@ -439,13 +439,13 @@ theoremₛ prime_eq_of_power_eq
     firstPrime = secondPrime := by
   have h12 := hFirst.prime_is_prime.nat_prime_dvd_base_of_dvd_power hZF 𝕀 hω
     hSecond.prime_is_prime.prime_mem_omega hSecond.exponent_mem_omega hSecond.power_spec
-    (hPowerEq ▸ hFirst.prime_dvd_power_of_exponent_nonempty hZF hω hFirstExponentNonempty)
+    (hPowerEq ▸ (fillₛ hFirst.prime_dvd_power_of_exponent_nonempty via []))
   have h21 := hSecond.prime_is_prime.nat_prime_dvd_base_of_dvd_power hZF 𝕀 hω
     hFirst.prime_is_prime.prime_mem_omega hFirst.exponent_mem_omega hFirst.power_spec
-    (hPowerEq.symm ▸ hSecond.prime_dvd_power_of_exponent_nonempty hZF hω hSecondExponentNonempty)
+    (hPowerEq.symm ▸ (fillₛ hSecond.prime_dvd_power_of_exponent_nonempty via []))
   rcases hSecond.prime_is_prime.only_trivial_divisors firstPrime h12 with h1 | hEq
   · rcases hFirst.prime_is_prime.only_trivial_divisors secondPrime h21 with h2 | hEq
-    · exact h1.trans h2.symm
+    · balance [h1.trans]
     · exact hEq.symm
   · exact hEq
 /-- 不同素数的正指数幂互异。 -/

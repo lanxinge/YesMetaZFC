@@ -26,13 +26,13 @@ theoremₛ co_section_valid_l (s : Sentence)
   intro w χ D given
   obtain_dep ⟨ow,wχ,rχ,hD⟩ := given
   let ρ : Env L 1 := ⟨fun _ => χ,fun _ => χ⟩
-  let η : Env L 2 := ⟨Fin.cases χ (fun _ => D),fun _ => χ⟩
+  let η := envₛ[χ, D]
   have reg := (mh_h_regular_absolute_l Z hw lim wθ layer nH χ).mp
     ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l kL) kL.1 ρ .newest).mpr rχ)
   have χθ := Prep.h_ordinal_lt_of_mem_l CF strong.1 layer reg.isCardinal.1 χ.property
   have hD' := (mh_h_absolute_l Z hw lim wθ layer nH η (.bound 0) (.bound 1) χθ).mp
     ((h_sat_l (kp_pair_l kL) kL.1 η (.bound 0) (.bound 1)).mpr hD)
-  have ww := rt_omega_eq_l tr nH kp hw w (ow.isOrdinal kL) ow
+  haveₛ ww := rt_omega_eq_l via [ow.isOrdinal kL]
   have wχ' : F.mem ω χ.val := ww ▸ wχ
   have wD := ZF.h_ordinal_l I Z reg.isLimitOrdinal hD' wχ'
   let nd : Nonempty {x // F.mem x D.val} := ⟨⟨ω,wD⟩⟩

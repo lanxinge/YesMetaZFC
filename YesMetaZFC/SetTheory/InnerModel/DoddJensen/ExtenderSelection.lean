@@ -61,11 +61,11 @@ theoremₛ Dj_base_d.select_l {γ ε S}
   refine ⟨r, (pool.2 r).mpr ⟨fr.retarget_l ?_, cr⟩, ?_⟩
   · intro i v iv
     obtain_dep ⟨w, wa, min⟩ := ex i (fr.bound_l iv).1
-    exact rw_fiber_min_unique_l k wo min ((pick i v).mp iv |>.2) ▸ wa
+    balance [rw_fiber_min_unique_l]
   · intro i hi
     obtain_dep ⟨v, _, iv⟩ := fr.2.1 i (sk i hi)
     obtain_dep ⟨_, y, iy, sat⟩ := ((read v i).mp ((pick i v).mp iv |>.2).2.1).resolve_right fun e => e.1 hi
     refine ⟨Fin.cases v y, Fin.cases iv iy, ?_⟩
-    exact (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))).mp sat
+    exact (Formula.closed_env_l _ φ.code.closed (by rowₛ)).mp sat
 
 end YesMetaZFC.SetTheory.InnerModel

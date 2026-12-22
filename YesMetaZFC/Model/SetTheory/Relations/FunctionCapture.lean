@@ -24,13 +24,11 @@ theoremₛ rr_realize_product_l {Γ Y S k D A P}
       Rd_entry_d z.val p.val S ↔ ∃ x, Rd_entry_d x.val d.val S ∧ ∃ y, Rd_entry_d y.val a.val S ∧
         KPair_d (smdl_structure_l I (R := S) ny) z x y := by
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨D, fk.1.input_mem_of_pairMember hD⟩⟩
-  let ρ : Env (rt_model_l Γ nx) 3 := ⟨Fin.cases ⟨P, fk.1.input_mem_of_pairMember hP⟩
-    (Fin.cases ⟨A, fk.1.input_mem_of_pairMember hA⟩ (fun _ => ⟨D, fk.1.input_mem_of_pairMember hD⟩)),
-      fun _ => ⟨D, fk.1.input_mem_of_pairMember hD⟩⟩
-  let η : Env (smdl_structure_l I (R := S) ny) 3 := ⟨Fin.cases p (Fin.cases a (fun _ => d)), fun _ => d⟩
+  let ρ := envₛ[(rt_model_l Γ nx) | P, A, D]
+  let η := envₛ[p, a, d]
   have en := ext.native_l I ny
   have transfer := rr_realize_delta_l I hΓ nx ny fk pred (sh_product_m .newest (.bound 2) (.bound 1))
-    (by simp -implicitDefEqProofs) (sh_product_delta_l ..) ρ η (Fin.cases hP (Fin.cases hA (fun _ => hD)))
+    (by closedₛ) (sh_product_delta_l ..) ρ η (by rowₛ)
   have moved := transfer.mp ((sh_product_sat_l (ZF.modelsKP hZF) ..).mpr product)
   simp only [sh_product_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, kpair0_sat_l en] at moved
@@ -49,17 +47,15 @@ theoremₛ rr_capture_function_l {Y S H Γ k D A P}
     (hD hA)
     (hP : M.mem P Γ) (product) (fn : Fn0_d d a f) :
     ∃ F, M.mem F Γ ∧ Rd_entry_d F f.val k ∧ Fn0_d D A F := by
-  obtain_dep ⟨p, hp, hPp⟩ := fk.1.2.2 P hP
+  chaseₛ [fk] at P as ⟨p, hp, hPp⟩
   have prod := rr_realize_product_l hZF hΓ ny ext fk pred d a ⟨p, hp⟩ hD hA hPp product
   obtain_dep ⟨F, hF, hFf, _⟩ := rr_capture_l I closed hΓ fk image pred hPp f.property
     (fun z hz hzf => (prod ⟨z, hz⟩).mpr (fn.1 ⟨z, hz⟩ hzf))
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨F, hF⟩⟩
   have transfer := rr_realize_delta_l I hΓ nx ny fk pred (fn0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fn0_delta_l ..)
-    (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨A, fk.1.input_mem_of_pairMember hA⟩
-      (fun _ => ⟨D, fk.1.input_mem_of_pairMember hD⟩)), fun _ => ⟨F, hF⟩⟩ : Env (rt_model_l Γ nx) 3)
-    (⟨Fin.cases f (Fin.cases a (fun _ => d)), fun _ => d⟩ : Env (smdl_structure_l I (R := S) ny) 3)
-    (Fin.cases hFf (Fin.cases hA (fun _ => hD)))
+    (by closedₛ) (fn0_delta_l ..)
+    envₛ[(rt_model_l Γ nx) | F, A, D]
+    ({ envₛ[f, a, d] with free := fun _ => d } : Env (smdl_structure_l I (R := S) ny) 3) (by rowₛ)
   exact ⟨F, hF, hFf, (fn0_sat_l hZF.1 ..).mp (transfer.mpr ((fn0_sat_l (ext.native_l I ny) ..).mpr fn))⟩
 
 /-- 乘积与完整前驱实现识别全部内部函数，包含新出现的函数码。 -/
@@ -78,8 +74,8 @@ theoremₛ Rr_layer_d.function_space_l {Γ Y S H k D A E P}
     exact (rr_realize_function_l I hZF.1 layer.transitive ⟨H, layer.member⟩ ext
       layer.injection layer.predecessors a d f hA hD hFf ((space F).mp hF)).1
   · intro hf
-    obtain_dep ⟨F, _, hFf, fn⟩ := rr_capture_function_l hZF ⟨H, layer.member⟩ ext closed
-      layer.transitive layer.injection layer.image layer.predecessors d a f hD hA hP product hf
-    exact (layer.predecessors E e.val hE f.val).mpr ⟨F, (space F).mpr fn, hFf⟩
+    obtain_dep ⟨F, _, hFf, fn⟩ := fillₛ rr_capture_function_l via
+      [layer.transitive, layer.injection, layer.image, layer.predecessors, hf]
+    balance [layer.predecessors]
 
 end YesMetaZFC.SetTheory.Internal

@@ -60,7 +60,7 @@ theoremₛ Dj_active_m.target_l (h : Dj_active_m k ω η B d U W Y P)
   obtain_dep ⟨V,image⟩ := t.pred_image_l Z h.V
   have sub := image.sub_l Z t
   obtain_dep ⟨c,S,dst⟩ := spred_exists_l I Z (t.ne_l Z) sub
-  have los := h.los_l Z t image dst
+  haveₛ los := h.los_l via []
   exact ⟨V,c,S,⟨sub,los.level_l Z h.omega,⟨h.c,h.R,c,S,h.model,dst,los.elementary_l Z⟩,
     fun s x => los.predicate s x.member x.out⟩,dst,los⟩
 

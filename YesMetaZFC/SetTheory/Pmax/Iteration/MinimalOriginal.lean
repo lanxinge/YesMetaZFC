@@ -31,7 +31,7 @@ theoremₛ il_no_original_bad_l {ω N c R}
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
   obtain_dep ⟨γ₀,χ₀,η₀,min⟩ := il_min_original_exists_l kp weak.sep bad
-  let a : Fin 4 → L.Domain := Fin.cases γ₀ (Fin.cases χ₀ (Fin.cases η₀ (fun _ => J)))
+  let a : Fin 4 → L.Domain := [γ₀, χ₀, η₀, J].get
   obtain_dep ⟨s,seed,_⟩ := min.1
   have cert := seed
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,root,_⟩ := cert

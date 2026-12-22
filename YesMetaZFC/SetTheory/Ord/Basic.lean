@@ -98,7 +98,7 @@ theoremₛ trichotomy .. {α β}
     mem_of_properSubset hExt hX hY
       ⟨hExt.eq_of_same_members inter X hSX ▸ hIY, hNS⟩ (hDifference X Y)
   by_cases hSα : ℳ.SameMembers inter α
-  · exact Or.inr (Or.inl (sub_mem hα hβ hIα hIβ hSα hSame))
+  · balance [Or.inr, Or.inl, sub_mem]
   by_cases hSβ : ℳ.SameMembers inter β
   · exact Or.inr (Or.inr (sub_mem hβ hα hIβ hIα hSβ fun h => hSame fun v => (h v).symm))
   have hSelf : ℳ.mem inter inter := (hI inter).2
@@ -206,7 +206,7 @@ end Definitional.Project.Formula
 namespace Ordinal
 open Definitional.Project Definitional.Project.Formula
 
-private theoremₛ entails_all1 {T : Theory} {s : Sentence} {P Q : Formula 1 1}
+private theoremₛ entails_all1 {T} {s} {P Q}
     (hs : s.formula = .forallE (.imp P Q))
     (h : ∀ {ℳ : SetTheory.Structure.{0}}, ℳ.Models T →
       ∀ (env : Env ℳ 1), satisfies env P → satisfies env Q) :
@@ -214,9 +214,9 @@ private theoremₛ entails_all1 {T : Theory} {s : Sentence} {P Q : Formula 1 1}
   intro ℳ hM
   rw [Structure.satisfiesSentence_iff, hs]
   intro free α hP
-  exact h hM _ hP
+  balance [h]
 
-private theoremₛ entails_all2 {T : Theory} {s : Sentence} {P Q : Formula 1 2}
+private theoremₛ entails_all2 {T} {s} {P Q}
     (hs : s.formula = .forallE (.forallE (.imp P Q)))
     (h : ∀ {ℳ : SetTheory.Structure.{0}}, ℳ.Models T →
       ∀ (env : Env ℳ 2), satisfies env P → satisfies env Q) :
@@ -224,7 +224,7 @@ private theoremₛ entails_all2 {T : Theory} {s : Sentence} {P Q : Formula 1 2}
   intro ℳ hM
   rw [Structure.satisfiesSentence_iff, hs]
   intro free α β hP
-  exact h hM _ hP
+  balance [h]
 
 /-- 每个序数都是传递集。 -/
 noncomputable def transitiveSentence : Definitional.Project.Sentence :=

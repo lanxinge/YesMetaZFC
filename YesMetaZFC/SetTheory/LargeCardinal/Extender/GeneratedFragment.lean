@@ -94,22 +94,18 @@ theoremₛ Eg_trace_d.piece_l (vx : M.MemberSubset V X) (small : Ra_enumerable_d
       (and_congr_right fun _ => (eg_lookup_l Z emb crit fn onto hg ue xx (tr T tu x xt)).symm)
   obtain_dep ⟨Q,qx,prod⟩ := ja_prod_l k cx hx (vx _ tv)
   let φ : Delta0UnarySchema 8 := {
-    code := closedₛ eg_section_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
+    code := closedₛ set! (p ω d χ H T h g E) ⟪⌜eg_section_m⌝ₚ(ω, d, χ, H, T, h, g, E, p)⟫
     delta0 := deltaₛ eg_section_delta_l .. }
   let ρ : Env M 8 := ⟨fun i => [ω,d,z,H,T,h,g,E].get i,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_section_d ω d z H T h g E p :=
     readₛ eg_section_sat_l Z.1 ..
-  obtain_dep ⟨P,py,sep⟩ := ja_separation_l Z oy ly (xy _ qx) φ ρ
-    (Fin.cases wy (Fin.cases dy (Fin.cases (xy _ zx) (Fin.cases (xy _ hx)
-      (Fin.cases (xy _ (vx _ tv)) (Fin.cases (xy _ (vx _ hv)) (Fin.cases gy
-        (Fin.cases ey (fun i => i.elim0)))))))))
+  obtain_dep ⟨P,py,sep⟩ := ja_separation_l Z oy ly (xy _ qx) φ ρ (by rowₛ)
   refine ⟨P,same.subset_l k cx cy qx py (fun p h => ((sep p).mp h).1),fun p => ?_⟩
   apply (sep p).trans
   constructor
   · rintro ⟨_,hp⟩
     obtain_dep ⟨a,_,x,xt,tag,n,nw,inj,hit⟩ := (sat p).mp hp
-    exact ⟨n,nw,a,inj,x,xt,tag,(read nw inj xt).mpr hit⟩
+    balance via []
   · rintro ⟨n,nw,a,inj,x,xt,tag,hit⟩
     have ah := ha nw inj
     exact ⟨(prod p).mpr ⟨a,ah,x,xt,tag⟩,(sat p).mpr

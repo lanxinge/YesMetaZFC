@@ -37,7 +37,7 @@ theoremₛ Ra_liminf_d.sigma1_l (Z) {θ F δ Y P ω a n G r m s u f}
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   obtain_dep ⟨c, R, hc⟩ := spred_exists_l I Z ⟨u, hu⟩ (h.predicate_subset_l Z)
-  obtainₛ D, hD := ⟪X ∈ Y | Ra_prior_level_d(P, δ, X)⟫
+  letₛ D := ⟪X ∈ Y | Ra_prior_level_d(P, δ, X)⟫
   have fam X : M.mem X D ↔ ∃ β, M.mem β δ ∧ Ja_value_d P β X :=
     (hD X).trans ⟨And.right,
       fun ⟨β, hb, hX⟩ => ⟨ja_value_mem_l K hb hX h.2.1, β, hb, hX⟩⟩
@@ -46,7 +46,7 @@ theoremₛ Ra_liminf_d.sigma1_l (Z) {θ F δ Y P ω a n G r m s u f}
     constructor
     · rintro hx
       obtain_dep ⟨β, hb, X, hX, hx⟩ := (ja_limit_l K lim h.2.1 x).mp hx
-      exact ⟨X, (fam X).mpr ⟨β, hb, hX⟩, hx⟩
+      balance via []
     · rintro ⟨X, hx, hmem⟩
       obtain_dep ⟨β, hb, hX⟩ := (fam X).mp hx
       exact (ja_limit_l K lim h.2.1 x).mpr ⟨β, hb, X, hX, hmem⟩

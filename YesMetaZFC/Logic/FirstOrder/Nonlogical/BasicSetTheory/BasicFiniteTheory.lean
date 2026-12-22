@@ -17,9 +17,9 @@ open scoped Symbols
 
 /-! ## 有穷性 -/
 
-noncomputable def is_finite_condition {bound free : SetContext}
+noncomputable defₛ is_finite_condition {bound free}
     (set : SetTerm bound free) : SetFormula bound free :=
-  let orderRelation : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let orderRelation : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (is_natural_discrete_linear_order_formula
     orderRelation (set.weakenFree SetSort.set)).existsFreeTop SetSort.set
 
@@ -30,13 +30,13 @@ noncomputable def is_finite_definition_instance {bound free : SetContext}
 noncomputable def is_finite_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_finite_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-! ## 等势与基数比较 -/
 
-noncomputable def is_equinumerous_condition {bound free : SetContext}
+noncomputable defₛ is_equinumerous_condition {bound free}
     (left right : SetTerm bound free) : SetFormula bound free :=
-  let function : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let function : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (is_bijection_formula
     function (left.weakenFree SetSort.set) (right.weakenFree SetSort.set)).existsFreeTop
     SetSort.set
@@ -48,12 +48,12 @@ noncomputable def is_equinumerous_definition_instance {bound free : SetContext}
 noncomputable def is_equinumerous_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_equinumerous_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
-noncomputable def cardinality_leq_condition {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let function : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ cardinality_leq_condition ..
+    (left right) : SetFormula bound free :=
+  let function : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (left ≠ₘ ∅ₘ) ⟶ₘ
     (is_injective_formula
       function (left.weakenFree SetSort.set)
@@ -66,11 +66,11 @@ noncomputable def cardinality_leq_definition_instance {bound free : SetContext}
 noncomputable def cardinality_leq_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (cardinality_leq_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
-noncomputable def cardinality_strict_less_condition {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ cardinality_strict_less_condition ..
+    (left right) : SetFormula bound free :=
   (left ≼ₘ right) ∧ₘ ¬ₘ (left ≈ₘ right)
 
 noncomputable def cardinality_strict_less_definition_instance {bound free : SetContext}
@@ -80,14 +80,14 @@ noncomputable def cardinality_strict_less_definition_instance {bound free : SetC
 noncomputable def cardinality_strict_less_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (cardinality_strict_less_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 戴德金有限 -/
 
-noncomputable def is_dedekind_finite_condition {bound free : SetContext}
-    (set : SetTerm bound free) : SetFormula bound free :=
-  let function : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ is_dedekind_finite_condition ..
+    (set) : SetFormula bound free :=
+  let function : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (is_injective_formula
       function (set.weakenFree SetSort.set) (set.weakenFree SetSort.set) ⟶ₘ
     is_surjective_formula
@@ -101,11 +101,11 @@ noncomputable def is_dedekind_finite_definition_instance {bound free : SetContex
 noncomputable def is_dedekind_finite_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_dedekind_finite_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 noncomputable def dedekind_finiteness_principle : SetSentence :=
   let free := [SetSort.set]
-  let set : SetOpenTerm free := .fvar .here
+  let set : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (finiteₘ(set) ⟶ₘ dedekind_finiteₘ(set))
 

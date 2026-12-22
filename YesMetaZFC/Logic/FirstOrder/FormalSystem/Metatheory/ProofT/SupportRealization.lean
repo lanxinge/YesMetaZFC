@@ -12,7 +12,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxInstantiation
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-noncomputable def slot (args : List Tree) (index : Nat) : Tree := args[index]?.getD (SyntaxSubstitution.fvar index)
+noncomputable defₛ slot (args : List Tree) (index : Nat) : Tree := args[index]?.getD (SyntaxSubstitution.fvar index)
 
 theoremₛ lookup_encode {free : SetContext} : {sorts : SetContext} →
     (args : Arguments signature [] free sorts) → {sort : SetSort} → (entry : Variable sorts sort) →
@@ -28,7 +28,7 @@ theoremₛ slot_encode {free sorts : SetContext} (args : Arguments signature [] 
     slot (SyntaxEncode.argumentsList args) entry.index = SyntaxEncode.term (SyntaxDecode.substitution args entry) := by
   simp [slot, lookup_encode args entry]
 
-noncomputable def instantiate (args : List Tree) (input : Tree) : Tree :=
+noncomputable defₛ instantiate (args) (input : Tree) : Tree :=
   SyntaxSubstitution.formula SyntaxSubstitution.bvar (slot args) input
 
 theoremₛ instantiate_encode {sorts free} (args)
@@ -54,17 +54,17 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportRealization
 open Nonlogical.BasicSetTheory NatPacket SupportParameters SupportAssembly
 set_option autoImplicit false
 
-noncomputable def assemble (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : Tree :=
+noncomputable defₛ assemble (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : Tree :=
   SyntaxSubstitution.close parameters.free.length
     (SyntaxInstantiation.instantiate (SyntaxEncode.argumentsList parameters.args)
       (SyntaxEncode.formula (template kind)))
 
 /-- 原始码装配逐节点等于当前类型安全内核的公理编码。 -/
-theoremₛ assemble_eq (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ assemble_eq (kind parameters) :
     assemble kind parameters = SyntaxEncode.formula (sentence kind parameters) := by
   unfold assemble
   rw [SyntaxInstantiation.instantiate_encode, SyntaxSubstitution.close_encode]
-  exact congrArg SyntaxEncode.formula (close_instantiate kind parameters)
+  balance [congrArg, close_instantiate]
 
 theoremₛ assemble_quote (kind parameters) :
     IntrinsicQuotation.tree (assemble kind parameters) = IntrinsicQuotation.quote (sentence kind parameters) := by
@@ -72,7 +72,7 @@ theoremₛ assemble_quote (kind parameters) :
   rfl
 
 /-- 仅先解析参数外壳；公理结论由固定模板和原始码变换产生。 -/
-noncomputable def run (kind : Kind) (input : Tree) : Option Tree :=
+noncomputable defₛ run (kind) (input : Tree) : Option Tree :=
   (SyntaxParameters.decode kind.arity input).map (assemble kind)
 
 theoremₛ run_encode (kind parameters) :
@@ -80,7 +80,7 @@ theoremₛ run_encode (kind parameters) :
   simp only [run, SyntaxParameters.decode_encode, Option.map_some, assemble_eq]
 
 /-- 对全部原始输入包含失败分支，新装配计算与旧证书实际结论精确相同。 -/
-theoremₛ run_eq_actual (kind) (input : Tree) :
+theoremₛ run_eq_actual (kind input) :
     run kind input = (SupportConclusion.actual kind input).map SyntaxEncode.formula := by
   rw [SupportConclusion.actual_eq_decode]
   simp only [run, Option.map_map, Function.comp_def]
@@ -104,10 +104,10 @@ theoremₛ run_sound (kind input output) (h : run kind input = some output) :
   exact ⟨sentence kind parameters, hOutput.symm, by balance [SupportConclusion.sentence_derives]⟩
 
 /-- 版本一自然数包承载当前参数外壳，尚未包含外层理论并的完整路径。 -/
-noncomputable def packet (kind : Kind) (number : Nat) : Option Tree :=
+noncomputable defₛ packet (kind) (number : Nat) : Option Tree :=
   (NatPacket.decode number).bind (run kind)
 
-theoremₛ packet_eq_actual (kind) (number : Nat) :
+theoremₛ packet_eq_actual (kind number) :
     packet kind number = ((NatPacket.decode number).bind (SupportConclusion.actual kind)).map SyntaxEncode.formula := by
   unfold packet
   rw [Option.map_bind]

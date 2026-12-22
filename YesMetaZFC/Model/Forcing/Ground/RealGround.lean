@@ -49,8 +49,8 @@ theoremₛ function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : 
   constructor
   · intro edge
     obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
-    exact ⟨a₀,b₀,rfl,rfl,(right a₀ b₀ f).mp old⟩
-  · chaseₛ
+    balance via []
+  · balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -74,9 +74,9 @@ theoremₛ fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2
   let N := smdl_structure_l I (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  obtain ⟨b,hb⟩ := generic.inhabited
-  obtain_dep ⟨j,checks,jfull,ji⟩ := check_map_l order native generic hb
-  have hE := preserves_zf_l order native generic
+  obtainₛ b from generic.inhabited
+  obtain_dep ⟨j,checks,jfull,ji⟩ := fillₛ check_map_l via []
+  haveₛ hE := preserves_zf_l via []
   have fn' : Fn0_d (j D) (j A) (j f) := by transferₛ from fn via j
   have read := function_read_ground_l (ZF.modelsKP native) hM hE.1 Subtype.val inj full j ji jfull
     (fn0_function_l (ZF.modelsKP native) fn).1.1

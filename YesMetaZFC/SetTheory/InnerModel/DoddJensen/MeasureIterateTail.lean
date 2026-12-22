@@ -24,8 +24,8 @@ theoremₛ Dj_iterable_d.stage_l (Z : M.Models ZF) {D X U}
   obtain_dep ⟨L, Q, G, K, V, p⟩ := it α oa
   have h := (dj_history0_iff_l k).mp p
   obtain_dep ⟨a, A, W, c, R, sz⟩ := h.at_l sa.predecessor_mem
-  obtain ⟨rfl, rfl, rfl⟩ := h.root z a A W c R zero sz
-  exact (h.stages z a A W c R sz).1
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
+  balance [h.stages]
 
 /-- 在原历史中取足够长的尾段，再截成所需长度。 -/
 theoremₛ Dj_iterate_d.iterable_l (Z) {D X U i a Y W}

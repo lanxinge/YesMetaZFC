@@ -61,7 +61,7 @@ theoremₛ woodin_demand_continue_l
   obtain_dep ⟨k₀,next₀,hk₀⟩ := hw.1.2 k hk
   have hk' : M.mem k' ω := next₀.eq hZF.1 next ▸ hk₀
   obtain_dep ⟨v,hv,_⟩ := ZF.ordinalAddition_existsUnique hZF I k' ok
-  have step := Structure.natural_add_left_successor hZF I hw hk next hk record.twice hv
+  haveₛ step := Structure.natural_add_left_successor via [hZF, record.twice]
   have eq := step.eq hZF.1 record.labels_end
   have twice : M.IsOrdinalAddition I l k' k' :=
     (ZF.ordinalAddition_successor_iff hZF I ok next).mpr ⟨q₀,eq ▸ hv,record.pending_end⟩
@@ -69,15 +69,15 @@ theoremₛ woodin_demand_continue_l
   obtainₛ r₁, cut := ⟪s₀ ↾ l⟫ using I
   have fr₁ := cut.isSetFunctionFromTo fn (on.transitive l record.height_end.predecessor_mem)
   have small : M.IsSetFunctionFromTo I r₁ l Z := ⟨fr₁.1,fr₁.2.1,fun i hi => by
-    obtain_dep ⟨y,_,iy⟩ := fr₁.2.2 i hi
+    chaseₛ [fr₁] at i as ⟨y,_,iy⟩
     have ry := ((cut.2 i y).mp iy).2
     refine ⟨y,?_,iy⟩
     by_cases ie : i = e
     · exact (fn.1.2 e y S (ie ▸ ry) record.root).symm ▸ hS
     · rcases (record.values y).mpr ⟨i,hi,ie,ry⟩ with ha | hb | hp
-      · exact left y ((appendA y).mpr (Or.inl ha))
-      · exact right y ((appendB y).mpr (Or.inl hb))
-      · exact left y ((appendA y).mpr (Or.inr hp))⟩
+      · balance [left]
+      · balance [right]
+      · balance [left]⟩
   have fq₁ := fn0_of_function_l (ZF.modelsKP hZF) small
   have pending : Rd_entry_d q₀ p r₁ := (cut.2 q₀ p).mpr ⟨record.pending_end.predecessor_mem,record.pending⟩
   obtainₛ r₀, cut₀ := ⟪r₁ ↾ q₀⟫ using I
@@ -90,22 +90,18 @@ theoremₛ woodin_demand_continue_l
   have groups₀ : Td_groups_d I ω e q₀ r₀ a b := by
     constructor
     · intro y
-      exact (record.groups.1 y).trans
-        ⟨fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(same₀ i y hi).mp iy⟩,
-          fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(same₀ i y hi).mpr iy⟩⟩
+      balance [record.groups.1]
     · intro y
-      exact (record.groups.2 y).trans
-        ⟨fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(same₀ i y hi).mp iy⟩,
-          fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(same₀ i y hi).mpr iy⟩⟩
+      balance [record.groups.2]
   have added₁ i y : Rd_entry_d i y r₁ ↔ Rd_entry_d i y r₀ ∨ i = q₀ ∧ y = p := by
     constructor
     · intro iy
-      rcases (record.pending_end i).mp (small.input_mem_of_pairMember iy) with hi | eq
+      rcases (record.pending_end i).mp (by chaseₛ) with hi | eq
       · exact Or.inl ((cut₀.2 i y).mpr ⟨hi,iy⟩)
       · have eq := hZF.1.eq_of_same_members i q₀ eq
         exact Or.inr ⟨eq,small.1.2 q₀ y p (eq ▸ iy) pending⟩
     · rintro (iy | ⟨rfl,rfl⟩)
-      · exact ((cut₀.2 i y).mp iy).2
+      · balance [cut₀.2]
       · exact pending
   -- 唯一新增的是第二图的末标签；旧 pending 继续占据原槽。
   obtain_dep ⟨v₀,fv,added₂⟩ := td_tuple_append_l (ZF.modelsKP hZF) ol record.height_end fq₁
@@ -122,19 +118,15 @@ theoremₛ woodin_demand_continue_l
     · chaseₛ
     · intro iy
       rcases (added₂ i y).mp ((keep i y hin).mp iy) with iy | ⟨eq,_⟩
-      · exact ((cut.2 i y).mp iy).2
-      · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (eq ▸ hi)).elim
-  have inserted : Rd_entry_d l p' r' := by chaseₛ
+      · balance [cut.2]
+      · chaseₛ
+  chaseₛ as inserted : Rd_entry_d l p' r'
   have groups' : Td_groups_d I ω e n r' a' b' := by
     constructor
     · intro y
-      exact (groups.1 y).trans
-        ⟨fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mpr iy⟩,
-          fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mp iy⟩⟩
+      balance [groups.1]
     · intro y
-      exact (groups.2 y).trans
-        ⟨fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mpr iy⟩,
-          fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mp iy⟩⟩
+      balance [groups.2]
   obtain_dep ⟨μ',γ,succ,mid,top⟩ := height
   have eqμ := succ.eq hZF.1 hμ
   subst μ'
@@ -202,7 +194,7 @@ theoremₛ td_counter_continue_l
   have hd₀ := hw.transitive (ZF.modelsKP hZF) q₀ hq d₀ record.labels_end.predecessor_mem
   obtain_dep ⟨k',n',h₁,h₂,z',s',a',b',next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',rest,node,
     fa',fb',weave',first,second⟩ :=
-      game.reply_extend_l hZF hw control hk hd₀ record.twice fh hh fa fb weave hz
+      (fillₛ game.reply_extend_l via [record.twice])
   obtain_dep ⟨p',cp'⟩ := (I).total k z'
   have appendA y : M.mem y a' ↔ M.mem y a ∨ y = p :=
     (first y).trans (or_congr Iff.rfl ⟨fun cy => (I).unique cy cp,fun eq => eq.symm ▸ cp⟩)
@@ -281,7 +273,7 @@ theoremₛ td_generic_reply_l
   have letter := (alphabet.1 ζ).mp chosen
   obtain ⟨p₀,cp₀⟩ := (I).total k ζ
   have start : Td_pending_d I ω A k S p₀ := ⟨tree,ζ,cp₀,letter⟩
-  have rootS := start.root_l hZF hw empty
+  haveₛ rootS := start.root_l via [hZF]
   have fna := fn0_function_l (ZF.modelsKP hZF) fa
   have fnb := fn0_function_l (ZF.modelsKP hZF) fb
   obtain_dep ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points⟩ :=

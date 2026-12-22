@@ -25,7 +25,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
   have ord {x y} (xy : Rd_entry_d x y f) : M.IsOrdinal x ↔ M.IsOrdinal y := by
     transferₛ via map
   let ψ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
@@ -37,10 +37,10 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
   have iso : Wc_iso_d A R θ r := by
     refine ⟨trans,rf,?_,?_,?_⟩
     · intro x xθ
-      obtain_dep ⟨y,yW,xy⟩ := map.1.1.2.2 x ((height x).mp xθ).1
+      chaseₛ [map.1] at x as ⟨y,yW,xy⟩
       have yβ := (βW y).mpr ⟨yW,(ord xy).mp ((height x).mp xθ).2⟩
       have yA := slice.carrier_l.mpr ⟨yβ,(align y yβ).mpr ⟨x,xy⟩⟩
-      exact ⟨y,yA,(read y x).mpr ⟨yA,(sat y x).mpr xy⟩⟩
+      balance via []
     · chaseₛ
     · intro y yA v vA x _ u _ yx vu
       exact (cl_mem_graph_l K slice.2.2.1).trans ((and_iff_right yA).trans
@@ -76,7 +76,7 @@ theoremₛ cl_history_common_club_inside_l
         ∃ θ, (∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧ Cl_otp_d i β p θ := by
   dsimp only
   intro sep choice hw' wκ height
-  obtain_dep ⟨D,df,read,_,fix⟩ := cl_history_critical_inside_l Z hw zero root a hα zj κl trE srcE kE zE κE gE lE
+  obtain_dep ⟨D,df,read,_,fix⟩ := fillₛ cl_history_critical_inside_l via []
   obtain_dep ⟨C,cE,club,agree⟩ := cl_history_filtration_club_inside_l Z hw zero root a hα lim lb trW last zj κl
     trE srcE kE wE jE ωE lE pE own count βW pf onto sep choice hw' wκ height D df
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K
@@ -88,7 +88,7 @@ theoremₛ cl_history_common_club_inside_l
   refine ⟨((read i i).mp (fix i il li closed)).2,align,fun d Y S id trY row => ?_⟩
   obtain_dep ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
   refine cl_aligned_slice_type_l Z hw trY trW row last
-    (a.diagram.elementary i l f d Y S b W V it id lb row.1 last.1) oβ βW (fun y yβ => ?_)
+    (fillₛ a.diagram.elementary via [row.1, last.1]) oβ βW (fun y yβ => ?_)
   chaseₛ [a.diagram]
 
 end YesMetaZFC.SetTheory.Pmax

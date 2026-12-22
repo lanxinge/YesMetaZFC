@@ -39,7 +39,7 @@ local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include tr hs
 
 /-- 新式的槽从前到后是候选值、d 个名字和原参数。 -/
-theoremₛ rnm_compose_l {d} {φ : Formula 1 (d+1)} (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) :
+theoremₛ rnm_compose_l {d} {φ} (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) :
     ∃ ψ : Formula 1 (d+2), Pr_sigma1_d ψ ∧ ψ.FreeClosed ∧
       ∀ (η : Env N₀ (d+2)) (ξ : Env N₀ d),
         (∀ i, Rnm_name_d k X B (η.bound (Fin.last (d+1))).val
@@ -51,8 +51,8 @@ theoremₛ rnm_compose_l {d} {φ : Formula 1 (d+1)} (hf : Pr_sigma1_d φ) (cf : 
   let arg : Fin (d+1) → Term (d+2+d) := Fin.cases (old 0) slot
   let call (i : Fin d) : Fin 3 → Term (d+2+d) :=
     Fin.cases (old i.castSucc.succ) (Fin.cases (slot i) (fun _ => old (Fin.last (d+1))))
-  have ac i : (arg i).freeSupport = [] := Fin.cases rfl (fun _ => rfl) i
-  have cc i j : (call i j).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) j
+  have ac i : (arg i).freeSupport = [] := by revert i; rowₛ
+  have cc i j : (call i j).freeSupport = [] := by revert j; rowₛ
   obtain ⟨r,hr,cr,test⟩ := pr_s1_family_l (q := fun i => v.bind (call i)) (hf.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg ac φ).mpr cf) (fun i => hv.bind_l (call i))
     (fun i => (Definitional.Formula.freeClosed_bind_iff_of_closed _ (cc i) v).mpr cv)

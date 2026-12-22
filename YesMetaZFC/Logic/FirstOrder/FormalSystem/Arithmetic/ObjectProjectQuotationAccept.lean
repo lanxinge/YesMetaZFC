@@ -11,7 +11,7 @@ noncomputable def row (input : Tree) (output : Nat) : Nat := nodeValue 0 [treeVa
 
 theoremₛ constant_accept (tag : Nat) (hRule : constantRule tag ∈ rules) :
     Acceptance rules (row (.node tag []) (treeValue (.node tag []))) := by
-  exact accept_rule (constantRule tag) hRule Fin.elim0 nofun
+  exact fillₛ accept_rule .. hRule Fin.elim0 nofun
 
 theoremₛ atom_accept (tag) (children : List Tree) (hRule : atomRule tag ∈ rules) :
     Acceptance rules (row (.node tag children) (treeValue (atom tag children))) := by

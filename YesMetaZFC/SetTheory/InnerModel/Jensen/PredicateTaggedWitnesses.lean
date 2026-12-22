@@ -31,7 +31,7 @@ variable (hs : Spred_d I c X B R) (tr : M.TransitiveSet X) (hx : M.MemberSubset 
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hs tr hx witness
 
-theoremₛ Rnm_witnesses_d.search_l {m : Nat} (cl : Rd_closed_d X)
+theoremₛ Rnm_witnesses_d.search_l {m} (cl : Rd_closed_d X)
     (read : Rnm_tagged_d m X G B) : Rnm_search_d X H G := by
   intro d φ η inside
   obtain_dep ⟨u,ux⟩ := hs.1.2.1
@@ -59,7 +59,7 @@ theoremₛ Rnm_witnesses_d.search_l {m : Nat} (cl : Rd_closed_d X)
         rfl
       · simp only [Definitional.Formula.weaken,Formula.satisfies_rename,schema_read]
         refine (Formula.closed_env_l _ φ.code.closed ?_).trans (BinarySchema.denote_iff φ.toBinarySchema η x.val w.val).symm
-        exact funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+        rowₛ
     simp only [ψ,Formula.satisfies_exists_iff]
     constructor
     · rintro ⟨w,t,z,h⟩
@@ -71,7 +71,7 @@ theoremₛ Rnm_witnesses_d.search_l {m : Nat} (cl : Rd_closed_d X)
         ⟨(read w wx z zx ⟨t,tx,num,code⟩).mpr wg,⟨num,code⟩,ok⟩⟩
   rintro ⟨x,xx,h⟩
   obtain ⟨y,yh,yes⟩ := witness hψ cψ ξ inside ⟨⟨x,xx⟩,(test _).mpr h⟩
-  exact ⟨y.val,yh,(test y).mp yes⟩
+  balance via []
 
 /-- 壳内的序对可以拆成两个仍在壳内的分量。 -/
 theoremₛ Rnm_witnesses_d.pair_l (wh : M.mem w H) (tag : KPair_d M w x y) :
@@ -103,14 +103,14 @@ theoremₛ Rnm_witnesses_d.pair_l (wh : M.mem w H) (tag : KPair_d M w x y) :
     (pr_base_closed_l _ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)) η
     (fun _ => wh) ⟨⟨y,yx⟩,(read _).mpr ⟨⟨x,xx⟩,tag⟩⟩
   obtain ⟨u,other⟩ := (read v).mp h
-  exact ⟨fst,(kpair_injective_l M other tag).2 ▸ vh⟩
+  chaseₛ
 
 omit hs tr hx witness in
 theoremₛ Rnm_search_d.edge_l (l : M.Models KP) (seek : Rnm_search_d X H G) (ih : M.mem i H)
     (yx : M.mem y X) (wx : M.mem w X) (wg : M.mem w G) (pair : KPair_d M w i y) :
     ∃ z, M.mem z H ∧ Rd_entry_d i z G := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
+    code := closedₛ set! (p y x) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     delta0 := deltaₛ kpair0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => X⟩
   have read z q : φ.denote η z q ↔ KPair_d M q i z := readₛ kpair0_sat_l l.1 ..
@@ -119,17 +119,15 @@ theoremₛ Rnm_search_d.edge_l (l : M.Models KP) (seek : Rnm_search_d X H G) (ih
   exact ⟨z,zh,q,(read ..).mp h,qg⟩
 
 omit hs tr hx witness in
-theoremₛ Rnm_search_d.triple_l (l : M.Models KP) (seek : Rnm_search_d X H G)
-    (ih : M.mem i H) (jh : M.mem j H) (yx : M.mem y X)
-    (wx : M.mem w X) (wg : M.mem w G) (tag : Rd_triple_d w i j y) :
+theoremₛ Rnm_search_d.triple_l (l : M.Models KP) (seek ih) (jh : M.mem j H) (yx wx wg) (tag : Rd_triple_d w i j y) :
     ∃ z, M.mem z H ∧ ∃ q, M.mem q G ∧ Rd_triple_d q i j z := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ rd_triple0_m .newest (.bound 2) (.bound 3) (.bound 1)
+    code := closedₛ set! (p z x y) ⟪⌜rd_triple0_m⌝ₚ(p, x, y, z)⟫
     delta0 := deltaₛ rd_triple0_delta_l .. }
-  let η : Env M 2 := ⟨Fin.cases i (fun _ => j),fun _ => X⟩
+  let η := envₛ[i, j]
   have read z q : φ.denote η z q ↔ Rd_triple_d q i j z := readₛ rd_triple0_sat_l l.1 ..
   obtain_dep ⟨z,zh,q,_,qg,h⟩ :=
-    seek φ η (Fin.cases ih (fun _ => jh)) ⟨y,yx,w,wx,wg,(read ..).mpr tag⟩
-  exact ⟨z,zh,q,qg,(read ..).mp h⟩
+    seek φ η (by rowₛ) ⟨y,yx,w,wx,wg,(read ..).mpr tag⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

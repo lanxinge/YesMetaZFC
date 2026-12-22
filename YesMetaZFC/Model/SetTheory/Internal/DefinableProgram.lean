@@ -109,7 +109,7 @@ theoremₛ defines.iff_l (h g) : b.defines (fun x => P x ↔ Q x) :=
   ((h.imp_l Z g).and_l Z (g.imp_l Z h)).congr_l fun _ _ => iff_iff_implies_and_implies.symm
 
 /-- 新槽取现有上界 s，再将上界推进一步。 -/
-theoremₛ defines.ex_l {H : (Fin (d+1) → M.Domain) → Prop} (body : b.defines H) :
+theoremₛ defines.ex_l {H} (body : b.defines H) :
     b.defines (fun x : Fin d → M.Domain => ∃ y, M.mem y b.X ∧ H (Fin.cases y x)) := by
   intro m G old s v ok
   obtain_dep ⟨t,st,tw⟩ := b.omega.1.2 s ok.1
@@ -134,7 +134,7 @@ theoremₛ defines.ex_l {H : (Fin (d+1) → M.Domain) → Prop} (body : b.define
     obtain_dep ⟨g,hy,gg⟩ := senv_update_exists_l I Z ff ok.1 yy
     exact ⟨y,g,yy,hy,(read g ((b.space g).mpr gg) _ (row y g hy)).mpr val⟩
 
-theoremₛ defines.all_l {H} (body) :
+theoremₛ defines.all_l .. (body) :
     b.defines (fun x : Fin d → M.Domain => ∀ y, M.mem y b.X → H (Fin.cases y x)) :=
   ((body.neg_l Z).ex_l Z).neg_l Z |>.congr_l fun x _ => by
     classical
@@ -160,7 +160,7 @@ private theoremₛ load_l (b : Idf_base_m I) {n F t u p}
       (read _ _ _ g y x b.space ge ((upd.2 _ _).mpr (.inl ⟨rfl,rfl⟩)) ((upd.2 _ _).mpr (.inr ⟨ne,px⟩)))
       (eq.sat_l I Z hf ht _ _ _ g).symm)
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨g,upd,tg⟩
     have xx := fn.output_mem_of_pairMember px
     exact ⟨x,g,xx,upd,(test xx upd).mpr ⟨rfl,tg⟩⟩
@@ -191,7 +191,7 @@ theoremₛ reads.call_l {D} (read : b.reads D) (p q : Fin d) :
     exact ⟨z,gz,(final gz).mpr h⟩
   refine ⟨fun ⟨_,fg,h⟩ => (step fg).mp h,fun h => ?_⟩
   obtain_dep ⟨g,fg,_⟩ := senv_update_exists_l I Z fn b.left (xx p)
-  exact ⟨g,fg,(step fg).mpr h⟩
+  balance via []
 
 end Idf_base_m
 end YesMetaZFC.SetTheory.Internal

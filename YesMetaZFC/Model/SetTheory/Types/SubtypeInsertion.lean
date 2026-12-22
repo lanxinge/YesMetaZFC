@@ -42,7 +42,7 @@ theoremₛ ts_at_insert_l {ω ν A c R l n m r s δ U D w β x}
     · by_cases hn : i = n
       · simp only [f, ite_eq_right hl, ite_eq_left hn]; exact lm
       · simpa only [f, ite_eq_right hl, ite_eq_right hn] using hi
-  let ρ : Env M 2 := ⟨Fin.cases l (fun _ => n), fun _ => n⟩
+  let ρ := envₛ[l, n]
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
     (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ ∧ ⌜(.bound 0 : Term 4)⌝ₛ = ⌜(.bound 3 : Term 4)⌝ₛ) ∨
     (¬ (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ) ∧
@@ -62,7 +62,7 @@ theoremₛ ts_at_insert_l {ω ν A c R l n m r s δ U D w β x}
     (inv i).symm.trans ((congrArg f (((pe i y).mp hi).2.symm.trans ((pe j y).mp hj).2)).trans (inv j))⟩,
     fun y hy => ⟨f y, fm y hy, (pe (f y) y).mpr ⟨fm y hy, (inv y).symm⟩⟩⟩
   have fr : M.IsSetFunctionFromTo I r n A := ⟨old.1, old.2, fun i hi => by
-    obtain_dep ⟨y, hy⟩ := (old.2 i).mp hi
+    obtainₛ y from (old.2 i).mp hi
     refine ⟨y, ?_, hy⟩
     rcases (hn i).mp hi with hi | eq
     · exact (type.tuple.bound_l ((kept i y hi).mp hy)).2
@@ -95,7 +95,7 @@ theoremₛ ts_at_insert_l {ω ν A c R l n m r s δ U D w β x}
   · intro hy
     exact ⟨f i, fm i hi, (pe i (f i)).mpr ⟨hi, rfl⟩, matchValue i y hi ((graph i y).mp hy)⟩
   · rintro ⟨j, _, ij, jy⟩
-    obtain_dep ⟨x, _, ix⟩ := type.tuple.2.1 i hi
+    chaseₛ [type.tuple] at i as ⟨x, _, ix⟩
     have eq := fg.1.2 (f i) y x (((pe i j).mp ij).2 ▸ jy) (matchValue i x hi ix)
     exact (graph i y).mpr (eq.symm ▸ ix)
 

@@ -11,12 +11,12 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def checked (packet : Nat) (formula : SetSentence) : Bool :=
+noncomputable defₛ checked (packet : Nat) (formula : SetSentence) : Bool :=
   match decode packet with
   | none => false
   | some certificate => intrinsic_zfc_base_axiom_presentation.check certificate formula
 
-theoremₛ checked_eq_true_iff (packet : Nat) (formula : SetSentence) :
+theoremₛ checked_eq_true_iff (packet formula) :
     checked packet formula = true ↔ ∃ certificate,
       decode packet = some certificate ∧ project_sentence certificate.sentence = formula := by
   unfold checked
@@ -48,11 +48,11 @@ theoremₛ checked_complete {formula : SetSentence} (h : intrinsic_zfc_axiom_the
   exact (checked_eq_true_iff _ _).mpr ⟨certificate, decode_encode certificate, hCertificate⟩
 
 theoremₛ checked_positive {packet} {formula} (h : checked packet formula = true) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) := by
   balance [positive_at_tree, Iff.mp, checked_run]
 
 theoremₛ checked_negative {packet} {formula} (h : checked packet formula = false) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) :=
   negative_at_tree packet (SyntaxEncode.formula formula) (by
     intro hRun
     have hTrue := (checked_run packet formula).mpr hRun

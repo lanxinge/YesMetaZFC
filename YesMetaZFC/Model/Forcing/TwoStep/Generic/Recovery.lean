@@ -28,7 +28,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
     (hV : Generic_d M C S C V) {Q D : (E).Domain}
     (hA : Qval_d M B R z G A Q) (hT : Qval_d M B R z G T D) :
     Generic_d E Q D Q (Second_generic_d M hZF B R z G V Q D) := by
-  have hU := two_step_generic_l O hZF h L (qval_name_l hT) hV
+  haveₛ hU := two_step_generic_l via [qval_name_l hT]
   have hE := preserves_zf_l O hZF hU
   have pos {q : (E).Domain} (hq : q ∈ Q) : q ≠ Q :=
     fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hq)
@@ -38,14 +38,14 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
     obtain_dep ⟨_, hp, hm⟩ := (two_step_mem_l h hxp).mp (hV.proper x hx).1
     have hUp : G p := ⟨hp.1, x, p, s, hx, hxp, O.refl p hp.1⟩
     exact ⟨hUp, (qval_mem_forcing_l O hZF hU hs hA).mp ⟨p, hUp, hm⟩⟩
-  obtain ⟨x₀, hx₀⟩ := hV.inhabited
+  obtainₛ x₀ from hV.inhabited
   obtain_dep ⟨p₀, s₀, h₀, hs₀, hp₀, _⟩ := coords hx₀
   have hb : G b := ⟨h.base, x₀, p₀, s₀, hx₀, h₀, hp₀.2.2⟩
-  have P := two_step_preord_l O hZF hU hA hT hb hP
+  haveₛ P := two_step_preord_l via []
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro q hq
     exact ⟨hq.1, pos hq.1⟩
-  · obtain_dep ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := G) (show Name_d M B s₀ from ⟨W, hs₀, h.closed⟩)
+  · obtainₛ a from name_value_l (R := R) (z := z) (U := G) (show Name_d M B s₀ from ⟨W, hs₀, h.closed⟩)
     have haQ := (coord hx₀ h₀ ha).2
     exact_pack ⟨a, haQ, x₀, p₀, s₀, a, hx₀, h₀, ha, P.1 a haQ⟩
   · rintro q r ⟨hq, x, p, s, a, hx, hxp, hs, haq⟩ hr hqr
@@ -53,7 +53,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
   · rintro q r ⟨hq, x, p, s, a, hx, hxp, hs, haq⟩ ⟨hr, y, t, v, c, hy, hyt, hv, hcr⟩
     obtain_dep ⟨w, hw, hwx, hwy⟩ := hV.directed x y hx hy
     obtain_dep ⟨d, u, hwd, hu, _, _⟩ := coords hw
-    obtain_dep ⟨e, he⟩ := name_value_l (R := R) (z := z) (U := G) (show Name_d M B u from ⟨W, hu, h.closed⟩)
+    obtainₛ e from name_value_l (R := R) (z := z) (U := G) (show Name_d M B u from ⟨W, hu, h.closed⟩)
     have heQ := coord hw hwd he
     have hea := (rel_force_truth_l O hZF hU he hs hT).mp ⟨d, heQ.1,
       ((two_step_le_l h (hV.proper w hw).1 (hV.proper x hx).1 hwd hxp).mp hwx).2⟩
@@ -76,7 +76,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
       intro v
       cases v with
       | free _ => exact hA
-      | bound i => exact Fin.cases hs (Fin.cases hf (Fin.cases hT (fun _ => hA))) i
+      | bound i => revert i; rowₛ
     have hd' : Formula.satisfies η φ := by balance [Iff.mpr, stage_dense_sat_l, extension_ext_l]
     obtain_dep ⟨c, ⟨hcB, y, d, t, hy, hyd, hdc⟩, hφc⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hd'
     obtain_dep ⟨v, hv, hvx, hvy⟩ := hV.directed x y hx hy
@@ -87,7 +87,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
     have hrd := ((two_step_le_l h hvC hyC hvr hyd).mp hvy).1.2.2
     have hφr := (forces_regular_l O hZF φ ρ (fun t => qval_name_l (hρ t))).1 c r hcB
       ⟨hr.1, hr.2.1, by balance [O.trans, hr.1]⟩ hφc
-    have hdV := two_step_dense_l O hZF h L (qval_name_l hT) hfN (hV.proper x hx).1 hvC hxp hvr hvx hφr
+    haveₛ hdV := two_step_dense_l via [qval_name_l hT, (hV.proper x hx).1]
     obtain_dep ⟨u, hu, d, t, hud, htF⟩ := generic_pick_l hZF hV (step_hits_defined_l M hZF.1 B R z f) hv hdV
     have htW := ((two_step_mem_l h hud).mp (hV.proper u hu).1).1
     obtain_dep ⟨v, htv⟩ := name_value_l (R := R) (z := z) (U := G) (show Name_d M B t from ⟨W, htW, h.closed⟩)
@@ -104,14 +104,14 @@ theoremₛ two_step_factors_l (h L)
         Cond_order_d E Q J Q ∧ Generic_d E Q J Q (Second_generic_d M hZF B R z G V Q D) ∧
         ∀ {a n} (φ : Formula a n) (ρ : Env E n), (∀ t : Term n, Name_d E Q (t.eval ρ)) →
           ∀ p, p ∈ Q → (Forces_d E Q D Q φ ρ p ↔ Forces_d E Q J Q φ ρ p) := by
-  have hG := two_step_generic_l O hZF h L hT hV
-  obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := G) (show Name_d M B A from ⟨W, h.root, h.closed⟩)
-  obtain_dep ⟨D, hD⟩ := name_value_l (R := R) (z := z) (U := G) hT
-  obtain_dep ⟨x, hx⟩ := hV.inhabited
+  haveₛ hG := two_step_generic_l via []
+  obtainₛ Q from name_value_l (R := R) (z := z) (U := G) (show Name_d M B A from ⟨W, h.root, h.closed⟩)
+  obtainₛ D from name_value_l (R := R) (z := z) (U := G) hT
+  obtainₛ x from hV.inhabited
   obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp (hV.proper x hx).1
   have hb : G b := ⟨h.base, x, p, s, hx, hxp, hp.2.2⟩
   obtain_dep ⟨J, hJ, LJ, hGeneric, hForces⟩ := preord_order_l (preserves_zf_l O hZF hG)
-    (two_step_preord_l O hZF hG hQ hD hb hP)
+    (fillₛ two_step_preord_l via [])
   exact_pack ⟨hG, Q, D, J, hQ, hD, hJ, LJ, by balance [Iff.mp, hGeneric, two_step_second_l] , hForces⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -128,7 +128,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-noncomputable def Compose_generic_d (M : SetTheory.Structure.{u}) (B R z C : M.Domain)
+noncomputable defₛ Compose_generic_d (M : SetTheory.Structure.{u}) (B R z C : M.Domain)
     (U : M.Domain → Prop) (H : Name_quot_l M B R z U → Prop) (x : M.Domain) : Prop :=
   M.mem x C ∧ ∃ p s a, KPair_d M x p s ∧ U p ∧ Qval_d M B R z U s a ∧ H a
 
@@ -141,21 +141,21 @@ include O hZF
 /-- 分解后重组精确恢复原泛型滤子，适用于名称有重复代表的预序。 -/
 theoremₛ two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hV : Generic_d M C S C V) {Q D : (E).Domain}
-    (hA : Qval_d M B R z G A Q) (hT : Qval_d M B R z G T D) (x : M.Domain) :
+    (hA : Qval_d M B R z G A Q) (hT : Qval_d M B R z G T D) (x) :
     V x ↔ Compose_generic_d M B R z C G (Second_generic_d M hZF B R z G V Q D) x := by
-  have hG := two_step_generic_l O hZF h L (qval_name_l hT) hV
+  haveₛ hG := two_step_generic_l via [qval_name_l hT]
   constructor
   · intro hx
     have hxC := (hV.proper x hx).1
     obtain_dep ⟨p, s, hxp, hs, hp, hm⟩ := (h.conditions x).mp hxC
-    obtain_dep ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := G) (show Name_d M B s from ⟨W, hs, h.closed⟩)
+    obtainₛ a from name_value_l (R := R) (z := z) (U := G) (show Name_d M B s from ⟨W, hs, h.closed⟩)
     have hpG : G p := ⟨hp.1, x, p, s, hx, hxp, O.refl p hp.1⟩
     have haQ := (qval_mem_forcing_l O hZF hG ha hA).mp ⟨p, hpG, hm⟩
     have haa := (rel_force_truth_l O hZF hG ha ha hT).mp
-      ⟨p, hpG, ((two_step_le_l h hxC hxC hxp hxp).mp (L.refl x hxC)).2⟩
+      ⟨p, hpG, ((fillₛ two_step_le_l via []).mp (L.refl x hxC)).2⟩
     balance via []
   · rintro ⟨hxC, p, s, a, hxp, hpG, hs, _, y, q, t, c, hy, hyq, ht, hca⟩
-    obtain_dep ⟨r, ⟨hrB, v, d, f, hv, hvd, hdr⟩, hrp, hts⟩ := rel_force_below_l O hZF hG hpG ht hs hT hca
+    obtain_dep ⟨r, ⟨hrB, v, d, f, hv, hvd, hdr⟩, hrp, hts⟩ := fillₛ rel_force_below_l via []
     obtain_dep ⟨w, hw, hwy, hwv⟩ := hV.directed y v hy hv
     have hyC := (hV.proper y hy).1
     have hvC := (hV.proper v hv).1
@@ -170,7 +170,7 @@ theoremₛ two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
       ⟨below_trans_l O ((two_step_mem_l h hxp).mp hxC).2.1.1 hkr hrp,
         (rel_force_regular_l O hZF (qval_name_l hT) (qval_name_l ht) (qval_name_l hs)).1 r k hrB hkr hts⟩
     have hwj := (two_step_le_l h hwC hjy.1 hwk hjk).mpr ⟨below_refl_l O hkb.1 hkb.2.1, hut⟩
-    balance [hV.upward, (L.trans w j x hwC hjy.1 hxC hwj hjx)]
+    balance [hV.upward, (fillₛ L.trans via [hjy.1])]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Recovery

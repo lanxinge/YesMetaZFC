@@ -37,20 +37,20 @@ theoremₛ rs_formula_l {ω c X R D P U o G p C T f g B H}
   have ha i : M.mem (a i) G := Fin.cases (model.map.projection.input_mem_of_pairMember hg)
     (fun _ => model.map.projection.input_mem_of_pairMember hf) i
   obtainₛ E₀, he₀ := ⟪ω ⟶ G⟫ using I
-  obtain_dep ⟨t, ht, tk⟩ := senv_params_l I hZF he₀ ⟨f, model.map.projection.input_mem_of_pairMember hf⟩ k a ki kω ha
-  obtain_dep ⟨E, e, A, he, ee, ev, ac, los⟩ := rs_los_assignment_l hZF hω hX hm theory uniform hD hP hU hG model ((he₀ t).mp ht)
+  obtain_dep ⟨t, ht, tk⟩ := senv_params_l I hZF he₀ ⟨f, by chaseₛ [model.map.projection]⟩ k a ki kω ha
+  obtain_dep ⟨E, e, A, he, ee, ev, ac, los⟩ := fillₛ rs_los_assignment_l via [(he₀ t).mp ht]
   have tf : M.IsSetFunctionFromTo I t ω X := ((he₀ t).mp ht).mono_target_l I (fun u hu => ((hG u).mp hu).1)
   have htf := (he t).mpr tf
   let b : Fin 2 → M.Domain := Fin.cases H (fun _ => B)
-  have ab i : Rd_entry_d (a i) (b i) p := Fin.cases hg (fun _ => hf) i
+  have ab i : Rd_entry_d (a i) (b i) p := by revert i; rowₛ
   have ek i : Rd_entry_d (k i) (b i) e := by
     obtain_dep ⟨u, V, hku, _, huV, hkV⟩ := ev (k i) (kω i)
-    chaseₛ [tf.1, model.map.projection.1]
+    balance via [tf.1, model.map.projection.1]
   obtainₛ E₁, he₁ := ⟪ω ⟶ C⟫ using I
   have de := (satisfies_decode_l I hZF.1 model.code code he₁).trans
     (read C T model.code.2.1 E₁ he₁ e ((he₁ e).mpr ee)
-      (sr_pair_env_l (N := L) ⟨B, model.map.projection.output_mem_of_pairMember hf⟩
-        ⟨H, model.map.projection.output_mem_of_pairMember hg⟩) (Fin.cases (ek 0) (fun i => ek i.succ)))
+      (sr_pair_env_l (N := L) ⟨B, by chaseₛ [model.map.projection]⟩
+        ⟨H, by chaseₛ [model.map.projection]⟩) (Fin.cases (ek 0) (fun i => ek i.succ)))
   refine de.symm.trans ((los z ((ac z).mpr ⟨n, F, r, code⟩)).trans ?_)
   apply exists_congr
   intro V
@@ -74,13 +74,13 @@ theoremₛ rs_formula_l {ω c X R D P U o G p C T f g B H}
     exact sf.unique_l I ext hvz ((rf_val_mem_l I hZF.1 hX hm (sf.mem_l I)).mpr val) ▸ hkz
   constructor
   · rintro ⟨u, hu, eval, hs⟩
-    obtain_dep ⟨x, hx, hfx⟩ := (model.map.functions f (model.map.projection.input_mem_of_pairMember hf)).2.1 v hvD
-    obtain_dep ⟨y, hy, hgy⟩ := (model.map.functions g (model.map.projection.input_mem_of_pairMember hg)).2.1 v hvD
+    chaseₛ [(model.map.functions f (model.map.projection.input_mem_of_pairMember hf))] at v as ⟨x, hx, hfx⟩
+    chaseₛ [(model.map.functions g (model.map.projection.input_mem_of_pairMember hg))] at v as ⟨y, hy, hgy⟩
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, hfx, hgy, (point u hu eval ⟨x, hx⟩ ⟨y, hy⟩ hfx hgy).mp hs⟩
   · rintro ⟨x, y, hx, hy, hs⟩
     obtain_dep ⟨u, hu, eval⟩ := pe_value_exists_l I hZF ext he htf (fun _ h => h) (hX D hD v hvD)
       ((hm.2 v D).mpr ⟨hX D hD v hvD, hD, hvD⟩) (ev.repr_l I tf.1)
-    exact ⟨u, hu, eval, by balance [Iff.mpr, point]⟩
+    balance [Iff.mpr]
 
 /-- 原测度可能含源外集合；用否定公式及共同细化消去对源内测度限制的依赖。 -/
 theoremₛ rs_formula_relation_l {ω c X R D U o G p C T Q f g B H}
@@ -91,7 +91,7 @@ theoremₛ rs_formula_relation_l {ω c X R D U o G p C T Q f g B H}
     Formula.satisfies (sr_pair_env_l (N := smdl_structure_l I (R := T) model.code.2.1)
       ⟨B, model.map.projection.output_mem_of_pairMember hf⟩ ⟨H, model.map.projection.output_mem_of_pairMember hg⟩) φ ↔
       Rp_rel_d I X U Q f g := by
-  obtain_dep ⟨P, V, hP, hV, vs, restricted⟩ := rs_restrict_model_l hZF hω hX hm theory hD hU hG model
+  obtain_dep ⟨P, V, hP, hV, vs, restricted⟩ := fillₛ rs_restrict_model_l via []
   have pos := rs_formula_l hZF hω hX hm theory uniform hD hP hV hG restricted hf hg φ hc
   have neg := rs_formula_l hZF hω hX hm theory uniform hD hP hV hG restricted hf hg (.neg φ)
     (by simpa only [Definitional.Formula.FreeClosed] using hc)
@@ -107,7 +107,7 @@ theoremₛ rs_formula_relation_l {ω c X R D U o G p C T Q f g B H}
     obtain_dep ⟨A, hA, spec⟩ := neg.mp ((Formula.satisfies_neg_iff ..).mpr no)
     obtain_dep ⟨E, hE, point⟩ := hs
     obtain_dep ⟨B, hB, ba, be⟩ := hU.base.meet A E ((vs A).mp hA).2 hE
-    obtain_dep ⟨v, hv⟩ := hU.proper B hB
+    obtainₛ v from hU.proper B hB
     obtain_dep ⟨x, y, hx, hy, hn⟩ := spec v (ba v hv)
     obtain_dep ⟨x', hx', y', hy', hfx, hgy, hxy⟩ := point v (be v hv)
     have ex : x' = x.1 := by chaseₛ [model.map]

@@ -31,20 +31,20 @@ noncomputable def well_order_comparison_map_definition_instance {bound free : Se
 noncomputable def well_order_comparison_map_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (well_order_comparison_map_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 序数与自然数谓词 -/
 
-noncomputable def is_ordinal_condition {bound free : SetContext}
+noncomputable defₛ is_ordinal_condition {bound free}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_transitive_set_formula set ∧ₘ
     is_well_order_formula (εₘ(set)) set
@@ -56,10 +56,10 @@ noncomputable def is_ordinal_definition_instance {bound free : SetContext}
 noncomputable def is_ordinal_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_ordinal_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
-noncomputable def is_natural_number_condition {bound free : SetContext}
-    (set : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ is_natural_number_condition ..
+    (set) : SetFormula bound free :=
   is_transitive_set_formula set ∧ₘ
     is_natural_discrete_linear_order_formula (εₘ(set)) set
 
@@ -70,13 +70,13 @@ noncomputable def is_natural_number_definition_instance {bound free : SetContext
 noncomputable def is_natural_number_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_natural_number_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-! ## 成员序极值 -/
 
-noncomputable def ordinal_membership_minimum_spec {bound free : SetContext}
+noncomputable defₛ ordinal_membership_minimum_spec {bound free}
     (subset candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let subset' := subset.weakenFree SetSort.set
   let candidate' := candidate.weakenFree SetSort.set
   ((candidate' ∈ₘ subset') ∧ₘ
@@ -93,16 +93,16 @@ noncomputable def ordinal_membership_minimum_definition_instance {bound free : S
 noncomputable def ordinal_membership_minimum_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (ordinal_membership_minimum_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def natural_membership_maximum_spec {bound free : SetContext}
-    (subset candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ natural_membership_maximum_spec ..
+    (subset candidate) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let subset' := subset.weakenFree SetSort.set
   let candidate' := candidate.weakenFree SetSort.set
   ((candidate' ∈ₘ subset') ∧ₘ
@@ -119,11 +119,11 @@ noncomputable def natural_membership_maximum_definition_instance {bound free : S
 noncomputable def natural_membership_maximum_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_membership_maximum_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 理论组合与嵌入 -/

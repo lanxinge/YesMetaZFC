@@ -38,7 +38,7 @@ theoremₛ pseq_exists_l (hZF : M.Models ZF) {ω B J C} (hω : M.IsOmega ω) (hC
     Pstep_d(B, J, D, E)⟫ using I with hF, he
   case bound => exact fun D E _ h => (hP E).mpr (h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1)
   obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hF ((hP C).mpr hC)
-  exact_pack ⟨H, hH.1, hH.2.1, fun n D h => (hP D).mp (hH.output_mem_of_pairMember h), hz,
+  exact_pack ⟨H, hH.1, hH.2.1, fun n D h => (hP D).mp (by chaseₛ), hz,
     fun n m D E hnm hD hE => ((he D E).mp (hs n m D E hnm hD hE)).2⟩
 
 /-- 比较性质本身先分离为内部集合，再使用内部归纳。 -/
@@ -46,14 +46,14 @@ theoremₛ pseq_agree_l (hZF) {ω B J C H G} (hω)
     (hH : Pseq_d I ω B J C H) (hG : Pseq_d I ω B J C G) :
     ∀ n, M.mem n ω → ∀ D E, M.PairMember I n D H → M.PairMember I n E G → D = E := by
   apply hω.induction (fun n => ∀ D E, M.PairMember I n D H → M.PairMember I n E G → D = E)
-  · obtainₛ X, hX := ⟪n ∈ ω | ∀ D E, ⟨n, D⟩[_] ∈ H → ⟨n, E⟩[_] ∈ G → D = E⟫ using I
+  · letₛ X := ⟪n ∈ ω | ∀ D E, ⟨n, D⟩[_] ∈ H → ⟨n, E⟩[_] ∈ G → D = E⟫ using I
     exact ⟨X, hX⟩
   · intro z hz D E hD hE
     balance [Eq.trans, hH.fn.2, hH.zero, hG.fn.2, hG.zero]
   · intro n hn ih m hmn D E hD hE
-    obtain_dep ⟨K, hK⟩ := (hH.dom n).mp hn
-    obtain_dep ⟨L, hL⟩ := (hG.dom n).mp hn
-    exact pstep_unique_l I hZF.1 (hH.step n m K D hmn hK hD) (ih K L hK hL ▸ hG.step n m L E hmn hL hE)
+    obtainₛ K from (hH.dom n).mp hn
+    obtainₛ L from (hG.dom n).mp hn
+    exact pstep_unique_l I hZF.1 (fillₛ hH.step via []) (ih K L hK hL ▸ hG.step n m L E hmn hL hE)
 
 set_predicate Pval_d / pval_m (ω B J n C D) in M using I :=
   ⟪∃ H, pseq_sat_l(ω, B, J, C, H) ∧ Formula.satisfies_orderedPairMem_iff(n, D, H)⟫
@@ -61,7 +61,7 @@ set_predicate Pval_d / pval_m (ω B J n C D) in M using I :=
 theoremₛ pval_exists_unique_l (hZF) {ω B J n C} (hω)
     (hn : M.mem n ω) (hC) :
     ∃ D, Pval_d I ω B J n C D ∧ ∀ E, Pval_d I ω B J n C E → E = D := by
-  obtain_dep ⟨H, hH⟩ := pseq_exists_l I hZF (J := J) hω hC
+  obtainₛ H from pseq_exists_l I hZF (J := J) hω hC
   balance [pseq_agree_l] via [(hH.dom n).mp hn]
 
 theoremₛ pval_unique_l (hZF) {ω B J n C D E} (hω)
@@ -77,19 +77,19 @@ theoremₛ pval_zero_l (hZF) {ω B J z C D} (hω)
   · rintro ⟨H, hH, hD⟩
     balance [hH.fn.2, hH.zero]
   · intro e
-    obtain_dep ⟨H, hH⟩ := pseq_exists_l I hZF (J := J) hω hC
+    obtainₛ H from pseq_exists_l I hZF (J := J) hω hC
     exact ⟨H, hH, e.symm ▸ hH.zero z hz⟩
 
 theoremₛ pval_succ_l (hZF) {ω B J n m C E} (hω hn) (hm : M.SuccessorOf m n) : Pval_d I ω B J m C E ↔
       ∃ D, Pval_d I ω B J n C D ∧ Pstep_d I B J D E := by
   constructor
   · rintro ⟨H, hH, hE⟩
-    obtain_dep ⟨D, hD⟩ := (hH.dom n).mp hn
+    obtainₛ D from (hH.dom n).mp hn
     exact ⟨D, ⟨H, hH, hD⟩, by balance [hH.step]⟩
   · rintro ⟨D, ⟨H, hH, hD⟩, hs⟩
     obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
     obtain_dep ⟨E', hE⟩ := (hH.dom m).mp hmω
-    exact ⟨H, hH, pstep_unique_l I hZF.1 (hH.step n m D E' hm hD hE) hs ▸ hE⟩
+    exact ⟨H, hH, pstep_unique_l I hZF.1 (fillₛ hH.step via []) hs ▸ hE⟩
 
 end YesMetaZFC.SetTheory.Descriptive

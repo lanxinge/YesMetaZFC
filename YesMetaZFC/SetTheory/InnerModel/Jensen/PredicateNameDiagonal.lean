@@ -34,7 +34,7 @@ theoremₛ Rnm_hull_d.diagonal_l (sy : M.mem s Y) (vy : M.mem V Y)
   have ty := ja_value_trans_l K ly
   obtain ⟨φ,hφ,cφ,eval⟩ := rnm_value_formula_l Z hs ty
   let arg : Fin 3 → Term 3 := fun i => .bound (([1,0,2] : List (Fin 3)).get i)
-  let test : Formula 1 3 := .neg (pr_mem_m (.bound 1) .newest)
+  let test := set! (x y _) ⟪¬ ⌜pr_mem_m⌝ₚ(y, x)⟫
   have dt : Pr_delta_d test := .neg (.member ..)
   have ct : test.FreeClosed := pr_mem_closed_l _ _ rfl rfl
   obtain ⟨ψ,hψ,cψ,check⟩ := pr_s1_guard_l dt ct (hφ.bind_l arg)
@@ -44,8 +44,8 @@ theoremₛ Rnm_hull_d.diagonal_l (sy : M.mem s Y) (vy : M.mem V Y)
     sy (p := .existsE ψ) (.existsE hψ) cψ η (fun _ => sy)
   obtainₛ D,read := ⟪w ∈ V | Ssk_wit_d(ω,c,Y,s,u,i,t,w)⟫ using I
   have defD : Ra_s1_subset_d I ω c Y V D := ⟨u,n,F,r,m,t,s,i,ha,mw,fn,sy,iw,read⟩
-  obtain_dep ⟨E,ey,_,dec⟩ := proj.image_separation_l Z hw ob ly hs cl ds low fy inj defD
-  have dy := ja_preimage_mem_l Z ob ly fy ey dec
+  obtain_dep ⟨E,ey,_,dec⟩ := fillₛ proj.image_separation_l via []
+  haveₛ dy := ja_preimage_mem_l via []
   obtain_dep ⟨_,w,wv,name⟩ := (gen D).mp dy
   let a : N₀.Domain := ⟨w,ty V vy w wv⟩
   have row (x : N₀.Domain) : Formula.satisfies ((η.push a).push x) ψ ↔

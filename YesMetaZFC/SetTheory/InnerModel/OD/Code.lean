@@ -69,8 +69,8 @@ noncomputable def Od_ext_d (x : M.Domain) : Prop := ∃ d, ∃ φ : UnarySchema 
 theoremₛ od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M d)
     (hρ : ∀ i, M.IsOrdinal (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Od_in_d I x := by
   -- 有限参数与空集组成序数字母表；编译取得的同一参数列供全部候选值使用。
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
+  letₛ e := ⟪∅[M]⟫
   obtain_dep ⟨B, _, hB⟩ := ZF.finite_params_l I hZF hω (Fin.cases e ρ.bound)
   have heB : M.mem e B := (hB e).mpr ⟨0, rfl⟩
   have hpB i : M.mem (ρ.bound i) B := (hB _).mpr ⟨i.succ, rfl⟩
@@ -79,13 +79,13 @@ theoremₛ od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M 
     exact Fin.cases (Structure.IsOrdinal.of_no_members he) hρ i
   obtain_dep ⟨a, n, s, ⟨m, F, k, ha⟩, hn, hs, hc⟩ :=
     source_finite_compile_l I hZF hω he heB φ.code.erase φ.code.closed ρ.bound hpB
-  obtain_dep ⟨p, hp⟩ := oc_seq_exists_l I hZF hn
+  obtainₛ p from oc_seq_exists_l I hZF hn
     ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hs.1, hs.2.1⟩,
-      fun _ _ b hb => hBo b (hs.output_mem_of_pairMember hb)⟩
-  obtain_dep ⟨z, hz⟩ := sc_num_exists_l I hZF hω ha
+      fun _ _ b hb => hBo b (by chaseₛ)⟩
+  obtainₛ z from sc_num_exists_l I hZF hω ha
   -- 只反射给定的原公式；同层的全部参数赋值均保持其真值。
-  obtainₛ A, hA := ⟪B ∪ {x}⟫
-  obtain_dep ⟨θ, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
+  letₛ A := ⟪B ∪ {x}⟫
+  obtain_dep ⟨θ, X, hX, _, hAX, hr⟩ := fillₛ ZF.lr_reflect_l via [I, φ.code.closed, A]
   have ht := v_transitive_l I hX
   have hBX : M.MemberSubset B X := fun b hb => ht A hAX b ((hA b).mpr (Or.inl hb))
   have hxX : M.mem x X := ht A hAX x ((hA x).mpr (Or.inr rfl))
@@ -99,7 +99,7 @@ theoremₛ od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M 
     intro hy
     exact (hc X c R hM hBX η (fun _ => rfl) ⟨y, hy⟩).trans
       (lr_model_l I hM hR ht φ.code.erase φ.code.closed hr (ρ.push y) (η.push ⟨y, hy⟩)
-        (Fin.cases rfl (fun _ => rfl))).symm |>.trans (UnarySchema.denote_iff φ ρ y).symm
+        (by rowₛ)).symm |>.trans (UnarySchema.denote_iff φ ρ y).symm
   exact_pack ⟨θ, z, p, ω, X, e, a, s, hω, hX, he, hBX e heB, hz, hp,
     (decode x).mpr ⟨hxX, (hx x).mpr rfl⟩, fun y hy => (hx y).mp ((decode y).mp hy).2⟩
 
@@ -113,7 +113,7 @@ theoremₛ od_code_external_l (hZF) {θ z p x} (h : Od_code_d I θ z p x) :
       ∀ y, (od_decoder_s 𝒞).denote ρ y ↔ y = x := by
   let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases z (fun _ => θ)), fun _ => x⟩
   have ho := od_code_types_l I hZF h
-  refine ⟨ρ, Fin.cases ho.2.2 (Fin.cases ho.2.1 (fun _ => ho.1)), fun y => ?_⟩
+  refine ⟨ρ, by rowₛ [ho.2.2, ho.2.1, ho.1], fun y => ?_⟩
   have hd : (od_decoder_s 𝒞).denote ρ y ↔ Od_code_d I θ z p y := by
     simp only [schema_read, od_decoder_s]
     balance [od_code_sat_l, hZF.1]
@@ -166,8 +166,8 @@ theoremₛ od_eval_range_l (hZF) {x} : Od_in_d I x ↔ ∃ q, Od_eval_d I q x :=
   constructor
   · rintro ⟨θ, z, p, h⟩
     obtain_dep ⟨hθ, hz, hp⟩ := od_code_types_l I hZF h
-    obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I hZF hθ hz
-    obtain_dep ⟨q, hq⟩ := oc_pair_exists_l I hZF (oc_pair_types_l I hZF ht).2.2 hp
+    obtainₛ t from oc_pair_exists_l I hZF hθ hz
+    obtainₛ q from oc_pair_exists_l I hZF (oc_pair_types_l I hZF ht).2.2 hp
     balance via []
   · exact fun ⟨_, θ, z, p, _, _, _, h⟩ => ⟨θ, z, p, h⟩
 
@@ -178,7 +178,7 @@ noncomputable def od_eval_s (𝒞 : OrderedPairConvention) : UnarySchema 1 := {
 theoremₛ od_eval_denote_l (hE : Extensional M) (ρ : Env M 1) (x : M.Domain) :
     (od_eval_s 𝒞).denote ρ x ↔ Od_eval_d I (ρ.bound 0) x := by
   simp only [schema_read, od_eval_s]
-  exact od_eval_sat_l I hE (ρ.push x) (.bound 1) .newest
+  balance [od_eval_sat_l]
 
 theoremₛ od_one_parameter_l (hZF) {x} : Od_in_d I x ↔
     ∃ q, M.IsOrdinal q ∧ ∀ y, (od_eval_s 𝒞).denote (⟨fun _ => q, fun _ => q⟩ : Env M 1) y ↔ y = x := by
@@ -186,7 +186,7 @@ theoremₛ od_one_parameter_l (hZF) {x} : Od_in_d I x ↔
     od_eval_denote_l I hZF.1 ⟨fun _ => q, fun _ => q⟩ y
   constructor
   · intro h
-    obtain_dep ⟨q, hq⟩ := (od_eval_range_l I hZF).mp h
+    obtainₛ q from (od_eval_range_l I hZF).mp h
     refine ⟨q, od_eval_ordinal_l I hZF hq, fun y => ?_⟩
     exact (read q y).trans
       ⟨fun hy => od_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩

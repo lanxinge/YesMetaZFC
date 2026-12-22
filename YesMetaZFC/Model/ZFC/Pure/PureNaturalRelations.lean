@@ -23,15 +23,15 @@ inductive Primitive : Nonlogical.BasicSetTheory.RelationSymbol → Type where
   | isCountablyInfinite : Primitive .isCountablyInfinite
   | omegaPairLess : Primitive .omegaPairLess
 
-noncomputable def condition {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ condition {symbol} (primitive : Primitive symbol) :
     Formula Nonlogical.BasicSetTheory.signature [] (Nonlogical.BasicSetTheory.signature.relDomain symbol) :=
   match primitive with
-  | .isNaturalNumber => Nonlogical.BasicSetTheory.is_natural_number_condition (.fvar .here)
-  | .isInfinite => Nonlogical.BasicSetTheory.is_infinite_condition (.fvar .here)
-  | .isCountable => Nonlogical.BasicSetTheory.is_countable_condition (.fvar .here)
-  | .isUncountable => Nonlogical.BasicSetTheory.is_uncountable_condition (.fvar .here)
-  | .isCountablyInfinite => Nonlogical.BasicSetTheory.is_countably_infinite_condition (.fvar .here)
-  | .omegaPairLess => Nonlogical.BasicSetTheory.omega_pair_less_condition (.fvar .here) (.fvar (.there .here))
+  | .isNaturalNumber => Nonlogical.BasicSetTheory.is_natural_number_condition vₘ[.here]
+  | .isInfinite => Nonlogical.BasicSetTheory.is_infinite_condition vₘ[.here]
+  | .isCountable => Nonlogical.BasicSetTheory.is_countable_condition vₘ[.here]
+  | .isUncountable => Nonlogical.BasicSetTheory.is_uncountable_condition vₘ[.here]
+  | .isCountablyInfinite => Nonlogical.BasicSetTheory.is_countably_infinite_condition vₘ[.here]
+  | .omegaPairLess => Nonlogical.BasicSetTheory.omega_pair_less_condition vₘ[.here] vₘ[.there .here]
 
 /-- 同层正文互不引用。最终图方程逐个核对各层的依赖顺序。 -/
 private noncomputable def definitions : List (RelBlock Nonlogical.BasicSetTheory.signature) :=
@@ -47,14 +47,14 @@ private noncomputable def definitions : List (RelBlock Nonlogical.BasicSetTheory
 noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool :=
   RelBlock.cover (σ := Nonlogical.BasicSetTheory.signature) PureRoundOneRelations.relationCovered definitions
 
-theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered .. (primitive) :
     formulaCovered PureStageTwoBase.functionCovered relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
 noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ :=
   RelBlock.compile PureStageTwoBase.interpretation definitions
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (_ : Primitive symbol) :
+noncomputable defₛ graph {symbol} (_ : Primitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   interpretation.relation symbol
 

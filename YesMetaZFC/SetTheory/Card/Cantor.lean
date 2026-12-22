@@ -12,12 +12,12 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 从给定函数图中分离 Cantor 对角集的模式。 -/
-private noncomputable def cantorDiagonalSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable defₛ cantorDiagonalSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .neg <| .existsE <| .conj (Definitional.Project.Formula.orderedPairMem
       𝒞 (.bound 1) (.bound 0) (.bound 2)) (.mem (.bound 1) (.bound 0))
 /-- 生成 `x ↦ ⟨x, {x}⟩` 函数图成员的模式。 -/
-private noncomputable def singletonGraphSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable defₛ singletonGraphSchema (𝒞) :
     Definitional.Project.BinarySchema 0 where
   code := closedₛ .existsE <| .conj (Definitional.Project.Formula.isSingleton (.bound 0) (.bound 2)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 对角模式恰好表达 `x ∉ f(x)`。 -/
@@ -79,7 +79,7 @@ theoremₛ not_surjectiveOnto_powerSet
     apply (hDiagonal input).mpr
     refine ⟨hInput, ?_⟩
     rintro ⟨output, hInputOutput, hMemberOutput⟩
-    have hOutputEq : output = diagonal := by chaseₛ
+    chaseₛ as hOutputEq : output = diagonal
     subst output
     balance [hMember]
 /-- 单元素映射 `x ↦ {x}` 给出从任意集合到其幂集的模型内部单射。 -/
@@ -136,7 +136,7 @@ theoremₛ exists_singletonInjectionToPowerSet
         ⟨singleton, hSingleton, hGraphCode⟩
       rcases 𝕀.injective hPairCode hGraphCode with
         ⟨hInputEq, hOutputEq⟩
-      chaseₛ
+      balance via []
     · rintro ⟨hInput, hSingleton⟩
       rcases 𝕀.total input output with
         ⟨pair, hPairCode⟩
@@ -144,7 +144,7 @@ theoremₛ exists_singletonInjectionToPowerSet
       refine ⟨input, hInput, ?_⟩
       apply (denote_singletonGraphSchema_iff
           𝕀 hZF.1 env input pair).mpr
-      exact ⟨output, hSingleton, hPairCode⟩
+      balance via []
   have hRelation : ℳ.IsSetRelation 𝕀 function := by
     intro pair hPair
     rcases (hFunctionMembers pair).mp hPair with
@@ -166,7 +166,7 @@ theoremₛ exists_singletonInjectionToPowerSet
       exact
         ⟨singleton, (hPairMember input singleton).mpr
           ⟨hInput, hSingleton⟩⟩
-    · chaseₛ
+    · balance via []
   have hIntoPower :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output power ∧

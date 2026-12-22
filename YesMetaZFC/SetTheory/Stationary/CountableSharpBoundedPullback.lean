@@ -54,7 +54,7 @@ theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
   obtain_dep ⟨κ₀,κβ,inf,wκ,νκ⟩ := ZF.common_cardinal_l I Z regβ.isCardinal.1 wβ wβ νβ
   obtain_dep ⟨A,_,_,P,τ,χ,H,Y,F,T,Λ,Y',F',C,ba,_,⟨K,tc,reduce⟩,pow,card,oχ,wχ,τχ,hβ,
     pair,space,tree,pair',space',tree',truth,lift⟩ :=
-      cr_sharp_bounded_trees_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
+      (fillₛ cr_sharp_bounded_trees_l via [])
   obtain_dep ⟨L,real⟩ := ZF.fseq_space_exists_l I Z hw ω
   refine_pack ⟨A,K,P,τ,χ,H,Y,F,Λ,Y',F',L,T,C,ba,tc,pow,card,oχ,wχ,τχ,hβ ν νβ,pair,space,tree,pair',space',tree',real,?_⟩
   intro B sub con
@@ -63,7 +63,7 @@ theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
   obtain_dep ⟨T₀,t₀,pull⟩ := tp_prefix_pull_l Z map real space tree
   obtain_dep ⟨C₀,c₀,pull'⟩ := tp_prefix_pull_l Z map real space' tree'
   refine_pack ⟨g,T₀,C₀,map,t₀,c₀,pull,pull',fun x fx => ?_,?_⟩
-  · obtain_dep ⟨y,yA,xy⟩ := fn.2.2 x ((ba.2 x).mpr (fn0_function_l kp fx))
+  · chaseₛ [fn, ((ba.2 x).mpr (fn0_function_l kp fx))] at x as ⟨y,yA,xy⟩
     have fy := fn0_of_function_l kp ((ba.2 y).mp yA)
     have ev := evaluate x y xy
     obtain_dep ⟨pos,neg⟩ := truth y fy
@@ -74,12 +74,12 @@ theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
     obtain ⟨i,iν⟩ := νκ
     letₛ W := ⟪𝒫((ω × Q as S))⟫ using I with power
     have sκ := ZF.infinite_product_l I Z hw inf wκ (ZF.exists_compositionInjection Z I fq iν) hS
-    obtain_dep ⟨μ,μβ,size⟩ := ZF.strong_power_bound_l I Z strongβ κβ sκ power
+    obtain_dep ⟨μ,μβ,size⟩ := fillₛ ZF.strong_power_bound_l via [Z, sκ]
     let E := extension_l M Z Q R Q G
     let ZE := preserves_zf_l ord Z gen
     let K := ZF.modelsKP ZE
-    obtain_dep ⟨e,b,U,hb,ei,ef,checks,pool,agree⟩ := lift Q R S W μ hS power (hβ μ μβ) size ord G gen
-    have wE := image_omega_kp_l e ei ef Z K hw
+    obtain_dep ⟨e,b,U,hb,ei,ef,checks,pool,agree⟩ := fillₛ lift via [hβ μ μβ]
+    haveₛ wE := image_omega_kp_l via [Z]
     have mapE := pf_map_image_l Z ZE e ei ef map
     have realE := image_fseq_l Z ZE e ei ef hw wE real
     have spaceE := image_fseq_l Z ZE e ei ef hw wE space
@@ -90,8 +90,8 @@ theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
     have pullE' := pull'.image_l Z ZE e ei ef hw wE map space'
     refine_pack ⟨e,b,U,hb,ei,ef,checks,pool,fun x fx => ?_⟩
     obtain_dep ⟨y,fy,ev⟩ := mapE.eval_exists_l ZE wE realE fx
-    have posE := pullE.projection_l ZE mapE wE realE spaceE pairE fx fy ev
-    have negE := pullE'.projection_l ZE mapE wE realE spaceE' pairE' fx fy ev
+    haveₛ posE := pullE.projection_l via [mapE, pairE, ev]
+    haveₛ negE := pullE'.projection_l via [mapE, pairE', ev]
     have measureE := pullE.measured_l ZE mapE wE realE spaceE pairE fx fy ev (U := U)
     obtain_dep ⟨measured,neg⟩ := agree y fy
     exact_pack ⟨y,fy,ev,fun _ fv value => mapE.eval_unique_l ZE wE realE fx fv fy value ev,

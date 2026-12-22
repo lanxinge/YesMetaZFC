@@ -36,10 +36,10 @@ theoremₛ dj_local_ultra_l (Z : M.Models ZF) {X D U B E L P Q}
   · intro x hx y hy
     obtain_dep ⟨A, hA, ax, ay⟩ := hU.base.meet x y (hp.1 x hx).2 (hp.1 y hy).2
     let k := ZF.modelsKP Z
-    obtain_dep ⟨b, hb⟩ := rd_fun_exists_l k .diff x y x
+    obtainₛ b from rd_fun_exists_l k .diff x y x
     have hxe := (he x).mpr (Or.inl (hp.1 x hx).1)
     have hbe := (he b).mpr (Or.inr ⟨.diff, x, y, x, (hp.1 x hx).1, (hp.1 y hy).1, (hp.1 x hx).1, hb⟩)
-    obtain_dep ⟨z, hz⟩ := rd_fun_exists_l k .diff x b x
+    obtainₛ z from rd_fun_exists_l k .diff x b x
     have hzl := (hl z).mpr (Or.inr ⟨.diff, x, b, x, hxe, hbe, hxe, hz⟩)
     have eq t : M.mem t z ↔ M.mem t x ∧ M.mem t y := by
       classical
@@ -75,9 +75,9 @@ private theoremₛ dj_real_local_ultra_l {n} (y : Fin n → M.Domain) (hy : ∀ 
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have cl := ja_value_closed_l K oa hX
-  obtain_dep ⟨B, W, hB, tb, _, _, _, b, inside⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF y hy
+  obtain_dep ⟨B, W, hB, tb, _, _, _, b, inside⟩ := fillₛ dj_real_cofinal_l via []
   obtain_dep ⟨E, he⟩ := rd_step_exists_l k B
-  have hE := rd_step_closed_l k cl.1 hB tb he
+  haveₛ hE := rd_step_closed_l via [cl.1]
   obtain_dep ⟨L, hl⟩ := rd_step_exists_l k E
   have hL := rd_step_closed_l k cl.1 hE (rd_step_transitive_l Z.1 tb he) hl
   obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U B
@@ -86,14 +86,12 @@ private theoremₛ dj_real_local_ultra_l {n} (y : Fin n → M.Domain) (hy : ∀ 
   have hQ := cl.2 L hL Q hq
   obtain_dep ⟨P₁, _, p'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
   obtain_dep ⟨Q₁, _, q'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hQ
-  let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases B (Fin.cases P (fun _ => Q))), fun _ => D⟩
-  let η : Env M 4 := ⟨Fin.cases d (Fin.cases W (Fin.cases P₁ (fun _ => Q₁))), fun _ => d⟩
+  let ρ := envₛ[D, B, P, Q]
+  let η := envₛ[d, W, P₁, Q₁]
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF
     (dj_local_ultra_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-    (dj_local_ultra_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η
-    (Fin.cases hD (Fin.cases hB (Fin.cases hP (fun _ => hQ))))
-    (Fin.cases hd (Fin.cases b (Fin.cases p' (fun _ => q'))))
-  have src := dj_local_ultra_l Z (ja_value_trans_l K hX) hB hL hU he hl hp hq
+    (dj_local_ultra_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η (by rowₛ) (by rowₛ)
+  haveₛ src := dj_local_ultra_l via [ja_value_trans_l K hX]
   refine ⟨W, P₁, Q₁, ?_, inside,
     fun x hx => dj_real_trace_l Z oa hX hD hU hG h hr hF pred b p' hp hx,
     dj_real_mark_sup_l Z oa hX hD hU hG h hr hF pred q' (fun x hx => (hq.1 x hx).2)⟩
@@ -108,8 +106,8 @@ theoremₛ dj_real_ultra_l : Sf_ultra_d Y d V := by
     obtain_dep ⟨_, _, _, spec, inside, trace, _⟩ := pool (fun _ : Fin 1 => x) (fun _ => marked x hx)
     have ⟨sub, ne⟩ := spec.1 x ((trace x (inside 0)).mp hx)
     exact ⟨sub, ne.imp fun _ ht => ht.1⟩
-  have pair x y (hx : M.mem x Y) (hy : M.mem y Y) := pool (Fin.cases x (fun _ : Fin 1 => y)) (Fin.cases hx (fun _ => hy))
-  refine ⟨⟨fun x hx => (single x hx).1, (dj_real_const_mark_l Z hU h.map hF pred hD hd).mpr hU.base.top, ?_⟩,
+  have pair x y (hx : M.mem x Y) (hy : M.mem y Y) := pool (Fin.cases x (fun _ : Fin 1 => y)) (by rowₛ)
+  refine ⟨⟨fun x hx => (single x hx).1, (fillₛ dj_real_const_mark_l via [h.map]).mpr hU.base.top, ?_⟩,
     fun x hx => (single x hx).2, ?_, ?_⟩
   · intro x y hx hy
     obtain_dep ⟨_, _, _, spec, inside, trace, sub⟩ := pair x y (marked x hx) (marked y hy)

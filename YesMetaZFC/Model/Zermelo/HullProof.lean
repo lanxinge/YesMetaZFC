@@ -31,7 +31,7 @@ theoremₛ sc_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
           (sat_mem t t' τ).symm.trans
             (sat_weaken (s := SetSort.set) (.rel .membership (.cons t (.cons t' .nil))) τ d).symm))
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
   | imp _ _ ih ik => balance [imp_congr, ih, ik]
   | iff _ _ ih ik => balance [st_iff_congr, ih, ik]

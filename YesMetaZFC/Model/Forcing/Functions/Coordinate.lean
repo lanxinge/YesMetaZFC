@@ -29,7 +29,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
       ∀ x y, Entry_d E x y f ↔ ∃ p, G p ∧ ∃ s a c,
         Entry_d M i s p ∧ Entry_d M a c s ∧ e a = x ∧ e c = y := by
   let E := extension_l M hZF B R z G
-  have hE := preserves_zf_l O hZF generic
+  haveₛ hE := preserves_zf_l via []
   obtain ⟨γ,name⟩ := gname_exists_l hZF (generic.proper b hb).1
   obtain_dep ⟨U,value⟩ := name_value_l (R := R) (z := z) (U := G) name.1
   have accepted := gname_value_l hZF O generic name value e checks
@@ -40,8 +40,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
   obtainₛ V, members := ⟪p ∈ (U : E.Domain) ↦ s | Entry_d(⌜e i⌝ₛ, s, p)⟫
   case total =>
     intro p hp
-    obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-    chaseₛ
+    balance via [(accepted p).mp hp]
   case unique =>
     intro p hp s t hs ht
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
@@ -54,8 +53,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
     · intro hx
       obtain_dep ⟨s,hs,hxs⟩ := (union x).mp hx
       obtain_dep ⟨p,hp,ps⟩ := (members s).mp hs
-      obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-      chaseₛ
+      balance via [(accepted p).mp hp]
     · rintro ⟨p,hp,s,a,is,ha,rfl⟩
       exact (union (e a)).mpr ⟨e s,(members (e s)).mpr ⟨e p,
         (accepted (e p)).mpr ⟨p,hp,rfl⟩,((row p hp (e s)).mpr ⟨s,is,rfl⟩)⟩,

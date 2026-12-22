@@ -131,7 +131,7 @@ theoremₛ ra_si_value_unique_l (Z)
     (j : Ra_si_trace_d A n m S L U G V u Y ν Q)
     (hi) (r : Ra_si_row_d F R i h c x) (s : Ra_si_row_d G V i l d y) : x = y := by
   let k := ZF.modelsKP Z
-  let φ : UnarySchema 5 := { code := closedₛ ra_si_agree_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ set! (h V G R F n) ⟪⌜ra_si_agree_m⌝ₚ(n, F, R, G, V, h)⟫ }
   let ρ : Env M 5 := ⟨fun i => [V, G, R, F, n].get i, fun _ => T⟩
   have sat a : φ.denote ρ a ↔ Ra_si_agree_d n F R G V a := by
     simp only [φ, schema_read, ra_si_agree_sat_l Z.1]; rfl

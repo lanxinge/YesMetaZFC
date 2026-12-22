@@ -41,7 +41,7 @@ theoremₛ Dj_pool_d.self_reindex_l (sub : M.MemberSubset L X) : Dj_projectable_
     (fun q ql _ => sub q ql) p f pl fp (hit 0)
   refine ⟨g,hg g gh,fn.mono_target_l low,fun i iv => ?_⟩
   obtain_dep ⟨j,jv,x,xt,row⟩ := read i iv
-  exact ⟨j,jv,x,low x xt,row⟩
+  balance via []
 
 variable (e : Extensional M) in
 private set_predicate Dj_diff_row_d / dj_diff_row_m (i z f g T) bound in M using e :=
@@ -55,15 +55,14 @@ theoremₛ Dj_pool_d.self_distinguish_l : Dj_distinguish_d G := by
   have ⟨gn,gx⟩ := (pool.2 g).mp gg
   obtain_dep ⟨_,_,oa,lev⟩ := pool.1.2
   obtain_dep ⟨T,tx,tr,_,_,val⟩ := dj_coord_enclosure_l Z oa lev pool.1.1
-    (Fin.cases f (fun _ : Fin 1 => g)) (Fin.cases fx (fun _ => gx))
+    (Fin.cases f (fun _ : Fin 1 => g)) (by rowₛ)
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ dj_diff_row_m
     delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp
       (rd_entry0_delta_l ..) (.imp (.iff (.mem ..) (.mem ..)) (.atom ..))))) }
   let σ : Env M 3 := ⟨Fin.cases f (Fin.cases g (fun _ => T)),fun _ => T⟩
   have read z i : φ.denote σ z i ↔ Dj_diff_row_d i z f g T := readₛ dj_diff_row_sat_l Z.1 _
-  obtain_dep ⟨r,rx,rn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ
-    (Fin.cases fx (Fin.cases gx (fun _ => tx))) (by
+  obtain_dep ⟨r,rx,rn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ (by rowₛ) (by
       intro i iv
       obtain_dep ⟨x,_,ix⟩ := fn.2.1 i iv
       obtain_dep ⟨y,_,iy⟩ := gn.2.1 i iv
@@ -71,7 +70,7 @@ theoremₛ Dj_pool_d.self_distinguish_l : Dj_distinguish_d G := by
       have yt := val i y 1 iy
       have choose : ∃ z, M.mem z T ∧ ((M.mem z x ↔ M.mem z y) → x = y) := by
         by_cases eq : x = y
-        · exact ⟨x,xt,fun _ => eq⟩
+        · balance via []
         apply Classical.byContradiction
         intro no
         apply eq
@@ -95,7 +94,7 @@ theoremₛ Dj_pool_d.self_choice_l : Dj_choice_d v L G := by
   have fx {n} (h : Fin n → M.Domain) (hg : ∀ i, M.mem (h i) G) i := ((pool.2 _).mp (hg i)).2
   constructor
   · intro n h hg φ d c
-    obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z oa lev vx h (fx h hg) φ d c
+    obtain_dep ⟨S,sx,read⟩ := fillₛ dj_trace_l via [fx h hg]
     exact ⟨S,known sx (.inl fun i hi => ((read i).mp hi).1),read⟩
   · intro n h hg t ht φ d c
     obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z oa lev vx h (fx h hg)
@@ -110,7 +109,7 @@ theoremₛ Dj_host_d.joint_l {ω δ N j} (host : Dj_host_d v X) (hw : M.IsOmega 
     (lim : M.IsLimitOrdinal v) (base : Dj_frame_d k v L δ N j)
     (pre : Dj_projectable_d v X X G) : Dj_joint_d v δ j X G := by
   obtain_dep ⟨_,_,oa,lev⟩ := host.2
-  obtain_dep ⟨p,q,px,qx,fp,fq,joint⟩ := ja_coordinates_l Z hw oa lev lim host.1
+  obtain_dep ⟨p,q,px,qx,fp,fq,joint⟩ := fillₛ ja_coordinates_l via [host.1]
   have pl := known px (.inr fp.1)
   have ql := known qx (.inr fq.1)
   intro i l id ld
@@ -119,8 +118,7 @@ theoremₛ Dj_host_d.joint_l {ω δ N j} (host : Dj_host_d v X) (hw : M.IsOmega 
 
 /-- 在 X 中编码两个低坐标。投影图是有界二元关系，故 L 能读出它们，
 而预合成仍在 X 中进行。 -/
-theoremₛ Dj_pool_d.self_extender_l {ω δ N j} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal v)
-    (base : Dj_frame_d k v L δ N j) : Dj_ext_d k v L δ δ N j X G ∧ Dj_joint_d v δ j X G := by
+theoremₛ Dj_pool_d.self_extender_l .. (hw lim base) : Dj_ext_d k v L δ δ N j X G ∧ Dj_joint_d v δ j X G := by
   obtain_dep ⟨_,_,oa,lev⟩ := pool.1.2
   obtainₛ Q,sq := ⟪v ×ₖ v⟫
   have qx := pool.1.product_l Z pool.1.1 pool.1.1 sq
@@ -140,7 +138,7 @@ theoremₛ Dj_pool_d.self_extender_l {ω δ N j} (hw : M.IsOmega ω) (lim : M.Is
   have both f g (fg : M.mem f G) (gg : M.mem g G) :
       Dj_matrix_in_d v L (Dj_apply_d f g Eq) ∧ Dj_matrix_in_d v L (Dj_apply_d f g M.mem) := by
     obtain_dep ⟨T,H,tx,_,_,part,hit,_⟩ := pool.enclose_l Z
-      (Fin.cases f (fun _ : Fin 1 => g)) (Fin.cases fg (fun _ => gg))
+      (Fin.cases f (fun _ : Fin 1 => g)) (by rowₛ)
     have cut := (part.stock_l Z).extender_l Z base (fun _ h => h) ne dir sq qx full tx (fun _ h => h)
     exact ⟨cut.equal f g (hit 0) (hit 1),cut.member f g (hit 0) (hit 1)⟩
   exact ⟨⟨base,fun _ h => h,ne,dir,fun f fg => ((pool.2 f).mp fg).1,

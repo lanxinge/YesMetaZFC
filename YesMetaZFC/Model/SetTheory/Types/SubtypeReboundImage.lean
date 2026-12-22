@@ -41,7 +41,7 @@ theoremₛ Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t}
     (hY : V_d I η Y) (model : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n s δ U D t)
     (names : Tn_names_d n U N) (hωU : M.mem ω U) (hωsub : M.MemberSubset ω U) : Ts_rebound_d ω n b z U N E D t σ := by
   intro κ hκU ξ hξU τ hτU m hm w hw ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C _ col C' _ col' q _ q' _ pair pair'
-  obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
+  obtainₛ B from ZF.v_exists_l I hZF hτ.1
   letₛ V := ⟪B ∪ ({τ, τ} as p)⟫
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ :=
     (hV x).trans (or_congr Iff.rfl ((hp x).trans ⟨fun h => h.elim id id, Or.inl⟩))
@@ -74,19 +74,19 @@ theoremₛ Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D'}
       Rd_entry_d N N' j ∧ Rd_entry_d E E' j ∧ Tn_names_d n U' N' ∧ Fseq_space_d I ω N' E' ∧ M.IsCartesianProduct I D' ω E' := by
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
-  have hw := hj.omega_l I hZF hω trans hY hm hn hωX
+  haveₛ hw := hj.omega_l via []
   obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, _⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hY hm hn hnω (fixed n hnω) hUX hU hD pool
   have names' := smap_delta_l I hZF hω trans hY hm hn hj (n := 3)
-    (tn_names0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (tn_names0_delta_l ..)
-    ⟨Fin.cases N (Fin.cases U (fun _ => n)), fun _ => n⟩
-    ⟨Fin.cases N' (Fin.cases U' (fun _ => n)), fun _ => n⟩ (Fin.cases hN (Fin.cases hU (fun _ => fixed n hnω)))
+    (tn_names0_m (.bound 2) (.bound 1) .newest) (by closedₛ) (tn_names0_delta_l ..)
+    { envₛ[N, U, n] with free := fun _ => n }
+    { envₛ[N', U', n] with free := fun _ => n } (by rowₛ)
   simp only [tn_names0_sat_l (ZF.modelsKP hZF)] at names'
   have prod' := smap_delta_l I hZF hω trans hY hm hn hj (n := 3)
     (rd_graph_m .prod (.bound 2) (.bound 1) (.bound 2) .newest)
-    (by simp -implicitDefEqProofs) (rd_graph_delta_l ..)
-    ⟨Fin.cases D (Fin.cases E (fun _ => ω)), fun _ => ω⟩
-    ⟨Fin.cases D' (Fin.cases E' (fun _ => ω)), fun _ => ω⟩ (Fin.cases hD (Fin.cases hE (fun _ => hw)))
+    (by closedₛ) (rd_graph_delta_l ..)
+    { envₛ[D, E, ω] with free := fun _ => ω }
+    { envₛ[D', E', ω] with free := fun _ => ω } (by rowₛ)
   simp only [rd_graph_sat_l (ZF.modelsKP hZF)] at prod'
   have product : M.IsCartesianProduct I D' ω E' := fun p => (prod'.mp (fun p => (prod p).trans
     ⟨fun ⟨a, ha, b, hb, cp⟩ => ⟨a, b, ha, hb, cp⟩, fun ⟨a, b, ha, hb, cp⟩ => ⟨a, ha, b, hb, cp⟩⟩) p).trans
@@ -120,9 +120,9 @@ theoremₛ Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M
   let φ : Formula 1 16 := ts_rebound_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest slots
   have fixed := hj.natural_l hZF hω hX hY hm hn hωX
-  have hw := hj.omega_l I hZF hω hX hY hm hn hωX
+  haveₛ hw := hj.omega_l via []
   have tr := smap_delta_l I hZF hω hX hY hm hn hj φ
-    (by simp -implicitDefEqProofs [φ, slots]) (ts_rebound_delta_l ..) (ρ U N E D t) (ρ U' N' E' D' t')
+    (by closedₛ [φ, slots]) (ts_rebound_delta_l ..) (ρ U N E D t) (ρ U' N' E' D' t')
     (Fin.cases ht (Fin.cases hD (Fin.cases hE (Fin.cases hN (Fin.cases hu (Fin.cases (fixed z hz)
       (Fin.cases (fixed b hb) (Fin.cases (fixed n hnω) (Fin.cases hw (fun i => fixed (σ i) (hσ i)))))))))))
   have read U N E D t : Formula.satisfies (ρ U N E D t) φ ↔ Ts_rebound_d ω n b z U N E D t σ := by
@@ -131,7 +131,7 @@ theoremₛ Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M
     have eq : (fun i => (slots i).eval (ρ U N E D t)) = σ := by
       rowₛ
     exact eq ▸ Iff.rfl
-  exact (read U N E D t).symm.trans (tr.trans (read U' N' E' D' t'))
+  balance [read]
 
 theoremₛ Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η A c₀ R₀ r δ κ ξ τ m V w} {σ}
     (hω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX hY hm hn hj) (theory : Sc_theory_d I ω Y S)
@@ -143,7 +143,7 @@ theoremₛ Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' 
     (hτξ : M.mem τ ξ) (hξU : M.mem ξ U') (hmm : M.mem m ω)
     (subtype : Ts_subtype_d ω n κ τ m V w b σ z t') : Ts_subtype_d ω n ξ τ m U' w b σ z t' := by
   obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, names', seq', prod'⟩ :=
-    hj.type_full_l hZF hω hX hθ hωX hY hm hn theory prog.finite hUX hU hD type.pool
+    (fillₛ hj.type_full_l via [prog.finite, type.pool])
   have full : Tt_pool_d I ω n U' D' := ⟨N', E', names', seq', prod'⟩
   have closed := prog.rebound_l hZF hω hA model type names hωU nat (E := E)
   have image := (hj.rebound_l hZF hω (v_transitive_l I hX) hY hm hn hωX prog.finite prog.length
@@ -151,7 +151,7 @@ theoremₛ Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' 
   have sub := (hj.subset_l hZF hω (v_transitive_l I hX) hY hm hn ht hD).mp
     (fun p hp => ((type.truth p).mp hp).1)
   obtain_dep ⟨hτκ, nm, q, code, hq⟩ := subtype
-  have code' := code.pool_l (ZF.modelsKP hZF) (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite) full (sub q hq)
+  haveₛ code' := code.pool_l .. (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite) full (sub q hq)
   obtain_dep ⟨q', hq', query⟩ := prog.query_exists_l hZF full
     ⟨code'.constants.1, code'.constants.2.1, code'.constants.2.2.1, code'.constants.2.2.2.1, hξU, code'.constants.2.2.2.2.2⟩
   obtain_dep ⟨C, col, cq⟩ := code'.column_l hZF.1 names'

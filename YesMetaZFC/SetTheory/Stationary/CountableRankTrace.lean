@@ -40,26 +40,26 @@ theoremₛ cr_rank_trace_l (hE : E.Models ZF)
     obtain_dep ⟨y',⟨c',yc',pc'⟩,y'x⟩ := px
     have ey := lo.injective y (lo.function.bound_l yx).1 y' (lo.function.bound_l y'x).1 x
       (lo.function.bound_l yx).2 yx y'x
-    have relr : Fe_corresponds_d Z h.order h.generic e W q (ft_class_l Z h.order h.generic r) c :=
+    have relr : (fillₛ Fe_corresponds_d .. e W q (ft_class_l Z h.order h.generic r) c) :=
       ⟨r,hr,rfl,fc⟩
     have eq' : c = c' := map.1.1.2 y c c' yc (ey.symm ▸ yc')
     have ev := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) iv it).mpr rfl
-    have ep := (relr.equality_l Z h.order h.generic quot pc').mpr eq'
-    exact ⟨p,(cr_to_high_member_l Z h.order h.generic ω η p t).mp (ep ▸ ev ▸ hv),
+    have ep := (fillₛ relr.equality_l via [pc']).mpr eq'
+    exact ⟨p,(fillₛ cr_to_high_member_l .. p t).mp (ep ▸ ev ▸ hv),
       y',⟨c',yc',pc'⟩,y'x⟩
   · rintro ⟨p,pt,px⟩
-    obtain_dep ⟨r,er,fn⟩ := ft_image_representative_l Z h.order h.generic it
-      ((cr_to_high_member_l Z h.order h.generic ω η p t).mpr pt)
+    obtain_dep ⟨r,er,fn⟩ := fillₛ ft_image_representative_l ..
+      it ((cr_to_high_member_l Z h.order h.generic ω η p t).mpr pt)
     have hr : M.mem r.condition W := ((h.carrier r.condition).mp (h.generic.proper _ r.generic).1).1
     have fnW := Structure.IsSetFunctionFromTo.mono_target_l I fn sub
-    obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank hr
+    obtain_dep ⟨μ,hμ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [h.omega, h.rank]
     obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
     have hr' : Fe_bounded_d Z W r := ⟨graph,by balance [fn0_of_function_l]⟩
     have allowed := (quot.representatives _).mpr ⟨r,hr',rfl⟩
-    obtain_dep ⟨c,_,fc⟩ := quot.function.2.1 (e r.graph) allowed
+    chaseₛ [quot.function] at (e r.graph) as ⟨c,_,fc⟩
     obtain_dep ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
-    have relr : Fe_corresponds_d Z h.order h.generic e W q ((k) p) c := ⟨r,hr',er,fc⟩
-    have eq := (relr.equality_l Z h.order h.generic quot pc').mp rfl
+    have relr : (fillₛ Fe_corresponds_d .. e W q ((k) p) c) := ⟨r,hr',er,fc⟩
+    have eq := (fillₛ relr.equality_l via [pc']).mp rfl
     exact (hT x).mpr ⟨(lo.function.bound_l yx).2,⟨e r.graph,e r.condition,c,y,allowed,
       (image_member_l e inj full).mpr hr,by
         balance [Iff.mp, fe_fn_image_l, Z.1, hE.1, fn0_of_function_l, ZF.modelsKP] ,fc,eq.symm ▸ yc',yx⟩⟩

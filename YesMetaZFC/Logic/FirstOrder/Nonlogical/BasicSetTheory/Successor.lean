@@ -17,42 +17,42 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 等于 `source` 或属于 `source`。 -/
-noncomputable def successor_member_condition {bound free : SetContext}
+noncomputable defₛ successor_member_condition {bound free}
     (element source : SetTerm bound free) : SetFormula bound free :=
   (element ≐ₘ source) ∨ₘ (element ∈ₘ source)
 
 /-- 文献采用的后继成员条件。 -/
-noncomputable def successor_paper_condition {bound free : SetContext}
-    (element source : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ successor_paper_condition ..
+    (element source) : SetFormula bound free :=
   (¬ₘ (element ≐ₘ source)) ⟶ₘ (element ∈ₘ source)
 
 /-- `candidate` 正好是 `source` 的后继。 -/
-noncomputable def successor_spec {bound free : SetContext}
+noncomputable defₛ successor_spec {bound free}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (successor_member_condition element
       (source.weakenFree SetSort.set))
 
 /-- 文献蕴含写法下的后继规格。 -/
-noncomputable def successor_paper_spec {bound free : SetContext}
-    (source candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ successor_paper_spec ..
+    (source candidate) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (successor_paper_condition element
       (source.weakenFree SetSort.set))
 
 /-- 对固定集合断言其后继存在。 -/
-noncomputable def successor_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ successor_exists ..
+    (source) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (successor_spec (source.weakenFree SetSort.set) candidate)
     |>.existsFreeTop SetSort.set
 
 /-- 文献蕴含写法下的后继存在公式。 -/
-noncomputable def successor_paper_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ successor_paper_exists ..
+    (source) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (successor_paper_spec (source.weakenFree SetSort.set) candidate)
     |>.existsFreeTop SetSort.set
 
@@ -74,7 +74,7 @@ noncomputable def successor_definition_instance {bound free : SetContext}
 noncomputable def successor_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (successor_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-- 在既有后继构造理论上加入后继函数符号。 -/
 noncomputable def successor_operator_theory : SetTheory :=
@@ -117,7 +117,7 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
 /-- 后继规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ successor_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (source candidate : SetTerm bound free) :
+    (source candidate) :
     (successor_spec source candidate).weakenFree introduced =
       successor_spec (source.weakenFree introduced)
         (candidate.weakenFree introduced) := by
@@ -270,7 +270,7 @@ theoremₛ successor_witness_spec_derives
     {free}
     (source replacement : SetOpenTerm free) :
     (successor_spec (source.weakenFree SetSort.set)
-        (.fvar .here : SetOpenTerm (SetSort.set :: free))).instantiateFreeTop
+        (vₘ[.here] : SetOpenTerm (SetSort.set :: free))).instantiateFreeTop
           replacement =
       successor_spec source replacement := by
   unfold successor_spec membership_specification
@@ -295,7 +295,7 @@ theoremₛ successor_unique
     Γ ⊢ₘ[extensionality_theory]
       successor_spec source left ⟶ₘ
         (successor_spec source right ⟶ₘ (left ≐ₘ right)) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     successor_member_condition element
       (source.weakenFree SetSort.set)
@@ -325,7 +325,7 @@ theoremₛ successor_paper_unique
     Γ ⊢ₘ[extensionality_theory]
       successor_paper_spec source left ⟶ₘ
         (successor_paper_spec source right ⟶ₘ (left ≐ₘ right)) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     successor_paper_condition element
       (source.weakenFree SetSort.set)
@@ -340,7 +340,7 @@ theoremₛ successor_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := successor_operator_theory) (Γ := Γ)
     (successor_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
     (.cons source .nil)
     (by exact Or.inl rfl)
   simpa only [subst_free, successor_definition_instance] using hInstance
@@ -358,7 +358,7 @@ theoremₛ successor_term_eq_witness_derives
     (source replacement) :
     (successor_spec
         (source.weakenBound SetSort.set)
-        (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop replacement =
+        (bₘ[.here] : SetTerm [SetSort.set] free)).instantiateTop replacement =
       successor_spec source replacement := by
   unfold successor_spec
   rw [membership_specification_instantiateTop]
@@ -370,7 +370,7 @@ theoremₛ successor_term_eq_witness_derives
   exact congrArg
     (fun current : SetOpenTerm (SetSort.set :: free) =>
       membership_specification replacement
-        (successor_member_condition (.fvar .here) current)) hSource
+        (successor_member_condition vₘ[.here] current)) hSource
 
 /-- 规范后继函数项满足现代后继规格。 -/
 theoremₛ successor_term_spec_derives
@@ -385,7 +385,7 @@ theoremₛ successor_term_spec_derives
     (Γ := Γ) source
   let body : SetFormula [SetSort.set] free :=
     successor_spec (source.weakenBound SetSort.set)
-      (.bvar .here : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
   have hTransport := Metatheory.Derives.equality_iff_of_equality
     (T := successor_operator_theory) (Γ := Γ) body hEquality
   dsimp [body] at hTransport
@@ -456,7 +456,7 @@ theoremₛ successor_eq_iff_spec
       (successor_term_spec_derives (Γ := Γ) source)
     let body : SetFormula [SetSort.set] free :=
       successor_spec (source.weakenBound SetSort.set)
-        (.bvar .here : SetTerm [SetSort.set] free)
+        (bₘ[.here] : SetTerm [SetSort.set] free)
     have hTransport := Metatheory.Derives.equality_iff_of_equality
       (T := successor_operator_theory) (Γ := Δ) body hEquality
     dsimp [body] at hTransport
@@ -493,7 +493,7 @@ theoremₛ successor_term_congr_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] Sₘ(left) ≐ₘ Sₘ(right) := by
   let context : SetTerm [SetSort.set] free :=
-    Sₘ((.bvar .here : SetTerm [SetSort.set] free))
+    Sₘ((bₘ[.here] : SetTerm [SetSort.set] free))
   simpa [context] using!
     (Metatheory.Derives.term_context_congr_of_equality
       (T := T) (Γ := Γ) context hEquality)

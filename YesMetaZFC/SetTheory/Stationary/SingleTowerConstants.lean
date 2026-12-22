@@ -39,7 +39,7 @@ theoremₛ Ct_copy_d.unique_l (ZE : E.Models ZF) {p} {x y}
       (back : ∀ a, E.mem a C → ∃ p, (N).mem p jW ∧ Fe_corresponds_d Z order generic e V q p a)
       {A' q' C' L' U' f'} (qu' : Fe_quotient_d Z (G := G) e W A' q' C' L') (is' : Wc_iso_d C' L' U' f')
       {x y} (px : Fe_collapse_d Z order generic e V q f p x)
-      (py : Fe_collapse_d Z order generic e W q' f' p y) : x = y :=
+      (py : (fillₛ Fe_collapse_d .. e W q' f' p y)) : x = y :=
     ct_collapse_coherent_l Z ZE order generic e (ZF.v_mono_l I Z rV rW sub) qu is qu' is' tr back
       (fun r hr => by
         balance via [fwd]) px py
@@ -71,9 +71,8 @@ theoremₛ ct_collapse_l :
       ∃ x y, Ct_copy_d zC order generic i p x ∧ Ct_copy_d zC order generic i s y ∧
         (p = s ↔ x = y) ∧ ((N).mem p s ↔ (FExt).mem x y) := by
     obtain_dep ⟨θ,W,jW,above,reg,rW,image,hp,hs⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic p s
-    obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l zC hw woodin rank carrier
-      order generic i ii ifull ig above reg rW image
-    have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
+    obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
+    haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
     have full r hr := (fw r hr).imp fun _ hy => hy.2
     obtain_dep ⟨x,_,px⟩ := fw p hp
     obtain_dep ⟨y,_,sy⟩ := fw s hs
@@ -83,8 +82,8 @@ theoremₛ ct_collapse_l :
   have compare p s x y (px : Ct_copy_d zC order generic i p x) (sy : Ct_copy_d zC order generic i s y) :
       (p = s ↔ x = y) ∧ ((N).mem p s ↔ (FExt).mem x y) := by
     obtain_dep ⟨v,w,pv,sw,h⟩ := together p s
-    have ex := px.unique_l zC order generic i ZE pv
-    have ey := sy.unique_l zC order generic i ZE sw
+    haveₛ ex := px.unique_l .. ZE pv
+    haveₛ ey := sy.unique_l .. ZE sw
     exact ex ▸ ey ▸ h
   refine ⟨fun p => (together p p).imp fun _ h => h.elim fun _ h => h.1,?_,compare⟩
   intro p x px y
@@ -93,7 +92,7 @@ theoremₛ ct_collapse_l :
   obtain_dep ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fw,bk,a,pa,ax⟩ := px
   obtain_dep ⟨b,hb,by'⟩ := is.onto y (is.transitive x (is.function.bound_l ax).2 y yx)
   obtain_dep ⟨s,_,sb⟩ := bk b hb
-  have sp := (sb.member_l Z order generic qu pa).mpr
+  have sp := (fillₛ sb.member_l .. qu pa).mpr
     ((is.member b hb a (is.function.bound_l ax).1 y (is.function.bound_l by').2 x
       (is.function.bound_l ax).2 by' ax).mpr yx)
   balance via []
@@ -123,8 +122,7 @@ theoremₛ ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
     {A q C L U f} (qu : Fe_quotient_d Z (G := G) e W A q C L) (is : Wc_iso_d C L U f) :
     ∃ H, Fn0_d (e T) U H ∧ ∀ x y, Rd_entry_d (e x) y H → ∃ p,
       Ft_image_d Z order generic x p ∧ Fe_collapse_d Z order generic e W q f p y := by
-  let ψ : Formula 1 4 := .conj (fn0_m (.bound 2) (.bound 3) .newest)
-    (Formula.forallMem (.bound 2) (rd_entry0_m .newest (.bound 2) (.bound 1)))
+  let ψ := set! (z y A B) ⟪⌜fn0_m⌝ₚ(A, B, z) ∧ ∀ x ∈ A, ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
   obtain_dep ⟨B,bW,dB,tB⟩ := v_joint_bound_l I rW dW tW
   obtainₛ K, kFn, kLaw := ⟪x ∈ T ↦ g ∈ W | Fn0_d(D, W, g) ∧ ∀ p ∈ D, Rd_entry_d(p, x, g)⟫ using I
   case total =>
@@ -155,10 +153,10 @@ theoremₛ ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
   obtain_dep ⟨H,h⟩ := cp0_exists_l (ZF.modelsKP ZE) j.1 is.function
   refine ⟨H,h.1,fun x y xy => ?_⟩
   have hx := (image_member_l e ei ef).mp (h.1.bound_l xy).1
-  obtain_dep ⟨g,_,xg⟩ := kFn.2.2 x hx
+  chaseₛ [kFn] at x as ⟨g,_,xg⟩
   obtain_dep ⟨r,rfl,rb,ir⟩ := rep x g xg
   have xgE := (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1 x r.graph K).mp xg
-  obtain_dep ⟨b,_,gb⟩ := qu.function.2.1 (e r.graph) ((qu.representatives _).mpr ⟨r,rb,rfl⟩)
+  chaseₛ [qu.function, ((qu.representatives _).mpr ⟨r,rb,rfl⟩)] at (e r.graph) as ⟨b,_,gb⟩
   exact ⟨_,⟨r,ir,rfl⟩,b,⟨r,rb,rfl,gb⟩,(h.value_l j.1 is.function ((j.value_l kA qu.function xgE).mpr gb)).mp xy⟩
 
 end YesMetaZFC.SetTheory.Stationary

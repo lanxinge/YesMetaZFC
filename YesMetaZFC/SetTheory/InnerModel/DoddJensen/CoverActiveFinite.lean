@@ -32,7 +32,7 @@ theoremₛ Dj_mouse_hull_d.generated_l (wm : M.mem ω μ) (reg : M.IsRegularCard
   have we := lim.1.transitive κ g.above ω (g.limit.1.transitive μ g.lower _ wm)
   have low := rt.isCardinal.1.transitive η et
   have sub := (move.station.stage_l Z g.first.1.mouse_l).2
-  obtain_dep ⟨_,_,_,src⟩ := g.active_gap_l C hw wm reg move
+  obtain_dep ⟨_,_,_,src⟩ := fillₛ g.active_gap_l via []
   obtain_dep ⟨h,_⟩ := deg.marked_l Z run t rt sub lim move.above low we src gap
   obtain ⟨small⟩ := h.reduce_l Z (hw.isLimitOrdinal k) (rt.isCardinal.1.transitive _ (low _ we))
   obtain ⟨big⟩ := h.reduce_l Z rt.isLimitOrdinal (fun _ h => h)

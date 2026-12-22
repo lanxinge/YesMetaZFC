@@ -32,25 +32,25 @@ theoremₛ fe_ad_disjointify_l (h : M.Models ZF) {ω P E f} (hw : M.IsOmega ω)
     obtain ⟨U, uu⟩ := ZF.separation_exists_d h ψ (ρ.push i) ω
     exact ⟨U, (fun x => (uu x).trans ⟨fun hx => (pt x).mp hx.2, fun hx => by
       obtain ⟨A, ia, xa⟩ := hx.1
-      exact ⟨(ad.1 A (ff.1.output_mem_of_pairMember ia)).1 x xa, (pt x).mpr hx⟩⟩)⟩
+      balance [ad.1, ff.1]⟩)⟩
   case unique =>
     exact fun i _ U V iu iv => h.1.eq_of_same_members U V (fun x =>
       (iu x).trans (iv x).symm)
   case bound =>
     exact fun i U iw iu => (hP U).mpr (fun x xu => by
       obtain ⟨A, ia, xa⟩ := ((iu x).mp xu).1
-      exact (ad.1 A (ff.1.output_mem_of_pairMember ia)).1 x xa)
+      balance [ad.1])
   have row i U (iu : M.PairMember I i U g) := ((gr i U).mp iu).2
   refine ⟨g, gf, fun i A U ia iu => ⟨fun x xu => sub ia (((row i U iu) x).mp xu), ?_⟩,
     fun i j A U ij ia ju x xu => (((row j U ju) x).mp xu).2 i ij A ia⟩
   obtain ⟨S, sf, sr⟩ := fe_prefix_range_l I h hw (ff.1.input_mem_of_pairMember ia) ff.1
   obtain ⟨J, jj, spec⟩ := fe_fin_ideal_l I h hw ω
-  have aw := (ad.1 A (ff.1.output_mem_of_pairMember ia)).1
+  have aw := (ad.1 A (by chaseₛ)).1
   obtain ⟨V, vj, cover⟩ := id_trace_fin_l I h hw jj sf (X := A) (fun B bs => by
     obtain ⟨j, ji, jb⟩ := (sr B).mp bs
     have ne : A ≠ B := fun eq => KP.mem_irrefl_d (ZF.modelsKP h) i (ff.2 j i B jb (eq ▸ ia) ▸ ji)
     obtain ⟨T, tj, trace⟩ := fe_orth_trace_l I h (fun T tw tf => (spec T).mpr ⟨tw, tf⟩)
-      (ad.2 A (ff.1.output_mem_of_pairMember ia) B (ff.1.output_mem_of_pairMember jb) ne)
+      (ad.2 A (by chaseₛ) B (by chaseₛ) ne)
     exact ⟨T, tj, fun x xa xb => trace x (aw x xa) xa xb⟩)
   refine ⟨V, ((spec V).mp vj).2, fun x xa => (Classical.em (M.mem x V)).elim Or.inr (fun xv =>
     Or.inl (((row i U iu) x).mpr ⟨⟨A, ia, xa⟩, fun j ji B jb xb =>

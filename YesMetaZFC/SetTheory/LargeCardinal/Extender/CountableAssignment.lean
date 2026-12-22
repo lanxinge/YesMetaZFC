@@ -42,12 +42,12 @@ theoremₛ ew_assignment_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
   obtain_dep ⟨C,sub,size,cover⟩ := ew_used_l Z hw seq fa
   obtain_dep ⟨h,f,fh,ff,back⟩ := ew_number_l Z hw ⟨y,yz⟩ sub size
   obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
-  obtain_dep ⟨Q,fq,read⟩ := ew_positions_l Z seq fa space cover fh back
+  obtain_dep ⟨Q,fq,read⟩ := fillₛ ew_positions_l via []
   have bn := closed B (fb.retarget_l (by
     intro i E ie
     obtain_dep ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
     obtain_dep ⟨_,eu,_⟩ := hit i a E ia ie
-    exact map.inject.1.input_mem_of_pairMember eu))
+    chaseₛ [map.inject]))
   have qn := closed Q (fq.retarget_l (by
     intro i q iq
     obtain_dep ⟨n,nw,fn⟩ := (space q).mp (fq.bound_l iq).2
@@ -57,12 +57,12 @@ theoremₛ ew_assignment_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
     obtain_dep ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
     obtain_dep ⟨E',ee,ae⟩ := hit i a E ia ie
     obtain_dep ⟨n,nw,aq,qa⟩ := read i a q ia iq
-    exact ⟨n,E',nw,aq.1,ee,a,ae,qa⟩)
-  obtain_dep ⟨e,he⟩ := cp0_exists_l k fh fg
+    balance [aq.1])
+  obtainₛ e from cp0_exists_l k fh fg
   refine ⟨e,he.1,?_⟩
   intro i a E n t ia ie at' an
   obtain_dep ⟨q,_,iq⟩ := fq.2.1 i (fa.bound_l ia).1
   obtain_dep ⟨l,ql,u,ue,qu⟩ := found i E q ie iq
-  exact cp0_unique_l Z.1 an he.1 (read.evaluate_l Z fh fg he ia iq an ql qu) at' ▸ ue
+  exact cp0_unique_l Z.1 an he.1 (fillₛ read.evaluate_l via []) at' ▸ ue
 
 end YesMetaZFC.SetTheory.LargeCardinal

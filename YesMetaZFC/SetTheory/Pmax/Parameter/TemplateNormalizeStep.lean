@@ -42,7 +42,7 @@ theoremₛ kq_pair_word_iff_l {ω L N n x y r}
   · rintro ⟨fx,fy,fr,h⟩
     refine ⟨fx,fy,fr,fun i _ d _ => (h.2 i d).trans ⟨?_,?_⟩⟩
     · chaseₛ
-    · chaseₛ
+    · balance via []
 
 /-- 先重编左分量，保留右分量，随后读第二张前缀图。整个合成在实际有限词上构造。 -/
 theoremₛ kq_norm_step_graph_l {ω L N F g j}
@@ -60,11 +60,11 @@ theoremₛ kq_norm_step_graph_l {ω L N F g j}
     obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF
     obtain_dep ⟨x,y,fx,fy,rp⟩ := rp_decode_l I Z digits fr
     have xF := (space x).mpr ⟨n,nw,fx⟩
-    obtain_dep ⟨b,bF,xb⟩ := hg.function.2.2 x xF
+    chaseₛ [hg.function] at x as ⟨b,bF,xb⟩
     have fb := hg.length x b n xb nw (fn0_of_function_l K fx)
     obtain_dep ⟨q,fq,pair⟩ := rp_exists_l I Z digits (fn0_function_l K fb) fy
     have qF := (space q).mpr ⟨n,nw,fq⟩
-    obtain_dep ⟨t,_,qt⟩ := hj.function.2.2 q qF
+    chaseₛ [hj.function] at q as ⟨t,_,qt⟩
     exact ⟨t,⟨n,nw,x,xF,y,(space y).mpr ⟨n,nw,fy⟩,b,bF,q,qF,
       decode.mpr ⟨fn0_of_function_l K fx,fn0_of_function_l K fy,fn0_of_function_l K fr,rp⟩,xb,
       decode.mpr ⟨fb,fn0_of_function_l K fy,fn0_of_function_l K fq,pair⟩,qt⟩⟩
@@ -82,7 +82,7 @@ theoremₛ kq_norm_step_graph_l {ω L N F g j}
     have eq := hg.function.1.2 x b b' xb xb'
     subst b'
     have eq := rp_unique_l I Z.1 (decode.mp hq).2.2.2 (decode.mp hq').2.2.2
-    chaseₛ [hj]
+    balance via [hj]
   case bound =>
     intro r t _ ht
     obtain_dep ⟨n,nw,h⟩ := ht
@@ -99,12 +99,12 @@ theoremₛ kq_norm_step_graph_l {ω L N F g j}
   obtain_dep ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
   obtain_dep ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
   obtain_dep ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := read r t n rt nw (fn0_of_function_l K fr)
-  obtain_dep ⟨x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := read r' t' m rt' mw (fn0_of_function_l K fr')
+  obtain_dep ⟨x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := fillₛ read via [fn0_of_function_l K fr']
   obtain_dep ⟨fx,fy,_,rp⟩ := decode.mp hr
   obtain_dep ⟨fb,_,_,pair⟩ := decode.mp hq
   have ⟨xs,ys⟩ := (rp_subset_l I digits (fn0_function_l K fx) (fn0_function_l K fy) rp (decode.mp hr').2.2.2).mp inc
-  exact hj.mono q t q' t' qt qt' ((rp_subset_l I digits (fn0_function_l K fb) (fn0_function_l K fy)
-    pair (decode.mp hq').2.2.2).mpr ⟨hg.mono x b x' b' xb xb' xs,ys⟩)
+  exact hj.mono q t q' t' qt qt' ((fillₛ rp_subset_l via
+    [fn0_function_l K fb, fn0_function_l K fy, (decode.mp hq').2.2.2]).mpr ⟨(fillₛ hg.mono via []),ys⟩)
 
 /-- 有限图的同长成分在新实数上保持配对、左分量评价及随后评价。 -/
 theoremₛ kq_norm_step_eval_l {ω L N F g j h r x y b q t}
@@ -114,7 +114,7 @@ theoremₛ kq_norm_step_eval_l {ω L N F g j h r x y b q t}
     (rp : Rp_d I N x y r) (pair : Rp_d I N b y q) (ev : Pf_eval_d g x b) (join : Pf_eval_d j q t) :
     Pf_eval_d h r t := by
   intro u v uv ur
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (hm.function.input_mem_of_pairMember uv)
+  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [hm.function])
   obtain_dep ⟨x',_,y',_,b',_,q',_,up,xb,qp,qt⟩ := read u v n uv nw (fn0_of_function_l K fu)
   obtain_dep ⟨fx,fy,_,rp'⟩ := (kq_pair_word_iff_l Z prod digits).mp up
   obtain_dep ⟨fb,_,_,pair'⟩ := (kq_pair_word_iff_l Z prod digits).mp qp
@@ -132,7 +132,7 @@ theoremₛ kq_norm_step_image_l {E : Structure.{v}} (ZE : E.Models ZF)
   refine ⟨by balance [pf_map_image_l] ,fun r t n rt nw fr => ?_⟩
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef hm.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
-  have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
+  haveₛ h := read .. rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
   transferₛ from h via e
 
 end YesMetaZFC.SetTheory.Pmax

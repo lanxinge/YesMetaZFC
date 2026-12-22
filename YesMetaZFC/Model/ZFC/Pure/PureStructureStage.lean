@@ -31,7 +31,7 @@ noncomputable def prior : Interpretation S ℒ where
   relation := PureSyntaxStage.interpretation.relation
 
 noncomputable def structureBody : Formula S [] [s,s,s] :=
-  FormalSystem.structure_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  FormalSystem.structure_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
@@ -55,7 +55,7 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     cases args
     exact PureSyntaxStage.functional hℳ .omega .nil
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 

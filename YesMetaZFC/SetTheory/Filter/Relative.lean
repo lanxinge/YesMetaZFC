@@ -51,10 +51,10 @@ theoremₛ field_sat_l .. (ρ) (D B : Term n) :
 theoremₛ field_power_l (hKP : ℳ.Models KP) {D B} (hB : ℳ.IsPowerSetOf B D) : Field_d D B := by
   refine ⟨fun A hA => (hB A).mp hA, (hB D).mpr (fun _ h => h), ?_, ?_⟩
   · intro A _
-    obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
+    letₛ C := ⟪z ∈ D | z ∉ A⟫
     exact ⟨C, (hB C).mpr (fun x hx => ((hC x).mp hx).1), hC⟩
   · intro A C hA _
-    obtainₛ E, hE := ⟪z ∈ A | z ∈ C⟫
+    letₛ E := ⟪z ∈ A | z ∈ C⟫
     exact ⟨E, (hB E).mpr (fun x hx => (hB A).mp hA x ((hE x).mp hx).1), hE⟩
 
 structure Rel_ultra_d (D B U : ℳ.Domain) : Prop where
@@ -100,7 +100,7 @@ theoremₛ Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D 
     ℳ.mem C U ↔ ¬ ℳ.mem A U := by
   have disjoint (ha : ℳ.mem A U) (hb : ℳ.mem C U) : False := by
     obtain_dep ⟨E, hE, hEA, hEC⟩ := h.base.meet A C ha hb
-    obtain_dep ⟨x, hx⟩ := h.proper E hE
+    obtainₛ x from h.proper E hE
     exact ((hc x).mp (hEC x hx)).2 (hEA x hx)
   exact ⟨fun hC hA => disjoint hA hC, fun hn => (h.decides A C hA hC hc).elim (fun ha => (hn ha).elim) id⟩
 

@@ -18,17 +18,17 @@ theoremₛ dj_lower_club_levels_l (Z : M.Models ZF) {κ F V}
     ∃ I, (∀ a, M.mem a I → ∃ x, Dj_club_wit_d k κ F x a) ∧
       ∀ x, M.mem x V → Dj_lower_d k x → ∃ a, M.mem a I ∧ Dj_club_wit_d k κ F x a := by
   let k := ZF.modelsKP Z
-  let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => F), fun _ => F⟩
+  let ρ := envₛ[κ, F]
   let φ : BinarySchema 2 := ⟨closedₛ dj_club_wit_m (.bound 2) (.bound 3) (.bound 1) .newest⟩
   have sat x a : φ.denote ρ x a ↔ Dj_club_wit_d k κ F x a := readₛ dj_club_wit_sat_l k ..
-  obtainₛ A, hA := ⟪x ∈ V | Dj_lower_d(x)⟫
-  obtain_dep ⟨J, hJ⟩ := ZF.collection_exists_d Z φ ρ A (fun x hx =>
+  letₛ A := ⟪x ∈ V | Dj_lower_d(x)⟫
+  obtainₛ J from ZF.collection_exists_d Z φ ρ A (fun x hx =>
     (cover x ((hA x).mp hx).1 (((hA x).mp hx).2)).imp fun a ha => (sat x a).mpr ha)
-  obtainₛ I, hI := ⟪a ∈ J | ∃ x, Dj_club_wit_d(κ, F, x, a)⟫
+  letₛ I := ⟪a ∈ J | ∃ x, Dj_club_wit_d(κ, F, x, a)⟫
   refine ⟨I, fun a ha => ((hI a).mp ha).2, ?_⟩
   intro x hx hx'
   obtain_dep ⟨a, ha, read⟩ := hJ x ((hA x).mpr ⟨hx, hx'⟩)
   have wit := (sat x a).mp read
-  exact ⟨a, (hI a).mpr ⟨ha, ⟨x, wit⟩⟩, wit⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

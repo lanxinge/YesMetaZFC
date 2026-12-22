@@ -77,14 +77,14 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
   · obtain_dep ⟨p, hp, emp⟩ := he
     refine ⟨p, hp, fun q hq => ?_⟩
     by_cases hn : ∃ x, M.mem x q
-    · obtain_dep ⟨b, hb⟩ := hn
+    · obtainₛ b from hn
       exact .inr ⟨b, hb, emp b, fun a ha => (emp a ha).elim⟩
     · exact .inl (Z.1.eq_of_same_members p q fun t => iff_of_false (emp t) fun ht => hn ⟨t, ht⟩)
   have top p (hp : M.mem p B) : ∃ b, Op_top_d p b :=
     ZF.finite_max_l I Z hw od (fam p hp).1 (fam p hp).2
       (Classical.byContradiction fun no => he ⟨p, hp, fun x hx => no ⟨x, hx⟩⟩)
   letₛ S := ⟪i ∈ δ | Op_head_d(B, i)⟫
-  obtain_dep ⟨p₀, hp₀⟩ := hne
+  obtainₛ p₀ from hne
   obtain_dep ⟨b₀, t₀⟩ := top p₀ hp₀
   obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d k ⟨b₀, (hS b₀).mpr ⟨(fam p₀ hp₀).2 b₀ t₀.1, p₀, hp₀, t₀⟩⟩
   obtain_dep ⟨aδ, p₁, hp₁, t₁⟩ := (hS a).mp ha
@@ -92,7 +92,7 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
   have memT t : M.mem t T ↔ Op_tail_d B a t := (hT t).trans ⟨And.right, fun h => ⟨fun b hb => by
     obtain_dep ⟨p, _, tp, r⟩ := h
     exact (tp.2 b ((r b).mp hb).1).elim id fun e => (((r b).mp hb).2 e).elim, h⟩⟩
-  obtain_dep ⟨t₁', ht₁'⟩ := ZF.erase_set_l Z a p₁
+  obtainₛ t₁' from ZF.erase_set_l Z a p₁
   have fT t (ht : M.mem t T) : Finite_d I ω t ∧ M.MemberSubset t a := by
     obtain_dep ⟨p, hp, _, r⟩ := (memT t).mp ht
     exact ⟨ZF.finite_subset_l I Z (fam p hp).1 fun b hb => ((r b).mp hb).1, ((hT t).mp ht).1⟩
@@ -107,7 +107,7 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
     rcases least w ((memT w).mpr ⟨q, hq, tq, qw⟩) with rfl | ⟨i, iw, iu, low⟩
     · refine .inl (Z.1.eq_of_same_members p q fun i => ?_)
       by_cases e : i = a
-      · exact e.symm ▸ iff_of_true tp.1 tq.1
+      · balance [e.symm, tp.1, tq.1]
       · exact ⟨fun h => ((qw i).mp ((pu i).mpr ⟨h, e⟩)).1, fun h => ((pu i).mp ((qw i).mpr ⟨h, e⟩)).1⟩
     · exact .inr ⟨i, ((qw i).mp iw).1, fun hp => iu ((pu i).mpr ⟨hp, ((qw i).mp iw).2⟩),
         fun j jp jq => low j ((pu j).mpr ⟨jp, fun e => jq (e ▸ tq.1)⟩) fun hw => jq ((qw j).mp hw).1⟩
@@ -139,15 +139,15 @@ theoremₛ op_decreasing_l (Z) .. (I)
       exact ⟨a, ha, fun b hb => (top b hb).elim (fun ba => .inr ((read a b).mpr ⟨bP a ha, bP b hb, ba⟩))
         fun e => .inl (e ▸ fun _ => Iff.rfl)⟩
   obtain_dep ⟨n, hn, _⟩ := ZF.wellOrderType_existsUnique Z I order
-  have on := hn.isOrdinal Z I order
+  haveₛ on := hn.isOrdinal via []
   obtain_dep ⟨g, hg, ran⟩ := hn
   have funG : M.IsSetFunctionFromTo I g P n := ⟨hg.1, hg.2.1, fun a ha =>
     ((hg.2.1 a).mp ha).imp fun b ab => ⟨(ran b).mpr ⟨a, ab⟩, ab⟩⟩
   have bij : M.IsSetBijectionFromTo I g P n := ⟨⟨funG, hg.isSetInjective Z I order⟩, fun b hb =>
-    ((ran b).mp hb).imp fun a ab => ⟨funG.input_mem_of_pairMember ab, ab⟩⟩
+    ((ran b).mp hb).imp fun a ab => ⟨by chaseₛ, ab⟩⟩
   obtain_dep ⟨f, hf, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
   obtain_dep ⟨l, hl, p, hp⟩ := fin
-  obtain_dep ⟨q, hq⟩ := ZF.exists_compositionInjection Z I hf.1 hp
+  obtainₛ q from ZF.exists_compositionInjection Z I hf.1 hp
   have nw : M.mem n ω := by
     rcases KP.ordinal_trichotomy_l k on (hw.isOrdinal k) with eq | lt | gt
     · exact (ZF.omega_not_le_finite_l I Z hw l hl ⟨q, eq ▸ hq⟩).elim

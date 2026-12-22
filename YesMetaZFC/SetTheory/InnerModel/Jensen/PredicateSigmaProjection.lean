@@ -63,12 +63,11 @@ theoremₛ ja_s1_projection_l (ha : Ss1_formula_d I ω a m F r) (ux : M.mem u X)
     obtain_dep ⟨P,cap⟩ := ra_cut_exists_l k B Y
     have px := cl.2 _ yx _ cap
     let φ : Delta0UnarySchema 6 := {
-      code := closedₛ rth_package_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+      code := closedₛ set! (w X B u a i s) ⟪⌜rth_package_m⌝ₚ(X, B, u, a, i, s, w)⟫
       delta0 := deltaₛ rth_package_delta_l .. }
     let η : Env M 6 := ⟨fun j => [Y,P,u,a,i,s].get j,fun _ => X⟩
     have sat w : φ.toUnarySchema.denote η w ↔ Rth_package_d k Y P u a i s w := readₛ rth_package_sat_l k ..
-    obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η
-      (Fin.cases yx (Fin.cases px (Fin.cases ux (Fin.cases ax (Fin.cases ix (Fin.cases sx (fun j => j.elim0)))))))
+    obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ)
     have eq : Q = T := by
       refine Z.1.eq_of_same_members Q T fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
       exact and_congr_right fun wd => (read w).trans ((and_iff_right (tr _ dx _ wd)).trans
@@ -99,7 +98,7 @@ theoremₛ Ra_mc_d.witness_l (ax : M.mem a X) (px : M.mem p X)
   have read := uniform oa lx hs cl
   obtain_dep ⟨u,n,F,r,i,b,s,ha,iw,bw,fn,query⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) px pr hc η (fun i => (η.bound i).property)
-  have sx := rd_finite_seq_mem_l Z hw cl.1 px bw fn
+  haveₛ sx := rd_finite_seq_mem_l via [cl.1]
   obtain_dep ⟨H,closed,check⟩ := ja_s1_projection_l Z hw oa lx hs cl ha px iw sx
   refine ⟨H,closed,fun z zx => ?_⟩
   let x : N.Domain := ⟨z,zx⟩
@@ -116,12 +115,12 @@ theoremₛ Rth_drop_d.club_or_cut_l (lim : M.IsLimitOrdinal θ) (level : Ja_valu
   have cases := tab
   rcases cases with ⟨zero,base⟩ | ⟨m,mn,_⟩
   · by_cases amen : Ra_closed_d B X
-    · obtain_dep ⟨H,closed,read⟩ := base.witness_l Z hw lim.1 level hs amen ((ht _).mp rt).1 px
-      exact .inl (tab.club_l Z hw lim level ht kt num rt out closed read)
+    · obtain_dep ⟨H,closed,read⟩ := fillₛ base.witness_l via [lim.1, ((ht _).mp rt).1]
+      exact .inl (fillₛ tab.club_l via [])
     · refine .inr ⟨zero,Classical.byContradiction ?_⟩
       intro no
       exact amen ⟨(ja_value_closed_l K lim.1 level).1,fun Y yx P cut =>
         Classical.byContradiction fun miss => no ⟨Y,yx,P,cut,miss⟩⟩
-  · exact .inl (drop.positive_club_l Z hw lim level ht kt num hs mn)
+  · exact .inl (fillₛ drop.positive_club_l via [])
 
 end YesMetaZFC.SetTheory.InnerModel

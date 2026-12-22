@@ -30,11 +30,11 @@ theoremₛ Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π}
     (model : Smem_d (kp_pair_l hKP) c X R) :
     M.mem γ X ∧ M.mem B X ∧ Vr_d X γ B ∧ ∀ x, M.mem x B → Rd_entry_d x x π := by
   obtain_dep ⟨a, V, s, t, height, layer, rank, fixed⟩ := h
-  obtain_dep ⟨ea, _⟩ := height.mem_l hKP trans model
-  obtain_dep ⟨ev, graph⟩ := layer.mem_l hKP trans model
+  obtain_dep ⟨ea, _⟩ := fillₛ height.mem_l via []
+  obtain_dep ⟨ev, graph⟩ := fillₛ layer.mem_l via []
   have hγ := ea ▸ height.member
   have hB := ev ▸ layer.member
-  exact ⟨hγ, hB, (rr_rank_mem_l (kp_pair_l hKP) hKP model trans hγ hB).mp (ea ▸ ev ▸ rank),
+  exact ⟨hγ, hB, (fillₛ rr_rank_mem_l .. hKP model trans hγ hB).mp (ea ▸ ev ▸ rank),
     fun x hx => fixed x x ((graph x x).mpr ⟨hx, rfl⟩)⟩
 
 section Transport
@@ -62,18 +62,18 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Tg_anchor_d.of_mem_l {γ B c X R π} (model : Smem_d I c X R)
     (trans) (hγ : M.mem γ X) (hB : M.mem B X) (rank : Vr_d X γ B)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x π) : Tg_anchor_d I γ B X R π := by
-  obtain_dep ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
-  obtain_dep ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
+  obtain_dep ⟨s, height, _⟩ := fillₛ rr_layer_mem_l via [(rank.ordinal_l hB).transitive]
+  obtain_dep ⟨t, layer, graph⟩ := fillₛ rr_layer_mem_l via [rank.transitive_l trans hB]
   refine_pack ⟨γ, B, s, t, height, layer, by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] , ?_⟩
-  chaseₛ
+  balance via []
 
 /-- 实际树的恒等根图同时解释原序数层及原字母表所在秩层。 -/
 theoremₛ It_diagram_d.anchor_root_l {ω α T J G i c X R β B}
-    (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T J G) (hc : Rd_entry_d i c J) (model)
+    (tree : It_diagram_d I ω α T J G) (hc : Rd_entry_d i c J) (model)
     (ht : M.TransitiveSet X) (hβ : M.mem β X) (hB) (rank : Vr_d X β B) :
     ∃ π, It_map_d G i i π ∧ (∀ x, M.mem x X → Rd_entry_d x x π) ∧ Tg_anchor_d I β B X R π := by
   obtain ⟨π, edge⟩ := tree.map_l hZF (tree.order.refl i ((tree.model_domain i).mpr ⟨c, hc⟩))
-  have j := tree.elementary i i π c X R c X R edge hc hc model.1 model.1
+  haveₛ j := tree.elementary via [model.1, model.1]
   have fixed x (hx : M.mem x X) : Rd_entry_d x x π := by
     chaseₛ [tree]
   exact ⟨π, edge, fixed, Tg_anchor_d.of_mem_l hZF model ht hβ hB rank (fun x hx => fixed x (ht B hB x hx))⟩
@@ -82,7 +82,7 @@ theoremₛ It_diagram_d.anchor_root_l {ω α T J G i c X R β B}
 theoremₛ Wd_crit_d.omega_lt_l {ω κ κ' X Y c R d S j}
     (critical : Wd_crit_d I X j κ κ') (hω : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (embed : Smap_d I ω c d X Y j) (hw : M.mem ω X) : M.mem ω κ := by
-  have omega := embed.omega_l I hZF hω xt yt mx my hw
+  haveₛ omega := embed.omega_l via []
   have natural := embed.natural_l hZF hω xt yt mx my hw
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).trichotomy hZF.1 critical.ordinal (KP.difference_exists_d (ZF.modelsKP hZF))
     (KP.intersection_exists_d (ZF.modelsKP hZF) ω κ) with eq | lt | gt
@@ -102,20 +102,20 @@ theoremₛ Tg_anchor_d.peer_l {ω β B r Z Q x X R y Y S π σ C₀ C D}
     (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env (rt_model_l C nc) n)
     (low : ∀ i, M.mem (ρ.bound i).val B) (valid : Formula.satisfies ρ φ) :
     ∃ θ : Env (rt_model_l D nd) n, (∀ i, (θ.bound i).val = (ρ.bound i).val) ∧ Formula.satisfies θ φ := by
-  have fx := (anchor.read_l (ZF.modelsKP hZF) xt mx).2.2.2
-  have fy := (target.read_l (ZF.modelsKP hZF) yt my).2.2.2
+  have fx := (fillₛ anchor.read_l via []).2.2.2
+  have fy := (fillₛ target.read_l via []).2.2.2
   have fixed i := fx (ρ.bound i).val (low i)
   have fixed' i := fy (ρ.bound i).val (low i)
   have root i := (j.relation_l I hZF hω mz mx.1 (fixed i) iC).mpr
-    ((mx.2 (ρ.bound i).val C).mpr ⟨j.1.1.output_mem_of_pairMember (fixed i),
+    ((mx.2 (ρ.bound i).val C).mpr ⟨by chaseₛ,
       j.1.1.output_mem_of_pairMember iC, (ρ.bound i).property⟩)
   have inside i := ((my.2 (ρ.bound i).val D).mp
     ((k.relation_l I hZF hω mz my.1 (fixed' i) iD).mp (root i))).2.2
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let θ : Env (rt_model_l D nd) n := ⟨fun i => ⟨(ρ.bound i).val, inside i⟩, fun _ => a⟩
-  obtain_dep ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
-  obtain_dep ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
+  obtain_dep ⟨f, left, cf⟩ := fillₛ rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
+  obtain_dep ⟨g, right, dg⟩ := fillₛ rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
   exact ⟨θ, fun _ => rfl, (smap_peer_l hZF hω mz mx.1 my.1 j k left right iC iD nc nd
     φ closed ρ θ (fun i => (ρ.bound i).val) (fun i => (ρ.bound i).val) (fun i => (θ.bound i).val)
     fixed fixed' (fun i => (cf _ _).mpr ⟨(ρ.bound i).property, rfl⟩)
@@ -141,12 +141,12 @@ theoremₛ Tg_anchor_d.alphabet_l {γ Bγ X R p A a}
     ∃ L t, (∀ y, M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R) ∧
       M.IsSetBijectionFromTo I t A L ∧ M.IsRestrictionOf I t p A := by
   obtain_dep ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
-  have hAa : Rd_entry_d A a s := by chaseₛ [layer.injection.1.2, function]
+  chaseₛ [layer.injection.1.2, function] as hAa : Rd_entry_d A a s
   have graph x y (hx : M.mem x A) : Rd_entry_d x y p ↔ Rd_entry_d x y s := by
     constructor
     · intro hxy
-      obtain_dep ⟨z,_,hxz⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
-      exact function.2 x z y (fixed x z hxz) hxy ▸ hxz
+      chaseₛ [layer.injection, (layer.transitive A hA x hx)] at x as ⟨z,_,hxz⟩
+      balance [function.2]
     · exact fixed x y
   obtainₛ L, carrier := ⟪y ∈ X | rd_entry0_sat_l(y, a, R)⟫
   obtainₛ t, rest := ⟪p ↾ A⟫ using I
@@ -196,16 +196,16 @@ theoremₛ Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f}
       (∀ i, ∃ a, Rd_entry_d a (ρ.bound i).val.val f ∧ Rd_entry_d a (θ.bound i).val.val σ) ∧
       Formula.satisfies θ φ := by
   obtain_dep ⟨a, U, s, t, _, layer, _, fixed⟩ := anchor
-  have eq := (source.unique_l (ZF.modelsKP hZF) layer ext).2
+  have eq := (fillₛ source.unique_l via [layer]).2
   have lift x y (hxy : Rd_entry_d x y f) : Rd_entry_d x y π := fixed x y (eq ▸ hxy)
   obtain_dep ⟨b, V, s', t', _, next, _, fixed'⟩ := target
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i => (source.image (ρ.bound i).val.val).mp (low i))
+  obtainₛ v from Classical.axiomOfChoice (fun i => (source.image (ρ.bound i).val.val).mp (low i))
   have points i : ∃ z : (rt_model_l D nd).Domain, Rd_entry_d (v i) z.val.val σ := by
-    obtain_dep ⟨z, hz, hz'⟩ := next.injection.1.2.2 (v i) (hv i).1
+    chaseₛ [next.injection] at (v i) as ⟨z, hz, hz'⟩
     have old := (j.relation_l I hZF hω mz mx (lift _ _ (hv i).2) iC).mpr (ρ.bound i).property
     exact ⟨⟨⟨z, hz⟩, (k.relation_l I hZF hω mz my (fixed' _ _ hz') iD).mp old⟩,
       fixed' _ _ hz'⟩
-  obtain_dep ⟨v', hv'⟩ := Classical.axiomOfChoice points
+  obtainₛ v' from Classical.axiomOfChoice points
   have inhabited := nd
   obtain ⟨d⟩ := inhabited
   let θ : Env (rt_model_l D nd) n := ⟨v', fun _ => d⟩
@@ -245,8 +245,8 @@ theoremₛ Tg_basis_d.of_mem_l {γ B C₀ w c X R C p}
     (hγ : M.mem γ X) (hB : M.mem B X) (limit : M.IsLimitOrdinal γ) (rank : Vr_d X γ B)
     (omega : M.mem w B) (image : Rd_entry_d C₀ C p)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x p) : Tg_basis_d J γ B C₀ w X R C p := by
-  obtain_dep ⟨s,height,_⟩ := rr_layer_mem_l J hZF model trans hγ limit.1.transitive
-  obtain_dep ⟨t,layer,graph⟩ := rr_layer_mem_l J hZF model trans hB (rank.transitive_l trans hB)
+  obtain_dep ⟨s,height,_⟩ := fillₛ rr_layer_mem_l via [limit.1.transitive]
+  obtain_dep ⟨t,layer,graph⟩ := fillₛ rr_layer_mem_l via [rank.transitive_l trans hB]
   have truth : Rr_truth_d J X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ) := by
     let nx : Nonempty {x // M.mem x X} := ⟨⟨γ,hγ⟩⟩
     exact ⟨fun _ => hγ,(smem_formula_l J model nx _ envₛ[(rt_model_l X nx) | γ]).mp
@@ -255,6 +255,6 @@ theoremₛ Tg_basis_d.of_mem_l {γ B C₀ w c X R C p}
   refine_pack ⟨image,γ,B,s,t,height,layer,
     by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,truth,
     (model.2 w B).mpr ⟨trans B hB w omega,hB,omega⟩,?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

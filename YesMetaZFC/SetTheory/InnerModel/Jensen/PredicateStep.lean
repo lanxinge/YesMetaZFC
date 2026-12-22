@@ -59,7 +59,7 @@ theoremₛ ra_step_iff_l (h : M.Models KP) {A X V Y : M.Domain} (hv : Rd_step_d 
 
 theoremₛ ra_extend_exists_l (h : M.Models KP) (A X V : M.Domain) : ∃ Y, Ra_extend_d A X V Y := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ ra_cut_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (y x A) ⟪⌜ra_cut_m⌝ₚ(A, x, y)⟫
     delta0 := deltaₛ ra_cut_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   have hφ x y : φ.toBinarySchema.denote ρ x y ↔ Ra_cut_d A x y :=

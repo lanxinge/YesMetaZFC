@@ -39,21 +39,21 @@ theoremₛ rc_copy_class_l (ext)
       ∃ g, M.mem g A ∧ Rc_copy_d I X R d t Y S u π f g := by
   have any B A (hBA : M.PairMember I B A j) f (hf : M.mem f B) :
       ∃ g, M.mem g A ∧ Rc_copy_d I X R d t Y S u π f g := by
-    have hfp := source.member_l I ext base (map.input_mem_of_pairMember hBA) hf
-    obtain_dep ⟨g, hg, hfg⟩ := fn.2.2 f (source.projection.input_mem_of_pairMember hfp)
-    obtain_dep ⟨A', _, hgq⟩ := target.projection.2.2 g hg
+    have hfp := source.member_l I ext base (by chaseₛ) hf
+    chaseₛ [fn, (source.projection.input_mem_of_pairMember hfp)] at f as ⟨g, hg, hfg⟩
+    chaseₛ [target.projection] at g as ⟨A', _, hgq⟩
     have eq := map.1.2 B A' A (lift f g B A' hfg hfp hgq) hBA
     exact ⟨g, eq ▸ target.representative_l I base' hgq, ((spec f g).mp hfg).2.2⟩
   refine ⟨fun B A => ⟨?_, ?_⟩, any⟩
   · intro hBA
-    obtain ⟨f, hfp⟩ := (source.range B).mp (map.input_mem_of_pairMember hBA)
-    have hf := source.representative_l I base hfp
+    obtain ⟨f, hfp⟩ := (source.range B).mp (by chaseₛ)
+    haveₛ hf := source.representative_l via []
     obtain_dep ⟨g, hg, copy⟩ := any B A hBA f hf
-    exact_pack ⟨map.input_mem_of_pairMember hBA, map.output_mem_of_pairMember hBA, f, g, hf, hg, copy⟩
+    exact_pack ⟨by chaseₛ, by chaseₛ, f, g, hf, hg, copy⟩
   · rintro ⟨hB, hA, f, g, hf, hg, copy⟩
     have hfp := source.member_l I ext base hB hf
     have hgq := target.member_l I ext base' hA hg
-    exact lift f g B A ((spec f g).mpr ⟨source.projection.input_mem_of_pairMember hfp,
+    exact lift f g B A ((spec f g).mpr ⟨by chaseₛ [source.projection] ,
       target.projection.input_mem_of_pairMember hgq, copy⟩) hfp hgq
 
 end YesMetaZFC.SetTheory.Internal

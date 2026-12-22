@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-noncomputable def Tp_left_d (Y A d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y A ∧
+noncomputable defₛ Tp_left_d (Y A d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y A ∧
   ∀ v a, M.PairMember I v a d ↔ M.mem v Y ∧ ∃ z, (I).Codes v a z
 
 theoremₛ tp_left_l (hZF : M.Models ZF) {Y A Γ}
@@ -31,8 +31,8 @@ theoremₛ tp_left_l (hZF : M.Models ZF) {Y A Γ}
     intro v a hv h
     obtain_dep ⟨z, code⟩ := h
     obtain_dep ⟨b, hb, w, _, code'⟩ := (pair v).mp hv
-    exact (I.injective code code').1.symm ▸ hb
-  exact ⟨d, fn, graph⟩
+    balance [I.injective]
+  balance via []
 
 theoremₛ Tp_left_d.projection_l (hZF) {Y A d n q x}
     (left : Tp_left_d I Y A d) (fq : M.IsSetFunctionFromTo I q n Y) :
@@ -43,14 +43,14 @@ theoremₛ Tp_left_d.projection_l (hZF) {Y A d n q x}
     · rintro ⟨v, iv, va⟩
       balance via [left.2]
     · rintro ⟨v, z, iv, code⟩
-      exact ⟨v, iv, (left.2 v a).mpr ⟨fq.output_mem_of_pairMember iv, z, code⟩⟩
+      balance [left.2]
   exact ⟨fun h => ⟨h.function_l I hZF left.1 fq, fun i a => (h.2 i a).trans (graph i a)⟩,
     fun h => ⟨h.1.1.1, fun i a => (h.2 i a).trans (graph i a).symm⟩⟩
 
-noncomputable def Tp_filter_d (d F T K C : M.Domain) : Prop :=
+noncomputable defₛ Tp_filter_d (d F T K C : M.Domain) : Prop :=
   ∃ S, Tr_pull_d I d F K S ∧ ∀ s, M.mem s C ↔ M.mem s T ∧ M.mem s S
 
-theoremₛ tp_filter_l (hZF) (d F T K : M.Domain) : ∃ C, Tp_filter_d I d F T K C := by
+theoremₛ tp_filter_l (hZF d F T K) : ∃ C, Tp_filter_d I d F T K C := by
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hZF d F K
   obtain_dep ⟨C, inter⟩ := tree_inter_exists_l hZF T S
   exact ⟨C, S, pull, inter⟩
@@ -67,7 +67,7 @@ theoremₛ Tp_filter_d.branch_l (hZF) {ω A Y d F H T K C q x}
     Branch_d F C q ↔ Branch_d F T q ∧ Branch_d H K x := by
   obtain_dep ⟨S, pull, inter⟩ := filter
   exact (tree_inter_branch_l inter).trans (and_congr_right fun _ =>
-    pull.branch_l I hZF hw left.1 space hist fq ((left.projection_l I hZF fq).mpr proj))
+    (fillₛ pull.branch_l via [left.1, (left.projection_l I hZF fq).mpr proj]))
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -95,7 +95,7 @@ theoremₛ np_decode_function_l
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 2 := ⟨fun i => [J, ω].get i, fun _ => J⟩
   let φ : BinarySchema 2 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Definitional.Formula.existsE (Definitional.Formula.existsE
+    code := closedₛ Definitional.Formula.existsE (Definitional.Formula.existsE
       (.conj (.mem (.bound 1) (.bound 5))
         (.conj (.mem .newest (.bound 5))
           (.conj (np_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 1) .newest (.bound 3))
@@ -111,13 +111,12 @@ theoremₛ np_decode_function_l
   case value =>
     intro v hv
     obtain_dep ⟨a, b, ha, hb, hn⟩ := np_surj_l I hJ hv
-    obtain_dep ⟨p, hp⟩ := I.total a b
+    obtainₛ p from I.total a b
     refine ⟨p, (hP p).mpr ⟨a, ha, b, hb, hp⟩, ⟨a, b, ha, hb, hn, hp⟩, ?_⟩
     intro q hq
     obtain_dep ⟨c, d, _, _, hn', hcq⟩ := hq
-    obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
-    balance [I.unique]
-  chaseₛ
+    balance [I.unique] via [np_injective_l I hJ hn hn']
+  balance via []
 
 theoremₛ np_encode_function_l
     (hZF) ..
@@ -142,7 +141,7 @@ theoremₛ np_encode_function_l
     obtain_dep ⟨v, hv, hn⟩ := np_total_l I hJ ha hb
     exact ⟨v, hv, (hgg v p).mpr ⟨hv, a, b, ha, hb, hn, hcode⟩⟩
   have bij : M.IsSetBijectionFromTo I g ω P := ⟨⟨hg, injective⟩, surjective⟩
-  obtainₛ f, hf, hfg := ⟪invₛ(g)⟫ via bij
+  obtainₛ f, hf, hfg := ⟪invₛ(g)⟫
   refine ⟨f, hf.1.1, ?_⟩
   intro p v
   rw [hfg p v]
@@ -168,10 +167,10 @@ theoremₛ np_left_recode_l
   · intro i a
     constructor
     · intro ia
-      obtain_dep ⟨b, hb, ib⟩ := fy.2.2 i (fx.input_mem_of_pairMember ia)
+      chaseₛ [fy] at i as ⟨b, hb, ib⟩
       obtain_dep ⟨p, cp⟩ := I.total a b
-      have ip := (graph i p).mpr ⟨fx.input_mem_of_pairMember ia, a, b, ia, ib, cp⟩
-      exact ⟨p, ip, (left.2 p a).mpr ⟨fq.output_mem_of_pairMember ip, ⟨b, cp⟩⟩⟩
+      have ip := (graph i p).mpr ⟨by chaseₛ, a, b, ia, ib, cp⟩
+      balance [left.2]
     · rintro ⟨p, ip, cp⟩
       obtain_dep ⟨_, b, cp⟩ := (left.2 p a).mp cp
       obtain_dep ⟨_, a', b', hax, hby, hab⟩ := (graph i p).mp ip
@@ -202,13 +201,11 @@ theoremₛ np_pair_recode_l
     obtain_dep ⟨hv, a, b, _, _, np, code⟩ := (ggraph v p).mp vp
     obtain_dep ⟨a', b', ia, ib, np'⟩ := (hr.2 i v).mp iv
     obtain ⟨rfl, rfl⟩ := np_injective_l I hJ np np'
-    exact_pack ⟨fx.input_mem_of_pairMember ia, a, b, ia, ib, code⟩
+    chaseₛ
   · rintro ⟨hi, a, b, ia, ib, code⟩
     obtain_dep ⟨v, hv, np⟩ := np_total_l I hJ (fx.output_mem_of_pairMember ia)
       (fy.output_mem_of_pairMember ib)
-    exact ⟨v, (hr.2 i v).mpr ⟨a, b, ia, ib, np⟩,
-      (ggraph v p).mpr ⟨hv, a, b, fx.output_mem_of_pairMember ia,
-        fy.output_mem_of_pairMember ib, np, code⟩⟩
+    balance [hr.2]
 
 theoremₛ np_inverse_recode_l
     (hZF) {ω J P D x y p q e}
@@ -237,7 +234,7 @@ theoremₛ np_inverse_recode_l
       obtain_dep ⟨_, a, b, ia, ib, hcode⟩ := (qgraph i r).mp ir
       obtain_dep ⟨_, a', b', _, _, hn, hcode'⟩ := (encode_graph r v).mp rv
       have eab := I.injective hcode hcode'
-      exact (hr.2 i v).mpr ⟨a, b, ia, ib, (eab.1 ▸ eab.2 ▸ hn)⟩
+      balance [hr.2]
 
 /-! 编码函数沿有限序列和树回拉运输。 -/
 theoremₛ np_tree_pullback_l
@@ -282,12 +279,12 @@ theoremₛ rp_to_tp_projection_l
       Tree_d F S ∧
         Tp_projection_d (kp_pair_l (ZF.modelsKP hZF)) ω ω P F S x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨q, hq, qgraph⟩ := np_pair_recode_l hZF hJ hP fx fy hr
+  obtain_dep ⟨q, hq, qgraph⟩ := fillₛ np_pair_recode_l via []
   obtain_dep ⟨d, F, S, fd, dgraph, fspace, pull, f_tree, branchEq⟩ :=
-    np_tree_pullback_l hZF hw hJ hP space tree
-  have recode := np_inverse_recode_l hZF dgraph fx fy fp hq hr qgraph
+    (fillₛ np_tree_pullback_l via [])
+  haveₛ recode := np_inverse_recode_l via []
   obtain_dep ⟨dleft, left⟩ := tp_left_l I hZF hP
-  have leftRecode := np_left_recode_l hZF left hq fx fy qgraph
+  haveₛ leftRecode := np_left_recode_l via []
   have qbranch := (branchEq hq fp recode).mpr branch
   have projection := (left.projection_l I hZF hq).mp leftRecode
   balance via []
@@ -326,10 +323,9 @@ theoremₛ tp_to_rp_l
   · intro iv
     obtain_dep ⟨p, ip, pv⟩ := (dt.2 i v).mp iv
     obtain_dep ⟨_, a, b, ha, hb, hn, hp⟩ := (dgraph p v).mp pv
-    exact ⟨a, b, (left.2 i a).mpr ⟨p, b, ip, hp⟩,
-      (right.2 i b).mpr ⟨p, a, ip, hp⟩, hn⟩
+    balance [left.2, right.2]
   · rintro ⟨a, b, ia, ib, hn⟩
-    obtain_dep ⟨p, hp⟩ := I.total a b
+    obtainₛ p from I.total a b
     obtain_dep ⟨pL, r, ipL, hL⟩ := (left.2 i a).mp ia
     obtain_dep ⟨pR, l, ipR, hR⟩ := (right.2 i b).mp ib
     have ep : pL = pR := by balance [hq.1.2]
@@ -337,7 +333,7 @@ theoremₛ tp_to_rp_l
     have epab : p = pL := I.unique hp (eab.2 ▸ hL)
     have ip : M.PairMember I i p q := epab ▸ ipL
     have pv : M.PairMember I p v d := by chaseₛ [left.1, right.1]
-    exact (dt.2 i v).mpr ⟨p, ip, pv⟩
+    balance [dt.2]
 
 /-! `an_prefix_iff_l` 的树正规形现在与 `Tp_projection_d` 完全等价。
 该桥固定同一 pair-code 字母表、有限列空间和回拉树，因此可直接交给
@@ -355,9 +351,9 @@ theoremₛ an_prefix_tp_l
         Tp_projection_d (kp_pair_l (ZF.modelsKP hZF)) ω ω P F S x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨T, tree, path⟩ := (an_prefix_iff_l I hZF hB hA ha hJ).mp hK
-  obtainₛ P, hP := ⟪ω × ω⟫ using I
+  letₛ P := ⟪ω × ω⟫ using I
   obtain_dep ⟨d, F, S, fd, dgraph, fspace, pull, f_tree, branchEq⟩ :=
-    np_tree_pullback_l hZF hw hJ hP hA tree
+    (fillₛ np_tree_pullback_l via [])
   obtain_dep ⟨dleft, left⟩ := tp_left_l I hZF hP
   refine_pack ⟨P, F, S, hP, fspace, f_tree, ?_⟩
   intro x
@@ -368,15 +364,15 @@ theoremₛ an_prefix_tp_l
     have fy : M.IsSetFunctionFromTo I y ω ω := (hB.2 y).mp hyB
     obtain_dep ⟨p, fp, hr⟩ := rp_exists_l I hZF hJ fx fy
     have bp : Branch_d A T p := by balance [Iff.mpr, tpath_branch_l]
-    obtain_dep ⟨q, hq, qgraph⟩ := np_pair_recode_l hZF hJ hP fx fy hr
-    have recode := np_inverse_recode_l hZF dgraph fx fy fp hq hr qgraph
+    obtain_dep ⟨q, hq, qgraph⟩ := fillₛ np_pair_recode_l via []
+    haveₛ recode := np_inverse_recode_l via []
     have qbranch := (branchEq hq fp recode).mpr bp
-    have leftRecode := np_left_recode_l hZF left hq fx fy qgraph
+    haveₛ leftRecode := np_left_recode_l via []
     exact ⟨hxB, ⟨q, hq, qbranch, by balance [Iff.mp, left.projection_l]⟩⟩
   · rintro ⟨hxB, ⟨q, hq, qbranch, hleft⟩⟩
     have fx : M.IsSetFunctionFromTo I x ω ω := (hB.2 x).mp hxB
     obtain_dep ⟨y, t, fy, ft, recode, hr, bp⟩ :=
-      tp_to_rp_l hZF hw hP fspace hA fd dgraph hq qbranch pull hleft
+      (fillₛ tp_to_rp_l via [])
     have hxy := (tpath_branch_l I hZF hw hA hJ fx fy hr).mp bp
     exact (path x).mpr ⟨hxB, y, (hB.2 y).mpr fy, hxy⟩
 
@@ -405,9 +401,9 @@ theoremₛ borel_exhaustive_tp_pair_l
   have anL : An_d I ω A B J L :=
     borel_an_l I hZF hB hA ha hJ ⟨d, hd, hL⟩
   obtain_dep ⟨P, F, S, pair, space, tree, eqK⟩ :=
-    an_prefix_tp_l hZF hw hB hA ha hJ anK
+    (fillₛ an_prefix_tp_l via [anK])
   obtain_dep ⟨P', F', S', pair', space', tree', eqL⟩ :=
-    an_prefix_tp_l hZF hw hB hA ha hJ anL
+    (fillₛ an_prefix_tp_l via [anL])
   refine_pack ⟨P, F, S, P', F', S', pair, space, tree, pair', space', tree', ?_⟩
   intro x fx
   have xb : M.mem x B := (hB.2 x).mpr fx
@@ -436,7 +432,7 @@ theoremₛ bfamily_exhaustive_tp_pair_l
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, hc, _⟩ := bcode_union_l I hZF hw hA hH
   obtain_dep ⟨P, F, S, P', F', S', pair, space, tree, pair', space', tree', cover⟩ :=
-    borel_exhaustive_tp_pair_l hZF hw hB hA ha hJ hc
+    (fillₛ borel_exhaustive_tp_pair_l via [])
   balance via []
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -465,7 +461,7 @@ theoremₛ Tp_left_d.image_l {Y A d} (left : Tp_left_d I Y A d) :
     exact ⟨(image_member_l e hi he).mpr hp, e z, image_kpair_l e he code⟩
   · rintro ⟨hv, z, code⟩
     obtain ⟨p, hp, rfl⟩ := (he Y v).mp hv
-    obtain_dep ⟨x, _, px⟩ := left.1.2.2 p hp
+    chaseₛ [left.1] at p as ⟨x, _, px⟩
     obtain_dep ⟨_, w, code'⟩ := (left.2 p x).mp px
     have eq := ((J).injective (image_kpair_l e he code') code).1
     exact eq ▸ (image_entries_l e he left.1.1.1 (e p) (e x)).mpr ⟨p, x, px, rfl, rfl⟩
@@ -477,8 +473,7 @@ theoremₛ Tp_filter_d.image_l {ω Y A d F T K C}
   refine ⟨e S, by balance [image_tree_pullback_l, left.1] , fun s => ⟨?_, ?_⟩⟩
   · intro hs
     obtain ⟨t, ht, rfl⟩ := (he C s).mp hs
-    exact ⟨(image_member_l e hi he).mpr ((inter t).mp ht).1,
-      (image_member_l e hi he).mpr ((inter t).mp ht).2⟩
+    balance [image_member_l]
   · rintro ⟨ht, hs⟩
     obtain ⟨t, hg, rfl⟩ := (he T s).mp ht
     exact (image_member_l e hi he).mpr ((inter t).mpr ⟨hg, (image_member_l e hi he).mp hs⟩)
@@ -508,22 +503,22 @@ theoremₛ tp_projection_reflect_l {ω A Γ Y F T x} (hw : M.IsOmega ω)
   obtain_dep ⟨d, left⟩ := tp_left_l I hM pair
   obtain_dep ⟨K, cut⟩ := hg_section_exists_l hM H x
   obtain_dep ⟨C, filter⟩ := tp_filter_l I hM d F T K
-  have treeC := filter.tree_l I hM left space hist tree (hg_section_tree_l cut)
+  haveₛ treeC := filter.tree_l via [hg_section_tree_l cut]
   obtain_dep ⟨α, R, rank⟩ := tree_rank_l hM hw dc space treeC (by
     intro q fq branch
     obtain_dep ⟨y, fy, qy⟩ := ZF.fseq_compose_l I hM left.1 fq
     have proj := (left.projection_l I hM fq).mp qy
-    obtain_dep ⟨bt, bk⟩ := (filter.branch_l I hM hw left space hist fq proj).mp branch
+    obtain_dep ⟨bt, bk⟩ := (fillₛ filter.branch_l via []).mp branch
     have eq := (hg_section_branch_l hM hw hist cut fx fy).mp bk
     exact no ⟨q, fq, bt, eq ▸ proj⟩)
-  have spaceN := image_fseq_l hM hN e hi he hw hwN space
-  have histN := image_fseq_l hM hN e hi he hw hwN hist
+  haveₛ spaceN := image_fseq_l via [space]
+  haveₛ histN := image_fseq_l via [hist]
   obtain_dep ⟨q, fq, branch, proj⟩ := project
   have fxN := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fx
-  have bk := (hg_section_branch_l hN hwN histN (image_hg_section_l e hi he cut) fxN fxN).mpr rfl
-  have bc := ((filter.image_l hM hN e hi he left space).branch_l J hN hwN
+  have bk := (fillₛ hg_section_branch_l via [image_hg_section_l e hi he cut]).mpr rfl
+  have bc := ((fillₛ filter.image_l via []).branch_l J hN hwN
     (left.image_l hM hN e hi he) spaceN histN fq proj).mpr ⟨branch, bk⟩
-  exact (image_tree_rank_l hM hN e hi he rank).no_branch_l hN hwN spaceN
+  exact (fillₛ image_tree_rank_l via []).no_branch_l hN hwN spaceN
     (image_tree_l e hi he treeC) fq bc
 
 end YesMetaZFC.SetTheory.LargeCardinal

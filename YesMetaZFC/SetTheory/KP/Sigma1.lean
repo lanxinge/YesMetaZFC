@@ -21,25 +21,25 @@ namespace Definitional.Project
 structure S1_binary (n : Nat) where
   matrix : Delta0UnarySchema (n + 2)
 
-noncomputable def S1_binary.matrix_binary {n} (φ : S1_binary n) : Delta0BinarySchema (n + 1) where
+noncomputable defₛ S1_binary.matrix_binary {n} (φ : S1_binary n) : Delta0BinarySchema (n + 1) where
   code := φ.matrix.code
   delta0 := φ.matrix.delta0
 
-noncomputable def S1_binary.schema {n} (φ : S1_binary n) : BinarySchema n where
+noncomputable defₛ S1_binary.schema .. (φ) : BinarySchema n where
   code := .existsE φ.matrix.code
 
-theorem S1_binary.sat_l {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ S1_binary.sat_l .. (φ) (ρ : Env M n) (x y : M.Domain) :
     φ.schema.denote ρ x y ↔ ∃ w, φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := Iff.rfl
 
-noncomputable def S1_binary.matrix_m {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d) : Formula 1 d :=
+noncomputable defₛ S1_binary.matrix_m {n d} (φ) (e : Fin n → Term d) (x y w : Term d) : Formula 1 d :=
   binary_pred_m φ.matrix_binary.toBinarySchema (Fin.cases x e) y w
 
-@[simp] theorem S1_binary.matrix_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d)
+@[simp] theoremₛ S1_binary.matrix_closed_l .. (φ e x y w)
     (he : ∀ i, (e i).freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = [])
     (hw : w.freeSupport = []) : (φ.matrix_m e x y w).FreeClosed := by
   balance [binary_pred_closed_l, Fin.cases]
 
-theorem S1_binary.matrix_sat_l {n d} (φ : S1_binary n) (η : Env M d) (e : Fin n → Term d) (x y w : Term d) :
+theoremₛ S1_binary.matrix_sat_l .. (φ) (η : Env M d) (e x y w) :
     Formula.satisfies η (φ.matrix_m e x y w) ↔
       φ.matrix_binary.toBinarySchema.denote
         ((⟨fun i => (e i).eval η, η.free⟩ : Env M n).push (x.eval η)) (y.eval η) (w.eval η) := by
@@ -47,11 +47,11 @@ theorem S1_binary.matrix_sat_l {n d} (φ : S1_binary n) (η : Env M d) (e : Fin 
   have he : (⟨fun i => (Fin.cases x e i : Term d).eval η, η.free⟩ : Env M (n+1)) =
       (⟨fun i => (e i).eval η, η.free⟩ : Env M n).push (x.eval η) := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   rw [he]
 
 /-- 闭合矩阵只依赖代入的有限行；用项的值指定自由赋值。 -/
-theorem S1_binary.matrix_anchor_l {n d} (φ : S1_binary n) (ρ : Env M d) (e : Fin n → Term d)
+theoremₛ S1_binary.matrix_anchor_l .. (φ) (ρ : Env M d) (e)
     (a b W o : Term d) :
     Formula.satisfies ρ (φ.matrix_m e a b W) ↔
       φ.matrix.toUnarySchema.denote
@@ -60,12 +60,12 @@ theorem S1_binary.matrix_anchor_l {n d} (φ : S1_binary n) (ρ : Env M d) (e : F
   φ.matrix_sat_l ρ e a b W
 
 /-- 每条 Δ₀ 关系都有实际 Σ₁ 表示；见证槽仅作存在量化。 -/
-noncomputable def S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
+noncomputable defₛ S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
     code := φ.code.reindex Fin.succ
     delta0 := by rw [ClosedFormula.erase_reindex]; exact φ.delta0.rename_l Fin.succ }
 
-theorem S1_binary.of_delta0_sat_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ S1_binary.of_delta0_sat_l {n} (φ ρ x y) :
     (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ φ.toBinarySchema.denote ρ x y := by
   rw [S1_binary.sat_l]
   simp only [of_delta0, UnarySchema.denote_iff, ClosedFormula.erase_reindex]
@@ -80,7 +80,7 @@ end Definitional.Project
 namespace KP
 
 /-- 单次 Δ₀ 收集即可同时收集 Σ₁ 输出及其见证。 -/
-theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
+theoremₛ s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y) :
     ∃ B, ∀ x, M.mem x X → ∃ y, M.mem y B ∧ ∃ w, M.mem w B ∧
       φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
@@ -91,7 +91,7 @@ theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n
   have he x v y w : ((((ρ.push x).push v).push y).push w).reindex e =
       ((ρ.push x).push y).push w := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   have hψ x v : ψ.toBinarySchema.denote ρ x v ↔ ∃ y, M.mem y v ∧ ∃ w, M.mem w v ∧
       φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
@@ -109,8 +109,8 @@ theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n
   exact ⟨y, (hB y).mpr ⟨v, hv, hyv⟩, w, (hB w).mpr ⟨v, hv, hwv⟩, hw⟩
 
 /-- 互补的两条 Σ₁ 定义在任意集合上给出实际分离集。 -/
-theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
-    (ρ : Env M n) (X : M.Domain)
+theoremₛ d1_separation_l (hKP) .. (φ ψ : Delta0BinarySchema n)
+    (ρ X)
     (hc : ∀ x, M.mem x X → ((∃ w, φ.toBinarySchema.denote ρ x w) ↔
       ¬ ∃ w, ψ.toBinarySchema.denote ρ x w)) :
     ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ ∃ w, φ.toBinarySchema.denote ρ x w := by
@@ -124,16 +124,16 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
   obtain ⟨B, hB⟩ := collection_exists_d hKP θ ρ X (by
     intro x hx
     by_cases h : ∃ w, φ.toBinarySchema.denote ρ x w
-    · exact h.elim fun w hw => ⟨w, (ht x w).mpr (Or.inl hw)⟩
+    · balance [h.elim]
     · obtain_dep ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
-      exact ⟨w, (ht x w).mpr (Or.inr hw)⟩)
+      balance via [])
   let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
   let δ : Delta0UnarySchema (n + 1) := {
     code := closedₛ[by simp -implicitDefEqProofs [φ.code.closed]] Formula.existsMem (.bound 1) (φ.code.erase.rename e)
     delta0 := deltaₛ .existsMem _ (φ.delta0.rename_l e) }
   have he x w : (((ρ.push B).push x).push w).reindex e = (ρ.push x).push w := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   have hδ x : δ.toUnarySchema.denote (ρ.push B) x ↔
       ∃ w, M.mem w B ∧ φ.toBinarySchema.denote ρ x w := by
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
@@ -147,8 +147,7 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
   exact ⟨hx, w, hwB, ((ht x w).mp hw).elim id (fun h => ((hc x hx).mp hp ⟨w, h⟩).elim)⟩
 
 /-- Σ₁ 单值关系在集合上的精确像集；收集见证后只需一次 Δ₀ 分离。 -/
-theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
-    (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)
+theoremₛ s1_image_l (hKP) .. (φ ρ X ht)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     ∃ Y, ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ φ.schema.denote ρ x y := by
   obtain_dep ⟨B, hB⟩ := s1_collection_l hKP φ ρ X ht
@@ -160,7 +159,7 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
   let η := (ρ.push X).push B
   have he y x w : (((η.push y).push x).push w).reindex e = ((ρ.push x).push y).push w := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   have hψ y : ψ.toUnarySchema.denote η y ↔ ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧
       φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
@@ -178,7 +177,7 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
     subst z
     balance via []
 
-theorem d0_image_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
+theoremₛ d0_image_l (hKP) .. (φ ρ X)
     (ht : ∀ x, M.mem x X → ∃ y, φ.toBinarySchema.denote ρ x y)
     (hu : ∀ x, M.mem x X → ∀ y z,
       φ.toBinarySchema.denote ρ x y → φ.toBinarySchema.denote ρ x z → y = z) :

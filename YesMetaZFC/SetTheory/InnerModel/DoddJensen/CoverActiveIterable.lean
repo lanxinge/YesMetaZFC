@@ -63,7 +63,7 @@ theoremₛ Dj_regular_lift_d.iterable_l :
     rcases r.shape with tt | bounds
     · obtain_dep ⟨_,_,sys⟩ := r.shifts_l Z gap ed sub run tt
       exact fs_step_iterable_l C h.omega r.uncountable r.regular r.club sys ob src step
-    · exact it.height_step_l Z cut ob src bounds.2 step
+    · exact fillₛ it.height_step_l via [Z, bounds.2]
   obtain_dep ⟨A,trace,active⟩ := real
   have st := active.stage_l Z
   have tw := ja_value_trans_l K lt
@@ -77,8 +77,7 @@ theoremₛ Dj_regular_lift_d.iterable_l :
     obtain_dep ⟨Q,qa,qd,qh⟩ := st.ultra.base.meet D H da ha
     obtain_dep ⟨i,iq⟩ := st.ultra.proper Q qa
     exact ⟨i,qd i iq,qh i iq⟩
-  obtain_dep ⟨P',⟨u⟩⟩ := ra_measured_l Z h.omega (tall ω r.uncountable)
-    st.ordinal tall meet ob la next
+  obtain_dep ⟨P',⟨u⟩⟩ := fillₛ ra_measured_l via [Z, h.omega, tall ω r.uncountable, st.ordinal]
   refine ⟨Y',A,P',active,trace,u,ra_cut_unique_l Z.1 u.cut ?_⟩
   exact ra_cut_iff_l.mpr fun z => (ra_cut_iff_l.mp r.trace z).trans
     (and_congr_right fun zu => eq z ((ja_step_spec_l K step).2.1 z zu))

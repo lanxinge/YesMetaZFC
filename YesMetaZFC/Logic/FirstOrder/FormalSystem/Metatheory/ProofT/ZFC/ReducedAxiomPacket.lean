@@ -31,7 +31,7 @@ theoremₛ tree_roundtrip (certificate : Certificate) : decodeTree (encodeTree c
     simp only [encodeTree, leaf, decodeTree.eq_def]
     delta Certificate
     generalize basis.axioms.length = n at i ⊢
-    exact dite_eq_left i.isLt
+    balance [dite_eq_left]
 
 theoremₛ tree_canonical {input} {certificate}
     (h : decodeTree input = some certificate) : encodeTree certificate = input := by
@@ -44,13 +44,13 @@ theoremₛ tree_canonical {input} {certificate}
   · obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp h
     exact zfc_base_axiom_encode_of_decode hc
 
-noncomputable def encode (certificate : Certificate) : Nat := NatPacket.encode (encodeTree certificate)
-noncomputable def decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
+noncomputable defₛ encode (certificate) : Nat := NatPacket.encode (encodeTree certificate)
+noncomputable defₛ decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
 
 theoremₛ decode_encode (certificate) : decode (encode certificate) = some certificate := by
   simp only [decode, encode, NatPacket.decode_encode, Option.bind_some, tree_roundtrip]
 
-theoremₛ decode_eq_some_iff (packet : Nat) (certificate) :
+theoremₛ decode_eq_some_iff (packet certificate) :
     decode packet = some certificate ↔ encode certificate = packet := by
   constructor
   · intro h
@@ -59,12 +59,12 @@ theoremₛ decode_eq_some_iff (packet : Nat) (certificate) :
   · exact fun e => e ▸ decode_encode certificate
 
 /-- 实际解码后使用原有精确语法比较，不以对象公式的真假定义检查器。 -/
-noncomputable def checked (packet : Nat) (φ : SetSentence) : Bool :=
+noncomputable defₛ checked (packet) (φ : SetSentence) : Bool :=
   match decode packet with
   | none => false
   | some certificate => axiomPresentation.check certificate φ
 
-theoremₛ checked_eq_true_iff (packet) (φ : SetSentence) :
+theoremₛ checked_eq_true_iff (packet φ) :
     checked packet φ = true ↔ ∃ certificate,
       encode certificate = packet ∧ axiomPresentation.sentence certificate = φ := by
   simp only [← decode_eq_some_iff, checked]

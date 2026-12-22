@@ -36,18 +36,18 @@ theoremₛ nm_stage_iterate_l (hZFC : M.Models ZFC)
         (Rd_entry_d x y J ↔ Nm_stage_value_d q j t y) := by
   obtain_dep ⟨k,t,κ₀,r,a,seed,generate⟩ := fillₛ nm_stage_successor_generate_l via []
   obtain_dep ⟨J,m,κ₁,U₁,κ',Jm,theory,ek,kk,uu,native,base,trace,kκ,ak,ground⟩ :=
-    nm_stage_seed_filter_l Z hZFC hw hκ wκ oa succ reg rank κX uX measure space funs src diag old new seed
+    (fillₛ nm_stage_seed_filter_l via [])
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty,_,_,_⟩ := old
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty',my',_,_⟩ := new
   obtain_dep ⟨F,c₀,b,C,T,s,fam,model,iso,wf,elem,graph,commute⟩ :=
-    nm_seed_collapse_l Z hw ty ty' m my' theory seed.elementary kκ ak base trace generate
+    (fillₛ nm_seed_collapse_l via [seed.elementary])
   refine_pack ⟨k,t,κ₀,r,a,J,m,κ₁,U₁,κ',seed,Jm,theory,ek,kk,uu,native,kκ,ak,
     ⟨trace,κ',kκ,ak,F,c₀,b,C,T,s,fam,model,iso,wf,elem,graph,?_⟩,ground⟩
   intro x y
   refine ⟨?_,fun ⟨_,f,B,_,cf,fb,by₀⟩ => commute x f B y cf fb by₀⟩
   intro xy
-  have hx := seed.elementary.1.1.input_mem_of_pairMember xy
-  have hκ₀ := seed.elementary.1.1.input_mem_of_pairMember kκ
+  chaseₛ [seed.elementary.1.1] as hx : M.mem x Y
+  chaseₛ as hκ₀ : M.mem κ₀ Y
   obtain_dep ⟨f,A,hf,hA,ff,fs⟩ := sc_constant_l Z hw ty m theory hκ₀ hx
   have cf : Rs_const_d κ₀ x f := fun v hv => (fs v x).mpr ⟨hv,rfl⟩
   have hF := (fam f).mpr ⟨hf,ff.mono_target_l (ty A hA)⟩

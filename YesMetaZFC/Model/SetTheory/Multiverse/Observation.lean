@@ -24,13 +24,13 @@ noncomputable abbrev world_m := Mv_code_m B.pair_l
 theoremₛ models_l {M : B.world_m} (z : M.zfc_d B.omega) : M.native_l.Models ZFC :=
   z.native_l B.pair_l B.zf B.natural
 
-noncomputable def inside_l (M : B.world_m) (z : M.zfc_d B.omega) (w : M.native_l.Domain)
+noncomputable defₛ inside_l (M : B.world_m) (z) (w : M.native_l.Domain)
     (hw : M.native_l.IsOmega w) : Mv_bg_m.{u} :=
   ⟨M.native_l, ZFC.models_zf_l (B.models_l z), w, hw⟩
 
 /-- 被观察结构的载体及隶属图都通过原世界中的公式和参数定义。若它们在该世界中
     已有集合码，模型性须经其自己的全部内部公理检验。真类按相对化公理模式解释。 -/
-noncomputable def realizes_d (M N : B.world_m) (z : M.zfc_d B.omega) : Prop :=
+noncomputable defₛ realizes_d (M N : B.world_m) (z) : Prop :=
   let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (B.models_l z)))
   M.defines_d B.omega N.carrier ∧ M.defines_rel_d B.omega N.rel ∧ N.zfc_d B.omega ∧
     ∀ K : Mv_code_m J,
@@ -40,10 +40,10 @@ noncomputable def realizes_d (M N : B.world_m) (z : M.zfc_d B.omega) : Prop :=
       ∀ w, M.native_l.IsOmega w → K.zfc_d w
 
 /-- 家族成员按隶属同构识别，见证图在当前观察者内。 -/
-noncomputable def member_d (C : B.model.Domain → Prop) (M : B.world_m) : Prop :=
+noncomputable defₛ member_d (C : B.model.Domain → Prop) (M) : Prop :=
   ∃ N : B.world_m, C N.code ∧ M.iso_d N
 
-theoremₛ iso_refl_l (M : B.world_m) : M.iso_d M := by
+theoremₛ iso_refl_l (M) : M.iso_d M := by
   have Z := B.zf
   obtainₛ f, hf, r := ⟪x ∈ M.carrier ↦ y ∈ M.carrier | x = y⟫ using B.pair_l
   have eq x y (p : B.model.PairMember B.pair_l x y f) := ((r x y).mp p).2
@@ -52,7 +52,7 @@ theoremₛ iso_refl_l (M : B.world_m) : M.iso_d M := by
     fun x y a b hx hy => by rw [← eq x a hx,← eq y b hy]⟩
 
 /-- N 以自己的 ω 和世界码看 M。可数化与良基幻觉只索取结构码及相应的观察。 -/
-noncomputable def observes_d (N M : B.world_m) (z : N.zfc_d B.omega)
+noncomputable defₛ observes_d (N M) (z : N.zfc_d B.omega)
     (test : (V : Mv_bg_m.{u}) → V.world_m → Prop) : Prop :=
   ∃ (w : N.native_l.Domain) (hw : N.native_l.IsOmega w),
     let V := B.inside_l N z w hw
@@ -68,12 +68,12 @@ theoremₛ countability_bound_l {N M} {z}
     obtain_dep ⟨x, hx, xa⟩ := bij.2 a.val a.property
     obtain ⟨p, rfl, hp⟩ := (carrier x).mp hx
     exact ⟨⟨p, hp⟩, xa⟩
-  obtain ⟨p, hp⟩ := Classical.axiomOfChoice pre
+  obtainₛ p from Classical.axiomOfChoice pre
   have num (a : M.native_l.Domain) : ∃ k : {k // N.native_l.mem k w},
       N.native_l.PairMember (B.inside_l N z w hw).pair_l (p a).val k.val g := by
-    obtain_dep ⟨k, hk, h⟩ := inj.1.2.2 (p a).val (p a).property
+    chaseₛ [inj, (p a).property] at (p a).val as ⟨k, hk, h⟩
     exact ⟨⟨k, hk⟩, h⟩
-  obtain ⟨e, he⟩ := Classical.axiomOfChoice num
+  obtainₛ e from Classical.axiomOfChoice num
   refine ⟨w, hw, e, fun {a b} eq => ?_⟩
   have same : (p a).val = (p b).val := inj.2 _ _ _ ((congrArg Subtype.val eq) ▸ he a) (he b)
   exact Subtype.ext (bij.1.1.1.2 _ _ _ ((congrArg Subtype.val same) ▸ hp a) (hp b))

@@ -28,7 +28,7 @@ include hw oa lx map dz
 
 theoremₛ eg_image_name_l (fh : Rd_entry_d f h j) (fn : Fn0_d ζ Y h) (it : Rd_entry_d i y h) :
     (∃ U V, Rd_entry_d U V j ∧ M.mem y V) ∧ Eg_span_d ω X j d ζ y := by
-  have src := ja_generated_source_l Z hw oa lx (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   have fx := map.inject.1.input_mem_of_pairMember fh
   obtain_dep ⟨U,ux,ran⟩ := src.closed.exists_l k .range fx fx fx
   obtain_dep ⟨V,_,uv⟩ := map.inject.1.2.2 U ux
@@ -46,11 +46,11 @@ theoremₛ eg_cover_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
     (cover : Ra_countable_cover_d k ω ζ Y T)
     (hit : ∀ h, M.mem h T → ∃ f, Rd_entry_d f h j) :
     Ra_cofinal_d Y j ∧ Eg_hull_d ω X j d ζ Y := by
-  have src := ja_generated_source_l Z hw oa lx (map.inject.1.input_mem_of_pairMember dz)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   have point y (hy : M.mem y Y) : (∃ U V, Rd_entry_d U V j ∧ M.mem y V) ∧ Eg_span_d ω X j d ζ y := by
     obtain_dep ⟨h,ht,i,iy⟩ := cover.cover _ hy
     obtain_dep ⟨f,fh⟩ := hit h ht
-    exact eg_image_name_l Z hw oa lx map dz fh (cover.row _ ht).2 iy
+    exact fillₛ eg_image_name_l via [(cover.row _ ht).2]
   exact ⟨fun y hy => (point y hy).1,fun y => ⟨fun hy => (point y hy).2,
     fun val => val.mem_l Z hw src map dz ty⟩,cy,fun _ _ h => map.inject.1.output_mem_of_pairMember h,
     ty _ (map.inject.1.output_mem_of_pairMember dz)⟩

@@ -34,7 +34,7 @@ private theoremₛ ft_points_l (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := b
 
 theoremₛ ft_seed_extensional_l {X} {s} (seed : Ft_seed_d I X s)
     (transitive : M.TransitiveSet X) :
-    Mc_ext_d (M := ft_structure_l Z order generic) (ft_class_l Z order generic s) := by
+    Mc_ext_d (M := N) (ft_class_l Z order generic s) := by
   intro a ha b hb same
   have exactSeed := ft_seed_refine_exact_l hZFC hω hV order generic refines seed
   have points := ft_points_l hZFC generic refines
@@ -44,8 +44,8 @@ theoremₛ ft_seed_extensional_l {X} {s} (seed : Ft_seed_d I X s)
   have agree z (hz : M.mem z X) : M.mem z x ↔ M.mem z y := by
     obtain_dep ⟨c, jc⟩ := ft_image_total_l Z order generic z
     have hc := (exactSeed c).mpr ⟨z, hz, jc⟩
-    exact (ft_image_member_l Z order generic points jc jx).symm.trans
-      ((same c hc).trans (ft_image_member_l Z order generic points jc jy))
+    exact (fillₛ ft_image_member_l .. points jc jx).symm.trans
+      ((same c hc).trans (fillₛ ft_image_member_l .. points jc jy))
   exact Z.1.eq_of_same_members x y (fun z =>
     ⟨fun hz => (agree z (transitive x hx z hz)).mp hz,
       fun hz => (agree z (transitive y hy z hz)).mpr hz⟩)
@@ -74,7 +74,7 @@ theoremₛ ft_seed_iso_copy_l .. {s} {B F}
     obtain_dep ⟨p, edge⟩ := iso.onto q hq
     obtain_dep ⟨x, hx, image⟩ := (exactSeed p).mp
       (iso.function.bound_l edge).1
-    exact ⟨x, hx, p, image, edge⟩
+    balance via []
   · rintro x q ⟨p, image, edge⟩ v
     constructor
     · intro hvq
@@ -95,8 +95,8 @@ theoremₛ ft_seed_copy_l .. (seed transitive) : ∃ B F : (N).Domain,
     (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
   obtain_dep ⟨B, F, trans, iso, _⟩ := mc_collapse_l
-    (ft_models_kpi_l hZFC hω hV refines order generic)
-    (ft_seed_extensional_l hZFC hω hV order generic refines seed transitive)
+    (fillₛ ft_models_kpi_l via [])
+    (fillₛ ft_seed_extensional_l via [])
   exact ⟨B, F, trans, iso, by balance [ft_seed_iso_copy_l]⟩
 
 end Refine
@@ -113,10 +113,10 @@ theoremₛ ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X}
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) ∧
     (∀ x, Acc M.mem x → ∀ q, Ft_copy_d hZFC order generic F x q → Acc (N).mem q) ∧
     (Acc M.mem X → Acc (N).mem B) := by
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := fillₛ ft_generic_support_l via []
   obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   obtain_dep ⟨B, F, trans, _, total, onto, pred⟩ :=
-    ft_seed_copy_l hZFC hω hV order generic (Ft_carrier_d.refines_l I carrier) seed transitive
+    (fillₛ ft_seed_copy_l via [Ft_carrier_d.refines_l I carrier])
   have transfer : ∀ x, Acc M.mem x → ∀ q, Ft_copy_d hZFC order generic F x q → Acc (N).mem q := by
     intro x accessible
     induction accessible with

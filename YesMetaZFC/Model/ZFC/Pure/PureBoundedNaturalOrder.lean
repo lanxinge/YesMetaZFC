@@ -15,7 +15,7 @@ universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def upperCondition : Formula ℒ [] [setSort,setSort] := .forallE setSort <|
-  .imp (PureRelationDefinitions.mem (.bvar .here) (.fvar (.there .here))) (PureRelationDefinitions.mem (.bvar .here) (.fvar .here))
+  .imp (PureRelationDefinitions.mem bₘ[.here] vₘ[.there .here]) (PureRelationDefinitions.mem bₘ[.here] vₘ[.here])
 
 /-- 有内部自然数上界的任意非空子集有最大元。 -/
 theoremₛ greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound}

@@ -34,9 +34,9 @@ theoremₛ two_step_master_first_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
       fun x hx _ => ?_⟩
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     obtain_dep ⟨a, hap, haD⟩ := hD.2 p hp.1 hp.2.1
-    obtain_dep ⟨y, hya, hyx⟩ := two_step_lift_l O hZF h L hT hx hxp hap
+    obtain_dep ⟨y, hya, hyx⟩ := fillₛ two_step_lift_l via []
     exact ⟨y, hyx, (hF.2 y hyx.1).mpr ⟨a, s, hya, haD⟩⟩
-  obtain_dep ⟨w, hwr, hwv⟩ := two_step_lift_l O hZF h L hT hm.1 hvq hr
+  obtain_dep ⟨w, hwr, hwv⟩ := fillₛ two_step_lift_l via [hm.1]
   obtain_dep ⟨x, hxF, hxN, j, hjw, hjx⟩ := hm.2.2 F hFN hFdense w hwv
   obtain_dep ⟨p, s, hxp, hpD⟩ := (hF.2 x (hF.1 x hxF)).mp hxF
   have hpN := (selem_kpair_coords_l I hZF hω (ZF.h_transitive_l I hZF hH) hJ hSub hElem hxN hxp).1
@@ -79,7 +79,7 @@ theoremₛ two_step_master_iff_l {ω χ H c J d N K v q t μ} (hω : M.IsOmega �
 /-- 一次构造 N[G] 名称及主条件的完整等价式，调用者无需额外名称选择。 -/
 theoremₛ two_step_master_decompose_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz hC hS h L hT hv hvq) : ∃ μ, Ng_name_d M B N μ ∧
       (Mstr_d M C S C N v ↔ Mstr_d M B R z N q ∧ Forces_d M B R z mstr_body_m (mstr_env_l A T μ t) q) := by
-  obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
+  obtainₛ μ from ng_name_exists_l M hZF B N
   exact ⟨μ, hμ, by balance [two_step_master_iff_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

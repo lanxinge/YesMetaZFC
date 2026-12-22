@@ -24,16 +24,16 @@ include hw inf next zt regular level strict part club rt
 theoremₛ Dj_high_level_d.short_l (short : Dj_short_d k ω r s) :
     M.mem s H ∧ ∃ v, M.mem v B ∧ Dj_mouse_key_d k ω θ F s v := by
   obtain_dep ⟨T, hh⟩ := ZF.h_exists_l I Z (next.isCardinal Z I)
-  have lim := (ZFC.hartogs_regular_l I C hw inf next).isLimitOrdinal
+  have lim := (fillₛ ZFC.hartogs_regular_l via []).isLimitOrdinal
   have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
   have high := short.mono_l (next.1.transitive r rt)
-  exact level.mouse_l C hw inf next zt strict part regular club ((hh s).mp (high.small_l C hw lim wt hh)) high.mouse_l
+  exact fillₛ level.mouse_l via [(hh s).mp (high.small_l C hw lim wt hh), high.mouse_l]
 
 private theoremₛ dj_front_key_l (front : Dj_front_d k ω r A) :
     ∃ z, M.mem z B ∧ ((∀ i, ¬ M.mem i z) ∨ Dj_key_tuple_d k ω z) ∧
       ∀ s, Dj_short_d k ω r s → ∀ v, Dj_mouse_key_d k ω θ F s v →
         (M.mem s A ↔ (∀ i, ¬ M.mem i z) ∨ Dj_tuple_lt_d v z) := by
-  have reg := ZFC.hartogs_regular_l I C hw inf next
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
   have stage : Dj_compare_stage_d k ω θ F := ⟨zt ω wt, regular, club⟩
   obtain_dep ⟨T, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -44,8 +44,8 @@ private theoremₛ dj_front_key_l (front : Dj_front_d k ω r A) :
     (fun s hs => ((basis s).mp hs).mouse_l)
   rcases hit with ts | rfl
   · have t' := (basis t).mp ts
-    obtain_dep ⟨_, z, zb, tz⟩ := level.mouse_l C hw inf next zt strict part regular club
-      ((hh t).mp (t'.small_l C hw reg.isLimitOrdinal wt hh)) t'.mouse_l
+    obtain_dep ⟨_, z, zb, tz⟩ := fillₛ level.mouse_l via
+      [(hh t).mp (t'.small_l C hw reg.isLimitOrdinal wt hh), t'.mouse_l]
     have notEmpty : ¬ ∀ i, ¬ M.mem i z := by
       obtain_dep ⟨_, _, _, ⟨u, _, x, _, _, _, tag⟩, _⟩ := tz.tuple_l
       exact fun empty => empty x ((tag x).mpr (.inl rfl))
@@ -79,7 +79,7 @@ theoremₛ Dj_high_level_d.front_l (front) (small : M.CardinalLessOrEqual I A κ
   have tr := ja_value_trans_l K level.level
   have high := level.toRa_high_d
   have key s := level.short_l C hw inf next zt regular strict part club (s := s) rt
-  obtain_dep ⟨z, zb, bound, read⟩ := dj_front_key_l C hw inf next zt regular level strict part club rt front
+  obtain_dep ⟨z, zb, bound, read⟩ := fillₛ dj_front_key_l via []
   let η : Env M 5 := ⟨fun i => [ω, θ, r, F, z].get i, fun _ => B⟩
   let φ : BinarySchema 5 := ⟨closedₛ (dj_front_row_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest)⟩
@@ -88,19 +88,17 @@ theoremₛ Dj_high_level_d.front_l (front) (small : M.CardinalLessOrEqual I A κ
     intro s sa
     have short := (front s sa).1
     obtain_dep ⟨sh, v, _, sv⟩ := key s short
-    obtain_dep ⟨E, eb, row⟩ := sv.row_l C hw inf next zt level strict rt zb
-      ((part s).mp sh).1 short ((read s short v sv).mp sa)
-    exact ⟨E, eb, (sat s E).mpr row⟩)
+    obtain_dep ⟨E, eb, row⟩ := fillₛ sv.row_l via [((part s).mp sh).1, (read s short v sv).mp sa]
+    balance via [])
   obtain_dep ⟨G, cut⟩ := ra_cut_exists_l k F T
   have gb := (ja_value_closed_l K level.limit.1 level.level).2 T tB G cut
   let ξ : Env M 6 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases r (Fin.cases G (Fin.cases z (fun _ => T))))),
     fun _ => B⟩
   let ψ : Delta0UnarySchema 6 := {
-    code := closedₛ Formula.existsMem (.bound 6) (dj_front_row_m (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 1) .newest)
+    code := closedₛ set! (s ω θ r F z a) ⟪∃ E ∈ a, ⌜dj_front_row_m⌝ₚ(ω, θ, r, F, z, s, E)⟫
     delta0 := deltaₛ .existsMem _ (dj_front_row_delta_l ..) }
   obtain_dep ⟨L, lb, sep⟩ := ja_separation_l Z level.limit.1 level.level tB ψ ξ
-    (Fin.cases (tr θ tb ω (zt ω wt)) (Fin.cases tb (Fin.cases (tr θ tb r (zt r rt)) (Fin.cases gb (Fin.cases zb (fun _ => tB))))))
+    (by rowₛ [tr θ tb ω (zt ω wt), tb, tr θ tb r (zt r rt), gb, zb, tB])
   have same E (et : M.mem E T) x (xe : M.mem x E) : M.mem x F ↔ M.mem x G :=
     ⟨cut.2 x (tt E et x xe), fun hx => (cut.1 x hx).2⟩
   have test s : M.mem s L ↔ M.mem s T ∧ ∃ E, M.mem E T ∧ Dj_front_row_d k ω θ r G z s E := by

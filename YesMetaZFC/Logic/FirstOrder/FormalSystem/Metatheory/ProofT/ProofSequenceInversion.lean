@@ -191,7 +191,7 @@ theoremₛ proof_sequence_code_condition_unique_of_code_equality
       code ≐ₘ numₘ(proof_sequence_code_value rows)) :
     Γ ⊢ₘ[T] sequence ≐ₘ proof_sequence_graph_term rows := by
   let bound := proof_sequence_code_value rows
-  have parts := proof_sequence_code_condition_parts sequence code hCondition
+  haveₛ parts := proof_sequence_code_condition_parts via []
   have A := S.toFiniteSequenceSpaceSupport
   refine sequence_length_cases_l C A syntax_formula_code_set_term sequence code bound
     (intrinsic_proof_row_formula_code_nonempty S) parts.sequence_space parts.domain_code_bound

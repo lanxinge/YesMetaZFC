@@ -44,7 +44,7 @@ private theoremₛ bit_lower_l (n : Nat) (b : Bool) : R.Lower_l (fun p => p[n]? 
   obtain ⟨hn, _⟩ := List.getElem?_eq_some_iff.mp h
   rwa [List.getElem?_append_left hn]
 
-noncomputable def cohen_bit_l (n : Nat) : Cohen_l := R.ro_regularize_l (fun p => p[n]? = some true)
+noncomputable defₛ cohen_bit_l (n) : Cohen_l := R.ro_regularize_l (fun p => p[n]? = some true)
 
 theoremₛ cohen_bit_true_l (p : List Bool) :
     cohen_algebra_l.le (R.ro_principal_l (p ++ [true])) (cohen_bit_l p.length) :=
@@ -67,11 +67,11 @@ noncomputable def cohen_real_name_l : BV_graph.{0, 0} Cohen_l :=
   real_name_l cohen_algebra_l.top cohen_bit_l
 
 /-- 与指定旧实数在某一位已经确定地不同。 -/
-noncomputable def cohen_avoid_l (r : Nat → Prop) (p : Pos_l cohen_algebra_l.toBA_alg) : Prop :=
+noncomputable defₛ cohen_avoid_l (r : Nat → Prop) (p : Pos_l cohen_algebra_l.toBA_alg) : Prop :=
   ∃ n, (r n ∧ cohen_algebra_l.le p.1 (cohen_algebra_l.neg (cohen_bit_l n))) ∨
     (¬ r n ∧ cohen_algebra_l.le p.1 (cohen_bit_l n))
 
-theoremₛ cohen_avoid_lower_l (r : Nat → Prop) :
+theoremₛ cohen_avoid_lower_l (r) :
     (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.Lower_l (cohen_avoid_l r) := by
   rintro p q h ⟨n, hn | hn⟩
   · exact ⟨n, Or.inl ⟨hn.1, cohen_algebra_l.le_trans h hn.2⟩⟩
@@ -91,7 +91,7 @@ theoremₛ cohen_avoid_dense_l (r) :
 
 theoremₛ cohen_val_l (U : Filter_l cohen_algebra_l.toBA_alg) :
     val_l U.mem cohen_real_name_l = real_set_l (fun n => U.mem (cohen_bit_l n)) :=
-  val_real_l cohen_algebra_l.top U.mem U.top_mem cohen_bit_l
+  fillₛ val_real_l .. U.top_mem cohen_bit_l
 
 theoremₛ cohen_fresh_l (U) (hU : U.Proper_l)
     (r) (h : BF_meets_l U (cohen_avoid_l r)) :
@@ -104,19 +104,19 @@ theoremₛ cohen_fresh_l (U) (hU : U.Proper_l)
   · exact U.not_neg_l hU ((he n).mpr hn.1) (U.upward hp hn.2)
   · exact hn.1 ((he n).mp (U.upward hp hn.2))
 
-noncomputable def cohen_family_l (r : Nat → Nat → Prop) : Nat → BV_graph.{0, 0} Cohen_l
+noncomputable defₛ cohen_family_l (r : Nat → Nat → Prop) : Nat → BV_graph.{0, 0} Cohen_l
   | 0 => BV_graph.empty cohen_algebra_l.toPO_bot
   | 1 => cohen_real_name_l
   | 2 => check_graph_l cohen_algebra_l.toBA_alg omega_graph
   | n+3 => check_graph_l cohen_algebra_l.toBA_alg (real_graph_l (r n))
 
-noncomputable def cohen_node_enum_l (r : Nat → Nat → Prop) : ∀ i, Nat → (cohen_family_l r i).Domain
+noncomputable defₛ cohen_node_enum_l (r) : ∀ i, Nat → (cohen_family_l r i).Domain
   | 0, _ => PUnit.unit
   | 1, n => omega_enum_l n
   | 2, n => omega_enum_l n
   | _+3, n => omega_enum_l n
 
-theoremₛ cohen_node_surjective_l (r : Nat → Nat → Prop)
+theoremₛ cohen_node_surjective_l (r)
     (i : Nat) (a : (cohen_family_l r i).Domain) : ∃ n, cohen_node_enum_l r i n = a := by
   cases i with
   | zero =>
@@ -137,7 +137,7 @@ theoremₛ cohen_ext_old_l (r U n) : Ext_l (cohen_names_l r) U.mem (real_set_l (
 
 theoremₛ cohen_ext_omega_l (r U) :
     Ext_l (cohen_names_l r) U.mem SG_set.omega :=
-  ext_check_l cohen_algebra_l.toBA_alg _ U omega_graph (name_span_mem_l _ ⟨2, rfl⟩)
+  fillₛ ext_check_l .. (name_span_mem_l _ ⟨2, rfl⟩)
 
 theoremₛ cohen_ext_new_l (r U) :
     Ext_l (cohen_names_l r) U.mem (val_l U.mem cohen_real_name_l) :=
@@ -151,7 +151,7 @@ theoremₛ cohen_names_generic_l (r U)
   have hn K (hK : (cohen_names_l r).mem K) : ∃ i a, K = (cohen_family_l r i).at_node a := by
     rcases hK with rfl | ⟨_, ⟨i, rfl⟩, a, rfl⟩
     · exact ⟨0, PUnit.unit, rfl⟩
-    · exact ⟨i, a, rfl⟩
+    · balance via []
   obtain ⟨i, _, rfl⟩ := hn G hG
   obtain ⟨j, _, rfl⟩ := hn H hH
   exact h i j
@@ -160,7 +160,7 @@ theoremₛ cohen_names_generic_l (r U)
 theoremₛ cohen_extension_l (r)
     (D : Nat → Pos_l cohen_algebra_l.toBA_alg → Prop)
     (hD : ∀ n, (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.Dense_l (D n))
-    (p : Pos_l cohen_algebra_l.toBA_alg) :
+    (p) :
     ∃ U : Filter_l cohen_algebra_l.toBA_alg, U.Maximal_l ∧ U.mem p.1 ∧
       (∀ n, BF_meets_l U (D n)) ∧
       (∀ n, val_l U.mem cohen_real_name_l ≠ real_set_l (r n)) ∧

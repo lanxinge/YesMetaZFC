@@ -19,11 +19,11 @@ theoremₛ generic_name_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) :
   letₛ τ := ⟪q ∈ S ×ₖ B | ∃ s p, kpair0_sat_l(q, s, p) ∧ check_sat_l(b, p, s)⟫
   refine ⟨τ, (name_unfold_l M (name_ops_l M hZF) B τ).mpr fun q hq => ?_, fun s p => ⟨?_, ?_⟩⟩
   · obtain_dep ⟨⟨s, hs, p, hp, hq⟩, _⟩ := (hτ q).mp hq
-    exact ⟨s, p, hq, hp, names s hs⟩
+    balance via []
   · rintro ⟨q, hq, hqt⟩
     chaseₛ
   · rintro ⟨hp, hc⟩
-    obtain_dep ⟨q, hq⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
+    obtainₛ q from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
     exact ⟨q, hq, (hτ q).mpr ⟨⟨s, (members s).mpr ⟨p, hp, hc⟩, p, hp, hq⟩, s, p, hq, hc⟩⟩
 
 theoremₛ Generic_d.value_set_l (hZF) {B R z}
@@ -33,7 +33,7 @@ theoremₛ Generic_d.value_set_l (hZF) {B R z}
     ∃ H : (extension_l M hZF B R z G).Domain,
       (∀ x, x ∈ H ↔ ∃ p, G p ∧ j p = x) ∧
       ∀ D, Gset_d (j B) (j R) (j z) (j D) H := by
-  obtain_dep ⟨b, hb⟩ := generic.inhabited
+  obtainₛ b from generic.inhabited
   obtain_dep ⟨j₀, checks, full, inj⟩ := fillₛ check_map_l via [hb]
   have eq : j₀ = j := funext fun a => (gval_check_map_l O hZF generic hb j₀ checks a (j a)).mp (ground a)
   subst j₀

@@ -37,7 +37,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
   obtain_dep ⟨q,E,t,A,U,b,G,p,C,T,l,ν,gen,power,pres,νb,νe,old⟩ := archive
   obtain_dep ⟨ft,bt,ot,ultra,us,original⟩ := il_rel_ultra_read_l Z hw sub.source kn kpN thN uN power
   obtain_dep ⟨E',t',A',_,_,_,_,qd,sd,qn,sn,coords,fn,rows,small,big,pd,od,pn,on,_,_,_,_,_,_,gset,down,next⟩ :=
-    il_relation_successor_l Z hw sub cut mN κD pD jD kpD kpN budget ideal thD thN uD uN
+    (fillₛ il_relation_successor_l via [])
   have genN : Generic_d K qn sn qn (fun x => M.mem x.val H) := by
     obtain_dep ⟨a,_,ha,hH,pa,_,_⟩ := il_pos_generic_read_l Z sub.source kpN kn jn gen
     have eq : a = qn := kpN.1.eq_of_same_members a qn (fun x => (pa x).trans (pn x).symm)
@@ -67,7 +67,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
     gen.2.1 gen.2.1 (fun x y xy => ((ei x y).mp xy).2 ▸ Iff.rfl) us us'
   obtain_dep ⟨_,h,_,hb,he,_,_,comm⟩ := il_rel_ult_iso_l Z hw sub.source sub.source ee eb ek ex ft fn
     bt bt' ot ot' wb wo chart ultra.base ultra'.base same original lu
-  obtainₛ i, ib, iv := ⟪invₛ(h)⟫ via hb
+  obtainₛ i, ib, iv := ⟪invₛ(h)⟫
   have ie := smap_of_iso_l I Z hw lu.model.code original.model.code ib (fun x y u v xu yv =>
     (he.relation_l I Z hw original.model.code lu.model.code ((iv x u).mp xu) ((iv y v).mp yv)).symm)
   obtain_dep ⟨f,fe,fg⟩ := smap_comp_l I Z ie νe
@@ -77,24 +77,24 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
     exact ⟨x,hx,(fg x y).mpr ⟨hx,z,xz,zy⟩⟩⟩
   have sq x a b (xa : Rd_entry_d x a l') (xb : Rd_entry_d x b l₀) : Rd_entry_d a b f := by
     obtain_dep ⟨z,xz,zb⟩ := (old.2 x b).mp xb
-    have xn := lu.elementary.1.1.input_mem_of_pairMember xa
+    chaseₛ as xn : M.mem x N
     exact (fg a b).mpr ⟨lu.elementary.1.1.output_mem_of_pairMember xa,z,
       (iv a z).mpr (comm x x z a ((ei x x).mpr ⟨xn,rfl⟩) xz xa),zb⟩
-  have mark := sq m m' m₀ mm' mm₀
+  haveₛ mark := sq via []
   obtain_dep ⟨D₀,d₀,S₀,sub₀,cut₀⟩ := il_cut_exists_l Z pres (m := m₀) (by
-    obtain_dep ⟨x,hx⟩ := sub'.target.2.1
-    obtain_dep ⟨y,_,xy⟩ := fe.1.1.2.2 x (sub'.subset x hx)
+    obtainₛ x from sub'.target.2.1
+    chaseₛ [fe.1, (sub'.subset x hx)] at x as ⟨y,_,xy⟩
     exact ⟨y,(fe.relation_l I Z hw lu.model.code pres xy mark).mp ((point x).mp hx)⟩)
   have jC : M.IsSetFunctionFromTo I j B' C' := ⟨jb.1.1.1,jb.1.1.2.1,fun x hx => by
-    obtain_dep ⟨y,hy,xy⟩ := jb.1.1.2.2 x hx
+    chaseₛ [jb] at x as ⟨y,hy,xy⟩
     exact ⟨y,sub'.subset y hy,xy⟩⟩
-  obtainₛ v, vf, vg := ⟪f ∘ j⟫ via jC, fe.1.1
+  obtainₛ v, vf, vg := ⟪f ∘ j⟫
   have target {x y} (xy : Rd_entry_d x y v) : M.mem y D₀ := by
     obtain_dep ⟨_,z,xz,zy⟩ := (vg x y).mp xy
     exact (cut₀ y).mpr ((fe.relation_l I Z hw lu.model.code pres zy mark).mp
       ((point z).mp (jb.1.1.output_mem_of_pairMember xz)))
   have vf' : M.IsSetFunctionFromTo I v B' D₀ := ⟨vf.1,vf.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := vf.2.2 x hx
+    chaseₛ [vf] at x as ⟨y,_,xy⟩
     exact ⟨y,target xy,xy⟩⟩
   have vb : M.IsSetBijectionFromTo I v B' D₀ := ⟨⟨vf',fun x y z xz yz => by
     chaseₛ⟩,fun y hy => by
@@ -111,10 +111,9 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
       ((fe.relation_l I Z hw lu.model.code pres au bv).trans
         (((sub₀.relation u v₀).trans ((and_iff_right (target xu)).trans (and_iff_right (target yv)))).symm))))
   obtain_dep ⟨k₀,ke,kg⟩ := smap_comp_l I Z su.elementary ve
-  obtain_dep ⟨fs,scope⟩ := il_cut_coordinates_l Z sub mN κD cut budget.1 coords rows fn
+  obtain_dep ⟨fs,scope⟩ := fillₛ il_cut_coordinates_l via [budget.1]
   have bd s x (sx : Rd_entry_d s x t') : Rd_entry_d x κ S := by
-    obtain ⟨hs,rfl⟩ := (rows s x).mp sx
-    balance [scope]
+    balance via [(rows s x).mp sx]
   have onto x (hx : Rd_entry_d x κ S) : ∃ s, Rd_entry_d s x t' :=
     ot' x ((sub.relation x κ).mp hx).2.2
   have traces A : M.mem A U' ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E' t' S x A := by
@@ -124,7 +123,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
     intro _
     exact exists_congr fun y => and_congr_right fun sy => ((sub.relation y x).trans
       ((and_iff_right (fs.bound_l sy).2).trans (and_iff_right (hD x hx)))).symm
-  have pwr := su.archive_l Z kpD fs bd onto small ultra' traces
+  haveₛ pwr := su.archive_l via []
   have comp : It_comp_d k v k₀ := ⟨ke.1.1.1.1,fun x y => (kg x y).trans
     ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨su.elementary.1.1.input_mem_of_pairMember xz,z,xz,zy⟩⟩⟩
   refine_pack ⟨D₀,d₀,S₀,k₀,sub₀,cut₀,⟨qd.val,E',t',A',U',a',F',p',B',T',k,v,code,pwr,sub₀.target,vb,ve,comp⟩,?_⟩
@@ -133,7 +132,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
     chaseₛ [su, lu]
   refine ⟨fun xy => ?_,fun ⟨xd,xy⟩ => images xd xy⟩
   have xd := ke.1.1.input_mem_of_pairMember xy
-  obtain_dep ⟨z,_,xz⟩ := originalArrow.1.1.2.2 x (sub.subset x xd)
+  chaseₛ [originalArrow.1, (sub.subset x xd)] at x as ⟨z,_,xz⟩
   exact ⟨xd,ke.1.1.1.2 x z y (images xd xz) xy ▸ xz⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -180,8 +179,8 @@ theoremₛ il_cut_history_l {ω α T Q G z c N R D S d m κ P J H}
   have start : Rd_entry_d z d C := by
     obtain_dep ⟨a,za⟩ := (rows.domain z).mp zα
     obtain_dep ⟨f,zf⟩ := diag.map_l Z (diag.order.refl z zα)
-    have f₀ := diag.elementary z z f c N R c N R zf root root base.source base.source
-    have mm : Rd_entry_d m m f := by chaseₛ [diag]
+    haveₛ f₀ := diag.elementary via [base.source, base.source]
+    chaseₛ [diag] as mm : Rd_entry_d m m f
     obtain_dep ⟨X,V,sub,cut'⟩ := rows.read z c N R f m a root base.source zf mm za
     exact (base.cut_unique_l Z sub cut cut').symm ▸ za
   refine_pack ⟨C,K,rows,small,start,⟨steps.1,?_⟩,lim,graph⟩
@@ -194,14 +193,14 @@ theoremₛ il_cut_history_l {ω α T Q G z c N R D S d m κ P J H}
   obtain_dep ⟨e,B,W,ie,dst⟩ := diag.model_l Z hi
   obtain_dep ⟨q,zq⟩ := diag.map_l Z (small.map_bound_l Z zp)
   obtain_dep ⟨g,kg⟩ := diag.map_l Z (small.map_bound_l Z kl)
-  have qN := diag.elementary z k q c N R n N' R' zq root kn base.source pre
-  have pX := small.elementary z k p d D S a X U zp start ka base.target mX
+  haveₛ qN := diag.elementary via [base.source]
+  haveₛ pX := small.elementary via [base.target]
   have lift x y := graph z k q p d D S zq zp start base.target x y
   have kq := (lift κ ζ).mp kζ |>.2
   have jq := (lift J J').mp jJ |>.2
-  obtain_dep ⟨m',m'N,mm⟩ := qN.1.1.2.2 m hm
-  obtain_dep ⟨P',_,pp⟩ := qN.1.1.2.2 P (base.subset P pD)
-  obtain_dep ⟨D',S',left,cx⟩ := rows.read k n N' R' q m' a kn pre zq mm ka
+  chaseₛ [qN.1] at m as ⟨m',m'N,mm⟩
+  chaseₛ [qN.1] at P as ⟨P',_,pp⟩
+  obtain_dep ⟨D',S',left,cx⟩ := fillₛ rows.read .. kn pre zq mm ka
   obtain_dep ⟨eD,eS⟩ := smdl_unique_l I mX left.target
   subst D' S'
   have exX := pX.extensional_l Z hw base.target mX exD
@@ -209,28 +208,28 @@ theoremₛ il_cut_history_l {ω α T Q G z c N R D S d m κ P J H}
   have kpX := pX.native_models_l Z hw base.target mX kpD
   have kpN' := qN.native_models_l Z hw base.source pre kpN
   have θX := thD.map_l I Z hw base.target mX pX
-  have θN := thN.map_l I Z hw base.source pre qN
+  haveₛ θN := thN.map_l via [Z, base.source]
   have uX := il_uniform_image_l Z hw base.target mX exD exX pX kζ uD
   have uN' := il_uniform_image_l Z hw base.source pre exN exN' qN kq uN
   have bd := il_native_budget_image_l Z hw base.source pre exN qN ⟨κ,base.subset κ kD⟩ ⟨m,hm⟩
     ⟨P,base.subset P pD⟩ kq mm pp budget
   have id' := il_native_ideal_image_l Z hw base.source pre qN kq jq ideal
   have pX' := (cx P').mpr bd.2.2.1
-  have ζX := pX.1.1.output_mem_of_pairMember kζ
-  have JX := pX.1.1.output_mem_of_pairMember jJ
-  have gN := diag.elementary k i g n N' R' e B W kg kn ie pre dst
-  obtain_dep ⟨m₀,_,mg⟩ := gN.1.1.2.2 m' m'N
+  chaseₛ as ζX : M.mem ζ X
+  chaseₛ as JX : M.mem J' X
+  haveₛ gN := diag.elementary via []
+  chaseₛ [gN.1] at m' as ⟨m₀,_,mg⟩
   obtain ⟨q₀,zq₀⟩ := il_root_map_l Z diag linear hz zα hi
-  have at_end := diag.comp z k i q g q₀ zq kg zq₀ m m' m₀ mm mg
-  obtain_dep ⟨Y',V',right,cy⟩ := rows.read i e B W q₀ m₀ b ie dst zq₀ at_end ib
-  have bigStep := archive q ζ J' n N' R' e B W g zq kq jq kn pre ie dst kg
+  haveₛ at_end := diag.comp .. zq kg zq₀ m m' m₀ mm mg
+  obtain_dep ⟨Y',V',right,cy⟩ := fillₛ rows.read via []
+  haveₛ bigStep := archive via []
   obtain_dep ⟨F,b',W',l',made,point,out,read⟩ := il_given_restriction_l Z hw left cx m'N ζX pX' JX
     kpX kpN' bd id' θX θN uX uN' bigStep mg
   have eb := made.cut_unique_l Z right point cy
   subst b'
   obtain_dep ⟨eF,eW⟩ := smdl_unique_l I made.target mY
   subst F W'
-  have actual := small.elementary k i l a X U b Y V kl ka ib mX mY
+  haveₛ actual := small.elementary via []
   have same := actual.1.1.1.1.eq_of_pairMember_iff Z.1 (out.arrow_l Z).2.1.1.1.1 (fun x y =>
     (graph k i g l a X U kg kl ka mX x y).trans (read x y).symm)
   exact same.symm ▸ out

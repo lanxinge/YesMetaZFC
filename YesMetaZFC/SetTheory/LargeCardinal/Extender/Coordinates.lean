@@ -34,37 +34,37 @@ theoremₛ ee_component_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F a 
   subst m
   have eq := hZF.1.eq_of_same_members D₀ D (fun s => (hD₀ s).trans (hD s).symm)
   subst D₀
-  have hDX := source.space_mem_l hZF hn hD
-  obtain_dep ⟨D', _, hjD⟩ := hj.2.2 D hDX
+  haveₛ hDX := source.space_mem_l via []
+  chaseₛ [hj] at D as ⟨D', _, hjD⟩
   have hωκ := ed_critical_omega_l I hZF source.omega h source.transitive hY hc
   have haD := es_seed_l I hZF source.omega h source.transitive hY
     (hc.fixed n (hc.ordinal.transitive ω hωκ n hn)) hc.image hjD hD hL (hSY a haS) ha
-  obtainₛ P, hP := ⟪𝒫(D)⟫
+  letₛ P := ⟪𝒫(D)⟫
   have hPX := source.transitive P (v_power_mem_l I hV hδ hDX hP)
   obtain_dep ⟨b, hX⟩ := source.code
   have sf f (hf : M.mem f G) := sc_function_domain_l (source.algebra_l (ZF.modelsKP hZF)) ((hG f).mp hf).1 ((hG f).mp hf).2
   have eval f (hf : M.mem f G) := ed_evaluation_l hZF source.omega h source.transitive hY hjD haD (sf f hf)
   have atoms f g y z (hf : M.mem f G) (hg : M.mem g G) (hy : Ee_value_d j a f y) (hz : Ee_value_d j a g z) :=
     ed_evaluation_atoms_l hZF source.omega h source.transitive hY hjD haD hP hPX hu hX (sf f hf) (sf g hg) hy hz
-  have ultra := (es_measures_l hZF source.omega hV hδ h hY hc hL hS hSY hF).at_l hZF.1 haU ha hD
+  have ultra := (fillₛ es_measures_l via [source.omega]).at_l hZF.1 haU ha hD
   have represent E (hE : M.mem E C) f (hf : M.mem f E) := model.map.member_l I hZF.1 ultra.1.base_l hE hf
   have any E y (hE : M.mem E C) (hy : ∃ f, M.mem f E ∧ Ee_value_d j a f y) f (hf : M.mem f E) : Ee_value_d j a f y := by
     obtain_dep ⟨g, hg, hgy⟩ := hy
     have hgp := represent E hE g hg
     have hfp := represent E hE f hf
     have hfg := (rp_kernel_l I hZF.1 ultra.1.base_l model.map hfp hgp).mp rfl
-    obtain_dep ⟨z, _, hfz, _⟩ := eval f (model.map.projection.input_mem_of_pairMember hfp)
-    exact (atoms f g z y (model.map.projection.input_mem_of_pairMember hfp)
-      (model.map.projection.input_mem_of_pairMember hgp) hfz hgy).1.mp hfg ▸ hfz
+    obtain_dep ⟨z, _, hfz, _⟩ := eval f (by chaseₛ [model.map.projection])
+    exact (atoms f g z y (by chaseₛ [model.map.projection])
+      (by chaseₛ [model.map.projection]) hfz hgy).1.mp hfg ▸ hfz
   obtainₛ (via [model.map.range, model.map.projection.input_mem_of_pairMember,
     eval, model.map.representative_l I ultra.1.base_l]) e, he, es :=
     ⟪E ∈ C ↦ y ∈ Y | ∃ f ∈ E, Ee_value_d(j, a, f, y)⟫ using I
   case unique =>
     intro E hE y z hy hz
-    chaseₛ [model.map]
+    balance via [model.map]
   case bound =>
     intro E y hE hy
-    chaseₛ [model.map]
+    balance via [model.map]
   have repr E y (hy : Rd_entry_d E y e) : ∃ f, M.PairMember I f E p ∧ Ee_value_d j a f y := by
     obtain_dep ⟨hE, hy⟩ := (es E y).mp hy
     obtain_dep ⟨f, hf, hfy⟩ := hy
@@ -75,13 +75,12 @@ theoremₛ ee_component_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F a 
     obtain_dep ⟨f, hfp, hfy⟩ := repr E y hy
     obtain_dep ⟨g, hgp, hgy⟩ := repr H y hz
     exact (rp_kernel_l I hZF.1 ultra.1.base_l model.map hfp hgp).mpr
-      ((atoms f g y y (model.map.projection.input_mem_of_pairMember hfp)
-        (model.map.projection.input_mem_of_pairMember hgp) hfy hgy).1.mpr rfl)
+      ((atoms f g y y (by chaseₛ [model.map.projection])
+        (by chaseₛ [model.map.projection]) hfy hgy).1.mpr rfl)
   · intro E H y z hy hz
     obtain_dep ⟨f, hfp, hfy⟩ := repr E y hy
     obtain_dep ⟨g, hgp, hgz⟩ := repr H z hz
-    exact (model.relation f g E H hfp hgp).trans (atoms f g y z
-      (model.map.projection.input_mem_of_pairMember hfp) (model.map.projection.input_mem_of_pairMember hgp) hfy hgz).2
+    balance [model.relation, atoms, model.map.projection.input_mem_of_pairMember]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -110,17 +109,17 @@ theoremₛ ee_pull_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L m n q a b f
   obtain_dep ⟨_, C, hCX, hFC⟩ := source.function_l hZF hfX hf
   have comp : Cp0_d E D X t f g := by
     refine ⟨hg, fun s hs => ?_⟩
-    obtain_dep ⟨r, hr, hsr⟩ := ht.2.1 s hs
-    obtain_dep ⟨x, hx, hrx⟩ := hf.2.1 r hr
+    chaseₛ [ht] at s as ⟨r, hr, hsr⟩
+    chaseₛ [hf] at r as ⟨x, hx, hrx⟩
     exact_pack ⟨r, hr, x, hx, hsr, hrx, (pull.2.2 s r ((hE s).mp hs) ((ts s r).mp hsr).2 x).mpr hrx⟩
-  obtain_dep ⟨C', _, hjC⟩ := hj.2.2 C hCX
+  chaseₛ [hj] at C as ⟨C', _, hjC⟩
   obtain_dep ⟨f', hjf, haf⟩ := hy
   obtain_dep ⟨g', hjg, hbg⟩ := hz
   have comp' : Cp0_d E' D' C' t' f' g' := by
     transferₛ from (comp.retarget_l hFC) via h using [source.omega, source.transitive]
   have ht' := (spred_function_l I hZF source.omega h source.transitive hY hjE hjD hjt).mp ht
   have hf' := (spred_function_l I hZF source.omega h source.transitive hY hjD hjC hjf).mp hFC
-  exact (fn0_function_l (ZF.modelsKP hZF) hf').1.2 a y z haf ((comp'.value_l ht' hf' htb).mp hbg)
+  balance [fn0_function_l, comp'.value_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -137,7 +136,7 @@ variable {M : Structure.{u}}
 set_predicate Ee_node_d / ee_node_m (j u y) in M :=
   ⟪∃ a D f, jf_pair(u, a, D) ∧ f ∈ D ∧ Ee_value_d(j, a, f, y)⟫
 
-noncomputable def Ee_factor_d (hZF : M.Models ZF) (j Y q C W : M.Domain) : Prop :=
+noncomputable defₛ Ee_factor_d (hZF : M.Models ZF) (j Y q C W : M.Domain) : Prop :=
   ∃ g, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) g C Y ∧
     (∀ E y, Rd_entry_d E y g ↔ M.mem E C ∧ ∃ u, Rd_entry_d u E q ∧ Ee_node_d j u y) ∧
     (∀ E H y z, Rd_entry_d E y g → Rd_entry_d H z g → (Rd_entry_d E H W ↔ M.mem y z)) ∧
@@ -148,7 +147,7 @@ theoremₛ ee_node_pair_l {j u a D y} (hu : KPair_d M u a D) :
   refine ⟨fun ⟨b, E, f, hv, hf, hy⟩ => ?_, fun ⟨f, hf, hy⟩ => ⟨a, D, f, hu, hf, hy⟩⟩
   chaseₛ
 
-theoremₛ ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V}
+theoremₛ ee_nodes_l (hZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j) (hY : M.TransitiveSet Y)
@@ -179,7 +178,7 @@ theoremₛ ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z 
     intro u hu
     obtain_dep ⟨a, E, hp, hat⟩ := (system.nodes u).mp hu
     obtain_dep ⟨_, C, _, t, _, _, hE, ht, ts, _⟩ := atMap a E hat
-    obtain_dep ⟨y, hy, hEy⟩ := ht.1.2.2 E hE
+    chaseₛ [ht] at E as ⟨y, hy, hEy⟩
     refine ⟨y, hy, (ee_node_pair_l hp).mpr ((ts E y).mp hEy).2, ?_⟩
     intro z hz
     exact ht.1.1.2 E y z hEy ((ts E z).mpr ⟨hE, (ee_node_pair_l hp).mp hz⟩)
@@ -215,19 +214,19 @@ theoremₛ ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z 
 theoremₛ ee_factor_l (hZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W}
     (source hV hδ h hY hc hL hS hSY hF system)
     (limit : Di_limit_d D p T V q C W) : Ee_factor_d hZF j Y q C W := by
-  obtain_dep ⟨e, he, es, comm, fiber, any⟩ := ee_nodes_l hZF source hV hδ h hY hc hL hS hSY hF system
-  obtain_dep ⟨g, hg, law, rel, _⟩ := di_factor_embedding_l hZF system.diagram limit he comm fiber
+  obtain_dep ⟨e, he, es, comm, fiber, any⟩ := fillₛ ee_nodes_l via []
+  obtain_dep ⟨g, hg, law, rel, _⟩ := fillₛ di_factor_embedding_l via [system.diagram]
   refine ⟨g, hg, fun E y => ⟨?_, ?_⟩, rel, ?_⟩
   · intro hy
-    have hE := hg.1.input_mem_of_pairMember hy
-    obtain_dep ⟨u, hu⟩ := (limit.range E).mp hE
-    obtain_dep ⟨z, _, huz⟩ := he.2.1 u (limit.projection.bound_l hu).1
+    chaseₛ as hE : M.mem E C
+    obtainₛ u from (limit.range E).mp hE
+    chaseₛ [he, (limit.projection.bound_l hu).1] at u as ⟨z, _, huz⟩
     chaseₛ
   · rintro ⟨_, u, hu, hnode⟩
-    exact law u E y hu ((es u y).mpr ⟨(limit.projection.bound_l hu).1, hnode⟩)
+    balance [limit.projection.bound_l]
   · intro u a B f E y hu hp hf hy
-    obtain_dep ⟨z, _, huz⟩ := he.2.1 u (limit.projection.bound_l hu).1
-    exact hg.1.1.2 E z y (law u E z hu huz) hy ▸ any u a B z f hp huz hf
+    chaseₛ [he, (limit.projection.bound_l hu).1] at u as ⟨z, _, huz⟩
+    balance [hg.1.1.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -258,7 +257,7 @@ theoremₛ ee_coordinate_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L n D a i �
   case value =>
     intro s hs
     have fn := (hD s).mp hs
-    obtain_dep ⟨x, hx, h⟩ := fn.2.1 i (ha.bound_l hi).1
+    chaseₛ [fn] at i as ⟨x, hx, h⟩
     refine ⟨x, hx, h, ?_⟩
     chaseₛ
   obtain_dep ⟨Z, hZX, hDZ, hκZ⟩ := v_joint_bound_l I hV hDX hc.source
@@ -266,16 +265,14 @@ theoremₛ ee_coordinate_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L n D a i �
     obtain_dep ⟨s, x, hpx⟩ := hf.1.1 p hp
     exact ⟨s, hDZ s (hf.input_mem_of_pairMember ⟨p, hpx, hp⟩), x,
       hκZ x (hf.output_mem_of_pairMember ⟨p, hpx, hp⟩), hpx⟩)
-  obtain_dep ⟨D', _, hjD⟩ := hj.2.2 D hDX
-  obtain_dep ⟨f', _, hjf⟩ := hj.2.2 f hfX
-  let ψ : Formula 1 4 := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 3)
-    (.iff (rd_entry0_m (.bound 1) .newest (.bound 3)) (rd_entry0_m (.bound 2) .newest (.bound 1))))
-  have tr := spred_delta_l I hZF hω h ht hY ψ (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed])
+  chaseₛ [hj] at D as ⟨D', _, hjD⟩
+  chaseₛ [hj] at f as ⟨f', _, hjf⟩
+  let ψ := set! (x R z u) ⟪∀ v ∈ u, ∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(v, y, R) ↔ ⌜rd_entry0_m⌝ₚ(x, y, v)⟫
+  have tr := spred_delta_l I hZF hω h ht hY ψ (by closedₛ)
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
     ⟨Fin.cases i (Fin.cases f (Fin.cases κ (fun _ => D))), fun _ => D⟩
     ⟨Fin.cases i (Fin.cases f' (Fin.cases k (fun _ => D'))), fun _ => D'⟩
-    (Fin.cases (hc.fixed i (hc.ordinal.transitive n hnκ i (ha.bound_l hi).1))
-      (Fin.cases hjf (Fin.cases hc.image (fun _ => hjD))))
+    (by rowₛ [hc.fixed i (hc.ordinal.transitive n hnκ i (ha.bound_l hi).1), hc.image])
   simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1] at tr
   have read := tr.mp (fun s hs x _ => (fs s x).trans
     (⟨And.right, fun hx => ⟨hs, hx⟩⟩))
@@ -291,24 +288,24 @@ theoremₛ ee_ordinal_node_l (hZF) {ω δ X A Y B j κ k L S F R J O Z D p T V q
     (hα : M.mem α L) : ∃ E u, M.mem E C ∧ Rd_entry_d u E q ∧ Ee_node_d j u α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨one, ⟨zero, hz, hs⟩, h1ω⟩ := hω.exists_ordinalOne_mem
-  obtainₛ a, ha, as := ⟪one ↦ α⟫ using I via hα
+  obtainₛ a, ha, as := ⟪one ↦ α⟫ using I
   have singleton i (hi : M.mem i one) : i = zero := ((hs i).mp hi).elim
     (fun he => (hz i he).elim) (hZF.1.eq_of_same_members i zero)
   have haJ := (system.indices a).mpr ⟨one, h1ω, by balance [fn0_of_function_l] ,
     fun i r x hi hr => (singleton i (ha.input_mem_of_pairMember hi)).trans (singleton r (ha.input_mem_of_pairMember hr)).symm⟩
   obtain_dep ⟨_, hZ⟩ := system.codes
   have models := system.components
-  obtain_dep ⟨c, _, hac⟩ := hZ.2.1 a haJ
+  chaseₛ [hZ] at a as ⟨c, _, hac⟩
   obtain_dep ⟨n, H, U, G, r, E, Q, hn, han, hH, haU, hG, model⟩ := models a c hac
   have eq := han.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) ha)
   subst n
   obtain_dep ⟨f, hfX, hf, value⟩ := ee_coordinate_l hZF hω hV hδ h hY hc hL hn hH
     (hSY a ((hS a).mpr ⟨one, hn, ha⟩)) han ((as zero α).mpr ⟨hs.predecessor_mem, rfl⟩)
-  obtain_dep ⟨E₀, hE₀, hfE⟩ := model.map.projection.2.2 f ((hG f).mpr ⟨hfX, hf⟩)
-  have ultra := (es_measures_l hZF hω hV hδ h hY hc hL hS hSY hF).at_l hZF.1 haU han hH
-  obtain_dep ⟨u, hu⟩ := I.total a E₀
+  chaseₛ [model.map.projection] at f as ⟨E₀, hE₀, hfE⟩
+  have ultra := (fillₛ es_measures_l via []).at_l hZF.1 haU han hH
+  obtainₛ u from I.total a E₀
   have huD := (system.nodes u).mpr ⟨a, E₀, hu, c, E, Q, hac, model.code.1, hE₀⟩
-  obtain_dep ⟨E₁, hE₁, huE₁⟩ := limit.projection.2.1 u huD
+  chaseₛ [limit.projection] at u as ⟨E₁, hE₁, huE₁⟩
   exact_pack ⟨E₁, u, hE₁, huE₁, a, E₀, f, hu, model.map.representative_l I ultra.1.base_l hfE, value⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

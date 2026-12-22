@@ -208,7 +208,7 @@ theoremₛ specialization_branch_intro
               hResultCode)
             (FirstOrder.Derives.conj_intro hOpen hFormula)))
   simpa using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-- specialization 分支直接进入统一逻辑证书表并生成 checked 行。 -/
 theoremₛ specialization_line_intro
@@ -400,7 +400,7 @@ theoremₛ forall_distribution_branch_intro
             (FirstOrder.Derives.conj_intro hAntecedentCode hConsequentCode)
             hFormula))
   simpa using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-- 全称分配分支直接进入统一逻辑证书表并生成 checked 行。 -/
 theoremₛ forall_distribution_line_intro
@@ -545,7 +545,7 @@ theoremₛ vacuous_forall_branch_intro
       FirstOrder.Derives.conj_intro hCertificate
         (FirstOrder.Derives.conj_intro hBodyCode hFormula)
   simpa using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-- 空泛全称分支直接进入统一逻辑证书表并生成 checked 行。 -/
 theoremₛ vacuous_forall_line_intro
@@ -687,7 +687,7 @@ theoremₛ equality_substitution_branch_intro
             (FirstOrder.Derives.conj_intro hOpenLeft hOpenRight)
             hFormula))
   simpa using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-- 等式替换分支直接进入统一逻辑证书表并生成 checked 行。 -/
 theoremₛ equality_substitution_line_intro
@@ -920,7 +920,7 @@ theoremₛ equality_reflexivity_branch_intro
         (FirstOrder.Derives.conj_intro hPayloadCode
           (FirstOrder.Derives.conj_intro hTermCode hFormula))
   simpa using
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
 
 /-- 等式自反分支直接进入统一逻辑证书表并生成 checked 行。 -/
 theoremₛ equality_reflexivity_line_intro

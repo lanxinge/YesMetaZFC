@@ -35,11 +35,11 @@ private theoremₛ dj_hull_gen_l {D X U ρ p H a R T}
   rcases KP.ordinal_trichotomy_l k oa ob with rfl | lt | gt
   · obtain ⟨_, rfl⟩ := ra_order_value_unique_l K ord order
     exact hull.unique_l k all
-  · exact (KP.mem_irrefl_d k X (ra_order_mem_l K ob lt ord order)).elim
-  · exact (KP.mem_irrefl_d k X (ra_order_mem_l K oa gt order ord)).elim
+  · exact (KP.mem_irrefl_d k X (fillₛ ra_order_mem_l via [K])).elim
+  · exact (KP.mem_irrefl_d k X (fillₛ ra_order_mem_l via [K])).elim
 
 theoremₛ Dj_stage_d.hulls_l {D X U} (hw : M.IsOmega ω) (st : Dj_stage_d D X U)
-    (sub : M.MemberSubset U X) :
+    (sub) :
     Dj_hulls_d k ω D X U := by
   intro ρ rd p px fin op
   obtain_dep ⟨a, oa, ly⟩ := st.level
@@ -47,7 +47,7 @@ theoremₛ Dj_stage_d.hulls_l {D X U} (hw : M.IsOmega ω) (st : Dj_stage_d D X U
   obtain_dep ⟨T, b, R, H, seed, ob, ord, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly
     (tx ρ (tx D st.index ρ rd)) px
   exact ⟨H, ⟨b, R, T, ob, ord, seed, hull.1, hull.2.1, hull.run_l Z hw ob ord⟩,
-    dj_hull_gen_l Z sub rd fin op ob ord seed hull⟩
+    (fillₛ dj_hull_gen_l via [])⟩
 
 variable (tr : M.TransitiveSet B) (ne : Nonempty {x // M.mem x B})
 local_alias "N" => rt_model_l B ne
@@ -74,7 +74,7 @@ theoremₛ Dj_hulls_d.gen_l {r p} :
         (fun x hx => sub ⟨x, tr U.val U.property x hx⟩ hx) rd fin' op' oa ord seed hull).symm)
   constructor
   · intro g
-    exact (read g.1 g.parameter_mem_l g.2.1 g.2.2.1).mp g
+    balance [g.1, g.parameter_mem_l, g.2.1, g.2.2.1]
   · intro g
     exact (read g.1 g.parameter_mem_l (rt_finite_set_l tr ne l Z hw g.2.1)
       (fun i hi => (rt_ordinal_iff_l tr ne k i).mpr (g.2.2.1 i.val hi))).mpr g

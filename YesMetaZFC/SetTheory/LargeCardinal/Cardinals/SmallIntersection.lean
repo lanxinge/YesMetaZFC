@@ -26,8 +26,8 @@ theoremₛ nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F}
   case total =>
     intro ξ _
     by_cases hx : ∃ a, Rd_entry_d a ξ e
-    · obtain ⟨a, ha⟩ := hx
-      obtain_dep ⟨A, _, hA⟩ := family.2.1 a (index.1.input_mem_of_pairMember ha)
+    · obtainₛ a from hx
+      chaseₛ [family] at a as ⟨A, _, hA⟩
       exact ⟨A, (.inl ⟨a, ha, hA⟩)⟩
     · exact ⟨κ, (.inr ⟨hx, rfl⟩)⟩
   case unique =>
@@ -38,11 +38,11 @@ theoremₛ nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F}
       · exact (hb.1 ⟨a, hae⟩).elim
     · rcases hb with ⟨b, hbe, _⟩ | hb
       · exact (ha.1 ⟨b, hbe⟩).elim
-      · exact ha.2.trans hb.2.symm
+      · balance [ha.2.trans]
   case bound =>
     intro ξ A _ ha
     rcases ha with ⟨a, _, hA⟩ | ⟨_, rfl⟩
-    · exact (family.bound_l hA).2
+    · chaseₛ
     · exact hκU
   obtain_dep ⟨H, hHU, intersection⟩ := complete μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   refine ⟨H, hHU, fun x => (intersection x).trans ?_⟩
@@ -50,7 +50,7 @@ theoremₛ nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F}
   intro hxκ
   constructor
   · intro hx a A ha
-    obtain_dep ⟨ξ, hξ, he⟩ := index.1.2.2 a (family.bound_l ha).1
+    chaseₛ [index] at a as ⟨ξ, hξ, he⟩
     have hξA : Rd_entry_d ξ A G := (read ξ A).mpr ⟨hξ, (.inl ⟨a, he, ha⟩)⟩
     balance [hx ξ, (family.bound_l ha).2]
   · intro hx ξ hξ A _ hξA

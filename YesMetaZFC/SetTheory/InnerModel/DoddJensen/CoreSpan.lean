@@ -25,7 +25,7 @@ include hw
 
 omit hw in
 theoremₛ dj_mouse_core_l {Z : M.Models ZF} {ω s : M.Domain}
-    (m : Dj_mouse_code_d (ZF.modelsKP Z) ω s) : Dj_core_d (ZF.modelsKP Z) ω s :=
+    (m : Dj_mouse_code_d k ω s) : Dj_core_d k ω s :=
   dj_core_of_single_l Z (.inr ⟨s, m, dj_mouse_construct_self_l Z s⟩)
 
 theoremₛ dj_core_front_l {o r A} (ho : D.IsOmega o) (f : Dj_front_d l o r A) :
@@ -50,7 +50,7 @@ theoremₛ Dj_hered_d.condense_l {v d} (wv : M.mem ω v.val) (cv : D.IsCardinal 
       Tc_d A T ∧ M.mem a d.val ∧ Relative.Ja_value_d T a Y ∧ M.mem x Y ∧
       Dj_small_d k ω v.val Y ∧ ∀ s, M.mem s A → Dj_hered_d k ω d.val s := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have wv' : D.mem o v := Eq.mpr (congrArg (fun z => M.mem z v.val) eq) wv
   have inf : D.IsInfiniteCardinal J o v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive o wv')⟩
@@ -72,7 +72,7 @@ theoremₛ Dj_hered_d.condense_l {v d} (wv : M.mem ω v.val) (cv : D.IsCardinal 
 theoremₛ Dj_short_d.hered_l .. (wv cv)
     (m : Dj_short_d k ω v.val x) : Dj_hered_d k ω v.val x := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have ov : D.mem o v := Eq.mpr (congrArg (fun z => M.mem z v.val) eq) wv
@@ -90,7 +90,7 @@ theoremₛ dj_bounded_hered_l {v d} {Q}
     (cx : Dj_core_d k ω x) (loc : M.MemberSubset x v.val ∨ M.MemberSubset x Q) :
     Dj_hered_d k ω d.val x := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have od : D.mem o d := Eq.mpr (congrArg (fun z => M.mem z d.val) eq) wd
   have lim := ZF.infiniteCardinal_isLimitOrdinal W J ho (ZF.omega_cardinal_l J W ho)

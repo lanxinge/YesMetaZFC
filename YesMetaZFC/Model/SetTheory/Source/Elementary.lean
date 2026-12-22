@@ -20,9 +20,9 @@ theoremₛ selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega 
     (η : Env (smdl_structure_l I (R := S) hS.target.2.1) n)
     (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ N⟫ using I
+  obtainₛ C from scode_exists_l I hZF hω
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ N⟫ using I
   have hi : Function.Injective v := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (hij.symm ▸ hv j))
   obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hD hS.target.2.1 v (fun i => (η.bound i).val)
@@ -42,13 +42,13 @@ theoremₛ selem_witness_l (hZF) .. (hω hS h) (φ : UnarySchema n)
     (he : ∃ x, φ.denote ρ x) : ∃ x : {x // M.mem x N},
       φ.denote ρ ⟨x.val, hS.subset x.val x.property⟩ := by
   let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
-  have he' := (selem_source_l I hZF hω hS h p.erase p.closed ρ η hρη).mp
+  have he' := (fillₛ selem_source_l via [p.closed]).mp
     ((Definitional.ClosedFormula.denote_iff p ρ).mp he)
-  obtain ⟨x, hx⟩ := (Definitional.ClosedFormula.denote_iff p η).mpr he'
+  obtainₛ x from (Definitional.ClosedFormula.denote_iff p η).mpr he'
   let y : (smdl_structure_l I (R := R) hS.source.2.1).Domain := ⟨x.val, hS.subset x.val x.property⟩
   refine ⟨x, (UnarySchema.denote_iff φ ρ y).mpr ?_⟩
   exact (selem_source_l I hZF hω hS h φ.code.erase φ.code.closed
-    (ρ.push y) (η.push x) (Fin.cases rfl hρη)).mpr ((UnarySchema.denote_iff φ η x).mp hx)
+    (ρ.push y) (η.push x) (by rowₛ)).mpr ((UnarySchema.denote_iff φ η x).mp hx)
 
 /-- 两个存在见证依次回拉，保持其在大结构中的同一二元原公式。 -/
 theoremₛ selem_binary_witness_l (hZF) .. (hω hS h) (φ : BinarySchema n)
@@ -57,8 +57,8 @@ theoremₛ selem_binary_witness_l (hZF) .. (hω hS h) (φ : BinarySchema n)
   let ψ : UnarySchema n := {
     code := .existsE φ.code }
   let θ : UnarySchema (n+1) := { code := φ.code }
-  obtain ⟨x, hx⟩ := selem_witness_l I hZF hω hS h ψ ρ η hρη he
-  obtain ⟨y, hy⟩ := selem_witness_l I hZF hω hS h θ (ρ.push ⟨x.val, hS.subset x.val x.property⟩) (η.push x)
+  obtainₛ x from selem_witness_l I hZF hω hS h ψ ρ η hρη he
+  obtainₛ y from selem_witness_l I hZF hω hS h θ (ρ.push ⟨x.val, hS.subset x.val x.property⟩) (η.push x)
     (Fin.cases rfl hρη) hx
   exact ⟨x, y, hy⟩
 

@@ -81,16 +81,16 @@ theoremₛ rr_graph_delta_l {N R Γ C W t} (nx : ∃ x, M.mem x N) (ny : ∃ y, 
     (ρ : Env (smdl_structure_l I (R := R) nx) n) (η : Env (smdl_structure_l I (R := W) ny) n)
     (params : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val t) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨x, hx⟩ := ng
-  obtain_dep ⟨y, _, hxy⟩ := ft.1.2.2 x hx
+  obtainₛ x from ng
+  chaseₛ [ft] at x as ⟨y, _, hxy⟩
   let A : Structure := {
     Domain := {p : M.Domain × M.Domain // M.PairMember I p.1 p.2 t}
     nonempty := ⟨⟨(x, y), hxy⟩⟩
     mem a b := M.PairMember I a.val.1 b.val.1 R }
   let f : A.Domain → (smdl_structure_l I (R := R) nx).Domain :=
-    fun a => ⟨a.val.1, inside _ (ft.1.input_mem_of_pairMember a.property)⟩
+    fun a => ⟨a.val.1, inside _ (by chaseₛ [a.property])⟩
   let g : A.Domain → (smdl_structure_l I (R := W) ny).Domain :=
-    fun a => ⟨a.val.2, ft.1.output_mem_of_pairMember a.property⟩
+    fun a => ⟨a.val.2, by chaseₛ [a.property]⟩
   have injf : Function.Injective f := by
     intro a b eq
     have first : a.val.1 = b.val.1 := congrArg Subtype.val eq
@@ -104,19 +104,19 @@ theoremₛ rr_graph_delta_l {N R Γ C W t} (nx : ∃ x, M.mem x N) (ny : ∃ y, 
     constructor
     · intro h
       obtain_dep ⟨w, _, hvw⟩ := ft.1.2.2 v.val
-        (down a.val.1 v.val (ft.1.input_mem_of_pairMember a.property) v.property h)
+        (fillₛ down .. (ft.1.input_mem_of_pairMember a.property) v.property h)
       exact ⟨⟨(v.val, w), hvw⟩, h, Subtype.ext rfl⟩
     · rintro ⟨b, h, eq⟩
       change M.PairMember I v.val a.val.1 R
       exact (show b.val.1 = v.val from congrArg Subtype.val eq) ▸ h
   have right a (v : (smdl_structure_l I (R := W) ny).Domain) :
       (smdl_structure_l I (R := W) ny).mem v (g a) ↔ ∃ b, A.mem b a ∧ g b = v := by
-    apply (pred a.val.1 a.val.2 a.property v.val).trans
+    apply (fillₛ pred .. a.property v.val).trans
     exact ⟨fun ⟨w, hw, hwv⟩ => ⟨⟨(w, v.val), hwv⟩, hw, Subtype.ext rfl⟩,
       fun ⟨b, hb, eq⟩ => ⟨b.val.1, hb, (show b.val.2 = v.val from congrArg Subtype.val eq) ▸ b.property⟩⟩
   let θ : Env A n := ⟨fun i => ⟨((ρ.bound i).val, (η.bound i).val), params i⟩, fun _ => ⟨(x, y), hxy⟩⟩
-  have source := Formula.closed_env_l φ closed (show (image_env_l f θ).bound = ρ.bound from rfl)
-  have target := Formula.closed_env_l φ closed (show (image_env_l g θ).bound = η.bound from rfl)
+  haveₛ source := Formula.closed_env_l via [show (image_env_l f θ).bound = ρ.bound from rfl]
+  haveₛ target := Formula.closed_env_l via [show (image_env_l g θ).bound = η.bound from rfl]
   exact source.symm.trans ((delta0_image_l f injf left delta θ).symm.trans
     ((delta0_image_l g injg right delta θ).trans target))
 
@@ -155,20 +155,17 @@ theoremₛ rr_native_function_l {N R Γ C W k} (nx ny)
   let N₀ := smdl_structure_l I (R := R) nx
   let C₀ := smdl_structure_l I (R := W) ny
   have member (x : N₀.Domain) (y : C₀.Domain) (h : M.PairMember I x.val y.val k) : N₀.mem x U :=
-    ((carrier x.val).mp (fk.1.input_mem_of_pairMember h)).2
+    ((carrier x.val).mp (by chaseₛ)).2
   let nu : Nonempty {x : N₀.Domain // N₀.mem x U} := ⟨⟨d, member d d' hd⟩⟩
-  let ρ : Env (rt_model_l U nu) 3 := ⟨Fin.cases ⟨f, member f f' hf⟩
-    (Fin.cases ⟨a, member a a' ha⟩ (fun _ => ⟨d, member d d' hd⟩)), fun _ => ⟨d, member d d' hd⟩⟩
-  let η : Env C₀ 3 := ⟨Fin.cases f' (Fin.cases a' (fun _ => d')), fun _ => d'⟩
+  let ρ := envₛ[(rt_model_l U nu) | f, a, d]
   have moved := rr_native_delta_l I nx ny U trans nu carrier fk pred (fn0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fn0_delta_l ..) ρ η (Fin.cases hf (Fin.cases ha (fun _ => hd)))
+    (by simp -implicitDefEqProofs) (fn0_delta_l ..) ρ envₛ[f', a', d'] (by rowₛ)
   refine ⟨(fn0_sat_l ec ..).mp (moved.mp ((fn0_sat_l en ..).mpr fn)), fun x y x' y' hx hy => ?_⟩
-  let σ : Env (rt_model_l U nu) 3 := ⟨Fin.cases ⟨f, member f f' hf⟩
-    (Fin.cases ⟨y, member y y' hy⟩ (fun _ => ⟨x, member x x' hx⟩)), fun _ => ⟨d, member d d' hd⟩⟩
-  let τ : Env C₀ 3 := ⟨Fin.cases f' (Fin.cases y' (fun _ => x')), fun _ => d'⟩
+  let σ := envₛ[(rt_model_l U nu) | f, y, x]
+  let τ := envₛ[f', y', x']
   exact (rd_entry0_sat_l en ..).symm.trans
     ((rr_native_delta_l I nx ny U trans nu carrier fk pred (rd_entry0_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..) σ τ (Fin.cases hf (Fin.cases hy (fun _ => hx)))).trans
+      (by closedₛ) (rd_entry0_delta_l ..) σ τ (by rowₛ)).trans
         (rd_entry0_sat_l ec ..))
 
 end YesMetaZFC.SetTheory.Internal
@@ -203,19 +200,19 @@ theoremₛ rr_native_pair_l {N R P S Γ t}
   · intro x hx y hy
     obtain_dep ⟨a,_,ia⟩ := (image x.val).mp hx
     obtain_dep ⟨b,_,ib⟩ := (pred a x.val ia y.val).mp hy
-    exact (image y.val).mpr ⟨b,ft.1.input_mem_of_pairMember ib,ib⟩
+    exact (image y.val).mpr ⟨b,by chaseₛ,ib⟩
   · intro x y hx hy
     obtain_dep ⟨a,ha,ia⟩ := (image x.val).mp hx
     obtain_dep ⟨b,hb,ib⟩ := (image y.val).mp hy
     let a₀ : N₀.Domain := ⟨a,((carrier a).mp ha).1⟩
     let b₀ : N₀.Domain := ⟨b,((carrier b).mp hb).1⟩
     obtain_dep ⟨p,hp,pairp⟩ := pair a₀ b₀ ((carrier a).mp ha).2 ((carrier b).mp hb).2
-    obtain_dep ⟨q,hq,ip⟩ := ft.1.2.2 p.val ((carrier p.val).mpr ⟨p.property,hp⟩)
-    refine ⟨⟨q,hq⟩,(image q).mpr ⟨p.val,ft.1.input_mem_of_pairMember ip,ip⟩,fun z => ?_⟩
+    chaseₛ [ft, ((carrier p.val).mpr ⟨p.property,hp⟩)] at p.val as ⟨q,hq,ip⟩
+    refine ⟨⟨q,hq⟩,(image q).mpr ⟨p.val,by chaseₛ,ip⟩,fun z => ?_⟩
     constructor
     · intro hz
       obtain_dep ⟨v,hv,iv⟩ := (pred p.val q ip z.val).mp hz
-      let v₀ : N₀.Domain := ⟨v,((carrier v).mp (ft.1.input_mem_of_pairMember iv)).1⟩
+      let v₀ : N₀.Domain := ⟨v,((carrier v).mp (by chaseₛ)).1⟩
       rcases (pairp v₀).mp hv with eq | eq
       · have eq : v = a := congrArg Subtype.val eq
         exact Or.inl (Subtype.ext (ft.1.1.2 a z.val x.val (eq ▸ iv) ia))
@@ -254,7 +251,7 @@ theoremₛ Sc_bounded_omega_closed_d.capture_l {ω N R z f}
       Fn0_d w B F ∧ Rc_graph_d I N R z F.val f := by
   let P := smdl_structure_l I (R := R) nx
   have en := ext.native_l I nx
-  obtain_dep ⟨g, fg, graph⟩ := closed.at_l I hKP hω ext numbers U.val f U.property ff values
+  obtain_dep ⟨g, fg, graph⟩ := fillₛ closed.at_l via [U.property]
   let F : P.Domain := ⟨g, fg.mem_l I⟩
   obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I nx en w F).mp fg
   have fu : Fn0_d w U F := fb.retarget_l (fun x y hxy => by
@@ -290,29 +287,29 @@ theoremₛ Sc_bounded_omega_closed_d.cut_l {ω N R D S z}
   let ρ : Env E 3 := ⟨Fin.cases a (Fin.cases b (fun _ => t)), fun _ => t⟩
   let σ : Env Q 3 := ⟨Fin.cases (l a) (Fin.cases (l b) (fun _ => l t)), fun _ => l t⟩
   have native := (fn0_sat_l ee ρ .newest (.bound 1) (.bound 2)).mpr ((rt_fn_l ut nu en a b t).mpr fn)
-  have transfer := (rr_cut_formula_l I nx U nu ny carrier relation (fn0_m .newest (.bound 1) (.bound 2)) ρ).mp native
+  have transfer := (fillₛ rr_cut_formula_l via [fn0_m .newest (.bound 1) (.bound 2), ρ]).mp native
   have moved : Formula.satisfies σ (fn0_m .newest (.bound 1) (.bound 2)) :=
-    (Formula.closed_env_l _ (by simp -implicitDefEqProofs) (ρ := image_env_l l ρ) (η := σ)
+    (Formula.closed_env_l _ (by closedₛ) (ρ := image_env_l l ρ) (η := σ)
       (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))).mp transfer
   have value (x y : P.Domain) (hx : P.mem x U) (hy : P.mem y U) :
       Rf_val_d I D S x.val y.val g ↔ Rd_entry_d x y F := by
     let η : Env E 3 := ⟨Fin.cases ⟨x, hx⟩ (Fin.cases ⟨y, hy⟩ (fun _ => t)), fun _ => t⟩
     let τ : Env Q 3 := ⟨Fin.cases (l ⟨x, hx⟩) (Fin.cases (l ⟨y, hy⟩) (fun _ => l t)), fun _ => l t⟩
-    let φ : Formula 1 3 := rd_entry0_m .newest (.bound 1) (.bound 2)
+    let φ : Formula 1 3 := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     have delta : φ.IsDelta0 := rd_entry0_delta_l ..
     have relative : Formula.satisfies η φ ↔ Formula.satisfies envₛ[x, y, F] φ :=
       by transferₛ via ut
     have absolute : Formula.satisfies η φ ↔ Rd_entry_d x y F := by
       balance [relative.trans, rd_entry0_sat_l]
     have equal : Formula.satisfies (image_env_l l η) φ ↔ Formula.satisfies τ φ :=
-      Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ])
+      Formula.closed_env_l φ (by closedₛ)
         (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
     have read : Formula.satisfies τ φ ↔ Rd_entry_d x y F :=
-      equal.symm.trans ((rr_cut_formula_l I nx U nu ny carrier relation φ η).symm.trans absolute)
+      equal.symm.trans ((fillₛ rr_cut_formula_l via [φ, η]).symm.trans absolute)
     exact ⟨fun ⟨_, _, _, h⟩ => read.mp h, fun h => ⟨own x hx, own y hy, own F hf, read.mpr h⟩⟩
   refine ⟨g, ⟨own w hw, own F hf, ⟨B'.val, own B' hb⟩, moved⟩, ?_⟩
   intro n x y hnx
-  have hx := (carrier x).mp (cut.injection.1.output_mem_of_pairMember hnx)
+  have hx := (carrier x).mp (by chaseₛ [cut.injection.1])
   by_cases hy : M.mem y D
   · have hy' := (carrier y).mp hy
     let x' : P.Domain := ⟨x, hx.1⟩
@@ -346,16 +343,16 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
         Rc_graph_d Kp C S z' F f := by
   let P := smdl_structure_l Kp (R := R) nx
   have en := ext.native_l Kp nx
-  let ny : ∃ x, M.mem x C := ⟨w', fk.1.output_mem_of_pairMember hw'⟩
+  let ny : ∃ x, M.mem x C := ⟨w', by chaseₛ⟩
   let Q := smdl_structure_l Kp (R := S) ny
   have et := ec.native_l Kp ny
   intro f ff inside
   obtainₛ (point) g, fg, graph := ⟪n ∈ ω ↦ x ∈ D | ∃ y, Rd_entry_d(n, y, f) ∧ Rd_entry_d(x, y, k)⟫ using Kp
   case value =>
     intro n hn
-    obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
+    chaseₛ [ff] at n as ⟨y, _, hny⟩
     obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
-    refine ⟨x, fk.1.input_mem_of_pairMember hxy, ⟨y, hny, hxy⟩, ?_⟩
+    refine ⟨x, by chaseₛ, ⟨y, hny, hxy⟩, ?_⟩
     chaseₛ
   have fg' := fn0_of_function_l (ZF.modelsKP hZF) fg
   have values n x (hnx : Rd_entry_d n x g) := ((graph n x).mp hnx).2
@@ -363,9 +360,9 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
     (fg'.mono_target_l (fun x hx => ((carrier x).mp hx).1))
     (fun n x hnx => ((carrier x).mp (fg'.bound_l hnx).2).2)
   have owned (x : P.Domain) (hx : P.mem x U) : M.mem x.val D := (carrier x.val).mpr ⟨x.property, hx⟩
-  obtain_dep ⟨F', hF', hFF⟩ := fk.1.2.2 F.val (owned F hf)
-  obtain_dep ⟨B', hB', hBB⟩ := fk.1.2.2 B.val (owned B hb)
-  let a : Q.Domain := ⟨w', fk.1.output_mem_of_pairMember hw'⟩
+  chaseₛ [fk] at F.val as ⟨F', hF', hFF⟩
+  chaseₛ [fk] at B.val as ⟨B', hB', hBB⟩
+  let a : Q.Domain := ⟨w', by chaseₛ⟩
   let b : Q.Domain := ⟨B', hB'⟩
   let t : Q.Domain := ⟨F', hF'⟩
   haveₛ lift := rr_native_function_l .. en et U (v_transitive_l J rank) carrier fk pred w B F a b t hw' hBB hFF fn
@@ -373,12 +370,12 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
   refine ⟨F', (full F').mpr ⟨F.val, owned F hf, hFF⟩, ft, ?_⟩
   intro n x y hnx
   obtain_dep ⟨m, hnm, hmx⟩ := (numeric n x).mp hnx
-  have hn := numbers.injection.1.input_mem_of_pairMember hnm
-  obtain_dep ⟨v, hv, hnv⟩ := fg'.2.1 n hn
+  chaseₛ [numbers.injection.1] as hn : M.mem n ω
+  chaseₛ [fg'] at n as ⟨v, hv, hnv⟩
   obtain_dep ⟨E, hnE, hvE⟩ := values n v hnv
-  let m₀ : P.Domain := ⟨m, numbers.injection.1.output_mem_of_pairMember hnm⟩
+  let m₀ : P.Domain := ⟨m, by chaseₛ⟩
   let v₀ : P.Domain := ⟨v, ((carrier v).mp hv).1⟩
-  let x₀ : Q.Domain := ⟨x, fk.1.output_mem_of_pairMember hmx⟩
+  let x₀ : Q.Domain := ⟨x, by chaseₛ⟩
   let E₀ : Q.Domain := ⟨E, (ff.bound_l hnE).2⟩
   have old := (rf_val_native_l Kp nx en m₀ v₀ F).mp ((original n m v hnm).mp hnv)
   have next := (rf_val_native_l Kp ny et x₀ E₀ t).mpr ((lift.2 m₀ v₀ x₀ E₀ hmx hvE).mp old)

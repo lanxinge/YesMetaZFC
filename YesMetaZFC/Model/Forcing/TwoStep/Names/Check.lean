@@ -43,9 +43,9 @@ theoremₛ curry_check_l (h : Two_step_d M B R z b A T W C S)
     obtain_dep ⟨t,_,hv⟩ := ((graph y v).mp yv).2
     obtain_dep ⟨w,hw,hn,_⟩ := two_step_curry_l M hZF h t
     exact curry_unique_l M hZF.1 (check_ind_l M hZF) B C t w v hw hv ▸ hn
-  obtain_dep ⟨n,hn⟩ := nseq_exists_l M hZF (generic.proper p hp).1 fn names
+  obtainₛ n from fillₛ nseq_exists_l via [(generic.proper p hp).1]
   obtain_dep ⟨G,nG⟩ := name_value_l (R := R) (z := z) (U := U) hn.1
-  obtain_dep ⟨rel,entries⟩ := nseq_value_l O hZF generic (generic.proper p hp).1 hn nG j checks
+  obtain_dep ⟨rel,entries⟩ := fillₛ nseq_value_l via [(generic.proper p hp).1]
   have edges y a : Entry_d E y a G ↔
       ∃ k t v, M.mem k X ∧ Check_d M c k t ∧ Curry_d M B C t v ∧ j k = y ∧ Qval_d M B R z U v a := by
     apply (entries y a).trans
@@ -105,14 +105,14 @@ theoremₛ curry_ground_l (h)
     obtain_dep ⟨c,t,⟨hc,p,s,q,cp,hp,sq,hq⟩,ht,ta⟩ := ha
     obtain_dep ⟨v,y,tv,vy,yf⟩ := values a t ta
     obtain_dep ⟨i,ic,full,ii⟩ := check_map_l O hZF generic hp
-    have check := curry_check_l O hZF generic h hc cp hp ht tv sq vy i ii full ic
+    haveₛ check := curry_check_l via []
     obtain_dep ⟨s',xs,_,_⟩ := zf_check_l M hZF (generic.proper p hp).1 x
     have eq := (gval_check_map_l O hZF generic hr j checks x (i x)).mp
       ⟨p,s',hp,xs,ic x s' xs⟩
     exact ⟨q,y,hq,eq.symm ▸ check,yf⟩
   intro x a
   refine ⟨over x a,fun ha => ?_⟩
-  obtain_dep ⟨d,hd⟩ := gval_exists_l hZF source x
+  obtainₛ d from gval_exists_l hZF source x
   exact inj ((over x d hd).unique_l K (preserves_zf_l O hZF generic) second ha) ▸ hd
 
 end YesMetaZFC.Model.Forcing.Internal

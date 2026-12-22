@@ -12,20 +12,20 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first : 𝒩.Carrier .set) :=
+noncomputable defₛ seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first : 𝒩.Carrier .set) :=
   term 𝒩 (fun _ => first) (seedTerm operation)
 
 theoremₛ zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode := by
   balance [tree_numeral]
 
-theoremₛ seed_numeral (h𝒩) (operation : ArithmeticOperation)
+theoremₛ seed_numeral (h𝒩 operation)
     {left first : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) :
     mem 𝒩 (seedCode 𝒩 operation first) (w 𝒩) ∧
       PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.seed 𝒩 operation left) (seedCode 𝒩 operation first) := by
   cases operation with
-  | addition => exact ⟨hf, hFirst⟩
+  | addition => balance via []
   | multiplication =>
     change mem 𝒩 (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []]) (w 𝒩) ∧
       PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []])
@@ -47,7 +47,7 @@ theoremₛ evaluation_zero (h𝒩 operation)
     (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) second)
     (ho : mem 𝒩 result (w 𝒩)) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left (z 𝒩)) result) :
     ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second result) := by
-  have h := of_natural_derives h𝒩 _ (zero_evaluation_derives operation) hl hf hFirst
+  haveₛ h := of_natural_derives via [zero_evaluation_derives operation]
   have hShape : formula 𝒩 (fun _ => first) (zeroEvaluationBody operation) =
       evaluationCode 𝒩 (operationTerm operation) first
         (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []]) (seedCode 𝒩 operation first) := by
@@ -80,24 +80,24 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 /-- 三个合法数码参数的求值证明接口；结果数码可以非标准。 -/
-noncomputable def ArithmeticEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
+noncomputable defₛ ArithmeticEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
   ∀ left right first second result, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
     mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
     mem 𝒩 second (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 right second →
     mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left right) result →
       ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second result)
 
-noncomputable def stepCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first previous result : 𝒩.Carrier .set) :=
+noncomputable defₛ stepCode (𝒩 : Structure.{0,0,0,x} signature) (operation) (first previous result : 𝒩.Carrier .set) :=
   formula 𝒩 (ObjectCodeInstantiation.prepend result (evaluationValues first previous previous)) (stepEvaluationBody operation)
 
-noncomputable def ArithmeticStepEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
+noncomputable defₛ ArithmeticStepEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation) : Prop :=
   ∀ left current first previous result, mem 𝒩 left (w 𝒩) → mem 𝒩 current (w 𝒩) →
     mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
     mem 𝒩 previous (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 current previous →
     mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.step 𝒩 operation left left current) result →
       ProvableCode 𝒩 (stepCode 𝒩 operation first previous result)
 
-theoremₛ arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+theoremₛ arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation)
     (hStep : ArithmeticStepEvaluates 𝒩 operation) : ArithmeticEvaluates 𝒩 operation := by
   intro left right first second result hl hr hf hFirst hs hSecond ho hResult
   have hClosed (left right : 𝒩.Carrier .set) (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
@@ -132,7 +132,7 @@ theoremₛ addition_evaluation (h𝒩) : ArithmeticEvaluates 𝒩 .addition := b
   intro left current first previous result _ hc _ _ hp hPrevious ho hResult
   have h := equal h𝒩 ((omega_closed h𝒩).2 current hc)
     (PureSourceNumeralSyntax.next_natural h𝒩 hp) ho
-    (PureSourceNumeralSyntax.successor h𝒩 hc hp hPrevious) hResult rfl
+    (fillₛ PureSourceNumeralSyntax.successor via [hc]) hResult rfl
   change ProvableCode 𝒩 (node 𝒩 3 [(node 𝒩 2 [(node 𝒩 FunctionSymbol.successor.ctorIdx []), previous]), result])
   rwa [successor_symbol h𝒩]
 
@@ -156,9 +156,9 @@ theoremₛ arithmetic_evaluation (h𝒩 operation) :
   · exact exponentiation_evaluation h𝒩
 
 /-- 统一求值反射是源理论的实际闭句定理。 -/
-theoremₛ arithmetic_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
+theoremₛ arithmetic_evaluation_derives (operation) : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectNumeralReflection.forallNatural
-      (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph (operationTerm operation) (.fvar .here)) : SetSentence) := by
+      (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph (operationTerm operation) vₘ[.here]) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   apply (forallNatural_satisfies _ _).mpr
@@ -166,7 +166,7 @@ theoremₛ arithmetic_evaluation_derives (operation) : Derives intrinsic_zfc_the
   apply (evaluationAll_satisfies _ _ _).mpr
   intro left hl first hf hFirst second hs hSecond result ho hResult
   rw [operation_value] at hResult
-  exact arithmetic_evaluation h𝒩 operation left right first second result hl hr hf hFirst hs hSecond ho hResult
+  balance [arithmetic_evaluation]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_1_InternalArithmeticEvaluation

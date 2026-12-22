@@ -25,14 +25,14 @@ end
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ it_next_unique_l {ω α T Q G k e t i j f g} (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+theoremₛ it_next_unique_l {ω α T Q G k e t i j f g} (h : It_diagram_d I ω α T Q G)
     (hf : It_next_d α k G e t i j f) (hg : It_next_d α k G e t i j g) : f = g := by
   have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
   have left {l f} (hf : It_map_d G α l f) : False := no (h.order.bound α l (h.map_bound_l hZF hf)).1
   have right {l f} (hf : It_map_d G l α f) : False := no (h.order.bound l α (h.map_bound_l hZF hf)).2
   rcases hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | ⟨f₀, hf₀, cf⟩⟩
   · rcases hg with hg | ⟨rfl, _⟩
-    · exact h.map_unique_l hZF hf hg
+    · balance [h.map_unique_l]
     · exact (right hf).elim
   · rcases hg with hg | ⟨_, ⟨_, eq⟩ | ⟨g₀, hg₀, _⟩⟩
     · exact (right hg).elim
@@ -41,7 +41,7 @@ theoremₛ it_next_unique_l {ω α T Q G k e t i j f g} (h : It_diagram_d (kp_pa
   · rcases hg with hg | ⟨_, ⟨rfl, _⟩ | ⟨g₀, hg₀, cg⟩⟩
     · exact (right hg).elim
     · exact (left hf₀).elim
-    · exact cf.unique_l hZF.1 ((h.map_unique_l hZF hg₀ hf₀) ▸ cg)
+    · balance [cf.unique_l]
 
 theoremₛ it_next_maps_l {ω α T Q G k c X R d Y e t U}
     (h) (hc : Rd_entry_d k c Q) (mx : Smdl_d I c X R)
@@ -52,12 +52,12 @@ theoremₛ it_next_maps_l {ω α T Q G k c X R d Y e t U}
   have total r (hr : M.mem r U) : ∃ f, ∃ i j, KPair_d M r i j ∧ It_next_d α k G e t i j f := by
     obtain_dep ⟨i, j, hp⟩ := rel r hr
     rcases (u i j).mp ⟨r, hp, hr⟩ with hij | ⟨rfl, rfl | hik⟩
-    · obtain_dep ⟨f, hf⟩ := h.map_l hZF hij
+    · obtainₛ f from h.map_l hZF hij
       exact ⟨f, i, j, hp, Or.inl hf⟩
     · exact ⟨e, _, _, hp, Or.inr ⟨rfl, Or.inl ⟨rfl, rfl⟩⟩⟩
-    · obtain_dep ⟨f, hf⟩ := h.map_l hZF hik
+    · obtainₛ f from h.map_l hZF hik
       obtain_dep ⟨b, Z, V, hb, mb⟩ := h.model_l hZF (h.order.bound i k hik).1
-      obtain_dep ⟨g, _, comp⟩ := it_comp_elementary_l hZF (h.elementary i k f b Z V c X R hf hb hc mb mx) ht
+      obtain_dep ⟨g, _, comp⟩ := it_comp_elementary_l hZF (fillₛ h.elementary via []) ht
       exact ⟨g, i, _, hp, Or.inr ⟨rfl, Or.inr ⟨f, hf, comp⟩⟩⟩
   have unique r (_ : M.mem r U) f g
       (hf : ∃ i j, KPair_d M r i j ∧ It_next_d α k G e t i j f)
@@ -74,11 +74,11 @@ theoremₛ it_next_maps_l {ω α T Q G k c X R d Y e t U}
   · rintro ⟨r, hr, hrf⟩
     chaseₛ
   · intro hf
-    obtain_dep ⟨r, hr⟩ := (I).total i j
+    obtainₛ r from (I).total i j
     have hij : Rd_entry_d i j U := by
       apply (u i j).mpr
       rcases hf with hf | ⟨rfl, ⟨rfl, _⟩ | ⟨g, hg, _⟩⟩
-      · exact Or.inl (h.map_bound_l hZF hf)
+      · balance [Or.inl, h.map_bound_l]
       · exact Or.inr ⟨rfl, Or.inl rfl⟩
       · exact Or.inr ⟨rfl, Or.inr (h.map_bound_l hZF hg)⟩
     obtain_dep ⟨s, hs', hsU⟩ := hij
@@ -99,7 +99,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (hα : M.SuccessorOf α ξ)
+    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d k c Q) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (ht : Smap_d I ω c d X Y t) :
     ∃ β U Q' G' e, M.SuccessorOf β α ∧ It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' ∧
       (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T)) ∧
@@ -126,38 +126,38 @@ theoremₛ it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t}
       (mb : Smdl_d I b Z V) (mb' : Smdl_d I b' Z' V') : Smap_d I ω b b' Z Z' f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | ⟨g, hg, comp⟩⟩
     · have hij := h.order.bound i j (h.map_bound_l hZF hf)
-      exact h.elementary i j f b Z V b' Z' V' hf ((qold i b hij.1).mp hb) ((qold j b' hij.2).mp hb') mb mb'
+      balance [h.elementary]
     · chaseₛ
     · have eb' := (qtip b').mp hb'
       subst b'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I mb' my
       haveₛ gi := h.elementary via [(qold i b (h.order.bound i k (h.map_bound_l hZF hg)).1).mp hb]
       obtain_dep ⟨f', hf', spec⟩ := it_comp_elementary_l hZF gi ht
-      exact spec.unique_l hZF.1 comp ▸ hf'
+      balance [spec.unique_l]
   have ident i f (hf : It_map_d G' i i f) x y (hxy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | ⟨g, hg, _⟩⟩
-    · exact h.identity i f hf x y hxy
+    · balance [h.identity]
     · exact ((es x y).mp hxy).2
     · exact (no (h.order.bound _ k (h.map_bound_l hZF hg)).1).elim
   have commute i j l f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j l g) (hv : It_map_d G' i l v)
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z g) : Rd_entry_d x z v := by
     rcases (gs j l g).mp hg with hg₀ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨g₀, hg₀, cg⟩⟩
     · have hjl := h.order.bound j l (h.map_bound_l hZF hg₀)
-      exact h.comp i j l f g v ((gold i j f hjl.1).mp hf) hg₀ ((gold i l v hjl.2).mp hv) x y z hxy hyz
+      balance [h.comp]
     · have eq := it_next_unique_l hZF h ((gs i _ f).mp hf) ((gs i _ v).mp hv)
-      exact eq ▸ ((es y z).mp hyz).2 ▸ hxy
+      balance [eq]
     · have hf₀ := (gold i j f (h.order.bound j k (h.map_bound_l hZF hg₀)).1).mp hf
       rcases (gtip i v).mp hv with ⟨rfl, _⟩ | ⟨v₀, hv₀, cv⟩
       · exact (no (h.order.bound _ j (h.map_bound_l hZF hf₀)).1).elim
       · obtain_dep ⟨w, hyw, hwz⟩ := (cg.2 y z).mp hyz
-        exact (cv.2 x z).mpr ⟨w, h.comp i j k f g₀ v₀ hf₀ hg₀ hv₀ x y w hxy hyw, hwz⟩
+        exact (cv.2 x z).mpr ⟨w, (fillₛ h.comp via []), hwz⟩
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' := ⟨order, hQ'.2.1, hQ'.2.2, fun i b hb => by
       rcases (qs i b).mp hb with hb | ⟨rfl, rfl⟩
       · exact h.models i b hb
       · exact ⟨Y, S, my⟩,
     gfun, gdom, typed, ident, commute⟩
-  obtain_dep ⟨f, hf⟩ := h.map_l hZF (h.order.refl k hk)
-  have ff := h.elementary k k f c X R c X R hf hc hc mx mx
+  obtainₛ f from h.map_l hZF (h.order.refl k hk)
+  haveₛ ff := h.elementary via []
   have idcomp : It_comp_d f t t := ⟨ht.1.1.1.1, fun x y => ⟨fun hxy => by
     chaseₛ,
     fun ⟨z, hxz, hzy⟩ => (h.identity k f hf x z hxz).symm ▸ hzy⟩⟩
@@ -199,7 +199,7 @@ theoremₛ It_source_d.pull_l (hZF : M.Models ZF) {Ω c X R d Y S q}
   let B := smdl_structure_l I (R := S) my.2.1
   have ey := core.ext.native_l I my.2.1
   have nv : B.IsOmega ⟨v, numbers.member⟩ := numbers.omega_l I (ZF.modelsKP hZF) h.omega ey
-  obtain_dep ⟨a, ha⟩ := mx.2.1
+  obtainₛ a from mx.2.1
   let ρ : Env A 0 := ⟨Fin.elim0, fun _ => ⟨a, ha⟩⟩
   let η : Env B 0 := ⟨Fin.elim0, fun _ => ⟨v, numbers.member⟩⟩
   have tr := smap_source_l I hZF h.omega mx my map it_has_omega_m it_has_omega_m_freeClosed
@@ -207,7 +207,7 @@ theoremₛ It_source_d.pull_l (hZF : M.Models ZF) {Ω c X R d Y S q}
   have existsω : ∃ w : A.Domain, A.IsOmega w :=
     (it_has_omega_sat_l ρ).mp (tr.mpr ((it_has_omega_sat_l η).mpr ⟨⟨v, numbers.member⟩, nv⟩))
   obtain_dep ⟨w, nw⟩ := existsω
-  obtain_dep ⟨v', hv', image⟩ := map.1.1.2.2 w.val w.property
+  chaseₛ [map.1, w.property] at w.val as ⟨v', hv', image⟩
   have nv' : B.IsOmega ⟨v', hv'⟩ := by
     transferₛ from nw via map using [h.omega] reading Formula.satisfies_isOmega_iff
   have eq : v' = v := congrArg Subtype.val (nv'.eq_l ey nv)
@@ -217,15 +217,15 @@ theoremₛ It_source_d.pull_l (hZF : M.Models ZF) {Ω c X R d Y S q}
   exact_pack ⟨h.omega, X, R, w.val, L, z, mx, source, layer⟩
 
 /-- 实际传递隶属呈示只供需要背景成员关系的读取使用。 -/
-noncomputable def It_mem_d (I : kpair_convention_l.Interpretation M) (c : M.Domain) : Prop :=
+noncomputable defₛ It_mem_d (I : kpair_convention_l.Interpretation M) (c : M.Domain) : Prop :=
   ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X
 
 /-- 现有隶属源给出同一个原关系节点，数字图由恒等限制实际构造。 -/
 theoremₛ it_source_mem_l (hZF) {ω c X R K}
     (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K X R) : It_source_d hZF ω c := by
-  obtain_dep ⟨z, numbers, _⟩ := rr_layer_mem_l (kp_pair_l (ZF.modelsKP hZF)) hZF model source.transitive
-    source.omega_mem (source.omega.transitive (ZF.modelsKP hZF))
+  obtain_dep ⟨z, numbers, _⟩ := fillₛ rr_layer_mem_l via
+    [source.transitive, source.omega_mem, source.omega.transitive (ZF.modelsKP hZF)]
   exact_pack ⟨source.omega, X, R, ω, K, z, model.1, source.toEr_source_d, numbers⟩
 
 /-- 原关系源的字面读取必须使用这个节点的实际传递隶属证据。 -/
@@ -235,9 +235,9 @@ theoremₛ It_source_d.mem_l (hZF) {ω c} (h : It_source_d hZF ω c)
       Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K X R := by
   obtain_dep ⟨X, R, w, K, z, model, source, numbers⟩ := h.objects
   obtain_dep ⟨Y, S, literal, trans⟩ := mem
-  obtain_dep ⟨eqX, eqR⟩ := smdl_unique_l (kp_pair_l (ZF.modelsKP hZF)) literal.1 model
+  obtain_dep ⟨eqX, eqR⟩ := fillₛ smdl_unique_l .. literal.1 model
   subst Y S
-  obtain_dep ⟨eq, _⟩ := numbers.omega_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) h.omega trans literal
+  obtain_dep ⟨eq, _⟩ := fillₛ numbers.omega_mem_l via [ZF.modelsKP hZF, h.omega]
   subst w
   exact_pack ⟨X, R, K, literal, source, h.omega, fun _ hx => hx, trans, numbers.member, numbers.member, c, literal⟩
 
@@ -252,7 +252,7 @@ theoremₛ It_source_d.image_mem_l (hZF) {Ω c X R d Y S q}
   obtain_dep ⟨eqX, eqR⟩ := smdl_unique_l I code mx
   subst X₀ R₀
   have image := (numbers.omega_image_mem_l I hZF h.omega core.ext mx my trans map).1
-  have hv := map.1.1.output_mem_of_pairMember image
+  chaseₛ as hv : M.mem Ω Y
   have seq := (sc_sequences_iff_l I hZF h.omega mx my.1 map image).mp core.sequences
   obtain_dep ⟨L, finite⟩ := seq.space_l I hv
   have ext := rf_ext_mem_l I hZF.1 trans my
@@ -263,14 +263,14 @@ theoremₛ It_source_d.image_mem_l (hZF) {Ω c X R d Y S q}
   exact_pack ⟨L, source, h.omega, fun _ hx => hx, trans, hv, hv, d, my⟩
 
 /-- 所属判断直接解释原关系；这里既不要求传递载体，也不要求超幂良基。 -/
-noncomputable def It_local_d (I : kpair_convention_l.Interpretation M) (ω X R κ L F : M.Domain) : Prop :=
+noncomputable defₛ It_local_d (I) (ω X R κ L F : M.Domain) : Prop :=
   ∃ hω : M.mem ω X, ∃ hκ : M.mem κ X, ∃ hL : M.mem L X, ∃ hF : M.mem F X,
     Formula.satisfies (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, hω⟩))),
       fun _ => ⟨ω, hω⟩⟩ : Env (smdl_structure_l I (R := R) ⟨ω, hω⟩) 4)
       (ex_short_m (.bound 3) (.bound 2) (.bound 1) (.bound 0))
 
 /-- 只有实际隶属关系码才能把所属判断读成普通子模型中的原公式。 -/
-theoremₛ it_local_mem_l (I : kpair_convention_l.Interpretation M) {ω X R κ L F}
+theoremₛ it_local_mem_l (I) {ω X R κ L F}
     (code : ∃ c, Smem_d I c X R) : It_local_d I ω X R κ L F ↔
       ∃ hω : M.mem ω X, ∃ hκ : M.mem κ X, ∃ hL : M.mem L X, ∃ hF : M.mem F X,
         Formula.satisfies (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, hω⟩))),
@@ -280,7 +280,7 @@ theoremₛ it_local_mem_l (I : kpair_convention_l.Interpretation M) {ω X R κ L
   exact exists_congr fun hw => exists_congr fun hk => exists_congr fun hl => exists_congr fun hf =>
     by balance [Iff.symm, smem_formula_l I model ⟨⟨ω, hw⟩⟩]
 
-noncomputable def It_ultra_d (I : kpair_convention_l.Interpretation M) (ω κ L F c d j : M.Domain) : Prop :=
+noncomputable defₛ It_ultra_d (I) (ω κ L F c d j : M.Domain) : Prop :=
   ∃ X R Y S J O Z A p T V q b C W i e,
     Smem_d I c X R ∧ Smem_d I d Y S ∧
     Ep_system_d I ω κ L X R F J O Z A p T V ∧ Di_limit_d A p T V q C W ∧ Smdl_d I b C W ∧
@@ -291,23 +291,23 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际超幂的塌缩证书保证目标传递，无需另加目标源证书。 -/
-theoremₛ It_ultra_d.transitive_l {ω κ L F c d j Y S} (h : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
+theoremₛ It_ultra_d.transitive_l {ω κ L F c d j Y S} (h : It_ultra_d I ω κ L F c d j)
     (hn : Smdl_d I d Y S) : M.TransitiveSet Y := by
   obtain_dep ⟨_, _, Y', S', _, _, _, _, _, _, _, _, _, _, _, _, _, _, my, _, _, _, wc, bij, _⟩ := h
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I my.1 hn
   intro x hx y hy
   obtain_dep ⟨E, _, hEx⟩ := bij.2 x hx
   obtain_dep ⟨v, _, hvy⟩ := ((wc.2 E x hEx).2.2 y).mp hy
-  exact bij.1.1.output_mem_of_pairMember hvy.2
+  chaseₛ
 
 /-- 真实坍塌产生实际呈示；这一证据不放入一般原关系节点条件。 -/
 theoremₛ It_ultra_d.target_mem_l {ω κ L F c d j}
-    (h : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) : It_mem_d I d := by
+    (h : It_ultra_d I ω κ L F c d j) : It_mem_d I d := by
   have data := h
   obtain_dep ⟨_, _, Y, S, _, _, _, _, _, _, _, _, _, _, _, _, _, _, model, _⟩ := data
   exact ⟨Y, S, model, h.transitive_l hZF model.1⟩
 
-theoremₛ It_ultra_d.elementary_l {ω κ L F c d j X R Y S} (h : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
+theoremₛ It_ultra_d.elementary_l {ω κ L F c d j X R Y S} (h : It_ultra_d I ω κ L F c d j)
     (hm : Smdl_d I c X R) (hn) : Smap_d I ω c d X Y j := by
   obtain_dep ⟨X', R', Y', S', _, _, _, _, _, _, _, _, _, _, _, _, _, mx, my, _, _, _, _, _, _, _, _, hj, _⟩ := h
   chaseₛ
@@ -315,15 +315,15 @@ theoremₛ It_ultra_d.elementary_l {ω κ L F c d j X R Y S} (h : It_ultra_d (kp
 /-- 已构造的良基超幂自动给出新模型码、实际超幂边及下一步源。 -/
 theoremₛ it_ultra_exists_l {ω κ L X R F c}
     (code : Smem_d I c X R)
-    (built : Ep_limit_d hZF ω κ L X R F) : ∃ d j, It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j ∧ It_source_d hZF ω d := by
+    (built : Ep_limit_d hZF ω κ L X R F) : ∃ d j, It_ultra_d I ω κ L F c d j ∧ It_source_d hZF ω d := by
   obtain_dep ⟨J, O, Z, A, p, T, V, q, b, C, W, hs, limit, model, _, _, collapse⟩ := built
   obtain_dep ⟨_, c', i, Y, e, _, d, S, j, code', hi, constants, hY, wc, bij, target, he, _, _, _, hj, js, next⟩ := collapse
   obtain ⟨rfl, _⟩ := smem_unique_l I hZF.1 code' code
   obtain_dep ⟨K', source'⟩ := next
   exact ⟨d, j, ⟨X, R, Y, S, J, O, Z, A, p, T, V, q, b, C, W, i, e, code, target, hs, limit, model,
       wc, bij, he, hi, constants, hj, hj.1.1.1.1, fun x y => (js x y).trans
-        ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩,
-    it_source_mem_l hZF target source'⟩
+        ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨by chaseₛ, z, hxz, hzy⟩⟩⟩,
+    (fillₛ it_source_mem_l via [])⟩
 
 /-- 模型内实际短扩展器直接给出原关系所属证书。 -/
 theoremₛ it_local_short_l (J : kpair_convention_l.Interpretation M) {X R}

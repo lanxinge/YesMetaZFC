@@ -16,7 +16,7 @@ private theoremₛ co_native_condition_image_l (f : N.Domain → M.Domain) (onto
     (rel : ∀ a b, N.mem a b ↔ M.mem (f a) (f b)) (ext : Extensional M) {v}
     (h : Co_native_condition_d v) : Co_native_condition_d (fun i => f (v i)) := by
   obtain_dep ⟨k,circle,fields⟩ := h
-  let k' := co_native_models_image_l f onto rel ext k
+  let k' := fillₛ co_native_models_image_l via []
   exact ⟨k',by balance [co_circle_image_l] ,
     (formula_image_l f onto rel co_native_fields_m (⟨v,fun _ => v 0⟩ : Env N 4)).mp fields⟩
 
@@ -44,8 +44,7 @@ private theoremₛ co_condition_of_native_l {ω Ω z p c D R}
       q.k.val = (v 1).val ∧ q.J.val = (v 2).val ∧ q.a.val = (v 3).val := by
   obtain_dep ⟨k,circle,fields⟩ := local_
   let E := smdl_structure_l I (R := R) src.1.2.1
-  have eq : (fun i : Fin 4 => [v 0,v 1,v 2,v 3].get i) = v :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+  have eq : (fun i : Fin 4 => [v 0,v 1,v 2,v 3].get i) = v := by rowₛ
   have sat : Formula.satisfies (⟨fun i : Fin 4 => [v 0,v 1,v 2,v 3].get i,fun _ => v 0⟩ : Env E 4)
       co_native_fields_m := eq.symm ▸ fields
   obtain_dep ⟨ow,height,ma,ideal,normal,param⟩ := (co_native_fields_l k (v 0) (v 1) (v 2) (v 3)).mp sat
@@ -97,10 +96,8 @@ private theoremₛ co_condition_tag_iff_l {D U a p} :
     Rt_tuple_d (fun i : Fin 3 => [e D,e U,e a].get i) (e p) := by
   let ρ : Env N 4 := ⟨fun i => [D,U,a,p].get i,fun _ => p⟩
   let t : Fin 3 → Term 4 := fun i => .bound (Fin.castAdd 1 i)
-  have inner : (fun i => (t i).eval ρ) = (fun i : Fin 3 => [D,U,a].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
-  have outer : (fun i => (t i).eval (image_env_l e ρ)) = (fun i : Fin 3 => [e D,e U,e a].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+  have inner : (fun i => (t i).eval ρ) = (fun i : Fin 3 => [D,U,a].get i) := by rowₛ
+  have outer : (fun i => (t i).eval (image_env_l e ρ)) = (fun i : Fin 3 => [e D,e U,e a].get i) := by rowₛ
   have h : Rt_tuple_d (fun i => (t i).eval ρ) p ↔ Rt_tuple_d (fun i => (t i).eval (image_env_l e ρ)) (e p) := by
     transferₛ via e using [W.1]
   simpa only [inner,outer] using h
@@ -133,7 +130,7 @@ private theoremₛ co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R}
   let src' := image_smem_l e ei ef L K₀ src
   let B := smdl_structure_l I₀ (R := e R) src'.1.2.1
   let v' : Fin 4 → B.Domain := fun i => ⟨e (v i).val,(image_member_l e ei ef).mpr (v i).property⟩
-  have same := co_native_condition_iff_l W Z₀ e ei ef src tr v
+  haveₛ same := co_native_condition_iff_l via [v]
   change (Co_native_condition_d v ∧ Co_iterable_d W ω Ω z c (v 1).val (v 2).val) ↔
     (Co_native_condition_d v' ∧ Co_iterable_d Z₀ (e ω) (e Ω) (e z) (e c) (v' 1).val (v' 2).val)
   constructor
@@ -141,8 +138,7 @@ private theoremₛ co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R}
     have native' : Co_native_condition_d v' := same.mp native
     refine ⟨native',?_⟩
     obtain_dep ⟨k',circle,fields⟩ := native'
-    have eq : (fun i : Fin 4 => [v' 0,v' 1,v' 2,v' 3].get i) = v' :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+    have eq : (fun i : Fin 4 => [v' 0,v' 1,v' 2,v' 3].get i) = v' := by rowₛ
     have sat : Formula.satisfies (⟨fun i : Fin 4 => [v' 0,v' 1,v' 2,v' 3].get i,fun _ => v' 0⟩ : Env B 4)
         co_native_fields_m := eq.symm ▸ fields
     obtain_dep ⟨ow,height,_⟩ := (co_native_fields_l k' (v' 0) (v' 1) (v' 2) (v' 3)).mp sat
@@ -202,7 +198,7 @@ theoremₛ co_condition_absolute_l (CM) {ω Ω z p}
     have RH := ZFC.h_relation_l CM hw' reg wΩ hc DH DH (R := P.R) (fun t ht => by
       obtain_dep ⟨x,y,xy⟩ := P.src.1.2.2.1 t ht
       obtain_dep ⟨hx,hy,_⟩ := (P.src.2 x y).mp ⟨t,xy,ht⟩
-      exact ⟨x,hx,y,hy,xy⟩)
+      balance via [])
     have cH := ZFC.h_kpair_l CM hw' reg wΩ hc P.src.1.1 DH RH
     obtain_dep ⟨D,dD⟩ := cover P.D ((hc _).mp DH)
     obtain_dep ⟨R,rR⟩ := cover P.R ((hc _).mp RH)
@@ -235,13 +231,13 @@ theoremₛ co_condition_absolute_l (CM) {ω Ω z p}
     let B := smdl_structure_l I₀ (R := e R) src'.1.2.1
     let v' : Fin 4 → B.Domain := fun i => ⟨e (v i).val,mem.mpr (v i).property⟩
     have eq : ∀ i : Fin 4, ([P.w,P.k,P.J,P.a].get i).val = (v' i).val :=
-      Fin.cases P.omega_eq (Fin.cases kk.symm (Fin.cases uU.symm (Fin.cases aa.symm (fun i => i.elim0))))
+      by rowₛ [P.omega_eq, kk.symm, uU.symm, aa.symm]
     have native' : Co_native_condition_d v' := co_native_condition_congr_l I₀ P.src.1.2.1 src'.1.2.1
       dD.symm rR.symm eq (co_condition_native_l Z₀ P)
     have iter' : Co_iterable_d Z₀ (e ω) (e Ω) (e z) (e c) (e κ) (e U) := by
       rw [cc,kk,uU]
       exact P.iterable
-    obtain_dep ⟨native,iter⟩ := (co_condition_pack_iff_l W e ei ef CM wf hw hw' hΩ cover zero src tr count v).mpr
+    obtain_dep ⟨native,iter⟩ := (fillₛ co_condition_pack_iff_l via [v]).mpr
       ⟨native',iter'⟩
     have tag : Rt_tuple_d (fun i : Fin 3 => [e D,e U,e a].get i) (e p) := by
       rw [dD,uU,aa]
@@ -286,9 +282,8 @@ theoremₛ co_condition_hc_image_l (CN : N.Models ZFC) (CM)
   have count' : M.CardinalLessOrEqual JM (e P.D) (e ω) := ⟨e f,image_injection_l
     (hEN := ZM.1) (hPN := KP.exists_pair KM) e ei ef fi⟩
   have zero' x : ¬ M.mem x (e z) := fun h => (ef z x).mp h |>.elim fun a ha => zero a ha.1
-  obtainₛ H, hH := ⟪ω ×ₖ ω⟫
-  obtainₛ T, hT := ⟪ω ×ₖ H⟫
-  obtain_dep ⟨C,hC⟩ := scode_exists_l JN ZN hw
+  letₛ T := ⟪ω ×ₖ (ω ×ₖ ω as H)⟫
+  obtainₛ C from scode_exists_l JN ZN hw
   have move {a b c : N.Domain} (h : N.IsCartesianProduct JN a b c) :=
     image_product_l (hEN := ZM.1) (hPN := KP.exists_pair KM) e ei ef h
   obtain_dep ⟨th,un⟩ := co_condition_theory_l ZN wf hw P.src P.transitive P.kpD P.omega P.height P.circle
@@ -296,19 +291,16 @@ theoremₛ co_condition_hc_image_l (CN : N.Models ZFC) (CM)
     P.count P.k.property P.J.property P.kpD th un hH hT hC
   have iter : Co_iterable_d ZM (e ω) Ω' (e z) (e P.c) (e P.k.val) (e P.J.val) := by
     obtain_dep ⟨k,circle,fields⟩ := native
-    have slots : (fun i : Fin 4 => [v' 0,v' 1,v' 2,v' 3].get i) = v' :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+    have slots : (fun i : Fin 4 => [v' 0,v' 1,v' 2,v' 3].get i) = v' := by rowₛ
     obtain_dep ⟨ow,height,_⟩ := (co_native_fields_l k (v' 0) (v' 1) (v' 2) (v' 3)).mp
       (slots.symm ▸ fields)
     obtain_dep ⟨th',un'⟩ := co_condition_theory_l ZM wf' hw' src' tr' k ow height circle
     obtain_dep ⟨_,ext⟩ := co_iterable_hc_truth_l CM (A := A') wf' hw' hΩ' zero' src' tr' count'
       (v' 1).property (v' 2).property k th' un' (move hH) (move hT)
-      (Internal.image_scode_l e ei ef ZN ZM hw hw' hC)
+      (fillₛ Internal.image_scode_l via [])
     apply ext.mp
     have eq : (e ∘ fun i : Fin 7 => [ω,T,C,z,P.k.val,P.J.val,P.c].get i) =
-        (fun i : Fin 7 => [e ω,e T,e C,e z,e P.k.val,e P.J.val,e P.c].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
+        (fun i : Fin 7 => [e ω,e T,e C,e z,e P.k.val,e P.J.val,e P.c].get i) := by rowₛ
     exact eq ▸ (truth _ own).mp (old.mpr P.iterable)
   exact co_condition_of_native_l ZM src' tr' count' v'
     (congrArg e P.omega_eq) ((co_condition_tag_iff_l ZN ZM e ei ef).mp P.code) native

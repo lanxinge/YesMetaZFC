@@ -36,7 +36,7 @@ theoremₛ Eg_source_d.constant_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
   obtain_dep ⟨D,_,sp⟩ := src.space z zw
   obtain_dep ⟨E,ex,one⟩ := src.closed.exists_l k .pair xx xx xx
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) (.bound 2)
+    code := closedₛ set! (_ x z) ⟪x = z⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 1 := ⟨fun _ => x,fun _ => X⟩
   have read y t : φ.toBinarySchema.denote ρ y t ↔ y = x :=
@@ -57,7 +57,7 @@ variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
 include raw col
 
 theoremₛ Ew_raw_d.diagonal_l : ∃ j, M.IsSetInjectionFromTo I j X Y ∧ Ew_diag_d d ζ J j := by
-  have src := ja_generated_source_l Z hw ob lx dx
+  haveₛ src := ja_generated_source_l via []
   have node {p y} (py : Rd_entry_d p y J) := (raw.node p).mp (col.function.bound_l py).1
   obtainₛ j,fn,read := ⟪x ∈ X ↦ y ∈ Y | ∃ p ∈ G,
     rd_entry0_sat_l(p,y,J) ∧ Ew_const_d(d,ζ,p,x)⟫ using I
@@ -66,10 +66,10 @@ theoremₛ Ew_raw_d.diagonal_l : ∃ j, M.IsSetInjectionFromTo I j X Y ∧ Ew_di
     obtain_dep ⟨p,np,cp⟩ := src.constant_l Z hw ζ xx
     have pg := (raw.node p).mpr np
     obtain_dep ⟨y,_,py⟩ := col.function.2.1 p pg
-    exact ⟨y,p,pg,py,cp⟩
+    balance via []
   case bound =>
     rintro x y _ ⟨p,_,py,_⟩
-    exact (col.function.bound_l py).2
+    chaseₛ [col]
   case unique =>
     rintro x _ y z ⟨p,_,py,cp⟩ ⟨q,_,qz,cq⟩
     apply (raw.equal_l Z hw ob lx dx base col py qz).mpr
@@ -85,6 +85,6 @@ theoremₛ Ew_raw_d.diagonal_l : ∃ j, M.IsSetInjectionFromTo I j X Y ∧ Ew_di
   obtain_dep ⟨p,pz,cp⟩ := diag xz
   obtain_dep ⟨q,qz,cq⟩ := diag yz
   obtain_dep ⟨e,fe,eq⟩ := ((ew_cmp_iff_l true).mp (raw.kernel_l Z hw ob lx dx base col pz qz)).point_l Z base
-  exact eq _ _ (cp e fe) (cq e fe)
+  balance [eq, cp, cq]
 
 end YesMetaZFC.SetTheory.LargeCardinal

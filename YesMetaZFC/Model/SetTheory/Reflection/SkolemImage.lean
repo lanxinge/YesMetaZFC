@@ -54,7 +54,7 @@ theoremₛ image_ssk_wit_l {ω c X R u a i n s x l F r}
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   -- 目标的完整赋值空间重新构造；只搬运本次规范补值和更新得到的赋值。
   obtainₛ D, space' := ⟪(j ω) ⟶ (j X)⟫ using J
-  have model' := image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) model
+  haveₛ model' := image_smdl_l via [ZF.modelsKP hN, model]
   have code' : Sformula_d J (j ω) (j a) (j l) (j F) (j r) :=
     ⟨image_kpair_l j full code.1,by balance [Iff.mp, image_sfm_l, code.2.1] ,
       (image_member_l j inj full).mpr code.2.2⟩
@@ -63,8 +63,8 @@ theoremₛ image_ssk_wit_l {ω c X R u a i n s x l F r}
       (satisfies_decode_l J hN.1 model' code' space').symm)
   exact (ssk_wit_decode_l I hM.1 hn fs fill update).trans (truth.trans
     (ssk_wit_decode_l J hN.1 ((image_member_l j inj full).mpr hn)
-      (image_function_l j inj full fs) (ssk_fill_image_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) fs.1.1 fill)
-      (image_update_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ff hi hx update)).symm)
+      (image_function_l j inj full fs) (fillₛ ssk_fill_image_l via [ZF.modelsKP hN, fs.1.1])
+      (fillₛ image_update_l via [ZF.modelsKP hN, update])).symm)
 
 theoremₛ image_ssk_l {ω c X R u C S T D K} (hw hw' model) (skolem : Ssk_d I ω c X u C S T D K) :
     Ssk_d J (j ω) (j c) (j X) (j u) (j C) (j S) (j T) (j D) (j K) := by

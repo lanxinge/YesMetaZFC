@@ -38,7 +38,7 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
   have cd := ((t.present_l Z a).base_l Z).2.2.1
   obtain_dep ⟨O, co, wo, min⟩ := mins.order
   let φ : Delta0BinarySchema 6 := {
-    code := closedₛ dj_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
+    code := closedₛ set! (i z δ D R S f g) ⟪⌜dj_pick_m⌝ₚ(δ, D, R, S, f, g, z, i)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.disj (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) (.conj (.neg (dj_middle_delta_l ..)) (.atom ..)))))) }
   let ρ : Env M 6 := ⟨fun i => [δ,a.D,R,S,f,g].get i, fun _ => δ⟩
@@ -49,8 +49,8 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
     rintro ⟨_, _, _, _, iu, iv, h⟩
     exact (fn0_function_l k ff).1.2 i _ _ iu ix ▸ (fn0_function_l k gf).1.2 i _ _ iv iy ▸ h
   have ex i (ik : M.mem i κ) : ∃ v, M.mem v a.A ∧ Rw_fiber_min_d (φ.denote ρ) a.D O v i := by
-    obtain_dep ⟨x, xa, ix⟩ := ff.2.1 i ik
-    obtain_dep ⟨y, ya, iy⟩ := gf.2.1 i ik
+    chaseₛ [ff] at i as ⟨x, xa, ix⟩
+    chaseₛ [gf] at i as ⟨y, ya, iy⟩
     by_cases mid : Dj_middle_d a.D R S x y
     · obtain_dep ⟨v, va, xv, vy, least⟩ := min x y xa ya mid
       refine ⟨v, va, sub _ va, (read ix iy v).mpr (.inl ⟨xv, vy⟩), fun w wd lt h => ?_⟩
@@ -58,9 +58,7 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
     · refine ⟨δ, da, sub _ da, (read ix iy δ).mpr (.inr ⟨mid, rfl⟩), fun w wd lt h => ?_⟩
       have eq := (((read ix iy w).mp h).resolve_left fun e => mid ⟨w, wd, e⟩).2
       exact wo.linear.2.1.1 δ (sub _ da) (eq ▸ lt)
-  have par : ∀ i, M.mem (ρ.bound i) Λ :=
-    Fin.cases (t.host.trans_l Z _ cd _ (sub _ da)) (Fin.cases cd (Fin.cases cr (Fin.cases cs
-      (Fin.cases cf (Fin.cases cg (fun i => i.elim0))))))
+  have par : ∀ i, M.mem (ρ.bound i) Λ := by rowₛ [t.host.trans_l Z _ cd _ (sub _ da)]
   obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
   obtain_dep ⟨h, ch, fh, sel⟩ := ja_bounded_choice_l Z oa lev t.host.1 cd co wo φ ρ par
     (fun i ik => (ex i ik).imp fun _ e => ⟨e.2.1, e.2.2.1⟩)

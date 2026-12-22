@@ -43,7 +43,7 @@ theoremₛ external_wf_l {A H D E}
   refine nm_labeled_wf_l C (X := A) hw dst.ordinal sample φ ρ ?_ ?_ ?_
   · intro p pd
     obtain_dep ⟨g, gh, ξ, xb, pair⟩ := (prod p).mp pd
-    obtain_dep ⟨n, P, F, s, F', label⟩ := h.index_label_l Z hw zero so sj oj xb
+    obtain_dep ⟨n, P, F, s, F', label⟩ := fillₛ h.index_label_l via [Z]
     obtain_dep ⟨B, comp⟩ := cp0_exists_l k label.2.2.2.2.1 (fam g gh)
     obtain_dep ⟨t, tag⟩ := I.total B s
     exact ⟨t, (read p t).mpr ⟨g, ξ, n, P, F, s, F', B, pair, fam g gh, label, comp, tag⟩⟩
@@ -55,9 +55,8 @@ theoremₛ external_wf_l {A H D E}
     obtain_dep ⟨h', η, m, D, J, v, J', T, qv, fh, b, comp', uv⟩ := (read q u).mp qu
     obtain_dep ⟨hn, px, _, sp, ff, ss, ff', sx⟩ := a
     obtain_dep ⟨hm, dx, _, sd, fj, vv, jj', vy⟩ := b
-    obtain_dep ⟨_, _, ee, xy, color⟩ := edges p q pq g ξ h' η ps qv
-    exact h.relation_edge_l C hw zero so sj oj sample hn hm sp sd px dx ff fj ff' jj' ss vv
-      sx vy ee xy fg fh color comp comp' ts uv
+    obtain_dep ⟨_, _, ee, xy, color⟩ := fillₛ edges via []
+    exact fillₛ h.relation_edge_l via []
 
 end Dj_history_d
 

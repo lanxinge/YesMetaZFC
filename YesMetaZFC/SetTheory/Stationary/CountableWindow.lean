@@ -80,7 +80,7 @@ theoremₛ cw_closed_absolute_l .. (hwV)
   constructor
   · intro closed n s x hn fn edge
     have hnV := v_transitive_l I rank ω hwV n hn
-    have hsN := cover s (cw_function_rank_l hZF limit rank hnV ha fn)
+    have hsN := cover s (fillₛ cw_function_rank_l via [])
     exact closed ⟨n,cover n hnV⟩ ⟨s,hsN⟩
       ⟨x,(rd_entry_transitive_l trans (f.eval ρ).property edge).2⟩ hn fn edge
   · exact fun closed n s x hn fn edge => closed n.val s.val x.val hn fn edge
@@ -99,7 +99,7 @@ theoremₛ cw_stationary_absolute_l .. (hω : M.IsOmega ω) (hwV) (ρ w x s a) (
     cw_closed_absolute_l hZF limit rank cover trans nn hwV _ _ _ _
       (by simpa only [Definitional.Term.eval_weaken] using hw) (v_subset_mem_l I rank hx hz)
   simp only [fs_stationary_m,Formula.satisfies_conj_iff,
-    cw_fseq_absolute_l hZF limit rank cover trans nn hwV ρ w x s hw hx,
+    (fillₛ cw_fseq_absolute_l via [s, hw]),
     Formula.satisfies_forallMem_iff,subset,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     rt_function_from_formula_l trans nn hZF.1 (KP.exists_pair (ZF.modelsKP hZF)),Definitional.Term.eval_weaken]
@@ -108,7 +108,7 @@ theoremₛ cw_stationary_absolute_l .. (hω : M.IsOmega ω) (hwV) (ρ w x s a) (
     have points' : ∀ z, M.mem z (a.eval ρ).val → M.MemberSubset z (x.eval ρ).val :=
       fun z hz => points ⟨z,trans _ (a.eval ρ).property z hz⟩ hz
     refine ⟨space,points',ne.elim (fun z hz => ⟨z.val,hz⟩),fun F fn => ?_⟩
-    have hs := ZF.v_fseq_mem_l I hZF rank limit hω hwV hx space
+    haveₛ hs := ZF.v_fseq_mem_l via [rank, space]
     obtain_dep ⟨z,hz,closed⟩ := test ⟨F,by balance [cover, cw_function_rank_l]⟩ fn
     exact ⟨z.val,hz,(close _ z (points' z.val hz)).mp closed⟩
   · intro h
@@ -149,13 +149,13 @@ theoremₛ cw_rank_absolute_l .. (ρ) (a b : Term d)
   rw [vr_sat_l (ZF.modelsKP hZF) trans nn]
   constructor
   · intro relative
-    obtain_dep ⟨P,hP⟩ := ZF.v_exists_l I hZF (limit.1.mem ha)
-    have hPV := ZF.v_mem_l I hZF hP rank ha
+    obtainₛ P from ZF.v_exists_l I hZF (limit.1.mem ha)
+    haveₛ hPV := ZF.v_mem_l via []
     have eq := vr_agree_l hZF trans (b.eval ρ).property hP
       (fun x hx => cover x (v_transitive_l I rank P hPV x hx)) relative
     exact eq.symm ▸ hP
   · intro actual
-    obtain_dep ⟨B,F,hB,hF,history,_⟩ := vr_source_l hZF rank limit ha actual
+    obtain_dep ⟨B,F,hB,hF,history,_⟩ := fillₛ vr_source_l via []
     exact ⟨B,F,cover B hB,cover F hF,fun t _ => history t⟩
 
 end YesMetaZFC.SetTheory.Stationary

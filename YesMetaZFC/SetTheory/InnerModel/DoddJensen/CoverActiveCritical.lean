@@ -36,10 +36,10 @@ theoremₛ Dj_collapse_m.continuous_l (cb : Rd_entry_d c b t.g)
   obtain_dep ⟨y,_,ly⟩ := x.row_l lv
   exact ⟨u,w,uc,edge,(read y ly).mp (all l y ly (small y ly))⟩
 
-theoremₛ Dj_collapse_m.ord_l (cb : Rd_entry_d c b t.g) (oc : M.IsOrdinal c) : M.IsOrdinal b := by
+theoremₛ Dj_collapse_m.ord_l (cb) (oc : M.IsOrdinal c) : M.IsOrdinal b := by
   transferₛ from oc via t.map.delta using [cb] reading KP.ord0_sat_l
 
-theoremₛ Dj_collapse_m.mem_l {x y} (xy : Rd_entry_d x y t.g) (cb : Rd_entry_d c b t.g)
+theoremₛ Dj_collapse_m.mem_l {x y} (xy : Rd_entry_d x y t.g) (cb)
     (xc : M.mem x c) : M.mem y b := by
   transferₛ from xc via t.map.delta using [xy,cb] reading Formula.satisfies_mem_iff
 
@@ -61,13 +61,13 @@ theoremₛ Dj_iterate_d.small_club_l (mt : M.mem μ θ) (size : M.CardinalLessOr
   obtain_dep ⟨E,cl,fix⟩ := h.fixed_club_l Z hw wt reg last.1
   refine ⟨E,cl,fun i ie => ?_⟩
   obtain_dep ⟨A,P,_,_,si⟩ := h.at_index_l (fix i ie)
-  exact ⟨A,P,h.iterate_l Z si,h.small_stage_l C hw wt reg mt size (cl.1.1 i ie) si⟩
+  exact ⟨A,P,h.iterate_l Z si,(fillₛ h.small_stage_l via [cl.1.1 i ie])⟩
 
 theoremₛ Dj_collapse_m.critical_l (t : Dj_collapse_m k R η L a W N j Ξ)
     (sub : M.MemberSubset Ξ T) (it : M.mem i θ) (early : Dj_iterate_d k d X U i c A P)
     (ec : M.MemberSubset η c) (cb : Rd_entry_d c b t.g) (tt : M.mem τ θ)
     (coords : ∀ ⦃v e⦄, M.mem v η → Rd_entry_d v e j → M.MemberSubset e τ)
-    (mt : M.mem μ θ) (size : M.CardinalLessOrEqual I A μ) :
+    (mt) (size : M.CardinalLessOrEqual I A μ) :
     M.mem b θ ∧ ∀ z, M.mem z b → ∃ u w, M.mem u c ∧ Rd_entry_d u w t.g ∧ M.mem z w := by
   have clip {v f} (ve : M.mem v η) (fa : M.mem f Ξ) (fn : Fn0_d v W f) :=
     early.clip_l Z run it (ec v ve) (sub f fa) fn
@@ -88,6 +88,6 @@ theoremₛ Dj_collapse_m.critical_l (t : Dj_collapse_m k R η L a W N j Ξ)
     · exact (no (ob.transitive _ gt)).elim
   · intro v f ve fa fn
     obtain_dep ⟨p,pa,val⟩ := clip ve fa fn
-    exact val.bound_l Z early.stage_l (ec v ve) pa fn
+    balance [val.bound_l, early.stage_l]
 
 end YesMetaZFC.SetTheory.InnerModel

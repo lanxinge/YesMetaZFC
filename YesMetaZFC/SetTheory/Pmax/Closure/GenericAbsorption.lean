@@ -22,15 +22,15 @@ theoremₛ co_hc_preimage_fixed_l {ω c X R d Y S f a b}
     a = b ∧ Kh_counted_in_d X ω a := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
-  have ww := map.omega_l I Z hw tX tY src dst wX
+  haveₛ ww := map.omega_l via []
   let ρ := envₛ[L | a, ω]
   let η := envₛ[N | b, ω]
-  let φ : Formula 1 2 := kh_counted_m (.bound 1) .newest
+  let φ := set! (x y) ⟪⌜kh_counted_m⌝ₚ(y, x)⟫
   have closed : φ.FreeClosed := kh_counted_closed_l _ _ rfl rfl
   have back : Kh_counted_in_d X ω a := (kh_counted_native_sat_l Z src tX ρ (.bound 1) .newest).mp
-    ((smap_source_l I Z hw src.1 dst.1 map φ closed ρ η (Fin.cases ab (fun _ => ww))).mpr
+    ((smap_source_l I Z hw src.1 dst.1 map φ closed ρ η (by rowₛ)).mpr
       ((kh_counted_native_sat_l Z dst tY η (.bound 1) .newest).mpr hc))
-  exact ⟨map.1.1.1.2 _ _ _ (back.fixed_l Z hw tX tY src dst map wX) ab,back⟩
+  exact ⟨map.1.1.1.2 _ _ _ (fillₛ back.fixed_l via []) ab,back⟩
 
 /-- 末参数集合内的 HC 对象在原普通早期行已有同一值，并在那里属于同一根参数的像。 -/
 theoremₛ co_generic_hc_owner_l {ω Ω z c κ J T Q G H u Y X R P P' x B}
@@ -53,13 +53,13 @@ theoremₛ co_generic_hc_owner_l {ω Ω z c κ J T Q G H u Y X R P P' x B}
   obtain_dep ⟨a,_,ax⟩ := ((cone.toIt_embedding_d.comp_l Z hist.diagram (fun _ h => h) jp jh ig).2 _ _).mp ax₀
   obtain_dep ⟨d,D,S,id,td,sd⟩ := hist.rows i iΩ
   obtain_dep ⟨f,zf⟩ := hist.root_leg_l Z zero iΩ
-  have fm := hist.diagram.elementary z i f c X R d D S zf hist.first id src.1 sd.1
-  have gm := cone.elementary i g d D S ig id sd.1
-  have um := cone.elementary z u c X R zu hist.first src.1
-  have wd := fm.1.1.output_mem_of_pairMember (fm.omega_l I Z hw tr td src sd wX)
-  obtain_dep ⟨r,rc⟩ := co_hc_preimage_fixed_l Z hw td ty sd sy gm wd ax hc
-  obtain_dep ⟨P₀,hP,p₀⟩ := fm.1.1.2.2 P (um.1.1.input_mem_of_pairMember pP)
-  obtain_dep ⟨P₁,_,p₁⟩ := gm.1.1.2.2 P₀ hP
+  haveₛ fm := hist.diagram.elementary via [hist.first, src.1, sd.1]
+  haveₛ gm := cone.elementary .. ig id sd.1
+  haveₛ um := cone.elementary .. zu hist.first src.1
+  chaseₛ as wd : M.mem ω D
+  obtain_dep ⟨r,rc⟩ := fillₛ co_hc_preimage_fixed_l via []
+  chaseₛ [fm.1] at P as ⟨P₀,hP,p₀⟩
+  chaseₛ [gm.1] at P₀ as ⟨P₁,_,p₁⟩
   have eq := um.1.1.1.2 P P₁ P' (cone.commute z i f u g zf zu ig P P₀ P₁ p₀ p₁) pP
   have own := (Smap_d.member_l I Z hw sd sy gm ax (eq ▸ p₁)).mpr xP
   exact_pack ⟨i,d,D,S,f,g,P₀,b,V,iB,id,td,sd,zf,fm,gm,p₀,eq ▸ p₁,r ▸ ax,r ▸ rc,r ▸ own,ty,sy,
@@ -81,24 +81,23 @@ theoremₛ Co_generic_root_d.capture_hc_l {N : Structure.{v}} (W : N.Models ZF)
           ∃ dY S g, M.TransitiveSet Y ∧ Smem_d I dY Y S ∧ Smap_d I (j ω) (j (v 11)) dY (j (v 12)) Y g ∧
             It_comp_d (j (v 14)) g u ∧ Rd_entry_d a a g := by
   have emp x (hx : M.mem x (j z)) : False := by
-    obtain_dep ⟨t,ht,_⟩ := (jf z x).mp hx
-    balance [zero]
+    balance [zero] via [(jf z x).mp hx]
   let KP₀ := ZF.modelsKP W
   let src := image_smem_l j ji jf KP₀ K P.src
   have wD : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   obtain_dep ⟨B,sub,cof,mark⟩ := root.markers
   obtain_dep ⟨i,d,D,S,f,g,X₁,dY,V,iB,id,_,sm,zf,_,gm,xx,_,ag,hc₁,am,ty,sy,comp⟩ :=
-    co_generic_hc_owner_l Z ow emp src (image_transitive_l j jf P.transitive)
-      ((image_member_l j ji jf).mpr wD) root.history root.terminal sub cof edge ax hc
+    (fillₛ co_generic_hc_owner_l via
+      [emp, image_transitive_l j jf P.transitive, (image_member_l j ji jf).mpr wD, root.history, root.terminal])
   obtain_dep ⟨q,gq,U,lt,rfl⟩ := (mark i).mp iB
   obtain_dep ⟨v,av⟩ := root.archives q U lt
   obtain_dep ⟨_,prow⟩ := P.row_l W wf hw
   obtain_dep ⟨_,_,_,_,old,last,tip,_,sm₀,zv,_,_⟩ := cl_chain_archive_read_l W hw P U prow av
-  have keep := root.prefixes q gq U lt v av _ ((image_member_l j ji jf).mpr last.predecessor_mem)
+  haveₛ keep := root.prefixes via [(image_member_l j ji jf).mpr last.predecessor_mem]
   have entry := image_entry_iff_l j ji jf (KP.exists_pair KP₀) Z.1
   have row := (keep.model _).mp ((entry ..).mp tip)
   have eq := root.history.diagram.model_function.2 _ _ _ id row
-  obtain_dep ⟨carrier,_⟩ := smdl_unique_l I (eq ▸ sm.1) (image_smem_l j ji jf KP₀ K sm₀).1
+  obtain_dep ⟨carrier,_⟩ := smdl_unique_l I (eq ▸ sm.1) (fillₛ image_smem_l via [K]).1
   have order := old.diagram.order.forward _ _ (old.diagram.map_bound_l W zv)
   have arr := (keep.arrows _ (order.imp (congrArg j) (image_member_l j ji jf).mpr) _).mp
     ((co_history_leg_iff_l W Z j ji jf).mp zv)
@@ -166,7 +165,7 @@ private theoremₛ co_absorb_archive_l
   have kg := factor ((entry ..).mp kf) kΩ
   have wD : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have wv := em.1.1.output_mem_of_pairMember
-    (em.omega_l I Z ow (image_transitive_l j jf P.transitive) tr' src sm' ((image_member_l j ji jf).mpr wD))
+    (fillₛ em.omega_l via [image_transitive_l j jf P.transitive, (image_member_l j ji jf).mpr wD])
   obtain_dep ⟨z₀,empty,zω⟩ := hw.1.1
   have ez := W.1.eq_of_same_members z₀ z fun x => iff_of_false (empty x) (zero x)
   have zg := gm.natural_l Z ow tr' ty sm' sy wv (j z) ((image_member_l j ji jf).mpr (ez ▸ zω))
@@ -174,7 +173,7 @@ private theoremₛ co_absorb_archive_l
   have stageKP := em.native_models_l Z ow src.1 sm'.1 kp
   obtain_dep ⟨a,aD,aRead,aJ⟩ := (cl_saved_archive_move_l Z ow tr' ty sm' sy stageKP gm
     wv zg kg ag Jg rg).mpr saved
-  obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice fun i => (jf (v 12) (a i)).mp (aD i)
+  obtainₛ b from Classical.axiomOfChoice fun i => (jf (v 12) (a i)).mp (aD i)
   have mv : (fun i => j (b i)) = a := funext fun i => (hb i).2
   have oldCert := (cl_limit_record_image_l K L j ji jf).mpr (mv.symm ▸ aRead)
   have oldIdeal : b 18 = v 15 := ji ((congrFun mv 18).trans aJ)
@@ -203,13 +202,13 @@ theoremₛ Co_generic_root_d.absorb_family_l
   let src := image_smem_l j ji jf L K P.src
   have tr := image_transitive_l j jf P.transitive
   have kp := image_smdl_models_l j ji jf L K P.src.1 P.kpD
-  have fm := cone.elementary _ _ _ _ _ zu root.history.first src.1
+  haveₛ fm := cone.elementary .. zu root.history.first src.1
   have wD : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have ww := (image_member_l j ji jf).mpr wD
   obtain_dep ⟨z₀,empty,zω⟩ := hw.1.1
   have ez := W.1.eq_of_same_members z₀ z fun x => iff_of_false (empty x) (zero x)
   have zz := fm.natural_l Z ow tr ty src sy ww (j z) ((image_member_l j ji jf).mpr (ez ▸ zω))
-  obtain_dep ⟨J',_,jJ⟩ := fm.1.1.2.2 (j P.J.val) ((image_member_l j ji jf).mpr P.J.property)
+  chaseₛ [fm.1, ((image_member_l j ji jf).mpr P.J.property)] at (j P.J.val) as ⟨J',_,jJ⟩
   have srcFamily : ∀ r, M.mem r (j X) → Kh_counted_in_d (j P.D) (j ω) r ∧
       Cl_saved_archive_d (j P.D) (j ω) (j z) (j P.k.val) (j P.a.val) (j P.J.val) r := by
     intro r hr
@@ -222,8 +221,8 @@ theoremₛ Co_generic_root_d.absorb_family_l
   intro x xX
   obtain_dep ⟨cnt,record⟩ := new x xX
   obtain_dep ⟨s,gs,U,lt,v,av,r,X₀,eq,hr,hX,cnt₀,b,S,g,trY,smY,gm,comp,rg⟩ :=
-    Co_generic_root_d.capture_hc_l Z W j ji jf wf hw ow zero P root edge xX cnt
-  obtain ⟨R₀⟩ := qualify s U v av r X₀ hX hr cnt₀
+    (fillₛ Co_generic_root_d.capture_hc_l via [])
+  obtain ⟨R₀⟩ := fillₛ qualify via [U]
   subst x
   exact ⟨r,rfl,co_absorb_archive_l W Z j ji jf wf hw ow zero ord gen P R₀ root gs U av cnt₀ trY smY gm comp rg jJ record⟩
 

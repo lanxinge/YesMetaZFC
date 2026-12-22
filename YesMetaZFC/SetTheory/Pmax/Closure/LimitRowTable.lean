@@ -77,8 +77,8 @@ private theoremₛ cl_limit_record_identify_l {ω Ω z δ a p P₀ α T N G H d 
   obtain_dep ⟨lv,sv,ev,tv,mv,zv,kv,av,jv,_⟩ := cl_limit_record_read_l Z hw P root h
   obtain_dep ⟨h₁,_,h₂,h₃,h₄,h₅,h₁₁,h₁₂,h₁₃,h₁₄⟩ := co_history_unique_l Z wf hw zero P root lv lw
     sv sw ev ew mv mw tv tw zv zw kv kw av aw
-  have m := lv.diagram.elementary z δ (v 14) P.c P.D P.R (v 11) (v 12) (v 13) zv lv.first ev P.src.1 mv.1
-  exact_pack ⟨h₁,h₂,h₃,h₄,h₅,h₁₁,h₁₂,h₁₃,h₁₄,m.1.1.1.2 _ _ _ jv (h₁₄.symm ▸ jw)⟩
+  haveₛ m := lv.diagram.elementary via [lv.first, P.src.1, mv.1]
+  chaseₛ
 
 /-- 独立选取的校验记录只在辅助有界证书上可能不同，原图和末理想由历史唯一性确定。 -/
 theoremₛ cl_limit_record_eq_l {ω Ω z δ a p P₀ : M.Domain}
@@ -86,8 +86,7 @@ theoremₛ cl_limit_record_eq_l {ω Ω z δ a p P₀ : M.Domain}
     {v w : Fin 19 → M.Domain} (h) (h' : Cl_limit_record_d ω z δ a p w) :
     v 1 = w 1 ∧ v 2 = w 2 ∧ v 3 = w 3 ∧ v 4 = w 4 ∧ v 5 = w 5 ∧
       v 11 = w 11 ∧ v 12 = w 12 ∧ v 13 = w 13 ∧ v 14 = w 14 ∧ v 15 = w 15 := by
-  obtain_dep ⟨lw,sw,ew,tw,mw,zw,kw,aw,jw,_⟩ := cl_limit_record_read_l Z hw P root h'
-  balance [cl_limit_record_identify_l]
+  balance [cl_limit_record_identify_l] via [cl_limit_record_read_l Z hw P root h']
 
 end Read
 
@@ -105,9 +104,9 @@ theoremₛ cl_limit_record_theory_l {ω Ω z δ a p : M.Domain}
       Sep_schema_d W ∧ ∃ wY : M.mem ω (v 12), W.IsOmega ⟨ω,wY⟩ ∧
         W.IsHartogsNumber (kp_pair_l src.kp) ⟨δ,src.kappa_mem⟩ ⟨ω,wY⟩ := by
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,_,tip,tr,src,zv,kv,_,jv,_⟩ := cl_limit_record_read_l Z hw P root record
-  have map := hist.diagram.elementary z δ (v 14) P.c P.D P.R (v 11) (v 12) (v 13) zv hist.first tip P.src.1 src.1
-  obtain_dep ⟨κ,L,B,kk,jj,_,row⟩ := root.image_l Z hw tr src map
+  obtain_dep ⟨hist,_,tip,tr,src,zv,kv,_,jv,_⟩ := fillₛ cl_limit_record_read_l via []
+  haveₛ map := hist.diagram.elementary via [hist.first, P.src.1, src.1]
+  obtain_dep ⟨κ,L,B,kk,jj,_,row⟩ := fillₛ root.image_l via []
   have eκ := map.1.1.1.2 _ _ _ kk kv
   have eJ := map.1.1.1.2 _ _ _ jj jv
   subst κ L
@@ -144,7 +143,7 @@ theoremₛ cl_descending_limit_records_l {ω Ω z E}
     yd,ty,sy,zf,wb,tw,sv,zg,kf,kg,ap,aq,readκ,reada,inside⟩ :=
     cl_descending_archive_l CM wf hw zero hΩ P Q chain dom ip jq s.predecessor_mem step
   let φ : BinarySchema 5 := {
-    code := closedₛ cl_initial_archive_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ set! (r i ω z δ a E) ⟪⌜cl_initial_archive_m⌝ₚ(ω, z, δ, a, E, i, r)⟫ }
   let ρ : Env M 5 := ⟨fun i => [ω,z,δ,a,E].get i,fun _ => E⟩
   have sat i r : φ.denote ρ i r ↔ Cl_initial_archive_d ω z δ a E i r := readₛ cl_initial_archive_sat_l K ..
   have wj {j q} (jq : Rd_entry_d j q E) := (dom j).mpr ⟨q,jq⟩
@@ -179,7 +178,7 @@ theoremₛ cl_record_column_l {ω A F} (fn : M.IsSetFunctionFromTo I F ω A)
   obtainₛ C, cf, cr := ⟪i ∈ ω ↦ y ∈ B | Cl_record_column_d[k] (F, i, y)⟫ using I
   case total =>
     intro i iw
-    obtain_dep ⟨r,_,ir⟩ := fn.2.2 i iw
+    chaseₛ [fn] at i as ⟨r,_,ir⟩
     obtain_dep ⟨v,vr⟩ := records i r ir
     exact ⟨v k,⟨r,v,ir,vr,rfl⟩⟩
   case unique =>
@@ -191,9 +190,9 @@ theoremₛ cl_record_column_l {ω A F} (fn : M.IsSetFunctionFromTo I F ω A)
   case bound =>
     intro i y _ iy
     obtain_dep ⟨r,v,ir,vr,vy⟩ := iy
-    exact vy ▸ Rt_tuple_d.members_l (show Rt_tuple_d v r from vr) tr (tr A ab r (fn.output_mem_of_pairMember ir)) k
+    exact vy ▸ Rt_tuple_d.members_l (show Rt_tuple_d v r from vr) tr (tr A ab r (by chaseₛ)) k
   exact ⟨C,cf.1,cf.2.1,fun i y => (cr i y).trans ⟨fun h => h.2,
-    fun ⟨r,v,ir,vr,vy⟩ => ⟨fn.input_mem_of_pairMember ir,⟨r,v,ir,vr,vy⟩⟩⟩⟩
+    fun ⟨r,v,ir,vr,vy⟩ => ⟨by chaseₛ,⟨r,v,ir,vr,vy⟩⟩⟩⟩
 
 /-- 同一张原链上的档案、载体、理想三列及其实际并。 -/
 structure Cl_row_core_d (ω Ω z δ a E F N J X : M.Domain) : Prop where
@@ -274,7 +273,7 @@ theoremₛ cl_descending_limit_table_l ..
     obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
     obtain_dep ⟨_,root'⟩ := Q.row_l Z wf hw
     obtain_dep ⟨_,_,_,_,_,_,eY,_,_,eL⟩ := cl_limit_record_eq_l Z wf hw zero P root cv cr
-    obtain_dep ⟨_,_,_,_,_,_,eW,_,_,eU⟩ := cl_limit_record_identify_l Z wf hw zero Q root' cw next hb wb tw sv zg kg aq kg'
+    obtain_dep ⟨_,_,_,_,_,_,eW,_,_,eU⟩ := fillₛ cl_limit_record_identify_l via [next]
     have ey := v'Y.symm.trans (eY.symm.trans vy)
     have el := v'K.symm.trans (eL.symm.trans vl)
     have ew := eW.symm.trans ww
@@ -287,8 +286,7 @@ theoremₛ cl_descending_limit_table_l ..
     obtain_dep ⟨W,jW⟩ := (nd j).mp jw
     obtain_dep ⟨U,jU⟩ := (jd j).mp jw
     obtain_dep ⟨_,_,⟨f,_,hf⟩,_⟩ := links s.predecessor_mem iy il jW jU
-    obtain_dep ⟨g,hg⟩ := (hΩ.2 δ lim.1).mp bound
-    balance [ZF.exists_compositionInjection Z]
+    balance [ZF.exists_compositionInjection Z] via [(hΩ.2 δ lim.1).mp bound]
   obtain_dep ⟨B,ran⟩ := rd_fun_exists_l K .range N N N
   obtainₛ X, un := ⟪⋃B⟫
   have u x : M.mem x X ↔ ∃ i Y, Rd_entry_d i Y N ∧ M.mem x Y := (un x).trans
@@ -332,7 +330,7 @@ theoremₛ Cl_limit_row_table_d.compatible_l {ω Ω z δ a E F N J X i j Y L U A
     (ay : M.mem A Y) : M.mem A L ↔ M.mem A U := by
   obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp ((h.ideals.2 j).mpr ⟨U,ju⟩)
   have tr := (h.link ij iy il jw ju).2.1
-  exact ⟨fun aL => (tr.1 A aL).2,fun aU => tr.2 A ay aU⟩
+  balance [tr.1, tr.2]
 
 /-- 真实极限行表上的任一行内正集都能作为共同正规超滤子的种子。 -/
 theoremₛ Cl_limit_row_table_d.seed_l {ω Ω z δ a E F N J X i Y L p} (hw h iy il) (py : M.mem p Y) (positive : Id_pos_d δ L p) :

@@ -22,10 +22,10 @@ theoremₛ h_function_l (hZFC : M.Models ZFC) {ω χ H D F} (hω : M.IsOmega ω)
   have fn : M.IsSetFunctionFromTo I F D R := ⟨hf.1, hf.2.1, fun x hx =>
     (hf.2.2 x hx).imp fun y hy => ⟨(hr y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   have hRμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) hDμ fn
-    (fun y hy => ((hr y).mp hy).imp fun x hx => ⟨hf.input_mem_of_pairMember hx, hx⟩)
+    (fun y hy => ((hr y).mp hy).imp fun x hx => ⟨by chaseₛ, hx⟩)
   have hRH := h_small_closed_l I hZFC hω hχ hωχ hH
-    (fun y hy => ((hr y).mp hy).elim fun _ hx => hf.output_mem_of_pairMember hx) hμ hRμ
-  obtainₛ P, hP := ⟪D × R⟫ using I
+    (fun y hy => ((hr y).mp hy).elim fun _ hx => by chaseₛ) hμ hRμ
+  letₛ P := ⟪D × R⟫ using I
   exact ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (h_product_l hZFC hω hχ hωχ hH hD hRH hP) F
     (fun p hp => (hP p).mpr ((InnerModel.fn0_of_function_l (ZF.modelsKP hZF) fn).1 p hp))
 

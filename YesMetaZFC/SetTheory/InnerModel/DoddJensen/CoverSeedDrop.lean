@@ -28,7 +28,7 @@ private theoremₛ dj_seed_step_l {a Y f i} (oa : M.IsOrdinal a)
     (fy : M.mem f Y) (inj : M.IsSetInjectionFromTo I f η i) : Dj_seed_step_d k T η a := by
   obtain_dep ⟨b, _, next⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨W, lw⟩ := Relative.ja_value_exists_l T K b
-  have eq := jh_step_unique_l K step (Relative.ja_successor_l T K oa next lx lw)
+  have eq := jh_step_unique_l K step (fillₛ Relative.ja_successor_l via [K])
   exact ⟨b, W, next, lw, i, ie, f, eq ▸ fy, inj⟩
 
 theoremₛ dj_seed_drop_l {v f} (oe : M.IsOrdinal η) (od : M.IsOrdinal d)
@@ -38,22 +38,22 @@ theoremₛ dj_seed_drop_l {v f} (oe : M.IsOrdinal η) (od : M.IsOrdinal d)
   have base : Dj_no_collapse_d k η T := fun i ie g gt => low i ie g (Relative.ja_seed_l T K ll g gt)
   rcases (Relative.ja_equation_l T K lh f).mp fh with ft | ⟨r, rd, P, lp, Q, step, fq⟩
   · exact (base v ve f ft inj).elim
-  let ρ : Env M 2 := ⟨Fin.cases T (fun _ => η), fun _ => T⟩
+  let ρ := envₛ[T, η]
   let φ : UnarySchema 2 := ⟨closedₛ dj_seed_step_m (.bound 1) (.bound 2) .newest⟩
   have sat a : φ.denote ρ a ↔ Dj_seed_step_d k T η a := readₛ dj_seed_step_sat_l k ..
-  have hit := (sat r).mpr (dj_seed_step_l Z (od.mem rd) lp step ve fq inj)
+  have hit := (sat r).mpr (fillₛ dj_seed_step_l via [od.mem rd])
   obtain_dep ⟨a, oa, h, min⟩ := ZF.ordinal_min_l Z φ ρ (od.mem rd) hit
   have ad : M.mem a d := by
     rcases KP.ordinal_trichotomy_l k oa (od.mem rd) with eq | lt | gt
     · exact eq.symm ▸ rd
-    · exact od.transitive r rd a lt
+    · balance [od.transitive]
     · exact (min r gt hit).elim
   obtain_dep ⟨b, Y, next, ly, i, ie, g, gy, gi⟩ := (sat a).mp h
   obtain_dep ⟨X, lx⟩ := Relative.ja_value_exists_l T K a
-  have move := Relative.ja_successor_l T K oa next lx ly
+  haveₛ move := Relative.ja_successor_l via [K]
   have ea : M.MemberSubset η a := by
     rcases KP.ordinal_trichotomy_l k oe oa with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oa.transitive η lt
     · have sub : M.MemberSubset b η := fun n hn => ((next n).mp hn).elim (oe.transitive a gt n)
         (fun eq => (Z.1.eq_of_same_members n a eq).symm ▸ gt)
@@ -62,7 +62,7 @@ theoremₛ dj_seed_drop_l {v f} (oe : M.IsOrdinal η) (od : M.IsOrdinal d)
   intro u ue z zx zu
   rcases (Relative.ja_equation_l T K lx z).mp zx with zt | ⟨c, ca, R, lr, S, push, zs⟩
   · exact base u ue z zt zu
-  · exact min c ca ((sat c).mpr (dj_seed_step_l Z (oa.mem ca) lr push ue zs zu))
+  · exact min c ca ((sat c).mpr (fillₛ dj_seed_step_l via [oa.mem ca]))
 
 section
 variable (C : M.Models ZFC) {ω μ δ κ τ B j A : M.Domain} {Φ : List Lr_formula}
@@ -92,13 +92,13 @@ theoremₛ Dj_lift_d.seed_drop_l {v u q} {i θ U} (h : Dj_lift_d p ω μ δ κ �
   have oq := (KP.kp_ord_image_l l p Subtype.val im.inj im.full).mp nq.1
   let e : D.Domain := ⟨η, dj_core_ordinal_l z η h.height⟩
   obtain_dep ⟨f, inj⟩ := (nq.2 e (nq.1.mem eq)).mp eq
-  have raw := KP.kp_injection_image_l l p Subtype.val im.inj im.full inj
+  haveₛ raw := KP.kp_injection_image_l via [p, im.inj, im.full, inj]
   obtainₛ Q, sq := ⟪η ×ₖ η⟫
   have red : Dj_reduce_card_d p η v.val f.val := .inl raw
   have wq := oq.transitive η eq ω (h.height.transitive _ ve ω wv)
   have hf := dj_bounded_hered_l C hw wq (nq.isCardinal W J) (v := e) eq sq f.property
     (.inr (red.graph_l z h.height ve sq))
-  obtain_dep ⟨H, region, lh⟩ := seed.level_l C hw wq (nq.isCardinal W J) iq sub
+  obtain_dep ⟨H, region, lh⟩ := fillₛ seed.level_l via [nq.isCardinal W J]
   exact dj_seed_drop_l z h.height oq ll lh (h.no_collapse_l z hw ut ct ln cn) ve ((region _).mpr hf) raw
 
 end

@@ -16,13 +16,13 @@ noncomputable def tf_kappa_s : UnarySchema 5 where
   code := closedₛ set[6] ⟪∃ A C, ⌜sv_last_m⌝ₚ(A) ∧ ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ, C) ∧
     ⌜tf_lower_type_m⌝ₚ(⌜(.bound 5 : Term 6)⌝ₛ, C, ⌜(.bound 4 : Term 6)⌝ₛ,
       ⌜(.bound 2 : Term 6)⌝ₛ, A, ⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫
-noncomputable def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
+noncomputable defₛ tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
   pred_m tf_kappa_s (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))) t
-@[simp] theoremₛ tf_kappa_closed_l {d} (ω κ δ n h t : Term d)
+@[simp] theoremₛ tf_kappa_closed_l .. (ω κ δ n h t)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hd : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (ht : t.freeSupport = []) :
     (tf_kappa_m ω κ δ n h t).FreeClosed :=
-  pred_m_freeClosed tf_kappa_s _ _ (Fin.cases hh (Fin.cases hn (Fin.cases hd (Fin.cases hk (fun _ => hw))))) ht
+  pred_m_freeClosed tf_kappa_s _ _ (by rowₛ) ht
 
 variable (hZF : M.Models ZF) {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) ν X) (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y)
@@ -43,7 +43,7 @@ private theoremₛ tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R 
   let ρ : Env N₀ 6 := ⟨Fin.cases t (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ
     (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩
   have trans := v_transitive_l Q hW
-  have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+  haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
   have hκν := (v_ordinal_l Q hV).transitive δ.val hδν κ.val hκδ
   have hκX := ZF.v_ordinal_mem_l Q hZF hV hκν
   have hων : M.MemberSubset ω ν := fun i hi =>
@@ -76,7 +76,7 @@ theoremₛ tf_kappa_source_l {d} (ρ : Env N₀ d) (w κ δ n h t : Term d) (hw 
       (⟨Fin.cases (t.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ)
         (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))))), fun _ => h.eval ρ⟩ : Env N₀ 6).bound := by
     rowₛ
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_kappa_s.code.erase tf_kappa_s.code.closed env).trans
+  exact (Formula.satisfies_bind _ _ _).trans ((fillₛ Formula.closed_env_l via [tf_kappa_s.code.closed]).trans
     (fillₛ tf_kappa_values_l via [t.eval ρ]))
 
 end YesMetaZFC.SetTheory.Internal
@@ -103,7 +103,7 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
       M.IsSetFunctionFromTo Q f ω Y → (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  let φ : Formula 1 6 := tf_kappa_m (.bound 5) (.bound 2) (.bound 4) (.bound 3) .newest (.bound 1)
+  let φ := set! (x y z u v w) ⟪⌜tf_kappa_m⌝ₚ(w, z, v, u, x, y)⟫
   obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_kappa_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
     (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w)))))
@@ -113,13 +113,13 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
   have hωY := fn.output_mem_of_pairMember fw
   have sfn := fn0_function_l (ZF.modelsKP hZF) fs
   let ρ : Env (smdl_structure_l Q (R := R') upper.1.2.1) 5 :=
-    ⟨Fin.cases ⟨z, fn.output_mem_of_pairMember ft⟩ (Fin.cases ⟨κ, fn.output_mem_of_pairMember fe⟩
-      (Fin.cases ⟨n, fn.output_mem_of_pairMember fv⟩ (Fin.cases ⟨δ, fn.output_mem_of_pairMember fd⟩
+    ⟨Fin.cases ⟨z, by chaseₛ⟩ (Fin.cases ⟨κ, by chaseₛ⟩
+      (Fin.cases ⟨n, by chaseₛ⟩ (Fin.cases ⟨δ, by chaseₛ⟩
         (fun _ => ⟨ω, hωY⟩)))), fun _ => ⟨ω, hωY⟩⟩
   have graph h (hh : M.IsSetFunctionFromTo K h n X)
       (same : ∀ i x, M.mem i n → (M.PairMember K i x h ↔ M.PairMember Q i x f)) : Sx_graph_d Q K s h :=
-    fun i x => ⟨fun hx => (orig i x (hh.input_mem_of_pairMember hx)).mpr ((same i x (hh.input_mem_of_pairMember hx)).mp hx),
-      fun hx => (same i x (sfn.input_mem_of_pairMember hx)).mpr ((orig i x (sfn.input_mem_of_pairMember hx)).mp hx)⟩
+    fun i x => ⟨fun hx => (orig i x (by chaseₛ)).mpr ((same i x (by chaseₛ)).mp hx),
+      fun hx => (same i x (by chaseₛ)).mpr ((orig i x (by chaseₛ)).mp hx)⟩
   have atom (h : (smdl_structure_l Q (R := R') upper.1.2.1).Domain) (same : Sx_graph_d Q K s h.val) :
       Formula.satisfies (ρ.push h) φ ↔ Tt_truth_d Q ω c n s δ D z := by
     let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 6 := ⟨(ρ.push h).bound, (ρ.push h).free⟩
@@ -131,7 +131,7 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
   · chaseₛ
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
-    have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+    haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
       (fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i (hω.transitive (ZF.modelsKP hZF) n hn i hi))) hh)

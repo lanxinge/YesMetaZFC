@@ -130,8 +130,7 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
   have uc : ∀ i, (u i).freeSupport = [] := by rowₛ
   let ψ := force_code_m (.neg φ)
   have ψc : ψ.FreeClosed := force_code_closed_l _ nc
-  have decodeW : ∀ i, (u i).eval τ = (τW.bound i).val :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl head)))
+  have decodeW : ∀ i, (u i).eval τ = (τW.bound i).val := by rowₛ
   have decodeX : ∀ i, (u i).eval η = (ηX.bound i).val := by rowₛ
   have trX := v_transitive_l J rk
   have intForce : Forces_d L₀ Q₀ T₀ v₀ (.neg φ) ρ₀ q₀ :=

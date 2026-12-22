@@ -39,10 +39,7 @@ theoremₛ tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
   have move : Tg_aux_data_d (ρ.bound 21) (ρ.bound 22) (ρ.bound 1) (ρ.bound 24) (ρ.bound 25) := empty ▸ state.move
   have prepared := reset (ρ.bound 19) h (ρ.bound 21) (by
     apply (Formula.closed_env_l tg_aux0_m tg_aux0_closed_l (ρ := _) (η := _) ?_).mp aux
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))))))))))) i)
+    rowₛ)
     ⟨ρ.bound 22, ρ.bound 24, ρ.bound 25, move⟩
   let χ : Env M 10 := ⟨fun i => [ρ.bound 0, ρ.bound 1, ρ.bound 5, ρ.bound 7, ρ.bound 8,
     ρ.bound 9, ρ.bound 10, ρ.bound 21, ρ.bound 19, ρ.bound 6].get i, ρ.free⟩

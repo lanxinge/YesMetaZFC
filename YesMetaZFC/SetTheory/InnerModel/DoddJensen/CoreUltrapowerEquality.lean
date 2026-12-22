@@ -77,7 +77,7 @@ theoremₛ equality_l (x : M.Domain) : Dj_ult_d P x ↔ Dj_core_d k ω x := by
   refine ⟨u.inclusion_l C hw, fun cx => ?_⟩
   have im := u.inner_l C
   obtainₛ o, wo := ⟪ωₛ[L]⟫ via R
-  have eq : o.val = ω := KP.kp_omega_image_eq_l m k Subtype.val im.inj im.full wo hw
+  have eq : o.val = ω := fillₛ KP.kp_omega_image_eq_l via [m, k, im.inj, im.full]
   have wh : M.IsOmega o.val := eq.symm ▸ hw
   have mice s (ms : Dj_mouse_code_d k o.val s) : ∃ t : L.Domain, t.val = s :=
     ⟨⟨s, u.all_mice_l C hw (eq ▸ ms)⟩, rfl⟩
@@ -101,7 +101,7 @@ theoremₛ self_l :
   · intro n φ dp cp ρ σ par
     let τ := image_env_l (M := D) (N := L) f σ
     have one := map.delta dp cp ρ τ par
-    exact one.trans ((delta0_image_l Subtype.val im.inj im.full dp τ).trans
+    exact one.trans ((fillₛ delta0_image_l .. im.inj im.full dp τ).trans
       (delta0_image_l e core.inj core.full dp σ).symm)
 
 theoremₛ target_l (part : P X Y j) : Dj_core_d k ω Y := by

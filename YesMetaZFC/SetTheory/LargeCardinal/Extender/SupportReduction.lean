@@ -31,7 +31,7 @@ theoremₛ Ew_node_d.reduce_l (np : Ew_node_d ω d ζ X p) (cv : M.mem C V)
     ∃ q, Ew_node_d ω d ζ V q ∧ Ew_cmp_d true ω d ζ F p q := by
   obtain_dep ⟨e,fe,hit⟩ := large.point_l Z base
   obtain_dep ⟨x,_,px,_⟩ := np.value_l k fe
-  have low := ja_generated_source_l Z hw ob lv agree.index
+  haveₛ low := ja_generated_source_l via [agree.index]
   obtain_dep ⟨n,a,f,pt,nw,inj,fx,fun'⟩ := np
   obtain_dep ⟨D,dv,sp⟩ := low.space n nw
   obtain_dep ⟨g,gx,gn,keep⟩ := src.retarget_l Z nw sp (agree.sub _ cv) ⟨x,hit x px⟩
@@ -49,7 +49,7 @@ theoremₛ Ew_node_d.reduce_l (np : Ew_node_d ω d ζ X p) (cv : M.mem C V)
   exact nq.unique_l k hu ((Ew_value_d.read_l qt).mpr
     ⟨t,ct,keep t ((sp t).mpr ct.1) y (h y py) ty⟩) qz
 
-theoremₛ Ew_node_d.below_l (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d ζ V q)
+theoremₛ Ew_node_d.below_l (np) (nq : Ew_node_d ω d ζ V q)
     (pq : Ew_cmp_d false ω d ζ F p q) :
     ∃ r, Ew_node_d ω d ζ V r ∧ Ew_cmp_d true ω d ζ F p r := by
   obtain_dep ⟨n,a,f,tag,name⟩ := nq
@@ -58,7 +58,7 @@ theoremₛ Ew_node_d.below_l (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d �
   intro e fe h x px
   obtain_dep ⟨t,ct⟩ := cp0_exists_l k name.2.1.1 fe
   obtain_dep ⟨D,sp,fn⟩ := (name.bound_l tc fc).2.2.2
-  obtain_dep ⟨y,yc,ty⟩ := fn.2.1 t ((sp t).mpr ct.1)
+  chaseₛ [fn, ((sp t).mpr ct.1)] at t as ⟨y,yc,ty⟩
   exact tc _ yc _ (h x y px ((Ew_value_d.read_l tag).mpr ⟨t,ct,ty⟩))
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -125,7 +125,7 @@ private theorem tv_map_get {α β : Type _} (f : α → β) (xs : List α)
   | cons x xs ih =>
     cases i with
     | zero => rfl
-    | succ i => exact ih i (Nat.lt_of_succ_lt_succ h)
+    | succ i => balance [ih]
 
 /-- 有限坐标行逐项嵌入开放语言，长度证书沿列表结构递归。 -/
 def of_slots {c d} (v : Vector (Fin d) c) : TermVector c d where
@@ -326,8 +326,8 @@ termination_by structural formula => formula
   induction formula generalizing targetDepth with
   | falsum | truth => exact Iff.rfl
   | mem left right =>
-      have h := Term.freeSupport_bind_of_closed substitution hClosed left
-      have k := Term.freeSupport_bind_of_closed substitution hClosed right
+      haveₛ h := Term.freeSupport_bind_of_closed .. hClosed left
+      haveₛ k := Term.freeSupport_bind_of_closed .. hClosed right
       exact ⟨fun e => ⟨h ▸ e.1, k ▸ e.2⟩, fun e => ⟨h.symm ▸ e.1, k.symm ▸ e.2⟩⟩
   | atom symbol hStage arguments =>
       balance [TermVector.freeClosed_bind_iff_of_closed]
@@ -336,7 +336,7 @@ termination_by structural formula => formula
   | disj left right ihLeft ihRight
   | imp left right ihLeft ihRight
   | iff left right ihLeft ihRight =>
-      exact and_congr (ihLeft substitution hClosed) (ihRight substitution hClosed)
+      balance [and_congr, ihLeft, ihRight]
   | forallE body ih
   | existsE body ih =>
       balance [ih, Term.liftSubstitution, Term.liftSubstitution_closed]

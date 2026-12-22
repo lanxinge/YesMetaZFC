@@ -13,8 +13,8 @@ private theoremₛ ja_rd_oa_l (z : M.Models ZF) (f : Bool) (B : M.Domain)
     {k} {x y v t}
     (xx : Oa_d f B x) (yy : Oa_d f B y) (vv : Oa_d f B v) (h : Rd_fun_d k x y v t) : Oa_d f B t := by
   let φ : UnarySchema 3 := { code := closedₛ rd_fun_m k (.bound 1) (.bound 2) (.bound 3) .newest }
-  let σ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => v)),fun _ => x⟩
-  exact oa_unique_l z f B φ σ (Fin.cases xx (Fin.cases yy (fun _ => vv))) (fun s => by
+  let σ := envₛ[x, y, v]
+  exact oa_unique_l z f B φ σ (by rowₛ) (fun s => by
     apply (UnarySchema.read_open _ _ σ s).trans
     exact (rd_fun_sat_l z.1 k (σ.push s) (.bound 1) (.bound 2) (.bound 3) .newest).trans
       ⟨fun g => rd_fun_unique_l z.1 g h,fun eq => eq.symm ▸ h⟩)
@@ -85,7 +85,7 @@ theoremₛ ja_oa_l (z f) {B S α X} (o : M.IsOrdinal α) (s : Oa_d f B S)
     code := closedₛ[⟨by decide,ja_value_m_freeClosed _ _ _ rfl rfl rfl,
       ⟨⟨rfl,rfl⟩,oa_closed_l f _ _ rfl rfl⟩⟩] .imp (KP.ord0_m .newest) (.forallE (.imp (ja_value_m (.bound 3) (.bound 1) .newest)
       (Formula.forallMem .newest (oa_m f (.bound 3) .newest)))) }
-  let σ : Env M 2 := ⟨Fin.cases B (fun _ => S),fun _ => S⟩
+  let σ : Env M 2 := envₛ[B, S]
   have sat a : φ.denote σ a ↔ M.IsOrdinal a → ∀ Y, Ja_value_d S a Y → ∀ t, M.mem t Y → Oa_d f B t := by
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_forallMem_iff,ja_value_sat_l,oa_sat_l z.1,KP.ord0_sat_l kp]
@@ -98,9 +98,9 @@ theoremₛ ja_oa_l (z f) {B S α X} (o : M.IsOrdinal α) (s : Oa_d f B S)
   · balance [base]
   · have bo := ao.mem ba
     have h : Oa_d f B V := by
-      let ψ : UnarySchema 2 := { code := closedₛ ja_value_m (.bound 1) (.bound 2) .newest }
-      let τ : Env M 2 := ⟨Fin.cases S (fun _ => b),fun _ => S⟩
-      exact oa_unique_l z f B ψ τ (Fin.cases s (fun _ => oa_ordinal_l z f B bo)) (fun Z => by
+      let ψ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪⌜ja_value_m⌝ₚ(y, z, x)⟫ }
+      let τ : Env M 2 := envₛ[S, b]
+      exact oa_unique_l z f B ψ τ (by rowₛ [s, oa_ordinal_l z f B bo]) (fun Z => by
         apply (UnarySchema.read_open _ _ τ Z).trans
         exact (ja_value_sat_l (τ.push Z) (.bound 1) (.bound 2) .newest).trans
           ⟨fun v => ja_value_unique_l S k v hV,fun e => e.symm ▸ hV⟩)
@@ -127,7 +127,7 @@ theoremₛ ja_rt_op_l (z) {ω B S X}
   let K := kp_pair_l (ZF.modelsKP native)
   have sw : Baire_d K w r := by
     refine ⟨rt_omega_l tr nx z.1 w hw₀,fun f => ?_⟩
-    let σ : Env N 2 := ⟨Fin.cases f (fun _ => w),fun _ => w⟩
+    let σ := envₛ[f, w]
     refine (reals f.val f.property).trans ?_
     exact (rt_function_from_formula_l tr nx z.1 (KP.exists_pair (ZF.modelsKP z))
       σ (.bound 0) (.bound 1) (.bound 1)).symm.trans

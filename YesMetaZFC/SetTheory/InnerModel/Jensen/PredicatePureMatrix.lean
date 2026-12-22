@@ -28,15 +28,15 @@ theoremₛ Rth_arg_d.unique_l (h : Rth_arg_d p F s t) (g : Rth_arg_d p G u v) :
   obtain_dep ⟨_,_,_,_,_,code⟩ := g
   exact ((se_quad_l.mp tag).unique_l (se_quad_l.mp code)).2
 
-theoremₛ Rth_arg_d.mem_l (h : Rth_arg_d p F s t) (tr : M.TransitiveSet X) (px : M.mem p X) :
+theoremₛ Rth_arg_d.mem_l (h) (tr : M.TransitiveSet X) (px : M.mem p X) :
     M.mem F X ∧ M.mem s X ∧ M.mem t X := by
   obtain_dep ⟨_,_,_,_,_,tag⟩ := h
   exact ((se_quad_l.mp tag).mem_l tr px).2
 
-theoremₛ Rth_arg_d.nonempty_l (h : Rth_arg_d p F s t) : ∃ x, M.mem x p := by
+theoremₛ Rth_arg_d.nonempty_l (h) : ∃ x, M.mem x p := by
   balance via [h]
 
-theoremₛ Rth_arg_d.separate_l (h : Rth_arg_d p F s t) (g : Rth_arg_d q G u v) :
+theoremₛ Rth_arg_d.separate_l (h) (g : Rth_arg_d q G u v) :
     ¬ Se_key_d p q := by
   obtain_dep ⟨_,_,e,_,zero,tag⟩ := h
   obtain_dep ⟨_,_,_,_,pair⟩ := se_quad_l.mp tag
@@ -88,7 +88,7 @@ theoremₛ rth_rest_delta_l {d} (u : Term d) (v : Fin 12 → Term d) : (rth_rest
       (.conj (sop0_delta_l ..) (.conj (rth_arg_delta_l ..)
         (.conj (se_write_delta_l ..) (rd_entry0_delta_l ..)))))))
 
-def Rth_eval_d (l : M.Models KP) (X R r u : M.Domain) : Prop :=
+defₛ Rth_eval_d (l) (X R r u : M.Domain) : Prop :=
   ∃ v : Fin 12 → M.Domain, (∀ j, M.mem (v j) X) ∧ Rth_head_d r u v ∧
     ((Rth_rel_d l v ∧ Rd_entry_d (v 7) (v 8) R) ∨ Rth_rest_d l u v)
 

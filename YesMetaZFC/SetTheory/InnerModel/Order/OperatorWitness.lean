@@ -18,9 +18,9 @@ theoremₛ rw_state_local_l (hKP : M.Models KP) {C p q U R} (hC : Rd_closed_d C)
   obtain_dep ⟨A, Q, V, S, ha, hq, hw, hpair⟩ := h
   have he : A = U := (rp_proj_pair_l hKP.1 hp false).mp ha; subst A
   have he : Q = R := (rp_proj_pair_l hKP.1 hp true).mp hq; subst Q
-  obtain_dep ⟨W, hWC, hwt, hw, hV, hS⟩ := rw_successor_local_l hKP hC hc hU hu hR hw
-  have hUe := rd_transitive_enclosed_l hKP hC hU hu
-  have hWe := rd_transitive_enclosed_l hKP hC hWC hwt
+  obtain_dep ⟨W, hWC, hwt, hw, hV, hS⟩ := fillₛ rw_successor_local_l via []
+  haveₛ hUe := rd_transitive_enclosed_l via [hU]
+  haveₛ hWe := rd_transitive_enclosed_l via [hWC]
   have hqe := rd_fun_enclosed_l hKP hC hV hS hV (rd_opair_value_l hKP.1 hpair)
   obtain_dep ⟨B, hBC, hbt, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [U, R, V, S, W, q] (by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -36,7 +36,7 @@ theoremₛ rw_state_local_l (hKP : M.Models KP) {C p q U R} (hC : Rd_closed_d C)
 
 theoremₛ rw_state_in_l (hKP) .. (hC hc hU hu hp hR h) (ρ : Env M 0) :
     Si_cert_d C rw_state_s ρ p q := by
-  obtain_dep ⟨B, hBC, hb, h, hq⟩ := rw_state_local_l hKP hC hc hU hu hp hR h
+  obtain_dep ⟨B, hBC, hb, h, hq⟩ := fillₛ rw_state_local_l via []
   exact ⟨B, hBC, hb, hq, (rw_state_matrix_l hKP ρ p q B).mpr h⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -54,7 +54,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rp_image_d (i : Bool) (X D : M.Domain) : Prop :=
+noncomputable defₛ Rp_image_d (i : Bool) (X D : M.Domain) : Prop :=
   ∀ A, M.mem A D ↔ ∃ p, M.mem p X ∧ Rp_proj_d i p A
 
 theoremₛ rp_image_union_l {i : Bool} {X D U : M.Domain} (hd : Rp_image_d i X D) (hu : Rp_union_d i X U) :
@@ -65,15 +65,14 @@ theoremₛ rp_image_union_l {i : Bool} {X D U : M.Domain} (hd : Rp_image_d i X D
 
 theoremₛ rp_image_bounded_l (hKP : M.Models KP) {C B X} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) (hXC : M.mem X C)
-    (hx : M.MemberSubset X B) (i : Bool) (ρ : Env M 0)
+    (hx : M.MemberSubset X B) (i) (ρ : Env M 0)
     (hv : ∀ p, M.mem p X → ∀ v, Rp_proj_d i p v → M.mem v B) :
     ∃ D, M.mem D C ∧ M.MemberSubset D B ∧ Rp_image_d i X D := by
-  obtain_dep ⟨D, hDC, hd⟩ := si_bounded_image_l hKP hC hc hBC hb hXC hx (S1_binary.of_delta0 (rp_proj_s i)) ρ
+  obtain_dep ⟨D, hDC, hd⟩ := fillₛ si_bounded_image_l via [S1_binary.of_delta0 (rp_proj_s i), ρ]
   refine ⟨D, hDC, fun v h => ((hd v).mp h).1, fun v => ?_⟩
   rw [hd v]
   simp only [S1_binary.of_delta0_matrix_l, rp_proj_schema_l hKP.1]
-  exact ⟨fun ⟨_, p, hp, _, _, h⟩ => ⟨p, hp, h⟩,
-    fun ⟨p, hp, h⟩ => ⟨hv p hp v h, p, hp, p, hx p hp, h⟩⟩
+  balance via []
 
 theoremₛ rp_image_matrix_value_l (hKP ρ i) {X D B}
     (h : (S1_binary.of_delta0 (rp_proj_s i)).image.matrix.toUnarySchema.denote ((ρ.push X).push D) B) :
@@ -87,7 +86,7 @@ theoremₛ rp_image_matrix_value_l (hKP ρ i) {X D B}
     ((S1_binary.sat_l _ ρ X D).mpr ⟨B, h⟩)
   simpa only [Rp_image_d, S1_binary.of_delta0_sat_l, rp_proj_schema_l hKP.1] using hp
 
-noncomputable def Rw_parts_d (ρ : Env M 0) (B F p : M.Domain) : Prop := ∃ X Y D E U R,
+noncomputable defₛ Rw_parts_d (ρ) (B F p : M.Domain) : Prop := ∃ X Y D E U R,
   M.mem X B ∧ M.mem Y B ∧ M.mem D B ∧ M.mem E B ∧ M.mem U B ∧ M.mem R B ∧
   Rd_fun_d .range F F F X ∧ Rp_image_d false Y D ∧ Rp_image_d true Y E ∧
   Rd_fun_d .union D D D U ∧ Rd_fun_d .union E E E R ∧ KPair_d M p U R ∧
@@ -114,8 +113,7 @@ theoremₛ rw_op_read_l (hKP ρ) {T B F p}
   obtain_dep ⟨h, g⟩ := (rw_state_s.image_matrix_l ρ X Y w').mp hY
   apply (rw_state_s.image_matrix_l ρ X Y T).mpr
   have inT z hz := ht w' (ht v hvT w' hWv) z hz
-  exact ⟨fun x hx => (h x hx).imp (fun y hy => ⟨hy.1, hy.2.imp (fun z hz => ⟨inT z hz.1, hz.2⟩)⟩),
-    fun y hy => (g y hy).imp (fun x hx => ⟨hx.1, hx.2.imp (fun z hz => ⟨inT z hz.1, hz.2⟩)⟩)⟩
+  balance via []
 
 theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
     Si_cert_d C rw_op_s ρ F p := by
@@ -128,7 +126,7 @@ theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
       Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ρ Y A := by
     refine_balance [si_image_l, enclosed]
     · intro q hq
-      obtain_dep ⟨z, hz⟩ := rp_proj_total_l hKP i q
+      obtainₛ z from rp_proj_total_l hKP i q
       exact ⟨z, (ha z).mpr ⟨q, hq, hz⟩, q, hb Y hY q hq,
         by balance [Iff.mpr, S1_binary.of_delta0_matrix_l, rp_proj_schema_l, hKP.1]⟩
     · intro z hz

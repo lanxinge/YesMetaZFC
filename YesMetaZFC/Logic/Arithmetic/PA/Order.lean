@@ -14,12 +14,12 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theoremₛ zero_le_m (t : Term signature_m [] Δ .num) : Derives T Γ (le_m zero_m t) :=
+theoremₛ zero_le_m (t : Term signature_m [] Δ .num) : Γ ⊢ₘ[T] (le_m zero_m t) :=
   le_intro_m t (zero_add_m hO t)
 
 theoremₛ le_trans_m {s t u}
-    (h₁ : Derives T Γ (le_m s t)) (h₂ : Derives T Γ (le_m t u)) :
-    Derives T Γ (le_m s u) := by
+    (h₁ : Γ ⊢ₘ[T] (le_m s t)) (h₂ : Γ ⊢ₘ[T] (le_m t u)) :
+    Γ ⊢ₘ[T] (le_m s u) := by
   apply le_elim_m h₁
   rw [le_weaken_m]
   have h₂₁ := Derives.context_weaken_cons (assumption := le_body_m s t)
@@ -34,13 +34,13 @@ theoremₛ le_trans_m {s t u}
     (VariableRenaming.weaken sort_m.num)
     (Derives.assumption (T := T) (Γ := le_body_m s t :: FreshVariable.extendContext sort_m.num Γ)
       List.mem_cons_self))
-  apply le_intro_m (add_m (.fvar (.there .here)) (.fvar .here))
+  apply le_intro_m (add_m vₘ[.there .here] vₘ[.here])
   apply Derives.eq_trans (Derives.eq_symm (add_assoc_m hO _ _ _))
   balance [Derives.eq_trans, add_left_congr_m, Derives.assumption, List.mem_cons_self]
 
 theoremₛ le_antisymm_m ..
-    (h₁) (h₂ : Derives T Γ (le_m t s)) :
-    Derives T Γ (.equal s t) := by
+    (h₁) (h₂ : Γ ⊢ₘ[T] (le_m t s)) :
+    Γ ⊢ₘ[T] (.equal s t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply le_elim_m h₁
   have h₂₁ := Derives.context_weaken_cons (assumption := le_body_m s t)
@@ -51,8 +51,8 @@ theoremₛ le_antisymm_m ..
   apply le_elim_m h₂₁
   let s₂ := (s.weakenFree sort_m.num).weakenFree sort_m.num
   let t₂ := (t.weakenFree sort_m.num).weakenFree sort_m.num
-  let a : Term signature_m [] (.num :: .num :: Δ) .num := .fvar (.there .here)
-  let b : Term signature_m [] (.num :: .num :: Δ) .num := .fvar .here
+  let a : Term signature_m [] (.num :: .num :: Δ) .num := vₘ[.there .here]
+  let b : Term signature_m [] (.num :: .num :: Δ) .num := vₘ[.here]
   let Γ₂ := le_body_m (t.weakenFree sort_m.num) (s.weakenFree sort_m.num) ::
     FreshVariable.extendContext sort_m.num (le_body_m s t :: FreshVariable.extendContext sort_m.num Γ)
   change Derives T Γ₂ (.equal s₂ t₂)
@@ -63,8 +63,8 @@ theoremₛ le_antisymm_m ..
       (Derives.assumption (T := T) (Γ := le_body_m s t :: FreshVariable.extendContext sort_m.num Γ)
         List.mem_cons_self))
   change Derives T Γ₂ (.equal (add_m s₂ a) t₂) at h₁₂
-  have h₂₂ : Derives T Γ₂ (.equal (add_m t₂ b) s₂) := Derives.assumption List.mem_cons_self
-  have h₃ : Derives T Γ₂ (.equal (add_m a b) zero_m) :=
+  have h₂₂ : Γ₂ ⊢ₘ[T] (.equal (add_m t₂ b) s₂) := Derives.assumption List.mem_cons_self
+  have h₃ : Γ₂ ⊢ₘ[T] (.equal (add_m a b) zero_m) :=
     add_left_cancel_m hO s₂ (Derives.eq_trans (Derives.eq_symm (add_assoc_m hO s₂ a b))
       (Derives.eq_trans (add_left_congr_m b h₁₂)
         (Derives.eq_trans h₂₂ (Derives.eq_symm (Q.add_zero_m hQ s₂)))))

@@ -41,7 +41,7 @@ private theoremₛ formula_code_at_of_equality
   let body : SetFormula [SetSort.set] free :=
     formula_code_atₘ(
       depth.weakenBound SetSort.set,
-      (.bvar .here : SetTerm [SetSort.set] free))
+      (bₘ[.here] : SetTerm [SetSort.set] free))
   have hIffRaw :=
     Metatheory.Derives.equality_iff_of_equality
       (T := T) (Γ := Γ) (sort := SetSort.set)
@@ -57,7 +57,7 @@ private theoremₛ successor_of_equality
     (left right hEquality) :
     Γ ⊢ₘ[T] Sₘ(left) ≐ₘ Sₘ(right) := by
   let context : SetTerm [SetSort.set] free :=
-    Sₘ((.bvar .here : SetTerm [SetSort.set] free))
+    Sₘ((bₘ[.here] : SetTerm [SetSort.set] free))
   simpa only [context,
     Term.instantiateTop_app,
     Arguments.instantiateTop_cons,

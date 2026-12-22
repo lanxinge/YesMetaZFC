@@ -77,7 +77,7 @@ theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : 
   let L := smdl_structure_l I (R := R) src.1.2.1
   let V := smdl_structure_l I (R := S) dst.1.2.1
   let E := ext_structure_l (il_weak_names_l k wf Q) U
-  have kV := mh_h_kp_l CM hw reg.isLimitOrdinal wχ hH dst
+  haveₛ kV := mh_h_kp_l via [reg.isLimitOrdinal]
   have forced := co_preparation_cut_force_l CM reg hH dst (Q := Q') (R := T') (z := z') (b := p')
     w (ww.symm ▸ hw) (ww.symm ▸ hκ) (ww.symm ▸ wχ) power ns O' (ww.symm ▸ pr) pQ pz
   have read := co_checked_force_collapse_l Z hw src dst map k.1 kV.1 qw tw zw pw
@@ -89,7 +89,7 @@ theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : 
     (motive := fun i => Rd_entry_d (ρ.bound i).val (σ.bound i).val f)
     (fun i : Fin 4 => by
       simp only [ρ,σ,Fin.addCases_left]
-      exact Fin.cases qw (Fin.cases tw (Fin.cases zw (Fin.cases pw (fun i => Fin.elim0 i)))) i)
+      revert i; rowₛ)
     (fun i : Fin 4 => by simpa only [ρ,σ,Fin.addCases_right] using args i) i
   have pull (φ : Formula 1 8) (cl : φ.FreeClosed) : Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
     balance [smap_source_l, Z, src.1, dst.1]
@@ -100,8 +100,7 @@ theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : 
       intro x
       refine (mv x (w 2)).trans ((power x.val).trans ⟨fun h y hy => (mv y (w 0)).mpr (h y.val ((mv y x).mp hy)),?_⟩)
       intro h y hy
-      obtain ⟨b,hb,rfl⟩ := (full x y).mp hy
-      balance [Iff.mp, mv, w, h]
+      balance via [(full x y).mp hy]
     have sub : V.MemberSubset (w 3) (w 2) := fun x hx => (mv x (w 2)).mpr
       ((power x.val).mpr (((ns x.val).mp ((mv x (w 3)).mp hx)).1))
     let ψ : Formula 1 8 := .conj (Formula.isPowerSet (a 2) (a 0)) (Formula.subset (a 3) (a 2))
@@ -116,7 +115,7 @@ theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : 
   refine ⟨powers,?_⟩
   intro e ei ef ev
   have empty : ∃ a, Name_d L Q a := by
-    obtainₛ a, ha := ⟪∅[L]⟫
+    letₛ a := ⟪∅[L]⟫
     exact ⟨a,name_empty_l L (KP.exists_pair k) Q a ha⟩
   let η : Env E 4 := ⟨e ∘ v,fun _ => e (v 0)⟩
   have truth : Formula.satisfies η co_prepared_cut_m :=

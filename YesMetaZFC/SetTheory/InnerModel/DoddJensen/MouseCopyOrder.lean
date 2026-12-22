@@ -24,12 +24,12 @@ theoremₛ Spred_s0map_d.parameter_progress_l {ω X A c R Y B d S j p q}
   obtainₛ D, moved := ⟪x ∈ p | ¬ rd_entry0_sat_l(x, x, j)⟫
   have dp : M.MemberSubset D p := fun x hx => ((moved x).mp hx).1
   have bd := (moved b).mpr ⟨bp, fun bb => bq ((f.mem_l k sx sy bb pq).mp bp)⟩
-  have px := f.inject.1.input_mem_of_pairMember pq
+  chaseₛ as px : M.mem p X
   obtain_dep ⟨δ, od, read⟩ := KP.ordinal_part_l k tx
   have sub : M.MemberSubset D δ := fun x xd => (read x).mpr ⟨tx p px x (dp x xd), ord x (dp x xd)⟩
   obtain_dep ⟨a, ad, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin dp) sub ⟨b, bd⟩
   obtain ⟨ap, nf⟩ := (moved a).mp ad
-  obtain_dep ⟨y, _, ay⟩ := f.inject.1.2.2 a (tx p px a ap)
+  chaseₛ [f.inject] at a as ⟨y, _, ay⟩
   have oa := ord a ap
   have oy := (f.ordinal_l k sx sy tx ty ay).mp oa
   have lt := (f.ordinal_progress_l Z sx sy tx ty oa ay).resolve_left (fun eq => nf (eq.symm ▸ ay))

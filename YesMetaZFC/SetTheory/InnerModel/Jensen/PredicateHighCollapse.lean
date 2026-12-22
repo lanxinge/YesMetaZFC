@@ -33,20 +33,19 @@ include Z oa lev h xb rb wf
 private theoremₛ merge_l {D} (db : M.mem D B) (sub : M.MemberSubset D X)
     (haveRow : ∀ a, M.mem a D → Ra_witness_d B X R a) :
     ∃ F, M.mem F B ∧ Wc_graph_d X R F ∧ ∀ a, M.mem a D → ∃ y, Rd_entry_d a y F := by
-  let ρ : Env M 2 := ⟨Fin.cases R (fun _ => X), fun _ => X⟩
+  let ρ := envₛ[R, X]
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ .conj (wc_graph0_m (.bound 3) (.bound 2) .newest)
-      (wc_row_m (.bound 1) .newest)
+    code := closedₛ set! (F b R X) ⟪⌜wc_graph0_m⌝ₚ(X, R, F) ∧ ⌜wc_row_m⌝ₚ(b, F)⟫
     delta0 := deltaₛ .conj (wc_graph0_delta_l ..) (wc_row_delta_l ..) }
   have sat a F : φ.denote ρ a F ↔ Wc_graph_d X R F ∧ ∃ y, Rd_entry_d a y F := by
     simp only [schema_read, φ, Formula.satisfies_conj_iff, wc_graph0_sat_l Z.1, wc_row_sat_l Z.1]
     rfl
-  obtain_dep ⟨T, tb, cover⟩ := h db sub φ ρ (Fin.cases rb (fun _ => xb))
+  obtain_dep ⟨T, tb, cover⟩ := h db sub φ ρ (by rowₛ)
     (fun a ha => (haveRow a ha).imp fun F q => ⟨q.1, (sat a F).mpr q.2⟩)
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ wc_graph0_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (F R X) ⟪⌜wc_graph0_m⌝ₚ(X, R, F)⟫
     delta0 := deltaₛ wc_graph0_delta_l .. }
-  obtain_dep ⟨P, pb, sep⟩ := ja_separation_l Z oa lev tb ψ ρ (Fin.cases rb (fun _ => xb))
+  obtain_dep ⟨P, pb, sep⟩ := ja_separation_l Z oa lev tb ψ ρ (by rowₛ)
   have read F : M.mem F P ↔ M.mem F T ∧ Wc_graph_d X R F :=
     (sep F).trans (and_congr_right fun _ => readₛ wc_graph0_sat_l Z.1 ..)
   obtain_dep ⟨F, fb, un⟩ := (ja_value_closed_l K oa lev).1.exists_l k .union pb pb pb
@@ -66,25 +65,23 @@ private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
   refine_balance [wf_rel_ind_l Z]
   intro x xx ih
   apply (sat x).mpr
-  let η : Env M 2 := ⟨Fin.cases x (fun _ => R), fun _ => x⟩
+  let η := envₛ[x, R]
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have xb' := ja_value_trans_l K lev X xb x xx
-  obtain_dep ⟨D, db, sep⟩ := ja_separation_l Z oa lev xb ψ η (Fin.cases xb' (fun _ => rb))
+  obtain_dep ⟨D, db, sep⟩ := ja_separation_l Z oa lev xb ψ η (by rowₛ)
   have pred t : M.mem t D ↔ M.mem t X ∧ Rd_entry_d t x R :=
     (sep t).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   obtain_dep ⟨F, fb, graph, total⟩ := h.merge_l Z oa lev xb rb wf db
     (fun t ht => ((pred t).mp ht).1) (fun t ht =>
       (sat t).mp (ih t ((pred t).mp ht).1 ((pred t).mp ht).2))
   obtain_dep ⟨V, vb, ran⟩ := cl.exists_l k .range fb fb fb
-  let ξ : Env M 4 := ⟨Fin.cases x (Fin.cases F (Fin.cases R (fun _ => X))), fun _ => x⟩
+  let ξ := envₛ[x, F, R, X]
   let χ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 4) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
-      (rd_entry0_m .newest (.bound 1) (.bound 3)))
+    code := closedₛ set! (w y z u v) ⟪∃ x ∈ v, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(x, w, z)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  obtain_dep ⟨y, yb, val⟩ := ja_separation_l Z oa lev vb χ ξ
-    (Fin.cases xb' (Fin.cases fb (Fin.cases rb (fun _ => xb))))
+  obtain_dep ⟨y, yb, val⟩ := ja_separation_l Z oa lev vb χ ξ (by rowₛ)
   have read t : χ.toUnarySchema.denote ξ t ↔ ∃ i, M.mem i X ∧ Rd_entry_d i x R ∧ Rd_entry_d i t F := by
     simp only [schema_read, χ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
@@ -117,7 +114,7 @@ theoremₛ collapse_l {T F} (fn : Fn0_d X T F) (graph : Wc_graph_d X R F)
     · intro pg
       obtain_dep ⟨x, y, pair⟩ := gg.1 p pg
       have xy : Rd_entry_d x y G := ⟨p, pair, pg⟩
-      obtain_dep ⟨z, _, xz⟩ := fn.2.1 x (gg.2 x y xy).1
+      chaseₛ [fn, (gg.2 x y xy).1] at x as ⟨z, _, xz⟩
       obtain rfl := eq xz xy
       obtain_dep ⟨q, qy, qf⟩ := xz
       exact I.unique qy pair ▸ qf
@@ -145,7 +142,7 @@ theoremₛ collect_domain_l : Ra_collect_d B X := by
   obtain_dep ⟨_, g⟩ := sm
   obtain_dep ⟨T, tb, _, cover⟩ := h.collect_l C ok (ZF.exists_compositionInjection Z I f g)
     φ.toBinarySchema ρ total
-  exact ⟨T, tb, cover⟩
+  balance via []
 
 end Ra_high_d
 end

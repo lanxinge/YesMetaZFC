@@ -93,7 +93,7 @@ theoremₛ value_substitute {b f b' f'} (θ : Substitution σ b f b' f') (φ : F
 end BV_str
 
 /-- 原生结构在命题布尔代数中的实际解释。 -/
-noncomputable def native_str {σ : Signature.{u, v, w}} (ℳ : Structure.{u, v, w, x} σ) : BV_str σ Prop where
+noncomputable defₛ native_str {σ} (ℳ : Structure.{u, v, w, x} σ) : BV_str σ Prop where
   Carrier := ℳ.Carrier
   nonempty := ℳ.nonempty
   funcInterp := ℳ.funcInterp

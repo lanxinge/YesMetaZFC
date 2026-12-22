@@ -30,7 +30,7 @@ theoremₛ co_hc_root_count_l {ω Ω z p d D R}
   obtain_dep ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
   have xC := Rt_tuple_d.members_l P.code cover pr 0
   have xQ := tr C cQ P.D xC
-  have fi : M.IsSetInjectionFromTo I f C ω := by chaseₛ
+  chaseₛ as fi : M.IsSetInjectionFromTo I f C ω
   let X : L.Domain := ⟨P.D,xQ⟩
   let A : L.Domain := ⟨C,cQ⟩
   have sub : L.MemberSubset X A := fun x xx => (mem x A).mpr (cover P.D xC x.val ((mem x X).mp xx))
@@ -70,16 +70,16 @@ private theoremₛ co_strength_omega_square_l ..
   have inj : L.IsSetInjectionFromTo (kp_pair_l K) C U Q.w := by
     have g := fn0_function_l K fn
     refine ⟨g,fun p q n pn qn => ?_⟩
-    obtain_dep ⟨a,_,b,_,pab⟩ := grid.1 p (g.input_mem_of_pairMember pn)
-    obtain_dep ⟨a',_,b',_,qab⟩ := grid.1 q (g.input_mem_of_pairMember qn)
+    obtain_dep ⟨a,_,b,_,pab⟩ := grid.1 p (by chaseₛ)
+    obtain_dep ⟨a',_,b',_,qab⟩ := grid.1 q (by chaseₛ)
     have read {v x y : L.Domain} (tag : KPair_d L v x y) (vn : Rd_entry_d v n C) :=
       co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef
         ((co_ad_pair_sat_l K Q.w v n).mpr (by
-          obtain_dep ⟨W,h⟩ := code v (g.input_mem_of_pairMember vn) n (g.output_mem_of_pairMember vn) vn
+          obtain_dep ⟨W,h⟩ := code v (by chaseₛ) n (by chaseₛ) vn
           balance via [h])))
     obtain_dep ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
     exact kpair_unique_l L K.1 pab ((ei aa).symm ▸ (ei bb).symm ▸ qab)
-  let ρ : Env L 2 := ⟨Fin.cases Q.w (fun _ => U),fun _ => Q.w⟩
+  let ρ := envₛ[Q.w, U]
   have product : Oc_grid_d (ρ.bound 0).1 (ρ.bound 1).1 := by transferₛ from grid via Q.src
   have g := (oc_grid_read_l Z.1 (KP.exists_pair K₀)).mp product
   have j := (co_injection_inside_l Z Q.src Q.transitive K U.property Q.w.property C.property).mp inj
@@ -122,13 +122,13 @@ theoremₛ co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j}
   have alg := native.theory.algebra_l I K₀ Q.transitive Q.src
   have all := co_history_rows_counted_l Z wf hw zero Q.src Q.transitive K alg wQ uQ dQ prod num aQ nQ gQ bQ
     diag cert zc P.src.1 eQ ei oΘ small
-  obtain_dep ⟨F,inc,read,_⟩ := co_history_regular_l Z hw diag lin zero zc row rows steps limits
+  obtain_dep ⟨F,inc,read,_⟩ := fillₛ co_history_regular_l via []
   have eq : l = Q.k.val := by
     rcases (diag.order.ordinal.mem last.predecessor_mem).trichotomy Z.1 oΘ (KP.difference_exists_d K₀)
         (KP.intersection_exists_d K₀ l Q.k.val) with h | lt | gt
     · exact Z.1.eq_of_same_members _ _ h
     · obtain_dep ⟨s,sQ,si⟩ := all l d Y S last.predecessor_mem lt ld dst.1
-      have yQ := (diag.elementary z l j P.c P.D P.R d Y S zj zc ld P.src.1 dst.1).1.1.output_mem_of_pairMember height
+      have yQ := (fillₛ diag.elementary via [P.src.1, dst.1]).1.1.output_mem_of_pairMember height
       -- 末行载体由完备档案的同一个共同界读出。
       obtain_dep ⟨⟨_,nB,_,_,_,_⟩,m,_,_,_,_⟩ := cert
       obtain_dep ⟨Y',yB,S',_,hs,_⟩ := m l last.predecessor_mem d (nB.bound_l ld).2 ld
@@ -168,11 +168,11 @@ theoremₛ co_strength_full_length_l {ω Ω z p q}
         It_map_d G i Q.k.val f → M.mem X Q.D ∧ M.mem f Q.D) := by
   obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
   obtain_dep ⟨α,T,N,G,H,l,d,Y,S,j,J',_,_,B,last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace,aQ,_,_,rows,own,_,
-    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,cert⟩ := co_strength_normalized_inside_l CM hw zero P Q row pq
-  have h := co_strength_last_height_l Z hw P Q diag zc ld tr sm zj jJ trace
-  obtain ⟨rfl,count,_⟩ := co_strength_end_index_l Z wf hw zero P Q row pq.1 diag last lin zc rows steps limits ld sm zj h aQ nQ gQ bQ cert
+    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,cert⟩ := fillₛ co_strength_normalized_inside_l via []
+  haveₛ h := co_strength_last_height_l via [jJ]
+  obtain ⟨rfl,count,_⟩ := fillₛ co_strength_end_index_l via [pq.1]
   have hist : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H :=
     ⟨diag,lin,zc,rows,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
-  exact_pack ⟨α,T,N,G,H,B,d,Y,S,j,J',last,diag,zc,ld,tr,sm,zj,h,ab,jJ,trace,aQ,tQ,nQ,gQ,hQ,bQ,yQ,jQ,cert,count,hist,own⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

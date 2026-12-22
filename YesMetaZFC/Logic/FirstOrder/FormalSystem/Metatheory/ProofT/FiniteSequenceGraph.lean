@@ -44,15 +44,15 @@ structure FiniteSequenceEvaluationSupport (T : SetTheory)
     ∀ {sentence}, finite_sequence_formal_system_theory sentence → T sentence
 
 /-- 有限图项满足函数图与递归构造相等的对象条件。 -/
-noncomputable def finite_sequence_graph_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_graph_condition {bound free}
     (start : Nat) (elements : List (SetTerm bound free))
     (graph : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_condition graph ∧ₘ
     (graph ≐ₘ standard_sequence_from start elements)
 
 /-- 有限图中元素成员的直接对象条件。 -/
-noncomputable def finite_sequence_graph_member_condition {bound free : SetContext}
-    (start : Nat) (elements : List (SetTerm bound free))
+noncomputable defₛ finite_sequence_graph_member_condition ..
+    (start elements)
     (member : SetTerm bound free) : SetFormula bound free :=
   member ∈ₘ standard_sequence_from start elements
 

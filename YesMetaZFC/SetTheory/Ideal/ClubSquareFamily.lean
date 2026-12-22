@@ -78,13 +78,13 @@ theoremₛ oc_shelah_family_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   intro α an μ mk cf
   have at' := (small α).mpr ⟨an,(oc_short_limit_cf_l I C reg.isCardinal.1 cf).mpr mk⟩
   obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
-  obtain_dep ⟨E,ce,ready⟩ := oc_shelah_ready_l I C hw wk reg next small gf gd α at' cof.isLimitOrdinal
-  obtain_dep ⟨i,ie,ci⟩ := oc_club_cf_member_l I C reg rd dk ce
+  obtain_dep ⟨E,ce,ready⟩ := fillₛ oc_shelah_ready_l via [cof.isLimitOrdinal]
+  obtain_dep ⟨i,ie,ci⟩ := fillₛ oc_club_cf_member_l via []
   have ik := ce.1.1 i ie
   obtain_dep ⟨H,_,ih⟩ := fn.2.2 i ik
   have hc := get i H ih
   obtain_dep ⟨B,ab⟩ := (hc.2.1 α).mp an
-  obtain ⟨good,direct⟩ := ready i ie δ wd ci H hc B ab
+  obtain ⟨good,direct⟩ := fillₛ ready via []
   obtain_dep ⟨S,_,as'⟩ := gf.2.2 α an
   have series := gd α S as'
   obtain_dep ⟨D,id'⟩ := (series.1.2.1 i).mp ik

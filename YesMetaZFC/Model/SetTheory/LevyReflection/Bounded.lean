@@ -7,16 +7,16 @@ import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 
-noncomputable def lr_truth_s (φ : UnarySchema 1) : BinarySchema 1 where
+noncomputable defₛ lr_truth_s (φ : UnarySchema 1) : BinarySchema 1 where
   code := closedₛ[lr_rel_closed_l φ.code.erase φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 2) (Fin.cases .newest (fun _ => .bound 1))
 
-noncomputable def Lr_truth_d {M : Structure} (φ : UnarySchema 1) (X q y : M.Domain) : Prop :=
+noncomputable defₛ Lr_truth_d {M : Structure} (φ) (X q y : M.Domain) : Prop :=
   (lr_truth_s φ).denote (⟨fun _ => X, fun _ => X⟩ : Env M 1) q y
 
-noncomputable def lr_truth_m {d} (φ : UnarySchema 1) (X q y : Term d) : Formula 1 d :=
+noncomputable defₛ lr_truth_m {d} (φ) (X q y : Term d) : Formula 1 d :=
   binary_pred_m (lr_truth_s φ) (fun _ => X) q y
 
-@[simp] theoremₛ lr_truth_closed_l {d} (φ : UnarySchema 1) (X q y : Term d)
+@[simp] theoremₛ lr_truth_closed_l {d} (φ X q y)
     (hX : X.freeSupport = []) (hq : q.freeSupport = []) (hy : y.freeSupport = []) :
     (lr_truth_m φ X q y).FreeClosed := by balance [binary_pred_closed_l]
 
@@ -44,9 +44,8 @@ theoremₛ lr_truth_reflect_l {M : Structure} {𝒞 : OrderedPairConvention} (I 
   simp only [Lr_truth_d, BinarySchema.denote_iff, UnarySchema.denote_iff, schema_read, lr_truth_s]
   exact (lr_rel_decode_l I hM hR ht φ.code.erase φ.code.closed (η.push ⟨y, hy⟩)
     (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push q).push y) (.bound 2)
-    (Fin.cases .newest (fun _ => .bound 1)) rfl (Fin.cases rfl (fun _ => rfl))).trans
+    (Fin.cases .newest (fun _ => .bound 1)) rfl (by rowₛ)).trans
     (lr_model_l I hM hR ht φ.code.erase φ.code.closed hr
-      ((⟨fun _ => q, fun _ => q⟩ : Env M 1).push y) (η.push ⟨y, hy⟩)
-      (Fin.cases rfl (fun _ => rfl))).symm
+      ((⟨fun _ => q, fun _ => q⟩ : Env M 1).push y) (η.push ⟨y, hy⟩) (by rowₛ)).symm
 
 end YesMetaZFC.SetTheory

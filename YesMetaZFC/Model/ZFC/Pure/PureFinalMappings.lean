@@ -45,7 +45,7 @@ theoremₛ mapping_predicate (hℳ) (function source target : Carrier ℳ) :
     (PureMappingDefinitions.isMapping_correct function source target)
 
 theoremₛ coordinate_semantics (𝒩 : Structure.{0,0,0,x} S) (coordinate) (a output : 𝒩.Carrier s) :
-    (relation_coordinate_spec coordinate (.fvar (.there .here)) (.fvar .here)).satisfies
+    (relation_coordinate_spec coordinate vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔
         Mem 𝒩 element (𝒩.funcInterp .union (.cons (𝒩.funcInterp .union (.cons a .nil)) .nil)) ∧
@@ -55,7 +55,7 @@ theoremₛ coordinate_semantics (𝒩 : Structure.{0,0,0,x} S) (coordinate) (a o
   cases coordinate <;> rfl
 
 theoremₛ function_semantics (𝒩 a) :
-    (is_function_condition (.fvar .here)).satisfies
+    (is_function_condition vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       𝒩.relInterp .isRelation (.cons a .nil) ∧ ∀ input left right,
         (Mem 𝒩 (𝒩.funcInterp .orderedPair (.cons input (.cons left .nil))) a ∧
@@ -68,10 +68,10 @@ theoremₛ function_semantics (𝒩 a) :
 theoremₛ coordinate_specification (hℳ coordinate a output) (hRelation : PureKuratowski.IsRelation ℳ a) :
     (PureRelationCoordinates.coordinateGraph coordinate).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env ℳ [] [setSort,setSort]) ↔
-    (relation_coordinate_spec coordinate (.fvar (.there .here)) (.fvar .here)).satisfies
+    (relation_coordinate_spec coordinate vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env (E hℳ).model [] [s,s]) := by
-  apply (PureCoordinateSpecifications.coordinate_spec coordinate output a _ _ hRelation
-    (union_value hℳ a) (union_value hℳ (F hℳ .union (.cons a .nil)))).trans
+  apply (fillₛ PureCoordinateSpecifications.coordinate_spec via
+    [coordinate, output, union_value hℳ a, union_value hℳ (F hℳ .union (.cons a .nil))]).trans
   apply Iff.trans ?_ (coordinate_semantics (E hℳ).model coordinate a output).symm
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun pair => and_congr Iff.rfl (projection_value hℳ coordinate pair element)))))

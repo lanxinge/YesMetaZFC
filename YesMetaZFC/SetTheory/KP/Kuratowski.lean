@@ -17,10 +17,10 @@ set_predicate pair0_native_d / pair0_m (p x y) in M satisfies pair0_native_sat_l
   ⟪x ∈ p ∧ y ∈ p ∧
     ∀ x3 ∈ p, Formula.satisfies_extensionalEq_iff_eq(x3, x) ∨ Formula.satisfies_extensionalEq_iff_eq(x3, y)⟫
 
-theorem pair0_delta_l {n} (p x y : Term n) : Formula.IsDelta0 (pair0_m p x y) :=
+theoremₛ pair0_delta_l {n} (p x y : Term n) : Formula.IsDelta0 (pair0_m p x y) :=
   .conj (.mem _ _) (.conj (.mem _ _) (.forallMem _ (.disj (.atom _ _ _) (.atom _ _ _))))
 
-theorem pair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
+theoremₛ pair0_sat_l (hE : Extensional M) .. (ρ : Env M n) (p x y) :
     Formula.satisfies ρ (pair0_m p x y) ↔ Pair_d M (p.eval ρ) (x.eval ρ) (y.eval ρ) := by
   simp only [pair0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken,
@@ -31,10 +31,10 @@ theorem pair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
 set_predicate kpair0_native_d / kpair0_m (p x y) in M satisfies kpair0_native_sat_l :=
   ⟪∃ x3 ∈ p,  ∃ x4 ∈ p, pair0_sat_l(x3, x, x) ∧ pair0_sat_l(x4, x, y) ∧ pair0_sat_l(p, x3, x4)⟫
 
-theorem kpair0_delta_l {n} (p x y : Term n) : Formula.IsDelta0 (kpair0_m p x y) :=
+theoremₛ kpair0_delta_l .. (p x y) : Formula.IsDelta0 (kpair0_m p x y) :=
   .existsMem _ (.existsMem _ (.conj (pair0_delta_l ..) (.conj (pair0_delta_l ..) (pair0_delta_l ..))))
 
-theorem kpair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
+theoremₛ kpair0_sat_l (hE) .. (ρ p x y) :
     Formula.satisfies ρ (kpair0_m p x y) ↔ KPair_d M (p.eval ρ) (x.eval ρ) (y.eval ρ) := by
   simp only [kpair0_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair0_sat_l hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
@@ -47,10 +47,10 @@ theorem kpair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
 
 namespace KP
 
-theorem krow_exists_l (hKP : M.Models KP) (x Y : M.Domain) :
+theoremₛ krow_exists_l (hKP : M.Models KP) (x Y : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
+    code := closedₛ set! (p y x) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     delta0 := deltaₛ kpair0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have hφ y p : φ.toBinarySchema.denote ρ y p ↔ KPair_d M p x y := by
@@ -69,7 +69,7 @@ private set_predicate krow_native_d / krow_m (D x Y) in M using hKP, hKP.1 satis
 
 end
 
-private theorem krow_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (D x Y : Term n) :
+private theoremₛ krow_sat_l (hKP) .. (ρ) (D x Y : Term n) :
     Formula.satisfies ρ (krow_m D x Y) ↔
       ∀ p, M.mem p (D.eval ρ) ↔ ∃ y, M.mem y (Y.eval ρ) ∧ KPair_d M p (x.eval ρ) y := by
   simp only [krow_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
@@ -85,10 +85,10 @@ private theorem krow_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (D x Y : Term 
     exact ⟨p, (h p).mpr ⟨y, hy, hp⟩, hp⟩
 
 /-- KP 已足以构造标准 Kuratowski 笛卡尔积。 -/
-theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
+theoremₛ kprod_exists_l (hKP) (X Y : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ krow_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (D x Y) ⟪⌜krow_m⌝ₚ(D, x, Y)⟫
     delta0 := deltaₛ .conj (.forallMem _ (.existsMem _ (kpair0_delta_l ..)))
       (.forallMem _ (.existsMem _ (kpair0_delta_l ..))) }
   let ρ : Env M 1 := ⟨fun _ => Y, fun _ => Y⟩
@@ -103,10 +103,10 @@ theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
   obtain_dep ⟨D, hD⟩ := exists_union hKP C
   refine ⟨D, fun p => (hD p).trans ?_⟩
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨x, hx, y, hy, hp⟩
     obtain_dep ⟨B, hB⟩ := krow_exists_l hKP x Y
-    exact ⟨B, (hC B).mpr ⟨x, hx, (hφ x B).mpr hB⟩, (hB p).mpr ⟨y, hy, hp⟩⟩
+    balance via []
 
 end KP
 end YesMetaZFC.SetTheory

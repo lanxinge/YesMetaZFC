@@ -38,7 +38,7 @@ theoremₛ boundedNext_satisfies (env body limit) :
   rw [Formula.satisfies_weakenFree, Formula.satisfies_abstractFreeTop]
 
 theoremₛ bounded_zero_derives (body) :
-    Derives intrinsic_zfc_theory [] (ObjectBoundedReflection.zeroBody body) := by
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectBoundedReflection.zeroBody body) := by
   apply source_complete
   intro 𝒩 h𝒩 env
   apply (boundedAt_satisfies _ _ _).mpr
@@ -46,7 +46,7 @@ theoremₛ bounded_zero_derives (body) :
   exact False.elim (empty_spec h𝒩 input hi)
 
 theoremₛ bounded_step_derives (body) :
-    Derives intrinsic_zfc_theory [] (.imp (ObjectBoundedReflection.allBody body)
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (ObjectBoundedReflection.allBody body)
       (.imp body (ObjectBoundedReflection.nextBody body))) := by
   apply source_complete
   intro 𝒩 h𝒩 env
@@ -85,7 +85,7 @@ theoremₛ bounded_zero (h𝒩 body values) (hv : NumeralValues 𝒩 values)
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.allBody body)) := by
   have he := (PureSourceNumeralSyntax.zero_iff h𝒩 hn).mp hg
   rw [he, boundedBody_code]
-  have hp := specialize_values h𝒩 _ (bounded_zero_derives body) hv
+  haveₛ hp := specialize_values via [bounded_zero_derives body]
   have hc : formula 𝒩 values (ObjectBoundedReflection.zeroBody body) =
       ObjectBoundedReflection.allCode (node 𝒩) (formula 𝒩 values body.abstractFreeTop) (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by
     change ObjectBoundedReflection.allCode (node 𝒩) (formula 𝒩 values body.abstractFreeTop)
@@ -101,7 +101,7 @@ theoremₛ bounded_step (h𝒩 body values hv)
     (hBody : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) body)) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend (PureSourceNumeralSyntax.next 𝒩 named) values)
       (ObjectBoundedReflection.allBody body)) := by
-  have he := numeralValues_prepend hv hi hn hg
+  haveₛ he := numeralValues_prepend via []
   have hp := values_modus_ponens (values := ObjectCodeInstantiation.prepend named values) h𝒩 body _ he hBody
     (reflection_rule h𝒩 _ he (bounded_step_derives body) hAll)
   rwa [boundedNext_code h𝒩] at hp
@@ -161,9 +161,9 @@ theoremₛ bundleAt_agrees (h𝒩 args body names)
       (names i).eval (templateEnv args : Env (canonical h𝒩) [] parameters))
     {limit : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) :
     (ObjectBoundedReflection.bundleAt ReducedProofPresentation.presentation.graph body
-      (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) ↔
+      (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) ↔
     (ObjectBoundedReflection.bundleAt ReducedProofPresentation.presentation.graph body
-      (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).satisfies (templateEnv (.cons limit args) : Env (canonical h𝒩) [] _) := by
+      (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).satisfies (templateEnv (.cons limit args) : Env (canonical h𝒩) [] _) := by
   rw [bundleAt_satisfies, bundleAt_satisfies]
   apply imp_congr
   · apply forall_congr'; intro input
@@ -217,32 +217,32 @@ theoremₛ bounded_bundle_parameters (h𝒩 args body names)
     funext (fun i => weakened_parameter_eval (𝒩 := 𝒩) args value (names i))
   let property : SetOpenFormula (.set :: parameters) :=
     ObjectBoundedReflection.bundleAt ReducedProofPresentation.presentation.graph body
-      (fun i => (names i).weakenFree SetSort.set) (.fvar .here)
+      (fun i => (names i).weakenFree SetSort.set) vₘ[.here]
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) →
       property.satisfies (templateEnv (.cons input args) : Env 𝒩 [] _) := by
     refine_balance [PureSourceInduction.induction]
     · intro input hi
       balance [bundleAt_agrees, numeralValues_natural]
     · apply (bundleAt_satisfies (templateEnv (.cons (z 𝒩) args) : Env 𝒩 [] _) body
-        (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mpr
+        (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mpr
       intro _ named hn hg
       rw [hNames]
       balance [bounded_zero]
     · intro limit hl hProperty
       apply (bundleAt_satisfies (templateEnv (.cons (suc 𝒩 limit) args) : Env 𝒩 [] _) body
-        (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mpr
+        (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mpr
       intro hInputs named hn hg
       obtain_dep ⟨prior, hp, hPrior, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hn).mp hg
       have hPrevious := (bundleAt_satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) body
-        (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mp hProperty
+        (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mp hProperty
       rw [hNames] at hInputs hPrevious ⊢
       apply bounded_step h𝒩 body _ hv hl hp hPrior
       · exact hPrevious
           (fun input hi hm code hc hg => hInputs input hi ((successor_spec h𝒩 limit input).mpr (Or.inl hm)) code hc hg)
           prior hp hPrior
-      · exact hInputs limit hl ((successor_spec h𝒩 limit limit).mpr (Or.inr rfl)) prior hp hPrior
+      · exact fillₛ hInputs via [(successor_spec h𝒩 limit limit).mpr (Or.inr rfl)]
   have h := (bundleAt_satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) body
-    (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mp (hAll limit hl)
+    (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mp (hAll limit hl)
   rw [hNames] at h
   balance [h]
 

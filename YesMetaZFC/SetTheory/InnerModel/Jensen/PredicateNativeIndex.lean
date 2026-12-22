@@ -58,7 +58,7 @@ theoremₛ Ra_ix_d.read_l (Z : M.Models ZF) {ω U b X η P t Y θ Q H a m F r G 
     exact ⟨p,lp,o,v,i,j,t,op,ij,((sq.codes_l Z i j t).mpr it).1,((sq.codes_l Z o t x).mpr ot).1⟩
   have hg : Sc_rows_d I ω m F G := ⟨Gf.mono_target_l I (hw.transitive k b bw),fun l x => ⟨
     fun lx => ⟨fn.bound_l lx |>.1,rhs lx⟩,fun ⟨lm,p,lp,pz⟩ => by
-      obtain_dep ⟨y,_,ly⟩ := Gf.2.2 l lm
+      chaseₛ [Gf] at l as ⟨y,_,ly⟩
       obtain_dep ⟨p',lp',py⟩ := rhs ly
       have eq := hF.2.1.2.1.2 l p p' lp lp'
       subst p'
@@ -85,10 +85,10 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   obtain ⟨hm,hF,hr⟩ := sformula_unique_l I Z.1 ha' ha
   subst n F' r'
   obtain ⟨hg,seq,cz⟩ := rest
-  have cw := oc_seq_natural_l I Z hw hg.1 seq
-  have zw := oc_pair_natural_l I Z hw cw rw cz
+  haveₛ cw := oc_seq_natural_l via [hg.1]
+  haveₛ zw := oc_pair_natural_l via [cz]
   obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z (ow.mem zw) (ow.mem iw)
-  have jw := oc_pair_natural_l I Z hw zw iw idx
+  haveₛ jw := oc_pair_natural_l via [idx]
   obtain_dep ⟨s,sw,small⟩ := sbound_exists_l I Z hw ha.2.1
   obtain_dep ⟨v,vw,cap⟩ := oc_range_nat_bound_l Z hw mw hg.1
   obtain_dep ⟨b,bw,cap'⟩ := kp_list_omega_bound_l k hw [s,v,c,r,z,i,m]
@@ -99,15 +99,15 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   have inc x (xv : M.mem x v) : M.mem x b := (ow.mem bw).transitive v (top _ (by simp)) x xv
   obtainₛ X, xp := ⟪b × b⟫ using I
   obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem bw) xp
-  obtain ⟨xB,ηB,pB⟩ := rd_nat_square_mem_l Z hw tr cl nat bw sq
-  have GB := rd_finite_seq_mem_l Z hw cl (nat _ mw) mw (hg.1.mono_target_l I nat)
+  obtain ⟨xB,ηB,pB⟩ := fillₛ rd_nat_square_mem_l via []
+  haveₛ GB := rd_finite_seq_mem_l via [nat _ mw, hg.1.mono_target_l I nat]
   have FB := (ha.1.mem_l M tr (rd_sformula_mem_l Z hw cl nat ha)).1
   obtain_dep ⟨U,uB,tu,fu⟩ := ja_transitive_enclosure_l Z hB FB
   obtain_dep ⟨U',uB',tu',_,inside⟩ := rd_finite_enclosed_l k cl uB tu [F,b,m] (by
     intro x hx
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with e | e | e
-    · exact ja_transitive_enclosure_l Z hB (e.symm ▸ FB)
+    · balance [ja_transitive_enclosure_l]
     · exact ja_transitive_enclosure_l Z hB (e.symm ▸ nat b bw)
     · exact ja_transitive_enclosure_l Z hB (e.symm ▸ nat m mw))
   have fU := inside F (by simp)
@@ -117,7 +117,7 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
     exact ⟨p,(rd_entry_transitive_l tu' fU ip).2,ip⟩⟩
   have prog := fb_program_of_l k ha.2.1 bw (fun i a b h =>
     ⟨sU (small i a b h).1,sU (small i a b h).2⟩) ffn
-  obtain_dep ⟨t,Y,θ,Q,H,tB,yB,θB,qB,hB',cert⟩ := ja_nat_seq_cert_l Z hw oa hB (nat c cw) hg.1 mw seq
+  obtain_dep ⟨t,Y,θ,Q,H,tB,yB,θB,qB,hB',cert⟩ := fillₛ ja_nat_seq_cert_l via [nat c cw, hg.1]
   have hb : KP.N0_d b := by
     obtain_dep ⟨o,ho,read⟩ := KPi.exists_omega_l K
     exact (read b).mp ((ho.eq_l Z.1 hw).symm ▸ bw)
@@ -137,16 +137,16 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   obtain_dep ⟨i',i'w,j',j'w,ij'⟩ := (hS q).mp qS
   obtain ⟨ei,ej⟩ := kpair_injective_l M ij' ij
   subst i' j'
-  have tw := oc_pair_natural_l I Z hw i'w j'w it
+  haveₛ tw := oc_pair_natural_l via [it]
   have lift {a c} (aw : M.mem a ω) (cw : M.mem c ω) (sub : M.MemberSubset a c) (cb : M.mem c b) : M.mem a b := by
     rcases KP.ordinal_trichotomy_l k (ow.mem aw) (ow.mem cw) with eq | lt | lt
     · exact eq.symm ▸ cb
     · exact (ow.mem bw).transitive c cb a lt
     · exact (KP.mem_irrefl_d k c (sub c lt)).elim
-  have ob := lift ow' (hg.1.output_mem_of_pairMember lx) (oc_pair_left_bound_l I Z hw ow' tw ot) xb
-  have tb := lift tw (hg.1.output_mem_of_pairMember lx) (oc_pair_right_bound_l I Z hw ow' tw ot) xb
-  have ib := lift i'w tw (oc_pair_left_bound_l I Z hw i'w j'w it) tb
-  have jb := lift j'w tw (oc_pair_right_bound_l I Z hw i'w j'w it) tb
+  have ob := lift ow' (by chaseₛ [hg.1]) (oc_pair_left_bound_l I Z hw ow' tw ot) xb
+  have tb := lift tw (by chaseₛ [hg.1]) (oc_pair_right_bound_l I Z hw ow' tw ot) xb
+  haveₛ ib := lift via [oc_pair_left_bound_l I Z hw i'w j'w it]
+  haveₛ jb := lift via [oc_pair_right_bound_l I Z hw i'w j'w it]
   exact ⟨p,pU,lp,o,ob,q,(op.mem_l M tu' pU).2,i,ib,j,jb,t,tb,op,ij,(sq.entry_l Z ib jb).mpr it,(sq.entry_l Z ob tb).mpr ot⟩
 
 end YesMetaZFC.SetTheory.InnerModel

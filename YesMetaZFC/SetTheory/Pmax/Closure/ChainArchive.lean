@@ -67,12 +67,12 @@ theoremₛ cl_condition_native_height_l {ω Ω z p b W U f δ} (hw : M.IsOmega �
   have wp : M.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have wx : Rd_entry_d ω ω f := by balance [map.omega_l, P.transitive, P.src]
   have ww : Rd_entry_d P.w.val ω f := by simpa only [P.omega_eq] using wx
-  let w : N.Domain := ⟨ω,map.1.1.output_mem_of_pairMember wx⟩
-  let k : N.Domain := ⟨δ,map.1.1.output_mem_of_pairMember kk⟩
-  let ρ : Env L 2 := ⟨Fin.cases P.w (fun _ => P.k),fun _ => P.w⟩
-  let η : Env N 2 := ⟨Fin.cases w (fun _ => k),fun _ => w⟩
+  let w : N.Domain := ⟨ω,by chaseₛ⟩
+  let k : N.Domain := ⟨δ,by chaseₛ⟩
+  let ρ := envₛ[P.w, P.k]
+  let η := envₛ[w, k]
   have move (φ : Formula 1 2) (closed : φ.FreeClosed) :=
-    smap_source_l I Z hw P.src.1 src.1 map φ closed ρ η (Fin.cases ww (fun _ => kk))
+    smap_source_l I Z hw P.src.1 src.1 map φ closed ρ η (by rowₛ)
   exact ⟨w.property,(Formula.satisfies_isOmega_iff η (.bound 0)).mp
     ((move (Formula.isOmega (.bound 0)) (Formula.isOmega_freeClosed _ rfl)).mp
       ((Formula.satisfies_isOmega_iff ρ (.bound 0)).mpr P.omega)),
@@ -82,7 +82,7 @@ theoremₛ cl_condition_native_height_l {ω Ω z p b W U f δ} (hw : M.IsOmega �
 
 theoremₛ cl_condition_height_image_l {ω Ω z p b W U f δ} (hw P tr src map kk) : Cl_upper_height_d W ω δ := by
   let K := map.native_models_l Z hw P.src.1 src.1 P.kpD
-  obtain_dep ⟨_,_,height⟩ := cl_condition_native_height_l Z hw P tr src map kk K
+  obtain_dep ⟨_,_,height⟩ := fillₛ cl_condition_native_height_l via []
   balance [cl_native_height_l]
 
 include Z in
@@ -159,9 +159,9 @@ theoremₛ cl_chain_archive_arrow_l {ω Ω z p q j P₀}
     (arc : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q t) : t 14 = j := by
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨α,T,N,G,H,i,d,Y,S,J',end₁,diag,line,zc,succ,lim,id,tr,model,zj,_,_,aj,jJ,trace⟩ := at₀
-  have kj := co_strength_last_height_l Z hw P Q diag zc id tr model zj jJ trace
+  haveₛ kj := co_strength_last_height_l via []
   obtain_dep ⟨N',G',H',diag',zc',id',zj',st,su,li,shape⟩ :=
-    co_strength_normalize_l CM hw diag end₁ line zero zc root succ lim id tr model zj
+    (fillₛ co_strength_normalize_l via [])
   have actual : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N' G' H' := ⟨diag',line,zc',st,su,li,shape⟩
   obtain_dep ⟨_,_,_,_,hist,end₀,tip,tr₀,sm,zt,kt,at₁⟩ := cl_chain_archive_read_l Z hw P Q root arc
   exact (co_history_unique_l Z wf hw zero P root hist actual end₀ end₁ tip id' sm model tr₀ tr zt zj' kt kj at₁ aj).2.2.2.2.2.2.2.2.2
@@ -172,7 +172,7 @@ theoremₛ cl_chain_archive_limit_record_l {ω Ω z p q P₀}
     (root)
     {v} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
     (∀ i, M.mem (v i) Q.D) ∧ Cl_limit_record_d ω z Q.k.val Q.a.val p v ∧ v 18 = Q.J.val := by
-  obtain_dep ⟨own,ek,ea,eJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l Z hw P Q root archive
+  obtain_dep ⟨own,ek,ea,eJ,_,_,_,_,_,_,_,_⟩ := fillₛ cl_chain_archive_read_l via [Q]
   obtain_dep ⟨_,_,_,check,hz,hk,hJ,hc,ha,_,kk⟩ := archive
   have code : Rt_tuple_d (fun i : Fin 3 => [P.D,v 8,v 16].get i) p := hJ.symm ▸ ha.symm ▸ P.code
   have chart := (co_member0_iff_l K₀).mpr ⟨P.transitive,P.src⟩
@@ -188,15 +188,15 @@ theoremₛ cl_strength_archive_l (CM) {ω Ω z p q}
     ∃ v, Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v ∧
       ∃ f, M.mem f Q.D ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) f (v 12) Q.k.val := by
   let Z := ZFC.models_zf_l CM
-  let K := ZF.modelsKP Z
+  let K := K₀
   obtain_dep ⟨α,T,N,G,H,B,d,Y,S,j,J,ha,diag,zc,ld,tr,last,zj,kj,aj,jJ,trace,aQ,tQ,nQ,gQ,hQ,bQ,yQ,jQ,cert,count,hist,_⟩ :=
-    co_strength_full_length_l CM wf hw zero P Q pq
+    (fillₛ co_strength_full_length_l via [])
   have pD := pq.member_l Z
   have ⟨zQ,cQ⟩ := rd_entry_transitive_l Q.transitive nQ zc
   have dQ := (rd_entry_transitive_l Q.transitive nQ ld).2
   have sQ := (last.1.1.mem_l M Q.transitive dQ).2
   have j'Q := Q.transitive Y yQ J
-    ((diag.elementary z Q.k.val j P.c P.D P.R d Y S zj zc ld P.src.1 last.1).1.1.output_mem_of_pairMember jJ)
+    ((fillₛ diag.elementary via [P.src.1, last.1]).1.1.output_mem_of_pairMember jJ)
   let w : Fin 19 → {x // M.mem x Q.D} := fun i =>
       [⟨B,bQ⟩,⟨α,aQ⟩,⟨T,tQ⟩,⟨N,nQ⟩,⟨G,gQ⟩,⟨H,hQ⟩,⟨z,zQ⟩,
         ⟨P.k.val,Q.transitive P.D pD _ P.k.property⟩,⟨P.J.val,Q.transitive P.D pD _ P.J.property⟩,
@@ -224,7 +224,7 @@ theoremₛ cl_strength_archive_l (CM) {ω Ω z p q}
     simpa only [Q.omega_eq] using (smem_member_l (kp_pair_l K) Q.src.1 Q.src.2 Q.w Q.k).mp
       ((Q.height.2 Q.w (Q.omega.isOrdinal Q.kpD)).mpr ⟨u,ui⟩)
   have h := cl_condition_height_l Z Q
-  have lim := co_hartogs_omega_limit_l Q.kpD Q.omega Q.height
+  haveₛ lim := co_hartogs_omega_limit_l .. Q.omega Q.height
   let ρ : Env L 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
   have lim' := (KP.limit0_sat_l K (image_env_l e ρ) .newest).mp
     ((smem_delta_image_l (kp_pair_l K) Q.src Q.transitive (KP.limit0_delta_l _) ρ).mp
@@ -271,8 +271,7 @@ private theoremₛ cl_archive_column_sat_l (kp : M.Models KP) {d} (ρ : Env M d)
       Definitional.Term.eval_newest,Definitional.Term.eval_weaken,read]
     have eq : (fun i : Fin 3 => ([(rt_lift_m 19 .newest : Term (d+1+19)),.bound 18,.bound 17].get i).eval
         (rt_push_d (ρ.push D) 19 v)) = fun i => [D,v 18,v 17].get i := by
-      funext i
-      exact Fin.cases (by simp) (Fin.cases (read D v 18) (Fin.cases (read D v 17) (fun i => Fin.elim0 i))) i
+      rowₛ
     exact and_congr (eq ▸ Iff.rfl) Iff.rfl
   constructor
   · rintro ⟨D,v,hD,s⟩
@@ -311,9 +310,9 @@ theoremₛ cl_chain_archive_collect_l {ω z c κ J a A}
     cl_chain_archive_schema_sat_l K₀ k ρ q y
   obtainₛ F, fn, read := ⟪q ∈ A ↦ y ∈ B | sat(q, y)⟫ using I
   case total =>
-    chaseₛ
+    balance via []
   case unique =>
-    chaseₛ
+    balance via []
   case bound =>
     intro q y qa h
     obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := h
@@ -346,14 +345,14 @@ theoremₛ cl_chain_archive_column_l (CM) {ω Ω z p A}
       Co_pmax_lt_d (ZFC.models_zf_l CM) P Q)
     (k hk) :
     let Z := ZFC.models_zf_l CM
-    ∃ F, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) A F ∧
+    ∃ F, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F ∧ M.IsDomainOf (kp_pair_l K₀) A F ∧
       ∀ q y, Rd_entry_d q y F ↔ M.mem q A ∧ ∃ v,
         Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v ∧ v k = y := by
   let ambient := ZFC.models_zf_l CM
   obtain_dep ⟨_,root⟩ := P.row_l ambient wf hw
   exact cl_chain_archive_collect_l ambient k (fun q qa => by
       obtain_dep ⟨Q,pq⟩ := upper q qa
-      obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P Q pq
+      obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
       exact ⟨v,av⟩)
     (fun q qa _ _ a b => by
       balance [cl_chain_archive_column_unique_l] via [upper])
@@ -373,7 +372,7 @@ theoremₛ cl_chain_archive_identify_l (CM) {ω Ω z p q P₀ : M.Domain}
       v 11 = w 11 ∧ v 12 = w 12 ∧ v 13 = w 13 ∧ v 14 = w 14 := by
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨_,_,_,_,av,hv,lv,tv,sv,zv,kv,pv⟩ := cl_chain_archive_read_l Z hw P Q root a
-  obtain_dep ⟨tw,sw⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp (show Co_member0_d (w 11) (w 12) (w 13) from cert.2.2.2.2.1)
+  obtain_dep ⟨tw,sw⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w 11) (w 12) (w 13) from cert.2.2.2.2.1)
   obtain_dep ⟨ha,_,h⟩ := co_history_unique_l Z wf hw zero P root av history hv
     (height ▸ (show M.SuccessorOf (w 1) (w 10) from cert.2.1)) lv
     (height ▸ (show Rd_entry_d (w 10) (w 11) (w 3) from cert.2.2.2.1))
@@ -392,9 +391,9 @@ theoremₛ cl_chain_archive_prefix_l (CM) {ω Ω z p q r P₀}
     (b : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val r w) :
     ∀ i, M.mem i (v 1) → Co_history_stage_same_d i (v 3) (w 3) (v 4) (w 4) (v 5) (w 5) := by
   obtain_dep ⟨v',w',_,_,_,_,_,cv,cw,_,av,aw,vi,wi,vj,vk,va,wj,wk,wa,_,_,_,_,_,_,_,_,pre,_,_⟩ :=
-    co_strength_transport_join_l CM wf hw zero P Q R pq qr
-  obtain_dep ⟨v1,_,v3,v4,v5,_⟩ := cl_chain_archive_identify_l CM wf hw zero P Q root a cv av vi vj vk va
-  obtain_dep ⟨_,_,w3,w4,w5,_⟩ := cl_chain_archive_identify_l CM wf hw zero P R root b cw aw wi wj wk wa
+    (fillₛ co_strength_transport_join_l via [])
+  obtain_dep ⟨v1,_,v3,v4,v5,_⟩ := fillₛ cl_chain_archive_identify_l via [vk]
+  obtain_dep ⟨_,_,w3,w4,w5,_⟩ := fillₛ cl_chain_archive_identify_l via [wk]
   simpa only [v1,v3,v4,v5,w3,w4,w5] using pre
 
 /-- 三份规范档案的末腿精确交换，上方根腿对整份旧档案给出实际坐标像。 -/
@@ -415,9 +414,9 @@ theoremₛ cl_chain_archive_join_l (CM) {ω Ω z p q r P₀ Q₀}
     Rd_entry_d (v 12) (w 12) (u 14) ∧ Rd_entry_d (v 14) (w 14) (u 14) := by
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨v',w',d,Y,S,e,t,av,aw,_,vh,wh,vi,wi,vj,vk,va,wj,wk,wa,sm,tr,_,ea,img,_,tail,read,_,
-    ke,β,T,N,G,H,l,last,upper,ld,ze⟩ := co_strength_transport_join_l CM wf hw zero P Q R pq qr
-  obtain_dep ⟨_,_,_,_,_,_,v12,_,v14⟩ := cl_chain_archive_identify_l CM wf hw zero P Q root a av vh vi vj vk va
-  obtain_dep ⟨_,_,_,w4,_,_,w12,_,w14⟩ := cl_chain_archive_identify_l CM wf hw zero P R root c aw wh wi wj wk wa
+    ke,β,T,N,G,H,l,last,upper,ld,ze⟩ := fillₛ co_strength_transport_join_l via []
+  obtain_dep ⟨_,_,_,_,_,_,v12,_,v14⟩ := fillₛ cl_chain_archive_identify_l via [vk]
+  obtain_dep ⟨_,_,_,w4,_,_,w12,_,w14⟩ := fillₛ cl_chain_archive_identify_l via [wk]
   obtain_dep ⟨_,_,_,_,uh,end₀,tip,tu,mu,uj,uk,ua⟩ := cl_chain_archive_read_l Z hw Q R qroot b
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,eq⟩ := co_history_unique_l Z wf hw zero Q qroot uh upper end₀ last tip ld
     mu sm tu tr uj ze uk ke ua ea

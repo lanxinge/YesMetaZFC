@@ -21,7 +21,7 @@ theoremₛ wd_bounded_rank_l {Ω A θ a} (hw : M.IsOmega Ω)
   obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := seq.woodin o K first
   obtain_dep rfl := (hw₁.eq_l hZF.1 hw).symm
   have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,wK⟩
-  have wθ := reg.isCardinal.1.transitive K (bound.output_mem_of_pairMember first) Ω card.2
+  have wθ := reg.isCardinal.1.transitive K (by chaseₛ) Ω card.2
   obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
   have wY := ZF.v_ordinal_mem_l I hZF rank wθ
   letₛ id := ⟪idₛ(Ω)⟫ using I with bj
@@ -30,7 +30,7 @@ theoremₛ wd_bounded_rank_l {Ω A θ a} (hw : M.IsOmega Ω)
   obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A]
     fun _ ht => List.mem_singleton.mp ht ▸ hAY
   have fa' : M.IsSetFunctionFromTo I A Ω μ := ⟨bound.1,bound.2.1,fun i hi => by
-    obtain_dep ⟨δ,hδ,edge⟩ := bound.2.2 i hi
+    chaseₛ [bound] at i as ⟨δ,hδ,edge⟩
     exact ⟨δ,ZF.v_ordinal_height_l hZF rU (reg.isCardinal.1.mem hδ)
       (rd_entry_transitive_l (v_transitive_l I rU) (vA A (List.mem_singleton_self A)) edge).2,edge⟩⟩
   letₛ B := ⟪Ω ⟶ Ω⟫ using I with fB
@@ -79,7 +79,7 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
   have eΩ : x 0 = Ω := seed.1.1.eq_l hZF.1 hw
   have binary : Bc_binary_d Ω (x 4) := eΩ ▸ data.binary
   obtain_dep ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ :=
-    wd_bounded_rank_l hZFC hw seq bound reg binary
+    (fillₛ wd_bounded_rank_l via [])
   obtain_dep ⟨d,S,target,_,c,X,R,π,source,cert,trans,count,map,w,A₁,μ₁,o₁,κ₁,a,Q,U₁,_,ew,ea,_,clock,
     binary₁,seq₁,fa₁,_,empty₁,first₁,img,prod,_,_,H,g⟩ :=
     wd_initial_rank_l hZFC hw binary rank wθ reg strong seq fa' empty first hAY
@@ -98,7 +98,7 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
   have g' : Generic_d N (e Q) (e U₁) (e Q) H' :=
     ((model.generic_code_l I hZF.1 trans' (ZF.modelsKP native) (e Q) (e U₁) (e Q) H₀).mp generic).2
   obtain_dep ⟨Z,value,_⟩ := name.value_l native clock' fa'' prod' g'
-  obtain_dep ⟨q,hq⟩ := g'.inhabited
+  obtainₛ q from g'.inhabited
   obtain_dep ⟨k,checks,_,_⟩ := check_map_l (prod'.order_l native) native g' hq
   have ground t := (gval_check_map_l (prod'.order_l native) native g' hq k checks t (k t)).mpr rfl
   have hE := preserves_zf_l (prod'.order_l native) native g'
@@ -109,7 +109,7 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
     H' g' k ground Z value S' tc
   cases ew
   exact_pack ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,
-    (fun i => test.map.1.1.input_mem_of_pairMember (images i)),eyω,reals,tc₀,finite,data',number',present,no,
+    (fun i => by chaseₛ [test.map.1.1]),eyω,reals,tc₀,finite,data',number',present,no,
     d,Y,S,target,rank,c₂,X₂,R₂,η,model,theory,trans',count',ret,
     e w,e A₁,e μ₁,e o₁,e κ₁,e a,e Q,e U₁,σ,eω,eₐ,clock',binary',seq',fa'',empty',first',
     K,img',woodin,prod',name,H₀,generic,same,g',k,ground,Z,S',value,tc,determined⟩

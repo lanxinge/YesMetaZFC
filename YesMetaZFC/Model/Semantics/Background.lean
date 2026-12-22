@@ -38,13 +38,13 @@ noncomputable abbrev algebra : Sem_algebra.{u, v, w, x, y} σ where
   rel := ℳ.rel
 
 /-- 默认使用当前标准 AST；内部语法视角另由 `Syntax_view` 接入。 -/
-noncomputable def holds {f} (φ : OpenFormula σ f) : Prop := 𝒱.valid (ℳ.algebra.fm φ)
+noncomputable defₛ holds {f} (φ : OpenFormula σ f) : Prop := 𝒱.valid (ℳ.algebra.fm φ)
 
 /-- 背景相对于标准理论所认可的模型性。 -/
 noncomputable def models (T : Theory σ) : Prop := ∀ φ, T φ → ℳ.holds φ
 
 /-- 有限假设由原核的蕴含闭包解释；不添加另一套推导。 -/
-noncomputable def entails {f} (Γ : Context σ f) (φ : OpenFormula σ f) : Prop :=
+noncomputable defₛ entails .. (Γ : Context σ f) (φ) : Prop :=
   ℳ.holds (Context.discharge Γ φ)
 
 end Sem_model

@@ -87,10 +87,10 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-noncomputable def Co_family_budget_d.fields_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) : Fin 20 → M.Domain :=
+noncomputable defₛ Co_family_budget_d.fields_l {ω Ω Λ A} (d : Co_family_budget_d CM ω Ω Λ A) : Fin 20 → M.Domain :=
   fun i => [d.η,d.χ,d.β,d.C,d.c,d.R,d.power,d.B,d.P,d.Q,d.F,d.W,d.U,d.Tpos,d.Tneg,d.Te,d.Se,d.E,d.Fω,d.Jω].get i
 
-theoremₛ Co_family_budget_d.core_l {ω Ω Λ A} (d : Co_family_budget_d CM ω Ω Λ A) :
+theoremₛ Co_family_budget_d.core_l .. (d) :
     Co_w_budget0_d K ω Ω Λ A (d.fields_l CM) := by
   exact_pack ⟨d.woodin,d.omega_lt,d.first_lt,d.prepare_lt,d.measure_lt,d.bound,d.regular,d.strong,d.layer,
     d.parameter_mem,d.test_mem,(co_member0_iff_l K).mpr ⟨ZF.h_transitive_l I Z d.layer,d.source⟩,

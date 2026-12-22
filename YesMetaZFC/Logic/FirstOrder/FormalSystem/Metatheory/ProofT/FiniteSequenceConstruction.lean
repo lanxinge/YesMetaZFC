@@ -77,7 +77,7 @@ theoremₛ standard_sequence_values_mem
     Γ ⊢ₘ[T] Formula.LevyBound.boundedForall set_levy_bound
       (domₘ(standard_sequence elements))
       (((standard_sequence elements).weakenBound SetSort.set ·ₘ
-        (.bvar .here : SetTerm [SetSort.set] free)) ∈ₘ
+        (bₘ[.here] : SetTerm [SetSort.set] free)) ∈ₘ
         bound.weakenBound SetSort.set) := by
   apply standard_sequence_forall_intro C S.toFiniteSequenceGraphSupport
   intro index hIndex

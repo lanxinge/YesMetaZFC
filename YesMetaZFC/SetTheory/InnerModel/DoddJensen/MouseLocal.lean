@@ -30,7 +30,7 @@ theoremₛ iterate_l (s : Dj_at_d Q K V i a Y W c R) : Dj_iterate_d k D X U i a 
 
 theoremₛ index_bound_l (it : Dj_iterable_d k D X U) (ia : Rd_entry_d i a K) :
     M.MemberSubset i a := by
-  let η : Env M 3 := ⟨Fin.cases D (Fin.cases X (fun _ => U)), fun _ => D⟩
+  let η := envₛ[D, X, U]
   let φ : BinarySchema 3 := ⟨closedₛ dj_index_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
   have law : φ.denote η = Dj_index_value_d k D X U := by
     funext t b
@@ -121,17 +121,17 @@ theoremₛ Dj_height_le_d.local_l {ω s t D X U γ ρ p δ} (hw : M.IsOmega ω)
   have h := (dj_history0_iff_l k).mp hist
   have h' := (dj_history0_iff_l k).mp hist'
   obtain_dep ⟨e, Z', so⟩ := h.root_at_l ⟨κ, suc.predecessor_mem⟩ zero
-  obtain_dep ⟨q, _, _, _, _, _, _, rr, pq, fin, ord, _⟩ := h.generator_range_l Z hw leg so sk gen
+  obtain_dep ⟨q, _, _, _, _, _, _, rr, pq, fin, ord, _⟩ := fillₛ h.generator_range_l via []
   have sk₀ := h.trace_model_l Z m.2.2.1 sk
   have so₀ := h.trace_model_l Z m.2.2.1 so
   have st := (h.stages κ κ A R c S sk).1
   have ff := (h.elementary_l Z).arrows o κ f e X U Z' c A R S leg so.2.2.1 sk.2.2.1 so₀.2 sk₀.2
-  have dk := h.critical o κ f D κ leg so.1 sk.1
+  haveₛ dk := h.critical .. leg so.1 sk.1
   have orig : Dj_origin_d k ω κ A R ρ q s :=
     ⟨D, X, U, p, f, sc, m.2.1.stage_l Z, m.2.2.1, gen, ⟨e, Z', c, S, so₀.2, sk₀.2, ff⟩,
       dk, pq, fun x hx => h.fixed_l Z leg so.1 ((m.2.1.stage_l Z).ordinal.transitive ρ gen.1 x hx)⟩
   have rk := (h.mem_iff_l leg rr dk).mp gen.1
-  have init := dj_initial_of_cut_l Z ou ov uv la ly cut cut'
+  haveₛ init := dj_initial_of_cut_l via []
   obtain_dep ⟨i, a, N, H, C, P, j, p', id, move, sub, ac, _, emb, ak, image, fix⟩ :=
     h'.capture_l Z hw n.2.1 n.2.2.1 lim rd rk tk init st.index (ff.inject.1.output_mem_of_pairMember pq)
   have it := (move.iterable_l Z n.2.1).initial_l Z sub ac

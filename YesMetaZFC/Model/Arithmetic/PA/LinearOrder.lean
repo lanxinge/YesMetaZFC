@@ -54,8 +54,8 @@ theoremₛ delta_models_m (h : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) :
 /-- 固定左端 m，对“m≤n 或 n≤m”这一有界公式归纳。 -/
 theoremₛ le_total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m) (m n : num_l ℳ) : le_l m n ∨ le_l n m := by
   have hO := ISigma1.qf_m hD
-  let s : Term signature_m [] [.num,.num] .num := .fvar (.there .here)
-  let t : Term signature_m [] [.num,.num] .num := .fvar .here
+  let s : Term signature_m [] [.num,.num] .num := vₘ[.there .here]
+  let t : Term signature_m [] [.num,.num] .num := vₘ[.here]
   let φ := Formula.disj (le_m s t) (le_m t s)
   let η : Env ℳ [] [.num] := Env.empty.pushFree m
   have sat (v : num_l ℳ) : φ.satisfies (η.pushFree v) ↔ le_l m v ∨ le_l v m := by
@@ -63,9 +63,9 @@ theoremₛ le_total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_the
   apply Fragment.induct_m hD φ (.disj (Logic.Arithmetic.ISigma1.le_bounded_m s t) (Logic.Arithmetic.ISigma1.le_bounded_m t s)) η _ sat (Or.inr (zero_le_m hO m)) ?_ n
   intro v hv
   rcases hv with h | h
-  · exact Or.inl (le_trans_m hO h (le_succ_m (Fragment.robinson_m hO) v))
+  · balance [Or.inl, le_trans_m, le_succ_m, Fragment.robinson_m]
   · rcases le_cases_m hO h with rfl | h
-    · exact Or.inl (le_succ_m (Fragment.robinson_m hO) _)
+    · balance [Or.inl, le_succ_m, Fragment.robinson_m]
     · exact Or.inr h
 
 theoremₛ le_of_not_lt_m (hD) {m n : num_l ℳ} (h : ¬lt_l m n) : le_l n m := by

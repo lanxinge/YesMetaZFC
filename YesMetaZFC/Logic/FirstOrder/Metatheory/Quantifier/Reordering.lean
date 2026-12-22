@@ -35,7 +35,7 @@ private theoremₛ exists_exchange_payload {σ : Signature.{u, v, w}}
         (((body.swapFreeTop.existsFreeTop second).existsFreeTop first)
           |>.weakenFree first |>.weakenFree second) := by
     simp only [Formula.existsFreeTop, Formula.weakenFree_existsE]
-    apply FirstOrder.Derives.exists_intro (.fvar (.there .here))
+    apply FirstOrder.Derives.exists_intro vₘ[.there .here]
     change
       Γ.map (Formula.renameFree VariableRenaming.swapTop) ⊢ₘ[T]
         (Formula.instantiateTop

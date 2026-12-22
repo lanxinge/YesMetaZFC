@@ -13,16 +13,16 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def pr_mem_m {n} (x y : Term n) : Formula 1 n :=
+noncomputable defₛ pr_mem_m {n} (x y : Term n) : Formula 1 n :=
   .conj (.mem x y) (.neg (.mem y x))
 
-@[simp] theoremₛ pr_mem_closed_l {n} (x y : Term n) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+@[simp] theoremₛ pr_mem_closed_l .. (x y) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (pr_mem_m x y).FreeClosed := ⟨⟨hx, hy⟩, hy, hx⟩
 
-noncomputable def pr_all_m {n} (s : Term n) (φ : Formula 1 (n + 1)) : Formula 1 n :=
+noncomputable defₛ pr_all_m {n} (s : Term n) (φ : Formula 1 (n + 1)) : Formula 1 n :=
   .forallE (.imp (pr_mem_m .newest s.weaken) φ)
 
-@[simp] theoremₛ pr_all_closed_l {n} (s : Term n) (p : Formula 1 (n + 1))
+@[simp] theoremₛ pr_all_closed_l .. (s) (p : Formula 1 (n + 1))
     (hs : s.freeSupport = []) (hp : p.FreeClosed) : (pr_all_m s p).FreeClosed := by
   exact ⟨pr_mem_closed_l _ _ rfl (by simpa using hs), hp⟩
 
@@ -45,7 +45,7 @@ theoremₛ pr_all_sat_l (h) .. (hs) (ρ s) (φ : Formula 1 (n + 1)) :
     pr_mem_sat_l I h hs, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   rfl
 
-noncomputable def pr_cut_m {n} (x y : Term n) : Formula 1 n :=
+noncomputable defₛ pr_cut_m .. (x y) : Formula 1 n :=
   .conj (pr_all_m y (.conj (pr_mem_m .newest x.weaken) (.mem .newest .newest)))
     (pr_all_m x (.imp (.mem .newest .newest) (pr_mem_m .newest y.weaken)))
 
@@ -83,8 +83,8 @@ noncomputable def pr_base_m {n} (p : Formula 1 n) : Formula 1 n := spred_core_l 
 @[simp] theoremₛ pr_base_closed_l {n} (p : Formula 1 n) (hp : p.FreeClosed) : (pr_base_m p).FreeClosed :=
   spred_core_closed_l _ (source_core_closed_l p hp)
 
-def pr_env_l {c X A R : M.Domain} {hs : Spred_d I c X A R} {n}
-    (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) : Env M n :=
+defₛ pr_env_l .. {hs} {n}
+    (ρ) : Env M n :=
   ⟨fun i => (ρ.bound i).val, fun i => (ρ.free i).val⟩
 
 theoremₛ pr_eval_l .. {hs} {n}
@@ -93,7 +93,7 @@ theoremₛ pr_eval_l .. {hs} {n}
 
 theoremₛ pr_base_sat_l (h) .. (hs ht) {n} (ρ p) (hp : p.IsDelta0) : Formula.satisfies ρ (pr_base_m p) ↔
       Formula.satisfies (pr_env_l I (hs := hs) ρ) p := by
-  obtain ⟨x, hx⟩ := hs.1.2.1
+  obtainₛ x from hs.1.2.1
   let ne : Nonempty {x // M.mem x X} := ⟨⟨x, hx⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound, ρ.free⟩
   exact (spred_core_sat_l I h hs ne (source_core_l p) η).trans
@@ -103,13 +103,12 @@ theoremₛ spred_cut_image_l (Z : M.Models ZF) {ω X A Y B j x u y v}
     (hw : M.IsOmega ω) (ed : Spred_emb_d I ω X A Y B j) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
     (hxj : M.PairMember I x u j) (hyj : M.PairMember I y v j) : Ra_cut_d A x y ↔ Ra_cut_d B u v := by
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-  let a : {z // M.mem z X} := ⟨x, hj.1.1.input_mem_of_pairMember hxj⟩
-  let b : {z // M.mem z X} := ⟨y, hj.1.1.input_mem_of_pairMember hyj⟩
-  let a' : {z // M.mem z Y} := ⟨u, hj.1.1.output_mem_of_pairMember hxj⟩
-  let b' : {z // M.mem z Y} := ⟨v, hj.1.1.output_mem_of_pairMember hyj⟩
+  let a : {z // M.mem z X} := ⟨x, by chaseₛ⟩
+  let b : {z // M.mem z X} := ⟨y, by chaseₛ⟩
+  let a' : {z // M.mem z Y} := ⟨u, by chaseₛ⟩
+  let b' : {z // M.mem z Y} := ⟨v, by chaseₛ⟩
   have sat := smap_source_l I Z hw hs.1 ht.1 hj pr_cut_s.code.erase pr_cut_s.code.closed
-    ((⟨fun _ => a, fun _ => a⟩ : Env _ 1).push b) ((⟨fun _ => a', fun _ => a'⟩ : Env _ 1).push b')
-    (Fin.cases hyj (fun _ => hxj))
+    ((⟨fun _ => a, fun _ => a⟩ : Env _ 1).push b) ((⟨fun _ => a', fun _ => a'⟩ : Env _ 1).push b') (by rowₛ)
   exact (pr_cut_sat_l I (ZF.modelsKP Z) hs hx a b).symm.trans
     (sat.trans (pr_cut_sat_l I (ZF.modelsKP Z) ht hy a' b'))
 
@@ -125,8 +124,8 @@ private theoremₛ spred_cut_exists_iff_l (Z) {ω X A Y B j x u}
     (hjx : M.PairMember I x u j) :
     (∃ v, M.mem v X ∧ Ra_cut_d A x v) ↔ ∃ v, M.mem v Y ∧ Ra_cut_d B u v := by
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-  let a : {z // M.mem z X} := ⟨x, hj.1.1.input_mem_of_pairMember hjx⟩
-  let a' : {z // M.mem z Y} := ⟨u, hj.1.1.output_mem_of_pairMember hjx⟩
+  let a : {z // M.mem z X} := ⟨x, by chaseₛ⟩
+  let a' : {z // M.mem z Y} := ⟨u, by chaseₛ⟩
   have sat := smap_source_l I Z hw hs.1 ht.1 hj (.existsE pr_cut_s.code.erase) pr_cut_s.code.closed
     ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => a', fun _ => a'⟩ (fun _ => hjx)
   exact (pr_cut_exists_sat_l I (ZF.modelsKP Z) hs hx a).symm.trans
@@ -151,22 +150,22 @@ theoremₛ spred_rud_closed_l (Z) ..
   have fn : M.IsSetFunctionFromTo I j X Y := ed.elim fun c ⟨R, d, S, _, _, hm⟩ => hm.1.1
   constructor
   · intro k x y z hx' hy' hz' v hv
-    obtain_dep ⟨a, ha, hxa⟩ := fn.2.2 x hx'
-    obtain_dep ⟨b, hb, hyb⟩ := fn.2.2 y hy'
-    obtain_dep ⟨c, hc, hzc⟩ := fn.2.2 z hz'
-    let ρ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => z)), fun _ => x⟩
-    let η : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
+    chaseₛ [fn] at x as ⟨a, ha, hxa⟩
+    chaseₛ [fn] at y as ⟨b, hb, hyb⟩
+    chaseₛ [fn] at z as ⟨c, hc, hzc⟩
+    let ρ := envₛ[x, y, z]
+    let η := envₛ[a, b, c]
     have read (r : Env M 3) t : (jc_rud_s k).toUnarySchema.denote r t ↔
         Rd_fun_d k (r.bound 0) (r.bound 1) (r.bound 2) t := by
       simp only [schema_read, jc_rud_s, rd_graph_sat_l h]; rfl
     obtain_dep ⟨w, hw', hkw⟩ := hB.1.exists_l h k ha hb hc
     obtain_dep ⟨t, ht, hv'⟩ := (spred_exists_delta_l I Z hw ed hx hy (jc_rud_s k) ρ η
-      (Fin.cases hxa (Fin.cases hyb (fun _ => hzc)))).mpr ⟨w, hw', (read η w).mpr hkw⟩
+      (by rowₛ)).mpr ⟨w, hw', (read η w).mpr hkw⟩
     exact rd_fun_unique_l h.1 ((read ρ t).mp hv') hv ▸ ht
   · intro x hx' v hv
-    obtain_dep ⟨u, hu, hxu⟩ := fn.2.2 x hx'
+    chaseₛ [fn] at x as ⟨u, hu, hxu⟩
     obtain ⟨w, hw'⟩ := ra_cut_exists_l h B u
-    obtain_dep ⟨v', hv', hcut⟩ := (spred_cut_exists_iff_l I Z hw ed hx hy hxu).mpr
+    obtain_dep ⟨v', hv', hcut⟩ := (fillₛ spred_cut_exists_iff_l via []).mpr
       ⟨w, hB.2 u hu w hw', hw'⟩
     exact ra_cut_unique_l h.1 hcut hv ▸ hv'
 
@@ -180,29 +179,28 @@ theoremₛ spred_micro_image_l (Z) ..
     balance via [ed]
   have forward {y v : M.Domain} (edge : M.PairMember I y v j) (step : Ra_micro_d A x y) : Ra_micro_d B u v := by
     obtain_dep ⟨S, V, hs, hv, hstep⟩ := step
-    have hSX := rd_succ_closed_l h hX.1 (inj.1.input_mem_of_pairMember hxj) hs
+    have hSX := rd_succ_closed_l h hX.1 (by chaseₛ) hs
     have ts := ra_succ_trans_l h.1 tx hs
-    have hVX := rd_step_closed_l h hX.1 hSX ts hv
+    haveₛ hVX := rd_step_closed_l via [hX.1]
     obtain ⟨C, hc⟩ := ra_cut_exists_l h A S
-    obtain_dep ⟨s, _, es⟩ := inj.1.2.2 S hSX
-    obtain_dep ⟨w, _, ew⟩ := inj.1.2.2 V hVX
-    obtain_dep ⟨D, _, eD⟩ := inj.1.2.2 C (hX.2 S hSX C hc)
-    let pair (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+    chaseₛ [inj] at S as ⟨s, _, es⟩
+    chaseₛ [inj] at V as ⟨w, _, ew⟩
+    chaseₛ [inj, (hX.2 S hSX C hc)] at C as ⟨D, _, eD⟩
+    let pair (a b : M.Domain) := envₛ[a, b]
     have next' : M.SuccessorOf s u := by transferₛ from hs via ed using [h.1]
     have ts' : M.TransitiveSet s := by transferₛ from ts via ed
     have hv' : Rd_step_d s w := by transferₛ from hv via ed
     have hd := (spred_cut_image_l I Z hw ed hx hy es eD).mp hc
-    let row (a b c d : M.Domain) : Env M 4 := ⟨Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d))), fun _ => a⟩
+    let row (a b c d : M.Domain) := envₛ[a, b, c, d]
     have abs := spred_delta_l I Z hw ed hx hy (ra_extend_m (.bound 3) (.bound 2) (.bound 1) .newest)
-      (ra_extend_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ra_extend_delta_l ..) (row y V S C) (row v w s D)
-      (Fin.cases edge (Fin.cases ew (Fin.cases es (fun _ => eD))))
+      (ra_extend_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ra_extend_delta_l ..) (row y V S C) (row v w s D) (by rowₛ)
     have hcut := (ra_extend_trace_l h ts hc).mp hstep
     have hw' : Ra_extend_d D s w v := (ra_extend_sat_l ..).mp (abs.mp ((ra_extend_sat_l ..).mpr hcut))
     exact ⟨s, w, next', hv', (ra_extend_trace_l h ts' hd).mpr hw'⟩
   refine ⟨forward hyj, fun hk => ?_⟩
-  obtain ⟨z, hz⟩ := ra_micro_exists_l h A x
-  obtain_dep ⟨t, _, hzt⟩ := inj.1.2.2 z (ra_micro_closed_l h hX (inj.1.input_mem_of_pairMember hxj) tx hz)
+  obtainₛ z from ra_micro_exists_l h A x
+  chaseₛ [inj, (ra_micro_closed_l h hX (inj.1.input_mem_of_pairMember hxj) tx hz)] at z as ⟨t, _, hzt⟩
   have e := ra_micro_unique_l h (forward hzt hz) hk
-  exact inj.2 z y v (e ▸ hzt) hyj ▸ hz
+  balance [inj.2]
 
 end YesMetaZFC.SetTheory.InnerModel

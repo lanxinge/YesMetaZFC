@@ -49,8 +49,8 @@ theoremₛ nmap_eq_push_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     nmap_name_l M hZF (fun b c hc => (h.domain b c hc).2.2.1) ha
   obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M hPair (KP.exists_union (ZF.modelsKP hZF)) (names hs) (names ht)
   let φ : BinarySchema 6 := {
-    code := closedₛ eq_push_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, S, z, R, P] Q W
+    code := closedₛ set! (t s q F S z R P) ⟪⌜eq_push_m⌝ₚ(P, R, z, S, F, q, s, t)⟫ }
+  obtainₛ K from rel_separation_l hZF φ envₛ[F, S, z, R, P] Q W
   have hk u a b : Rel_d M K u a b ↔ M.mem u Q ∧ M.mem a W ∧ M.mem b W ∧ Eq_push_d M P R z S F u a b := by
     simpa only [schema_eval, φ, eq_push_sat_l M hZF.1] using! hK u a b
   have symm {u a b} (hab : Rel_d M K u a b) : Rel_d M K u b a := by
@@ -116,8 +116,8 @@ theoremₛ nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     nmap_name_l M hZF (fun b c hc => (h.domain b c hc).2.2.1) ha
   obtain_dep ⟨W, hxW, hyW, hW⟩ := name_support_l M hPair (KP.exists_union (ZF.modelsKP hZF)) hx hy
   let φ : BinarySchema 6 := {
-    code := closedₛ eq_pull_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, w, S, Q, R] P W
+    code := closedₛ set! (t s p F w S Q R) ⟪⌜eq_pull_m⌝ₚ(R, Q, S, w, F, p, s, t)⟫ }
+  obtainₛ K from rel_separation_l hZF φ envₛ[F, w, S, Q, R] P W
   have hk u a b : Rel_d M K u a b ↔ M.mem u P ∧ M.mem a W ∧ M.mem b W ∧ Eq_pull_d M R Q S w F u a b := by
     simpa only [schema_eval, φ, eq_pull_sat_l M hZF.1] using! hK u a b
   have symm {u a b} (hab : Rel_d M K u a b) : Rel_d M K u b a := by
@@ -134,11 +134,11 @@ theoremₛ nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     have hc'x := (nmap_entry_l M hZF.1 hI hPair hax c' d').mpr ⟨c, d, hcd, hcc, hdd⟩
     obtain ⟨v₀, hrv⟩ := h.total r hr.1 hr.2.1
     obtain_dep ⟨a₀, ha₀, ha₀v⟩ := hred r v₀ hrv hr.2.2
-    haveₛ ha₀d := L.trans .. ha₀.1 (h.domain r v₀ hrv).2.2.1 (h.domain d d' hdd).2.2.1 ha₀v (h.mono r d v₀ d' hrv hdd hrd)
+    haveₛ ha₀d := L.trans .. ha₀.1 (h.domain r v₀ hrv).2.2.1 (h.domain d d' hdd).2.2.1 ha₀v (fillₛ h.mono via [])
     obtain_dep ⟨a₁, e', f', ha₁, he'f, ha₁f, hce⟩ :=
       ((eq_force_unfold_l M hZF (names hax) (names hby)).mp he).2.1 c' d' hc'x a₀ ha₀ ha₀d
     obtain_dep ⟨e, f, hef, hee, hff⟩ := (nmap_entry_l M hZF.1 hI hPair hby e' f').mp he'f
-    have ha₁v := L.trans a₁ a₀ v₀ ha₁.1 ha₀.1 (h.domain r v₀ hrv).2.2.1 ha₁.2.2 ha₀v
+    haveₛ ha₁v := L.trans .. ha₁.1 ha₀.1 (h.domain r v₀ hrv).2.2.1 ha₁.2.2 ha₀v
     obtain_dep ⟨p₀, hp₀, hred₀⟩ := reg_reduce_below_l O L h ha₁.1 ha₁.2.1 hrv ha₁v
     obtain_dep ⟨p₁, hp₁, hp₁f, hred₁⟩ := red_refine_l O L h ha₁.1 hp₀.1 hp₀.2.1 hred₀ hff ha₁f
     exact_pack ⟨p₁, e, f, below_trans_l O hr.1 hp₁ hp₀, hef, hp₁f,

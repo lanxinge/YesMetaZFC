@@ -46,7 +46,7 @@ theoremₛ functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ 
       cases tail
       balance [PureFiniteSequenceSpace.functional]
 
-noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion .. (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
 theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by
@@ -86,7 +86,7 @@ theoremₛ bounded_specification .. (hℳ)
 theoremₛ finite_sequence_specification .. (hℳ)
     (source output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .finiteSequenceSpace
-      ((Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here))) (.cons source .nil) output := by
+      ((Nonlogical.BasicSetTheory.finite_sequence_space_spec vₘ[.there .here] vₘ[.here])) (.cons source .nil) output := by
   apply ((realizes hℳ).function .finiteSequenceSpace (.cons source .nil) output).symm.trans
   exact (PureFiniteSequenceSpace.graph_correct hℳ output source).trans
     (specification_transfer hℳ _ rfl (.cons output (.cons source .nil)))

@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ Boolean_d.neg_order_l {A R z a b n m} (h : Boolean_d I A R z)
     (ha : M.mem a A) (hb : M.mem b A) (an : Imp_d I A R a z n) (bm : Imp_d I A R b z m) :
     M.PairMember I n m R ↔ M.PairMember I b a R := by
-  obtain_dep ⟨t,ht⟩ := h.meet n b an.1 hb
+  obtainₛ t from h.meet n b an.1 hb
   apply (bm.adjoint_l I h.order an.1 ht).trans
   apply Iff.trans (show M.PairMember I t z R ↔ t = z from
     ⟨fun tz => h.order.antisymm t z ht.1 h.bot_mem tz (h.bot_le t ht.1),
@@ -23,15 +23,15 @@ theoremₛ Boolean_d.neg_order_l {A R z a b n m} (h : Boolean_d I A R z)
   exact (h.neg_test_l I hb ha an (meet_comm_d I ht)).symm
 
 set_predicate Badj_d / badj_m[𝒞] (A R B S F b a) in M using I :=
-  ⟪b ∈ B ∧ a ∈ A ∧ (∀ c, ∀ y,
+  ⟪b ∈ B ∧ a ∈ A ∧ (∀ c y,
     Formula.satisfies_orderedPairMem_iff(c, y, F) →
     (Formula.satisfies_orderedPairMem_iff(b, y, S) ↔ Formula.satisfies_orderedPairMem_iff(a, c, R)))⟫
 
 theoremₛ Badj_d.unique_l {A R B S F b a c} (O : Order_d I A R)
     (fn : M.IsSetFunctionFromTo I F A B) (h : Badj_d I A R B S F b a)
     (k : Badj_d I A R B S F b c) : a = c := by
-  obtain_dep ⟨x,_,ax⟩ := fn.2.2 a h.2.1
-  obtain_dep ⟨y,_,cy⟩ := fn.2.2 c k.2.1
+  chaseₛ [fn, h.2.1] at a as ⟨x,_,ax⟩
+  chaseₛ [fn, k.2.1] at c as ⟨y,_,cy⟩
   exact O.antisymm a c h.2.1 k.2.1
     ((h.2.2 c y cy).mp ((k.2.2 c y cy).mpr (O.refl c k.2.1)))
     ((k.2.2 a x ax).mp ((h.2.2 a x ax).mpr (O.refl a h.2.1)))
@@ -51,18 +51,18 @@ theoremₛ Badj_d.sup_l {A R B S F P D E b a}
     (image : ∀ y, M.mem y E ↔ ∃ x, M.mem x D ∧ M.PairMember I x y P)
     (sub : M.MemberSubset D B) (sup : Bsup_d I B S D b) (ba : M.PairMember I b a P) : Bsup_d I A R E a := by
   have h := adj b a ba
-  obtain_dep ⟨t,ht,ha⟩ := fn.2.2 a h.2.1
+  chaseₛ [fn] at a as ⟨t,ht,ha⟩
   have bt := (h.2.2 a t ha).mpr (L.refl a h.2.1)
   refine ⟨h.2.1,?_,?_⟩
   · intro y hy
     obtain_dep ⟨x,hx,xy⟩ := (image y).mp hy
     exact ((adj x y xy).2.2 a t ha).mp (K.trans x b t (sub x hx) sup.1 ht (sup.2.1 x hx) bt)
   · intro c hc upper
-    obtain_dep ⟨v,hv,cv⟩ := fn.2.2 c hc
+    chaseₛ [fn] at c as ⟨v,hv,cv⟩
     apply (h.2.2 c v cv).mp
     apply sup.2.2 v hv
     intro x hx
-    obtain_dep ⟨y,_,xy⟩ := projection.2.2 x (sub x hx)
+    chaseₛ [projection] at x as ⟨y,_,xy⟩
     exact ((adj x y xy).2.2 c v cv).mpr (upper y ((image y).mpr ⟨x,hx,xy⟩))
 
 variable (hZF : M.Models ZF)
@@ -75,21 +75,21 @@ theoremₛ Cbh_d.adjoint_value_l {A R z B S w F b} (h : Cbh_d I A R z B S w F)
   obtainₛ N, members := ⟪a ∈ A | ∃ y, ⟨a, y⟩[_] ∈ F ∧ ⟨y, n⟩[_] ∈ S⟫ using I
   have sub : M.MemberSubset N A := fun a ha => ((members a).mp ha).1
   obtain_dep ⟨k,sup⟩ := L.sup N sub
-  obtain_dep ⟨v,hv,kv⟩ := h.function.2.2 k sup.1
-  have vn : M.PairMember I v n S := (h.sup N k v sub sup kv).2 n bn.1 (by
-    chaseₛ [h.function.1])
+  chaseₛ [h.function, sup.1] at k as ⟨v,hv,kv⟩
+  have vn : M.PairMember I v n S := (fillₛ h.sup via []).2 n bn.1 (by
+    balance via [h.function.1])
   obtain_dep ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
   refine ⟨a,hb,ka.1,fun c y cy => ?_⟩
-  have hc := h.function.input_mem_of_pairMember cy
+  chaseₛ [h.function] as hc : M.mem c A
   obtain_dep ⟨d,cd⟩ := L.imp c z hc L.bot_mem
-  obtain_dep ⟨x,hx,dx⟩ := h.function.2.2 d cd.1
+  chaseₛ [h.function, cd.1] at d as ⟨x,hx,dx⟩
   obtain_dep ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
   have dc : Imp_d I A R d z c := by balance [L.double_neg] ▸ dc
-  apply (K.neg_order_l I (h.function.output_mem_of_pairMember cy) hb (h.neg c d y x cy dx cd) bn).symm.trans
+  apply (K.neg_order_l I (by chaseₛ [h.function]) hb (h.neg c d y x cy dx cd) bn).symm.trans
   apply Iff.trans (show M.PairMember I x n S ↔ M.PairMember I d k R from
     ⟨fun xn => sup.2.1 d ((members d).mpr ⟨cd.1,x,dx,xn⟩),
       fun dk => K.order.trans x v n hx hv bn.1 (h.toBh_d.mono_l I L.toBoolean_d K dx kv dk) vn⟩)
-  exact (L.toBoolean_d.neg_order_l I sup.1 cd.1 ka dc).symm
+  balance [L.toBoolean_d.neg_order_l, sup.1, cd.1]
 
 theoremₛ Cbh_d.adjoint_l {A R z B S w F} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) :

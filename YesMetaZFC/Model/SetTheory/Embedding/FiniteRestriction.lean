@@ -45,9 +45,8 @@ theoremₛ sft_truth_transfer_l (ww : Rd_entry_d ω ω g) (ll : Rd_entry_d L L g
   let ρ (x r a b : M.Domain) : Env M 7 := ⟨fun i => [ω,x,r,L,C,a,b].get i, fun _ => ω⟩
   let φ := sft_truth_m (.newest : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have sat x r a b : Formula.satisfies (ρ x r a b) φ ↔ Sft_truth_d k ω x r L C a b := sft_truth_sat_l k ..
-  have eq := delta (φ := φ) (sft_truth_delta_l ..) (by simp -implicitDefEqProofs [φ])
-    (ρ X R J T) (ρ Y S K U) (Fin.cases ww (Fin.cases xy (Fin.cases rs (Fin.cases ll
-      (Fin.cases cc (Fin.cases jk (Fin.cases tu (fun i => i.elim0))))))))
+  have eq := delta (φ := φ) (sft_truth_delta_l ..) (by closedₛ)
+    (ρ X R J T) (ρ Y S K U) (by rowₛ)
   exact (sat X R J T).symm.trans (eq.trans (sat Y S K U))
 
 private theoremₛ sft_tuple_l {b f p q} (inj : M.IsSetInjectionFromTo I g B D)
@@ -59,7 +58,7 @@ private theoremₛ sft_tuple_l {b f p q} (inj : M.IsSetInjectionFromTo I g B D)
   let φ := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   have sat A a : Formula.satisfies (ρ A a) φ ↔ Fn0_d b A a := fn0_sat_l Z.1 ..
   have eq := delta (φ := φ) (fn0_delta_l ..) (fn0_m_freeClosed _ _ _ rfl rfl rfl)
-    (ρ X p) (ρ Y t) (Fin.cases bb (Fin.cases xy (fun _ => pt)))
+    (ρ X p) (ρ Y t) (by rowₛ)
   have ft := (sat Y t).mp (eq.mp ((sat X p).mpr fn))
   have tq : t = q := by
     apply ft.ext_l Z.1 comp.1
@@ -68,8 +67,8 @@ private theoremₛ sft_tuple_l {b f p q} (inj : M.IsSetInjectionFromTo I g B D)
     let ξ (x y F : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => F)), fun _ => x⟩
     let ψ := rd_entry0_m (.newest : Term 3) (.bound 1) (.bound 2)
     have at' x y F : Formula.satisfies (ξ x y F) ψ ↔ Rd_entry_d x y F := rd_entry0_sat_l Z.1 ..
-    have move := delta (φ := ψ) (rd_entry0_delta_l ..) (by simp -implicitDefEqProofs [ψ])
-      (ξ i a p) (ξ i y t) (Fin.cases (fix i hi) (Fin.cases ((res.2 a y).mp ay).2 (fun _ => pt)))
+    have move := delta (φ := ψ) (rd_entry0_delta_l ..) (by closedₛ)
+      (ξ i a p) (ξ i y t) (by rowₛ)
     exact ⟨y, (at' i y t).mp (move.mp ((at' i a p).mpr ia)), iy⟩
   exact tq ▸ pt
 
@@ -79,8 +78,8 @@ private theoremₛ sft_test_transfer_l {F r p q} (cc tu) (ff : Rd_entry_d F F g)
   let ρ (a b : M.Domain) : Env M 5 := ⟨fun i => [C,a,F,r,b].get i, fun _ => r⟩
   let φ := sft_at_m (.newest : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Sft_at_d C a F r b := sft_at_sat_l Z.1 ..
-  have eq := delta (φ := φ) (sft_at_delta_l ..) (by simp -implicitDefEqProofs [φ])
-    (ρ T p) (ρ U q) (Fin.cases cc (Fin.cases tu (Fin.cases ff (Fin.cases rr (Fin.cases pq (fun i => i.elim0))))))
+  have eq := delta (φ := φ) (sft_at_delta_l ..) (by closedₛ)
+    (ρ T p) (ρ U q) (by rowₛ)
   exact (sat T p).symm.trans (eq.trans (sat U q))
 
 /-- 一份原像真值表加上它的实际像足以证明限制图初等。 -/
@@ -94,24 +93,24 @@ theoremₛ sft_restriction_l {A} (hw inj) (tb : M.TransitiveSet B)
     ∃ f, M.IsRestrictionOf I f g X ∧ Smap_d I ω c d X Y f := by
   have t := (sft_truth_transfer_l Z delta (fix ω wa) (fix L la) (fix C ca) xy rs jk tu).mp h
   obtainₛ f, res := ⟪g ↾ X⟫ using I
-  have fn := fn0_of_function_l k (res.isSetFunctionFromTo inj.1 (tb X (inj.1.input_mem_of_pairMember xy)))
+  have fn := fn0_of_function_l k (res.isSetFunctionFromTo inj.1 (tb X (by chaseₛ)))
   have ff : Fn0_d X Y f := by
     apply fn.retarget_l
     intro x y e
-    let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
-    have mv := delta (φ := .mem .newest (.bound 1)) (.mem ..) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
-      (ρ x X) (ρ y Y) (Fin.cases ((res.2 x y).mp e).2 (fun _ => xy))
+    let ρ (a b : M.Domain) := envₛ[a, b]
+    have mv := delta (φ := .mem .newest (.bound 1)) (.mem ..) (by closedₛ)
+      (ρ x X) (ρ y Y) (by rowₛ)
     exact mv.mp (fn.bound_l e).1
   refine ⟨f, res, Sft_arrow_d.read_l Z hw prod ops codes src dst (J := J) (K := K)
     (T := T) (U := U) ⟨h.1, t.1, ff, h.2.1, t.2.1, ?_, ?_⟩⟩
-  · exact fun x _ y _ z _ xz yz => inj.2 x y z ((res.2 x z).mp xz).2 ((res.2 y z).mp yz).2
+  · balance [inj.2, res.2]
   intro a ac v va F fv b bw n nw prog
   have fa := tr v (tr a (tr C ca a ac) v va) F fv
   have ba := tr ω wa b bw
   refine ⟨h.2.2 a ac v va F fv b bw n nw prog, t.2.2 a ac v va F fv b bw n nw prog, ?_⟩
   intro r rn p pj q _ fp comp
   have pq := sft_tuple_l Z delta inj xy res (fix b ba) (fun i hi => fix i (tr b ba i hi))
-    (tb J (inj.1.input_mem_of_pairMember jk) p pj) fp comp
-  exact sft_test_transfer_l Z delta (fix C ca) tu (fix F fa) (fix r (tr n (tr ω wa n nw) r rn)) pq
+    (tb J (by chaseₛ) p pj) fp comp
+  balance [sft_test_transfer_l, fix, tr]
 
 end YesMetaZFC.SetTheory.Internal

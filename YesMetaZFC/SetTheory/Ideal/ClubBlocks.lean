@@ -25,7 +25,7 @@ theoremₛ Oc_gap_top_d.unique_l (sub : M.MemberSubset C ν)
   · exact e.symm
   · exact (KP.mem_irrefl_d k b ((o.mem (sub b q.1)).transitive a ab b ba)).elim
 
-theoremₛ Oc_block_d.unique_l (sub : M.MemberSubset C ν)
+theoremₛ Oc_block_d.unique_l (sub)
     (p : Oc_block_d C a b x) (q : Oc_block_d C c d x) : a = c ∧ b = d := by
   have not_lt {a b c d} (p : Oc_block_d C a b x) (q : Oc_block_d C c d x) (ac : M.mem a c) : False := by
     have xb := p.2.2.1
@@ -33,9 +33,9 @@ theoremₛ Oc_block_d.unique_l (sub : M.MemberSubset C ν)
     have cb := q.2.2.2.elim (fun e => e.symm ▸ xb) (ob.transitive x xb c)
     rcases p.2.1.2.2 c q.1 ac with e | bc
     · exact KP.mem_irrefl_d k b (e.symm ▸ cb)
-    · exact KP.mem_irrefl_d k b (ob.transitive c cb b bc)
+    · balance [KP.mem_irrefl_d, ob.transitive]
   rcases o.compare_eq_l k.1 (sub a p.1) (sub c q.1) with eq | ac | ca
-  · exact ⟨eq,p.2.1.unique_l k o sub (eq.symm ▸ q.2.1)⟩
+  · balance [p.2.1.unique_l, eq.symm, q.2.1]
   · exact (not_lt p q ac).elim
   · exact (not_lt q p ca).elim
 
@@ -63,7 +63,7 @@ theoremₛ oc_block_limit_l (lim : M.IsLimitOrdinal γ) (gn : M.MemberSubset γ 
   refine ⟨a,b,ac,top,ax.elim (fun e => e.symm ▸ xg) (lim.1.transitive x xg a),?_⟩
   have ob := o.mem (club.1.1 b top.1)
   rcases KP.ordinal_trichotomy_l k lim.1 ob with eq | gb | bg
-  · exact eq ▸ fun _ h => h
+  · balance [eq]
   · exact ob.transitive γ gb
   · exact (stop b bg xb top.1).elim
 

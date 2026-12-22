@@ -32,20 +32,20 @@ set_option autoImplicit false
 
 noncomputable def formula_condition_template : FormulaTemplate.Unary where
   body := formula_payload_condition
-    (.fvar .here : SetOpenTerm [SetSort.set])
+    (vₘ[.here] : SetOpenTerm [SetSort.set])
 
 theoremₛ formula_condition_template_delta0 :
     Formula.IsDelta0 set_levy_bound
       formula_condition_template.body := by balance [formula_payload_condition_delta0]
 
-noncomputable def checked_verifier_for
+noncomputable defₛ checked_verifier_for
     (branches : List (BoundedBinaryBranch schema_free)) : CheckedVerifier :=
   IntrinsicCertificateTable.checked_verifier
     fixed_table branches
     formula_condition_template logical_condition_template
 
 theoremₛ checked_verifier_for_formula_condition_body_delta0
-    (branches : List (BoundedBinaryBranch schema_free)) :
+    (branches) :
     Formula.IsDelta0 set_levy_bound
       (checked_verifier_for branches).formula_condition.body := by
   change Formula.IsDelta0 set_levy_bound
@@ -115,8 +115,8 @@ theoremₛ checked_verifier_for_logical_condition_body_delta0
     logical_condition_template.body
   exact logical_condition_template_delta0
 
-noncomputable def delta0_checked_verifier_for
-    (branches : List (BoundedBinaryBranch schema_free)) :
+noncomputable defₛ delta0_checked_verifier_for
+    (branches) :
     Delta0CheckedVerifier where
   toCheckedVerifier := checked_verifier_for branches
   formula_condition_delta0 :=

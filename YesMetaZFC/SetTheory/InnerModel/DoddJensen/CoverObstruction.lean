@@ -46,7 +46,7 @@ theoremₛ Dj_normal_d.break_l (wk : M.mem ω κ) (h : Dj_normal_d κ B U)
     intro nx
     have sub : M.MemberSubset a κ := by
       rcases KP.ordinal_trichotomy_l k oa h.ordinal with eq | lt | gt
-      · exact eq ▸ fun _ h => h
+      · balance [eq]
       · exact h.ordinal.transitive a lt
       · exact (nx (ja_value_ordinals_l (ZF.models_kpi_l Z) oa lx κ gt)).elim
     have plain := h.below_l Z oa lx nx

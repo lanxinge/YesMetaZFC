@@ -25,7 +25,7 @@ theoremₛ co_pmax_poset_l {ω Ω z} (wf : WellFounded M.mem) (hw : M.IsOmega ω
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) :
     ∃ B R, Co_pmax_poset_d Z ω Ω z B R := by
   obtain_dep ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l Z wf hw hΩ (z := z)
-  refine_pack ⟨B,R,carrier,rel,edges,⟨?_,?_,?_⟩⟩
+  refine_pack ⟨B,R,carrier,rel,edges,?_,?_,?_⟩
   · intro p pB
     obtain ⟨P⟩ := (carrier p).mp pB
     exact (edges p p P P).mpr (.inl rfl)
@@ -36,8 +36,8 @@ theoremₛ co_pmax_poset_l {ω Ω z} (wf : WellFounded M.mem) (hw : M.IsOmega ω
     rcases (edges q p Q P).mp pq with eq | pq
     · exact eq ▸ qr
     rcases (edges r q T Q).mp qr with eq | qr
-    · exact eq ▸ (edges q p Q P).mpr (.inr pq)
-    exact (edges r p T P).mpr (.inr (co_pmax_lt_trans_l CM wf hw zero T Q P qr pq))
+    · balance [eq]
+    exact (edges r p T P).mpr (.inr (fillₛ co_pmax_lt_trans_l via []))
   · intro p _ pz
     exact (KP.mem_irrefl_d K B (rel.2 p B pz).2).elim
 
@@ -48,7 +48,7 @@ theoremₛ Co_pmax_poset_d.closed_lr_l {ω Ω Λ m B₀ K₀ z B R}
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀) :
     Closed_d I B R B ω := by
   intro E chain
-  have roots i p (ip : Rd_entry_d i p E) := (P.carrier p).mp (chain.1.output_mem_of_pairMember ip)
+  have roots i p (ip : Rd_entry_d i p E) := (P.carrier p).mp (by chaseₛ [chain.1])
   have lower := chain_lower_l P.order Z hw chain
   obtain_dep ⟨q,Q,hq⟩ := cl_nonincreasing_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
     chain.1.1 chain.1.2.1 roots (fun ij ip jq A C => (P.edges _ _ A C).mp (lower _ _ _ _ ij ip jq))

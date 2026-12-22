@@ -61,16 +61,16 @@ include hw zero so oj
 theoremₛ term_l (ran : M.IsRangeOf I B j) {x} (xy : M.mem x Y) :
     ∃ p, Fs_term_d Z ω δ Y N B x p := by
   obtain_dep ⟨_, n, nw, P, px, F, fx, s, F', _, sp, fn, seeds, ff, sx⟩ :=
-    h.supported_l Z hw zero top oj xy
+    (fillₛ h.supported_l via [])
   obtain_dep ⟨r,fr,comp⟩ := h.seed_indices_l Z top rn seeds
   obtainₛ p, rp := ⟪ranₛ(r)⟫ via (fn0_function_l k fr)
   have src := (h.stages _ _ _ _ _ _ so).1
   obtain_dep ⟨_, oa, lx⟩ := src.level
   obtain_dep ⟨A,ax,range⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lx).1.exists_l k .range fx fx fx
   have fa := fn.retarget_l (C := A) fun a y ay => (range y).mpr ⟨a,ay⟩
-  have m := h.arrow_function_l oj so top
-  obtain_dep ⟨D,dy,ad⟩ := m.2.2 A ax
-  obtain_dep ⟨P',_,pp⟩ := m.2.2 P px
+  haveₛ m := h.arrow_function_l via []
+  chaseₛ [m] at A as ⟨D,dy,ad⟩
+  chaseₛ [m] at P as ⟨P',_,pp⟩
   have fd := (h.fn_image_l Z oj so top pp ad ff).mp fa
   obtain_dep ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ top).1.level
   exact ⟨p,n,nw,r,s,P',F',(ran _).mpr ⟨F,ff⟩,fr,rp,comp,(by balance [h.tuple_space_l]),

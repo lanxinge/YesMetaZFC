@@ -22,18 +22,18 @@ theoremₛ Ee_language_d.realized_l {ω κ n B U D δ η Y c S s t} {q}
     (hY : V_d I η Y) (model : Smem_d I c Y S) (type : Tt_realized_d I ω c Y S n s δ U D t)
     (elastic : Ee_elastic_d q t) :
     M.mem ω δ ∧ M.IsRegularCardinal I δ ∧ M.IsStrongLimitCardinal I δ ∧
-      ∃ ν A X K R b Q w, M.SuccessorOf η ν ∧ V_d I ν A ∧ V_d I δ X ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R ∧
+      ∃ ν A X K R b Q w, M.SuccessorOf η ν ∧ V_d I ν A ∧ V_d I δ X ∧ Ep_source_d I ω κ K X R ∧
         Smem_d I b A Q ∧ Ee_minus_d I ω D q t w ∧ Tt_realized_d I ω b A Q n s δ U D w ∧
           ∀ τ, M.mem τ δ → Ee_step_d hZF ω κ δ n s b X R w τ := by
-  have inacc := (language.inaccessible c Y S s δ t model type).mp elastic.2.1
+  have inacc := (fillₛ language.inaccessible via []).mp elastic.2.1
   obtain_dep ⟨above, regular, strong⟩ := sc_v_inaccessible_read_l hZF hY inacc
-  obtain ⟨ν, succ⟩ := (language.successor η Y c S s δ t hY model type).mp elastic.1.1
-  obtain_dep ⟨A, hA⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
-  obtain_dep ⟨X, hX⟩ := ZF.v_exists_l I hZF regular.1.1
-  obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain_dep ⟨R, source⟩ := ep_regular_source_l hZFC hω above regular hX hk (hω.subset_limitOrdinal (ZF.modelsKP hZF) language.limit) hK
+  obtain ⟨ν, succ⟩ := (fillₛ language.successor via []).mp elastic.1.1
+  obtainₛ A from ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
+  obtainₛ X from ZF.v_exists_l I hZF regular.1.1
+  obtainₛ K from ZF.fseq_space_exists_l I hZF hω κ
+  obtain_dep ⟨R, source⟩ := fillₛ ep_regular_source_l via [hω.subset_limitOrdinal (ZF.modelsKP hZF) language.limit]
   obtain_dep ⟨_, b, Q, w, lower, minus, realized, all⟩ :=
-    (language.read hZFC ν η A Y X c S δ K R s t hA hY succ hX regular.isLimitOrdinal above hk source model type).mp elastic
+    (fillₛ language.read via [regular.isLimitOrdinal]).mp elastic
   exact_pack ⟨above, regular, strong, ν, A, X, K, R, b, Q, w, succ, hA, hX, source, lower, ⟨elastic.1, minus⟩, realized, all⟩
 
 /-- 同一实际完整类型的弹性与查询编译的选择无关，可直接接入开局时固定的表。 -/
@@ -42,8 +42,8 @@ theoremₛ Ee_language_d.elastic_transfer_l {ω κ n B U D δ η Y c R s t} {q q
     (hω hk hY) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R n s δ U D t) (elastic) : Ee_elastic_d q' t := by
   obtain_dep ⟨above, regular, _, ν, A, X, K, S, b, Q, w, succ, hA, hX, base, lower, minus, realized, all⟩ :=
-    source.realized_l hZFC hω hk hY model type elastic
-  exact (target.read hZFC ν η A Y X c R δ K S s t hA hY succ hX regular.isLimitOrdinal above hk base model type).mpr
+    (fillₛ source.realized_l via [])
+  exact (fillₛ target.read via [regular.isLimitOrdinal]).mpr
     ⟨by balance [Iff.mp, source.inaccessible, elastic.2.1] , b, Q, w, lower, minus.2, realized, all⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -86,11 +86,11 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
     Ee_one_step_d hZF ω κ δ n u τ m w b σ z := by
   intro χ hχ
   obtain_dep ⟨hκτ, nm, η, Y, c, S, s, hY, upper, type, ν, μ, next, gap, hw⟩ := exceeds
-  have inacc := (language.inaccessible c Y S s δ u upper type).mp elastic.2.1
+  have inacc := (fillₛ language.inaccessible via []).mp elastic.2.1
   have ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hY inacc
   have hκδ := regular.isCardinal.1.transitive τ hτδ κ hκτ
   obtain_dep ⟨hwδ, regular, _, η₀, A, X, K, R, c₀, S₀, u₀, succ, hA, hX, source,
-    lower, minus, original, all⟩ := language.realized_l hZFC hω hκδ hY upper type elastic
+    lower, minus, original, all⟩ := fillₛ language.realized_l via []
   -- ν+1<η₀+1 给出 ν<η₀，保留超过见证中的原元组及排列。
   have hνη : M.mem ν η₀ := by
     rcases (succ μ).mp gap with lt | eq
@@ -121,7 +121,7 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
         (hℓζ.elim (fun eq => eq ▸ fun _ h => h) (fun lt => (regular.isCardinal.1.mem hζδ).transitive ℓ lt)) x hx))
     · subst x
       exact (constants₂ ℓ).mpr (hℓζ.elim Or.inr (fun lt => Or.inl (ZF.v_ordinal_mem_l I hZF hB₂ lt)))
-  have subD := pool₁.mono_l I pool₂ sub
+  haveₛ subD := pool₁.mono_l via []
   obtain_dep ⟨v₀, truth₁, _⟩ := tt_truth_exists_l I hZF ω c₀ n s δ D₁
   have projection := truth₁.project_l I truth₂ subD
   have stretch : Et_stretch_d hZF ω κ L F X R u₀ D₁ v₀ := by
@@ -138,11 +138,10 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
   have realized : Tt_realized_d I ω c₀ A S₀ n s δ U₁ D₁ v₀ :=
     ⟨lower.1, type.finite, original.tuple, original.point,
       fun x hx => hXA x ((v_transitive_l I hX) U₁ hU₁X x hx), pool₁, truth₁⟩
-  have subtype := (ts_subtype_realized_l hZF hω prog hA lower realized hℓ hτ hτℓ small.1
-    hB₁ constants₁ hC constants small.2.1 small.2.2).mpr ⟨nm, ν, hνη, hw⟩
+  have subtype := (fillₛ ts_subtype_realized_l via [prog, small.1, small.2.1, small.2.2]).mpr ⟨nm, ν, hνη, hw⟩
   -- 搬运固定查询，而非仅以两个类型共享实现元组代替子类型成员关系。
-  obtain_dep ⟨v, stretched, subtype⟩ := stretch.subtype_l hZF hω hX regular.isLimitOrdinal hwX hUX hDX
-    prog minus.2 hA hY succ lower upper type original.tuple original.point original.constants subtype
-  exact_pack ⟨ℓ, X, K, R, L, F, B₁, U₁, D₁, v, sum, hℓ, hτℓ, hℓδ, by balance via []⟩
+  obtain_dep ⟨v, stretched, subtype⟩ := fillₛ stretch.subtype_l via
+    [regular.isLimitOrdinal, minus.2, original.tuple, original.point, original.constants]
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

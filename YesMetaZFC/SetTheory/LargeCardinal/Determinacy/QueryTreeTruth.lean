@@ -45,14 +45,14 @@ theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
     constructor
     · intro iv
       obtain_dep ⟨z,t,iz,code⟩ := (projection.2 i v).mp iv
-      exact ⟨z,iz,(link.tree.letters.read z v t (fq'.output_mem_of_pairMember iz) code).1⟩
+      exact ⟨z,iz,(link.tree.letters.read z v t (by chaseₛ) code).1⟩
     · rintro ⟨z,iz,zv⟩
-      have hz := fq'.output_mem_of_pairMember iz
+      chaseₛ as hz : M.mem z Yn
       obtain_dep ⟨a,_,t,_,code⟩ := (link.tree.letters.product z).mp hz
       have za := (link.tree.letters.read z a t hz code).1
       have eq := link.tree.letters.query.1.2 z v a zv za
       subst a
-      exact (projection.2 i v).mpr ⟨z,t,iz,code⟩
+      balance [projection.2]
   have eq := cols.query.unique_l I hZF.1 col
   subst x'
   exact gh_query_upload_l hZFC hc source trans rank ω A₀ P V σ a₀ hw certificate

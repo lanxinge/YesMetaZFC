@@ -24,7 +24,7 @@ theoremₛ Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D 
       ∀ n (φ : Kh_form_m n) (w : Fin n → M.Domain), (∀ j, Kh_counted_in_d D ω (w j)) →
         (Kh_truth_d A' (Kh_counted_in_d D ω) φ w ↔ Kh_truth_d A (Hmem_d I Ω) φ w) := by
   obtain_dep ⟨Y, b, S, f, A', tr, sm, em, ⟨b₀,D₀,R₀,g₀,j,i₀,src,zg₀,bij,map,comp⟩, hAD, hAY, trace,
-    truth⟩ := P.stages α T Q G H i bounded hist.diagram hist.linear hist.first hist.steps hist.limits hi
+    truth⟩ := fillₛ P.stages via [hist.diagram, hist.linear, hist.first, hist.steps, hist.limits]
   have dEq := hist.diagram.model_function.2 i b₀ d i₀ id
   obtain_dep ⟨dD,dR⟩ := smdl_unique_l I (dEq ▸ src) dst.1
   subst b₀ D₀ R₀
@@ -56,13 +56,13 @@ theoremₛ Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s} {v}
   have ph : Cl_upper_height_d Q.D ω P.k.val := sameD ▸ cl_condition_height_l Z P
   have sameK : P.k.val = Q.k.val := cl_upper_height_unique_l Z ph (cl_condition_height_l Z P₀)
   obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
-  obtain_dep ⟨_,_,_,_,h,last,tip,tr,sm,g,κg,_⟩ := cl_chain_archive_read_l Z hw P S row archive
+  obtain_dep ⟨_,_,_,_,h,last,tip,tr,sm,g,κg,_⟩ := fillₛ cl_chain_archive_read_l via [S]
   have kΩ := co_critical_countable_l Z hΩ S.transitive S.count (cl_condition_height_l Z S).2.2.1 S.k.property
   have bounded b (hb : M.mem b (t 1)) : b = Ω ∨ M.mem b Ω :=
     .inr (((last b).mp hb).elim (hΩ.1.transitive _ kΩ b) fun eq => (Z.1.eq_of_same_members b _ eq).symm ▸ kΩ)
   have native : Co_trans_history_d Z ω z Q.c Q.k.val Q.J.val (t 1) (t 2) (t 3) (t 4) (t 5) := by
     simpa only [sameC,sameK,sameJ] using h
-  obtain_dep ⟨A',_,aa,_,elem⟩ := Q.trans_stage_hc_l CM hw bounded native last.predecessor_mem tip tr sm g
+  obtain_dep ⟨A',_,aa,_,elem⟩ := fillₛ Q.trans_stage_hc_l via [last.predecessor_mem]
   exact_pack ⟨tr,sm,by balance [native.diagram.elementary, native.first, Q.src.1, sm.1] ,
     sameK ▸ κg,A',aa,elem⟩
 
@@ -83,7 +83,7 @@ theoremₛ Co_prepared_q_d.root_hc_l {ω Ω A z X p a x} {v}
   obtain_dep ⟨A',_,_,trace,truth⟩ := P.trans_stage_hc_l CM hw (fun i hi => .inr ((one i hi).symm ▸ zΩ))
     hist len.predecessor_mem first P.transitive P.src leg
   have pars : A' = P.A₀ := Z.1.eq_of_same_members _ _ fun y => (trace y).trans (P.A_trace y).symm
-  exact pars ▸ truth
+  balance [pars]
 
 /-- 由同一个原 L(ℝ) 偏序中的任意真实名字取得决定表，并在任意根以下准备逐位正确的条件。 -/
 theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
@@ -153,8 +153,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
   have liftScope {S : (N).Domain}
       (bound : ∀ p α, Rd_entry_d p α S → Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e α))
       {p α : M.Domain} (h : Rd_entry_d p α (e S)) : Hmem_d I Ω p ∧ Hmem_d I Ω α := by
-    obtain_dep ⟨p',α',rfl,rfl,read⟩ := pull h
-    balance [bound]
+    balance via [pull h]
   have side {S : (N).Domain} (bound : ∀ p α, Rd_entry_d p α S → (N).mem p B ∧ (N).mem α k) :
       ∀ p α, Rd_entry_d p α S → Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e α) := fun p α edge =>
     let h := bound p α edge
@@ -189,7 +188,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
       · exact ⟨C.k.val,cΩ,.inl (Z.1.eq_of_same_members _ _ eq),.inl rfl⟩
       · exact ⟨C.k.val,cΩ,.inr le,.inl rfl⟩
       · exact ⟨α,aΩ,.inl rfl,.inr gt⟩
-    obtain_dep ⟨r,D,high,lt⟩ := co_prepared_height_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc S dΩ
+    obtain_dep ⟨r,D,high,lt⟩ := fillₛ co_prepared_height_l via [Λm, tc, S, dΩ]
     have rH : M.mem r H := co_condition_hc_l Z hw reg.isLimitOrdinal wΩ hH D
     obtain ⟨r₀,er⟩ := cover r (ek.symm ▸ (hH r).mp rH)
     subst r
@@ -200,7 +199,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
       exact (co_strength_absolute_l W CM e ei ef wf ow hw empty S₀ D₀ S D).mpr lt
     have rB := (ord.carrier r₀).mpr ⟨D₀⟩
     have rs' := (ord.edges s r₀ S₀ D₀).mpr (.inr rs)
-    have rb := ord.order.trans r₀ s b rB sb.1 bB rs' sb.2.2
+    haveₛ rb := ord.order.trans via [sb.1, sb.2.2]
     have low := table.lower β s r₀ ⟨rB,fun eq => KP.mem_irrefl_d (ZF.modelsKP W) B (eq ▸ rB),rs'⟩
     have oD := (cl_condition_height_l Z D).2.2.1
     have ltC := cd.elim (fun eq => eq.symm ▸ high) (oD.transitive δ high C.k.val)
@@ -217,7 +216,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
   intro p hp
   obtain ⟨P⟩ := outer p hp
   obtain_dep ⟨q,a,x,v,Q,code,pq⟩ :=
-    co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas baire tc la sub zero P
+    (fillₛ co_pmax_prepare_lr_l via [P])
   have zw := (hw.isOrdinal K).transitive o ow' z succ.predecessor_mem
   have zΩ := hΩ.1.transitive ω wΩ z zw
   have elem := Q.root_hc_l CM hw zΩ zero
@@ -237,7 +236,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
     refine_balance [co_name_stage_step_l, reg.isLimitOrdinal]
     intro s edge
     obtain_dep ⟨s',p',rfl,rfl,sp⟩ := pull edge
-    exact outer s' (ord.relation.2 s' p' sp).1
+    balance [ord.relation.2]
   intro C cD
   obtain_dep ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw reg.isLimitOrdinal wΩ hH index elem
   have oh := wh.transitive_l ow'

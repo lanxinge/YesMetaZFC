@@ -46,11 +46,11 @@ theoremₛ Ew_diagram_d.evaluate_l
     obtain_dep ⟨y,_,xy⟩ := m.inject.1.2.2 x xu
     obtain_dep ⟨p,pd,py⟩ := names xy
     obtain_dep ⟨z,_,pz,_⟩ := (node pd).value_l k diagram.1
-    exact ⟨z,y,xy,p,pd,py,pz⟩
+    balance via []
   case bound =>
     rintro x z _ ⟨_,_,p,pd,_,pz⟩
     obtain_dep ⟨y,yx,_,eq⟩ := (node pd).value_l k diagram.1
-    exact eq z pz ▸ yx
+    balance [eq]
   case unique =>
     rintro x _ u v ⟨a,xa,p,pd,pa,pu⟩ ⟨b,xb,q,qd,qb,qv⟩
     exact (same pd qd pa qb pu qv).1.mp (m.inject.1.1.2 x a b xa xb)
@@ -70,6 +70,6 @@ theoremₛ Ew_diagram_d.evaluate_l
     obtain_dep ⟨i,ti,s,sd,si,sh⟩ := get th
     exact (m.record_l k card xa yb zc ti).trans_l
       (diagram.2 p q r s pd qd rd sd a b c i pa qb rc si u v w h pu qv rw sh))
-  exact ⟨f,proof.1,proof.2,eval⟩
+  balance [proof.1, proof.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

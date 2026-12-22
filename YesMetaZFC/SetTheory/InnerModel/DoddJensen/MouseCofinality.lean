@@ -46,7 +46,7 @@ private theoremₛ dj_high_keys_l {s} (hs : Hmem_d I θ s ∧ Dj_mouse_code_d k 
     ∃ v, Dj_mouse_key_d k ω θ F s v := by
   obtain_dep ⟨⟨T, μ, tc, mt, _, inj⟩, d, X, U, code, m⟩ := hs
   obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X (rd_triple_mem_l code tc.1 tc.2.1).2.1)
-  have size := ZF.exists_compositionInjection Z I inc inj
+  haveₛ size := ZF.exists_compositionInjection via [Z]
   obtain_dep ⟨a, ρ, q, data⟩ := m.regular_key_l C hw wt reg mt size club
   balance via [pc_triple_exists_l k a ρ q]
 
@@ -93,7 +93,7 @@ theoremₛ dj_height_alternative_l :
     intro no
     exact low (fun D db sm => Classical.byContradiction fun miss => no ⟨D, db, sm, miss⟩)
   obtain_dep ⟨D, db, small, un⟩ := bad
-  let ψ : BinarySchema 3 := {code := closedₛ dj_higher_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  let ψ : BinarySchema 3 := {code := closedₛ set! (s i ω θ F) ⟪⌜dj_higher_m⌝ₚ(ω, θ, F, i, s)⟫}
   let ρ : Env M 3 := ⟨fun i => [ω,θ,F].get i, fun _ => θ⟩
   have sat i s : ψ.denote ρ i s ↔ Dj_higher_d k ω θ F i s := readₛ dj_higher_sat_l k ..
   obtain_dep ⟨f, fn, pick⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := D) (Y := U) (by
@@ -101,10 +101,10 @@ theoremₛ dj_height_alternative_l :
     obtain_dep ⟨s, a, su, sa, ia⟩ := above i (db i id')
     exact ⟨s, su, (sat i s).mpr ⟨a, sa, ia⟩⟩)
   obtainₛ A, ran := ⟪ranₛ(f)⟫
-  have size := ZF.range_size_l I Z (reg.isCardinal.1.mem kt) small fn ran
+  haveₛ size := ZF.range_size_l via [Z, reg.isCardinal.1.mem kt]
   have sub : M.MemberSubset A H := fun s sa => ((ran s).mp sa).elim fun _ is' =>
     (hh s).mpr ((read s).mp (fn.output_mem_of_pairMember is')).1
-  refine .inl ⟨A, (hh A).mp (ZFC.h_small_closed_l I C hw reg wt hh sub kt size), fun t tm mouse => ?_⟩
+  refine .inl ⟨A, (hh A).mp (fillₛ ZFC.h_small_closed_l via []), fun t tm mouse => ?_⟩
   obtain_dep ⟨a, ta, _⟩ := heights t ((read t).mpr ⟨tm, mouse⟩)
   apply Classical.byContradiction
   intro miss

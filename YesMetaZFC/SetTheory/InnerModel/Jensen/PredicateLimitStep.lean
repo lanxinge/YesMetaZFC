@@ -57,7 +57,7 @@ theoremₛ Pl_cone_d.atom_l (x y : Term n) (cx : x.freeSupport = []) (cy : y.fre
     ((or_congr (cone.member leg (par i) (par j)) (and_congr eq (cone.predicate leg (par i)))).trans
       ((sy.2.2 _ _).trans ((and_iff_right a.property).trans (and_iff_right b.property))).symm)))
 
-theoremₛ Pl_cone_d.lift_l {p : Formula 1 n} (cp : p.FreeClosed) (ok : Pr_sigma1_d p)
+theoremₛ Pl_cone_d.lift_l {p} (cp : p.FreeClosed) (ok : Pr_sigma1_d p)
     (sx : Spred_d I c X A R) (leg : L X A f)
     (ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) n)
     (η : Env (smdl_structure_l I (R := S) sy.1.2.1) n)

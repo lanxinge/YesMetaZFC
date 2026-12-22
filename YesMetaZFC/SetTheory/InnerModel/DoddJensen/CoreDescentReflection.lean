@@ -24,7 +24,7 @@ theoremₛ dj_ordinal_preimage_l (ba : Rd_entry_d β α j) (oa : M.IsOrdinal α)
   · exact (KP.mem_irrefl_d k α (map.ordinal_le_l Z hw m.trans tr src dst ba ob α gt)).elim
 
 theoremₛ dj_order_preimage_l (fix : ∀ i, M.mem i κ → Rd_entry_d i i j)
-    (ba : Rd_entry_d β α j) (kk : Rd_entry_d κ κ j) (ff : Rd_entry_d f F j) (gg : Rd_entry_d g G j)
+    (ba) (kk : Rd_entry_d κ κ j) (ff : Rd_entry_d f F j) (gg : Rd_entry_d g G j)
     (fn : Fn0_d κ α F) (gn : Fn0_d κ α G)
     (lt : ∀ u, M.mem u κ → ∀ v, M.mem v κ → Rd_entry_d u v R →
       ∃ c d, Rd_entry_d u c G ∧ Rd_entry_d v d F ∧ M.mem c d) :
@@ -35,8 +35,8 @@ theoremₛ dj_order_preimage_l (fix : ∀ i, M.mem i κ → Rd_entry_d i i j)
   have lowG := (map.function_l Z hw m.trans tr src dst kk ba gg).mpr gn
   intro u uk v vk uv
   obtain_dep ⟨c',d',uc',vd',less⟩ := lt u uk v vk uv
-  obtain_dep ⟨c,cb,uc⟩ := lowG.2.1 u uk
-  obtain_dep ⟨d,db,vd⟩ := lowF.2.1 v vk
+  chaseₛ [lowG] at u as ⟨c,cb,uc⟩
+  chaseₛ [lowF] at v as ⟨d,db,vd⟩
   obtain_dep ⟨w,cw⟩ := m.value_l (m.trans β (m.src_l ba) c cb)
   obtain_dep ⟨z,dz⟩ := m.value_l (m.trans β (m.src_l ba) d db)
   have wc := (fn0_function_l k gn).1.2 u w c' ((m.entry_l Z hw (fix u uk) cw gg).mp uc) uc'

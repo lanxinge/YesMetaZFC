@@ -27,7 +27,7 @@ theoremₛ eq {ℳ : Structure.{u}}
 end Structure.IsCardinalSuccessor
 namespace ZF
 /-- 从给定序数上界中分离严格位于参数序数之上的基数。 -/
-private noncomputable def cardinalAboveMembership (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable defₛ cardinalAboveMembership (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .conj (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0)) (.mem (.bound 1) (.bound 0))
 /-- 基数上界分离模式的模型语义。 -/
@@ -46,7 +46,7 @@ private theoremₛ satisfies_cardinalAboveMembership_iff
       ℳ.mem (env.bound 0) candidate)
   rfl
 /-- “当前指标处的每个 Aleph 值都是基数”的一参数归纳模式。 -/
-private noncomputable def alephValueCardinalAt (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable defₛ alephValueCardinalAt (𝒞) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isAlephNumber 𝒞 (.bound 2) (.bound 1) (.bound 0))
     (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0))
@@ -78,7 +78,7 @@ theoremₛ cardinalSuccessor_existsUnique
         ∀ other,
           ℳ.IsCardinalSuccessor 𝕀 other predecessor →
             other = successor := by
-  rcases exists_cardinalAbove hZF 𝕀 hPredecessor with
+  rcases (fillₛ exists_cardinalAbove via [𝕀]) with
     ⟨firstUpper, hFirstUpperCardinal, hPredecessorFirstUpper⟩
   rcases exists_cardinalAbove hZF 𝕀 hFirstUpperCardinal.1 with
     ⟨bound, hBoundCardinal, hFirstUpperBound⟩
@@ -109,13 +109,13 @@ theoremₛ cardinalSuccessor_existsUnique
     · have hCandidateEq :=
         hSame
       subst candidate
-      exact Or.inr hSuccessorBound
+      balance [Or.inr]
     · rcases hLeast candidate <| (hCandidatesSemantic candidate).mpr
             ⟨hCandidateBound, hCandidateCardinal,
               hPredecessorCandidate⟩ with
         hSame | hSuccessorCandidate
       · balance [Or.inl]
-      · exact Or.inr hSuccessorCandidate
+      · balance [Or.inr]
     · exact Or.inr <|
         hCandidateCardinal.1.transitive bound hBoundCandidate
           successor hSuccessorBound
@@ -140,7 +140,7 @@ theoremₛ alephSuccessorOperation_existsUnique
     intro other hOther
     rcases hOther with hOther | hOther
     · balance [hUnique, hOther.2]
-    · exact False.elim <| hOther.1 hPrevious
+    · balance [False.elim, hOther.1]
   · obtainₛ output, hOutput := ⟪∅[ℳ]⟫
     refine ⟨output, Or.inr ⟨hPrevious, hOutput⟩, ?_⟩
     intro other hOther
@@ -276,7 +276,7 @@ theoremₛ aleph_successor_iff
       have hPreviousEq :=
         hOtherLength.last_eq hZF.1 hSuccessorLength
       subst otherPrevious
-      exact ⟨previous, hPreviousValue, hOtherOutput⟩
+      balance via []
     · exact False.elim <|
         hSuccessorLength.not_limitLength hZF.1 hOutput
   constructor
@@ -407,13 +407,12 @@ theoremₛ aleph_successor_cardinal_iff
     have hPreviousCardinal :=
       (fillₛ aleph_isCardinal via [])
     rcases hOperation with hOperation | hOperation
-    · exact ⟨previous, hPrevious, hOperation.2⟩
+    · balance [hOperation.2]
     · balance [False.elim, hOperation.1, hPreviousCardinal.1]
   · rintro ⟨previous, hPrevious, hSuccessorCardinal⟩
     exact ⟨previous, hPrevious,
       Or.inl
-        ⟨(aleph_isCardinal hZF 𝕀 hωCardinal
-          hPredecessor hPrevious).1,
+        ⟨(fillₛ aleph_isCardinal via []).1,
           hSuccessorCardinal⟩⟩
 /-- 在基数首项假设下，Aleph 枚举在序数指标上严格递增。 -/
 theoremₛ aleph_isIncreasingOnOrdinals
@@ -459,7 +458,7 @@ theoremₛ aleph_isIncreasingOnOrdinals
       · have hEarlierValue :
             ℳ.mem predecessorValue immediateValue :=
           (fillₛ hPrevious via [])
-        exact (aleph_isCardinal hZF 𝕀 hωCardinal hα hαValue).1.transitive
+        exact (fillₛ aleph_isCardinal via [hαValue]).1.transitive
             immediateValue hImmediateValueMem
             predecessorValue hEarlierValue
       · have hPredecessorEq :=
@@ -521,14 +520,13 @@ theoremₛ aleph_isInfiniteCardinal
   · have hIndexEq :=
       hSame
     subst index
-    rcases aleph_existsUnique hZF 𝕀 ω hZeroOrdinal with
+    rcases (fillₛ aleph_existsUnique via [𝕀, ω]) with
       ⟨_, _, hUnique⟩
     have hValueEq : value = ω := (hUnique value hValue).trans (hUnique ω hZeroValue).symm
     subst value
-    exact exists_inclusionInjection hZF 𝕀 fun _ h => h
+    balance [exists_inclusionInjection]
   · have hωValue : ℳ.mem ω value := by balance [aleph_isIncreasingOnOrdinals]
-    exact exists_inclusionInjection hZF 𝕀 <| (aleph_isCardinal hZF 𝕀 hωCardinal
-        hIndex hValue).1.transitive ω hωValue
+    exact exists_inclusionInjection hZF 𝕀 <| (fillₛ aleph_isCardinal via [hValue]).1.transitive ω hωValue
   · exact False.elim <| hZero index hIndexZero
 end ZF
 end SetTheory

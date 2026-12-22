@@ -32,7 +32,7 @@ theoremₛ Ra_extend_tm_d.comp_l (a : Ra_extend_tm_d k X G S) (b : Ra_extend_tm_
   obtain_dep ⟨r,rx,qr⟩ := b q qx
   exact ⟨r,rx,fun x y h => qr x y (pq x y h)⟩
 
-theoremₛ ra_unwrap_l {o : M.Domain} (s : M.IsSingletonOf o x) : Rd_fun_d .union o o o x := by
+theoremₛ ra_unwrap_l {o} (s : M.IsSingletonOf o x) : Rd_fun_d .union o o o x := by
   intro z
   exact ⟨fun h => ⟨x,(s x).mpr rfl,h⟩,fun ⟨u,uo,zu⟩ => (s u).mp uo ▸ zu⟩
 
@@ -47,25 +47,23 @@ theoremₛ Ra_tm_graph_d.entry_l {r} (fn : M.IsSetFunctionFromTo I G X X) (h : R
     (pair : KPair_d M r p x) (v : Ra_tm_d l X G p x y) : Rd_entry_d r y H := by
   obtain ⟨px,xx,_⟩ := v.mem_l t.trans
   have rx := t.closed .opair p x p px xx px r (rd_opair_value_l Z.1 pair)
-  obtain_dep ⟨z,_,rz⟩ := h.1.2.2 r rx
+  chaseₛ [h.1] at r as ⟨z,_,rz⟩
   have eq := ((h.2 r z rz).read_l px xx pair).unique_l Z t.trans t.closed fn v
   exact eq ▸ rz
 
-theoremₛ Ra_tm_graph_d.pos_l (fn : M.IsSetFunctionFromTo I G X X)
-    (h : Ra_tm_graph_d l X G H) (v : Ra_tm_d l X G p x y) :
+theoremₛ Ra_tm_graph_d.pos_l (fn h v) :
     Ra_pos_d X H p x ↔ ∃ z, M.mem z y := by
   obtain_dep ⟨_,pair⟩ := I.total p x
-  exact Ra_pos_d.read_l t.trans h.1 pair (h.entry_l Z t fn pair v)
+  balance [Ra_pos_d.read_l, t.trans, h.1, h.entry_l]
 
-theoremₛ Ra_copy_d.pos_l (fn : M.IsSetFunctionFromTo I G X X) (h : Ra_tm_graph_d l X G H)
+theoremₛ Ra_copy_d.pos_l (fn h)
     (sn : M.IsSetFunctionFromTo I S X X) (s : Ra_tm_graph_d l X S T)
     (copy : Ra_copy_d l X G S p q) (px : M.mem p X) (xx : M.mem x X) :
     Ra_pos_d X H p x ↔ Ra_pos_d X T q x := by
   obtain_dep ⟨y,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed fn p px x xx
   exact (h.pos_l Z t fn val).trans (s.pos_l Z t sn (copy x y val)).symm
 
-theoremₛ Ra_jump_d.extend_l (fn : M.IsSetFunctionFromTo I G X X)
-    (h : Ra_tm_graph_d l X G H) (jump : Ra_jump_d l X L H S) : Ra_extend_tm_d l X G S := by
+theoremₛ Ra_jump_d.extend_l (fn h) (jump : Ra_jump_d l X L H S) : Ra_extend_tm_d l X G S := by
   intro p px
   obtain_dep ⟨a,ax,con⟩ := t.const_l l px
   obtain_dep ⟨b,bx,var⟩ := t.var_l l
@@ -78,7 +76,7 @@ theoremₛ Ra_jump_d.extend_l (fn : M.IsSetFunctionFromTo I G X X)
   obtain_dep ⟨r,rx,pr⟩ := t.closed.pair_l l px xx
   obtain_dep ⟨q,qx,tag⟩ := t.closed.tag_l l 0 rx
   obtain_dep ⟨o,ox,qo⟩ := jump.1.2.2 q qx
-  have ry := h.entry_l Z t fn pr val
+  haveₛ ry := h.entry_l via []
   have single := (jump.eval_l rx tag qo).success_l (fun _ _ _ _ => h.1.1.2 r _ _) yx ry
   exact un (call (pair (con xx) (var xx) pr) tag ox qo) (ra_unwrap_l single)
 

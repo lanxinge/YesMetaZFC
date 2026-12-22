@@ -110,7 +110,7 @@ def cons {σ : Signature.{u, v, w}}
     | .there previous => tail previous
 
 /-- free 替换穿过同一个规范新变量。 -/
-def liftFree {σ : Signature.{u, v, w}}
+defₛ liftFree {σ : Signature.{u, v, w}}
     {source bound targetFree : SortContext σ}
     (introduced : σ.SortSymbol)
     (substitution : VariableSubstitution σ source bound targetFree) :
@@ -135,41 +135,40 @@ def freeId {σ : Signature.{u, v, w}}
   fun entry => .fvar entry
 
 /-- 替换结果整体穿过一个新 binder。 -/
-def weakenBound {σ : Signature.{u, v, w}}
-    {source targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
+defₛ weakenBound ..
+    {source targetBound targetFree}
+    (introduced)
     (substitution : VariableSubstitution σ source targetBound targetFree) :
     VariableSubstitution σ source (introduced :: targetBound) targetFree :=
   fun entry => (substitution entry).weakenBound introduced
 
 /-- bound-closed 的替换像整体嵌入任意 binder 上下文。 -/
-def embedBoundClosed {σ : Signature.{u, v, w}}
+defₛ embedBoundClosed {σ : Signature.{u, v, w}}
     {source targetFree : SortContext σ}
     (targetBound : SortContext σ)
     (substitution : VariableSubstitution σ source [] targetFree) :
     VariableSubstitution σ source targetBound targetFree :=
   fun entry => (substitution entry).embedBoundClosed targetBound
 
-@[simp] theorem embedBoundClosed_nil {σ : Signature.{u, v, w}}
-    {source targetFree : SortContext σ}
-    (substitution : VariableSubstitution σ source [] targetFree) :
+@[simp] theoremₛ embedBoundClosed_nil {σ}
+    {source targetFree}
+    (substitution) :
     @embedBoundClosed σ source targetFree [] substitution =
       (fun {sort} (entry : Variable source sort) => substitution entry) :=
   rfl
 
-@[simp] theorem embedBoundClosed_cons {σ : Signature.{u, v, w}}
-    {source targetFree : SortContext σ}
-    (introduced : σ.SortSymbol) (rest : SortContext σ)
-    (substitution : VariableSubstitution σ source [] targetFree) :
+@[simp] theoremₛ embedBoundClosed_cons ..
+    (introduced) (rest : SortContext σ)
+    (substitution) :
     @embedBoundClosed σ source targetFree (introduced :: rest) substitution =
       @weakenBound σ source rest targetFree introduced
         (@embedBoundClosed σ source targetFree rest substitution) :=
   rfl
 
 /-- bound 替换穿过同一个新 binder。 -/
-def liftBound {σ : Signature.{u, v, w}}
-    {source targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
+defₛ liftBound ..
+    {source targetBound targetFree}
+    (introduced)
     (substitution : VariableSubstitution σ source targetBound targetFree) :
     VariableSubstitution σ (introduced :: source)
       (introduced :: targetBound) targetFree :=
@@ -180,7 +179,7 @@ def liftBound {σ : Signature.{u, v, w}}
         (substitution previous).weakenBound introduced
 
 /-- 用一个项实例化上下文顶部的 bound 变量。 -/
-def instantiateTop {σ : Signature.{u, v, w}}
+defₛ instantiateTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (replacement : Term σ bound free sort) :
     VariableSubstitution σ (sort :: bound) bound free :=
@@ -190,16 +189,15 @@ def instantiateTop {σ : Signature.{u, v, w}}
     | .there previous => .bvar previous
 
 /-- 用一个项实例化 free 上下文顶部变量。 -/
-def instantiateFreeTop {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort) :
+defₛ instantiateFreeTop ..
+    (replacement) :
     VariableSubstitution σ (sort :: free) bound free
   | _, .here => replacement
   | _, .there previous => .fvar previous
 
 /-- 原 bound 变量在引入新 binder 后整体后移。 -/
-def abstractBound {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+defₛ abstractBound ..
+    {bound free} (introduced) :
     VariableSubstitution σ bound (introduced :: bound) free
   | _, entry => .bvar (.there entry)
 
@@ -240,7 +238,7 @@ def liftBound {σ : Signature.{u, v, w}}
         (VariableSubstitution.weakenBound introduced freeSubstitution)
 
 /-- 用一个项实例化上下文顶部的 bound 变量。 -/
-def instantiateTop {σ : Signature.{u, v, w}}
+defₛ instantiateTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (replacement : Term σ bound free sort) :
     Substitution σ (sort :: bound) free bound free :=
@@ -248,9 +246,8 @@ def instantiateTop {σ : Signature.{u, v, w}}
     VariableSubstitution.freeId
 
 /-- 用一个项实例化 free 上下文顶部变量。 -/
-def instantiateFreeTop {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort) :
+defₛ instantiateFreeTop ..
+    (replacement) :
     Substitution σ bound (sort :: free) bound free :=
   .map VariableSubstitution.boundId
     (VariableSubstitution.instantiateFreeTop replacement)
@@ -267,7 +264,7 @@ end Substitution
 mutual
 
 /-- 执行非恒等项替换。公共入口 `Term.substitute` 负责恒等快路径。 -/
-def Term.substituteMapped {σ : Signature.{u, v, w}}
+defₛ Term.substituteMapped {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (boundSubstitution :
       VariableSubstitution σ sourceBound targetBound targetFree)
@@ -282,12 +279,9 @@ def Term.substituteMapped {σ : Signature.{u, v, w}}
         (Arguments.substituteMapped boundSubstitution freeSubstitution arguments)
 
 /-- 执行非恒等参数列替换。 -/
-def Arguments.substituteMapped {σ : Signature.{u, v, w}}
+defₛ Arguments.substituteMapped {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     {sorts : List σ.SortSymbol} →
       Arguments σ sourceBound sourceFree sorts →
         Arguments σ targetBound targetFree sorts
@@ -299,7 +293,7 @@ def Arguments.substituteMapped {σ : Signature.{u, v, w}}
 end
 
 /-- 同时替换项的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def Term.substitute {σ : Signature.{u, v, w}}
+defₛ Term.substitute {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
     {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
@@ -310,10 +304,10 @@ def Term.substitute {σ : Signature.{u, v, w}}
       term.substituteMapped boundSubstitution freeSubstitution
 
 /-- 同时替换参数列的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def Arguments.substitute {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
+defₛ Arguments.substitute ..
+    {sourceBound sourceFree targetBound targetFree}
+    (τ)
+    {sorts}
     (arguments : Arguments σ sourceBound sourceFree sorts) :
     Arguments σ targetBound targetFree sorts :=
   match τ with
@@ -322,7 +316,7 @@ def Arguments.substitute {σ : Signature.{u, v, w}}
       arguments.substituteMapped boundSubstitution freeSubstitution
 
 /-- 用同排序项实例化项最外层的 binder。 -/
-def Term.instantiateTop {σ : Signature.{u, v, w}}
+defₛ Term.instantiateTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
     (body : Term σ (sort :: bound) free resultSort)
     (replacement : Term σ bound free sort) :
@@ -330,28 +324,28 @@ def Term.instantiateTop {σ : Signature.{u, v, w}}
   body.substitute (Substitution.instantiateTop replacement)
 
 /-- 用同排序项实例化异质参数列最外层的 binder。 -/
-def Arguments.instantiateTop {σ : Signature.{u, v, w}}
+defₛ Arguments.instantiateTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ (sort :: bound) free sorts)
-    (replacement : Term σ bound free sort) :
+    (replacement) :
     Arguments σ bound free sorts :=
   arguments.substitute (Substitution.instantiateTop replacement)
 
 /-- 用同排序项实例化项 free 上下文顶部变量。 -/
-def Term.instantiateFreeTop {σ : Signature.{u, v, w}}
+defₛ Term.instantiateFreeTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
     (body : Term σ bound (sort :: free) resultSort)
-    (replacement : Term σ bound free sort) :
+    (replacement) :
     Term σ bound free resultSort :=
   body.substitute (Substitution.instantiateFreeTop replacement)
 
 /-- 用同排序项实例化参数列 free 上下文顶部变量。 -/
-def Arguments.instantiateFreeTop {σ : Signature.{u, v, w}}
+defₛ Arguments.instantiateFreeTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ bound (sort :: free) sorts)
-    (replacement : Term σ bound free sort) :
+    (replacement) :
     Arguments σ bound free sorts :=
   arguments.substitute (Substitution.instantiateFreeTop replacement)
 
@@ -382,12 +376,8 @@ end Substitution
 namespace Formula
 
 /-- 执行非恒等公式替换。公共入口 `Formula.substitute` 负责恒等快路径。 -/
-def substituteMapped {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree) :
+defₛ substituteMapped ..
+    (boundSubstitution freeSubstitution) :
     Formula σ sourceBound sourceFree → Formula σ targetBound targetFree
   | .falsum => .falsum
   | .truth => .truth
@@ -425,9 +415,8 @@ def substituteMapped {σ : Signature.{u, v, w}}
           body)
 
 /-- 同时替换公式的 bound 与 free 变量；恒等情形在根节点直接返回。 -/
-def substitute {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
+defₛ substitute ..
+    (τ)
     (formula : Formula σ sourceBound sourceFree) :
     Formula σ targetBound targetFree :=
   match τ with
@@ -436,17 +425,15 @@ def substitute {σ : Signature.{u, v, w}}
       substituteMapped boundSubstitution freeSubstitution formula
 
 /-- 用同排序项实例化公式体最外层的 binder。 -/
-def instantiateTop {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort)
+defₛ instantiateTop ..
+    (replacement)
     (body : Formula σ (sort :: bound) free) :
     Formula σ bound free :=
   body.substitute (Substitution.instantiateTop replacement)
 
 /-- 用同排序项实例化公式 free 上下文顶部变量。 -/
-def instantiateFreeTop {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort)
+defₛ instantiateFreeTop ..
+    (replacement)
     (body : Formula σ bound (sort :: free)) :
     Formula σ bound free :=
   body.substitute (Substitution.instantiateFreeTop replacement)
@@ -461,15 +448,15 @@ def abstractFreeTop {σ : Signature.{u, v, w}}
   body.substitute Substitution.abstractFreeTop
 
 /-- 量化 free 上下文顶部变量。 -/
-def forallFreeTop {σ : Signature.{u, v, w}}
+defₛ forallFreeTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (sort : σ.SortSymbol)
     (body : Formula σ bound (sort :: free)) :
     Formula σ bound free :=
   .forallE sort body.abstractFreeTop
 
 /-- 存在量化 free 上下文顶部变量。 -/
-def existsFreeTop {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (sort : σ.SortSymbol)
+defₛ existsFreeTop {σ : Signature.{u, v, w}}
+    {bound free : SortContext σ} (sort)
     (body : Formula σ bound (sort :: free)) :
     Formula σ bound free :=
   .existsE sort body.abstractFreeTop
@@ -523,7 +510,7 @@ private theorem congrArg₂ {α : Sort u} {β : Sort v} {γ : Sort w}
 mutual
 
 /-- 逐变量相等的映射在有限项上给出相同结果，无需映射函数外延。 -/
-theorem Term.renameMapped_congr {σ : Signature.{u, v, w}}
+theoremₛ Term.renameMapped_congr {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {leftBound rightBound : VariableRenaming sourceBound targetBound}
     {leftFree rightFree : VariableRenaming sourceFree targetFree}
@@ -539,14 +526,11 @@ theorem Term.renameMapped_congr {σ : Signature.{u, v, w}}
       congrArg (Term.app function) (Arguments.renameMapped_congr hBound hFree arguments)
 
 /-- 逐变量相等的映射在异质参数列上给出相同结果。 -/
-theorem Arguments.renameMapped_congr {σ : Signature.{u, v, w}}
+theoremₛ Arguments.renameMapped_congr {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {leftBound rightBound : VariableRenaming sourceBound targetBound}
     {leftFree rightFree : VariableRenaming sourceFree targetFree}
-    (hBound : ∀ {sort} (entry : Variable sourceBound sort),
-      leftBound entry = rightBound entry)
-    (hFree : ∀ {sort} (entry : Variable sourceFree sort),
-      leftFree entry = rightFree entry) :
+    (hBound hFree) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments σ sourceBound sourceFree sorts) →
       arguments.renameMapped leftBound leftFree = arguments.renameMapped rightBound rightFree
@@ -558,14 +542,8 @@ theorem Arguments.renameMapped_congr {σ : Signature.{u, v, w}}
 end
 
 /-- 逐变量相等的映射在公式上给出相同结果；量词只提升逐点证书。 -/
-theorem Formula.renameMapped_congr {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    {leftBound rightBound : VariableRenaming sourceBound targetBound}
-    {leftFree rightFree : VariableRenaming sourceFree targetFree}
-    (hBound : ∀ {sort} (entry : Variable sourceBound sort),
-      leftBound entry = rightBound entry)
-    (hFree : ∀ {sort} (entry : Variable sourceFree sort),
-      leftFree entry = rightFree entry) :
+theoremₛ Formula.renameMapped_congr ..
+    (hBound hFree) :
     (formula : Formula σ sourceBound sourceFree) →
       formula.renameMapped leftBound leftFree = formula.renameMapped rightBound rightFree
   | .falsum => rfl
@@ -605,7 +583,7 @@ theorem Formula.renameMapped_congr {σ : Signature.{u, v, w}}
 mutual
 
 /-- 逐变量相等的映射在有限项上给出相同结果，无需映射函数外延。 -/
-theorem Term.substituteMapped_congr {σ : Signature.{u, v, w}}
+theoremₛ Term.substituteMapped_congr {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {leftBound rightBound : VariableSubstitution σ sourceBound targetBound targetFree}
     {leftFree rightFree : VariableSubstitution σ sourceFree targetBound targetFree}
@@ -621,14 +599,11 @@ theorem Term.substituteMapped_congr {σ : Signature.{u, v, w}}
       congrArg (Term.app function) (Arguments.substituteMapped_congr hBound hFree arguments)
 
 /-- 逐变量相等的映射在异质参数列上给出相同结果。 -/
-theorem Arguments.substituteMapped_congr {σ : Signature.{u, v, w}}
+theoremₛ Arguments.substituteMapped_congr {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {leftBound rightBound : VariableSubstitution σ sourceBound targetBound targetFree}
     {leftFree rightFree : VariableSubstitution σ sourceFree targetBound targetFree}
-    (hBound : ∀ {sort} (entry : Variable sourceBound sort),
-      leftBound entry = rightBound entry)
-    (hFree : ∀ {sort} (entry : Variable sourceFree sort),
-      leftFree entry = rightFree entry) :
+    (hBound hFree) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments σ sourceBound sourceFree sorts) →
       arguments.substituteMapped leftBound leftFree = arguments.substituteMapped rightBound rightFree
@@ -640,14 +615,11 @@ theorem Arguments.substituteMapped_congr {σ : Signature.{u, v, w}}
 end
 
 /-- 逐变量相等的映射在公式上给出相同结果；量词只提升逐点证书。 -/
-theorem Formula.substituteMapped_congr {σ : Signature.{u, v, w}}
+theoremₛ Formula.substituteMapped_congr {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {leftBound rightBound : VariableSubstitution σ sourceBound targetBound targetFree}
     {leftFree rightFree : VariableSubstitution σ sourceFree targetBound targetFree}
-    (hBound : ∀ {sort} (entry : Variable sourceBound sort),
-      leftBound entry = rightBound entry)
-    (hFree : ∀ {sort} (entry : Variable sourceFree sort),
-      leftFree entry = rightFree entry) :
+    (hBound hFree) :
     (formula : Formula σ sourceBound sourceFree) →
       formula.substituteMapped leftBound leftFree = formula.substituteMapped rightBound rightFree
   | .falsum => rfl
@@ -729,21 +701,21 @@ end VariableRenaming
 `simp` 展开集。
 -/
 
-@[simp] theorem Term.weakenBound_bvar {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.weakenBound_bvar {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
     (entry : Variable bound sort) :
     (Term.bvar entry : Term σ bound free sort).weakenBound introduced =
       .bvar (.there entry) :=
   rfl
 
-@[simp] theorem Term.weakenBound_fvar {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.weakenBound_fvar {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
     (entry : Variable free sort) :
     (Term.fvar entry : Term σ bound free sort).weakenBound introduced =
       .fvar entry :=
   rfl
 
-@[simp] theorem Term.weakenBound_app {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.weakenBound_app {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (function : σ.FuncSymbol)
     (arguments : Arguments σ bound free (σ.funcDomain function)) :
@@ -757,7 +729,7 @@ end VariableRenaming
       .nil :=
   rfl
 
-@[simp] theorem Arguments.weakenBound_cons {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Arguments.weakenBound_cons {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
     {sorts : List σ.SortSymbol} (term : Term σ bound free sort)
     (rest : Arguments σ bound free sorts) :
@@ -765,9 +737,9 @@ end VariableRenaming
       .cons (term.weakenBound introduced) (rest.weakenBound introduced) :=
   rfl
 
-@[simp] theorem Term.embedBoundClosed_fvar {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.embedBoundClosed_fvar {σ : Signature.{u, v, w}}
     {free : SortContext σ} {sort : σ.SortSymbol}
-    (targetBound : SortContext σ) (entry : Variable free sort) :
+    (targetBound : SortContext σ) (entry) :
     (Term.fvar entry : Term σ [] free sort).embedBoundClosed targetBound =
       .fvar entry := by
   induction targetBound with
@@ -775,9 +747,8 @@ end VariableRenaming
   | cons introduced rest ih =>
       exact congrArg (Term.weakenBound introduced) ih
 
-@[simp] theorem Term.embedBoundClosed_app {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (targetBound : SortContext σ)
-    (function : σ.FuncSymbol)
+@[simp] theoremₛ Term.embedBoundClosed_app ..
+    {free} (targetBound function)
     (arguments : Arguments σ [] free (σ.funcDomain function)) :
     (Term.app function arguments).embedBoundClosed targetBound =
       .app function (arguments.embedBoundClosed targetBound) := by
@@ -786,8 +757,8 @@ end VariableRenaming
   | cons introduced rest ih =>
       exact congrArg (Term.weakenBound introduced) ih
 
-@[simp] theorem Arguments.embedBoundClosed_nil {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (targetBound : SortContext σ) :
+@[simp] theoremₛ Arguments.embedBoundClosed_nil ..
+    {free} (targetBound) :
     (Arguments.nil : Arguments σ [] free []).embedBoundClosed targetBound =
       .nil := by
   induction targetBound with
@@ -795,9 +766,9 @@ end VariableRenaming
   | cons introduced rest ih =>
       exact congrArg (Arguments.weakenBound introduced) ih
 
-@[simp] theorem Arguments.embedBoundClosed_cons {σ : Signature.{u, v, w}}
-    {free : SortContext σ} {sort : σ.SortSymbol}
-    {sorts : List σ.SortSymbol} (targetBound : SortContext σ)
+@[simp] theoremₛ Arguments.embedBoundClosed_cons ..
+    {free} {sort}
+    {sorts} (targetBound)
     (term : Term σ [] free sort) (rest : Arguments σ [] free sorts) :
     (Arguments.cons term rest).embedBoundClosed targetBound =
       .cons (term.embedBoundClosed targetBound)
@@ -808,34 +779,33 @@ end VariableRenaming
       exact congrArg (Arguments.weakenBound introduced) ih
 
 /-- bound 变量不受 free weakening 影响。 -/
-@[simp] theorem Term.weakenFree_bvar {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
-    (entry : Variable bound sort) :
+@[simp] theoremₛ Term.weakenFree_bvar ..
+    {bound free} {sort introduced}
+    (entry) :
     (Term.bvar entry : Term σ bound free sort).weakenFree introduced =
       .bvar entry :=
   rfl
 
 /-- 旧 free 变量在扩展后后移一位。 -/
-@[simp] theorem Term.weakenFree_fvar {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
-    (entry : Variable free sort) :
+@[simp] theoremₛ Term.weakenFree_fvar ..
+    {bound free} {sort introduced}
+    (entry) :
     (Term.fvar entry : Term σ bound free sort).weakenFree introduced =
       .fvar (.there entry) :=
   rfl
 
 /-- free weakening 在函数应用上只递归一层。 -/
-@[simp] theorem Term.weakenFree_app {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (function : σ.FuncSymbol)
-    (arguments : Arguments σ bound free (σ.funcDomain function)) :
+@[simp] theoremₛ Term.weakenFree_app ..
+    {bound free} {introduced}
+    (function arguments) :
     (Term.app function arguments).weakenFree introduced =
       .app function (arguments.weakenFree introduced) :=
   rfl
 
 /-- 显式 free 弱化重命名直接恢复专用快路径。 -/
-theorem Term.renameMapped_id_weaken {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (term : Term σ bound free sort) :
+theoremₛ Term.renameMapped_id_weaken ..
+    {bound free} {introduced sort}
+    (term) :
     term.renameMapped VariableRenaming.id
         (VariableRenaming.weaken introduced) =
       term.weakenFree introduced :=
@@ -847,10 +817,9 @@ theorem Term.renameMapped_id_weaken {σ : Signature.{u, v, w}}
       .nil :=
   rfl
 
-@[simp] theorem Arguments.weakenFree_cons {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
-    {sorts : List σ.SortSymbol} (term : Term σ bound free sort)
-    (rest : Arguments σ bound free sorts) :
+@[simp] theoremₛ Arguments.weakenFree_cons ..
+    {bound free} {sort introduced}
+    {sorts} (term rest) :
     (Arguments.cons term rest).weakenFree introduced =
       .cons (term.weakenFree introduced) (rest.weakenFree introduced) :=
   rfl
@@ -865,7 +834,7 @@ theorem Term.renameMapped_id_weaken {σ : Signature.{u, v, w}}
     (Formula.truth : Formula σ bound free).weakenFree introduced = .truth :=
   rfl
 
-@[simp] theorem Formula.weakenFree_rel {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.weakenFree_rel {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation)) :
@@ -873,48 +842,48 @@ theorem Term.renameMapped_id_weaken {σ : Signature.{u, v, w}}
       .rel relation (arguments.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_equal {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.weakenFree_equal {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort introduced : σ.SortSymbol}
     (left right : Term σ bound free sort) :
     (Formula.equal left right).weakenFree introduced =
       .equal (left.weakenFree introduced) (right.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_neg {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.weakenFree_neg {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (body : Formula σ bound free) :
     body.neg.weakenFree introduced = (body.weakenFree introduced).neg :=
   rfl
 
-@[simp] theorem Formula.weakenFree_conj {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.weakenFree_conj {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (left right : Formula σ bound free) :
     (left.conj right).weakenFree introduced =
       (left.weakenFree introduced).conj (right.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_disj {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ Formula.weakenFree_disj {σ}
+    {bound free} {introduced}
+    (left right) :
     (left.disj right).weakenFree introduced =
       (left.weakenFree introduced).disj (right.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_imp {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ Formula.weakenFree_imp {σ}
+    {bound free} {introduced}
+    (left right) :
     (left.imp right).weakenFree introduced =
       (left.weakenFree introduced).imp (right.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_iff {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ Formula.weakenFree_iff {σ}
+    {bound free} {introduced}
+    (left right) :
     (left.iff right).weakenFree introduced =
       (left.weakenFree introduced).iff (right.weakenFree introduced) :=
   rfl
 
-@[simp] theorem Formula.weakenFree_forallE {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.weakenFree_forallE {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
     (body : Formula σ (sort :: bound) free) :
     (Formula.forallE sort body).weakenFree introduced =
@@ -925,9 +894,9 @@ theorem Term.renameMapped_id_weaken {σ : Signature.{u, v, w}}
     intro resultSort entry
     cases entry <;> rfl
 
-@[simp] theorem Formula.weakenFree_existsE {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (body : Formula σ (sort :: bound) free) :
+@[simp] theoremₛ Formula.weakenFree_existsE ..
+    {bound free} {introduced sort}
+    (body) :
     (Formula.existsE sort body).weakenFree introduced =
       .existsE sort (body.weakenFree introduced) :=
   by
@@ -957,21 +926,21 @@ namespace Renaming
 end Renaming
 
 /-- 项上的恒等重命名在根节点命中快路径。 -/
-@[simp] theorem Term.rename_id {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (term : Term σ bound free sort) :
+@[simp] theoremₛ Term.rename_id ..
+    {bound free} {sort}
+    (term) :
     term.rename Renaming.id = term :=
   rfl
 
 /-- 参数列上的恒等重命名在根节点命中快路径。 -/
-@[simp] theorem Arguments.rename_id {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Arguments.rename_id {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sorts : List σ.SortSymbol}
     (arguments : Arguments σ bound free sorts) :
     arguments.rename Renaming.id = arguments :=
   rfl
 
 /-- 公式上的恒等重命名在根节点命中快路径。 -/
-@[simp] theorem Formula.rename_id {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Formula.rename_id {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (formula : Formula σ bound free) :
     formula.rename Renaming.id = formula :=
   rfl
@@ -979,7 +948,7 @@ end Renaming
 mutual
 
 /-- 两次非恒等项重命名可合并为一次遍历。 -/
-@[simp] theorem Term.renameMapped_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.renameMapped_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
     (outerBound : VariableRenaming middleBound targetBound)
@@ -999,13 +968,10 @@ mutual
         (Arguments.renameMapped_comp outerBound outerFree innerBound innerFree arguments)
 
 /-- 两次非恒等参数列重命名可合并为一次遍历。 -/
-@[simp] theorem Arguments.renameMapped_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Arguments.renameMapped_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
-    (outerBound : VariableRenaming middleBound targetBound)
-    (outerFree : VariableRenaming middleFree targetFree)
-    (innerBound : VariableRenaming sourceBound middleBound)
-    (innerFree : VariableRenaming sourceFree middleFree) :
+    (outerBound outerFree innerBound innerFree) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments σ sourceBound sourceFree sorts) →
         (arguments.renameMapped innerBound innerFree).renameMapped
@@ -1022,13 +988,8 @@ mutual
 end
 
 /-- 两次非恒等公式重命名可合并为一次遍历。 -/
-@[simp] theorem Formula.renameMapped_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (outerBound : VariableRenaming middleBound targetBound)
-    (outerFree : VariableRenaming middleFree targetFree)
-    (innerBound : VariableRenaming sourceBound middleBound)
-    (innerFree : VariableRenaming sourceFree middleFree) :
+@[simp] theoremₛ Formula.renameMapped_comp ..
+    (outerBound outerFree innerBound innerFree) :
     (formula : Formula σ sourceBound sourceFree) →
       (formula.renameMapped innerBound innerFree).renameMapped
           outerBound outerFree =
@@ -1078,12 +1039,12 @@ end
       cases entry <;> rfl
 
 /-- 连续项重命名先复合变换对象，因此只需一次 AST 遍历。 -/
-@[simp] theorem Term.rename_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.rename_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
     (outer : Renaming σ middleBound middleFree targetBound targetFree)
     (inner : Renaming σ sourceBound sourceFree middleBound middleFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort : σ.SortSymbol} (term) :
     (term.rename inner).rename outer = term.rename (Renaming.comp outer inner) := by
   cases outer with
   | id => rfl
@@ -1094,13 +1055,11 @@ end
           balance [Term.renameMapped_comp]
 
 /-- 连续参数列重命名先复合变换对象，因此只需一次 AST 遍历。 -/
-@[simp] theorem Arguments.rename_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (outer : Renaming σ middleBound middleFree targetBound targetFree)
-    (inner : Renaming σ sourceBound sourceFree middleBound middleFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+@[simp] theoremₛ Arguments.rename_comp {σ}
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (outer inner)
+    {sorts}
+    (arguments) :
     (arguments.rename inner).rename outer =
       arguments.rename (Renaming.comp outer inner) := by
   cases outer with
@@ -1112,11 +1071,8 @@ end
           balance [Arguments.renameMapped_comp]
 
 /-- 连续公式重命名先复合变换对象，因此只需一次 AST 遍历。 -/
-@[simp] theorem Formula.rename_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (outer : Renaming σ middleBound middleFree targetBound targetFree)
-    (inner : Renaming σ sourceBound sourceFree middleBound middleFree)
+@[simp] theoremₛ Formula.rename_comp ..
+    (outer inner)
     (formula : Formula σ sourceBound sourceFree) :
     (formula.rename inner).rename outer =
       formula.rename (Renaming.comp outer inner) := by
@@ -1131,7 +1087,7 @@ end
 mutual
 
 /-- 两次非恒等项替换可合并为一次遍历。 -/
-@[simp] theorem Term.substituteMapped_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.substituteMapped_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
     (outerBound : VariableSubstitution σ middleBound targetBound targetFree)
@@ -1153,13 +1109,10 @@ mutual
         (Arguments.substituteMapped_comp outerBound outerFree innerBound innerFree arguments)
 
 /-- 两次非恒等参数列替换可合并为一次遍历。 -/
-@[simp] theorem Arguments.substituteMapped_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Arguments.substituteMapped_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
-    (outerBound : VariableSubstitution σ middleBound targetBound targetFree)
-    (outerFree : VariableSubstitution σ middleFree targetBound targetFree)
-    (innerBound : VariableSubstitution σ sourceBound middleBound middleFree)
-    (innerFree : VariableSubstitution σ sourceFree middleBound middleFree) :
+    (outerBound outerFree innerBound innerFree) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments σ sourceBound sourceFree sorts) →
         (arguments.substituteMapped innerBound innerFree).substituteMapped
@@ -1180,14 +1133,10 @@ end
 mutual
 
 /-- 非恒等项替换与 bound weakening 交换。 -/
-@[simp] theorem Term.substituteMapped_weakenBound
-    {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+@[simp] theoremₛ Term.substituteMapped_weakenBound
+    ..
     (introduced : σ.SortSymbol)
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     {sort : σ.SortSymbol} → (term : Term σ sourceBound sourceFree sort) →
       (term.weakenBound introduced).substituteMapped
           (VariableSubstitution.liftBound introduced boundSubstitution)
@@ -1226,12 +1175,12 @@ mutual
 end
 
 /-- 连续项替换先复合变量像，因此只需一次 AST 遍历。 -/
-@[simp] theorem Term.substitute_comp {σ : Signature.{u, v, w}}
+@[simp] theoremₛ Term.substitute_comp {σ : Signature.{u, v, w}}
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext σ}
     (outer : Substitution σ middleBound middleFree targetBound targetFree)
     (inner : Substitution σ sourceBound sourceFree middleBound middleFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort : σ.SortSymbol} (term) :
     (term.substitute inner).substitute outer =
       term.substitute (Substitution.comp outer inner) := by
   cases outer with
@@ -1243,13 +1192,11 @@ end
           balance [Term.substituteMapped_comp]
 
 /-- 连续参数列替换先复合变量像，因此只需一次 AST 遍历。 -/
-@[simp] theorem Arguments.substitute_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (outer : Substitution σ middleBound middleFree targetBound targetFree)
-    (inner : Substitution σ sourceBound sourceFree middleBound middleFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+@[simp] theoremₛ Arguments.substitute_comp {σ}
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (outer inner)
+    {sorts}
+    (arguments) :
     (arguments.substitute inner).substitute outer =
       arguments.substitute (Substitution.comp outer inner) := by
   cases outer with
@@ -1263,8 +1210,8 @@ end
 namespace VariableSubstitution
 
 /-- bound 恒等替换穿过 binder 后仍是恒等替换。 -/
-@[simp] theorem liftBound_boundId {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+@[simp] theoremₛ liftBound_boundId {σ : Signature.{u, v, w}}
+    {bound free : SortContext σ} (introduced) :
     (liftBound introduced (boundId (bound := bound) (free := free)) :
       VariableSubstitution σ (introduced :: bound)
         (introduced :: bound) free) =
@@ -1275,8 +1222,8 @@ namespace VariableSubstitution
   cases entry <;> rfl
 
 /-- free 恒等替换的结果穿过 binder 后仍是 free 恒等替换。 -/
-@[simp] theorem weakenBound_freeId {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+@[simp] theoremₛ weakenBound_freeId {σ : Signature.{u, v, w}}
+    {bound free : SortContext σ} (introduced) :
     (weakenBound introduced (freeId (bound := bound) (free := free)) :
       VariableSubstitution σ free (introduced :: bound) free) =
       (freeId (bound := introduced :: bound) (free := free) :
@@ -1284,11 +1231,9 @@ namespace VariableSubstitution
   rfl
 
 /-- 顶部 free 实例化穿过 binder 时，只需提升替换项。 -/
-@[simp] theorem weakenBound_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (introduced : σ.SortSymbol)
-    (replacement : Term σ bound free sort) :
+@[simp] theoremₛ weakenBound_instantiateFreeTop
+    ..
+    (introduced replacement) :
     (weakenBound introduced (instantiateFreeTop replacement) :
       VariableSubstitution σ (sort :: free) (introduced :: bound) free) =
       (instantiateFreeTop (replacement.weakenBound introduced) :
@@ -1297,12 +1242,10 @@ namespace VariableSubstitution
   cases entry <;> rfl
 
 /-- lifted 变量替换保持非恒等替换复合。 -/
-@[simp] theorem liftBound_substituteMapped
-    {σ : Signature.{u, v, w}}
-    {source middleBound middleFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
-    (outerBound : VariableSubstitution σ middleBound targetBound targetFree)
-    (outerFree : VariableSubstitution σ middleFree targetBound targetFree)
+@[simp] theoremₛ liftBound_substituteMapped
+    ..
+    {source middleBound middleFree targetBound targetFree}
+    (introduced outerBound outerFree)
     (inner : VariableSubstitution σ source middleBound middleFree) :
     (liftBound introduced
         (fun {sort} (entry : Variable source sort) =>
@@ -1322,13 +1265,10 @@ namespace VariableSubstitution
       exact (Term.substituteMapped_weakenBound introduced outerBound outerFree (inner previous)).symm
 
 /-- weakened 变量替换保持非恒等替换复合。 -/
-@[simp] theorem weakenBound_substituteMapped
-    {σ : Signature.{u, v, w}}
-    {source middleBound middleFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
-    (outerBound : VariableSubstitution σ middleBound targetBound targetFree)
-    (outerFree : VariableSubstitution σ middleFree targetBound targetFree)
-    (inner : VariableSubstitution σ source middleBound middleFree) :
+@[simp] theoremₛ weakenBound_substituteMapped
+    ..
+    {source middleBound middleFree targetBound targetFree}
+    (introduced outerBound outerFree inner) :
     (weakenBound introduced
         (fun {sort} (entry : Variable source sort) =>
           (inner entry).substituteMapped outerBound outerFree) :
@@ -1416,12 +1356,9 @@ end VariableSubstitution
         balance [Term.substituteMapped_weakenBound]
 
 /-- 连续公式替换先复合变量像，因此只需一次 AST 遍历。 -/
-@[simp] theorem Formula.substitute_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (outer : Substitution σ middleBound middleFree targetBound targetFree)
-    (inner : Substitution σ sourceBound sourceFree middleBound middleFree)
-    (formula : Formula σ sourceBound sourceFree) :
+@[simp] theoremₛ Formula.substitute_comp {σ}
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (outer inner formula) :
     (formula.substitute inner).substitute outer =
       formula.substitute (Substitution.comp outer inner) := by
   cases outer with
@@ -1435,12 +1372,8 @@ end VariableSubstitution
 namespace Substitution
 
 /-- binder 提升保持替换复合，组合节点不会在量词下重新展开成两次遍历。 -/
-@[simp] theorem liftBound_comp {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext σ}
-    (introduced : σ.SortSymbol)
-    (outer : Substitution σ middleBound middleFree targetBound targetFree)
-    (inner : Substitution σ sourceBound sourceFree middleBound middleFree) :
+@[simp] theoremₛ liftBound_comp ..
+    (introduced outer inner) :
     liftBound introduced (comp outer inner) =
       comp (liftBound introduced outer) (liftBound introduced inner) := by
   cases outer with
@@ -1454,8 +1387,8 @@ namespace Substitution
             (VariableSubstitution.weakenBound_substituteMapped introduced outerBound outerFree innerFree)
 
 /-- 恒等替换穿过 binder 后仍由同一个 `.id` 构造子表示。 -/
-@[simp] theorem liftBound_id {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+@[simp] theoremₛ liftBound_id ..
+    {bound free} (introduced) :
     liftBound introduced
         (Substitution.id : Substitution σ bound free bound free) =
       (Substitution.id :
@@ -1464,11 +1397,9 @@ namespace Substitution
   rfl
 
 /-- 顶部 free 实例化穿过 binder 时保持捆绑替换形态。 -/
-@[simp] theorem liftBound_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (introduced : σ.SortSymbol)
-    (replacement : Term σ bound free sort) :
+@[simp] theoremₛ liftBound_instantiateFreeTop
+    ..
+    (introduced replacement) :
     liftBound introduced (instantiateFreeTop replacement) =
       instantiateFreeTop (replacement.weakenBound introduced) := by
   exact congrArg₂ Substitution.map
@@ -1478,31 +1409,30 @@ namespace Substitution
 end Substitution
 
 /-- 项上的恒等替换在根节点命中快路径。 -/
-@[simp] theorem Term.substitute_id {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (term : Term σ bound free sort) :
+@[simp] theoremₛ Term.substitute_id ..
+    {bound free} {sort}
+    (term) :
     term.substitute Substitution.id = term :=
   rfl
 
 /-- 参数列上的恒等替换在根节点命中快路径。 -/
-@[simp] theorem Arguments.substitute_id {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ bound free sorts) :
+@[simp] theoremₛ Arguments.substitute_id ..
+    (arguments) :
     arguments.substitute Substitution.id = arguments :=
   rfl
 
 /-- 公式上的恒等替换在根节点命中快路径。 -/
-@[simp] theorem Formula.substitute_id {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (formula : Formula σ bound free) :
+@[simp] theoremₛ Formula.substitute_id {σ}
+    {bound free} (formula) :
     formula.substitute Substitution.id = formula :=
   rfl
 
 mutual
 
 /-- 非恒等执行器对 weakened 旧项实例化顶部 free 变量时恢复原项。 -/
-@[simp] theorem Term.substituteMapped_weakenFree_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
+@[simp] theoremₛ Term.substituteMapped_weakenFree_instantiateFreeTop
+    ..
+    {bound free} (introduced)
     (replacement : Term σ bound free introduced) :
     {sort : σ.SortSymbol} → (term : Term σ bound free sort) →
       (term.weakenFree introduced).substituteMapped
@@ -1533,22 +1463,20 @@ mutual
 end
 
 /-- 公共替换入口对 weakened 旧项实例化顶部 free 变量时恢复原项。 -/
-@[simp] theorem Term.substitute_weakenFree_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
-    (replacement : Term σ bound free introduced)
-    {sort : σ.SortSymbol} (term : Term σ bound free sort) :
+@[simp] theoremₛ Term.substitute_weakenFree_instantiateFreeTop
+    ..
+    {bound free} (introduced replacement)
+    {sort} (term) :
     (term.weakenFree introduced).substitute
         (Substitution.instantiateFreeTop replacement) = term := by
   balance [Term.substituteMapped_weakenFree_instantiateFreeTop]
 
 /-- 公共替换入口对 weakened 旧参数列实例化顶部 free 变量时恢复原参数列。 -/
-@[simp] theorem Arguments.substitute_weakenFree_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
-    (replacement : Term σ bound free introduced)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ bound free sorts) :
+@[simp] theoremₛ Arguments.substitute_weakenFree_instantiateFreeTop
+    ..
+    {bound free} (introduced replacement)
+    {sorts}
+    (arguments) :
     (arguments.weakenFree introduced).substitute
         (Substitution.instantiateFreeTop replacement) = arguments := by
   balance [Arguments.substituteMapped_weakenFree_instantiateFreeTop]
@@ -1557,9 +1485,9 @@ end
 /--
 规范新自由变量不出现在旧公式中，因此用任意同排序项实例化它都是严格空操作。
 -/
-@[simp] theorem Formula.instantiateFreeTop_weakenFree
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+@[simp] theoremₛ Formula.instantiateFreeTop_weakenFree
+    ..
+    {bound free} (introduced) :
     (formula : Formula σ bound free) →
       (replacement : Term σ bound free introduced) →
         (formula.weakenFree introduced).instantiateFreeTop replacement =
@@ -1608,11 +1536,9 @@ end
       · intro resultSort entry; cases entry <;> rfl
 
 /-- 非恒等执行器对 weakened 旧公式实例化顶部 free 变量时恢复原公式。 -/
-@[simp] theorem Formula.substituteMapped_weakenFree_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
-    (replacement : Term σ bound free introduced)
-    (formula : Formula σ bound free) :
+@[simp] theoremₛ Formula.substituteMapped_weakenFree_instantiateFreeTop
+    {σ}
+    {bound free} (introduced replacement formula) :
     (formula.weakenFree introduced).substituteMapped
         VariableSubstitution.boundId
         (VariableSubstitution.instantiateFreeTop replacement) = formula := by
@@ -1824,7 +1750,7 @@ private theorem Formula.weakenFree_of_strengthenFreeTopAux_eq_some
   case conj l r hl hr | disj l r hl hr | imp l r hl hr | iff l r hl hr =>
     obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
-    exact congrArg₂ _ (hl rfl x hx) (hr rfl y hy)
+    balance [congrArg₂, hl, hr]
   case forallE t p ih | existsE t p ih =>
     obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp h
     first | rw [Formula.weakenFree_forallE] | rw [Formula.weakenFree_existsE]

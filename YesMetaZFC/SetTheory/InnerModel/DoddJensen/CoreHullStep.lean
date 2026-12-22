@@ -37,13 +37,13 @@ variable {v A V d S : D.Domain} (inf : D.IsInfiniteCardinal J o v)
   (m : Smem_d J d V S)
 include inf m
 
-theoremₛ dj_inner_hull_l {a : D.Domain} (av : D.MemberSubset a V)
+theoremₛ dj_inner_hull_l {a} (av : D.MemberSubset a V)
     (small : D.CardinalLessOrEqual J a v) :
     ∃ Y, Dj_inner_hull_d k ω v.val d.val V.val S.val Y ∧ M.MemberSubset a.val Y := by
   have im := dj_core_inner_l Z ω
   have ho := dj_core_omega_l Z hw
   obtain_dep ⟨Y,b,T,sub,ay,sm,elem⟩ :=
-    selem_hull_bound_l J (dj_core_zfc_l C hw) ho inf m.1 av small
+    (fillₛ selem_hull_bound_l via [dj_core_zfc_l C hw, m.1])
   exact ⟨Y.val,⟨dj_core_small_l Z hw sm,b.val,T.val,image_ssub_l e im.inj im.full l k sub,
     (image_selem_iff_l e im.inj im.full W Z ho hw sub).mp elem⟩,
     (image_subset_iff_l e im.inj im.full).mpr ay⟩
@@ -51,7 +51,7 @@ theoremₛ dj_inner_hull_l {a : D.Domain} (av : D.MemberSubset a V)
 variable (closed : ∀ y, D.MemberSubset y A → D.mem y V)
 include closed
 
-private theoremₛ dj_inner_step_l {X : M.Domain} {f : D.Domain}
+private theoremₛ dj_inner_step_l {X} {f}
     (h : Dj_inner_hull_d k ω v.val d.val V.val S.val X) (fv : D.mem f V) :
     ∃ Y, Dj_inner_hull_d k ω v.val d.val V.val S.val Y ∧ M.MemberSubset X Y ∧ M.mem f.val Y ∧
       ∃ T, M.mem T Y ∧ ∀ z, M.mem z T ↔ M.mem z A.val ∧ M.mem z X := by
@@ -66,7 +66,7 @@ private theoremₛ dj_inner_step_l {X : M.Domain} {f : D.Domain}
   have qv : D.MemberSubset Q V := fun z h => ((pq z).mp h).elim (pv z) (fun eq => eq.symm ▸ tv)
   have sm := ZF.infinite_insert_l J W ho inf (ZF.infinite_insert_l J W ho inf
     (dj_small_core_l Z hw (a := x) (d := v) small) xp) pq
-  obtain_dep ⟨Y,hy,qy⟩ := dj_inner_hull_l C hw inf m qv sm
+  obtain_dep ⟨Y,hy,qy⟩ := fillₛ dj_inner_hull_l via []
   have into (z : D.Domain) (zp : D.mem z P) := qy z.val ((pq z).mpr (.inl zp))
   refine ⟨Y,hy,fun z zx => into ⟨z,small.1.transitive_l Z zx⟩ ((xp _).mpr (.inl zx)),
     into f ((xp f).mpr (.inr rfl)),T.val,qy T.val ((pq T).mpr (.inr rfl)),fun z => ⟨?_,?_⟩⟩
@@ -76,7 +76,7 @@ private theoremₛ dj_inner_step_l {X : M.Domain} {f : D.Domain}
     exact (cut ⟨z,A.property.transitive_l Z hz.1⟩).mpr hz
 
 /-- 壳链容纳外部给定的整列参数。每一个迹都是后一壳的元素。 -/
-theoremₛ dj_inner_chain_l {X F : M.Domain} (h : Dj_inner_hull_d k ω v.val d.val V.val S.val X)
+theoremₛ dj_inner_chain_l {X F} (h)
     (fn : Fn0_d ω V.val F) :
     ∃ H P, M.IsSetFunctionFromTo I H ω P ∧ Cc_increasing_d I H ∧
       (∀ Y, M.mem Y P → Dj_inner_hull_d k ω v.val d.val V.val S.val Y) ∧
@@ -91,7 +91,7 @@ theoremₛ dj_inner_chain_l {X F : M.Domain} (h : Dj_inner_hull_d k ω v.val d.v
     obtain_dep ⟨_,_,_,sub,_⟩ := q
     exact sub.subset
   let φ : UnarySchema 4 := ⟨closedₛ dj_inner_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => A.val),fun _ => F⟩
+  let ρ := envₛ[F, A.val]
   have sat i Y U : φ.denote ((ρ.push i).push Y) U ↔ Dj_inner_step_d A.val F i Y U :=
     readₛ dj_inner_step_sat_l Z.1 ..
   obtain_dep ⟨H,gn,first,next⟩ := ZFC.indexed_choice_l I C φ ρ hw ((read X).mpr h) (by

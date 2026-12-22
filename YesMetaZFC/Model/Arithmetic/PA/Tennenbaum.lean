@@ -14,17 +14,17 @@ universe u
 variable {A : Structure.{0,0,0,u} signature_m}
 local_alias "N" => Numeral.value_l (ℳ := A)
 
-private noncomputable def check_d (c : code_m) (x t : num_l A) : Prop :=
+private noncomputable defₛ check_d (c : code_m) (x t : num_l A) : Prop :=
   ∃ p, Pairing.graph_l x t p ∧ PrimitiveRecursive.relation_l c p (N 1)
 
-private noncomputable def check_m (c : code_m) {Γ Δ : SortContext signature_m}
+private noncomputable defₛ check_m (c) {Γ Δ}
     (x t : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.conj
-    (Logic.Arithmetic.Pairing.graph_m (x.weakenBound sort_m.num) (t.weakenBound sort_m.num) (.bvar .here))
-    (Logic.Arithmetic.PrimitiveRecursive.graph_m c (.bvar .here) (succ_m zero_m)))
+    (Logic.Arithmetic.Pairing.graph_m (x.weakenBound sort_m.num) (t.weakenBound sort_m.num) bₘ[.here])
+    (Logic.Arithmetic.PrimitiveRecursive.graph_m c bₘ[.here] (succ_m zero_m)))
 
-private theoremₛ check_sat_m (c : code_m) {Γ Δ} (ρ : Env A Γ Δ)
-    (x t : Term signature_m Γ Δ .num) : (check_m c x t).satisfies ρ ↔ check_d c (x.eval ρ) (t.eval ρ) := by
+private theoremₛ check_sat_m (c) {Γ Δ} (ρ : Env A Γ Δ)
+    (x t) : (check_m c x t).satisfies ρ ↔ check_d c (x.eval ρ) (t.eval ρ) := by
   simp only [check_m, Formula.satisfies, Pairing.graph_sat_m, PrimitiveRecursive.graph_sat_m,
     Term.eval_weakenBound]
   rfl
@@ -46,26 +46,26 @@ private theoremₛ std_check_m (h) {P} (p : Ce_d P) :
   obtain_dep ⟨c,e⟩ := complete_m hf
   exact ⟨c, fun i => by simpa only [check_num_m h, e] using hp i⟩
 
-private noncomputable def apart_m (c d : code_m) : OpenFormula signature_m [.num] :=
+private noncomputable defₛ apart_m (c d : code_m) : OpenFormula signature_m [.num] :=
   let Δ : SortContext signature_m := [.num,.num,.num,.num]
-  let x : Term signature_m [] Δ .num := .fvar (.there (.there .here))
-  let y : Term signature_m [] Δ .num := .fvar (.there .here)
-  let z : Term signature_m [] Δ .num := .fvar .here
-  let b : Term signature_m [] Δ .num := .fvar (.there (.there (.there .here)))
-  let φ := Formula.imp (lt_m x b) (.imp (lt_m y b) (.imp (lt_m z b) (.neg (.conj (check_m c x y) (check_m d x z)))))
+  let x : Term signature_m [] Δ .num := vₘ[.there (.there .here)]
+  let y : Term signature_m [] Δ .num := vₘ[.there .here]
+  let z : Term signature_m [] Δ .num := vₘ[.here]
+  let b : Term signature_m [] Δ .num := vₘ[.there (.there (.there .here))]
+  let φ := (lt_m x b) ⟶ₘ (.imp (lt_m y b) (.imp (lt_m z b) (.neg (.conj (check_m c x y) (check_m d x z)))))
   ((φ.forallFreeTop sort_m.num).forallFreeTop sort_m.num).forallFreeTop sort_m.num
 
-private theoremₛ apart_sat_m (c d : code_m) (b : num_l A) :
+private theoremₛ apart_sat_m (c d) (b : num_l A) :
     (apart_m c d).satisfies (Env.empty.pushFree b) ↔
       ∀ x y z : num_l A, lt_l x b → lt_l y b → lt_l z b → ¬ (check_d c x y ∧ check_d d x z) := by
   simp only [apart_m, Formula.satisfies_forallFreeTop, Formula.satisfies, lt_sat_m, check_sat_m, Term.eval]
   rfl
 
-private noncomputable def accepts_m (c : code_m) : OpenFormula signature_m [.num,.num] :=
-  (Formula.conj (lt_m (.fvar .here) (.fvar (.there (.there .here))))
-    (check_m c (.fvar (.there .here)) (.fvar .here))).existsFreeTop sort_m.num
+private noncomputable defₛ accepts_m (c) : OpenFormula signature_m [.num,.num] :=
+  (Formula.conj (lt_m vₘ[.here] vₘ[.there (.there .here)])
+    (check_m c vₘ[.there .here] vₘ[.here])).existsFreeTop sort_m.num
 
-private theoremₛ accepts_sat_m (c) (b x : num_l A) :
+private theoremₛ accepts_sat_m (c b x) :
     (accepts_m c).satisfies ((Env.empty.pushFree b).pushFree x) ↔
       ∃ t : num_l A, lt_l t b ∧ check_d c x t := by
   simp only [accepts_m, Formula.satisfies_existsFreeTop, Formula.satisfies, lt_sat_m, check_sat_m, Term.eval]
@@ -102,11 +102,11 @@ theoremₛ std_rep_m (h)
     exact ⟨N j,below j,hc⟩
 
 /-- 存在一份左侧证书，并且编号不大于它的证书都不被右侧接受。 -/
-private noncomputable def compare_m (c d : code_m) : OpenFormula signature_m [.num] :=
+private noncomputable defₛ compare_m (c d) : OpenFormula signature_m [.num] :=
   let earlier : OpenFormula signature_m [.num,.num,.num] :=
-    .imp (le_m (.fvar .here) (.fvar (.there .here)))
-      (.neg (check_m d (.fvar (.there (.there .here))) (.fvar .here)))
-  (Formula.conj (check_m c (.fvar (.there .here)) (.fvar .here))
+    .imp (le_m vₘ[.here] vₘ[.there .here])
+      (.neg (check_m d vₘ[.there (.there .here)] vₘ[.here]))
+  (Formula.conj (check_m c vₘ[.there .here] vₘ[.here])
     (earlier.forallFreeTop sort_m.num)).existsFreeTop sort_m.num
 
 private theoremₛ compare_sat_m (c d x) :
@@ -163,14 +163,14 @@ structure presentation_m (A : Structure.{0,0,0,u} signature_m) where
 
 namespace presentation_m
 
-noncomputable def add_l (e : presentation_m A) (x : Nat) : Nat :=
+noncomputable defₛ add_l (e : presentation_m A) (x : Nat) : Nat :=
   e.idx_l (Arithmetic.add_l (e.val_l (fst_l x)) (e.val_l (snd_l x)))
 
-private theoremₛ add_val_m (e : presentation_m A) (i j : Nat) :
+private theoremₛ add_val_m (e) (i j : Nat) :
     e.val_l (e.add_l (pair_l i j)) = Arithmetic.add_l (e.val_l i) (e.val_l j) := by
   simp only [add_l, fst_pair_l, snd_pair_l, e.val_idx_l]
 
-private noncomputable def sum_l (e : presentation_m A) (q k : Nat) : Nat :=
+private noncomputable defₛ sum_l (e) (q k : Nat) : Nat :=
   run_l (fun _ => e.idx_l (zero_l A)) (fun z => e.add_l (pair_l (snd_l (snd_l z)) (fst_l z))) q k
 
 private theoremₛ sum_rec_m (e) (add : Rec_d e.add_l)
@@ -189,9 +189,9 @@ private theoremₛ sum_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) 
     rw [ih]
     exact (Q.mul_succ_m (q_models_m h) (e.val_l q) (N k)).symm
 
-private noncomputable def num_code_l (e : presentation_m A) (r : Nat) : Nat := sum_l e (e.idx_l (N 1)) r
+private noncomputable defₛ num_code_l (e) (r : Nat) : Nat := sum_l e (e.idx_l (N 1)) r
 
-private theoremₛ num_val_m (h e) (r : Nat) :
+private theoremₛ num_val_m (h e r) :
     e.val_l (num_code_l e r) = N r := by
   rw [num_code_l, sum_val_m h, e.val_idx_l, Numeral.mul_m (PA.q_models_m h), Nat.one_mul]
 

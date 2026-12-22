@@ -38,13 +38,13 @@ theoremₛ tail_l {μ F} {r t H} (mr : M.mem μ r.val) (wr : M.mem ω r.val)
       Dj_cutoff_d k ω r.val F P t.val H.val ∧ ¬ Dj_core_d k ω P := by
   have im := dj_core_inner_l Z ω
   have card' := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := r) reg.isCardinal
-  obtain_dep ⟨_,_,T,P,move,dest,miss⟩ := (cut.iterable.diagonal_l C hw size mr wr reg next club
-    (cut.enumerable_l C hw wk card)).resolve_left (by
+  obtain_dep ⟨_,_,T,P,move,dest,miss⟩ := (fillₛ cut.iterable.diagonal_l via
+    [club, cut.enumerable_l C hw wk card]).resolve_left (by
       rintro ⟨_,_,_,_,lim,p,_,cp⟩
       exact out lim p cp)
-  have eq := dest.hereditary_l C hw wr card' next hh
+  haveₛ eq := dest.hereditary_l via []
   subst T
-  exact ⟨P, move, dest, miss⟩
+  balance via []
 
 end Dj_outer_d
 

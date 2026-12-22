@@ -29,7 +29,7 @@ variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
 include raw col
 
 theoremₛ Ew_raw_d.exists_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J) (i : Fin l)
-    {φ : Formula 1 (l+1)} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+    {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (body : ∀ q x, Rd_entry_d q x J → Ew_agree_d ω d ζ F (Fin.cases q ps) (η.push x) φ) :
     Ew_agree_d ω d ζ F ps η (Formula.existsMem (.bound i) φ) := by
   have node {p x} (px : Rd_entry_d p x J) := (raw.node p).mp (col.function.bound_l px).1
@@ -64,6 +64,6 @@ theoremₛ Ew_raw_d.exists_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J) (i 
     · obtain_dep ⟨e,fe,sat,eq⟩ := Ew_big_d.compatible_l Z base hw yes (body q x qx)
       obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
       obtain_dep ⟨y,_,qy,_⟩ := nq.value_l k fe
-      exact (eq _ (env.push_l qy)).mpr ((split ρ y).mp (sat _ (env.push_l qy))).2
+      balance [env.push_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

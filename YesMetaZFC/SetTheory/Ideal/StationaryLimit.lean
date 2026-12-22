@@ -20,7 +20,7 @@ local_alias "I" => kp_pair_l k
 theoremₛ Oc_stationary_d.self_acc_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
     (reg : M.IsRegularCardinal I μ) (stat : Oc_stationary_d μ S) :
     ∃ j, M.mem j S ∧ Oc_acc_d S j := by
-  let φ : BinarySchema 1 := {code := closedₛ .conj (.mem (.bound 1) .newest) (.mem .newest (.bound 2))}
+  let φ : BinarySchema 1 := {code := closedₛ set! (y x z) ⟪x ∈ y ∧ y ∈ z⟫}
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
   have sat i y : φ.denote ρ i y ↔ M.mem i y ∧ M.mem y S := by
     simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
@@ -29,8 +29,8 @@ theoremₛ Oc_stationary_d.self_acc_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
     intro i im
     obtain_dep ⟨T,club,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal im
     obtain_dep ⟨y,ys,yt⟩ := stat.2 T club
-    exact ⟨y,stat.1 y ys,(sat i y).mpr ⟨((tail y).mp yt).2,ys⟩⟩)
-  obtain_dep ⟨L,club,read⟩ := oc_fn_club_l I Z hw wm reg fn
+    balance via [])
+  obtain_dep ⟨L,club,read⟩ := fillₛ oc_fn_club_l via []
   obtain_dep ⟨j,js,jl⟩ := stat.2 L club
   obtain ⟨jm,lim,cl⟩ := (read j).mp jl
   have reach i (ij : M.mem i j) : ∃ y, M.mem y j ∧ M.mem i y ∧ M.mem y S := by
@@ -38,7 +38,7 @@ theoremₛ Oc_stationary_d.self_acc_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
     exact ⟨y,cl i y ij iy,(sat i y).mp (hit i y iy).2.2⟩
   obtain_dep ⟨i,ij⟩ := lim.2.1
   obtain_dep ⟨y,yj,_,ys⟩ := reach i ij
-  exact ⟨j,js,⟨y,yj,ys⟩,reach⟩
+  balance via []
 end
 
 variable (C : M.Models ZFC)
@@ -56,6 +56,6 @@ theoremₛ Oc_club_d.cofinal_stationary_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
   obtain_dep ⟨T,ct,inter⟩ := oc_inter_club_l I Z hw wm reg club cd
   obtain_dep ⟨i,it,cf⟩ := oc_club_cf_member_l I C reg rt tm ct
   obtain ⟨il,id'⟩ := (inter i).mp it
-  exact ⟨i,(read i).mpr ⟨il,cf⟩,id'⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Ideal

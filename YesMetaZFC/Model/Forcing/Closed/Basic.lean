@@ -12,11 +12,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention}
 
-noncomputable def Chain_d (I : 𝒞.Interpretation M) (B R z ω f : M.Domain) : Prop :=
+noncomputable defₛ Chain_d (I : 𝒞.Interpretation M) (B R z ω f : M.Domain) : Prop :=
   M.IsSetFunctionFromTo I f ω B ∧ (∀ i p, M.PairMember I i p f → p ≠ z) ∧
     ∀ i j p q, M.SuccessorOf j i → M.PairMember I i p f → M.PairMember I j q f → M.PairMember I q p R
 
-noncomputable def Closed_d (I : 𝒞.Interpretation M) (B R z ω : M.Domain) : Prop :=
+noncomputable defₛ Closed_d (I B R z ω) : Prop :=
   ∀ f, Chain_d I B R z ω f → ∃ q, M.mem q B ∧ q ≠ z ∧
     ∀ i p, M.PairMember I i p f → M.PairMember I q p R
 
@@ -38,7 +38,7 @@ theoremₛ chain_lower_l (hω : M.IsOmega ω) {f} (hf : Chain_d I B R z ω f) :
       have hqr := hf.2.2 k j r q hj hkr hjq
       rcases (hj i).mp hij with hik | he
       · exact O.trans q r p (hf.1.output_mem_of_pairMember hjq)
-          (hf.1.output_mem_of_pairMember hkr) (hf.1.output_mem_of_pairMember hip) hqr (ih i p r hik hip hkr)
+          (by chaseₛ [hf.1]) (hf.1.output_mem_of_pairMember hip) hqr (ih i p r hik hip hkr)
       · have he := hZF.1.eq_of_same_members i k he
         subst k
         have he := hf.1.1.2 i p r hip hkr
@@ -67,8 +67,8 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, below_sat_l M hZF.1, binary_pred_sat_l, he]
     rfl
-  obtainₛ P, hP := ⟪ω × B⟫ using J
-  obtain_dep ⟨K, hK⟩ := ZF.separation_exists_d hZF ψ δ P
+  letₛ P := ⟪ω × B⟫ using J
+  obtainₛ K from ZF.separation_exists_d hZF ψ δ P
   have hk s : M.mem s K ↔ ∃ i q, KPair_d M s i q ∧ M.mem i ω ∧ Below_d M B R z q p ∧ φ.denote ρ i q := by
     rw [hK s]
     change (M.mem s P ∧ ψ.denote δ s) ↔ _
@@ -87,13 +87,13 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
     exact ⟨t, htK, (hT s t).mpr ⟨hsK, htK, ⟨i, q, j, r, hs, htc, hji, hr⟩⟩⟩
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   obtain_dep ⟨q₀, hq₀, hφ₀⟩ := hd e heω p (below_refl_l O hp hn)
-  obtain ⟨s₀, hs₀⟩ := J.total e q₀
+  obtainₛ s₀ from J.total e q₀
   obtain_dep ⟨g, hg, hg₀, hgs⟩ := hDC K T s₀ ((hk s₀).mpr ⟨e, q₀, hs₀, heω, hq₀, hφ₀⟩) ht
   have step i j s t (hji : M.SuccessorOf j i) (his : Entry_d M i s g) (hjt : Entry_d M j t g) :=
     ((hT s t).mp (hgs i j s t hji his hjt)).2.2
   have index : ∀ i, M.mem i ω → ∀ s, Entry_d M i s g → ∃ q, KPair_d M s i q := by
     apply hω.induction (fun i => ∀ s, Entry_d M i s g → ∃ q, KPair_d M s i q)
-    · obtainₛ A, hA := ⟪i ∈ ω | ∀ y, entry_sat_l(i, y, g) → ∃ z, KPair_d(y, i, z)⟫
+    · letₛ A := ⟪i ∈ ω | ∀ y, entry_sat_l(i, y, g) → ∃ z, KPair_d(y, i, z)⟫
       exact ⟨A, hA⟩
     · intro a ha s hs
       have heq := hZF.1.eq_of_same_members a e (fun x => iff_of_false (ha x) (he x))
@@ -101,12 +101,12 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
       have heq := hg.1.2 e s s₀ hs (hg₀ e he)
       exact ⟨q₀, heq.symm ▸ hs₀⟩
     · intro i hi ih j hji t hjt
-      obtain_dep ⟨s, _, his⟩ := hg.2.2 i hi
+      chaseₛ [hg] at i as ⟨s, _, his⟩
       obtain_dep ⟨q, hs⟩ := ih s his
       obtain_dep ⟨a, b, c, d, hab, hcd, hca, _⟩ := step i j s t hji his hjt
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hab hs
       have heq := Structure.SuccessorOf.eq hZF.1 hca hji
-      exact ⟨d, heq ▸ hcd⟩
+      balance via []
   have info {i s q} (his : Entry_d M i s g) (hs : KPair_d M s i q) :
       Below_d M B R z q p ∧ φ.denote ρ i q := by
     obtain_dep ⟨a, b, hab, _, hbp, hφ⟩ := (hk s).mp (hg.output_mem_of_pairMember his)
@@ -115,7 +115,7 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
   obtainₛ (point) f, hf, hfe := ⟪i ∈ ω ↦ q ∈ B | ∃ s, Entry_d(i, s, g) ∧ KPair_d(s, i, q)⟫ using J
   case value =>
     intro i hi
-    obtain_dep ⟨s, _, his⟩ := hg.2.2 i hi
+    chaseₛ [hg] at i as ⟨s, _, his⟩
     obtain_dep ⟨q, hs⟩ := index i hi s his
     refine ⟨q, (info his hs).1.1, ⟨s, his, hs⟩, ?_⟩
     intro r hr
@@ -129,22 +129,22 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
       exact (info his hs).1.2.1
     · obtain_dep ⟨s, his, hs⟩ := pair hi
       obtain_dep ⟨t, hjt, ht⟩ := pair hj
-      obtain_dep ⟨a, b, c, d, hab, hcd, _, hdb⟩ := step i j s t hji his hjt
+      obtain_dep ⟨a, b, c, d, hab, hcd, _, hdb⟩ := fillₛ step via []
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hab hs
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcd ht
       exact hdb.2.2
   obtain_dep ⟨r, hr, hrz, hrs⟩ := hc f hchain
-  obtain_dep ⟨q, hq, heq⟩ := hf.2.2 e heω
+  chaseₛ [hf] at e as ⟨q, hq, heq⟩
   obtain_dep ⟨s, hes, hs⟩ := pair heq
   refine ⟨r, ⟨hr, hrz, O.trans r q p hr hq hp (hrs e q heq) (info hes hs).1.2.2⟩, fun i hi => ?_⟩
-  obtain_dep ⟨q, hq, hiq⟩ := hf.2.2 i hi
+  chaseₛ [hf] at i as ⟨q, hq, hiq⟩
   obtain_dep ⟨s, his, hs⟩ := pair hiq
   exact hl i hi q r hq ⟨hr, hrz, hrs i q hiq⟩ (info his hs).2
 
 /-- ZF＋当前 ω 的依赖选择将可数闭性提升为实际关系码上的可数分配性。 -/
 theoremₛ closed_distributive_l (hDC hω hc) : Distributive_d (M := M) B R z ω := by
   intro H p hd hl hp hn
-  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (t x F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
   have hφ i q : φ.denote ρ i q ↔ Entry_d M i q H := readₛ entry_sat_l M hZF.1 ((ρ.push i).push q) _ _ _
   obtain_dep ⟨q, hq, hi⟩ := closed_family_l O hZF hDC hω hc φ ρ

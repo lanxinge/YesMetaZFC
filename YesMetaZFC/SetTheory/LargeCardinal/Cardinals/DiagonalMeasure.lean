@@ -27,8 +27,8 @@ theoremₛ nm_diagonal_l (hZF : M.Models ZF) {κ U F} (hκ : M.IsOrdinal κ)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ D, diagonal := ⟪ξ ∈ κ | Ed_all_d(ξ, U, F, ξ)⟫
   refine ⟨D, ?_, diagonal⟩
-  obtainₛ B, hB := ⟪z ∈ κ | z ∉ D⟫
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ B := ⟪z ∈ κ | z ∉ D⟫
+  letₛ P := ⟪𝒫(κ)⟫
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
       (fun ξ hξ => ((diagonal ξ).mp hξ).1) hB with hDU | hBU
   · exact hDU
@@ -62,7 +62,7 @@ theoremₛ nm_diagonal_l (hZF : M.Models ZF) {κ U F} (hκ : M.IsOrdinal κ)
     case total =>
       intro ξ _
       by_cases hξ : M.mem ξ B
-      · obtain ⟨α, hα⟩ := least ξ hξ
+      · obtainₛ α from least ξ hξ
         exact ⟨α, (.inl ⟨hξ, hα⟩)⟩
       · exact ⟨ξ, (.inr ⟨hξ, rfl⟩)⟩
     case unique =>
@@ -83,10 +83,10 @@ theoremₛ nm_diagonal_l (hZF : M.Models ZF) {κ U F} (hκ : M.IsOrdinal κ)
       · exact (ha.1 hξ).elim
     obtain_dep ⟨β, T, hβκ, hTU, fiber⟩ := normal B f hBU
       (fn0_of_function_l (ZF.modelsKP hZF) hf) regressive
-    obtain_dep ⟨A, hAU, hβA⟩ := hF.2.1 β hβκ
+    chaseₛ [hF] at β as ⟨A, hAU, hβA⟩
     -- 常值纤维与第 β 列有共同点，该点同时属于且不属于同一个 A。
     obtain_dep ⟨C, hCU, hCT, hCA⟩ := hU.1.2.2.2 T A hTU hAU
-    obtain ⟨ξ, hξ⟩ := hU.2.1 C hCU
+    obtainₛ ξ from hU.2.1 C hCU
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp (hCT ξ hξ)
     rcases ((read ξ β).mp hξβ).2 with bad | outside
     · obtain_dep ⟨A', hA'U, hβA', hξA'⟩ := bad.2.1.2
@@ -105,9 +105,9 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
        (∀ α β, M.mem α H → M.mem β H → M.mem α β → ¬ Rd_entry_d α β R)) := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   have row α : ∃ B, Dm_row_d κ R α B := by
-    obtainₛ B, hB := ⟪β ∈ κ | rd_entry0_sat_l(α, β, R)⟫
+    letₛ B := ⟪β ∈ κ | rd_entry0_sat_l(α, β, R)⟫
     exact ⟨B, hB⟩
   have row_unique {α B C} (hb : Dm_row_d κ R α B) (hc : Dm_row_d κ R α C) : B = C :=
     hZF.1.eq_of_same_members B C (fun β => (hb β).trans (hc β).symm)
@@ -128,7 +128,7 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
     have eq := row_unique hb' hb
     subst B'
     rcases ha with ha | ha <;> rcases hc with hc | hc
-    · exact ha.2.trans hc.2.symm
+    · balance [ha.2.trans]
     · exact (hc.1 ha.1).elim
     · exact (ha.1 hc.1).elim
     · exact hZF.1.eq_of_same_members A C (fun β => (ha.2 β).trans (hc.2 β).symm)
@@ -136,11 +136,11 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
     intro α A _ ha
     obtain_dep ⟨B, hb, ha⟩ := ha
     rcases ha with ha | ha
-    · exact ha.2.symm ▸ ha.1
+    · balance [ha.2.symm]
     · exact (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
         (fun β hβ => ((hb β).mp hβ).1) ha.2).elim (fun h => (ha.1 h).elim) id
   have hF := fn0_of_function_l (ZF.modelsKP hZF) hf
-  obtain_dep ⟨D, hDU, diagonal⟩ := nm_diagonal_l hZF hκ hU normal hF
+  obtain_dep ⟨D, hDU, diagonal⟩ := fillₛ nm_diagonal_l via []
   -- 正色行本身形成内部集合 Z；同一个超滤决定最后保留哪种颜色。
   obtainₛ Z, positive := ⟪α ∈ κ | ∃ B ∈ U, Dm_row_d(κ, R, α, B)⟫
   have color α β A (hαA : Rd_entry_d α A F) (hβA : M.mem β A) :
@@ -159,16 +159,16 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
   obtainₛ W, hw := ⟪z ∈ κ | z ∉ Z⟫
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
       (fun α hα => ((positive α).mp hα).1) hw with hZU | hWU
-  · obtainₛ H, hH := ⟪z ∈ D | z ∈ Z⟫
+  · letₛ H := ⟪z ∈ D | z ∈ Z⟫
     refine ⟨H, FilterZF.inter_mem_d hU.1 hDU hZU hH, .inl ?_⟩
     intro α β hα hβ hαβ
-    obtain_dep ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
+    chaseₛ [hF] at α as ⟨A, hAU, hαA⟩
     exact (color α β A hαA (((diagonal β).mp ((hH β).mp hβ).1).2 α hαβ A hAU hαA)).mp
       ((hH α).mp hα).2
   · obtainₛ H, hH := ⟪z ∈ D | z ∈ W⟫
     refine ⟨H, FilterZF.inter_mem_d hU.1 hDU hWU hH, .inr ?_⟩
     intro α β hα hβ hαβ hr
-    obtain_dep ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
+    chaseₛ [hF] at α as ⟨A, hAU, hαA⟩
     exact ((hw α).mp ((hH α).mp hα).2).2
       ((color α β A hαA (((diagonal β).mp ((hH β).mp hβ).1).2 α hαβ A hAU hαA)).mpr hr)
 

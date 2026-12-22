@@ -31,8 +31,8 @@ theoremₛ ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
   classical
   have hZF := models_zf_l hZFC
   by_cases hX : ∃ u, M.mem u X
-  · obtain_dep ⟨u, hu⟩ := hX
-    obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
+  · obtainₛ u from hX
+    obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
     obtainₛ D, hD := ⟪ω × S⟫ using I
     let η := ((ρ.push ω).push X).push u
     let ψ : BinarySchema (n+3) := {
@@ -73,7 +73,7 @@ theoremₛ ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
     have env_eq : (⟨Surface.sp_cons b (Surface.sp_cons a ρ.bound), ρ.free⟩ : Env M (n+2)) =
         (ρ.push a).push b := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     rcases hx with ⟨s', t', a', b', hFb', hsa', hx⟩ | hx
     · obtain ⟨rfl, rfl⟩ := fseq_end_unique_l I hZF.1 hFb hFb'
       obtain ⟨_, rfl⟩ := fseq_end_unique_l I hZF.1 hsa hsa'

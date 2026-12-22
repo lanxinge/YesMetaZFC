@@ -66,7 +66,7 @@ theoremₛ Dj_gap_bad_d.rows_l (l : M.Models KP) (tn : M.TransitiveSet N)
       K,map.output_mem_of_pairMember hk,qy,px,hk,hit,?_⟩
     intro a _ b _ ab
     obtain_dep ⟨v,u,av,bu,vu⟩ := yes ab
-    exact ⟨v,(y.graph.bound_l av).2,u,(x.graph.bound_l bu).2,av,bu,vu⟩
+    balance [y.graph.bound_l, x.graph.bound_l]
 
 /-- 只改坐标，函数保持为压回后的函数。同一张 σ 同时搬运比较表和坐标。 -/
 private set_predicate Dj_swap_point_d / dj_swap_point_m (σ p q) in M :=
@@ -93,7 +93,7 @@ private theoremₛ dj_test0_swap_l {p q b d} (tl : M.TransitiveSet L) (test : Dj
 /-- 在压回的行上，坐标再经 σ 恰好返回原来的目标值。
 对所有这些代表的集合取极小元，后继行给出更小的成员。 -/
 theoremₛ Dj_gap_rows_d.descend_l (hw : M.IsOmega ω) (ta : M.TransitiveSet A)
-    (tl : M.TransitiveSet L) (rows : Dj_gap_rows_d ω η L X N r D w)
+    (tl) (rows : Dj_gap_rows_d ω η L X N r D w)
     (raw : Dj_gap_raw_d η X X j U V) : ¬ Wf_rel_d U V := by
   intro wf
   obtainₛ S,cut := ⟪b ∈ U | ∃ i ∈ ω, ∃ p ∈ D, rd_entry0_sat_l(i,p,w) ∧ Dj_swap_point_d(σ,p,b)⟫
@@ -116,13 +116,13 @@ theoremₛ Dj_gap_rows_d.descend_l (hw : M.IsOmega ω) (ta : M.TransitiveSet A)
   obtain_dep ⟨q,y,qd,lq,qy,ys⟩ := line l lw
   have cmp := rows.2.2.2 i iw l lw p pd q qd il ip lq
   exact min y ys ((raw.edge (p := y) (q := x)).mpr
-    ⟨((cut y).mp ys).1,xu,dj_test0_swap_l Z src next tl cmp qy px⟩)
+    ⟨((cut y).mp ys).1,xu,(fillₛ dj_test0_swap_l via [])⟩)
 
 omit src next in
 /-- 压回第二个壳的反证在早期限制图上仍是反证。源函数及目标表分别沿同一张图
 搬运，最后比较的是原目标坐标。 -/
-theoremₛ Dj_gap_rows_d.pull_l {B' B₀ B₁ T σ p j₀ θ L₀ X₀ N₀ r₀ D₀ w₀ : M.Domain}
-    {Φ : List Lr_formula} (hw : M.IsOmega ω) (m : Lr_map_d k ω A σ Φ)
+theoremₛ Dj_gap_rows_d.pull_l {B' B₀ B₁ T σ p j₀ θ L₀ X₀ N₀ r₀ D₀ w₀}
+    {Φ} (hw) (m : Lr_map_d k ω A σ Φ)
     (top : M.IsSetFunctionFromTo I p B' T) (early : M.IsSetFunctionFromTo I j₀ B₀ B₁)
     (res : M.IsRestrictionOf I r p L) (cut : M.IsRestrictionOf I j j₀ L₀)
     (commute : ∀ ⦃x z⦄, Rd_entry_d x z j₀ → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p)
@@ -130,7 +130,7 @@ theoremₛ Dj_gap_rows_d.pull_l {B' B₀ B₁ T σ p j₀ θ L₀ X₀ N₀ r₀
     (et : Rd_entry_d θ η σ) (ll : Rd_entry_d L₀ L σ)
     (xx : Rd_entry_d X₀ X σ) (nn : Rd_entry_d N₀ N σ) (rr : Rd_entry_d r₀ r σ)
     (dd : Rd_entry_d D₀ D σ) (ww : Rd_entry_d w₀ w σ)
-    (rows : Dj_gap_rows_d ω η L X N r D w) (raw : Dj_gap_raw_d θ X₀ X₀ j U V) : ¬ Wf_rel_d U V := by
+    (rows) (raw : Dj_gap_raw_d θ X₀ X₀ j U V) : ¬ Wf_rel_d U V := by
   obtain_dep ⟨_,_,_,Z',_,_,_,_,map,_⟩ := m.graph
   have lift : Ra_delta_map_d k A Z' σ := ⟨map.1,fun {_ φ} d c => m.delta_l Z hw φ c d⟩
   have pull : Dj_gap_rows_d ω θ L₀ X₀ N₀ r₀ D₀ w₀ := by
@@ -142,6 +142,6 @@ theoremₛ Dj_gap_rows_d.pull_l {B' B₀ B₁ T σ p j₀ θ L₀ X₀ N₀ r₀
   obtain_dep ⟨Q,hq,qw⟩ := commute hw'
   obtain_dep ⟨S,ks⟩ := m.value_l (m.trans N₀ (m.src_l nn) _ kn)
   have qs := (res.2 Q S).mp ((m.entry_l Z hw hq ks rr).mp hk)
-  exact ⟨W,top.1.2 Q S W qs.2 qw ▸ ks,(cut.2 H W).mpr ⟨hl,hw'⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

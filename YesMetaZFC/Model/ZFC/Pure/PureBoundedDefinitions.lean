@@ -24,46 +24,46 @@ inductive Primitive : FunctionSymbol → Type where
   | powerSetBijection : Primitive .powerSetBijection
   | indexOrder : Primitive .indexOrder
 
-noncomputable def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ condition {symbol} (primitive : Primitive symbol) :
     SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
-  | .finiteSubsetCollection => finite_subset_collection_member_condition (.fvar .here)
-  | .powerSetBijection => power_set_bijection_member_condition (.fvar (.there .here)) (.fvar .here)
+  | .finiteSubsetCollection => finite_subset_collection_member_condition vₘ[.here]
+  | .powerSetBijection => power_set_bijection_member_condition vₘ[.there .here] vₘ[.here]
   | .indexOrder =>
-    let sourceCarrier : SetTerm [] [s,s,s,s,s] := .fvar (.there (.there .here))
-    let targetCarrier : SetTerm [] [s,s,s,s,s] := .fvar (.there (.there (.there (.there .here))))
-    let maps := mapping_collection_term sourceCarrier targetCarrier
-    (membership_formula (.fvar .here) (cartesian_product_term maps maps)).conj
-      (index_order_member_condition (.fvar (.there .here)) sourceCarrier
-        (.fvar (.there (.there (.there .here)))) (.fvar .here))
+    let sourceCarrier : SetTerm [] [s,s,s,s,s] := vₘ[.there (.there .here)]
+    let targetCarrier : SetTerm [] [s,s,s,s,s] := vₘ[.there (.there (.there (.there .here)))]
+    let maps := Mapₘ(sourceCarrier, targetCarrier)
+    (membership_formula vₘ[.here] (cartesian_product_term maps maps)).conj
+      (index_order_member_condition vₘ[.there .here] sourceCarrier
+        vₘ[.there (.there (.there .here))] vₘ[.here])
 
-noncomputable def ambientTerm {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ ambientTerm .. (primitive) :
     SetTerm [] (signature.funcDomain symbol) :=
   match primitive with
-  | .finiteSubsetCollection => power_set_term (.fvar .here)
-  | .powerSetBijection => cartesian_product_term (power_set_term (.fvar .here))
-      (mapping_collection_term (.fvar .here) binary_value_set_term)
+  | .finiteSubsetCollection => 𝒫ₘ(.fvar .here)
+  | .powerSetBijection => cartesian_product_term 𝒫ₘ(.fvar .here)
+      Mapₘ(.fvar .here, binary_value_set_term)
   | .indexOrder =>
-      let maps := mapping_collection_term (.fvar (.there .here)) (.fvar (.there (.there (.there .here))))
+      let maps := Mapₘ(.fvar (.there .here), .fvar (.there (.there (.there .here))))
       cartesian_product_term maps maps
 
-noncomputable def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ specification .. (primitive) :
     SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
-  | .finiteSubsetCollection => finite_subset_collection_spec (.fvar (.there .here)) (.fvar .here)
-  | .powerSetBijection => power_set_bijection_spec (.fvar (.there .here)) (.fvar .here)
-  | .indexOrder => index_order_spec (.fvar (.there .here)) (.fvar (.there (.there .here)))
-      (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar .here)
+  | .finiteSubsetCollection => finite_subset_collection_spec vₘ[.there .here] vₘ[.here]
+  | .powerSetBijection => power_set_bijection_spec vₘ[.there .here] vₘ[.here]
+  | .indexOrder => index_order_spec vₘ[.there .here] vₘ[.there (.there .here)]
+      vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.here]
 
-theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered .. (primitive) :
     formulaCovered PureStageTwoBase.functionCovered PureNaturalRelations.relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
-noncomputable def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ body .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   openFormula PureNaturalRelations.interpretation (condition primitive)
 
-noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
@@ -101,10 +101,10 @@ theoremₛ graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
       (specification primitive).satisfies
         (templateEnv (.cons output args) : Env (PureStageTwoSemantics.expansion hℳ).model [] (s :: signature.funcDomain symbol)) := by
   rw [graph, PureFunctionDefinitions.comprehension_correct]
-  apply Iff.trans ?_ (specification_correct (PureStageTwoSemantics.expansion hℳ).model primitive args output).symm
+  apply Iff.trans ?_ (fillₛ specification_correct .. primitive args output).symm
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
+  exact iff_congr Iff.rfl (fillₛ openFormula_correct ..
     (PureStageTwoSemantics.realizes hℳ) (condition primitive) (.cons element args))
 
 theoremₛ functional .. (hℳ) (primitive args) :
@@ -114,7 +114,6 @@ theoremₛ functional .. (hℳ) (primitive args) :
     ((ambientTerm primitive).eval (templateEnv args))
   intro element h
   exact condition_bounded (PureStageTwoSemantics.expansion hℳ).model primitive args element
-    ((openFormula_correct (PureStageTwoSemantics.expansion hℳ) (PureStageTwoSemantics.realizes hℳ)
-      (condition primitive) (.cons element args)).mp h)
+    ((fillₛ openFormula_correct .. (PureStageTwoSemantics.realizes hℳ) (condition primitive) (.cons element args)).mp h)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureBoundedDefinitions

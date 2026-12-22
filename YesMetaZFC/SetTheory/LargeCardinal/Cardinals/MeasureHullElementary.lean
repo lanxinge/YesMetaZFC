@@ -18,18 +18,18 @@ include hZFC
 theoremₛ mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d κ H X α Y)
     (params : Fn0_d D Y f) : ∃ g, Fn0_d D X g ∧ ∀ i a, Rd_entry_d i a g →
       Fn0_d κ H a ∧ ∀ y, Rd_entry_d i y f → Rd_entry_d α y a := by
-  let ρ : Env M 4 := ⟨Fin.cases α (Fin.cases f (Fin.cases H (fun _ => κ))), fun _ => H⟩
+  let ρ := envₛ[α, f, H, κ]
   let φ : BinarySchema 4 := {
-    code := closedₛ .conj (fn0_m (.bound 5) (.bound 4) .newest)
-      (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 3) .newest (.bound 1)))) }
+    code := closedₛ set! (u x z R B A) ⟪⌜fn0_m⌝ₚ(A, B, u) ∧ ∃ y, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧
+      ⌜rd_entry0_m⌝ₚ(z, y, u)⟫ }
   have read i a : φ.denote ρ i a ↔ Fn0_d κ H a ∧ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d α y a := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
     rfl
   obtain_dep ⟨g, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (fun i hi => by
-    obtain_dep ⟨y, hy, hiy⟩ := params.2.1 i hi
+    chaseₛ [params] at i as ⟨y, hy, hiy⟩
     obtain_dep ⟨a, ha, fn, value⟩ := (eval y).mp hy
-    exact ⟨a, ha, (read i a).mpr ⟨fn, y, hiy, value⟩⟩)
+    balance via [])
   refine ⟨g, by balance [fn0_of_function_l] , fun i a hia => ?_⟩
   chaseₛ
 
@@ -56,7 +56,7 @@ theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
     (hκ : M.mem κ X) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) :
     ∃ d' S', Ssub_d I c d' H R Y S' ∧ Selem_d I ω c d' := by
   have trans := ZF.h_transitive_l I hZF hH
-  have old := eval.contains_l hZFC hω hχ hωχ hH model sub elem hκ hα
+  haveₛ old := eval.contains_l via []
   obtain_dep ⟨e, heX⟩ := sub.target.2.1
   obtain_dep ⟨d', S', subY⟩ := smdl_substructure_l I hZF model.1 eval.subset_l ⟨e, old e heX⟩
   obtain_dep ⟨C, codes⟩ := scode_exists_l I hZF hω
@@ -77,7 +77,7 @@ theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
       Sbin_d I H R E G m k b i p α z ↔ Ssat_d I H R E F n r q := by
     obtain_dep ⟨p₁, up₁, fp₁⟩ := senv_update_exists_l I hZF pH hb hαH
     obtain_dep ⟨p₂, up₂, fp₂⟩ := senv_update_exists_l I hZF fp₁ hi hz
-    have fq := uq.function_l I fH hi hz
+    haveₛ fq := uq.function_l via []
     have input := (up₂.2 b α).mpr (Or.inr ⟨hbi, (up₁.2 b α).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have columns : Mh_columns_d I b i κ H α p₂ q := by
       intro v t w hv hvt hvw
@@ -85,23 +85,23 @@ theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
       · subst v
         have eqt := fp₂.1.2 i t z hvt ((up₂.2 i z).mpr (Or.inl ⟨rfl, rfl⟩))
         have eqw := fq.1.2 i w z hvw ((uq.2 i z).mpr (Or.inl ⟨rfl, rfl⟩))
-        exact eqw.trans eqt.symm
+        balance [eqw.trans]
       · have hvb : v ≠ b := fun eq => ir b (eq ▸ hv)
         have hvt₁ := ((up₂.2 v t).mp hvt).elim (fun h => (hvi h.1).elim) And.right
         have hvt₀ := ((up₁.2 v t).mp hvt₁).elim (fun h => (hvb h.1).elim) And.right
         have hvw₀ := ((uq.2 v w).mp hvw).elim (fun h => (hvi h.1).elim) And.right
-        exact ⟨(representatives v t hvt₀).1, (representatives v t hvt₀).2 w hvw₀⟩
+        balance via []
     exact (sbin_value_l I hZF.1 up₁ up₂).trans
-      (read H R E c p₂ q κ α trans model space ((space p₂).mpr fp₂) ((space q).mpr fq) input columns)
+      (fillₛ read via [(space p₂).mpr fp₂, (space q).mpr fq])
   have witness : ∃ z, M.mem z H ∧ Sbin_d I H R E G m k b i p α z :=
     ⟨y, hy, by balance [Iff.mpr, transform, Iff.mp, satisfies_decode_l, hZF.1, model.1]⟩
   obtain_dep ⟨B, hBX, fn, select⟩ := mh_partial_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space
     build.program build.root hb hi hbi pX hκ
-  obtain_dep ⟨z, hzH, edge⟩ := fn.2.1 α hα
+  chaseₛ [fn] at α as ⟨z, hzH, edge⟩
   have hzY := (eval z).mpr ⟨B, hBX, fn, edge⟩
   obtain_dep ⟨q, uq, _⟩ := senv_update_exists_l I hZF params hi hzY
   exact ⟨z, q, hzY, uq, (satisfies_decode_l I hZF.1 model.1 code space).mpr
-    ((transform z hzH q uq).mp (select α z edge witness))⟩
+    ((transform z hzH q uq).mp (fillₛ select via []))⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasureHullElementary

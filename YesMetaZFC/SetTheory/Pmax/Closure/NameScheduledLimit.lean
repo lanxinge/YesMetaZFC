@@ -115,7 +115,7 @@ theoremₛ Co_prepared_q_d.name_positive_enum_l {ω Ω A z X p₀ u x p H}
   have trH := ZF.h_transitive_l I Z hH
   have tr : ∀ a, Hmem_d I Ω a → ∀ b, M.mem b a → Hmem_d I Ω b :=
     fun a ha b hb => (hH b).mp (trH a ((hH a).mpr ha) b hb)
-  have tH := ZF.h_subsets_l I Z limΩ hH ((hH _).mpr (hc dH)) T sub
+  haveₛ tH := ZF.h_subsets_l via [Z, (hH _).mpr (hc dH)]
   have eH := kq_function_hmem_l Z hw limΩ wΩ hH ((hH _).mpr (hc ωH)) tH (fn0_function_l K fn)
   have ambient := (cl_name_enum_truth_l Z.1 A tr v (fun j => hc (own j))).mpr
     ⟨T,(hH _).mp tH,e,(hH _).mp eH,fn,sub,fun a aD => (bounds a).trans (and_iff_right aD),onto⟩
@@ -194,6 +194,6 @@ theoremₛ Co_prepared_q_d.name_scheduled_limit_l
   have eq := Z.1.eq_of_same_members γ δ fun x => (read x).trans (height x).symm
   subst γ
   refine_pack ⟨δ,q,U,qH,lim,γκ,high,read,lower,fun j s b req => ?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

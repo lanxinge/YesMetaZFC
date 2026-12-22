@@ -30,8 +30,8 @@ theoremₛ eb_point_pull_l {ω κ B K R m n l q r d e v p t f g f' g' s}
     exact_pack ⟨x, hx, y, hy, (cf.value_l fp ff ((ps s u).mpr ⟨hs, cu⟩)).mpr hux,
       (cg.value_l ft fg ((ts s v).mpr ⟨hs, cv⟩)).mpr hvy, hxy⟩
   · rintro ⟨x, hx, y, hy, hsx, hsy, hxy⟩
-    obtain_dep ⟨u, hu, hsu⟩ := fp.2.1 s hs
-    obtain_dep ⟨v, hv, hsv⟩ := ft.2.1 s hs
+    chaseₛ [fp] at s as ⟨u, hu, hsu⟩
+    chaseₛ [ft] at s as ⟨v, hv, hsv⟩
     exact_pack ⟨u, (finite u).mpr ⟨m, hm, fn0_function_l hKP ((ds u).mp hu)⟩,
       v, (finite v).mpr ⟨n, hn, fn0_function_l hKP ((es v).mp hv)⟩, x, hx, y, hy,
       ((ps s u).mp hsu).2, ((ts s v).mp hsv).2, (cf.value_l fp ff hsu).mp hsx, (cg.value_l ft fg hsv).mp hsy, hxy⟩
@@ -67,7 +67,7 @@ theoremₛ Er_coord_d.pull_l {ω L N T w z A B D D' E t Γ Y k F g h}
       Cp0_d e d β p f f' ∧ Fn0_d E Γ F' ∧
       (∀ s v : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain, Rd_entry_d s.val v.val F' ↔ Rd_entry_d s v f') ∧
       Cp0_d E Γ Y F' k h := by
-  obtain_dep ⟨dc', ec, _, q, p, fq, factor, fp, ps, graph⟩ := coord.native_l hZF numbers hN.1 ξ ℓ m n a b d e ca cb fa fb ds es
+  obtain_dep ⟨dc', ec, _, q, p, fq, factor, fp, ps, graph⟩ := fillₛ coord.native_l via [hN.1]
   have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
   obtain_dep ⟨f', comp⟩ := cp0_exists_l hN fp ff
@@ -113,8 +113,8 @@ theoremₛ er_support_factor_l {ω L N T w z A B}
   let N₀ := smdl_structure_l I (R := T) ⟨w, numbers.member⟩
   obtain_dep ⟨m₀, m₁, hm₀, fA, hmm, fna, ga⟩ := fa
   obtain_dep ⟨n₀, n₁, hn₀, fB, hnn, fnb, gb⟩ := fb
-  let m' : N₀.Domain := ⟨m₁, numbers.injection.1.output_mem_of_pairMember hmm⟩
-  let n' : N₀.Domain := ⟨n₁, numbers.injection.1.output_mem_of_pairMember hnn⟩
+  let m' : N₀.Domain := ⟨m₁, by chaseₛ [numbers.injection.1]⟩
+  let n' : N₀.Domain := ⟨n₁, by chaseₛ [numbers.injection.1]⟩
   obtain_dep ⟨X, fm⟩ := (rf_fun_native_l I _ ext m' a).mp fna
   obtain_dep ⟨Y, fn⟩ := (rf_fun_native_l I _ ext n' b).mp fnb
   have em : m₁ = m.val := congrArg (fun x : N₀.Domain => x.val) (fm.domain_eq_l ext factor.1)
@@ -192,13 +192,13 @@ theoremₛ It_local_d.code_edge_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V 
     have eq := fτb.1.domain_eq_l hN.1 fb
     subst n₀
     have index := (indices c₀).mp hc₀
-    obtain_dep ⟨χ, hχ, codeC⟩ := er_index_decode_l hZF numbers hN.1 ℓ c₀ length index
+    obtain_dep ⟨χ, hχ, codeC⟩ := fillₛ er_index_decode_l via [hN.1, index]
     have hχJ := (h.indices χ).mpr hχ
     obtain_dep ⟨_, _, _, inj⟩ := hχ
     obtain_dep ⟨_, _, _, nativeInj⟩ := index
     obtain ⟨s₀, edge₀⟩ := er_support_factor_l hZF numbers hN.1 m l ℓ a' c₀ σ codeA codeC fc fσa inj
     obtain ⟨s₁, edge₁⟩ := er_support_factor_l hZF numbers hN.1 n l ℓ b' c₀ τ codeB codeC fc fτb inj
-    obtain_dep ⟨o, _, hχo⟩ := table.2.1 χ hχJ
+    chaseₛ [table] at χ as ⟨o, _, hχo⟩
     obtain_dep ⟨i, l', c₁, d₂, μ', hi, fχ, hil, fnχ, grχ, fc', space, _, hcμ',
       D₂, i₂, t₂, d₂', P₂, U₂, G₂, p₂, C₂, W₂, dc₂, fi₂, id₂, _, _, _, _, _, ultra, measure, _, quotient⟩ :=
       (h.components χ o hχo).read_l hZF hω mx theory model hq nx hN U w ξ ℓ e numbers finite powers
@@ -209,10 +209,10 @@ theoremₛ It_local_d.code_edge_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V 
     subst c₁
     have eq := fc'.domain_eq_l hN.1 fc
     subst l'
-    have eq := actual.measures.function c₀ μ' μ hcμ' hcμ
+    haveₛ eq := actual.measures.function .. hcμ' hcμ
     subst μ'
-    obtain_dep ⟨D₀, E₀, t₀, f₁, coord₀, pull₀, value₀⟩ := h.reindex_l hZF diagram limit hχJ edge₀ fv
-    obtain_dep ⟨Q₀, E₁, t₁, g₁, coord₁, pull₁, value₁⟩ := h.reindex_l hZF diagram limit hχJ edge₁ gv
+    obtain_dep ⟨D₀, E₀, t₀, f₁, coord₀, pull₀, value₀⟩ := fillₛ h.reindex_l via [limit, edge₀]
+    obtain_dep ⟨Q₀, E₁, t₁, g₁, coord₁, pull₁, value₁⟩ := fillₛ h.reindex_l via [limit, edge₁]
     obtain_dep ⟨ec₀, σ', p₀, f', F', fs', factor₀, fp₀, ps₀, comp₀, fF', graphF', valueF'⟩ :=
       coord₀.pull_l hZF numbers hN ξ ℓ m l a' c₀ d d₂ β f codeA codeC fa fc ds space ff dc fk.1 fF grF cf pull₀
     obtain_dep ⟨ec₁, τ', p₁, g', G', ft', factor₁, fp₁, ps₁, comp₁, fG', graphG', valueG'⟩ :=
@@ -365,15 +365,15 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     obtain_dep ⟨B, hB, hdB, hβB⟩ := v_joint_bound_l KpN rank (space_mem m d hm ds) hβ
     exact v_relation_mem_l KpN rank height hB (fun x hx => by
       obtain_dep ⟨s, hs, y, hy, pair⟩ := ff.1 x hx
-      exact ⟨s, hdB s hs, y, hβB y hy, pair⟩)
+      balance via [])
   have prepare (u : N₀.Domain) (hu : N₀.mem u A') :
       ∃ α, ∃ m α' d f : N₀.Domain, Ei_d ω L α ∧ Rr_finite_d I ω L N T z α α'.val ∧
         N₀.mem m w ∧ Fn0_d m ℓ α' ∧ Ep_space_d ξ m d ∧ N₀.mem f U ∧ Fn0_d d β f ∧ KPair_d N₀ u α' f := by
-    obtain_dep ⟨m, α', d, f, hm, hα, fa, ds, _, ff, pair⟩ := pool.read_l hN sequences hu
+    obtain_dep ⟨m, α', d, f, hm, hα, fa, ds, _, ff, pair⟩ := fillₛ pool.read_l via []
     obtain_dep ⟨P, hP, product⟩ := products m d hm ds
     have hf := ownerClosed P.val f.val P.property f.property hP
       (fun x hx hxf => (product (⟨x, hx⟩ : N₀.Domain)).mpr (ff.1 ⟨x, hx⟩ hxf))
-    obtain_dep ⟨α, index, code⟩ := er_index_decode_l hZF numbers hN.1 ℓ α' length ((indices α').mp hα)
+    obtain_dep ⟨α, index, code⟩ := fillₛ er_index_decode_l via [hN.1, (indices α').mp hα]
     exact_pack ⟨α, m, α', d, f, index, code, hm, fa, ds, hf, ff, pair⟩
   let I₀ := I
   obtainₛ (point) v, vf, values := ⟪u ∈ D₁ ↦ E ∈ C | er_eval_sat_l(ω, L, N, T, z, Γ, Y, k, r, u, E)⟫ using I₀
@@ -392,14 +392,14 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
     subst D'
     have eq := fF'.ext_l hZF.1 fF (fun s hs => by
-      obtain_dep ⟨v, hv, hsv⟩ := fF'.2.1 s hs
+      chaseₛ [fF'] at s as ⟨v, hv, hsv⟩
       let s' : N₀.Domain := ⟨s, ((dc s).mp hs).1⟩
       let v' : N₀.Domain := ⟨v, ((carrier v).mp hv).1⟩
       exact ⟨v, hsv, (graph s' v').mpr ((graph' s' v').mp hsv)⟩)
     subst F'
     have eq := cp0_unique_l hZF.1 fF key comp' comp
     subst g'
-    obtain_dep ⟨o₀, _, hαo⟩ := table.2.1 α ((h.indices α).mpr index)
+    chaseₛ [table, ((h.indices α).mpr index)] at α as ⟨o₀, _, hαo⟩
     obtain_dep ⟨i, m₀, α₀, d₀, _, hi, fα, him, fnα, grα, fa₀, ds₀, _, _,
       D₂, _, _, _, _, U₂, G₂, p₂, C₂, W₂, dc₂, _, _, _, _, _, _, _, ultra, _, _, quotient⟩ :=
       (h.components α o₀ hαo).read_l hZF hω model theory model identity nx hN U w ξ ℓ e numbers finite powers
@@ -423,7 +423,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
         Ep_repr_d r α g E ∧ KPair_d N₀ u α' f := by
     obtain_dep ⟨hu, value⟩ := (values u.val E).mp huE
     obtain_dep ⟨α, m, α', d, f, index, code, hm, fa, ds, _, ff, pair⟩ := prepare u ((ca u.val).mp hu).2
-    obtain_dep ⟨D, F, g, dc, fF, graph, comp, ev⟩ := value.read_l hZF numbers hN.1 u α' f d β code ff pair
+    obtain_dep ⟨D, F, g, dc, fF, graph, comp, ev⟩ := fillₛ value.read_l via [hN.1, code, ff, pair]
     exact_pack ⟨α, m, α', d, f, D, F, g, hm, (h.indices α).mpr index, code, fa, ds, ff, dc, fF, graph, comp, ev, pair⟩
   have relation (u z' : N₀.Domain) E P (huE : Rd_entry_d u.val E v) (hzP : Rd_entry_d z'.val P v) :
       Rd_entry_d u z' Q' ↔ Rd_entry_d E P W' := by
@@ -459,8 +459,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
       exact (pred β.val b hβb y).mpr ⟨x.val, hx, (comp.value_l fF key ((graph s' x).mpr hsx)).mp hsy⟩
     · intro edge
       obtain_dep ⟨α, m, α', d, f, D, F, g, hαJ, code, hm, fa, ds, _, ff, dc, fF, graph, comp, value⟩ :=
-        h.bounded_l hZF hω model ext theory nx hN U w ξ ℓ e β numbers finite powers carrier ownerClosed fk image pred
-          closed hξ length products diagram limit hβb ff₀ constant fv edge loc
+        (fillₛ h.bounded_l via [])
       have data := code
       obtain_dep ⟨i, m₀, _, fα, him, fnα, grα⟩ := data
       let m' : N₀.Domain := ⟨m₀, numbers.injection.1.output_mem_of_pairMember him⟩
@@ -484,10 +483,10 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
   let σ : Env (smdl_structure_l I (R := W') next.2.1) 1 :=
     ⟨fun _ => ⟨H₁, embed.1.1.output_mem_of_pairMember hbH⟩, fun _ => ⟨H₁, embed.1.1.output_mem_of_pairMember hbH⟩⟩
   have oldTrans := (rr_native_delta_l I nx model.2.1 U finite.transitive nu carrier fk pred
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _) ρ τ (fun _ => hβb)).mp
+    (Formula.isTransitive .newest) (by closedₛ) (Formula.isTransitive_delta0 _) ρ τ (fun _ => hβb)).mp
       ((Formula.satisfies_isTransitive_iff ..).mpr trans)
   have newTrans := (Formula.satisfies_isTransitive_iff ..).mp
-    ((smap_source_l I hZF hω model next embed (Formula.isTransitive .newest) (by simp -implicitDefEqProofs)
+    ((smap_source_l I hZF hω model next embed (Formula.isTransitive .newest) (by closedₛ)
       τ σ (fun _ => hbH)).mp oldTrans)
   let left x y := M.mem x N ∧ Rd_entry_d x y T
   have leftExt x (hx : M.mem x Γ₁) y (hy : M.mem y Γ₁)
@@ -513,7 +512,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     let x' : N₀.Domain := ⟨x, ((cz x).mp (sf.bound_l hux).2).1⟩
     let y' : N₀.Domain := ⟨y, ((cz y).mp (sf.bound_l hzy).2).1⟩
     exact (rf_val_native_l I nx hN.1 u' z'' Q').trans
-      ((reflect u' z'' x' y' ((sr u' x').mp hux) ((sr z'' y').mp hzy)).trans ((and_iff_right x'.property).symm))
+      ((fillₛ reflect .. ((sr u' x').mp hux) ((sr z'' y').mp hzy)).trans ((and_iff_right x'.property).symm))
   have relation' u z' E P (hu : Rd_entry_d u E v) (hz : Rd_entry_d z' P v) :
       Rf_val_d I N T u z' Q'.val ↔ Rd_entry_d E P W' :=
     (rf_val_native_l I nx hN.1 ⟨u, ((ca u).mp (vf.input_mem_of_pairMember hu)).1⟩

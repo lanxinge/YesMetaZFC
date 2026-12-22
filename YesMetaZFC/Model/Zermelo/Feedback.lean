@@ -22,14 +22,14 @@ noncomputable def Ft_tests : Nat → Type (u+1)
   | 0 => PUnit.{u+2}
   | n+1 => (Nat → V.{u}) × Ft_tests n
 -- 直接使用递归子，避免依赖匹配引入命题外延性。
-noncomputable def Ft_sat {n} (d : Ft_ctx.{u} n) : Ft_vals.{u} n → Ft_tests.{u} n → Prop :=
+noncomputable defₛ Ft_sat {n} (d : Ft_ctx.{u} n) : Ft_vals.{u} n → Ft_tests.{u} n → Prop :=
   Ft_ctx.rec (motive := fun n _ => Ft_vals.{u} n → Ft_tests.{u} n → Prop)
     (fun _ _ => True)
     (fun {_} l p _ ih s t =>
       (∀ i, i ∈ l → ¬¬∃ y, y ∈ s.1 ∧ (p i y → p i (t.1 i))) ∧ ih s.1 s.2 t.2) d
 
 /-- 在稳定存在下同时满足各层需求；查询函数可读取全部最终池。 -/
-theoremₛ ft_run {n} (d : Ft_ctx.{u} n) : ∀ q : Ft_vals.{u} n → Ft_tests.{u} n,
+theoremₛ ft_run .. (d) : ∀ q : Ft_vals.{u} n → Ft_tests.{u} n,
     ¬¬∃ s, Ft_sat d s (q s) := by
   induction d with
   | nil => intro q; exact nn_in ⟨⟨⟩, trivial⟩

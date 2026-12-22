@@ -7,10 +7,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
+noncomputable defₛ rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
   t.rename (fun i => ⟨n+i.val,by omega⟩)
 
-@[simp] theoremₛ rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t : Term d) :
+@[simp] theoremₛ rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t) :
     (rt_lift_m n t).eval (rt_push_d ρ n v) = t.eval ρ := by
   cases t with
   | bound i => balance [rt_push_old_l]

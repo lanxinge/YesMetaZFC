@@ -17,15 +17,15 @@ open scoped Symbols
 
 /-! ## 二值编码规格 -/
 
-noncomputable def binary_value_set_term {bound free : SetContext} : SetTerm bound free :=
+noncomputable defₛ binary_value_set_term {bound free} : SetTerm bound free :=
   {numₘ(0), numₘ(1)}ₘ
 
-noncomputable def power_set_bijection_member_condition {bound free : SetContext}
+noncomputable defₛ power_set_bijection_member_condition {bound free}
     (natural element : SetTerm bound free) : SetFormula bound free :=
   let natural' := natural.weakenFree SetSort.set
   let element' := element.weakenFree SetSort.set
   let coordinate : SetTerm bound (SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   let subset := (element')₀ₘ
   let function := (element')₁ₘ
   let coordinate_in_subset := coordinate ∈ₘ subset
@@ -40,20 +40,20 @@ noncomputable def power_set_bijection_member_condition {bound free : SetContext}
   (element ∈ₘ (𝒫ₘ(natural) ×ₘ
       Mapₘ(natural, binary_value_set_term))) ∧ₘ pointwise_condition
 
-noncomputable def power_set_bijection_spec {bound free : SetContext}
+noncomputable defₛ power_set_bijection_spec {bound free}
     (natural candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (power_set_bijection_member_condition
       (natural.weakenFree SetSort.set) element)
 
-noncomputable def power_set_bijection_separation_exists {bound free : SetContext}
-    (natural : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ power_set_bijection_separation_exists ..
+    (natural) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (power_set_bijection_spec
     (natural.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
-noncomputable def power_set_bijection_predicate {free : SetContext}
+noncomputable defₛ power_set_bijection_predicate {free}
     (natural : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -70,8 +70,8 @@ noncomputable def power_set_bijection_definition_instance {bound free : SetConte
 
 noncomputable def power_set_bijection_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
-  let natural : SetOpenTerm free := .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+  let natural : SetOpenTerm free := vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (power_set_bijection_definition_instance natural candidate)
 

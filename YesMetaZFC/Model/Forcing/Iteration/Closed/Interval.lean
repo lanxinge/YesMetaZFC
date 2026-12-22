@@ -36,7 +36,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 /-- 下降链沿原阶段限制投影，输出逐项限制方程和实际下降性。 -/
 theoremₛ row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf : Chain_d I D V D ω f) :
     ∃ g, Chain_d I B R B ω g ∧ ∀ i a, Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
-  obtain_dep ⟨P, hP⟩ := row_proj_exists_l hZF k
+  obtainₛ P from row_proj_exists_l hZF k
   obtainₛ g, hg, hGraph := ⟪P ∘ f⟫ via hf.1, hP.1
   have edge i a : Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
     change (M.PairMember I i a g ↔ _)
@@ -74,7 +74,7 @@ theoremₛ row_cl_comp_l {ω α β B R C S D V} (hαβ)
     (k : Row_link_d I β C S D V) (h₁) (h₂ : Row_cl_d I ω β C S D V) :
     Row_cl_d I ω α B R D V := by
   intro f p hf hp hpf
-  obtain_dep ⟨a, ha, hpa, hpf'⟩ := row_cl_project_l hZF hαβ k h₁ hf hp hpf
+  obtain_dep ⟨a, ha, hpa, hpf'⟩ := fillₛ row_cl_project_l via []
   obtain_dep ⟨q, hq, haq, hqf⟩ := h₂ f a hf ha hpf'
   exact ⟨q, hq, hpa.comp_l haq hαβ, hqf⟩
 
@@ -95,7 +95,7 @@ theoremₛ row_cl_next_l (hZFC : M.Models ZFC) {ω α B R b A T t D V w}
     intro a
     cases a with
     | free _ => exact hwN
-    | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => hwN)) i
+    | bound i => revert i; rowₛ
   intro f p hf hp hpf
   have hp' := below_refl_l h.order hp (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp))
   exact row_next_chain_bound_l hZFC h ⟨W, C, S, hW, hs, hk⟩ L hT hω hw hf hp hpf

@@ -47,7 +47,7 @@ theoremₛ Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P 
   have full := smem_full_l I P.src P.transitive
   have rd := image_entry_iff_l e ei full (KP.exists_pair P.kpD) K.1
   have ik := (image_member_l e ei full).mpr ((tape.1.2.2 i).mpr ⟨r,ir⟩)
-  obtain_dep ⟨_,iκ,ia,_,_,_⟩ := cl_tape_stage_native_l P.kpD h.native tape ir slots (h.preserve i r s ir v u w slots).1
+  obtain_dep ⟨_,iκ,ia,_,_,_⟩ := cl_tape_stage_native_l P.kpD h.native tape ir slots (fillₛ h.preserve via []).1
   obtain_dep ⟨δ,a,F₀,N₀,J₀,X,old,id,ab,charts⟩ := h.stages.stage (e i) ik
   have ed : δ = (w 0).val := h.stages.heights.1.2 (e i) δ (e (w 0)) id ((rd ..).mp iκ)
   have ea : a = (w 1).val := h.stages.parameters.1.2 (e i) a (e (w 1)) ab ((rd ..).mp ia)
@@ -79,6 +79,6 @@ theoremₛ Co_pmax_condition_d.tape_terminal_l .. (P : Co_pmax_condition_d Z ω 
     (fun i r s ir v u w slots => (keep i r s ir v u w slots).1)
   have height : β = P.k := k.1.eq_of_same_members _ _ fun x => (sup x).trans (limit x).symm
   subst β
-  exact_pack ⟨T,Qs,Gs,H,As,L,U,C,D,B,b,A,N,J,V,⟨run,keep,range,club,h,ctab,cones,legs,core,params,incoming,move,arch⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

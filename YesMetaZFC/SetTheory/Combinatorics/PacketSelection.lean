@@ -20,16 +20,16 @@ private set_predicate Fe_pick_d / fe_pick_m (C g D i T) in M using I :=
 theoremₛ fe_prefix_range_l (Z : M.Models ZF) {ω n F U D} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F U D) :
     ∃ S, Finite_d I ω S ∧ ∀ x, M.mem x S ↔ ∃ i, M.mem i n ∧ M.PairMember I i x F := by
-  obtainₛ T, hT := ⟪z ∈ n | z ∈ U⟫
-  obtainₛ G, hG := ⟪F ↾ T⟫ using I
+  letₛ T := ⟪z ∈ n | z ∈ U⟫
+  letₛ G := ⟪F ↾ T⟫ using I
   have g := hG.isSetFunctionFromTo hF (fun i hi => ((hT i).mp hi).2)
-  obtainₛ S, hS := ⟪ranₛ(G)⟫
+  letₛ S := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo I G T S :=
     ⟨g.1, g.2.1, fun i hi => (g.2.2 i hi).imp fun y hy => ⟨(hS y).mpr ⟨i, hy.2⟩, hy.2⟩⟩
   exact ⟨S, ZF.finite_image_l I Z hω ⟨n, hn, ZF.exists_inclusionInjection Z I (fun i hi => ((hT i).mp hi).1)⟩ gs
-    (fun x hx => ((hS x).mp hx).imp fun i hi => ⟨gs.input_mem_of_pairMember hi, hi⟩),
+    (fun x hx => ((hS x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩),
     fun x => (hS x).trans (exists_congr fun i => (hG.2 i x).trans ⟨fun ⟨it, ix⟩ => ⟨((hT i).mp it).1, ix⟩,
-      fun ⟨in', ix⟩ => ⟨(hT i).mpr ⟨in', hF.input_mem_of_pairMember ix⟩, ix⟩⟩)⟩
+      fun ⟨in', ix⟩ => ⟨(hT i).mpr ⟨in', by chaseₛ⟩, ix⟩⟩)⟩
 
 /-- 有限多个有限自然数集有共同的有限覆盖。 -/
 theoremₛ fe_finite_cover_l (Z) {ω S} (hω)
@@ -62,15 +62,15 @@ theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
     · exact ⟨i, hi, fun _ h => h, fun _ h => h⟩
     · exact ⟨k, hk, (o.mem hk).transitive i h, fun _ h => h⟩
     · exact ⟨i, hi, fun _ h => h, (o.mem hi).transitive k h⟩
-  obtain ⟨g, hg, cut⟩ := fe_diag_bound_l I z hω hP hN hC hb hκ ha hE
+  obtain ⟨g, hg, cut⟩ := fillₛ fe_diag_bound_l via []
   have gf := (hN g).mp hg
   let φ : BinarySchema 3 := {code := closedₛ (fe_pick_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := ((⟨fun _ => C, fun _ => C⟩ : Env M 1).push g).push D
   have sat i T : φ.denote ρ i T ↔ Fe_pick_d I C g D i T := readₛ fe_pick_sat_l I _ _ _ _ _ _
   obtain ⟨_, S, hS, hs⟩ := ZFC.collect_choice_l I Z φ ρ ω (by
     intro i hi
-    obtain ⟨A, _, hiA⟩ := hC.2.2 i hi
-    obtain ⟨k, hk, hik⟩ := gf.2.2 i hi
+    chaseₛ [hC] at i as ⟨A, _, hiA⟩
+    chaseₛ [gf] at i as ⟨k, hk, hik⟩
     obtain ⟨j, hj, hij, hkj⟩ := common hi hk
     obtain ⟨T, hT, hTA, ht⟩ := choose i A hiA j hj
     exact ⟨T, (sat i T).mpr ⟨hT, A, k, hiA, hik, fun x hx =>
@@ -79,16 +79,16 @@ theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
   letₛ Q := ⟪⋃(ranₛ(S) as R)⟫
   have nat i T (hiT : M.PairMember I i T S) : M.MemberSubset T ω := by
     obtain ⟨_, A, _, hiA, _, h⟩ := pick i T hiT
-    exact fun x hx => (hP A).mp (hC.output_mem_of_pairMember hiA) x (h x hx).1
+    exact fun x hx => (hP A).mp (by chaseₛ) x (h x hx).1
   refine ⟨Q, fun x hx => ?_, fun x hx => ?_, fun b hb => ?_, fun e he => ?_⟩
   · obtain ⟨T, hT, hx⟩ := (hQ x).mp hx
     balance [nat] via [(hR T).mp hT]
   · obtain ⟨T, hT, hx⟩ := (hQ x).mp hx
     obtain ⟨i, hiT⟩ := (hR T).mp hT
     exact ⟨T, (pick i T hiT).1, hx⟩
-  · obtain ⟨T, _, hbT⟩ := hS.2.2 b hb
+  · chaseₛ [hS] at b as ⟨T, _, hbT⟩
     obtain ⟨hT, _, _, _, _, ht⟩ := pick b T hbT
-    obtain ⟨x, hx⟩ := (hD T hT).2
+    obtainₛ x from (hD T hT).2
     exact ⟨T, hT, fun y hy => (hQ y).mpr ⟨T, (hR T).mpr ⟨b, hbT⟩, hy⟩, x, hx, (ht x hx).2.1⟩
   · obtain ⟨m, hm, hd⟩ := cut e he
     obtain ⟨n, hn, ho⟩ := late e he
@@ -101,7 +101,7 @@ theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
     obtain ⟨T, hT, hxT⟩ := (hQ x).mp hx
     obtain ⟨i, hiT⟩ := (hR T).mp hT
     by_cases hi : M.mem i j
-    · exact h T ((hf T).mpr ⟨i, hi, hiT⟩) x hxT
+    · balance [h]
     · obtain ⟨_, A, k, hiA, hik, ht⟩ := pick i T hiT
       exact ((ht x hxT).2.2 (hd i A k (fun h => hi (hmj i h)) hiA hik
         (ho i A (fun h => hi (hnj i h)) hiA) x (ht x hxT).1 hxE)).elim

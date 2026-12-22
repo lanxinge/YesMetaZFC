@@ -19,11 +19,11 @@ theoremₛ ja_failure_l {ω T Q G E Y W z π c₀ X₀ V₀ d η}
     (hz : ∀ x, ¬ M.mem x z) (my : Smem_d I d Y W) (pi : Fn0_d X₀ Y π)
     (ho : M.IsOrdinal η) (bad : ¬ It_return_d hZF ω z T Q G d Y π) :
     ∃ U A R F, Ja_enum_d I ω ω Q U ∧ Ja_space_d I ω T Q G U Y W z π A R ∧ Rr_d I A R η F := by
-  obtain_dep ⟨Z, ι, inj, cover⟩ := it_countable_cover_l hZFC tree mx cx
+  obtain_dep ⟨Z, ι, inj, cover⟩ := fillₛ it_countable_cover_l via []
   obtain ⟨U, en⟩ := ja_enum_l hZF tree.omega tree.diagram inj cover
   have root := tree.root z hz
-  obtain_dep ⟨A, R, _, _, space, _, _, rank⟩ := ja_counterexample_rank_l hZF tree.omega (ZFC.dc_l I hZFC tree.omega)
-    tree.diagram en hz root mx (tree.sources z c₀ root) my pi bad
+  obtain_dep ⟨A, R, _, _, space, _, _, rank⟩ := fillₛ ja_counterexample_rank_l via
+    [tree.omega, ZFC.dc_l I hZFC tree.omega, tree.diagram, tree.sources z c₀ root]
   balance via [wr_regular_l hZFC tree.omega ho rank]
 
 end YesMetaZFC.SetTheory.LargeCardinal

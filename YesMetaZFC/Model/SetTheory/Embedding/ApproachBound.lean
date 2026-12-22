@@ -47,13 +47,13 @@ private theoremₛ lr_ordinals_l (cm : M.IsCardinal I μ) (size : Fc_below_d I �
       · exact (no (ox.transitive μ gt)).elim
     · intro V g other x xv ox
       obtain ⟨rfl,rfl⟩ := inv.unique_l Z other
-      exact (read x).mpr ⟨xv,ox⟩
+      balance via []
   · obtainₛ Q,empty := ⟪∅[M]⟫
     exact ⟨Q,fun x h => (empty x h).elim,size.subset_l I Z (fun x h => (empty x h).elim),
       fun N j h => (has ⟨N,j,h⟩).elim⟩
 
 theoremₛ lr_above_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularCardinal I μ)
-    (im : M.mem i μ) (size : Fc_below_d I ω μ P) :
+    (im : M.mem i μ) (size) :
     ∃ a, Lr_above_d k μ i P a := by
   have om := reg.isCardinal.1
   obtain_dep ⟨Q,qm,qs,high⟩ := lr_ordinals_l Z reg.isCardinal size
@@ -69,7 +69,7 @@ theoremₛ lr_above_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularC
   have bm : M.MemberSubset B μ := fun x h => ((put x).mp h).elim (em x) (fun e => e.symm ▸ vm)
   have tm : M.MemberSubset T μ := fun x h => ((ins x).mp h).elim (bm x) (fun e => e.symm ▸ im)
   obtain_dep ⟨v,low,_,bound⟩ := small
-  obtain_dep ⟨a,am,bd⟩ := (ZF.small_subset_bounded_l I Z reg tm low bound).exists_bound
+  obtain_dep ⟨a,am,bd⟩ := (fillₛ ZF.small_subset_bounded_l via [reg]).exists_bound
   obtain_dep ⟨b,mb,ab⟩ := reg.isLimitOrdinal.2.2 a am
   have sub : M.MemberSubset T b := fun x h =>
     (bd x h).elim (fun e => e.symm ▸ ab) ((om.mem mb).transitive a ab x)

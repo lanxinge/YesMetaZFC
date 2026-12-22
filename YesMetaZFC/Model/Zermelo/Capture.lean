@@ -49,11 +49,11 @@ theoremₛ cp_nat_lift (n) : V.eq (gl_lift (V.nat.{u} n)) (V.nat n) := by
   | succ n ih => balance [V.eq_trans, cp_lift_succ, V.nat, V.succ_eq]
 
 /-- 数据由检查器的实际输出决定，不由公式的语义真假决定。 -/
-noncomputable def cp_set (f : Nat → Bool) : V.{u} :=
+noncomputable defₛ cp_set (f : Nat → Bool) : V.{u} :=
   .sup (ULift {n : Nat // f n = true}) (fun i => V.nat i.down.val)
 
 /-- 对每个标准输入，捕获集的成员判定精确等于原检查器。 -/
-theoremₛ cp_set_mem (f : Nat → Bool) (n) : V.nat.{u} n ∈ cp_set f ↔ f n = true := by
+theoremₛ cp_set_mem (f n) : V.nat.{u} n ∈ cp_set f ↔ f n = true := by
   constructor
   · intro h
     cases e : f n with

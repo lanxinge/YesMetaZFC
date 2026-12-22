@@ -41,7 +41,7 @@ private theoremₛ ck_bound_hereditary_l {ω κ H P b D τ}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M dp dp'
     have eq := check_unique_l M Z.1 (check_ind_l M Z) b d s s' ds ds'
     exact (I).unique sp (eq.symm ▸ sp')⟩
-  obtain_dep ⟨G,hG⟩ := small
+  obtainₛ G from small
   apply ZFC.h_small_closed_l I zC hw reg above hH ?_ hμ (ZF.exists_compositionInjection Z I inj hG)
   intro v hv
   obtain_dep ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
@@ -52,8 +52,7 @@ theoremₛ ck_bound_small_l ..
     (hw reg above hH pH) (hb : M.mem b P) (dH name) : M.mem τ H := by
   let ρ : Env M 2 := ⟨fun i => [b,H].get i,fun _ => b⟩
   let φ : UnarySchema 2 := {
-    code := closedₛ .imp (.mem .newest (.bound 2))
-      (.forallE (.imp (check_m (.bound 2) (.bound 1) .newest) (.mem .newest (.bound 3)))) }
+    code := closedₛ set! (x b z) ⟪x ∈ z → ∀ t, ⌜check_m⌝ₚ(b, x, t) → t ∈ z⟫ }
   have sat x : φ.denote ρ x ↔ M.mem x H → ∀ t, Check_d M b x t → M.mem t H := by
     simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
       Formula.satisfies_mem_iff,check_sat_l M Z.1]
@@ -65,7 +64,7 @@ theoremₛ ck_bound_small_l ..
       (fun d s hd ds => (sat d).mp (ih d hd) (tr x hx d hd) s ds)
     intro v hv
     obtain_dep ⟨d,s,hd,ds,pair⟩ := (check_mem_l M Z.1 (check_ind_l M Z) ct v).mp hv
-    exact_pack ⟨s,b,d,pair,hb,hd,ds⟩))
+    balance via []))
   exact ck_bound_hereditary_l zC hw reg above hH pH dH
     (fun d s hd ds => (sat d).mp (ready d) (tr D dH d hd) s ds) name
 
@@ -91,17 +90,17 @@ theoremₛ Smem_d.hereditary_real_names_l {ω κ H c X R}
   let w : N.Domain := ⟨ω,wX⟩
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have g := gen.ground_pull_l (ZF.modelsKP native) Z.1 Subtype.val inj full
-  have O' := image_cond_order_l (ZF.modelsKP native) Z.1 Subtype.val inj full O
+  haveₛ g := gen.ground_pull_l via [ZF.modelsKP native, Z.1, inj]
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, Z.1, inj]
   let ZW := preserves_zf_l O' Z gen
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   have hbP := (gen.proper b.val hb).1
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' Z gen hb
   have eq : j = k := funext fun a => (gval_check_map_l O' Z gen hb j jc a (k a)).mp (ground a)
   subst j
   obtainₛ D, square := ⟪w × w⟫ using (kp_pair_l (ZF.modelsKP native))
   have sq := image_product_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) Subtype.val inj full square
-  have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hered above
+  haveₛ wH := ZF.h_ordinal_l via [Z, reg.isLimitOrdinal]
   have dH := ZFC.h_product_l zC hw reg above hered wH wH sq
   obtain_dep ⟨A,pool⟩ := ck_pool_exists_l Z hbP D.val
   obtain_dep ⟨t,check,_,_⟩ := zf_check_l M Z hbP D.val
@@ -167,7 +166,7 @@ theoremₛ Nr_link_d.hereditary_cover_l
   let O' := image_cond_order_l (ZF.modelsKP native) Z.1 Subtype.val ni nf O
   let zWC := preserves_zfc_l O' zC gen
   let ZW := ZFC.models_zf_l zWC
-  have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
+  haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZW]
   obtain_dep ⟨source',trans',native',U,_,e,point,_,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l Z source trans native O gen j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP ZW)) (R := j R) source'.1.2.1
@@ -176,11 +175,11 @@ theoremₛ Nr_link_d.hereditary_cover_l
   subst e
   have O'' := em_order_l native.1 native'.1 f elem O
   have certificate' := image_zc_model_l j ji jf Z ZW hw hw' certificate
-  have sh' := image_sh_tree_l Z ZW j ji jf hw hw' sh
-  have gn' := image_gn_tree_l j ji jf Z ZW hw hw' gn
-  have joint' := image_jt_tree_l Z ZW j ji jf hw hw' joint
-  have link' := image_nr_link_l Z ZW j ji jf hw hw' joint link
-  have params' := image_jt_params_l Z ZW j ji jf params
+  haveₛ sh' := image_sh_tree_l via []
+  haveₛ gn' := image_gn_tree_l via []
+  haveₛ joint' := image_jt_tree_l via []
+  haveₛ link' := image_nr_link_l via []
+  haveₛ params' := image_jt_params_l via [Z]
   have names := (Smem_d.hereditary_real_names_l zC hw reg above hered source trans contains native pH ω.property O gen j ground).2
   dsimp only
   intro x real
@@ -226,7 +225,7 @@ theoremₛ cr_initial_tree_core_l {κ H c X R B}
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,Y,_,_,L,A,link⟩ := nr_link_l Z hw joint V.val
   refine_pack ⟨Y,L,A,link.tree.sequences,link.tree.tree,?_⟩
   intro G gen j ground
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   let p₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain :=
     ⟨p,trans P.val P.property p (gen.proper p hp).1⟩
   let native := ZFC.models_zf_l (certificate.native_l I Z hw)
@@ -239,7 +238,7 @@ theoremₛ cr_initial_tree_core_l {κ H c X R B}
   intro x real
   obtain_dep ⟨q,qf,qb,read,_⟩ := link.hereditary_cover_l zC source trans ω P V p₀ p₀ hw certificate
     reg above hered contains pH O gen hp hp j ji jf ground sh gn joint registered x real
-  exact ⟨q,qf,qb,read⟩
+  balance via []
 
 open SetTheory.Stationary SetTheory.LargeCardinal
 
@@ -276,7 +275,7 @@ theoremₛ cr_signed_extension_cover_l
   let U := extension_l N native P V P G₀
   obtain_dep ⟨g,names⟩ := Smem_d.hereditary_real_names_l zC hw reg above hered source trans contains native pH
     ω.property O gen j ground
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j₀,checks,jf,ji⟩ := check_map_l O' Z gen hb
   have eq : j₀ = j := funext fun a => (gval_check_map_l O' Z gen hb j₀ checks a (j a)).mp (ground a)
   subst j₀
@@ -295,8 +294,8 @@ theoremₛ cr_signed_extension_cover_l
       hw certificate O gen j ji jf ground sh gn joint link params hp hb real ⟨k,y,value,check,typed,graph⟩ name force
     exact ⟨q,by balance [fn0_function_l] ,br,⟨by balance [fn0_function_l] ,read⟩⟩
   by_cases hx : Cr_real_query_d ZU (k ω) (k a₀) y
-  · exact .inl (branch true positive pos ((cr_tree_root_sat_l ZU true ρ).mpr hx))
-  · exact .inr (branch false negative neg ((cr_tree_root_sat_l ZU false ρ).mpr hx))
+  · exact .inl (fillₛ branch via [(cr_tree_root_sat_l ZU true ρ).mpr hx])
+  · exact .inr (fillₛ branch via [(cr_tree_root_sat_l ZU false ρ).mpr hx])
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_CountableSharpTreeCover

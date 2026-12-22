@@ -95,7 +95,7 @@ theoremₛ rt_model_admissible_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω)
     obtain_dep ⟨Y, yh, cover⟩ := collect x.property φ η (fun i => (ρ.bound i).property) (by
         intro y yx
         let u : N.Domain := ⟨y, tr x.val x.property y yx⟩
-        obtain_dep ⟨z, hz⟩ := total u yx
+        obtainₛ z from total u yx
         exact ⟨z.val, z.property, (sat u z).mp hz⟩)
     refine ⟨⟨Y, yh⟩, fun y yx => ?_⟩
     obtain_dep ⟨z, zy, val⟩ := cover y.val yx

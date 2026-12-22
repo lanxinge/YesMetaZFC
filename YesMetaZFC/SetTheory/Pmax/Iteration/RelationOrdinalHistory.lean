@@ -50,13 +50,13 @@ theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
   have zγ := (d.model_domain z).mpr ⟨c,zc⟩
   let ρ : Env M 6 := ⟨fun n => [α,Q,G,z,N,R].get n,fun _ => z⟩
   let φ : UnarySchema 6 := {
-    code := closedₛ il_root_cofinal_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+    code := closedₛ set! (i γ Q G z N R) ⟪⌜il_root_cofinal_m⌝ₚ(γ, Q, G, z, N, R, i)⟫ }
   have sat i : φ.denote ρ i ↔ Il_root_cofinal_d Z α Q G z N R i :=
     readₛ il_root_cofinal_sat_l Z (ρ.push i) ..
   have all : ∀ i, φ.denote ρ i := ZF.mem_ind_l M Z I φ ρ (fun i ih => (sat i).mpr (by
     intro hi f b C T zf bi dst y hy yr
-    have mf := d.elementary z i f c N R b C T zf zc bi src dst
-    have kpC := mf.native_models_l Z hw src dst kp
+    haveₛ mf := d.elementary via []
+    haveₛ kpC := mf.native_models_l via []
     have oy := (il_ord_native_l Z dst kpC hy).mp yr
     have via {k n X S g q x y₀ : M.Domain} (ki : M.mem k i)
         (nk : Rd_entry_d k n Q) (pre : Smdl_d I n X S) (mg : It_map_d G k i g) (zq : It_map_d G z k q)
@@ -65,18 +65,18 @@ theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
         ∃ a, M.mem a N ∧ Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => a) ∧
           ∃ a', Rd_entry_d a a' f ∧ Rd_entry_d y a' T := by
       have kγ := d.order.ordinal.transitive i hi k ki
-      have mq := d.elementary z k q c N R n X S zq zc nk src pre
-      have kpX := mq.native_models_l Z hw src pre kp
-      have pg := d.elementary k i g n X S b C T mg nk bi pre dst
+      haveₛ mq := d.elementary via [zq]
+      haveₛ kpX := mq.native_models_l via []
+      haveₛ pg := d.elementary via [mg]
       obtain_dep ⟨a,an,oa,t,at₀,xt⟩ := (sat k).mp (ih k ki) kγ q n X S zq nk pre x xX
         ((il_ord_native_l Z pre kpX xX).mpr ox)
-      obtain_dep ⟨u,uc,tu⟩ := pg.1.1.2.2 t (mq.1.1.output_mem_of_pairMember at₀)
+      chaseₛ [pg.1] at t as ⟨u,uc,tu⟩
       have ll := (pg.relation_l I Z hw pre dst xy tu).mp xt
       have ou := (il_ord_arrow_l Z hw pre dst pg kpX tu).mp
-        ((il_ord_arrow_l Z hw src pre mq kp at₀).mp ((il_ord_native_l Z src kp an).mp oa))
+        ((fillₛ il_ord_arrow_l via [mq]).mp ((il_ord_native_l Z src kp an).mp oa))
       refine_pack ⟨a,an,oa,u,d.comp z k i q g f zq mg zf a t u at₀ tu,?_⟩
       exact lower.elim (fun e => e.symm ▸ ll) (fun yy =>
-        ou.transitive ⟨y₀,pg.1.1.output_mem_of_pairMember xy⟩ ll ⟨y,hy⟩ yy)
+        ou.transitive ⟨y₀,by chaseₛ⟩ ll ⟨y,hy⟩ yy)
     have oi := d.order.ordinal.mem hi
     rcases oi.classify Z.1 with empty | ⟨k,_,ks⟩ | lim
     · have eq := Z.1.eq_of_same_members i z fun x => iff_of_false (empty x) (hz x)
@@ -85,28 +85,28 @@ theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
       subst b
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I dst src
       obtain_dep ⟨a,oa,ya⟩ := KP.ordinal_successor_l kp oy
-      obtain_dep ⟨a',_,aa⟩ := mf.1.1.2.2 a.val a.property
+      chaseₛ [mf.1, a.property] at a.val as ⟨a',_,aa⟩
       have e := d.identity z f zf a.val a' aa
       exact_pack ⟨a.val,a.property,(il_ord_native_l Z src kp a.property).mpr oa,a',aa,e ▸ ya.predecessor_mem⟩
     · have hk := d.order.ordinal.transitive i hi k ks.predecessor_mem
       obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z hk
       obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ hk
       obtain_dep ⟨l,ki⟩ := d.map_l Z (linear k i hi ks.predecessor_mem)
-      have mq := d.elementary z k q c N R n X S zq zc kn src pre
-      have kpX := mq.native_models_l Z hw src pre kp
-      obtain_dep ⟨ζ,ζX,kζ⟩ := mq.1.1.2.2 κ κN
-      obtain_dep ⟨J',_,jJ⟩ := mq.1.1.2.2 J jN
+      haveₛ mq := d.elementary via [zq]
+      haveₛ kpX := mq.native_models_l via []
+      chaseₛ [mq.1] at κ as ⟨ζ,ζX,kζ⟩
+      chaseₛ [mq.1] at J as ⟨J',_,jJ⟩
       obtain_dep ⟨H,_,h⟩ := steps.2 i k hi ks
-      have a := h q ζ J' n X S b C T l zq kζ jJ kn pre bi dst ki
-      obtain_dep ⟨a,a',oa,aa,lt⟩ := a.ordinal_cofinal_l Z hw pre dst ζX kpX hy oy
+      haveₛ a := h .. zq kζ jJ kn pre bi dst ki
+      obtain_dep ⟨a,a',oa,aa,lt⟩ := fillₛ a.ordinal_cofinal_l via []
       exact via ks.predecessor_mem kn pre ki zq a.property oa aa (.inr lt)
     · obtain_dep ⟨k,ki,g,x,kg,xy⟩ := limits i b C T hi lim bi dst y hy
       obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z (d.order.ordinal.transitive i hi k ki)
-      obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ (d.order.ordinal.transitive i hi k ki)
-      have mq := d.elementary z k q c N R n X S zq zc kn src pre
-      have pg := d.elementary k i g n X S b C T kg kn bi pre dst
-      have ox := (il_ord_arrow_l Z hw pre dst pg (mq.native_models_l Z hw src pre kp) xy).mpr oy
-      exact via ki kn pre kg zq (pg.1.1.input_mem_of_pairMember xy) ox xy (.inl rfl)))
+      obtain_dep ⟨q,zq⟩ := fillₛ il_root_map_l via [d.order.ordinal.transitive i hi k ki]
+      haveₛ mq := d.elementary via [zq]
+      haveₛ pg := d.elementary via [kg]
+      have ox := (fillₛ il_ord_arrow_l via [mq.native_models_l Z hw src pre kp]).mpr oy
+      exact via ki kn pre kg zq (by chaseₛ) ox xy (.inl rfl)))
   exact fun i => (sat i).mp (all i)
 
 end YesMetaZFC.SetTheory.Pmax

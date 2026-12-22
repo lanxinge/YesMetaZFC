@@ -33,21 +33,21 @@ theoremₛ proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω
   rw [ZF.cf_omega_countable_l J hE hw, ZF.cf_omega_countable_l I hZF hω]
   constructor
   · rintro ⟨Y, hY, hc⟩
-    obtain_dep ⟨A, hAα, hAc, hYA⟩ := proper_set_cover_l O hZFC hU hω hPr hb e hv hY.2.1 hc
+    obtain_dep ⟨A, hAα, hAc, hYA⟩ := fillₛ proper_set_cover_l via [hY.2.1]
     have hα := image_ordinal_reflect_l e hi he hE.1 hY.1.1
     have hl : M.IsLimitOrdinal α := by
       refine ⟨hα, ?_, ?_⟩
-      · obtain_dep ⟨y, hy⟩ := hY.1.2.1
+      · obtainₛ y from hY.1.2.1
         balance via [he]
       · intro x hx
         obtain_dep ⟨y, hy, hxy⟩ := hY.1.2.2 (e x) (mem.mpr hx)
         obtain ⟨z, hz, rfl⟩ := (he α y).mp hy
-        exact ⟨z, hz, mem.mp hxy⟩
+        balance [mem.mp]
     refine ⟨A, ⟨hl, hAα, fun x => ⟨?_, ?_⟩⟩, hAc⟩
     · intro hx
       obtain_dep ⟨y, hy, hxy⟩ := (hY.2.2 (e x)).mp (mem.mpr hx)
       obtain ⟨a, ha, rfl⟩ := (he A y).mp (hYA y hy)
-      exact ⟨a, ha, mem.mp hxy⟩
+      balance [mem.mp]
     · rintro ⟨a, ha, hxa⟩
       balance [hα.transitive, hAα]
   · rintro ⟨A, hA, F, hF⟩
@@ -59,9 +59,9 @@ theoremₛ proper_countable_bounded_l {ω b α cf} (hω hPr hb e he hv)
     (hcf : M.IsCofinality I cf α) (hωcf : M.mem ω cf) {Y}
     (hY : (E).MemberSubset Y (e α)) (hc : (E).CardinalLessOrEqual J Y (e ω)) :
     ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
-  obtain_dep ⟨A, hAα, hAc, hYA⟩ := proper_set_cover_l O hZFC hU hω hPr hb e hv hY hc
-  obtain_dep ⟨β, hβ, hAb⟩ := (ZF.small_subset_bounded_l I hZF hcf hAα hωcf hAc).exists_bound
-  obtain_dep ⟨F, hF⟩ := hcf.hasCofinalSequence
+  obtain_dep ⟨A, hAα, hAc, hYA⟩ := fillₛ proper_set_cover_l via []
+  obtain_dep ⟨β, hβ, hAb⟩ := (fillₛ ZF.small_subset_bounded_l via [hZF]).exists_bound
+  obtainₛ F from hcf.hasCofinalSequence
   obtain_dep ⟨γ, hγ, hβγ⟩ := hF.isLimitOrdinal.2.2 β hβ
   refine ⟨γ, hγ, fun y hy => ?_⟩
   obtain ⟨a, ha, rfl⟩ := (he A y).mp (hYA y hy)
@@ -91,9 +91,9 @@ include O
 theoremₛ proper_injection_reflect_l {ω b X t w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
     (hb : M.mem b B) (hp : Below_d M B R z p b) (ht : Check_d M b X t) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : M.CardinalLessOrEqual I X ω := by
-  obtain_dep ⟨q, hqp, A, s, _, ha, hs, h⟩ := proper_name_cover_l O hZFC hω hPr hb hp ht hw hf
-  have hXA := check_cover_reflect_l O hZF hb ht hs (below_trans_l O hb hqp hp) h
-  obtainₛ g, hg := ⟪X ↪ A⟫ using I via hXA
+  obtain_dep ⟨q, hqp, A, s, _, ha, hs, h⟩ := fillₛ proper_name_cover_l via [ht, hf]
+  haveₛ hXA := check_cover_reflect_l via [hZF, below_trans_l O hb hqp hp]
+  letₛ g := ⟪X ↪ A⟫ using I via hXA
   balance [ZF.exists_compositionInjection hZF] via [ha]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -120,7 +120,7 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal
 theoremₛ proper_countable_reflect_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (hc : (E).CardinalLessOrEqual J (e X) (e ω)) : M.CardinalLessOrEqual I X ω := by
-  obtain_dep ⟨F, hF⟩ := hc
+  obtainₛ F from hc
   obtain_dep ⟨f, hfn, hf⟩ := value_name_l F
   obtain_dep ⟨t, ht, htn, _⟩ := zf_check_l M hZF (hU.proper b hb).1 X
   obtain_dep ⟨w, hw, hwn, _⟩ := zf_check_l M hZF (hU.proper b hb).1 ω
@@ -130,10 +130,10 @@ theoremₛ proper_countable_reflect_l {ω b X} (hω : M.IsOmega ω) (hPr : Prope
     intro s
     cases s with
     | free _ => exact hv ω w hw
-    | bound i => exact Fin.cases hf (Fin.cases (hv X t ht) (fun _ => hv ω w hw)) i
+    | bound i => revert i; rowₛ [hv X t ht, hv ω w hw]
   have hsat : Formula.satisfies η inj_body_m :=
     (Formula.satisfies_isInjectionFromTo_iff J (extension_ext_l O hZF hU) η .newest (.bound 1) (.bound 2)).mpr hF
-  obtain_dep ⟨p, hp, hforce⟩ := (forcing_truth_l O hZF hU inj_body_m inj_body_closed_l ρ η hρ).mpr hsat
+  obtain_dep ⟨p, hp, hforce⟩ := (fillₛ forcing_truth_l via [inj_body_closed_l, hρ]).mpr hsat
   obtain_dep ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
   have hr' := hU.proper r hr
   have hforce' := (forces_regular_l O hZF inj_body_m ρ (fun s => qval_name_l (hρ s))).1
@@ -164,7 +164,7 @@ theoremₛ proper_omega_one_l {ω b κ} (hω hPr hb e) (hi : Function.Injective 
   refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
   · intro α hα
     obtain ⟨a, ha, rfl⟩ := (he κ α).mp hα
-    obtain_dep ⟨F, hF⟩ := (hκ.2 a (hκ.1.mem ha)).mp ha
+    obtainₛ F from (hκ.2 a (hκ.1.mem ha)).mp ha
     exact ⟨e F, image_injection_l (hEN := hE.1) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
   · exact fun hc => hκ.not_cardinalLessOrEqual (ZF.modelsKP hZF)
       (proper_countable_reflect_l O hZFC hU hω hPr hb e hv hc)
@@ -180,8 +180,8 @@ theoremₛ proper_extension_l .. (hω hPr hb hκ) : (E).Models ZFC ∧ ∃ e : M
       (∀ α, (E).IsCofinality J (e ω) (e α) ↔ M.IsCofinality I ω α) ∧
       ∀ α cf, M.IsCofinality I cf α → M.mem ω cf → ∀ Y, (E).MemberSubset Y (e α) →
         (E).CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
-  have hE := preserves_zfc_l O hZFC hU
-  obtain_dep ⟨e, hv, he, hi, hc, hcover⟩ := proper_countable_l O hZFC hU hω hPr hb
+  haveₛ hE := preserves_zfc_l via []
+  obtain_dep ⟨e, hv, he, hi, hc, hcover⟩ := fillₛ proper_countable_l via []
   have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, ZFC.models_zf_l]
   exact_pack ⟨hE, e, hv, he, hi, hw, by balance [proper_omega_one_l] , hc, hcover,
     fun _ => proper_cf_omega_l O hZFC hU hω hPr hb e hi he hv,

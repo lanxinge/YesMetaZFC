@@ -13,7 +13,7 @@ open Definitional.Project Descriptive InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def il_slot_tpl_m {n} (i : Fin (n+1)) (fixed : Bool) : Nr_tpl 4 8 2 where
+private noncomputable defₛ il_slot_tpl_m {n} (i : Fin (n+1)) (fixed : Bool) : Nr_tpl 4 8 2 where
   guard := .conj (.mem (.bound 1) (.bound 5)) (.conj
     (rd_entry0_m (.bound 0) (.bound 1) (.bound 6)) (.conj
       (nr_slot_m i (.bound 4) (.bound 1) (.bound 2))
@@ -26,14 +26,14 @@ private noncomputable def il_slot_tpl_m {n} (i : Fin (n+1)) (fixed : Bool) : Nr_
   key := fun j => ([8,if fixed then 10 else 2] : List (Fin 12)).get j
   value := fun j => ([0,3] : List (Fin 4)).get j
 
-noncomputable def il_slot_rule_m {n} (i : Fin (n+1)) (fixed : Bool) (ω A k P s z t a one : M.Domain) : Af_rule M :=
+noncomputable defₛ il_slot_rule_m .. (i fixed) (ω A k P s z t a one : M.Domain) : Af_rule M :=
   (il_slot_tpl_m i fixed).rule_m A k (fun j => [ω,P,k,s,z,t,a,one].get j)
 
 /-- 同一个查读格式检验两种槽位要求。载体检验读候选编号的位，
     固定参数检验在给定原编号上读匹配值。 -/
 theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω A k P I J s z t a one f j p : M.Domain} {n} {e : Rt_env ω n}
-    (i : Fin (n+1)) (fixed : Bool)
+    (i fixed)
     (ref : Wc_iso_d I J A k) (iw : M.MemberSubset I ω) (ωA : M.MemberSubset ω A)
     (rows : M.MemberSubset P A) (ff : Fn0_d ω ω f) (pP : M.mem p P)
     (select : Nr_tag_value_d A k f s z j) (jp : Rd_entry_d j p k)
@@ -56,7 +56,7 @@ theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
       (Formula.satisfies_extensionalEq_iff_eq ext .. |>.trans (by cases fixed <;> rfl)))
   have rule := tpl.rule_l (k := k) ext ωA ff args
   refine ⟨fun ok => ?_,fun yes => ?_⟩
-  · obtain_dep ⟨b,l,c,lb⟩ := nr_tag_value_exists_l pair iw ref ff key
+  · obtain_dep ⟨b,l,c,lb⟩ := fillₛ nr_tag_value_exists_l via []
     have read : Nr_tag_value_d A k f t (if fixed then a else (e i).val) b := ⟨l,c,lb⟩
     have eq : b = (if fixed then (e i).val else one) := by
       apply Classical.byContradiction
@@ -69,7 +69,7 @@ theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
         (guard w).mpr ⟨pP,jp,⟨e,ep,rfl⟩,no⟩,?_⟩
       intro m
       cases fixed <;> exact Fin.cases select (Fin.cases read (fun m => Fin.elim0 m)) m
-    exact eq ▸ read
+    balance [eq]
   · apply (not_congr rule).mpr
     rintro ⟨w,_,h,reads⟩
     obtain_dep ⟨_,jq,⟨v,vq,vx⟩,no⟩ := (guard w).mp h
@@ -141,7 +141,7 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
   have r₁ := il_root_false_tpl_m.rule_l (k := k) ext ωA ff b
   constructor
   · intro ok
-    obtain_dep ⟨j,i,ci,ij⟩ := nr_tag_value_exists_l pair iw ref ff key
+    obtain_dep ⟨j,i,ci,ij⟩ := fillₛ nr_tag_value_exists_l via []
     have read : Nr_tag_value_d A k f s z j := ⟨i,ci,ij⟩
     have jA := ωA j (ff.bound_l ij).2
     have existsRow : ∃ p, M.mem p P ∧ Rd_entry_d j p k := by
@@ -150,7 +150,7 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       exact (not_congr r₀).mp (ok _ (.head _))
         ⟨fun _ => j,fun _ => jA,(guard₀ _).mpr no,fun _ => read⟩
     obtain_dep ⟨p,pP,jp⟩ := existsRow
-    obtain_dep ⟨d,l,cl,ld⟩ := nr_tag_value_exists_l pair iw ref ff (rootKey p · pP)
+    obtain_dep ⟨d,l,cl,ld⟩ := fillₛ nr_tag_value_exists_l via [(rootKey p · pP)]
     have readRoot : Nr_tag_value_d A k f t p d := ⟨l,cl,ld⟩
     have eq : d = one := by
       apply Classical.byContradiction
@@ -158,9 +158,8 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       let vals : List {u : M.Domain // M.mem u A} := [⟨j,jA⟩,⟨p,rows p pP⟩,⟨d,ωA d (ff.bound_l ld).2⟩]
       let w : Fin 3 → M.Domain := fun n => (vals.get n).val
       exact (not_congr r₁).mp (ok _ (.tail _ (.head _)))
-        ⟨w,fun n => (vals.get n).property,(guard₁ w).mpr ⟨pP,jp,no⟩,
-          fun n => Fin.cases read (Fin.cases readRoot (fun n => Fin.elim0 n)) n⟩
-    exact_pack ⟨j,p,read,pP,jp,eq ▸ readRoot⟩
+        ⟨w,fun n => (vals.get n).property,(guard₁ w).mpr ⟨pP,jp,no⟩, by rowₛ⟩
+    balance via []
   · rintro ⟨j,p,read,pP,jp,truth⟩ r hr
     rcases List.mem_cons.mp hr with eq | hr
     · subst r
@@ -188,7 +187,7 @@ open Definitional.Project Descriptive InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Il_archive_record_d (K : kpair_convention_l.Interpretation M) (ω P I J E S : M.Domain)
+noncomputable defₛ Il_archive_record_d (K : kpair_convention_l.Interpretation M) (ω P I J E S : M.Domain)
     (slots : (Fin 22 → M.Domain) → M.Domain → Prop) : Prop :=
   ∃ (D R : M.Domain) (e : Rt_env ω 23),
     M.MemberSubset D ω ∧ M.MemberSubset R P ∧
@@ -198,7 +197,7 @@ noncomputable def Il_archive_record_d (K : kpair_convention_l.Interpretation M) 
     ∃ H, Il_anchor0_d E S D R H ∧ slots (fun i => (e i.castSucc.castSucc).val) H
 
 /-- 候选档案的根及全部字段均由候选本身给出。固定的只有原参数编号和公共秩域。 -/
-noncomputable def Il_bad_archive_d (K : kpair_convention_l.Interpretation M) (ω P I J E S : M.Domain)
+noncomputable defₛ Il_bad_archive_d (K ω P I J E S)
     (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) : Prop :=
   Il_archive_record_d K ω P I J E S (fun v H => ∀ q ∈ fixed, Rd_entry_d q.2.val (v q.1) H)
 
@@ -214,13 +213,13 @@ structure Il_archive_layout (M : Structure.{u}) {n : Nat} (φ : Nr_formula n) wh
   coverTag : M.Domain
   selectTag : M.Domain
 
-noncomputable def Il_archive_layout.tags_m {n} {φ : Nr_formula n} (b : Il_archive_layout M φ) : List M.Domain :=
+noncomputable defₛ Il_archive_layout.tags_m {n} {φ : Nr_formula n} (b : Il_archive_layout M φ) : List M.Domain :=
   b.domainTag :: b.edgeTag :: (nr_tags_l M φ b.rootTag b.children ++
     [b.rankTag,b.extTag,b.matchTag,b.coverTag,b.selectTag])
 
-noncomputable def il_archive_rules_for_m (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain)
+noncomputable defₛ il_archive_rules_for_m (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain)
     {φ : Nr_formula 23} (b : Il_archive_layout M φ)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) : List (Af_rule M) :=
+    (fixed) : List (Af_rule M) :=
   nr_program_m ω A k one b.domainTag b.edgeTag X φ b.rootTag b.children ++
     (il_rank_rules_m ω A k I J b.domainTag b.edgeTag b.rankTag one ++
     ([il_ext_rule_m ω A k b.domainTag b.edgeTag b.extTag one] ++
@@ -229,9 +228,9 @@ noncomputable def il_archive_rules_for_m (ω A k I J E S z one : M.Domain) (X : 
     ((List.finRange 23).map (fun i => il_slot_rule_m i.castSucc false ω A k (X 23) b.selectTag z b.domainTag z one) ++
     fixed.map (fun q => il_slot_rule_m q.1.castSucc.castSucc true ω A k (X 23) b.selectTag z b.matchTag q.2.val one))))))
 
-noncomputable def il_archive_rules_m (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain)
+noncomputable defₛ il_archive_rules_m (ω A k I J E S z one X)
     (b : Il_archive_layout M il_bad_query_m)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) : List (Af_rule M) :=
+    (fixed) : List (Af_rule M) :=
   il_archive_rules_for_m ω A k I J E S z one X b fixed
 
 theoremₛ il_archive_layout_l (ext : Extensional M) {ω}
@@ -277,7 +276,7 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     (grid : Nr_grid_d ω X Y) {d} (depth : 23 + φ.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E}))
+    (fixed)
     (b : Il_archive_layout M φ) (tagω : ∀ s ∈ b.tags_m, M.mem s ω) :
     (∀ D R H e, Il_archive_data_d ω (X 1) I J E S D R H φ fixed e →
       ∀ more : List (Nr_column M),
@@ -299,7 +298,7 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     · exact tagω s (h ▸ .head _)
     · rcases List.mem_cons.mp hs with h | hs
       · exact tagω s (h ▸ .tail _ (.head _))
-      · exact tagω s (.tail _ (.tail _ (List.mem_append_left _ hs)))
+      · balance [tagω, List.mem_append_left]
   have keyω {s} (sω : M.mem s ω) p r (pw : M.mem p ω) (c : KPair_d M r s p) : M.mem r A :=
     keys 0 (Nat.zero_le _) s p r sω (grid.start.symm ▸ pw) c
   have keybox {s} (sω : M.mem s ω) p r (hp : M.mem p (X 1)) (c : KPair_d M r s p) : M.mem r A :=
@@ -353,11 +352,11 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
       · exact ⟨one,ow,fun c => ne (h.trans c.symm)⟩
       · exact ⟨z,zw,h⟩
     obtain_dep ⟨C,cC,code⟩ := nr_bit_values_l (T := ω) ext sep K.total uω jω uj prodω
-    obtain_dep ⟨F,hF⟩ := (rankTotal dw).mp hr
+    obtainₛ F from (rankTotal dw).mp hr
     obtain_dep ⟨W,hW,wit⟩ := (extTotal dw).mp he
     obtain_dep ⟨U,V,hU,hV,match',same⟩ := (anchorTotal dw).1 H hH
     obtain_dep ⟨T,truth⟩ := nr_truth_table_l ext sep grid φ
-    obtain_dep ⟨c,hc⟩ := nr_trace_exists_l ext sep K.total ord zw grid φ truth
+    obtainₛ c from nr_trace_exists_l ext sep K.total ord zw grid φ truth
     let a : Nr_column M := ⟨ρ,ω,F⟩
     let b : Nr_column M := ⟨tx,X 1,W⟩
     let m : Nr_column M := ⟨tm,ω,U⟩
@@ -385,7 +384,7 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     · balance [Iff.mpr _ hF.2, il_rank_rules_l, (rows 1 d₁), hF.1]
     · balance [Iff.mpr _ wit, il_ext_rule_l, K.total, (rows 1 d₁)]
     · balance [Iff.mpr _ match', il_anchor_rules_l, K.total, (rows 1 d₁)]
-    · exact (rootRow ff).mpr ⟨j,p,select,pX,jp,trueRoot⟩
+    · balance via []
     · intro i
       have vw := (e i.castSucc).property
       exact (il_slot_rule_l ext K.total i.castSucc false ref ew ωA (rows 23 d₂₃) ff pX select jp ep
@@ -433,8 +432,7 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
 theoremₛ il_bad_archive_checks_l (ext sep pair)
     {ω z one A E S k I J L P Q B} {X Y}
     (hw ord zw ow ne words ew ref ωA iw prodA prodω grid) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
-    (rows keys fixed)
-    (b : Il_archive_layout M il_bad_query_m) (distinct : b.tags_m.Nodup) (tagω : ∀ s ∈ b.tags_m, M.mem s ω)
+    (rows keys fixed b) (distinct : b.tags_m.Nodup) (tagω : ∀ s ∈ b.tags_m, M.mem s ω)
     (spec : ∀ u, M.mem u B ↔ M.mem u L ∧ ∃ r ∈ il_archive_rules_m ω A k I J E S z one X b fixed, r.reject_d u) :
     Il_bad_archive_d (kpair_interpretation_l M ext pair) ω (X 1) I J E S fixed ↔
       ∃ f, Fn0_d ω ω f ∧ Af_avoid_d B f := by

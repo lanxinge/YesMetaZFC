@@ -11,11 +11,11 @@ set_option autoImplicit false
 universe x
 variable {σ : Signature.{0, 0, 0}} {bound free : SortContext σ} {sort : σ.SortSymbol}
 
-noncomputable def formula (body fallback : Formula σ bound (sort :: free)) : Formula σ bound (sort :: free) :=
+noncomputable defₛ formula (body fallback : Formula σ bound (sort :: free)) : Formula σ bound (sort :: free) :=
   .disj body (.conj ((Formula.neg (body.existsFreeTop sort)).weakenFree sort) fallback)
 
 theoremₛ satisfies {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
-    (body fallback : Formula σ bound (sort :: free)) (output : ℳ.Carrier sort) :
+    (body fallback) (output : ℳ.Carrier sort) :
     (formula body fallback).satisfies (env.pushFree output) ↔
       body.satisfies (env.pushFree output) ∨
         ((¬ ∃ value, body.satisfies (env.pushFree value)) ∧ fallback.satisfies (env.pushFree output)) := by

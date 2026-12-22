@@ -23,7 +23,7 @@ theoremₛ minimum_m (hZ₂ : Theory.Models ℳ theory_m)
   intro h₀ h₁
   let χ := φ.renameFree (VariableRenaming.lift (VariableRenaming.weaken sort_m.num))
   let ψ : Formula signature_m [] (.num :: Δ) :=
-    (Formula.imp (le_m (.fvar .here) (.fvar (.there .here))) (.neg χ)).forallFreeTop sort_m.num
+    (Formula.imp (le_m vₘ[.here] vₘ[.there .here]) (.neg χ)).forallFreeTop sort_m.num
   have hχ (n m : num_l ℳ) : χ.satisfies ((η.pushFree n).pushFree m) ↔
       φ.satisfies (η.pushFree m) := by
     unfold χ Formula.renameFree
@@ -42,6 +42,6 @@ theoremₛ minimum_m (hZ₂ : Theory.Models ℳ theory_m)
 /-- 非空内部数集的最小元；不把集域等同于外部幂集。 -/
 theoremₛ minimum_set_m (hZ₂) (X : set_l ℳ)
     (hX : ∃ n, mem_l n X) : ∃ n, mem_l n X ∧ ∀ m, lt_l m n → ¬mem_l m X :=
-  minimum_m hZ₂ (mem_m (.fvar .here) (.fvar (.there .here))) (Env.empty.pushFree X) hX
+  minimum_m hZ₂ (mem_m vₘ[.here] vₘ[.there .here]) (Env.empty.pushFree X) hX
 
 end YesMetaZFC.Model.Arithmetic.Z2

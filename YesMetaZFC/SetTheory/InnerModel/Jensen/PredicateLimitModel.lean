@@ -16,8 +16,7 @@ local_alias "I" => kp_pair_l k
 theoremₛ spred_kp_l (ne : ∃ x, M.mem x X) (sub : M.MemberSubset A X) :
     ∃ c R, Spred_d I c X A R := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ .disj (.mem (.bound 1) .newest)
-      (.conj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) (.bound 2)))
+    code := closedₛ set! (y x z) ⟪x ∈ y ∨ x = y ∧ x ∈ z⟫
     delta0 := deltaₛ .disj (.mem ..) (.conj (.atom ..) (.mem ..)) }
   let ρ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   obtain_dep ⟨R,rel⟩ := rw_rel_exists_l k φ ρ X
@@ -25,7 +24,7 @@ theoremₛ spred_kp_l (ne : ∃ x, M.mem x X) (sub : M.MemberSubset A X) :
   refine ⟨c,R,⟨tag,ne,?_,fun _ _ => rel.bounded_l.entry_l⟩,sub,?_⟩
   · intro t ht
     obtain_dep ⟨x,_,y,_,key⟩ := rel.bounded_l t ht
-    exact ⟨x,y,key⟩
+    balance via []
   · intro x y
     refine (rel.entry_l k).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
     simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
@@ -33,7 +32,7 @@ theoremₛ spred_kp_l (ne : ∃ x, M.mem x X) (sub : M.MemberSubset A X) :
     rfl
 
 theoremₛ Pl_cone_d.sigma_l (cone : Pl_cone_d k L Y B) (leg : L X A f)
-    (ne : ∃ x, M.mem x X) (sub : M.MemberSubset B Y) :
+    (ne) (sub : M.MemberSubset B Y) :
     Spred_s1_emb_d I X A Y B f := by
   obtain_dep ⟨x,xx⟩ := ne
   obtain_dep ⟨y,yy,_⟩ := (cone.inject leg).1.2.2 _ xx

@@ -126,7 +126,7 @@ private theoremₛ ja_sp_enclose_l (Z) {A α C x} (oa hC) (xC : M.mem x C) (J : 
   obtain_dep ⟨T, tC, tr, _⟩ := ja_transitive_enclosure_l Z hC xC
   obtain_dep ⟨U, uC, tu, _, h⟩ := rd_finite_enclosed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 tC tr J
     (fun v hv => ja_transitive_enclosure_l Z hC (hJ v hv))
-  exact ⟨U, uC, tu, h⟩
+  balance via []
 
 private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q}
     (hw : M.IsOmega ω) (oa hC ob hL hs) (same : ∀ z, M.mem z C → (M.mem z A ↔ M.mem z B))
@@ -152,8 +152,8 @@ private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q
     obtain_dep ⟨T, tC, tr, rT, yT, qT, tT, dT, _, _⟩ := enclose [] (by simp)
     exact ⟨T, tC, tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, value.elim Or.inl (fun h => Or.inr (.inl h))⟩
   rcases step with h | h | h
-  · exact seed (.inl ⟨h.1, h.2.2⟩)
-  · exact seed (.inr h)
+  · balance [seed]
+  · balance [seed]
   · obtain_dep ⟨ht, a, _, _, _, i, w, e, b, s, u, call, _, _, bw, fw, fs, eu, low, par, value⟩ := h
     have slots {T} (tr : M.TransitiveSet T) (dT : M.mem d T) : M.mem a T ∧ M.mem i T ∧ M.mem w T ∧ M.mem e T := by
       obtain_dep ⟨c, z, hc, hz, he⟩ := call
@@ -186,14 +186,14 @@ private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q
       (rd_entry_transitive_l tr vT eu).2, call, arg, v, fun l =>
         hJ _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨l, rfl⟩))), cert⟩
 
-private noncomputable def pr_sp_trace_m {d} (U D : Term d) (φ : Formula 1 d) : Formula 1 d :=
+private noncomputable defₛ pr_sp_trace_m .. (U D) (φ : Formula 1 d) : Formula 1 d :=
   .conj (pr_cut_m U D) (pr_base_m φ)
 
 private theoremₛ pr_sp_trace_closed_l .. (U D) (φ : Formula 1 d)
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hφ : φ.FreeClosed) :
     (pr_sp_trace_m U D φ).FreeClosed := ⟨pr_cut_closed_l U D hU hD, pr_base_closed_l φ hφ⟩
 
-noncomputable def pr_sp_replay_body_m {d} (D U V n P R j x p : Term d) : Formula 1 d :=
+noncomputable defₛ pr_sp_replay_body_m {d} (D U V n P R j x p) : Formula 1 d :=
   pr_sp_trace_m U D (ra_sp_run0_m D U V n P R j x p)
 
 theoremₛ pr_sp_replay_body_delta_l {d} (D U V n P R j x p) :
@@ -281,26 +281,26 @@ theoremₛ pr_sp_replay_read_l (Z) {ω A B α β c C S L ρ Y V}
     have sub := tr U.val U.property
     have fw := fn0_function_l k (fn.mono_target_l sub)
     have valid l y q (ly : Rd_entry_d l y W.val) (lq : Rd_entry_d l q P) : Ra_sp_exec_d k A C L p n W.val R l y q := by
-      obtain_dep ⟨T, tU, cert⟩ := test l (fw.input_mem_of_pairMember ly)
+      obtain_dep ⟨T, tU, cert⟩ := test l (by chaseₛ)
       have tsub := tu T tU
       have mark z (hz : M.mem z T) := (((ra_cut_iff_l.mp cut) z).trans (and_iff_right (tsub z hz)))
       obtain_dep ⟨y', q', ly', lq', ok⟩ := (cert.trace_l mark).exec_l Z oa hC ob hL hs same (fun z hz => sub z (tsub z hz))
       exact fw.1.2 l y' y ly' ly ▸ fp.1.2 l q' q lq' lq ▸ ok
     exact ra_sp_program_unique_l Z hw ob hL fp fr fw fv valid (fun l y q ly lq => (rows l y q ly lq).exec_l) ▸ jx
   · intro jx
-    have vC := rd_finite_seq_mem_l Z hw cl (η.bound 0).property nw fv
+    haveₛ vC := rd_finite_seq_mem_l via [(η.bound 0).property]
     let ξ : Env M 6 := ⟨fun j => [V, n, R, P, p, B].get j, fun _ => x⟩
     let φ : BinarySchema 6 :=
-      {code := closedₛ ra_sp_row0_m (.bound 7) .newest (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1)}
+      {code := closedₛ set! (T j V n R P p A) ⟪⌜ra_sp_row0_m⌝ₚ(A, T, p, P, R, n, V, j)⟫}
     have sat l T : φ.denote ξ l T ↔ Ra_sp_row0_d k B T p P R n V l := readₛ ra_sp_row0_sat_l k ..
     obtain_dep ⟨G, fg, hg⟩ := ZF.finite_uniformize_l I Z hw nw φ ξ (Y := C) (by
       intro l ln
-      obtain_dep ⟨y, _, ly⟩ := fv.2.2 l ln
-      obtain_dep ⟨q, _, lq⟩ := fp.2.2 l ln
+      chaseₛ [fv] at l as ⟨y, _, ly⟩
+      chaseₛ [fp] at l as ⟨q, _, lq⟩
       obtain_dep ⟨T, tC, cert⟩ := ra_sp_row0_exists_l Z hw oa hC ob hL hs same nat (η.bound 3).property vC
         (η.bound 2).property ly lq (rows l y q ly lq)
-      exact ⟨T, tC, (sat l T).mpr cert⟩)
-    have gC := rd_finite_seq_mem_l Z hw cl vC nw fg
+      balance via [])
+    haveₛ gC := rd_finite_seq_mem_l via [fg]
     obtain_dep ⟨U, uC, tu, mem⟩ := ja_sp_enclose_l Z oa hC vC [G, V] (by simpa using And.intro gC vC)
     obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k B U
     have dC := (ja_value_closed_l K oa hC).2 U uC D (ra_cut_iff_l.mpr fun z => ((ra_cut_iff_l.mp cut) z).trans
@@ -308,7 +308,7 @@ theoremₛ pr_sp_replay_read_l (Z) {ω A B α β c C S L ρ Y V}
     have fn := (fn0_of_function_l k fv).retarget_l fun _ _ ly => (rd_entry_transitive_l tu (mem V (by simp)) ly).2
     refine ⟨⟨V, vC⟩, ⟨U, uC⟩, ⟨D, dC⟩, cut, tu, fn, jx, ?_⟩
     intro l ln
-    obtain_dep ⟨T, _, lt⟩ := fg.2.2 l ln
+    chaseₛ [fg] at l as ⟨T, _, lt⟩
     have tU := (rd_entry_transitive_l tu (mem G (by simp)) lt).2
     exact ⟨T, tU, ((sat l T).mp (hg l T lt)).trace_l (fun z hz =>
       (((ra_cut_iff_l.mp cut) z).trans (and_iff_right (tu T tU z hz))).symm)⟩

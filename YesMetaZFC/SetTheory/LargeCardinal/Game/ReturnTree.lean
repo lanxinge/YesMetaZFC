@@ -41,15 +41,15 @@ theoremₛ Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {
   obtain_dep ⟨d,⟨z,zp,hz⟩,my⟩ := run.links m i Y R' μ K η C' L V q localRow
   have node : Rd_entry_d i d (U 1) := ⟨z,zp,(columns 1 z).mpr ⟨w,k,t,kt,pack,hz⟩⟩
   have source := (run.past.read_l hZF localRow).1.source
-  have fixed := (anchor.read_l (ZF.modelsKP hZF) source.transitive my).2.2.2 (v 40) (ev ▸ low)
-  have map := tree.tree.diagram.elementary o i j c X R d Y R' global root node mx.1 my.1
+  have fixed := (fillₛ anchor.read_l .. source.transitive my).2.2.2 (v 40) (ev ▸ low)
+  haveₛ map := tree.tree.diagram.elementary via [mx.1, my.1]
   refine_pack ⟨map.1.1.input_mem_of_pairMember fixed,ev ▸ low,?_,j,global,fixed⟩
   obtain_dep ⟨hn,_,node⟩ := (run.past.read_l hZF localRow).2.1.node_l hZF hw my source.transitive code
   intro a ha
   obtain_dep ⟨l,x,px⟩ := node.1.1.1 a ha
   have lx : Rd_entry_d l x (v 40) := ⟨a,px,ha⟩
   have hl := hw.transitive (ZF.modelsKP hZF) _ hn l ((node.1.2 l).mpr ⟨x,lx⟩)
-  obtain_dep ⟨b,_,lb⟩ := h.function.2.1 l hl
+  chaseₛ [h.function] at l as ⟨b,_,lb⟩
   obtain_dep ⟨n,nl,w',pack',run',num⟩ := h.rows l b lb
   obtain_dep ⟨z,d,u,zd,cp,keep,keep'⟩ := h.merge_l hZF hw kt lb pack pack'
   have later := (h.read_l hZF zd cp).1
@@ -63,7 +63,7 @@ theoremₛ Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {
   obtain_dep ⟨n',s,ns,real,cut⟩ := played z d zd
   obtain_dep ⟨n'',ns',u',cp',_,num'⟩ := h.rows z d zd
   have un : u 37 = n' := (congrFun (rt_tuple_inj_l cp cp') 37).trans (num'.trans (ns'.eq hZF.1 ns))
-  obtain_dep ⟨y,_,ly⟩ := (real.function_l I).2.1 l (un ▸ lu)
+  chaseₛ [(real.function_l I)] at l as ⟨y,_,ly⟩
   have real := real.read_l I cp
   let nc : Nonempty {x // M.mem x (u 5)} := ⟨⟨ω,(later.context.omega_l later.source.source.code)⟩⟩
   obtain_dep ⟨nd,σ,eq,valid⟩ := later.read_l hZF
@@ -99,7 +99,7 @@ noncomputable def Tg_return_tree_d (ω c X N H π P S S' σ f : M.Domain) : Prop
 
 theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
     (limit : Tg_return_model_d hZF ω o c X T Q G b π N P)
-    (hw : M.IsOmega ω) (ho : ∀ x, ¬ M.mem x o) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
+    (hw : M.IsOmega ω) (ho : ∀ x, ¬ M.mem x o) (diagram : It_diagram_d I ω ω T Q G)
     (root : Rd_entry_d o c Q) (memS : M.mem S X) (preimage : ∃ a, Rd_entry_d a S π)
     (names : Tg_root_tree_d ω H G o S) (plays : Tg_archive_play_d ω H G o X Z f) :
     ∃ S' σ, Tg_return_tree_d hZF ω c X N H π P S S' σ f := by
@@ -111,8 +111,8 @@ theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
   have nat := hj.natural_l hZF hw bt ut mb mu hwB
   have root₀ := (hj.entry_l hZF hw bt ut mb mu
     (nat o (num_mem_l hZF.1 hw (show Num_d 0 o from ho))) hcc hQ).mpr root
-  have leg := cone.elementary o r c₀ X₀ R₀ hr root₀ mx₀.1
-  obtain_dep ⟨S', hS', image⟩ := leg.1.1.2.2 S₀ hS₀
+  haveₛ leg := cone.elementary via [mx₀.1]
+  chaseₛ [leg.1] at S₀ as ⟨S', hS', image⟩
   have rootImage := (restrict.2 S₀ S).mpr ⟨hS₀, iS⟩
   obtain_dep ⟨S'', value, iS''⟩ := (factor.2 S₀ S).mp rootImage
   have eq := leg.1.1.1.2 S₀ S'' S' value image
@@ -127,7 +127,7 @@ theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
     obtain_dep ⟨Y,R,μ,K,η,C,L,V,q,v,row,code,_,_,a',_,_,j,_,ia,_,_,hjP,_,iv,_⟩ := trace
     obtain_dep ⟨mem,_,sub,f,hf,fixed⟩ := plays m i Y R μ K η C L V q v row code
     have own := (hj.member_l I hZF hw mb mu ia hXX).mpr mem
-    obtain_dep ⟨s₀,_,value⟩ := leg.1.1.2.2 a' own
+    chaseₛ [leg.1] at a' as ⟨s₀,_,value⟩
     have eq := it_cone_pull_entry_l hZF hw bt ut mb mu hj hwB hG small diagram cone
       hf ia ia fixed hr hjP value iv
     obtain_dep ⟨z,hz,iz⟩ := (factor.2 a' (v 40)).mp ((restrict.2 a' (v 40)).mpr ⟨own,ia⟩)

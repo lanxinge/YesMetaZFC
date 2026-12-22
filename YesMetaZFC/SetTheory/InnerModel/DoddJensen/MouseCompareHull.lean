@@ -35,18 +35,18 @@ theoremₛ Dj_history_d.generator_range_l (Z : M.Models ZF)
   subst B'
   obtain_dep ⟨s,os,hs⟩ := st.level
   obtain_dep ⟨t,ot,ht⟩ := en.level
-  have hY := ja_value_trace_l Kp os hs cut
+  haveₛ hY := ja_value_trace_l via []
   have hN := ja_value_trace_l Kp ot ht dst.1
   have f₁ := (h.elementary_l Z).arrows i j f c Y B R d N A P ij si.2.2.1 sj.2.2.1 src.2 dst.2
   have f₀ := f₁.s0_l I
-  obtain_dep ⟨q,_,pq⟩ := f₁.inject.1.2.2 p pY
+  chaseₛ [f₁.inject] at p as ⟨q,_,pq⟩
   obtain_dep ⟨β,J,oβ,hJ⟩ := ja_order_rep_l Z ot hN
-  obtainₛ T, hT := ⟪ρ ∪ {q}⟫
+  letₛ T := ⟪ρ ∪ {q}⟫
   have fix x (hx : M.mem x ρ) := h.fixed_l Z ij si.1 (st.ordinal.transitive ρ rh x hx)
   have seeds y : M.mem y T ↔ ∃ x, M.mem x T₀ ∧ Rd_entry_d x y f := by
     refine (hT y).trans ⟨?_,?_⟩
     · rintro (low | rfl)
-      · exact ⟨y,(hT₀ y).mpr (.inl low),fix y low⟩
+      · balance via []
       · exact ⟨p,(hT₀ p).mpr (.inr rfl),pq⟩
     · rintro ⟨x,xT,xy⟩
       rcases (hT₀ x).mp xT with low | eq
@@ -55,7 +55,7 @@ theoremₛ Dj_history_d.generator_range_l (Z : M.Models ZF)
         exact .inr (f₁.inject.1.1.2 p q y pq xy).symm
   obtain_dep ⟨H,hH,image⟩ := hull.image_l Z hw os hY ot hN oγ hJ₀ oβ hJ src.2 dst.2 f₁ seeds
   have ran y : M.mem y H ↔ ∃ x, Rd_entry_d x y f :=
-    (image y).trans (exists_congr fun _ => ⟨And.right,fun a => ⟨f₁.inject.1.input_mem_of_pairMember a,a⟩⟩)
+    (image y).trans (exists_congr fun _ => ⟨And.right,fun a => ⟨by chaseₛ,a⟩⟩)
   obtain_dep ⟨C,F,hC,iso,inv⟩ := f₀.range_collapse_l Z src.2 dst.2
   have eq : C = H := Z.1.eq_of_same_members C H (fun y => (hC y).trans (ran y).symm)
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l Kp

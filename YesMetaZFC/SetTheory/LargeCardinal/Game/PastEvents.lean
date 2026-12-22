@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-noncomputable def Tg_saved_trace_d (Y R ω V q B T C c e a n h : M.Domain) : Prop :=
+noncomputable defₛ Tg_saved_trace_d (Y R ω V q B T C c e a n h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ Tg_trace_d I B T ω C c e a n h (v 41) (v 15) (v 11)
 
 set_predicate existing Tg_saved_trace_d / tg_saved_trace0_m (Y R ω V q B T C c e a n h) bound in M using I :=
@@ -19,10 +19,10 @@ set_predicate existing Tg_saved_trace_d / tg_saved_trace0_m (Y R ω V q B T C c 
 
 theoremₛ tg_saved_trace0_closed_l : tg_saved_trace0_m.FreeClosed := tg_saved_trace0_m_freeClosed
 
-noncomputable def tg_saved_trace_m {d} (Y R ω V q B T C c e a n h : Term d) : Formula 1 d :=
+noncomputable defₛ tg_saved_trace_m {d} (Y R ω V q B T C c e a n h : Term d) : Formula 1 d :=
   tg_saved_trace0_m.bind (fun i => [Y,R,ω,V,q,B,T,C,c,e,a,n,h].get i)
 
-@[simp] theoremₛ tg_saved_trace_closed_l {d} (Y R ω V q B T C c e a n h : Term d)
+@[simp] theoremₛ tg_saved_trace_closed_l {d} (Y R ω V q B T C c e a n h)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hω : ω.freeSupport = []) (hV : V.freeSupport = [])
     (hq : q.freeSupport = []) (hB : B.freeSupport = []) (hT : T.freeSupport = []) (hC : C.freeSupport = [])
     (hc : c.freeSupport = []) (he : e.freeSupport = []) (ha : a.freeSupport = []) (hn : n.freeSupport = [])
@@ -70,7 +70,7 @@ theoremₛ Tg_past_events_d.map_l (hZF : M.Models ZF)
     (events : Tg_past_events_d I ω H X R C c e a h) : Tg_past_events_d I ω H Y S C' c' e' a' h' := by
   intro m i U T μ K η D L V q row
   obtain_dep ⟨v, code, trace⟩ := events m i U T μ K η D L V q row
-  obtain_dep ⟨im,it,iτ,iw⟩ := fixed m i U T μ K η D L V q row v code trace
+  obtain_dep ⟨im,it,iτ,iw⟩ := fillₛ fixed via [trace]
   exact ⟨v, code, by balance [trace.map_l]⟩
 
 /-- 本次真实回答追加一行，旧行继续使用搬运并延长后的同一历史。 -/
@@ -95,6 +95,6 @@ theoremₛ Tg_past_events_d.push_l (hZF) {ω n H n' H' X T b C c e a h i Y R μ 
     have eV : V₀ = V := congrFun eq 8
     have eq' : q₀ = q := congrFun eq 9
     subst Y₀ R₀ V₀ q₀
-    exact ⟨v, code, trace⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -57,7 +57,7 @@ theoremₛ rr_rel0_closed_l .. (φ) (hc : φ.FreeClosed)
   case atom r hr ts =>
     have h0 := (Definitional.Term.freeSupport_bind_of_closed v v0 (ts 0)).trans (hc 0)
     have h1 := (Definitional.Term.freeSupport_bind_of_closed v v0 (ts 1)).trans (hc 1)
-    cases r <;> simp -implicitDefEqProofs [rr_rel0_m,Formula.forallMem,Definitional.Formula.FreeClosed,d0,r0,h0,h1]
+    cases r <;> closedₛ [rr_rel0_m, Formula.forallMem, d0, r0, h0, h1]
   case neg φ ih => exact ih hc D R v d0 r0 v0
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     exact ⟨by balance [ih hc.1] ,by balance [jh hc.2]⟩

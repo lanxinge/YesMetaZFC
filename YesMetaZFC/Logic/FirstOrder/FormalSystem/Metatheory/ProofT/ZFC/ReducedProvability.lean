@@ -10,13 +10,13 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 attribute [local irreducible] ReducedNaturalProofPresentation.presentation
 
-noncomputable def provable (formula : SetSentence) : SetSentence :=
+noncomputable defₛ provable (formula : SetSentence) : SetSentence :=
   ReducedNaturalProofPresentation.presentation.provable formula
 
 noncomputable def consistency : SetSentence :=
   ReducedNaturalProofPresentation.presentation.consistency
 
-theoremₛ provable_sigma1 (formula : SetSentence) :
+theoremₛ provable_sigma1 (formula) :
     Formula.IsSigma1 set_levy_bound (provable formula) :=
   ReducedNaturalProofPresentation.presentation.provable_sigma1 formula
 
@@ -25,8 +25,8 @@ theoremₛ consistency_pi1 : Formula.IsPi1 set_levy_bound consistency :=
 
 /-- 当前完整源理论的第一可导性条件。 -/
 theoremₛ necessitation {formula : SetSentence}
-    (hDerives : Derives intrinsic_zfc_theory [] formula) :
-    Derives intrinsic_zfc_theory [] (provable formula) :=
+    (hDerives : ⊢ₘ[intrinsic_zfc_theory] formula) :
+    ⊢ₘ[intrinsic_zfc_theory] (provable formula) :=
   ReducedNaturalProofPresentation.presentation.necessitation hDerives
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

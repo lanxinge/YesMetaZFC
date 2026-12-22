@@ -69,7 +69,7 @@ theoremₛ Dj_history_d.club_trace_l (Z)
   obtain_dep ⟨_,_,_,_,_,_,_,_,model,_⟩ := h.limit_access_l Z hj lim sj
   have st := (h.stages j b Y W d S sj).1
   have measured {A} (AY : M.mem A Y) (sub : M.MemberSubset A b) : M.mem A W ↔ M.mem A F := by
-    obtain_dep ⟨i,hi,tail⟩ := h.limit_measure_tail_l Z lim sj AY sub
+    obtain_dep ⟨i,hi,tail⟩ := fillₛ h.limit_measure_tail_l via []
     obtain_dep ⟨a,ia⟩ := (h.index_domain i).mp (h.diagram.order.ordinal.transitive j hj i hi)
     obtain_dep ⟨B,hB,sB⟩ := oc_tail_club_l k st.limit_l (h.index_lt_l Z hi ia sj.1)
     obtain_dep ⟨T,hT,sT⟩ := oc_inter_club_l I Z hw wb reg hC hB
@@ -104,7 +104,7 @@ theoremₛ Dj_iterate_d.club_level_l (Z) {ω D X U j b Y W F}
   let k := ZF.modelsKP Z
   obtain_dep ⟨α,L,Q,G,K,V,d,S,_,rec,sj⟩ := p
   have h := (dj_history0_iff_l k).mp rec
-  have cut := h.club_trace_l Z hw wb reg lim sj Fcl
+  haveₛ cut := h.club_trace_l via []
   obtain_dep ⟨a,oa,hy⟩ := (h.stages j b Y W d S sj).1.level
   exact ⟨cut,a,oa,ja_value_congr_l (ZF.models_kpi_l Z) oa hy (fun x hx =>
     ⟨fun h => (cut.1 x h).2,cut.2 x hx⟩)⟩

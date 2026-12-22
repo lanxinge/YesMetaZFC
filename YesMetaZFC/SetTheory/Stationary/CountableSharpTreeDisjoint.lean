@@ -11,11 +11,11 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 -- 同步字母是原两个字母的有序对，两者在实数坐标的实际值相同。
-private noncomputable def tp_sync_d (C d e l r B : M.Domain) : Prop := ∀ w, M.mem w B ↔ M.mem w C ∧
+private noncomputable defₛ tp_sync_d (C d e l r B : M.Domain) : Prop := ∀ w, M.mem w B ↔ M.mem w C ∧
   ∃ p q a, Rd_entry_d w p d ∧ Rd_entry_d w q e ∧ Rd_entry_d p a l ∧ Rd_entry_d q a r
 
 include z in
-private theoremₛ tp_sync_l (C d e l r : M.Domain) : ∃ B, tp_sync_d C d e l r B := by
+private theoremₛ tp_sync_l (C d e l r) : ∃ B, tp_sync_d C d e l r B := by
   obtainₛ B, sep := ⟪w ∈ C |
     ∃ p q a, rd_entry0_sat_l(w, p, d) ∧ rd_entry0_sat_l(w, q,
       e) ∧ rd_entry0_sat_l(p, a, l) ∧ rd_entry0_sat_l(q, a, r)⟫
@@ -40,7 +40,7 @@ private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
     have read i a : (∃ u, Rd_entry_d i u w ∧ Rd_entry_d u a t) ↔
         ∃ u, Rd_entry_d i u w ∧ Rd_entry_d u a d :=
       ⟨fun ⟨u,iu,ua⟩ => ⟨u,iu,((cut.2 u a).mp ua).2⟩,
-        fun ⟨u,iu,ua⟩ => ⟨u,iu,(cut.2 u a).mpr ⟨fw.output_mem_of_pairMember iu,ua⟩⟩⟩
+        fun ⟨u,iu,ua⟩ => ⟨u,iu,(cut.2 u a).mpr ⟨by chaseₛ,ua⟩⟩⟩
     exact ⟨fun h => ⟨h.1,fun i a => (h.2 i a).trans (read i a)⟩,
       fun h => ⟨h.1,fun i a => (h.2 i a).trans (read i a).symm⟩⟩
   constructor
@@ -55,7 +55,7 @@ private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
       apply Classical.byContradiction
       intro ne
       obtain_dep ⟨i,a,b,hi,ia,ib,ab⟩ := ds_differ_l I z.1 fy fx ne
-      obtain_dep ⟨u,hu,iu⟩ := fw.2.2 i hi
+      chaseₛ [fw] at i as ⟨u,hu,iu⟩
       obtain_dep ⟨_,p',q',c,up,uq,pc,qc⟩ := (sync u).mp hu
       have cy := (qy.2 i c).mpr ⟨q',(wq.2 i q').mpr ⟨u,iu,uq⟩,qc⟩
       have cx := (px.2 i c).mpr ⟨p',(wp.2 i p').mpr ⟨u,iu,up⟩,pc⟩
@@ -72,17 +72,17 @@ private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
     obtain_dep ⟨w,fw,wp,wq⟩ := cl_pair_word_l z prod fd fe read
       (fn0_of_function_l (ZF.modelsKP z) fp) (fn0_of_function_l (ZF.modelsKP z) fq)
     have fwB : M.IsSetFunctionFromTo I w ω B := ⟨fw.1,fw.2.1,fun i hi => by
-      obtain_dep ⟨u,hu,iu⟩ := fw.2.2 i hi
+      chaseₛ [fw] at i as ⟨u,hu,iu⟩
       obtain_dep ⟨p',_,q',_,pair⟩ := (prod u).mp hu
       have ⟨up,uq⟩ := read u p' q' hu pair
-      obtain_dep ⟨a,_,pa⟩ := left.1.2.2 p' (fd.output_mem_of_pairMember up)
-      obtain_dep ⟨b,_,qb⟩ := right.1.2.2 q' (fe.output_mem_of_pairMember uq)
+      chaseₛ [left.1] at p' as ⟨a,_,pa⟩
+      chaseₛ [right.1] at q' as ⟨b,_,qb⟩
       have ia := (px.2 i a).mpr ⟨p',(wp.2 i p').mpr ⟨u,iu,up⟩,pa⟩
       have ib := (qx.2 i b).mpr ⟨q',(wq.2 i q').mpr ⟨u,iu,uq⟩,qb⟩
       exact ⟨u,(sync u).mpr ⟨hu,p',q',a,up,uq,pa,(fx.1.2 i a b ia ib).symm ▸ qb⟩,iu⟩⟩
     exact ⟨w,fwB,(tree_inter_branch_l inter).mpr
-      ⟨(pu.branch_l I z hw fd' space sy fwB ((recode dr fwB).mpr wp)).mpr bp,
-        (pv.branch_l I z hw fe' space sz fwB ((recode er fwB).mpr wq)).mpr bq⟩⟩
+      ⟨(fillₛ pu.branch_l via [(recode dr fwB).mpr wp]).mpr bp,
+        (fillₛ pv.branch_l via [(recode er fwB).mpr wq]).mpr bq⟩⟩
 
 /-- 地面的共同分支树取得实际序数秩。任何保持旧集合成员和 ω 的外模型中，
     新的实数也不能同时进入两个原投影。 -/
@@ -109,12 +109,12 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
   obtain_dep ⟨U,pu⟩ := tr_pull_exists_l I z d' F T
   obtain_dep ⟨V,pv⟩ := tr_pull_exists_l I z e' F S
   obtain_dep ⟨D,inter⟩ := tree_inter_exists_l z U V
-  have dt := tree_inter_l (pu.tree_l I z fd' space sy tree) (pv.tree_l I z fe' space sz tree') inter
+  have dt := tree_inter_l (fillₛ pu.tree_l via []) (fillₛ pv.tree_l via []) inter
   have no w (fw : M.IsSetFunctionFromTo I w ω B) : ¬ Branch_d F D w := by
     intro bw
-    obtain_dep ⟨x,hx,hx'⟩ := (tp_sync_branch_l z hw prod fd fe read left right sync space sy sz dr er pu pv inter).mp ⟨w,fw,bw⟩
+    obtain_dep ⟨x,hx,hx'⟩ := (fillₛ tp_sync_branch_l via []).mp ⟨w,fw,bw⟩
     balance [disjoint]
-  obtain_dep ⟨α,H,rank⟩ := tree_rank_l z hw dc space dt no
+  obtain_dep ⟨α,H,rank⟩ := fillₛ tree_rank_l via []
   let J := kp_pair_l (ZF.modelsKP ZN)
   have mem {a b : M.Domain} := image_member_l j ji jf (a := a) (b := b)
   have ent := image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP z)) ZN.1
@@ -145,10 +145,10 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     constructor
     · intro hw
       obtain ⟨a,ha,rfl⟩ := (jf D w).mp hw
-      exact ⟨mem.mpr ((inter a).mp ha).1,mem.mpr ((inter a).mp ha).2⟩
+      balance [mem.mpr]
     · rintro ⟨hw,hv⟩
       obtain ⟨a,ha,rfl⟩ := (jf U w).mp hw
-      exact mem.mpr ((inter a).mpr ⟨ha,mem.mp hv⟩)
+      balance [mem.mpr]
   have s' {X F : M.Domain} (s : Fseq_space_d I ω X F) := image_fseq_l z ZN j ji jf hw hw' s
   have space' := s' space
   have criterion := tp_sync_branch_l ZN hw' prod' (f fd) (f fe) read'
@@ -157,6 +157,6 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     (image_tree_pullback_l z ZN j ji jf fd' space pu) (image_tree_pullback_l z ZN j ji jf fe' space pv) inter'
   intro x hx hx'
   obtain_dep ⟨w,fw,bw⟩ := criterion.mpr ⟨x,hx,hx'⟩
-  exact (image_tree_rank_l z ZN j ji jf rank).no_branch_l ZN hw' space' (image_tree_l j ji jf dt) fw bw
+  exact (fillₛ image_tree_rank_l via []).no_branch_l ZN hw' space' (image_tree_l j ji jf dt) fw bw
 
 end YesMetaZFC.SetTheory.LargeCardinal

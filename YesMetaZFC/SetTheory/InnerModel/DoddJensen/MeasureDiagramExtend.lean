@@ -31,7 +31,7 @@ theoremₛ dj_linear_order_read_l (k : M.Models KP) {α L i j} (h : It_order_d �
   · rcases linear i j hi hj with ij' | ji
     · exact ij'
     · rcases h.forward j i ji with rfl | ji'
-      · exact (KP.mem_irrefl_d k _ ij).elim
+      · balance via []
       · exact (KP.mem_irrefl_d k _ ((h.ordinal.mem hi).transitive j ji' i ij)).elim
 
 theoremₛ dj_diagram_order_l {I} (k) {α L Q G K i j}
@@ -64,7 +64,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
       · exact Or.inl ⟨ij.elim (fun e => e.symm ▸ hj) (fun m => h.order.ordinal.transitive j hj i m), hj, ij⟩
       · exact Or.inr ⟨rfl, ij⟩
     · rintro (⟨hi, hj, ij⟩ | ⟨rfl, eq⟩)
-      · exact ⟨(step i).mpr (.inl hi), (step j).mpr (.inl hj), ij⟩
+      · balance via []
       · exact ⟨(step i).mpr eq.symm, hβ.predecessor_mem, eq⟩
   obtain_dep ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
     ⟨h.order.ordinal, h.model_function, h.model_domain⟩ ob hβ
@@ -90,9 +90,9 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
       ∃ a U A, Rd_entry_d i a K' ∧ Dj_stage_d a X U ∧ Ra_cut_d U X A ∧ Spred_d I c X A R := by
     rcases (qs i c).mp ic with oldc | ⟨rfl, rfl⟩
     · obtain_dep ⟨a, U, A, ia, hx, cut, st⟩ := old.source i c X R oldc s
-      exact ⟨a, U, A, (ks i a).mpr (Or.inl ia), hx, cut, st⟩
+      balance via []
     · obtain ⟨rfl, rfl⟩ := smdl_unique_l I s target.1
-      exact ⟨b, V, B, (tipK b).mpr rfl, next, cut, target⟩
+      balance via []
   have typed i j f c X A R c' Y' B S' (hf : It_map_d G' i j f) (ic : Rd_entry_d i c Q') (jc : Rd_entry_d j c' Q')
       (sx : Spred_d I c X A R) (sy : Spred_d I c' Y' B S') : Spred_s1map_d I c R c' S' f sx.1 sy.1 := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | fp⟩
@@ -106,7 +106,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
     · have ec' := (tip c').mp jc
       subst c'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I sy.1 target.1
-      exact col.arrows i f c X A R fp ((before i c ((col.domain i).mpr ⟨f, fp⟩)).mp ic) sx
+      exact fillₛ col.arrows via [(before i c ((col.domain i).mpr ⟨f, fp⟩)).mp ic]
   have ident i f (hf : It_map_d G' i i f) x y (xy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | fp⟩
     · balance [h.identity]
@@ -118,7 +118,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
     · balance [h.comp, Iff.mp, gold] via [bound hg]
     · have eq := it_finish_unique_kp_l k h.order h.map_function h.map_domain (fun _ h => h) col.function col.domain
         ((gs i _ f).mp hf) ((gs i _ v).mp hv)
-      exact eq ▸ ((es y t).mp yt).2 ▸ xy
+      balance [eq]
     · have hf' := (gold i j f ((col.domain j).mpr ⟨g, gp⟩)).mp hf
       rcases (gs i _ v).mp hv with hv | ⟨_, ⟨rfl, _⟩ | vp⟩
       · exact (no (bound hv).2).elim
@@ -129,11 +129,11 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
     · intro i c ic
       rcases (qs i c).mp ic with ic | ⟨_, rfl⟩
       · exact h.models i c ic
-      · exact ⟨Y, S, target.1⟩
+      · balance [target.1]
     · intro i j f c X R c' Y' S' hf ic jc sx sy
       obtain_dep ⟨_, _, A, _, _, _, px⟩ := source i c X R ic sx
       obtain_dep ⟨_, _, B, _, _, _, py⟩ := source j c' Y' S' jc sy
-      have elem := typed i j f c X A R c' Y' B S' hf ic jc px py
+      haveₛ elem := typed via []
       exact ⟨elem.inject, fun x y u v => spred_s1_atoms_l I k px py elem (x := x) (y := y) (u := u) (v := v)⟩
   have critical i j f x y (hf : It_map_d G' i j f) (ix : Rd_entry_d i x K') (jy : Rd_entry_d j y K') :
       Rd_entry_d x y f := by

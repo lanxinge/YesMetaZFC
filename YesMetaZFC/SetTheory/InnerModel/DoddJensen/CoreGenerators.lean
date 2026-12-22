@@ -26,7 +26,7 @@ local_alias "K₀" => ZF.models_kpi_l Z
 include Z
 
 theoremₛ dj_mouse_construct_self_l (s : M.Domain) : Dj_mouse_construct_d s s := by
-  obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
+  obtainₛ T from ZF.tc_exists_l (kp_pair_l k) Z s
   exact ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 (Relative.la_seed_l T K₀) hT.2.1⟩
 
 theoremₛ Dj_mouse_construct_d.transitive_l {s x y} (hx : Dj_mouse_construct_d s x)
@@ -36,11 +36,11 @@ theoremₛ Dj_mouse_construct_d.transitive_l {s x y} (hx : Dj_mouse_construct_d 
 
 theoremₛ Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_triple_d s D X U) :
     Dj_mouse_construct_d s D ∧ Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U := by
-  obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
+  obtainₛ T from ZF.tc_exists_l (kp_pair_l k) Z s
   obtain ⟨hD, hX, hU⟩ := rd_triple_mem_l code hT.1 hT.2.1
   have mem {x} (h : M.mem x T) : Dj_mouse_construct_d s x :=
     ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 (Relative.la_seed_l T K₀) h⟩
-  exact ⟨mem hD, mem hX, mem hU⟩
+  balance via []
 
 theoremₛ Dj_mouse_construct_d.mono_l {s t x} (hs : Dj_mouse_construct_d t s)
     (hx) : Dj_mouse_construct_d t x := by

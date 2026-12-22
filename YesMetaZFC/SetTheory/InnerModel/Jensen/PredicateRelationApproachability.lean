@@ -39,7 +39,7 @@ theoremₛ ja_relation_approach_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
   have kg := ((tk γ).mp gt).2
   refine ⟨kg,fun num => ?_⟩
   obtain_dep ⟨_,lim,U,lu,ht,small,_,_,_,_,first⟩ := read γ gd num
-  obtain_dep ⟨C,short⟩ := first.club_l Z hw lim lu ht kg small ((tail γ).mp ge).2 rel
-  exact ⟨U,C,lu,short⟩
+  obtain_dep ⟨C,short⟩ := fillₛ first.club_l via [((tail γ).mp ge).2]
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

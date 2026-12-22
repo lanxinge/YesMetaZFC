@@ -54,8 +54,7 @@ theoremₛ Ra_delta_map_d.order_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   exact ((ra_order_inside_l K o₀ od lt' or' ty).2 u v vt).mpr ⟨ut,old⟩
 
 omit emb in
-theoremₛ Ra_delta_map_d.nondecreasing_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (og : M.IsOrdinal γ) (ol : Ra_order_value_d A γ X L)
+theoremₛ Ra_delta_map_d.nondecreasing_l (oa lx og ol)
     (self : Ra_delta_map_d k X X j) (aa : Rd_entry_d A A j) (xy : Rd_entry_d x y j) :
     x = y ∨ Rd_entry_d x y L := by
   have wo := (ra_order_coherence_l K og ol).2.1
@@ -72,7 +71,7 @@ theoremₛ Ra_delta_map_d.nondecreasing_l (oa : M.IsOrdinal α) (lx : Ja_value_d
   obtain_dep ⟨v,vx,bv⟩ := self.inject.1.2.2 b bx
   have vb := self.order_l Z oa lx oa lx og ol og ol aa bv ab ba
   rcases (least b ((read _).mpr ⟨bx,v,vx,bv,vb⟩)).imp_left (Z.1.eq_of_same_members a b) with rfl | lt
-  · exact wo.linear.2.1.1 a ax ba
+  · balance [wo.linear.2.1.1]
   · exact wo.linear.2.1.1 a ax (wo.linear.2.1.2 _ ax _ bx _ ax lt ba)
 
 end YesMetaZFC.SetTheory.InnerModel

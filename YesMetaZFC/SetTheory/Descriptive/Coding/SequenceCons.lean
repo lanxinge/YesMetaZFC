@@ -28,7 +28,7 @@ theoremₛ cons_omega_l {ω X z a f} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x
     intro j hj
     rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz hj with rfl | ⟨i, hi, sj⟩
     · exact ⟨a, (Or.inl ⟨rfl, rfl⟩)⟩
-    · obtain_dep ⟨x, _, ix⟩ := ff.2.2 i hi
+    · chaseₛ [ff] at i as ⟨x, _, ix⟩
       exact ⟨x, (Or.inr ⟨i, ix, sj⟩)⟩
   case unique =>
     intro j _ x y jx jy
@@ -37,33 +37,33 @@ theoremₛ cons_omega_l {ω X z a f} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x
     · rfl
     · exact (hz k (eq ▸ sk.predecessor_mem)).elim
     · exact (hz i (eq' ▸ sj.predecessor_mem)).elim
-    · have eq := sj.predecessor_eq hZF.1 (hw.members_areOrdinals (ZF.modelsKP hZF) i (ff.input_mem_of_pairMember ix)) sk
-      exact ff.1.2 i x y ix (eq.symm ▸ ky)
+    · have eq := sj.predecessor_eq hZF.1 (hw.members_areOrdinals (ZF.modelsKP hZF) i (by chaseₛ)) sk
+      balance [ff.1.2]
   case bound =>
     intro j x _ jx
-    exact jx.elim (fun h => h.2.symm ▸ ha) (fun ⟨_, ix, _⟩ => ff.output_mem_of_pairMember ix)
+    exact jx.elim (fun h => h.2.symm ▸ ha) (fun ⟨_, ix, _⟩ => by chaseₛ)
   refine ⟨g, fg, fg.1.1, fun j x => (graph j x).trans (⟨And.right, ?_⟩)⟩
   intro h
   refine ⟨?_, h⟩
   rcases h with ⟨rfl, _⟩ | ⟨i, ix, sj⟩
   · exact hzω
-  · obtain_dep ⟨k, sk, hk⟩ := hw.1.2 i (ff.input_mem_of_pairMember ix)
+  · obtain_dep ⟨k, sk, hk⟩ := hw.1.2 i (by chaseₛ)
     exact sk.eq hZF.1 sj ▸ hk
 
 theoremₛ tail_omega_l {ω X z f} (hw) (hz : ∀ x, ¬ M.mem x z)
     (ff) : ∃ a g, M.mem a X ∧ M.IsSetFunctionFromTo I g ω X ∧ Cons_d I z a g f := by
   obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
-  obtain_dep ⟨a, ha, za⟩ := ff.2.2 z hzω
+  chaseₛ [ff] at z as ⟨a, ha, za⟩
   obtainₛ (point) g, fg, graph := ⟪i ∈ ω ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ f⟫ using I
   case value =>
     intro i hi
     obtain_dep ⟨j, sj, hj⟩ := hw.1.2 i hi
-    obtain_dep ⟨x, _, jx⟩ := ff.2.2 j hj
-    refine ⟨x, ff.output_mem_of_pairMember jx, ⟨j, sj, jx⟩, ?_⟩
+    chaseₛ [ff] at j as ⟨x, _, jx⟩
+    refine ⟨x, by chaseₛ, ⟨j, sj, jx⟩, ?_⟩
     intro y iy
     obtain_dep ⟨k, sk, ky⟩ := iy
-    exact ff.1.2 j x y jx (sk.eq hZF.1 sj ▸ ky)
+    balance [ff.1.2, sk.eq]
   refine_pack ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro jx
     rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz (ff.input_mem_of_pairMember jx) with rfl | ⟨i, hi, sj⟩

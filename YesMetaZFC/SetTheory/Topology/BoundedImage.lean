@@ -36,21 +36,21 @@ theoremₛ tp_bounded_image_l (Z : M.Models ZFC) {ω X τ D Y σ P B f}
   have read n x : φ.denote ρ n x ↔ Tp_escape_d I f B n x := readₛ tp_escape_sat_l I _ _ _ _ _
   obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := D) (by
     intro n hnω
-    obtain ⟨S, _, hS⟩ := hB.2.2 n hnω
+    chaseₛ [hB] at n as ⟨S, _, hS⟩
     obtain ⟨x, y, hxy, hy⟩ : ∃ x y, M.PairMember I x y f ∧ ¬ M.mem y S :=
       Classical.byContradiction (fun h => hn ⟨n, S, hS, fun x y hxy =>
         Classical.byContradiction (fun hy => h ⟨x, y, hxy, hy⟩)⟩)
     obtain ⟨V, hv, hV⟩ := (exhaust.1 n S hS).2
     obtain ⟨U, hu, hU⟩ := hf.2 V hv
     obtain ⟨a, ha, hau⟩ := dense U hu ⟨x, (hU x).mpr
-      ⟨y, (hV y).mpr ⟨hf.1.output_mem_of_pairMember hxy, hy⟩, hxy⟩⟩
+      ⟨y, (hV y).mpr ⟨by chaseₛ [hf.1] , hy⟩, hxy⟩⟩
     obtain ⟨b, hb, hab⟩ := (hU a).mp hau
     exact ⟨a, ha, (read n a).mpr ⟨S, b, hS, hab, ((hV b).mp hb).2⟩⟩)
   obtain ⟨x, hx, hacc⟩ := compact C hC
-  obtain ⟨y, hy, hxy⟩ := hf.1.2.2 x hx
+  chaseₛ [hf.1] at x as ⟨y, hy, hxy⟩
   obtain ⟨k, S, V, hS, hv, hyV, hvS⟩ := exhaust.2.2 y hy
   obtain ⟨U, hu, hU⟩ := hf.2 V hv
-  obtain ⟨n, _, hkn, a, ha, hna⟩ := hacc U hu ((hU x).mpr ⟨y, hyV, hxy⟩) k (hB.input_mem_of_pairMember hS)
+  obtain ⟨n, _, hkn, a, ha, hna⟩ := hacc U hu ((hU x).mpr ⟨y, hyV, hxy⟩) k (by chaseₛ)
   obtain ⟨T, b, hT, hab, hbT⟩ := (read n a).mp (hc n a hna)
   obtain ⟨c, hc, hac⟩ := (hU a).mp ha
   exact hbT (hf.1.1.2 a c b hac hab ▸ (exhaust.2.1 k n S T hS hT hkn c (hvS c hc)))
@@ -68,10 +68,10 @@ theoremₛ psi_vt_bounded_image_l (Z) {ω A X τ H σ P Y υ Q B f} (hω : M.IsO
   let z := ZFC.models_zf_l Z
   obtainₛ D, d := ⟪F ∈ H | Vt_finite_nat_d(ω, F)⟫ using I
   exact tp_bounded_image_l I Z (fun U hu hn => by
-    obtain_dep ⟨F, hFU, hFn, hFf, x, hx⟩ := psi_vt_dense_l I z hω hA hΨ hτ hH hσ hu hn
+    obtain_dep ⟨F, hFU, hFn, hFf, x, hx⟩ := fillₛ psi_vt_dense_l via []
     exact ⟨F, (d F).mpr ⟨((hσ U).mp hu).1 F hFU, hFn, hFf, x, hx, hx⟩, hFU⟩)
     (fun C hC => psi_finite_seq_acc_l I Z hω hA hΨ hτ hH hσ hP hC (fun i F h =>
-      let f := ((d F).mp (hC.output_mem_of_pairMember h)).2
+      let f := ((d F).mp (by chaseₛ)).2
       ⟨f.1, f.2.1, f.2.2.imp (fun _ h => h.1)⟩) blocks) hB exhaust hf
 
 end YesMetaZFC.SetTheory.Topology

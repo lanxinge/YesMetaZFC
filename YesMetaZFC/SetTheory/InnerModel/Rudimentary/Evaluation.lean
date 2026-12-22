@@ -25,7 +25,7 @@ theoremₛ unpair_l (ph : M.mem p H) (tag : KPair_d M p x y) : M.mem x H ∧ M.m
     constructor
     · rintro ⟨q,t,qr⟩
       have eq : q = p := ((r q).mp qr).elim id id
-      exact kpair_injective_l M (eq ▸ t) tag
+      balance [kpair_injective_l]
     · rintro ⟨rfl,rfl⟩
       exact ⟨p,tag,(r p).mpr (.inl rfl)⟩
   obtain_dep ⟨B,bh,b⟩ := cl.exists_l k .range rh rh rh
@@ -34,7 +34,7 @@ theoremₛ unpair_l (ph : M.mem p H) (tag : KPair_d M p x y) : M.mem x H ∧ M.m
   have yh := cl.of_singleton_l bh sy
   obtain_dep ⟨A,ah,a⟩ := cl.exists_l k .fiber rh yh rh
   have sx : M.IsSingletonOf A x := fun u => (a u).trans ((edge u y).trans (and_iff_left rfl))
-  exact ⟨cl.of_singleton_l ah sx,yh⟩
+  balance [cl.of_singleton_l]
 
 theoremₛ value_l (fh : M.mem f H) (xh : M.mem x H)
     (fn : M.IsSetFunction (kp_pair_l k) f) (xy : Rd_entry_d x y f) : M.mem y H := by
@@ -57,6 +57,6 @@ theoremₛ value_l (fh : M.mem f H) (xh : M.mem x H)
       obtain_dep ⟨p,tag,pf⟩ := xy
       have pt := (t p).mpr ⟨x,v,(d x).mpr (.inl rfl),(e v).mpr ⟨x,p,tag,pf⟩,tag⟩
       exact ⟨x,p,tag,(r p).mpr ⟨pf,fun h => ((u p).mp h).2 pt⟩⟩
-  exact cl.of_singleton_l bh one
+  balance [cl.of_singleton_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Rd_closed_d

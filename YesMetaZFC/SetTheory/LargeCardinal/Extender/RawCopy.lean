@@ -47,22 +47,21 @@ theoremₛ er_copy_measure_l
   have eq := agree.injection.1.1.2 d y₀ y hdy₀ hdy
   subst y₀
   obtain_dep ⟨a, ha, ad, hak⟩ := (subsets A hA).mp sub
-  obtain_dep ⟨a', ha', haa⟩ := map.1.1.2.2 a ha
+  chaseₛ [map.1] at a as ⟨a', ha', haa⟩
   have hak' := maps n m d a a' A A' hn hnm space ha ad hak haa hAA
-  let d₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨d, map.1.1.input_mem_of_pairMember hd⟩
-  let d₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨d', map.1.1.output_mem_of_pairMember hd⟩
+  let d₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨d, by chaseₛ⟩
+  let d₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨d', by chaseₛ⟩
   let a₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨a, ha⟩
   let a₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨a', ha'⟩
-  let ρ : Env (smdl_structure_l I (R := T) mx.2.1) 2 := ⟨Fin.cases d₀ (fun _ => a₀), fun _ => d₀⟩
   have moved := smap_source_l I hZF hω mx my map (Formula.subset (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ envₛ[d₁, a₁] (Fin.cases hd (fun _ => haa))
+    (by simp -implicitDefEqProofs) envₛ[d₀, a₀] envₛ[d₁, a₁] (by rowₛ)
   have ad' := (Formula.satisfies_subset_iff ..).mp
     (moved.mp ((Formula.satisfies_subset_iff ..).mpr (fun x => ad x.val x.property)))
   -- 实际坐标图覆盖有限幂，规范化子集的迹唯一确定原集合码。
   have ft := rt.isSetFunctionFromTo agree.injection.1 (fun x hx => agree.downward d x
-    (agree.injection.1.input_mem_of_pairMember hdy) ((dc x).mp hx).1 ((dc x).mp hx).2)
+    (by chaseₛ [agree.injection.1]) ((dc x).mp hx).1 ((dc x).mp hx).2)
   have ft' := rt'.isSetFunctionFromTo agree'.injection.1 (fun x hx => agree'.downward d' x
-    (agree'.injection.1.input_mem_of_pairMember hdy') ((ec x).mp hx).1 ((ec x).mp hx).2)
+    (by chaseₛ [agree'.injection.1]) ((ec x).mp hx).1 ((ec x).mp hx).2)
   have left := rr_measure_read_l I mx.2.1 (ext.native_l I mx.2.1) d₀
     ⟨u, (value.bounds_l I).2.1⟩ a₀ dc fi id agree.injection agree.predecessors ft rt hak
     (fun x => ad x.val x.property) (fun a hu x => bounded a.val a.property hu x.val x.property) measure trace
@@ -144,12 +143,12 @@ theoremₛ Er_code_d.copy_l
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨hw, digits⟩ := numbers.omega_map_l I hZF hω mx my map ext ext' numbers'
-  have hmm := digits n m m' hnm hnm'
+  obtain_dep ⟨hw, digits⟩ := fillₛ numbers.omega_map_l via []
+  haveₛ hmm := digits .. hnm hnm'
   have hbb := Rr_finite_d.map_l hZF hω mx my map ext numbers numbers' fa fa' assign
     ⟨n, m, hn, fa, hnm, fn, graph⟩ ⟨n, m', hn, fa', hnm', fn', graph'⟩
-  let m₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨m, numbers.injection.1.output_mem_of_pairMember hnm⟩
-  let m₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨m', numbers'.injection.1.output_mem_of_pairMember hnm'⟩
+  let m₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨m, by chaseₛ⟩
+  let m₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨m', by chaseₛ⟩
   let b₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨b, fn.mem_l I⟩
   let b₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨b', fn'.mem_l I⟩
   let d₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨d, space.elim fun h _ => h 0⟩
@@ -179,20 +178,20 @@ theoremₛ Er_code_d.copy_l
       ⟨v, (hv.bounds_l I).2.1⟩ ⟨w, (hw.bounds_l I).2.1⟩
       ((rf_val_native_l I my.2.1 ey _ _ f').mp hv) ((rf_val_native_l I my.2.1 ey _ _ f').mp hw))
   -- 对有限幂自身应用子集交换条件，确定父模型中的定义域像。
-  obtain_dep ⟨y₂, _, hyy₂⟩ := copy.1.1.2.2 y (agree.injection.1.output_mem_of_pairMember hdy)
+  chaseₛ [copy.1, (agree.injection.1.output_mem_of_pairMember hdy)] at y as ⟨y₂, _, hyy₂⟩
   have hdy₂ := maps n m d d d' y y₂ hn hnm space d₀.property (fun _ _ h => h) hdy hdd hyy₂
   have eq := agree'.injection.1.1.2 d' y₂ y' hdy₂ hdy'
   have hyy : Rd_entry_d y y' π := eq ▸ hyy₂
   -- 只要求原有限幂的幂集；目标幂集由所属初等图搬运。
   obtain_dep ⟨v, power⟩ := powers m₀ d₀ ((numbers.image m).mpr ⟨n, hn, hnm⟩) ds
   obtain_dep ⟨v', hv', hvv⟩ := map.1.1.2.2 v.val v.property
-  let ρ : Env (smdl_structure_l I (R := T) mx.2.1) 2 := ⟨Fin.cases d₀ (fun _ => v), fun _ => d₀⟩
-  let η : Env (smdl_structure_l I (R := T') my.2.1) 2 := ⟨Fin.cases d₁ (fun _ => ⟨v', hv'⟩), fun _ => d₁⟩
+  let ρ := envₛ[d₀, v]
+  let η := envₛ[d₁, ⟨v', hv'⟩]
   have power' := (Formula.satisfies_isPowerSet_iff η (.bound 1) .newest).mp
     ((smap_source_l I hZF hω mx my map (Formula.isPowerSet (.bound 1) .newest)
-      (by simp -implicitDefEqProofs [Formula.isPowerSet, Definitional.Formula.FreeClosed]) ρ η
-      (Fin.cases hdd (fun _ => hvv))).mp ((Formula.satisfies_isPowerSet_iff ρ (.bound 1) .newest).mpr power))
-  have theory' := theory.map_l I hZF hω parent parent' copy
+      (by closedₛ [Formula.isPowerSet]) ρ η
+      (by rowₛ)).mp ((Formula.satisfies_isPowerSet_iff ρ (.bound 1) .newest).mpr power))
+  haveₛ theory' := theory.map_l via []
   obtain_dep ⟨P, ft, _, source, measureU⟩ := agree.measure_l I hZF hω parent theory mx.2.1 hN ξ m₀ d₀ u₀
     hn hnm space dc (fn0_function_l (ZF.modelsKP hZF) fi) id rt hdy ⟨v, power⟩ ultra measure
   obtain_dep ⟨Q, ft', _, target, measureV⟩ := agree'.measure_l I hZF hω parent' theory' my.2.1 hN' ξ' m₁ d₁ u₁
@@ -212,7 +211,7 @@ theoremₛ Er_code_d.copy_l
   have py : Rf_ext_d I Y S := by balance [copy.extensional_l hZF]
   have collection' := (sc_collection_iff_l I hZF hω parent parent'
     (px.native_l I parent.2.1) (py.native_l I parent'.2.1) copy).mp collection
-  have small₀ := small n m d y hn hnm space hdy
+  haveₛ small₀ := small via []
   have small₁ := (copy.small_l I hZF hω parent parent' hyy).mp small₀
   obtain_dep ⟨K, j, fK, spec, embedding, lift⟩ := fillₛ rc_copy_embedding_l via [collection.uniform_l I small₀,
     collection'.uniform_l I small₁, fn0_of_function_l (ZF.modelsKP hZF) ft, fn0_of_function_l (ZF.modelsKP hZF) ft']
@@ -265,8 +264,7 @@ theoremₛ Er_code_d.copy_l
       obtain_dep ⟨s,sd,sx⟩ := (agree'.predecessors d' y' hdy' x).mp hx
       exact ⟨s,(rt'.2 s x).mpr ⟨(ec s).mpr
         ⟨agree'.domain s (agree'.injection.1.input_mem_of_pairMember sx),sd⟩,sx⟩⟩
-    obtain_dep ⟨P,bP,ps⟩ := rc_copy_family_iso_l hZF hω parent parent' copy bj px hyy
-      ft₀ ft₁ dom dom' onto onto' family family'
+    obtain_dep ⟨P,bP,ps⟩ := fillₛ rc_copy_family_iso_l via []
     obtain_dep ⟨g,hgA⟩ := (quotient'.map.range A).mp hA
     obtain_dep ⟨f,hf,fg⟩ := bP.2 g (quotient'.map.projection.input_mem_of_pairMember hgA)
     obtain_dep ⟨B,hB,hfB⟩ := quotient.map.projection.2.2 f hf
@@ -284,7 +282,6 @@ theoremₛ Er_code_d.copy_l
     ft₀ ft₁ onto dom' constant
   have hxA := (constants₁ x' A').mpr ⟨copy.1.1.output_mem_of_pairMember hxx, g', hg', constant', gq⟩
   have hBA := lift g g' B A' hgg gp gq
-  exact ⟨fun h => embedding.1.1.1.2 B A' A hBA h ▸ hxA,
-    fun h => embed₁.1.1.1.2 x' A' A hxA h ▸ hBA⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

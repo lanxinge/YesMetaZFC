@@ -14,33 +14,31 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ} {parameters : SortContext ℒ}
 
-noncomputable def Holds (body : Formula ℒ [] (setSort :: setSort :: parameters))
+noncomputable defₛ Holds (body : Formula ℒ [] (setSort :: setSort :: parameters))
     (args : Values ℳ.Carrier parameters) (state element : Carrier ℳ) : Prop :=
   body.satisfies (templateEnv (.cons element (.cons state args)))
 
-noncomputable def Closed (body : Formula ℒ [] (setSort :: setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (state : Carrier ℳ) : Prop :=
+noncomputable defₛ Closed (body args state) : Prop :=
   ∀ element, Holds body args state element → membership ℳ element state
 
-noncomputable def closed (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable defₛ closed (body) :
     Formula ℒ [] (setSort :: parameters) :=
-  (Formula.imp body (PureRelationDefinitions.mem (.fvar .here) (.fvar (.there .here)))).forallFreeTop setSort
+  (Formula.imp body (PureRelationDefinitions.mem vₘ[.here] vₘ[.there .here])).forallFreeTop setSort
 
 private noncomputable def skipElement : VariableRenaming (setSort :: parameters) (setSort :: setSort :: parameters) :=
   fun entry => match entry with
   | .here => .here
   | .there previous => .there (.there previous)
 
-noncomputable def member (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable defₛ member (body) :
     Formula ℒ [] (setSort :: parameters) :=
   (Formula.imp ((closed body).renameFree skipElement)
-    (PureRelationDefinitions.mem (.fvar (.there .here)) (.fvar .here))).forallFreeTop setSort
+    (PureRelationDefinitions.mem vₘ[.there .here] vₘ[.here])).forallFreeTop setSort
 
-noncomputable def graph (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable defₛ graph (body) :
     Formula ℒ [] (setSort :: parameters) := PureFunctionDefinitions.comprehension (member body)
 
-theoremₛ closed_correct (body : Formula ℒ [] (setSort :: setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (state : Carrier ℳ) :
+theoremₛ closed_correct (body args state) :
     (closed body).satisfies (templateEnv (.cons state args)) ↔ Closed body args state := by
   simp only [closed,Formula.satisfies_forallFreeTop,Formula.satisfies]
   apply forall_congr'
@@ -52,7 +50,7 @@ theoremₛ closed_correct (body : Formula ℒ [] (setSort :: setSort :: paramete
   rw [hEnv]
   rfl
 
-theoremₛ member_correct (body args) (element : Carrier ℳ) :
+theoremₛ member_correct (body args element) :
     (member body).satisfies (templateEnv (.cons element args)) ↔
       ∀ state, Closed body args state → membership ℳ element state := by
   simp only [member,Formula.satisfies_forallFreeTop,Formula.satisfies]
@@ -101,6 +99,6 @@ theoremₛ fixed (hℳ body args ambient hBound)
     fun element hElement => hClosed element ((hStepMember element).mp hElement)
   have hStepClosed : Closed body args step :=
     fun element hElement => (hStepMember element).mpr (hMono step output hStepSubset element hElement)
-  exact ⟨fun element => ⟨fun hElement => (hStepMember element).mp (hLeast step hStepClosed element hElement),hClosed element⟩,hClosed⟩
+  balance via []
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureLeastFixedPoint

@@ -67,7 +67,7 @@ private theoremₛ dj_copy_record_append_l (k)
     · subst i
       rcases next with ⟨ξ,_,pre,_,_⟩ | ⟨_,copy⟩
       · exact (it_successor_not_limit_l k.1 (oa.mem pre.predecessor_mem) pre lim).elim
-      · exact h.1.2 α f g tip ig ▸ copy
+      · balance [h.1.2]
 
 /-- 两条已完成的历史在一个新阶段提供可追加的规范复制值。 -/
 private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
@@ -89,8 +89,8 @@ private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
   have subγ : M.MemberSubset γ α := fun i hi => sub i ((hβ i).mpr (.inl hi))
   obtain_dep ⟨l₀,q₀,g₀,k₀,u₀,p₀⟩ := dj_prefix_exists_l Z γ L Q₀ G₀ K₀ U₀
   obtain_dep ⟨l,q,g,k',u,p⟩ := dj_prefix_exists_l Z γ L Q G K U
-  have sγ := s.prefix_l og subγ p₀
-  have tγ := t.prefix_l og subγ p
+  haveₛ sγ := s.prefix_l via []
+  haveₛ tγ := t.prefix_l via []
   have order := dj_copy_order_l k (sγ.elementary_l Z) (tγ.elementary_l Z)
   subst l₀
   have old' := (dj_copy_record_prefix_iff_l k og p₀ p s.diagram.map_domain t.diagram.map_domain).mpr old
@@ -114,22 +114,22 @@ private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
   obtain_dep ⟨δ,T,N,e,S',tip⟩ := t.at_l ogα
   rcases og.classify Z.1 with zero | ⟨i,_,pre⟩ | lim
   · obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',hβ',s',t',copy,entry⟩ :=
-      dj_history_copy_root_l Z zero sx sy mx my f ab
+      (fillₛ dj_history_copy_root_l via [])
     have eq := hβ'.eq Z.1 hβ
     subst β'
     balance [lift, (dj_copy_record_root_l k zero hβ ((dj_copy_check_iff_l Z s' t').mpr copy) entry)]
   · obtain_dep ⟨b,Y,V,d,S,at'⟩ := tγ.at_l pre.predecessor_mem
-    obtain_dep ⟨_,_,next⟩ := t.successor i γ b Y V d S δ T N e S' pre ((p.at_iff_l pre.predecessor_mem).mp at') tip
+    obtain_dep ⟨_,_,next⟩ := fillₛ t.successor via [(p.at_iff_l pre.predecessor_mem).mp at']
     obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',h,hβ',s',t',copy,pJ,eh,v,iv,code⟩ :=
-      dj_history_copy_successor_l Z sγ tγ check pre at' next
+      (fillₛ dj_history_copy_successor_l via [])
     have eq := hβ'.eq Z.1 hβ
-    chaseₛ
-  · obtain_dep ⟨l',q',g',a',u',P,p',next,_⟩ := t.limit γ δ T N e S' lim tip
+    balance via []
+  · obtain_dep ⟨l',q',g',a',u',P,p',next,_⟩ := fillₛ t.limit via []
     obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := p.unique_l k p'
     obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',_,h,hβ',s',t',copy,pJ,eh,_,code⟩ :=
-      dj_history_copy_limit_l Z sγ tγ check lim next
+      (fillₛ dj_history_copy_limit_l via [])
     have eq := hβ'.eq Z.1 hβ
-    chaseₛ
+    balance via []
 
 variable (k : M.Models KP) in
 private set_predicate Dj_copy_exists_d / dj_copy_exists_m (β Q₀ G₀ K₀ U₀ Q G K U init) in M using k :=

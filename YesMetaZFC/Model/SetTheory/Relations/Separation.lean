@@ -54,8 +54,7 @@ theoremₛ sfm_sep_test_raw_l (hZF) {ω n F r i s t} (hω : M.IsOmega ω)
   rw [a₅ X R E f hE hf]
   constructor
   · intro h x hx
-    obtain_dep ⟨v, hv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
-    balance [Iff.mp, read, h]
+    balance via [senv_update_exists_l I hZF ((hE f).mp hf) hi hx]
   · exact fun h x v hx hv => (read x v hx hv).mpr (h x hx)
 
 theoremₛ sfm_sep_raw_l (hZF) {ω n F r i s t b} (hω hF hr hi hs ht hsi hti) (hst : s ≠ t) (hb) (htb : ¬ M.mem t b) :
@@ -72,9 +71,9 @@ theoremₛ sfm_sep_raw_l (hZF) {ω n F r i s t b} (hω hF hr hi hs ht hsi hti) (
       (sr_sep_agree_l I hZF hF hb hr hi hE hf hg (hu.agree_l I htb)).symm
   rw [read X R E f hf]
   constructor
-  · exact fun ⟨A, g, hA, hu, hh⟩ => ⟨A, hA, (body A g hA hu).mp hh⟩
+  · balance via []
   · rintro ⟨A, hA, hh⟩
     obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hA
-    exact ⟨A, g, hA, hu, (body A g hA hu).mpr hh⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Internal

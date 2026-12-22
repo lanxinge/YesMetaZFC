@@ -24,14 +24,13 @@ theoremₛ power_function_bound_l (hZF : M.Models ZF) {ω κ D P F}
   obtainₛ K, product := ⟪κ × D⟫ using I
   obtainₛ H, flat := ⟪K ⟶ two⟫ using I
   obtainₛ Q, powerK := ⟪𝒫(K)⟫
-  have characteristic := equinumerous_powerSet_functionSpace hZF I power htwo ne hB
-  have first := equinumerous_functionSpace hZF I space nested
-    (Structure.Equinumerous.refl hZF I D) characteristic
-  have second := equinumerous_nestedFunctionSpace hZF I hB nested product flat
-  have third := (equinumerous_powerSet_functionSpace hZF I powerK htwo ne flat).symm hZF I
-  obtain ⟨f,hf⟩ := (first.trans hZF I second).trans hZF I third
+  haveₛ characteristic := equinumerous_powerSet_functionSpace via [hB]
+  haveₛ first := equinumerous_functionSpace via [Structure.Equinumerous.refl hZF I D]
+  haveₛ second := equinumerous_nestedFunctionSpace via []
+  have third := (fillₛ equinumerous_powerSet_functionSpace via [flat]).symm hZF I
+  obtainₛ f from (first.trans hZF I second).trans hZF I third
   obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
-  obtain ⟨j,hj⟩ := infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product
-  balance [exists_compositionInjection, hf.1] via [power_injection_l I hZF powerK power hj]
+  obtainₛ j from infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product
+  balance [exists_compositionInjection, hf.1] via [(fillₛ power_injection_l via [])]
 
 end YesMetaZFC.SetTheory.ZF

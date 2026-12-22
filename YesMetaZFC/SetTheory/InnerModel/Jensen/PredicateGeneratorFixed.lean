@@ -33,16 +33,16 @@ theoremₛ Rnm_hull_d.fixed_domain_l (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s 
   have ty := ja_value_trans_l K ly
   have m := emb.s0_l I
   have delta : Ra_delta_map_d k Y Y j := ⟨m.inject,fun {_ _} d c => m.base_l I k hs hs ty ty d c⟩
-  have uy := emb.inject.1.input_mem_of_pairMember uv
+  chaseₛ as uy : M.mem U Y
   obtain_dep ⟨η,S,oe,order⟩ := ja_order_rep_l Z lg.1 lv
-  have seg := ra_order_inside_l K oe od order ord vy
+  haveₛ seg := ra_order_inside_l via [K]
   have sub : M.MemberSubset U V := by
     intro x xu
     obtain_dep ⟨y,_,xy⟩ := m.inject.1.2.2 x (ty U uy x xu)
     have yv := (m.mem_l k hs hs xy uv).mp xu
     rcases delta.nondecreasing_l Z ob ly od ord aa xy with eq | lt
     · exact eq.symm ▸ yv
-    · exact ((seg.2 _ _ yv).mp lt).1
+    · balance [seg.2]
   have wo := (ra_order_coherence_l K oe order).2.1
   refine Z.1.eq_of_same_members U V fun x => ⟨sub x,fun xv => Classical.byContradiction fun out => ?_⟩
   have bound y (yu : M.mem y U) : Rd_entry_d y x S := by
@@ -54,11 +54,11 @@ theoremₛ Rnm_hull_d.fixed_domain_l (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s 
     have yv := (m.mem_l k hs hs yy uv).mp yu
     have earlier := delta.order_l Z ob ly ob ly od ord od ord aa xx yy ((seg.2 _ _ (sub y yu)).mpr ⟨xv,gt⟩)
     exact (out ((m.mem_l k hs hs xx uv).mpr ((seg.2 _ _ yv).mp earlier).1)).elim
-  obtain_dep ⟨T,_,tv,_,xt,_,_,init⟩ := ja_order_window_l Z lg.1 lv oe order xv
+  obtain_dep ⟨T,_,tv,_,xt,_,_,init⟩ := fillₛ ja_order_window_l via [lg.1]
   obtain_dep ⟨E,r,f,_,te,et,rs,fv,inj⟩ := ja_earlier_number_l Z hw lg lv ht tv
   have ry := seg.1 _ ((ht _).mp rs).1
   have ue : M.MemberSubset U E := fun y yu => te _ et _ ((init.2 _ _ xt).mp (bound y yu)).1
-  obtain_dep ⟨g,gy,small⟩ := ja_restrict_injection_l Z ob ly (seg.1 _ fv) uy ry inj ue
+  obtain_dep ⟨g,gy,small⟩ := fillₛ ja_restrict_injection_l via [seg.1 _ fv]
   exact gen.diagonal_l Z hw ob ly hs cl proj sy uy rs (ty _ ry) gy small
 
 theoremₛ Rnm_hull_d.fixed_generator_l (ss : Rd_entry_d t s j)
@@ -70,15 +70,15 @@ theoremₛ Rnm_hull_d.fixed_generator_l (ss : Rd_entry_d t s j)
   have ty := ja_value_trans_l K ly
   have m := emb.s0_l I
   have delta : Ra_delta_map_d k Y Y j := ⟨m.inject,fun {_ _} d c => m.base_l I k hs hs ty ty d c⟩
-  have gen := hull.preimage_l Z ty hs emb ss im pre
-  have tt := m.inject.1.input_mem_of_pairMember ss
-  have eq := gen.fixed_domain_l Z hw ob ly hs cl proj lg lv ht vy od ord emb aa uv tt
+  haveₛ gen := hull.preimage_l via []
+  chaseₛ as tt : M.mem t Y
+  haveₛ eq := gen.fixed_domain_l via []
   refine ⟨eq,?_⟩
   rcases first t tt (eq ▸ gen) with h | st
   · exact h.symm
   rcases delta.nondecreasing_l Z ob ly od ord aa ss with h | ts
   · exact h
-  have sy := m.inject.1.output_mem_of_pairMember ss
+  chaseₛ as sy : M.mem s Y
   have wo := (ra_order_coherence_l K od ord).2.1
   exact (wo.linear.2.1.1 t tt (wo.linear.2.1.2 t tt s sy t tt ts st)).elim
 

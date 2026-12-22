@@ -43,7 +43,7 @@ theoremₛ extension_l {L D W p A G T F}
   have ext := stock.extender_l Z (base.frame_l Z) (δ := δ) (fun _ h => h) ⟨κ,d.index⟩
     (fun _ _ => base.directed_l Z hw lim) sq cq (d.square_l Z hw sq agree sq) cd ad
   exact ⟨⟨ext,stock.reindex_l Z cd ad (fun _ => d.projection_l Z),
-    s.distinguish_l Z ld cd cw ran pool,raw⟩,base,hw,lim⟩
+    (fillₛ s.distinguish_l via []),raw⟩,base,hw,lim⟩
 
 end Dj_ambient_d
 

@@ -53,14 +53,14 @@ theoremₛ Ra_power_cut_d.low_graph_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal
       have xv := tv D dv x xd
       exact (ja_value_closed_l K lim.1 lv).1 .opair x y x xv yv xv p (rd_opair_value_l Z.1 tag)
     refine ⟨Q,?_,fun p h => ((row p).mp h).1,?_⟩
-    · obtain_dep ⟨T,g,_,tr,dt,gv,inj⟩ := ja_container_l Z hw lim lv ht kt num dv
+    · obtain_dep ⟨T,g,_,tr,dt,gv,inj⟩ := fillₛ ja_container_l via []
       let φ : Delta0BinarySchema 3 := {
-        code := closedₛ ra_input_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+        code := closedₛ set! (p i D V g) ⟪⌜ra_input_label_m⌝ₚ(D, V, g, i, p)⟫
         delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
       let η : Env M 3 := ⟨fun i => [D,V,g].get i,fun _ => V⟩
       have sat i p : φ.denote η i p ↔ Ra_input_label_d D V g i p := readₛ ra_input_label_sat_l Z.1 ..
       obtain_dep ⟨h,hx,func,read⟩ := ja_uniform_l Z cut.ordinal cut.level qx (inc _ ((ht _).mp kt).1) φ η
-        (Fin.cases (inc _ dv) (Fin.cases vx (Fin.cases (inc _ gv) (fun i => i.elim0)))) (by
+        (by rowₛ) (by
           intro p pq
           obtain_dep ⟨x,xd,y,yv,tag⟩ := pair p pq
           obtain_dep ⟨i,ik,xi⟩ := inj.1.2.2 x (tr D dt _ xd)

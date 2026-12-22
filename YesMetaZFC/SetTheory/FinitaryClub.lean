@@ -33,7 +33,7 @@ theoremₛ ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.
     have hc := ZF.fc_step_countable_l I hZF hω hS hD hK hT
       (hC.members B hB).1 (hC.members B hB).2 hv
     obtain_dep ⟨E, hE, he⟩ := hC.unbounded V hV hc
-    exact ⟨E, hE, (hφ B E).mpr ⟨V, hv, he⟩⟩)
+    balance via [])
   obtain_dep ⟨Z, hZ, hAZ⟩ := hC.unbounded A hA ha
   obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hF hZ
   have step {i j B E} (hj : M.SuccessorOf j i) (hi : M.PairMember I i B Q) (he : M.PairMember I j E Q) :
@@ -48,9 +48,9 @@ theoremₛ ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.
   obtain_dep ⟨e, he, _⟩ := hω.1.1
   refine ⟨N, hC.closed Q N hQ inc hu, fun x hx => (hu x).mpr ⟨e, Z, hz e he, hAZ x hx⟩, ?_⟩
   rintro x ⟨n, s, t, p, hn, hsN, ht, hp, hx⟩
-  obtain_dep ⟨i, B, hi, hsB⟩ := ZF.cc_fseq_bound_l I hZF hω hQ inc hu hn hsN
-  obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-  obtain_dep ⟨E, _, hj⟩ := hQ.2.2 j hjω
+  obtain_dep ⟨i, B, hi, hsB⟩ := fillₛ ZF.cc_fseq_bound_l via []
+  obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
+  chaseₛ [hQ] at j as ⟨E, _, hj⟩
   obtain_dep ⟨V, hv, hVE⟩ := step hji hi hj
   exact (hu x).mpr ⟨j, E, hj, hVE x ((hv x).mpr (Or.inr ⟨n, s, t, p, hn, hsB, ht, hp, hx⟩))⟩
 
@@ -61,14 +61,14 @@ theoremₛ ZFC.fc_club_refine_l (hZFC) .. (hω hS hD hK hT hC) : ∃ V, Cc_club_
   obtainₛ V, hv := ⟪N ∈ C | Fc_closed_d(ω, T, K, N)⟫ using I
   refine ⟨V, ⟨fun N hN => hC.members N ((hv N).mp hN).1, ?_, ?_⟩, hv⟩
   · intro A hA ha
-    obtain_dep ⟨N, hN, hAN, hn⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC hA ha
-    exact ⟨N, (hv N).mpr ⟨hN, hn⟩, hAN⟩
+    obtain_dep ⟨N, hN, hAN, hn⟩ := fillₛ fc_club_hull_l via []
+    balance via []
   · intro f N hf hm hu
     have hfC := hf.mono_target_l I (fun A hA => ((hv A).mp hA).1)
     refine (hv N).mpr ⟨hC.closed f N hfC hm hu, ?_⟩
     rintro x ⟨n, s, t, p, hn, hsN, ht, hp, hx⟩
-    obtain_dep ⟨j, A, hj, hsA⟩ := ZF.cc_fseq_bound_l I hZF hω hf hm hu hn hsN
-    have hxA := ((hv A).mp (hf.output_mem_of_pairMember hj)).2 x ⟨n, s, t, p, hn, hsA, ht, hp, hx⟩
+    obtain_dep ⟨j, A, hj, hsA⟩ := fillₛ ZF.cc_fseq_bound_l via [hf]
+    have hxA := ((hv A).mp (by chaseₛ)).2 x ⟨n, s, t, p, hn, hsA, ht, hp, hx⟩
     exact (hu x).mpr ⟨j, A, hj, hxA⟩
 
 end YesMetaZFC.SetTheory

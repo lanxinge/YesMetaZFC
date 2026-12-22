@@ -31,7 +31,7 @@ private theoremₛ family_iff (ss : SetContext) (p : Arguments signature [] s ss
     constructor
     · rintro ⟨t, h⟩
       obtain ⟨a, e⟩ := (ih (fun a => p (.cons t a))).mp h
-      exact ⟨.cons t a, e⟩
+      balance via []
     · rintro ⟨a, h⟩
       cases a with
       | cons t a => exact ⟨t, (ih (fun a => p (.cons t a))).mpr ⟨a, h⟩⟩
@@ -64,17 +64,17 @@ private theoremₛ fields_read (ss p)
       cases SyntaxParameters.terms s ss y <;> rfl
     | .node 0 [] | .node 0 [_] | .node 0 (_ :: _ :: _ :: _) | .node (_+1) _ => rfl
 
-noncomputable def separation (k : Kind) : SetTheory :=
+noncomputable defₛ separation (k : Kind) : SetTheory :=
   fun φ => ∃ s : SetContext, family (List.replicate k.arity SetSort.set)
     (fun a => sentence k ⟨s,a⟩) φ
 
-theoremₛ separation_iff (k : Kind) (φ) : parameterTheory k φ ↔ separation k φ := by
+theoremₛ separation_iff (k φ) : parameterTheory k φ ↔ separation k φ := by
   unfold separation
   simp only [family_iff]
   exact ⟨fun ⟨⟨s,a⟩,e⟩ => ⟨s,a,e⟩, fun ⟨s,a,e⟩ => ⟨⟨s,a⟩,e⟩⟩
 
 /-- 上下文外层和逐项内层共享同一个公理正文，有限基仅需它的全称闭包。 -/
-noncomputable def parameter (k : Kind) : Ax (separation k) where
+noncomputable defₛ parameter (k) : Ax (separation k) where
   raw := Ax_code.indexed (F := fun s => family (List.replicate k.arity SetSort.set)
     (fun a => sentence k ⟨s,a⟩)) SyntaxDecode.context SyntaxEncode.context SyntaxEncode.context_roundtrip
     (fun s => fields _ (fun a => sentence k ⟨s,a⟩))

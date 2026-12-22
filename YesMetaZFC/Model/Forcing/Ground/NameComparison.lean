@@ -23,7 +23,7 @@ theoremₛ image_supp_l (ZM : M.Models KP) (ZN : Extensional N)
       (e p) ((image_member_l e ei ef).mpr hp)
     obtain ⟨a,as,rfl⟩ := (ef S a).mp ha
     obtain ⟨b,bq,rfl⟩ := (ef Q b).mp hb
-    obtain ⟨q,hq⟩ := (kp_pair_l ZM).total a b
+    obtainₛ q from (kp_pair_l ZM).total a b
     have eq := ei (kpair_unique_l N ZN (image_kpair_l e ef hq) pair)
     exact ⟨a,b,eq ▸ hq,as,bq⟩
 

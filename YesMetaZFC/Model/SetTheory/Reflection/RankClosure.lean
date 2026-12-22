@@ -50,7 +50,7 @@ theoremₛ rt_rank_of_ordinal_subsets_l (C) {δ} (lim : M.IsLimitOrdinal δ)
   have all a b (ha : M.mem a U) (hb : M.MemberSubset b a) : M.mem b U :=
     rt_subset_closure_l z tr nU C closed ⟨a,ha⟩ hb
   have rank (a b : (N).Domain) (h : V_d J a b) : V_d I a.val b.val := by
-    let ρ : Env (N) 2 := ⟨Fin.cases b (fun _ => a),fun _ => a⟩
+    let ρ := envₛ[b, a]
     have cert := (vr_sat_l (ZF.modelsKP z) tr nU ρ (.bound 1) .newest).mp
       ((v_sigma_sat_l (ZF.modelsKP zn) ρ (.bound 1) .newest).mpr h)
     exact cert.absolute_l (ZF.modelsKP z) tr b.property all

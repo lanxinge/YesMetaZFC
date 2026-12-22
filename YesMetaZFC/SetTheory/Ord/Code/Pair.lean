@@ -116,13 +116,13 @@ theoremₛ oc_at_unique_l (hZF) {a b p c d} (h : Oc_at_d I a p c) (g : Oc_at_d I
   have ex := oc_square_end_l I ha hr hT (ht.transitive a hat)
   have ey := oc_square_end_l I hb hs hT (ht.transitive b hbt)
   obtain_dep ⟨_, _, hu⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p (ex.1.1 p hp)
-  exact (hu c (hc.end_l I hp ex.1 ex.2)).trans (hu d (hd.end_l I hq ey.1 ey.2)).symm
+  balance [hc.end_l, ex.1, ex.2, hd.end_l, ey.1, ey.2]
 
 /-- 任意方块的整张坍塌图都实现同一全局编码。 -/
 theoremₛ oc_at_function_l (hZF) {a b X R F p c} (ha)
     (hr : M.IsCanonicalOrdinalPairOrder I R X a) (hf : M.IsWellOrderCollapseFunction I F R X X)
     (hp : M.mem p X) (hc : Oc_at_d I b p c) : M.PairMember I p c F := by
-  obtain_dep ⟨d, hd⟩ := (hf.2.1 p).mp hp
+  obtainₛ d from (hf.2.1 p).mp hp
   have eq := oc_at_unique_l I hZF hc ⟨ha, X, R, hr, hp,
     by balance [hf.collapseValue_of_pairMember, hr.isSetCodedWellOrder]⟩
   exact eq.symm ▸ hd
@@ -153,7 +153,7 @@ theoremₛ oc_pair_exists_l (hZF) .. (ha hb) :
   obtain_dep ⟨t, ht, ha, hb⟩ := oc_bound_l hZF ha hb
   letₛ X := ⟪t × t⟫ using I
   obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hX
-  obtain_dep ⟨p, hp⟩ := I.total a b
+  obtainₛ p from I.total a b
   have hx := (hX p).mpr ⟨a, ha, b, hb, hp⟩
   obtain_dep ⟨c, hc, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p hx
   exact ⟨c, t, p, hp, ht, X, R, hr, hx, hc⟩
@@ -181,18 +181,18 @@ theoremₛ oc_pair_injective_l (hZF) {a b x y c}
 
 /-- 〈0,0〉是典范序的首项，其代码恰为 0。 -/
 theoremₛ oc_pair_zero_l (hZF) {e} (he : ∀ z, ¬ M.mem z e) : Oc_pair_d I e e e := by
-  obtain_dep ⟨c, hc⟩ := oc_pair_exists_l I hZF (Structure.IsOrdinal.of_no_members he) (Structure.IsOrdinal.of_no_members he)
+  obtainₛ c from oc_pair_exists_l I hZF (Structure.IsOrdinal.of_no_members he) (Structure.IsOrdinal.of_no_members he)
   have empty : ∀ z, ¬ M.mem z c := by
     obtain_dep ⟨t, p, hp, _, X, R, hr, _, P, F, hP, hf, hF⟩ := hc
     intro z hz
-    obtain_dep ⟨q, hq⟩ := (hF z).mp hz
+    obtainₛ q from (hF z).mp hz
     have hqp := ((hP q).mp ((hf.2.1 q).mpr ⟨z, hq⟩)).2
     obtain_dep ⟨_, _, u, v, a, b, m, n, _, hp', _, hn, lt⟩ := (hr.2.2 q p).mp hqp
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     have eq : n = e := hn.elim (fun h => h.1) (fun h => h.1)
     subst n
     rcases lt with h | ⟨_, h | ⟨_, h⟩⟩ <;> exact he _ h
-  exact hZF.1.eq_of_empty_l empty he ▸ hc
+  balance [hZF.1.eq_of_empty_l]
 
 end YesMetaZFC.SetTheory
 end _merged_1_Pair

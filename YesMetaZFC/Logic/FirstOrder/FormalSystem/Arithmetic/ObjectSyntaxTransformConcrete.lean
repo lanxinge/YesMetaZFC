@@ -20,7 +20,7 @@ theoremₛ checked_iff (mode depth parameter input output : Nat) :
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output := by
   constructor
   · intro h
-    obtain ⟨tree, rfl, hRun⟩ := checked_sound mode depth parameter input output h
+    obtain ⟨tree, rfl, hRun⟩ := fillₛ checked_sound .. h
     simpa using hRun
   · intro h
     obtain_dep ⟨tree, hTree, hRun⟩ := Option.bind_eq_some_iff.mp h
@@ -30,7 +30,7 @@ theoremₛ checked_iff (mode depth parameter input output : Nat) :
 theoremₛ checked_false_iff (mode depth parameter input output) :
     checked mode depth parameter input output = false ↔
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output := by
-  exact Bool.eq_false_iff.trans (not_congr (checked_iff _ _ _ _ _))
+  balance [Bool.eq_false_iff.trans, not_congr, checked_iff]
 
 /-- 同一输入至多接受一个输出。 -/
 theoremₛ checked_functional (mode depth parameter input left right : Nat)
@@ -43,7 +43,7 @@ theoremₛ checked_functional (mode depth parameter input left right : Nat)
 open QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 
-theoremₛ checked_weakenFree {free} (input : SetOpenFormula free) (output : Nat) :
+theoremₛ checked_weakenFree {free} (input : SetOpenFormula free) (output) :
     checked 0 0 0 (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.weakenFree SetSort.set)) = output := by
   simp only [checked_iff, decode_treeValue, Option.bind_some, SyntaxTransform.weakenFree_encode, Option.some.injEq]
@@ -69,22 +69,20 @@ theoremₛ checked_substituteFree {source free : SetContext} (input : SetOpenFor
 /-- 独立计算成功后生成普通对象推导。 -/
 theoremₛ positive_of_run {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (mode depth parameter input output : Nat)
+    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (mode depth parameter input output)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output) :
-    Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[T] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
   balance [positive, Iff.mpr, checked_iff]
 
 /-- 失败输入或错误输出均生成同一对象公式的否定。 -/
 theoremₛ negative_of_run_ne {T} (C) (A : ArithmeticSupport T)
     (mode depth parameter input output)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output) :
-    Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
+    ⊢ₘ[T] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
   balance [negative, Iff.mpr, checked_false_iff]
 
 /-- 一元查询封装可直接用于有限局部模式。它只表示语法变换，不冒充整棵证明树测试。 -/
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) : ObjectCheckedTrace.LocalTest T :=
+noncomputable defₛ localTest .. (C S hPower hInfinity) : ObjectCheckedTrace.LocalTest T :=
   ObjectHorn.localTest C S hPower hInfinity rules rank descending
 
 end YesMetaZFC.Automation.ObjectSyntaxTransform

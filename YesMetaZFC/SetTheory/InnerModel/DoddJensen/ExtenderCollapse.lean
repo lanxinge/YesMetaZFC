@@ -39,13 +39,13 @@ theoremₛ trans_l : M.TransitiveSet T := by
 theoremₛ value_l (x : Dj_term_m G δ) : ∃ u, M.mem u T ∧ x.value F u := by
   obtain_dep ⟨_, _, prod, _, col⟩ := s.raw
   obtain_dep ⟨p, tag⟩ := I.total x.fn x.pt
-  obtain_dep ⟨u, ut, pu⟩ := col.function.2.1 p ((prod p).mpr ⟨_, x.member, _, x.index, tag⟩)
+  chaseₛ [col.function, ((prod p).mpr ⟨_, x.member, _, x.index, tag⟩)] at p as ⟨u, ut, pu⟩
   exact ⟨u, ut, p, tag, pu⟩
 
 theoremₛ bound_l (xu : x.value F u) : M.mem u T := by
   obtain_dep ⟨_, _, _, _, col⟩ := s.raw
   obtain_dep ⟨_, _, pu⟩ := xu
-  exact (col.function.bound_l pu).2
+  chaseₛ [col]
 
 theoremₛ onto_l (ut : M.mem u T) : ∃ x : Dj_term_m G δ, x.value F u := by
   obtain_dep ⟨_, _, prod, _, col⟩ := s.raw
@@ -88,7 +88,7 @@ theoremₛ eq_l (xu yv) : u = v ↔ x.test y κ j Eq := by
     apply s.ext_l Z (s.toDj_ext_d.joint_project_l Z s.project) s.distinguish
     intro z
     obtain_dep ⟨w, _, zw⟩ := s.value_l Z z
-    exact (s.member_l Z zw xu).symm.trans (e.symm ▸ s.member_l Z zw yv)
+    balance [s.member_l]
   · intro xy
     apply Z.1.eq_of_same_members
     intro w

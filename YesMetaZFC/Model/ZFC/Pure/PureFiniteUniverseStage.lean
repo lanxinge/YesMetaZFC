@@ -18,10 +18,10 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def universeSpec : Formula S [] [s] := .equal (.fvar .here)
+noncomputable def universeSpec : Formula S [] [s] := .equal vₘ[.here]
   (Nonlogical.BasicSetTheory.union_term (Nonlogical.BasicSetTheory.range_term Nonlogical.BasicSetTheory.finite_hierarchy_term))
 noncomputable def universeGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation universeSpec
-noncomputable def hereditaryCondition : Formula S [] [s] := Nonlogical.BasicSetTheory.hereditarily_finite_condition (.fvar .here)
+noncomputable def hereditaryCondition : Formula S [] [s] := Nonlogical.BasicSetTheory.hereditarily_finite_condition vₘ[.here]
 noncomputable def hereditaryGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation hereditaryCondition
 
 theoremₛ universe_functional (hℳ : Theory.Models ℳ theory) :
@@ -35,7 +35,7 @@ theoremₛ universe_functional (hℳ : Theory.Models ℳ theory) :
     openFormula_correct (PureSetStage.expansion hℳ) (PureSetStage.realizes hℳ) universeSpec (.cons candidate .nil)
   exact ⟨output,(hCorrect output).mpr rfl,fun other hOther => (hCorrect other).mp hOther⟩
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .finiteUniverse => universeGraph
@@ -60,11 +60,11 @@ theoremₛ functional (hℳ) : Functional interpretation ℳ := by
   · intro args
     cases args
     exact universe_functional hℳ
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ symbol)
     (hGraph : interpretation.function symbol = PureSetStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureSetStage.expansion hℳ).function symbol args := by

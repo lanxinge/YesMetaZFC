@@ -102,20 +102,20 @@ theoremₛ dj_low_level_l .. (it) :
   have wl := ((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim
     (fun eq => eq.symm ▸ kl) (reg.isCardinal.1.transitive κ kl ω)
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
-  obtain_dep ⟨a, T, W, oa, lt, tw, it', read⟩ := dj_lower_h_stage_l C hw wl reg club hh it
+  obtain_dep ⟨a, T, W, oa, lt, tw, it', read⟩ := fillₛ dj_lower_h_stage_l via []
   have self : M.CardinalLessOrEqual I κ κ := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have test x (xk : M.MemberSubset x κ) := read x ((hh x).mpr
     (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal inf.1.1.transitive xk kl self))
   have pt : M.MemberSubset P T := fun x xp => (test x ((power x).mp xp).1).mpr ((power x).mp xp).2
   let φ : UnarySchema 2 := ⟨closedₛ dj_low_all_m (.bound 2) (.bound 1) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases P (fun _ => F), fun _ => P⟩
+  let ρ := envₛ[P, F]
   have sat b : φ.denote ρ b ↔ Dj_low_all_d F P b := readₛ dj_low_all_sat_l ..
   have top := (sat a).mpr ⟨T, lt, pt⟩
   obtain_dep ⟨b, ob, hb, first⟩ := ZF.ordinal_min_l Z φ ρ oa top
   obtain_dep ⟨B, lb, pb⟩ := (sat b).mp hb
   have ba : M.MemberSubset b a := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oa.transitive b lt
     · exact (first a gt top).elim
   have early x (xp : M.mem x P) : ∃ d Y A, M.mem d b ∧ Ja_value_d F d Y ∧ M.mem θ Y ∧ M.mem x Y ∧
@@ -152,8 +152,7 @@ theoremₛ dj_low_level_l .. (it) :
     obtain_dep ⟨d, _, _, db, _⟩ := early κ ((power κ).mpr ⟨fun _ h => h, dj_lower_ordinal_l Z inf.1.1⟩)
     refine ⟨ob, ⟨d, db⟩, ?_⟩
     intro c cb
-    obtain_dep ⟨L, ll⟩ := ja_value_exists_l K F c
-    balance via [later c cb L ll]
+    balance [via] via [ja_value_exists_l K F c]
   have bt := ja_value_mono_l K ba lb lt
   have all x : M.mem x P ↔ M.MemberSubset x κ ∧ M.mem x B :=
     ⟨fun xp => ⟨((power x).mp xp).1, pb x xp⟩, fun h =>
@@ -164,6 +163,6 @@ theoremₛ dj_low_level_l .. (it) :
       ⟨fun _ h => h, dj_lower_ordinal_l Z inf.1.1⟩)
     exact ja_value_mono_l K (ob.transitive d db) ly lb θ la
   exact ⟨b, B, V, lim, by balance [dj_low_high_l] , lb, cut,
-    it'.initial_l Z (dj_initial_of_cut_l Z ob oa ba lb lt cut tw) ll, power, all, sm⟩
+    it'.initial_l Z (fillₛ dj_initial_of_cut_l via [Z]) ll, power, all, sm⟩
 
 end YesMetaZFC.SetTheory.InnerModel

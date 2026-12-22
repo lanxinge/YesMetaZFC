@@ -9,11 +9,11 @@ variable {A : Structure.{0,0,0,u} signature_m}
 local_alias "Z" => zero_l A
 local_alias "O" => succ_l (zero_l A)
 
-private noncomputable def lift (f : Nat → Nat) : Nat → Nat
+private noncomputable defₛ lift (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | i+1 => f i+1
 
-noncomputable def Expr.rename (f : Nat → Nat) : Expr → Expr
+noncomputable defₛ Expr.rename (f) : Expr → Expr
   | .zero => .zero
   | .head => .var (f 0)
   | .shift p => p.rename (fun i => f (i+1))
@@ -21,7 +21,7 @@ noncomputable def Expr.rename (f : Nat → Nat) : Expr → Expr
   | .bin o p q => .bin o (p.rename f) (q.rename f)
   | .ex b p => .ex (b.rename f) (p.rename (lift f))
 
-theoremₛ Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (y : num_l A) :
+theoremₛ Expr.rename_val (p : Expr) (f) (ρ : Nat → num_l A) (y : num_l A) :
     (p.rename f).value ρ y ↔ p.value (ρ ∘ f) y := by
   induction p generalizing f ρ y with
   | zero => rfl
@@ -37,8 +37,8 @@ theoremₛ Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (
 
 noncomputable abbrev Expr.Sat (p : Expr) (ρ : Nat → num_l A) : Prop := p.value ρ O
 
-noncomputable def Expr.not (p : Expr) : Expr := .bin .eq (.bin .eq p (.succ .zero)) .zero
-noncomputable def Expr.all (b p : Expr) : Expr := (Expr.ex b p.not).not
+noncomputable defₛ Expr.not (p) : Expr := .bin .eq (.bin .eq p (.succ .zero)) .zero
+noncomputable defₛ Expr.all (b p : Expr) : Expr := (Expr.ex b p.not).not
 noncomputable def Expr.ands : List Expr → Expr := List.foldr (.bin .and) (.succ .zero)
 noncomputable def Expr.ors : List Expr → Expr := List.foldr (.bin .or) .zero
 
@@ -68,7 +68,7 @@ theoremₛ Expr.not_sat (p ρ) : p.not.Sat ρ ↔ ¬ p.Sat ρ := by
     have np : ¬ p.Sat ρ := fun hp => e (p.unique ρ hx hp)
     simp [Expr.eq_sat h hv hz,np]
 
-theoremₛ Expr.ex_sat (b p : Expr) {n : num_l A} {ρ : Nat → num_l A} (hb : b.value ρ n) :
+theoremₛ Expr.ex_sat (b p) {n : num_l A} {ρ : Nat → num_l A} (hb : b.value ρ n) :
     (.ex b p : Expr).Sat ρ ↔ ∃ x, lt_l x n ∧ p.Sat (push ρ x) := by
   constructor
   · rintro ⟨k,hk,⟨e,_⟩|⟨_,e⟩⟩

@@ -50,8 +50,7 @@ theoremₛ ja_src_table_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     let σ := rt_push_d (η.push z) 5 v
     have eq j : (slots j).eval σ = v j := rt_push_new_l _ v j
     have aeq : (fun j => (arg j).eval σ) = fun j => [v 2,v 3,v 4].get j := by
-      funext j
-      exact Fin.cases (eq 2) (Fin.cases (eq 3) (Fin.cases (eq 4) (fun i => i.elim0))) j
+      rowₛ
     have fu : M.mem ((slots 0).eval σ) U := (eq 0).symm ▸ inside 0
     change Formula.satisfies σ _ ↔ _
     rw [Formula.satisfies_conj_iff,rt_tuple0_sat_l Z.1,read σ tr fu]
@@ -68,8 +67,7 @@ theoremₛ ja_src_table_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     obtain rfl := rt_tuple_inj_l tag code
     exact ok
   · intro ok
-    have inside : ∀ i, M.mem (v i) U :=
-      Fin.cases fu (Fin.cases ru (Fin.cases iu (Fin.cases ju (Fin.cases bu (fun i => i.elim0)))))
+    have inside : ∀ i, M.mem (v i) U := by rowₛ
     obtain_dep ⟨z,tag⟩ := rt_tuple_exists_l k v
     exact ⟨z,(cut z).mpr ⟨rd_tuple_mem_l k cl tag inside,(val z).mpr ⟨v,inside,tag,ok⟩⟩,tag⟩
 

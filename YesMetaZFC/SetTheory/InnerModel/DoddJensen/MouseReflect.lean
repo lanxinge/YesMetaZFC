@@ -29,8 +29,8 @@ theoremₛ dj_lr_iterable_l {D X U b Y V} (sx : Dj_stage_d D X U)
     ⟨map.1, fun φ hc _ => smap_source_l I Z hw src.1 dst.1 map φ hc⟩
   obtain_dep ⟨_, _, lx⟩ := sx.level
   obtain_dep ⟨_, _, ly⟩ := sy.level
-  obtain_dep ⟨f, s1, res⟩ := m.restrict_l Z (src.empty_pred_l I empty) (dst.empty_pred_l I empty)
-    h.trans tw xy uv mx my (ja_value_trans_l K lx) (ja_value_trans_l K ly)
+  obtain_dep ⟨f, s1, res⟩ := fillₛ m.restrict_l via
+    [src.empty_pred_l I empty, dst.empty_pred_l I empty, h.trans, ja_value_trans_l K lx, ja_value_trans_l K ly]
   have tx : Dj_stage_model_d I X U c U R := ⟨⟨fun x hx => ⟨ux x hx, hx⟩, fun _ _ hx => hx⟩, mx⟩
   have ty : Dj_stage_model_d I Y V d V S := ⟨⟨fun x hx => ⟨vy x hx, hx⟩, fun _ _ hx => hx⟩, my⟩
   balance [it.pullback_l, (s1.s0_l I), ((res.2 D b).mpr ⟨sx.index, db⟩)]
@@ -63,7 +63,7 @@ theoremₛ Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
   obtain_dep ⟨a, oa, lx⟩ := stage.level
   have sx := (dj_stage_image_iff_l l k e ei full oa lx).mp stage
   have ux : M.MemberSubset U.val X.val := fun x hx => sub ⟨x, h.trans U.val U.property x hx⟩ hx
-  have it := dj_lr_mouse_l Z hw h code sx ux st mouse
+  haveₛ it := dj_lr_mouse_l via []
   obtain_dep ⟨β, L, T, ob, ord, seed, hull⟩ := run.read_l Z h.trans h.ne_l l hw
   have fin : Finite_d I ω p.val := ⟨n.val, nw, f.val, by balance [KP.kp_injection_image_l]⟩
   have ords x (hx : M.mem x p.val) : M.IsOrdinal x := by
@@ -75,6 +75,6 @@ theoremₛ Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
   have step' := (rt_successor_l h.trans h.ne_l Z.1 ρ γ).mp step
   have m : Dj_mouse1_d k ω D.val X.val U.val :=
     ⟨dj_stage0_iff_l.mpr sx, it, ux, ρ.val, p.val, gen⟩
-  exact ⟨D.val, X.val, U.val, γ.val, ρ.val, p.val, code, m, rt, step', gen⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

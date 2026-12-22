@@ -41,7 +41,7 @@ theoremₛ cl_restrict_entry_l {F A B r i x} (cut : Res0_d r F A B) :
     obtain_dep ⟨a,ha,b,hb,ab⟩ := cut.2.1 p pr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ab
     exact ⟨ha,hb,p,tag,cut.1 p pr⟩
-  · chaseₛ [cut.2]
+  · balance via [cut.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_ArchiveCut
@@ -62,7 +62,7 @@ theoremₛ cl_archive_chart_l (K : M.Models KP) {B α T N G H z κ J i c X R}
   obtain_dep ⟨Y,yb,S,sb,model,sub⟩ := h.2.1 i ia c cb ic
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M
     ((co_member0_iff_l K).mp chart).2.1.1 ((co_member0_iff_l K).mp model).2.1.1
-  exact ⟨ia,cb,yb,sb,sub⟩
+  balance via []
 
 /-- 过渡图的函数性和原子检验使用实际模型表中的同一对行。 -/
 theoremₛ cl_archive_arrow_l (K) {B α T N G H z κ J i j c X R d Y S f}
@@ -102,7 +102,7 @@ theoremₛ cl_archive_leg_l (K) {B α T N G H z κ J i j}
   obtain_dep ⟨order,linear⟩ := (il_linear0_iff_l K.1).mp cert.1.1
   have ij : Rd_entry_d i j T := ij.elim (fun h => h.symm ▸ order.refl j hj) (linear i j hj)
   obtain_dep ⟨p,pij,pT⟩ := ij
-  obtain_dep ⟨f,_,pf⟩ := cert.1.2.2.1.2.1 p pT
+  chaseₛ [cert.1.2.2.1] at p as ⟨f,_,pf⟩
   exact ⟨f,it_map0_iff_l.mpr ⟨p,pij,pf⟩⟩
 
 /-- 同一对阶段在原箭头表中只有一张实际函数图。 -/
@@ -151,7 +151,7 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
   have members {i c X S : N.Domain} (hi : N.mem i (w 10)) (ic : Rd_entry_d i c (w 3))
       (chart : Co_member0_d c X S) : ∀ x : N.Domain, N.mem x X → M.mem x.val A := by
     obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l kp).mp chart
-    obtain_dep ⟨f,hf⟩ := count.read_l kp checked.1.1.2.1 hi ic sm.1.1
+    obtainₛ f from count.read_l kp checked.1.1.2.1 hi ic sm.1.1
     exact fun x hx => (union x.val).mpr (.inl ((core.read x.val).mpr ⟨x.property,X,hx,tr,f,hf⟩))
   have subset {X x : N.Domain} (h : ∀ a : N.Domain, N.mem a X → M.mem a.val A)
       (sub : N.MemberSubset x X) : Cl_support_d W R A 1 x.val :=
@@ -160,8 +160,7 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
       ∃ x y : N.Domain, Cl_support_d W R A n x.val ∧ Cl_support_d W R A n y.val ∧ KPair_d N p x y) :
       Cl_support_d W R A (n+3) f.val := by
     refine ⟨f.property,fun p pw pf => ?_⟩
-    obtain_dep ⟨x,y,hx,hy,hp⟩ := h ⟨p,pw⟩ pf
-    balance [cl_support_pair_l]
+    balance [cl_support_pair_l] via [h ⟨p,pw⟩ pf]
   have charts {i c X S : N.Domain} (hi : N.mem i (w 10)) (ic : Rd_entry_d i c (w 3))
       (ch : Co_member0_d c X S) :
       Cl_support_d W R A 5 c.val ∧ Cl_support_d W R A 1 X.val ∧ Cl_support_d W R A 3 S.val := by
@@ -190,11 +189,10 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
     exact ⟨X,S,ch⟩
   have any_arrow {i j f : N.Domain} (hi : N.mem i (w 10)) (hj : N.mem j (w 10)) (leg : It_map0_d (w 4) i j f) :
       Cl_support_d W R A 3 f.val := by
-    obtain_dep ⟨c,_,ic⟩ := checked.1.1.2.1.2.1 i ((checked.2.1 i).mpr (.inl hi))
-    obtain_dep ⟨d,_,jd⟩ := checked.1.1.2.1.2.1 j ((checked.2.1 j).mpr (.inl hj))
+    chaseₛ [checked.1.1.2.1, ((checked.2.1 i).mpr (.inl hi))] at i as ⟨c,_,ic⟩
+    chaseₛ [checked.1.1.2.1, ((checked.2.1 j).mpr (.inl hj))] at j as ⟨d,_,jd⟩
     obtain_dep ⟨X,S,ch⟩ := chart hi ic
-    obtain_dep ⟨Y,T,ct⟩ := chart hj jd
-    balance [arrows]
+    balance [arrows] via [chart hj jd]
   have filter {i U : N.Domain} (hi : N.mem i (w 10)) (iu : Rd_entry_d i U (w 5)) :
       Cl_support_d W R A 1 U.val := by
     have hs := checked.1.2.2.2.1
@@ -223,13 +221,13 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
     exact ⟨(read c.val).mpr (cl_support_mono_l base (by decide) hc),(read X.val).mpr (cl_support_mono_l base (by decide) sx),
       (read S.val).mpr (cl_support_mono_l base (by decide) sr)⟩
   · intro i j c X S d Y T f hi hj ic ch jd ct leg
-    exact (read f.val).mpr (cl_support_mono_l base (by decide) (arrows hi hj ic ch jd ct leg))
+    exact (read f.val).mpr (cl_support_mono_l base (by decide) (fillₛ arrows via []))
   · intro i c X S x hi ic ch hx
     exact (read x.val).mpr (cl_support_mono_l base (by decide) (subset (members hi ic ch) hx))
   · intro b t n g h cut
     have t_key {p : N.Domain} (pt : N.mem p t) : ∃ i j : N.Domain,
         N.mem i (w 10) ∧ N.mem j (w 10) ∧ KPair_d N p i j := by
-      chaseₛ [cut.order.2]
+      balance via [cut.order.2]
     have g_value {p f : N.Domain} (pt : N.mem p t) (pf : Rd_entry_d p f (w 4)) :
         Cl_support_d W R A 2 p.val ∧ Cl_support_d W R A 3 f.val := by
       obtain_dep ⟨i,j,hi,hj,tag⟩ := t_key pt
@@ -252,7 +250,7 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
       · exact cl_support_mono_l base (by decide) (filter hi iu)
     have ts := graph (f := t) (n := 0) (fun p pt => by
       obtain_dep ⟨i,j,hi,hj,tag⟩ := t_key pt
-      exact ⟨i,j,early hi,early hj,tag⟩)
+      balance via [])
     have ns := graph (f := n) (n := 5) (fun p pn => by
       obtain_dep ⟨i,hi,c,_,tag⟩ := cut.model.2.1 p pn
       have ic : Rd_entry_d i c (w 3) := ⟨p,tag,cut.model.1 p pn⟩

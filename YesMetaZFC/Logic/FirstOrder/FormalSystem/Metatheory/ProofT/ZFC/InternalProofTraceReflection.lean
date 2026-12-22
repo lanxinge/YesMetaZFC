@@ -49,8 +49,8 @@ theoremₛ proofTrace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   balance [proof_trace_values, hr]
 
 theoremₛ proof_trace_positive_derives :
-    Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
-      (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition (.fvar .here))) :=
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
+      (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition vₘ[.here])) :=
   positive_derives _ (fun _ h𝒩 => proofTrace h𝒩 (fvar _))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalPositiveFormula

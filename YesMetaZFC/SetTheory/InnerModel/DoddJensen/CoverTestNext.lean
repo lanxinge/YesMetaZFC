@@ -19,7 +19,7 @@ local_alias "V" => Dj_val_m s
 namespace Dj_val_m
 variable (x : V)
 
-theoremₛ tag_l {n : Nat} {y} (tag : Ra_tag_d n t.U x.val y) :
+theoremₛ tag_l {n} {y} (tag : Ra_tag_d n t.U x.val y) :
     ∃ p : V, p.val = y ∧ x.two_d p (Ra_tag_d n X) := by
   obtain_dep ⟨z,_,num,pair⟩ := tag
   obtain_dep ⟨d,p,dz,py⟩ := x.unpack_l Z (t.los_l Z) pair
@@ -30,7 +30,7 @@ theoremₛ tag_l {n : Nat} {y} (tag : Ra_tag_d n t.U x.val y) :
   obtain_dep ⟨w,wx,iw⟩ := d.row_l iv
   exact ⟨w,wx,(number w iw).mpr num,(code u w v iu iw iv').mpr pair⟩
 
-theoremₛ untagged_l {n : Nat} (none : ¬ ∃ p, Ra_tag_d n t.U x.val p) :
+theoremₛ untagged_l {n} (none : ¬ ∃ p, Ra_tag_d n t.U x.val p) :
     x.on_d (fun a => ¬ ∃ p, Ra_tag_d n X a p) := by
   by_cases pair : ∃ a b, KPair_d M x.val a b
   · obtain_dep ⟨a,b,ab⟩ := pair
@@ -81,7 +81,7 @@ private theoremₛ answer_l (ev : Ra_program_d k X h.S H) {p y : V}
     fun h => dst.1.1.2 _ _ _ h.2 pz⟩
 
 theoremₛ next_l (ob : M.IsOrdinal b) (ly : Ja_value_d R b t.U)
-    (oβ : M.IsOrdinal β) (ord : Ra_order_value_d R β t.U P) (ev : Ra_program_d k X h.S H)
+    (oβ : M.IsOrdinal β) (ord : Ra_order_value_d R β t.U P) (ev)
     (left : Ra_jump_d k X h.O H F) (right : Ra_jump_d k t.U P T D) :
     Dj_tracks_d η X h.Ξ r t.F t.B F D := by
   apply dj_tracks_l Z t.toDj_collapse_m
@@ -97,7 +97,7 @@ theoremₛ next_l (ob : M.IsOrdinal b) (ly : Ja_value_d R b t.U)
       rintro i ⟨iv,code,call⟩ a b ia ib
       obtain_dep ⟨u,_,iu⟩ := x.row_l iv
       exact left.eval_l (p.mem_l ia) (code _ _ iu ia) (call _ _ iu ib)
-    have out := tr.answer_l Z pr fn sn src dst ev ans
+    haveₛ out := tr.answer_l via []
     exact Z.1.eq_of_same_members _ _ fun z => (out z).trans (right.eval_l p.inside_l tag xv z).symm
   by_cases search : ∃ p, Ra_tag_d 1 t.U x.val p
   · obtain_dep ⟨q,tag⟩ := search

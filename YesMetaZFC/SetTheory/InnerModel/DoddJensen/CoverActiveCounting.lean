@@ -27,8 +27,7 @@ theoremₛ Dj_val_m.below_l (x : Dj_val_m s) (cb : Rd_entry_d c b t.g) (xb : M.m
     x.on_d fun u => M.mem u c :=
   (t.at_constant_l Z x cb).mono_l fun _ ok u iu => (ok u iu).mpr xb
 
-theoremₛ Dj_val_m.clip_eq_l (x y : Dj_val_m s) (cb : Rd_entry_d c b t.g)
-    (xb : M.mem x.val b) (yb : M.mem y.val b)
+theoremₛ Dj_val_m.clip_eq_l (x y : Dj_val_m s) (cb xb) (yb : M.mem y.val b)
     (left : Dj_clip_d s.v c x.fn p) (right : Dj_clip_d s.v c y.fn p) : x.val = y.val := by
   have both := s.win.inter_l Z (x.below_l Z cb xb) (y.below_l Z cb yb)
   have same := s.win.inter_l Z both (x.eq_l Z y)
@@ -39,7 +38,7 @@ theoremₛ Dj_val_m.clip_eq_l (x y : Dj_val_m s) (cb : Rd_entry_d c b t.g)
     (left.2 i iv u (hit.1 u iu) iu) (right.2 i iv w (hit.2 w iw) iw))
 
 private theoremₛ dj_clip_name_unique_l (t : Dj_collapse_m k R η L a W N j Ξ)
-    (cb : Rd_entry_d c b t.g) (yb : M.mem y b) (zb : M.mem z b)
+    (cb) (yb : M.mem y b) (zb : M.mem z b)
     (l : Dj_clip_name_d q y η W Ξ j t.F t.B c) (r : Dj_clip_name_d q z η W Ξ j t.F t.B c) : y = z := by
   obtain_dep ⟨p,ξ,pair,v,ve,lv,δ,vd,xd,f,fa,fn,fp,fy⟩ := l
   obtain_dep ⟨_,_,pair',u,_,_,_,_,_,g,ga,gn,gp,gz⟩ := r

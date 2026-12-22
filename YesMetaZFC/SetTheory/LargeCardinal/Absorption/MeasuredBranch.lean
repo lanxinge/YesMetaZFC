@@ -35,11 +35,11 @@ theoremₛ It_cone_d.collapse_returns_l
       ∃ Y a T f, Wc_iso_d X R Y s ∧ Smem_d I a Y T ∧ Smap_d I ω c a X Y s ∧
         Smap_d I ω a v Y V f ∧ Nm_branch_leg_d C P η i f ∧
         ∃ g, Smap_d I ω c v X V g ∧ It_comp_d l η g ∧ It_comp_d s f g := by
-    obtain_dep ⟨Y,a,T,iso,my,es⟩ := table i s c X R is ic mx
+    obtain_dep ⟨Y,a,T,iso,my,es⟩ := fillₛ table via []
     obtain_dep ⟨u, bu, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (iso.bijection_l (ZF.modelsKP Z))
     have eu := smap_of_iso_l I Z hw my.1 mx bu (fun x y z w xz yw =>
       (es.relation_l I Z hw mx my.1 ((inv x z).mp xz) ((inv y w).mp yw)).symm)
-    obtain_dep ⟨g,eg,lg⟩ := it_comp_elementary_l Z (cone.elementary i l c X R il ic mx) ret
+    obtain_dep ⟨g,eg,lg⟩ := it_comp_elementary_l Z (fillₛ cone.elementary via []) ret
     obtain_dep ⟨f,ef,ug⟩ := it_comp_elementary_l Z eu eg
     have spec x y : Rd_entry_d x y f ↔ ∃ a b, Rd_entry_d a x s ∧ Rd_entry_d a b l ∧ Rd_entry_d b y η :=
       (ug.2 x y).trans (exists_congr fun a => (and_congr (inv x a) (lg.2 a y)).trans
@@ -58,11 +58,10 @@ theoremₛ It_cone_d.collapse_returns_l
   have total i (hi : M.mem i B) : ∃ f, Nm_branch_leg_d C P η i f := by
     obtain_dep ⟨c,X,R,ic,mx⟩ := tree.model_l Z (inside i hi)
     obtain_dep ⟨s,is⟩ := (cdom i).mp (inside i hi)
-    obtain_dep ⟨l,il⟩ := (cone.domain i).mp hi
-    balance via [row i s l c X R is il ic mx]
+    balance [via] via [(cone.domain i).mp hi]
   letₛ (via [total]) A := ⟪i ∈ B ↦ f | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with range
   letₛ (via [total, unique, range]) F := ⟪i ∈ B ↦ f ∈ A | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with fn, spec
   refine ⟨F,fn.1,fn.2.1,spec,?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

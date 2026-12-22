@@ -95,7 +95,7 @@ theoremₛ nr_trace_read_l (pair)
     refine Iff.trans ?_ (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e).symm
     constructor
     · intro pt
-      obtain_dep ⟨x,hx,px⟩ := h.2.1.2.1 p hp
+      chaseₛ [h.2.1] at p as ⟨x,hx,px⟩
       obtain_dep ⟨q,k⟩ := pair x p
       exact ⟨⟨x,hx⟩,(read ⟨x,hx⟩ k).mp ((h.2.2 p hp x hx q k).2 pt px)⟩
     · rintro ⟨x,hx⟩
@@ -110,21 +110,20 @@ theoremₛ nr_trace_exists_l (ext sep pair)
   induction φ generalizing T with
   | bot =>
     refine ⟨PUnit.unit,fun p hp pt => ?_⟩
-    obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
-    balance [Iff.mp, t.read_l]
+    balance [Iff.mp, t.read_l] via [(grid.rows_l _ p).mp hp]
   | dom i => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | edge i j => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | neg φ ih =>
     obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
-    obtain_dep ⟨c,hc⟩ := ih u
+    obtainₛ c from ih u
     refine ⟨(U,c),hc,fun p hp => ?_⟩
     obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
     exact (t.read_l e ep).trans (not_congr (u.read_l e ep).symm)
   | bin b φ ψ ih jh =>
     obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
     obtain_dep ⟨V,v⟩ := nr_truth_table_l ext sep grid ψ
-    obtain_dep ⟨c,hc⟩ := ih u
-    obtain_dep ⟨d,hd⟩ := jh v
+    obtainₛ c from ih u
+    obtainₛ d from jh v
     refine ⟨((U,c),(V,d)),hc,hd,fun p hp => ?_⟩
     obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
     have hφ := (u.read_l e ep).symm
@@ -137,7 +136,7 @@ theoremₛ nr_trace_exists_l (ext sep pair)
     · balance [iff_congr]
   | @ex n φ ih =>
     obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
-    obtain_dep ⟨c,hc⟩ := ih u
+    obtainₛ c from ih u
     obtain_dep ⟨W,hw,choose⟩ := nr_ex_witness_l (U := U) ext sep pair ord zw grid n
     refine ⟨((U,c),W),hc,hw,fun p hp x hx q k => ?_⟩
     obtain_dep ⟨e,ep,_⟩ := (grid.rows_l n p).mp hp
@@ -148,7 +147,7 @@ theoremₛ nr_trace_exists_l (ext sep pair)
       balance [u.read_l]
     have parent := (t.read_l e ep).trans (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e)
     refine ⟨fun qu => parent.mpr ⟨⟨x,hx⟩,(child ⟨x,hx⟩ k).mp qu⟩,fun pt px => ?_⟩
-    obtain_dep ⟨y,hy⟩ := parent.mp pt
+    obtainₛ y from parent.mp pt
     obtain_dep ⟨r,c⟩ := pair y.val p
     exact choose p x px ⟨y.val,y.property,r,c,(child y c).mpr hy⟩ q k
 

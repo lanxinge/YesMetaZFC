@@ -31,21 +31,21 @@ theoremₛ co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P
   have PH := ((lcoll_on_inacc_v_mem_l CM hw wθ rθ sθ κθ rankθ).2 δ δ P Q δθ (fun _ h => h) early).1
   obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
   have tr := v_transitive_l I rank
-  let nx : Nonempty {a // M.mem a A} := ⟨⟨P,map.1.1.input_mem_of_pairMember eC⟩⟩
+  let nx : Nonempty {a // M.mem a A} := ⟨⟨P,by chaseₛ⟩⟩
   let D := rt_model_l A nx
-  let H₀ : D.Domain := ⟨H,map.1.1.input_mem_of_pairMember eT⟩
-  let P₀ : D.Domain := ⟨P,map.1.1.input_mem_of_pairMember eC⟩
-  let ρ : Env D 2 := ⟨Fin.cases P₀ (fun _ => H₀),fun _ => P₀⟩
-  let σ : Env E 2 := ⟨Fin.cases C (fun _ => T),fun _ => C⟩
-  let φ : Formula 1 2 := co_shell_carrier_m (.bound 0) (.bound 1)
+  let H₀ : D.Domain := ⟨H,by chaseₛ⟩
+  let P₀ : D.Domain := ⟨P,by chaseₛ⟩
+  let ρ := envₛ[P₀, H₀]
+  let σ := envₛ[C, T]
+  let φ := set! (B H) ⟪⌜co_shell_carrier_m⌝ₚ(B, H)⟫
   have source : Co_shell_carrier_d P₀ H₀ :=
     ⟨fun a ha x hx => v_transitive_l I rankθ a.val ha x.val hx,fun a sub =>
       v_subset_mem_l I rankθ PH (fun x hx => sub ⟨x,tr _ a.property x hx⟩ hx)⟩
   have dst₀ := (co_shell_carrier_sat_l σ (.bound 0) (.bound 1)).mp
     ((spred_source_l I Z hw strong.embedding nx ny φ (co_shell_carrier_m_freeClosed _ _ rfl rfl)
-      ρ σ (Fin.cases eC (fun _ => eT))).mp ((co_shell_carrier_sat_l ρ (.bound 0) (.bound 1)).mpr source))
-  have WH := ZF.v_mem_l I (ZFC.models_zf_l CM) rankδ rankθ δθ
-  obtain_dep ⟨W',_,eq⟩ := map.1.1.2.2 W (tr _ H₀.property W WH)
+      ρ σ (by rowₛ)).mp ((co_shell_carrier_sat_l ρ (.bound 0) (.bound 1)).mpr source))
+  haveₛ WH := ZF.v_mem_l via [ZFC.models_zf_l CM]
+  chaseₛ [map.1, (tr _ H₀.property W WH)] at W as ⟨W',_,eq⟩
   have w'T := (map.member_l I Z hw src dst eq eT).mp WH
   exact ⟨dst₀.1,dst₀.2,fun x hx => dst₀.1 ⟨W',strong.transitive _ T.property _ w'T⟩ w'T
     ⟨x,strong.cover x hx⟩ (strong.image_cover_l Z hw rank lim rankL rankδ eq x hx)⟩
@@ -120,11 +120,11 @@ theoremₛ co_woodin_shell_club_l ..
         let n₀ : E.Domain := ⟨n,nN⟩
         let A₀ : E.Domain := ⟨A,AN⟩
         exact (union₀ ⟨x,tr _ AN x hx⟩).mpr ⟨n₀,A₀,(entry n₀ A₀ f₀).mpr hn,hx⟩)
-    exact equal ▸ (show M.mem Y₀.val C.val from club.closed f₀ Y₀ fn inc₀ union₀)
+    exact equal ▸ (show M.mem Y₀.val C.val from (fillₛ club.closed via [fn]))
 
 /-- 外层选壳俱乐部上的主条件与目标全内部初等求值的对应。 -/
-noncomputable def Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
-    (ny : Nonempty {a // M.mem a N}) (ZE : (rt_model_l N ny).Models ZF)
+noncomputable defₛ Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
+    (ny ZE)
     {H C U t : (rt_model_l N ny).Domain}
     (O : Cond_order_d M C.val U.val C.val) (D : (rt_model_l N ny).Domain) : Prop :=
       let E := rt_model_l N ny
@@ -146,10 +146,9 @@ noncomputable def Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
 
 /-- 在选择平稳迹之前即有外层壳俱乐部。它的任意成员一旦沿外层主条件求值，
     便在目标泛型中给出覆盖全部内部公式的实际可数初等子壳。 -/
-theoremₛ co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
+theoremₛ co_woodin_shell_extension_l ..
     (hw strong ny) (CE : (rt_model_l N ny).Models ZFC)
-    {w H C U t : (rt_model_l N ny).Domain} (ew)
-    (O : Cond_order_d M C.val U.val C.val) (tC : M.mem t.val C.val)
+    {w H C U t} (ew O) (tC : M.mem t.val C.val)
     (tr : (rt_model_l N ny).TransitiveSet H)
     (bounds : ∀ D, (rt_model_l N ny).MemberSubset D C → (rt_model_l N ny).mem D H) :
     ∃ D : (rt_model_l N ny).Domain, Cc_club_d I ω H.val D.val ∧
@@ -160,7 +159,7 @@ theoremₛ co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
   have hw₀ := rt_omega_l strong.transitive ny Z.1 w (ew.symm ▸ hw)
   let O₀ := rt_cond_order_l strong.transitive ny (B := C) (R := U) (z := C) O
   obtain_dep ⟨D₀,d₀,_⟩ := ZFC.cc_all_l J CE hw₀ H
-  obtain_dep ⟨D,d,lift⟩ := ng_elementary_club_l O₀ CE hw₀ tC tr bounds d₀
+  obtain_dep ⟨D,d,lift⟩ := fillₛ ng_elementary_club_l via [O₀, tC, d₀]
   refine ⟨D,by balance [co_woodin_shell_club_l] ,?_⟩
   intro X Y p YD exactY master G g tg pg
   have yN := strong.transitive D.val D.property Y YD

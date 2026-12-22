@@ -29,6 +29,6 @@ theoremₛ rt_definable_params_l (k : M.Models KP) {C U} (cl : Rd_closed_d C)
   apply (Definitional.ClosedFormula.denote_iff φ.code _).symm.trans
   apply Iff.of_eq
   apply congrArg (Definitional.ClosedFormula.denote (M := rt_model_l U ⟨d⟩) φ.code)
-  exact funext (Fin.cases rfl read)
+  rowₛ
 
 end YesMetaZFC.SetTheory.InnerModel

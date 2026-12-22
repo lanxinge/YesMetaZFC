@@ -16,7 +16,7 @@ set_predicate Od_min_d / od_min_m (q x) in M using I :=
   ⟪Od_eval_d(q, x) ∧ (∀ r ∈ q, ¬ Od_eval_d(r, x))⟫
 
 theoremₛ od_min_exists_l (hZF : M.Models ZF) {x} (hx : Od_d x) : ∃ q, Od_min_d I q x := by
-  obtain ⟨a, ha⟩ := (od_code_range_l I hZF).mp hx
+  obtainₛ a from (od_code_range_l I hZF).mp hx
   let φ : UnarySchema 1 := { code := closedₛ od_eval_m (𝒞 := 𝒞) .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have sat q : φ.denote ρ q ↔ Od_eval_d I q x := readₛ od_eval_sat_l I hZF.1 _ _ _
@@ -40,7 +40,7 @@ set_predicate Od_pick_d / od_pick_m (A x) in M using I :=
 theoremₛ od_pick_exists_l (hZF) {A} (hn : ∃ x, M.mem x A ∧ Od_d x) :
     ∃ x, Od_pick_d I A x := by
   obtain_dep ⟨x, hx, hOD⟩ := hn
-  obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp hOD
+  obtainₛ q from (od_code_range_l I hZF).mp hOD
   let φ : UnarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 1)
       (od_eval_m (𝒞 := 𝒞) (.bound 1) .newest) }

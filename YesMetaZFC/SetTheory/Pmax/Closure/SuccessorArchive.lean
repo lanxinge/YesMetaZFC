@@ -51,7 +51,7 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
   have eq := ef.2 i p' p ip' ip
   subst p'
   obtain_dep ⟨d,A,Q,work,sep,ωW,nw,height⟩ := h.theory j W V jw jv
-  obtain_dep ⟨g,y,gy,yW',gc,carrier⟩ := raw.member_row i j Y Y' W' ij iy iy' jw'
+  obtain_dep ⟨g,y,gy,yW',gc,carrier⟩ := fillₛ raw.member_row via []
   obtain_dep ⟨kb,bW',bInit,bRead⟩ := raw.critical j W' jw'
   let ne : ∃ x, M.mem x W' := ⟨b,bW'⟩
   let S := smdl_structure_l I (R := T) ne
@@ -73,7 +73,7 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
   let ρ : Env M₀ 19 := ⟨a,fun _ => a 0⟩
   let η : Env S 19 := ⟨w,fun _ => w 0⟩
   let ζ : Fin 19 → Term 19 := .bound
-  obtain_dep ⟨kp',wω,⟨g₀,g₀G,g₀w,g₀c⟩,nω,collapse⟩ := h.successor_hc_l CM wf hw u rel pool model raw well jw jw'
+  obtain_dep ⟨kp',wω,⟨g₀,g₀G,g₀w,g₀c⟩,nω,collapse⟩ := fillₛ h.successor_hc_l via [model, raw, jw]
   have read : Formula.satisfies (image_env_l (Subtype.val : M₀.Domain → M.Domain) ρ) (co_strength_check0_m ζ) ↔
       Co_strength_check0_d v := co_strength_check0_sat_l K ..
   have source := read.mpr cert.1
@@ -86,7 +86,7 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
   have hv : v 10 = δ := cert.2.2.1
   have compare {g s a : M.Domain} {i : Fin 19} (eq : v i = a) (gs : Rd_entry_d g s P)
       (gc : ∀ n y, Rd_entry_d n y g ↔ M.mem n δ ∧ y = a) : (w i).val = s := by
-    have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gs)
+    have gf := model.map.functions g (by chaseₛ [model.map.projection])
     have ff := model.map.functions (f i) (images i).1
     have e := rs_const_unique_l Z.1 ff gf
       (fun n nd => ((images i).2.2.2 n a).mpr ⟨nd,eq.symm⟩) (fun n nd => (gc n a).mpr ⟨nd,rfl⟩)
@@ -127,9 +127,9 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
     exact eqδ.symm ▸ counts
   have movedCount := (cl_common_constant_truth_l Z hw cover work.model work.transitive wX dX u rel pool model row ne
     φ (co_history_counted0_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρc ηc m
-    (Fin.cases (images 0).1 (Fin.cases (images 3).1 (Fin.cases g₀G (Fin.cases (images 10).1 (fun i => i.elim0)))))
-    (Fin.cases (images 0).2.1 (Fin.cases (images 3).2.1 (Fin.cases g₀W (Fin.cases (images 10).2.1 (fun i => i.elim0)))))
-    (Fin.cases (images 0).2.2.1 (Fin.cases (images 3).2.2.1 (Fin.cases g₀w (Fin.cases (images 10).2.2.1 (fun i => i.elim0)))))
+    (by rowₛ [(images 0).1, (images 3).1, (images 10).1])
+    (by rowₛ [(images 0).2.1, (images 3).2.1, g₀W, (images 10).2.1])
+    (by rowₛ [(images 0).2.2.1, (images 3).2.2.1, g₀w, (images 10).2.2.1])
     readAt).mp ((co_history_counted0_sat_l work.kp.1 ρc (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr nativeCount)
   have counted : Co_history_counted0_d (w 0) (w 3) wω (w 10) := by
     balance [Iff.mp, co_history_counted0_sat_l, kp'.1]
@@ -173,10 +173,10 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
       (Fin.cases (images 9).2.2.1 (Fin.cases gxp (Fin.cases grp (fun i => i.elim0))))
       ct).mp native
     have sub : M.MemberSubset W X := fun t ht => (h.union t).mpr ⟨j,jω,W,jw,ht⟩
-    obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z hw work ωW nw height sub u avoid
+    obtain ⟨ωδ,tail⟩ := fillₛ cl_work_omega_tail_l via []
     obtain_dep ⟨e,eW,count⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
-    obtain_dep ⟨D₀,E₀,rd,iso,ce⟩ := cl_constant_section_l Z hw cover u.base u.proper inSource norm tail
-      work.limit.1 ωδ rel dX (sub root.D xW) (sub e eW) count root.transitive pool model gxp gxc
+    obtain_dep ⟨D₀,E₀,rd,iso,ce⟩ := fillₛ cl_constant_section_l via
+      [cover, u.base, u.proper, work.limit.1, sub root.D xW, sub e eW, root.transitive]
     have values {l : Fin 19} {y : M.Domain} (eq : v l = y) (hy : M.mem y root.D) : Rd_entry_d (w l).val y E₀ := by
       obtain_dep ⟨p,_,py⟩ := iso.onto y hy
       obtain_dep ⟨_,_,g,gp,constant⟩ := (ce p y).mp py
@@ -205,13 +205,13 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
     have init : Cl_initial_d D₀ W' T := ⟨fun x hx => ((rd x).mp hx).1,fun x hx y yw yx => by
       obtain_dep ⟨xW,xa⟩ := (rd x).mp hx
       exact (rd y).mpr ⟨yw,chart.2.1 ⟨x,xW⟩ xa ⟨y,yw⟩ yx⟩⟩
-    have aF := (scope.chart (w 6) (w 9) A Q start first chart).2.1
+    have aF := (fillₛ scope.chart via []).2.1
     obtain_dep ⟨aE,keep⟩ := cl_collapse_section_l Z ne scope.initial scope.iso init old A aF rd
-    obtain_dep ⟨d,A',R',de,ae,_,_,sm,_⟩ := scope.chart_read_l Z kp' start first chart
+    obtain_dep ⟨d,A',R',de,ae,_,_,sm,_⟩ := fillₛ scope.chart_read_l via [kp']
     have eq := (fn0_function_l K scope.iso.function).1.2 A.val A' root.D ae aE
     have ec := (smem_unique_l I Z.1 (eq ▸ sm) root.src).1
     have zB := (bRead (w 6).val).mpr ⟨(w 6).property,wδ ▸ start⟩
-    obtain_dep ⟨z',_,ze⟩ := scope.iso.function.2.1 (w 6).val (scope.critical _ zB)
+    chaseₛ [scope.iso.function, (scope.critical _ zB)] at (w 6).val as ⟨z',_,ze⟩
     have eqz : z' = z := Z.1.eq_of_same_members z' z (fun y => iff_of_false (fun hy => by
       obtain_dep ⟨t,ht,_⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso ze y).mp hy
       balance [empty]) (zero y))
@@ -227,10 +227,10 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
   have hs := checked.2.1
   have fn := checked.1.1.2.1
   have ta := (hs t).mpr (.inl ht)
-  obtain_dep ⟨q,qB,tq⟩ := fn.2.1 t ta
+  chaseₛ [fn] at t as ⟨q,qB,tq⟩
   obtain_dep ⟨A,_,Q,_,chart,_⟩ := checked.1.2.1 t ta q qB tq
   obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l kp').mp chart
-  obtain_dep ⟨f,hf⟩ := counted.read_l kp' fn ht tq sm.1.1
+  obtainₛ f from counted.read_l kp' fn ht tq sm.1.1
   obtain_dep ⟨D₀,Z₀,e,rd,initial,iso⟩ := collapse A tr ⟨f,hf⟩
   have sub : M.MemberSubset D₀ H := fun x hx => by
     obtain_dep ⟨xW',xa⟩ := (rd x).mp hx

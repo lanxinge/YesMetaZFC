@@ -31,13 +31,12 @@ theoremₛ Dj_lift_d.well_l {S R T f G V : M.Domain} {a r : D.Domain}
     (av : M.mem a.val V) (iso : Wc_iso_d S R T f) : Wf_rel_d a r ∧ Wc_ext_d a r := by
   let e : D.Domain → M.Domain := Subtype.val
   have im := dj_core_inner_l Z ω
-  let φ : Formula 1 3 := .conj (dj_well_m (.bound 0) (.bound 1) (.bound 2)) (wc_ext_m (.bound 1) (.bound 2))
+  let φ := set! (G y R) ⟪⌜dj_well_m⌝ₚ(G, y, R) ∧ ⌜wc_ext_m⌝ₚ(y, R)⟫
   let ρ (a b c : M.Domain) : Env M 3 := ⟨fun i => [a,b,c].get i, fun _ => a⟩
   have sat a b c : Formula.satisfies (ρ a b c) φ ↔ Dj_well_d a b c ∧ Wc_ext_d b c := by
     simp only [φ, Formula.satisfies_conj_iff, dj_well_sat_l Z.1, wc_ext_sat_l Z.1]; rfl
   have rel := h.toLr_map_d.delta_l Z hw φ ⟨dj_well_m_freeClosed _ _ _ rfl rfl rfl, wc_ext_m_freeClosed _ _ rfl rfl⟩
-    (.conj (dj_well_delta_l ..) (wc_ext_delta_l ..)) (ρ A S R) (ρ G a.val r.val)
-    (Fin.cases ag (Fin.cases sa (Fin.cases rr (fun i => i.elim0))))
+    (.conj (dj_well_delta_l ..) (wc_ext_delta_l ..)) (ρ A S R) (ρ G a.val r.val) (by rowₛ)
   have first : Dj_well_d A S R := fun D _ sub x xd => iso.well_founded_l k D sub ⟨x, xd⟩
   obtain ⟨wf, ext⟩ := (sat G a.val r.val).mp (rel.mp ((sat A S R).mpr ⟨first, iso.extensional_l Z.1⟩))
   constructor
@@ -47,7 +46,7 @@ theoremₛ Dj_lift_d.well_l {S R T f G V : M.Domain} {a r : D.Domain}
       (KP.kp_sub_image_l e im.full sub) x.val xb
     exact ⟨⟨y, B'.property.transitive_l Z yb⟩, yb, fun z zb zy =>
       min z.val zb (KP.kp_edge_image_l l k e im.inj im.full zy)⟩
-  · let ξ : Env D 2 := ⟨Fin.cases a (fun _ => r), fun _ => a⟩
+  · let ξ : Env D 2 := envₛ[a, r]
     transferₛ from ext via e using [W.1, im.inj, im.full]
 
 end YesMetaZFC.SetTheory.InnerModel

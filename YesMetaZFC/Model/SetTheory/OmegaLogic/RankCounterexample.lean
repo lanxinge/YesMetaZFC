@@ -46,7 +46,7 @@ theoremₛ ol_local_counterexample_l {ω κ X T a α B R z} (hw : M.IsOmega ω)
       let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
       Ol_rank_d J (j ω) (j α) (j T) ∧ ¬ Ol_sentence_d J (j ω) (j α) (j a)) :
     Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m := by
-  obtain_dep ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
+  obtain_dep ⟨c,S,s,zc⟩ := fillₛ zc_inaccessible_l via []
   let N := smdl_structure_l I (R := S) s.1.2.1
   let ZN := ZFC.models_zf_l (zc.native_l I Z hw)
   have tr := v_transitive_l I rank
@@ -54,7 +54,7 @@ theoremₛ ol_local_counterexample_l {ω κ X T a α B R z} (hw : M.IsOmega ω)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   let w : N.Domain := ⟨ω,ZF.v_ordinal_mem_l I Z rank above⟩
   let A : N.Domain := ⟨α,αX⟩
-  let Γ : Env N 3 := ⟨Fin.cases ⟨a,aX⟩ (Fin.cases ⟨T,tX⟩ (fun _ => w)),fun _ => w⟩
+  let Γ : Env N 3 := envₛ[⟨a,aX⟩, ⟨T,tX⟩, w]
   let B₀ : N.Domain := ⟨B,bX⟩
   let S₀ : N.Domain := ⟨R,rX⟩
   let z₀ : N.Domain := ⟨z,zX⟩
@@ -67,27 +67,25 @@ theoremₛ ol_local_counterexample_l {ω κ X T a α B R z} (hw : M.IsOmega ω)
   have hbad : Ol_bad_generic_d ZN (Γ.bound 2) (Γ.bound 1) (Γ.bound 0) :=
     ⟨B₀,S₀,z₀,ON,G ∘ Subtype.val,gN,b₀,gb,k,kc,A,ord,ht.mpr bad.1,fun h => bad.2 (ha.mp h)⟩
   apply (lr_rel_decode_l I s.1 s.2 tr _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl)
-    Γ (ol_cut_env_l X ω T a) (.bound 3) (fun i => .bound (Fin.castSucc i)) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).mpr
+    Γ (ol_cut_env_l X ω T a) (.bound 3) (fun i => .bound (Fin.castSucc i)) rfl (by rowₛ)).mpr
   exact (ol_counterexample_sat_l ZN.1 Γ (.bound 2) (.bound 1) .newest).mpr (ol_counterexample_of_generic_l ZN hbad)
 
 /-- 在可数背景中由秩段的见证指定正条件，取背景泛型并读取同一个反例。 -/
 theoremₛ ol_local_counterexample_up_l (d : Nat → M.Domain) (onto : Function.Surjective d)
     .. (hw above reg strong rank tX aX) (h : Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m) :
     Ol_bad_generic_d Z ω T a := by
-  obtain_dep ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
+  obtain_dep ⟨c,S,s,zc⟩ := fillₛ zc_inaccessible_l via []
   let N := smdl_structure_l I (R := S) s.1.2.1
   let ZN := ZFC.models_zf_l (zc.native_l I Z hw)
   have tr := v_transitive_l I rank
   have f := smem_full_l I s tr
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   let w : N.Domain := ⟨ω,ZF.v_ordinal_mem_l I Z rank above⟩
-  let Γ : Env N 3 := ⟨Fin.cases ⟨a,aX⟩ (Fin.cases ⟨T,tX⟩ (fun _ => w)),fun _ => w⟩
+  let Γ : Env N 3 := envₛ[⟨a,aX⟩, ⟨T,tX⟩, w]
   have sat := (lr_rel_decode_l I s.1 s.2 tr _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl)
-    Γ (ol_cut_env_l X ω T a) (.bound 3) (fun i => .bound (Fin.castSucc i)) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).mp h
+    Γ (ol_cut_env_l X ω T a) (.bound 3) (fun i => .bound (Fin.castSucc i)) rfl (by rowₛ)).mp h
   obtain_dep ⟨B,R,z,p,q,r,α,ON,o,hr,rn,hp,hq,rp,rq,fp,fq⟩ := (ol_counterexample_sat_l ZN.1 Γ (.bound 2) (.bound 1) .newest).mp sat
-  let O := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val inj f ON
+  let O := fillₛ image_cond_order_l via [ZF.modelsKP ZN, Z.1, inj]
   obtain_dep ⟨G,g,gr⟩ := internal_generic_l O d onto ((image_member_l Subtype.val inj f).mpr hr) (fun e => rn (inj e))
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z g gr
   let gN := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val inj f

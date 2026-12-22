@@ -17,7 +17,7 @@ theoremₛ trans_kpair_l {X p a b} (hX : M.TransitiveSet X) (hp : M.mem p X)
   have hc x (hx : x = a ∨ x = b) : M.mem x X := by
     obtain_dep ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
     balance [hX, (hX p hp v hvp)]
-  exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
+  balance via []
 
 theoremₛ trans_entry_l {X F a b} (hX) (hF : M.mem F X)
     (h : Entry_d M a b F) : M.mem a X ∧ M.mem b X :=

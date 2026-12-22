@@ -74,7 +74,7 @@ theoremₛ eg_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   have wn : M.mem ω N := by
     rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) ld.1 with rfl | wd | dw
     · exact dn
-    · exact tn _ dn _ wd
+    · balance [tn]
     · exact (KP.mem_irrefl_d k d (hw.subset_limitOrdinal k ld d dw)).elim
   obtainₛ π,res := ⟪σ ↾ V⟫ using I
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vv res
@@ -86,7 +86,7 @@ theoremₛ eg_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   have size := sup.local_size_l Z lv ht num map dz low lr.1 lt
   refine ⟨π,S,F,ρ,T₀,res,map,pass,dz,seq,fam,lr,sup,low,lt,height,size,?_⟩
   intro β X r p cut rv gen
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via [Z]
   have cl := (ja_value_closed_l K cut.ordinal cut.level).1
   have base := fam.supports_l Z hw lb.1 lv ld.2.1 agree cl map dz seq
   have norm := fam.normal_l Z hw lb.1 lv agree cl map dz seq

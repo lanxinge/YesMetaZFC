@@ -26,13 +26,13 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l W hw
-  obtain_dep ⟨b,D,F,real,code⟩ := kc_object_encode_l W hw (mem.mpr zw) index cover
+  obtain_dep ⟨b,D,F,real,code⟩ := fillₛ kc_object_encode_l via [mem.mpr zw]
   obtain ⟨f₀,rfl⟩ := reals f index.fst
   obtain ⟨g₀,rfl⟩ := reals g index.snd
   obtain ⟨b₀,rfl⟩ := reals b real.1
   let ρ : Env M 3 := ⟨fun i => [f₀,g₀,b₀].get i,fun _ => z⟩
   let φ : UnarySchema 3 := {
-    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest }
+    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] set! (x f g b) ⟪⌜kc_bit_m⌝ₚ(f, g, b, x, x)⟫ }
   obtain ⟨D₀,hD⟩ := ZF.separation_exists_d Z φ ρ ω
   have bit k : Kc_bit_d f₀ g₀ b₀ k k ↔ Kc_bit_d (e f₀) (e g₀) (e b₀) (e k) (e k) := by
     let η := ρ.push k
@@ -45,12 +45,12 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
         ((bit k).mpr ((code.2.1 (e k) (mem.mpr kw)).mp h))⟩
   have de : e D₀ = D := W.1.eq_of_same_members _ _ fun k => by
     constructor
-    · chaseₛ
+    · balance via []
     · intro h
       obtain ⟨i,_,rfl⟩ := (ef ω k).mp (code.1 k h)
-      exact mem.mpr ((dom i).mpr h)
+      balance [mem.mpr]
   let ψ : BinarySchema 3 := {
-    code := closedₛ[kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+    code := closedₛ[kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] set! (j i f g b) ⟪⌜kc_edge_m⌝ₚ(f, g, b, i, j)⟫ }
   obtain_dep ⟨R₀,_,hR⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D₀
   have edge i j (iD : M.mem i D₀) (jD : M.mem j D₀) :
       Rd_entry_d i j R₀ ↔ Kc_edge_d (e f₀) (e g₀) (e b₀) (e i) (e j) := by
@@ -74,14 +74,14 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
   have well₀ : Wf_rel_d D₀ R₀ := by
     intro A sub ne
     have eA : N.MemberSubset (e A) D := fun y ye => by
-      chaseₛ
+      balance via []
     obtain_dep ⟨a,aA⟩ := ne
     obtain_dep ⟨y,ye,min⟩ := well (e A) eA ⟨e a,mem.mpr aA⟩
     obtain ⟨s,sA,rfl⟩ := (ef A y).mp ye
     exact ⟨s,sA,fun t tA ts => min (e t) (mem.mpr tA) ((entry t s R₀).mp ts)⟩
   obtain_dep ⟨Y,F₀,fn,collapse,_,_⟩ := wc_collapse_l K (ZF.separates_l Z) well₀
   have zD := (dom z).mpr (code.fn_l.bound_l code.root_l).1
-  obtain_dep ⟨a,_,za⟩ := fn.2.1 z zD
+  chaseₛ [fn] at z as ⟨a,_,za⟩
   let η : Env M 3 := ⟨fun i => [D₀,R₀,F₀].get i,fun _ => D₀⟩
   have moved : Wc_graph_d (e D₀) (e R₀) (e F₀) :=
     by transferₛ from collapse via e using [W.1] reading wc_graph0_sat_l
@@ -91,9 +91,9 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
 /-- 相同的实数提升为对完整遗传可数层的满覆盖。 -/
 theoremₛ kc_hmem_range_l .. (hw zw reals) {Ω x}
     (hΩ : N.IsHartogsNumber J Ω (e ω)) (hc : Hmem_d J Ω x) : ∃ a, e a = x := by
-  obtain_dep ⟨T,μ,tc,μΩ,⟨f,inj⟩⟩ := hc
+  obtain_dep ⟨T,μ,tc,μΩ,f,inj⟩ := hc
   obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-  obtainₛ h, ih := ⟪g ∘ f⟫ via W, inj, ig
+  obtainₛ h, ih := ⟪g ∘ f⟫
   exact kc_cover_range_l Z W e ei ef hw zw reals ⟨tc.1,tc.2.1,fn0_of_function_l L ih.1,
     fun a _ b _ i _ ai bi => ih.2 a b i ai bi⟩
 
@@ -140,8 +140,8 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
     exact (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨t,eq.1⟩
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨card,ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wo)⟩
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z card
-  have wH := ZF.h_ordinal_l I Z lim hH wo
+  obtainₛ H from ZF.h_exists_l I Z card
+  haveₛ wH := ZF.h_ordinal_l via []
   have injection {a b : (L).Domain} {f : M.Domain} (fa : Hmem_d I Ω f)
       (inj : M.IsSetInjectionFromTo I f (e a) (e b)) : (L).CardinalLessOrEqual J a b := by
     obtain ⟨f₀,rfl⟩ := inside fa
@@ -156,7 +156,7 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
       have oa' := hΩ.1.mem ak'
       obtain_dep ⟨f,inj⟩ := (hΩ.2 (e a) oa').mp ak'
       have aH := ZF.h_ordinal_l I Z lim hH ak'
-      exact injection ((hH f).mp (kq_function_hmem_l Z hw lim wo hH aH wH inj.1))
+      exact injection ((hH f).mp (fillₛ kq_function_hmem_l via [inj.1]))
         (Eq.mp (congrArg (M.IsSetInjectionFromTo I f (e a)) ew.symm) inj)
     · rintro ⟨f,inj⟩
       have inM := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair K) e ei ef inj
@@ -166,12 +166,12 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
   refine_pack ⟨w,k,ew,rfl,ow,hartogs,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain ⟨y,rfl⟩ := inside hx
-    obtain_dep ⟨T,μ,tc,μΩ,⟨f,inj⟩⟩ := hx
+    obtain_dep ⟨T,μ,tc,μΩ,f,inj⟩ := hx
     obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-    obtainₛ h, count := ⟪g ∘ f⟫ via inj, ig
+    obtainₛ h, count := ⟪g ∘ f⟫
     have TH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ v => v) wo ⟨h,count⟩)
     obtain ⟨A,rfl⟩ := inside ((hH T).mp TH)
-    have size := injection ((hH h).mp (kq_function_hmem_l Z hw lim wo hH TH wH count.1))
+    have size := injection ((hH h).mp (fillₛ kq_function_hmem_l via [count.1]))
       (Eq.mp (congrArg (M.IsSetInjectionFromTo I h (e A)) ew.symm) count)
     have tr : (L).TransitiveSet A := fun a aA b ba => tc.1 (e a) aA (e b) ba
     have wk : (L).mem w k := Eq.mp (congrArg (fun t => M.mem t Ω) ew.symm) wo

@@ -22,8 +22,8 @@ theoremₛ uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (E z : M.Domain) :
     ∃ C, Cl_d A B C ∧ ∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q := by
   classical
-  obtainₛ C, hC := ⟪q ∈ B | Uc_d(A, B, J, E, z, q)⟫ using I
-  obtain_dep ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
+  letₛ C := ⟪q ∈ B | Uc_d(A, B, J, E, z, q)⟫ using I
+  obtainₛ U from cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun q hq => ((hC q).mp hq).1, U, hU, ⟨fun q hq => ((hU q).mp hq).1, ?_⟩⟩, hC⟩
   intro q hq
   obtain_dep ⟨hqB, hqC⟩ := (hU q).mp hq
@@ -42,7 +42,7 @@ theoremₛ uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   refine ⟨hq', fun hc => ?_⟩
   obtain_dep ⟨_, p', x', _, _, pair', val⟩ := (hC q').mp hc
   have sub := (rp_subset_l I hJ huf htf rp pair').mp hrq
-  have ob := obs x' p' sub.2 sub.1
+  haveₛ ob := obs .. sub.2 sub.1
   exact val s hs ob.1 ob.2
 
 /-- 固定实际编号和零，通用闭关系的定义与各闭集的截面使用同一份编号。 -/
@@ -65,10 +65,10 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
   case unique =>
     intro s _ v w hv hw
     rcases hv with ⟨ht, hv⟩ | ⟨ht, hv⟩ <;> rcases hw with ⟨hu, hw⟩ | ⟨hu, hw⟩
-    · exact hv.trans hw.symm
+    · balance [hv.trans]
     · exact (hu ht).elim
     · exact (ht hu).elim
-    · exact hv.trans hw.symm
+    · balance [hv.trans]
   case bound => exact fun s v _ hv => hv.elim (fun h => h.2.symm ▸ hoω) (fun h => h.2.symm ▸ hzω)
   obtain_dep ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
   have zero s (hs : M.mem s A) : Nv_d I E p s z ↔ ¬ M.mem s T := by
@@ -77,7 +77,7 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
     · exact fun h => ⟨hs, Or.inr ⟨h, rfl⟩⟩
   refine ⟨p, (hB.2 p).mpr hpf, fun x q hx pair => ?_⟩
   have hxf := (hB.2 x).mp hx
-  have hq := (hB.2 q).mpr (rp_type_l I hZF hJ hpf hxf pair)
+  have hq := (hB.2 q).mpr (fillₛ rp_type_l via [])
   have value : Uv_d I A E z p x ↔ Branch_d A T x :=
     ⟨fun h s hs sub => Classical.byContradiction (fun hn => h s hs sub ((zero s hs).mpr hn)),
       fun h s hs sub hz => (zero s hs).mp hz (h s hs sub)⟩
@@ -93,6 +93,6 @@ theoremₛ universal_closed_l (hZF) .. (hB hA) (ha : M.CardinalLessOrEqual I A �
     ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   obtain_dep ⟨E,he⟩ := ha
   obtain_dep ⟨z,hz,hzω⟩ := hB.1.1.1
-  balance via [universal_closed_data_l I hZF hB hA he hJ hz hzω]
+  balance via [(fillₛ universal_closed_data_l via [])]
 
 end YesMetaZFC.SetTheory.Descriptive

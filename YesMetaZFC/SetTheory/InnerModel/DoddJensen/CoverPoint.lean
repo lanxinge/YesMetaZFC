@@ -47,8 +47,8 @@ theoremₛ Dj_lift_d.numbered_l (num : M.IsSetInjectionFromTo I e F δ)
   have sat a u p : Formula.satisfies (ρ a u p) φ ↔ ∃ y, M.mem y a ∧ Rd_entry_d y u p := by
     simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
-  have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (.existsMem _ (rd_entry0_delta_l ..))
-    (ρ E i f) (ρ F i e) (Fin.cases part (Fin.cases (g.fixed i ik) (fun _ => fe)))
+  have eq := m.delta_l Z hw φ (by closedₛ) (.existsMem _ (rd_entry0_delta_l ..))
+    (ρ E i f) (ρ F i e) (by rowₛ [part, g.fixed i ik, fe])
   obtain_dep ⟨y,ye,yi⟩ := (sat E i f).mp
     (eq.mpr ((sat F i e).mpr ⟨x,num.1.input_mem_of_pairMember xi,xi⟩))
   obtain_dep ⟨z,yz⟩ := m.value_l (m.trans E (m.src_l part) y ye)
@@ -59,7 +59,7 @@ theoremₛ Dj_lift_d.closed_l {p} (pf : Rd_entry_d p f j) (fn : Fn0_d δ δ f) (
   have m := g.toLr_map_d
   obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have low := (map.function_l Z hw m.trans tr src dst g.move g.move pf).mpr fn
-  obtain_dep ⟨y,yk,xy⟩ := low.2.1 x xk
+  chaseₛ [low] at x as ⟨y,yk,xy⟩
   exact ⟨y,yk,(m.entry_l Z hw (g.fixed x xk) (g.fixed y yk) pf).mp xy⟩
 
 namespace Dj_numbered_map_d
@@ -84,13 +84,13 @@ theoremₛ factor_l :
   case total =>
     intro x xe
     obtain_dep ⟨z,_,xz⟩ := mr.1.1.2.2 x xe
-    exact (pre xz).imp fun _ yz => ⟨z,xz,yz⟩
+    balance via []
   case unique =>
     rintro x _ y u ⟨z,xz,yz⟩ ⟨w,xw,uw⟩
-    exact ms.1.2 y u w (mr.1.1.1.2 x z w xz xw ▸ yz) uw
+    balance [ms.1.2]
   case bound =>
     rintro _ y _ ⟨_,_,yz⟩
-    exact ms.1.1.input_mem_of_pairMember yz
+    chaseₛ
   have comm x y z (xy : Rd_entry_d x y q) (yz : Rd_entry_d y z s) : Rd_entry_d x z r := by
     obtain_dep ⟨_,w,xw,yw⟩ := (edge x y).mp xy
     exact ms.1.1.1.2 y w z yw yz ▸ xw
@@ -112,7 +112,7 @@ theoremₛ capture_l {U} (num : M.IsSetFunctionFromTo I e F δ)
   have keep := right
   obtain_dep ⟨_,_,_,⟨_,_,_,_,_,_,_,_,ms⟩,_,_,read⟩ := keep
   obtainₛ u,fn,comp := ⟪s ∘ U⟫ via (fn0_function_l k seq),ms.1.1
-  obtainₛ g,gn,index := ⟪e ∘ u⟫ via fn,num
+  obtainₛ g,gn,index := ⟪e ∘ u⟫
   have low : Fn0_d ω ν g := by
     apply (fn0_of_function_l k gn).retarget_l
     intro i j ij
@@ -130,7 +130,7 @@ theoremₛ capture_l {U} (num : M.IsSetFunctionFromTo I e F δ)
   obtain_dep ⟨_,lim,_,_,_,_,early⟩ := left
   obtain_dep ⟨y,yx⟩ := (early x j xj).mpr (lim.1.transitive a ak j ja)
   obtain_dep ⟨t,yt,tx⟩ := via' y x yx
-  exact ⟨y,ms.1.2 t z x tx zx ▸ yt⟩
+  chaseₛ
 
 end Dj_numbered_map_d
 

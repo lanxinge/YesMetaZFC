@@ -29,13 +29,12 @@ noncomputable def cover_force_m {n} (B R z p t u s : Term n) : Formula 1 n :=
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (ht : t.freeSupport = []) (hu : u.freeSupport = []) (hs : s.freeSupport = []) :
     (cover_force_m B R z p t u s).FreeClosed :=
-  force_at_closed_l _ _ _ _ _ _ cover_body_closed_l (Fin.cases hs (Fin.cases hu (fun _ => ht))) hB hR hz hp
+  force_at_closed_l _ _ _ _ _ _ cover_body_closed_l (by rowₛ) hB hR hz hp
 
 theoremₛ cover_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z p t u s) : Formula.satisfies ρ (cover_force_m B R z p t u s) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) cover_body_m (cover_env_l (t.eval ρ) (u.eval ρ) (s.eval ρ)) (p.eval ρ) :=
-  (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ cover_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) _)
+  (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ cover_body_closed_l _ _ (by rowₛ) _)
 
 variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
 set_predicate Old_cover_d / old_cover_m (ω B R z b X t u p) in M using I :=
@@ -73,11 +72,11 @@ theoremₛ check_cover_reflect_l {b X A t s p} (hb : M.mem b B) (ht : Check_d M 
     intro a
     cases a with
     | free _ => exact htn
-    | bound i => exact Fin.cases hvn (Fin.cases hsn (Fin.cases htn (fun _ => htn))) i
+    | bound i => revert i; rowₛ
   have mp {φ ψ : Formula 1 4} (hφ : Forces_d M B R z (.imp φ ψ) η p) (hh : Forces_d M B R z φ η p) :
       Forces_d M B R z ψ η p := forces_mp_l hZF.1 (forces_regular_l O hZF φ η hη).1
         (forces_regular_l O hZF ψ η hη) hp.1 hp.2.1 hφ hh
-  have hmem := check_mem_force_l O hZF hb hv ht hp.1 hp.2.2 hx
+  haveₛ hmem := check_mem_force_l via [hp.1, hp.2.2]
   have h₁ := (forces_all_l hZF.1 _ ρ p).mp h v hvn
   have h₂ := mp h₁ ((forces_mem_l hZF.1 .newest (.bound 3) η p).mpr hmem)
   have h₃ := mp h₂ ((forces_mem_l hZF.1 .newest (.bound 2) η p).mpr hmem)

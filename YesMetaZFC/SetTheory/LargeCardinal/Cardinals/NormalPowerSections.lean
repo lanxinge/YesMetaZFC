@@ -38,35 +38,35 @@ theoremₛ nm_uncurry_l {κ n m D E X H g} (hn : M.IsOrdinal n) (hm : M.Successo
     have nt {i} (hi : M.mem i n) (e : i = n) : False := KP.mem_irrefl_d kp n (e ▸ hi)
     refine ⟨fs.ext_l Z.1 fu (fun i hi => ?_),p.1.2 n a b ((p.2 n a).mpr (Or.inr ⟨rfl,rfl⟩))
       ((q.2 n b).mpr (Or.inr ⟨rfl,rfl⟩))⟩
-    obtain_dep ⟨x,_,ix⟩ := fs.2.1 i hi
+    chaseₛ [fs] at i as ⟨x,_,ix⟩
     exact ⟨x,ix,((q.2 i x).mp ((p.2 i x).mpr (Or.inl ix))).elim id (fun h => (nt hi h.1).elim)⟩
   obtainₛ (point) f, ff, table := ⟪t ∈ E ↦ x ∈ X |
     ∃ s a h, a ∈ κ ∧ Nm_append_d(n, s, a, t) ∧ Rd_entry_d(s, h, g) ∧ Rd_entry_d(a, x, h)⟫ using I
   case value =>
     intro t ht
     obtain_dep ⟨s,a,fs,ha,app⟩ := nm_append_split_l Z hm ((he t).mp ht)
-    obtain_dep ⟨h,hh',sh⟩ := fg.2.2 s ((hd s).mpr fs)
-    obtain_dep ⟨x,_,ax⟩ := ((hh h).mp hh').2.2 a ha
+    chaseₛ [fg] at s as ⟨h,hh',sh⟩
+    chaseₛ [((hh h).mp hh')] at a as ⟨x,_,ax⟩
     refine ⟨x, ?_, ⟨s,a,h,ha,app,sh,ax⟩, ?_⟩
     · exact ((hh h).mp (fg.output_mem_of_pairMember sh)).output_mem_of_pairMember ax
     · intro y hy
       obtain_dep ⟨u,b,k,_,app',uk,by₀⟩ := hy
-      obtain ⟨rfl,rfl⟩ := unique (fg.input_mem_of_pairMember sh) (fg.input_mem_of_pairMember uk) app app'
+      obtain ⟨rfl,rfl⟩ := unique (by chaseₛ) (by chaseₛ) app app'
       have e := fg.1.2 s h k sh uk
       exact ((hh h).mp (fg.output_mem_of_pairMember sh)).1.2 a x y ax (e.symm ▸ by₀)
   refine ⟨f,fn0_of_function_l kp ff,fun s h => ?_⟩
   have read {h} (sh : Rd_entry_d s h g) : Nm_curry_value_d Z n κ X f s h := by
-    have sd := fg.input_mem_of_pairMember sh
-    have fh := (hh h).mp (fg.output_mem_of_pairMember sh)
+    chaseₛ as sd : M.mem s D
+    have fh := (hh h).mp (by chaseₛ)
     refine ⟨fn0_of_function_l kp fh,fun a x => ⟨?_,?_⟩⟩
     · intro ax
-      have ha := fh.input_mem_of_pairMember ax
+      chaseₛ as ha : M.mem a κ
       obtain_dep ⟨t,app,ft⟩ := nm_append_full_l Z hn hm ((hd s).mp sd) ha
-      exact ⟨ha,t,app,(table t x).mpr ⟨(he t).mpr ft,⟨s,a,h,ha,app,sh,ax⟩⟩⟩
+      balance via []
     · chaseₛ
-  refine ⟨fun sh => ⟨fg.input_mem_of_pairMember sh,read sh⟩,?_⟩
+  refine ⟨fun sh => ⟨by chaseₛ,read sh⟩,?_⟩
   rintro ⟨sd,fh,hs⟩
-  obtain_dep ⟨k,_,sk⟩ := fg.2.2 s sd
+  chaseₛ [fg] at s as ⟨k,_,sk⟩
   have hk := read sk
   have eq := (fn0_function_l kp hk.1).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fh).1.1
     (fun a x => (hk.2 a x).trans (hs a x).symm)
@@ -84,11 +84,11 @@ theoremₛ nm_curry_l {κ n m D E X H f} (hn hm hd) (he : ∀ s, M.mem s E ↔ F
     case value =>
       intro a ha
       obtain_dep ⟨t,app,ft⟩ := total a ha
-      obtain_dep ⟨x,_,tx⟩ := hf.2.1 t ((he t).mpr ft)
+      chaseₛ [hf] at t as ⟨x,_,tx⟩
       refine ⟨x, (hf.bound_l tx).2, ⟨t,app,tx⟩, ?_⟩
       intro y hy
       obtain_dep ⟨u,app',uy⟩ := hy
-      exact (fn0_function_l kp hf).1.2 t x y tx ((app.unique_l Z app') ▸ uy)
+      balance [fn0_function_l, app.unique_l]
     exact ⟨h,(hh h).mpr fh,fn0_of_function_l kp fh,read⟩
   obtainₛ (via [hh, fn0_function_l kp]) g, fg, read :=
     ⟪s ∈ D ↦ h ∈ H | Nm_curry_value_d(n, κ, X, f, s, h)⟫ using I
@@ -97,7 +97,7 @@ theoremₛ nm_curry_l {κ n m D E X H f} (hn hm hd) (he : ∀ s, M.mem s E ↔ F
     obtain_dep ⟨fh,read⟩ := sh
     obtain_dep ⟨fh',read'⟩ := sh'
     chaseₛ
-  exact ⟨g,fg,read⟩
+  balance via []
 
 /-- 等号和成员关系在两个实际函数截面上的正规超幂比较，精确给出
 原后继有限幂的比较。外层始终是原测度的旧元数有限幂。 -/
@@ -117,8 +117,8 @@ theoremₛ nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g'}
   have mn : M.mem m ω := by
     obtain_dep ⟨j,sj,hj⟩ := hw.1.2 n hn
     exact sj.eq Z.1 hm ▸ hj
-  have old := nm_power_ultra_l Z hw hκ wκ measure hn hd v
-  have new := nm_power_ultra_l Z hw hκ wκ measure mn he w
+  haveₛ old := nm_power_ultra_l via [v]
+  haveₛ new := nm_power_ultra_l via [w]
   obtainₛ C, read := ⟪t ∈ E | Rp_atom_d[b] (X, R, f, g, t)⟫ using I
   have ce : M.MemberSubset C E := fun t h => ((read t).mp h).1
   obtain_dep ⟨J,sections⟩ := nm_section_exists_l Z (κ := κ) (n := n) (R := C) (U := U) (S := S)
@@ -166,8 +166,8 @@ theoremₛ nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g'}
     · chaseₛ
     · rintro ⟨Q,hQ,qs⟩
       exact old.1.2.2.1 Q B hQ (fun s hs => by
-        chaseₛ) bd
-  refine wide.symm.trans ((w C).trans ((and_iff_right ce).trans ((nm_fubini_l Z hw hκ wκ measure hn hm space sections).trans ?_)))
+        balance via []) bd
+  refine wide.symm.trans ((w C).trans ((and_iff_right ce).trans ((fillₛ nm_fubini_l via []).trans ?_)))
   refine Iff.trans ?_ narrow
   refine ⟨fun ⟨A,hA,as⟩ => (v B).mpr ⟨bd,A,hA,fun s fs si => (bs s).mpr
     ⟨(hd s).mpr (fs.mono_target_l (measure.ultra.1.1 A hA)),as s fs si⟩⟩,?_⟩

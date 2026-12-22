@@ -13,14 +13,14 @@ namespace Definitional
 namespace Project
 namespace FunctionGraphEmbedding
 /-- 值关系进入函数图成员公式后的 bound 变量重排。 -/
-noncomputable def value {parameterCount : Nat} :
+noncomputable defₛ value {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 0 <| Fin.cases 2 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 end FunctionGraphEmbedding
 namespace RelationGraphEmbedding
 /-- 关系图成员公式中，原二元模式的输出、输入与参数位置。 -/
-noncomputable def value {parameterCount : Nat} :
+noncomputable defₛ value {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 0 <| Fin.cases 1 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
@@ -33,23 +33,23 @@ noncomputable def identityValue : BinarySchema 0 where
 noncomputable def constantValue : BinarySchema 1 where
   code := closedₛ Formula.extensionalEq (.bound 0) (.bound 2)
 /-- 给定函数图的逆值关系。 -/
-noncomputable def inverseValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable defₛ inverseValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- 两个函数图依次作用得到的复合值关系。 -/
-noncomputable def compositionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ compositionValue (𝒞) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 4))
 /--
 把输入输出值关系提升为函数图成员关系。
 新模式的输出是编码对；存在量词绑定原值关系的输出。
 -/
-noncomputable def functionGraph (𝒞 : OrderedPairConvention)
-    {parameterCount : Nat} (schema : BinarySchema parameterCount) :
+noncomputable defₛ functionGraph (𝒞)
+    {parameterCount} (schema : BinarySchema parameterCount) :
     BinarySchema parameterCount where
   code := closedₛ .existsE <| .conj (schema.code.erase.rename FunctionGraphEmbedding.value) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 end BinarySchema
 namespace Formula
 /-- 恒等值关系的解释就是对象相等。 -/
-theorem denote_identityValue_iff
+theoremₛ denote_identityValue_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 0) (input output : ℳ.Domain) :
     BinarySchema.identityValue.denote env input output ↔
       input = output := by
@@ -57,8 +57,8 @@ theorem denote_identityValue_iff
     Formula.satisfies_extensionalEq_iff_eq hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
 /-- 常值关系的解释就是输出等于固定参数。 -/
-theorem denote_constantValue_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+theoremₛ denote_constantValue_iff
+    .. (hExt) (env : Env ℳ 1) (input output) :
     BinarySchema.constantValue.denote env input output ↔
       output = env.bound 0 := by
   simp only [BinarySchema.constantValue, schema_eval,
@@ -66,8 +66,8 @@ theorem denote_constantValue_iff
     Term.eval_bound_zero_push, Term.eval_bound_two_push]
   rfl
 /-- 逆值关系交换原函数图中的输入输出。 -/
-theorem denote_inverseValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+theoremₛ denote_inverseValue_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ) (env input output) :
     (BinarySchema.inverseValue 𝒞).denote env input output ↔
       ℳ.PairMember 𝕀 output input (env.bound 0) := by
   simp only [BinarySchema.inverseValue, schema_eval,
@@ -76,8 +76,8 @@ theorem denote_inverseValue_iff
     Term.eval_bound_two_push]
   rfl
 /-- 复合值关系的解释就是存在一个中间函数值。 -/
-theorem denote_compositionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_compositionValue_iff
+    .. (𝕀) (env : Env ℳ 2) (input output) :
     (BinarySchema.compositionValue 𝒞).denote env input output ↔
       ∃ middle,
         ℳ.PairMember 𝕀 input middle (env.bound 0) ∧
@@ -88,20 +88,17 @@ theorem denote_compositionValue_iff
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push, Term.eval_bound_three_push]
   rfl
-private theorem reindex_functionGraphValue
+private theoremₛ reindex_functionGraphValue
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (input pair output : ℳ.Domain) : (((env.push input).push pair).push output).reindex
         (FunctionGraphEmbedding.value (parameterCount := parameterCount)) = (env.push input).push output := by
   rw [Env.mk.injEq]
   constructor
-  · funext entry
-    refine Fin.cases ?_ (fun previous => ?_) entry
-    · rfl
-    · refine Fin.cases ?_ (fun parameter => ?_) previous <;> rfl
+  · rowₛ
   · rfl
 /-- 函数图成员模式恰好编码原值关系中的一个输入输出对。 -/
-theorem denote_functionGraph_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (schema : BinarySchema parameterCount) (env : Env ℳ parameterCount) (input pair : ℳ.Domain) :
+theoremₛ denote_functionGraph_iff
+    .. {𝒞} (𝕀)
+    {parameterCount} (schema : BinarySchema parameterCount) (env input pair) :
     (schema.functionGraph 𝒞).denote env input pair ↔
       ∃ output,
         schema.denote env input output ∧
@@ -122,29 +119,26 @@ theorem denote_functionGraph_iff
 end Formula
 namespace UnarySchema
 /-- 从笛卡尔积中筛出满足给定可定义二元关系的有序对。 -/
-noncomputable def relationMember (𝒞 : OrderedPairConvention)
-    {parameterCount : Nat} (schema : BinarySchema parameterCount) :
+noncomputable defₛ relationMember (𝒞 : OrderedPairConvention)
+    {parameterCount} (schema : BinarySchema parameterCount) :
     UnarySchema parameterCount where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (schema.code.erase.rename RelationGraphEmbedding.value)
 /-- 从关系集合中筛出第一坐标属于固定源集的有序对。 -/
-noncomputable def restrictionMember (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable defₛ restrictionMember (𝒞) : UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) Term.newest) (.mem (.bound 1) (.bound 3))
 end UnarySchema
 namespace Formula
-private theorem reindex_relationGraphValue
+private theoremₛ reindex_relationGraphValue
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (pair left right : ℳ.Domain) : (((env.push pair).push left).push right).reindex
         (RelationGraphEmbedding.value (parameterCount := parameterCount)) = (env.push left).push right := by
   rw [Env.mk.injEq]
   constructor
-  · funext entry
-    refine Fin.cases ?_ (fun previous => ?_) entry
-    · rfl
-    · refine Fin.cases ?_ (fun parameter => ?_) previous <;> rfl
+  · rowₛ
   · rfl
 /-- 关系图成员模式精确表达一个编码坐标对满足原二元模式。 -/
-theorem satisfies_relationMember_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (schema : BinarySchema parameterCount) (env : Env ℳ parameterCount) (pair : ℳ.Domain) :
+theoremₛ satisfies_relationMember_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ)
+    {parameterCount} (schema : BinarySchema parameterCount) (env pair) :
     (UnarySchema.relationMember 𝒞 schema).denote env pair ↔
       ∃ left right,
         𝕀.Codes pair left right ∧
@@ -166,8 +160,8 @@ theorem satisfies_relationMember_iff
     rw [satisfies_rename]
     simpa only [reindex_relationGraphValue] using! hValue
 /-- 限制成员模式恰好筛出第一坐标属于固定源集的编码对。 -/
-theorem satisfies_restrictionMember_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
+theoremₛ satisfies_restrictionMember_iff
+    .. (𝕀) (env : Env ℳ 1) (pair) :
     (UnarySchema.restrictionMember 𝒞).denote env pair ↔
       ∃ input output,
         𝕀.Codes pair input output ∧
@@ -184,7 +178,7 @@ end Definitional
 open Definitional.Project
 namespace ZF
 /-- 可定义二元关系在给定载体上可集合化为精确的有序对关系。 -/
-theorem exists_setRelationOn_of_denote
+theoremₛ exists_setRelationOn_of_denote
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount) (carrier : ℳ.Domain) :
@@ -216,7 +210,7 @@ theorem exists_setRelationOn_of_denote
       subst selectedLeft
       subst selectedRight
       balance via []
-    · chaseₛ
+    · balance via []
   have hSetRelation : ℳ.IsSetRelation 𝕀 relation := by
     intro pair hPair
     rcases (hRelationMember pair).mp hPair with
@@ -248,8 +242,7 @@ theorem exists_setRelationOn_of_denote
     exact ⟨pair, hCode, (hRelationMember pair).mpr
       ⟨left, hLeft, right, hRight, hCode, hValue⟩⟩
 /-- ZF 中任意集合编码关系在任意源集上的限制都存在。 -/
-theorem exists_restriction {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation source : ℳ.Domain) :
+theoremₛ exists_restriction .. (hZF) (𝕀) (relation source : ℳ.Domain) :
     ∃ restriction,
       ℳ.IsRestrictionOf 𝕀
         restriction relation source := by
@@ -291,11 +284,11 @@ theorem exists_restriction {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
       ⟨pair, hCode, (hRestrictionSemantic pair).mpr
           ⟨hPair, input, output, hCode, hInput⟩⟩
 /-- 全定义且单值的可定义二元关系可收集为模型内部函数图。 -/
-theorem exists_setFunctionFromTo_of_denote
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount)
-    {source target : ℳ.Domain} (hTotal : ∀ input, ℳ.mem input source →
+theoremₛ exists_setFunctionFromTo_of_denote
+    .. (hZF)
+    {𝒞} (𝕀)
+    {parameterCount} (schema env)
+    {source target} (hTotal : ∀ input, ℳ.mem input source →
       ∃ output, schema.denote env input output) (hUnique : ∀ input, ℳ.mem input source → ∀ first second,
       schema.denote env input first →
       schema.denote env input second →
@@ -332,7 +325,7 @@ theorem exists_setFunctionFromTo_of_denote
       hUnique input hInput firstOutput secondOutput hFirstValue hSecondValue
     subst secondOutput
     balance [𝕀.unique]
-  rcases exists_functionalImageOn hZF (schema.functionGraph 𝒞) env source hGraphTotal hGraphUnique with
+  rcases (fillₛ exists_functionalImageOn via [hGraphTotal]) with
     ⟨function, hFunctionMembers⟩
   have hPairMember (input output : ℳ.Domain) :
       ℳ.PairMember 𝕀 input output function ↔
@@ -346,7 +339,7 @@ theorem exists_setFunctionFromTo_of_denote
         ⟨graphOutput, hValue, hGraphCode⟩
       rcases 𝕀.injective hPairCode hGraphCode with
         ⟨hInputEq, hOutputEq⟩
-      chaseₛ
+      balance via []
     · rintro ⟨hInput, hValue⟩
       rcases 𝕀.total input output with ⟨pair, hPairCode⟩
       refine ⟨pair, hPairCode, (hFunctionMembers pair).mpr ?_⟩
@@ -368,8 +361,8 @@ theorem exists_setFunctionFromTo_of_denote
   have hDomain : ℳ.IsDomainOf 𝕀 source function := by
     intro input
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   have hIntoTarget :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output target ∧
@@ -377,12 +370,12 @@ theorem exists_setFunctionFromTo_of_denote
     intro input hInput
     rcases hTotal input hInput with ⟨output, hOutput⟩
     exact ⟨output, by balance [hTarget] , (hPairMember input output).mpr ⟨hInput, hOutput⟩⟩
-  exact ⟨function, ⟨⟨hSetFunction, hDomain, hIntoTarget⟩, hPairMember⟩⟩
+  balance via []
 /-- 两个模型内部函数的复合仍可收集为模型内部函数。 -/
-theorem exists_compositionFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second source middle target : ℳ.Domain} (hFirst :
+theoremₛ exists_compositionFunction
+    .. (hZF)
+    {𝒞} (𝕀)
+    {first second source middle target} (hFirst :
       ℳ.IsSetFunctionFromTo 𝕀 first source middle) (hSecond :
       ℳ.IsSetFunctionFromTo 𝕀 second middle target) :
     ∃ composition,
@@ -429,10 +422,10 @@ theorem exists_compositionFunction
     Definitional.Project.Formula.denote_compositionValue_iff 𝕀]
   rfl
 /-- 两个模型内部单射的复合仍是模型内部单射。 -/
-theorem exists_compositionInjection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second source middle target : ℳ.Domain} (hFirst :
+theoremₛ exists_compositionInjection
+    .. (hZF)
+    {𝒞} (𝕀)
+    {first second source middle target} (hFirst :
       ℳ.IsSetInjectionFromTo 𝕀 first source middle) (hSecond :
       ℳ.IsSetInjectionFromTo 𝕀 second middle target) :
     ∃ composition,
@@ -442,18 +435,8 @@ theorem exists_compositionInjection
   refine ⟨composition, hComposition, ?_⟩
   chaseₛ
 /-- 可定义值关系若还满足输入单射性，就生成模型内部单射。 -/
-theorem exists_setInjectionFromTo_of_denote
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount)
-    {source target : ℳ.Domain} (hTotal : ∀ input, ℳ.mem input source →
-      ∃ output, schema.denote env input output) (hUnique : ∀ input, ℳ.mem input source → ∀ first second,
-      schema.denote env input first →
-      schema.denote env input second →
-      first = second) (hTarget : ∀ input output,
-      ℳ.mem input source →
-      schema.denote env input output →
-      ℳ.mem output target) (hInjective : ∀ first second output,
+theoremₛ exists_setInjectionFromTo_of_denote
+    .. (hZF) (𝕀) (schema env) (hTotal hUnique hTarget) (hInjective : ∀ first second output,
       ℳ.mem first source →
       ℳ.mem second source →
       schema.denote env first output →
@@ -464,25 +447,10 @@ theorem exists_setInjectionFromTo_of_denote
   rcases (fillₛ exists_setFunctionFromTo_of_denote via [𝕀]) with
     ⟨function, hFunction, hPairMember⟩
   refine ⟨function, hFunction, ?_⟩
-  chaseₛ
+  balance via []
 /-- 可定义值关系若在目标上满射，就生成模型内部双射。 -/
-theorem exists_setBijectionFromTo_of_denote
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount)
-    {source target : ℳ.Domain} (hTotal : ∀ input, ℳ.mem input source →
-      ∃ output, schema.denote env input output) (hUnique : ∀ input, ℳ.mem input source → ∀ first second,
-      schema.denote env input first →
-      schema.denote env input second →
-      first = second) (hTarget : ∀ input output,
-      ℳ.mem input source →
-      schema.denote env input output →
-      ℳ.mem output target) (hInjective : ∀ first second output,
-      ℳ.mem first source →
-      ℳ.mem second source →
-      schema.denote env first output →
-      schema.denote env second output →
-      first = second) (hSurjective : ∀ output, ℳ.mem output target →
+theoremₛ exists_setBijectionFromTo_of_denote
+    .. (hZF) (𝕀) (schema env) (hTotal hUnique hTarget hInjective) (hSurjective : ∀ output, ℳ.mem output target →
       ∃ input, ℳ.mem input source ∧
         schema.denote env input output) :
     ∃ function,
@@ -490,13 +458,12 @@ theorem exists_setBijectionFromTo_of_denote
   rcases (fillₛ exists_setFunctionFromTo_of_denote via [𝕀]) with
     ⟨function, hFunction, hPairMember⟩
   refine ⟨function, ⟨hFunction, ?_⟩, ?_⟩
-  · chaseₛ
+  · balance via []
   · intro output hOutput
-    chaseₛ
+    balance via []
 /-- 任意集合上的恒等关系可收集为模型内部双射。 -/
-theorem exists_identityBijection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (set : ℳ.Domain) :
+theoremₛ exists_identityBijection
+    .. (hZF) (𝕀) (set : ℳ.Domain) :
     ∃ function,
       ℳ.IsSetBijectionFromTo 𝕀 function set set := by
   let env : Env ℳ 0 := {
@@ -517,15 +484,15 @@ theorem exists_identityBijection
   · intro first second output _ _ hFirst hSecond
     rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
       at hFirst hSecond
-    exact hFirst.trans hSecond.symm
+    balance [hFirst.trans]
   · intro output hOutput
     exact ⟨output, hOutput, (Definitional.Project.Formula.denote_identityValue_iff
         hZF.1 env output output).mpr rfl⟩
 /-- 子集包含映射可由恒等函数图实现为模型内部单射。 -/
-theorem exists_inclusionInjection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target : ℳ.Domain} (hSubset : ∀ value, ℳ.mem value source → ℳ.mem value target) :
+theoremₛ exists_inclusionInjection
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target} (hSubset : ∀ value, ℳ.mem value source → ℳ.mem value target) :
     ∃ function,
       ℳ.IsSetInjectionFromTo 𝕀 function source target := by
   rcases exists_identityBijection hZF 𝕀 source with
@@ -534,10 +501,10 @@ theorem exists_inclusionInjection
     hIdentity.1.2⟩⟩
   chaseₛ
 /-- 任意固定目标值都给出从源集到目标集的常值函数。 -/
-theorem exists_constantFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target value : ℳ.Domain} (hValue : ℳ.mem value target) :
+theoremₛ exists_constantFunction
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target value} (hValue : ℳ.mem value target) :
     ∃ function,
       ℳ.IsSetFunctionFromTo 𝕀 function source target ∧
         ∀ input output,
@@ -555,7 +522,7 @@ theorem exists_constantFunction
         intro input _ first second hFirst hSecond
         rw [Definitional.Project.Formula.denote_constantValue_iff hZF.1]
           at hFirst hSecond
-        exact hFirst.trans hSecond.symm) (by
+        balance [hFirst.trans]) (by
         intro input output _ hOutput
         rw [Definitional.Project.Formula.denote_constantValue_iff hZF.1] at hOutput
         simpa [hOutput] using hValue) with
@@ -564,10 +531,10 @@ theorem exists_constantFunction
   rw [hPairs input output,
     Definitional.Project.Formula.denote_constantValue_iff hZF.1]
 /-- 任意两个单元素集之间都有模型内部双射。 -/
-theorem exists_bijectionBetweenSingletons
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target sourceValue targetValue : ℳ.Domain} (hSource : ℳ.IsSingletonOf source sourceValue) (hTarget : ℳ.IsSingletonOf target targetValue) :
+theoremₛ exists_bijectionBetweenSingletons
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target sourceValue targetValue} (hSource : ℳ.IsSingletonOf source sourceValue) (hTarget : ℳ.IsSingletonOf target targetValue) :
     ∃ function,
       ℳ.IsSetBijectionFromTo 𝕀 function source target := by
   have hTargetValue : ℳ.mem targetValue target := (hTarget targetValue).mpr rfl
@@ -575,18 +542,18 @@ theorem exists_bijectionBetweenSingletons
     ⟨function, hFunction, hPairs⟩
   refine ⟨function, ⟨hFunction, ?_⟩, ?_⟩
   · intro first second output hFirst hSecond
-    have hFirstSource : ℳ.mem first source := by chaseₛ
-    have hSecondSource : ℳ.mem second source := by chaseₛ
+    have hFirstSource : ℳ.mem first source := by balance via []
+    have hSecondSource : ℳ.mem second source := by balance via []
     exact ((hSource first).mp hFirstSource).trans <| ((hSource second).mp hSecondSource).symm
   · intro output hOutput
     have hOutputEq := (hTarget output).mp hOutput
     have hSourceValue : ℳ.mem sourceValue source := (hSource sourceValue).mpr rfl
-    chaseₛ
+    balance via []
 /-- 模型内部双射的逆关系可收集，并保留精确的反向图刻画。 -/
-theorem exists_inverseBijectionWithPairs
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {function source target : ℳ.Domain} (hFunction :
+theoremₛ exists_inverseBijectionWithPairs
+    .. (hZF)
+    {𝒞} (𝕀)
+    {function source target} (hFunction :
       ℳ.IsSetBijectionFromTo 𝕀 function source target) :
     ∃ inverse,
       ℳ.IsSetBijectionFromTo 𝕀 inverse target source ∧
@@ -630,25 +597,22 @@ theorem exists_inverseBijectionWithPairs
   rw [hPairs output input,
     Definitional.Project.Formula.denote_inverseValue_iff 𝕀]
   constructor
-  · exact fun h => h.2
+  · balance via []
   · intro hPair
-    exact ⟨hFunction.1.1.output_mem_of_pairMember hPair, hPair⟩
+    exact ⟨by chaseₛ, hPair⟩
 /-- 模型内部双射的逆关系仍可收集为模型内部双射。 -/
-theorem exists_inverseBijection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {function source target : ℳ.Domain} (hFunction :
-      ℳ.IsSetBijectionFromTo 𝕀 function source target) :
+theoremₛ exists_inverseBijection
+    .. (hZF) (𝕀) (hFunction) :
     ∃ inverse,
       ℳ.IsSetBijectionFromTo 𝕀 inverse target source := by
-  rcases exists_inverseBijectionWithPairs hZF 𝕀 hFunction with
+  rcases (fillₛ exists_inverseBijectionWithPairs via []) with
     ⟨inverse, hInverse, _⟩
-  exact ⟨inverse, hInverse⟩
+  balance via []
 /-- 两个模型内部双射的复合仍可收集为模型内部双射。 -/
-theorem exists_compositionBijection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second source middle target : ℳ.Domain} (hFirst :
+theoremₛ exists_compositionBijection
+    .. (hZF)
+    {𝒞} (𝕀)
+    {first second source middle target} (hFirst :
       ℳ.IsSetBijectionFromTo 𝕀 first source middle) (hSecond :
       ℳ.IsSetBijectionFromTo 𝕀 second middle target) :
     ∃ composition,
@@ -755,11 +719,11 @@ theorem functionFromTo_of_disjoint
     · rcases hSecond with hSecondLeft | hSecondRight
       · balance [hLeft.1.2]
       · exact False.elim <| hDisjoint input
-          ⟨hLeft.input_mem_of_pairMember hFirstLeft,
+          ⟨by chaseₛ,
             hRight.input_mem_of_pairMember hSecondRight⟩
     · rcases hSecond with hSecondLeft | hSecondRight
       · exact False.elim <| hDisjoint input
-          ⟨hLeft.input_mem_of_pairMember hSecondLeft,
+          ⟨by chaseₛ,
             hRight.input_mem_of_pairMember hFirstRight⟩
       · balance [hRight.1.2]
   have hDomain : ℳ.IsDomainOf 𝕀 source function := by

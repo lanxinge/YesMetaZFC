@@ -41,8 +41,8 @@ theoremₛ Qs_tree_d.branch_l {φ : Formula 1 4}
     have eq := typed.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fq₀)
     subst m
     obtain_dep ⟨_,_,fs₀,_,fv₀,fw₀⟩ := cols₀.functions_l hZF base.letters fq₀
-    have fe₀ := se₀.function_l I hZF base.enumeration fs₀
-    have ff₀ := sf₀.function_l I hZF base.conditions fs₀
+    haveₛ fe₀ := se₀.function_l via [base.enumeration]
+    haveₛ ff₀ := sf₀.function_l via [base.conditions]
     obtain_dep ⟨_,ss,_,vv,ww⟩ := cols₀.mono_l hZF cols sub
     exact_pack ⟨e₀,f₀,v₀,w₀,check,(ds_restrict_iff_l I fe₀ fe.1).mpr (se₀.mono_l I se ss),
       (ds_restrict_iff_l I ff₀ ff.1).mpr (sf₀.mono_l I sf ss),
@@ -160,8 +160,8 @@ theoremₛ Qs_tree_d.extension_complete_l {φ} (hc : φ.FreeClosed)
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I source trans
-  have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf O
-  have hUZFC := preserves_zfc_l O' hZFC generic
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, ni, O]
+  haveₛ hUZFC := preserves_zfc_l via []
   have hU := ZFC.models_zf_l hUZFC
   have hw' : U.IsOmega (j ω.val) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
   obtain_dep ⟨source',trans',native',G,_,e,point,onto,elem,trace,g,values⟩ :=
@@ -177,12 +177,12 @@ theoremₛ Qs_tree_d.extension_complete_l {φ} (hc : φ.FreeClosed)
   have name' := (em_name_l native.1 native'.1 f elem).mp name
   have certificate' := image_zc_model_l j ji jf hZF hU hw hw' certificate
   -- 原有限节点及内部证书全部搬运，允许在目标中构造新的无限枝。
-  have sh' := image_sh_tree_l hZF hU j ji jf hw hw' sh
-  have gn' := image_gn_tree_l j ji jf hZF hU hw hw' gn
-  have joint' := image_jt_tree_l hZF hU j ji jf hw hw' joint
-  have link' := image_nr_link_l hZF hU j ji jf hw hw' joint link
-  have tree' := image_qs_tree_l hZF hU j ji jf hc hw hw' tree
-  have params' := image_jt_params_l hZF hU j ji jf params
+  haveₛ sh' := image_sh_tree_l via []
+  haveₛ gn' := image_gn_tree_l via []
+  haveₛ joint' := image_jt_tree_l via []
+  haveₛ link' := image_nr_link_l via []
+  haveₛ tree' := image_qs_tree_l via [tree]
+  haveₛ params' := image_jt_params_l via [hZF]
   obtain_dep ⟨_,_,_,_,_,q,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fq,branch,cols,_⟩ :=
     tree'.complete_l hUZFC hc source' trans' (f ω) (f P) (f V) (f σ) (f a₀) (f p₀) (f b₀) (f τ)
       hw' certificate' O'' g sh' gn' joint' link' params' ((trace p₀).mpr hp₀) ((trace b₀).mpr hb)
@@ -236,7 +236,7 @@ theoremₛ qs_value_l {φ} (hc : φ.FreeClosed)
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
   have small := ZFC.models_zf_l (h.theory.native_l I hZF hw)
   obtain_dep ⟨o,i,k,b,τ,p₀,empty,oi,ok,ib,kτ,op,_,hwB,τ',ττ,named,b',p',bb,pp,bG,pG⟩ :=
-    nr_value_l hZF source trans native ω P V hw h O fe ff fx fu fv fw accepted run
+    (fillₛ nr_value_l via [])
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
@@ -305,7 +305,7 @@ theoremₛ Qs_tree_d.sound_l {φ} (hc : φ.FreeClosed)
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have base : Branch_d Fn An q' := fun q hq sub => ((tree.nodes q).mp (branch' q hq sub)).1
   obtain_dep ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' base
-  have signed := ((tree.branch_l hZF hw fq' cols' qe qf).mp branch').2
+  have signed := ((fillₛ tree.branch_l via []).mp branch').2
   obtain_dep ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,closed⟩ :=
     jt_model_l hZF hw source trans native P V O sh gn joint params fq branch
   obtain ⟨qe₀,qf₀⟩ := link.projections.compatible_l hZF cols se pg gf
@@ -313,17 +313,17 @@ theoremₛ Qs_tree_d.sound_l {φ} (hc : φ.FreeClosed)
   subst e₀
   have eqf := qf₀.unique_l I hZF.1 qf
   subst f₀
-  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
+  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := fillₛ hull.collapse_l via []
   obtain ⟨i,iσ⟩ := σC
   obtain_dep ⟨k,ka⟩ := aC
-  obtain_dep ⟨σ',hσ',imageσ⟩ := collapse.collapse.function.2.1 σ.val (constants i σ.val iσ)
-  obtain_dep ⟨a',ha',imagea⟩ := collapse.collapse.function.2.1 a₀.val (constants k a₀.val ka)
+  chaseₛ [collapse.collapse.function, (constants i σ.val iσ)] at σ.val as ⟨σ',hσ',imageσ⟩
+  chaseₛ [collapse.collapse.function, (constants k a₀.val ka)] at a₀.val as ⟨a',ha',imagea⟩
   obtain_dep ⟨hwB,τ',b',p',bG,pG,force,named⟩ := qs_value_l hZF hc source trans native.1 ω P V σ a₀ hw collapse O
     fe ff fx fu fv fw accepted run signed ⟨σ',hσ'⟩ ⟨a',ha'⟩ imageσ imagea
   refine_pack ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,count,closed,collapse,?_,
     hwB,⟨σ',hσ'⟩,⟨a',ha'⟩,τ',b',p',imageσ,imagea,bG,pG,force,named⟩
   intro i z iz
-  obtain_dep ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
+  chaseₛ [collapse.collapse.function] at z as ⟨z',_,zz⟩
   exact ⟨z',zz,(collapse.inverse_entries z z').mpr zz⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -351,8 +351,7 @@ theoremₛ qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClos
       ∃ link : Nr_link_d hZF joint V de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An,
       ∃ positive negative, Qs_tree_d hZF (φ true) link.tree σ a₀ positive ∧ Qs_tree_d hZF (φ false) link.tree σ a₀ negative := by
   let params : Fin 3 → M.Domain := fun i => [A₀,σ,a₀].get i
-  obtain_dep ⟨C,registered,points,cover⟩ := jt_params_finite_l hZF hw hP hV fb params
-    (Fin.cases hA (Fin.cases hσ (Fin.cases ha₀ (fun i => Fin.elim0 i))))
+  obtain_dep ⟨C,registered,points,cover⟩ := jt_params_finite_l hZF hw hP hV fb params (by rowₛ)
   obtain_dep ⟨Z,W,Y,a,b,c',d',l,r,F,A,joint⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
     sh.sequences gn.sequences sh.tree gn.tree
   obtain_dep ⟨de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link⟩ := nr_link_l hZF hw joint V

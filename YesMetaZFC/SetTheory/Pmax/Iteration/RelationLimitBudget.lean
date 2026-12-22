@@ -38,13 +38,13 @@ theoremₛ il_pair_limit_budget_l
         Il_budget_d (M := smdl_structure_l I (R := S) sub.source.2.1)
           ⟨κ',sub.subset κ' k'⟩ ⟨m,m'⟩ ⟨H',sub.subset H' h'⟩ ∧
         Id_ideal_d (M := smdl_structure_l I (R := S) sub.source.2.1) ⟨κ',sub.subset κ' k'⟩ ⟨J',sub.subset J' j'⟩ := by
-  have fu := cp.elementary i u c₀ X₀ R₀ iu ic x₀
-  have fv := cq.elementary i v d₀ Y₀ S₀ iv id y₀
+  haveₛ fu := cp.elementary via []
+  haveₛ fv := cq.elementary via []
   obtain_dep ⟨l,fl,ls⟩ := smap_comp_l I Z fu iso
-  obtain_dep ⟨a₀,_,ka⟩ := fu.1.1.2.2 κ₀ k₀
-  obtain_dep ⟨κ',_,kk⟩ := fv.1.1.2.2 κ k
-  obtain_dep ⟨H',_,hh⟩ := fv.1.1.2.2 H h
-  obtain_dep ⟨J',_,jj⟩ := fv.1.1.2.2 J j
+  chaseₛ [fu.1] at κ₀ as ⟨a₀,_,ka⟩
+  chaseₛ [fv.1] at κ as ⟨κ',_,kk⟩
+  chaseₛ [fv.1] at H as ⟨H',_,hh⟩
+  chaseₛ [fv.1] at J as ⟨J',_,jj⟩
   have aκ := (vals a₀ κ').mpr ⟨i,u,v,g,κ₀,κ,iu,iv,ig,ka,same,kk⟩
   have kl := (ls κ₀ κ').mpr ⟨k₀,a₀,ka,aκ⟩
   have exX : Rf_ext_d I X₀ R₀ := fun a ha b hb same => congrArg Subtype.val
@@ -52,13 +52,13 @@ theoremₛ il_pair_limit_budget_l
   have exY : Rf_ext_d I Y₀ S₀ := fun a ha b hb same => congrArg Subtype.val
     (kpY.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => same x.val x.property))
   have clo := il_native_budget_image_l Z hw y₀ sub.source exY fv ⟨κ,k⟩
-    ⟨a,fv.1.1.input_mem_of_pairMember am⟩ ⟨H,h⟩ kk am hh budget
+    ⟨a,by chaseₛ⟩ ⟨H,h⟩ kk am hh budget
   have js := il_native_ideal_image_l Z hw y₀ sub.source fv kk jj ideal
   have jD := (cut J').mpr ((fv.relation_l I Z hw y₀ sub.source jj am).mp ja)
   exact_pack ⟨l,κ',H',J',fl,kl,kk,hh,jj,thX.map_l I Z hw x₀ sub.target fl,thY.map_l I Z hw y₀ sub.source fv,
     il_uniform_image_l Z hw x₀ sub.target exX (fl.extensional_l Z hw x₀ sub.target exX) fl kl unX,
     il_uniform_image_l Z hw y₀ sub.source exY (fv.extensional_l Z hw y₀ sub.source exY) fv kk unY,
     fl.native_models_l Z hw x₀ sub.target kpX,fv.native_models_l Z hw y₀ sub.source kpY,
-    fl.1.1.output_mem_of_pairMember kl,(cut H').mpr clo.2.2.1,jD,fv.1.1.output_mem_of_pairMember am,clo,js⟩
+    fl.1.1.output_mem_of_pairMember kl,(cut H').mpr clo.2.2.1,jD,by chaseₛ,clo,js⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -38,7 +38,7 @@ theoremₛ Dj_key_d.no_initial_l {Y V f}
   have h' := (dj_history0_iff_l k).mp hist
   obtain_dep ⟨_, B, _, _, _, last⟩ := h'.at_l ni
   obtain_dep ⟨ξ, oξ, ξs, miss⟩ :=
-    dj_initial_strict_iterates_l Z h' tail' init ne last ((tailMap.at_l nn).mpr end')
+    (fillₛ dj_initial_strict_iterates_l via [(tailMap.at_l nn).mpr end'])
   have zn := reg.isCardinal.1.empty_mem_of_nonempty k ⟨θ, tn⟩ zero
   have zi := (suc z).mpr (.inl zn)
   obtain_dep ⟨_, ij⟩ := h.map_l zi ni (.inr zn)
@@ -47,7 +47,7 @@ theoremₛ Dj_key_d.no_initial_l {Y V f}
   obtain_dep ⟨_, _, ls⟩ := (h.stages _ _ _ _ _ _ end').1.level
   obtain_dep ⟨_, _, lb⟩ := (h'.stages _ _ _ _ _ _ last).1.level
   have tb := ja_value_trans_l K₀ lb
-  obtain_dep ⟨v, vb, xv⟩ := cp.inject.1.2.2 ξ ξs
+  chaseₛ [cp.inject] at ξ as ⟨v, vb, xv⟩
   rcases cp.ordinal_progress_l Z sx sy (ja_value_trans_l K₀ ls) tb oξ xv with eq | lt
   · exact miss (eq.symm ▸ vb)
   · balance [miss, tb]
@@ -71,7 +71,7 @@ theoremₛ Dj_key_d.no_parameter_l {Y V f u q}
   have last := (tailMap.at_l nn).mpr end'
   have zn := reg.isCardinal.1.empty_mem_of_nonempty k ⟨θ, tn⟩ zero
   have zi := (suc z).mpr (.inl zn)
-  obtain_dep ⟨t, _, zt⟩ := re.inject.1.2.2 z zi
+  chaseₛ [re.inject] at z as ⟨t, _, zt⟩
   obtain rfl := re.root_l ti zero zt
   obtain_dep ⟨_, _, root⟩ := h.root_at_l ⟨ν, ni⟩ zero
   obtain_dep ⟨j, leg⟩ := h.map_l zi ni (.inr zn)
@@ -81,7 +81,7 @@ theoremₛ Dj_key_d.no_parameter_l {Y V f u q}
   obtain_dep ⟨w, sq, src, dst, cp⟩ := h.copy_leg_l Z tail' m.2.2.1 vy emb dt zero leg next end' last
   obtain_dep ⟨r, _, _, _, _, _, _, _, ur, fin, ord, _⟩ := h.generator_range_l Z hw leg root end' std.1
   obtain_dep ⟨_, _, _, _, _, _, g'⟩ := emb
-  obtain_dep ⟨s, _, qs⟩ := (h.arrow_function_l forward at' end').2.2 q (g'.inject.1.output_mem_of_pairMember uq)
+  chaseₛ [(h.arrow_function_l forward at' end')] at q as ⟨s, _, qs⟩
   have rs := sq _ _ _ _ uq ur qs
   obtain_dep ⟨r', _, pr'⟩ := (h.arrow_function_l forward at' end').2.2 p
     ((h.arrow_function_l initial root at').output_mem_of_pairMember vp)

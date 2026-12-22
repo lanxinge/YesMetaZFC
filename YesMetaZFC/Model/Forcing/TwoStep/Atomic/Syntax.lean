@@ -30,7 +30,7 @@ theoremₛ iter_eq_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} 
       Iter_eq_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (p.eval ρ) (s.eval ρ) (u.eval ρ) (v.eval ρ) := by
   simp only [iter_eq_read_l hE, Iter_eq_check_d, Iter_eq_d]
   apply forces_env_l hE iter_eq_body_m iter_eq_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+  rowₛ
 
 variable {M : SetTheory.Structure.{u}} in
 set_predicate Curry_eq_d[M] / curry_eq_m (B R z A T C S x) in M :=

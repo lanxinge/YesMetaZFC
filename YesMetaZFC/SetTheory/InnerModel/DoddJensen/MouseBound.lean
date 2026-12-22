@@ -30,7 +30,7 @@ theoremₛ Dj_short_d.mono_l {k} {η} (h : Dj_short_d k ω η s) (le : M.MemberS
 
 theoremₛ Dj_short_d.mouse_l {k} (h : Dj_short_d k ω θ s) : Dj_mouse_code_d k ω s := by
   obtain_dep ⟨D, X, U, _, _, _, t, m, _⟩ := h
-  exact ⟨D, X, U, t, m⟩
+  balance via []
 
 theoremₛ Dj_gen1_d.enlarge_l (K : M.Models KPi) {D X U ρ p ν}
     (st : Dj_stage_d D X U) (g : Dj_gen1_d (KPi.models_iff_l.mp K).1 ω D X U ρ p)
@@ -57,7 +57,7 @@ theoremₛ Ra_generated_d.bound_l {X U ρ p μ} (hw : M.IsOmega ω)
     (size : M.CardinalLessOrEqual I ρ μ) : M.CardinalLessOrEqual I X μ := by
   obtain_dep ⟨_, _, _, _, _, ob, order, add, hull⟩ := g
   obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l Z hw ob order
-  exact ZFC.fc_hull_bound_l I C hw inf fn inf.2 (ZF.infinite_insert_l I Z hw inf size add) closed
+  exact fillₛ ZFC.fc_hull_bound_l via [inf.2, ZF.infinite_insert_l I Z hw inf size add]
 
 theoremₛ Dj_short_d.small_l {H} (hw) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hh : H_d I θ H) (h : Dj_short_d k ω θ s) : M.mem s H := by

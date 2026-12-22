@@ -24,7 +24,7 @@ set_option autoImplicit false
 /-! ## 外部有限条件 -/
 
 /-- 标准有限图的成员条件。 -/
-noncomputable def standard_sequence_member_condition {free : SetContext} (start : Nat) :
+noncomputable defₛ standard_sequence_member_condition {free} (start : Nat) :
     List (SetOpenTerm free) → SetOpenTerm free → SetOpenFormula free :=
   fun elements member =>
     match elements with
@@ -34,7 +34,7 @@ noncomputable def standard_sequence_member_condition {free : SetContext} (start 
           standard_sequence_member_condition (start + 1) rest member
 
 /-- 标准有限图的坐标成员条件。 -/
-noncomputable def standard_sequence_pair_member_condition {free : SetContext} (start : Nat) :
+noncomputable defₛ standard_sequence_pair_member_condition {free} (start) :
     List (SetOpenTerm free) → SetOpenTerm free → SetOpenTerm free →
       SetOpenFormula free :=
   fun elements index value =>
@@ -227,7 +227,7 @@ private theoremₛ pair_condition_unique
             start [] index second
       have hSource : [source] ⊢ₘ[T] source :=
         FirstOrder.Derives.assumption List.mem_cons_self
-      have hFalse : [source] ⊢ₘ[T] Formula.falsum := by
+      have hFalse : [source] ⊢ₘ[T] ⊥ₘ := by
         simpa [source, standard_sequence_pair_member_condition] using
           FirstOrder.Derives.conj_elim_left hSource
       balance [FirstOrder.Derives.falsum_elim]
@@ -356,7 +356,7 @@ end FiniteSequenceSemantics
 theoremₛ standard_sequence_from_member_iff
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     (member : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       (member ∈ₘ standard_sequence_from start elements) ↔ₘ
@@ -562,13 +562,13 @@ theoremₛ standard_sequence_from_is_function
           (FreshVariable.extendContext SetSort.set Γ))
     let input : SetOpenTerm (SetSort.set :: SetSort.set ::
         SetSort.set :: free) :=
-      .fvar (.there (.there .here))
+      vₘ[.there (.there .here)]
     let left : SetOpenTerm (SetSort.set :: SetSort.set ::
         SetSort.set :: free) :=
-      .fvar (.there .here)
+      vₘ[.there .here]
     let right : SetOpenTerm (SetSort.set :: SetSort.set ::
         SetSort.set :: free) :=
-      .fvar .here
+      vₘ[.here]
     let liftedElements : List (SetOpenTerm (SetSort.set :: SetSort.set ::
         SetSort.set :: free)) :=
       elements.map (fun element =>

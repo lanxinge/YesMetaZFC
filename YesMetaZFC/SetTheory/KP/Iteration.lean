@@ -59,7 +59,7 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
         ((read i x).mp ix).resolve_left fun ⟨p,_,hp⟩ => hz p hp
       have typed : M.IsSetFunctionFromTo I H d X :=
         ⟨seq.2.1,seq.2.2,fun i hi => by
-          chaseₛ [seq.2]⟩
+          balance via [seq.2]⟩
       apply (stage z).mpr
       refine_pack ⟨d,H,dz,od,fn0_of_function_l K typed,atz,?_⟩
       intro i _ j _ ji x _ y _ ix jy
@@ -71,8 +71,8 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨d,H,dn,od,ff,atz,step⟩ := (stage n).mp ih
       have eq := Structure.SuccessorOf.eq K.1 dn mn
       subst d
-      obtain_dep ⟨v,vX,nv⟩ := ff.2.1 n mn.predecessor_mem
-      obtain_dep ⟨w,wX,vw⟩ := fn.2.1 v vX
+      chaseₛ [ff, mn.predecessor_mem] at n as ⟨v,vX,nv⟩
+      chaseₛ [fn] at v as ⟨w,wX,vw⟩
       obtain_dep ⟨s,os,sm⟩ := KP.ordinal_successor_l K od
       have hf := fn0_function_l K ff
       obtain_dep ⟨G,seq,read⟩ := (show M.IsSequenceOfLength I H m from ⟨od,hf.1,hf.2.1⟩).exists_append K I os sm
@@ -82,21 +82,21 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
           obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
           refine ⟨x,?_,ix⟩
           rcases (read i x).mp ix with old | ⟨_,rfl⟩
-          · exact hf.output_mem_of_pairMember old
+          · chaseₛ
           · exact wX⟩
       apply (stage m).mpr
       refine_pack ⟨s,G,sm,os,fn0_of_function_l K typed,(read z a).mpr (.inl atz),?_⟩
       intro i _ j _ ji x xX y yX ix jy
       rcases (read j y).mp jy with old | ⟨ej,ey⟩
-      · have jm := hf.input_mem_of_pairMember old
+      · chaseₛ as jm : M.mem j m
         have im := od.transitive j jm i ji.predecessor_mem
         have ix' := ((read i x).mp ix).resolve_right fun e => KP.mem_irrefl_d K m (e.1 ▸ im)
-        exact step i im j jm ji x xX y yX ix' old
+        balance [step]
       · subst j y
         have ei := Structure.SuccessorOf.predecessor_eq K.1 (od.mem ji.predecessor_mem) ji mn
         subst i
         have old := ((read n x).mp ix).resolve_right fun e => KP.mem_irrefl_d K m (e.1 ▸ mn.predecessor_mem)
-        exact (hf.1.2 n x v old nv).symm ▸ vw
+        chaseₛ
   let ψ : S1_binary 4 := ⟨{
     code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <|
       .conj (ki_run_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) <|
@@ -144,15 +144,15 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨d',H',r',md',mw⟩ := (value m w).mp hw'
       have nd := r.1.transitive m md n mn.predecessor_mem
       have nd' := r'.1.transitive m md' n mn.predecessor_mem
-      obtain_dep ⟨x,xX,nx⟩ := r.2.1.2.1 n nd
-      obtain_dep ⟨y,yX,ny⟩ := r'.2.1.2.1 n nd'
+      chaseₛ [r.2.1] at n as ⟨x,xX,nx⟩
+      chaseₛ [r'.2.1] at n as ⟨y,yX,ny⟩
       chaseₛ [r.2.2, r.2, r'.2.2, r'.2]
   obtain_dep ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
     obtain_dep ⟨d,G,dn,r⟩ := stages n hn
-    obtain_dep ⟨v,_,nv⟩ := r.2.1.2.1 n dn.predecessor_mem
+    chaseₛ [r.2.1, dn.predecessor_mem] at n as ⟨v,_,nv⟩
     exact ⟨v,(value n v).mpr ⟨d,G,r,dn.predecessor_mem,nv⟩⟩) unique (fun n _ v hv => by
       obtain_dep ⟨d,G,r,_,nv⟩ := (value n v).mp hv
-      exact (r.2.1.bound_l nv).2)
+      chaseₛ [r.2])
   obtain_dep ⟨e,he,ew⟩ := hw.1.1
   have zw := ze e he ▸ ew
   obtain_dep ⟨d,G,dz,r⟩ := stages z zw

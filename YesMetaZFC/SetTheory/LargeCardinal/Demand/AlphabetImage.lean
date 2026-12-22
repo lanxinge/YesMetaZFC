@@ -40,14 +40,14 @@ theoremₛ Smap_d.demand_alphabet_l {ω c X R d Y S j}
     smap_source_l I hZF hw mx my map φ closed ρ η points
   have targetAlphabet : Td_alphabet_d (w 0) (w 1) (w 2) := by transferₛ from alphabet along j
   -- 不交性量化目标的全部成员，而不只检查旧字母的像。
-  let φ : Formula 1 4 := .forallE (.imp (.mem .newest (.bound 2)) (.neg (.mem .newest (.bound 3))))
+  let φ := set! (_ y z _) ⟪∀ v, v ∈ y → v ∉ z⟫
   have original : Formula.satisfies ρ φ := by
     simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_neg_iff]
     change ∀ x, (smdl_structure_l I (R := R) mx.2.1).mem x (v 1) →
       ¬ (smdl_structure_l I (R := R) mx.2.1).mem x (v 2)
     exact disjoint
-  have copied := (transfer φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])).mp original
+  have copied := (transfer φ (by closedₛ)).mp original
   have targetDisjoint : ∀ x, (smdl_structure_l I (R := S) my.2.1).mem x (w 1) →
       ¬ (smdl_structure_l I (R := S) my.2.1).mem x (w 2) := by
     simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -71,7 +71,7 @@ theoremₛ Smap_d.demand_alphabet_unique_l
       (smdl_structure_l I (R := S) my.2.1).mem (w 3) A := by
   obtain_dep ⟨transported, _, chosen'⟩ := fillₛ Smap_d.demand_alphabet_l via []
   obtain_dep ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
-  exact ⟨eqA, eqB, eqA ▸ chosen'⟩
+  balance via []
 
 /-! 初等图的总性实际产生目标四点，并保留其图成员性与不交性。
 源、目标可以是一般关系呈示；字母域始终是原树的最小字母域。 -/

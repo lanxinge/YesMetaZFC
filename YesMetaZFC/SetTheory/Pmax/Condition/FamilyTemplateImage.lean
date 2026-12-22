@@ -82,8 +82,8 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
     obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 na)
       (ws.function_l J KE na (fun j => (ba.2 _).mpr (fn0_function_l KE (raw.real_l.2 j))))
     rcases Classical.em (Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e T) b) with h | h
-    · exact .inl ((vt E ZE e ei ef ba v r raw).mpr ((kq_value_iff_l ZE ws pack).mp h))
-    · exact .inr ((vs E ZE e ei ef ba v r raw).mpr ((kq_value_iff_l ZE ws pack).mp
+    · exact .inl ((fillₛ vt via []).mpr ((kq_value_iff_l ZE ws pack).mp h))
+    · exact .inr ((fillₛ vs via []).mpr ((kq_value_iff_l ZE ws pack).mp
         (Classical.byContradiction fun h' => h ((pe b pack.1.1).mpr h'))))
   have coverA r (fr : Fn0_d (e ω) (e ω) r) :
       Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e P) r ∨
@@ -101,7 +101,7 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
     (fun x fx => by obtain_dep ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n; exact compA raw) coverT coverA
   intro v vC
   obtain_dep ⟨r,raw⟩ := kq_raw_encode_l ZE k' v (fun j => fn0_of_function_l KE ((ba.2 _).mp (vC j)))
-  exact (vt E ZE e ei ef ba v r raw).symm.trans
+  exact (fillₛ vt via []).symm.trans
     ((agree r).trans ((read pp raw).trans (Apos (v i)).symm))
 
 end YesMetaZFC.SetTheory.Pmax
@@ -149,7 +149,7 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
   let KE := ZF.modelsKP ZE
   let J := kp_pair_l KE
   obtain_dep ⟨C,A',E',U',ba,aC,eC,pool,count,trees,base,aneg,old,oldE,lift⟩ :=
-    co_family_projection_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ vp wp wsize
+    (fillₛ co_family_projection_image_l via [])
   let grd {n : Nat} (φ : Rt_form_m n) (T : M.Domain) := Kq_template_d I ω A d.B d.Q d.F T φ
   let opp (T S : M.Domain) := ∀ x, Fn0_d ω ω x →
     (Tp_projection_d I ω ω d.Q d.F T x ↔ ¬ Tp_projection_d I ω ω d.Q d.F S x)
@@ -165,7 +165,7 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
     induction φ with
     | falsum =>
       intro T S t s r c v hv
-      exact iff_of_false (co_family_template_false_l CM ZE e ei ef d hw ba t r v hv) id
+      exact iff_of_false (fillₛ co_family_template_false_l via [r]) id
     | @equal n i j =>
       intro T S t s r c v hv
       let f : Formula 1 n := Formula.extensionalEq (.bound i) (.bound j)
@@ -178,7 +178,7 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
         (Formula.satisfies_extensionalEq_iff_eq ZE.1 (⟨v,fun _ => A'⟩ : Env E n) (.bound i) (.bound j))
     | member i j =>
       intro T S t s r c v hv
-      exact co_family_template_member_l CM ZE e ei ef d hw ba t r v hv
+      exact fillₛ co_family_template_member_l via [r]
     | holds i =>
       intro T S t s r c v hv
       exact co_family_template_holds_l CM ZE e ei ef d hw ba t s r c (lift T S t s c)
@@ -199,8 +199,8 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
       obtain_dep ⟨T₂,S₂,t₂,s₂,c₂,r₂⟩ := d.templates n ψ
       let ts : Fin 3 → M.Domain := fun i => [T,T₁,T₂].get i
       let ss : Fin 3 → M.Domain := fun i => [S,S₁,S₂].get i
-      have th : ∀ i, M.mem (ts i) d.W := Fin.cases t (Fin.cases t₁ (Fin.cases t₂ (fun i => Fin.elim0 i)))
-      have sh : ∀ i, M.mem (ss i) d.W := Fin.cases s (Fin.cases s₁ (Fin.cases s₂ (fun i => Fin.elim0 i)))
+      have th : ∀ i, M.mem (ts i) d.W := by rowₛ
+      have sh : ∀ i, M.mem (ss i) d.W := by rowₛ
       have cs : ∀ i, opp (ts i) (ss i) := Fin.cases c (Fin.cases c₁ (Fin.cases c₂ (fun i => Fin.elim0 i)))
       have law := co_family_template_conj_l CM ZE e ei ef d hw ba (T := ts) (S := ss) th sh
         (fun i => gc (cs i)) (fun i => xc (th i) (sh i) (cs i))

@@ -44,7 +44,7 @@ noncomputable def empty {σ : Signature.{u, v, w}}
   fun entry => nomatch entry
 
 /-- 在上下文头部加入一个值。 -/
-noncomputable def push {σ : Signature.{u, v, w}}
+noncomputable defₛ push {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {context : SortContext σ} {sort : σ.SortSymbol}
     (value : M.Carrier sort) (assignment : Assignment M context) :
@@ -54,10 +54,8 @@ noncomputable def push {σ : Signature.{u, v, w}}
     | .here => value
     | .there previous => assignment previous
 
-@[simp] theoremₛ push_here {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {context : SortContext σ} {sort : σ.SortSymbol}
-    (value : M.Carrier sort) (assignment : Assignment M context) :
+@[simp] theoremₛ push_here ..
+    (value assignment) :
     push value assignment (.here : Variable (sort :: context) sort) = value :=
   rfl
 
@@ -102,7 +100,7 @@ noncomputable def empty {σ : Signature.{u, v, w}}
   freeVal := Assignment.empty
 
 /-- 在 bound 上下文头部压入一个值。 -/
-noncomputable def pushBound {σ : Signature.{u, v, w}}
+noncomputable defₛ pushBound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -110,10 +108,8 @@ noncomputable def pushBound {σ : Signature.{u, v, w}}
   boundVal := Assignment.push value env.boundVal
   freeVal := env.freeVal
 
-@[simp] theoremₛ pushBound_bound_here {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier sort) :
+@[simp] theoremₛ pushBound_bound_here ..
+    (env value) :
     (env.pushBound value).boundVal
       (.here : Variable (sort :: bound) sort) = value :=
   rfl
@@ -139,7 +135,7 @@ end Env
 mutual
 
 /-- 内在排序项的解释；返回类型就是该项的语义排序。 -/
-noncomputable def Term.eval {σ : Signature.{u, v, w}}
+noncomputable defₛ Term.eval {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free) :
     {sort : σ.SortSymbol} → Term σ bound free sort → M.Carrier sort
@@ -149,9 +145,9 @@ noncomputable def Term.eval {σ : Signature.{u, v, w}}
       M.funcInterp function (Arguments.eval env arguments)
 
 /-- 异质参数列的逐项解释。 -/
-noncomputable def Arguments.eval {σ : Signature.{u, v, w}}
+noncomputable defₛ Arguments.eval {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free) :
+    {bound free : SortContext σ} (env) :
     {sorts : List σ.SortSymbol} →
       Arguments σ bound free sorts → Values M.Carrier sorts
   | _, .nil => .nil
@@ -163,9 +159,7 @@ end
 namespace Formula
 
 /-- 内在排序公式的满足关系。 -/
-noncomputable def satisfies {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free) :
+noncomputable defₛ satisfies .. (env) :
     Formula σ bound free → Prop
   | .falsum => False
   | .truth => True
@@ -183,9 +177,7 @@ noncomputable def satisfies {σ : Signature.{u, v, w}}
       ∃ value, satisfies (env.pushBound value) body
 
 /-- 有限合取的满足关系等价于逐个满足列表中的公式。 -/
-theoremₛ satisfies_conjunctionList_iff {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free)
+theoremₛ satisfies_conjunctionList_iff .. (env)
     (formulas : List (Formula σ bound free)) :
     satisfies env (conjunctionList formulas) ↔
       ∀ formula ∈ formulas, satisfies env formula := by

@@ -63,14 +63,14 @@ private theoremₛ cl_advance_l (K) {κ F} (lim : M.IsLimitOrdinal κ)
     ∃ G, Fn0_d κ κ G ∧ ∀ γ δ, Rd_entry_d γ δ G →
       M.mem γ δ ∧ ∀ x y, M.mem x γ → Rd_entry_d x y F → M.mem y δ := by
   let ψ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have entry x y : ψ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y F := readₛ rd_entry0_sat_l K.1 ..
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ cl_prefix_bound_m (.bound 2) (.bound 3) (.bound 1) .newest
+    code := closedₛ set! (δ γ κ F) ⟪⌜cl_prefix_bound_m⌝ₚ(κ, F, γ, δ)⟫
     delta0 := deltaₛ cl_prefix_bound_delta_l .. }
-  let η : Env M 2 := ⟨Fin.cases κ (fun _ => F),fun _ => F⟩
+  let η := envₛ[κ, F]
   have spec γ δ : φ.toBinarySchema.denote η γ δ ↔ Cl_prefix_bound_d κ F γ δ := readₛ cl_prefix_bound_sat_l K.1 ..
   have total γ (γk : M.mem γ κ) : ∃ δ, M.mem δ κ ∧ φ.toBinarySchema.denote η γ δ := by
     obtain_dep ⟨f,ff,read⟩ := co_bounded_graph_l K ψ ρ (A := γ) (B := κ)
@@ -89,7 +89,7 @@ private theoremₛ cl_advance_l (K) {κ F} (lim : M.IsLimitOrdinal κ)
   obtain_dep ⟨G,g,read⟩ := cl_least_ordinal_l K φ η lim.1 total
   refine ⟨G,g,fun γ δ gd => ?_⟩
   have h := (spec γ δ).mp (read γ δ gd)
-  exact ⟨h.1,fun x y xγ xy => h.2 x xγ y (fn.bound_l xy).2 xy⟩
+  balance [h.1, h.2, fn.bound_l]
 
 /-- 只用工作模型内的可数序数值有界性，构造函数的非零极限闭点集。 -/
 theoremₛ cl_function_club_l (K) (sep : Sep_schema_d M)
@@ -112,7 +112,7 @@ theoremₛ cl_function_club_l (K) (sep : Sep_schema_d M)
   obtain_dep ⟨z,hz,_⟩ := hw.1.1
   obtain_dep ⟨H,hH,hzH,step⟩ := kp_iterate_l K sep hw hz bk g
   obtain_dep ⟨R,ran⟩ := rd_fun_exists_l K .range H H H
-  obtainₛ α, hα := ⟪⋃R⟫
+  letₛ α := ⟪⋃R⟫
   obtain_dep ⟨d,dk,cap⟩ := bounded wκ hH
   have below : M.MemberSubset α d := by
     intro x xa
@@ -124,18 +124,18 @@ theoremₛ cl_function_club_l (K) (sep : Sep_schema_d M)
     obtain_dep ⟨γ,gr,xg⟩ := (hα x).mp xa
     obtain_dep ⟨n,ng⟩ := (ran γ).mp gr
     exact (hα y).mpr ⟨γ,gr,(lim.1.mem (hH.bound_l ng).2).transitive x xg y yx⟩
-  have oa := Structure.IsOrdinal.of_transitive_subset (lim.1.mem dk) below trans
-  have aκ := ordinal_down_l K oa lim.1 below dk
+  haveₛ oa := Structure.IsOrdinal.of_transitive_subset via [lim.1.mem dk]
+  haveₛ aκ := ordinal_down_l via [lim.1]
   have ba := (hα β).mpr ⟨b,(ran b).mpr ⟨z,hzH⟩,bb⟩
   have next γ (gr : M.mem γ R) : ∃ δ, M.mem δ R ∧ Rd_entry_d γ δ G := by
     obtain_dep ⟨n,ng⟩ := (ran γ).mp gr
     obtain_dep ⟨m,mn,mw⟩ := hw.1.2 n (hH.bound_l ng).1
-    obtain_dep ⟨δ,_,md⟩ := hH.2.1 m mw
+    chaseₛ [hH] at m as ⟨δ,_,md⟩
     exact ⟨δ,(ran δ).mpr ⟨m,md⟩,by balance [step]⟩
   have la : M.IsLimitOrdinal α := ⟨oa,⟨β,ba⟩,fun x xa => by
-    chaseₛ⟩
+    balance via []⟩
   refine ⟨α,(spec α).mpr ⟨aκ,la,fun x y xa xy => ?_⟩,ba⟩
-  chaseₛ
+  balance via []
 
 /-- 在弱准备行内交两条俱乐部。使用同一个可数函数有界性实例。 -/
 theoremₛ cl_inter_club_l (K sep)
@@ -143,10 +143,9 @@ theoremₛ cl_inter_club_l (K sep)
     (hc : Oc_club_d κ C) (hd : Oc_club_d κ D) :
     ∃ B, Oc_club_d κ B ∧ ∀ t, M.mem t B → M.mem t C ∧ M.mem t D := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ .conj (.mem .newest (.bound 3)) (Formula.existsMem (.bound 2)
-      (.conj (.mem (.bound 2) .newest) (.mem .newest (.bound 1))))
+    code := closedₛ set! (y x z u) ⟪y ∈ u ∧ ∃ v ∈ z, x ∈ v ∧ v ∈ y⟫
     delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.conj (.mem ..) (.mem ..))) }
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => D),fun _ => C⟩
+  let ρ := envₛ[C, D]
   have sat x y : φ.toBinarySchema.denote ρ x y ↔
       M.mem y D ∧ ∃ t, M.mem t C ∧ M.mem x t ∧ M.mem t y := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
@@ -156,12 +155,12 @@ theoremₛ cl_inter_club_l (K sep)
     intro x xκ
     obtain_dep ⟨t,tC,xt⟩ := hc.2 x xκ
     obtain_dep ⟨y,yD,ty⟩ := hd.2 t (hc.1.1 t tC)
-    exact ⟨y,hd.1.1 y yD,(sat x y).mpr ⟨yD,t,tC,xt,ty⟩⟩)
+    balance [hd.1.1])
   obtain_dep ⟨B,club,closed⟩ := cl_function_club_l K sep hw wκ lim (fun a f => bounded a f) ff
   refine ⟨B,club,fun β βB => ?_⟩
   obtain_dep ⟨βκ,bl,bound⟩ := (closed β).mp βB
   have reach x (xb : M.mem x β) : ∃ y t, M.mem y β ∧ M.mem y D ∧ M.mem t C ∧ M.mem x t ∧ M.mem t y := by
-    obtain_dep ⟨y,_,xy⟩ := ff.2.1 x (lim.1.transitive β βκ x xb)
+    chaseₛ [ff, (lim.1.transitive β βκ x xb)] at x as ⟨y,_,xy⟩
     obtain_dep ⟨yD,t,tC,xt,ty⟩ := (sat x y).mp (read x y xy)
     exact_pack ⟨y,t,bound x y xb xy,yD,tC,xt,ty⟩
   refine ⟨hc.mem_of_limit_subset_l bl βκ (fun x xb => ?_),hd.mem_of_limit_subset_l bl βκ (fun x xb => ?_)⟩

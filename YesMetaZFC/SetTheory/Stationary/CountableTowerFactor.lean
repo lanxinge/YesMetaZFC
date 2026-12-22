@@ -18,7 +18,7 @@ variable {Q P R S : M.Domain} {G : M.Domain → Prop}
   (high : Generic_d M P S P G)
 
 /-- 因子只遗忘低塔条件资格，原条件、支撑和函数图均保持字面相同。 -/
-noncomputable def ct_factor_rep_l (r : Ft_rep_m I (fun a => M.mem a Q ∧ G a)) : Ft_rep_m I G :=
+noncomputable defₛ ct_factor_rep_l (r : Ft_rep_m I (fun a => M.mem a Q ∧ G a)) : Ft_rep_m I G :=
   ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,r.generic.2⟩
 
 noncomputable def ct_factor_l : Ft_raw_m hZF lowOrder low → Ft_raw_m hZF highOrder high :=
@@ -28,7 +28,7 @@ noncomputable def ct_factor_l : Ft_raw_m hZF lowOrder low → Ft_raw_m hZF highO
     obtain_dep ⟨a,ha,hr,hs,eq⟩ := h
     exact (ft_class_eq_l hZF highOrder high ..).mpr ⟨a,ha.2,hr,hs,eq⟩)
 
-theoremₛ ct_factor_class_l (r : Ft_rep_m I (fun a => M.mem a Q ∧ G a)) :
+theoremₛ ct_factor_class_l (r) :
     ct_factor_l hZF lowOrder low highOrder high (ft_class_l hZF lowOrder low r) =
       ft_class_l hZF highOrder high (ct_factor_rep_l hZF r) := rfl
 
@@ -52,14 +52,14 @@ theoremₛ ct_factor_holds_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
   constructor
   · balance via []
   · rintro ⟨a,ha,cover,truth⟩
-    obtain_dep ⟨b,hb,cb⟩ := ft_common_reps_l hZF lowOrder low r
-    obtain_dep ⟨c,hc,below,decided⟩ := ft_generic_decides_l hZF hω rank (Ct_carrier_d.refines_l _ carrier) lowOrder low hb
-      (ft_point_schema_m φ closed) (ft_parameter_env_l hKP r o)
+    obtain_dep ⟨b,hb,cb⟩ := fillₛ ft_common_reps_l via [r]
+    obtain_dep ⟨c,hc,below,decided⟩ := fillₛ ft_generic_decides_l via
+      [Ct_carrier_d.refines_l _ carrier, ft_point_schema_m φ closed, ft_parameter_env_l hKP r o]
     have cc : Ft_cover_d hZF c r := fun i => ft_le_trans_l hZF.1 below (cb i)
     rcases decided with yes | no
     · exact ⟨c,hc,cc,fun z hz => (ft_point_schema_sat_l hKP φ closed r o z).mp (yes z hz)⟩
     · obtain_dep ⟨d,hd,hda,hdc⟩ := ft_generic_common_l highOrder high ha hc.2
-      obtain_dep ⟨z,hz⟩ := ft_generic_point_l hZF full high hd
+      obtainₛ z from ft_generic_point_l hZF full high hd
       have notPoint : ∀ z, M.mem z c → Ft_point_d hKP (.neg φ) s o z := by
         intro z hz
         apply (ft_point_neg_l hZF φ s o cc hz).mpr
@@ -79,9 +79,9 @@ private theoremₛ ct_holds_eq_l {T} (r s : Ft_rep_m I T) (o) :
   · rintro ⟨a,ha,hr,hs,eq⟩
     refine ⟨a,ha,Fin.cases hr (Fin.cases hs (fun i => Fin.elim0 i)),fun z hz => ?_⟩
     obtain_dep ⟨x,y,hx,hy,eq⟩ := eq z hz
-    let v : Fin 2 → M.Domain := Fin.cases x (Fin.cases y Fin.elim0)
+    let v : Fin 2 → M.Domain := [x, y].get
     let ρ : Env M 2 := ⟨v,fun _ => o⟩
-    exact ⟨v,Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i)),
+    exact ⟨v,by rowₛ,
       by balance [Iff.mpr, st_eq_sat_l, hZF.1]⟩
 
 include hω rank carrier full lowOrder low highOrder high in
@@ -99,8 +99,7 @@ theoremₛ ct_factor_injective_l :
       have rep := (ft_class_eq_l hZF highOrder high ..).mp eq
       have highTruth := (ct_holds_eq_l hZF _ _ o).mpr rep
       have ef : (fun i => ct_factor_rep_l hZF (f i)) =
-          Fin.cases (ct_factor_rep_l hZF r) (Fin.cases (ct_factor_rep_l hZF s) Fin.elim0) :=
-        funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+          Fin.cases (ct_factor_rep_l hZF r) (Fin.cases (ct_factor_rep_l hZF s) Fin.elim0) := by rowₛ
       have holds := (ct_factor_holds_l hZF lowOrder low highOrder high hω rank carrier full
         φ (st_eq_closed_l _ _ rfl rfl) f o).mpr (ef.symm ▸ highTruth)
       balance [Iff.mpr, ft_class_eq_l, Iff.mp, ct_holds_eq_l]
@@ -114,7 +113,7 @@ theoremₛ ct_factor_member_l (q p : Ft_raw_m hZF lowOrder low) :
     induction p using Quotient.inductionOn with
     | h s =>
       obtain ⟨o⟩ := M.nonempty
-      let f : Fin 2 → Ft_rep_m I (fun a => M.mem a Q ∧ G a) := Fin.cases r (Fin.cases s Fin.elim0)
+      let f : Fin 2 → Ft_rep_m I (fun a => M.mem a Q ∧ G a) := [r, s].get
       exact (ft_holds_mem_l hZF highOrder high (fun i => ct_factor_rep_l hZF (f i)) o 0 1).symm.trans
         ((ct_factor_holds_l hZF lowOrder low highOrder high hω rank carrier full
           (.mem (.bound 0) (.bound 1)) (by simp [Definitional.Formula.FreeClosed]) f o).symm.trans
@@ -155,14 +154,14 @@ theoremₛ ct_factor_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClose
     intro i
     induction ρ.bound i using Quotient.inductionOn with
     | h r => exact ⟨r,rfl⟩
-  obtain_dep ⟨r,hr⟩ := wt_collect_l values
+  obtainₛ r from wt_collect_l values
   let s : Fin n → Ft_rep_m I G := fun i => ct_factor_rep_l Z (r i)
   have img i : η.bound i = ft_class_l Z highOrder high (s i) := (map i).trans (congrArg (k) (hr i))
   obtain ⟨o⟩ := M.nonempty
   have upperTruth := (ft_los_l hZFC hω upper (Ft_carrier_d.refines_l _ full) highOrder high (.existsE φ) closed s η img o).mp truth
   have lowerTruth := (ct_factor_holds_l Z lowOrder low highOrder high hω rank carrier full
     (.existsE φ) closed r o).mpr upperTruth
-  obtain_dep ⟨w,hw⟩ := (ft_holds_exists_l Z hZFC φ closed r o).mp lowerTruth
+  obtainₛ w from (ft_holds_exists_l Z hZFC φ closed r o).mp lowerTruth
   let t : Fin (n+1) → Ft_rep_m I (fun a => M.mem a Q ∧ G a) := Fin.cases w r
   let u : Fin (n+1) → Ft_rep_m I G := Fin.cases (ct_factor_rep_l Z w) s
   have eq : (fun i => ct_factor_rep_l Z (t i)) = u :=
@@ -172,7 +171,7 @@ theoremₛ ct_factor_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClose
     balance [Iff.mp, ct_factor_holds_l]
   exact ⟨ft_class_l Z lowOrder low w,
     (ft_los_l hZFC hω upper (Ft_carrier_d.refines_l _ full) highOrder high φ closed u
-      (η.push (ft_class_l Z highOrder high (ct_factor_rep_l Z w))) (Fin.cases rfl img) o).mpr lifted⟩
+      (η.push (ft_class_l Z highOrder high (ct_factor_rep_l Z w))) (by rowₛ) o).mpr lifted⟩
 
 /-- 因子反射与保持全部有限参数纯公式。 -/
 theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
@@ -189,8 +188,8 @@ theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
       cases y with
       | free j => cases closed.2
       | bound j =>
-        change ft_member_d Z highOrder high (η.bound i) (η.bound j) ↔
-          ft_member_d Z lowOrder low (ρ.bound i) (ρ.bound j)
+        change (fillₛ ft_member_d .. (η.bound i) (η.bound j)) ↔
+          (fillₛ ft_member_d .. (ρ.bound i) (ρ.bound j))
         rw [map i,map j]
         balance [ct_factor_member_l]
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
@@ -204,7 +203,7 @@ theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push y) φ)
     constructor
     · intro truth
-      obtain_dep ⟨y,hy⟩ := fillₛ ct_factor_witness_l via []
+      obtainₛ y from fillₛ ct_factor_witness_l via []
       exact ⟨y,by balance [Iff.mp, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩
     · rintro ⟨y,hy⟩
       exact ⟨(k) y,by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩
@@ -213,7 +212,7 @@ theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
     change (∀ x, Definitional.Semantics.satisfies Semantics.interpretation (η.push x) φ) ↔
       (∀ y, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push y) φ)
     constructor
-    · exact fun truth y => (ih closed (ρ.push y) (η.push ((k) y)) (Fin.cases rfl map)).mp (truth _)
+    · exact fun truth y => (ih closed (ρ.push y) (η.push ((k) y)) (by rowₛ)).mp (truth _)
     · intro truth
       apply Classical.byContradiction
       intro no
@@ -221,9 +220,9 @@ theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
         apply Classical.byContradiction
         intro none
         exact no (fun x => Classical.byContradiction (fun nx => none ⟨x,nx⟩))
-      obtain_dep ⟨y,hy⟩ := ct_factor_witness_l hZFC hω rank upper carrier full lowOrder low highOrder high
+      obtainₛ y from ct_factor_witness_l hZFC hω rank upper carrier full lowOrder low highOrder high
         (.neg φ) closed ρ η map ex
-      exact hy ((ih closed (ρ.push y) (η.push ((k) y)) (Fin.cases rfl map)).mpr (truth y))
+      exact hy ((ih closed (ρ.push y) (η.push ((k) y)) (by rowₛ)).mpr (truth y))
 
 /-- 项目原公式先纯展开，再沿同一实际因子传递。 -/
 theoremₛ ct_factor_project_elementary_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)

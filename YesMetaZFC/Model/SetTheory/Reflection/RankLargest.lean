@@ -27,7 +27,7 @@ theoremₛ sv_max_successor_l (hZF : M.Models ZF) {μ Y}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ht := v_transitive_l I hY
   have hn := (rt_ordinal_iff_l ht ny (ZF.modelsKP hZF) ν).mp h.1
-  have hν := ZF.v_ordinal_height_l hZF hY hn ν.property
+  haveₛ hν := ZF.v_ordinal_height_l via [ν.property]
   intro α
   refine ⟨fun hα => ?_, fun hh => hh.elim ((v_ordinal_l I hY).transitive ν.val hν α) (fun eq => ?_)⟩
   · let a : (rt_model_l Y ny).Domain := ⟨α, ZF.v_ordinal_mem_l I hZF hY hα⟩
@@ -54,7 +54,7 @@ theoremₛ sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by
   have hνY := ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem
   let v : (N).Domain := ⟨ν, hνY⟩
   have bound (b : (N).Domain) (hb : (N).IsOrdinal b) : M.MemberSubset b.val ν := by
-    have hb' := (rt_ordinal_iff_l trans (Nonempty.intro (Subtype.mk ω hωY)) (ZF.modelsKP hZF) b).mp hb
+    have hb' := (fillₛ rt_ordinal_iff_l via [ZF.modelsKP hZF, b]).mp hb
     rcases (hs b.val).mp (ZF.v_ordinal_height_l hZF hW hb' b.property) with lt | eq
     · exact ho.transitive b.val lt
     · exact fun x hx => (eq x).mp hx
@@ -92,7 +92,7 @@ theoremₛ sv_last_rank_l {d} (ρ : Env N d) (A : Term d) :
 theoremₛ sv_last_top_l .. (ρ A) :
     Formula.satisfies ρ (sv_last_m A) ↔ Sr_top_d Y (A.eval ρ).val := by
   have top := sr_top_power_l (ZF.v_successor_l I hZF hV hW hs)
-  exact (sv_last_rank_l I hZF hω hV hW hs hωY ρ A).trans
+  exact (fillₛ sv_last_rank_l via [ρ, A]).trans
     ⟨fun eq => eq.symm ▸ top, fun h => h.unique_l hZF.1 top⟩
 
 end YesMetaZFC.SetTheory.Internal

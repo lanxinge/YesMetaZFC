@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l K
 
 /-- 正则遗传截面在母背景中具有完整内部分离及各序数上的统一化。 -/
-noncomputable def Il_section_theory_d (Z₀ : M.Models ZF) (ω : M.Domain) {d N S : M.Domain}
+noncomputable defₛ Il_section_theory_d (Z₀ : M.Models ZF) (ω : M.Domain) {d N S}
     (src : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) d N S)
     (kp : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := S) src.1.2.1).Models KP) : Prop :=
   let J := kp_pair_l (ZF.modelsKP Z₀)
@@ -67,8 +67,8 @@ theoremₛ il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
   have native : Mh_hereditary_d Z dst χ'.val (s 7).val :=
     ⟨χ'.property,(s 7).property,(h_sat_l (kp_pair_l kn) kn.1 envₛ[χ', s 7] (.bound 0) (.bound 1)).mpr hH⟩
   have xB : M.mem X B := old.elim fun _ ⟨h,_⟩ => h
-  obtain_dep ⟨Y,_,xy⟩ := map.1.1.2.2 X xB
-  have same := mh_hereditary_unique_l Z dst kn (mh_hereditary_image_l Z hw src dst map χj xy old) native
+  chaseₛ [map.1] at X as ⟨Y,_,xy⟩
+  haveₛ same := mh_hereditary_unique_l .. kn (mh_hereditary_image_l Z hw src dst map χj xy old) native
   subst Y
   obtain_dep ⟨_,_,_,c,U,f,model,arrow,point,kp,closed,uniform⟩ :=
     mh_candidate_root_image_l Z wf hw bt nt src dst map χj xy κj old trX kX root kc th un

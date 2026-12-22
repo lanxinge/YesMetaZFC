@@ -41,7 +41,7 @@ set_predicate cba_native_d / cba_m[𝒞] (B R z) in M using I satisfies cba_nati
     z ∈ B ∧ (∀ a ∈ B, Formula.satisfies_orderedPairMem_iff(z, a, R)) ∧
     (∀ a ∈ B, ∀ b ∈ B, ∃ c, Meet_d(B, R, a, b, c)) ∧
     (∀ a ∈ B, ∀ b ∈ B, ∃ c, imp_sat_l(B, R, a, b, c)) ∧
-    (∀ a ∈ B, ∀ b, ∀ c, imp_sat_l(B, R, a, z, b) →
+    (∀ a ∈ B, ∀ b c, imp_sat_l(B, R, a, z, b) →
     imp_sat_l(B, R, b, z, c) → Formula.satisfies_extensionalEq_iff_eq(c, a)) ∧
     (∀ A, A ⊆ B → ∃ a, bsup_sat_l(B, R, A, a))⟫
 
@@ -64,13 +64,13 @@ theoremₛ cba_sat_l (hE : Extensional M) .. (ρ) (B R z : Term n) :
 
 set_predicate cbh_native_d / cbh_m[𝒞] (B R z C S w F) in M using I satisfies cbh_native_sat_l :=
   ⟪Formula.satisfies_isFunctionFromTo_iff(F, B, C) ∧ Formula.satisfies_orderedPairMem_iff(z, w, F) ∧
-    (∀ a, ∀ b, ∀ c, ∀ x, ∀ y, ∀ v,
+    (∀ a b c x y v,
     Formula.satisfies_orderedPairMem_iff(a, x, F) → Formula.satisfies_orderedPairMem_iff(b, y, F) →
     Formula.satisfies_orderedPairMem_iff(c, v, F) → Meet_d(B, R, a, b, c) → Meet_d(C, S, x, y, v)) ∧
-    (∀ a, ∀ b, ∀ x, ∀ y,
+    (∀ a b x y,
     Formula.satisfies_orderedPairMem_iff(a, x, F) → Formula.satisfies_orderedPairMem_iff(b, y, F) →
     imp_sat_l(B, R, a, z, b) → imp_sat_l(C, S, x, w, y)) ∧
-    (∀ A, ∀ a, ∀ x, A ⊆ B → bsup_sat_l(B, R, A, a) →
+    (∀ A a x, A ⊆ B → bsup_sat_l(B, R, A, a) →
     Formula.satisfies_orderedPairMem_iff(a, x, F) →
     (∀ b ∈ A, ∀ y, Formula.satisfies_orderedPairMem_iff(b, y, F) → Formula.satisfies_orderedPairMem_iff(y, x, S)) ∧
     (∀ d ∈ C, (∀ b ∈ A, ∀ y, Formula.satisfies_orderedPairMem_iff(b, y, F) → Formula.satisfies_orderedPairMem_iff(y, d, S)) →

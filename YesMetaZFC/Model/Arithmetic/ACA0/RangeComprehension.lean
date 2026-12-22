@@ -17,7 +17,7 @@ variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
 local_alias "D" => Z2.num_l L
 local_alias "M" => Z2.reduct_m L
 
-noncomputable def Edge_d (G : Z2.set_l L) (x y : D) : Prop := ∃ z, Pairing.graph_l (ℳ := M) x y z ∧ Z2.mem_l z G
+noncomputable defₛ Edge_d (G : Z2.set_l L) (x y : D) : Prop := ∃ z, Pairing.graph_l (ℳ := M) x y z ∧ Z2.mem_l z G
 
 theoremₛ edge_relation_m (η : Env L Γ Δ) (G : Term τ Γ Δ S) (x y : Term τ Γ Δ N) :
     (edge_m G x y).satisfies η ↔ Edge_d (G.eval η) (x.eval η) (y.eval η) := by
@@ -25,7 +25,7 @@ theoremₛ edge_relation_m (η : Env L Γ Δ) (G : Term τ Γ Δ S) (x y : Term 
     Term.eval_weakenBound, Edge_d]
   rfl
 
-theoremₛ relation_range_m (rule : range_m.TrueIn L) (G : Z2.set_l L) {R : D → D → Prop}
+theoremₛ relation_range_m (rule : range_m.TrueIn L) (G) {R : D → D → Prop}
     (eq : ∀ x y, Edge_d G x y ↔ R x y) (total : ∀ x, ∃ y, R x y)
     (single : ∀ {x y z}, R x y → R x z → y=z) (inj : ∀ {x y z}, R x z → R y z → x=y) :
     ∃ Y : Z2.set_l L, ∀ y, Z2.mem_l y Y ↔ ∃ x, R x y := by
@@ -99,10 +99,10 @@ theoremₛ bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (
     constructor
     · balance via []
     · intro h
-      obtain_dep ⟨x, hx, hm⟩ := Internal.minimum_m hI φ hφ (η.pushFree i) h
+      obtain_dep ⟨x, hx, hm⟩ := fillₛ Internal.minimum_m via []
       balance via [Pairing.total_m (ℳ := M) i x]
-  let i : OpenTerm τ [N,S] N := .fvar .here
-  let pull : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (Logic.Arithmetic.Z2.mul_m i i) (.fvar (.there .here))
+  let i : OpenTerm τ [N,S] N := vₘ[.here]
+  let pull : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (Logic.Arithmetic.Z2.mul_m i i) vₘ[.there .here]
   obtain_dep ⟨X, hx⟩ := hc pull (.mem _ _) (Env.empty.pushFree Y)
   refine ⟨X, fun i => (hx i).trans ?_⟩
   exact (hy _).trans ((zero_tag_m hD (zero_square_m hO i)).trans (hit i))
@@ -133,7 +133,7 @@ theoremₛ models_iff_m : Theory.Models L RangeTheory ↔ Theory.Models L ACA :=
 
 /-- Hilbert 推导等价保留自由数、集变量与有限局部假设。 -/
 theoremₛ derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
-    Derives RangeTheory Γ φ ↔ Derives ACA Γ φ :=
+    Γ ⊢ₘ[RangeTheory] φ ↔ Γ ⊢ₘ[ACA] φ :=
   Z2.derives_iff_models_m (fun _ => models_iff_m)
 
 end YesMetaZFC.Model.Arithmetic.ACA0.Range

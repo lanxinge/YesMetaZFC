@@ -65,11 +65,11 @@ theoremₛ pack_m (hf ha hb) :
 end Rec_d
 
 /-- 每一遍同时更新有限表，上一遍的表作为只读输入。 -/
-noncomputable def rounds_l (f : Nat → Nat) (init a b : Nat) : Nat → Nat
+noncomputable defₛ rounds_l (f : Nat → Nat) (init a b : Nat) : Nat → Nat
   | 0 => pack_l (fun _ => init) b
   | k+1 => pack_l (fun j => f (pair_l a (pair_l (rounds_l f init a b k) j))) b
 
-theoremₛ rounds_entry_m (f : Nat → Nat) (init a b k i : Nat) (h : i < b) :
+theoremₛ rounds_entry_m (f) (init a b k i : Nat) (h : i < b) :
     entry_l (rounds_l f init a b (k+1)) i = f (pair_l a (pair_l (rounds_l f init a b k) i)) :=
   entry_pack_l _ h
 

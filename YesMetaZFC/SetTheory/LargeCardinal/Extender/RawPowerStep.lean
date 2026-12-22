@@ -63,14 +63,14 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
   obtain_dep ⟨_,_,_,d,_,_,_,_,_,_,_,_,hd,_,
     D,_,t,y,_,V,G,p,C,W,dc,_,_,rt,ft,dy,_,_,ultra,_,family,quotient⟩ :=
     (fillₛ code.read_l via [])
-  let d' : Yn.Domain := ⟨y,fk.1.output_mem_of_pairMember dy⟩
+  let d' : Yn.Domain := ⟨y,by chaseₛ⟩
   have member : Yn.mem d' H := (image y).mpr ⟨d.val,(carrier d.val).mpr ⟨d.property,hd⟩,dy⟩
   have sub : Yn.MemberSubset d' H := v_transitive_l J rank d' member
-  obtainₛ i, hi := ⟪d' ↪ H⟫ using J via sub
+  obtainₛ i, hi := ⟪d' ↪ H⟫ using J
   obtain ⟨Vδ,rankV⟩ := ZF.v_exists_l J native regular.isCardinal.1
-  obtain_dep ⟨e,he⟩ := ZFC.inaccessible_enumeration_l J ground hω above regular strong rankV
-  obtainₛ v, hv := ⟪invₛ(e)⟫ via he
-  obtainₛ j, hj := ⟪H ↪ Vδ⟫ using J via (KP.v_compare_l (ZF.modelsKP native) rank rankV below).1
+  obtainₛ e from ZFC.inaccessible_enumeration_l J ground hω above regular strong rankV
+  letₛ v := ⟪invₛ(e)⟫ via he
+  letₛ j := ⟪H ↪ Vδ⟫ using J via (KP.v_compare_l (ZF.modelsKP native) rank rankV below).1
   obtainₛ j, hj := ⟪v ∘ j⟫ via hj, hv.1
   have small := ZF.exists_compositionInjection native J hi hj
   obtainₛ v, hv := ⟪ω ↪ δ⟫ using J via (regular.isCardinal.1.transitive ω above)
@@ -80,14 +80,14 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
   -- 从同一实际分量产生 P 的常值代表，而非另选超幂或商模型。
   let ρ : Env Yn 0 := ⟨Fin.elim0,fun _ => d'⟩
   obtain_dep ⟨Q,F,ff,constant⟩ := sc_constant_raw_l native.1 ρ (theory.algebra model.2.1 ρ) d' P
-  obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF model.2.1 native.1 d' Q F ff ft domain
+  obtain_dep ⟨g,fg,read⟩ := fillₛ smdl_function_l via [native.1, ff]
   have codes := (rc_family_native_l I model.2.1 native.1 d' ft).mp family
   have hg := (codes g).mpr ⟨fg,Q,F,ff,read⟩
   have fixed : Rs_const_d D P.val g := by
     intro s hs
-    obtain_dep ⟨x,hx,sx⟩ := ft.2.1 s hs
+    chaseₛ [ft] at s as ⟨x,hx,sx⟩
     balance [Iff.mpr, read, (constant ⟨x,hx⟩ (domain s x sx))]
-  obtain_dep ⟨A,_,gA⟩ := quotient.map.projection.2.2 g hg
+  chaseₛ [quotient.map.projection] at g as ⟨A,_,gA⟩
   obtain_dep ⟨K,members,smallK⟩ := Rp_model_d.power_count_l hZF hΩ model ext theory native
     ω δ d' P hω infinite small power powerCarrier count ft domain ultra.base ultra.proper
       family quotient ⟨g,hg,fixed,gA⟩
@@ -147,13 +147,12 @@ theoremₛ Er_graph_d.power_count_l
   obtainₛ i, hi := ⟪J ↪ F⟫ using I via (fun a ha => by
     obtain_dep ⟨n,hn,fn,_⟩ := (graph.indices a).mp ha
     exact (seq a).mpr ⟨n,hn,by balance [fn0_function_l]⟩)
-  obtain_dep ⟨s,hs⟩ := countF
+  obtainₛ s from countF
   have countJ := ZF.exists_compositionInjection hZF I hi hs
   obtainₛ K, members := ⟪x ∈ C | rd_entry0_sat_l(x, P', R)⟫
-  let ρ : Env M 2 := ⟨Fin.cases p (fun _ => r),fun _ => C⟩
+  let ρ := envₛ[p, r]
   let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
-      (rd_entry0_m .newest (.bound 1) (.bound 4))) }
+    code := closedₛ set! (y v z u) ⟪∃ x, ⌜rd_entry0_m⌝ₚ(x, v, z) ∧ ⌜rd_entry0_m⌝ₚ(x, y, u)⟫ }
   have sat a E : φ.denote ρ a E ↔ ∃ u, Rd_entry_d u a p ∧ Rd_entry_d u E r := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]
@@ -161,14 +160,14 @@ theoremₛ Er_graph_d.power_count_l
   refine ⟨K,members,ZFC.countable_cover_l I hZFC hΩ φ ρ countJ ?_ ?_⟩
   · intro a ha Q fibre
     obtain_dep ⟨_,table⟩ := graph.codes
-    obtain_dep ⟨o,_,ao⟩ := table.2.1 a ha
+    chaseₛ [table] at a as ⟨o,_,ao⟩
     obtain_dep ⟨D,t,d,U',G,p',C',R',Pₐ,g,Kₐ,quotient,base,_,_,_,hg,fixed,gPₐ,memberₐ,countₐ⟩ :=
       (graph.components a o ao).power_count_l hZF hΩ model ext theory ground nx hN U w ξ ℓ f
         ω δ α H P hω above regular strong below rank power powerCarrier count numbers finite powers
           carrier ownerClosed fk image pred closed hξ length loc
     obtain_dep ⟨q,map,leg⟩ := graph.stage_l hZF hΩ diagram limit target ao quotient.code
-    have hPₐ := quotient.map.projection.output_mem_of_pairMember gPₐ
-    obtain_dep ⟨E,_,PE⟩ := map.1.1.2.2 Pₐ hPₐ
+    chaseₛ [quotient.map.projection] as hPₐ : M.mem Pₐ C'
+    chaseₛ [map.1] at Pₐ as ⟨E,_,PE⟩
     obtain_dep ⟨u,pair,ur⟩ := ((leg Pₐ E).mp PE).2
     have repr : Ep_repr_d r a g E :=
       ⟨u,Pₐ,pair,quotient.map.representative_l I base gPₐ,ur⟩
@@ -181,7 +180,7 @@ theoremₛ Er_graph_d.power_count_l
     have bound x y (xy : Rd_entry_d x y v) : M.mem y Q := by
       obtain_dep ⟨hx,xy⟩ := (restriction.2 x y).mp xy
       obtain_dep ⟨u,pair,uy⟩ := ((leg x y).mp xy).2
-      have uyK := (members y).mpr ⟨map.1.1.output_mem_of_pairMember xy,
+      have uyK := (members y).mpr ⟨by chaseₛ,
         (map.relation_l I hZF hΩ quotient.code target xy PP).mp ((memberₐ x).mp hx).2⟩
       exact (fibre y).mpr ⟨uyK,(sat a y).mpr
         ⟨u,(graph.index u a x pair).mpr (limit.projection.bound_l uy).1,uy⟩⟩
@@ -198,8 +197,8 @@ theoremₛ Er_graph_d.power_count_l
       (fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l bound)) onto
   · intro E hE
     obtain_dep ⟨u,uE⟩ := (limit.range E).mp ((members E).mp hE).1
-    obtain_dep ⟨a,ha,ua⟩ := graph.projection.2.1 u (limit.projection.bound_l uE).1
-    exact ⟨a,ha,(sat a E).mpr ⟨u,ua,uE⟩⟩
+    chaseₛ [graph.projection, (limit.projection.bound_l uE).1] at u as ⟨a,ha,ua⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -254,7 +253,7 @@ theoremₛ Er_rank_cut_at_d.power_l
   have powers m d (_ : (smdl_structure_l I (R := T) nx).mem m w) (_ : Ep_space_d ξ m d) :=
     ZF.exists_powerSet native d
   intro δ' point
-  obtain_dep ⟨B',hB',imageB⟩ := embed.1.1.2.2 B.val B.property
+  chaseₛ [embed.1, B.property] at B.val as ⟨B',hB',imageB⟩
   obtain_dep ⟨C',carrier',count'⟩ := graph.power_count_l hZFC hΩ ma parent.ext
     (parent.theory_l hZF hΩ) ground nx (ZF.modelsKP native) U w ξ ℓ e
       ω δ α H B hω above regular strong below rank power members count supports numbers finite powers
@@ -262,12 +261,11 @@ theoremₛ Er_rank_cut_at_d.power_l
           (by exact ((carrier ξ.val).mp agree.critical).2) length loc diagram limit target constants imageB
   let v : Fin 2 → (smdl_structure_l I (R := S) ma.2.1).Domain := Fin.cases B (fun _ => δ)
   have truth := (rr_truth_native_l I ma.2.1 (Formula.isPowerSet (.bound 0) (.bound 1))
-      (by simp -implicitDefEqProofs) v).mpr
+      (by closedₛ) v).mpr
         ((Formula.satisfies_isPowerSet_iff ..).mpr power)
   have values : (fun i => (v i).val) =
-      Fin.cases B.val (fun _ => δ.val) := funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases B.val (fun _ => δ.val) := by rowₛ
   rw [values] at truth
-  exact ⟨B',C',truth.map_l I hZF hΩ ma target embed (by simp -implicitDefEqProofs)
-    (Fin.cases imageB (fun _ => point)),carrier',count'⟩
+  exact ⟨B',C',truth.map_l I hZF hΩ ma target embed (by closedₛ) (by rowₛ),carrier',count'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

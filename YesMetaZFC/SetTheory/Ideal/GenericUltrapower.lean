@@ -68,23 +68,23 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
       fun y => ⟨fun hy => ?_, fun ⟨hyA, hyC⟩ => ?_⟩⟩
     · obtain ⟨x, hxI, rfl⟩ := (he I₀ y).mp hy
       have ⟨hxA, hxC⟩ := (hI₀ x).mp hxI
-      exact ⟨hmem.mp hxA, hmem.mp hxC⟩
+      balance [hmem.mp]
     · obtain ⟨x, hxA, rfl⟩ := (he A₀ y).mp hyA
-      exact hmem.mp ((hI₀ x).mpr ⟨hxA, hmem.mpr hyC⟩)
+      balance [hmem.mp]
   · intro A hA x hx
     obtain ⟨q, hqU, rfl⟩ := (hH A).mp hA
     obtain ⟨a, ha, rfl⟩ := (he q x).mp hx
     exact hmem.mp (((hQ q).mp (hU.proper q hqU).1).1 a ha)
-  · exact (hH (e D)).mpr ⟨D, hUD, rfl⟩
+  · balance via []
   · intro A B hA hB
     obtain ⟨p, hpU, rfl⟩ := (hH A).mp hA
     obtain ⟨q, hqU, rfl⟩ := (hH B).mp hB
     obtain_dep ⟨r, hrU, hrp, hrq⟩ := hU.directed p q hpU hqU
     refine_pack ⟨e r, (hH (e r)).mpr ⟨r, hrU, rfl⟩, fun y hy => ?_, fun y hy => ?_⟩
     · obtain ⟨x, hxr, rfl⟩ := (he r y).mp hy
-      exact hmem.mp (((hR r p).mp hrp).2.2 x hxr)
+      balance [hmem.mp]
     · obtain ⟨x, hxr, rfl⟩ := (he r y).mp hy
-      exact hmem.mp (((hR r q).mp hrq).2.2 x hxr)
+      balance [hmem.mp]
   · intro A hA
     obtain ⟨q, hqU, rfl⟩ := (hH A).mp hA
     exact (he P_D (e q)).mpr ⟨q, (hPD q).mpr ((hQ q).mp (hU.proper q hqU).1).1, rfl⟩
@@ -97,7 +97,7 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
     have hC₀Q : M.MemberSubset C₀ D ∧ ¬ M.mem C₀ J := ⟨hC₀D, fun hCJ =>
       ((hQ q).mp hqQ).2 (hId.1.2.2.1 C₀ q hCJ hqC₀)⟩
     have hUC₀ : U C₀ := hU.upward q C₀ hqU ((hQ C₀).mpr hC₀Q) ((hR q C₀).mpr ⟨hqQ, (hQ C₀).mpr hC₀Q, hqC₀⟩)
-    exact (hH (e C₀)).mpr ⟨C₀, hUC₀, rfl⟩
+    balance via []
   · intro A hA
     obtain ⟨q, hqU, rfl⟩ := (hH A).mp hA
     have hqQ := (hU.proper q hqU).1
@@ -105,8 +105,8 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
       obtain_dep ⟨o, ho, hoJ⟩ := hId.1.2.1
       have hqo : q = o := hZF.1.eq_of_same_members q o fun x => iff_of_false (fun hx => hn ⟨x, hx⟩) (ho x)
       exact ((hQ q).mp hqQ).2 (hqo ▸ hoJ)
-    obtain_dep ⟨x, hx⟩ := hqne
-    exact ⟨e x, hmem.mp hx⟩
+    obtainₛ x from hqne
+    balance [hmem.mp]
   · intro A C hA hC hdiff
     obtain ⟨A₀, hA₀, rfl⟩ := (he P_D A).mp hA
     obtain ⟨C₀, hC₀, rfl⟩ := (he P_D C).mp hC
@@ -122,17 +122,17 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
 private set_predicate Desc_witness_priv_d / desc_witness_priv_m (R_X f₁ f₂ x) in M :=
   ⟪∃ u v, rd_entry0_sat_l(x, u, f₁) ∧ rd_entry0_sat_l(x, v, f₂) ∧ rd_entry0_sat_l(v, u, R_X)⟫
 
-noncomputable def desc_witness_m {d : Nat} (R_X f₁ f₂ x : Term d) : Formula 1 d :=
+noncomputable defₛ desc_witness_m {d} (R_X f₁ f₂ x : Term d) : Formula 1 d :=
   desc_witness_priv_m R_X f₁ f₂ x
 
-@[simp] theorem desc_witness_m_freeClosed {d : Nat} (R_X f₁ f₂ x : Term d)
+@[simp] theoremₛ desc_witness_m_freeClosed {d : Nat} (R_X f₁ f₂ x : Term d)
     (hR : R_X.freeSupport = []) (hf₁ : f₁.freeSupport = [])
     (hf₂ : f₂.freeSupport = []) (hx : x.freeSupport = []) :
     Definitional.Formula.FreeClosed (desc_witness_m R_X f₁ f₂ x) :=
   desc_witness_priv_m_freeClosed R_X f₁ f₂ x hR hf₁ hf₂ hx
 
 theoremₛ desc_witness_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
-    (R_X f₁ f₂ x : Term d) :
+    (R_X f₁ f₂ x) :
     Formula.satisfies ρ (desc_witness_m R_X f₁ f₂ x) ↔
       ∃ u v, Rd_entry_d (x.eval ρ) u (f₁.eval ρ) ∧
         Rd_entry_d (x.eval ρ) v (f₂.eval ρ) ∧ Rd_entry_d v u (R_X.eval ρ) :=
@@ -165,16 +165,15 @@ private set_predicate Rp_rel_dom_d / rp_rel_dom_m (H R f g) in M :=
 private set_predicate Ult_wf_priv_d / ult_wf_priv_m (F_Dθ H R_θ) in M :=
   ⟪∀ Y, Y ⊆ F_Dθ → (∃ a, a ∈ Y) → ∃ a ∈ Y, ∀ b ∈ Y, ¬ Rp_rel_dom_d(H, R_θ, b, a)⟫
 
-noncomputable def ult_wf_m {d : Nat} (F_Dθ H R_θ : Term d) : Formula 1 d :=
+noncomputable defₛ ult_wf_m {d} (F_Dθ H R_θ : Term d) : Formula 1 d :=
   ult_wf_priv_m F_Dθ H R_θ
 
-theorem ult_wf_m_freeClosed {d : Nat} (F_Dθ H R_θ : Term d)
+theoremₛ ult_wf_m_freeClosed .. (F_Dθ H R_θ)
     (hF : F_Dθ.freeSupport = []) (hH : H.freeSupport = []) (hR : R_θ.freeSupport = []) :
     Definitional.Formula.FreeClosed (ult_wf_m F_Dθ H R_θ) :=
-  ult_wf_priv_m_freeClosed F_Dθ H R_θ hF hH hR
+  by balance [ult_wf_priv_m_freeClosed]
 
-theoremₛ ult_wf_sat_l {M} (hE) {d} (ρ)
-    (F_Dθ H R_θ : Term d) :
+theoremₛ ult_wf_sat_l {M} (hE) {d} (ρ F_Dθ H R_θ) :
     Formula.satisfies ρ (ult_wf_m F_Dθ H R_θ) ↔
       ∀ Y, M.MemberSubset Y (F_Dθ.eval ρ) → (∃ a, M.mem a Y) →
         ∃ a, M.mem a Y ∧ ∀ b, M.mem b Y →
@@ -223,13 +222,13 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · obtain_dep ⟨n, hn, m, hm, s, f, ff, g, gg, vf, vg, Z, zJ, sub⟩ := hDesc
       obtain_dep ⟨q, hq, h⟩ := descending n m f g hn hm s ff gg ⟨r, hr, vf⟩ ⟨r, hr, vg⟩
       obtain_dep ⟨t, ht, tr, tq⟩ := hU.directed r q hr hq
-      have tZ : M.MemberSubset t Z := by chaseₛ
+      have tZ : M.MemberSubset t Z := by balance via []
       exact ((hQ t).mp (hU.proper t ht).1).2 (hId.1.2.2.1 Z t zJ tZ)
-  obtain_dep ⟨p₀, hp₀⟩ := hU.inhabited
+  obtainₛ p₀ from hU.inhabited
   obtain_dep ⟨S, hUS, hSD⟩ := hU.meets p₀ hp₀ D_dec (fun q hq => by
     by_cases h : ∃ r, Below_d M Q R_Q Q r q ∧ Id_bad_d Q R_Q b τ_a ω F_DX J R_X r
     · obtain_dep ⟨r, hr, hrBad⟩ := h
-      exact ⟨r, hr, (hD_dec r).mpr ⟨hr.1, .inl hrBad⟩⟩
+      balance [hr.1]
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, (hD_dec q).mpr ⟨hq.1, .inr fun r hr hrBad => h ⟨r, hr, hrBad⟩⟩⟩)
   have hNeg : ∀ q, Below_d M Q R_Q Q q S → ¬ Id_bad_d Q R_Q b τ_a ω F_DX J R_X q :=
     (((hD_dec S).mp hSD).2).elim (fun h => False.elim (hnBad ⟨S, hUS, h⟩)) id
@@ -288,13 +287,13 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨a, ae, ((id_below_iff_l kp hR bQ).mp ab).2⟩)
   have hGoodW n Wn A (hn : M.mem n ω) (hnWn : Rd_entry_d n Wn F) (ha : M.mem A Wn) :
       Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by
-    chaseₛ [hE_seq.2]
-  obtain_dep ⟨B_seq, hB_seq⟩ := hPrec S F hSeqF
+    balance via [hE_seq.2]
+  obtainₛ B_seq from hPrec S F hSeqF
   obtain ⟨x₀, hx₀B⟩ := hB_seq.2.2.2.2.2
   have hBGood : ∀ n A, M.mem n ω → Rd_entry_d n A B_seq →
       Id_good_d Q R_Q b τ_a ω F_DX R_X S n A ∧ M.mem A Q ∧ M.MemberSubset A S ∧ M.mem x₀ A := fun n A hn hnA => by
-    have hg : Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by chaseₛ [hSeqF.2.2, hB_seq.2.2.2]
-    exact_pack ⟨hg, hg.1, hg.2.1, hx₀B n A hn hnA⟩
+    have hg : Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by balance via [hSeqF.2.2, hB_seq.2.2.2]
+    balance [hg.1, hg.2.1]
   letₛ (point) d₀ := ⟪n ∈ ω ↦ u ∈ X |
     ∃ A, Rd_entry_d(n, A, B_seq) ∧ ∃ f ∈ F_DX, Value_d(Q, R_Q, Q, b, τ_a, A, n, f) ∧ Rd_entry_d(x₀, u, f)⟫ using I with hd₀, readD₀
   case value =>
@@ -304,7 +303,7 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨f₁, hf₁, hv₁, _⟩ := hgA.2.2
     have hf1fn := hFDX f₁ hf₁
     have hx₀D : M.mem x₀ D := ((hQ A).mp hAQ).1 x₀ hx₀A
-    obtain_dep ⟨u, huX, hx₀u⟩ := hf1fn.2.1 x₀ hx₀D
+    chaseₛ [hf1fn] at x₀ as ⟨u, huX, hx₀u⟩
     refine_pack ⟨u, huX, ⟨A, hnA, f₁, hf₁, hv₁, hx₀u⟩, ?_⟩
     rintro u₂ ⟨A₂, hnA₂, f₂, hf₂, hv₂, hxf₂⟩
     have hA12 : A = A₂ := by balance [hB_seq.2.2.1]
@@ -360,7 +359,7 @@ theoremₛ id_named_val_descent_false_l (kp sep power enum)
   exact id_named_descent_false_l kp sep power enum hw ideal prec O pos order gen well pool (b := b) (τ_a := τ)
     (by
       intro n hn
-      obtain_dep ⟨y,hy,e⟩ := fn.2.1 (i n) (mem.mpr hn)
+      chaseₛ [fn, (mem.mpr hn)] at (i n) as ⟨y,hy,e⟩
       obtain ⟨f,ff,rfl⟩ := (full C y).mp hy
       exact ⟨f,ff,(read n f).mpr e⟩)
     (by
@@ -393,11 +392,11 @@ theoremₛ id_precipitous_rel_wf_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   let E := extension_l M hZF Q R_Q Q U
-  have hEZFC := preserves_zfc_l O hZFC hU
+  haveₛ hEZFC := preserves_zfc_l via []
   have hEZF := ZFC.models_zf_l hEZFC
   have hEKP := ZF.modelsKP hEZF
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
-  have hωE := image_omega_kp_l e hi he hZF hEKP hω
+  haveₛ hωE := image_omega_kp_l via []
   have hEDC := ZFC.dc_l I_E hEZFC hωE
   apply Classical.byContradiction
   intro hnwf
@@ -432,7 +431,7 @@ theoremₛ id_precipitous_rel_wf_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have pull a b F := (image_entry_iff_l e hi he (KP.exists_pair hKP) hEZF.1 a b F).mpr
       exact ⟨u,v,pull x u f uf,pull x v g vf,pull v u R_X (by
         obtain_dep ⟨p,code,pr⟩ := vu
-        exact ⟨p,code,pr⟩)⟩)
+        balance via [])⟩)
 
 theoremₛ id_precipitous_ultrapower_wf_l {M} (hZFC)
     {ω D J Q R_Q b X R_X F_DX}
@@ -452,7 +451,7 @@ theoremₛ id_precipitous_ultrapower_wf_l {M} (hZFC)
   have hEKP := ZF.modelsKP hEZF
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   letₛ P_rel := ⟪f, g ∈ (e F_DX) | Rp_rel_d(⌜e X⌝ₛ, H, ⌜e R_X⌝ₛ, f, g)⟫ using I_E with hP_rel, hPRel
-  have hPwf := id_precipitous_rel_wf_l hZFC hω hId hPrec O hQ hR hU hb e hi he hv hw hFDX hH hPRel
+  haveₛ hPwf := id_precipitous_rel_wf_l via []
   have hpf : Fn0_d (e F_DX) C p := fn0_of_function_l hEKP hMdl.map.projection
   have hpr : ∀ B, E.mem B C → ∃ x, Rd_entry_d x B p := fun B hBC => by
     balance via [hMdl.map.range]
@@ -466,16 +465,15 @@ private set_predicate Pos_order_rel_priv_d / pos_order_rel_priv_m (Q R_Q) in M :
   ⟪∀ p q, entry_sat_l(p, q, R_Q) ↔ p ∈ Q ∧ q ∈ Q ∧ p ⊆ q⟫
 
 /-- 在满足商序性质的条件中，`pos_order_rel_m` 编码 `hR`。 -/
-noncomputable def pos_order_rel_m {d : Nat} (Q R_Q : Term d) : Formula 1 d :=
+noncomputable defₛ pos_order_rel_m {d} (Q R_Q : Term d) : Formula 1 d :=
   pos_order_rel_priv_m Q R_Q
 
-theorem pos_order_rel_m_freeClosed {d : Nat} (Q R_Q : Term d)
+theoremₛ pos_order_rel_m_freeClosed .. (Q R_Q)
     (hQ : Q.freeSupport = []) (hR : R_Q.freeSupport = []) :
     Definitional.Formula.FreeClosed (pos_order_rel_m Q R_Q) :=
   pos_order_rel_priv_m_freeClosed Q R_Q hQ hR
 
-theoremₛ pos_order_rel_sat_l {M} (hE) {d} (ρ)
-    (Q R_Q : Term d) :
+theoremₛ pos_order_rel_sat_l {M} (hE) {d} (ρ Q R_Q) :
     Formula.satisfies ρ (pos_order_rel_m Q R_Q) ↔
       ∀ p q, Entry_d M p q (R_Q.eval ρ) ↔
         M.mem p (Q.eval ρ) ∧ M.mem q (Q.eval ρ) ∧ M.MemberSubset p q :=
@@ -485,16 +483,15 @@ private set_predicate Ord_mem_rel_priv_d / ord_mem_rel_priv_m (θ R_θ) in M :=
   ⟪∀ u v, rd_entry0_sat_l(u, v, R_θ) ↔ u ∈ θ ∧ v ∈ θ ∧ u ∈ v⟫
 
 /-- 序数隶属关系表 `R_θ` 的一阶编码。 -/
-noncomputable def ord_mem_rel_m {d : Nat} (θ R_θ : Term d) : Formula 1 d :=
+noncomputable defₛ ord_mem_rel_m {d} (θ R_θ : Term d) : Formula 1 d :=
   ord_mem_rel_priv_m θ R_θ
 
-theorem ord_mem_rel_m_freeClosed {d : Nat} (θ R_θ : Term d)
-    (hθ : θ.freeSupport = []) (hR : R_θ.freeSupport = []) :
+theoremₛ ord_mem_rel_m_freeClosed {d} (θ R_θ)
+    (hθ : θ.freeSupport = []) (hR) :
     Definitional.Formula.FreeClosed (ord_mem_rel_m θ R_θ) :=
   ord_mem_rel_priv_m_freeClosed θ R_θ hθ hR
 
-theoremₛ ord_mem_rel_sat_l {M} (hE) {d} (ρ)
-    (θ R_θ : Term d) :
+theoremₛ ord_mem_rel_sat_l {M} (hE) {d} (ρ θ R_θ) :
     Formula.satisfies ρ (ord_mem_rel_m θ R_θ) ↔
       ∀ u v, Rd_entry_d u v (R_θ.eval ρ) ↔
         M.mem u (θ.eval ρ) ∧ M.mem v (θ.eval ρ) ∧ M.mem u v :=
@@ -504,16 +501,15 @@ private set_predicate Fn_space_priv_d / fn_space_priv_m (D X F_DX) in M :=
   ⟪∀ f, f ∈ F_DX ↔ fn0_sat_l(D, X, f)⟫
 
 /-- 函数空间 `F_DX` 的一阶编码。 -/
-noncomputable def fn_space_m {d : Nat} (D X F_DX : Term d) : Formula 1 d :=
+noncomputable defₛ fn_space_m {d} (D X F_DX : Term d) : Formula 1 d :=
   fn_space_priv_m D X F_DX
 
-theorem fn_space_m_freeClosed {d : Nat} (D X F_DX : Term d)
+theoremₛ fn_space_m_freeClosed .. (D X F_DX)
     (hD : D.freeSupport = []) (hX : X.freeSupport = []) (hF : F_DX.freeSupport = []) :
     Definitional.Formula.FreeClosed (fn_space_m D X F_DX) :=
-  fn_space_priv_m_freeClosed D X F_DX hD hX hF
+  by balance [fn_space_priv_m_freeClosed]
 
-theoremₛ fn_space_sat_l {M} (hE) {d} (ρ)
-    (D X F_DX : Term d) :
+theoremₛ fn_space_sat_l {M} (hE) {d} (ρ D X F_DX) :
     Formula.satisfies ρ (fn_space_m D X F_DX) ↔
       ∀ f, M.mem f (F_DX.eval ρ) ↔ Fn0_d (D.eval ρ) (X.eval ρ) f :=
   fn_space_priv_sat_l hE ρ D X F_DX
@@ -522,16 +518,15 @@ private set_predicate Dom_g_priv_d / dom_g_priv_m (ω F Dom_G) in M :=
   ⟪∀ p, p ∈ Dom_G ↔ ∃ n ∈ ω, ∃ Wn, rd_entry0_sat_l(n, Wn, F) ∧ ∃ A ∈ Wn, KPair_d(p, n, A)⟫
 
 /-- 无分支分割秩定义域 `Dom_G` 的一阶编码。 -/
-noncomputable def dom_g_m {d : Nat} (ω F Dom_G : Term d) : Formula 1 d :=
+noncomputable defₛ dom_g_m {d} (ω F Dom_G : Term d) : Formula 1 d :=
   dom_g_priv_m ω F Dom_G
 
-theorem dom_g_m_freeClosed {d : Nat} (ω F Dom_G : Term d)
+theoremₛ dom_g_m_freeClosed .. (ω F Dom_G)
     (hω : ω.freeSupport = []) (hF : F.freeSupport = []) (hDom : Dom_G.freeSupport = []) :
     Definitional.Formula.FreeClosed (dom_g_m ω F Dom_G) :=
-  dom_g_priv_m_freeClosed ω F Dom_G hω hF hDom
+  by balance [dom_g_priv_m_freeClosed]
 
-theoremₛ dom_g_sat_l {M} (hE) {d} (ρ)
-    (ω F Dom_G : Term d) :
+theoremₛ dom_g_sat_l {M} (hE) {d} (ρ ω F Dom_G) :
     Formula.satisfies ρ (dom_g_m ω F Dom_G) ↔
       ∀ p, M.mem p (Dom_G.eval ρ) ↔ ∃ n A Wn,
         M.mem n (ω.eval ρ) ∧ Rd_entry_d n Wn (F.eval ρ) ∧ M.mem A Wn ∧ KPair_d M p n A :=
@@ -583,9 +578,9 @@ theoremₛ part_step_subset_l {M}
   have hrBsub : M.MemberSubset r B := ((hR r B).mp hrB).2.2
   have hAA' : A = A' := (hSeq.2.2.2.2.1 n Wn hnω hnWn).unique_parent_l
     ((hQ r).mp hrQ) hAWn hA'Wn ((hR r A).mp hrA).2.2 (fun x hx => hBA' x (hrBsub x hx))
-  exact hAA' ▸ hBA'
+  balance [hAA']
 
-private theorem ult_env_names_l {M : Structure.{u}} (hZF : M.Models ZF) {Q D F R c_F c_R τ_G : M.Domain}
+private theoremₛ ult_env_names_l {M} (hZF) {Q D F R c_F c_R τ_G}
     (hDQ : M.mem D Q) (hcF : Check_d M D F c_F) (hcR : Check_d M D R c_R)
     (hτG : Gname_d (M := M) Q D τ_G) :
     ∀ t : Term 3, Name_d M Q (t.eval ((((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G).push c_R)) := by
@@ -598,8 +593,7 @@ private theorem ult_env_names_l {M : Structure.{u}} (hZF : M.Models ZF) {Q D F R
     | ⟨1, _⟩ => exact hτG.1
     | ⟨2, _⟩ => balance [check_name_l, check_range_l]
 
-private theorem forces_ult_submodel_l {M : Structure.{u}} (hZF : M.Models ZF)
-    (A : Logic.FirstOrder.Substructure_m (model_l M)) (hA : A.Elementary_m)
+private theoremₛ forces_ult_submodel_l {M : Structure.{u}} (hZF A hA)
     (hEN : Extensional (reduct A.structure_m))
     {Q R_Q c_F c_R τ_G r : (reduct A.structure_m).Domain} {φ : Formula 1 3}
     (hFor : Forces_d M Q.val R_Q.val Q.val φ
@@ -681,7 +675,7 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     have hUD' : U D' := hU.upward r' D' hr'U hD'Q' ((hR' r' D').mpr ⟨hrBel'.1, hD'Q',
       ((hR' r' D').mp hrBel'.2.2).2.2⟩)
     let E := extension_l N hNZF Q' R_Q' Q' U
-    have hEZF := preserves_zf_l hO' hNZF hU
+    haveₛ hEZF := preserves_zf_l via [hU]
     let I_E := kpair_interpretation_l E (extension_ext_l hO' hNZF hU) (internal_pair_l hO' hNZF hU)
     obtain_dep ⟨e, hv, he, hi⟩ := check_map_l hO' hNZF hU hUD'
     let η : Env E 3 := qenv_l hNZF ρUlt' hρUlt'
@@ -773,17 +767,17 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
       forces_ult_submodel_l hZF A hA hEN hForD hφUltClosed
     have hS'Q' : N.mem S' Q' := (hQ' S').mpr hSeq'.1
     have hS'neQ' : S' ≠ Q' := fun he => KP.mem_irrefl_d hNKP Q' (he ▸ hS'Q')
-    obtain_dep ⟨U, hU, hUS'⟩ := internal_generic_l hO' enumN henumN hS'Q' hS'neQ'
-    have hUD' : U D' := hU.upward S' D' hUS' hD'Q' ((hR' S' D').mpr ⟨hS'Q', hD'Q', hSeq'.1.1⟩)
+    obtain_dep ⟨U, hU, hUS'⟩ := fillₛ internal_generic_l via [hO', hS'Q']
+    have hUD' : U D' := fillₛ hU.upward via [(hR' S' D').mpr ⟨hS'Q', hD'Q', hSeq'.1.1⟩]
     let E := extension_l N hNZF Q' R_Q' Q' U
-    have hEZF := preserves_zf_l hO' hNZF hU
+    haveₛ hEZF := preserves_zf_l via [hU]
     have hEKP := ZF.modelsKP hEZF
     obtain_dep ⟨e, hv, he, hi⟩ := check_map_l hO' hNZF hU hUD'
     have hmemE {x y} : N.mem x y ↔ E.mem (e x) (e y) := (image_member_l e hi he).symm
     let η : Env E 3 := qenv_l hNZF ρUlt' hρUlt'
     have hη : Env_val_d (R := R_Q') (z := Q') (U := U) hNZF ρUlt' η := by balance [qenv_val_l]
     have hSatUlt : Formula.satisfies η φUlt :=
-      (forcing_truth_l hO' hNZF hU φUlt hφUltClosed ρUlt' η hη).mp ⟨D', hUD', hForD'⟩
+      (fillₛ forcing_truth_l via [hφUltClosed, hη]).mp ⟨D', hUD', hForD'⟩
     let H := η.bound 1
     have hFeq : (Term.bound 2 : Term 3).eval η = e F_Dθ' :=
       qval_unique_l ⟨hρUlt' (.bound 2), rfl⟩ (hv F_Dθ' c_F' hcF')
@@ -808,7 +802,7 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     obtain_dep ⟨o, _, hoω⟩ := hω'.1.1
     obtain_dep ⟨Wo, hWo⟩ := hSeq'.2.2.1 o hoω
     obtain_dep ⟨A₀, hA₀Wo, hUA₀, _⟩ :=
-      id_generic_meets_part_l hNZF hQ' hR' hU hUS' (hSeq'.2.2.2.2.1 o Wo hoω hWo)
+      (fillₛ id_generic_meets_part_l via [hU, hSeq'.2.2.2.2.1 o Wo hoω hWo])
     obtain ⟨p₀, hp₀K⟩ := I_N.total o A₀
     have hp₀Dom : N.mem p₀ Dom_G' := (hDomG' p₀).mpr ⟨o, A₀, Wo, hoω, hWo, hA₀Wo, hp₀K⟩
     obtain_dep ⟨g₀, _, hp₀g₀⟩ := hGfn'.2.1 p₀ hp₀Dom
@@ -833,12 +827,12 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     obtain_dep ⟨m, hmn, hmω⟩ := hω'.1.2 n hnω
     obtain_dep ⟨Wm, hWm⟩ := hSeq'.2.2.1 m hmω
     obtain_dep ⟨B, hBWm, hUB, _⟩ :=
-      id_generic_meets_part_l hNZF hQ' hR' hU hUS' (hSeq'.2.2.2.2.1 m Wm hmω hWm)
+      (fillₛ id_generic_meets_part_l via [hU, hSeq'.2.2.2.2.1 m Wm hmω hWm])
     obtain_dep ⟨qN, hqNK⟩ := I_N.total m B
     have hqNDom : N.mem qN Dom_G' := (hDomG' qN).mpr ⟨m, B, Wm, hmω, hWm, hBWm, hqNK⟩
     obtain_dep ⟨g₂, _, hqg₂⟩ := hGfn'.2.1 qN hqNDom
     have hBA : N.MemberSubset B A₀' := by balance [part_step_subset_l]
-    refine hmin (e g₂) (hYE_mk m Wm B qN g₂ hmω hWm hBWm hUB hqNK hqg₂)
+    refine hmin (e g₂) (fillₛ hYE_mk .. hmω hWm hBWm hUB hqNK hqg₂)
       ⟨e B, (hH (e B)).mpr ⟨B, hUB, rfl⟩, fun y hyB => ?_⟩
     obtain ⟨x, hxB, rfl⟩ := (he B y).mp hyB
     have hBQ' : N.mem B Q' := (hU.proper B hUB).1

@@ -25,12 +25,12 @@ variable {T : Theory (HSignature σ)} {background : Background T}
 /-! ## 逐排序闭项商 -/
 
 /-- 同排序闭项等价，当且仅当其等词属于完成候选。 -/
-noncomputable def Equivalent (result : Result background) {sort : σ.SortSymbol}
+noncomputable defₛ Equivalent (result : Result background) {sort : σ.SortSymbol}
     (left right : OpenTerm (HSignature σ) [] sort) : Prop :=
   result.candidate (.equal left right)
 
 omit [DecidableEq σ.SortSymbol] in
-theoremₛ equivalent_refl (result : Result background)
+theoremₛ equivalent_refl (result)
     {sort : σ.SortSymbol} (term : OpenTerm (HSignature σ) [] sort) :
     Equivalent result term term :=
   result.equal_mem_refl term
@@ -50,7 +50,7 @@ theoremₛ equivalent_trans (result)
   result.equal_mem_trans h₁ h₂
 
 /-- 完成候选等词在每个排序上诱导 setoid。 -/
-noncomputable def term_setoid (result : Result background) (sort : σ.SortSymbol) :
+noncomputable defₛ term_setoid (result) (sort : σ.SortSymbol) :
     Setoid (OpenTerm (HSignature σ) [] sort) where
   r := Equivalent result
   iseqv :=
@@ -63,20 +63,20 @@ noncomputable abbrev Carrier (result : Result background) (sort : σ.SortSymbol)
   Quotient (term_setoid result sort)
 
 /-- 闭项的典范等价类。 -/
-noncomputable def classOf (result : Result background) {sort : σ.SortSymbol}
-    (term : OpenTerm (HSignature σ) [] sort) : Carrier result sort :=
+noncomputable defₛ classOf (result) ..
+    (term) : Carrier result sort :=
   Quotient.mk (term_setoid result sort) term
 
 /-- 为定义结构解释固定商类代表。选择不进入任何公开数学前提。 -/
-noncomputable def representative (result : Result background)
-    {sort : σ.SortSymbol} (value : Carrier result sort) :
+noncomputable defₛ representative (result)
+    {sort} (value : Carrier result sort) :
     OpenTerm (HSignature σ) [] sort :=
   Classical.choose (Quotient.exists_rep value)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 所选代表回到原商类。 -/
 theoremₛ classOf_representative (result)
-    {sort} (value : Carrier result sort) :
+    .. (value) :
     classOf result (representative result value) = value :=
   Classical.choose_spec (Quotient.exists_rep value)
 
@@ -211,7 +211,7 @@ private theoremₛ app_mem_congr_prefix (result function)
       balance [result.equal_mem_refl]
   | @cons sort sorts left right lefts rights hHead hTail ih =>
       have hFirst :=
-        app_replace_head result function frame lefts hHead
+        (fillₛ app_replace_head via [frame, lefts])
       have hRest := ih (.fixed frame right)
       simpa [Prefix.fill] using!
         result.equal_mem_trans hFirst (by
@@ -264,7 +264,7 @@ private theoremₛ rel_mem_congr_prefix (result relation)
   | nil => exact hSource
   | @cons sort sorts left right lefts rights hHead hTail ih =>
       have hMiddle :=
-        rel_replace_head result relation frame lefts hHead hSource
+        (fillₛ rel_replace_head via [])
       simpa [Prefix.fill] using
         ih (.fixed frame right) (by
           simpa [Prefix.fill] using hMiddle)
@@ -285,7 +285,7 @@ theoremₛ rel_mem_congr_iff (result relation)
 /-! ## 典范结构与求值 -/
 
 /-- 从异质商值列中提取固定代表。 -/
-noncomputable def selectArguments (result : Result background) :
+noncomputable defₛ selectArguments (result) :
     {sorts : List σ.SortSymbol} → Values (Carrier (σ := σ) result) sorts →
       Arguments (HSignature σ) [] [] sorts
   | _, .nil => .nil
@@ -294,8 +294,7 @@ noncomputable def selectArguments (result : Result background) :
         (selectArguments result rest)
 
 /-- 典范函数解释。 -/
-noncomputable def funcInterp (result : Result background)
-    (function : (HSignature σ).FuncSymbol)
+noncomputable defₛ funcInterp (result function)
     (values : Values (Carrier (σ := σ) result)
       ((HSignature σ).funcDomain function)) :
     Carrier (σ := σ) result ((HSignature σ).funcCodomain function) :=
@@ -303,15 +302,14 @@ noncomputable def funcInterp (result : Result background)
     (.app function (selectArguments (σ := σ) result values))
 
 /-- 典范关系解释。 -/
-noncomputable def relInterp (result : Result background)
-    (relation : (HSignature σ).RelSymbol)
+noncomputable defₛ relInterp (result relation)
     (values : Values (Carrier (σ := σ) result)
       ((HSignature σ).relDomain relation)) : Prop :=
   result.candidate
     (.rel relation (selectArguments (σ := σ) result values))
 
 /-- 完成候选诱导的内在多排序典范结构。 -/
-noncomputable def model (result : Result background) :
+noncomputable defₛ model (result) :
     Structure.{u, max u v, w, max v w} (HSignature σ) where
   Carrier := Carrier (σ := σ) result
   nonempty := fun sort =>
@@ -320,7 +318,7 @@ noncomputable def model (result : Result background) :
   relInterp := relInterp (σ := σ) result
 
 /-- 闭句典范模型使用唯一的空环境。 -/
-noncomputable def canonical_env (result : Result background) :
+noncomputable defₛ canonical_env (result) :
     Env (model (σ := σ) result) [] [] :=
   Env.empty
 

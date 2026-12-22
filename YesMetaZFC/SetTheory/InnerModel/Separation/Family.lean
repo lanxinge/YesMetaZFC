@@ -17,7 +17,7 @@ theoremₛ rt_tuple_closed_l (hKP : M.Models KP) {C} (hC : Rd_closed_d C) {n}
   | zero => exact ⟨e 0, he 0, rfl⟩
   | succ n ih =>
     obtain_dep ⟨q, hqC, hq⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
-    obtain ⟨p, hp⟩ := (kp_pair_l hKP).total (e 0) q
+    obtainₛ p from (kp_pair_l hKP).total (e 0) q
     exact ⟨p, by balance [hC, e, he, rd_opair_value_l, hKP.1] , q, hp, hq⟩
 
 theoremₛ Rt_table_d.fiber_l (hKP) {U R q Z} {n}
@@ -34,7 +34,7 @@ theoremₛ Rt_table_d.fiber_l (hKP) {U R q Z} {n}
       have hf' : f = Fin.cases (f 0) e := funext (Fin.cases rfl (congrFun he))
       exact hx.symm ▸ ⟨(f 0).property, hf' ▸ hP⟩
     · rintro ⟨hx, hP⟩
-      obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x q
+      obtainₛ p from (kp_pair_l hKP).total x q
       let f : Rt_env U (n + 1) := Fin.cases ⟨x, hx⟩ e
       exact ⟨p, hp, (hR p).mpr ⟨f, ⟨q, hp, hq⟩, hP⟩⟩
   exact forall_congr' fun x => iff_congr Iff.rfl (entry x)
@@ -54,8 +54,7 @@ theoremₛ rt_pairs_l (hKP) {C U} (hC)
     ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔ ∃ a b, M.mem a U ∧ M.mem b U ∧ Pair_d M z a b := by
   classical
   by_cases hn : Nonempty {x : M.Domain // M.mem x U}
-  · let φ : Formula 1 3 := .disj (Formula.extensionalEq (.bound 0) (.bound 1))
-      (Formula.extensionalEq (.bound 0) (.bound 2))
+  · let φ := set! (x y z) ⟪x = y ∨ x = z⟫
     obtain_dep ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ (by simp [φ, Definitional.Formula.FreeClosed]) id
     have hR : Rt_table_d U (fun e => (e 0).val = (e 1).val ∨ (e 0).val = (e 2).val) R :=
       hR.congr_l fun e => by
@@ -66,7 +65,7 @@ theoremₛ rt_pairs_l (hKP) {C U} (hC)
     obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fibers hRC hPC hRC
     have fiber (a b : {x : M.Domain // M.mem x U}) {q z} (hq : KPair_d M q a.val b.val) :
         Rd_fiber_d R q z ↔ Pair_d M z a.val b.val := by
-      let e : Rt_env U 1 := Fin.cases a (fun _ => b)
+      let e : Rt_env U 1 := [a, b].get
       apply (hR.fiber_l hKP e ⟨b.val, hq, rfl⟩).trans
       apply forall_congr'; intro x; apply iff_congr Iff.rfl
       change (∃ hx : M.mem x U, x = a.val ∨ x = b.val) ↔ _
@@ -77,7 +76,7 @@ theoremₛ rt_pairs_l (hKP) {C U} (hC)
       obtain_dep ⟨a, b, ha, hb, hq⟩ := (hP q).mp hq
       exact ⟨a, b, ha, hb, (fiber ⟨a, ha⟩ ⟨b, hb⟩ hq).mp hz⟩
     · rintro ⟨a, b, ha, hb, hz⟩
-      obtain ⟨q, hq⟩ := (kp_pair_l hKP).total a b
+      obtainₛ q from (kp_pair_l hKP).total a b
       exact ⟨q, (hP q).mpr ⟨a, b, ha, hb, hq⟩, (fiber ⟨a, ha⟩ ⟨b, hb⟩ hq).mpr hz⟩
   · obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hU hU hU
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)
@@ -100,16 +99,16 @@ theoremₛ rt_fibers_l (hKP) .. (hC hU hu) :
     ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔ ∃ a b, M.mem a U ∧ M.mem b U ∧ Rd_fiber_d a b z := by
   classical
   by_cases hn : Nonempty {x : M.Domain // M.mem x U}
-  · let φ : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 2) (.bound 1)
+  · let φ := set! (x R y) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     obtain_dep ⟨R, hRC, hR⟩ := rt_delta_l hKP hC hU hu hn φ
-      (by simp -implicitDefEqProofs [φ]) (rd_entry0_delta_l ..) id
+      (by closedₛ) (rd_entry0_delta_l ..) id
     have hR : Rt_table_d U (fun e => Rd_entry_d (e 0).val (e 2).val (e 1).val) R :=
       hR.congr_l fun e => rd_entry0_sat_l hKP.1 _ _ _ _
     obtain_dep ⟨P, hPC, hP⟩ := hC.exists_l hKP .prod hU hU hU
     obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fibers hRC hPC hRC
     have fiber (a b : {x : M.Domain // M.mem x U}) {q z} (hq : KPair_d M q a.val b.val) :
         Rd_fiber_d R q z ↔ Rd_fiber_d a.val b.val z := by
-      let e : Rt_env U 1 := Fin.cases a (fun _ => b)
+      let e : Rt_env U 1 := [a, b].get
       apply (hR.fiber_l hKP e ⟨b.val, hq, rfl⟩).trans
       apply forall_congr'; intro x; apply iff_congr Iff.rfl
       exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨(rd_entry_transitive_l hu a.property h).1, h⟩⟩
@@ -119,7 +118,7 @@ theoremₛ rt_fibers_l (hKP) .. (hC hU hu) :
       obtain_dep ⟨a, b, ha, hb, hq⟩ := (hP q).mp hq
       exact ⟨a, b, ha, hb, (fiber ⟨a, ha⟩ ⟨b, hb⟩ hq).mp hz⟩
     · rintro ⟨a, b, ha, hb, hz⟩
-      obtain ⟨q, hq⟩ := (kp_pair_l hKP).total a b
+      obtainₛ q from (kp_pair_l hKP).total a b
       exact ⟨q, (hP q).mpr ⟨a, b, ha, hb, hq⟩, (fiber ⟨a, ha⟩ ⟨b, hb⟩ hq).mpr hz⟩
   · obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hU hU hU
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)

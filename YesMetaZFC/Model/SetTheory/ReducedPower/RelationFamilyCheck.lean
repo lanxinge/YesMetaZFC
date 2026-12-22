@@ -56,7 +56,7 @@ theoremₛ rc_family0_iff_l {X R D d t G} (nx : ∃ x, M.mem x X)
     · rintro ⟨fg,f,ff,v⟩
       obtain_dep ⟨p,hp,w⟩ := h.2 f (ff.mem_l J) ((rf_fun0_iff_l K).mpr ff)
       have fp := (h.1 p hp).1
-      have eq := v.unique_l J Z.1 ft fg fp ((rc_graph0_iff_l K ft fp).mp w)
+      haveₛ eq := v.unique_l via [Z.1, (rc_graph0_iff_l K ft fp).mp w]
       exact eq.symm ▸ hp
   · intro h
     refine ⟨fun g hg => ?_,fun f hf ff => ?_⟩
@@ -69,7 +69,7 @@ theoremₛ rc_family0_iff_l {X R D d t G} (nx : ∃ x, M.mem x X)
       let a : (smdl_structure_l J (R := R) nx).Domain := ⟨d,hd⟩
       let b : (smdl_structure_l J (R := R) nx).Domain := ⟨f,hf⟩
       obtain_dep ⟨B,fn⟩ := (rf_fun_native_l J nx en a b).mp own
-      obtain_dep ⟨g,fg,decode⟩ := smdl_function_l Z nx en a B b fn ft dom
+      obtain_dep ⟨g,fg,decode⟩ := fillₛ smdl_function_l via [fn]
       have v := (rc_graph_native_l J nx en ft fg b).mpr decode
       exact ⟨g,(h g).mpr ⟨fg,f,own,v⟩,(rc_graph0_iff_l K ft fg).mpr v⟩
 
@@ -92,6 +92,6 @@ theoremₛ rc_family0_countable_l {ω X R D d t G} (hw : M.IsOmega ω)
   exact ZF.ordinal_image_bound_l J Z (hw.isOrdinal K) ⟨j,ci⟩ fn (fun g hg => by
     obtain_dep ⟨_,f,hf,ff,v⟩ := h.1 g hg
     have fc := (dom f).mpr ⟨hf,ff⟩
-    exact ⟨f,fc,(entries f g).mpr ⟨fc,⟨hg,v⟩⟩⟩)
+    balance via [])
 
 end YesMetaZFC.SetTheory.Internal

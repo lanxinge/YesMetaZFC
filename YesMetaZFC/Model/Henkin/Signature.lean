@@ -42,7 +42,7 @@ noncomputable abbrev HSignature (σ : Signature.{u, v, w}) := henkinSignature σ
 mutual
 
 /-- 将原签名项提升到 Henkin 签名。 -/
-noncomputable def liftTerm {bound free : SortContext σ} :
+noncomputable defₛ liftTerm {bound free} :
     {sort : σ.SortSymbol} → Term σ bound free sort →
       Term (henkinSignature σ) bound free sort
   | _, .bvar entry => .bvar entry

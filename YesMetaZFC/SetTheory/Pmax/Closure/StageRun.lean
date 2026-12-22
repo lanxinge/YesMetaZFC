@@ -46,10 +46,9 @@ theoremₛ Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
   have hi := (qd i).mpr ⟨q,iq⟩
   obtain_dep ⟨p,ip⟩ := (qm i).mp hi
   obtain_dep ⟨r,ir⟩ := (gm i).mp hi
-  have p₀ := f.columns i q e p r iq ie ip ir
-  have p₁ := g.columns i p r w s ip ir iw is
-  exact ⟨fun t c ht => (p₁.1 t c (into t ht)).trans (p₀.1 t c ht),
-    fun t u p hu => (p₁.2 t u p (into u hu)).trans (p₀.2 t u p hu)⟩
+  haveₛ p₀ := f.columns .. iq ie ip ir
+  haveₛ p₁ := g.columns .. ip ir iw is
+  balance [p₁.1, p₀.1]
 
 /-- 写入新阶段而保持旧历史，临界点图仍可用于后继和极限构造。 -/
 theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C D}
@@ -81,7 +80,7 @@ theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X'
     refine ⟨fun t s hs => preserve hs (us t s),fun t k ht => preserve ht (hr t k),
       fun t a ht => preserve ht (ar t a),fun t s f hs => preserve hs (lr t s f),?_⟩
     intro i Q G Q' G' iq ig iq' ig'
-    obtain_dep ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := read i Q' G' iq' ig'
+    obtain_dep ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := fillₛ read via []
     have eq := h.models.1.2 i Q₀ Q iq₀ iq
     have eq' := h.arrows.1.2 i G₀ G ig₀ ig
     subst Q₀ G₀
@@ -126,10 +125,10 @@ theoremₛ Cl_stage_run_d.limit_append_l ..
   have incoming : Cl_stage_incoming_d CM ω Ω z α Qs Gs H As E β b F N J X C D := by
     refine ⟨⟨table.function,table.domain⟩,⟨legs.function,legs.domain⟩,?_,?_⟩
     · intro i Q G r Y iq ig ir iy
-      obtain_dep ⟨v,tag,eq,sm,cone,_⟩ := fans i r Q G Y ir iq ig iy
+      obtain_dep ⟨v,tag,eq,sm,cone,_⟩ := fillₛ fans via []
       exact ⟨v,tag,eq,sm,cone.toIt_embedding_d⟩
-    · chaseₛ
-  obtain_dep ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := h.append_l CM wf hw new βΩ higher incoming
-  exact_pack ⟨η,U,A,B,H',As',L',β,b,F,N,J,X,D,hη,out,pre,new,tip,aTip,sup,param,edges,cover⟩
+    · balance via []
+  obtain_dep ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := fillₛ h.append_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

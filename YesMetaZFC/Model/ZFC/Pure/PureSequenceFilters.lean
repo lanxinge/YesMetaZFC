@@ -21,27 +21,27 @@ inductive Primitive : FunctionSymbol → Type where
   | nonemptyFiniteSequenceSpace : Primitive .nonemptyFiniteSequenceSpace
   | recursiveSequenceSpace : Primitive .recursiveSequenceSpace
 
-noncomputable def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
+noncomputable defₛ condition {symbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
-  | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_member_condition (.fvar .here) (.fvar .here)
-  | .recursiveSequenceSpace => recursive_sequence_member_condition (.fvar (.there .here))
-      (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
+  | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_member_condition vₘ[.here] vₘ[.here]
+  | .recursiveSequenceSpace => recursive_sequence_member_condition vₘ[.there .here]
+      vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.here]
 
-noncomputable def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
+noncomputable defₛ specification .. (primitive) : SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
-  | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)
-  | .recursiveSequenceSpace => recursive_sequence_space_spec (.fvar (.there .here))
-      (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
+  | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_space_spec vₘ[.there .here] vₘ[.here]
+  | .recursiveSequenceSpace => recursive_sequence_space_spec vₘ[.there .here]
+      vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.here]
 
-noncomputable def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ body .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   openFormula PureCollectionStage.interpretation (condition primitive)
 
-noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
-theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered .. (primitive) :
     formulaCovered PureCollectionStage.functionCovered PureNaturalRelations.relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
@@ -72,15 +72,15 @@ theoremₛ graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
       (specification primitive).satisfies
         (templateEnv (.cons output args) : Env (PureCollectionStage.expansion hℳ).model [] (s :: signature.funcDomain symbol)) := by
   rw [graph, PureFunctionDefinitions.comprehension_correct]
-  apply Iff.trans ?_ (specification_correct (PureCollectionStage.expansion hℳ).model primitive args output).symm
+  apply Iff.trans ?_ (fillₛ specification_correct .. primitive args output).symm
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (openFormula_correct (PureCollectionStage.expansion hℳ)
+  exact iff_congr Iff.rfl (fillₛ openFormula_correct ..
     (PureCollectionStage.realizes hℳ) (condition primitive) (.cons element args))
 
 theoremₛ finite_member_in_space .. (hℳ)
     (sequence source : Carrier ℳ)
-    (h : (finite_sequence_member_condition (.fvar (.there .here)) (.fvar .here)).satisfies
+    (h : (finite_sequence_member_condition vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons sequence (.cons source .nil)) : Env (PureCollectionStage.expansion hℳ).model [] [s,s])) :
     membership ℳ sequence ((PureCollectionStage.expansion hℳ).function .finiteSequenceSpace (.cons source .nil)) := by
   have hSpec := (PureCollectionStage.finite_sequence_specification hℳ source _).mp rfl
@@ -97,8 +97,8 @@ theoremₛ functional .. (hℳ) (primitive args) :
     apply PureSeparation.bounded_functional hℳ (body .nonemptyFiniteSequenceSpace) (.cons source .nil)
       ((PureCollectionStage.expansion hℳ).function .finiteSequenceSpace (.cons source .nil))
     intro sequence hSequence
-    exact ((openFormula_correct (PureCollectionStage.expansion hℳ) (PureCollectionStage.realizes hℳ)
-      (condition .nonemptyFiniteSequenceSpace) (.cons sequence (.cons source .nil))).mp hSequence).1
+    exact ((fillₛ openFormula_correct .. (PureCollectionStage.realizes hℳ) (condition .nonemptyFiniteSequenceSpace)
+      (.cons sequence (.cons source .nil))).mp hSequence).1
   case recursiveSequenceSpace =>
     cases args with | cons source tail =>
     cases tail with | cons seed tail =>

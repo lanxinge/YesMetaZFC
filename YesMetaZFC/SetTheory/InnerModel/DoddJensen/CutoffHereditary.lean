@@ -30,7 +30,7 @@ theoremₛ enumeration_l {T} (tr : M.TransitiveSet T) (sm : Dj_small_d k ω d.va
       M.IsSetBijectionFromTo I g A T := by
   obtainₛ Q, sq := ⟪d.val ×ₖ d.val⟫
   obtain_dep ⟨A, R, g, ca, cr, _, ad, rq, out⟩ := sm.numeric_l Z hw sq tr
-  have ay := (cut.power_l C hw wk card ad).mpr ca
+  have ay := (fillₛ cut.power_l via []).mpr ca
   have ry := (cut.relation_l C hw wk card sq rq).mpr cr
   have coll : Ra_collect_d Y A := by
     intro X xy _ n φ η
@@ -62,7 +62,7 @@ theoremₛ hereditary_l {σ H} (next : D.IsHartogsNumber J σ d) (hh : H_d J σ 
       intro z zt y yz
       have cz := T.property.transitive_l Z zt
       exact tc.1 ⟨z, cz⟩ zt ⟨y, cz.transitive_l Z yz⟩ yz
-    obtain_dep ⟨_, _, ty, _⟩ := cut.enumeration_l C hw wk card tr sm
+    obtain_dep ⟨_, _, ty, _⟩ := fillₛ cut.enumeration_l via []
     exact ja_value_trans_l K cut.layer T.val ty x tc.2.1
 
 end Dj_cutoff_d

@@ -11,10 +11,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Js_lt_d (x y : M.Domain) : Prop := ∃ a U R,
+noncomputable defₛ Js_lt_d (x y : M.Domain) : Prop := ∃ a U R,
   M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R
 
-noncomputable def Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
+noncomputable defₛ Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
   ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧ ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧
     M.IsOrdinal a ∧ KPair_d M p U R ∧
     (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T ∧
@@ -23,7 +23,7 @@ noncomputable def Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
 /-- 无参数的同一 Σ₁ 二元公式，用于背景和每个非空 J 层。 -/
 noncomputable def js_less_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
         (.conj (KP.ord0_m (.bound 3)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
           (.conj (js_wit_m (.bound 3) (.bound 2) (.bound 4))
@@ -33,7 +33,7 @@ noncomputable def js_less_s : S1_binary 0 where
       (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..)
         (.conj (.mem _ _) (.conj (.mem _ _) (rd_entry0_delta_l ..))))))))) }
 
-theoremₛ js_less_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x y T : M.Domain) :
+theoremₛ js_less_matrix_l (hKP : M.Models KP) (ρ x y T) :
     js_less_s.matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Js_lt_cert_d ρ T x y := by
   simp only [schema_read, js_less_s, Js_lt_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
@@ -65,7 +65,7 @@ theoremₛ js_less_at_l (hM : M.Models KPi) {a U R x y} (ha)
   · rintro ⟨b, V, S, hb, hv, hxV, hyV, hxy⟩
     exact (js_comparable_l hM ha hb h hv).elim
       (fun he => ((he.2 x y hy).mp hxy).2) (fun he => (he.2 x y hyV).mpr ⟨hxV, hxy⟩)
-  · exact fun hxy => ⟨a, U, R, ha, h, hx, hy, hxy⟩
+  · balance via []
 
 /-- 任意微层都是全局序的初段，而不只是其上的比较结果一致。 -/
 theoremₛ js_less_initial_l (hM) {a U R x y} (ha h hy) (hxy : Js_lt_d x y) : M.mem x U := by
@@ -87,8 +87,7 @@ theoremₛ js_less_local_l (hM) {C} (hC : Rd_closed_d C) (hc : M.TransitiveSet C
     have read := js_less_matrix_l hKP η x.val y.val T.val
     rw [UnarySchema.denote_iff] at read
     apply Iff.trans ?_ read
-    exact Formula.closed_env_l _ js_less_s.matrix.code.closed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+    exact Formula.closed_env_l _ js_less_s.matrix.code.closed (by rowₛ)
   rw [S1_binary.sat_l]; simp only [matrix]
   constructor
   · exact fun ⟨_, h⟩ => h.sound_l
@@ -96,7 +95,7 @@ theoremₛ js_less_local_l (hM) {C} (hC : Rd_closed_d C) (hc : M.TransitiveSet C
     obtain_dep ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM (cover x.val x.property) (cover y.val y.property)
     have entry := (js_less_at_l hM ha hu hx hy).mp hxy
     obtain_dep ⟨p, hp, hpUR⟩ := hu
-    obtain_dep ⟨T, hTC, _, _, ht⟩ := js_state_in_l hM hC hc η ha hp hpUR hUC
+    obtain_dep ⟨T, hTC, _, _, ht⟩ := fillₛ js_state_in_l via [η]
     exact ⟨⟨T, hTC⟩, by balance [js_less_witness_l]⟩
 
 /-- 统一局部定义：原 Jₐ 无需可容许性，也不要求背景的 ω 或序数外部标准。 -/

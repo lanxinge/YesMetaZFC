@@ -23,19 +23,19 @@ theoremₛ It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K'
   have family := (loc.measures_l Z owner.source.omega (owner.source.read_source_l Z)
     ⟨c,mx⟩ owner.source.theory).transfer_l agree
   intro y hy ord
-  obtain_dep ⟨n,a,D,f,hn,_,ha,space,hf,ff,value⟩ := ep_repr_surjective_l Z family system limit hy
+  obtain_dep ⟨n,a,D,f,hn,_,ha,space,hf,ff,value⟩ := fillₛ ep_repr_surjective_l via []
   obtain_dep ⟨α,hα,first⟩ := ranks f hf
   obtain_dep ⟨B,hB,rank,fB⟩ := first.1
   have bounded : Fn0_d D B f := ff.retarget_l (fun _ _ edge => (rd_entry_transitive_l
     (rank.transitive_l source.transitive hB) fB edge).2)
-  obtain_dep ⟨B',hB',BB'⟩ := map.1.1.2.2 B hB
-  obtain_dep ⟨β,_,αβ⟩ := map.1.1.2.2 α hα
+  chaseₛ [map.1] at B as ⟨B',hB',BB'⟩
+  chaseₛ [map.1] at α as ⟨β,_,αβ⟩
   obtain_dep ⟨u,s,E,g,D₀,_,gf,constant,gE,pair,uB'⟩ := constants B B' BB'
   have rep : Ep_repr_d r s g B' := ⟨u,E,pair,gE,uB'⟩
   haveₛ rel := ep_repr_bound_mem_l via [gf.function_l source.transitive]
   have yB' := ((mt.2 y B').mp rel).2.2
   have rank' := (map.hierarchy_l Z source.omega source.transitive tr my mt αβ BB').mp rank
-  exact_pack ⟨α,β,hα,rank.ordinal_l hB,αβ,rank'.ordinal_height_l Z tr hB' ord yB'⟩
+  balance [rank.ordinal_l, rank'.ordinal_height_l]
 
 set_predicate It_ord_cofinal_d / it_ord_cofinal_m (Q i j f) in M using Z.1 :=
   ⟪∀ c d X R Y S, rd_entry0_sat_l(i,c,Q) → rd_entry0_sat_l(j,d,Q) →
@@ -68,29 +68,29 @@ theoremₛ It_tree_d.ordinal_cofinal_l {ω z T Q G E} (tree : It_tree_d Z ω z �
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp ep
     obtain_dep ⟨_,m,source,ranks⟩ := data hc cp
     obtain_dep ⟨a,ha,⟨B,hB,rank,yB⟩,_⟩ := ranks y hy
-    have map := d.elementary i j f c X R c X R hf hc he m.1 m.1
-    obtain_dep ⟨b,_,ab⟩ := map.1.1.2.2 a ha
+    haveₛ map := d.elementary via [m.1, m.1]
+    chaseₛ [map.1] at a as ⟨b,_,ab⟩
     exact_pack ⟨a,ha,rank.ordinal_l hB,b,ab,(same a b ab) ▸ rank.ordinal_height_l Z source.source.transitive hB oy yB⟩
   have composed {i k j f g h} (fi : It_map_d G i k f) (gk : It_map_d G k j g) (hj : It_map_d G i j h)
       (a₀ : It_ord_cofinal_d Q i k f) (a₁ : It_ord_cofinal_d Q k j g) : It_ord_cofinal_d Q i j h := by
     intro c e X R Y S hc he cp ep y hy oy
-    obtain_dep ⟨u,hu⟩ := (d.model_domain k).mp (d.order.bound i k (d.map_bound_l Z fi)).2
+    obtainₛ u from (d.model_domain k).mp (d.order.bound i k (d.map_bound_l Z fi)).2
     obtain_dep ⟨U,V,_,m,source,_⟩ := present k u hu
     obtain_dep ⟨_,mx,origin,_⟩ := data hc cp
     obtain_dep ⟨_,mn,target,_⟩ := data he ep
-    have previous := d.elementary i k f c X R u U V fi hc hu mx.1 m.1
-    have map := d.elementary k j g u U V e Y S gk hu he m.1 mn.1
+    haveₛ previous := d.elementary .. fi hc hu mx.1 m.1
+    haveₛ map := d.elementary .. gk hu he m.1 mn.1
     obtain_dep ⟨a,ha,oa,b,ab,yb⟩ := a₁ u e U V Y S hu he m.1.1 ep y hy oy
     obtain_dep ⟨s,hs,os,t,st,at₀⟩ := a₀ c u X R U V hc hu cp m.1.1 a ha oa
-    have ht := previous.1.1.output_mem_of_pairMember st
-    obtain_dep ⟨v,_,tv⟩ := map.1.1.2.2 t ht
+    chaseₛ as ht : M.mem t U
+    chaseₛ [map.1] at t as ⟨v,_,tv⟩
     have at' := (m.2 a t).mpr ⟨ha,ht,at₀⟩
     have bv := ((mn.2 b v).mp ((map.relation_l I Z hw m.1 mn.1 ab tv).mp at')).2.2
-    have ot := previous.ordinal_l Z hw origin.source.transitive source.source.transitive mx m st os
+    haveₛ ot := previous.ordinal_l via [origin.source.transitive, source.source.transitive]
     have ov := map.ordinal_l Z hw source.source.transitive target.source.transitive m mn tv ot
     exact_pack ⟨s,hs,os,v,d.comp i k j f g h fi gk hj s t v st tv,ov.transitive b bv y yb⟩
   let ρ : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := {code := closedₛ it_ord_legs_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ set! (j G Q ω) ⟪⌜it_ord_legs_m⌝ₚ(ω, Q, G, j)⟫}
   have sat j : φ.denote ρ j ↔ It_ord_legs_d ω Q G j := readₛ it_ord_legs_sat_l Z Z (ρ.push j) ..
   have all j : φ.denote ρ j := ZF.mem_ind_l M Z I φ ρ (fun j ih => (sat j).mpr (by
     intro hj i f hf
@@ -115,7 +115,7 @@ theoremₛ It_tree_d.ordinal_cofinal_l {ω z T Q G E} (tree : It_tree_d Z ω z �
         obtain_dep ⟨_,mp,parent,ranks⟩ := data hu pa
         obtain_dep ⟨_,mt,target,_⟩ := data hv pb
         obtain_dep ⟨a, a', ha, oa, aa, ya⟩ := fillₛ active.ordinal_cofinal_l via [target.source.transitive]
-        exact ⟨a, ha, oa, a', aa, ya⟩
+        balance via []
     have ik := ((pred.2 i).mp (d.map_bound_l Z hf)).resolve_left e
     obtain_dep ⟨l,il⟩ := d.map_l Z ik
     exact composed il hg hf ((sat k).mp (ih k pred.1) (d.order.ordinal.transitive j hj k pred.1) i l il) kg)) j

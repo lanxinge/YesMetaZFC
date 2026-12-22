@@ -38,7 +38,7 @@ private theoremₛ oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
   · obtain ⟨x,xj⟩ := hit
     obtainₛ D, dd := ⟪C ∪ {x}⟫
     have eq y : y = x ↔ M.mem y α ∧ M.PairMember I y j e :=
-      ⟨fun h => h.symm ▸ ⟨ef.1.input_mem_of_pairMember xj,xj⟩,fun ⟨_,yj⟩ => ef.2 y x j yj xj⟩
+      ⟨fun h => h.symm ▸ ⟨by chaseₛ,xj⟩,fun ⟨_,yj⟩ => ef.2 y x j yj xj⟩
     obtain ⟨a,ak,ai,_,ma⟩ := ZF.common_cardinal_l I Z kc.1 wk wk mκ
     obtain ⟨f,ff⟩ := size
     obtain ⟨g,gf⟩ := ma
@@ -59,7 +59,7 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
   let h := ZFC.models_zf_l Z
   let kp := ZF.modelsKP h
   let ko := reg.isCardinal.1
-  obtain ⟨S,sv,seedsub,seedpred,seedk⟩ := oc_window_hull_l I Z hw wk reg ao aα mκ small
+  obtain ⟨S,sv,seedsub,seedpred,seedk⟩ := fillₛ oc_window_hull_l via []
   have sα : M.MemberSubset S α := fun x xs => ((sv x).mp xs).1
   letₛ T := ⟪A ∈ (𝒫(α) as P) | Oc_filtration_set_d(κ, α, A)⟫ using I with tt
   have typed A : M.mem A T ↔ Oc_filtration_set_d I κ α A := ⟨fun ha => ((tt A).mp ha).2,
@@ -97,28 +97,28 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
       exact e ▸ ev ▸ c
     have va : M.MemberSubset V α := fun x hx => by
       obtain ⟨j,A,ja,xa⟩ := (past x).mp hx
-      exact ((typed A).mp (ff.output_mem_of_pairMember ja)).1 x xa
+      exact ((typed A).mp (by chaseₛ)).1 x xa
     have vp : Oc_predecessors_d (M := M) V := fun y hy x s => by
       obtain ⟨j,A,ja,ya⟩ := (past y).mp hy
-      exact (past x).mpr ⟨j,A,ja,((typed A).mp (ff.output_mem_of_pairMember ja)).2.1 y ya x s⟩
+      exact (past x).mpr ⟨j,A,ja,((typed A).mp (by chaseₛ)).2.1 y ya x s⟩
     have rsmall := ZF.ordinal_image_bound_l I h io (ZF.exists_inclusionInjection h I (fun _ => id))
       (show M.IsSetFunctionFromTo I F i R from ⟨ff.1,ff.2.1,fun j ji => (ff.2.2 j ji).imp fun A h =>
         ⟨(hR A).mpr ⟨j,h.2⟩,h.2⟩⟩)
-      (fun A ar => ((hR A).mp ar).imp fun j ja => ⟨ff.input_mem_of_pairMember ja,ja⟩)
+      (fun A ar => ((hR A).mp ar).imp fun j ja => ⟨by chaseₛ,ja⟩)
     have vsmall := ZFC.regular_small_union_l I Z hw wk reg ik rsmall vu (fun A ar =>
-      ((hR A).mp ar).elim fun j ja => ((typed A).mp (ff.output_mem_of_pairMember ja)).2.2)
+      ((hR A).mp ar).elim fun j ja => ((typed A).mp (by chaseₛ)).2.2)
     rcases js_ordinal_cases_l h.1 io with empty | ⟨j,jo,sj⟩ | lim
     · exact ⟨S,(read F S).mpr ⟨i,V,ff.2.1,past,Or.inl ⟨empty,rfl⟩⟩,
         (typed S).mpr ⟨sα,fun y hy x s => seedpred y x hy s,seedk⟩,fun B hb => zero_case empty (decode hb)⟩
     · obtain ⟨a,ak,va'⟩ := vsmall
-      obtain ⟨C,cl,closed,b,bk,cs⟩ := oc_small_closure_l I h hw reg.isCardinal wk ao va ak va'
+      obtain ⟨C,cl,closed,b,bk,cs⟩ := fillₛ oc_small_closure_l via [reg.isCardinal, va]
       obtain ⟨D,ad,dα,c,ck,ds⟩ := oc_add_index_exists_l I h hw reg.isCardinal wk ef closed.1 bk cs
-      obtain ⟨B,bb,_,bp,bs⟩ := oc_window_hull_l I Z hw wk reg ao dα ck ds
+      obtain ⟨B,bb,_,bp,bs⟩ := fillₛ oc_window_hull_l via [ds]
       refine ⟨B,(read F B).mpr ⟨i,V,ff.2.1,past,Or.inr (Or.inr ⟨j,C,D,sj,cl,ad,bb⟩)⟩,
         (typed B).mpr ⟨fun x hx => ((bb x).mp hx).1,(fun y hy x s => bp y x hy s),bs⟩,?_⟩
       intro B' hb
       rcases decode hb with ⟨empty,_⟩ | ⟨lim,_⟩ | ⟨j',C',D',sj',cl',ad',bb'⟩
-      · exact (empty j sj.predecessor_mem).elim
+      · balance via []
       · exact (no_succ lim sj).elim
       · have e := sj.predecessor_eq h.1 (io.mem jo) sj'
         subst j'
@@ -144,7 +144,7 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
       (((∀ x, ¬ M.mem x i) ∧ A = S) ∨ (M.IsLimitOrdinal i ∧ A = V) ∨
         ∃ j C D, M.SuccessorOf i j ∧ Oc_closure_d (M := M) α V C ∧
           Oc_add_index_d I α e j C D ∧ Oc_window_hull_d I ω α D A) := by
-    have ik := ff.input_mem_of_pairMember ia
+    chaseₛ as ik : M.mem i κ
     obtain ⟨F',res,step⟩ := run.2 i ik A ia
     obtain ⟨j,V,jf,vu,c⟩ := (read F' A).mp step
     have e := jf.eq h.1 (res.isDomainOf ff.2.1 (ko.transitive i ik))
@@ -159,8 +159,8 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
     rcases c with ⟨empty,_⟩ | ⟨lim,_⟩ | ⟨k,C,D,sk,cl,ad,bb⟩
     · exact (empty i s.predecessor_mem).elim
     · exact (no_succ lim s).elim
-    · have eq := s.predecessor_eq h.1 (ko.mem (ko.transitive j (ff.input_mem_of_pairMember ja) i s.predecessor_mem)) sk
-      exact ⟨V,C,D,vu,cl,eq.symm ▸ ad,bb⟩
+    · have eq := s.predecessor_eq h.1 (ko.mem (ko.transitive j (by chaseₛ) i s.predecessor_mem)) sk
+      balance [eq.symm]
   have keep {X D B} (hull : Oc_window_hull_d I ω α D B) (sub : M.MemberSubset X D) (xa : M.MemberSubset X α) :
       M.MemberSubset X B := by
     intro x hx
@@ -172,19 +172,19 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
       M.MemberSubset A B := by
     obtain ⟨V,vu,c⟩ := stage j B jb
     have av : M.MemberSubset A V := fun x hx => (vu x).mpr ⟨i,ij,A,ia,hx⟩
-    have aa := ((typed A).mp (ff.output_mem_of_pairMember ia)).1
+    have aa := ((typed A).mp (by chaseₛ)).1
     rcases c with ⟨empty,_⟩ | ⟨lim,rfl⟩ | ⟨k,C,D,s,cl,ad,bb⟩
     · exact (empty i ij).elim
     · exact av
     · exact keep bb (fun x hx => (ad x).mpr (Or.inl ((cl x).mpr ⟨aa x hx,Or.inl (av x hx)⟩))) aa
   obtain ⟨z,ze,zw⟩ := hw.1.1
   have zk := ko.transitive ω wk z zw
-  obtain ⟨S',_,zs⟩ := ff.2.2 z zk
+  chaseₛ [ff] at z as ⟨S',_,zs⟩
   obtain ⟨_,_,c⟩ := stage z S' zs
   have eq := zero_case ze c
   subst S'
   refine ⟨F,⟨ff.1,ff.2.1,fun i A ia => by
-    have h := (typed A).mp (ff.output_mem_of_pairMember ia)
+    have h := (typed A).mp (by chaseₛ)
     exact ⟨h.1,h.2.2⟩,mono,?_,?_⟩,?_,?_⟩
   · intro i A lim ia
     obtain ⟨V,vu,c⟩ := stage i A ia
@@ -193,7 +193,7 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
     · exact vu
     · exact (no_succ lim sj).elim
   · intro x xα
-    obtain ⟨i,ik,xi⟩ := ef.1.2.2 x xα
+    chaseₛ [ef] at x as ⟨i,ik,xi⟩
     obtainₛ j, sj := ⟪succₛ(i)⟫
     have ji : M.mem j κ := by
       obtain ⟨b,bk,ib⟩ := reg.isLimitOrdinal.2.2 i ik
@@ -201,17 +201,17 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
       · exact fun y hy => ((sj y).mp hy).elim (fun yi => (ko.mem bk).transitive i ib y yi)
           (fun e => (h.1.eq_of_same_members y i e).symm ▸ ib)
       · exact bk
-    obtain ⟨B,_,jb⟩ := ff.2.2 j ji
+    chaseₛ [ff] at j as ⟨B,_,jb⟩
     obtain ⟨V,C,D,vu,cl,ad,bb⟩ := succRead sj jb
     exact ⟨j,B,jb,keep bb (fun y hy => hy) (fun y hy =>
       ((ad y).mp hy).elim (fun h => ((cl y).mp h).1) And.left) x ((ad x).mpr (Or.inr ⟨xα,xi⟩))⟩
   · intro i A ia
-    have iκ := ff.input_mem_of_pairMember ia
+    chaseₛ as iκ : M.mem i κ
     have inc : M.MemberSubset S A := (ko.compare_eq_l h.1 zk iκ).elim
       (fun eq => fun x hx => ff.1.2 i S A (eq ▸ zs) ia ▸ hx)
       (fun lt => (lt.elim (fun zi => mono z i S A zi zs ia)
         (fun iz => (ze i iz).elim)))
-    exact ⟨fun x hx => inc x (seedsub x hx),((typed A).mp (ff.output_mem_of_pairMember ia)).2.1⟩
+    exact ⟨fun x hx => inc x (seedsub x hx),((typed A).mp (by chaseₛ)).2.1⟩
   · intro i j A B sj ia jb x xα acc
     obtain ⟨V,C,D,vu,cl,ad,bb⟩ := succRead sj jb
     have cv : Oc_acc_d V x := ⟨acc.1.imp (fun k h => ⟨h.1,(vu k).mpr ⟨i,sj.predecessor_mem,A,ia,h.2⟩⟩),

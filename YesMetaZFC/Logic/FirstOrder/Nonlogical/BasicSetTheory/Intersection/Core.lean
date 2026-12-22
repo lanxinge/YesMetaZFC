@@ -18,25 +18,25 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 属于 `family` 的每个成员。 -/
-noncomputable def intersection_member_condition {bound free : SetContext}
+noncomputable defₛ intersection_member_condition {bound free}
     (family element : SetTerm bound free) : SetFormula bound free :=
-  let member : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let member : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((member ∈ₘ family.weakenFree SetSort.set) ⟶ₘ
     (element.weakenFree SetSort.set ∈ₘ member))
     |>.forallFreeTop SetSort.set
 
 /-- `candidate` 恰由 `family` 的公共元素组成。 -/
-noncomputable def intersection_spec {bound free : SetContext}
+noncomputable defₛ intersection_spec {bound free}
     (family candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (intersection_member_condition
       (family.weakenFree SetSort.set) element)
 
 /-- 对固定族断言一个交集候选存在。 -/
-noncomputable def intersection_exists {bound free : SetContext}
-    (family : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ intersection_exists ..
+    (family) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (intersection_spec (family.weakenFree SetSort.set) candidate)
     |>.existsFreeTop SetSort.set
 
@@ -76,7 +76,7 @@ noncomputable def intersection_exists {bound free : SetContext}
 /-- 交集规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ intersection_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (family candidate : SetTerm bound free) :
+    (family candidate) :
     (intersection_spec family candidate).weakenFree introduced =
       intersection_spec (family.weakenFree introduced)
         (candidate.weakenFree introduced) := by
@@ -97,7 +97,7 @@ noncomputable def intersection_exists {bound free : SetContext}
   rfl
 
 /-- 以 `family` 为参数的公共元素分离谓词。 -/
-noncomputable def intersection_predicate {free : SetContext}
+noncomputable defₛ intersection_predicate {free}
     (family : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -107,18 +107,18 @@ noncomputable def intersection_predicate {free : SetContext}
       (family.weakenFree SetSort.set) element).abstractFreeTop
 
 /-- 从 `source` 中分离 `family` 的公共元素。 -/
-noncomputable def intersection_separation_spec {bound free : SetContext}
+noncomputable defₛ intersection_separation_spec {bound free}
     (family source candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ source.weakenFree SetSort.set) ∧ₘ
       intersection_member_condition
         (family.weakenFree SetSort.set) element)
 
 /-- 对固定族与承载集合断言上述分离结果存在。 -/
-noncomputable def intersection_separation_exists {bound free : SetContext}
+noncomputable defₛ intersection_separation_exists {bound free}
     (family source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (intersection_separation_spec
     (family.weakenFree SetSort.set)
     (source.weakenFree SetSort.set) candidate)
@@ -145,9 +145,9 @@ noncomputable def intersection_definition_instance {bound free : SetContext}
 noncomputable def intersection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (intersection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在交集存在理论上加入一元交函数符号。 -/
@@ -155,9 +155,9 @@ noncomputable def intersection_operator_theory : SetTheory :=
   Theory.insert intersection_definition_axiom intersection_base_theory
 
 /-- `candidate` 恰由同时属于 `left` 与 `right` 的元素组成。 -/
-noncomputable def binary_intersection_spec {bound free : SetContext}
+noncomputable defₛ binary_intersection_spec {bound free}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ left.weakenFree SetSort.set) ∧ₘ
       (element ∈ₘ right.weakenFree SetSort.set))
@@ -175,9 +175,9 @@ noncomputable def binary_intersection_definition_instance {bound free : SetConte
 noncomputable def binary_intersection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (binary_intersection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在配对与一元交函数符号理论上加入二元交函数符号。 -/
@@ -304,7 +304,7 @@ theoremₛ intersection_separation_exists_derives
       intro sentence hSentence
       rcases hSentence with rfl | hExtensionality
       · exact Or.inl (Or.inl ⟨free, family, rfl⟩)
-      · exact Or.inl (Or.inr hExtensionality))
+      · balance [Or.inl, Or.inr])
     hGeneric
   simpa [intersection_separation_exists,
     intersection_separation_spec,
@@ -321,9 +321,9 @@ theoremₛ intersection_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := intersection_operator_theory) (Γ := Γ)
     (intersection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons family .nil))
     (by exact Or.inl rfl)
@@ -339,9 +339,9 @@ theoremₛ binary_intersection_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := binary_intersection_operator_theory) (Γ := Γ)
     (binary_intersection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact Or.inl rfl)
@@ -404,7 +404,7 @@ theoremₛ intersection_unique
     Γ ⊢ₘ[extensionality_theory]
       intersection_spec family left ⟶ₘ
         intersection_spec family right ⟶ₘ (left ≐ₘ right) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     intersection_member_condition
       (family.weakenFree SetSort.set) element

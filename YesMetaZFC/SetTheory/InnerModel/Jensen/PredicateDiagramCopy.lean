@@ -45,7 +45,7 @@ theoremₛ Rdg_copy_d.evaluate_l (ok : Rdg_copy_d ω U Q E D B R S T W j s) :
   refine ⟨g,c,fin,keep,fun x xt => ?_⟩
   obtain_dep ⟨a,_,y,_,xa,ay,xy⟩ := ok.2.2 x xt
   obtain ⟨fy,yv⟩ := (data.low.entry_l tab.1).mp ay
-  exact ⟨y,yv,xy,(c.value_l ok.2.1.1 tab.1 xa).mpr fy⟩
+  balance [c.value_l, ok.2.1.1, tab.1]
 
 theoremₛ Rdg_data_d.copy_l (dc : Dc_d I ω) (small : M.CardinalLessOrEqual I U ω)
     (fin : Ra_fin_map_d k U Q X A g) (keep : Ra_cards_d U X g)
@@ -55,10 +55,10 @@ theoremₛ Rdg_data_d.copy_l (dc : Dc_d I ω) (small : M.CardinalLessOrEqual I U
     ∃ E s, Rdg_copy_d ω U Q E D B R S T W j s ∧ Cp0_d U D X s f g := by
   obtain_dep ⟨C,cards,tab⟩ := data.table
   obtain_dep ⟨E,eu⟩ := ra_card_set_l Z U
-  obtain_dep ⟨s,assign,c⟩ := tab.labels_l Z hw cards eu dc small fin keep cover
+  obtain_dep ⟨s,assign,c⟩ := fillₛ tab.labels_l via []
   refine ⟨E,s,⟨rdg_cards_iff_l.mpr eu,assign,fun x xt => ?_⟩,c⟩
   obtain_dep ⟨y,yv,xy,xg⟩ := common x xt
   obtain_dep ⟨a,xa,ay⟩ := (c.entry_l assign.1 tab.1).mp xg
-  exact ⟨a,(assign.1.bound_l xa).2,y,vw y yv,xa,(data.low.entry_l tab.1).mpr ⟨ay,yv⟩,xy⟩
+  balance [assign.1.bound_l, data.low.entry_l, tab.1]
 
 end YesMetaZFC.SetTheory.InnerModel

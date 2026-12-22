@@ -34,20 +34,19 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
   obtain_dep ⟨s,_,_,seed⟩ := ft_seed_rep_l 𝕀 Z₀ ga union (fun _ h => h)
   obtain_dep ⟨ja,ia⟩ := ft_image_total_l Z₀ order generic a
   obtain_dep ⟨jD,iD⟩ := ft_image_total_l Z₀ order generic D
-  let φ : Formula 1 2 := Formula.forallMem (.bound 0)
-    (.imp (.mem (.bound 2) .newest) (ch_capture_m (.bound 2) .newest))
+  let φ := set! (x D) ⟪∀ X ∈ x, D ∈ X → ⌜ch_capture_m⌝ₚ(D, X)⟫
   let ρ : Env M 2 := ⟨fun i => [a,D].get i,fun _ => a⟩
   let σ : Env N 2 := ⟨fun i => [ja,jD].get i,fun _ => ja⟩
   have source : Formula.satisfies ρ φ := by
     simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,ch_capture_sat_l]
     exact capture
   have target := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) ρ σ (Fin.cases ia (Fin.cases iD (fun i => Fin.elim0 i)))).mpr source
+    (by closedₛ) ρ σ (by rowₛ)).mpr source
   have all : ∀ X, (N).mem X ja → (N).mem jD X → Ch_capture_d jD X := by
     simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,ch_capture_sat_l] at target
     exact target
-  have hs := (ft_seed_generic_l Z₀ order generic (generic.proper a ga).1 union seed ia).mpr ga
-  have hd := (ft_seed_exact_l hZFC hω rank carrier order generic seed jD).mpr ⟨D,inside,iD⟩
+  have hs := (fillₛ ft_seed_generic_l via [(generic.proper a ga).1, ia]).mpr ga
+  have hd := (fillₛ ft_seed_exact_l via [jD]).mpr ⟨D,inside,iD⟩
   obtain_dep ⟨q,hqD,hqS,t,ht,hit⟩ := all (ft_class_l Z₀ order generic s) hs hd
   obtain_dep ⟨b,_,ib⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed q).mp hqS
   have hbD := (ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) ib iD).mp hqD
@@ -60,11 +59,11 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
   let ν : Env N 2 := ⟨fun i => [jB,q].get i,fun _ => q⟩
   have imageUnion : (N).IsUnionOf jB q := by
     have h := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic ψ
-      (by simp -implicitDefEqProofs [ψ]) τ ν (Fin.cases iB (Fin.cases ib (fun i => Fin.elim0 i)))).mpr
+      (by closedₛ) τ ν (by rowₛ)).mpr
       ((Formula.satisfies_isUnion_iff τ (.bound 0) (.bound 1)).mpr unionB)
     balance [Iff.mp _ h, Formula.satisfies_isUnion_iff]
   have eq : t = ft_class_l Z₀ order generic r := by
-    apply (ft_extensional_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic).eq_of_same_members
+    apply (fillₛ ft_extensional_l via [Ft_carrier_d.refines_l _ carrier]).eq_of_same_members
     intro x
     constructor
     · intro hx
@@ -76,7 +75,7 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
       have hxS := (ft_seed_exact_l hZFC hω rank carrier order generic seed x).mpr ⟨y,sub y hyB,iy⟩
       obtain_dep ⟨z,hz,hxz⟩ := (imageUnion x).mp ((ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) iy iB).mpr hyB)
       exact hit.2.2 z hz x hxz hxS
-  exact ⟨b,hbD,(ft_seed_generic_l Z₀ order generic (valid b hbD) unionB seedB ib).mp (eq ▸ ht)⟩
+  exact ⟨b,hbD,(fillₛ ft_seed_generic_l .. (valid b hbD) unionB seedB ib).mp (eq ▸ ht)⟩
 
 /-- SH14 的每个实际低预稠密集被上方泛型真实命中。 -/
 theoremₛ sh14_predense_hit_l {a U η i δ V D}
@@ -155,19 +154,19 @@ theoremₛ sh14_restriction_generic_l (hZFC : M.Models ZFC)
       (fun b hb => (small b).mp (valid b hb)) above dense
   refine ⟨(fun p hp => ⟨hp.1,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ hp.1)⟩),?_,?_,?_,?_⟩
   · obtain_dep ⟨p,hp,gp⟩ := hit (fun _ h => h) (ct_predense_carrier_l J small)
-    exact ⟨p,hp,gp⟩
+    balance via []
   · intro p q hp hq pq
     have pP := small.full_subset_l J carrier above p hp.1
     have qP := small.full_subset_l J carrier above q hq
     exact ⟨hq,generic.upward p q hp.2 qP ((order p q).mpr ⟨pP,qP,((read p q).mp pq).2.2⟩)⟩
   · intro p q hp hq
     obtain_dep ⟨r,hr,gr,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq.1 hp.2 hq.2
-    exact ⟨r,⟨hr,gr⟩,(read r p).mpr ⟨hr,hp.1,rp⟩,(read r q).mpr ⟨hr,hq.1,rq⟩⟩
+    balance [hp.1, hq.1]
   · intro p hp D dense
     obtain_dep ⟨A,predense,member⟩ := ct_relative_predense_l J Z small read hp.1 dense
     obtain_dep ⟨q,hqA,gq⟩ := hit (fun q hq => ((member q).mp hq).1) predense
     obtain ⟨hq,hd|incompatible⟩ := (member q).mp hqA
-    · exact ⟨q,⟨hq,gq⟩,hd⟩
+    · balance via []
     · obtain_dep ⟨r,hr,_,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq hp.2 gq
       exact (incompatible ⟨r,(small r).mp hr,rp,rq⟩).elim
 

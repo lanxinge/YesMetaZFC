@@ -19,16 +19,15 @@ include sx sy emb tx ty
 theoremₛ Spred_s0map_d.injection_l (dd : Rd_entry_d D E j) (ab : Rd_entry_d a b j)
     (fg : Rd_entry_d f g j) (inj : Co_inj0_d D a f) : Co_inj0_d E b g := by transferₛ from inj via emb
 
-private theoremₛ fixed_fiber_l (dd : Rd_entry_d D E j) (ii : Rd_entry_d i i j)
-    (fg : Rd_entry_d f g j) :
+private theoremₛ fixed_fiber_l (dd) (ii : Rd_entry_d i i j)
+    (fg) :
     (∃ x, M.mem x D ∧ Rd_entry_d x i f) ↔ ∃ x, M.mem x E ∧ Rd_entry_d x i g := by
   let η (x z : M.Domain) : Env M 3 := ⟨fun t => [x,i,z].get t,fun _ => z⟩
   let φ := Formula.existsMem (.newest : Term 3) (rd_entry0_m .newest (.bound 2) (.bound 3))
   have sat x z : Formula.satisfies (η x z) φ ↔ ∃ y, M.mem y x ∧ Rd_entry_d y i z := by
     simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l k.1]
     rfl
-  have pair : ∀ t, Rd_entry_d ((η D f).bound t) ((η E g).bound t) j :=
-    Fin.cases dd (Fin.cases ii (Fin.cases fg (fun i => i.elim0)))
+  have pair : ∀ t, Rd_entry_d ((η D f).bound t) ((η E g).bound t) j := by rowₛ
   have d : φ.IsDelta0 := .existsMem _ (rd_entry0_delta_l ..)
   have cf : φ.FreeClosed := ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
   exact (sat D f).symm.trans ((emb.base_l _ k sx sy tx ty d cf _ _ pair).trans (sat E g))
@@ -36,13 +35,13 @@ private theoremₛ fixed_fiber_l (dd : Rd_entry_d D E j) (ii : Rd_entry_d i i j)
 variable (kk : Rd_entry_d κ κ j) (fix : ∀ i, M.mem i κ → Rd_entry_d i i j)
 include kk fix
 
-theoremₛ Spred_s0map_d.fixed_small_l (dd : Rd_entry_d D E j) (fx : M.mem f X)
+theoremₛ Spred_s0map_d.fixed_small_l (dd) (fx : M.mem f X)
     (inj : Co_inj0_d D κ f) (old : ∀ x, M.mem x D → Rd_entry_d x x j) : D = E := by
-  obtain_dep ⟨g,_,fg⟩ := emb.inject.1.2.2 f fx
+  chaseₛ [emb.inject] at f as ⟨g,_,fg⟩
   have h := (co_inj0_iff_l k).mp (emb.injection_l k sx sy tx ty dd kk fg inj)
   refine k.1.eq_of_same_members D E fun x => ⟨fun xd => (emb.mem_l k sx sy (old x xd) dd).mp xd,?_⟩
   intro xe
-  obtain_dep ⟨i,ik,xi⟩ := h.1.2.2 x xe
+  chaseₛ [h] at x as ⟨i,ik,xi⟩
   have ii := fix i ik
   obtain_dep ⟨y,yd,yi⟩ := (fixed_fiber_l k sx sy emb tx ty dd ii fg).mpr ⟨x,xe,xi⟩
   have eq := h.2 y x i ((emb.entry_l k sx sy tx ty (old y yd) ii fg).mp yi) xi

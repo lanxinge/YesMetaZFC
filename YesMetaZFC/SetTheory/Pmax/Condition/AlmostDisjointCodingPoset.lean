@@ -42,12 +42,10 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
     · rintro ⟨s,F,tag,c⟩
       have sV := (pow s).mpr (fun a as => wκ a (c.1 a as))
       have fV := (pow F).mpr (fun i iF => (c.2.2.1 i iF).1)
-      exact ⟨(hW p).mpr ⟨s,sV,F,fV,tag⟩,⟨s,sV,F,fV,tag,c⟩⟩
+      balance via []
   let ψ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
-      (Formula.existsMem (.bound 7) (.conj (kpair0_m (.bound 5) (.bound 3) (.bound 2))
-        (.conj (kpair0_m (.bound 4) (.bound 1) .newest)
-          (co_code_extend_m (.bound 6) (.bound 7) (.bound 1) .newest (.bound 3) (.bound 2)))))))
+    code := closedₛ set! (y x Y Z v) ⟪∃ w ∈ v, ∃ r ∈ v, ∃ s ∈ v, ∃ t ∈ v, ⌜kpair0_m⌝ₚ(x, w, r) ∧
+      ⌜kpair0_m⌝ₚ(y, s, t) ∧ ⌜co_code_extend_m⌝ₚ(Y, Z, s, t, w, r)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (co_code_extend_delta_l ..)))))) }
   let τ : Env M 3 := ⟨fun i => [Y,Z,V].get i,fun _ => V⟩
@@ -57,7 +55,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,co_code_extend_sat_l (hE := K.1)]
     rfl
-  obtain_dep ⟨R,hR⟩ := rw_rel_exists_l K ψ τ P
+  obtainₛ R from rw_rel_exists_l K ψ τ P
   have edge {p q s F t H} (hp : M.mem p P) (hq : M.mem q P)
       (tag : KPair_d M p s F) (tag' : KPair_d M q t H) :
       Rd_entry_d p q R ↔ Co_code_extend_d Y Z t H s F := by

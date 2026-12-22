@@ -36,16 +36,16 @@ theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
   obtain_dep ⟨i, hi, ip⟩ := r.2 p hp
   have row : Ra_si_row_d F R i h c x := ⟨p, hp, ip, hr⟩
   have iw := ow.transitive n nw i hi
-  obtain_dep ⟨S, t, X, η, Q, tw, sf, trace⟩ := ra_si_trace_exists_l Z hw nw mw cert r l leaves
-  have sC := rd_finite_seq_mem_l Z hw cl hx nw (sf.mono_target_l I nt)
+  obtain_dep ⟨S, t, X, η, Q, tw, sf, trace⟩ := fillₛ ra_si_trace_exists_l via []
+  haveₛ sC := rd_finite_seq_mem_l via [hx, sf.mono_target_l I nt]
   obtain ⟨xC, ηC, qC⟩ := rd_nat_square_mem_l Z hw tr cl nt tw trace.2.1
   have so : M.IsOrdinalValuedSequence I S n :=
-    ⟨⟨ow.mem nw, sf.1, sf.2.1⟩, fun _ _ b hb => ow.mem (sf.output_mem_of_pairMember hb)⟩
+    ⟨⟨ow.mem nw, sf.1, sf.2.1⟩, fun _ _ b hb => ow.mem (by chaseₛ)⟩
   obtain_dep ⟨z, enc⟩ := oc_seq_exists_l I Z nw so
   have zw := oc_seq_natural_l I Z hw sf enc
   obtain_dep ⟨t₁, X₁, η₁, P₁, H, t₁C, x₁C, η₁C, p₁C, hC', seq⟩ :=
-    ja_nat_seq_cert_l Z hw oa hC (nt z zw) sf nw enc
-  obtainₛ D, hD := ⟪z ∈ B | z ∈ ω⟫
+    (fillₛ ja_nat_seq_cert_l via [nt z zw])
+  letₛ D := ⟪z ∈ B | z ∈ ω⟫
   have dB : M.MemberSubset D B := fun b hb => ((hD b).mp hb).1
   have dw : M.MemberSubset D ω := fun b hb => ((hD b).mp hb).2
   obtain_dep ⟨a, aw, bound⟩ := ZF.finite_nat_bound_l I Z hw (ZF.finite_subset_l I Z finB dB) dw
@@ -54,7 +54,7 @@ theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
   obtain_dep ⟨t₂, st, t₂w⟩ := hw.1.2 e ew
   obtainₛ X₂, prod := ⟪t₂ × t₂⟫ using I
   obtain_dep ⟨η₂, P₂, sq⟩ := oc_square_exists_l Z (ow.mem t₂w) prod
-  obtain ⟨zt, it, at', bt, unpack⟩ := ecode.square_l Z hw t₂w sq zw iw aw bw st.predecessor_mem
+  obtain ⟨zt, it, at', bt, unpack⟩ := fillₛ ecode.square_l via [st.predecessor_mem]
   obtain ⟨x₂C, η₂C, p₂C⟩ := rd_nat_square_mem_l Z hw tr cl nt t₂w sq
   have cap : M.MemberSubset a e := by
     rcases (st a).mp at' with lt | eq

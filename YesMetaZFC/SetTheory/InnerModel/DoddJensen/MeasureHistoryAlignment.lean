@@ -19,8 +19,8 @@ theoremₛ dj_common_index_l (Z : M.Models ZF) {D X U E Y W a} (oa : M.IsOrdinal
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ρ : Env M 6 := ⟨fun i => [D, X, U, E, Y, W].get i, fun _ => a⟩
-  let f : BinarySchema 6 := {code := closedₛ dj_index_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  let g : BinarySchema 6 := {code := closedₛ dj_index_value_m (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest}
+  let f : BinarySchema 6 := {code := closedₛ set! (a i D X U _ _ _) ⟪⌜dj_index_value_m⌝ₚ(D, X, U, i, a)⟫}
+  let g : BinarySchema 6 := {code := closedₛ set! (a i _ _ _ D X U) ⟪⌜dj_index_value_m⌝ₚ(D, X, U, i, a)⟫}
   have rf : f.denote ρ = Dj_index_value_d k D X U := by
     funext i x
     apply propext

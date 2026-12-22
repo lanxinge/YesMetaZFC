@@ -25,7 +25,7 @@ theoremₛ oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
     have fb : M.IsSetFunctionFromTo I g δ B := ⟨fo.1,fo.2.1,fun i hi =>
       (fo.2.2 i hi).imp fun b h => ⟨(br b).mpr ⟨i,h.2⟩,h.2⟩⟩
     exact ZF.ordinal_image_bound_l I h ord (ZF.exists_inclusionInjection h I (fun _ => id)) fb
-      (fun b hb => ((br b).mp hb).imp fun i ib => ⟨fo.input_mem_of_pairMember ib,ib⟩)
+      (fun b hb => ((br b).mp hb).imp fun i ib => ⟨by chaseₛ,ib⟩)
   refine ⟨?_,?_⟩
   · rintro (empty | ⟨b,s⟩ | ⟨U,ua,un,a,ak,count⟩)
     · exact (lim.2.1.elim empty).elim
@@ -33,7 +33,7 @@ theoremₛ oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
         ⟨lim.2.1.imp fun _ h => ⟨h,h⟩,fun x hx => (lim.2.2 x hx).imp fun _ h => ⟨h.1,h.2,h.1⟩⟩).elim
     · obtain ⟨δ,dc,g,gb⟩ := ZFC.cardinal_rep_l I Z U
       obtain ⟨j,ji⟩ := count
-      obtainₛ k, ki := ⟪j ∘ g⟫ via gb.1, ji
+      obtainₛ k, ki := ⟪j ∘ g⟫
       have d_a : δ = a ∨ M.mem δ a :=
         (KP.ordinal_trichotomy_l kp dc.1 (ko.mem ak)).elim Or.inl (fun hb =>
           Or.inr (hb.resolve_right (fun ad => ZF.cardinal_not_le_member_l I h dc ad ⟨k,ki⟩)))
@@ -41,7 +41,7 @@ theoremₛ oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
       have ga : M.IsSetFunctionFromTo I g δ α :=
         ⟨gb.1.1.1,gb.1.1.2.1,fun i hi => (gb.1.1.2.2 i hi).imp fun x h => ⟨ua x h.1,h.2⟩⟩
       have rr : M.IsRangeOf I U g := fun x => ⟨fun xu => (gb.2 x xu).imp fun _ h => h.2,
-        fun ⟨_,g⟩ => gb.1.1.output_mem_of_pairMember g⟩
+        fun ⟨_,g⟩ => by chaseₛ⟩
       have co : M.IsCofinalSubset U α := ⟨lim,ua,fun x => ⟨un x,fun ⟨y,yu,xy⟩ => lim.1.transitive y (ua y yu) x xy⟩⟩
       exact (cf.eq_or_mem_of_cofinalFunctionRange h I dc ga rr co).elim (fun eq => eq.symm ▸ dk)
         (ko.transitive δ dk η)
@@ -73,19 +73,19 @@ theoremₛ oc_shelah_ladder_l (Z) {ω κ ν α η T W}
     (fun x xa => (dense x xa).imp fun y hy => ⟨(view y).mpr ⟨closed.1 y hy.1,hy.1,hy.2.2⟩,hy.2.1⟩)
   let ff := fc.isSetFunctionFromTo
   obtainₛ R, rr := ⟪ranₛ(f)⟫
-  have cb := oc_normal_range_club_l I h fc norm rr
+  haveₛ cb := oc_normal_range_club_l via []
   refine ⟨f,R,fc,norm,rr,cb,?_,oc_normal_range_subset_l I h fc norm rr closed
     (fun i x ix non => ((view x).mp (select i x ix non)).2.1),?_,
     (fun i x ix non => ((view x).mp (select i x ix non)).2.2),?_⟩
   · intro b br
     obtain ⟨j,jb⟩ := (rr b).mp br
-    have bα := ff.output_mem_of_pairMember jb
+    chaseₛ as bα : M.mem b α
     refine (Tt b).mpr ⟨no.transitive α αν b bα,?_⟩
     classical
     by_cases jl : M.IsLimitOrdinal j
-    · obtain ⟨g,V,res,vr,pc⟩ := ZF.cf_normal_prefix_l I fc norm jl jb
+    · obtain ⟨g,V,res,vr,pc⟩ := fillₛ ZF.cf_normal_prefix_l via []
       obtain ⟨δ,dc⟩ := ZF.cofinality_exists_l I h pc.isLimitOrdinal
-      have jk := hk j (ff.input_mem_of_pairMember jb)
+      have jk := hk j (by chaseₛ)
       exact (oc_short_limit_cf_l I Z ko dc).mpr ((dc.minimal ⟨g,pc⟩).elim
         (fun e => e.symm ▸ jk) (ko.transitive j jk δ))
     · balance [Iff.mpr, oc_short_limit_cf_l, ((view b).mp (select j b jb jl)).2.2]
@@ -99,10 +99,10 @@ theoremₛ oc_shelah_ladder_l (Z) {ω κ ν α η T W}
     obtain ⟨p,bf,cf'⟩ := hyp
     classical
     by_cases jl : M.IsLimitOrdinal j
-    · obtain ⟨g,V,res,vr,pc⟩ := ZF.cf_normal_prefix_l I fc norm jl jb
+    · obtain ⟨g,V,res,vr,pc⟩ := fillₛ ZF.cf_normal_prefix_l via []
       have e := case'.resolve_right (fun n => n jl)
       have cb := (oc_shelah_exception_limit_l I h hw pc.isLimitOrdinal).mp ⟨p,bf,cf'⟩
-      have jη := ff.input_mem_of_pairMember jb
+      chaseₛ as jη : M.mem j η
       have ηo := cf.isCardinal.1
       exact ((cb.minimal ⟨g,pc⟩).elim
         (fun q => KP.mem_irrefl_d (ZF.modelsKP h) η ((e.symm.trans q).symm ▸ jη))

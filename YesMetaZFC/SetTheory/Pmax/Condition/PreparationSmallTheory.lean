@@ -46,7 +46,7 @@ theoremₛ co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOme
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
     (qC : M.mem Q.val C) (ct : Ng_name_d M Q.val C t.val) (s) (valid : Il_regular_sentence_d.{u} s) :
     Forces_d _ Q R z (co_small_sentence_m s) ⟨fun _ => t,fun _ => Q⟩ b := by
-  obtain_dep ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
+  obtainₛ a from ng_name_exists_l M Z Q.val H
   let ρ : Env M 10 := ⟨fun i => [ω,χ,H,C,Q.val,R.val,z.val,b.val,a,t.val].get i,fun _ => a⟩
   let u : Fin 10 → Term 10 := .bound
   let f : Fin 2 → Term 10 := Fin.cases (.bound 8) (fun _ => .bound 9)
@@ -89,16 +89,16 @@ theoremₛ co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOme
       ζ τ .newest Fin.elim0 rfl (fun i => Fin.elim0 i)).mpr sat
     have inY := (rt_model_delta_l trY nY (lr_rel_delta_l s.formula .newest Fin.elim0) σ).mpr inE
     exact (sc_relative_sat_l trY nY ψ ψc σ ξ (.bound 0) (fun i => .bound i.succ)
-      rfl (Fin.cases rfl (fun i => Fin.elim0 i))).mpr inY
+      rfl (by rowₛ)).mpr inY
   have input : Formula.satisfies ρ α := (co_small_force_data_sat_l I Z.1 ρ u).mpr
     ⟨hw,wχ,reg,ZF.h_transitive_l I Z hH,hC,qC,ha,ct,t.property⟩
   have forced := forces_of_countable_generics_l (Γ := ZFC) φ closed α (co_small_force_data_closed_l u (fun _ => rfl))
-    f (.bound 4) (.bound 5) (.bound 6) (.bound 7) (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) rfl rfl rfl rfl
+    f (.bound 4) (.bound 5) (.bound 6) (.bound 7) (by rowₛ) rfl rfl rfl rfl
     (fun N ZN CN _ η O _ _ _ yes G g bg ξ q => proof N CN ZN η O yes g bg ξ q)
-    Z CM ρ O (Fin.cases ha.1 (fun _ => ct.1)) bQ bz input
-  let ξ : Env M 2 := ⟨Fin.cases a (fun _ => t.val),fun _ => a⟩
-  have native := (forces_env_l Z.1 φ closed _ ξ (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) b.val).mp forced
-  exact co_slice_force_l CM hw lim wθ hH src O bQ bz ha ψ ψc ⟨fun _ => t,fun _ => Q⟩ (fun _ => ct.1) native
+    Z CM ρ O (by rowₛ [ha.1, ct.1]) bQ bz input
+  let ξ := envₛ[a, t.val]
+  have native := (forces_env_l Z.1 φ closed _ ξ (by rowₛ) b.val).mp forced
+  balance [co_slice_force_l, ct.1]
 
 /-- 通过原回嵌反射小壳句子，再用准备档案中同一个规范名称和原滤子读值。 -/
 theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw lim wθ hH reg wχ hC)
@@ -118,7 +118,7 @@ theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw 
       Formula.satisfies (⟨fun _ => D,fun _ => D⟩ : Env E 1) (co_small_sentence_m s) := by
   intro L E D tD s valid
   let V := smdl_structure_l I (R := S) dst.1.2.1
-  have kv := mh_h_kp_l CM hw lim wθ hH dst
+  haveₛ kv := mh_h_kp_l via []
   obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
@@ -128,7 +128,7 @@ theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw 
   have nv : Ng_name_d V (j Q) (j a) (j t) := by transferₛ from canon via elem
   have forced := co_small_sentence_force_l CM hw lim wθ hH dst reg wχ hC
     (Q := j Q) (R := j R) (z := j z) (b := j b) (t := j t) (by simpa only [eq qf,eq rf,eq zf] using O')
-    b'Q bn (by simpa only [eq qf] using qC) (by simpa only [eq af] using co_slice_ng_image_l CM hw lim wθ hH dst nv) s valid
+    b'Q bn (by simpa only [eq qf] using qC) (by simpa only [eq af] using (fillₛ co_slice_ng_image_l via [])) s valid
   let δ : Env L 5 := ⟨fun i => [Q,R,z,b,t].get i,fun _ => Q⟩
   let v : Fin 1 → Term 5 := fun _ => .bound 4
   let φ := co_small_sentence_m s

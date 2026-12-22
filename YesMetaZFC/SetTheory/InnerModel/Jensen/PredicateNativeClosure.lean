@@ -30,13 +30,13 @@ local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hw ob ly hs cl cv wv vy av sy hull
 
 theoremₛ Rnm_hull_d.internal_l : Rw_hull_d k ω c Y H := by
-  have ch := hull.rud_l Z hw ob ly hs cl cv wv vy sy
+  haveₛ ch := hull.rud_l via []
   have hy := hull.sub_l
   have vh := hull.seed_l cv vy
   have wh : M.MemberSubset ω H := fun i iw => vh _ (wv i iw)
   obtain_dep ⟨γ,L,og,ord⟩ := ja_order_rep_l Z ob ly
   have wo := (ra_order_coherence_l K og ord).2.1
-  obtain ⟨φ,pr,cf,read⟩ := ra_sw_parameter_l Z ob ly og ord hs cl
+  obtain ⟨φ,pr,cf,read⟩ := fillₛ ra_sw_parameter_l via []
   refine ⟨hy,wh,ch,?_⟩
   rintro u uh a n F r ha i iw v vH ⟨x,xy,yes⟩
   have ah := rd_sformula_mem_l Z hw ch wh ha.1
@@ -44,8 +44,7 @@ theoremₛ Rnm_hull_d.internal_l : Rw_hull_d k ω c Y H := by
   obtain ⟨y,val⟩ := sk.2 ⟨⟨x,xy⟩,yes⟩
   let η : Env N₀ 5 := ⟨fun j =>
     [⟨u,hy _ uh⟩,⟨a,hy _ ah⟩,⟨i,hy _ (wh _ iw)⟩,⟨v,hy _ vH⟩,⟨A,vy _ av⟩].get j,fun _ => y⟩
-  have inside : ∀ j, M.mem (η.bound j).val H :=
-    Fin.cases uh (Fin.cases ah (Fin.cases (wh i iw) (Fin.cases vH (Fin.cases (vh _ av) (fun j => j.elim0)))))
+  have inside : ∀ j, M.mem (η.bound j).val H := by rowₛ
   refine ⟨y.val,?_,sk.1 y val⟩
   apply hull.unique_value_l Z hw ob ly hs cl cv wv vy sy pr cf η inside y.property
   intro z

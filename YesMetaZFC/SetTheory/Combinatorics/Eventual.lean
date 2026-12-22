@@ -32,20 +32,20 @@ theoremₛ ev_space_unbound_l (Z : M.Models ZF) {ω N} (hω : M.IsOmega ω)
   obtainₛ (point) f, hf, hφ := ⟪i ∈ ω ↦ a ∈ ω | ∃ b, ⟨i, b⟩[_] ∈ g ∧ Formula.satisfies_isSuccessor_iff(a, b)⟫ using I
   case value =>
     intro i hi
-    obtain ⟨b, hb, hib⟩ := gf.2.2 i hi
+    chaseₛ [gf] at i as ⟨b, hb, hib⟩
     obtain ⟨a, ha, _⟩ := hω.1.2 b hb
     refine ⟨a, ?_, ⟨b, hib, ha⟩, ?_⟩
-    · chaseₛ
+    · balance via []
     · intro c hc
       obtain ⟨d, hd, hcd⟩ := hc
       have he := gf.1.2 i b d hib hd
       subst d
       balance [Structure.SuccessorOf.eq Z.1]
   obtain ⟨n, hn, h⟩ := h f ((hN f).mpr hf)
-  obtain ⟨a, ha, hna⟩ := hf.2.2 n hn
+  chaseₛ [hf] at n as ⟨a, ha, hna⟩
   obtain ⟨b, hnb, hab⟩ := ((hφ n a).mp hna).2
   let o := hω.isOrdinal (ZF.modelsKP Z)
-  rcases h n hn (o.wellOrder.linear.irrefl n hn) a b hna hnb with h | rfl
+  rcases (fillₛ h via [o.wellOrder.linear.irrefl n hn]) with h | rfl
   · exact o.wellOrder.linear.irrefl a ha ((o.mem ha).transitive b hab.predecessor_mem a h)
   · exact o.wellOrder.linear.irrefl a ha hab.predecessor_mem
 
@@ -62,7 +62,7 @@ theoremₛ ev_b_exists_l (Z : M.Models ZFC) .. (hω hN) : ∃ κ, M.IsCardinal I
   have hb : Ev_b_d I ω N κ := ⟨(read κ).mp h, fun a ha g => hm a ha ((read a).mpr g)⟩
   refine ⟨κ, ⟨hκ, fun a ha e => ?_⟩, hb⟩
   obtain ⟨F, hF, hu, f, hf⟩ := hb.1
-  obtain ⟨g, hg⟩ := e.symm z I
+  obtainₛ g from e.symm z I
   exact hb.2 a ha ⟨F, hF, hu, ZF.exists_compositionInjection z I hf hg.1⟩
 
 /-- 小于无界数的内部函数族有公共最终上界。 -/

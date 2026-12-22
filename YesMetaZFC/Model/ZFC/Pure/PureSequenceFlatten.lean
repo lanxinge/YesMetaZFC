@@ -19,17 +19,17 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def Family (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) : Prop :=
+noncomputable defₛ Family (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) : Prop :=
   Finite hℳ family ∧ ∀ index, membership ℳ index (domain hℳ family) → Finite hℳ (value hℳ family index)
 
-theoremₛ empty_finite (hℳ : Theory.Models ℳ theory) : Finite hℳ (zero hℳ) := by
+theoremₛ empty_finite (hℳ) : Finite hℳ (zero hℳ) := by
   have hSequence := _root_.YesMetaZFC.SetTheory.Structure.IsSequenceOfLength.empty (PureKuratowskiProject.interpretation hℳ) (zero_spec hℳ)
   exact ⟨hSequence.2.1,(sequence_domain hℳ hSequence).symm ▸ zero_mem hℳ⟩
 
 noncomputable def finiteValuesWithin : Formula S [] [s,s,s] :=
-  let index : Term S [] [s,s,s] s := .fvar .here
-  let accumulator : Term S [] [s,s,s] s := .fvar (.there .here)
-  let length : Term S [] [s,s,s] s := .fvar (.there (.there .here))
+  let index : Term S [] [s,s,s] s := vₘ[.here]
+  let accumulator : Term S [] [s,s,s] s := vₘ[.there .here]
+  let length : Term S [] [s,s,s] s := vₘ[.there (.there .here)]
   (index ∈ₘ length) ⟶ₘ FormalSystem.finite_sequence_condition (accumulator ·ₘ index)
 
 theoremₛ finite_values_correct (hℳ) (index accumulator length : Carrier ℳ) :
@@ -38,7 +38,7 @@ theoremₛ finite_values_correct (hℳ) (index accumulator length : Carrier ℳ)
         (membership ℳ index length → Finite hℳ (value hℳ accumulator index)) := by
   apply (openFormula_correct (C hℳ) (PureConcatenationStage.realizes hℳ) finiteValuesWithin (.cons index (.cons accumulator (.cons length .nil)))).trans
   change (membership ℳ index length → (FormalSystem.finite_sequence_condition
-    (function_application_term (.fvar (.there .here)) (.fvar .here))).satisfies
+    (function_application_term vₘ[.there .here] vₘ[.here])).satisfies
       (templateEnv (.cons index (.cons accumulator (.cons length .nil))) : Env (C hℳ).model [] [s,s,s])) ↔ _
   rw [PureConcatenationStage.finite_correct hℳ]
   change (membership ℳ index length → Finite hℳ ((C hℳ).function .application (.cons accumulator (.cons index .nil)))) ↔ _
@@ -77,14 +77,14 @@ theoremₛ accumulator_unique (hℳ) {family first second}
   have hIn := hFirst.2.1 ▸ hIndex
   balance [hValues, (input_mem_omega hℳ hFamily.2 hIn)]
 
-noncomputable def Flattens (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) : Prop :=
+noncomputable defₛ Flattens (hℳ) (family output : Carrier ℳ) : Prop :=
   Finite hℳ output ∧ ∃ accumulator, Accumulates hℳ family accumulator ∧ output = value hℳ accumulator (domain hℳ family)
 
 theoremₛ exists_flattening (hℳ) {family} (hFamily : Family hℳ family) :
     ∃ output, Flattens hℳ family output := by
   obtain_dep ⟨accumulator,hAccumulator⟩ := accumulator_exists hℳ hFamily.1
-  exact ⟨value hℳ accumulator (domain hℳ family),accumulator_finite_values hℳ hFamily hAccumulator _
-    ((succ_spec hℳ (domain hℳ family) (domain hℳ family)).mpr (Or.inr rfl)),accumulator,hAccumulator,rfl⟩
+  exact ⟨value hℳ accumulator (domain hℳ family),(fillₛ accumulator_finite_values via
+    [(succ_spec hℳ (domain hℳ family) (domain hℳ family)).mpr (Or.inr rfl)]),accumulator,hAccumulator,rfl⟩
 
 theoremₛ unique (hℳ) {family first second} (hFamily : Finite hℳ family)
     (hFirst : Flattens hℳ family first) (hSecond : Flattens hℳ family second) : first = second := by
@@ -92,8 +92,8 @@ theoremₛ unique (hℳ) {family first second} (hFamily : Finite hℳ family)
   obtain_dep ⟨_,g,hG,hSecond⟩ := hSecond
   rw [hFirst,hSecond,accumulator_unique hℳ hFamily hF hG]
 
-noncomputable def guard : Formula S [] [s,s] := FormalSystem.finite_sequence_family_condition (.fvar (.there .here))
-noncomputable def specification : Formula S [] [s,s] := FormalSystem.finite_sequence_flatten_spec (.fvar (.there .here)) (.fvar .here)
+noncomputable def guard : Formula S [] [s,s] := FormalSystem.finite_sequence_family_condition vₘ[.there .here]
+noncomputable def specification : Formula S [] [s,s] := FormalSystem.finite_sequence_flatten_spec vₘ[.there .here] vₘ[.here]
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureConcatenationStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
@@ -107,7 +107,7 @@ theoremₛ family_correct (hℳ) {bound free : SortContext S} (env : Env (C hℳ
   simp only [PureConcatenationStage.domain_eq hℳ,PureConcatenationStage.value_eq hℳ]
   rfl
 
-theoremₛ specification_correct (hℳ) (family output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ family output) :
     specification.satisfies (templateEnv (.cons output (.cons family .nil)) : Env (C hℳ).model [] [s,s]) ↔ Flattens hℳ family output := by
   simp only [specification,FormalSystem.finite_sequence_flatten_spec,FormalSystem.finite_sequence_flatten_step_condition,
     Formula.satisfies_existsFreeTop,Formula.satisfies_forallFreeTop,Formula.satisfies,PureConcatenationStage.finite_correct hℳ]
@@ -128,7 +128,7 @@ theoremₛ specification_correct (hℳ) (family output : Carrier ℳ) :
 theoremₛ body_correct (hℳ family output) :
     body.satisfies (templateEnv (.cons output (.cons family .nil))) ↔ Family hℳ family ∧ Flattens hℳ family output := by
   apply (openFormula_correct (C hℳ) (PureConcatenationStage.realizes hℳ) (.conj guard specification) (.cons output (.cons family .nil))).trans
-  exact and_congr (family_correct hℳ _ _) (specification_correct hℳ family output)
+  balance [and_congr, family_correct, specification_correct]
 
 theoremₛ exists_body (hℳ) {family} (hFamily : Family hℳ family) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons family .nil))) := by

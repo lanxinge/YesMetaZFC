@@ -39,20 +39,20 @@ private theoremₛ fc_first_exists_l (Z : M.Models ZF) {ω P Q H}
     (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I Q ω P) (hH : Cc_union_d I Q H) :
     ∃ f, M.IsSetFunctionFromTo I f H ω ∧
       ∀ x i, M.PairMember I x i f ↔ M.mem x H ∧ Fc_first_d I ω Q x i := by
-  let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ω), fun _ => Q⟩
+  let ρ := envₛ[Q, ω]
   let φ : BinarySchema 2 := {code := closedₛ fc_first_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat x i : φ.denote ρ x i ↔ Fc_first_d I ω Q x i := readₛ fc_first_sat_l I ..
   refine ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := H) (target := ω) ?_ ?_ ?_ |>.imp
     (fun f hf => ⟨hf.1, fun x i => (hf.2 x i).trans (and_congr_right fun _ => sat x i)⟩)
   · intro x hx
     obtain_dep ⟨i, B, qi, xB⟩ := (hH x).mp hx
-    let η : Env M 2 := ⟨Fin.cases x (fun _ => Q), fun _ => Q⟩
+    let η := envₛ[x, Q]
     let ψ : UnarySchema 2 := {code := closedₛ fc_seen_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1)}
     have seen j : ψ.denote η j ↔ Fc_seen_d I Q j x := readₛ fc_seen_sat_l I ..
     obtain_dep ⟨j, _, hj, low⟩ := ZF.ordinal_min_l Z ψ η
-      (hw.members_areOrdinals (ZF.modelsKP Z) i (fn.input_mem_of_pairMember qi)) ((seen i).mpr ⟨B, qi, xB⟩)
+      (hw.members_areOrdinals (ZF.modelsKP Z) i (by chaseₛ)) ((seen i).mpr ⟨B, qi, xB⟩)
     have hit := (seen j).mp hj
-    exact ⟨j, (sat x j).mpr ⟨hit.elim (fun _ h => fn.input_mem_of_pairMember h.1), hit,
+    exact ⟨j, (sat x j).mpr ⟨hit.elim (fun _ h => by chaseₛ), hit,
       fun l lj bad => low l lj ((seen l).mpr bad)⟩⟩
   · intro x _ i j hi hj
     obtain ⟨iw, xi, low⟩ := (sat x i).mp hi
@@ -79,7 +79,7 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
     (hF E).trans (and_congr (hP' E) Iff.rfl)
   obtain_dep ⟨z, hz, zw⟩ := hw.1.1
   have zF := (proof z).mpr ⟨(fun x hx => (hz x hx).elim), ZF.finite_empty_l I Z hw hz, fun x hx => (hz x hx).elim⟩
-  obtainₛ V, hV := ⟪⋃F⟫
+  letₛ V := ⟪⋃F⟫
   have directed B C (hB : M.mem B F) (hC : M.mem C F) :
       ∃ D, M.mem D F ∧ M.MemberSubset B D ∧ M.MemberSubset C D := by
     obtainₛ D, union := ⟪B ∪ C⟫
@@ -103,22 +103,22 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
     · exact (((rank x r).mp xr).2.2.2 i lt ⟨B, iB, xB⟩).elim
   have all : ∀ i, M.mem i ω → ∀ B, M.PairMember I i B Q → M.MemberSubset B V := by
     apply hw.induction (fun i => ∀ B, M.PairMember I i B Q → M.MemberSubset B V)
-    · obtainₛ U, hU := ⟪i ∈ ω | ∀ B, ⟨i, B⟩[_] ∈ Q → B ⊆ V⟫ using I
+    · letₛ U := ⟪i ∈ ω | ∀ B, ⟨i, B⟩[_] ∈ Q → B ⊆ V⟫ using I
       exact ⟨U, hU⟩
     · intro e he B eB x xB
-      have xA : M.mem x A := by chaseₛ
+      chaseₛ as xA : M.mem x A
       obtainₛ E, hx := ⟪{x}⟫
       have ins y := (hx y).trans (or_iff_right (he y)).symm
       exact (hV x).mpr ⟨E, (proof E).mpr ⟨(fun y hy => ((hx y).mp hy).symm ▸ (hH x).mpr ⟨e, B, eB, xB⟩),
         by balance [ZF.finite_insert_l, ZF.finite_empty_l] ,
         (fun y hy => .inl (((hx y).mp hy).symm ▸ xA))⟩, (hx x).mpr rfl⟩
     · intro i iw ih j ji C jC x xC
-      obtain_dep ⟨B, _, iB⟩ := fn.2.2 i iw
+      chaseₛ [fn] at i as ⟨B, _, iB⟩
       by_cases xB : M.mem x B
       · balance [ih]
       · obtain_dep ⟨n, s, t, q, nw, fs, ht, tag, qx⟩ := (((step i j B C ji iB jC x).mp xC).resolve_left xB)
         have xH := (hH x).mpr ⟨j, C, jC, xC⟩
-        obtain_dep ⟨r, _, xr⟩ := ff.2.2 x xH
+        chaseₛ [ff] at x as ⟨r, _, xr⟩
         have ex : r = j := by
           rcases le_rank xr jC xC with eq | rj
           · exact eq
@@ -134,8 +134,8 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
         have de : M.MemberSubset D E := fun y hy => (ins y).mpr (.inl hy)
         have row : Fc_local_d I ω T K E f j x q := ⟨n, s, t, nw, ds.mono_target_l I de, ht, tag, qx,
           fun l y ly => by
-            have yB := fs.output_mem_of_pairMember ly
-            obtain_dep ⟨r, _, yr⟩ := ff.2.2 y ((hH y).mpr ⟨i, B, iB, yB⟩)
+            chaseₛ as yB : M.mem y B
+            chaseₛ [ff] at y as ⟨r, _, yr⟩
             refine ⟨r, (ji r).mpr ?_, yr⟩
             exact (le_rank yr iB yB).elim (fun e => .inr (fun z => e ▸ Iff.rfl)) Or.inl⟩
         have re : Fc_rows_d I ω T K A E f := fun y hy => by
@@ -147,14 +147,14 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
           (ins x).mpr (.inr rfl)⟩
   intro x xH
   obtain_dep ⟨i, D, iD, xD⟩ := (hH x).mp xH
-  obtain_dep ⟨E, eF, xE⟩ := (hV x).mp (all i (fn.input_mem_of_pairMember iD) D iD x xD)
+  obtain_dep ⟨E, eF, xE⟩ := (hV x).mp (all i (by chaseₛ) D iD x xD)
   obtain ⟨eH, fe, re⟩ := (proof E).mp eF
-  obtainₛ g, hg := ⟪f ↾ E⟫ using I
+  letₛ g := ⟪f ↾ E⟫ using I
   refine ⟨E, g, fe, eH, xE, hg.isSetFunctionFromTo ff eH, fun y hy => (re y hy).imp_right ?_⟩
   rintro ⟨j, q, yj, row⟩
   obtain_dep ⟨n, s, t, nw, fs, ht, tag, qy, low⟩ := row
   exact ⟨j, q, (hg.2 y j).mpr ⟨hy, yj⟩, n, s, t, nw, fs, ht, tag, qy, fun i u iu =>
-    (low i u iu).imp fun l h => ⟨h.1, (hg.2 u l).mpr ⟨fs.output_mem_of_pairMember iu, h.2⟩⟩⟩
+    (low i u iu).imp fun l h => ⟨h.1, (hg.2 u l).mpr ⟨by chaseₛ, h.2⟩⟩⟩
 
 private set_predicate Fc_rows_below_d / fc_rows_below_m (E f B i) in M using I :=
   ⟪∀ x ∈ E, ∀ j ∈ i, Formula.satisfies_orderedPairMem_iff(x, j, f) → x ∈ B⟫
@@ -174,7 +174,7 @@ theoremₛ ZF.fc_rows_sound_l (Z) {ω T K A E f B}
       subst l
       obtain_dep ⟨n, s, t, nw, fs, ht, tag, qx, low⟩ := r
       have fs' : M.IsSetFunctionFromTo I s n B := ⟨fs.1, fs.2.1, fun u un => by
-        obtain_dep ⟨y, yE, uy⟩ := fs.2.2 u un
+        chaseₛ [fs] at u as ⟨y, yE, uy⟩
         obtain_dep ⟨r, rj, yr⟩ := low u y uy
         exact ⟨y, by balance [ih] , uy⟩⟩
       exact closed x ⟨n, s, t, q, nw, fs', ht, tag, qx⟩
@@ -190,7 +190,7 @@ theoremₛ ZF.fc_hull_proof_iff_l (Z) {ω X T K A H D x}
     obtain_dep ⟨P, Q, H', _, fq, zero, step, union, h'⟩ := ZF.fc_hull_chain_l I Z hw fn sub
     have eq := fc_hull_unique_l I Z.1 h' h
     subst H'
-    balance via [ZF.fc_chain_proof_l I Z hw fq zero step union x hx]
+    balance via [(fillₛ ZF.fc_chain_proof_l via [])]
   · rintro ⟨E, f, _, xE, ff, rows⟩
     exact ZF.fc_rows_sound_l I Z hw ff rows h.1 h.2.2.1 x xE
 
@@ -215,12 +215,12 @@ theoremₛ ZF.fc_rows_label_l (Z) {ω T K A E f D X}
   have sat i q : φ.denote ρ i q ↔ Fc_label_d I ω T K A E f S e i q := readₛ fc_label_sat_l I Z.1 ..
   obtain_dep ⟨G, fn, read⟩ := ZF.finite_uniformize_l I Z hw nw φ ρ (Y := D') (by
     intro i iw
-    obtain_dep ⟨x, xE, ix⟩ := bij.1.1.2.2 i iw
+    chaseₛ [bij] at i as ⟨x, xE, ix⟩
     rcases rows x xE with xl | ⟨j, q, xj, h⟩
     · exact ⟨e, (dd e).mpr (.inr rfl), (sat i e).mpr ⟨x, ix, .inl ⟨xl, rfl⟩⟩⟩
     · have val := h
       obtain_dep ⟨_, _, _, _, _, _, _, qx, _⟩ := val
-      exact ⟨q, (dd q).mpr (.inl (hK.input_mem_of_pairMember qx)), (sat i q).mpr ⟨x, ix, .inr ⟨j, xj, h⟩⟩⟩)
+      exact ⟨q, (dd q).mpr (.inl (by chaseₛ)), (sat i q).mpr ⟨x, ix, .inr ⟨j, xj, h⟩⟩⟩)
   refine ⟨n, S, D', G, nw, bij, fn, fun i x q ix iq => ?_⟩
   obtain_dep ⟨y, iy, row⟩ := (sat i q).mp (read i q iq)
   have he := bij.1.1.1.2 i y x iy ix

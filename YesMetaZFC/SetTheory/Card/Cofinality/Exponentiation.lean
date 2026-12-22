@@ -36,18 +36,17 @@ private theoremₛ exists_diagonalFunction
       ∀ z ∈ y, ∃ r ∈ s, ∃ f, ⟨r, f⟩[_] ∈ enumeration ∧ ⟨i, z⟩[_] ∈ f⟫ using 𝕀 with hDiagonal, hDiagonalPairs
   case total =>
     intro index hIndex
-    obtain_dep ⟨stage, hStageκ, hIndexStage⟩ := hCofinal.isSetFunctionFromTo.2.2 index hIndex
+    chaseₛ [hCofinal.isSetFunctionFromTo] at index as ⟨stage, hStageκ, hIndexStage⟩
     have hStageSubset : ℳ.MemberSubset stage κ := hκ.1.transitive stage hStageκ
     obtain_dep ⟨evaluation, hEvaluation, hEvaluationPairs⟩ :=
-      ZF.exists_functionFamilyEvaluation hZF 𝕀 hEnumeration hStageSubset hSpace hIndex
+      (fillₛ ZF.exists_functionFamilyEvaluation via [])
     obtain ⟨evaluationRange, hEvaluationRange⟩ :=
       ZF.exists_range_of_setFunction hZF 𝕀 hEvaluation.1 hEvaluation.2.1
     have hNotSurjective : ¬ ℳ.IsSetSurjectiveOnto 𝕀 evaluation stage κ := by
       intro hSurjective
-      obtain ⟨κToStage, hκToStage, _⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal
-        hZF 𝕀 (hκ.1.mem hStageκ) hEvaluation hSurjective
-      obtain ⟨stageToκ, hStageToκ⟩ := ZF.exists_inclusionInjection hZF 𝕀 hStageSubset
-      balance [hκ.2, ZF.equinumerous_of_injections]
+      obtain ⟨κToStage, hκToStage, _⟩ := fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [
+        hκ.1.mem hStageκ]
+      balance [hκ.2, ZF.equinumerous_of_injections] via [ZF.exists_inclusionInjection hZF 𝕀 hStageSubset]
     have hMissing : ∃ value, ℳ.mem value κ ∧ ¬ ℳ.mem value evaluationRange := by
       apply Classical.byContradiction
       intro hNoMissing
@@ -80,7 +79,7 @@ private theoremₛ exists_diagonalFunction
         rcases hLeast earlier ((hUnused earlier).mpr ⟨hEarlierκ, hEarlierNotRange⟩) with rfl | hLeastEarlier
         · exact hEarlier
         · exact (hκ.1.mem hLeastκ).transitive earlier hEarlier least hLeastEarlier
-      exact hκ.1.wellOrder.linear.irrefl least hLeastκ hSelf
+      balance [hκ.1.wellOrder.linear.irrefl]
   case unique =>
     rintro i _ x y ⟨a, ia, xκ, miss, earlier⟩ ⟨b, ib, yκ, miss', earlier'⟩
     obtain rfl := hCofinal.isSetFunctionFromTo.1.2 i a b ia ib
@@ -88,14 +87,14 @@ private theoremₛ exists_diagonalFunction
     · exact e
     · exact (miss (earlier' x xy)).elim
     · exact (miss' (earlier y yx)).elim
-  case bound => exact fun _ _ _ h => h.elim fun _ g => g.2.1
+  case bound => balance via []
   refine ⟨diagonal, hDiagonal, ?_⟩
   intro row function hRowκ hRowFunction hEq
   obtain ⟨sequenceRange, hSequenceRange, hSequenceUnion⟩ := hCofinal.isLimit.2.2
   obtain ⟨stage, hStageRange, hRowStage⟩ := (hSequenceUnion row).mp hRowκ
   obtain ⟨index, hIndexStage⟩ := (hSequenceRange stage).mp hStageRange
   have hIndex := hCofinal.isSetFunctionFromTo.input_mem_of_pairMember hIndexStage
-  obtain ⟨value, _, hIndexValue⟩ := hDiagonal.2.2 index hIndex
+  chaseₛ [hDiagonal] at index as ⟨value, _, hIndexValue⟩
   obtain ⟨selectedStage, hIndexSelectedStage, _, hValueUnused, _⟩ :=
     ((hDiagonalPairs index value).mp hIndexValue).2
   obtain rfl := hCofinal.isSetFunctionFromTo.1.2 index stage selectedStage hIndexStage hIndexSelectedStage
@@ -107,7 +106,7 @@ theoremₛ not_surjectiveOnto_functionSpace
     .. (hZF) (𝕀) (hκ hCofinal hSpace hEnumeration) :
     ¬ ℳ.IsSetSurjectiveOnto 𝕀 enumeration κ space := by
   intro hSurjective
-  obtain ⟨diagonal, hDiagonal, hDifferent⟩ := hCofinal.exists_diagonalFunction hZF 𝕀 hκ hSpace hEnumeration
+  obtain ⟨diagonal, hDiagonal, hDifferent⟩ := fillₛ hCofinal.exists_diagonalFunction via []
   obtain ⟨row, hRowκ, hRowDiagonal⟩ := hSurjective diagonal ((hSpace diagonal).mpr hDiagonal)
   exact hDifferent row diagonal hRowκ hRowDiagonal rfl
 end Structure.IsCofinalOrdinalSequence
@@ -131,13 +130,13 @@ theoremₛ cardinalLess_exponentiation
     hPowerCardinal.2.trans hZF 𝕀 <| fillₛ ZF.equinumerous_functionSpace via [hExponent.2.symm hZF 𝕀, hBase.2.symm hZF 𝕀]
   have hCfNonempty : ∃ index, ℳ.mem index cf :=
     (hCofinalSequence.length_isLimitOrdinal hZF).2.1
-  obtain ⟨κToSpace, hκToSpace⟩ := ZF.exists_constantFunctionInjection hZF 𝕀 hspace hCfNonempty
+  obtainₛ κToSpace from fillₛ ZF.exists_constantFunctionInjection via []
   have hPowerToSpace' := hPowerToSpace
   obtain ⟨powerToSpace, hPowerToSpaceBij⟩ := hPowerToSpace
   letₛ spaceToPower := ⟪invₛ(powerToSpace)⟫
-  refine ⟨ZF.exists_compositionInjection hZF 𝕀 hκToSpace hspaceToPower.1, ?_⟩
+  refine ⟨(fillₛ ZF.exists_compositionInjection via [hspaceToPower.1]), ?_⟩
   intro hκPower
-  balance [hCofinalSequence.not_surjectiveOnto_functionSpace] via [hκPower.trans hZF 𝕀 hPowerToSpace']
+  balance [hCofinalSequence.not_surjectiveOnto_functionSpace] via [(fillₛ hκPower.trans via [])]
 end Structure.IsCofinality
 end SetTheory
 end YesMetaZFC

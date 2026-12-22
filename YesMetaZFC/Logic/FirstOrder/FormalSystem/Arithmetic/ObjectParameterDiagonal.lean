@@ -13,23 +13,23 @@ set_option maxRecDepth 4096
 variable {parameters : SetContext}
 
 /-- 对开放公式取原结构 quotation，再将闭编码项放入参数上下文。 -/
-noncomputable def quote_m (φ : SetOpenFormula parameters) : SetOpenTerm parameters :=
+noncomputable defₛ quote_m (φ : SetOpenFormula parameters) : SetOpenTerm parameters :=
   (IntrinsicQuotation.quote φ).substituteMapped VariableSubstitution.boundId VariableSubstitution.empty
 
-noncomputable def templateBody_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) :
+noncomputable defₛ templateBody_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) :
     ParameterFormula_m parameters :=
-  .existsE SetSort.set (relation D (parameters := parameters) (.fvar .here) (.bvar .here) ∧ₘ
+  .existsE SetSort.set (relation D (parameters := parameters) vₘ[.here] bₘ[.here] ∧ₘ
     P.abstractFreeTop.weakenFree SetSort.set)
 
-noncomputable def condition_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters)
+noncomputable defₛ condition_m (D P)
     (input : SetOpenTerm parameters) : SetOpenFormula parameters :=
-  .existsE SetSort.set (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ
+  .existsE SetSort.set (relation D (parameters := parameters) (input.weakenBound SetSort.set) bₘ[.here] ∧ₘ
     P.abstractFreeTop)
 
-noncomputable def fixedPoint_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) : SetOpenFormula parameters :=
+noncomputable defₛ fixedPoint_m (D P) : SetOpenFormula parameters :=
   instantiate (templateBody_m D P) (code (templateBody_m D P))
 
-private theoremₛ templateBody_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) (number : Nat) :
+private theoremₛ templateBody_at_m (D P) (number : Nat) :
     instantiate (templateBody_m D P) number = condition_m D P (numₘ(number)) := by
   rw [instantiate_eq_m]
   simp only [templateBody_m, Formula.instantiateFreeTop_existsE, Formula.instantiateFreeTop_conj,
@@ -43,15 +43,15 @@ theoremₛ fixedPoint_shape_m (D P) :
     fixedPoint_m D P = condition_m D P (numₘ(code (templateBody_m D P))) :=
   templateBody_at_m D P _
 
-theoremₛ quote_evaluate_m {T} (C : CertificateCore T) (φ : SetOpenFormula parameters) :
-    Derives T ([] : Context signature parameters) (quote_m φ ≐ₘ numₘ(IntrinsicQuotation.value φ)) := by
+theoremₛ quote_evaluate_m {T} (C : CertificateCore T) (φ) :
+    ⊢ₘ[T] (quote_m φ ≐ₘ numₘ(IntrinsicQuotation.value φ)) := by
   simpa only [quote_m, Formula.substituteFree, Formula.substitute, Substitution.free_map,
     Formula.substituteMapped, finite_numeral_term_substituteMapped] using
     ObjectLeastWitness.closed (free := parameters) (Γ := []) (IntrinsicQuotation.quote_evaluate C φ)
 
 /-- 参数统一保留的实际固定点等价，不要求参数可由闭项命名。 -/
-theoremₛ fixed_point_m {T} (S : Support T) (P : ParameterFormula_m parameters) :
-    Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
+theoremₛ fixed_point_m {T} (S : Support T) (P) :
+    ⊢ₘ[T] (fixedPoint_m S.core.code_domain P ↔ₘ
       P.instantiateFreeTop (quote_m (fixedPoint_m S.core.code_domain P))) := by
   let A := templateBody_m S.core.code_domain P
   have h := exists_at_quote_m S A (Γ := []) P.abstractFreeTop

@@ -26,7 +26,7 @@ theoremₛ ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω
     ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ P, hP := ⟪𝒫(X)⟫
+  letₛ P := ⟪𝒫(X)⟫
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 2))
@@ -58,7 +58,7 @@ theoremₛ ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω
   obtain_dep ⟨N, haN, hNX, hn, hclosed⟩ := ZFC.cc_hull_l I hZFC hω hP hF
     (fun D Y hDY => ((hφ D Y).mp (hf D Y hDY)).1) hAX hA
   refine ⟨N, haN, hNX, hn, fun p hp hz => ⟨hp, hz, fun D hDN hd r hr => ?_⟩⟩
-  obtain_dep ⟨Y, _, hDY⟩ := hF.2.2 D (hNX D hDN)
+  chaseₛ [hF] at D as ⟨Y, _, hDY⟩
   obtain_dep ⟨s, hs, hrs⟩ := (((hφ D Y).mp (hf D Y hDY)).2 hd).2 r hr.1 hr.2.1
   exact ⟨s, (((hφ D Y).mp (hf D Y hDY)).2 hd).1 s hs, by balance [hclosed D] , hrs⟩
 
@@ -73,6 +73,6 @@ theoremₛ ccc_mstr_l (O hZFC hω hc)
   obtain_dep ⟨N, hAN, _, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc
     (fun p hp => (hX p).mpr (Or.inl ((hY p).mpr (Or.inl hp))))
     (fun a ha => (hX a).mpr (Or.inr ha)) hA
-  exact ⟨N, hAN, hn, hm⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

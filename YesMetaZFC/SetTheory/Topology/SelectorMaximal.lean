@@ -15,7 +15,7 @@ theoremₛ bl_selector_bij_l {ω P C D f W} (hC : Bl_seq_d I ω P C)
       ∀ i, Bl_trace_d I C W i ↔ M.mem i D := by
   classical
   have hsub x (hx : M.mem x W) : M.mem x ω := by
-    obtain ⟨i, hi⟩ := (hW x).mp hx
+    obtainₛ i from (hW x).mp hx
     obtain ⟨B, hb, hx⟩ := hf.2 i x hi
     exact (hC.2.1 i B hb).1 x hx
   have separate {i j x} (hi : Bl_point_d I C i x) (hj : Bl_point_d I C j x) : i = j := by
@@ -23,16 +23,16 @@ theoremₛ bl_selector_bij_l {ω P C D f W} (hC : Bl_seq_d I ω P C)
     obtain ⟨E, he, hy⟩ := hj
     exact Classical.byContradiction fun hn => hC.2.2 i j B E hb he hn x hx hy
   have ht : M.IsSetFunctionFromTo I f D W := ⟨hf.1.1, hf.1.2.1, fun i hi => by
-    obtain ⟨x, _, hx⟩ := hf.1.2.2 i hi
+    chaseₛ [hf.1] at i as ⟨x, _, hx⟩
     exact ⟨x, (hW x).mpr ⟨i, hx⟩, hx⟩⟩
   refine ⟨⟨⟨ht, fun i j x hi hj => separate (hf.2 i x hi) (hf.2 j x hj)⟩,
-    fun x hx => ((hW x).mp hx).imp fun i hi => ⟨ht.input_mem_of_pairMember hi, hi⟩⟩, hsub, fun i => ?_⟩
+    fun x hx => ((hW x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩⟩, hsub, fun i => ?_⟩
   constructor
   · rintro ⟨B, hb, x, hx, hw⟩
-    obtain ⟨j, hj⟩ := (hW x).mp hw
+    obtainₛ j from (hW x).mp hw
     exact (separate ⟨B, hb, hx⟩ (hf.2 j x hj)).symm ▸ ht.input_mem_of_pairMember hj
   · intro hi
-    obtain ⟨x, hx, hix⟩ := ht.2.2 i hi
+    chaseₛ [ht] at i as ⟨x, hx, hix⟩
     balance via [hf.2 i x hix]
 
 /-- 某个成员只在选择器定义域的有限多个块有迹时，与其值域正交。 -/
@@ -40,19 +40,19 @@ theoremₛ bl_selector_trace_orth_l (Z : M.Models ZF) {ω C D f W a F} (hω : M.
     (hf hW)
     (hF : Finite_d I ω F) (cover : ∀ i, M.mem i D → Bl_trace_d I C a i → M.mem i F) :
     Fe_orth_d I ω W a := by
-  obtainₛ E, hE := ⟪z ∈ D | z ∈ F⟫
-  obtainₛ r, hr := ⟪f ↾ E⟫ using I
+  letₛ E := ⟪z ∈ D | z ∈ F⟫
+  letₛ r := ⟪f ↾ E⟫ using I
   have ht := hr.isSetFunctionFromTo hf.1 (fun i hi => ((hE i).mp hi).1)
-  obtainₛ U, hU := ⟪ranₛ(r)⟫
+  letₛ U := ⟪ranₛ(r)⟫
   have gt : M.IsSetFunctionFromTo I r E U := ⟨ht.1, ht.2.1, fun i hi => by
-    obtain ⟨x, _, hx⟩ := ht.2.2 i hi
+    chaseₛ [ht] at i as ⟨x, _, hx⟩
     exact ⟨x, (hU x).mpr ⟨i, hx⟩, hx⟩⟩
   have ef := ZF.finite_subset_l I Z hF (fun x hx => ((hE x).mp hx).2)
   refine ⟨U, ZF.finite_image_l I Z hω ef gt (fun x hx => ((hU x).mp hx).imp fun i hi =>
-    ⟨gt.input_mem_of_pairMember hi, hi⟩), fun x hx ha => ?_⟩
-  obtain ⟨i, hi⟩ := (hW x).mp hx
+    ⟨by chaseₛ, hi⟩), fun x hx ha => ?_⟩
+  obtainₛ i from (hW x).mp hx
   obtain ⟨B, hb, hxb⟩ := hf.2 i x hi
-  have hid := hf.1.input_mem_of_pairMember hi
+  chaseₛ [hf.1] as hid : M.mem i D
   exact (hU x).mpr ⟨i, (hr.2 i x).mpr ⟨(hE i).mpr ⟨hid, cover i hid ⟨B, hb, x, hxb, ha⟩⟩, hi⟩⟩
 
 private set_predicate Bl_ad_select_d / bl_ad_select_m (ω C D L W) in M using I :=
@@ -98,7 +98,7 @@ theoremₛ bl_selector_max_l (Z : M.Models ZFC) {ω P C D L} (hC)
   intro hn
   have old a (ha : M.mem a L) : Fe_orth_d I ω W a := Classical.byContradiction (fun h => hn (Or.inl ⟨a, ha, h⟩))
   have new a (ha : M.mem a R) : Fe_orth_d I ω W a := Classical.byContradiction (fun h => hn (Or.inr ⟨a, ha, h⟩))
-  obtainₛ T, hT := ⟪R ∪ {W}⟫
+  letₛ T := ⟪R ∪ {W}⟫
   have hTQ : M.mem T Q := by
     refine (ad T).mpr ⟨fun x hx => ((hT x).mp hx).elim (sub x) (fun e => e.symm ▸ (sel W).mpr ⟨hw, old⟩),
       fun x hx => ((hT x).mp hx).elim (hR.1 x) (fun e => e.symm ▸ infinite W hw), ?_⟩

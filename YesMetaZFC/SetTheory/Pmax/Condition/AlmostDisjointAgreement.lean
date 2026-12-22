@@ -45,7 +45,7 @@ theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}
     have eq := k.1.eq_of_same_members r q fun n =>
       ((co_ad_base_cell_l Z k id Function.injective_id idf hb ir).2 n).trans
         ((co_ad_base_cell_l Z k id Function.injective_id idf hc iq).2 n).symm
-    exact ⟨r,ir,eq.symm ▸ iq⟩
+    balance [eq.symm]
   subst C
   obtain_dep ⟨O',o,wo⟩ := co_seed_order_l k ord seed
   have eq := co_seed_order_unique_l k.1 o order
@@ -56,7 +56,7 @@ theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}
   obtain_dep ⟨r,hr,ir⟩ := fn.2.1 i hi
   obtain_dep ⟨q,hq,iq⟩ := fn'.2.1 i hi
   have rq := rc_value_unique_l K co_ad_step_s _ single (read i hi r hr ir) (read' i hi q hq iq)
-  exact ⟨r,ir,rq.symm ▸ iq⟩
+  balance [rq.symm]
 
 /-- 两条实际历史的末行只需共同的序数、参数和实数像，原规范族的像便相同。 -/
 theoremₛ co_ad_norm_agree_l (Z wf) (k : L.Models KP) (l : N.Models KP)
@@ -69,12 +69,11 @@ theoremₛ co_ad_norm_agree_l (Z wf) (k : L.Models KP) (l : N.Models KP)
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d v η b y J) : e G = f J := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨ew,ek,ea,ex⟩ := same
-  have h := co_ad_norm_image_l l kp f fi ff j
+  haveₛ h := co_ad_norm_image_l via [l]
   rw [←ew,←ek,←ea,←ex] at h
   have up {p q : L.Domain} (s : L.MemberSubset p q) : M.MemberSubset (e p) (e q) := by
     intro z zp
-    obtain ⟨r,rp,rfl⟩ := (ef p z).mp zp
-    balance [Iff.mpr, image_member_l, s]
+    balance via [(ef p z).mp zp]
   exact co_ad_norm_unique_l Z wf (image_ordinal_l e ei ef k.1 (fun _ => KP.mem_minimal_exists_d kp) ord)
     (up aκ) (up xκ) (co_ad_norm_image_l k kp e ei ef g) h
 

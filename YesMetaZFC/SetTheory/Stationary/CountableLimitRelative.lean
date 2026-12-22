@@ -18,11 +18,11 @@ local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l h
 
 private theoremₛ cr_image_subset_l {A B} {p q}
     (ip : Cr_image_d hZFC h A p) (iq : Cr_image_d hZFC h B q) (sub : M.MemberSubset A B) : (N).MemberSubset p q := by
-  let σ : Env M 2 := ⟨Fin.cases A (fun _ => B),fun _ => B⟩
-  let τ : Env (N) 2 := ⟨Fin.cases p (fun _ => q),fun _ => q⟩
+  let σ := envₛ[A, B]
+  let τ := envₛ[p, q]
   exact (Formula.satisfies_subset_iff τ (.bound 0) (.bound 1)).mp
     ((cr_ground_elementary_l hZFC h (Formula.subset (.bound 0) (.bound 1)) (by decide)
-      σ τ (Fin.cases ip (fun _ => iq))).mp ((Formula.satisfies_subset_iff σ (.bound 0) (.bound 1)).mpr sub))
+      σ τ (by rowₛ)).mp ((Formula.satisfies_subset_iff σ (.bound 0) (.bound 1)).mpr sub))
 
 /-- 收集序数集和枚举图的全部成员，得到同序型 e(m) 的实际递增枚举。 -/
 theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
@@ -41,7 +41,7 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
       (∀ x, E.mem x H' ↔ ∃ p, (N).mem p H ∧ Cr_rank_copy_d hZFC h e q j F p x) ∧
       ∀ x y, Rd_entry_d x y g' ↔ ∃ p r, Cr_rank_copy_d hZFC h e q j F p x ∧
         Cr_rank_copy_d hZFC h e q j F r y ∧ Rd_entry_d p r g := by
-  have fj := measurable_fully_jonsson_l hZFC h.omega meas
+  haveₛ fj := measurable_fully_jonsson_l via [h.omega]
   have ht := meas.1.1
   have lim := fj.2.2.1.isLimitOrdinal
   obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
@@ -52,8 +52,8 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
     intro z hz
     obtain_dep ⟨i,k,pair⟩ := fn.1.1 z hz
     have ik : M.PairMember I i k F₀ := ⟨z,pair,hz⟩
-    have hi := fn.input_mem_of_pairMember ik
-    have hk := sub k (fn.output_mem_of_pairMember ik)
+    chaseₛ as hi : M.mem i m
+    have hk := sub k (by chaseₛ)
     have upper : ∃ β, M.mem β m ∧ M.mem i β ∧ M.mem k β := by
       rcases ht.wellOrder.linear.compare i hi k hk with eq | lt | gt
       · obtain_dep ⟨β,hβ,jβ⟩ := lim.2.2 k hk
@@ -69,12 +69,12 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
     exact (v_transitive_l I h.rank) Q hQ z ((prod z).mpr
       ⟨i,ZF.v_ordinal_mem_l I Z rY iβ,k,ZF.v_ordinal_mem_l I Z rY kβ,pair⟩)
   obtain_dep ⟨H',_,readH⟩ := cr_rank_trace_l hZFC h hE e inj full fj.2.1 fj.2.2.1 fj.2.2.2.1 quot lo map rel iH bsub
-  obtain_dep ⟨g',_,readG⟩ := cr_rank_trace_l hZFC h hE e inj full fj.2.1 fj.2.2.1 fj.2.2.2.1 quot lo map rel ig fsub
-  have subH := cr_image_subset_l hZFC h iH it sub
-  have subg := cr_image_subset_l hZFC h ig ib fsub
+  obtain_dep ⟨g',_,readG⟩ := fillₛ cr_rank_trace_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1]
+  haveₛ subH := cr_image_subset_l via [iH]
+  haveₛ subg := cr_image_subset_l via [ib]
   have rawOrd := v_ordinal_l I₁ rank
   have on {p x} (px : Cr_rank_copy_d hZFC h e q j F p x) : (N).mem p t ↔ E.mem x (e m) := by
-    have o := rel.ordinal_l hZFC h (ZF.modelsKP hE) tb lo.transitive px
+    haveₛ o := rel.ordinal_l via [ZF.modelsKP hE, lo.transitive]
     exact ⟨fun ht => (height x).mp ⟨(rel.right _).mpr ⟨_,px⟩,o.mp (rawOrd.mem ht)⟩,
       fun hx => ZF.v_ordinal_height_l NZ rank (o.mpr ((height x).mpr hx).2) ((rel.left _).mpr ⟨_,px⟩)⟩
   have ⟨p₀⟩ := nb
@@ -83,11 +83,11 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
   have pair {p r a x y z} (px : Cr_rank_copy_d hZFC h e q j F p x)
       (ry : Cr_rank_copy_d hZFC h e q j F r y) (az : Cr_rank_copy_d hZFC h e q j F a z) :
       KPair_d (N) a p r ↔ KPair_d E z x y := by
-    let σ : Env (N) 3 := ⟨Fin.cases p (Fin.cases r (fun _ => a)),fun _ => a⟩
-    let τ : Env E 3 := ⟨Fin.cases x (Fin.cases y (fun _ => z)),fun _ => z⟩
+    let σ := envₛ[p, r, a]
+    let τ := envₛ[x, y, z]
     exact (kpair0_sat_l NZ.1 σ (.bound 2) (.bound 0) (.bound 1)).symm.trans
       ((rel.delta_l hZFC h tb lo.transitive nb nd (kpair0_m (.bound 2) (.bound 0) (.bound 1))
-        (by decide) (kpair0_delta_l ..) σ τ (Fin.cases px (Fin.cases ry (fun _ => az)))).trans
+        (by decide) (kpair0_delta_l ..) σ τ (by rowₛ)).trans
         (kpair0_sat_l hE.1 τ (.bound 2) (.bound 0) (.bound 1)))
   have reads x y : Rd_entry_d x y g' ↔ ∃ p r, Cr_rank_copy_d hZFC h e q j F p x ∧
       Cr_rank_copy_d hZFC h e q j F r y ∧ Rd_entry_d p r g := by
@@ -116,31 +116,30 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
       exact ⟨x,on px |>.mp pt,y,(readH _).mpr ⟨_,rH,ry⟩,(pair px ry az).mp pr⟩
     · intro x hx
       obtain_dep ⟨p,px⟩ := (rel.right _).mp ((height x).mpr hx).1
-      obtain_dep ⟨r,rH,pr⟩ := bij.1.1.2.2 p ((on px).mpr hx)
+      chaseₛ [bij] at p as ⟨r,rH,pr⟩
       obtain_dep ⟨y,ry⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank (subH _ rH))
-      exact ⟨y,(readH _).mpr ⟨_,rH,ry⟩,(reads _ _).mpr ⟨p,r,px,ry,pr⟩⟩
+      balance via []
     · intro x _ y _ z _ xy xz
       obtain_dep ⟨p,r,px,ry,pr⟩ := (reads _ _).mp xy
       obtain_dep ⟨s,t,sx,tz,st⟩ := (reads _ _).mp xz
       have eq := (rel.compare p s x x px sx).1.mpr rfl
-      exact (rel.compare r t y z ry tz).1.mp (bij.1.1.1.2 p r t pr (eq.symm ▸ st))
+      balance [rel.compare]
   refine_pack ⟨H',g',fun x hx => ?_,⟨⟨by balance [fn0_function_l] ,?_⟩,?_⟩,?_,readH,reads⟩
-  · chaseₛ
+  · balance via []
   · intro x y z xz yz
     obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
     obtain_dep ⟨s,t,sy,tz,st⟩ := (reads _ _).mp yz
     have eq := (rel.compare r t z z rz tz).1.mpr rfl
-    exact (rel.compare p s x y px sy).1.mp (bij.1.2 p s r pr (eq.symm ▸ st))
+    balance [rel.compare]
   · intro y hy
     obtain_dep ⟨r,rH,ry⟩ := (readH _).mp hy
     obtain_dep ⟨p,pt,pr⟩ := bij.2 r rH
     obtain_dep ⟨x,px⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank pt)
-    exact ⟨x,(on px).mp pt,(reads _ _).mpr ⟨p,r,px,ry,pr⟩⟩
+    chaseₛ
   · intro x y z w xy xz yw
     obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
     obtain_dep ⟨s,t,sy,tw,st⟩ := (reads _ _).mp yw
-    exact (rel.compare r t z w rz tw).2.mp (inc.2 p (bij.1.1.input_mem_of_pairMember pr)
-      s (bij.1.1.input_mem_of_pairMember st) ((rel.compare p s x y px sy).2.mpr xy) r t pr st)
+    balance [rel.compare, inc.2, bij.1.1]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableLimitIndiscernibles
@@ -184,17 +183,17 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
   have level {a u : (rt_model_l b nb).Domain} {i v : (rt_model_l D nd).Domain}
       (ai : Cr_rank_copy_d hZFC h e q j f a.val i.val) (uv : Cr_rank_copy_d hZFC h e q j f u.val v.val) :
       Relative.Ja_value_d s₀ a u ↔ Relative.Ja_value_d S₀ i v := by
-    let ξ : Env (rt_model_l b nb) 3 := ⟨Fin.cases s₀ (Fin.cases a (fun _ => u)),fun _ => s₀⟩
-    let ν : Env (rt_model_l D nd) 3 := ⟨Fin.cases S₀ (Fin.cases i (fun _ => v)),fun _ => S₀⟩
+    let ξ := envₛ[s₀, a, u]
+    let ν := envₛ[S₀, i, v]
     exact (Relative.ja_value_sat_l ξ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       ((rel.truth_l hZFC h nb nd _ (Relative.ja_value_m_freeClosed _ _ _ rfl rfl rfl)
-        ξ ν (Fin.cases ps (Fin.cases ai (fun _ => uv)))).trans
+        ξ ν (by rowₛ)).trans
         (Relative.ja_value_sat_l ν (.bound 0) (.bound 1) (.bound 2)))
   have step {a u : (rt_model_l b nb).Domain} {i v : (rt_model_l D nd).Domain}
       (ai : Cr_rank_copy_d hZFC h e q j f a.val i.val) (uv : Cr_rank_copy_d hZFC h e q j f u.val v.val) :
       Jh_step_d a u ↔ Jh_step_d i v := by
-    let ξ : Env (rt_model_l b nb) 2 := ⟨Fin.cases a (fun _ => u),fun _ => a⟩
-    let ν : Env (rt_model_l D nd) 2 := ⟨Fin.cases i (fun _ => v),fun _ => i⟩
+    let ξ := envₛ[a, u]
+    let ν := envₛ[i, v]
     let φ : Formula 1 2 := binary_pred_m jh_step_s.schema Fin.elim0 (.bound 0) (.bound 1)
     have closed := binary_pred_closed_l jh_step_s.schema (Fin.elim0 : Fin 0 → Term 2) (.bound 0) (.bound 1)
       (fun i => Fin.elim0 i) rfl rfl
@@ -202,7 +201,7 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
       (jh_step_sat_l (ZF.modelsKP zb) _ a u)
     have dest := (binary_pred_sat_l jh_step_s.schema ν Fin.elim0 (.bound 0) (.bound 1)).trans
       (jh_step_sat_l (ZF.modelsKP zd) _ i v)
-    exact src.symm.trans ((rel.truth_l hZFC h nb nd φ closed ξ ν (Fin.cases ai (fun _ => uv))).trans dest)
+    exact src.symm.trans ((rel.truth_l hZFC h nb nd φ closed ξ ν (by rowₛ)).trans dest)
   have Xb : (N).MemberSubset X b := by
     intro p hp
     rcases (rN p).mp hp with hs | ⟨_,_,_,T,_,_,ht⟩
@@ -221,7 +220,7 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
       let U₀ : (rt_model_l b nb).Domain := ⟨U,(rel.left _).mpr ⟨_,uv⟩⟩
       let W₀ : (rt_model_l b nb).Domain := ⟨W,(rel.left _).mpr ⟨_,wt⟩⟩
       exact ⟨p,(rN p).mpr (Or.inr ⟨a₀,(on ai).mpr hi,U₀,W₀,(level ai uv).mpr lv,(step uv wt).mpr st,
-        (rel.compare p W x T.val px wt).2.mpr xt⟩),px⟩
+        (fillₛ rel.compare .. px wt).2.mpr xt⟩),px⟩
   · rintro ⟨p,hp,px⟩
     rcases (rN p).mp hp with hs | ⟨a,ha,U,W,lv,st,pw⟩
     · exact (rE x).mpr (Or.inl ((rel.compare p s x S px ps).2.mp hs))
@@ -232,7 +231,7 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
       let V₀ : (rt_model_l D nd).Domain := ⟨V,(rel.right _).mpr ⟨_,uv⟩⟩
       let T₀ : (rt_model_l D nd).Domain := ⟨T,(rel.right _).mpr ⟨_,wt⟩⟩
       exact (rE x).mpr (Or.inr ⟨i₀,(on ai).mp ha,V₀,T₀,(level ai uv).mp lv,(step uv wt).mp st,
-        (rel.compare p W.val x T px wt).2.mp pw⟩)
+        (fillₛ rel.compare .. px wt).2.mp pw⟩)
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableLimitRelative

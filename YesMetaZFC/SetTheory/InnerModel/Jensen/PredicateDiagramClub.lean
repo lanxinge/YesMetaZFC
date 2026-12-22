@@ -31,15 +31,15 @@ theoremₛ Rth_base_d.names_club_l (base : Rth_base_d k ω c X θ D) (full : Rth
     (du : M.mem d U) (defW : Ra_def_subset_d I ω c X d W) (miss : ¬ M.mem W U)
     (px : M.mem p X) (gen : ∀ y, M.mem y X → ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y) :
     ∃ C, Ra_approach_d k κ ν U C := by
-  obtain_dep ⟨E,diag,amen⟩ := base.diagram_l Z hw hs lim lu ht kn num ux old tr cl full px
+  obtain_dep ⟨E,diag,amen⟩ := fillₛ base.diagram_l via []
   have tu := ja_value_trans_l K lu
   obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨d,du⟩ (fun w h => ((diag w).mp h).1)
   have low := diag.subset_l Z tu dst amen.1 ux hs gen hw tr (tu d du) defW
-  exact low.separate_or_club_l Z hw lim lu ht kn num dst amen du miss
+  balance [low.separate_or_club_l]
 
 /-- 将不能命名的元素定位在旧载体之外。该结论本身不需要大层的谓词可截取。 -/
 theoremₛ Rth_drop_d.names_l (ot : M.IsOrdinal θ) (drop : Rth_drop_d k ω c X θ κ n D ρ)
-    (mn : M.mem m n) (du : M.mem d U) (defW : Ra_def_subset_d I ω c X d W) (miss : ¬ M.mem W U) :
+    (mn : M.mem m n) (du defW miss) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ ∀ p, M.mem p X → ∃ y, M.mem y X ∧ ¬ M.mem y U ∧
       ∀ w, M.mem w U → ¬ Rnm_name_d k X B p w y := by
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
@@ -59,9 +59,7 @@ theoremₛ Rth_drop_d.names_l (ot : M.IsOrdinal θ) (drop : Rth_drop_d k ω c X 
 omit tr cl in
 /-- 单值 Σ₁ 生成只需 ν 以下实参。此处无需 κ 以下实参已能直接枚举整个载体。 -/
 theoremₛ Ra_r1_gen_d.club_l (oa : M.IsOrdinal α) (lx : Ja_value_d V α X) (amen : Ra_closed_d B X)
-    (base : Rth_base_d k ω c X θ D) (full : Rth_full_d X D κ)
-    (du : M.mem d U) (defW : Ra_def_subset_d I ω c X d W) (miss : ¬ M.mem W U)
-    (px : M.mem p X) (gen : Ra_r1_gen_d k ω c X ν p) : ∃ C, Ra_approach_d k κ ν U C :=
+    (base full du defW miss px) (gen : Ra_r1_gen_d k ω c X ν p) : ∃ C, Ra_approach_d k κ ν U C :=
   base.names_club_l Z hw lim lu ht kn num ux old (ja_value_trans_l K lx) amen.1 hs full du defW miss px
     (fun _ yx => gen.names_l Z hw oa lx hs amen (ja_value_closed_l K lim.1 lu).1
       (ja_nat_subset_l Z hw lu du) (fun x h => ((ht x).mp h).1) ux px yx)

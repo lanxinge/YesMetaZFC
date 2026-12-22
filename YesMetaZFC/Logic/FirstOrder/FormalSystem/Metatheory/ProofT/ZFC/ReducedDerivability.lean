@@ -26,7 +26,7 @@ theoremₛ provable_satisfies {𝒩 : Structure.{0,0,0,x} signature} (formula : 
 
 /-- D2：实际普通可证明性在理论内部保持蕴涵。 -/
 theoremₛ distribution (φ ψ : SetSentence) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (Formula.imp (provable (Formula.imp φ ψ)) (Formula.imp (provable φ) (provable ψ))) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
@@ -39,8 +39,8 @@ theoremₛ distribution (φ ψ : SetSentence) :
 
 /-- 联合 D1、D2，把已有蕴涵推导提升为可证明性之间的蕴涵。 -/
 theoremₛ preserves_implication {φ ψ : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] (Formula.imp φ ψ)) :
-    Derives intrinsic_zfc_theory [] (Formula.imp (provable φ) (provable ψ)) :=
+    (h : ⊢ₘ[intrinsic_zfc_theory] (Formula.imp φ ψ)) :
+    ⊢ₘ[intrinsic_zfc_theory] (Formula.imp (provable φ) (provable ψ)) :=
   Derives.imp_elim (distribution φ ψ) (necessitation h)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

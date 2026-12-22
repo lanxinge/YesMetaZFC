@@ -39,13 +39,13 @@ theoremₛ Kc_iso_d.child_l {ω z f g b D Y F x j c a}
     ∃ i, M.mem i ω ∧ Rd_entry_d i a F ∧ Kc_edge_d f g b i j := by
   have aY := h.2.2.2.1 c (h.fn_l.bound_l jc).2 a ac
   obtain_dep ⟨i,iD,ia⟩ := h.2.2.2.2.2.1 a aY
-  exact ⟨i,h.1 i iD,ia,(h.edge_l ia jc).mpr ac⟩
+  balance [h.1, h.edge_l]
 
 /-- KP 已足以反转同构图，把实际坍塌值域计数到原 ω 中。 -/
 theoremₛ Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain}
     (h : Kc_iso_d ω z f g b D T F x) : ∃ e, Kc_cover_d ω T e x := by
   let δ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let φ := S1_binary.of_delta0 δ
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
@@ -59,8 +59,7 @@ theoremₛ Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain
       balance [h.2.2.2.2.2.2.1, (h.fn_l.bound_l ia).1, (h.fn_l.bound_l ja).1])
     (fun a _ i hi => h.1 i (h.fn_l.bound_l ((sat a i).mp hi)).1)
   refine ⟨e,h.2.2.2.1,(h.fn_l.bound_l h.root_l).2,ef,fun a _ c _ i _ ai ci => ?_⟩
-  exact (fn0_function_l kp h.fn_l).1.2 i a c
-    ((sat a i).mp ((read a i).mp ai).2) ((sat c i).mp ((read c i).mp ci).2)
+  balance [fn0_function_l, h.fn_l]
 
 set_predicate Kc_swap_d / kc_swap_m (z t i j) in M :=
   ⟪(Formula.satisfies_extensionalEq_iff_eq(i,t) ∧ Formula.satisfies_extensionalEq_iff_eq(j,z)) ∨
@@ -102,7 +101,7 @@ theoremₛ kc_cover_hmem_l {ω ν x} (hν : M.IsHartogsNumber I ν ω) (wν : M.
   constructor
   · rintro ⟨T,h,cover⟩
     have fn := fn0_function_l kp cover.2.2.1
-    have inj : M.IsSetInjective I h := by chaseₛ [cover.2.2, fn]
+    chaseₛ [cover.2.2, fn] as inj : M.IsSetInjective I h
     exact ZF.hmem_of_transitive_l I Z cover.1 cover.2.1 wν ⟨h,fn,inj⟩
   · rintro ⟨T,μ,t,μν,h⟩
     obtain_dep ⟨e,ei⟩ := h
@@ -115,15 +114,13 @@ theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω
     ∃ t D F, M.mem t ω ∧ M.MemberSubset D ω ∧ M.IsSetBijectionFromTo I F D T ∧ Rd_entry_d z x F ∧
       ∀ i a, Rd_entry_d i a F ↔ M.mem a T ∧ ∃ j, M.mem j ω ∧ Rd_entry_d a j h ∧ Kc_swap_d z t j i := by
   classical
-  obtain_dep ⟨t,tw,xt⟩ := cover.2.2.1.2.1 x cover.2.1
-  let body : Formula 1 6 := Formula.existsMem (.bound 2)
-    (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
-      (kc_swap_m (.bound 4) (.bound 5) .newest (.bound 1)))
+  chaseₛ [cover.2.2.1, cover.2.1] at x as ⟨t,tw,xt⟩
+  let body := set! (j x y z t R) ⟪∃ r ∈ y, ⌜rd_entry0_m⌝ₚ(x, r, R) ∧ ⌜kc_swap_m⌝ₚ(z, t, r, j)⟫
   have fn := fn0_function_l kp cover.2.2.1
   obtainₛ e, ef, edge := ⟪a ∈ T ↦ i ∈ ω | ∃ j ∈ ω, Rd_entry_d(a, j, h) ∧ Kc_swap_d(z, t, j, i)⟫ using I
   case total =>
     intro a aT
-    obtain_dep ⟨j,jw,aj⟩ := cover.2.2.1.2.1 a aT
+    chaseₛ [cover.2.2.1] at a as ⟨j,jw,aj⟩
     by_cases jt : j = t
     · exact ⟨z,⟨j,jw,aj,.inl ⟨jt,rfl⟩⟩⟩
     by_cases jz : j = z
@@ -154,11 +151,11 @@ theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω
   have bij : M.IsSetBijectionFromTo I e T D := by
     refine ⟨⟨⟨ef.1,ef.2.1,?_⟩,inj⟩,fun i hi => ?_⟩
     · intro a aT
-      obtain_dep ⟨i,_,ai⟩ := ef.2.2 a aT
+      chaseₛ [ef] at a as ⟨i,_,ai⟩
       exact ⟨i,(range i).mpr ⟨a,ai⟩,ai⟩
     · obtain_dep ⟨a,ai⟩ := (range i).mp hi
-      exact ⟨a,ef.input_mem_of_pairMember ai,ai⟩
-  obtainₛ F, inv, read := ⟪invₛ(e)⟫ via bij
+      balance via []
+  obtainₛ F, inv, read := ⟪invₛ(e)⟫
   exact_pack ⟨t,D,F,tw,sub,inv,(read z x).mpr ((edge x z).mpr ⟨cover.2.1,⟨t,tw,xt,.inl ⟨rfl,rfl⟩⟩⟩),
     fun i a => (read i a).trans (edge a i)⟩
 
@@ -173,9 +170,9 @@ theoremₛ kc_object_encode_l {ω z f g T h x} (hw : M.IsOmega ω) (zw)
     · chaseₛ
     · chaseₛ
   obtain_dep ⟨b,bin,code⟩ := kc_relation_encode_l Z hw index sub rel (fun i iD ii => by
-    obtain_dep ⟨a,_,ia⟩ := bij.1.1.2.2 i iD
+    chaseₛ [bij] at i as ⟨a,_,ia⟩
     exact KP.mem_irrefl_d kp a ((edge ia ia).mp ii))
-  exact_pack ⟨b,D,F,bin,sub,fun i _ => code.carrier i,bij.1.1.input_mem_of_pairMember zx,cover.1,
+  exact_pack ⟨b,D,F,bin,sub,fun i _ => code.carrier i,by chaseₛ,cover.1,
     fn0_of_function_l kp bij.1.1,bij.2,fun i _ j _ a _ => bij.1.2 i j a,zx,
     fun _ _ _ _ _ _ _ _ ia jc => (code.edges _ _).symm.trans (edge ia jc)⟩
 
@@ -196,14 +193,14 @@ theoremₛ Kc_iso_d.valid_l {ω z A B f g b D T F x} (hw)
     (mems a v).mpr ⟨(cert.fn_l.bound_l ia).2,(cert.fn_l.bound_l jv).2,(edges ia jv).mp ij⟩)
   have ext : Wc_ext_d D R := by
     intro i iD j jD h
-    obtain_dep ⟨a,aT,ia⟩ := cert.fn_l.2.1 i iD
-    obtain_dep ⟨v,_,jv⟩ := cert.fn_l.2.1 j jD
+    chaseₛ [cert.fn_l] at i as ⟨a,aT,ia⟩
+    chaseₛ [cert.fn_l] at j as ⟨v,_,jv⟩
     have av : a = v := Z.1.eq_of_same_members a v fun d => ⟨fun da => by
       obtain_dep ⟨k,_,kd,ki⟩ := cert.child_l ia da
       exact (edges kd jv).mp ((h k (cert.fn_l.bound_l kd).1).mp ((read.edges k i).mpr ki)),
       fun dv => by
         obtain_dep ⟨k,_,kd,kj⟩ := cert.child_l jv dv
-        exact (edges kd ia).mp ((h k (cert.fn_l.bound_l kd).1).mpr ((read.edges k j).mpr kj))⟩
+        balance [cert.fn_l.bound_l]⟩
     exact cert.2.2.2.2.2.2.1 i iD j jD a aT ia (av.symm ▸ jv)
   exact Kc_valid_d.truth_l Z hw hz zw Breal index.fst sub read ⟨cert.2.2.1,ext,ranked⟩
 

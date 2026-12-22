@@ -27,7 +27,7 @@ theoremₛ fn_antichain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A : Term 
   simp only [fn_antichain_m, Fn_antichain_d, Formula.satisfies_forallMem_iff,
     Formula.satisfies_imp_iff, agree_sat_l I hE, Formula.satisfies_extensionalEq_iff_eq hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨fun h p q hp hq => h p hp q hq, fun h p hp q hq => h p q hp hq⟩
+  balance via []
 
 set_predicate fn_bounded_native_d / fn_bounded_m[𝒞] (X Y k A) in M using I satisfies fn_bounded_native_sat_l :=
   ⟪(∀ x4 ∈ A, Pfn_d(X, Y, x4) ∧ Formula.satisfies_cardinalLessOrEqual_iff(x4, k)) ∧
@@ -59,7 +59,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
     exact ⟨D, hD⟩
   · intro n hn A hA
     have he p (hp : M.mem p A) : ∀ x, ¬ M.mem x p := by
-      obtain_dep ⟨f, hf⟩ := (hA.1 p hp).2
+      obtainₛ f from (hA.1 p hp).2
       intro x hx
       balance [hn] via [hf.1.2.2 x hx]
     exact subsingleton_countable_l I hZFC hω (fun p q hp hq =>
@@ -67,13 +67,13 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
   · intro n hn ih s hs A ⟨hA, hanti⟩
     classical
     by_cases hA0 : ∃ p, M.mem p A
-    · obtain_dep ⟨p, hp⟩ := hA0
+    · obtainₛ p from hA0
       by_cases hp0 : ∃ c, M.mem c p
       · obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 n hn
         have hsω : M.mem s ω := (Structure.SuccessorOf.eq hZF.1 hs hs').symm ▸ hsω
         have hpω := ZF.finite_countable_l I hZF hω ⟨s, hsω, (hA p hp).2⟩
-        obtainₛ J, hJ := ⟪p × Y⟫ using I
-        have hj := ZF.countable_product_l I hZF hω hpω hY hJ
+        letₛ J := ⟪p × Y⟫ using I
+        haveₛ hj := ZF.countable_product_l via []
         let ψ : BinarySchema 0 := {
           code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
             (𝒞.code (.bound 5) (.bound 3) (.bound 2)) (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
@@ -97,8 +97,8 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
               obtain ⟨rfl, rfl⟩ := I.injective hj hj'
               obtain ⟨rfl, rfl⟩ := I.injective hc hc'
               exact hq
-            · exact fun h => ⟨c, v, x, w, hj, hc, h⟩
-          obtain_dep ⟨a, ha⟩ := I.total x v
+            · balance via []
+          obtainₛ a from I.total x v
           have had q (hq : M.mem q D) : M.mem a q := by
             obtain_dep ⟨b, hb, hbq⟩ := ((hd q).mp hq).2
             exact I.unique hb ha ▸ hbq
@@ -117,8 +117,8 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
               obtain_dep ⟨q, hq, hqr⟩ := (hE r).mp hr
               obtain_dep ⟨q', hq', hqt⟩ := (hE t).mp ht
               have hqq := hanti q q' ((hd q).mp hq).1 ((hd q').mp hq').1
-                (agree_restore_l I ha (hA q ((hd q).mp hq).1).1.1 (hA q' ((hd q').mp hq').1).1.1
-                  (had q hq) (had q' hq') hqr hqt hrt)
+                (fillₛ agree_restore_l via
+                  [(hA q ((hd q).mp hq).1).1.1, (hA q' ((hd q').mp hq').1).1.1, had q hq, had q' hq'])
               subst q'
               balance [heq]
           balance [ZF.exists_compositionInjection] via [ih E hEb]
@@ -126,7 +126,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
           have hit : ∃ c v x w, M.mem c p ∧ M.mem v Y ∧ I.Codes c x w ∧ M.PairMember I x v q := by
             by_cases hqp : q = p
             · subst q
-              obtain_dep ⟨c, hc⟩ := hp0
+              obtainₛ c from hp0
               obtain_dep ⟨x, v, hcv⟩ := (hA p hp).1.1.1 c hc
               exact_pack ⟨c, v, x, v, hc, ((hA p hp).1.2 x v ⟨c, hcv, hc⟩).2, hcv, c, hcv, hc⟩
             · apply Classical.byContradiction
@@ -153,7 +153,7 @@ theoremₛ fn_ccc_l (hY) {A}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
   have hφ n p : φ.denote ρ n p ↔ M.CardinalLessOrEqual I p n :=
     readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 ((ρ.push n).push p) .newest (.bound 1)
-  obtainₛ f, hf := ⟪idₛ(ω)⟫ using I
+  letₛ f := ⟪idₛ(ω)⟫ using I
   apply countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD
     apply fn_bounded_countable_l I hZFC hω hY n hn D
@@ -161,7 +161,7 @@ theoremₛ fn_ccc_l (hY) {A}
       fun p q hp hq => ha p q ((hD p).mp hp).1 ((hD q).mp hq).1⟩
   · intro p hp
     obtain_dep ⟨n, hn, hpn⟩ := (hA p hp).2
-    exact ⟨n, hn, (hφ n p).mpr hpn⟩
+    balance via []
 
 end ZFC
 end YesMetaZFC.SetTheory

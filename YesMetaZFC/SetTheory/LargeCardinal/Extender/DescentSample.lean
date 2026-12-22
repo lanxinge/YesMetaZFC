@@ -50,14 +50,14 @@ theoremₛ eg_sample_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
     (cf : M.IsCofinality I ω b) (small : M.CardinalLessOrEqual I E ω) (ex : M.MemberSubset E X) :
     ∃ U P L Q δ j h, Ew_sample_d k ω A X V d U P L Q δ j h ∧
       ∀ y, M.mem y E → ∃ x, Rd_entry_d x y j := by
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via [Z]
   have tx := ja_value_trans_l K cut.level
   have tv := ja_value_trans_l K lv
   obtain_dep ⟨F,cover⟩ := gen.countable_cover_l Z hw ld lb lv ht db num cut rv (ZFC.dc_l I C hw) cf
   obtain_dep ⟨T,tv',ts,all⟩ := ja_countable_layers_l Z hw lv cf
   obtainₛ B,union := ⟪F ∪ T⟫
   obtainₛ D,extra := ⟪E ∪ B⟫
-  have count := ZF.countable_union_two_l I Z hw small (ZF.countable_union_two_l I Z hw cover.small ts union) extra
+  haveₛ count := ZF.countable_union_two_l via [Z, ZF.countable_union_two_l I Z hw cover.small ts union]
   obtain_dep ⟨P',high⟩ := ra_cut_exists_l k A X
   obtain_dep ⟨Q',low⟩ := ra_cut_exists_l k A V
   have inf : M.IsInfiniteCardinal I ω ω :=

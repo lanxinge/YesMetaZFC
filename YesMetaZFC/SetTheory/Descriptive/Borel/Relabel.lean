@@ -20,10 +20,10 @@ set_predicate Bpack_d / bpack_m (c T R N F) in M using I :=
     OrderedPairConvention.Interpretation.satisfies_code_iff(q, N, F)⟫
 
 theoremₛ bpack_exists_l (T R N F : M.Domain) : ∃ c, Bpack_d I c T R N F := by
-  obtain_dep ⟨q, hq⟩ := I.total N F
-  obtain_dep ⟨p, hp⟩ := I.total R q
-  obtain_dep ⟨c, hc⟩ := I.total T p
-  exact_pack ⟨c, p, q, hc, hp, hq⟩
+  obtainₛ q from I.total N F
+  obtainₛ p from I.total R q
+  obtainₛ c from I.total T p
+  balance via []
 
 theoremₛ bpack_unique_l {c T R N F T' R' N' F'} (h : Bpack_d I c T R N F)
     (k : Bpack_d I c T' R' N' F') : T = T' ∧ R = R' ∧ N = N' ∧ F = F' := by
@@ -97,8 +97,8 @@ set_predicate Bsem_d / bsem_m (T R N F x V) in M using I :=
 
 theoremₛ bsem_exists_unique_l (hZF : M.Models ZF) {T R} (hw : Wf_rel_d T R) (N F x : M.Domain) :
     ∃ V, Bsem_d I T R N F x V ∧ ∀ W, Bsem_d I T R N F x W → W = V := by
-  obtainₛ L, hL := ⟪a ∈ T | Blit_d(F, x, a)⟫ using I
-  obtainₛ U, hU := ⟪a ∈ T | Buni_d(N, F, a)⟫ using I
+  letₛ L := ⟪a ∈ T | Blit_d(F, x, a)⟫ using I
+  letₛ U := ⟪a ∈ T | Buni_d(N, F, a)⟫ using I
   obtain_dep ⟨V, hv, hu⟩ := br_eval_exists_unique_l hZF hw L N U
   refine ⟨V, ⟨L, U, hL, hU, hv⟩, fun W ⟨L', U', hl', hu', hw'⟩ => ?_⟩
   have e := hZF.1.eq_of_same_members L' L (fun a => (hl' a).trans (hL a).symm)
@@ -124,8 +124,8 @@ theoremₛ bsat_root_l (hZF) {ω A S c T R N F x V e}
     obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := bpack_unique_l I hp hp'
     have ew := (hu W hw).trans ev.symm
     have ee := hZF.1.eq_of_same_members e' e (fun a => iff_of_false (he' a) (he a))
-    exact ew ▸ ee ▸ hm
-  · exact fun h => ⟨T, R, N, F, hp, hc, V, e, hv, he, h⟩
+    balance [ew]
+  · balance via []
 
 set_predicate Bden_d / bden_m (ω A S B c K) in M using I :=
   ⟪∀ x, x ∈ K ↔ x ∈ B ∧ Bsat_d(ω, A, S, c, x)⟫
@@ -133,7 +133,7 @@ set_predicate Bden_d / bden_m (ω A S B c K) in M using I :=
 /-- 从码和空间直接分离其解释集合，输出唯一。 -/
 theoremₛ bden_exists_unique_l (hZF) (ω A S B c : M.Domain) :
     ∃ K, Bden_d I ω A S B c K ∧ ∀ L, Bden_d I ω A S B c L → L = K := by
-  obtainₛ K, hK := ⟪x ∈ B | Bsat_d(ω, A, S, c, x)⟫ using I
+  letₛ K := ⟪x ∈ B | Bsat_d(ω, A, S, c, x)⟫ using I
   exact ⟨K, hK, fun L hL => hZF.1.eq_of_same_members L K (fun x => (hL x).trans (hK x).symm)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -205,7 +205,7 @@ theoremₛ bsub_valid_l {ω A S H i T R N F} (hH : Bfam_d I ω A S H) (h : Bsub_
   obtain_dep ⟨c, hi, hp⟩ := h
   obtain_dep ⟨hiω, T', R', N', F', hp', hc⟩ := hH.2 i c hi
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := bpack_unique_l I hp hp'
-  exact ⟨hiω, hc⟩
+  balance via []
 
 theoremₛ bsub_unique_l {H i T R N F T' R' N' F'} (hH : M.IsSetFunction I H)
     (h) (k : Bsub_d I H i T' R' N' F') :
@@ -223,7 +223,7 @@ theoremₛ bshift_type_l (hZF : M.Models ZF) {ω A S z H t s N F} (hω : M.IsOme
   obtain_dep ⟨i, T, R, hc, hs, ht⟩ := h
   obtain_dep ⟨hi, hc⟩ := bsub_valid_l I hH hc
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp (hc.tree.1 s hs)
-  obtain_dep ⟨k, hk, _, ht'⟩ := cons_type_l I hZF hω hz hi hn hs ht
+  obtain_dep ⟨k, hk, _, ht'⟩ := fillₛ cons_type_l via []
   exact ⟨(hA t).mpr ⟨k, hk, ht'⟩, cons_ne_empty_l I hz ht⟩
 
 theoremₛ bshift_unique_l (hZF) {ω A S z H t s N F s' N' F'} (hω hA hz) (hH : Bfam_d I ω A S H)
@@ -234,7 +234,7 @@ theoremₛ bshift_unique_l (hZF) {ω A S z H t s N F s' N' F'} (hω hA hz) (hH :
   obtain_dep ⟨m, hm, hsf'⟩ := (hA s').mp ((bsub_valid_l I hH hc').2.tree.1 s' hs')
   obtain ⟨rfl, es⟩ := cons_injective_l I hZF hω hz hn hm hsf hsf' ht ht'
   have e := bsub_unique_l I hH.1 hc hc'
-  exact ⟨es, e.2.2.1, e.2.2.2⟩
+  balance [e.2.2.1, e.2.2.2]
 
 set_predicate Gnode_d / gnode_m (z H t) in M using I :=
   ⟪Formula.satisfies_extensionalEq_iff_eq(t, z) ∨ (∃ s N F, Bshift_d(z, H, t, s, N, F))⟫
@@ -263,9 +263,9 @@ theoremₛ bgraft_exists_l (hZF) {ω A S z H} (hω hA hz) (hzω : M.mem z ω)
   obtainₛ N, hN' := ⟪t ∈ A | Gneg_d(z, H, E, t)⟫ using I
   have hN t : M.mem t N ↔ Gneg_d I z H E t := (hN' t).trans
       ⟨And.right, fun h => ⟨typed t (h.elim (fun h => Or.inl h.1) (fun ⟨s, N, F, h, _⟩ => Or.inr ⟨s, N, F, h⟩)), h⟩⟩
-  obtainₛ W, hW := ⟪A ∪ S⟫
+  letₛ W := ⟪A ∪ S⟫
   obtain_dep ⟨F, hf, hF⟩ := ZF.exists_setRelationOn_of_denote hZF I θ ρ W
-  obtain_dep ⟨R, hR⟩ := tree_edges_l I hZF ω T
+  obtainₛ R from tree_edges_l I hZF ω T
   refine_pack ⟨T, R, N, F, hT, hR, hN, hf.1, fun t v => ?_⟩
   have hh : θ.denote ρ t v ↔ Glab_d I z H t v := readₛ glab_sat_l I hZF.1 _ _ _ _ _
   refine ((hF t v).trans (and_congr_right fun _ => and_congr_right fun _ => hh)).trans ⟨fun h => h.2.2, fun h => ?_⟩
@@ -301,7 +301,7 @@ theoremₛ bgraft_tree_l (hZF : M.Models ZF) {ω A S z H E T R N F} (hω : M.IsO
     · rcases cons_cases_l I hZF hω hA hz hu with e | ⟨j, r, _, hr, hu⟩
       · exact Or.inl e
       · obtain_dep ⟨n, hn, hrf⟩ := (hA r).mp hr
-        obtain_dep ⟨e, hrs⟩ := (cons_subset_l I hZF hω hz hn hrf hu ht).mp hut
+        obtain_dep ⟨e, hrs⟩ := (fillₛ cons_subset_l via [hu, ht]).mp hut
         subst j
         have hrU := (bsub_valid_l I hH hc).2.tree.2 s hs r hr hrs
         exact Or.inr ⟨r, Q, G, i, U, V, hc, hrU, hu⟩
@@ -328,7 +328,7 @@ theoremₛ bgraft_child_l (hZF) {ω A S z H E T R N F i U V Q G s t}
       obtain_dep ⟨e, hsr⟩ := (cons_step_l I hZF hω hz hi hj hn hm hsf hrf ht hv).mp htv
       subst j
       obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := bsub_unique_l I hH.1 hc hc'
-      exact ⟨r, hr, hv, (hU.edges.2 s r).mpr ⟨hs, hr, hsr⟩⟩
+      balance [hU.edges.2]
   · rintro ⟨r, hr, hv, hsr⟩
     obtain_dep ⟨m, hm, hrf⟩ := (hA r).mp (hU.tree.1 r hr)
     have hvT := (hG.nodes v).mpr (Or.inr ⟨r, Q, G, i, U, V, hc, hr, hv⟩)
@@ -345,21 +345,21 @@ theoremₛ bgraft_root_child_l (hZF) ..
     rcases (hG.nodes v).mp hvT with e | ⟨s, Q, G, i, U, V, hc, hs, ht⟩
     · exact (tree_step_not_empty_l I hz (e ▸ hv)).elim
     · obtain_dep ⟨hi, hU⟩ := bsub_valid_l I hH hc
-      have e := (cons_root_l I hZF hω hA hz hzω hi (hU.tree.1 s hs) ht).mp hv
-      exact_pack ⟨i, U, V, Q, G, hc, e ▸ ht⟩
+      have e := (fillₛ cons_root_l via [hU.tree.1 s hs]).mp hv
+      balance via []
   · rintro ⟨i, U, V, Q, G, hc, ht⟩
     obtain_dep ⟨hi, hU⟩ := bsub_valid_l I hH hc
-    have hzU := bsub_root_l I hZF.1 hz hH hc
+    haveₛ hzU := bsub_root_l via [hZF.1]
     have hvT := (hG.nodes v).mpr (Or.inr ⟨z, Q, G, i, U, V, hc, hzU, ht⟩)
     exact (hG.edges.2 z v).mpr ⟨hzT, hvT,
-      (cons_root_l I hZF hω hA hz hzω hi (hU.tree.1 z hzU) ht).mpr rfl⟩
+      (fillₛ cons_root_l via [hU.tree.1 z hzU]).mpr rfl⟩
 
 theoremₛ bgraft_negs_l (hZF) {ω A S z H E T R N F t s Q G}
     (hω hA hz hH hG)
     (h : Bshift_d I z H t s Q G) : M.mem t N ↔ M.mem s Q := by
   refine (hG.negs t).trans ⟨?_, fun hs => Or.inr ⟨s, Q, G, h, hs⟩⟩
   rintro (⟨e, _⟩ | ⟨s', Q', G', h', hs'⟩)
-  · exact ((bshift_type_l I hZF hω hA hz hH h).2 e).elim
+  · exact ((fillₛ bshift_type_l via []).2 e).elim
   · obtain ⟨rfl, rfl, rfl⟩ := bshift_unique_l I hZF hω hA hz hH h h'
     exact hs'
 
@@ -377,10 +377,10 @@ theoremₛ bgraft_root_l (hZF) ..
   · refine (hG.negs z).trans ⟨?_, fun h => Or.inl ⟨rfl, h⟩⟩
     rintro (⟨_, h⟩ | ⟨_, _, _, h, _⟩)
     · exact h
-    · exact ((bshift_type_l I hZF hω hA hz hH h).2 rfl).elim
+    · exact ((fillₛ bshift_type_l via []).2 rfl).elim
   · rintro ⟨v, hv⟩
     obtain_dep ⟨_, _, _, h, _⟩ := (hG.labels z v).mp hv
-    exact (bshift_type_l I hZF hω hA hz hH h).2 rfl
+    exact (fillₛ bshift_type_l via []).2 rfl
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -402,14 +402,14 @@ theoremₛ bgraft_wf_l (hZF : M.Models ZF) {ω A S z H E T R N F}
   by_cases h : ∃ t, M.mem t Y ∧ t ≠ z
   · obtain_dep ⟨t, htY, htz⟩ := h
     obtain_dep ⟨s, Q, G, i, U, V, hc, hs, ht⟩ := ((hG.nodes t).mp (hY t htY)).resolve_left htz
-    obtainₛ D, hD := ⟪a ∈ U | ∃ b ∈ Y, Cons_d(z, i, a, b)⟫ using I
+    letₛ D := ⟪a ∈ U | ∃ b ∈ Y, Cons_d(z, i, a, b)⟫ using I
     obtain_dep ⟨a, ha, hmin⟩ := (bsub_valid_l I hH hc).2.wf D (fun a ha => ((hD a).mp ha).1)
       ⟨s, (hD s).mpr ⟨hs, t, htY, ht⟩⟩
     obtain_dep ⟨haU, b, hbY, hb⟩ := (hD a).mp ha
     refine ⟨b, hbY, fun v hv hr => ?_⟩
     obtain_dep ⟨r, hrU, hrv, hra⟩ := (bgraft_child_l I hZF hω hA hz hH hG hc haU hb v).mp hr
     exact hmin r ((hD r).mpr ⟨hrU, v, hv, hrv⟩) hra
-  · obtain_dep ⟨a, ha⟩ := hn
+  · obtainₛ a from hn
     refine ⟨a, ha, fun b hb hr => ?_⟩
     have eb : b = z := Classical.byContradiction (fun e => h ⟨b, hb, e⟩)
     exact tree_step_not_empty_l I hz (eb ▸ ((hG.edges.2 a b).mp hr).2.2)
@@ -420,12 +420,12 @@ theoremₛ bgraft_valid_l (hZF) ..
     (hH hG)
     (hE : M.mem z E → ∃ i c, M.PairMember I i c H ∧ ∀ j d, M.PairMember I j d H → j = i) :
     Btree_d I ω A S T R N F := by
-  have tree := bgraft_tree_l I hZF hω hA hz hzω hH hG
+  haveₛ tree := bgraft_tree_l via []
   have root := (hG.nodes z).mpr (Or.inl rfl)
   have funF : M.IsSetFunction I F := by
     refine ⟨hG.relation, fun t v w hv hw => ?_⟩
     obtain_dep ⟨s, Q, G, hs, hv⟩ := (hG.labels t v).mp hv
-    have hw := (bgraft_labels_l I hZF hω hA hz hH hG hs w).mp hw
+    have hw := (fillₛ bgraft_labels_l via [w]).mp hw
     obtain_dep ⟨i, U, V, hc, _, _⟩ := hs
     exact (bsub_valid_l I hH hc).2.leaf_fn.2 s v w hv hw
   refine_pack ⟨tree, hG.edges, by balance [bgraft_wf_l] , ⟨z, hz, root⟩, ?_, funF, ?_, ?_⟩
@@ -435,11 +435,11 @@ theoremₛ bgraft_valid_l (hZF) ..
   · intro t v hv
     obtain_dep ⟨s, Q, G, hs, hv⟩ := (hG.labels t v).mp hv
     have htT := (hG.nodes t).mpr (Or.inr ⟨s, Q, G, hs⟩)
-    have hneg := bgraft_negs_l I hZF hω hA hz hH hG hs
+    haveₛ hneg := bgraft_negs_l via []
     obtain_dep ⟨i, U, V, hc, hs, ht⟩ := hs
     obtain_dep ⟨_, hvS, hn, he⟩ := (bsub_valid_l I hH hc).2.leaf s v hv
     refine ⟨htT, hvS, fun h => hn (hneg.mp h), fun b _ hb => ?_⟩
-    balance [he] via [(bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mp hb]
+    balance [he] via [(fillₛ bgraft_child_l via [b]).mp hb]
   · intro t htN
     rcases (hG.negs t).mp htN with ⟨e, he⟩ | ⟨s, Q, G, hs, hsQ⟩
     · subst t
@@ -447,10 +447,10 @@ theoremₛ bgraft_valid_l (hZF) ..
       obtain_dep ⟨hiω, U, V, Q, G, hp, _⟩ := hH.2 i c hic
       have hc : Bsub_d I H i U V Q G := ⟨c, hic, hp⟩
       obtain_dep ⟨_, b, _, _, _, hb⟩ := cons_exists_l I hZF hω hz hiω hzω (ds_empty_fun_l I hz)
-      have hbR := (bgraft_root_child_l I hZF hω hA hz hzω hH hG b).mpr ⟨i, U, V, Q, G, hc, hb⟩
+      have hbR := (fillₛ bgraft_root_child_l via [b]).mpr ⟨i, U, V, Q, G, hc, hb⟩
       refine ⟨b, ((hG.edges.2 z b).mp hbR).2.1, hbR, fun v _ hv => ?_⟩
       obtain_dep ⟨j, U', V', Q', G', ⟨d, hj, _⟩, hv⟩ :=
-        (bgraft_root_child_l I hZF hω hA hz hzω hH hG v).mp hv
+        (fillₛ bgraft_root_child_l via [v]).mp hv
       exact cons_unique_l I hZF.1 (hi j d hj ▸ hv) hb
     · obtain_dep ⟨i, U, V, hc, hsU, ht⟩ := hs
       obtain_dep ⟨hi, hU⟩ := bsub_valid_l I hH hc
@@ -491,7 +491,7 @@ theoremₛ bgraft_eval_l (hZF : M.Models ZF) {ω A S z H E T R N F i U V Q G x D
     intro t ht
     have shift : Bshift_d I z H t s Q G := ⟨i, U, V, hc, hs, ht⟩
     have htT := (hG.nodes t).mpr (Or.inr ⟨s, Q, G, shift⟩)
-    have neg := bgraft_negs_l I hZF hω hA hz hH hG shift
+    haveₛ neg := bgraft_negs_l via []
     have lab := bgraft_labels_l I hZF hω hA hz hH hG shift
     have lit : Blit_d I F x t ↔ Blit_d I G x s := exists_congr fun v => and_congr_left fun _ => lab v
     have uni : Buni_d I N F t ↔ Buni_d I Q G s :=
@@ -500,16 +500,16 @@ theoremₛ bgraft_eval_l (hZF : M.Models ZF) {ω A S z H E T R N F i U V Q G x D
         ∃ r, M.mem r U ∧ Rd_entry_d r s V ∧ M.mem r W := by
       constructor
       · rintro ⟨b, _, hb, hbD⟩
-        obtain_dep ⟨r, hr, hrb, hrs⟩ := (bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mp hb
-        exact ⟨r, hr, hrs, ((hp r).mp (ih r hr hrs) b hrb).mp hbD⟩
+        obtain_dep ⟨r, hr, hrb, hrs⟩ := (fillₛ bgraft_child_l via [b]).mp hb
+        balance via []
       · rintro ⟨r, hr, hrs, hrW⟩
         obtain_dep ⟨n, hn, hrf⟩ := (hA r).mp (hU.tree.1 r hr)
         obtain_dep ⟨_, b, _, _, _, hb⟩ := cons_exists_l I hZF hω hz hi hn hrf
         have hbR := (bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mpr ⟨r, hr, hb, hrs⟩
-        exact ⟨b, ((hG.edges.2 t b).mp hbR).2.1, hbR, ((hp r).mp (ih r hr hrs) b hb).mpr hrW⟩
+        balance [hG.edges.2]
     exact (bsem_node_l I hD htT).trans ((or_congr lit
       (or_congr (and_congr neg (not_congr child)) (and_congr uni child))).trans (bsem_node_l I hW hs).symm)))
-  exact fun s hs => (hp s).mp (hall s hs)
+  balance via []
 
 theoremₛ bgraft_value_l (hZF) ..
     (hω hA hz) (hzω : M.mem z ω)
@@ -521,21 +521,21 @@ theoremₛ bgraft_value_l (hZF) ..
       ∃ i c, M.PairMember I i c H ∧ Bsat_d I ω A S c x := by
     constructor
     · rintro ⟨b, _, hbR, hbD⟩
-      obtain_dep ⟨i, U, V, Q, G, hc, hb⟩ := (bgraft_root_child_l I hZF hω hA hz hzω hH hG b).mp hbR
+      obtain_dep ⟨i, U, V, Q, G, hc, hb⟩ := (fillₛ bgraft_root_child_l via [b]).mp hbR
       obtain_dep ⟨_, hU⟩ := bsub_valid_l I hH hc
       obtain_dep ⟨W, hW, _⟩ := bsem_exists_unique_l I hZF hU.wf Q G x
-      have hzW := (bgraft_eval_l I hZF hω hA hz hH hG hc hD hW z (bsub_root_l I hZF.1 hz hH hc) b hb).mp hbD
+      have hzW := (fillₛ bgraft_eval_l via [bsub_root_l I hZF.1 hz hH hc]).mp hbD
       balance via [hc]
     · rintro ⟨i, c, hic, hx⟩
       obtain_dep ⟨hi, U, V, Q, G, hp, hU⟩ := hH.2 i c hic
       have hc : Bsub_d I H i U V Q G := ⟨c, hic, hp⟩
       obtain_dep ⟨W, hW, _⟩ := bsem_exists_unique_l I hZF hU.wf Q G x
       obtain_dep ⟨_, b, _, _, _, hb⟩ := cons_exists_l I hZF hω hz hi hzω (ds_empty_fun_l I hz)
-      have hbR := (bgraft_root_child_l I hZF hω hA hz hzω hH hG b).mpr ⟨i, U, V, Q, G, hc, hb⟩
-      have hzW := (bsat_root_l I hZF hp hU hW hz).mp hx
+      have hbR := (fillₛ bgraft_root_child_l via [b]).mpr ⟨i, U, V, Q, G, hc, hb⟩
+      have hzW := (fillₛ bsat_root_l via []).mp hx
       exact ⟨b, ((hG.edges.2 z b).mp hbR).2.1, hbR,
-        (bgraft_eval_l I hZF hω hA hz hH hG hc hD hW z (bsub_root_l I hZF.1 hz hH hc) b hb).mpr hzW⟩
-  obtain_dep ⟨neg, lab⟩ := bgraft_root_l I hZF hω hA hz hH hG
+        (fillₛ bgraft_eval_l via [bsub_root_l I hZF.1 hz hH hc]).mpr hzW⟩
+  obtain_dep ⟨neg, lab⟩ := fillₛ bgraft_root_l via []
   have lit : ¬ Blit_d I F x z := fun ⟨s, hs, _⟩ => lab ⟨s, hs⟩
   have uni : Buni_d I N F z ↔ ¬ M.mem z E := ⟨fun h => fun he => h.1 (neg.mpr he),
     fun h => ⟨fun hn => h (neg.mp hn), lab⟩⟩
@@ -591,12 +591,12 @@ theoremₛ bjoin_exists_l (hZF : M.Models ZF) {ω A S z H E}
       Bsat_d I ω A S c x ↔
         (M.mem z E ∧ ¬ ∃ i d, M.PairMember I i d H ∧ Bsat_d I ω A S d x) ∨
         (¬ M.mem z E ∧ ∃ i d, M.PairMember I i d H ∧ Bsat_d I ω A S d x) := by
-  obtain_dep ⟨T, R, N, F, hG⟩ := bgraft_exists_l I hZF hω hA hz hzω hH E
-  have hc := bgraft_valid_l I hZF hω hA hz hzω hH hG hE
+  obtain_dep ⟨T, R, N, F, hG⟩ := fillₛ bgraft_exists_l via [E]
+  haveₛ hc := bgraft_valid_l via []
   obtain_dep ⟨c, hp⟩ := bpack_exists_l I T R N F
   refine ⟨c, ⟨T, R, N, F, hG, hp⟩, ⟨T, R, N, F, hp, hc⟩, fun x => ?_⟩
   obtain_dep ⟨D, hD, _⟩ := bsem_exists_unique_l I hZF hc.wf N F x
-  exact (bsat_root_l I hZF hp hc hD hz).trans (bgraft_value_l I hZF hω hA hz hzω hH hG hD)
+  exact (fillₛ bsat_root_l via []).trans (fillₛ bgraft_value_l via [])
 
 /-- 内部部分可数码族的并；码族为空时得到空集码。 -/
 theoremₛ bcode_union_l (hZF) .. (hω hA hH) :
@@ -607,7 +607,7 @@ theoremₛ bcode_union_l (hZF) .. (hω hA hH) :
   exact ⟨c, hc, fun x => by simpa only [hz z, false_and, not_false_eq_true, true_and, false_or] using hv x⟩
 
 theoremₛ bcode_empty_l (hZF) {ω A S} (hω hA) : ∃ c, Bcode_d I ω A S c ∧ ∀ x, ¬ Bsat_d I ω A S c x := by
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   have hf : Bfam_d I ω A S z := ⟨(ds_empty_fun_l I (X := ω) hz).1,
     fun _ _ ⟨p, _, hp⟩ => (hz p hp).elim⟩
   obtain_dep ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hf
@@ -618,15 +618,15 @@ theoremₛ bcode_empty_l (hZF) {ω A S} (hω hA) : ∃ c, Bcode_d I ω A S c ∧
 theoremₛ bcode_compl_l (hZF) {ω A S c} (hω hA) (hc : Bcode_d I ω A S c) :
     ∃ d, Bcode_d I ω A S d ∧ ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  obtainₛ J, hJ := ⟪{z}⟫
-  obtainₛ C, hC := ⟪{c}⟫
+  letₛ J := ⟪{z}⟫
+  letₛ C := ⟪{c}⟫
   obtainₛ H, hH, he := ⟪J ↦ c⟫ using I via ((hC c).mpr rfl)
   have hH' : Bfam_d I ω A S H := ⟨hH.1, fun i d hd => by
     obtain_dep ⟨hi, ed⟩ := (he i d).mp hd
-    exact ⟨(hJ i).mp hi ▸ hzω, ed.symm ▸ hc⟩⟩
+    balance [ed.symm]⟩
   have hsingle : M.mem z J → ∃ i d, M.PairMember I i d H ∧ ∀ j q, M.PairMember I j q H → j = i :=
     fun _ => ⟨z, c, (he z c).mpr ⟨(hJ z).mpr rfl, rfl⟩, fun j q h => (hJ j).mp ((he j q).mp h).1⟩
-  obtain_dep ⟨d, _, hd, hv⟩ := bjoin_exists_l I hZF hω hA hz hzω hH' hsingle
+  obtain_dep ⟨d, _, hd, hv⟩ := fillₛ bjoin_exists_l via []
   refine ⟨d, hd, fun x => ?_⟩
   have ex : (∃ i q, M.PairMember I i q H ∧ Bsat_d I ω A S q x) ↔ Bsat_d I ω A S c x :=
     ⟨fun ⟨i, q, hiq, hx⟩ => ((he i q).mp hiq).2 ▸ hx,
@@ -664,7 +664,7 @@ theoremₛ bneg_exists_l (hZF : M.Models ZF) {ω A S c} (hω : M.IsOmega ω)
     ∃ d, Bneg_d I ω c d ∧ Bcode_d I ω A S d ∧ ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   obtainₛ E, he := ⟪{z}⟫
-  obtain_dep ⟨p, hp⟩ := I.total z c
+  obtainₛ p from I.total z c
   obtainₛ H, hh := ⟪{p}⟫
   have pair i d : M.PairMember I i d H ↔ i = z ∧ d = c :=
     ⟨fun ⟨q, hq, hqH⟩ => I.injective ((hh q).mp hqH ▸ hq) hp,
@@ -681,7 +681,7 @@ theoremₛ bneg_exists_l (hZF : M.Models ZF) {ω A S c} (hω : M.IsOmega ω)
 
 theoremₛ family_domain_l (hZF) {ω H} (hH : ∀ i c, M.PairMember I i c H → M.mem i ω) :
     ∃ D, M.MemberSubset D ω ∧ M.IsDomainOf I D H := by
-  obtainₛ D, hD := ⟪i ∈ ω | ∃ c, ⟨i, c⟩[_] ∈ H⟫ using I
+  letₛ D := ⟪i ∈ ω | ∃ c, ⟨i, c⟩[_] ∈ H⟫ using I
   exact ⟨D, fun i hi => ((hD i).mp hi).1, fun i => (hD i).trans
     ⟨And.right, fun ⟨c, hc⟩ => ⟨hH i c hc, c, hc⟩⟩⟩
 
@@ -699,9 +699,9 @@ theoremₛ bcode_union_two_l (hZF : M.Models ZF) {ω A S c d} (hω : M.IsOmega �
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   have hzo : z ≠ o := fun e => hz z (e.symm ▸ ho.predecessor_mem)
-  obtain_dep ⟨p, hp⟩ := I.total z c
-  obtain_dep ⟨q, hq⟩ := I.total o d
-  obtainₛ H, hH := ⟪{p, q}⟫
+  obtainₛ p from I.total z c
+  obtainₛ q from I.total o d
+  letₛ H := ⟪{p, q}⟫
   have pair i a : M.PairMember I i a H ↔ (i = z ∧ a = c) ∨ (i = o ∧ a = d) := by
     constructor
     · rintro ⟨r, hr, hrH⟩
@@ -714,14 +714,14 @@ theoremₛ bcode_union_two_l (hZF : M.Models ZF) {ω A S c d} (hω : M.IsOmega �
     refine ⟨⟨fun r hr => ((hH r).mp hr).elim (fun e => ⟨z, c, e.symm ▸ hp⟩) (fun e => ⟨o, d, e.symm ▸ hq⟩), ?_⟩, ?_⟩
     · intro i a b ha hb
       rcases (pair i a).mp ha with ha | ha <;> rcases (pair i b).mp hb with hb | hb
-      · exact ha.2.trans hb.2.symm
+      · balance [ha.2.trans]
       · exact (hzo (ha.1.symm.trans hb.1)).elim
       · exact (hzo (hb.1.symm.trans ha.1)).elim
-      · exact ha.2.trans hb.2.symm
+      · balance [ha.2.trans]
     · intro i a ha
       exact ((pair i a).mp ha).elim (fun h => ⟨h.1.symm ▸ hzω, h.2.symm ▸ hc⟩)
         (fun h => ⟨h.1.symm ▸ hoω, h.2.symm ▸ hd⟩)
-  obtain_dep ⟨e, he, hv⟩ := bcode_union_l I hZF hω hA family
+  obtain_dep ⟨e, he, hv⟩ := fillₛ bcode_union_l via []
   refine ⟨e, he, fun x => (hv x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨i, a, ha, hx⟩
     exact ((pair i a).mp ha).elim (fun h => Or.inl (h.2 ▸ hx)) (fun h => Or.inr (h.2 ▸ hx))
@@ -759,24 +759,24 @@ theoremₛ bcode_relabel_l (hZF : M.Models ZF) {ω A S Q c H}
   have pair a t : M.PairMember I a t G ↔ ∃ s, M.PairMember I a s F ∧ M.PairMember I s t H := by
     refine (he a t).trans
       ⟨fun h => h.2.2, fun ⟨s, hs, ht⟩ => ?_⟩
-    exact ⟨(hW a).mpr (Or.inl (hc.leaf a s hs).1), (hW t).mpr (Or.inr (hH.output_mem_of_pairMember ht)), s, hs, ht⟩
+    exact ⟨(hW a).mpr (Or.inl (hc.leaf a s hs).1), (hW t).mpr (Or.inr (by chaseₛ)), s, hs, ht⟩
   have fn : M.IsSetFunction I G := by
     refine ⟨hG.1, fun a t u ht hu => ?_⟩
-    chaseₛ [hH.1, hc.leaf_fn]
+    balance via [hH.1, hc.leaf_fn]
   have dom a : (∃ t, M.PairMember I a t G) ↔ ∃ s, M.PairMember I a s F := by
     constructor
     · rintro ⟨t, ht⟩
       balance via [pair]
     · rintro ⟨s, hs⟩
-      obtain_dep ⟨t, _, ht⟩ := hH.2.2 s (hc.leaf a s hs).2.1
-      exact ⟨t, (pair a t).mpr ⟨s, hs, ht⟩⟩
+      chaseₛ [hH, (hc.leaf a s hs).2.1] at s as ⟨t, _, ht⟩
+      balance via []
   have hg : Btree_d I ω A Q T R N G := by
     refine_pack ⟨hc.tree, hc.edges, hc.wf, hc.root, hc.neg_sub, fn, ?_, hc.neg⟩
     intro a t ht
     obtain_dep ⟨s, hs, ht⟩ := (pair a t).mp ht
     have leaf := hc.leaf a s hs
-    exact ⟨leaf.1, hH.output_mem_of_pairMember ht, leaf.2.2⟩
-  obtain_dep ⟨d, hd⟩ := bpack_exists_l I T R N G
+    exact ⟨leaf.1, by chaseₛ, leaf.2.2⟩
+  obtainₛ d from bpack_exists_l I T R N G
   refine ⟨d, ⟨T, R, N, G, hd, hg⟩, fun x y map => ?_⟩
   have lit a : Blit_d I G y a ↔ Blit_d I F x a := by
     constructor
@@ -784,7 +784,7 @@ theoremₛ bcode_relabel_l (hZF : M.Models ZF) {ω A S Q c H}
       obtain_dep ⟨s, hs, ht⟩ := (pair a t).mp ht
       exact ⟨s, hs, (map s t (hc.leaf a s hs).2.1 ht).mp hty⟩
     · rintro ⟨s, hs, hsx⟩
-      obtain_dep ⟨t, _, ht⟩ := hH.2.2 s (hc.leaf a s hs).2.1
+      chaseₛ [hH, (hc.leaf a s hs).2.1] at s as ⟨t, _, ht⟩
       exact ⟨t, (pair a t).mpr ⟨s, hs, ht⟩, (map s t (hc.leaf a s hs).2.1 ht).mpr hsx⟩
   obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF hc.wf N F x
   have hv' : Bsem_d I T R N G y V := by
@@ -793,6 +793,6 @@ theoremₛ bcode_relabel_l (hZF : M.Models ZF) {ω A S Q c H}
       fun a => (hU a).trans (and_congr_right fun _ =>
         and_congr Iff.rfl (not_congr (dom a).symm)), hV⟩
   obtain_dep ⟨z, hz, _⟩ := hc.root
-  exact (bsat_root_l I hZF hd hg hv' hz).trans (bsat_root_l I hZF hp hc hv hz).symm
+  exact (fillₛ bsat_root_l via [hd]).trans (bsat_root_l I hZF hp hc hv hz).symm
 
 end YesMetaZFC.SetTheory.Descriptive

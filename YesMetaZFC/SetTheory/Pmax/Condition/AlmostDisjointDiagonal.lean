@@ -52,10 +52,10 @@ theoremₛ co_ad_pick_image_l {ω κ a x S F R s r}
     Co_parameter_seed0_d (e κ) (e a) (e x) (e S) ∧ Co_seed_order0_d (e κ) (e a) (e x) (e S) (e R) ∧
       KPair_d N (e s) (e S) (e R) ∧
       Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l (e ω) (e F)) (e S) (e s) (e r) := by
-  obtain ⟨seed₀,ord₀⟩ := co_seed_order_image_l e ei ef k.1 l.1 seed order
+  obtain ⟨seed₀,ord₀⟩ := fillₛ co_seed_order_image_l via [k.1, l.1]
   have env : image_env_l e (co_ad_env_l ω F) = co_ad_env_l (e ω) (e F) :=
-    Env.mk.injEq .. |>.mpr ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
-  exact ⟨seed₀,ord₀,image_kpair_l e ef pair,env ▸ ja_order_least_image_l k l e ei ef co_ad_next_s least⟩
+    Env.mk.injEq .. |>.mpr ⟨by rowₛ,rfl⟩
+  exact ⟨seed₀,ord₀,image_kpair_l e ef pair,env ▸ (fillₛ ja_order_least_image_l via [])⟩
 
 end Image
 
@@ -73,8 +73,8 @@ theoremₛ co_ad_pick_agree_l {L N : Structure.{u}} (K wf)
     (seed' : Co_parameter_seed0_d η b y T) (order' : Co_seed_order0_d η b y T V)
     (tag' : KPair_d N t T V) (least' : Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l w H) T t q) : e r = f q := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨h₀,o₀,p₀,r₀⟩ := co_ad_pick_image_l k kp e ei ef seed order tag least
-  obtain_dep ⟨h₁,o₁,p₁,r₁⟩ := co_ad_pick_image_l l kp f fi ff seed' order' tag' least'
+  obtain_dep ⟨h₀,o₀,p₀,r₀⟩ := fillₛ co_ad_pick_image_l via [k]
+  obtain_dep ⟨h₁,o₁,p₁,r₁⟩ := fillₛ co_ad_pick_image_l via [l]
   obtain_dep ⟨sw,sk,sa,sx,sF⟩ := same
   rw [←sk,←sa,←sx] at h₁ o₁
   have se := co_parameter_seed_unique_l kp.1 h₀ h₁
@@ -173,9 +173,9 @@ theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω 
       · balance [KP.mem_irrefl_d, hw.subset_limitOrdinal]
   obtain_dep ⟨g,gg⟩ := infinite
   have image (i : W) : ∃ j, ∃ y, M.mem y F ∧ Rd_entry_d i.val y g ∧ Rd_entry_d y j c := by
-    obtain_dep ⟨y,yF,iy⟩ := gg.1.2.2 i.val i.property
+    chaseₛ [gg, i.property] at i.val as ⟨y,yF,iy⟩
     balance via [count.1.2.2 y yF]
-  obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice image
+  obtainₛ f from Classical.axiomOfChoice image
   have fi : Function.Injective f := by
     intro p q eq
     obtain_dep ⟨x,_,px,xp⟩ := hf p
@@ -205,7 +205,7 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
   obtain_dep ⟨z,zero,zω⟩ := hw.1.1
   intro n nω
   obtain_dep ⟨v,j,vF,vj,nj⟩ := cofinal n nω
-  have jw := fn.1.output_mem_of_pairMember vj
+  chaseₛ as jw : M.mem j ω
   obtain_dep ⟨s,sn,sw⟩ := hw.1.2 n nω
   have sj : M.MemberSubset s j := fun k ks => ((sn k).mp ks).elim
     ((ow.mem jw).transitive n nj k) (fun eq => (K.1.eq_of_same_members k n eq).symm ▸ nj)
@@ -240,7 +240,7 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
           rcases (sa i).mp is with ia | eq
           · balance [prior]
           · exact (hit ⟨y,yF,K.1.eq_of_same_members i a eq ▸ yi⟩).elim
-      · exact (KP.mem_irrefl_d K s (hw.subset_limitOrdinal K lim s sω)).elim
+      · balance [KP.mem_irrefl_d, hw.subset_limitOrdinal]
   obtain_dep ⟨b,bw,bd⟩ := bound s sw sj
   obtain_dep ⟨k,kw,nk,bk⟩ : ∃ k, M.mem k ω ∧ (n = k ∨ M.mem n k) ∧ (b = k ∨ M.mem b k) := by
     rcases ow.wellOrder.linear.compare n nω b bw with eq | nb | bn
@@ -278,7 +278,7 @@ theoremₛ co_ad_diagonal_l (K) {ω F c} (hw)
     obtain_dep ⟨m,mw,avail,min⟩ := least n nw
     exact ⟨m,(read m).mpr ⟨mw,n,nw,avail,min⟩,avail.1⟩
   · intro y yF
-    obtain_dep ⟨i,iw,yi⟩ := schedule.2.1 y yF
+    chaseₛ [schedule] at y as ⟨i,iw,yi⟩
     obtain_dep ⟨b,bw,avail,_⟩ := least i iw
     obtain_dep ⟨t,sb,tw⟩ := hw.1.2 b bw
     refine ⟨t,tw,fun m mr my => ?_⟩
@@ -319,7 +319,7 @@ theoremₛ co_ad_diagonal_relative_l (K : M.Models KPi) (wf) {S ω F c}
   have fn : Fn0_d f w d := (fn0_sat_l k.1 η (.bound 0) (.bound 1) (.bound 2)).mp
     ((la_model_delta_l S K tr (fn0_delta_l ..) η).mpr
       ((fn0_sat_l kp.1 (image_env_l (M := E) (N := M) Subtype.val η) (.bound 0) (.bound 1) (.bound 2)).mpr schedule))
-  obtain ⟨r,hr⟩ := co_ad_diagonal_l k ow fn (by
+  obtainₛ r from co_ad_diagonal_l k ow fn (by
     intro n nw
     obtain_dep ⟨m,mw,hm⟩ := available n.val nw
     let m₀ : E.Domain := ⟨m,la_transitive_l S K tr w.property mw⟩
@@ -346,12 +346,12 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
   let I := kp_pair_l kp
   obtain_dep ⟨g,hg,inj⟩ := (cut.2 α seq.1).mp hα
   obtain_dep ⟨F,rF⟩ := rd_fun_exists_l kp .range Z Z Z
-  have hF := la_closed_l S K .range hZ hZ hZ rF
+  haveₛ hF := la_closed_l via []
   have rang : M.IsRangeOf I F Z := rF
   have hω := la_ordinal_l S K tr (hw.isOrdinal kp)
   have hA := la_ordinal_l S K tr seq.1
   obtain_dep ⟨P,pr⟩ := rd_fun_exists_l kp .prod F ω F
-  have hP := la_closed_l S K .prod hF hω hF pr
+  haveₛ hP := la_closed_l via [hF]
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 5) <|
       .conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
@@ -387,7 +387,7 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
     obtain_dep ⟨y,iy⟩ := (seq.2.2 i).mp ia
     exact ⟨y,(rang y).mpr ⟨i,iy⟩,iy⟩⟩
   obtain_dep ⟨B,hs⟩ := res0_exists_l kp Z ω F
-  have restr := res0_restriction_l kp full hs
+  haveₛ restr := res0_restriction_l via []
   have ff : Fn0_d ω F B := ⟨hs.2.1,fun i iw => by
     chaseₛ,
     fun i _ y _ v _ iy iv => seq.2.1.2 i y v ((restr.2 i y).mp iy).2 ((restr.2 i v).mp iv).2⟩
@@ -411,11 +411,11 @@ theoremₛ co_ad_pick_countable_l (K wf) (sep : Sep_schema_d M)
         Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l w f) ⟨S,la_seed_l S K⟩ a b := by
   dsimp only
   let kp := (KPi.models_iff_l.mp K).1
-  have tr := co_parameter_seed_transitive_l ord aκ xκ seed
-  obtain_dep ⟨v,hv,next⟩ := co_ad_diagonal_relative_l K wf tr hw hF hc (fn0_of_function_l kp fn.1)
-    (co_ad_available_l kp wf hw fam fn (co_ad_count_cofinal_l kp wf hw fn infinite))
+  haveₛ tr := co_parameter_seed_transitive_l via []
+  obtain_dep ⟨v,hv,next⟩ := fillₛ co_ad_diagonal_relative_l via
+    [fn0_of_function_l kp fn.1, co_ad_available_l kp wf hw fam fn (co_ad_count_cofinal_l kp wf hw fn infinite)]
   obtain_dep ⟨R,s,r,rel,pair,least⟩ := co_ad_pick_l K wf sep ord aκ xκ seed ⟨v,hv,next⟩
-  obtain_dep ⟨O,t,_,lt,ord',pair'⟩ := co_seed_order_in_la_l K ord aκ xκ seed
+  obtain_dep ⟨O,t,_,lt,ord',pair'⟩ := fillₛ co_seed_order_in_la_l via []
   have eq := co_seed_order_unique_l kp.1 ord' rel
   have e := (kp_pair_l kp).unique (eq ▸ pair') pair
   let E := la_model_l S K
@@ -423,7 +423,7 @@ theoremₛ co_ad_pick_countable_l (K wf) (sep : Sep_schema_d M)
   let w : E.Domain := ⟨ω,la_ordinal_l S K tr (hw.isOrdinal kp)⟩
   let f : E.Domain := ⟨F,hF⟩
   have env : image_env_l (M := E) (N := M) Subtype.val (co_ad_env_l w f) = co_ad_env_l ω F :=
-    Env.mk.injEq .. |>.mpr ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
+    Env.mk.injEq .. |>.mpr ⟨by rowₛ,rfl⟩
   have h : Ja_order_least_d co_ad_next_s.toUnarySchema
       (image_env_l (M := E) (N := M) Subtype.val (co_ad_env_l w f)) S s₀.val r := env.symm ▸ least
   obtain_dep ⟨r₀,er,hr⟩ := ja_order_least_in_la_l K wf tr co_ad_next_s (co_ad_env_l w f) s₀ h
@@ -436,8 +436,8 @@ theoremₛ co_ad_pick_prefix_l (K wf sep)
     ∃ F R s r, M.IsRangeOf (kp_pair_l (KPi.models_iff_l.mp K).1) F Z ∧
       Co_seed_order0_d κ a x S R ∧ KPair_d M s S R ∧ La_d S r ∧
       Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r := by
-  have tr := co_parameter_seed_transitive_l cut.1 aκ xκ seed
-  obtain_dep ⟨F,c,rF,hF,hc,fn,inf⟩ := co_ad_count_prefix_l K tr hw cut hα wα hZ seq dis
+  haveₛ tr := co_parameter_seed_transitive_l via [cut.1]
+  obtain_dep ⟨F,c,rF,hF,hc,fn,inf⟩ := fillₛ co_ad_count_prefix_l via []
   obtain_dep ⟨R,s,r,order,tag,least,s₀,r₀,es,er,_⟩ :=
     co_ad_pick_countable_l K wf sep hw cut.1 aκ xκ seed hF hc (fam F rF) fn inf
   exact_pack ⟨F,R,s,r,rF,order,tag,er ▸ r₀.property,least⟩

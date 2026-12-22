@@ -10,7 +10,7 @@ local_alias "τ" => Z2.signature_m
 
 theoremₛ induction_derives_m {T : Theory τ} (hT : Theory.Extends T theory_m)
     {Δ : SortContext τ} {Γ : Context τ Δ} (φ : OpenFormula τ (.num :: Δ))
-    (h : arith_m φ) : Derives T Γ (Z2.induction_m φ) :=
+    (h : arith_m φ) : Γ ⊢ₘ[T] (Z2.induction_m φ) :=
   Z2.induction_of_comprehension_m φ
     (Derives.of_provable (Metatheory.Derives.forall_close_open _
       (Derives.theory_axiom (hT (.comprehension φ h)))))
@@ -35,7 +35,7 @@ theoremₛ axiom_derives_m {φ} (h : PA.theory_m φ) :
       (induction_derives_m (fun h => h) _ (image_arith_m φ))
 
 theoremₛ of_pa_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ}
-    (h : Derives PA.theory_m Γ φ) :
+    (h : Γ ⊢ₘ[PA.theory_m] φ) :
     Derives theory_m (Γ.map PA.Translation.formula_m) (PA.Translation.formula_m φ) :=
   PA.Translation.derives_of_axioms_m axiom_derives_m h
 

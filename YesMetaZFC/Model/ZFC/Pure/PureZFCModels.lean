@@ -56,7 +56,7 @@ theoremₛ source_subset {𝒩 : Structure.{0,0,0,x} signature}
       (subset_theory_subset_intrinsic_syntax_carrier_theory (Or.inl rfl)))
   have hOpen := (forall_close_iff _).mp hAxiom (templateEnv (.cons right (.cons left .nil)))
   change (𝒩.relInterp .subset (.cons left (.cons right .nil)) ↔
-    (subset_condition (.fvar (.there .here)) (.fvar .here)).satisfies
+    (subset_condition vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons right (.cons left .nil)) : Env 𝒩 [] [SetSort.set,SetSort.set])) at hOpen
   balance [hOpen.trans, PureFinalBasic.subset_semantics]
 
@@ -76,7 +76,7 @@ noncomputable def reduction : _root_.YesMetaZFC.Automation.SemanticTransfer.Redu
   models _ hℳ := reduct_models hℳ
 
 /-- 模型扩张这一侧已无待填参数；真值对应仍须针对指定句子证明。 -/
-noncomputable def contract {target : Sentence ℒ} (hAgrees : reduction.Agrees ReducedRosser.sentence target) :
+noncomputable defₛ contract {target} (hAgrees : reduction.Agrees ReducedRosser.sentence target) :
     PureRosserTransfer.Contract target where
   expands := expands
   reduction := reduction

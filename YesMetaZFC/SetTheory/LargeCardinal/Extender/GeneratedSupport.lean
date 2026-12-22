@@ -36,13 +36,13 @@ theoremₛ eg_range_l (hw : M.IsOmega ω) (nw : M.mem n ω) (fn : Fn0_d n χ a) 
   · exact fun x h => ((ran x).mp h).imp fun _ a => ⟨(fn.bound_l a).1,a⟩
   · exact fun x h => ((ran x).mp h).elim fun _ a => (fn.bound_l a).2
 
-theoremₛ eg_joint_l (hw : M.IsOmega ω) (mw : M.mem m ω) (nw : M.mem n ω)
+theoremₛ eg_joint_l (hw) (mw : M.mem m ω) (nw)
     (p : Fn0_d m χ a) (q : Fn0_d n χ b) :
     ∃ l c, M.mem l ω ∧ Co_inj0_d l χ c ∧ Eg_sub_d (M := M) a c ∧ Eg_sub_d (M := M) b c := by
   obtain_dep ⟨A,ra,fa,sub⟩ := eg_range_l Z hw mw p
   obtain_dep ⟨B,rb,fb,sub'⟩ := eg_range_l Z hw nw q
   obtainₛ D,both := ⟪A ∪ B⟫
-  obtain_dep ⟨r,rw,small⟩ := ZF.finite_union_l I Z hw fa fb both
+  obtain_dep ⟨r,rw,small⟩ := fillₛ ZF.finite_union_l via []
   obtain_dep ⟨l,c,lw,_,bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) rw small
   have inc : M.MemberSubset D χ := fun x h => ((both x).mp h).elim (sub x) (sub' x)
   have f := (fn0_of_function_l k bij.1.1).mono_target_l inc
@@ -57,7 +57,7 @@ theoremₛ Eg_sub_d.map_l (p : Fn0_d m χ a) (q : Co_inj0_d n χ b) (sub : Eg_su
   obtainₛ (point) h,fn,read := ⟪i ∈ m ↦ j ∈ n | ∃ x, rd_entry0_sat_l(i,x,a) ∧ rd_entry0_sat_l(j,x,b)⟫ using I
   case value =>
     intro i im
-    obtain_dep ⟨x,_,ix⟩ := p.2.1 i im
+    chaseₛ [p] at i as ⟨x,_,ix⟩
     obtain_dep ⟨j,jx⟩ := sub i x ix
     refine ⟨j,(q.1.bound_l jx).1,⟨x,ix,jx⟩,?_⟩
     chaseₛ

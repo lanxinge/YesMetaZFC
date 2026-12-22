@@ -24,23 +24,23 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 终端条件的单结论项模板；顶部 bound 槽保留待替换的结论项。 -/
-noncomputable def terminal_condition_template
-    {free : SetContext}
+noncomputable defₛ terminal_condition_template
+    {free}
     (sequence : SetOpenTerm free) :
     SetFormula [SetSort.set] free :=
   let body : SetOpenFormula (SetSort.set :: free) :=
     proof_sequence_terminal_condition
-      (sequence.weakenFree SetSort.set) (.fvar .here)
+      (sequence.weakenFree SetSort.set) vₘ[.here]
   body.abstractFreeTop
 
 /-- 终端条件的单序列项模板；顶部 free 槽保留待替换的序列项。 -/
-noncomputable def terminal_sequence_template
-    {free : SetContext}
+noncomputable defₛ terminal_sequence_template
+    {free}
     (conclusion : SetOpenTerm free) :
     SetFormula [SetSort.set] free :=
   let body : SetOpenFormula (SetSort.set :: free) :=
     proof_sequence_terminal_condition
-      (.fvar .here) (conclusion.weakenFree SetSort.set)
+      vₘ[.here] (conclusion.weakenFree SetSort.set)
   body.abstractFreeTop
 
 /-- 终端条件沿结论项等式保持。 -/
@@ -65,7 +65,7 @@ theoremₛ terminal_condition_of_conclusion_eq
     change Γ ⊢ₘ[T]
       (Formula.abstractFreeTop
         (proof_sequence_terminal_condition
-          (sequence.weakenFree SetSort.set) (.fvar .here))).instantiateTop left
+          (sequence.weakenFree SetSort.set) vₘ[.here])).instantiateTop left
     rw [Formula.instantiateTop_abstractFreeTop]
     simpa [proof_sequence_terminal_condition, Formula.instantiateFreeTop,
       Formula.substitute, Formula.substituteMapped,
@@ -79,7 +79,7 @@ theoremₛ terminal_condition_of_conclusion_eq
   change Γ ⊢ₘ[T]
     (Formula.abstractFreeTop
       (proof_sequence_terminal_condition
-        (sequence.weakenFree SetSort.set) (.fvar .here))).instantiateTop right at hRight
+        (sequence.weakenFree SetSort.set) vₘ[.here])).instantiateTop right at hRight
   rw [Formula.instantiateTop_abstractFreeTop] at hRight
   simpa [proof_sequence_terminal_condition, Formula.instantiateFreeTop,
     Formula.substitute, Formula.substituteMapped,
@@ -109,7 +109,7 @@ theoremₛ terminal_condition_of_sequence_eq
     change Γ ⊢ₘ[T]
       (Formula.abstractFreeTop
         (proof_sequence_terminal_condition
-          (.fvar .here) (conclusion.weakenFree SetSort.set))).instantiateTop left
+          vₘ[.here] (conclusion.weakenFree SetSort.set))).instantiateTop left
     rw [Formula.instantiateTop_abstractFreeTop]
     simpa [proof_sequence_terminal_condition, Formula.instantiateFreeTop,
       Formula.substitute, Formula.substituteMapped,
@@ -123,7 +123,7 @@ theoremₛ terminal_condition_of_sequence_eq
   change Γ ⊢ₘ[T]
     (Formula.abstractFreeTop
       (proof_sequence_terminal_condition
-        (.fvar .here) (conclusion.weakenFree SetSort.set))).instantiateTop right at hRight
+        vₘ[.here] (conclusion.weakenFree SetSort.set))).instantiateTop right at hRight
   rw [Formula.instantiateTop_abstractFreeTop] at hRight
   simpa [proof_sequence_terminal_condition, Formula.instantiateFreeTop,
     Formula.substitute, Formula.substituteMapped,
@@ -161,15 +161,15 @@ theoremₛ terminal_falsum_of_domain_eq
     (hMismatch :
       ∀ index, index < length → length = index + 1 →
         (conclusion ≐ₘ (sequence ·ₘ numₘ(index))) :: Γ
-          ⊢ₘ[T] Formula.falsum) :
+          ⊢ₘ[T] ⊥ₘ) :
     Γ ⊢ₘ[T] Formula.falsum := by
   let sequenceOne : SetTerm [SetSort.set] free :=
     sequence.weakenBound SetSort.set
   let conclusionOne : SetTerm [SetSort.set] free :=
     conclusion.weakenBound SetSort.set
   let body : SetFormula [SetSort.set] free :=
-    (domₘ(sequenceOne) ≐ₘ Sₘ(.bvar .here)) ∧ₘ
-      (conclusionOne ≐ₘ (sequenceOne ·ₘ .bvar .here))
+    (domₘ(sequenceOne) ≐ₘ Sₘ(bₘ[.here])) ∧ₘ
+      (conclusionOne ≐ₘ (sequenceOne ·ₘ bₘ[.here]))
   have hExist : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedExists set_levy_bound
         (domₘ(sequence)) body := by
@@ -181,7 +181,7 @@ theoremₛ terminal_falsum_of_domain_eq
       (bounded_exists_body (domₘ(sequence)) body)
   let Δ : Context signature (SetSort.set :: free) :=
     opened :: FreshVariable.extendContext SetSort.set Γ
-  change Δ ⊢ₘ[T] Formula.falsum
+  change Δ ⊢ₘ[T] ⊥ₘ
   let witness : SetOpenTerm (SetSort.set :: free) :=
     FreshVariable.newest (σ := signature) (free := free) SetSort.set
   have hOpened : Δ ⊢ₘ[T] opened :=
@@ -284,10 +284,10 @@ theoremₛ terminal_falsum_of_domain_eq
           ((conclusion.weakenFree SetSort.set ≐ₘ
               (sequence.weakenFree SetSort.set ·ₘ numₘ(index))) ::
             FreshVariable.extendContext SetSort.set Γ) ⊢ₘ[T]
-            Formula.falsum := by
+            ⊥ₘ := by
         have hRenamed := FirstOrder.Derives.free_renaming
           (T := T) (VariableRenaming.weaken SetSort.set)
-          (hMismatch index hIndex hLastIndex)
+          (fillₛ hMismatch via [])
         have hHead :
             Formula.renameFree (VariableRenaming.weaken SetSort.set)
                 (conclusion ≐ₘ (sequence ·ₘ numₘ(index))) =
@@ -305,7 +305,7 @@ theoremₛ terminal_falsum_of_domain_eq
               (conclusion ≐ₘ (sequence ·ₘ numₘ(index))) ::
             List.map (Formula.renameFree (VariableRenaming.weaken SetSort.set)) Γ) ⊢ₘ[T]
             Formula.renameFree (VariableRenaming.weaken SetSort.set)
-              Formula.falsum at hRenamed
+              ⊥ₘ at hRenamed
         rw [hHead, hTail] at hRenamed
         simpa [Formula.renameFree, Formula.rename, Renaming.free,
           Formula.renameMapped] using hRenamed
@@ -362,8 +362,8 @@ theoremₛ terminal_falsum_of_standard_sequence_mismatch
       ∀ (index : Nat) (hIndex : index < elements.length),
         elements.length = index + 1 →
         (conclusion ≐ₘ elements[index]'hIndex) :: Γ
-          ⊢ₘ[T] Formula.falsum) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+          ⊢ₘ[T] ⊥ₘ) :
+    Γ ⊢ₘ[T] ⊥ₘ := by
   refine_balance [terminal_falsum_of_domain_eq]
   intro index hIndex hLast
   refine_balance [falsum_of_equality_context_transport (elements[index]'hIndex)]
@@ -388,8 +388,8 @@ theoremₛ terminal_falsum_of_proof_sequence_row_mismatch
         rows.length = index + 1 →
         (conclusion ≐ₘ
             nat_sequence_graph_term (rows[index]'hIndex)) :: Γ
-          ⊢ₘ[T] Formula.falsum) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+          ⊢ₘ[T] ⊥ₘ) :
+    Γ ⊢ₘ[T] ⊥ₘ := by
   apply terminal_falsum_of_standard_sequence_mismatch C S
     (rows.map nat_sequence_graph_term) conclusion
   · simpa [proof_sequence_graph_term, standard_sequence] using hDomain
@@ -412,7 +412,7 @@ theoremₛ terminal_falsum_of_proof_sequence_list_mismatch
       ∀ (index : Nat) (hIndex : index < rows.length),
         rows.length = index + 1 →
         targetRow ≠ rows[index]'hIndex) :
-    Γ ⊢ₘ[T] Formula.falsum := by
+    Γ ⊢ₘ[T] ⊥ₘ := by
   refine_balance [terminal_falsum_of_proof_sequence_row_mismatch]
   intro index hIndex hLast
   apply FirstOrder.Derives.neg_elim

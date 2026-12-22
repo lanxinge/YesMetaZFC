@@ -18,18 +18,18 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Δ : SortCont
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
 noncomputable def Defines_d (φ : OpenFormula τ [N,S]) (X : Nat → Bool) (P : Nat → Prop) : Prop :=
-  ∀ {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} (A : Z2.set_l (Z2.set_structure_l standard_m C hC)),
+  ∀ {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} (A : Z2.set_l 𝒩),
     (∀ i, A.val i ↔ X i = true) → ∀ n : Nat,
-      φ.satisfies (((Env.empty (M := Z2.set_structure_l standard_m C hC)).pushFree A).pushFree
-        (show Z2.num_l (Z2.set_structure_l standard_m C hC) from n)) ↔ P n
+      φ.satisfies (((Env.empty (M := 𝒩)).pushFree A).pushFree
+        (show Z2.num_l 𝒩 from n)) ↔ P n
 
 /-- 每个相对可枚举的谓词有一个统一使用单个集参数的正存在定义。 -/
 theoremₛ ce_formula_m {X} {P} (h : Ce_d X P) :
     ∃ φ : (OpenFormula τ [N, S]), Positive_m φ ∧ Defines_d φ X P := by
   obtain_dep ⟨v, hv, ev⟩ := h
   obtain_dep ⟨g, hg, eg⟩ := represent_m hv
-  refine ⟨.existsE N (.existsE N (.conj (pair_m (.fvar .here) (.bvar (.there .here)) (.bvar .here))
-      (call_m g (.fvar (.there .here)) (.bvar .here) one_m))),
+  refine ⟨.existsE N (.existsE N (.conj (pair_m vₘ[.here] bₘ[.there .here] bₘ[.here])
+      (call_m g vₘ[.there .here] bₘ[.here] one_m))),
     .ex (.ex (.conj (.bounded (pair_bound_m _ _ _)) (call_pos_m hg _ _ _))), ?_⟩
   intro C hC A hA n
   simp only [Formula.satisfies, pair_sat_m, call_sat_m]

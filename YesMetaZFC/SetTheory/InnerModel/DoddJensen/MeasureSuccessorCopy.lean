@@ -33,16 +33,16 @@ theoremₛ Dj_raw_d.copy_rep_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨W,wY,tw,fW⟩ := ja_transitive_enclosure_l Z hy ((raw₀.2.2.1 F).mp fG).1
-  obtain_dep ⟨W',w'X,ww⟩ := g.inject.1.2.2 W wY
+  chaseₛ [g.inject] at W as ⟨W',w'X,ww⟩
   have hfn := ((raw₀.2.2.1 F).mp fG).2.retarget_l (fun i y iy => (rd_entry_transitive_l tw fW iy).2)
   let η (d W F : M.Domain) : Env M 3 := ⟨fun i => [d,W,F].get i,fun _ => d⟩
   let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have read d W F : Formula.satisfies (η d W F) φ ↔ Fn0_d d W F := fn0_sat_l k.1 ..
   have test := g.base_l I k sy sx (ja_value_trans_l (ZF.models_kpi_l Z) hy) tx (p := φ)
     (fn0_delta_l ..) (fn0_m_freeClosed _ _ _ rfl rfl rfl)
-    (η d W F) (η D W' F') (Fin.cases dd (Fin.cases ww (Fin.cases ff (fun i => i.elim0))))
+    (η d W F) (η D W' F') (by rowₛ)
   have fn' := (read D W' F').mp (test.mp ((read d W F).mpr hfn))
-  exact (raw.2.2.1 F').mpr ⟨g.inject.1.output_mem_of_pairMember ff,fn'.mono_target_l (tx W' w'X)⟩
+  exact (raw.2.2.1 F').mpr ⟨by chaseₛ,fn'.mono_target_l (tx W' w'X)⟩
 
 /-- 在实际代表族上复制逐点隶属；由目标商的良基性推出源商良基。 -/
 theoremₛ Dj_raw_d.pullback_wf_l (Z)
@@ -70,19 +70,19 @@ theoremₛ Dj_raw_d.pullback_wf_l (Z)
   refine (wf_quotient_l Z (P := P) (fn0_of_function_l k m₀.map.projection)
     (fun a ha => (m₀.map.range a).mp ha) ?_).mpr (wf_of_map_l Z wf (fn0_of_function_l k hq) ?_)
   · intro F G u v fu gv
-    refine ⟨fun uv => (edges F G).mpr ⟨m₀.map.projection.input_mem_of_pairMember fu,
+    refine ⟨fun uv => (edges F G).mpr ⟨by chaseₛ [m₀.map.projection] ,
       m₀.map.projection.input_mem_of_pairMember gv,u,v,fu,gv,uv⟩,?_⟩
     rintro e
     obtain_dep ⟨x,y,fx,gy,xy⟩ := ((edges F G).mp e).2.2
-    exact m₀.map.projection.1.2 F x u fx fu ▸ m₀.map.projection.1.2 G y v gy gv ▸ xy
+    balance [m₀.map.projection.1.2]
   · intro F₀ F₁ u v edge fu gv
     obtain_dep ⟨fG,gG,u₀,v₀,fq,gq,uv⟩ := (edges F₀ F₁).mp edge
     obtain_dep ⟨_,F,fj,hf⟩ := (hqp F₀ u).mp fu
     obtain_dep ⟨_,H,gj,hg⟩ := (hqp F₁ v).mp gv
     have ff := ((jJ.2 F₀ F).mp fj).2
     have gg := ((jJ.2 F₁ H).mp gj).2
-    obtain_dep ⟨A₀,aB,large⟩ := (m₀.relation F₀ F₁ u₀ v₀ fq gq).mp uv
-    obtain_dep ⟨A',_,aa⟩ := g.inject.1.2.2 A₀ (sy.2.1 A₀ aB)
+    obtain_dep ⟨A₀,aB,large⟩ := (fillₛ m₀.relation .. fq gq).mp uv
+    chaseₛ [g.inject, (sy.2.1 A₀ aB)] at A₀ as ⟨A',_,aa⟩
     have aU := (sx.1.1 A' ((g.pred_l k sy sx.2 aa).mp aB)).2
     have fY := ((raw₀.2.2.1 F₀).mp fG).1
     have gY := ((raw₀.2.2.1 F₁).mp gG).1
@@ -94,13 +94,12 @@ theoremₛ Dj_raw_d.pullback_wf_l (Z)
       intro i hi
       obtain_dep ⟨x,_,y,_,fx,gy,xy⟩ := large i hi
       exact ⟨x,(rd_entry_transitive_l tw fW fx).2,y,(rd_entry_transitive_l tw gW gy).2,fx,gy,((raw₀.2.1 x y).mp xy).2.2⟩
-    obtain_dep ⟨W',w'X,ww⟩ := g.inject.1.2.2 W wY
+    chaseₛ [g.inject] at W as ⟨W',w'X,ww⟩
     let η (A W F H : M.Domain) : Env M 4 := ⟨fun i => [A,W,F,H].get i,fun _ => A⟩
     let φ := dj_rep_mem_m (.newest : Term 4) (.bound 1) (.bound 2) (.bound 3)
     have test := g.base_l I k sy sx.2 ty tx (p := φ) (.forallMem _ (.existsMem _ (.existsMem _
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))
-      (dj_rep_mem_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (η A₀ W F₀ F₁) (η A' W' F H)
-      (Fin.cases aa (Fin.cases ww (Fin.cases ff (Fin.cases gg (fun i => i.elim0)))))
+      (dj_rep_mem_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (η A₀ W F₀ F₁) (η A' W' F H) (by rowₛ)
     have tr : Dj_rep_mem_d A' W' F H := by transferₛ from mem via test
     refine (m.relation F H u v hf hg).mpr ⟨A',aU,?_⟩
     intro i hi
@@ -121,8 +120,8 @@ theoremₛ Dj_stage_d.pullback_successor_l (Z)
   obtain_dep ⟨_,_,hX⟩ := h.level
   obtain_dep ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
   obtain_dep ⟨_,_,_,_,_,_,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
-  have wf := raw₀.pullback_wf_l Z raw oa hY (ja_value_trans_l K hX) sy sx g dd (iso.well_founded_l k)
+  haveₛ wf := raw₀.pullback_wf_l via [ja_value_trans_l K hX, iso.well_founded_l k]
   obtain_dep ⟨δ,W,P,l,succ,stage,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
-  exact ⟨δ,W,P,l,succ,stage⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

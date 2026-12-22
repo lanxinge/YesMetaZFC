@@ -21,12 +21,11 @@ theoremₛ pr_order_test_l :
     ∀ ⦃A α X γ O c R⦄, M.IsOrdinal α → Ja_value_d A α X → M.IsOrdinal γ → Ra_order_value_d A γ X O →
       ∀ hs : Spred_d I c X A R, ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
         Formula.satisfies ρ φ ↔ Rd_entry_d (ρ.bound 0).val (ρ.bound 1).val O := by
-  let guard : Formula 1 4 := .conj (.mem (.bound 3) (.bound 1)) (.conj (.mem (.bound 2) (.bound 1))
-    (rd_entry0_m (.bound 2) (.bound 3) .newest))
+  let guard : Formula 1 4 := set! (R z x y) ⟪y ∈ z ∧ x ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have hd : guard.IsDelta0 := .conj (.mem ..) (.conj (.mem ..) (rd_entry0_delta_l ..))
-  have hc : guard.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,by simp -implicitDefEqProofs⟩
-  let arg : Fin 2 → Term 4 := Fin.cases (.bound 1) (fun _ => .newest)
-  have closed : ∀ i, (arg i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  have hc : guard.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,by closedₛ⟩
+  let arg : Fin 2 → Term 4 := [.bound 1, .newest].get
+  have closed : ∀ i, (arg i).freeSupport = [] := by rowₛ
   obtain_dep ⟨ψ,pr,cl,read⟩ := pr_s1_guard_l.{u} (.pure hd) (pr_base_closed_l _ hc)
     (pr_order_seg_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg closed _).mpr pr_order_seg_closed_l)
@@ -51,8 +50,7 @@ theoremₛ pr_sw_query_test_l :
       ∀ hs : Spred_d I c X A R, ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
         Formula.satisfies ρ φ ↔ Ra_sw_query_d k A X O (ρ.bound 0).val (ρ.bound 1).val := by
   -- 五个见证为 u,a,i,s 和有序对 ⟨i,s⟩。
-  let guard : Formula 1 7 := .conj (kpair0_m .newest (.bound 2) (.bound 1))
-    (rd_triple0_m (.bound 5) (.bound 4) (.bound 3) .newest)
+  let guard : Formula 1 7 := set! (x y z u v p _) ⟪⌜kpair0_m⌝ₚ(x, z, y) ∧ ⌜rd_triple0_m⌝ₚ(p, v, u, x)⟫
   have hd : guard.IsDelta0 := .conj (kpair0_delta_l ..) (rd_triple0_delta_l ..)
   have hc : guard.FreeClosed := by
     refine ⟨kpair0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩

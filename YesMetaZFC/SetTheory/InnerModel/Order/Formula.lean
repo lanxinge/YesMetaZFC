@@ -32,10 +32,10 @@ theoremₛ rw_singleton_order_l (hKP) {a Y E}
   obtain_dep ⟨x, hxx⟩ := hn
   exact ⟨x, hxx, fun y hyy => Or.inl ((eq x (hx x hxx)).trans (eq y (hx y hyy)).symm ▸ (fun _ => Iff.rfl))⟩
 
-noncomputable def Rw_adjoin_d (U R V S : M.Domain) : Prop := ∃ Y E,
+noncomputable defₛ Rw_adjoin_d (U R V S : M.Domain) : Prop := ∃ Y E,
   Pair_d M Y U U ∧ (∀ x, ¬ M.mem x E) ∧ M.IsUnionOfTwo V U Y ∧ Rw_rel_d (Rw_append_d U R E) V S
 
-theoremₛ rw_adjoin_exists_l (hKP) (U R : M.Domain) : ∃ V S, Rw_adjoin_d U R V S := by
+theoremₛ rw_adjoin_exists_l (hKP U R) : ∃ V S, Rw_adjoin_d U R V S := by
   obtainₛ Y, hy := ⟪{U, U}⟫
   obtainₛ E, he := ⟪∅[M]⟫
   obtain_dep ⟨V, S, hv, hs⟩ := rw_append_exists_l hKP U R Y E
@@ -48,7 +48,7 @@ theoremₛ rw_adjoin_unique_l (hE : Extensional M) {U R V S V' S'} (h : Rw_adjoi
   have heq := hE.eq_of_same_members Y Y' (fun x => (hy x).trans (hy' x).symm); subst Y'
   have heq := hE.eq_of_same_members E E' (fun x => iff_of_false (he x) (he' x)); subst E'
   have heq := hE.eq_of_same_members V V' (fun x => (hv x).trans (hv' x).symm); subst V'
-  exact ⟨rfl, hs.unique_l hE hs'⟩
+  balance [hs.unique_l]
 
 theoremₛ rw_adjoin_carrier_l (hE) .. (h) : M.SuccessorOf V U := by
   obtain_dep ⟨Y, _, hy, _, hv, _⟩ := h
@@ -59,7 +59,7 @@ theoremₛ rw_adjoin_carrier_l (hE) .. (h) : M.SuccessorOf V U := by
 theoremₛ rw_adjoin_bound_l (hKP) .. (h) :
     ∀ x y, Rd_entry_d x y S → M.mem x V ∧ M.mem y V := by
   obtain_dep ⟨_, _, _, _, _, hs⟩ := h
-  exact fun x y h => ⟨((hs.entry_l hKP).mp h).1, ((hs.entry_l hKP).mp h).2.1⟩
+  balance [hs.entry_l]
 
 theoremₛ rw_adjoin_correct_l (hKP) ..
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (h) :
@@ -67,11 +67,11 @@ theoremₛ rw_adjoin_correct_l (hKP) ..
   obtain_dep ⟨Y, E, hy, he, hv, hs⟩ := h
   exact ⟨by balance [rw_append_wellorder_l, rw_singleton_order_l] , rw_append_end_l hKP hv hs⟩
 
-noncomputable def Rw_successor_d (U R V S : M.Domain) : Prop := ∃ A Q, Rw_adjoin_d U R A Q ∧ Rw_step_d A Q V S
+noncomputable defₛ Rw_successor_d (U R V S) : Prop := ∃ A Q, Rw_adjoin_d U R A Q ∧ Rw_step_d A Q V S
 theoremₛ rw_successor_exists_l (hKP U R) : ∃ V S, Rw_successor_d U R V S := by
   obtain_dep ⟨A, Q, ha⟩ := rw_adjoin_exists_l hKP U R
   obtain_dep ⟨V, S, hv⟩ := rw_step_exists_l hKP A Q
-  exact_pack ⟨V, S, A, Q, ha, hv⟩
+  balance via []
 theoremₛ rw_successor_unique_l (hE) {U R V S V' S'} (h : Rw_successor_d (M := M) U R V S)
     (g : Rw_successor_d U R V' S') : V = V' ∧ S = S' := by
   obtain_dep ⟨A, Q, ha, h⟩ := h
@@ -84,7 +84,7 @@ theoremₛ rw_successor_correct_l (hKP) {U R V S}
     (∃ A, M.SuccessorOf A U ∧ Rd_step_d A V) ∧
       M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
   obtain_dep ⟨A, Q, ha, hs⟩ := h
-  have hA := rw_adjoin_correct_l hKP hr ha
+  haveₛ hA := rw_adjoin_correct_l via []
   obtain_dep ⟨hv, hS, he⟩ := rw_step_correct_l hKP hA.1 (rw_adjoin_bound_l hKP ha) hs
   exact ⟨⟨A, rw_adjoin_carrier_l hKP.1 ha, hv⟩, hS, rw_end_trans_l hA.2 he⟩
 
@@ -135,8 +135,8 @@ theoremₛ rw_domain_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (U P) :
     exact pn_triple_unique_l hKP.1 he hp ▸ hq
   · intro h
     refine ⟨fun p => (h p).mp, fun a ha b hb c hc => ?_⟩
-    obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total b c
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total a q
+    obtainₛ q from (kp_pair_l hKP).total b c
+    obtainₛ p from (kp_pair_l hKP).total a q
     exact ⟨p, (h p).mpr ⟨a, ha, b, hb, c, hc, q, hq, hp⟩, q, hq, hp⟩
 
 variable (hKP : M.Models KP) (k : Rd_sym) in
@@ -159,8 +159,8 @@ theoremₛ rw_image_sat_l (hKP) .. (ρ k U P Y)
     exact ⟨fun x => (h x).mp, fun p hpP => (rw_fun_total_l hKP k ((hp p).mp hpP)).elim
       (fun x hx => ⟨x, (h x).mpr ⟨p, hpP, hx⟩, hx⟩)⟩
 
-noncomputable def rw_table_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema n where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (Formula.forallMem .newest (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
+noncomputable defₛ rw_table_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema n where
+  code := closedₛ .conj (Formula.forallMem .newest (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))))
     (Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
@@ -182,9 +182,9 @@ theoremₛ rw_table_sat_l (hKP) .. (φ : Delta0BinarySchema n) (ρ) (X S : M.Dom
   · intro h
     exact ⟨fun p => (h p).mp, fun x hx y hy hxy => (h.entry_l hKP).mpr ⟨hx, hy, hxy⟩⟩
 
-noncomputable def rw_table_m {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n) : Formula 1 n :=
+noncomputable defₛ rw_table_m {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n) : Formula 1 n :=
   binary_pred_m (rw_table_s φ).toBinarySchema (fun i => if i.val = 0 then a else if i.val = 1 then b else c) X S
-@[simp] theoremₛ rw_table_closed_l {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n)
+@[simp] theoremₛ rw_table_closed_l .. (φ a b c X S)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = [])
     (hX : X.freeSupport = []) (hS : S.freeSupport = []) : (rw_table_m φ a b c X S).FreeClosed := by
   refine_balance [binary_pred_closed_l]

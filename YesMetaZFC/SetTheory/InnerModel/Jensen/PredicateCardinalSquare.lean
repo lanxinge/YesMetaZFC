@@ -40,13 +40,13 @@ theoremₛ ra_card_square_l : Ra_cards_d X Y π ↔ Ra_cards_d U V τ := by
   constructor
   · intro keep γ γ' gg card
     have gv := bottom.inject.1.output_mem_of_pairMember gg
-    obtain_dep ⟨c,t,cc,ct,bd⟩ := left.card_bound_l Z oa lx cu hw tu card
+    obtain_dep ⟨c,t,cc,ct,bd⟩ := fillₛ left.card_bound_l via []
     obtain_dep ⟨c',_,move⟩ := top.inject.1.2.2 c cc.1
     have high := keep move cc
     obtain_dep ⟨t',_,edge⟩ := right.inject.1.2.2 c' high.1
-    have tt := sq c c' t t' move ct edge
+    haveₛ tt := sq .. move ct edge
     rcases bd with rfl | gt
-    · exact bottom.inject.1.1.2 _ _ _ tt gg ▸ right.card_l Z ty cv edge high
+    · balance [bottom.inject.1.1.2, right.card_l]
     by_cases wc : M.mem ω c
     · obtain_dep ⟨a,T,ax,la,lt,ht⟩ := cc.level_l Z hw oa lx wc
       have old := ja_value_mem_l K ax lt lx
@@ -56,21 +56,21 @@ theoremₛ ra_card_square_l : Ra_cards_d X Y π ↔ Ra_cards_d U V τ := by
         (ja_value_closed_l K oa lx) la.1 lt ab img
       have lb : M.IsLimitOrdinal b := by
         transferₛ from la via top.delta using [ab,k,KP.limit0_delta_l] reading KP.limit0_sat_l
-      have pool := high.pool_l Z hw ob ly acc lb (ra_history_sound_l Z hist).1 (top.height_l k move img ht) inY
+      haveₛ pool := high.pool_l via [(ra_history_sound_l Z hist).1, top.height_l k move img ht]
       obtain_dep ⟨P,pu,tp⟩ := left.inject.1.2.2 T old
       obtain_dep ⟨Q,qv,tq⟩ := right.inject.1.2.2 T' inY
-      have pq := sq T T' P Q img tp tq
+      haveₛ pq := sq .. img tp tq
       have test := pool.image_l Z ty right cv edge tq
       have lt' : M.mem γ' t' := by
         transferₛ from gt via bottom.delta using [gg,tt] reading Formula.satisfies_mem_iff
       have og : M.IsOrdinal γ' := by
         transferₛ from card.2.1 via bottom.delta using [gg,k,KP.ord0_delta_l] reading KP.ord0_sat_l
-      apply (test.test_l tv qv lt' gv og).mpr
+      apply (fillₛ test.test_l via []).mpr
       have oldTest : Ra_no_drop_d γ P := fun i ig f fp hi => card.2.2 i ig ⟨f,tu P pu f fp,hi⟩
       transferₛ from oldTest via bottom.delta using [gg,pq,ra_no_drop_delta_l] reading ra_no_drop_sat_l
     · have gw : M.mem γ ω := by
         rcases KP.ordinal_trichotomy_l k cc.2.1 (hw.isOrdinal k) with rfl | cw | bad
-        · exact left.inject.1.1.2 _ _ _ ct (left.omega_l k Z hw cc.1) ▸ gt
+        · balance [left.inject.1.1.2, left.omega_l, cc.1]
         · exact (hw.isOrdinal k).transitive c cw γ
             (left.inject.1.1.2 _ _ _ ct (left.natural_l Z hw tx cw cc.1) ▸ gt)
         · exact (wc bad).elim

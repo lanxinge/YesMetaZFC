@@ -56,7 +56,7 @@ theoremₛ checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
 theoremₛ checked_rule_bounded_derives (rules localCondition)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (inputs : Fin rule.arity → SetOpenTerm free) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (ObjectHornReflection.naturals inputs ⟶ₘ ObjectHornReflection.bounds rule inputs ⟶ₘ
         ObjectHornReflection.guards rule inputs ⟶ₘ localCondition (rule.head.term inputs) ⟶ₘ
         ObjectCheckedReflection.premises rules localCondition rule inputs ⟶ₘ
@@ -97,24 +97,24 @@ theoremₛ checked_rule_bounded_terms (h𝒩 env values hv rules localCondition)
   have hBound := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ Sₘ(rule.head.term inputs))) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
     exact (atomic_reflection h𝒩 env values hv true (hInputs i)
-      (successor_term_evaluation h𝒩 env values hv
-        (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head))).1 (hBounds i))
+      (fillₛ successor_term_evaluation via
+        [horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head])).1 (hBounds i))
   have hGuard := allOf_values h𝒩 values hv (rule.guards.map (fun g => g.1.term inputs ∈ₘ g.2.term inputs)) (by
     intro body hb; obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hb
     exact (atomic_reflection h𝒩 env values hv true
-      (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.1)
-      (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.2)).1 (hGuards g hg))
-  haveₛ hQuery := InternalPositiveFormula.unary_terms via [horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head]
+      (fillₛ horn_expr_evaluation via [g.1])
+      (fillₛ horn_expr_evaluation via [g.2])).1 (hGuards g hg))
+  haveₛ hQuery := InternalPositiveFormula.unary_terms via [(fillₛ horn_expr_evaluation via [rule.head])]
   have hPremise := allOf_values h𝒩 values hv (rule.premises.map (fun p => ObjectCheckedTrace.condition rules localCondition (p.term inputs))) (by
     intro body hb; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
     balance [Iff.mpr, checked_term_transfer, horn_expr_evaluation, hPremises])
-  have h := specialize_values h𝒩 _ (checked_rule_bounded_derives rules localCondition rule hRule inputs) hv
+  haveₛ h := specialize_values via [checked_rule_bounded_derives rules localCondition rule hRule inputs]
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hNatural h
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hBound h
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hGuard h
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hQuery h
-  exact (checked_term_transfer h𝒩 env values hv rules localCondition _
-    (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head)).mp
+  exact (fillₛ checked_term_transfer via
+    [rules, localCondition, horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head]).mp
       (values_modus_ponens (values := values) h𝒩 _ _ hv hPremise h)
 
 /-- 固定规则的全部参数由公共数码总性命名，局部条件和前提在同一环境中装配。 -/

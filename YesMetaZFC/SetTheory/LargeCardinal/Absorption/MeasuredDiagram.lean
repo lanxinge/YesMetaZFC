@@ -23,12 +23,12 @@ private theoremₛ nm_range_factor_l {ω c d e X Y U A B s t}
   letₛ (point) f := ⟪x ∈ X ↦ y ∈ Y | ∃ z, Rd_entry_d(x, z, s) ∧ Rd_entry_d(y, z, t)⟫ using I with hf, fs
   case value =>
     intro x hx
-    obtain_dep ⟨z,_,xz⟩ := left.1.1.2.2 x hx
+    chaseₛ [left.1] at x as ⟨z,_,xz⟩
     obtain_dep ⟨y,yz⟩ := (tb z).mp (incl z ((sa z).mpr ⟨x,xz⟩))
-    refine ⟨y, right.1.1.input_mem_of_pairMember yz, ⟨z,xz,yz⟩, ?_⟩
+    refine ⟨y, by chaseₛ, ⟨z,xz,yz⟩, ?_⟩
     chaseₛ
   have read x y := (fs x y).trans (
-    ⟨And.right,fun h => ⟨h.elim fun _ h => left.1.1.input_mem_of_pairMember h.1,h⟩⟩)
+    ⟨And.right,fun h => ⟨h.elim fun _ h => by chaseₛ,h⟩⟩)
   exact ⟨f,smap_factor_l I Z left right hf (fun x y z xy yz => by
     chaseₛ),hf.1.1,read⟩
 
@@ -44,8 +44,7 @@ theoremₛ nm_range_diagram_l
       ∀ i A c τ, Rd_entry_d i A H → Rd_entry_d i c Q → Rd_entry_d i τ P →
         Nm_range_model_d Z ω e U A c τ := by
   have total i (hi : M.mem i ω) : ∃ A c τ, Rd_entry_d i A H ∧ Nm_range_model_d Z ω e U A c τ := by
-    obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp hi
-    balance via [rows i A ia]
+    balance [via] via [(seq.2.2 i).mp hi]
   have unique {i A A' c τ d σ} (ia : Rd_entry_d i A H) (ib : Rd_entry_d i A' H)
       (a : Nm_range_model_d Z ω e U A c τ) (b : Nm_range_model_d Z ω e U A' d σ) :
       c = d ∧ τ = σ := by
@@ -106,7 +105,7 @@ theoremₛ nm_range_diagram_l
     obtain ⟨B₀,jb⟩ := (seq.2.2 j).mp (order.bound i j ij).2
     obtain_dep ⟨X,R,mx,_⟩ := model i A c _ ia ic is
     obtain_dep ⟨Y,S,my,_⟩ := model j B₀ d _ jb jd jt
-    obtain_dep ⟨f,_,spec⟩ := factor i j _ _ c d X Y R S ij is jt ic jd mx.1 my.1
+    obtain_dep ⟨f,_,spec⟩ := fillₛ factor .. ij is jt ic jd mx.1 my.1
     exact ⟨f,⟨i,j,_,_,pair,is,jt,spec⟩⟩
   have funique p (_ : M.mem p T) f g
       (hf : ∃ i j s t, KPair_d M p i j ∧ Rd_entry_d i s P ∧ Rd_entry_d j t P ∧ Nm_range_factor_d s t f)
@@ -151,7 +150,7 @@ theoremₛ nm_range_diagram_l
       obtain_dep ⟨t,jt⟩ := (pf.2.1 j).mp (qf.input_mem_of_pairMember jd)
       obtain_dep ⟨g,em,sg⟩ := factor i j s t c d X Y R S
         (by obtain_dep ⟨p,hp,hg⟩ := ij; exact ⟨p,hp,gf.input_mem_of_pairMember hg⟩) is jt ic jd mx my
-      exact (same sg (spec ij is jt)) ▸ em
+      balance [same]
     · intro i f ii x y xy
       have edge := ii
       obtain_dep ⟨p,hp,fp⟩ := edge
@@ -161,7 +160,7 @@ theoremₛ nm_range_diagram_l
       obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp hi
       obtain_dep ⟨_,_,_,_,em,_⟩ := model i A c s ia ic is
       obtain_dep ⟨z,xz,yz⟩ := ((spec ii is is).2 x y).mp xy
-      exact em.1.2 x y z xz yz
+      balance [em.1.2]
     · intro i j k f g h ij jk ik x y z xy yz
       have first := ij
       have next := jk
@@ -177,7 +176,7 @@ theoremₛ nm_range_diagram_l
   have output : It_embedding_d I ω B Q G e U S P₀ := by
     refine ⟨mt.1,p₀.1,p₀.2.1,?_,?_⟩
     · intro i t c X R it ic mx
-      obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (qf.input_mem_of_pairMember ic)
+      obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (by chaseₛ)
       obtain_dep ⟨X',R',m,_,em,_⟩ := model i A c t ia ic ((rest.2 i t).mp it).2
       chaseₛ
     · chaseₛ

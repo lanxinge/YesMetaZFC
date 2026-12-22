@@ -27,7 +27,7 @@ theoremₛ ev_push_agree_l (h) {ω f g U V W A} (hu : IsFilter_d ω U)
       (eq : ∀ i, M.mem i A → ∀ j, M.PairMember I i j f → M.PairMember I i j g) : M.MemberSubset V W := by
     intro T tv
     obtain ⟨tw, B, bu, pre⟩ := (a T).mp tv
-    obtain ⟨C, hC⟩ := fe_pull_exists_l I h fn T
+    obtainₛ C from fe_pull_exists_l I h fn T
     obtain ⟨D, du, db, da⟩ := hu.2.2.2 B A bu au
     have cd : M.MemberSubset C ω := fun i hi => ((hC i).mp hi).elim fun j ⟨_, ij⟩ => fn.input_mem_of_pairMember ij
     exact (b T).mpr ⟨tw, C, hu.2.2.1 D C du (fun i hi => (hC i).mpr
@@ -50,9 +50,9 @@ theoremₛ ev_common_of_two_l (h) {ω P U V f g Q} (hw : M.IsOmega ω)
   classical
   by_cases eq : U = V
   · subst V
-    exact ⟨f, ff, ft, Q, fu, fu⟩
+    balance via []
   obtain ⟨A, au, av⟩ := ev_ultra_difference_l h hu hv eq
-  obtainₛ B, hB := ⟪z ∈ ω | z ∉ A⟫
+  letₛ B := ⟪z ∈ ω | z ∉ A⟫
   have bv := (maximal_decides_d K hP hv (hu.1.1 A au) hB).resolve_left av
   have dis i (ia : M.mem i A) (ib : M.mem i B) : False := ((hB i).mp ib).2 ia
   obtainₛ t, tf, read := ⟪i ∈ ω ↦ j ∈ ω | Ev_paste_d(A, B, f, g, i, j)⟫ using I
@@ -77,8 +77,8 @@ theoremₛ ev_common_of_two_l (h) {ω P U V f g Q} (hw : M.IsOmega ω)
     · exact (inb ib').elim
     · rfl
   case bound =>
-    exact fun i j iw ij => ij.elim (fun h => ff.output_mem_of_pairMember h.2) (fun h =>
-      h.elim (fun h => gf.output_mem_of_pairMember h.2) (fun h => h.2.2 ▸ iw))
+    exact fun i j iw ij => ij.elim (fun h => by chaseₛ) (fun h =>
+      h.elim (fun h => by chaseₛ) (fun h => h.2.2 ▸ iw))
   have finite : Fi_finite_to_one_d I ω t := by
     intro j T ht
     obtainₛ S, hs := ⟪{j}⟫
@@ -93,11 +93,11 @@ theoremₛ ev_common_of_two_l (h) {ω P U V f g Q} (hw : M.IsOmega ω)
       rcases ((read x j).mp ((ht x).mp hx')).2 with ⟨_, xj⟩ | ⟨_, xj⟩ | ⟨_, _, eq⟩
       · exact (hV x).mpr (Or.inl ((hW x).mpr (Or.inl ((cell hx x).mpr xj))))
       · exact (hV x).mpr (Or.inl ((hW x).mpr (Or.inr ((cell hy x).mpr xj))))
-      · exact (hV x).mpr (Or.inr eq))
+      · balance [hV])
   obtain ⟨Q₁, tq₁, _⟩ := fi_push_ultra_l I h tf hu
   obtain ⟨Q₂, tq₂, _⟩ := fi_push_ultra_l I h tf hv
   have fa i (ia : M.mem i A) j : M.PairMember I i j f ↔ M.PairMember I i j t := by
-    refine ⟨fun ij => (read i j).mpr ⟨ff.input_mem_of_pairMember ij, (Or.inl ⟨ia, ij⟩)⟩, ?_⟩
+    refine ⟨fun ij => (read i j).mpr ⟨by chaseₛ, (Or.inl ⟨ia, ij⟩)⟩, ?_⟩
     intro ij
     exact (((read i j).mp ij).2).elim And.right (fun h =>
       (h.elim (fun h => dis i ia h.1) (fun h => h.1 ia)).elim)
@@ -106,8 +106,8 @@ theoremₛ ev_common_of_two_l (h) {ω P U V f g Q} (hw : M.IsOmega ω)
     intro ij
     exact (((read i j).mp ij).2).elim (fun h => (dis i h.1 ib).elim) (fun h =>
       h.elim And.right (fun h => (h.2.1 ib).elim))
-  have q₁ := ev_push_agree_l I h hu.1 ff tf au fa fu tq₁
-  have q₂ := ev_push_agree_l I h hv.1 gf tf bv gb gv tq₂
+  haveₛ q₁ := ev_push_agree_l via [hu.1]
+  haveₛ q₂ := ev_push_agree_l via [hv.1]
   exact ⟨t, tf, finite, Q, q₁.symm ▸ tq₁, q₂.symm ▸ tq₂⟩
 
 /-- 投影不相交时，可在两个超滤子内分别取出没有共同像值的集合。 -/

@@ -145,7 +145,7 @@ theoremₛ cl_frame_view_union_l
   let A := {i : M.Domain // M.mem i ξ}
   let B := {j : M.Domain // M.mem j ω}
   obtain_dep ⟨r,ir⟩ := Classical.axiomOfChoice (fun i : A => (h.frames.2 i.val).mp i.property)
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i : A => h.rows i.val (r i) (ir i))
+  obtainₛ v from Classical.axiomOfChoice (fun i : A => h.rows i.val (r i) (ir i))
   have load {i p : M.Domain} {w : Fin 7 → M.Domain} (ip : Rd_entry_d i p D) (tag : Rt_tuple_d w p) :
       ∃ j : A, w = v j := by
     let j : A := ⟨i,(h.frames.2 i).mpr ⟨p,ip⟩⟩
@@ -164,8 +164,8 @@ theoremₛ cl_frame_view_union_l
       intro j Q G Q' G' jq jg jq' jg'
       have e := (old i).models.1.2 j Q Q' jq jq'
       have e' := (old i).arrows.1.2 j G G' jg jg'
-      chaseₛ
-    · exact h.grows i.val l.val (r i) (r l) il (ir i) (ir l) (v i) (v l) (hv i).1 (hv l).1
+      balance via []
+    · exact fillₛ h.grows .. il (ir i) (ir l) (v i) (v l) (hv i).1 (hv l).1
   have compare (i l : A) : (i = l ∨ M.mem i.val l.val) ∨ M.mem l.val i.val := by
     rcases h.index.wellOrder.linear.compare i.val i.property l.val l.property with eq | il | li
     · exact .inl (.inl (Subtype.ext (K.1.eq_of_same_members _ _ eq)))
@@ -204,7 +204,7 @@ theoremₛ cl_frame_view_union_l
     constructor
     · intro hp
       obtain_dep ⟨t,s,tag⟩ := ord.relation p hp
-      obtain_dep ⟨i,hi⟩ := cover (ord.bound t s ⟨p,tag,hp⟩).2
+      obtainₛ i from cover (ord.bound t s ⟨p,tag,hp⟩).2
       obtain_dep ⟨q,hq,qp⟩ := (order_at i t s hi).mp ⟨p,tag,hp⟩
       exact ⟨i,kpair_unique_l M K.1 hq tag ▸ qp⟩
     · rintro ⟨i,hi⟩
@@ -249,7 +249,7 @@ theoremₛ cl_frame_view_union_l
     rintro ⟨l,x⟩
     rcases compare i l with il | li
     · balance [Iff.mp, pres]
-    · exact (pres l i (.inr li) t a (bound l t a x)).mpr x
+    · balance [pres]
   have hmem := norm 4 H Hmem
   have amem := norm 5 As Amem
   have lmem := norm 6 L Lmem
@@ -278,7 +278,7 @@ theoremₛ cl_frame_view_union_l
       · balance [Iff.mp _ tf, pres]
       · obtain_dep ⟨p,tag,pf⟩ := tf
         exact (pres l i (.inr li) t s f ((tt l).bound t s ⟨p,tag,(domain l p).mpr ⟨f,pf⟩⟩).2).mpr ⟨p,tag,pf⟩
-    · chaseₛ
+    · balance via []
   obtain_dep ⟨l_at,ld⟩ := at_arrow lmem (fun i l il => (before i l il).2.common) (fun i => (old i).common_keys.2)
   have garrow (j : B) := at_arrow (gmem j)
     (fun i l il => ((before i l il).2.columns j.val _ _ _ _ (iq₀ i j) (ig₀ i j) (iq₀ l j) (ig₀ l j)).2)
@@ -303,8 +303,8 @@ theoremₛ cl_frame_view_union_l
       (dom : ∀ i, M.IsDomainOf I (v i 0) (W i)) : M.IsDomainOf I α F := by
     intro t
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   have hd := in_dom hmem (fun i => (old i).heights.2)
   have ad := in_dom amem (fun i => (old i).parameters.2)
   have fn_arrow {F : M.Domain} {W : A → M.Domain} (read : ∀ x, M.mem x F ↔ ∃ i : A, M.mem x (W i))

@@ -29,8 +29,8 @@ variable (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularCardinal I μ)
 include hw wm reg mc high hh aw small fn tm
 
 theoremₛ lr_approach_l : ∃ R, Lr_approach_d k ω μ W A T K R := by
-  let φ : BinarySchema 6 := {code := closedₛ (lr_approach_step_m
-    (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest) }
+  let φ : BinarySchema 6 := {code := closedₛ set! (Y R ω μ W A T K) ⟪
+    ⌜lr_approach_step_m⌝ₚ(ω, μ, W, A, T, K, R, Y)⟫ }
   let ρ : Env M 6 := ⟨fun l => [ω,μ,W,A,T,K].get l,fun _ => W⟩
   have sat s y : φ.denote ρ s y ↔ Lr_approach_step_d k ω μ W A T K s y :=
     readₛ lr_approach_step_sat_l k ..
@@ -74,7 +74,7 @@ theoremₛ Lr_prefix_d.seen_l (l : M.Models KP) (a : Lr_prefix_d R i P)
     exact ⟨j,Y,(res.2 j Y).mpr ⟨ji,jy⟩,xy⟩
   · rintro ⟨j,Y,jy,xy⟩
     have ⟨ji,jr⟩ := (res.2 j Y).mp jy
-    exact ⟨j,ji,Y,jr,xy⟩
+    balance via []
 
 variable (h : Lr_approach_d k ω μ W A T K R)
 include h

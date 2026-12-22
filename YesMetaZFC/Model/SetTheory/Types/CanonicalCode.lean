@@ -44,8 +44,8 @@ theoremₛ sc_node_exists_l (hZF) {ω P Q c} (hω : M.IsOmega ω)
     ∃ z, M.mem z ω ∧ Sc_node_d I c z := by
   obtain_dep ⟨k, hk, p, hp, hc⟩ := (hQ c).mp hc
   obtain_dep ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
-  obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
-  obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
+  obtainₛ t from oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
+  obtainₛ z from oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
   exact_pack ⟨z, by balance [oc_pair_natural_l] ,
     k, p, i, j, t, hc, hp, ht, hz⟩
 
@@ -69,7 +69,7 @@ theoremₛ sc_rows_exists_l (hZF) {ω n F} (hω) (hf : Sfm_d I ω n F) :
     obtain_dep ⟨d, hd, hw⟩ := hw
     have eq := hf.2.1.2.1.2 i c d hic hd; subst d
     balance [sc_node_unique_l]
-  exact ⟨G, hg, he⟩
+  balance via []
 
 theoremₛ Sc_rows_d.unique_l (hE : Extensional M) {ω n F G H}
     (h : Sc_rows_d I ω n F G) (g : Sc_rows_d I ω n F H) : G = H :=
@@ -82,7 +82,7 @@ theoremₛ Sc_rows_d.source_unique_l (hZF) {ω n m F H G}
   have transfer {F H : M.Domain} (hf : M.IsSequenceOfLength I F n)
       (h : Sc_rows_d I ω n F G) (g : Sc_rows_d I ω n H G) {i c} (hic : M.PairMember I i c F) : M.PairMember I i c H := by
     have hi := (hf.2.2 i).mpr ⟨c, hic⟩
-    obtain_dep ⟨z, _, hz⟩ := h.1.2.2 i hi
+    chaseₛ [h.1] at i as ⟨z, _, hz⟩
     obtain_dep ⟨_, c', hic', hc⟩ := (h.2 i z).mp hz
     have eq := hf.2.1.2 i c c' hic hic'; subst c'
     obtain_dep ⟨_, d, hid, hd⟩ := (g.2 i z).mp hz
@@ -110,9 +110,9 @@ theoremₛ sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
   obtain_dep ⟨G, hg⟩ := sc_rows_exists_l I hZF hω h.2.1
   have ho : M.IsOrdinalValuedSequence I G n :=
     ⟨⟨h.2.1.2.1.1, hg.1.1, hg.1.2.1⟩,
-      fun _ _ z hz => hω.members_areOrdinals (ZF.modelsKP hZF) z (hg.1.output_mem_of_pairMember hz)⟩
-  obtain_dep ⟨c, hc⟩ := oc_seq_exists_l I hZF h.2.1.1 ho
-  obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (oc_seq_ordinal_l I hZF hc) (h.2.1.2.1.1.mem h.2.2)
+      fun _ _ z hz => hω.members_areOrdinals (ZF.modelsKP hZF) z (by chaseₛ [hg.1])⟩
+  obtainₛ c from oc_seq_exists_l I hZF h.2.1.1 ho
+  obtainₛ z from oc_pair_exists_l I hZF (oc_seq_ordinal_l I hZF hc) (h.2.1.2.1.1.mem h.2.2)
   balance via []
 
 theoremₛ sc_num_natural_l (hZF) {ω a z} (hω) (h : Sc_num_d I ω a z) : M.mem z ω := by
@@ -141,7 +141,7 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
       (∀ a z, M.PairMember I a z E ↔ Sc_num_d I ω a z) ∧
       (∀ z a, M.PairMember I z a D ↔ Sc_num_d I ω a z) ∧
       (∀ z, M.mem z N ↔ ∃ a, Sc_num_d I ω a z) := by
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtainₛ C from scode_exists_l I hZF hω
   have source {a z} (h : Sc_num_d I ω a z) : M.mem a C := by
     obtain_dep ⟨n, F, k, _, _, h, _⟩ := h
     exact (hC a).mpr ⟨n, F, k, h⟩
@@ -158,6 +158,6 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
   refine_pack ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
   · obtain_dep ⟨a, _, hz⟩ := (hN z).mp hz
     balance [sc_num_natural_l, hz]
-  · chaseₛ
+  · balance via []
 
 end YesMetaZFC.SetTheory.Internal

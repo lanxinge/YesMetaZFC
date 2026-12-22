@@ -35,7 +35,7 @@ theoremₛ ZFC.lr_predicates_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I
   obtainₛ U,add := ⟪A ∪ D⟫
   obtainₛ V,join := ⟪H ∪ U⟫
   have um := ZF.infinite_union_two_l I Z hw inf small (ZF.exists_compositionInjection Z I dw wm) add
-  have bound := ZF.infinite_union_two_l I Z hw inf size um join
+  haveₛ bound := ZF.infinite_union_two_l via [Z]
   have hv x hx := (join x).mpr (.inl hx)
   obtain_dep ⟨N,j,m,count,trace,hit⟩ := ZFC.lr_small_model_l CM hw inf (chart :: Φ) bound
     (fun i iw => hv i (tr _ wh _ iw)) (hv _ wh)

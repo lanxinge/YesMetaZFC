@@ -38,7 +38,7 @@ theoremₛ nm_target_measure_l {U c S α κ μ} (mt : Smem_d J c U S) (rank : V_
     Nm_measure_d (M := smdl_structure_l J (R := S) mt.1.2.1) ⟨κ,κU⟩ ⟨μ,μU⟩ := by
   have ut := v_transitive_l J rank
   let nU : Nonempty {z // M.mem z U} := ⟨⟨κ,κU⟩⟩
-  let ρ : Env (rt_model_l U nU) 2 := ⟨Fin.cases ⟨μ,μU⟩ (fun _ => ⟨κ,κU⟩),fun _ => ⟨κ,κU⟩⟩
+  let ρ := envₛ[(rt_model_l U nU) | μ, κ]
   have hm := nm_measure_transitive_l Z₀.1 ut κU μU (fun x h => v_subset_mem_l J rank κU h) measure
   have hμ := (nm_measure_sat_l (rt_model_ext_l Z₀.1 ut nU) ρ (.bound 1) .newest).mpr hm
   have ex := (rf_ext_mem_l J Z₀.1 ut mt).native_l J mt.1.2.1
@@ -56,8 +56,8 @@ theoremₛ Ab_measured_record_d.step_l
   obtain_dep ⟨r,s,ps,v,⟨vr,frame,vi,_⟩,A,as,mp,pt,top,kk,uu,xV,cut⟩ := old
   let kp := ZF.modelsKP Z₀
   have ut := v_transitive_l J rankU
-  have κU := top.1.1.output_mem_of_pairMember kk
-  have μU := top.1.1.output_mem_of_pairMember uu
+  chaseₛ as κU : M.mem κ U
+  chaseₛ as μU : M.mem μ U
   let k : (smdl_structure_l J (R := A 2) mp.1.2.1).Domain := ⟨A 4,top.1.1.input_mem_of_pairMember kk⟩
   let u : (smdl_structure_l J (R := A 2) mp.1.2.1).Domain := ⟨A 5,top.1.1.input_mem_of_pairMember uu⟩
   let κ' : (smdl_structure_l J (R := S) mt.1.2.1).Domain := ⟨κ,κU⟩
@@ -69,7 +69,7 @@ theoremₛ Ab_measured_record_d.step_l
     (ZF.v_ordinal_height_l Z₀ rankU regκ.isCardinal.1 κU) rankV
   have rank : Vr_d (A 1) k.val (v 1) :=
     (top.hierarchy_l Z₀ hw pt ut mp mt kk xV).mpr ⟨D,F,hu,hf,fun z _ => rs z⟩
-  obtain_dep ⟨r',w,e,K,wr,next,step,round⟩ := frame.step_l hZFC hw rankV mv fx
+  obtain_dep ⟨r',w,e,K,wr,next,step,round⟩ := fillₛ frame.step_l via []
   have stage : M.SuccessorOf (v 7) i := vi ▸ frame.queue.stage
   have nextIndex : w 14 = j := step.2.1.trans (stage.eq Z₀.1 succ)
   obtain_dep ⟨o,T,Q,G,E,B,P,ho,tree,copy,branch,cone,leg⟩ := round
@@ -104,10 +104,9 @@ theoremₛ ab_measured_run_l {ω cV V W κ cU U S α μ o p E X}
         Ab_measured_step_d Z₀ ω r s x := by
   let ρ : Env M 9 := ⟨fun i => [ω,cV,V,W,cU,U,κ,μ,E].get i,fun _ => ω⟩
   let φ : BinarySchema 9 := {
-    code := closedₛ ab_measured_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
+    code := closedₛ set! (r i ω u V W a U κ μ E) ⟪⌜ab_measured_row_m⌝ₚ(ω, u, V, W, a, U, κ, μ, E, i, r)⟫ }
   let ψ : UnarySchema 11 := {
-    code := closedₛ ab_measured_step_row_m (.bound 3) (.bound 11) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (s r i ω _ _ _ _ _ _ _ E) ⟪⌜ab_measured_step_row_m⌝ₚ(ω, E, i, r, s)⟫ }
   have row i r : φ.denote ρ i r ↔ Ab_measured_row_d Z₀ ω cV V W cU U κ μ E i r :=
     readₛ ab_measured_row_sat_l Z₀ ..
   have move i r s : ψ.denote ((ρ.push i).push r) s ↔ Ab_measured_step_row_d Z₀ ω E i r s :=
@@ -117,7 +116,7 @@ theoremₛ ab_measured_run_l {ω cV V W κ cU U S α μ o p E X}
     obtain_dep ⟨j',sc,hj⟩ := hw.1.2 i hi
     have eq := sc.eq Z₀.1 ij
     subst j'
-    obtain_dep ⟨x,hx,jx⟩ := enum.2.2 j hj
+    chaseₛ [enum] at j as ⟨x,hx,jx⟩
     obtain_dep ⟨a,_,before⟩ := (row i r).mp old
     obtain_dep ⟨s,next,step⟩ := before.step_l hZFC hw mv rankV regκ mt rankU regU measure ij (reals x hx)
     exact ⟨s,(row j s).mpr ⟨x,jx,next⟩,(move i r s).mpr ⟨j,x,ij,jx,step⟩⟩)
@@ -171,8 +170,7 @@ private theoremₛ ab_measured_row_read_l
 theoremₛ ab_measured_history_l {ω cV V W cU U κ μ F E C}
     (hw : M.IsOmega ω) (seq : M.IsSequenceOfLength I F ω)
     (enum : M.IsSetFunctionFromTo I E ω C)
-    (rows : ∀ i p, Rd_entry_d i p F → ∃ x, Rd_entry_d i x E ∧
-      Ab_measured_record_d Z ω cV V W cU U κ μ i x p)
+    (rows)
     (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F →
       Rd_entry_d j x E → Ab_measured_step_d Z ω p q x) :
     ∃ D H, Wi_history_d Z ω cV V W ω D H ∧
@@ -210,7 +208,7 @@ theoremₛ ab_measured_history_l {ω cV V W cU U κ μ F E C}
     obtain_dep ⟨q,r',s',jq,qs,w,wr,ru⟩ := read j u ju
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := quad.unique_l rt
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := quad'.unique_l ru
-    obtain_dep ⟨x,_,jx⟩ := enum.2.2 j (fn.input_mem_of_pairMember ju)
+    chaseₛ [enum] at j as ⟨x,_,jx⟩
     obtain_dep ⟨r₁,s₁,r₂,s₂,_,_,_,ps',qs',a,b,_,_,ar,br,move,_⟩ := steps i j p q x ij ip jq jx
     obtain_dep ⟨eq,_⟩ := kpair_injective_l M ps ps'
     obtain_dep ⟨eq',_⟩ := kpair_injective_l M qs qs'
@@ -251,7 +249,7 @@ theoremₛ ab_high_images_l .. (hw seq enum rows steps) :
       M.MemberSubset A B := by
     obtain_dep ⟨p,r,s,ip,ps,a,as,ra⟩ := ((spec i A).mp ia).2
     obtain_dep ⟨q,r',s',jq,qs,b,bs,rb⟩ := ((spec j B).mp jb).2
-    obtain_dep ⟨x,_,jx⟩ := enum.2.2 j (hH.input_mem_of_pairMember jb)
+    chaseₛ [enum] at j as ⟨x,_,jx⟩
     obtain_dep ⟨r₁,s₁,r₂,s₂,_,_,f,ps',qs',_,_,a',b',_,_,_,as',bs',_,comp,_⟩ := steps i j p q x ij ip jq jx
     obtain_dep ⟨_,pEq⟩ := kpair_injective_l M ps ps'
     obtain_dep ⟨_,qEq⟩ := kpair_injective_l M qs qs'
@@ -263,8 +261,8 @@ theoremₛ ab_high_images_l .. (hw seq enum rows steps) :
     obtain_dep ⟨x,xy⟩ := (ra y).mp hy
     balance via [(comp.2 x y).mp xy, rb]
   refine ⟨H,⟨hw.isOrdinal (ZF.modelsKP Z),hH.1,hH.2.1⟩,spec,?_⟩
-  let η : Env M 2 := ⟨Fin.cases H (fun _ => ω),fun _ => ω⟩
-  let ψ : UnarySchema 2 := { code := closedₛ ab_image_order_step_m (.bound 1) (.bound 2) .newest }
+  let η := envₛ[H, ω]
+  let ψ : UnarySchema 2 := { code := closedₛ set! (j H ω) ⟪⌜ab_image_order_step_m⌝ₚ(H, ω, j)⟫ }
   have read j : ψ.denote η j ↔ Ab_image_order_step_d H ω j := readₛ ab_image_order_step_sat_l Z.1 ..
   have all j : ψ.denote η j := by
     apply ZF.mem_ind_l M Z I ψ η ?_ j
@@ -314,7 +312,7 @@ theoremₛ ab_measured_limit_l
       Rd_entry_d k.val κ τ ∧ Rd_entry_d u.val μ τ ∧ Vr_d Y k.val N ∧ Nm_measure_d k u := by
   let kp := ZF.modelsKP Z
   have ut := v_transitive_l I rankU
-  obtain_dep ⟨H,hH,hs,mono⟩ := ab_high_images_l Z hw seq enum rows steps
+  obtain_dep ⟨H,hH,hs,mono⟩ := fillₛ ab_high_images_l via [rows]
   have state i A (ia : Rd_entry_d i A H) :
       ∃ p r s, ∃ v : Fin 26 → M.Domain, ∃ a : Fin 6 → M.Domain,
         Rd_entry_d i p F ∧ KPair_d M p r s ∧ Rt_tuple_d v r ∧
@@ -333,7 +331,7 @@ theoremₛ ab_measured_limit_l
   have nested i j A B (ij : Rd_entry_d i j T) (ia : Rd_entry_d i A H) (jb : Rd_entry_d j B H) :
       M.MemberSubset A B := by
     rcases history.diagram.order.forward i j ij with eq | ij'
-    · chaseₛ [hH.2.1]
+    · balance via [hH.2.1]
     · balance [mono]
   have branch := history.branch_l Z
   obtain_dep ⟨Q₁,G₁,P₁,diagram,back,read⟩ := fillₛ nm_range_diagram_l via [Z, history.diagram.order]
@@ -354,21 +352,21 @@ theoremₛ ab_measured_limit_l
     subst Y t
     have eq := (smem_unique_l I Z.1 mY ma).1
     subst c
-    obtain_dep ⟨l,il,square⟩ := law i p r s v ip ps vr
+    obtain_dep ⟨l,il,square⟩ := fillₛ law via []
     exact_pack ⟨A,l,p,r,s,v,a,ia,ip,ps,vr,frame,ic,it,ma,at₀,ea,ra,kκ,uμ,xV,cut,il,square⟩
   obtain_dep ⟨o,o₀,ho⟩ := hw.1.1
   obtain_dep ⟨_,_,_,_,_,v,a,_,_,_,_,frame,oq,or₀,ma,at₀,ea,_,kκ,uμ,xV,_,_,_⟩ := paired o ho
-  have wY := at₀ (v 1) (ea.1.1.input_mem_of_pairMember xV) ω frame.queue.frame.inside.1
-  have wU := ea.1.1.output_mem_of_pairMember (ea.omega_l I Z hw at₀ ut ma mt wY)
+  have wY := at₀ (v 1) (by chaseₛ) ω frame.queue.frame.inside.1
+  chaseₛ as wU : M.mem ω U
   obtain_dep ⟨_,S',full⟩ := fillₛ ic_regular_model_l via [ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) wU]
   obtain_dep ⟨_,mt'⟩ := full.source.code
   obtain_dep ⟨_,eS⟩ := smem_unique_l I Z.1 mt' mt
   subst S'
   obtain_dep ⟨_,up⟩ := full.source.pull_l Z at₀ wY ma mt ea wY (hw.isOrdinal kp) (fun _ h => h)
-  let k : (smdl_structure_l I (R := a 2) ma.1.2.1).Domain := ⟨a 4,ea.1.1.input_mem_of_pairMember kκ⟩
-  let u : (smdl_structure_l I (R := a 2) ma.1.2.1).Domain := ⟨a 5,ea.1.1.input_mem_of_pairMember uμ⟩
-  have κU := ea.1.1.output_mem_of_pairMember kκ
-  have μU := ea.1.1.output_mem_of_pairMember uμ
+  let k : (smdl_structure_l I (R := a 2) ma.1.2.1).Domain := ⟨a 4,by chaseₛ⟩
+  let u : (smdl_structure_l I (R := a 2) ma.1.2.1).Domain := ⟨a 5,by chaseₛ⟩
+  chaseₛ as κU : M.mem κ U
+  chaseₛ as μU : M.mem μ U
   have nm : Nm_measure_d k u := (nm_measure_map_l Z hw at₀ ut ma mt ea (k := k) (u := u) kκ uμ).mpr
     (fillₛ nm_target_measure_l via [hZFC])
   obtain_dep ⟨D,F',du,fu,vr,_⟩ := vr_source_l Z rankU regU.isLimitOrdinal
@@ -404,14 +402,14 @@ theoremₛ ab_measured_run_limit_l
       Smap_d I ω c cU Y U τ ∧ M.IsRestrictionOf I η τ N ∧ Rd_entry_d N V τ ∧
     ∃ k u : (smdl_structure_l I (R := S) m.1.2.1).Domain,
       Rd_entry_d k.val κ τ ∧ Rd_entry_d u.val μ τ ∧ Vr_d Y k.val N ∧ Nm_measure_d k u := by
-  obtain_dep ⟨D,H,hist,atH⟩ := ab_measured_history_l Z hw seq enum rows steps
+  obtain_dep ⟨D,H,hist,atH⟩ := fillₛ ab_measured_history_l via [rows]
   obtain_dep ⟨T,Q,G,P,state,keep⟩ := hist.union_l Z (hw.isLimitOrdinal (ZF.modelsKP Z))
   have entries {i p r s : M.Domain} {v : Fin 26 → M.Domain} (ip : Rd_entry_d i p F)
       (ps : KPair_d M p r s) (vr : Rt_tuple_d v r) : Rd_entry_d i (v 0) Q ∧ Rd_entry_d i (v 3) P := by
     obtain_dep ⟨w,_,wr,frame,wi,_⟩ := ab_measured_row_read_l Z rows ip ps
     have eq : w = v := rt_tuple_inj_l wr vr
     subst w
-    have k := keep i _ _ _ _ (atH i p r s v ip ps vr)
+    haveₛ k := keep .. (atH i p r s v ip ps vr)
     exact ⟨k.1 i (v 0) (wi ▸ frame.code),k.2.2 i (v 3) (wi ▸ frame.returns)⟩
   obtain_dep ⟨o,_,ho⟩ := hw.1.1
   obtain_dep ⟨p,op⟩ := (seq.2.2 o).mp ho

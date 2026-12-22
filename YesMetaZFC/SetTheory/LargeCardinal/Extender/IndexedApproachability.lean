@@ -44,12 +44,12 @@ theoremₛ Eg_hull_d.indexed_club_l :
   obtain_dep ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
   obtain_dep ⟨ay,cd,le,bd,lim,ht,_⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound lc ce
   obtain_dep ⟨cc,same,low,b,V,db,bc,bcx,size,lb,lv,_,agree,_⟩ :=
-    span.indexed_fragments_l Z hw oy ly ay lx cb card small emb crit dc high bound trace
+    (fillₛ span.indexed_fragments_l via [])
   have xe := ja_value_mono_l K bd lx le
   obtain_dep ⟨J,club,cf⟩ := span.fragment_club_l Z hw lim lx ht oy ly same lb lv (ob.transitive χ cb b bc)
     agree (ja_value_mem_l K db lc lv) (ja_value_ordinals_l K crit.ordinal lc) ce xe emb crit
     (crit.ordinal_image.transitive χ cd) (ob.transitive χ cb) ob bound trace
-  exact ⟨cc,low,b,J,db,bc,bcx,size,club,cf⟩
+  balance via []
 
 omit lx in
 /-- 若自然长度低于旧高度，直接把片段 club 放回旧层。 -/
@@ -58,8 +58,8 @@ theoremₛ Eg_hull_d.below_cut_l (ln : M.IsLimitOrdinal ν) (lu : InnerModel.Ja_
     (s : Ra_power_cut_d A ν U κ β X) (cn : M.mem χ ν) :
     ν = β ∧ M.MemberSubset χ κ ∧ ∃ J, Ra_approach_d k κ ν U J := by
   obtain_dep ⟨cc,low,b,J,_,bc,_,_,⟨club,⟨τ,r,rank,sub⟩,cuts⟩,_⟩ :=
-    span.indexed_club_l Z hw oy ly s.level acc cb card small emb fin crit dc high bound trace
-  obtain ⟨ck,eq⟩ := s.end_l Z hw ln lu ht kn num cn cc low
+    (fillₛ span.indexed_club_l via [s.level])
+  obtain ⟨ck,eq⟩ := fillₛ s.end_l via []
   subst ν
   obtain rfl := ja_value_unique_l K lu s.level
   exact ⟨rfl,ck,J,club,⟨τ,r,rank,fun y h => ck y (cc.2.1.transitive b bc y (sub y h))⟩,cuts⟩

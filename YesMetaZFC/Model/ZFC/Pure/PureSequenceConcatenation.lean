@@ -18,24 +18,24 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def selector : Formula S [] [s,s,s,s] :=
-  let output : Term S [] [s,s,s,s] s := .fvar .here
-  let input : Term S [] [s,s,s,s] s := .fvar (.there .here)
-  let left : Term S [] [s,s,s,s] s := .fvar (.there (.there .here))
-  let right : Term S [] [s,s,s,s] s := .fvar (.there (.there (.there .here)))
-  let index : Term S [] [s,s,s,s,s] s := .fvar .here
+  let output : Term S [] [s,s,s,s] s := vₘ[.here]
+  let input : Term S [] [s,s,s,s] s := vₘ[.there .here]
+  let left : Term S [] [s,s,s,s] s := vₘ[.there (.there .here)]
+  let right : Term S [] [s,s,s,s] s := vₘ[.there (.there (.there .here))]
+  let index : Term S [] [s,s,s,s,s] s := vₘ[.here]
   .disj (.conj (Nonlogical.BasicSetTheory.membership_formula input (Nonlogical.BasicSetTheory.domain_term left))
-    (.equal output (Nonlogical.BasicSetTheory.function_application_term left input)))
+    (output ≐ₘ (Nonlogical.BasicSetTheory.function_application_term left input)))
     ((Formula.conj (Nonlogical.BasicSetTheory.membership_formula index (Nonlogical.BasicSetTheory.domain_term (right.weakenFree s)))
-      (.conj (.equal (input.weakenFree s) (Nonlogical.BasicSetTheory.natural_addition_term (Nonlogical.BasicSetTheory.domain_term (left.weakenFree s)) index))
-        (.equal (output.weakenFree s) (Nonlogical.BasicSetTheory.function_application_term (right.weakenFree s) index)))).existsFreeTop s)
+      (.conj ((input.weakenFree s) ≐ₘ (Nonlogical.BasicSetTheory.natural_addition_term (Nonlogical.BasicSetTheory.domain_term (left.weakenFree s)) index))
+        ((output.weakenFree s) ≐ₘ (Nonlogical.BasicSetTheory.function_application_term (right.weakenFree s) index)))).existsFreeTop s)
 
-noncomputable def Choice (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) : Prop :=
+noncomputable defₛ Choice (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) : Prop :=
   (membership ℳ input (domain hℳ left) ∧ output = value hℳ left input) ∨
     ∃ index, membership ℳ index (domain hℳ right) ∧ input = add hℳ (domain hℳ left) index ∧ output = value hℳ right index
 
 noncomputable def selectorPure : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation selector
 
-theoremₛ selector_correct (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) :
+theoremₛ selector_correct (hℳ left right input output) :
     selectorPure.satisfies (templateEnv (.cons output (.cons input (.cons left (.cons right .nil))))) ↔ Choice hℳ left right input output := by
   apply (openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) selector (.cons output (.cons input (.cons left (.cons right .nil))))).trans
   simp only [selector,Formula.satisfies_existsFreeTop,Formula.satisfies,
@@ -53,7 +53,7 @@ theoremₛ choice_unique (hℳ) {left right input first second}
     (hFirst : Choice hℳ left right input first) (hSecond : Choice hℳ left right input second) : first = second := by
   rcases hFirst with ⟨hInput,hFirst⟩ | ⟨i,hi,hInput,hFirst⟩
   · rcases hSecond with ⟨_,hSecond⟩ | ⟨j,hj,hIndex,hSecond⟩
-    · exact hFirst.trans hSecond.symm
+    · balance [hFirst.trans]
     · exact False.elim (add_not_mem_left hℳ hLeft.2 ((omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hRight.2 j hj) (hIndex ▸ hInput))
   · rcases hSecond with ⟨hIndex,hSecond⟩ | ⟨j,hj,hIndex,hSecond⟩
     · exact False.elim (add_not_mem_left hℳ hLeft.2 ((omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hRight.2 i hi) (hInput ▸ hIndex))
@@ -62,7 +62,7 @@ theoremₛ choice_unique (hℳ) {left right input first second}
         ((omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hRight.2 j hj) (hInput.symm.trans hIndex)
       exact hFirst.trans ((congrArg (value hℳ right) hEqual).trans hSecond.symm)
 
-noncomputable def Concats (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) : Prop :=
+noncomputable defₛ Concats (hℳ left right output) : Prop :=
   Finite hℳ output ∧ domain hℳ output = add hℳ (domain hℳ left) (domain hℳ right) ∧
     (∀ input, membership ℳ input (domain hℳ left) → value hℳ output input = value hℳ left input) ∧
       ∀ input, membership ℳ input (domain hℳ right) → value hℳ output (add hℳ (domain hℳ left) input) = value hℳ right input
@@ -105,10 +105,10 @@ theoremₛ unique (hℳ) {left right first second}
   · exact (hFirst.2.2.1 input hFirstPart).trans (hSecond.2.2.1 input hFirstPart).symm
   · exact (hFirst.2.2.2 index hIndex).trans (hSecond.2.2.2 index hIndex).symm
 
-noncomputable def guard : Formula S [] [s,s,s] := .conj (FormalSystem.finite_sequence_condition (.fvar (.there .here)))
-  (FormalSystem.finite_sequence_condition (.fvar (.there (.there .here))))
+noncomputable def guard : Formula S [] [s,s,s] := .conj (FormalSystem.finite_sequence_condition vₘ[.there .here])
+  (FormalSystem.finite_sequence_condition vₘ[.there (.there .here)])
 noncomputable def specification : Formula S [] [s,s,s] := FormalSystem.finite_sequence_concatenation_spec
-  (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
+  vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.here]
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 

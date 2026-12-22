@@ -35,7 +35,7 @@ theoremₛ Dj_core_d.number_l (cy : Dj_core_d k ω Y) (om : M.IsOrdinal μ)
   have oa := (KP.kp_ord_image_l l k e im.inj im.full).mp ca.1.1
   have inj := KP.kp_injection_image_l l k e im.inj im.full bij.1
   obtain_dep ⟨B,sub,size,back⟩ := cy.cover_index_l Z hw om xy sm f.property inj
-  exact ⟨a.val,B,oa,sub,size,back⟩
+  balance via []
 
 variable (ext : Extensional M) in
 private set_predicate Dj_piece_d / dj_piece_m (H b f) bound in M using ext :=
@@ -44,16 +44,16 @@ private set_predicate Dj_piece_d / dj_piece_m (H b f) bound in M using ext :=
 variable (no : ¬ Im_measurable_d Z)
 include no
 
-theoremₛ Dj_core_d.regular_cover_l (cy : Dj_core_d k ω Y) (wm : M.mem ω μ)
-    (reg : M.IsRegularCardinal I μ) (xy : M.MemberSubset X Y) (sm : M.CardinalLessOrEqual I X μ) :
+theoremₛ Dj_core_d.regular_cover_l (cy) (wm : M.mem ω μ)
+    (reg : M.IsRegularCardinal I μ) (xy sm) :
     Dj_cover_d k ω μ X := by
   obtain_dep ⟨_,_,oa,sub,size,back⟩ := cy.number_l C hw reg.isCardinal.1 xy sm
-  exact back (dj_regular_cover_l C hw wm reg no oa sub size)
+  balance [back, dj_regular_cover_l]
 
 variable (card : M.IsUncountableCardinal I ω μ)
 include card
 
-private theoremₛ Dj_core_d.piece_l (cy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
+private theoremₛ Dj_core_d.piece_l (cy xy)
     (inj : M.IsSetInjectionFromTo I f X μ) (sing : ¬ M.IsRegularCardinal I μ) (am : M.mem a μ) :
     ∃ B, M.MemberSubset B Y ∧ Dj_small_d k ω μ B ∧
       ∀ x i, Rd_entry_d x i f → M.mem i a → M.mem x B := by
@@ -70,13 +70,13 @@ private theoremₛ Dj_core_d.piece_l (cy : Dj_core_d k ω Y) (xy : M.MemberSubse
   exact ⟨B,by',small.enlarge_l (card.1.1.transitive v vm),fun x i xi ia => db _ (all x i xi ia)⟩
 
 /-- 单个 K 集合内的任意外部子集都可覆盖，允许 μ 奇异。 -/
-theoremₛ Dj_core_d.cover_l (cy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
+theoremₛ Dj_core_d.cover_l (cy xy)
     (small : M.CardinalLessOrEqual I X μ) : Dj_cover_d k ω μ X := by
   by_cases reg : M.IsRegularCardinal I μ
-  · exact cy.regular_cover_l C hw no card.2 reg xy small
+  · balance [cy.regular_cover_l, card.2]
   have inf : M.IsInfiniteCardinal I ω μ :=
     ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive ω card.2)⟩
-  have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw) inf
+  haveₛ lim := ZF.infiniteCardinal_isLimitOrdinal via [Z, ZF.omega_cardinal_l I Z hw]
   obtain_dep ⟨a,D,am,cof,_,da⟩ := ZF.short_cofinal_l I Z card.1 lim reg
   obtain_dep ⟨r,rm,wr,rr,ar⟩ := ZFC.regular_below_l I C hw card.1 card.2 reg am
   obtain_dep ⟨P,cp,read⟩ := cy.small_family_l Z hw card.1.1
@@ -86,14 +86,14 @@ theoremₛ Dj_core_d.cover_l (cy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
   have sat b H : φ.denote ρ b H ↔ Dj_piece_d H b f := readₛ dj_piece_sat_l Z.1 _
   obtain_dep ⟨g,fn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := D) (Y := P) (by
     intro b bd
-    obtain_dep ⟨H,hy,sm,hit⟩ := cy.piece_l C hw no card xy inj reg (cof.2.1 b bd)
+    obtain_dep ⟨H,hy,sm,hit⟩ := fillₛ cy.piece_l via [cof.2.1 b bd]
     exact ⟨H,(read H).mpr ⟨hy,sm⟩,(sat b H).mpr hit⟩)
   obtainₛ R,ran := ⟪ranₛ(g)⟫ via Z, fn
   have rp : M.MemberSubset R P := fun x xr =>
     ((ran x).mp xr).elim fun _ h => fn.output_mem_of_pairMember h
   obtainₛ _,inc := ⟪a ↪ r⟫ using I via (rr.isCardinal.1.transitive a ar)
   have sz := ZF.range_size_l I Z rr.isCardinal.1 (ZF.exists_compositionInjection Z I da inc) fn ran
-  have hit := cp.regular_cover_l C hw no wr rr rp sz
+  haveₛ hit := cp.regular_cover_l via []
   obtain_dep ⟨G,cg,rg,gp,_,gr⟩ := hit.shrink_l Z hw cp rp
   obtainₛ _,up := ⟪r ↪ μ⟫ using I via (card.1.1.transitive r rm)
   apply cg.union_cover_l C hw inf (ZF.exists_compositionInjection Z I gr up)
@@ -106,7 +106,7 @@ theoremₛ Dj_core_d.cover_l (cy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
 
 /-- 序数集版本。大小界由背景模型计算。 -/
 theoremₛ dj_cover_l (oa : M.IsOrdinal a) (sub : M.MemberSubset X a)
-    (small : M.CardinalLessOrEqual I X μ) : Dj_cover_d k ω μ X :=
+    (small) : Dj_cover_d k ω μ X :=
   (dj_core_ordinal_l Z _ oa).cover_l C hw no card sub small
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -7,11 +7,11 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def pr_nv_eval_m {d} (v : Fin 12 → Term d) (x p P : Term d) : Formula 1 d :=
+noncomputable defₛ pr_nv_eval_m {d} (v : Fin 12 → Term d) (x p P : Term d) : Formula 1 d :=
   .conj (pr_base_m (ra_ns_m (v 8) P (v 9) (v 10) (v 11)))
     (pr_skw_body_m (fun j => v ⟨j.val,by omega⟩) x p (v 9) (v 10) (v 11))
 
-theoremₛ pr_nv_eval_closed_l {d} (v : Fin 12 → Term d) (x p P : Term d)
+theoremₛ pr_nv_eval_closed_l .. (v x p P)
     (hv : ∀ j, (v j).freeSupport = []) (hx : x.freeSupport = []) (hp : p.freeSupport = []) (hP : P.freeSupport = []) :
     (pr_nv_eval_m v x p P).FreeClosed :=
   ⟨pr_base_closed_l _ (ra_ns_m_freeClosed _ _ _ _ _ (hv _) hP (hv _) (hv _) (hv _)),

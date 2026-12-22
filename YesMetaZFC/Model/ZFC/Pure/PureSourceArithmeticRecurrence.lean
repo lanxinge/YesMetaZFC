@@ -14,9 +14,9 @@ theoremₛ arithmetic_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (o
     {left right : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
     arithmetic 𝒩 operation left right = PureArithmeticStage.arithmetic (PureZFCModels.reduct_models h𝒩) operation left right := by
   cases operation
-  · exact (addition_agrees h𝒩 hl hr).trans (add_final _ _ _)
-  · exact (multiplication_agrees h𝒩 hl hr).trans (mul_final _ _ _)
-  · exact (exponentiation_agrees h𝒩 hl hr).trans (pow_final _ _ _)
+  · balance [addition_agrees]
+  · balance [multiplication_agrees]
+  · balance [exponentiation_agrees]
 
 theoremₛ seed_value (h𝒩 operation) (left : 𝒩.Carrier .set) :
     seed 𝒩 operation left = PureArithmeticRecurrence.seed (PureZFCModels.reduct_models h𝒩) operation left := by

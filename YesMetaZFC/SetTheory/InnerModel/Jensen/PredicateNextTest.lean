@@ -37,16 +37,16 @@ theoremₛ Ra_jump_d.eval_l (h : Ra_jump_d k X L H G) (px : M.mem p X)
   intro x
   refine (h.2 q y qy x).trans (and_congr_right fun _ => ⟨?_,fun e => .inl ⟨p,px,tag,e⟩⟩)
   rintro (⟨_,_,t,e⟩ | ⟨_,_,t,_⟩)
-  · exact (tag.unique_l k t).2.symm ▸ e
+  · balance [tag.unique_l]
   · cases (tag.unique_l k t).1
 
-theoremₛ Ra_jump_d.choose_l (h : Ra_jump_d k X L H G) (px : M.mem p X)
-    (tag : Ra_tag_d 1 X q p) (qy : Rd_entry_d q y G) : Ra_answer_d X y (Ra_win_d X L H p) := by
+theoremₛ Ra_jump_d.choose_l (h px)
+    (tag : Ra_tag_d 1 X q p) (qy) : Ra_answer_d X y (Ra_win_d X L H p) := by
   intro x
   refine (h.2 q y qy x).trans (and_congr_right fun _ => ⟨?_,fun e => .inr ⟨p,px,tag,e⟩⟩)
   rintro (⟨_,_,t,_⟩ | ⟨_,_,t,e⟩)
   · cases (tag.unique_l k t).1
-  · exact (tag.unique_l k t).2.symm ▸ e
+  · balance [tag.unique_l]
 
 theoremₛ Ra_win_d.unique_l (k : M.Models KP) (wo : M.IsSetCodedWellOrder (kp_pair_l k) L X)
     (xx : M.mem x X) (yx : M.mem y X) (a : Ra_win_d X L H p x) (b : Ra_win_d X L H p y) : x = y := by
@@ -55,16 +55,16 @@ theoremₛ Ra_win_d.unique_l (k : M.Models KP) (wo : M.IsSetCodedWellOrder (kp_p
   · exact (b.2 x xx lt a.1).elim
   · exact (a.2 y yx gt b.1).elim
 
-theoremₛ Ra_next_d.unique_l (k : M.Models KP) (wo : M.IsSetCodedWellOrder (kp_pair_l k) L X)
-    (fn : M.IsSetFunctionFromTo (kp_pair_l k) H X X) (xx : M.mem x X) (yx : M.mem y X)
+theoremₛ Ra_next_d.unique_l (k : M.Models KP) (wo)
+    (fn : M.IsSetFunctionFromTo (kp_pair_l k) H X X) (xx yx)
     (a : Ra_next_d X L H q x) (b : Ra_next_d X L H q y) : x = y := by
   rcases a with ⟨p,_,s,e⟩ | ⟨p,_,s,e⟩ <;> rcases b with ⟨r,_,t,f⟩ | ⟨r,_,t,f⟩
   · obtain rfl := (s.unique_l k t).2
-    exact fn.1.2 _ x y e f
+    balance [fn.1.2]
   · cases (s.unique_l k t).1
   · cases (s.unique_l k t).1
   · obtain rfl := (s.unique_l k t).2
-    exact e.unique_l k wo xx yx f
+    balance [e.unique_l]
 
 variable (Z : M.Models ZF)
 local_alias "l" => ZF.modelsKP Z
@@ -79,12 +79,12 @@ theoremₛ ra_win_iff_l (wo : M.IsSetCodedWellOrder I L X) :
   obtain ⟨yx,py⟩ := (read y).mp yd
   refine ⟨y,yx,py,fun z zx zy pz => ?_⟩
   rcases (min z ((read z).mpr ⟨zx,pz⟩)).imp_left (Z.1.eq_of_same_members y z) with rfl | yz
-  · exact wo.linear.2.1.1 y yx zy
+  · balance [wo.linear.2.1.1]
   · exact wo.linear.2.1.1 y yx (wo.linear.2.1.2 y yx z zx y yx yz zy)
 
 /-- 失败恰好表示底层测试没有任何成功输入。 -/
 theoremₛ Ra_jump_d.fails_l (wo : M.IsSetCodedWellOrder I L X) (h : Ra_jump_d l X L H G)
-    (px : M.mem p X) (tag : Ra_tag_d 1 X q p) (qy : Rd_entry_d q y G) :
+    (px) (tag : Ra_tag_d 1 X q p) (qy) :
     (∀ z, ¬ M.mem z y) ↔ ¬ ∃ z, M.mem z X ∧ Ra_pos_d X H p z :=
   (h.choose_l px tag qy).fail_l.trans (not_congr (ra_win_iff_l Z wo))
 

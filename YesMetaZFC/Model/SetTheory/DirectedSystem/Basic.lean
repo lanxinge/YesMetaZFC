@@ -61,8 +61,8 @@ theoremₛ Di_system_d.eq_refl_l {x} (hx : M.mem x A) : Di_eq_d T x x :=
 /-- 任意两条过渡箭头可进一步移到同一指标。 -/
 theoremₛ Di_system_d.common_l {x y} (hx) (hy : M.mem y A) :
     ∃ i u v, Rd_entry_d u i p ∧ Rd_entry_d v i p ∧ Rd_entry_d x u T ∧ Rd_entry_d y v T := by
-  obtain_dep ⟨i, hi, hxi⟩ := h.index.2.1 x hx
-  obtain_dep ⟨j, hj, hyj⟩ := h.index.2.1 y hy
+  chaseₛ [h.index] at x as ⟨i, hi, hxi⟩
+  chaseₛ [h.index] at y as ⟨j, hj, hyj⟩
   obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j hi hj
   obtain_dep ⟨u, hu, hxu⟩ := h.total x i k hxi hik
   balance via [h.total y j k hyj hjk]
@@ -85,7 +85,7 @@ theoremₛ Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_ent
   refine ⟨?_, fun hr => ⟨i, u, v, hu, hv, hxu, hyv, hr⟩⟩
   rintro ⟨j, a, b, ha, hb, hxa, hyb, hab⟩
   obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j (h.index.bound_l hu).2 (h.index.bound_l ha).2
-  chaseₛ [h]
+  balance via [h]
 
 theoremₛ Di_system_d.rel_move_l {x y u} (hxu hy) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u y := by

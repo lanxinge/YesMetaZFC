@@ -13,16 +13,16 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 universe x
 
-noncomputable def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
-  body := R (.fvar .here) (.fvar (.there (.there .here)))
+noncomputable defₛ ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
+  body := R vₘ[.here] vₘ[.there (.there .here)]
 
-@[simp] theoremₛ ternary_apply_m (R : FormulaTemplate.Binary) {bound free}
+@[simp] theoremₛ ternary_apply_m (R) {bound free}
     (input parameter output : SetTerm bound free) : ternary_m R input parameter output = R input output := by
   simp [ternary_m, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     FormulaTemplate.apply_two_substituteMapped, Term.substituteMapped, VariableSubstitution.cons]
 
-noncomputable def minimum_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary) : FormulaTemplate.Binary where
-  body := ObjectMinimumRelation.template D (ternary_m R) (.fvar .here) (numₘ(0)) (.fvar (.there .here))
+noncomputable defₛ minimum_m (D : Delta0CodeDomain) (R) : FormulaTemplate.Binary where
+  body := ObjectMinimumRelation.template D (ternary_m R) vₘ[.here] (numₘ(0)) vₘ[.there .here]
 
 @[simp] theoremₛ minimum_apply_m (D : Delta0CodeDomain) (R)
     .. (input output) :
@@ -38,7 +38,7 @@ variable {T : SetTheory} (S : ObjectDiagonal.Support T) (R : FormulaTemplate.Bin
 include hp hn
 
 theoremₛ positive_m (n : Nat) :
-    Derives T [] (minimum_m S.core.code_domain R (numₘ(n)) (numₘ(f n) : Code)) := by
+    ⊢ₘ[T] (minimum_m S.core.code_domain R (numₘ(n)) (numₘ(f n) : Code)) := by
   rw [minimum_apply_m]
   apply ObjectMinimumRelation.positive S.core (ternary_m R) _ _ _ (S.numeral_domain _)
     (by simpa only [ternary_apply_m] using hp n)
@@ -46,8 +46,8 @@ theoremₛ positive_m (n : Nat) :
   simpa only [ternary_apply_m] using hn n k (Nat.ne_of_gt hk)
 
 theoremₛ unique_m {free} {Γ} (n) (point : SetOpenTerm free)
-    (h : Derives T Γ (minimum_m S.core.code_domain R (numₘ(n)) point)) :
-    Derives T Γ (point ≐ₘ numₘ(f n)) := by
+    (h : Γ ⊢ₘ[T] (minimum_m S.core.code_domain R (numₘ(n)) point)) :
+    Γ ⊢ₘ[T] (point ≐ₘ numₘ(f n)) := by
   rw [minimum_apply_m] at h
   apply ObjectMinimumRelation.unique S.core (ternary_m R) _ _ point _ h
     (ObjectRelationBinder.closed_three (ternary_m R) _ _ _ (by simpa only [ternary_apply_m] using hp n))
@@ -67,7 +67,7 @@ theoremₛ satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Mo
   rw [binary_satisfies, hi]
   constructor
   · intro h
-    let point : SetOpenTerm [SetSort.set] := .fvar .here
+    let point : SetOpenTerm [SetSort.set] := vₘ[.here]
     let premise := G (numₘ(n)) point
     have hpoint : point.eval ((Env.empty : Env 𝒩 [] []).pushFree (sort := SetSort.set) (output.eval env)) = output.eval env := rfl
     have proof : Derives T [premise] (point ≐ₘ numₘ(f n)) := by

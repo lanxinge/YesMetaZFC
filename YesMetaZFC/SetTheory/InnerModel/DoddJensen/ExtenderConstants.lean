@@ -22,11 +22,11 @@ set_predicate Dj_principal_d / dj_principal_m (κ δ A G T F m) in M using e :=
 end
 
 include Z in
-theoremₛ Dj_stock_d.constant_l {P : M.Domain → Prop} {H x}
+theoremₛ Dj_stock_d.constant_l {P} {H x}
     (pool : Dj_stock_d κ A G P) (ch : P H) (ah : M.MemberSubset A H) (cx : P x) (xa : M.mem x A) :
     ∃ f, M.mem f G ∧ Rs_const_d κ x f := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) (.bound 2)
+    code := closedₛ set! (_ x z) ⟪x = z⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have read i u : φ.denote ρ u i ↔ u = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
@@ -36,7 +36,7 @@ theoremₛ Dj_stock_d.constant_l {P : M.Domain → Prop} {H x}
   have eq {i u} (iu : Rd_entry_d i u g) := (read i u).mp (sel i u iu)
   refine ⟨g, (pool.read g).mpr ⟨fn.retarget_l (fun _ _ iu => (eq iu).symm ▸ xa), cg⟩, fun i hi => ?_⟩
   obtain_dep ⟨u, _, iu⟩ := fn.2.1 i hi
-  exact eq iu ▸ iu
+  balance [eq]
 
 namespace Dj_real_d
 variable (s : Dj_real_d k κ X θ δ Y j A G T F)

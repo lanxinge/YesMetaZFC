@@ -30,7 +30,7 @@ theoremₛ rr_rank_low_l {Γ Y S H k α V v}
   refine ⟨fun a b ha hb hav sub => ?_, fun a ha hav => ?_⟩
   · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     obtain_dep ⟨A, hA, hAb, bound⟩ := rr_capture_l I closed hΓ fk image pred hxa hb sub
-    exact (pred V v hVv b).mpr ⟨A, by balance [rank.subset_mem_l] , hAb⟩
+    balance [rank.subset_mem_l]
   · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     exact small a ha ((image a).mpr ⟨x, hΓ V hV x hx, hxa⟩)
 
@@ -47,16 +47,16 @@ theoremₛ rr_realize_rank_l {c Y S Γ H k α V}
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨α, hαΓ⟩⟩
   have en := ext.native_l I model.2.1
   obtain_dep ⟨B, F, hBΓ, hFΓ, cert⟩ := rank
-  obtain_dep ⟨B', hB', hBB⟩ := fk.1.2.2 B hBΓ
-  obtain_dep ⟨F', hF', hFF⟩ := fk.1.2.2 F hFΓ
+  chaseₛ [fk] at B as ⟨B', hB', hBB⟩
+  chaseₛ [fk] at F as ⟨F', hF', hFF⟩
   let b : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨B', hB'⟩
   let f : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨F', hF'⟩
   let η : Env (smdl_structure_l I (R := S) model.2.1) 2 := ⟨Fin.cases v (fun _ => a), fun _ => a⟩
   let ρ : Env (rt_model_l Γ nx) 2 := ⟨Fin.cases ⟨V, hVΓ⟩ (fun _ => ⟨α, hαΓ⟩), fun _ => ⟨α, hαΓ⟩⟩
-  let φ : Formula 1 5 := vc_matrix_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  let φ := set! (t F B X a) ⟪⌜vc_matrix_m⌝ₚ(a, X, B, F, t)⟫
   have read t (ht : M.mem t Γ) (z : (smdl_structure_l I (R := S) model.2.1).Domain) (htz : Rd_entry_d t z.val k) :
       Formula.satisfies (((η.push b).push f).push z) φ := by
-    have transfer := rr_realize_delta_l I hΓ nx model.2.1 fk pred φ (by simp -implicitDefEqProofs [φ])
+    have transfer := rr_realize_delta_l I hΓ nx model.2.1 fk pred φ (by closedₛ)
       (vc_matrix_delta_l ..) (((ρ.push ⟨B, hBΓ⟩).push ⟨F, hFΓ⟩).push ⟨t, ht⟩)
       (((η.push b).push f).push z) (Fin.cases htz (Fin.cases hFF (Fin.cases hBB (Fin.cases hV (fun _ => hα)))))
     exact transfer.mp ((vc_matrix_sat_l (ZF.modelsKP hZF) ..).mpr (cert t ht))

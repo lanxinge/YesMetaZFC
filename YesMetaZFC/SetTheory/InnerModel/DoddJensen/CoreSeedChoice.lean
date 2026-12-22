@@ -45,7 +45,7 @@ private theoremₛ dj_stage_seed_bound_l (Z) {s T D X U}
   have order := (ra_order_coherence_l (ZF.models_kpi_l Z) oa rep).2.1
   obtain_dep ⟨ν, type, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have oν := type.isOrdinal Z I order
-  obtain_dep ⟨j, hj⟩ := type.equinumerous Z I order
+  obtainₛ j from type.equinumerous Z I order
   have small : M.CardinalLessOrEqual I X ν := ⟨j, hj.1⟩
   obtain_dep ⟨Y, μ, oμ, bound, read⟩ := dj_finite_cover_l Z oν small [X, U, a, b, p, c, d, s]
   have take {y} (hy : M.mem y X) := (read y).mpr (.inl hy)
@@ -67,7 +67,7 @@ private theoremₛ dj_stage_seed_bound_l (Z) {s T D X U}
   obtainₛ i, inj := ⟪T ↪ Y⟫ using I via (tc.2.2 Y trY (extra (by simp)))
   obtain_dep ⟨f, fn⟩ := bound
   obtainₛ g, hg := ⟪f ∘ i⟫ via inj, fn
-  exact ⟨μ, g, oμ, hg⟩
+  balance via []
 
 /-- 只用测度是载体上的实际迹，不要求可迭代性或生成条件。 -/
 theoremₛ Dj_stage_d.la_zfc_l (Z) ..
@@ -89,7 +89,7 @@ theoremₛ Dj_stage_d.la_zfc_l (Z) ..
   obtain_dep ⟨x, u, hp₀, rfl, rfl⟩ := image_kpair_pull_l l (ZF.modelsKP Z).1 e ei full hp
   have st₀ : Dj_stage_d d x u := (la_inner_l Z tc.1).dj_stage_l L K stage
   have sub₀ : N.MemberSubset u x := fun y hy => sub (e y) hy
-  obtain_dep ⟨B, hB⟩ := ZF.tc_exists_l (kp_pair_l l) W s₀
+  obtainₛ B from ZF.tc_exists_l (kp_pair_l l) W s₀
   have bt : B = t := by balance [ei, tc_unique_l, Z.1, hB.image_l]
   obtain_dep ⟨μ, f, oμ, inj⟩ := dj_stage_seed_bound_l W st₀ sub₀ ⟨p, hp₀, hs₀⟩ hB
   have ac := la_wellordered_seed_choice_l W (S := t) (bt ▸ hB.1) oμ (bt ▸ inj) (la_model_all_l Z tc.1)
@@ -110,7 +110,7 @@ theoremₛ dj_choice_set_l (Z) {ω A}
         (M.mem x C ∧ M.mem x b) ∧ ∀ y, (M.mem y C ∧ M.mem y b) → y = x := by
     have mem {x y : N.Domain} := image_member_l e ei full (a := x) (b := y)
     obtain_dep ⟨c, choose⟩ := ZFC.choice_set_l W a (fun b hb => by
-      obtain_dep ⟨y, hy⟩ := hn (e b) (eq ▸ mem.mpr hb)
+      obtainₛ y from hn (e b) (eq ▸ mem.mpr hb)
       exact ((full b y).mp hy).imp fun _ h => h.1) (by
       intro b hb d hd₀ ne ⟨x, xb, xd⟩
       exact hd (e b) (eq ▸ mem.mpr hb) (e d) (eq ▸ mem.mpr hd₀) (fun h => ne (ei h)) ⟨e x, mem.mpr xb, mem.mpr xd⟩)
@@ -132,11 +132,11 @@ theoremₛ dj_choice_set_l (Z) {ω A}
     exact select base Subtype.val (fun _ _ eq => Subtype.ext eq)
       (la_full_l T K tc.1) a rfl (fun c => .inr ⟨s, ⟨D, X, U, code, mouse⟩, T, tc, c.property⟩)
 
-def dj_model_l (Z : M.Models ZF) (ω : M.Domain) : Structure.{u} :=
+defₛ dj_model_l (Z) (ω : M.Domain) : Structure.{u} :=
   rc_model_l Z (Dj_constructible_d (ZF.modelsKP Z) ω) (fun _ => dj_constructible_ordinal_l Z)
 
 /-- 候选并类的实际隶属结构满足原选择公理。 -/
-theoremₛ dj_model_choice_l (Z) (ω : M.Domain) :
+theoremₛ dj_model_choice_l (Z ω) :
     (dj_model_l Z ω).SatisfiesSentence Axioms.choice :=
   rc_model_choice_l (Z := Z) (P := Dj_constructible_d (ZF.modelsKP Z) ω)
     (ord := fun _ => dj_constructible_ordinal_l Z)

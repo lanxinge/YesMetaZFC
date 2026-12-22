@@ -17,33 +17,33 @@ inductive Term (depth : Nat) where
   deriving Repr
 namespace Term
 /-- 按 substitution 替换 bound 变量。 -/
-noncomputable def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable defₛ bind {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth) :
     Term sourceDepth → Term targetDepth
   | .bound entry => substitution entry
   | .free id => .free id
 /-- 在上下文顶部加入一个新 binder。 -/
-noncomputable def weaken {depth : Nat} (term : Term depth) : Term (depth + 1) :=
+noncomputable defₛ weaken {depth} (term : Term depth) : Term (depth + 1) :=
   term.bind (.bound ∘ Fin.succ)
 /-- 当前上下文顶部最新引入的 bound 变量。 -/
-noncomputable def newest {depth : Nat} : Term (depth + 1) :=
+noncomputable defₛ newest {depth} : Term (depth + 1) :=
   .bound 0
 /-- substitution 穿过一个 binder 时的 lifting。 -/
-noncomputable def liftSubstitution {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable defₛ liftSubstitution .. (substitution) :
     Fin (sourceDepth + 1) → Term (targetDepth + 1) :=
   Fin.cases newest fun entry => (substitution entry).weaken
 /-- 项中出现的自由变量编号。 -/
-noncomputable def freeSupport {depth : Nat} : Term depth → List FreeVarId
+noncomputable defₛ freeSupport {depth} : Term depth → List FreeVarId
   | .bound _ => []
   | .free id => [id]
 @[simp] theoremₛ freeSupport_bound {depth} (entry : Fin depth) : (Term.bound entry).freeSupport = [] :=
   rfl
 @[simp] theoremₛ freeSupport_free {depth} (id : FreeVarId) : (Term.free id : Term depth).freeSupport = [id] :=
   rfl
-@[simp] theoremₛ freeSupport_weaken {depth} (term : Term depth) :
+@[simp] theoremₛ freeSupport_weaken .. (term) :
     term.weaken.freeSupport = term.freeSupport := by
   cases term <;> rfl
 /-- 不引入自由变量的 substitution 保持项的自由变量支持。 -/
-theoremₛ freeSupport_bind_of_closed {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth)
+theoremₛ freeSupport_bind_of_closed .. (substitution)
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (term : Term sourceDepth) : (term.bind substitution).freeSupport = term.freeSupport := by
   cases term with
   | bound entry =>
@@ -58,10 +58,10 @@ theoremₛ liftSubstitution_closed .. (substitution hClosed) :
   · rfl
   · simpa [liftSubstitution] using hClosed previous
 /-- 纯集合论项的解释。 -/
-noncomputable def eval {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Term depth → ℳ.Domain
+noncomputable defₛ eval {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Term depth → ℳ.Domain
   | .bound entry => env.bound entry
   | .free id => env.free id
-@[simp] theoremₛ eval_weaken {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) (value : ℳ.Domain) (term) :
+@[simp] theoremₛ eval_weaken {ℳ} {depth} (env) (value : ℳ.Domain) (term) :
     eval (env.push value) term.weaken = eval env term := by
   cases term <;> rfl
 end Term
@@ -80,7 +80,7 @@ inductive Formula : Nat → Type where
   deriving Repr
 namespace Formula
 /-- 按 substitution 替换公式中的 bound 变量。 -/
-noncomputable def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable defₛ bind {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth) :
     Formula sourceDepth → Formula targetDepth
   | .falsum => .falsum
   | .truth => .truth
@@ -93,7 +93,7 @@ noncomputable def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourc
   | .forallE body => .forallE (bind (Term.liftSubstitution substitution) body)
   | .existsE body => .existsE (bind (Term.liftSubstitution substitution) body)
 /-- 公式中出现的自由变量编号。 -/
-noncomputable def freeSupport {depth : Nat} : Formula depth → List FreeVarId
+noncomputable defₛ freeSupport {depth} : Formula depth → List FreeVarId
   | .falsum => []
   | .truth => []
   | .mem left right => left.freeSupport ++ right.freeSupport
@@ -110,7 +110,7 @@ noncomputable def freeSupport {depth : Nat} : Formula depth → List FreeVarId
 noncomputable abbrev FreeClosed {depth : Nat} (formula : Formula depth) : Prop :=
   formula.freeSupport = []
 /-- 不引入自由变量的 substitution 保持公式的自由变量支持。 -/
-theoremₛ freeSupport_bind_of_closed {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth)
+theoremₛ freeSupport_bind_of_closed .. (substitution)
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (formula : Formula sourceDepth) :
     (formula.bind substitution).freeSupport = formula.freeSupport := by
   induction formula generalizing targetDepth with
@@ -220,14 +220,14 @@ structure Sentence where
 noncomputable abbrev Theory := Sentence → Prop
 namespace Structure
 /-- 一个结构满足纯句子。 -/
-noncomputable def SatisfiesSentence (ℳ : SetTheory.Structure.{u}) (sentence : Sentence) : Prop :=
+noncomputable defₛ SatisfiesSentence (ℳ : SetTheory.Structure.{u}) (sentence : Sentence) : Prop :=
   ∀ free : FreeVarId → ℳ.Domain,
     Formula.satisfies {
       bound := Fin.elim0
       free := free
     } sentence.formula
 /-- 一个外延结构满足纯理论中的全部句子。 -/
-noncomputable def Models (ℳ : SetTheory.Structure.{u}) (theory : Theory) : Prop :=
+noncomputable defₛ Models (ℳ) (theory : Theory) : Prop :=
   SetTheory.Extensional ℳ ∧
     ∀ sentence, theory sentence → SatisfiesSentence ℳ sentence
 end Structure

@@ -129,7 +129,7 @@ variable {F : Type} {d : F → List sort_m} (C : Symbols F)
 /-- 每个可读的公理地址都附有原理论的成员证明。 -/
 noncomputable abbrev Axioms (T : Theory (sig_m d)) := Nat → Option {p : Sentence (sig_m d) // T p}
 
-noncomputable def Axioms.Covers {T : Theory (sig_m d)} (ax : Axioms T) : Prop :=
+noncomputable defₛ Axioms.Covers {T : Theory (sig_m d)} (ax : Axioms T) : Prop :=
   ∀ ⦃p⦄, T p → ∃ i hp, ax i = some ⟨p,hp⟩
 
 noncomputable abbrev Checked (T : Theory (sig_m d)) (Δ : List sort_m) :=
@@ -164,7 +164,7 @@ noncomputable def align {T : Theory (sig_m d)} {Δ : List sort_m} (q : OpenFormu
   simp [align]
 
 -- 每个证书节点调用一个原有 Hilbert 构造子；代入项和上下文都由解码验证。
-noncomputable def proof_read {T : Theory (sig_m d)} (ax : Axioms T) (Δ : List sort_m) : Nat → Nat → Option (Checked T Δ)
+noncomputable defₛ proof_read .. (ax) (Δ : List sort_m) : Nat → Nat → Option (Checked T Δ)
   | 0, _ => none
   | k+1, n =>
     let p := data_l n
@@ -196,7 +196,7 @@ noncomputable def proof_read {T : Theory (sig_m d)} (ax : Axioms T) (Δ : List s
       return ⟨φ.substituteFree (subst_of ts),.free_substitution (subst_of ts) h⟩
     | _+6 => none
 
-private noncomputable def receives_d {T : Theory (sig_m d)} (ax : Axioms T) {Δ : List sort_m}
+private noncomputable defₛ receives_d {T : Theory (sig_m d)} (ax) {Δ : List sort_m}
     (p : OpenFormula (sig_m d) Δ) (c : Nat) : Prop :=
   ∀ k, c < k → ∃ h, proof_read C ax Δ k c = some ⟨p,h⟩
 
@@ -264,15 +264,15 @@ private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : a
       have er : f Θ = ret (subst_of (subst_args Θ ρ)) := by
         unfold f b ret
         rw [args_at_code,hx] <;> rfl
-      exact er.trans (congrArg ret (subst_roundtrip ρ))
+      balance [er.trans, congrArg, subst_roundtrip]
 
 /-- 证书必须解码为闭句 Hilbert 推导，且结论是矛盾。 -/
-noncomputable def refute (T : Theory (sig_m d)) (ax : Axioms T) (n : Nat) : Bool :=
+noncomputable defₛ refute (T : Theory (sig_m d)) (ax) (n : Nat) : Bool :=
   ((proof_read C ax [] (n+1) n).map (fun p => decide
     (fm_code C p.1 = fm_code C (.falsum : Sentence (sig_m d))))).getD false
 
-theoremₛ refute_sound {T} (ax : Axioms T) {n} (e : refute C T ax n = true) :
-    Derives T [] (.falsum : Sentence (sig_m d)) := by
+theoremₛ refute_sound .. (ax) {n} (e : refute C T ax n = true) :
+    ⊢ₘ[T] (.falsum : Sentence (sig_m d)) := by
   cases h : proof_read C ax [] (n+1) n with
   | none => simp [refute,h] at e
   | some p =>
@@ -281,7 +281,7 @@ theoremₛ refute_sound {T} (ax : Axioms T) {n} (e : refute C T ax n = true) :
 
 /-- 每个内在反证都能被某个自然数证书发现。 -/
 theoremₛ refute_complete .. (ha)
-    (h : Derives T [] (.falsum : Sentence (sig_m d))) : ∃ n, refute C T ax n = true := by
+    (h : ⊢ₘ[T] (.falsum : Sentence (sig_m d))) : ∃ n, refute C T ax n = true := by
   rcases h with ⟨p⟩
   change HilbertDerivation T [] (.falsum : Sentence (sig_m d)) at p
   obtain_dep ⟨c,hc⟩ := proof_complete C ha p

@@ -17,16 +17,16 @@ noncomputable def Gw_order_d (r : M.Domain → M.Domain → Prop) : Prop :=
   (∀ X, (∃ x, M.mem x X) → ∃ x, M.mem x X ∧ ∀ y, M.mem y X → x = y ∨ r x y) ∧
   ∀ x, ∃ I, ∀ y, M.mem y I ↔ r y x
 
-noncomputable def gw_pred_m {n} (φ : BinarySchema 0) (x y : Term n) : Formula 1 n := binary_pred_m φ Fin.elim0 x y
+noncomputable defₛ gw_pred_m {n} (φ : BinarySchema 0) (x y : Term n) : Formula 1 n := binary_pred_m φ Fin.elim0 x y
 derive_free_closed gw_pred_m
-theoremₛ gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x y : Term n) :
+theoremₛ gw_pred_sat_l (φ) (ρ : Env M 0) .. (η : Env M n) (x y) :
     Formula.satisfies η (gw_pred_m φ x y) ↔ φ.denote ρ (x.eval η) (y.eval η) := by
   rw [gw_pred_m, binary_pred_sat_l]
   apply Iff.of_eq
   apply congrArg (ClosedFormula.denote (M := M) φ.code)
-  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  balance via []
 
-noncomputable def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofFormula
+noncomputable defₛ gw_sentence_s (φ) : Sentence := Sentence.ofFormula
   (.conj (.forallE (.neg (gw_pred_m φ .newest .newest))) <|
     .conj (.forallE (.forallE (.forallE (.imp
       (.conj (gw_pred_m φ (.bound 2) (.bound 1)) (gw_pred_m φ (.bound 1) .newest)) (gw_pred_m φ (.bound 2) .newest))))) <|
@@ -36,7 +36,7 @@ noncomputable def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofF
           (Formula.existsMem .newest (Formula.forallMem (.bound 1)
             (.disj (Formula.extensionalEq (.bound 1) .newest) (gw_pred_m φ (.bound 1) .newest))))))
           (.forallE (.existsE (.forallE (.iff (.mem .newest (.bound 1)) (gw_pred_m φ .newest (.bound 2)))))))
-  (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+  (by closedₛ)
 
 theoremₛ gw_sentence_sat_l (hE : Extensional M) (φ ρ) :
     Formula.satisfies ρ (gw_sentence_s φ).formula ↔ Gw_order_d (φ.denote ρ) := by

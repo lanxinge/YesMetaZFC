@@ -46,13 +46,13 @@ theoremₛ gh_step_exists_l (hM : M.Models KP) {c X R H}
     · exact ⟨p,hp,O.refl p (generic.proper p hp).1,fun ha => (no ha).elim⟩
   obtain_dep ⟨r,hr,rp,ra⟩ := start
   rcases Classical.em (Dense_set_d M Q.val T.val Q.val a.val) with dense | no
-  · have dense' := (source.dense_code_l (kp_pair_l hM) hM.1 trans (ZF.modelsKP native) Q T Q a).mp dense
+  · have dense' := (fillₛ source.dense_code_l .. hM.1 trans (ZF.modelsKP native) Q T Q a).mp dense
     obtain_dep ⟨q,hq,qa,qr⟩ := generic.meets_below_l native O hr (fun s hs => dense'.2 s hs.1 hs.2.1)
     refine_pack ⟨q.val,q.property,hq,(edge q p T).mp
       (O.trans q r p (generic.proper q hq).1 (generic.proper r hr).1 (generic.proper p hp).1 qr rp),?_,?_⟩
     · intro ha
       balance [Iff.mp, edge, O.trans, And.left, generic.proper, ra]
-    · exact fun _ => (image_member_l Subtype.val inj full).mpr qa
+    · balance [image_member_l]
   · exact_pack ⟨r.val,r.property,hr,(edge r p T).mp rp,fun ha => (edge r a T).mp (ra ha),fun h => (no h).elim⟩
 
 variable (hZFC : M.Models ZFC)
@@ -73,9 +73,9 @@ theoremₛ gh_hull_l {ω c X R u C S T D K H B}
   obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
   have countT := ZF.countable_product_l I hZF hw (scode_countable_l I hZF hw skolem.codes) ⟨id,identity.1⟩ skolem.labels
   obtain_dep ⟨C₀,all,_⟩ := ZFC.cc_all_l I hZFC hw X
-  obtain_dep ⟨C₁,closed,read⟩ := ZFC.fc_club_refine_l I hZFC hw skolem.params skolem.domain skolem.graph countT all
+  obtain_dep ⟨C₁,closed,read⟩ := fillₛ ZFC.fc_club_refine_l via [skolem.params, skolem.domain, skolem.graph]
   let ρ : Env M 3 := ⟨fun i => [Q.val,V.val,H].get i,fun _ => H⟩
-  let φ : UnarySchema 5 := { code := closedₛ gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ set! (q a p Q T H) ⟪⌜gh_step_m⌝ₚ(Q, T, H, p, a, q)⟫ }
   have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q.val V.val H p a q := readₛ gh_step_sat_l hZF.1 ..
   obtain_dep ⟨C₂,club,witness⟩ := ZFC.bw_club_l I hZFC hw closed φ ρ
   obtain_dep ⟨N,hN,inside⟩ := club.unbounded B sub count
@@ -131,8 +131,8 @@ theoremₛ gh_model_l {ω c X R N d S H} (hw : M.IsOmega ω)
   let j : A.Domain → B.Domain := fun x => ⟨x.val,model.subset x.val x.property⟩
   have element : Pe_d j := fun φ hc ρ => (selem_source_l I hZF hw model elem φ hc
     (image_env_l j ρ) ρ (fun _ => rfl)).symm
-  have small := smem_sub_l I source model
-  have ext := (selem_sigma1_sub_l I hZF hw source model elem).extensional_l hZF.1 trans
+  haveₛ small := smem_sub_l via []
+  have ext := (fillₛ selem_sigma1_sub_l via []).extensional_l hZF.1 trans
   have hA : Extensional A := ⟨fun x y same => Subtype.ext (ext x.val x.property y.val y.property (fun z hz =>
     (smem_member_l I small.1 small.2 ⟨z,hz⟩ x).symm.trans
       ((same ⟨z,hz⟩).trans (smem_member_l I small.1 small.2 ⟨z,hz⟩ y))))⟩
@@ -160,8 +160,8 @@ theoremₛ gh_model_l {ω c X R N d S H} (hw : M.IsOmega ω)
     refine ⟨fun p hp => (em_entry_l hA native.1 j element p p V).mpr
       (O.refl (j p) ((em_member_l j element p P).mp hp)),?_,?_⟩
     · intro p q r hp hq hr pq qr
-      exact (em_entry_l hA native.1 j element p r V).mpr (O.trans (j p) (j q) (j r)
-        ((em_member_l j element p P).mp hp) ((em_member_l j element q P).mp hq) ((em_member_l j element r P).mp hr)
+      exact (em_entry_l hA native.1 j element p r V).mpr (fillₛ O.trans .. ((em_member_l j element p P).mp hp)
+        ((em_member_l j element q P).mp hq) ((em_member_l j element r P).mp hr)
         ((em_entry_l hA native.1 j element p q V).mp pq) ((em_entry_l hA native.1 j element q r V).mp qr))
     · intro p hp pp
       exact Subtype.ext (congrArg (fun x : B.Domain => x.val) (O.zero (j p) ((em_member_l j element p P).mp hp)
@@ -169,7 +169,7 @@ theoremₛ gh_model_l {ω c X R N d S H} (hw : M.IsOmega ω)
   have dense (D : A.Domain) (hd : Dense_set_d A P V P D) : Dense_set_d M Q.val T.val Q.val D.val := by
     let ρ : Env A 3 := ⟨fun i => [P,V,D].get i,fun _ => P⟩
     have moved := (dense_set_sat_l B native.1 (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 0) (.bound 2)).mp
-      ((element (dense_set_m (.bound 0) (.bound 1) (.bound 0) (.bound 2)) (by simp -implicitDefEqProofs) ρ).mp
+      ((element (dense_set_m (.bound 0) (.bound 1) (.bound 0) (.bound 2)) (by closedₛ) ρ).mp
         ((dense_set_sat_l A hA ρ (.bound 0) (.bound 1) (.bound 0) (.bound 2)).mpr hd))
     exact (source.dense_code_l I hZF.1 trans (ZF.modelsKP native) Q T Q (j D)).mpr moved
   refine_pack ⟨model,elem,hQ,hT,hAZF,good,?_,?_,?_,?_⟩
@@ -178,7 +178,7 @@ theoremₛ gh_model_l {ω c X R N d S H} (hw : M.IsOmega ω)
   · intro p q hp hq pq
     balance [upward p.val q.val, Iff.mp, member, edge, p.property, q.property]
   · intro p q hp hq
-    obtain_dep ⟨r,hr,hH,rp,rq⟩ := directed p.val q.val p.property q.property hp hq
+    obtain_dep ⟨r,hr,hH,rp,rq⟩ := fillₛ directed .. p.property q.property hp hq
     exact ⟨⟨r,hr⟩,hH,(edge ⟨r,hr⟩ p V).mpr rp,(edge ⟨r,hr⟩ q V).mpr rq⟩
   · intro p hp D hd
     obtain_dep ⟨E,global,read⟩ := dense_globalize_l hAZF order (good p hp).1 hd
@@ -224,12 +224,12 @@ theoremₛ Gh_model_d.collapse_l {ω c X R N d S Q T H} (hw : M.IsOmega ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (certificate : Zc_model_d I ω c X R)
     (h : Gh_model_d hZF ω c X R N d S Q T H) (count : M.CardinalLessOrEqual I N ω) :
     ∃ B F j e V P U G, Gh_collapse_d hZF ω c X N d Q T H B F j e V P U G := by
-  have small := smem_sub_l I source h.submodel
+  haveₛ small := smem_sub_l via [h.submodel]
   obtain_dep ⟨B,F,bt,collapse,_⟩ := mc_collapse_l (ZF.models_kpi_l hZF)
-    ((selem_sigma1_sub_l I hZF hw source h.submodel h.elementary).extensional_l hZF.1 trans)
-  obtain_dep ⟨e,V,j,model,forward,inverse,entries,back⟩ := mc_smaps_l hZF hw collapse small
+    ((fillₛ selem_sigma1_sub_l via [h.submodel, h.elementary]).extensional_l hZF.1 trans)
+  obtain_dep ⟨e,V,j,model,forward,inverse,entries,back⟩ := fillₛ mc_smaps_l via []
   have embedding := back.target_sub_l I hZF.1 h.submodel h.elementary
-  have theory := certificate.pull_l hZF hw model.1 embedding
+  haveₛ theory := certificate.pull_l via [model.1]
   let A := smdl_structure_l I (R := S) h.submodel.target.2.1
   let C := smdl_structure_l I (R := V) model.1.2.1
   have native := ZFC.models_zf_l (theory.native_l I hZF hw)
@@ -251,7 +251,7 @@ theoremₛ Gh_model_d.collapse_l {ω c X R N d S Q T H} (hw : M.IsOmega ω)
       let a₀ : A.Domain := ⟨a,(collapse.function.bound_l ax).1⟩
       exact ⟨a₀,ha,Subtype.ext (forward.1.1.1.2 _ _ _ (values a₀) ax)⟩
     · rintro ⟨a,ha,rfl⟩
-      exact (members (f a).val).mpr ⟨(f a).property,a.val,values a,ha⟩
+      balance via []
   have generic := em_generic_l h.native.1 (ZF.modelsKP native) f elem h.generic
     (fun x hx => by
       obtain ⟨a,rfl⟩ := onto x
@@ -273,7 +273,7 @@ theoremₛ Gh_collapse_d.accepted_l {ω c X N d Q T H B F j e V P U G p x}
   · exact fun hp => (h.members x).mpr ⟨(h.collapse.function.bound_l px).2,p,px,hp⟩
   · intro hx
     obtain_dep ⟨_,q,qx,hq⟩ := (h.members x).mp hx
-    exact h.collapse.injective q p x qx px ▸ hq
+    balance [h.collapse.injective]
 
 /-- 传递坍塌自动含有真实 ω；返回图和坍塌图逐点固定全部内部自然数。 -/
 theoremₛ Gh_collapse_d.numbers_l {ω c X R N d Q T H B F j e V P U G}

@@ -12,13 +12,13 @@ set_option autoImplicit false
 variable {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 
 theoremₛ total_m (m n : Term signature_m [] Δ .num) :
-    Derives T Γ (Logic.Arithmetic.Pairing.domain_m m n) := by
+    Γ ⊢ₘ[T] (Logic.Arithmetic.Pairing.domain_m m n) := by
   apply Completeness.derives_m
   intro ℳ _ η
   balance [Iff.mpr, domain_sat_m, Pairing.total_m]
 
 theoremₛ functional_m (m n p q : Term signature_m [] Δ .num) :
-    Derives T Γ (.imp (Logic.Arithmetic.Pairing.graph_m m n p)
+    Γ ⊢ₘ[T] (.imp (Logic.Arithmetic.Pairing.graph_m m n p)
       (.imp (Logic.Arithmetic.Pairing.graph_m m n q) (.equal p q))) := by
   apply Completeness.derives_m
   intro ℳ _ η

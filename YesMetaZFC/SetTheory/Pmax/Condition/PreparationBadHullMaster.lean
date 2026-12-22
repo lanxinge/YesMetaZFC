@@ -46,7 +46,7 @@ theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
   have uc := (early.1 u).mp uv.1
   have uP := (lcoll_on_sub_l K sub early whole).1 u uv.1
   have vu : M.MemberSubset v u := ((early.2.2 u v).mp uv.2.2).2.2
-  obtainₛ r, hr := ⟪p ∪ u⟫
+  letₛ r := ⟪p ∪ u⟫
   have cross x y z a b (axy : KPair_d M a x y) (bxz : KPair_d M b x z)
       (ap : M.mem a p) (bu : M.mem b u) : y = z := by
     obtain_dep ⟨ξ,γ,hx,ξδ,_,_⟩ := uc.2.1 x z ⟨b,bxz,bu⟩
@@ -114,7 +114,7 @@ theoremₛ co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t}
     (hw) (hκ : M.IsHartogsNumber I κ ω) (sub early whole pP) (ns : Name_d M B s) (nt : Name_d M B t)
     (yes : Mem_force_d M P Q P p s t) :
     ∃ v, M.mem v B ∧ Co_lcoll_prefix_d δ p v ∧ Mem_force_d M B R B v s t := by
-  obtain_dep ⟨v,vB,cut,join⟩ := co_lcoll_prefix_l CM hw sub early whole pP
+  obtain_dep ⟨v,vB,cut,join⟩ := fillₛ co_lcoll_prefix_l via []
   refine ⟨v,vB,cut,?_⟩
   apply Classical.byContradiction
   intro no
@@ -177,7 +177,7 @@ theoremₛ co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r 
   let ZE := preserves_zf_l O Z g
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) sub middle bounded
   obtain_dep ⟨U,gu,d,p,a,e,j,du,pg,agree,av,ev,_,_,_,_,ji,jf,jc,keep,values⟩ :=
-    co_lcoll_factor_over_l CM hw hκ sub middle bounded g
+    (fillₛ co_lcoll_factor_over_l via [])
   let F := extension_l M Z C S C U
   let ZF₀ := preserves_zf_l Oγ Z gu
   obtain_dep ⟨_,bγ,ebγ,bγC,top⟩ := lcoll_on_order_l Z middle
@@ -185,30 +185,29 @@ theoremₛ co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r 
     ⟨fun h => (ebγ x h).elim,fun h => (empty x h).elim⟩
   have bU : U b := beq ▸ gu.upward d bγ du bγC (top d (gu.proper d du).1)
   have rU := (agree r rC).mpr (g.upward q r qG (incl.1 r rC) qr.2.2)
-  have cv := check_map_change_l Oγ Z gu du bU a av κ c check
+  haveₛ cv := check_map_change_l via [av]
   obtain_dep ⟨H,vH⟩ := name_value_l (R := S) (z := C) (U := U) nμ
   obtain_dep ⟨D,vD⟩ := name_value_l (R := S) (z := C) (U := U) ns
   obtain_dep ⟨f,vf⟩ := name_value_l (R := S) (z := C) (U := U) nν
   obtain_dep ⟨T,vT⟩ := name_value_l (R := S) (z := C) (U := U) nσ
   have image t X (v : Qval_d M C S C U t X) : Qval_d M L Q L G t (j X) := by
-    obtain_dep ⟨Y,hY⟩ := name_value_l (R := Q) (z := L) (U := G) (incl.2.2.2.2 t (qval_name_l v))
+    obtainₛ Y from name_value_l (R := Q) (z := L) (U := G) (incl.2.2.2.2 t (qval_name_l v))
     exact (values t X Y v hY).symm ▸ hY
   have cv' : Qval_d M L Q L G c (e κ) := jc κ ▸ image c (a κ) cv
   let ξ := co_bad_proj_env_l (N := F) (a κ) H D f T
   have read : ∀ i, Qval_d M C S C U ((co_bad_proj_env_l c μ s ν σ).bound i) (ξ.bound i) :=
     Fin.cases cv (Fin.cases vH (Fin.cases vD (Fin.cases vf (fun _ => vT))))
   have closed : co_bad_proj_m.FreeClosed := by balance [co_bad_projection_m_freeClosed, Eq.refl]
-  have sat := (forcing_closed_truth_l Z Oγ gu co_bad_proj_m closed (co_bad_proj_env_l c μ s ν σ)
-    ξ read).mp ⟨r,rU,proj⟩
+  have sat := (fillₛ forcing_closed_truth_l via [read]).mp ⟨r,rU,proj⟩
   have d : Co_bad_projection_d (kp_pair_l (ZF.modelsKP ZF₀)) (a κ) H D f T :=
     (co_bad_projection_sat_l (kp_pair_l (ZF.modelsKP ZF₀)) ZF₀.1 ξ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp sat
   have kept := (keep T).mp d.2.1
   rw [← jc κ] at kept
   have d' : Co_bad_projection_d (kp_pair_l (ZF.modelsKP ZE)) (e κ) (j H) (j D) (j f) (j T) :=
-    jc κ ▸ co_bad_projection_image_l ZF₀ ZE j ji jf d kept
+    jc κ ▸ (fillₛ co_bad_projection_image_l via [])
   obtain_dep ⟨Y,vY⟩ := name_value_l (R := Q) (z := L) (U := G) nτ
-  let φ : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
+  let φ := set! (x σ τ) ⟪⌜ns_inter_stat_m⌝ₚ(x, σ, τ)⟫
   let ρ : Env M 3 := ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => L⟩
   let ξ' : Env E 3 := ⟨Fin.cases (e κ) (Fin.cases (j T) (fun _ => Y)),fun _ => Y⟩
   have h := (forcing_closed_truth_l Z O g φ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) ρ ξ'
@@ -237,10 +236,10 @@ theoremₛ co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ �
   let E := extension_l M Z P R P G
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) sub' bounded whole
   obtain_dep ⟨U,gu,d,p,a,e₀,j,du,pg,agree,av,ev₀,_,_,_,_,ji,jf,jc,keep,values⟩ :=
-    co_lcoll_factor_over_l CM hw hκ sub' bounded whole g
+    (fillₛ co_lcoll_factor_over_l via [])
   have qb := (agree q qr.1).mpr qg
   obtain_dep ⟨a₀,H,D,f,T,Y,X,vκ,vH,vD,vf,vT,vY,old,stat,sT,sY⟩ :=
-    co_lcoll_bad_proj_recover_l CM hw hκ sub middle bounded empty check nμ ns nν nσ nτ rC proj qr hit gu qb
+    (fillₛ co_lcoll_bad_proj_recover_l via [])
   obtain_dep ⟨_,b₀,eb,b₀L,top⟩ := lcoll_on_order_l Z bounded
   have beq : b₀ = b := Z.1.eq_of_same_members _ _ fun x => ⟨fun h => (eb x h).elim,fun h => (empty x h).elim⟩
   have bu : U b := beq ▸ gu.upward d b₀ du b₀L (top d (gu.proper d du).1)
@@ -328,7 +327,7 @@ theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν 
   have vBad : Qval_d M P J P G μ₀ Bad := eq ▸ vZ₀
   obtain_dep ⟨a,ha,_,_⟩ := zf_check_l M Z (g.proper b bg).1 α
   have va := ev α a ha
-  let φ : Formula 1 4 := .conj (.mem (.bound 0) (.bound 1)) (.mem (.bound 2) (.bound 3))
+  let φ := set! (x y z u) ⟪x ∈ y ∧ z ∈ u⟫
   have closed : φ.FreeClosed := ⟨⟨rfl,rfl⟩,rfl,rfl⟩
   let ρ : Env M 4 := ⟨Fin.cases μ₀ (Fin.cases s (Fin.cases a (fun _ => τ))),fun _ => μ₀⟩
   let ξ : Env E 4 := ⟨Fin.cases Bad (Fin.cases D (Fin.cases (e α) (fun _ => Y))),fun _ => Bad⟩
@@ -346,7 +345,7 @@ theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν 
   have fv := (forces_regular_l O Z φ ρ names).1 p p₂ (g.proper p pg).1 p₂p force
   obtain_dep ⟨m,n⟩ := (forces_conj_l (.mem (.bound 0) (.bound 1)) (.mem (.bound 2) (.bound 3)) ρ p₂).mp fv
   have m₂ : Mem_force_d M P J P p₂ μ₀ s := by balance [Iff.mp, forces_mem_l, Z.1]
-  obtain_dep ⟨p₀,p₀B,cut,force₀⟩ := co_lcoll_prefix_mem_l CM hw hκ δΛ early whole p₂q.1 nμ₀.1 ns m₂
+  obtain_dep ⟨p₀,p₀B,cut,force₀⟩ := fillₛ co_lcoll_prefix_mem_l via [p₂q.1, nμ₀.1]
   exact_pack ⟨α,X,X₀,A,p₂,p₀,μ₀,a,ακ,xK,xsmall,xC,qX,tr,read₀,small₀,readA,smallA,p₂q,pm,lower,nμ₀,ha,m₂,
     by balance [Iff.mp, forces_mem_l, Z.1] ,p₀B,cut,force₀⟩
 

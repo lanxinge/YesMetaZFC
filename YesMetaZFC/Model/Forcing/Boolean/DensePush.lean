@@ -87,7 +87,7 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
   refine ⟨?_,?_,?_,?_,?_⟩
   · rintro q ⟨hq,p,x,_,px,xq⟩
     exact ⟨hq,fun eq => (h.domain p x px).2.2.2 (L.zero x (h.domain p x px).2.2.1 (eq ▸ xq))⟩
-  · obtain_dep ⟨p,hp⟩ := generic.inhabited
+  · obtainₛ p from generic.inhabited
     obtain_dep ⟨x,px⟩ := h.total p (generic.proper p hp).1 (generic.proper p hp).2
     exact_pack ⟨x,(h.domain p x px).2.2.1,p,x,hp,px,L.refl x (h.domain p x px).2.2.1⟩
   · rintro q r ⟨hq,p,x,hp,px,xq⟩ hr qr
@@ -101,9 +101,8 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
       by balance [L.trans, (h.domain t y ty).2.2.1, h.mono]⟩
   · rintro q ⟨hq,p,x,hp,px,xq⟩ D dense
     let ρ : Env M 4 := ⟨fun i => [F,D,S,Q].get i,fun _ => D⟩
-    let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE (.conj
-      (entry_m (.bound 2) (.bound 1) (.bound 3)) (.conj (.mem .newest (.bound 6))
-        (.conj (.mem .newest (.bound 4)) (entry_m (.bound 1) .newest (.bound 5)))))) }
+    let φ : UnarySchema 4 := { code := closedₛ set! (x y z u v) ⟪∃ w t, ⌜entry_m⌝ₚ(x, w, y) ∧ t ∈ v ∧
+      t ∈ z ∧ ⌜entry_m⌝ₚ(w, t, u)⟫ }
     have sat r : φ.denote ρ r ↔ ∃ y t, Entry_d M r y F ∧ M.mem t Q ∧ M.mem t D ∧ Entry_d M y t S := by
       simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         entry_sat_l M hZF.1,Formula.satisfies_mem_iff]; rfl
@@ -111,10 +110,10 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
       intro r rp
       obtain_dep ⟨s,rs⟩ := h.total r rp.1 rp.2.1
       have hs := (h.domain r s rs).2.2
-      have sq := L.trans s x q hs.1 (h.domain p x px).2.2.1 hq (h.mono r p s x rs px rp.2.2) xq
+      haveₛ sq := L.trans via [hs.1, (h.domain p x px).2.2.1, h.mono r p s x rs px rp.2.2]
       obtain_dep ⟨t,ts,td⟩ := dense s ⟨hs.1,hs.2,sq⟩
       obtain_dep ⟨v,y,vr,vy,yt⟩ := h.lower_l L ha rs ts
-      exact_pack ⟨v,vr,y,t,vy,ts.1,td,yt.2.2⟩)
+      balance [ts.1, yt.2.2])
     balance via []
 
 /-- 同一泛型先回拉、再取像的向上闭包，精确恢复全部原条件。 -/
@@ -125,12 +124,11 @@ theoremₛ Dmap_at_d.push_pull_l {H} (generic : Generic_d M Q S w H) (ha : H a) 
   constructor
   · rintro ⟨hq,p,x,⟨y,py,hy⟩,px,xq⟩
     have eq := h.functional p y x py px
-    exact generic.upward x q (eq ▸ hy) hq xq
+    balance [generic.upward]
   · intro hq
     obtain_dep ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
     let ρ : Env M 3 := ⟨fun i => [F,S,q].get i,fun _ => q⟩
-    let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
-      (entry_m .newest (.bound 1) (.bound 2)) (entry_m (.bound 1) (.bound 4) (.bound 3))) }
+    let φ : UnarySchema 3 := { code := closedₛ set! (u y z t) ⟪∃ x, ⌜entry_m⌝ₚ(x, u, y) ∧ ⌜entry_m⌝ₚ(u, t, z)⟫ }
     have sat x : φ.denote ρ x ↔ ∃ p, Entry_d M p x F ∧ Entry_d M x q S := by
       simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
     obtain_dep ⟨x,hx,p,px,xq⟩ := generic_pick_l hZF generic ⟨3,φ,ρ,sat⟩ hr (by
@@ -157,7 +155,7 @@ theoremₛ Dmap_at_d.push_image_l {N : Structure.{v}} (hM : Extensional M) (hN :
   · rintro ⟨hq,p,x,⟨r,hr,rfl⟩,px,xq⟩
     obtain ⟨t,ht,rfl⟩ := covers q hq
     obtain_dep ⟨y,ry⟩ := h.total r (proper r hr).1 (proper r hr).2
-    have eq := moved.functional (e r) x (e y) px ((edge r y F).mp ry)
+    haveₛ eq := moved.functional .. px ((edge r y F).mp ry)
     exact ⟨t,⟨ht,r,y,hr,ry,(edge y t S).mpr (eq ▸ xq)⟩,rfl⟩
   · rintro ⟨q,⟨hq,p,x,hp,px,xq⟩,rfl⟩
     exact_pack ⟨(em_member_l e elem q Q).mp hq,e p,e x,⟨p,hp,rfl⟩,(edge p x F).mp px,(edge x q S).mp xq⟩

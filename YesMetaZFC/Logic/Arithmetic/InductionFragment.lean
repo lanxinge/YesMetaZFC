@@ -31,13 +31,13 @@ theoremₛ extends_m {F G : Class_m} (inc : ∀ {Δ} (φ : OpenFormula σ (N :: 
 variable {T : Theory σ} {F : Class_m} {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ (N :: Δ)}
 
 theoremₛ rule_m (hT : Theory.Extends T (theory_m F)) (hφ : F φ)
-    (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
+    (h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext N Γ) (.imp φ (φ.substituteFree PA.next_m))) :
-    Derives T Γ (φ.forallFreeTop N) :=
+    Γ ⊢ₘ[T] (φ.forallFreeTop N) :=
   PA.induction_from_m (Metatheory.Derives.forall_close_open _ (Derives.theory_axiom (hT (.induction φ hφ)))) h₀ h₁
 
 theoremₛ term_m (hT hφ h₀ h₁) (t : OpenTerm σ Δ N) :
-    Derives T Γ (φ.instantiateFreeTop t) := by
+    Γ ⊢ₘ[T] (φ.instantiateFreeTop t) := by
   simpa only [Formula.forallFreeTop, Formula.instantiateTop_abstractFreeTop] using Derives.forall_elim t (rule_m hT hφ h₀ h₁)
 
 end YesMetaZFC.Logic.Arithmetic.Fragment

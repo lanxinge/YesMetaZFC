@@ -33,17 +33,17 @@ theoremₛ nm_support_sections_l {ω κ θ X S G α β t}
   obtainₛ E, he := ⟪m ⟶ κ⟫ using I
   have fd s := (hd s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have fe z := (he z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtain_dep ⟨f,ff,tf⟩ := nm_component_rep_l Z space funs term bv fe (cover 0)
+  obtain_dep ⟨f,ff,tf⟩ := fillₛ nm_component_rep_l via [cover 0]
   obtainₛ H, hh := ⟪κ ⟶ X⟫ using I
   obtain_dep ⟨g,fg,split⟩ := nm_curry_l Z (hw.members_areOrdinals kp n hn) hm fd fe (fn0_of_function_l kp ff) hh
-  have κθ := ZF.v_ordinal_height_l Z rank hκ κX
+  haveₛ κθ := ZF.v_ordinal_height_l via []
   obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
   have owned h (hm : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hh h).mp hm)).choose_spec.2.2
   have gx := fg.mono_target_l I owned
-  obtain_dep ⟨u,h,ht,ue,read⟩ := nm_component_term_l Z space funs κX hn ae ei aα fd gx
+  obtain_dep ⟨u,h,ht,ue,read⟩ := fillₛ nm_component_term_l via []
   obtain_dep ⟨k,s,_,ts,_,_⟩ := term
   exact_pack ⟨A,B,n,m,e,v,D,E,f,g,u,aα,hn,hm,bs,ae,app,bv,ei,vi,fd,fe,ff,gx,ht,
-    ⟨k,s,ts,cover 0 k s ts⟩,⟨h,e,ue,fun _ _ ia => ae.1.1.output_mem_of_pairMember ia⟩,tf,read,split⟩
+    ⟨k,s,ts,cover 0 k s ts⟩,⟨h,e,ue,fun _ _ ia => by chaseₛ⟩,tf,read,split⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

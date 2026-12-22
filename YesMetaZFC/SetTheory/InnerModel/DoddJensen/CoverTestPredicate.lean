@@ -62,12 +62,12 @@ theoremₛ Dj_target_m.los_l : Dj_pred_los_d t.toDj_collapse_m h.model t.model :
   constructor
   · intro s f y fw out
     obtain_dep ⟨q,qw,qr,const⟩ := t.constant_l Z s t.fixed
-    let ρ : Env M 2 := ⟨Fin.cases y (fun _ => R),fun _ => R⟩
+    let ρ := envₛ[y, R]
     have test := t.delta_l Z s (n := 2) (φ := .mem .newest (.bound 1)) (.mem ..) ⟨rfl,rfl⟩
-      (Fin.cases f (fun _ => q)) (Fin.cases fw (fun _ => qw)) ρ (Fin.cases out (fun _ => qr))
+      (Fin.cases f (fun _ => q)) (by rowₛ) ρ (by rowₛ)
     refine (s.win.inter_l Z (s.win.principal_l Z s.coord) test).mono_l ?_
     intro i hit x ix
-    exact hit.2 (Fin.cases x (fun _ => R)) (Fin.cases ix (fun _ => const i hit.1))
+    exact hit.2 (Fin.cases x (fun _ => R)) (by rowₛ)
   intro s n f fw φ pr cl
   obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((s.win.pool _).mp (fw j)).2
   obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.select_l Z h.omega h.ordinal h.level

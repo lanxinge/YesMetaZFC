@@ -36,7 +36,7 @@ theoremₛ zero_evaluation (h𝒩)
   rw [zero_term_code h𝒩] at h ⊢
   exact h
 
-noncomputable def successorOperation : BinaryTerm := Sₘ(.fvar .here)
+noncomputable def successorOperation : BinaryTerm := Sₘ(vₘ[.here])
 
 theoremₛ successor_binary_evaluation (h𝒩) :
     BinaryEvaluates 𝒩 successorOperation := by
@@ -93,10 +93,10 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def pairingOperation : BinaryTerm := godel_pairₘ(.fvar .here, .fvar (.there .here))
+noncomputable def pairingOperation : BinaryTerm := godel_pairₘ(vₘ[.here] , vₘ[.there .here])
 noncomputable def pairingPolynomial (lower : Bool) : BinaryTerm :=
-  let left : BinaryTerm := .fvar .here
-  let right : BinaryTerm := .fvar (.there .here)
+  let left : BinaryTerm := vₘ[.here]
+  let right : BinaryTerm := vₘ[.there .here]
   if lower then natural_addition_term (natural_exponentiation_term right numₘ(2)) left
   else natural_addition_term (natural_addition_term (natural_exponentiation_term left numₘ(2)) left) right
 
@@ -116,8 +116,8 @@ theoremₛ pairing_polynomial_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
       · exact Or.inr h
     exact (pairing_spec h𝒩 hl hr).2.2 hReverse
 
-noncomputable def pairingLeftNatural : SetOpenFormula [.set,.set,.set] := (.fvar (.there .here)) ∈ₘ ωₘ
-noncomputable def pairingRightNatural : SetOpenFormula [.set,.set,.set] := (.fvar (.there (.there .here))) ∈ₘ ωₘ
+noncomputable def pairingLeftNatural : SetOpenFormula [.set,.set,.set] := vₘ[.there .here] ∈ₘ ωₘ
+noncomputable def pairingRightNatural : SetOpenFormula [.set,.set,.set] := vₘ[.there (.there .here)] ∈ₘ ωₘ
 
 theoremₛ pairing_branch_derives (lower) : Derives intrinsic_zfc_theory []
     (.imp pairingLeftNatural (.imp pairingRightNatural (.imp ((pairingGuard lower).weakenFree SetSort.set)
@@ -185,7 +185,7 @@ theoremₛ pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_t
     · exact hOrder.1 hGuard
   have hPoly := pairing_polynomial_evaluation h𝒩 lower hl hr hf hFirst hs hSecond
   have hg : PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 (pairingPolynomial lower) left right) result :=
-    (pairing_polynomial_value h𝒩 lower hl hr hGuard) ▸ hResult
+    (fillₛ pairing_polynomial_value via []) ▸ hResult
   have hP : ProvableCode 𝒩 (formula 𝒩 values (ObjectNumeralEvaluation.body (pairingPolynomial lower))) := by
     change ProvableCode 𝒩 (evaluationCode 𝒩 (pairingPolynomial lower) first second result)
     rw [evaluationCode_eq]
@@ -214,7 +214,7 @@ theoremₛ pairing_term_evaluation (h𝒩)
 
 theoremₛ pairing_evaluation_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural
-      (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph pairingOperation (.fvar .here)) : SetSentence) := by
+      (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph pairingOperation vₘ[.here]) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   apply (forallNatural_satisfies _ _).mpr

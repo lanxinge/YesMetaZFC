@@ -36,7 +36,7 @@ theoremₛ Eg_hull_d.low_image_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
   have inc := ja_value_mono_l K cut.above lv cut.level
   have dv := ((ht d).mp db).1
   have src := ja_generated_source_l Z hw cut.ordinal cut.level (inc _ dv)
-  have low := ja_generated_source_l Z hw lb.1 lv dv
+  haveₛ low := ja_generated_source_l via [lb.1]
   have tr := ja_value_trans_l K lv
   have tv : M.TransitiveSet V' := by
     transferₛ from tr via emb.delta using [vv] reading Formula.satisfies_isTransitive_iff
@@ -48,7 +48,7 @@ theoremₛ Eg_hull_d.low_image_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     obtain_dep ⟨D,dv',sp⟩ := low.space n nw
     obtain_dep ⟨D',_,dd⟩ := emb.inject.1.2.2 D (inc _ dv')
     have sp' := src.space_l Z hw emb dz nw sp dd
-    obtain_dep ⟨Q,qv,_,law⟩ := cut.low_graph_l Z hw ld lb lv ht db num dv' fx (fn.at_l Z.1 sp)
+    obtain_dep ⟨Q,qv,_,law⟩ := fillₛ cut.low_graph_l via [fn.at_l Z.1 sp]
     obtain_dep ⟨T,tt,ran⟩ := low.closed.exists_l k .range qv qv qv
     obtain_dep ⟨Q',_,qq⟩ := emb.inject.1.2.2 Q (inc _ qv)
     obtain_dep ⟨U,_,tu⟩ := emb.inject.1.2.2 T (inc _ tt)
@@ -61,6 +61,6 @@ theoremₛ Eg_hull_d.low_image_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
   · rintro ⟨T,tt,U,tu,yu⟩
     have uv : M.mem U V' := by
       transferₛ from tt via emb.delta using [tu,vv] reading Formula.satisfies_mem_iff
-    exact tv U uv y yu
+    balance [tv]
 
 end YesMetaZFC.SetTheory.LargeCardinal

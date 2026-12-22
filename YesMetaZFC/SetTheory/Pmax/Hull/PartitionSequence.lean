@@ -24,8 +24,8 @@ theoremₛ mh_collapse_part_seq_l {ω θ K c R N d S j} (hw : M.IsOmega ω)
         ∀ n W E, L.mem n w → Rd_entry_d n W F → Rd_entry_d n E H → L.MemberSubset W E := by
   dsimp only
   intro w D J B Q P H wL hP hQ hB fn dense
-  let kp := mh_collapse_kp_l CM hw lim wθ hK dst src tr map
-  have weak := mh_collapse_weak_ground_l CM hw lim wθ strong hK dst src tr map
+  let kp := fillₛ mh_collapse_kp_l via []
+  haveₛ weak := mh_collapse_weak_ground_l via []
   balance [id_part_seq_of_dense_l kp weak.sep weak.power, weak.enum]
 
 end YesMetaZFC.SetTheory.Pmax

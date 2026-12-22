@@ -57,7 +57,7 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
   have amb : It_cone_d I (e ω₀) (e P.k) (e Q) (e G) (e (z 0)) (e Y) (e (z 2)) (e (z 3)) := by
     subst za
     exact congrArg e ye ▸ ca
-  obtain_dep ⟨_,_,_,last,_⟩ := h.core.theory (e l) (e Y) (e JY) ((rd l Y N).mp ly) ((rd l JY J).mp lj)
+  obtain_dep ⟨_,_,_,last,_⟩ := fillₛ h.core.theory .. ((rd l Y N).mp ly) ((rd l JY J).mp lj)
   let d := v.diagram l Q G lq lg
   have same {t i f g : W.Domain} (tf : It_map_d L t i f) (tg : It_map_d L t i g) : f = g := by
     obtain_dep ⟨p,pt,pf⟩ := tf
@@ -82,12 +82,12 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
     obtain_dep ⟨c,X,R,lX,tc,sm⟩ := charts l Q lq
     obtain_dep ⟨j,tj⟩ := (h.incoming.common.2 t).mp ht
     obtain_dep ⟨f,tf⟩ := (coneY.domain t).mp ht
-    obtain_dep ⟨jd,_,fix⟩ := h.incoming.marks t j (w 0) (w 1) tj tδ ta
-    have rest := (h.incoming.restrict t j l Q G rC Y c X R z tj lq lg lr ly tag tc sm.1).2 f tf
+    obtain_dep ⟨jd,_,fix⟩ := fillₛ h.incoming.marks .. tj tδ ta
+    have rest := (fillₛ h.incoming.restrict .. tj lq lg lr ly tag tc sm.1).2 f tf
     obtain_dep ⟨_,_,_,_,_,domain,_,_,union⟩ := rows.1
     obtain_dep ⟨U,lU⟩ := (domain l).mp lw
     have old := (cl_countable_rows_iff_l CM wf nw roots₀).mp (cl_countable_rows_image_l K k e ei full rows)
-    obtain_dep ⟨_,_,_,row,_⟩ := old.theory (e l) (e X) (e U) ((rd l X (w 3)).mp lX) ((rd l U (w 4)).mp lU)
+    obtain_dep ⟨_,_,_,row,_⟩ := fillₛ old.theory .. ((rd l X (w 3)).mp lX) ((rd l U (w 4)).mp lU)
     have oldCrit := mem.mp row.kappa_mem
     have oldIdeal := mem.mp row.ideal_mem
     have move := (h.move t j (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) tj rows tδ ta charts).2 l U JY lU lj
@@ -105,9 +105,9 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
     obtain_dep ⟨q,tag,tq⟩ := v.linear t i hi it
     obtain_dep ⟨j,jq⟩ := (d.map_domain q).mp tq
     have edge : It_map_d G t i j := ⟨q,tag,jq⟩
-    have em := d.elementary t i j c X R c' X' R' edge tc ic src.1 dst.1
-    have lf := coneY.elementary t f c X R tf tc src.1
-    have mg := coneY.elementary i g c' X' R' ig ic dst.1
+    haveₛ em := d.elementary .. edge tc ic src.1 dst.1
+    haveₛ lf := coneY.elementary .. tf tc src.1
+    haveₛ mg := coneY.elementary .. ig ic dst.1
     obtain_dep ⟨a',aX,aa⟩ := em.1.1.2.2 a (lf.1.1.input_mem_of_pairMember ab)
     obtain_dep ⟨b',_,ab'⟩ := mg.1.1.2.2 a' aX
     have eq := lf.1.1.1.2 a b' b (coneY.commute t i j f g edge tf ig a a' b' aa ab') ab
@@ -129,8 +129,8 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
     obtain_dep ⟨s,r,v₀,u,w,j,f₁,c₁,X₁,R₁,U₁,tr,slots,tδ₀,_,_,lift₁,tf₁,tc₁,src₁,tr₁,δX,U₁X,lU₁,
       f₁δ,uJ,_,reflect⟩ := stage t tt
     have eq := v.heights.1.2 t (w 0) δ tδ₀ tδ
-    obtain_dep ⟨p,A₁,ip,aa,A₁X,aB⟩ := move it tt if' tf₁ ic tc₁ src src₁ ab
-    have em₁ := element tf₁ tc₁ src₁
+    obtain_dep ⟨p,A₁,ip,aa,A₁X,aB⟩ := fillₛ move via []
+    haveₛ em₁ := element via [tf₁]
     have aU : W.mem A₁ U₁ ↔ W.mem B₀ JY :=
       mem.symm.trans ((em₁.member_l I Z nw (smImage src₁) (smImage dstY) ((rd A₁ B₀ f₁).mp aB)
         ((rd U₁ JY f₁).mp uJ)).trans mem)
@@ -141,7 +141,7 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
       cl_tape_successor_seed_l k lim tape d.order v.common_keys.2
         (fun i r s ir v₀ u w slots => (h.preserve i r s ir v₀ u w slots).1) tr slots
     obtain_dep ⟨_,_,_,_,w₂,_,f₂,c₂,X₂,R₂,U₂,_,_,ηδ,_,_,_,ηf,ηc,src₂,_,_,_,_,_,_,fix₂,_⟩ := stage η ηκ
-    obtain_dep ⟨g',A₂,tg,aa',_,a₂B⟩ := move succ.predecessor_mem ηκ tf₁ ηf tc₁ ηc src₁ src₂ aB
+    obtain_dep ⟨g',A₂,tg,aa',_,a₂B⟩ := fillₛ move via [succ.predecessor_mem, aB]
     have aSeed := seed A₁ A₂ (lift₁ A₁ A₁X) aSub (same tg tη ▸ aa')
     have δ₂ : Rd_entry_d (w 0) (w 0) f₂ := by balance [fix₂, w, v.strict, w₂, succ.predecessor_mem]
     have em₂ := element ηf ηc src₂
@@ -154,7 +154,7 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
       i,n,q,D,r',s',A,p,qtag,qD,eq.symm ▸ δD,ir,v',u',w',slot,nA,ip,aa⟩)
   obtainₛ C₀, cut := ⟪z ∈ P.k | z ∉ B⟫
   have small : Id_bounded_d P.k P.J := fun i hi => mem.mp (P.bounded (e i) (mem.mpr hi))
-  have cJ := cl_club_complement_ideal_l k lim P.ideal.1 small P.normal h.club cut
+  haveₛ cJ := cl_club_complement_ideal_l via [P.ideal.1, P.normal, h.club]
   have exceptions {i a : W.Domain} (ia : Rd_entry_d i a H) :
       ∃ U₀, W.mem U₀ P.J ∧ ∀ b, W.mem b P.k → ¬ W.mem b U₀ → ∃ t, W.mem i t ∧ Rd_entry_d t b H := by
     have aκ := v.small i a ia

@@ -49,41 +49,41 @@ private theoremₛ pr_pure_src_l (K : M.Models KP) {d} {p}
     obtain ⟨j, rfl⟩ := pr_term_bound_l t hc.2
     exact ⟨.mem i j, fun _ _ => Iff.rfl⟩
   | atom r hr ts =>
-    obtain ⟨i, hi⟩ := pr_term_bound_l (ts 0) (hc 0)
-    obtain ⟨j, hj⟩ := pr_term_bound_l (ts 1) (hc 1)
+    obtainₛ i from pr_term_bound_l (ts 0) (hc 0)
+    obtainₛ j from pr_term_bound_l (ts 1) (hc 1)
     cases r with
     | extensionalEq =>
       refine ⟨.eq i j, fun _ ρ => ?_⟩
       rw [Formula.satisfies_atom_extensionalEq_iff, hi, hj]
       change ρ.bound i = ρ.bound j ↔ ∀ x, M.mem x (ρ.bound i) ↔ M.mem x (ρ.bound j)
-      exact ⟨fun h => h ▸ fun _ => Iff.rfl, K.1.eq_of_same_members _ _⟩
+      balance [K.1]
     | subset =>
       refine ⟨.all i (.mem 0 j.succ), fun A ρ => ?_⟩
       rw [Sb_src.all_read_l, Formula.satisfies_atom_subset_iff, hi, hj]
       rfl
   | neg _ ih =>
-    obtain ⟨q, hq⟩ := ih hc
+    obtainₛ q from ih hc
     exact ⟨.neg q, fun A ρ => not_congr (hq A ρ)⟩
   | conj _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.conj r, fun A ρ => (q.conj_read_l r A ρ.bound).trans (and_congr (hq A ρ) (hr A ρ))⟩
   | disj _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.disj r, fun A ρ => (q.disj_read_l r A ρ.bound).trans (or_congr (hq A ρ) (hr A ρ))⟩
   | imp _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.imp r, fun A ρ => (q.imp_read_l r A ρ.bound).trans (imp_congr (hq A ρ) (hr A ρ))⟩
   | iff _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.iff r, fun A ρ => (q.iff_read_l r A ρ.bound).trans (iff_congr (hq A ρ) (hr A ρ))⟩
   | forallMem s p ih =>
     obtain ⟨hs, hp⟩ := (Formula.forallMem_freeClosed s _).mp hc
     obtain ⟨i, rfl⟩ := pr_term_bound_l s hs
-    obtain ⟨q, hq⟩ := ih hp
+    obtainₛ q from ih hp
     refine ⟨.all i q, fun A ρ => ?_⟩
     rw [Sb_src.all_read_l, Formula.satisfies_forallMem_iff]
     refine forall_congr' (fun x => imp_congr Iff.rfl ?_)
@@ -93,7 +93,7 @@ private theoremₛ pr_pure_src_l (K : M.Models KP) {d} {p}
   | existsMem s p ih =>
     obtain ⟨hs, hp⟩ := (Formula.existsMem_freeClosed s _).mp hc
     obtain ⟨i, rfl⟩ := pr_term_bound_l s hs
-    obtain ⟨q, hq⟩ := ih hp
+    obtainₛ q from ih hp
     refine ⟨.ex i q, fun A ρ => ?_⟩
     rw [Sb_src.read, Formula.satisfies_existsMem_iff]
     refine exists_congr (fun x => and_congr Iff.rfl ?_)
@@ -108,7 +108,7 @@ theoremₛ pr_delta_src_l (K) .. (hp : Pr_delta_d p) (hc) :
         q.read A (fun i => (ρ.bound i).val) ↔ Formula.satisfies ρ p := by
   induction hp with
   | pure hp =>
-    obtain ⟨q, hq⟩ := pr_pure_src_l K hp (pr_base_closed_inv_l _ hc)
+    obtainₛ q from pr_pure_src_l K hp (pr_base_closed_inv_l _ hc)
     exact ⟨q, fun hs tr ρ => (hq _ (pr_env_l I (hs := hs) ρ)).trans (pr_base_sat_l I K hs tr ρ _ hp).symm⟩
   | predicate s =>
     obtain ⟨i, rfl⟩ := pr_term_bound_l s hc.1
@@ -120,28 +120,28 @@ theoremₛ pr_delta_src_l (K) .. (hp : Pr_delta_d p) (hc) :
     obtain ⟨j, rfl⟩ := pr_term_bound_l t hc.1.2
     exact ⟨.mem i j, fun hs _ ρ => (pr_mem_sat_l I K hs ρ (.bound i) (.bound j)).symm⟩
   | neg _ ih =>
-    obtain ⟨q, hq⟩ := ih hc
+    obtainₛ q from ih hc
     exact ⟨.neg q, fun hs tr ρ => not_congr (hq hs tr ρ)⟩
   | conj _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.conj r, fun hs tr ρ => (q.conj_read_l r _ _).trans (and_congr (hq hs tr ρ) (hr hs tr ρ))⟩
   | disj _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.disj r, fun hs tr ρ => (q.disj_read_l r _ _).trans (or_congr (hq hs tr ρ) (hr hs tr ρ))⟩
   | imp _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.imp r, fun hs tr ρ => (q.imp_read_l r _ _).trans (imp_congr (hq hs tr ρ) (hr hs tr ρ))⟩
   | iff _ _ ih jh =>
-    obtain ⟨q, hq⟩ := ih hc.1
-    obtain ⟨r, hr⟩ := jh hc.2
+    obtainₛ q from ih hc.1
+    obtainₛ r from jh hc.2
     exact ⟨q.iff r, fun hs tr ρ => (q.iff_read_l r _ _).trans (iff_congr (hq hs tr ρ) (hr hs tr ρ))⟩
   | all s _ ih =>
     have hs : s.weaken.freeSupport = [] := hc.1.1.2
     obtain ⟨i, rfl⟩ := pr_term_bound_l s (by simpa only [Definitional.Term.freeSupport_weaken] using hs)
-    obtain ⟨q, hq⟩ := ih hc.2
+    obtainₛ q from ih hc.2
     refine ⟨.all i q, fun hm tr ρ => ?_⟩
     rw [Sb_src.all_read_l, pr_all_sat_l I K hm]
     constructor
@@ -157,7 +157,7 @@ theoremₛ pr_delta_src_l (K) .. (hp : Pr_delta_d p) (hc) :
   | some s _ ih =>
     have hs : s.weaken.freeSupport = [] := hc.1.1.2
     obtain ⟨i, rfl⟩ := pr_term_bound_l s (by simpa only [Definitional.Term.freeSupport_weaken] using hs)
-    obtain ⟨q, hq⟩ := ih hc.2
+    obtainₛ q from ih hc.2
     refine ⟨.ex i q, fun hm tr ρ => ?_⟩
     simp only [Sb_src.read, pr_some_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       pr_mem_sat_l I K hm, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]

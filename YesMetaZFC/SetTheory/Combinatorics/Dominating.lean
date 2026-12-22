@@ -36,14 +36,14 @@ theoremₛ ev_d_exists_l (Z : M.Models ZFC) {ω N} (hω)
   have hd : Ev_d_d I ω N κ := ⟨(read κ).mp hk, fun a ha hd => min a ha ((read a).mpr hd)⟩
   refine ⟨κ, ⟨ko, fun a ha eq => ?_⟩, hd⟩
   obtain ⟨F, dom, g, hg⟩ := hd.1
-  obtain ⟨v, hv⟩ := eq.symm h I
+  obtainₛ v from eq.symm h I
   exact hd.2 a ha ⟨F, dom, ZF.exists_compositionInjection h I hg hv.1⟩
 
 /-- 最小支配数给出按该基数编号的实际支配族。 -/
 theoremₛ ev_dom_enum_l (h : M.Models ZF) {ω N d} (hN)
     (hd : Ev_d_d I ω N d) : ∃ F e, Ev_dom_d I ω N F ∧ M.IsSetFunctionFromTo I e d F ∧ M.IsSetSurjectiveOnto I e d F := by
   obtain ⟨F, dom, f, hf⟩ := hd.1
-  obtainₛ x, hx := ⟪idₛ(ω)⟫ using I
+  letₛ x := ⟪idₛ(ω)⟫ using I
   obtain ⟨g, hg, _⟩ := dom.2 x ((hN x).mpr hx.1.1)
   obtain ⟨e, he, back⟩ := ZF.injection_retract_l I h hf (fun _ h => h) hg
   exact ⟨F, e, dom, he, fun a ha => (hf.1.2.2 a ha).imp fun i hi => ⟨hi.1, back a i hi.2⟩⟩
@@ -54,7 +54,7 @@ theoremₛ ev_d_gt_omega_l (h) .. (hω hN)
   let o := hω.isOrdinal K
   have uncountable (sub : M.MemberSubset d ω) : False := by
     obtain ⟨F, dom, f, hf⟩ := hd.1
-    obtainₛ g, hg := ⟪d ↪ ω⟫ using I via sub
+    obtainₛ g, hg := ⟪d ↪ ω⟫ using I
     obtain ⟨u, hu, bound⟩ := ev_countable_bound_l I h hω hN dom.1 (ZF.exists_compositionInjection h I hf hg)
     exact ev_space_unbound_l I h hω hN ⟨u, hu, fun x hx => by
       obtain ⟨v, hv, xv⟩ := dom.2 x hx
@@ -68,14 +68,14 @@ theoremₛ ev_d_gt_omega_l (h) .. (hω hN)
 theoremₛ ev_space_le_power_l (h) {ω N P} (hω hN) (hP : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I N P := by
   letₛ Q := ⟪𝒫((ω × ω as X))⟫ using I
   have ww : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection h I (fun _ h => h)
-  obtain ⟨k, hk⟩ := ZF.countable_product_l I h hω ww ww hX
-  obtain ⟨g, hg⟩ := ZF.power_injection_l I h hQ hP hk
-  obtainₛ f, hf := ⟪N ↪ Q⟫ using I via (fun f hf => (hQ f).mpr (by
+  obtainₛ k from ZF.countable_product_l I h hω ww ww hX
+  obtainₛ g from ZF.power_injection_l I h hQ hP hk
+  letₛ f := ⟪N ↪ Q⟫ using I via (fun f hf => (hQ f).mpr (by
     let ff := (hN f).mp hf
     intro p hp
     obtain ⟨i, j, ij⟩ := ff.1.1 p hp
     have pair : M.PairMember I i j f := ⟨p, ij, hp⟩
-    exact (hX p).mpr ⟨i, ff.input_mem_of_pairMember pair, j, ff.output_mem_of_pairMember pair, ij⟩))
+    exact (hX p).mpr ⟨i, by chaseₛ, j, by chaseₛ, ij⟩))
   balance [ZF.exists_compositionInjection]
 
 theoremₛ ev_d_le_continuum_l (h) {ω N d P c} (hω hN hP) (hc : M.IsCardinalOf I c P)
@@ -83,8 +83,8 @@ theoremₛ ev_d_le_continuum_l (h) {ω N d P c} (hω hN hP) (hc : M.IsCardinalOf
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP h) dc.1 hc.1.1 with eq | lt | lt
   · exact ZF.exists_inclusionInjection h I (eq ▸ fun _ h => h)
   · balance [ZF.exists_inclusionInjection, hc.1.1.transitive]
-  · obtain ⟨f, hf⟩ := ev_space_le_power_l I h hω hN hP
-    obtain ⟨g, hg⟩ := hc.2.symm h I
+  · obtainₛ f from ev_space_le_power_l I h hω hN hP
+    obtainₛ g from hc.2.symm h I
     exact (hd.2 c lt ⟨N, ⟨fun _ h => h, fun f hf => ⟨f, hf, ev_le_refl_l I hω ((hN f).mp hf).1⟩⟩,
       ZF.exists_compositionInjection h I hf hg.1⟩).elim
 

@@ -13,22 +13,22 @@ private theoremₛ il_empty_name_l (kp : M.Models KP) (Q : M.Domain) : ∃ t, Na
   exact ⟨e, name_empty_l M (KP.exists_pair kp) Q e he⟩
 
 /-- 弱地模型全部实际名称的原小图解释域。 -/
-noncomputable def il_weak_names_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem) (Q : M.Domain) :
+noncomputable defₛ il_weak_names_l (kp) (wf : _root_.WellFounded M.mem) (Q) :
     Name_domain_l.{u,u} M.Domain :=
   name_domain_l M wf (ground_setlike_l M) Q (il_empty_name_l kp Q)
 
-private theorem il_weak_ext_iff_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
-    {Q} {U : M.Domain → Prop} (x : SG_set.{u}) :
+private theoremₛ il_weak_ext_iff_l (kp wf)
+    {Q} {U} (x : SG_set.{u}) :
     Ext_l (il_weak_names_l kp wf Q) U x ↔ ∃ τ, Val_d M Q U τ x :=
-  ext_iff_l M wf (ground_setlike_l M) Q (il_empty_name_l kp Q) U x
+  fillₛ ext_iff_l .. x
 
 section
 local_alias "W" => il_weak_names_l kp wf Q
 
 /-- 每个地面对象的检查名字在同一实际滤子下取规范坍塌值。 -/
 theoremₛ il_weak_ground_image_l (kp) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {Q b} {U} (bQ : M.mem b Q) (hb : U b) :
-    let E := ext_structure_l (il_weak_names_l kp wf Q) U
+    (wf) {Q b} {U} (bQ : M.mem b Q) (hb : U b) :
+    let E := ext_structure_l W U
     ∃ e : M.Domain → E.Domain, (∀ a, (e a).val = ground_map_l M wf a) ∧ Function.Injective e ∧
       ∀ a x, E.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x := by
   let E := ext_structure_l W U
@@ -44,7 +44,7 @@ theoremₛ il_weak_ground_image_l (kp) (sep : Sep_schema_d M)
 /-- 有界证书收集保持 KP，地面的归纳集用同一批检查名称搬运。 -/
 theoremₛ il_weak_kp_l (kp sep wf)
     {Q R z} (O : Cond_order_d M Q R z) {U} (g : Generic_d M Q R z U) :
-    (ext_structure_l (il_weak_names_l kp wf Q) U).Models KP := by
+    (ext_structure_l W U).Models KP := by
   let E := ext_structure_l W U
   let K := ground_setlike_l M
   have empty := il_empty_name_l kp Q
@@ -106,7 +106,7 @@ theoremₛ il_weak_ground_power_l (kp sep)
     (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf)
     .. (O) {U}
     (gen : Generic_d M Q R z U) (hb) (A : M.Domain) :
-    let E := ext_structure_l (il_weak_names_l kp wf Q) U
+    let E := ext_structure_l W U
     ∃ a P : E.Domain, a.val = ground_map_l M wf A ∧ E.IsPowerSetOf P a := by
   let E := ext_structure_l W U
   let i := ground_map_l M wf
@@ -151,7 +151,7 @@ theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
   letₛ P := ⟪C ×ₖ C⟫
   let ρ : Env M 4 := ⟨fun j => [Q, R, T, C].get j, fun _ => Q⟩
   let φ : BinarySchema 4 := {
-    code := closedₛ il_quot_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (p w Q R T C) ⟪⌜il_quot_code_m⌝ₚ(Q, R, T, C, w, p)⟫ }
   have sat w p : φ.denote ρ w p ↔ ∃ g, M.mem g C ∧ ∃ f, M.mem f C ∧
       KPair_d M w g f ∧ Il_desc_condition_d Q R T f g p := readₛ il_quot_code_sat_l kp.1 ((ρ.push w).push p) ..
   obtain_dep ⟨τ, G, hG, read⟩ := check_subset_name_l kp sep wf (A := P) gen hb φ ρ
@@ -207,12 +207,12 @@ theoremₛ id_weak_bounded_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain_dep ⟨e, S, emap, full, _, rel⟩ := il_weak_comparison_name_l kp sep wf (T := T) (C := C) O gen hb
   refine_pack ⟨e, S, emap, full, rel, ?_⟩
   intro Y sub nonempty
-  obtain_dep ⟨s, hs⟩ := (il_weak_ext_iff_l kp wf Y.val).mp Y.property
+  obtainₛ s from (il_weak_ext_iff_l kp wf Y.val).mp Y.property
   have sub' y (h : y ∈ Y.val) : y ∈ ground_map_l M wf C := by
     have h₁ : y ∈ (e C).val := sub ⟨y, ext_transitive_l W U Y.property h⟩ h
     rwa [emap] at h₁
   have ynon : ∃ y : SG_set.{u}, y ∈ Y.val := by
-    obtain_dep ⟨y, hy⟩ := nonempty
+    obtainₛ y from nonempty
     exact ⟨y.val, hy⟩
   obtain_dep ⟨f, hf, hY, min⟩ := id_named_subset_min_l kp sep power enum wf hw ideal prec O pos order gen hb well pool hs
     sub' ynon

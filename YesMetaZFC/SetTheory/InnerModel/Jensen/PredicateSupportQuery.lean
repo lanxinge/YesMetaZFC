@@ -23,23 +23,22 @@ private theoremₛ pr_nv_check_closed_l : pr_nv_check_m.FreeClosed :=
   pr_base_closed_l _ ⟨ra_np_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
     ra_ns_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,ra_ns_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
 
-private def pr_nv_payload_t (j : Fin 25) : Term 31 :=
+private defₛ pr_nv_payload_t (j : Fin 25) : Term 31 :=
   .bound ⟨if j.val = 24 then 30 else j.val, by split <;> omega⟩
 
-noncomputable def pr_nv_body_m (o : Pr_name_atom) : Formula 1 31 :=
+noncomputable defₛ pr_nv_body_m (o : Pr_name_atom) : Formula 1 31 :=
   .conj pr_nv_check_m (pr_name_pair_body_m o pr_nv_payload_t)
 
-theoremₛ pr_nv_body_delta_l (o : Pr_name_atom) : Pr_delta_d (pr_nv_body_m o) :=
+theoremₛ pr_nv_body_delta_l (o) : Pr_delta_d (pr_nv_body_m o) :=
   .conj pr_nv_check_delta_l (pr_name_pair_body_delta_l ..)
 
 theoremₛ pr_nv_body_closed_l (o) : (pr_nv_body_m o).FreeClosed :=
   ⟨pr_nv_check_closed_l,pr_name_pair_body_closed_l o _ (fun _ => rfl)⟩
 
-private def pr_nv_env_l {S : Structure.{u}} (ρ : Env S 2) (a : Fin 11 → S.Domain) : Env S 7 :=
+private defₛ pr_nv_env_l {S : Structure.{u}} (ρ : Env S 2) (a : Fin 11 → S.Domain) : Env S 7 :=
   ⟨Fin.lastCases (ρ.bound 1) (fun i => a ⟨i.val,by omega⟩),ρ.free⟩
 
-private theoremₛ pr_nv_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
-    (a : Fin 11 → S.Domain) (b : Fin 18 → S.Domain) (j : Fin 25) :
+private theoremₛ pr_nv_payload_eval_l .. (ρ a) (b : Fin 18 → S.Domain) (j) :
     (pr_nv_payload_t j).eval (rt_push_d (rt_push_d ρ 11 a) 18 b) =
       (Term.bound j).eval (rt_push_d (pr_nv_env_l ρ a) 18 b) := by
   by_cases h : j.val < 18

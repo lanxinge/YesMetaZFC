@@ -18,12 +18,12 @@ variable {M : Structure.{0,0,0,u} σ} {C : (num_l M → Prop) → Prop} {hC : No
 local_alias "B" => Z2.set_structure_l M C hC
 
 noncomputable abbrev expansion_l (M : Structure.{0,0,0,u} σ) (C : (num_l M → Prop) → Prop) (hC : Nonempty {X // C X}) :=
-  Z2.set_structure_l M (Def_d (Z2.set_structure_l M C hC)) (inhabited_m (Z2.set_structure_l M C hC))
+  Z2.set_structure_l M (Def_d B) (inhabited_m B)
 
 local_alias "A" => expansion_l M C hC
 
 theoremₛ includes_m {X} (hX : C X) : Def_d B X := by
-  let p : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (.fvar .here) (.fvar (.there .here))
+  let p : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m vₘ[.here] vₘ[.there .here]
   let η : Env B [] [S] := Env.empty.pushFree (show (B).Carrier S from ⟨X, hX⟩)
   exact ⟨S :: List.nil, ⟨p, .neg p, .bounded (.mem _ _), .bounded (.neg (.mem _ _))⟩, η, fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
 

@@ -29,30 +29,29 @@ theoremₛ mh_h_uniform_schema_l {ω θ ν K c S κ} (hw : M.IsOmega ω)
   have read (x y : L.Domain) : ψ.denote η x.val y.val ↔ φ.denote ρ x y := by
     apply (BinarySchema.read_open _ _ η x.val y.val).trans
     exact (lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed ((ρ.push x).push y)
-      ((η.push x.val).push y.val) (.bound 2) j rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
+      ((η.push x.val).push y.val) (.bound 2) j rfl (by rowₛ)).trans (BinarySchema.denote_iff φ ρ x y).symm
   have small : M.MemberSubset A.val κ := fun x hx => by
     let y : L.Domain := ⟨x,tr A.val A.property x hx⟩
     exact (smem_member_l I src.1 src.2 y _).mp (sub y ((smem_member_l I src.1 src.2 y A).mpr hx))
   obtain_dep ⟨f,fn,readF⟩ := ZFC.uniformize_formula_l I CM ψ η (X := A.val) (Y := K) (by
     intro x hx
     let a : L.Domain := ⟨x,tr A.val A.property x hx⟩
-    obtain_dep ⟨b,hb⟩ := total a ((smem_member_l I src.1 src.2 a A).mpr hx)
+    obtainₛ b from total a ((smem_member_l I src.1 src.2 a A).mpr hx)
     exact ⟨b.val,b.property,(read a b).mpr hb⟩)
   have aκ := ZF.exists_inclusionInjection Z I small
   have fK := mh_cofinal_function_l CM hw cf wθ kθ kν layer A.property aκ fn
   obtainₛ B, ran := ⟪ranₛ(f)⟫
   have fb : M.IsSetFunctionFromTo I f A.val B := ⟨fn.1,fn.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
+    chaseₛ [fn] at x as ⟨y,_,xy⟩
     exact ⟨y,(ran y).mpr ⟨x,xy⟩,xy⟩⟩
   have bκ := ZF.ordinal_image_bound_l I Z (cc.1.1.mem kθ) aκ fb
-    (fun y hy => ((ran y).mp hy).imp fun x xy => ⟨fn.input_mem_of_pairMember xy,xy⟩)
+    (fun y hy => ((ran y).mp hy).imp fun x xy => ⟨by chaseₛ,xy⟩)
   have bK := mh_cofinal_hmem_l CM hw cf wθ kθ kν layer
-    (fun y hy => ((ran y).mp hy).elim fun x xy => fn.output_mem_of_pairMember xy) bκ
+    (fun y hy => ((ran y).mp hy).elim fun x xy => by chaseₛ) bκ
   let g : L.Domain := ⟨f,fK⟩
   let C : L.Domain := ⟨B,bK⟩
   refine ⟨g,C,by balance [Iff.mpr, smem_fn0_l, Z.1, fn0_of_function_l] ,fun x y xy => ?_⟩
   have xy₀ : Rd_entry_d x.val y.val f := by transferₛ from xy via src
-  exact (read x y).mp (readF x.val y.val xy₀)
+  balance [read]
 
 end YesMetaZFC.SetTheory.Pmax

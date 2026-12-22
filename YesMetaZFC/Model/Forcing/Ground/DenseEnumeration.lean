@@ -33,7 +33,7 @@ theoremₛ Smem_d.dense_enumeration_l {ω c X R}
   have inhabited : M.mem P.val D.val := by balance [Iff.mpr, image_member_l, Subtype.val]
   obtainₛ i, fi := ⟪D.val ↪ X⟫ using I via (trans D.val D.property)
   obtain_dep ⟨j,fj⟩ := count
-  obtainₛ k, fk := ⟪j ∘ i⟫ via fi, fj
+  obtainₛ k, fk := ⟪j ∘ i⟫
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fk (fun _ hx => hx) inhabited
   refine ⟨D,family,e,fe,fun E hE => ?_⟩
   chaseₛ

@@ -25,9 +25,9 @@ noncomputable def natural_addition_upper_bound_instance {bound free : SetContext
 
 noncomputable def natural_addition_upper_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let point : SetOpenTerm free := .fvar (.there (.there .here))
-  let left : SetOpenTerm free := .fvar (.there .here)
-  let right : SetOpenTerm free := .fvar .here
+  let point : SetOpenTerm free := vₘ[.there (.there .here)]
+  let left : SetOpenTerm free := vₘ[.there .here]
+  let right : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_addition_upper_bound_instance point left right)
 
@@ -42,9 +42,9 @@ noncomputable def natural_positive_left_addition_strict_bound_instance
 
 noncomputable def natural_positive_left_addition_strict_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let point : SetOpenTerm free := .fvar (.there (.there .here))
-  let left : SetOpenTerm free := .fvar (.there .here)
-  let right : SetOpenTerm free := .fvar .here
+  let point : SetOpenTerm free := vₘ[.there (.there .here)]
+  let left : SetOpenTerm free := vₘ[.there .here]
+  let right : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_positive_left_addition_strict_bound_instance point left right)
 
@@ -57,9 +57,9 @@ noncomputable def natural_le_lt_transitivity_instance {bound free : SetContext}
 
 noncomputable def natural_le_lt_transitivity_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let point : SetOpenTerm free := .fvar (.there (.there .here))
-  let middle : SetOpenTerm free := .fvar (.there .here)
-  let upper : SetOpenTerm free := .fvar .here
+  let point : SetOpenTerm free := vₘ[.there (.there .here)]
+  let middle : SetOpenTerm free := vₘ[.there .here]
+  let upper : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_le_lt_transitivity_instance point middle upper)
 
@@ -72,8 +72,8 @@ noncomputable def natural_godel_pairing_coordinate_bound_instance {bound free : 
 noncomputable def natural_godel_pairing_coordinate_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_godel_pairing_coordinate_bound_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 noncomputable def natural_exponentiation_index_bound_instance {bound free : SetContext}
     (base index : SetTerm bound free) : SetFormula bound free :=
@@ -84,8 +84,8 @@ noncomputable def natural_exponentiation_index_bound_instance {bound free : SetC
 noncomputable def natural_exponentiation_index_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_exponentiation_index_bound_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 noncomputable def natural_exponent_product_index_bound_instance {bound free : SetContext}
     (leftBase leftIndex rightBase rightIndex : SetTerm bound free) :
@@ -104,10 +104,10 @@ noncomputable def natural_exponent_product_index_bound_instance {bound free : Se
 
 noncomputable def natural_exponent_product_index_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
-  let leftBase : SetOpenTerm free := .fvar (.there (.there (.there .here)))
-  let leftIndex : SetOpenTerm free := .fvar (.there (.there .here))
-  let rightBase : SetOpenTerm free := .fvar (.there .here)
-  let rightIndex : SetOpenTerm free := .fvar .here
+  let leftBase : SetOpenTerm free := vₘ[.there (.there (.there .here))]
+  let leftIndex : SetOpenTerm free := vₘ[.there (.there .here)]
+  let rightBase : SetOpenTerm free := vₘ[.there .here]
+  let rightIndex : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_exponent_product_index_bound_instance
       leftBase leftIndex rightBase rightIndex)
@@ -152,8 +152,8 @@ theoremₛ natural_le_lt_transitivity_instance_derives
       natural_le_lt_transitivity_instance point middle upper := by
   let body : SetOpenFormula [SetSort.set, SetSort.set, SetSort.set] :=
     natural_le_lt_transitivity_instance
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons upper (.cons middle (.cons point .nil)))
     (by simpa [natural_le_lt_transitivity_axiom, body] using
@@ -168,7 +168,7 @@ theoremₛ natural_godel_pairing_coordinate_bound_instance_derives
       natural_godel_pairing_coordinate_bound_instance left right := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     natural_godel_pairing_coordinate_bound_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons right (.cons left .nil))
     (by simpa [natural_godel_pairing_coordinate_bound_axiom, body] using

@@ -139,7 +139,7 @@ theoremₛ substitution_negative .. {T} (S body) (number output : Nat)
   have hCheck : ObjectSyntaxTransform.checked 3 0
       (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters)) (code body) output = false :=
     Bool.eq_false_iff.mpr (fun hTrue => h ((substitution_checked body number output).mp hTrue))
-  have h := ObjectSyntaxTransform.negative S.certificate S.sequences.toArithmeticSupport _ _ _ _ _ hCheck
+  haveₛ h := ObjectSyntaxTransform.negative via [S.certificate, S.sequences.toArithmeticSupport]
   exact ObjectHorn.transport_negative ObjectSyntaxTransform.rules
     (substitution_row_m (parameters := parameters) S.certificate (code body) (ObjectNumeralSyntax.value number) output) h
 
@@ -199,7 +199,7 @@ theoremₛ minimum_substitution_unique .. (S) {free}
     {Γ} (body number point)
     (h : Derives T Γ (minimumSubstitution S.core.code_domain (parameters := parameters) (numₘ(code body))
       (numₘ(ObjectNumeralSyntax.value number)) point)) :
-    Derives T Γ (point ≐ₘ numₘ(value body number)) := by
+    Γ ⊢ₘ[T] (point ≐ₘ numₘ(value body number)) := by
   apply ObjectMinimumRelation.unique S.core (substitution (parameters := parameters)) _ _ point _ h
     (ObjectRelationBinder.closed_three (substitution (parameters := parameters)) _ _ _ (substitution_positive S body number))
   intro index _ hNe
@@ -244,8 +244,8 @@ noncomputable def relation (D : Delta0CodeDomain) {parameters : SetContext} : Fo
 @[simp] theoremₛ relationBody_open (D) {free}
     (input output) :
     Formula.openBoundTop (σ := signature) SetSort.set (relationBody D (parameters := parameters) input output) =
-      (minimumNumeral D (input.weakenFree SetSort.set) (numₘ(0)) (.fvar .here) ∧ₘ
-        minimumSubstitution D (parameters := parameters) (input.weakenFree SetSort.set) (.fvar .here) (output.weakenFree SetSort.set)) := by
+      (minimumNumeral D (input.weakenFree SetSort.set) (numₘ(0)) vₘ[.here] ∧ₘ
+        minimumSubstitution D (parameters := parameters) (input.weakenFree SetSort.set) vₘ[.here] (output.weakenFree SetSort.set)) := by
   simp only [relationBody, Formula.openBoundTop_eq_instantiateTop_weakenFree,
     Formula.weakenFree_conj, ObjectRelationBinder.weaken_three,
     finite_numeral_term_weakenFree, Term.weakenFree_bvar,
@@ -267,7 +267,7 @@ theoremₛ positive {T : SetTheory} (S) {free : SetContext}
 theoremₛ unique .. (S) {free}
     {Γ} (body point)
     (h : Derives T Γ (relation S.core.code_domain (parameters := parameters) (numₘ(code body)) point)) :
-    Derives T Γ (point ≐ₘ numₘ(value body (code body))) := by
+    Γ ⊢ₘ[T] (point ≐ₘ numₘ(value body (code body))) := by
   rw [relation_apply, condition] at h
   apply ObjectRelationBinder.eliminate _ h
   rw [relationBody_open]
@@ -276,7 +276,7 @@ theoremₛ unique .. (S) {free}
   let R := minimumSubstitution S.core.code_domain (parameters := parameters)
   let y := point.weakenFree SetSort.set
   let B : SetFormula [SetSort.set] (SetSort.set :: free) :=
-    R (numₘ(code body)) (.bvar .here) (y.weakenBound SetSort.set)
+    R (numₘ(code body)) bₘ[.here] (y.weakenBound SetSort.set)
   have at_x (x : SetOpenTerm (SetSort.set :: free)) :
       B.instantiateTop x = R (numₘ(code body)) x y := by
     simp only [B, FormulaTemplate.apply_three_instantiateTop_arguments,
@@ -284,7 +284,7 @@ theoremₛ unique .. (S) {free}
     rfl
   apply minimum_substitution_unique S body (code body) y
   rw [← at_x]
-  apply FirstOrder.Derives.eq_subst (body := B) (left := .fvar .here)
+  apply FirstOrder.Derives.eq_subst (body := B) (left := vₘ[.here])
   · exact minimum_numeral_unique S _ _ (.conj_elim_left (.assumption List.mem_cons_self))
   · rw [at_x]
     exact .conj_elim_right (.assumption List.mem_cons_self)
@@ -296,7 +296,7 @@ theorem exists_at_quote_m {T : SetTheory} (S : Support T) (A : ParameterFormula_
     (q : SetOpenTerm free) (hq : Derives T Γ (q ≐ₘ numₘ(value A (code A)))) :
     Derives T Γ ((.existsE SetSort.set
       (relation S.core.code_domain (parameters := parameters)
-        ((numₘ(code A) : SetOpenTerm free).weakenBound SetSort.set) (.bvar .here) ∧ₘ B)) ↔ₘ
+        ((numₘ(code A) : SetOpenTerm free).weakenBound SetSort.set) bₘ[.here] ∧ₘ B)) ↔ₘ
       B.instantiateTop q) := by
   -- 先消去唯一的自代入输出，再沿 q 的求值等式替换。
   refine Metatheory.Derives.iff_trans ?_ (Metatheory.Derives.equality_iff_of_equality B hq.eq_symm)
@@ -307,7 +307,7 @@ theorem exists_at_quote_m {T : SetTheory} (S : Support T) (A : ParameterFormula_
       ← Term.weakenFree_weakenBound, Formula.instantiateTop_conj, ObjectRelationBinder.second_at,
       ← Formula.instantiateTop_weakenFree]
     simp only [finite_numeral_term_weakenFree]
-    apply FirstOrder.Derives.eq_subst (body := B.weakenFree SetSort.set) (left := .fvar .here)
+    apply FirstOrder.Derives.eq_subst (body := B.weakenFree SetSort.set) (left := vₘ[.here])
     · exact unique S A _ (.conj_elim_left (.assumption List.mem_cons_self))
     · exact .conj_elim_right (.assumption List.mem_cons_self)
   · apply FirstOrder.Derives.exists_intro (numₘ(value A (code A)))

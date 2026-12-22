@@ -57,7 +57,7 @@ theoremₛ Dj_cutoff_d.club_l {d t} (wk : M.mem ω d.val)
     obtain_dep ⟨x, xv, np⟩ := cut.escape P.val (dj_core_small_l Z hw (a := P) (d := d) sm)
     exact np ((read x).mpr ⟨(cut.iterable.stage_l Z).ultra.base.bounds x xv, (cut.trace.1 x xv).1⟩)
   have dt := (next.2 d card.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
   obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l W t
   obtain_dep ⟨_, _, _, it⟩ := dj_core_iterable_l C hw cut.iterable
   obtain_dep ⟨a, B, A, low⟩ := dj_low_level_l (dj_core_zfc_l C hw) wo inf dt reg club hp big it

@@ -40,7 +40,7 @@ theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · intro i j x y ix jy ji
       have ⟨iE,xD⟩ := h.1.bound_l ix
       have ⟨jE,yD⟩ := h.1.bound_l jy
-      exact (h.2 i iE x xD ix y yD).mpr ⟨j,jE,ji,jy⟩
+      balance [h.2]
     · intro i x y p j ix yD yx c pj
       have ⟨iE,xD⟩ := h.1.bound_l ix
       obtain_dep ⟨l,lE,li,ly⟩ := (h.2 i iE x xD ix y yD).mp yx
@@ -95,8 +95,8 @@ theoremₛ il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
       refine ⟨to x,fun ix => ?_⟩
       chaseₛ
     refine_pack ⟨F,G,f,g,⟨fun i x iE ix => (typed.bound_l ((value i x iE).mp ix)).2,?_,?_⟩,value⟩
-    · exact fun i j x y iE jE ix jy => forward i j x y ((value i x iE).mp ix) ((value j y jE).mp jy)
-    · chaseₛ
+    · balance via []
+    · balance via []
   · rintro F G f g ⟨range,forward,back⟩
     obtain_dep ⟨H,h,sub⟩ := aw_prefix_l ext sep f ew
     have to i x : Rd_entry_d i x H → Rd_entry_d i x F :=
@@ -219,15 +219,14 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
         [⟨i,ωA i (ew i iE)⟩,⟨x,ωA x xw⟩,⟨v,ωA v (ff.bound_l lv).2⟩]
       let w : Fin 3 → M.Domain := fun j => (vals.get j).val
       refine good₀ ⟨w,fun j => (vals.get j).property,(guard₀ w).mpr
-        ⟨iE,fun h => xD ((nr_bit_eq_l ext ref ff dom xw read).mp h)⟩,?_⟩
-      intro j
-      exact Fin.cases ((colF i (ew i iE) x).mpr ix) (Fin.cases read (fun j => Fin.elim0 j)) j
+        ⟨iE,fun h => xD ((fillₛ nr_bit_eq_l via []).mp h)⟩,?_⟩
+      rowₛ [(colF i (ew i iE) x).mpr ix]
     · intro i j x y iE jE ix jy ji
       apply Classical.byContradiction
       intro yx
       have xw := (map.bound_l ix).2
       have yw := (map.bound_l jy).2
-      obtain_dep ⟨p,hp⟩ := pair y x
+      obtainₛ p from pair y x
       have pX := (grid.square_l p).mpr ⟨y,yw,x,xw,hp⟩
       obtain_dep ⟨v,l,c,lv⟩ := nr_tag_value_exists_l pair iw ref ff (keyR p · pX)
       have read : Nr_tag_value_d A k f rt p v := ⟨l,c,lv⟩
@@ -236,10 +235,8 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
           ⟨p,box p pX⟩,⟨v,ωA v (ff.bound_l lv).2⟩]
       let w : Fin 6 → M.Domain := fun n => (vals.get n).val
       refine good₁ ⟨w,fun n => (vals.get n).property,(guard₁ w).mpr
-        ⟨iE,jE,ji,hp,fun h => yx ((nr_edge_eq_l ext ref ff grid edge yw xw hp read).mp h)⟩,?_⟩
-      intro n
-      exact Fin.cases ((colF i (ew i iE) x).mpr ix) (Fin.cases ((colF j (ew j jE) y).mpr jy)
-        (Fin.cases read (fun n => Fin.elim0 n))) n
+        ⟨iE,jE,ji,hp,fun h => yx ((fillₛ nr_edge_eq_l via []).mp h)⟩,?_⟩
+      rowₛ [(colF i (ew i iE) x).mpr ix, (colF j (ew j jE) y).mpr jy]
     · intro i x y p j iE ix yD yx ip pj
       apply Classical.byContradiction
       intro no
@@ -250,7 +247,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       have pX := (grid.square_l p).mpr ⟨i,iω,y,yω,ip⟩
       obtain_dep ⟨q,qc,qR⟩ := yx
       have qX := (grid.square_l q).mpr ⟨y,yω,x,xω,qc⟩
-      obtain_dep ⟨v,vω,jv⟩ := map.2.1 j jω
+      chaseₛ [map] at j as ⟨v,vω,jv⟩
       let vals : List {u : M.Domain // M.mem u A} :=
         [⟨i,ωA i iω⟩,⟨y,ωA y yω⟩,⟨x,ωA x xω⟩,⟨p,box p pX⟩,⟨q,box q qX⟩,
           ⟨j,ωA j jω⟩,⟨v,ωA v vω⟩,⟨one,ωA one ow⟩]
@@ -258,9 +255,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       have fail : ¬ (M.mem j E ∧ Rd_entry_d j i S ∧ v = y) :=
         fun ⟨jE,ji,h⟩ => no ⟨jE,ji,h ▸ jv⟩
       refine good₂ ⟨w,fun n => (vals.get n).property,(guard₂ w).mpr ⟨iE,yω,ip,qc,rfl,fail⟩,?_⟩
-      intro n
-      exact Fin.cases ((colF i iω x).mpr ix) (Fin.cases ((dom y yω).mpr yD) (Fin.cases ((edge q qX).mpr qR)
-        (Fin.cases ((colG p pX j).mpr pj) (Fin.cases ((colF j jω v).mpr jv) (fun n => Fin.elim0 n))))) n
+      rowₛ [(colF i iω x).mpr ix, (dom y yω).mpr yD, (edge q qX).mpr qR, (colG p pX j).mpr pj, (colF j jω v).mpr jv]
   · rcases List.mem_cons.mp hr with eq | hr
     · subst r
       apply (not_congr r₀).mpr
@@ -268,7 +263,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       obtain_dep ⟨iE,no⟩ := (guard₀ v).mp h
       have ix := (colF (v 0) (ew (v 0) iE) (v 1)).mp (read 0)
       have hbit : Nr_tag_value_d A k f dt (v 1) (v 2) := read 1
-      exact no ((nr_bit_eq_l ext ref ff dom (map.bound_l ix).2 hbit).mpr (check.1 _ _ iE ix))
+      exact no ((fillₛ nr_bit_eq_l via [(map.bound_l ix).2]).mpr (check.1 _ _ iE ix))
     · rcases List.mem_cons.mp hr with eq | hr
       · subst r
         apply (not_congr r₁).mpr

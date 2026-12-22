@@ -19,15 +19,15 @@ theoremₛ nm_range_factor_l {ω c d e X Y W r j H}
   letₛ (point) p := ⟪x ∈ X ↦ y ∈ Y | ∃ z, Rd_entry_d(x, z, r) ∧ Rd_entry_d(y, z, j)⟫ using I with fp, table
   case value =>
     intro x hx
-    obtain_dep ⟨z, _, xz⟩ := ret.1.1.2.2 x hx
+    chaseₛ [ret.1] at x as ⟨z, _, xz⟩
     obtain_dep ⟨y, yz⟩ := sub z ((range z).mpr ⟨x, xz⟩)
-    refine ⟨y, into.1.1.input_mem_of_pairMember yz, ⟨z, xz, yz⟩, ?_⟩
+    refine ⟨y, by chaseₛ, ⟨z, xz, yz⟩, ?_⟩
     chaseₛ
   have commute x y z (xy : Rd_entry_d x y p) (yz : Rd_entry_d y z j) : Rd_entry_d x z r := by
     chaseₛ
   refine ⟨p,by balance [smap_factor_l] ,commute,fun z => (range z).trans ⟨?_,?_⟩⟩
   · chaseₛ
-  · exact fun ⟨x,y,xy,yz⟩ => ⟨x,commute x y z xy yz⟩
+  · balance via []
 
 private set_predicate Nm_sfun_in_d / nm_sfun_in_m (D f) in M :=
   ⟪∃ B, fn0_sat_l(D, B, f)⟫
@@ -43,9 +43,9 @@ theoremₛ nm_tail_sfun_l {ω c d X R Y S j D D' f f'}
     (rf_fun_native_l I src.1.2.1 (smem_ext_l I src.1 src.2 tx Z.1) ⟨D,dX⟩ ⟨f,fX⟩).symm.trans
       (rf_fun_mem_l I Z.1 tx src dX)
   have move : Nm_sfun_in_d (M := smdl_structure_l I (R := R) src.1.2.1)
-        ⟨D,j₀.1.1.input_mem_of_pairMember dd⟩ ⟨f,j₀.1.1.input_mem_of_pairMember ff⟩ ↔
+        ⟨D,by chaseₛ⟩ ⟨f,by chaseₛ⟩ ↔
       Nm_sfun_in_d (M := smdl_structure_l I (R := S) dst.1.2.1)
-        ⟨D',j₀.1.1.output_mem_of_pairMember dd⟩ ⟨f',j₀.1.1.output_mem_of_pairMember ff⟩ := by
+        ⟨D',by chaseₛ⟩ ⟨f',by chaseₛ⟩ := by
     transferₛ via j₀ using [dd, ff]
   exact (read tx src _ _).symm.trans (move.trans (read ty dst _ _))
 
@@ -77,7 +77,7 @@ theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a
   have dec {g f v w : M.Domain} (lfg : Rd_entry_d g f l)
       (ev : Ee_value_d j a g v) (vw : Rd_entry_d v w l') : Rd_entry_d z w f := by
     obtain_dep ⟨g',gg',av⟩ := ev
-    obtain_dep ⟨f',_,gf'⟩ := cone'.1.1.2.2 g' (step.1.1.output_mem_of_pairMember gg')
+    chaseₛ [cone'.1] at g' as ⟨f',_,gf'⟩
     have ff' := cone.1.1.1.2 g f' f (comm g g' f' gg' gf') lfg
     exact ff' ▸ (cone'.entry_l Z hw ty' tw next last az vw gf').mp av
   have rang w : M.mem w H' ↔ ∃ x, Rd_entry_d x w r := by
@@ -85,22 +85,22 @@ theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a
     · intro h
       obtain_dep ⟨wW,f,fH,⟨B,BW,ff⟩,zw⟩ := (new w).mp h
       obtain_dep ⟨x,g,xg,gf⟩ := (old f).mp fH
-      have sf : Sfun_d W K f := ⟨cone.1.1.output_mem_of_pairMember gf,B,BW,ff⟩
+      have sf : Sfun_d W K f := ⟨by chaseₛ,B,BW,ff⟩
       have sg := (nm_tail_sfun_l Z hw ty tw dst last cone dk gf).mpr sf
       have sx := (nm_tail_sfun_l Z hw tx ty src dst ret dd xg).mpr sg
-      obtain_dep ⟨v,hv,gv,_⟩ := ed_evaluation_l Z hw emb ty ty' de ae sg
-      obtain_dep ⟨w',_,vw'⟩ := cone'.1.1.2.2 v hv
+      obtain_dep ⟨v,hv,gv,_⟩ := fillₛ ed_evaluation_l via []
+      chaseₛ [cone'.1] at v as ⟨w',_,vw'⟩
       have eq := (fn0_function_l kp ff).1.2 z w' w (dec gf gv vw') zw
       obtain_dep ⟨y,yv⟩ := (range v).mpr ⟨x,g,sx.1,sx.function_l tx,xg,gv⟩
-      exact ⟨y,(rs y w).mpr ⟨er.1.1.input_mem_of_pairMember yv,v,yv,eq ▸ vw'⟩⟩
+      chaseₛ
     · rintro ⟨x,xw⟩
       obtain_dep ⟨_,v,xv,vw⟩ := (rs x w).mp xw
       obtain_dep ⟨f,g,hf,ff,fg,gv⟩ := (range v).mp ⟨x,xv⟩
-      obtain_dep ⟨h,_,gh⟩ := cone.1.1.2.2 g (ret.1.1.output_mem_of_pairMember fg)
+      chaseₛ [cone.1] at g as ⟨h,_,gh⟩
       have sf := sc_function_domain_l (theory.algebra_l I kp tx src) hf ff
       have sg := (nm_tail_sfun_l Z hw tx ty src dst ret dd fg).mp sf
       have sh := (nm_tail_sfun_l Z hw ty tw dst last cone dk gh).mp sg
-      exact (new w).mpr ⟨rr.1.1.output_mem_of_pairMember xw,h,(old h).mpr ⟨f,g,fg,gh⟩,sh.2,dec gh gv vw⟩
+      exact (new w).mpr ⟨by chaseₛ,h,(old h).mpr ⟨f,g,fg,gh⟩,sh.2,dec gh gv vw⟩
   refine_pack ⟨b',X',R',i,π',r,m',tx',ei,er,rr,rang,ecomm,rs,?_⟩
   chaseₛ
 
@@ -136,7 +136,7 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
   have ⟨S,G,H,Q,E₀,E,q,C,T,f,e,space,funs,terms,edge,diag,eqv,quot,tw,bf,_,_,sys,_,limit,mem,order,row,move,cone,_⟩ := target.frame
   have node a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
     obtain_dep ⟨t,tt,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs κY
-    obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z tt (ol.transitive a ha)))
+    chaseₛ [quot.projection.function, ((terms t).mpr (nm_term_mono_l Z tt (ol.transitive a ha)))] at t as ⟨x,_,tx⟩
     balance [di_stage_exists_l] via [(row a x).mpr ⟨ha,t,tt,tx⟩]
   obtain_dep ⟨c₀,B₀,T₀,s₀⟩ := node i hi
   obtain_dep ⟨c₁,B₁,T₁,s₁⟩ := node j hj
@@ -165,7 +165,7 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
   have jr z : (∃ x, Rd_entry_d x z J') ↔ ∃ b, Rd_entry_d b o p ∧ Rd_entry_d b z g := by
     refine Iff.trans ?_ (root o z ho empty)
     constructor
-    · chaseₛ
+    · balance via []
     · rintro ⟨x,y,b,xy,yb,bz⟩
       chaseₛ
   letₛ H := ⟪ranₛ(J)⟫ via target.origin.1.1 with hr
@@ -176,7 +176,7 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
     exact eJ.1.1.1.2 x y' y xy' xy ▸ yz
   have av' : Rd_entry_d a v l₁ := by
     obtain_dep ⟨_,E,de,ae,_⟩ := nm
-    obtain_dep ⟨z,_,az⟩ := el₁.1.1.2.2 a (t₁ E (ek.1.1.output_mem_of_pairMember de) a ae)
+    chaseₛ [el₁.1, (t₁ E (ek.1.1.output_mem_of_pairMember de) a ae)] at a as ⟨z,_,az⟩
     obtain_dep ⟨_,b,ab,bz⟩ := (ls₁ a z).mp az
     exact target.seeds.1.2 i z v (seed b z ab ((rs₁ b z).mp bz).2) av ▸ az
   refine_pack ⟨d₀,Y₀,R₀,d₁,Y₁,R₁,k,l₀,l₁,D.val,u.val,a,m₀,t₀,m₁,t₁,ek,el₀,el₁,
@@ -184,8 +184,8 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
     by balance [compare] ,by balance [compare] ,⟨J₀,eJ,κD,Uu,fun _ _ _ => leg⟩⟩
   intro x y z xy yz
   obtain_dep ⟨_,b,yb,bz⟩ := (ls₁ y z).mp yz
-  obtain_dep ⟨u,hu,xu⟩ := eh₀.1.1.2.2 x (ek.1.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨v,_,uv⟩ := er₀.1.1.2.2 u hu
+  chaseₛ [eh₀.1] at x as ⟨u,hu,xu⟩
+  chaseₛ [er₀.1] at u as ⟨v,_,uv⟩
   have uz := limit.commute_l sys ((ar x y u b xu yb).mp xy) ((rs₀ u v).mp uv).2 ((rs₁ b z).mp bz).2
   exact (ls₀ x z).mpr ⟨ek.1.1.input_mem_of_pairMember xy,u,xu,uz ▸ uv⟩
 

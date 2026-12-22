@@ -28,9 +28,9 @@ theoremₛ rw_fixed_l (L₀ : M.Models KPi) (tr : M.TransitiveSet T)
     (iso : Mc_iso_d H V F) (inv : ∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) :
     ∀ x, M.mem x T → Rd_entry_d x x j := by
   intro x xt
-  obtain_dep ⟨y,_,xy⟩ := iso.function.2.1 x (th _ xt)
-  have eq := mc_fixed_transitive_l L₀ tr th xt (iso.toMc_map_d.canonical_l L₀ tv xy)
-  exact (inv x x).mpr (eq.symm ▸ xy)
+  chaseₛ [iso.function] at x as ⟨y,_,xy⟩
+  haveₛ eq := mc_fixed_transitive_l via [iso.toMc_map_d.canonical_l L₀ tv xy]
+  balance [inv]
 
 variable (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν)
     (lu : Ja_value_d A ν U) (ht : Ra_height_d ν U) (kn : M.mem κ ν)
@@ -47,7 +47,7 @@ theoremₛ Rw_cond_d.separation_l (du : M.mem D U) (defW : Ra_s1_subset_d I ω c
   have ux := ja_value_mono_l K big.above lu big.level
   have ty := ja_value_trans_l K cut.level
   obtain_dep ⟨a,n,Q,r,b,s,u,i,ha,bw,fn,uy',iw,read⟩ := defW
-  have sy := rd_finite_seq_mem_l Z hw cl.1 uy' bw fn
+  haveₛ sy := rd_finite_seq_mem_l via [cl.1]
   obtain_dep ⟨w,wy,ps⟩ := cl.1.pair_l k py sy
   obtain_dep ⟨z,zy,wu⟩ := cl.1.pair_l k wy uy'
   obtain_dep ⟨_,T,_,tu,⟨_,_,lt,_⟩,nt,dt⟩ := ja_layer_pair_l Z lim lu ht nu du
@@ -56,7 +56,7 @@ theoremₛ Rw_cond_d.separation_l (du : M.mem D U) (defW : Ra_s1_subset_d I ω c
       ⟨H,l,ln,hy,th,_,zh,wh,ch,wit,bound⟩
   · exact .inl club
   have h := Rnm_witnesses_d.internal_l Z hw hs cut.ordinal cut.level cl hy wh ch wit
-  obtain ⟨wh',uh⟩ := h.pair_l Z hw hs ty zh wu
+  obtain ⟨wh',uh⟩ := fillₛ h.pair_l via []
   obtain ⟨ph,sh⟩ := h.pair_l Z hw hs ty wh' ps
   obtain_dep ⟨V,C,F,j,e,S,tv,iso,bij,inv,_,alt,src,emb⟩ :=
     cond.collapse_l Z hw ty hs h (fun x h => th _ (tr _ nt x h)) ph
@@ -84,7 +84,7 @@ theoremₛ Rw_cond_d.lower_l (proj : Ra_pr1_d k ω c Y σ) :
   · exact .inr (eq ▸ fun _ h => h)
   · exact .inr (proj.1.transitive ν lt)
   obtain_dep ⟨W,out,defW⟩ := proj.2.1
-  rcases cond.separation_l Z hw lim lu ht kn num big cut hs cl nu kn' py ((ht σ).mp gt).1 defW with c | wu
+  rcases (fillₛ cond.separation_l via [((ht σ).mp gt).1]) with c | wu
   · exact .inl c
   · exact (out (ja_value_mono_l K cut.above lu cut.level _ wu)).elim
 

@@ -23,13 +23,13 @@ theoremₛ countable_some_forces_l {B R z} (O : Cond_order_d M B R z)
   constructor
   · rintro ⟨p,hp,pn,force⟩
     obtain_dep ⟨U,g,pU⟩ := internal_generic_l O d onto hp pn
-    let N := name_domain_l M wf like B empty
+    let N := fillₛ name_domain_l via []
     let E := ext_structure_l N U
     have value t (ht : Name_d M B t) : ∃ x : E.Domain, Val_d M B U t x.val := by
       obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
-      exact ⟨⟨x,(ext_iff_l M wf like B empty U x).mpr ⟨t,hx⟩⟩,hx⟩
-    obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice (fun i : Fin n => value (ρ.bound i) (names (.bound i)))
-    obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice (fun i : Nat => value (ρ.free i) (names (.free i)))
+      exact ⟨⟨x,(fillₛ ext_iff_l via [U, x]).mpr ⟨t,hx⟩⟩,hx⟩
+    obtainₛ b from Classical.axiomOfChoice (fun i : Fin n => value (ρ.bound i) (names (.bound i)))
+    obtainₛ f from Classical.axiomOfChoice (fun i : Nat => value (ρ.free i) (names (.free i)))
     let η : Env E n := ⟨b,f⟩
     have vals : Val_env_d (E := E) (fun t x => Val_d M B U t x.val) ρ η
       | .bound i => hb i

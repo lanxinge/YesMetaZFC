@@ -38,29 +38,29 @@ inductive Primitive : Nonlogical.BasicSetTheory.RelationSymbol → Type where
   | isUnboundedSubset : Primitive .isUnboundedSubset
   | isBoundedSubset : Primitive .isBoundedSubset
 
-noncomputable def condition {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ condition {symbol} (primitive : Primitive symbol) :
     Formula Nonlogical.BasicSetTheory.signature [] (Nonlogical.BasicSetTheory.signature.relDomain symbol) :=
   match primitive with
-  | .isEquivalenceRelation => Nonlogical.BasicSetTheory.is_equivalence_relation_condition (.fvar .here)
-  | .isInjective => Nonlogical.BasicSetTheory.is_injective_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-  | .isSurjective => Nonlogical.BasicSetTheory.is_surjective_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-  | .isBijection => Nonlogical.BasicSetTheory.is_bijection_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-  | .isTransitiveSet => Nonlogical.BasicSetTheory.is_transitive_set_condition (.fvar .here)
-  | .isLinearOrder => Nonlogical.BasicSetTheory.is_linear_order_condition (.fvar .here) (.fvar (.there .here))
-  | .isOrderIsomorphism => Nonlogical.BasicSetTheory.is_order_isomorphism_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here)))))
-  | .isOrderIsomorphic => Nonlogical.BasicSetTheory.is_order_isomorphic_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
-  | .isOrderEmbedding => Nonlogical.BasicSetTheory.is_order_embedding_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here)))))
-  | .isOrderEmbeddable => Nonlogical.BasicSetTheory.is_order_embeddable_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
-  | .isNaturalDiscreteLinearOrder => Nonlogical.BasicSetTheory.is_natural_discrete_linear_order_condition (.fvar .here) (.fvar (.there .here))
-  | .isWellOrder => Nonlogical.BasicSetTheory.well_order_condition (.fvar .here) (.fvar (.there .here))
-  | .isFinite => Nonlogical.BasicSetTheory.is_finite_condition (.fvar .here)
-  | .isEquinumerous => Nonlogical.BasicSetTheory.is_equinumerous_condition (.fvar .here) (.fvar (.there .here))
-  | .cardinalityLeq => Nonlogical.BasicSetTheory.cardinality_leq_condition (.fvar .here) (.fvar (.there .here))
-  | .cardinalityStrictLess => Nonlogical.BasicSetTheory.cardinality_strict_less_condition (.fvar .here) (.fvar (.there .here))
-  | .isDedekindFinite => Nonlogical.BasicSetTheory.is_dedekind_finite_condition (.fvar .here)
-  | .isInductiveSet => Nonlogical.BasicSetTheory.is_inductive_set_condition (.fvar .here)
-  | .isUnboundedSubset => Nonlogical.BasicSetTheory.unbounded_subset_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-  | .isBoundedSubset => Nonlogical.BasicSetTheory.bounded_subset_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  | .isEquivalenceRelation => Nonlogical.BasicSetTheory.is_equivalence_relation_condition vₘ[.here]
+  | .isInjective => Nonlogical.BasicSetTheory.is_injective_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+  | .isSurjective => Nonlogical.BasicSetTheory.is_surjective_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+  | .isBijection => Nonlogical.BasicSetTheory.is_bijection_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+  | .isTransitiveSet => Nonlogical.BasicSetTheory.is_transitive_set_condition vₘ[.here]
+  | .isLinearOrder => Nonlogical.BasicSetTheory.is_linear_order_condition vₘ[.here] vₘ[.there .here]
+  | .isOrderIsomorphism => Nonlogical.BasicSetTheory.is_order_isomorphism_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))]
+  | .isOrderIsomorphic => Nonlogical.BasicSetTheory.is_order_isomorphic_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]
+  | .isOrderEmbedding => Nonlogical.BasicSetTheory.is_order_embedding_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))]
+  | .isOrderEmbeddable => Nonlogical.BasicSetTheory.is_order_embeddable_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]
+  | .isNaturalDiscreteLinearOrder => Nonlogical.BasicSetTheory.is_natural_discrete_linear_order_condition vₘ[.here] vₘ[.there .here]
+  | .isWellOrder => Nonlogical.BasicSetTheory.well_order_condition vₘ[.here] vₘ[.there .here]
+  | .isFinite => Nonlogical.BasicSetTheory.is_finite_condition vₘ[.here]
+  | .isEquinumerous => Nonlogical.BasicSetTheory.is_equinumerous_condition vₘ[.here] vₘ[.there .here]
+  | .cardinalityLeq => Nonlogical.BasicSetTheory.cardinality_leq_condition vₘ[.here] vₘ[.there .here]
+  | .cardinalityStrictLess => Nonlogical.BasicSetTheory.cardinality_strict_less_condition vₘ[.here] vₘ[.there .here]
+  | .isDedekindFinite => Nonlogical.BasicSetTheory.is_dedekind_finite_condition vₘ[.here]
+  | .isInductiveSet => Nonlogical.BasicSetTheory.is_inductive_set_condition vₘ[.here]
+  | .isUnboundedSubset => Nonlogical.BasicSetTheory.unbounded_subset_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+  | .isBoundedSubset => Nonlogical.BasicSetTheory.bounded_subset_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 /-- 同层正文互不引用。最终图方程逐个核对各层的依赖顺序。 -/
 private noncomputable def definitions : List (RelBlock Nonlogical.BasicSetTheory.signature) :=
@@ -96,14 +96,14 @@ private noncomputable def definitions : List (RelBlock Nonlogical.BasicSetTheory
 noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool :=
   RelBlock.cover (σ := Nonlogical.BasicSetTheory.signature) PureStageBase.relationCovered definitions
 
-theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered .. (primitive) :
     formulaCovered PureStageBase.functionCovered relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
 noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ :=
   RelBlock.compile PureStageBase.interpretation definitions
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (_ : Primitive symbol) :
+noncomputable defₛ graph {symbol} (_ : Primitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   interpretation.relation symbol
 

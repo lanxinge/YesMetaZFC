@@ -11,15 +11,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-private def dj_shift_l {d : Nat} (t : Term d) : (n : Nat) → Term (d+n)
+private defₛ dj_shift_l {d} (t : Term d) : (n : Nat) → Term (d+n)
   | 0 => t
   | n+1 => (dj_shift_l t n).weaken
 
-private def dj_push_l {d : Nat} (ρ : Env M d) : {n : Nat} → (Fin n → M.Domain) → Env M (d+n)
+private defₛ dj_push_l {d} (ρ : Env M d) : {n : Nat} → (Fin n → M.Domain) → Env M (d+n)
   | 0, _ => ρ
   | n+1, e => (dj_push_l ρ (fun i : Fin n => e i.succ)).push (e 0)
 
-@[simp] private theoremₛ dj_shift_eval_l {d n} (ρ : Env M d) (e : Fin n → M.Domain) (t : Term d) :
+@[simp] private theoremₛ dj_shift_eval_l {d n} (ρ) (e : Fin n → M.Domain) (t) :
     (dj_shift_l t n).eval (dj_push_l ρ e) = t.eval ρ := by
   induction n with
   | zero => rfl
@@ -31,7 +31,7 @@ private def dj_push_l {d : Nat} (ρ : Env M d) : {n : Nat} → (Fin n → M.Doma
   | zero => rfl
   | succ n ih => exact (Definitional.Term.freeSupport_weaken _).trans ih
 
-private def dj_slot_l {d n} (i : Fin n) : Fin (d+n) := ⟨i.val, by omega⟩
+private defₛ dj_slot_l {d n} (i : Fin n) : Fin (d+n) := ⟨i.val, by omega⟩
 
 @[simp] private theoremₛ dj_slot_eval_l .. (ρ e) (i : Fin n) :
     (dj_push_l ρ e).bound (dj_slot_l i) = e i := by
@@ -42,20 +42,20 @@ private def dj_slot_l {d n} (i : Fin n) : Fin (d+n) := ⟨i.val, by omega⟩
     · rfl
     · balance [ih]
 
-private noncomputable def dj_enumerate_m {d : Nat} (B i : Term d) :
+private noncomputable defₛ dj_enumerate_m {d} (B i : Term d) :
     (n : Nat) → (Fin n → Term d) → Formula 1 (d+n) → Formula 1 d
   | 0, _, p => p
   | n+1, f, p => dj_enumerate_m B i n (fun j => f j.succ)
       (Formula.existsMem (dj_shift_l B n)
         (.conj (rd_entry0_m (dj_shift_l i (n+1)) .newest (dj_shift_l (f 0) (n+1))) p))
 
-private theoremₛ dj_enumerate_delta_l {d n} (B i : Term d) (f : Fin n → Term d) (p : Formula 1 (d+n))
+private theoremₛ dj_enumerate_delta_l .. (B i) (f : Fin n → Term d) (p : Formula 1 (d+n))
     (hp : p.IsDelta0) : (dj_enumerate_m B i n f p).IsDelta0 := by
   induction n with
   | zero => exact hp
   | succ n ih => exact ih (fun j => f j.succ) _ (.existsMem _ (.conj (rd_entry0_delta_l ..) hp))
 
-private theoremₛ dj_enumerate_closed_l {d n} (B i f p)
+private theoremₛ dj_enumerate_closed_l .. (B i f p)
     (hB : B.freeSupport = []) (hi : i.freeSupport = []) (hf : ∀ j, (f j).freeSupport = [])
     (hp : p.FreeClosed) : (dj_enumerate_m B i n f p).FreeClosed := by
   induction n with
@@ -66,7 +66,7 @@ private theoremₛ dj_enumerate_closed_l {d n} (B i f p)
       rd_entry0_m_freeClosed _ _ _ ((dj_shift_closed_l i (n+1)).trans hi) rfl
         ((dj_shift_closed_l (f 0) (n+1)).trans (hf 0)), hp⟩
 
-private theoremₛ dj_enumerate_sat_l (k : M.Models KP) {d n} (ρ B i f p) :
+private theoremₛ dj_enumerate_sat_l (k : M.Models KP) .. (ρ B i f p) :
     Formula.satisfies ρ (dj_enumerate_m B i n f p) ↔
       ∃ e : Fin n → M.Domain, (∀ j, M.mem (e j) (B.eval ρ) ∧ Rd_entry_d (i.eval ρ) (e j) ((f j).eval ρ)) ∧
         Formula.satisfies (dj_push_l ρ e) p := by
@@ -91,11 +91,11 @@ private theoremₛ dj_enumerate_sat_l (k : M.Models KP) {d n} (ρ B i f p) :
         dj_shift_eval_l, Definitional.Term.eval_newest, dj_shift_l, Definitional.Term.eval_weaken]
       exact ⟨e 0, (he 0).1, (he 0).2, h⟩
 
-def Dj_point_d {n : Nat} (f : Fin n → M.Domain) (φ : Formula 1 n) (i : M.Domain) : Prop :=
+defₛ Dj_point_d {n} (f : Fin n → M.Domain) (φ : Formula 1 n) (i : M.Domain) : Prop :=
   ∃ e : Fin n → M.Domain, (∀ j, Rd_entry_d i (e j) (f j)) ∧ Formula.satisfies ⟨e, fun _ => i⟩ φ
 
 theoremₛ dj_coord_enclosure_l (Z : M.Models ZF) {A a X D} (oa : M.IsOrdinal a)
-    (h : Ja_value_d A a X) (hD : M.mem D X) {n} (f : Fin n → M.Domain) (hf : ∀ j, M.mem (f j) X) :
+    (h : Ja_value_d A a X) (hD : M.mem D X) {n} (f) (hf : ∀ j, M.mem (f j) X) :
     ∃ B, M.mem B X ∧ M.TransitiveSet B ∧ M.mem D B ∧ (∀ j, M.mem (f j) B) ∧
       ∀ i v j, Rd_entry_d i v (f j) → M.mem v B := by
   let k := ZF.modelsKP Z
@@ -109,8 +109,8 @@ theoremₛ dj_coord_enclosure_l (Z : M.Models ZF) {A a X D} (oa : M.IsOrdinal a)
   exact ⟨B,hB,tb,sub D hDC,hfB,fun _ _ j h => (rd_entry_transitive_l tb (hfB j) h).2⟩
 
 /-- 同一个有界矩阵在每个共同值域界内读取全部逐点赋值。 -/
-theoremₛ dj_point_schema_l (k) {n}
-    (φ : Formula 1 n) (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ dj_point_schema_l (k) ..
+    (φ) (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     ∃ ψ : Delta0UnarySchema (n+1), ∀ (ρ : Env M (n+1)) i,
       (∀ (j : Fin n) v, Rd_entry_d i v (ρ.bound j.succ) → M.mem v (ρ.bound 0)) →
       (ψ.toUnarySchema.denote ρ i ↔ Dj_point_d (fun j => ρ.bound j.succ) φ i) := by
@@ -210,16 +210,16 @@ theoremₛ dj_choose_witness_l (Z) {A a X D S} (oa hX hD) (hS : M.mem S X) (sub 
       have guard : Formula.satisfies ((⟨e, fun _ => i⟩ : Env M n).push v) (.mem .newest t.weaken) := by
         simpa only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using hv
       exact ⟨v, tb _ hb v hv, (sat v i).mpr (Or.inl ⟨hi, e, he, (Formula.satisfies_conj_iff ..).mpr ⟨guard, hs⟩⟩)⟩
-    · exact ⟨D, hDB, (sat D i).mpr (Or.inr ⟨hi, rfl⟩)⟩
+    · balance via []
   obtain_dep ⟨g, hg, hn, read⟩ := ja_uniform_l Z oa hX hD hB ψ ρ
     (Fin.cases hS (Fin.cases hD (Fin.cases hB hf))) total
   refine ⟨g, hg, hn.mono_target_l (fun v hv => tx B hB v hv), fun i hi => ?_⟩
-  obtain_dep ⟨v, _, hiv⟩ := hn.2.1 i (sub i hi)
+  chaseₛ [hn] at i as ⟨v, _, hiv⟩
   rcases (sat v i).mp (read i v hiv) with ⟨_, e, he, hs⟩ | ⟨hn, _⟩
   · let q : Fin (n+1) → M.Domain := Fin.cases v e
     refine ⟨q, ?_, ?_⟩
     · balance [Fin.cases, hiv, he]
-    · exact (Formula.closed_env_l θ θc (funext (Fin.cases rfl (fun _ => rfl)))).mp hs
+    · exact (Formula.closed_env_l θ θc (by rowₛ)).mp hs
   · exact (hn hi).elim
 
 end YesMetaZFC.SetTheory.InnerModel

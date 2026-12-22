@@ -102,7 +102,7 @@ theoremₛ co_seed_order_l (K) {κ a x S} (ord : M.IsOrdinal κ)
       refine (edgeC u v).trans (or_congr ⟨fun h => h.2.2,fun h => ?_⟩
         (and_congr (intrB u) (and_congr_right fun _ => not_congr (intrB v))))
       rcases (edgeB u v).mp h with ⟨uA,vA,_⟩ | ⟨uA,ev,_⟩
-      · exact ⟨(readB u).mpr (.inl uA),(readB v).mpr (.inl vA),h⟩
+      · balance via []
       · exact ⟨(readB u).mpr (.inl uA),(readB v).mpr (.inr ev),h⟩
     exact pre.trans ((or_congr ((readG u v).trans (or_congr_left (readF u v))) Iff.rfl).trans or_assoc)
   exact ⟨R,⟨fun p hp => by
@@ -151,7 +151,7 @@ theoremₛ co_seed_order_in_la_l (K : M.Models KPi) {κ a x S} (ord aκ xκ seed
     ∃ R s, La_d S R ∧ La_d S s ∧ Co_seed_order0_d κ a x S R ∧ KPair_d M s S R := by
   let E := la_model_l S K
   let kp := (KPi.models_iff_l.mp K).1
-  have tr := co_parameter_seed_transitive_l ord aκ xκ seed
+  haveₛ tr := co_parameter_seed_transitive_l via []
   let k := la_model_kp_l S K tr
   let A : E.Domain := ⟨S,la_seed_l S K⟩
   let κ₀ : E.Domain := ⟨κ,la_transitive_l S K tr A.property seed.1⟩

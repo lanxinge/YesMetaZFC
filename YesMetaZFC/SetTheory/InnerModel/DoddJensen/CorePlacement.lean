@@ -58,7 +58,7 @@ theoremₛ Dj_iterable_d.diagonal_l {d t F}
         ¬ Dj_core_d k ω V) := by
   have im := dj_core_inner_l Z ω
   have card := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := d) reg.isCardinal
-  obtain_dep ⟨Y,V,move,dest,cut,a,oa,ly⟩ := it.regular_iterate_l C hw reg wk mk size club
+  obtain_dep ⟨Y,V,move,dest,cut,a,oa,ly⟩ := fillₛ it.regular_iterate_l via []
   apply Classical.or_iff_not_imp_left.mpr
   intro out
   have miss {θ T B} (le : d.val = θ ∨ M.mem d.val θ) (lim : M.IsLimitOrdinal θ)
@@ -67,7 +67,7 @@ theoremₛ Dj_iterable_d.diagonal_l {d t F}
     exact out ⟨θ,T,B,le,lim,p,cb.jensen_l Z hw ob lt,cb⟩
   have nv := miss (.inl rfl) reg.isLimitOrdinal move
   obtain_dep ⟨P,power⟩ := dj_lower_power_l W d
-  have abs := dj_lower_power_core_l Z hw card.1 power
+  haveₛ abs := dj_lower_power_core_l via [card.1]
   have all : M.MemberSubset P.val Y := by
     intro x xp
     apply Classical.byContradiction
@@ -101,7 +101,7 @@ theoremₛ Dj_iterable_d.diagonal_l {d t F}
     · exact (KP.mem_irrefl_d k a (ba a gt)).elim
   subst b
   obtain rfl := ja_value_unique_l K ly whole.layer
-  have ht := whole.height_l C hw wk card next
+  haveₛ ht := whole.height_l via []
   exact ⟨whole.club_measurable_l C hw wk reg club, fun high => big (dj_core_cover_small_l C hw card wk
     next (reg.isCardinal.1.mem mk) high size fn cof (fun _ => dest.small_member_l C hw wk enum) all),
     Y,V,move,ht ▸ whole,nv⟩

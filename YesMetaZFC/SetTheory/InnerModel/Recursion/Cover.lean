@@ -49,12 +49,12 @@ theoremₛ rc_cert_sat_l (hE : Extensional M) .. (φ) (η : Env M d)
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩,
     fun h => ⟨h.trans, h.domain, h.graph, h.hereditary, h.function, h.step⟩⟩
 
-noncomputable def Rc_value_d {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
+noncomputable defₛ Rc_value_d .. (φ) (ρ : Env M n) (x y : M.Domain) : Prop :=
   ∃ T A F, Rc_cert_d φ ρ A F T ∧ M.mem x A ∧ Rd_entry_d x y F
 
-noncomputable def rc_value_s {n} (φ : S1_binary n) : S1_binary n where
+noncomputable defₛ rc_value_s .. (φ) : S1_binary n where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (rc_cert_m φ (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest (.bound 2))
         (.conj (.mem (.bound 4) (.bound 1)) (rd_entry0_m (.bound 4) (.bound 3) .newest))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rc_cert_delta_l ..) (.conj (.mem _ _) (rd_entry0_delta_l ..)))) }
@@ -134,11 +134,11 @@ theoremₛ rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
     have hg := hG.hereditary a ha' t ht
     constructor
     · intro hv
-      obtain_dep ⟨w, _, hw⟩ := hG.function.2.1 t hg
+      chaseₛ [hG.function] at t as ⟨w, _, hw⟩
       have he := (hψ t).mp (ih t ht) v w (hF.value_l hv) (hG.value_l hw)
       exact he.symm ▸ hw
     · intro hv
-      obtain_dep ⟨w, _, hw⟩ := hF.function.2.1 t hf
+      chaseₛ [hF.function] at t as ⟨w, _, hw⟩
       have he := (hψ t).mp (ih t ht) v w (hG.value_l hv) (hF.value_l hw)
       exact he.symm ▸ hw
   subst S
@@ -169,7 +169,7 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
   let hKP := (KPi.models_iff_l.mp hM).1
   let η := (ρ.push F).push B
   let ψ : Delta0BinarySchema (n + 2) := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 4)
       (.conj (res0_m (.bound 2) (.bound 6) (.bound 4) (.bound 5))
         (.conj (rd_entry0_m (.bound 4) .newest (.bound 6))
           (φ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 2) .newest (.bound 1))))))
@@ -181,12 +181,12 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       res0_sat_l hKP.1, rd_entry0_sat_l hKP.1, S1_binary.matrix_sat_l]
     rfl
-  obtain ⟨D, hD⟩ := KP.collection_exists_d hKP ψ η A (by
+  obtainₛ D from KP.collection_exists_d hKP ψ η A (by
     intro a ha
-    obtain_dep ⟨y, hyB, hy⟩ := hF.2.1 a ha
+    chaseₛ [hF] at a as ⟨y, hyB, hy⟩
     obtain_dep ⟨R, hR, hr⟩ := hs a ha y hy
-    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ R y).mp hr
-    obtainₛ p, hp := ⟪{R, w}⟫
+    obtainₛ w from (φ.sat_l ρ R y).mp hr
+    letₛ p := ⟪{R, w}⟫
     exact ⟨p, (hψ a p).mpr ⟨R, (hp R).mpr (Or.inl rfl), w, (hp w).mpr (Or.inr rfl),
       y, hyB, res0_of_restriction_l hKP hF hR, hy, hw⟩⟩)
   letₛ Q := ⟪{({A, F} as P), D}⟫
@@ -197,13 +197,13 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
   have hFT := ht P hPT F ((hP F).mpr (Or.inr rfl))
   have hf := fn0_function_l hKP hF
   have hfT : Fn0_d A T F := fn0_of_function_l hKP ⟨hf.1, hf.2.1, fun a ha => by
-    obtain_dep ⟨y, _, hy⟩ := hF.2.1 a ha
+    chaseₛ [hF] at a as ⟨y, _, hy⟩
     exact ⟨y, (rd_entry_transitive_l ht hFT hy).2, hy⟩⟩
   refine_pack ⟨T, ht, hAT, hFT, hA, hfT, fun a ha => ?_⟩
   obtain_dep ⟨p, hpD, hp⟩ := hD a ha
   obtain_dep ⟨R, hRp, w, hwp, y, _, hR, hy, hw⟩ := (hψ a p).mp hp
   have hpT := ht D hDT p hpD
-  have hr := res0_restriction_l hKP hF hR
+  haveₛ hr := res0_restriction_l via []
   refine ⟨R, ht p hpT R hRp, res0_of_restriction_l hKP hfT hr, fun z _ hz => ?_⟩
   have he := hF.2.2 a ha y (hF.bound_l hy).2 z (hF.bound_l hz).2 hy hz
   exact ⟨w, ht p hpT w hwp, he ▸ hw⟩

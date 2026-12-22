@@ -44,7 +44,7 @@ theoremₛ rq_proj_letters_l {ω P Q J}
   have build {u v a b c d s r} (aw : M.mem a ω) (bw : M.mem b ω) (cp : M.mem c P)
       (ab : KPair_d M s a b) (sd : Rd_entry_d s d J) (dc : KPair_d M u d c)
       (bc : KPair_d M r b c) (ar : KPair_d M v a r) : Rq_proj_letter_d ω P C J R u v :=
-    ⟨a,aw,b,bw,d,digits.1.1.output_mem_of_pairMember sd,c,cp,s,(codes s).mpr ⟨a,aw,b,bw,ab⟩,
+    ⟨a,aw,b,bw,d,by chaseₛ,c,cp,s,(codes s).mpr ⟨a,aw,b,bw,ab⟩,
       r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ab,sd,dc,bc,ar⟩
   obtainₛ (via [decode, new, support]) f, fn, edges :=
     ⟪u ∈ Q ↦ v ∈ V | Rq_proj_letter_d(ω, P, C, J, R, u, v)⟫ using I
@@ -78,7 +78,7 @@ theoremₛ rq_proj_letters_l {ω P Q J}
     obtain_dep ⟨a,aw,r,rR,ar⟩ := (new v).mp vV
     obtain_dep ⟨b,bw,c,cp,bc⟩ := (support r).mp rR
     obtain_dep ⟨s,ab⟩ := (I).total a b
-    obtain_dep ⟨d,dw,sd⟩ := digits.1.1.2.2 s ((codes s).mpr ⟨a,aw,b,bw,ab⟩)
+    chaseₛ [digits, ((codes s).mpr ⟨a,aw,b,bw,ab⟩)] at s as ⟨d,dw,sd⟩
     obtain_dep ⟨u,dc⟩ := (I).total d c
     have uQ := (old u).mpr ⟨d,dw,c,cp,dc⟩
     exact ⟨u,uQ,(edges u v).mpr ⟨uQ,build aw bw cp ab sd dc bc ar⟩⟩
@@ -107,7 +107,7 @@ theoremₛ Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v}
     have bw := (fy.bound_l ib).2
     have cp := (fc.bound_l ic).2
     have sc := (h.codes s).mpr ⟨a,aw,b,bw,ab⟩
-    obtain_dep ⟨e,ew,se⟩ := h.digits.1.1.2.2 s sc
+    chaseₛ [h.digits] at s as ⟨e,ew,se⟩
     obtain_dep ⟨p,ec⟩ := (I).total e c₀
     have ip := (old i p).mpr ⟨e,c₀,(pair.2 i e).mpr ⟨a,b,ia,ib,s,ab,se⟩,ic,ec⟩
     exact (rec.2 i q).mpr ⟨p,ip,(h.read p q).mpr ⟨(fu.bound_l ip).2,a,aw,b,bw,e,ew,c₀,cp,s,sc,
@@ -137,8 +137,8 @@ theoremₛ Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
     transferₛ via e
   refine_pack ⟨product h.old,product h.codes,bij h.digits,product h.support,new,seq,fun u v => ⟨?_,?_⟩⟩
   · intro uv
-    obtain ⟨x,xQ,rfl⟩ := (ef Q u).mp (seq.1.1.input_mem_of_pairMember uv)
-    obtain ⟨y,_,rfl⟩ := (ef V v).mp (seq.1.1.output_mem_of_pairMember uv)
+    obtain ⟨x,xQ,rfl⟩ := (ef Q u).mp (by chaseₛ)
+    obtain ⟨y,_,rfl⟩ := (ef V v).mp (by chaseₛ)
     exact ⟨em.mpr xQ,(truth x y).mp ((h.read x y).mp ((entry x y f).mpr uv)).2⟩
   · rintro ⟨uQ,hv⟩
     obtain ⟨x,xQ,rfl⟩ := (ef Q u).mp uQ

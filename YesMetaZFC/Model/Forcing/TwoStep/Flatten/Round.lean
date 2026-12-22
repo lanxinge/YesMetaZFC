@@ -45,7 +45,7 @@ theoremₛ round_force_sat_l .. (hE) {n} (ρ : Env M n)
       Round_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (p.eval ρ) (x.eval ρ) (t.eval ρ) := by
   simp only [round_force_read_l hE, Round_force_check_d, Round_force_d]
   apply forces_env_l hE round_body_m round_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  rowₛ
 
 variable {M : SetTheory.Structure.{u}} in
 set_predicate Flat_round_d[M] / flat_round_m (B R z b A T C x) in M :=
@@ -88,7 +88,7 @@ theoremₛ round_force_truth_l {x t} {Q D a d : (E).Domain}
     cases w with
     | free _ => exact hA
     | bound i => exact Fin.cases ht (Fin.cases hx (Fin.cases hT (fun _ => hA))) i
-  exact (forcing_truth_l O hZF hU round_body_m round_closed_l ρ η hρ).trans
+  exact (fillₛ forcing_truth_l via [round_closed_l, hρ]).trans
     (round_body_sat_l (extension_ext_l O hZF hU) η)
 
 theoremₛ flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
@@ -101,22 +101,22 @@ theoremₛ flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
   let hPair := KP.exists_pair (ZF.modelsKP hZF)
   have hEN := preserves_zf_l O hZF hU
   have refl (r : (E).Domain) (hr : r ∈ Q) : Entry_d E r r D := by
-    obtain_dep ⟨c, p, s, hc, hp, hcp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA r).mp hr
-    exact (rel_force_truth_l O hZF hU hs hs hT).mp ⟨p, hp, ((two_step_le_l h hc hc hcp hcp).mp (L.refl c hc)).2⟩
+    obtain_dep ⟨c, p, s, hc, hp, hcp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr
+    exact (rel_force_truth_l O hZF hU hs hs hT).mp ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl c hc)).2⟩
   have child {y fy ty} {v w : (E).Domain} (hy : Entry_path_d M 3 x y)
       (hfy : Flat_d M B R z C y fy) (hty : Curry_d M B C fy ty)
       (hyv : Qval_d M B R z U y v) (htw : Qval_d M B R z U ty w) (hv : Name_d E Q v)
       (r : (E).Domain) (hr : r ∈ Q) : Eq_force_d E Q D Q r v w :=
     (round_force_truth_l O hZF hU hA hT hyv htw).mp
       ⟨b, hb, ih y hy (qval_name_l hyv) fy ty b ⟨hfy, hty, below_refl_l O (hU.proper b hb).1 (hU.proper b hb).2⟩⟩ hv r hr
-  apply (eq_force_unfold_l E hEN ha (curry_second_name_l O hZF hU h (flat_name_l M hZF hf) ht hA htd)).mpr
+  apply (eq_force_unfold_l E hEN ha (fillₛ curry_second_name_l via [flat_name_l M hZF hf])).mpr
   refine ⟨hq, ?_, ?_⟩
   · intro v w hvw r hr hrw
     obtain_dep ⟨y, hy, hyv⟩ := qval_entry_path_l O hZF hU hxa hvw
-    obtain_dep ⟨c, p, s, hc, hp, hcp, hsw⟩ := (two_step_fiber_l O hZF hU h hb hA w).mp (name_entry_l E ha hvw).2
-    obtain_dep ⟨j, hj, hjp, hfRel⟩ := rel_force_below_l O hZF hU hp hyv hsw hxa hvw
-    obtain_dep ⟨c', hcj, hc'⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hc hcp hjp
-    obtain_dep ⟨fy, hfy⟩ := flat_exists_l M hZF B R z C y
+    obtain_dep ⟨c, p, s, hc, hp, hcp, hsw⟩ := (fillₛ two_step_fiber_l via [w]).mp (name_entry_l E ha hvw).2
+    obtain_dep ⟨j, hj, hjp, hfRel⟩ := fillₛ rel_force_below_l via [hp, hvw]
+    obtain_dep ⟨c', hcj, hc'⟩ := fillₛ two_step_lift_l via [qval_name_l hT]
+    obtainₛ fy from flat_exists_l M hZF B R z C y
     obtain_dep ⟨ty, hty, htyN, _⟩ := two_step_curry_l M hZF h fy
     obtain_dep ⟨v', htv⟩ := name_value_l (R := R) (z := z) (U := U) htyN
     have hfc := (flat_entry_l M hZF.1 hI hPair hf fy c').mpr ⟨y, j, s, hy, hc'.1, hcj, hfRel, hfy⟩
@@ -191,7 +191,7 @@ theoremₛ flat_round_force_l {x f t p} (hx : Name_d M B x) (hf : Flat_d M B R z
     (ht : Curry_d M B C f t) (hp : Below_d M B R z p b) : Round_force_d M B R z A T p x t := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push C
   let φ : UnarySchema 7 := {
-    code := closedₛ flat_round_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (x C T A b z R B) ⟪⌜flat_round_m⌝ₚ(B, R, z, b, A, T, C, x)⟫ }
   have hφ x : φ.denote ρ x ↔ Flat_round_d M B R z b A T C x := readₛ flat_round_sat_l hZF.1 (ρ.push x) _ _ _ _ _ _ _ _
   have hall := entry_path_ind_l hZF.1 (check_ind_l M hZF) 3 (by decide) φ ρ (fun x ih => (hφ x).mpr
     (flat_round_global_step_l O hZF h L hT (fun y hy => (hφ y).mp (ih y hy))))

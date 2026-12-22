@@ -20,46 +20,46 @@ structure LocalTest (T : SetTheory) where
   positive : ∀ n, checked n = true → Derives T [] (condition (numₘ(n) : Code))
   negative : ∀ n, checked n = false → Derives T [] (¬ₘ condition (numₘ(n) : Code))
 
-noncomputable def step (rules : List Rule) (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
+noncomputable defₛ step (rules : List Rule) (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
   body := (ObjectHorn.step rules).body ∧ₘ
-    localCondition (.fvar .here)
+    localCondition vₘ[.here]
 
-@[simp] theoremₛ step_apply (rules : List Rule) (localCondition : FormulaTemplate.Unary)
+@[simp] theoremₛ step_apply (rules localCondition)
     {bound free} (row trace : SetTerm bound free) :
     step rules localCondition row trace = (ObjectHorn.step rules row trace) ∧ₘ localCondition row := by
   change Formula.substituteMapped _ _ (_ ∧ₘ _) = _
   simp only [Formula.substituteMapped, FormulaTemplate.apply_one_substituteMapped]
   rfl
 
-noncomputable def condition (rules : List Rule) (localCondition : FormulaTemplate.Unary)
-    {bound free : SetContext} (root : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition (rules localCondition)
+    {bound free} (root : SetTerm bound free) : SetFormula bound free :=
   ObjectTrace.condition (step rules localCondition) ωₘ root
 
 @[simp] theoremₛ condition_instantiateTop (rules localCondition)
     {free} (point : SetOpenTerm free) :
-    (condition rules localCondition (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop point =
+    (condition rules localCondition (bₘ[.here] : SetTerm [SetSort.set] free)).instantiateTop point =
       condition rules localCondition point := by balance [ObjectTrace.condition_substituteMapped]
 
 theoremₛ transport {T : SetTheory} (rules localCondition)
     {free : SetContext} {Γ : Context signature free} {left right : SetOpenTerm free}
-    (hEq : Derives T Γ (left ≐ₘ right))
-    (h : Derives T Γ (condition rules localCondition left)) : Derives T Γ (condition rules localCondition right) := by
-  have h := FirstOrder.Derives.eq_subst (body := condition rules localCondition (.bvar .here)) hEq
+    (hEq : Γ ⊢ₘ[T] (left ≐ₘ right))
+    (h : Γ ⊢ₘ[T] (condition rules localCondition left)) : Γ ⊢ₘ[T] (condition rules localCondition right) := by
+  have h := FirstOrder.Derives.eq_subst (body := condition rules localCondition bₘ[.here]) hEq
     (by rw [condition_instantiateTop]; exact h)
   rwa [condition_instantiateTop] at h
 
 theoremₛ transport_negative .. (rules localCondition)
     {free} {Γ} {left right}
     (hEq)
-    (h : Derives T Γ (¬ₘ condition rules localCondition left)) :
-    Derives T Γ (¬ₘ condition rules localCondition right) := by
-  have h := FirstOrder.Derives.eq_subst (body := .neg (condition rules localCondition (.bvar .here))) hEq
+    (h : Γ ⊢ₘ[T] (¬ₘ condition rules localCondition left)) :
+    Γ ⊢ₘ[T] (¬ₘ condition rules localCondition right) := by
+  have h := FirstOrder.Derives.eq_subst (body := .neg (condition rules localCondition bₘ[.here])) hEq
     (by rw [Formula.instantiateTop_neg, condition_instantiateTop]; exact h)
   rwa [Formula.instantiateTop_neg, condition_instantiateTop] at h
 
 theoremₛ delta0 (rules localCondition)
     (hLocal : Formula.IsDelta0 set_levy_bound localCondition.body)
-    {bound free} (root : SetTerm bound free) :
+    .. (root) :
     Formula.IsDelta0 set_levy_bound (condition rules localCondition root) := by
   apply ObjectTrace.condition_delta0
   exact .conj (ObjectHorn.step_delta0 rules) (localCondition.instantiate_delta0 hLocal _)
@@ -77,8 +77,8 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (localTest : LocalTest T) (rules rank descending root) (h : check localTest.checked rules rank root = true) :
-    Derives T [] (condition rules localTest.condition (numₘ(root) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows, hLocal⟩ := accepted_rows localTest.checked rules rank descending root h
+    ⊢ₘ[T] (condition rules localTest.condition (numₘ(root) : Code)) := by
+  obtain_dep ⟨rows, hRoot, hRows, hLocal⟩ := fillₛ accepted_rows via []
   apply ObjectTrace.positive S hPower (step rules localTest.condition) ωₘ (numₘ(root))
     (rows.map (fun n => numₘ(n))) (List.mem_map.mpr ⟨root, hRoot, rfl⟩)
   · intro row hRow
@@ -93,8 +93,8 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
 theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
     (localTest rules rank descending root) (h : check localTest.checked rules rank root = false)
     {free} {Γ} (trace : SetOpenTerm free)
-    (hClosed : Derives T Γ (ObjectTrace.closed (step rules localTest.condition) trace)) :
-    Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
+    (hClosed : Γ ⊢ₘ[T] (ObjectTrace.closed (step rules localTest.condition) trace)) :
+    Γ ⊢ₘ[T] (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
   induction root using (measure rank).wf.induction with
   | h root ih =>
     apply FirstOrder.Derives.neg_intro
@@ -104,7 +104,7 @@ theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
     cases e : localTest.checked root with
     | false =>
       -- 局部测试失败。空替换把闭反驳带到轨迹所在的自由上下文。
-      have hn : Derives T [] (¬ₘ localTest.condition (numₘ(root) : SetOpenTerm free)) := by
+      have hn : ⊢ₘ[T] (¬ₘ localTest.condition (numₘ(root) : SetOpenTerm free)) := by
         simpa [Formula.substituteFree, Formula.substitute, Substitution.free_map, Context.substituteFree,
           Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped] using
           FirstOrder.Derives.free_substitution
@@ -113,7 +113,7 @@ theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
       exact .neg_elim hs.conj_elim_right (.of_provable hn)
     | true =>
       -- 局部测试成功。每个匹配规则都必须有一个更低秩的失败前提。
-      have hn : Derives T Γ (¬ₘ ObjectHorn.step rules (numₘ(root)) trace) := by
+      have hn : Γ ⊢ₘ[T] (¬ₘ ObjectHorn.step rules (numₘ(root)) trace) := by
         rw [ObjectHorn.step_apply]
         apply anyOf_negative
         rw [List.forall_mem_map]
@@ -129,7 +129,7 @@ theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
       exact .neg_elim hs.conj_elim_left hn.context_weaken_cons
 
 theoremₛ negative {T} (C A localTest rules rank descending root) (h : check localTest.checked rules rank root = false) :
-    Derives T [] (¬ₘ condition rules localTest.condition (numₘ(root) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition rules localTest.condition (numₘ(root) : Code)) :=
   ObjectTrace.negative (step rules localTest.condition) ωₘ root
     (fun _ trace hClosed => not_member C A localTest rules rank descending root h trace hClosed)
 

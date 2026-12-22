@@ -49,7 +49,7 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
   obtain_dep ⟨h,hX,hf,hc⟩ := cl_constant_cover_l Z cover kX kX
   obtain_dep ⟨R,Rm⟩ := rd_fun_exists_l K .mem X X X
   obtain_dep ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z u.base hX hf R
-  obtain_dep ⟨b,_,hb⟩ := model.map.projection.2.2 h ((pool h).mpr ⟨hX,hf⟩)
+  chaseₛ [model.map.projection] at h as ⟨b,_,hb⟩
   obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset κ X := by
     obtain_dep ⟨B,_,_,ss,own,tr,_,_,_⟩ := cover [κ] (by simpa using kX)
@@ -66,12 +66,12 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
   have segment {θ p g} (data : Cl_canonical_cut_d Z X κ θ p g) : ∃ a A F, Rd_entry_d g a P ∧
       (∀ x, M.mem x A ↔ M.mem x C ∧ Rd_entry_d x a T) ∧ Cl_initial_d A D T ∧ Wc_iso_d A T θ F := by
     have gf := data.function.mono_target_l sub
-    obtain_dep ⟨a,_,ga⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨data.function_mem,gf⟩)
+    chaseₛ [model.map.projection, ((pool g).mpr ⟨data.function_mem,gf⟩)] at g as ⟨a,_,ga⟩
     obtain_dep ⟨A,F,read,iso,_⟩ := cl_canonical_initial_in_l Z cover u.base u.proper inSource normal tail
       ok data.ordinal kX data.ordinal_mem data.projection_mem data.projection data.onto Rm pool model data.rank ga
     have gh : Rp_rel_d I X U R g h := by
       refine ⟨κ,u.base.top,fun i iκ => ?_⟩
-      obtain_dep ⟨t,tκ,it⟩ := data.function.2.1 i iκ
+      chaseₛ [data.function] at i as ⟨t,tκ,it⟩
       exact_pack ⟨t,sub t tκ,κ,kX,it,(hc i κ).mpr ⟨iκ,rfl⟩,(cl_mem_graph_l K Rm).mpr ⟨sub t tκ,kX,tκ⟩⟩
     refine_pack ⟨a,A,F,ga,read,⟨?_,?_⟩,iso⟩
     · intro x xA
@@ -87,7 +87,7 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       have rf := (model.relation r f y x ry fx).mp yx
       have fg := (model.relation f g x a fx ga).mp xa
       have ord i t (it : Rd_entry_d i t g) := ok.mem (data.function.bound_l it).2
-      have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fx)
+      have ff := model.map.functions f (by chaseₛ [model.map.projection])
       exact (read y).mpr ⟨yC,by balance [Iff.mpr, model.relation, cl_rp_ord_trans_l, u.base]⟩
   obtainₛ Θ, un := ⟪⋃W⟫
   have oΘ : M.IsOrdinal Θ := by
@@ -114,7 +114,7 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       exact_pack ⟨v,vX,w,wX,iv,iw,(cl_mem_graph_l K Rm).mpr ⟨vX,wX,vw⟩⟩
     exact_pack ⟨A,θ,F,(read x).mpr ⟨((below x).mp xD).1,(model.relation f g x a fx ga).mpr lt⟩,θW,initial,iso⟩)
     (fun θ θW => by
-      chaseₛ) un
+      balance via []) un
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

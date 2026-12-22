@@ -67,16 +67,16 @@ theoremₛ Prod_d.step_prefix_l (hZF) {ω η W Q T b P R J U}
   have omega : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have heights' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (j η) (j ω) (j W) :=
     image_function_l j ji jf heights
-  have p' := product.ground_image_l hZF ZE j ji jf hw omega heights
+  haveₛ p' := product.ground_image_l via []
   obtain_dep ⟨gF,D₀,F₀,edge₀,lab₀,f,fm,fi,fo,fg,fv⟩ :=
     joint.extension_values_l hZF O (product.order_l hZF) OJ top hg hb j checks (fun _ _ _ _ => Iff.rfl) (p'.order_l ZE) k
   refine_pack ⟨gF,f,fm,fi,fo,fg,?_⟩
   intro m C S D V hm stage short OD
   let H := fun p => M.mem p D ∧ F p
   let L := fun p => E.mem p (j C) ∧ K p
-  have stage' := stage.ground_image_l hZF ZE j ji jf hw omega heights hm
+  haveₛ stage' := stage.ground_image_l via []
   obtain_dep ⟨lk,v,vi,_,vv,_⟩ := stage'.extension_l ZE p' omega ((image_member_l j ji jf).mpr hm) heights' k
-  obtain_dep ⟨_,a,ai,_,av⟩ := joint.prefix_extension_l hZF short stage product hw hm heights O OJ OD (hg.proper b hb).1 top gF
+  obtain_dep ⟨_,a,ai,_,av⟩ := fillₛ joint.prefix_extension_l via [(hg.proper b hb).1]
   have subC {p} (hp : M.mem p C) : M.mem p P := ((stage.product_read_l hZF product hm).1 p).mp hp |>.1
   have subD {p} (hp : M.mem p D) : M.mem p J := by
     obtain_dep ⟨q,hq,s,hs,pair⟩ := (short.pair p).mp hp
@@ -94,8 +94,8 @@ theoremₛ Prod_d.step_prefix_l (hZF) {ω η W Q T b P R J U}
     obtain ⟨σ,ns⟩ := nmap_exists_l M hZF F₀ τ
     have n₁ := (nmap_restriction_l hZF restriction nt).mp ns
     obtain_dep ⟨d,u,cu,du,ue⟩ := ev x τ σ tv n₁
-    have nσ := nmap_name_l M hZF lab₁ n₁
-    have nσ' := nmap_name_l M hZF lab₀ ns
+    haveₛ nσ := nmap_name_l via [n₁]
+    haveₛ nσ' := nmap_name_l via [ns]
     have left : Curry_val_d M hZF Q T Q D₀ g (j P) (j R) K σ (v (e x)) :=
       ⟨d,u,curry_prefix_l hZF nσ nσ' cu,du,vv _ _ ue⟩
     balance [curry_value_unique_l, fv, av]

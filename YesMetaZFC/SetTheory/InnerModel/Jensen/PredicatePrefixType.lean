@@ -49,13 +49,13 @@ theoremₛ ja_prefix_type_l (coll : ∀ B, M.mem B X → Ra_collect_d X B) (td :
   have tr := ja_value_trans_l K lx
   have tx := tr d card.1 t td
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    code := closedₛ set! (y z R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let e : Env M 2 := ⟨Fin.cases t (fun _ => f),fun _ => X⟩
+  let e := envₛ[t, f]
   have read y : φ.denote e y ↔ ∃ i, M.mem i t ∧ Rd_entry_d i y f := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨D,dx,cap⟩ := ja_separation_l Z oa lx gx φ e (Fin.cases tx (fun _ => fx))
+  obtain_dep ⟨D,dx,cap⟩ := ja_separation_l Z oa lx gx φ e (by rowₛ)
   have im x : M.mem x D ↔ ∃ i, M.mem i t ∧ Rd_entry_d i x f :=
     (cap x).trans ((and_congr_right fun _ => read x).trans
       ⟨And.right,fun h => ⟨h.elim fun _ v => fn.output_mem_of_pairMember v.2,h⟩⟩)
@@ -68,12 +68,11 @@ theoremₛ ja_prefix_type_l (coll : ∀ B, M.mem B X → Ra_collect_d X B) (td :
     exact ⟨i,it,x,xd,ix,xb⟩
   have short : M.mem δ d := by
     let ψ : Delta0BinarySchema 3 := {
-      code := closedₛ ra_rank_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+      code := closedₛ set! (b i D f r) ⟪⌜ra_rank_pick_m⌝ₚ(D, f, r, i, b)⟫
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
     let σ : Env M 3 := ⟨fun i => [D,f,r].get i,fun _ => X⟩
     have sat i b : ψ.toBinarySchema.denote σ i b ↔ Ra_rank_pick_d D f r i b := readₛ ra_rank_pick_sat_l Z.1 ..
-    obtain_dep ⟨g,hx,h,choice⟩ := ja_uniform_l Z oa lx δx tx ψ σ
-      (Fin.cases dx (Fin.cases fx (Fin.cases rx (fun i => i.elim0))))
+    obtain_dep ⟨g,hx,h,choice⟩ := ja_uniform_l Z oa lx δx tx ψ σ (by rowₛ)
       (fun b bd => (onto b bd).imp fun i hi => ⟨hi.1,(sat i b).mpr hi.2⟩)
     have inj : M.IsSetInjectionFromTo I g δ t := by
       refine ⟨fn0_function_l k h,?_⟩
@@ -83,7 +82,7 @@ theoremₛ ja_prefix_type_l (coll : ∀ B, M.mem B X → Ra_collect_d X B) (td :
       obtain rfl := fn.1.2 i x y ix iy
       exact bij.1.1.1.2 x b c xb yc
     have no (le : M.MemberSubset d δ) : False := by
-      obtain_dep ⟨u,ux,h⟩ := ja_restrict_injection_l Z oa lx hx card.1 tx inj le
+      obtain_dep ⟨u,ux,h⟩ := fillₛ ja_restrict_injection_l via [card.1]
       exact card.2.2 t td ⟨u,ux,(co_inj0_iff_l k).mpr h⟩
     rcases KP.ordinal_trichotomy_l k rank.1 card.2.1 with eq | lt | gt
     · exact (no (eq ▸ fun _ h => h)).elim
@@ -92,39 +91,35 @@ theoremₛ ja_prefix_type_l (coll : ∀ B, M.mem B X → Ra_collect_d X B) (td :
   refine ⟨r,rx,δ,short,fun i it x _ ix => bij.1.1.2.2 x ((im x).mpr ⟨i,it,ix⟩),?_,?_⟩
   · intro b bd
     obtain_dep ⟨i,it,x,xd,ix,xb⟩ := onto b bd
-    exact ⟨i,it,x,((cap x).mp xd).1,ix,xb⟩
+    balance via []
   · intro x _ y _ b _ c _ xb yc
     refine ⟨fun xy => (rank.2.2 y c yc b).mpr ⟨x,bij.1.1.input_mem_of_pairMember xb,xy,xb⟩,?_⟩
     intro bc
     obtain_dep ⟨z,_,zy,zb⟩ := (rank.2.2 y c yc b).mp bc
-    exact bij.1.2 z x b zb xb ▸ zy
+    balance [bij.1.2]
 
 /-- 把 t ↦ otp(f[t]) 与所有计算证书同时放进原层。 -/
 theoremₛ ja_prefix_types_l (ne : Nonempty {x // M.mem x X}) (kp : (rt_model_l X ne).Models KP) :
     ∃ g P, M.mem g X ∧ M.mem P X ∧ Fn0_d d d g ∧ Ra_types_d d γ f g P := by
   have collect := rt_collect_l (ja_value_trans_l K lx) ne kp
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (ra_prefix_type_m (.bound 4) (.bound 5) (.bound 2) .newest (.bound 1))
+    code := closedₛ set! (r t z γ f) ⟪∃ δ ∈ z, ⌜ra_prefix_type_m⌝ₚ(γ, f, t, δ, r)⟫
     delta0 := deltaₛ .existsMem _ (ra_prefix_type_delta_l ..) }
   let e : Env M 3 := ⟨fun j => [d,γ,f].get j,fun _ => X⟩
   have sat t r : φ.denote e t r ↔ ∃ δ, M.mem δ d ∧ Ra_prefix_type_d γ f t δ r := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,ra_prefix_type_sat_l Z.1]
     rfl
-  obtain_dep ⟨P,px,all'⟩ := collect d card.1 (fun _ h => h) φ e
-    (Fin.cases card.1 (Fin.cases gx (Fin.cases fx (fun i => i.elim0))))
+  obtain_dep ⟨P,px,all'⟩ := collect d card.1 (fun _ h => h) φ e (by rowₛ [card.1, gx, fx])
     (fun t td => (ja_prefix_type_l Z oa lx card og gx fx fn (fun D _ => collect D) td).imp
       fun r h => ⟨h.1,(sat t r).mpr h.2⟩)
   let ψ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (ra_prefix_type_m (.bound 4) (.bound 5) (.bound 1) (.bound 2) .newest)
+    code := closedₛ set! (t δ z γ f) ⟪∃ r ∈ z, ⌜ra_prefix_type_m⌝ₚ(γ, f, t, δ, r)⟫
     delta0 := deltaₛ .existsMem _ (ra_prefix_type_delta_l ..) }
   let σ : Env M 3 := ⟨fun j => [P,γ,f].get j,fun _ => X⟩
   have read δ t : ψ.toBinarySchema.denote σ δ t ↔ ∃ r, M.mem r P ∧ Ra_prefix_type_d γ f t δ r := by
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,ra_prefix_type_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,hx,hg,pick⟩ := ja_uniform_l Z oa lx card.1 card.1 ψ σ
-    (Fin.cases px (Fin.cases gx (Fin.cases fx (fun i => i.elim0)))) (by
+  obtain_dep ⟨g,hx,hg,pick⟩ := ja_uniform_l Z oa lx card.1 card.1 ψ σ (by rowₛ) (by
       intro t td
       obtain_dep ⟨r,rp,pr⟩ := all' t td
       obtain_dep ⟨δ,dd,rank⟩ := (sat t r).mp pr

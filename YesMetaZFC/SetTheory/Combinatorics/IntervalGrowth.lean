@@ -34,7 +34,7 @@ theoremₛ ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
   obtain ⟨e, he, hew⟩ := hω.1.1
-  obtain ⟨a, ha, hqa⟩ := hq.2.2 e hew
+  chaseₛ [hq] at e as ⟨a, ha, hqa⟩
   let φ : UnarySchema 3 := {code := closedₛ (ev_rise_m (𝒞 := 𝒞)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
@@ -43,7 +43,7 @@ theoremₛ ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
   obtain ⟨g, hg, zero, step⟩ := ZFC.indexed_choice_l I Z φ ρ hω ha (by
     intro i x hi hx
     obtain ⟨j, hj, hjw⟩ := hω.1.2 i hi
-    obtain ⟨b, hb, hqb⟩ := hq.2.2 j hjw
+    chaseₛ [hq] at j as ⟨b, hb, hqb⟩
     have bound : ∃ v, M.mem v ω ∧ M.mem x v ∧ M.mem b v := by
       rcases o.compare_eq_l z.1 hx hb with rfl | h | h
       · obtain ⟨w, hw, hww⟩ := hω.1.2 x hx
@@ -66,11 +66,11 @@ theoremₛ ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
       i j a b hij hia hjb)
   refine ⟨g, hg, inc, fun i b c hib hic => ?_⟩
   classical
-  have hi := hg.input_mem_of_pairMember hic
+  chaseₛ as hi : M.mem i ω
   by_cases ne : ∃ j, M.mem j i
   · obtain ⟨j, hj, h⟩ := hω.exists_predecessor_of_mem_of_nonempty z hi ne
-    obtain ⟨d, _, hjd⟩ := hg.2.2 j hj
-    exact Or.inl (((sat j d c).mp (step j i d c h hjd hic)).2 i b h hib)
+    chaseₛ [hg] at j as ⟨d, _, hjd⟩
+    exact Or.inl (((sat j d c).mp (fillₛ step via [])).2 i b h hib)
   · have empty j (hj : M.mem j i) : False := ne ⟨j, hj⟩
     have ie := z.1.eq_of_same_members i e (fun x => iff_of_false (empty x) (he x))
     subst i
@@ -89,18 +89,18 @@ theoremₛ ev_incr_unbounded_l (Z) {ω N κ} (hω)
   have sat q g : φ.denote ρ q g ↔ Ev_major_d I ω q g := readₛ ev_major_sat_l I z.1 ..
   obtain ⟨U, D, hD, hd⟩ := ZFC.collect_choice_l I Z φ ρ F (fun q hq =>
     (ev_major_l I Z hω ((hN q).mp (hF q hq))).imp fun g h => (sat q g).mpr h)
-  obtainₛ H, hH := ⟪ranₛ(D)⟫
+  letₛ H := ⟪ranₛ(D)⟫
   have read q g (h : M.PairMember I q g D) := (sat q g).mp (hd q g h)
   have DH : M.IsSetFunctionFromTo I D F H := ⟨hD.1, hD.2.1, fun q hq =>
     (hD.2.2 q hq).imp fun g h => ⟨(hH g).mpr ⟨q, h.2⟩, h.2⟩⟩
   refine ⟨H, fun g hg => ((hH g).mp hg).elim fun q h => (hN g).mpr (read q g h).1,
     ?_, ZF.ordinal_image_bound_l I z hκ hFκ DH (fun g hg =>
-      ((hH g).mp hg).imp fun q h => ⟨hD.input_mem_of_pairMember h, h⟩),
+      ((hH g).mp hg).imp fun q h => ⟨by chaseₛ, h⟩),
     fun g hg => ((hH g).mp hg).elim fun q h => (read q g h).2.1⟩
   rintro ⟨g, hg, h⟩
   apply hu
   refine ⟨g, hg, fun q hq => ?_⟩
-  obtain ⟨r, hr, hqr⟩ := DH.2.2 q hq
+  chaseₛ [DH] at q as ⟨r, hr, hqr⟩
   obtain ⟨rω, _, le⟩ := read q r hqr
   obtain ⟨e, _, he⟩ := hω.1.1
   exact ev_le_trans_l I K hω rω ((hN g).mp hg)
@@ -145,11 +145,11 @@ theoremₛ ev_iter_dom_l (Z) {ω N f} (hω hN) (hf : M.IsSetFunctionFromTo I f �
   obtain ⟨g, hg, hg'⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := ω) (by
     intro n hn
     obtain ⟨s, hs, hzero, he⟩ := ZFC.iterate_l I z hω hf hn
-    obtain ⟨b, hb, hnb⟩ := hs.2.2 n hn
+    chaseₛ [hs] at n as ⟨b, hb, hnb⟩
     exact ⟨b, hb, (sat n b).mpr ⟨s, ⟨hs, fun e _ he' => hzero e he', he⟩, hnb⟩⟩)
   refine ⟨g, (hN g).mpr hg, fun q hq ⟨t, ht, small⟩ => ?_⟩
   have qf := (hN q).mp hq
-  obtain ⟨c, hc, htc⟩ := qf.2.2 t ht
+  chaseₛ [qf] at t as ⟨c, hc, htc⟩
   have bound : ∃ v, M.mem v ω ∧ M.MemberSubset t v ∧ M.MemberSubset c v := by
     rcases o.compare_eq_l z.1 ht hc with rfl | h | h
     · exact ⟨t, ht, fun _ h => h, fun _ h => h⟩
@@ -171,7 +171,7 @@ theoremₛ ev_iter_dom_l (Z) {ω N f} (hω hN) (hf : M.IsSetFunctionFromTo I f �
   have ge i y (hiy : M.PairMember I i y s) : Ev_ord_le_d n y := by
     have h0 := start e heω he
     rcases o.compare_eq_l z.1 heω (sf.input_mem_of_pairMember hiy) with rfl | h | h
-    · exact Or.inr (sf.1.2 e n y h0 hiy)
+    · balance [Or.inr, sf.1.2]
     · exact Or.inl ((lt n y).mp (inc e i n y h h0 hiy))
     · exact (he i h).elim
   have no (hba : M.mem b a) : False := by
@@ -182,7 +182,7 @@ theoremₛ ev_iter_dom_l (Z) {ω N f} (hω hN) (hf : M.IsSetFunctionFromTo I f �
     obtain ⟨i, oi, hi, least⟩ := ZF.ordinal_min_l z χ ξ (o.mem hn)
       ((read n).mpr ⟨hnt, a, b, hna, snb, hba⟩)
     obtain ⟨hit, x, y, hix, hiy, hyx⟩ := (read i).mp hi
-    have hiω := qf.input_mem_of_pairMember hix
+    chaseₛ as hiω : M.mem i ω
     rcases o.compare_eq_l z.1 ht hiω with rfl | hti | hti
     · have e := qf.1.2 t x c hix htc
       subst x
@@ -193,20 +193,20 @@ theoremₛ ev_iter_dom_l (Z) {ω N f} (hω hN) (hf : M.IsSetFunctionFromTo I f �
       have hjt (h : M.mem j t) : False :=
         ((hji t).mp hti).elim (fun h' => KP.mem_irrefl_d K t ((o.mem ht).transitive j h t h'))
           (fun e => KP.mem_irrefl_d K j ((z.1.eq_of_same_members t j e) ▸ h))
-      obtain ⟨u, hu, hju⟩ := qf.2.2 j hj
-      obtain ⟨w, hw, hjw⟩ := sf.2.2 j hj
+      chaseₛ [qf] at j as ⟨u, hu, hju⟩
+      chaseₛ [sf] at j as ⟨w, hw, hjw⟩
       have le : Ev_ord_le_d u w := (o.compare_eq_l z.1 hu hw).elim Or.inr (fun h =>
         Or.inl (h.resolve_right (fun h' => least j hji.predecessor_mem ((read j).mpr ⟨hjt, u, w, hju, hjw, h'⟩))))
-      obtain ⟨d, _, hud⟩ := hf.2.2 u hu
-      have hwy := step j i w y hji hjw hiy
+      chaseₛ [hf] at u as ⟨d, _, hud⟩
+      haveₛ hwy := step via []
       have hxd := small j hj hjt i u x d hji hju hix hud
-      have hyω := sf.output_mem_of_pairMember hiy
+      chaseₛ as hyω : M.mem y ω
       have hxy : M.mem x y := le.elim
         (fun h => (mono u w d y h hud hwy).elim ((o.mem hyω).transitive d · x hxd) (fun e => e ▸ hxd))
         (fun e => hf.1.2 w d y (e ▸ hud) hwy ▸ hxd)
       exact KP.mem_irrefl_d K y ((o.mem hyω).transitive x hxy y hyx)
     · exact hit hti
-  exact (o.compare_eq_l z.1 (qf.output_mem_of_pairMember hna) (hg.output_mem_of_pairMember hnb)).elim
+  exact (o.compare_eq_l z.1 (by chaseₛ) (by chaseₛ)).elim
     Or.inr (fun h => Or.inl (h.resolve_right no))
 
 

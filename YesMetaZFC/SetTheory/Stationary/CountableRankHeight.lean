@@ -17,13 +17,13 @@ private theoremₛ cr_ord_le_l (z : E.Models ZF) {A B F}
     obtain_dep ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
     obtain_dep ⟨hjA,x,jx,hx⟩ := (read j).mp hj
     have hxA := a.transitive j hjA x hx
-    obtain_dep ⟨y,_,xy⟩ := fn.2.1 x hxA
+    chaseₛ [fn] at x as ⟨y,_,xy⟩
     have hxD := (read x).mpr ⟨hxA,y,xy,by balance [inc]⟩
     rcases least x hxD with same | jt
     · balance [KP.mem_irrefl_d, ZF.modelsKP, Iff.mp, same]
     · balance [KP.mem_irrefl_d, ZF.modelsKP, a.wellOrder.linear.trans]
   intro i hi
-  obtain_dep ⟨x,hx,ix⟩ := fn.2.1 i hi
+  chaseₛ [fn] at i as ⟨x,hx,ix⟩
   rcases Structure.IsOrdinal.trichotomy z.1 (a.mem hi) (b.mem hx)
     (KP.difference_exists_d (ZF.modelsKP z)) (KP.intersection_exists_d (ZF.modelsKP z) i x) with eq | lt | gt
   · exact (z.1.eq_of_same_members _ _ eq).symm ▸ hx
@@ -65,7 +65,7 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
     ∀ x, E.mem x D ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
   let u := ZF.modelsKP hE
   let J := kp_pair_l u
-  have fj := measurable_fully_jonsson_l hZFC h.omega meas
+  haveₛ fj := measurable_fully_jonsson_l via [h.omega]
   obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
   obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h m
   obtain_dep ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
@@ -94,16 +94,16 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
     have xs := (comp₀.value_l gF gj ((invertF x r).mpr rx)).mpr rs
     refine (comp₁.value_l comp₀.1 iso.function xs).trans ⟨fun sy => ⟨s,ps,sy⟩,?_⟩
     rintro ⟨t,pt,ty⟩
-    exact ((ps.equality_l Z h.order h.generic quot pt).mp rfl).symm ▸ ty
+    exact ((fillₛ ps.equality_l via [pt]).mp rfl).symm ▸ ty
   have topOrd {p x y} (px : Cr_rank_copy_d hZFC h e q j F p x) (xy : Rd_entry_d x y I₁) :
       E.IsOrdinal x ↔ E.IsOrdinal y := by
     let N₁ := ft_structure_l Z h.order h.generic
-    let φ : Formula 1 1 := Formula.isOrdinal .newest
+    let φ := class! ⟪x | Ord(x)⟫
     let σ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
     let τ : Env N₁ 1 := ⟨fun _ => (k) p,fun _ => (k) p⟩
     refine (rel.ordinal_l hZFC h u tb lo.transitive px).symm.trans ?_
     exact ((Formula.satisfies_isOrdinal_iff σ .newest).symm.trans
-      ((cr_project_elementary_l hZFC h φ (by simp -implicitDefEqProofs [φ]) σ τ (fun _ => rfl)).symm.trans
+      ((cr_project_elementary_l hZFC h φ (by closedₛ) σ τ (fun _ => rfl)).symm.trans
         (Formula.satisfies_isOrdinal_iff τ .newest))).trans
       (((readTop px).mp xy).ordinal_l hZFC h.omega fj.2.1 fj.2.2.1 fj.2.2.2.1 h.rank h.carrier h.order
         h.generic quot iso ib trans u)
@@ -112,7 +112,7 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
   obtainₛ (via [(fn0_function_l u comp₁.1).1.2]) F₁, fn₁, read₁ :=
     ⟪x ∈ O ↦ y ∈ (e m) | Rd_entry_d(x, y, I₁)⟫ using J
-  case total => exact fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => h.2
+  case total => balance [comp₁.1.2.1, h.2]
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1
@@ -121,7 +121,7 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
     have xs' := ((read₁ x s).mp xs).2
     have yt' := ((read₁ y t).mp yt).2
     exact ((readTop px).mp xs').member_l Z h.order h.generic quot iso ((readTop ry).mp yt') |>.mp
-      ((cr_to_high_member_l Z h.order h.generic ω η p r).mpr ((rel.compare p r x y px ry).2.mpr xy)))
+      ((fillₛ cr_to_high_member_l .. p r).mpr ((rel.compare p r x y px ry).2.mpr xy)))
   suffices eq : O = e m by exact fun x => (ord x).symm.trans (eq ▸ Iff.rfl)
   rcases Structure.IsOrdinal.trichotomy hE.1 ho hm (KP.difference_exists_d u)
       (KP.intersection_exists_d u O (e m)) with eq | lt | gt
@@ -129,15 +129,15 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   · obtain_dep ⟨β,hβ,eq⟩ := (full m O).mp lt
     obtain_dep ⟨γ,hγ,hβγ⟩ := fj.2.2.1.isLimitOrdinal.2.2 β hβ
     have hg := (v_ordinal_l I h.rank).mem hγ
-    obtain_dep ⟨T,fnT,readT⟩ := cr_rank_constant_map_l hZFC h hE e inj full fj.2.2.1.isLimitOrdinal quot ib rel
-      (ZF.v_ordinal_mem_l I Z h.rank hγ) hg.transitive
+    obtain_dep ⟨T,fnT,readT⟩ := fillₛ cr_rank_constant_map_l via
+      [fj.2.2.1.isLimitOrdinal, ZF.v_ordinal_mem_l I Z h.rank hγ, hg.transitive]
     have ordT {x y} (xy : Rd_entry_d x y T) : E.mem y O := by
       obtain_dep ⟨z,p,hz,_,ip,py⟩ := (readT x y).mp xy
-      let φ : Formula 1 1 := Formula.isOrdinal .newest
+      let φ := class! ⟪x | Ord(x)⟫
       let σ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
       let τ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
       have pOrd := (Formula.satisfies_isOrdinal_iff τ .newest).mp
-        ((cr_ground_elementary_l hZFC h φ (by simp -implicitDefEqProofs [φ]) σ τ (fun _ => ip)).mp
+        ((cr_ground_elementary_l hZFC h φ (by closedₛ) σ τ (fun _ => ip)).mp
           ((Formula.satisfies_isOrdinal_iff σ .newest).mpr (hg.mem hz)))
       exact (ord y).mpr ⟨(rel.right y).mpr ⟨p,py⟩,by balance [Iff.mp, rel.ordinal_l, lo.transitive]⟩
     have subT := cr_ord_le_l hE (hm.mem ((image_member_l e inj full).mpr hγ)) ho (fnT.retarget_l (fun _ _ => ordT))

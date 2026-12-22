@@ -21,7 +21,7 @@ theoremₛ cardinal_rep_l (I : 𝒞.Interpretation M) (CM : M.Models ZFC) (A : M
   have bij : M.IsSetBijectionFromTo I e A V :=
     ⟨⟨⟨ie.1.1,ie.1.2.1,fun x hx => (ie.1.2.2 x hx).imp
       fun y hy => ⟨(range y).mpr ⟨x,hy.2⟩,hy.2⟩⟩,ie.2⟩,
-      fun y hy => ((range y).mp hy).imp fun x xy => ⟨ie.1.input_mem_of_pairMember xy,xy⟩⟩
+      fun y hy => ((range y).mp hy).imp fun x xy => ⟨by chaseₛ,xy⟩⟩
   obtain_dep ⟨_,β,_,well,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I o sub
   obtain_dep ⟨κ,card,_⟩ := ZF.ordinalCardinal_existsUnique Z I (type.isOrdinal Z I well)
   have h : M.Equinumerous I A V := ⟨e,bij⟩

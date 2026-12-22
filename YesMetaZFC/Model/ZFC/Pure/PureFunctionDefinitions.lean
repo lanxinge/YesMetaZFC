@@ -14,24 +14,24 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 
-private noncomputable def mem {bound free : SortContext ℒ}
+private noncomputable defₛ mem {bound free}
     (left right : Term ℒ bound free setSort) : Formula ℒ bound free :=
-  .rel _root_.YesMetaZFC.SetTheory.RelationSymbol.membership (.cons left (.cons right .nil))
+  .rel _root_.YesMetaZFC.SetTheory.RelationSymbol.membership 𝒂ₘ(left, right)
 
 /-- 从“候选元素、参数”正文进入“输出、参数”关系图内部。 -/
 noncomputable def conditionSubstitution {parameters : SortContext ℒ} :
     VariableSubstitution ℒ (setSort :: parameters) [setSort] (setSort :: parameters) :=
   fun entry => match entry with
-  | .here => .bvar .here
-  | .there previous => .fvar (.there previous)
+  | .here => bₘ[.here]
+  | .there previous => vₘ[.there previous]
 
-noncomputable def comprehension {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
+noncomputable defₛ comprehension {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) :=
-  .forallE setSort (.iff (mem (.bvar .here) (.fvar .here))
+  .forallE setSort (.iff (mem bₘ[.here] vₘ[.here])
     (body.substituteMapped VariableSubstitution.empty conditionSubstitution))
 
 private theoremₛ condition_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: parameters)) (args : Values M.Carrier parameters) (output element : Carrier M) :
+    (body) (args : Values M.Carrier parameters) (output element : Carrier M) :
     (body.substituteMapped VariableSubstitution.empty conditionSubstitution).satisfies
         ((templateEnv (.cons output args)).pushBound element) ↔
       body.satisfies (templateEnv (.cons element args)) := by
@@ -69,16 +69,16 @@ theoremₛ comprehension_unique {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Mo
 
 private noncomputable def emptyBody : Formula ℒ [] [setSort] := .falsum
 private noncomputable def pairBody : Formula ℒ [] [setSort, setSort, setSort] :=
-  .disj (.equal (.fvar .here) (.fvar (.there .here)))
-    (.equal (.fvar .here) (.fvar (.there (.there .here))))
+  .disj (.equal vₘ[.here] vₘ[.there .here])
+    (.equal vₘ[.here] vₘ[.there (.there .here)])
 private noncomputable def singletonBody : Formula ℒ [] [setSort, setSort] :=
-  .equal (.fvar .here) (.fvar (.there .here))
+  .equal vₘ[.here] vₘ[.there .here]
 private noncomputable def unionBody : Formula ℒ [] [setSort, setSort] :=
-  .existsE setSort (.conj (mem (.bvar .here) (.fvar (.there .here))) (mem (.fvar .here) (.bvar .here)))
+  .existsE setSort (.conj (mem bₘ[.here] vₘ[.there .here]) (mem vₘ[.here] bₘ[.here]))
 private noncomputable def powerBody : Formula ℒ [] [setSort, setSort] :=
-  .forallE setSort (.imp (mem (.bvar .here) (.fvar .here)) (mem (.bvar .here) (.fvar (.there .here))))
+  .forallE setSort (.imp (mem bₘ[.here] vₘ[.here]) (mem bₘ[.here] vₘ[.there .here]))
 private noncomputable def successorBody : Formula ℒ [] [setSort, setSort] :=
-  .disj (mem (.fvar .here) (.fvar (.there .here))) (.equal (.fvar .here) (.fvar (.there .here)))
+  .disj (mem vₘ[.here] vₘ[.there .here]) (.equal vₘ[.here] vₘ[.there .here])
 
 /-- 已具体消去的函数，索引就是原支撑签名的函数符号。 -/
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
@@ -95,7 +95,7 @@ noncomputable def parameterSorts (symbol : Nonlogical.BasicSetTheory.FunctionSym
 attribute [local implicit_reducible] parameterSorts
 
 /-- 可直接填入全语言关系解释的实际函数定义图。 -/
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph {symbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: parameterSorts symbol) :=
   match primitive with
   | .emptySet => comprehension emptyBody

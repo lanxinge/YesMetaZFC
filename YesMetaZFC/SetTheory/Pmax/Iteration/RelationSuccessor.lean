@@ -90,35 +90,34 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
   have extN : Rf_ext_d I N R := fun a ha b hb eq => congrArg (fun x : K.Domain => x.val)
     (kpN.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => eq z.val z.property))
   obtain_dep ⟨E,t,coords,fn,read⟩ := il_domain_coordinates_l Z (κ := κ) sub.source
-  obtain_dep ⟨A,hA⟩ := rt_source_exists_l I Z N R E t
+  obtainₛ A from rt_source_exists_l I Z N R E t
   have aD := il_cut_trace_l Z sub mN κD cut kpN budget.1 coords read (P := P) pD budget hA
   obtain_dep ⟨Q,T₀,H₀,a₀,q₀,s₀,qN,sN,pos₀,ord₀,posN,ordN,readQ,subQ,ord,order,ra,trace,g₀,down,generic⟩ :=
-    il_relation_generic_l Z sub cut mN κD pD jD kpD kpN budget ideal coords read (fn0_function_l (ZF.modelsKP Z) fn) hA
+    (fillₛ il_relation_generic_l via [fn0_function_l (ZF.modelsKP Z) fn])
   refine_pack ⟨E,t,A,Q,T₀,H₀,a₀,q₀,s₀,qN,sN,coords,fn,read,aD,hA,pos₀,ord₀,posN,ordN,readQ,subQ,ord,order,ra,trace,g₀,
     down,fun H g => ?_⟩
   obtain_dep ⟨gN,U,ultra,measure⟩ := generic H g
   refine ⟨gN,U,ultra,measure,?_⟩
-  obtain_dep ⟨df,scope⟩ := il_cut_coordinates_l Z sub mN κD cut budget.1 coords read fn
+  obtain_dep ⟨df,scope⟩ := fillₛ il_cut_coordinates_l via [budget.1]
   have bd i x (ix : Rd_entry_d i x t) : Rd_entry_d x κ R := by
     obtain ⟨hi,rfl⟩ := (read i x).mp ix
     exact (coords i).mp hi
   have bs i x (ix : Rd_entry_d i x t) : Rd_entry_d x κ S := by
-    obtain ⟨hi,rfl⟩ := (read i x).mp ix
-    balance [scope]
-  obtain_dep ⟨F,G,fs,gs,incl,recover⟩ := il_cut_representatives_l Z sub mN κD cut kpD kpN budget.1 coords read fn
+    balance via [(read i x).mp ix]
+  obtain_dep ⟨F,G,fs,gs,incl,recover⟩ := fillₛ il_cut_representatives_l via [budget.1]
   have sf g := (fs g).trans (and_congr_right fun hf => exists_congr fun B => exists_congr fun f =>
     and_congr_right fun _ => rc_graph_native_l I sub.target.2.1 kpD.1 df hf f)
   have sg g := (gs g).trans (and_congr_right fun hf => exists_congr fun B => exists_congr fun f =>
     and_congr_right fun _ => rc_graph_native_l I sub.source.2.1 kpN.1 fn hf f)
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => kD⟩
   obtain_dep ⟨B,f,ff,_⟩ := sc_constant_raw_l kpD.1 ρ (thD.algebra sub.target.2.1 ρ) kD kD
-  obtain_dep ⟨g,hg,chart⟩ := smdl_function_l Z sub.target.2.1 kpD.1 kD B f ff df bs
+  obtain_dep ⟨g,hg,chart⟩ := fillₛ smdl_function_l via [kpD.1, ff]
   have fF := (sf g).mpr ⟨hg,B,f,ff,chart⟩
   obtain_dep ⟨a,p,B,T,rp⟩ := rp_model_exists_l I Z ultra.base (fun g h => ((fs g).mp h).1) ⟨g,fF⟩ S
   obtain_dep ⟨b,q,C,V,rq⟩ := rp_model_exists_l I Z ultra.base (fun g h => ((gs g).mp h).1) ⟨g,incl g fF⟩ R
   obtain_dep ⟨k,ke,kr⟩ := rc_constant_embedding_l Z hw sub.target extD thD kD uD df bs aD ultra sf rp
   obtain_dep ⟨l,le,lr⟩ := rc_constant_embedding_l Z hw sub.source extN thN kN uN fn bd hA ultra sg rq
-  obtain_dep ⟨m',_,mm⟩ := le.1.1.2.2 m mN
+  chaseₛ [le.1] at m as ⟨m',_,mm⟩
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   let φ : BinarySchema 0 := BinarySchema.identityValue
   have same x y : φ.denote ξ x y ↔ x = y := Formula.denote_identityValue_iff Z.1 ξ x y
@@ -131,9 +130,9 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
     exact ⟨fun ⟨x,hx,a,b⟩ => ⟨x,sub.subset x hx,a,b⟩,fun ⟨x,_,a,b⟩ =>
       ⟨x,((rp.map.functions f hf).bound_l a).2,a,b⟩⟩
   obtain_dep ⟨j,ji,lift⟩ := rp_lift_exists_l I Z ultra.base ultra.base rp.map rq.map ef (fun f g f' g' u v => by
-    chaseₛ)
+    balance via [])
   have line f x y (fx : Rd_entry_d f x p) (fy : Rd_entry_d f y q) : Rd_entry_d x y j :=
-    lift f f x y ((es f f).mpr ⟨rp.map.projection.input_mem_of_pairMember fx,(same f f).mpr rfl⟩) fx fy
+    lift f f x y ((es f f).mpr ⟨by chaseₛ [rp.map.projection] ,(same f f).mpr rfl⟩) fx fy
   have rep x y (xy : Rd_entry_d x y j) : ∃ f, Rd_entry_d f x p ∧ Rd_entry_d f y q := by
     obtain_dep ⟨f,fx⟩ := (rp.map.range x).mp (ji.1.input_mem_of_pairMember xy)
     chaseₛ [rq.map, rp.map]
@@ -157,16 +156,16 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
         ultra.proper sg rq top ym
       have fD := (cut f.val).mpr (budget.2.2.2.2.2 f ff)
       have gf := recover g f gg fD ff chart
-      chaseₛ [rp.map]
+      balance via [rp.map]
     · rintro ⟨x,xy⟩
       obtain_dep ⟨f,fx,fy⟩ := rep x y xy
       obtain_dep ⟨_,g,_,constant,gm⟩ := top
       exact (rq.relation f g y m' fy gm).mpr ⟨E,ultra.base.top,fun i hi => by
-        obtain_dep ⟨v,vd,iv⟩ := (rp.map.functions f (rp.map.projection.input_mem_of_pairMember fx)).2.1 i hi
+        chaseₛ [(rp.map.functions f (rp.map.projection.input_mem_of_pairMember fx))] at i as ⟨v,vd,iv⟩
         exact ⟨v,sub.subset v vd,m,mN,iv,constant i hi,(cut v).mp vd⟩⟩
   obtain_dep ⟨D',d',S',small,point⟩ := il_cut_exists_l Z rq.code (by
     obtain_dep ⟨x,xb⟩ := rp.code.2.1
-    obtain_dep ⟨y,_,xy⟩ := ji.1.2.2 x xb
+    chaseₛ [ji] at x as ⟨y,_,xy⟩
     exact ⟨y,(cover y).mpr ⟨x,xy⟩⟩)
   have jf : M.IsSetFunctionFromTo I j B D' := ⟨ji.1.1,ji.1.2.1,fun x hx => by
     chaseₛ⟩

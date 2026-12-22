@@ -55,12 +55,12 @@ theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
       exact ⟨ha,hb,p.val,hp,(entry _ _ _).mp ap⟩
     · rintro ⟨ha,hb,p,hp,ap⟩
       exact ⟨ha,hb,⟨p,tr H hH p hp⟩,hp,(entry _ _ _).mpr ap⟩
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   have check a t (at' : Check_d M b a t) : Qval_d M B R z G t (e a) := by
     obtain_dep ⟨y,ty⟩ := name_value_l (R := R) (z := z) (U := G)
       (check_name_l M (check_range_l M hZF) (g.proper b hb).1 at')
     exact (Gval_d.unique_l O hZF g ⟨b,t,hb,at',ty⟩ (ground a)) ▸ ty
-  obtain_dep ⟨V,pairs,readV⟩ := support_values_l hZF O g (g.proper b hb).1 supp e check
+  obtain_dep ⟨V,pairs,readV⟩ := fillₛ support_values_l via [(g.proper b hb).1]
   have relOld s t (ht : M.mem t S) :
       Rd_entry_d (e s) (e t) L ↔ M.mem s S ∧ ∃ p, G p ∧ Entry_d M s p t := by
     constructor
@@ -68,7 +68,7 @@ theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
       obtain_dep ⟨hs,_,p,hp,sp⟩ := (readL _ _).mp st
       obtain_dep ⟨p,_,pg,rfl⟩ := (trace p).mp hp
       exact ⟨(image_member_l e inj full).mp hs,p,pg,(old _ _ _).mpr sp⟩
-    · chaseₛ
+    · balance via []
   -- 名称商的成员方程正好读取同一接受关系。
   have graphV : Wc_graph_d (e S) L V := by
     refine ⟨pairs,?_⟩
@@ -116,7 +116,7 @@ theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
           exact ⟨b.val,hb,(rel b a').mp ba,(entry b x' K).mp bx⟩
         · rintro ⟨b,hb,ba,bx⟩
           obtain_dep ⟨b',x',bx',rfl,rfl⟩ := (entries b x).mp bx
-          exact (step.2.2 x').mpr ⟨b',hb,(rel b' a').mpr ba,bx'⟩
+          balance [step.2.2]
   have fnK := (YesMetaZFC.SetTheory.Internal.rt_fn_l tr nU hE.1 S' T K).mp fn
   refine ⟨K.val,K.property,fnK.mono_target_l (tr T.val T.property),fun a y => Iff.trans ?_ (readV a y)⟩
   -- 两张实际图满足同一递归方程，故其条目由唯一性识别。
@@ -126,7 +126,7 @@ theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
   constructor
   · intro ay
     let a' : N.Domain := ⟨a,tr (e S) hS a (graphV.2 a y ay).1⟩
-    obtain_dep ⟨x,_,ax⟩ := fn.2.1 a' (graphV.2 a y ay).1
+    chaseₛ [fn, (graphV.2 a y ay).1] at a' as ⟨x,_,ax⟩
     have ax' := (entry a' x K).mp ax
     exact compare _ _ ax' ay ▸ ax'
   · intro ay
@@ -149,7 +149,7 @@ theoremₛ np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain
     ∃ D, M.mem D V ∧ ∀ p, M.mem p D ↔ ∃ t, M.mem t S ∧ ∃ s, Entry_d M s p t := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank S).mp hS
-  have hA := ZF.v_mem_l I hZF rankA rank hα
+  haveₛ hA := ZF.v_mem_l via [rankA]
   have trans := v_transitive_l I rankA
   obtainₛ D, labels := ⟪p ∈ A | ∃ t ∈ S, ∃ s, entry_sat_l(s, p, t)⟫
   refine ⟨D,v_subset_mem_l I rank hA (fun p hp => ((labels p).mp hp).1),fun p => ?_⟩
@@ -182,10 +182,10 @@ theoremₛ fe_name_pool_l (measurable : Measurable_d I m)
     ∃ K, (E).mem K U ∧ Fn0_d (e S) U K ∧ ∀ a y, Rd_entry_d a y K ↔
       ∃ t, M.mem t S ∧ e t = a ∧ Qval_d M P R P G t y := by
   have O := ft_order_l Z carrier order
-  have hE := preserves_zf_l O Z generic
+  haveₛ hE := preserves_zf_l via [Z]
   obtain_dep ⟨D,hD,labels⟩ := np_labels_l Z rank hS
   obtain_dep ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hD
-  have fj := measurable_fully_jonsson_l hZFC hω measurable
+  haveₛ fj := measurable_fully_jonsson_l via []
   exact np_value_l Z O generic e inj full ground iso.transitive nU native supp
     (fun s p t ht sp => (labels p).mpr ⟨t,ht,s,sp⟩)
     (fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hS) hH trace

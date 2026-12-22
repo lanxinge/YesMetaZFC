@@ -17,10 +17,9 @@ theoremₛ sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
     (theory : Sc_theory_d I ω X R)
     (hA : M.mem A X) (hB : M.mem B X) (htX : M.mem t X) (hfX : M.mem f X)
     (ht : Fn0_d A B t) (hf : Fn0_d B X f) : ∃ g, Sfun_d X A g ∧ Cp0_d A B X t f g := by
-  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases t (fun _ => B)), fun _ => B⟩
+  let ρ := envₛ[f, t, B]
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
+    code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, z)⟫ }
   have sat v x : φ.denote ρ v x ↔ ∃ w, M.mem w B ∧ Rd_entry_d v w t ∧ Rd_entry_d w x f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
     rfl
@@ -28,7 +27,7 @@ theoremₛ sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
   obtain_dep ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
-      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases htX (fun _ => hB))) hA hC
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hA hC
     (fun v hv => by
       chaseₛ)
   refine ⟨g, ⟨hg, C, hC, hgf⟩, hgf.mono_target_l (hX C hC), fun v hv => ?_⟩
@@ -42,8 +41,8 @@ theoremₛ rs_pullback_family_l {ω c X R A B t F G} (hω hX hm theory hA hB htX
     ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(A, B, X, t, f, g)⟫ using I
   case total =>
     intro f hf
-    obtain_dep ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
-    exact ⟨g, ⟨(hG g).mpr ⟨hg.1, hc.1⟩, hc⟩⟩
-  exact ⟨K, hK, spec⟩
+    obtain_dep ⟨g, hg, hc⟩ := fillₛ sc_compose_l via [((hF f).mp hf).1, ((hF f).mp hf).2]
+    balance [hg.1, hc.1]
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

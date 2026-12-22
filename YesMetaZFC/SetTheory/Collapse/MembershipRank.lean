@@ -65,7 +65,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
       induction x using wf.transGen.induction with
       | h x ih =>
         by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d y x R
-        · chaseₛ
+        · balance via []
         · exact ⟨x,hx,fun a ha hax => h ⟨a,ha,hax⟩⟩
     balance [minimal]
   obtain_dep ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
@@ -82,7 +82,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
         obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
         obtain_dep ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
         balance [dec, (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)]
-      · chaseₛ
+      · balance via []
   exact_pack ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
     ((range β).mp h).elim fun x xβ => ord x β xβ),fn,fun β h => by
       chaseₛ,fun _ _ _ _ => dec⟩

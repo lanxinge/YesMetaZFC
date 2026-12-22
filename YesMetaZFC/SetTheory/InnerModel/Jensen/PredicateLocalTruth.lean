@@ -40,7 +40,7 @@ theoremₛ ra_swc_delta_l {d} (x U D R W u a i s : Term d) : (ra_swc_m x U D R W
     (.conj (ra_rel_delta_l ..) (ra_fw_local_delta_l ..))))
 
 /-- 取谓词迹后，同一个有界矩阵核验内部公式的真值见证。 -/
-noncomputable def pr_swc_m {d} (x U D R W u a i s : Term d) : Formula 1 d :=
+noncomputable defₛ pr_swc_m .. (x U D R W u a i s) : Formula 1 d :=
   .conj (pr_cut_m U D) (pr_base_m (ra_swc_m x U D R W u a i s))
 
 derive_free_closed pr_swc_m
@@ -65,7 +65,7 @@ private theoremₛ Ra_rel_d.edges_l {U B R} (h : Ra_rel_d U B R) (x y : M.Domain
   · rintro ⟨p, hp, pr⟩
     obtain_dep ⟨a, ha, b, hb, code, h⟩ := h.1 p pr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp code
-    exact ⟨ha, hb, h⟩
+    balance via []
   · exact fun ⟨hx, hy, h'⟩ => h.2 x hx y hy h'
 
 theoremₛ Ra_rel_d.spred_l (Z : M.Models ZF) .. (h)
@@ -75,7 +75,7 @@ theoremₛ Ra_rel_d.spred_l (Z : M.Models ZF) .. (h)
   have rel : M.IsSetRelation I R := fun p hp =>
     (h.1 p hp).elim fun x hx => hx.2.elim fun y hy => ⟨x, y, hy.2.1⟩
   have eq := rel.eq_of_pairMember_iff Z.1 hs.1.2.2.1 (fun x y => (h.edges_l x y).trans (hs.2.2 x y).symm)
-  exact ⟨d, eq.symm ▸ hs⟩
+  balance [eq.symm]
 
 theoremₛ ra_rel_of_spred_l (Z) {d U B R}
     (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R) : Ra_rel_d U B R := by
@@ -102,10 +102,10 @@ theoremₛ ja_rel_mem_l (Z) {A α C d U B R} (oa : M.IsOrdinal α)
     · balance [ja_transitive_enclosure_l]
     · balance [ja_transitive_enclosure_l])
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_rel_pair_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (p B U) ⟪⌜ra_rel_pair_m⌝ₚ(U, B, p)⟫
     delta0 := deltaₛ ra_rel_pair_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => U), fun _ => U⟩
-  have args : ∀ i, M.mem (ρ.bound i) W := Fin.cases (hW B (by simp)) (fun _ => hW U (by simp))
+  let ρ := envₛ[B, U]
+  have args : ∀ i, M.mem (ρ.bound i) W := by rowₛ [hW B (by simp), hW U (by simp)]
   obtain_dep ⟨Q, qC, q⟩ := rd_separation_l k cl tr wC tw φ ρ args (sub P pV)
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_rel_pair_d U B p := by
     simp only [φ, schema_read, ra_rel_pair_sat_l Z.1]; rfl
@@ -132,7 +132,7 @@ private theoremₛ ja_transitive_cover_l (Z) ..
   refine ⟨D, fun x => ⟨?_, fun ⟨U, hu, xu⟩ => tr U ((read U).mp hu).1 x xu⟩, read, ?_⟩
   · intro hx
     obtain_dep ⟨U, hu, trans, xu⟩ := ja_transitive_enclosure_l Z hC hx
-    exact ⟨U, (read U).mpr ⟨hu, trans⟩, xu⟩
+    balance via []
   · intro U V hu hv
     obtain ⟨uC, tu⟩ := (read U).mp hu
     obtain ⟨vC, tv⟩ := (read V).mp hv
@@ -171,7 +171,7 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
     have uU := sub u u₀u
     have xU := inside x (by simp)
     have fn : M.IsSetFunctionFromTo I s n U := ⟨sf.1, sf.2.1, fun i hi => by
-      obtain_dep ⟨y, _, h⟩ := sf.2.2 i hi
+      chaseₛ [sf] at i as ⟨y, _, h⟩
       exact ⟨y, (rd_entry_transitive_l tu us h).2, h⟩⟩
     have gn := upd.function_l I (fill.function_l I fn uU) hi xU
     obtain_dep ⟨Fam, union, fam, dir⟩ := ja_transitive_cover_l Z oa hC
@@ -181,11 +181,11 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
     have cut : Ra_cut_d B V D := ra_cut_iff_l.mpr fun y => ⟨fun h => ⟨hv.2.1 y h, (same' y (hv.2.1 y h)).mp h⟩,
       fun ⟨hy, hb⟩ => (same' y hy).mpr hb⟩
     have dC := closed.2 V vC D cut
-    have rC := ja_rel_mem_l Z oa hC vC dC hv
+    haveₛ rC := ja_rel_mem_l via []
     have uv' := uv u uU
     have xv := uv x xU
     have vv : Ssk_wit_d I ω e V u a i s x := ⟨n, f, g, nw, fn.mono_target_l I uv, fill, upd, valid⟩
-    balance [ra_rel_of_spred_l] via [ja_fw_local_l Z hw oa hC vC rC aC hv.1 uv' hi xv vv]
+    balance [ra_rel_of_spred_l] via [(fillₛ ja_fw_local_l via [hv.1])]
   · rintro ⟨U, uC, tu, uu, xu, D, _, cut, S, W, _, _, rel, cert⟩
     obtain_dep ⟨e, eu⟩ := rel.spred_l Z ⟨u, uu⟩ (fun y hy => ((ra_cut_iff_l.mp cut) y).mp hy |>.1)
     obtain_dep ⟨n, f, g, nw, sf, fill, upd, p⟩ := cert.witness_l Z hw eu.1 uu hi xu

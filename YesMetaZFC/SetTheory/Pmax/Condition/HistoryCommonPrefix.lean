@@ -70,7 +70,7 @@ theoremₛ co_history_common_prefix_l
     rcases oi.classify Z.1 with empty | ⟨s,_,succ⟩ | lim
     · have iz := Z.1.eq_of_same_members i z fun x => iff_of_false (empty x) (zero x)
       subst i
-      have cd : c = c' := by chaseₛ [a.diagram, a'.diagram, a.first, a'.first]
+      have cd : c = c' := by balance via [a.diagram, a'.diagram, a.first, a'.first]
       apply assemble cd (fun _ h => (empty _ h).elim)
       exact fun U => iff_of_false (fun h => (a.filter_index _ _ h).2.elim fun s hs => empty s hs.predecessor_mem)
         (fun h => (a'.filter_index _ _ h).2.elim fun s hs => empty s hs.predecessor_mem)
@@ -114,8 +114,8 @@ theoremₛ co_history_common_prefix_l
         sf it zj ⟨U,s₀⟩).1
       have fix₁ := (a'.tail_critical_l Z wf hw zero root inter zr' kν ic' ld' m' trC' end₁ il' last'.predecessor_mem
         sg it' zj' ⟨U',s₁⟩).1
-      obtain_dep ⟨q,_,aq⟩ := u₀.1.1.2.2 A₀ (rp.1.1.output_mem_of_pairMember fA)
-      obtain_dep ⟨q',_,aq'⟩ := u₁.1.1.2.2 A₀ (rp.1.1.output_mem_of_pairMember fA)
+      chaseₛ [u₀.1] at A₀ as ⟨q,_,aq⟩
+      chaseₛ [u₁.1] at A₀ as ⟨q',_,aq'⟩
       have qZ := lm.1.1.1.2 F.val q Z₀ (a.diagram.comp z s l r u j zr su zj F.val A₀ q fA aq) fZ
       have qZ' := rm.1.1.1.2 F.val q' Z₀ (a'.diagram.comp z s l' r u' j' zr' su' zj' F.val A₀ q' fA aq') fZ'
       have UU := co_history_filter_agree_l Z wf hw inter wA sep nw height ma sub sux read

@@ -40,7 +40,7 @@ private theoremₛ ct_read_graph_l (z : E.Models ZF) {F : Structure.{w}} (zF : F
     obtain ⟨a,ha₀,rfl⟩ := (uf ω a).mp ha
     obtain_dep ⟨b,hb,ab⟩ := fx.2.1 (e a) ((image_member_l e ei ef).mpr ha₀)
     obtain ⟨b,hb₀,rfl⟩ := (ef ω b).mp hb
-    exact ⟨j b,(image_member_l j ui uf).mpr hb₀,(edges a b).mp ab⟩
+    balance [image_member_l]
   · intro i hi a ha b hb ia ib
     obtain ⟨i,hi₀,rfl⟩ := (uf ω i).mp hi
     obtain ⟨a,ha₀,rfl⟩ := (uf ω a).mp ha
@@ -79,7 +79,7 @@ private theoremₛ ct_real_copy_l (z) {e : M.Domain → E.Domain}
   have xD : E.MemberSubset x (e D) := fun p hp => by
     balance via [fx.1 p hp, prodE]
   obtain_dep ⟨l,v,_,base,fv,read⟩ := named
-  obtain_dep ⟨p,hp⟩ := gS.inhabited
+  obtainₛ p from gS.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l OS Z gS hp
   have eq : k = l := funext fun a => (gval_check_map_l OS Z gS hp k kc a (l a)).mp (base a)
   subst k
@@ -99,7 +99,7 @@ private theoremₛ ct_real_copy_l (z) {e : M.Domain → E.Domain}
   obtain_dep ⟨_,u,y,ug,yD,trace⟩ := old.raise_l h ctx st
   have equal : u = j := funext fun a => (ug a).unique_l OT Z gT (jg a)
   subst u
-  obtain_dep ⟨q,hq⟩ := gT.inhabited
+  obtainₛ q from gT.inhabited
   obtain_dep ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT hq
   have eq : u = j := funext fun a => (gval_check_map_l OT Z gT hq u uc a (j a)).mp (jg a)
   subst u
@@ -141,7 +141,7 @@ private theoremₛ cc_capture_step_l (z) ..
   obtain_dep ⟨l,kl,hl⟩ := ctx.omega.1.2 k hk
   obtain_dep ⟨s,es⟩ := ctx.stage_l h i hi
   obtain_dep ⟨t,et⟩ := ctx.stage_l h l hl
-  obtain_dep ⟨κ,_,letter⟩ := ctx.heights.2.2 k hk
+  chaseₛ [ctx.heights] at k as ⟨κ,_,letter⟩
   have step {a b : M.Domain} (ab : M.SuccessorOf b a) : M.mem a b := (ab a).mpr (Or.inr fun _ => Iff.rfl)
   let ow := ctx.omega.isOrdinal (ZF.modelsKP Z)
   have nl : M.MemberSubset n l := fun x hx =>
@@ -167,7 +167,7 @@ private theoremₛ cc_capture_step_l (z) ..
     have eq := hw.eq_l Z.1 ctx.omega
     exact ⟨reg,reg.1,eq ▸ above⟩
   let Kκ := (uncountable k κ letter).2
-  let Ks := uncountable s.index s.height s.edge
+  let Ks := fillₛ uncountable .. s.edge
   have inf δ (c : M.IsUncountableCardinal I ω δ) : M.IsInfiniteCardinal I ω δ :=
     ⟨c.1,ZF.exists_inclusionInjection Z I (c.1.1.transitive.memberSubset c.2)⟩
   have sizes := short.stage.bound_l Z ctx.omega hn (inf _ Ks.2)
@@ -191,7 +191,7 @@ private theoremₛ cc_capture_step_l (z) ..
   let z₂ := preserves_zf_l OT Z gT
   obtain_dep ⟨top,topQ,topR⟩ := ct_top_l h ctx.omega Ks.1.isLimitOrdinal s.rank s.carrier s.order
   obtain ⟨q₀,gq₀⟩ := gS.inhabited
-  have gtop := gS.upward q₀ top gq₀ topQ (topR q₀ (gS.proper q₀ gq₀).1)
+  haveₛ gtop := gS.upward via [topR q₀ (gS.proper q₀ gq₀).1]
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l OS Z gS gtop
   have jg a := (gval_check_map_l OS Z gS gtop j jc a (j a)).mpr rfl
   obtain ⟨q₁,gq₁⟩ := gT.inhabited
@@ -205,7 +205,7 @@ private theoremₛ cc_capture_step_l (z) ..
   obtain_dep ⟨Hs,K₀,readHs,subK₀,_,gK₀⟩ := ct_higher_generic_l h ctx kt (Kκ.1.1.transitive.memberSubset sk)
     (inf _ Kκ) (ZF.fseq_bound_l I Z ctx.omega (inf _ Kκ)
       (ZF.exists_inclusionInjection Z I (fun (x : M.Domain) hx => hx)) space) OB₁ oB j ji jf jg u ui uf ug
-  obtain_dep ⟨y,fy,readY⟩ := ct_real_copy_l h ctx z ei ef s₀s fx sx j jg
+  obtain_dep ⟨y,fy,readY⟩ := fillₛ ct_real_copy_l via []
   obtain_dep ⟨_,j',Y,j'g,YB,old⟩ := low.raise_l h ctx t₀s
   have eq : j' = j := funext fun a => (j'g a).unique_l OS Z gS (jg a)
   subst j'
@@ -222,13 +222,13 @@ private theoremₛ cc_capture_step_l (z) ..
     ct_absorb_prefix_l h z₂ ctx.omega Kκ OS OB₁ (short.stage.order_l Z) topR qSize sk sizes space ord
       gS gtop j ji jf jc u ui uf readHs subK₀ gK₀ YC (same ▸ front)
   have keep p : G' p ↔ E.mem (e p) H := (gOld p).trans (old p).symm
-  obtain_dep ⟨H₂,H₂C,H₂read⟩ := ct_subsets_lift_l Z z₂ OS gS j jg u ui uf readHs YC
+  obtain_dep ⟨H₂,H₂C,H₂read⟩ := fillₛ ct_subsets_lift_l via [YC]
   have value₂ x : W₂.mem x H₂ ↔ ∃ p, G' p ∧ u p = x := by
     constructor
     · intro hx
       obtain ⟨p,_,rfl⟩ := (uf C x).mp (H₂C x hx)
-      exact ⟨p,(gOld p).mpr ((H₂read p).mp hx),rfl⟩
-    · chaseₛ
+      balance via []
+    · balance via []
   obtain_dep ⟨H₁,subH₁,proj,gh,iso⟩ := ct_tail_absorb_l h z₂ ctx.omega hk hl kl letter ⟨ω,Kκ.2⟩
     ctx.heights nl kn short.stage long.stage tailSize g' w wi wf wg ww wκ space u ui uf value₂ subK₁ OJ orderJ gK₁
   -- 把长滤子的同一份规范接受表送回上方背景。
@@ -238,8 +238,8 @@ private theoremₛ cc_capture_step_l (z) ..
     · intro hx
       obtain ⟨p,gp,rfl⟩ := (hits x).mp ((inter x).mp hx).1
       exact ⟨p,⟨(image_member_l e ei ef).mp ((inter _).mp hx).2,gp⟩,rfl⟩
-    · chaseₛ
-  obtain_dep ⟨H',subH',readH'⟩ := ct_subsets_lift_l Z z OT gT u ug e ei ef tHit subH₁
+    · balance via []
+  obtain_dep ⟨H',subH',readH'⟩ := fillₛ ct_subsets_lift_l via [subH₁]
   have same' : (fun p => E.mem (e p) H') = (fun p => W₂.mem (u p) H₁) := funext fun p => propext (readH' p)
   let F := fun p => E.mem (e p) H'
   have gF : Generic_d M P₁ T₁ P₁ F := by
@@ -313,7 +313,7 @@ private theoremₛ cc_real_table_l (z) ..
     ∃ t, E.mem t (e A) ∧ ∀ d, E.mem d (e D) → (E.mem d x ↔ ∃ p, E.mem p H ∧ Rd_entry_d d p t) := by
   let V := extension_l M Z C R C (fun p => E.mem (e p) H)
   have zV := preserves_zf_l O Z g
-  obtain_dep ⟨q,hq⟩ := g.inhabited
+  obtainₛ q from g.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O Z g hq
   have kg a := (gval_check_map_l O Z g hq k kc a (k a)).mpr rfl
   have xx : E.MemberSubset x (e D) := fun d hd =>
@@ -334,7 +334,7 @@ private theoremₛ cc_real_table_l (z) ..
     subst j
     have yD : V.MemberSubset y (k D) := fun d hd =>
       (image_product_l (hEN := zV.1) (hPN := KP.exists_pair (ZF.modelsKP zV)) k ki kf prod d).mpr (fy.1 d hd)
-    obtain_dep ⟨t,ht,law⟩ := (ct_subset_tables_l Z tables sub O g k kg).1 y yD
+    obtain_dep ⟨t,ht,law⟩ := (fillₛ ct_subset_tables_l via [kg]).1 y yD
     refine ⟨e t,inE.mpr ((pow t).mpr ht),?_⟩
     intro d hd
     obtain ⟨p,hp,rfl⟩ := (ef D d).mp hd
@@ -344,15 +344,15 @@ private theoremₛ cc_real_table_l (z) ..
         ((law p).trans ((and_iff_right hp).trans (eq p t).symm))))
   · rintro ⟨t,ht,law⟩
     obtain ⟨T,_,rfl⟩ := (ef A t).mp ht
-    obtain_dep ⟨y,yD,read⟩ := (ct_subset_tables_l Z tables sub O g k kg).2 T
+    obtain_dep ⟨y,yD,read⟩ := (fillₛ ct_subset_tables_l via [kg]).2 T
     have trace p : E.mem (e p) x ↔ V.mem (k p) y := by
       refine ((read p).trans ⟨?_,?_⟩).symm
       · rintro ⟨hp,h⟩
         balance [Iff.mpr, law, e, inE.mpr, eq]
       · intro hx
         have hp := xx _ hx
-        exact ⟨inE.mp hp,by balance [Iff.mp, eq, law, e]⟩
-    obtain_dep ⟨fy,fread⟩ := ct_read_graph_l h z zV ei ef k ki kf prod fx yD trace
+        balance [inE.mp, Iff.mp]
+    obtain_dep ⟨fy,fread⟩ := fillₛ ct_read_graph_l via []
     obtain_dep ⟨σ,_,value⟩ := value_name_l y
     exact_pack ⟨σ,k,y,value,kg,fy,fread⟩
 
@@ -387,7 +387,7 @@ theoremₛ cc_capture_generic_l (z) ..
   obtain_dep ⟨p,gp⟩ := gen.inhabited
   obtain_dep ⟨q,gq,qD⟩ := gen.meets p gp D₀ (by
     intro r hr
-    obtain_dep ⟨q,H,n,C,R₀,b,σ,qr,pair,stage,named⟩ := cc_capture_step_l h ctx z ei ef hits inc product poset hr.1 fx real
+    obtain_dep ⟨q,H,n,C,R₀,b,σ,qr,pair,stage,named⟩ := fillₛ cc_capture_step_l via [hr.1]
     have qS := ((poset.edges q r).mp qr).1
     exact ⟨q,⟨qS,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) S (eq ▸ qS),qr⟩,
       (sep q).mpr ⟨qS,⟨e n,H,pair,(table qS pair stage).2.mp ⟨σ,named⟩⟩⟩⟩)

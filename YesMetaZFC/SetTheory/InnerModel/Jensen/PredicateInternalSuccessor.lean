@@ -38,7 +38,7 @@ theoremₛ ja_internal_next_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
     rcases (sd θ).mp td with lt | same
     · exact ⟨tr δ du θ lt,od.transitive θ lt⟩
     · obtain rfl := Z.1.eq_of_same_members θ δ same
-      exact ⟨du,fun _ h => h⟩
+      balance via []
   have kt : M.mem κ θ := by
     have bad (sub : M.MemberSubset θ κ) : False := by
       obtain_dep ⟨f,fu,num,_⟩ := ja_inclusion_l Z oc lu hu.1 ku sub
@@ -50,8 +50,8 @@ theoremₛ ja_internal_next_l (oc : M.IsOrdinal c) (lu : Ja_value_d A c U)
   refine ⟨θ,kt,hu.2,⟨hu.1,ot,?_⟩,small⟩
   rintro i it ⟨f,fu,inj⟩
   obtain_dep ⟨g,gu,num⟩ := small i it
-  obtain_dep ⟨h,hy,comp⟩ := ja_comp_inj_l Z oc lu hu.1 (tr θ hu.1 i it) ku fu gu
-    ((co_inj0_iff_l k).mp inj) ((co_inj0_iff_l k).mp num)
+  obtain_dep ⟨h,hy,comp⟩ := fillₛ ja_comp_inj_l via
+    [hu.1, tr θ hu.1 i it, (co_inj0_iff_l k).mp inj, (co_inj0_iff_l k).mp num]
   exact miss ⟨h,hy,(co_inj0_iff_l k).mpr comp⟩
 
 /-- 给任意非零极限 κ，用 θ ≤ Hartogs(κ) 的实际纯层实现 ZFC⁻。 -/
@@ -68,8 +68,7 @@ theoremₛ ja_pure_successor_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     obtain_dep ⟨f,_,inj⟩ := h
     exact KP.mem_irrefl_d k δ ((next.2 δ next.1).mpr ⟨f,(co_inj0_iff_l k).mp inj⟩)
   obtain_dep ⟨θ,kt,td,card,num⟩ := ja_internal_next_l Z oc lu lk.1 ku next.1 du no
-  obtain_dep ⟨tc,lim,X,lx,ht,small,cut⟩ := card.successor_level_l Z hw lk oc lu kt num
-    (ja_empty_acceptable_l Z hw empty oc)
+  obtain_dep ⟨tc,lim,X,lx,ht,small,cut⟩ := fillₛ card.successor_level_l via [ja_empty_acceptable_l Z hw empty oc]
   have ne : Nonempty {x // M.mem x X} := ⟨⟨κ,((ht κ).mp kt).1⟩⟩
   exact ⟨θ,X,kt,td,lx,ht,small,ne,cut.model_l Z hw lk lim lx ht kt small (ja_value_mem_l K tc lx lu) ne⟩
 

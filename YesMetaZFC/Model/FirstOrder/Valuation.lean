@@ -11,15 +11,14 @@ open Logic Logic.FirstOrder
 universe u v w x
 
 /-- 异质值列读取成自由变量赋值。 -/
-noncomputable def valuesAssignment {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
+noncomputable defₛ valuesAssignment {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
     {sorts : SortContext τ} (values : Values M.Carrier sorts) : Assignment M sorts :=
   fun entry => match values, entry with
     | .cons head _, .here => head
     | .cons _ tail, .there previous => valuesAssignment tail previous
 
 /-- 从指定值列构造无绑定变量的环境。 -/
-noncomputable def templateEnv {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
-    {sorts : SortContext τ} (values : Values M.Carrier sorts) : Env M [] sorts where
+noncomputable defₛ templateEnv .. (values) : Env M [] sorts where
   boundVal := Assignment.empty
   freeVal := valuesAssignment values
 

@@ -28,7 +28,7 @@ theoremₛ Spred_s1_emb_d.local_preimage_l (lz : M.IsLimitOrdinal ζ)
     ∃ V, M.mem V N ∧ Rd_entry_d V U σ ∧ M.IsLimitOrdinal d ∧ M.mem d b ∧
       M.IsLimitOrdinal b ∧ Ja_value_d D b V ∧ Ra_height_d b V ∧ Ra_local_size_d d b V := by
   have map := emb.bounded_l k tn tw
-  obtain_dep ⟨V,vn,ob,lv,vu⟩ := emb.level_preimage_l Z tn tw cn cw bt ot lu uw
+  obtain_dep ⟨V,vn,ob,lv,vu⟩ := fillₛ emb.level_preimage_l via []
   have ld : M.IsLimitOrdinal d := by
     transferₛ from lz via map.delta using [dz,k,KP.limit0_delta_l] reading KP.limit0_sat_l
   have db : M.mem d b := by
@@ -45,7 +45,7 @@ theoremₛ Spred_s1_emb_d.power_preimage_l (vu : Rd_entry_d V U σ) (ba : Rd_ent
     (ta : M.mem θ α) (cut : Ra_power_cut_d B θ U ζ α Y) (yw : M.mem Y W) :
     ∃ X, M.mem b β ∧ Rd_entry_d X Y σ ∧ Ra_power_cut_d D b V d β X := by
   have map := emb.bounded_l k tn tw
-  obtain_dep ⟨X,_,ob,lx,xy⟩ := emb.level_preimage_l Z tn tw cn cw ba cut.ordinal cut.level yw
+  obtain_dep ⟨X,_,ob,lx,xy⟩ := fillₛ emb.level_preimage_l via [cut.ordinal, cut.level]
   have lt : M.mem b β := by
     transferₛ from ta via map.delta using [bt,ba] reading Formula.satisfies_mem_iff
   have high : Ra_subset_cut_d Y ζ U := cut.old

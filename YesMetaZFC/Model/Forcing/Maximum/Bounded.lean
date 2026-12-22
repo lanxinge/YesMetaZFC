@@ -28,8 +28,7 @@ set_predicate Min_mem_d / min_mem_m (B R z F κ p s t) in M :=
 theoremₛ min_mem_defined_l (hE : Extensional M) (B R z F κ t : M.Domain) :
     Defined_d M (fun p => ∃ s, Min_mem_d M B R z F κ p s t) := by
   let φ : UnarySchema 6 := {
-    code := closedₛ .existsE (min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 1) .newest (.bound 2)) }
+    code := closedₛ set! (p t κ F z R B) ⟪∃ s, ⌜min_mem_m⌝ₚ(B, R, z, F, κ, p, s, t)⟫ }
   refine ⟨6, φ, envₛ[t, κ, F, z, R, B], fun p => ?_⟩
   simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_mem_sat_l M hE]
   rfl
@@ -107,8 +106,8 @@ theoremₛ min_mem_unique_l (hZF) {U}
     have he := hf.1.2 i s a his hja
     subst a
     balance [qval_unique_l]
-  · exact False.elim (impossible his hij hq hs hb hm hnj)
-  · exact False.elim (impossible hja hji hp ha ht hn hmi)
+  · exact False.elim (fillₛ impossible via [])
+  · exact False.elim (fillₛ impossible via [])
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -134,7 +133,7 @@ theoremₛ member_maximum_l {A} (hA : Name_d M B A) : ∃ t, Name_d M B t ∧
   obtain_dep ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l hZFC I W
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push A
   let φ : BinarySchema 6 := {
-    code := closedₛ min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
+    code := closedₛ set! (p s t κ F z R B) ⟪⌜min_mem_m⌝ₚ(B, R, z, F, κ, p, s, t)⟫ }
   have hφ s p : φ.denote ρ s p ↔ Min_mem_d M B R z F κ p s A :=
     readₛ min_mem_sat_l M hZF.1 ((ρ.push s).push p) _ _ _ _ _ _ _ _
   obtain_dep ⟨t, ht, _, hm⟩ := mixing_l O hZF φ ρ hW (by
@@ -147,7 +146,7 @@ theoremₛ member_maximum_l {A} (hA : Name_d M B A) : ∃ t, Name_d M B t ∧
   have haW := (supp_entry_l M hW hAW hac).1
   have ha : Name_d M B a := ⟨W, haW, hW⟩
   obtain_dep ⟨i, hi, hia⟩ := hsur a haW
-  have har := mem_force_entry_l O hZF hr.1 ha (supp_entry_l M hW hAW hac).2 hac hrc
+  haveₛ har := mem_force_entry_l via [hr.1, (supp_entry_l M hW hAW hac).2]
   obtain_dep ⟨v, hv, a, hmin⟩ := min_mem_dense_l O hZF hκ hi hia har r (below_refl_l O hr.1 hr.2.1)
   have haW : M.mem a W := hf.output_mem_of_pairMember hmin.choose_spec.2.1
   have ha : Name_d M B a := ⟨W, haW, hW⟩
@@ -197,7 +196,7 @@ private theoremₛ maximum_raw_l (O) (hZFC : M.Models ZFC) ..
       (Forces_d M B R z (.existsE φ.code.erase) ρ p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p) := by
   classical
   let hZF := ZFC.models_zf_l hZFC
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have hen := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
   let η : Env M n := ⟨ρ.bound, fun _ => e⟩
   have hη : ∀ t : Term n, Name_d M B (t.eval η) := by

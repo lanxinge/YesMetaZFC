@@ -49,7 +49,7 @@ theoremₛ co_family_template_exclude_l {ω Ω Λ A T S U} {C} {n}
     (fun i => fn0_of_function_l KE ((ba.2 _).mp (vC i)))
   exact dis x ((ext E ZE e ei ef ba.1 x).mpr
     ⟨by balance [Iff.mpr, t'] ,by balance [Iff.mpr, s']⟩)
-    ((u' E ZE e ei ef ba v x raw).mpr h₃)
+    ((fillₛ u' via []).mpr h₃)
 
 /-- 同一对补树的逐列关系直接应用到该列的规范载荷。 -/
 theoremₛ kq_value_complement_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T S : N.Domain}
@@ -86,7 +86,7 @@ theoremₛ co_family_template_agree_l {ω Ω Λ A T S T' S'} {C} {n}
     (fun v h ht _ => (p' v h).mp ((same v h).mp ht))
   have back := co_family_template_exclude_l CM ZE e ei ef d hw ba t' t' s
     (fun v h ht _ => (p v h).mp ((same v h).mpr ht))
-  exact fun v h => ⟨fun ht => (pe' v h).mpr (out v h ht ht),fun ht => (pe v h).mpr (back v h ht ht)⟩
+  balance via []
 
 include ei ef in
 /-- 地面逐列互补的两份正表示在扩张中仍互补。缺少某一正枝时使用原负树的覆盖。 -/
@@ -123,8 +123,7 @@ theoremₛ co_family_template_conj_l {ω Ω Λ A : M.Domain} {C : E.Domain} {n :
     (fun v hv ht _ => (p 2 v hv).mp ((same v hv).mp ht).2)
   have reverse := co_family_template_exclude_l CM ZE e ei ef d hw ba (tf 1) (tf 2) (sf 0)
     (fun v hv ht hu => (p 0 v hv).mp ((same v hv).mpr ⟨ht,hu⟩))
-  exact fun v hv => ⟨fun ht => ⟨by balance [Iff.mpr, pe, one] ,by balance [Iff.mpr, pe, two]⟩,
-    fun ⟨ht,hu⟩ => (pe 0 v hv).mpr (reverse v hv ht hu)⟩
+  balance [Iff.mpr]
 
 include ei ef in
 private theoremₛ co_family_template_empty_l .. {C} {n}

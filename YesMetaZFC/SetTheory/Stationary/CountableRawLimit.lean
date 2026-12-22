@@ -46,7 +46,7 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 include h in
 theoremₛ Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
     ∃ s : Cr_stage_m Z ω η, s.index = i := by
-  obtain_dep ⟨δ,_,edge⟩ := h.heights.2.2 i hi
+  chaseₛ [h.heights] at i as ⟨δ,_,edge⟩
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
   obtain_dep ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
   obtain_dep ⟨S,order,_⟩ := ct_order_exists_l Z carrier
@@ -103,7 +103,7 @@ noncomputable def cr_to_high_l : Cr_raw_m hZF upperOrder upperGeneric ω η → 
   Quotient.lift (fun r => ft_class_l hZF upperOrder upperGeneric r.val)
     (fun r s eq => (ft_class_eq_l hZF upperOrder upperGeneric r.val s.val).mpr eq)
 
-noncomputable def cr_member_d (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) : Prop :=
+noncomputable defₛ cr_member_d (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) : Prop :=
   Quotient.liftOn₂ q p (fun r s => Ft_mem_d I r.val s.val)
     (fun _ _ _ _ e f => propext (ft_atom_congr_l hZF upperOrder upperGeneric e f))
 
@@ -115,7 +115,7 @@ theoremₛ cr_to_high_injective_l : Function.Injective (cr_to_high_l hZF upperOr
     | h s =>
       exact fun eq => Quotient.sound ((ft_class_eq_l hZF upperOrder upperGeneric r.val s.val).mp eq)
 
-theoremₛ cr_to_high_member_l (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) :
+theoremₛ cr_to_high_member_l (q p) :
     ft_member_d hZF upperOrder upperGeneric (cr_to_high_l hZF upperOrder upperGeneric ω η q) (cr_to_high_l hZF upperOrder upperGeneric ω η p) ↔
       cr_member_d hZF upperOrder upperGeneric ω η q p := by
   induction q using Quotient.inductionOn with
@@ -139,7 +139,7 @@ local_alias "S₀" => Cr_stage_m Z ω η
 local_alias "C₀" => Cr_raw_m Z h.order h.generic ω η
 
 /-- 阶段图原样进入极限，只附上该阶段的资格证书。 -/
-noncomputable def cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_l hZFC s) → C₀ :=
+noncomputable defₛ cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_l hZFC s) → C₀ :=
   Quotient.lift (fun r => Quotient.mk (cr_setoid_l Z h.order h.generic ω η)
     ⟨ct_factor_rep_l Z r,s.index,s.height,s.set,s.edge,s.rank,(s.carrier _).mp r.generic.1⟩) (by
       intro r t eq
@@ -147,7 +147,7 @@ noncomputable def cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_
       exact Quotient.sound (show Ft_eq_d I (ct_factor_rep_l Z r) (ct_factor_rep_l Z t) from
         ⟨b,hb.2,hr,ht,comp⟩))
 
-theoremₛ cr_stage_high_l (s : S₀) (q : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
+theoremₛ cr_stage_high_l (s) (q : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
     cr_to_high_l Z h.order h.generic ω η (cr_stage_map_l hZFC h s q) =
       ct_factor_l Z s.order (h.low_generic_l hZFC s) h.order h.generic q := by
   induction q using Quotient.inductionOn with
@@ -276,7 +276,7 @@ theoremₛ cr_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
   let τ : Env (ft_structure_l Z s.order gen) n := ⟨q,fun _ => o⟩
   have read i : ν.bound i = ct_factor_l Z s.order gen h.order h.generic (τ.bound i) :=
     (map i).trans (((congrArg (k) (eq i)).symm).trans (cr_stage_high_l hZFC h s (q i)))
-  obtain_dep ⟨y,hy⟩ := fillₛ ct_factor_witness_l via [h.omega, s.rank, h.rank, s.carrier, h.carrier, read]
+  obtainₛ y from fillₛ ct_factor_witness_l via [h.omega, s.rank, h.rank, s.carrier, h.carrier, read]
   exact ⟨cr_stage_map_l hZFC h s y,(cr_stage_high_l hZFC h s y).symm ▸ hy⟩
 
 theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
@@ -293,8 +293,8 @@ theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
       cases y with
       | free j => cases closed.2
       | bound j =>
-        change ft_member_d Z h.order h.generic (ν.bound i) (ν.bound j) ↔
-          cr_member_d Z h.order h.generic ω η (ξ.bound i) (ξ.bound j)
+        change (fillₛ ft_member_d .. (ν.bound i) (ν.bound j)) ↔
+          (fillₛ cr_member_d .. (ξ.bound i) (ξ.bound j))
         rw [map i,map j]
         balance [cr_to_high_member_l]
   case atom s hs ts => exact (Nat.not_lt_zero _ hs).elim
@@ -308,7 +308,7 @@ theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ξ.push y) φ)
     constructor
     · intro truth
-      obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h φ closed ξ ν map truth
+      obtainₛ y from fillₛ cr_witness_l via []
       exact ⟨y,by balance [Iff.mp, ih, ξ.push, ν.push, Fin.cases, Eq.refl]⟩
     · rintro ⟨y,hy⟩
       exact ⟨(k) y,by balance [Iff.mpr, ih, ξ.push, ν.push, Fin.cases, Eq.refl]⟩
@@ -316,7 +316,7 @@ theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
     change (∀ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) ↔
       (∀ y, Definitional.Semantics.satisfies Semantics.interpretation (ξ.push y) φ)
     constructor
-    · exact fun truth y => (ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mp (truth _)
+    · exact fun truth y => (ih closed (ξ.push y) (ν.push ((k) y)) (by rowₛ)).mp (truth _)
     · intro truth
       apply Classical.byContradiction
       intro no
@@ -324,8 +324,8 @@ theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
         apply Classical.byContradiction
         intro none
         exact no (fun x => Classical.byContradiction (fun nx => none ⟨x,nx⟩))
-      obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h (.neg φ) closed ξ ν map ex
-      exact hy ((ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mpr (truth y))
+      obtainₛ y from cr_witness_l hZFC h (.neg φ) closed ξ ν map ex
+      exact hy ((ih closed (ξ.push y) (ν.push ((k) y)) (by rowₛ)).mpr (truth y))
 
 theoremₛ cr_project_elementary_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ξ ν map) :
@@ -339,7 +339,7 @@ theoremₛ cr_extensional_l : Extensional (N₀) := by
   refine ⟨fun q p same => ?_⟩
   let ξ : Env (N₀) 2 := ⟨fun i => [q,p].get i,fun _ => q⟩
   let ν : Env (N₁) 2 := ⟨fun i => (k) (ξ.bound i),fun _ => (k) q⟩
-  let φ : Formula 1 2 := Formula.extensionalEq (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪x = y⟫
   have closed : φ.FreeClosed := by simp [φ,Formula.extensionalEq,Definitional.Formula.FreeClosed]
   have lowTruth : Formula.satisfies ξ φ := (Formula.satisfies_extensionalEq_iff ξ ..).mpr same
   have highTruth := (cr_project_elementary_l hZFC h φ closed ξ ν (fun _ => rfl)).mpr lowTruth

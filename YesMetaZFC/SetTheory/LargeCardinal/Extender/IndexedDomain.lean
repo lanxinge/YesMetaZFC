@@ -47,8 +47,8 @@ theoremₛ Eg_hull_d.indexed_domain_l (gap : ¬ Ra_number_d d X χ)
       (Eg_total_d ω d₀ X' H' ↔ ρ = b') := by
   have ob := card.2.1
   obtain_dep ⟨lim,ht,bd,_,same,C,E,lc,ce,xe⟩ :=
-    span.indexed_floor_l Z hw oy ly lx acc cb card small emb fin crit dc bound
-  obtain_dep ⟨b,V,db,bc,bcx,size,lb,lv,hv,num,agree⟩ := crit.test_level_l Z hw lx acc cb emb ob ht gap
+    (fillₛ span.indexed_floor_l via [])
+  obtain_dep ⟨b,V,db,bc,bcx,size,lb,lv,hv,num,agree⟩ := fillₛ crit.test_level_l via []
   have cv := ja_value_mem_l K db lc lv
   have sub := ja_value_ordinals_l K crit.ordinal lc
   have bb := KP.ordinal_mem_transitive_of_subset_l k lb.1 (ob.mem cb) bc ob.transitive cb
@@ -56,23 +56,22 @@ theoremₛ Eg_hull_d.indexed_domain_l (gap : ¬ Ra_number_d d X χ)
   have ty := ja_value_trans_l K ly
   have below : M.MemberSubset χ d' := fun x h => bd x (ob.transitive χ cb x h)
   obtain_dep ⟨H,act⟩ := eg_active_exists_l Z ω A X d b χ β F
-  have cl := act.amenable_l Z hw lim lx ht oy ly same lb lv bb agree cv sub ce xe emb crit below cb bound span trace
-  have upper := act.response_bound_l Z hw lim lx ht ty same lb lv bb agree cv sub ce xe emb crit below cb bound span trace
-  have ready := act.ready_l Z hw emb crit bd trace lim lx ht oy ly same cb lb lv hv bb agree
+  haveₛ cl := act.amenable_l via []
+  haveₛ upper := act.response_bound_l via []
+  haveₛ ready := act.ready_l via []
   obtain_dep ⟨d₀,_,dd⟩ := map.inject.1.2.2 d crit.source
   obtain_dep ⟨b',_,bb'⟩ := map.inject.1.2.2 b bcx.1
   obtain_dep ⟨V',_,vv⟩ := map.inject.1.2.2 V vx
   obtain ⟨lb',lv',hv',num',agree'⟩ :=
     map.successor_image_l Z pass ob lx lb lv bb' hw tz co db dd vv hv num agree
   have card' := map.card_l Z (ja_value_trans_l K lx) co bb' bcx
-  obtain_dep ⟨ρ,W,lr,low,lw,domain⟩ := map.initial_limit_l Z pass ob lx lb lv agree.sub
+  obtain_dep ⟨ρ,W,lr,low,lw,domain⟩ := fillₛ map.initial_limit_l via [agree.sub]
   have rb := low.sub_l Z pass lb'.1 bb'
   obtain_dep ⟨H',hz,cl',fin',s1,unique⟩ := map.expansion_l Z co cl ob lx tz ⟨d,crit.source⟩
     (fun p h => ((act p).mp h).1)
   have exact' := ready.domain_l Z hw lim lx lb lv vx agree.index map pass bb' dd domain tz co cl fin' hz upper
     (ja_value_closed_l K lr.1 lw).1
   exact ⟨b,V,H,d₀,b',V',H',ρ,W,db,bc,bcx,size,lv,act,cl,dd,bb',vv,card',num',lv',hv',agree',
-    cl',fin',s1,unique,lr,rb,low,lw,domain,exact',exact'.total_iff_l Z hw lb' lv' hv'
-      ((pass.member dd bb').mp db) num' agree' cl'.1 lr rb lw⟩
+    cl',fin',s1,unique,lr,rb,low,lw,domain,exact',(fillₛ exact'.total_iff_l via [(pass.member dd bb').mp db, cl'.1])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

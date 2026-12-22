@@ -30,13 +30,13 @@ noncomputable abbrev substitutionShape : Shape := ⟨5, 3, [4]⟩
 noncomputable def shapes : List Shape :=
   [logicalShape, theoryShape, mpShape, forallShape, strengtheningShape, substitutionShape]
 
-noncomputable def payload (shape : Shape) : Expr (shape.extra + 2) :=
+noncomputable defₛ payload (shape : Shape) : Expr (shape.extra + 2) :=
   .node (.literal shape.tag) (List.ofFn Expr.var)
 
-noncomputable def payloadValue (shape : Shape) (values : Fin (shape.extra + 2) → Nat) : Nat :=
+noncomputable defₛ payloadValue (shape) (values : Fin (shape.extra + 2) → Nat) : Nat :=
   nodeValue shape.tag (List.ofFn values)
 
-@[simp] theoremₛ payload_eval (shape : Shape) (values : Fin (shape.extra + 2) → Nat) :
+@[simp] theoremₛ payload_eval (shape values) :
     (payload shape).eval values = payloadValue shape values := by
   simp [payload, payloadValue, List.map_ofFn, Function.comp_def, Expr.eval]
 
@@ -55,14 +55,14 @@ noncomputable def rules : List Rule := shapes.flatMap (fun shape => [branch shap
       if root then nodeValue 1 [payloadValue shape values, values 1] else nodeValue 0 [payloadValue shape values] := by
   cases root <;> simp [Expr.eval]
 
-noncomputable def rank (row : Nat) : Nat := 2 * field row 0 + if tag row = 1 then 1 else 0
+noncomputable defₛ rank (row : Nat) : Nat := 2 * field row 0 + if tag row = 1 then 1 else 0
 
 @[simp] theoremₛ rank_node (input : Nat) : rank (nodeValue 0 [input]) = 2 * input := by simp [rank]
 @[simp] theoremₛ rank_root (input output : Nat) : rank (nodeValue 1 [input, output]) = 2 * input + 1 := by simp [rank]
 
 theoremₛ payload_bound (shape values) (i : Fin (shape.extra + 2)) :
     values i < payloadValue shape values :=
-  node_field_lt shape.tag (List.ofFn values) (values i) (List.mem_ofFn.mpr ⟨i, rfl⟩)
+  fillₛ node_field_lt .. (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
 theoremₛ branch_bound (shape root values i) : values i ≤ (branch shape root).head.eval values := by
   rw [branch_head]
@@ -87,37 +87,37 @@ theoremₛ descending : Descending rules rank := by
     simp [Expr.eval]
 
 /-- 局部检查只在节点行调用；根行负责结论连接。 -/
-noncomputable def rowCheck (localCheck : Nat → Bool) (row : Nat) : Bool :=
+noncomputable defₛ rowCheck (localCheck : Nat → Bool) (row) : Bool :=
   if tag row = 0 then localCheck (field row 0) else true
 
-noncomputable def nodeChecked (localCheck : Nat → Bool) (code : Nat) : Bool :=
+noncomputable defₛ nodeChecked (localCheck) (code : Nat) : Bool :=
   ObjectCheckedTrace.check (rowCheck localCheck) rules rank (nodeValue 0 [code])
 
-noncomputable def checked (localCheck : Nat → Bool) (code conclusion : Nat) : Bool :=
+noncomputable defₛ checked (localCheck) (code conclusion : Nat) : Bool :=
   ObjectCheckedTrace.check (rowCheck localCheck) rules rank (nodeValue 1 [code, conclusion])
 
 /-- 该公式把局部对象测试与整棵树的递归轨迹连接；测试不能只留作未证明的合同。 -/
-noncomputable def condition (localCondition : FormulaTemplate.Unary)
-    {bound free : SetContext} (code conclusion : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition (localCondition : FormulaTemplate.Unary)
+    {bound free} (code conclusion : SetTerm bound free) : SetFormula bound free :=
   ObjectCheckedTrace.condition rules localCondition (IntrinsicQuotation.node 1 [code, conclusion])
 
-@[simp] theoremₛ condition_substituteMapped (localCondition : FormulaTemplate.Unary)
+@[simp] theoremₛ condition_substituteMapped (localCondition)
     {sb sf tb tf : SetContext} (code conclusion : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition localCondition code conclusion).substituteMapped bs fs =
       condition localCondition (code.substituteMapped bs fs) (conclusion.substituteMapped bs fs) := by
   simp [condition, ObjectCheckedTrace.condition, Term.substituteMapped, Arguments.substituteMapped]
 
-noncomputable def template (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
-  body := condition localCondition (.fvar .here) (.fvar (.there .here))
+noncomputable defₛ template (localCondition) : FormulaTemplate.Binary where
+  body := condition localCondition vₘ[.here] vₘ[.there .here]
 
 @[simp] theoremₛ template_apply (localCondition)
-    {bound free} (code conclusion : SetTerm bound free) :
+    {bound free} (code conclusion) :
     template localCondition code conclusion = condition localCondition code conclusion := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-noncomputable def graph (localCondition : FormulaTemplate.Unary)
+noncomputable defₛ graph (localCondition)
     (hLocal : Formula.IsDelta0 set_levy_bound localCondition.body) : Delta0ProofGraph where
   condition := template localCondition
   delta0 code conclusion := by
@@ -125,7 +125,7 @@ noncomputable def graph (localCondition : FormulaTemplate.Unary)
     balance [ObjectCheckedTrace.delta0]
 
 /-- 一个节点成功恰好要求局部检查和全部指定子证明成功。 -/
-theoremₛ node_intro (localCheck : Nat → Bool) (shape) (hShape : shape ∈ shapes)
+theoremₛ node_intro (localCheck shape) (hShape : shape ∈ shapes)
     (values)
     (hLocal : localCheck (payloadValue shape values) = true)
     (hChildren : ∀ i, i ∈ shape.children → nodeChecked localCheck (values i) = true) :
@@ -158,8 +158,8 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (localTest : ObjectCheckedTrace.LocalTest T) (localCheck)
     (hTest : localTest.checked = rowCheck localCheck)
-    (code conclusion : Nat) (h : checked localCheck code conclusion = true) :
-    Derives T [] (condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
+    (code conclusion) (h : checked localCheck code conclusion = true) :
+    ⊢ₘ[T] (condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
   apply ObjectCheckedTrace.transport rules localTest.condition
     (FirstOrder.Derives.eq_symm (node_evaluate C 1 [code, conclusion]))
   refine_balance [ObjectCheckedTrace.positive, descending]
@@ -167,7 +167,7 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (localTest localCheck hTest code conclusion) (h : checked localCheck code conclusion = false) :
-    Derives T [] (¬ₘ condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
+    ⊢ₘ[T] (¬ₘ condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
   apply ObjectCheckedTrace.transport_negative rules localTest.condition
     (FirstOrder.Derives.eq_symm (node_evaluate C 1 [code, conclusion]))
   refine_balance [ObjectCheckedTrace.negative, descending]

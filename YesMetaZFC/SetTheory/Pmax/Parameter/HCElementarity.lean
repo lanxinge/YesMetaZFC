@@ -23,7 +23,7 @@ theoremₛ kh_truth_restrict_l {A A'} {P Q}
   | member _ _ => rfl
   | holds i => balance [trace, v, pv]
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih jh => exact and_congr (ih v pv) (jh v pv)
+  | conj _ _ ih jh => balance [and_congr, ih, jh]
   | existsE φ ih =>
     constructor
     · rintro ⟨x,px,h⟩
@@ -56,15 +56,15 @@ theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
     Kh_truth_d A' (Kh_counted_in_d Y ω) φ v ↔ Kh_truth_d A (Kh_counted_d ω) φ v := by
   classical
   have Breal r := (ba.2 r).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  have wY : M.mem ω Y := by chaseₛ
+  chaseₛ as wY : M.mem ω Y
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have zY := trY ω wY z zw
   have ty := iterate.native_models_l Z hw src.1 dst.1 theory
-  obtain_dep ⟨kY,weak,_,_,th,_⟩ := il_source_theory_l Z wf hw dst trY ty
-  have alg := th.algebra_l I kp trY dst
+  obtain_dep ⟨kY,weak,_,_,th,_⟩ := fillₛ il_source_theory_l via [ty]
+  haveₛ alg := th.algebra_l via [kp]
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
-  have lY := iterate.1.1.output_mem_of_pairMember ll
-  have jY := iterate.1.1.output_mem_of_pairMember jj
+  chaseₛ as lY : M.mem L Y
+  chaseₛ as jY : M.mem J Y
   obtain_dep ⟨f,g,fY,gY,index⟩ := kc_index_native_l Z dst trY weak.sep hw wY lY jY prod table
   have code x (hx : Kh_counted_in_d Y ω x) : ∃ b, M.mem b Y ∧ M.mem b B ∧ Kh_name_d ω z f g b x := by
     obtain_dep ⟨T,tY,h,hY,cover⟩ := hx
@@ -96,7 +96,7 @@ theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
   have valid := (kc_guard_truth_l u p q c).mp y.1
   obtain_dep ⟨D,T,F,x,dY,tY,FY,xY,cert⟩ := kc_collapse_native_l Z dst trY kY weak.sep hw dc hz zw
     wY lY fY gY cY prod index.fst index.snd Breal valid
-  obtain_dep ⟨h,hY,cover⟩ := kc_iso_cover_in_l Z trY dst kY wY zY fY gY cY dY tY FY xY cert
+  obtain_dep ⟨h,hY,cover⟩ := fillₛ kc_iso_cover_in_l via []
   let u' : Fin ((n+2)+1) → M.Domain := Fin.cases c u
   let w' : Fin (n+1) → M.Domain := Fin.cases x w
   have idx : Kc_index_d I ω (u' p.succ) (u' q.succ) := index

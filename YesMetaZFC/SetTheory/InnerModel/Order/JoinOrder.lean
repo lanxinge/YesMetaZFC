@@ -40,9 +40,9 @@ theoremₛ rw_join_end_l .. (hu hr)
   · rintro ⟨B, T, hbt, hxy⟩
     rcases hc A S B T ha hbt with h | h
     · balance [Iff.mp, h.2]
-    · have hxyB := hb B T hbt x y hxy
-      exact ⟨h.1 x hxyB.1, (h.2 x y hxyB.2).mpr ⟨hxyB.1, hxy⟩⟩
-  · exact fun h => ⟨A, S, ha, h.2⟩
+    · haveₛ hxyB := hb via []
+      balance [h.1, hxyB.1, h.2, hxyB.2]
+  · balance via []
 
 theoremₛ rw_join_wellorder_l (hKP : M.Models KP) ..
     (hu hr)

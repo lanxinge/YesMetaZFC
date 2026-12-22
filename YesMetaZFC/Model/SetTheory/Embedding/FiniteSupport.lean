@@ -18,7 +18,7 @@ theoremₛ scode_h_l {ω χ K P L C}
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
     (codes : Scode_d I ω C) : M.mem P K ∧ M.mem L K ∧ M.mem C K := by
   have tr := ZF.h_transitive_l I Z layer
-  have wK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer wχ
+  haveₛ wK := ZF.h_ordinal_l via [Z, reg.isLimitOrdinal]
   have pK := ZFC.h_product_l CM hw reg wχ layer wK wK prod
   have lK := ZFC.h_product_l CM hw reg wχ layer wK pK ops
   obtain_dep ⟨J,jK,space⟩ := ZFC.h_fseq_l CM hw reg wχ layer lK
@@ -39,7 +39,7 @@ theoremₛ scode_container_l {ω μ θ} (hw)
       M.TransitiveSet A ∧ M.CardinalLessOrEqual I A μ ∧ M.mem ω A ∧ M.mem L A ∧ M.mem C A := by
   letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫ with ops
   obtain_dep ⟨C, codes⟩ := scode_exists_l I Z hw
-  have reg := ZFC.hartogs_regular_l I CM hw inf next
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have wt := (next.2 ω (hw.isOrdinal kp)).mpr inf.2
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
   obtain ⟨_, lh, ch⟩ := scode_h_l CM hw reg wt hh hP ops codes

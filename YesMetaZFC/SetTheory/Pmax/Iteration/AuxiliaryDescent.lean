@@ -28,7 +28,7 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
   intro e emap full S
   let r (x y : {x : E.Domain // E.mem x (e C)}) := Rd_entry_d x.val y.val S
   have empty : ∃ t, Name_d M B t := by
-    obtainₛ z, hz := ⟪∅[M]⟫
+    letₛ z := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have ext := ext_extensional_l Q U
   have pair := val_pair_l kp wf (ground_setlike_l M) empty g
@@ -41,9 +41,9 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
     image_ordinal_l e ei full kp.1 (ext_foundation_l Q U) h
   have ωE := il_aux_omega_image_l kp wf ext e ei full hw
   have insert (a p : E.Domain) : ∃ A, ∀ x, E.mem x A ↔ E.mem x a ∨ x = p := by
-    obtain_dep ⟨s,hs⟩ := pair p p
+    obtainₛ s from pair p p
     obtain_dep ⟨w,hw⟩ := pair a s
-    obtain_dep ⟨A,hA⟩ := union w
+    obtainₛ A from union w
     refine ⟨A,fun x => (hA x).trans ⟨?_,?_⟩⟩
     · rintro ⟨y,hy,hx⟩
       rcases (hw y).mp hy with rfl | rfl
@@ -62,10 +62,10 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
         | h a ih =>
           intro x xa
           refine .intro x fun y yx => ?_
-          obtain_dep ⟨b,_,yb⟩ := rank.2.1 y.val y.property
-          exact ih b (down b a y.val x.val yb xa yx) y yb
+          chaseₛ [rank, y.property] at y.val as ⟨b,_,yb⟩
+          exact ih b (fillₛ down via [yx]) y yb
       exact bad ⟨fun x => by
-        obtain_dep ⟨a,_,xa⟩ := rank.2.1 x.val x.property
+        chaseₛ [rank, x.property] at x.val as ⟨a,_,xa⟩
         balance [acc]⟩
     have badSet : ∃ Y, E.MemberSubset Y (e C) ∧ (∃ a, E.mem a Y) ∧
         ∀ x, E.mem x Y → ∃ y, E.mem y Y ∧ Rd_entry_d y x S := by
@@ -95,7 +95,7 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
       · exact .inl (congrArg e (kp.1.eq_of_same_members n z (fun x => iff_of_false (o x) (zero x))))
       · exact .inr ⟨e i,mem.mpr iw,image_successor_l (hEN := ext) e ei full kp.1 s⟩
     let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}
-    obtain_dep ⟨W,hW⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ω⟩ ω
+    obtainₛ W from rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ω⟩ ω
     have ord i j : Rd_entry_d i j (e W) ↔ E.mem i (e ω) ∧ E.mem j (e ω) ∧ E.mem i j := by
       constructor
       · intro h
@@ -108,13 +108,13 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
         obtain ⟨x,xw,rfl⟩ := (full ω i).mp iw
         obtain ⟨y,yw,rfl⟩ := (full ω j).mp jw
         exact (entry x y W).mp ((hW.entry_l kp).mpr ⟨xw,yw,mem.mp ij⟩)
-    obtainₛ P, hP := ⟪ω ×ₖ C⟫
+    letₛ P := ⟪ω ×ₖ C⟫
     have prod := image_product_l (hEM := kp.1) (hPM := KP.exists_pair kp) (hEN := ext) (hPN := pair) e ei full hP
     obtain_dep ⟨P',H,eq,pow⟩ := il_weak_ground_power_l kp sep power wf O g gb P
     have same : P' = e P := Subtype.ext (eq.trans (emap P).symm)
     obtain_dep ⟨f,ff,next⟩ := wf_least_descent_l ext sepE pair union insert (ordinal (hw.isOrdinal kp)) oz pred ord
       (ordinal on) fnE ontoE prod (same ▸ pow) sub ha down
-    exact ⟨f,ff.mono_target_l sub,next⟩
+    balance [ff.mono_target_l]
   · rintro ⟨f,ff,next⟩ h
     have well : Wf_rel_d (e C) S := by
       intro A low ne
@@ -157,7 +157,7 @@ theoremₛ il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
     let ρ : Env E 3 := ⟨fun j => [i,x,f].get j,fun _ => f⟩
     transferₛ via k
   have succ (i j : E.Domain) : E.SuccessorOf j i ↔ F.SuccessorOf (k j) (k i) := by
-    let ρ : Env E 2 := ⟨Fin.cases j (fun _ => i),fun _ => i⟩
+    let ρ := envₛ[j, i]
     transferₛ via k
   constructor
   · rintro ⟨f,fn,down⟩
@@ -177,11 +177,11 @@ theoremₛ il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
       | h x ih =>
         intro i iw ix
         obtain_dep ⟨j,jis,jw⟩ := ωF.1.2 i iw
-        obtain_dep ⟨z,zC,jz⟩ := fn.2.1 j jw
+        chaseₛ [fn] at j as ⟨z,zC,jz⟩
         obtain ⟨y,yC,rfl⟩ := (kf (e C) z).mp zC
         exact ih ⟨y,yC⟩ ((entry y x.val S).mpr (down i j (k x.val) (k y) jis ix jz)) j jw jz
     obtain_dep ⟨i,_,iw⟩ := ωF.1.1
-    obtain_dep ⟨z,zC,iz⟩ := fn.2.1 i iw
+    chaseₛ [fn] at i as ⟨z,zC,iz⟩
     obtain ⟨x,xC,rfl⟩ := (kf (e C) z).mp zC
     exact none ⟨x,xC⟩ i iw iz
 

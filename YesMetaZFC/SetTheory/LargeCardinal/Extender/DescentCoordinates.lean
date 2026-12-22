@@ -53,13 +53,12 @@ theoremₛ Ew_sample_d.coordinates_l (seq : Fseq_space_d I ω d₀ S₀)
     obtain ⟨xl,rfl⟩ := (read x y).mp xy
     obtain_dep ⟨z,xz,uz⟩ := (triangle _ _).mp xu
     exact sample.low_map.inject.1.1.2 x z v xz ((sample.restriction.2 x v).mpr ⟨xl,yv⟩) ▸ uz
-  obtain_dep ⟨s,inj,sg,push⟩ := fam.coordinates_l Z tw donor dd hw cw tl wl inc
-    ((read _ _).mpr ⟨sample.agree.index,rfl⟩) sample.map comm seq seq' fam'
+  obtain_dep ⟨s,inj,sg,push⟩ := fillₛ fam.coordinates_l via [(read _ _).mpr ⟨sample.agree.index,rfl⟩, sample.map]
   refine ⟨s,inj,sg,push.extend_l k ?_ res⟩
   intro a D Z₀ ad zd
   obtain_dep ⟨_,_,_,_,_,cell⟩ := (fam.2.2 _ _).mp ad
   obtain_dep ⟨_,_,edge,_⟩ := (cell Z₀).mp zd
-  exact small.inject.1.input_mem_of_pairMember edge
+  chaseₛ [small.inject]
 
 omit small step in
 theoremₛ Ew_sample_d.move_low_l (res : M.IsRestrictionOf I s g d₀) (inj : Co_inj0_d d₀ d s)
@@ -79,7 +78,7 @@ theoremₛ Ew_sample_d.move_low_l (res : M.IsRestrictionOf I s g d₀) (inj : Co
   subst w
   obtain_dep ⟨z,fz,uz⟩ := (triangle f u).mp fu
   have out : Rd_entry_d b y z := by
-    have moved := ew_moved_sequence_l Z tw donor dd hw cw res nw ha.1 ab
+    haveₛ moved := ew_moved_sequence_l via [ha.1]
     transferₛ from ax via donor.delta using [moved,xy,uz,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact ⟨n,b,f,qt,⟨nw,ew_move_inj_l k ha inj ab,sample.agree.sub _ fl,D,sp,
     fn.mono_target_l sample.agree.sub⟩,z,((sample.restriction.2 f z).mp fz).2,out⟩

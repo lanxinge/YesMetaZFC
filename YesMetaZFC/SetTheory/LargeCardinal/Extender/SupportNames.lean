@@ -65,20 +65,20 @@ theoremₛ Ew_node_d.value_l (l : M.Models KP) (node : Ew_node_d ω d ζ X p) (f
     ∃ x, M.mem x X ∧ Ew_value_d d ζ p e x ∧ ∀ y, Ew_value_d d ζ p e y → x = y := by
   obtain_dep ⟨n,a,f,code,_,inj,_,D,sp,fn⟩ := node
   obtain_dep ⟨t,comp⟩ := cp0_exists_l l inj.1 fe
-  obtain_dep ⟨x,xx,tx⟩ := fn.2.1 t ((sp t).mpr comp.1)
+  chaseₛ [fn, ((sp t).mpr comp.1)] at t as ⟨x,xx,tx⟩
   refine ⟨x,xx,(Ew_value_d.read_l code).mpr ⟨t,comp,tx⟩,?_⟩
   intro y h
   obtain_dep ⟨u,comp',uy⟩ := (Ew_value_d.read_l code).mp h
   obtain rfl := cp0_unique_l l.1 inj.1 fe comp comp'
-  exact (fn0_function_l l fn).1.2 t x y tx uy
+  chaseₛ
 
-theoremₛ Ew_node_d.unique_l (l : M.Models KP) (node : Ew_node_d ω d ζ X p) (fe : Fn0_d ζ d e)
+theoremₛ Ew_node_d.unique_l (l node fe)
     (h : Ew_value_d d ζ p e x) (g : Ew_value_d d ζ p e y) : x = y := by
   obtain_dep ⟨v,_,_,same⟩ := node.value_l l fe
-  exact (same x h).symm.trans (same y g)
+  balance [same]
 
 theoremₛ Ew_node_d.congr_l (mid : Ew_node_d ω d ζ X q)
-    (eq : Ew_cmp_d true ω d ζ F q r) (base : Ew_source_d k ω d ζ X F) (hw : M.IsOmega ω)
+    (eq : Ew_cmp_d true ω d ζ F q r) (base : Ew_source_d k ω d ζ X F) (hw)
     (h : Ew_cmp_d false ω d ζ F p q) : Ew_cmp_d false ω d ζ F p r := by
   apply (ew_cmp_iff_l false).mpr
   have e := ((ew_cmp_iff_l true).mp eq).and_l Z base hw ((ew_cmp_iff_l false).mp h)

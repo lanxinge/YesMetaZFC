@@ -27,26 +27,25 @@ theoremₛ ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a} (hw : M.IsOme
   let cl := (ja_value_closed_l K oa hB).1
   obtain_dep ⟨c,n,l,F,tail⟩ := oc_tail_exists_l Z hw lim ar
   obtain_dep ⟨nw,base,add⟩ := tail.value_l Z hw
-  have cr : M.mem c ρ := by
-    chaseₛ [tail.2.2.2.2.2, tail.2.2.2]
+  chaseₛ [tail.2.2.2.2.2, tail.2.2.2] as cr : M.mem c ρ
   obtain_dep ⟨t,tw,top⟩ := kp_list_omega_bound_l k hw [i,n]
   have it := top i (by simp) iw
   have nt := top n (by simp) nw
   obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem tw) prod
-  obtain_dep ⟨xB,ηB,pB⟩ := rd_nat_square_mem_l Z hw (ja_value_trans_l K hB) cl nat tw sq
+  obtain_dep ⟨xB,ηB,pB⟩ := fillₛ rd_nat_square_mem_l via [ja_value_trans_l K hB]
   obtain_dep ⟨m,pair⟩ := oc_pair_exists_l I Z (ow.mem iw) (ow.mem nw)
-  have mw := oc_pair_natural_l I Z hw iw nw pair
+  haveₛ mw := oc_pair_natural_l via [pair]
   obtain_dep ⟨b,ab,_⟩ := ZF.ordinalAddition_existsUnique Z I c (ow.mem mw)
-  have br := ZF.oa_finite_bound_l Z I hw lim cr mw ab
-  obtain_dep ⟨s,G,last⟩ := oc_tail_cert_l Z hw lim br base mw ab
+  haveₛ br := ZF.oa_finite_bound_l via [ab]
+  obtain_dep ⟨s,G,last⟩ := fillₛ oc_tail_cert_l via [ab]
   obtain_dep ⟨l',nl,lw⟩ := hw.1.2 n nw
   obtain_dep ⟨s',ms,sw⟩ := hw.1.2 m mw
   have le := Structure.SuccessorOf.eq Z.1 nl tail.2.2.1
   have se := Structure.SuccessorOf.eq Z.1 ms last.2.2.1
   subst l' s'
-  have fB := rd_finite_seq_mem_l Z hw cl (nat n nw) lw (fn0_function_l k (tail.2.2.2.1.mono_target_l sub))
-  have gB := rd_finite_seq_mem_l Z hw cl (nat m mw) sw (fn0_function_l k (last.2.2.2.1.mono_target_l sub))
+  haveₛ fB := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (tail.2.2.2.1.mono_target_l sub)]
+  haveₛ gB := rd_finite_seq_mem_l via [nat m mw, fn0_function_l k (last.2.2.2.1.mono_target_l sub)]
   let row : Fin 11 → {y // M.mem y B} := fun j =>
     [⟨c,sub c cr⟩,⟨n,nat n nw⟩,⟨m,nat m mw⟩,⟨l,nat l lw⟩,⟨s,nat s sw⟩,⟨F,fB⟩,⟨G,gB⟩,⟨t,nat t tw⟩,⟨X,xB⟩,⟨η,ηB⟩,⟨P,pB⟩].get j
   obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l k (fun j => (row j).val)
@@ -80,7 +79,7 @@ theoremₛ Ra_is_d.unique_l (Z) {ω U V n m F G P : M.Domain} (hw)
     obtain_dep ⟨j,_,b,_,jb,hb⟩ := g.2.2.2 y yP
     obtain ⟨rfl,rfl⟩ := (hy.value_l Z hw).injective_l Z hw (hb.value_l Z hw)
     exact jb
-  have eq : F = G := by chaseₛ [h.2, Z, g.2]
+  chaseₛ [h.2, Z, g.2] as eq : F = G
   subst G
   exact ⟨h.2.1.domain_eq_l Z.1 g.2.1,rfl⟩
 
@@ -117,10 +116,10 @@ theoremₛ Ra_is_d.pullback_l (Z) {ω c R X A d S Y B j n n' P P' U' F'}
     rfl
   let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | n, P]
   let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | n', P']
-  have eq := f.source φ cp (.existsE (.existsE (.bounded (.pure dm)))) ρ η (Fin.cases nn (fun _ => pp))
+  have eq := f.source φ cp (.existsE (.existsE (.bounded (.pure dm)))) ρ η (by rowₛ)
   obtain_dep ⟨U,F,h⟩ := (read sx tx ρ).mp (eq.mpr ((read sy ty η).mpr ⟨⟨U',uY⟩,⟨F',fY⟩,code⟩))
-  obtain_dep ⟨V,_,uv⟩ := f.inject.1.2.2 U.val U.property
-  obtain_dep ⟨G,_,fg⟩ := f.inject.1.2.2 F.val F.property
+  chaseₛ [f.inject, U.property] at U.val as ⟨V,_,uv⟩
+  chaseₛ [f.inject, F.property] at F.val as ⟨G,_,fg⟩
   have value := (Ra_is_d.image_l k sx sy (f.s0_l I) tx ty uv nn fg pp).mp h
   exact ⟨U.val,F.val,U.property,((value.unique_l Z hw code).2 ▸ fg),h⟩
 
@@ -138,18 +137,18 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
   let K := ZF.models_kpi_l Z
   let cl := (ja_value_closed_l K oa hB).1
   let η : Env M 2 := ⟨fun i => [F,ρ].get i,fun _ => ρ⟩
-  let φ : BinarySchema 2 := {code := closedₛ ra_is_row_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ set! (w i F ρ) ⟪⌜ra_is_row_m⌝ₚ(ρ, F, i, w)⟫}
   have sat i w : φ.denote η i w ↔ Ra_is_row_d ρ F i w := readₛ ra_is_row_sat_l k ..
   obtain_dep ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
     intro i hi
-    obtain_dep ⟨a,ar,ia⟩ := fn.2.2 i hi
-    obtain_dep ⟨b,V,br,vB,_,cert⟩ := ja_index0_exists_l Z hw oa hB lim nat sub ((hw.isOrdinal k).transitive n nw i hi) ar
+    chaseₛ [fn] at i as ⟨a,ar,ia⟩
+    obtain_dep ⟨b,V,br,vB,_,cert⟩ := fillₛ ja_index0_exists_l via [(hw.isOrdinal k).transitive n nw i hi]
     obtain_dep ⟨w,pair⟩ := I.total V b
     exact ⟨w,by balance [cl, sub, rd_opair_value_l, Z.1] ,
       (sat i w).mpr ⟨a,b,V,ia,br,pair,cert⟩⟩)
   let f := fn0_of_function_l k fn
-  have fB := rd_finite_seq_mem_l Z hw cl (nat n nw) nw (fn0_function_l k (f.mono_target_l sub))
-  have rB := rd_finite_seq_mem_l Z hw cl (nat n nw) nw fr
+  haveₛ fB := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (f.mono_target_l sub)]
+  haveₛ rB := rd_finite_seq_mem_l via [nat n nw]
   obtain_dep ⟨G,fg⟩ := I.total F R
   have gB := cl .opair F R F fB rB fB G (rd_opair_value_l Z.1 fg)
   obtain_dep ⟨U,uB,tu,gU⟩ := ja_transitive_enclosure_l Z hB gB
@@ -169,21 +168,20 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
   have small b (bP : M.mem b P) : M.mem b ρ := by
     chaseₛ
   let ξ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
-  let ψ : BinarySchema 1 := {code := closedₛ .existsE (.existsE (.conj
-    (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) .newest (.bound 2))))}
+  let ψ : BinarySchema 1 := {code := closedₛ set! (y x R) ⟪∃ u v, ⌜rd_entry0_m⌝ₚ(x, u, R) ∧ ⌜kpair0_m⌝ₚ(u, v, y)⟫}
   have read i b : ψ.denote ξ i b ↔ ∃ w V, Rd_entry_d i w R ∧ KPair_d M w V b := by
     simp only [ψ,schema_read,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
   have fin : Finite_d I ω P := ZF.finite_defined_image_l I Z hw
     ⟨n,nw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ ψ ξ
     (fun i hi => by
-      chaseₛ [fr.2])
+      balance via [fr.2])
     (fun i _ b c hb hc => by
       obtain_dep ⟨w,V,iw,pair⟩ := (read i b).mp hb
       obtain_dep ⟨w',W,iw',pair'⟩ := (read i c).mp hc
       have eq := fr.1.2 i w w' iw iw'
       chaseₛ)
-    (fun b => (code b).trans ⟨fun ⟨i,w,V,iw,pair⟩ => ⟨i,fr.input_mem_of_pairMember iw,(read i b).mpr ⟨w,V,iw,pair⟩⟩,
+    (fun b => (code b).trans ⟨fun ⟨i,w,V,iw,pair⟩ => ⟨i,by chaseₛ,(read i b).mpr ⟨w,V,iw,pair⟩⟩,
       fun ⟨i,_,h⟩ => ⟨i,(read i b).mp h⟩⟩)
   obtain_dep ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
   refine ⟨U,P,uB,pB,fin,small,(nn n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),f.retarget_l (fun _ _ => aU),?_,?_⟩

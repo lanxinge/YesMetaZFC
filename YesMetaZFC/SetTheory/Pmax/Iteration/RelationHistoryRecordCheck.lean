@@ -52,16 +52,16 @@ theoremₛ il_history_records_collect_l {ω L C P α T Q G z c X R κ J H}
     obtain_dep ⟨b,B,T',ib,mb⟩ := diag.model_l Z iα
     obtain_dep ⟨j,zj⟩ := diag.map_l Z (il_root_edge_l ZC diag.order linear hz empty kα)
     obtain_dep ⟨f,kf⟩ := diag.map_l Z (linear k i iα ki)
-    have mp := diag.elementary z k j c X R a A R' zj root ka src ma
-    obtain_dep ⟨d,dA,κd⟩ := mp.1.1.2.2 κ κX
-    obtain_dep ⟨J',_,JJ⟩ := mp.1.1.2.2 J JX
+    haveₛ mp := diag.elementary via [zj]
+    chaseₛ [mp.1] at κ as ⟨d,dA,κd⟩
+    chaseₛ [mp.1] at J as ⟨J',_,JJ⟩
     obtain_dep ⟨g,ig,readStep⟩ := steps.2 i k iα sk
-    have step := readStep j d J' a A R' b B T' f zj κd JJ ka ma ib mb kf
+    haveₛ step := readStep .. zj κd JJ ka ma ib mb kf
     have kA := mp.native_models_l Z hw src ma kX
-    have th := theory.map_l I Z hw src ma mp
+    haveₛ th := theory.map_l via [Z]
     have un := il_uniform_image_l Z hw src ma ext (mp.extensional_l Z hw src ma ext) mp κd uniform
     obtain_dep ⟨p,pack⟩ := il_succ_record0_exists_l Z hw ma dA kA th un prod ops codes
-      (count i k a A R' iα sk ka ma) step
+      (fillₛ count via []) step
     obtainₛ s, sing := ⟪{p}⟫
     obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z s
     have sp := tc.1 s tc.2.1 p ((sing p).mpr rfl)
@@ -74,7 +74,7 @@ theoremₛ il_history_records_collect_l {ω L C P α T Q G z c X R κ J H}
   have selected i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
   obtainₛ W, ran := ⟪ranₛ(A)⟫
   have fs : M.IsSetFunctionFromTo I A D W := ⟨fn.1,fn.2.1,fun i iD => by
-    obtain_dep ⟨p,_,ip⟩ := fn.2.2 i iD
+    chaseₛ [fn] at i as ⟨p,_,ip⟩
     exact ⟨p,(ran p).mpr ⟨i,ip⟩,ip⟩⟩
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z W
   have inc : M.MemberSubset W S := fun p hp => tc.1 W tc.2.1 p hp
@@ -102,7 +102,7 @@ theoremₛ il_history_records_l ..
   obtain_dep ⟨b,ab⟩ := sizeα
   have countW := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
     (ZF.exists_compositionInjection Z I da ab) fs
-    (fun p pW => ((ran p).mp pW).imp fun _ e => ⟨fs.input_mem_of_pairMember e,e⟩)
+    (fun p pW => ((ran p).mp pW).imp fun _ e => ⟨by chaseₛ,e⟩)
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax
@@ -212,7 +212,7 @@ theoremₛ Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c
   obtain_dep ⟨_,dom,sel,_,rows⟩ := h
   refine ⟨fn,fun i k iα s => ?_⟩
   have iD := (dom i iα).mpr ⟨k,s.predecessor_mem,s⟩
-  obtain_dep ⟨p,pW,ip⟩ := sel.2.1 i iD
+  chaseₛ [sel] at i as ⟨p,pW,ip⟩
   obtain_dep ⟨k',_,g,_,j,_,d,_,J',_,a,_,A',_,R',_,b,_,B',_,T',_,f,_,s',ig,zj,κd,JJ,ka,ma,ib,kf,row⟩ :=
     rows i iD p pW ip
   have eq := Structure.SuccessorOf.predecessor_eq Z₀.1 ((diag.order.ordinal.mem iα).mem s.predecessor_mem) s s'
@@ -221,8 +221,8 @@ theoremₛ Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c
   have sf := it_map0_iff_l.mp kf
   have ma' := (smdl0_iff_l K₀).mp ma
   have mb' := (smdl0_iff_l K₀).mp row.target_l
-  have mp := diag.elementary z k j c X R a A' R' sj root ka src ma'
-  have kA := mp.native_models_l Z₀ hw src ma' kX
+  haveₛ mp := diag.elementary via [sj]
+  haveₛ kA := mp.native_models_l via []
   refine ⟨g,ig,fun j₀ d₀ J₀ a₀ A₀ R₀ b₀ B₀ T₀ f₀ zj₀ κd₀ JJ₀ ka₀ ma₀ ib₀ mb₀ kf₀ => ?_⟩
   have ej := diag.map_unique_l Z₀ zj₀ sj
   have ef := diag.map_unique_l Z₀ kf₀ sf

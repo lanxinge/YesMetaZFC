@@ -25,8 +25,8 @@ theoremₛ nm_power_collapse_l (hZFC : M.Models ZFC)
     ∃ Y j y K i, M.TransitiveSet Y ∧ Smem_d I y Y K ∧ Wc_graph_d C T j ∧
       M.IsSetBijectionFromTo I j C Y ∧ Smap_d I ω d y C Y j ∧ Smap_d I ω c d X C i ∧
       ∀ x B, Rd_entry_d x B i ↔ M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p := by
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn hd vp
-  have complete := nm_power_cc_l Z hZFC hw hκ wκ measure hn hd vp
+  haveₛ ultra := nm_power_ultra_l via []
+  haveₛ complete := nm_power_cc_l via []
   obtain_dep ⟨_,wf,mem⟩ := wf_membership_l Z X
   have wx : Wf_rel_d X R := fun A sub hA => (wf A sub hA).imp fun a h =>
     ⟨h.1,fun x hx xa => h.2 x hx ((mem x a).mpr ((src.2 x a).mp xa))⟩
@@ -77,24 +77,24 @@ theoremₛ nm_power_iterate_l (hZFC)
   have on := hw.members_areOrdinals kp n hn
   obtain_dep ⟨m',hm',mω⟩ := hw.1.2 n hn
   have mω := hm'.eq Z.1 hm ▸ mω
-  have oldU := nm_power_ultra_l Z hw hκ wκ measure hn hd vp
-  have newU := nm_power_ultra_l Z hw hκ wκ measure mω he wp
+  haveₛ oldU := nm_power_ultra_l via [vp]
+  haveₛ newU := nm_power_ultra_l via [wp]
   have internal : Nm_measure_d k w := by
-    let φ : Formula 1 2 := nm_measure_m (.bound 1) .newest
+    let φ := set! (U κ) ⟪⌜nm_measure_m⌝ₚ(κ, U)⟫
     have cl : φ.FreeClosed := nm_measure_m_freeClosed _ _ rfl rfl
     let h : Nonempty {x // M.mem x X} := ⟨⟨κ,κX⟩⟩
-    let ζ : Env (rt_model_l X h) 2 := ⟨Fin.cases ⟨U,uX⟩ (fun _ => ⟨κ,κX⟩),fun _ => ⟨κ,κX⟩⟩
+    let ζ := { envₛ[(rt_model_l X h) | U, κ] with free := fun _ => ⟨κ,κX⟩ }
     let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | b, a]
     have ground := nm_measure_transitive_l Z.1 tx κX uX (fun _ => v_subset_mem_l I rank κX) measure
     have read : Formula.satisfies ζ φ := by balance [Iff.mpr, nm_measure_sat_l, rt_model_ext_l, Z.1]
     have truth := (rp_full_source_l hZFC hw oldU src.1 old functions φ cl (Fin.cases v (fun _ => u)) ρ
-      (Fin.cases Up (fun _ => κp))).mpr ⟨D,oldU.1.2.1,fun s hs => ⟨⟨ζ.bound,ζ.free⟩,
+      (by rowₛ [Up, κp])).mpr ⟨D,oldU.1.2.1,fun s hs => ⟨⟨ζ.bound,ζ.free⟩,
         Fin.cases (Uconst s hs) (fun _ => κconst s hs),(smem_formula_l I src h φ ζ).mp read⟩⟩
     transferₛ from truth via collapse using [old.code, dst.1]
-  have inner := nm_base_trans_l Z ty dst internal
+  haveₛ inner := nm_base_trans_l via []
   obtainₛ H, hs := ⟪κ ⟶ X⟫ using I
   obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
-  have κθ := ZF.v_ordinal_height_l Z rank hκ κX
+  haveₛ κθ := ZF.v_ordinal_height_l via []
   have own h (hH : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hs h).mp hH)).choose_spec.2.2
   obtain_dep ⟨F,fam⟩ := rp_family_exists_l kp k.val Y Y
@@ -104,13 +104,13 @@ theoremₛ nm_power_iterate_l (hZFC)
     exact ⟨D,oldU.1.2.1,fun s sh => (fg.2.2 s sh).imp fun x hx => ⟨hx.2,fn0_of_function_l kp ((hs x).mp hx.1)⟩⟩
   obtainₛ h, fh, _ := ⟪κ ↦ κ⟫ using I via κX
   obtainₛ g, fg, _ := ⟪D ↦ h⟫ using I via ((hs h).mpr fh)
-  obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
-  obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
+  chaseₛ [old.map.projection, ((functions g).mpr (fg.mono_target_l I own))] at g as ⟨B,hB,gB⟩
+  chaseₛ [collapse.1] at B as ⟨h,hY,Bh⟩
   obtain_dep ⟨e,r,N,Q,nested⟩ := rp_model_exists_l I Z inner (fun f hf => ((fam f).mp hf).2) ⟨h,(fam h).mpr ⟨hY,dom fg gB Bh⟩⟩ K
   have trace {f g B : M.Domain} (gB : Rd_entry_d g B p)
       (read : ∀ s t, Rd_entry_d s t g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s t) :
       M.IsSetFunctionFromTo I g D H := by
-    have fn := fn0_function_l kp (old.map.functions g (old.map.projection.input_mem_of_pairMember gB))
+    have fn := fn0_function_l kp (old.map.functions g (by chaseₛ [old.map.projection]))
     exact ⟨fn.1,fn.2.1,fun s sh => (fn.2.2 s sh).imp fun x hx =>
       ⟨(hs x).mpr (fn0_function_l kp ((read s x).mp hx.2).2.1),hx.2⟩⟩
   have compare (b₀ : Bool) {f g f' g' A B F₁ G₁ : M.Domain}
@@ -130,12 +130,12 @@ theoremₛ nm_power_iterate_l (hZFC)
   case total =>
     intro a ha
     obtain_dep ⟨f,fa⟩ := (next.map.range a).mp ha
-    obtain_dep ⟨g,fg,read⟩ := nm_curry_l Z on hm hd he (next.map.functions f (next.map.projection.input_mem_of_pairMember fa)) hs
+    obtain_dep ⟨g,fg,read⟩ := fillₛ nm_curry_l via [next.map.functions f (next.map.projection.input_mem_of_pairMember fa)]
     obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
     obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
     balance via [nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)]
   case unique =>
-    chaseₛ
+    balance via []
   case bound =>
     intro a b _ h
     obtain_dep ⟨_,_,_,f,_,_,_,fb,_⟩ := h
@@ -156,13 +156,13 @@ theoremₛ nm_power_iterate_l (hZFC)
     obtain_dep ⟨g,g',B,v,gb,gB,Bv,vy,cg⟩ := (table b y).mp by₀
     exact (next.relation f g a b fa gb).trans ((compare false fA gB Au Bv cf cg).trans
       (nested.relation u v x y ux vy).symm)
-  have iso := smap_of_iso_l I Z hw next.code nested.code ij rel
+  haveₛ iso := smap_of_iso_l via [next.code, nested.code]
   obtain_dep ⟨wf,_,Y₁,J₁,e₁,K₁,_,ty₁,dst₁,raw,bJ,_,_,_⟩ :=
-    nm_power_collapse_l Z hZFC hw hκ wκ measure mω he wp tx src all next
-  obtainₛ inv, invb, invread := ⟪invₛ(i)⟫ via ij
+    (fillₛ nm_power_collapse_l via [next])
+  obtainₛ inv, invb, invread := ⟪invₛ(i)⟫
   have good := wf_of_map_l Z wf (fn0_of_function_l kp invb.1.1) (fun a b x y ab ax by₀ =>
     (rel x y a b ((invread a x).mp ax) ((invread b y).mp by₀)).mpr ab)
-  obtainₛ j₁, fj, cj := ⟪J₁ ∘ inv⟫ via invb.1.1, bJ.1.1
+  obtainₛ j₁, fj, cj := ⟪J₁ ∘ inv⟫
   have bj : M.IsSetBijectionFromTo I j₁ N Y₁ := ⟨⟨fj,fun a b x ax bx => by
     obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
     chaseₛ⟩,fun x hx => by
@@ -192,9 +192,9 @@ theoremₛ nm_power_iterate_l (hZFC)
   have inc : M.IsIncreasingOrdinalSequence I a₀ n := ⟨⟨⟨on,fn.1,fn.2.1⟩,
     fun i hi x ix => ((ids i x).mp ix).2 ▸ on.mem hi⟩,
     fun i _ j _ ij x y ix jy => ((ids j y).mp jy).2 ▸ ((ids i x).mp ix).2 ▸ ij⟩
-  obtainₛ P, hP := ⟪𝒫(D)⟫
-  obtainₛ J, hJ := ⟪𝒫(E)⟫
-  obtain_dep ⟨t,ft,values,push⟩ := nm_power_project_l Z hw hκ wκ measure hn mω fa' inc hd he hP hJ vp wp
+  letₛ P := ⟪𝒫(D)⟫
+  letₛ J := ⟪𝒫(E)⟫
+  obtain_dep ⟨t,ft,values,push⟩ := fillₛ nm_power_project_l via [he, vp]
   have drop s a z (sd : M.mem s D) (ze : M.mem z E) (app : Nm_append_d Z n s a z) : Rd_entry_d z s t := by
     refine (values z s).mpr ⟨ze,(hd s).mp sd,fun i hi => ?_⟩
     obtain_dep ⟨x,hx,ix⟩ := ((hd s).mp sd).2.1 i hi
@@ -222,7 +222,7 @@ theoremₛ nm_power_iterate_l (hZFC)
     obtain_dep ⟨f,g,fp,c,gb⟩ := (links a b).mp ab
     have fG := old.map.projection.input_mem_of_pairMember fp
     have gG := next.map.projection.input_mem_of_pairMember gb
-    obtain_dep ⟨h,fh,gc⟩ := nm_curry_l Z on hm hd he ((gs g).mp gG) hs
+    obtain_dep ⟨h,fh,gc⟩ := fillₛ nm_curry_l via [(gs g).mp gG]
     obtain_dep ⟨B,hB,hp⟩ := old.map.projection.2.2 h ((functions h).mpr (fh.mono_target_l I own))
     obtain_dep ⟨z,zY,Bz⟩ := collapse.1.1.2.2 B hB
     have zF := (fam z).mpr ⟨zY,dom fh hp Bz⟩
@@ -237,7 +237,7 @@ theoremₛ nm_power_iterate_l (hZFC)
     obtain_dep ⟨z,app,zf⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ak
     have zx := (c.value_l ft ((fs f).mp fG) (drop s a z sd ((he z).mpr zf) app)).mpr sx
     exact ((gc s h).mp sh).2.2 a x |>.mpr ⟨ak,z,app,zx⟩
-  obtainₛ j₀, jb, jr := ⟪invₛ(j)⟫ via bij
+  obtainₛ j₀, jb, jr := ⟪invₛ(j)⟫
   have el := smap_of_iso_l I Z hw dst.1 old.code jb (fun a b x y ax by₀ =>
     (collapse.relation_l I Z hw old.code dst.1 ((jr a x).mp ax) ((jr b y).mp by₀)).symm)
   obtain_dep ⟨s,es,cs⟩ := smap_comp_l I Z el elm

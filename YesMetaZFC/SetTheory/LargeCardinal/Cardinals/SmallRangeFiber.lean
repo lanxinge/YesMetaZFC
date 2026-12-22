@@ -31,7 +31,7 @@ theoremₛ Mf_value_d.unique_l {κ U A f c d} (hU : FilterZF.IsFilter_d (ℳ := 
   obtain_dep ⟨C, hCU, hc⟩ := h
   obtain_dep ⟨D, hDU, hd⟩ := k
   obtain_dep ⟨E, hEU, hEC, hED⟩ := hU.2.2.2 C D hCU hDU
-  obtain_dep ⟨x, hx⟩ := proper E hEU
+  obtainₛ x from proper E hEU
   have hxc := ((hc x).mp (hEC x hx)).2
   have hxd := ((hd x).mp (hED x hx)).2
   balance [hf.2.2, (hf.bound_l hxc).1, (hf.bound_l hxc).2, (hf.bound_l hxd).2]
@@ -63,12 +63,12 @@ theoremₛ nm_small_fiber_l (hZF) {κ σ U A ν e f}
     -- 所有精确补集唯一，替换给出实际 A→U 图；小注入把它送入同一个完备性交。
     obtainₛ F, hF, read := ⟪c ∈ A ↦ C ∈ U | ∀ x, x ∈ C ↔ x ∈ κ ∧ ¬ Rd_entry_d(x, c, f)⟫ using I
     case bound =>
-      chaseₛ
+      balance via []
     obtain_dep ⟨B, hBU, hb⟩ := fillₛ nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hF]
-    obtain_dep ⟨x, hx⟩ := hU.2.1 B hBU
+    obtainₛ x from hU.2.1 B hBU
     obtain ⟨hxκ, all⟩ := (hb x).mp hx
-    obtain_dep ⟨c, hcA, hxc⟩ := hf.2.1 x hxκ
-    obtain_dep ⟨C, _, hcC⟩ := hF.2.2 c hcA
+    chaseₛ [hf] at x as ⟨c, hcA, hxc⟩
+    chaseₛ [hF] at c as ⟨C, _, hcC⟩
     exact ((((read c C).mp hcC).2 x).mp (all c C hcC)).2 hxc
   obtain_dep ⟨c, hcA, E, hEU, he⟩ := found
   exact_pack ⟨c, E, hcA, hEU, he, fun d hd => hd.unique_l hU.1 hU.2.1 hf ⟨E, hEU, he⟩⟩
@@ -92,7 +92,7 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   case bound =>
     intro f c hf hc
     obtain_dep ⟨E, hEU, he⟩ := hc
-    obtain_dep ⟨x, hx⟩ := hU.2.1 E hEU
+    obtainₛ x from hU.2.1 E hEU
     exact ((function f hf).bound_l ((he x).mp hx).2).2
   have fc := fn0_of_function_l (ZF.modelsKP hZF) hC
   have value f c (hfc : Rd_entry_d f c C) : Mf_value_d κ U f c := ((read f c).mp hfc).2
@@ -100,7 +100,7 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   obtainₛ (point) T, hT, trace := ⟪f ∈ J ↦ B ∈ U | ∃ c, Rd_entry_d(f, c, C) ∧ Mf_fiber_d(κ, f, c, B)⟫ using I
   case value =>
     intro f hf
-    obtain_dep ⟨c, _, hfc⟩ := fc.2.1 f hf
+    chaseₛ [fc] at f as ⟨c, _, hfc⟩
     obtain_dep ⟨B, hb⟩ := mf_fiber_exists_l hZF κ f c
     refine ⟨B, ?_, ⟨c, hfc, hb⟩, ?_⟩
     · obtain_dep ⟨D, hDU, hd⟩ := value f c hfc
@@ -114,7 +114,7 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   refine_pack ⟨C, E, fc, value, hEU, fun x => (he x).trans (and_congr_right fun hxκ => ?_)⟩
   constructor
   · intro hx f c hfc
-    obtain_dep ⟨B, _, hfB⟩ := hT.2.2 f (fc.bound_l hfc).1
+    chaseₛ [hT] at f as ⟨B, _, hfB⟩
     obtain_dep ⟨d, hfd, hb⟩ := ((trace f B).mp hfB).2
     have eq := fc.2.2 f (fc.bound_l hfc).1 d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
     exact eq ▸ ((hb x).mp (hx f B hfB)).2
@@ -138,10 +138,10 @@ theoremₛ nm_source_fibers_l (hZF) {κ U A X μ ν j a}
   have subX : M.MemberSubset J X := fun f hf => ((spec f).mp hf).1
   have subQ : M.MemberSubset J Q := fun f hf =>
     (space f).mpr (fn0_function_l (ZF.modelsKP hZF) ((spec f).mp hf).2)
-  obtainₛ d, hd := ⟪j ↾ J⟫ using I
+  letₛ d := ⟪j ↾ J⟫ using I
   have smallJ : M.IsSetInjectionFromTo I d J μ :=
     ⟨hd.isSetFunctionFromTo smallX.1 subX,
       fun f g y hfy hgy => smallX.2 f g y ((hd.2 f y).mp hfy).2 ((hd.2 g y).mp hgy).2⟩
-  balance via [nm_joint_fiber_l hZF hU complete hμ hν smallJ smallA space subQ]
+  balance via [(fillₛ nm_joint_fiber_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

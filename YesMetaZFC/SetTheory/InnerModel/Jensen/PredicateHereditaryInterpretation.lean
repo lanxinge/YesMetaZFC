@@ -31,8 +31,8 @@ local_alias "N" => smdl_structure_l I (R := R) src.1.2.1
 private theoremₛ ra_hered_formula_l (tr : M.TransitiveSet E) (i : N.Domain) :
     ∃ p : Formula 1 2, p.FreeClosed ∧ ∀ x : N.Domain,
       Formula.satisfies (⟨Fin.cases x (fun _ => i),fun _ => i⟩ : Env N 2) p ↔ Ra_hered_d i.val E x.val := by
-  let q : Formula 1 4 := ra_envelope_m (.bound 3) (.bound 2) (.bound 1) .newest
-  have closed : q.FreeClosed := by simp -implicitDefEqProofs [q]
+  let q : Formula 1 4 := set! (f T x κ) ⟪⌜ra_envelope_m⌝ₚ(κ, x, T, f)⟫
+  have closed : q.FreeClosed := by closedₛ
   have dq : q.IsDelta0 := .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (co_inj0_delta_l ..))
   refine ⟨.existsE (.existsE (pr_base_m q)),pr_base_closed_l _ closed,fun x => ?_⟩
   let ρ : Env N 2 := ⟨Fin.cases x (fun _ => i),fun _ => i⟩
@@ -47,7 +47,7 @@ private theoremₛ ra_hered_formula_l (tr : M.TransitiveSet E) (i : N.Domain) :
 
 theoremₛ Spred_d.hereditary_interpret_l {L : Structure.{u}} {n}
     {D : UnarySchema n} {G : BinarySchema n} {ρ : Env L n} {name : L.Domain → M.Domain → Prop}
-    (dst : Spred_d I c' U Q S) (tr : M.TransitiveSet E)
+    (dst : Spred_d I c' U Q S) (tr)
     (pe : Ra_cut_d B E P) (qu : Ra_cut_d B U Q) (ke : M.mem κ E)
     (sel : ∀ x, M.mem x U ↔ Ra_hered_d κ E x)
     (read : Iq_read_d (N := N) D G ρ (fun z x => name z x.val)) :

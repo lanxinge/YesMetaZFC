@@ -28,15 +28,15 @@ theoremₛ tp_interval_exhaust_l (Z : M.Models ZF) {ω Y σ R l u} (hσ : Top_d 
     ∃ P B, M.IsSetFunctionFromTo I B ω P ∧ Tp_exhaust_d I Y σ B ∧
       ∀ n S, M.PairMember I n S B → Tp_band_d I Y R l u n S := by
   let K := ZF.modelsKP Z
-  obtainₛ P, hP := ⟪𝒫(Y)⟫
+  letₛ P := ⟪𝒫(Y)⟫
   let φ : BinarySchema 4 := {code := closedₛ (tp_band_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (((⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push R).push l).push u
   have read n S : φ.denote ρ n S ↔ Tp_band_d I Y R l u n S := readₛ tp_band_sat_l I _ _ _ _ _ _ _
   obtain ⟨B, hB, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := P) (by
     intro n hn
-    obtain ⟨a, _, ha⟩ := hl.2.2 n hn
-    obtain ⟨b, _, hb⟩ := hu.2.2 n hn
-    obtainₛ S, hS := ⟪x ∈ Y | ¬ ⟨x, a⟩[_] ∈ R ∧ ¬ ⟨b, x⟩[_] ∈ R⟫ using I
+    chaseₛ [hl] at n as ⟨a, _, ha⟩
+    chaseₛ [hu] at n as ⟨b, _, hb⟩
+    letₛ S := ⟪x ∈ Y | ¬ ⟨x, a⟩[_] ∈ R ∧ ¬ ⟨b, x⟩[_] ∈ R⟫ using I
     exact ⟨S, (read n S).mpr ⟨a, b, ha, hb, hS⟩⟩) (by
     intro n _ S T hs ht
     obtain ⟨a, b, ha, hb, hS⟩ := (read n S).mp hs
@@ -52,7 +52,7 @@ theoremₛ tp_interval_exhaust_l (Z : M.Models ZF) {ω Y σ R l u} (hσ : Top_d 
     obtain ⟨a, b, hla, hub, hs⟩ := band n S hS
     obtain ⟨O, ho, hO⟩ := (rays a (hl.output_mem_of_pairMember hla)).1
     obtain ⟨V, hv, hV⟩ := (rays b (hu.output_mem_of_pairMember hub)).2
-    obtainₛ G, hG := ⟪{O, V}⟫
+    letₛ G := ⟪{O, V}⟫
     obtain ⟨D, hD, hd⟩ := hσ.2.2.2.2 G (fun U h => ((hG U).mp h).elim (fun e => e.symm ▸ ho) (fun e => e.symm ▸ hv))
     refine ⟨fun x hx => ((hs x).mp hx).1, D, hd, fun x => ?_⟩
     exact ⟨fun hx => by
@@ -67,17 +67,17 @@ theoremₛ tp_interval_exhaust_l (Z : M.Models ZF) {ω Y σ R l u} (hσ : Top_d 
     obtain ⟨a, b, ai, bi, hs⟩ := band i S hS
     obtain ⟨c, d, cj, dj, ht⟩ := band j T hT
     obtain ⟨hx, hxa, hbx⟩ := (hs x).mp hx
-    exact (ht x).mpr ⟨hx, fun h => hxa ((lower i j a c hij ai cj).elim (fun e => e.symm ▸ h)
+    exact (ht x).mpr ⟨hx, fun h => hxa ((fillₛ lower via []).elim (fun e => e.symm ▸ h)
       (fun hc => ord.2.1.2 x hx c (hl.output_mem_of_pairMember cj) a (hl.output_mem_of_pairMember ai) h hc)),
-      fun h => hbx ((upper i j b d hij bi dj).elim (fun e => e.symm ▸ h)
+      fun h => hbx ((fillₛ upper via []).elim (fun e => e.symm ▸ h)
         (fun hb => ord.2.1.2 b (hu.output_mem_of_pairMember bi) d (hu.output_mem_of_pairMember dj) x hx hb h))⟩
   · intro y hy
     obtain ⟨n, a, b, ha, hb, hay, hyb⟩ := cover y hy
-    obtain ⟨S, _, hs⟩ := hB.2.2 n (hl.input_mem_of_pairMember ha)
+    chaseₛ [hB] at n as ⟨S, _, hs⟩
     obtain ⟨a', b', ha', hb', hS⟩ := band n S hs
     have hS := hl.1.2 n a' a ha' ha ▸ hu.1.2 n b' b hb' hb ▸ hS
-    have ya := hl.output_mem_of_pairMember ha
-    have yb := hu.output_mem_of_pairMember hb
+    chaseₛ as ya : M.mem a Y
+    chaseₛ as yb : M.mem b Y
     obtain ⟨O, ho, hO⟩ := (rays a ya).2
     obtain ⟨V, hv, hV⟩ := (rays b yb).1
     obtain ⟨D, hD, hd⟩ := hσ.2.2.2.1 O V ho hv
@@ -100,7 +100,7 @@ theoremₛ psi_vt_interval_bounded_l (Z : M.Models ZFC) {ω A X τ H σ P Y υ R
     ∃ n a b, M.PairMember I n a l ∧ M.PairMember I n b u ∧
       ∀ x y, M.PairMember I x y f → ¬ M.PairMember I y a R ∧ ¬ M.PairMember I b y R := by
   obtain ⟨_, B, hB, be, bspec⟩ := fillₛ tp_interval_exhaust_l via [ZFC.models_zf_l Z]
-  obtain ⟨n, S, hS, h⟩ := psi_vt_bounded_image_l I Z hω hA hΨ hτ hH hσ hP blocks hB be hf
+  obtain ⟨n, S, hS, h⟩ := fillₛ psi_vt_bounded_image_l via []
   obtain ⟨a, b, ha, hb, hs⟩ := bspec n S hS
   exact ⟨n, a, b, ha, hb, fun x y hxy => ((hs y).mp (h x y hxy)).2⟩
 

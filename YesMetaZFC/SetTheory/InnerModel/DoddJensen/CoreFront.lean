@@ -60,10 +60,10 @@ theoremₛ Im_d.dj_cut_l .. (h W) (C : M.Models ZFC) {o U r t} {A}
   constructor
   · intro xd
     obtain_dep ⟨s, sd, rfl⟩ := (h.full D x).mp xd
-    exact (test s).mp sd
+    balance [test]
   · intro xa
     obtain_dep ⟨s, rfl⟩ := h.under_l ((cut x).mp xa).1
-    exact h.mem_l.mpr ((test s).mpr xa)
+    balance [h.mem_l.mpr]
 
 variable (C : M.Models ZFC) {ω r A : M.Domain}
 local_alias "Z" => ZFC.models_zf_l C
@@ -80,14 +80,14 @@ theoremₛ Dj_cut_d.core_l {U t} (hw : M.IsOmega ω) (hr : M.IsOrdinal r)
   let d : D.Domain := ⟨r, dj_core_ordinal_l Z r hr⟩
   let z : D.Domain := ⟨t, tu.elim (fun ht => hu.transitive_l Z ht) (fun eq => eq.symm ▸ hu)⟩
   have inner := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫
-  have eq : o.val = ω := KP.kp_omega_image_eq_l (ZF.modelsKP W) k Subtype.val inner.inj inner.full ho hw
+  letₛ o := ⟪ωₛ[D]⟫
+  have eq : o.val = ω := fillₛ KP.kp_omega_image_eq_l via [ZF.modelsKP W, k, inner.inj, inner.full]
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have fam (s : D.Domain) (su : D.mem s u) : Dj_mouse_code_d (ZF.modelsKP W) o s :=
     (inner.dj_mouse_l W Z ho wo).mpr (eq.symm ▸ all s.val su)
   have mark : D.mem z u ∨ z = u := tu.imp id (fun eq => Subtype.ext eq)
   have cut' : Dj_cut_d k o.val u.val d.val z.val A := eq.symm ▸ cut
-  obtain_dep ⟨a, ha⟩ := inner.dj_cut_l W C ho wo mark fam cut'
+  obtainₛ a from fillₛ inner.dj_cut_l via [cut']
   exact ha ▸ a.property
 
 theoremₛ Dj_front_d.core_l (hw hr) (h : Dj_front_d k ω r A) :

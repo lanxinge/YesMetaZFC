@@ -21,7 +21,7 @@ theoremₛ ja_inaccessible_layer_l {ω B S κ} (hw : M.IsOmega ω)
         ∃ s : (rt_model_l X nx).Domain, s.val = S ∧ ∀ x : (rt_model_l X nx).Domain, La_d s x := by
   let oκ := reg.isCardinal.1
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z oκ
-  have wV := ZF.v_ordinal_mem_l I Z rank wκ
+  haveₛ wV := ZF.v_ordinal_mem_l via [Z]
   obtainₛ A, space := ⟪ω ⟶ ω⟫ using I
   have AV := ZF.v_function_space_mem_l I Z rank reg.isLimitOrdinal wV (fun _ h => h) space
   have BV := v_subset_mem_l I rank AV (fun x hx => (space x).mpr (fn0_function_l (ZF.modelsKP Z) (reals x hx)))
@@ -31,7 +31,7 @@ theoremₛ ja_inaccessible_layer_l {ω B S κ} (hw : M.IsOmega ω)
   have BW := (ZF.v_unfold_l I Z rW B).mpr ⟨β,U,βγ,rU,sub⟩
   have SV := v_subset_mem_l I rank (ZF.v_mem_l I Z rW rank γκ) (tc.2.2 W (v_transitive_l I rW) BW)
   let nv : Nonempty {a // M.mem a V} := ⟨⟨ω,wV⟩⟩
-  obtain_dep ⟨_,_,model,theory⟩ := zc_inaccessible_l CM hw wκ reg strong rank
+  obtain_dep ⟨_,_,model,theory⟩ := fillₛ zc_inaccessible_l via []
   have zV := ZFC.models_zf_l (theory.membership_l I Z hw model nv)
   have cutV a : M.mem a κ ↔ M.mem a V ∧ M.IsOrdinal a :=
     ⟨fun ha => ⟨ZF.v_ordinal_mem_l I Z rank ha,oκ.mem ha⟩,fun h => ZF.v_ordinal_height_l Z rank h.2 h.1⟩

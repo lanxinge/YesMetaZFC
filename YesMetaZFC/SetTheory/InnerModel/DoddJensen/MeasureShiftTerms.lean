@@ -35,32 +35,32 @@ theoremₛ tuple_l {n r t u v} (nw : M.mem n ω) (fr : Fn0_d n δ r)
     Rd_entry_d u v g := by
   have nn := m.2.2.1 n (wb n nw)
   have map := (m.base_l Z st wy).inject_l Z
-  obtain_dep ⟨w,_,uw⟩ := map.1.2.2 u (st.tuple_mem_l Z hw nw ru.1)
+  chaseₛ [map, (st.tuple_mem_l Z hw nw ru.1)] at u as ⟨w,_,uw⟩
   let ρ (x : M.Domain) : Env M 3 := ⟨Fin.cases n (Fin.cases δ (fun _ => x)), fun _ => x⟩
   let φ := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   have read x : Formula.satisfies (ρ x) φ ↔ Fn0_d n δ x := fn0_sat_l Z.1 ..
   have fw := (read w).mp (((m.base_l Z st wy).delta_l Z (p := φ) (fn0_delta_l ..)
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ u) (ρ w) (Fin.cases nn (Fin.cases m.2.1 (fun _ => uw)))).mp
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ u) (ρ w) (by rowₛ [m.2.1])).mp
     ((read u).mpr ru.1))
   suffices w = v from this ▸ uw
   apply fw.ext_l Z.1 tv.1
   intro l ln
   have ll := m.2.2.1 l (wb l (hw.transitive k n nw l ln))
-  obtain_dep ⟨x,xd,lx⟩ := fr.2.1 l ln
-  obtain_dep ⟨y,yd,xy⟩ := (s.map_l I).2.2 x xd
-  obtain_dep ⟨a,_,xa⟩ := fn.2.1 x xd
-  obtain_dep ⟨b,_,yb⟩ := fn.2.1 y yd
+  chaseₛ [fr] at l as ⟨x,xd,lx⟩
+  chaseₛ [(s.map_l I)] at x as ⟨y,yd,xy⟩
+  chaseₛ [fn] at x as ⟨a,_,xa⟩
+  chaseₛ [fn] at y as ⟨b,_,yb⟩
   have ly := (rt.value_l fr (fn0_of_function_l k (s.map_l I)) lx).mpr xy
   have ab := m.2.2.2 x y a b xy xa yb
-  exact ⟨b, m.apply_l Z st wy ll ab uw ((ru.value_l fr fn lx).mpr xa), (tv.value_l rt.1 fn ly).mpr yb⟩
+  balance [m.apply_l, ru.value_l, tv.value_l, rt.1]
 
 theoremₛ action_l {S} (code : ∀ x p, Rd_entry_d x p S ↔ Fs_term_d Z ω δ Y N B x p) :
     Fs_action_d k δ Y S i j f g := by
   apply fs_term_action_l Z st.ordinal s (fn0_of_function_l k ((m.base_l Z st wy).inject_l Z).1) fn code
   intro n r t u v P F x y nw fb graph fr rt ru tv ux vy
-  have uv := m.tuple_l Z st wy hw wb fn s nw fr rt ru tv
+  haveₛ uv := m.tuple_l via []
   have ff := m.2.2.1 F fb
-  obtain_dep ⟨z,_,xz⟩ := ((m.base_l Z st wy).inject_l Z).1.2.2 x (graph.bound_l ux).2
+  chaseₛ [((m.base_l Z st wy).inject_l Z)] at x as ⟨z,_,xz⟩
   exact (fn0_function_l k graph).1.2 _ _ _ (m.apply_l Z st wy uv xz ff ux) vy ▸ xz
 
 end Dj_seed_shift_d

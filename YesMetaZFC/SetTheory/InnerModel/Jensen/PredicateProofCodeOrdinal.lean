@@ -61,7 +61,7 @@ theoremₛ Spred_s0map_d.si_name_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨D, hd⟩ := ra_cut_exists_l k A T
-  obtain_dep ⟨E, _, de⟩ := f.inject.1.2.2 D (cl.2 T (f.inject.1.input_mem_of_pairMember tt) D hd)
+  chaseₛ [f.inject, (cl.2 T (f.inject.1.input_mem_of_pairMember tt) D hd)] at D as ⟨E, _, de⟩
   have he := (f.cut_l I k sx sy tx ty tt de).mp hd
   let η (D T W p x : M.Domain) : Env M 5 := ⟨fun i => [D,T,W,p,x].get i, fun _ => x⟩
   let φ := ra_si_name_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -70,8 +70,7 @@ theoremₛ Spred_s0map_d.si_name_l (Z)
     rw [ra_si_name_sat_l k]
     rfl
   have test := f.base_l I k sx sy tx ty (p := φ) (ra_si_name_delta_l ..)
-    (ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) (η D T W p x) (η E T' W' p' x')
-    (Fin.cases de (Fin.cases tt (Fin.cases ww (Fin.cases pp (Fin.cases xx (fun i => i.elim0))))))
+    (ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) (η D T W p x) (η E T' W' p' x') (by rowₛ)
   have change_cut {A D T W p x : M.Domain} (h : Ra_cut_d A T D) :
       Ra_si_name_d A T W p x ↔ Ra_si_name_d D T W p x := by
     have same u (hu : M.mem u T) := (ra_cut_iff_l.mp h u).trans (and_iff_right hu)
@@ -88,10 +87,10 @@ theoremₛ pr_si_name_internal_l .. (I Z)
         (Satisfies_d I ω e a f ↔ ∃ T, M.mem T C ∧ ∃ W, M.mem W C ∧ Ra_si_name_d A T W p x) := by
   obtain_dep ⟨a, n, F, r, v, ha, hv, hc⟩ := pr_s1_code_l I Z hw pr_si_name_sigma1_l pr_si_name_closed_l
   refine ⟨a, n, F, r, v 0, v 1, ha, hv 0, hv 1, fun {e C A R f p x} hs tr cl hf hp hx => ?_⟩
-  let y : {z // M.mem z C} := ⟨x, hf.output_mem_of_pairMember hx⟩
-  let q : {z // M.mem z C} := ⟨p, hf.output_mem_of_pairMember hp⟩
-  let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 := ⟨Fin.cases y (fun _ => q), fun _ => y⟩
-  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f := Fin.cases hx (Fin.cases hp (fun i => Fin.elim0 i))
+  let y : {z // M.mem z C} := ⟨x, by chaseₛ⟩
+  let q : {z // M.mem z C} := ⟨p, by chaseₛ⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, q]
+  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f := by rowₛ
   exact (hc.sat_l I Z ha.1 hs tr hf ρ par).trans (pr_si_name_sat_l I Z hs tr cl ρ)
 
 /-- 在同一个相对 Jensen 层中，任意元素都由有限序数集唯一 Σ₁ 定义。 -/

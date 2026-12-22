@@ -25,33 +25,32 @@ theoremₛ Dj_history_d.recover_mouse_l (Z : M.Models ZF)
     h.generator_range_l Z hw ij si sj gen
   have src := (h.stages i a Y W c R si).1
   obtain_dep ⟨_, _, level⟩ := src.level
-  have hρ := Relative.la_ordinal_l B K₀ tr (src.ordinal.mem gen.1)
-  have hq := Relative.la_transitive_l B K₀ tr hN ((h.arrow_function_l ij si sj).output_mem_of_pairMember pq)
-  have hA := Relative.la_cut_l Z tr hS hN cut
-  have hT := Relative.la_insert_l Z hρ hq seed
-  have hH := Relative.la_sw_hull_l Z tr hw ob hA hT ord hull
+  haveₛ hρ := Relative.la_ordinal_l via [src.ordinal.mem gen.1]
+  haveₛ hq := Relative.la_transitive_l via [(h.arrow_function_l ij si sj).output_mem_of_pairMember pq]
+  haveₛ hA := Relative.la_cut_l via []
+  haveₛ hT := Relative.la_insert_l via []
+  haveₛ hH := Relative.la_sw_hull_l via []
   obtain ⟨hY, hF⟩ := Relative.la_mostowski_l Z tr hH (ja_value_trans_l K₀ level) iso
-  let η : Env M 2 := ⟨Fin.cases F (fun _ => A), fun _ => A⟩
+  let η := envₛ[F, A]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2))
+    code := closedₛ set! (y R z) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ y, M.mem y A ∧ Rd_entry_d y x F := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨W', hW', read⟩ := Relative.la_separation_l B K₀ tr φ η (Fin.cases hF (fun _ => hA)) hY
+  obtain_dep ⟨W', hW', read⟩ := Relative.la_separation_l B K₀ tr φ η (by rowₛ) hY
   have eq : W' = W := by
     apply Z.1.eq_of_same_members
     intro x
     refine (read x).trans ((and_congr_right fun _ => sat x).trans ?_)
     constructor
     · rintro ⟨_, y, hy, yx⟩
-      exact (h.measure_iff_l ij si sj ((inv x y).mp yx)).mpr (cut.1 y hy).2
+      balance [h.measure_iff_l, cut.1]
     · intro hx
       obtain_dep ⟨y, yx⟩ := iso.onto x (sub x hx)
       have xy := (inv x y).mp yx
-      exact ⟨sub x hx, y, cut.2 y ((h.arrow_function_l ij si sj).output_mem_of_pairMember xy)
-        ((h.measure_iff_l ij si sj xy).mp hx), yx⟩
-  exact ⟨hY, eq ▸ hW'⟩
+      balance [cut.2, h.arrow_function_l, h.measure_iff_l]
+  balance via []
 
 /-- 在同一 club 滤子下，容纳比较像的任一较高层连同其迹即可恢复源鼠模型。 -/
 theoremₛ Dj_key_d.recover_l (Z) {ω κ F D X U a ρ q s B b C S}
@@ -71,10 +70,10 @@ theoremₛ Dj_key_d.recover_l (Z) {ω κ F D X U a ρ q s B b C S}
   have capture : Ra_cut_d S A P := ra_cut_iff_l.mpr fun x =>
     ((ra_cut_iff_l.mp cutₛ) x).trans (and_congr_right fun hx =>
       ⟨by balance [cut.2, ja_value_mono_l] , fun h => (cut.1 x h).2⟩)
-  have pL := Relative.la_cut_l Z tr sL aL capture
+  haveₛ pL := Relative.la_cut_l via []
   have it := (dj_history0_iff_l k).mp rec
   obtain_dep ⟨_, _, at₀⟩ := it.root_at_l ⟨κ, suc.predecessor_mem⟩ zero
-  obtain ⟨xL, uL⟩ := it.recover_mouse_l Z hw ij at₀ atₛ gen.1 sub tr aL pL
+  obtain ⟨xL, uL⟩ := fillₛ it.recover_mouse_l via [gen.1]
   have dL := Relative.la_ordinal_l B K₀ tr (it.stages z D X U _ _ at₀).1.ordinal
   balance [Relative.la_closed_l, rd_triple_value_l, Z.1]
 
@@ -92,7 +91,7 @@ theoremₛ Dj_mouse_lt_d.construct_from_iterate_l (Z) {ω s t} (hw)
   have ab : M.MemberSubset a b := le.elim (fun eq => eq ▸ fun _ h => h) (ky.1.transitive a)
   obtain_dep ⟨ob, _, _, _, β, L', Q', G', K', V', _, _, C, S, d, T, _, suc', rec', _, _, atₜ, _, cutₜ, hC⟩ := ky
   obtain_dep ⟨w, wC⟩ := pc_triple_exists_l k κ C S
-  obtain_dep ⟨B, hB⟩ := ZF.tc_exists_l (kp_pair_l k) Z w
+  obtainₛ B from ZF.tc_exists_l (kp_pair_l k) Z w
   obtain ⟨_, cB, sB⟩ := rd_triple_mem_l wC hB.1 hB.2.1
   have known {x : M.Domain} (hx : M.mem x B) := Relative.la_transitive_l B K₀ hB.1 (Relative.la_seed_l B K₀) hx
   exact ⟨κ, E, Y, W, C, S, w, ty, ⟨β, L', Q', G', K', V', d, T, suc', rec', atₜ⟩,

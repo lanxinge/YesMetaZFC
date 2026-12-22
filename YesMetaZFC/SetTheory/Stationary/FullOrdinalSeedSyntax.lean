@@ -46,7 +46,7 @@ theoremₛ fo_type_exists_l (hZF) {β X} (hβ : M.IsOrdinal β)
     (sub : M.MemberSubset X β) : ∃ α, Fo_type_d X α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨R, α, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hβ sub
-  have ordinal := type.isOrdinal hZF I order
+  haveₛ ordinal := type.isOrdinal via []
   obtain_dep ⟨f, collapse, range⟩ := type
   have fn : M.IsSetFunctionFromTo I f X α := ⟨collapse.1, collapse.2.1,
     fun x hx => ((collapse.2.1 x).mp hx).imp fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩⟩
@@ -54,7 +54,7 @@ theoremₛ fo_type_exists_l (hZF) {β X} (hβ : M.IsOrdinal β)
     fun y hy => (range y).mp hy, ?_⟩, collapse.isSetInjective hZF I order⟩
   intro a b x y ha hb
   exact ⟨fun ab => (collapse.relation_iff_mem hZF I order ha hb).mp
-    ((relation a b).mpr ⟨fn.input_mem_of_pairMember ha, fn.input_mem_of_pairMember hb, ab⟩),
+    ((relation a b).mpr ⟨by chaseₛ, by chaseₛ, ab⟩),
     fun xy => ((relation a b).mp ((collapse.relation_iff_mem hZF I order ha hb).mpr xy)).2.2⟩
 
 /-- 序数内的成员同构不能给出过长序型。 -/
@@ -69,7 +69,7 @@ theoremₛ Fo_type_d.bound_l (hZF) {β X α}
       (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) α β) with eq | lt | gt
   · exact .inl (hZF.1.eq_of_same_members α β eq)
   · exact .inr lt
-  · obtain_dep ⟨x, hx, hβx⟩ := bij.1.1.2.2 β gt
+  · chaseₛ [bij] at β as ⟨x, hx, hβx⟩
     exact (nm_no_drop_l I hZF ha bij.1.1 inc β x hβx (sub x hx)).elim
 
 /-- κ 子集具有 κ 大小时，其真正成员序型恰为 κ。 -/
@@ -102,11 +102,11 @@ theoremₛ fo_iso_predecessors_l (hZF) {X B F a y Y}
   · intro z hz
     obtain_dep ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
     have hx := (cut x).mpr ⟨(iso.function.bound_l hxz).1, by balance [Iff.mpr, iso.member]⟩
-    exact ⟨x, (rest.2 x z).mpr ⟨hx, hxz⟩⟩
+    chaseₛ
   · intro p q v w hp hq
     balance [iso.member, ((rest.2 p v).mp hp).2, ((rest.2 q w).mp hq).2]
   · intro p q z hp hq
-    exact iso.injective p q z ((rest.2 p z).mp hp).2 ((rest.2 q z).mp hq).2
+    balance [iso.injective]
 
 set_predicate Fo_trace_d / fo_trace_m (β z α) in M :=
   ⟪∃ X, Sp_inter_d(β, z, X) ∧ Fo_type_d(X, α)⟫
@@ -135,7 +135,7 @@ theoremₛ fo_trace_function_l (hZF) .. (hβ) (A : M.Domain) :
     intro z _
     obtain_dep ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z
     obtain ⟨α, type⟩ := fo_type_exists_l hZF hβ (fun x hx => ((cap x).mp hx).2)
-    exact ⟨α, ⟨X, cap, type⟩⟩
+    balance via []
   case unique => exact fun z _ α γ ha hg => ha.unique_l hZF hg
   case bound =>
     intro z α _ ha
@@ -143,6 +143,6 @@ theoremₛ fo_trace_function_l (hZF) .. (hβ) (A : M.Domain) :
     rcases type.bound_l hZF hβ (fun x hx => ((cap x).mp hx).2) with eq | lt
     · exact (hb α).mpr (.inr (eq ▸ fun _ => Iff.rfl))
     · exact (hb α).mpr (.inl lt)
-  exact ⟨B, f, hb, hf, graph⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

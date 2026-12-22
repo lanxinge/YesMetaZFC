@@ -12,22 +12,22 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
 open _root_.YesMetaZFC.Automation ObjectHorn ObjectCodeBounds ObjectArithmeticTerm
 set_option autoImplicit false
 
-noncomputable def site (kind : SchemaTemplate.Kind) (i : Fin 3) : SchemaRename.Site :=
+noncomputable defₛ site (kind : SchemaTemplate.Kind) (i : Fin 3) : SchemaRename.Site :=
   match kind with
   | .separation => .separation
   | .collection => if i.val = 0 then .collectionPremise else .collectionImage
   | .replacement => if i.val = 0 then .replacementFirst else if i.val = 1 then .replacementSecond else .replacementImage
 
-noncomputable def rename (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (i : Fin 3) : Option Tree :=
+noncomputable defₛ rename (kind) (n : Nat) (input : Tree) (i) : Option Tree :=
   SchemaRename.run ((site kind i).targetDepth n) ((site kind i).table n) input
 
-noncomputable def assemble (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree := do
+noncomputable defₛ assemble (kind n input) : Option Tree := do
   let first ← rename kind n input 0
   let second ← rename kind n input 1
   let third ← rename kind n input 2
   pure (SchemaClosure.close n (SchemaTemplate.build kind (SchemaTemplate.three first second third)))
 
-theoremₛ assemble_eq (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
+theoremₛ assemble_eq (kind n input) :
     assemble kind n input = SchemaClosure.run kind n input := by
   cases kind
   · cases h : SchemaRename.run (SchemaRename.Site.separation.targetDepth n) (SchemaRename.Site.separation.table n) input <;>
@@ -43,10 +43,10 @@ theoremₛ assemble_eq (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
       simp [assemble, rename, site, SchemaClosure.run, SchemaTemplate.run, SchemaTemplate.renameInputs, h0, h1, h2]
 
 /-- 所有槽位确实来自同一正文的指定重命名位置。 -/
-noncomputable def CorrectInputs (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree) : Prop :=
+noncomputable defₛ CorrectInputs (kind n input) (bodies : Fin 3 → Tree) : Prop :=
   ∀ i, rename kind n input i = some (bodies i)
 
-theoremₛ run_of_inputs (kind n input) (bodies : Fin 3 → Tree)
+theoremₛ run_of_inputs (kind n input bodies)
     (h : CorrectInputs kind n input bodies) :
     SchemaClosure.run kind n input = some (SchemaClosure.close n (SchemaTemplate.build kind bodies)) := by
   rw [← assemble_eq, assemble, h 0]
@@ -94,7 +94,7 @@ theoremₛ core_le_close (count core : Nat) : core ≤ ObjectUnaryIteration.valu
   | zero => exact Nat.le_refl _
   | succ count ih => balance [Nat.le_trans, node_field_le, List.mem_cons_self]
 
-theoremₛ body_le_core (kind n input bodies h) (i : Fin 3) :
+theoremₛ body_le_core (kind n input bodies h i) :
     treeValue (bodies i) ≤ treeValue (SchemaTemplate.build kind bodies) := by
   rw [SchemaTemplate.build, ObjectTreeTemplate.Template.value_plug]
   have hSame : ∀ a b, site kind a = site kind b → bodies a = bodies b := by
@@ -133,17 +133,17 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectArithmeticTerm
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def tableSlot (i : Fin 3) : Fin 7 := ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-noncomputable def bodySlot (i : Fin 3) : Fin 7 := ⟨i.val + 3, Nat.lt_trans (Nat.add_lt_add_right i.isLt 3) (by decide)⟩
+noncomputable defₛ tableSlot (i : Fin 3) : Fin 7 := ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
+noncomputable defₛ bodySlot (i) : Fin 7 := ⟨i.val + 3, Nat.lt_trans (Nat.add_lt_add_right i.isLt 3) (by decide)⟩
 
-noncomputable def target {bound free : SetContext} (which : SchemaRename.Site) (n : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ target {bound free} (which : SchemaRename.Site) (n : SetTerm bound free) : SetTerm bound free :=
   shift (SchemaTable.entry which).start n
 
-@[simp] theoremₛ target_numeral {bound free} (which : SchemaRename.Site) (n : Nat) :
+@[simp] theoremₛ target_numeral {bound free} (which) (n : Nat) :
     target which (numₘ(n) : SetTerm bound free) = numₘ(which.targetDepth n) := by
   cases which <;> simp [target, SchemaTable.entry, SchemaRename.Site.targetDepth]
 
-noncomputable def checks {bound free : SetContext} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
+noncomputable defₛ checks {bound free} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
     (n input output : SetTerm bound free) : List (SetFormula bound free) :=
   List.ofFn (fun i : Fin 3 => SchemaTable.condition (numₘ((SchemaTable.entry (site kind i)).tag)) n (env (tableSlot i))) ++
   List.ofFn (fun i : Fin 3 => SchemaObjectGraph.Rename.condition (target (site kind i) n)
@@ -151,7 +151,7 @@ noncomputable def checks {bound free : SetContext} (kind : SchemaTemplate.Kind) 
   [SchemaTemplate.condition (numₘ(kind.tag)) (fun i => env (bodySlot i)) (env 6),
     SchemaClosure.condition n (env 6) output]
 
-noncomputable def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
+noncomputable defₛ matrix .. (kind env)
     (n input output : SetTerm bound free) : SetFormula bound free := allOf (checks kind env n input output)
 
 theoremₛ matrix_delta0 {bound free} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
@@ -175,20 +175,20 @@ theoremₛ matrix_delta0 {bound free} (kind : SchemaTemplate.Kind) (env : Fin 7 
     ObjectUnaryIteration.condition, target]
 
 /-- 内部的有限界槽位随公开项实例化；不会出现在最终四元公式的接口中。 -/
-noncomputable def boundedTemplate (kind : SchemaTemplate.Kind) : FormulaTemplate (project_bound_context 4) where
-  body := quantify 7 (.fvar .here)
+noncomputable defₛ boundedTemplate (kind) : FormulaTemplate (project_bound_context 4) where
+  body := quantify 7 vₘ[.here]
     (matrix kind (fun i => .bvar (project_bound_variable i))
-      (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))))
+      vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))])
 
-noncomputable def arguments {bound free : SetContext} (limit n input output : SetTerm bound free) :
+noncomputable defₛ arguments {bound free} (limit n input output : SetTerm bound free) :
     VariableSubstitution signature (project_bound_context 4) bound free :=
   VariableSubstitution.cons limit (VariableSubstitution.cons n
     (VariableSubstitution.cons input (VariableSubstitution.cons output VariableSubstitution.empty)))
 
-noncomputable def bounded {bound free : SetContext} (kind : SchemaTemplate.Kind) (limit n input output : SetTerm bound free) :
+noncomputable defₛ bounded {bound free} (kind) (limit n input output : SetTerm bound free) :
     SetFormula bound free := (boundedTemplate kind).instantiate (arguments limit n input output)
 
-theoremₛ bounded_delta0 {bound free} (kind) (limit n input output : SetTerm bound free) :
+theoremₛ bounded_delta0 {bound free} (kind limit n input output) :
     Formula.IsDelta0 set_levy_bound (bounded kind limit n input output) := by
   balance [FormulaTemplate.instantiate_delta0, quantify_delta0, matrix_delta0]
 
@@ -210,17 +210,17 @@ theoremₛ bounded_delta0 {bound free} (kind) (limit n input output : SetTerm bo
         | here => rfl
         | there v => cases v
 
-noncomputable def limitTerm {bound free : SetContext} (n output : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ limitTerm {bound free} (n output : SetTerm bound free) : SetTerm bound free :=
   Sₘ(godel_pairₘ(tableBound n, output))
 
-noncomputable def limitValue (n output : Nat) : Nat := ProofCode.godel_pair_value (tableBoundValue n) output + 1
+noncomputable defₛ limitValue (n output : Nat) : Nat := ProofCode.godel_pair_value (tableBoundValue n) output + 1
 
-noncomputable def branch {bound free : SetContext} (kind : SchemaTemplate.Kind) (n input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ branch {bound free} (kind) (n input output : SetTerm bound free) : SetFormula bound free :=
   bounded kind (limitTerm n output) n input output
 
 noncomputable def kinds : List SchemaTemplate.Kind := [.separation, .collection, .replacement]
 
-noncomputable def condition {bound free : SetContext} (tag n input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (tag n input output : SetTerm bound free) : SetFormula bound free :=
   anyOf (kinds.map (fun kind => (tag ≐ₘ numₘ(kind.tag)) ∧ₘ branch kind n input output))
 
 @[simp] theoremₛ condition_substituteMapped .. (tag n input output : SetTerm sb sf)
@@ -232,10 +232,10 @@ noncomputable def condition {bound free : SetContext} (tag n input output : SetT
     Term.substituteMapped, Arguments.substituteMapped, Function.comp_def]
 
 noncomputable def template : FormulaTemplate.Quaternary where
-  body := condition (.fvar .here) (.fvar (.there .here))
-    (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
+  body := condition vₘ[.here] vₘ[.there .here]
+    vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]
 
-@[simp] theoremₛ template_apply {bound free} (tag n input output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (tag n input output) :
     template tag n input output = condition tag n input output := by
   simp [template, FormulaTemplate.apply_four, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]

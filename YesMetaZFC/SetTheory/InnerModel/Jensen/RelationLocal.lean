@@ -34,7 +34,7 @@ theoremₛ Rd_closed_d.local_filter_l (cl : Rd_closed_d C) (wc : M.mem W C) (tw 
   obtain_dep ⟨T,tc,tr,_,all⟩ := rd_finite_enclosed_l k cl wc tw (W :: List.ofFn ρ.bound) (by
     intro x hx
     rcases List.mem_cons.mp hx with rfl | old
-    · exact rd_transitive_enclosed_l k cl wc tw
+    · balance [rd_transitive_enclosed_l]
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp old
     exact (par i).2)
   have wt := all W (List.mem_cons_self ..)
@@ -50,7 +50,7 @@ theoremₛ Rd_closed_d.local_filter_l (cl : Rd_closed_d C) (wc : M.mem W C) (tw 
     refine (UnarySchema.denote_iff φ.toUnarySchema σ ⟨x,xt⟩).trans ?_
     refine Iff.trans ?_ (UnarySchema.denote_iff φ.toUnarySchema ρ x).symm
     refine (rt_model_delta_l tr ⟨d⟩ φ.delta0 (σ.push ⟨x,xt⟩)).trans ?_
-    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))
+    exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
   have val : M.mem x D ↔ φ.denote ρ x :=
     (read x).trans ⟨fun ⟨xt,h⟩ => (eq xt).mp h,
       fun h => ⟨tr W wt x xw,(eq _).mpr h⟩⟩
@@ -70,8 +70,7 @@ theoremₛ graph_l (fc : M.mem F C) (fn : Fn0_d W W F) : Rd_enclosed_d C F := by
   intro p pf
   balance [h.inner, fn.1, rd_opair_value_l, k.1] via [fn.1]
 
-theoremₛ table_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
-    (par : ∀ i, Rd_enclosed_d C (ρ.bound i)) :
+theoremₛ table_l .. (φ : Delta0BinarySchema n) (ρ par) :
     ∃ S, M.mem S C ∧ Rw_rel_d (φ.denote ρ) W S := by
   obtain_dep ⟨S,sc,read⟩ := h.closed.local_filter_l k h.carrier h.trans (rw_slice_s φ) (ρ.push W)
     (Fin.cases (h.self_l k) par)
@@ -80,8 +79,7 @@ theoremₛ table_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
   balance [h.inner, rd_opair_value_l, k.1] via [val]
 
 /-- 给出实际矩阵及其单值性，函数图就在 C 内。 -/
-theoremₛ function_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
-    (par : ∀ i, Rd_enclosed_d C (ρ.bound i)) {P : M.Domain → M.Domain → Prop}
+theoremₛ function_l {n} (φ ρ par) {P : M.Domain → M.Domain → Prop}
     (sat : ∀ i y, M.mem i W → M.mem y W → (φ.denote ρ y i ↔ P i y))
     (all : ∀ i, M.mem i W → ∃ y, M.mem y W ∧ P i y)
     (one : ∀ ⦃i x y⦄, M.mem i W → M.mem x W → M.mem y W → P i x → P i y → x = y) :
@@ -99,14 +97,14 @@ theoremₛ function_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
   refine ⟨F,fc,⟨rel.bounded_l,?_,?_⟩,fun i y iy => ((read i y).mp iy).2.2⟩
   · intro i iw
     obtain_dep ⟨y,yw,val⟩ := all i iw
-    exact ⟨y,yw,(read i y).mpr ⟨iw,yw,val⟩⟩
+    balance via []
   · intro i iw x xw y yw ix iy
-    exact one iw xw yw ((read i x).mp ix).2.2 ((read i y).mp iy).2.2
+    balance [one]
 
 /-- 纤维未必是 W 的成员。先用 W 与纤维族的并包住所有纤维，
 再把被 U 接受的那部分族作为一个有界参数。 -/
 theoremₛ measured_l (cut : ∀ x, M.mem x C → ∀ y, Ra_cut_d U x y → M.mem y C)
-    (rc : M.mem R C) {P : M.Domain → M.Domain → Prop} (rel : Rw_rel_d P W R) :
+    (rc) {P} (rel : Rw_rel_d P W R) :
     ∃ B, M.mem B C ∧ ∀ t, M.mem t B ↔ M.mem t W ∧ ∃ A, M.mem A U ∧ Rd_fiber_d R t A := by
   obtain_dep ⟨D,dc,fibers⟩ := h.closed.exists_l k .fibers rc h.carrier rc
   obtain_dep ⟨Q,tr⟩ := ra_cut_exists_l k U D
@@ -126,15 +124,15 @@ theoremₛ measured_l (cut : ∀ x, M.mem x C → ∀ y, Ra_cut_d U x y → M.me
     intro p pr
     obtain_dep ⟨x,xw,y,yw,xy⟩ := rel.bounded_l p pr
     exact h.inner .opair x y x xw yw xw p (rd_opair_value_l k.1 xy)
-  let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => R),fun _ => W⟩
+  let ρ := envₛ[Q, R]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_fiber0_m (.bound 3) (.bound 1) .newest)
+    code := closedₛ set! (y x R) ⟪∃ D ∈ x, ⌜rd_fiber0_m⌝ₚ(R, y, D)⟫
     delta0 := deltaₛ .existsMem _ (rd_fiber0_delta_l ..) }
   have sat t : φ.denote ρ t ↔ ∃ A, M.mem A Q ∧ Rd_fiber_d R t A := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,rd_fiber0_sat_l k.1]
     rfl
   obtain_dep ⟨B,bc,read⟩ := h.closed.local_filter_l k h.carrier h.trans φ ρ
-    (Fin.cases (show Rd_enclosed_d C Q from ⟨qc,S,sc,ts,qs⟩) (fun _ => re))
+    (by rowₛ [show Rd_enclosed_d C Q from ⟨qc,S,sc,ts,qs⟩, re])
   refine ⟨B,bc,fun t => (read t).trans (and_congr_right fun tw => (sat t).trans ?_)⟩
   exact exists_congr fun A =>
     ⟨fun ⟨aq,v⟩ => ⟨(tr.1 _ aq).2,v⟩,fun ⟨au,v⟩ => ⟨tr.2 A ((fibers A).mpr ⟨t,tw,v⟩) au,v⟩⟩
@@ -158,8 +156,8 @@ theoremₛ answers_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
   · intro x y xw yw
     refine (sat x y).trans ⟨fun hit z => ⟨fun zy => ?_,fun ⟨zw,ok⟩ => ?_⟩,fun ans z zw => ?_⟩
     · have zw := h.trans y yw z zy
-      exact ⟨zw,(read x z xw zw).mp ((hit z zw).mp zy)⟩
-    · exact (hit z zw).mpr ((read x z xw zw).mpr ok)
+      balance via []
+    · balance [hit]
     · exact (ans z).trans ((and_iff_right zw).trans (read x z xw zw).symm)
   · exact fun _ y z _ _ _ a b => k.1.eq_of_same_members y z fun v => (a v).trans (b v).symm
 

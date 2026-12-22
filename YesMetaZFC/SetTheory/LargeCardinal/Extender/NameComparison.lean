@@ -48,13 +48,13 @@ theoremₛ eg_pull_at_iff_l (k₀ : M.Models KP) (sp : Ep_space_d d m D)
   constructor
   · rintro ⟨a',_,proj',az⟩
     obtain rfl := cp0_unique_l k₀.1 proj seed comp proj'
-    exact (fn0_function_l k₀ fn).1.2 a z x az val
+    chaseₛ
   · rintro rfl
     exact ⟨a,(sp a).mpr comp.1,comp,val⟩
 
-theoremₛ Eg_truth_d.read_l {o : Bool} (l₀ : M.Models KP) (sp : Ep_space_d d m D)
-    (sq : Ep_space_d d n E) (sc : Ep_space_d d l G) (fn : Fn0_d D C f) (gn : Fn0_d E C g)
-    (seed : Fn0_d l d c) (fr : Fn0_d m l r) (fs : Fn0_d n l s)
+theoremₛ Eg_truth_d.read_l {o} (l₀ : M.Models KP) (sp)
+    (sq : Ep_space_d d n E) (sc : Ep_space_d d l G) (fn) (gn : Fn0_d E C g)
+    (seed) (fr : Fn0_d m l r) (fs : Fn0_d n l s)
     (ca : Cp0_d m l d r c a) (cb : Cp0_d n l d s c b)
     (ax : Rd_entry_d a x f) (by' : Rd_entry_d b y g) (truth : Eg_truth_d o d C m n l D E r s f g G T) :
     M.mem c T ↔ if o then x = y else M.mem x y := by
@@ -81,9 +81,7 @@ theoremₛ eg_truth_exists_l (o : Bool) (ob : M.IsOrdinal β) (lv : InnerModel.J
   let ρ : Env M 11 := ⟨fun i => [d,C,m,n,l,D,E,r,s,f,g].get i,fun _ => V⟩
   have sat u : φ.toUnarySchema.denote ρ u ↔ Eg_atom_d o d C m n l D E r s f g u :=
     readₛ eg_atom_sat_l o Z.1 ..
-  obtain_dep ⟨T,tv,sep⟩ := ja_separation_l Z ob lv Gv φ ρ
-    (Fin.cases dv (Fin.cases cv (Fin.cases mv (Fin.cases nv (Fin.cases lv' (Fin.cases Dv
-      (Fin.cases Ev (Fin.cases rv (Fin.cases sv (Fin.cases fv (Fin.cases gv (fun i => i.elim0))))))))))))
+  obtain_dep ⟨T,tv,sep⟩ := ja_separation_l Z ob lv Gv φ ρ (by rowₛ)
   exact ⟨T,tv,fun u h => ((sep u).mp h).1,fun u ug => (sep u).trans ((and_iff_right ug).trans (sat u))⟩
 
 variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
@@ -91,13 +89,13 @@ variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
 include hw src emb image
 
 /-- 把整张表的定义送往目标。位置映射是短列，故转移后仍是原来的映射。 -/
-theoremₛ Eg_truth_d.image_l {o : Bool} (mw : M.mem m ω) (nw : M.mem n ω) (lw : M.mem l ω)
-    (sp : Ep_space_d d m D) (sq : Ep_space_d d n E) (sc : Ep_space_d d l G)
-    (cx : M.mem C X) (fn : Fn0_d D C f) (gn : Fn0_d E C g)
-    (seed : Fn0_d l d' c) (fr : Fn0_d m l r) (fs : Fn0_d n l s)
+theoremₛ Eg_truth_d.image_l .. (mw : M.mem m ω) (nw : M.mem n ω) (lw : M.mem l ω)
+    (sp sq sc)
+    (cx : M.mem C X) (fn gn)
+    (seed : Fn0_d l d' c) (fr fs)
     (ca : Cp0_d m l d' r c a) (cb : Cp0_d n l d' s c b)
     (ax : Ee_value_d j a f x) (by' : Ee_value_d j b g y) (tu : Rd_entry_d T U j)
-    (truth : Eg_truth_d o d C m n l D E r s f g G T) :
+    (truth) :
     M.mem c U ↔ if o then x = y else M.mem x y := by
   have dx := emb.inject.1.input_mem_of_pairMember image
   have wx := src.closed.naturals_l Z hw dx
@@ -106,9 +104,8 @@ theoremₛ Eg_truth_d.image_l {o : Bool} (mw : M.mem m ω) (nw : M.mem n ω) (lw
   have nn := fix n nw
   have ll := fix l lw
   have pos {i p} (iw : M.mem i ω) (h : Fn0_d i l p) : Rd_entry_d p p j := by
-    have px := rd_finite_seq_mem_l Z hw src.closed dx iw
-      (fn0_function_l k (h.mono_target_l (src.transitive _ (wx l lw))))
-    exact emb.positions_l Z hw src.transitive wx iw lw px h
+    haveₛ px := rd_finite_seq_mem_l via [src.closed, fn0_function_l k (h.mono_target_l (src.transitive _ (wx l lw)))]
+    exact fillₛ emb.positions_l via [src.transitive]
   have rr := pos mw fr
   have ss := pos nw fs
   have power {i P} (iw : M.mem i ω) (sp : Ep_space_d d i P) :
@@ -129,6 +126,6 @@ theoremₛ Eg_truth_d.image_l {o : Bool} (mw : M.mem m ω) (nw : M.mem n ω) (lw
   have im : Eg_truth_d o d' C' m n l D' E' r s f' g' G' U := by
     transferₛ from truth via emb.delta using
       [image,cc,mm,nn,ll,dd,ee,rr,ss,ff,hh,gg,tu,eg_truth_delta_l o] reading eg_truth_sat_l
-  exact im.read_l k sp' sq' sc' fn' gn' seed fr fs ca cb ax' by''
+  balance [im.read_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

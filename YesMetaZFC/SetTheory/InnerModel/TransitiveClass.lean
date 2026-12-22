@@ -51,8 +51,8 @@ theoremₛ insert_l {a p t} (add : ∀ x, N.mem x t ↔ N.mem x a ∨ x = p) :
     exact ((add b).mp hb).imp h.mem_l.mpr (congrArg e)
   · rintro (hx | rfl)
     · obtain_dep ⟨b, hb, rfl⟩ := (h.full a x).mp hx
-      exact h.mem_l.mpr ((add b).mpr (.inl hb))
-    · exact h.mem_l.mpr ((add p).mpr (.inr rfl))
+      balance [h.mem_l.mpr]
+    · balance [h.mem_l.mpr]
 
 end Im_d
 

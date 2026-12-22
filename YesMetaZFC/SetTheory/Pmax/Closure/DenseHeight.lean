@@ -23,7 +23,7 @@ theoremₛ co_prepared_counted_in_l {ω Ω Λ m B₀ K₀ z p x}
   have zw : M.mem z ω := Z.1.eq_of_same_members o z (fun t => iff_of_false (oz t) (zero t)) ▸ ow
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
   obtain_dep ⟨b,D,F,bin,iso⟩ := kc_object_encode_l Z hw zw index cover
-  obtain_dep ⟨q,Q,bQ,pq⟩ := co_prepared_contains_binary_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc P bin
+  obtain_dep ⟨q,Q,bQ,pq⟩ := fillₛ co_prepared_contains_binary_l via [P]
   have wD : M.mem ω Q.D := Eq.mp (congrArg (fun t => M.mem t Q.D) Q.omega_eq) Q.w.property
   have sep : Sep_schema_d (smdl_structure_l I (R := Q.R) Q.src.1.2.1) :=
     Co_zf_core_d.separates_l Q.circle.core
@@ -35,7 +35,7 @@ theoremₛ co_prepared_counted_in_l {ω Ω Λ m B₀ K₀ z p x}
     iso.decode_owned_l Z wf Q.src Q.transitive Q.kpD sep zw wD lD fD gD bQ prod index.fst index.snd
   obtain_dep ⟨H,hD,good⟩ := kc_iso_cover_in_l Z Q.transitive Q.src Q.kpD wD
     (Q.transitive ω wD z zw) fD gD bQ dD uD gD' xD decoded
-  exact ⟨q,Q,⟨U,uD,H,hD,good⟩,pq⟩
+  balance via []
 
 /-- 收回的计数图属于目标条件，故该条件自身判定指定序数小于它的 ω₁。 -/
 theoremₛ co_counted_below_height_l {ω Ω z q α}
@@ -79,9 +79,9 @@ theoremₛ co_prepared_height_l {ω Ω Λ m B₀ K₀ z p α}
     ∃ q, ∃ Q : Co_pmax_condition_d Z ω Ω z q, M.mem α Q.k.val ∧ Co_pmax_lt_d Z P Q := by
   obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,f,id.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have small := (hH α).mp (ZF.h_ordinal_l I Z reg.isLimitOrdinal hH aΩ)
-  obtain_dep ⟨q,Q,count,pq⟩ := co_prepared_counted_in_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc P small
+  obtain_dep ⟨q,Q,count,pq⟩ := fillₛ co_prepared_counted_in_l via [P]
   exact ⟨q,Q,by balance [co_counted_below_height_l, hΩ.1.mem] ,pq⟩
 
 variable (k : M.Models KP) in
@@ -118,7 +118,7 @@ theoremₛ co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z}
   let W := InnerModel.Relative.lr_model_zf_l Z
   let N := InnerModel.Relative.lr_model_l Z
   let L := ZF.modelsKP W
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,_,inner,outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,_,inner,outer⟩ := fillₛ co_pmax_lr_l via []
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l Z
@@ -164,7 +164,7 @@ theoremₛ co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z}
   refine ⟨D,highCode,fun p _ q qp => extend q qp.1,?_⟩
   intro G generic p hp
   let η : Env N 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
-  let ψ : UnarySchema 3 := {code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3))}
+  let ψ : UnarySchema 3 := {code := closedₛ set! (x R y u) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ x ∈ u⟫}
   have desc q : ψ.denote η q ↔ Entry_d N q p R ∧ N.mem q D := by
     apply (UnarySchema.read_open _ _ η q).trans
     apply (Formula.satisfies_conj_iff ..).trans

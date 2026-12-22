@@ -69,8 +69,8 @@ theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
   have tw := ds_prefix_mono_l I (fn0_function_l kp ft) (fn0_function_l kp fw).1
     ((ds_restrict_iff_l I (fn0_function_l kp ft) fg.1).mpr tg)
     ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg) sub
-  have iw := fj.input_mem_of_pairMember ip
-  have jw := fj.input_mem_of_pairMember jq
+  chaseₛ as iw : M.mem i ω
+  chaseₛ as jw : M.mem j ω
   have step : Ka_step_d ω P Q T U p q := ⟨s,st,t,tu,v,vt,w,wu,pair,code,
     ⟨i,iw,j,jw,fs,fv,ij,sv⟩,⟨i,iw,j,jw,ft,fw,ij,tw⟩⟩
   chaseₛ [rank.2.2]
@@ -97,13 +97,13 @@ theoremₛ ka_rank_hmem_l {ω θ K P Q F G T U Γ}
     (tree : Tree_d F T) (tree' : Tree_d G U)
     (no : ∀ x, Tp_projection_d I ω ω P F T x → ¬ Tp_projection_d I ω ω Q G U x) :
     ∃ D α H, M.mem D K ∧ M.mem α K ∧ M.mem H K ∧ Ka_rank_d ω P Q T U D α H := by
-  obtain_dep ⟨D,α,H,nodes,oα,fn,onto,drop⟩ := ka_paired_rank_l Z hw dc pair space space' tree tree' no
+  obtain_dep ⟨D,α,H,nodes,oα,fn,onto,drop⟩ := fillₛ ka_paired_rank_l via []
   obtainₛ X, prod := ⟪T × U⟫ using I
-  have small := ZF.h_product_limit_l Z hw lim wθ hK tK uK prod
+  haveₛ small := ZF.h_product_limit_l via [wθ, hK, prod]
   have dK := ZF.h_subsets_l I Z lim hK small D fun p pd => by
     balance via [(nodes p).mp pd, prod]
   obtain_dep ⟨μ,μθ,dμ⟩ := ZF.hmem_size_l I Z ((hK D).mp dK)
-  obtain_dep ⟨g,gg⟩ := ZF.ordinal_image_bound_l I Z (lim.1.mem μθ) dμ fn onto
+  obtain_dep ⟨g,gg⟩ := fillₛ ZF.ordinal_image_bound_l via [lim.1.mem μθ]
   have aθ : M.mem α θ := by
     rcases oα.trichotomy Z.1 lim.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp α θ) with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I Z card μθ ⟨g,Z.1.eq_of_same_members α θ eq ▸ gg⟩).elim
@@ -148,8 +148,7 @@ theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
   have witness : Formula.satisfies (((σ.push ⟨D,dK⟩).push ⟨α,aK⟩).push ⟨H,hH⟩) φ := by
     apply (smem_delta_image_l I dst (ZF.h_transitive_l I Z hK) delta _).mpr
     exact (ka_rank_sat_l kp _ ..).mpr rank
-  have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE (.existsE φ))) closed ρ σ
-    (Fin.cases ww (Fin.cases pp (Fin.cases qq (Fin.cases tt (Fin.cases uu (fun i => Fin.elim0 i))))))
+  have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE (.existsE φ))) closed ρ σ (by rowₛ)
   have exists₀ := move.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨⟨D,dK⟩,
     (Formula.satisfies_exists_iff ..).mpr ⟨⟨α,aK⟩,(Formula.satisfies_exists_iff ..).mpr ⟨⟨H,hH⟩,witness⟩⟩⟩)
   simp only [Formula.satisfies_exists_iff] at exists₀

@@ -49,8 +49,8 @@ private theoremₛ wd_factor_rank_l (Z : M.Models ZF) {N Y k}
     obtain_dep ⟨_,_,_,least⟩ := ra
     apply least β V rV
     intro s sx
-    obtain_dep ⟨t,_,st⟩ := fn.2.2 s (tr x (fn.input_mem_of_pairMember xy) s sx)
-    have ty := mem s x t y st xy sx
+    chaseₛ [fn, (tr x (fn.input_mem_of_pairMember xy) s sx)] at s as ⟨t,_,st⟩
+    haveₛ ty := mem .. st xy sx
     obtain ⟨α',rα⟩ := ZF.rk_exists_l I Z s
     obtain ⟨β',rβ⟩ := ZF.rk_exists_l I Z t
     have ββ := ZF.rk_member_l I Z rβ rb ty
@@ -60,7 +60,7 @@ private theoremₛ wd_factor_rank_l (Z : M.Models ZF) {N Y k}
     rcases ordinal_subset_cases_l (ZF.modelsKP Z) rα.ordinal ord sub with eq | lt
     · exact eq.symm ▸ ββ
     · exact (v_ordinal_l I rV).transitive β' ββ α' lt)) b)
-  exact fun a b => all b a
+  balance via []
 
 theoremₛ Wd_closed_strength_d.source {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
@@ -100,20 +100,20 @@ theoremₛ woodin_closed_strength_l (hZFC : M.Models ZFC) {δ}
   have ultra : It_ultra_d I ω κ L F b d i :=
     ⟨X, R, N, S, J, O, Z, D, p, T, U, q, c, C, W, u, e, hm, hn, sys, lim, model,
       collapse, bij, he, hu, constants, hi, hi.1.1.1.1, fun x y => (comp x y).trans
-        ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨hu.1.1.input_mem_of_pairMember hxE, E, hxE, hEy⟩⟩⟩
-  have closed := sc_v_omega_closed_l hZF hω hδ hωδ hX source.omega_mem hm
+        ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨by chaseₛ, E, hxE, hEy⟩⟩⟩
+  haveₛ closed := sc_v_omega_closed_l via [hδ, source.omega_mem]
   have bounded := sc_v_bounded_omega_closed_l (ZF.modelsKP hZF) hω hδ.isLimitOrdinal hX source.omega_mem hm
   have power := sc_v_power_l (ZF.modelsKP hZF) hδ.isLimitOrdinal hX
   have closeN := ultra.closed_l hZFC source source (fun _ _ _ _ _ _ => Iff.rfl) closed bounded
     (sc_v_hierarchy_l hZF hδ.isLimitOrdinal hX) power power
     (sc_v_cover_l hZF hX) (sc_regular_bound_l hZF rL hωL X)
-    (sc_v_rank_size_l hZFC hω hδ.isLimitOrdinal hX card) rL.isLimitOrdinal loc exactStrength hm hn
+    (fillₛ sc_v_rank_size_l via [hδ.isLimitOrdinal]) rL.isLimitOrdinal loc exactStrength hm hn
   -- 不可达源的完整理论沿同一商塌缩图传输。
-  obtain_dep ⟨a, Q, ha, zX⟩ := zc_inaccessible_l hZFC hω hωδ hδ sδ hX
+  obtain_dep ⟨a, Q, ha, zX⟩ := fillₛ zc_inaccessible_l via [hX]
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 ha hm
-  have zN := zX.map_l hZF hω hn.1 hi
+  haveₛ zN := zX.map_l via [hn.1]
   have boundedN x (xN : M.mem x N) : M.mem x X := by
-    obtain_dep ⟨y,yY,xy⟩ := kinj.1.2.2 x xN
+    chaseₛ [kinj] at x as ⟨y,yY,xy⟩
     obtain ⟨α,ra⟩ := ZF.rk_exists_l I hZF x
     obtain ⟨β,rb⟩ := ZF.rk_exists_l I hZF y
     have βδ := (ZF.rk_mem_l I hZF rb hX).mp (hYX y yY)

@@ -34,8 +34,8 @@ theoremₛ compatible_l (sub : M.MemberSubset A B) :
     ∀ x y, Rd_entry_d x y m → Rd_entry_d x y n := by
   obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
   obtain_dep ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
-  have lift := s.coherent_l C hw ca ka sub sp hp (s.real_l C hw cb tb kb hp large)
-    ta (s.real_l C hw ca ta ka sp raw)
+  have lift := s.coherent_l C hw ca ka sub sp hp (fillₛ s.real_l via [cb])
+    ta (fillₛ s.real_l via [ca])
   intro x y xy
   obtain_dep ⟨xa,f,fg,con,ξ,xd,a,tag,ay⟩ := (main.2 x y).mp xy
   exact (nm.2 x y).mpr ⟨sub x xa,f,(hp f).mpr (((sp f).mp fg).imp_left (fun h => h.mono_target_l sub)),
@@ -45,8 +45,8 @@ theoremₛ value_l (ab : M.mem A B) : Rd_entry_d A T n := by
   obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
   obtain_dep ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
   have sub := tb A ab
-  have low := s.real_l C hw ca ta ka sp raw
-  have high := s.real_l C hw cb tb kb hp large
+  haveₛ low := s.real_l via [ca]
+  haveₛ high := s.real_l via [cb]
   have lift := s.coherent_l C hw ca ka sub sp hp high ta low
   have into g (gg : M.mem g G) := (hp g).mpr (((sp g).mp gg).imp_left (fun h => h.mono_target_l sub))
   have copy {f ξ x} (fx : Dj_realize_d F f ξ x) : Dj_realize_d L f ξ x := by
@@ -113,7 +113,7 @@ theoremₛ diagram_l : Dj_diagram_d k ω (Dj_long_piece_d k ω κ j δ) := by
     have xa := tr B.val tc.2.1 x ((pair a).mpr (.inl rfl))
     have ka := tr B.val tc.2.1 κ ((pair v).mpr (.inr rfl))
     obtain_dep ⟨T,m,p⟩ := s.collapse_l C hw wf A.property tr ka
-    exact ⟨A.val,T,m,p,xa⟩
+    balance via []
   · let φ : BinarySchema 4 := ⟨closedₛ .existsE (.existsE (.existsE (.conj
       (dj_long_piece_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest)
       (rd_entry0_m (.bound 4) (.bound 3) .newest))))⟩

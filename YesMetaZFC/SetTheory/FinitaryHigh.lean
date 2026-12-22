@@ -52,7 +52,7 @@ theoremₛ ZF.range_size_l {A X μ f Y} (om : M.IsOrdinal μ)
   have onto : M.IsSetFunctionFromTo I f A Y := ⟨fn.1, fn.2.1, fun x hx =>
     (fn.2.2 x hx).imp fun y hy => ⟨(ran y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   exact ZF.ordinal_image_bound_l I Z om small onto (fun y hy =>
-    ((ran y).mp hy).imp fun x xy => ⟨fn.input_mem_of_pairMember xy, xy⟩)
+    ((ran y).mp hy).imp fun x xy => ⟨by chaseₛ, xy⟩)
 
 end
 
@@ -74,13 +74,13 @@ theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I 
   obtainₛ U, hu := ⟪⋃L⟫
   have row B (bl : M.mem B L) := ((hl B).mp bl).elim fun j jb => rows j B jb
   refine ⟨L, U, hl, hu, ?_, ZFC.infinite_union_l I C hw inf small hu (fun B bl => (row B bl).2), ?_⟩
-  · chaseₛ
+  · balance via []
   · intro x
     refine (hu x).trans ⟨?_, ?_⟩
     · rintro ⟨B, bl, xb⟩
       balance via [hl]
     · rintro ⟨j, B, jb, xb⟩
-      exact ⟨B, (hl B).mpr ⟨j, jb⟩, xb⟩
+      balance via []
 
 include C inf in
 theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
@@ -90,7 +90,7 @@ theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
   obtainₛ P, read := ⟪a ∈ U | Fc_high_d(μ, a)⟫ using I
   have small {D} (sub : M.MemberSubset D U) : M.CardinalLessOrEqual I D μ := by
     obtain_dep ⟨g, gi⟩ := um
-    obtainₛ f, fi := ⟪D ↪ U⟫ using I via sub
+    obtainₛ f, fi := ⟪D ↪ U⟫ using I
     balance [ZF.exists_compositionInjection Z]
   let ψ : BinarySchema 1 := {code := closedₛ fc_above_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
@@ -104,10 +104,10 @@ theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
       db x ((hd x).mpr ⟨(seen x).mpr xs, xa⟩)⟩⟩)
   obtainₛ S, hs := ⟪ranₛ(f)⟫
   have pm := small (D := P) (fun a ha => ((read a).mp ha).1)
-  refine ⟨S, fun b hb => ((hs b).mp hb).elim fun _ ab => fn.output_mem_of_pairMember ab,
+  refine ⟨S, fun b hb => ((hs b).mp hb).elim fun _ ab => by chaseₛ,
     ZF.range_size_l I Z inf.1.1 pm fn hs, ?_⟩
   intro a ha high
-  obtain_dep ⟨b, _, ab⟩ := fn.2.2 a ((read a).mpr ⟨(seen a).mpr ha, high⟩)
+  chaseₛ [fn] at a as ⟨b, _, ab⟩
   exact ⟨b, (hs b).mpr ⟨a, ab⟩, (sat a b).mp (sel a b ab)⟩
 
 include C hw inf in
@@ -115,11 +115,11 @@ private theoremₛ fc_raise_l (tr) (ax : M.MemberSubset A X)
     (am : M.CardinalLessOrEqual I A μ) (fn : M.IsSetFunctionFromTo I K D X)
     (tm : M.CardinalLessOrEqual I T μ) (im seq rows) :
     ∃ Y, Fc_raise_d I ω μ X A T K R Y := by
-  obtain_dep ⟨_, U, _, _, ux, um, seen⟩ := fc_prefix_l I C hw inf im seq rows
-  obtain_dep ⟨S, sx, sm, upper⟩ := fc_upper_l I C inf tr ux um seen
+  obtain_dep ⟨_, U, _, _, ux, um, seen⟩ := fillₛ fc_prefix_l via []
+  obtain_dep ⟨S, sx, sm, upper⟩ := fillₛ fc_upper_l via []
   obtainₛ B, hb := ⟪A ∪ U⟫
   obtainₛ E, he := ⟪B ∪ S⟫
-  have em := ZF.infinite_union_two_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf am um hb) sm he
+  haveₛ em := ZF.infinite_union_two_l via [Z, ZF.infinite_union_two_l I Z hw inf am um hb]
   have ex : M.MemberSubset E X := fun x hx =>
     ((he x).mp hx).elim (fun xb => ((hb x).mp xb).elim (ax x) (ux x)) (sx x)
   obtain_dep ⟨_, _, Y, _, _, _, _, _, h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn ex
@@ -150,7 +150,7 @@ theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
 
 include C hw in
 /-- 每一步越过此前的高共尾度序数迹，则并壳上每个可数迹都有壳内上界。 -/
-theoremₛ ZFC.fc_seen_trace_l {θ H} (reg : M.IsRegularCardinal I θ) (wt : M.mem ω θ)
+theoremₛ ZFC.fc_seen_trace_l {θ H} (reg wt)
     (seq : M.IsSequenceOfLength I R θ) (seen : ∀ x, M.mem x H ↔ Fc_seen_d I R x)
     (read : ∀ {i Y}, M.PairMember I i Y R → ∃ S, M.IsRestrictionOf I S R i ∧
       ∀ a, Fc_seen_d I S a → Fc_high_d I μ a → ∃ b, M.mem b Y ∧ Fc_above_d I S a b) :
@@ -160,7 +160,7 @@ theoremₛ ZFC.fc_seen_trace_l {θ H} (reg : M.IsRegularCardinal I θ) (wt : M.m
   have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)
   have ew := ZF.infinite_insert_l I Z hw
     ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ dw he
-  obtain_dep ⟨i, it, low⟩ := fc_seen_bound_l I C reg wt seq seen eh ew
+  obtain_dep ⟨i, it, low⟩ := fillₛ fc_seen_bound_l via [ew]
   obtain_dep ⟨B, ib⟩ := (seq.2.2 i).mp it
   obtain_dep ⟨S, sr, raise⟩ := read ib
   have prior x (xe : M.mem x E) : Fc_seen_d I S x := by
@@ -186,8 +186,7 @@ theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
     · exact (ZF.cardinal_not_le_member_l I Z inf.1 wm ((ht.2 μ inf.1.1).mp gt)).elim
   let φ : BinarySchema 6 := {code := closedₛ (fc_raise_m (𝒞 := 𝒞)
     (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 6 := ⟨Fin.cases K (Fin.cases T (Fin.cases A (Fin.cases X (Fin.cases μ (fun _ => ω))))),
-    fun _ => X⟩
+  let ρ := envₛ[K, T, A, X, μ, ω]
   have sat s y : φ.denote ρ s y ↔ Fc_raise_d I ω μ X A T K s y := readₛ fc_raise_sat_l I Z.1 ..
   have read {i R} (seq : M.IsRecursiveSequence I (φ.denote ρ) R i) {j Y} (jy : M.PairMember I j Y R) :
       ∃ S, M.IsRestrictionOf I S R j ∧ Fc_raise_d I ω μ X A T K S Y := by
@@ -223,6 +222,6 @@ theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
   · apply ZFC.fc_seen_trace_l I C hw reg wt rs.1 seen
     intro i Y iy
     obtain_dep ⟨S,sr,raise⟩ := read rs iy
-    exact ⟨S,sr,raise.2.2.2.2.2⟩
+    balance [raise.2.2.2.2.2]
 
 end YesMetaZFC.SetTheory

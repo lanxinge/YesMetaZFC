@@ -26,7 +26,7 @@ variable (ext : Extensional M) (ret : Bool) in
 private set_predicate Dj_fiber_test_d / dj_fiber_test_m (W F x y i) in M using ext,ret :=
   ⟪if ret then Ra_section_d(W,F,x,i,y) else Ra_pos_d(W,F,x,i)⟫
 
-private theoremₛ dj_fiber_test_delta_l {n} (ret : Bool) (W F x y i : Term n) :
+private theoremₛ dj_fiber_test_delta_l {n} (ret) (W F x y i : Term n) :
     (dj_fiber_test_m ret W F x y i).IsDelta0 := by
   cases ret
   · exact ra_pos_delta_l ..
@@ -40,7 +40,7 @@ local_alias "I" => kp_pair_l k
 variable (m : Dj_base_d k d X U θ T V e) (wr : Rd_entry_d W R e) (fg : Rd_entry_d F G e)
 include m wr fg
 
-private theoremₛ probe_l (ret : Bool) (xz : Rd_entry_d x z e) (yw : Rd_entry_d y w e) :
+private theoremₛ probe_l (ret) (xz : Rd_entry_d x z e) (yw : Rd_entry_d y w e) :
     (∃ D, M.mem D U ∧ ∀ i, M.mem i D ↔ M.mem i d ∧ Dj_fiber_test_d ret W F x y i) ↔
     (∃ E, M.mem E V ∧ ∀ i, M.mem i E ↔ M.mem i θ ∧ Dj_fiber_test_d ret R G z w i) := by
   obtain_dep ⟨_,oa,lev⟩ := m.level
@@ -52,8 +52,7 @@ private theoremₛ probe_l (ret : Bool) (xz : Rd_entry_d x z e) (yw : Rd_entry_d
   let ρ : Env M 4 := ⟨Fin.cases W (Fin.cases F (Fin.cases x (fun _ => y))),fun _ => x⟩
   have sat i : φ.denote ρ i ↔ Dj_fiber_test_d ret W F x y i := readₛ dj_fiber_test_sat_l Z.1 ret ..
   have get {a b} (ab : Rd_entry_d a b e) := s.inject.1.input_mem_of_pairMember ab
-  obtain_dep ⟨D,dx,cut⟩ := ja_separation_l Z oa lev (get m.move) φ ρ
-    (Fin.cases (get wr) (Fin.cases (get fg) (Fin.cases (get xz) (fun _ => get yw))))
+  obtain_dep ⟨D,dx,cut⟩ := ja_separation_l Z oa lev (get m.move) φ ρ (by rowₛ)
   have test i := (cut i).trans (and_congr Iff.rfl (sat i))
   have left : Dj_slice_d ret d W F x y D := ra_cut_bounded_l.mpr test
   obtain_dep ⟨E,_,de⟩ := s.inject.1.2.2 D dx
@@ -97,7 +96,7 @@ private theoremₛ answer_l (ab : Rd_entry_d A B e) (fn : Fn0_d R R B)
       (and_congr (s.mem_l k src dst tu wr).symm (agree xz tu).symm))
   · exact iff_of_false (fun a => hit (.inl a)) (fun a => hit (.inr a.1))
 
-theoremₛ quant_graph_l (ab : Rd_entry_d A B e) (q : Ra_qgraph_d θ V R G B) :
+theoremₛ quant_graph_l (ab) (q : Ra_qgraph_d θ V R G B) :
     Ra_qgraph_d d U W F A := by
   apply m.answer_l Z wr ab q.1 (p := fun x y => y = x ∧ Ra_quant_d d U W F x)
     (q := fun x y => y = x ∧ Ra_quant_d θ V R G x) _ q.2
@@ -105,7 +104,7 @@ theoremₛ quant_graph_l (ab : Rd_entry_d A B e) (q : Ra_qgraph_d θ V R G B) :
   exact and_congr ⟨fun eq => (m.inject_l Z).1.1.2 _ _ _ (eq ▸ yw) xz,
     fun eq => (m.inject_l Z).2 _ _ _ (eq ▸ yw) xz⟩ (m.probe_l Z wr fg false xz xz)
 
-theoremₛ return_graph_l (ab : Rd_entry_d A B e) (q : Ra_rgraph_d θ V R G B) :
+theoremₛ return_graph_l (ab) (q : Ra_rgraph_d θ V R G B) :
     Ra_rgraph_d d U W F A := by
   apply m.answer_l Z wr ab q.1 (p := Ra_return_d d U W F) (q := Ra_return_d θ V R G) _ q.2
   intro x z y w xz yw

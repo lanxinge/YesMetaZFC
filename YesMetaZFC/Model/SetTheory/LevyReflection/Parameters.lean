@@ -11,11 +11,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def lr_env_l {d} (ρ : Env M d) : {k : Nat} → (Fin k → M.Domain) → Env M (d+k)
+noncomputable defₛ lr_env_l {d} (ρ : Env M d) : {k : Nat} → (Fin k → M.Domain) → Env M (d+k)
   | 0, _ => ρ
   | k+1, v => (lr_env_l ρ (fun i : Fin k => v i.succ)).push (v 0)
 
-theoremₛ lr_env_bound_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (i : Fin k) :
+theoremₛ lr_env_bound_l {d k} (ρ) (v : Fin k → M.Domain) (i : Fin k) :
     (lr_env_l ρ v).bound ⟨i.val, by omega⟩ = v i := by
   induction k with
   | zero => exact Fin.elim0 i
@@ -25,16 +25,16 @@ theoremₛ lr_env_shift_l .. (ρ v) (i : Fin d) :
     (lr_env_l ρ v).bound ⟨i.val+k, by omega⟩ = ρ.bound i := by
   induction k with
   | zero => rfl
-  | succ k ih => exact ih (fun i => v i.succ)
+  | succ k ih => balance [ih]
 
 theoremₛ lr_env_free_l .. (ρ v) : (lr_env_l ρ v).free = ρ.free := by
   induction k with
   | zero => rfl
-  | succ k ih => exact ih (fun i => v i.succ)
+  | succ k ih => balance [ih]
 
-noncomputable def lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename (fun i => ⟨i.val+k, by omega⟩)
+noncomputable defₛ lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename (fun i => ⟨i.val+k, by omega⟩)
 
-@[simp] theoremₛ lr_shift_closed_l {d} (k : Nat) (x : Term d) : (lr_shift_l k x).freeSupport = x.freeSupport :=
+@[simp] theoremₛ lr_shift_closed_l .. (k x) : (lr_shift_l k x).freeSupport = x.freeSupport :=
   Definitional.Term.freeSupport_rename _ _
 
 theoremₛ lr_shift_sat_l .. (ρ v x) :
@@ -87,11 +87,11 @@ theoremₛ lr_env_congr_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ η : 
     cases r <;> simp only [Formula.satisfies_atom_extensionalEq_iff, Formula.satisfies_atom_subset_iff,
       ht ρ η h (ts 0) (hφ 0), ht ρ η h (ts 1) (hφ 1)]
   case neg φ ih => balance [not_congr, ih]
-  case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η h) (jh hφ.2 ρ η h)
+  case conj φ ψ ih jh => balance [and_congr]
   case disj φ ψ ih jh => balance [or_congr, ih, hφ.1, jh, hφ.2]
   case imp φ ψ ih jh => balance [imp_congr, ih, hφ.1, jh, hφ.2]
   case iff φ ψ ih jh => balance [iff_congr, ih, hφ.1, jh, hφ.2]
-  case forallE φ ih => exact forall_congr' (fun x => ih hφ (ρ.push x) (η.push x) (Fin.cases rfl h))
-  case existsE φ ih => exact exists_congr (fun x => ih hφ (ρ.push x) (η.push x) (Fin.cases rfl h))
+  case forallE φ ih => exact forall_congr' (fun x => ih hφ (ρ.push x) (η.push x) (by rowₛ))
+  case existsE φ ih => exact exists_congr (fun x => ih hφ (ρ.push x) (η.push x) (by rowₛ))
 
 end YesMetaZFC.SetTheory

@@ -19,7 +19,7 @@ private theoremₛ Ra_tclosed_d.winner_l {p y} (wo : M.IsSetCodedWellOrder I P Y
     (jump : Ra_jump_d k Y P T F) (h : Ra_tclosed_d Y F U)
     (pu : M.mem p U) (yy : M.mem y Y) (win : Ra_win_d Y P T p y) : M.mem y U := by
   obtain_dep ⟨q,qu,z,zu,nz,t⟩ := h.2.1.tag_l k 1 pu
-  obtain_dep ⟨o,_,qo⟩ := jump.1.2.2 q (h.1 q qu)
+  chaseₛ [jump.1, (h.1 q qu)] at q as ⟨o,_,qo⟩
   have tag : Ra_tag_d 1 Y q p := ⟨z,h.1 z zu,nz,t⟩
   have ans := jump.choose_l (h.1 p pu) tag qo
   balance [ans.success_l, Ra_win_d.unique_l, h.2.2, h.2.1, ra_unwrap_l]
@@ -44,7 +44,7 @@ theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
     (og : M.IsOrdinal γ) (hl : Ra_order_value_d A γ X L)
     (od : M.IsOrdinal δ) (hp : Ra_order_value_d B δ Y P)
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
+    (sx sy)
     (f : Spred_s1map_d I c R d S j sx.1 sy.1) (bij : M.IsSetBijectionFromTo I j X U)
     (g : Ra_grade_d k ω A X L n G H) (s : Ra_grade_d k ω B Y P n F T)
     (closed : Ra_tclosed_d Y F U) : Ra_comm_d j G F ∧ Ra_comm_d j H T := by
@@ -70,11 +70,11 @@ theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
   obtain_dep ⟨a',b',h₁,j₁⟩ := left.prev_l hw il
   obtain_dep ⟨r',v',h₂,j₂⟩ := right.prev_l hw il
   have low := cl.prev_l Z t h₂.functions_l.1 h₂.unfold_l.2.1 j₂
-  have ev := (ih a' b' r' v' h₁ h₂ low).2
+  have ev := (fillₛ ih via []).2
   apply finish left right
   have ran y (yu : M.mem y U) := (bij.2 y yu).imp fun _ h => h.2
   exact (m.jump_on_l Z sx sy tx t.trans cx h₁.functions_l.2 h₂.functions_l.2 ev
     (fun _ _ _ _ xu yv => m.order_l Z oa hx ob hy og hl od hp sx sy xu yv) wx wy j₁ j₂ cl ran).full_l
-    (fun _ _ xy => bij.1.1.output_mem_of_pairMember xy)
+    (fun _ _ xy => by chaseₛ)
 
 end YesMetaZFC.SetTheory.InnerModel

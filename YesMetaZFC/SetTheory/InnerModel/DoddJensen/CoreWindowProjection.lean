@@ -41,9 +41,9 @@ private theoremₛ Dj_embedding_d.triple_l {x a b c} (xz : Rd_entry_d x z q)
     (∃ u, Rd_entry_d u a q) ∧ (∃ u, Rd_entry_d u b q) ∧ ∃ u, Rd_entry_d u c q := by
   obtain_dep ⟨te,th,_,_,_,_,src,dst,map⟩ := h
   obtain_dep ⟨p,bc,ap⟩ := tag
-  obtain_dep ⟨u,v,_,_,_,ua,vp⟩ := map.kpair_preimage_l Z hw te th src dst xz ap
-  obtain_dep ⟨r,s,_,_,_,rb,sc⟩ := map.kpair_preimage_l Z hw te th src dst vp bc
-  exact ⟨⟨u,ua⟩,⟨r,rb⟩,s,sc⟩
+  obtain_dep ⟨u,v,_,_,_,ua,vp⟩ := fillₛ map.kpair_preimage_l via []
+  obtain_dep ⟨r,s,_,_,_,rb,sc⟩ := fillₛ map.kpair_preimage_l via [src, vp]
+  balance via []
 
 variable (chain : Dj_window_chain_d k ω ν τ P d V S G T)
   (hit : Dj_window_hit_d k ω τ P G T q)
@@ -87,8 +87,7 @@ theoremₛ Dj_window_hit_d.increasing_l {D} (ix) (jy : Rd_entry_d j Y T)
   obtain_dep ⟨xx,u,y,xu,yu⟩ := (xb x).mp hx
   obtain_dep ⟨v,xv⟩ := mc_value_exists_l L Y x
   obtain_dep ⟨te,th,_,_,_,_,src,dst,map⟩ := h
-  obtain_dep ⟨w,_,wv⟩ := map.value_preimage_l Z hw te th src dst yu rr fn
-    ((inc.2 u v).mpr ⟨x,xx,xu,xv⟩)
+  obtain_dep ⟨w,_,wv⟩ := fillₛ map.value_preimage_l via [(inc.2 u v).mpr ⟨x,xx,xu,xv⟩]
   exact (ya x).mpr ⟨chain.increasing i j X Y step.predecessor_mem ix jy x xx,v,w,xv,wv⟩
 
 theoremₛ Dj_window_hit_d.project_l :
@@ -115,6 +114,6 @@ theoremₛ Dj_window_hit_d.project_l :
   intro i j B D step ib jd
   obtain_dep ⟨X,ix,xb⟩ := row i B ib
   obtain_dep ⟨Y,jy,yd⟩ := row j D jd
-  exact hit.increasing_l Z hw h chain tv model ix jy step xb yd
+  exact fillₛ hit.increasing_l via []
 
 end YesMetaZFC.SetTheory.InnerModel

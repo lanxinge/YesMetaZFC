@@ -130,18 +130,18 @@ theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_
       exact matchAt i y iy₀
     · intro iy
       obtain ⟨i,iw,rfl⟩ := (full ω₀ i).mp ((target.2 i).mpr ⟨y,iy⟩)
-      obtain_dep ⟨x,_,ix⟩ := af.2.1 i iw
+      chaseₛ [af, iw] at i as ⟨x,_,ix⟩
       exact target.1.2 (e i) (e x) y (matchAt i x ix) iy ▸ (rd i x A).mp ix
   have eN : e N' = N₁ := matchFn nf core.models (by
     intro i Y iy
     obtain_dep ⟨X,ix,xy⟩ := (nRead i Y).mp iy
     obtain_dep ⟨A,ia⟩ := (core.models.2 (e i)).mp (mem.mpr (nf.bound_l iy).1)
-    exact jf.1.1.2 (e X) A (e Y) (models (e i) (e X) A ((rd i X N).mp ix) ia).1 ((rd X Y j).mp xy) ▸ ia)
+    exact jf.1.1.2 (e X) A (e Y) (fillₛ models .. ((rd i X N).mp ix) ia).1 ((rd X Y j).mp xy) ▸ ia)
   have eJ : e J' = J₁ := matchFn jId core.ideals (by
     intro i B ib
     obtain_dep ⟨A,ia,ab⟩ := (jRead i B).mp ib
     obtain_dep ⟨C,ic⟩ := (core.ideals.2 (e i)).mp (mem.mpr (jId.bound_l ib).1)
-    exact jf.1.1.2 (e A) C (e B) (ideals (e i) (e A) C ((rd i A J).mp ia) ic) ((rd A B j).mp ab) ▸ ic)
+    exact jf.1.1.2 (e A) C (e B) (fillₛ ideals .. ((rd i A J).mp ia) ic) ((rd A B j).mp ab) ▸ ic)
   have bound : Cl_row_core_d CM (e ω₀) Ω (e z₀) (e β) (e b) (e E) F₁ (e N') (e J') (e V) := by
     rw [eβ,eb,eN,eJ,eV]
     exact core
@@ -205,11 +205,11 @@ theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_
   · intro t j i Q G r Y c X R v tj iq ig ir iy tag tc sm
     have ht := (legs.domain t).mpr ⟨j,tj⟩
     obtain_dep ⟨δ,a,F,N,J,U,old,tδ,ta,charts⟩ := h.stage (e t) (mem.mpr ht)
-    obtain_dep ⟨cs,X₀,R₀,ix,ts,src⟩ := charts (e i) (e Q) ((rd i Q Qs).mp iq)
-    have d := h.diagram (e i) (e Q) (e G) ((rd i Q Qs).mp iq) ((rd i G Gs).mp ig)
+    obtain_dep ⟨cs,X₀,R₀,ix,ts,src⟩ := fillₛ charts .. ((rd i Q Qs).mp iq)
+    haveₛ d := h.diagram .. ((rd i Q Qs).mp iq) ((rd i G Gs).mp ig)
     have eqc := d.model_function.2 (e t) cs (e c) ts ((rd t c Q).mp tc)
     have eqX := (smdl_unique_l I (eqc ▸ src.1) (image_smdl_l e ei full k K sm)).1
-    obtain_dep ⟨_,_,_,_,_,_,cols⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ a F N J U old tδ ta charts
+    obtain_dep ⟨_,_,_,_,_,_,cols⟩ := fillₛ moves .. ((rd t j D).mp tj) δ a F N J U old tδ ta charts
     obtain_dep ⟨image,Q₀,G₀,r₀,f₀,b₀,S₀,w,iq₀,ig₀,ir₀,tag₀,tf₀,tc₀,ms,wy,_,_,rest⟩ :=
       cols (e i) X₀ (e Y) ix (eN ▸ (rd i Y N').mp iy)
     have er := ambient.function.2 (e i) r₀ (e r) ir₀ ((rd i r C).mp ir)
@@ -228,7 +228,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_
     obtain_dep ⟨δ₀,a₀,F,N,J,U,old,tδ₀,ta₀,charts⟩ := h.stage (e t) (mem.mpr ht)
     have ed := h.heights.1.2 (e t) δ₀ (e δ) tδ₀ ((rd t δ H).mp tδ)
     have ea := h.parameters.1.2 (e t) a₀ (e a) ta₀ ((rd t a As).mp ta)
-    obtain_dep ⟨_,jβ,ja,fix,_,_,_⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ₀ a₀ F N J U old tδ₀ ta₀ charts
+    obtain_dep ⟨_,jβ,ja,fix,_,_,_⟩ := fillₛ moves .. ((rd t j D).mp tj) δ₀ a₀ F N J U old tδ₀ ta₀ charts
     exact ⟨(rd δ β j).mpr (ed ▸ eβ.symm ▸ jβ),(rd a b j).mpr (ea ▸ eb.symm ▸ ja),
       fun x hx => (rd x x j).mpr (fix (e x) (ed.symm ▸ mem.mpr hx))⟩
   · intro t j δ a F N J X tj rows tδ ta charts
@@ -237,7 +237,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_
     refine ⟨(image_fn0_weak_iff_l k K.1 e ei full).mpr (fn0_of_function_l K (eV.symm ▸ funj.1)),?_⟩
     intro i U U' iu iu'
     exact (rd U U' j).mpr (ideal (e i) (e U) (e U') ((rd i U J).mp iu) (eJ ▸ (rd i U' J').mp iu'))
-  · chaseₛ [legImage.domain]
+  · balance via [legImage.domain]
   · intro t s g j l X Y tj sl ts tg gf jf lf
     have triangle := comp (e t) (e s) (e g) (e j) (e l) (e X) (e Y)
       ((rd t j D).mp tj) ((rd s l D).mp sl) ((rd t s T).mp ts)

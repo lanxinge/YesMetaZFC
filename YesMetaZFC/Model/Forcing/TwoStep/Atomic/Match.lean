@@ -27,7 +27,7 @@ theoremₛ iter_eq_truth_l {s u v} {Q D q a d : (E).Domain}
     cases t with
     | free _ => exact hA
     | bound i => exact Fin.cases hv (Fin.cases hu (Fin.cases hs (Fin.cases hT (fun _ => hA)))) i
-  exact (forcing_truth_l O hZF hU iter_eq_body_m iter_eq_closed_l ρ η hρ).trans
+  exact (fillₛ forcing_truth_l via [iter_eq_closed_l, hρ]).trans
     (eq_force_sat_l E (extension_ext_l O hZF hU) η _ _ _ _ _ _)
 
 /-- 两个方向共用同一匹配构造；k 指定内部归纳假设位于源侧还是目标侧。 -/
@@ -45,7 +45,7 @@ theoremₛ curry_eq_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order
   obtain_dep ⟨w, j, t, hwj, hj, htr, hwc, hwf⟩ := two_step_common_l O hZF hU h L hA hT
     he.1 hf₀ hcp hfp hp hp₀ hsq hsf' hr.1 hr.2.2 hrf
   obtain_dep ⟨v₀, l, t₀, d₀, e₀, hvw, hvl, hl, hde, hve, had⟩ :=
-    two_step_eq_pick_l O hZF hU h L (qval_name_l hT) hx hy he haf₀ hwc hwf.2.2 hwj hj
+    (fillₛ two_step_eq_pick_l via [qval_name_l hT, hwf.2.2])
   obtain_dep ⟨ht₀, _, htm⟩ := (two_step_mem_l h hvl).mp hvw.1
   obtain_dep ⟨r', htr'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B t₀ from ⟨W, ht₀, h.closed⟩)
   have hr'Q := (qval_mem_forcing_l O hZF hU htr' hA).mp ⟨l, hl, htm⟩
@@ -80,7 +80,7 @@ theoremₛ curry_eq_step_l (h L)
     {q a d} (hsq hua hvd)
     (ih : ∀ e f, Entry_d M e f x → Curry_eq_d M B R z A T C S e) : Eq_force_d E Q D Q q a d := by
   apply (eq_force_unfold_l E (preserves_zf_l O hZF hU)
-    (curry_second_name_l O hZF hU h hx hu hA hua) (curry_second_name_l O hZF hU h hy hv hA hvd)).mpr
+    (fillₛ curry_second_name_l via [h, hua]) (fillₛ curry_second_name_l via [h, hvd])).mpr
   exact ⟨(qval_mem_forcing_l O hZF hU hsq hA).mp ⟨p, hp, ((two_step_mem_l h hcp).mp he.1).2.2⟩,
     by balance [curry_eq_match_l] ,
     by balance [curry_eq_match_l, eq_force_symm_l]⟩

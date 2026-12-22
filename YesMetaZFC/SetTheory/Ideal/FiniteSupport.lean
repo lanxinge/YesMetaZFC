@@ -30,7 +30,7 @@ theoremₛ id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
     (hJ : Id_base_d D J) (hF : Finite_d I ω F)
     (h : ∀ A, M.mem A F → Id_trace_small_d J X A) :
     ∃ B, M.mem B J ∧ ∀ x, M.mem x X → (∃ A, M.mem A F ∧ M.mem x A) → M.mem x B := by
-  let φ : UnarySchema 2 := {code := closedₛ trace_union_m (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ set! (F X J) ⟪⌜trace_union_m⌝ₚ(J, X, F)⟫}
   let ρ := (⟨fun _ => J, fun _ => J⟩ : Env M 1).push X
   have read G : φ.denote ρ G ↔ Trace_union_d J X G := readₛ trace_union_sat_l _ _ _ _
   apply (read F).mp (ZF.finite_ind_l I Z hω φ ρ ?_ ?_ F hF) h
@@ -46,7 +46,7 @@ theoremₛ id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
     refine ⟨U, hU, fun x hx ⟨a, ha, hxa⟩ => (hu x).mpr ?_⟩
     rcases (hH a).mp ha with ha | rfl
     · exact Or.inl (hb x hx ⟨a, ha, hxa⟩)
-    · exact Or.inr (hc x hx hxa)
+    · balance [Or.inr, hc]
 
 /-- 有限扩张的成员由相对幂集分离；容许整个载体落入扩张。 -/
 theoremₛ id_fin_extend_exists_l (Z) {ω D J E} (hω hJ) : ∃ L, Id_base_d D L ∧
@@ -65,8 +65,8 @@ theoremₛ id_fin_extend_exists_l (Z) {ω D J E} (hω hJ) : ∃ L, Id_base_d D L
   · intro X Y hX hY
     obtain ⟨hXD, F, hF, hFE, B, hB, hb⟩ := (read X).mp hX
     obtain ⟨hYD, G, hG, hGE, C, hC, hc⟩ := (read Y).mp hY
-    obtainₛ U, hU := ⟪X ∪ Y⟫
-    obtainₛ H, hH := ⟪F ∪ G⟫
+    letₛ U := ⟪X ∪ Y⟫
+    letₛ H := ⟪F ∪ G⟫
     obtain ⟨V, hV, hv⟩ := hJ.2.2.2 B C hB hC
     refine ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hXD x) (hYD x),
       H, by balance [ZF.finite_union_l] , fun a ha => ((hH a).mp ha).elim (hFE a) (hGE a),
@@ -86,14 +86,14 @@ theoremₛ id_fin_support_l (Z) {ω D J E X F} (hω hJ) (hX : M.MemberSubset X D
       M.MemberSubset S F ∧ Finite_d I ω S ∧ Id_cover_d J S X := by
   classical
   let K := ZF.modelsKP Z
-  obtainₛ S, hS := ⟪A ∈ E | ¬ Id_trace_small_d(J, X, A)⟫
+  letₛ S := ⟪A ∈ E | ¬ Id_trace_small_d(J, X, A)⟫
   obtain ⟨B, hB, hb⟩ := hc
   have hsF : M.MemberSubset S F := by
     intro A hA
     obtain ⟨ha, hp⟩ := (hS A).mp hA
     apply Classical.byContradiction
     intro hn
-    obtainₛ Y, hY := ⟪z ∈ X | z ∈ A⟫
+    letₛ Y := ⟪z ∈ X | z ∈ A⟫
     obtain ⟨C, hC, hc⟩ := id_trace_fin_l I Z hω hJ hF (X := Y) (by
       intro a hf
       obtain ⟨R, hR, hr⟩ := had A a ha (hFE a hf) (fun he => hn (he.symm ▸ hf))
@@ -101,7 +101,7 @@ theoremₛ id_fin_support_l (Z) {ω D J E X F} (hω hJ) (hX : M.MemberSubset X D
     obtain ⟨U, hU, hu⟩ := hJ.2.2.2 B C hB hC
     exact hp ⟨U, hU, fun x hx hxa => (hu x).mpr ((hb x hx).imp_right
       (hc x ((hY x).mpr ⟨hx, hxa⟩)))⟩
-  obtainₛ V, hV := ⟪⋃S⟫
+  letₛ V := ⟪⋃S⟫
   obtainₛ Y, hY := ⟪z ∈ X | z ∉ V⟫
   obtain ⟨C, hC, hc⟩ := id_trace_fin_l I Z hω hJ hF (X := Y) (by
     intro A ha

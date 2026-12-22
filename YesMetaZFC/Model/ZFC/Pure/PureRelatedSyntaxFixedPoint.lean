@@ -30,8 +30,8 @@ theoremₛ state_unique (hℳ symbols) {other : Carrier ℳ}
 
 theoremₛ equation (hℳ) (kind : Kind) (symbols depth length code : Carrier ℳ) :
     membership ℳ (tuple hℳ kind depth length code) (state hℳ symbols) ↔ Condition hℳ (state hℳ symbols) kind symbols depth length code := by
-  apply ((PureLeastFixedPoint.fixed hℳ body (.cons symbols .nil) (ambient hℳ) (body_bounded hℳ symbols)
-    (body_mono hℳ symbols) (state_graph hℳ symbols)).1 _).trans
+  apply ((fillₛ PureLeastFixedPoint.fixed via
+    [body_bounded hℳ symbols, body_mono hℳ symbols, state_graph hℳ symbols]).1 _).trans
   apply (body_correct hℳ symbols _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
@@ -41,13 +41,13 @@ theoremₛ equation (hℳ) (kind : Kind) (symbols depth length code : Carrier �
 
 noncomputable def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) .nil)))
-    (applyTemplate (query2 kind) (.cons (.bvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil))))
+    (applyTemplate (PureLeastFixedPoint.graph body) 𝒂ₘ(bₘ[.here] , vₘ[.here]))
+    (applyTemplate (query2 kind) 𝒂ₘ(bₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)]))
 
 noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) .nil)))
-    (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil)))))
+    (applyTemplate (PureLeastFixedPoint.graph body) 𝒂ₘ(bₘ[.here] , vₘ[.here]))
+    (applyTemplate query3 𝒂ₘ(bₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))]))
 
 theoremₛ graph2_correct (hℳ kind symbols depth code) :
     (graph2 kind).satisfies (templateEnv (.cons symbols (.cons depth (.cons code .nil)))) ↔
@@ -71,7 +71,7 @@ theoremₛ graph3_correct (hℳ symbols depth length code) :
   constructor
   · rintro ⟨candidate,hCandidate,hMember⟩
     have h := (query3_correct hℳ candidate depth length code).mp hMember
-    exact state_unique hℳ symbols hCandidate ▸ h
+    exact (fillₛ state_unique via []) ▸ h
   · intro hMember
     exact ⟨state hℳ symbols,state_graph hℳ symbols,by balance [Iff.mpr, query3_correct]⟩
 

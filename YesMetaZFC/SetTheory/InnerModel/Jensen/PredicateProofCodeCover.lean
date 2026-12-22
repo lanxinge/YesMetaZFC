@@ -28,7 +28,7 @@ theoremₛ ra_pc_cover_l (Z : M.Models ZF) {ω A a C} (hw : M.IsOmega ω)
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let ρ : Env M 2 := ⟨fun i => [A, ω].get i, fun _ => A⟩
-  let φ : UnarySchema 2 := { code := closedₛ ra_pc_stage_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ set! (a A ω) ⟪⌜ra_pc_stage_m⌝ₚ(ω, A, a)⟫ }
   have sat b : φ.denote ρ b ↔ Ra_pc_stage_d k ω A b := by
     simp only [φ, schema_read, ra_pc_stage_sat_l k]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp K).2 φ ρ ?_ a) oa C hC x hx
@@ -36,7 +36,7 @@ theoremₛ ra_pc_cover_l (Z : M.Models ZF) {ω A a C} (hw : M.IsOmega ω)
   apply (sat a).mpr
   intro oa C hC x hx
   obtain_dep ⟨b, hb, V, hV, Y, hY, hxY⟩ := (ja_value_equation_l K hC x).mp hx
-  have vC := ja_value_mem_l K hb hV hC
+  haveₛ vC := ja_value_mem_l via []
   have tr := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
   obtainₛ D, memD := ⟪t ∈ C | Ra_pc_coded_d(ω, A, C, t)⟫

@@ -25,12 +25,12 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
   have total p (_ : M.mem p J) : ∃ D, Coord_d M p D := by
     balance via [coord_exists_l M hZF p]
   obtainₛ (via [coord_unique_l M hZF.1]) X, hX, F, hF, hFF := ⟪p ∈ J ↦ D | Coord_d(p, D)⟫ using I
-  obtain ⟨f, hf⟩ := ZFC.surjection_bound_l I hZFC hF (by
+  obtainₛ f from ZFC.surjection_bound_l I hZFC hF (by
     intro D hD
     obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
-    exact ⟨p, hp, (hFF p D).mpr ⟨hp, hpd⟩⟩)
-  obtain ⟨g, hg⟩ := hJ
-  obtainₛ C, hC := ⟪⋃X⟫
+    balance via [])
+  obtainₛ g from hJ
+  letₛ C := ⟪⋃X⟫
   refine ⟨C, fun i => ?_, ZFC.countable_union_l I hZFC hω
     (ZF.exists_compositionInjection hZF I hf hg) hC (fun D hD => ?_)⟩
   · constructor
@@ -39,7 +39,7 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
       obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
       exact ⟨p, hp, (hpd i).mp hiD⟩
     · rintro ⟨p, hp, hi⟩
-      obtain ⟨D, hD⟩ := total p hp
+      obtainₛ D from total p hp
       exact (hC i).mpr ⟨D, (hX D).mpr ⟨p, hp, hD⟩, (hD i).mpr hi⟩
   · obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
     obtain_dep ⟨E, hE, he⟩ := hS p hp

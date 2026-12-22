@@ -80,7 +80,7 @@ theoremₛ td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι 
   have emptyω := num_mem_l hZF.1 rules.omega (show Num_d 0 (ι.bound 1) from rules.empty)
   have request : Tg_query_request_d hZF (ι.bound 0) τ (ι.bound 23) (ι.bound 1) (ι.bound 6) :=
     ⟨limit,state.payload.2.1,B,V,rank,constants,
-      (tt_constants_finite_l hZF rules.omega emptyω limit rank constants).2,letters⟩
+      (fillₛ tt_constants_finite_l via [rules.omega]).2,letters⟩
   have tables := control.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
   have total := tables.2.1
@@ -157,11 +157,7 @@ theoremₛ td_issued_answer_l (ι issued)
     ⟨.bound 0,.bound 1,.bound 2,.bound 3,.bound 4,.bound 5,.bound 6,.bound 7,
       .bound 8,.bound 9,.bound 10,.bound 11⟩ (.bound 12) (.bound 13) (.bound 14)).mpr answer
   exact (Formula.closed_env_l td_answer0_m td_answer0_closed_l (by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))) i)).mp ((Formula.satisfies_bind ..).mp result)
+    rowₛ)).mp ((Formula.satisfies_bind ..).mp result)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -212,16 +208,15 @@ theoremₛ td_reply_members_l
   have limit : Yn.IsLimitOrdinal ⟨γ,target.rank.1⟩ :=
     (Formula.satisfies_isLimitOrdinal_iff ..).mp
       ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest)
-        (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨γ,target.rank.1⟩)).mp target.limit)
+        (by closedₛ) (fun _ : Fin 1 => ⟨γ,target.rank.1⟩)).mp target.limit)
   obtain_dep ⟨hp,hb,hh⟩ := base.rank_l zy omega rank limit (low 0) (low 1) (low 3) finite
   have all : ∀ i, Rd_entry_d (θ.bound i).val K S :=
     Fin.cases (low 0) (Fin.cases (low 1) (Fin.cases (low 2) (Fin.cases (low 3)
       (Fin.cases (low 4) (Fin.cases (low 5) (Fin.cases (low 6)
         (Fin.cases hp (Fin.cases hb (Fin.cases hh (fun i => Fin.elim0 i))))))))))
-  let φ : Formula 1 10 := td_reply_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+  let φ := set! (ω A e k q n m b c d) ⟪⌜td_reply_base_m⌝ₚ(ω, A, e, k, q, n, m, b, c, d)⟫
   obtain_dep ⟨ψ,images,truth⟩ := target.model_back_l hZF square hΩ root mx my left right
-    φ (by simp -implicitDefEqProofs [φ]) θ all
+    φ (by closedₛ) θ all
       ((td_reply_base_sat_l (kp_pair_l hY) hY ..).mpr base)
   have same (i : Fin 7) : ψ.bound (i.castAdd 3) = ρ.bound ([19,50,20,25,27,28,9].get i) :=
     Subtype.ext (ft.2 _ _ _ ((restrict.2 _ _).mp (images (i.castAdd 3))).2 (points i))
@@ -250,7 +245,7 @@ theoremₛ td_reply_members_l
   have rank₀ := (v_sigma_sat_l hX ..).mp language.2.2.1
   have constants := (tt_constants0_sat_l hX.1 ..).mp language.2.2.2.1
   have naturals := tt_constants_finite_l zx hw request.2.1 lim rank₀ constants
-  obtain_dep ⟨pq,bq,hq⟩ := pulled.scope_l (kp_pair_l hX) hX real.pool naturals.1 letters naturals.2
+  obtain_dep ⟨pq,bq,hq⟩ := fillₛ pulled.scope_l .. hX real.pool naturals.1 letters naturals.2
   have compared := (Formula.satisfies_forallClosure_iff ρ.free _).mp
     (td_reply_compare_true_l zx ρ.free) ρ.bound
   have compared := (Formula.satisfies_imp_iff ..).mp compared round
@@ -356,7 +351,7 @@ theoremₛ Ic_common_d.demand_answer_l
   have rankV := (rr_rank_native_l I my.2.1 hY lp ⟨V,common.right_rank.2.1⟩).mp common.right_rank
   have hτV : Yn.mem (η.bound 5) ⟨V,common.right_rank.2.1⟩ := by
     have image : Yn.mem (θ.bound 1) ⟨V,common.right_rank.2.1⟩ :=
-      (common.image _).mpr ⟨_,common.injection.1.input_mem_of_pairMember (view 1),view 1⟩
+      (common.image _).mpr ⟨_,by chaseₛ,view 1⟩
     exact et ▸ image
   have hτl := KP.v_ordinal_height_l hY rankV lim.1 hτV
   have hτκ : Yn.mem (η.bound 5) (ι.bound 24) := (links 4).symm ▸ cap (η.bound 5).val hτl

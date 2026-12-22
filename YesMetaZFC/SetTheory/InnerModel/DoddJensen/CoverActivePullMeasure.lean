@@ -17,7 +17,7 @@ local_alias "I" => kp_pair_l k
 variable {h : Dj_marked_m k ω η B d X U θ T V W Y P n} (r : Dj_reduced_m h l)
 include r
 
-theoremₛ sample_l {ret : Bool} (mf : Rd_entry_d m F P) (mg : Rd_entry_d m G P)
+theoremₛ sample_l {ret} (mf : Rd_entry_d m F P) (mg : Rd_entry_d m G P)
     (le : M.mem m n ∨ m = n) (sample : Dj_sampled_d ret V W F G)
     (comm : Ra_comm_d r.e F₀ F) (gn : Fn0_d r.R r.R G₀)
     (back : ∀ ⦃x y⦄, M.mem x r.R → Dj_late_answer_d ret l r.c r.R F₀ x y → Rd_entry_d x y G₀) :
@@ -36,10 +36,10 @@ theoremₛ sample_l {ret : Bool} (mf : Rd_entry_d m F P) (mg : Rd_entry_d m G P)
   obtain_dep ⟨A,c,pc⟩ := tail j jl ji
   obtain ⟨ac,bc⟩ := c.2.1.unpair_l Z h.t h.degree pc tag
   obtain_dep ⟨u,ju,zu⟩ := r.original_l Z jz
-  obtain_dep ⟨s,sw,qs⟩ := (r.delta_l Z).inject.1.2.2 q qr
+  chaseₛ [(r.delta_l Z).inject] at q as ⟨s,sw,qs⟩
   have au : KPair_d M s a u := by
     transferₛ from xz via (r.delta_l Z).delta using [qs,xa,zu,kpair0_delta_l] reading kpair0_sat_l
-  obtain_dep ⟨t,_,st⟩ := (h.t.bound_l Z mf).2.1 s sw
+  chaseₛ [(h.t.bound_l Z mf)] at s as ⟨t,_,st⟩
   have wt := comm q s w t qs qw st
   have hit := h.observe_l Z c ju mf sample ac bc ⟨s,sw,au,st⟩ ab
   transferₛ from hit via (r.delta_l Z).delta using [zu,xa,wt,vb,dj_observe_delta_l]

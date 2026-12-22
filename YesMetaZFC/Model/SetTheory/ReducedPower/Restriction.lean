@@ -22,14 +22,13 @@ theoremₛ sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g}
   obtain_dep ⟨hfX, B, hBX, hFB⟩ := hf
   obtain_dep ⟨hgX, C, hCX, hGC⟩ := hg
   let ρ := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push C).push f).push g
-  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
-    (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (.mem (.bound 1) .newest)))) }
+  let φ : UnarySchema 4 := { code := closedₛ set! (x y z u v) ⟪∃ w ∈ v, ∃ r ∈ u,
+    ⌜rd_entry0_m⌝ₚ(x, w, z) ∧ ⌜rd_entry0_m⌝ₚ(x, r, y) ∧ w ∈ r⟫ }
   obtain_dep ⟨A, hAX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _)))))
-    ρ (Fin.cases hgX (Fin.cases hfX (Fin.cases hCX (fun _ => hBX)))) hD
+    ρ (by rowₛ) hD
   refine ⟨A, hAX, fun v => (spec v).trans (and_congr_right fun _ => ?_)⟩
   have read : φ.denote ρ v ↔ ∃ x, M.mem x B ∧ ∃ y, M.mem y C ∧ Rd_entry_d v x f ∧ Rd_entry_d v y g ∧ M.mem x y := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -47,9 +46,9 @@ theoremₛ rp_change_filter_l (I : kpair_convention_l.Interpretation M) {D X U V
     (rel : ∀ f g, M.mem f G → M.mem g G → (Rp_rel_d I X U R f g ↔ Rp_rel_d I X V R f g)) :
     Rp_model_d I D X V R c G p C T := by
   refine ⟨⟨h.map.functions, h.map.projection, h.map.range, fun f B => ?_⟩, h.code, fun f g B E hf hg =>
-    (h.relation f g B E hf hg).trans (rel f g (h.map.projection.input_mem_of_pairMember hf) (h.map.projection.input_mem_of_pairMember hg))⟩
+    (h.relation f g B E hf hg).trans (rel f g (by chaseₛ [h.map.projection]) (by chaseₛ [h.map.projection]))⟩
   refine (h.map.classes f B).trans (and_congr_right fun hf => forall_congr' fun g => iff_congr Iff.rfl ?_)
-  exact and_congr_right fun hg => eq f g hf hg
+  balance [and_congr_right]
 
 theoremₛ rs_restrict_model_l (hZF) {ω c X R D U o G p C T}
     (hω hX hm theory hD) (hU : Sf_ultra_d X D U)

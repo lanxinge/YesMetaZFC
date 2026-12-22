@@ -14,7 +14,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Mc_op_d (X F Y : M.Domain) : Prop := ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y F
+noncomputable defₛ Mc_op_d (X F Y : M.Domain) : Prop := ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y F
 
 set_predicate Mc_op_native_d / mc_op_m (X F Y) in M satisfies mc_op_native_l :=
   ⟪(∀ y ∈ Y, ∃ x ∈ X, rd_entry0_sat_l(x, y, F)) ∧ ∀ x ∈ X, ∀ p ∈ F, ∀ w ∈ p, ∀ y ∈ w,
@@ -38,11 +38,11 @@ theoremₛ mc_op_formula_l (hE : Extensional M) .. (ρ : Env M n) (X F Y) :
 
 noncomputable def mc_op_s : S1_binary 1 := .of_delta0 {
   code := closedₛ mc_op_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ mc_op_delta_l .. }
-theoremₛ mc_op_sat_l (hE) (ρ : Env M 1) (F Y : M.Domain) :
+theoremₛ mc_op_sat_l (hE) (ρ : Env M 1) (F Y) :
     mc_op_s.schema.denote ρ F Y ↔ Mc_op_d (ρ.bound 0) F Y :=
   (S1_binary.of_delta0_sat_l _ ρ F Y).trans (mc_op_formula_l hE ((ρ.push F).push Y) (.bound 2) (.bound 1) .newest)
 
-theoremₛ mc_op_exists_l (hKP : M.Models KP) (X F : M.Domain) : ∃ Y, Mc_op_d X F Y := by
+theoremₛ mc_op_exists_l (hKP : M.Models KP) (X F) : ∃ Y, Mc_op_d X F Y := by
   obtain_dep ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   obtainₛ Y, hy := ⟪y ∈ R | ∃ x ∈ X, rd_entry0_sat_l(x, y, F)⟫ via₀ hKP
   exact ⟨Y, fun y => (hy y).trans (⟨And.right, fun ⟨x, hx, he⟩ => ⟨(hr y).mpr ⟨x, he⟩, x, hx, he⟩⟩)⟩
@@ -50,8 +50,8 @@ theoremₛ mc_op_exists_l (hKP : M.Models KP) (X F : M.Domain) : ∃ Y, Mc_op_d 
 theoremₛ mc_op_unique_l (hE) {X F Y Z : M.Domain} (h : Mc_op_d X F Y) (g : Mc_op_d X F Z) : Y = Z :=
   hE.eq_of_same_members Y Z (fun y => (h y).trans (g y).symm)
 
-noncomputable def mc_env_l (X : M.Domain) : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-noncomputable def Mc_value_d (X x y : M.Domain) : Prop := Rc_value_d mc_op_s (mc_env_l X) x y
+noncomputable defₛ mc_env_l (X) : Env M 1 := ⟨fun _ => X, fun _ => X⟩
+noncomputable defₛ Mc_value_d (X x y : M.Domain) : Prop := Rc_value_d mc_op_s (mc_env_l X) x y
 set_predicate Mc_schema_value_d / mc_value_m (X x y) in M using ((rc_value_s mc_op_s).schema) satisfies mc_schema_value_l :=
   ⟪binary_pred_anchor_l(rowₛ[X], x, y, X)⟫
 
@@ -63,7 +63,7 @@ theoremₛ mc_value_sat_l (hE) {n} (ρ) (X x y : Term n) :
   apply congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s mc_op_s).schema.code)
   rowₛ
 
-theoremₛ mc_value_exists_l (hM : M.Models KPi) (X x : M.Domain) : ∃ y, Mc_value_d X x y := by
+theoremₛ mc_value_exists_l (hM : M.Models KPi) (X x) : ∃ y, Mc_value_d X x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   exact rc_value_exists_l hM mc_op_s (mc_env_l X)
     (fun F => (mc_op_exists_l hKP X F).imp fun y hy => (mc_op_sat_l hKP.1 _ F y).mpr hy)
@@ -73,7 +73,7 @@ theoremₛ mc_value_unique_l (hM) {X x y z : M.Domain} (h : Mc_value_d X x y) (g
   rc_value_unique_l hM mc_op_s (mc_env_l X) (fun _ _ _ h g => mc_op_unique_l (KPi.models_iff_l.mp hM).1.1
     ((mc_op_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mp h) ((mc_op_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mp g)) h g
 
-theoremₛ mc_value_equation_l (hM) {X a Y} (h : Mc_value_d X a Y) (y : M.Domain) :
+theoremₛ mc_value_equation_l (hM) {X a Y} (h : Mc_value_d X a Y) (y) :
     M.mem y Y ↔ ∃ x, M.mem x a ∧ M.mem x X ∧ Mc_value_d X x y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
   obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM mc_op_s (mc_env_l X)
@@ -100,10 +100,10 @@ variable {M : Structure.{u}}
 set_predicate Mc_same_d / mc_same_m (X a b) in M :=
   ⟪∀ z ∈ X, z ∈ a ↔ z ∈ b⟫
 
-noncomputable def Mc_congr_d (X : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X →
+noncomputable defₛ Mc_congr_d (X : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X →
   Mc_same_d X a b → ∀ z, M.mem z X → (M.mem a z ↔ M.mem b z)
 
-noncomputable def Mc_ext_d (X : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X → Mc_same_d X a b → a = b
+noncomputable defₛ Mc_ext_d (X) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X → Mc_same_d X a b → a = b
 
 theoremₛ Mc_ext_d.congr_l {X : M.Domain} (h : Mc_ext_d X) : Mc_congr_d X :=
   fun a ha b hb eq _ _ => h a ha b hb eq ▸ Iff.rfl
@@ -141,12 +141,12 @@ theoremₛ mc_value_kernel_l (hM : M.Models KPi) {X a b y} (hc : Mc_congr_d X)
   intro b y ha hb h g z hz
   constructor
   · intro hza
-    obtain_dep ⟨v,hv⟩ := mc_value_exists_l hM X z
+    obtainₛ v from mc_value_exists_l hM X z
     obtain_dep ⟨w,hwb,hw,hwv⟩ := (mc_value_equation_l hM g v).mp
       ((mc_value_equation_l hM h v).mpr ⟨z,hza,hz,hv⟩)
     exact (hc z hz w hw ((sat z).mp (ih z hza) w v hz hw hv hwv) b hb).mpr hwb
   · intro hzb
-    obtain_dep ⟨v,hv⟩ := mc_value_exists_l hM X z
+    obtainₛ v from mc_value_exists_l hM X z
     obtain_dep ⟨w,hwa,hw,hwv⟩ := (mc_value_equation_l hM h v).mp
       ((mc_value_equation_l hM g v).mpr ⟨z,hzb,hz,hv⟩)
     exact (hc w hw z hz ((sat w).mp (ih w hwa) z v hw hz hwv hv) a ha).mp hwa

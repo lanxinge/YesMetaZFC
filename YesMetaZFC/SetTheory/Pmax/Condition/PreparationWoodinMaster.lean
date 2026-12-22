@@ -52,7 +52,7 @@ theoremₛ co_woodin_bad_selected_l
   let Z₀ := preserves_zf_l O₀ ZE g₀
   let J := kp_pair_l (ZF.modelsKP Z₀)
   obtain_dep ⟨η,X₁,T,e,ei,ef,ev,_,Hread,Xread,_,_,bad,vT,αT,TA⟩ :=
-    co_woodin_bad_hit_l Z tr ny ZE O ξ names carrier shell cat hit tC top cw ck ca nτ row pq pτ g pg
+    (fillₛ co_woodin_bad_hit_l via [Z, ZE])
   obtain_dep ⟨Y₀,H₁,Y₁,v,d,P,b,Q,gy,readH,Yread,vo,count,mem,sub,elem⟩ :=
     lift X Y p xd xy master g tg pg
   have hEq : H₁ = η.bound 3 := Z₀.1.eq_of_same_members _ _ (fun x => (readH x).trans (Hread x).symm)
@@ -133,9 +133,9 @@ theoremₛ co_woodin_bad_master_false_l
   obtain_dep ⟨bX,rX⟩ := (lcoll_on_inacc_v_mem_l CM hw wη rη sη κη rank).2
     δ δ B₀ R₀ δη (fun _ h => h) early
   obtain_dep ⟨_,_,_,dst,map,_,zn⟩ := strong.models
-  obtain_dep ⟨P',pN,eP⟩ := map.1.1.2.2 B₀ bX
-  obtain_dep ⟨Q',qN,eQ⟩ := map.1.1.2.2 R₀ rX
-  obtain_dep ⟨H',hN,eH⟩ := map.1.1.2.2 H HX
+  chaseₛ [map.1] at B₀ as ⟨P',pN,eP⟩
+  chaseₛ [map.1] at R₀ as ⟨Q',qN,eQ⟩
+  chaseₛ [map.1] at H as ⟨H',hN,eH⟩
   let ny : Nonempty {x // M.mem x N} := ⟨⟨H',hN⟩⟩
   let E := rt_model_l N ny
   let CE := zn.membership_l I₀ Z hw dst ny
@@ -177,7 +177,7 @@ theoremₛ co_woodin_bad_master_false_l
   obtain_dep ⟨G,g,qg⟩ := internal_generic_l O enum onto qP qpos
   have bg := g.upward q b qg bP' (top q qP)
   obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O Z g bg
-  have club := co_shell_club_ground_l Z O hw (lcoll_on_closed_l CM hw whole).2.1 g bg c₂ e ei ef ev
+  haveₛ club := co_shell_club_ground_l via [(lcoll_on_closed_l CM hw whole).2.1, c₂, ev]
   obtain_dep ⟨a,X,X₀,_,p₂,p₀,μ₀,c,aκ,_,_,xC,_,trace,old,small,_,_,p₂q,master,_,nμ₀,ca,_,pτ,
     p₀B,cut,atom⟩ := co_lcoll_bad_master_l CM hw hκ (oγ.transitive.memberSubset δγ)
       (oζ.transitive.memberSubset γζ) ζincl early mid bound whole empty ck nμ ns nν nσ nτ rC proj qr hit

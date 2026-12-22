@@ -70,13 +70,13 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
                   ∀ r, (N).mem r T₀ → (N).mem r B ∧ Kh_counted_in_d P₁.D w r ∧
                     Cl_saved_archive_d P₁.D w z₀ P₁.k.val P₁.a.val P₁.J.val r := by
   obtain_dep ⟨V,U,A,H,o,t,f,g,tables,la,sub,hH,so,ow,_,tw,index,codes,prep⟩ :=
-    co_pmax_name_prepare_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc ew ek ez ord name
+    (fillₛ co_pmax_name_prepare_l via [])
   have zw := (hw.isOrdinal K).transitive o ow z so.predecessor_mem
   refine_pack ⟨V,U,A,H,o,t,f,g,tables,la,sub,hH,ow,tw,index,codes,?_⟩
   intro p pB
   obtain_dep ⟨P,q,a,x,v,Q,code,pq,bits,next,sep⟩ := prep p pB
   obtain_dep ⟨z',f',g',o',t',p',L,T,S,F,ez',ef',eg',eo',et',ep',prod,fs,stat,run⟩ :=
-    Q.name_run_l CM P wf hw zero hΩ hΛ wΛ cof Λm meas baire tc sub hH zw ow tw index outer codes next
+    (fillₛ Q.name_run_l via [P])
   let W₀ := W[Q.src,Q.R]
   let e : W₀.Domain → M.Domain := Subtype.val
   let k₀ := Q.kpD
@@ -107,9 +107,9 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
   have ordread (r s : W₀.Domain) (rh : Kh_counted_in_d Q.D ω r.val) (sh : Kh_counted_in_d Q.D ω s.val) :
       (Kh_truth_d A' (Kh_counted_d Q.w) co_name_stage_form_l
         (fun j => [Q.w,z',f',g',r,s,t'].get j)) ↔ Rd_entry_d r.val s.val R.val := by
-    have h := nativeBit r s t' rh sh (et'.symm ▸ wh.transitive_l tw)
+    haveₛ h := nativeBit .. rh sh (et'.symm ▸ wh.transitive_l tw)
     rw [et'] at h
-    exact h.trans (bits r.val s.val rh sh).2.2
+    exact h.trans (fillₛ bits .. rh sh).2.2
   have view := Q.name_run_rows_l CM (ρ := ρ) rfl step cs es columns outer ordread
   obtain_dep ⟨h,U₀,hf,heights,_,club,closed,_⟩ := Q.name_run_club_l CM hw rfl step
   obtain ⟨b₀,parameters⟩ := Q.name_run_parameter_l CM view
@@ -195,7 +195,7 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
         (fun h => (bits r α rh ah).2.1.mpr h)
   refine_pack ⟨P,q,a,x,v,Q,code,pq,z',f',g',o',t',p',L,T,S,F,C,E,Y,D₀,h,U₀,b₀,D₁,ez',ef',eg',eo',et',ep',
     prod,fs,stat,run,cs,es,columns,view,hf,heights,club,closed,parameters,range,?_,?_,yesLaw,noLaw,complement,?_⟩
-  · chaseₛ
+  · balance via []
   · intro α
     refine (read α).trans (and_congr_right fun aκ => exists_congr fun β =>
       and_congr_right fun _ => and_congr_right fun _ => exists_congr fun r => ?_)
@@ -254,7 +254,7 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
     have small : Kh_counted_in_d (j P₁.D) (j w) (j r) := eD₁.symm ▸ cnt
     refine ⟨rB,(kh_counted_image_l W.1 Z.1 j ji jf).mpr small,?_⟩
     have coord i : M.mem (v i) (j P₁.D) := eD₁.symm ▸ own i
-    obtain_dep ⟨s,hs⟩ := Classical.axiomOfChoice fun i => (jf P₁.D (v i)).mp (coord i)
+    obtainₛ s from Classical.axiomOfChoice fun i => (jf P₁.D (v i)).mp (coord i)
     have eqv : (fun i => j (s i)) = v := funext fun i => (hs i).2
     refine ⟨s,fun i => (hs i).1,(cl_limit_record_image_l K kN j ji jf).mpr ?_,?_⟩
     · rw [eκ₁,ea₁,eqv]

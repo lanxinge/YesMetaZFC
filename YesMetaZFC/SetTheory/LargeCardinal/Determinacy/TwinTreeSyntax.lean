@@ -76,9 +76,9 @@ theoremₛ td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q}
     exact (cover (e x) fxN).imp
       (tp_projection_reflect_l hM hN e hi he hw hwN (ZFC.dc_l I hZFC hw) pair space tree fx)
       (tp_projection_reflect_l hM hN e hi he hw hwN (ZFC.dc_l I hZFC hw) pair' space' tree' fx)
-  · rcases tg_corollary610_l hZFC hw hd rank hA ha pair space tree with win | win
+  · rcases (fillₛ tg_corollary610_l via [pair]) with win | win
     · exact Or.inl win
-    rcases tg_corollary67_l hZFC hw hd rank hA ha pair' space' tree' with win' | win'
+    rcases (fillₛ tg_corollary67_l via [pair']) with win' | win'
     · exact Or.inr win'
     have identify (f : M.Domain → N.Domain)
         (values : ∀ a t, Check_d M p a t → Qval_d M C Q C U t (f a)) : f = e := by
@@ -153,18 +153,18 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
     exact eq ▸ hwn
   obtain_dep ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
     hwN fa product empty alphabet hκ collapse bound O order s onto small
-  have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf (product.order_l native)
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, ni, product.order_l native]
   have gN := g.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
   let B := extension_l M hZF P.val V.val P.val G
   let C₀ := extension_l M hZF Q U Q H
   have hB := preserves_zf_l O' hZF g
-  have hCZFC := preserves_zfc_l O hZFC small
+  haveₛ hCZFC := preserves_zfc_l via [O]
   have hC := ZFC.models_zf_l hCZFC
-  obtain ⟨b₁,hb₁⟩ := g.inhabited
+  obtainₛ b₁ from g.inhabited
   obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O' hZF g hb₁
   have eqj : j₀ = j := funext fun a => (gval_check_map_l O' hZF g hb₁ j₀ jc a (j a)).mp (ground a)
   subst j₀
-  obtain ⟨b₂,hb₂⟩ := small.inhabited
+  obtainₛ b₂ from small.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
   have base a := (gval_check_map_l O hZF small hb₂ k kc a (k a)).mpr rfl
   have commute a : ι (k a) = j a := (over a (k a) (base a)).unique_l O' hZF g (ground a)
@@ -175,7 +175,7 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
   have space := image_fseq_l hZF hC k ki kf hw hwC link.tree.sequences
   refine ⟨k,base,fun x fx => ?_⟩
   have real := fn0_of_function_l (ZF.modelsKP hC) fx
-  obtain_dep ⟨_,τ,named,old⟩ := capture (k ω.val) (base ω.val) x real
+  obtain_dep ⟨_,τ,named,old⟩ := fillₛ capture via [base ω.val]
   have named₀ := named
   obtain_dep ⟨_,y,value,_,_,_⟩ := named₀
   obtain_dep ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
@@ -194,8 +194,8 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
         (ι (k Yn)) (ι (k Fn)) (ι (k Aq)) (ι x) := by simpa only [commute] using project
     balance [tp_projection_reflect_l, ZFC.dc_l, image_tree_l, tree.tree]
   rcases side with ⟨p,hp,force⟩ | ⟨p,hp,force⟩
-  · exact Or.inl (reflect true positive pos p hp force)
-  · exact Or.inr (reflect false negative neg p hp force)
+  · balance [Or.inl, reflect]
+  · balance [Or.inr, reflect]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -221,13 +221,13 @@ set_predicate existing Tp_win_d / tp_win_m (ω A Y F T) in M
 @[simp] theoremₛ tp_win_closed_l (b positive : Bool) {d} (ω A Y F T : Term d)
     (hw : ω.freeSupport = []) (ha : A.freeSupport = []) (hy : Y.freeSupport = [])
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) : (tp_win_m b positive ω A Y F T).FreeClosed := by
-  cases positive <;> simp -implicitDefEqProofs [tp_win_m, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht]
+  cases positive <;> closedₛ [tp_win_m, hw, ha, hy, hf, ht]
 
 noncomputable def td_cover0_m : Formula 1 8 :=
   td_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theoremₛ td_cover0_closed_l : td_cover0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_cover0_m]
+  closedₛ [td_cover0_m]
 
 set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_checks_read_l :=
   ⟪check_sat_l(p, a[0] , t[0]) ∧ check_sat_l(p, a[1] , t[1]) ∧ check_sat_l(p, a[2] , t[2]) ∧
@@ -237,7 +237,7 @@ set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_che
 @[simp] theoremₛ td_checks_closed_l {d} (p : Term d) (a t : Fin 8 → Term d)
     (hp : p.freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) :
     (td_checks_m p a t).FreeClosed := by
-  simp -implicitDefEqProofs [td_checks_m, Definitional.Formula.FreeClosed, hp, ha, ht]
+  closedₛ [td_checks_m, hp, ha, ht]
 
 theoremₛ td_checks_sat_l (hE : Extensional M) .. (ρ : Env M d) (p a t) :
     Formula.satisfies ρ (td_checks_m p a t) ↔ ∀ i, Check_d M (p.eval ρ) ((a i).eval ρ) ((t i).eval ρ) := by
@@ -270,7 +270,7 @@ end
 
 theoremₛ td_input_closed_l : td_input_m.FreeClosed := td_input_m_freeClosed
 
-noncomputable def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
+noncomputable defₛ Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF); let a := ρ.bound
   (M.IsOmega (a 0) ∧ Woodin_d I (a 1) ∧ V_d I (a 1) (a 3) ∧ M.mem (a 2) (a 3) ∧ M.mem (a 4) (a 2) ∧
     M.IsCartesianProduct I (a 6) (a 2) (a 5) ∧ Fseq_space_d I (a 0) (a 6) (a 7) ∧ Tree_d (a 7) (a 8) ∧
@@ -280,7 +280,7 @@ noncomputable def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   (∀ i, Check_d M (a 15) ((td_parameters_m i).eval ρ) ((td_names_m i).eval ρ)) ∧
   Forces_d M (a 13) (a 14) (a 13) td_cover0_m ⟨fun i => (td_names_m i).eval ρ, ρ.free⟩ (a 15)
 
-theoremₛ td_input_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
+theoremₛ td_input_sat_l (hZF ρ) :
     Formula.satisfies ρ td_input_m ↔ Td_input_d hZF ρ := by
   rw [td_input_read_l hZF]
   unfold Td_input_native_d Td_input_d
@@ -301,7 +301,7 @@ set_predicate Td_output_native_d / td_output_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a1
 end
 
 theoremₛ td_output_closed_l : td_output_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_output_m, Definitional.Formula.FreeClosed]
+  closedₛ [td_output_m]
 
 theoremₛ td_output_sat_l (hZF ρ) :
     Formula.satisfies ρ td_output_m ↔

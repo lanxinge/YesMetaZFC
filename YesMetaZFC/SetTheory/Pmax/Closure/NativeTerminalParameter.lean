@@ -37,10 +37,10 @@ theoremₛ Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : 
   obtain_dep ⟨x,param⟩ := Q.parameter
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have wEq : (⟨ω,wQ⟩ : W[Q.src,Q.R].Domain) = Q.w := Subtype.ext Q.omega_eq.symm
-  have kEq : (⟨Q.k.val,em.1.1.input_mem_of_pairMember crit⟩ : W[Q.src,Q.R].Domain) = Q.k := Subtype.ext rfl
-  have aEq : (⟨Q.a.val,em.1.1.input_mem_of_pairMember ab⟩ : W[Q.src,Q.R].Domain) = Q.a := Subtype.ext rfl
+  have kEq : (⟨Q.k.val,by chaseₛ⟩ : W[Q.src,Q.R].Domain) = Q.k := Subtype.ext rfl
+  have aEq : (⟨Q.a.val,by chaseₛ⟩ : W[Q.src,Q.R].Domain) = Q.a := Subtype.ext rfl
   have par : Co_parameter_witness_d Q.kpD ⟨ω,wQ⟩
-      ⟨Q.k.val,em.1.1.input_mem_of_pairMember crit⟩ ⟨Q.a.val,em.1.1.input_mem_of_pairMember ab⟩ x := by
+      ⟨Q.k.val,by chaseₛ⟩ ⟨Q.a.val,by chaseₛ⟩ x := by
     simpa only [wEq,kEq,aEq] using param
   obtain_dep ⟨hx,up⟩ := co_parameter_stage_l Z hw wQ x.property Q.transitive tr P.transitive
     Q.src last P.src Q.kpD P.kpD em crit ab (own 12) par
@@ -50,7 +50,7 @@ theoremₛ Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : 
   have pw : w = P.w := Subtype.ext P.omega_eq.symm
   have ht : W.IsHartogsNumber (kp_pair_l P.kpD) P.k w := pw.symm ▸ P.height
   have out : Co_parameter_witness_d P.kpD w P.k b ⟨x.val,hx⟩ := up ht
-  exact ⟨⟨x.val,hx⟩,pw ▸ out⟩
+  balance via []
 
 /-- 末端参数满足原条件的相对构造条款，可以用同一载体及同一理想生成新的条件码。 -/
 theoremₛ Cl_native_terminal_d.condition_l ..

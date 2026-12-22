@@ -42,7 +42,7 @@ theoremₛ os_space_l (Z : M.Models ZF) {ω P} (power : M.IsPowerSetOf P ω) :
     ⟨fun h => h.2,fun h => ⟨(hG U).mpr h.1,h⟩⟩
   refine ⟨S,τ,⟨power,pts,op⟩,fun U ut => ((op U).mp ut).1,?_,?_,?_,?_⟩
   · exact (op S).mpr ⟨fun _ => id,fun p hp => ⟨ω,(power ω).mpr (fun _ => id),((pts p).mp hp).1.1.2.1,fun _ h _ => h⟩⟩
-  · obtainₛ e, he := ⟪∅[M]⟫
+  · letₛ e := ⟪∅[M]⟫
     exact ⟨e,he,(op e).mpr ⟨fun p hp => (he p hp).elim,fun p hp => (he p hp).elim⟩⟩
   · intro U V hu hv
     obtainₛ W, w := ⟪z ∈ U | z ∈ V⟫

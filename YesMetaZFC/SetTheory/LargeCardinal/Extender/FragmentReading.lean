@@ -37,7 +37,7 @@ private theoremₛ eg_piece_iff_l (T P : U.Domain) :
         Eg_valid_d ω d L a.val x.val ∧ Eg_hit_d F a.val x.val := by
   have inside {n a x p} (nw : M.mem n ω) (inj : Co_inj0_d n χ a)
       (xt : M.mem x T.val) (tag : KPair_d M p a x) : M.mem a X ∧ M.mem x X ∧ M.mem p X := by
-    have ax := rd_finite_seq_mem_l Z hw cx cc nw (fn0_function_l k (inj.1.mono_target_l (tx _ cc)))
+    haveₛ ax := rd_finite_seq_mem_l via [fn0_function_l k (inj.1.mono_target_l (tx _ cc))]
     have xx := tx _ T.property _ xt
     exact ⟨ax,xx,cx .opair a x a ax xx ax p (rd_opair_value_l Z.1 tag)⟩
   constructor
@@ -49,12 +49,12 @@ private theoremₛ eg_piece_iff_l (T P : U.Domain) :
       have wide := eg_support_mono_l k inj cl
       exact ⟨⟨a,ax⟩,⟨x,xx⟩,⟨xt,tag,n,nw,inj⟩,⟨n,nw,wide,((trace n nw a wide x xx).mp hit).1⟩,hit⟩
     · rintro ⟨a,x,⟨xt,tag,n,nw,inj⟩,_,hit⟩
-      exact ⟨n,nw,a.val,inj,x.val,xt,tag,hit⟩
+      balance via []
   · intro read p
     constructor
     · intro pp
       obtain_dep ⟨a,x,⟨xt,tag,n,nw,inj⟩,_,hit⟩ := (read ⟨p,tx _ P.property _ pp⟩).mp pp
-      exact ⟨n,nw,a.val,inj,x.val,xt,tag,hit⟩
+      balance via []
     · rintro ⟨n,nw,a,inj,x,xt,tag,hit⟩
       obtain ⟨ax,xx,px⟩ := inside nw inj xt tag
       have wide := eg_support_mono_l k inj cl
@@ -67,14 +67,14 @@ variable {N : Structure.{u}} {l₀ : Nat} {σ : Env N l₀} {D₀ : UnarySchema 
 local_alias "Def" => Iq_def_d (N := U) σ (fun p x => name p x.val)
 include read
 
-theoremₛ eg_piece_def_l (wx : M.mem ω X) {i₀ i₁ : Fin l₀}
+theoremₛ eg_piece_def_l (wx : M.mem ω X) {i₀ i₁}
     (iw : name (σ.bound i₀) ω) (ic : name (σ.bound i₁) χ)
     (active : Def (fun y : Fin 2 → U.Domain =>
       Eg_valid_d ω d L (y 0).val (y 1).val ∧ Eg_hit_d F (y 0).val (y 1).val)) :
     Def (fun y : Fin 2 → U.Domain => Eg_piece_d ω χ F (y 0).val (y 1).val) := by
   -- 两个常数之后依次为 x、a、待验的有序对、测试层、候选片段。
-  let φ : Formula 1 7 := eg_point_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  let φ := set! (ω χ x a p T _) ⟪⌜eg_point_m⌝ₚ(ω, χ, x, a, p, T)⟫
+  have closed : φ.FreeClosed := by closedₛ
   have pt : Def (fun v : Fin 7 → U.Domain =>
       Eg_point_d (v 0).val (v 1).val (v 2).val (v 3).val (v 4).val (v 5).val) := by
     apply read.define_l (pr_base_m φ) (pr_base_closed_l φ closed)

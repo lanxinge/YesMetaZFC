@@ -26,8 +26,8 @@ theoremₛ rq_words_image_l {ω n P X}
     obtain ⟨a,ax,rfl⟩ := (ef X v).mp xv
     balance [Iff.mp, rq_fn_image_l, xx]
   · intro fv
-    obtain_dep ⟨k,a,_,fa,kn,av⟩ := image_finite_function_pull_l Z ZN e ei ef hw hw'
-      ((image_member_l e ei ef).mpr nw) (fn0_function_l (ZF.modelsKP ZN) fv)
+    obtain_dep ⟨k,a,_,fa,kn,av⟩ := fillₛ image_finite_function_pull_l via
+      [(image_member_l e ei ef).mpr nw, fn0_function_l (ZF.modelsKP ZN) fv]
     have eq := ei kn
     subst k
     exact (ef X v).mpr ⟨a,(xx a).mpr (fn0_of_function_l (ZF.modelsKP Z) fa),av⟩
@@ -105,7 +105,7 @@ theoremₛ rq_concentrates_image_l {n P X Q T s U} {U'}
     (∃ E, M.mem E U ∧ Td_tag_section_d n Q X T s E) ↔
       ∃ E, N.mem E U' ∧ Td_tag_section_d (e n) (e Q) (e X) (e T) (e s) E := by
   obtain_dep ⟨E,sec⟩ := rq_tag_section_l Z n Q X T s
-  have z := rq_tag_section_image_l Z ZN e ei ef fs xx sec
+  haveₛ z := rq_tag_section_image_l via []
   have mem := rq_basis_image_mem_l e ei ef (B := E) u base
   refine ⟨fun ⟨D,du,d⟩ => ⟨e E,mem.mp (Z.1.eq_of_same_members D E
     (fun v => (d v).trans (sec v).symm) ▸ du),z⟩,?_⟩
@@ -145,8 +145,8 @@ theoremₛ rq_project_image_l {ω P n m X Y U V} {U' V'}
     Rq_project_at_d P n m U V ↔ Rq_project_at_d (e P) (e n) (e m) U' V' := by
   have sx := (rq_words_l Z).mp xx
   have sy := (rq_words_l Z).mp yy
-  have sx' := (rq_words_l ZN).mp (rq_words_image_l Z ZN e ei ef hw hw' nw xx)
-  have sy' := (rq_words_l ZN).mp (rq_words_image_l Z ZN e ei ef hw hw' mw yy)
+  have sx' := (rq_words_l ZN).mp (fillₛ rq_words_image_l via [xx])
+  have sy' := (rq_words_l ZN).mp (fillₛ rq_words_image_l via [yy])
   obtain_dep ⟨t,ft,law⟩ := rq_prefix_map_l Z nm sx sy
   have law' := rq_prefix_law_image_l Z ZN e ei ef ft law
   exact (rq_project_iff_push_l Z sx sy u law).trans

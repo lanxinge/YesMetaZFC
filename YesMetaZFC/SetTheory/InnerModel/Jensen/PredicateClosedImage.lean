@@ -57,10 +57,10 @@ theoremₛ step_l (tr : M.TransitiveSet X) (wv : Rd_entry_d W V f) (src : Ja_ste
   have wc : M.MemberSubset W C := by
     intro u uw
     have wx := m.inject.1.input_mem_of_pairMember wv
-    obtain_dep ⟨z,_,uz⟩ := m.inject.1.2.2 u (tr W wx u uw)
+    chaseₛ [m.inject, (tr W wx u uw)] at u as ⟨z,_,uz⟩
     exact (pre u).mpr ⟨z,vt z ((m.member uz wv).mp uw),uz⟩
   have sc := ja_step_le_l K wc ((pre W).mpr ⟨V,vT,wv⟩) (m.closed_preimage_l Z h cl pre) src
   obtain_dep ⟨z,zt,xz⟩ := (pre x).mp (sc x xs)
-  exact m.inject.1.1.2 _ _ _ xz xy ▸ zt
+  balance [m.inject.1.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel.Ra_fin_map_d

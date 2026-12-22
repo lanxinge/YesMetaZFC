@@ -22,7 +22,7 @@ theoremₛ size_chain_bound_l (hZF : M.Models ZF) {μ}
     Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) μ B R z := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro A hA
-  obtainₛ F, hF := ⟪A ↪ B⟫ using I via (fun a ha => (hA.1 a ha).1)
+  letₛ F := ⟪A ↪ B⟫ using I via (fun a ha => (hA.1 a ha).1)
   balance [ZF.exists_compositionInjection] via [hB]
 
 variable (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hU : Generic_d M B R z U)
@@ -45,10 +45,10 @@ theoremₛ small_cardinal_l (hκ : M.IsCardinal I κ) : (E).IsCardinal J (e κ) 
   intro β hβ hEq
   obtain ⟨α, hα, rfl⟩ := (he κ β).mp hβ
   obtain_dep ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.1 hωκ hμκ hα
-  obtainₛ W, hW := ⟪ν × ν⟫ using I
-  obtain_dep ⟨F, hF⟩ := hEq.symm hE J
-  obtain_dep ⟨G, hG⟩ := ccc_injection_bound_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv hF.1
-  obtain_dep ⟨K, hK⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
+  letₛ W := ⟪ν × ν⟫ using I
+  obtainₛ F from hEq.symm hE J
+  obtainₛ G from fillₛ ccc_injection_bound_l via [size_chain_bound_l hZF hB, hF.1]
+  obtainₛ K from ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
   exact hκ.2 ν hνκ (ZF.equinumerous_of_cardinalLessOrEqual hZF I
@@ -58,7 +58,7 @@ theoremₛ small_cardinal_l (hκ : M.IsCardinal I κ) : (E).IsCardinal J (e κ) 
 /-- 共尾度严格大于条件域的大小界时，小力迫保持原共尾度，包括奇异高度。 -/
 theoremₛ small_cofinality_l {θ} (hκ : M.IsCofinality I κ θ) : (E).IsCofinality J (e κ) (e θ) := by
   have hE := preserves_zf_l O hZF hU
-  have hk := small_cardinal_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ.isCardinal
+  haveₛ hk := small_cardinal_l via [hκ.isCardinal]
   obtain_dep ⟨f,cf⟩ := hκ.hasCofinalSequence
   refine ⟨hk, ⟨e f,by balance [image_cofinal_sequence_l hZF]⟩, fun δ ⟨F, hF⟩ => ?_⟩
   rcases Structure.IsOrdinal.trichotomy hE.1 hk.1 hF.isIncreasing.1.1.1
@@ -68,20 +68,20 @@ theoremₛ small_cofinality_l {θ} (hκ : M.IsCofinality I κ θ) : (E).IsCofina
   · apply False.elim
     obtain ⟨α, hα, rfl⟩ := (he κ δ).mp hδk
     obtain_dep ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμκ hα
-    obtainₛ W, hW := ⟪ν × ν⟫ using I
+    letₛ W := ⟪ν × ν⟫ using I
     obtain_dep ⟨T, hT, hUnion⟩ := hF.isLimit.2.2
     have hf := hF.isSetInjectionFromTo hE J
     have hfT : (E).IsSetBijectionFromTo J F (e α) T := by
       refine ⟨⟨⟨hf.1.1, hf.1.2.1, fun i hi => ?_⟩, hf.2⟩, fun x hx => ?_⟩
-      · obtain_dep ⟨x, _, hx⟩ := hf.1.2.2 i hi
+      · chaseₛ [hf] at i as ⟨x, _, hx⟩
         exact ⟨x, (hT x).mpr ⟨i, hx⟩, hx⟩
       · obtain_dep ⟨i, hi⟩ := (hT x).mp hx
-        exact ⟨i, hf.1.input_mem_of_pairMember hi, hi⟩
-    obtainₛ G, hG := ⟪invₛ(F)⟫ via hfT
+        chaseₛ
+    obtainₛ G, hG := ⟪invₛ(F)⟫
     obtain_dep ⟨Y, hYθ, hY, hTY⟩ := ccc_set_cover_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv
-      (show (E).MemberSubset T (e θ) from fun x hx => (hT x).mp hx |>.elim fun i hi => hf.1.output_mem_of_pairMember hi) ⟨G, hG.1⟩
-    obtain_dep ⟨L, hL⟩ := hY
-    obtain_dep ⟨K, hK⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
+      (show (E).MemberSubset T (e θ) from fun x hx => (hT x).mp hx |>.elim fun i hi => by chaseₛ) ⟨G, hG.1⟩
+    obtainₛ L from hY
+    obtainₛ K from ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
       (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
     obtain_dep ⟨γ, hγθ, hYγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hYθ hνκ
@@ -100,16 +100,16 @@ theoremₛ small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardi
 /-- 小力迫保持较高的强极限基数。每个旧序数的新幂集由一个旧积的幂集界定。 -/
 theoremₛ small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStrongLimitCardinal J (e κ) := by
   let ZE := preserves_zf_l O hZF hU
-  have card := small_cardinal_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ.1
+  haveₛ card := small_cardinal_l via [hκ.1]
   refine ⟨card,fun a ak P pow => ?_⟩
   obtain ⟨α,ακ,rfl⟩ := (he κ a).mp ak
   obtain_dep ⟨ν,νκ,inf,μν,αν⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hωκ hμκ ακ
   obtain_dep ⟨f,ff⟩ := hB
   obtain_dep ⟨g,gg⟩ := μν
   letₛ Q := ⟪𝒫((α × B as D))⟫ using I
-  obtainₛ T, hT := ⟪𝒫(ν)⟫
-  obtain_dep ⟨F,hF⟩ := ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) hD
-  obtain_dep ⟨F',hF'⟩ := ZF.power_injection_l I hZF hQ hT hF
+  letₛ T := ⟪𝒫(ν)⟫
+  obtainₛ F from ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) hD
+  obtainₛ F' from ZF.power_injection_l I hZF hQ hT hF
   obtain_dep ⟨σ,σκ,qσ,hqσ⟩ := ZF.ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 ν νκ T hT)
   obtain_dep ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv hD hQ
   have eq : P' = P := ZE.1.eq_of_same_members _ _ (fun x => (pow' x).trans (pow x).symm)
@@ -117,10 +117,10 @@ theoremₛ small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStr
   obtainₛ m, hm := ⟪qσ ∘ F'⟫ via hF', hqσ
   have inj := ZF.exists_compositionInjection ZE J hj (image_injection_l e hi he hm)
   have lt : (E).mem (e σ) (e κ) := (image_member_l e hi he).mpr σκ
-  obtain_dep ⟨l,hl⟩ := inj
-  obtainₛ r, hr := ⟪(e σ) ↪ (e κ)⟫ using J via (card.1.transitive (e σ) lt)
+  obtainₛ l from inj
+  letₛ r := ⟪(e σ) ↪ (e κ)⟫ using J via (card.1.transitive (e σ) lt)
   refine ⟨ZF.exists_compositionInjection ZE J hl hr,fun eq => ?_⟩
-  obtain_dep ⟨s,hs⟩ := eq.symm ZE J
+  obtainₛ s from eq.symm ZE J
   balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, hs.1]
 
 end YesMetaZFC.Model.Forcing.Internal

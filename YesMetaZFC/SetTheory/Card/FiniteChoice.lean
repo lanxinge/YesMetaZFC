@@ -34,9 +34,9 @@ theoremₛ ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n} (hw : M.IsOmega ω)
       refine ⟨G, gn, fun p hp => ?_⟩
       obtain_dep ⟨i, x, tag⟩ := gn.1.1 p hp
       rcases (app i x).mp ⟨p, tag, hp⟩ with ⟨q, tag', hq⟩ | ⟨rfl, rfl⟩
-      · exact I.unique tag' tag ▸ sub q hq
+      · balance [I.unique]
       · obtain ⟨q, tag', hq⟩ := jy
-        exact I.unique tag' tag ▸ hq
+        balance [I.unique]
   balance [all]
 
 /-- 把有穷行上的可定义关系收集为实际选择图。 -/

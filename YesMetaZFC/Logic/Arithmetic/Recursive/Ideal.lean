@@ -6,9 +6,9 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-noncomputable def join_l (X Y : Nat → Bool) (i : Nat) : Bool := if i%2 = 0 then X (i/2) else Y (i/2)
+noncomputable defₛ join_l (X Y : Nat → Bool) (i : Nat) : Bool := if i%2 = 0 then X (i/2) else Y (i/2)
 
-noncomputable def Down_d (S : (Nat → Bool) → Prop) : Prop :=
+noncomputable defₛ Down_d (S : (Nat → Bool) → Prop) : Prop :=
   ∀ X Y, S X → Rec_d X (bit_l Y) → S Y
 
 structure Ideal_d (S : (Nat → Bool) → Prop) : Prop where
@@ -16,10 +16,10 @@ structure Ideal_d (S : (Nat → Bool) → Prop) : Prop where
   join_m : ∀ X Y, S X → S Y → S (join_l X Y)
   down_m : Down_d S
 
-noncomputable def Family_d (S : (Nat → Bool) → Prop) (P : Nat → Prop) : Prop :=
+noncomputable defₛ Family_d (S) (P : Nat → Prop) : Prop :=
   ∃ X, S X ∧ ∀ i, P i ↔ X i = true
 
-theoremₛ family_real_m {S} (X : Nat → Bool) :
+theoremₛ family_real_m {S} (X) :
     Family_d S (fun i => X i = true) ↔ S X := by
   refine ⟨fun ⟨Y, hy, e⟩ => ?_, fun hx => ⟨X, hx, fun _ => Iff.rfl⟩⟩
   have eq : X = Y := funext (fun i => Bool.eq_iff_iff.mpr (e i))

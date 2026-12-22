@@ -156,9 +156,9 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     have jα := (gd j).mpr ⟨V,jv⟩
     rcases oa.wellOrder.linear.compare i iα j jα with same | ij | ji
     · have eq := K.1.eq_of_same_members i j same
-      exact ig.2 i V U (eq.symm ▸ jv) iu ▸ av
+      balance [ig.2]
     · balance [Iff.mpr _ av, compatible]
-    · chaseₛ
+    · balance via []
   have js : M.MemberSubset J X := by
     intro A aJ
     obtain_dep ⟨i,U,iu,au⟩ := (read A).mp aJ
@@ -166,7 +166,7 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     obtain_dep ⟨D,id⟩ := (dom i).mp iα
     exact (union A).mpr ⟨i,iα,D,id,owned id iu au⟩
   refine ⟨J,cl_union_ideal_cover_l K js (fun v h => ?_),read,trace⟩
-  obtain_dep ⟨i,D,iα,id,own⟩ := cl_chain_finite_row_l K oa ne fn dom union nested v h
+  obtain_dep ⟨i,D,iα,id,own⟩ := fillₛ cl_chain_finite_row_l via []
   obtain_dep ⟨U,iu⟩ := (gd i).mp iα
   exact_pack ⟨D,U,fun x xd => (union x).mpr ⟨i,iα,D,id,xd⟩,own,model i D U id iu,fun A => trace i D U A id iu⟩
 

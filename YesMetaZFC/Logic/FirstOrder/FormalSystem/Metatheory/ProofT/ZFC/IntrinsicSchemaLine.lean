@@ -142,7 +142,7 @@ theoremₛ replacement_branch_intro
       Term.substituteMapped_weakenBound,
       Arguments.substituteMapped_weakenBound] using! hRaw
   have hClosed :=
-    bounded_witness_closure_intro_assignment assignment _ hMatrix
+    (fillₛ bounded_witness_closure_intro_assignment .. hMatrix)
   simpa only [Formula.substituteMapped_empty_freeId_eq_self] using hClosed
 
 private theoremₛ separation_branch_condition_substituteMapped

@@ -27,13 +27,13 @@ noncomputable def localInterpretation : Interpretation S ℒ where
   relation symbol := match symbol with
     | .syntaxTransform => graph
     | symbol => PureSyntaxStage.interpretation.relation symbol
-noncomputable def localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
+noncomputable defₛ localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
 theoremₛ local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues localInterpretation args = mapValues PureSyntaxStage.interpretation args := rfl
 
-theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
+theoremₛ local_realizes (hℳ) : Realizes (localExpansion hℳ) where
   function symbol args output := by
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
@@ -48,7 +48,7 @@ theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExp
         balance [graph_correct]
 
 theoremₛ local_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
-    (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
+    (FormalSystem.syntax_transform_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.there (.there (.there (.there (.there (.there .here)))))]).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) : Env (localExpansion hℳ).model [] [s,s,s,s,s,s,s]) := by
   apply (equation hℳ a0 a1 a2 a3 a4 a5 a6).trans
   have h := PredicateExpansion.evaluate_correct (relations hℳ (state hℳ))
@@ -63,13 +63,13 @@ noncomputable def localInterpretation : Interpretation S ℒ where
   relation symbol := match symbol with
     | .freeVariableOccurs => graph
     | symbol => PureSyntaxStage.interpretation.relation symbol
-noncomputable def localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
+noncomputable defₛ localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
 theoremₛ local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues localInterpretation args = mapValues PureSyntaxStage.interpretation args := rfl
 
-theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
+theoremₛ local_realizes (hℳ) : Realizes (localExpansion hℳ) where
   function symbol args output := by
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
@@ -82,7 +82,7 @@ theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExp
       match args with | .cons a0 (.cons a1 (.cons a2 .nil)) => balance [graph_correct]
 
 theoremₛ local_definition (hℳ) (a0 a1 a2 : Carrier ℳ) :
-    (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (FormalSystem.free_variable_occurs_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil))) : Env (localExpansion hℳ).model [] [s,s,s]) := by
   apply (equation hℳ a0 a1 a2).trans
   have h := PredicateExpansion.evaluate_correct (relations hℳ (state hℳ))
@@ -112,7 +112,7 @@ theoremₛ prior_extension : CoveredExtension PureLogicalSchemaStage.interpretat
 
 theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureLogicalSchemaStage.functional hℳ
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
@@ -144,7 +144,7 @@ theoremₛ syntaxTransform_translation .. (body)
     (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
 theoremₛ syntaxTransform_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
-    (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
+    (FormalSystem.syntax_transform_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.there (.there (.there (.there (.there (.there .here)))))]).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
   refine (transfer_regraph PureSyntaxTransform.localInterpretation interpretation.function interpretation.relation
     _ (PureSyntaxTransform.local_realizes hℳ) _ (realizes hℳ) _ ?_ _).mp
@@ -166,7 +166,7 @@ theoremₛ freeVariableOccurs_translation .. (body)
     (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
 theoremₛ freeVariableOccurs_definition (hℳ a0 a1 a2) :
-    (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (FormalSystem.free_variable_occurs_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   refine (transfer_regraph PureFreeVariableOccurs.localInterpretation interpretation.function interpretation.relation
     _ (PureFreeVariableOccurs.local_realizes hℳ) _ (realizes hℳ) _ ?_ _).mp

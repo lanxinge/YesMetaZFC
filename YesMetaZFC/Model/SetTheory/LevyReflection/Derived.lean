@@ -25,7 +25,7 @@ theoremₛ rt_delta_sep_l {B} (tr : M.TransitiveSet B)
     refine (cut x).trans (and_congr_right fun _ => ?_)
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     exact (rt_model_delta_l tr ne φ.delta0 (η.push x)).trans
-      (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
+      (Formula.closed_env_l _ φ.code.closed (by rowₛ))
   exact ⟨a.val, a.property, fun x => ⟨fun h => (read ⟨x, tr a.val a.property x h⟩).mp h,
     fun h => (read ⟨x, tr D db x h.1⟩).mpr h⟩⟩
 

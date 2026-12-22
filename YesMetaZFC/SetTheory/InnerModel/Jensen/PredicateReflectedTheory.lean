@@ -43,7 +43,7 @@ theoremₛ Rnm_hull_d.records_l (os : M.IsOrdinal σ) (all : ∀ b, M.mem b σ �
   have ⟨_,_,_,tab⟩ := base.read_l.mp line
   obtain_dep ⟨e,zero,_⟩ := hw.1.1
   have code : Rth_table_d k ω c X θ e b q T := .inl ⟨zero,tab⟩
-  have ty := code.lower_l Z hw oa lx lb ly ht yx power bs tx
+  haveₛ ty := code.lower_l via []
   obtain_dep ⟨r,tag⟩ := pc_triple_exists_l k b w T
   have ry := (ja_value_closed_l K lb.1 ly).1 .triple b w T by' (vy _ wv) ty r (rd_triple_value_l Z.1 tag)
   have rg := (record r).mpr ⟨ry,b,by',w,vy _ wv,T,ty,tag,os.mem bs,q,qx,name,tab⟩
@@ -52,10 +52,10 @@ theoremₛ Rnm_hull_d.records_l (os : M.IsOrdinal σ) (all : ∀ b, M.mem b σ �
   obtain ⟨rfl,rfl,rfl⟩ := triple.unique_l other
   obtain rfl := name.unique_l qx' name'
   obtain rfl := tab.unique_l k tab'
-  exact ⟨T,(low T ty).mpr tv,line⟩
+  balance via []
 
 omit hw oa lx lb ly ht yx power base low in
-theoremₛ Rnm_hull_d.success_l (cy : Rd_closed_d Y) (vy : M.MemberSubset V Y)
+theoremₛ Rnm_hull_d.success_l (cy : Rd_closed_d Y) (vy)
     (vh : M.MemberSubset V H)
     (sy : Spred_d I e Y E S) (tr : M.TransitiveSet Y)
     (wit : Rnm_witnesses_d k Y S V sy.1.2.1) (seek : Rnm_search_d Y V W)

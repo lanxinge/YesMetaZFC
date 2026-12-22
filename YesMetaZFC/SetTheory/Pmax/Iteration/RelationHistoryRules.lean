@@ -44,7 +44,7 @@ theoremₛ il_bad_trace_l (ext : Extensional M) (sep : Sep0_schema_d M)
   · intro h
     obtain_dep ⟨p,_,ep⟩ := grid.row_exists_l I.total e
     obtain ⟨T,t⟩ := nr_truth_table_l ext sep grid il_bad_query_m
-    obtain ⟨c,hc⟩ := nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m t
+    obtainₛ c from nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m t
     exact_pack ⟨p,T,c,code ▸ ep,hc,(t.read_l e ep).mpr (root.mpr h)⟩
   · rintro ⟨p,T,c,ep,hc,pt⟩
     exact root.mp ((nr_trace_read_l I.total grid il_bad_query_m hc e (code.symm ▸ ep)).mp pt)
@@ -133,7 +133,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
       rw [eq]
       exact (il_bad_query_l I dw).mpr root
     obtain ⟨T,truth⟩ := nr_truth_table_l ext sep grid il_bad_query_m
-    obtain ⟨c,hc⟩ := nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m truth
+    obtainₛ c from nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m truth
     obtain_dep ⟨f,ff,dom,edge,store,_,ok⟩ := nr_program_pack_l ext sep I.total ord zw ow ne ew ref ωA
       prodA prodω grid hd rows keys il_bad_query_m t l T c depth tw []
       (fun _ h => (List.not_mem_nil h).elim) (fun _ h => (List.not_mem_nil h).elim)
@@ -147,7 +147,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
       (hD x).trans ⟨fun ⟨xw,h⟩ => (dom x xw).mp h,fun h => ⟨dw x h,(dom x (dw x h)).mpr h⟩⟩
     have rEq : R' = R := ext.eq_of_same_members _ _ fun p =>
       (hR p).trans ⟨fun ⟨pX,h⟩ => (edge p pX).mp h,fun h => ⟨rw p h,(edge p (rw p h)).mpr h⟩⟩
-    chaseₛ
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryRules

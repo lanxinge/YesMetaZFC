@@ -38,7 +38,7 @@ theoremₛ quotient_iteration_l {Q T w τ ν} (O : Cond_order_d M Q T w)
           Curry_val_d M hZF Q T w C H D J G t (f a)) ∧
         (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f := by
   let E := extension_l M hZF Q T w H
-  have hE := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via []
   have proper {x} (hx : E.mem x D) : x ≠ D := fun eq => KP.mem_irrefl_d (ZF.modelsKP hE) D (eq ▸ hx)
   have generic' : Generic_d E D V D G := {
     proper := fun x hx => ⟨(generic.proper x hx).1,proper (generic.proper x hx).1⟩
@@ -51,22 +51,22 @@ theoremₛ quotient_iteration_l {Q T w τ ν} (O : Cond_order_d M Q T w)
   have preord : Preord_d E D V := ⟨order.refl,order.trans⟩
   obtain_dep ⟨J,graph,OJ,transfer,_⟩ := preord_order_l hE preord
   have hJ := (transfer G).mp generic'
-  let φ : Formula 1 2 := preord_m (.bound 0) (.bound 1)
+  let φ := set! (A T) ⟪⌜preord_m⌝ₚ(A, T)⟫
   have closed : φ.FreeClosed := preord_m_freeClosed _ _ rfl rfl
   have values : Env_val_d hZF (ord_env_l M τ ν) (ord_env_l E D V) := by
     intro t
     cases t with
     | free _ => exact relation
-    | bound i => exact Fin.cases value (fun _ => relation) i
-  obtain_dep ⟨b₀,hb₀,force₀⟩ := (forcing_truth_l O hZF small φ closed _ _ values).mpr
+    | bound i => revert i; rowₛ
+  obtain_dep ⟨b₀,hb₀,force₀⟩ := (fillₛ forcing_truth_l via [closed, values]).mpr
     ((preord_sat_l hE.1 (ord_env_l E D V) (.bound 0) (.bound 1)).mpr preord)
   obtain_dep ⟨b,hb,bb₀,bc⟩ := small.directed b₀ c hb₀ hc
   have pos := small.proper b hb
   have force := (forces_regular_l O hZF φ (ord_env_l M τ ν) (fun t => qval_name_l (values t))).1
     b₀ b (small.proper b₀ hb₀).1 ⟨pos.1,pos.2,bb₀⟩ force₀
   obtain_dep ⟨W,C,S,_,step,OC⟩ := two_step_l O hZF (qval_name_l value) (qval_name_l relation) (small.proper b hb).1 force
-  have compose := two_step_compose_l O hZF small step OC hb value relation generic'
-  have congruence : ∀ x y, E.mem x D → E.mem y D → (Entry_d E x y V ↔ Entry_d E x y J) := by chaseₛ
+  haveₛ compose := two_step_compose_l via []
+  have congruence : ∀ x y, E.mem x D → E.mem y D → (Entry_d E x y V ↔ Entry_d E x y J) := by balance via []
   exact_pack ⟨b,W,C,S,J,hb,⟨pos.1,pos.2,bc⟩,step,OC,graph,OJ,hJ,compose.1,compose.2.1,
     by balance [two_step_iso_l]⟩
 
@@ -133,26 +133,26 @@ theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
   -- 核在实际泛型中被拒绝，故其补被接受；忠实区间中确有被接受的元素。
   have hitU : ∃ q, H q ∧ M.mem q u :=
     (ropen_hit_neg_l hZF h.small h.family h.order small h.source.toBoolean_d h.empty
-      (h.function.input_mem_of_pairMember zero) neg).mpr (fun hit => by
+      (by chaseₛ [h.function]) neg).mpr (fun hit => by
         obtain_dep ⟨q,_,qd⟩ := (read k d zero).mpr hit
         balance [h.localEmpty])
   have hu := (carrier u).mpr ⟨neg.1,h.source.order.refl u neg.1⟩
   have interval : BooleanZF.Bi_d I K S u A := ⟨neg.1,carrier⟩
   obtain_dep ⟨P,projection,adjoint⟩ := hom.adjoint_l I hZF algebra h.target.toBoolean_d
   obtain_dep ⟨c,hc,j,ji,full,checks,D,quotient⟩ := quotient_intermediate_l hZF (V := V) (d := d) h.small small hom.function
-  have hE := extension_ext_l h.small hZF small
-  have order := quotient.order_l hZF hE ji full (cond_order_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) h.target.toBoolean_d)
+  haveₛ hE := extension_ext_l via [h.small]
+  haveₛ order := quotient.order_l via [cond_order_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) h.target.toBoolean_d]
   have criterion X a (xa : Entry_d M X a P) := quotient.projection_l hZF h.small h.family h.order
     h.source.toBoolean_d h.empty small ji interval hitU h.target.toBoolean_d hom.toBh_d ((adjoint X a).mp xa)
   obtain ⟨ξ,name⟩ := qname_exists_l hZF (small.proper c hc).1 L d P
   obtain_dep ⟨D',value⟩ := name_value_l (R := T) (z := w) (U := H) name.1
   have eq : D' = D := hE.eq_of_same_members D' D (fun y => by
-    apply (name.value_l hZF h.small small value j checks y).trans
+    apply (fillₛ name.value_l via [h.small, y]).trans
     constructor
-    · chaseₛ
+    · balance via []
     · intro hy
       obtain_dep ⟨X,hx,_,rfl,_⟩ := (quotient y).mp hy
-      obtain_dep ⟨a,_,xa⟩ := projection.2.2 X hx
+      chaseₛ [projection] at X as ⟨a,_,xa⟩
       have accepted := (criterion X a xa).mp hy
       exact_pack ⟨X,a,hx,accepted.1,xa,accepted.2,rfl⟩)
   subst D'
@@ -171,7 +171,7 @@ theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
     have hx : M.mem X L := by
       obtain_dep ⟨Y,hY,_,eq,_⟩ := (quotient (j X)).mp hX
       exact ji eq ▸ hY
-    obtain_dep ⟨a,_,Xa⟩ := projection.2.2 X hx
+    chaseₛ [projection] at X as ⟨a,_,Xa⟩
     obtain_dep ⟨q,Y,b,qE,qX,qY,nz,Yb,hit,_⟩ := quotient_trace_l hZF h.localFamily h.localOrder h.target.order h.localEmpty
       basis basisGraph h.small h.family h.order h.source.toBoolean_d interval hom.function projection
       (fun X a xa => (adjoint X a).mp xa) small Xa ((criterion X a Xa).mp hX).2 dense
@@ -201,9 +201,9 @@ theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
     obtain_dep ⟨X,_,nz,rfl,_⟩ := (quotient x).mp hx
     exact fun eq => nz (ji eq)
   obtain_dep ⟨b',W,C',S',J',hb',bound,step,OC,edges,OJ,genericJ,compose,recover,f,fval,fmem,fi,fs⟩ :=
-    quotient_iteration_l hZF h.small small hc₀ order quotientGeneric excluded value (checks V ν relation)
+    (fillₛ quotient_iteration_l via [h.small, hc₀, checks V ν relation])
   have b'u := ((h.family u).mp neg.1).2.1 c₀ b' hc₀'.1 bound c₀u
-  have b'c := h.small.trans b' c₀ c bound.1 hc₀'.1 (small.proper c hc).1 bound.2.2 c₀c
+  haveₛ b'c := h.small.trans .. bound.1 hc₀'.1 (small.proper c hc).1 bound.2.2 c₀c
   have first := ropen_extension_l hZF h.big h.cone h.localFamily h.localOrder h.target.toBoolean_d
     h.localEmpty generic ⟨p,hp,h.point⟩
   haveₛ second := coupling.identification_l via [(small.proper c hc).1]

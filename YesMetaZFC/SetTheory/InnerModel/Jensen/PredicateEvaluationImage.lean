@@ -46,18 +46,18 @@ include hw tx cl map
 
 theoremₛ Ra_delta_map_d.finite_image_l (nw : M.mem n ω) (fn : Fn0_d n U f) (fg : Rd_entry_d f g j) :
     ∃ V, Fn0_d n V g := by
-  have fx := map.inject.1.input_mem_of_pairMember fg
-  have nn := map.natural_l Z hw tx nw (cl.naturals_l Z hw fx _ nw)
+  chaseₛ [map.inject.1] as fx : M.mem f X
+  haveₛ nn := map.natural_l via [cl.naturals_l Z hw fx _ nw]
   obtain_dep ⟨R,rx,ran⟩ := cl.exists_l k .range fx fx fx
-  obtain_dep ⟨V,_,rv⟩ := map.inject.1.2.2 R rx
+  chaseₛ [map.inject] at R as ⟨V,_,rv⟩
   have fr := fn.retarget_l (C := R) fun x y xy => (ran y).mpr ⟨x,xy⟩
   refine ⟨V,?_⟩
   transferₛ from fr via map.delta using [nn,rv,fg,fn0_delta_l] reading fn0_sat_l
 
 theoremₛ Ra_delta_map_d.fixed_tuple_l (ax : M.mem a X) (fixed : ∀ x, M.mem x U → Rd_entry_d x x j)
-    (nw : M.mem n ω) (fn : Fn0_d n U f) : Rd_entry_d f f j := by
+    (nw fn) : Rd_entry_d f f j := by
   have sub : M.MemberSubset U X := fun _ h => map.inject.1.input_mem_of_pairMember (fixed _ h)
-  have fx := rd_finite_seq_mem_l Z hw cl ax nw ((fn0_function_l k fn).mono_target_l I sub)
+  haveₛ fx := rd_finite_seq_mem_l via [(fn0_function_l k fn).mono_target_l I sub]
   obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
   obtain_dep ⟨_,gg⟩ := map.finite_image_l Z hw tx cl nw fn fg
   have eq : f = g := by
@@ -65,7 +65,7 @@ theoremₛ Ra_delta_map_d.fixed_tuple_l (ax : M.mem a X) (fixed : ∀ x, M.mem x
     intro i hi
     obtain_dep ⟨x,xu,ix⟩ := fn.2.1 _ hi
     have iw := hw.transitive k n nw i hi
-    have ii := map.natural_l Z hw tx iw (cl.naturals_l Z hw fx _ iw)
+    haveₛ ii := map.natural_l via [cl.naturals_l Z hw fx _ iw]
     refine ⟨x,ix,?_⟩
     transferₛ from ix via map.delta using [ii,fixed _ xu,fg,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact eq.symm ▸ fg

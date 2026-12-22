@@ -28,7 +28,7 @@ theoremₛ Er_eval_d.read_mem_l {ω c N T L z Γ Y k q u E}
   obtain ⟨_, rfl⟩ := (numbers n m).mp hnm
   have aa := ((rf_fun_mem_l I hZF.1 trans model fnA.1).mp fnA).function_l trans
   have eq := aa.ext_l hZF.1 fa (fun i hi => by
-    obtain_dep ⟨x, _, hix⟩ := fa.2.1 i hi
+    chaseₛ [fa] at i as ⟨x, _, hix⟩
     exact ⟨x, (rf_val_mem_l I hZF.1 trans model (fnA.mem_l I)).mp
       ((ga i i x ((numbers i i).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , rfl⟩)).mp hix), hix⟩)
   subst α
@@ -38,14 +38,14 @@ theoremₛ Er_eval_d.read_mem_l {ω c N T L z Γ Y k q u E}
   subst D
   have ff := ((rf_fun_mem_l I hZF.1 trans model fn.1).mp fn).function_l trans
   have eq := fF.ext_l hZF.1 ff (fun s hs => by
-    obtain_dep ⟨x, hx, hsx⟩ := fF.2.1 s hs
+    chaseₛ [fF] at s as ⟨x, hx, hsx⟩
     exact ⟨x, hsx, (rf_val_mem_l I hZF.1 trans model (fn.mem_l I)).mp
       ((graph s x (trans d fn.1 s hs) (inside x hx)).mp hsx)⟩)
   subst F
   have eq := comp.1.ext_l hZF.1 ff (fun s hs => by
     obtain_dep ⟨x, _, y, _, hsx, hxy, hsy⟩ := comp.2 s hs
-    exact ⟨y, hsy, identity x y hxy ▸ hsx⟩)
+    balance via [])
   subst g
-  exact ⟨a, f, actualPair, rep⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

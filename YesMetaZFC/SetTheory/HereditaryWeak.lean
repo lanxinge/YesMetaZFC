@@ -35,7 +35,7 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
   have code b : M.mem b D ↔ Hweak_code_d U V b := by
     exact (hD b).trans ⟨And.right,fun h => ⟨(hP b).mpr (by
       obtain_dep ⟨X,xU,R,rV,pair,_,_⟩ := h
-      exact ⟨X,xU,R,rV,pair⟩),h⟩⟩
+      balance via []),h⟩⟩
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => D⟩
   let ψ : S1_binary 0 := ⟨{
     code := closedₛ hweak_eval_m (.bound 2) (.bound 1) .newest
@@ -49,7 +49,7 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
     obtain_dep ⟨W,w⟩ := kp_finite_cover_l kp [X,R,F]
     exact ⟨T,(ψ.sat_l σ b T).mpr ⟨W,(read b T W).mpr
       ⟨X,(w X (by simp)).2,R,(w R (by simp)).2,F,(w F (by simp)).2,pair,iso⟩⟩⟩)
-  obtainₛ A, hA := ⟪⋃B⟫
+  letₛ A := ⟪⋃B⟫
   have cover x (hx : Hmem_d I χ x) : M.mem x A := by
     obtain_dep ⟨T,μ,tc,μχ,count⟩ := hx
     obtain_dep ⟨X,R,F,sub,rel,iso⟩ := wc_numeric_exists_l kp tc.1 count
@@ -66,7 +66,7 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
     obtain_dep ⟨X',_,R',_,G,_,pair',same⟩ := (read p₀ Y W).mp hW
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     obtain_dep ⟨a,aX,ax⟩ := iso.onto x tc.2.1
-    obtain_dep ⟨y,yY,ay⟩ := same.function.2.1 a aX
+    chaseₛ [same.function] at a as ⟨y,yY,ay⟩
     have eq := wc_value_unique_l kp.1 sep wf ⟨F,iso.graph_l,ax⟩ ⟨G,same.graph_l,ay⟩
     exact (hA x).mpr ⟨Y,yB,eq.symm ▸ yY⟩
   obtainₛ H, hH := ⟪x ∈ A | Hmem_d(χ, x)⟫ via sep using I
@@ -82,7 +82,7 @@ theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
   obtain_dep ⟨f,inj⟩ := count
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   have read a b : ψ.schema.denote ρ a b ↔ Rd_entry_d a b f :=
@@ -90,7 +90,7 @@ theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
   obtain_dep ⟨g,fn,graph⟩ := s1_function_l kp ψ ρ U μ
     (fun a aU => (inj.1.2.2 a (sub a aU)).imp (fun b h => (read a b).mpr h.2))
     (fun a _ b c ab ac => inj.1.1.2 a b c ((read a b).mp ab) ((read a c).mp ac))
-    (fun a _ b ab => inj.1.output_mem_of_pairMember ((read a b).mp ab))
+    (fun a _ b ab => by chaseₛ)
   exact_pack ⟨U,μ,tc,μχ,g,fn0_function_l kp fn,fun a b c ac bc =>
     inj.2 a b c ((read a c).mp ((graph a c).mp ac).2) ((read b c).mp ((graph b c).mp bc).2)⟩
 
@@ -141,7 +141,7 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
     · intro q qG
       rcases (hg q).mp qG with qF | rfl
       · obtain_dep ⟨a,aT,b,bμ,code⟩ := old.1 q qF
-        exact ⟨a,(hu a).mpr (.inl aT),b,up b bμ,code⟩
+        balance via []
       · exact ⟨D,(hu D).mpr (.inr rfl),μ,s.predecessor_mem,pair⟩
     · intro a aU
       rcases (hu a).mp aU with aT | aD
@@ -153,13 +153,13 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
       · balance [inj.1.1.2]
       · exact (dT (ed ▸ (old.bound_l ab).1)).elim
       · exact (dT (ea ▸ (old.bound_l ac).1)).elim
-      · exact eb.trans ec.symm
+      · balance [eb.trans]
   have unique a b x (ax : Rd_entry_d a x G) (bx : Rd_entry_d b x G) : a = b := by
     rcases (read a x).mp ax with ax | ⟨ea,ex⟩ <;> rcases (read b x).mp bx with bx | ⟨eb,ey⟩
     · balance [inj.2]
     · exact (KP.mem_irrefl_d kp μ (ey ▸ (old.bound_l ax).2)).elim
     · exact (KP.mem_irrefl_d kp μ (ex ▸ (old.bound_l bx).2)).elim
-    · exact ea.trans eb.symm
+    · balance [ea.trans]
   exact (h D).mpr (kp_hmem_of_transitive_l kp sep tr ((hu D).mpr (.inr rfl)) νχ
     ⟨G,fn0_function_l kp fn,unique⟩)
 

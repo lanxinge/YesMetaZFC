@@ -22,10 +22,9 @@ theoremₛ sc_indexed_rank_l {ω μ c Z R α V A ι}
   obtain_dep ⟨B, F, hB, hF, cert⟩ := hv
   have fn := (cert V hVZ).2.1
   let φ : BinarySchema 4 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp (rd_entry0_m .newest (.bound 2) (.bound 4))
-      (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
-        (Formula.subset (.bound 1) .newest)))) }
-  let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases ι (Fin.cases B (fun _ => F))), fun _ => A⟩
+    code := closedₛ set! (y x z u v w) ⟪∀ r ∈ z, ⌜rd_entry0_m⌝ₚ(r, x, u) → ∃ s ∈ v,
+      ⌜rd_entry0_m⌝ₚ(y, s, w) ∧ r ⊆ s⟫ }
+  let ρ := envₛ[A, ι, B, F]
   have sat i β : φ.denote ρ i β ↔ ∀ x, M.mem x A → Rd_entry_d x i ι →
       ∃ U, M.mem U B ∧ Rd_entry_d β U F ∧ M.MemberSubset x U := by
     simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
@@ -36,20 +35,20 @@ theoremₛ sc_indexed_rank_l {ω μ c Z R α V A ι}
     (by
       simp only [schema_read, φ]
       exact .forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..)))))
-    ρ (Fin.cases hAZ (Fin.cases hιZ (Fin.cases hB (fun _ => hF)))) hμZ hαZ (fun i hi => by
+    ρ (by rowₛ) hμZ hαZ (fun i hi => by
       by_cases hx : ∃ x, M.mem x A ∧ Rd_entry_d x i ι
       · obtain_dep ⟨x, hx, hxi⟩ := hx
         obtain_dep ⟨β, hβ, U, hU, hβU, hxU⟩ := ((cert x (hZ A hAZ x hx)).2.2.2).mp (sub x hx)
         exact ⟨β, hβ, (sat i β).mpr fun y hy hyi =>
           ⟨U, hU, hβU, idx.injective y hy x hx i hi hyi hxi ▸ hxU⟩⟩
-      · obtain ⟨β, hβ⟩ := hne
+      · obtainₛ β from hne
         exact ⟨β, hβ, (sat i β).mpr fun x hxA hxi => (hx ⟨x, hxA, hxi⟩).elim⟩)
   obtain_dep ⟨β, hβ, hb⟩ := bound f hfZ hf
   -- 层号严格低于 β，使 A 的全部成员进入同一个 Vβ，从而 A 本身进入 Vα。
-  obtain_dep ⟨U, hU, hβU⟩ := fn.2.1 β hβ
+  chaseₛ [fn] at β as ⟨U, hU, hβU⟩
   refine ((cert A hAZ).2.2.2).mpr ⟨β, hβ, U, hU, hβU, fun x hx => ?_⟩
   obtain_dep ⟨i, hi, hxi⟩ := idx.total x hx
-  obtain_dep ⟨γ, _, hiγ⟩ := hf.2.1 i hi
+  chaseₛ [hf] at i as ⟨γ, _, hiγ⟩
   obtain_dep ⟨W, hW, hγW, hxW⟩ := (sat i γ).mp (select i γ hiγ) x hx hxi
   exact ((cert x (hZ A hAZ x hx)).2.2.1 β hβ U hU hβU).mpr
     ⟨γ, hb i γ hiγ, W, hW, hγW, hxW⟩
@@ -58,8 +57,8 @@ theoremₛ sc_indexed_rank_l {ω μ c Z R α V A ι}
 theoremₛ sc_indexed_transitive_rank_l {ω μ c Z R α V D ι}
     (hω hZ hm theory hμZ hαZ hne hVZ hv bound) (hDZ : M.mem D Z) (hDt : M.TransitiveSet D)
     (hιZ) (idx : Sc_index_d μ D ι) : M.mem D V := by
-  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2)) }
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => V), fun _ => V⟩
+  let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪x ∈ y → x ∈ z⟫ }
+  let ρ := envₛ[D, V]
   have sat x : φ.denote ρ x ↔ M.mem x D → M.mem x V := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]; rfl
   have all x (hx : M.mem x D) : M.mem x V := by
@@ -91,22 +90,22 @@ theoremₛ sc_countable_function_rank_l {ω c Z R α V D σ η}
     (hω hZ hm theory hωZ hαZ hne hVZ hv bound) (hωV : M.MemberSubset ω V) (hDt)
     (hσZ : M.mem σ Z) (hηZ : M.mem η Z) (fn : Fn0_d D V σ)
     (countable : M.IsSetInjectionFromTo I η σ ω) : M.mem σ V ∧ M.mem η V := by
-  obtain_dep ⟨hDZ, ι, hιZ, hι⟩ := sc_domain_numbering_l hZF hω hZ hm theory hωZ hηZ hσZ countable fn
-  have hDV := sc_indexed_transitive_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hDZ hDt hιZ
-    (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hι)
+  obtain_dep ⟨hDZ, ι, hιZ, hι⟩ := fillₛ sc_domain_numbering_l via []
+  haveₛ hDV := sc_indexed_transitive_rank_l via
+    [Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hι]
   have ht := hv.transitive_l hZ hVZ
   have ho : M.IsOrdinal α := by
     obtain_dep ⟨_, _, _, _, cert⟩ := hv
     exact (cert V hVZ).1
-  have hl := sc_omega_bound_limit_l hZF hω hZ hm theory hωZ hαZ ho hne bound
+  haveₛ hl := sc_omega_bound_limit_l via []
   have hσV := sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hσZ hηZ
-    (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) countable) (fun p hp => by
+    (fillₛ Sc_index_d.of_injection_l .. (hω.isOrdinal (ZF.modelsKP hZF)) countable) (fun p hp => by
       obtain_dep ⟨x, hx, y, hy, hxy⟩ := fn.1 p hp
       balance [hv.kpair_mem_l, ht, hZ])
   have hn := fn0_of_function_l (ZF.modelsKP hZF) countable.1
-  obtain_dep ⟨ξ, hξ, hi⟩ := sc_graph_numbering_l hZF hω hZ hm theory hωZ hσZ hωZ hηZ hηZ countable hn
+  obtain_dep ⟨ξ, hξ, hi⟩ := fillₛ sc_graph_numbering_l via [hm, hn]
   refine ⟨hσV, sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hηZ hξ
-    (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hi) (fun p hp => ?_)⟩
+    (fillₛ Sc_index_d.of_injection_l .. (hω.isOrdinal (ZF.modelsKP hZF)) hi) (fun p hp => ?_)⟩
   obtain_dep ⟨x, hx, y, hy, hxy⟩ := hn.1 p hp
   balance [hv.kpair_mem_l, (ht σ hσV x hx), (hωV y hy), (hZ η hηZ p hp)]
 

@@ -59,8 +59,8 @@ theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
   | succ body ih => exact Nat.le_trans (ih h) (Nat.le_succ _)
   | pair left right ihLeft ihRight =>
       rcases List.mem_append.mp h with h | h
-      · exact Nat.le_trans (ihLeft h) (ProofCode.left_le_godel_pair_value _ _)
-      · exact Nat.le_trans (ihRight h) (ProofCode.right_le_godel_pair_value _ _)
+      · balance [Nat.le_trans, ihLeft, ProofCode.left_le_godel_pair_value]
+      · balance [Nat.le_trans, ihRight, ProofCode.right_le_godel_pair_value]
 
 @[simp] theoremₛ Expr.term_substituteMapped {n : Nat} (expr)
     {sb sf tb tf : SetContext} (env : Fin n → SetTerm sb sf)
@@ -68,7 +68,7 @@ theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).substituteMapped bs fs =
       expr.term (fun index => (env index).substituteMapped bs fs) := by
   induction expr with
-  | literal value => exact finite_numeral_term_substituteMapped bs fs value
+  | literal value => balance [finite_numeral_term_substituteMapped]
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>
@@ -80,7 +80,7 @@ theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).renameMapped bs fs =
       expr.term (fun index => (env index).renameMapped bs fs) := by
   induction expr with
-  | literal value => exact finite_numeral_term_renameMapped bs fs value
+  | literal value => balance [finite_numeral_term_renameMapped]
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>
@@ -168,9 +168,9 @@ noncomputable def Rule.matrix (rule : Rule) {bound free : SetContext}
       allOf (rule.premises.map (fun premise => premise.term env ∈ₘ trace)))
 
 noncomputable def Rule.template (rule : Rule) : FormulaTemplate.Binary where
-  body := quantify rule.arity (Sₘ(.fvar .here))
+  body := quantify rule.arity (Sₘ(vₘ[.here]))
     (rule.matrix (fun index => .bvar (project_bound_variable index))
-      (.fvar .here) (.fvar (.there .here)))
+      vₘ[.here] vₘ[.there .here])
 
 /-- 映射后的全合取在所有元素都为 `Delta0` 时保持 `Delta0`。 -/
 private theoremₛ allOf_map_delta0 {α : Type} {bound free : SetContext}

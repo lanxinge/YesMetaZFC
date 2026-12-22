@@ -26,13 +26,13 @@ set_option autoImplicit false
 /-! ## 宿主侧规范有限图 -/
 
 /-- 自然数列表对应的标准有限图。 -/
-noncomputable def nat_sequence_graph_term {bound free : SetContext}
+noncomputable defₛ nat_sequence_graph_term {bound free}
     (tokens : List Nat) : SetTerm bound free :=
   standard_sequence_from 0 <|
     tokens.map fun token => numₘ(token)
 
 /-- 二维自然数列表对应的标准有限图。 -/
-noncomputable def proof_sequence_graph_term {bound free : SetContext}
+noncomputable defₛ proof_sequence_graph_term {bound free}
     (rows : List (List Nat)) : SetTerm bound free :=
   standard_sequence_from 0 <|
     rows.map fun row => nat_sequence_graph_term row
@@ -41,7 +41,7 @@ noncomputable def proof_sequence_graph_term {bound free : SetContext}
 theoremₛ nat_sequence_graph_domain_eq
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (tokens : List Nat) :
+    (tokens) :
     Γ ⊢ₘ[T]
       domₘ(nat_sequence_graph_term tokens) ≐ₘ numₘ(tokens.length) := by
   simpa [nat_sequence_graph_term, standard_sequence] using
@@ -53,7 +53,7 @@ theoremₛ nat_sequence_graph_domain_eq
 theoremₛ proof_sequence_graph_domain_eq
     {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
-    (rows : List (List Nat)) :
+    (rows) :
     Γ ⊢ₘ[T]
       domₘ(proof_sequence_graph_term rows) ≐ₘ numₘ(rows.length) := by
   simpa [proof_sequence_graph_term, standard_sequence] using

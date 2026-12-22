@@ -61,7 +61,7 @@ theoremₛ lr_h_chain_l :
   obtain_dep ⟨N,P,F,σ,tn,iso,emb,bij,inv,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
   have back : Lr_inverse_d k H N σ := ⟨tn,bij.1,bij.2,fun x y a b xa yb =>
     (iso.member a b x y ((inv a x).mp xa) ((inv b y).mp yb)).symm⟩
-  have cn := spred_rud_closed_l I Z hw emb tn tw (ra_h_closed_l C hw high hh wc B)
+  haveₛ cn := spred_rud_closed_l via [Z, ra_h_closed_l C hw high hh wc B]
   have mi := iso.segment_l Z tn li.1.transitive (ah μ ma) (fun x => (trace x).trans and_comm)
   have fix := iso.fixed_l Z tn (h.indices_l Z im part) li.1.transitive
   have crit : Wd_crit_d I N σ i μ :=

@@ -49,7 +49,7 @@ theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     refine ⟨p, hp'', ⟨q,t,pair,jp⟩, ?_⟩
     intro p' ⟨q',t',qt',jp'⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair qt'
-    exact jp.unique_l Z.1 jp'
+    balance [jp.unique_l]
   have ordered {v v' p p'} (vp : Entry_d M v p F) (vp' : Entry_d M v' p' F) :
       Entry_d M p p' T ↔ Entry_d M v v' V := by
     obtain_dep ⟨hv,q,t,qt,jp⟩ := (graph _ _).mp vp
@@ -59,8 +59,8 @@ theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     have le := jp.order_l Z jp' ((short.conditions q).mp hq).domain ((short.conditions q').mp hq').domain
       ((tail.conditions t).mp ht).2 ((tail.conditions t').mp ht').2
     apply (long.order p p').trans
-    apply Iff.trans (and_iff_right (fn.output_mem_of_pairMember vp))
-    apply Iff.trans (and_iff_right (fn.output_mem_of_pairMember vp'))
+    apply Iff.trans (and_iff_right (by chaseₛ))
+    apply Iff.trans (and_iff_right (by chaseₛ))
     apply le.trans
     exact (and_congr ((short.order q q').trans ⟨fun h => h.2.2,fun h => ⟨hq,hq',h⟩⟩).symm
       ((tail.order t t').trans ⟨fun h => h.2.2,fun h => ⟨ht,ht',h⟩⟩).symm).trans
@@ -87,7 +87,7 @@ theoremₛ Ft_order_d.last_certificate_l {ω A n l k P T b D U κ}
     (kn : ¬ M.mem k n) (nl)
     (fb : Fp_at_d I ω A n b) :
     Csurj_d Z D U D k ω κ := by
-  have source := long.last_certificate_l Z hw hn hl succ fa letter inh
+  haveₛ source := long.last_certificate_l via []
   have size {p} (hp : M.mem p D) := ((tail.conditions p).mp hp).1
   have patch {p q} (hp : M.mem p D) (qp : Below_d M P T P q p) :
       ∃ r, Below_d M D U D r p ∧ ∀ s, Entry_d M k s q → Entry_d M k s r := by
@@ -146,7 +146,7 @@ theoremₛ Csurj_d.image_l (zN : N.Models ZF)
   · intro p hp
     obtain ⟨p,hpB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨s,ps⟩ := c.rows p hpB
-    exact ⟨e s,(ee _ _ _).mp ps⟩
+    balance via []
   · intro p hp s ps
     obtain ⟨p,hpB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨a,b,ab,eq,rfl⟩ := entry ps
@@ -161,11 +161,11 @@ theoremₛ Csurj_d.image_l (zN : N.Models ZF)
   · intro x hx p hp ne
     obtain ⟨x,xX,rfl⟩ := (ef X x).mp hx; obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨q,qp,s,y,qs,xy⟩ := c.input x xX p pB (fun eq => ne (congrArg e eq))
-    exact_pack ⟨e q,below qp,e s,e y,(ee _ _ _).mp qs,(ee _ _ _).mp xy⟩
+    balance via []
   · intro y hy p hp ne
     obtain ⟨y,yY,rfl⟩ := (ef Y y).mp hy; obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨q,qp,s,x,qs,xy⟩ := c.output y yY p pB (fun eq => ne (congrArg e eq))
-    exact_pack ⟨e q,below qp,e s,e x,(ee _ _ _).mp qs,(ee _ _ _).mp xy⟩
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 

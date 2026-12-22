@@ -56,7 +56,7 @@ namespace Construction
 noncomputable section
 
 /-- 从空候选开始完成背景理论。 -/
-noncomputable def background_result {σ : Signature.{u, v, w}}
+noncomputable defₛ background_result {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (background : Background T) (schedule : Schedule σ) :
@@ -64,22 +64,20 @@ noncomputable def background_result {σ : Signature.{u, v, w}}
   result (Stage.initial background) schedule
 
 /-- 从目标否定开始完成背景理论。 -/
-noncomputable def refutation_result {σ : Signature.{u, v, w}}
+noncomputable defₛ refutation_result ..
     [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)}
-    (background : Background T) (schedule : Schedule σ)
+    {T}
+    (background schedule)
     (sentence : Sentence (HSignature σ))
     (hNotDerives : ¬ Derives T [] sentence) :
     Result background :=
   result (Stage.refutation_seed background sentence hNotDerives) schedule
 
 /-- 反例完成结果保留种子中的目标否定。 -/
-theoremₛ refutation_result_contains_neg {σ : Signature.{u, v, w}}
+theoremₛ refutation_result_contains_neg ..
     [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)}
-    (background : Background T) (schedule : Schedule σ)
-    (sentence : Sentence (HSignature σ))
-    (hNotDerives : ¬ Derives T [] sentence) :
+    {T}
+    (background schedule sentence hNotDerives) :
     (refutation_result background schedule sentence hNotDerives).candidate
       (.neg sentence) := by
   change

@@ -36,7 +36,7 @@ theoremₛ Ra_record_d.trans_l
     fun r => second.2.2.1 (first.2.2.1 r),fun r => second.2.2.2.1 (first.2.2.2.1 r),
     fun r => second.2.2.2.2.1 (first.2.2.2.2.1 r),?_⟩
   rintro ⟨o,_,yes,no⟩
-  exact no (second.rud_l o (first.rud_l o yes))
+  balance [no, second.rud_l, first.rud_l]
 
 variable (l : M.Models KP)
 local_alias "I₀" => kp_pair_l l
@@ -48,7 +48,7 @@ theoremₛ Ra_fin_map_d.record_l (fin : Ra_fin_map_d l Y Q X P f) (card : Ra_car
       fun eq => fin.inject.2 _ _ _ (eq ▸ ax) by'⟩,fin.member ax by',fin.transitive ax,
     fin.cut ax by',card ax,?_⟩
   rintro ⟨o,_,yes,no⟩
-  exact no (fin.rud o ax by' cz ht yes)
+  balance [no, fin.rud]
 
 theoremₛ ra_record_map_l (fn : M.IsSetFunctionFromTo I₀ f Y X)
     (all : ∀ ⦃a b c h x y z t⦄, Rd_entry_d a x f → Rd_entry_d b y f →

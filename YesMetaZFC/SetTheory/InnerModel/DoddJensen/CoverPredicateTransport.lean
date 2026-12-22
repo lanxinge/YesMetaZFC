@@ -76,10 +76,10 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
 
 /-- 沿交换图识别早期候选。后壳命中预留坐标，就得到实际压回来的源上的良基性。
 被压缩的宏后继只须在第二次坍塌的像内。 -/
-theoremₛ Dj_gap_reserve_d.pull_l {j p A C V O τ Q T : M.Domain} {Δ : List Lr_formula}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (early : M.IsSetInjectionFromTo I j A V) (m : Lr_map_d k ω B σ Φ) (top : Lr_map_d k ω C p Δ)
-    (pr) (et) (ab) (cm) (small) (lev) (gap)
+theoremₛ Dj_gap_reserve_d.pull_l {j p A C V O τ Q T} {Δ}
+    (hw) (dc : Dc_d I ω)
+    (early : M.IsSetInjectionFromTo I j A V) (m) (top : Lr_map_d k ω C p Δ)
+    (pr et ab cm small lev gap)
     (reserve : Dj_gap_reserve_d k ω μ τ Q T j O)
     (pq : Rd_entry_d P Q j) (ht : Rd_entry_d η τ j) (nt : Rd_entry_d N T p)
     (seen : ∃ H, Rd_entry_d H T j)
@@ -88,7 +88,7 @@ theoremₛ Dj_gap_reserve_d.pull_l {j p A C V O τ Q T : M.Domain} {Δ : List Lr
     ∃ L U V, Ja_value_d P η L ∧ Rd_entry_d L T j ∧ Rd_entry_d U X σ ∧ Rd_entry_d V Y σ ∧
       Ra_first_gap_d P η L a U V ∧
       ∀ ⦃r D E⦄, M.IsRestrictionOf I r j L → Dj_gap_raw_d η V V r D E → Wf_rel_d D E := by
-  obtain_dep ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := lr_first_gap_pull_l Z hw m pr et ab cm small lev gap
+  obtain_dep ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := fillₛ lr_first_gap_pull_l via []
   obtain_dep ⟨H,ht'⟩ := seen
   obtain_dep ⟨W,hw',wt⟩ := commute ht'
   have hn : Rd_entry_d H N σ := top.inj_l wt nt ▸ hw'

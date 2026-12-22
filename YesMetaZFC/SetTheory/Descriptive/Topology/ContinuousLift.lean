@@ -21,11 +21,11 @@ theoremₛ lift_unique_l (hE : Extensional M) {B J f g h} (hg : Lift_d I B J f g
 
 theoremₛ lift_exists_l (hZF : M.Models ZF) {ω B J f} (hB : Baire_d I ω B) (hJ : Npair_d I ω J)
     (hf : M.IsSetFunctionFromTo I f B B) : ∃ g, Lift_d I B J f g := by
-  obtainₛ (point) g, hg, eg := ⟪p ∈ B ↦ q ∈ B | Lv_d(B, J, f, p, q)⟫ using I
+  letₛ (point) g := ⟪p ∈ B ↦ q ∈ B | Lv_d(B, J, f, p, q)⟫ using I
   case value =>
     intro p hpB
     obtain_dep ⟨x, y, hx, hy, hxy⟩ := rp_decode_l I hZF hJ ((hB.2 p).mp hpB)
-    obtain_dep ⟨z, hz, hxz⟩ := hf.2.2 x ((hB.2 x).mpr hx)
+    chaseₛ [hf, ((hB.2 x).mpr hx)] at x as ⟨z, hz, hxz⟩
     obtain_dep ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) hy
     refine ⟨q, (hB.2 q).mpr hq, ⟨x, y, z, (hB.2 x).mpr hx, (hB.2 y).mpr hy, hxz, hxy, hzy⟩, ?_⟩
     intro r hr
@@ -59,7 +59,7 @@ theoremₛ lift_cont_l (hZF) {ω A B J f g} (hB)
   intro p' q' hpq' hrp
   obtain_dep ⟨x', y', z', _, _, hxz', hxy', hzy'⟩ := (hg.2 p' q').mp hpq'
   obtain_dep ⟨hax, hby⟩ := (rp_subset_l I hJ haf hbf hab hxy').mp hrp
-  have h := near x' y' hax hby
+  haveₛ h := near via []
   exact (rp_subset_l I hJ hu hv huv hzy').mpr ⟨cov x' z' hxz' h.1, h.2⟩
 
 /-- 连续函数的量词提升与“补后投影”交换。 -/
@@ -71,7 +71,7 @@ theoremₛ lift_step_l (hZF) {ω B J f g K L U V} (hB hJ hf hg)
   constructor
   · intro hx
     obtain_dep ⟨hxB, y, p, hy, hp, hxy, hpD⟩ := (hv x).mp hx
-    obtain_dep ⟨z, hz, hxz⟩ := hf.2.2 x hxB
+    chaseₛ [hf] at x as ⟨z, hz, hxz⟩
     obtain_dep ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) ((hB.2 y).mp hy)
     have hpq := (hg.2 p q).mpr ⟨x, y, z, hxB, hy, hxz, hxy, hzy⟩
     have hqC := (hc q).mpr ⟨(hB.2 q).mpr hq, fun hk => ((hd p).mp hpD).2 ((ip_mem_l I hg.1 hKL hpq).mpr hk)⟩

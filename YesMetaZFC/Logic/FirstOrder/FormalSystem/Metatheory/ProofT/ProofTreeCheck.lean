@@ -26,17 +26,16 @@ theoremₛ nodeChecked_sound {T : SetTheory} {axioms : AxiomPresentation T} (dec
 termination_by code
 decreasing_by assumption
 
-noncomputable def checked {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
-    (code : Nat) (formula : SetSentence) : Bool :=
+noncomputable defₛ checked .. (decoder code) (formula : SetSentence) : Bool :=
   ObjectProofTree.checked (localCheck decoder) code (treeValue (SyntaxEncode.formula formula))
 
 theoremₛ checked_sound .. {axioms} (decoder)
-    {code} {formula} (h : checked decoder code formula = true) : Derives T [] formula := by
+    {code} {formula} (h : checked decoder code formula = true) : ⊢ₘ[T] formula := by
   obtain_dep ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (root_iff _ _ _).mp h
   have hFree : field code 0 = 0 := by simpa only [hCode, payload_free] using hZero
   have hValue : field code 1 = treeValue (SyntaxEncode.formula formula) := by
     simpa only [hCode, payload_formula] using hFormula.symm
-  apply (nodeChecked_sound decoder code hNode).use
+  apply (fillₛ nodeChecked_sound via []).use
   simp [readHeader, hFree, hValue, Context.discharge]
 
 private theoremₛ node_intro_fields {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
@@ -126,11 +125,11 @@ theoremₛ nodeChecked_encode ..
 theoremₛ checked_encode ..
     (codec) (proof : ClosedProofCertificate axioms) :
     checked decoder (encode codec proof.proof) proof.conclusion = true := by
-  exact ObjectProofTree.checked_of_node (localCheck decoder) _ _
+  exact fillₛ ObjectProofTree.checked_of_node ..
     (encode_free codec proof.proof) (encode_formula codec proof.proof) (nodeChecked_encode codec proof.proof)
 
 theoremₛ checked_complete {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec) {formula : SetSentence} (h : Derives T [] formula) :
+    (codec) {formula : SetSentence} (h : ⊢ₘ[T] formula) :
     ∃ code, checked decoder code formula = true := by
   obtain ⟨certificate, hCertificate⟩ := ClosedProofCertificate.check_complete axioms h
   have hConclusion := (ClosedProofCertificate.check_eq_true_iff certificate formula).mp hCertificate

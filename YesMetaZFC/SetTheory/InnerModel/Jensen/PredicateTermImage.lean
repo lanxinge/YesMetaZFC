@@ -22,12 +22,12 @@ include sx sy f tx ty
 theoremₛ sop_l (n : Nat) (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j) :
     Sop_d (kp_pair_l k) n p x y ↔ Sop_d (kp_pair_l k) n q u v := by transferₛ via f
 
-theoremₛ tm_var_l (pq : Rd_entry_d p q j) (h : Ra_tm_var_d k X p) : Ra_tm_var_d k Y q := by
+theoremₛ tm_var_l (pq) (h : Ra_tm_var_d k X p) : Ra_tm_var_d k Y q := by
   rintro ⟨a,_,b,_,head⟩
   obtain_dep ⟨n, hn, t, z, nz, ab, zt⟩ := head.op_l
   obtain_dep ⟨_,_,_,st,_⟩ := f.kpair_preimage_l k sx sy tx ty pq zt
   obtain_dep ⟨u,v,ua,vb,_⟩ := f.kpair_preimage_l k sx sy tx ty st ab
-  exact h ⟨u,f.inject.1.input_mem_of_pairMember ua,v,f.inject.1.input_mem_of_pairMember vb,
+  exact h ⟨u,by chaseₛ,v,by chaseₛ,
     ra_tm_head_l hn ((f.sop_l k sx sy tx ty n pq ua vb).mpr ⟨t,z,nz,ab,zt⟩)⟩
 
 end
@@ -54,7 +54,7 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
   apply ra_tm_induction_l Z tx (fun a => ∀ b s t z w,
     Rd_entry_d a b j → Rd_entry_d s t j → Rd_entry_d z w j → M.mem b U → M.mem t U →
     Ra_tm_d k X G a s z → Ra_tm_d k Y H b t w ∧ M.mem w U) ?_ ?_ ?_
-    p (f.inject.1.input_mem_of_pairMember pq) q x u y v pq xu yv qu uu val
+    p (by chaseₛ) q x u y v pq xu yv qu uu val
   · obtainₛ D,read := ⟪a ∈ X | ∀ b s t z w, rd_entry0_sat_l(a,b,j) → rd_entry0_sat_l(s,t,j) →
       rd_entry0_sat_l(z,w,j) → b ∈ U → t ∈ U → Ra_tm_d(X,G,a,s,z) → Ra_tm_d(Y,H,b,t,w) ∧ w ∈ U⟫
     exact ⟨D,read⟩
@@ -62,10 +62,10 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
     have eq := h.var_l tx var
     subst z
     obtain rfl := f.inject.1.1.2 s t w st zw
-    exact ⟨ra_tm_var_l cy (out ab) (out st) (f.tm_var_l k sx sy tx ty ab var),tu⟩
+    exact ⟨ra_tm_var_l cy (out ab) (out st) (fillₛ f.tm_var_l via []),tu⟩
   intro r a b _ ax bx ha hb n hn op r' s t z w rr st zw ru tu h
-  obtain_dep ⟨a',_,aa⟩ := f.inject.1.2.2 a ax
-  obtain_dep ⟨b',_,bb⟩ := f.inject.1.2.2 b bx
+  chaseₛ [f.inject] at a as ⟨a',_,aa⟩
+  chaseₛ [f.inject] at b as ⟨b',_,bb⟩
   have op' := (f.sop_l k sx sy tx ty n rr aa bb).mp op
   have args : M.mem a' U ∧ M.mem b' U := by
     obtain_dep ⟨_,_,_,tag,head⟩ := op'
@@ -80,20 +80,20 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
     exact ⟨build e,e.symm ▸ args.1⟩
   | 1 =>
     obtain_dep ⟨l,r,hl,hr,pair⟩ := body
-    obtain_dep ⟨l',_,ll⟩ := f.inject.1.2.2 l (hl.mem_l tx).2.2
-    obtain_dep ⟨r',_,rl⟩ := f.inject.1.2.2 r (hr.mem_l tx).2.2
+    chaseₛ [f.inject, (hl.mem_l tx).2.2] at l as ⟨l',_,ll⟩
+    chaseₛ [f.inject, (hr.mem_l tx).2.2] at r as ⟨r',_,rl⟩
     obtain ⟨vl,lu⟩ := ha _ _ _ _ _ aa st ll args.1 tu hl
     obtain ⟨vr,ru⟩ := hb _ _ _ _ _ bb st rl args.2 tu hr
     have tag := (f.kpair_l k sx sy tx ty ll rl zw).mp pair
     exact ⟨build ⟨l',r',vl,vr,tag⟩,cu .opair l' r' l' lu ru lu w (rd_opair_value_l Z.1 tag)⟩
   | 2 =>
     obtain_dep ⟨l,hl,hr⟩ := body
-    obtain_dep ⟨l',_,ll⟩ := f.inject.1.2.2 l (hl.mem_l tx).2.2
+    chaseₛ [f.inject, (hl.mem_l tx).2.2] at l as ⟨l',_,ll⟩
     obtain ⟨vl,lu⟩ := ha _ _ _ _ _ aa st ll args.1 tu hl
     obtain ⟨vr,wu⟩ := hb _ _ _ _ _ bb ll zw args.2 lu hr
     exact ⟨build ⟨l',vl,vr⟩,wu⟩
   | 3 =>
-    obtain_dep ⟨w',_,tw⟩ := fn.2.2 t (out st)
+    chaseₛ [fn] at t as ⟨w',_,tw⟩
     have eq := f.inject.1.1.2 z w w' zw (comm s t z w' st tu body tw)
     exact ⟨build (eq.symm ▸ tw),eq.symm ▸ keep t tu w' tw⟩
   | 4 =>
@@ -114,17 +114,17 @@ theoremₛ tm_graph_on_l {P Q} (gx : Ra_tm_graph_d k X G P) (gy : Ra_tm_graph_d 
       exact (f.tm_on_l Z sx sy tx ty cy fn cu keep comm pq xu sw qu uu val).1.unique_l Z ty cy fn
         ((gy.2 b t bt).read_l qy uy code')
     · rcases gy.2 b t bt with ⟨_,_,_,_,code,_⟩ | ⟨_,rfl⟩
-      · obtain_dep ⟨p,x,pq,xu,pair⟩ := f.kpair_preimage_l k sx sy tx ty ab code
+      · obtain_dep ⟨p,x,pq,xu,pair⟩ := fillₛ f.kpair_preimage_l via []
         exact (bad ⟨p,f.inject.1.input_mem_of_pairMember pq,x,f.inject.1.input_mem_of_pairMember xu,pair⟩).elim
-      · exact f.inject.1.1.2 _ _ _ sw ab
+      · balance [f.inject.1.1.2]
   exact eq ▸ sw
 
 end
 
 theoremₛ tm_graph_l (comm : Ra_comm_d j G H) {P Q}
     (gx : Ra_tm_graph_d k X G P) (gy : Ra_tm_graph_d k Y H Q) : Ra_comm_d j P Q :=
-  (f.tm_graph_on_l Z sx sy tx ty cy fn cy (fun _ _ _ v => fn.output_mem_of_pairMember v)
-    comm.link_l gx gy).full_l (fun _ _ xy => f.inject.1.output_mem_of_pairMember xy)
+  (f.tm_graph_on_l Z sx sy tx ty cy fn cy (fun _ _ _ v => by chaseₛ)
+    comm.link_l gx gy).full_l (fun _ _ xy => by chaseₛ)
 
 end Spred_s0map_d
 end YesMetaZFC.SetTheory.InnerModel

@@ -37,21 +37,21 @@ theoremₛ native_bound_l {n} (f : Fin n → Carrier ℳ) (i : Fin n) :
   | zero => exact Fin.elim0 i
   | succ n ih => exact Fin.cases rfl (fun i => ih (fun j => f j.succ) i) i
 
-noncomputable def native_env_l {n} (ρ : SetTheory.Env (reduct ℳ) n) : Logic.FirstOrder.Env ℳ (fo_bound_context n) [] where
+noncomputable defₛ native_env_l {n} (ρ : SetTheory.Env (reduct ℳ) n) : Logic.FirstOrder.Env ℳ (fo_bound_context n) [] where
   boundVal := native_assignment_l ρ.bound
   freeVal i := nomatch i
 
-theoremₛ project_native_l {n} (ρ : SetTheory.Env (reduct ℳ) n) :
+theoremₛ project_native_l .. (ρ) :
     projectEnv (native_env_l ρ) ρ.free = ρ := by
   rw [SetTheory.Env.mk.injEq]
   exact ⟨funext (native_bound_l ρ.bound), rfl⟩
 
-noncomputable def submodel_env_l (A : Substructure_m ℳ) {n} (ρ : SetTheory.Env (reduct A.structure_m) n) :
+noncomputable defₛ submodel_env_l (A) {n} (ρ : SetTheory.Env (reduct A.structure_m) n) :
     SetTheory.Env (reduct ℳ) n where
   bound i := (ρ.bound i).val
   free i := (ρ.free i).val
 
-theoremₛ submodel_env_push_l (A) {n} (ρ : SetTheory.Env (reduct A.structure_m) n)
+theoremₛ submodel_env_push_l (A) .. (ρ)
     (a : (reduct A.structure_m).Domain) : submodel_env_l A (ρ.push a) = (submodel_env_l A ρ).push a.val := by
   rw [SetTheory.Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩

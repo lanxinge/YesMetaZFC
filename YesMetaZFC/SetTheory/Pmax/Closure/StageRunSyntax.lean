@@ -69,7 +69,7 @@ theoremₛ Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E}
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p)) :
     ∃ S, Cl_stage_packages_d K₀ ω z E α Qs H As S := by
   let φ : BinarySchema 6 := {
-    code := closedₛ cl_stage_package_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+    code := closedₛ set! (r t ω z E w H b) ⟪⌜cl_stage_package_entry_m⌝ₚ(ω, z, E, w, H, b, t, r)⟫ }
   let ρ : Env M 6 := ⟨fun i => [ω,z,E,Qs,H,As].get i,fun _ => z⟩
   have sat t r : φ.denote ρ t r ↔ Cl_stage_package_entry_d K₀ ω z E Qs H As t r :=
     readₛ cl_stage_package_entry_sat_l K₀ ..

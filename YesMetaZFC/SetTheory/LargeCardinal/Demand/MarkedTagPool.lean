@@ -37,7 +37,7 @@ theoremₛ Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U}
     exact ⟨X,hX,ultra,complete χ⟩
   · obtain_dep ⟨l,X,_,_,_,fl,hX,ultra,complete,_,_⟩ := pool.measures s U entry
     have eq := (fn0_function_l (ZF.modelsKP Z) fl).2.1.eq Z.1 (fn0_function_l (ZF.modelsKP Z) fs).2.1
-    exact ⟨X,eq ▸ hX,ultra,complete⟩
+    balance via []
 
 /-- 取出实际推前行时同时读得原池的完备界；载体按长度唯一。 -/
 theoremₛ Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V}
@@ -74,7 +74,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   obtain_dep ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
   obtainₛ Q, prod := ⟪T × U⟫ using I
-  have qsmall := ZF.countable_product_l I Z hw small (ZF.countable_fseq_l I Z hw tag words) prod
+  haveₛ qsmall := ZF.countable_product_l via [ZF.countable_fseq_l I Z hw tag words]
   obtainₛ K, sep := ⟪k ∈ Q | ∃ n s t, n ∈ ω ∧ s ∈ T ∧ Td_tag_index_d(n, L, A, k, s, t)⟫
   have domain k : M.mem k K ↔ ∃ n s t, M.mem n ω ∧ M.mem s T ∧ Td_tag_index_d n L A k s t := by
     refine (sep k).trans ⟨fun h => h.2,?_⟩
@@ -83,10 +83,10 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
       ⟨n,s,t,nw,sT,h⟩⟩
   obtainₛ e, ei := ⟪K ↪ Q⟫ using I via (fun k hk => ((sep k).mp hk).1)
   obtain_dep ⟨j,ji⟩ := qsmall
-  obtainₛ l, ksmall := ⟪j ∘ e⟫ via ei, ji
+  obtainₛ l, ksmall := ⟪j ∘ e⟫
   let η : Env M 7 := ⟨fun i => [U₀,F,P,B,A,L,o].get i,fun _ => o⟩
-  let φ : BinarySchema 7 := {code := closedₛ (td_tag_push_row_m (.bound 8) (.bound 7) (.bound 6)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 7 := {code := closedₛ set! (V k z F P B A L o) ⟪
+    ⌜td_tag_push_row_m⌝ₚ(o, L, A, B, P, F, z, k, V)⟫}
   have read k V : φ.denote η k V ↔ Td_tag_push_row_d o L A B P F U₀ k V := readₛ td_tag_push_row_sat_l Z.1 ..
   obtain_dep ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
     intro k hk
@@ -95,7 +95,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
       classical
       by_cases eq : n = o
       · exact ⟨U₀,.inl ⟨eq,rfl⟩⟩
-      · obtain_dep ⟨R,_,sR⟩ := fib.function.2.2 s sT
+      · chaseₛ [fib.function] at s as ⟨R,_,sR⟩
         obtain_dep ⟨l,_,_,fl,_,hit⟩ := fib.section_at s R sR
         have e := (fn0_function_l kp fl).2.1.eq Z.1 (fn0_function_l kp index.2.1).2.1
         subst l
@@ -104,7 +104,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
         · exact ⟨U,.inr sU⟩
     obtain_dep ⟨U,src⟩ := source
     obtain_dep ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
-    obtainₛ Y, hY := ⟪n ⟶ P⟫ using I
+    letₛ Y := ⟪n ⟶ P⟫ using I
     obtain_dep ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
     obtain_dep ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
     exact ⟨V,(read k V).mpr ⟨n,s,t,X,Y,U,f,index,
@@ -114,7 +114,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
   have f : M.IsSetFunctionFromTo I G K U_t :=
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun V h => ⟨(range V).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G K U_t := fun V hV =>
-    ((range V).mp hV).imp fun k h => ⟨f.input_mem_of_pairMember h,h⟩
+    ((range V).mp hV).imp fun k h => ⟨by chaseₛ,h⟩
   obtain_dep ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
   exact_pack ⟨K,G,U_t,domain,f,range,by balance [ZF.exists_compositionInjection] ,
     fun k V h => (read k V).mp (graph k V h)⟩
@@ -128,12 +128,12 @@ theoremₛ Td_tag_measure_pool_d.members_l
       FilterZF.Maximal_d (ℳ := M) Y V ∧ Ed_complete_d χ Y V := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨k,kV⟩ := (tab.range V).mp hV
-  obtain_dep ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (tab.function.input_mem_of_pairMember kV)
+  obtain_dep ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (by chaseₛ [tab.function])
   obtain_dep ⟨n,s,t,X,Y,U,f,i,_,y,_,_,_,_,ultra,_,complete⟩ := (tab.row k V kV).measure_l Z old
   have eq := (kpair_injective_l M i.1 j.1).1
   subst r
   have e := (fn0_function_l kp i.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1
-  exact_pack ⟨n,Y,e.symm ▸ mw,y,ultra,complete⟩
+  balance [e.symm]
 
 private theoremₛ td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U V X Y}
     (pool)
@@ -175,7 +175,7 @@ private theoremₛ td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s 
       subst m
       refine eq (Z.1.eq_of_same_members n o (fun i => iff_of_false ?_ (empty i)))
       intro ni
-      obtain_dep ⟨a,_,ia⟩ := fs.2.1 i ni
+      chaseₛ [fs] at i as ⟨a,_,ia⟩
       exact empty i (ft.bound_l (ia.elim fun p h => ⟨p,h.1,sub p h.2⟩)).1
     exact pool.project s t U V (src.resolve_left fun h => eq h.1) (dst.resolve_left fun h => mo h.1)
       sub n m X Y fs ft words later

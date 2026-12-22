@@ -47,7 +47,7 @@ theoremₛ Ew_motion_d.preimage_l (qg : M.mem q G') (tag : Rd_triple_d q n a f) 
     exact ⟨n,a,u,a,f,f,pt,tag,ab,uf,fun t y => ⟨fun h => ⟨(sp t).mp (ff.bound_l h).1,h⟩,And.right⟩⟩
   obtain_dep ⟨v,vg,pv⟩ := motion.1.2.1 p pg
   have eq := (motion.2 pv).unique_l k map inj.1 np move ((out.node v).mp vg) ((out.node q).mp qg)
-  exact ⟨p,pg,pt,eq ▸ pv⟩
+  balance via []
 
 theoremₛ Ew_motion_d.line_l (line : Fn0_d ω G' L)
     (hit : ∀ i p n a f, Rd_entry_d i p L → Rd_triple_d p n a f → ∃ u, Rd_entry_d u f π) :
@@ -60,11 +60,11 @@ theoremₛ Ew_motion_d.line_l (line : Fn0_d ω G' L)
     obtain_dep ⟨q,qg,iq⟩ := line.2.1 i iw
     obtain_dep ⟨n,a,f,tag,_⟩ := (out.node q).mp qg
     obtain_dep ⟨u,uf⟩ := hit i q n a f iq tag
-    obtain_dep ⟨p,_,pt,pq⟩ := motion.preimage_l Z hw src ty map dd inj fix raw out qg tag uf
-    exact ⟨p,q,n,a,f,u,iq,tag,uf,pt,pq⟩
+    obtain_dep ⟨p,_,pt,pq⟩ := fillₛ motion.preimage_l via []
+    balance via []
   case bound =>
     rintro _ _ _ ⟨_,_,_,_,_,_,_,_,_,pq⟩
-    exact (motion.1.bound_l pq).1
+    balance [motion.1.bound_l]
   case unique =>
     rintro i _ p v ⟨q,n,a,f,u,iq,tag,uf,pt,_⟩ ⟨q',_,_,_,u',iq',code,uf',vt,_⟩
     obtain rfl := (fn0_function_l k line).1.2 _ _ _ iq iq'
@@ -73,6 +73,6 @@ theoremₛ Ew_motion_d.line_l (line : Fn0_d ω G' L)
     exact pn_triple_unique_l Z.1 pt vt
   refine ⟨K',fn0_of_function_l k fk,fun i p q ip iq => ?_⟩
   obtain_dep ⟨_,v,_,_,_,_,iv,_,_,_,pv⟩ := (read i p).mp ip
-  exact (fn0_function_l k line).1.2 _ _ _ iv iq ▸ pv
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

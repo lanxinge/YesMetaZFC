@@ -40,8 +40,7 @@ theoremₛ decide_l (xd : M.mem ξ δ) (yd : M.mem η δ) (mat : Dj_matrix_in_d 
     · intro no
       obtain_dep ⟨p, pair⟩ := I.total x y
       exact ⟨p, pair, (diff p).mpr ⟨(sq p).mpr ⟨x, xk, y, yk, pair⟩, fun pe => no ⟨p, pair, pe⟩⟩⟩
-  let φ : Formula 1 3 := Formula.forallMem (.bound 0) (Formula.forallMem (.bound 1)
-    (.iff (rd_entry0_m (.bound 1) .newest (.bound 3)) (.neg (rd_entry0_m (.bound 1) .newest (.bound 4)))))
+  let φ := set! (u v z) ⟪∀ x ∈ u, ∀ y ∈ u, ⌜rd_entry0_m⌝ₚ(x, y, v) ↔ ¬ ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have sat a b c : Formula.satisfies (ρ a b c) φ ↔
       ∀ x, M.mem x a → ∀ y, M.mem y a → (Rd_entry_d x y b ↔ ¬ Rd_entry_d x y c) := by
@@ -50,8 +49,7 @@ theoremₛ decide_l (xd : M.mem ξ δ) (yd : M.mem η δ) (mat : Dj_matrix_in_d 
     rfl
   have abs := s.delta (p := φ) (.forallMem _ (.forallMem _
     (.iff (rd_entry0_delta_l ..) (.neg (rd_entry0_delta_l ..)))))
-    (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (ρ κ T E) (ρ δ W F)
-    (Fin.cases s.move (Fin.cases tw (fun _ => ef)))
+    (by closedₛ) (ρ κ T E) (ρ δ W F) (by rowₛ [s.move, tw, ef])
   have out := (sat δ W F).mp (abs.mp ((sat κ T E).mpr neg))
   exact .inr ⟨T, W, tw, (out ξ xd η yd).mpr hit, fun x xk y yk xy h =>
     (neg x xk y yk).mp xy ((read x xk y yk).mpr h)⟩
@@ -65,7 +63,7 @@ theoremₛ test_l (zd : M.mem ζ δ) (xp : Dj_proj_d κ j ζ ξ p) (yq : Dj_proj
   · intro h
     refine (s.pull_two_l Z zd xp yq h).mono_l ?_
     rintro i ⟨x, y, ix, iy, xy⟩ a b ia ib
-    exact (fn0_function_l k xp.1).1.2 i x a ix ia ▸ (fn0_function_l k yq.1).1.2 i y b iy ib ▸ xy
+    balance [fn0_function_l, xp.1, yq.1]
   · intro h
     have inside {p ξ} (a : Dj_proj_d κ j ζ ξ p) : M.mem ξ δ := by
       obtain_dep ⟨fn, _, pp, zx⟩ := a
@@ -73,7 +71,7 @@ theoremₛ test_l (zd : M.mem ζ δ) (xp : Dj_proj_d κ j ζ ξ p) (yq : Dj_proj
     apply (s.decide_l Z (inside xp) (inside yq) mat).resolve_right
     intro no
     obtain_dep ⟨i, hi, x, y, ix, iy, miss⟩ := s.realize_l Z h (s.pull_two_l Z zd xp yq no)
-    exact miss (hi x y ix iy)
+    balance [miss, hi]
 
 end Dj_frame_d
 

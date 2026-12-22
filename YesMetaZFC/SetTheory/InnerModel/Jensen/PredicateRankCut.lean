@@ -31,7 +31,7 @@ theoremₛ ja_member_finite_l {F} {n} (f : Fin n → M.Domain) (hf : ∀ i, Ja_m
     ∃ a X, M.IsOrdinal a ∧ Ja_value_d F a X ∧ ∀ i, M.mem (f i) X := by
   induction n with
   | zero =>
-    obtainₛ a, ha := ⟪∅[M]⟫
+    letₛ a := ⟪∅[M]⟫
     obtain_dep ⟨X, hx⟩ := ja_value_exists_l K F a
     exact ⟨a, X, Structure.IsOrdinal.of_no_members ha, hx, fun i => i.elim0⟩
   | succ n ih =>
@@ -54,20 +54,20 @@ theoremₛ ja_rank_cut_l {F a Y X r V} (oa) (lev : Ja_value_d F a Y)
     (xy : M.mem X Y) (ry : M.mem r Y) (rank : V_d I r V) :
     ∃ D, M.mem D Y ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ M.mem x X := by
   obtain_dep ⟨T, _, E, _, f, fy, xt, table⟩ := ja_rank_local_l Z oa lev xy
-  let η : Env M 2 := ⟨Fin.cases r (fun _ => f), fun _ => f⟩
+  let η := envₛ[r, f]
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : ψ.toUnarySchema.denote η x ↔ ∃ i, M.mem i r ∧ Rd_entry_d x i f := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨D, dy, cut⟩ := ja_separation_l Z oa lev xy ψ η (Fin.cases ry (fun _ => fy))
+  obtain_dep ⟨D, dy, cut⟩ := ja_separation_l Z oa lev xy ψ η (by rowₛ)
   refine ⟨D, dy, fun x => (cut x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨xx, hx⟩
     obtain_dep ⟨i, ir, xi⟩ := (sat x).mp hx
     exact ⟨(table.rank_mem_l Z xi rank).mpr ir, xx⟩
   · rintro ⟨xv, xx⟩
-    obtain_dep ⟨i, _, xi⟩ := table.2.2.1.2.1 x (table.1 X xt x xx)
+    chaseₛ [table.2.2.1, (table.1 X xt x xx)] at x as ⟨i, _, xi⟩
     exact ⟨xx, (sat x).mpr ⟨i, (table.rank_mem_l Z xi rank).mp xv, xi⟩⟩
 
 theoremₛ ja_member_rank_cut_l (F) .. (rank) :
@@ -81,7 +81,7 @@ theoremₛ ja_member_rank_cut_l (F) .. (rank) :
   obtain_dep ⟨Y, hy⟩ := ja_value_exists_l K F s
   have xy := ja_value_mem_l K next.predecessor_mem lev hy
   have ry := ja_value_trans_l K hy X xy r (sub r ((hb r).mpr (.inr rfl)))
-  obtain_dep ⟨D, dy, cut⟩ := ja_rank_cut_l Z os hy xy ry rank
+  obtain_dep ⟨D, dy, cut⟩ := fillₛ ja_rank_cut_l via [xy]
   exact ⟨D, ⟨s, Y, os, hy, dy⟩, fun x => (cut x).trans (and_congr_right fun xv =>
     ⟨fun xx => ⟨a, X, oa, lev, xx⟩, fun hx => sub x ((hb x).mpr (.inl ((read x).mpr ⟨xv, hx⟩)))⟩)⟩
 

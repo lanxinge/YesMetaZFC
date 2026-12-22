@@ -54,16 +54,16 @@ theoremₛ local_l {U V} (tr : M.TransitiveSet B) (iso : Mc_iso_d H B F)
   · intro m p η ξ pairs ex
     obtain_dep ⟨T,th,t⟩ := rt_definable_params_l k h.closed vh tv e eh p ξ
       (fun i => (iso.function.bound_l ((inv _ _).mp (pairs i))).1)
-    obtain_dep ⟨b,hb⟩ := ex
+    obtainₛ b from ex
     obtain_dep ⟨y,yh,yt⟩ := h.hit T th ⟨b.val,(t b.val).mpr ⟨b.property,hb⟩⟩
     obtain_dep ⟨v,ok⟩ := (t y).mp yt
     obtain_dep ⟨x,_,yx⟩ := iso.function.2.1 y yh
     exact ⟨⟨x,(iso.member _ _ _ _ yx vu).mp v⟩,⟨y,v⟩,(inv _ _).mpr yx,ok⟩
 
 /-- 把全体参数装进一个传递界，局部初等性即给出外部 Δ₀ 真值的保持。 -/
-theoremₛ delta_l (ne : ∃ x, M.mem x H) (tr : M.TransitiveSet B) (iso : Mc_iso_d H B F)
+theoremₛ delta_l (ne : ∃ x, M.mem x H) (tr iso)
     (bij : M.IsSetBijectionFromTo I j B H)
-    (inv : ∀ b y, Rd_entry_d b y j ↔ Rd_entry_d y b F) : Ra_delta_map_d k B H j := by
+    (inv) : Ra_delta_map_d k B H j := by
   refine ⟨bij.1,?_⟩
   intro n φ dp cp ρ σ par
   obtain_dep ⟨x,xh⟩ := ne
@@ -71,7 +71,7 @@ theoremₛ delta_l (ne : ∃ x, M.mem x H) (tr : M.TransitiveSet B) (iso : Mc_is
   obtain_dep ⟨V,vh,tv,tv',all⟩ := rd_finite_enclosed_l k h.closed th tt (List.ofFn σ.bound) (by
     intro y hy
     obtain_dep ⟨i,rfl⟩ := List.mem_ofFn.mp hy
-    exact h.enclose _ (bij.1.1.output_mem_of_pairMember (par i)))
+    balance [h.enclose])
   obtain_dep ⟨U,ub,vu⟩ := iso.function.2.1 V vh
   obtain_dep ⟨a,_,xa⟩ := iso.function.2.1 x xh
   have xv := tv' x xt

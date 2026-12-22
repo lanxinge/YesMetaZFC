@@ -14,24 +14,24 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一项序列空间的坐标恰好回收字母表；目标源不必预先拥有 κ。 -/
 theoremₛ Ea_subset_d.alphabet_l {ω κ K X R μ J Y S}
-    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ J Y S) (ho : M.IsOrdinal κ) : ∃ K', Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S := by
+    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d I ω κ K X R)
+    (target : Ep_source_d I ω μ J Y S) (ho : M.IsOrdinal κ) : ∃ K', Ep_source_d I ω κ K' Y S := by
   obtain_dep ⟨z, _, hz⟩ := source.omega.1.1
   obtain_dep ⟨o, os, hot⟩ := source.omega.1.2 z hz
   obtain_dep ⟨D, hD, ds⟩ := source.space_l hZF hot
   have hDY := subsets o D D hot ds (fun _ h => h) hD
   obtain_dep ⟨U, hU, us⟩ := (target.algebra_l (ZF.modelsKP hZF)).union D hDY
   obtain_dep ⟨C, hC, coords⟩ := (target.algebra_l (ZF.modelsKP hZF)).envelope_l hU
-  obtain_dep ⟨c, hc⟩ := target.code
-  let ρ : Env M 2 := ⟨Fin.cases U (fun _ => ω), fun _ => U⟩
+  obtainₛ c from target.code
+  let ρ := envₛ[U, ω]
   let φ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 1) .newest (.bound 2))) }
+    code := closedₛ set! (y u z) ⟪∃ p ∈ u, ∃ x ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫ }
   have sat a : φ.denote ρ a ↔ ∃ p, M.mem p U ∧ ∃ i, M.mem i ω ∧ KPair_d M p i a := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   obtain_dep ⟨A, hA, spec⟩ := sc_separate_source_l I hZF target.omega target.transitive hc target.theory φ
     (by
       simp only [schema_read, φ]
-      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (Fin.cases hU (fun _ => target.omega_mem)) hC
+      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (by rowₛ [target.omega_mem]) hC
   have eq : A = κ := hZF.1.eq_of_same_members A κ (fun a => by
     rw [spec a, sat a]
     constructor
@@ -49,9 +49,9 @@ theoremₛ Ea_subset_d.alphabet_l {ω κ K X R μ J Y S}
 
 theoremₛ Ea_subset_d.set_l {ω κ K X R K' Y S A}
     (subsets source)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hA : M.mem A X) (sub : M.MemberSubset A κ) : M.mem A Y := by
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+    (target : Ep_source_d I ω κ K' Y S) (hA : M.mem A X) (sub : M.MemberSubset A κ) : M.mem A Y := by
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   obtain_dep ⟨z, _, hz⟩ := source.omega.1.1
   obtain_dep ⟨f, C, hf, _, fn, values⟩ := sc_constant_l hZF source.omega source.transitive hc source.theory hA
     (source.transitive ω source.omega_mem z hz)
@@ -65,44 +65,44 @@ theoremₛ ea_subset_cover_l {ω κ K X R K' Y S}
     (source target ho)
     (cover : ∀ A, M.mem A X → M.MemberSubset A κ → M.mem A Y)
     (back : Ea_subset_d ω κ Y X) : Ea_subset_d ω κ X Y := by
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   intro n D A hn space sub hA
-  have hD := target.space_mem_l hZF hn space
+  haveₛ hD := target.space_mem_l via []
   obtain_dep ⟨e, he, ei⟩ := target.finite_index_l hZF ho
-  have index := (Sc_index_d.of_injection_l (ZF.modelsKP hZF) ho ei).mono_l
+  have index := (fillₛ Sc_index_d.of_injection_l .. ho ei).mono_l
     (fun f hf => ((target.finite_l (ZF.modelsKP hZF)) f).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ((space f).mp hf)⟩)
   obtain_dep ⟨g, hg, gi⟩ := index.restrict_l hZF target.omega target.transitive hd target.theory hD target.cardinal_mem he
-  have hgX := back.function_l hZF target source hn space hg (fn0_of_function_l (ZF.modelsKP hZF) gi.1)
-  let ρ : Env M 2 := ⟨Fin.cases g (fun _ => A), fun _ => A⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+  haveₛ hgX := back.function_l via [fn0_of_function_l (ZF.modelsKP hZF) gi.1]
+  let ρ := envₛ[g, A]
+  let φ : UnarySchema 2 := { code := closedₛ set! (y R z) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have read y : φ.denote ρ y ↔ ∃ a, M.mem a A ∧ Rd_entry_d a y g := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨C, hC, cs⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
-      exact .existsMem _ (rd_entry0_delta_l ..)) ρ (Fin.cases hgX (fun _ => hA)) source.cardinal_mem
+      exact .existsMem _ (rd_entry0_delta_l ..)) ρ (by rowₛ) source.cardinal_mem
   have hCY := cover C hC (fun y hy => ((cs y).mp hy).1)
-  let η : Env M 2 := ⟨Fin.cases g (fun _ => C), fun _ => C⟩
-  let ψ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let η := envₛ[g, C]
+  let ψ : UnarySchema 2 := { code := closedₛ set! (x R z) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have decode a : ψ.denote η a ↔ ∃ y, M.mem y C ∧ Rd_entry_d a y g := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨B, hB, bs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory ψ
     (by
       simp only [schema_read, ψ]
-      exact .existsMem _ (rd_entry0_delta_l ..)) η (Fin.cases hg (fun _ => hCY)) hD
+      exact .existsMem _ (rd_entry0_delta_l ..)) η (by rowₛ) hD
   have eq := hZF.1.eq_of_same_members B A (fun a => by
     rw [bs a, decode a]
     constructor
     · rintro ⟨_, y, hy, hay⟩
       obtain_dep ⟨b, hb, hby⟩ := (read y).mp ((cs y).mp hy).2
-      exact gi.2 b a y hby hay ▸ hb
+      balance [gi.2]
     · intro ha
       chaseₛ)
   exact eq ▸ hB
 
 theoremₛ Es_strength_d.agree_l {ω L K X R K' Y S}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K' Y S)
+    (source : Ep_source_d I ω L K X R) (target : Ep_source_d I ω L K' Y S)
     (ho : M.IsOrdinal L) (hωL : M.mem ω L) (back : Ea_subset_d ω L Y X)
     (strength : Es_strength_d X L Y) : ∀ μ, M.mem μ L → Ea_agree_d ω μ X Y := by
   obtain_dep ⟨c, mx⟩ := source.code

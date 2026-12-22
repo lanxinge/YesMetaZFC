@@ -70,8 +70,7 @@ theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPai
     have h : n ≤ d := by omega
     have sw := tw s (.tail _ (l.root_tag_l φ s))
     let ts : Fin 3 → M.Domain := fun i => [t,s,s].get i
-    have typed (i : Fin 3) : M.mem (ts i) ω := Fin.cases (tw t (.head _))
-      (Fin.cases sw (Fin.cases sw (fun j => Fin.elim0 j))) i
+    have typed (i : Fin 3) : M.mem (ts i) ω := by revert i; rowₛ [tw t (.head _)]
     have yes := (nr_same_rule_l ext pair ew ref ωA (rows n h) ff ts .neg
       (fun i p r hp c => keys n h _ p r (typed i) hp c)).mpr (fun p hp =>
         (store.1 p hp).trans ((check.2 p hp).trans
@@ -105,7 +104,7 @@ theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPai
       have left := (nr_stores_root_l φ store.2.1 p hp).symm
       have right := (nr_stores_root_l ψ store.2.2 p hp).symm
       cases b
-      · exact and_congr left right
+      · balance [and_congr]
       · balance [or_congr]
       · balance [imp_congr]
       · balance [iff_congr]
@@ -187,7 +186,7 @@ theoremₛ nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · rcases List.mem_append.mp hv with hv | hv
         · obtain_dep ⟨j,jd,src⟩ := source v hv
           have vw := tw v.tag (.tail _ (.tail _ (tags ▸ List.mem_map.mpr ⟨v,hv,rfl⟩)))
-          exact keys j (Nat.le_trans jd height) v.tag p r vw (src ▸ hp) c
+          balance [keys, Nat.le_trans, src]
         · balance [extra_keys]
   obtain_dep ⟨f,ff,read⟩ := nr_columns_pack_l ext sep pair ord zw ew ref prodA prodω (a::b::(cs++extra))
     (eq.symm ▸ distinct) typed cover

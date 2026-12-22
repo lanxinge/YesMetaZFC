@@ -37,18 +37,16 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
   obtainₛ P, pow := ⟪𝒫(a)⟫ via W
   obtain_dep ⟨β, bd, h, hi⟩ := ZF.ordinal_small_bound_l J W strong.1.1 (strong.2 a gd P pow)
   have im := dj_core_inner_l Z ω
-  have hi' := KP.kp_injection_image_l l k Subtype.val im.inj im.full hi
+  haveₛ hi' := KP.kp_injection_image_l via [k, im.inj, im.full, hi]
   let φ : BinarySchema 3 := {
-    code := closedₛ dj_pattern_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+    code := closedₛ set! (p a Y f γ) ⟪⌜dj_pattern_m⌝ₚ(Y, f, γ, a, p)⟫ }
   let ρ : Env M 3 := ⟨fun i => [Y,f,γ].get i, fun _ => γ⟩
   have read x p : φ.denote ρ x p ↔ Dj_pattern_d Y f γ x p := readₛ dj_pattern_sat_l Z.1 ..
   have total x (xd : M.mem x d.val) : ∃ p, M.mem p P.val ∧ φ.denote ρ x p := by
     let ψ : Delta0UnarySchema 3 := {
-      code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
-        (.mem (.bound 4) .newest))
+      code := closedₛ set! (y z R u) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ u ∈ x⟫
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
-    obtain_dep ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ envₛ[Y, f, x]
-      (Fin.cases cy (Fin.cases cf (Fin.cases (d.property.transitive_l Z xd) (fun i => i.elim0))))
+    obtain_dep ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ envₛ[Y, f, x] (by rowₛ [d.property.transitive_l Z xd])
     have test i : M.mem i p ↔ M.mem i γ ∧ ∃ X, M.mem X Y ∧ Rd_entry_d X i f ∧ M.mem x X := by
       refine (sep i).trans (and_congr_right fun _ => ?_)
       simp only [ψ, schema_read, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -65,22 +63,22 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
   obtain_dep ⟨_, u, au, ui⟩ := (comp a i).mp ai
   obtain_dep ⟨_, v, bv, vi⟩ := (comp b i).mp bi
   obtain rfl := hi'.2 u v i ui vi
-  obtain_dep ⟨j, jg, xj⟩ := num.2.2 X xt
+  chaseₛ [num] at X as ⟨j, jg, xj⟩
   have edge := ((res.2 X j).mp xj).2
   exact ((read _ _).mp (code _ _ au) X (sub X xt) j jg edge).trans
     ((read _ _).mp (code _ _ bv) X (sub X xt) j jg edge).symm
 
 theoremₛ dj_separating_uncovered_l {L} .. (reg strong md sm) (sep : Oc_separating_d ω d.val L T)
     (sub sy) : False := by
-  obtain_dep ⟨β, g, bd, fg, law⟩ := dj_pattern_l C hw reg strong md sm sub sy
+  obtain_dep ⟨β, g, bd, fg, law⟩ := fillₛ dj_pattern_l via []
   obtain_dep ⟨S, stat, _, witness⟩ := sep
   obtainₛ f, res := ⟪g ↾ S⟫ using I
   have ff := res.isSetFunctionFromTo fg stat.1
   have small : M.CardinalLessOrEqual I S β := by
     refine ⟨f, ff, fun a b i ai bi => ?_⟩
     have same := law a b i ((res.2 a i).mp ai).2 ((res.2 b i).mp bi).2
-    have ha := ff.input_mem_of_pairMember ai
-    have hb := ff.input_mem_of_pairMember bi
+    chaseₛ as ha : M.mem a S
+    chaseₛ as hb : M.mem b S
     rcases reg.isCardinal.1.compare_eq_l Z.1 (stat.1 a ha) (stat.1 b hb) with eq | lt | gt
     · exact eq
     · obtain_dep ⟨F, fn, pos, no⟩ := witness b hb

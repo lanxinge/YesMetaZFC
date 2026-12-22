@@ -51,7 +51,7 @@ theoremₛ ew_pair_assignment_l (ne : ∃ x, M.mem x d)
   obtain_dep ⟨E',ez',ew',used'⟩ := ew_used_l Z hw seq fa'
   obtainₛ R,join := ⟪E ∪ E'⟫
   have rz : M.MemberSubset R ζ := fun x h => ((join x).mp h).elim (ez x) (ez' x)
-  obtain_dep ⟨h,g,fh,fg,back⟩ := ew_number_l Z hw ⟨y,yz⟩ rz (ZF.countable_union_two_l I Z hw ew ew' join)
+  obtain_dep ⟨h,g,fh,fg,back⟩ := ew_number_l Z hw ⟨y,yz⟩ rz (fillₛ ZF.countable_union_two_l via [Z])
   obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
   obtain_dep ⟨Q,fq,pos⟩ := ew_positions_l Z seq fa space (fun i a u x ia ux =>
     (join x).mpr (.inl (used i a u x ia ux))) fh back
@@ -66,15 +66,15 @@ theoremₛ ew_pair_assignment_l (ne : ∃ x, M.mem x d)
       exact ⟨n,E',nw,aq.1,ee,a,ae,qa⟩) (by
       intro i f q x ifi iq ix
       obtain_dep ⟨a,_,ia⟩ := fa'.2.1 i (ff.bound_l ifi).1
-      obtain_dep ⟨y,ay,xy⟩ := same i a f x ia ifi ix
+      obtain_dep ⟨y,ay,xy⟩ := fillₛ same via []
       obtain_dep ⟨n,nw,aq,qa⟩ := pos' i a q ia iq
       exact ⟨n,a,y,nw,aq.1,qa,ay,xy⟩)
-  obtain_dep ⟨e,he⟩ := cp0_exists_l k fh fv
+  obtainₛ e from cp0_exists_l k fh fv
   refine ⟨j',e,low,he.1,?_,?_⟩
   · intro i a E n t ia ie at' an
     obtain_dep ⟨B,_,q,_,ib,iq,m,_,qm,u,ub,qu⟩ := tests i (fa.bound_l ia).1
     obtain rfl := (fn0_function_l k fb).1.2 _ _ _ ib ie
-    exact cp0_unique_l Z.1 an he.1 (pos.evaluate_l Z fh fv he ia iq an qm qu) at' ▸ ub
+    exact cp0_unique_l Z.1 an he.1 (fillₛ pos.evaluate_l via [Z]) at' ▸ ub
   · intro i a f x n ia ifi ix an
     obtain_dep ⟨r,_,q,_,z,_,ir,iq,iz,m,_,qm,t,_,y,_,qt,ty,zy⟩ := equal i (fa'.bound_l ia).1
     obtain rfl := (fn0_function_l k ff).1.2 _ _ _ ir ifi

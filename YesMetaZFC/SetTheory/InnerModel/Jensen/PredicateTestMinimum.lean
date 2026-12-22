@@ -48,7 +48,7 @@ theoremₛ ra_degree_exists_l {B} (oa : M.IsOrdinal α) (lev : Ja_value_d B α X
     (ve : M.mem v η) (vx : M.MemberSubset v X) (out : ¬ M.mem W L)
     (defW : Ra_def_subset_d I ω c X v W) :
     ∃ n G H, Ra_degree_d k ω A X O η L n G H := by
-  obtain_dep ⟨n,G,H,h,test⟩ := defW.test_l Z hw oa lev closed well hs vx
+  obtain_dep ⟨n,G,H,h,test⟩ := fillₛ defW.test_l via []
   obtainₛ B,read := ⟪j ∈ ω | ∃ f g, Ra_grade_d(ω,A,X,O,j,f,g) ∧ Ra_detect_d(η,L,X,g)⟫
   have nb := (read n).mpr ⟨h.unfold_l.1,G,H,h,v,ve,W,out,test⟩
   obtain_dep ⟨m,mb,min⟩ := KP.mem_minimal_exists_d k ⟨n,nb⟩

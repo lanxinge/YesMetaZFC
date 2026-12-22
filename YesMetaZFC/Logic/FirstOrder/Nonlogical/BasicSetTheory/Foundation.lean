@@ -20,7 +20,7 @@ open scoped Symbols
 
 noncomputable def membership_irreflexive_axiom : SetSentence :=
   Metatheory.Formula.forall_close
-    (let element : SetOpenTerm [SetSort.set] := .fvar .here
+    (let element : SetOpenTerm [SetSort.set] := vₘ[.here]
      ¬ₘ (element ∈ₘ element))
 
 noncomputable def membership_irreflexive_theory : SetTheory :=
@@ -33,7 +33,7 @@ theoremₛ membership_irreflexive_instance_derives
       ¬ₘ (term ∈ₘ term) := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := membership_irreflexive_theory) (Γ := Γ)
-    (let element : SetOpenTerm [SetSort.set] := .fvar .here
+    (let element : SetOpenTerm [SetSort.set] := vₘ[.here]
      ¬ₘ (element ∈ₘ element))
     (.cons term .nil)
     (by exact rfl)
@@ -43,12 +43,12 @@ theoremₛ membership_irreflexive_instance_derives
 
 namespace SetPredicate
 
-noncomputable def epsilon_minimal_core {free : SetContext}
+noncomputable defₛ epsilon_minimal_core {free}
     (predicate : SetPredicate free) : SetOpenFormula free :=
   let candidate := predicate.atNewest
-  let member : SetOpenTerm (SetSort.set :: SetSort.set :: free) := .fvar .here
+  let member : SetOpenTerm (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let candidate' : SetOpenTerm (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let memberPredicate := candidate.weakenFree SetSort.set
   let minimality :=
     ((member ∈ₘ candidate') ⟶ₘ (¬ₘ memberPredicate))
@@ -57,8 +57,8 @@ noncomputable def epsilon_minimal_core {free : SetContext}
   (candidate.existsFreeTop SetSort.set) ⟶ₘ
     (witness.existsFreeTop SetSort.set)
 
-noncomputable def epsilon_minimal_axiom {free : SetContext}
-    (predicate : SetPredicate free) : SetSentence :=
+noncomputable defₛ epsilon_minimal_axiom ..
+    (predicate) : SetSentence :=
   Metatheory.Formula.forall_close predicate.epsilon_minimal_core
 
 end SetPredicate

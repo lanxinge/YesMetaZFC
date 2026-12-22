@@ -54,7 +54,7 @@ end
 theoremₛ curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain) :
     ∀ s t, Curry_d M B C x s → Curry_d M B C x t → s = t := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : UnarySchema 2 := { code := closedₛ curry_unique_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ set! (x C B) ⟪⌜curry_unique_m⌝ₚ(B, C, x)⟫ }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Curry_d M B C x s ∧ Curry_d M B C x t → s = t := by
     simp only [schema_eval, φ, curry_unique_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, curry_sat_l M hE,
@@ -72,7 +72,7 @@ theoremₛ curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Dom
     exact hE.eq_of_same_members s t (fun v => ⟨sub hH hJ hs ht v, sub hJ hH ht hs v⟩)))
   exact fun s t hs ht => (hφ x).mp (hall x) s t ⟨hs, ht⟩
 
-theoremₛ curry_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B C x t} (h : Curry_d M B C x t) v :
+theoremₛ curry_mem_l (hE hI) {B C x t} (h : Curry_d M B C x t) v :
     M.mem v t ↔ ∃ a c u p s k, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Curry_d M B C a u ∧ Nkpair_d M B u s k ∧ KPair_d M v k p := by
   obtain_dep ⟨H, hH, ht⟩ := h
@@ -94,7 +94,7 @@ theoremₛ curry_union_l (hE hI) {B C A H}
     obtain_dep ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
     have hj := hA J hJ
     refine ⟨fun a c hac => ?_, fun v => ?_⟩
-    · obtain_dep ⟨u, hu⟩ := (hj.2 x t ht).1 a c hac
+    · obtainₛ u from (hj.2 x t ht).1 a c hac
       exact ⟨u, (entry_union_l M hH a u).mpr ⟨J, hJ, hu⟩⟩
     · constructor
       · intro hv
@@ -109,8 +109,8 @@ theoremₛ curry_union_l (hE hI) {B C A H}
 theoremₛ curry_adjoin_l (hE hI)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) (hU : ∀ F, ∃ S, M.IsUnionOf S F)
     {B C H x t} (hH : Curry_graph_d M B C H) (ht : Curry_step_d M B C H x t) : Curry_d M B C x t := by
-  obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hE hP).total x t
-  obtain_dep ⟨J, hJ⟩ := set_insert_l M hP hU H p
+  obtainₛ p from (kpair_interpretation_l M hE hP).total x t
+  obtainₛ J from set_insert_l M hP hU H p
   have hj y s : Entry_d M y s J ↔ Entry_d M y s H ∨ (y = x ∧ s = t) := by
     constructor
     · rintro ⟨v, hv, hvJ⟩
@@ -126,27 +126,26 @@ theoremₛ curry_adjoin_l (hE hI)
     · exact hE.eq_of_same_members _ _ (fun v => (ht.2 v).trans ((hH.2 y a ha).2 v).symm)
   have step {y s} (hs : Curry_step_d M B C H y s) : Curry_step_d M B C J y s := by
     refine ⟨fun a c hac => ?_, fun v => ?_⟩
-    · obtain_dep ⟨u, hu⟩ := hs.1 a c hac
-      exact ⟨u, (hj a u).mpr (Or.inl hu)⟩
+    · obtainₛ u from hs.1 a c hac
+      balance via []
     · constructor
       · intro hv
         obtain_dep ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩ := (hs.2 v).mp hv
-        exact_pack ⟨a, c, u, p, b, k, hac, hc, hcp, (hj a u).mpr (Or.inl hau), hk, hv⟩
+        balance via []
       · rintro ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩
         obtain_dep ⟨u', hau'⟩ := hs.1 a c hac
-        exact (hs.2 v).mpr ⟨a, c, u', p, b, k, hac, hc, hcp, hau', agree hau hau' ▸ hk, hv⟩
+        balance [hs.2]
   refine ⟨J, ⟨?_, ?_⟩, (hj x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
     rcases (hJ v).mp hv with hv | rfl
     · balance [hH.1]
-    · exact ⟨x, t, hp⟩
+    · balance via []
   · intro y s hs
     rcases (hj y s).mp hs with hs | ⟨rfl, rfl⟩
     · balance [step, hH.2]
     · exact step ht
 
-theoremₛ curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b) {B C x t} (h : Curry_d M B C x t) k p :
+theoremₛ curry_entry_l (hE hI hP) .. (h) k p :
     Entry_d M k p t ↔ ∃ a c u s, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Curry_d M B C a u ∧ Nkpair_d M B u s k := by
   constructor
@@ -154,7 +153,7 @@ theoremₛ curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
     obtain_dep ⟨a, c, u, p', s, k', hac, hc, hcp, hau, hk, hv'⟩ := (curry_mem_l M hE hI h v).mp hvt
     chaseₛ
   · rintro ⟨a, c, u, s, hac, hc, hcp, hau, hk⟩
-    obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total k p
+    obtainₛ v from (kpair_interpretation_l M hE hP).total k p
     exact ⟨v, hv, (curry_mem_l M hE hI h v).mpr ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

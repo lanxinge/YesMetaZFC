@@ -24,7 +24,7 @@ theoremₛ stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
     (hx : Qval_d M P R z G x a) (hy : Qval_d M P R z G y b)
     (hs : Nmap_d M F x s) (ht : Nmap_d M F y t)
     (hc : Qval_d M Q S w V s c) (hd : Qval_d M Q S w V t d) : a = b ↔ c = d := by
-  have hG := reg_generic_l O L hZF h hV inhabited
+  haveₛ hG := reg_generic_l via []
   constructor
   · intro hab
     obtain_dep ⟨p, ⟨q, hpq, hq⟩, he⟩ := (qval_eq_l O hZF hG hx hy).mpr hab
@@ -58,7 +58,7 @@ theoremₛ stage_extension_l :
   have hv a s t (hs : Qval_d M P R z G s a) (ht : Nmap_d M F s t) : Qval_d M Q S w V t (e a) := by
     obtain_dep ⟨u, v, hu, huv, hv⟩ := he a
     have htN := nmap_name_l M hZF (fun b c hc => (h.domain b c hc).2.2.1) ht
-    obtain_dep ⟨b, hb⟩ := name_value_l (R := S) (z := w) (U := V) htN
+    obtainₛ b from name_value_l (R := S) (z := w) (U := V) htN
     have heq := (stage_value_eq_l O L hZF h hV inhabited hu hs huv ht hv hb).mp rfl
     exact heq.symm ▸ hb
   refine ⟨e, hv, ?_, ?_⟩
@@ -69,7 +69,7 @@ theoremₛ stage_extension_l :
       obtain_dep ⟨u, b, hub, hb, huy⟩ := (qval_mem_l L hZF hV ht).mp hy
       obtain_dep ⟨c, p, hcp, hcu, hpb⟩ :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hst u b).mp hub
-      obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l hs) hcp).1
+      obtainₛ x from name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l hs) hcp).1
       exact ⟨x, (qval_mem_l O hZF hG hs).mpr ⟨c, p, hcp, ⟨b, hpb, hb⟩, hx⟩,
         by balance [qval_unique_l, hv]⟩
     · rintro ⟨c, hca, rfl⟩

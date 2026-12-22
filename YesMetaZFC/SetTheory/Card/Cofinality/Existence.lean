@@ -38,36 +38,36 @@ private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
     letₛ K := ⟪i ∈ κ | Cf_rises_d(f, a, i)⟫ using I with rises
     obtain_dep ⟨j, y, jy, ay⟩ := un a aα
     obtain_dep ⟨i, ik, least⟩ := ko.least_eq_l Z.1 (fun i hi => ((rises i).mp hi).1)
-      ⟨j, (rises j).mpr ⟨ff.input_mem_of_pairMember jy, y, jy, ay⟩⟩
+      ⟨j, (rises j).mpr ⟨by chaseₛ, y, jy, ay⟩⟩
     obtain_dep ⟨iκ, x, ix, ax⟩ := (rises i).mp ik
     refine ⟨i, x, (record i).mpr ⟨iκ, x, ix, ?_⟩, ix, ax⟩
     intro b bi w bw
     rcases ao.compare_eq_l Z.1 (ff.output_mem_of_pairMember bw) aα with rfl | wa | aw
     · exact ax
-    · exact (ao.mem (ff.output_mem_of_pairMember ix)).transitive a ax w wa
+    · exact (ao.mem (by chaseₛ)).transitive a ax w wa
     · exact (mem_le_absurd (ko.mem iκ)
-        (least b ((rises b).mpr ⟨ff.input_mem_of_pairMember bw, w, bw, aw⟩)) bi).elim
+        (least b ((rises b).mpr ⟨by chaseₛ, w, bw, aw⟩)) bi).elim
   have sub : M.MemberSubset D κ := fun x hx => ((record x).mp hx).1
   obtain_dep ⟨τ, r, rank⟩ := or_subset_rank_l I Z ko sub
   obtain_dep ⟨e, eb, swap⟩ := exists_inverseBijectionWithPairs Z I rank.2.1
-  letₛ h := ⟪f ↾ D⟫ using I with hh
+  letₛ h := ⟪f ↾ D⟫ using I
   have hf := hh.isSetFunctionFromTo ff sub
   letₛ g := ⟪h ∘ e⟫ via eb.1.1, hf with gf, gr
   letₛ R := ⟪ranₛ(g)⟫ with rr
   have ord : M.IsOrdinalValuedSequence I g τ :=
-    ⟨⟨rank.1, gf.1, gf.2.1⟩, fun _ _ _ e => ao.mem (gf.output_mem_of_pairMember e)⟩
-  refine ⟨τ, g, (or_subset_rank_below_l I Z ko sub rank).2, ⟨lim, ⟨ord, ?_⟩,
-    ⟨ao, ord, R, rr, ?_⟩, fun _ _ _ e => gf.output_mem_of_pairMember e⟩⟩
+    ⟨⟨rank.1, gf.1, gf.2.1⟩, fun _ _ _ e => ao.mem (by chaseₛ)⟩
+  refine ⟨τ, g, (fillₛ or_subset_rank_below_l via []).2, ⟨lim, ⟨ord, ?_⟩,
+    ⟨ao, ord, R, rr, ?_⟩, fun _ _ _ e => by chaseₛ⟩⟩
   · intro i _ j _ ij x y ix jy
     obtain_dep ⟨_, a, ia, ax⟩ := (gr i x).mp ix
     obtain_dep ⟨_, b, jb, by'⟩ := (gr j y).mp jy
     obtain_dep ⟨c, _, cb, ci⟩ := (rank.2.2 b j ((swap j b).mp jb) i).mp ij
     obtain rfl := rank.2.1.1.2 a c i ((swap i a).mp ia) ci
-    obtain_dep ⟨_, y', by'', gt⟩ := (record b).mp (hf.input_mem_of_pairMember by')
+    obtain_dep ⟨_, y', by'', gt⟩ := (record b).mp (by chaseₛ)
     chaseₛ
   · intro x
     refine ⟨fun xa => ?_, fun ⟨y, yr, xy⟩ => ao.transitive y
-      (((rr y).mp yr).elim fun _ p => gf.output_mem_of_pairMember p) x xy⟩
+      (((rr y).mp yr).elim fun _ p => by chaseₛ) x xy⟩
     obtain_dep ⟨i, y, id, iy, xy⟩ := cofinal x xa
     obtain_dep ⟨j, jt, ji⟩ := eb.2 i id
     exact ⟨y, (rr y).mpr ⟨j, (gr j y).mpr ⟨jt, i, ji, (hh.2 i y).mpr ⟨id, iy⟩⟩⟩, xy⟩
@@ -96,7 +96,7 @@ theoremₛ cofinality_exists_l (Z) .. (lim) :
     apply smaller mk
     refine ⟨g, gf, fun a ha => ?_⟩
     chaseₛ⟩
-  obtain_dep ⟨τ, g, tk, cg⟩ := cf_record_seq_l I Z lim ko fi co
+  obtain_dep ⟨τ, g, tk, cg⟩ := fillₛ cf_record_seq_l via []
   have eq : τ = κ := by
     rcases KP.ordinal_trichotomy_l kp cg.isIncreasing.1.1.1 ko with e | lt | gt
     · exact e

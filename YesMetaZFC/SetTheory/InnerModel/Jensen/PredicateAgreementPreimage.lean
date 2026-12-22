@@ -48,7 +48,7 @@ theoremₛ lr_agree_l {Φ} (hw : M.IsOmega ω) (m : Lr_map_d k ω N j Φ)
   · exact (show Ra_subset_cut_d X a U by
       transferₛ from cut via delta using [xy,ad,uv,ra_subset_cut_delta_l] reading ra_subset_cut_sat_l)
 
-theoremₛ ja_countable_layers_l (hw : M.IsOmega ω) (lv : Ja_value_d A b V)
+theoremₛ ja_countable_layers_l (hw) (lv : Ja_value_d A b V)
     (cf : M.IsCofinality I ω b) :
     ∃ T, M.MemberSubset T V ∧ M.CardinalLessOrEqual I T ω ∧
       ∀ x, M.mem x V → ∃ y, M.mem y T ∧ M.mem x y := by
@@ -60,7 +60,7 @@ theoremₛ ja_countable_layers_l (hw : M.IsOmega ω) (lv : Ja_value_d A b V)
     exact ⟨Y,ja_value_mem_l K (sub i iu) ly lv,ly,fun _ h => ja_value_unique_l K ly h⟩
   obtainₛ T,ran := ⟪ranₛ(F)⟫ via fn
   refine ⟨T,fun y yt => ((ran y).mp yt).elim fun _ e => fn.output_mem_of_pairMember e,
-    ZF.range_size_l I Z (hw.isOrdinal k) size fn ran,fun x xv => ?_⟩
+    (fillₛ ZF.range_size_l via [hw.isOrdinal k]),fun x xv => ?_⟩
   obtain_dep ⟨a,ab,D,ld,xd⟩ := (ja_limit_l K lb lv x).mp xv
   obtain_dep ⟨i,iu,ai⟩ := (co a).mp ab
   obtain_dep ⟨Y,_,iy⟩ := fn.2.2 i iu

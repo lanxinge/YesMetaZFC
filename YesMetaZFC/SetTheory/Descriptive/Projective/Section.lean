@@ -22,7 +22,7 @@ theoremₛ sect_project_l (hZF) {ω B J f R D U K L p} (hB hJ) (ef : ∀ q r, M.
   refine ⟨h.1, fun x z hx hp => ?_⟩
   have hpf := (hB.2 p).mp h.1
   have hxf := (hB.2 x).mp hx
-  have hzf := rp_type_l I hZF hJ hpf hxf hp
+  haveₛ hzf := rp_type_l via []
   have hz := (hB.2 z).mpr hzf
   constructor
   · intro hzU

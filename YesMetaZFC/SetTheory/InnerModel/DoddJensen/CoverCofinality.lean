@@ -25,9 +25,9 @@ theoremₛ Dj_cutoff_d.height_l {d t} (wk : M.mem ω d.val) (card : D.IsCardinal
   have height := ja_admissible_height_l Z cut.limit.1 cut.layer ne (cut.model_l C hw wk ne)
   have im := dj_core_inner_l Z ω
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
-  have eq := cut.hereditary_l C hw wk card next hh
+  haveₛ eq := cut.hereditary_l via []
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have ew := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ ew := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) ew) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   have lim := (ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next).isLimitOrdinal

@@ -50,10 +50,10 @@ theoremₛ Eg_hull_d.factor_l (dst : Eg_source_d ω d' U) (ty : M.TransitiveSet 
     (comp : ∀ x y, Rd_entry_d x y π ↔ ∃ u, Rd_entry_d x u j ∧ Rd_entry_d u y g)
     (old : Eg_hull_d ω X π d χ Y) : Eg_hull_d ω U g d' χ Y := by
   refine ⟨fun y => ⟨fun yy => ?_,fun val => val.mem_l Z hw dst next step ty⟩,
-    old.closed,fun _ _ h => next.inject.1.output_mem_of_pairMember h,old.low⟩
+    old.closed,fun _ _ h => by chaseₛ [next.inject.1] ,old.low⟩
   obtain_dep ⟨n,nw,a,inj,f,_,fn,v,fv,ay⟩ := (old.read y).mp yy
   obtain_dep ⟨u,fu,uv⟩ := (comp f v).mp fv
-  exact ⟨n,nw,a,inj,u,map.inject.1.output_mem_of_pairMember fu,(src.function_iff_l Z hw map dd dst.transitive nw fu).mp fn,
+  exact ⟨n,nw,a,inj,u,by chaseₛ [map.inject.1] ,(src.function_iff_l Z hw map dd dst.transitive nw fu).mp fn,
     v,uv,ay⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

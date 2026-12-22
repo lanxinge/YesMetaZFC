@@ -17,7 +17,7 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .naturalDifference => PureNaturalDifference.graph
@@ -37,11 +37,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
   · rfl
   · intro args
     match args with | .cons left (.cons right .nil) => balance [PureNaturalDifference.functional]
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theoremₛ function_from_arithmetic (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_from_arithmetic (hℳ symbol)
     (hGraph : interpretation.function symbol = PureArithmeticStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureArithmeticStage.expansion hℳ).function symbol args := by

@@ -25,7 +25,7 @@ theoremₛ ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_mod
       Formula.satisfies_extensionalEq_iff_eq hE]
     exact hE.eq_of_same_members
   | emptySet =>
-    obtainₛ e, he := ⟪∅[M]⟫
+    letₛ e := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨e, ha_ordinal_l hZF k A (Structure.IsOrdinal.of_no_members he)⟩, fun z => he z.val⟩
   | pairing =>
@@ -48,7 +48,7 @@ theoremₛ ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_mod
       ⟨fun y hy => h ⟨y, ha_trans_l z.property hy⟩ hy, z.property⟩⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtainₛ ω, hω := ⟪ωₛ[M]⟫
+    letₛ ω := ⟪ωₛ[M]⟫
     have hH := ha_ordinal_l hZF k A (hω.isOrdinal (ZF.modelsKP hZF))
     refine ⟨⟨ω, hH⟩, ?_, fun x hx => ?_⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
@@ -59,7 +59,7 @@ theoremₛ ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_mod
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro X hn
-    obtain ⟨z, hz⟩ := hn
+    obtainₛ z from hn
     obtain_dep ⟨x, hx, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨z.val, hz⟩
     exact ⟨⟨x, ha_trans_l X.property hx⟩, hx, fun y hy => hm y.val hy⟩
   | separation φ =>

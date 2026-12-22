@@ -23,8 +23,7 @@ theoremₛ ZF.gch_initial_l (Z : M.Models ZF) (hw : M.IsOmega ω) (gch : GCH_d I
   obtainₛ _,j := ⟪δ ↪ ρ⟫ using I via next.le_card_l I Z card.1 mr
   balance [exists_compositionInjection] via [exists_compositionInjection Z I i b.1]
 
-theoremₛ ZFC.gch_bounded_l (C : M.Models ZFC) (hw : M.IsOmega ω) (gch : GCH_d I)
-    (card : M.IsUncountableCardinal I ω ρ) :
+theoremₛ ZFC.gch_bounded_l (C : M.Models ZFC) (hw gch card) :
     ∃ B, (∀ X, M.mem X B ↔ ∃ a, M.mem a ρ ∧ M.MemberSubset X a) ∧ M.CardinalLessOrEqual I B ρ := by
   let Z := models_zf_l C
   obtainₛ P,pow := ⟪𝒫(ρ)⟫
@@ -47,7 +46,7 @@ theoremₛ ZFC.gch_bounded_l (C : M.Models ZFC) (hw : M.IsOmega ω) (gch : GCH_d
       fun sub => ⟨(read X).mpr ⟨a,ar,sub⟩,(sat a X).mpr sub⟩⟩) (by
     intro X hx
     obtain_dep ⟨a,ar,sub⟩ := (read X).mp hx
-    exact ⟨a,ar,(sat a X).mpr sub⟩)
+    balance via [])
   obtain_dep ⟨_,j⟩ := ZF.infinite_product_l I Z hw inf self self w
   exact ⟨B,read,ZF.exists_compositionInjection Z I i j⟩
 

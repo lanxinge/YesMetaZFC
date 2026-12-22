@@ -33,7 +33,7 @@ theoremₛ dj_constructible_closed_l (hw : M.IsOmega ω) (g : Rd_sym) {a b c y}
   classical
   by_cases mouse : ∃ s, Dj_mouse_code_d k ω s
   · obtain_dep ⟨s, m, all⟩ := dj_constructible_common_l C hw mouse (n := 3)
-      (Fin.cases a (Fin.cases b (fun _ => c))) (Fin.cases ha (Fin.cases hb (fun _ => hc)))
+      (Fin.cases a (Fin.cases b (fun _ => c))) (by rowₛ)
     obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I z s
     have inside {x} (h : Dj_mouse_construct_d s x) : Relative.La_d T x := by
       obtain_dep ⟨U, uc, xu⟩ := h

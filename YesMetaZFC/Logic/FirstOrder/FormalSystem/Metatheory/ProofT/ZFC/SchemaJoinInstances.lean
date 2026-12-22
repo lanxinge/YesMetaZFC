@@ -10,68 +10,68 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 private theoremₛ input_instance (tag n output input : Code) :
-    (condition (tag.weakenBound SetSort.set) (n.weakenBound SetSort.set) (.bvar .here)
+    (condition (tag.weakenBound SetSort.set) (n.weakenBound SetSort.set) bₘ[.here]
       (output.weakenBound SetSort.set)).instantiateTop input = condition tag n input output := by
   simp [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop]
 
 private theoremₛ output_instance (tag n input output) :
     (condition (tag.weakenBound SetSort.set) (n.weakenBound SetSort.set) (input.weakenBound SetSort.set)
-      (.bvar .here)).instantiateTop output = condition tag n input output := by
+      bₘ[.here]).instantiateTop output = condition tag n input output := by
   simp [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop]
 
 theoremₛ positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
     (h : SchemaClosure.run kind n input = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
-  have hNum := positive kind n input (treeValue output) (by rw [h]; rfl)
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
+  haveₛ hNum := positive .. (by rw [h]; rfl)
   have hInput := FirstOrder.Derives.eq_subst
     (body := condition ((numₘ(kind.tag) : Code).weakenBound SetSort.set)
-      ((numₘ(n) : Code).weakenBound SetSort.set) (.bvar .here)
+      ((numₘ(n) : Code).weakenBound SetSort.set) bₘ[.here]
       ((numₘ(treeValue output) : Code).weakenBound SetSort.set))
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (by rw [input_instance]; exact hNum)
   rw [input_instance] at hInput
   have hOutput := FirstOrder.Derives.eq_subst
     (body := condition ((numₘ(kind.tag) : Code).weakenBound SetSort.set)
-      ((numₘ(n) : Code).weakenBound SetSort.set) ((tree input).weakenBound SetSort.set) (.bvar .here))
+      ((numₘ(n) : Code).weakenBound SetSort.set) ((tree input).weakenBound SetSort.set) bₘ[.here])
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by rw [output_instance]; exact hInput)
   rwa [output_instance] at hOutput
 
 theoremₛ negative_at_tree (kind n input output)
     (h : SchemaClosure.run kind n input ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
   have hNum := negative kind n input (treeValue output) (by
     intro hNum
     obtain_dep ⟨actual, hRun, hValue⟩ := Option.map_eq_some_iff.mp hNum
     exact h (treeValue_injective hValue ▸ hRun))
   have hInput := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(kind.tag) : Code).weakenBound SetSort.set)
-      ((numₘ(n) : Code).weakenBound SetSort.set) (.bvar .here)
+      ((numₘ(n) : Code).weakenBound SetSort.set) bₘ[.here]
       ((numₘ(treeValue output) : Code).weakenBound SetSort.set))
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (by rw [Formula.instantiateTop_neg, input_instance]; exact hNum)
   rw [Formula.instantiateTop_neg, input_instance] at hInput
   have hOutput := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(kind.tag) : Code).weakenBound SetSort.set)
-      ((numₘ(n) : Code).weakenBound SetSort.set) ((tree input).weakenBound SetSort.set) (.bvar .here))
+      ((numₘ(n) : Code).weakenBound SetSort.set) ((tree input).weakenBound SetSort.set) bₘ[.here])
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by rw [Formula.instantiateTop_neg, output_instance]; exact hInput)
   rwa [Formula.instantiateTop_neg, output_instance] at hOutput
 
 theoremₛ separation_positive {n} (schema : Project.UnarySchema n) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(0)) (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(0)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.separation schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_separation]
 
 theoremₛ collection_positive {n} (schema : Project.BinarySchema n) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(1)) (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(1)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.collection schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_collection]
 
 theoremₛ replacement_positive .. (schema) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(2)) (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(2)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.replacement schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_replacement]
 

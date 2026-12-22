@@ -23,7 +23,7 @@ include hw wt reg run mt size t sub tw et tt coords
 
 theoremₛ Dj_collapse_m.fixed_club_l :
     ∃ E, Oc_club_d θ E ∧ ∀ i, M.mem i E → Rd_entry_d i i t.g := by
-  obtain_dep ⟨A,ca,small⟩ := run.small_club_l C hw wt reg mt size
+  obtain_dep ⟨A,ca,small⟩ := fillₛ run.small_club_l via []
   obtain_dep ⟨B,cb,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal et
   obtain_dep ⟨D,cd,both⟩ := oc_inter_club_l I Z hw wt reg ca cb
   have ot := reg.isCardinal.1
@@ -32,7 +32,7 @@ theoremₛ Dj_collapse_m.fixed_club_l :
     obtain ⟨ia,ib⟩ := (both i).mp id'
     obtain ⟨it,ei⟩ := (tail i).mp ib
     obtain_dep ⟨P,H,early,ν,nt,sz⟩ := small i ia
-    obtain_dep ⟨b,_,edge⟩ := t.map.inject.1.2.2 i (tw i it)
+    chaseₛ [t.map.inject] at i as ⟨b,_,edge⟩
     exact ⟨b,edge,t.critical_l C hw wt reg run sub it early ((ot.mem it).transitive η ei)
       edge tt coords nt sz⟩
   -- 任意低序数先以上面的一个临界点为界。
@@ -59,6 +59,6 @@ theoremₛ Dj_collapse_m.fixed_club_l :
     have wi := cl u w ui ((res.2 u w).mpr ⟨ot.transitive i it u ui,uw⟩)
     exact li.1.transitive w wi z zw
   have eq := Z.1.eq_of_same_members b i fun z => ⟨back z,le z⟩
-  exact eq ▸ edge
+  balance [eq]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -26,11 +26,11 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
   obtain_dep ⟨K,_,nodes,path⟩ := rq_candidates_l Z hw words (P := P) (Q := Q) (D := T) (x := x)
   obtain_dep ⟨N,fn,nb,complete⟩ := (rq_measured_candidates_l path).mp h
   have cand := (path N fn).mp nb
-  have tower := cand.tower_l Z pool fn
+  haveₛ tower := cand.tower_l via []
   let nf := fn0_function_l kp fn
   let ρ : Env M 10 := ⟨fun i => [f,x,J,e,N,U_t,T,Q,P,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 10 := {code := closedₛ (rq_follow_row_m (.bound 11) (.bound 10) (.bound 9)
-    (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 10 := {code := closedₛ set! (g n f x J e N b T Q P ω) ⟪
+    ⌜rq_follow_row_m⌝ₚ(ω, P, Q, T, b, N, e, J, x, f, n, g)⟫}
   have sat n g : φ.denote ρ n g ↔ Rq_follow_row_d ω P Q T U_t N e J x f n g := readₛ rq_follow_row_sat_l Z.1 ..
   obtain_dep ⟨S,F,fg,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     obtain_dep ⟨m,s,mw⟩ := hw.1.2 n nw
@@ -38,12 +38,12 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
     have tl := (words t).mpr ⟨m,mw,tf⟩
     have tn := (ds_restrict_iff_l I tf nf.1).mp cut
     have tc := ((nodes t).mp (nb t tl tn)).2
-    obtain_dep ⟨i,iw,ti⟩ := ef.2.2 t tl
-    obtain_dep ⟨U,u_t,nU⟩ := fn.2.1 n nw
+    chaseₛ [ef] at t as ⟨i,iw,ti⟩
+    chaseₛ [fn] at n as ⟨U,u_t,nU⟩
     have nU' := (cut.2 n U).mpr ⟨s.predecessor_mem,nU⟩
     have ready : Rq_ready_d ω P Q T U_t e ω x t n U i :=
       ⟨iw,ti,m,mw,s,fn0_of_function_l kp tf,nU',tc⟩
-    obtain_dep ⟨a,_,ia⟩ := ff.2.1 i iw
+    chaseₛ [ff] at i as ⟨a,_,ia⟩
     obtain_dep ⟨c,X,G,δ,q,uc,code,aδ⟩ := checks.1 t n U i ready a ia
     obtain_dep ⟨d,Y,H,γ,r,ud,code',_,_,quot⟩ := charts.at_l Z u_t cand nU nf.1.2
     have eq := (fn0_function_l kp charts.function).1.2 U c d uc ud
@@ -59,7 +59,7 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
     obtain_dep ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
     obtain_dep ⟨c,X,G,δ,q,uc,code,xx,_,quot⟩ := charts.at_l Z (fn.bound_l nU).2 cand nU nf.1.2
     have gq := (rq_label_value_l Z charts.function uc code).mp ga
-    exact ⟨X,xx,fn0_of_function_l kp ((quot.space g).mp (quot.function.input_mem_of_pairMember gq))⟩
+    exact ⟨X,xx,fn0_of_function_l kp ((quot.space g).mp (by chaseₛ [quot.function]))⟩
   · intro n m g g' s ng mg
     obtain_dep ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
     obtain_dep ⟨t',j,V,b,ready',tn',mV,jb,gb⟩ := row mg
@@ -81,7 +81,7 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
     have gr := (rq_label_value_l Z charts.function vd code').mp gb
     obtain_dep ⟨B,bV,lower⟩ := (rq_chart_step_l Z cand.2 charts.function uc vd code code' nU mV xx yy
       u.1 v.1 h h' gq gr (fun a an => (s a).mpr (.inl an))).mp ab
-    exact ⟨V,B,mV,bV,lower⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureComplementSound
@@ -104,10 +104,10 @@ theoremₛ rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J}
       ∀ U a, Rq_label_bound_d J U a → M.mem a Λ := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
-  let φ : BinarySchema 1 := {code := closedₛ rq_chart_ord_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (δ U J) ⟪⌜rq_chart_ord_m⌝ₚ(J, U, δ)⟫}
   have sat U δ : φ.denote ρ U δ ↔ Rq_chart_ord_d J U δ := readₛ rq_chart_ord_sat_l Z.1 ..
   obtain_dep ⟨C',D,df,law⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
-    obtain_dep ⟨c,_,uc⟩ := charts.function.2.1 U u_t
+    chaseₛ [charts.function] at U as ⟨c,_,uc⟩
     obtain_dep ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
     exact ⟨δ,(sat U δ).mpr ⟨c,X,G,q,uc,code⟩⟩)
   letₛ Λ := ⟪⋃((ranₛ(D) as E) ∪ {θ} as A)⟫ with un
@@ -121,7 +121,7 @@ theoremₛ rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J}
   refine ⟨Λ,ord,fun a h => (un a).mpr ⟨θ,(hA θ).mpr (.inr rfl),h⟩,fun U a h => ?_⟩
   obtain_dep ⟨c,X,G,δ,q,uc,code,aδ⟩ := h
   have u_t := (charts.function.bound_l uc).1
-  obtain_dep ⟨γ,_,ug⟩ := df.2.2 U u_t
+  chaseₛ [df] at U as ⟨γ,_,ug⟩
   obtain_dep ⟨d,Y,H,r,ud,code'⟩ := (sat U γ).mp (law U γ ug)
   have e := (fn0_function_l kp charts.function).1.2 U c d uc ud
   subst d
@@ -151,7 +151,7 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
     obtain_dep ⟨i,U,pr⟩ := tf.1.1 v vt
     have im := tf.input_mem_of_pairMember ⟨v,pr,vt⟩
     obtain_dep ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
-    obtain_dep ⟨U,_,nU⟩ := ft.2.1 n s.predecessor_mem
+    chaseₛ [ft, s.predecessor_mem] at n as ⟨U,_,nU⟩
     balance [bound, labels.labels]
   have uniq {i a b} (ha : Rq_numbered_row_d e A i a) (hb : Rq_numbered_row_d e A i b) : a = b := by
     obtain_dep ⟨t,ti,ta⟩ := ha
@@ -172,7 +172,7 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
   case bound => exact fun i a iw ia => ia.elim (fun ⟨t,_,ta⟩ => rank ta) (fun h => h.1.symm ▸ zΛ)
   have label {t i a} (ti : Rd_entry_d t i e) (lt : M.mem t K₀) (ia : Rd_entry_d i a f) :
       Rd_entry_d t a A := by
-    obtain_dep ⟨b,_,tb⟩ := labels.function.2.1 t lt
+    chaseₛ [labels.function] at t as ⟨b,_,tb⟩
     have hb : Rq_numbered_row_d e A i b := ⟨t,ti,tb⟩
     have ha := ((read i a).mp ia).2
     exact ha.elim (fun ha => uniq hb ha ▸ tb) (fun h => (h.2 ⟨b,hb⟩).elim)
@@ -183,12 +183,10 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
     exact ⟨m,ft,s,nU,label ti ((d t).mpr ⟨⟨m,mw,ft⟩,c,ne⟩) ia⟩
   refine ⟨f,fn0_of_function_l kp ff,?_,?_⟩
   · intro t n U i r a ia
-    obtain_dep ⟨m,ft,s,nU,ta⟩ := line r ia
-    balance [labels.labels]
+    balance [labels.labels] via [line r ia]
   · intro t t' n m U V i j r r' s tt a b ia jb
     obtain_dep ⟨l,ft,b₀,nU,ta⟩ := line r ia
-    obtain_dep ⟨k,ft',b₁,mV,tb⟩ := line r' jb
-    balance [labels.step, s.predecessor_mem]
+    balance [labels.step, s.predecessor_mem] via [line r' jb]
 
 structure Rq_complement_budget_d (ω P U_t κ θ Λ J' : M.Domain) : Prop where
   cardinal : M.IsCardinal I θ
@@ -214,7 +212,7 @@ theoremₛ rq_checks_exact_l (CM) {ω P Q T U_t W τ κ Y H θ C J L e Λ x z}
     balance [checks.not_measured_l, pool.countably_complete_l, ei.1]
   · intro no
     obtain_dep ⟨K₀,S,A,d,labels⟩ :=
-      rq_bad_candidate_labels_l Z CM hw small power size oκ τκ pool pair space oθ bound charts no
+      (fillₛ rq_bad_candidate_labels_l via [])
     balance [rq_numbered_labels_l]
 
 /-- 原可数测度池为全部原树提供同一套地面编号、商表和互补节点公式。 -/
@@ -230,7 +228,7 @@ theoremₛ rq_measured_complements_l (CM) ..
   obtain_dep ⟨L,words,e,ei⟩ := ZF.fseq_countable_space_l I Z hw small
   obtainₛ V, prod := ⟪U_t × P⟫ using I
   obtain_dep ⟨B,bw⟩ := ZF.fseq_space_exists_l I Z hw V
-  obtain ⟨β,hβ⟩ := ZFC.cardinal_rep_l I CM B
+  obtainₛ β from ZFC.cardinal_rep_l I CM B
   obtain_dep ⟨g,gb⟩ := hβ.2.symm Z I
   obtain_dep ⟨θ,card,κθ,βθ⟩ : ∃ θ, M.IsCardinal I θ ∧ M.mem κ θ ∧ M.mem β θ := by
     rcases oκ.trichotomy Z.1 hβ.1.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp κ β) with eq | lt | gt
@@ -245,7 +243,7 @@ theoremₛ rq_measured_complements_l (CM) ..
   have ne : ∃ z, M.mem z θ := ⟨κ,κθ⟩
   have oθ := card.1
   have meas := pool.countably_complete_l wκ
-  obtain_dep ⟨C,J,charts⟩ := rq_pool_quotients_l Z CM hw oθ ne meas
+  obtain_dep ⟨C,J,charts⟩ := fillₛ rq_pool_quotients_l via []
   obtain_dep ⟨Λ,oΛ,sub,range⟩ := rq_label_alphabet_l Z CM oθ charts
   obtain ⟨z,zθ⟩ := ne
   obtainₛ Y, pair := ⟪ω × Λ⟫ using I

@@ -23,18 +23,18 @@ theoremₛ smdl_function_family_l {c X R D t} (model : Smdl_d I c X R) (ext : Wc
         ∃ g, M.mem g G ∧ ∀ s (x y : (smdl_structure_l I (R := R) model.2.1).Domain),
           Rd_entry_d s x.val t → (Rd_entry_d s y.val g ↔ Rd_entry_d x y f) := by
   let N := smdl_structure_l I (R := R) model.2.1
-  have en := smdl_extensional_l hZF model ext
-  let φ : Formula 1 3 := fn0_m (.bound 2) (.bound 1) .newest
-  let χ : Formula 1 3 := rd_entry0_m (.bound 1) .newest (.bound 2)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
-  have closed' : χ.FreeClosed := by simp -implicitDefEqProofs [χ]
-  let ρ : Env M 5 := ⟨Fin.cases t (Fin.cases D (Fin.cases d.val (Fin.cases R (fun _ => X)))), fun _ => X⟩
+  haveₛ en := smdl_extensional_l via []
+  let φ := set! (F B A) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫
+  let χ := set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  have closed : φ.FreeClosed := by closedₛ
+  have closed' : χ.FreeClosed := by closedₛ
+  let ρ := envₛ[t, D, d.val, R, X]
   let ψ : UnarySchema 5 := {
     code := closedₛ[by
       simp only [Formula.existsMem, Formula.forallMem, Definitional.Formula.FreeClosed]
       refine ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨?_, ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
         ⟨⟨rfl, rfl⟩, ⟨?_, ⟨?_, ?_⟩⟩⟩⟩⟩⟩⟩⟩
-      · exact rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      · exact rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (by rowₛ)
       · simp -implicitDefEqProofs
       · simp -implicitDefEqProofs
       · exact rr_rel_closed_l kpair_convention_l χ closed' _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))] Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
@@ -67,7 +67,7 @@ theoremₛ smdl_function_family_l {c X R D t} (model : Smdl_d I c X R) (ext : Wc
   have spec g := (gs g).trans (and_congr ((space g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) (sat g))
   refine ⟨G, spec, fun B f hfn => ?_⟩
-  obtain_dep ⟨g, fg, eval⟩ := smdl_function_l hZF model.2.1 en d B f hfn ft domain
-  exact ⟨g, (spec g).mpr ⟨fg, B, f, hfn, eval⟩, eval⟩
+  obtain_dep ⟨g, fg, eval⟩ := fillₛ smdl_function_l via [en]
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

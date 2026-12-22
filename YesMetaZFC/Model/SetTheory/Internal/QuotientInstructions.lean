@@ -33,8 +33,8 @@ theoremₛ Sq_compile_d.nor_l {a} (prog : Sfm_d I ω n F) (ra : M.PairMember I r
   obtain_dep ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   refine ⟨m₂,G₂,t₂,(h₀.comp I h₁).comp I h₂,fun f fe g gd rel keep => ?_⟩
   exact (gate Y S D g gd).trans ((not_congr (or_congr
-    ((h₁.sat_l I Z h₀.program h₀.root Y S D g).symm.trans (read₀ f fe g gd rel keep))
-    (read₁ f fe g gd rel keep))).trans (ssat_nor_l I Z prog ev ra op fe).symm)
+    ((h₁.sat_l I Z h₀.program h₀.root Y S D g).symm.trans (fillₛ read₀ via []))
+    (fillₛ read₁ via []))).trans (fillₛ ssat_nor_l via []).symm)
 
 include space sw par
 
@@ -50,7 +50,7 @@ theoremₛ sq_binary_l (φ : BinarySchema l) (is' : M.mem i s) (js : M.mem j s) 
     (Fin.cases jq (Fin.cases ip (fun u =>
       keep _ (par u).1 (par u).2.1 _ (par u).2.2)))).trans (BinarySchema.denote_iff φ σ p q).symm
 
-theoremₛ sq_unary_l (φ : UnarySchema l) (is' : M.mem i s) (base : Sfm_d I ω m G) :
+theoremₛ sq_unary_l (φ : UnarySchema l) (is' base) :
     ∃ m' H t, Sbuild_d I ω m G m' H t ∧ ∀ g, M.mem g D → Sq_keep_d I b s h g →
       ∀ p : V.Domain, M.PairMember I i p.val g → (Ssat_d I Y S D H m' t g ↔ φ.denote σ p) := by
   obtain_dep ⟨m',H,t,ext,read⟩ := sfm_template_l I Z hw base φ.code.erase φ.code.closed (Fin.cases i v) sw
@@ -65,13 +65,13 @@ variable {D₀ : UnarySchema l} {G₀ : BinarySchema l}
     (old : M.IsFunctionSpace I E ω X) (bs : M.MemberSubset b s)
 include read old bs
 
-theoremₛ Sq_compile_d.exists_l (prog : Sfm_d I ω n F) (ra : M.PairMember I r a F)
+theoremₛ Sq_compile_d.exists_l (prog ra)
     (op : Sop_d I 3 a i j) (ib : M.mem i b) (prev : Sq_compile_d I ω X R E Y S D J b s h n F j) :
     Sq_compile_d I ω X R E Y S D J b s h n F r := by
   have iw := hw.transitive (ZF.modelsKP Z) s sw i (bs i ib)
   intro m G base
   obtain_dep ⟨m₀,G₀,t₀,h₀,body⟩ := prev m G base
-  obtain_dep ⟨m₁,G₁,t₁,h₁,dom⟩ := sq_unary_l I Z hw sy space sw par D₀ (bs i ib) h₀.program
+  obtain_dep ⟨m₁,G₁,t₁,h₁,dom⟩ := fillₛ sq_unary_l via [D₀, bs i ib, h₀.program]
   obtain_dep ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
   obtain_dep ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
   obtain_dep ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
@@ -89,7 +89,7 @@ theoremₛ Sq_compile_d.exists_l (prog : Sfm_d I ω n F) (ra : M.PairMember I r 
       g' ((space g').mpr (ug.function_l I ((space g).mp gd) iw py))
       (rel.update_l I px uf ug) (keep.update_l I ib ug)
   apply (ex Y S D g gd).trans
-  apply Iff.trans _ (ssat_exists_l I Z prog ev ra op fe).symm
+  apply Iff.trans _ (fillₛ ssat_exists_l via []).symm
   constructor
   · rintro ⟨p,g',py,ug,sat⟩
     obtain ⟨⟨x,px⟩,yes⟩ := (entry py ug).mp sat

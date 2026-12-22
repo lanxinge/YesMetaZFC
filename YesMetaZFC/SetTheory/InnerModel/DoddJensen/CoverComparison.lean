@@ -54,7 +54,7 @@ theoremₛ extend_l {R} (no : ¬ Im_measurable_d Z)
   obtain_dep ⟨T, tm, reserve⟩ := g.toDj_lift_d.factor_reserve_l C hw inf
   obtainₛ W, un := ⟪T ∪ R⟫
   obtain_dep ⟨ν, ξ, N, p, L, D, V, G, P', H, F', h, prepared, cov, hit⟩ :=
-    bad.reduce_l C hw inf wm hd no (ZF.infinite_union_two_l I Z hw inf tm extra un) Ψ
+    (fillₛ bad.reduce_l via [ZF.infinite_union_two_l I Z hw inf tm extra un, Ψ])
   have pe : P' = P := Z.1.eq_of_same_members _ _ fun x => (h.basis x).trans (g.basis x).symm
   have fe : F' = F := Z.1.eq_of_same_members _ _ fun x => (h.targetPart x).trans (g.targetPart x).symm
   subst P' F'

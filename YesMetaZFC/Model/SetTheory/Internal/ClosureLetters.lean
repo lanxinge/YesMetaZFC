@@ -50,7 +50,7 @@ theoremₛ Cl_at_d.prefix_l {ω X T J K n m e u f v} (h : Cl_at_d ω X T J K m e
   intro a t q p k l s r x ha ht fq pair pk hk kl hl comp rpair lx
   have comp' : Cp0_d a m X q e s := ⟨comp.1,fun i hi => by
     obtain_dep ⟨j,hj,y,hy,ij,jy,iy⟩ := comp.2 i hi
-    exact ⟨j,sub j hj,y,hy,ij,move jy,iy⟩⟩
+    balance via []⟩
   exact h a t q p k l s r x ha ht (fq.mono_target_l sub) pair pk (sub k hk)
     (kl.elim fun p hp => ⟨p,hp.1,vu p hp.2⟩) (sub l hl) comp' rpair (move lx)
 
@@ -85,8 +85,8 @@ theoremₛ cl_branch_closed_l {ω X T Q D J K e u} (hw : M.IsOmega ω)
   obtain_dep ⟨q,cq⟩ := cp0_exists_l (ZF.modelsKP hZF) fs fi
   obtain_dep ⟨v,vpair⟩ := (I).total t q
   have vD := (tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l, cq.1]⟩,vpair⟩
-  obtain_dep ⟨k,hk,vk⟩ := index.2.1 v vD
-  obtain_dep ⟨l,hl,kl⟩ := fu.2.1 k hk
+  chaseₛ [index] at v as ⟨k,hk,vk⟩
+  chaseₛ [fu] at k as ⟨l,hl,kl⟩
   -- 全部输入位置、任务编号及指定输出位置有共同的内部自然数界。
   obtain_dep ⟨b,hb,qb⟩ := at_index_bound_l hZF hw hm cq.1
   obtain_dep ⟨a,ha,ba,ka⟩ := at_upper_l hZF hw hb hk
@@ -97,15 +97,15 @@ theoremₛ cl_branch_closed_l {ω X T Q D J K e u} (hw : M.IsOmega ω)
   have qn := qb.mono_target_l bn
   obtain_dep ⟨f,v',node,rf,rv⟩ := branch n hn
   have comp : Cp0_d m n X q f s := ⟨fs.mono_target_l sub,fun i hi => by
-    obtain_dep ⟨y,hy,iy⟩ := fs.2.1 i hi
-    obtain_dep ⟨j,hj,yj⟩ := fi.2.1 y hy
+    chaseₛ [fs] at i as ⟨y,hy,iy⟩
+    chaseₛ [fi] at y as ⟨j,hj,yj⟩
     have ij := (cq.value_l fs fi iy).mpr yj
-    exact ⟨j,(qn.bound_l ij).2,y,sub y hy,ij,(rf.2 j y).mpr ⟨(qn.bound_l ij).2,section' y j yj⟩,iy⟩⟩
-  obtain_dep ⟨y,hy,ly⟩ := eN.2.1 l hl
+    chaseₛ⟩
+  chaseₛ [eN] at l as ⟨y,hy,ly⟩
   -- 在这一节点完成检查，由原运算图的单值性识别所需输出。
   have py := node.check m t q v k l s p y hm ht qn vpair vk kn
     ((rv.2 k l).mpr ⟨kn,kl⟩) ln comp pair ((rf.2 l y).mpr ⟨ln,ly⟩)
-  exact (operations.2 p y x py px) ▸ hy
+  balance [operations.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -143,9 +143,9 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     have cs := cp0_mono_l sub comp
     obtain_dep ⟨p, pp⟩ := (I).total t s
     have hp := (domain p).mpr ⟨t, ht, s, (params s).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) cs.1⟩, pp⟩
-    obtain_dep ⟨x, _, px⟩ := operations.2.2 p hp
+    chaseₛ [operations] at p as ⟨x, _, px⟩
     have hx := closed x ⟨m, s, t, p, hm, fn0_function_l (ZF.modelsKP hZF) comp.1, ht, pp, px⟩
-    obtain_dep ⟨l, hl, xl⟩ := fi.2.1 x hx
+    chaseₛ [fi] at x as ⟨l, hl, xl⟩
     refine ⟨l, hl, ⟨t, q, m, s, p, x, pair, hm, fq, cs, pp, px, xl⟩, ?_⟩
     intro l' hl'
     obtain_dep ⟨t', q', m', s', p', x', pair', _, fq', comp', pp', px', xl'⟩ := hl'
@@ -159,7 +159,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     chaseₛ
   classical
   by_cases inhabited : ∃ v, M.mem v D
-  · obtain_dep ⟨v,hv⟩ := inhabited
+  · obtainₛ v from inhabited
     obtain_dep ⟨R,fr,retract⟩ := ZF.injection_retract_l I hZF index (fun _ h => h) hv
     have fr := fn0_of_function_l (ZF.modelsKP hZF) fr
     obtain_dep ⟨u,compU⟩ := cp0_exists_l (ZF.modelsKP hZF) fr (fn0_of_function_l (ZF.modelsKP hZF) ff)
@@ -175,7 +175,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     have ep := kpair_unique_l M hZF.1 pp' pp
     chaseₛ
   · obtain_dep ⟨z,_,hz⟩ := hw.1.1
-    obtainₛ u, fu, _ := ⟪ω ↦ z⟫ using I via hz
+    obtainₛ u, fu, _ := ⟪ω ↦ z⟫ using I
     refine ⟨u,by balance [fn0_of_function_l] ,fun m t q v _ _ _ _ _ hm ht fq pair _ _ _ _ _ _ _ => ?_⟩
     exact (inhabited ⟨v,(tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l]⟩,pair⟩⟩).elim
 
@@ -237,15 +237,15 @@ theoremₛ cl_tree_closed_l {ω X T Q D J K Y d h F A f} (hw : M.IsOmega ω)
     subst m
     exact ⟨p,q,node,(ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.enumeration) fe.1).mpr (dp.mono_l I de sub),
       (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.witnesses) fu.1).mpr (hq.mono_l I hu sub)⟩
-  obtain_dep ⟨N,range,sub,count,closed⟩ := cl_branch_closed_l hZF hw params tasks index operations
-    (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fu) finite
+  obtain_dep ⟨N,range,sub,count,closed⟩ := fillₛ cl_branch_closed_l via
+    [fn0_of_function_l (ZF.modelsKP hZF) fe, fn0_of_function_l (ZF.modelsKP hZF) fu]
   exact_pack ⟨e,u,N,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,de,hu,range,sub,count,closed⟩
 
 /-- 已完成的两个总图的每个有限前缀都通过原树检查。 -/
 theoremₛ cl_tree_branch_l {ω X T J K Y d h F A f e u}
     (fd fh space nodes ff) (de : Fseq_recode_d I d f e) (hu : Fseq_recode_d I h f u)
     (run : Cl_at_d ω X T J K ω e u) : Branch_d F A f := by
-  have fe := de.function_l I hZF fd ff
+  haveₛ fe := de.function_l via []
   intro p hp sub
   obtain_dep ⟨n,hn,fp⟩ := (space p).mp hp
   obtain_dep ⟨g,fg,dg⟩ := ZF.fseq_compose_l I hZF fd fp
@@ -285,8 +285,8 @@ theoremₛ cl_pair_maps_l {X W Y} (pair : M.IsCartesianProduct I Y X W) :
       · exact ⟨y,(sat false v y).mpr ⟨x,xy⟩⟩
       · exact ⟨x,(sat true v x).mpr ⟨y,xy⟩⟩
     · intro v _ x y hx hy
-      obtain_dep ⟨a,ha⟩ := (sat b v x).mp hx
-      obtain_dep ⟨c,hc⟩ := (sat b v y).mp hy
+      obtainₛ a from (sat b v x).mp hx
+      obtainₛ c from (sat b v y).mp hy
       cases b
       · exact (kpair_injective_l M ha hc).2
       · exact (kpair_injective_l M ha hc).1
@@ -310,8 +310,8 @@ theoremₛ cl_pair_word_l {X W Y d h n e u} (pair)
     ∃ x l, Rd_entry_d(i, x, e) ∧ Rd_entry_d(i, l, u) ∧ KPair_d(v, x, l)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨x, hx, ix⟩ := fe.2.1 i hi
-    obtain_dep ⟨l, hl, il⟩ := fu.2.1 i hi
+    chaseₛ [fe] at i as ⟨x, hx, ix⟩
+    chaseₛ [fu] at i as ⟨l, hl, il⟩
     obtain_dep ⟨v, pv⟩ := (I).total x l
     refine ⟨v, (pair v).mpr ⟨x, hx, l, hl, pv⟩, ⟨x, l, ix, il, pv⟩, ?_⟩
     rintro w ⟨y, k, iy, ik, pw⟩

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 规范参数：序数在前，基集参数居中，默认点在最后。 -/
-noncomputable def Pr_values_l {n m : Nat} (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain) :
+noncomputable defₛ Pr_values_l {n m} (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain) :
     Fin (n + m + 1) → M.Domain := Fin.lastCases u (Fin.addCases a b)
 
 /-- 内部序数加法在标准有限数码上与宿主自然数加法一致。 -/
@@ -33,15 +33,14 @@ theoremₛ pr_num_add_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
 
 /-- 真实拼接与补全一次给出全部规范坐标条目，并同时读取所有内部公式码。 -/
 theoremₛ wt_parameters_env_l (hZF) {ω c X B u N p s}
-    (hω) {n m} (a : Fin n → M.Domain) (b : Fin m → M.Domain)
-    (hN) (hs : Wt_seq_d I a s) (hp : Wt_seq_d I b p)
+    (hω) {n m} (a b hN) (hs : Wt_seq_d I a s) (hp : Wt_seq_d I b p)
     (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) B)
     (hBX : M.MemberSubset B X) (hu : M.mem u X) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧
       (∀ q, Mc_truth_d I ω c X B u N q p s ↔ Satisfies_d I ω c q f) ∧
       ∀ (i : Fin (n + m + 1)) k, Num_d i.val k → M.PairMember I k (Pr_values_l a b u i) f := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨P, hP⟩ := num_exists_l hKP m
+  obtainₛ P from num_exists_l hKP m
   have hn := num_mem_l hZF.1 hω hN
   have hm := num_mem_l hZF.1 hω hP
   have fs := hs.function_l I hKP hN ha
@@ -49,10 +48,10 @@ theoremₛ wt_parameters_env_l (hZF) {ω c X B u N p s}
   have fpX := hp.function_l I hKP hP (fun i => hBX (b i) (hb i))
   obtain_dep ⟨K, q, hk, add, fq, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm fs fpX
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF fq hu
-  have hK := pr_num_add_l I hZF hω hN hP add
+  haveₛ hK := pr_num_add_l via []
   have lift k x (edge : M.PairMember I k x q) : M.PairMember I k x f :=
-    (fill.2 k x).mpr ⟨hω.transitive hKP K hk k (fq.input_mem_of_pairMember edge),
-      Or.inl ⟨fq.input_mem_of_pairMember edge, edge⟩⟩
+    (fill.2 k x).mpr ⟨hω.transitive hKP K hk k (by chaseₛ),
+      Or.inl ⟨by chaseₛ, edge⟩⟩
   refine ⟨f, ff, fun _ => mc_truth_decode_l I hZF hω hm fp hk add fq head tail fill, ?_⟩
   intro i
   refine Fin.lastCases ?_ (fun j => ?_) i
@@ -72,9 +71,8 @@ theoremₛ wt_parameters_env_l (hZF) {ω c X B u N p s}
       simpa only [Pr_values_l, Fin.lastCases_castSucc, Fin.addCases_right] using eq ▸ lift l (b j) edge
 
 /-- 指定参数直接组成原关系结构上的有限赋值，列外也固定为默认点。 -/
-noncomputable def pr_env_l {X R : M.Domain} (hX : ∃ x, M.mem x X) {n m : Nat}
-    (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain)
-    (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) X) (hu : M.mem u X) :
+noncomputable defₛ pr_env_l {X R} (hX : ∃ x, M.mem x X) {n m}
+    (a b u ha) (hb : ∀ i, M.mem (b i) X) (hu) :
     Env (smdl_structure_l I (R := R) hX) (n + m + 1) where
   bound i := ⟨Pr_values_l a b u i, by
     refine Fin.lastCases ?_ (fun j => ?_) i
@@ -94,7 +92,7 @@ theoremₛ pr_compile_read_l (hZF) {ω c X R B u N p s q l F k}
     Mc_truth_d I ω c X B u N q p s ↔ Definitional.Semantics.satisfies Semantics.interpretation
       (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu) φ := by
   obtain_dep ⟨f, ff, truth, entries⟩ := wt_parameters_env_l I hZF hω a b hN hs hp ha hb hBX hu
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   exact (truth q).trans ((satisfies_decode_l I hZF.1 hM hq hE).trans
     (compile X R hM.2.1 E hE f ((hE f).mpr ff)
       (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu)

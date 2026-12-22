@@ -26,14 +26,14 @@ theoremₛ strict_l (a : M.PairMember I α ξ f) (b : M.PairMember I β γ f) :
   have fn := cf.isSetFunctionFromTo
   have mono : M.IsNondecreasingOrdinalSequence I f ρ :=
     ⟨cf.isIncreasing.1,fun i ir j jr ij x y ix jy => .inr (cf.isIncreasing.2 i ir j jr ij x y ix jy)⟩
-  exact ⟨fun ab => cf.isIncreasing.2 α (fn.input_mem_of_pairMember a) β
-    (fn.input_mem_of_pairMember b) ab ξ γ a b,mono.reflect_l I k a b⟩
+  exact ⟨fun ab => cf.isIncreasing.2 α (by chaseₛ) β
+    (by chaseₛ) ab ξ γ a b,mono.reflect_l I k a b⟩
 
 include cont
 
 theoremₛ prefix_club_l (lim : M.IsLimitOrdinal γ) (gb : M.PairMember I γ β f) :
     ∃ D, Oc_club_d β D ∧ ∀ x, M.mem x D ↔ ∃ i, M.mem i γ ∧ M.PairMember I i x f := by
-  obtain_dep ⟨g,D,res,ran,cof⟩ := ZF.cf_normal_prefix_l I cf cont lim gb
+  obtain_dep ⟨g,D,res,ran,cof⟩ := fillₛ ZF.cf_normal_prefix_l via []
   have normal : M.IsContinuousOrdinalSequence I g γ := by
     refine ⟨cof.isIncreasing.1,?_⟩
     rintro i ig x ⟨li,ix⟩
@@ -42,10 +42,10 @@ theoremₛ prefix_club_l (lim : M.IsLimitOrdinal γ) (gb : M.PairMember I γ β 
     refine ⟨a,B,⟨r.1,fun z v => ?_⟩,b,un⟩
     exact (r.2 z v).trans (and_congr_right fun zi =>
       ((res.2 z v).trans (and_iff_right (lim.1.transitive i ig z zi))).symm)
-  exact ⟨D,oc_normal_range_club_l I Z cof normal ran,
+  exact ⟨D,(fillₛ oc_normal_range_club_l via []),
     fun x => (ran x).trans (exists_congr fun i => res.2 i x)⟩
 
-theoremₛ prefix_cf_l (cg : M.IsCofinality I μ γ) (gb : M.PairMember I γ β f) :
+theoremₛ prefix_cf_l (cg : M.IsCofinality I μ γ) (gb) :
     M.IsCofinality I μ β := by
   obtain_dep ⟨_,seq⟩ := cg.hasCofinalSequence
   obtain_dep ⟨g,_,_,_,p⟩ := ZF.cf_normal_prefix_l I cf cont seq.isLimitOrdinal gb
@@ -53,12 +53,12 @@ theoremₛ prefix_cf_l (cg : M.IsCofinality I μ γ) (gb : M.PairMember I γ β 
   have weak : M.IsCofinalNondecreasingOrdinalSequence I g γ β :=
     ⟨p.1,⟨p.isIncreasing.1,fun i hi j hj ij x y ix jy =>
       .inr (p.isIncreasing.2 i hi j hj ij x y ix jy)⟩,p.2.2⟩
-  exact (weak.cofinality_eq_lengthCofinality Z I cg cv).symm ▸ cv
+  balance [weak.cofinality_eq_lengthCofinality]
 
 theoremₛ acc_image_l (pre : Ev_preimage_d I f D C)
-    (gb : M.PairMember I γ β f) (acc : Oc_acc_d C γ) : Oc_acc_d D β := by
+    (gb) (acc : Oc_acc_d C γ) : Oc_acc_d D β := by
   have fn := cf.isSetFunctionFromTo
-  have gr := fn.input_mem_of_pairMember gb
+  chaseₛ as gr : M.mem γ ρ
   have o := cf.isIncreasing.1.1.1
   obtain_dep ⟨R,club,read⟩ := cf.prefix_club_l I Z cont (acc.limit_l (o.mem gr)) gb
   have next x (xb : M.mem x β) : ∃ y, M.mem y β ∧ M.mem x y ∧ M.mem y D := by
@@ -74,25 +74,24 @@ theoremₛ acc_image_l (pre : Ev_preimage_d I f D C)
   obtain_dep ⟨z,_,iz⟩ := fn.2.2 i (o.transitive γ gr i ig)
   exact ⟨⟨z,(cf.strict_l I Z iz gb).mp ig,(pre.mem_l I fn.1 iz).mp ic⟩,next⟩
 
-theoremₛ prefix_acc_l {R} (lim : M.IsLimitOrdinal γ) (gb : M.PairMember I γ β f)
+theoremₛ prefix_acc_l {R} (lim gb)
     (cover : ∀ i y, M.PairMember I i y f → M.mem y R) : Oc_acc_d R β := by
-  obtain_dep ⟨D,cd,r⟩ := cf.prefix_club_l I Z cont lim gb
+  obtain_dep ⟨D,cd,r⟩ := fillₛ cf.prefix_club_l via []
   have sub : M.MemberSubset D R := fun x xd =>
     ((r x).mp xd).elim fun i h => cover i x h.2
   obtain_dep ⟨i,ig⟩ := lim.2.1
   obtain_dep ⟨y,_,iy⟩ := cf.isSetFunctionFromTo.2.2 i (cf.isIncreasing.1.1.1.transitive γ
-    (cf.isSetFunctionFromTo.input_mem_of_pairMember gb) i ig)
+    (by chaseₛ [cf.isSetFunctionFromTo]) i ig)
   exact ⟨⟨y,(cf.strict_l I Z iy gb).mp ig,cover i y iy⟩,
     fun x xb => (cd.2 x xb).imp fun y h => ⟨cd.1.1 y h.1,h.2,sub y h.1⟩⟩
 
 /-- 共尾度不可数时，目标 club 与值域初段有任意高的共同积点。 -/
-theoremₛ preimage_club_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (cg : M.IsCofinality I μ γ)
-    (gb : M.PairMember I γ β f) (club : Oc_club_d β D) (pre : Ev_preimage_d I f D C) :
+theoremₛ preimage_club_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (cg gb) (club : Oc_club_d β D) (pre) :
     Oc_club_d γ C := by
   have fn := cf.isSetFunctionFromTo
   obtain_dep ⟨_,seq⟩ := cg.hasCofinalSequence
   obtain_dep ⟨R,cr,r⟩ := cf.prefix_club_l I Z cont seq.isLimitOrdinal gb
-  have cb := cf.prefix_cf_l I Z cont cg gb
+  haveₛ cb := cf.prefix_cf_l via []
   have ir i (ig : M.mem i γ) := cf.isIncreasing.1.1.1.transitive γ (fn.input_mem_of_pairMember gb) i ig
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro i ic
@@ -110,14 +109,14 @@ theoremₛ preimage_club_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (cg : M.IsCofi
     exact ⟨j,(pre.mem_l I fn.1 jy).mpr (club.1.2 y yb ad),(cf.strict_l I Z ix jy).mpr xy⟩
 
 omit cont in
-theoremₛ preimage_cut_l {S T} (pre : Ev_preimage_d I f D C) (gb : M.PairMember I γ β f)
+theoremₛ preimage_cut_l {S T} (pre gb)
     (cut : ∀ x, M.mem x S ↔ M.mem x C ∧ M.mem x γ)
     (cut' : ∀ x, M.mem x T ↔ M.mem x D ∧ M.mem x β) : Ev_preimage_d I f T S := by
   intro i
   refine (cut i).trans ⟨?_,?_⟩
   · rintro ⟨ic,ig⟩
     obtain_dep ⟨y,yd,iy⟩ := (pre i).mp ic
-    exact ⟨y,(cut' y).mpr ⟨yd,(cf.strict_l I Z iy gb).mp ig⟩,iy⟩
+    balance [cf.strict_l]
   · rintro ⟨y,yt,iy⟩
     obtain ⟨yd,yb⟩ := (cut' y).mp yt
     exact ⟨(pre i).mpr ⟨y,yd,iy⟩,(cf.strict_l I Z iy gb).mpr yb⟩

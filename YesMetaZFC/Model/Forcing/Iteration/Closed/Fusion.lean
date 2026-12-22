@@ -45,14 +45,14 @@ theoremₛ row_cl_thread_l {ω δ F G b β D V f A α B R p}
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   have hob := hZFC.1.eq_of_same_members o b (fun x => iff_of_false (ho x) (h.empty x))
   have hbω := hob ▸ hoω
-  obtain_dep ⟨ξ₀, hξ₀β, hξ₀⟩ := hAF.2.2 b hbω
-  obtain ⟨B₀, hB₀⟩ := (h.conditions.2.2 ξ₀).mp (idx hξ₀)
-  obtain ⟨R₀, hR₀⟩ := (h.relations.2.2 ξ₀).mp (idx hξ₀)
+  chaseₛ [hAF] at b as ⟨ξ₀, hξ₀β, hξ₀⟩
+  obtainₛ B₀ from (h.conditions.2.2 ξ₀).mp (idx hξ₀)
+  obtainₛ R₀ from (h.relations.2.2 ξ₀).mp (idx hξ₀)
   obtain_dep ⟨q₀, hq₀, hpq₀, hq₀f⟩ := row_cl_project_l hZF (ha b ξ₀ hξ₀)
-    (h.links ξ₀ β B₀ R₀ D V hB₀ hR₀ hD hV (hA.1.1.transitive.memberSubset hξ₀β))
+    (fillₛ h.links .. hB₀ hR₀ hD hV (hA.1.1.transitive.memberSubset hξ₀β))
     (hPast ξ₀ hξ₀β α B R B₀ R₀ (ha b ξ₀ hξ₀) hB hR hB₀ hR₀) hf hp hpf
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push f).push A
-  let θ : BinarySchema 4 := { code := closedₛ row_cl_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let θ : BinarySchema 4 := { code := closedₛ set! (q i A f G F) ⟪⌜row_cl_at_m⌝ₚ(F, G, f, A, i, q)⟫ }
   let φ : UnarySchema 6 := {
     code := closedₛ .existsE (.conj (entry_m (.bound 3) .newest (.bound 4))
       (Formula.isRestriction kpair_convention_l (.bound 2) (.bound 1) .newest)) }
@@ -67,9 +67,9 @@ theoremₛ row_cl_thread_l {ω δ F G b β D V f A α B R p}
       obtain_dep ⟨ξ, B', R', hiξ, hB', hR', hqB, hqf⟩ := (hθ i q).mp hq
       obtain_dep ⟨j', hij', hj'⟩ := hω.1.2 i hi
       have hj : M.mem j ω := Structure.SuccessorOf.eq hZFC.1 hij' hij ▸ hj'
-      obtain_dep ⟨ζ, hζβ, hjζ⟩ := hAF.2.2 j hj
-      obtain_dep ⟨C, hC⟩ := (h.conditions.2.2 ζ).mp (idx hjζ)
-      obtain_dep ⟨T, hT⟩ := (h.relations.2.2 ζ).mp (idx hjζ)
+      chaseₛ [hAF] at j as ⟨ζ, hζβ, hjζ⟩
+      obtainₛ C from (h.conditions.2.2 ζ).mp (idx hjζ)
+      obtainₛ T from (h.relations.2.2 ζ).mp (idx hjζ)
       have hξζ := (hA.1.1.mem hζβ).transitive.memberSubset (hA.isIncreasing.2 i hi j hj hij.predecessor_mem ξ ζ hiξ hjζ)
       obtain_dep ⟨r, hr, hqr, hrf⟩ := row_cl_project_l hZF hξζ
         (h.links ζ β C T D V hC hT hD hV (hA.1.1.transitive.memberSubset hζβ))
@@ -118,14 +118,14 @@ private theoremₛ row_cl_coherent_l {ω δ F G b β f A X Q}
       exact ⟨C, hC⟩
     · exact fun o ho _ _ _ _ hi => (ho i hi).elim
     · intro j hj ih k hjk γ q hkγ hkq hik
-      obtain_dep ⟨ξ, hξβ, hjξ⟩ := hAF.2.2 j hj
-      obtain_dep ⟨r, _, hjr⟩ := hQ.2.2 j hj
-      have hrq := hs j k r q ξ hjk hjr hkq hjξ
+      chaseₛ [hAF] at j as ⟨ξ, hξβ, hjξ⟩
+      chaseₛ [hQ] at j as ⟨r, _, hjr⟩
+      haveₛ hrq := hs .. hjk hjr hkq hjξ
       rcases (hjk i).mp hik with hij | he
       · exact (ih ξ r hjξ hjr hij).comp_l hrq ((hA.1.1.mem hξβ).transitive.memberSubset
           (hA.isIncreasing.2 i (hAF.input_mem_of_pairMember hiα) j hj hij α ξ hiα hjξ))
       · have he := hZF.1.eq_of_same_members i j he
-        chaseₛ
+        balance via []
   intro i j α γ p q hiα hjγ hip hjq hαγ
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (hQ.input_mem_of_pairMember hip)
       j (hQ.input_mem_of_pairMember hjq) with he | hij | hji
@@ -133,7 +133,7 @@ private theoremₛ row_cl_coherent_l {ω δ F G b β f A X Q}
     subst j
     exact hQ.1.2 i p q hip hjq ▸ self (rows hiα hip) (fun _ h => h)
   · balance [earlier, hQ.input_mem_of_pairMember]
-  · have hqp := earlier j γ q hjγ hjq i (hQ.input_mem_of_pairMember hip) α p hiα hip hji
+  · haveₛ hqp := earlier via [hQ.input_mem_of_pairMember hip]
     have he := hqp.eq hZF.1 (self (rows hiα hip) hαγ)
     exact he.symm ▸ self (rows hiα hip) (fun _ h => h)
 
@@ -164,19 +164,19 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
   have hAI := hA.isSetInjectionFromTo hZF I₀
   have hβδ := (h.conditions.2.2 β).mpr ⟨D, hD⟩
   have coh := row_cl_coherent_l hZF hω h hA hQ hv hs
-  obtainₛ J, hJ := ⟪ranₛ(A)⟫
+  letₛ J := ⟪ranₛ(A)⟫
   have hAJ : M.IsSetFunctionFromTo I₀ A ω J := ⟨hAF.1, hAF.2.1, fun i hi => by
-    obtain_dep ⟨ξ, _, hiξ⟩ := hAF.2.2 i hi
+    chaseₛ [hAF] at i as ⟨ξ, _, hiξ⟩
     exact ⟨ξ, (hJ ξ).mpr ⟨i, hiξ⟩, hiξ⟩⟩
   have hCount : M.CardinalLessOrEqual I₀ J ω := ZFC.surjection_bound_l I₀ hZFC hAJ (fun ξ hξ => by
     obtain ⟨i, hiξ⟩ := (hJ ξ).mp hξ
-    exact ⟨i, hAF.input_mem_of_pairMember hiξ, hiξ⟩)
+    chaseₛ)
   have hcof := hA.range_isCofinalSubset hZFC.1 hJ
   obtainₛ (point) W, hW, hw := ⟪ξ ∈ J ↦ p ∈ X | ∃ i, Entry_d(i, ξ, A) ∧ Entry_d(i, p, Q)⟫ using I₀
   case value =>
     intro ξ hξ
     obtain ⟨i, hiξ⟩ := (hJ ξ).mp hξ
-    obtain_dep ⟨p, hp, hip⟩ := hQ.2.2 i (hAF.input_mem_of_pairMember hiξ)
+    chaseₛ [hQ] at i as ⟨p, hp, hip⟩
     refine ⟨p, hp, ⟨i, hiξ, hip⟩, ?_⟩
     intro q hq
     obtain_dep ⟨j, hjξ, hjq⟩ := hq
@@ -208,15 +208,15 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
   refine (hl.relation q r).mpr ⟨hq, hfs j r hjr, fun ζ Rζ hRζ u v hu hv => ?_⟩
   obtain ⟨hζβ, hRζ⟩ := (hG.2 ζ Rζ).mp hRζ
   have hζδ := h.conditions.1.transitive β hβδ ζ hζβ
-  obtain ⟨Bζ, hBζ⟩ := (h.conditions.2.2 ζ).mp hζδ
+  obtainₛ Bζ from (h.conditions.2.2 ζ).mp hζδ
   obtain_dep ⟨ξ, hξJ, hζξ⟩ := (hcof.2.2 ζ).mp hζβ
-  obtain_dep ⟨p, _, hξp⟩ := hW.2.2 ξ hξJ
+  chaseₛ [hW] at ξ as ⟨p, _, hξp⟩
   obtain_dep ⟨Bξ, Rξ, hBξ, hRξ, hpB, hpf⟩ := info hξp
   have hξβ := hcof.2.1 ξ hξJ
   have hζξ := (hA.1.1.mem hξβ).transitive.memberSubset hζξ
-  have k := h.links ξ β Bξ Rξ D V hBξ hRξ hD hV (hA.1.1.transitive.memberSubset hξβ)
+  haveₛ k := h.links via [hA.1.1.transitive.memberSubset hξβ]
   obtain_dep ⟨a, ha, har⟩ := k.restrict r (hfs j r hjr)
-  exact (h.links ζ ξ Bζ Rζ Bξ Rξ hBζ hRζ hBξ hRξ hζξ).mono p a u v hpB ha
+  exact (fillₛ h.links .. hBζ hRζ hBξ hRξ hζξ).mono p a u v hpB ha
     ((hpre ξ p hξp).1.trans hu hζξ) (har.trans hv hζξ) (hpf j r a hjr har)
 
 end YesMetaZFC.Model.Forcing.Internal

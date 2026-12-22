@@ -40,7 +40,7 @@ theoremₛ kq_sample_eq_l {ω V H o a k i b}
     (iw : M.mem i ω) (bw : M.mem b ω) (h : Kq_address_d V H a i b) : k = i := by
   rcases sample with ⟨d,dw,p,pV,ap,pd⟩ | ⟨_,no⟩
   · obtain_dep ⟨q,qV,aq,qb⟩ := h
-    exact (kpair_injective_l M (fn.2 a p q ap aq ▸ pd) qb).1
+    chaseₛ
   · exact (no i iw b bw h).elim
 
 /-- 槽图的有限列表作为实际集合，给每个参数编号绑定同一张逐项读图。 -/
@@ -87,14 +87,14 @@ theoremₛ kq_expected_read_l {ω V H G F x a b k d o : M.Domain} {n : Nat}
   refine or_congr Iff.rfl ⟨?_,?_⟩
   · rintro ⟨p,pG,g,gF,j,jw,y,yw,pbg,aj,dy⟩
     obtain ⟨i,bi,rfl⟩ := (chart b g).mp ⟨p,pG,pbg⟩
-    have eq := kq_sample_eq_l Z fn sample jw yw aj
+    haveₛ eq := kq_sample_eq_l via []
     subst j
     exact ⟨i,bi,(kq_slot_link_read_l Z (fr i) fx (frc i)).mpr
       ⟨k,y,d,jw,yw,(fx.bound_l kd).2,aj,kd,dy⟩⟩
   · rintro ⟨i,bi,h⟩
     obtain_dep ⟨p,pG,pf⟩ := (chart b (f i)).mpr ⟨i,bi,rfl⟩
     obtain_dep ⟨j,y,u,jw,yw,_,aj,ju,uy⟩ := (kq_slot_link_read_l Z (fr i) fx (frc i)).mp h
-    have eq := kq_sample_eq_l Z fn sample jw yw aj
+    haveₛ eq := kq_sample_eq_l via []
     subst j
     have eq := (fn0_function_l K fx).1.2 k u d ju kd
     exact_pack ⟨p,pG,f i,fin i,k,jw,y,yw,pf,aj,eq ▸ uy⟩
@@ -117,7 +117,7 @@ set_predicate Kq_domain_fail_d / kq_domain_fail_m (A H t D one a j b) in M using
 set_predicate Kq_root_fail_d / kq_root_fail_m (A H t q one j b) in M using (Extensional M) :=
   ⟪Nr_tag_coord_d(A,H,t,q,j) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(b,one)⟫
 
-noncomputable def kq_domain_rule_m (ω A H t D one : M.Domain) : Af_rule M where
+noncomputable defₛ kq_domain_rule_m (ω A H t D one : M.Domain) : Af_rule M where
   arity := 3
   parameters := 5
   carrier := ω
@@ -128,7 +128,7 @@ noncomputable def kq_domain_rule_m (ω A H t D one : M.Domain) : Af_rule M where
   bounded := .conj (nr_tag_coord_delta_l ..) (.neg (.iff (.atom ..) (.mem ..)))
   queries := [(1,2)]
 
-noncomputable def kq_root_rule_m (ω A H t q one : M.Domain) : Af_rule M where
+noncomputable defₛ kq_root_rule_m (ω A H t q one : M.Domain) : Af_rule M where
   arity := 2
   parameters := 5
   carrier := ω
@@ -138,14 +138,14 @@ noncomputable def kq_root_rule_m (ω A H t q one : M.Domain) : Af_rule M where
   bounded := .conj (nr_tag_coord_delta_l ..) (.neg (.atom ..))
   queries := [(0,1)]
 
-theoremₛ kq_domain_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω A H t D one : M.Domain) :
+theoremₛ kq_domain_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω A H t D one) :
     (kq_domain_rule_m ω A H t D one).image_m e = kq_domain_rule_m (e ω) (e A) (e H) (e t) (e D) (e one) := by
   have args : e ∘ (fun i : Fin 5 => [A,H,t,D,one].get i) = fun i => [e A,e H,e t,e D,e one].get i :=
     funext fun i => nr_list_arg_image_l e [A,H,t,D,one] i
   simp only [Af_rule.image_m,kq_domain_rule_m,args]
   rfl
 
-theoremₛ kq_root_rule_image_l {N : Structure.{v}} (e) (ω A H t q one : M.Domain) :
+theoremₛ kq_root_rule_image_l {N : Structure.{v}} (e ω A H t q one) :
     (kq_root_rule_m ω A H t q one).image_m e = kq_root_rule_m (e ω) (e A) (e H) (e t) (e q) (e one) := by
   have args : e ∘ (fun i : Fin 5 => [A,H,t,q,one].get i) = fun i => [e A,e H,e t,e q,e one].get i :=
     funext fun i => nr_list_arg_image_l e [A,H,t,q,one] i
@@ -159,7 +159,7 @@ theoremₛ kq_tag_read_l {ω A H E S t q f one}
     (key : ∀ r, KPair_d M r t q → M.mem r A) :
     ∃ j b, M.mem j ω ∧ M.mem b ω ∧ Nr_tag_coord_d A H t q j ∧ Rd_entry_d j b f ∧
       (b = one ↔ Nr_tag_value_d A H f t q one) := by
-  obtain_dep ⟨b,j,c,jb⟩ := nr_tag_value_exists_l (I).total num iso ff key
+  obtain_dep ⟨b,j,c,jb⟩ := fillₛ nr_tag_value_exists_l via [(I).total]
   obtain_dep ⟨jw,bw⟩ := ff.bound_l jb
   exact_pack ⟨j,b,jw,bw,c,jb,⟨fun h => ⟨j,c,h ▸ jb⟩,fun h => nr_tag_value_unique_l Z.1 iso ff ⟨j,c,jb⟩ h⟩⟩
 
@@ -231,7 +231,7 @@ set_predicate Kq_edge_fail_d / kq_edge_fail_m (ω D V H G F L N t o one a b i u 
         ¬ (Formula.satisfies_extensionalEq_iff_eq(s,one) ↔ Kq_expected_d(ω,V,H,G,F,a,b,d))⟫
 
 /-- 一个失败只读两个配对字母。第一个读取输入，第二个读取证书的边位。 -/
-noncomputable def kq_edge_rule_m (ω D V H G F L N t o one : M.Domain) : Af_rule M where
+noncomputable defₛ kq_edge_rule_m (ω D V H G F L N t o one : M.Domain) : Af_rule M where
   arity := 6
   parameters := 11
   carrier := ω
@@ -247,7 +247,7 @@ noncomputable def kq_edge_rule_m (ω D V H G F L N t o one : M.Domain) : Af_rule
       (.conj (kq_pair_delta_l ..) (.neg (.iff (.atom ..) (kq_expected_delta_l ..))))))))
   queries := [(2,3),(4,5)]
 
-theoremₛ kq_edge_rule_image_l {E : Structure.{v}} (e : M.Domain → E.Domain) (ω D V H G F L N t o one : M.Domain) :
+theoremₛ kq_edge_rule_image_l {E : Structure.{v}} (e : M.Domain → E.Domain) (ω D V H G F L N t o one) :
     (kq_edge_rule_m ω D V H G F L N t o one).image_m e =
       kq_edge_rule_m (e ω) (e D) (e V) (e H) (e G) (e F) (e L) (e N) (e t) (e o) (e one) := by
   have args : e ∘ (fun i : Fin 11 => [ω,D,V,H,G,F,L,N,t,o,one].get i) =
@@ -275,14 +275,14 @@ theoremₛ kq_edge_rule_test_l {ω D V H G F L N t o one E S x f p}
   constructor
   · intro no a b aD bD q qab i d ai id
     have iw := (fx.bound_l id).1
-    obtain_dep ⟨v,vw,iv⟩ := ff.2.1 i iw
+    chaseₛ [ff] at i as ⟨v,vw,iv⟩
     obtain_dep ⟨u,uw,du⟩ := np_total_l I digits (fx.bound_l id).2 vw
     have iu := (rp.2 i u).mpr ⟨d,v,id,iv,du⟩
     obtain_dep ⟨r,tr⟩ := (I).total t q
     have qV := (keys a b q r (sub a aD) (sub b bD) qab tr).1
     obtain_dep ⟨j,s,jw,sw,c,js,se⟩ := kq_tag_read_l Z num iso ff (fun r h =>
       (keys a b q r (sub a aD) (sub b bD) qab h).2)
-    obtain_dep ⟨y,yw,jy⟩ := fx.2.1 j jw
+    chaseₛ [fx] at j as ⟨y,yw,jy⟩
     obtain_dep ⟨w,ww,yws⟩ := np_total_l I digits yw sw
     have jw₀ := (rp.2 j w).mpr ⟨y,s,jy,js,yws⟩
     refine se.symm.trans (Classical.byContradiction fun bad => no ?_)

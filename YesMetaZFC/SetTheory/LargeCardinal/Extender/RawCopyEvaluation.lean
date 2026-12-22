@@ -32,7 +32,7 @@ private theoremₛ Er_eval_d.class_l
       Er_frame_d I ω L N T ξ.val e.val z Y S k α o n m.val a.val d.val v D i t y U₀ G q C₀ W₀ ∧
       KPair_d M x α B ∧ Rd_entry_d x E r ∧ M.mem B C₀ ∧ M.mem g B ∧
       Rf_fun_d I Y S y f' ∧ Rc_graph_d I Y S t f' g := by
-  obtain_dep ⟨_, _, _, _, _, _, _, x₀, B₀, pair₀, _, hxE⟩ := value.read_l hZF numbers en u a f d b code ff pair
+  obtain_dep ⟨_, _, _, _, _, _, _, x₀, B₀, pair₀, _, hxE⟩ := fillₛ value.read_l via []
   obtain_dep ⟨α₀, B₁, pair₁, o, _, _, hao, _, _⟩ := (system.nodes x₀).mp (limit.projection.bound_l hxE).1
   obtain ⟨eqα, eqB⟩ := kpair_injective_l M pair₁ pair₀
   subst α₀ B₁
@@ -43,16 +43,16 @@ private theoremₛ Er_eval_d.class_l
   have eq := (show Rr_finite_d I ω L N T z α a₀ from ⟨n, m₀, hn, fα, hnm, fn, ga⟩).unique_l hZF numbers en code
   subst a₀
   let m₁ : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain :=
-    ⟨m₀, numbers.injection.1.output_mem_of_pairMember hnm⟩
-  obtain_dep ⟨_, fm⟩ := (rf_fun_native_l I ⟨w, numbers.member⟩ en m₁ a).mp fn
+    ⟨m₀, by chaseₛ [numbers.injection.1]⟩
+  obtain_dep ⟨_, fm⟩ := (fillₛ rf_fun_native_l .. en m₁ a).mp fn
   have eq : m₀ = m.val := congrArg Subtype.val (fm.domain_eq_l en fa)
   subst m₀
   let d₁ : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain := ⟨d₀, space.elim fun h _ => h 0⟩
-  have actual := (er_space_native_l I ⟨w, numbers.member⟩ en ξ m d₁).mp space
+  have actual := (fillₛ er_space_native_l .. en ξ m d₁).mp space
   have eq : d₀ = d.val := congrArg Subtype.val (en.eq_of_same_members d₁ d (fun s => (actual s).trans (ds s).symm))
   subst d₀
   have inside s (hs : M.mem s D) : M.mem s Γ := (carrier s).mpr
-    ⟨((dc s).mp hs).1, trans d ((carrier d.val).mp (fk.1.input_mem_of_pairMember hdy)).2
+    ⟨((dc s).mp hs).1, trans d ((carrier d.val).mp (by chaseₛ)).2
       ⟨s, ((dc s).mp hs).1⟩ ((dc s).mp hs).2⟩
   have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk.1 inside)
   obtain_dep ⟨ff', g, graph, x, B, px, hgB, hxE⟩ := fillₛ value.function_l via []
@@ -93,7 +93,7 @@ theoremₛ Er_eval_d.copy_node_l
     M.mem E C ∧ ∃ x, Rd_entry_d x E q ∧
       Er_node_d I ω L N T ξ.val e.val z X R k L' N' T' ξ'.val e'.val z' Y S k' π σ q' x E' := by
   obtain_dep ⟨o, n₀, v, D, i, t, y, U₀, G, p₀, C₀, W₀, B, x, g, frame, px, hxE, hB, hg, fn, graph⟩ :=
-    value.class_l hZF numbers en nx ex U u a f m d b ξ ℓ e trans carrier fk pred code fa ds ff pair hbb hff system limit
+    (fillₛ value.class_l via [])
   obtain_dep ⟨o', n₁, v', D', i', t', y', U₁, G', p₁, C₁, W₁, B', x', g', frame', px', hxE', hB', hg', _, graph'⟩ :=
     (fillₛ value'.class_l via [])
   have eq := frame.2.1.domain_eq_l hZF.1 sa

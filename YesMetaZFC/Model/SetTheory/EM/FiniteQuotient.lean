@@ -15,23 +15,23 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 variable {G : Type v} {T : M.Domain}
 
 /-- 等价只比较真实取值；随后由唯一值定理识别为相同的值。 -/
-noncomputable def wt_setoid_l (K : M.Domain) (ρ : G → M.Domain) : Setoid (Wt_term_m G {l // M.mem l T}) where
+noncomputable defₛ wt_setoid_l (K : M.Domain) (ρ : G → M.Domain) : Setoid (Wt_term_m G {l // M.mem l T}) where
   r s t := ∀ x, Wt_eval_d I K ρ s x ↔ Wt_eval_d I K ρ t x
   iseqv := ⟨fun _ _ => Iff.rfl, fun h x => (h x).symm, fun h k x => (h x).trans (k x)⟩
 
 noncomputable abbrev Wt_carrier_l (K : M.Domain) (ρ : G → M.Domain) := Quotient (wt_setoid_l I (T := T) K ρ)
 
-noncomputable def wt_class_l (K : M.Domain) (ρ : G → M.Domain) (t : Wt_term_m G {l // M.mem l T}) :
+noncomputable defₛ wt_class_l (K ρ) (t : Wt_term_m G {l // M.mem l T}) :
     Wt_carrier_l I (T := T) K ρ := Quotient.mk _ t
 
 /-- 命题值沿商下降；无需选取项代表。 -/
-noncomputable def Wt_value_d (K : M.Domain) (ρ : G → M.Domain) (q : Wt_carrier_l I (T := T) K ρ)
+noncomputable defₛ Wt_value_d (K ρ) (q : Wt_carrier_l I (T := T) K ρ)
     (x : M.Domain) : Prop :=
   Quotient.lift (s := wt_setoid_l I (T := T) K ρ)
     (fun t => Wt_eval_d I K ρ t x) (fun _ _ h => propext (h x)) q
 
 theoremₛ wt_value_unique_l (hE : Extensional M) {K} (hK : M.IsSetFunction I K)
-    (ρ : G → M.Domain) (q : Wt_carrier_l I (T := T) K ρ) {x y}
+    (ρ q) {x y}
     (hx : Wt_value_d I K ρ q x) (hy : Wt_value_d I K ρ q y) : x = y := by
   induction q using Quotient.inductionOn with
   | h t => exact wt_eval_unique_l I hE hK ρ t hx hy
@@ -59,21 +59,20 @@ theoremₛ wt_value_eq_l (hE) .. (hK ρ) (q r : Wt_carrier_l I (T := T) K ρ) {x
         fun ht => (wt_eval_unique_l I hE hK ρ t hy ht) ▸ hx⟩
 
 /-- 无函数符号的实际项商结构；非空性只要求确实有一个项。 -/
-noncomputable def wt_structure_l (K R : M.Domain) (ρ : G → M.Domain)
+noncomputable defₛ wt_structure_l (K R : M.Domain) (ρ)
     (hne : Nonempty (Wt_term_m G {l // M.mem l T})) : Structure.{max u v} where
   Domain := Wt_carrier_l I (T := T) K ρ
   nonempty := hne.elim fun t => ⟨wt_class_l I K ρ t⟩
   mem q r := ∃ x y, Wt_value_d I K ρ q x ∧ Wt_value_d I K ρ r y ∧ M.PairMember I x y R
 
-theoremₛ wt_member_iff_l (hE) {K R} (hK ρ) (hne : Nonempty (Wt_term_m G {l // M.mem l T}))
-    (q r) {x y}
+theoremₛ wt_member_iff_l (hE) {K R} (hK ρ hne q r) {x y}
     (hx) (hy : Wt_value_d I K ρ r y) :
     (wt_structure_l I K R ρ hne).mem q r ↔ M.PairMember I x y R := by
   constructor
   · rintro ⟨a, b, ha, hb, hab⟩
     have ex := wt_value_unique_l I hE hK ρ q ha hx
     have ey := wt_value_unique_l I hE hK ρ r hb hy
-    exact ex ▸ ey ▸ hab
+    balance [ex]
   · exact fun h => ⟨x, y, hx, hy, h⟩
 
 /-- 生成元的等号由给定实际生成族精确读取，允许生成族有重复。 -/
@@ -82,7 +81,7 @@ theoremₛ wt_generator_eq_l (hE) .. (hK ρ) (a b : G) :
   wt_value_eq_l I hE hK ρ _ _ (x := ρ a) (y := ρ b) rfl rfl
 
 /-- 真正有限项的值域；保留有限语法见证，不预设目标由种子生成。 -/
-noncomputable def Wt_range_d (K : M.Domain) (ρ : G → M.Domain) (x : M.Domain) : Prop :=
+noncomputable defₛ Wt_range_d (K ρ x) : Prop :=
   ∃ t : Wt_term_m G {l // M.mem l T}, Wt_eval_d I K ρ t x
 
 /-- 对同一张实际运算图的所有外部有限参数应用封闭。 -/
@@ -90,7 +89,7 @@ noncomputable def Wt_closed_d (T K : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∀ (n : Nat) (l : {l // M.mem l T}) (a : Fin n → M.Domain) (s p x : M.Domain),
     (∀ i, P (a i)) → Wt_seq_d I a s → I.Codes p l.val s → M.PairMember I p x K → P x
 
-theoremₛ wt_range_closed_l (K : M.Domain) (ρ) :
+theoremₛ wt_range_closed_l (K ρ) :
     Wt_closed_d I T K (Wt_range_d I (T := T) K ρ) := by
   have collect {n : Nat} (a : Fin n → M.Domain)
       (h : ∀ i, Wt_range_d I (T := T) K ρ (a i)) :
@@ -98,11 +97,11 @@ theoremₛ wt_range_closed_l (K : M.Domain) (ρ) :
     induction n with
     | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
     | succ n ih =>
-      obtain ⟨s, hs⟩ := h 0
-      obtain ⟨t, ht⟩ := ih (fun i => a i.succ) (fun i => h i.succ)
+      obtainₛ s from h 0
+      obtainₛ t from ih (fun i => a i.succ) (fun i => h i.succ)
       exact ⟨Fin.cases s t, Fin.cases hs ht⟩
   intro n l a s p x ha hs hp hx
-  obtain ⟨t, ht⟩ := collect a ha
+  obtainₛ t from collect a ha
   exact_pack ⟨.app l n t, a, s, p, ht, hs, hp, hx⟩
 
 /-- 项值域就是包含生成元的最小有限运算闭包。 -/
@@ -116,7 +115,7 @@ theoremₛ wt_range_least_l {K} (ρ) {P}
     obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
     exact closed n l a s p x (fun i => ih i (ha i)) hs hp hx
 
-theoremₛ wt_quotient_range_l (K ρ) (x : M.Domain) :
+theoremₛ wt_quotient_range_l (K ρ x) :
     (∃ q : Wt_carrier_l I (T := T) K ρ, Wt_value_d I K ρ q x) ↔ Wt_range_d I (T := T) K ρ x := by
   constructor
   · rintro ⟨q, hq⟩

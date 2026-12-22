@@ -95,11 +95,11 @@ theoremₛ closed_term_substitute_id {free bound : SetContext}
   simpa only [hid, VariableRenaming.id] using closed_term_substitute bs VariableRenaming.id input
 
 
-noncomputable def bvar (index : Nat) : Tree := .node 0 [leaf index]
-noncomputable def fvar (index : Nat) : Tree := .node 1 [leaf index]
+noncomputable defₛ bvar (index : Nat) : Tree := .node 0 [leaf index]
+noncomputable defₛ fvar (index) : Tree := .node 1 [leaf index]
 
 mutual
-noncomputable def term (bound free : Nat → Tree) : Tree → Tree
+noncomputable defₛ term (bound free : Nat → Tree) : Tree → Tree
   | .node 0 xs => match xs with
     | [.node index []] => bound index
     | _ => .node 0 xs
@@ -110,7 +110,7 @@ noncomputable def term (bound free : Nat → Tree) : Tree → Tree
     | symbol :: args => .node 2 (symbol :: terms bound free args)
     | _ => .node 2 xs
   | input => input
-noncomputable def terms (bound free : Nat → Tree) : List Tree → List Tree
+noncomputable defₛ terms (bound free) : List Tree → List Tree
   | [] => []
   | head :: tail => term bound free head :: terms bound free tail
 end
@@ -137,7 +137,7 @@ theoremₛ arguments_substitute {sb sf tb tf} (b f bs fs hb hf) :
       rw [term_substitute b f bs fs hb hf head, arguments_substitute b f bs fs hb hf tail]
 end
 
-noncomputable def shift (input : Tree) : Tree := term (fun i => bvar (i + 1)) fvar input
+noncomputable defₛ shift (input : Tree) : Tree := term (fun i => bvar (i + 1)) fvar input
 
 theoremₛ shift_encode {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
     shift (SyntaxEncode.term input) = SyntaxEncode.term (input.weakenBound SetSort.set) := by
@@ -148,11 +148,11 @@ theoremₛ shift_encode {bound free : SetContext} {sort : SetSort} (input : Term
   simpa only [shift, Term.substituteMapped_of_bound_renaming, Term.weakenBound, Term.rename,
     Renaming.weakenBound, Renaming.bound] using h
 
-noncomputable def lift (bound : Nat → Tree) : Nat → Tree
+noncomputable defₛ lift (bound) : Nat → Tree
   | 0 => bvar 0
   | i + 1 => shift (bound i)
 
-noncomputable def formula (bound free : Nat → Tree) : Tree → Tree
+noncomputable defₛ formula (bound free) : Tree → Tree
   | .node 2 xs => match xs with
     | symbol :: args => .node 2 (symbol :: terms bound free args)
     | _ => .node 2 xs
@@ -209,7 +209,7 @@ theoremₛ formula_substitute {sb sf tb tf} (b f bs fs hb hf)
       balance [Eq.trans, congrArg, hf, shift_encode, fs]
 
 /-- 将最新自由变量变为新束缚变量，其他变量按内核约定移动。 -/
-noncomputable def abstractTop (input : Tree) : Tree :=
+noncomputable defₛ abstractTop (input) : Tree :=
   formula (fun i => bvar (i + 1)) (fun i => match i with | 0 => bvar 0 | j + 1 => fvar j) input
 
 theoremₛ abstractTop_encode {bound free : SetContext} (input : SetFormula bound (SetSort.set :: free)) :

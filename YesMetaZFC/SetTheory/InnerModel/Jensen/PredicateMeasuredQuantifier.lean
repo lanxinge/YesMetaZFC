@@ -37,7 +37,7 @@ include h
 
 theoremₛ index_l : M.mem n ω := by
   obtain_dep ⟨_,nf,_⟩ := h
-  exact (t.ops.bound_l nf).1
+  balance [t.ops.bound_l]
 
 theoremₛ lift_l (mw : M.mem m ω) (nm : M.mem n m) : Ra_binary_d W P m D := by
   obtain_dep ⟨F,nf,a,aw,row⟩ := h
@@ -58,17 +58,17 @@ private theoremₛ unpack_l :
   intro p x y pw ax yw
   have b := t.base_l Z
   obtain_dep ⟨q,qw,xy⟩ := b.closed.pair_l k (ax.mem_l M b.trans pw).2 yw
-  exact (move pw qw ax xy).trans (row qw xy)
+  balance [move]
 
-theoremₛ ex_l (mw : M.mem m ω) (nm : M.mem n m) :
+theoremₛ ex_l (mw nm) :
     Ra_dec_d W P m (fun x => ∃ y, M.mem y W ∧ D x y) := by
   obtain_dep ⟨G,ng,a,aw,row⟩ := h.unpack_l Z t
   obtain_dep ⟨H,mh,ans⟩ := t.minimum_l Z ng mw nm
   refine ⟨H,mh,a,aw,fun x xw => ?_⟩
   obtain_dep ⟨p,pw,ax⟩ := (t.base_l Z).closed.pair_l k aw xw
-  obtain_dep ⟨v,_,pv⟩ := ans.1.2.1 p pw
+  chaseₛ [ans.1] at p as ⟨v,_,pv⟩
   rw [Ra_pos_d.read_l (t.base_l Z).trans (fn0_function_l k ans.1) ax pv,ans.read_l Z (t.well_l Z) pv]
-  exact exists_congr fun _ => and_congr_right fun yw => row pw ax yw
+  balance [exists_congr]
 
 theoremₛ quant_l : Ra_dec_d W P n (fun x => ∃ A, M.mem A U ∧
     ∀ i, M.mem i A ↔ M.mem i d ∧ D x i) := by
@@ -81,7 +81,7 @@ theoremₛ quant_l : Ra_dec_d W P n (fun x => ∃ A, M.mem A U ∧
   exact exists_congr fun _ => and_congr_right fun _ => forall_congr' fun i =>
     iff_congr Iff.rfl (and_congr_right fun id => row pw ax (t.tall i id))
 
-theoremₛ comp_l (j : Ra_binary_d W P n E) (mw : M.mem m ω) (nm : M.mem n m) :
+theoremₛ comp_l (j : Ra_binary_d W P n E) (mw nm) :
     Ra_binary_d W P m (fun x y => ∃ z, M.mem z W ∧ D x z ∧ E z y) := by
   have nw := h.index_l Z t
   obtain_dep ⟨l,r,cl,cr,coord⟩ := t.split_l Z nw

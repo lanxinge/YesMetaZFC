@@ -33,7 +33,7 @@ theoremₛ regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
   have sat i a : ψ.denote σ i a ↔ Cr_size_below_d I κ f A i a := readₛ cr_size_below_sat_l I h.1 ..
   obtain ⟨_,g,gf,gr⟩ := ZFC.collect_choice_l I Z ψ σ δ (by
     intro i id
-    obtain ⟨X,xA,ix⟩ := fb.1.1.2.2 i id
+    chaseₛ [fb] at i as ⟨X,xA,ix⟩
     obtain ⟨a,ak,xa⟩ := small X xA
     exact ⟨a,(sat i a).mpr ⟨X,xA,ix,ak,xa⟩⟩)
   have gk : M.IsSetFunctionFromTo I g δ κ :=
@@ -48,16 +48,16 @@ theoremₛ regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
     balance [ZF.exists_compositionInjection]) un ?_⟩
   intro X xA
   obtain ⟨i,hi,ix⟩ := fb.2 X xA
-  obtain ⟨c,ck,ic⟩ := gk.2.2 i hi
+  chaseₛ [gk] at i as ⟨c,ck,ic⟩
   obtain ⟨Y,_,iy,_,ya⟩ := (sat i c).mp (gr i c ic)
   have eq := fb.1.1.1.2 i X Y ix iy
   subst Y
   have cb : M.MemberSubset c b := (bound c ((rr c).mpr ⟨i,ic⟩)).elim
     (fun e => e.symm ▸ fun _ => id) ((ko.mem bk).transitive c)
-  obtainₛ j, jj := ⟪c ↪ b⟫ using I via cb
+  obtainₛ j, jj := ⟪c ↪ b⟫ using I
   obtain ⟨k,kk⟩ := ba
   obtain ⟨p,pp⟩ := ya
-  obtainₛ q, qq := ⟪j ∘ p⟫ via pp, jj
+  obtainₛ q, qq := ⟪j ∘ p⟫
   balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZFC

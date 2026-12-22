@@ -32,9 +32,9 @@ include hw ld lb lv ht db num cut map dz seq fam raw
 
 theoremₛ Ew_raw_d.indexed_wf_l (hx : M.mem h X) (fn : M.IsSetFunction I h)
     (ug : M.MemberSubset U G) (idx : ∀ p, M.mem p U → Ew_indexed_d d h p) : Wf_rel_d U R := by
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via []
   obtain_dep ⟨G₀,R',Y,J,base,low,_,col,_,diag,im,_⟩ :=
-    eg_derived_low_l Z hw lb.1 lv map dz ld.2.1 agree.small seq fam
+    (fillₛ eg_derived_low_l via [lb.1, ld.2.1, agree.small])
   by_cases eq : V = X
   · subst X
     obtain_dep ⟨_,_,_,c,_⟩ := raw.interpret_l Z hw lb.1 lv map dz agree.small base (fam.trace_l Z seq V)
@@ -60,7 +60,7 @@ theoremₛ Ew_raw_d.indexed_wf_l (hx : M.mem h X) (fn : M.IsSetFunction I h)
   exact ⟨p,pb,fun q qb qp => min q qb ((raw.edge q p).mp qp).2.2⟩
 
 theoremₛ Ew_raw_d.escape_l (fl : Fn0_d ω G L) (desc : Wf_desc_d R L)
-    (hx : M.mem h X) (fn : M.IsSetFunction I h) :
+    (hx fn) :
     ∃ i p, Rd_entry_d i p L ∧ ¬ Ew_indexed_d d h p := by
   obtainₛ U,ran := ⟪ranₛ(L)⟫ via (fn0_function_l k fl)
   have ug : M.MemberSubset U G := fun p h => ((ran p).mp h).elim fun _ e => (fl.bound_l e).2
@@ -69,7 +69,7 @@ theoremₛ Ew_raw_d.escape_l (fl : Fn0_d ω G L) (desc : Wf_desc_d R L)
   have idx p (pu : M.mem p U) : Ew_indexed_d d h p := by
     obtain_dep ⟨i,ip⟩ := (ran p).mp pu
     exact Classical.byContradiction fun no => bad ⟨i,p,ip,no⟩
-  have wf := raw.indexed_wf_l Z hw ld lb lv ht db num cut map dz seq fam hx fn ug idx
+  haveₛ wf := raw.indexed_wf_l via []
   exact wf_no_desc_l Z hw wf (fl.retarget_l (fun i p ip => (ran p).mpr ⟨i,ip⟩)) desc
 
 end YesMetaZFC.SetTheory.LargeCardinal

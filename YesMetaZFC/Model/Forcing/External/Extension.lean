@@ -18,7 +18,7 @@ structure Name_domain_l (B : Type v) where
   child_closed : ∀ G, mem G → ∀ a : G.Child G.root, mem (G.at_node a)
 
 /-- 给定实际种子族，加入各图的观察根及空名称，显式产生子名称封闭域。 -/
-noncomputable def name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop) : Name_domain_l.{u, v} B where
+noncomputable defₛ name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop) : Name_domain_l.{u, v} B where
   mem G := G = BV_graph.empty 𝔹.toPO_bot ∨ ∃ H, S H ∧ ∃ a, G = H.at_node a
   inhabited := ⟨BV_graph.empty 𝔹.toPO_bot, Or.inl rfl⟩
   child_closed := by
@@ -26,7 +26,7 @@ noncomputable def name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop)
     · exact False.elim a.2
     · exact Or.inr ⟨H, hH, a.1, rfl⟩
 
-theoremₛ name_span_mem_l (𝔹 : BA_alg B) {S : BV_graph.{u, v} B → Prop}
+theoremₛ name_span_mem_l (𝔹) {S : BV_graph.{u, v} B → Prop}
     {G : BV_graph.{u, v} B} (h : S G) : (name_span_l 𝔹 S).mem G :=
   Or.inr ⟨G, h, G.root, rfl⟩
 

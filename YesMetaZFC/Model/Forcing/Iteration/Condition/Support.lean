@@ -26,8 +26,8 @@ theoremₛ supp_size_subset_l (hZF : M.Models ZF) {k ω D E} (hD : Supp_size_d I
   cases k with
   | false => exact ZF.finite_subset_l I hZF hD hED
   | true =>
-    obtainₛ f, hf := ⟪E ↪ D⟫ using I via hED
-    obtain ⟨g, hg⟩ := hD
+    obtainₛ f, hf := ⟪E ↪ D⟫ using I
+    obtainₛ g from hD
     balance [ZF.exists_compositionInjection]
 
 theoremₛ row_supp_empty_l (hZF) {ω e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (k : Bool) :
@@ -45,14 +45,14 @@ theoremₛ row_append_supp_l (hZF) {k ω α t p s q} (hω)
   rcases h with ⟨_, rfl⟩ | ⟨hs, v, hv, hq⟩
   · exact hp
   · obtain_dep ⟨D, hD, hd⟩ := hp
-    obtainₛ E, hE := ⟪D ∪ {α}⟫
+    letₛ E := ⟪D ∪ {α}⟫
     have hh : Row_append_d M α t p s q := Or.inr ⟨hs, v, hv, hq⟩
     have he : Coord_d M q E := by
       intro i
       rw [hE i]
       constructor
       · rintro (hi | hi)
-        · obtain ⟨a, ha⟩ := (hD i).mp hi
+        · obtainₛ a from (hD i).mp hi
           exact ⟨a, (row_append_entry_l M hh i a).mpr (Or.inl ha)⟩
         · subst i
           exact ⟨s, (row_append_entry_l M hh α s).mpr (Or.inr ⟨hs, rfl, rfl⟩)⟩
@@ -67,7 +67,7 @@ theoremₛ row_restrict_supp_l (hZF) {k ω p q β}
     (hp) (hq : M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q p β) : Row_supp_d I k ω q := by
   obtain_dep ⟨D, hD, hd⟩ := hp
-  obtain ⟨E, hE⟩ := coord_exists_l M hZF q
+  obtainₛ E from coord_exists_l M hZF q
   refine ⟨E, hE, supp_size_subset_l I hZF hd (fun i hi => ?_)⟩
   obtain ⟨s, his⟩ := (hE i).mp hi
   exact (hD i).mpr ⟨s, ((hq.2 i s).mp his).2⟩

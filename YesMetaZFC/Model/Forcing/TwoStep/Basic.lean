@@ -21,7 +21,7 @@ noncomputable def rel_at_m {n} (s t T : Term n) : Formula 1 n :=
   entry_body_m.bind (Fin.cases t (Fin.cases s (fun _ => T)))
 @[simp] theoremₛ rel_at_closed_l {n} (s t T : Term n)
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) (hT : T.freeSupport = []) : (rel_at_m s t T).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases ht (Fin.cases hs (fun _ => hT))) _).mpr rel_closed_l
+  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (by rowₛ) _).mpr rel_closed_l
 
 theoremₛ rel_at_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (ρ : Env M n) (s t T) :
@@ -43,8 +43,7 @@ theoremₛ preord_sat_l .. (hE)
     (ρ) (A T : Term n) :
     Formula.satisfies ρ (preord_m A T) ↔ Preord_d M (A.eval ρ) (T.eval ρ) := by
   simp (disch := assumption) only [preord_read_l (M := M), Preord_check_d, Preord_d]
-  exact and_congr Iff.rfl (forall_congr' fun s => forall_congr' fun t => forall_congr' fun v =>
-    ⟨fun h hs ht hv hst htv => h ⟨hs, ht, hv, hst, htv⟩, fun h ⟨hs, ht, hv, hst, htv⟩ => h hs ht hv hst htv⟩)
+  balance via []
 
 variable {M : SetTheory.Structure.{u}} in
 set_predicate Cond_order_formula_d / cond_order_m (B R z) in M satisfies cond_order_formula_l :=
@@ -69,7 +68,7 @@ theoremₛ preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T
         ∀ p, M.mem p Q → (Forces_d M Q T Q φ ρ p ↔ Forces_d M Q D Q φ ρ p) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (t x F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   obtainₛ D, _rel, hd := ⟪p, q ∈ Q | Entry_d(p, q, T)⟫ using I
   have hc p q (hp : M.mem p Q) (hq : M.mem q Q) : Entry_d M p q T ↔ Entry_d M p q D :=
     ⟨fun he => (hd p q).mpr ⟨hp, hq, he⟩, fun he => ((hd p q).mp he).2.2⟩
@@ -99,13 +98,13 @@ theoremₛ rel_force_sat_l (hE) .. (ρ) (B R z T p s t : Term n) :
       Rel_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (T.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
   simp only [rel_force_read_l M hE, Rel_force_check_d, Rel_force_d]
   apply forces_env_l hE entry_body_m rel_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  rowₛ
 
 theoremₛ force_rel_at_l (hE) {B R z} {n} (ρ) (p : M.Domain) (s t T) :
     Forces_d M B R z (rel_at_m s t T) ρ p ↔ Rel_force_d M B R z (T.eval ρ) p (s.eval ρ) (t.eval ρ) := by
   rw [rel_at_m, forces_bind_l hE]
   apply forces_env_l hE entry_body_m rel_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  rowₛ
 
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 
@@ -144,7 +143,7 @@ theoremₛ forced_preord_l {A T p} (hA : Name_d M B A) (hT hp hz)
     intro a
     cases a with
     | free _ => exact hT
-    | bound i => exact Fin.cases hA (fun _ => hT) i
+    | bound i => revert i; rowₛ
   have push {n} {ρ : Env M n} (hρ : ∀ a : Term n, Name_d M B (a.eval ρ)) {s} (hs : Name_d M B s) :
       ∀ a : Term (n+1), Name_d M B (a.eval (ρ.push s)) := by
     intro a
@@ -184,7 +183,7 @@ theoremₛ rel_force_truth_l {U} (hU : Generic_d M B R z U)
     cases a with
     | free _ => exact hT
     | bound i => exact Fin.cases ht (Fin.cases hs (fun _ => hT)) i
-  exact (forcing_truth_l O hZF hU entry_body_m rel_closed_l _ _ hρ).trans
+  exact (fillₛ forcing_truth_l via [rel_closed_l]).trans
     (entry_sat_l _ (extension_ext_l O hZF hU) _ _ _ _)
 
 /-- 在任意已接受条件以下取得第二阶段关系的力迫见证。 -/

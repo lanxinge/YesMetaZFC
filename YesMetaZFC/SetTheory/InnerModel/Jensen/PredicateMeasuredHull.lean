@@ -44,7 +44,7 @@ theoremₛ Ra_measured_m.hull_l (sw : M.MemberSubset S W) : ∃ C, Ra_mhull_d W 
     refine (read y).mpr ⟨(t.base_l Z).closed o a b c (cw _ ac) (cw _ bc) (cw _ cc) y val,?_⟩
     intro T st h
     have sub := least T st h
-    exact h.2.1 o a b c (sub _ ac) (sub _ bc) (sub _ cc) y val
+    balance [h.2.1, sub]
   · intro F nf x xc y xy
     exact (read y).mpr ⟨((t.bound_l Z nf).bound_l xy).2,fun T st h =>
       h.2.2 F nf x (least T st h x xc) y xy⟩
@@ -65,7 +65,7 @@ theoremₛ test_l : Ra_tclosed_d W t.G C := by
   have b := t.base_l Z
   have fn := t.base.functions_l.1
   have val := ra_tm_build_l b.trans b.closed (h.1 p pc) (h.1 x xc)
-    (fn.output_mem_of_pairMember xy) op (G := t.G) xy
+    (by chaseₛ) op (G := t.G) xy
   exact h.2.2 _ (t.eval_l Z nw) q qc y (t.base.unfold_l.2.1.entry_l Z b fn tag val)
 
 theoremₛ skolem_l (wc : M.MemberSubset ω C) : Ra_sw_closed_d k ω t.V W t.L C :=

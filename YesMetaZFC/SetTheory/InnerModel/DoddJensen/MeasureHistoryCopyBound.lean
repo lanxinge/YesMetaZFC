@@ -29,7 +29,7 @@ theoremₛ Dj_history_d.factor_l (Z : M.Models ZF) {D X U α L Q G K V z T i j f
   let I := kp_pair_l k
   let o := h.diagram.order.ordinal
   obtain_dep ⟨d,Y',W,c,R,s⟩ := h.at_l hz
-  obtain ⟨rfl,rfl,rfl⟩ := h.root z d Y' W c R zero s
+  obtain ⟨rfl,rfl,rfl⟩ := fillₛ h.root via []
   obtain_dep ⟨st,B,src⟩ := h.stages z d Y' W c R s
   obtain_dep ⟨_,_,hX⟩ := st.level
   obtain ⟨hi,hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
@@ -38,14 +38,14 @@ theoremₛ Dj_history_d.factor_l (Z : M.Models ZF) {D X U α L Q G K V z T i j f
   obtain_dep ⟨p,zp⟩ := h.map_l hz hi zi
   obtain_dep ⟨a,Yᵢ,Wᵢ,d,S,si⟩ := h.at_l hi
   obtain_dep ⟨b,Yⱼ,Wⱼ,e,R',sj⟩ := h.at_l hj
-  obtain_dep ⟨C,cY,TC⟩ := (h.arrow_function_l zp s si).2.2 T tX
-  obtain_dep ⟨A',_,CA⟩ := (h.arrow_function_l ij si sj).2.2 C cY
+  chaseₛ [(h.arrow_function_l zp s si)] at T as ⟨C,cY,TC⟩
+  chaseₛ [(h.arrow_function_l ij si sj)] at C as ⟨A',_,CA⟩
   have eq := (h.arrow_function_l zj s sj).1.2 T A' A (h.diagram.comp z i j p g f zp ij zj T C A' TC CA) TA
-  obtain_dep ⟨stᵢ,Bᵢ,dst⟩ := h.stages i a Yᵢ Wᵢ d S si
+  obtain_dep ⟨stᵢ,Bᵢ,dst⟩ := fillₛ h.stages .. si
   obtain_dep ⟨_,_,hY⟩ := stᵢ.level
   have ff := (h.elementary_l Z).arrows z i p c Y' B R d Yᵢ Bᵢ S zp s.2.2.1 si.2.2.1 src.2 dst.2
   have tc := ((ff.s0_l I).transitive_l I k src.2 dst.2 (ja_value_trans_l Kp hX) (ja_value_trans_l Kp hY) TC).mp tr
-  exact ⟨p,C,zp,TC,tc,eq ▸ CA⟩
+  balance via []
 
 theoremₛ Dj_copy_record_d.range_bounded_l (Z)
     {D₀ Y U₀ D X U α L₀ Q₀ G₀ K₀ V₀ L Q G K V init J z T}
@@ -60,7 +60,7 @@ theoremₛ Dj_copy_record_d.range_bounded_l (Z)
   let I := kp_pair_l k
   let o := h.diagram.order.ordinal
   have sd := (dj_copy_check_iff_l Z h₀ h).mp rec.1
-  let φ : UnarySchema 4 := { code := closedₛ dj_bounded_at_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ set! (i G J z T) ⟪⌜dj_bounded_at_m⌝ₚ(G, J, z, T, i)⟫ }
   let ρ : Env M 4 := ⟨fun i => [G,J,z,T].get i,fun _ => T⟩
   have sat i : φ.denote ρ i ↔ Dj_bounded_at_d G J z T i := readₛ dj_bounded_at_sat_l Z.1 ..
   intro i
@@ -73,17 +73,17 @@ theoremₛ Dj_copy_record_d.range_bounded_l (Z)
   · have e := Z.1.eq_of_same_members z j (fun x => iff_of_false (zero x) (emp x))
     subst j
     have b := rec.2.1 z q jq zero
-    chaseₛ [h.diagram]
+    balance via [h.diagram]
   · obtain_dep ⟨p,ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
     obtain_dep ⟨d,A₀,B₀,c₀,R₀,d',X₁,U₁,c₁,R₁,A₁,Y₁,si,ti,_,⟨c₂,R₂,jc₂,sm⟩,next⟩ :=
       rec.2.2.1 i j p q ip jq sc
     obtain_dep ⟨b,W,_,tj,_,_⟩ := h.measured_l jc₂ ((smdl0_iff_l k).mp sm)
-    obtain_dep ⟨g,ig,succ⟩ := h.successor i j d' X₁ U₁ c₁ R₁ b Y₁ W c₂ R₂ sc ti tj
-    obtain_dep ⟨u,C,zu,TC,trC,CA⟩ := h.factor_l Z hz zero tX tr ig zf TA
-    obtain_dep ⟨s₀,P₀,src₀⟩ := h₀.stages i d A₀ B₀ c₀ R₀ si
-    obtain_dep ⟨s₁,P₁,src₁⟩ := h.stages i d' X₁ U₁ c₁ R₁ ti
-    have p₀ := sd.stages i p c₀ A₀ P₀ R₀ c₁ X₁ P₁ R₁ ip si.2.2.1 ti.2.2.1 src₀.2 src₁.2
-    have crit := sd.critical i p d d' ip si.1 ti.1
+    obtain_dep ⟨g,ig,succ⟩ := fillₛ h.successor via []
+    obtain_dep ⟨u,C,zu,TC,trC,CA⟩ := fillₛ h.factor_l via [ig]
+    obtain_dep ⟨s₀,P₀,src₀⟩ := fillₛ h₀.stages .. si
+    obtain_dep ⟨s₁,P₁,src₁⟩ := fillₛ h.stages .. ti
+    haveₛ p₀ := sd.stages .. ip si.2.2.1 ti.2.2.1 src₀.2 src₁.2
+    haveₛ crit := sd.critical .. ip si.1 ti.1
     balance [next.range_bounded_l, ((sat i).mp (ih i ij) u C p zu TC ip)]
   · obtain_dep ⟨J',P₀,P,res,_,legs,map⟩ := rec.2.2.2 j q jq lim
     obtain_dep ⟨i,p,_,g,u,v,ip,_,ig,uv,_,vy⟩ := (map.2 x y).mp xy

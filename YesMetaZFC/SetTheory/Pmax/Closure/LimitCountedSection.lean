@@ -25,24 +25,24 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
   let L := smdl_structure_l I (R := S) src.1.2.1
   let N := smdl_structure_l I (R := R) dst.2.1
   let fn := map.1.1
-  have aW := fn.input_mem_of_pairMember a
-  have wW := fn.input_mem_of_pairMember w
+  chaseₛ as aW : M.mem A W
+  chaseₛ as wW : M.mem ω W
   let a₀ : L.Domain := ⟨A,aW⟩
-  let a₁ : N.Domain := ⟨A',fn.output_mem_of_pairMember a⟩
+  let a₁ : N.Domain := ⟨A',by chaseₛ⟩
   let w₀ : L.Domain := ⟨ω,wW⟩
-  let w₁ : N.Domain := ⟨ω',fn.output_mem_of_pairMember w⟩
-  obtain_dep ⟨F',fX,ff⟩ := fn.2.2 F fW
+  let w₁ : N.Domain := ⟨ω',by chaseₛ⟩
+  chaseₛ [fn] at F as ⟨F',fX,ff⟩
   let f₀ : L.Domain := ⟨F,fW⟩
   let f₁ : N.Domain := ⟨F',fX⟩
   have atomic {x y u v} (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j) :
       M.mem x y ↔ Rd_entry_d u v R :=
-    ((src.2 x y).trans ((and_iff_right (fn.input_mem_of_pairMember xu)).trans
-      (and_iff_right (fn.input_mem_of_pairMember yv)))).symm.trans
+    ((src.2 x y).trans ((and_iff_right (by chaseₛ)).trans
+      (and_iff_right (by chaseₛ)))).symm.trans
       (map.relation_l I Z hw src.1 dst xu yv)
-  let ρ : Env L 3 := ⟨Fin.cases a₀ (Fin.cases w₀ (fun _ => f₀)),fun _ => a₀⟩
-  let η : Env N 3 := ⟨Fin.cases a₁ (Fin.cases w₁ (fun _ => f₁)),fun _ => a₁⟩
+  let ρ := envₛ[a₀, w₀, f₀]
+  let η := envₛ[a₁, w₁, f₁]
   have move (φ : Formula 1 3) (hc : φ.FreeClosed) :=
-    smap_source_l I Z hw src.1 dst map φ hc ρ η (Fin.cases a (Fin.cases w (fun _ => ff)))
+    smap_source_l I Z hw src.1 dst map φ hc ρ η (by rowₛ)
   have inj₀ := (co_inj0_iff_l kp).mpr ((co_injection_inside_l Z src tr kp aW wW fW).mpr inj)
   have inj₁ : Co_inj0_d a₁ w₁ f₁ := by transferₛ from inj₀ along j
   have tr₀ : L.TransitiveSet a₀ := fun x xa y yx => (smem_member_l I src.1 src.2 y a₀).mpr
@@ -54,27 +54,27 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
       ∃ n : L.Domain, L.mem n w₀ ∧ Rd_entry_d n.val n'.val j := by
     obtain ⟨wB,wΘ⟩ := crit.function.bound_l we
     have nb := initial.2 ω' wB n'.val n'.property nw
-    obtain_dep ⟨n,nt,ne⟩ := crit.function.2.1 n'.val nb
+    chaseₛ [crit.function] at n'.val as ⟨n,nt,ne⟩
     have nω := (crit.member n'.val nb ω' wB n nt ω wΘ ne we).mp nw
     let n₀ : L.Domain := ⟨n,tr ω wW n nω⟩
-    obtain_dep ⟨y,_,ny⟩ := fn.2.2 n n₀.property
+    chaseₛ [fn, n₀.property] at n as ⟨y,_,ny⟩
     have eq := (crit.bijection_l K).1.2 y n'.val n (names n y nω ny) ne
     exact ⟨n₀,(smem_member_l I src.1 src.2 n₀ w₀).mpr nω,eq ▸ ny⟩
   have full (u : N.Domain) (ua : N.mem u a₁) : ∃ x, M.mem x A ∧ Rd_entry_d x u.val j := by
-    obtain_dep ⟨n',nω',un⟩ := inj₁.1.2.1 u ua
+    chaseₛ [inj₁.1] at u as ⟨n',nω',un⟩
     obtain_dep ⟨n,_,nn⟩ := nat n' nω'
-    let ξ : Env L 3 := ⟨Fin.cases a₀ (Fin.cases f₀ (fun _ => n)),fun _ => a₀⟩
-    let ν : Env N 3 := ⟨Fin.cases a₁ (Fin.cases f₁ (fun _ => n')),fun _ => a₁⟩
-    let φ : Formula 1 3 := Formula.existsMem (.bound 0) (rd_entry0_m .newest (.bound 3) (.bound 2))
+    let ξ := envₛ[a₀, f₀, n]
+    let ν := envₛ[a₁, f₁, n']
+    let φ := set! (z R y) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     have pull := smap_source_l I Z hw src.1 dst map φ
       (show φ.FreeClosed from ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩)
-      ξ ν (Fin.cases a (Fin.cases ff (fun _ => nn)))
+      ξ ν (by rowₛ)
     have sat (M' : Structure) (ext : Extensional M') (env : Env M' 3) :
         Formula.satisfies env φ ↔ ∃ x, M'.mem x (env.bound 0) ∧ Rd_entry_d x (env.bound 2) (env.bound 1) := by
       simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ext]
       rfl
     obtain_dep ⟨x,xa,xn⟩ := (sat L kp.1 ξ).mp (pull.mpr ((sat N kp'.1 ν).mpr ⟨u,ua,un⟩))
-    obtain_dep ⟨y,yX,xy⟩ := fn.2.2 x.val x.property
+    chaseₛ [fn, x.property] at x.val as ⟨y,yX,xy⟩
     let v : N.Domain := ⟨y,yX⟩
     have va : N.mem v a₁ := (atomic xy a).mp ((smem_member_l I src.1 src.2 x a₀).mp xa)
     have vn : Rd_entry_d v n' f₁ := by transferₛ from xn via map
@@ -88,17 +88,17 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
     intro x hx
     obtain_dep ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2
     exact ⟨y,yx⟩
-  case unique => exact fun x _ y t yx tx => map.1.2 y t x yx tx
-  case bound => exact fun x y xd yy => (atomic yy a).mpr ((read x).mp xd).2
+  case unique => chaseₛ
+  case bound => balance via []
   have values x y : Rd_entry_d x y g ↔ M.mem y A ∧ Rd_entry_d y x j := by
     refine (tab x y).trans ⟨fun ⟨xd,h⟩ => ?_,fun ⟨ya,yx⟩ => ?_⟩
     · chaseₛ
-    · exact ⟨(read x).mpr ⟨fn.output_mem_of_pairMember yx,(atomic yx a).mp ya⟩,yx⟩
+    · chaseₛ
   refine_pack ⟨D,g,down,read,⟨tA,fn0_of_function_l K gf,?_,?_,?_⟩,values⟩
   · intro y ya
-    obtain_dep ⟨x,xx,yx⟩ := fn.2.2 y (tr A aW y ya)
-    exact ⟨x,(read x).mpr ⟨xx,(atomic yx a).mp ya⟩,(values x y).mpr ⟨ya,yx⟩⟩
+    chaseₛ [fn, (tr A aW y ya)] at y as ⟨x,xx,yx⟩
+    balance via []
   · chaseₛ
-  · chaseₛ
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax

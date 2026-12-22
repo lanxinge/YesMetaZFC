@@ -38,8 +38,7 @@ set_predicate Gm_win_d / gm_win_m (ω B T A σ) in M using I, hE :=
 @[simp] theoremₛ gm_win_closed_l (p) .. (ω B T A σ : Term d)
     (hω) (hB : B.freeSupport = []) (hT : T.freeSupport = [])
     (hA : A.freeSupport = []) (hσ : σ.freeSupport = []) : (gm_win_m (𝒞 := 𝒞) p ω B T A σ).FreeClosed := by
-  cases p <;> simp -implicitDefEqProofs [gm_win_m, Definitional.Formula.FreeClosed,
-    Formula.isFunctionFromTo, hω, hB, hT, hA, hσ]
+  cases p <;> closedₛ [gm_win_m, Formula.isFunctionFromTo, hω, hB, hT, hA, hσ]
 
 set_predicate Det_d / det_m (ω B T A) in M using I :=
   ⟪(∃ σ, gm_win_sat_l[true] (ω, B, T, A, σ)) ∨ (∃ σ, gm_win_sat_l[false] (ω, B, T, A, σ))⟫
@@ -152,7 +151,7 @@ theoremₛ gm_even_successor_l {ω n m} (hw) (hn : M.mem n ω)
       have dz : M.IsOrdinalDivision I i t k z := ⟨hw.members_areOrdinals (ZF.modelsKP hZF) k hk, zt, i,
         (twice hk).mpr add, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩
       obtain_dep ⟨_, _, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) i hi) ot ⟨o, st.predecessor_mem⟩
-      exact (unique q r div).2.trans (unique k z dz).2.symm
+      balance [unique]
     · intro eq; subst r
       have hq := Structure.nat_div_quotient_mem_omega hZF I hw hi ht ⟨o, st.predecessor_mem⟩ div
       obtain_dep ⟨_, _, p, mul, add⟩ := div
@@ -205,14 +204,14 @@ theoremₛ gm_shift_l {ω A F z a σ} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem 
   case value =>
     intro s hs
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-    obtain_dep ⟨_, t, _, _, _, ct⟩ := cons_exists_l I hZF hw hz ha hn fs
+    obtain_dep ⟨_, t, _, _, _, ct⟩ := fillₛ cons_exists_l via []
     refine ⟨t, ?_, ct, ?_⟩
-    · obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ct
+    · obtain_dep ⟨k, hk, _, ft⟩ := fillₛ cons_type_l via []
       exact (space t).mpr ⟨k, hk, ft⟩
     · balance [cons_unique_l, hZF.1]
-  obtainₛ τ, fτ, values := ⟪σ ∘ C⟫ via fc, strategy
+  obtainₛ τ, fτ, values := ⟪σ ∘ C⟫
   refine ⟨τ, fτ, fun s v => (values s v).trans (and_congr_right fun hs => ?_)⟩
-  chaseₛ
+  balance via []
 
 theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
     (hw hz ha)
@@ -233,9 +232,9 @@ theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
     · exact (turn (gm_even_zero_l I hZF hw hz)).elim
     · exact first rfl
   · obtain_dep ⟨r, fr, rf, _⟩ := ds_prefix_l I hZF hw ff hi
-    obtain_dep ⟨k, t, _, sk, ft, ct⟩ := cons_exists_l I hZF hw hz ha hi fr
+    obtain_dep ⟨k, t, _, sk, ft, ct⟩ := fillₛ cons_exists_l via []
     have eq := sk.eq hZF.1 sj; subst k
-    have tg := (cons_subset_l I hZF hw hz hi fr ct cons).mpr ⟨rfl, (ds_restrict_iff_l I fr ff.1).mp rf⟩
+    have tg := (fillₛ cons_subset_l via [ct, cons]).mpr ⟨rfl, (ds_restrict_iff_l I fr ff.1).mp rf⟩
     have eq := ((ds_restrict_iff_l I ft fg.1).mpr tg).eq hZF.1 cut; subst s
     have rv := follow i hi ((gm_turn_successor_l I hZF b hw hi sj).mp turn) r rf v
       ((cons.successor_l I hZF hw hz hi sj).mp jv)

@@ -18,7 +18,7 @@ theoremₛ sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f}
       ∀ x y, Sbin_d I X R E F n r i j f x.val y.val ↔ ψ.denote ρ x y := by
   classical
   let L := smdl_structure_l I (R := R) src.2.1
-  obtain_dep ⟨m,v,φ,_,vw,closed,read⟩ := sfm_decompile_l Z wf hw program hr
+  obtain_dep ⟨m,v,φ,_,vw,closed,read⟩ := fillₛ sfm_decompile_l via []
   have fn := (space f).mp hf
   obtain_dep ⟨a,values⟩ := Classical.axiomOfChoice (fun k : Fin m => fn.2.2 (v k) (vw k))
   obtain_dep ⟨b,bX⟩ := src.2.1
@@ -56,7 +56,7 @@ theoremₛ sbin_compile_l .. (hw src space)
     ∃ F n r i j f, Sfm_d I ω n F ∧ M.mem r n ∧ M.mem i ω ∧ M.mem j ω ∧ i ≠ j ∧ M.mem f E ∧
       ∀ x y, Sbin_d I X R E F n r i j f x.val y.val ↔ ψ.denote ρ x y := by
   let L := smdl_structure_l I (R := R) src.2.1
-  obtain_dep ⟨_,n,F,r,v,program,num,read⟩ := source_compile_l I Z hw ψ.code.erase ψ.code.closed
+  obtain_dep ⟨_,n,F,r,v,program,num,read⟩ := fillₛ source_compile_l via [I, ψ.code.closed]
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (num i) (eq.symm ▸ num j))
   have vw k := num_mem_l Z.1 hw (num k)
   let i := v 1

@@ -35,8 +35,7 @@ theoremₛ Ea_maps_d.raw_l {ω κ N T N' X Y c Γ Γ' z k k' π σ}
   have moved := h n d a A' hn ((er_space_mem_l Kp hZF.1 fs mx hκ hn).mp space).2
     (fπ.input_mem_of_pairMember hAA) bound hAA
   have eq := fσ.1.2 a a' A' haa moved
-  exact (ks' a' A').mpr ⟨(gs' a').mpr
-    ⟨fσ.output_mem_of_pairMember haa, eq.symm ▸ fπ.output_mem_of_pairMember hAA⟩, eq⟩
+  chaseₛ
 
 /-- 有限幂中的点以单点子集识别；原子集交换条件因此也强制逐点交换。 -/
 theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ κ' z z' n m d x x' A A'}
@@ -72,8 +71,8 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
   obtain_dep ⟨B', hB', hBB⟩ := copy.1.1.2.2 B hB
   have haB' := maps n m d a.val a' B B' hn hnm space a.property sub haB haa hBB
   let a₁ : (smdl_structure_l Kp (R := T') my.2.1).Domain := ⟨a', ha'⟩
-  let ρ : Env (smdl_structure_l Kp (R := T) mx.2.1) 2 := ⟨Fin.cases a (fun _ => x₀), fun _ => a⟩
-  let η : Env (smdl_structure_l Kp (R := T') my.2.1) 2 := ⟨Fin.cases a₁ (fun _ => x₁), fun _ => a₁⟩
+  let ρ := envₛ[a, x₀]
+  let η := envₛ[a₁, x₁]
   have singleton' : Pair_d (smdl_structure_l Kp (R := T') my.2.1) a₁ x₁ x₁ :=
     by transferₛ from singleton via map reading pair0_sat_l
   let A₀ : (smdl_structure_l Kp (R := R) parent.2.1).Domain := ⟨A, copy.1.1.input_mem_of_pairMember hAA⟩
@@ -93,8 +92,8 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
       change Rd_entry_d y.val B R
       exact eq.symm ▸ (agree.predecessors a.val B haB A).mpr
         ⟨x, (singleton x₀).mpr (Or.inl rfl), hxA⟩
-  let ρ₀ : Env (smdl_structure_l Kp (R := R) parent.2.1) 2 := ⟨Fin.cases B₀ (fun _ => A₀), fun _ => B₀⟩
-  let η₀ : Env (smdl_structure_l Kp (R := S) parent'.2.1) 2 := ⟨Fin.cases B₁ (fun _ => A₁), fun _ => B₁⟩
+  let ρ₀ := envₛ[B₀, A₀]
+  let η₀ := envₛ[B₁, A₁]
   have singleB' : Pair_d (smdl_structure_l Kp (R := S) parent'.2.1) B₁ A₁ A₁ :=
     by transferₛ from singleB via copy reading pair0_sat_l
   obtain_dep ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))

@@ -25,13 +25,13 @@ theoremₛ Ra_power_cut_d.subset_l (s : Ra_power_cut_d A a X κ c U) (fx : M.mem
     M.mem E X := by
   have inc := ja_value_mono_l K s.above lx s.level
   obtain_dep ⟨B,bu,bk,dec⟩ := ja_compress_subset_l Z s.ordinal s.level (inc _ kx) (inc _ fx) inj eu sub
-  exact ja_preimage_mem_l Z oa lx fx (s.old B bu bk) dec
+  balance [ja_preimage_mem_l, s.old]
 
 include Z in
-theoremₛ Ra_power_cut_d.initial_l (s : Ra_power_cut_d A a X κ c U)
+theoremₛ Ra_power_cut_d.initial_l (s)
     (small : Ra_local_size_d κ θ X) (it : M.mem i θ)
-    (eu : M.mem E U) (sub : M.MemberSubset E i) : M.mem E X := by
+    (eu) (sub : M.MemberSubset E i) : M.mem E X := by
   obtain_dep ⟨f,fx,inj⟩ := small i it
-  exact s.subset_l Z oa lx kx fx ((co_inj0_iff_l k).mp inj) eu sub
+  exact fillₛ s.subset_l via [(co_inj0_iff_l k).mp inj]
 
 end YesMetaZFC.SetTheory.InnerModel

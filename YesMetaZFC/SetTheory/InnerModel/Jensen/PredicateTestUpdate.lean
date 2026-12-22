@@ -59,7 +59,7 @@ theoremₛ Ra_grade_d.update_l :
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (fun _ _ _ _ _ _ => ra_up_one_l Z)
   refine ⟨p,px,?_⟩
   intro i z s b q y bw ib zx fn code upd
-  have sx := rd_finite_seq_mem_l Z hw t.closed zx bw fn
+  haveₛ sx := rd_finite_seq_mem_l via [t.closed]
   have bx := ja_nat_subset_l Z hw lev zx b bw
   have ix := t.trans b bx i ib
   have qx := t.closed .triple i z s ix zx sx q (rd_triple_value_l Z.1 code)

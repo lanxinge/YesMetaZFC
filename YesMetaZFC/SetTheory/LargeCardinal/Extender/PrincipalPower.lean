@@ -67,18 +67,18 @@ theoremₛ measure_union_l (k : M.Models KP) (cl : Rd_closed_d X) (fx : M.mem F 
   refine ⟨U,ux,fun B => (un B).trans ⟨?_,?_⟩⟩
   · rintro ⟨W,wt,bw⟩
     obtain_dep ⟨a,aw⟩ := (ran W).mp wt
-    exact ⟨a,W,aw,bw⟩
+    balance via []
   · rintro ⟨a,W,aw,bw⟩
     exact ⟨W,(ran W).mpr ⟨a,aw⟩,bw⟩
 
 theoremₛ It_local_d.finite_power_l (hw : M.IsOmega ω) (theory : Sc_theory_d I ω X R)
-    (nw : M.mem n ω) (dx : M.mem D X) (space : Ep_space_d κ n D) :
+    (nw) (dx : M.mem D X) (space) :
     ∃ Q, M.mem Q X ∧ Source_d X D Q := by
-  have cl := theory.rud_l Z hw tr code
+  haveₛ cl := theory.rud_l via []
   obtain_dep ⟨U,ux,un⟩ := measure_union_l k cl loc.2.2.2.1
   obtain_dep ⟨o,ox,zero⟩ := cl.exists_l k .diff dx dx dx
   obtain_dep ⟨V,vx,add⟩ := rd_insert_closed_l k cl ux ox
-  let φ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
+  let φ : UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ⊆ y⟫}
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   have sat B : φ.denote ρ B ↔ M.MemberSubset B D := readₛ Formula.satisfies_subset_iff ..
   obtain_dep ⟨Q,qx,read⟩ := sc_separate_source_l I Z hw tr code theory φ (.atom ..) ρ (fun _ => dx) vx
@@ -87,7 +87,7 @@ theoremₛ It_local_d.finite_power_l (hw : M.IsOmega ω) (theory : Sc_theory_d I
   refine ⟨(add B).mpr ?_,(sat _).mpr sub⟩
   by_cases pos : ∃ a, M.mem a B
   · obtain ⟨a,ab⟩ := pos
-    obtain_dep ⟨W,aw,bw⟩ := loc.principal_hit_l Z tr code nw space bx sub ab
+    obtain_dep ⟨W,aw,bw⟩ := fillₛ loc.principal_hit_l via []
     exact .inl ((un B).mpr ⟨a,W,aw,bw⟩)
   · exact .inr (Z.1.eq_of_same_members B o fun x => iff_of_false (fun xb => pos ⟨x,xb⟩)
       fun xo => ((zero x).mp xo).2 ((zero x).mp xo).1)

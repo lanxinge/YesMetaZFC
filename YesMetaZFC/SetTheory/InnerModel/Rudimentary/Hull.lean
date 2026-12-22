@@ -7,16 +7,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rd_closure_d (U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Rd_iter_d U ω C
+noncomputable defₛ Rd_closure_d (U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Rd_iter_d U ω C
 
 noncomputable def rd_closure_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (omega0_m .newest)
+    code := closedₛ Formula.existsMem .newest (.conj (omega0_m .newest)
       ((rc_value_s rd_iter_op_s).matrix_m (fun _ => .bound 3) .newest (.bound 2) (.bound 1)))
     delta0 := deltaₛ .existsMem _ (.conj (omega0_delta_l _)
       ((rc_value_s rd_iter_op_s).matrix.delta0.bind_l _)) }
 
-theoremₛ rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
+theoremₛ rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C) :
     rd_closure_s.schema.denote ρ U C ↔ Rd_closure_d U C := by
   have hc ω T : (rc_value_s rd_iter_op_s).matrix_binary.toBinarySchema.denote
       ((⟨fun _ => U, ρ.free⟩ : Env M 1).push ω) C T ↔
@@ -34,7 +34,7 @@ theoremₛ rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain)
     fun ⟨ω, hω, T, A, F, hF, ha, hy⟩ => ⟨T, ω, hF.trans A hF.domain ω ha, hω, A, F, hF, ha, hy⟩⟩
 
 theoremₛ rd_closure_exists_l (hM : M.Models KPi) (U) : ∃ C, Rd_closure_d U C := by
-  obtain ⟨ω, hω⟩ := omega0_exists_l hM
+  obtainₛ ω from omega0_exists_l hM
   balance via [rd_iter_exists_l hM U ω]
 
 /-- 闭包、包含性和最小性均是已经证明的结论，而非构造的输入合同。 -/

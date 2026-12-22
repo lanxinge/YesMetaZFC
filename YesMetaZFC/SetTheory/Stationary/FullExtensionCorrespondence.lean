@@ -30,7 +30,7 @@ include quot
 
 theoremₛ Fe_corresponds_d.target_l {p B} (h : Fe_corresponds_d hZF order generic e V q p B) : E.mem B C := by
   obtain_dep ⟨r,_,_,hr⟩ := h
-  exact (quot.function.bound_l hr).2
+  balance [quot.function.bound_l]
 
 theoremₛ Fe_corresponds_d.equality_l {p r B D}
     (h)
@@ -61,8 +61,8 @@ theoremₛ fe_corresponds_backward_l ..
     ∃ p, (N).mem p jV ∧ Fe_corresponds_d hZF order generic e V q p B := by
   obtain_dep ⟨x,xB⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xB).1
-  have h : Fe_corresponds_d hZF order generic e V q (ft_class_l hZF order generic r) B := ⟨r,hr,rfl,xB⟩
-  exact ⟨_,by balance [h.source_l] ,h⟩
+  have h : (fillₛ Fe_corresponds_d .. e V q (ft_class_l hZF order generic r) B) := ⟨r,hr,rfl,xB⟩
+  balance [h.source_l]
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -96,17 +96,17 @@ theoremₛ fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V
 theoremₛ fe_quotient_extensional_l .. (image)
     (trans : (N).TransitiveSet jV) : Wc_ext_d C L := by
   intro B hB D hD same
-  obtain_dep ⟨p,hp,pB⟩ := fe_corresponds_backward_l Z order generic quot carrier image hB
-  obtain_dep ⟨r,hr,rD⟩ := fe_corresponds_backward_l Z order generic quot carrier image hD
+  obtain_dep ⟨p,hp,pB⟩ := fillₛ fe_corresponds_backward_l via [quot, image, hB]
+  obtain_dep ⟨r,hr,rD⟩ := fillₛ fe_corresponds_backward_l via [quot, image, hD]
   refine_balance [Iff.mp, pB.equality_l]
-  apply (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic).1.eq_of_same_members
+  apply (fillₛ ft_models_zfc_l via [Ft_carrier_d.refines_l _ carrier]).1.eq_of_same_members
   intro s
   constructor
   · intro sp
-    obtain_dep ⟨F,hF,sF⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image (trans p hp s sp)
+    obtain_dep ⟨F,hF,sF⟩ := fillₛ fe_corresponds_forward_l via [trans p hp s sp]
     balance [Iff.mpr, sF.member_l, Iff.mp, same]
   · intro sr
-    obtain_dep ⟨F,hF,sF⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image (trans r hr s sr)
-    balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))]
+    obtain_dep ⟨F,hF,sF⟩ := fillₛ fe_corresponds_forward_l via [trans r hr s sr]
+    balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((fillₛ sF.member_l via [rD]).mp sr))]
 
 end YesMetaZFC.SetTheory.Stationary

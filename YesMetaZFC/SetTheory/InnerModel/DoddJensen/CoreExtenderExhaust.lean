@@ -69,7 +69,7 @@ theoremₛ Dj_long_desc_d.exhaust_l {v a : D.Domain} (inf : D.IsInfiniteCardinal
     intro i f edge
     obtain ⟨cf,ff⟩ := h.2.2.1 i f edge
     exact (space ⟨f,cf⟩).mpr (dj_function_read_l Z hw ff)
-  obtain_dep ⟨N,p,b,m,core,fix,kk,ba,ex,hit⟩ := dj_countable_hull_l C hw inf a inside
+  obtain_dep ⟨N,p,b,m,core,fix,kk,ba,ex,hit⟩ := fillₛ dj_countable_hull_l via [a]
   obtain_dep ⟨G,low,_⟩ := h.pull_rows_l Z hw m core fix kk ba hit
   have eq := (dj_ordinal_preimage_l Z hw m ba oa).resolve_right
     (fun lt => first b lt ⟨G,T,low⟩)

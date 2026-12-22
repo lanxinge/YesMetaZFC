@@ -24,9 +24,9 @@ theoremₛ flat_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Gen
   have hEN := preserves_zf_l O hZF hU
   obtain_dep ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h f
   obtain ⟨d, htd⟩ := name_value_l (R := R) (z := z) (U := U) htN
-  have hd := curry_second_name_l O hZF hU h (flat_name_l M hZF hf) ht hA htd
+  haveₛ hd := curry_second_name_l via [flat_name_l M hZF hf]
   obtain ⟨w, hdw⟩ := name_value_l (R := J) (z := Q) (U := H) hd
-  obtain ⟨q, hq⟩ := hH.inhabited
+  obtainₛ q from hH.inhabited
   have he := flat_round_l O hZF h L hU hb hA hT hf ht hx htd (qval_name_l ha) q (hH.proper q hq).1
   have he' := (eq_force_order_l hJ hEN (qval_name_l ha) hd).mp he
   have hvw := (qval_eq_l K hEN hH ha hdw).mp ⟨q, hq, he'⟩

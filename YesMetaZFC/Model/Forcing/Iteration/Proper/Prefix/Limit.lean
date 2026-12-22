@@ -43,9 +43,9 @@ theoremₛ row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
   refine (hLim.relation w t).mpr ⟨hwE, htE, fun γ S hS x y hx hy => ?_⟩
   have hγ := (h.relations.2.2 γ).mpr ⟨S, hS⟩
   obtain_dep ⟨β, hβ, hαβ, hγβ⟩ := bound γ hγ
-  obtain_dep ⟨q', hq'⟩ := (hf.domain β).mp hβ
+  obtainₛ q' from (hf.domain β).mp hβ
   obtain_dep ⟨C, hC, _⟩ := hf.conditions β q' hq'
-  obtain_dep ⟨U, hU⟩ := (h.relations.2.2 β).mp (hf.subset β hβ)
+  obtainₛ U from (h.relations.2.2 β).mp (hf.subset β hβ)
   obtainₛ w', hww := ⟪w ↾ β⟫ using I
   obtain_dep ⟨r', hr'C, hr't⟩ := ht'.2.2 β C hC
   have hw'C := row_lim_prefix_l I hZF.1 hw' hC hww
@@ -53,7 +53,7 @@ theoremₛ row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
   have hsp := row_splice_cut_l hZF.1 hαβ hcRow.graph hcRow.domain hww.1 (hpre β q' hq').2 hww.2 hw
   have hβδ' : M.MemberSubset β δ := h.conditions.1.transitive.memberSubset (hf.subset β hβ)
   have hcmp := hc β q' U hq' hU r a v c hr hcp w' r' hsp (hr't.comp_l htr hβδ')
-  obtain_dep ⟨A, hA⟩ := (h.conditions.2.2 γ).mp hγ
+  obtainₛ A from (h.conditions.2.2 γ).mp hγ
   exact (h.links γ β A S C U hA hS hC hU hγβ).mono w' r' x y hw'C hr'C
     (hww.trans hx hγβ) (hr't.trans hy hγβ) hcmp
 

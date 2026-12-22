@@ -30,14 +30,14 @@ theoremₛ graph_l {a f P} (ad : D.MemberSubset a d)
   have im := dj_core_inner_l Z ω
   have cm := dj_core_zfc_l C hw
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
   have dt := (next.2 d card.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
-  have reg := ZFC.hartogs_regular_l J cm wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via []
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
-  have yh := cut.hereditary_l C hw wk card next hh
+  haveₛ yh := cut.hereditary_l via []
   have dh := ZF.h_ordinal_l J W reg.isLimitOrdinal hh dt
   have incl := ZF.h_subsets_l J W reg.isLimitOrdinal hh dh
   have ph : D.MemberSubset P H := fun x xp => incl x (pd x xp)
@@ -84,13 +84,13 @@ theoremₛ regular_l : D.IsRegularCardinal J d := by
   exfalso
   have fn := seq.isSetFunctionFromTo
   have fy := cut.graph_l C hw wk card (card.1.transitive a gt) card.1.transitive fn
-  have g := KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full fn
+  haveₛ g := KP.kp_function_from_to_image_l via [k, im.inj, im.full, fn]
   obtain_dep ⟨z, zd, small⟩ := st.bounded_l Z gt fy (fn0_of_function_l k g)
   let u : D.Domain := ⟨z, d.property.transitive_l Z zd⟩
   obtain_dep ⟨R, ran, un⟩ := seq.isLimit.2.2
   obtain_dep ⟨y, yr, zy⟩ := (un u).mp zd
   obtain_dep ⟨i, iy⟩ := (ran y).mp yr
-  have yz := small i.val y.val (KP.kp_edge_image_l l k Subtype.val im.inj im.full iy)
+  haveₛ yz := small .. (KP.kp_edge_image_l l k Subtype.val im.inj im.full iy)
   exact KP.mem_irrefl_d k z ((st.ordinal.mem zd).transitive _ yz z zy)
 
 end Dj_cutoff_d

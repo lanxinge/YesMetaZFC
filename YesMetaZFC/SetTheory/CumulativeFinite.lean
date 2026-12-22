@@ -19,8 +19,8 @@ theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
   obtainₛ (point) G, hg, graph := ⟪i ∈ n ↦ α ∈ η | ∃ x ∈ Y, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using Q
   case value =>
     intro i hi
-    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain ⟨α, hα⟩ := rk_exists_l Q hZF x
+    chaseₛ [hf] at i as ⟨x, hx, hix⟩
+    obtainₛ α from rk_exists_l Q hZF x
     refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
     · balance [Iff.mp, rk_mem_l]
     · intro β hb
@@ -31,15 +31,15 @@ theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
     fun i hi => (hg.2.2 i hi).imp fun α ha => ⟨(range α).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have finite : Finite_d Q ω S := ⟨n, hn, ordinal_image_bound_l Q hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     (exists_inclusionInjection hZF Q (source := n) (fun _ h => h)) gs
-    (fun α hα => ((range α).mp hα).imp fun i hi => ⟨hg.input_mem_of_pairMember hi, hi⟩)⟩
+    (fun α hα => ((range α).mp hα).imp fun i hi => ⟨by chaseₛ, hi⟩)⟩
   have union : M.IsUnionOf η η := fun i => ⟨fun hi => (hη.2.2 i hi).imp fun j hj => ⟨hj.1, hj.2⟩,
     fun ⟨j, hj, hij⟩ => hη.1.transitive j hj i hij⟩
   obtain_dep ⟨ξ, hξ, bound⟩ := finite_union_bound_l Q hZF hω hη.1 union hη.2.1 finite
-    (fun α hα => ((range α).mp hα).elim fun _ hi => hg.output_mem_of_pairMember hi)
+    (fun α hα => ((range α).mp hα).elim fun _ hi => by chaseₛ)
   obtain_dep ⟨C, hc⟩ := v_exists_l Q hZF (hη.1.mem hξ)
-  have hCY := v_mem_l Q hZF hc hY hξ
+  haveₛ hCY := v_mem_l via []
   have values i x (hx : M.PairMember Q i x F) : M.mem x C := by
-    obtain_dep ⟨α, _, hα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hx)
+    chaseₛ [hg] at i as ⟨α, _, hα⟩
     obtain_dep ⟨y, _, hy, rank⟩ := ((graph i α).mp hα).2
     exact (rk_mem_l Q hZF (hf.1.2 i y x hy hx ▸ rank) hc).mpr (bound α ((range α).mpr ⟨i, hα⟩))
   have fc : M.IsSetFunctionFromTo Q F n C := ⟨hf.1, hf.2.1,

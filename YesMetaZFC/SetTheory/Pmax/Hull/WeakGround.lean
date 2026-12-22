@@ -79,7 +79,7 @@ theoremₛ Mh_weak_ground_d.transfer_l {A : Structure.{u}} {B : Structure.{v}} {
     have e : (⟨η.bound,σ.free⟩ : Env B n).bound = η.bound := rfl
     exact (Axioms.Schema.separation_sat_iff_d η φ).mp
       ((Formula.closed_env_l _ (Axioms.Schema.separation_core_closed φ) e).mp t) D
-  · have cl : sc_power_m.FreeClosed := by simp -implicitDefEqProofs [sc_power_m, Definitional.Formula.FreeClosed]
+  · have cl : sc_power_m.FreeClosed := by closedₛ [sc_power_m]
     exact (mh_power_truth_l σ).mp (move sc_power_m cl ((mh_power_truth_l ρ).mpr ground.power))
   · exact (mh_enum_sat_l kB σ).mp (move mh_enum_m mh_enum_closed_l ((mh_enum_sat_l kp ρ).mpr ground.enum))
 
@@ -89,8 +89,8 @@ theoremₛ mh_weak_ground_image_l (Z₀ : M.Models ZF) {ω c X R d Y S j} (hw : 
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z₀)) ω c d X Y j)
     (kp : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := R) src.2.1).Models KP)
     (ground : Mh_weak_ground_d kp) : Mh_weak_ground_d (map.native_models_l Z₀ hw src dst kp) := by
-  obtain_dep ⟨x,hx⟩ := src.2.1
-  obtain_dep ⟨y,hy⟩ := dst.2.1
+  obtainₛ x from src.2.1
+  obtainₛ y from dst.2.1
   exact ground.transfer_l ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩ ⟨Fin.elim0,fun _ => ⟨y,hy⟩⟩ (fun φ cl =>
     (smap_source_l (kp_pair_l (ZF.modelsKP Z₀)) Z₀ hw src dst map φ cl _ _ (fun i => Fin.elim0 i)).mp)
 
@@ -107,7 +107,7 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
       (kp_pair_l (mh_h_kp_l CM hw lim wθ hK d)) F ν A := by
   let L := smdl_structure_l I (R := R) d.1.2.1
   let kp := ZF.modelsKP Z
-  let kL := mh_h_kp_l CM hw lim wθ hK d
+  let kL := fillₛ mh_h_kp_l via []
   obtain_dep ⟨μ,μθ,g,ig⟩ := ZF.hmem_size_l I Z ((hK A.val).mp A.property)
   obtain_dep ⟨ν,card,f,bf⟩ := ZFC.cardinal_rep_l I CM A.val
   have νθ : M.mem ν θ := by
@@ -117,12 +117,12 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
     · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I bf.1 ig)).elim
   have νK := ZF.h_ordinal_l I Z lim hK νθ
-  obtainₛ P, hP := ⟪ν × A.val⟫ using I
+  letₛ P := ⟪ν × A.val⟫ using I
   have pK := ZF.h_product_limit_l Z hw lim wθ hK νK A.property hP
   have fK := ZF.h_subsets_l I Z lim hK pK f (fun p hp => by
     obtain_dep ⟨i,a,ia⟩ := bf.1.1.1.1 p hp
     have e : Rd_entry_d i a f := ⟨p,ia,hp⟩
-    exact (hP p).mpr ⟨i,bf.1.1.input_mem_of_pairMember e,a,bf.1.1.output_mem_of_pairMember e,ia⟩)
+    exact (hP p).mpr ⟨i,by chaseₛ,a,by chaseₛ,ia⟩)
   let a : L.Domain := ⟨ν,νK⟩
   let g : L.Domain := ⟨f,fK⟩
   have tr := ZF.h_transitive_l I Z hK
@@ -131,11 +131,11 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
 /-- 整个极限遗传片段的序数枚举句，包括任意迫后对象。 -/
 theoremₛ mh_h_enum_l {ω θ K c R} (hw lim wθ hK) (src : Smem_d I c K R)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 0) : Formula.satisfies ρ mh_enum_m := by
-  let kp := mh_h_kp_l CM hw lim wθ hK src
+  let kp := fillₛ mh_h_kp_l via []
   apply (mh_enum_sat_l kp ρ).mpr
   intro a
-  obtain_dep ⟨ν,f,o,bij⟩ := mh_h_ordinal_bijection_l CM hw lim wθ hK src a
-  exact ⟨ν,f,o,bij.1.1,bij.2⟩
+  obtain_dep ⟨ν,f,o,bij⟩ := fillₛ mh_h_ordinal_bijection_l via [a]
+  balance [bij.1.1, bij.2]
 
 /-- 反射给定对象的实际枚举，原遗传片段只需极限高度。 -/
 private theoremₛ mh_collapse_enum_data_l {ω θ K c R N d S j} (hw lim wθ hK) (dst : Smem_d I c K R) (src : Smem_d I d N S)
@@ -144,14 +144,14 @@ private theoremₛ mh_collapse_enum_data_l {ω θ K c R N d S j} (hw lim wθ hK)
     ∃ ν f, Mh_enum_data_d A ν f := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
-  let kK := mh_h_kp_l CM hw lim wθ hK dst
-  obtain_dep ⟨A',aK,e⟩ := map.1.1.2.2 A.val A.property
+  let kK := fillₛ mh_h_kp_l via []
+  chaseₛ [map.1, A.property] at A.val as ⟨A',aK,e⟩
   let a : K₀.Domain := ⟨A',aK⟩
   let σ : Env K₀ 1 := ⟨fun _ => a,fun _ => a⟩
   let φ := mh_enum_data_m (.bound (2 : Fin 3)) (.bound 1) .newest
   have cl : φ.FreeClosed := mh_enum_data_m_freeClosed _ _ _ rfl rfl rfl
   have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE φ)) cl envₛ[A] σ (fun _ => e)
-  obtain_dep ⟨ν,t,o,bij⟩ := mh_h_ordinal_bijection_l CM hw lim wθ hK dst a
+  obtain_dep ⟨ν,t,o,bij⟩ := fillₛ mh_h_ordinal_bijection_l via [a]
   have hs := (mh_enum_data_sat_l kK ((σ.push ν).push t) (.bound 2) (.bound 1) .newest).mpr
     ⟨o,fn0_of_function_l kK bij.1.1,bij.2⟩
   obtain_dep ⟨ν,t,h⟩ := (Formula.satisfies_exists_iff _ _).mp
@@ -164,7 +164,7 @@ theoremₛ mh_collapse_ordinal_bound_l {ω θ K c R N d S j A} (hw lim wθ hK ds
     (aN : M.mem A N) : ∃ ν, M.mem ν N ∧ M.IsOrdinal ν ∧ M.CardinalLessOrEqual I A ν := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let a : L.Domain := ⟨A,aN⟩
-  obtain_dep ⟨ν,f,h⟩ := mh_collapse_enum_data_l CM hw lim wθ hK dst src map kp a
+  obtain_dep ⟨ν,f,h⟩ := fillₛ mh_collapse_enum_data_l via [a]
   let ρ : Env L 3 := ⟨fun i => [a,ν,f].get i,fun _ => a⟩
   let φ := mh_enum_data_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have native := (mh_enum_data_sat_l kp ρ (.bound 0) (.bound 1) (.bound 2)).mpr h
@@ -184,13 +184,13 @@ theoremₛ mh_collapse_weak_ground_l {ω θ K c R N d S j} (hw lim wθ) (strong 
   dsimp only
   let L := smdl_structure_l I (R := S) src.1.2.1
   let K₀ := smdl_structure_l I (R := R) dst.1.2.1
-  let kp := mh_collapse_kp_l CM hw lim wθ hK dst src tr map
+  let kp := fillₛ mh_collapse_kp_l via []
   have mem (a b : L.Domain) : L.mem a b ↔ M.mem a.val b.val := smem_member_l I src.1 src.2 a b
   have power (A : L.Domain) : ∃ P, L.IsPowerSetOf P A := by
     obtain_dep ⟨P,pN,read⟩ := mh_power_collapse_l Z hw lim strong hK dst src tr map A.val A.property
     let p : L.Domain := ⟨P,pN⟩
     refine ⟨p,fun x => (mem x p).trans ((read x.val).trans ⟨?_,?_⟩)⟩
-    · exact fun h y hy => (mem y A).mpr (h.2 y.val ((mem y x).mp hy))
+    · balance via []
     · intro h
       refine ⟨x.property,fun y hy => ?_⟩
       let z : L.Domain := ⟨y,tr x.val x.property y hy⟩
@@ -203,14 +203,14 @@ theoremₛ mh_collapse_weak_ground_l {ω θ K c R N d S j} (hw lim wθ) (strong 
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
       intro a
       balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, mh_h_separation_l]
-    have h := mh_collapse_sentence_l CM hw dst src map _ ground
+    haveₛ h := mh_collapse_sentence_l via []
     have s := (Structure.satisfiesSentence_iff _ _).mp h ρ.free
     exact (Axioms.Schema.separation_sat_iff_d ρ φ).mp
       ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp s ρ.bound) A
   have enum (A : L.Domain) : ∃ ν t, L.IsOrdinal ν ∧ L.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       L.IsSetSurjectiveOnto (kp_pair_l kp) t ν A := by
-    obtain_dep ⟨ν,t,ord,ff,onto⟩ := mh_collapse_enum_data_l CM hw lim wθ hK dst src map kp A
+    obtain_dep ⟨ν,t,ord,ff,onto⟩ := fillₛ mh_collapse_enum_data_l via [A]
     exact ⟨ν,t,ord,fn0_function_l kp ff,onto⟩
-  exact ⟨sep,power,enum⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

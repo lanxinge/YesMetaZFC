@@ -22,15 +22,15 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
   have lf := fn0_function_l (ZF.modelsKP hZF) length
   have gf := fn0_function_l (ZF.modelsKP hZF) graphs
   have ord := hw.isOrdinal (ZF.modelsKP hZF)
-  have inc := ZF.cc_increasing_of_successor_l I hZF hw gf grow
+  haveₛ inc := ZF.cc_increasing_of_successor_l via []
   have lower i (hi : M.mem i ω) : ∀ n, Rd_entry_d i n L → M.MemberSubset i n := by
     apply hw.induction (fun i => ∀ n, Rd_entry_d i n L → M.MemberSubset i n) ?_ ?_ ?_ i hi
     · obtainₛ C, cs := ⟪i ∈ ω | ∀ n, rd_entry0_sat_l(i, n, L) → i ⊆ n⟫
       exact ⟨C, cs⟩
     · exact fun e empty _ _ x hx => (empty x hx).elim
     · intro i hi ih j succ m hm
-      obtain_dep ⟨n, hn, hiL⟩ := length.2.1 i hi
-      have next := step i j n m succ hiL hm
+      chaseₛ [length] at i as ⟨n, hn, hiL⟩
+      haveₛ next := step via []
       have below : i = n ∨ M.mem i n := by
         rcases ord.wellOrder.linear.compare i hi n hn with eq | lt | gt
         · exact Or.inl (hZF.1.eq_of_same_members i n eq)
@@ -67,14 +67,14 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
         obtain_dep ⟨p, pair, mem⟩ := hx; exact ⟨p, pair, sub p mem⟩
       rcases ord.wellOrder.linear.compare i (graphs.bound_l hg).1 j (graphs.bound_l hh).1 with eq | lt | gt
       · have eq := hZF.1.eq_of_same_members i j eq
-        chaseₛ [gf.1, gp.1]
+        balance via [gf.1, gp.1]
       · exact hp.1.2 x y z (keeps (inc i j g h lt hg hh) hy) hz
       · exact gp.1.2 x y z hy (keeps (inc j i h g gt hh hg) hz)
   have total i (hi : M.mem i ω) : ∃ x, M.mem x N ∧ Rd_entry_d i x f := by
     obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i hi
-    obtain_dep ⟨n, _, hn⟩ := length.2.1 j hj
-    obtain_dep ⟨g, hgN, hg⟩ := graphs.2.1 j hj
-    obtain_dep ⟨x, hx⟩ := ((finite j n g hn hg).2 i).mp (lower j hj n hn i succ.predecessor_mem)
+    chaseₛ [length] at j as ⟨n, _, hn⟩
+    chaseₛ [graphs] at j as ⟨g, hgN, hg⟩
+    obtainₛ x from ((finite j n g hn hg).2 i).mp (lower j hj n hn i succ.predecessor_mem)
     exact ⟨x, (rd_entry_transitive_l nt hgN hx).2, push hg hx⟩
   have domain : M.IsDomainOf I ω f := fun i => ⟨fun hi => (total i hi).imp fun _ h => h.2, fun ⟨x, hx⟩ => by
     obtain_dep ⟨j, g, hg, hx⟩ := pull hx
@@ -82,9 +82,9 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
     balance [hw.transitive, (ZF.modelsKP hZF), ((fn.2 i).mpr ⟨x, hx⟩)]⟩
   refine ⟨f, fn0_of_function_l (ZF.modelsKP hZF) ⟨function, domain, total⟩, union, ?_⟩
   intro i n g hn hg
-  have fg := finite i n g hn hg
+  haveₛ fg := finite via []
   refine ⟨fg.1.1, fun x y => ⟨fun h => ⟨(fg.2 x).mpr ⟨y, h⟩, push hg h⟩, fun ⟨hx, hy⟩ => ?_⟩⟩
-  obtain_dep ⟨z, hz⟩ := (fg.2 x).mp hx
-  exact function.2 x z y (push hg hz) hy ▸ hz
+  obtainₛ z from (fg.2 x).mp hx
+  balance [function.2]
 
 end YesMetaZFC.SetTheory.Internal

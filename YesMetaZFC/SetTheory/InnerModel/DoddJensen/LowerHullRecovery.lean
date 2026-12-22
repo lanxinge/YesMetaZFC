@@ -25,14 +25,14 @@ theoremₛ Dj_result_d.inside_l {D} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardi
     (res : Dj_result_d θ V D s) : M.mem s H := by
   obtain_dep ⟨d, Y, W, g, code, ty, fn, onto, rel, td, read⟩ := res
   obtain ⟨yb, gb⟩ := high.mostowski_l C inf.1.1 db size ty (f := g) ⟨fn, onto, rel⟩
-  let η : Env M 2 := ⟨Fin.cases g (fun _ => V), fun _ => V⟩
+  let η := envₛ[g, V]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2))
+    code := closedₛ set! (y R z) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ y, M.mem y V ∧ Rd_entry_d y x g := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨U, ub, sep⟩ := ja_separation_l Z high.limit.1 high.level yb φ η (Fin.cases gb (fun _ => vb))
+  obtain_dep ⟨U, ub, sep⟩ := ja_separation_l Z high.limit.1 high.level yb φ η (by rowₛ)
   have wy : M.MemberSubset W Y := fun x xw => ((read x).mp xw).elim fun _ p => (fn.bound_l p.2).2
   have eq : U = W := Z.1.eq_of_same_members _ _ fun x => (sep x).trans
     ((and_congr_right fun _ => (sat x).trans (read x).symm).trans (and_iff_right_of_imp (wy x)))
@@ -60,7 +60,7 @@ theoremₛ Dj_origin_d.hull_l (hw inf next)
   have rx := ja_value_trans_l K lev θ st.index ρ rt
   have qx : M.mem q X := by
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, _, _, _, g⟩, _, pq, _⟩ := orig
-    exact g.inject.1.output_mem_of_pairMember pq
+    chaseₛ
   obtain_dep ⟨T, α, L, D, add, oa, order, hull⟩ :=
     ra_sw_projectum_hull_l Z or' hw lev (ja_value_trans_l K lev ρ rx) qx
   obtain_dep ⟨E, eb, join⟩ := rd_insert_closed_l k (ja_value_closed_l K high.limit.1 high.level).1

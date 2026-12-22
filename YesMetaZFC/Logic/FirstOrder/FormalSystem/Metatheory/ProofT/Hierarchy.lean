@@ -49,14 +49,14 @@ structure Sigma1ProofGraph where
 namespace Delta0ProofGraph
 
 /-- `Delta0` proof graph 的 `Sigma1` 投影。 -/
-noncomputable def toSigma1 (G : Delta0ProofGraph) : Sigma1ProofGraph where
+noncomputable defₛ toSigma1 (G : Delta0ProofGraph) : Sigma1ProofGraph where
   condition := G.condition
   sigma1 proofCode conclusion :=
     (G.delta0 proofCode conclusion).to_sigma1
 
 /-- `Delta0` proof graph 的正公式自动提升为 `Sigma1`。 -/
 theoremₛ condition_sigma1
-    (G : Delta0ProofGraph)
+    (G)
     {bound free}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
@@ -82,10 +82,10 @@ theoremₛ neg_condition_pi1
   Formula.IsLevel1.neg (G.condition_sigma1 proofCode conclusion)
 
 /-- 普通一元可证性谓词。 -/
-noncomputable def provability
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ provability
+    (G)
+    ..
+    (conclusion) : SetFormula bound free :=
   Formula.existsE SetSort.set
     (G.condition
       (bₘ[.here])
@@ -115,9 +115,9 @@ theoremₛ neg_provability_pi1
     (G.provability_sigma1 conclusion)
 
 /-- 在给定证明码以下不存在右侧公式的证明。 -/
-noncomputable def no_smaller
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
+noncomputable defₛ no_smaller
+    (G)
+    {bound free}
     (proofBound conclusion : SetTerm bound free) :
     SetFormula bound free :=
   set_levy_bound.boundedForall proofBound
@@ -128,9 +128,9 @@ noncomputable def no_smaller
 /-- `no_smaller` 沿 free 上下文弱化逐项作用。 -/
 @[simp] theoremₛ no_smaller_weakenFree
     (G)
-    {bound free}
+    ..
     (introduced : SetSort)
-    (proofBound conclusion : SetTerm bound free) :
+    (proofBound conclusion) :
     (G.no_smaller proofBound conclusion).weakenFree introduced =
       G.no_smaller (proofBound.weakenFree introduced)
         (conclusion.weakenFree introduced) := by
@@ -143,7 +143,7 @@ noncomputable def no_smaller
     {free}
     (conclusion replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
-        (G.no_smaller (.bvar .here)
+        (G.no_smaller bₘ[.here]
           (conclusion.weakenBound SetSort.set)) =
       G.no_smaller replacement conclusion := by
   have hConclusionNested :
@@ -178,10 +178,10 @@ theoremₛ no_smaller_delta0
           (conclusion.weakenBound SetSort.set)))
 
 /-- 左侧有证明，且在该证明码以下没有右侧证明。 -/
-noncomputable def comparison
-    (G : Delta0ProofGraph)
+noncomputable defₛ comparison
+    (G)
     (D : Delta0CodeDomain)
-    {bound free : SetContext}
+    {bound free}
     (left right : SetTerm bound free) : SetFormula bound free :=
   Formula.existsE SetSort.set
     (D.condition (bₘ[.here]) ∧ₘ
@@ -194,10 +194,9 @@ noncomputable def comparison
 
 /-- Rosser 有限比较的正式 `Sigma1` 分类。 -/
 theoremₛ comparison_sigma1
-    (G)
-    (D : Delta0CodeDomain)
-    {bound free}
-    (left right : SetTerm bound free) :
+    (G D)
+    ..
+    (left right) :
     Formula.IsSigma1 set_levy_bound
       (G.comparison D left right) := by
   have hBody :
@@ -232,18 +231,17 @@ theoremₛ neg_comparison_pi1
     (G.comparison_sigma1 D left right)
 
 /-- 把右侧固定为左侧否定码得到 Rosser 可证性谓词。 -/
-noncomputable def rosser_provability
-    (G : Delta0ProofGraph)
-    (D : Delta0CodeDomain)
-    {bound free : SetContext}
+noncomputable defₛ rosser_provability
+    (G D)
+    {bound free}
     (code : SetTerm bound free) : SetFormula bound free :=
   G.comparison D code (neg_codeₘ(code))
 
 /-- Rosser 可证性谓词的正式 `Sigma1` 分类。 -/
 theoremₛ rosser_provability_sigma1
     (G D)
-    {bound free}
-    (code : SetTerm bound free) :
+    ..
+    (code) :
     Formula.IsSigma1 set_levy_bound
       (G.rosser_provability D code) := by balance [G.comparison_sigma1]
 
@@ -270,10 +268,10 @@ theoremₛ condition_sigma1
       (G.condition proofCode conclusion) := by balance [G.sigma1]
 
 /-- 普通一元可证性谓词。 -/
-noncomputable def provability
-    (G : Sigma1ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ provability
+    (G)
+    ..
+    (conclusion) : SetFormula bound free :=
   Formula.existsE SetSort.set
     (G.condition
       (bₘ[.here])

@@ -22,17 +22,17 @@ theoremₛ closed_name_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     Forces_d M B R z (proper_exists_m .newest (.bound 1)) (ord_env_l M A T) p := by
   have hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 3 := ((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T
-  let j : Fin 2 → Term 3 := Fin.cases (.bound 1) (fun _ => .newest)
+  let j : Fin 2 → Term 3 := [.bound 1, .newest].get
   let k : Fin 1 → Term 3 := fun _ => .bound 2
   let α := (preord_m .newest (.bound 1) : Formula 1 2).bind j
   let β := (Formula.isOmega .newest : Formula 1 1).bind k
   let γ : Formula 1 3 := closed_m (.bound 1) .newest (.bound 1) (.bound 2)
   let φ : Formula 1 3 := .conj α (.conj β γ)
   let ψ := (proper_exists_m .newest (.bound 1) : Formula 1 2).bind j
-  have hj : ∀ i, (j i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  have hj : ∀ i, (j i).freeSupport = [] := by rowₛ
   have hk : ∀ i, (k i).freeSupport = [] := fun _ => rfl
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, α, β, γ, Definitional.Formula.FreeClosed, hj, hk]
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ, hj]
+  have hφ : φ.FreeClosed := by closedₛ [φ, α, β, γ, hj, hk]
+  have hψ : ψ.FreeClosed := by closedₛ [ψ, hj]
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZFC) (η : Env N 3) :
       Formula.satisfies η (.imp φ ψ) := by
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hN)))
@@ -48,18 +48,18 @@ theoremₛ closed_name_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     intro t
     cases t with
     | free _ => balance [check_name_l, check_range_l]
-    | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => check_name_l M (check_range_l M hZF) hb hw)) i
+    | bound i => revert i; rowₛ [check_name_l M (check_range_l M hZF) hb hw]
   have hα : Forces_d M B R z α ρ p := (forces_bind_l hZF.1 _ j ρ p).mpr
-    ((forces_env_l hZF.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) p).mp hP)
+    ((forces_env_l hZF.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) p).mp hP)
   have hβ : Forces_d M B R z β ρ p := (forces_bind_l hZF.1 _ k ρ p).mpr
     ((forces_env_l hZF.1 _ (Formula.isOmega_freeClosed _ rfl) _ _ (fun _ => rfl) p).mp
-      (check_omega_force_l O hZF hω hb hw hp))
+      (fillₛ check_omega_force_l via []))
   have hφp : Forces_d M B R z φ ρ p := (forces_conj_l _ _ _ p).mpr ⟨hα, (forces_conj_l _ _ _ p).mpr ⟨hβ, hc⟩⟩
   have hψp := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hn).1 (forces_regular_l O hZF ψ ρ hn)
     hp.1 hp.2.1 (forces_valid_l O hZFC (.imp φ ψ)
       (by simpa only [Definitional.Formula.FreeClosed] using And.intro hφ hψ)
       valid ρ (fun i => hn (.bound i)) hp.1 hp.2.1) hφp
   exact (forces_env_l hZF.1 _ (proper_exists_m_freeClosed _ _ rfl rfl) _ _
-    (Fin.cases rfl (fun _ => rfl)) p).mp ((forces_bind_l hZF.1 _ j ρ p).mp hψp)
+    (by rowₛ) p).mp ((forces_bind_l hZF.1 _ j ρ p).mp hψp)
 
 end YesMetaZFC.Model.Forcing.Internal

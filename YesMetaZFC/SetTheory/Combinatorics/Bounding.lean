@@ -23,10 +23,10 @@ theoremₛ ev_le_trans_l (K : M.Models KP) {ω f g h} (hω : M.IsOmega ω)
   have o := hω.isOrdinal K
   have join k (hk : M.mem k ω) (hnk : M.MemberSubset n k) (hmk : M.MemberSubset m k) : Ev_le_d I ω f h := by
     refine ⟨k, hk, fun i hi hk a c hia hic => ?_⟩
-    obtain ⟨b, _, hib⟩ := hg.2.2 i hi
+    chaseₛ [hg] at i as ⟨b, _, hib⟩
     rcases hn' i hi (fun hi => hk (hnk i hi)) a b hia hib with ab | rfl
     · rcases h' i hi (fun hi => hk (hmk i hi)) b c hib hic with bc | rfl
-      · exact Or.inl ((o.mem (hh.output_mem_of_pairMember hic)).transitive b bc a ab)
+      · exact Or.inl ((o.mem (by chaseₛ)).transitive b bc a ab)
       · exact Or.inl ab
     · exact h' i hi (fun hi => hk (hmk i hi)) a c hib hic
   rcases o.compare_eq_l K.1 hn hm with rfl | hnm | hmn
@@ -49,13 +49,13 @@ theoremₛ ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω)
     ∃ g, M.mem g N ∧ ∀ i f, M.PairMember I i f C → Ev_le_d I ω f g := by
   let K := ZF.modelsKP Z
   let o := hω.isOrdinal K
-  have fn {i f} (h : M.PairMember I i f C) := (hN f).mp (hC.output_mem_of_pairMember h)
+  have fn {i f} (h : M.PairMember I i f C) := (hN f).mp (by chaseₛ)
   have cut n (hn : M.mem n ω) : ∃ k, M.mem k ω ∧ Ev_diag_d I C n k := by
     obtain ⟨m, hm, hmω⟩ := hω.1.2 n hn
     let η := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push n
     let φ : BinarySchema 2 := {code := closedₛ (ev_value_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
     have read i x : φ.denote η i x ↔ Ev_value_d I C n i x := readₛ ev_value_sat_l I _ _ _ _ _
-    obtainₛ D, hD := ⟪x ∈ ω | ∃ i ∈ m, Ev_value_d(C, n, i, x)⟫ using I
+    letₛ D := ⟪x ∈ ω | ∃ i ∈ m, Ev_value_d(C, n, i, x)⟫ using I
     have hD' x : M.mem x D ↔ ∃ i, M.mem i m ∧ φ.denote η i x := by
       refine (hD x).trans ⟨fun h => (h.2).imp (fun i h => ⟨h.1, (read i x).mpr h.2⟩), ?_⟩
       rintro ⟨i, hi, h⟩
@@ -65,7 +65,7 @@ theoremₛ ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω)
       (⟨m, hmω, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ : Finite_d I ω m) φ η (by
         intro i hi
         obtain ⟨f, _, hif⟩ := hC.2.2 i (hω.transitive K m hmω i hi)
-        obtain ⟨x, _, hnx⟩ := (fn hif).2.2 n hn
+        chaseₛ [(fn hif)] at n as ⟨x, _, hnx⟩
         exact ⟨x, (read i x).mpr ⟨f, hif, hnx⟩⟩) (by
           intro i _ x y hx hy
           obtain ⟨f, hf, hx⟩ := (read i x).mp hx
@@ -94,8 +94,8 @@ theoremₛ ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω)
     obtain ⟨hlω, hl, hlm⟩ := hl
     exact (o.compare_eq_l Z.1 hkω hlω).elim id
       (fun h => (h.elim (fun h => hlm k h hk) (fun h => hkm l h hl)).elim)
-  refine ⟨g, (hN g).mpr hg, fun i f hif => ⟨i, hC.input_mem_of_pairMember hif, fun n hn hni a b hna hnb => ?_⟩⟩
-  have hi := hC.input_mem_of_pairMember hif
+  refine ⟨g, (hN g).mpr hg, fun i f hif => ⟨i, by chaseₛ, fun n hn hni a b hna hnb => ?_⟩⟩
+  chaseₛ as hi : M.mem i ω
   have hle : M.mem i n ∨ i = n := (o.compare_eq_l Z.1 hi hn).elim Or.inr (fun h => Or.inl (h.resolve_right hni))
   exact Or.inl ((((h n b).mp hnb).2).2.1 i a hle ⟨f, hif, hna⟩)
 
@@ -104,14 +104,14 @@ theoremₛ ev_countable_bound_l (Z) {ω N F} (hω hN) (hF : M.MemberSubset F N) 
     Ev_bound_d I ω N F := by
   classical
   by_cases h : ∃ f, M.mem f F
-  · obtain ⟨a, ha⟩ := h
-    obtain ⟨e, he⟩ := hc
+  · obtainₛ a from h
+    obtainₛ e from hc
     obtain ⟨C, hC, ht⟩ := ZF.injection_retract_l I Z he (fun _ h => h) ha
     have g : M.IsSetFunctionFromTo I C ω N := ⟨hC.1, hC.2.1, fun i hi =>
       (hC.2.2 i hi).imp fun f h => ⟨hF f h.1, h.2⟩⟩
     obtain ⟨r, hr, h⟩ := ev_countable_seq_bound_l I Z hω hN g
     exact ⟨r, hr, fun f hf => by obtain ⟨i, _, hfi⟩ := he.1.2.2 f hf; exact h i f (ht f i hfi)⟩
-  · obtainₛ g, hg := ⟪idₛ(ω)⟫ using I
+  · letₛ g := ⟪idₛ(ω)⟫ using I
     exact ⟨g, (hN g).mpr hg.1.1, fun f hf => (h ⟨f, hf⟩).elim⟩
 
 theoremₛ ev_b_gt_omega_l (Z) {ω N κ} (hω hN) (hκ : M.IsOrdinal κ) (hb : Ev_b_d I ω N κ) : M.mem ω κ := by
@@ -120,7 +120,7 @@ theoremₛ ev_b_gt_omega_l (Z) {ω N κ} (hω hN) (hκ : M.IsOrdinal κ) (hb : E
   rcases KP.ordinal_trichotomy_l K (hω.isOrdinal K) hκ with he | he | he
   · exact (h (ev_countable_bound_l I Z hω hN hF ⟨f, he.symm ▸ hf⟩)).elim
   · exact he
-  · obtainₛ g, hg := ⟪κ ↪ ω⟫ using I via (hω.transitive K κ he)
+  · letₛ g := ⟪κ ↪ ω⟫ using I via (hω.transitive K κ he)
     exact (h (ev_countable_bound_l I Z hω hN hF (ZF.exists_compositionInjection Z I hf hg))).elim
 
 private set_predicate Ev_cut_bound_d / ev_cut_bound_m (ω C i g) in M using I :=
@@ -146,27 +146,27 @@ theoremₛ ev_b_regular_l (Z : M.Models ZFC) .. (hω hN) (hκ : M.IsCardinal I �
   obtain ⟨_, C, hC, small, cover⟩ := cf_cut_family_l I z lf hf (fun j hj => by
     obtain ⟨x, hx, hjx⟩ := (hu' j).mp hj
     obtain ⟨i, hix⟩ := (hR x).mp hx
-    exact ⟨i, x, hix, hjx⟩)
+    balance via [])
   let φ : BinarySchema 2 := {code := closedₛ (ev_cut_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C
   have read i g : φ.denote ρ i g ↔ Ev_cut_bound_d I ω C i g := readₛ ev_cut_bound_sat_l I Z.1 _ _ _ _ _
   obtain ⟨G, hG, hspec⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := a) (Y := N) (by
     intro i hi
-    obtain ⟨B, _, hB⟩ := hC.2.2 i hi
+    chaseₛ [hC] at i as ⟨B, _, hB⟩
     obtain ⟨hBF, b, hbκ, hbB⟩ := small i B hB
     obtain ⟨g, hg, hgb⟩ := ev_small_bound_l I hb hbκ (fun f hf => hF f (hBF f hf)) hbB
     exact ⟨g, hg, (read i g).mpr (fun B' hB' => hC.1.2 i B B' hB hB' ▸ hgb)⟩)
-  obtainₛ U, hU := ⟪ranₛ(G)⟫
+  letₛ U := ⟪ranₛ(G)⟫
   have hGU : M.IsSetFunctionFromTo I G a U := ⟨hG.1, hG.2.1, fun i hi =>
     (hG.2.2 i hi).imp fun g hg => ⟨(hU g).mpr ⟨i, hg.2⟩, hg.2⟩⟩
   have onto : M.IsSetSurjectiveOnto I G a U := fun g hg =>
-    ((hU g).mp hg).imp fun i hi => ⟨hG.input_mem_of_pairMember hi, hi⟩
+    ((hU g).mp hg).imp fun i hi => ⟨by chaseₛ, hi⟩
   obtain ⟨g, hg, h⟩ := ev_small_bound_l I hb ha (F := U)
-    (fun g hg => ((hU g).mp hg).elim (fun _ h => hG.output_mem_of_pairMember h))
+    (fun g hg => ((hU g).mp hg).elim (fun _ h => by chaseₛ))
     (ZF.ordinal_image_bound_l I z seq.1 (ZF.exists_inclusionInjection z I (fun _ h => h)) hGU onto)
   exact hu ⟨g, hg, fun t ht => by
     obtain ⟨i, B, hiB, hBt⟩ := cover t ht
-    obtain ⟨r, hr, hir⟩ := hG.2.2 i (hC.input_mem_of_pairMember hiB)
+    chaseₛ [hG] at i as ⟨r, hr, hir⟩
     exact ev_le_trans_l I K hω ((hN r).mp hr) ((hN g).mp hg)
       ((read i r).mp (hspec i r hir) B hiB t hBt) (h r ((hU r).mpr ⟨i, hir⟩))⟩
 

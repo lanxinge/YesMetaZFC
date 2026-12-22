@@ -18,7 +18,7 @@ noncomputable def Tg_raw_shifted_d (ω o c X₀ R₀ γ₀ D₀ C₀ Y F S f : M
     Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E ∧
     ∀ b, It_wf_branch_d hZF ω ω T Q G b →
       ∃ d N W P j Y' F' S' f', Smem_d I d N W ∧ M.TransitiveSet N ∧ It_source_d hZF ω d ∧
-        It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P ∧ Rd_entry_d o j P ∧ Smap_d I ω c d X₀ N j ∧
+        It_cone_d I ω b Q G d N W P ∧ Rd_entry_d o j P ∧ Smap_d I ω c d X₀ N j ∧
         Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
         Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ It_comp_d f j f' ∧ Tg_projection_d hZF ω Y' F' S' f'
 
@@ -62,22 +62,20 @@ theoremₛ Tg_game_d.raw_shifted_strategy_l
         Tg_raw_shifted_d hZ Ω o c X R γ Dₛ C Y.val T.val p.S.val f := by
   have native := ZFC.models_zf_l (certificate.native_l J hZ hΩ)
   have finite : Sc_fseq_d J p.ω.val Y.val T.val X R :=
-    (sc_fseq_native_l J certificate.model.2.1 native.1 p.ω Y T).mpr
+    (fillₛ sc_fseq_native_l .. native.1 p.ω Y T).mpr
       (fun s => (space s).trans ⟨fun ⟨n,hn,fn⟩ => ⟨n,hn,fn0_of_function_l (ZF.modelsKP native) fn⟩,
         fun ⟨n,hn,fn⟩ => ⟨n,hn,fn0_function_l (ZF.modelsKP native) fn⟩⟩)
-  let ρ : Env (smdl_structure_l J (R := R) certificate.model.2.1) 2 :=
-    ⟨Fin.cases p.S (fun _ => T),fun _ => p.S⟩
+  let ρ := envₛ[p.S, T]
   have truth : Rr_truth_d J X R (tree_m (.bound 1) .newest)
       (Fin.cases p.S.val (fun _ : Fin 1 => T.val)) := by
     have moved := (rr_truth_native_l J certificate.model.2.1 (tree_m (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ.bound).mpr ((tree_sat_l ρ (.bound 1) .newest).mpr closed)
-    have values : (fun i => (ρ.bound i).val) = Fin.cases p.S.val (fun _ : Fin 1 => T.val) :=
-      funext (Fin.cases rfl (fun _ => rfl))
+      (by closedₛ) ρ.bound).mpr ((tree_sat_l ρ (.bound 1) .newest).mpr closed)
+    have values : (fun i => (ρ.bound i).val) = Fin.cases p.S.val (fun _ : Fin 1 => T.val) := by rowₛ
     exact values ▸ moved
   obtain_dep ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,empty,cut,_,finites,_,_,_,_,_,strategy,runs⟩ :=
-    game.raw_strategy_l hZFC hΩ certificate numbers woodin win
+    (fillₛ game.raw_strategy_l via [])
   refine_pack ⟨o,γ,V,Dₛ,C,A₀,J₀,σ₀,empty,cut,finites,strategy,fun f input follows => ?_⟩
-  obtain_dep ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
+  obtain_dep ⟨a,H,U,_,run,tree,played⟩ := fillₛ runs via []
   balance [run.shifted_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

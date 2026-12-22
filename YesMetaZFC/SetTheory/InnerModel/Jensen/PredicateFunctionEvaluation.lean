@@ -21,13 +21,13 @@ private noncomputable def rv_bind_m {d} (i : Fin d) : (n : Nat) → Formula 1 (d
   | 0, φ => φ
   | n+1, φ => rv_bind_m i n (Formula.existsMem (.bound ⟨n+i.val,by omega⟩) φ)
 
-private theoremₛ rv_bind_delta_l {d n} (i : Fin d) {φ : Formula 1 (d+n)} (h : φ.IsDelta0) :
+private theoremₛ rv_bind_delta_l {d n} (i : Fin d) {φ} (h : φ.IsDelta0) :
     (rv_bind_m i n φ).IsDelta0 := by
   induction n with
   | zero => exact h
   | succ n ih => exact ih (.existsMem _ h)
 
-private theoremₛ rv_bind_closed_l {d n} (i : Fin d) {φ : Formula 1 (d+n)} (h : φ.FreeClosed) :
+private theoremₛ rv_bind_closed_l {d n} (i : Fin d) {φ} (h : φ.FreeClosed) :
     (rv_bind_m i n φ).FreeClosed := by
   induction n with
   | zero => exact h
@@ -69,7 +69,7 @@ theoremₛ rv_function_eval_l (ext : Extensional M) {n} (φ : Formula 1 (n+1))
   let link (i : Fin n) := rd_entry0_m (old 0) (val i) (old i.succ.succ.succ)
   let arg : Fin (n+1) → Term (n+1+2+n) := Fin.cases (old 1) val
   let body : Formula 1 (n+1+2+n) := (rb_conj_m link).conj (φ.bind arg)
-  have free : ∀ i, (arg i).freeSupport = [] := Fin.cases rfl (fun i => rfl)
+  have free : ∀ i, (arg i).freeSupport = [] := by rowₛ
   have cl : body.FreeClosed := ⟨(rb_conj_closed_l _).mpr (fun i =>
     rd_entry0_m_freeClosed _ _ _ rfl rfl rfl),
     (Definitional.Formula.freeClosed_bind_iff_of_closed arg free φ).mpr hc⟩
@@ -93,7 +93,7 @@ theoremₛ rv_function_eval_l (ext : Extensional M) {n} (φ : Formula 1 (n+1))
       rw [new,get,get] at rd
       exact rd
     · refine (Formula.satisfies_bind_closed_l ⟨φ,hc⟩ ξ (old 0) arg).trans ?_
-      exact Formula.closed_env_l _ hc (funext (Fin.cases (get 1) new))
+      balance [Formula.closed_env_l, funext, Fin.cases, get]
   simp only [schema_read,op,rv_bind_sat_l]
   exact exists_congr fun v => and_congr Iff.rfl (law v)
 

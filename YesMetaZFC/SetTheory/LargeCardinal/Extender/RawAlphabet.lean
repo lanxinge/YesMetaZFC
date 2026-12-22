@@ -21,7 +21,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定到本次实际极限及其图的完整证书，供同步复制保留同一后继。 -/
-noncomputable def Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable defₛ Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN : (smdl_structure_l I (R := S₀) nx).Domain)
     (L J O Z A p T V r o C W j q' p₀ : M.Domain) : Prop :=
@@ -159,9 +159,7 @@ noncomputable def Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Dom
             (∀ v t, Rr_layer_d I ω X R v t → Sc_sequences_d I v X R → Sc_collapse_d I X R → out) ∧
             (Zc_model_d I ω c X R → out))
 
-noncomputable def Er_rank_cut_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
-    (U₀ w ξ ℓ e β X' K' jN : (smdl_structure_l I (R := S₀) nx).Domain) : Prop :=
+noncomputable defₛ Er_rank_cut_d (ω c X R c' Y S q Γ k N S₀ z c₁ nx hN U₀ w ξ ℓ e β X' K' jN) : Prop :=
   ∃ L J O Z A p T V r o C W j q' p₀,
     Er_rank_cut_at_d hZF ω c X R c' Y S q Γ k N S₀ z c₁ nx hN U₀ w ξ ℓ e β X' K' jN
       L J O Z A p T V r o C W j q' p₀
@@ -199,21 +197,21 @@ theoremₛ Er_rank_cut_at_d.alphabet_image_l
     ∀ E, Rd_entry_d E b' W ↔ ∃ x, Rd_entry_d x b S ∧ Rd_entry_d x E j := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_,_,_,_,
     U,_,_,_,_,l,H,D,u,common,_,_,P,rankP,keep,_⟩ := data
-  have ha := (KP.v_compare_l hN rank rankP below).1 a member
+  have ha := (fillₛ KP.v_compare_l via []).1 a member
   have hA := (keep a b b' ha image).mpr next
   intro E
   constructor
   · intro hE
     obtain_dep ⟨x,hxa,hxE⟩ := (common.pred a.val b' hA E).mp hE
-    have hx := ((common.carrier x).mp (common.injection.1.input_mem_of_pairMember hxE)).1
-    have hxΓ := agreement.downward a.val x (agreement.injection.1.input_mem_of_pairMember image) hx hxa
-    obtain_dep ⟨y,_,hxy⟩ := agreement.injection.1.2.2 x hxΓ
+    have hx := ((common.carrier x).mp (by chaseₛ [common.injection.1])).1
+    haveₛ hxΓ := agreement.downward .. (agreement.injection.1.input_mem_of_pairMember image) hx hxa
+    chaseₛ [agreement.injection] at x as ⟨y,_,hxy⟩
     have low := v_transitive_l (kp_pair_l hN) rankP a ha ⟨x,hx⟩ hxa
     exact ⟨y,(agreement.predecessors a.val b image y).mpr ⟨x,hxa,hxy⟩,
       (keep ⟨x,hx⟩ y E low hxy).mp hxE⟩
   · rintro ⟨y,hy,hyE⟩
     obtain_dep ⟨x,hxa,hxy⟩ := (agreement.predecessors a.val b image y).mp hy
-    have hx := agreement.domain x (agreement.injection.1.input_mem_of_pairMember hxy)
+    have hx := agreement.domain x (by chaseₛ [agreement.injection.1])
     have low := v_transitive_l (kp_pair_l hN) rankP a ha ⟨x,hx⟩ hxa
     exact (common.pred a.val b' hA E).mpr ⟨x,hxa,(keep ⟨x,hx⟩ y E low hxy).mpr hyE⟩
 
@@ -246,7 +244,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_l
   obtainₛ f', fg, graph := ⟪t ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) ff), ft
   refine ⟨f',by balance [fn0_of_function_l] ,?_⟩
   intro i hi x y hix hxy
-  exact (graph i y).mpr ⟨hi,x,hix,(rest.2 x y).mpr ⟨(ff.bound_l hix).2,hxy⟩⟩
+  chaseₛ
 
 /-- 工厂自身的两份数字图把同一字母双射接到原生有限函数码。 -/
 theoremₛ Er_rank_cut_at_d.alphabet_codes_l
@@ -262,7 +260,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_codes_l
         ∃ f' F', Fn0_d n E f' ∧ Smap_assign_d I n j f f' ∧ Rd_entry_d F F' j ∧
           Rr_finite_d I ω E C W z₁ f' F' := by
   obtain_dep ⟨D,E,t,domain,range,bij,rest,lift⟩ :=
-    data.alphabet_l hZF α B a rank member below image next
+    (fillₛ data.alphabet_l via [])
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
   obtain_dep ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, w₀, w₁, z₀, z₁, _, _, _, source, numbers, _⟩ := tail
@@ -270,7 +268,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_codes_l
   intro n f F fn code
   obtain_dep ⟨f',fn',assign⟩ := lift n f fn
   have memberF := code.elim fun _ h => h.elim fun _ h => h.2.2.2.1.mem_l I
-  obtain_dep ⟨F',_,iF⟩ := embed.1.1.2.2 F memberF
+  chaseₛ [embed.1] at F as ⟨F',_,iF⟩
   exact_pack ⟨f', F', fn', assign, iF, by balance [code.image_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

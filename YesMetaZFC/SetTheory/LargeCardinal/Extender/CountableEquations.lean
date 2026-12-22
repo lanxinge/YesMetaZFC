@@ -63,15 +63,15 @@ theoremₛ ew_pair_reflect_l (space : Fseq_space_d I ω ω T)
   have gw := ZFC.h_function_l C hw reg wc hh wt
     (fn0_function_l k (fg.mono_target_l (tw _ (map.inject.1.output_mem_of_pairMember dz))))
   obtain ⟨uu,fix⟩ := map.fixed_transitive_l Z hw tn cl wn closed tu size
-  have ll := map.fixed_line_l Z hw tn wn closed uu fl fix
+  haveₛ ll := map.fixed_line_l via [Z]
   have fixed q (qt : M.mem q T) : Rd_entry_d q q σ := by
     obtain_dep ⟨n,nw,fn⟩ := (space q).mp qt
     exact map.fixed_tuple_l Z hw tn cl wn (fun i iw => map.natural_l Z hw tn iw (tn _ wn _ iw))
       nw (fn0_of_function_l k fn)
   have sw := ZF.countable_fseq_l I Z hw (ZF.exists_inclusionInjection Z I (fun _ h => h)) space
   have tt := map.fixed_countable_l Z hw tn cl wn closed sw fixed
-  have qq := map.fixed_line_l Z hw tn wn closed tt fq fixed
-  have qq' := map.fixed_line_l Z hw tn wn closed tt fq' fixed
+  haveₛ qq := map.fixed_line_l via [Z, fq]
+  haveₛ qq' := map.fixed_line_l via [Z, fq']
   obtain_dep ⟨B',bb,fb',line⟩ := map.line_l Z hw tn wn closed vv fb
   obtain_dep ⟨F',move,ff',row⟩ := map.line_l Z hw tn wn closed vv ff
   have upper : Ew_joint_d ω ζ B' V' Q T g := by
@@ -90,14 +90,13 @@ theoremₛ ew_pair_reflect_l (space : Fseq_space_d I ω ω T)
     obtain_dep ⟨r,rv,ir⟩ := ff'.2.1 i iw
     obtain_dep ⟨q,qt,iq⟩ := fq'.2.1 i iw
     obtain_dep ⟨x,xu,ix⟩ := fl.2.1 i iw
-    obtain_dep ⟨n,a,y,nw,nq,qa,⟨v,fv,ay⟩,xy⟩ := equal i f q x ifi iq ix
+    obtain_dep ⟨n,a,y,nw,nq,qa,⟨v,fv,ay⟩,xy⟩ := fillₛ equal via []
     obtain rfl := map.inject.1.1.2 _ _ _ fv (row i f r ifi ir)
     obtain ⟨av,yv⟩ := rd_entry_transitive_l vt rv ay
     exact ⟨v,rv,q,qt,x,xu,ir,iq,ix,n,nw,nq,a,av,y,yv,qa,ay,xy⟩
   let φ : Delta0BinarySchema 10 := {
-    code := closedₛ .conj (ew_joint_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest)
-      (ew_equations_m (.bound 2) (.bound 3) (.bound 5) (.bound 7) (.bound 8) (.bound 9)
-        (.bound 10) (.bound 11) (.bound 1) .newest)
+    code := closedₛ set! (g j ω d B w a T U F e L) ⟪⌜ew_joint_m⌝ₚ(ω, d, B, w, a, T, g) ∧
+      ⌜ew_equations_m⌝ₚ(ω, d, w, T, U, F, e, L, j, g)⟫
     delta0 := deltaₛ .conj (ew_joint_delta_l ..) (ew_equations_delta_l ..) }
   let ρ (d B V F : M.Domain) : Env M 10 := ⟨fun i => [ω,d,B,V,Q,T,U,F,Q',L].get i,fun _ => N⟩
   have sat d B V F u v : φ.toBinarySchema.denote (ρ d B V F) u v ↔
@@ -105,9 +104,7 @@ theoremₛ ew_pair_reflect_l (space : Fseq_space_d I ω ω T)
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,ew_joint_sat_l Z.1,ew_equations_sat_l Z.1]
     rfl
   obtain_dep ⟨j',h,_,_,low,read⟩ := emb.reflect_map_l C hw reg wc hh tn cl wn closed φ
-    (ρ d B V F) (ρ ζ B' V' F') (Fin.cases ww (Fin.cases dz (Fin.cases bb (Fin.cases vv
-      (Fin.cases qq (Fin.cases tt (Fin.cases uu (Fin.cases move (Fin.cases qq' (Fin.cases ll
-        (fun i => i.elim0))))))))))) tu size yy pp up gw ((sat ..).mpr ⟨upper,agree⟩)
-  exact ⟨j',h,low,(sat ..).mp read⟩
+    (ρ d B V F) (ρ ζ B' V' F') (by rowₛ) tu size yy pp up gw ((sat ..).mpr ⟨upper,agree⟩)
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

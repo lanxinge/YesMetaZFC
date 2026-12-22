@@ -49,7 +49,7 @@ theoremₛ Itb_marks_d.answer_l (yv : M.MemberSubset Y V) :
     · rintro ⟨s,key,sg⟩
       obtain_dep ⟨sf,u,_,b,by',tag⟩ := (read s).mp sg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
-      exact ⟨⟨s,key,sf⟩,by'⟩
+      balance via []
     · rintro ⟨⟨s,key,sf⟩,ay⟩
       exact ⟨s,key,(read s).mpr ⟨sf,x,(m.labels.bound_l ⟨s,key,sf⟩).1,a,ay,key⟩⟩
   have dx : M.MemberSubset D X := by
@@ -63,21 +63,21 @@ theoremₛ Itb_marks_d.answer_l (yv : M.MemberSubset Y V) :
       exact ⟨x,(inside x).mpr ⟨xA,a,ay,s,key,sf⟩,a,ay,key⟩
     · intro x xd
       obtain_dep ⟨_,a,ay,xa⟩ := (inside x).mp xd
-      exact ⟨a,ay,(entry x a).mpr ⟨xa,ay⟩⟩
+      balance via []
   refine ⟨B,⟨X,D,g,trace,dx,values,fun b by' =>
     (m.onto b by').imp fun x xb => (entry x b).mpr ⟨xb,by'⟩,?_,?_,?_,?_,?_⟩,on⟩
   · intro x y b xx yb
     obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
     obtain ⟨yb,by'⟩ := (entry _ _).mp yb
     refine ((m.compare xa yb).2.2.2 ((active xa).mp xx) by').1.trans ?_
-    exact ⟨fun eq => (entry _ _).mpr ⟨eq ▸ xa,by'⟩,fun xb => fn.1.2 _ _ _ xa ((entry _ _).mp xb).1⟩
+    chaseₛ
   · intro x y b xx yb
     obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
     obtain ⟨yb,by'⟩ := (entry _ _).mp yb
     obtain ⟨_,rel,low⟩ := (m.compare xa yb).2.2.2 ((active xa).mp xx) by'
     refine ⟨fun xy => ⟨a,(entry _ _).mpr ⟨xa,low xy⟩,rel.mp xy⟩,?_⟩
     rintro ⟨c,xc,cb⟩
-    exact rel.mpr (fn.1.2 _ _ _ ((entry _ _).mp xc).1 xa ▸ cb)
+    chaseₛ
   · intro x a xa
     obtain ⟨xa,ay⟩ := (entry _ _).mp xa
     exact (m.compare xa xa).2.1.2.2 ay

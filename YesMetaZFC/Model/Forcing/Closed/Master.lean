@@ -27,14 +27,13 @@ theoremₛ closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
       ∃ q, M.mem q N ∧ M.mem q D ∧ Below_d M B R z q r) :
     ∃ q, Below_d M B R z q p ∧ Mstr_d M B R z N q := by
   classical
-  obtain_dep ⟨G, hG⟩ := hN
+  obtainₛ G from hN
   obtain_dep ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) hpN
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
-  obtainₛ A, hA := ⟪r ∈ N | r ∈ B ∧ r ≠ z⟫
+  letₛ A := ⟪r ∈ N | r ∈ B ∧ r ≠ z⟫
   let φ : UnarySchema 6 := {
-    code := closedₛ .conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
-      (.forallE (.imp (entry_m (.bound 3) .newest (.bound 4))
-        (.imp (dense_set_m (.bound 7) (.bound 6) (.bound 5) .newest) (.mem (.bound 1) .newest)))) }
+    code := closedₛ set! (q p x F z R B) ⟪⌜below_m⌝ₚ(B, R, z, q, p) ∧ ∀ r, ⌜entry_m⌝ₚ(x, r, F) →
+      ⌜dense_set_m⌝ₚ(B, R, z, r) → q ∈ r⟫ }
   have hφ i r q : φ.denote ((((ρ.push g).push i).push r)) q ↔
       Below_d M B R z q r ∧ ∀ D, Entry_d M i D g → Dense_set_d M B R z D → M.mem q D := by
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
@@ -44,7 +43,7 @@ theoremₛ closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
   obtain_dep ⟨F, hF, hf₀, hf⟩ := ZFC.indexed_choice_l I hZFC φ (ρ.push g) hω ((hA p).mpr ⟨hpN, hp, hz⟩) (by
     intro i r hi hr
     obtain_dep ⟨hrN, hrB, hrz⟩ := (hA r).mp hr
-    obtain_dep ⟨D, hDN, hiD⟩ := hg.2.2 i hi
+    chaseₛ [hg] at i as ⟨D, hDN, hiD⟩
     by_cases hd : Dense_set_d M B R z D
     · obtain_dep ⟨q, hqN, hqD, hqr⟩ := hcl D r hDN hrN hd hrB hrz
       exact ⟨q, (hA q).mpr ⟨hqN, hqr.1, hqr.2.1⟩,
@@ -58,11 +57,11 @@ theoremₛ closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
   obtain_dep ⟨q, hqB, hqz, hq⟩ := hc F chain
   obtain_dep ⟨o, ho, _⟩ := hω.1.1
   refine ⟨q, ⟨hqB, hqz, hq o p (hf₀ o ho)⟩, hqB, hqz, fun D hDN hd r hr => ?_⟩
-  obtain_dep ⟨i, hi, hDi⟩ := hG.1.2.2 D hDN
+  chaseₛ [hG] at D as ⟨i, hi, hDi⟩
   obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i hi
-  obtain_dep ⟨s, _, his⟩ := hF.2.2 i hi
-  obtain_dep ⟨t, _, hjt⟩ := hF.2.2 j hj
-  have htD := ((hφ i s t).mp (hf i j s t hji his hjt)).2 D (hgr D i hDi) hd
+  chaseₛ [hF] at i as ⟨s, _, his⟩
+  chaseₛ [hF] at j as ⟨t, _, hjt⟩
+  have htD := ((hφ i s t).mp (fillₛ hf via [])).2 D (hgr D i hDi) hd
   exact_pack ⟨t, htD, (state hjt).1, r, ⟨hr.1, hr.2.1, O.1 r hr.1⟩,
     O.2 r q t hr.1 hqB (state hjt).2.1 hr.2.2 (hq j t hjt)⟩
 

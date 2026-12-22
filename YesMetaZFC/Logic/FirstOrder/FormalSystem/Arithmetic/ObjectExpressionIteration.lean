@@ -14,7 +14,7 @@ open ObjectHorn ObjectCodeProjection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def value_m (seed : Nat) (step : Expr 2) : Nat → Nat
+noncomputable defₛ value_m (seed : Nat) (step : Expr 2) : Nat → Nat
   | 0 => seed
   | n + 1 => step.eval (fun i : Fin 2 => [n, value_m seed step n][i])
 
@@ -27,10 +27,10 @@ noncomputable abbrev stepRule_m (step : Expr 2) : Rule where
   head := .node (.literal 0) [.succ (.var 0), step]
   premises := [.node (.literal 0) [.var 0, .var 1]]
 
-noncomputable def rules_m (seed : Nat) (step : Expr 2) := [seedRule_m seed, stepRule_m step]
-noncomputable def rank_m (row : Nat) := field row 0
+noncomputable defₛ rules_m (seed step) := [seedRule_m seed, stepRule_m step]
+noncomputable defₛ rank_m (row : Nat) := field row 0
 
-theoremₛ descending_m (seed : Nat) (step : Expr 2) : Descending (rules_m seed step) rank_m := by
+theoremₛ descending_m (seed step) : Descending (rules_m seed step) rank_m := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules_m, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl
@@ -52,7 +52,7 @@ private theoremₛ accept_m (seed step) (hStep : 1 ∈ step.variables) (number :
       (fun i => (stepRule_m step).head.variable_le _ (hv i))
       nofun (List.forall_mem_singleton.mpr ih)
 
-private noncomputable def Meaning_m (seed : Nat) (step : Expr 2) (row : Nat) :=
+private noncomputable defₛ Meaning_m (seed step row) :=
   value_m seed step (field row 0) = field row 1
 
 private theoremₛ sound_m (seed step) (rule : Rule)
@@ -66,9 +66,9 @@ private theoremₛ sound_m (seed step) (rule : Rule)
     simp [Meaning_m, Expr.eval] at h ⊢
     rw [value_m, h]
     congr 1
-    exact funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
+    balance [Fin.forall_fin_two.mpr]
 
-noncomputable def checked_m (seed : Nat) (step : Expr 2) (number output : Nat) :=
+noncomputable defₛ checked_m (seed step) (number output : Nat) :=
   check (rules_m seed step) rank_m (nodeValue 0 [number, output])
 
 theoremₛ checked_iff_m (seed step hStep)
@@ -82,7 +82,7 @@ theoremₛ checked_iff_m (seed step hStep)
     rw [← h]
     balance [acceptance_check, descending_m, accept_m]
 
-noncomputable def condition_m (seed : Nat) (step : Expr 2) {bound free : SetContext}
+noncomputable defₛ condition_m (seed step) {bound free}
     (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules_m seed step) (IntrinsicQuotation.node 0 [number, output])
 
@@ -97,14 +97,14 @@ theoremₛ positive_m {T} (C : CertificateCore T) (S : FiniteSequenceGraphSuppor
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (seed step hStep number) :
-    Derives T [] (condition_m seed step (numₘ(number)) (numₘ(value_m seed step number) : Code)) := by
+    ⊢ₘ[T] (condition_m seed step (numₘ(number)) (numₘ(value_m seed step number) : Code)) := by
   exact ObjectHorn.node_positive C S hPower hInfinity 0 [number, value_m seed step number]
     (accept_m seed step hStep number)
 
 theoremₛ negative_m {T} (C) (A : ArithmeticSupport T)
     (seed step hStep number output)
     (h : value_m seed step number ≠ output) :
-    Derives T [] (¬ₘ condition_m seed step (numₘ(number)) (numₘ(output) : Code)) := by
+    ⊢ₘ[T] (¬ₘ condition_m seed step (numₘ(number)) (numₘ(output) : Code)) := by
   have hc : checked_m seed step number output = false :=
     Bool.eq_false_iff.mpr (fun ht => h ((checked_iff_m seed step hStep number output).mp ht))
   exact ObjectHorn.node_negative C A 0 [number, output]

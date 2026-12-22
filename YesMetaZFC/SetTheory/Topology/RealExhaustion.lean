@@ -77,7 +77,7 @@ theoremₛ rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega 
     obtain ⟨l,u,lq,uq,ly,yu⟩ := rd_cut_interval_l I Z hω d.dyadic ((d.cuts y).mp yr)
     obtain ⟨b,bw,big⟩ := rd_dy_band_large_l I kp hω d.dyadic lq uq
     obtain ⟨n,bn,nw⟩ := hω.1.2 b bw
-    obtain ⟨S,_,ns⟩ := fn.2.2 n nw
+    chaseₛ [fn] at n as ⟨S,_,ns⟩
     obtain ⟨L,lQ,U,uQ,ends,s⟩ := band ns
     obtain ⟨ll,uu⟩ := big n L U nw bn.predecessor_mem ends
     obtain ⟨V,_,vo,_,lower,_⟩ := rd_real_rays_l I Z hω d lQ

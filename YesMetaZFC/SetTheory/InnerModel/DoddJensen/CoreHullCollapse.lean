@@ -26,11 +26,11 @@ include hw
 
 theoremₛ dj_core_omega_l : D.IsOmega o := by
   have im := dj_core_inner_l Z ω
-  obtainₛ u,hu := ⟪ωₛ[D]⟫ via W
+  letₛ u := ⟪ωₛ[D]⟫ via W
   have eq : u = o := Subtype.ext (KP.kp_omega_image_eq_l l k e im.inj im.full hu hw)
   exact eq ▸ hu
 
-theoremₛ Dj_basis_d.absolute_l {θ A : D.Domain}
+theoremₛ Dj_basis_d.absolute_l {θ A}
     (h : Dj_basis_d l o θ A) : Dj_basis_d k ω θ.val A.val := by
   have im := dj_core_inner_l Z ω
   have ho := dj_core_omega_l Z hw
@@ -79,16 +79,16 @@ include tv src dst map refl h
 theoremₛ dj_hull_recovery_l : ∀ x, M.mem x B → Dj_core_d k ω x := by
   have ho := dj_core_omega_l Z hw
   have val (x : N.Domain) : ∃ y : D.Domain, Rd_entry_d x.val y.val j := by
-    obtain_dep ⟨y,yv,xy⟩ := map.1.1.2.2 x.val x.property
+    chaseₛ [map.1, x.property] at x.val as ⟨y,yv,xy⟩
     exact ⟨⟨y,V.property.transitive_l Z yv⟩,xy⟩
   intro x xb
   let u : N.Domain := ⟨x,xb⟩
   obtain_dep ⟨y,xy⟩ := val u
-  let ρ : Env N 2 := ⟨Fin.cases w (fun _ => u),fun _ => w⟩
-  let η : Env D 2 := ⟨Fin.cases o (fun _ => y),fun _ => o⟩
+  let ρ := envₛ[N | w, u]
+  let η := envₛ[D | o, y]
   have eq := map.inner_sat_l e im.inj im.full W Z (o := o) hw tv src dst h.ne_l
-    (dj_description_m .newest (.bound 1)) (by simp -implicitDefEqProofs)
-    (refl _ (List.mem_cons_self ..)) ρ η (Fin.cases (h.omega_l Z hw) (fun _ => xy))
+    (dj_description_m .newest (.bound 1)) (by closedₛ)
+    (refl _ (List.mem_cons_self ..)) ρ η (by rowₛ [h.omega_l Z hw])
   have desc : Dj_description_d p w u :=
     (dj_description_sat_l p ρ .newest (.bound 1)).mp (eq.mpr
       ((dj_description_sat_l l η .newest (.bound 1)).mpr
@@ -99,24 +99,23 @@ theoremₛ dj_hull_recovery_l : ∀ x, M.mem x B → Dj_core_d k ω x := by
   let σ : Env N 3 := ⟨Fin.cases w (Fin.cases r (fun _ => a)),fun _ => w⟩
   let τ : Env D 3 := ⟨Fin.cases o (Fin.cases t (fun _ => A)),fun _ => o⟩
   have eq' := map.inner_sat_l e im.inj im.full W Z (o := o) hw tv src dst h.ne_l
-    (dj_basis_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
-    (refl _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))) σ τ
-    (Fin.cases (h.omega_l Z hw) (Fin.cases rt (fun _ => aj)))
+    (dj_basis_m .newest (.bound 1) (.bound 2)) (by closedₛ)
+    (refl _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))) σ τ (by rowₛ [h.omega_l Z hw])
   have outer : Dj_basis_d l o t A := (dj_basis_sat_l l τ .newest (.bound 1) (.bound 2)).mp
     (eq'.mp ((dj_basis_sat_l p σ .newest (.bound 1) (.bound 2)).mpr basis))
   balance [ex.core_l, outer.absolute_l]
 
-theoremₛ dj_hull_size_l {x a} {y b : D.Domain}
+theoremₛ dj_hull_size_l {x a} {y b}
     (xy : Rd_entry_d x y.val j) (ab : Rd_entry_d a b.val j)
     (sm : D.CardinalLessOrEqual J y b) : Dj_small_d k ω a x := by
   let u : N.Domain := ⟨x,h.src_l xy⟩
   let r : N.Domain := ⟨a,h.src_l ab⟩
-  let ρ : Env N 2 := ⟨Fin.cases u (fun _ => r),fun _ => u⟩
-  let η : Env D 2 := ⟨Fin.cases y (fun _ => b),fun _ => y⟩
+  let ρ := envₛ[u, r]
+  let η := envₛ[y, b]
   have eq := map.inner_sat_l e im.inj im.full W Z (o := o) hw tv src dst h.ne_l
-    (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1)) (by simp -implicitDefEqProofs)
+    (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1)) (by closedₛ)
     (refl _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))))
-    ρ η (Fin.cases xy (fun _ => ab))
+    ρ η (by rowₛ)
   have low : N.CardinalLessOrEqual (kp_pair_l p) u r :=
     (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l p) p.1 ρ .newest (.bound 1)).mp
       (eq.mpr ((Formula.satisfies_cardinalLessOrEqual_iff J W.1 η .newest (.bound 1)).mpr sm))

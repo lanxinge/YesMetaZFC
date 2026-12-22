@@ -33,7 +33,7 @@ private theoremₛ rnm_answer_query_l :
   have tr := ja_value_trans_l K lx
   obtain_dep ⟨x,xx⟩ := hs.1.2.1
   obtain ⟨φ,pr,hc,read⟩ := rnm_value_formula_l Z hs tr
-  let g : Formula 1 4 := kpair0_m (.bound 3) .newest (.bound 1)
+  let g : Formula 1 4 := set! (x y _ p) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   let arg : Fin 3 → Term 4 := fun j => .bound (([0,2,1] : List (Fin 4)).get j)
   have dg : g.IsDelta0 := kpair0_delta_l ..
   have cg : g.FreeClosed := kpair0_m_freeClosed _ _ _ rfl rfl rfl
@@ -52,7 +52,7 @@ private theoremₛ rnm_answer_query_l :
   simp only [Formula.satisfies_exists_iff]
   constructor
   · rintro ⟨p,w,h⟩
-    exact ⟨w.val,p.val,(row p w).mp h⟩
+    balance via []
   · rintro ⟨w,p,pair,h⟩
     obtain ⟨wx,px⟩ := pair.mem_l M tr (η.bound 1).property
     exact ⟨⟨p,px⟩,⟨w,wx⟩,(row ..).mpr ⟨pair,h⟩⟩
@@ -66,7 +66,7 @@ theoremₛ Rth_base_d.separate_l (ok : M.IsOrdinal κ) (kx : M.mem κ X)
     (defW : Ra_s1_subset_d I ω c X d W) : M.mem W X := by
   obtain_dep ⟨a,n,F,r,m,s,p,i,ha,mw,fn,px,iw,defW⟩ := defW
   have tr := ja_value_trans_l K lx
-  have ax := ja_sformula_mem_l Z hw oa lx px ha.1
+  haveₛ ax := ja_sformula_mem_l via [ha.1]
   have ix := ja_nat_subset_l Z hw lx px i iw
   have sx := rd_finite_seq_mem_l Z hw cl.1 px mw fn
   obtain_dep ⟨q,code⟩ := pc_triple_exists_l k a i s
@@ -90,12 +90,12 @@ theoremₛ Rth_base_d.separate_l (ok : M.IsOrdinal κ) (kx : M.mem κ X)
 theoremₛ Ra_pr1_d.table_mem_l (proj : Ra_pr1_d k ω c X ρ)
     (kr : M.mem κ ρ) (low : M.MemberSubset κ X) (fx : M.mem f X)
     (inj : M.IsSetInjectionFromTo I f T κ) (tx : M.mem T X)
-    (dx : M.mem d X) (px : M.mem p X)
+    (dx) (px : M.mem p X)
     (tab : Ra_mc_d k ω c X d p Q) (qt : M.MemberSubset Q T) : M.mem Q X := by
   have tr := ja_value_trans_l K lx
   obtain ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
   have read := uniform oa lx hs cl
-  let η : Env N₀ 2 := ⟨Fin.cases ⟨d,dx⟩ (fun _ => ⟨p,px⟩),fun _ => ⟨p,px⟩⟩
+  let η := envₛ[N₀ | d, p]
   obtain_dep ⟨a,n,F,r,i,b,s,ha,iw,bw,fn,test⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) px pr hc η (fun j => (η.bound j).property)
   have defQ : Ra_s1_subset_d I ω c X T Q := by
@@ -105,20 +105,19 @@ theoremₛ Ra_pr1_d.table_mem_l (proj : Ra_pr1_d k ω c X ρ)
     refine and_congr_right fun zt => ?_
     let x : N₀.Domain := ⟨z,tr T tx z zt⟩
     exact (tab z).trans ((read (η.push x)).symm.trans (test x).symm)
-  obtain_dep ⟨E,ex,_,dec⟩ := proj.image_separation_l Z hw oa lx hs cl kr low fx inj defQ
-  exact ja_preimage_mem_l Z oa lx fx ex dec
+  obtain_dep ⟨E,ex,_,dec⟩ := fillₛ proj.image_separation_l via []
+  balance [ja_preimage_mem_l]
 
 /-- 投射大于 κ 时，每个旧序数上的整表都能同时读回。 -/
 theoremₛ Ra_pr1_d.full_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d V ν U)
     (ht : Ra_height_d ν U) (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
-    (ux : M.MemberSubset U X) (dn : M.mem d ν) (dt : M.mem d θ) (base : Rth_base_d k ω c X θ D)
-    (proj : Ra_pr1_d k ω c X ρ) (kr : M.mem κ ρ) : Rth_full_d X D d := by
+    (ux : M.MemberSubset U X) (dn : M.mem d ν) (dt : M.mem d θ) (base proj kr) : Rth_full_d X D d := by
   have ku := ((ht κ).mp kn).1
   have kx := ux κ ku
   have tr := ja_value_trans_l K lx
   have du := ((ht d).mp dn).1
   obtain_dep ⟨δ,an,Y,ly,dy⟩ := (ja_limit_l K lim lu d).mp du
-  obtain_dep ⟨T,f,tu,tt,yt,fu,inj⟩ := ja_container_l Z hw lim lu ht kn num (ja_value_mem_l K an ly lu)
+  obtain_dep ⟨T,f,tu,tt,yt,fu,inj⟩ := fillₛ ja_container_l via [ja_value_mem_l K an ly lu]
   intro p px
   obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := d) (p := p) hw
   obtain_dep ⟨e,zero,_⟩ := hw.1.1
@@ -127,14 +126,14 @@ theoremₛ Ra_pr1_d.full_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d V ν U)
     (ja_nat_subset_l Z hw ly dy) (ja_value_trans_l K ly d dy)
   have qx := proj.table_mem_l Z hw oa lx hs cl kr (tr κ kx) (ux _ fu) inj (ux _ tu) (ux _ du) px tab
     (fun z h => tt _ yt z (low z h))
-  exact ⟨Q,qx,base.read_l.mpr ⟨dt,px,qx,tab⟩⟩
+  balance [base.read_l.mpr]
 
 variable (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d V ν U) (ht : Ra_height_d ν U)
     (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U) (ux : M.MemberSubset U X)
     (kt : M.mem κ θ) (proj : Ra_pr1_d k ω c X σ)
 include lim lu ht kn num ux kt proj
 
-theoremₛ Rth_base_d.projectum_l (base : Rth_base_d k ω c X θ D) :
+theoremₛ Rth_base_d.projectum_l (base) :
     Rth_full_d X D κ ↔ M.mem κ σ := by
   refine ⟨fun full => ?_,proj.full_l Z hw oa lx hs cl lim lu ht kn num ux kn kt base⟩
   have ok := lim.1.mem kn
@@ -142,7 +141,7 @@ theoremₛ Rth_base_d.projectum_l (base : Rth_base_d k ω c X θ D) :
   · exact high
   have sk : M.MemberSubset σ κ := by
     rcases KP.ordinal_trichotomy_l k proj.1 ok with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact ok.transitive _ lt
     · exact (high gt).elim
   have sn := KP.ordinal_mem_transitive_of_subset_l k proj.1 ok sk lim.1.transitive kn
@@ -158,14 +157,14 @@ theoremₛ Rth_drop_d.zero_iff_l (ot : M.IsOrdinal θ) (drop : Rth_drop_d k ω c
   constructor
   · intro empty
     rcases KP.ordinal_trichotomy_l k proj.1 (lim.1.mem kn) with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact (lim.1.mem kn).transitive σ lt
     obtain_dep ⟨rt,p,px,t,tab,out⟩ := drop.missing_l Z hw ot kt
     have rn := KP.ordinal_mem_transitive_of_subset_l k (ot.mem rt) (lim.1.mem kn)
       drop.2.1 lim.1.transitive kn
     have all := proj.full_l Z hw oa lx hs cl lim lu ht kn num ux rn rt (drop.1.zero_l empty) gt
     obtain_dep ⟨Q,qx,row⟩ := all p px
-    have same := tab.unique_l Z hw ot (((drop.1.entry_l Z hw ot).mp row).2.2.2)
+    haveₛ same := tab.unique_l via [((drop.1.entry_l Z hw ot).mp row).2.2.2]
     exact (out (same.symm ▸ qx)).elim
   · intro low
     show ∀ i, ¬ M.mem i n

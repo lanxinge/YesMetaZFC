@@ -25,12 +25,12 @@ theoremₛ Dj_history_d.mem_iff_l {k} {D X U α L Q G K V i j f x y u v}
   obtain_dep ⟨d, Y, S, jd, sy⟩ := h.diagram.model_l hj
   obtain_dep ⟨_, _, _, _, _, src⟩ := h.measured_l ic sx
   obtain_dep ⟨_, _, _, _, _, dst⟩ := h.measured_l jd sy
-  have rel := h.diagram.relation i j f c X R d Y S ij ic jd sx sy
-  have eq : x = y ↔ u = v := by chaseₛ
+  haveₛ rel := h.diagram.relation via []
+  have eq : x = y ↔ u = v := by balance via []
   have source := (spred_read_l I k src.2 x y).2.trans
-    ((and_iff_right (rel.1.1.input_mem_of_pairMember xu)).trans (and_iff_right (rel.1.1.input_mem_of_pairMember yv)))
+    ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))
   have target := (spred_read_l I k dst.2 u v).2.trans
-    ((and_iff_right (rel.1.1.output_mem_of_pairMember xu)).trans (and_iff_right (rel.1.1.output_mem_of_pairMember yv)))
+    ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))
   exact source.symm.trans ((and_congr (rel.2 x y u v xu yv) (not_congr eq)).trans target)
 
 private set_predicate Dj_legs_fixed_d / dj_legs_fixed_m (K P x) in M :=
@@ -45,7 +45,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
     (fixed : ∀ j, M.mem j α → Dj_row_fixed_d G K j) : ∀ x, Dj_legs_fixed_d K P x := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  let φ : UnarySchema 2 := {code := closedₛ dj_legs_fixed_m (.bound 1) (.bound 2) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ set! (x K P) ⟪⌜dj_legs_fixed_m⌝ₚ(K, P, x)⟫}
   let ρ : Env M 2 := ⟨fun i => [K, P].get i, fun _ => α⟩
   have read x : φ.denote ρ x ↔ Dj_legs_fixed_d K P x := by
     simp only [φ, schema_eval, dj_legs_fixed_sat_l Z.1]; rfl
@@ -62,7 +62,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
   have tt := ja_value_trans_l (ZF.models_kpi_l Z) ht
   let s : Dj_lim_node_m I Q P := ⟨i, c, T, A, R, f, ic, fi, src.2⟩
   have fn := (access.inject s).1
-  obtain_dep ⟨w, hw, xw⟩ := fn.2.2 x (tt a st.index x hx)
+  chaseₛ [fn, (tt a st.index x hx)] at x as ⟨w, hw, xw⟩
   suffices eq : w = x by exact eq ▸ xw
   apply Z.1.eq_of_same_members
   intro y
@@ -72,7 +72,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
     have htg := (h.diagram.order.bound i t.index (h.diagram.map_bound_l ig)).2
     have xx := fixed t.index htg i a g ia ig x hx
     have fn' := (access.inject t).1
-    obtain_dep ⟨v, _, xv⟩ := fn'.2.2 x (inj.1.output_mem_of_pairMember xx)
+    chaseₛ [fn'] at x as ⟨v, _, xv⟩
     have ev := fn.1.2 x v w (comp x x v xx xv) xw
     have xw' : Rd_entry_d x w t.map := ev ▸ xv
     have zx := ((access.atoms t z x y w zy xw').1).mpr hy
@@ -80,7 +80,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
     have ab := h.critical i t.index g a b ig ia sj.1
     have xb := (h.mem_iff_l ig xx ab).mp hx
     have zz := (read z).mp (ih z zx) t.index b t.map sj.1 t.map_in (st'.ordinal.transitive x xb z zx)
-    exact (fn'.1.2 z y z zy zz).symm ▸ zx
+    chaseₛ
   · intro hy
     have yy := (read y).mp (ih y hy) i a f ia fi (st.ordinal.transitive x hx y hy)
     exact ((access.atoms s y x y w yy xw).1).mp hy
@@ -91,7 +91,7 @@ theoremₛ Dj_history_d.fixed_l (Z) {D X U α L Q G K V i j a f x}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have oα := h.diagram.order.ordinal
-  let φ : UnarySchema 3 := {code := closedₛ .imp (.mem .newest (.bound 3)) (dj_row_fixed_m (.bound 1) (.bound 2) .newest)}
+  let φ : UnarySchema 3 := {code := closedₛ set! (j G K u) ⟪j ∈ u → ⌜dj_row_fixed_m⌝ₚ(G, K, j)⟫}
   let ρ : Env M 3 := ⟨fun i => [G, K, α].get i, fun _ => α⟩
   have read j : φ.denote ρ j ↔ (M.mem j α → Dj_row_fixed_d G K j) := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, dj_row_fixed_sat_l Z.1]; rfl
@@ -104,9 +104,9 @@ theoremₛ Dj_history_d.fixed_l (Z) {D X U α L Q G K V i j a f x}
       obtain_dep ⟨st, _, _⟩ := h.stages i a Y W c R s
       obtain_dep ⟨_, _, ht⟩ := st.level
       have tr := ja_value_trans_l (ZF.models_kpi_l Z) ht
-      have fn := (h.diagram.relation i i f c Y R c Y R ij s.2.2.1 s.2.2.1 sm sm).1.1
-      obtain_dep ⟨y, _, xy⟩ := fn.2.2 x (tr a st.index x hx)
-      exact (h.diagram.identity i f ij x y xy).symm ▸ xy
+      have fn := (fillₛ h.diagram.relation via [s.2.2.1, s.2.2.1]).1.1
+      chaseₛ [fn, (tr a st.index x hx)] at x as ⟨y, _, xy⟩
+      balance [h.diagram.identity]
     · obtain_dep ⟨b, Y, W, d, S, sj⟩ := h.at_l hj
       rcases (oα.mem hj).classify Z.1 with zero | ⟨l, _, jl⟩ | lim
       · exact (zero i lt).elim
@@ -114,9 +114,9 @@ theoremₛ Dj_history_d.fixed_l (Z) {D X U α L Q G K V i j a f x}
         obtain_dep ⟨g, ig⟩ := h.map_l (oα.transitive j hj i lt) hl
           (((jl i).mp lt).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i l eq)))
         obtain_dep ⟨a', T, N, c, R, sl⟩ := h.at_l hl
-        obtain_dep ⟨e, ej, next⟩ := h.successor l j a' T N c R b Y W d S jl sl sj
+        obtain_dep ⟨e, ej, next⟩ := fillₛ h.successor via []
         have xx := (read l).mp (ih l jl.predecessor_mem) hl i a g ia ig x hx
-        have ab := h.critical i l g a a' ig ia sl.1
+        haveₛ ab := h.critical via [sl.1]
         have hx' := (h.mem_iff_l ig xx ab).mp hx
         have last := (dj_succ_stage_l Z (h.stages l a' T N c R sl).1 next).2.2.1 x hx'
         balance [h.diagram.comp]
@@ -177,7 +177,7 @@ theoremₛ Dj_history_d.index_limit_l (Z) ..
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) ht
   obtain_dep ⟨l, q, g, a, u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
   have old := h.prefix_l lim.1 sub pref
-  obtain_dep ⟨i, hi⟩ := lim.2.1
+  obtainₛ i from lim.2.1
   obtain_dep ⟨f, ij⟩ := h.map_l (sub i hi) hj (.inr hi)
   obtain_dep ⟨c, T, R, ic, sm⟩ := old.diagram.model_l hi
   obtain_dep ⟨_, _, A, _, _, src⟩ := old.measured_l ic sm
@@ -189,9 +189,9 @@ theoremₛ Dj_history_d.index_limit_l (Z) ..
     have ⟨ht, tj⟩ := (legs t.index t.map).mp t.map_in
     obtain_dep ⟨b', _, _, ti, _, _⟩ := old.measured_l t.code_in t.stage.1
     have tb := ((pref.2.2.2.2.1.2 t.index b').mp ti.1).2
-    have ab := h.critical t.index j t.map b' b tj tb jb
+    haveₛ ab := h.critical via []
     have ya := ((access.atoms t y b' x b yx ab).1).mpr hx
-    have yy := h.fixed_l Z tj tb ya
+    haveₛ yy := h.fixed_l via []
     exact ⟨t.index, b', ht, tb, ((access.inject t).1.1.2 y x y yx yy).symm ▸ ya⟩
   · balance [st.ordinal.transitive, h.index_lt_l] via []
 

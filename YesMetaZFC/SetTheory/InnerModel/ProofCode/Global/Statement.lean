@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 
 noncomputable def lo_not_lt_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (lo_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    code := closedₛ .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (lo_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (lo_lt_s.matrix.delta0.bind_l _) }
 theoremₛ lo_not_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) :
     lo_not_lt_s.schema.denote ρ x y ↔ x = y ∨ Lo_lt_d y x := by
@@ -59,7 +59,7 @@ theoremₛ Lo_table_d.entry_l (hKP : M.Models KP) {X R x y} (hr : Lo_table_d X R
     obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hr p).mp hpR
     chaseₛ
   · rintro ⟨hx, hy, h⟩
-    obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
+    obtainₛ p from (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hr p).mpr ⟨x, hx, y, hy, hp, h⟩⟩
 
 theoremₛ lo_table_unique_l (hE : Extensional M) {X R S} (hr) (hs : Lo_table_d X S) : R = S :=
@@ -113,7 +113,7 @@ theoremₛ lo_l_absolute_l (hM x y) :
   have up (x y : (l_model_l hM).Domain) (h : Lo_lt_d (M := l_model_l hM) x y) : Lo_lt_d (M := M) x.val y.val := by
     let ρ : Env (l_model_l hM) 0 := jh_env_l x
     exact (lo_lt_sat_l hM _ x.val y.val).mp
-      (l_sigma1_up_l hM lo_lt_s ρ ((lo_lt_sat_l (l_model_kpi_l hM) ρ x y).mpr h))
+      (fillₛ l_sigma1_up_l .. ((lo_lt_sat_l (l_model_kpi_l hM) ρ x y).mpr h))
   refine ⟨up x y, fun h => ?_⟩
   rcases lo_l_compare_l hM x y with he | he | he
   · subst y; exact (lo_irrefl_l hM x.val h).elim

@@ -117,12 +117,11 @@ theoremₛ Rw_hull_d.forget_l (h : Rw_hull_d k ω e Y H) : Rw_hull_d k ω c Y H 
   have ah := rd_sformula_mem_l Z hw h.2.2.1 h.2.1 ha.1
   let η : Env N₀ 4 := ⟨fun j => [⟨u,h.1 _ uh⟩,⟨a,h.1 _ ah⟩,⟨i,h.1 _ (h.2.1 i iw)⟩,⟨s,h.1 _ sh⟩].get j,
     fun _ => ⟨x,xy⟩⟩
-  have args : ∀ j, M.mem (η.bound j).val H :=
-    Fin.cases uh (Fin.cases ah (Fin.cases (h.2.1 i iw) (Fin.cases sh (fun j => j.elim0))))
+  have args : ∀ j, M.mem (η.bound j).val H := by rowₛ [uh, ah, h.2.1 i iw, sh]
   have read (z : N₀.Domain) : Formula.satisfies (η.push z) rwc_witness_m ↔ Ssk_wit_d I ω c Y u a i s z.val :=
     rwc_witness_read_l Z lim ly dst ce old hw hs cl (η.push z) ha iw
   obtain ⟨z,zh,hz⟩ := h.witnesses_l Z hw dst (ja_value_trans_l K ly)
     rwc_witness_sigma_l rwc_witness_closed_l η args ⟨⟨x,xy⟩,(read _).mpr yes⟩
-  exact ⟨z.val,zh,(read z).mp hz⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

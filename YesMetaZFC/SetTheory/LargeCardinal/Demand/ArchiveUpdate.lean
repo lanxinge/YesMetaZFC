@@ -36,7 +36,7 @@ end
 noncomputable def td_trace0_m : Formula 1 8 :=
   td_trace_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
-theoremₛ td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqProofs [td_trace0_m]
+theoremₛ td_trace0_closed_l : td_trace0_m.FreeClosed := by closedₛ [td_trace0_m]
 
 theoremₛ Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w}
     (trace : Td_trace_d I c e a n h k τ w) (sub : M.MemberSubset h h') :
@@ -62,7 +62,7 @@ theoremₛ td_trace_native_l {N R} (nx : ∃ x, M.mem x N)
     rowₛ
   change Rr_truth_d I N R td_trace0_m _ ↔ _
   exact (iff_of_eq (congrArg (Rr_truth_d I N R td_trace0_m) values.symm)).trans
-    ((rr_truth_native_l I nx td_trace0_m td_trace0_closed_l v.bound).trans
+    ((fillₛ rr_truth_native_l .. td_trace0_closed_l v.bound).trans
     ((Formula.closed_env_l td_trace0_m td_trace0_closed_l (ρ := ⟨v.bound,fun _ => v.bound 0⟩)
       (η := v) rfl).trans (td_trace_sat_l (kp_pair_l hN) hN.1 v ..)))
 
@@ -78,17 +78,15 @@ theoremₛ Td_trace_at_d.image_l (hZF : M.Models ZF)
       M.PairMember I k k' j ∧ M.PairMember I τ τ' j ∧ M.PairMember I u u' j ∧
       Td_trace_at_d I P S c' e' a' n' h' k' τ' u' := by
   have members := trace.1
-  obtain_dep ⟨n',hn,inn⟩ := map.1.1.2.2 n (members 3)
-  obtain_dep ⟨k',hk,ik⟩ := map.1.1.2.2 k (members 5)
-  obtain_dep ⟨τ',hτ,iτ⟩ := map.1.1.2.2 τ (members 6)
-  obtain_dep ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 7)
-  have digits := (numbers.omega_map_l I hZF hΩ mn mp map en ep numbers').2
-  obtain_dep ⟨n₀,_,in₀⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember index)
+  chaseₛ [map.1, (members 3)] at n as ⟨n',hn,inn⟩
+  chaseₛ [map.1, (members 5)] at k as ⟨k',hk,ik⟩
+  chaseₛ [map.1, (members 6)] at τ as ⟨τ',hτ,iτ⟩
+  chaseₛ [map.1, (members 7)] at u as ⟨u',hu,iu⟩
+  have digits := (fillₛ numbers.omega_map_l via []).2
+  chaseₛ [numbers'.injection, (numbers.injection.1.input_mem_of_pairMember index)] at m as ⟨n₀,_,in₀⟩
   have eq := map.1.1.1.2 n n₀ n' (digits m n n₀ index in₀) inn
   exact_pack ⟨n',k',τ',u',eq ▸ in₀,ik,iτ,iu,
-    trace.map_l I hZF hΩ mn mp map td_trace0_closed_l
-      (Fin.cases (points 0) (Fin.cases (points 1) (Fin.cases (points 2) (Fin.cases inn
-        (Fin.cases (points 3) (Fin.cases ik (Fin.cases iτ (Fin.cases iu (fun i => Fin.elim0 i)))))))))⟩
+    trace.map_l I hZF hΩ mn mp map td_trace0_closed_l (by rowₛ [points 0, points 1, points 2, points 3])⟩
 
 /-- 原生历史增长不重新选择任何请求或回答。 -/
 theoremₛ Td_trace_at_d.mono_l {cN N R c e a n h h' k τ w}
@@ -128,9 +126,9 @@ theoremₛ td_power_enum_l {Ω X R B} (nx : ∃ x, M.mem x X)
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
   obtainₛ A, letters := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜U.val⌝ₛ, R)⟫
-  obtain_dep ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx hN U P letters carrier code
-  obtain_dep ⟨k,hk⟩ := count
-  have small := ZF.exists_compositionInjection hZF I hj hk
+  obtainₛ j from fillₛ rr_cardinal_bound_l via []
+  obtainₛ k from count
+  haveₛ small := ZF.exists_compositionInjection via []
   obtain_dep ⟨E,enum⟩ := td_enum_l hZF letters small z.property chosen
   exact ⟨A,E,letters,small,enum⟩
 
@@ -172,10 +170,9 @@ theoremₛ td_code_l {X R} (nx hN)
     Td_code_d I X R S.val δ.val := by
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases S (fun _ => δ)
   have truth := (rr_truth_native_l I nx (td_code_m (.bound 0) (.bound 1))
-    (by simp -implicitDefEqProofs) v).mpr
+    (by closedₛ) v).mpr
       ((td_code_sat_l hN ⟨v,fun _ => S⟩ (.bound 0) (.bound 1)).mpr ⟨U,V,P,alphabet,power,code⟩)
-  have values : (fun i => (v i).val) = Fin.cases S.val (fun _ => δ.val) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+  have values : (fun i => (v i).val) = Fin.cases S.val (fun _ => δ.val) := by rowₛ
   rw [values] at truth
   exact truth
 
@@ -183,8 +180,7 @@ theoremₛ Td_code_d.map_l {Ω c d X R Y T j S δ S' δ'}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y T)
     (map : Smap_d I Ω c d X Y j) (code : Td_code_d I X R S δ)
     (tree : Rd_entry_d S S' j) (ordinal : Rd_entry_d δ δ' j) : Td_code_d I Y T S' δ' :=
-  Rr_truth_d.map_l I hZF hΩ mx my map (by simp -implicitDefEqProofs) code
-    (Fin.cases tree (fun _ => ordinal))
+  Rr_truth_d.map_l I hZF hΩ mx my map (by closedₛ) code (by rowₛ)
 
 /-- 幂集计数与内部编码共同控制目标的全部字母，包括非旧像的字母。 -/
 theoremₛ Td_code_d.enum_l {Ω X R} (nx hN S δ U V z)
@@ -193,10 +189,9 @@ theoremₛ Td_code_d.enum_l {Ω X R} (nx hN S δ U V z)
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases S (fun _ => δ)
-  have values : (fun i => (v i).val) = Fin.cases S.val (fun _ => δ.val) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+  have values : (fun i => (v i).val) = Fin.cases S.val (fun _ => δ.val) := by rowₛ
   have truth := (rr_truth_native_l I nx (td_code_m (.bound 0) (.bound 1))
-    (by simp -implicitDefEqProofs) v).mp (values.symm ▸ code)
+    (by closedₛ) v).mp (values.symm ▸ code)
   obtain_dep ⟨U',V',P',alphabet',power',coding⟩ :=
     (td_code_sat_l hN ⟨v,fun _ => S⟩ (.bound 0) (.bound 1)).mp truth
   obtain_dep ⟨P,B,power,carrier,small⟩ := count.native_l hZF nx δ
@@ -327,8 +322,7 @@ theoremₛ Td_archive_view_d.read_l {cN N R g z m} {v}
   let kn := (⟨k,trace.1 5⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
   let τn := (⟨τ,trace.1 6⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
   let wn := (⟨w,trace.1 7⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
-  exact ⟨kn,τn,wn,(td_trace_native_l I mn.2.1 hN envₛ[c, e, a, n, h, kn, τn, wn]).mp trace,
-    Fin.cases ik (Fin.cases iτ (Fin.cases iw (fun i => Fin.elim0 i)))⟩
+  exact ⟨kn,τn,wn,(td_trace_native_l I mn.2.1 hN envₛ[c, e, a, n, h, kn, τn, wn]).mp trace, by rowₛ⟩
 
 /-- 任意真实历史延长保持整列旧对应，涵盖回答、实数落子与下一请求。 -/
 theoremₛ Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q}
@@ -358,7 +352,7 @@ theoremₛ Td_archive_view_d.image_l
     Td_archive_view_d J v g' P S c' e' a' z' h' m := by
   obtain_dep ⟨n,k,τ,u,index,ik,iτ,iu,trace,s,is,play⟩ := view
   obtain_dep ⟨n',k',τ',u',index',kk,ττ,uu,moved⟩ :=
-    trace.image_l J hZF hΩ mn mp map en ep numbers numbers' points index
+    (fillₛ trace.image_l via [])
   obtain_dep ⟨s',ss,played⟩ := play.image_l J hZF hΩ mn mp map
     (Fin.cases (points 0) (Fin.cases (points 2) (Fin.cases (points 3) (fun i => Fin.elim0 i))))
   exact_pack ⟨n',k',τ',u',index',(square _ _ _ ik).mpr kk,
@@ -396,7 +390,7 @@ theoremₛ Td_archive_links_d.extend_l (hZF : M.Models ZF)
   intro m r s entry code
   obtain_dep ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
   have hi := (tree.diagram.model_domain s.i).mpr ⟨s.c,node⟩
-  chaseₛ [extension.2.2, extension.2.2.2, extension.2.2.2.2]
+  balance via [extension.2.2, extension.2.2.2, extension.2.2.2.2]
 
 /-- 精确追加的行码决定同一源行，不重新选择模型、节点或根边。 -/
 theoremₛ Td_archive_links_d.push_l {o Q G E D D' m r p κ F : M.Domain}
@@ -427,7 +421,7 @@ noncomputable def Td_clear_d (D n T : M.Domain) : Prop := ∀ m r, ∀ s : Td_ar
 
 theoremₛ Td_clear_d.empty_l {D n T} (empty : ∀ x, ¬ M.mem x D) : Td_clear_d D n T := by
   rintro m r s ⟨p,_,hp⟩ _
-  exact (empty p hp).elim
+  balance [empty]
 
 theoremₛ Td_clear_d.step_l (hZF : M.Models ZF)
     {Ω c o n m T Q G E θ T₁ Q₁ G₁ E₁ θ₂ T₂ Q₂ G₂ E₂ k D D' a r : M.Domain}
@@ -527,7 +521,7 @@ theoremₛ Td_archive_d.advance_l
       (fun v => same v.val v.property))
   have limit : Nn.IsLimitOrdinal ⟨μ,first.left_rank.1⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
+      (by closedₛ) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
   have ordinal := limit.1.mem (show Nn.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
   obtain_dep ⟨row,code,source,l₀,B,Dg,g,common,upper,root,view⟩ := old m r entry

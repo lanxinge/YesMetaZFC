@@ -51,7 +51,7 @@ theoremₛ Rec_d.fiber_m {X} {f} (h : Rec_d X f) (b : Nat) :
     hv.comp (.pure (.pair (.pair .left (primitive_l.const_m b)) .right)), fun n => ?_⟩
   simpa only [fst_pair_l, snd_pair_l] using e (pair_l n b)
 
-noncomputable def Test_d (X : Nat → Bool) (P : Nat → Prop) : Prop :=
+noncomputable defₛ Test_d (X : Nat → Bool) (P : Nat → Prop) : Prop :=
   ∃ f, Prim X f ∧ ∀ i, P i ↔ f i = 1
 
 namespace Test_d
@@ -141,7 +141,7 @@ theoremₛ recursive_ideal_m : Ideal_d (fun X => Recursive.Rec_d (bit_l X)) wher
       by_cases hi : i%2=0 <;> simp [join_l, bit_l, hi]
     simpa only [e] using h
 
-theoremₛ recursive_family_m (P : Nat → Prop) :
+theoremₛ recursive_family_m (P) :
     Recursive.RecSet_d P ↔ Family_d (fun X => Recursive.Rec_d (bit_l X)) P := by
   have eq (f : Nat → Bool) : bit_l f = (fun n => (f n).toNat) := by
     funext n; cases hb : f n <;> simp [bit_l, hb]

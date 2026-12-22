@@ -38,14 +38,14 @@ theoremₛ stationary_l (c u : D.Domain) :
     ∃ H : D.Domain, Oc_stationary_d v H ∧ Mc_indiscernible_d J o c R B u H ∧
       ∃ E, Oc_club_d v.val E ∧ M.MemberSubset E H.val := by
   have im := dj_core_inner_l Z ω
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full ho hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have ov : D.mem o v := Eq.mpr (congrArg (fun w => M.mem w v.val) eq) wv
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J v
   obtain_dep ⟨T, ht⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l Z v.val
-  obtain_dep ⟨P, atv, dest, _⟩ := out.tail_l C hw wk card cut mv wv size reg next ht club
-  obtain ⟨regular, strong, _⟩ := out.stage_l C hw wk card cut atv next ht
+  obtain_dep ⟨P, atv, dest, _⟩ := fillₛ out.tail_l via []
+  obtain ⟨regular, strong, _⟩ := fillₛ out.stage_l via []
   obtain_dep ⟨_, _, _, _, _, _, _, _, family⟩ := mc_family_exists_l W ho v c R B u
   obtain_dep ⟨α, S, N, E, table⟩ :=
     family.table_l (dj_core_zfc_l C hw) ho ov regular strong vr bv
@@ -59,8 +59,8 @@ theoremₛ stationary_l (c u : D.Domain) :
     (KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full (fn0_function_l l table.arity))
   have tuples := table.tuples_image_l W Z Subtype.val im.inj im.full ho regular.isCardinal.1 wo
   rw [eq] at arr tuples
-  obtain_dep ⟨H, hp, hom⟩ := dest.homogeneous_l C hw wv (dj_club_cc_l C hw wv reg club dest.trace)
-    table.length (low table.low.1) (low table.low.2.1) (low table.low.2.2) tuples arr
+  obtain_dep ⟨H, hp, hom⟩ := fillₛ dest.homogeneous_l via
+    [dj_club_cc_l C hw wv reg club dest.trace, table.length, low table.low.1, low table.low.2.1, low table.low.2.2]
   obtain ⟨hT, hF⟩ := dest.trace.1 H hp
   let L : D.Domain := ⟨H, T.property.transitive_l Z hT⟩
   obtain_dep ⟨sub, A, ca, al⟩ := (club H).mp hF
@@ -68,7 +68,7 @@ theoremₛ stationary_l (c u : D.Domain) :
   refine ⟨L, ⟨lv, ?_⟩, table.indiscernible_l W Z Subtype.val im.inj im.full regular.isCardinal.1 lv hom,
     A, ca, al⟩
   intro D' cd
-  have cm := (oc_club_transfer_l Subtype.val im.inj im.full v D').mpr cd
+  have cm := (fillₛ oc_club_transfer_l .. im.inj im.full v D').mpr cd
   obtain_dep ⟨Q', meet, read⟩ := oc_inter_club_l I Z hw wv reg ca cm
   obtain_dep ⟨x, xq, _⟩ := meet.2 ω wv
   have xl := al x ((read x).mp xq).1

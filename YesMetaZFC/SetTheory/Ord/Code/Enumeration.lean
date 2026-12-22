@@ -43,7 +43,7 @@ private theoremₛ oc_pair_diag_lt_l (Z) {a b c i d}
   let I := kp_pair_l (ZF.modelsKP Z)
   have ty := oc_pair_types_l I Z right
   obtain_dep ⟨t, ot, aT, bT⟩ := oc_bound_l Z ty.1 ty.2.1
-  obtain_dep ⟨m, hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ot aT bT
+  obtainₛ m from Structure.IsOrdinalMaximum.exists_of_mem Z.1 ot aT bT
   let om := ot.mem (hm.mem aT bT)
   have im := less.elim
     (fun h => hm.left_mem_or_eq.elim (fun am => om.transitive a am i h) (fun eq => eq ▸ h))
@@ -85,7 +85,7 @@ theoremₛ oc_en_exists_l (Z) {δ} (od : M.IsOrdinal δ) :
     ∃ G, Oc_en_d (ZF.modelsKP Z) δ G ∧ ∀ i, M.mem i δ → ∃ p, Rd_entry_d i p G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨c,hc⟩ := oc_pair_exists_l I Z od od
+  obtainₛ c from oc_pair_exists_l I Z od od
   obtain_dep ⟨t,X,η,F,p,cert,tag,hp,pc⟩ := oc_pair_square_l Z hc
   obtain_dep ⟨R,hr,collapse,_⟩ := cert.collapse_l Z
   have fn := fn0_function_l k cert.2.2.2.1
@@ -94,13 +94,13 @@ theoremₛ oc_en_exists_l (Z) {δ} (od : M.IsOrdinal δ) :
   obtain_dep ⟨B, hB, eB⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
   letₛ G := ⟪B ↾ δ⟫ using I with cut
   have sub i (id : M.mem i δ) : M.mem i η :=
-    cert.2.2.1.transitive c (fn.output_mem_of_pairMember pc) i ((oc_pair_coord_l Z hc).1 i id)
+    cert.2.2.1.transitive c (by chaseₛ) i ((oc_pair_coord_l Z hc).1 i id)
   refine ⟨G, fun w => ⟨fun wG => ?_, fun ⟨i, id, q, a, b, iw, ab, code⟩ => ?_⟩,
     fun i id => (hB.1.1.2.2 i (sub i id)).imp (fun p h => (cut.2 i p).mpr ⟨id, h.2⟩)⟩
   · obtain_dep ⟨i, q, iw⟩ := cut.1 w wG
     obtain_dep ⟨id, qF⟩ := (cut.2 i q).mp ⟨w, iw, wG⟩
     have qi := (eB i q).mp qF
-    have qX := fn.input_mem_of_pairMember qi
+    chaseₛ as qX : M.mem q X
     obtain_dep ⟨a, _, b, _, h⟩ := cert.2.1.1 q qX
     exact ⟨i, id, q, a, b, iw, h, ((cert.codes_l Z a b i).mpr ⟨q, qX, h, qi⟩).1⟩
   · obtain_dep ⟨_, _, tag', qi⟩ := (cert.codes_l Z a b i).mp ⟨code, sub i id⟩
@@ -122,7 +122,7 @@ theoremₛ oc_ep_delta_l {n} (δ X U G : Term n) : (oc_ep_m δ X U G).IsDelta0 :
       (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
         (.imp (rd_entry0_delta_l ..) (.iff (.mem ..) (oc_less_delta_l ..))))))))
 
-private theoremₛ oc_less_of_order (Z : M.Models ZF) {δ X R p q}
+private theoremₛ oc_less_of_order (Z) {δ X R p q}
     (hX : Oc_grid_d δ X) (hr : M.IsCanonicalOrdinalPairOrder (kp_pair_l (ZF.modelsKP Z)) R X δ)
     (hp : M.mem p X) (hq : M.mem q X) :
     M.PairMember (kp_pair_l (ZF.modelsKP Z)) p q R ↔ Oc_less_d δ p q :=
@@ -148,7 +148,7 @@ theoremₛ Oc_ep_d.sound_l (Z) {δ X U G} (cert : Oc_ep_d δ X U G) :
   have col : M.IsWellOrderCollapseFunction I F R X U :=
     ⟨inv.1.1.1, inv.1.1.2.1, ⟨sub, fun p hp q hq qp => initial p hp q hq ((oc_less_of_order Z hX hr hq (sub p hp)).mp qp)⟩,
       fun p _ i pi x => ⟨fun xi =>
-        let ⟨q, hq, xq⟩ := f.2.2 x (od.transitive i (inv.1.1.output_mem_of_pairMember pi) x xi)
+        let ⟨q, hq, xq⟩ := f.2.2 x (od.transitive i (by chaseₛ) x xi)
         ⟨q, hq, (equiv xq ((back p i).mp pi)).mp xi, (back q x).mpr xq⟩,
         fun ⟨q, _, qp, qx⟩ => (equiv ((back q x).mp qx) ((back p i).mp pi)).mpr qp⟩⟩
   have known {i p a b} (ip : Rd_entry_d i p G) (kp : KPair_d M p a b) : Oc_pair_d I a b i :=
@@ -159,7 +159,7 @@ theoremₛ Oc_ep_d.sound_l (Z) {δ X U G} (cert : Oc_ep_d δ X U G) :
     have ip : Rd_entry_d i p G := ⟨w, kw, wg⟩
     obtain_dep ⟨a, _, b, _, kp⟩ := hX.1 p (sub p (fn.bound_l ip).2)
     exact ⟨i, (fn.bound_l ip).1, p, a, b, kw, kp, known ip kp⟩
-  · obtain_dep ⟨q, hq, iq⟩ := f.2.2 i hi
+  · chaseₛ [f] at i as ⟨q, hq, iq⟩
     obtain_dep ⟨_, _, _, _, kq⟩ := hX.1 q (sub q hq)
     obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I Z (known iq kq) code
     obtain_dep ⟨w', kw', wg⟩ := (kpair_unique_l M Z.1 kq kp ▸ iq : Rd_entry_d i p G)
@@ -195,8 +195,7 @@ theoremₛ Oc_en_d.injection_l (Z) {δ U G} (od)
     exact oc_pair_unique_l I Z c d
 
 /-- 规范初段的有界核验只需其值域和定义域的平方。 -/
-theoremₛ Oc_en_d.complete_l (Z) {δ X U G} (od)
-    (hX : Oc_grid_d δ X) (h)
+theoremₛ Oc_en_d.complete_l (Z) {δ X U G} (od hX h)
     (range : ∀ p, M.mem p U ↔ ∃ i, Rd_entry_d i p G) : Oc_ep_d δ X U G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -216,18 +215,18 @@ theoremₛ Oc_en_d.complete_l (Z) {δ X U G} (od)
     exact ⟨i, a, b, kp, pi, ((sq.codes_l Z a b i).mpr ⟨p, hp, kp, pi⟩).1⟩
   have copy {i p} (ip : Rd_entry_d i p G) : Rd_entry_d p i F := by
     obtain_dep ⟨_, a, b, kp, code⟩ := (h.entry_l k i p).mp ip
-    obtain_dep ⟨j, _, _, kq, pj, code'⟩ := row (sub p (f.output_mem_of_pairMember ip))
+    obtain_dep ⟨j, _, _, kq, pj, code'⟩ := row (sub p (by chaseₛ))
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M kp kq
     exact oc_pair_unique_l I Z code' code ▸ pj
   have order {p q i j} (hp : M.mem p X) (hq : M.mem q X)
       (pi : Rd_entry_d p i F) (qj : Rd_entry_d q j F) : M.mem i j ↔ Oc_less_d δ p q :=
     (col.relation_iff_mem Z I (hr.isSetCodedWellOrder Z od) pi qj).symm.trans (oc_less_of_order Z hX hr hp hq)
   refine ⟨od, hX, sub, fn0_of_function_l k f,
-    fun p hp => ((range p).mp hp).imp fun i ip => ⟨f.input_mem_of_pairMember ip, ip⟩,
+    fun p hp => ((range p).mp hp).imp fun i ip => ⟨by chaseₛ, ip⟩,
     fun p hp q hq lt => ?_, fun _ _ _ _ p hp q hq ip jq => order (sub p hp) (sub q hq) (copy ip) (copy jq)⟩
   obtain_dep ⟨i, ip⟩ := (range p).mp hp
   obtain_dep ⟨j, a, b, kq, qj, code⟩ := row hq
-  have jδ := od.transitive i (f.input_mem_of_pairMember ip) j ((order hq (sub p hp) qj (copy ip)).mpr lt)
-  exact (range q).mpr ⟨j, (h.entry_l k j q).mpr ⟨jδ, a, b, kq, code⟩⟩
+  have jδ := od.transitive i (by chaseₛ) j ((order hq (sub p hp) qj (copy ip)).mpr lt)
+  balance [h.entry_l]
 
 end YesMetaZFC.SetTheory

@@ -34,7 +34,7 @@ private theoremₛ later_l {i r T P} (p : Dj_iterate_d k d.val Y V i r T P) (R x
     obtain_dep ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := p
     exact ((dj_history0_iff_l k).mp rec).diagram.order.ordinal.mem step.predecessor_mem
   obtainₛ A, pair := ⟪{R, x}⟫ via l
-  obtain_dep ⟨j, B, N, H, ij, q, rank, _, ah⟩ := out.capture_l C hw wk card cut i oi A.property
+  obtain_dep ⟨j, B, N, H, ij, q, rank, _, ah⟩ := fillₛ out.capture_l via [A.property]
   let u : D.Domain := ⟨j, dj_core_ordinal_l Z j q.stage_l.ordinal⟩
   have im := dj_core_inner_l Z ω
   obtain_dep ⟨S, ls⟩ := ZF.v_exists_l J W ((KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := u)).mpr
@@ -50,7 +50,7 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
     Formula.satisfies ρ φ ↔ Lr_env_d R ρ.free φ ρ.bound := by
   have row {m} (p : Env D m) (x S : D.Domain) (ψ : Formula 1 (m+1)) :
       Lr_env_d S (p.push x).free ψ (p.push x).bound ↔ Lr_env_d S p.free ψ (Fin.cases x p.bound) := by
-    have e : (p.push x).bound = Fin.cases x p.bound := funext (Fin.cases rfl (fun _ => rfl))
+    have e : (p.push x).bound = Fin.cases x p.bound := by rowₛ
     rw [e]
     rfl
   induction φ generalizing i T P r R <;> simp only [Definitional.Formula.FreeClosed] at cl
@@ -90,7 +90,7 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
 theoremₛ reflect_l {i T P} {r R}
     (p lr) {n} (φ cl) : Lr_reflect_d φ R := by
   intro ρ par
-  exact (out.rank_truth_l C hw wk card cut φ cl p lr ρ par).trans
+  exact (fillₛ out.rank_truth_l via []).trans
     (lr_rel_open_sat_l φ (ρ.push R) (fun i => .bound i.succ) .newest).symm
 
 end Dj_outer_d

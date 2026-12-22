@@ -35,8 +35,8 @@ theoremₛ il_succ_image_l {ω c X R κ J H b Y S s}
     obtain ⟨b,rfl⟩ := onto y
     exact congrArg f (ext.eq_of_same_members a b (fun z => (rel z a).trans ((eq (f z)).trans (rel z b).symm)))
   obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
-  have map' := image_smap_l e ei ef Z W hw hw' src mdl map
-  have next' := image_smap_l e ei ef Z W hw hw' mdl dst next
+  haveₛ map' := image_smap_l via [map]
+  haveₛ next' := image_smap_l via [next]
   let ρ : Env M 6 := ⟨fun i => [X,R,κ,J,q,H].get i,fun _ => X⟩
   have gen' := (il_pos_generic_sat_l W.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)
     (.bound 3) (.bound 4) (.bound 5)).mp
@@ -120,7 +120,7 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z D
   have qS := tc.1 D tc.2.1 Q ((pair Q).mpr (.inl rfl))
   have gS := tc.1 D tc.2.1 G ((pair G).mpr (.inr rfl))
-  have core := il_history_core0_archive_l Z tc.1 qS gS diag linear
+  haveₛ core := il_history_core0_archive_l via [tc.1]
   let ρ : Env M 5 := ⟨fun k => [S,α,T,Q,G].get k,fun _ => S⟩
   have core' : Il_history_core0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by
     transferₛ from core via e
@@ -159,7 +159,7 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
     subst a A S
     obtain ⟨p,zp,rfl⟩ := oldLeg zg
     obtain ⟨q,kq,rfl⟩ := oldLeg kf
-    have ap := diag.elementary z k p c X R a₀ A₀ S₀ zp root ka₀ src ma₀
+    haveₛ ap := diag.elementary via [zp]
     obtain ⟨μ,κp,rfl⟩ := value ap.1.1.1 κg
     obtain ⟨J₀,Jp,rfl⟩ := value ap.1.1.1 Jg
     have srcExt : Rf_ext_d I X R := fun a ha b hb same => congrArg Subtype.val
@@ -173,7 +173,7 @@ theoremₛ il_bad_window_image_l {ω α z κ J i η c X R}
     (bad : Il_bad_window_d Z ω α z κ J i η c) :
     Il_bad_window_d W (e ω) (e α) (e z) (e κ) (e J) (e i) (e η) (e c) := by
   obtain_dep ⟨T,Q,G,H,b,B,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',leg,last,model,ηy,down⟩ := bad
-  obtain_dep ⟨d,lin,succ,lim⟩ := il_iteration_image_l Z W e ei ef hw hw' diag linear root src ext steps limits
+  obtain_dep ⟨d,lin,succ,lim⟩ := fillₛ il_iteration_image_l via []
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
   obtain_dep ⟨p,pr,pj⟩ := leg
   let ρ : Env M 5 := ⟨fun k => [ω,B,S,y,f].get k,fun _ => y⟩

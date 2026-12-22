@@ -29,7 +29,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (b : It_branch_d α T B)
-    (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) (source : It_source_d hZF ω d) :
+    (cone : It_cone_d I ω B Q G d N W P) (source : It_source_d hZF ω d) :
     ∃ β U Q' G', M.SuccessorOf β α ∧ It_tree_d hZF ω c₀ β U Q' G' E ∧
       (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) ∧
       (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
@@ -37,7 +37,7 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
       ∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P) := by
   have h := tree.diagram
   have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
-  obtain_dep ⟨β, U, Q', G', e, hβ, diagram, us, qs, gs⟩ := it_limit_diagram_l hZF tree.omega h hl b cone
+  obtain_dep ⟨β, U, Q', G', e, hβ, diagram, us, qs, gs⟩ := fillₛ it_limit_diagram_l via [tree.omega]
   have older i (hi : M.mem i β) : M.mem i α ∨ i = α := ((hβ i).mp hi).imp id (hZF.1.eq_of_same_members i α)
   have old i j (hj : M.mem j α) : Rd_entry_d i j U ↔ Rd_entry_d i j T := (us i j).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hj)).elim), Or.inl⟩
@@ -66,7 +66,7 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
     intro c X R hc hp y hy
     rcases older δ hδ with hδα | rfl
     · obtain_dep ⟨i, hi, hiδ, f, hf, x, hxy⟩ := tree.limits δ hδα limit c X R ((qold δ c hδα).mp hc) hp y hy
-      exact_pack ⟨i, hi, (old i δ hδα).mpr hiδ, f, (gold i δ f hδα).mpr hf, x, hxy⟩
+      balance via []
     · have eq : c = d := ((qs _ c).mp hc).elim
         (fun hh => (no ((h.model_domain _).mpr ⟨c, hh⟩)).elim) And.right
       subst c
@@ -91,7 +91,7 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
 /-- 任意非空序数长度的常模型 pad 树；每个操作都是真实空集。 -/
 theoremₛ it_padding_core_l {ω c X R α}
     (hw : M.IsOmega ω) (code : Smdl_d I c X R) (ho : M.IsOrdinal α) (ne : ∃ i, M.mem i α) :
-    ∃ T Q G E P, It_tree_core_d hZF ω c α T Q G E ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
+    ∃ T Q G E P, It_tree_core_d hZF ω c α T Q G E ∧ It_cone_d I ω α Q G c X R P ∧
       (∀ i p, Rd_entry_d i p E → ∀ x, ¬ M.mem x p) ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
   obtain_dep ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
@@ -113,13 +113,13 @@ theoremₛ it_padding_core_l {ω c X R α}
   have elem i f b Y S (hf : f = e) (hb : Rd_entry_d i b Q) (my : Smdl_d I b Y S) : Smap_d I ω b c Y X f := by
     obtain ⟨rfl, rfl⟩ := typed i b Y S hb my
     exact hf.symm ▸ he
-  have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
+  have diagram : It_diagram_d I ω α T Q G := by
     refine_pack ⟨order, qf.1, qf.2.1,
       fun i b hb => ((qs i b).mp hb).2.symm ▸ ⟨X, R, code⟩, gf.1, gf.2.1, ?_,
       fun i f hf => ident f ((maps i i f).mp hf).2, ?_⟩
-    · chaseₛ
-    · chaseₛ
-  letₛ z := ⟪∅[M]⟫ with hz
+    · balance via []
+    · balance via []
+  letₛ z := ⟪∅[M]⟫
   letₛ J := ⟪i ∈ α | ∃ j ∈ α, Formula.satisfies_isSuccessor_iff(j, i)⟫ with js
   have indices i : M.mem i J ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
     exact (js i).trans ⟨And.right,
@@ -143,41 +143,41 @@ theoremₛ it_padding_core_l {ω c X R α}
       have eq := ((qs δ b).mp hb).2
       subst b
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp code.1
-      obtain_dep ⟨i, hi⟩ := hl.2.1
+      obtainₛ i from hl.2.1
       have hiα := ho.transitive δ hδ i hi
-      chaseₛ
-  have cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P := by
+      balance via []
+  have cone : It_cone_d I ω α Q G c X R P := by
     refine ⟨⟨code, pf.1, pf.2.1,
       fun i f b Y S hf => elem i f b Y S ((ps i f).mp hf).2, ?_⟩, ?_⟩
     · chaseₛ
-    · chaseₛ
+    · balance via []
   exact_pack ⟨T,Q,G,E,P,tree,cone,fun i p hp x hx => hz x (((es' i p).mp hp).2 ▸ hx),ts⟩
 
 /-! ## 从良基共尾树枝自动完成极限扩张 -/
 
 theoremₛ it_wf_branch_extend_l {ω c₀ α T Q G E B}
-    (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (built : It_wf_branch_d hZF ω α T Q G B) :
+    (tree hl) (built : It_wf_branch_d hZF ω α T Q G B) :
     ∃ β U Q' G', It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   obtain_dep ⟨b, L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model, wf⟩ := built
-  obtain_dep ⟨k, hk⟩ := hl.2.1
+  obtainₛ k from hl.2.1
   obtain_dep ⟨i, hi, _⟩ := b.cofinal k hk
   obtain_dep ⟨a, X, S, ha, mx⟩ := tree.diagram.model_l hZF (b.subset i hi)
   have source := tree.sources i a ha
   obtain_dep ⟨d, N, W, P, e, r, cone, ready, target, nt, _, bij, he, hr, rs, _⟩ :=
-    it_limit_model_l hZF tree.diagram b.subset s elem limit model wf hi ha mx source
+    (fillₛ it_limit_model_l via [tree.diagram, b.subset])
   have next_limit := di_limit_iso_l (ZF.modelsKP hZF) limit bij hr rs target.1.2.2
     (fun _ _ _ _ hx hy => he.relation_l I hZF tree.omega model target.1 hx hy)
-  obtain_dep ⟨β, U, Q', G', hβ, next, us, qs, old, tips⟩ := it_tree_limit_l hZF tree hl b cone ready
-  exact_pack ⟨β, U, Q', G', hβ, next, us, old, L, A, p, H, R, r, d, N, W, P, ls, s, next_limit, target, nt, cone, qs, tips⟩
+  obtain_dep ⟨β, U, Q', G', hβ, next, us, qs, old, tips⟩ := fillₛ it_tree_limit_l via []
+  balance via []
 
 /-- 非可数共尾度入口只读取枝上各分量已有的实际良基证书。 -/
 theoremₛ it_sigma_extend_l {ω c₀ α κ T Q G E B}
-    (tree) (b : It_branch_d α T B)
+    (tree b)
     (hκ : M.IsCofinality I κ α) (hωκ : M.mem ω κ) (dc : Dc_d I ω)
     (models : ∀ i c, M.mem i B → Rd_entry_d i c Q → It_wf_d I c) :
     ∃ β U Q' G', It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   exact it_wf_branch_extend_l hZF tree (hκ.hasCofinalSequence.elim fun _ hf => hf.isLimitOrdinal)
-    (it_sigma_branch_l hZF tree.omega tree.diagram b hκ hωκ dc models)
+    (fillₛ it_sigma_branch_l via [tree.omega, tree.diagram])
 
 theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
     (tree) (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α)
@@ -185,12 +185,12 @@ theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
     (realizer : It_realizer_d hZF α Q G Y V P) (wf : Wf_rel_d Y V) :
     ∃ B β U Q' G', It_wf_branch_d hZF ω α T Q G B ∧ M.mem a B ∧
       It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
-  obtain_dep ⟨B, b, haB⟩ := it_pruned_wf_branch_l hZF tree.omega tree.diagram cf ha pruned realizer wf
+  obtain_dep ⟨B, b, haB⟩ := fillₛ it_pruned_wf_branch_l via [tree.omega, tree.diagram]
   balance via [it_wf_branch_extend_l hZF tree cf.isLimitOrdinal b]
 
 /-! ## 任意非空内部序数长度的 padding 树 -/
 
-private theoremₛ it_padding_pruned_rel_l {α T} (ext : Extensional M) (ho : M.IsOrdinal α)
+private theoremₛ it_padding_pruned_rel_l {α T} (ext : Extensional M) (ho)
     (ts : ∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j))
     (refl : ∀ i, M.mem i α → Rd_entry_d i i T)
     (i k : M.Domain) (hi : M.mem i α) (hk : M.mem k α) :
@@ -201,20 +201,20 @@ private theoremₛ it_padding_pruned_rel_l {α T} (ext : Extensional M) (ho : M.
   · exact ⟨i, hi, refl i hi, Or.inr hki⟩
 
 theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
-    (ho : M.IsOrdinal α) (ne : ∃ i, M.mem i α) :
+    (ho ne) :
     ∃ T Q G E X R P, It_tree_d hZF ω c α T Q G E ∧ Smdl_d I c X R ∧
-      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
+      It_cone_d I ω α Q G c X R P ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
   obtain_dep ⟨X,R,_,_,_,code,_⟩ := ready.objects
-  obtain_dep ⟨T,Q,G,E,P,core,cone,_,order⟩ := it_padding_core_l hZF ready.omega code ho ne
+  obtain_dep ⟨T,Q,G,E,P,core,cone,_,order⟩ := fillₛ it_padding_core_l via [ready.omega]
   have sources i b (hb : Rd_entry_d i b Q) : It_source_d hZF ω b := by
     obtain_dep ⟨Y,S,model⟩ := core.diagram.models i b hb
     obtain_dep ⟨j,leg⟩ := (cone.domain i).mp ((core.diagram.model_domain i).mpr ⟨b,hb⟩)
-    exact ready.pull_l hZF model code (cone.elementary i j b Y S leg hb model)
-  exact_pack ⟨T,Q,G,E,X,R,P,{ toIt_tree_core_d := core, sources := sources },code,cone,order⟩
+    exact fillₛ ready.pull_l via [cone.elementary i j b Y S leg hb model]
+  balance via []
 
 /-- 实际良基根在任意极限长度的恒等迭代，经一般商与坍塌得到极限添枝。 -/
-theoremₛ it_padding_limit_l {ω c α} (ready) (well : It_wf_d I c) (hl : M.IsLimitOrdinal α) :
+theoremₛ it_padding_limit_l .. (ready) (well : It_wf_d I c) (hl) :
     ∃ T Q G E β U Q' G', It_tree_d hZF ω c α T Q G E ∧ It_wf_branch_d hZF ω α T Q G α ∧
       It_limit_extension_d hZF ω c α T Q G E α β U Q' G' := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready hl.1 hl.2.1
@@ -226,31 +226,30 @@ theoremₛ it_padding_limit_l {ω c α} (ready) (well : It_wf_d I c) (hl : M.IsL
     fun i j hij _ => ((ts i j).mp hij).1, fun i hi => ⟨i, hi, Or.inl rfl⟩⟩
   have wf := well.read_l I code
   have built := it_realized_branch_l hZF tree.omega tree.diagram b hl.2.1 (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
-  balance via [it_wf_branch_extend_l hZF tree hl built]
+  balance via [(fillₛ it_wf_branch_extend_l via [])]
 
 /-- 同一实例同时满足可数共尾枝选择的延伸条件，起点可指定为任意旧结点。 -/
-theoremₛ it_padding_pruned_l {ω c α F a} (ready well)
-    (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α) :
+theoremₛ it_padding_pruned_l .. (ready well cf ha) :
     ∃ T Q G E B β U Q' G', It_tree_d hZF ω c α T Q G E ∧ M.mem a B ∧
       It_wf_branch_d hZF ω α T Q G B ∧ It_limit_extension_d hZF ω c α T Q G E B β U Q' G' := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready cf.1.1 cf.1.2.1
   have wf := well.read_l I code
-  obtain_dep ⟨B, β, U, Q', G', built, haB, ext⟩ := it_pruned_extend_l hZF tree cf ha
-    (it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl) (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
-  exact ⟨T, Q, G, E, B, β, U, Q', G', tree, haB, built, ext⟩
+  obtain_dep ⟨B, β, U, Q', G', built, haB, ext⟩ := fillₛ it_pruned_extend_l via
+    [it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl, cone.toIt_embedding_d.realizer_l hZF tree.omega]
+  balance via []
 
 /-! 同一 padding 树上的全部阶段一次选出良基共尾枝。
 这里复用公共 `it_padding_l` 的同一 diagram、cone 和修剪证明，
 避免逐点调用 `it_padding_pruned_l` 产生彼此不同的树。 -/
 theoremₛ it_padding_choice_l .. (ready well cf) :
     ∃ T Q G E X R P, It_tree_d hZF ω c α T Q G E ∧ Smdl_d I c X R ∧
-      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
+      It_cone_d I ω α Q G c X R P ∧
       ∃ choose : M.Domain → M.Domain,
         ∀ a, M.mem a α → It_wf_branch_d hZF ω α T Q G (choose a) ∧ M.mem a (choose a) := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ :=
     it_padding_l hZF ready cf.1.1 cf.1.2.1
   obtain_dep ⟨choose, chosen⟩ := it_pruned_wf_branch_choice_l hZF tree.omega tree.diagram cf
     (it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl) (cone.toIt_embedding_d.realizer_l hZF tree.omega) (well.read_l I code)
-  exact_pack ⟨T, Q, G, E, X, R, P, tree, code, cone, ⟨choose, chosen⟩⟩
+  exact_pack ⟨T, Q, G, E, X, R, P, tree, code, cone, choose, chosen⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

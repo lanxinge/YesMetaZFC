@@ -27,7 +27,7 @@ variable (s : Dj_long_d k ω κ X θ Y j α) (t : Dj_long_d k ω κ X θ Y j β)
   (sub : M.MemberSubset α β)
 include s t sub
 
-theoremₛ link_delta_l {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
+theoremₛ link_delta_l {n} {φ} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
     (ρ σ : Env M n) (par : ∀ i, Dj_link_d k ω κ j α β (ρ.bound i) (σ.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   let a (i : Fin n) : D.Domain := ⟨ρ.bound i,(s.link_ends_l C hw t (par i)).1⟩
@@ -48,7 +48,7 @@ theoremₛ link_delta_l {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeC
   have top := q.los_l Z right dp cp ξ (sub ξ xa) f fg σ new
   obtain_dep ⟨i,ik,lo,hi⟩ := p.realize_l Z (p.principal_l Z (s.part ξ xa)) (p.inter_l Z bot top)
   obtain_dep ⟨v,row⟩ := dj_point_coords_l (fun i => p.functions _ (fg i)) ik
-  exact (lo v row).symm.trans (hi v row)
+  balance [lo]
 
 theoremₛ link_l :
     Gf_map_d (M := D) (N := D) (fun a b => Dj_link_d k ω κ j α β a.val b.val) := by
@@ -67,17 +67,16 @@ theoremₛ link_l :
         (image_env_l (M := D) (N := M) e σ) par).trans (delta0_image_l e im.inj im.full dp σ).symm)
 
 /-- 在定义码上固定的过渡同时固定被定义的集合。 -/
-theoremₛ link_code_l {q a : D.Domain} (code : Od_eval_d J q a)
+theoremₛ link_code_l {q a} (code : Od_eval_d J q a)
     (fixed : Dj_link_d k ω κ j α β q.val q.val) :
     Dj_link_d k ω κ j α β a.val a.val := by
-  have g := s.link_l C hw t sub
+  haveₛ g := s.link_l via []
   obtain_dep ⟨b,ab⟩ := g.total a
-  obtainₛ o,ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   let φ : Formula 1 2 := od_eval_m (𝒞 := kpair_convention_l) (.bound 1) .newest
-  let ρ (x : D.Domain) : Env D 2 := ⟨Fin.cases x (fun _ => q),fun _ => x⟩
+  let ρ (x : D.Domain) := envₛ[x, q]
   have read x : Formula.satisfies (ρ x) φ ↔ Od_eval_d J q x := od_eval_sat_l J W.1 ..
-  have law := g.elementary_l W ho φ (by simp -implicitDefEqProofs [φ]) (ρ a) (ρ b)
-    (Fin.cases ab (fun _ => fixed))
+  have law := g.elementary_l W ho φ (by closedₛ) (ρ a) (ρ b) (by rowₛ)
   have eq := od_eval_unique_l J W ((read b).mp (law.mp ((read a).mpr code))) code
   exact eq ▸ ab
 

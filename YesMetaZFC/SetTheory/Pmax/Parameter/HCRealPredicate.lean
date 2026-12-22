@@ -37,8 +37,8 @@ theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d
     (ni : Rd_entry_d n i e) (ia : Rd_entry_d i a F) : a = n := by
   obtain_dep ⟨R,wf,mems⟩ := wf_membership_l Z ω
   let ρ : Env M 2 := ⟨fun i => [e,F].get i,fun _ => ω⟩
-  let φ : UnarySchema 2 := {code := closedₛ .forallE (.forallE (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 3))
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))))}
+  let φ : UnarySchema 2 := {code := closedₛ set! (x v z) ⟪∀ u y, ⌜rd_entry0_m⌝ₚ(x, u, v) →
+    ⌜rd_entry0_m⌝ₚ(u, y, z) → y = x⟫}
   have sat n : φ.denote ρ n ↔ ∀ i a, Rd_entry_d n i e → Rd_entry_d i a F → a = n := by
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
@@ -55,11 +55,11 @@ theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d
       chaseₛ
     · intro dn
       have dw := hw.transitive kp n nw d dn
-      obtain_dep ⟨j,jw,dj⟩ := ef.2.1 d dw
+      chaseₛ [ef] at d as ⟨j,jw,dj⟩
       have ji := (r j jw).mpr ⟨d,dn,dj⟩
-      obtain_dep ⟨v,_,jv⟩ := cert.fn_l.2.1 j ((cert.2.1 j jw).mpr ji.1)
+      chaseₛ [cert.fn_l, ((cert.2.1 j jw).mpr ji.1)] at j as ⟨v,_,jv⟩
       have eq := (sat d).mp (ih d dw ((mems d n).mpr ⟨dw,nw,dn⟩)) j v dj jv
-      exact eq ▸ (cert.edge_l jv ia).mp ji
+      balance [cert.edge_l]
   exact (sat n).mp (wf_rel_ind_l Z wf φ ρ step n (ef.bound_l ni).1) i a ni ia
 
 include Z in
@@ -71,8 +71,7 @@ theoremₛ kc_nat_rows_exists_l {ω z f g b D T F r} (hw)
   have rT := (cert.fn_l.bound_l cert.root_l).2
   have nat n (nw : M.mem n ω) : M.mem n T := by
     obtain_dep ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
-    obtain_dep ⟨s,sp,ns⟩ := (kpair_union_l M pair n).mpr (.inl rfl)
-    balance [tr, (tr p (tr r rT p pr) s sp)]
+    balance via [(kpair_union_l M pair n).mpr (.inl rfl)]
   obtainₛ (point) e, fn, row := ⟪n ∈ ω ↦ i ∈ ω | Rd_entry_d(i, n, F)⟫ using I
   case value =>
     intro n nw
@@ -83,11 +82,11 @@ theoremₛ kc_nat_rows_exists_l {ω z f g b D T F r} (hw)
   have iv := ((row n i).mp ni).2
   refine ⟨(cert.2.1 i iw).mp (cert.fn_l.bound_l iv).1,fun k kw => ⟨?_,?_⟩⟩
   · intro ki
-    obtain_dep ⟨m,_,km⟩ := cert.fn_l.2.1 k ((cert.2.1 k kw).mpr ki.1)
+    chaseₛ [cert.fn_l, ((cert.2.1 k kw).mpr ki.1)] at k as ⟨m,_,km⟩
     have mn := (cert.edge_l km iv).mp ki
     exact ⟨m,mn,(row m k).mpr ⟨hw.transitive kp n nw m mn,km⟩⟩
   · rintro ⟨m,mn,mk⟩
-    exact (cert.edge_l ((row m k).mp mk).2 iv).mpr mn
+    balance [cert.edge_l]
 
 include Z in
 private theoremₛ kc_two_l {ω z f g b D T F x i j k a c p}
@@ -108,7 +107,7 @@ private theoremₛ kc_two_l {ω z f g b D T F x i j k a c p}
   · intro h l lw
     refine ⟨?_,?_⟩
     · intro lk
-      obtain_dep ⟨d,_,ld⟩ := cert.fn_l.2.1 l ((cert.2.1 l lw).mpr lk.1)
+      chaseₛ [cert.fn_l, ((cert.2.1 l lw).mpr lk.1)] at l as ⟨d,_,ld⟩
       rcases (h d).mp ((cert.edge_l ld kp₀).mp lk) with rfl | rfl
       · exact .inl (cert.inj_l ld ia)
       · exact .inr (cert.inj_l ld jc)
@@ -123,21 +122,21 @@ theoremₛ kc_pair_row_l {ω z f g b e D T F x n m k p} (hw ef cert rows)
     Kc_pair_row_d ω f g b e n m k ↔ KPair_d M p n m := by
   have val {q i} (qi : Rd_entry_d q i e) : Rd_entry_d i q F := by
     obtain_dep ⟨qw,iw⟩ := ef.bound_l qi
-    obtain_dep ⟨a,_,ia⟩ := cert.fn_l.2.1 i ((cert.2.1 i iw).mpr (rows q qw i iw qi).1)
-    have eq := kc_nat_value_l Z hw ef cert rows qi ia
+    chaseₛ [cert.fn_l, ((cert.2.1 i iw).mpr (rows q qw i iw qi).1)] at i as ⟨a,_,ia⟩
+    haveₛ eq := kc_nat_value_l via []
     exact eq ▸ ia
   constructor
   · rintro ⟨i,iw,j,_,ni,mj,s,sw,t,tw,is,jt,st⟩
     have es := (is i iw).mpr (.inl rfl)
     have et := (jt i iw).mpr (.inl rfl)
-    obtain_dep ⟨a,_,sa⟩ := cert.fn_l.2.1 s ((cert.2.1 s sw).mpr es.2.1)
-    obtain_dep ⟨c,_,tc⟩ := cert.fn_l.2.1 t ((cert.2.1 t tw).mpr et.2.1)
+    chaseₛ [cert.fn_l, ((cert.2.1 s sw).mpr es.2.1)] at s as ⟨a,_,sa⟩
+    chaseₛ [cert.fn_l, ((cert.2.1 t tw).mpr et.2.1)] at t as ⟨c,_,tc⟩
     have A := (kc_two_l Z cert (val ni) (val ni) sa).mp is
     exact ⟨a,c,fun d => (A d).trans ⟨fun h => h.elim id id,Or.inl⟩,
       by balance [Iff.mp, kc_two_l, val] ,by balance [Iff.mp, kc_two_l]⟩
   · rintro ⟨a,c,an,ac,pac⟩
-    obtain_dep ⟨i,iw,ni⟩ := ef.2.1 n nw
-    obtain_dep ⟨j,jw,mj⟩ := ef.2.1 m mw
+    chaseₛ [ef] at n as ⟨i,iw,ni⟩
+    chaseₛ [ef] at m as ⟨j,jw,mj⟩
     obtain_dep ⟨s,sw,sa,_⟩ := cert.child_l kp₀ ((pac a).mpr (.inl rfl))
     obtain_dep ⟨t,tw,tc,_⟩ := cert.child_l kp₀ ((pac c).mpr (.inr rfl))
     exact_pack ⟨i,iw,j,jw,ni,mj,s,sw,t,tw,
@@ -160,13 +159,13 @@ theoremₛ kc_real_rows_l {ω z f g b e D T F x r} (hw ef rf) (cert : Kc_iso_d �
     · intro pr
       obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
       obtain_dep ⟨k,kw,kz,row⟩ := h.2 n nw m mw ⟨p,pair,pr⟩
-      obtain_dep ⟨q,_,kq⟩ := cert.fn_l.2.1 k ((cert.2.1 k kw).mpr kz.1)
+      chaseₛ [cert.fn_l, ((cert.2.1 k kw).mpr kz.1)] at k as ⟨q,_,kq⟩
       exact (kpair_unique_l M Z.1 ((kc_pair_row_l Z hw ef cert rows nw mw kq).mp row) pair) ▸
         (cert.edge_l kq cert.root_l).mp kz
   · rintro rfl
     constructor
     · intro k kw kz
-      obtain_dep ⟨p,_,kp₀⟩ := cert.fn_l.2.1 k ((cert.2.1 k kw).mpr kz.1)
+      chaseₛ [cert.fn_l, ((cert.2.1 k kw).mpr kz.1)] at k as ⟨p,_,kp₀⟩
       have pr := (cert.edge_l kp₀ cert.root_l).mp kz
       obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
       exact_pack ⟨n,nw,m,mw,⟨p,pair,pr⟩,by balance [Iff.mpr, kc_pair_row_l]⟩

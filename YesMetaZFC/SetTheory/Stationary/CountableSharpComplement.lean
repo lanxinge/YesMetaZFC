@@ -33,10 +33,10 @@ theoremₛ cr_sharp_complement_l {ω η o κ δ ζ m β}
         (Tp_projection_d I ω ω Y F T x ↔ Td_measured_projection_d ω H Y T U_t x) := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨A,α,D,P,τ,χ₀,H,Y,F,T,S,U_t,ba,sharp,power,card,bound,pair,words,tree,_,small,measure,high,reduce,truth⟩ :=
-    cr_sharp_measured_trees_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
+    (fillₛ cr_sharp_measured_trees_l via [])
   obtain_dep ⟨j,sing⟩ := ZF.exists_singletonInjectionToPowerSet Z I power
   obtain_dep ⟨i,bi⟩ := card.2
-  obtainₛ k, ki, _ := ⟪invₛ(i)⟫ via bi
+  obtainₛ k, ki, _ := ⟪invₛ(i)⟫
   have pτ : M.CardinalLessOrEqual I P τ := ⟨k,ki.1⟩
   have τχ := (bound.2 τ card.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   have wχ := (bound.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr (ZF.exists_compositionInjection Z I sing ki.1)
@@ -93,11 +93,11 @@ theoremₛ cr_sharp_bounded_trees_l ..
                 ¬ Tp_projection_d J (e ω) (e ω) (e Y) (e F) (e T) x) := by
   obtain_dep ⟨A,α,D,P,τ,χ,H,Y,F,T,U,L,i,θ,S,J,Λ,Y',F',C,ba,sh,reduce,pow,card,oχ,wχ,τχ,sub,
     pair,words,tree,small,pool,seqs,index,budget,chart,_,pair',words',tree',nodes,truth⟩ :=
-    cr_sharp_complement_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
+    (fillₛ cr_sharp_complement_l via [])
   refine_pack ⟨A,α,D,P,τ,χ,H,Y,F,T,Λ,Y',F',C,ba,sh,reduce,pow,card,oχ,wχ,τχ,sub,pair,words,tree,pair',words',tree',
     fun x fx => ⟨(truth x fx).1,(truth x fx).2.1⟩,?_⟩
   intro B R S W μ prod power hμ bound ord G gen
-  obtain_dep ⟨b,hb⟩ := gen.inhabited
+  obtainₛ b from gen.inhabited
   obtain_dep ⟨e,checks,full,inj⟩ := check_map_l ord Z gen hb
   obtain_dep ⟨U',lift,_,exact'⟩ := fillₛ rq_forcing_complements_l via []
   exact_pack ⟨e,b,U',hb,inj,full,checks,lift,exact' pair words tree nodes (fun x fx => (truth x fx).2.2)⟩

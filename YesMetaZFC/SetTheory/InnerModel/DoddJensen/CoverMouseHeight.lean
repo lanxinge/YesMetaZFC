@@ -19,7 +19,7 @@ local_alias "e" => (Subtype.val : N.Domain → M.Domain)
 variable {o ξ c d : N.Domain}
 include Z tr
 
-theoremₛ Dj_tail_level_d.image_l {b Y V : N.Domain} (h : Dj_tail_level_d ξ c d b Y V) :
+theoremₛ Dj_tail_level_d.image_l {b Y V} (h : Dj_tail_level_d ξ c d b Y V) :
     Dj_tail_level_d ξ.val c.val d.val b.val Y.val V.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
@@ -29,7 +29,7 @@ theoremₛ Dj_tail_level_d.image_l {b Y V : N.Domain} (h : Dj_tail_level_d ξ c 
     fun x xv => h.2.2.1 ⟨x,tr V.val V.property x xv⟩ xv,?_⟩
   intro x xy
   let y : N.Domain := ⟨x,tr Y.val Y.property x xy⟩
-  let ρ : Env N 4 := ⟨Fin.cases ξ (Fin.cases c (Fin.cases d (fun _ => y))),fun _ => ξ⟩
+  let ρ := envₛ[ξ, c, d, y]
   let σ := image_env_l (M := N) (N := M) e ρ
   have truth : Dj_eventual_d (M := N) ξ c d y ↔ Dj_eventual_d ξ.val c.val d.val x :=
     (dj_eventual_sat_l (rt_model_ext_l Z.1 tr ne) ρ .newest (.bound 1) (.bound 2) (.bound 3)).symm.trans

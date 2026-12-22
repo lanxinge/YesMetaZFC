@@ -82,7 +82,7 @@ structure Co_family_budget_d (ω Ω Λ A : M.Domain) where
     Kq_template_d I ω E B Q F T φ
 
 /-- 检验谓词用与原参数完全相同的准备片段、树族和完备测度池。 -/
-noncomputable def Co_family_budget_d.test_budget_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) :
+noncomputable defₛ Co_family_budget_d.test_budget_l {ω Ω Λ A} (d : Co_family_budget_d CM ω Ω Λ A) :
     Co_family_budget_d CM ω Ω Λ d.E :=
   { d with
     Tpos := d.Te
@@ -107,7 +107,7 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
   obtain_dep ⟨δ,δΛ,ζδ,wdδ⟩ := cof ζ ζΛ
   obtain_dep ⟨s,o,κ,seq,empty,row,δκ,upper⟩ := wd_bounded_sequence_l I Z hw hΛ δΛ cof
   obtain_dep ⟨wχ,reg,strong,_,_,Ωχ⟩ := Prep.woodin_inaccessible_above_omega1_l CM hw hΩ wdχ
-  obtain ⟨β,hβ⟩ := ZF.exists_hartogsNumber Z I χ
+  obtainₛ β from ZF.exists_hartogsNumber Z I χ
   obtainₛ id, ii := ⟪idₛ(χ)⟫ using I
   have χβ := (hβ.2 χ reg.isCardinal.1).mpr ⟨id,ii.1⟩
   obtainₛ Pχ, powχ := ⟪𝒫(χ)⟫
@@ -125,10 +125,10 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
   have βΛ := hΛ.transitive ζ ζΛ β βζ
   have wβ := (hΛ.mem βΛ).transitive χ χβ ω wχ
   obtain_dep ⟨C,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
-  have layer := ZFC.inaccessible_hereditary_l I CM hw wχ reg strong rank
+  haveₛ layer := ZFC.inaccessible_hereditary_l via []
   obtain_dep ⟨c,R,src⟩ := il_smem_exists_l kp ⟨ω,ZF.v_ordinal_mem_l I Z rank wχ⟩
-  obtain_dep ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l I CM hw wχ reg strong rank
-  obtainₛ g, bg := ⟪invₛ(f)⟫ via bf
+  obtain_dep ⟨f,bf⟩ := fillₛ ZFC.inaccessible_enumeration_l via []
+  obtainₛ g, bg := ⟪invₛ(f)⟫
   obtainₛ Pη, pow := ⟪𝒫(η)⟫
   have upper' i a (e : Rd_entry_d i a s) := meas.1.1.transitive Λ Λm a (upper i a e)
   obtain_dep ⟨B,K,_,_,_,P,Q,F,Fω,_,_,U,E,Jω,ba,tc,_,_,_,pair,words,realWords,_,_,countU,_,_,pool,cntω,np,le,eSub,no,all⟩ :=
@@ -159,7 +159,7 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
     pow := pow, pow_size := strong.2 η ηχ Pη pow, baire := ba,
     real_size := ZF.exists_compositionInjection Z I bi bk, pair := pair, words := words, real_words := realWords,
     count_words := cntω, n_pair := np, nonanalytic := no,
-    count_trees := ZF.countable_union_two_l I Z hw countA countE join, count_measures := countU,
+    count_trees := (fillₛ ZF.countable_union_two_l via [Z]), count_measures := countU,
     pool := pool, tree := fun T h => (trees T h).1, represent := fun T h => (trees T h).2,
     pos := intoA pos, neg := intoA neg, test := intoE test, test_neg := intoE testNeg,
     pos_eq := proj, test_eq := projE, complement := comp, test_complement := compE,
@@ -173,7 +173,7 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
       refine_pack ⟨T,S,intoE t,intoE s,fun x h => (read.1 x h).1,?_⟩
       intro v vB
       obtain_dep ⟨a,b,seq,bB,pack,pos,_,_,_⟩ := read.2 v vB
-      exact ⟨a,b,seq,bB,pack,pos⟩ },ξη⟩
+      balance via [] },ξη⟩
 
 theoremₛ co_family_budget_l .. (hw hΩ hΛ) (wΛ : M.mem ω Λ)
     (cof Λm meas acc b₀ k₀ la sub) :
@@ -183,7 +183,7 @@ theoremₛ co_family_budget_l .. (hw hΩ hΛ) (wΛ : M.mem ω Λ)
 /-- 从实际树族及预算构造原条件的加强和逐行 A 正确性。
     同一准备扩张保留旧壳上完整的 NS 迹。 -/
 theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
-    (d : Co_family_budget_d CM ω Ω Λ A)
+    (d)
     (certify : ∀ {NS C}, Co_c1_seed_d CM ω Ω z c X κ J r NS C → M.Domain → Prop)
     (readback : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop)
     (hw) (wf : WellFounded M.mem) (hΩ)
@@ -208,7 +208,7 @@ theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
   obtain_dep ⟨θ,aθ,strong,cf⟩ := ZFC.strong_limit_cover_l I CM reg.isCardinal.1 d.regular
   obtain_dep ⟨_,f⟩ := cf.hasCofinalSequence
   have lim := f.isLimitOrdinal
-  obtain_dep ⟨K,hK⟩ := ZF.h_exists_l I Z strong.1
+  obtainₛ K from ZF.h_exists_l I Z strong.1
   obtain_dep ⟨T,ν,tc,νa,bound⟩ := (layer S).mp sL
   have sK : M.mem S K := (hK S).mpr ⟨T,ν,tc,lim.1.transitive a aθ ν νa,bound⟩
   have inside i : M.mem (v i) K := ZF.h_transitive_l I Z hK S sK _ ((members _).mpr ⟨i,rfl⟩)
@@ -218,7 +218,7 @@ theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
   obtain_dep ⟨Θ,H,regΘ,wΘ,hH,kH⟩ := ZFC.h_cover_l I CM hw K
   obtain_dep ⟨cΘ,RΘ,dst⟩ := il_smem_exists_l kp ⟨K,kH⟩
   have tr := ZF.h_transitive_l I Z hH
-  obtain_dep ⟨k,hk⟩ := d.enumerate
+  obtainₛ k from d.enumerate
   obtain_dep ⟨h,s,e,e₀,cert,ej,images,fixed⟩ := co_family_history_l CM (C := d.C) (K := K) (H := H) (Q := d.Q) (P := d.P) (B := d.B)
     (W := d.W) (F := d.F) (Uₜ := d.U) (μ := d.χ) (ν := d.χ) (σ := d.β) (η := d.η)
     certify hw hΩ d.woodin d.regular d.layer d.source d.pow d.pow_size regΘ wΘ hH dst lim χθ hK dst₁ kH
@@ -240,8 +240,8 @@ theoremₛ co_pmax_prepare_budget_l {ω Ω Λ A z p} (d hw wf hΩ zero) (P : Co_
     ∃ (p₁ s x : M.Domain) (v : Fin 29 → M.Domain) (q : Co_prepared_q_d CM ω Ω A z P.D p s x v),
       ∃ _code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁,
         v 8 = z ∧ v 9 = P.k.val ∧ v 10 = P.J.val ∧ v 25 = P.c ∧ v 26 = P.a.val := by
-  obtain_dep ⟨x,hx⟩ := P.parameter
-  obtain_dep ⟨V,hV⟩ := P.row_l Z wf hw
+  obtainₛ x from P.parameter
+  obtainₛ V from P.row_l Z wf hw
   have wD : M.mem ω P.D := Eq.mp (congrArg (fun u => M.mem u P.D) P.omega_eq) P.w.property
   have param : Co_parameter_witness_d hV.kp ⟨ω,wD⟩ ⟨P.k.val,hV.kappa_mem⟩ P.a x := by
     have eq : (⟨ω,wD⟩ : (smdl_structure_l I (R := P.R) hV.model.1.2.1).Domain) = P.w :=
@@ -252,10 +252,10 @@ theoremₛ co_pmax_prepare_budget_l {ω Ω Λ A z p} (d hw wf hΩ zero) (P : Co_
   obtain_dep ⟨v,s,q,hz,hk,hJ,hc,ha,_⟩ := co_prepare_budget_l CM d (fun s e => s.p = e) (fun D _ j _ _ => M.mem j D)
     hw wf hΩ zero hV wD P.a.property x.property param P.code
     (fun ns px pC => by
-      obtain ⟨s⟩ := co_condition_collapse_seed_l CM hw hΩ ns zero hV P.count P.a.property P.iterable
-        d.regular d.first_lt d.layer px pC
+      obtain ⟨s⟩ := fillₛ co_condition_collapse_seed_l via
+        [P.count, P.a.property, P.iterable, d.regular, d.first_lt, d.layer]
       exact ⟨s,s.p,s.inside,rfl⟩)
-    (fun _ _ _ _ map _ _ _ _ hj _ _ keep _ _ => keep _ (map.1.1.input_mem_of_pairMember hj))
+    (fun _ _ _ _ map _ _ _ _ hj _ _ keep _ _ => keep _ (by chaseₛ))
   obtain ⟨p₁,code⟩ := q.code
   exact_pack ⟨p₁,s,x.val,v,q,code,hz,hk,hJ,hc,ha⟩
 
@@ -265,8 +265,8 @@ theoremₛ co_pmax_prepare_lr_l ..
     ∃ (p₁ s x : M.Domain) (v : Fin 29 → M.Domain) (q : Co_prepared_q_d CM ω Ω A z P.D p s x v),
       ∃ code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁,
         Co_pmax_lt_d Z P (q.condition_l CM code) := by
-  obtain ⟨d⟩ := co_family_budget_l CM hw hΩ hΛ wΛ cof Λm meas (wf.apply m) b₀ k₀ la sub
-  obtain_dep ⟨p₁,s,x,v,q,code,hz,hk,hJ,hc,ha⟩ := co_pmax_prepare_budget_l CM d hw wf hΩ zero P
+  obtain ⟨d⟩ := fillₛ co_family_budget_l via [wf.apply m]
+  obtain_dep ⟨p₁,s,x,v,q,code,hz,hk,hJ,hc,ha⟩ := fillₛ co_pmax_prepare_budget_l via [d, P]
   exact_pack ⟨p₁,s,x,v,q,code,by balance [q.lt_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

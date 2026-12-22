@@ -22,27 +22,27 @@ theoremₛ cr_rank_omega_point_l (hE : E.Models ZF)
     {b} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b) :
     ∀ n p, M.mem n ω → Cr_image_d hZFC h n p → Cr_rank_copy_d hZFC h e q j F p (e n) := by
-  obtain_dep ⟨H,fn,read⟩ := cr_rank_constant_map_l hZFC h hE e inj full lim quot ib rel
-    (ZF.v_ordinal_mem_l I Z h.rank above) (h.omega.transitive (ZF.modelsKP Z))
+  obtain_dep ⟨H,fn,read⟩ := fillₛ cr_rank_constant_map_l via
+    [ZF.v_ordinal_mem_l I Z h.rank above, h.omega.transitive (ZF.modelsKP Z)]
   let u := ZF.modelsKP hE
-  have hw := image_omega_kp_l e inj full Z u h.omega
+  haveₛ hw := image_omega_kp_l via [Z, h.omega]
   have ⟨n₀,_,hn₀⟩ := hw.1.1
-  obtain_dep ⟨y₀,yD,n₀y₀⟩ := fn.2.1 n₀ hn₀
+  chaseₛ [fn] at n₀ as ⟨y₀,yD,n₀y₀⟩
   obtain_dep ⟨_,p₀,_,_,_,p₀y₀⟩ := (read _ _).mp n₀y₀
   let nb : Nonempty {p // (N).mem p b} := ⟨⟨p₀,(rel.left _).mpr ⟨_,p₀y₀⟩⟩⟩
   let nd : Nonempty {x // E.mem x D} := ⟨⟨y₀,yD⟩⟩
   have fixed : ∀ x, E.mem x (e ω) → Rd_entry_d x x H := by
     apply hw.induction (fun x => Rd_entry_d x x H)
-    · obtainₛ Y, hY := ⟪x ∈ (e ω) | rd_entry0_sat_l(x, x, H)⟫
+    · letₛ Y := ⟪x ∈ (e ω) | rd_entry0_sat_l(x, x, H)⟫
       exact ⟨Y,hY⟩
     · intro x hx
       obtain_dep ⟨o,empty,ho⟩ := h.omega.1.1
       have eq : e o = x := hE.1.eq_of_same_members _ _ fun z =>
         ⟨fun hz => ((full o z).mp hz).elim fun a ha => (empty a ha.1).elim,fun hz => (hx z hz).elim⟩
-      obtain_dep ⟨y,_,oy⟩ := fn.2.1 (e o) ((image_member_l e inj full).mpr ho)
+      chaseₛ [fn] at (e o) as ⟨y,_,oy⟩
       obtain_dep ⟨a,p,_,ea,ip,py⟩ := (read _ _).mp oy
       cases inj ea
-      let φ : Formula 1 1 := Formula.forallMem .newest .falsum
+      let φ := class! ⟪x | ∀ y ∈ x, ⊥⟫
       have cl : φ.FreeClosed := by decide
       let σ : Env M 1 := ⟨fun _ => o,fun _ => o⟩
       let τ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
@@ -54,24 +54,24 @@ theoremₛ cr_rank_omega_point_l (hE : E.Models ZF)
       have ey : y = e o := hE.1.eq_of_same_members _ _ fun z =>
         ⟨fun hz => ((Formula.satisfies_forallMem_iff ν _ _).mp he z hz).elim,
           fun hz => ((full o z).mp hz).elim fun a ha => (empty a ha.1).elim⟩
-      exact eq ▸ ey ▸ oy
+      balance [eq]
     · intro x hx xx y sy
       obtain_dep ⟨v,sv,hv⟩ := hw.1.2 x hx
       have vy := Structure.SuccessorOf.eq hE.1 sv sy
       subst y
-      obtain_dep ⟨y,_,vy⟩ := fn.2.1 v hv
+      chaseₛ [fn] at v as ⟨y,_,vy⟩
       obtain_dep ⟨n,p,_,rfl,ip,px⟩ := (read x x).mp xx
       obtain_dep ⟨s,r,_,rfl,ir,ry⟩ := (read v y).mp vy
-      let σ : Env M 2 := ⟨Fin.cases s (fun _ => n),fun _ => n⟩
-      let τ : Env (N) 2 := ⟨Fin.cases r (fun _ => p),fun _ => p⟩
-      let ν : Env E 2 := ⟨Fin.cases y (fun _ => e n),fun _ => e n⟩
-      let φ : Formula 1 2 := KP.succ0_m (.bound 0) (.bound 1)
+      let σ := envₛ[s, n]
+      let τ := envₛ[r, p]
+      let ν := envₛ[y, e n]
+      let φ := set! (s x) ⟪⌜KP.succ0_m⌝ₚ(s, x)⟫
       have cl : φ.FreeClosed := KP.succ0_m_freeClosed _ _ rfl rfl
       have d := KP.succ0_delta_l (.bound (0 : Fin 2)) (.bound 1)
       have hs : Formula.satisfies σ (KP.succ0_m (Term.bound 0) (Term.bound 1)) := by transferₛ from sv via e
-      have ht := (cr_ground_elementary_l hZFC h φ cl σ τ (Fin.cases ir (fun _ => ip))).mp hs
+      have ht := (cr_ground_elementary_l hZFC h φ cl σ τ (by rowₛ)).mp hs
       have he := (KP.succ0_sat_l hE.1 ν (.bound 0) (.bound 1)).mp
-        ((rel.delta_l hZFC h tb td nb nd φ cl d τ ν (Fin.cases ry (fun _ => px))).mp ht)
+        ((rel.delta_l hZFC h tb td nb nd φ cl d τ ν (by rowₛ)).mp ht)
       exact Structure.SuccessorOf.eq hE.1 he sv ▸ vy
   intro n p hn ip
   obtain_dep ⟨v,r,_,eq,ir,rv⟩ := (read (e n) (e n)).mp (fixed (e n) ((image_member_l e inj full).mpr hn))

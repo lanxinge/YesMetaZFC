@@ -78,8 +78,8 @@ theoremₛ sb_guard_read_l (Z) {ω c X A R E F n H r i j f x y}
     Ssat_d I X R E F n r f ↔ M.mem x y := by
   classical
   obtain_dep ⟨p, a, b, hp, ha, hb, hr⟩ := h
-  rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, sb_at_eq_l I Z hF hH hb hE hf hx hy,
-    sb_at_rel_l I Z hF hH hp hE hf hx hy]
+  rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, (fillₛ sb_at_eq_l via []),
+    (fillₛ sb_at_rel_l via [])]
   simpa only [or_self, not_or, Classical.not_not, ((hE f).mp hf).output_mem_of_pairMember hx,
     ((hE f).mp hf).output_mem_of_pairMember hy, true_and] using (spred_read_l I (ZF.modelsKP Z) hX x y).2
 
@@ -91,13 +91,12 @@ theoremₛ sb_bex_read_l (Z) {ω c X A R E F n H r i j q f y}
       ∃ x g, M.mem x y ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n q g := by
   have hi := (h.vars_l I (ZF.modelsKP Z) hF).1
   obtain_dep ⟨ne, _, b, p, ⟨e, he, hop⟩, hb, hp⟩ := h
-  rw [ssat_exists_l I Z hF hH he hop hf]
+  rw [(fillₛ ssat_exists_l via [])]
   have read x g (hx : M.mem x X) (hg : Senv_update_d I f i x g) :
       Ssat_d I X R E F n b g ↔ M.mem x y ∧ Ssat_d I X R E F n q g := by
     have ge := (hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx)
     exact (sb_and_read_l I Z hF hH hb ge).trans (and_congr
       (fillₛ sb_guard_read_l via [(hg.2 i x).mpr (.inl ⟨rfl, rfl⟩), (hg.2 j y).mpr (.inr ⟨Ne.symm ne, hy⟩)]) Iff.rfl)
-  exact ⟨fun ⟨x, g, hx, hg, h⟩ => ⟨x, g, ((read x g hx hg).mp h).1, hg, ((read x g hx hg).mp h).2⟩,
-    fun ⟨x, g, hx, hg, h⟩ => ⟨x, g, sub x hx, hg, (read x g (sub x hx) hg).mpr ⟨hx, h⟩⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

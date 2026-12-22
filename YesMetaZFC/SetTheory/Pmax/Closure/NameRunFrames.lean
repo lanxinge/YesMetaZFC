@@ -23,7 +23,7 @@ private theoremₛ cl_name_hc_truth_l (ext) {n d} (φ : Kh_form_m n)
   | equal i j => balance [Formula.satisfies_extensionalEq_iff_eq]
   | member i j => exact Formula.satisfies_mem_iff ..
   | holds i => exact Formula.satisfies_mem_iff ..
-  | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ρ v ω A))
+  | neg _ ih => balance [Formula.satisfies_neg_iff, not_congr, ih]
   | conj _ _ ih jh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ρ v ω A) (jh ρ v ω A))
   | existsE ψ ih =>
     let w := Fin.cases (motive := fun _ => Term (d+1)) .newest (fun i => (v i).weaken)
@@ -178,7 +178,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 theoremₛ Co_prepared_q_d.name_counted_iff_l {ω Ω A z X p₀ u x}
     {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (p : W[Q.src,Q.R].Domain) : Kh_counted_d Q.w p ↔ Kh_counted_in_d Q.D ω p.val := by
-  let ρ : Env W[Q.src,Q.R] 2 := ⟨Fin.cases Q.w (fun _ => p),fun _ => p⟩
+  let ρ := envₛ[Q.w, p]
   have h := (cl_name_counted_sat_l Q.kpD.1 ρ (.bound 0) (.bound 1)).symm.trans
     (kh_counted_native_sat_l Z Q.src Q.transitive ρ (.bound 0) (.bound 1))
   change Kh_counted_d Q.w p ↔ Kh_counted_in_d Q.D Q.w.val p.val at h

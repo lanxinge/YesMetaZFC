@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 noncomputable def pn_decode_s : S1_binary 0 where
   -- V 是语法证书，W 是 rud 闭包证书；其余变量都是它们在共同集合界内的数据。
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <|
         .conj (rd_triple0_m (.bound 8) (.bound 5) (.bound 4) (.bound 7)) <|
           .conj (KP.ord0_m (.bound 5)) <| .conj (KP.n0_m (.bound 4)) <|
@@ -64,7 +64,7 @@ theoremₛ pn_eval_sat_l (hKP ρ) (v x : M.Domain) :
     pn_eval_s.schema.denote ρ v x ↔ Pn_eval_d v x := by
   rw [pn_eval_s, S1_binary.comp_sat_l hKP]
   simp only [pn_decode_sat_l hKP, pc_eval_sat_l hKP, Pn_eval_d]
-  exact ⟨fun ⟨c, ⟨a, h, hv⟩, hx⟩ => ⟨a, h, c, hv, hx⟩, fun ⟨a, h, c, hv, hx⟩ => ⟨c, ⟨a, h, hv⟩, hx⟩⟩
+  balance via []
 
 /-- 给定一个合法名字，其所有合法前驱都有统一的模型内集合界。 -/
 theoremₛ pn_initial_bound_l (hM : M.Models KPi) {w} (hw : Pn_valid_d w) :
@@ -72,8 +72,8 @@ theoremₛ pn_initial_bound_l (hM : M.Models KPi) {w} (hw : Pn_valid_d w) :
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, h, c, hw, ha, hh, hc, C, hC, hcC⟩ := hw
   obtainₛ S, hs := ⟪succₛ(a)⟫
-  obtain ⟨ω, hω⟩ := omega0_exists_l hM
-  obtain_dep ⟨B, hB⟩ := rd_triples_exists_l hKP S ω C
+  obtainₛ ω from omega0_exists_l hM
+  obtainₛ B from rd_triples_exists_l hKP S ω C
   refine ⟨B, fun v ⟨b, n, d, hv, _, hn, _, D, hD, hdD⟩ hlt => ?_⟩
   have hb : M.mem b a ∨ b = a := ((pn_lt_iff_l hv hw).mp hlt).elim Or.inl (fun h => Or.inr h.1)
   have sub : M.MemberSubset b a := fun x hx => hb.elim (fun hb => ha.transitive b hb x hx) (fun hb => hb ▸ hx)
@@ -95,12 +95,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def pn_pair_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 2) <|
+noncomputable defₛ pn_pair_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
+  code := closedₛ Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 2) <|
     .conj (kpair0_m (.bound 4) (.bound 2) (.bound 1)) (φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest)
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))))
 
-theoremₛ pn_pair_sat_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) (p : M.Domain) :
+theoremₛ pn_pair_sat_l (hKP : M.Models KP) (φ) (ρ : Env M 1) (p : M.Domain) :
     (∃ T, (pn_pair_s φ).toBinarySchema.denote ρ p T) ↔
       ∃ v, M.mem v (ρ.bound 0) ∧ ∃ w, M.mem w (ρ.bound 0) ∧ KPair_d M p v w ∧ φ.schema.denote (jh_env_l p) v w := by
   simp only [schema_read, pn_pair_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -146,7 +146,7 @@ theoremₛ Pn_table_d.entry_l (hKP) {X R v w} (hr : Pn_table_d X R) :
     obtain_dep ⟨x, hx, y, hy, he, h⟩ := (hr p).mp hpR
     chaseₛ
   · rintro ⟨hv, hw, h⟩
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total v w
+    obtainₛ p from (kp_pair_l hKP).total v w
     exact ⟨p, hp, (hr p).mpr ⟨v, hv, w, hw, hp, h⟩⟩
 
 theoremₛ pn_table_unique_l (hE : Extensional M) {X R S} (hr) (hs : Pn_table_d X S) : R = S :=
@@ -188,14 +188,14 @@ theoremₛ pn_initial_in_l (hM) {X w}
   obtain_dep ⟨R, hr⟩ := pn_table_exists_l hM (X := U)
     (fun v hv => ((hu v).mp hv).elim (hx v) (fun he => he.symm ▸ hw))
   let ρ := ((jh_env_l R).push w).push R
-  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 2) (.bound 1), delta0 := deltaₛ rd_entry0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (x R y) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain_dep ⟨I, hi⟩ := KP.separation_exists_d hKP φ ρ X
   refine ⟨I, fun v => (hi v).trans ?_⟩
   apply and_congr_right
   intro hv
   have sat : φ.denote ρ v ↔ Rd_entry_d v w R := readₛ rd_entry0_sat_l hKP.1 _ _ _ _
   rw [sat, hr.entry_l hKP]
-  exact ⟨fun h => h.2.2, fun h => ⟨(hu v).mpr (Or.inl hv), (hu w).mpr (Or.inr rfl), h⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Table

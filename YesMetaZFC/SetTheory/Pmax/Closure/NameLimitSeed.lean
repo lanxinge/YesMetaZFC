@@ -72,8 +72,8 @@ theoremₛ Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N 
   subst p'
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   obtain_dep ⟨hist,_,tip,tr,src,leg,kk,_,jj,_⟩ := cl_limit_record_read_l Z hw P root record
-  have map := hist.diagram.elementary z δ (w 14) P.c P.D P.R (w 11) (w 12) (w 13) leg hist.first tip P.src.1 src.1
-  obtain_dep ⟨S,sW,bS⟩ := map.1.1.2.2 B bD
+  haveₛ map := hist.diagram.elementary via [hist.first, P.src.1, src.1]
+  chaseₛ [map.1] at B as ⟨S,sW,bS⟩
   have pos : Id_pos_d δ (w 15) S := ⟨
     (map.subset_l Z hw P.transitive tr P.src src bS kk).mp positive.1,
     fun sj => positive.2 ((map.member_l I Z hw P.src src bS jj).mpr sj)⟩
@@ -153,8 +153,8 @@ theoremₛ Co_prepared_q_d.name_prefix_step_l
   refine_pack ⟨δ,q,U,qH,lim,δκ,high,hu,?_,w,own,record,ideal,S',?_,δS'⟩
   · intro j r jr T
     obtain_dep ⟨k,b,kb,V,tv⟩ := later j r jr T
-    have lt := co_pmax_lt_trans_l CM wf hw zero T V U tv (lower k b kb V).1
-    obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw zero T U lt
+    haveₛ lt := co_pmax_lt_trans_l via [(lower k b kb V).1]
+    obtain_dep ⟨v,archive,_⟩ := fillₛ cl_strength_archive_l via [lt]
     obtain_dep ⟨_,root⟩ := T.row_l Z wf hw
     exact ⟨lt,v,by balance [cl_chain_archive_limit_record_l]⟩
   · obtain_dep ⟨_,root⟩ := P.row_l Z wf hw

@@ -17,7 +17,7 @@ private set_predicate Dj_rep_support_d / dj_rep_support_m (η W P n Ξ j F B S y
     ∃ ξ ∈ δ, ∃ f ∈ Ξ, Dj_output_d(F,B,f,ξ,y) ∧
       ∃ A x, Dj_rep_param_d(W,P,n,v,f,A,x) ∧ rd_entry0_sat_l(x,p,S)⟫
 
-def Dj_quot_support_d {k : M.Models KP} (h : Dj_active_lift_m k ω η B j θ V W Y P)
+defₛ Dj_quot_support_d {k} (h : Dj_active_lift_m k ω η B j θ V W Y P)
     (S D : M.Domain) : Prop :=
   ∀ y p, Rd_entry_d y p D ↔ ∃ s : Dj_site_m h.target, ∃ f A x, M.mem f s.W ∧
     Dj_output_d h.target.F h.target.B f s.ξ y ∧ Dj_rep_param_d W P h.n s.v f A x ∧ Rd_entry_d x p S
@@ -74,18 +74,18 @@ theoremₛ action_l (m : Dj_base_d k θ T V θ T V g) (fix : ∀ z, M.mem z η �
     (act : Fs_action_d k θ T S i l f g)
     (q : Dj_shift_quot_d η W h.Ξ j h.target.F h.target.B h.target.U g b) :
     Fs_action_d k θ h.target.U D i l f b := by
-  have e := h.shift_l Z gap m fix
+  haveₛ e := h.shift_l via []
   refine ⟨act.shift,q.1,?_,?_,?_⟩
   · intro y p z yp yz
     obtain_dep ⟨s,u,A,x,uw,out,key,xp⟩ := (code y p).mp yp
-    obtain_dep ⟨v,vw,uv,vz⟩ := e.represent_l Z h.target q s uw out yz
+    obtain_dep ⟨v,vw,uv,vz⟩ := fillₛ e.represent_l via []
     obtain_dep ⟨w,_,xw⟩ := e.inject.1.2.2 x (e.sub x key.1)
     obtain_dep ⟨r,wr,pr⟩ := act.push xp xw
     exact ⟨r,(code z r).mpr ⟨s,v,A,w,vw,vz,h.push_l Z gap m fix s.low key xw uv,wr⟩,pr⟩
   · intro z r zr avoid
     obtain_dep ⟨s,v,A,w,vw,vz,key,wr⟩ := (code z r).mp zr
     obtain_dep ⟨x,p,xp,xw,pr⟩ := act.pull wr avoid
-    obtain_dep ⟨u,ua,src,uv⟩ := h.pull_l Z gap m fix s.low key xw
+    obtain_dep ⟨u,ua,src,uv⟩ := fillₛ h.pull_l via [s.low]
     have uw := (s.win.pool u).mpr ⟨src.2.1,ua⟩
     obtain_dep ⟨y,_,uy⟩ := h.target.total_l Z s uw
     have yz := (q.2 y z).mpr ⟨s.v,s.low,s.δ,s.win.move,s.ξ,s.coord,u,ua,v,

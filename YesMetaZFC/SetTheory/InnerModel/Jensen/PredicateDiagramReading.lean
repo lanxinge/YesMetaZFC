@@ -55,8 +55,8 @@ theoremₛ Rnm_diagram_d.answer_l (tu : M.mem t U) (au : M.mem a U) (bu : M.mem 
     have wu := cu .triple t a b tu au bu w (rd_triple_value_l l.1 tag)
     exact ⟨w,(diag w).mpr ⟨wu,t,ux _ tu,a,ux _ au,b,ux _ bu,tag,h⟩,tag⟩
 
-theoremₛ Rnm_diagram_d.domain_l (tu : M.mem t U) (zero : Num_d 0 t) (su : M.mem s U)
-    (one : Num_d 1 s) (au : M.mem a U) :
+theoremₛ Rnm_diagram_d.domain_l (tu) (zero : Num_d 0 t) (su : M.mem s U)
+    (one : Num_d 1 s) (au) :
     (Rnm_answer_d E t a a ∧ ¬ Rnm_answer_d E s a a) ↔ ∃ y, M.mem y X ∧ Rnm_name_d l X B p a y := by
   rw [diag.answer_l cu ux tu au au,diag.answer_l cu ux su au au]
   constructor
@@ -71,8 +71,8 @@ theoremₛ Rnm_diagram_d.domain_l (tu : M.mem t U) (zero : Num_d 0 t) (su : M.me
     · exact ne ((h.2 z zx hz).trans (h.2 v vx hv).symm)
     · cases num_injective_l l n one
 
-theoremₛ Rnm_diagram_d.edge_l (tu : M.mem t U) (two : Num_d 2 t)
-    (au : M.mem a U) (bu : M.mem b U) (yx : M.mem y X) (zx : M.mem z X)
+theoremₛ Rnm_diagram_d.edge_l (tu) (two : Num_d 2 t)
+    (au bu) (yx : M.mem y X) (zx : M.mem z X)
     (hy : Rnm_name_d l X B p a y) (hz : Rnm_name_d l X B p b z) :
     Rnm_answer_d E t a b ↔ M.mem y z ∨ y = z ∧ M.mem y B := by
   rw [diag.answer_l cu ux tu au bu]

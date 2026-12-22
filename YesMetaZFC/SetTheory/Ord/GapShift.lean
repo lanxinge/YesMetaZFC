@@ -58,8 +58,8 @@ theoremₛ unique_l (t : Ot_shift_d I κ a b g) : f = g := by
     have ak := ok.transitive b s.2.1 a s.1
     apply diff
     rcases ok.compare_eq_l Z.1 ik ak with rfl | lt | gt
-    · exact (left.1.2 _ _ _ iu (s.move_l I)).trans (right.1.2 _ _ _ (t.move_l I) iv)
-    · exact (left.1.2 _ _ _ iu (s.fix_l I lt)).trans (right.1.2 _ _ _ (t.fix_l I lt) iv)
+    · balance [left.1.2, s.move_l, right.1.2, t.move_l]
+    · balance [left.1.2, s.fix_l, right.1.2, t.fix_l]
     have contra {f₁ f₂ u₁ u₂} (s₁ : Ot_shift_d I κ a b f₁) (s₂ : Ot_shift_d I κ a b f₂)
         (hi₁ : M.PairMember I i u₁ f₁) (hi₂ : M.PairMember I i u₂ f₂) (hu : M.mem u₁ u₂)
         (hih : ∀ j, M.mem j i → ∀ r w, M.PairMember I j r f₁ → M.PairMember I j w f₂ → r = w) : False := by
@@ -74,11 +74,10 @@ theoremₛ unique_l (t : Ot_shift_d I κ a b g) : f = g := by
   have step {f₁ f₂} (fn₁ : M.IsSetFunctionFromTo I f₁ κ κ) (fn₂ : M.IsSetFunctionFromTo I f₂ κ κ)
       (hs : ∀ x, M.mem x κ → ∀ y z, M.PairMember I x y f₁ → M.PairMember I x z f₂ → y = z)
       {i u} (iu : M.PairMember I i u f₁) : M.PairMember I i u f₂ := by
-    have ik := fn₁.input_mem_of_pairMember iu
+    chaseₛ as ik : M.mem i κ
     obtain_dep ⟨v, _, iv⟩ := fn₂.2.2 i ik
     exact (hs i ik u v iu iv).symm ▸ iv
-  exact left.1.1.eq_of_pairMember_iff Z.1 right.1.1 fun _ _ =>
-    ⟨step left right same, step right left fun x xk y z h₁ h₂ => (same x xk z y h₂ h₁).symm⟩
+  balance [left.1.1.eq_of_pairMember_iff]
 
 /-- 先跳到 q，再从较低的 a 跳到 b，两次操作等于一次跳到 f(q)。 -/
 theoremₛ comp_l {d q t} (r : Ot_shift_d I κ d q g) (da : d = a ∨ M.mem d a)
@@ -87,7 +86,7 @@ theoremₛ comp_l {d q t} (r : Ot_shift_d I κ d q g) (da : d = a ∨ M.mem d a)
       M.mem i κ ∧ ∃ y, M.PairMember I i y g ∧ M.PairMember I y z f := by
   have fn := s.map_l I
   have gn := r.map_l I
-  have tk := fn.output_mem_of_pairMember qt
+  chaseₛ as tk : M.mem t κ
   have bt : b = t ∨ M.mem b t := aq.imp
     (fun (eq : a = q) => fn.1.2 a b t (s.move_l I) (eq.symm ▸ qt)) (s.order_l I (s.move_l I) qt).mp
   have lt : M.mem d t := (ok.compare_eq_l Z.1 r.2.1 tk).elim (fun eq => eq ▸ r.1)
@@ -95,15 +94,15 @@ theoremₛ comp_l {d q t} (r : Ot_shift_d I κ d q g) (da : d = a ∨ M.mem d a)
   letₛ h := ⟪f ∘ g⟫ via gn, fn with hn, read
   refine ⟨h, ⟨lt, tk, hn, fun i id' => ?_, ?_, fun i j u v iu jv => ?_, fun z zk tz => ?_⟩, read⟩
   · have ia := da.elim (fun e => e ▸ id') (fun h => (ok.mem (ok.transitive b s.2.1 a s.1)).transitive d h i id')
-    exact (read i i).mpr ⟨gn.input_mem_of_pairMember (r.fix_l I id'), i, r.fix_l I id', s.fix_l I ia⟩
-  · exact (read d t).mpr ⟨gn.input_mem_of_pairMember (r.move_l I), q, r.move_l I, qt⟩
+    balance [r.fix_l, s.fix_l]
+  · balance [r.move_l]
   · obtain_dep ⟨_, x, ix, xu⟩ := (read i u).mp iu
     obtain_dep ⟨_, y, jy, yv⟩ := (read j v).mp jv
-    exact (r.order_l I ix jy).trans (s.order_l I xu yv)
+    balance [r.order_l, s.order_l]
   · have bz := bt.elim (fun e => e.symm ▸ tz) (fun h => (ok.mem zk).transitive t tz b h)
     obtain_dep ⟨y, yz⟩ := s.onto_l I zk bz
     obtain_dep ⟨x, xy⟩ := r.onto_l I (fn.input_mem_of_pairMember yz) ((s.order_l I qt yz).mpr tz)
-    exact ⟨x, (read x z).mpr ⟨gn.input_mem_of_pairMember xy, y, xy, yz⟩⟩
+    chaseₛ
 
 end Ot_shift_d
 

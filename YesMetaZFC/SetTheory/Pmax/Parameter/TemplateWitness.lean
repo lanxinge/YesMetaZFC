@@ -80,12 +80,12 @@ theoremₛ kq_witness_move_l {ω X c R Y d S j} (hw : M.IsOmega ω)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 11 := ⟨fun i => ⟨v i,f.input_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨v 0,f.input_mem_of_pairMember (points 0)⟩⟩
-  let σ : Env N 11 := ⟨fun i => ⟨w i,f.output_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨w 0,f.output_mem_of_pairMember (points 0)⟩⟩
+  let ρ : Env L 11 := ⟨fun i => ⟨v i,by chaseₛ⟩,
+    fun _ => ⟨v 0,by chaseₛ⟩⟩
+  let σ : Env N 11 := ⟨fun i => ⟨w i,by chaseₛ⟩,
+    fun _ => ⟨w 0,by chaseₛ⟩⟩
   have closed : kq_witness_m.FreeClosed := by
-    simp -implicitDefEqProofs [kq_witness_m,mh_projection_m,Definitional.Formula.FreeClosed]
+    closedₛ [kq_witness_m, mh_projection_m]
   exact (kq_witness_model_l Z src trX ρ).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map kq_witness_m closed ρ σ points).trans (kq_witness_model_l Z dst trY σ))
 
@@ -99,7 +99,7 @@ theoremₛ kq_reals_move_l {ω X c R Y d S j B C} (hw trX trY src dst map)
   let f := map.1.1
   let ρ := envₛ[L | ω, B]
   let σ := envₛ[N | ω, C]
-  let φ : Formula 1 2 := .forallE (.iff (.mem .newest (.bound 2)) (fn0_m (.bound 1) (.bound 1) .newest))
+  let φ := set! (x y) ⟪∀ F, F ∈ y ↔ ⌜fn0_m⌝ₚ(x, x, F)⟫
   have read {a K U : M.Domain} (h : Smem_d I a K U) (tr : M.TransitiveSet K)
       (e : Env (smdl_structure_l I (R := U) h.1.2.1) 2) :
       Formula.satisfies e φ ↔ ∀ x, M.mem x K → (M.mem x (e.bound 1).val ↔ Fn0_d (e.bound 0).val (e.bound 0).val x) := by
@@ -107,8 +107,8 @@ theoremₛ kq_reals_move_l {ω X c R Y d S j B C} (hw trX trY src dst map)
       smem_member_l I h.1 h.2,kq_fn_model_l Z h tr]
     exact ⟨fun proof x hx => proof ⟨x,hx⟩,fun proof x => proof x.val x.property⟩
   exact (read src trX ρ).symm.trans
-    ((smap_source_l I Z hw src.1 dst.1 map φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) ρ σ
-      (Fin.cases ww (fun _ => bc))).trans (read dst trY σ))
+    ((smap_source_l I Z hw src.1 dst.1 map φ (by closedₛ) ρ σ
+      (by rowₛ)).trans (read dst trY σ))
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_TemplateWitnessSyntax
@@ -160,7 +160,7 @@ theoremₛ kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Do
   have yes := read.mp ⟨p,(mh_branch_iff_l Z hw fs).mp branch⟩
   obtain_dep ⟨y,yB,truth⟩ := yes
   obtain_dep ⟨t,z,vt,zB,pz,read⟩ := child (Fin.cases y v) (Fin.cases yB vB)
-  have con := kq_cons_make_l Z zero na ab vs vt vB yB
+  haveₛ con := kq_cons_make_l via []
   have ft := fn0_function_l kp con.2.1
   have nw := num_mem_l Z.1 hw (show Num_d (n+1) b from ⟨a,na,ab⟩)
   have bθ := lim.1.transitive ω wθ b nw
@@ -185,7 +185,7 @@ theoremₛ kq_witness_recover_l .. {ω X c R A B C L J o a b P F T Q G U P' F' T
   intro yes
   have vC i := (reals (v i) (vX i)).mpr (fn0_of_function_l kp ((ba.2 (v i)).mp (vB i)))
   have real r (rc : M.mem r C) := (reals r (tr C cX r rc)).mp rc
-  obtain_dep ⟨s,sX,vs⟩ := kq_sequence_mem_l Z src tr kX v vX
+  obtain_dep ⟨s,sX,vs⟩ := fillₛ kq_sequence_mem_l via []
   have fn := vs.function_l I kp na vC
   obtain_dep ⟨z,zX,pz,more⟩ := witness s sX (fn0_of_function_l kp fn)
   have packed := (kq_pack_iff_l Z table fn real).mp pz

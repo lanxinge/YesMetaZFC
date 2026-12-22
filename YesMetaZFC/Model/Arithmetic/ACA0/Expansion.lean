@@ -39,7 +39,7 @@ theoremₛ models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logi
 theoremₛ reduct_models_m {𝒩 : Structure.{0,0,0,u} τ} (h : Theory.Models 𝒩 theory_m) :
     Theory.Models (Z2.reduct_m 𝒩) Logic.Arithmetic.PA.theory_m := by
   intro φ hφ
-  have p : Derives theory_m [] (Logic.Arithmetic.PA.Translation.formula_m φ) := axiom_derives_m hφ
+  have p : ⊢ₘ[theory_m] (Logic.Arithmetic.PA.Translation.formula_m φ) := axiom_derives_m hφ
   exact (Z2.sentence_sat_m φ).mp (p.sound h Env.empty (by intro ψ hψ; cases hψ))
 
 end YesMetaZFC.Model.Arithmetic.ACA0

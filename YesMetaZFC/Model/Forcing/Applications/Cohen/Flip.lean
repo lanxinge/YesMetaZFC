@@ -39,15 +39,15 @@ theoremₛ cflip_val_symm_l (h : Cflip_val_d S o l a b c) : Cflip_val_d S o l a 
 theoremₛ cflip_val_unique_l (h) (k : Cflip_val_d S o l a b d) : c = d := by
   rcases h with ⟨ha, ⟨hb, hc⟩ | ⟨hb, hc⟩⟩ | ⟨ha, hc⟩ <;>
     rcases k with ⟨ka, ⟨kb, kd⟩ | ⟨kb, kd⟩⟩ | ⟨ka, kd⟩
-  · exact hc.trans kd.symm
-  · exact hc.trans (kb.symm.trans (hb.trans kd.symm))
+  · balance [hc.trans]
+  · balance [hc.trans]
   · exact False.elim (ka ha)
-  · exact hc.trans (kb.symm.trans (hb.trans kd.symm))
-  · exact hc.trans kd.symm
+  · balance [hc.trans]
+  · balance [hc.trans]
   · exact False.elim (ka ha)
   · exact False.elim (ha ka)
   · exact False.elim (ha ka)
-  · exact hc.trans kd.symm
+  · balance [hc.trans]
 
 theoremₛ cflip_val_total_l {Y} (hY : Pair_d M Y o l) (hb : M.mem b Y) (S a : M.Domain) :
     ∃ c, M.mem c Y ∧ Cflip_val_d S o l a b c := by
@@ -85,9 +85,9 @@ theoremₛ cflip_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a
   · rintro ⟨v, hv, hvq⟩
     obtain_dep ⟨w, hwp, a', b, c', hw, hv', hh⟩ := (h.2 v).mp hvq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact ⟨b, ⟨w, hw, hwp⟩, hh⟩
+    balance via []
   · rintro ⟨b, ⟨w, hw, hwp⟩, hh⟩
-    obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total a c
+    obtainₛ v from (kpair_interpretation_l M hE hP).total a c
     exact ⟨v, hv, (h.2 v).mpr ⟨w, hwp, a, b, c, hw, hv, hh⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -111,7 +111,7 @@ variable {ω X Y S o l p q : M.Domain}
 theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Domain) :
     ∃ q, Cflip_d S o l p q ∧ Fn_d I ω X Y q := by
   let ρ : Env M 3 := ((⟨fun _ => S, fun _ => S⟩ : Env M 1).push o).push l
-  obtainₛ (via [cflip_pair_unique_l hZF.1]) q, hq := ⟪v ∈ p ↦ w | Cflip_pair_d(S, o, l, v, w)⟫
+  letₛ (via [cflip_pair_unique_l hZF.1]) q := ⟪v ∈ p ↦ w | Cflip_pair_d(S, o, l, v, w)⟫
   case total =>
     intro v hv
     obtain_dep ⟨a, b, hvab⟩ := hp.1.1.1 v hv
@@ -121,7 +121,7 @@ theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Do
     hq v
   have hc : Cflip_d S o l p q := ⟨fun v hv => by
     obtain_dep ⟨w, _, a, b, c, _, hv, _⟩ := (he v).mp hv
-    exact ⟨a, c, hv⟩, he⟩
+    balance via [] , he⟩
   have hqf : Pfn_d I X Y q := by
     refine ⟨⟨hc.1, ?_⟩, ?_⟩
     · intro a b c hab hac
@@ -134,13 +134,12 @@ theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Do
       exact ⟨(hp.1.2 a c hac).1, cflip_val_target_l hY (hp.1.2 a c hac).2 hcb⟩
   let η := ρ.push p
   let ψ : BinarySchema 4 := {
-    code := closedₛ .conj (.mem .newest (.bound 2))
-      (cflip_pair_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ set! (w v z l o S) ⟪w ∈ z ∧ ⌜cflip_pair_m⌝ₚ(S, o, l, v, w)⟫ }
   have hψ w v : ψ.denote η w v ↔ M.mem v p ∧ Cflip_pair_d S o l w v := by
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, cflip_pair_sat_l hZF.1]
     rfl
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I ψ η (source := q) (target := p)
+  obtainₛ J from ZF.exists_setInjectionFromTo_of_denote hZF I ψ η (source := q) (target := p)
     (fun w hw => by
       obtain_dep ⟨v, hv, hvw⟩ := (he w).mp hw
       exact ⟨v, (hψ w v).mpr ⟨hv, cflip_pair_symm_l hvw⟩⟩)
@@ -158,7 +157,7 @@ theoremₛ cflip_inverse_l (hY) (hp : Pfn_d I X Y p)
   · intro hv
     obtain_dep ⟨a, b, hvab⟩ := hp.1.1 v hv
     obtain_dep ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.2 a b ⟨v, hvab, hv⟩).2 S a
-    obtain_dep ⟨w, hw⟩ := (I).total a c
+    obtainₛ w from (I).total a c
     have hh : Cflip_pair_d S o l v w := ⟨a, b, c, hvab, hw, hc⟩
     exact ⟨w, (h.2 w).mpr ⟨v, hv, hh⟩, cflip_pair_symm_l hh⟩
   · rintro ⟨w, hw, hwv⟩
@@ -170,7 +169,7 @@ theoremₛ cflip_mono_l {r t} (h) (k : Cflip_d S o l r t)
     (hp : M.MemberSubset p r) : M.MemberSubset q t := by
   intro v hv
   obtain_dep ⟨w, hw, hwv⟩ := (h.2 v).mp hv
-  exact (k.2 v).mpr ⟨w, hp w hw, hwv⟩
+  balance [k.2]
 
 omit hZF in
 theoremₛ cflip_empty_l {e} (he : ∀ x, ¬ M.mem x e) (S o l : M.Domain) : Cflip_d S o l e e :=

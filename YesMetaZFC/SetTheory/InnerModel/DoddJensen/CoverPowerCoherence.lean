@@ -31,19 +31,19 @@ theoremₛ restrict_l {W f x A} (ck : Dj_core_d k ω κ) (cw : Dj_core_d k ω W)
   obtain_dep ⟨i, ia⟩ := proper A av
   obtain_dep ⟨d, dw, _⟩ := hit i ia
   obtain ⟨cf, fn⟩ := r.function_l Z fx
-  obtain_dep ⟨g, cg, gn, copy⟩ := dj_clip_l Z hw ck cw dw cf fn
-  obtain_dep ⟨y, _, gy⟩ := r.values.2.1 g ((r.space g).mpr ⟨cg, gn.mono_target_l sub⟩)
+  obtain_dep ⟨g, cg, gn, copy⟩ := fillₛ dj_clip_l via []
+  chaseₛ [r.values, ((r.space g).mpr ⟨cg, gn.mono_target_l sub⟩)] at g as ⟨y, _, gy⟩
   have eq : x = y := (r.equal fx gy).mpr ⟨A, av, fun i ia => by
     obtain_dep ⟨z, zw, iz⟩ := hit i ia
-    exact ⟨z, sub z zw, iz, copy i z zw iz⟩⟩
-  exact ⟨g, cg, gn, eq.symm ▸ gy⟩
+    chaseₛ⟩
+  balance [eq.symm]
 
 include hw in
 theoremₛ coherent_l {T W i H q} (s : Dj_rows_d k ω κ T V W i H q)
     (ck) (cx : Dj_core_d k ω X) (tx : M.TransitiveSet X)
     (ty : M.TransitiveSet Y) (tw : M.TransitiveSet W) (sub : M.MemberSubset X T) (proper) :
     ∀ f x, Rd_entry_d f x p → Rd_entry_d f x q := by
-  let ρ : Env M 2 := ⟨Fin.cases p (fun _ => q), fun _ => κ⟩
+  let ρ := envₛ[p, q]
   let φ : UnarySchema 2 := ⟨closedₛ .forallE (.imp (rd_entry0_m .newest (.bound 1) (.bound 2))
     (rd_entry0_m .newest (.bound 1) (.bound 3)))⟩
   have sat x : φ.denote ρ x ↔ ∀ f, Rd_entry_d f x p → Rd_entry_d f x q := by
@@ -57,7 +57,7 @@ theoremₛ coherent_l {T W i H q} (s : Dj_rows_d k ω κ T V W i H q)
   apply (sat x).mpr
   intro f fx
   have fn := (r.function_l Z fx).2
-  obtain_dep ⟨w, ww, fw⟩ := s.values.2.1 f (higher f (r.values.bound_l fx).1)
+  chaseₛ [s.values, (higher f (r.values.bound_l fx).1)] at f as ⟨w, ww, fw⟩
   have eq : x = w := by
     apply Z.1.eq_of_same_members
     intro z
@@ -67,15 +67,15 @@ theoremₛ coherent_l {T W i H q} (s : Dj_rows_d k ω κ T V W i H q)
       obtain_dep ⟨A, av, edge⟩ := (r.member gz fx).mp zx
       refine (s.member ((sat z).mp (ih z zx) g gz) fw).mpr ⟨A, av, fun i ia => ?_⟩
       obtain_dep ⟨u, ux, v, vx, rest⟩ := edge i ia
-      exact ⟨u, sub u ux, v, sub v vx, rest⟩
+      balance via []
     · intro zw
       obtain_dep ⟨g, gz⟩ := s.onto z (tw w ww z zw)
       obtain_dep ⟨A, av, edge⟩ := (s.member gz fw).mp zw
       have hit i (ia : M.mem i A) : ∃ u, M.mem u X ∧ Rd_entry_d i u g := by
         obtain_dep ⟨u, _, v, _, iu, iv, uv⟩ := edge i ia
         exact ⟨u, tx v (fn.bound_l iv).2 u uv, iu⟩
-      obtain_dep ⟨t, ct, ft, tz⟩ := s.restrict_l Z hw ck cx sub proper gz av hit
-      obtain_dep ⟨y, _, ty⟩ := r.values.2.1 t ((r.space t).mpr ⟨ct, ft⟩)
+      obtain_dep ⟨t, ct, ft, tz⟩ := fillₛ s.restrict_l via []
+      chaseₛ [r.values, ((r.space t).mpr ⟨ct, ft⟩)] at t as ⟨y, _, ty⟩
       obtain_dep ⟨B, bv, cmp⟩ := (s.member tz fw).mp zw
       have yx : M.mem y x := by
         refine (r.member ty fx).mpr ⟨B, bv, fun i ib => ?_⟩
@@ -99,10 +99,10 @@ theoremₛ Dj_up_d.coherent_l {T W i} (base : Base_d κ V) (proper : Proper_d V)
   constructor
   · intro y yy
     obtain_dep ⟨f, fy⟩ := r.onto y yy
-    exact (s.values.bound_l (agree f y fy)).2
+    balance [s.values.bound_l]
   · intro x y xy
     obtain_dep ⟨xx, f, val, fy⟩ := (r.constant x y).mp xy
-    exact (s.constant x y).mpr ⟨sub x xx, f, val, agree f y fy⟩
+    balance [s.constant]
 
 /-- 属于常值像的元素有一个逐点取值于原集合的代表。 -/
 theoremₛ Dj_rows_d.below_l {T W y} (ck cx tx) (ty : M.TransitiveSet Y) (proper)

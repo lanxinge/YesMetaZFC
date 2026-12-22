@@ -35,9 +35,9 @@ theoremₛ ew_used_l (hw : M.IsOmega ω) (seq : Fseq_space_d I ω ζ S) (fa : Fn
   intro x xc
   obtain_dep ⟨_,a,_,ia,ux⟩ := (ran x).mp xc
   obtain_dep ⟨_,_,fn⟩ := (seq a).mp (fa.bound_l ia).2
-  exact fn.output_mem_of_pairMember ux
+  chaseₛ
 
-theoremₛ ew_number_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x ζ)
+theoremₛ ew_number_l (hw) (ne : ∃ x, M.mem x ζ)
     (sub : M.MemberSubset C ζ) (size : M.CardinalLessOrEqual I C ω) :
     ∃ h f, Fn0_d ζ ω h ∧ Fn0_d ω ζ f ∧
       ∀ x t, M.mem x C → Rd_entry_d x t h → Rd_entry_d t x f := by
@@ -53,7 +53,7 @@ theoremₛ ew_number_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x ζ)
   have xx := (id x x).mpr ⟨xc,rfl⟩
   exact (rb.value_l fr.1 ff ((br.value_l inc.1 fh xx).mpr xt)).mp xx
 
-theoremₛ ew_positions_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
+theoremₛ ew_positions_l (seq fa)
     (space : Fseq_space_d I ω ω T) (cover : Ew_coords_d A C)
     (fh : Fn0_d ζ ω h)
     (back : ∀ x t, M.mem x C → Rd_entry_d x t h → Rd_entry_d t x f) :
@@ -66,7 +66,7 @@ theoremₛ ew_positions_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
     obtain_dep ⟨n,nw,fun'⟩ := (seq a).mp as'
     have an := fn0_of_function_l k fun'
     obtain_dep ⟨q,c⟩ := cp0_exists_l k an fh
-    exact ⟨q,a,ia,n,nw,an,c⟩
+    balance via []
   case bound =>
     rintro _ q _ ⟨_,_,n,nw,_,c⟩
     exact (space q).mpr ⟨n,nw,fn0_function_l k c.1⟩
@@ -74,7 +74,7 @@ theoremₛ ew_positions_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
     rintro i _ _ _ ⟨a,ia,n,_,an,c⟩ ⟨b,ib,m,_,bm,g⟩
     obtain rfl := (fn0_function_l k fa).1.2 i a b ia ib
     obtain rfl := an.domain_eq_l Z.1 bm
-    exact cp0_unique_l Z.1 an fh c g
+    balance [cp0_unique_l, Z.1]
   refine ⟨Q,fn0_of_function_l k fn,?_⟩
   intro i a q ia iq
   obtain_dep ⟨_,b,ib,n,nw,an,comp⟩ := (read i q).mp iq
@@ -86,7 +86,7 @@ theoremₛ ew_positions_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
 
 include Z in
 theoremₛ Ew_positions_d.evaluate_l (read : Ew_positions_d ω ζ A Q h f)
-    (fh : Fn0_d ζ ω h) (fg : Fn0_d ω d g) (he : Cp0_d ζ ω d h g e)
+    (fh) (fg : Fn0_d ω d g) (he : Cp0_d ζ ω d h g e)
     (ia : Rd_entry_d i a A) (iq : Rd_entry_d i q Q)
     (an : Fn0_d n ζ a) (ql : Fn0_d m ω q) (qu : Cp0_d m ω d q g u) :
     Cp0_d n ζ d a e u := by
@@ -94,6 +94,6 @@ theoremₛ Ew_positions_d.evaluate_l (read : Ew_positions_d ω ζ A Q h f)
   obtain rfl := an.domain_eq_l Z.1 qa.1
   obtain rfl := aq.1.domain_eq_l Z.1 ql
   obtain_dep ⟨t,at'⟩ := cp0_exists_l k an he.1
-  exact (cp0_unique_l Z.1 aq.1 fg (Cp0_d.assoc_l fh an aq fg he at') qu) ▸ at'
+  exact (cp0_unique_l Z.1 aq.1 fg (fillₛ Cp0_d.assoc_l via []) qu) ▸ at'
 
 end YesMetaZFC.SetTheory.LargeCardinal

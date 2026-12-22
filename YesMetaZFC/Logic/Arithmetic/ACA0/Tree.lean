@@ -20,51 +20,51 @@ variable {Γ Δ : SortContext τ}
 
 private noncomputable abbrev wk₂ (x : Num_m Γ Δ) := (x.weakenBound N).weakenBound N
 
-noncomputable def transition_m (E : Step_m Δ) (b c i : Num_m Γ Δ) : Formula τ Γ Δ :=
+noncomputable defₛ transition_m (E : Step_m Δ) (b c i : Num_m Γ Δ) : Formula τ Γ Δ :=
   .existsE N (.existsE N (.conj
-    (Z2.Beta.graph_m (wk₂ b) (wk₂ c) (wk₂ i) (.bvar (.there .here)))
-    (.conj (Z2.Beta.graph_m (wk₂ b) (wk₂ c) (Z2.succ_m (wk₂ i)) (.bvar .here))
-      (E (wk₂ i) (.bvar (.there .here)) (.bvar .here)))))
+    (Z2.Beta.graph_m (wk₂ b) (wk₂ c) (wk₂ i) bₘ[.there .here])
+    (.conj (Z2.Beta.graph_m (wk₂ b) (wk₂ c) (Z2.succ_m (wk₂ i)) bₘ[.here])
+      (E (wk₂ i) bₘ[.there .here] bₘ[.here]))))
 
-noncomputable def steps_m (E : Step_m Δ) (b c n : Num_m Γ Δ) : Formula τ Γ Δ :=
-  .forallE N (.imp (Z2.lt_m (.bvar .here) (n.weakenBound N))
-    (transition_m E (b.weakenBound N) (c.weakenBound N) (.bvar .here)))
+noncomputable defₛ steps_m (E) (b c n : Num_m Γ Δ) : Formula τ Γ Δ :=
+  .forallE N (.imp (Z2.lt_m bₘ[.here] (n.weakenBound N))
+    (transition_m E (b.weakenBound N) (c.weakenBound N) bₘ[.here]))
 
-noncomputable def walk_m (E : Step_m Δ) (x n y : Num_m Γ Δ) : Formula τ Γ Δ :=
+noncomputable defₛ walk_m (E) (x n y : Num_m Γ Δ) : Formula τ Γ Δ :=
   .existsE N (.existsE N (.conj
-    (Z2.Beta.graph_m (.bvar (.there .here)) (.bvar .here) Z2.zero_m (wk₂ x))
-    (.conj (Z2.Beta.graph_m (.bvar (.there .here)) (.bvar .here) (wk₂ n) (wk₂ y))
-      (steps_m E (.bvar (.there .here)) (.bvar .here) (wk₂ n)))))
+    (Z2.Beta.graph_m bₘ[.there .here] bₘ[.here] Z2.zero_m (wk₂ x))
+    (.conj (Z2.Beta.graph_m bₘ[.there .here] bₘ[.here] (wk₂ n) (wk₂ y))
+      (steps_m E bₘ[.there .here] bₘ[.here] (wk₂ n)))))
 
 noncomputable def root_m : Num_m Γ Δ := Z2.succ_m Z2.zero_m
-noncomputable def left_m (a : Num_m Γ Δ) := Z2.add_m a a
-noncomputable def right_m (a : Num_m Γ Δ) := Z2.succ_m (left_m a)
+noncomputable defₛ left_m (a : Num_m Γ Δ) := Z2.add_m a a
+noncomputable defₛ right_m (a) := Z2.succ_m (left_m a)
 
-noncomputable def edge_m (T : Variable Δ S) : Step_m Δ := fun _ a d =>
+noncomputable defₛ edge_m (T : Variable Δ S) : Step_m Δ := fun _ a d =>
   .conj (mem_m d (.fvar T)) (.disj (.equal d (left_m a)) (.equal d (right_m a)))
 
 /-- 以 x 为根、完全留在 T 中的步行具有任意内部长度。 -/
-noncomputable def infinite_m (T : Variable Δ S) (x : Num_m Γ Δ) : Formula τ Γ Δ :=
+noncomputable defₛ infinite_m (T x) : Formula τ Γ Δ :=
   .conj (mem_m x (.fvar T)) (.forallE N (.existsE N
-    (walk_m (edge_m T) (wk₂ x) (.bvar (.there .here)) (.bvar .here))))
+    (walk_m (edge_m T) (wk₂ x) bₘ[.there .here] bₘ[.here])))
 
 /-- 优先取仍有任意长延拓的左孩子。 -/
-noncomputable def choose_m (T : Variable Δ S) : Step_m Δ := fun _ a d =>
+noncomputable defₛ choose_m (T) : Step_m Δ := fun _ a d =>
   let L := infinite_m T (left_m a)
   .conj (mem_m d (.fvar T))
     (.disj (.conj L (.equal d (left_m a))) (.conj (.neg L) (.equal d (right_m a))))
 
 /-- B 的第 i 位决定第 i 步向右还是向左。 -/
-noncomputable def direction_m (B : Variable Δ S) : Step_m Δ := fun i a d =>
+noncomputable defₛ direction_m (B : Variable Δ S) : Step_m Δ := fun i a d =>
   .disj (.conj (.neg (mem_m i (.fvar B))) (.equal d (left_m a)))
     (.conj (mem_m i (.fvar B)) (.equal d (right_m a)))
 
-noncomputable def bit_step_m (T B : Variable Δ S) : Step_m Δ := fun i a d =>
+noncomputable defₛ bit_step_m (T B) : Step_m Δ := fun i a d =>
   .conj (mem_m d (.fvar T)) (direction_m B i a d)
 
-noncomputable def path_m (T B : Variable Δ S) : OpenFormula τ Δ :=
+noncomputable defₛ path_m (T B) : OpenFormula τ Δ :=
   .conj (mem_m root_m (.fvar T)) (.forallE N (.existsE N
-    (walk_m (bit_step_m T B) root_m (.bvar (.there .here)) (.bvar .here))))
+    (walk_m (bit_step_m T B) root_m bₘ[.there .here] bₘ[.here])))
 
 noncomputable def wkl_m : Sentence τ :=
   (Formula.imp (infinite_m (.here : Variable [S] S) root_m)

@@ -160,12 +160,12 @@ theoremₛ branch_correct (hℳ kind) (state output : Carrier ℳ) :
   apply exists_congr; intro length
   apply exists_congr; intro code
   apply and_congr
-  · change output = (tupleTerm kind (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).eval
+  · change output = (tupleTerm kind vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).eval
       ((((templateEnv (.cons output (.cons state .nil)) : Env (E hℳ).model [] [s,s]).pushFree depth).pushFree length).pushFree code) ↔ _
     rw [tuple_eval hℳ]
     rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
-    exact PredicateExpansion.evaluate_applyTemplate (relations hℳ state) _ _ _
+    balance [PredicateExpansion.evaluate_applyTemplate]
 
 theoremₛ body_correct (hℳ state output) :
     body.satisfies (templateEnv (.cons output (.cons state .nil))) ↔ Step hℳ state output := by
@@ -182,7 +182,7 @@ theoremₛ body_correct (hℳ state output) :
     cases kind
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr h)
+    · balance [Or.inr]
 
 theoremₛ body_mono (hℳ) (first second : Carrier ℳ)
     (hSubset output) :
@@ -239,7 +239,7 @@ theoremₛ pair_mem_product (hℳ) {a b left right}
 theoremₛ body_bounded (hℳ state output)
     (hOutput : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (ambient hℳ) := by
   obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ state output).mp hOutput
-  have h := condition_bounded hℳ kind hCondition
+  haveₛ h := condition_bounded via []
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 
 theoremₛ dependencies_covered : formulaCovered PureRoundTwoStage.functionCovered PureRoundTwoStage.relationCovered step = true := rfl

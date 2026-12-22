@@ -17,18 +17,18 @@ theoremₛ Sc_algebra_d.rank_l {Z α V} (h : Sc_algebra_d Z) (hZ : M.TransitiveS
   have vz := hZ V hV
   refine ⟨fun a b ha hb => ?_, fun a ha => ?_, fun a b ha hb => ?_, fun A B R hA hB hR total => ?_, fun R B hR hB => ?_⟩
   · obtain_dep ⟨p, hp, eq⟩ := h.pair a b (vz a ha) (vz b hb)
-    exact ⟨p, by balance [hv.pair_mem_l] , eq⟩
+    balance [hv.pair_mem_l]
   · obtain_dep ⟨p, hp, eq⟩ := h.union a (vz a ha)
-    exact ⟨p, by balance [hv.union_mem_l] , eq⟩
+    balance [hv.union_mem_l]
   · obtain_dep ⟨p, hp, eq⟩ := h.product a b (vz a ha) (vz b hb)
     exact ⟨p, hv.relation_mem_l hZ hV hα ha hb hp (fun x hx => (eq x).mp hx), eq⟩
   · obtain_dep ⟨f, hf, fn, sub⟩ := h.choice A B R (vz A hA) (vz B hB) (vz R hR) total
-    exact ⟨f, by balance [hv.subset_mem_l] , fn, sub⟩
+    balance [hv.subset_mem_l]
   · obtain_dep ⟨T, hT, eq⟩ := h.fibers R B (vz R hR) (vz B hB)
     obtain_dep ⟨U, hU, ru⟩ := h.union R (vz R hR)
-    have huV := hv.union_mem_l hZ hV hR hU ru
+    haveₛ huV := hv.union_mem_l via []
     obtain_dep ⟨W, hW, uw⟩ := h.union U hU
-    have hwV := hv.union_mem_l hZ hV huV hW uw
+    haveₛ hwV := hv.union_mem_l via [huV]
     refine ⟨T, hv.subsets_mem_l hZ hV hα hwV hT (fun A hA x hx => ?_), eq⟩
     obtain_dep ⟨b, _, fiber⟩ := (eq A).mp hA
     obtain_dep ⟨p, hp, hpr⟩ := (fiber x).mp hx

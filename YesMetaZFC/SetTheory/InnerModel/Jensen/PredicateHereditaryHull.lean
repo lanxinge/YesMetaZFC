@@ -25,7 +25,7 @@ include hw reg hh
 theoremₛ ra_h_closed_l (wc : M.mem ω χ) (B : M.Domain) : Ra_closed_d B W := by
   obtain_dep ⟨c,R,hm⟩ := smdl_membership_l I Z ⟨ω,ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wc⟩
   have src : Smem_d I c W R := hm
-  have th := sc_h_theory_l C hw reg wc hh R src
+  haveₛ th := sc_h_theory_l via []
   exact ⟨th.rud_l Z hw (ZF.h_transitive_l I Z hh) src,fun x xw y cut =>
     ZF.h_subsets_l I Z reg.isLimitOrdinal hh xw y (fun _ t => (cut.1 _ t).1)⟩
 
@@ -57,7 +57,7 @@ theoremₛ ra_h_omega_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPow
   obtainₛ T,more := ⟪E ∪ {ω}⟫
   have ew : M.MemberSubset E W := fun x h => ((add x).mp h).elim (aw x) (fun eq => eq.symm ▸ zw)
   have sub : M.MemberSubset T W := fun x h => ((more x).mp h).elim (ew x) (fun eq => eq.symm ▸ ww)
-  obtain_dep ⟨_,size⟩ := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf small add) more
+  obtain_dep ⟨_,size⟩ := ZF.infinite_insert_l I Z hw inf (fillₛ ZF.infinite_insert_l via [Z]) more
   obtain_dep ⟨N,D,σ,H,tn,cn,wn,closed,emb,bij,th,hw',np⟩ := ra_omega_hull_l C hw tw
     (ra_h_closed_l C hw reg hh wc B) bw lines ((more ω).mpr (.inr rfl)) sub inf pow
     (ZF.exists_compositionInjection Z I size up)

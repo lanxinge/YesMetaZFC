@@ -17,24 +17,24 @@ noncomputable abbrev Matrix_m (Δ : SortContext τ) := Formula τ [N,N] Δ
 
 noncomputable def bind_m : VariableSubstitution τ [N,N] [N,N,N] Θ :=
   fun v => match v with
-    | .here => .bvar .here
-    | .there .here => .bvar (.there .here)
+    | .here => bₘ[.here]
+    | .there .here => bₘ[.there .here]
     | .there (.there i) => nomatch i
 
-noncomputable def lift_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) : Formula τ [N,N,N] Θ :=
+noncomputable defₛ lift_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) : Formula τ [N,N,N] Θ :=
   φ.substituteMapped bind_m (fun v => .fvar (r v))
 
-noncomputable def premise_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
-  all_lt_m (.fvar .here) (.existsE N (φ.weakenFree N))
+noncomputable defₛ premise_m (φ) : OpenFormula τ (N :: Δ) :=
+  all_lt_m vₘ[.here] (.existsE N (φ.weakenFree N))
 
-noncomputable def conclusion_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
-  .existsE N (all_lt_m (.fvar .here) (ex_lt_m (.bvar (.there .here)) (lift_m (fun v => .there v) φ)))
+noncomputable defₛ conclusion_m (φ) : OpenFormula τ (N :: Δ) :=
+  .existsE N (all_lt_m vₘ[.here] (ex_lt_m bₘ[.there .here] (lift_m (fun v => .there v) φ)))
 
-noncomputable def collect_m (φ : Matrix_m Δ) : Sentence τ := Metatheory.Formula.forall_close (.imp (premise_m φ) (conclusion_m φ))
+noncomputable defₛ collect_m (φ) : Sentence τ := Metatheory.Formula.forall_close ((premise_m φ) ⟶ₘ (conclusion_m φ))
 
-noncomputable def cap_m (φ : Matrix_m Δ) : OpenFormula τ (N :: N :: Δ) :=
-  .existsE N (all_lt_m (.fvar .here) (.imp (Z2.lt_m (.bvar .here) (.fvar (.there .here)))
-    (ex_lt_m (.bvar (.there .here)) (lift_m (fun v => .there (.there v)) φ))))
+noncomputable defₛ cap_m (φ) : OpenFormula τ (N :: N :: Δ) :=
+  .existsE N (all_lt_m vₘ[.here] (.imp (Z2.lt_m bₘ[.here] vₘ[.there .here])
+    (ex_lt_m bₘ[.there .here] (lift_m (fun v => .there (.there v)) φ))))
 
 theoremₛ cap_sigma_m {φ : Matrix_m Δ} (h : Bounded_m φ) : Sigma1_m (cap_m φ) :=
   .ex (.bounded (.all _ (.imp (.lt _ _) (.ex _ (h.subst_m _ _)))))

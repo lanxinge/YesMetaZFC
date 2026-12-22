@@ -28,9 +28,9 @@ theoremₛ Dj_stage_d.iterable_l (Z : M.Models ZFC) {ω κ X U}
     · exact lim.2.1
   obtain_dep ⟨o, zero, _⟩ := hw.1.1
   have ord := h.diagram.order.ordinal
-  have ho := ord.empty_mem_of_nonempty k ne zero
+  haveₛ ho := ord.empty_mem_of_nonempty via []
   obtain_dep ⟨a, Y, W, c, R, so⟩ := h.at_l ho
-  obtain ⟨ea, ey, ew⟩ := h.root o a Y W c R zero so
+  obtain ⟨ea, ey, ew⟩ := fillₛ h.root via []
   subst a Y W
   rcases stop with ⟨j, b, T, N, d, S, _, sj, R', c', G', p, A, E, raw, fail⟩ |
     ⟨_, A, p, H, R', q, c', C, S, E, raw, fail⟩

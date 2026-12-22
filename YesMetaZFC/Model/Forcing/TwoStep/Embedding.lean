@@ -27,7 +27,7 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     intro v
     cases v with
     | free _ => exact hT
-    | bound i => exact Fin.cases htN (Fin.cases hA (fun _ => hT)) i
+    | bound i => revert i; rowₛ
   have top {p} (hp : Below_d M B R z p b) := forced_top_l O hZF hA hT htN hp.1 hp.2.1
     ((forces_regular_l O hZF _ _ hn).1 b p h.base hp hTop)
   have mem {p x} (hp : Below_d M B R z p b) (hx : KPair_d M x p t) : M.mem x C :=
@@ -63,7 +63,7 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     graph := hFunction.1.1, total := ?_, domain := ?_, functional := ?_, injective := ?_,
     order := ?_, compat := ?_, reduction := ?_ }⟩
   · intro p hp _
-    obtain ⟨x, hx⟩ := I.total p t
+    obtainₛ x from I.total p t
     exact ⟨x, (hF p x).mpr ⟨(hP p).mp hp, hx⟩⟩
   · intro p x hpx
     obtain ⟨hp, hx⟩ := (hF p x).mp hpx
@@ -78,7 +78,7 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     obtain ⟨hq, hy⟩ := (hF q y).mp hqy
     refine (two_step_le_l h (mem hp hx) (mem hq hy) hx hy).trans ⟨fun h => h.1.2.2, fun hpq => ?_⟩
     exact ⟨⟨hp.1, hp.2.1, hpq⟩, (top hp).2 t htN (top hp).1⟩
-  · chaseₛ
+  · balance via []
   · intro x hx _
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     refine ⟨p, (hP p).mpr hp, hp.2.1, fun q y hqy hqp => ?_⟩

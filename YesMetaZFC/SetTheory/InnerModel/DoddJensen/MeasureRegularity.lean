@@ -17,7 +17,7 @@ theoremₛ Dj_stage_d.limit_l {D X U} (h : Dj_stage_d D X U) : M.IsLimitOrdinal 
   refine ⟨h.ordinal, h.ultra.proper D h.ultra.base.top, ?_⟩
   intro x hx
   obtain_dep ⟨A, ha, tail⟩ := h.tails x hx
-  obtain_dep ⟨i, hi⟩ := h.ultra.proper A ha
+  obtainₛ i from h.ultra.proper A ha
   exact ⟨i, h.ultra.base.bounds A ha i hi, tail i hi⟩
 
 private set_predicate Dj_overtake_d / dj_overtake_m (D f a i) in M :=
@@ -33,7 +33,7 @@ theoremₛ Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f}
   have tr := ja_value_trans_l K hX
   have αX := tr D h.index α lt
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ dj_overtake_m (.bound 3) (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (i a f D) ⟪⌜dj_overtake_m⌝ₚ(D, f, a, i)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)) }
   let ρ : Env M 2 := ⟨fun i => [f, D].get i, fun _ => f⟩
   have sat a i : φ.toBinarySchema.denote ρ a i ↔ Dj_overtake_d D f a i := by
@@ -51,16 +51,15 @@ theoremₛ Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f}
     · exact ib
     · exact (h.ordinal.mem hb).transitive i ib y yi
     · exact (fail ⟨a, ha, (sat a i).mpr ⟨y, hy, ay, iy⟩⟩).elim
-  obtain_dep ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX h.index αX φ ρ
-    (Fin.cases hf (Fin.cases h.index (fun i => i.elim0))) total
+  obtain_dep ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX h.index αX φ ρ (by rowₛ [h.index]) total
   obtain_dep ⟨A, ha, tail⟩ := h.tails α lt
   obtain_dep ⟨i, V, _, hv, val⟩ := h.normal A g ha hg (fg.mono_target_l (tr α αX)) (fun b j hb bj =>
     (h.ordinal.mem (h.ultra.base.bounds A ha b hb)).transitive α (tail b hb) j (fg.bound_l bj).2)
-  obtain_dep ⟨t, ht⟩ := h.ultra.proper V hv
-  obtain_dep ⟨y, hy, iy⟩ := fn.2.1 i (fg.bound_l (val t ht)).2
+  obtainₛ t from h.ultra.proper V hv
+  chaseₛ [fn] at i as ⟨y, hy, iy⟩
   obtain_dep ⟨B, hb, tail'⟩ := h.tails y hy
   obtain_dep ⟨C, hc, cv, cb⟩ := h.ultra.base.meet V B hv hb
-  obtain_dep ⟨j, hj⟩ := h.ultra.proper C hc
+  obtainₛ j from h.ultra.proper C hc
   obtain_dep ⟨x, hx, ix, jx⟩ := (sat i j).mp (read j i (val j (cv j hj)))
   have eq := fn.2.2 i (fn.bound_l ix).1 x hx y hy ix iy
   exact KP.mem_irrefl_d (ZF.modelsKP Z) y
@@ -80,10 +79,10 @@ theoremₛ Dj_stage_d.no_injection_l (Z) ..
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
   obtain_dep ⟨a, oa, hX⟩ := h.level
-  obtain_dep ⟨z, hz⟩ := h.limit_l.2.1
+  obtainₛ z from h.limit_l.2.1
   have tr := ja_value_trans_l K hX
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ dj_inverse_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (y x z u v) ⟪⌜dj_inverse_m⌝ₚ(v, u, z, x, y)⟫
     delta0 := deltaₛ .disj (rd_entry0_delta_l ..)
       (.conj (.atom ..) (.forallMem _ (.neg (rd_entry0_delta_l ..)))) }
   let ρ : Env M 3 := ⟨fun i => [z, f, D].get i, fun _ => f⟩
@@ -95,10 +94,10 @@ theoremₛ Dj_stage_d.no_injection_l (Z) ..
       exact ⟨x, hx, (sat x i).mpr (.inl hxi)⟩
     · exact ⟨z, hz, (sat z i).mpr (.inr ⟨rfl, fun x hx hxi => hit ⟨x, hx, hxi⟩⟩)⟩
   obtain_dep ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX (tr D h.index α lt) h.index φ ρ
-    (Fin.cases (tr D h.index z hz) (Fin.cases hf (Fin.cases h.index (fun i => i.elim0)))) total
+    (by rowₛ [tr D h.index z hz, h.index]) total
   obtain_dep ⟨b, hb, bound⟩ := h.bounded_l Z lt hg fg
-  obtain_dep ⟨i, hi, bi⟩ := inj.1.2.2 b hb
-  obtain_dep ⟨y, _, iy⟩ := fg.2.1 i hi
+  chaseₛ [inj] at b as ⟨i, hi, bi⟩
+  chaseₛ [fg] at i as ⟨y, _, iy⟩
   rcases (sat y i).mp (read i y iy) with yif | ⟨_, no⟩
   · exact KP.mem_irrefl_d k b (inj.2 y b i yif bi ▸ bound i y iy)
   · exact no b hb bi

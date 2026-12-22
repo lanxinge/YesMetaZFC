@@ -50,20 +50,20 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
   have ext : Rf_ext_d I N T := fun x hx y hy same => congrArg Subtype.val
     (en.eq_of_same_members ⟨x, hx⟩ ⟨y, hy⟩ (fun s => same s.val s.property))
   have eb := (rf_ext_mem_l I hZF.1 bt mb).native_l I mb.1.2.1
-  have hD' := map.1.1.output_mem_of_pairMember hU
+  chaseₛ as hD' : M.mem D B
   let w' : B₀.Domain := ⟨ω, hw⟩
   let U' : B₀.Domain := ⟨D, hD'⟩
-  let ξ' : B₀.Domain := ⟨κ, map.1.1.output_mem_of_pairMember hξ⟩
-  have hww := (numbers.omega_image_mem_l I hZF hω ext mn mb bt map).1
-  let ρ : Env N₀ 2 := ⟨Fin.cases U (fun _ => w), fun _ => w⟩
-  let τ : Env B₀ 2 := ⟨Fin.cases U' (fun _ => w'), fun _ => w'⟩
+  let ξ' : B₀.Domain := ⟨κ, by chaseₛ⟩
+  have hww := (fillₛ numbers.omega_image_mem_l via []).1
+  let ρ := envₛ[U, w]
+  let τ := envₛ[U', w']
   have finite' := (fs_read_sat_l eb τ (.bound 1) .newest).mp
     ((smap_source_l I hZF hω mn mb.1 map (fs_read_m (.bound 1) .newest)
-      (fs_read_m_freeClosed _ _ rfl rfl) ρ τ (Fin.cases hU (fun _ => hww))).mp
+      (fs_read_m_freeClosed _ _ rfl rfl) ρ τ (by rowₛ)).mp
         ((fs_read_sat_l en ρ (.bound 1) .newest).mpr finite))
   have closed' := (map.rr_closed_l I hZF hω mn mb.1 hU).mp closed
   have hκD := (map.relation_l I hZF hω mn mb.1 hξ hU).mp hξU
-  obtain_dep ⟨z', natural, digits⟩ := rr_layer_mem_l I hZF mb bt hw (hω.transitive (ZF.modelsKP hZF))
+  obtain_dep ⟨z', natural, digits⟩ := fillₛ rr_layer_mem_l via [hω.transitive (ZF.modelsKP hZF)]
   obtain_dep ⟨k', layer, identity⟩ := rr_layer_mem_l I hZF ma ta hD (rank.transitive_l ta hD)
   have dc x : M.mem x D ↔ M.mem x B ∧ Rd_entry_d x D S :=
     ⟨fun hx => ⟨bt D hD' x hx, (mb.2 x D).mpr ⟨bt D hD' x hx, hD', hx⟩⟩,
@@ -72,29 +72,29 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
       Rd_entry_d v y R ↔ ∃ s, Rd_entry_d s x S ∧ Rd_entry_d s v k' := by
     apply (layer.predecessors x y hxy v).trans
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   have ac : Rr_closed_d I A R D := by
     intro x y hx hy hxD sub
     have contained : M.MemberSubset y x := fun s hs => ((ma.2 s x).mp
       (sub s (ta y hy s hs) ((ma.2 s y).mpr ⟨ta y hy s hs, hy, hs⟩))).2.2
-    exact (ma.2 y D).mpr ⟨hy, hD, rank.subset_mem_l ta hD ((ma.2 x D).mp hxD).2.2 hy contained⟩
+    exact (ma.2 y D).mpr ⟨hy, hD, (fillₛ rank.subset_mem_l via [((ma.2 x D).mp hxD).2.2])⟩
   haveₛ agree := er_agree_layer_l .. eb w' U' ξ' natural finite' dc layer.injection layer.image pred closed' ac hκD
   letₛ θ := ⟪π ∘ k⟫ via fk.1, copy with fθ, graph
-  have first : It_comp_d k π θ := by chaseₛ
+  chaseₛ as first : It_comp_d k π θ
   refine_pack ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
   intro x y
   constructor
   · intro hxy
     obtain_dep ⟨s, hxs, hsy⟩ := (first.2 x y).mp hxy
     have hx := (carrier x).mp (fk.1.input_mem_of_pairMember hxs)
-    obtain_dep ⟨x', _, hxx⟩ := map.1.1.2.2 x hx.1
+    chaseₛ [map.1] at x as ⟨x', _, hxx⟩
     have eq := copy.1.2 s x' y (square x x' s hxx hxs) hsy
     have hxD : M.mem x' D := ((mb.2 x' D).mp ((map.relation_l I hZF hω mn mb.1 hxx hU).mp hx.2)).2.2
-    exact ⟨x', hxx, (identity x' y).mpr ⟨hxD, eq⟩⟩
+    balance via []
   · rintro ⟨x', hxx, hx'y⟩
     obtain ⟨hxD, rfl⟩ := (identity x' y).mp hx'y
-    have hx := (carrier x).mpr ⟨map.1.1.input_mem_of_pairMember hxx,
+    have hx := (carrier x).mpr ⟨by chaseₛ,
       (map.relation_l I hZF hω mn mb.1 hxx hU).mpr ((mb.2 x' D).mpr ⟨bt D hD' x' hxD, hD', hxD⟩)⟩
     chaseₛ
 
@@ -169,25 +169,25 @@ theoremₛ ic_copy_step_l
         Es_strength_d U L N ∧ ∀ η, M.mem η L → Ea_agree_d ω η U N := by
   -- 原证书的像给出实际工作扩展器；临界点同时从共同图回收到父模型的像。
   obtain_dep ⟨Kb, owner, loc', strong', card'⟩ := quality.copy_l hZF ns hb hσ hNs cut hξ hℓ he
-  have ord := (loc'.ordinals_l (ZF.modelsKP hZF) cut.transitive cut.code).1
-  obtain_dep ⟨x, _, hξx⟩ := agreement.injection.1.2.2 ξ.val agreement.critical
-  have hκA : M.mem κ A := by chaseₛ
+  have ord := (fillₛ loc'.ordinals_l .. cut.transitive cut.code).1
+  chaseₛ [agreement.injection, agreement.critical] at ξ.val as ⟨x, _, hξx⟩
+  chaseₛ as hκA : M.mem κ A
   have hξU := ((carrier ξ.val).mp agreement.critical).2
   have hκD := ((hb.2 κ D₀).mp ((hσ.relation_l I hZF small.omega ns hb.1 hξ hU).mp hξU)).2.2
-  have hD' := hσ.1.1.output_mem_of_pairMember hU
+  chaseₛ as hD' : M.mem D₀ B
   have hκZ := ambient.source.transitive A hA κ hκA
   have hκU := outer.source.transitive B hB κ owner.cardinal_mem
   obtain_dep ⟨Ka, sa⟩ := small.rebase_l hκA owner.below
     (sc_ordinal_small_l hZF small.omega small.transitive ha small.theory hκA ord)
   obtain_dep ⟨Kz, az⟩ := ambient.rebase_l hZF hκZ owner.below
     (sc_ordinal_small_l hZF small.omega ambient.source.transitive hz ambient.source.theory hκZ ord)
-  obtain_dep ⟨u, hu⟩ := outer.source.code
+  obtainₛ u from outer.source.code
   obtain_dep ⟨Ku, ou⟩ := outer.rebase_l hZF hκU owner.below
     (sc_ordinal_small_l hZF small.omega outer.source.transitive hu outer.source.theory hκU ord)
   have same : Ea_agree_d ω κ A B := fun n D C hn hd hc =>
     (sa.rank_agree_l hZF hD rA hη hκD n D C hn hd hc).symm.trans
       (owner.rank_agree_l hZF hD' rB hη hκD n D C hn hd hc)
-  have agree_a := az.source.rank_agree_l hZF hA ra hα hκA
+  haveₛ agree_a := az.source.rank_agree_l via [hZF]
   have agree_b := ou.source.rank_agree_l hZF hB rb hβ owner.cardinal_mem
   have zu : Ea_agree_d ω κ Z U := fun m D C hm hd hc =>
     (agree_a m D C hm hd hc).symm.trans ((same m D C hm hd hc).trans (agree_b m D C hm hd hc))
@@ -223,7 +223,7 @@ theoremₛ ic_copy_step_l
   have pulled := (it_source_mem_l hZF ha small).pull_l hZF parent ha.1 hπ
   obtain_dep ⟨P₀, Rₚ, _, _, _, mp, core, _⟩ := pulled.objects
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I mp parent
-  haveₛ owner_local := it_local_short_l .. hNs.1 (loc.rank_absolute_l hNs source.omega rank height source.code)
+  haveₛ owner_local := it_local_short_l .. hNs.1 (fillₛ loc.rank_absolute_l via [source.omega, source.code])
   have small_domains := er_domain_small_l I (ω := ω) (N := Ns) (T := Ts) (ξ := ξ.val) (z := zs)
     agreement.injection parent_image parent_small
   have powers (m D : (smdl_structure_l I (R := Ts) ns.2.1).Domain)
@@ -305,14 +305,14 @@ theoremₛ ic_copy_step_l
     (fn0_of_function_l (ZF.modelsKP hZF) hv.1.1) values ft
     (fn0_of_function_l (ZF.modelsKP hZF) ht.1.1) hσ.1.1.1 first second composition
   -- 原完整实现中的两个条目确定新共同层的支撑和秩对象，使用同一个 k。
-  have end_image := points ℓ.val L l hℓ endpoint
-  have hLA := hk.1.1.output_mem_of_pairMember end_image
+  haveₛ end_image := points via []
+  chaseₛ as hLA : M.mem L A'
   obtain_dep ⟨hwB, rwB⟩ := rb.rank_l hZF outer.source.transitive hB hβ ℓ'.property hW rW
   obtain_dep ⟨hwA, rwA⟩ := ra'.rank_l hZF next.source.transitive hA' hl hLA level.member level.hierarchy
   obtain_dep ⟨U₂, hu₂, hUU⟩ := hσ.1.1.2.2 U₁ new_common.left_rank.2.1
   have moved := ((rr_rank_truth_l I).mp new_common.left_rank).map_l I hZF small.omega ns hb.1 hσ
     (w := Fin.cases U₂ (fun _ : Fin 1 => L))
-    (v_sigma_m_freeClosed _ _ rfl rfl) (Fin.cases hUU (fun _ => hℓ))
+    (v_sigma_m_freeClosed _ _ rfl rfl) (by rowₛ)
   have copied_rank := (rr_rank_mem_l I (ZF.modelsKP hZF) hb cut.transitive ℓ'.property hu₂).mp
     ((rr_rank_truth_l I).mpr moved)
   have eq := copied_rank.unique_l hZF cut.transitive hu₂ hwB rwB
@@ -358,13 +358,13 @@ theoremₛ Ic_row_d.rebase_l {ω c X A π z Z α κ κ'} (row)
       Ep_source_d I ω κ' K A S ∧ Ic_model_d hZF ω κ' K' Z V ∧
       M.mem A Z ∧ Vr_d Z α A ∧ M.IsLimitOrdinal α ∧ Smap_d I ω c a X A π := by
   obtain_dep ⟨R, S, V, a, _, _, mx, ma, mz, small, ambient, hA, rank, limit, map⟩ := row
-  have hκA := map.1.1.output_mem_of_pairMember image
+  chaseₛ as hκA : M.mem κ' A
   have hκZ := ambient.source.transitive A hA κ' hκA
   obtain_dep ⟨K, sa⟩ := small.rebase_l hκA below
     (sc_ordinal_small_l hZF small.omega small.transitive ma small.theory hκA ord)
-  obtain_dep ⟨K', sz⟩ := ambient.rebase_l hZF hκZ below
-    (sc_ordinal_small_l hZF small.omega ambient.source.transitive mz ambient.source.theory hκZ ord)
-  exact ⟨R, S, V, a, K, K', mx, ma, mz, sa, sz, hA, rank, limit, map⟩
+  obtain_dep ⟨K', sz⟩ := fillₛ ambient.rebase_l via
+    [sc_ordinal_small_l hZF small.omega ambient.source.transitive mz ambient.source.theory hκZ ord]
+  balance via []
 
 end
 section
@@ -378,7 +378,7 @@ theoremₛ ic_initial_row_l {ω δ Z α A X R c a S π}
     (map : Smap_d I ω c a X A π) (above : M.mem ω δ) (regular : M.IsRegularCardinal I δ)
     (outer : V_d I δ Z) (hA : M.mem A Z) (rank : Vr_d Z α A) (limit : M.IsLimitOrdinal α) :
     ∃ z, Ic_row_d hZF ω c X A π z Z α := by
-  obtain_dep ⟨K', V, ambient⟩ := ic_regular_model_l hZFC source.omega above regular outer
+  obtain_dep ⟨K', V, ambient⟩ := fillₛ ic_regular_model_l via [source.omega]
   obtain_dep ⟨z, mz⟩ := ambient.source.code
   balance via [source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map]
 

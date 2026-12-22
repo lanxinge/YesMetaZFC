@@ -5,7 +5,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-noncomputable def bit_l (X : Nat → Bool) (i : Nat) : Nat := if X i then 1 else 0
+noncomputable defₛ bit_l (X : Nat → Bool) (i : Nat) : Nat := if X i then 1 else 0
 
 /-- 普通原始递归运算与实际的 oracle 查询生成相对原始递归运算。 -/
 inductive Prim (X : Nat → Bool) : (Nat → Nat) → Prop where
@@ -15,10 +15,10 @@ inductive Prim (X : Nat → Bool) : (Nat → Nat) → Prop where
   | comp {f g : Nat → Nat} : Prim X f → Prim X g → Prim X (fun x => f (g x))
   | prec {f g : Nat → Nat} : Prim X f → Prim X g → Prim X (fun x => run_l f g (fst_l x) (snd_l x))
 
-noncomputable def Ce_d (X : Nat → Bool) (P : Nat → Prop) : Prop :=
+noncomputable defₛ Ce_d (X) (P : Nat → Prop) : Prop :=
   ∃ v : Nat → Nat, Prim X v ∧ ∀ x, P x ↔ ∃ t, v (pair_l x t) = 1
 
-noncomputable def Rec_d (X : Nat → Bool) (f : Nat → Nat) : Prop := Ce_d X (fun x => f (fst_l x) = snd_l x)
+noncomputable defₛ Rec_d (X) (f : Nat → Nat) : Prop := Ce_d X (fun x => f (fst_l x) = snd_l x)
 
 namespace Prim
 variable {X : Nat → Bool} {f g F : Nat → Nat}
@@ -43,7 +43,7 @@ theoremₛ all_m (h : Prim X F) (hf hg) :
 end Prim
 
 /-- 证书附带 oracle 应答表。先核对每个应答，再用普通递归函数读该表。 -/
-theoremₛ bounded_m (X : Nat → Bool) {f b g} (hf : Recursive.Rec_d f) (hb : primitive_l b)
+theoremₛ bounded_m (X) {f b g} (hf : Recursive.Rec_d f) (hb : primitive_l b)
     (law : ∀ n a, (∀ i < b n, entry_l a i = bit_l X i) → f (pair_l n a) = g n) : Rec_d X g := by
   have graph := hf.graph_m (primitive_l.pair (primitive_l.fst_m .left) .right) (primitive_l.snd_m .left)
   obtain_dep ⟨v,hv,eq⟩ := graph

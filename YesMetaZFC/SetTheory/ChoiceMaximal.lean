@@ -46,14 +46,14 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
   have union F i (hf : M.IsSetFunction I F) (hi : M.IsDomainOf I i F) : ∃ A, Ch_union_d I F A := by
     letₛ A := ⟪⋃(ranₛ(F) as R)⟫
     exact ⟨A, fun x => (hA x).trans ⟨fun ⟨s, hs, hx⟩ => by
-      obtain ⟨j, hj⟩ := (hR s).mp hs
-      exact ⟨j, s, hj, hx⟩,
+      obtainₛ j from (hR s).mp hs
+      balance via [] ,
       fun ⟨j, s, hj, hx⟩ => ⟨s, (hR s).mpr ⟨j, hj⟩, hx⟩⟩⟩
   have unique {F A B} (ha : Ch_union_d I F A) (hb : Ch_union_d I F B) : A = B :=
     h.1.eq_of_same_members A B (fun x => (ha x).trans (hb x).symm)
   have op : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro F ⟨i, _, hf, hi⟩
-    obtain ⟨A, hA⟩ := union F i hf hi
+    obtainₛ A from union F i hf hi
     have det B B' (hb : Ch_add_d I Q e i A B) (hb' : Ch_add_d I Q e i A B') : B = B' := by
       obtain ⟨_, a, ea, ha⟩ := hb
       obtain ⟨_, a', ea', ha'⟩ := hb'
@@ -84,7 +84,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
     subst j
     exact ⟨A, fun x => (ha x).trans ⟨fun ⟨j, s, hs, hx⟩ => by
       obtain ⟨hj, hs⟩ := (hr.2 j s).mp hs
-      exact ⟨j, s, hj, hs, hx⟩,
+      balance via [] ,
       fun ⟨j, s, hj, hs, hx⟩ => ⟨j, s, (hr.2 j s).mpr ⟨hj, hs⟩, hx⟩⟩, step⟩
   have inc {i j A B} (hj : M.mem j κ) (ij : M.mem i j)
       (ha : M.PairMember I i A F) (hb : M.PairMember I j B F) : M.MemberSubset A B := by
@@ -92,7 +92,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
     intro x hx
     have hxt := (ht x).mpr ⟨i, A, ij, ha, hx⟩
     rcases step with ⟨_, _, _, add⟩ | ⟨_, rfl⟩
-    · exact (add x).mpr (Or.inl hxt)
+    · balance [add]
     · exact hxt
   have prior {i A} (hi : M.MemberSubset i κ)
       (readA : ∀ x, M.mem x A ↔ ∃ j s, M.mem j i ∧ M.PairMember I j s F ∧ M.mem x s)
@@ -107,7 +107,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
       fun ⟨j, s, hj, hs, hx⟩ => ⟨s, (rows s).mpr ⟨j, hj, hs⟩, hx⟩,
       fun ⟨s, hs, hx⟩ => by
         obtain ⟨j, hj, hs⟩ := (rows s).mp hs
-        exact ⟨j, s, hj, hs, hx⟩⟩)
+        balance via []⟩)
     intro A ha B hb
     obtain ⟨j, hj, hja⟩ := (rows A).mp ha
     obtain ⟨k, hk, hkb⟩ := (rows B).mp hb
@@ -115,13 +115,13 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
     · subst k
       have eq := hf.1.2.1.2 j A B hja hkb
       exact Or.inl (eq ▸ fun _ hx => hx)
-    · exact Or.inl (inc (hi k hk) e hja hkb)
-    · exact Or.inr (inc (hi j hj) e hkb hja)
+    · balance [Or.inl, inc, hi]
+    · balance [Or.inr, inc, hi]
   have good i (hi : M.mem i κ) : Ch_good_d I Q F i := by
     let pr j := M.mem j κ → Ch_good_d I Q F j
     have all : pr i := by
       apply (ko.mem hi).induction pr
-      · obtainₛ D, hD := ⟪j ∈ i | ¬ (j ∈ κ → Ch_good_d(Q, F, j))⟫ using I
+      · letₛ D := ⟪j ∈ i | ¬ (j ∈ κ → Ch_good_d(Q, F, j))⟫ using I
         exact ⟨D, hD⟩
       · intro j _ ih hj B hb
         obtain ⟨A, ha, step⟩ := history hj hb
@@ -142,7 +142,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
   · obtainₛ S, hs := ⟪A ∪ {x}⟫
     have hST y hy : M.mem y T := ((hs y).mp hy).elim (fun ha' => by
       obtain ⟨j, s, hj, hs, hy⟩ := (ha y).mp ha'
-      exact sub y ((hb' y).mpr ⟨j, s, ko.transitive i hi j hj, hs, hy⟩)) (fun e => e.symm ▸ hx)
+      balance [sub]) (fun e => e.symm ▸ hx)
     exact (hn S ⟨down S T ht hST, x, eix, hs⟩).elim
 
 end YesMetaZFC.SetTheory.ZFC

@@ -37,7 +37,7 @@ include kx s
 theoremₛ Ra_small_d.first_l (ux : M.mem U X) (rx : M.mem R X)
     (wo : M.IsSetCodedWellOrder I R U) (seg : Rw_end_d U R X L)
     {n} (φ : Delta0BinarySchema n) (e : Env M n) (par : ∀ i, M.mem (e.bound i) X)
-    {P : M.Domain → M.Domain → Prop}
+    {P}
     (read : ∀ x, M.mem x D → ∀ y, M.mem y U → (φ.denote e y x ↔ P y x))
     (has : ∀ x, M.mem x D → ∃ y, M.mem y U ∧ P y x) :
     ∃ B, Ra_small_d k κ X B ∧ ∀ y, M.mem y B ↔ ∃ x, M.mem x D ∧ Rw_fiber_min_d P X L y x := by
@@ -49,10 +49,10 @@ theoremₛ Ra_small_d.first_l (ux : M.mem U X) (rx : M.mem R X)
     intro z _ zy p
     obtain ⟨zu,lt⟩ := (seg.2 z y yu).mp zy
     exact first z zu lt ((read x xd z zu).mpr p)
-  obtain_dep ⟨B,ran,sm⟩ := s.image_l Z oa lx kx fx fn
+  obtain_dep ⟨B,ran,sm⟩ := fillₛ s.image_l via []
   refine ⟨B,sm,fun y => (ran y).trans ⟨?_,?_⟩⟩
   · rintro ⟨x,xy⟩
-    exact ⟨x,(fn.bound_l xy).1,least xy⟩
+    balance [fn.bound_l]
   · rintro ⟨x,xd,h⟩
     obtain_dep ⟨z,_,xz⟩ := fn.2.1 x xd
     exact ⟨x,rw_fiber_min_unique_l k (ra_order_coherence_l K og ord).2.1 (least xz) h ▸ xz⟩
@@ -65,14 +65,14 @@ theoremₛ Ra_small_d.boxes_l (hw : M.IsOmega ω) :
   obtain_dep ⟨U,R,ux,rx,wu,tr,well,seg⟩ := ja_order_window_l Z oa lx og ord wx
   obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A U
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ ra_box_m (.bound 2) .newest (.bound 1)
+    code := closedₛ set! (t w A) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
   let e : Env M 1 := ⟨fun _ => V,fun _ => V⟩
   apply s.first_l Z oa lx og ord kx ux rx well seg φ e (fun _ => (ja_value_closed_l K oa lx).2 U ux V cut)
   · intro x _ y yu
     have sat : φ.denote e y x ↔ Ra_box_d V x y := readₛ ra_box_sat_l k ..
     exact sat.trans (ra_box_local_l (fun t ht => tr t (tr y yu t ht)) cut).symm
-  · exact fun x xd => ⟨w,wu,box x (.inr xd)⟩
+  · balance via []
 
 /-- 对非空集合取规范最小成员，空集保持原值。 -/
 theoremₛ Ra_small_d.members_l :

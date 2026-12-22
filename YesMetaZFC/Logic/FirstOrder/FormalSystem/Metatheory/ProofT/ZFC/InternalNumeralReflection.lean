@@ -28,9 +28,9 @@ theoremₛ atNumber_satisfies {bound free : SetContext} (env : Env 𝒩 bound fr
 
 theoremₛ atNumber_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (body) {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
-    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body (.fvar .here)).satisfies
+    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body (.fvar .here)).satisfies
+    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [atNumber_satisfies, atNumber_satisfies]
   apply forall_congr'
@@ -41,7 +41,7 @@ theoremₛ atNumber_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   intro hNamed
   apply imp_congr (PureSourceNumeralSyntax.agrees h𝒩 hInput hNamed)
   rw [← formula_agrees h𝒩 (fun _ => hNamed) body]
-  exact PureSourceLocalTests.provableCode_agreement h𝒩 (formula_natural h𝒩 (fun _ => hNamed) body)
+  balance [PureSourceLocalTests.provableCode_agreement, formula_natural]
 
 /-- 已给出证明码构造的零／后继步骤可推广到所有内部自然数。 -/
 theoremₛ numeral_induction (h𝒩 body)
@@ -53,7 +53,7 @@ theoremₛ numeral_induction (h𝒩 body)
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) body) := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body (.fvar .here)) .nil
+    (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body vₘ[.here]) .nil
     (fun _ h => atNumber_agrees h𝒩 body h) (by
       apply (atNumber_satisfies _ _ _).mpr
       intro named hNamed hGraph
@@ -63,7 +63,7 @@ theoremₛ numeral_induction (h𝒩 body)
       apply (atNumber_satisfies _ _ _).mpr
       intro named hNamed hGraph
       obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hInput hNamed).mp hGraph
-      exact hStep input previous hInput hp hPrevious ((atNumber_satisfies _ _ _).mp hProperty previous hp hPrevious))
+      exact (fillₛ hStep via [(atNumber_satisfies _ _ _).mp hProperty previous hp hPrevious]))
   exact (atNumber_satisfies _ _ _).mp (hAll input hInput) named hNamed hGraph
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

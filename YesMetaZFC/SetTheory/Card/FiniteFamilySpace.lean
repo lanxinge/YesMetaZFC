@@ -13,7 +13,7 @@ theoremₛ finite_family_space_l (h : M.Models ZF) {ω μ S} (hw : M.IsOmega ω)
     (μi : M.IsInfiniteCardinal I ω μ) (size : M.CardinalLessOrEqual I S μ) :
     ∃ B, (∀ H, M.mem H B ↔ M.MemberSubset H S ∧ Finite_d I ω H) ∧ M.CardinalLessOrEqual I B μ := by
   obtainₛ B, base := ⟪H ∈ 𝒫(S) | Finite_d(ω, H)⟫ using I
-  obtain ⟨W, hW⟩ := ZF.fseq_space_exists_l I h hw S
+  obtainₛ W from ZF.fseq_space_exists_l I h hw S
   let ψ : BinarySchema 0 := {code := closedₛ (Formula.isRange 𝒞 .newest (.bound 1))}
   let η : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
   have sat f H : ψ.denote η f H ↔ M.IsRangeOf I H f := by
@@ -27,30 +27,30 @@ theoremₛ finite_family_space_l (h : M.Models ZF) {ω μ S} (hw : M.IsOmega ω)
     have hr := hh
     have fh : M.IsSetFunctionFromTo I f n H := ⟨ff.1, ff.2.1, fun i hi =>
       (ff.2.2 i hi).imp fun x hx => ⟨(hr x).mpr ⟨i, hx.2⟩, hx.2⟩⟩
-    exact (base H).mpr ⟨fun x hx => ((hr x).mp hx).elim fun i hi => ff.output_mem_of_pairMember hi,
+    exact (base H).mpr ⟨fun x hx => ((hr x).mp hx).elim fun i hi => by chaseₛ,
       ZF.finite_image_l I h hw ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩ fh
-        (fun x hx => ((hr x).mp hx).imp fun i hi => ⟨ff.input_mem_of_pairMember hi, hi⟩)⟩
+        (fun x hx => ((hr x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩)⟩
   have onto : M.IsSetSurjectiveOnto I g W B := by
     intro H hh
     obtain ⟨hs, n, nw, f, hf⟩ := (base H).mp hh
     classical
     by_cases ne : ∃ x, M.mem x H
-    · obtain ⟨x, hx⟩ := ne
+    · obtainₛ x from ne
       obtain ⟨v, hv, back⟩ := ZF.injection_retract_l I h hf (fun _ h => h) hx
       have vS : M.IsSetFunctionFromTo I v n S := ⟨hv.1, hv.2.1, fun i hi =>
         (hv.2.2 i hi).imp fun x hx => ⟨hs x hx.1, hx.2⟩⟩
       have rr : M.IsRangeOf I H v := fun a => ⟨fun ha => (hf.1.2.2 a ha).imp fun i hi => back a i hi.2,
-        fun ⟨i, hi⟩ => hv.output_mem_of_pairMember hi⟩
+        fun ⟨i, hi⟩ => by chaseₛ⟩
       have vw := (hW v).mpr ⟨n, nw, vS⟩
-      exact ⟨v, vw, (read v H).mpr ⟨vw, rr⟩⟩
+      balance via []
     · obtain ⟨z, hz, zw⟩ := hw.1.1
       have zz : M.IsSetFunctionFromTo I z z S := ⟨⟨fun p hp => (hz p hp).elim,
         fun _ _ _ ⟨p, _, hp⟩ _ => (hz p hp).elim⟩,
         fun i => iff_of_false (hz i) (fun ⟨_, p, _, hp⟩ => hz p hp), fun i hi => (hz i hi).elim⟩
       have zr : M.IsRangeOf I H z := fun a => iff_of_false (fun h => ne ⟨a, h⟩) (fun ⟨i, hi⟩ =>
-        hz i (zz.input_mem_of_pairMember hi))
+        hz i (by chaseₛ))
       have zs := (hW z).mpr ⟨z, zw, zz⟩
-      exact ⟨z, zs, (read z H).mpr ⟨zs, zr⟩⟩
-  exact ⟨B, base, ZF.ordinal_image_bound_l I h μi.1.1 (ZF.fseq_bound_l I h hw μi size hW) hg onto⟩
+      balance via []
+  exact ⟨B, base, ZF.ordinal_image_bound_l I h μi.1.1 (fillₛ ZF.fseq_bound_l via []) hg onto⟩
 
 end YesMetaZFC.SetTheory.ZF

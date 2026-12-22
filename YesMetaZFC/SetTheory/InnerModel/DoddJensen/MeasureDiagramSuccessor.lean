@@ -39,10 +39,10 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
     obtain_dep ⟨c₀, i0⟩ := (h.model_domain i).mp hi
     obtain_dep ⟨X₀, R₀, m₀⟩ := h.models i c₀ i0
     obtain_dep ⟨_, _, A₀, _, _, _, s₀⟩ := old.source i c₀ X₀ R₀ i0 m₀
-    have first := old.arrows i ξ g c₀ X₀ A₀ R₀ c X A R gmap i0 ic s₀ src.2
+    haveₛ first := old.arrows .. gmap i0 ic s₀ src.2
     obtain_dep ⟨f, elem, read⟩ := spred_s1_comp_l I Z first next
     exact ⟨f, g, gmap, elem.inject.1.1.1, fun x z => (read x z).trans
-      ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨first.inject.1.input_mem_of_pairMember xy, y, xy, yz⟩⟩⟩
+      ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨by chaseₛ, y, xy, yz⟩⟩⟩
   have unique i f f' (p : Dj_succ_link_d G ξ e i f) (q : Dj_succ_link_d G ξ e i f') : f = f' := by
     obtain_dep ⟨g, gmap, comp⟩ := p
     obtain_dep ⟨g', gmap', comp'⟩ := q
@@ -51,19 +51,19 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
   have link i f (ip : Rd_entry_d i f P) := ((read i f).mp ip).2
   have last : Rd_entry_d ξ e P := by
     obtain_dep ⟨g, gg⟩ := endMap ξ hα.predecessor_mem
-    have fn := (h.relation ξ ξ g c X R c X R gg ic ic src.2.1 src.2.1).1.1
+    have fn := (fillₛ h.relation via [src.2.1, src.2.1]).1.1
     have comp : It_comp_d g e e := by
       refine ⟨next.inject.1.1.1, fun x z => ⟨?_, ?_⟩⟩
       · chaseₛ [h]
-      · chaseₛ [h]
+      · balance via [h]
     exact (read ξ e).mpr ⟨hα.predecessor_mem, ⟨g, gg, comp⟩⟩
   refine ⟨P, ⟨pfn.1, pfn.2.1, ?_, ?_, ?_⟩, last⟩
   · intro i f c₀ X₀ A₀ R₀ ip i0 st
     obtain_dep ⟨g, gmap, comp⟩ := link i f ip
-    have first := old.arrows i ξ g c₀ X₀ A₀ R₀ c X A R gmap i0 ic st src.2
+    haveₛ first := old.arrows via [src.2]
     obtain_dep ⟨f', elem, spec⟩ := spred_s1_comp_l I Z first next
     have cmp : It_comp_d g e f' := ⟨elem.inject.1.1.1, fun x z => (spec x z).trans
-      ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨first.inject.1.input_mem_of_pairMember xy, y, xy, yz⟩⟩⟩
+      ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨by chaseₛ, y, xy, yz⟩⟩⟩
     exact comp.unique_l Z.1 cmp ▸ elem
   · intro i j f u v hf iu jv x y z xy yz
     obtain_dep ⟨r, hr, ru⟩ := link i u iu

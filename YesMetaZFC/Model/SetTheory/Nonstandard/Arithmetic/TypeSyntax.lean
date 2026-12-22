@@ -30,7 +30,7 @@ private noncomputable def func_code_m : func_m → Nat
   | .mul => 5
 
 mutual
-private noncomputable def term_code_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
+private noncomputable defₛ term_code_m {Γ Δ} : {s : sort_m} →
     Term σ₀ Γ Δ s → Tree
   | _, .bvar v => .node 0 [leaf v.index]
   | _, .fvar v => .node 1 [leaf v.index]
@@ -48,16 +48,16 @@ private noncomputable def func_read_m : Nat → Option func_m
   | 5 => some .mul
   | _ => none
 
-private noncomputable def term_num_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
+private noncomputable defₛ term_num_m {Γ Δ} : {s : sort_m} →
     Term σ₀ Γ Δ s → Term σ₀ Γ Δ .num
   | .num, t => t
 
-private noncomputable def num_term_m {Γ Δ : SortContext σ₀} (s : sort_m) :
+private noncomputable defₛ num_term_m {Γ Δ} (s : sort_m) :
     Term σ₀ Γ Δ .num → Term σ₀ Γ Δ s :=
   match s with | .num => id
 
 mutual
-private noncomputable def term_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Term σ₀ Γ Δ .num) :=
+private noncomputable defₛ term_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Term σ₀ Γ Δ .num) :=
   match t with
   | .node 0 [v] => do return .bvar (← var_m Γ (← scalar v))
   | .node 1 [v] => do return .fvar (← var_m Δ (← scalar v))
@@ -101,7 +101,7 @@ private theoremₛ args_roundtrip_m {Γ Δ U : SortContext σ₀} (a : Arguments
 termination_by structural a
 end
 
-private noncomputable def form_code_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Tree
+private noncomputable defₛ form_code_m {Γ Δ} : Formula σ₀ Γ Δ → Tree
   | .falsum => .node 0 []
   | .truth => .node 1 []
   | .equal a b => .node 3 [term_code_m a, term_code_m b]
@@ -114,7 +114,7 @@ private noncomputable def form_code_m {Γ Δ : SortContext σ₀} : Formula σ�
   | .forallE _ φ => .node 9 [form_code_m φ]
   | .existsE _ φ => .node 10 [form_code_m φ]
 
-private noncomputable def form_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Formula σ₀ Γ Δ) :=
+private noncomputable defₛ form_read_m (Γ Δ t) : Option (Formula σ₀ Γ Δ) :=
   match t with
   | .node 0 [] => some .falsum
   | .node 1 [] => some .truth
@@ -140,10 +140,10 @@ private theoremₛ form_roundtrip_m {Γ Δ} (φ : Formula σ₀ Γ Δ) :
   | conj φ ψ h j | disj φ ψ h j | imp φ ψ h j | iff φ ψ h j =>
     simp [form_code_m, form_read_m, h, j]
 
-noncomputable def encode_m {Γ Δ : SortContext σ₀} (φ : Formula σ₀ Γ Δ) : Nat :=
+noncomputable defₛ encode_m .. (φ) : Nat :=
   encode (form_code_m φ)
 
-noncomputable def decode_m (Γ Δ : SortContext σ₀) (n : Nat) : Option (Formula σ₀ Γ Δ) :=
+noncomputable defₛ decode_m (Γ Δ) (n : Nat) : Option (Formula σ₀ Γ Δ) :=
   (decode n).bind (form_read_m Γ Δ)
 
 theoremₛ roundtrip_m .. (φ) :

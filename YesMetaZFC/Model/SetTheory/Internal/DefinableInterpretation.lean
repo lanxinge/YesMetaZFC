@@ -16,7 +16,7 @@ theoremₛ true_l : b.defines (fun _ : Fin d → M.Domain => True) := by
   intro n F old s v ok
   obtain_dep ⟨m,G,add,eq⟩ := sfm_eq_l I Z b.omega old.program b.left b.left
   refine ⟨m,G,n,add,fun f fe _ _ => ?_⟩
-  obtain_dep ⟨x,_,ix⟩ := ((b.space f).mp fe).2.2 b.i b.left
+  chaseₛ [((b.space f).mp fe), b.left] at b.i as ⟨x,_,ix⟩
   exact (eq _ _ _ f x x b.space fe ix ix).trans (iff_true_intro rfl)
 
 variable {N : Structure.{v}} {b} {R : M.Domain → M.Domain → Prop}
@@ -82,7 +82,7 @@ private theoremₛ interpret_core_l (φ : Formula 0 d) (cl : φ.FreeClosed) :
 theoremₛ interpret_l (φ : Formula 1 d) (cl : φ.FreeClosed) :
     ∃ P, b.defines P ∧ ∀ (x : Fin d → M.Domain) (ρ : Env N d), (∀ i, name (x i) (ρ.bound i)) →
       (P x ↔ Formula.satisfies ρ φ) := by
-  obtain_dep ⟨P,p,val⟩ := interpret_core_l Z read name total onto edge (source_core_l φ) (source_core_closed_l _ cl)
+  obtain_dep ⟨P,p,val⟩ := fillₛ interpret_core_l via [source_core_closed_l _ cl]
   exact ⟨P,p,fun x ρ h => (val x ρ h).trans (source_core_sat_l φ ρ)⟩
 
 end YesMetaZFC.SetTheory.Internal.Idf_base_m

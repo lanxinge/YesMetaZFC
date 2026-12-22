@@ -31,7 +31,7 @@ theoremₛ packet_number_reject (packet code : Nat)
 
 theoremₛ negative_number {T} (C : CertificateCore T) (A : ArithmeticSupport T)
     (packet code) (h : (NatPacket.decode packet).map treeValue ≠ some code) :
-    Derives T [] (¬ₘ condition (numₘ(packet)) (numₘ(code) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(packet)) (numₘ(code) : Code)) :=
   ObjectHorn.node_negative C A 5 [packet, code]
     (packet_number_reject packet code h)
 

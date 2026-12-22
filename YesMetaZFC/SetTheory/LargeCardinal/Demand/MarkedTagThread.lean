@@ -33,13 +33,13 @@ theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
       ∀ n Q, Rd_entry_d n Q E → ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 10 := ⟨fun i => [E,t,h,U₀,F,P,B,A,L,o].get i,fun _ => o⟩
-  let φ : BinarySchema 10 := {code := closedₛ (td_tag_pull_test_m (.bound 11) (.bound 10) (.bound 9)
-    (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 10 := {code := closedₛ set! (y x z u v w a b c d e f) ⟪
+    ⌜td_tag_pull_test_m⌝ₚ(f, e, d, c, b, a, w, v, u, z, x, y)⟫}
   have sat n R : φ.denote ρ n R ↔ Td_tag_pull_test_d o L A B P F U₀ h t E n R :=
     readₛ td_tag_pull_test_sat_l Z.1 ..
   obtain_dep ⟨C₀,A₀,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
     intro n nw
-    obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
+    chaseₛ [tests] at n as ⟨Q,_,nQ⟩
     obtain_dep ⟨k,s,v,V,at₀,sh,vt,kV,qV⟩ := large n Q nQ
     obtain_dep ⟨n',s',v',X,Y,U,f,at₁,hX,hY,src,map,ed⟩ := pool.row k V kV
     obtain_dep ⟨es,ev⟩ := kpair_injective_l M at₁.1 at₀.1
@@ -54,7 +54,7 @@ theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
   have test := fun n R (nR : Rd_entry_d n R A₀) => (sat n R).mp (read n R nR)
   have dom : M.IsSetFunctionFromTo I A₀ ω D := by
     refine ⟨fn.1,fn.2.1,fun n nw => ?_⟩
-    obtain_dep ⟨R,_,nR⟩ := fn.2.2 n nw
+    chaseₛ [fn] at n as ⟨R,_,nR⟩
     obtain_dep ⟨_,_,_,_,X,_,_,f,_,_,_,_,hX,_,_,_,pull,_⟩ := test n R nR
     have small : M.MemberSubset R H := fun a ha =>
       (words a).mpr ⟨n,nw,fn0_function_l kp ((hX a).mp ((pull a).mp ha).1)⟩
@@ -68,7 +68,7 @@ theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
   obtain_dep ⟨a,fa,thread⟩ := complete D A₀ power (fn0_of_function_l kp dom) orig
   obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair ft (fn0_of_function_l kp fa)
   refine ⟨b,fb,fun n Q nQ => ?_⟩
-  obtain_dep ⟨R,_,nR⟩ := dom.2.2 n (tests.bound_l nQ).1
+  chaseₛ [dom, (tests.bound_l nQ).1] at n as ⟨R,_,nR⟩
   obtain_dep ⟨Q',s,v,k,X,Y,U,f,nQ',idx,sh,vt,hX,hY,src,map,pull,rU⟩ := test n R nR
   have e := (fn0_function_l kp tests).1.2 n Q' Q nQ' nQ
   subst Q'
@@ -116,7 +116,7 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
     obtain_dep ⟨k,kv⟩ := (I).total s v
     have idx : Td_tag_index_d n L A k s v := ⟨kv,fn0_of_function_l kp fs,fn0_of_function_l kp fv⟩
     have kK := (tab.domain k).mpr ⟨n,s,v,nw,sT,idx⟩
-    obtain_dep ⟨U,_,kU⟩ := tab.function.2.2 k kK
+    chaseₛ [tab.function] at k as ⟨U,_,kU⟩
     exact ⟨U,⟨k,s,v,idx,
       (ds_restrict_iff_l I fs fh.1).mp sh,(ds_restrict_iff_l I fv tf.1).mp vt,kU⟩⟩
   case unique =>
@@ -129,7 +129,7 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
       ((ds_restrict_iff_l I (fn0_function_l kp i.2.2) tf.1).mpr vt)
     subst s' v'
     have el := kpair_unique_l M Z.1 j.1 i.1
-    exact tab.function.1.2 k U V kU (el ▸ lV)
+    balance [tab.function.1.2]
   refine ⟨N,fn0_of_function_l kp fn,read,?_,?_⟩
   · intro n m U V nU mV nm
     obtain_dep ⟨_,k,s,v,is,sh,vt,kU⟩ := (read n U).mp nU
@@ -140,7 +140,7 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
       ((ds_restrict_iff_l I (fn0_function_l kp ir.2.1) fh.1).mpr rh) nm
     have vw := ds_prefix_mono_l I fv (fn0_function_l kp ir.2.2).1 ((ds_restrict_iff_l I fv tf.1).mpr vt)
       ((ds_restrict_iff_l I (fn0_function_l kp ir.2.2) tf.1).mpr wt) nm
-    obtain_dep ⟨X,Y,x,y,project⟩ := tab.project_l Z old empty is ir sr vw kU lV
+    obtain_dep ⟨X,Y,x,y,project⟩ := fillₛ tab.project_l via []
     exact ⟨X,Y,fun z => (x z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun z => (y z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,project⟩
   · intro C E tests large

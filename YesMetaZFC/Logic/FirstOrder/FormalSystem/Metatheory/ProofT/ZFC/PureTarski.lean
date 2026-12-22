@@ -15,11 +15,11 @@ attribute [local irreducible] PureFixedPoint.formula_m PureFixedPoint.predicate_
 universe x
 variable {parameters : SetContext}
 
-noncomputable def liarFormula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
+noncomputable defₛ liarFormula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
   PureFixedPoint.formula_m (.neg P)
 
-theoremₛ liar_fixed_point_m (P : Candidate_m parameters) :
-    Derives PureModel.theory [] (.iff (liarFormula_m P) (.neg (predicate_m P (liarFormula_m P)))) := by
+theoremₛ liar_fixed_point_m (P) :
+    ⊢ₘ[PureModel.theory] (.iff (liarFormula_m P) (.neg (predicate_m P (liarFormula_m P)))) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.target
   intro ℳ hℳ env
   rw [Formula.satisfies_iff_m, Formula.satisfies_neg_m]
@@ -28,11 +28,11 @@ theoremₛ liar_fixed_point_m (P : Candidate_m parameters) :
   exact h.trans (not_congr (predicate_satisfies_m hℳ env P (liarFormula_m P)).symm)
 
 theoremₛ liar_refutes_m (P) :
-    Derives PureModel.theory [] (.neg (.iff (predicate_m P (liarFormula_m P)) (liarFormula_m P))) :=
+    ⊢ₘ[PureModel.theory] (.neg (.iff (predicate_m P (liarFormula_m P)) (liarFormula_m P))) :=
   Tarski.liar_refutes_m (liar_fixed_point_m P)
 
 theoremₛ liar_refutes_closed_m (P) :
-    Derives PureModel.theory [] (Metatheory.Formula.forall_close
+    ⊢ₘ[PureModel.theory] (Metatheory.Formula.forall_close
       (.neg (.iff (predicate_m P (liarFormula_m P)) (liarFormula_m P)))) :=
   Metatheory.Derives.forall_close_of_derives (liar_refutes_m P)
 
@@ -42,9 +42,9 @@ theoremₛ biconditional_unprovable_m (P)
   Tarski.biconditional_unprovable_m (liar_fixed_point_m P)
     (SemanticTransfer.consistent_open_m PureRosserSchedule.target hT _)
 
-noncomputable def TruthSchema_m (P : Candidate_m parameters) : Prop :=
+noncomputable defₛ TruthSchema_m (P) : Prop :=
   ∀ φ : OpenFormula ℒ (pureContext_m parameters),
-    Derives PureModel.theory [] (.iff (predicate_m P φ) φ)
+    ⊢ₘ[PureModel.theory] (.iff (predicate_m P φ) φ)
 
 theoremₛ undefinable_syntax_m (parameters : SetContext)
     (hT) :
@@ -53,18 +53,17 @@ theoremₛ undefinable_syntax_m (parameters : SetContext)
   balance [biconditional_unprovable_m, h, liarFormula_m]
 
 /-- 对象编码值独立于参数赋值；它命名该纯公式自身的完整 AST。 -/
-noncomputable def quotation_m {ℳ : Structure.{0,0,0,x} ℒ}
+noncomputable defₛ quotation_m {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) (φ : OpenFormula ℒ (pureContext_m parameters)) :
     PureModel.Carrier ℳ := number_m hℳ (code_m (bound := []) (free := parameters) φ)
 
-noncomputable def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) (env : Env ℳ [] (pureContext_m parameters))
-    (P : Candidate_m parameters) : Prop :=
+noncomputable defₛ DefinesSatisfaction_m ..
+    (hℳ) (env : Env ℳ [] (pureContext_m parameters))
+    (P) : Prop :=
   ∀ φ : OpenFormula ℒ (pureContext_m parameters),
     P.satisfies (env.pushFree (quotation_m hℳ φ)) ↔ φ.satisfies env
 
-theoremₛ liar_fails_at_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
-    (env : Env ℳ [] (pureContext_m parameters)) (P) :
+theoremₛ liar_fails_at_m .. (hℳ env P) :
     ¬ (P.satisfies (env.pushFree (quotation_m hℳ (liarFormula_m P))) ↔
       (liarFormula_m P).satisfies env) := by
   intro h

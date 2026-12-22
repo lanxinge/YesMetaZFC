@@ -42,9 +42,8 @@ theoremₛ Ew_move_d.refined_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (n
   obtain_dep ⟨h,fh,proj⟩ := (cov m a f pt).map_l Z ha.1 tag
   have dx := map.inject.1.input_mem_of_pairMember dd
   have wx := src.closed.naturals_l Z hw dx
-  have hx := rd_finite_seq_mem_l Z hw src.closed dx mw
-    (fn0_function_l k (fh.mono_target_l (src.transitive _ (wx n nw))))
-  have hh := map.positions_l Z hw src.transitive wx mw nw hx fh
+  haveₛ hx := rd_finite_seq_mem_l via [src.closed, fn0_function_l k (fh.mono_target_l (src.transitive _ (wx n nw)))]
+  haveₛ hh := map.positions_l via [src.transitive]
   have mm := map.natural_l Z hw src.transitive mw (wx m mw)
   have nn := map.natural_l Z hw src.transitive nw (wx n nw)
   obtain_dep ⟨D,D',_,sp,di,_⟩ := src.spaces_l Z hw map dd mw
@@ -54,7 +53,7 @@ theoremₛ Ew_move_d.refined_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (n
     obtain_dep ⟨w,fw,cw⟩ := ew_extend_l Z ne tag ((sq z).mp ze)
     obtain_dep ⟨l,cl,ly⟩ := (Ew_value_d.read_l pt).mp (rep.2.2 w fw z cw y zy)
     obtain_dep ⟨v,pv⟩ := cp0_exists_l k fh cw.1
-    obtain rfl := cp0_unique_l Z.1 ha.1 fw (Cp0_d.assoc_l tag.1 fh proj fw cw pv) cl
+    obtain rfl := cp0_unique_l Z.1 ha.1 fw (fillₛ Cp0_d.assoc_l via [tag.1]) cl
     exact ⟨v,(sp v).mpr pv.1,pv,ly⟩
   have new : Ew_project_d m n d' D' E' T' h u g' := by
     transferₛ from old via map.delta using [mm,nn,dd,di,ei,tt,hh,fu,gg,ew_project_delta_l]
@@ -62,7 +61,7 @@ theoremₛ Ew_move_d.refined_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (n
   obtain_dep ⟨z,_,pull,zu⟩ := new t ((target t).mpr (ct.1.mono_target_l sub)) x xt tx
   have low := pull.retarget_l ct.1
   obtain_dep ⟨w,cw⟩ := cp0_exists_l k fh rr.1
-  obtain rfl := cp0_unique_l Z.1 ha.1 fs ab (Cp0_d.assoc_l tag.1 fh proj fs rr cw)
+  obtain rfl := cp0_unique_l Z.1 ha.1 fs ab (fillₛ Cp0_d.assoc_l via [tag.1])
   exact (Ew_value_d.read_l qt).mpr
     ⟨z,Cp0_d.assoc_l rr.1 fh cw fe ct low,(read z x).mpr ⟨low.1,zu⟩⟩
 

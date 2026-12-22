@@ -62,11 +62,11 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
             subst l
             exact ⟨x,by balance [test.real_fixed_l]⟩)) k
         simpa only [η,Fin.cases_succ,Fin.addCases_right] using h
-    obtain_dep ⟨y,hy⟩ := h k
-    exact ⟨⟨y,test.map.1.1.input_mem_of_pairMember hy⟩,hy⟩
+    obtainₛ y from h k
+    exact ⟨⟨y,by chaseₛ [test.map.1.1]⟩,hy⟩
   obtain_dep ⟨b,bs⟩ := Classical.axiomOfChoice images
   let ρ : Env N 11 := ⟨b,fun _ => ⟨ω,hω⟩⟩
-  obtain_dep ⟨q,next,step⟩ := old.step_l hZFC hw mv rankV regκ mt rankU regU measure succ fx
+  obtain_dep ⟨q,next,step⟩ := fillₛ old.step_l via []
   have existsNext : Formula.satisfies η ab_measured_exists_m := by
     apply (Formula.satisfies_exists_iff η _).mpr
     refine ⟨q,(Formula.satisfies_bind (env := η.push q) _ _).mpr ?_⟩
@@ -76,7 +76,7 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
   have pulled := (test.formula_l Z hw ab_measured_exists_m ab_measured_exists_m_freeClosed
     (by simp [ab_measured_queries_l]) ρ η bs).mpr existsNext
   obtain_dep ⟨q',next'⟩ := (Formula.satisfies_exists_iff ρ _).mp pulled
-  obtain_dep ⟨q,_,qq⟩ := test.map.1.1.2.2 q'.val q'.property
+  chaseₛ [test.map.1, q'.property] at q'.val as ⟨q,_,qq⟩
   have im (i : Fin 12) : Rd_entry_d ((ρ.push q').bound i).val ((η.push q).bound i) π :=
     Fin.cases qq bs i
   have body : Formula.satisfies (ρ.push q') ab_measured_next_m := by
@@ -110,8 +110,7 @@ theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W 
         Ab_measured_step_d Z ω r s x := by
   let ρ : Env M 10 := ⟨fun i => [ω,cV,V,W,cU,U,κ,μ,E,π].get i,fun _ => ω⟩
   let A : BinarySchema 10 := {
-    code := closedₛ ab_hull_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
+    code := closedₛ set! (r i ω u V W a U κ μ E π) ⟪⌜ab_hull_row_m⌝ₚ(ω, u, V, W, a, U, κ, μ, E, π, i, r)⟫ }
   let φ : UnarySchema 12 := {
     code := closedₛ ab_hull_step_m (.bound 3) (.bound 11) (.bound 2) (.bound 1) .newest }
   have row i r : A.denote ρ i r ↔ Ab_hull_row_d hZFC ω cV V W cU U κ μ E π i r :=
@@ -123,7 +122,7 @@ theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W 
     obtain_dep ⟨j',sc,hj⟩ := hw.1.2 i hi
     have eq := sc.eq Z.1 ij
     subst j'
-    obtain_dep ⟨x,hx,jx⟩ := enum.2.2 j hj
+    chaseₛ [enum] at j as ⟨x,hx,jx⟩
     obtain_dep ⟨hr,a,_,before⟩ := (row i r).mp old
     obtain_dep ⟨s,hs,next,step⟩ := fillₛ ab_measured_hull_step_l via [((space x).mp hx).1, ((space x).mp hx).2]
     exact ⟨s,(row j s).mpr ⟨hs,x,jx,next⟩,(move i r s).mpr ⟨j,x,ij,jx,step⟩⟩)
@@ -156,11 +155,11 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
   letₛ (point) H := ⟪i ∈ ω ↦ r ∈ P | Ab_measured_low_d(F, π, i, r)⟫ using I with fnH, read
   case value =>
     intro i hi
-    obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨p,_,ip⟩
     obtain_dep ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
     obtain_dep ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
     refine ⟨a, ?_, ⟨p,q,b,ip,qp,ab⟩, ?_⟩
-    · exact (ab.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1
+    · chaseₛ
     · intro s' hs
       obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
       chaseₛ [fn.1, test.map.1]
@@ -169,7 +168,7 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
   have fw := test.map.omega_l I Z hw test.transitive vt test.model test.target hω
   have nat := test.map.natural_l Z hw test.transitive vt test.model test.target hω
   have real {i x : M.Domain} (ix : Rd_entry_d i x E) : M.mem x P ∧ Fn0_d ω ω x :=
-    (space x).mp (enum.output_mem_of_pairMember ix)
+    (space x).mp (by chaseₛ)
   have row i r x (ir : Rd_entry_d i r H) (ix : Rd_entry_d i x E) :
       Ab_relative_d P ω C.val Y.val S.val i x r := by
     obtain_dep ⟨hi,p,q,s,ip,qp,pair⟩ := (read i r).mp ir
@@ -180,7 +179,7 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
     have ex := enum.1.2 i a x ia ix
     subst a
     let ρ : Env N 7 := ⟨fun k => [w,C,Y,S,⟨i,test.transitive ω hω i hi⟩,⟨x,(real ix).1⟩,
-      ⟨r,fnH.output_mem_of_pairMember ir⟩].get k,fun _ => w⟩
+      ⟨r,by chaseₛ⟩].get k,fun _ => w⟩
     let η : Env M 7 := ⟨fun k => [ω,cV,V,W,i,x,t].get k,fun _ => ω⟩
     have im : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π := Fin.cases fw (Fin.cases cC
       (Fin.cases yV (Fin.cases sW (Fin.cases (nat i hi) (Fin.cases (test.real_fixed_l Z hw hω (real ix).1 (real ix).2)
@@ -193,13 +192,13 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
       (jx : Rd_entry_d j x E) : Ab_relative_step_d P ω r s x := by
     obtain_dep ⟨_,p,q,a,ip,qp,pair⟩ := (read i r).mp ir
     obtain_dep ⟨_,p',q',b,jp',qp',pair'⟩ := (read j s).mp js
-    obtain_dep ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := steps i j p p' x ij ip jp' jx
+    obtain_dep ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := fillₛ steps via []
     obtain_dep ⟨r',_,_,_,rs,rt,_⟩ := pre qp pp
     obtain_dep ⟨s',_,_,_,st,su,_⟩ := pre qp' pp'
     have er := (kpair_injective_l M rs pair).1
     have es := (kpair_injective_l M st pair').1
     subst r' s'
-    let ρ : Env N 4 := ⟨fun k => [w,⟨r,fnH.output_mem_of_pairMember ir⟩,⟨s,fnH.output_mem_of_pairMember js⟩,
+    let ρ : Env N 4 := ⟨fun k => [w,⟨r,by chaseₛ⟩,⟨s,by chaseₛ⟩,
       ⟨x,(real jx).1⟩].get k,fun _ => w⟩
     let η : Env M 4 := ⟨fun k => [ω,t,u,x].get k,fun _ => ω⟩
     have im : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π := Fin.cases fw (Fin.cases rt (Fin.cases su

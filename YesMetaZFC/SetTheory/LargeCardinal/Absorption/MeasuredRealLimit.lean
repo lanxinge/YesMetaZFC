@@ -23,35 +23,34 @@ private theoremₛ ab_measured_branch_comp_l
   refine ⟨retW.1.1.1.1, fun x t => ⟨?_, ?_⟩⟩
   · intro xt
     have hx := retW.1.1.input_mem_of_pairMember xt
-    obtain_dep ⟨y, hy, xy⟩ := root.1.1.2.2 x (eX.symm ▸ hx)
-    obtain_dep ⟨z, hz, yz⟩ := retY.1.1.2.2 y hy
+    chaseₛ [root.1] at x as ⟨y, hy, xy⟩
+    chaseₛ [retY.1] at y as ⟨z, hz, yz⟩
     have xz₀ := (square.2 x z).mpr ⟨y, xy, yz⟩
-    obtain_dep ⟨t', _, zt'⟩ := test.map.1.1.2.2 z (test.transitive Y hyP z hz)
+    chaseₛ [test.map.1, (test.transitive Y hyP z hz)] at z as ⟨t', _, zt'⟩
     have xt' := (test.map.entry_l Z hw test.transitive vt test.model test.target
       (points x hx) zt' f₁f₀).mp xz₀
-    exact ⟨z, xz₀, (cut.2 z t).mpr ⟨hz, retW.1.1.1.2 x t' t xt' xt ▸ zt'⟩⟩
+    chaseₛ
   · rintro ⟨z, xz, zt⟩
-    have hx : M.mem x X₁ := by chaseₛ
+    chaseₛ as hx : M.mem x X₁
     exact (test.map.entry_l Z hw test.transitive vt test.model test.target
       (points x hx) ((cut.2 z t).mp zt).2 f₁f₀).mp xz
 
 /-- 成对记录和其相对低层原像对每个元素给出同一真实返回值。
 用两列的锥覆盖识别返回像，再由传递性识别两个极限的载体和返回图。 -/
 theoremₛ ab_measured_limit_compare_l
-    {ω T β V₀ d₀ S₀ P₀ c₀ R₀ π cV V W cU U κ μ F H D : M.Domain}
-    {n} {v : Fin n → M.Domain} {Φ : List Lr_formula}
-    (test : Rf_hull_d Z ω T Φ v β V₀ d₀ S₀ P₀ c₀ R₀ π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P₀) (target : Smem_d I cV V W)
+    {ω T β V₀ d₀ S₀ P₀ c₀ R₀ π cV V W cU U κ μ F H D}
+    {n} {v} {Φ}
+    (test hw) (hω : M.mem ω P₀) (target : Smem_d I cV V W)
     (fn : M.IsSetFunctionFromTo I F ω D)
     (rows : ∀ i r, Rd_entry_d i r F → (∃ z, Rd_entry_d z r π) ∧ ∃ x,
       Ab_measured_record_d Z ω cV V W cU U κ μ i x r)
     (low : ∀ i r, Rd_entry_d i r H ↔ M.mem i ω ∧ Ab_measured_low_d F π i r)
-    {Q G J d N R η : M.Domain} (cone : It_cone_d I ω ω Q G d N R J)
+    {Q G J d N R η} (cone : It_cone_d I ω ω Q G d N R J)
     (mn : Smem_d I d N R) (nt : M.TransitiveSet N) (ret : Smap_d I ω d cV N V η)
     (law : ∀ i p r s (w : Fin 26 → M.Domain), Rd_entry_d i p F → KPair_d M p r s → Rt_tuple_d w r →
       Rd_entry_d i (w 0) Q ∧ ∃ j, Rd_entry_d i j J ∧ It_comp_d j η (w 3))
-    {C Y C' T' d' N' R' J' σ A Q' U' χ η' : M.Domain}
-    (lim : Ab_limit_d Z ω C Y H C' T' d' N' R' J' σ A Q' U') (hyP : M.mem Y P₀)
+    {C Y C' T' d' N' R' J' σ A Q' U' χ η'}
+    (lim : Ab_limit_d Z ω C Y H C' T' d' N' R' J' σ A Q' U') (hyP)
     (returned : Smap_d I ω d' cV N' V η') (uncollapse : M.IsRestrictionOf I χ π Y)
     (square : It_comp_d σ χ η') : N = N' ∧ η = η' := by
   have vt := v_transitive_l I test.rank
@@ -59,7 +58,7 @@ theoremₛ ab_measured_limit_compare_l
       ∃ j j', Rd_entry_d i j J ∧ Rd_entry_d i j' J' ∧
         (∀ t, (∃ x y, Rd_entry_d x y j ∧ Rd_entry_d y t η) ↔
           (∃ x y, Rd_entry_d x y j' ∧ Rd_entry_d y t η')) := by
-    obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨p,_,ip⟩
     obtain_dep ⟨⟨q,qp⟩,_,r,s,ps,w,⟨wr,machine,_,_⟩,_⟩ := rows i p ip
     obtain_dep ⟨a,b,_,_,ab,ar,_⟩ := test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
     obtain_dep ⟨u,ua,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ar wr
@@ -78,21 +77,21 @@ theoremₛ ab_measured_limit_compare_l
     · rintro ⟨x,y,xy,yt⟩
       obtain_dep ⟨a,b,ab,bt⟩ := (both t).mp ⟨x,(jπ.2 x t).mpr ⟨y,xy,yt⟩⟩
       obtain_dep ⟨z,az,zb⟩ := (sσ.2 a b).mp ab
-      exact ⟨a,z,az,(square.2 z t).mpr ⟨b,zb,bt⟩⟩
+      chaseₛ
     · rintro ⟨x,y,xy,yt⟩
       obtain_dep ⟨b,yb,bt⟩ := (square.2 y t).mp yt
-      obtain_dep ⟨a,ha⟩ := (both t).mpr ⟨x,b,(sσ.2 x b).mpr ⟨y,xy,yb⟩,bt⟩
+      obtainₛ a from (both t).mpr ⟨x,b,(sσ.2 x b).mpr ⟨y,xy,yb⟩,bt⟩
       chaseₛ
   have same t : (∃ a, Rd_entry_d a t η) ↔ ∃ a, Rd_entry_d a t η' := by
     constructor
     · rintro ⟨a,ha⟩
-      obtain_dep ⟨i,j,x,ij,xa⟩ := cone.cover a (ret.1.1.input_mem_of_pairMember ha)
+      obtain_dep ⟨i,j,x,ij,xa⟩ := cone.cover a (by chaseₛ)
       obtain_dep ⟨f,f',if₀,_,compare⟩ := matchrow i ((cone.domain i).mpr ⟨j,ij⟩)
-      chaseₛ [cone.function]
+      balance via [cone.function]
     · rintro ⟨a,ha⟩
-      obtain_dep ⟨i,j,x,ij,xa⟩ := lim.cover a (returned.1.1.input_mem_of_pairMember ha)
+      obtain_dep ⟨i,j,x,ij,xa⟩ := lim.cover a (by chaseₛ)
       obtain_dep ⟨f,f',_,if₁,compare⟩ := matchrow i ((lim.domain i).mpr ⟨j,ij⟩)
-      chaseₛ [lim.function]
+      balance via [lim.function]
   letₛ A := ⟪ranₛ(η)⟫ via ret.1.1 with ra
   exact nm_range_return_unique_l Z hw mn lim.model target nt lim.transitive ret returned ra
     (fun t => (ra t).trans (same t))
@@ -147,7 +146,7 @@ theoremₛ ab_measured_real_limit_l
     (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F → Rd_entry_d j x E →
       Ab_measured_step_d Z ω p q x) :
     Ab_measured_final_d hZFC ω P C.val Y.val W₀.val π cV V cU U κ μ F B ℓ := by
-  obtain_dep ⟨H,run,graph⟩ := ab_measured_low_run_l hZFC test hw hω rankV mv cC yV sW space enum onto fn rows steps
+  obtain_dep ⟨H,run,graph⟩ := fillₛ ab_measured_low_run_l via []
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,common,_⟩ :=
     run.finish_l Z test.model test.transitive (ω := ⟨ω,hω⟩) hw
   obtain_dep ⟨_,⟨w,_⟩,B',ew,reals,_,R₁,R₂,_,d,N,R,J,σ,A,Q,G,H₀,_,_,_,lim,generic,_,same,_⟩ := common
@@ -169,11 +168,11 @@ theoremₛ ab_measured_real_limit_l
     obtain_dep ⟨r₀,s₀,_,_,us,ur,_⟩ :=
       test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target up ps
     obtain_dep ⟨a,ra,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ur vr
-    have hi := fn.input_mem_of_pairMember ip
+    chaseₛ as hi : M.mem i ω
     have row₀ := (graph i r₀).mpr ⟨hi,p,u,s₀,ip,up,us⟩
     obtain_dep ⟨q,iq⟩ := (lim.domain i).mp hi
     obtain_dep ⟨root,square,qq,gg⟩ := lim.rows i r₀ a q row₀ ra iq
-    have aa := lim.zero_alphabet i r₀ a q empty row₀ ra iq
+    haveₛ aa := lim.zero_alphabet .. empty row₀ ra iq
     obtain_dep ⟨code,fixed,points⟩ := test.model_fixed_l Z hw hω (images 0) fm.model fm.transitive fm.count
     have e (j : Fin 26) (h : M.mem (v j) (v 1)) : a j = v j := test.map.1.2 _ _ _ (images j) (points _ h)
     have ec := test.map.1.2 _ _ _ (images 0) code
@@ -191,17 +190,17 @@ theoremₛ ab_measured_real_limit_l
   have ⟨eN,eη⟩ := ab_measured_limit_compare_l hZFC test hw hω mv fn
     (fun i p ip => by obtain_dep ⟨pre,x,_,row⟩ := rows i p ip; exact ⟨pre,x,row⟩) graph
     cone mn nt ret' (fun i p r s a ip ps ar => by
-      chaseₛ) lim Y.property ret cut comp
+      balance via []) lim Y.property ret cut comp
   subst N' η'
   obtain_dep ⟨c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm⟩ := high
   have wV := ret.1.1.output_mem_of_pairMember
     (ret.omega_l I Z hw lim.transitive (v_transitive_l I rankV) lim.model mv lim.inside.1)
-  have wκ := ZF.v_ordinal_height_l Z rankV (hw.isOrdinal (ZF.modelsKP Z)) wV
+  haveₛ wκ := ZF.v_ordinal_height_l via [Z, hw.isOrdinal (ZF.modelsKP Z)]
   obtain_dep ⟨n₁,N₁,D₁,f,tail⟩ := fillₛ nm_tail_step_l via [hw, lim.model, lim.inside.1]
   have ⟨β,F₀,H₁,K,U₀,b₀,P₁,S₀,r,e,W₁,dW,T₁,p,g,k₀,u₀,N₂,n₂,D₂,f₂,
     bs,seq,lH,good,mW,mP,tP,er,rr,ee,ke,ue,kr,ur,nN,hN,vr,height,mN,tN,elem,cut₂,fix⟩ := tail.1
   obtain_dep ⟨tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,reals⟩ :=
-    ab_tail_reals_l hZFC lim generic mN tN elem fix
+    (fillₛ ab_tail_reals_l via [mN])
   exact_pack ⟨H,R₁,R₂,d,N,R,J,σ,A,Q,G,H₀,η,run,graph,lim,generic,fun x => (same x).trans (eqB ▸ Iff.rfl),ret,rootLeg,
     c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm,n₁,N₁,D₁,f,tail,
     n₂,N₂,D₂,f₂,mN,tN,height,elem,fix,tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,

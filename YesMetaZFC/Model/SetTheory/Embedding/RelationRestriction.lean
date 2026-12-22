@@ -19,7 +19,7 @@ theoremₛ smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_en
     (ρ : Env (K[Z,sub]) n) (η : Env (L[Z,sub]) d) (T : Term d) (a : Fin n → Term d)
     (ht : T.eval η = ⟨H,hm⟩) (hs : ∀ i, (a i).eval η = ⟨(ρ.bound i).val,sub.subset _ (ρ.bound i).property⟩) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η (lr_rel_m φ T a) := by
-  obtain_dep ⟨x,hx⟩ := sub.target.2.1
+  obtainₛ x from sub.target.2.1
   let nc : Nonempty {x : (L[Z,sub]).Domain // (L[Z,sub]).mem x ⟨H,hm⟩} :=
     ⟨⟨⟨x,sub.subset x hx⟩,(cut x).mp hx⟩⟩
   let e (x : (K[Z,sub]).Domain) : (rt_model_l (⟨H,hm⟩ : (L[Z,sub]).Domain) nc).Domain := by
@@ -46,7 +46,7 @@ private theoremₛ smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ R
     (cut z).mpr (tr ⟨x,sub.subset x hx⟩ ((cut x).mp hx) ⟨z,hz⟩ zx)
   have yd : Rd_entry_d z y R → M.mem z X := fun zy =>
     (cut z).mpr (tr ⟨y,sub.subset y hy⟩ ((cut y).mp hy) ⟨z,hz⟩ zy)
-  chaseₛ [sub]
+  balance via [sub]
 
 end
 
@@ -73,11 +73,11 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
   obtainₛ (point) j, fn, graph := ⟪x ∈ X ↦ y ∈ Y | Rd_entry_d(x, y, π)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
+    chaseₛ [map.1, (left.subset x hx)] at x as ⟨y,_,xy⟩
     refine ⟨y, ?_, xy, ?_⟩
     · exact (cy y).mpr ((map.relation_l I Z hw left.source right.source xy hj).mp ((cx x).mp hx))
     · chaseₛ
-  have inj : M.IsSetInjectionFromTo I j X Y := by chaseₛ
+  chaseₛ as inj : M.IsSetInjectionFromTo I j X Y
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
@@ -85,19 +85,19 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
   obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩
   rw [satisfies_decode_l I Z.1 left.target form space,satisfies_decode_l I Z.1 right.target form space']
-  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
+  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := fillₛ sfm_decompile_l via []
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val f := by
     balance via [hf.2.2 (v i) (vw i)]
-  obtain_dep ⟨x,hx⟩ := Classical.axiomOfChoice vals
+  obtainₛ x from Classical.axiomOfChoice vals
   have vals' i : ∃ y : {x // M.mem x Y}, Rd_entry_d (x i).val y.val j := by
     balance via [fn.2.2 (x i).val (x i).property]
-  obtain_dep ⟨y,hy⟩ := Classical.axiomOfChoice vals'
-  obtain ⟨x₀,hx₀⟩ := left.target.2.1
-  obtain ⟨y₀,hy₀⟩ := right.target.2.1
+  obtainₛ y from Classical.axiomOfChoice vals'
+  obtainₛ x₀ from left.target.2.1
+  obtainₛ y₀ from right.target.2.1
   let α : Env (smdl_structure_l I (R := T) left.target.2.1) m := ⟨x,fun _ => ⟨x₀,hx₀⟩⟩
   let β : Env (smdl_structure_l I (R := V) right.target.2.1) m := ⟨y,fun _ => ⟨y₀,hy₀⟩⟩
-  let a₀ : (smdl_structure_l I (R := R) left.source.2.1).Domain := ⟨H,map.1.1.input_mem_of_pairMember hj⟩
-  let b₀ : (smdl_structure_l I (R := S) right.source.2.1).Domain := ⟨J,map.1.1.output_mem_of_pairMember hj⟩
+  let a₀ : (smdl_structure_l I (R := R) left.source.2.1).Domain := ⟨H,by chaseₛ⟩
+  let b₀ : (smdl_structure_l I (R := S) right.source.2.1).Domain := ⟨J,by chaseₛ⟩
   let ξ := (⟨fun i => ⟨(x i).val,left.subset _ (x i).property⟩,fun _ => a₀⟩ :
     Env (smdl_structure_l I (R := R) left.source.2.1) m).push a₀
   let η := (⟨fun i => ⟨(y i).val,right.subset _ (y i).property⟩,fun _ => b₀⟩ :

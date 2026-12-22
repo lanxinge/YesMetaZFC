@@ -20,7 +20,7 @@ include h ht
 /-- 像中一个成员的原像必须是原二元集合中的某个元素。 -/
 theoremₛ pair_preimage_l {p q a b z} (hp : Pair_d M p a b)
     (edge : Rd_entry_d p q F) (hz : M.mem z q) : Rd_entry_d a z F ∨ Rd_entry_d b z F := by
-  obtain_dep ⟨u,hu⟩ := h.onto z (ht q (h.function.bound_l edge).2 z hz)
+  obtainₛ u from h.onto z (ht q (h.function.bound_l edge).2 z hz)
   exact ((hp u).mp ((h.member u p z q hu edge).mpr hz)).elim
     (fun eq => Or.inl (eq ▸ hu)) (fun eq => Or.inr (eq ▸ hu))
 
@@ -48,10 +48,10 @@ theoremₛ kpair_preimage_l {p q a b x y} (hp : KPair_d M p a b)
     (h.pair_preimage_l ht outer edge ((outer' w).mpr (Or.inr rfl))).elim (fun hs => (no hs).elim) id
   have sv : Rd_entry_d s v F :=
     (h.pair_preimage_l ht outer edge ((outer' v).mpr (Or.inl rfl))).elim id (fun hv => (vw (unique hv tw)).elim)
-  have ax := h.singleton_preimage_l ht single sv ((single' x).mpr rfl)
+  haveₛ ax := h.singleton_preimage_l via [(single' x).mpr rfl]
   have by' : Rd_entry_d b y F :=
     (h.pair_preimage_l ht pair tw ((pair' y).mpr (Or.inr rfl))).elim (fun ay => (ne (unique ax ay)).elim) id
-  exact ⟨(h.function.bound_l ax).1,(h.function.bound_l by').1,ax,by'⟩
+  chaseₛ [h]
 
 /-- 原对本来就在对角线上时，非空对角像也唯一回收原坐标。 -/
 theoremₛ diagonal_preimage_l (hE : Extensional M) {p q a x} (hp : KPair_d M p a a)
@@ -91,9 +91,9 @@ structure Mc_nat_d (ω z c s : M.Domain) : Prop where
 set_predicate mc_nat_native_d / mc_nat_m (ω z c s) in M satisfies mc_nat_native_sat_l :=
   ⟪Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isEmpty_iff(z) ∧
     fn0_sat_l(ω, ω, c) ∧
-    (∀ i, ∀ y, (rd_entry0_sat_l(i, y, c) ↔ i ∈ ω ∧ Formula.satisfies_extensionalEq_iff_eq(y, z))) ∧
+    (∀ i y, (rd_entry0_sat_l(i, y, c) ↔ i ∈ ω ∧ Formula.satisfies_extensionalEq_iff_eq(y, z))) ∧
     fn0_sat_l(ω, ω, s) ∧
-    (∀ i, ∀ y, (rd_entry0_sat_l(i, y, s) ↔ i ∈ ω ∧ KP.succ0_sat_l(y, i)))⟫
+    (∀ i y, (rd_entry0_sat_l(i, y, s) ↔ i ∈ ω ∧ KP.succ0_sat_l(y, i)))⟫
 
 theoremₛ mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
     Formula.satisfies ρ (mc_nat_m ω z c s) ↔ Mc_nat_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (s.eval ρ) := by
@@ -107,7 +107,7 @@ theoremₛ mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term
 theoremₛ mc_nat_exists_l (hKP : M.Models KP) {ω} (hω : M.IsOmega ω) :
     ∃ z c s, Mc_nat_d ω z c s := by
   obtain_dep ⟨z,hz,hzω⟩ := hω.1.1
-  let δ : Delta0BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2), delta0 := deltaₛ .atom _ _ _ }
+  let δ : Delta0BinarySchema 1 := { code := closedₛ set! (y _ z) ⟪y = z⟫, delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
   have zero n y : (S1_binary.of_delta0 δ).schema.denote ρ n y ↔ y = z :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
@@ -152,7 +152,7 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
     obtain_dep ⟨p,ep⟩ := h.onto q (ht R (h.function.bound_l er).2 q hq)
     have hp := (h.member p r q R ep er).mpr hq
     obtain_dep ⟨n,_,m,_,original⟩ := fr.1 p hp
-    balance via [h.kpair_preimage_l ht original pair ep ne]
+    balance via [(fillₛ h.kpair_preimage_l via [])]
   have zero : Rd_entry_d z z F := by
     obtain_dep ⟨e,he,heω⟩ := hω.1.1
     have ez : e = z := hKP.1.eq_of_same_members e z (fun a => iff_of_false (he a) (basis.empty a))
@@ -166,7 +166,7 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
     ⟨D,hd⟩
     (fun e he => by
       have eq := hKP.1.eq_of_same_members e z (fun a => iff_of_false (he a) (basis.empty a))
-      exact eq.symm ▸ zero)
+      balance [eq.symm])
     (fun n hn en v hv => by
       have ne : n ≠ v := fun eq => KP.mem_irrefl_d hKP v (eq ▸ hv.predecessor_mem)
       obtain_dep ⟨k,l,kl,ek,el⟩ := lift basis.successor es (hs n hn v hv) ne
@@ -175,7 +175,7 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
       subst k
       have ev := Structure.SuccessorOf.eq hKP.1 ((basis.successor_entry n l).mp kl).2 hv
       exact ev ▸ el)
-  exact ⟨fun n hn => (h.function.bound_l (all n hn)).1,all⟩
+  chaseₛ [h]
 
 end YesMetaZFC.SetTheory
 end _merged_1_NaturalBasis

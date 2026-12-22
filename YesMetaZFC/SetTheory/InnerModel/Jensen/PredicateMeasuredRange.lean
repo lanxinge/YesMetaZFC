@@ -35,7 +35,7 @@ theoremₛ Ra_measured_m.inter_l (t : Ra_measured_m k ω θ A X Y P)
       (fn.bound_l xy).2⟩
 
 theoremₛ Ra_fin_map_d.measured_range_l {b} (m : Ra_fin_map_d k V B D A f)
-    (cl : Ra_closed_d B V) (t : Ra_measured_m k ω θ A X Y P)
+    (cl : Ra_closed_d B V) (t)
     (wx : Rd_entry_d W X f) (bt : Rd_entry_d b θ f) (im : Ev_image_d I f W H) :
     Ra_mclosed_d X P n H := by
   obtainₛ U,ran := ⟪ranₛ(f)⟫ via m.inject.1

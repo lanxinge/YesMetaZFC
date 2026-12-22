@@ -19,7 +19,7 @@ theoremₛ il_cut_exists_l {c N R m} (src : Smdl_d I c N R)
       ⟨And.right,fun e => ⟨(src.2.2.2 x m e).1,e⟩⟩
   obtain_dep ⟨d,S,sub⟩ := smdl_substructure_l I Z src
     (fun x hx => (src.2.2.2 x m ((cut x).mp hx)).1) (nonempty.imp fun x h => (cut x).mpr h)
-  exact ⟨A,d,S,sub,cut⟩
+  balance via []
 
 section
 variable {c N R m d D S : M.Domain}
@@ -59,7 +59,7 @@ theoremₛ il_domain_coordinates_l {c N R κ} (src) :
     (sep x).trans
       ⟨And.right,fun e => ⟨(src.2.2.2 x κ e).1,e⟩⟩
   obtainₛ t, fn, trace := ⟪x ∈ E ↦ y ∈ N | x = y⟫ using I
-  case bound => exact fun x y hx h => h ▸ (src.2.2.2 x κ ((cut x).mp hx)).1
+  case bound => balance [src.2.2.2]
   exact ⟨E,t,cut,by balance [fn0_of_function_l] ,trace⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -25,7 +25,7 @@ theoremₛ aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) 
 theoremₛ aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
     ∃ K, Aden_d I ω A B J c K ∧ ∀ L, Aden_d I ω A B J c L → L = K := by
   obtain_dep ⟨R, hR, hu⟩ := bden_exists_unique_l I hZF ω A A B c
-  obtain_dep ⟨K, hK⟩ := pr_exists_l I hZF B J R
+  obtainₛ K from pr_exists_l I hZF B J R
   exact ⟨K, ⟨R, hR, hK⟩, fun L ⟨Q, hQ, hL⟩ => pr_unique_l I hZF.1 (hu Q hQ ▸ hL) hK⟩
 
 set_predicate An_d / an_m (ω A B J K) in M using I :=
@@ -56,8 +56,8 @@ theoremₛ an_union_l (hZF) {ω A B J H} (hω : M.IsOmega ω)
 /-- 内部闭树体的投影自动给出解析集的实际实例。 -/
 theoremₛ an_tree_l (hZF) {ω A B J} (hω hA) (ha : M.CardinalLessOrEqual I A ω) (T : M.Domain) :
     ∃ R K, Body_d A B T R ∧ Pr_d I B J R K ∧ An_d I ω A B J K := by
-  obtain_dep ⟨R, hR⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
-  obtain_dep ⟨K, hK⟩ := pr_exists_l I hZF B J R
+  obtainₛ R from tree_body_exists_l (ZF.modelsKP hZF) A B T
+  obtainₛ K from pr_exists_l I hZF B J R
   exact ⟨R, K, hR, hK, an_proj_l I |>.mpr ⟨R, by balance [tree_body_borel_l] , hK⟩⟩
 
 /-- 同一码族的余解析补集之交；由可数并的补得到，不选择实数见证。 -/
@@ -65,7 +65,7 @@ theoremₛ coan_inter_l (hZF) {ω A B J H} (hω hA hH) : ∃ K, Coan_d I ω A B 
       ∀ x, M.mem x K ↔ M.mem x B ∧ ∀ i c L,
         M.PairMember I i c H → Aden_d I ω A B J c L → ¬ M.mem x L := by
   obtain_dep ⟨U, hu, hv⟩ := an_union_l I hZF (B := B) (J := J) hω hA hH
-  obtain_dep ⟨K, hK⟩ := cm_exists_l (ZF.modelsKP hZF) B U
+  obtainₛ K from cm_exists_l (ZF.modelsKP hZF) B U
   refine ⟨K, ⟨U, hu, hK⟩, fun x => (hK x).trans (and_congr_right fun _ => ?_)⟩
   exact (not_congr (hv x)).trans ⟨fun h i c L hi hl hx => h ⟨i, c, L, hi, hl, hx⟩,
     fun h ⟨i, c, L, hi, hl, hx⟩ => h i c L hi hl hx⟩

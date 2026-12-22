@@ -48,7 +48,7 @@ theoremₛ Dj_lift_d.successor_l (agree) (no : ¬ Im_measurable_d Z)
     ∃ t : D.Domain, t.val = σ ∧ D.IsHartogsNumber J t r := by
   have m := h.toLr_map_d
   have im := dj_core_inner_l Z ω
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
   have lim := (m.limit_l Z hw sc).mpr ((KP.kp_limit_image_l l k e im.inj im.full).mp reg.isLimitOrdinal)
   let t : D.Domain := ⟨σ, dj_core_ordinal_l Z σ lim.1⟩
   have ot : D.IsOrdinal t := (KP.kp_ord_image_l l k e im.inj im.full).mpr lim.1

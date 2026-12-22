@@ -18,15 +18,15 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable abbrev two (hℳ : Theory.Models ℳ theory) : Carrier ℳ := succ hℳ (succ hℳ (zero hℳ))
-noncomputable def firstBranch (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ firstBranch (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) : Carrier ℳ :=
   arithmetic hℳ .addition (arithmetic hℳ .exponentiation right (two hℳ)) left
-noncomputable def secondBranch (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ secondBranch (hℳ left right) : Carrier ℳ :=
   arithmetic hℳ .addition (arithmetic hℳ .addition (arithmetic hℳ .exponentiation left (two hℳ)) left) right
 
 noncomputable def specification : Formula S [] [s,s,s] :=
-  Nonlogical.BasicSetTheory.godel_pairing_condition (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
+  Nonlogical.BasicSetTheory.godel_pairing_condition vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.here]
 
-theoremₛ specification_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ) (left right output : Carrier ℳ) :
     specification.satisfies
       (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) ↔
       membership ℳ output (omega hℳ) ∧ (membership ℳ left right → output = firstBranch hℳ left right) ∧
@@ -80,7 +80,7 @@ theoremₛ exists_body (hℳ) ..
   · refine ⟨firstBranch hℳ left right,(body_correct hℳ left right _).mpr ⟨⟨hLeft,hRight⟩,?_,fun _ => rfl,?_⟩⟩
     · balance [arithmetic_closed]
     · intro hOther
-      exact False.elim (branches_disjoint hℳ hLeft hLess hOther)
+      exact False.elim (fillₛ branches_disjoint via [])
   · refine ⟨secondBranch hℳ left right,(body_correct hℳ left right _).mpr ⟨⟨hLeft,hRight⟩,?_,fun h => False.elim (hLess h),fun _ => rfl⟩⟩
     exact arithmetic_closed hℳ .addition
       (arithmetic_closed hℳ .addition (arithmetic_closed hℳ .exponentiation hLeft hTwo) hLeft) hRight
@@ -93,14 +93,14 @@ theoremₛ functional (hℳ left right) :
   have hF := (body_correct hℳ left right first).mp hFirst
   have hS := (body_correct hℳ left right second).mp hSecond
   rcases compare hℳ hF.1.1 hF.1.2 with hLess | hOther
-  · exact (hF.2.2.1 hLess).trans (hS.2.2.1 hLess).symm
+  · balance [hF.2.2.1]
   · exact (hF.2.2.2 hOther).trans (hS.2.2.2 hOther).symm
 
 theoremₛ agrees (hℳ) ..
     (hLeft hRight output) :
     graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) := by
-  apply (PureRelationFunctions.totalized_agrees body (.cons left (.cons right .nil)) (exists_body hℳ hLeft hRight) output).trans
+  apply (fillₛ PureRelationFunctions.totalized_agrees .. (exists_body hℳ hLeft hRight) output).trans
   exact (body_correct hℳ left right output).trans
     (Iff.trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩ (specification_correct hℳ left right output).symm)
 

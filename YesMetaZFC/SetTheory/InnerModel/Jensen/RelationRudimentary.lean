@@ -36,7 +36,7 @@ include k t cd
 /-- 先添入原参数本身，作为下一轮的一个输入。 -/
 theoremₛ successor_l {x y} (xd : M.mem x D) (sy : M.SuccessorOf y x) :
     ∃ E, C E ∧ M.MemberSubset D E ∧ M.mem y E := by
-  let φ : Formula 1 4 := .disj (.mem (.bound 3) (.bound 0)) (Formula.extensionalEq (.bound 3) (.bound 0))
+  let φ := set! (x _ _ u) ⟪u ∈ x ∨ u = x⟫
   obtain_dep ⟨E,ce,sub,add⟩ := t.form cd (φ := φ) (.disj (.mem ..) (.atom ..))
     ⟨⟨rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩
     (fun a _ _ u => M.mem u a ∨ u = a) (fun ρ =>
@@ -97,7 +97,7 @@ theoremₛ values_l :
       rcases List.mem_cons.mp hq with rfl | hs
       · exact add a b c x (dt a ha) (dt b hb) (dt c hc)
           (fun y hy => bt y (bound _ a b c x ha hb hc val y hy)) val
-      · exact te x (prev _ hs a b c x ha hb hc val)
+      · balance [te]
   obtain_dep ⟨E, ce, be, all⟩ := go rd_menu_l
   refine ⟨E, ce, fun x xd => be x (db x xd), ?_⟩
   rintro x ⟨r, a, b, c, ha, hb, hc, val⟩
@@ -113,15 +113,15 @@ theoremₛ step_l {S W T} (sd : M.mem S D) (wd : M.mem W D) (st : Ra_step_d W S 
   let cut : Formula 1 4 := .conj (.mem (.bound 3) (.bound 0)) (.mem (.bound 3) (.bound 1))
   obtain_dep ⟨V, cc, bc, trace⟩ := t.form cb (φ := cut) (.conj (.mem ..) (.mem ..))
     ⟨⟨rfl,rfl⟩,rfl,rfl⟩ (fun x y _ u => M.mem u x ∧ M.mem u y)
-    (fun _ => by simp only [cut, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]; rfl)
+    (fun _ => by deep_rfl)
   have tc : M.MemberSubset T V := by
     intro y yt
     rcases (st y).mp yt with ys | ⟨r, a, b, c, ha, hb, hc, val⟩ | ⟨x, xs, xy⟩
-    · exact bc _ (t.trans cb S sb _ ys)
+    · balance [bc, t.trans]
     · exact bc _ (vals y ⟨r, a, b, c, t.trans cd S sd _ ha, t.trans cd S sd _ hb, t.trans cd S sd _ hc, val⟩)
     · have xb := t.trans cb S sb x xs
       exact trace x W W y xb wb wb (fun u uy => t.trans cb x xb u (xy.1 u uy).1) (fun _ _ => ra_cut_iff_l.mp xy _)
-  let φ : Formula 1 4 := rj_micro_member_m (.bound 0) (.bound 1) (.bound 3)
+  let φ := set! (S W _ y) ⟪⌜rj_micro_member_m⌝ₚ(S, W, y)⟫
   obtain_dep ⟨E, ce, _, add⟩ := t.form cc (φ := φ) (rj_micro_member_delta_l ..)
     (rj_micro_member_m_freeClosed _ _ _ rfl rfl rfl) (fun s w _ y => Rj_micro_member_d s w y)
     (fun ρ => rj_micro_member_sat_l k ρ _ _ _)
@@ -147,7 +147,7 @@ end Rj_family_d
 
 /-- 按背景模型自己的自然数归纳，每个微层作为一个元素被命名。
 最终的并层只要求它的每个成员各有一个名字。 -/
-theoremₛ Rj_family_d.cover_l (Z : M.Models ZF) {C : M.Domain → Prop} {ω A X Y x}
+theoremₛ Rj_family_d.cover_l (Z : M.Models ZF) {C} {ω A X Y x}
     (t : Rj_family_d C) (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
     (base : ∃ D, C D ∧ M.mem X D)
     (trace : ∀ ⦃B S⦄, C B → M.mem S B → M.TransitiveSet S →
@@ -159,11 +159,11 @@ theoremₛ Rj_family_d.cover_l (Z : M.Models ZF) {C : M.Domain → Prop} {ω A X
     (sep F) (by
       chaseₛ) (by
       intro i iw ih j ij S js
-      obtain_dep ⟨U,_,iu⟩ := fn.2.2 i iw
+      chaseₛ [fn] at i as ⟨U,_,iu⟩
       obtain_dep ⟨D,cd,ud⟩ := ih U iu
       exact t.micro_l (ZF.modelsKP Z) cd ud (inside i U iu).2 trace (next i j U S ij iu js))
   obtain_dep ⟨i,S,row,xs⟩ := (cover x).mp xy
-  obtain_dep ⟨D,cd,sd⟩ := all i (fn.input_mem_of_pairMember row) S row
+  obtain_dep ⟨D,cd,sd⟩ := all i (by chaseₛ) S row
   exact ⟨D,cd,t.trans cd S sd x xs⟩
 
 end YesMetaZFC.SetTheory.InnerModel

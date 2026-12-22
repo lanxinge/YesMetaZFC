@@ -94,8 +94,7 @@ private theoremₛ ps_alpha_valid_sat_l {M : Structure.{u}} (hE : Extensional M)
   rw [ps_alpha_valid_read_l hE, Ps_alpha_valid_fields_d]
   refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
     and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => and_congr ?_ Iff.rfl
-  exact forces_env_l hE ps_alpha_club_m ps_alpha_club_m_freeClosed _ _
-    (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))) _
+  exact forces_env_l hE ps_alpha_club_m ps_alpha_club_m_freeClosed _ _ (by rowₛ) _
 
 variable {M : Structure.{u}} in
 private set_predicate ps_er_d / ps_er_m (B R z b p₀ S τ r) in M :=
@@ -125,13 +124,13 @@ private theorem ps_club_in_extension_l {N' : SetTheory.Structure.{u}} (hN' : N'.
   let ηc' : Env E' 2 := (⟨Fin.elim0, fun _ => e' κ'⟩ : Env E' 0).push (e' κ') |>.push D'
   refine (oc_club_sat_l ηc' (.bound 1) .newest).mp
     ((forcing_truth_l L hN' hU' (oc_club_m (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) σc' ηc' (fun v => by
+      (by closedₛ) σc' ηc' (fun v => by
         cases v with
-        | free _ => exact hv' κ' cκ' hcκ'
+        | free _ => balance [hv']
         | bound i =>
           rcases i with ⟨_ | _ | _, hi⟩
           · exact hD'
-          · exact hv' κ' cκ' hcκ'
+          · balance [hv']
           · omega)).mp ⟨p₀', hp₀U', hσc'⟩)
 
 /-- Shelah 定理：任意 proper 强迫在 ω₁ = h(ω) 上精确保持与反射平稳性。 -/
@@ -163,16 +162,16 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   have hρc : Env_val_d hZF ρc ηc := by
     intro t
     cases t with
-    | free _ => exact hv κ cκ hcκ
+    | free _ => balance [hv]
     | bound i =>
       rcases i with ⟨_ | _ | _, hi⟩
       · exact hτval
-      · exact hv κ cκ hcκ
+      · balance [hv]
       · omega
   have htr : Formula.satisfies ηc (oc_club_m (.bound 1) .newest) :=
     (oc_club_sat_l ηc (.bound 1) .newest).mpr hD
   obtain_dep ⟨p₀₀, hp₀₀U, hp₀₀f⟩ := (forcing_truth_l O hZF hU (oc_club_m (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρc ηc hρc).mpr htr
+    (by closedₛ) ρc ηc hρc).mpr htr
   obtain_dep ⟨p₀, hp₀U, hp₀p₀₀, hp₀b⟩ := hU.directed p₀₀ b hp₀₀U hb
   have hp₀B := (hU.proper p₀ hp₀U).1
   have hp₀z := (hU.proper p₀ hp₀U).2
@@ -193,10 +192,8 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     · obtain_dep ⟨t, htr', htp₀⟩ := hcmp
       let ρr : Env M 10 := ((((((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
         b).push p₀).push κ).push cκ).push τ).push ξ).push t
-      let αr : Formula 1 10 := ps_alpha_r_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
-        (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-      let βr : Formula 1 10 :=
-        ps_beta_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 2) (.bound 1) (.bound 0)
+      let αr := set! (t ξ τ u κ w b z R B) ⟪⌜ps_alpha_r_m⌝ₚ(B, R, z, b, w, κ, u, τ, ξ, t)⟫
+      let βr := set! (t ξ τ _ κ _ b z R B) ⟪⌜ps_beta_m⌝ₚ(B, R, z, b, κ, τ, ξ, t)⟫
       have hαr (N' : SetTheory.Structure.{u}) (hE : Extensional N') (η : Env N' 10) :
           Formula.satisfies η αr ↔
             N'.mem (η.bound 6) (η.bound 9) ∧
@@ -204,14 +201,13 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
             Below_d N' (η.bound 9) (η.bound 8) (η.bound 7) (η.bound 0) (η.bound 5) ∧
             N'.mem (η.bound 1) (η.bound 4) ∧ Check_d N' (η.bound 6) (η.bound 4) (η.bound 3) ∧
             Name_d N' (η.bound 9) (η.bound 2) ∧
-            Forces_d N' (η.bound 9) (η.bound 8) (η.bound 7) (oc_club_m (d := 2) (.bound 1) .newest)
-              ⟨fun i => ((Fin.cases (.bound 2) (fun _ => .bound 3) : Fin 2 → Term 10) i).eval η, η.free⟩
+            Forces_d N' (η.bound 9) (η.bound 8) (η.bound 7) club₂
+              ⟨fun i => ((fun i => [.bound 2, .bound 3].get i : Fin 2 → Term 10) i).eval η, η.free⟩
               (η.bound 5) := by
         rw [ps_alpha_r_read_l hE, Ps_alpha_r_d]
         refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
           and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ?_
-        exact forces_env_l hE ps_alpha_club_m ps_alpha_club_m_freeClosed _ _
-          (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))) _
+        exact forces_env_l hE ps_alpha_club_m ps_alpha_club_m_freeClosed _ _ (by rowₛ) _
       have hαrClosed : αr.FreeClosed := by balance [ps_alpha_r_m_freeClosed, Eq.refl]
       have hβrClosed : βr.FreeClosed := by balance [ps_beta_m_freeClosed, Eq.refl]
       have hαrValid : ∀ N' : SetTheory.Structure.{u}, N'.Models ZF → ∀ η : Env N' 10,
@@ -224,7 +220,7 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         have hp₀U' : U' (η.bound 5) := by balance [hU'.upward, hp₀b'.1, htp₀'.2.2]
         have hbU' : U' (η.bound 6) := by balance [hU'.upward, hp₀b'.2.2]
         obtain_dep ⟨e', hv', he', hi'⟩ := check_map_l L hN' hU' hbU'
-        obtain_dep ⟨D', hD'⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U') hτ'
+        obtainₛ D' from name_value_l (R := η.bound 8) (z := η.bound 7) (U := U') hτ'
         have hDc' := ps_club_in_extension_l hN' L hU' hp₀U' hcκ' hv' hD' rfl rfl hp₀f'
         let E' := extension_l N' hN' (η.bound 9) (η.bound 8) (η.bound 7) U'
         obtain_dep ⟨y, hyD', hξy⟩ := hDc'.2 (e' (η.bound 1)) ((he' (η.bound 4) (e' (η.bound 1))).mpr ⟨η.bound 1, hξκ', rfl⟩)
@@ -244,7 +240,7 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           (regular_mem_l L cη (η.bound 2)).1 r₁ s (hU'.proper r₁ hr₁U').1 ⟨hsB', hsz', hsr₁⟩ hmem⟩
       have hαrRaw : Formula.satisfies ρr αr := by
         refine (hαr M hZF.1 ρr).mpr ⟨hbB, hp₀bB, ⟨htr'.1, htr'.2.1, htp₀⟩, hξκ, hcκ, hτN, ?_⟩
-        exact (forces_env_l hZF.1 (oc_club_m (d := 2) (.bound 1) .newest) (by simp -implicitDefEqProofs)
+        exact (forces_env_l hZF.1 club₂ (by closedₛ)
           ρc _ (fun i => by rcases i with ⟨_ | _ | _, hi⟩; rfl; rfl; omega) p₀).mp hp₀f
       have hres : Formula.satisfies ρr βr := by
         balance [source_of_generics_l, Eq.refl, htr'.1, htr'.2.1]
@@ -268,7 +264,7 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       ((hsp x).mp hx).symm ▸ hBX p hp.1
     obtain_dep ⟨z₀, _, hz₀ω⟩ := hω.1.1
     have hspc : M.CardinalLessOrEqual I sp ω := by
-      letₛ Fsp := ⟪sp ↦ z₀ ∈ ω⟫ using I via hz₀ω
+      letₛ Fsp := ⟪sp ↦ z₀ ∈ ω⟫ using I
       exact ⟨Fsp, hFsp, fun x₁ x₂ _ hx₁ hx₂ =>
         ((hsp x₁).mp (hFsp.input_mem_of_pairMember hx₁)).trans
           ((hsp x₂).mp (hFsp.input_mem_of_pairMember hx₂)).symm⟩
@@ -278,14 +274,12 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     let ρ₁ : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
       b).push p₀).push κ).push τ
     let φ₁ : UnarySchema 9 := {
-      code := closedₛ ps_dense_def_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-        (.bound 3) (.bound 2) .newest }
+      code := closedₛ set! (D _ ξ τ κ w b z R B) ⟪⌜ps_dense_def_m⌝ₚ(B, R, z, b, w, κ, τ, ξ, D)⟫ }
     have hφ₁ a b' D' : φ₁.denote ((ρ₁.push a).push b') D' ↔
         ps_dense_def_d B R z b p₀ κ τ a D' := readₛ ps_dense_def_sat_l hZF.1 ..
     obtain_dep ⟨K₂, hK₂, hK₂cl⟩ := ZFC.bw_club_l I hZFC hω hK₁ φ₁ ρ₁
     let φ₂ : UnarySchema 9 := {
-      code := closedₛ ps_wit_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 3)
-        (.bound 2) (.bound 1) .newest }
+      code := closedₛ set! (η ξ s τ κ _ b z R B) ⟪⌜ps_wit_m⌝ₚ(B, R, z, b, κ, τ, s, ξ, η)⟫ }
     have hφ₂ a b' η' : φ₂.denote ((ρ₁.push a).push b') η' ↔
         ps_wit_d B R z b κ τ a b' η' := readₛ ps_wit_sat_l hZF.1 ..
     obtain_dep ⟨K₃, hK₃, hK₃cl⟩ := ZFC.bw_club_l I hZFC hω hK₂ φ₂ ρ₁
@@ -293,7 +287,7 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     obtain_dep ⟨δ, hδS, hδC₀⟩ := hS.2 C₀ hC₀
     have hδκ := hS.1 δ hδS
     have hδLim := hC₀lim δ hδC₀
-    obtain_dep ⟨N, hNK₃, hδN⟩ := hFκK.2.2 δ hδκ
+    chaseₛ [hFκK] at δ as ⟨N, hNK₃, hδN⟩
     have hNK₂ := (hK₃cl N hNK₃).1
     have hNK₁ := (hK₂cl N hNK₂).1
     have hNK₀ := hK₁sub N hNK₁
@@ -325,9 +319,8 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     have hqf : Mem_force_d M B R z q cδ τ := by
       let ρq : Env M 12 := (((((((((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push
         z).push b).push p₀).push κ).push cκ).push δ).push cδ).push τ).push q).push N)
-      let φt : Formula 1 2 := .mem (.bound 1) .newest
-      let αq : Formula 1 12 := ps_alpha_valid_m (.bound 11) (.bound 10) (.bound 9) (.bound 8)
-        (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+      let φt := set! (x y) ⟪y ∈ x⟫
+      let αq := set! (N q τ u δ w κ x b z R B) ⟪⌜ps_alpha_valid_m⌝ₚ(B, R, z, b, x, κ, w, δ, u, τ, q, N)⟫
       let eqt : Fin 2 → Term 12 := Fin.cases (.bound 2) (fun _ => .bound 3)
       have hφtClosed : φt.FreeClosed := by simp only [φt, Definitional.Formula.FreeClosed]; exact ⟨rfl, rfl⟩
       have hαqClosed : αq.FreeClosed := by balance [ps_alpha_valid_m_freeClosed, Eq.refl]
@@ -338,8 +331,8 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           (.bound 0)).mpr ?_
         refine_pack ⟨hbB, hp₀bB, hqp₀, hcκ, hcδ, hτN, ?_, hδκ, hδLim, fun ξ hξN hξκ =>
           (htrace δ N hδC₀ hδN ξ hξκ).mp hξN, hcov, hqmstr⟩
-        exact (forces_env_l hZF.1 (oc_club_m (d := 2) (.bound 1) .newest)
-          (by simp -implicitDefEqProofs) ρc _
+        exact (forces_env_l hZF.1 club₂
+          (by closedₛ) ρc _
           (fun i => by rcases i with ⟨_ | _ | _, hi⟩; rfl; rfl; omega) p₀).mp hp₀f
       have hValid : ∀ N' : SetTheory.Structure.{u}, ∀ hN' : N'.Models ZF, ∀ η : Env N' 12,
           Cond_order_d N' ((Term.bound 11).eval η) ((Term.bound 10).eval η) ((Term.bound 9).eval η) →
@@ -362,14 +355,14 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         have hp₀U' : U' (η.bound 7) := by balance [hU'.upward, hp₀b'.1, hqp₀'.2.2]
         have hbU' : U' (η.bound 8) := by balance [hU'.upward, hp₀b'.2.2]
         obtain_dep ⟨e', hv', he', hi'⟩ := check_map_l L hN' hU' hbU'
-        obtain_dep ⟨D', hD'⟩ := name_value_l (R := η.bound 10) (z := η.bound 9) (U := U') hτ'
+        obtainₛ D' from name_value_l (R := η.bound 10) (z := η.bound 9) (U := U') hτ'
         have hDc' := ps_club_in_extension_l hN' L hU' hp₀U' hcκ' hv' hD' rfl rfl hp₀f'
         let E' := extension_l N' hN' (η.bound 11) (η.bound 10) (η.bound 9) U'
         have he'δκ : E'.mem (e' (η.bound 4)) (e' (η.bound 6)) :=
           (he' (η.bound 6) (e' (η.bound 4))).mpr ⟨η.bound 4, hδκ', rfl⟩
         have he'δLim : E'.IsLimitOrdinal (e' (η.bound 4)) := by
           refine ⟨image_ordinal_l e' hi' he' hN'.1 (internal_foundation_l L hN' hU') hδLim'.1, ?_, ?_⟩
-          · obtain_dep ⟨ξ₀, hξ₀⟩ := hδLim'.2.1
+          · obtainₛ ξ₀ from hδLim'.2.1
             exact ⟨e' ξ₀, (he' (η.bound 4) (e' ξ₀)).mpr ⟨ξ₀, hξ₀, rfl⟩⟩
           · intro y hy
             obtain_dep ⟨β₀, hβ₀, rfl⟩ := (he' (η.bound 4) y).mp hy
@@ -390,7 +383,7 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           obtain_dep ⟨s, hsD, hsN, hus⟩ := ((specED u).mp huED).2
           have hsB' := (hDenseD''.1 s hsD).1
           have hsU' : U' s := by balance [hU'.upward]
-          obtain_dep ⟨t, htU', hts, htp₀⟩ := hU'.directed s (η.bound 7) hsU' hp₀U'
+          obtain_dep ⟨t, htU', hts, htp₀⟩ := fillₛ hU'.directed .. hsU' hp₀U'
           have htB' := (hU'.proper t htU').1
           have htz' := (hU'.proper t htU').2
           rcases hstep s hsD hsN with hncmp | ⟨_, η₀, hη₀N, hη₀κ, hξη₀, cη₀, hcη₀, hfη₀⟩
@@ -410,12 +403,11 @@ theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         exact hmemδ
       have hFrc : Forces_d M B R z φt ⟨fun i => (eqt i).eval ρq, ρq.free⟩ q :=
         forces_of_generics_l φt hφtClosed αq hαqClosed eqt (.bound 11) (.bound 10) (.bound 9)
-          (.bound 1) heqt rfl rfl rfl rfl hValid hZF ρq O
-          (Fin.cases hτN (fun _ => hcδN)) hqp₀.1 hqp₀.2.1 hRaw
+          (.bound 1) heqt rfl rfl rfl rfl hValid hZF ρq O (by rowₛ [hτN, hcδN]) hqp₀.1 hqp₀.2.1 hRaw
       exact (code_mem_l M hZF.1 B R z (.bound 1) .newest
         (⟨fun i => (eqt i).eval ρq, ρq.free⟩ : Env M 2) q).mp hFrc
     exact ⟨q, hqp, (specER q).mpr ⟨hqp.1, hqp₀, δ, hδS, cδ, hcδ, hqf⟩⟩
-  obtain_dep ⟨r, hrU, hrER⟩ := hU.meets p₀ hp₀U ER hDenseER
+  obtain_dep ⟨r, hrU, hrER⟩ := fillₛ hU.meets via []
   obtain_dep ⟨_, _, δ, hδS, cδ, hcδ, hqf⟩ := (specER r).mp hrER
   exact ⟨e δ, (he S (e δ)).mpr ⟨δ, hδS, rfl⟩,
     (qval_mem_forcing_l O hZF hU (hv δ cδ hcδ) hτval).mp ⟨r, hrU, hqf⟩⟩
@@ -431,7 +423,7 @@ theoremₛ proper_ns_trace_l .. {B R z}
   let hZF := ZFC.models_zf_l hZFC
   let E := extension_l M hZF B R z U
   have hAE : E.MemberSubset (e A) (e κ) := (image_subset_iff_l e hi he).mpr hA
-  have hst := proper_stationary_l O hZFC hU hω hκ hPr hb e hi he hv A
+  haveₛ hst := proper_stationary_l via [A]
   exact ⟨fun hAJE => Classical.byContradiction fun hn =>
       ((ns_pos_iff_stationary_l hJE (e A)).mpr (hst.mpr ((ns_pos_iff_stationary_l hJM A).mp ⟨hA, hn⟩))).2 hAJE,
     fun hAJM => Classical.byContradiction fun hn =>

@@ -24,7 +24,7 @@ private theoremₛ oc_sq_rank_l {C θ r} (rank : Or_subset_rank_d (kp_pair_l K) 
   refine ⟨(kp_ord_image_l K L e hi he).mp rank.1, kp_bijection_image_l K L e hi he rank.2.1, fun a i ai j => ?_⟩
   obtain ⟨a', i', rfl, rfl, ai'⟩ := back ai
   constructor
-  · chaseₛ [he, rank.2]
+  · balance via [he, rank.2]
   · rintro ⟨x, xc, xa, xj⟩
     obtain ⟨x', j', rfl, rfl, xj'⟩ := back xj
     exact (kp_mem_image_l e hi he).mpr
@@ -53,7 +53,7 @@ theoremₛ oc_card_square_transfer_l {ℓ ν F} (sq : Oc_card_square_d (kp_pair_
     constructor
     · intro xa
       obtain ⟨a, aa, rfl⟩ := (he A x).mp xa
-      exact ⟨(kp_mem_image_l e hi he).mpr ((cut a).mp aa).1, (kp_mem_image_l e hi he).mpr ((cut a).mp aa).2⟩
+      balance [kp_mem_image_l]
     · intro ⟨xc, xb⟩
       obtain ⟨a, ac, rfl⟩ := (he C x).mp xc
       exact (kp_mem_image_l e hi he).mpr ((cut a).mpr ⟨ac, (kp_mem_image_l e hi he).mp xb⟩)

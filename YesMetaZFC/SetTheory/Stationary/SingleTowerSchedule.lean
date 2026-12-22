@@ -41,9 +41,9 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
       Ch_keep_d K x y ∧ Ch_capture_d e y := by
     obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,small,params⟩ := (state x).mp hx
     have inX i := params (p i) ((memB (p i)).mpr ⟨i,rfl⟩)
-    have hnX := mh_natural_mem_l zC hw regular above hH model sub elem hn
-    obtain_dep ⟨e,_,en⟩ := ed.2.2 n hn
-    obtain_dep ⟨f,_,fn⟩ := ff.2.2 n hn
+    haveₛ hnX := mh_natural_mem_l via []
+    chaseₛ [ed] at n as ⟨e,_,en⟩
+    chaseₛ [ff] at n as ⟨f,_,fn⟩
     have ht := ZF.h_transitive_l I Z hH
     have eX := mh_function_value_mem_l Z hw ht model sub elem (inX 3) hnX (fn0_of_function_l (ZF.modelsKP Z) ed) en
     have fX := mh_function_value_mem_l Z hw ht model sub elem (inX 4) hnX (fn0_of_function_l (ZF.modelsKP Z) ff) fn
@@ -56,7 +56,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,n,x) ∧ ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,j,y) ∧
     ⌜KP.succ0_m⌝ₚ(j,n) ∧ ⌜ch_keep_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,x,y) ∧
     ⌜rd_entry0_m⌝ₚ(n,e,⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜ch_capture_m⌝ₚ(e,y)⟫ }
-  let τ : Env M 2 := ⟨Fin.cases K (fun _ => D),fun _ => H⟩
+  let τ := envₛ[K, D]
   have read r s : step.denote τ r s ↔ ∃ n j x y e, KPair_d M r n x ∧ KPair_d M s j y ∧
       M.SuccessorOf j n ∧ Ch_keep_d K x y ∧ Rd_entry_d n e D ∧ Ch_capture_d e y := by
     simp only [step,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
@@ -85,15 +85,15 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
       obtain_dep ⟨r,x,ir,pr⟩ := ih
       obtain_dep ⟨s,_,js⟩ := hg.2.2 j (by
         obtain_dep ⟨k,hk,hwk⟩ := hw.1.2 i hi
-        exact (hk.eq Z.1 succ) ▸ hwk)
+        balance [hk.eq])
       obtain_dep ⟨n,k,x',y,e,rp,sp,nk,_,_,_⟩ := (read r s).mp (move r s (next i j r s succ ir js))
       obtain ⟨rfl,_⟩ := kpair_injective_l M rp pr
       exact ⟨s,y,js,(nk.eq Z.1 succ) ▸ sp⟩
   obtain_dep ⟨l,r,fl,fr,pairRead⟩ := cl_pair_maps_l Z prod
   obtain_dep ⟨f,hf,rec⟩ := ZF.fseq_compose_l I Z fr hg
   have row i x (edge : Rd_entry_d i x f) : ∃ r, Rd_entry_d i r g ∧ KPair_d M r i x := by
-    obtain_dep ⟨r,y,ir,pr⟩ := index i (hf.input_mem_of_pairMember edge)
-    have rx := (pairRead r i y (hg.output_mem_of_pairMember ir) pr).2
+    obtain_dep ⟨r,y,ir,pr⟩ := index i (by chaseₛ)
+    have rx := (pairRead r i y (by chaseₛ) pr).2
     have eq := hf.1.2 i y x ((rec.2 i y).mpr ⟨r,ir,rx⟩) edge
     exact ⟨r,ir,eq ▸ pr⟩
   have adj i j x y (succ : M.SuccessorOf j i) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) :
@@ -105,7 +105,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     obtain_dep ⟨ek,ey⟩ := kpair_injective_l M sp ps
     subst n x' k y'
     exact ⟨keep,fun e' de' => ed.1.2 i e e' de de' ▸ cap⟩
-  let φ : BinarySchema 1 := { code := closedₛ ch_keep_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ set! (Y X K) ⟪⌜ch_keep_m⌝ₚ(K, X, Y)⟫ }
   let ξ : Env M 1 := ⟨fun _ => K,fun _ => K⟩
   have keepSat x y : φ.denote ξ x y ↔ Ch_keep_d K x y := readₛ ch_keep_sat_l _ ..
   have keep i j x y (ij : M.mem i j) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) : Ch_keep_d K x y :=
@@ -116,30 +116,30 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
         (d p hp (a p hx) i hi).trans (b p hp hx i hi)⟩)
       (fun i j x y succ ix jy => (keepSat x y).mpr (adj i j x y succ ix jy).1) i j x y ij ix jy)
   obtain_dep ⟨W,Y,range,union,elem,countY⟩ := bh_chain_union_l I zC hw hf
-    (fun _ x hx => let h := (state x).mp (hf.output_mem_of_pairMember hx); ⟨h.1,h.2.1⟩)
+    (fun _ x hx => let h := (state x).mp (by chaseₛ); ⟨h.1,h.2.1⟩)
     (fun i j x y ij ix jy => (keep i j x y ij ix jy).1)
   have preserve i x (ix : Rd_entry_d i x f) : Ch_keep_d K x Y := by
     have into : M.MemberSubset x Y := fun p hp => (union p).mpr ⟨x,(range x).mpr ⟨i,ix⟩,hp⟩
     refine ⟨into,fun a ha haX p hp => ⟨fun h => ?_,into p⟩⟩
     obtain_dep ⟨y,hy,py⟩ := (union p).mp h
     obtain_dep ⟨j,jy⟩ := (range y).mp hy
-    rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (hf.input_mem_of_pairMember ix)
-      j (hf.input_mem_of_pairMember jy) with eq | ij | ji
+    rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (by chaseₛ)
+      j (by chaseₛ) with eq | ij | ji
     · have eq := Z.1.eq_of_same_members i j eq
       chaseₛ
     · exact ((keep i j x y ij ix jy).2 a ha haX p hp).mp py
     · exact (keep j i y x ji jy ix).1 p py
-  have first := (rec.2 o X).mpr ⟨r₀,zero o empty,(pairRead r₀ o X (hg.output_mem_of_pairMember (zero o empty)) root).2⟩
+  have first := (rec.2 o X).mpr ⟨r₀,zero o empty,(pairRead r₀ o X (by chaseₛ) root).2⟩
   refine ⟨Y,elem,countY,preserve o X first,fun i e ie => ?_⟩
-  obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i (ed.input_mem_of_pairMember ie)
-  obtain_dep ⟨x,_,ix⟩ := hf.2.2 i (ed.input_mem_of_pairMember ie)
-  obtain_dep ⟨y,_,jy⟩ := hf.2.2 j hj
+  obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i (by chaseₛ)
+  chaseₛ [hf] at i as ⟨x,_,ix⟩
+  chaseₛ [hf] at j as ⟨y,_,jy⟩
   obtain_dep ⟨b,hb,by',t,ht,hit⟩ := (adj i j x y succ ix jy).2 e ie
   have py := preserve j y jy
-  have bK : M.mem b K := by chaseₛ
-  obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,_,_⟩ := (state y).mp (hf.output_mem_of_pairMember jy)
+  chaseₛ as bK : M.mem b K
+  obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,_,_⟩ := (state y).mp (by chaseₛ)
   obtain_dep ⟨A,hAy,unionB⟩ := mh_union_l zC hw regular above hH model sub elem by'
-  have aK := ft_support_rank_l I Z rank bK unionB
+  haveₛ aK := ft_support_rank_l via [Z]
   exact_pack ⟨b,hb,py.1 b by',t,ht,fun v hv => py.1 v (hit.1 v hv),hit.2.1,
     fun z hz v hv hY => hit.2.2 z hz v hv ((py.2 A aK hAy v ((unionB v).mpr ⟨z,hz,hv⟩)).mp hY)⟩
 

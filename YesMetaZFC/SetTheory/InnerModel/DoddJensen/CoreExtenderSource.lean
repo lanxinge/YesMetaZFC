@@ -40,7 +40,7 @@ theoremₛ Dj_elementary_d.region_l {t H}
   obtain_dep ⟨c,T,d,S,r,src,dst,res,map⟩ := elem
   have im := dj_core_inner_l Z ω
   have tr := image_transitive_l e im.full (ZF.h_transitive_l J W hh)
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun x => M.mem x t.val) eq) wt
   have cl := im_rd_closed_l k l im (h_rd_closed_l (dj_core_zfc_l C hw) ho lim ot hh)
@@ -75,7 +75,7 @@ theoremₛ agree_l {Q} (sq : M.IsCartesianProduct I Q κ κ) : Dj_agree_d k ω �
 theoremₛ directed_l : Dj_directed_d κ θ j := by
   obtain_dep ⟨a,L,oa,lev,kl⟩ := ja_member_ordinal_l Z κ r.limit.1
   have ck := r.core.transitive_l Z (r.inject.1.input_mem_of_pairMember r.move)
-  have cl := ck.jensen_l Z hw oa lev
+  haveₛ cl := ck.jensen_l via [Z]
   obtain_dep ⟨p,q,pl,ql,fp,fq,all⟩ := ja_coordinates_l Z hw oa lev r.limit kl
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
   have known g (gl : M.mem g L) (fn : Fn0_d κ κ g) :=

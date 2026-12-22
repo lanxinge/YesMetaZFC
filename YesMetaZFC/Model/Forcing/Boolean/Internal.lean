@@ -12,19 +12,19 @@ open Boolean SmallGraph SetTheory
 universe u
 variable {B : Type u}
 
-noncomputable def order_set_l (r : B → B → Prop) (c : B → WF_graph.{u}) : SG_set.{u} := SG_set.mk (WF_graph.root_sum
+noncomputable defₛ order_set_l (r : B → B → Prop) (c : B → WF_graph.{u}) : SG_set.{u} := SG_set.mk (WF_graph.root_sum
   (fun p : {p : B × B // r p.1 p.2} => kpair_graph_l (c p.1.1) (c p.1.2)))
 
 attribute [local implicit_reducible] sg_model Definitional.Project.FirstOrderSemantics.reduct
 
-theoremₛ order_mem_l (r : B → B → Prop) (c : B → WF_graph.{u})
+theoremₛ order_mem_l (r c)
     (hc : Function.Injective (fun b => SG_set.mk (c b))) (a b : B) :
     sg_structure.PairMember sg_kpair_l (SG_set.mk (c a)) (SG_set.mk (c b)) (order_set_l r c) ↔
       r a b := by
   constructor
   · rintro ⟨p, hp, hpr⟩
     obtain ⟨q, rfl⟩ := (SG_set.mem_sum _ p).mp hpr
-    obtain ⟨ha, hb⟩ := kpair_injective_l sg_structure hp (kpair_graph_spec_l _ _)
+    obtain ⟨ha, hb⟩ := fillₛ kpair_injective_l .. hp (kpair_graph_spec_l _ _)
     exact hc ha ▸ hc hb ▸ q.2
   · intro h
     exact ⟨SG_set.mk (kpair_graph_l (c a) (c b)), kpair_graph_spec_l _ _,

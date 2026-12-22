@@ -12,16 +12,16 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private noncomputable def pr_micro_m {n} (x y : Term n) : Formula 1 n :=
+private noncomputable defₛ pr_micro_m {n} (x y : Term n) : Formula 1 n :=
   .existsE (.existsE (.existsE (.conj
     (pr_base_m (KP.succ0_m (.bound 2) x.weaken.weaken.weaken))
     (.conj (pr_base_m (rd_step_m (.bound 2) (.bound 1)))
       (.conj (pr_cut_m (.bound 2) .newest)
         (pr_base_m (ra_extend_m .newest (.bound 2) (.bound 1) y.weaken.weaken.weaken)))))))
 
-@[simp] private theoremₛ pr_micro_closed_l {n} (x y : Term n) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+@[simp] private theoremₛ pr_micro_closed_l .. (x y) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (pr_micro_m x y).FreeClosed := by
-  simp -implicitDefEqProofs [pr_micro_m, Definitional.Formula.FreeClosed, hx, hy]
+  closedₛ [pr_micro_m, hx, hy]
 
 private theoremₛ pr_micro_sigma1_l .. (x y) : Pr_sigma1_d (pr_micro_m x y) :=
   .existsE (.existsE (.existsE (.bounded (.conj (.pure (KP.succ0_delta_l ..))
@@ -76,16 +76,15 @@ theoremₛ Spred_s0map_d.micro_l (k : M.Models KP) {c d X A R Y B S j x u y v}
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Ra_closed_d A X)
     (hx : M.TransitiveSet x) (xu : M.PairMember I x u j) (yv : M.PairMember I y v j)
     (step : Ra_micro_d A x y) : Ra_micro_d B u v := by
-  let a : {t // M.mem t X} := ⟨x,f.inject.1.input_mem_of_pairMember xu⟩
-  let b : {t // M.mem t Y} := ⟨u,f.inject.1.output_mem_of_pairMember xu⟩
+  let a : {t // M.mem t X} := ⟨x,by chaseₛ⟩
+  let b : {t // M.mem t Y} := ⟨u,by chaseₛ⟩
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨y,f.inject.1.input_mem_of_pairMember yv⟩ (fun _ => a),fun _ => a⟩
+    envₛ[⟨y,f.inject.1.input_mem_of_pairMember yv⟩, a]
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨v,f.inject.1.output_mem_of_pairMember yv⟩ (fun _ => b),fun _ => b⟩
+    envₛ[⟨v,f.inject.1.output_mem_of_pairMember yv⟩, b]
   have sat := (pr_micro_sat_l I k sx tx cl ρ (.bound 1) .newest hx).mpr step
   exact pr_micro_sound_l I k sy ty η (.bound 1) .newest ((f.transitive_l I k sx sy tx ty xu).mp hx)
-    (f.sigma1_forward_l I (pr_micro_sigma1_l ..) (pr_micro_closed_l _ _ rfl rfl) ρ η
-      (Fin.cases yv (fun _ => xu)) sat)
+    (f.sigma1_forward_l I (pr_micro_sigma1_l ..) (pr_micro_closed_l _ _ rfl rfl) ρ η (by rowₛ) sat)
 
 section
 variable (h : M.Models KP)
@@ -149,14 +148,14 @@ private theoremₛ pr_route_steps_sat_l (h) ..
     have hs' := (e i.val hi j.val hj edge.1 U.val hu V.val hv edge.2.1 edge.2.2)
     exact (pr_micro_sat_l I h hs hc closed ((((ρ.push i).push j).push U).push V) (.bound 1) .newest (tr U.val hu)).mpr hs'
 
-private noncomputable def pr_generated_m {n} (x t : Term n) : Formula 1 n :=
+private noncomputable defₛ pr_generated_m .. (x t) : Formula 1 n :=
   .existsE (.existsE (.existsE (.conj
     (pr_base_m (ra_route_m x.weaken.weaken.weaken t.weaken.weaken.weaken (.bound 2) .newest (.bound 1)))
     (pr_route_steps_m (.bound 2) .newest (.bound 1)))))
 
 @[simp] private theoremₛ pr_generated_closed_l {n} (x t hx) (ht : t.freeSupport = []) :
     (pr_generated_m x t).FreeClosed := by
-  simp -implicitDefEqProofs [pr_generated_m, Definitional.Formula.FreeClosed, hx, ht]
+  closedₛ [pr_generated_m, hx, ht]
 
 set_option backward.isDefEq.respectTransparency false in
 private theoremₛ pr_generated_sat_l (h) ..
@@ -212,8 +211,8 @@ private theoremₛ ra_generated_in_l (Z) {ω A X Y t}
   refine ⟨k, F, P, hkY, hFY, hPY, ⟨(nat k).mp (e ▸ hkω), fn, fun V hV => ?_,
     ⟨z, zk, hz, (hf.2 z X).mpr ⟨zk, zero z hz⟩⟩, i, hk.predecessor_mem, U, (hp U).mpr ⟨i, hiF⟩, hiF, htU⟩,
     fun i _ j _ hs U _ V _ ei ej => succ i j U V hs ((hf.2 i U).mp ei).2 ((hf.2 j V).mp ej).2⟩
-  obtain ⟨j, hj⟩ := (hp V).mp hV
-  exact (inside j V ((hf.2 j V).mp hj).2).2
+  obtainₛ j from (hp V).mp hV
+  balance [inside]
 
 private noncomputable def pr_successor_m : Formula 1 0 :=
   .existsE (.conj (pr_level_m .newest) (.forallE (pr_generated_m (.bound 1) .newest)))
@@ -250,12 +249,12 @@ theoremₛ spred_successor_condensation_l (Z) {ω A B C D a b j}
   let K := ZF.models_kpi_l Z
   have td := ja_value_trans_l K hd
   obtain ⟨U, hu⟩ := ja_value_exists_l K B b
-  have target := ja_successor_l K ob hb hu hd
+  haveₛ target := ja_successor_l via []
   have cd := (ja_step_spec_l K target).1
-  have cc := spred_rud_closed_l I Z hw ed hc td cd
+  haveₛ cc := spred_rud_closed_l via []
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-  obtain ⟨x, hx⟩ := hs.1.2.1
-  obtain ⟨y, hy⟩ := ht.1.2.1
+  obtainₛ x from hs.1.2.1
+  obtainₛ y from ht.1.2.1
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) ht.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
   have eq := smap_source_l I Z hw hs.1 ht.1 hj pr_successor_m
@@ -264,7 +263,7 @@ theoremₛ spred_successor_condensation_l (Z) {ω A B C D a b j}
   have top := (pr_successor_sat_l I Z hw ht td cd η).mpr ⟨U, ⟨b, ob, hu⟩, target⟩
   obtain_dep ⟨V, ⟨i, oi, hv⟩, step⟩ := (pr_successor_sat_l I Z hw hs hc cc ρ).mp (eq.mpr top)
   obtain_dep ⟨s, os, hsi⟩ := KP.ordinal_successor_l h oi
-  obtain ⟨W, hW⟩ := ja_value_exists_l K A s
+  obtainₛ W from ja_value_exists_l K A s
   have e := ja_step_unique_l K (ja_successor_l K oi hsi hv hW) step
   exact ⟨s, i, os, hsi, e ▸ hW⟩
 

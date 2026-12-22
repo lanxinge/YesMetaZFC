@@ -16,7 +16,7 @@ theoremₛ od_unique_parameter_l (hZF : M.Models ZF) {A x} (hA : Od_d A)
     (φ : UnarySchema 1)
     (hx : ∀ y, φ.denote (⟨fun _ => A, fun _ => A⟩ : Env M 1) y ↔ y = x) : Od_d x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp hA
+  obtainₛ q from (od_code_range_l I hZF).mp hA
   let ψ : UnarySchema 1 := { code := closedₛ .existsE (.conj
     (od_eval_m (𝒞 := kpair_convention_l) (.bound 2) .newest)
     (pred_m φ (fun _ => .newest) (.bound 1))) }
@@ -28,7 +28,7 @@ theoremₛ od_unique_parameter_l (hZF : M.Models ZF) {A x} (hA : Od_d A)
   refine od_of_unique_l hZF ψ ρ (fun _ => od_eval_ordinal_l I hZF hq) (fun y => (sat y).trans ?_)
   refine ⟨fun ⟨a, ha, hy⟩ => ?_, fun he => ⟨A, hq, (hx y).mpr he⟩⟩
   have eq := od_eval_unique_l I hZF ha hq; subst a
-  exact (hx y).mp hy
+  balance [hx]
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Od_choices_d / od_choices_m (A C) in M using I :=

@@ -28,21 +28,21 @@ namespace ZF
 theoremₛ hmem_size_l (hZF : M.Models ZF) {κ x} (hx : Hmem_d I κ x) :
     ∃ μ, M.mem μ κ ∧ M.CardinalLessOrEqual I x μ := by
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := hx
-  obtainₛ F, hF := ⟪x ↪ T⟫ using I via (hT.1 x hT.2.1)
-  obtain ⟨G, hG⟩ := ht
+  letₛ F := ⟪x ↪ T⟫ using I via (hT.1 x hT.2.1)
+  obtainₛ G from ht
   exact ⟨μ, hμ, exists_compositionInjection hZF I hF hG⟩
 
 theoremₛ hmem_of_transitive_l (hZF) {κ x T μ} (hT : M.TransitiveSet T)
     (hx : M.mem x T) (hμ : M.mem μ κ) (ht : M.CardinalLessOrEqual I T μ) : Hmem_d I κ x := by
-  obtain ⟨S, hS⟩ := tc_exists_l I hZF x
-  obtainₛ F, hF := ⟪S ↪ T⟫ using I via (hS.2.2 T hT hx)
-  obtain ⟨G, hG⟩ := ht
+  obtainₛ S from tc_exists_l I hZF x
+  letₛ F := ⟪S ↪ T⟫ using I via (hS.2.2 T hT hx)
+  obtainₛ G from ht
   exact ⟨S, μ, hS, hμ, exists_compositionInjection hZF I hF hG⟩
 
 /-- 原 ZF 中实际构造 H(κ)，并证明没有遗漏 Vκ 以外的遗传小对象。 -/
 theoremₛ h_exists_l (hZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H_d I κ H := by
-  obtain ⟨V, hV⟩ := v_exists_l I hZF hκ.1
-  obtainₛ H, hH := ⟪x ∈ V | Hmem_d(κ, x)⟫ using I
+  obtainₛ V from v_exists_l I hZF hκ.1
+  letₛ H := ⟪x ∈ V | Hmem_d(κ, x)⟫ using I
   refine ⟨H, fun x => (hH x).trans ?_⟩
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := h
@@ -56,22 +56,22 @@ theoremₛ h_transitive_l (hZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := 
 /-- 小传递集合的任意子集也遗传小；追加该子集只增加一个基数槽位。 -/
 theoremₛ hmem_of_subset_l (hZF) {κ T μ D} (hκ : M.IsLimitOrdinal κ)
     (hT) (hDT : M.MemberSubset D T) (hμ ht) : Hmem_d I κ D := by
-  obtainₛ S, hS := ⟪T ∪ {D}⟫
+  letₛ S := ⟪T ∪ {D}⟫
   have hSt : M.TransitiveSet S := by
     intro x hx y hy
     apply (hS y).mpr
     rcases (hS x).mp hx with hx | rfl
-    · exact Or.inl (hT x hx y hy)
+    · balance [Or.inl, hT]
     · exact Or.inl (hDT y hy)
   obtain_dep ⟨ν, hν, hμν⟩ := hκ.2.2 μ hμ
-  obtainₛ σ, hσ := ⟪succₛ(μ)⟫
-  obtain ⟨F, hF⟩ := insert_bound_l I hZF hσ ht hS
+  letₛ σ := ⟪succₛ(μ)⟫
+  obtainₛ F from insert_bound_l I hZF hσ ht hS
   have hσν : M.MemberSubset σ ν := by
     intro i hi
     rcases (hσ i).mp hi with hi | hi
     · exact (hκ.1.mem hν).transitive μ hμν i hi
     · exact (hZF.1.eq_of_same_members i μ hi).symm ▸ hμν
-  obtainₛ G, hG := ⟪σ ↪ ν⟫ using I via hσν
+  obtainₛ G, hG := ⟪σ ↪ ν⟫ using I
   balance [hmem_of_transitive_l, ((hS D).mpr (Or.inr rfl)), exists_compositionInjection]
 
 /-- 极限指标下 H(κ) 对其元素的全部实际子集封闭；不要求强极限性。 -/

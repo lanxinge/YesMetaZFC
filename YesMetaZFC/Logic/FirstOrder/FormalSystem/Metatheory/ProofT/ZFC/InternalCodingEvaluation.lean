@@ -25,7 +25,7 @@ theoremₛ fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   | cons head tail ih =>
     exact successor_term_evaluation h𝒩 env values hv
       (pairing_term_evaluation h𝒩 env values hv (numeral_term_evaluation h𝒩 env values hv 1)
-        (pairing_term_evaluation h𝒩 env values hv (hFields head (List.mem_cons_self ..))
+        (pairing_term_evaluation h𝒩 env values hv (hFields head (by table_mem))
           (ih (fun field h => hFields field (List.mem_cons_of_mem head h)))))
 
 theoremₛ node_term_evaluation (h𝒩)

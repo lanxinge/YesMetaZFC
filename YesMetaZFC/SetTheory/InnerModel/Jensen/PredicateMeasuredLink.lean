@@ -49,37 +49,36 @@ theoremₛ test_link_l {i} (xy : Rd_entry_d x y j) (yu : M.mem y U)
     ((f.nonempty_l k sx sy tx ty ab).trans (Ra_pos_d.read_l ty (fn0_function_l k hg) yi qb).symm),?_⟩
   intro z w zw
   rw [Ra_section_d.read_l k hf xi pa,Ra_section_d.read_l k hg yi qb]
-  exact ⟨fun e => f.inject.1.1.2 a w b (e ▸ zw) ab,fun e => f.inject.2 z a b (e ▸ zw) ab⟩
+  chaseₛ
 
 variable (hw : M.IsOmega ω) (wt : M.mem ω θ) (reg : M.IsRegularCardinal I θ)
     (filter : Oc_club_filter_d θ D) (club : Oc_club_d θ E)
     (fix : ∀ i, M.mem i E → Rd_entry_d i i j) (eu : M.MemberSubset E U)
 include hw wt reg filter club fix eu
 
-theoremₛ quant_iff_l (xy : Rd_entry_d x y j) (yu : M.mem y U) :
+theoremₛ quant_iff_l (xy yu) :
     Ra_quant_d θ D X F x ↔ Ra_quant_d θ D Y G y := by
   obtainₛ R,a := ⟪i ∈ θ | Ra_pos_d(X,F,x,i)⟫
   obtainₛ S,b := ⟪i ∈ θ | Ra_pos_d(Y,G,y,i)⟫
   refine (ra_fiber_l (D := D) Z.1 a).trans (Iff.trans ?_ (ra_fiber_l Z.1 b).symm)
   apply filter.agree_l I Z hw wt reg club
-  · exact iff_of_true (fun i h => ((a i).mp h).1) (fun i h => ((b i).mp h).1)
+  · balance [iff_of_true]
   intro i ie
   rw [a,b]
-  exact and_congr Iff.rfl (f.test_link_l Z sx sy tx ty cx cu hf hg link xy yu (fix i ie) (eu i ie)).1
+  exact and_congr Iff.rfl (fillₛ f.test_link_l via [fix i ie, eu i ie]).1
 
 theoremₛ return_iff_l (tt : Rd_entry_d θ θ j)
-    (xy : Rd_entry_d x y j) (yu : M.mem y U) (zw : Rd_entry_d z w j) :
+    (xy yu) (zw : Rd_entry_d z w j) :
     Ra_return_d θ D X F x z ↔ Ra_return_d θ D Y G y w := by
   obtainₛ R,a := ⟪i ∈ θ | Ra_section_d(X,F,x,i,z)⟫
   obtainₛ S,b := ⟪i ∈ θ | Ra_section_d(Y,G,y,i,w)⟫
   refine and_congr (f.mem_l k sx sy zw tt) ((ra_fiber_l (D := D) Z.1 a).trans
     (Iff.trans ?_ (ra_fiber_l Z.1 b).symm))
   apply filter.agree_l I Z hw wt reg club
-  · exact iff_of_true (fun i h => ((a i).mp h).1) (fun i h => ((b i).mp h).1)
+  · balance [iff_of_true]
   intro i ie
   rw [a,b]
-  exact and_congr Iff.rfl ((f.test_link_l Z sx sy tx ty cx cu hf hg link xy yu
-    (fix i ie) (eu i ie)).2 z w zw)
+  exact and_congr Iff.rfl ((fillₛ f.test_link_l via [fix i ie, eu i ie]).2 z w zw)
 
 variable (ran : ∀ y, M.mem y U → ∃ x, Rd_entry_d x y j)
     (keep : ∀ y, M.mem y U → ∀ z, Rd_entry_d y z T → M.mem z U)
@@ -88,16 +87,16 @@ include ran keep
 theoremₛ quant_link_l (src : Ra_qgraph_d θ D X F H) (dst : Ra_qgraph_d θ D Y G T) :
     Ra_link_d j U H T := by
   intro x y u v xy yu xu yv
-  have agree := f.quant_iff_l Z sx sy tx ty cx cu hf hg link hw wt reg filter club fix eu xy yu
+  haveₛ agree := f.quant_iff_l via []
   apply f.answer_link_l Z sx sy tx ty cu ran (src.1.bound_l xu).2 (keep y yu v yv)
     (D := fun a => a = x ∧ Ra_quant_d θ D X F x) (E := fun b => b = y ∧ Ra_quant_d θ D Y G y)
     (src.2 x u xu) (dst.2 y v yv)
     (fun _ _ _ _ a b => a.1.trans b.1.symm) (fun _ _ _ _ a b => a.1.trans b.1.symm)
   · rintro z w zw ⟨rfl,h⟩
-    exact ⟨f.inject.2 _ _ _ zw xy,agree.mpr h⟩
-  · exact fun _ _ h => ⟨y,f.inject.1.output_mem_of_pairMember xy,rfl,agree.mp h.2⟩
+    chaseₛ
+  · chaseₛ
 
-theoremₛ return_link_l (tt : Rd_entry_d θ θ j)
+theoremₛ return_link_l (tt)
     (src : Ra_rgraph_d θ D X F H) (dst : Ra_rgraph_d θ D Y G T) : Ra_link_d j U H T := by
   intro x y u v xy yu xu yv
   have agree {z w} (zw : Rd_entry_d z w j) :=
@@ -109,7 +108,7 @@ theoremₛ return_link_l (tt : Rd_entry_d θ θ j)
     (fun _ _ zw => (agree zw).mpr)
   intro z zx ret
   obtain_dep ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
-  exact ⟨w,wy,(agree zw).mp ret⟩
+  balance via []
 
 end Spred_s0map_d
 end YesMetaZFC.SetTheory.InnerModel

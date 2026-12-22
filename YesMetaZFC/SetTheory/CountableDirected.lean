@@ -18,13 +18,12 @@ theoremₛ cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega �
     (hd : ∀ a b, M.mem a A → M.mem b A → ∃ c, M.mem c A ∧ M.MemberSubset a c ∧ M.MemberSubset b c)
     (hU : M.IsUnionOf U A) : ∃ F, M.IsSetFunctionFromTo I F ω A ∧ Cc_increasing_d I F ∧ Cc_union_d I F U := by
   have hZF := models_zf_l hZFC
-  obtain ⟨a, ha⟩ := hn
-  obtain ⟨G, hG⟩ := hA
+  obtainₛ a from hn
+  obtainₛ G from hA
   obtain_dep ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) ha
   let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   let φ : UnarySchema 3 := {
-    code := closedₛ .conj (Formula.subset (.bound 1) .newest) (.forallE
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (Formula.subset .newest (.bound 1)))) }
+    code := closedₛ set! (z u x R) ⟪u ⊆ z ∧ ∀ y, ⟨x, y⟩[𝒞] ∈ R → y ⊆ z⟫ }
   have hφ i x y : φ.denote ((ρ.push i).push x) y ↔ M.MemberSubset x y ∧
       ∀ b, M.PairMember I i b g → M.MemberSubset b y := by
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
@@ -32,7 +31,7 @@ theoremₛ cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega �
     rfl
   obtain_dep ⟨F, hF, _, hf⟩ := indexed_choice_l I hZFC φ ρ hω ha (by
     intro i x hi hx
-    obtain_dep ⟨b, hb, hib⟩ := hg.2.2 i hi
+    chaseₛ [hg] at i as ⟨b, hb, hib⟩
     obtain_dep ⟨c, hc, hxc, hbc⟩ := hd x b hx hb
     exact ⟨c, hc, (hφ i x c).mpr ⟨hxc, fun b' hib' => hg.1.2 i b' b hib' hib ▸ hbc⟩⟩)
   refine ⟨F, hF, ZF.cc_increasing_of_successor_l I hZF hω hF
@@ -40,17 +39,17 @@ theoremₛ cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega �
   constructor
   · intro hx
     obtain_dep ⟨b, hb, hxb⟩ := (hU x).mp hx
-    obtain_dep ⟨i, hi, hbi⟩ := hG.1.2.2 b hb
+    chaseₛ [hG] at b as ⟨i, hi, hbi⟩
     obtain_dep ⟨j, hij, hj⟩ := hω.1.2 i hi
-    obtain_dep ⟨c, _, hic⟩ := hF.2.2 i hi
-    obtain_dep ⟨d, _, hjd⟩ := hF.2.2 j hj
-    exact ⟨j, d, hjd, ((hφ i c d).mp (hf i j c d hij hic hjd)).2 b (hgr b i hbi) x hxb⟩
+    chaseₛ [hF] at i as ⟨c, _, hic⟩
+    chaseₛ [hF] at j as ⟨d, _, hjd⟩
+    exact ⟨j, d, hjd, ((hφ i c d).mp (fillₛ hf via [])).2 b (hgr b i hbi) x hxb⟩
   · rintro ⟨i, b, hib, hxb⟩
-    exact (hU x).mpr ⟨b, hF.output_mem_of_pairMember hib, hxb⟩
+    exact (hU x).mpr ⟨b, by chaseₛ, hxb⟩
 
 theoremₛ cc_club_directed_l (hZFC) {ω X C A U} (hω)
     (hC : Cc_club_d I ω X C) (hAC : M.MemberSubset A C) (hA hn hd hU) : M.mem U C := by
-  obtain_dep ⟨F, hF, hm, hu⟩ := cc_directed_chain_l I hZFC hω hA hn hd hU
+  obtain_dep ⟨F, hF, hm, hu⟩ := fillₛ cc_directed_chain_l via []
   balance [hC.closed, hF.mono_target_l]
 
 end YesMetaZFC.SetTheory.ZFC

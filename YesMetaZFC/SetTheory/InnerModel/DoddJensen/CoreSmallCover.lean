@@ -32,7 +32,7 @@ private theoremₛ dj_indices_bound_l {T} (inj : D.IsSetInjectionFromTo J G t P)
   have ew := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) ew) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
   have modelZF : (D).Models ZF := W
   obtainₛ B, sep := ⟪i ∈ t | ∃ x ∈ u, rd_entry0_sat_l(i, x, G)⟫ via modelZF
   have sub : D.MemberSubset B t := fun i hi => ((sep i).mp hi).1
@@ -74,29 +74,29 @@ theoremₛ dj_core_cover_small_l (om : M.IsOrdinal μ) (high : Fc_high_d I μ t.
     exact dj_core_small_l Z hw (a := P) (d := d) (ZF.exists_compositionInjection W J pr.1 rd)
   have tr : D.MemberSubset t r := by
     rcases KP.ordinal_trichotomy_l l next.1 cr.1.1 with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact cr.1.1.transitive t lt
     · exact (rt gt).elim
   obtainₛ _, inc := ⟪t ↪ r⟫ using J via W, tr
   obtain_dep ⟨_, rp⟩ := cr.2
   obtain_dep ⟨G, inj⟩ := ZF.exists_compositionInjection W J inc rp.1
   let φ : BinarySchema 2 := ⟨closedₛ dj_index_bound_m (.bound 2) (.bound 3) (.bound 1) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases f (fun _ => G.val), fun _ => f⟩
+  let ρ := envₛ[f, G.val]
   have read x v : φ.denote ρ x v ↔ Dj_index_bound_d f G.val x v := readₛ dj_index_bound_sat_l Z.1 ..
   obtain_dep ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := A) (Y := t.val) (by
     intro x xa
-    obtain_dep ⟨T, tx, xt⟩ := fn.2.1 x xa
-    obtain_dep ⟨v, vt, bound⟩ := dj_indices_bound_l C hw card wk next inj (small T tx)
+    chaseₛ [fn] at x as ⟨T, tx, xt⟩
+    obtain_dep ⟨v, vt, bound⟩ := fillₛ dj_indices_bound_l via [inj, small T tx]
     exact ⟨v, vt, (read x v).mpr (fun S xs => (fn0_function_l k fn).1.2 x T S xt xs ▸ bound)⟩)
   obtainₛ B, ran := ⟪ranₛ(g)⟫
   have bt : M.MemberSubset B t.val := fun i hi =>
     ((ran i).mp hi).elim fun _ e' => fg.output_mem_of_pairMember e'
-  obtain_dep ⟨b, bT, low⟩ := high B bt (ZF.range_size_l I Z om size fg ran)
+  obtain_dep ⟨b, bT, low⟩ := high B bt (fillₛ ZF.range_size_l via [Z])
   have im := dj_core_inner_l Z ω
   have fnG := KP.kp_function_from_to_image_l l k e im.inj im.full inj.1
-  obtain_dep ⟨y, yp, by'⟩ := fnG.2.2 b bT
+  chaseₛ [fnG] at b as ⟨y, yp, by'⟩
   obtain_dep ⟨x, T, xt, yt⟩ := cof y (sub y yp)
-  obtain_dep ⟨v, _, xv⟩ := fg.2.2 x (fn.bound_l xt).1
+  chaseₛ [fg] at x as ⟨v, _, xv⟩
   have bv := (read x v).mp (choose x v xv) T xt b y by' yt
   have ot := (KP.kp_ord_image_l l k e im.inj im.full).mp next.1
   exact (KP.mem_irrefl_d k b ((ot.mem bT).transitive v (low v ((ran v).mpr ⟨x, xv⟩)) b bv)).elim

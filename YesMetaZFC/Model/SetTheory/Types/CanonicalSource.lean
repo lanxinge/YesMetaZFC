@@ -12,7 +12,7 @@ theoremₛ sc_node_natural_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
     (hZF : M.Models ZF) {ω r c z} (hω : M.IsOmega ω) (hr : M.mem r ω)
     (hc : Sfm_node_d I ω r c) (hz : Sc_node_d I c z) : M.mem z ω := by
   obtain_dep ⟨k, p, i, j, t, code, args, ht, hz⟩ := hz
-  have nk := sfm_node_components_l I hZF hω hr hc code args
+  haveₛ nk := sfm_node_components_l via []
   balance [oc_pair_natural_l, nk.1, nk.2.1, nk.2.2]
 
 variable (hZF : M.Models ZF) {δ Z : M.Domain} (hδ : M.IsLimitOrdinal δ)
@@ -33,8 +33,8 @@ theoremₛ rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M
     (h : Sfm_node_d I ω.val r.val c.val) : Sc_node_d J c z ↔ Sc_node_d I c.val z.val := by
   refine ⟨by balance [rt_sc_node_up_l] , ?_⟩
   rintro ⟨k, p, i, j, t, hc, hp, ht, hz⟩
-  have nk := sfm_node_components_l I hZF hω hr h hc hp
-  have nt := oc_pair_natural_l I hZF hω nk.2.1 nk.2.2 ht
+  haveₛ nk := sfm_node_components_l via []
+  haveₛ nt := oc_pair_natural_l via [nk.2.1, nk.2.2]
   have kp := hc.mem_l M T c.property
   have ij := hp.mem_l M T kp.2
   have code := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
@@ -60,7 +60,7 @@ theoremₛ rt_sc_rows_l (ω n F G : (N).Domain) (hω)
       have node := hf.2.2 r c hrc
       let r' : (N).Domain := ⟨r, rc.1⟩
       let c' : (N).Domain := ⟨c, rc.2⟩
-      let z' : (N).Domain := ⟨z, T ω.val ω.property z (sc_node_natural_l I hZF hω nr node hc)⟩
+      let z' : (N).Domain := ⟨z, T ω.val ω.property z (fillₛ sc_node_natural_l via [])⟩
       exact (ent ..).mp ((h r' z').mpr
         ⟨hr, c', (ent ..).mpr hrc, (rt_sc_node_l hZF hδ hV nz ω r' c' z' hω nr node).mpr hc⟩)
   · intro h r z
@@ -99,9 +99,9 @@ theoremₛ rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
   constructor
   · rintro ⟨n, F, k, G, c, hf, hg, hc, hz⟩
     have hf' := (syn ω a n F k).mp hf
-    have hg' := (rt_sc_rows_l hZF hδ hV nz ω n F G hω hf'.2.1).mp hg
+    have hg' := (fillₛ rt_sc_rows_l via [G, hf'.2.1]).mp hg
     exact_pack ⟨n.val, F.val, k.val, G.val, c.val, hf', hg',
-      (rt_oc_seq_l hZF hδ hV nz ω G c hω (fun _ _ h => hg'.1.output_mem_of_pairMember h)).mp hc,
+      (rt_oc_seq_l hZF hδ hV nz ω G c hω (fun _ _ h => by chaseₛ [hg'.1])).mp hc,
       by balance [Iff.mp, rt_oc_pair_l]⟩
   · rintro ⟨n, F, k, G, c, hf, hg, hc, hz⟩
     have fk := hf.1.mem_l M T a.property
@@ -109,8 +109,8 @@ theoremₛ rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
     have hG := v_relation_mem_l I hV hδ ω.property (fun p hp => by
       obtain_dep ⟨i, j, code⟩ := hg.1.1.1 p hp
       have hij : M.PairMember I i j G := ⟨p, code, hp⟩
-      exact ⟨i, hω.transitive (ZF.modelsKP hZF) n hf.2.1.1 i (hg.1.input_mem_of_pairMember hij),
-        j, hg.1.output_mem_of_pairMember hij, code⟩)
+      exact ⟨i, hω.transitive (ZF.modelsKP hZF) n hf.2.1.1 i (by chaseₛ [hg.1]),
+        j, by chaseₛ [hg.1] , code⟩)
     have hC := T ω.val ω.property c (oc_seq_natural_l I hZF hω hg.1 hc)
     let n' : (N).Domain := ⟨n, hn⟩
     let F' : (N).Domain := ⟨F, fk.1⟩

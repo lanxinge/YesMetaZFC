@@ -51,7 +51,7 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
   obtain_dep ⟨_,rη,sη,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   let oη := rη.isCardinal.1
   obtain_dep ⟨δ,χ,ζ,W,δη,κδ,νδ,rδ,sδ,χζ,ζη,pred,budget,window⟩ :=
-    co_lcoll_woodin_budget_l CM hw hκ wd rank nη col empty ck array
+    (fillₛ co_lcoll_woodin_budget_l via [])
   have χη := oη.transitive ζ ζη χ χζ
   obtain_dep ⟨L,T,V,N,S,F,i,δ',_,_,χL,_,rL,_,rankL,strong,move⟩ := window χ χη
   obtain ⟨Vδ,rankδ⟩ := ZF.v_exists_l I Z rδ.isCardinal.1
@@ -66,9 +66,9 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
   obtain_dep ⟨α,U₀,αE,uE,cut,nice,nα,names,values⟩ := pred B R early n U nω nU
   refine_pack ⟨α,U₀,uE,αE,nice,nα,cut.2,fun β βδ τ entry => names β τ βδ entry,?_,?_⟩
   · let ρ : Env M 2 := ⟨Surface.sp_cons k (fun _ => α),fun _ => k⟩
-    have nk := check_name_l M (check_range_l M Z) bB ck
+    haveₛ nk := check_name_l via [check_range_l M Z]
     exact forces_countable_l O Z enum onto co_predense_body_m co_predense_closed_l ρ
-      (Fin.cases nk (fun _ => nα)) bB bn (fun G g bg ξ vs => by
+      (by rowₛ) bB bn (fun G g bg ξ vs => by
         obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O Z g bg
         have eq : ξ.bound 0 = e κ := qval_unique_l (vs 0) (hv κ k ck)
         apply (ns_predense_fam_sat_l ξ (.bound 0) (.bound 1)).mpr
@@ -116,10 +116,8 @@ theoremₛ co_lcoll_woodin_semiproper_l ..
     (hw hκ wd rank nη col empty ck array) :
     Co_safe_window_d I ω κ η E b k A ν := by
   let ρ : Env M 10 := ⟨fun i => [ω,κ,η,E,P,Q,b,k,A,ν].get i,fun _ => b⟩
-  let φ : Formula 1 10 := co_safe_input_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  let ψ : Formula 1 10 := co_safe_window_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+  let φ := set! (ω κ η E P Q b k A ν) ⟪⌜co_safe_input_m⌝ₚ(ω, κ, η, E, P, Q, b, k, A, ν)⟫
+  let ψ := set! (ω κ η E _ _ b k A ν) ⟪⌜co_safe_window_m⌝ₚ(ω, κ, η, E, b, k, A, ν)⟫
   have φc : φ.FreeClosed := by balance [co_safe_input_m_freeClosed, Eq.refl]
   have ψc : ψ.FreeClosed := by balance [co_safe_window_m_freeClosed, Eq.refl]
   have src : Formula.satisfies ρ φ := (co_safe_input_sat_l I Z.1 ρ (.bound 0) (.bound 1) (.bound 2)
@@ -155,10 +153,10 @@ theoremₛ co_safe_row_value_l {ω κ b k δ E B R U t}
   obtain_dep ⟨Y,vY⟩ := name_value_l (R := R) (z := B) (U := G) nt
   have vk := ev κ k ck
   let ρ : Env M 2 := ⟨Surface.sp_cons k (fun _ => t),fun _ => k⟩
-  let ξ : Env F 2 := ⟨Fin.cases (e κ) (fun _ => Y),fun _ => e κ⟩
+  let ξ := envₛ[e κ, Y]
   have good : Ns_predense_fam_d (e κ) Y := (ns_predense_fam_sat_l ξ (.bound 0) (.bound 1)).mp
     ((forcing_closed_truth_l Z O g co_predense_body_m co_predense_closed_l
-      ρ ξ (Fin.cases vk (fun _ => vY))).mp ⟨b,bg,pd⟩)
+      ρ ξ (by rowₛ)).mp ⟨b,bg,pd⟩)
   have semiproper : Sp_semiproper_d J (e ω) (e κ) Y := by
     apply Classical.byContradiction
     intro neg
@@ -168,10 +166,10 @@ theoremₛ co_safe_row_value_l {ω κ b k δ E B R U t}
     have h : Formula.satisfies ξ co_bad_row_body_m :=
       (co_bad_row_sat_l J ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mpr ⟨good.1,neg⟩
     obtain_dep ⟨p,pg,pf⟩ := (forcing_closed_truth_l Z O g co_bad_row_body_m co_bad_row_closed_l
-      ρ ξ (Fin.cases (ev ω w cw) (Fin.cases vk (fun _ => vY)))).mpr h
+      ρ ξ (by rowₛ [ev ω w cw])).mpr h
     balance [nb, (g.proper p pg).1]
   refine ⟨Y,vY,good,semiproper,fun x => ?_⟩
-  refine (ns_nice_fam_name_val_l O Z g bg nice vY x).trans
+  refine (fillₛ ns_nice_fam_name_val_l via [x]).trans
     (exists_congr fun β => exists_congr fun τ => ?_)
   constructor
   · rintro ⟨βδ,h,v⟩

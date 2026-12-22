@@ -36,8 +36,8 @@ theoremₛ li_unbounded_l {ω e γ U D} (hω : M.IsOmega ω) (hU : V_d I γ U) :
     ∃ t, ∀ β, M.IsOrdinal β → ∃ ν, M.IsOrdinal ν ∧ M.mem γ ν ∧ M.mem β ν ∧
       Li_type_d I ω e U D ν t := by
   obtainₛ P, power := ⟪𝒫(D)⟫
-  let φ : BinarySchema 4 := { code := closedₛ li_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (fun _ => ω))), fun _ => ω⟩
+  let φ : BinarySchema 4 := { code := closedₛ set! (t ν D U e ω) ⟪⌜li_type_m⌝ₚ(ω, e, U, D, ν, t)⟫ }
+  let ρ := envₛ[D, U, e, ω]
   have read ν t : φ.denote ρ ν t ↔ Li_type_d I ω e U D ν t := readₛ li_type_sat_l I (ZF.modelsKP hZF) ..
   obtain_dep ⟨t, _, all⟩ := ZF.ordinal_unbounded_fiber_l hZF φ ρ (v_ordinal_l I hU) (P := P) (by
     intro ν hν hγν
@@ -60,7 +60,7 @@ theoremₛ li_indiscernibles_l {ω δ} (hω) (hδ : M.IsOrdinal δ) :
   have hγ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hδ).1.2 _ _ (hω.isOrdinal (ZF.modelsKP hZF)) sum
   have hδγ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨e, heω, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
-  obtain_dep ⟨U, hU⟩ := ZF.v_exists_l I hZF hγ
+  obtainₛ U from ZF.v_exists_l I hZF hγ
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω e U
   obtain_dep ⟨t, all⟩ := li_unbounded_l I hZF (e := e) (D := D) hω hU
   refine_pack ⟨e, γ, U, D, he, heω, sum, hU, pool, fun α hα => ?_⟩
@@ -119,8 +119,7 @@ include hZF
 theoremₛ li_least_l {ω e U D δ ν μ} (hδν : M.mem δ ν) (h : Li_pair_d I ω e U D ν μ) :
     ∃ a b, Li_least_d I ω e U D δ a b := by
   let φ : BinarySchema 5 := {
-    code := closedₛ .conj (.mem (.bound 6) .newest)
-      (li_pair_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
+    code := closedₛ set! (ν μ D U e ω a) ⟪a ∈ ν ∧ ⌜li_pair_m⌝ₚ(ω, e, U, D, ν, μ)⟫ }
   let ρ : Env M 5 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (Fin.cases ω (fun _ => δ)))), fun _ => ω⟩
   have read b a : φ.denote ρ b a ↔ M.mem δ a ∧ Li_pair_d I ω e U D a b := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -197,7 +196,7 @@ theoremₛ Li_pair_d.finite_gap_l {ω e γ U D ν μ k β}
       (fun i => ⟨a i, type.constants _ (ha i)⟩), fun _ => ⟨v, type.point⟩⟩
     exact (smem_formula_l I model nz φ ρ).symm.trans
       (ot_tail_source_l hZF hη hZ nz ρ (.bound 1) (.bound 2) (.bound 0))
-  have same := low.point_congr_l hZF hω high φ (by simp -implicitDefEqProofs [φ]) a ha
+  have same := low.point_congr_l hZF hω high φ (by closedₛ) a ha
   have tail' := (read ly hy my high).mp (same.mp ((read lx hx mx low).mpr tail))
   balance [ZF.ot_tail_gap_l, pair.2.2.1]
 
@@ -257,7 +256,7 @@ theoremₛ Li_pair_d.finite_types_l {ω e γ W F δ ν μ}
     have hvβ := (ZF.ordinalAddition_mem_iff hZF Q ho sum).mpr
       (Or.inr ⟨e, hek, (ZF.ordinalAddition_zero_iff hZF Q he).mpr rfl⟩)
     have hδβ := hβ.transitive v hvβ δ hδv
-    obtain_dep ⟨A, hA⟩ := ZF.v_exists_l Q hZF hβ
+    obtainₛ A from ZF.v_exists_l Q hZF hβ
     have point := ZF.v_ordinal_mem_l Q hZF hA hδβ
     have sub := ZF.v_mono_l Q hZF hC hA (hβ.transitive δ hδβ)
     have empty : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,

@@ -36,7 +36,7 @@ theoremₛ Lr_stage_d.factor_l :
     obtain_dep ⟨y,yn,yz⟩ := b.2.2.1 z (sub _ zh)
     refine ⟨y,yn,⟨z,xz,yz⟩,?_⟩
     rintro t ⟨u,xu,tu⟩
-    exact b.2.1.2 y t z yz ((a.2.1.1.1.2 x u z xu xz) ▸ tu)
+    balance [b.2.1.2, a.2.1.1.1.2]
   have law x y : Rd_entry_d x y τ ↔ ∃ z, Rd_entry_d x z σ ∧ Rd_entry_d y z π :=
     (read x y).trans (and_iff_right_of_imp fun ⟨_,xz,_⟩ => a.2.1.1.input_mem_of_pairMember xz)
   obtain_dep ⟨c,E,d,F,sn,sw,m⟩ := e
@@ -45,7 +45,7 @@ theoremₛ Lr_stage_d.factor_l :
   have elem := smap_factor_l I Z m m' fn (by
     intro x y z xy yz
     obtain_dep ⟨u,xu,yu⟩ := (law x y).mp xy
-    exact b.2.1.1.1.2 y u z yu yz ▸ xu)
+    balance [b.2.1.1.1.2])
   refine ⟨τ,⟨c,E,c',E',sn,sn',elem⟩,⟨ci.ordinal,ci.source,cj.ordinal,
     (law i j).mpr ⟨μ,ci.image,cj.image⟩,fun e => KP.mem_irrefl_d k j (e ▸ ij),?_⟩,law⟩
   exact fun x xi => (law x x).mpr ⟨x,ci.fixed x xi,cj.fixed x (cj.ordinal.transitive i ij x xi)⟩
@@ -62,7 +62,7 @@ theoremₛ Lr_stage_d.gap_l (gap : ∃ a, M.mem a j ∧ Lr_above_d k μ i H a)
     ((right.2.1.2.2.2 z j y μ zy right.2.2.2.image).mp zj)
   rcases KP.ordinal_trichotomy_l k right.2.2.2.ordinal oz with eq | lt | gt
   · exact eq ▸ xj
-  · exact oz.transitive j lt x xj
+  · balance [oz.transitive]
   · exact (low gt).elim
 
 end YesMetaZFC.SetTheory

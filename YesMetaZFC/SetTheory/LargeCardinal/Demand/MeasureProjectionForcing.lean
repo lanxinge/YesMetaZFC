@@ -76,12 +76,12 @@ theoremₛ rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ}
   obtain_dep ⟨C,D,L,f,H,S,U',letters,words',pull,tree',small',pool',truth'⟩ :=
     rq_real_projection_l Z CM hw pair digits words tree small pool truth
   obtain_dep ⟨Λ₀,V₀,H₀,S₀,p₀,w₀,t₀,neg₀,force₀⟩ :=
-    rq_bounded_complement_l CM hw pair₀ words₀ tree₀ small₀ pow size oκ wκ τκ pool₀ truth₀
+    (fillₛ rq_bounded_complement_l via [pair₀])
   obtain_dep ⟨Λ,V₁,H₁,S₁,p₁,w₁,t₁,neg₁,force₁⟩ :=
-    rq_bounded_complement_l CM hw letters.new words' tree' small' pow size oκ wκ τκ pool' truth'
+    (fillₛ rq_bounded_complement_l via [letters.new])
   obtain_dep ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
   obtain_dep ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
-  have wE := image_omega_kp_l e ei ef Z KE hw
+  haveₛ wE := image_omega_kp_l via [Z]
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw wE (ZFC.dc_l I CM hw)
     pair₀ p₀ letters.new p₁ words₀ w₀ words' w₁ tree₀ t₀ tree' t₁
     (fun x hx => (same x hx).trans (letters.projection_l Z hw words words' pull hx).symm)

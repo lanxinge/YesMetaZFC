@@ -38,7 +38,7 @@ theoremₛ nonstandard_code_m {T U : Nonlogical.BasicSetTheory.SetTheory}
   intro n he
   have hn : (P.code n ψ).TrueIn N := by
     apply (binary_satisfies P.graph.condition (Env.empty : Env N [] [])
-      (finite_numeral_term n) (IntrinsicQuotation.quote ψ)).mpr
+      numₘ(n) (IntrinsicQuotation.quote ψ)).mpr
     subst p
     exact hc
   cases h : P.checked n ψ with

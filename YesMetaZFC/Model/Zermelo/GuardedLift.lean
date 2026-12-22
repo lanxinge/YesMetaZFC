@@ -34,7 +34,7 @@ theoremₛ gl_mem (a b : V.{u}) : gl_lift a ∈ gl_lift b ↔ a ∈ b := by
 /-- 旧载体在高层中的实际集合，作为升层公式的量词范围。 -/
 noncomputable def gl_space : V.{u+1} := .sup V.{u} gl_lift
 
-noncomputable def gl_env {b f} (ρ : Env.{u} b f) : Env.{u+1} b f where
+noncomputable defₛ gl_env {b f} (ρ : Env.{u} b f) : Env.{u+1} b f where
   boundVal i := gl_lift (ρ.boundVal i)
   freeVal i := gl_lift (ρ.freeVal i)
 
@@ -55,7 +55,7 @@ noncomputable def gl_form {b f} : Formula ℒ b f → Formula ℒ b (.set :: f)
   | .existsE .set p => .existsE .set (.conj
       (.rel .membership (.cons (.bvar .here) (.cons (.fvar .here) .nil))) (gl_form p))
 
-theoremₛ gl_tm {b f s} (t : Term ℒ b f s) (ρ : Env.{u} b f) (a : V.{u+1}) :
+theoremₛ gl_tm {b f s} (t : Term ℒ b f s) (ρ) (a : V.{u+1}) :
     (t.weakenFree SetSort.set).eval ((gl_env ρ).pushFree a) = gl_lift (t.eval ρ) := by
   cases t with
   | bvar _ | fvar _ => rfl
@@ -110,7 +110,7 @@ theoremₛ gl_sat .. (φ : Formula ℒ b f) (ρ) :
       exact st_use h (fun ⟨y, h⟩ => nn_in ⟨gl_lift y, V.elem_mem gl_space y,
         (sat_congr (gl_form φ) (gl_push ρ y gl_space)).mpr ((ih (ρ.pushBound y)).mpr h)⟩)
 
-noncomputable def gl_args {b f} (ρ : Env.{u} b f) (x y : V.{u}) : Env.{u} b (.set :: .set :: f) :=
+noncomputable defₛ gl_args .. (ρ) (x y : V.{u}) : Env.{u} b (.set :: .set :: f) :=
   (ρ.pushFree x).pushFree y
 
 theoremₛ gl_bind .. (ρ) (x y : V.{u}) (x' y' : V.{u+1})
@@ -172,7 +172,7 @@ theoremₛ gl_abs .. (φ a ρ) :
         (sat_congr (gl_form φ) (gl_push ρ y (gl_lift a))).mpr ((ih (ρ.pushBound y)).mpr h)⟩)
 
 /-- 保留全部关系见证的显式池，不选取代表。 -/
-noncomputable def gl_pool {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
+noncomputable defₛ gl_pool .. (φ : Formula ℒ b (.set :: .set :: f)) (ρ)
     (a : V.{u}) : V.{u+1} :=
   .sup {y : V.{u} // ∃ x, x ∈ a ∧ sat φ (gl_args ρ x y)} (fun y => gl_lift y.val)
 

@@ -36,11 +36,11 @@ theoremₛ Ew_raw_d.coefficients_l (hw : M.IsOmega ω) (raw : Ew_raw_d ω d ζ X
     refine ⟨f,fx,⟨p,n,a,ip,tag⟩,?_⟩
     rintro v ⟨q,_,_,iq,code⟩
     obtain rfl := (fn0_function_l k line).1.2 _ _ _ ip iq
-    exact (tag.unique_l code).2.2
+    balance [tag.unique_l]
   obtainₛ E,ran := ⟪ranₛ(T)⟫ via fn
   have size : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   exact ⟨E,fun f h => ((ran f).mp h).elim fun _ e => fn.output_mem_of_pairMember e,
-    ZF.range_size_l I Z (hw.isOrdinal k) size fn ran,fun i p n a f ip tag =>
+    (fillₛ ZF.range_size_l via [hw.isOrdinal k]),fun i p n a f ip tag =>
       (ran f).mpr ⟨i,(read i f).mpr ⟨(line.bound_l ip).1,p,n,a,ip,tag⟩⟩⟩
 
 variable (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
@@ -57,7 +57,7 @@ theoremₛ Ew_raw_d.descent_cofinal_l (fl : Fn0_d ω G L) (desc : Wf_desc_d R L)
   apply Classical.byContradiction
   intro unc
   obtain_dep ⟨E,sub,size,coeff⟩ := raw.coefficients_l Z hw fl
-  obtain_dep ⟨h,hx,fn,cover⟩ := gen.countable_bound_l Z hw ld lb lv ht db num cut rv unc sub size
+  obtain_dep ⟨h,hx,fn,cover⟩ := fillₛ gen.countable_bound_l via []
   obtain_dep ⟨i,p,ip,miss⟩ := fillₛ raw.escape_l via [(fn0_function_l k fn).1]
   obtain_dep ⟨n,a,f,tag,_⟩ := (raw.node p).mp (fl.bound_l ip).2
   obtain_dep ⟨t,tf⟩ := cover f (coeff i p n a f ip tag)

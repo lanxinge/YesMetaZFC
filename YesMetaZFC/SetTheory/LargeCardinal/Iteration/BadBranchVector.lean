@@ -42,10 +42,10 @@ theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
     letₛ (point) f := ⟪b ∈ D ↦ a ∈ θ | It_vector_read_d(F, i, b, a)⟫ using I with fn, read
     · intro b db
       obtain_dep ⟨bB, ib⟩ := (dom b).mp db
-      obtain_dep ⟨h, _, bh⟩ := ff.2.2 b bB
+      chaseₛ [ff] at b as ⟨h, _, bh⟩
       have hb := law b h bh
       obtain_dep ⟨A, fh⟩ := hb.1.1
-      obtain_dep ⟨a, _, ia⟩ := fh.2.1 i ib
+      chaseₛ [fh] at i as ⟨a, _, ia⟩
       refine ⟨a, hb.2 i a ia, ⟨h, bh, ia⟩, ?_⟩
       intro c hc
       obtain_dep ⟨g, bg, ic⟩ := hc
@@ -56,7 +56,7 @@ theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
     obtain_dep ⟨_,h,bh,ia⟩ := (read b a).mp ba
     exact (law b h bh).1.2.1 i a ia
   let ξ : Env M 3 := ⟨fun i => [F,θ,B].get i,fun _ => F⟩
-  let χ : BinarySchema 3 := { code := closedₛ it_vector_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let χ : BinarySchema 3 := { code := closedₛ set! (u i F θ B) ⟪⌜it_vector_row_m⌝ₚ(B, θ, F, i, u)⟫ }
   have reads i u : χ.denote ξ i u ↔ It_vector_row_d B θ F i u :=
     readₛ it_vector_row_sat_l Z Z ((ξ.push i).push u) ..
   obtain_dep ⟨C,H,hH,rows⟩ := ZFC.collect_choice_l I CM χ ξ ω (by
@@ -133,23 +133,23 @@ theoremₛ It_desc_vectors_d.transport_l
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pv pv'
   have hω := source.omega
   have hx := source.transitive
-  have map := diagram.elementary i j g c X R d Y S hg ig jg mx.1 my.1
-  have DX := sc_function_domain_mem_l Z hω hx mx source.theory fX ff
+  haveₛ map := diagram.elementary via [mx.1, my.1]
+  haveₛ DX := sc_function_domain_mem_l via [source.theory]
   have subs b (bD : M.mem b D) := ((vectors.bad b).mp ((dom b).mp bD).1).1.subset
-  have jD := ec_real_family_fixed_l Z source closed mx my hy map power size DX subs
+  haveₛ jD := ec_real_family_fixed_l via []
   have sub : M.MemberSubset E D := fun b hb => by
     obtain_dep ⟨bB,jb⟩ := (dom' b).mp hb
     exact (dom b).mpr ⟨bB,((vectors.bad b).mp bB).1.down i j (diagram.map_bound_l Z hg) jb⟩
   obtain_dep ⟨C₀,cX,range⟩ := sc_range_source_l Z hω hx mx source.theory fX
-  obtain_dep ⟨C',cY,im⟩ := map.1.1.2.2 C₀ cX
-  obtain_dep ⟨f',fY,jf⟩ := map.1.1.2.2 f fX
+  chaseₛ [map.1] at C₀ as ⟨C',cY,im⟩
+  chaseₛ [map.1] at f as ⟨f',fY,jf⟩
   have fC := ff.retarget_l (fun {b a} ba => (range a).mpr ⟨b,ba⟩)
   refine_pack ⟨jD,sub,f',C',fY,cY,jf,(map.function_l Z hω hx hy mx my jD im jf).mp fC,?_⟩
   intro b a ba
   have bD := sub b (fh.bound_l ba).1
-  obtain_dep ⟨x,_,bx⟩ := ff.2.1 b bD
-  obtain_dep ⟨y,xy,ay⟩ := vectors.drops i j u v D E f h b x a g ij hg iu jv pu pv bx ba
-  have jb := ec_subset_omega_fixed_l Z hω hx hy mx my map source.omega_mem (hx D DX b bD) (subs b bD)
+  chaseₛ [ff] at b as ⟨x,_,bx⟩
+  obtain_dep ⟨y,xy,ay⟩ := fillₛ vectors.drops via []
+  haveₛ jb := ec_subset_omega_fixed_l via [source.omega_mem, hx D DX b bD, subs b bD]
   exact ⟨y,(map.entry_l Z hω hx hy mx my jb xy jf).mp bx,ay⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

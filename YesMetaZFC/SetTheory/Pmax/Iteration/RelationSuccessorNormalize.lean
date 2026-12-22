@@ -26,7 +26,7 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kX.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => eq z.val z.property))
   let d : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨κ,κX⟩
-  obtain_dep ⟨ft,bd,ot,old,read,small⟩ := il_rel_ultra_read_l Z hw src κX kX th unif power
+  obtain_dep ⟨ft,bd,ot,old,read,small⟩ := fillₛ il_rel_ultra_read_l via []
   have source : Rt_source_d I X R E t P := by
     balance via [power]
   obtain_dep ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := κ) src
@@ -49,21 +49,21 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     (fun a b eq => ((id a b).mp eq).2 ▸ Iff.rfl) source read old
   obtain_dep ⟨G,family,all⟩ := smdl_function_family_l Z src ext d fu ud
   have ne : ∃ g, M.mem g G := by
-    obtain_dep ⟨x,hx⟩ := small.model.code.2.1
+    obtainₛ x from small.model.code.2.1
     obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp hx
-    obtain_dep ⟨_,Y,k,fn,_⟩ := (small.family f).mp (small.model.map.projection.input_mem_of_pairMember fx)
+    obtain_dep ⟨_,Y,k,fn,_⟩ := (small.family f).mp (by chaseₛ [small.model.map.projection])
     exact (all Y k fn).imp fun _ h => h.1
   obtain_dep ⟨b,r,C,S,model⟩ := rp_model_exists_l I Z ultra.base (fun g hg => ((family g).mp hg).1) ne R
   obtain_dep ⟨j',elem,rows⟩ := rc_constant_embedding_l Z hw src ext th d unif fu ud sets ultra family model
   have codeFamily : Rc_family_d I X R D κ u G := (rc_family_native_l I src.2.1 kX.1 d fu).mpr family
   have power' : Il_rel_ultra_d I ω c X R κ H D u Q W b G r C S j' :=
     ⟨fu,ud,uOnto,sets,ultra,read',codeFamily,model,elem,rows⟩
-  obtain_dep ⟨_,_,_,_,_,large⟩ := il_rel_ultra_read_l Z hw src κX kX th unif power'
+  obtain_dep ⟨_,_,_,_,_,large⟩ := fillₛ il_rel_ultra_read_l via [power']
   have kk := (id κ κ).mpr ⟨κX,rfl⟩
   obtain_dep ⟨_,l,_,lb,le,_,_,square⟩ := il_rel_ult_iso_l Z hw src src ei bi kk ext ft fu bd ud ot uOnto
     (fn0_function_l kp ftD) (fun x hx => (td x hx).imp fun _ h => ⟨(ftD.bound_l h).1,h⟩)
     (fun s y x w sy sx yw => chart s x y w sx sy yw) old.base ultra.base traces small large
-  obtainₛ k, kb, back := ⟪invₛ(l)⟫ via lb
+  obtainₛ k, kb, back := ⟪invₛ(l)⟫
   have ek := smap_of_iso_l I Z hw model.code small.model.code kb (fun x y s t xs yt =>
     (le.relation_l I Z hw small.model.code model.code ((back x s).mp xs) ((back y t).mp yt)).symm)
   obtain_dep ⟨ν',eν,spec⟩ := smap_comp_l I Z ek rename
@@ -77,11 +77,11 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     refine ⟨comp.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
       obtain_dep ⟨b,xb,by₀⟩ := (comp.2 x y).mp xy
-      obtain_dep ⟨z,zC,xz⟩ := elem.1.1.2.2 x (small.elementary.1.1.input_mem_of_pairMember xb)
-      exact ⟨z,xz,(spec z y).mpr ⟨zC,b,backConst xb xz,by₀⟩⟩
+      chaseₛ [elem.1, (small.elementary.1.1.input_mem_of_pairMember xb)] at x as ⟨z,zC,xz⟩
+      balance via []
     · rintro ⟨z,xz,zy⟩
       obtain_dep ⟨_,b,zb,by₀⟩ := (spec z y).mp zy
-      obtain_dep ⟨a,_,xa⟩ := small.elementary.1.1.2.2 x (elem.1.1.input_mem_of_pairMember xz)
+      chaseₛ [small.elementary.1] at x as ⟨a,_,xa⟩
       chaseₛ
   balance via []
 
@@ -100,12 +100,12 @@ theoremₛ il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}
   constructor
   · intro h
     obtain_dep ⟨q,D,t,A,U,a,F,p,B,T,j,ν,cut,id,gen,power,target,bij,rename,comp⟩ :=
-      il_succ_normalize_l Z hw src κX kX th unif h
+      (fillₛ il_succ_normalize_l via [])
     let u : Fin 12 → M.Domain := fun i => [q,D,t,A,U,a,F,p,B,T,j,ν].get i
     have dx : M.MemberSubset D X := fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
     obtain_dep ⟨v,sv,check⟩ := il_succ0_archive_l Z hw src kX.1 prod ops codes sizeX (u := u)
       gen power target bij rename comp
-    obtainₛ i, di := ⟪D ↪ X⟫ using I via dx
+    obtainₛ i, di := ⟪D ↪ X⟫ using I
     obtain_dep ⟨f,xf⟩ := sizeX
     exact_pack ⟨u,v,ZF.exists_compositionInjection Z I di xf,cut,id,sv,check⟩
   · rintro ⟨u,v,_,_,_,_,check⟩

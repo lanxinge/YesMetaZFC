@@ -36,11 +36,10 @@ theoremₛ sc_binary_relation_l {ω c X R E F n r i j f} (hω : M.IsOmega ω)
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hsi : s ≠ i := fun e => ir i (e ▸ his)
   have hsj : s ≠ j := fun e => ir j (e ▸ hjs)
-  let φ : Formula 1 3 := kpair0_m .newest (.bound 1) (.bound 2)
+  let φ := set! (p x y) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   let a : Fin 3 → M.Domain := Fin.cases s (Fin.cases i (fun _ => j))
   obtain_dep ⟨n₁, F₁, r₁, b₁, read₁⟩ := sfm_template_l I hZF hω hF φ
-    (by simp -implicitDefEqProofs [φ]) a hσ
-    (Fin.cases step.predecessor_mem (Fin.cases (into i his) (fun _ => into j hjs)))
+    (by closedₛ) a hσ (by rowₛ [step.predecessor_mem, into i his, into j hjs])
   obtain_dep ⟨n₂, F₂, r₂, b₂, read₂⟩ := sfm_and_l I hZF hω b₁.program b₁.root (b₁.span r hr)
   obtain_dep ⟨n₃, F₃, r₃, b₃, read₃⟩ := sfm_ex_l I hZF hω b₂.program hj b₂.root
   obtain_dep ⟨m, G, k, build, read⟩ := sfm_ex_l I hZF hω b₃.program hi b₃.root
@@ -73,7 +72,7 @@ theoremₛ sc_binary_relation_l {ω c X R E F n r i j f} (hω : M.IsOmega ω)
       obtain_dep ⟨w, uw, _⟩ := senv_update_exists_l I hZF fv hj y.property
       exact ⟨x.val, v, x.property, uv, (read₃ X R E v ((hE v).mpr fv)).mpr
         ⟨y.val, w, y.property, uw, by balance [Iff.mpr, matrix]⟩⟩
-  obtain_dep ⟨Q, hQ, sep⟩ := separate E G m k s f P.val hE build.program build.root hs hf P.property
+  obtain_dep ⟨Q, hQ, sep⟩ := fillₛ separate .. hE build.program build.root hs hf P.property
   let Q₀ : N.Domain := ⟨Q, hQ⟩
   have spec (p : N.Domain) : N.mem p Q₀ ↔ N.mem p P ∧ ∃ x y : N.Domain,
       KPair_d N p x y ∧ Sbin_d I X R E F n r i j f x.val y.val := by

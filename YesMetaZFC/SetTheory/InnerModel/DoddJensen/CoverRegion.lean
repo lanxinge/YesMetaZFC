@@ -54,14 +54,13 @@ theoremₛ pull_region_l {H} (hh : H_d J u H) :
   obtain_dep ⟨T, b, tc, bu, small⟩ := (hh a).mp ((m.mem_l Z hw xy sg).mp xs)
   have th : M.mem T.val H.val := (hh T).mpr
     (ZF.hmem_of_subset_l J W lu tc.1 (fun _ h => h) bu small)
-  let φ : Formula 1 2 := Formula.existsMem .newest
-    (.conj (Formula.isTransitive .newest) (.mem (.bound 2) .newest))
-  let ρ (p q : M.Domain) : Env M 2 := ⟨Fin.cases p (fun _ => q), fun _ => p⟩
+  let φ := set! (x y) ⟪∃ z ∈ x, Trans(z) ∧ y ∈ z⟫
+  let ρ (p q : M.Domain) := envₛ[p, q]
   have sat p q : Formula.satisfies (ρ p q) φ ↔ ∃ z, M.mem z p ∧ M.TransitiveSet z ∧ M.mem q z := by
     simp only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
       Formula.satisfies_mem_iff]; rfl
   have eq := m.delta_l Z hw φ ((Formula.existsMem_freeClosed ..).mpr ⟨rfl, (Formula.isTransitive_freeClosed _ rfl), rfl, rfl⟩)
-    (.existsMem _ (.conj (Formula.isTransitive_delta0 _) (.mem ..))) (ρ S x) (ρ H.val y) (Fin.cases sg (fun _ => xy))
+    (.existsMem _ (.conj (Formula.isTransitive_delta0 _) (.mem ..))) (ρ S x) (ρ H.val y) (by rowₛ)
   have tr := (tc.image_l (ZF.models_kpi_l W) (ZF.models_kpi_l Z) Subtype.val im.inj im.full).1
   obtain_dep ⟨P, ps, tp, xp⟩ := (sat S x).mp (eq.mpr ((sat H.val y).mpr ⟨T.val, th, tr, tc.2.1⟩))
   obtain_dep ⟨Q, pq⟩ := m.value_l (h.subLevel _ (sub P ps))
@@ -74,7 +73,7 @@ theoremₛ enter_l {H S : M.Domain} {a : D.Domain} {T Q x}
     (sh : Rd_entry_d S H j) (reg : Dj_region_d k ω τ H) (ae : M.mem a.val η)
     (sq : M.IsCartesianProduct I Q a.val a.val) (agree : Dj_agree_d k ω a.val Q A)
     (tr : M.TransitiveSet T) (sm : Dj_small_d k ω a.val T) (xt : M.mem x T) : M.mem x S := by
-  obtain_dep ⟨ta, β, P, ab, tp, trans, small⟩ := h.transitive_l Z hw ut card ae sq agree tr sm
+  obtain_dep ⟨ta, β, P, ab, tp, trans, small⟩ := fillₛ h.transitive_l via []
   have m := h.toLr_map_d
   obtain_dep ⟨y, xy⟩ := m.value_l (h.subLevel x (h.transLevel T ta x xt))
   exact (m.mem_l Z hw xy sh).mpr ((reg y).mpr
@@ -86,7 +85,7 @@ theoremₛ region_l {H T v} (hh) (ve : v.val = η) (ht : H_d J v T)
     (bases : ∀ a, D.mem a v → ∃ (b : D.Domain) (Q : M.Domain), D.mem b v ∧ D.CardinalLessOrEqual J a b ∧
       M.IsCartesianProduct I Q b.val b.val ∧ Dj_agree_d k ω b.val Q A) :
     Rd_entry_d T.val H.val j ∧ M.MemberSubset T.val A := by
-  obtain_dep ⟨S, sh, _, sub, small⟩ := h.pull_region_l Z hw ut card hh
+  obtain_dep ⟨S, sh, _, sub, small⟩ := fillₛ h.pull_region_l via []
   have lhs : Dj_region_d k ω η T.val := ve ▸ dj_region_l Z hw ht
   have rhs : Dj_region_d k ω τ H.val := ut ▸ dj_region_l Z hw hh
   have eq : S = T.val := by
@@ -100,8 +99,8 @@ theoremₛ region_l {H T v} (hh) (ve : v.val = η) (ht : H_d J v T)
     have im := dj_core_inner_l Z ω
     have tr := (tc.image_l (ZF.models_kpi_l W) (ZF.models_kpi_l Z) Subtype.val im.inj im.full).1
     have be : M.mem b.val η := ve ▸ (show M.mem b.val v.val from bv)
-    exact h.enter_l Z hw ut card sh rhs be sq agree tr size tc.2.1
-  exact ⟨eq ▸ sh, eq ▸ sub⟩
+    exact fillₛ h.enter_l via [tc.2.1]
+  balance via []
 
 theoremₛ successor_region_l {v d} (ve) (dk : d.val = κ)
     (next : D.IsHartogsNumber J v d) {Q}

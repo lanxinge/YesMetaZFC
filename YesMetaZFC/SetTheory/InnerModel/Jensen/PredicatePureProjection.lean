@@ -42,7 +42,7 @@ theoremₛ rth_capture_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
   obtain_dep ⟨t,tc,query⟩ := rth_eval_query_l Z hw tr cl wx hs
   obtain_dep ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.2.1 iw dw
   obtainₛ E,space := ⟪b ⟶ X⟫ using I
-  have good := h.correct_l Z ha.2.1 bound space hw ot tx tr cl bw query low
+  haveₛ good := h.correct_l via [ha.2.1]
   -- 原参数列用默认值填满，再限制到程序的全部读写槽。
   obtain_dep ⟨f,fill,fn⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
   obtainₛ v,cut := ⟪f ↾ b⟫ using I
@@ -66,21 +66,19 @@ theoremₛ rth_capture_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
     constructor
     · intro yes
       obtain_dep ⟨y,up,_⟩ := senv_update_exists_l I Z vf ib xx
-      exact ⟨y,up,(val up).mp yes⟩
-    · exact fun ⟨_,up,yes⟩ => (val up).mpr yes
+      balance via []
+    · balance via []
   exact eq.symm ▸ cx
 
 /-- 原程序的根号再加一就是首次缺失下标的一个上界。 -/
-theoremₛ rth_drop_bound_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
-    (sn : M.IsSetFunctionFromTo I s δ X) (ux : M.mem u X) (iw : M.mem i ω)
-    (read : ∀ x, M.mem x W ↔ M.mem x κ ∧ Ssk_wit_d I ω c X u a i s x)
-    (out : ¬ M.mem W X) (rn : M.SuccessorOf n r) :
+theoremₛ rth_drop_bound_l (ha dw sn ux iw read)
+    (out : ¬ M.mem W X) (rn) :
     ∃ j D ρ, M.MemberSubset j n ∧ Rth_drop_d k ω c X θ κ j D ρ := by
   have ow := hw.isOrdinal k
   have ok := ot.mem kt
   have wk : M.MemberSubset ω κ := by
     rcases KP.ordinal_trichotomy_l k ow ok with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact ok.transitive _ lt
     · have fin : Finite_d I ω κ := ⟨κ,gt,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
       have sub : M.MemberSubset W κ := fun x h => ((read x).mp h).1
@@ -106,7 +104,7 @@ theoremₛ rth_drop_bound_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
       have kr := high h ((ow.mem nw).transitive _ jn) (fun jb => no ⟨j,jb⟩)
       exact KP.ordinal_mem_transitive_of_subset_l k ow ok wk (h.unfold_l.2.1.ordinal_l ot).transitive kr
     have ks := high g (fun _ h => h) (fun h => no ⟨n,h⟩)
-    exact out (rth_capture_l Z hw ot tr cl tx hs kt ha dw sn ux iw read rn g large (g.unfold_l.2.1.2 κ ks))
+    exact out (fillₛ rth_capture_l via [g.unfold_l.2.1.2 κ ks])
   obtain_dep ⟨j,jb,least⟩ := KP.mem_minimal_exists_d k hit
   obtain_dep ⟨jw,jn,D,ρ,g,rk⟩ := (cut j).mp jb
   refine ⟨j,D,ρ,jn,g,rk,?_⟩
@@ -115,10 +113,10 @@ theoremₛ rth_drop_bound_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
 
 /-- 内部可定义的 κ 子集在载体外时，存在最小的纯理论缺失级。
     对解释谓词不要求截取封闭性。 -/
-theoremₛ Ra_def_subset_d.project_l (h : Ra_def_subset_d I ω c X κ W) (out : ¬ M.mem W X) :
+theoremₛ Ra_def_subset_d.project_l (h : Ra_def_subset_d I ω c X κ W) (out) :
     ∃ n D ρ, Rth_drop_d k ω c X θ κ n D ρ := by
   obtain_dep ⟨a,m,F,r,b,s,u,i,ha,bw,sn,ux,iw,read⟩ := h
   obtain_dep ⟨n,rn,_⟩ := hw.1.2 r ((hw.isOrdinal k).transitive _ ha.2.1.1 _ ha.2.2)
-  balance via [rth_drop_bound_l Z hw ot tr cl tx hs kt ha bw sn ux iw read out rn]
+  balance via [(fillₛ rth_drop_bound_l via [])]
 
 end YesMetaZFC.SetTheory.InnerModel

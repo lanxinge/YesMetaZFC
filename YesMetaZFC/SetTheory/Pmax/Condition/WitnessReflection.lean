@@ -71,13 +71,13 @@ noncomputable def co_rw_trace_l (i : Fin 9) : Fin 49 :=
 private noncomputable def co_rw_witness_l (i : Fin 6) : Fin 49 :=
   [co_rw_new_l 1,co_rw_new_l 6,co_rw_hist_l 23,co_rw_new_l 2,co_rw_new_l 7,co_rw_old_l 3].get i
 
-private noncomputable def co_rw_body_m (ψ : Co_matrix_m 2) : Kh_form_m 49 :=
+private noncomputable defₛ co_rw_body_m (ψ : Co_matrix_m 2) : Kh_form_m 49 :=
   .conj (Kh_form_m.of_formula_l co_rw_support_m co_rw_support_closed_l)
     (.conj (kh_rename_m co_base_hc_m co_rw_local_l) (.conj (kh_rename_m co_iterable_hc_m co_rw_iter_l)
       (.conj (kh_rename_m co_trace_hc_m co_rw_trace_l) (kh_rename_m (co_witness_hc_m ψ) co_rw_witness_l))))
 
 /-- K5 只反射这一条存在句。原强迫、泛型和未坍塌的见证均未进入自由参数。 -/
-noncomputable def co_witness_reflect_m (ψ : Co_matrix_m 2) : Kh_form_m 11 := kh_exists_n_m 38 (co_rw_body_m ψ)
+noncomputable defₛ co_witness_reflect_m (ψ) : Kh_form_m 11 := kh_exists_n_m 38 (co_rw_body_m ψ)
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -113,7 +113,7 @@ private theoremₛ co_rw_support_sat_l (w : Fin 49 → M.Domain) :
       (show M.mem (w (co_rw_hist_l (co_rw_fixed_l i))) (w (co_rw_hist_l 28)) from (p i).symm ▸ pins i),
       seed,g,(co_inj0_iff_l K).mpr inj,b,ns⟩
 
-private theoremₛ co_rw_body_truth_l {ω Ω A} (ψ : Co_matrix_m 2) (w)
+private theoremₛ co_rw_body_truth_l {ω Ω A} (ψ w)
     (own : ∀ i, Hmem_d I Ω (w i)) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (ew : w (co_rw_old_l 0) = ω)
     (pair : M.IsCartesianProduct I (w (co_rw_old_l 8)) ω ω)
@@ -126,11 +126,11 @@ private theoremₛ co_rw_body_truth_l {ω Ω A} (ψ : Co_matrix_m 2) (w)
       Kh_truth_d A (Hmem_d I Ω) co_trace_hc_m (w ∘ co_rw_trace_l) ∧
       Co_witness_in_d K ψ (w (co_rw_new_l 1)) (w (co_rw_new_l 6)) (w (co_rw_hist_l 23))
         (w (co_rw_new_l 2)) (w (co_rw_new_l 7)) (w (co_rw_old_l 3)) := by
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
+  obtainₛ H from ZF.h_exists_l I Z (hΩ.isCardinal Z I)
   have tr x (hx : Hmem_d I Ω x) y (hy : M.mem y x) : Hmem_d I Ω y :=
     (hH y).mp (ZF.h_transitive_l I Z hH x ((hH x).mpr hx) y hy)
-  have guard := (kh_delta0_truth_l Z.1 A tr co_rw_support_m co_rw_support_closed_l co_rw_support_delta_l w own
-    (own 0)).trans (co_rw_support_sat_l CM w)
+  have guard := (fillₛ kh_delta0_truth_l via
+    [Z.1, A, co_rw_support_closed_l, co_rw_support_delta_l, own 0]).trans (co_rw_support_sat_l CM w)
   have base := co_base_hc_truth_l CM (A := A) hw hΩ pair letters (p := w (co_rw_new_l 0))
     (X := w (co_rw_new_l 1)) (J := w (co_rw_new_l 2)) (a := w (co_rw_new_l 3)) (c := w (co_rw_new_l 4))
     (R := w (co_rw_new_l 5)) (k := w (co_rw_new_l 6))
@@ -183,8 +183,7 @@ theoremₛ co_witness_reflect_iff_l {ω Ω A} (wf : WellFounded M.mem) (hw hΩ �
         Co_iterable_d Z ω Ω (a 1) (w (co_rw_new_l 4)) (w (co_rw_new_l 6)) (w (co_rw_new_l 2)) := by
     have eq : (w ∘ co_rw_iter_l) = (fun i : Fin 7 =>
         [ω,a 9,a 10,a 1,w (co_rw_new_l 6),w (co_rw_new_l 2),w (co_rw_new_l 4)].get i) :=
-      funext (Fin.cases ((fix 0).trans aw) (Fin.cases (fix 9) (Fin.cases (fix 10) (Fin.cases (fix 1)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => j.elim0)))))))
+      by rowₛ [(fix 0).trans aw, fix 9, fix 10, fix 1]
     exact eq.symm ▸ co_base_iter_hc_l CM wf hw hΩ zero base pair letters codes
   change Kh_truth_d A (Hmem_d I Ω) (kh_exists_n_m 38 (co_rw_body_m ψ)) ρ.bound ↔ _
   rw [kh_exists_n_truth_l]
@@ -216,7 +215,7 @@ theoremₛ co_rw_source_hc_l {ω Ω z p x P L C} (hw hΩ) (zero : ∀ y, ¬ M.me
   obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hH wΩ
   have pH := co_condition_hc_l Z hw reg.isLimitOrdinal wΩ hH Q
   have dH := (hH Q.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal Q.transitive (fun _ h => h) wΩ Q.count)
@@ -224,19 +223,16 @@ theoremₛ co_rw_source_hc_l {ω Ω z p x P L C} (hw hΩ) (zero : ∀ y, ¬ M.me
   have RH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := Q.R) (fun t ht => by
     obtain_dep ⟨a,b,ab⟩ := Q.src.1.2.2.1 t ht
     obtain_dep ⟨ha,hb,_⟩ := (Q.src.2 a b).mp ⟨t,ab,ht⟩
-    exact ⟨a,ha,b,hb,ab⟩)
+    balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH Q.src.1.1 dH RH
   have PH := ZFC.h_product_l CM hw reg wΩ hH wH wH pair
-  obtain_dep ⟨LH,CH⟩ := co_iter_syntax_hc_l CM hw reg wΩ hH pair ops codes
+  obtain_dep ⟨LH,CH⟩ := fillₛ co_iter_syntax_hc_l via []
   obtain_dep ⟨o,ho,ow⟩ := hw.1.1
   have ez := Z.1.eq_of_same_members o z fun a => iff_of_false (ho a) (zero a)
   have zH := ZF.h_transitive_l I Z hH ω wH z (ez ▸ ow)
   intro i
   apply (hH _).mp
-  exact Fin.cases wH (Fin.cases zH (Fin.cases pH (Fin.cases (inH x xQ)
-    (Fin.cases cH (Fin.cases (inH _ Q.k.property)
-      (Fin.cases (inH _ Q.J.property) (Fin.cases (inH _ Q.a.property)
-        (Fin.cases PH (Fin.cases LH (Fin.cases CH fun i => i.elim0)))))))))) i
+  revert i; rowₛ [inH x xQ, inH _ Q.k.property, inH _ Q.J.property, inH _ Q.a.property]
 
 /-- 实际准备输出直接实现反射句，原档案各坐标和见证取值都逐项保留。 -/
 theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
@@ -263,14 +259,14 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
   obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
-  have qH := co_condition_hc_l Z hw reg.isLimitOrdinal wΩ hH (d.condition_l CM code)
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
+  haveₛ qH := co_condition_hc_l via [reg.isLimitOrdinal, d.condition_l CM code]
   have dH := (hH d.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal d.transitive (fun _ h => h) wΩ d.count)
   have inH (x) (hx : M.mem x d.D) := ZF.h_transitive_l I Z hH d.D dH x hx
   have RH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := d.R) (fun t ht => by
     obtain_dep ⟨a,b,ab⟩ := d.src.1.2.2.1 t ht
     obtain_dep ⟨ha,hb,_⟩ := (d.src.2 a b).mp ⟨t,ab,ht⟩
-    exact ⟨a,ha,b,hb,ab⟩)
+    balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH d.src.1.1 dH RH
   have row : ∀ j, M.mem (u j) H := Fin.cases qH (Fin.cases dH
     (Fin.cases (inH _ d.J.property) (Fin.cases (inH _ d.a.property) (Fin.cases cH
@@ -285,9 +281,7 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
   have cc := scode_unique_l I Z.1 d.program.2.2 codes
   have align (i : Fin 11) :
       v (co_rw_pin_l i) = ([ω,z,Q.c,Q.k.val,Q.J.val,Q.a.val,P,L,C,d.k.val,d.a.val].get i) :=
-    Fin.cases d.archive_omega (Fin.cases hz (Fin.cases hc (Fin.cases hk (Fin.cases hJ (Fin.cases ha
-      (Fin.cases pp (Fin.cases ll (Fin.cases cc (Fin.cases d.height_eq.symm
-        (Fin.cases d.parameter_eq.symm fun i => i.elim0)))))))))) i
+    by revert i; rowₛ [d.archive_omega, d.height_eq.symm, d.parameter_eq.symm]
   have trEq : (w ∘ co_rw_trace_l) = (fun i : Fin 9 => [ω,P,L,C,z,d.k.val,d.J.val,d.c,d.A₀].get i) :=
     funext (by rowₛ)
   refine_pack ⟨w,old,small,?_,⟨d.condition_l CM code,(new 1).symm,(new 2).symm,(new 3).symm,

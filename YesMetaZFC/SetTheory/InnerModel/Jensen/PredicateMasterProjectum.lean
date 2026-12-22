@@ -45,7 +45,7 @@ private theoremₛ Ra_mp_row_d.inject_l (Z : M.Models ZF) {B ρ X J ω e q q' z}
   subst n'
   have eq := fold.1.eq Z.1 fold'.1
   subst l'
-  have eq := fold.injective_l Z hw nw inj fold'
+  haveₛ eq := fold.injective_l via [fold']
   subst s'
   have eq := kpair_unique_l M Z.1 kt kt'
   subst t'
@@ -65,25 +65,25 @@ private theoremₛ ra_mp_legal_l (Z) {ω A β B ρ X J e q x t j s n}
   have ωρ := ra_limit_omega_l Z hw lim
   have low y (yr : M.mem y ρ) := ((height y).mp yr).1
   have jB := low j (ωρ j jw)
-  have sB := rd_finite_seq_mem_l Z hw cl (low x xr) nw (hs.mono_target_l I low)
+  haveₛ sB := rd_finite_seq_mem_l via [low x xr, hs.mono_target_l I low]
   have tB := cl .opair j s j jB sB jB t (rd_opair_value_l Z.1 kt)
   have qB := cl .opair x t x (low x xr) tB (low x xr) q (rd_opair_value_l Z.1 kq)
-  obtain_dep ⟨l,H,b,fold⟩ := ra_ff_exists_l Z hw zero (ωρ e (num_mem_l Z.1 hw zero)) hX f nw (fn0_of_function_l k hs)
+  obtain_dep ⟨l,H,b,fold⟩ := fillₛ ra_ff_exists_l via [ωρ e (num_mem_l Z.1 hw zero), fn0_of_function_l k hs]
   obtain_dep ⟨l',nl,lw⟩ := hw.1.2 n nw
   have eq := Structure.SuccessorOf.eq Z.1 nl fold.1
   subst l'
   have H' := fn0_function_l k fold.2.2.1
-  have hB' := rd_finite_seq_mem_l Z hw cl (low x xr) lw (H'.mono_target_l I low)
+  haveₛ hB' := rd_finite_seq_mem_l via [low x xr, H'.mono_target_l I low]
   obtain_dep ⟨u,ku⟩ := I.total n b
-  have uX := (hX u).mpr ⟨n,ωρ n nw,b,H'.output_mem_of_pairMember fold.2.2.2.2.1,ku⟩
-  obtain_dep ⟨c,cr,uc⟩ := f.2.2 u uX
+  have uX := (hX u).mpr ⟨n,ωρ n nw,b,by chaseₛ [fold.2.2.2.2.1] ,ku⟩
+  chaseₛ [f] at u as ⟨c,cr,uc⟩
   obtain_dep ⟨v,kv⟩ := I.total j c
   have vX := (hX v).mpr ⟨j,ωρ j jw,c,cr,kv⟩
-  obtain_dep ⟨d,dr,vd⟩ := f.2.2 v vX
+  chaseₛ [f] at v as ⟨d,dr,vd⟩
   obtain_dep ⟨w,kw⟩ := I.total x d
   have wX := (hX w).mpr ⟨x,xr,d,dr,kw⟩
-  obtain_dep ⟨z,zr,wz⟩ := f.2.2 w wX
-  exact ⟨qB,z,zr,x,xr,t,tB,j,jw,s,sB,n,nw,l,lw,H,hB',b,H'.output_mem_of_pairMember fold.2.2.2.2.1,
+  chaseₛ [f] at w as ⟨z,zr,wz⟩
+  exact ⟨qB,z,zr,x,xr,t,tB,j,jw,s,sB,n,nw,l,lw,H,hB',b,by chaseₛ [fold.2.2.2.2.1] ,
     c,cr,d,dr,u,uX,v,vX,w,wX,kq,kt,fold,ku,kv,kw,uc,vd,wz⟩
 
 /-- 缺失主码的序数界是该层第一投影的上界。 -/
@@ -97,7 +97,7 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hY
   rcases KP.ordinal_trichotomy_l k hσ.1 lim.1 with eq | lt | lt
-  · exact eq ▸ fun _ h => h
+  · balance [eq]
   · exact lim.1.transitive σ lt
   exfalso
   have rY : M.mem ρ Y := by
@@ -109,8 +109,8 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
     · exact e.symm ▸ rY
     · balance [tr]
     · exact (KP.mem_irrefl_d k ρ (ωρ ρ g)).elim
-  obtain_dep ⟨β,B,βa,bY,hB,height⟩ := ja_en_prefix_layer_l Z hw oa hY lim rY
-  obtain_dep ⟨X,J,xY,jY,hX,inj⟩ := ja_square_into_l Z hw oa hY lim rY
+  obtain_dep ⟨β,B,βa,bY,hB,height⟩ := fillₛ ja_en_prefix_layer_l via []
+  obtain_dep ⟨X,J,xY,jY,hX,inj⟩ := fillₛ ja_square_into_l via []
   obtain_dep ⟨φ,hφ,cφ,uniform⟩ := ra_mc_formula_l Z hw
   have formula := uniform oa hY hs (ja_value_closed_l K oa hY)
   have test (q : {x // M.mem x Y}) := (formula
@@ -125,8 +125,7 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
   -- 将主码真值与有界的序数编号合为一个 Σ₁ 查询。
   let N := smdl_structure_l I (R := R) hs.1.2.1
   let η : Env N 7 := ⟨fun j => [⟨B,bY⟩,⟨ρ,rY⟩,⟨X,xY⟩,⟨J,jY⟩,⟨ω,ωY⟩,⟨f,fY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩
-  let p : Formula 1 9 := .conj (.mem .newest (.bound 2))
-    (ra_mp_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 1))
+  let p : Formula 1 9 := set! (q z B ρ X J ω e _) ⟪q ∈ B ∧ ⌜ra_mp_row_m⌝ₚ(B, ρ, X, J, ω, e, q, z)⟫
   let arg : Fin 3 → Term 9 := fun j => .bound (([0,3,8] : List (Fin 9)).get j)
   have dp : p.IsDelta0 := .conj (.mem ..) (ra_mp_row_delta_l ..)
   have cp : p.FreeClosed := ⟨⟨rfl,rfl⟩,by balance [ra_mp_row_m_freeClosed, Eq.refl]⟩
@@ -145,12 +144,12 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
       have truth : Formula.satisfies ((η.push z).push q) (φ.bind arg) ↔ M.mem q.val Q := by
         refine (Formula.satisfies_bind_closed_l ⟨φ,cφ⟩ _ (.bound 8) arg).trans
           ((Formula.closed_env_l φ cφ ?_).trans (test q))
-        exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))
+        rowₛ
       refine (read ((η.push z).push q)).trans ((and_congr pure truth).trans ?_)
       exact ⟨fun h => ⟨h.1.1,h.2,h.1.2⟩,fun h => ⟨⟨h.1,h.2.2⟩,h.2.1⟩⟩
     refine (run z).trans ((Formula.satisfies_exists_iff ..).trans ⟨?_,?_⟩)
     · rintro ⟨q,h⟩
-      exact ⟨q.val,(turn q).mp h⟩
+      balance via []
     · rintro ⟨q,b,h⟩
       let x : N.Domain := ⟨q,tr B bY q b⟩
       exact ⟨x,(turn x).mpr ⟨b,h⟩⟩
@@ -158,8 +157,7 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
   have marks z : M.mem z E ↔ M.mem z ρ ∧ ∃ q, M.mem q B ∧ M.mem q Q ∧ Ra_mp_row_d B ρ X J ω f q z :=
     (hE z).trans (and_congr_right fun zr => image ⟨z,tr ρ rY z zr⟩)
   let χ : Delta0UnarySchema 7 := {
-    code := closedₛ (Formula.existsMem (.bound 1)
-      (ra_mp_row_m (.bound 8) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest))
+    code := closedₛ set! (q y ρ X J ω e B) ⟪∃ z ∈ y, ⌜ra_mp_row_m⌝ₚ(B, ρ, X, J, ω, e, q, z)⟫
     delta0 := deltaₛ .existsMem _ (ra_mp_row_delta_l ..) }
   let ξ : Env M 7 := ⟨fun j => [E,ρ,X,J,ω,f,B].get j,fun _ => B⟩
   have cap q : χ.toUnarySchema.denote ξ q ↔ ∃ z, M.mem z E ∧ Ra_mp_row_d B ρ X J ω f q z := by
@@ -171,7 +169,7 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
       obtain_dep ⟨q',_,h,c'⟩ := ((marks z).mp ze).2
       exact (c'.inject_l Z hw inj c) ▸ h,fun h => by
       obtain_dep ⟨qB,z,c⟩ := every q h
-      exact ⟨qB,z,(marks z).mpr ⟨c.1,q,qB,h,c⟩,c⟩⟩
+      balance [c.1]⟩
   exact missing (eq ▸ dY)
 
 end YesMetaZFC.SetTheory.InnerModel

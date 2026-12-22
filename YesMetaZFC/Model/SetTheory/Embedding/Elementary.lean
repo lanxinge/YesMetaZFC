@@ -21,7 +21,7 @@ theoremₛ selem_of_skolem_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOme
 
 theoremₛ selem_refl_l .. (hM hC) : Selem_d I ω c c := by
   refine_pack ⟨X, R, X, R, C, ⟨hM, hM, fun _ h => h, fun x y => ?_⟩, hC, fun _ _ _ _ => Iff.rfl⟩
-  exact ⟨fun h => ⟨(hM.2.2.2 x y h).1, (hM.2.2.2 x y h).2, h⟩, And.right ∘ And.right⟩
+  balance [hM.2.2.2]
 
 theoremₛ Selem_d.trans_l {ω c d e} (h : Selem_d I ω c d) (k : Selem_d I ω d e) : Selem_d I ω c e := by
   obtain_dep ⟨X, R, N, S, C, hS, hC, hs⟩ := h
@@ -30,7 +30,7 @@ theoremₛ Selem_d.trans_l {ω c d e} (h : Selem_d I ω c d) (k : Selem_d I ω d
   refine_pack ⟨X, R, B, U, C, ⟨hS.source, hU.target, fun x hx => hS.subset x (hU.subset x hx), ?_⟩,
     hC, fun a f ha hf => (hs a f ha (hf.mono_target_l I hU.subset)).trans
       (hu a f ((hD a).mpr ((hC a).mp ha)) hf)⟩
-  chaseₛ [hU, hS]
+  balance via [hU, hS]
 
 /-- 任意实际内部理论集合的模型性沿内部初等子结构保持。 -/
 theoremₛ Selem_d.models_l (hZF) {ω c d T} (he : Selem_d I ω c d)
@@ -38,7 +38,7 @@ theoremₛ Selem_d.models_l (hZF) {ω c d T} (he : Selem_d I ω c d)
   obtain_dep ⟨X, R, N, S, C, hS, hC, he⟩ := he
   obtain_dep ⟨Y, Q, E, D, hM, hE, hD, hTD, hT⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hS.source hM
-  obtainₛ F, hF := ⟪ω ⟶ N⟫ using I
+  letₛ F := ⟪ω ⟶ N⟫ using I
   have hc : M.MemberSubset T C := fun a ha => (hC a).mpr ((hD a).mp (hTD a ha))
   refine_pack ⟨N, S, F, C, hS.target, hF, hC, hc, fun a ha f hf => ?_⟩
   have hn := (hF f).mp hf

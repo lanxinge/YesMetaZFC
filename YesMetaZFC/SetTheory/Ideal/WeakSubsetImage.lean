@@ -42,7 +42,7 @@ theoremₛ il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
       exact_pack ⟨p, c, (hA p).mpr ⟨pP, j a, j r, c, f⟩⟩
   have nD : Name_d M B D := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS (fun p hp => by
     obtain_dep ⟨a, aS, r, rB, c⟩ := (hP p).mp (bounded p hp)
-    exact_pack ⟨a, r, c, aS, rB⟩)
+    balance via [])
   obtain_dep ⟨Z, dZ, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j) nD
   have eq : Z = Y := SG_set.ext fun y => by
     constructor
@@ -61,7 +61,7 @@ theoremₛ il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
       obtain_dep ⟨r₀, rB, rq⟩ := (jf B q).mp (g.proper q hq).1
       have hr₀ : G (j r₀) := rq.symm ▸ hq
       exact (val_mem_l M dZ).mpr ⟨a, r₀, (entry a r₀ aS rB).mpr (rq.symm ▸ f), hr₀, ay⟩
-  exact ⟨D, eq ▸ dZ⟩
+  balance via []
 
 /-- 两个实际扩张在所有小扩张的集合上有相同子集。 -/
 theoremₛ il_weak_named_subset_extension_l (kp kn sepn wf wn j ji jf subsets)

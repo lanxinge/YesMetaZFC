@@ -30,7 +30,7 @@ theoremₛ cuts_l : ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔ Ra_value
   obtain_dep ⟨P,px,p⟩ := ra_cut_family_l k cl tx tr
   obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A T
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ ra_cut_m (.bound 2) .newest (.bound 1)
+    code := closedₛ set! (x y A) ⟪⌜ra_cut_m⌝ₚ(A, x, y)⟫
     delta0 := deltaₛ ra_cut_delta_l .. }
   let e : Env M 1 := ⟨fun _ => V,fun _ => V⟩
   have sat y x : φ.denote e y x ↔ Ra_cut_d V x y := readₛ ra_cut_sat_l ..
@@ -42,7 +42,7 @@ theoremₛ cuts_l : ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔ Ra_value
     intro x xd
     obtain_dep ⟨y,c⟩ := ra_cut_exists_l k A x
     exact ⟨y,(p y).mpr ⟨x,tr D dt x xd,c⟩,(sat y x).mpr ((same x xd y).mp c)⟩)
-  obtain_dep ⟨R,r,small⟩ := s.image_l Z oa lx kx fx fn
+  obtain_dep ⟨R,r,small⟩ := fillₛ s.image_l via []
   have good {x y} (xy : Rd_entry_d x y f) :=
     (same x (fn.bound_l xy).1 y).mpr ((sat y x).mp (read x y xy))
   refine ⟨R,small,fun y => (r y).trans (Iff.symm ?_)⟩
@@ -58,8 +58,8 @@ include hw lim
 
 theoremₛ product_l (t : Ra_small_d k κ X B) :
     ∃ Q, M.IsCartesianProduct I Q D B ∧ Ra_small_d k κ X Q := by
-  obtain_dep ⟨U,u,both⟩ := s.union_l Z oa lx kx hw lim t
-  obtain_dep ⟨L,sq,_,_,fx,inj⟩ := both.square_l Z oa lx kx hw lim
+  obtain_dep ⟨U,u,both⟩ := fillₛ s.union_l via [t]
+  obtain_dep ⟨L,sq,_,_,fx,inj⟩ := fillₛ both.square_l via []
   obtain_dep ⟨Q,qx,q⟩ := ja_prod_l k (ja_value_closed_l K oa lx).1 s.1 t.1
   refine ⟨Q,q,qx,ja_restrict_injection_l Z oa lx fx qx kx inj ?_⟩
   intro p pq
@@ -69,8 +69,8 @@ theoremₛ product_l (t : Ra_small_d k κ X B) :
 theoremₛ operation_l (op : Rd_sym) :
     ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔
       ∃ u v w, M.mem u D ∧ M.mem v D ∧ M.mem w D ∧ Rd_fun_d op u v w y := by
-  obtain_dep ⟨Q,sq,q⟩ := s.square_l Z oa lx kx hw lim
-  obtain_dep ⟨B,prod,b⟩ := s.product_l Z oa lx kx hw lim q
+  obtain_dep ⟨Q,sq,q⟩ := fillₛ s.square_l via []
+  obtain_dep ⟨B,prod,b⟩ := fillₛ s.product_l via [q]
   obtain_dep ⟨T,tx,tr,dt⟩ := ja_transitive_enclosure_l Z lx s.1
   obtain_dep ⟨E,ex,vals⟩ := rd_family_image_l k (ja_value_closed_l K oa lx).1 tx tr op
   let φ : Delta0BinarySchema 1 := {
@@ -91,11 +91,11 @@ theoremₛ operation_l (op : Rd_sym) :
     obtain_dep ⟨y,op'⟩ := rd_fun_exists_l k op u v w
     exact ⟨y,(vals y).mpr ⟨u,v,w,tr D dt _ ud,tr D dt _ vd,tr D dt _ wd,op'⟩,
       (sat y p).mpr ⟨u,ud,v,vd,w,wd,⟨r,vw,ur⟩,op'⟩⟩)
-  obtain_dep ⟨R,ran,sm⟩ := b.image_l Z oa lx kx fx fn
+  obtain_dep ⟨R,ran,sm⟩ := fillₛ b.image_l via []
   refine ⟨R,sm,fun y => (ran y).trans ⟨?_,?_⟩⟩
   · rintro ⟨p,py⟩
     obtain_dep ⟨u,ud,v,vd,w,wd,_,val⟩ := (sat y p).mp (read p y py)
-    exact ⟨u,v,w,ud,vd,wd,val⟩
+    balance via []
   · rintro ⟨u,v,w,ud,vd,wd,val⟩
     obtain_dep ⟨r,vw⟩ := I.total v w
     obtain_dep ⟨p,ur⟩ := I.total u r
@@ -113,14 +113,14 @@ theoremₛ step_l : ∃ R, Ra_small_d k κ X R ∧ Ra_step_d A D R := by
     | nil => exact ⟨D,s,fun _ => by simp⟩
     | cons op L ih =>
       obtain_dep ⟨T,t,read⟩ := ih
-      obtain_dep ⟨R,r,val⟩ := s.operation_l Z oa lx kx hw lim op
-      obtain_dep ⟨U,un,sm⟩ := t.union_l Z oa lx kx hw lim r
+      obtain_dep ⟨R,r,val⟩ := fillₛ s.operation_l via [op]
+      obtain_dep ⟨U,un,sm⟩ := fillₛ t.union_l via [r]
       refine ⟨U,sm,fun y => (un y).trans ?_⟩
       simp only [read y,val y,List.mem_cons,exists_eq_or_imp,or_assoc]
       exact or_congr_right or_comm
   obtain_dep ⟨T,t,read⟩ := collect rd_menu_l
   obtain_dep ⟨R,r,val⟩ := s.cuts_l Z oa lx kx
-  obtain_dep ⟨U,un,sm⟩ := t.union_l Z oa lx kx hw lim r
+  obtain_dep ⟨U,un,sm⟩ := fillₛ t.union_l via [r]
   have spec y : M.mem y T ↔ M.mem y D ∨ Rd_value_d D y := (read y).trans (or_congr_right
     ⟨fun ⟨op,_,e⟩ => ⟨op,e⟩,fun ⟨op,e⟩ => ⟨op,rd_menu_mem_l op,e⟩⟩)
   exact ⟨U,sm,fun y => (un y).trans ((or_congr (spec y) (val y)).trans or_assoc)⟩

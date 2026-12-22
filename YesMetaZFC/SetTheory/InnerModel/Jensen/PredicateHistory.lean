@@ -60,7 +60,7 @@ private theoremₛ ra_row_intro_l (Z : M.Models ZF) {A i B F U} (oi : M.IsOrdina
     · obtain_dep ⟨j, hj, V, hv, htV⟩ := (ja_limit_l K hl hu t).mp ht
       obtain_dep ⟨W, hWB, hw⟩ := find j hj
       have eq := ja_value_unique_l K hv (prev j hj W hw)
-      exact ⟨j, hj, W, hWB, hw, eq ▸ htV⟩
+      balance via []
     · exact (ja_limit_l K hl hu t).mpr ⟨j, hj, V, prev j hj V hv, ht⟩
 
 private theoremₛ ra_row_unique_l (Z) {A i B F U V} (oi)
@@ -76,9 +76,9 @@ private theoremₛ ra_row_unique_l (Z) {A i B F U V} (oi)
   · rcases hv with ⟨j, hj, hs, _⟩ | ⟨_, hV, iv⟩
     · exact (hn j hj hs).elim
     · exact h.1.eq_of_same_members U V (fun t => ⟨fun ht => by
-        chaseₛ ,
+        balance via [] ,
         fun ht => by
-          chaseₛ⟩)
+          balance via []⟩)
 
 theoremₛ ra_history_intro_l (Z) {A a Y F} (oa : M.IsOrdinal a)
     (hf : Fn0_d a Y F) (prev : ∀ i U, Rd_entry_d i U F → Ja_value_d A i U)
@@ -99,9 +99,8 @@ theoremₛ ra_history_sound_l (Z) {A a Y F : M.Domain} (hf : Ra_history_d A a Y 
     obtain ⟨V, hv⟩ := ja_value_exists_l K A i
     have r := ra_row_intro_l Z oi (fun j hj => hf.2.1.2.1 j (sub j hj)) prev hv
     exact ra_row_unique_l Z oi fn.1.2 r hu ▸ hv
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => A), fun _ => Y⟩
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (ja_value_m (.bound 3) (.bound 1) .newest)) }
+  let ρ := envₛ[F, A]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x R z) ⟪∀ y, ⌜rd_entry0_m⌝ₚ(x, y, R) → ⌜ja_value_m⌝ₚ(z, x, y)⟫ }
   have sat i : φ.denote ρ i ↔ ∀ U, Rd_entry_d i U F → Ja_value_d A i U := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l h.1, ja_value_sat_l]; rfl
   have history := (KPi.models_iff_l.mp K).2 φ ρ (by

@@ -20,20 +20,20 @@ theoremₛ nm_power_formula_l (hZFC : M.Models ZFC)
       ∃ ζ : Env (smdl_structure_l I (R := R) source.2.1) n,
         (∀ i, Rd_entry_d t (ζ.bound i).val (f i)) ∧ Formula.satisfies ζ φ := by
   obtain_dep ⟨b,read⟩ := Classical.axiomOfChoice maps
-  obtain_dep ⟨a,ha⟩ := old.code.2.1
+  obtainₛ a from old.code.2.1
   let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) n :=
-    ⟨fun i => ⟨b i,old.map.projection.output_mem_of_pairMember (read i).1⟩,fun _ => ⟨a,ha⟩⟩
+    ⟨fun i => ⟨b i,by chaseₛ⟩,fun _ => ⟨a,ha⟩⟩
   transferₛ via [target, (rp_full_source_l hZFC hw ultra source old functions φ closed f ρ (fun i => (read i).1))] using [old.code]
 
-private noncomputable def nm_measure_atom_m {n : Nat} (b : Bool) (U f g : Term n) : Formula 1 n :=
+private noncomputable defₛ nm_measure_atom_m {n} (b : Bool) (U f g : Term n) : Formula 1 n :=
   .existsMem U (.forallMem .newest (.existsE (.existsE (.conj
     (rd_entry0_m (.bound 2) (.bound 1) f.weaken.weaken.weaken.weaken)
     (.conj (rd_entry0_m (.bound 2) .newest g.weaken.weaken.weaken.weaken)
       (if b then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest))))))
 
-private theoremₛ nm_measure_atom_closed_l (b : Bool) :
+private theoremₛ nm_measure_atom_closed_l (b) :
     (nm_measure_atom_m b (.bound (2 : Fin 3)) (.bound 1) .newest).FreeClosed := by
-  cases b <;> simp -implicitDefEqProofs [nm_measure_atom_m,Definitional.Formula.FreeClosed]
+  cases b <;> closedₛ [nm_measure_atom_m]
 
 private theoremₛ nm_measure_atom_read_l {X c R} (b) (tx : M.TransitiveSet X) (mx : Smem_d I c X R)
     (ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 3) :
@@ -90,7 +90,7 @@ theoremₛ nm_curry_reflect_l (hZFC b)
     (∃ A, M.mem A W ∧ ∀ t, M.mem t A → Rp_atom_d I b X R f g t) ↔
       ∃ A, M.mem A U₁ ∧ ∀ a, M.mem a A → Rp_atom_d I b Y K F₁ G₁ a := by
   let kp := ZF.modelsKP Z
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn hd v
+  haveₛ ultra := nm_power_ultra_l via []
   let φ : Formula 1 3 := nm_measure_atom_m b (.bound 2) (.bound 1) .newest
   have closed : φ.FreeClosed := nm_measure_atom_closed_l b
   let row : Fin 3 → M.Domain := fun i => [g',f',u].get i
@@ -106,15 +106,15 @@ theoremₛ nm_curry_reflect_l (hZFC b)
   constructor
   · rintro ⟨h,hh,k,hk,sh,sk,read⟩
     let ζ := envₛ[(smdl_structure_l I (R := R) src.1.2.1) | k, h, U]
-    exact ⟨ζ,Fin.cases sk (Fin.cases sh (Fin.cases (const s (ultra.1.1 Q hQ s hs)) (fun i => i.elim0))),
+    exact ⟨ζ,by rowₛ [const s (ultra.1.1 Q hQ s hs)],
       (nm_measure_atom_read_l Z b tx src ζ).mpr read⟩
   · rintro ⟨ζ,values,read⟩
     have sh : Rd_entry_d s (ζ.bound 1).val f' := values 1
     have sk : Rd_entry_d s (ζ.bound 0).val g' := values 0
     have su : Rd_entry_d s (ζ.bound 2).val u := values 2
-    have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
+    have eq := (fn0_function_l kp (old.map.functions u (by chaseₛ [old.map.projection]))).1.2
       s (ζ.bound 2).val U su (const s (ultra.1.1 Q hQ s hs))
-    exact_pack ⟨_,ff.output_mem_of_pairMember sh,_,fg.output_mem_of_pairMember sk,sh,sk,
+    exact_pack ⟨_,by chaseₛ,_,by chaseₛ,sh,sk,
       eq ▸ (nm_measure_atom_read_l Z b tx src ζ).mp read⟩
 
 private noncomputable def nm_domain_m : Formula 1 2 := .conj (Formula.isFunction kpair_convention_l .newest)
@@ -147,15 +147,14 @@ theoremₛ nm_power_domain_l (hZFC)
     Fn0_d κ₁ Y F₁ ↔ ∃ W, M.mem W V ∧ ∀ s, M.mem s W → ∃ F, Rd_entry_d s F f ∧ Fn0_d κ X F := by
   let kp := ZF.modelsKP Z
   have closed : nm_domain_m.FreeClosed := by
-    simp -implicitDefEqProofs [nm_domain_m,Formula.isFunction,Formula.isDomain,
-      Formula.isRelation,Formula.orderedPairMem,Definitional.Formula.FreeClosed]
+    closedₛ [nm_domain_m, Formula.isFunction, Formula.isDomain, Formula.isRelation, Formula.orderedPairMem]
   let row : Fin 2 → M.Domain := Fin.cases f (fun _ => u)
   let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | B, A]
   let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | F₁, κ₁]
-  have real := (smap_source_l I Z hw old.code dst.1 collapse nm_domain_m closed ρ η (Fin.cases fj (fun _ => uj))).trans
+  have real := (smap_source_l I Z hw old.code dst.1 collapse nm_domain_m closed ρ η (by rowₛ)).trans
     (nm_domain_read_l Z ty dst η)
   refine real.symm.trans ((rp_full_source_l hZFC hw ultra src.1 old functions nm_domain_m closed row ρ
-    (Fin.cases fp (fun _ => up))).trans ?_)
+    (by rowₛ)).trans ?_)
   refine exists_congr fun W => and_congr_right fun hW => forall_congr' fun s => imp_congr_right fun hs => ?_
   have su := const s (ultra.1.1 W hW s hs)
   constructor
@@ -164,9 +163,9 @@ theoremₛ nm_power_domain_l (hZFC)
     have eq : (ζ.bound 1).1 = κ := by chaseₛ [old.map, ζ.bound]
     exact ⟨_,val 0,eq ▸ (nm_domain_read_l Z tx src ζ).mp sat⟩
   · rintro ⟨F,sF,hF⟩
-    have FX := (old.map.functions f (old.map.projection.input_mem_of_pairMember fp) |>.bound_l sF).2
-    let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 2 := ⟨Fin.cases ⟨F,FX⟩ (fun _ => ⟨κ,κX⟩),fun _ => ⟨κ,κX⟩⟩
-    exact ⟨ζ,Fin.cases sF (fun _ => su),(nm_domain_read_l Z tx src ζ).mpr hF⟩
+    have FX := (old.map.functions f (by chaseₛ [old.map.projection]) |>.bound_l sF).2
+    let ζ := envₛ[(smdl_structure_l I (R := R) src.1.2.1) | F, κ]
+    exact ⟨ζ,by rowₛ,(nm_domain_read_l Z tx src ζ).mpr hF⟩
 
 /-- 旧阶段中的子集参数在任意覆盖它的有限图上几乎处处取原临界点的子集。 -/
 theoremₛ nm_power_subset_l (hZFC)
@@ -176,8 +175,8 @@ theoremₛ nm_power_subset_l (hZFC)
     (sub : M.MemberSubset x₁ κ₁) :
     ∃ H, M.mem H W ∧ ∀ s, M.mem s H → ∃ a, Rd_entry_d s a f ∧ M.MemberSubset a κ := by
   let kp := ZF.modelsKP Z
-  let φ : Formula 1 2 := Formula.subset .newest (.bound 1)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Formula.subset,Definitional.Formula.FreeClosed]
+  let φ : Formula 1 2 := set! (x y) ⟪x ⊆ y⟫
+  have closed : φ.FreeClosed := by closedₛ [φ, Formula.subset]
   have delta : φ.IsDelta0 := .atom _ _ _
   let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | x₁, κ₁]
   have sat : Formula.satisfies η φ := by transferₛ from sub via dst
@@ -186,7 +185,7 @@ theoremₛ nm_power_subset_l (hZFC)
   refine ⟨H,hH,fun s hs => ?_⟩
   obtain_dep ⟨ζ,rows,truth⟩ := read s hs
   have b : Rd_entry_d s (ζ.bound 1).val u := rows 1
-  have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
+  have eq := (fn0_function_l kp (old.map.functions u (by chaseₛ [old.map.projection]))).1.2
     s (ζ.bound 1).val κ b (const s (ultra.1.1 H hH s hs))
   have basis : M.MemberSubset (ζ.bound 0).val (ζ.bound 1).val := by
     balance [Iff.mp, Formula.satisfies_subset_iff, smem_delta_image_l]
@@ -200,13 +199,13 @@ theoremₛ nm_power_constant_l (hZFC)
     (uj fj) (gj : Rd_entry_d L h₁ j)
     (holds : ∃ W, M.mem W V ∧ ∀ s, M.mem s W → ∃ x h, Rd_entry_d s x f ∧ Rd_entry_d s h g ∧ Rs_const_d κ x h) :
     Rs_const_d κ₁ x₁ h₁ := by
-  let φ : Formula 1 3 := rs_const_m (.bound 2) (.bound 1) .newest
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,rs_const_m]
+  let φ : Formula 1 3 := set! (f x D) ⟪⌜rs_const_m⌝ₚ(D, x, f)⟫
+  have closed : φ.FreeClosed := by closedₛ [φ, rs_const_m]
   have delta : φ.IsDelta0 := .forallMem _ (rd_entry0_delta_l ..)
   let row : Fin 3 → M.Domain := fun i => [g,f,u].get i
   let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | L, B, A]
   let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | h₁, x₁, κ₁]
-  have reps : ∀ i, Rd_entry_d (row i) (ρ.bound i).val p := Fin.cases gp (Fin.cases fp (Fin.cases up (fun i => i.elim0)))
+  have reps : ∀ i, Rd_entry_d (row i) (ρ.bound i).val p := by rowₛ
   have moved : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have transfer := (smap_source_l I Z hw old.code dst.1 collapse φ closed ρ η moved).trans
     ((smem_delta_image_l I dst ty delta η).trans (rs_const_sat_l Z.1 ..))
@@ -215,10 +214,9 @@ theoremₛ nm_power_constant_l (hZFC)
   obtain_dep ⟨W,hW,values⟩ := holds
   refine ⟨W,hW,fun s hs => ?_⟩
   obtain_dep ⟨x,h,sx,sh,c⟩ := values s hs
-  have xX := (old.map.functions f (old.map.projection.input_mem_of_pairMember fp) |>.bound_l sx).2
-  have hX := (old.map.functions g (old.map.projection.input_mem_of_pairMember gp) |>.bound_l sh).2
-  exact ⟨envₛ[(smdl_structure_l I (R := R) src.1.2.1) | h, x, κ],
-    Fin.cases sh (Fin.cases sx (Fin.cases (const s (ultra.1.1 W hW s hs)) (fun i => i.elim0))),
+  have xX := (old.map.functions f (by chaseₛ [old.map.projection]) |>.bound_l sx).2
+  have hX := (old.map.functions g (by chaseₛ [old.map.projection]) |>.bound_l sh).2
+  exact ⟨envₛ[(smdl_structure_l I (R := R) src.1.2.1) | h, x, κ], by rowₛ [const s (ultra.1.1 W hW s hs)],
     by transferₛ from c via src using [Z.1]⟩
 
 /-- 同一有限分量的逐点求值沿它到传递模型的初等图读取。 -/
@@ -231,29 +229,29 @@ theoremₛ nm_power_eval_l (hZFC)
     (ax : Rd_entry_d a x j) (by₀ : Rd_entry_d b y j) (vz : Rd_entry_d v z j)
     (point : ∀ s, M.mem s D → ∃ u v w, Rd_entry_d s u f ∧ Rd_entry_d s v g ∧ Rd_entry_d s w h ∧ Rd_entry_d u v w) :
     Rd_entry_d x y z := by
-  let φ : Formula 1 3 := rd_entry0_m (.bound 2) (.bound 1) .newest
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  let φ : Formula 1 3 := set! (R y x) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  have closed : φ.FreeClosed := by closedₛ
   have delta : φ.IsDelta0 := rd_entry0_delta_l ..
   let row : Fin 3 → M.Domain := Fin.cases h (Fin.cases g (fun _ => f))
   let ρ : Env (smdl_structure_l I (R := T) model.code.2.1) 3 :=
-    ⟨Fin.cases ⟨v,model.map.projection.output_mem_of_pairMember hp⟩
-      (Fin.cases ⟨b,model.map.projection.output_mem_of_pairMember gp⟩
-        (fun _ => ⟨a,model.map.projection.output_mem_of_pairMember fp⟩)),fun _ => ⟨a,model.map.projection.output_mem_of_pairMember fp⟩⟩
+    ⟨Fin.cases ⟨v,by chaseₛ⟩
+      (Fin.cases ⟨b,by chaseₛ⟩
+        (fun _ => ⟨a,by chaseₛ⟩)),fun _ => ⟨a,by chaseₛ⟩⟩
   let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 3 :=
-    ⟨Fin.cases ⟨z,target.1.1.output_mem_of_pairMember vz⟩
-      (Fin.cases ⟨y,target.1.1.output_mem_of_pairMember by₀⟩
-        (fun _ => ⟨x,target.1.1.output_mem_of_pairMember ax⟩)),fun _ => ⟨x,target.1.1.output_mem_of_pairMember ax⟩⟩
-  have read := (smap_source_l I Z hw model.code dst.1 target φ closed ρ η (Fin.cases vz (Fin.cases by₀ (fun _ => ax)))).trans
+    ⟨Fin.cases ⟨z,by chaseₛ⟩
+      (Fin.cases ⟨y,by chaseₛ⟩
+        (fun _ => ⟨x,by chaseₛ⟩)),fun _ => ⟨x,by chaseₛ⟩⟩
+  have read := (smap_source_l I Z hw model.code dst.1 target φ closed ρ η (by rowₛ)).trans
     ((smem_delta_image_l I dst ty delta η).trans (rd_entry0_sat_l Z.1 ..))
   apply read.mp
-  apply (rp_full_source_l hZFC hw ultra src.1 model functions φ closed row ρ (Fin.cases hp (Fin.cases gp (fun _ => fp)))).mpr
+  apply (rp_full_source_l hZFC hw ultra src.1 model functions φ closed row ρ (by rowₛ)).mpr
   refine ⟨D,ultra.1.2.1,fun s hs => ?_⟩
   obtain_dep ⟨u,v,w,su,sv,sw,ev⟩ := point s hs
   have mem {i t e} (ie : Rd_entry_d i e p) (st : Rd_entry_d s t i) : M.mem t X :=
-    ((model.map.functions i (model.map.projection.input_mem_of_pairMember ie)).bound_l st).2
+    ((model.map.functions i (by chaseₛ [model.map.projection])).bound_l st).2
   let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
     ⟨Fin.cases ⟨w,mem hp sw⟩ (Fin.cases ⟨v,mem gp sv⟩ (fun _ => ⟨u,mem fp su⟩)),fun _ => ⟨u,mem fp su⟩⟩
-  exact ⟨ζ,Fin.cases sw (Fin.cases sv (fun _ => su)),(smem_delta_image_l I src tx delta ζ).mpr ((rd_entry0_sat_l Z.1 ..).mpr ev)⟩
+  exact ⟨ζ,by rowₛ,(smem_delta_image_l I src tx delta ζ).mpr ((rd_entry0_sat_l Z.1 ..).mpr ev)⟩
 
 /-- 旧坍塌模型拥有的每个单坐标函数都来自后继元数上的真实代表。
 只在旧测度忽略的点补值，因而所选代表仍回到原商元素。 -/
@@ -269,37 +267,35 @@ theoremₛ nm_curry_represent_l (hZFC)
   obtain_dep ⟨B,hB,BF⟩ := bij.2 F₁ FY
   obtain_dep ⟨q,qp⟩ := (old.map.range B).mp hB
   obtain_dep ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
-  have fq := fn0_function_l kp (old.map.functions q (old.map.projection.input_mem_of_pairMember qp))
+  have fq := fn0_function_l kp (old.map.functions q (by chaseₛ [old.map.projection]))
   obtainₛ b, hb, _ := ⟪κ ↦ κ⟫ using I via κX
   have bH := (hs b).mpr hb
-  let ψ : Formula 1 5 := .disj (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))
-    (.conj (Formula.extensionalEq .newest (.bound 2))
-      (.neg (Formula.existsMem (.bound 3) (rd_entry0_m (.bound 2) .newest (.bound 5)))))
+  let ψ := set! (y x z u R) ⟪y ∈ u ∧ ⌜rd_entry0_m⌝ₚ(x, y, R) ∨ y = z ∧ ¬ (∃ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, w, R))⟫
   obtainₛ g, fg, table := ⟪s ∈ D ↦ h ∈ H |
     (h ∈ H ∧ Rd_entry_d(s, h, q)) ∨ (h = b ∧ ¬ ∃ v ∈ H, Rd_entry_d(s, v, q))⟫ using I
   case total =>
     intro s _
     classical
     by_cases h : ∃ v, M.mem v H ∧ Rd_entry_d s v q
-    · exact h.imp (fun _ hv => (Or.inl hv))
+    · balance [h.imp, Or.inl]
     · exact ⟨b,(Or.inr ⟨rfl,h⟩)⟩
   case unique =>
     intro s _ h v a c
     rcases a with h' | h' <;> rcases c with v' | v'
-    · exact fq.1.2 s h v h'.2 v'.2
+    · balance [fq.1.2]
     · exact (v'.2 ⟨h,h'⟩).elim
     · exact (h'.2 ⟨v,v'⟩).elim
-    · exact h'.1.trans v'.1.symm
+    · balance [h'.1.trans]
   case bound =>
     intro s h _ a
     exact a.elim And.left (fun h => h.1.symm ▸ bH)
   have gG := (functions g).mpr (fg.mono_target_l I owned)
-  obtain_dep ⟨B',_,gB⟩ := old.map.projection.2.2 g gG
+  chaseₛ [old.map.projection] at g as ⟨B',_,gB⟩
   have same : B' = B := (rp_kernel_l I Z.1 ultra.1.base_l old.map gB qp).mpr ⟨W,hW,fun s sh => by
     obtain_dep ⟨h,qh,fh⟩ := good s sh
     have hH := (hs h).mpr (fn0_function_l kp fh)
-    exact ⟨h,owned h hH,(table s h).mpr ⟨ultra.1.1 W hW s sh,(Or.inl ⟨hH,qh⟩)⟩,qh⟩⟩
-  obtain_dep ⟨f,ff,split⟩ := nm_uncurry_l Z hn hm hd he fg hs
-  exact_pack ⟨f,g,B,ff,fg,same ▸ gB,BF,split⟩
+    chaseₛ⟩
+  obtain_dep ⟨f,ff,split⟩ := fillₛ nm_uncurry_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

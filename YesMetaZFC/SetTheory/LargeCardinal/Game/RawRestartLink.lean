@@ -95,7 +95,7 @@ theoremₛ Ic_common_d.raw_restart_link_l
     ι issued n.val (ι.bound 26).val s (ψ.bound 5) queryPlay graph sourceGraph size
   have labelSub : Nn.MemberSubset t.val (ψ.bound 6).val :=
     Eq.mpr (congrArg (fun x => Nn.MemberSubset t.val x) (congrArg Subtype.val (coords 5))) labels
-  have low := (KP.v_compare_l hN rankγ rankκ below).1
+  have low := (fillₛ KP.v_compare_l via []).1
   obtain_dep ⟨xs,sx,xs'⟩ := oldImages 0
   obtain_dep ⟨xt,tx,xt'⟩ := oldImages 1
   have pointS := (square s.val xs (ρ.bound 40).val.val
@@ -107,15 +107,15 @@ theoremₛ Ic_common_d.raw_restart_link_l
       (iu : Rd_entry_d u.val u'.val g) (iv : Rd_entry_d v.val v'.val g)
       (sub : Nn.MemberSubset u v) : Pn.MemberSubset u' v' := by
     intro z hz
-    obtain_dep ⟨x,hx,xz⟩ := (common.pred u.val u'.val iu z.val).mp hz
-    have xn := ((common.carrier x).mp (common.injection.1.input_mem_of_pairMember xz)).1
-    exact (common.pred v.val v'.val iv z.val).mpr ⟨x,sub ⟨x,xn⟩ hx,xz⟩
+    obtain_dep ⟨x,hx,xz⟩ := (fillₛ common.pred .. iu z.val).mp hz
+    have xn := ((common.carrier x).mp (by chaseₛ [common.injection.1])).1
+    exact (fillₛ common.pred .. iv z.val).mpr ⟨x,sub ⟨x,xn⟩ hx,xz⟩
   have shortNew : Pn.MemberSubset (ρ.bound 40).val (ρ'.bound 40).val :=
     Eq.mpr (congrArg (fun x => Pn.MemberSubset (ρ.bound 40).val x) shortEq)
-      (carry s.val (ψ.bound 5).val (ρ.bound 40).val (ζ.bound 5).val pointS (images 5) shortSub)
+      (fillₛ carry via [images 5])
   have labelNew : Pn.MemberSubset (ρ.bound 41).val (ρ'.bound 41).val :=
     Eq.mpr (congrArg (fun x => Pn.MemberSubset (ρ.bound 41).val x) labelEq)
-      (carry t.val (ψ.bound 6).val (ρ.bound 41).val (ζ.bound 6).val pointT (images 6) labelSub)
+      (fillₛ carry via [images 6])
   obtain_dep ⟨entry,ends⟩ := tg_recovered_graph_l hP.1 ft.transitive nd r recovered
   have entry := Eq.mp (congrArg (fun x => Rd_entry_d x (r.bound 1).val (r.bound 2).val) indexEq) entry
   have both : ((r.bound 9).val,(r.bound 26).val) = ((ρ.bound 22).val,(ρ.bound 42).val) := by

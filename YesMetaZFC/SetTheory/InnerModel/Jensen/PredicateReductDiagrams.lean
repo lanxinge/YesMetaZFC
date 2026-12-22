@@ -36,7 +36,7 @@ theoremₛ Ra_pr1_d.trace_l (defE : Ra_s1_subset_d I ω c X Y E) : Ra_closed_d E
   obtain_dep ⟨u,n,F,r,b,s,p,i,ha,bw,fn,px,iw,read⟩ := defE
   refine ⟨(ja_value_closed_l K lb.1 ly).1,?_⟩
   intro D dy W cap
-  obtain_dep ⟨T,a,f,_,tr,dt,as',fy,inj⟩ := ja_earlier_number_l Z hw lb ly ht dy
+  obtain_dep ⟨T,a,f,_,tr,dt,as',fy,inj⟩ := fillₛ ja_earlier_number_l via []
   have ay := ((ht a).mp as').1
   obtain_dep ⟨g,gy,code⟩ := ja_restrict_injection_l Z lb.1 ly fy dy ay inj (tr D dt)
   have defW : Ra_s1_subset_d I ω c X D W := by
@@ -63,7 +63,7 @@ theoremₛ Ra_pr1_d.diagram_l (px : M.mem p X) :
   obtain_dep ⟨j,_,jw⟩ := hw.1.1
   have jy := ((ht j).mp (ja_pr1_omega_l Z hw oa lx proj _ jw)).1
   obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨j,jy⟩ (fun z h => ((diag z).mp h).1)
-  exact ⟨E,e,S,diag,proj.trace_l Z hw oa lx hs cl lb ly ht yx power defE,dst⟩
+  exact ⟨E,e,S,diag,(fillₛ proj.trace_l via []),dst⟩
 
 omit hs cl proj in
 /-- 任一纯理论表只要属于大层，且序数实参界低于投射，就能原样降回投射层。 -/
@@ -80,13 +80,13 @@ theoremₛ Rth_table_d.lower_l (ds : M.mem d σ) (tab : Rth_table_d k ω c X θ 
 omit hs cl in
 /-- 第一主码在自己的投射层上可截取，包括投射等于原高度的情形。 -/
 theoremₛ Ra_pr1_d.master_closed_l (src : Spred_d I c X A R) (ws : M.mem ω σ)
-    (px : M.mem p X) (tab : Ra_mc_d k ω c X σ p Q) : Ra_closed_d Q Y := by
+    (px) (tab : Ra_mc_d k ω c X σ p Q) : Ra_closed_d Q Y := by
   obtain_dep ⟨e,zero,_⟩ := hw.1.1
   have big : Rth_table_d k ω c X σ e σ p Q := .inl ⟨zero,tab⟩
   apply big.closed_on_l Z hw proj.1 lb ly ht proj.1
   intro a at'
   obtain_dep ⟨T,low⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
-  have tx := proj.all_tables_l Z hw oa lx src ws at' px low
+  haveₛ tx := proj.all_tables_l via []
   have small : Rth_table_d k ω c X σ e a p T := .inl ⟨zero,low⟩
   exact ⟨T,small.lower_l Z hw oa lx lb ly ht yx power at' tx,small⟩
 

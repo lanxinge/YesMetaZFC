@@ -23,8 +23,7 @@ theoremₛ Jp_d.image_l {φ} (hc : φ.FreeClosed) {S B a c A}
   obtain_dep ⟨γ,q,U,code,layer,hB,ha,hq,values⟩ := present
   have mem {x y : M.Domain} := @image_member_l M N e ei ef x y
   have params x : (fun i => e (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases x Fin.elim0))) i)) =
-      Fin.cases (e B) (Fin.cases (e a) (Fin.cases (e q) (Fin.cases (e x) Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+      Fin.cases (e B) (Fin.cases (e a) (Fin.cases (e q) (Fin.cases (e x) Fin.elim0))) := by rowₛ
   refine_pack ⟨e γ,e q,e U,by balance [oc_pair_image_l] ,
     ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, layer.1] ,ja_value_image_l e ei ef layer.2⟩,
     mem.mpr hB,mem.mpr ha,mem.mpr hq,fun y => ⟨?_,?_⟩⟩
@@ -43,7 +42,7 @@ theoremₛ jp_pull_l .. (hc) {S B a γ q} {c A U}
     (hB : N.mem (e B) U) (ha : N.mem (e a) U) (hq : N.mem (e q) U)
     (values : Jp_value_d φ (e B) (e a) (e q) U A) :
     ∃ c' A', Jp_d I φ S B a c' A' ∧ e c' = c ∧ e A' = A := by
-  obtain_dep ⟨V,hV⟩ := ja_value_exists_l S (ZF.models_kpi_l hM) γ
+  obtainₛ V from ja_value_exists_l S (ZF.models_kpi_l hM) γ
   have eqV : e V = U := by balance [ja_value_unique_l, ZF.models_kpi_l, ja_value_image_l, layer.2]
   have mem {x y : M.Domain} := @image_member_l M N e ei ef x y
   obtain_dep ⟨c',code'⟩ := oc_pair_exists_l I hM oγ oq
@@ -52,8 +51,8 @@ theoremₛ jp_pull_l .. (hc) {S B a γ q} {c A U}
     ⟨γ,q,V,code',⟨oγ,hV⟩,mem.mp (eqV.symm ▸ hB),mem.mp (eqV.symm ▸ ha),mem.mp (eqV.symm ▸ hq),
       fun x => ⟨fun hx => ⟨define.1 x hx,(define.2 x (define.1 x hx)).mp hx⟩,
         fun hx => (define.2 x hx.1).mpr hx.2⟩⟩
-  have eqc := oc_pair_unique_l J hN (oc_pair_image_l hM hN e ei ef code') code
-  have image := present.image_l hM hN e ei ef hc
+  have eqc := oc_pair_unique_l J hN (fillₛ oc_pair_image_l via []) code
+  haveₛ image := present.image_l via []
   rw [eqc] at image
   have target : Jp_d J φ (e S) (e B) (e a) c A :=
     ⟨e γ,e q,U,code,layer,hB,ha,hq,fun x =>

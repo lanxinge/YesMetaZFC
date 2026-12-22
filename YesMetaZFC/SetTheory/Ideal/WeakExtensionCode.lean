@@ -33,15 +33,14 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
   let W := il_weak_names_l kN wL Q
   let E := ext_structure_l W G
   let n : Formula 1 2 := name_m (.bound 0) (.bound 1)
-  have closed : n.FreeClosed := by simp -implicitDefEqProofs [n]
+  have closed : n.FreeClosed := by closedₛ
   let η : Env M 2 := ⟨fun i => [N,Q.val].get i,fun _ => N⟩
   let φ : UnarySchema 2 := {
     code := closedₛ[lr_rel_closed_l n closed _ _ rfl (fun _ => rfl)] lr_rel_m n (.bound 1) (fun i => .bound (([2,0] : List (Fin 3)).get i)) }
   have sat (t : L.Domain) : φ.denote η t.val ↔ Name_d L Q t :=
     (lr_rel_decode_l I ground.1 ground.2 trans n closed
       (⟨fun i => [Q,t].get i,fun _ => t⟩ : Env L 2) (η.push t.val) (.bound 1)
-      (fun i => .bound (([2,0] : List (Fin 3)).get i)) rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))).trans (name_sat_l L kN.1 _ _ _)
+      (fun i => .bound (([2,0] : List (Fin 3)).get i)) rfl (by rowₛ)).trans (name_sat_l L kN.1 _ _ _)
   obtain_dep ⟨S,spec⟩ := ZF.separation_exists_d Z φ η N
   have inside s (hs : M.mem s S) : M.mem s N := ((spec s).mp hs).1
   have names (s : L.Domain) : M.mem s.val S ↔ Name_d L Q s :=
@@ -73,7 +72,7 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
       · rintro ⟨a,b,ab,hb,az⟩
         have ht := (ev.function.bound_l ty).1
         have ha := (names a).mpr (name_entry_l L ((names t).mp ht) ab).1
-        obtain_dep ⟨v,_,av⟩ := ev.function.2.1 a.val ha
+        chaseₛ [ev.function] at a.val as ⟨v,_,av⟩
         have e := (edges.read a.val t.val).mpr ⟨ha,ht,b.val,hb,(pair a b t).mp ab⟩
         exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,by balance [ih, entry_descent_l]⟩
   have empty : ∃ t, Name_d L Q t := by
@@ -83,7 +82,7 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
   have hall (x : E.Domain) : ∃ y, M.mem y D ∧ ground_map_l M wf y = x.val := by
     obtain_dep ⟨t,tx⟩ := (read x.val).mp x.property
     have ht := (names t).mpr (tx.elim fun _ h => h.1.1)
-    obtain_dep ⟨y,hy,ty⟩ := ev.function.2.1 t.val ht
+    chaseₛ [ev.function] at t.val as ⟨y,hy,ty⟩
     exact ⟨y,hy,compare t (wL.apply t).transGen ty tx⟩
   obtain_dep ⟨j,spec⟩ := Classical.axiomOfChoice hall
   have val (x : E.Domain) : x.val = ground_map_l M wf (j x) := (spec x).2.symm

@@ -43,7 +43,7 @@ noncomputable def rr_rel_m (𝒞 : OrderedPairConvention) : {n d : Nat} → Form
       (rr_rel_m 𝒞 φ X.weaken R.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
 /-- 原关系图上的限定读法。只限制量词；背景坐标无须是载体的成员。 -/
-noncomputable def Rr_denote_d (I : 𝒞.Interpretation M) (X R : M.Domain) :
+noncomputable defₛ Rr_denote_d (I : 𝒞.Interpretation M) (X R : M.Domain) :
     {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True
@@ -61,7 +61,7 @@ noncomputable def Rr_denote_d (I : 𝒞.Interpretation M) (X R : M.Domain) :
   | _, .forallE φ, v => ∀ x, M.mem x X → Rr_denote_d I X R φ (Fin.cases x v)
 
 /-- 封闭的原关系公式按实际关系图读取，不借助相对结构的非空性。 -/
-theoremₛ rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
+theoremₛ rr_rel_anchor_sat_l (I) {n d}
     (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
     (X R : Term d) (e : Fin n → Term d) :
     Formula.satisfies ρ (rr_rel_m 𝒞 φ.val X R e) ↔
@@ -109,7 +109,7 @@ theoremₛ rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
   case atom r hr ts =>
     have h0 := (Definitional.Term.freeSupport_bind_of_closed e he (ts 0)).trans (hφ 0)
     have h1 := (Definitional.Term.freeSupport_bind_of_closed e he (ts 1)).trans (hφ 1)
-    cases r <;> simp -implicitDefEqProofs [rr_rel_m, Formula.forallMem, Definitional.Formula.FreeClosed, hX, hR, h0, h1]
+    cases r <;> closedₛ [rr_rel_m, Formula.forallMem, hX, hR, h0, h1]
   case neg φ ih => exact ih hφ X R e hX hR he
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     exact ⟨by balance [ih hφ.1] , by balance [jh hφ.2]⟩
@@ -129,7 +129,7 @@ theoremₛ rr_rel_sat_l (I) {X R}
     | free _ => simp at ht
     | bound i => exact he i
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [rr_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t =>
     simp only [rr_rel_m, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
       term ρ θ e he s hφ.1, term ρ θ e he t hφ.2, hS]
@@ -179,13 +179,13 @@ theoremₛ smdl_function_l {X R D t} (nx : ∃ x, M.mem x X)
     ∃ g, Fn0_d D X g ∧ ∀ s (x y : (smdl_structure_l I (R := R) nx).Domain),
       Rd_entry_d s x.val t → (Rd_entry_d s y.val g ↔ Rd_entry_d x y f) := by
   let N := smdl_structure_l I (R := R) nx
-  let φ : Formula 1 3 := rd_entry0_m (.bound 1) .newest (.bound 2)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
-  let ρ : Env M 4 := ⟨Fin.cases f.val (Fin.cases t (Fin.cases R (fun _ => X))), fun _ => X⟩
+  let φ := set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  have closed : φ.FreeClosed := by closedₛ
+  let ρ : Env M 4 := envₛ[f.val, t, R, X]
   let ψ : BinarySchema 4 := {
     code := closedₛ[by
       simp only [Formula.existsMem, Definitional.Formula.FreeClosed]
-      exact ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨by simp -implicitDefEqProofs,
+      exact ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨by closedₛ,
         rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩⟩⟩] .conj (.mem .newest (.bound 5)) (Formula.existsMem (.bound 5)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
         (rr_rel_m kpair_convention_l φ (.bound 6) (.bound 5) (Fin.cases (.bound 1) (Fin.cases .newest (fun _ => .bound 3)))))) }
@@ -204,8 +204,8 @@ theoremₛ smdl_function_l {X R D t} (nx : ∃ x, M.mem x X)
       fun ⟨x, hsx, h⟩ => ⟨y.property, x.val, x.property, hsx, (decode x).mpr h⟩⟩
   obtain_dep ⟨g, fg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := X)
     (fun s hs => by
-      obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s hs
-      obtain_dep ⟨y, _, hxy⟩ := function.2.1 ⟨x, hx⟩ (domain s x hsx)
+      chaseₛ [ft] at s as ⟨x, hx, hsx⟩
+      chaseₛ [function, (domain s x hsx)] at ⟨x, hx⟩ as ⟨y, _, hxy⟩
       exact ⟨y.val, (sat s y).mpr ⟨⟨x, hx⟩, hsx, hxy⟩⟩)
     (fun s _ y z hy hz => by
       obtain_dep ⟨x, hsx, hxy⟩ := (sat s ⟨y, bound s y hy⟩).mp hy
@@ -220,7 +220,7 @@ theoremₛ smdl_function_l {X R D t} (nx : ∃ x, M.mem x X)
   · rintro ⟨_, x', hsx', h⟩
     have eq : x' = x := Subtype.ext ((fn0_function_l (ZF.modelsKP hZF) ft).1.2 s x'.val x.val hsx' hsx)
     exact eq ▸ h
-  · exact fun h => ⟨(ft.bound_l hsx).1, x, hsx, h⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -249,21 +249,21 @@ theoremₛ rr_cardinal_bound_l {X R A B} (nx : ∃ x, M.mem x X)
   have coord := (fn0_of_function_l (ZF.modelsKP hZF) ft.1.1).mono_target_l
     (fun x hx => ((source x).mp hx).1)
   have domain s x (sx : Rd_entry_d s x t) : Rd_entry_d x a.val R :=
-    ((source x).mp (ft.1.1.output_mem_of_pairMember sx)).2
+    ((source x).mp (by chaseₛ)).2
   obtain_dep ⟨g,fg,read⟩ := fillₛ smdl_function_l via [hN.1, fn0_of_function_l hN ff.1]
   have values s y (sy : Rd_entry_d s y g) : M.mem y B := by
-    obtain_dep ⟨x,hx,sx⟩ := coord.2.1 s (fg.bound_l sy).1
+    chaseₛ [coord] at s as ⟨x,hx,sx⟩
     exact (target y).mpr ⟨(fg.bound_l sy).2,
       ff.1.output_mem_of_pairMember ((read s ⟨x,hx⟩ ⟨y,(fg.bound_l sy).2⟩ sx).mp sy)⟩
   refine ⟨g,fn0_function_l (ZF.modelsKP hZF) (fg.retarget_l values),?_⟩
   intro s s' y sy sy'
-  obtain_dep ⟨x,hx,sx⟩ := coord.2.1 s (fg.bound_l sy).1
-  obtain_dep ⟨x',hx',sx'⟩ := coord.2.1 s' (fg.bound_l sy').1
+  chaseₛ [coord] at s as ⟨x,hx,sx⟩
+  chaseₛ [coord] at s' as ⟨x',hx',sx'⟩
   have eq : (⟨x,hx⟩ : N.Domain) = ⟨x',hx'⟩ := ff.2 _ _ _
     ((read s ⟨x,hx⟩ ⟨y,(fg.bound_l sy).2⟩ sx).mp sy)
     ((read s' ⟨x',hx'⟩ ⟨y,(fg.bound_l sy').2⟩ sx').mp sy')
   have same : x' = x := congrArg Subtype.val eq.symm
-  exact ft.1.2 s s' x sx (show Rd_entry_d s' x t from same ▸ sx')
+  balance [ft.1.2]
 
 /-- 原幂集载体可数，便足以枚举全部原生的小定义域幂集值函数。 -/
 theoremₛ rr_power_function_count_l {X R Ω B} (nx)
@@ -280,9 +280,9 @@ theoremₛ rr_power_function_count_l {X R Ω B} (nx)
       (∀ x, M.mem x C ↔ M.mem x X ∧ Rd_entry_d x F.val R) ∧ M.CardinalLessOrEqual I C Ω := by
   obtainₛ F, space := ⟪d ⟶ P⟫ using (kp_pair_l (ZF.modelsKP native))
   obtainₛ C, source := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜F.val⌝ₛ, R)⟫
-  obtain_dep ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) F P source carrier
-    (ZF.power_function_bound_l (kp_pair_l (ZF.modelsKP native)) native hω hδ small power space)
-  obtain_dep ⟨k,hk⟩ := count
+  obtainₛ j from fillₛ rr_cardinal_bound_l via
+    [ZF.power_function_bound_l (kp_pair_l (ZF.modelsKP native)) native hω hδ small power space]
+  obtainₛ k from count
   exact ⟨F,C,space,source,ZF.exists_compositionInjection hZF I hj hk⟩
 
 /-- 幂集可数自动控制其底集中的序数；扩展器支撑据此计数。 -/
@@ -294,9 +294,9 @@ theoremₛ rr_power_ordinal_count_l {X R Ω B L} (nx native)
     (length : ∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ.val R) :
     M.CardinalLessOrEqual I L Ω := by
   let J := kp_pair_l (ZF.modelsKP native)
-  obtainₛ i, hi := ⟪ℓ ↪ δ⟫ using J via (ordinal.transitive ℓ below)
-  obtain_dep ⟨j,hj⟩ := ZF.exists_singletonInjectionToPowerSet native J power
-  obtain_dep ⟨k,hk⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) ℓ P length carrier
+  letₛ i := ⟪ℓ ↪ δ⟫ using J via (ordinal.transitive ℓ below)
+  obtainₛ j from ZF.exists_singletonInjectionToPowerSet native J power
+  obtainₛ k from rr_cardinal_bound_l hZF nx (ZF.modelsKP native) ℓ P length carrier
     (ZF.exists_compositionInjection native J hi hj)
   balance [ZF.exists_compositionInjection] via [count]
 
@@ -360,10 +360,9 @@ theoremₛ rf_val_sat_l .. (ρ : Env M d) (X R p x f) :
       Rf_val_d I (X.eval ρ) (R.eval ρ) (p.eval ρ) (x.eval ρ) (f.eval ρ) := by
   have read (hp : M.mem (p.eval ρ) (X.eval ρ)) (hx : M.mem (x.eval ρ) (X.eval ρ))
       (hf : M.mem (f.eval ρ) (X.eval ρ)) := rr_rel_sat_l I (R := R.eval ρ) ⟨f.eval ρ, hf⟩
-    (rd_entry0_m (d := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (rd_entry0_m (d := 3) .newest (.bound 1) (.bound 2)) (by closedₛ)
     (⟨Fin.cases ⟨p.eval ρ, hp⟩ (Fin.cases ⟨x.eval ρ, hx⟩ (fun _ => ⟨f.eval ρ, hf⟩)), fun _ => ⟨f.eval ρ, hf⟩⟩)
-    ρ X R (Surface.sp_cons p (Surface.sp_cons x (Surface.sp_cons f (Surface.sp_nil_m d)))) rfl rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+    ρ X R (Surface.sp_cons p (Surface.sp_cons x (Surface.sp_cons f (Surface.sp_nil_m d)))) rfl rfl (by rowₛ)
   change (_ ∧ _ ∧ _ ∧ _) ↔ ∃ hp hx hf, _
   exact ⟨fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mp h⟩,
     fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mpr h⟩⟩
@@ -373,13 +372,12 @@ theoremₛ rf_fun_sat_l .. (ρ X R D f) :
       Rf_fun_d I (X.eval ρ) (R.eval ρ) (D.eval ρ) (f.eval ρ) := by
   have read (hD : M.mem (D.eval ρ) (X.eval ρ)) (hf : M.mem (f.eval ρ) (X.eval ρ))
       (B : M.Domain) (hB : M.mem B (X.eval ρ)) := rr_rel_sat_l I (R := R.eval ρ) ⟨D.eval ρ, hD⟩
-    (fn0_m (d := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (fn0_m (d := 3) .newest (.bound 1) (.bound 2)) (by closedₛ)
     (⟨Fin.cases ⟨D.eval ρ, hD⟩ (Fin.cases ⟨B, hB⟩ (fun _ => ⟨f.eval ρ, hf⟩)), fun _ => ⟨f.eval ρ, hf⟩⟩)
     (ρ.push B) X.weaken R.weaken
       (Surface.sp_cons D.weaken (Surface.sp_cons .newest (Surface.sp_cons f.weaken (Surface.sp_nil_m (d+1)))))
     (by simp only [Definitional.Term.eval_weaken]) (by simp only [Definitional.Term.eval_weaken])
-    (Fin.cases (Definitional.Term.eval_weaken ρ B D)
-      (Fin.cases rfl (Fin.cases (Definitional.Term.eval_weaken ρ B f) (fun i => Fin.elim0 i))))
+    (by rowₛ [Definitional.Term.eval_weaken ρ B D, Definitional.Term.eval_weaken ρ B f])
   simp only [rf_fun_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_existsMem_iff, Rf_fun_d]
   exact ⟨fun ⟨hD, hf, B, hB, h⟩ => ⟨hD, hf, ⟨B, hB⟩, (read hD hf B hB).mp h⟩,
@@ -424,7 +422,7 @@ theoremₛ Rf_fun_d.value_l {X R D f p} (h : Rf_fun_d I X R D f) (ext : Rf_ext_d
   obtain_dep ⟨hD, hf, B, funsat⟩ := h
   have en := ext.native_l I ⟨D, hD⟩
   have fn := (fn0_sat_l en _ .newest (.bound 1) (.bound 2)).mp funsat
-  obtain_dep ⟨x, _, hx⟩ := fn.2.1 ⟨p, hp⟩ hd
+  chaseₛ [fn, hd] at ⟨p, hp⟩ as ⟨x, _, hx⟩
   exact ⟨x.val, (rf_val_native_l I ⟨D, hD⟩ en ⟨p, hp⟩ x ⟨f, hf⟩).mpr hx⟩
 
 theoremₛ Rf_fun_d.unique_l {X R D f p x y} (h : Rf_fun_d I X R D f) (ext)
@@ -453,7 +451,7 @@ theoremₛ Rf_fun_d.map_l {ω c d X R Y S j D D' f f'}
     (hD : M.PairMember I D D' j) (hf : M.PairMember I f f' j) (fn : Rf_fun_d I X R D f) :
     Rf_fun_d I Y S D' f' := by
   obtain_dep ⟨hd, hf₀, B, valid⟩ := fn
-  obtain_dep ⟨B', hB', hb⟩ := map.1.1.2.2 B.val B.property
+  chaseₛ [map.1, B.property] at B.val as ⟨B', hB', hb⟩
   have hd' := map.1.1.output_mem_of_pairMember hD
   have hf' := map.1.1.output_mem_of_pairMember hf
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 3 :=
@@ -461,7 +459,7 @@ theoremₛ Rf_fun_d.map_l {ω c d X R Y S j D D' f f'}
   let η : Env (smdl_structure_l I (R := S) my.2.1) 3 :=
     ⟨Fin.cases ⟨D', hd'⟩ (Fin.cases ⟨B', hB'⟩ (fun _ => ⟨f', hf'⟩)), fun _ => ⟨f', hf'⟩⟩
   exact ⟨hd', hf', ⟨B', hB'⟩, (smap_source_l I hZF hω mx my map
-    (fn0_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ η
+    (fn0_m .newest (.bound 1) (.bound 2)) (by closedₛ) ρ η
     (Fin.cases hD (Fin.cases hb (fun _ => hf)))).mp valid⟩
 
 theoremₛ Rf_val_d.map_l {ω c d X R Y S j p p' x x' f f'}
@@ -477,7 +475,7 @@ theoremₛ Rf_val_d.map_l {ω c d X R Y S j p p' x x' f f'}
   let η : Env (smdl_structure_l I (R := S) my.2.1) 3 :=
     ⟨Fin.cases ⟨p', hp'⟩ (Fin.cases ⟨x', hx'⟩ (fun _ => ⟨f', hf'⟩)), fun _ => ⟨f', hf'⟩⟩
   exact ⟨hp', hx', hf', (smap_source_l I hZF hω mx my map
-    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ η
+    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by closedₛ) ρ η
     (Fin.cases hp (Fin.cases hx (fun _ => hf)))).mp valid⟩
 
 /-- 给定同一原图上的三个实际像，函数求值也可由目标直接回拉。 -/
@@ -493,7 +491,7 @@ theoremₛ Rf_val_d.pull_l {ω c d X R Y S j p p' x x' f f'}
   let η : Env (smdl_structure_l I (R := S) my.2.1) 3 :=
     ⟨Fin.cases ⟨p',hp'⟩ (Fin.cases ⟨x',hx'⟩ (fun _ => ⟨f',hf'⟩)),fun _ => ⟨f',hf'⟩⟩
   exact ⟨hp₀,hx₀,hf₀,(smap_source_l I hZF hω mx my map
-    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ η
+    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by closedₛ) ρ η
     (Fin.cases hp (Fin.cases hx (fun _ => hf)))).mpr valid⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -527,7 +525,7 @@ theoremₛ smdl_graph_l {X R} (nx : ∃ x, M.mem x X)
     intro x hx
     have h := (cd x).mp hx
     let u : N.Domain := ⟨x, h.1⟩
-    obtain_dep ⟨y, hy, uy⟩ := fn.2.1 u h.2
+    chaseₛ [fn, h.2] at u as ⟨y, hy, uy⟩
     refine ⟨y.val, (ca y.val).mpr ⟨y.property, hy⟩, (read u y).mpr uy, ?_⟩
     intro z hz
     let v : N.Domain := ⟨z, (hz.bounds_l I).2.1⟩
@@ -612,16 +610,16 @@ theoremₛ rr_params_sat_l .. (ρ : Env M d) (v X) :
     rw [rr_params_m, Formula.satisfies_conj_iff, ih]
     exact ⟨fun h => Fin.cases h.1 h.2, fun h => ⟨h 0, fun i => h i.succ⟩⟩
 
-noncomputable def Rr_truth_d {n} (X R : M.Domain) (φ : Formula 1 (n+1)) (v : Fin (n+1) → M.Domain) : Prop :=
+noncomputable defₛ Rr_truth_d {n} (X R : M.Domain) (φ : Formula 1 (n+1)) (v : Fin (n+1) → M.Domain) : Prop :=
   ∃ h : ∀ i, M.mem (v i) X,
     Formula.satisfies (⟨fun i => ⟨v i, h i⟩, fun _ => ⟨v 0, h 0⟩⟩ :
       Env (smdl_structure_l I (R := R) ⟨v 0, h 0⟩) (n+1)) φ
 
-noncomputable def rr_truth_m {d n} (φ : Formula 1 (n+1)) (X R : Term d) (v : Fin (n+1) → Term d) : Formula 1 d :=
+noncomputable defₛ rr_truth_m {d n} (φ) (X R : Term d) (v : Fin (n+1) → Term d) : Formula 1 d :=
   .conj (rr_params_m v X) (rr_rel_m 𝒞 φ X R v)
 
-@[simp] theoremₛ rr_truth_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (X R : Term d) (v : Fin (n+1) → Term d) (hX) (hR : R.freeSupport = [])
+@[simp] theoremₛ rr_truth_closed_l {d n} (φ) (closed : φ.FreeClosed)
+    (X R v hX) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (rr_truth_m (𝒞 := 𝒞) φ X R v).FreeClosed :=
   ⟨rr_params_closed_l v X hv hX, rr_rel_closed_l 𝒞 φ closed X R v hX hR hv⟩
 
@@ -669,7 +667,7 @@ theoremₛ Rr_truth_d.pull_l (hZF) ..
     ⟨fun i => ⟨w i, hw i⟩, fun _ => ⟨w 0, hw 0⟩⟩ images).mpr valid⟩
 
 theoremₛ rr_truth_mem_l {c X R} (trans : M.TransitiveSet X) (model : Smem_d I c X R)
-    {n} (φ) (delta : φ.IsDelta0) (v : Fin (n+1) → M.Domain) :
+    {n} (φ) (delta : φ.IsDelta0) (v) :
     Rr_truth_d I X R φ v ↔ (∀ i, M.mem (v i) X) ∧
       Formula.satisfies (⟨v, fun _ => v 0⟩ : Env M (n+1)) φ := by
   have read (hv : ∀ i, M.mem (v i) X) :=
@@ -721,32 +719,29 @@ theoremₛ rr_finite_max_l {ω c d X R Y S j D} (hω : M.IsOmega ω)
   have read x (h : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x)) :
       N.TransitiveSet ⟨x, h.1 0⟩ :=
     ((rr_truth_native_l I mx.2.1 (KP.ord0_m .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨x, h.1 0⟩)).mp h).1
+      (by closedₛ) (fun _ : Fin 1 => ⟨x, h.1 0⟩)).mp h).1
   have cmp a b (ha : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => a))
       (hb : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => b)) :
       a = b ∨ Rd_entry_d a b R ∨ Rd_entry_d b a R := by
-    obtain_dep ⟨a', _, aa⟩ := map.1.1.2.2 a (ha.1 0)
-    obtain_dep ⟨b', _, bb⟩ := map.1.1.2.2 b (hb.1 0)
+    chaseₛ [map.1, (ha.1 0)] at a as ⟨a', _, aa⟩
+    chaseₛ [map.1, (hb.1 0)] at b as ⟨b', _, bb⟩
     have ordinal x x' (hx : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x))
         (image : Rd_entry_d x x' j) : M.IsOrdinal x' :=
       (KP.ord0_sat_l (ZF.modelsKP hZF) _ .newest).mp
         (((rr_truth_mem_l I trans my (KP.ord0_m .newest) (KP.ord0_delta_l _)
           (fun _ : Fin 1 => x')).mp (hx.map_l I hZF hω mx my.1 map
-            (by simp -implicitDefEqProofs) (fun _ => image))).2)
+            (by closedₛ) (fun _ => image))).2)
     rcases (ordinal a a' ha aa).trichotomy hZF.1 (ordinal b b' hb bb)
         (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) a' b') with eq | lt | gt
     · exact Or.inl (map.1.2 a b b' (hZF.1.eq_of_same_members a' b' eq ▸ aa) bb)
     · exact Or.inr (Or.inl ((map.relation_l I hZF hω mx my.1 aa bb).mpr
-        ((my.2 a' b').mpr ⟨map.1.1.output_mem_of_pairMember aa, map.1.1.output_mem_of_pairMember bb, lt⟩)))
+        ((my.2 a' b').mpr ⟨by chaseₛ, by chaseₛ, lt⟩)))
     · exact Or.inr (Or.inr ((map.relation_l I hZF hω mx my.1 bb aa).mpr
-        ((my.2 b' a').mpr ⟨map.1.1.output_mem_of_pairMember bb, map.1.1.output_mem_of_pairMember aa, gt⟩)))
+        ((my.2 b' a').mpr ⟨by chaseₛ, by chaseₛ, gt⟩)))
   let ρ : Env M 2 := ⟨Fin.cases R (fun _ => X), fun _ => X⟩
   let φ : UnarySchema 2 := {
-    code := closedₛ .imp (Formula.forallMem .newest (rr_ord_m (.bound 3) (.bound 2) .newest))
-      (.disj (.forallE (.neg (.mem .newest (.bound 1))))
-        (.existsE (.conj (.mem .newest (.bound 1))
-          (Formula.forallMem (.bound 1) (.disj (rd_entry0_m .newest (.bound 1) (.bound 3))
-            (Formula.extensionalEq .newest (.bound 1))))))) }
+    code := closedₛ set! (y R X) ⟪(∀ u ∈ y, ⌜rr_ord_m⌝ₚ(X, R, u)) → (∀ u, u ∉ y) ∨ ∃ u, u ∈ y ∧
+      ∀ x ∈ y, ⌜rd_entry0_m⌝ₚ(x, u, R) ∨ x = u⟫ }
   have sat A : φ.denote ρ A ↔
       (∀ x, M.mem x A → Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x)) →
       (∀ x, ¬ M.mem x A) ∨ ∃ b, M.mem b A ∧ ∀ x, M.mem x A → Rd_entry_d x b R ∨ x = b := by
@@ -802,7 +797,7 @@ theoremₛ Pc_count_d.native_l {Ω X R} (nx : ∃ x, M.mem x X)
   let P' : (smdl_structure_l I (R := R) nx).Domain := ⟨P,power.1 0⟩
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases P' (fun _ => δ)
   have read := rr_truth_native_l I nx (Formula.isPowerSet (.bound 0) (.bound 1))
-    (by simp -implicitDefEqProofs) v
+    (by closedₛ) v
   have values : (fun i => (v i).val) =
       Fin.cases P (fun _ => δ.val) := funext (Fin.cases rfl (fun _ => rfl))
   rw [values] at read
@@ -816,7 +811,7 @@ theoremₛ pc_count_l {Ω X R B} (nx)
     (count : M.CardinalLessOrEqual I B Ω) : Pc_count_d I Ω X R δ.val := by
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases P (fun _ => δ)
   have truth := (rr_truth_native_l I nx (Formula.isPowerSet (.bound 0) (.bound 1))
-    (by simp -implicitDefEqProofs) v).mpr
+    (by closedₛ) v).mpr
       ((Formula.satisfies_isPowerSet_iff ..).mpr power)
   have values : (fun i => (v i).val) =
       Fin.cases P.val (fun _ => δ.val) := funext (Fin.cases rfl (fun _ => rfl))
@@ -843,7 +838,7 @@ variable {M : Structure.{u}}
 
 @[simp] private theoremₛ pc_power_closed_l :
     (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
-  simp -implicitDefEqProofs
+  closedₛ
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Pc_count_check_d / pc_count_m (Ω X R δ) in M
@@ -889,8 +884,8 @@ theoremₛ sfm_total_raw_l {ω n F r i j s} (hω : M.IsOmega ω)
       Ssat_d I X R E F₃ n₃ r₃ g ↔ (M.PairMember I x D.val R →
         ∃ y, M.mem y X ∧ Sbin_d I X R E F n r i j f x y) := by
     have hg := (hE g).mpr (hu.function_l I ((hE f).mp hf) hi hx)
-    rw [a₃ X R E g hg, a₂ X R E g x D.val hE hg ((hu.2 i x).mpr (Or.inl ⟨rfl, rfl⟩))
-      ((hu.2 s D.val).mpr (Or.inr ⟨hsi, hD⟩)), ← h₂.sat_l I hZF h₁.program h₁.root X R E g, a₁ X R E g hg]
+    rw [a₃ X R E g hg, (fillₛ a₂ via [R, (hu.2 i x).mpr (Or.inl ⟨rfl, rfl⟩),
+      (hu.2 s D.val).mpr (Or.inr ⟨hsi, hD⟩)]), ← h₂.sat_l I hZF h₁.program h₁.root X R E g, a₁ X R E g hg]
     exact imp_congr Iff.rfl (exists_congr fun y =>
       ⟨fun ⟨v, hy, hv, ht⟩ => ⟨hy, (sbin_update_l I hZF.1 hu).mpr ⟨v, hv, ht⟩⟩,
         fun ⟨hy, ht⟩ => ((sbin_update_l I hZF.1 hu).mp ht).elim fun v hv => ⟨v, hy, hv⟩⟩)
@@ -910,8 +905,8 @@ theoremₛ sfm_function_raw_l {ω n F i s u σ} (hω hF) (hσ : M.mem σ ω) (hi
       M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I i B.val f → M.PairMember I s D.val f →
       (Ssat_d I X R E G m k f ↔ ∃ C : (smdl_structure_l I (R := R) model.2.1).Domain, Fn0_d D C B) := by
   let q : Fin 3 → M.Domain := Fin.cases s (Fin.cases u (fun _ => i))
-  let φ : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
-  obtain_dep ⟨v, J, r, h, template⟩ := sfm_template_l I hZF hω hF φ (by simp -implicitDefEqProofs [φ])
+  let φ := set! (A B F) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫
+  obtain_dep ⟨v, J, r, h, template⟩ := sfm_template_l I hZF hω hF φ (by closedₛ)
     q hσ (Fin.cases hs (Fin.cases hu (fun _ => hi)))
   have huω := hω.transitive (ZF.modelsKP hZF) σ hσ u hu
   obtain_dep ⟨m, G, k, g, quantifier⟩ := sfm_ex_l I hZF hω h.program huω h.root
@@ -947,8 +942,8 @@ theoremₛ sfm_uniform_raw_l {ω n F r i j s t u σ b} (hω hF hr hσ)
   have into a (ha : M.mem a σ) := hω.transitive (ZF.modelsKP hZF) σ hσ a ha
   -- s 保存定义域，t 保存待选函数，u 保存其值域；i、j 仍是原公式变量。
   let p : Fin 3 → M.Domain := Fin.cases i (Fin.cases j (fun _ => t))
-  let φ : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
-  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_template_l I hZF hω hF φ (by simp -implicitDefEqProofs [φ])
+  let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_template_l I hZF hω hF φ (by closedₛ)
     p hσ (Fin.cases hi (Fin.cases hj (fun _ => ht)))
   obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
   obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_raw_l I hZF hω h₂.program h₂.root (into i hi) (into j hj) (into s hs) hsi
@@ -987,13 +982,13 @@ theoremₛ sfm_uniform_raw_l {ω n F r i j s t u σ b} (hω hF hr hσ)
     constructor
     · rintro ⟨total, C, fn⟩
       refine ⟨C, fn, fun x y hxy => ?_⟩
-      obtain_dep ⟨z, hz⟩ := total x (fn.bound_l hxy).1
+      obtainₛ z from total x (fn.bound_l hxy).1
       obtain_dep ⟨hxz, truth⟩ := (point x z).mp hz
       have eq := fn.2.2 x (fn.bound_l hxy).1 z (fn.bound_l hxz).2 y (fn.bound_l hxy).2 hxz hxy
       exact congrArg Subtype.val eq ▸ truth
     · rintro ⟨C, fn, truth⟩
       refine ⟨fun x hx => ?_, C, fn⟩
-      obtain_dep ⟨y, _, hxy⟩ := fn.2.1 x hx
+      chaseₛ [fn, hx] at x as ⟨y, _, hxy⟩
       exact ⟨y, (point x y).mpr ⟨hxy, truth x y hxy⟩⟩
   rw [a₇ X R E f hf]
   constructor

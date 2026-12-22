@@ -40,7 +40,7 @@ noncomputable abbrev fieldPositive : Rule where
   premises := [node 1 [.var 1, .var 2, .var 3]]
 
 noncomputable def rules : List Rule := [tagZero, tagPositive, getZero, getHead, getTail, fieldZero, fieldPositive]
-noncomputable def rank (row : Nat) : Nat := if tag row = 0 then 0 else field row 0 + field row 1 + (if tag row = 2 then 1 else 0)
+noncomputable defₛ rank (row : Nat) : Nat := if tag row = 0 then 0 else field row 0 + field row 1 + (if tag row = 2 then 1 else 0)
 
 private theoremₛ tail_lt (tag first rest : Nat) : rest < godel_pair_value tag (godel_pair_value first rest) + 1 := by
   balance [Nat.lt_succ_of_le, Nat.le_trans, right_le_godel_pair_value]
@@ -60,7 +60,7 @@ theoremₛ descending : Descending rules rank := by
   · have h := right_le_godel_pair_value (values 0) (values 1)
     omega
 
-private noncomputable def Meaning (row : Nat) : Prop :=
+private noncomputable defₛ Meaning (row) : Prop :=
   match tag row with
   | 0 => tag (field row 0) = field row 1
   | 1 => ObjectCodeProjection.get (field row 0) (field row 1) = field row 2
@@ -177,7 +177,7 @@ theoremₛ field_le (input index) : field input index ≤ input := by
         (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _)))
   exact Nat.le_trans (hGet (payload input) index) (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _))
 
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable defₛ localTest {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) : ObjectCheckedTrace.LocalTest T :=
   ObjectHorn.localTest C S hPower hInfinity rules rank descending

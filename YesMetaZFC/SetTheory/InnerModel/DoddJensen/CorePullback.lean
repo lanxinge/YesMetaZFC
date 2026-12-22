@@ -12,10 +12,10 @@ open Definitional.Project Internal LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} {ω B j : M.Domain}
 
-def Dj_pull_d (k : M.Models KP) (ω j : M.Domain) : Prop :=
+defₛ Dj_pull_d (k : M.Models KP) (ω j : M.Domain) : Prop :=
   ∀ x y, Rd_entry_d x y j → Dj_core_d k ω y → Dj_core_d k ω x
 
-def Dj_pull_size_d (k : M.Models KP) (ω j : M.Domain) : Prop :=
+defₛ Dj_pull_size_d (k) (ω j : M.Domain) : Prop :=
   ∀ a b x y, Rd_entry_d a b j → Rd_entry_d x y j → Dj_small_d k ω b y → Dj_small_d k ω a x
 
 variable (C : M.Models ZFC)
@@ -35,8 +35,8 @@ private theoremₛ dj_description_reflect_l {u : N.Domain} {x : M.Domain} (ux : 
     (mem : (⟨2, dj_description_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (hx : Dj_core_d k ω x) : Dj_description_d l ⟨ω, h.omega⟩ u := by
   let w : N.Domain := ⟨ω, h.omega⟩
-  let η : Env M 2 := ⟨Fin.cases ω (fun _ => x), fun _ => ω⟩
-  have eq := h.sat_l Z hw mem envₛ[w, u] η (Fin.cases (h.omega_l Z hw) (fun _ => ux))
+  let η := envₛ[ω, x]
+  have eq := h.sat_l Z hw mem envₛ[w, u] η (by rowₛ [h.omega_l Z hw])
   balance [Iff.mp, dj_description_sat_l,
     (eq.mpr ((dj_description_sat_l k η .newest (.bound 1)).mpr (dj_description_l C hw hx)))]
 
@@ -47,7 +47,7 @@ private theoremₛ dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
   let w : N.Domain := ⟨ω, h.omega⟩
   let ρ : Env N 3 := ⟨Fin.cases w (Fin.cases r (fun _ => a)), fun _ => w⟩
   let η : Env M 3 := ⟨Fin.cases ω (Fin.cases θ (fun _ => A)), fun _ => ω⟩
-  have eq := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw) (Fin.cases rj (fun _ => aj)))
+  have eq := h.sat_l Z hw mem ρ η (by rowₛ [h.omega_l Z hw])
   balance [Iff.mp, dj_basis_sat_l, (eq.mp ((dj_basis_sat_l l ρ .newest (.bound 1) (.bound 2)).mpr basis))]
 
 private theoremₛ dj_pull_l
@@ -58,8 +58,7 @@ private theoremₛ dj_pull_l
   let u : N.Domain := ⟨x, h.src_l xy⟩
   obtain_dep ⟨r, a, lim, basis, ex⟩ := dj_description_reflect_l C hw h (u := u) xy m hy
   obtain_dep ⟨θ, rt⟩ := h.value_l r.property
-  obtain_dep ⟨A, aj⟩ := h.value_l a.property
-  balance [dj_basis_image_l, ex.core_l]
+  balance [dj_basis_image_l, ex.core_l] via [h.value_l a.property]
 
 /-- 把 K 中单射的存在性反射到传递载体。对见证再用一次核心模型谓词的反射，
     只需把它的像认作 K 集合，即可经凝聚把见证本身拉回 K。 -/
@@ -73,13 +72,13 @@ private theoremₛ dj_pull_size_l (pull : Dj_pull_d k ω j)
   let v : N.Domain := ⟨x, h.src_l xy⟩
   let ρ : Env N 3 := ⟨Fin.cases w (Fin.cases u (fun _ => v)), fun _ => w⟩
   let η : Env M 3 := ⟨Fin.cases ω (Fin.cases b (fun _ => y)), fun _ => ω⟩
-  have eq := h.sat_l Z hw m ρ η (Fin.cases (h.omega_l Z hw) (Fin.cases ab (fun _ => xy)))
+  have eq := h.sat_l Z hw m ρ η (by rowₛ [h.omega_l Z hw])
   have sm : Dj_small_d l w u v := (dj_core_small_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
     (eq.mpr ((dj_core_small_sat_l k η .newest (.bound 1) (.bound 2)).mpr small))
   obtain_dep ⟨_, f, fc, fi⟩ := sm
   obtain_dep ⟨g, fg⟩ := h.value_l f.property
-  let ξ : Env N 2 := ⟨Fin.cases w (fun _ => f), fun _ => w⟩
-  have rel := h.sat_l Z hw n ξ envₛ[ω, g] (Fin.cases (h.omega_l Z hw) (fun _ => fg))
+  let ξ := envₛ[w, f]
+  have rel := h.sat_l Z hw n ξ envₛ[ω, g] (by rowₛ [h.omega_l Z hw])
   have cg : Dj_core_d k ω g := by
     balance [Iff.mp, dj_core_sat_l, (rel.mp ((dj_core_sat_l l ξ .newest (.bound 1)).mpr fc))]
   exact ⟨pull x y xy small.1, f.val, pull f.val g fg cg,
@@ -94,10 +93,10 @@ theoremₛ dj_pull_hull_l {μ A} (inf : M.IsInfiniteCardinal I ω μ)
       (M.mem ω μ → M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧ M.CardinalLessOrEqual I B μ ∧
       ∀ y, M.mem y A → ∃ x, M.mem x B ∧ Rd_entry_d x y j := by
   let p : Lr_formula := ⟨2, dj_description_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
-  let q : Lr_formula := ⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
-  let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
-  let s : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
-  obtain_dep ⟨X,g,h,small,trace,prepared,all⟩ := dj_reflection_hull_l C hw inf (p :: q :: r :: s :: Φ) size sub wa
+  let q : Lr_formula := ⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by closedₛ⟩
+  let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by closedₛ⟩
+  let s : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by closedₛ⟩
+  obtain_dep ⟨X,g,h,small,trace,prepared,all⟩ := fillₛ dj_reflection_hull_l via [p :: q :: r :: s :: Φ]
   have pull := dj_pull_l C hw h (List.mem_cons_self ..) (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   have h' := h.small_l (Ψ := r :: s :: Φ) (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha))
   exact ⟨X, g, h'.small_l (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha)), pull,

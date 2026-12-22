@@ -44,13 +44,13 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 辅助：由目标集上的满射与元素编码直接构造 `Td_enum_d`。 -/
-private theoremₛ td_enum_of_surj_l {Ω c X R E e : M.Domain} (yt : M.TransitiveSet X)
+private theoremₛ td_enum_of_surj_l {Ω c X R E e} (yt : M.TransitiveSet X)
     (target : Smem_d J c X R) (hE : M.mem E X)
     (fn : M.IsSetFunctionFromTo J e Ω E) (onto : ∀ D, M.mem D E → ∃ i, M.mem i Ω ∧ Entry_d M i D e) :
     Td_enum_d Ω X R E e :=
   ⟨(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l (yt E hE),
-    fun _ D edge => (target.2 D E).mpr ⟨yt E hE D (fn.output_mem_of_pairMember edge),
-      hE, fn.output_mem_of_pairMember edge⟩,
+    fun _ D edge => (target.2 D E).mpr ⟨yt E hE D (by chaseₛ),
+      hE, by chaseₛ⟩,
     fun D _ hD => onto D ((target.2 D E).mp hD).2.2⟩
 
 /-- 初始历史为空，但当前模型的全部稠密集已经实际枚举。 -/
@@ -104,7 +104,7 @@ theoremₛ Ab_birth_d.pick_l {Ω X R P T t E e F k} (hΩ)
   classical
   by_cases code : ∃ i l, M.mem i Ω ∧ M.mem l Ω ∧ Oc_pair_d J i l k
   · obtain_dep ⟨i,l,hi,hl,pair⟩ := code
-    have bound := oc_pair_left_bound_l J hZF hΩ hi hl pair
+    haveₛ bound := oc_pair_left_bound_l via []
     have sub : M.MemberSubset i t := fun a ha => hk a (bound a ha)
     have oi := hΩ.members_areOrdinals (ZF.modelsKP hZF) i hi
     have ot := hΩ.members_areOrdinals (ZF.modelsKP hZF) t old.history.natural
@@ -193,7 +193,7 @@ theoremₛ ag_absorb_prefix_l {Ω c X R d Y S θ π F} (hΩ : M.IsOmega Ω)
   let N := smdl_structure_l I (R := R) certificate.model.2.1
   have hN := certificate.native_l I hZF hΩ
   obtain_dep ⟨p,s,z,empty,absorb⟩ :=
-    ag_absorb_l hZFC hΩ certificate source trans count targetRank target embed hw woodin rank letters inh small
+    (fillₛ ag_absorb_l via [])
   have ki : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have kf := smem_full_l I source trans
   obtain_dep ⟨a,Γ,K,ha,reg,sub,read,genericK,iso⟩ := fp_ground_comparison_l hN hZF Subtype.val ki kf
@@ -213,8 +213,7 @@ noncomputable def Ab_round_d (Z : M.Models ZF) (Ω c d N W j : M.Domain) : Prop 
     It_cone_d (kp_pair_l (ZF.modelsKP Z)) Ω B Q G d N W P ∧ Rd_entry_d z j P
 
 theoremₛ Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x} {v}
-    (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω)
-    (targetRank : V_d I θ Y) (target : Smem_d I cY Y S)
+    (h : Ab_frame_d I Ω cY Y v) (hΩ targetRank) (target : Smem_d I cY Y S)
     (hi : M.mem i Ω) (succ : M.SuccessorOf (v 7) i)
     (task : Ab_task_d I Ω v D m d) (active : M.mem (v 7) m) (fx : Fn0_d Ω Ω x) :
     ∃ r : M.Domain, ∃ v' : Fin 14 → M.Domain, ∃ j K D' d',
@@ -345,7 +344,7 @@ theoremₛ Ab_frame_d.scheduled_l {Ω cY Y t E e B k} {v}
     ∃ D m d, Ab_pick_d I Ω t B e k D ∧ Ab_task_d I Ω v D m d ∧ M.mem (v 7) m := by
   obtain_dep ⟨D,inside,letter,pick⟩ := birth.pick_l hZF hΩ bound
   have dense := ((birth.family.members D).mp ((h.model.2 D E).mp letter).2.2).2
-  balance via [h.select_l hZF hΩ inside dense]
+  balance via [(fillₛ h.select_l via [])]
 
 end
 section
@@ -374,7 +373,7 @@ theoremₛ Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x} {v}
       Ab_round_d hZF Ω (v 0) (v' 0) (v' 1) (v' 2) j := by
   obtain_dep ⟨r,v',j,K,D',d',tuple,next,map,square,succ',keep,last,alphabet,product,order,
       fixed,points,denseImage,conditionImage,task',done,real,round⟩ :=
-    h.next_pending_l hZFC hΩ targetRank target birth.history.natural succ task active fx
+    (fillₛ h.next_pending_l via [birth.history.natural])
   let N := smdl_structure_l I (R := v 2) h.model.1.2.1
   let N' := smdl_structure_l I (R := v' 2) next.model.1.2.1
   have native := ZFC.models_zf_l (h.theory.native_l I hZF hΩ)
@@ -424,7 +423,7 @@ set_predicate Ab_queue_native_d / ab_queue_m (Ω cY Y v:14 t E e B k D m d) in M
     (ht : t.freeSupport = []) (hE : E.freeSupport = []) (he : e.freeSupport = []) (hB : B.freeSupport = [])
     (hk : k.freeSupport = []) (hD : D.freeSupport = []) (hm : m.freeSupport = []) (hd : d.freeSupport = []) :
     (ab_queue_m Ω cY Y v t E e B k D m d).FreeClosed :=
-  ab_queue_m_freeClosed Ω cY Y v t E e B k D m d hΩ hcY hY hv ht hE he hB hk hD hm hd
+  by balance [ab_queue_m_freeClosed]
 
 theoremₛ ab_queue_sat_l (hE : Extensional M) .. (ρ : Env M n)
     (Ω cY Y v t E e B k D m d) :
@@ -453,7 +452,7 @@ set_predicate Ab_work_native_d / ab_work_m (Ω v:14 t B e k D m d k' D' m' d') i
     (hΩ hv ht hB he hk hD hm hd) (hk' : k'.freeSupport = [])
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = []) :
     (ab_work_m Ω v t B e k D m d k' D' m' d').FreeClosed :=
-  ab_work_m_freeClosed Ω v t B e k D m d k' D' m' d' hΩ hv ht hB he hk hD hm hd hk' hD' hm' hd'
+  by balance [ab_work_m_freeClosed]
 
 theoremₛ ab_work_sat_l (hE) .. (ρ Ω v t B e k D m d k' D' m' d') :
     Formula.satisfies ρ (ab_work_m Ω v t B e k D m d k' D' m' d') ↔
@@ -550,7 +549,7 @@ set_predicate Ab_step_native_d / ab_step_m (Ω v:14 v':14 t E e B k D m d E' B' 
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = [])
     (hj : j.freeSupport = []) (hK : K.freeSupport = []) (hx : x.freeSupport = []) :
     (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x).FreeClosed :=
-  ab_step_m_freeClosed Ω v v' t E e B k D m d E' B' k' D' m' d' j K x hΩ hv hv' ht hE he hB hk hD hm hd hE' hB' hk' hD' hm' hd' hj hK hx
+  by balance [ab_step_m_freeClosed]
 
 theoremₛ ab_step_sat_l (hE : Extensional M) .. (ρ : Env M n) (Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) :
     Formula.satisfies ρ (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) ↔
@@ -585,7 +584,7 @@ theoremₛ Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x} {v}
     ⟨frame,birth,stage,work.cursor,bound,pick,task,fun eq => ⟨available,done eq⟩⟩
   obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF)
     (Fin.addCases (m := 14) (n := 8) v' (fun i => [v 7,E',e',B',k',D',m',d'].get i))
-  exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,queue, by balance via []⟩
+  balance via []
 
 end
 end YesMetaZFC.SetTheory.LargeCardinal

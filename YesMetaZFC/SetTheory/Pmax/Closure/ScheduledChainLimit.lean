@@ -28,17 +28,17 @@ theoremₛ Cl_row_core_d.constructible_parameter_l {ω Ω z a E F N J X}
   have sub : M.MemberSubset x.val ω := Eq.mp (congrArg (M.MemberSubset x.val) P.omega_eq) sub₀
   have wX₀ : M.mem P.w.val P.D := P.w.property
   have wX : M.mem ω P.D := Eq.mp (congrArg (fun t => M.mem t P.D) P.omega_eq) wX₀
-  have ww := em.omega_l I Z hw P.transitive tr P.src last wX
+  haveₛ ww := em.omega_l via [Z, P.transitive, P.src]
   have ww' : Rd_entry_d P.w.val ω (v 14) := P.omega_eq.symm ▸ ww
   have xx := ec_subset_omega_fixed_l Z hw P.transitive tr P.src last em wX x.property sub
-  let η : Env H 4 := ⟨fun i => [⟨ω,em.1.1.output_mem_of_pairMember ww⟩,
-    ⟨Ω,em.1.1.output_mem_of_pairMember k⟩,⟨a,em.1.1.output_mem_of_pairMember a'⟩,
-    ⟨x.val,em.1.1.output_mem_of_pairMember xx⟩].get i,fun _ => ⟨ω,em.1.1.output_mem_of_pairMember ww⟩⟩
+  let η : Env H 4 := ⟨fun i => [⟨ω,by chaseₛ⟩,
+    ⟨Ω,by chaseₛ⟩,⟨a,by chaseₛ⟩,
+    ⟨x.val,by chaseₛ⟩].get i,fun _ => ⟨ω,by chaseₛ⟩⟩
   let φ := co_parameter_witness_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have kH := em.native_models_l Z hw P.src.1 last.1 P.kpD
   have mid := (co_parameter_witness_sat_l kH η ..).mp
     ((smap_source_l I Z hw P.src.1 last.1 em φ (co_parameter_witness_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-      ρ η (Fin.cases ww' (Fin.cases k (Fin.cases a' (Fin.cases xx fun i => Fin.elim0 i))))).mp
+      ρ η (by rowₛ)).mp
         ((co_parameter_witness_sat_l P.kpD ρ ..).mpr par))
   exact ⟨x.val,co_parameter_witness_image_l kH K Subtype.val (fun x y e => Subtype.ext e)
     (smem_full_l I last tr) mid hΩ⟩
@@ -77,7 +77,7 @@ theoremₛ cl_descending_chain_aligned_l {ω Ω z E NS}
   have inX : M.MemberSubset W X := fun y hy => (run.core.union y).mpr ⟨j,jω,W,jW,hy⟩
   obtain_dep ⟨B,bW,f,fW,count⟩ := hc
   obtain_dep ⟨_,base⟩ := Q₀.row_l Z wf hw
-  obtain_dep ⟨hist,len,tip,tr,src,edge,_,ab,jj,_⟩ := cl_limit_record_read_l Z hw Q₀ base record
+  obtain_dep ⟨hist,len,tip,tr,src,edge,_,ab,jj,_⟩ := fillₛ cl_limit_record_read_l via [base]
   exact_pack ⟨⟨B,inX B bW,f,inX f fW,count⟩,
     v 1,v 2,v 3,v 4,v 5,Ω,v 11,v 12,v 13,v 14,v 15,len,hist.diagram,hist.linear,hist.first,hist.steps,
     hist.limits,tip,tr,src,edge,inX _ (own 14),inX _ (own 12),ab,jj,vY.symm ▸ vV.symm ▸ trace i Y V iY iV⟩

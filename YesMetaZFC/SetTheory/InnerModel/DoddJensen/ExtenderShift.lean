@@ -38,7 +38,7 @@ theoremₛ lift_l : ∃ p, Dj_shift_graph_d δ G T F g p := by
     have yd := (m.mem_iff_l Z xy m.move).mp r.index
     obtain_dep ⟨y,_,ry⟩ := s.value_l Z ⟨r.fn,η,r.member,yd⟩
     refine ⟨y, ?_, ⟨r.fn, r.member, r.pt, r.index, η, yd, xy, rx, ry⟩, ?_⟩
-    · exact s.bound_l Z (x := ⟨r.fn,η,r.member,yd⟩) ry
+    · balance [s.bound_l]
     · intro z h₁
       obtain_dep ⟨b,bg,ρ,rd,σ,sd,rs,bx,bz⟩ := h₁
       have eq := (s.eq_l Z (x := ⟨r.fn,r.pt,r.member,r.index⟩) (y := ⟨b,ρ,bg,rd⟩) rx bx).mp rfl
@@ -60,7 +60,7 @@ theoremₛ coordinate_l (lift : Dj_shift_graph_d δ G T F g p)
   exact (fn0_function_l k lift.1).1.2 x z y xz val ▸ az
 
 /-- 两次 Łoś 判定可在同一原像点上读取，因为移位固定首箭头的整个像。 -/
-theoremₛ lift_delta_l (choice : Dj_choice_d κ X G) (lift) {n} {φ : Formula 1 n}
+theoremₛ lift_delta_l (choice : Dj_choice_d κ X G) (lift) {n} {φ}
     (dp : φ.IsDelta0) (cp : φ.FreeClosed) (ρ σ : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) p) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
@@ -68,7 +68,7 @@ theoremₛ lift_delta_l (choice : Dj_choice_d κ X G) (lift) {n} {φ : Formula 1
   obtain_dep ⟨η,_,xy⟩ := (m.inject_l Z).1.2.2 ξ
     (m.trans δ ((m.inject_l Z).1.input_mem_of_pairMember m.move) ξ xd)
   have yd := (m.mem_iff_l Z xy m.move).mp xd
-  have los := s.los_l Z choice dp cp
+  haveₛ los := s.los_l via [Z]
   have second := los η yd h hg σ (fun i => s.coordinate_l Z m lift xd xy (hg i) (row i) (par i))
   have old := s.inter_l Z (s.principal_l Z xd) (los ξ xd h hg ρ row)
   obtain_dep ⟨B,C,bc,xb,first⟩ := old
@@ -76,7 +76,7 @@ theoremₛ lift_delta_l (choice : Dj_choice_d κ X G) (lift) {n} {φ : Formula 1
     ⟨B,C,bc,(m.mem_iff_l Z xy (fix B C bc)).mp xb,first⟩) second
   obtain_dep ⟨e,ev⟩ := Classical.axiomOfChoice fun i => (s.functions _ (hg i)).2.1 u uk
   have val i := (ev i).2
-  exact (left e val).symm.trans (right e val)
+  balance [left]
 
 end Dj_extension_d
 

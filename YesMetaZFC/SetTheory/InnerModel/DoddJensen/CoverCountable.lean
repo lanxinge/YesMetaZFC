@@ -43,7 +43,7 @@ theoremₛ dj_core_enum_l {d t} (no : ¬ Im_measurable_d Z) (wk : M.mem ω d.val
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   obtainₛ P, pow := ⟪𝒫(d)⟫ via W
   obtain_dep ⟨f, bij⟩ := dj_core_gch_l C hw no w d P t wo inf pow next
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
   have ff := KP.kp_function_from_to_image_l l k e im.inj im.full bij.1.1
   have edge (x i : D.Domain) : Rd_entry_d x i f ↔ Rd_entry_d x.val i.val f.val := by
     balance [image_entry_iff_l, (KP.exists_pair l), im.inj, im.full, Z.1]
@@ -89,7 +89,7 @@ theoremₛ dj_core_family_l .. (no wk card next) (wide : Lr_wide_d ω t.val)
     {F} (fn : Fn0_d ω V F)
     (fam : ∀ x, M.mem x V → Dj_core_d k ω x ∧ M.MemberSubset x d.val) :
     ∃ T, Dj_small_d k ω d.val T ∧ ∀ i x, Rd_entry_d i x F → M.mem x T := by
-  obtain_dep ⟨P, f, en⟩ := dj_core_enum_l C hw no wk card next
+  obtain_dep ⟨P, f, en⟩ := fillₛ dj_core_enum_l via []
   have vp : M.MemberSubset V P := fun x hx => (en.power x).mpr (fam x hx).symm
   obtainₛ g, gf, comp := ⟪f ∘ F⟫ via (fn0_function_l k (fn.mono_target_l vp)), (fn0_function_l k en.graph)
   obtain_dep ⟨b, bt, bound⟩ := wide g (fn0_of_function_l k gf)

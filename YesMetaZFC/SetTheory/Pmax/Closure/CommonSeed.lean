@@ -38,7 +38,7 @@ theoremₛ cl_seed_class_l {ω δ X U G P C}
     (map : Rp_map_d I δ X U G P C) :
     ∃ f d, Fn0_d δ δ f ∧ Rd_entry_d f d P ∧ ∀ i, M.mem i δ → Rd_entry_d i i f := by
   obtain_dep ⟨W,c,S,J,Q,sub,_,work⟩ := cover [δ] (by simpa using δX)
-  let φ : BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1)}
+  let φ : BinarySchema 1 := {code := closedₛ set! (y x _) ⟪y = x⟫}
   let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
   have sat x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
   obtain_dep ⟨f,fW,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
@@ -46,7 +46,7 @@ theoremₛ cl_seed_class_l {ω δ X U G P C}
     exact .atom ..)
     ρ (fun _ => work.kappa_mem) work.kappa_mem work.kappa_mem (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
   have into : M.MemberSubset δ X := fun x hx => sub x (work.transitive δ work.kappa_mem x hx)
-  obtain_dep ⟨d,_,fd⟩ := map.projection.2.2 f ((pool f).mpr ⟨sub f fW,fn.mono_target_l into⟩)
+  chaseₛ [map.projection, ((pool f).mpr ⟨sub f fW,fn.mono_target_l into⟩)] at f as ⟨d,_,fd⟩
   refine ⟨f,d,fn,fd,fun i hi => ?_⟩
   chaseₛ
 
@@ -59,18 +59,18 @@ theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
     (rel : Rd_fun_d .mem X X X R) (model : Rp_model_d I δ X U R c G P C T)
     (fd : Rd_entry_d f d P) (id : ∀ i, M.mem i δ → Rd_entry_d i i f) {q} (qc : M.mem q C) :
     Rd_entry_d q d T ↔ ∃ n, M.mem n δ ∧ Cl_const0_d δ G P n q := by
-  have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fd)
+  have ff := model.map.functions f (by chaseₛ [model.map.projection])
   constructor
   · intro h
     obtain_dep ⟨g,gq⟩ := (model.map.range q).mp qc
-    have gg := model.map.projection.input_mem_of_pairMember gq
+    chaseₛ [model.map.projection] as gg : M.mem g G
     obtain_dep ⟨A,au,pt⟩ := (model.relation g f q d gq fd).mp h
     obtain_dep ⟨W,c₀,S,J,Q,into,own,work⟩ := cover [A,g] (by simpa using ⟨sub A au,((pool g).mp gg).1⟩)
     have restrict i (hi : M.mem i A) : ∃ n, M.mem n i ∧ Rd_entry_d i n g := by
       obtain_dep ⟨n,_,j,_,in₀,ij,nj⟩ := pt i hi
       have e := (fn0_function_l K ff).1.2 i j i ij (id i (u.base.bounds A au i hi))
       exact ⟨n,e ▸ ((cl_mem_graph_l K rel).mp nj).2.2,in₀⟩
-    let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
+    let φ : BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
     let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
     have sat i n : φ.denote ρ i n ↔ Rd_entry_d i n g := readₛ rd_entry0_sat_l Z.1 ..
     obtain_dep ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
@@ -84,7 +84,7 @@ theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
     have nX := into n (work.transitive δ work.kappa_mem n nδ)
     obtain_dep ⟨g₀,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX nX
     have fg := (pool g₀).mpr ⟨gX,gf⟩
-    obtain_dep ⟨q₀,_,g₀q⟩ := model.map.projection.2.2 g₀ fg
+    chaseₛ [model.map.projection] at g₀ as ⟨q₀,_,g₀q⟩
     have eq := (rp_kernel_l I Z.1 u.base model.map gq g₀q).mpr ⟨B,bu,fun i ib =>
       ⟨n,nX,(sat i n).mp (read i n (hit i ib)),(gc i n).mpr ⟨u.base.bounds B bu i ib,rfl⟩⟩⟩
     exact_pack ⟨n,nδ,g₀,fg,eq.symm ▸ g₀q,fun i hi => (gc i n).mpr ⟨hi,rfl⟩⟩
@@ -102,7 +102,7 @@ theoremₛ cl_seed_measure_l {δ X U R G c P C T f d A q}
     (aX : M.mem A X) (aδ : M.MemberSubset A δ) (h : Cl_const0_d δ G P A q) :
     Rd_entry_d d q T ↔ M.mem A U := by
   obtain_dep ⟨g,gg,gq,gc⟩ := h
-  have ff := fn0_function_l K (model.map.functions f (model.map.projection.input_mem_of_pairMember fd))
+  have ff := fn0_function_l K (model.map.functions f (by chaseₛ [model.map.projection]))
   have gf := fn0_function_l K (model.map.functions g gg)
   refine (model.relation f g d q fd gq).trans ⟨?_,?_⟩
   · rintro ⟨B,bu,pt⟩
@@ -123,12 +123,12 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     (fd id)
     (below : ∀ q, M.mem q C → (Rd_entry_d q d T ↔ ∃ n, M.mem n δ ∧ Cl_const0_d δ G P n q)) :
     Rd_entry_d d δ e ∧ ∀ n, M.mem n δ → ∀ q, Cl_const0_d δ G P n q → Rd_entry_d q n e := by
-  have dc := model.map.projection.output_mem_of_pairMember fd
+  chaseₛ [model.map.projection] as dc : M.mem d C
   obtain_dep ⟨W,_,_,into,own,tr,_,_,_⟩ := kp [δ] (by simpa using δX)
   have constants {n} (nδ : M.mem n δ) : ∃ q, Cl_const0_d δ G P n q := by
     obtain_dep ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX (into n (tr δ (own δ (by simp)) n nδ))
     have gg := (pool g).mpr ⟨gX,gf⟩
-    obtain_dep ⟨q,_,gq⟩ := model.map.projection.2.2 g gg
+    chaseₛ [model.map.projection] at g as ⟨q,_,gq⟩
     exact ⟨q,g,gg,gq,fun i hi => (gc i n).mpr ⟨hi,rfl⟩⟩
   have range {n q} (h : Cl_const0_d δ G P n q) : M.mem q C := by
     balance [model.map.projection.output_mem_of_pairMember] via [h]
@@ -137,7 +137,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     have qd := (below q (range h)).mpr ⟨n,nδ,h⟩
     obtain_dep ⟨g,gg,gq,_⟩ := h
     obtain_dep ⟨t,rt⟩ := (model.map.range r).mp rc
-    have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fd)
+    have ff := model.map.functions f (by chaseₛ [model.map.projection])
     have o i z (iz : Rd_entry_d i z f) : M.IsOrdinal z := by
       have hi := (ff.bound_l iz).1
       exact ((fn0_function_l K ff).1.2 i i z (id i hi) iz) ▸ ord.mem hi
@@ -147,7 +147,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     induction n using wf.induction with
     | h n ih =>
       intro nδ q const
-      obtain_dep ⟨v,_,qv⟩ := iso.function.2.1 q (range const)
+      chaseₛ [iso.function] at q as ⟨v,_,qv⟩
       have eq : v = n := Z.1.eq_of_same_members v n fun a => by
         have row := (iso.graph_l.2 q v qv).2.2 a
         refine row.trans ⟨?_,?_⟩
@@ -161,14 +161,14 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
           exact ⟨r,range old,by balance [Iff.mpr, cl_const_mem_l] ,ih a an aδ r old⟩
       exact eq ▸ qv
   refine ⟨?_,fixed⟩
-  obtain_dep ⟨v,_,dv⟩ := iso.function.2.1 d dc
+  chaseₛ [iso.function] at d as ⟨v,_,dv⟩
   have eq : v = δ := Z.1.eq_of_same_members v δ fun a => by
     refine ((iso.graph_l.2 d v dv).2.2 a).trans ⟨?_,?_⟩
     · rintro ⟨q,qc,qd,qa⟩
       chaseₛ [iso]
     · intro aδ
       obtain_dep ⟨q,old⟩ := constants aδ
-      exact ⟨q,range old,(below q (range old)).mpr ⟨a,aδ,old⟩,fixed a aδ q old⟩
+      balance via []
   exact eq ▸ dv
 
 variable (CM : M.Models ZFC)
@@ -199,8 +199,8 @@ theoremₛ Cl_limit_row_table_d.common_seed_l {ω Ω z δ a E F N J X U R G c P 
   have tail n (hn : M.mem n δ) := cl_work_tail_l Z₀ work into u (avoid i L · iL ·) hn
   obtain_dep ⟨f,d,_,fd,id⟩ := cl_seed_class_l Z₀ hw cover kX pool model.map
   have below q (qc : M.mem q C) := cl_seed_below_l Z₀ hw cover kp kX u sub norm tail pool rel model fd id qc
-  obtain_dep ⟨de,nfix⟩ := cl_seed_collapse_l Z₀ wf kp kX work.limit.1 u rel pool model iso fd id below
-  obtain_dep ⟨j,jf,read⟩ := cl_constant_map_l Z₀ kp kX u pool model.map iso
+  obtain_dep ⟨de,nfix⟩ := fillₛ cl_seed_collapse_l via [kp, work.limit.1]
+  obtain_dep ⟨j,jf,read⟩ := fillₛ cl_constant_map_l via [kp, model.map]
   have trace A y (hA : M.MemberSubset A δ) (ay : Rd_entry_d A y j) : M.mem δ y ↔ M.mem A U := by
     obtain_dep ⟨aX,q,cq,qy⟩ := (read A y).mp ay
     obtain ⟨dc,δV⟩ := iso.function.bound_l de

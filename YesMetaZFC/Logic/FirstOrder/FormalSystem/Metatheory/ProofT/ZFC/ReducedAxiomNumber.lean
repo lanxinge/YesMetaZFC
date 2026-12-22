@@ -15,18 +15,18 @@ attribute [local irreducible] ReducedAxioms.basis
 
 noncomputable def value (certificate : ReducedAxiomPacket.Certificate) : Nat :=
   treeValue (SyntaxEncode.formula (axiomPresentation.sentence certificate))
-noncomputable def run (packet : Nat) : Option Nat := (ReducedAxiomPacket.decode packet).map value
+noncomputable defₛ run (packet : Nat) : Option Nat := (ReducedAxiomPacket.decode packet).map value
 
-noncomputable def checked (packet output : Nat) : Bool := decide (run packet = some output)
+noncomputable defₛ checked (packet output : Nat) : Bool := decide (run packet = some output)
 
-theoremₛ checked_iff (packet output : Nat) : checked packet output = true ↔
+theoremₛ checked_iff (packet output) : checked packet output = true ↔
     ∃ certificate, ReducedAxiomPacket.encode certificate = packet ∧ value certificate = output := by
   rw [checked, decide_eq_true_eq]
   simp only [run, Option.map_eq_some_iff, ReducedAxiomPacket.decode_eq_some_iff]
 
 noncomputable def entries : List ObjectFiniteTable.Entry := ObjectFiniteAxioms.entries basis.axioms key
 
-noncomputable def condition {bound free : SetContext} (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (packet output : SetTerm bound free) : SetFormula bound free :=
   BaseAxiomPacket.condition packet output ∨ₘ ObjectFiniteTable.condition entries packet output
 
 @[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (packet output : SetTerm sb sf)
@@ -36,9 +36,9 @@ noncomputable def condition {bound free : SetContext} (packet output : SetTerm b
   simp [condition, Formula.substituteMapped]
 
 noncomputable def template : FormulaTemplate.Binary where
-  body := condition (.fvar .here) (.fvar (.there .here))
+  body := condition vₘ[.here] vₘ[.there .here]
 
-@[simp] theoremₛ template_apply {bound free} (packet output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (packet output) :
     template packet output = condition packet output := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -51,7 +51,7 @@ private theoremₛ entry_iff_l (xs : List SetSentence) (e : ObjectFiniteTable.En
   List.mem_map
 
 theoremₛ positive (packet output) (h : checked packet output = true) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
   obtain ⟨c, rfl, rfl⟩ := (checked_iff packet output).mp h
   cases c with
   | inl c =>
@@ -67,7 +67,7 @@ theoremₛ positive (packet output) (h : checked packet output = true) :
       ((entry_iff_l basis.axioms _).mpr ⟨i, List.mem_finRange i, rfl⟩)
 
 theoremₛ negative (packet output) (h : checked packet output = false) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (numₘ(output) : Code)) := by
   have no := mt (checked_iff packet output).mpr (Bool.eq_false_iff.mp h)
   apply IntrinsicSchema.disj_neg
   · apply BaseAxiomPacket.negative

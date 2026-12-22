@@ -37,8 +37,8 @@ theoremₛ assign_exists_l (Z) {ω : H.Domain} (hw)
     (a : Assignment (native_l M) Γ) : ∃ f, H.mem f E ∧ Assigned_d M v a f := by
   induction Γ with
   | nil =>
-    obtain_dep ⟨x, hx⟩ := M.spec.2.1
-    obtainₛ f, ff, _ := ⟪ω ↦ x⟫ using I via hx
+    obtainₛ x from M.spec.2.1
+    obtainₛ f, ff, _ := ⟪ω ↦ x⟫ using I
     exact ⟨f, (space f).mpr ff, fun i => nomatch i⟩
   | cons s Γ ih =>
     obtain_dep ⟨b, hb, read⟩ := ih (fun i => a (.there i))
@@ -220,7 +220,7 @@ theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
         rw [(t' x).mp tx, (u' y).mp uy] at h
         exact h
       · intro h
-        exact ⟨_, _, (t' _).mpr rfl, (u' _).mpr rfl, h⟩
+        balance via []
   | neg φ ih =>
     exact tracks_bool_l Z D (k := 4) (by decode_code) (by decide) (by decide)
       (by decode_code) (by decode_code) (ih fr) (ih fr) (fun P _ => ¬ P) (fun _ _ _ => Iff.rfl) (fun _ => Iff.rfl)
@@ -239,7 +239,7 @@ theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
   | forallE s φ ih =>
     cases s
     have hφ : Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := ih fr
-    obtain_dep ⟨A, hA⟩ := hφ.1
+    obtainₛ A from hφ.1
     have l : GhSyntax.left (enc (.forallE .set φ)) = enc φ := by decode_code
     have r : GhSyntax.right (enc (.forallE .set φ)) = enc φ := by decode_code
     refine tracks_step_l Z D (k := 9) (by decode_code) (by decide) ⟨A, A, .inr ⟨l.symm ▸ hA, r.symm ▸ hA⟩⟩ ?_
@@ -258,7 +258,7 @@ theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
   | existsE s φ ih =>
     cases s
     have hφ : Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := ih fr
-    obtain_dep ⟨A, hA⟩ := hφ.1
+    obtainₛ A from hφ.1
     have l : GhSyntax.left (enc (.existsE .set φ)) = enc φ := by decode_code
     have r : GhSyntax.right (enc (.existsE .set φ)) = enc φ := by decode_code
     refine tracks_step_l Z D (k := 10) (by decode_code) (by decide) ⟨A, A, .inr ⟨l.symm ▸ hA, r.symm ▸ hA⟩⟩ ?_

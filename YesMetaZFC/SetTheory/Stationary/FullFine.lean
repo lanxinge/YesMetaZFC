@@ -18,9 +18,9 @@ theoremₛ fs_fine_l (hZF : M.Models ZF) {ω X S A x} (hω : M.IsOmega ω)
   refine ⟨T, ⟨hA.1, fun a ha => hA.2.1 a ((fiber a).mp ha).1,
     ⟨a, (fiber a).mpr ⟨ha, hxa⟩⟩, ?_⟩, fiber⟩
   intro F hF
-  obtainₛ E, hE := ⟪S ⟶ X⟫ using I
+  letₛ E := ⟪S ⟶ X⟫ using I
   obtainₛ L, hL, constant := ⟪X ↦ F⟫ using I via ((hE F).mpr hF)
-  obtain_dep ⟨G, hG, graph⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hx
+  obtain_dep ⟨G, hG, graph⟩ := fillₛ fs_mux_exists_l via [hA.1]
   obtain_dep ⟨b, hb, closed⟩ := hA.2.2.2 G hG
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=

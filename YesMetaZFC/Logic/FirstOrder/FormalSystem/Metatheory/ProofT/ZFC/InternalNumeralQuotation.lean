@@ -92,7 +92,7 @@ theoremₛ graph_term (h𝒩)
     (hInput : mem 𝒩 input (w 𝒩)) (hOutput) (hGraph : Graph 𝒩 input output) :
     TermGraph ObjectFormulaSyntax.rules bound free output := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralSyntax.wellFormedAtCondition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
+    (ObjectNumeralSyntax.wellFormedAtCondition (.fvar .here) vₘ[.there .here] vₘ[.there (.there .here)])
     (.cons bound (.cons free .nil)) (by
       intro input hInput
       rw [wellFormedAt_satisfies, wellFormedAt_satisfies]

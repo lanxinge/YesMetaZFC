@@ -30,7 +30,7 @@ theoremₛ Dj_hull_map_d.fix_relation_l (h : Dj_hull_map_d k ω μ δ κ B j Φ)
   obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have eq := map.relation_preimage_l Z hw m.trans tr src dst (h.fixed i ik)
     (fun a ai => h.fixed a (h.limit.1.transitive i ik a ai)) yr rel
-  exact ⟨ik,eq ▸ yr⟩
+  balance via []
 
 variable (rr : Rd_entry_d R P j) in
 include rr in
@@ -53,9 +53,8 @@ theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d 
   let y : T.Domain := ⟨Y,map.1.1.output_mem_of_pairMember ly⟩
   let σ : Env T 3 := ⟨Fin.cases p (Fin.cases t (fun _ => y)),fun _ => p⟩
   let φ := ja_value_m (.newest : Term 3) (.bound 1) (.bound 2)
-  have cf : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
-  have hp : ∀ i, Rd_entry_d (ρ.bound i).val (σ.bound i).val j :=
-    Fin.cases rr (Fin.cases ab (fun _ => ly))
+  have cf : φ.FreeClosed := by closedₛ
+  have hp : ∀ i, Rd_entry_d (ρ.bound i).val (σ.bound i).val j := by rowₛ
   have eq : Formula.satisfies ρ φ ↔ Formula.satisfies σ φ :=
     (smem_formula_l I src m.ne_l φ ρ).trans ((smap_source_l I Z hw src.1 dst.1 map φ
       cf ⟨ρ.bound,ρ.free⟩ ⟨σ.bound,σ.free⟩ hp).trans (smem_formula_l I dst v φ σ).symm)

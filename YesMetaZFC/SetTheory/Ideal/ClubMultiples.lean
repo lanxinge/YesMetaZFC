@@ -39,7 +39,7 @@ theoremₛ ZF.ordinal_add_mem_l (hw : M.IsOmega ω) (un : M.IsUncountableCardina
     · exact .inr ⟨xc,.inl eq.symm⟩
     · exact .inl xa
     · exact .inr ⟨xc,.inr ax⟩
-  obtain_dep ⟨_,inj⟩ := ZF.infinite_union_two_l I Z hw inf am dm join
+  obtain_dep ⟨_,inj⟩ := fillₛ ZF.infinite_union_two_l via []
   have no (sub : M.MemberSubset ν c) : False := by
     obtainₛ _,inc := ⟪ν ↪ c⟫ using I via sub
     exact ZF.cardinal_not_le_member_l I Z un.1 mn (ZF.exists_compositionInjection Z I inc inj)
@@ -64,7 +64,7 @@ theoremₛ oc_multiple_next_l (read : ∀ a, M.mem a S ↔ M.mem a ν ∧ Oc_mul
   have ok := o.mem kn
   obtain_dep ⟨an,i,oi,ai⟩ := (read a).mp as'
   obtain_dep ⟨b,sum,_⟩ := ZF.ordinalAddition_existsUnique Z I a ok
-  have bn := ZF.ordinal_add_mem_l I Z hw un an kn sum
+  haveₛ bn := ZF.ordinal_add_mem_l via []
   obtain_dep ⟨j,oj,sc⟩ := KP.ordinal_successor_l k oi
   have bj := (ZF.ordinalMultiplication_successor_iff Z I ok oi sc).mpr ⟨a,ai,sum⟩
   have inc := ZF.ordinalMultiplication_isIncreasingOnOrdinals Z I ok ne
@@ -99,7 +99,7 @@ theoremₛ oc_multiple_club_l :
     have ax := ZF.ordinalAddition_left_eq_or_mem Z I (ok.mem rk) xa
     have an := ax.elim (fun e => e.symm ▸ xn) (o.transitive x xn a)
     have at' := (read a).mpr ⟨an,i,oi,ai⟩
-    obtain_dep ⟨b,top,sum⟩ := oc_multiple_next_l I Z hw un kn ne read at'
+    obtain_dep ⟨b,top,sum⟩ := fillₛ oc_multiple_next_l via []
     have xb := (ZF.ordinalAddition_mem_iff Z I ok sum).mpr (.inr ⟨r,rk,xa⟩)
     exact ⟨a,b,at',top,xb,ax⟩
   refine ⟨S,⟨⟨sub,?_⟩,?_⟩,?_,?_⟩
@@ -114,14 +114,14 @@ theoremₛ oc_multiple_club_l :
       ((o.mem (sub y ys)).transitive b · y yb))).elim
   · intro x xn
     obtain_dep ⟨_,b,_,top,xb,_⟩ := block x xn
-    exact ⟨b,top.1,xb⟩
+    balance [top.1]
   · obtain_dep ⟨z,zero,zw⟩ := hw.1.1
     exact ⟨z,(read z).mpr ⟨o.transitive ω un.2 z zw,z,Structure.IsOrdinal.of_no_members zero,
       (ZF.ordinalMultiplication_zero_iff Z I ok zero).mpr zero⟩,zero⟩
   · intro a as'
-    obtain_dep ⟨b,top,sum⟩ := oc_multiple_next_l I Z hw un kn ne read as'
+    obtain_dep ⟨b,top,sum⟩ := fillₛ oc_multiple_next_l via []
     obtain_dep ⟨f,iso⟩ := ot_addition_tail_l Z I (o.mem (sub a as')) ok sum
-    exact ⟨b,f,top,sum,iso⟩
+    balance via []
 
 end Ideal
 end YesMetaZFC.SetTheory

@@ -102,7 +102,7 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
           balance [square, h.commute, old]
         · subst i
           have em := tip h.factor_domain fs im
-          chaseₛ [p, q]
+          balance via [p, q]
   exact_pack ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',e₁,e₂,hβ,p,q,paired,order,qs,qt,gs,gt,as,fs,edge,edge'⟩
 
 end YesMetaZFC.SetTheory.Pmax

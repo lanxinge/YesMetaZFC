@@ -50,8 +50,8 @@ theoremₛ il_ideal_image_l (e ei full) {κ J}
         exact ((h x).mp xc).imp (fun xa => ⟨x,xa,rfl⟩) (fun xb => ⟨x,xb,rfl⟩)
       · intro ha
         rcases ha with ⟨x,xa,rfl⟩ | ⟨x,xb,rfl⟩
-        · exact ⟨x,(h x).mpr (.inl xa),rfl⟩
-        · exact ⟨x,(h x).mpr (.inr xb),rfl⟩
+        · balance via []
+        · balance via []
   have singleton s x : (∀ y, K.mem y (e s) ↔ y = e x) ↔ ∀ a, L.mem a s ↔ a = x := by
     constructor
     · intro h a
@@ -63,8 +63,7 @@ theoremₛ il_ideal_image_l (e ei full) {κ J}
   · rintro ⟨⟨⟨bounded,⟨o,ho,oJ⟩,down,join⟩,proper⟩,points⟩
     refine ⟨⟨⟨?_,⟨e o,(empty o).mpr ho,mem.mpr oJ⟩,?_,?_⟩,fun h => proper (mem.mp h)⟩,?_⟩
     · intro a aJ
-      obtain ⟨a,ha,rfl⟩ := (full J a).mp aJ
-      balance [sub.mpr, bounded]
+      balance via [(full J a).mp aJ]
     · intro A B aJ ba
       obtain ⟨a,ha,rfl⟩ := (full J A).mp aJ
       have bk : K.MemberSubset B (e κ) := fun y hy => sub.mpr (bounded a ha) y (ba y hy)
@@ -84,7 +83,7 @@ theoremₛ il_ideal_image_l (e ei full) {κ J}
     refine ⟨⟨⟨fun a aJ => sub.mp (bounded (e a) (mem.mpr aJ)),⟨o,(empty o).mp he,hO⟩,
       fun a b aJ ba => mem.mp (down (e a) (e b) (mem.mpr aJ) (sub.mpr ba)),?_⟩,fun h => proper (mem.mpr h)⟩,?_⟩
     · intro a b ha hb
-      obtain_dep ⟨c,hc,hu⟩ := join (e a) (e b) (mem.mpr ha) (mem.mpr hb)
+      obtain_dep ⟨c,hc,hu⟩ := fillₛ join .. (mem.mpr ha) (mem.mpr hb)
       obtain ⟨v,hv,rfl⟩ := (full J c).mp hc
       exact ⟨v,hv,(union a b v).mp hu⟩
     · intro x xκ

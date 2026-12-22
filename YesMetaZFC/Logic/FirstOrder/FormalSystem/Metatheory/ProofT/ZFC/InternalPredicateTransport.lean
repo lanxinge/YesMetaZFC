@@ -15,24 +15,22 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-noncomputable def predicateTerms (template : FormulaTemplate.Binary) (positive : Bool)
+noncomputable defₛ predicateTerms (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (template (liftTwo left) (liftTwo right))
 
-noncomputable def predicateNames (template : FormulaTemplate.Binary) (positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
-  polarity positive (template (.fvar (.there .here)) (.fvar .here))
+noncomputable defₛ predicateNames (template positive) : SetOpenFormula (.set :: .set :: free) :=
+  polarity positive (template vₘ[.there .here] vₘ[.here])
 
-noncomputable def transportFrom (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
+noncomputable defₛ transportFrom (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   if toNames then predicateTerms template positive left right else predicateNames template positive
 
-noncomputable def transportTo (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
-    (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable defₛ transportTo (toNames template positive left right) : SetOpenFormula (.set :: .set :: free) :=
   transportFrom (!toNames) template positive left right
 
-theoremₛ predicate_transport_derives (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
-    (left right : SetOpenTerm free) :
-    Derives intrinsic_zfc_theory [] (.imp (atomicLeft left) (.imp (atomicRight right)
+theoremₛ predicate_transport_derives (toNames template positive left right) :
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (atomicLeft left) (.imp (atomicRight right)
       (.imp (transportFrom toNames template positive left right) (transportTo toNames template positive left right)))) := by
   apply source_complete
   intro 𝒩 _ env
@@ -75,7 +73,7 @@ theoremₛ predicate_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) (polarity positive template.body)
       else formula 𝒩 values (polarity positive (template left right))) := by
   let extended := ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)
-  have he := numeralValues_prepend (numeralValues_prepend hv hl.1 hf hFirst) hr.1 hs hSecond
+  haveₛ he := numeralValues_prepend via [numeralValues_prepend hv hl.1 hf hFirst, hr.1]
   have hL : formula 𝒩 extended (atomicLeft left) = termEqualityCode 𝒩 values left first := by
     change node 𝒩 3 [term 𝒩 extended (liftTwo left), first] = _
     rw [liftTwo_code]; rfl

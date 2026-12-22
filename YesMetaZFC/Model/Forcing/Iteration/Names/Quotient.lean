@@ -36,9 +36,7 @@ theoremₛ row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N 
     rfl
   obtain_dep ⟨K, hK, _, he⟩ := name_comp_l M hZF φ ρ B X hn
   refine ⟨K, hK, fun v a => (he v a).trans ?_⟩
-  exact ⟨fun h => ⟨h.2.1, (hφ v a).mp h.2.2⟩, fun h =>
-    ⟨(hX v).mpr (h.2.elim fun r h => ⟨r, h.1, h.2.2.2⟩),
-      h.1, (hφ v a).mpr h.2⟩⟩
+  balance via []
 
 theoremₛ row_quot_unique_l (hE : Extensional M) {I : kpair_convention_l.Interpretation M} {α B b D N K L}
     (hK : Row_quot_d I α B b D N K) (hL : Row_quot_d I α B b D N L) : K = L := by
@@ -98,7 +96,7 @@ theoremₛ row_quot_value_l (hZF) {I : kpair_convention_l.Interpretation M} {α 
     obtain_dep ⟨_, r, hr, hrN, har, hrv⟩ := (hK.2 v a).mp hva
     exact_pack ⟨r, a, hr, hrN, har, ha, qval_unique_l (he r v hrv) hv⟩
   · rintro ⟨r, a, hr, hrN, har, ha, rfl⟩
-    obtain_dep ⟨v, hv⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b r
+    obtainₛ v from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b r
     exact ⟨v, a, (hK.2 v a).mpr ⟨(hU.proper a ha).1, r, hr, hrN, har, hv⟩, ha, he r v hv⟩
 
 /-- 真实后继表示反射任意已有追加的两个坐标及其成员力迫。 -/
@@ -111,6 +109,6 @@ theoremₛ row_repr_decode_l (hZF) {α B R e A T t W C S D V r a s}
   have hh := (two_step_mem_l hStep hxa).mp hx
   obtain_dep ⟨he, hs⟩ := row_append_injective_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF) α)
     (h.rows a ha) (h.rows a' hh.2.1.1) har har'
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

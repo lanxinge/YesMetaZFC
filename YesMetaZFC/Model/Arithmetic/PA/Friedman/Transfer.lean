@@ -13,34 +13,34 @@ local_alias "Z" => zero_l A
 local_alias "O" => succ_l (zero_l A)
 
 /-- 源元组上的每个存在有界公式，在目标元组上都有低于固定界的见证。 -/
-noncomputable def Tr_d (B : num_l A) (u v : List (num_l A)) : Prop :=
+noncomputable defₛ Tr_d (B : num_l A) (u v : List (num_l A)) : Prop :=
   ∀ p : Expr, (∃ w, p.Sat (read (w::u))) → ∃ w, lt_l w B ∧ p.Sat (read (w::v))
 
-private noncomputable abbrev v₀ {Δ : SortContext signature_m} : T (s :: Δ) := .fvar .here
-private noncomputable abbrev v₁ {Δ : SortContext signature_m} : T (s :: s :: Δ) := .fvar (.there .here)
-private noncomputable abbrev v₂ {Δ : SortContext signature_m} : T (s :: s :: s :: Δ) := .fvar (.there (.there .here))
-private noncomputable abbrev v₃ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: Δ) := .fvar (.there (.there (.there .here)))
-private noncomputable abbrev v₄ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: Δ) := .fvar (.there (.there (.there (.there .here))))
+private noncomputable abbrev v₀ {Δ : SortContext signature_m} : T (s :: Δ) := vₘ[.here]
+private noncomputable abbrev v₁ {Δ : SortContext signature_m} : T (s :: s :: Δ) := vₘ[.there .here]
+private noncomputable abbrev v₂ {Δ : SortContext signature_m} : T (s :: s :: s :: Δ) := vₘ[.there (.there .here)]
+private noncomputable abbrev v₃ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: Δ) := vₘ[.there (.there (.there .here))]
+private noncomputable abbrev v₄ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: Δ) := vₘ[.there (.there (.there (.there .here)))]
 private noncomputable abbrev v₅ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: s :: Δ) := v₄.weakenFree s
 private noncomputable abbrev v₆ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: s :: s :: Δ) := v₅.weakenFree s
 private noncomputable abbrev v₇ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: s :: s :: s :: Δ) := v₆.weakenFree s
 
-private noncomputable def hit_m {Δ : SortContext signature_m} (c a : T Δ) : F (s :: Δ) :=
+private noncomputable defₛ hit_m {Δ} (c a : T Δ) : F (s :: Δ) :=
   value_m (c.weakenFree s) (pair_m v₀ (a.weakenFree s)) (succ_m zero_m)
 
-private theoremₛ hit_sat {Δ} (c a : T Δ) (η : Env A [] Δ) (w : num_l A) :
+private theoremₛ hit_sat .. (c a) (η : Env A [] Δ) (w : num_l A) :
     (hit_m c a).satisfies (η.pushFree w) ↔ Eval_d (c.eval η) (pair w (a.eval η)) O := by
   simp only [hit_m,value_sat_m,pair_eval,Term.eval_weakenFree]
   rfl
 
-private noncomputable def ex_lt {Δ : SortContext signature_m} (b : T Δ) (p : F (s :: Δ)) : F Δ :=
+private noncomputable defₛ ex_lt {Δ} (b : T Δ) (p : F (s :: Δ)) : F Δ :=
   (Formula.conj (lt_m v₀ (b.weakenFree s)) p).existsFreeTop s
 
-private noncomputable def all_lt {Δ : SortContext signature_m} (b : T Δ) (p : F (s :: Δ)) : F Δ :=
+private noncomputable defₛ all_lt .. (b p) : F Δ :=
   (Formula.imp (lt_m v₀ (b.weakenFree s)) p).forallFreeTop s
 
 -- 加入候选和码索引后，槽依次为索引、候选、前缀界、候选界、见证界、两栈、已知点。
-private noncomputable def prefix_m (r : Bool) : F [s,s,s,s,s,s] :=
+private noncomputable defₛ prefix_m (r : Bool) : F [s,s,s,s,s,s] :=
   let u : T [s,s,s,s,s,s,s,s] := pair_m (cond r v₁ v₇) v₅
   let v : T [s,s,s,s,s,s,s,s] := pair_m (cond r v₇ v₁) v₆
   ex_lt v₁ (all_lt v₁ (Formula.imp ((hit_m v₀ u).existsFreeTop s) (ex_lt v₄ (hit_m v₀ v))))
@@ -48,7 +48,7 @@ private noncomputable def prefix_m (r : Bool) : F [s,s,s,s,s,s] :=
 private noncomputable def params (c B U V a : num_l A) : Env A [] [s,s,s,s,s] :=
   ((((Env.empty.pushFree a).pushFree V).pushFree U).pushFree B).pushFree c
 
-private theoremₛ prefix_sat (r : Bool) (k c B U V a : num_l A) :
+private theoremₛ prefix_sat (r) (k c B U V a : num_l A) :
     (prefix_m r).satisfies ((params c B U V a).pushFree k) ↔
     ∃ x, lt_l x c ∧ ∀ i, lt_l i k →
       (∃ w, Eval_d i (pair w (pair (cond r x a) U)) O) →
@@ -84,7 +84,7 @@ private noncomputable def skip : Nat → Nat
   | 1 => 1
   | i+2 => i+3
 
-private theoremₛ skip_sat (p : Expr) (u : List (num_l A)) (w x b : num_l A) :
+private theoremₛ skip_sat (p : Expr) (u) (w x b : num_l A) :
     (p.rename skip).Sat (read (w::x::b::u)) ↔ p.Sat (read (w::x::u)) := by
   change (p.rename skip).value (read (w::x::b::u)) O ↔ p.value (read (w::x::u)) O
   rw [Expr.rename_val]
@@ -163,7 +163,7 @@ theoremₛ forth_m {B} {u v} (H : Tr_d B u v) (x) :
     refine ⟨t,lt_trans_m (PA.qf_models_m h) htp hb,?_⟩
     rw [← ep]
     exact (correct_m h p (t::y::v) O).mpr ((skip_sat p v t y b).mp ht)
-  obtain_dep ⟨y,hy,hs⟩ := spill_m h non false B B (stack u) (stack v) x finite
+  obtain_dep ⟨y,hy,hs⟩ := fillₛ spill_m via []
   refine ⟨y,hy,fun p ⟨w,hw⟩ => ?_⟩
   obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
   exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
@@ -208,7 +208,7 @@ theoremₛ back_m .. (H)
     obtain_dep ⟨w,hw,ht⟩ := (ex_idx h 1 (q.rename skip) (y::d::v)).mp hq
     obtain_dep ⟨p,hp,ht⟩ := (Expr.ors_sat h l (read (w::y::v))).mp ((skip_sat q v w y d).mp ht)
     exact (hl p hp).2 ⟨w,lt_trans_m (PA.qf_models_m h) hw hd,(correct_m h p (w::y::v) O).mpr ht⟩
-  obtain_dep ⟨x,hx,hs⟩ := spill_m h non true (read u j) B (stack u) (stack v) y finite
+  obtain_dep ⟨x,hx,hs⟩ := fillₛ spill_m via []
   refine ⟨x,hx,fun p ⟨w,hw⟩ => ?_⟩
   obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
   exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩

@@ -29,11 +29,11 @@ private theoremₛ ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat →
   obtain ⟨dE, ontoE⟩ := extension_countable_l Z (B := B) (R := R) (z := z) (G := G) d onto
   refine_balance [ol_generic_valid_l]
   intro P D w L H h c hc N J k kc β ord rank
-  obtain_dep ⟨α, oa, eq⟩ := no_new_ordinals_l O Z g (g.proper b gb).1 j checks full inj ord
+  obtain_dep ⟨α, oa, eq⟩ := fillₛ no_new_ordinals_l via [(g.proper b gb).1]
   subst β
-  obtain_dep ⟨C, S, V, order, gen, iso⟩ := two_step_extension_over_l Z O g gb j checks L h
+  obtain_dep ⟨C, S, V, order, gen, iso⟩ := fillₛ two_step_extension_over_l via []
   let I := kp_pair_l (ZF.modelsKP (preserves_zf_l order Z gen))
-  obtain ⟨p, hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   obtain_dep ⟨i, ic, _, _⟩ := check_map_l order Z gen hp
   have transfer (φ : Formula 1 3) (x : M.Domain) :
       Formula.satisfies ⟨fun n => i ([x, α, ω].get n), fun _ => i x⟩ φ ↔
@@ -60,7 +60,7 @@ private theoremₛ ol_valid_forces_countable_l (Z d onto)
     (fun i => names (.bound i)) hp nz (fun G g gp η vals => ?_)
   let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
   obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O Z g gp
-  have validE := ol_valid_extension_countable_l Z d onto valid O g gp j checks full inj
+  haveₛ validE := ol_valid_extension_countable_l via []
   have eq (i : Fin 3) : η.bound i = j ([a, T, ω].get i) := qval_unique_l (vals i) (checks _ _ (hρ i))
   apply (ol_valid_sat_l J (extension_ext_l O Z g) η (.bound 2) (.bound 1) .newest).mpr
   change Ol_valid_d J (η.bound 2) (η.bound 1) (η.bound 0)
@@ -93,10 +93,10 @@ theoremₛ ol_valid_forces_l (Z) ..
   have fc : (ol_force_m ol_valid_body_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
       (.bound 2) (.bound 1) (.newest : Term 7)).FreeClosed := by
     apply ol_force_m_freeClosed <;> first | exact ol_valid_body_closed_l | rfl
-  exact (ol_force_sat_l ol_valid_body_m ol_valid_body_closed_l Z.1 ρ
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp
-    ((transfer _ fc).mpr ((ol_force_sat_l ol_valid_body_m ol_valid_body_closed_l ext η
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr
+  exact (fillₛ ol_force_sat_l ..
+    ol_valid_body_closed_l Z.1 ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp
+    ((transfer _ fc).mpr ((fillₛ ol_force_sat_l ..
+      ol_valid_body_closed_l ext η (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr
         (ol_valid_forces_countable_l ZN d onto VN L member ne)))
 
 /-- 任意实际泛型扩张都满足地模型的同一个 Ω 后承。 -/

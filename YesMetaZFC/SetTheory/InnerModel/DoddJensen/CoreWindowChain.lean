@@ -58,7 +58,7 @@ theoremₛ Dj_window_model_d.chain_l :
       have ord := hw.isOrdinal k
       rcases ord.compare_eq_l Z.1 (g.input_mem_of_pairMember nx) (g.input_mem_of_pairMember iy) with rfl | ni | in'
       · obtain rfl := g.1.2 _ _ _ nx iy
-        exact fun _ h => h
+        balance via []
       · exact inc n i X Y ni nx iy
       · exact (zero i in').elim
     have q (x : D.Domain) (xq : D.mem x Q) := xy x.val (qx x.val xq)
@@ -68,6 +68,6 @@ theoremₛ Dj_window_model_d.chain_l :
       a v ((va _).mpr (.inr rfl)),r t ((ar _).mpr (.inr rfl)),q P ((rq _).mpr (.inr rfl))⟩
   intro i j f Y s edge jy
   obtain_dep ⟨B,_,ib⟩ := g.2.2 i (fn.bound_l edge).1
-  exact (step i j B Y s ib jy).1 f edge
+  balance [step]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -61,7 +61,7 @@ noncomputable def rd_member_m {n} : Rd_sym → Term n → Term n → Term n → 
 @[simp] theoremₛ rd_member_closed_l .. (k : Rd_sym) (a b c t : Term n)
     (ha hb) (hc : c.freeSupport = []) (ht) :
     (rd_member_m k a b c t).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [rd_member_m, Definitional.Formula.FreeClosed, ha, hb, hc, ht]
+  cases k <;> closedₛ [rd_member_m, ha, hb, hc, ht]
 
 theoremₛ rd_member_delta_l .. (k a b c t) : (rd_member_m k a b c t).IsDelta0 := by
   cases k <;> first
@@ -151,7 +151,7 @@ theoremₛ rd_output_bound_l {U V₁ V₂ V₃ V₄ T} (hu : M.TransitiveSet U)
     balance [incl, u₄, u₃, pair, hu]
   | fibers =>
     obtain_dep ⟨y, hy, hf⟩ := ht
-    exact fiber a y t ha (hu b hb y hy) hf
+    balance [fiber, hu]
   | opair =>
     have bound (hp : Pair_d M t a b) := incl t (u₄ t (u₃ t (u₂ t (p₁ a b t ha hb hp))))
     exact ht.elim (fun hs => incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha

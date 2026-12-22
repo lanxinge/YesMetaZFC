@@ -37,11 +37,11 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
   have wn := rt_omega_l tr nn Z.1 w hw
   obtain_dep ⟨o,_,ow⟩ := wn.1.1
   obtain_dep ⟨i,infw⟩ := inf.2
-  obtain_dep ⟨n,nμ,_⟩ := infw.1.2.2 o ow
+  chaseₛ [infw] at o as ⟨n,nμ,_⟩
   obtainₛ B, one := ⟪{b}⟫
-  obtainₛ f, ff, _ := ⟪B ↦ n⟫ using J via nμ
+  obtainₛ f, ff, _ := ⟪B ↦ n⟫ using J
   have sb : (𝒩).CardinalLessOrEqual J B μ := ⟨f,ff,fun x y _ hx hy =>
-    ((one x).mp (ff.input_mem_of_pairMember hx)).trans ((one y).mp (ff.input_mem_of_pairMember hy)).symm⟩
+    ((one x).mp (by chaseₛ)).trans ((one y).mp (by chaseₛ)).symm⟩
   letₛ P := ⟪A ∪ (B ∪ t as L)⟫ with pa
   have sml : (𝒩).CardinalLessOrEqual J P μ := by balance [ZF.infinite_union_two_l, Zₙ]
   have inU : (𝒩).MemberSubset P U := fun x hx => ((pa x).mp hx).elim (au x)
@@ -58,12 +58,12 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
   obtain_dep ⟨Y,hull,minimal⟩ := rt_fc_hull_l Z tr nn Zₙ w U T D F P hw skolem.graph inU
   obtainₛ j, jw := ⟪idₛ(w)⟫ using J
   obtain_dep ⟨g,gt⟩ := ZF.countable_product_l J Zₙ wn (scode_countable_l J Zₙ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
-  have tm := ZF.exists_compositionInjection Zₙ J gt infw
+  haveₛ tm := ZF.exists_compositionInjection via [Zₙ]
   have size := mh_finitary_bound_l J C wn inf skolem.params skolem.domain skolem.graph tm sml hull
   have point := skolem.point_mem_l J Zₙ wn model.1 hull.2.2.1
   obtain_dep ⟨v,S,sub,elem⟩ := selem_of_skolem_l J Zₙ wn model.1 skolem.codes hull.2.1 point
     (skolem.closed_l J hull.2.1 hull.2.2.1)
-  have yx := minimal X inX closed
+  haveₛ yx := minimal via []
   have ty : (𝒩).MemberSubset t Y := fun x hx => hull.1 x ((pa x).mpr (.inr ((hL x).mpr (.inr hx))))
   have by' := hull.1 b ((pa b).mpr (.inr ((hL b).mpr (.inl ((one b).mpr rfl)))))
   have hitY : Ch_hit_d b.val Y.val t.val := ⟨(rt_member_subset_l tr nn t Y).mp ty,hit.2.1,
@@ -120,7 +120,7 @@ include limit rank cover
 theoremₛ fsp_small_native_l (k X : (𝒩).Domain) (hk : M.mem k.val V) (hx : M.mem X.val V) :
     Fsp_small_d J k X ↔ Fsp_small_d I k.val X.val := by
   have read (μ : (𝒩).Domain) (hμ : M.mem μ.val k.val) := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases X (fun _ => μ),fun _ => X⟩
+    let ρ := envₛ[X, μ]
     exact (Formula.satisfies_cardinalLessOrEqual_iff J native.1 ρ .newest (.bound 1)).symm.trans
       (cw_countable_absolute_l hZF limit rank cover trans nn ρ .newest (.bound 1) hx
         (v_transitive_l I rank k.val hk μ.val hμ))
@@ -139,15 +139,15 @@ theoremₛ fsp_extend_native_l (w k K U E Z : (𝒩).Domain)
   have count (Y : (𝒩).Domain) (yu : M.MemberSubset Y.val U.val) :=
     fsp_small_native_l hZF trans nn native limit rank cover k Y hkV (v_subset_mem_l I rank hUV yu)
   have capture (Y : (𝒩).Domain) : Ch_capture_d E Y ↔ Ch_capture_d E.val Y.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases Y (fun _ => E),fun _ => E⟩
+    let ρ := envₛ[Y, E]
     transferₛ via trans
   have endTrace (P Y : (𝒩).Domain) : Ch_end_d K P Z Y ↔ Ch_end_d K.val P.val Z.val Y.val := by
-    let ρ : Env 𝒩 4 := ⟨Fin.cases Y (Fin.cases Z (Fin.cases P (fun _ => K))),fun _ => K⟩
+    let ρ := envₛ[Y, Z, P, K]
     transferₛ via trans reading ch_end_sat_l
-  have kℓ := ZF.v_ordinal_height_l hZF rank hk hkV
+  haveₛ kℓ := ZF.v_ordinal_height_l via []
   have lowRank (β P : (𝒩).Domain) (hβ : M.mem β.val k.val) :
       V_d J β P ↔ V_d I β.val P.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases P (fun _ => β),fun _ => β⟩
+    let ρ := envₛ[P, β]
     exact (v_sigma_sat_l (ZF.modelsKP native) ρ (.bound 1) .newest).symm.trans
       (cw_rank_absolute_l hZF limit rank cover trans nn ρ (.bound 1) .newest
         (limit.1.transitive k.val kℓ β.val hβ))
@@ -206,13 +206,13 @@ private theoremₛ fsp_bad_incompatible_l
   have κW := ZF.v_ordinal_mem_l I Z rW κL
   have μW := ZF.v_ordinal_mem_l I Z rW μL
   have kV := ZF.v_mem_l I Z rk rank κδ
-  have pV := v_power_mem_l I rank lim kV pow
-  have eV := v_subset_mem_l I rank kV eK
+  haveₛ pV := v_power_mem_l via []
+  haveₛ eV := v_subset_mem_l via []
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
   have κV := ZF.v_ordinal_mem_l I Z rank κδ
   have kp : M.MemberSubset K P := fun x hx => (pow x).mpr (v_transitive_l I rk x hx)
   obtain_dep ⟨_,_,mx,mn,map,zx,zn⟩ := h.models
-  obtain_dep ⟨P',pn,ip⟩ := map.1.1.2.2 P pV
+  chaseₛ [map.1] at P as ⟨P',pn,ip⟩
   have k'n := map.1.1.output_mem_of_pairMember ik
   have e'n := map.1.1.output_mem_of_pairMember ie
   have kp' := (map.subset_l Z hw vt nt mx mn ik ip).mp kp
@@ -231,7 +231,7 @@ private theoremₛ fsp_bad_incompatible_l
   let e' : N₀.Domain := ⟨E',e'n⟩
   have injRead (f A B : N₀.Domain) :
       N₀.IsSetInjectionFromTo J f A B ↔ M.IsSetInjectionFromTo I f.val A.val B.val := by
-    let ρ : Env N₀ 3 := ⟨Fin.cases f (Fin.cases A (fun _ => B)),fun _ => f⟩
+    let ρ := envₛ[f, A, B]
     exact (Formula.satisfies_isInjectionFromTo_iff J nZ.1 ρ .newest (.bound 1) (.bound 2)).symm.trans
       (rt_injection_formula_l nt sn Z.1 (KP.exists_pair Q) ρ .newest (.bound 1) (.bound 2))
   have cardinal : N₀.IsCardinal J u := by
@@ -265,8 +265,8 @@ private theoremₛ fsp_bad_incompatible_l
   obtain_dep ⟨X,m₀,R₀,sx,ex,seed,_,x,xc,xY⟩ := mh_stationary_initial_l I C hw infχ mh
     (ht A₁ aH) (ZF.countable_insert_l I Z hw (ZF.finite_countable_l I Z hw finite) add) (ht Y yH)
     (fun t tc => by
-      obtainₛ a, ha := ⟪t ↪ Y⟫ using I via (sc.2.1 t tc)
-      obtainₛ b, hb := ⟪ν ↪ χ⟫ using I via (rχ.isCardinal.1.transitive ν hν)
+      letₛ a := ⟪t ↪ Y⟫ using I via (sc.2.1 t tc)
+      letₛ b := ⟪ν ↪ χ⟫ using I via (rχ.isCardinal.1.transitive ν hν)
       obtainₛ q, hq := ⟪g ∘ a⟫ via ha, gy
       balance [ZF.exists_compositionInjection Z]) sc
   have hx₀ := seed _ (va 0)
@@ -285,22 +285,22 @@ private theoremₛ fsp_bad_incompatible_l
   have tμ := v_transitive_l I rμ b bμ t tb
   have tW := ZF.v_mono_l I Z rμ rW (rl.1.transitive μ μL) t tμ
   let t' : N₀.Domain := ⟨t,h.cover t tW⟩
-  have sizeU := ZFC.inaccessible_hereditary_l I C hw wμ (mμ.regular_l I Z) (mμ.strong_limit_l I C) rμ
+  haveₛ sizeU := ZFC.inaccessible_hereditary_l via [mμ.regular_l I Z, mμ.strong_limit_l I C]
   obtain_dep ⟨ζ,ζμ,l,lt⟩ := ZF.hmem_size_l I Z ((sizeU t).mp tμ)
   obtainₛ q, hq := ⟪ζ ↪ μ⟫ using I via (mμ.1.1.transitive ζ ζμ)
-  obtainₛ g, gt := ⟪q ∘ l⟫ via lt, hq
+  obtainₛ g, gt := ⟪q ∘ l⟫
   have gW := cw_function_rank_l Z rl rW tW μW gt.1
   have smallt : N₀.CardinalLessOrEqual J t' u := ⟨⟨g,h.cover g gW⟩,(injRead _ t' u).mpr gt⟩
   -- 原坏壳小于临界点，因此目标中的整个像留在大壳内。
   have xP : M.MemberSubset X₀ P := fun y hy => ((zp y).mp hy).2
-  have xV := v_subset_mem_l I rank pV xP
-  obtain_dep ⟨X₁,xn,iz⟩ := map.1.1.2.2 X₀ xV
+  haveₛ xV := v_subset_mem_l via [xP]
+  chaseₛ [map.1] at X₀ as ⟨X₁,xn,iz⟩
   obtain_dep ⟨η,ηκ,small⟩ := (bad X₀ x₀).2.1
   obtain_dep ⟨s,sn',si,points,low⟩ := h.small_low_trace_l Z hw rank lim rW rl κL rk ik ηκ xV small iz
   have ηW := v_transitive_l I rW κ κW η ηκ
   let v' : N₀.Domain := ⟨η,h.cover η ηW⟩
   let x' : N₀.Domain := ⟨X₁,xn⟩
-  obtainₛ z, hz := ⟪v' ↪ u⟫ using J via (fun y hy => mμ.1.1.transitive η (mμ.1.1.transitive κ κμ η ηκ) y.val hy)
+  letₛ z := ⟪v' ↪ u⟫ using J via (fun y hy => mμ.1.1.transitive η (mμ.1.1.transitive κ κμ η ηκ) y.val hy)
   have smallx : N₀.CardinalLessOrEqual J x' u := ZF.exists_compositionInjection nZ J
     ((injRead ⟨s,sn'⟩ x' v').mpr si) hz
   have xx : M.MemberSubset X₁ X := by
@@ -340,27 +340,26 @@ private theoremₛ fsp_bad_incompatible_l
   let P₀ : V₀.Domain := ⟨P,pV⟩
   let E₀ : V₀.Domain := ⟨E,eV⟩
   let z₀ : V₀.Domain := ⟨X₀,xV⟩
-  let k' : N₀.Domain := ⟨k,map.1.1.output_mem_of_pairMember h.critical.image⟩
+  let k' : N₀.Domain := ⟨k,by chaseₛ [h.critical.image]⟩
   let K'' : N₀.Domain := ⟨K',k'n⟩
   let φ : Formula 1 6 := fsp_bad_m (𝒞 := kpair_convention_l)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  let ρ : Env V₀ 6 := ⟨Fin.cases z₀ (Fin.cases E₀ (Fin.cases P₀ (Fin.cases K₀ (Fin.cases k₀ (fun _ => o))))),fun _ => z₀⟩
-  let σ : Env N₀ 6 := ⟨Fin.cases x' (Fin.cases e' (Fin.cases p (Fin.cases K'' (Fin.cases k' (fun _ => w))))),fun _ => x'⟩
+  let ρ : Env V₀ 6 := envₛ[z₀, E₀, P₀, K₀, k₀, o]
+  let σ : Env N₀ 6 := envₛ[x', e', p, K'', k', w]
   have raw := (fsp_bad_native_l Z vt nv vz lim rank (fun _ h => h) o k₀ K₀ P₀ E₀ z₀
     hw h.critical.ordinal κV pV).mpr (bad X₀ x₀)
   have moved := (smem_formula_l I mx nv φ ρ).trans
-    ((smap_source_l I Z hw mx.1 mn.1 map φ (by simp -implicitDefEqProofs [φ]) ⟨ρ.bound,ρ.free⟩ ⟨σ.bound,σ.free⟩
-      (Fin.cases iz (Fin.cases ie (Fin.cases ip (Fin.cases ik (Fin.cases h.critical.image
-        (fun _ => h.critical.fixed ω wκ))))))).trans (smem_formula_l I mn sn φ σ).symm)
+    ((smap_source_l I Z hw mx.1 mn.1 map φ (by closedₛ) ⟨ρ.bound,ρ.free⟩ ⟨σ.bound,σ.free⟩
+      (by rowₛ [iz, ie, ip, ik, h.critical.image, h.critical.fixed ω wκ])).trans (smem_formula_l I mn sn φ σ).symm)
   have bad' := (fsp_bad_sat_l J nZ.1 σ _ _ _ _ _ _).mp (moved.mp ((fsp_bad_sat_l J₀ vz.1 ρ _ _ _ _ _ _).mpr raw))
   apply bad'.2.2.2.2
   have βL := rl.1.transitive κ κL β hββ
   let β' : N₀.Domain := ⟨β,h.cover β (ZF.v_ordinal_mem_l I Z rW βL)⟩
   let H' : N₀.Domain := ⟨H₀,h.cover H₀ (ZF.v_mem_l I Z rH₀ rW βL)⟩
-  let υ : Env N₀ 2 := ⟨Fin.cases H' (fun _ => β'),fun _ => H'⟩
+  let υ : Env N₀ 2 := envₛ[H', β']
   have rank' := (v_sigma_sat_l (ZF.modelsKP nZ) υ (.bound 1) .newest).mp
     ((cw_rank_absolute_l Z rl rW h.cover nt sn υ (.bound 1) .newest βL).mpr rH₀)
-  let ψ : Env N₀ 4 := ⟨Fin.cases Y' (Fin.cases x' (Fin.cases H' (fun _ => K''))),fun _ => Y'⟩
+  let ψ : Env N₀ 4 := envₛ[Y', x', H', K'']
   have end' := (ch_end_sat_l ψ (.bound 3) (.bound 2) (.bound 1) .newest).mp
     ((rt_model_delta_l nt sn (ch_end_delta_l (.bound 3) (.bound 2) (.bound 1) .newest) ψ).mpr
       ((ch_end_sat_l ..).mpr ending))
@@ -377,14 +376,14 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
         ∀ X, Bh_elem_d I ω U X → Fsp_small_d I κ X → M.mem κ X → M.mem E X →
           Fs_closed_d I ω G X → Fsp_extend_d I ω κ K U E X := by
   classical
-  obtain_dep ⟨κ,K,A,hκ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
+  obtain_dep ⟨κ,K,A,hκ,meas,rK,haK,family⟩ := fillₛ ft_woodin_rows_l via []
   have original := wd
   obtain_dep ⟨w,_,ho,hwδ,reg,_,_,_⟩ := wd
   have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   let Q := ZF.modelsKP Z
   have lim := reg.isLimitOrdinal
-  have kV := ZF.v_mem_l I Z rK rank hκ
+  haveₛ kV := ZF.v_mem_l via [Z]
   have κV := ZF.v_ordinal_mem_l I Z rank hκ
   refine_pack ⟨κ,K,hκ,meas,rK,haK,fun n D hnk nd => ?_⟩
   obtainₛ U, pow := ⟪𝒫(K)⟫
@@ -392,12 +391,12 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
   obtain_dep ⟨B,bad⟩ := fsp_bad_exists_l I Z ω κ K U E
   obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw U
   have eK : M.MemberSubset E K := fun x hx => ((cut x).mp hx).1
-  have uV := v_power_mem_l I rank lim kV pow
-  have eV := v_subset_mem_l I rank kV eK
+  haveₛ uV := v_power_mem_l via []
+  haveₛ eV := v_subset_mem_l via []
   obtainₛ P, power := ⟪𝒫(U)⟫
   have sub : ∀ X, M.mem X B → M.MemberSubset X U :=
     fun X hX => ((bad X).mp hX).1.subset_l I
-  have bV := v_subset_mem_l I rank (v_power_mem_l I rank lim uV power)
+  have bV := v_subset_mem_l I rank (fillₛ v_power_mem_l via [uV])
     (fun X hX => (power X).mpr (sub X hX))
   have nonstationary : ¬ Fs_stationary_d I ω U S B := by
     intro stat
@@ -417,8 +416,8 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
     have bμ := ZF.v_mono_l I Z rT rμ (rμo.transitive ξ ξμ) b (bt b (by simp))
     obtain_dep ⟨L,R,W,N,T,C₀,i,k,Lδ,κL,μL,regL,rW,h,read⟩ := family μ μδ
     obtain_dep ⟨_,_,_,_,map,_,_⟩ := h.models
-    obtain_dep ⟨K',_,ik⟩ := map.1.1.2.2 K kV
-    obtain_dep ⟨E',_,ie⟩ := map.1.1.2.2 E eV
+    chaseₛ [map.1] at K as ⟨K',_,ik⟩
+    chaseₛ [map.1] at E as ⟨E',_,ie⟩
     have bW := ZF.v_mono_l I Z rμ rW (regL.isLimitOrdinal.1.transitive μ μL) b bμ
     have bE := (read n D E K' E' hnk nd cut ik ie b bW).mp bd
     exact fsp_bad_incompatible_l C hw hwδ lim rank hκ rK meas κμ mμ rμ μL κL regL.isLimitOrdinal rW h

@@ -45,8 +45,7 @@ theoremₛ rdg_low_table_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   have px := cx.2 T tx P ap
   have qx := cl.2 T tx Q cq
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ rdg_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) .newest
+    code := closedₛ set! (p ω D B T f P C) ⟪⌜rdg_cell_m⌝ₚ(ω, D, B, T, f, P, C, p)⟫
     delta0 := deltaₛ rdg_cell_delta_l .. }
   let η : Env M 7 := ⟨fun i => [ω,D,B,T,f,P,Q].get i,fun _ => X⟩
   have sat p : φ.denote η p ↔ Rdg_cell_d ω D B T f P Q p := readₛ rdg_cell_sat_l k ..

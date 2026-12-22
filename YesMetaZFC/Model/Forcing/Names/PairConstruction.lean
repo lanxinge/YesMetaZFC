@@ -31,8 +31,7 @@ theoremₛ force_at_sat_l {M : SetTheory.Structure.{u}} {n m} (φ) (ρ : Env M m
       fenv_l (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n) (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) := by
     rw [Env.mk.injEq]
     constructor
-    · funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) i
+    · rowₛ
     · rfl
   rw [he]
   rfl
@@ -66,7 +65,7 @@ theoremₛ args_cons_l .. (ρ) (t : Term m) (e) :
     (⟨fun i : Fin (n + 1) => (Fin.cases t e i : Term m).eval ρ, ρ.free⟩ : Env M (n + 1)) =
       (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push (t.eval ρ) := by
   rw [Env.mk.injEq]
-  exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
+  exact ⟨by rowₛ, rfl⟩
 
 section
 variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
@@ -128,19 +127,18 @@ theoremₛ name_rows_l (kp : M.Models KP) (sep : Sep_schema_d M) {n} (φ : Binar
   let I := kpair_interpretation_l M kp.1 (KP.exists_pair kp)
   obtainₛ P, hP := ⟪S ×ₖ B⟫
   have pairs := Formula.satisfies_relationMember_iff I φ ρ
-  obtainₛ t, ht := ⟪q ∈ P | pairs(q)⟫ via sep
+  letₛ t := ⟪q ∈ P | pairs(q)⟫ via sep
   have hm q : M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b := by
     rw [ht q, hP q]
     constructor
     · rintro ⟨⟨s, hs, b, hb, hq⟩, a, c, hq', hφ⟩
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
-      balance via []
+      balance via [kpair_injective_l M hq hq']
     · balance via []
   refine ⟨t, hm, fun s b => ⟨?_,?_⟩⟩
   · rintro ⟨q, hq, hqt⟩
     chaseₛ
   · rintro ⟨hs, hb, hφ⟩
-    obtain_dep ⟨q, hq⟩ := I.total s b
+    obtainₛ q from I.total s b
     exact ⟨q, hq, (hm q).mpr ⟨s, b, hs, hb, hq, hφ⟩⟩
 
 /-- 精确加权分离；源集只须逐个包含内部名称，不要求它本身是闭支撑。 -/
@@ -150,7 +148,7 @@ theoremₛ name_comp_l (hZF) {n} (φ ρ B S) (hS : ∀ s, M.mem s S → Name_d M
       ∀ s b, Entry_d M s b t ↔ M.mem s S ∧ M.mem b B ∧ φ.denote ρ s b := by
   obtain_dep ⟨t,hm,he⟩ := name_rows_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) φ ρ B S
   refine ⟨t,(name_unfold_l M (name_ops_l M hZF) B t).mpr ?_,hm,he⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -180,8 +178,8 @@ theoremₛ npair_weak_l (kp : M.Models KP) (B a b : M.Domain) : ∃ t, Npair_d M
   · rintro ⟨s, hs, p, hp, hv⟩
     exact ⟨p, hp, ((hD s).mp hs).elim (fun he => Or.inl (he ▸ hv)) (fun he => Or.inr (he ▸ hv))⟩
   · rintro ⟨p, hp, hv | hv⟩
-    · exact ⟨a, (hD a).mpr (Or.inl rfl), p, hp, hv⟩
-    · exact ⟨b, (hD b).mpr (Or.inr rfl), p, hp, hv⟩
+    · balance via []
+    · balance via []
 
 theoremₛ npair_l (hZF : M.Models ZF) (B a b) : ∃ t, Npair_d M B a b t :=
   npair_weak_l M (ZF.modelsKP hZF) B a b
@@ -190,10 +188,10 @@ theoremₛ npair_unique_l (hE : Extensional M) {B a b s t} (hs : Npair_d M B a b
     (ht : Npair_d M B a b t) : s = t := hE.eq_of_same_members s t (fun v => (hs v).trans (ht v).symm)
 
 theoremₛ nkpair_l (hZF B a b) : ∃ t, Nkpair_d M B a b t := by
-  obtain_dep ⟨s, hs⟩ := npair_l M hZF B a a
-  obtain_dep ⟨v, hv⟩ := npair_l M hZF B a b
-  obtain_dep ⟨t, ht⟩ := npair_l M hZF B s v
-  exact_pack ⟨t, s, v, hs, hv, ht⟩
+  obtainₛ s from npair_l M hZF B a a
+  obtainₛ v from npair_l M hZF B a b
+  obtainₛ t from npair_l M hZF B s v
+  balance via []
 
 theoremₛ nkpair_unique_l (hE) {B a b s t} (hs : Nkpair_d M B a b s)
     (ht : Nkpair_d M B a b t) : s = t := by
@@ -212,8 +210,8 @@ theoremₛ npair_name_weak_l (kp) {B a b t} (ha : Name_d M B a) (hb : Name_d M B
   apply name_adjoin_l M hP hU hW
   intro v hv
   obtain ⟨p, hp, hv | hv⟩ := (ht v).mp hv
-  · exact ⟨a, p, hv, haW, hp⟩
-  · exact ⟨b, p, hv, hbW, hp⟩
+  · balance via []
+  · balance via []
 
 theoremₛ npair_name_l (hZF) {B a b t} (ha hb)
     (ht : Npair_d M B a b t) : Name_d M B t := by balance [npair_name_weak_l, ZF.modelsKP]
@@ -233,7 +231,7 @@ theoremₛ npair_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ t, Pair_d M t a
     · have he := kpair_injective_l M hv h
       exact ⟨he.2.symm ▸ hq, Or.inr he.1⟩
   · rintro ⟨hp, hs⟩
-    obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total s p
+    obtainₛ v from (kpair_interpretation_l M hE hP).total s p
     exact ⟨v, hv, (ht v).mpr ⟨p, hp, hs.elim (fun h => Or.inl (h ▸ hv)) (fun h => Or.inr (h ▸ hv))⟩⟩
 
 /-- 非空条件集上，配对名称的两个分量都是名称。 -/
@@ -273,9 +271,9 @@ theoremₛ nkpair_val_l {a b t} {x y v : (E).Domain} (ht : Nkpair_d M B a b t)
     (ha : Qval_d M B R z U a x) (hb : Qval_d M B R z U b y) (hv) :
     KPair_d E v x y := by
   obtain_dep ⟨s, u, hs, hu, ht⟩ := ht
-  obtain_dep ⟨c, hc⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l ha) hs)
-  obtain_dep ⟨d, hd⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l hb) hu)
-  have hc' := npair_val_l O hZF hU hs ha ha hc
+  obtainₛ c from name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l ha) hs)
+  obtainₛ d from name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l hb) hu)
+  haveₛ hc' := npair_val_l via [hs, ha]
   exact ⟨c, d, fun z => (hc' z).trans ⟨fun h => h.elim id id, Or.inl⟩, by balance [npair_val_l] ,
     by balance [npair_val_l]⟩
 

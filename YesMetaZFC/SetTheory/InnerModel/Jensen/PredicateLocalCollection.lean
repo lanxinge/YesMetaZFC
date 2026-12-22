@@ -34,17 +34,17 @@ theoremₛ Ra_power_cut_d.separation_l {n} (φ : UnarySchema n) (e : Env N n) (d
   have inc := ja_value_mono_l K s.above lx s.level
   have cl := (ja_value_closed_l K s.ordinal s.level).1
   obtain_dep ⟨B,bu,truth⟩ := rt_definable_l k cl xu inc tr ne φ e
-  let ψ : Delta0UnarySchema 1 := {code := closedₛ .mem .newest (.bound 1),delta0 := deltaₛ .mem ..}
+  let ψ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫,delta0 := deltaₛ .mem ..}
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   obtain_dep ⟨D,du,read⟩ := ja_separation_l Z s.ordinal s.level (inc _ d.property) ψ ρ (fun _ => bu)
   have both x : M.mem x D ↔ M.mem x d.val ∧ M.mem x B := read x
-  have dx := (s.agree_l Z hw lim lx ht kt small).subset_l k
+  have dx := (fillₛ s.agree_l via []).subset_l k
       (ja_value_closed_l K lim.1 lx).1 (ja_value_closed_l K s.ordinal s.level).1
     d.property du (fun x h => ((both x).mp h).1)
   refine ⟨⟨D,dx⟩,fun x => (both x.val).trans (and_congr_right fun _ => ?_)⟩
   exact (truth x.val).trans ⟨fun ⟨_,h⟩ => h,fun h => ⟨x.property,h⟩⟩
 
-theoremₛ Ra_power_cut_d.collection_l {n} (φ : BinarySchema n) (e : Env N n) (d : N.Domain)
+theoremₛ Ra_power_cut_d.collection_l .. (φ : BinarySchema n) (e d)
     (total : ∀ x : N.Domain, N.mem x d → ∃ y : N.Domain, φ.denote e x y) :
     ∃ b : N.Domain, ∀ x : N.Domain, N.mem x d → ∃ y : N.Domain, N.mem y b ∧ φ.denote e x y := by
   have tr := ja_value_trans_l K lx
@@ -55,9 +55,9 @@ theoremₛ Ra_power_cut_d.collection_l {n} (φ : BinarySchema n) (e : Env N n) (
   have pack x y (xx : M.mem x X) (yx : M.mem y X) : ∃ p, M.mem p X ∧ KPair_d M p x y := by
     obtain_dep ⟨p,tag⟩ := I.total x y
     exact ⟨p,(ja_value_closed_l K lim.1 lx).1 .opair x y x xx yx xx p (rd_opair_value_l Z.1 tag),tag⟩
-  obtain_dep ⟨R,ru,truth⟩ := rt_binary_l k tr ne cl xu inc pack φ e
+  obtain_dep ⟨R,ru,truth⟩ := fillₛ rt_binary_l via [k, φ, e]
   let ψ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
   have read y x : ψ.toBinarySchema.denote ρ y x ↔ Rd_entry_d x y R := readₛ rd_entry0_sat_l Z.1 ..

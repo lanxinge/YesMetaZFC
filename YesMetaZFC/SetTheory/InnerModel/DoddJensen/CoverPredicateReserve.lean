@@ -54,7 +54,7 @@ theoremₛ dj_gap_reserve_l (hw : M.IsOmega ω) (μ τ R N j : M.Domain) :
     obtain_dep ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
     obtain_dep ⟨C,hc,small⟩ := raw.points_l Z hw fn
     have eq := Z.1.eq_of_same_members C O fun t => (hc t).trans (pts t).symm
-    exact eq ▸ small
+    balance [eq]
   · obtainₛ O,empty := ⟪∅[M]⟫
     exact ⟨O,.inr ⟨h,empty⟩,ZF.exists_inclusionInjection Z I (fun x hx => (empty x hx).elim)⟩
 
@@ -79,8 +79,8 @@ theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η Y r w C) : ∃ w', Dj_gap_ba
   exact ⟨z,test⟩
 
 /-- 后壳逐点收到预留坐标，且中间图在早期低层上交换时，原始提升关系良基。 -/
-theoremₛ well_founded_l {A B' σ p U : M.Domain} {Φ Ψ : List Lr_formula}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ well_founded_l {A B' σ p U} {Φ Ψ}
+    (hw) (dc : Dc_d I ω)
     (src : Lr_map_d k ω A σ Φ) (dst : Lr_map_d k ω B' p Ψ)
     (yu : Rd_entry_d Y U σ)
     (commute : ∀ ⦃x z⦄, M.mem x L → Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p)

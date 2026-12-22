@@ -83,7 +83,7 @@ theoremₛ root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       · exact False.elim (empty_spec h𝒩 _ h)
       · exact h
     have hChild := hPremises (.node (.literal 0) [ObjectProofTree.payload shape]) (by simp)
-    have hConclusionBound := expr_bound h𝒩 hNatural (ObjectProofTree.payload shape) (payload_variables shape 1)
+    haveₛ hConclusionBound := expr_bound via [hNatural, payload_variables shape 1]
     refine ⟨?_, ?_, ?_⟩
     · refine ⟨shape.tag, List.ofFn (fun i : Fin shape.extra => values i.succ.succ), ?_, ?_⟩
       · intro value hv

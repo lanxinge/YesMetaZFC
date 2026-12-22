@@ -27,12 +27,12 @@ theoremₛ hod_tc_l (hZF : M.Models ZF) {x} : Hod_d x ↔
   · rintro ⟨S, hs, hx, ho⟩
     obtain ⟨T, ht⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
     exact ⟨T, ht, fun y hy => ho y (ht.2.2 S hs hx y hy)⟩
-  · exact fun ⟨T, ht, ho⟩ => ⟨T, ht.1, ht.2.1, ho⟩
+  · balance via []
 
 /-- 一个 OD 集合若包含于遗传 OD 容器，则本身属于 HOD。 -/
 theoremₛ hod_bounded_l (hKP : M.Models KP) {T x} (ht : M.TransitiveSet T)
     (ho : ∀ y, M.mem y T → Od_d y) (hx : Od_d x) (hs : M.MemberSubset x T) : Hod_d x := by
-  obtainₛ S, hS := ⟪T ∪ {x}⟫
+  letₛ S := ⟪T ∪ {x}⟫
   refine ⟨S, ?_, (hS x).mpr (Or.inr rfl), fun y hy => ((hS y).mp hy).elim (ho y) (fun he => he.symm ▸ hx)⟩
   intro y hy z hz
   exact (hS z).mpr (Or.inl (((hS y).mp hy).elim (fun hy => ht y hy z hz) (fun he => hs z (he ▸ hz))))

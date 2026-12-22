@@ -20,8 +20,8 @@ private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
   let kp := ZF.modelsKP Z
   obtain_dep ⟨fX,A,hA,ff⟩ := hf
   obtain_dep ⟨gX,B,hB,fg⟩ := hg
-  obtain_dep ⟨A',_,aa⟩ := map.1.1.2.2 A hA
-  obtain_dep ⟨B',_,bb⟩ := map.1.1.2.2 B hB
+  chaseₛ [map.1] at A as ⟨A',_,aa⟩
+  chaseₛ [map.1] at B as ⟨B',_,bb⟩
   obtain_dep ⟨f',jf,af⟩ := hy
   obtain_dep ⟨g',jg,ag⟩ := hz
   have ff' := (map.function_l Z hw tx ty src dst dd aa jf).mp ff
@@ -55,21 +55,20 @@ private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
         · exact ((src.2 x t).mp e).2.2
         · exact e
     obtain_dep ⟨T,tX,ts⟩ := sc_separate_source_l I Z hw tx src theory φ.toUnarySchema φ.delta0 ρ
-      (Fin.cases gX (Fin.cases fX (Fin.cases hB (fun _ => hA)))) (map.1.1.input_mem_of_pairMember dd)
-    obtain_dep ⟨T',_,tt⟩ := map.1.1.2.2 T tX
+      (by rowₛ) (map.1.1.input_mem_of_pairMember dd)
+    chaseₛ [map.1] at T as ⟨T',_,tt⟩
     let e : Fin 5 → Fin 7 := Fin.cases 0 (fun i => i.succ.succ.succ)
     let ψ : Formula 1 6 := Formula.forallMem .newest (.iff (.mem .newest (.bound 2)) (φ.code.erase.rename e))
     have env (ρ : Env M 4) T D v : (((ρ.push T).push D).push v).reindex e = ρ.push v := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
+      exact ⟨by rowₛ,rfl⟩
     have sat (ρ : Env M 4) T D : Formula.satisfies ((ρ.push T).push D) ψ ↔
         ∀ v, M.mem v D → (M.mem v T ↔ φ.toUnarySchema.denote ρ v) := by
       simp only [ψ,Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
         Formula.satisfies_rename,env,UnarySchema.denote_iff]; rfl
     have tr := smap_delta_l I Z hw tx ty src dst map ψ
-      (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed, φ.code.closed])
-      (.forallMem _ (.iff (.mem _ _) (φ.delta0.rename_l e))) ((ρ.push T).push D) ((η.push T').push D')
-      (Fin.cases dd (Fin.cases tt (Fin.cases jg (Fin.cases jf (Fin.cases bb (fun _ => aa))))))
+      (by closedₛ [ψ, φ.code.closed])
+      (.forallMem _ (.iff (.mem _ _) (φ.delta0.rename_l e))) ((ρ.push T).push D) ((η.push T').push D') (by rowₛ)
     have atSeed := (sat η T' D').mp (tr.mp ((sat ρ T D).mpr fun v hv =>
       (ts v).trans (and_iff_right hv))) a ha
     have yes : M.mem T U ↔ (if b then y = z else M.mem y z) :=
@@ -97,13 +96,13 @@ theoremₛ nm_seed_collapse_l ..
   obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω X o Y o j :=
     ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  obtain_dep ⟨y,hy⟩ := dst.1.2.1
+  obtainₛ y from dst.1.2.1
   obtain_dep ⟨f,hf,ff,_⟩ := generate y hy
   obtain_dep ⟨F,fam⟩ := rp_family_exists_l kp D X X
   obtain_dep ⟨c₀,p,C,T,model⟩ := rp_model_exists_l I Z base (fun f hf => ((fam f).mp hf).2)
     ⟨f,(fam f).mpr ⟨hf,ff⟩⟩ R
   have sf f b (fb : Rd_entry_d f b p) :=
-    let h := (fam f).mp (model.map.projection.input_mem_of_pairMember fb)
+    let h := (fam f).mp (by chaseₛ [model.map.projection])
     sc_function_domain_l (theory.algebra_l I kp tx src) h.1 h.2
   have eval f b (fb : Rd_entry_d f b p) := ed_evaluation_l Z hw emb tx ty dd ha (sf f b fb)
   have atoms {f g b e y z} (fb : Rd_entry_d f b p) (ge : Rd_entry_d g e p) (fy : Ee_value_d j a f y)
@@ -119,16 +118,16 @@ theoremₛ nm_seed_collapse_l ..
     exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
   have iso : Wc_iso_d C T Y k := by
     refine ⟨ty,fn0_of_function_l kp fk,?_,?_,?_⟩
-    · chaseₛ [model.map.projection.2]
+    · balance via [model.map.projection.2]
     · intro b _ e _ y _ by₀ ey
       obtain_dep ⟨_,f,fb,fy⟩ := (graph b y).mp by₀
       obtain_dep ⟨_,g,ge,gy⟩ := (graph e y).mp ey
       exact (rp_kernel_l I Z.1 base model.map fb ge).mpr ((atoms fb ge fy gy).1.mpr rfl)
-    · chaseₛ [model]
+    · balance via [model]
   have elem := smap_of_iso_l I Z hw model.code dst.1 (iso.bijection_l kp) (fun b e y z by₀ ez =>
     (iso.member b (fk.input_mem_of_pairMember by₀) e (fk.input_mem_of_pairMember ez)
-      y (fk.output_mem_of_pairMember by₀) z (fk.output_mem_of_pairMember ez) by₀ ez).trans
-      ⟨fun h => (dst.2 y z).mpr ⟨fk.output_mem_of_pairMember by₀,fk.output_mem_of_pairMember ez,h⟩,fun h => ((dst.2 y z).mp h).2.2⟩)
+      y (by chaseₛ) z (by chaseₛ) by₀ ez).trans
+      ⟨fun h => (dst.2 y z).mpr ⟨by chaseₛ,by chaseₛ,h⟩,fun h => ((dst.2 y z).mp h).2.2⟩)
   refine_pack ⟨F,c₀,p,C,T,k,fam,model,iso,iso.well_founded_l kp,elem,graph,?_⟩
   intro x f b y cf fb by₀
   have xX : M.mem x X := by
@@ -136,12 +135,12 @@ theoremₛ nm_seed_collapse_l ..
       have em : ∀ v, ¬ M.mem v D := fun v hv => h ⟨v,hv⟩
       have empty' := ed_empty_l I Z hw emb tx ty dd
       balance [empty'.mp]
-    obtain_dep ⟨v,hv⟩ := nD
-    exact (model.map.functions f (model.map.projection.input_mem_of_pairMember fb)).bound_l (cf v hv) |>.2
-  obtain_dep ⟨z,_,xz⟩ := map.1.1.2.2 x xX
+    obtainₛ v from nD
+    exact (model.map.functions f (by chaseₛ [model.map.projection])).bound_l (cf v hv) |>.2
+  chaseₛ [map.1] at x as ⟨z,_,xz⟩
   obtain_dep ⟨_,g,gb,gy⟩ := (graph b y).mp by₀
   obtain_dep ⟨v,_,fv,_⟩ := eval f b fb
   have eq := (atoms fb gb fv gy).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
-  exact (ed_constant_value_l Z hw emb tx ty (map.1.1.input_mem_of_pairMember dd) (sf f b fb) cf xz (eq ▸ fv)).symm ▸ xz
+  exact (ed_constant_value_l Z hw emb tx ty (by chaseₛ) (sf f b fb) cf xz (eq ▸ fv)).symm ▸ xz
 
 end YesMetaZFC.SetTheory.LargeCardinal

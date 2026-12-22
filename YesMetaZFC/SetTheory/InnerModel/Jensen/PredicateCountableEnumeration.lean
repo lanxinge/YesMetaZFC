@@ -29,15 +29,14 @@ theoremₛ ja_complete_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   have tx := ja_value_trans_l K lx
   obtain_dep ⟨T,xt,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp (rd_entry0_m (.bound 1) .newest (.bound 4))
-      (Formula.extensionalEq .newest (.bound 2)))
+    code := closedₛ set! (x u z R) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = u⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
-  let η : Env M 2 := ⟨Fin.cases T (fun _ => h),fun _ => X⟩
+  let η := envₛ[T, h]
   have sat x i : φ.denote η x i ↔ ∀ y, M.mem y T → Rd_entry_d i y h → y = x := by
     simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx dx xt φ η (Fin.cases xt (fun _ => hx)) (by
+  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx dx xt φ η (by rowₛ) (by
     intro i _
     by_cases hit : ∃ y, Rd_entry_d i y h
     · obtain_dep ⟨y,iy⟩ := hit
@@ -60,9 +59,9 @@ include hw ld lb lv ht db num cut
 theoremₛ Ra_generated_d.countable_cover_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
     (dc : Dc_d I ω) (cf : M.IsCofinality I ω b) :
     ∃ T, Ra_countable_cover_d k ω d X T := by
-  obtain_dep ⟨B,chain,all⟩ := gen.enumeration_l Z hw lb lv ht db num cut rv
+  obtain_dep ⟨B,chain,all⟩ := fillₛ gen.enumeration_l via []
   obtain_dep ⟨U,co,small⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
-  have dx := (cut.agree_l Z hw lb lv ht db num).sub d ((ht d).mp db).1
+  have dx := (fillₛ cut.agree_l via []).sub d ((ht d).mp db).1
   obtainₛ D,add := ⟪U ∪ X⟫
   obtainₛ R,rel,read := ⟪u,f ∈ D | ∃ h ∈ B, Ra_complete_d(d,X,h,f) ∧
     ∃ i ∈ d, ∃ z ∈ b, rd_entry0_sat_l(i,z,h) ∧ u ∈ z⟫ using I
@@ -73,16 +72,16 @@ theoremₛ Ra_generated_d.countable_cover_l (rv : M.mem r V) (gen : Ra_generated
     obtain_dep ⟨f,fx,comp⟩ := ja_complete_l Z cut.ordinal cut.level dx hx part
     exact ⟨f,fx,(read u f).mpr ⟨(add u).mpr (.inl hu),(add f).mpr (.inr fx),h,hb,comp,good⟩⟩)
   obtainₛ T,ran := ⟪ranₛ(J)⟫ via (fn0_function_l k fj)
-  have size := ZF.range_size_l I Z (hw.isOrdinal k) small (fn0_function_l k fj) ran
+  haveₛ size := ZF.range_size_l via [hw.isOrdinal k, fn0_function_l k fj]
   refine ⟨T,size,?_,?_⟩
   · intro f ft
     obtain_dep ⟨u,uf⟩ := (ran f).mp ft
     obtain_dep ⟨_,_,_,_,comp,_⟩ := (read u f).mp (pick u f uf)
-    exact ⟨(fj.bound_l uf).2,comp.1⟩
+    balance [fj.bound_l, comp.1]
   · intro x xx
     obtain_dep ⟨h,hb,i,id',ix⟩ := all x xx
     obtain ⟨hx,part⟩ := chain.graph h hb
-    obtain_dep ⟨v,vb,bd⟩ := cut.bounded_l Z hw ld lb.1 lv lb ht db num hx part
+    obtain_dep ⟨v,vb,bd⟩ := fillₛ cut.bounded_l via [lb.1]
     obtain_dep ⟨u,hu,vu⟩ := (co.2.2 v).mp vb
     obtain_dep ⟨f,_,uf⟩ := fj.2.1 u hu
     obtain_dep ⟨_,_,g,gb,comp,t,td,z,zb,tz,uz⟩ := (read u f).mp (pick u f uf)

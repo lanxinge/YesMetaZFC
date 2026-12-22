@@ -88,7 +88,7 @@ theoremₛ Tg_raw_reply_transport_d.input_l
   have fx := cx.finite_l mx.2.1 hX.1
   have fy := cy.finite_l my.2.1 hY.1
   have iw : Rd_entry_d wx (ε.bound 0).val j := hw ▸ transport.links 0
-  obtain_dep ⟨η',C',iη,iC,current⟩ := cx.map_l hZF hΩ mx mt embed iw
+  obtain_dep ⟨η',C',iη,iC,current⟩ := fillₛ cx.map_l via []
   let Cp : Zn.Domain := ⟨C',current.member⟩
   let ηp : Zn.Domain := ⟨η',current.height⟩
   have fz := current.finite_l mt.2.1 hZ.1
@@ -98,9 +98,9 @@ theoremₛ Tg_raw_reply_transport_d.input_l
     tg_issued0_m tg_issued0_closed_l record tuple
   have rankC := (rr_rank_native_l I mt.2.1 hZ ηp Cp).mp ((rr_rank_truth_l I).mpr current.rank)
   have limitC : Zn.IsLimitOrdinal ηp := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I mt.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mt.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => ηp)).mp current.limit)
-  obtain ⟨boundδ,regularδ⟩ := tg_issued_control_l hZ rankC limitC fz ne ι' issued'
+  obtain ⟨boundδ,regularδ⟩ := fillₛ tg_issued_control_l via [rankC, issued']
   have equal : Tg_reply_link_d Eq (fun i => (ι'.bound i).val) ε.bound :=
     fun i => Subtype.ext (embed.1.1.1.2 _ _ _ (points _) (transport.links i))
   have eqω : (ι'.bound 0).val.val = (ε.bound 0).val := congrArg Subtype.val (equal 0)
@@ -113,22 +113,22 @@ theoremₛ Tg_raw_reply_transport_d.input_l
     balance [ordinal_down_l, v_ordinal_l, regularδ.isCardinal.1]
   have member : Zn.mem lp Cp := fz.transitive (ι'.bound 5).val (ι'.bound 5).property lp belowδ
   have ordinal : Rr_truth_d I Z T (KP.ord0_m .newest) (fun _ : Fin 1 => (ι'.bound 24).val.val) :=
-    (rr_truth_native_l I mt.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I mt.2.1 (KP.ord0_m .newest) (by closedₛ)
       (fun _ : Fin 1 => (ι'.bound 24).val)).mpr
         ((KP.ord0_sat_l hZ _ .newest).mpr (regularδ.isCardinal.1.mem boundδ))
   have regular : Rr_truth_d I Z T (Formula.isRegularCardinal kpair_convention_l .newest)
       (fun _ : Fin 1 => (ι'.bound 5).val.val) :=
-    (rr_truth_native_l I mt.2.1 _ (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I mt.2.1 _ (by closedₛ)
       (fun _ : Fin 1 => (ι'.bound 5).val)).mpr
         ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hZ) hZ.1 ..).mpr regularδ)
-  haveₛ hVC := ZF.v_mem_l via [rv, rankC, ZF.v_ordinal_height_l targetZF rankC (v_ordinal_l (kp_pair_l hZ) rv) member]
+  haveₛ hVC := ZF.v_mem_l via [rv, rankC, (fillₛ ZF.v_ordinal_height_l via [rankC, v_ordinal_l (kp_pair_l hZ) rv])]
   let Un : Yn.Domain := ⟨U,common.left_rank.2.1⟩
   have ru := (rr_rank_native_l I my.2.1 hY ⟨L,common.left_rank.1⟩ Un).mp common.left_rank
   have cut (x : Yn.Domain) y (hx : Yn.mem x Un) (xy : Rd_entry_d x.val y t) : Rd_entry_d x.val y g :=
     (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨x.property,hx⟩,xy⟩
-  have iQ := cut (ρ.bound 12).val (ε.bound 7).val hQU (transport.values 7)
+  haveₛ iQ := cut .. hQU (transport.values 7)
   have hQC : Zn.mem (ε.bound 7) Cp := fz.transitive Vp hVC (ε.bound 7)
-    ((common.image _).mpr ⟨_,common.injection.1.input_mem_of_pairMember iQ,iQ⟩)
+    ((common.image _).mpr ⟨_,by chaseₛ,iQ⟩)
   have sourceRank := (rr_rank_native_l I my.2.1 hY ⟨ηy,cy.height⟩ ⟨D,cy.member⟩).mp
     ((rr_rank_truth_l I).mpr cy.rank)
   have body := ((tg_round0_sat_l ρ).mp round).2
@@ -141,14 +141,14 @@ theoremₛ Tg_raw_reply_transport_d.input_l
   obtain_dep ⟨finiteN,limitτ,rankA,constantsA,poolA⟩ :=
     tg_reply_domain_read_l sourceZF sourceRank fy nd sourceEnv (Subtype.ext hwρ) sourceLanguage
   have hτU := KP.v_ordinal_subset_l hY ru (ρ.bound 15).val hτL
-  have iτ := cut (ρ.bound 15).val (ε.bound 4).val hτU (transport.values 4)
+  haveₛ iτ := cut .. hτU (transport.values 4)
   let nu : Nonempty {x : Yn.Domain // Yn.mem x Un} := ⟨⟨(ρ.bound 15).val,hτU⟩⟩
   let a : Env (rt_model_l Un nu) 1 := ⟨fun _ => ⟨(ρ.bound 15).val,hτU⟩,fun _ => ⟨(ρ.bound 15).val,hτU⟩⟩
   let b : Env Zn 1 := ⟨fun _ => ε.bound 4,fun _ => ε.bound 4⟩
   have limitτ' := (KP.limit0_sat_l hZ b .newest).mp
     ((rr_native_delta_l I my.2.1 mt.2.1 Un (v_transitive_l (kp_pair_l hY) ru) nu
       common.carrier common.injection common.pred (KP.limit0_m .newest)
-      (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) a b (fun _ => iτ)).mp
+      (by closedₛ) (KP.limit0_delta_l _) a b (fun _ => iτ)).mp
         ((KP.limit0_sat_l hY _ .newest).mpr limitτ))
   obtain_dep ⟨z,numbers⟩ := transport.numbers
   have targetOmega : Zn.IsOmega (ε.bound 0) := numbers.omega_l I (ZF.modelsKP hZF) hΩ hZ.1
@@ -173,9 +173,9 @@ theoremₛ Tg_raw_reply_transport_d.input_l
     ⟨wy,cy.omega_mem⟩ (ρ.bound 24).val (ρ.bound 15).val (ρ.bound 14).val (ρ.bound 13).val (ρ.bound 12).val
     (ε.bound 0) (ι'.bound 28).val (θ.bound 4).val (θ.bound 7).val Aq.val Uq.val Dq.val
     omega targetOmega finiteN hwU hτL rankA constantsA poolA rankAp constantsAp poolAp iω in₀ iτ' iD
-  have domain : Rd_entry_d (ρ.bound 15).val.val (θ.bound 4).val.val g := by chaseₛ
+  have domain : Rd_entry_d (ρ.bound 15).val.val (θ.bound 4).val.val g := by balance via []
   have type : Rd_entry_d (ρ.bound 11).val.val (θ.bound 9).val.val g :=
-    cut (ρ.bound 11).val _ huU ((congrArg Subtype.val (values 9)).symm ▸ transport.values 9)
+    (fillₛ cut .. huU ((congrArg Subtype.val (values 9)).symm ▸ transport.values 9))
   have finiteL : Rd_entry_d (θ.bound 1).val.val (ε.bound 0).val T :=
     (congrArg Subtype.val (values 1)).symm ▸ transport.arity
   exact_pack ⟨η',C',iw,iη,iC,current,ne,ι',θ,points,issued',eqω,ordinal,

@@ -21,14 +21,13 @@ theoremₛ ZF.count_power_l (Z : M.Models ZF) {ω μ ν P} (hw : M.IsOmega ω)
     Ca_count_bound_d I ω μ := by
   intro F space
   obtainₛ H, hs := ⟪ω ⟶ P⟫ using I
-  obtain_dep ⟨_, bij⟩ := ZF.equinumerous_functionSpace Z I space hs (Structure.Equinumerous.refl Z I ω) eq
-  obtain_dep ⟨_, inj⟩ := ZF.power_function_bound_l I Z hw inf inf.2 power hs
+  obtain_dep ⟨_, bij⟩ := fillₛ ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl Z I ω]
+  obtain_dep ⟨_, inj⟩ := fillₛ ZF.power_function_bound_l via [inf.2]
   obtain_dep ⟨_, rev⟩ := eq.symm Z I
   obtain_dep ⟨_, fh⟩ := ZF.exists_compositionInjection Z I bij.1 inj
   exact ZF.exists_compositionInjection Z I fh rev.1
 
-theoremₛ ZFC.count_bound_l (C : M.Models ZFC) {ω ν P} (hw : M.IsOmega ω)
-    (inf : M.IsInfiniteCardinal I ω ν) (power : M.IsPowerSetOf P ν) :
+theoremₛ ZFC.count_bound_l (C : M.Models ZFC) .. (hw inf power) :
     ∃ μ, M.IsCardinalOf I μ P ∧ M.mem ν μ ∧ Ca_count_bound_d I ω μ := by
   have Z := ZFC.models_zf_l C
   obtain_dep ⟨μ,cm,eq⟩ := ZFC.cardinal_rep_l I C P
@@ -36,6 +35,6 @@ theoremₛ ZFC.count_bound_l (C : M.Models ZFC) {ω ν P} (hw : M.IsOmega ω)
   obtain_dep ⟨_,rev⟩ := eq.symm Z I
   have le := ZF.exists_compositionInjection Z I inj rev.1
   exact ⟨μ,⟨cm,eq⟩,(inf.1.eq_or_mem_of_cardinalLessOrEqual Z I cm le).resolve_left
-    (fun e => ne (e.symm ▸ eq)),ZF.count_power_l I Z hw inf power eq⟩
+    (fun e => ne (e.symm ▸ eq)),(fillₛ ZF.count_power_l via [])⟩
 
 end YesMetaZFC.SetTheory

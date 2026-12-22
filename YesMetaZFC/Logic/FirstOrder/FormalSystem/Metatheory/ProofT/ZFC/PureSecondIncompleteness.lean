@@ -17,7 +17,7 @@ theoremₛ consistency_translation_m :
 
 /-- 裸 ZFC 证明：若自身一致，就不存在自身一致性的内部证明码。 -/
 theoremₛ second_incompleteness_internal_m :
-    Derives PureModel.theory [] (.imp consistency_m (.neg (provable_m consistency_m))) :=
+    ⊢ₘ[PureModel.theory] (.imp consistency_m (.neg (provable_m consistency_m))) :=
   fillₛ derivability_m.second_incompleteness_internal_m .. (loeb_fixed_point_m .falsum)
 
 /-- 只假定裸 ZFC 一致，裸 ZFC 便不能证明此一致性句子。 -/

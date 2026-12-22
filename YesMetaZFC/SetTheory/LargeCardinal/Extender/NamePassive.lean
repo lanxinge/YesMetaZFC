@@ -45,13 +45,13 @@ theoremₛ eg_passive_l (fin : Ra_fin_map_d k X A Y B j) (cut : Ra_cut_d B E Q)
   obtain_dep ⟨P,part⟩ := ra_cut_exists_l k A C
   have pv := (ja_value_closed_l K ob lv).2 C cv P part
   let z : N.Domain := ⟨P,tw _ (ρ.bound 1).property _ pv⟩
-  obtain_dep ⟨Q',_,pq⟩ := emb.inject.1.2.2 P (agree.sub _ pv)
+  chaseₛ [emb.inject, (agree.sub _ pv)] at P as ⟨Q',_,pq⟩
   obtain rfl := ra_cut_unique_l Z.1 cut (fin.cut ce pq part)
   let ne : Nonempty {x // M.mem x E} := (smdl_structure_l I (R := S') dst.1.2.1).nonempty
   obtain_dep ⟨D,G,read⟩ := eg_interpretation_l Z hs ρ hw ht cw tw lc ob lv agree cv src emb crit ty
     span ce cd ol cl bound trace piece ne
   obtain_dep ⟨H,eq⟩ := fillₛ eg_compare_formula_l via [agree.index, agree.sub, true]
-  obtain_dep ⟨J,ask⟩ := eg_request_formula_l Z hs ρ hw tw ob lv agree.index cv agree.sub emb trace cl piece
+  obtain_dep ⟨J,ask⟩ := fillₛ eg_request_formula_l via [agree.index, agree.sub]
   let D' : UnarySchema 5 := {
     code := closedₛ pred_m D (fun i => .bound i.succ.succ) .newest }
   let v : Fin 4 → Term 7 := fun i => .bound i.succ.succ.succ
@@ -67,7 +67,7 @@ theoremₛ eg_passive_l (fin : Ra_fin_map_d k X A Y B j) (cut : Ra_cut_d B E Q)
     have law : G'.denote (ρ.push z) p t ↔ G.denote ρ p t ∨ H.denote ρ p t ∧ J.denote ρ p z := by
       simp only [G',schema_read,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,binary_pred_sat_l]
       rfl
-    have same : H.denote ρ p t ↔ x.val = y.val := eq p t x.val y.val px ty'
+    have same : H.denote ρ p t ↔ x.val = y.val := fillₛ eq .. px ty'
     have mark := ask p z x.val Q px pv pq
     exact law.trans ((or_congr (read.edge px ty') (and_congr same mark)).trans
       ((dst.2.2 x.val y.val).trans ((and_iff_right x.property).trans (and_iff_right y.property))).symm)

@@ -37,8 +37,7 @@ theoremₛ Dj_up_d.rows_l (base : Base_d κ V) (up : Dj_up_d k ω κ X V Y j) :
     obtain_dep ⟨a, fa, ax⟩ := (rep f x).mp fx
     obtain_dep ⟨b, gb, by'⟩ := (rep g y).mp gy
     refine Iff.trans ?_ (rp_kernel_l I Z.1 base model.map fa gb)
-    exact ⟨fun eq => (iso.bijection_l k).1.2 a b y (eq ▸ ax) by',
-      fun eq => (fn0_function_l k iso.function).1.2 b x y (eq ▸ ax) by'⟩
+    chaseₛ [iso]
   · intro f g x y fx gy
     obtain_dep ⟨a, fa, ax⟩ := (rep f x).mp fx
     obtain_dep ⟨b, gb, by'⟩ := (rep g y).mp gy
@@ -49,10 +48,10 @@ theoremₛ Dj_up_d.rows_l (base : Base_d κ V) (up : Dj_up_d k ω κ X V Y j) :
     constructor
     · intro hold i ia
       obtain_dep ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
-      exact ⟨r, rx, s, sx, ir, is', ((src.2 r s).mp edge).2.2⟩
+      balance [src.2]
     · intro hold i ia
       obtain_dep ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
-      exact ⟨r, rx, s, sx, ir, is', (src.2 r s).mpr ⟨rx, sx, edge⟩⟩
+      balance [src.2]
   · intro x y
     refine (read x y).trans (and_congr_right fun _ => ?_)
     constructor

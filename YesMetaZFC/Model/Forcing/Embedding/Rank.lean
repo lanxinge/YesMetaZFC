@@ -25,23 +25,23 @@ local_alias "e" => j
 include hM hN hj
 
 theoremₛ em_name_l {P t} : Name_d M P t ↔ Name_d N (e P) (e t) := by
-  let ρ : Env M 2 := ⟨Fin.cases t (fun _ => P), fun _ => P⟩
+  let ρ := envₛ[t, P]
   exact (name_sat_l M hM ρ (.bound 1) .newest).symm.trans
-    ((hj (name_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ).trans
+    ((hj (name_m (.bound 1) .newest) (by closedₛ) ρ).trans
       (name_sat_l N hN (image_env_l e ρ) (.bound 1) .newest))
 
 theoremₛ em_check_l {p a t} : Check_d M p a t ↔ Check_d N (e p) (e a) (e t) := by
-  let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases a (fun _ => p)), fun _ => p⟩
+  let ρ := envₛ[t, a, p]
   exact (check_sat_l M hM ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((hj (check_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ).trans (check_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
+      (by closedₛ) ρ).trans (check_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
 
 theoremₛ em_eq_force_l {P R z p s t} :
     Eq_force_d M P R z p s t ↔ Eq_force_d N (e P) (e R) (e z) (e p) (e s) (e t) := by
   let ρ : Env M 6 := ⟨fun i => [t,s,p,z,R,P].get i, fun _ => P⟩
   exact (eq_force_sat_l M hM ρ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
     ((hj (eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ).trans
+      (by closedₛ) ρ).trans
       (eq_force_sat_l N hN (image_env_l e ρ) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))
 
 omit hM hN in
@@ -50,15 +50,14 @@ theoremₛ em_forces_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env M n
   have tr := hj (force_code_m φ) (force_code_closed_l φ hc) (fenv_l ρ P R z p)
   have env : @image_env_l M N e (n + 4) (fenv_l ρ P R z p) =
       fenv_l (image_env_l e ρ) (e P) (e R) (e z) (e p) := by
-    exact congrArg (fun b => (⟨b, fun i => e (ρ.free i)⟩ : Env N (n + 4)))
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+    exact congrArg (fun b => (⟨b, fun i => e (ρ.free i)⟩ : Env N (n + 4))) (by rowₛ)
   exact tr.trans (iff_of_eq (congrArg (fun η : Env N (n + 4) => Formula.satisfies η (force_code_m φ)) env))
 
 theoremₛ em_order_l {P R z} (O : Cond_order_d M P R z) : Cond_order_d N (e P) (e R) (e z) := by
-  let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases R (fun _ => P)), fun _ => P⟩
+  let ρ := envₛ[z, R, P]
   exact (cond_order_sat_l hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest).mp
     ((hj (cond_order_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ).mp ((cond_order_sat_l hM ρ (.bound 2) (.bound 1) .newest).mpr O))
+      (by closedₛ) ρ).mp ((cond_order_sat_l hM ρ (.bound 2) (.bound 1) .newest).mpr O))
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -116,16 +115,16 @@ theoremₛ em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ 
   have forward (ψ : Formula 1 n) (hs : ψ.FreeClosed) (h : Formula.satisfies ρ ψ) :
       Formula.satisfies (image_env_l f ρ) ψ := by
     obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hM hU ψ hs η ρ values).mpr h
-    exact (forcing_truth_l target hN hV ψ hs (image_env_l e η) (image_env_l f ρ) values').mp
+    exact (fillₛ forcing_truth_l via [hs, values']).mp
       ⟨e p, accepted p hp, by balance [Iff.mp, em_forces_l]⟩
   refine ⟨forward φ hc, fun h => Classical.byContradiction (fun no => ?_)⟩
   exact forward (.neg φ) hc no h
 
 theoremₛ em_lift_injective_l : Function.Injective (em_lift_l hM.1 hN.1 j hj accepted (P := P) (R := R) (z := z)) := by
   intro x y eq
-  let ρ : Env E 2 := ⟨Fin.cases y (fun _ => x), fun _ => x⟩
+  let ρ := envₛ[E | y, x]
   have tr := em_lift_elementary_l hM hN j hj accepted O hU hV
-    (Formula.extensionalEq (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ
+    (Formula.extensionalEq (.bound 1) .newest) (by closedₛ) ρ
   exact (Formula.satisfies_extensionalEq_iff_eq (extension_ext_l O hM hU) ρ (.bound 1) .newest).mp
     (tr.mpr ((Formula.satisfies_extensionalEq_iff_eq (extension_ext_l (em_order_l hM.1 hN.1 j hj O) hN hV)
       (@image_env_l E D (em_lift_l hM.1 hN.1 j hj accepted (P := P) (R := R) (z := z)) 2 ρ)
@@ -142,7 +141,7 @@ theoremₛ em_lift_ground_l {p} (hp : U p) :
   refine ⟨a, b, ha, hb, fun x => ?_⟩
   obtain_dep ⟨t, ht, _⟩ := zf_check_l M hM (hU.proper p hp).1 x
   exact qval_unique_l (em_lift_value_l hM.1 hN.1 j hj accepted (ha x t ht))
-    (hb (e x) (e t) ((em_check_l hM.1 hN.1 j hj).mp ht))
+    (fillₛ hb .. ((em_check_l hM.1 hN.1 j hj).mp ht))
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -164,16 +163,16 @@ include hM hN hj
 
 omit hM hN in
 theoremₛ em_member_l (a b : M.Domain) : M.mem a b ↔ N.mem (e a) (e b) := by
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a), fun _ => a⟩
-  let φ : Formula 1 2 := .mem (.bound 1) .newest
-  have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
+  let ρ := envₛ[b, a]
+  let φ := set! (x y) ⟪y ∈ x⟫
+  have hc : φ.FreeClosed := by closedₛ
   balance [hj]
 
 theoremₛ em_entry_l (a b R : M.Domain) : Entry_d M a b R ↔ Entry_d N (e a) (e b) (e R) := by
-  let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases b (fun _ => a)), fun _ => a⟩
+  let ρ := envₛ[R, b, a]
   exact (entry_sat_l M hM ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((hj (entry_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ).trans (entry_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
+      (by closedₛ) ρ).trans (entry_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
 
 theoremₛ em_below_l (P R z q p : M.Domain) :
     Below_d M P R z q p ↔ Below_d N (e P) (e R) (e z) (e q) (e p) :=
@@ -200,7 +199,7 @@ theoremₛ em_generic_l {P R z} {U}
   · rintro q ⟨p, hp, rfl⟩
     exact ⟨(em_member_l j hj p P).mp (hU.proper p hp).1,
       fun eq => (hU.proper p hp).2 (hj.injective_l hM hN.1 eq)⟩
-  · obtain_dep ⟨p, hp⟩ := hU.inhabited
+  · obtainₛ p from hU.inhabited
     exact ⟨e p, p, hp, rfl⟩
   · rintro p q ⟨a, ha, rfl⟩ hq pq
     obtain ⟨b, hb, rfl⟩ := conditions q hq
@@ -267,14 +266,14 @@ theoremₛ iso_extension_l (e : M.Domain → N.Domain)
     em_generic_l hM.1 (ZF.modelsKP hN) e elem generic
       (fun q hq => by
         obtain ⟨p,rfl⟩ := onto q
-        exact ⟨p,(mem p B).mpr hq,rfl⟩) (fun D _ => onto D)
+        balance via []) (fun D _ => onto D)
   have accepted p (hp : G p) : Em_generic_d e G (e p) := ⟨p,hp,rfl⟩
   let f := em_lift_l hM.1 hN.1 e elem accepted (P := B) (R := R) (z := z)
   have fi := em_lift_injective_l hM hN e elem accepted O generic moved
   have fm x y : (extension_l M hM B R z G).mem x y ↔
       (extension_l N hN (e B) (e R) (e z) (Em_generic_d e G)).mem (f x) (f y) := by
     exact em_lift_elementary_l hM hN e elem accepted O generic moved
-      (.mem (.bound 1) .newest) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) envₛ[y, x]
+      (.mem (.bound 1) .newest) (by closedₛ) envₛ[y, x]
   have fs : Function.Surjective f := by
     intro y
     obtain_dep ⟨t,nt,ty⟩ := value_name_l y
@@ -288,7 +287,7 @@ theoremₛ iso_extension_l (e : M.Domain → N.Domain)
     exact ⟨e p,e t,accepted p hp,(em_check_l hM.1 hN.1 e elem).mp check,
       by balance [em_lift_value_l]⟩
   refine_pack ⟨moved,f,fm,fi,fs,fun x y => ⟨forward x y,fun hy => ?_⟩⟩
-  obtain_dep ⟨v,hv⟩ := gval_exists_l hM generic x
+  obtainₛ v from gval_exists_l hM generic x
   exact fi ((forward x v hv).unique_l target hN moved hy) ▸ hv
 
 /-- 保持同一地参数的中间同构，把同一个外部滤子继续提升到两侧第二步扩张。 -/
@@ -311,7 +310,7 @@ theoremₛ Miso_over_d.iterate_l {A : Structure.{k}} {j : A.Domain → M.Domain}
       exact ⟨x,hx,(square x).symm.trans eq⟩
     · rintro ⟨x,hx,rfl⟩
       exact ⟨j x,⟨x,hx,rfl⟩,square x⟩
-  obtain_dep ⟨generic',comparison⟩ := iso_extension_l hM hN f onto mem O generic
+  obtain_dep ⟨generic',comparison⟩ := fillₛ iso_extension_l via []
   have comparison := comparison.comp_l j
   rw [square B,square R,square z,same] at generic' comparison
   exact ⟨generic',by simpa only [square] using comparison⟩
@@ -342,7 +341,7 @@ theoremₛ em_global_generic_l {P R z} {G}
   refine ⟨?_,?_,?_,?_,?_⟩
   · rintro q ⟨p,hp,rfl⟩
     exact ⟨(member p P).mp (generic.proper p hp).1,fun eq => (generic.proper p hp).2 (elem.injective_l hM hN.1 eq)⟩
-  · obtain_dep ⟨p,hp⟩ := generic.inhabited
+  · obtainₛ p from generic.inhabited
     exact ⟨j p,p,hp,rfl⟩
   · rintro p q ⟨a,ha,rfl⟩ hq pq
     obtain ⟨b,hb,rfl⟩ := conditions q hq
@@ -351,7 +350,7 @@ theoremₛ em_global_generic_l {P R z} {G}
     obtain_dep ⟨r,hr,ra,rb⟩ := generic.directed a b ha hb
     exact ⟨j r,⟨r,hr,rfl⟩,(edge r a R).mp ra,(edge r b R).mp rb⟩
   · rintro p ⟨a,ha,rfl⟩ D dense
-    obtain_dep ⟨E,global,read⟩ := dense_globalize_l hN order ((member a P).mp (generic.proper a ha).1) dense
+    obtain_dep ⟨E,global,read⟩ := fillₛ dense_globalize_l via [(member a P).mp (generic.proper a ha).1]
     obtain_dep ⟨C,eq⟩ := globals E global
     have dense' : Dense_d M P R z (fun q => M.mem q C) a := by
       intro p hp
@@ -375,7 +374,7 @@ theoremₛ em_dense_family_l (hM : Extensional M) (hN : Extensional N)
     D ∈ ⌜(.bound 3 : Term 4)⌝ₛ ↔
       ⌜dense_set_m⌝ₚ(⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ,D)⟫
   let ρ : Env M 4 := ⟨fun i => [P,R,z,E].get i,fun _ => P⟩
-  have transfer := elem φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,dense_set_m_freeClosed]) ρ
+  have transfer := elem φ (by closedₛ [φ, dense_set_m_freeClosed]) ρ
   simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
     dense_set_sat_l M hM,dense_set_sat_l N hN,Definitional.Term.eval_weaken] at transfer
   balance [transfer.mp]
@@ -437,7 +436,7 @@ theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
       intro q hq
       let q' : B.Domain := ⟨q, yt D.val D.property q hq⟩
       exact eP ▸ ((my.2 q (e P).val).mp (sub q' ((my.2 q D.val).mpr ⟨q'.property, D.property, hq⟩))).2.2
-    have hd := ry.subset_mem_l yt hVY hp D.property bound
+    haveₛ hd := ry.subset_mem_l via [D.property]
     let C : A.Domain := ⟨D.val, xt V hVX D.val hd⟩
     exact ⟨C, Subtype.ext (value C hd)⟩
   obtain_dep ⟨hG, f, injective, names, elementary⟩ := em_small_lift_l hA hB e elem O generic conditions subsets
@@ -449,11 +448,11 @@ theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
   have entries (τ : A.Domain) (hτ : M.mem τ.val V) (s p : B.Domain) (sp : Entry_d B s p (e τ)) :
       ∃ a b : A.Domain, Entry_d A a b τ ∧ e a = s ∧ e b = p := by
     have raw : Entry_d M s.val p.val τ.val := value τ hτ ▸
-      (image_entry_iff_l Subtype.val bi bf (KP.exists_pair (ZF.modelsKP hB)) hZF.1 s p (e τ)).mp sp
+      (fillₛ image_entry_iff_l .. bi bf (KP.exists_pair (ZF.modelsKP hB)) hZF.1 s p (e τ)).mp sp
     have bounds := rd_entry_transitive_l vt hτ raw
     let a : A.Domain := ⟨s.val,xt V hVX s.val bounds.1⟩
     let b : A.Domain := ⟨p.val,xt V hVX p.val bounds.2⟩
-    exact ⟨a,b,(image_entry_iff_l Subtype.val ai af (KP.exists_pair (ZF.modelsKP hA)) hZF.1 a b τ).mpr raw,
+    exact ⟨a,b,(fillₛ image_entry_iff_l .. ai af (KP.exists_pair (ZF.modelsKP hA)) hZF.1 a b τ).mpr raw,
       Subtype.ext (value a bounds.1),Subtype.ext (value b bounds.2)⟩
   refine_pack ⟨e, elem, values, hG, ?_, f, injective, names, elementary,?_⟩
   · intro q

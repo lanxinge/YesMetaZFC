@@ -46,10 +46,10 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   apply hω.induction (fun n => Row_bounded_ccc_d I δ F H P V ω n)
-  · obtainₛ D, hD := ⟪n ∈ ω | Row_bounded_ccc_d(δ, F, H, P, V, ω, n)⟫ using I
+  · letₛ D := ⟪n ∈ ω | Row_bounded_ccc_d(δ, F, H, P, V, ω, n)⟫ using I
     exact ⟨D, hD⟩
   · intro n hn α B R A hα hB hR ha hb
-    have link := h.links α δ B R P V hB hR hP hV (hδ.1.transitive.memberSubset hα)
+    haveₛ link := h.links via [hδ.1.transitive.memberSubset hα]
     have mem p (hp : M.mem p A) : M.mem p B := by
       have hr := (h.stages δ P V hP hV).rows p (ha.1 p hp).1
       obtain_dep ⟨D, hD, f, hf⟩ := hb p hp
@@ -57,7 +57,7 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
         classical
         by_cases hi : M.mem i α
         · exact hi
-        · obtain_dep ⟨j, hj, _⟩ := hf.1.2.2 i ((hD i).mpr ⟨⟨s, his⟩, hi⟩)
+        · chaseₛ [hf, ((hD i).mpr ⟨⟨s, his⟩, hi⟩)] at i as ⟨j, hj, _⟩
           exact False.elim (hn j hj)
       obtain_dep ⟨q, hq, hqp⟩ := link.restrict p (ha.1 p hp).1
       have he := hqp.eq hZF.1 ⟨hr.graph, fun i s => ⟨fun his => ⟨dom i s his, his⟩, And.right⟩⟩
@@ -70,7 +70,7 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
     exact ⟨r, ⟨hr, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) P (he ▸ hr),
       (link.order r p hrp.1 (mem p hp)).mpr hrp.2.2⟩, (link.order r q hrp.1 (mem q hq)).mpr hrq⟩
   · intro n _ ih s hs α B R A hα hB hR ha hb
-    have link := h.links α δ B R P V hB hR hP hV (hδ.1.transitive.memberSubset hα)
+    haveₛ link := h.links via [hδ.1.transitive.memberSubset hα]
     let η : Env M 1 := ⟨fun _ => α, fun _ => α⟩
     obtainₛ (point [Structure.IsRestrictionOf.eq, hZF.1] via [ha.1, link.restrict]) K, hK, hk :=
       ⟪p ∈ A ↦ a ∈ B | Formula.satisfies_isRestriction_iff(a, p, α)⟫ using I
@@ -79,10 +79,9 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
     obtain_dep ⟨C, hC, hcω⟩ := row_countable_coords_l hZFC hω hjω (fun p hp => by
       obtain_dep ⟨D, hD, hd⟩ := hS δ P hP p (ha.1 p (hjA p hp)).1
       exact ⟨D, hD, ZF.finite_countable_l I hZF hω hd⟩)
-    obtainₛ Y, hY := ⟪z ∈ A | z ∉ J⟫
+    letₛ Y := ⟪z ∈ A | z ∉ J⟫
     let χ : BinarySchema 1 := {
-      code := closedₛ .conj (.existsE (entry_m (.bound 2) .newest (.bound 1)))
-        (.neg (.mem (.bound 1) (.bound 2))) }
+      code := closedₛ set! (F x z) ⟪(∃ t, ⌜entry_m⌝ₚ(x, t, F)) ∧ x ∉ z⟫ }
     have hχ i q : χ.denote η i q ↔ (∃ t, Entry_d M i t q) ∧ ¬ M.mem i α := by
       simp only [schema_eval, χ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
         entry_sat_l M hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
@@ -103,8 +102,8 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
             · exact (hδ.1.mem hβ).transitive.memberSubset he
             · exact False.elim (hiα ((hδ.1.mem hα).transitive β he i hiβ))
           have hβγ := h.conditions.1.transitive δ ((h.conditions.2.2 δ).mpr ⟨P, hP⟩) β hβ
-          obtain_dep ⟨E, hE⟩ := (h.conditions.2.2 β).mp hβγ
-          obtain_dep ⟨W, hW⟩ := (h.relations.2.2 β).mp hβγ
+          obtainₛ E from (h.conditions.2.2 β).mp hβγ
+          obtainₛ W from (h.relations.2.2 β).mp hβγ
           have sub q (hq : M.mem q D) := ((hY q).mp ((hD q).mp hq).1).1
           exact ih β E W D hβ hE hW ⟨fun q hq => ha.1 q (sub q hq),
             fun q r hq hr hqr => ha.2 q r (sub q hq) (sub r hr) hqr⟩
@@ -162,15 +161,15 @@ theoremₛ row_stage_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω P V P := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨α, hα⟩ := hδ.2.1
+  obtainₛ α from hδ.2.1
   have hαγ := h.conditions.1.transitive δ ((h.conditions.2.2 δ).mpr ⟨P, hP⟩) α hα
-  obtain_dep ⟨B, hB⟩ := (h.conditions.2.2 α).mp hαγ
-  obtain_dep ⟨R, hR⟩ := (h.relations.2.2 α).mp hαγ
+  obtainₛ B from (h.conditions.2.2 α).mp hαγ
+  obtainₛ R from (h.relations.2.2 α).mp hαγ
   intro A ha
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  let φ : BinarySchema 1 := { code := closedₛ row_tail_bound_m (.bound 2) .newest (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (p k α) ⟪⌜row_tail_bound_m⌝ₚ(α, p, k)⟫ }
   have hφ n p : φ.denote ρ n p ↔ Row_tail_bound_d I α p n := readₛ row_tail_bound_sat_l I hZF.1 _ _ _ _
-  obtainₛ f, hf := ⟪idₛ(ω)⟫ using I
+  letₛ f := ⟪idₛ(ω)⟫ using I
   apply ZFC.countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD
     apply row_bounded_ccc_l hZFC h hω hδ hS hP hV hc n hn α B R D hα hB hR
@@ -179,8 +178,8 @@ theoremₛ row_stage_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
     exact fun p hp => (hφ n p).mp ((hD p).mp hp).2
   · intro p hp
     obtain_dep ⟨D, hD, n, hn, f, hf⟩ := hS δ P hP p (ha.1 p hp).1
-    obtain_dep ⟨T, hT⟩ := row_tail_exists_l hZF α p
-    obtainₛ g, hg := ⟪T ↪ D⟫ using I via (fun i hi => (hD i).mpr ((hT i).mp hi).1)
+    obtainₛ T from row_tail_exists_l hZF α p
+    letₛ g := ⟪T ↪ D⟫ using I via (fun i hi => (hD i).mpr ((hT i).mp hi).1)
     exact ⟨n, hn, (hφ n p).mpr ⟨T, hT, ZF.exists_compositionInjection hZF I hg hf⟩⟩
 
 /-- 统一有限支撑极限构造直接消费全部旧阶段的 CCC 证书。 -/
@@ -202,7 +201,7 @@ theoremₛ row_limit_ccc_l (hZFC) {δ F H e ω D V}
   subst σ
   subst P
   subst W
-  obtainₛ μ, hμ := ⟪succₛ(δ)⟫
+  letₛ μ := ⟪succₛ(δ)⟫
   obtain_dep ⟨F', H', h', hF', hH', hS'⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ ht
     (fun α B R hB hR => (he α B R hB hR).1)
   apply row_stage_ccc_l hZFC h' hω hδ

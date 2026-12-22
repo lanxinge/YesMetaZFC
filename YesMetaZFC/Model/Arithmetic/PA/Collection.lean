@@ -16,10 +16,10 @@ theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       (∃ a, φ.satisfies ((ρ.pushFree i).pushFree a)) →
       ∃ a, lt_l a b ∧ φ.satisfies ((ρ.pushFree i).pushFree a) := by
   classical
-  let L : OpenFormula signature_m (.num :: .num :: .num :: Δ) := lt_m (.fvar .here) (.fvar (.there .here))
+  let L : OpenFormula signature_m (.num :: .num :: .num :: Δ) := lt_m vₘ[.here] vₘ[.there .here]
   let n₀ : OpenFormula signature_m (.num :: Δ) := .neg (φ.existsFreeTop sort_m.num)
   let ψ := Formula.disj (Logic.Arithmetic.Minimum.candidate_m φ L)
-    (.conj (.equal (.fvar .here) zero_m) (n₀.weakenFree sort_m.num))
+    (.conj (.equal vₘ[.here] zero_m) (n₀.weakenFree sort_m.num))
   have sat (i a : num_l A) : ψ.satisfies ((ρ.pushFree i).pushFree a) ↔
       (φ.satisfies ((ρ.pushFree i).pushFree a) ∧ ∀ x, lt_l x a → ¬ φ.satisfies ((ρ.pushFree i).pushFree x)) ∨
       (a = zero_l A ∧ ¬ ∃ x, φ.satisfies ((ρ.pushFree i).pushFree x)) := by
@@ -29,7 +29,7 @@ theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   obtain ⟨b, hb⟩ := bound_m h ψ ρ n (by
     intro i _
     by_cases w : ∃ x, φ.satisfies ((ρ.pushFree i).pushFree x)
-    · obtain_dep ⟨a, ha, am⟩ := minimum_m h φ (ρ.pushFree i) w
+    · obtain_dep ⟨a, ha, am⟩ := fillₛ minimum_m via [w]
       refine ⟨a, (sat i a).mpr (.inl ⟨ha,am⟩), fun c hc => ?_⟩
       rcases (sat i c).mp hc with ⟨hc,cm⟩ | ⟨_,e⟩
       · balance [minimum_unique_m]
@@ -37,8 +37,8 @@ theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     · refine ⟨zero_l A, (sat i _).mpr (.inr ⟨rfl,w⟩), fun c hc => ?_⟩
       exact ((sat i c).mp hc).elim (fun ⟨hc,_⟩ => (w ⟨c,hc⟩).elim) And.left)
   refine ⟨b, fun i hi w => ?_⟩
-  obtain_dep ⟨a, ha, am⟩ := minimum_m h φ (ρ.pushFree i) w
-  exact ⟨a, hb i a hi ((sat i a).mpr (.inl ⟨ha,am⟩)), ha⟩
+  obtain_dep ⟨a, ha, am⟩ := fillₛ minimum_m via [w]
+  balance via []
 
 namespace Beta
 
@@ -49,8 +49,8 @@ theoremₛ characteristic_m (h)
       (graph_l b c i (succ_l (zero_l A)) ↔ φ.satisfies (ρ.pushFree i)) := by
   classical
   let p := φ.weakenFree sort_m.num
-  let ψ := Formula.disj (.conj p (.equal (.fvar .here) (succ_m Logic.Arithmetic.zero_m)))
-    (.conj (.neg p) (.equal (.fvar .here) Logic.Arithmetic.zero_m))
+  let ψ := Formula.disj (.conj p (.equal vₘ[.here] (succ_m Logic.Arithmetic.zero_m)))
+    (.conj (.neg p) (.equal vₘ[.here] Logic.Arithmetic.zero_m))
   have sat (i a : num_l A) : ψ.satisfies ((ρ.pushFree i).pushFree a) ↔
       (φ.satisfies (ρ.pushFree i) ∧ a = succ_l (zero_l A)) ∨
         (¬ φ.satisfies (ρ.pushFree i) ∧ a = zero_l A) := by

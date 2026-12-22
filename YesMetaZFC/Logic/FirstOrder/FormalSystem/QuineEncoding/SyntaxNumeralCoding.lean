@@ -48,11 +48,11 @@ theoremₛ syntax_numeral_code_eq_quote_term (number : Nat) :
 
 /-! ## 对象侧递归定义 -/
 
-noncomputable def syntax_numeral_code_condition {bound free : SetContext}
+noncomputable defₛ syntax_numeral_code_condition {bound free}
     (number candidate : SetTerm bound free) : SetFormula bound free :=
   let numberOne := number.weakenFree SetSort.set
   let candidateOne := candidate.weakenFree SetSort.set
-  let predecessor : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let predecessor : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (number ∈ₘ ωₘ) ⟶ₘ
     (((number ≐ₘ numₘ(0)) ∧ₘ
         (candidate ≐ₘ const_codeₘ(numₘ(FunctionSymbol.emptySet.ctorIdx)))) ∨ₘ
@@ -63,7 +63,7 @@ noncomputable def syntax_numeral_code_condition {bound free : SetContext}
             numₘ(signature.funcArity FunctionSymbol.successor),
             numₘ(FunctionSymbol.successor.ctorIdx),
             code_consₘ(
-              syntax_numeral_code_term predecessor,
+              syntax_num_codeₘ(predecessor),
               code_nilₘ)))).existsFreeTop SetSort.set)
 
 noncomputable def syntax_numeral_code_definition_instance {bound free : SetContext}
@@ -74,8 +74,8 @@ noncomputable def syntax_numeral_code_definition_instance {bound free : SetConte
 noncomputable def syntax_numeral_code_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (syntax_numeral_code_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 noncomputable def syntax_numeral_coding_theory : SetTheory :=
   Theory.insert syntax_numeral_code_definition_axiom
@@ -95,14 +95,14 @@ theoremₛ syntax_numeral_code_definition_instance_derives
       syntax_numeral_code_definition_instance number candidate := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     syntax_numeral_code_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons candidate (.cons number .nil))
     (by simpa [syntax_numeral_code_definition_axiom, body] using
       syntax_numeral_code_axiom_derives)
   have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-        finite_numeral_term n := fun _ n =>
+      (numₘ(n) : SetOpenTerm sFree).substituteFree τ =
+        numₘ(n) := fun _ n =>
     finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
       (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),

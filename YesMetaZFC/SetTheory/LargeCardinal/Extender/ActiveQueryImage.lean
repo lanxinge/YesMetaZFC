@@ -42,6 +42,6 @@ theoremₛ Eg_limited_d.upper_l (vx : M.MemberSubset V X) (bound : Eg_limited_d 
   have tag' := tag
   obtain_dep ⟨_,_,_,pair⟩ := tag'
   obtain ⟨_,_,ad,xd⟩ := c.mem_l td (pair.mem_l M td pp).2
-  exact ⟨T,tv,T',tt,cover a ad x xd (Eg_yes_d.restrict_l td (fin.cut dd qq cut) c tag pp ph)⟩
+  exact ⟨T,tv,T',tt,cover a ad x xd (fillₛ Eg_yes_d.restrict_l via [fin.cut dd qq cut])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

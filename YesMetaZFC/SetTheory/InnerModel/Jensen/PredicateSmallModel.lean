@@ -47,7 +47,7 @@ theoremₛ model_l (ne : Nonempty {x // M.mem x H}) : (rt_model_l H ne).Models K
     obtain_dep ⟨Y, yb, cut⟩ := ja_separation_l Z h.limit.1 h.level (sub x xh) φ ρ (fun i => sub _ (par i))
     exact ⟨Y, p.subset_l C xh yb (fun z hz => ((cut z).mp hz).1), cut⟩
   · intro x xh n φ ρ par
-    exact p.collect_l C hw inf h next tb (sub x xh) (p.size_l C xh) φ ρ (fun i => sub _ (par i))
+    balance [p.collect_l, sub, p.size_l, par]
 
 end Ra_part_d
 

@@ -51,7 +51,7 @@ variable {M} {P R z Q S w F : M.Domain}
 theoremₛ top_antichain_l (O : Cond_order_d M P R z) (hPair : ∀ a b, ∃ D, Pair_d M D a b)
     {t} (ht : M.mem t P) (hz : t ≠ z)
     (hTop : ∀ p, M.mem p P → p ≠ z → Entry_d M p t R) : ∃ D, Max_antichain_d M P R z D := by
-  obtain ⟨D, hD⟩ := hPair t t
+  obtainₛ D from hPair t t
   have eq {p} (hp : M.mem p D) : p = t := ((hD p).mp hp).elim id id
   refine ⟨D, ⟨fun p hp => eq hp ▸ ⟨ht, hz⟩,
     fun p q hp hq _ => (eq hp).trans (eq hq).symm⟩, fun p hp hpz => ?_⟩
@@ -61,12 +61,12 @@ theoremₛ top_antichain_l (O : Cond_order_d M P R z) (hPair : ∀ a b, ∃ D, P
 theoremₛ reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
     (h : Reg_embed_d M P R z Q S w F) {D} (hD : Max_antichain_d M P R z D) :
     ∃ E, (∀ x, M.mem x E ↔ ∃ p, M.mem p D ∧ Entry_d M p x F) ∧ Max_antichain_d M Q S w E := by
-  obtainₛ E, hE := ⟪x ∈ Q | ∃ p ∈ D, entry_sat_l(p, x, F)⟫
+  letₛ E := ⟪x ∈ Q | ∃ p ∈ D, entry_sat_l(p, x, F)⟫
   have image x : M.mem x E ↔ ∃ p, M.mem p D ∧ Entry_d M p x F := by
     rw [hE x]
     exact ⟨And.right, fun hp => ⟨hp.elim fun p hp => (h.domain p x hp.2).2.2.1, hp⟩⟩
   refine ⟨E, image, ⟨?_, ?_⟩, ?_⟩
-  · chaseₛ [h.domain]
+  · balance via [h.domain]
   · intro x y hx hy hxy
     obtain_dep ⟨p, hpD, hpx⟩ := (image x).mp hx
     obtain_dep ⟨q, hqD, hqy⟩ := (image y).mp hy

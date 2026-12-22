@@ -23,25 +23,25 @@ local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 noncomputable abbrev Graph_m := OpenFormula τ [N, N, S]
 variable {Γ Δ : SortContext τ}
 
-noncomputable abbrev input_m : Num_m Γ [N, N, S] := .fvar (.there .here)
-noncomputable abbrev output_m : Num_m Γ [N, N, S] := .fvar .here
-noncomputable abbrev oracle_m : Term τ Γ [N, N, S] S := .fvar (.there (.there .here))
+noncomputable abbrev input_m : Num_m Γ [N, N, S] := vₘ[.there .here]
+noncomputable abbrev output_m : Num_m Γ [N, N, S] := vₘ[.here]
+noncomputable abbrev oracle_m : Term τ Γ [N, N, S] S := vₘ[.there (.there .here)]
 noncomputable abbrev one_m : Num_m Γ Δ := Logic.Arithmetic.Z2.succ_m Logic.Arithmetic.Z2.zero_m
 
-noncomputable def call_m (p : Graph_m) (A : Term τ Γ Δ S) (x y : Num_m Γ Δ) : Formula τ Γ Δ :=
+noncomputable defₛ call_m (p : Graph_m) (A : Term τ Γ Δ S) (x y : Num_m Γ Δ) : Formula τ Γ Δ :=
   applyTemplate p (.cons y (.cons x (.cons A .nil)))
 
-theoremₛ call_pos_m {p : Graph_m} (hp : Positive_m p) (A : Term τ Γ Δ S) (x y : Num_m Γ Δ) :
+theoremₛ call_pos_m {p : Graph_m} (hp : Positive_m p) (A x y) :
     Positive_m (call_m p A x y) := hp.subst_m _ _
 
 
-noncomputable def pair_g (p q : Graph_m) : Graph_m :=
-  .existsE N (.existsE N (.conj (call_m p oracle_m input_m (.bvar (.there .here)))
-    (.conj (call_m q oracle_m input_m (.bvar .here))
-      (pair_m (.bvar (.there .here)) (.bvar .here) output_m))))
+noncomputable defₛ pair_g (p q : Graph_m) : Graph_m :=
+  .existsE N (.existsE N (.conj (call_m p oracle_m input_m bₘ[.there .here])
+    (.conj (call_m q oracle_m input_m bₘ[.here])
+      (pair_m bₘ[.there .here] bₘ[.here] output_m))))
 
-noncomputable def comp_g (p q : Graph_m) : Graph_m :=
-  .existsE N (.conj (call_m q oracle_m input_m (.bvar .here)) (call_m p oracle_m (.bvar .here) output_m))
+noncomputable defₛ comp_g (p q) : Graph_m :=
+  .existsE N (.conj (call_m q oracle_m input_m bₘ[.here]) (call_m p oracle_m bₘ[.here] output_m))
 
 noncomputable def bit_g : Graph_m :=
   let read := Logic.Arithmetic.Z2.mem_m input_m oracle_m
@@ -50,18 +50,18 @@ noncomputable def bit_g : Graph_m :=
 
 noncomputable def next_m (g : Graph_m) (X : Variable Δ S) (a : Variable Δ N) : Step_m Δ := fun i v d =>
   .existsE N (.existsE N (.conj
-    (pair_m ((i.weakenBound N).weakenBound N) ((v.weakenBound N).weakenBound N) (.bvar (.there .here)))
-    (.conj (pair_m (.fvar a) (.bvar (.there .here)) (.bvar .here))
-      (call_m g (.fvar X) (.bvar .here) ((d.weakenBound N).weakenBound N)))))
+    (pair_m ((i.weakenBound N).weakenBound N) ((v.weakenBound N).weakenBound N) bₘ[.there .here])
+    (.conj (pair_m (.fvar a) bₘ[.there .here] bₘ[.here])
+      (call_m g (.fvar X) bₘ[.here] ((d.weakenBound N).weakenBound N)))))
 
 /-- 先拆输入为 (a,n)，再从 f(a) 沿 g(a,(i,v)) 走 n 步。 -/
-noncomputable def prec_g (p q : Graph_m) : Graph_m :=
+noncomputable defₛ prec_g (p q) : Graph_m :=
   let X : Variable [N,N,N,S] S := .there (.there (.there .here))
   let x : Variable [N,N,N,S] N := .there (.there .here)
   let y : Variable [N,N,N,S] N := .there .here
-  (Formula.existsE N (.conj (pair_m (.fvar .here) (.bvar .here) (.fvar x))
-    (.existsE N (.conj (call_m p (.fvar X) (.fvar .here) (.bvar .here))
-      (walk_m (next_m q X .here) (.bvar .here) (.bvar (.there .here)) (.fvar y)))))).existsFreeTop N
+  (Formula.existsE N (.conj (pair_m vₘ[.here] bₘ[.here] (.fvar x))
+    (.existsE N (.conj (call_m p (.fvar X) vₘ[.here] bₘ[.here])
+      (walk_m (next_m q X .here) bₘ[.here] bₘ[.there .here] (.fvar y)))))).existsFreeTop N
 
 theoremₛ pair_pos_m {p q : Graph_m} (hp) (hq : Positive_m q) : Positive_m (pair_g p q) :=
   .ex (.ex (.conj (call_pos_m hp _ _ _) (.conj (call_pos_m hq _ _ _) (.bounded (pair_bound_m _ _ _)))))
@@ -109,10 +109,10 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortC
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 local_alias "ℳ₀" => Z2.reduct_m 𝒩
 
-noncomputable def Holds_d (p : Graph_m) (A : Z2.set_l 𝒩) (x y : Nat) : Prop :=
+noncomputable defₛ Holds_d (p : Graph_m) (A : Z2.set_l 𝒩) (x y : Nat) : Prop :=
   p.satisfies (templateEnv (M := 𝒩) (sorts := [N, N, S]) (.cons y (.cons x (.cons A .nil))))
 
-theoremₛ call_sat_m (p : Graph_m) (η : Env 𝒩 Γ Δ) (A : Term τ Γ Δ S) (x y : Num_m Γ Δ) :
+theoremₛ call_sat_m (p) (η : Env 𝒩 Γ Δ) (A : Term τ Γ Δ S) (x y : Num_m Γ Δ) :
     (call_m p A x y).satisfies η ↔ Holds_d (hC := hC) p (A.eval η) (x.eval η) (y.eval η) :=
   applyTemplate_satisfies η _ _
 
@@ -134,7 +134,7 @@ private theoremₛ next_sat_m (p) (X : Variable Δ S) (a : Variable Δ N) (η)
     Holds_d (hC := hC) p (η.freeVal X) l (v.eval η)) ↔ _
   simp
 
-noncomputable def Graphs_d (p : Graph_m) (A : Z2.set_l 𝒩) (f : Nat → Nat) : Prop :=
+noncomputable defₛ Graphs_d (p) (A : Z2.set_l 𝒩) (f : Nat → Nat) : Prop :=
   ∀ x y, Holds_d (hC := hC) p A x y ↔ f x = y
 
 variable {f g : Nat → Nat} {p q : Graph_m}
@@ -194,7 +194,7 @@ private theoremₛ prec_spec_m .. (hp hq) :
 /-- 同一个图公式在所有包含指定 oracle 的标准数域扩张中计算同一函数。 -/
 noncomputable def Rep_d (X : Nat → Bool) (f : Nat → Nat) : Prop :=
   ∃ p : Graph_m, Positive_m p ∧
-    ∀ {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} (A : Z2.set_l (Z2.set_structure_l standard_m C hC)),
+    ∀ {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} (A : Z2.set_l 𝒩),
       (∀ i, A.val i ↔ X i = true) → Graphs_d (hC := hC) p A f
 
 namespace Rep_d
@@ -221,14 +221,14 @@ private theoremₛ pure_m (hf : primitive_l f) : Rep_d X f := by
   | zero => exact ⟨.equal Logic.Arithmetic.Z2.zero_m output_m, .bounded (.eq _ _), fun _ _ _ _ => Iff.rfl⟩
   | succ => exact ⟨.equal (Logic.Arithmetic.Z2.succ_m input_m) output_m, .bounded (.eq _ _), fun _ _ _ _ => Iff.rfl⟩
   | left =>
-    refine ⟨.existsE N (Logic.Arithmetic.Z2.Pairing.pair_m output_m (.bvar .here) input_m), .ex (.bounded (pair_bound_m _ _ _)), ?_⟩
+    refine ⟨.existsE N (Logic.Arithmetic.Z2.Pairing.pair_m output_m bₘ[.here] input_m), .ex (.bounded (pair_bound_m _ _ _)), ?_⟩
     intro C hC A _ x y
     simp only [Holds_d, Formula.satisfies, pair_sat_m]
     change (∃ b : Nat, pair_l y b = x) ↔ fst_l x = y
     exact ⟨fun ⟨b, h⟩ => by simpa only [fst_pair_l] using congrArg fst_l h.symm,
       fun h => ⟨snd_l x, h ▸ pair_unpair_l x⟩⟩
   | right =>
-    refine ⟨.existsE N (Logic.Arithmetic.Z2.Pairing.pair_m (.bvar .here) output_m input_m), .ex (.bounded (pair_bound_m _ _ _)), ?_⟩
+    refine ⟨.existsE N (Logic.Arithmetic.Z2.Pairing.pair_m bₘ[.here] output_m input_m), .ex (.bounded (pair_bound_m _ _ _)), ?_⟩
     intro C hC A _ x y
     simp only [Holds_d, Formula.satisfies, pair_sat_m]
     change (∃ a : Nat, pair_l a y = x) ↔ snd_l x = y

@@ -44,8 +44,8 @@ private theoremₛ psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : 
     obtain ⟨S, E, hs, hSL, he, hold⟩ := (read B).mp ih (fun V hV => h V ((hD V).mpr (Or.inl hV)))
     obtain ⟨hV, a, ha, haV⟩ := h V ((hD V).mpr (Or.inr rfl))
     obtain ⟨D', hd, h⟩ := ((hΨ.2 V).mp hV).2 a (hL a ha) haV
-    obtainₛ S', hS' := ⟪S ∪ {a}⟫
-    obtainₛ E', hE' := ⟪E ∪ D'⟫
+    letₛ S' := ⟪S ∪ {a}⟫
+    letₛ E' := ⟪E ∪ D'⟫
     refine ⟨S', E', ZF.finite_insert_l I Z hω hs hS', fun x hx => ((hS' x).mp hx).elim (hSL x) (fun e => e.symm ▸ ha),
       by balance [ZF.finite_union_l] , fun U hU => ?_⟩
     rcases (hD U).mp hU with hU | rfl
@@ -69,7 +69,7 @@ theoremₛ psi_trace_acc_iff_l (Z) {ω A X τ H σ P C L} (hω hA hΨ hH)
   rw [vt_acc_iff_basic_l I Z hσ (psi_block_mem_l I Z hA hΨ hH hC) hLH]
   constructor
   · intro h G hg hG Y hY hy k hk
-    obtainₛ O, hO := ⟪L ∪ Y⟫
+    letₛ O := ⟪L ∪ Y⟫
     have ho := psi_mix_open_l I Z hA hΨ hL hY hO hy
     have tot a (ha : M.mem a G) : ∃ V, Psi_collar_d a V := by
       obtain ⟨V, _, _, h⟩ := psi_ad_clopen_l I Z hω hA hΨ (hL a (hG a ha))
@@ -96,7 +96,7 @@ theoremₛ psi_trace_acc_iff_l (Z) {ω A X τ H σ P C L} (hω hA hΨ hH)
   · intro h O ho G hg hG htest k hk
     obtain ⟨S, E, hS, hSL, hE, ref⟩ := psi_finite_refine_l I Z hω hΨ hL hg
       (fun U hu => ⟨hG U hu, htest.2 U hu⟩)
-    obtainₛ Y, hY := ⟪z ∈ O | z ∈ ω⟫
+    letₛ Y := ⟪z ∈ O | z ∈ ω⟫
     have hy a (ha : M.mem a L) : Fe_subset_d I ω a Y := by
       obtain ⟨F, hF, hf⟩ := ((hΨ.2 O).mp ho).2 a (hL a ha) (htest.1 a ha)
       exact ⟨F, hF, fun x hx => (hf x hx).imp_left

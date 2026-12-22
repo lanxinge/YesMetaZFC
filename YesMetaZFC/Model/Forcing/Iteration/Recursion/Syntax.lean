@@ -31,8 +31,8 @@ theoremₛ row_history_unique_l (hE) {S F H F' H' : M.Domain}
     (h : Row_history_d S F H) (h' : Row_history_d S F' H') : F = F' ∧ H = H' :=
   ⟨row_part_unique_l hE h.1 h'.1, row_part_unique_l hE h.2 h'.2⟩
 
-theoremₛ row_history_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S F H}
-    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h : Row_history_d S F H) i B R :
+theoremₛ row_history_entry_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S F H}
+    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h) i B R :
     (Entry_d M i B F ∧ Entry_d M i R H) ↔ ∃ c, Entry_d M i c S ∧ KPair_d M c B R := by
   constructor
   · rintro ⟨hB, hR⟩
@@ -62,12 +62,12 @@ theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
   have hφ w v : φ.denote ρ w v ↔ P w v := by
     cases k <;> simp only [φ, P, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, Bool.false_eq_true, ↓reduceIte] <;> rfl
-  obtainₛ F, hF := ⟪w ∈ S ↦ v | hφ(w, v)⟫
+  letₛ F := ⟪w ∈ S ↦ v | hφ(w, v)⟫
   case total =>
     intro w hw
     obtain_dep ⟨i, c, hwc⟩ := hS w hw
     obtain_dep ⟨a, b, hc⟩ := hPair i c ⟨w, hwc, hw⟩
-    obtain_dep ⟨v, hv⟩ := I.total i (if k then b else a)
+    obtainₛ v from I.total i (if k then b else a)
     exact ⟨v, ⟨i, c, a, b, hwc, hc, hv⟩⟩
   case unique =>
     intro w _ v v' hv hv'
@@ -89,7 +89,7 @@ theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
     subst j
     balance via []
   · rintro ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
-    obtain_dep ⟨v, hv⟩ := I.total i x
+    obtainₛ v from I.total i x
     refine ⟨v, hv, (hF v).mpr ⟨w, hw, ⟨i, c, a, b, hwc, hc, ?_⟩⟩⟩
     exact hx ▸ hv
 
@@ -103,9 +103,9 @@ theoremₛ row_part_sequence_l (hE hP) {δ S F k}
     subst c'
     obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hab hab'
     subst a'; subst b'
-    exact hx.trans hy.symm
+    balance [hx.trans]
   · intro hi
-    obtain_dep ⟨c, hc⟩ := (hS.2.2 i).mp hi
+    obtainₛ c from (hS.2.2 i).mp hi
     obtain_dep ⟨a, b, hab⟩ := hPair i c hc
     exact ⟨if k then b else a, (h.2 i _).mpr ⟨c, a, b, hc, hab, rfl⟩⟩
   · rintro ⟨x, hx⟩
@@ -116,8 +116,8 @@ theoremₛ row_history_exists_l (hZF) {δ S}
     (hPair) : ∃ F H, Row_history_d S F H ∧
       M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) F δ ∧
       M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) H δ := by
-  obtain_dep ⟨F, hF⟩ := row_part_exists_l hZF hS.2.1.1 hPair false
-  obtain_dep ⟨H, hH⟩ := row_part_exists_l hZF hS.2.1.1 hPair true
+  obtainₛ F from row_part_exists_l hZF hS.2.1.1 hPair false
+  obtainₛ H from row_part_exists_l hZF hS.2.1.1 hPair true
   exact ⟨F, H, ⟨hF, hH⟩, by balance [row_part_sequence_l] ,
     by balance [row_part_sequence_l]⟩
 
@@ -158,7 +158,7 @@ set_predicate Row_action_d / row_action_m (ρ:assign[n] ω δ F H e D V) in M us
       binary_pred_sat_l(consₛ(e, consₛ(H, consₛ(F, consₛ(δ, ρ)))), D, V) ∨
     row_limit_sat_l(ω, δ, F, H, δ, D, V)⟫
 
-noncomputable def Row_op_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω e : M.Domain) {n}
+noncomputable defₛ Row_op_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω e : M.Domain) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) (S c : M.Domain) : Prop :=
   (∃ δ F H D V, Row_good_d I k ω e S δ F H ∧ Row_action_d I φ k ρ ω δ F H e D V ∧ KPair_d M c D V) ∨
   ((¬ ∃ δ F H, Row_good_d I k ω e S δ F H) ∧ ∀ x, ¬ M.mem x c)
@@ -171,7 +171,7 @@ set_predicate row_domain_native_d / row_domain_m (ω e S) in M using k, I, hE sa
 
 end
 
-noncomputable def row_op_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySchema (n+2) := {
+noncomputable defₛ row_op_s {n} (φ k) : BinarySchema (n+2) := {
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨⟨by balance [row_good_m_freeClosed, Eq.refl] ,
@@ -185,10 +185,10 @@ noncomputable def row_op_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySche
         (kpair_m (.bound 5) (.bound 1) .newest))))))))
     (.conj (.neg (row_domain_m k (.bound 3) (.bound 2) (.bound 1))) (Formula.isEmpty .newest)) }
 
-noncomputable def row_op_env_l {n} (ρ : Env M n) (ω e : M.Domain) : Env M (n+2) := (ρ.push ω).push e
+noncomputable defₛ row_op_env_l {n} (ρ ω e) : Env M (n+2) := (ρ.push ω).push e
 
-theoremₛ row_op_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) ω e S c :
+theoremₛ row_op_denote_l (I) (hE : Extensional M) {n}
+    (φ ρ k) ω e S c :
     (row_op_s φ k).denote (row_op_env_l ρ ω e) S c ↔ Row_op_d I k ω e φ ρ S c := by
   simp only [row_op_s, schema_eval, Row_op_d, row_domain_m, Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,

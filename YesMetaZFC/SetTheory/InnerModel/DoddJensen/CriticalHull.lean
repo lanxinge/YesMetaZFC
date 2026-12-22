@@ -39,20 +39,20 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
   have m := (h.elementary_l Z).arrows o δ f c X U R d Y V S leg so.2.2.1 sd.2.2.1 src dst
   have fix i (ik : M.mem i κ) := h.fixed_l Z leg so.1 ik
   have px := hull.1 p ((seed p).mpr (.inr rfl))
-  obtain_dep ⟨q, qy, pq⟩ := m.inject.1.2.2 p px
+  chaseₛ [m.inject] at p as ⟨q, qy, pq⟩
   obtain_dep ⟨b, ob, ly⟩ := (dest.stage_l Z).level
   obtain_dep ⟨β, J, oβ, ord⟩ := ja_order_rep_l Z ob ly
   obtainₛ T', add := ⟪κ ∪ {q}⟫
   have seeds y : M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y f := by
     refine (add y).trans ⟨?_, ?_⟩
     · rintro (lo | rfl)
-      · exact ⟨y, (seed y).mpr (.inl lo), fix y lo⟩
+      · balance via []
       · exact ⟨p, (seed p).mpr (.inr rfl), pq⟩
     · rintro ⟨x, xt, xy⟩
       rcases (seed x).mp xt with lo | rfl
       · exact .inl (m.inject.1.1.2 x x y (fix x lo) xy ▸ lo)
       · exact .inr (m.inject.1.1.2 _ y q xy pq)
-  obtain_dep ⟨H, big, im⟩ := hull.image_l Z hw oa lx ob ly on' order oβ ord src dst m seeds
+  obtain_dep ⟨H, big, im⟩ := fillₛ hull.image_l via []
   have g := m.s0_l I
   obtain_dep ⟨A, F, ran, iso, inv⟩ := g.range_collapse_l Z src dst
   have eq : A = H := Z.1.eq_of_same_members A H fun y => (ran y).trans
@@ -62,10 +62,10 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
   intro x
   constructor
   · intro xu
-    obtain_dep ⟨y, _, xy⟩ := m.inject.1.2.2 x (ux x xu)
-    exact ⟨y, (g.pred_l k src dst xy).mp xu, (inv x y).mpr xy⟩
+    chaseₛ [m.inject] at x as ⟨y, _, xy⟩
+    balance [g.pred_l]
   · rintro ⟨y, yv, yx⟩
-    exact (g.pred_l k src dst ((inv x y).mp yx)).mpr yv
+    balance [g.pred_l]
 
 /-- 同一可迭代层在临界点上的所有子集都在 K，不要求该层由低序数生成。 -/
 theoremₛ Dj_iterable_d.subset_core_l {x} (hw it)

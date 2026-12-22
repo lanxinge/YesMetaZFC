@@ -24,7 +24,7 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
     (meet : ∀ A B, M.mem A Y → M.mem B Y → M.mem b A → M.mem b B →
       ∃ C, Id_pos_d κ J C ∧ M.MemberSubset C A ∧ M.MemberSubset C B) :
     ∃ B, Id_part_branch_d ω F B := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z κ
+  obtainₛ P, power := ⟪𝒫(κ)⟫
   obtainₛ (point) B, fn, values := ⟪n ∈ ω ↦ A ∈ P | A ∈ Y ∧ b ∈ A ∧ ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W⟫ using I
   case value =>
     intro n hn
@@ -49,7 +49,7 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
     obtain_dep ⟨D,d,da,dc⟩ := meet A C aY cY ba bc
     have eq := (seq.2.2.2.2.1 n W hn nW).2.2.1 A aW A' a'W ⟨D,d,da,fun x hx => sub x (dc x hx)⟩
     exact eq.symm ▸ sub
-  · chaseₛ
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparationPartitionBranch
@@ -86,14 +86,14 @@ theoremₛ co_trace_stationary_meet_l {ω κ H c R Y d S b} (hw : M.IsOmega ω)
       apply (UnarySchema.denote_iff φ η x).trans
       apply Iff.trans _ (UnarySchema.denote_iff φ (image_env_l (N := M) Subtype.val ρ) x.val).symm
       exact (delta0_image_l j inj full δ (η.push x)).trans
-        (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
-    obtain_dep ⟨v,hv⟩ := selem_witness_l I Z hw sub elem φ η ρ (fun _ => rfl) ⟨⟨u,hu⟩,(read ⟨u,hu⟩).mpr h⟩
+        (Formula.closed_env_l φ.code.erase φ.code.closed (by rowₛ))
+    obtainₛ v from selem_witness_l I Z hw sub elem φ η ρ (fun _ => rfl) ⟨⟨u,hu⟩,(read ⟨u,hu⟩).mpr h⟩
     exact ⟨v.val,v.property,(read _).mp hv⟩
   have κH := sub.subset κ κY
   have at_club {C} (cY : M.mem C Y) (hc : Oc_club_d κ C) : M.mem b C := by
     have next β (βb : M.mem β b) : ∃ ξ, M.mem ξ b ∧ M.mem β ξ ∧ M.mem ξ C := by
-      let ρ : Env V 2 := ⟨Fin.cases ⟨β,((trace β).mp βb).1⟩ (fun _ => ⟨C,cY⟩),fun _ => ⟨C,cY⟩⟩
-      let φ : UnarySchema 2 := {code := closedₛ .conj (.mem (.bound 1) .newest) (.mem .newest (.bound 2))}
+      let ρ := envₛ[V | β, C]
+      let φ : UnarySchema 2 := {code := closedₛ set! (x y z) ⟪y ∈ x ∧ x ∈ z⟫}
       obtain_dep ⟨ξ,ξC,βξ⟩ := hc.2 β ((trace β).mp βb).2
       have sat : φ.denote (image_env_l (N := M) Subtype.val ρ) ξ := ⟨βξ,ξC⟩
       obtain_dep ⟨a,ha,ab,ac⟩ := pull φ (.conj (.mem _ _) (.mem _ _)) ρ (tr C (sub.subset C cY) ξ ξC) sat
@@ -104,10 +104,9 @@ theoremₛ co_trace_stationary_meet_l {ω κ H c R Y d S b} (hw : M.IsOmega ω)
     obtain_dep ⟨a,ha,ac⟩ := pull φ (.mem _ _) ρ (tr C (sub.subset C cY) ξ ξC) (show
       φ.denote (image_env_l (N := M) Subtype.val ρ) ξ from ξC)
     exact hc.1.2 b bκ ⟨⟨a,(trace a).mpr ⟨ha,hc.1.1 a ac⟩,ac⟩,next⟩
-  let ρ : Env V 3 := ⟨Fin.cases ⟨κ,κY⟩ (Fin.cases ⟨A,aY⟩ (fun _ => ⟨B,bY⟩)),fun _ => ⟨κ,κY⟩⟩
+  let ρ := envₛ[V | κ, A, B]
   let φ : UnarySchema 3 := {
-    code := closedₛ .conj (oc_club_m (.bound 1) .newest)
-      (Formula.forallMem .newest (.neg (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 4))))) }
+    code := closedₛ set! (C κ z u) ⟪⌜oc_club_m⌝ₚ(κ, C) ∧ ∀ v ∈ C, ¬ (v ∈ z ∧ v ∈ u)⟫ }
   have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .conj (oc_club_delta_l ..) (.forallMem _ (.neg (.conj (.mem _ _) (.mem _ _))))
@@ -163,18 +162,17 @@ theoremₛ co_reflected_partition_branch_l (CM : M.Models ZFC) (ZE : E.Models ZF
   obtainₛ o, empty := ⟪∅[M]⟫
   have small : M.CardinalLessOrEqual I o ω := ZF.exists_inclusionInjection Z I (fun x hx => (empty x hx).elim)
   obtain_dep ⟨χ,H,cH,RH,T₀,T₁,T₂,T₃,Y,d,S,b,pack,sub,elem,_,_,closed,bX,bκ,trace,capture⟩ :=
-    sp_countable_families_l CM hw hκ add core source rows sp hX small
+    (fillₛ sp_countable_families_l via [])
   obtain_dep ⟨_,_,_,_,_,κY,_⟩ := pack.closed_props_l CM sub.subset closed
   have tr := ZF.h_transitive_l I Z pack.hset
   have em {x y} : E.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
   have subimage {A B : M.Domain} (sub : M.MemberSubset A B) : E.MemberSubset (e A) (e B) := by
     intro x hx
-    obtain ⟨y,hy,rfl⟩ := (ef A x).mp hx
-    balance [em.mpr, sub]
+    balance via [(ef A x).mp hx]
   apply co_partition_captured_branch_l ZE seq (Y := e Y) (b := e b)
   · intro n P hn nP
     obtain ⟨m,hm,rfl⟩ := (ef ω n).mp hn
-    obtain_dep ⟨A,_,mA⟩ := rows.2.2 m hm
+    chaseₛ [rows] at m as ⟨A,_,mA⟩
     obtain_dep ⟨B,a,bA,bY,atr,aB⟩ := capture m A mA
     have eq := Z.1.eq_of_same_members a b (fun x => (atr x).trans (trace x).symm)
     have bB : M.mem b B := eq ▸ aB

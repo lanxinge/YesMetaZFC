@@ -48,7 +48,7 @@ private theoremₛ eg_query_formula_l (P r i₀ i₁ : N.Domain)
     (.iff (.conj (binary_pred_m G a .newest (.bound 2)) (.neg (binary_pred_m G a (.bound 2) .newest)))
       (binary_pred_m ask f .newest (.bound 1))))
   have cc : check.FreeClosed := by
-    simp -implicitDefEqProofs [check,Definitional.Formula.FreeClosed,ca,cb,cf]
+    closedₛ [check, ca, cb, cf]
   let body : Formula 1 11 := .conj (pr_mem_m .newest (.bound 8))
     (.conj (binary_pred_m ask e (.bound 2) .newest) (.forallE check))
   have bc : body.FreeClosed := ⟨pr_mem_closed_l _ _ rfl rfl,binary_pred_closed_l _ _ _ _ ce rfl rfl,cc⟩
@@ -78,22 +78,22 @@ theoremₛ eg_active_formula_l :
   have wc := hw.subset_limitOrdinal k (crit.limit_l Z emb)
   have wx := ((ht ω).mp (KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     wc lim.1.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
-  obtain_dep ⟨ask,ask'⟩ := eg_request_formula_l Z hs ρ hw tw ob lv agree.index cv agree.sub emb trace cl piece
+  obtain_dep ⟨ask,ask'⟩ := fillₛ eg_request_formula_l via [agree.index, agree.sub]
   let rel := fun (p : N.Domain) x => Eg_denote_d ω V j d χ C p.val x
   obtain_dep ⟨seq,seq'⟩ := eg_tuple_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id'
   obtain_dep ⟨val,val'⟩ := eg_valid_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id' hw lim ht
   obtain_dep ⟨ψ,test⟩ := eg_query_formula_l Z hs ρ P r i₀ i₁ D G ask seq val
   refine ⟨ψ,fun p t a x pa tx => ?_⟩
   apply (test p t).trans
-  have valid := val' p t a.val x.val a.property x.property pa tx
+  haveₛ valid := val' .. a.property x.property pa tx
   rw [valid]
   apply and_congr_right
   rintro ⟨m,mw,inj,ar⟩
-  apply Iff.trans _ (trace.recognize_l Z emb hw crit src ob lv agree ld mw inj x.property ar).symm
+  apply Iff.trans _ (fillₛ trace.recognize_l via [x.property]).symm
   have hit (u z : N.Domain) (uv : M.mem u.val V) (s : U.Domain) (zs : rel z s.val) :
       ask.denote ρ z u ↔ Eg_test_d j s.val u.val := by
     obtain_dep ⟨y,_,uy⟩ := emb.inject.1.2.2 u.val (agree.sub _ uv)
-    exact (ask' z u s.val y zs uv uy).trans (Eg_test_d.image_l Z emb uy).symm
+    exact (fillₛ ask' .. zs uv uy).trans (Eg_test_d.image_l Z emb uy).symm
   have member (z : N.Domain) (s : U.Domain) (zs : rel z s.val) :
       (G.denote σ z t ∧ ¬ G.denote σ t z) ↔ M.mem s.val x.val :=
     (and_congr (read.edge (u := s) (v := x) zs tx)
@@ -111,7 +111,7 @@ theoremₛ eg_active_formula_l :
     refine ⟨v,uv,(hit v p uv a pa).mpr up,?_⟩
     intro z dz hs'
     obtain_dep ⟨s,zs⟩ := (read.domain z).mp dz
-    have holds := all s.val s.property ((seq' z s.val s.property zs).mp hs')
+    haveₛ holds := all .. s.property ((seq' z s.val s.property zs).mp hs')
     exact (member z s zs).trans (holds.trans (hit v z uv s zs).symm)
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -34,12 +34,12 @@ theoremₛ stage_gap {a b} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
       rcases ih with h | h
       · by_cases k : b = a
         · exact Or.inr (k ▸ R.le_refl _)
-        · exact Or.inl (ha b hb h k)
+        · balance [Or.inl, ha]
       · exact Or.inr (R.le_trans h (hf b))
   | sup p hp hc ih =>
       by_cases h : ∃ b, p b ∧ R.le (f a) b
       · obtain_dep ⟨b, hb, hab⟩ := h
-        exact Or.inr (R.le_trans hab (R.le_sup p hc b hb))
+        balance [Or.inr, R.le_trans, R.le_sup]
       · apply Or.inl
         apply R.sup_le p hc a
         intro b hb

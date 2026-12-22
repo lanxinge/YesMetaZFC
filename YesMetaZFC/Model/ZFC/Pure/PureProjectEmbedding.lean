@@ -27,7 +27,7 @@ noncomputable def reduct (𝒩 : Structure.{0,0,0,x} S) : Structure.{0,0,0,x} �
 
 attribute [local implicit_reducible] reduct _root_.YesMetaZFC.SetTheory.signature
 
-noncomputable def pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
+noncomputable defₛ pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     (env : Env 𝒩 (project_bound_context depth) []) : Env (reduct 𝒩) (Project.fo_bound_context depth) [] where
   boundVal := by
     intro sort entry
@@ -35,8 +35,8 @@ noncomputable def pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
       simpa [Project.fo_bound_context] using entry.index_lt_length⟩)
   freeVal := by intro sort entry; cases entry
 
-theoremₛ pureEnv_variable {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
-    (env : Env 𝒩 (project_bound_context depth) []) (entry : Fin depth) :
+theoremₛ pureEnv_variable ..
+    (env) (entry : Fin depth) :
     (pureEnv env).boundVal (Project.fo_bound_variable entry) = env.boundVal (project_bound_variable entry) := by
   have hIndex : (Project.fo_bound_variable entry).index = entry.val := by
     clear env
@@ -109,7 +109,7 @@ theoremₛ formula_correct ..
   | conj left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
-      exact and_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]

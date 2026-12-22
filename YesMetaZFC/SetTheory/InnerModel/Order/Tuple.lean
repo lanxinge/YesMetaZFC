@@ -14,14 +14,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_tuple_d (U p : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧ Rd_triple_d p a b c
+noncomputable defₛ Rw_tuple_d (U p : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧ Rd_triple_d p a b c
 noncomputable def Rw_domain_d (U P : M.Domain) : Prop := ∀ p, M.mem p P ↔ Rw_tuple_d U p
-noncomputable def Rw_lex_d (U R p q : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
+noncomputable defₛ Rw_lex_d (U R p q : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
   ∃ x, M.mem x U ∧ ∃ y, M.mem y U ∧ ∃ z, M.mem z U ∧ Rd_triple_d p a b c ∧ Rd_triple_d q x y z ∧
     Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z
 
 noncomputable def rw_lex_s : Delta0BinarySchema 2 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
+  code := closedₛ Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
     Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
       .conj (rd_triple0_m (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
         .conj (rd_triple0_m (.bound 6) (.bound 2) (.bound 1) .newest) <|
@@ -32,7 +32,7 @@ noncomputable def rw_lex_s : Delta0BinarySchema 2 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.disj (rd_entry0_delta_l ..)
       (.conj (.atom _ _ _) (.disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (rd_entry0_delta_l ..))))))))))))
-theoremₛ rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q : M.Domain) :
+theoremₛ rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q) :
     rw_lex_s.toBinarySchema.denote ρ p q ↔ Rw_lex_d (ρ.bound 0) (ρ.bound 1) p q := by
   simp only [schema_eval, rw_lex_s, Rw_lex_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, rd_triple0_sat_l hE,
@@ -53,8 +53,7 @@ theoremₛ rw_lex_eq_l {U R p q a b c x y z} (hp : Rd_triple_d p a b c) (hq : Rd
   constructor
   · rintro ⟨a', ha, b', hb, c', hc, x', hx, y', hy, z', hz, hp', hq', h⟩
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp' hp
-    obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq' hq
-    balance via []
+    balance via [pc_triple_inj_l hq' hq]
   · balance via []
 
 theoremₛ rw_lex_irrefl_l (hKP : M.Models KP) {U R p}
@@ -91,7 +90,7 @@ theoremₛ rw_lex_compare_l (hKP) {U R p q}
       · exact Or.inr (Or.inr (back (Or.inr ⟨rfl, Or.inr ⟨rfl, hg⟩⟩)))
     · exact Or.inr (Or.inl (go (Or.inr ⟨rfl, Or.inl hf⟩)))
     · exact Or.inr (Or.inr (back (Or.inr ⟨rfl, Or.inl hf⟩)))
-  · exact Or.inr (Or.inl (go (Or.inl he)))
+  · balance [Or.inr, Or.inl, go]
   · exact Or.inr (Or.inr (back (Or.inl he)))
 
 theoremₛ rw_lex_min_l (hKP) {U R X}
@@ -111,8 +110,8 @@ theoremₛ rw_lex_min_l (hKP) {U R X}
         intro Y hY
         have sub y hy : M.mem y U := ((hY y).mp hy).elim (fun p hp => ((sat p y).mp hp.2).bound_l)
         have hnY : ∃ y, M.mem y Y := by
-          obtain_dep ⟨p, hp⟩ := hn
-          obtain_dep ⟨a, ha⟩ := total i p (hv p hp)
+          obtainₛ p from hn
+          obtainₛ a from total i p (hv p hp)
           exact ⟨a, (hY a).mpr ⟨p, hp, (sat p a).mpr ha⟩⟩
         obtain_dep ⟨a, ha, hm⟩ := hr.least Y sub hnY
         exact ⟨a, ha, fun b hb => (hm b hb).imp_left (hKP.1.eq_of_same_members _ _)⟩)

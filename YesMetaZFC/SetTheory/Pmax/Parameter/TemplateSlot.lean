@@ -42,8 +42,8 @@ private theoremₛ kq_digit_columns_l {ω N} (digits : Npair_d I ω N) :
   have ⟨aw,bw,kw⟩ := np_type_l I digits ab
   obtain_dep ⟨p,tag⟩ := (I).total a b
   have kp := (read k p).mpr ⟨kw,a,b,aw,bw,ab,tag⟩
-  obtain_dep ⟨la,rb⟩ := cols p a b (fd.output_mem_of_pairMember kp) tag
-  exact ⟨(hf.2 k a).mpr ⟨p,kp,la⟩,(hg.2 k b).mpr ⟨p,kp,rb⟩⟩
+  obtain_dep ⟨la,rb⟩ := cols p a b (by chaseₛ) tag
+  balance [hf.2, hg.2]
 
 private theoremₛ kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
@@ -53,14 +53,14 @@ private theoremₛ kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models Z
     ∀ a b k, Np_d (kp_pair_l (ZF.modelsKP ZE)) (e N) a b k →
       Rd_entry_d k a (e f) ∧ Rd_entry_d k b (e g) := by
   let J := kp_pair_l (ZF.modelsKP ZE)
-  have digits' := kq_digits_image_l Z ZE e ei ef digits
+  haveₛ digits' := kq_digits_image_l via []
   intro a b k ab
   obtain ⟨k₀,kw,rfl⟩ := (ef ω k).mp (np_type_l J digits' ab).2.2
   obtain_dep ⟨a₀, b₀, aw, bw, p, tag, pk⟩ := np_surj_l I digits kw
   have h' : Np_d J (e N) (e a₀) (e b₀) (e k₀) :=
     ⟨e p,image_kpair_l e ef tag,(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 p k₀ N).mp pk⟩
   obtain ⟨rfl,rfl⟩ := np_injective_l J digits' ab h'
-  have r := read a₀ b₀ k₀ ⟨p,tag,pk⟩
+  haveₛ r := read .. ⟨p,tag,pk⟩
   exact ⟨(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 k₀ a₀ f).mp r.1,
     (image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 k₀ b₀ g).mp r.2⟩
 
@@ -71,19 +71,19 @@ private theoremₛ kq_columns_recode_l {ω N f g x y r} (digits ff) (fg : M.IsSe
   refine ⟨⟨(fn0_function_l K fx).1.1,fun i a => ⟨?_,?_⟩⟩,
     ⟨(fn0_function_l K fy).1.1,fun i b => ⟨?_,?_⟩⟩⟩
   · intro ia
-    obtain_dep ⟨b,bw,ib⟩ := fy.2.1 i (fx.bound_l ia).1
+    chaseₛ [fy] at i as ⟨b,bw,ib⟩
     obtain_dep ⟨c,_,ab⟩ := np_total_l I digits (fx.bound_l ia).2 bw
-    exact ⟨c,(rp.2 i c).mpr ⟨a,b,ia,ib,ab⟩,(table a b c ab).1⟩
+    balance [rp.2]
   · rintro ⟨c,ic,ca⟩
     obtain_dep ⟨a',b,ia,ib,ab⟩ := (rp.2 i c).mp ic
-    exact ff.1.2 c a' a (table a' b c ab).1 ca ▸ ia
+    balance [ff.1.2]
   · intro ib
-    obtain_dep ⟨a,aw,ia⟩ := fx.2.1 i (fy.bound_l ib).1
+    chaseₛ [fx] at i as ⟨a,aw,ia⟩
     obtain_dep ⟨c,_,ab⟩ := np_total_l I digits aw (fy.bound_l ib).2
-    exact ⟨c,(rp.2 i c).mpr ⟨a,b,ia,ib,ab⟩,(table a b c ab).2⟩
+    balance [rp.2]
   · rintro ⟨c,ic,cb⟩
     obtain_dep ⟨a,b',ia,ib,ab⟩ := (rp.2 i c).mp ic
-    exact fg.1.2 c b' b (table a b' c ab).2 cb ▸ ib
+    balance [fg.1.2]
 
 /-- 选槽是 ℕ 上的实际逐项函数，其字面像直接读取任意新参数列的指定实数。 -/
 theoremₛ kq_slot_l .. (digits) {n} (i : Fin n) :
@@ -110,21 +110,21 @@ theoremₛ kq_slot_l .. (digits) {n} (i : Fin n) :
     · refine ⟨r,fr,?_⟩
       intro E ZE e ei ef w z raw
       obtain_dep ⟨_,fy,x,hx,p⟩ := raw
-      exact (split E ZE e ei ef hx.real_l.1 fy p).2
+      exact (fillₛ split via [hx.real_l.1]).2
     · obtain_dep ⟨f,ff,read⟩ := ih j
       obtain_dep ⟨g,fg,chart⟩ := ZF.fseq_compose_l I Z ff fl
       refine ⟨g,fg,?_⟩
       intro E ZE e ei ef w z raw
       obtain_dep ⟨_,fy,x,hx,p⟩ := raw
-      have left := (split E ZE e ei ef hx.real_l.1 fy p).1
+      have left := (fillₛ split via [hx.real_l.1]).1
       have tail := read E ZE e ei ef (fun i => w i.succ) x hx
       have cmp := image_fseq_recode_l Z ZE e ei ef ff fl chart
       refine ⟨tail.1,fun k a => (tail.2 k a).trans ⟨?_,?_⟩⟩
       · rintro ⟨b,kb,ba⟩
         obtain_dep ⟨c,kc,cb⟩ := (left.2 k b).mp kb
-        exact ⟨c,kc,(cmp.2 c a).mpr ⟨b,cb,ba⟩⟩
+        balance [cmp.2]
       · rintro ⟨c,kc,ca⟩
         obtain_dep ⟨b,cb,ba⟩ := (cmp.2 c a).mp ca
-        exact ⟨b,(left.2 k b).mpr ⟨c,kc,cb⟩,ba⟩
+        balance [left.2]
 
 end YesMetaZFC.SetTheory.Pmax

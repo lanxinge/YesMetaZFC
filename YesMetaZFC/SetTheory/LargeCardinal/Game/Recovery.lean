@@ -69,11 +69,11 @@ theoremₛ tg_realize_assemble_l (kernel : Tg_kernel_d M)
           (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))))) i
   have finite' : M.mem (χ.bound 1) (ρ.bound 16) := prior 0 ▸ finite
   have pool' : Formula.satisfies ψ (tt_pool_m (.bound 0) (.bound 15) (.bound 17) (.bound 18)) := by
-    let φ : Formula 1 4 := tt_pool_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+    let φ := set! (ω n U D) ⟪⌜tt_pool_m⌝ₚ(ω, n, U, D)⟫
     let g : Fin 4 → Term 27 := fun i => [.bound 0,.bound 15,.bound 17,.bound 18].get i
     change Formula.satisfies ψ (φ.bind g)
     apply (Formula.satisfies_bind ψ g φ).mpr
-    apply (Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ]) ?_).mp pool
+    apply (Formula.closed_env_l φ (by closedₛ) ?_).mp pool
     funext i
     exact Fin.cases (prior 0) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   have raw : Formula.satisfies ψ tc_realize_seed0_m := by
@@ -119,7 +119,7 @@ local_alias "N" => rt_model_l C nc
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 theoremₛ Tg_context_d.realize_l {μ K R n κ τ m U t u b z} {σ}
-    (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+    (context : Tg_context_d I ω X R η C) (source : Ep_source_d I ω μ K X R)
     (old : Formula.satisfies ρ tg_round0_m) (candidate : Formula.satisfies χ tg_candidate0_m)
     (hn : p 24 = n) (hκ : p 15 = κ) (hU : p 13 = U) (ht : p 11 = t)
     (hτ : (χ.bound 3).val = τ) (hm : (χ.bound 1).val = m) (hu : (χ.bound 0).val = u)
@@ -285,7 +285,7 @@ theoremₛ tg_recover_read_l {U W u ν}
         exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))) i
       apply (Formula.satisfies_bind ..).mpr
       apply (Formula.closed_env_l (tg_bound_raw_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
-        (by simp -implicitDefEqProofs [tg_bound_raw_m, Definitional.Formula.FreeClosed]) same).mp
+        (by closedₛ [tg_bound_raw_m]) same).mp
       exact (Formula.satisfies_bind ρs (fun i : Fin 3 => [Term.bound 2, Term.bound 3, Term.bound 4].get i)
         (tg_bound_raw_m (.bound 0) (.bound 1) (.bound 2))).mp bound
     · have first := ((rt_model_delta_l fs.transitive nc (rd_entry0_delta_l (.bound 1) (.bound 3) (.bound 13)) ρs).trans
@@ -302,7 +302,7 @@ theoremₛ tg_recover_read_l {U W u ν}
         (fun i => [.bound 1, .bound 3, .bound 15, .bound 19].get i))
       apply (Formula.satisfies_bind ..).mpr
       apply (Formula.closed_env_l (sg_set_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3) : Formula 1 4)
-        (by simp -implicitDefEqProofs [sg_set_m, Definitional.Formula.FreeClosed]) ?_).mp ((Formula.satisfies_bind ρs
+        (by closedₛ [sg_set_m]) ?_).mp ((Formula.satisfies_bind ρs
         (fun i : Fin 4 => [Term.bound 1, Term.bound 7, Term.bound 13, Term.bound 26].get i)
         (sg_set_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3))).mp set)
       funext i

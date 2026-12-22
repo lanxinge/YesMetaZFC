@@ -98,7 +98,7 @@ theoremₛ Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
     change Rd_entry_d (y k).val (x k) π
     rw [← values k]
     exact test.real_fixed_l hZF hw hω (y k).property real
-  exact ab_test_upload_l hZF hc test space x ρ images sat
+  balance [ab_test_upload_l]
 
 end Upload
 
@@ -141,7 +141,7 @@ theoremₛ ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d
       ((smem_member_l I source.1 source.2 i ω).mp hi) φ hc x truth.1 (l := 0) Fin.elim0
   have mn := sm.eq hZF.1 si
   obtain_dep ⟨B,space,all⟩ := run.test_truth_l hZF hc test hΩ hωP (cY := C₀) (Y := Y₀) (U := S₀)
-  obtain_dep ⟨data,correct⟩ := all i.val r v ir vr
+  obtain_dep ⟨data,correct⟩ := fillₛ all via []
   subst c X R
   let N' := smdl_structure_l I (R := v 2) data.model.1.2.1
   have hN := ZFC.models_zf_l (data.theory.native_l I hZF hΩ)
@@ -213,7 +213,7 @@ theoremₛ ab_lemma85_l .. (source)
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
   obtain_dep ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.truth_prefix_l native Subtype.val hw fa product g
     value k ground real read truth
-  exact ab_prefix_correct_l hZFC source hΩ certificate xt count target rank embed hw sequence product generic hi succ stage φ hc x finite
+  balance [ab_prefix_correct_l]
 
 /-! ## 正负根力迫沿原 8.5 上传同一个查询点
 
@@ -221,15 +221,10 @@ theoremₛ ab_lemma85_l .. (source)
 扩张实际恢复为背景图，再对这四个实数参数调用原 8.5。解码仍指向原 x。
 -/
 
-theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I c X R)
-    {ω A Q U : (smdl_structure_l I (R := R) source.1.2.1).Domain}
-    (hΩ : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
-    (xt : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω.val)
-    (target : Smem_d I cY Y S) (rank : V_d I θ Y) (embed : Smap_d I ω.val c cY X Y π)
-    (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)
-    (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
-    (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω A Q U)
-    (generic : Gset_d Q.val U.val Q.val X G) (fx : Fn0_d ω.val ω.val x) :
+theoremₛ ab_signed_query_l {c X R cY Y S θ π G x} (source)
+    {ω A Q U}
+    (hΩ certificate xt count target rank) (embed : Smap_d I ω.val c cY X Y π)
+    (hw sequence product generic) (fx : Fn0_d ω.val ω.val x) :
     let N := smdl_structure_l I (R := R) source.1.2.1
     let hN := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
     let H : N.Domain → Prop := fun p => M.mem p.val G
@@ -272,12 +267,12 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_
     (hw.isOrdinal (ZF.modelsKP native)) fb fx read binary decoded
   let v : Fin 4 → M.Domain := fun i => [c₀,s₀,a.val,code].get i
   let w : Fin 4 → E.Domain := fun i => [c₁,s₁,j a,code₁].get i
-  have reals : ∀ i, Fn0_d ω.val ω.val (v i) := Fin.cases fc (Fin.cases fs (Fin.cases baM.1 (Fin.cases fb (fun i => Fin.elim0 i))))
+  have reals : ∀ i, Fn0_d ω.val ω.val (v i) := by rowₛ [baM.1]
   have reads : ∀ i, Fn_read_d (M := M) Subtype.val j (w i) (v i) :=
     Fin.cases rc (Fin.cases rs (Fin.cases readA (Fin.cases rb (fun i => Fin.elim0 i))))
   obtain_dep ⟨B,space,b₀,eb,v₀,images,uploaded⟩ := ab_lemma85_l hZFC source hΩ certificate xt count target rank embed hw
     sequence product generic r name Z rZ j ground (Relative.jp_signed_m φ sign) (Relative.jp_signed_closed_l hc sign) v w reals reads truth
-  exact_pack ⟨B,space,z₀,c₀,s₀,code,natural,baM,bits,decode,b₀,eb,v₀,images,uploaded⟩
+  balance via []
 
 /-! ## 分支坍塌源的原乘积资料及同一固定参数上传
 
@@ -288,13 +283,13 @@ Woodin 序列、全乘积和规范实数并名字由返回初等图反射。
 
 theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
     {c X R θ N d H B π j cB RB P' V' G x}
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
+    (source) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω A P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
-    (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
+    (hw : M.IsOmega ω.val) (certificate)
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) ω A)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A P V)
     (name : Rp_name_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A P σ)
-    (fa : Fn0_d ω.val ω.val a₀.val) (fx : Fn0_d ω.val ω.val x)
+    (fa : Fn0_d ω.val ω.val a₀.val) (fx)
     (h : Gh_collapse_d hZF ω.val c X N d P.val V.val H B π j cB RB P' V' G)
     (hwB : M.mem ω.val B) (A' σ' a' τ' b' p' : (smdl_structure_l I (R := RB) h.model.1.2.1).Domain)
     (imageA : Rd_entry_d A.val A'.val π) (imageσ : Rd_entry_d σ.val σ'.val π) (imagea : Rd_entry_d a₀.val a'.val π)
@@ -313,7 +308,7 @@ theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
-  obtain_dep ⟨_,omega,_,_⟩ := h.numbers_l hZF hw source trans
+  obtain_dep ⟨_,omega,_,_⟩ := fillₛ h.numbers_l via []
   have hΩ : C.IsOmega Ω := omega
   obtain_dep ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
   have point (z : C.Domain) (y : M.Domain) (yz : Rd_entry_d y z.val π) : (g z).val = y :=

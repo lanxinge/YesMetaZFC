@@ -19,16 +19,15 @@ set_predicate Pc_coded_d / pc_coded_m (x) in M using hKP :=
 
 theoremₛ pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
     (ha : Pc_coded_d a) (hb : Pc_coded_d b) (hc : Pc_coded_d c) (hx : Rd_fun_d k a b c x) : Pc_coded_d x := by
-  obtain ⟨p, hp⟩ := ha
-  obtain ⟨q, hq⟩ := hb
-  obtain ⟨r, hr⟩ := hc
+  obtainₛ p from ha
+  obtainₛ q from hb
+  obtainₛ r from hc
   balance via [pc_apply_exists_l hM k hp hq hr hx]
 
 theoremₛ pc_rd_iter_l (hM) {U a Y}
     (hu : ∀ x, M.mem x U → Pc_coded_d x) (hy : Rd_iter_d U a Y) : ∀ x, M.mem x Y → Pc_coded_d x := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
-    (Formula.forallMem .newest (pc_coded_m .newest))) }
+  let ψ : UnarySchema 1 := { code := closedₛ set! (a U) ⟪∀ Y, ⌜rd_iter_m⌝ₚ(U, a, Y) → ∀ x ∈ Y, ⌜pc_coded_m⌝ₚ(x)⟫ }
   have hψ b : ψ.denote (rd_seed_env_l U) b ↔ ∀ V, Rd_iter_d U b V → ∀ x, M.mem x V → Pc_coded_d x := by
     simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_forallMem_iff, pc_coded_sat_l hKP]
@@ -60,7 +59,7 @@ theoremₛ pc_jh_cover_l (hM) {a Y} (ha : M.IsOrdinal a) (hy : Jh_value_d a Y) :
   have cover : ∀ t, M.mem t S → Pc_coded_d t := by
     intro t ht
     rcases (hs t).mp ht with ht | he
-    · exact (hψ d).mp (ih d hd) (hb.mem hd) A hA t ht
+    · balance [hψ, ih, hb.mem]
     · obtain_dep ⟨c, _, _, hc⟩ := pc_leaf_exists_l hM (hb.mem hd) hA
       exact (hKP.1.eq_of_same_members t A he).symm ▸ (show Pc_coded_d A from ⟨c, hc⟩)
   balance [pc_rd_iter_l]

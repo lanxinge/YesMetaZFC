@@ -40,7 +40,7 @@ private def Rdg_case_d (j : Nat) (P C x y z t : M.Domain) : Prop :=
 variable (k : M.Models KP)
 include k
 
-private theoremₛ rdg_read_l {j : Nat} (q : Num_d j i) :
+private theoremₛ rdg_read_l {j} (q : Num_d j i) :
     Rdg_test_d P C i x y z t ↔ Rdg_case_d j P C x y z t := by
   have num (m : Nat) : Num_d m i ↔ j = m := ⟨num_injective_l k q,fun h => h ▸ q⟩
   simp only [Rdg_test_d,Rdg_case_d,num]
@@ -57,10 +57,10 @@ theoremₛ rdg_record_iff_l (hw : M.IsOmega ω) (cx : Ra_card_set_d X C) (dy : R
     refine Or.imp (And.imp_right rec'.2.2.1) ?_
     refine Or.imp (And.imp_right rec'.2.2.2.1) ?_
     refine Or.imp (And.imp_right fun v => (cx x).mpr (rec'.2.2.2.2.1 ((dy a).mp v))) ?_
-    exact fun ⟨r,hr,e,v⟩ => ⟨r,hr,e,rec'.rud_l r v⟩
+    balance [rec'.rud_l]
   · intro all
     have read (m : Nat) : Rdg_case_d m Q D a b c h → Rdg_case_d m P C x y z t := by
-      obtain_dep ⟨i,hi⟩ := num_exists_l k m
+      obtainₛ i from num_exists_l k m
       exact fun r => (rdg_read_l k hi).mp (all i (num_mem_l k.1 hw hi) ((rdg_read_l k hi).mpr r))
     have pos := read 0
     have neg := read 1

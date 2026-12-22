@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Td_pull_d (ω A F π S T : M.Domain) : Prop := ∀ q, M.mem q T ↔ M.mem q F ∧
+noncomputable defₛ Td_pull_d (ω A F π S T : M.Domain) : Prop := ∀ q, M.mem q T ↔ M.mem q F ∧
   ∃ n s t a b, M.mem n ω ∧ Fn0_d n A s ∧ Rd_entry_d s t π ∧ Tg_node_d I n S t a b ∧ Tg_join_d I n s a b q
 
 set_predicate Td_pull_node_native_d / td_pull_node_m (ω A π S q) in M using hZF, hZF.1, I satisfies td_pull_node_read_l :=
@@ -28,7 +28,7 @@ theoremₛ td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
         Tg_node_d I n (S.eval ρ) t a b ∧ Tg_join_d I n s a b (q.eval ρ) := by
   balance [td_pull_node_read_l]
 
-theoremₛ td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
+theoremₛ td_pull_exists_l (ω A F π S) : ∃ T, Td_pull_d hZF ω A F π S T := by
   obtainₛ T, read := ⟪q ∈ F | td_pull_node_sat_l(ω, A, π, S, q)⟫
   exact ⟨T,read⟩
 
@@ -44,7 +44,7 @@ theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A
     subst m
     have same := join.coordinates_l hZF join' gs ga gb
       ⟨(fn0_function_l (ZF.modelsKP hZF) fs').1,(fn0_function_l (ZF.modelsKP hZF) fs').2.1⟩ node.2.1 node.2.2.1
-    chaseₛ
+    balance via []
   · rintro ⟨fs,t,point,node⟩
     have bounds := alphabet.node_l I hZF.1 node
     have fa : Fn0_d n U a := fn0_of_function_l (ZF.modelsKP hZF)
@@ -54,7 +54,7 @@ theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A
     have f := fn0_function_l (ZF.modelsKP hZF) fs
     obtain_dep ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hZF f
       (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
-    have fq := join.typed_l hZF fs fa fb pair triple
+    haveₛ fq := join.typed_l via []
     exact_pack ⟨⟨f.1,f.2.1⟩,node.2.1,node.2.2.1,q,
       (pull q).mpr ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,n,s,t,a,b,hn,fs,point,node,join⟩,join⟩
 
@@ -85,7 +85,7 @@ end
 
 @[simp] theoremₛ td_pull_bound_closed_l {d} (v : Fin 13 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_pull_bound_m v).FreeClosed := by
-  simp -implicitDefEqProofs [td_pull_bound_m,Definitional.Formula.FreeClosed,hv]
+  closedₛ [td_pull_bound_m, hv]
 
 theoremₛ td_pull_bound_delta_l .. (v) : (td_pull_bound_m v).IsDelta0 := by
   unfold td_pull_bound_m
@@ -126,7 +126,7 @@ theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fb).1,(fn0_function_l (ZF.modelsKP hZF) fb).2.1⟩,p,hp,join⟩,joined⟩
     · rintro ⟨hq,n,s,t,a,b,hn,fs,st,node,join⟩
-      obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
+      obtain_dep ⟨ft,fa,fb⟩ := fillₛ node.typed_l via []
       obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
       exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
@@ -139,7 +139,7 @@ theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
     constructor
     · intro hqT
       obtain_dep ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
-      obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
+      obtain_dep ⟨ft,fa,fb⟩ := fillₛ node.typed_l via []
       obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
       exact_pack ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
@@ -222,8 +222,8 @@ theoremₛ Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S}
       obtain_dep ⟨ea,eb⟩ := kpair_injective_l N (et ▸ image_kpair_l e he ab₀) ab
       refine ⟨if side then b₀ else a₀,⟨q₀,i₀,p₀,x₀,a₀,b₀,t₀,hq₀,ip₀,px₀,ab₀,rfl⟩,?_⟩
       cases side <;> simp only [Bool.false_eq_true,↓reduceIte] at eq ⊢
-      · exact ea.trans eq.symm
-      · exact eb.trans eq.symm
+      · balance [ea.trans]
+      · balance [eb.trans]
     · rintro ⟨a,⟨q,i,p,x,b,c,t,hq,ip,px,bc,eq⟩,rfl⟩
       refine_pack ⟨e q,e i,e p,e x,e b,e c,e t,(image_member_l e hi he).mpr hq,
         (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i p q).mp ip,
@@ -231,8 +231,8 @@ theoremₛ Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S}
       cases side <;> exact congrArg e eq
   constructor
   · intro z; rw [letter false z,he U z]
-    exact exists_congr (fun a => and_congr ((alphabet.1 a)) Iff.rfl)
+    balance [alphabet.1]
   · intro z; rw [letter true z,he V z]
-    exact exists_congr (fun a => and_congr ((alphabet.2 a)) Iff.rfl)
+    balance [alphabet.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

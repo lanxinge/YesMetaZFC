@@ -18,7 +18,7 @@ variable {M : Structure.{u}}
 
 noncomputable def rd_iter_op_s : S1_binary 1 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (rd_graph_m .range (.bound 5) (.bound 5) (.bound 5) (.bound 2))
         (.conj (rd_graph_m .union (.bound 2) (.bound 2) (.bound 2) (.bound 1))
           (.conj (join0_m .newest (.bound 6) (.bound 1)) (rd_step_m .newest (.bound 4)))))))
@@ -60,7 +60,7 @@ theoremₛ rd_iter_op_unique_l (hKP) (U F Y Z : M.Domain)
   have eh := hKP.1.eq_of_same_members H H' (fun t => (hh t).trans (hh' t).symm); subst H'
   balance [rd_step_unique_l hKP.1]
 
-noncomputable def Rd_iter_d (U a Y : M.Domain) : Prop := Rc_value_d rd_iter_op_s (rd_seed_env_l U) a Y
+noncomputable defₛ Rd_iter_d (U a Y : M.Domain) : Prop := Rc_value_d rd_iter_op_s (rd_seed_env_l U) a Y
 
 set_predicate Rd_iter_syntax_d / rd_iter_m (U a Y) in M satisfies rd_iter_anchor_read_l :=
   ⟪binary_pred_anchor_l[(rc_value_s rd_iter_op_s).schema] (constₛ(1,U), a, Y, U)⟫
@@ -71,7 +71,7 @@ theoremₛ rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n
   apply Iff.trans ?_ (rc_value_sat_l hE rd_iter_op_s (rd_seed_env_l (U.eval ρ)) (a.eval ρ) (Y.eval ρ))
   rfl
 
-theoremₛ rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y := by
+theoremₛ rd_iter_exists_l (hM : M.Models KPi) (U a) : ∃ Y, Rd_iter_d U a Y := by
   balance [rc_value_exists_l, rd_iter_op_total_l, (KPi.models_iff_l.mp hM).1, rd_iter_op_unique_l]
 
 theoremₛ rd_iter_unique_l (hM) {U a Y Z : M.Domain}
@@ -137,8 +137,7 @@ theoremₛ rd_iter_le_l (hM : M.Models KPi) {U D a Y}
     (hd : Rd_closed_d D) (hu : M.MemberSubset U D) (hy : Rd_iter_d U a Y) : M.MemberSubset Y D := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ρ := (rd_seed_env_l U).push D
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 3) (.bound 1) .newest)
-    (Formula.subset .newest (.bound 2))) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (a y U) ⟪∀ Y, ⌜rd_iter_m⌝ₚ(U, a, Y) → Y ⊆ y⟫ }
   have hφ b : φ.denote ρ b ↔ ∀ V, Rd_iter_d U b V → M.MemberSubset V D := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_subset_iff]
@@ -157,8 +156,7 @@ theoremₛ rd_iter_le_l (hM : M.Models KPi) {U D a Y}
 theoremₛ rd_iter_transitive_l (hM) ..
     (hu : M.TransitiveSet U) (hy) : M.TransitiveSet Y := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
-    (Formula.isTransitive .newest)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (a U) ⟪∀ Y, ⌜rd_iter_m⌝ₚ(U, a, Y) → Trans(Y)⟫ }
   have hφ b : φ.denote (rd_seed_env_l U) b ↔ ∀ V, Rd_iter_d U b V → M.TransitiveSet V := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_isTransitive_iff]
@@ -202,7 +200,7 @@ theoremₛ omega0_iff_l (hM) {ω Ω} (hω : M.IsOmega ω) : Omega0_d Ω ↔ Ω =
     (fun a => ⟨fun ha => KPi.n0_in_inductive_l hM hω.1 (h.2 a ha), hω.2 Ω h.1 a⟩)
   refine ⟨unique, fun eq => ?_⟩
   obtain_dep ⟨W, hw⟩ := omega0_exists_l hM
-  exact eq ▸ unique hw ▸ hw
+  balance [eq]
 
 theoremₛ rd_iter_omega_closed_l (hM) {U ω C}
     (hω : Omega0_d ω) (hc : Rd_iter_d U ω C) : Rd_closed_d C ∧ M.MemberSubset U C := by
@@ -215,7 +213,7 @@ theoremₛ rd_iter_omega_closed_l (hM) {U ω C}
     rcases (hh t).mp ht with ht | ht
     · obtain_dep ⟨e, _, he⟩ := hω.1.1
       obtain_dep ⟨X, hx⟩ := rd_iter_exists_l hM U e
-      exact ⟨e, he, X, hx, contains hx t ht⟩
+      balance via []
     · exact ht
   have merge {n m X Y : M.Domain} (hn : M.mem n ω) (hm : M.mem m ω)
       (hx : Rd_iter_d U n X) (hy : Rd_iter_d U m Y) :
@@ -236,7 +234,7 @@ theoremₛ rd_iter_omega_closed_l (hM) {U ω C}
     obtain_dep ⟨n, hn, V, hv, hXV, hYV⟩ := merge hi hj hx hy
     obtain_dep ⟨m, hm, W, hw, hVW, hZW⟩ := merge hn hl hv hz
     obtain_dep ⟨s, hsm, hsω⟩ := hω.1.2 m hm
-    obtain_dep ⟨S, hS⟩ := rd_iter_exists_l hM U s
+    obtainₛ S from rd_iter_exists_l hM U s
     obtain_dep ⟨K, hK, hk⟩ := rd_iter_equation_l hM hS
     have hWK : M.MemberSubset W K := fun t ht => (hk t).mpr (Or.inr ⟨m, hsm.predecessor_mem, W, hw, ht⟩)
     exact (hh t).mpr (Or.inr ⟨s, hsω, S, hS, (hK t).mpr
@@ -244,7 +242,7 @@ theoremₛ rd_iter_omega_closed_l (hM) {U ω C}
   have he : C = H := hKP.1.eq_of_same_members C H (fun t => (hs t).trans
     ⟨fun h => h.elim id (fun ⟨k, a, b, c, ha, hb, hc, ht⟩ => closed k a b c ha hb hc t ht), Or.inl⟩)
   subst C
-  exact ⟨closed, fun t ht => (hh t).mpr (Or.inl ht)⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Closure

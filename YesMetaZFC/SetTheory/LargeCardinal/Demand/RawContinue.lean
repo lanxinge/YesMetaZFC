@@ -91,7 +91,7 @@ theoremₛ td_raw_continue_l
       Td_rank_step_d (N := smdl_structure_l I (R := R) mn.2.1) (P := Hn)
         (fun x y => Rd_entry_d x.val y.val J) ι.bound ψ.bound ∧
       Pc_count_d I Ω H RH (ψ.bound 5).val ∧ Td_code_d I H RH (ψ.bound 7).val (ψ.bound 5).val := by
-  have fromN := tree.diagram.elementary o n qN c₀ X₀ R₀ cN N R origin qr current root.model mn
+  haveₛ fromN := tree.diagram.elementary via [root.model]
   have ground := (root.map_l hZF tree.omega mn fromN).native_l I hZF tree.omega
   have hN := ZF.modelsKP (ZFC.models_zf_l ground)
   -- 先选真实旧行，再依次读取共同层、继续输入和第一次施加。
@@ -142,7 +142,7 @@ theoremₛ td_raw_continue_l
         (coords 2 ▸ below) mp commonP ε round (points 2) (points 5) ι issued points basePoints realTrace realPoint
         sliceP omegaP lettersP rootsP lower' historyBound numbersρ archive archiveBound powerCount oddCount
         supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
-  have roots : It_comp_d qN J qH := by chaseₛ
+  chaseₛ as roots : It_comp_d qN J qH
   have firstData := cert
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
   have quality₁ := it_owner_l I mn hN (ρ.bound 0) (ρ.bound 1) L F

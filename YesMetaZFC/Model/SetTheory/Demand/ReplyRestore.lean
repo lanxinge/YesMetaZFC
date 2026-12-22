@@ -71,8 +71,8 @@ theoremₛ td_reply_endpoints_l
       · obtain_dep ⟨u,v,pair⟩ := fb.1.1 β hb
         balance [pair.not_transitive_l, ordinal.transitive]
   have qm : M.mem q m := (sm q).mpr (Or.inl sl.predecessor_mem)
-  obtain_dep ⟨i,hi,qi⟩ := bij.1.1.2.2 q qm
-  obtain_dep ⟨j,hj,lj⟩ := bij.1.1.2.2 l sm.predecessor_mem
+  chaseₛ [bij] at q as ⟨i,hi,qi⟩
+  chaseₛ [bij, sm.predecessor_mem] at l as ⟨j,hj,lj⟩
   have si : i = q ∨ i = l := (split i hi).elim (fun hi => (pendingOut i qi hi).elim) id
   have sj : j = q ∨ j = l := (split j hj).elim (fun hj => (heightOut j lj hj).elim) id
   have order : (i = q ∧ j = l) ∨ (i = l ∧ j = q) := by
@@ -90,17 +90,17 @@ theoremₛ td_reply_endpoints_l
   have keep v t (point : Rd_entry_d v t π) : M.mem v q ↔ M.mem t q := by
     constructor
     · intro hv
-      rcases split t (bij.1.1.output_mem_of_pairMember point) with ht | ht
+      rcases split t (by chaseₛ) with ht | ht
       · exact ht
       · obtain_dep ⟨w,hw,wt⟩ := cover t ht
         exact (outside w hw (bij.1.2 v w t point wt ▸ hv)).elim
     · intro ht
-      rcases split v (bij.1.1.input_mem_of_pairMember point) with hv | eq | eq
+      rcases split v (by chaseₛ) with hv | eq | eq
       · exact hv
       · exact (pendingOut t (eq ▸ point) ht).elim
       · exact (heightOut t (eq ▸ point) ht).elim
   have em : M.mem e m := (sm e).mpr (Or.inl ((sl e).mpr (Or.inl heq)))
-  obtain_dep ⟨v,_,ev⟩ := bij.1.1.2.2 e em
+  chaseₛ [bij] at e as ⟨v,_,ev⟩
   have hv := (keep e v ev).mp heq
   have value := (moved v e T ev hv).mpr newRoot
   have ve : v = e := by
@@ -209,7 +209,7 @@ theoremₛ td_reply_restore_l
       M.IsSetBijectionFromTo I ψ m m ∧
       (∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x s ↔ Rd_entry_d j x r₀)) := by
   have hirr := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  have rootT := pending.root_l hZF hw empty
+  haveₛ rootT := pending.root_l via []
   obtain_dep ⟨_,z,cp,_⟩ := pending
   obtain_dep ⟨_,_,_,_,_,_,eq,keep⟩ := td_reply_endpoints_l hZF.1
     (KP.exists_pair (ZF.modelsKP hZF)) hirr empty ((old.2 e).mpr ⟨S,root⟩)

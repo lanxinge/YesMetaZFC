@@ -23,7 +23,7 @@ theoremₛ id_l (a : Ra_id_graph_d X F) (b : Ra_id_graph_d Y G) :
     Ra_link_d j U F G := by
   intro x y u v xy _ xu yv
   obtain rfl := (fn0_function_l k a.1).1.2 x x u (a.2 _ (a.1.bound_l xu).1) xu
-  exact (fn0_function_l k b.1).1.2 y y v (b.2 _ (b.1.bound_l yv).1) yv ▸ xy
+  balance [fn0_function_l, b.1, b.2, b.1.bound_l]
 
 include Z in
 theoremₛ comp_l (hf : Fn0_d X X F) (hg : Fn0_d X X G) (ht : Fn0_d X X T)
@@ -40,7 +40,7 @@ theoremₛ comp_l (hf : Fn0_d X X F) (hg : Fn0_d X X G) (ht : Fn0_d X X T)
   obtain_dep ⟨w,_,bw⟩ := hg'.2.1 b by'
   obtain rfl := (fn0_function_l k ht).1.2 x z u (src xa az) xu
   obtain rfl := (fn0_function_l k ht').1.2 y w v (dst yb bw) yv
-  exact right a b _ _ (left x y a b xy yu xa yb) (keep _ yu _ yb) az bw
+  balance [right, left, keep]
 
 end Ra_link_d
 
@@ -63,7 +63,7 @@ theoremₛ coord_link_l {left} (src : Ra_coord_graph_d left X F) (dst : Ra_coord
     · exact (f.kpair_l k sx sy tx ty yv zw xa).mp pair
   · refine .inr ⟨?_,f.inject.1.1.2 _ _ _ yv xa⟩
     rintro ⟨_,_,tag⟩
-    obtain_dep ⟨_,_,_,_,pair⟩ := f.kpair_preimage_l k sx sy tx ty xa tag
+    obtain_dep ⟨_,_,_,_,pair⟩ := fillₛ f.kpair_preimage_l via []
     exact bad ⟨_,_,pair⟩
 
 theoremₛ zip_link_l (cx : Rd_closed_d X) (cy : Rd_closed_d Y)
@@ -84,10 +84,10 @@ theoremₛ zip_link_l (cx : Rd_closed_d X) (cy : Rd_closed_d Y)
   obtain rfl := (fn0_function_l k ht').1.2 y q v (dst yz yw zw) yv
   obtain_dep ⟨r,_,pr⟩ := f.inject.1.2.2 _ px
   have rw := (f.kpair_l k sx sy tx ty (left _ _ _ _ xy yu xa yz) (right _ _ _ _ xy yu xb yw) pr).mp ab
-  exact kpair_unique_l M Z.1 rw zw ▸ pr
+  balance [kpair_unique_l]
 
 /-- 成功时从单点回答读出见证，失败时只需排除源端的成功。 -/
-theoremₛ answer_link_l {D E : M.Domain → Prop} (cl : Rd_closed_d U)
+theoremₛ answer_link_l {D E} (cl : Rd_closed_d U)
     (ran : ∀ y, M.mem y U → ∃ x, Rd_entry_d x y j)
     (ux : M.mem u X) (vu : M.mem v U) (src : Ra_answer_d X u D) (dst : Ra_answer_d Y v E)
     (left : ∀ ⦃a b⦄, M.mem a X → M.mem b X → D a → D b → a = b)
@@ -111,13 +111,13 @@ theoremₛ answer_link_l {D E : M.Domain → Prop} (cl : Rd_closed_d U)
   have zv := (dst z).mpr ⟨zy,hit⟩
   obtain_dep ⟨a',au',az⟩ := pull z zv
   obtain rfl := one a' a au' au
-  exact f.inject.1.1.2 _ _ _ az ab ▸ zv
+  balance [f.inject.1.1.2]
 
-theoremₛ min_link_l (cx : Rd_closed_d X) (cu : Rd_closed_d U)
-    (ran : ∀ y, M.mem y U → ∃ x, Rd_entry_d x y j)
+theoremₛ min_link_l (cx) (cu : Rd_closed_d U)
+    (ran)
     (wx : M.IsSetCodedWellOrder I L X) (wy : M.IsSetCodedWellOrder I P Y)
     (ord : ∀ ⦃x y u v⦄, Rd_entry_d x u j → Rd_entry_d y v j → (Rd_entry_d x y L ↔ Rd_entry_d u v P))
-    (hf : Fn0_d X X F) (hg : Fn0_d Y Y G) (comm : Ra_comm_d j F G)
+    (hf) (hg : Fn0_d Y Y G) (comm : Ra_comm_d j F G)
     (src : Ra_mgraph_d X L F H) (dst : Ra_mgraph_d Y P G T)
     (keep : ∀ y, M.mem y U → ∀ z, Rd_entry_d y z T → M.mem z U) : Ra_link_d j U H T := by
   intro x y u v xy yu xu yv

@@ -21,7 +21,7 @@ private set_predicate Fi_meet_at_d / fi_meet_at_m (H x) in M :=
   ⟪∀ T ∈ H, x ∈ T⟫
 
 theoremₛ fi_meet_l (h : M.Models ZF) (D H : M.Domain) : ∃ U, Fi_meet_d D H U := by
-  obtainₛ U, hU := ⟪x ∈ D | Fi_meet_at_d(H, x)⟫
+  letₛ U := ⟪x ∈ D | Fi_meet_at_d(H, x)⟫
   exact ⟨U, hU⟩
 
 /-- 两个有限交基元的交仍由实际有限子族给出。 -/
@@ -43,7 +43,7 @@ private set_predicate Fi_meet_mem_d / fi_meet_mem_m (D p H) in M :=
 /-- 模型内任意有限滤子成员的实际交仍在滤子中。 -/
 theoremₛ fi_filter_finite_meet_l (h) {ω D p H} (hw) (hp : IsFilter_d D p)
     (fin : Finite_d I ω H) (sub : M.MemberSubset H p) {T} (meet : Fi_meet_d D H T) : M.mem T p := by
-  let φ : UnarySchema 2 := {code := closedₛ (fi_meet_mem_m (.bound 2) (.bound 1) .newest)}
+  let φ : UnarySchema 2 := {code := closedₛ set! (H p D) ⟪⌜fi_meet_mem_m⌝ₚ(D, p, H)⟫}
   let ρ := (⟨fun _ => D, fun _ => D⟩ : Env M 1).push p
   have sat H : φ.denote ρ H ↔ Fi_meet_mem_d D p H := readₛ fi_meet_mem_sat_l ..
   apply (sat H).mp (ZF.finite_ind_l I h hw φ ρ ?_ ?_ H fin) sub T meet
@@ -92,7 +92,7 @@ theoremₛ fi_centered_filter_l (h) {ω D S B} (hw)
       ∀ U, M.mem U p ↔ M.MemberSubset U D ∧ ∃ T, M.mem T B ∧ M.MemberSubset T U := by
   let K := ZF.modelsKP h
   obtainₛ p, read := ⟪U ∈ 𝒫(D) | ∃ T ∈ B, T ⊆ U⟫
-  obtainₛ O, hO := ⟪∅[M]⟫
+  letₛ O := ⟪∅[M]⟫
   have ob := ZF.finite_empty_l I h hw hO
   have empty : M.mem D B := (base D).mpr ⟨O, fun x hx => (hO x hx).elim, ob,
     fun x => ⟨fun hx => ⟨hx, fun T ht => (hO T ht).elim⟩, And.left⟩⟩
@@ -109,7 +109,7 @@ theoremₛ fi_centered_filter_l (h) {ω D S B} (hw)
     obtain ⟨_, C, hc, cv⟩ := (read V).mp hv
     obtain ⟨H, hs, hf, meet⟩ := (base A).mp ha
     obtain ⟨J, js, jf, meet'⟩ := (base C).mp hc
-    obtainₛ L, hL := ⟪H ∪ J⟫
+    letₛ L := ⟪H ∪ J⟫
     obtain ⟨T, ht⟩ := fi_meet_l h D L
     have tb := (base T).mpr ⟨L, fun x hx => ((hL x).mp hx).elim (hs x) (js x), by balance [ZF.finite_union_l] , ht⟩
     have td x (hx : M.mem x T) := ((ht x).mp hx).1

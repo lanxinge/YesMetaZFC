@@ -53,25 +53,25 @@ theoremₛ td_counter_ground_l
     have ij := hi (fj.2.1.eq hN.1 (eq.symm ▸ fg.2.1))
     subst i
     exact ⟨g₀,by balance [fn0_of_function_l] ,eq⟩
-  have hn := ZF.ordinalAddition_mem_omega hM I hw hk hk add
+  haveₛ hn := ZF.ordinalAddition_mem_omega via []
   have faN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fa))
   have fbN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fb))
   obtain_dep ⟨kN,nN,h₁,h₂,zN,sN,aN,bN,succN,hkN,_,addN,f₂,h₂C,end₁,end₂,value,hzN,
     restN,nodeN,faN',fbN',woven,appendA,appendB⟩ := fillₛ game.reply_extend_l via [(image_member_l e hi he).mpr hk,
-      (image_member_l e hi he).mpr hn, image_nat_add_l hM hN e hi he hw hk add, (image_member_l e hi he).mpr hz]
+      (image_member_l e hi he).mpr hn, (fillₛ image_nat_add_l via []), (image_member_l e hi he).mpr hz]
   -- 新长度和新字母均来自同一次回复；后继与加法唯一性识别其原像。
   obtain_dep ⟨k',succ,hk'⟩ := hw.1.2 k hk
   have ek := (image_successor_l (hEN := hN.1) e hi he hM.1 succ).eq hN.1 succN
   subst kN
   obtain_dep ⟨n',add',_⟩ := ZF.ordinalAddition_existsUnique hM I k' (hw.members_areOrdinals (ZF.modelsKP hM) k' hk')
-  have hn' := ZF.ordinalAddition_mem_omega hM I hw hk' hk' add'
+  haveₛ hn' := ZF.ordinalAddition_mem_omega via [add']
   obtain_dep ⟨_,_,one⟩ := ZF.ordinalAddition_existsUnique hN J (e k')
     (hwN.members_areOrdinals (ZF.modelsKP hN) (e k') hkN)
-  have en := (one (e n') (image_nat_add_l hM hN e hi he hw hk' add')).trans (one nN addN).symm
+  have en := (one (e n') (fillₛ image_nat_add_l via [add'])).trans (one nN addN).symm
   subst nN
   obtain_dep ⟨z',hz',ez⟩ := (he U₂ zN).mp hzN
   subst zN
-  obtain_dep ⟨s,fs,rest⟩ := ground_prefix_l hM hN e hi he hw hwN ff hk'
+  obtain_dep ⟨s,fs,rest⟩ := fillₛ ground_prefix_l via [ff, hk']
   have es := rest.eq hN.1 restN
   subst sN
   obtain_dep ⟨a',fa',ea⟩ := finite hk' (fn0_function_l (ZF.modelsKP hN) faN')

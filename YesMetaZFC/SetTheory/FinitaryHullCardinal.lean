@@ -26,16 +26,15 @@ theoremₛ ZFC.fc_hull_bound_l (Z : M.Models ZFC) {ω κ X T D K A H}
     · obtainₛ U, hU := ⟪i ∈ ω |
         ∀ B, ⟨i, B⟩[_] ∈ Q → Formula.satisfies_cardinalLessOrEqual_iff(B, κ)⟫ using I
       exact ⟨U, hU⟩
-    · exact fun e he B hB => fQ.1.2 e A B (zero e he) hB ▸ aκ
+    · chaseₛ
     · intro i hi ih j ij E je
-      obtain_dep ⟨B, _, ib⟩ := fQ.2.2 i hi
+      chaseₛ [fQ] at i as ⟨B, _, ib⟩
       balance [ZF.fc_step_partial_bound_l, ih, step]
-  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
+  letₛ Y := ⟪ranₛ(Q)⟫
   have fY : M.IsSetFunctionFromTo I Q ω Y := ⟨fQ.1, fQ.2.1, fun i hi => by
-    obtain_dep ⟨B, _, ib⟩ := fQ.2.2 i hi
+    chaseₛ [fQ] at i as ⟨B, _, ib⟩
     exact ⟨B, (hY B).mpr ⟨i, ib⟩, ib⟩⟩
   exact ZFC.cc_union_bound_l I Z hw inf fY un fun B hB => by
-    obtain_dep ⟨i, ib⟩ := (hY B).mp hB
-    balance [bound, fQ.input_mem_of_pairMember]
+    balance via [(hY B).mp hB]
 
 end YesMetaZFC.SetTheory

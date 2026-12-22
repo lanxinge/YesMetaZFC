@@ -22,7 +22,7 @@ include hw h
 
 theoremₛ index_l {A B' a b}
     (mem : (⟨2, Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1),
-      by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
+      by closedₛ⟩ : Lr_formula) ∈ Φ)
     (ab : Rd_entry_d a b j) (mv : Rd_entry_d A B' j) (size : M.CardinalLessOrEqual I b B') :
     ∃ f, M.mem f B ∧ M.IsSetInjectionFromTo I f a A := by
   let x : N.Domain := ⟨a, h.src_l ab⟩
@@ -37,9 +37,9 @@ theoremₛ small_range_l .. (fix : Rd_entry_d μ μ j)
     (point : ∀ i, M.mem i μ → Rd_entry_d i i j) (om : M.IsOrdinal μ)
     (mem ab) (size : M.CardinalLessOrEqual I b μ) :
     ∀ y, M.mem y b ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j := by
-  obtain_dep ⟨f, fb, inj⟩ := h.index_l Z hw mem ab fix size
+  obtain_dep ⟨f, fb, inj⟩ := fillₛ h.index_l via []
   obtain_dep ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := h.graph
-  balance via [map.index_image_l Z hw h.trans tv src dst ab fix point fb om inj]
+  balance via [(fillₛ map.index_image_l via [h.trans])]
 
 theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
     (lim : M.IsLimitOrdinal δ) (size : M.CardinalLessOrEqual I B μ)
@@ -63,7 +63,7 @@ theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
     · intro ia
       obtain_dep ⟨u, iu⟩ := h.value_l (h.trans a (h.src_l ab) i ia)
       have ub := (h.mem_l Z hw iu ab).mp ia
-      exact (h.inj_l iu (fixed u ub)).symm ▸ ub
+      chaseₛ
     · intro ib
       balance [Iff.mpr, h.mem_l, fixed]
   exact eq.symm ▸ ab

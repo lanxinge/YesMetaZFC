@@ -42,7 +42,7 @@ theoremₛ gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrd
     exact ⟨r y, fun φ hm => (read φ (r y)).mpr (by rw [er y]; exact hy φ hm)⟩)
   exact ⟨e.map s x, fun φ hp => (read φ x).mp (hx φ hp)⟩
 
-noncomputable def gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+noncomputable defₛ gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
     (e : M.Domain → N.Domain) (i : Function.Injective e) (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) :
     Str_emb (model_l M) (model_l N) where
   map _ := e
@@ -53,9 +53,9 @@ noncomputable def gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Stru
     match a with
     | .cons x (.cons y .nil) => exact m x y
 
-theoremₛ gh_mem_sat_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-    (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
-    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) (S : Mv_saturated_d (model_l M)) :
+theoremₛ gh_mem_sat_l ..
+    (e i) (o : Function.Surjective e)
+    (m) (S : Mv_saturated_d (model_l M)) :
     Mv_saturated_d (model_l N) :=
   gh_sat_image_l (gh_mem_emb_m e i m) (fun _ => o) S
 

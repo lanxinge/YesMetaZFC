@@ -39,7 +39,7 @@ theoremₛ Dj_limit_succ_d.unique_l (Z : M.Models ZF) {α L Q G K b Y V P b' Y' 
   obtain_dep ⟨v, D, vp, vq, fb'⟩ := (entries a b').mp (crit' i a f ia fi)
   have eq := kpair_unique_l M Z.1 up vp
   have bd := (fn0_function_l k raw.2.1.projection).1.2 v B D (eq ▸ uq) vq
-  exact ⟨(fn0_function_l k iso.function).1.2 D b b' (bd ▸ fb) fb', rfl, eV, rfl⟩
+  chaseₛ [iso]
 
 variable (hE : Extensional M) in
 set_predicate Dj_limit_fail_d / dj_limit_fail_m (α L Q G) in M using hE :=
@@ -76,17 +76,17 @@ theoremₛ dj_limit_out_total_l (Z) {α L Q G K}
   let I := kp_pair_l k
   obtain_dep ⟨A, p, H, R, q, c, C, S, E, raw, lift⟩ := dj_jensen_limit_l Z diagram ne
   suffices ex : ∃ r, Dj_limit_out_d α L Q G K r by
-    obtain ⟨r, hr⟩ := ex
+    obtainₛ r from ex
     exact ⟨r, hr, fun s hs => hs.unique_l Z hr⟩
   classical
   by_cases wf : Wf_rel_d C E
   · obtain_dep ⟨Y, F, V, d, W, P, b, iso, pred, _, _, proj, _, _, crit⟩ := lift wf
-    obtain ⟨u, hu⟩ := I.total Y V
-    obtain ⟨t, ht⟩ := I.total b u
-    obtain ⟨r, hr⟩ := I.total t P
-    have nonempty : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K := by chaseₛ [diagram.index_domain]
+    obtainₛ u from I.total Y V
+    obtainₛ t from I.total b u
+    obtainₛ r from I.total t P
+    have nonempty : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K := by balance via [diagram.index_domain]
     exact ⟨r, Or.inl ⟨b, Y, V, P, t, ⟨u, hu, ht⟩, hr, A, p, H, R, q, c, C, S, E, F, raw, iso, pred, proj, nonempty, crit⟩⟩
-  · obtainₛ e, he := ⟪∅[M]⟫
+  · letₛ e := ⟪∅[M]⟫
     exact ⟨e, Or.inr ⟨he, A, p, H, R, q, c, C, S, E, raw, wf⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

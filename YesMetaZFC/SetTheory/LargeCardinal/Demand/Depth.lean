@@ -46,7 +46,7 @@ theoremₛ td_enum_l {Ω X R U A z}
   obtain_dep ⟨E,fn,onto⟩ := countable_surjection_zf_l hZF count ⟨z,(carrier z).mpr ⟨hz,letter⟩⟩
   exact ⟨E,(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l
     (fun x hx => ((carrier x).mp hx).1),
-    fun _ x hx => ((carrier x).mp (fn.output_mem_of_pairMember hx)).2,
+    fun _ x hx => ((carrier x).mp (by chaseₛ)).2,
     fun x hx hU => onto x ((carrier x).mpr ⟨hx,hU⟩)⟩
 
 /-- 重置使奇祖先列为空；已有合法字母直接满足零深度调度。 -/
@@ -85,9 +85,9 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
     have entry : ∃ x, M.mem x X ∧
         ((M.mem i d ∧ Rd_entry_d p x F) ∨ (i = d ∧ Rd_entry_d e x E)) := by
       rcases (succ i).mp hi with hi | eq
-      · obtain_dep ⟨x,hx,px⟩ := fn.2.1 p ((product p).mpr ⟨i,hi,e,he,pair⟩)
+      · chaseₛ [fn, ((product p).mpr ⟨i,hi,e,he,pair⟩)] at p as ⟨x,hx,px⟩
         exact ⟨x,hx,Or.inl ⟨hi,px⟩⟩
-      · obtain_dep ⟨x,hx,ex⟩ := enum.2.1 e he
+      · chaseₛ [enum] at e as ⟨x,hx,ex⟩
         exact ⟨x,hx,Or.inr ⟨hZF.1.eq_of_same_members i d eq,ex⟩⟩
     obtain_dep ⟨x,hx,value⟩ := entry
     balance via [edge.2.2 x hx]
@@ -98,11 +98,11 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     have eq : x = x' := by
       rcases value with ⟨hi,px⟩ | ⟨rfl,ex⟩ <;> rcases value' with ⟨hi',px'⟩ | ⟨eq,ex'⟩
-      · exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 p x x' px px'
+      · chaseₛ
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) d (eq ▸ hi)).elim
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) _ hi').elim
-      · exact (fn0_function_l (ZF.modelsKP hZF) enum).1.2 _ x x' ex ex'
-    exact edge.1.2 x y y' xy (eq.symm ▸ xy')
+      · chaseₛ
+    balance [edge.1.2]
   have law p y : Rd_entry_d p y F' ↔ Td_depth_next_d Ω d F E j p y := by
     change M.PairMember I p y F' ↔ _
     rw [graph]
@@ -125,12 +125,12 @@ theoremₛ Td_depth_d.pick_l {Ω X R U d F z₀}
   classical
   by_cases task : ∃ n i e, M.SuccessorOf d n ∧ M.mem i Ω ∧ M.mem e Ω ∧ Oc_pair_d I i e n
   · obtain_dep ⟨n,i,e,succ,hi,he,code⟩ := task
-    have bound := oc_pair_left_bound_l I hZF hΩ hi he code
+    haveₛ bound := oc_pair_left_bound_l via []
     haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, hΩ.members_areOrdinals (ZF.modelsKP hZF) i hi,
       hΩ.members_areOrdinals (ZF.modelsKP hZF) d table.natural, succ.predecessor_mem]
     obtain_dep ⟨D,product,fn⟩ := table.table
     obtain_dep ⟨p,pair⟩ := (I).total i e
-    obtain_dep ⟨z,hz,pz⟩ := fn.2.1 p ((product p).mpr ⟨i,hid,e,he,pair⟩)
+    chaseₛ [fn, ((product p).mpr ⟨i,hid,e,he,pair⟩)] at p as ⟨z,hz,pz⟩
     refine ⟨z,hz,table.letters p z pz,?_⟩
     intro n' i' e' p' succ' _ _ code' pair'
     have en : n' = n := by

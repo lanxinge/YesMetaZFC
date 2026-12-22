@@ -18,59 +18,59 @@ abbrev DefinableClass (depth : Nat) := Formula 1 (depth + 1)
 namespace DefinableClass
 
 /-- 类公式中代表当前元素的项。 -/
-def element {depth : Nat} : Term (depth + 1) :=
+defₛ element {depth} : Term (depth + 1) :=
   Term.newest
 
 /-- 把一个集合项视为由其元素定义的类。 -/
-def ofSet {depth : Nat} (set : Term depth) : DefinableClass depth :=
+defₛ ofSet {depth} (set : Term depth) : DefinableClass depth :=
   .mem element set.weaken
 
 /-- 全类。 -/
-def universal {depth : Nat} : DefinableClass depth :=
+defₛ universal {depth} : DefinableClass depth :=
   Formula.extensionalEq element element
 
 /-- 类的补。 -/
-def complement {depth : Nat} (collection : DefinableClass depth) :
+defₛ complement {depth} (collection : DefinableClass depth) :
     DefinableClass depth :=
   .neg collection
 
 /-- 类的交。 -/
-def inter {depth : Nat} (left right : DefinableClass depth) :
+defₛ inter {depth} (left right : DefinableClass depth) :
     DefinableClass depth :=
   .conj left right
 
 /-- 类的并。 -/
-def union {depth : Nat} (left right : DefinableClass depth) :
+defₛ union .. (left right) :
     DefinableClass depth :=
   .disj left right
 
 /-- 类的差。 -/
-def diff {depth : Nat} (left right : DefinableClass depth) :
+defₛ diff .. (left right) :
     DefinableClass depth :=
   .conj left (.neg right)
 
 /-- 一个项属于公式定义的类。 -/
-def contains {depth : Nat} (collection : DefinableClass depth)
+defₛ contains .. (collection)
     (term : Term depth) : Formula 1 depth :=
   collection.instantiateTop term
 
 /-- 两个类逐点等价。 -/
-def equal {depth : Nat} (left right : DefinableClass depth) :
+defₛ equal .. (left right) :
     Formula 1 depth :=
   .forallE (.iff left right)
 
 /-- 类包含。 -/
-def subset {depth : Nat} (left right : DefinableClass depth) :
+defₛ subset .. (left right) :
     Formula 1 depth :=
   .forallE (.imp left right)
 
-private def atInnermost {depth : Nat} (collection : DefinableClass depth) :
+private defₛ atInnermost .. (collection) :
     Formula 1 ((depth + 1) + 1) :=
   collection.bind <| Fin.cases Term.newest fun parameter =>
     .bound parameter.succ.succ
 
 /-- Jech 的并类。 -/
-def sUnion {depth : Nat} (collection : DefinableClass depth) :
+defₛ sUnion .. (collection) :
     DefinableClass depth :=
   .existsE <|
     .conj (.mem element.weaken Term.newest)

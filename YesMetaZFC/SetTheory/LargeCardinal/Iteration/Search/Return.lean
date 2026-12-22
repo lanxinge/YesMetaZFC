@@ -50,7 +50,7 @@ theoremₛ Itb_match_d.return_l (tags : It_tag_d J O A p t) (ty : M.TransitiveSe
     (yn : M.mem Y N) (pa : M.mem P N) (qn : M.mem Q N) (ln : M.mem L N) (hn : M.mem H N)
     (ans : Itb_match_d α T J O G A Y P Q L H B)
     (only : ∀ B', Itb_match_d α T J O G A Y P Q L H B' → B' = B) : M.mem B N := by
-  obtain_dep ⟨A',_,_,_,_,rows,all⟩ := itb_search_l k tr ne l solve diag al tn jn on gn
+  obtain_dep ⟨A',_,_,_,_,rows,all⟩ := fillₛ itb_search_l via []
   obtain rfl := k.1.eq_of_same_members A A' fun x => (tags.nodes x).trans (rows.tags.nodes x).symm
   obtain_dep ⟨W,wn,read⟩ := all ty yn pa qn ln hn
   have eq := k.1.eq_of_same_members W B fun i => (read i).trans

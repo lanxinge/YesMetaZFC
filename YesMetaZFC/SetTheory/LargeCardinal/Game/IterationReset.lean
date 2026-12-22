@@ -35,7 +35,7 @@ theoremₛ Tg_reset_native_d.iteration_l
   have below : M.PairMember I (v 14) (ρ.bound 21).val.val (v 1) :=
     Eq.mpr (congrArg (fun z => M.PairMember I (v 14) z (v 1)) (request 14)) low
   haveₛ pad := mid.diagram.elementary via [first.2.2.1 _ _ h.node, h.model, h.model]
-  obtain_dep ⟨y,_,point⟩ := pad.1.1.2.2 (ι.bound 7).val.val (ι.bound 7).val.property
+  chaseₛ [pad.1, (ι.bound 7).val.property] at (ι.bound 7).val.val as ⟨y,_,point⟩
   have fixed : M.PairMember I (ι.bound 7).val.val (ι.bound 7).val.val j₁ :=
     (identity _ _ point).symm ▸ point
   have tree_point : M.PairMember I (a 7) (ρ.bound 19).val.val j₁ :=

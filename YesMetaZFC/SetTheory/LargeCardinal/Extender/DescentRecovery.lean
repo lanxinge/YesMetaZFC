@@ -27,8 +27,8 @@ theoremₛ Es_family_d.lift_trace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
     (lv : InnerModel.Ja_value_d P b V) (agree : Ra_agree_d d V X) (cx : Rd_closed_d X)
     (res : M.IsRestrictionOf I π j V) (seq : Fseq_space_d I ω ζ S)
     (fam : Es_family_d I π d ζ S F) : Eg_trace_d ω d ζ X j F := by
-  have src := ja_generated_source_l Z hw ob lv agree.index
-  have powers := agree.powers_l Z hw ob lv cx
+  haveₛ src := ja_generated_source_l via [agree.index]
+  haveₛ powers := agree.powers_l via []
   intro n nw a inj T tx
   refine (fam.trace_l Z seq X n nw a inj T tx).trans ⟨?_,?_⟩
   · rintro ⟨ar,E,te,ae⟩
@@ -61,17 +61,17 @@ theoremₛ Ew_sample_d.restore_l (sub : ∀ x y, Rd_entry_d x y r → ∃ u, Rd_
     transferₛ from ld via sample.low_map.delta using [sample.low_index,k,KP.limit0_delta_l] reading KP.limit0_sat_l
   have local' : M.IsLimitOrdinal d₀ := by
     transferₛ from ld via donor.delta using [dd,k,KP.limit0_delta_l] reading KP.limit0_sat_l
-  obtain_dep ⟨X₀,A₀,σ,j₀,ext,left,_,_,step,comp⟩ := sample.extend_l Z hw tw cw donor dd sub tx agree low.2.1
+  obtain_dep ⟨X₀,A₀,σ,j₀,ext,left,_,_,step,comp⟩ := fillₛ sample.extend_l via [low.2.1]
   obtain_dep ⟨α,oa,lu⟩ := sample.level
   obtain_dep ⟨β,ob,lx⟩ := ext.level
-  have src := ja_generated_source_l Z hw oa lu (sample.agree.sub _ sample.agree.index)
-  have dst := ja_generated_source_l Z hw ob lx (ext.agree.sub _ ext.agree.index)
+  haveₛ src := ja_generated_source_l via [sample.agree.sub _ sample.agree.index]
+  haveₛ dst := ja_generated_source_l via [ext.agree.sub _ ext.agree.index]
   have high := ((ext.restriction.2 d₀ d).mp dd).2
   have hull := sample.hull.factor_l Z hw src left step dst tx ext.map high comp
   obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw d
   obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq g d₀
-  have base := fam.supports_l Z hw ow lw local'.2.1 ext.agree dst.closed donor dd seq
-  have trace := fam.lift_trace_l Z hw ow lw ext.agree dst.closed ext.restriction seq
+  haveₛ base := fam.supports_l via [local'.2.1, ext.agree, dst.closed]
+  haveₛ trace := fam.lift_trace_l via [ext.agree, dst.closed, ext.restriction]
   obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d₀ d X₀ F
   obtain_dep ⟨J,col,diag,read⟩ := raw.recover_l Z hw ob lx ext.map high tx hull base trace
   exact ⟨X₀,A₀,σ,⟨ext,hull,S,F,G,R,J,seq,fam,base,raw,col,diag,read⟩,

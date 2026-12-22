@@ -22,10 +22,10 @@ theoremₛ Sc_uniform_d.formula_l {ω X R} (hω : M.IsOmega ω) (nx : ∃ x, M.m
     (total : ∀ x, (smdl_structure_l I (R := R) nx).mem x D → ∃ y, φ.denote ρ x y) :
     ∃ F B : (smdl_structure_l I (R := R) nx).Domain, Fn0_d D B F ∧
       ∀ x y, Rd_entry_d x y F → φ.denote ρ x y := by
-  obtain_dep ⟨z, n, G, r, v, program, hv, compile⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
+  obtain_dep ⟨z, n, G, r, v, program, hv, compile⟩ := fillₛ source_compile_l via [I, φ.code.closed]
   have hi k := num_mem_l hZF.1 hω (hv k)
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨a, ha, params⟩ := senv_params_l I hZF hE nx v
     (fun k => (((ρ.push D).push D).bound k).val) inj hi (fun k => (((ρ.push D).push D).bound k).property)
   have ne : v (Fin.succ 0) ≠ v 0 := fun h => Fin.succ_ne_zero 0 (inj h)
@@ -113,16 +113,16 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
     chaseₛ)
   obtainₛ a, fa, comp := ⟪u ∘ b⟫ via (fn0_function_l (ZF.modelsKP hZF) fb), fu
   obtain_dep ⟨A, fA, gA⟩ := capture a (fn0_of_function_l (ZF.modelsKP hZF) fa) (fun n x hnx => by
-    chaseₛ)
-  obtain_dep ⟨G₀, fg₀, gg₀⟩ := closed.at_l I (ZF.modelsKP hZF) hω ext old G fG
-  obtain_dep ⟨G₁, hG₁, hG⟩ := map.1.1.2.2 G₀ (fg₀.mem_l I)
+    balance via [])
+  obtain_dep ⟨G₀, fg₀, gg₀⟩ := fillₛ closed.at_l via [ZF.modelsKP hZF]
+  chaseₛ [map.1, (fg₀.mem_l I)] at G₀ as ⟨G₁, hG₁, hG⟩
   have fg₁ := fg₀.map_l I hZF hω mx my map hw hG
   have evaluate n (hn : M.mem n ω) x (hnx : Rd_entry_d n x z₁) :
       ∃ a F E d, Rf_val_d I Y S x a A ∧ Rf_val_d I Y S x F G₁ ∧ Rd_entry_d n E s ∧
         Rf_fun_d I Y S d F ∧ Rf_val_d I Y S a E F := by
-    obtain_dep ⟨b₀, _, hnb⟩ := fb.2.1 n hn
+    chaseₛ [fb] at n as ⟨b₀, _, hnb⟩
     obtain_dep ⟨E, f, d, a₀, F, hnE, hnf, ff, hba, hfF, value⟩ := (row n b₀).mp (rows n b₀ hnb)
-    obtain_dep ⟨x₀, _, hnx₀⟩ := old.injection.1.2.2 n hn
+    chaseₛ [old.injection] at n as ⟨x₀, _, hnx₀⟩
     have hx := (numeric n x₀ hnx₀ x).mp hnx
     have point := ((gg₀ n x₀ f hnx₀).mp hnf).map_l I hZF hω mx my map hx hfF hG
     obtain_dep ⟨d', _, hdd⟩ := map.1.1.2.2 d (ff.elim fun hd _ => hd)
@@ -133,7 +133,7 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
   let w : N.Domain := ⟨w₁, next.member⟩
   let A₀ : N.Domain := ⟨A, fA.mem_l I⟩
   let G' : N.Domain := ⟨G₁, hG₁⟩
-  let ε : Env N 2 := ⟨Fin.cases A₀ (fun _ => G'), fun _ => w⟩
+  let ε := envₛ[A₀, G']
   let v : Fin 4 → Term 4 := Term.bound
   let χ : BinarySchema 2 := {
     code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[4] ⟪∃ a f,
@@ -154,8 +154,8 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
   obtain_dep ⟨T, Q, fn, choose⟩ := uniform.formula_l I hZF hω my.2.1 w χ ε total
   have fT := (rf_fun_native_l I my.2.1 en w T).mpr ⟨Q, fn⟩
   refine ⟨T.val, fT, fun n x E hnx => ?_⟩
-  have hn := next.injection.1.input_mem_of_pairMember hnx
-  have hx := next.injection.1.output_mem_of_pairMember hnx
+  chaseₛ [next.injection.1] as hn : M.mem n ω
+  chaseₛ [next.injection.1] as hx : M.mem x Y
   have hxw := (next.image x).mpr ⟨n, hn, hnx⟩
   obtain_dep ⟨a₀, F, E₀, d₀, xa, xF, hnE, ff, value⟩ := evaluate n hn x hnx
   have selected y (hxy : Rf_val_d I Y S x y T.val) : y = E₀ := by

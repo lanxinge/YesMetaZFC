@@ -56,15 +56,12 @@ theoremₛ eg_diagonal_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value_d A α 
       ∀ w, M.mem w H → (∀ y, M.mem y χ → (Eg_replay_d ω d χ C H m f w y ↔ M.mem y x)) → False := by
   obtain_dep ⟨U,e,_,tr,hu,ex,fn,onto⟩ := small H hx
   let φ : Delta0UnarySchema 8 := {
-    code := closedₛ eg_diagonal_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
+    code := closedₛ set! (y ω d χ C H m f e) ⟪⌜eg_diagonal_m⌝ₚ(ω, d, χ, C, H, m, f, e, y)⟫
     delta0 := deltaₛ .neg (.existsMem _ (.conj (rd_entry0_delta_l ..) (eg_replay_delta_l ..))) }
   let ρ : Env M 8 := ⟨fun i => [ω,d,χ,C,H,m,f,e].get i,fun _ => X⟩
   have sat y : φ.toUnarySchema.denote ρ y ↔ Eg_diagonal_d ω d χ C H m f e y :=
     readₛ eg_diagonal_sat_l Z.1 ..
-  obtain_dep ⟨x,xx,sep⟩ := ja_separation_l Z oa lx cx φ ρ
-    (Fin.cases wx (Fin.cases dx (Fin.cases cx (Fin.cases Cx (Fin.cases hx (Fin.cases mx
-      (Fin.cases fx (Fin.cases ex (fun i => i.elim0)))))))))
+  obtain_dep ⟨x,xx,sep⟩ := ja_separation_l Z oa lx cx φ ρ (by rowₛ)
   refine ⟨x,xx,fun y h => ((sep y).mp h).1,?_⟩
   intro w wh read
   obtain_dep ⟨y,yw⟩ := onto w (tr H hu w wh)

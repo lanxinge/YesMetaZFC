@@ -36,13 +36,13 @@ private theoremₛ il_pad_function_l (kp : M.Models KP) {w k D F}
   · intro p hp
     rcases (uni p).mp hp with h | h
     · obtain_dep ⟨x,xw,y,yd,xy⟩ := fn.1 p h
-      exact ⟨x,sub x xw,y,yd,xy⟩
+      balance via []
     · obtain_dep ⟨x,xa,y,yw,xy⟩ := (hC p).mp h
-      exact ⟨x,((da x).mp xa).1,y,((hW y).mp yw).symm ▸ wd,xy⟩
+      balance via []
   · intro x xk
     by_cases xw : M.mem x w
     · chaseₛ
-    · exact ⟨w,wd,(law x w).mpr (.inr ⟨xk,xw,rfl⟩)⟩
+    · balance via []
   · intro x _ a ad b bd xa xb
     rcases (law x a).mp xa with xa | ⟨_,xw,ea⟩
     · have xw := (fn.bound_l xa).1
@@ -114,7 +114,7 @@ theoremₛ il_native_precipitous_image_l {ω N d R C b T q κ J w k j}
     Id_precipitous_d (M := smdl_structure_l I (R := T) dst.2.1)
       ⟨w,map.1.1.output_mem_of_pairMember ww⟩ ⟨k,map.1.1.output_mem_of_pairMember kk⟩
       ⟨j,map.1.1.output_mem_of_pairMember jj⟩ := by
-  have kpC := map.native_models_l Z hw src dst kpN
+  haveₛ kpC := map.native_models_l via []
   let A := smdl_structure_l I (R := R) src.2.1
   let B := smdl_structure_l I (R := T) dst.2.1
   transferₛ from prec via map using [kpC.1] reading id_precipitous_sat_l
@@ -174,17 +174,17 @@ private theoremₛ il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C
     (archive : Il_succ_d I ω n X S ζ J' L b C T l)
     (dst) (wf : _root_.WellFounded (smdl_structure_l I (R := S) pre.2.1).mem) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
-  have kX := mq.native_models_l Z hw src pre kp
-  have ground := mh_weak_ground_image_l Z hw src pre mq kp weak
-  have thX := th.map_l I Z hw src pre mq
-  have rankX := (il_local_rank_iff_l Z hw src pre mq kp).mp rank
-  obtain_dep ⟨w,wx,ww⟩ := mq.1.1.2.2 ω wN
+  haveₛ kX := mq.native_models_l via []
+  haveₛ ground := mh_weak_ground_image_l via []
+  haveₛ thX := th.map_l via []
+  have rankX := (fillₛ il_local_rank_iff_l via []).mp rank
+  chaseₛ [mq.1] at ω as ⟨w,wx,ww⟩
   let K := smdl_structure_l I (R := S) pre.2.1
   have wm : K.IsOmega ⟨w,wx⟩ := by transferₛ from wω via mq reading Formula.satisfies_isOmega_iff
-  have idX := il_native_ideal_image_l Z hw src pre mq kζ jJ ideal
+  haveₛ idX := il_native_ideal_image_l via []
   have prX := il_native_precipitous_image_l Z hw src pre mq kp ww kζ jJ prec
-  exact il_succ_external_wf_l Z pre dst archive hw (mq.1.1.output_mem_of_pairMember kζ)
-    (mq.1.1.output_mem_of_pairMember jJ) kX thX ground.sep ground.power wf wm idX prX ground.enum (fun x => by
+  exact il_succ_external_wf_l Z pre dst archive hw (by chaseₛ)
+    (by chaseₛ) kX thX ground.sep ground.power wf wm idX prX ground.enum (fun x => by
       obtain_dep ⟨A,β,F,r⟩ := rankX x
       exact ⟨A,r.1,r.2.1⟩)
 
@@ -205,7 +205,7 @@ theoremₛ il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 
   have wf := before n X S kn pre
   have mq := h.1.elementary z k q c N R n X S zq h.2.2.1.1 kn src pre
   have target := (archive.arrow_l Z).1
-  have good := il_archived_successor_wf_l Z hw src kp weak th rank wω ideal prec pre mq kζ jJ archive target wf
+  haveₛ good := il_archived_successor_wf_l via []
   have eb := h.1.model_function.2 i b' b ib' ib
   balance [il_row_wf_l, eb.symm]
 
@@ -224,9 +224,9 @@ theoremₛ il_lifted_first_bad_limit_l {ω z κ J V c m D N R} {v}
   rcases (h.1.order.ordinal.mem hi).classify Z.1 with empty | ⟨k,_,ks⟩ | lim
   · have eq := Z.1.eq_of_same_members i z (fun x => iff_of_false (empty x) (hz x))
     have eb := h.1.model_function.2 z b c (eq ▸ ib) h.2.2.1.1
-    exact (bad (il_row_wf_l Z src dst eb root)).elim
+    exact (bad (fillₛ il_row_wf_l via [])).elim
   · have ki := ks.predecessor_mem
-    exact (bad (il_lifted_successor_wf_l Z hw h src kp weak th rank wω ideal prec ks (earlier k ki) ib dst)).elim
+    exact (bad (fillₛ il_lifted_successor_wf_l via [earlier k ki])).elim
   · exact lim
 
 /-- 从任一实际坏行选出最早的外部坏行。所选行位于该行或更早处，且必为极限。 -/
@@ -259,7 +259,7 @@ theoremₛ il_lifted_select_bad_limit_l {ω z κ J V c m D N R} {v}
   obtain_dep ⟨j,le,⟨a,B,S,ms,ja,bj⟩,min⟩ := find i ⟨b,C,T,dst,ib,bad⟩
   have good k (kj : M.mem k j) n X U (kn : Rd_entry_d k n (v 4)) (pre : Smdl_d I n X U) :=
     Classical.byContradiction (fun hn => min k kj ⟨n,X,U,pre,kn,hn⟩)
-  have lim := il_lifted_first_bad_limit_l Z hw h src kp weak th rank wω ideal prec hz root ja ms good bj
+  haveₛ lim := il_lifted_first_bad_limit_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

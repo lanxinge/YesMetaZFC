@@ -51,12 +51,12 @@ theoremₛ Dj_succ_copy_d.seed_l (left : Dj_stage_d κ X U) (right : Dj_stage_d 
   obtain_dep ⟨g, _, id', gr⟩ := b.identity_l Z right
   obtain_dep ⟨v, _, fv⟩ := (base.inject_l Z).1.2.2 f fx
   let φ := dj_identity_m (.newest : Term 2) (.bound 1)
-  let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+  let ρ (a b : M.Domain) := envₛ[a, b]
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Dj_identity_d a b := dj_identity_sat_l Z.1 ..
   have eq := base.delta_l Z (p := φ) (.conj (fn0_delta_l ..) (.forallMem _ (rd_entry0_delta_l ..)))
-    (by simp -implicitDefEqProofs [φ]) (ρ κ f) (ρ δ v) (Fin.cases base.move (fun _ => fv))
+    (by closedₛ) (ρ κ f) (ρ δ v) (by rowₛ [base.move, fv])
   have vg := ((sat δ v).mp (eq.mp ((sat κ f).mpr id))).unique_l Z id'
-  exact (cmp κ δ).mpr ⟨f, g, fr, vg ▸ fv, gr⟩
+  balance via []
 
 /-- 临界点在紧邻后继上由恒等类搬运，随后两边的箭头分别固定这两个旧序数。 -/
 theoremₛ Dj_copy_record_d.seeds_l
@@ -85,9 +85,9 @@ theoremₛ Dj_copy_record_d.seeds_l
   have w := (h.stages _ _ _ _ _ _ ti).1
   obtain_dep ⟨_, _, ly⟩ := w.level
   have base : Dj_base_d k x A F y D P p := ⟨l.level, ja_value_trans_l (ZF.models_kpi_l Z) ly,
-    ⟨c, S, d, E, src, dst, copy.stages i p c A F S d D P E ip si.2.2.1 ti.2.2.1 src dst⟩,
+    ⟨c, S, d, E, src, dst, (fillₛ copy.stages .. ip si.2.2.1 ti.2.2.1 src dst)⟩,
     copy.critical i p x y ip ix iy⟩
-  have xy := next.seed_l Z l w base
+  haveₛ xy := next.seed_l via []
   obtain_dep ⟨_, ua⟩ := (s.index_domain u).mp hu
   obtain_dep ⟨_, ub⟩ := (h.index_domain u).mp hu
   obtain_dep ⟨v, ev⟩ := s.map_l hu hn un

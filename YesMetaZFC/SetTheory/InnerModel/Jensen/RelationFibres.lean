@@ -44,7 +44,7 @@ private theoremₛ fibre_l (p : Good P) :
   obtain_dep ⟨R, _, rel⟩ := p
   let φ : BinarySchema 3 := ⟨closedₛ Formula.existsMem (.bound 2)
     (.conj (rd_entry0_m .newest (.bound 1) (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 5)))⟩
-  let ρ : Env M 3 := ⟨Fin.cases L (Fin.cases h.e (fun _ => R)), fun _ => L⟩
+  let ρ := envₛ[L, h.e, R]
   have read a x : φ.denote ρ a x ↔ ∃ b, M.mem b L ∧ Rd_entry_d b x h.e ∧ Rd_entry_d a b R := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
@@ -61,7 +61,7 @@ private theoremₛ fibre_l (p : Good P) :
   refine (((val a _).mp (hp a al)).2 x).trans ⟨?_, ?_⟩
   · intro hx
     obtain_dep ⟨b, bl, bx, ab⟩ := (read a x).mp hx.2
-    exact ⟨b, bl, h.eq_l Z bx, (rel a al b bl).mp ab⟩
+    balance [h.eq_l]
   · rintro ⟨b, bl, rfl, ab⟩
     exact ⟨h.into_l bl, (read a _).mpr ⟨b, bl, h.val b bl, (rel a al b bl).mpr ab⟩⟩
 
@@ -83,9 +83,9 @@ theoremₛ enlarge_l (p)
     obtain_dep ⟨r, rl, test⟩ := old a al
     refine insert r rl _ fun y => ⟨fun yx => ?_, ?_⟩
     · obtain_dep ⟨b, bl, rfl⟩ := h.onto y (h.tr _ xd _ yx)
-      exact ⟨b, bl, rfl, (test b bl).mpr yx⟩
+      balance via []
     · rintro ⟨b, bl, rfl, rb⟩
-      exact (test b bl).mp rb
+      balance [test]
   have part a (al : M.mem a L) : M.MemberSubset (π a) D := by
     intro y ya
     obtain_dep ⟨b, bl, rfl, _⟩ := (row a al y).mp ya
@@ -112,7 +112,7 @@ theoremₛ enlarge_l (p)
     exact ⟨z, zl, eq.trans zb.symm, zb⟩
   have out : Rj_chart_m L G E :=
     ⟨tr, fun z zl => sub _ (h.sub z zl), e, fn, π, val, onto, mem, orig⟩
-  exact ⟨E, out.coded_l Z, sub, insert⟩
+  balance [out.coded_l]
 
 end Rj_chart_m
 

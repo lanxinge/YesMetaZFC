@@ -38,7 +38,7 @@ theoremₛ Imp_d.adjoint_l {a b c d m} (order)
     (hd : M.mem d B) (h : Imp_d I B R a b c) (meet : Meet_d I B R d a m) :
     M.PairMember I d c R ↔ M.PairMember I m b R := by
   apply (h.2 d hd).trans
-  exact ⟨fun all => all m meet,fun bound n hn => meet.unique_l I order hn ▸ bound⟩
+  balance [meet.unique_l]
 
 theoremₛ Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m}
     (ha hb) (neg : Imp_d I B R b z n) (meet : Meet_d I B R a n m) :
@@ -94,7 +94,7 @@ theoremₛ Bh_d.mono_l {B R z C S w F a b a' b'} (hom : Bh_d I B R z C S w F)
     (aa : M.PairMember I a a' F) (bb : M.PairMember I b b' F) (ab : M.PairMember I a b R) :
     M.PairMember I a' b' S := by
   have meet := hom.meet a b a a' b' a' aa bb aa (meet_of_le_l I source.order
-    (hom.function.input_mem_of_pairMember aa) (hom.function.input_mem_of_pairMember bb) ab)
+    (by chaseₛ [hom.function]) (by chaseₛ [hom.function]) ab)
   exact (meet_bounds_d I target.order meet).2
 
 end YesMetaZFC.SetTheory.BooleanZF

@@ -12,7 +12,7 @@ open Definitional.Project Internal Model.Forcing.Internal
 universe u
 variable {H : Structure.{u}} {I : kpair_convention_l.Interpretation H}
 
-noncomputable def Mv_set_extension_d (M N : Mv_code_m I) (B R z : M.native_l.Domain) (G : H.Domain) : Prop :=
+noncomputable defₛ Mv_set_extension_d (M N : Mv_code_m I) (B R z : M.native_l.Domain) (G : H.Domain) : Prop :=
   let U := fun p : M.native_l.Domain => H.mem p.val G
   Generic_d M.native_l B R z U ∧ (∀ p, H.mem p G → H.mem p M.carrier) ∧
     ∃ q, Mv_quotient_d N q (fun t : {t // Name_d M.native_l B t} => t.val.val)
@@ -34,7 +34,7 @@ structure Mv_poset_m (M : Mv_code_m I) (ω : H.Domain) where
 namespace Mv_poset_m
 variable {M : Mv_code_m I} {ω : H.Domain} (P : Mv_poset_m M ω)
 
-noncomputable def generic_d (G : H.Domain) : Prop :=
+noncomputable defₛ generic_d (G) : Prop :=
   H.MemberSubset G P.carrier ∧ (∃ p, H.mem p G) ∧
   (∀ p q, H.mem p G → H.PairMember I p q P.order → H.mem q G) ∧
   (∀ p q, H.mem p G → H.mem q G → ∃ r, H.mem r G ∧
@@ -74,7 +74,7 @@ structure valuation_d (G : H.Domain) (N : Mv_code_m I) (j v : H.Domain) : Prop w
       ∃ t, M.native_l.mem t S ∧ H.PairMember I t.val a.val j ∧ H.PairMember I t.val x.val v) ∧
     ∀ e, N.native_l.mem e f → ∃ a x, KPair_d N.native_l e a x
 
-noncomputable def extension_d (G : H.Domain) (N : Mv_code_m I) : Prop :=
+noncomputable defₛ extension_d (G N) : Prop :=
   ∃ j v, P.valuation_d G N j v
 
 /-- 在当前背景中，每个泛型都有名字求值，且它的每个扩张呈现都满足 ZFC。 -/

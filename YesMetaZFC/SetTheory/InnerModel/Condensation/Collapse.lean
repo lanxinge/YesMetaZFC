@@ -46,15 +46,15 @@ theoremₛ jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C
       have he := (js_value_unique_l hM hd hq).1
       subst D
       exact ⟨c, ha.mem hc, hw⟩
-    · exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD (js_value_mem_l hM ho hbd hd hq)
-    · have hWD := js_value_mem_l hM hb hdb hq hd
-      have sub := (js_end_l hM hb hdb hq hd).1
+    · exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD (fillₛ js_value_mem_l via [])
+    · haveₛ hWD := js_value_mem_l via []
+      have sub := (fillₛ js_end_l via []).1
       obtain_dep ⟨A, hsA, hHull⟩ := jh_successor_l hM (ha.mem hc) hs hw hv
       have hVD := (rd_closure_spec_l hM hHull).2.2 D hD (fun x hx =>
         ((hsA x).mp hx).elim (sub x) (fun he => (hKP.1.eq_of_same_members x W he).symm ▸ hWD))
       exact (KP.mem_irrefl_d hKP D (hVD D hDV)).elim
   · obtain_dep ⟨c, hc, W, hw, hDW⟩ := (jh_limit_l hM hl hv D).mp hDV
-    exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD hDW
+    balance [sat, ih, ha.mem]
 
 theoremₛ jc_cut_l (hM) .. (hC) (hc : M.TransitiveSet C)
     (cover : ∀ x, M.mem x C → Js_access_d C x) : Jc_level_d C := by balance [jc_rud_macro_l, js_cut_l]
@@ -74,14 +74,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def jc_rud_s (k : Rd_sym) : Delta0UnarySchema 3 where
+noncomputable defₛ jc_rud_s (k : Rd_sym) : Delta0UnarySchema 3 where
   code := closedₛ rd_graph_m k (.bound 1) (.bound 2) (.bound 3) .newest
   delta0 := deltaₛ rd_graph_delta_l ..
 
 theoremₛ jc_rud_total_l (hKP : M.Models KP) {C} (hc : M.TransitiveSet C) (hC : Rd_closed_d C)
-    (hn : Nonempty {x : M.Domain // M.mem x C}) (k : Rd_sym) (ρ : Env (rt_model_l C hn) 3) :
+    (hn : Nonempty {x : M.Domain // M.mem x C}) (k) (ρ : Env (rt_model_l C hn) 3) :
     ∃ y, (jc_rud_s k).toUnarySchema.denote ρ y := by
-  obtain_dep ⟨y, hy⟩ := rd_fun_exists_l hKP k (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val
+  obtainₛ y from rd_fun_exists_l hKP k (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val
   have hYC := hC k _ _ _ (ρ.bound 0).property (ρ.bound 1).property (ρ.bound 2).property y hy
   refine ⟨⟨y, hYC⟩, (UnarySchema.denote_iff (jc_rud_s k).toUnarySchema ρ ⟨y, hYC⟩).mpr ?_⟩
   refine_balance [Iff.mpr, rt_model_delta_l, (jc_rud_s k).delta0]
@@ -93,7 +93,7 @@ theoremₛ jc_rud_closed_l (hKP) {B} (hb : M.TransitiveSet B)
     (ht : ∀ k, ∀ ρ : Env (rt_model_l B hn) 3, ∃ y, (jc_rud_s k).toUnarySchema.denote ρ y) : Rd_closed_d B := by
   intro k x y z hx hy hz v hv
   let ρ := envₛ[(rt_model_l B hn) | x, y, z]
-  obtain_dep ⟨w, hw⟩ := ht k ρ
+  obtainₛ w from ht k ρ
   have h := (rt_model_delta_l hb hn (jc_rud_s k).delta0 (ρ.push w)).mp
     ((UnarySchema.denote_iff (jc_rud_s k).toUnarySchema ρ w).mp hw)
   have hr : Rd_fun_d k x y z w.val := by
@@ -103,7 +103,7 @@ theoremₛ jc_rud_closed_l (hKP) {B} (hb : M.TransitiveSet B)
   exact eq.symm ▸ w.property
 
 noncomputable def jc_cover_s : Delta0UnarySchema 1 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+  code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
     (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
       (.conj (KP.ord0_m (.bound 3)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (.conj (js_wit_m (.bound 3) (.bound 2) (.bound 4)) (.mem (.bound 5) (.bound 1))))))))
@@ -123,17 +123,16 @@ theoremₛ jc_cover_total_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a) (h : 
   let hKP := (KPi.models_iff_l.mp hM).1
   have hc := jh_value_transitive_l hM h
   have hC := jh_value_closed_l hM ha h
-  obtain_dep ⟨b, U, R, hb, hu, hUC, hx⟩ := js_rep_access_l hM hC (jh_order_rep_l hM ha h) (ρ.bound 0).val (ρ.bound 0).property
+  obtain_dep ⟨b, U, R, hb, hu, hUC, hx⟩ := fillₛ js_rep_access_l via [jh_order_rep_l hM ha h, (ρ.bound 0).property]
   obtain_dep ⟨p, hp, hpUR⟩ := hu
-  obtain_dep ⟨T, hTC, ht, hpT, hm⟩ := js_state_in_l hM hC hc (js_env_l (ρ.bound 0).val) hb hp hpUR hUC
+  obtain_dep ⟨T, hTC, ht, hpT, hm⟩ := fillₛ js_state_in_l via [js_env_l (ρ.bound 0).val]
   obtain_dep ⟨A, F, hf, hbA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s _ b p T).mp hm
-  have bounds := po_pair_bound_l ht hpT hpUR
+  haveₛ bounds := po_pair_bound_l via []
   refine ⟨⟨T, hTC⟩, (UnarySchema.denote_iff jc_cover_s.toUnarySchema ρ ⟨T, hTC⟩).mpr ?_⟩
   refine_balance [Iff.mpr, rt_model_delta_l, jc_cover_s.delta0]
   apply (Formula.closed_env_l _ jc_cover_s.code.closed
     (ρ := image_env_l (M := rt_model_l C hn) (N := M) Subtype.val (ρ.push ⟨T, hTC⟩))
-    (η := (image_env_l (M := rt_model_l C hn) (N := M) Subtype.val ρ).push T)
-    (funext (Fin.cases rfl (fun _ => rfl)))).mpr
+    (η := (image_env_l (M := rt_model_l C hn) (N := M) Subtype.val ρ).push T) (by rowₛ)).mpr
   apply (UnarySchema.denote_iff jc_cover_s.toUnarySchema _ T).mp
   exact (jc_cover_sat_l hKP _ T).mpr
     ⟨b, ht A hf.domain b hbA, p, hpT, U, bounds.1, R, bounds.2, hb, hpUR, hm, hx⟩
@@ -143,12 +142,12 @@ theoremₛ jc_cover_sound_l (hKP) {B} (hb hn)
     ∀ x, M.mem x B → Js_access_d B x := by
   intro x hx
   let ρ : Env (rt_model_l B hn) 1 := ⟨fun _ => ⟨x, hx⟩, fun _ => ⟨x, hx⟩⟩
-  obtain_dep ⟨T, hT⟩ := ht ρ
+  obtainₛ T from ht ρ
   have hm := (rt_model_delta_l hb hn jc_cover_s.delta0 (ρ.push T)).mp
     ((UnarySchema.denote_iff jc_cover_s.toUnarySchema ρ T).mp hT)
   have hm' : jc_cover_s.toUnarySchema.denote (image_env_l (M := rt_model_l B hn) (N := M) Subtype.val ρ) T.val :=
     (UnarySchema.denote_iff jc_cover_s.toUnarySchema _ T.val).mpr
-      ((Formula.closed_env_l _ jc_cover_s.code.closed (funext (Fin.cases rfl (fun _ => rfl)))).mp hm)
+      ((Formula.closed_env_l _ jc_cover_s.code.closed (by rowₛ)).mp hm)
   obtain_dep ⟨a, _, p, _, U, hUT, R, _, ha, hp, hw, hxU⟩ := (jc_cover_sat_l hKP _ T.val).mp hm'
   have state := (js_state_env_l (js_env_l x) a p).mp ((S1_binary.sat_l _ _ a p).mpr ⟨T.val, hw⟩)
   exact_pack ⟨a, U, R, ha, ⟨p, state, hp⟩, hb T.val T.property U hUT, hxU⟩

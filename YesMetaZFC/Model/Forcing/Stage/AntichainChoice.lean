@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 
 set_predicate Ac_pick_d / ac_pick_m (B R z E F a) in M :=
   ⟪∃ i, (∀ j, j ∈ i ↔ (∃ q, entry_sat_l(j, q, F))) ∧ entry_sat_l(i, a, E) ∧ a ∈ B ∧
-    (¬ Formula.satisfies_extensionalEq_iff_eq(a, z)) ∧ (∀ j, ∀ q, entry_sat_l(j, q, F) →
+    (¬ Formula.satisfies_extensionalEq_iff_eq(a, z)) ∧ (∀ j q, entry_sat_l(j, q, F) →
     (¬ Formula.satisfies_extensionalEq_iff_eq(q, z)) → ¬ cmp_sat_l(B, R, z, a, q))⟫
 
 
@@ -43,12 +43,12 @@ theoremₛ antichain_enum_l {B R z D α E} (O : Cond_order_d M B R z)
   classical
   let ρ : Env M 4 := ⟨fun i => [B,R,z,E].get i,fun _ => z⟩
   let φ : BinarySchema 4 := {
-    code := closedₛ ac_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (a F B R z E) ⟪⌜ac_step_m⌝ₚ(B, R, z, E, F, a)⟫ }
   have sat f a : φ.denote ρ f a ↔ Ac_step_d B R z E f a := readₛ ac_step_sat_l hZF.1 ..
   have functional : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro f _
     by_cases has : ∃ a, Ac_pick_d B R z E f a
-    · obtain_dep ⟨a,ha⟩ := has
+    · obtainₛ a from has
       refine ⟨a,(sat f a).mpr (Or.inl ha),fun b hb => ?_⟩
       exact ((sat f b).mp hb).elim (fun hb => ac_pick_unique_l hZF fn.1 hb ha)
         (fun hb => (hb.1 ⟨a,ha⟩).elim)

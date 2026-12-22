@@ -14,15 +14,15 @@ variable {M : Structure.{u}}
 set_predicate Ex_value_d / ex_value_m (F S A B) in M :=
   ⟪∀ a, a ∈ B ↔ a ∈ S ∧ ∃ U D, jf_entry(a, U, F) ∧ D ∈ U ∧ D ⊆ A⟫
 
-noncomputable def Ex_operator_d (K S F E : M.Domain) : Prop := ∃ P Q, M.IsPowerSetOf P K ∧ M.IsPowerSetOf Q S ∧
+noncomputable defₛ Ex_operator_d (K S F E : M.Domain) : Prop := ∃ P Q, M.IsPowerSetOf P K ∧ M.IsPowerSetOf Q S ∧
   Fn0_d P Q E ∧ ∀ A B, Rd_entry_d A B E ↔ M.mem A P ∧ Ex_value_d F S A B
 
-theoremₛ ex_operator_exists_l (hZF : M.Models ZF) (K S F : M.Domain) : ∃ E, Ex_operator_d K S F E := by
+theoremₛ ex_operator_exists_l (hZF : M.Models ZF) (K S F) : ∃ E, Ex_operator_d K S F E := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ P, hP := ⟪𝒫(K)⟫
-  obtainₛ Q, hQ := ⟪𝒫(S)⟫
+  letₛ P := ⟪𝒫(K)⟫
+  letₛ Q := ⟪𝒫(S)⟫
   let ρ := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push S
-  let φ : BinarySchema 2 := { code := closedₛ ex_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (B A S F) ⟪⌜ex_value_m⌝ₚ(F, S, A, B)⟫ }
   have sat A B : φ.denote ρ A B ↔ Ex_value_d F S A B := readₛ ex_value_sat_l hZF.1 _ _ _ _ _
   obtain_dep ⟨E, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := Q)
     (fun A _ => by
@@ -58,7 +58,7 @@ theoremₛ ex_value_type_l (hE) ..
   intro a ha
   obtain_dep ⟨_, U, T, hu, ht, sub⟩ := (hv a).mp ha
   obtain_dep ⟨m, D, _, hm, hd, hU⟩ := hF.measure a U hu
-  obtain_dep ⟨s, hs⟩ := hU.2.1 T ht
+  obtainₛ s from hU.2.1 T ht
   have e := ((hd s).mp (hU.1.1 T ht s hs)).domain_eq_l hE (hA s (sub s hs))
   exact e ▸ hm
 
@@ -141,7 +141,7 @@ theoremₛ ex_reindex_l (hZF) {ω κ L F S m n q a b U V A B A' B'}
   have e := hZF.1.eq_of_same_members Z B fun s => (hz s).trans (hB s).symm
   subst Z
   exact (ex_value_at_l hZF.1 hF haS ha haV (fun s hs => ((hB s).mp hs).1) heB).trans
-    (hu.trans (ex_value_at_l hZF.1 hF hbS hab.1 hbU hA heA).symm)
+    (hu.trans (fillₛ ex_value_at_l via [hZF.1, hab.1]).symm)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -155,7 +155,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ex_product_d (κ m n l q r A B C : M.Domain) : Prop := ∀ s, M.mem s C ↔ Fn0_d l κ s ∧
+noncomputable defₛ Ex_product_d (κ m n l q r A B C : M.Domain) : Prop := ∀ s, M.mem s C ↔ Fn0_d l κ s ∧
   ∃ a b, M.mem a A ∧ M.mem b B ∧ Cp0_d m l κ q s a ∧ Cp0_d n l κ r s b
 
 set_predicate Ex_product_at_d / ex_product_at_m (κ m n l q r A B s) in M satisfies ex_product_at_read_l :=
@@ -168,9 +168,9 @@ theoremₛ ex_product_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ m n l
   rw [ex_product_at_read_l hE, Ex_product_at_d]
   balance via []
 
-theoremₛ ex_product_exists_l (hZF : M.Models ZF) (κ m n l q r A B : M.Domain) :
+theoremₛ ex_product_exists_l (hZF : M.Models ZF) (κ m n l q r A B) :
     ∃ C, Ex_product_d κ m n l q r A B C := by
-  obtainₛ D, hD := ⟪l ⟶ κ⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  letₛ D := ⟪l ⟶ κ⟫ using (kp_pair_l (ZF.modelsKP hZF))
   obtainₛ C, hc := ⟪s ∈ D | ex_product_at_sat_l(κ, m, n, l, q, r, A, B, s)⟫
   exact ⟨C, fun s => (hc s).trans (and_congr
     ((hD s).trans ⟨by balance [fn0_of_function_l], by balance [fn0_function_l]⟩) Iff.rfl)⟩
@@ -206,16 +206,15 @@ theoremₛ ex_product_l (hZF) {ω κ L F S m n l q r A B C A' B' C'}
       · exact hW.1.2.2.1 C P hC (fun s hs => ((inter s).mp hs).1) (fun s hs => (hD s).mpr (((hp s).mp hs).1))
       · exact hW.1.2.2.1 C Q hC (fun s hs => ((inter s).mp hs).2) (fun s hs => (hD s).mpr (((hq' s).mp hs).1))
     have seed t v (ht : M.mem t ω) (hv : Fn0_d t L v) := (hS v).mpr ⟨t, ht, by balance [fn0_function_l]⟩
-    exact (ex_value_at_l hZF.1 hF (seed l c hl hf) hf hcW typeC heC).trans (meet.trans
+    exact (fillₛ ex_value_at_l via [hZF.1, seed l c hl hf]).trans (meet.trans
       (and_congr (hPU.trans (ex_value_at_l hZF.1 hF (seed m a hm hqa.1) hqa.1 haU hA heA).symm)
         (hQV.trans (ex_value_at_l hZF.1 hF (seed n b hn hrb.1) hrb.1 hbV hB heB).symm)))
   intro c
   constructor
   · intro hc
-    have hf := ex_value_type_l hZF.1 hF typeC heC c hc
-    obtain_dep ⟨a, ha⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hf
-    obtain_dep ⟨b, hb⟩ := cp0_exists_l (ZF.modelsKP hZF) hr hf
-    balance via [(point c hf a b ha hb).mp hc]
-  · chaseₛ
+    haveₛ hf := ex_value_type_l via [hZF.1]
+    obtainₛ a from cp0_exists_l (ZF.modelsKP hZF) hq hf
+    balance [via] via [cp0_exists_l (ZF.modelsKP hZF) hr hf]
+  · balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

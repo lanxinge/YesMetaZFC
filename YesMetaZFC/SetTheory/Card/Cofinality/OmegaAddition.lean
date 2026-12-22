@@ -33,7 +33,7 @@ theoremₛ oa_finite_bound_l {ω δ τ n x} (hω : M.IsOmega ω) (hδ : M.IsLimi
       refine ordinal_down_l (modelsKP hZF) (KP.successor_isOrdinal (modelsKP hZF) (hδ.1.mem haδ) next) hδ.1
         (fun v hv => ((next v).mp hv).elim ((hδ.1.mem hc).transitive a hac v)
           (fun eq => (hZF.1.eq_of_same_members v a eq).symm ▸ hac)) hc
-  exact all n hn x hx
+  balance [all]
 
 /-- 由 `ω` 上集合函数的值域直接给出基数上界。 -/
 private theorem oa_range_cardinal_le {ω B f R κ} (hκ : M.IsOrdinal κ)
@@ -41,7 +41,7 @@ private theorem oa_range_cardinal_le {ω B f R κ} (hκ : M.IsOrdinal κ)
     M.CardinalLessOrEqual I R κ :=
   ordinal_image_bound_l I hZF hκ hle
     ⟨ff.1, ff.2.1, fun i hi => (ff.2.2 i hi).imp fun r e => ⟨(range r).mpr ⟨i, e.2⟩, e.2⟩⟩
-    (fun r hr => ((range r).mp hr).imp fun _ e => ⟨ff.input_mem_of_pairMember e, e⟩)
+    (fun r hr => ((range r).mp hr).imp fun _ e => ⟨by chaseₛ, e⟩)
 
 private theoremₛ oa_omega_range_bound_l .. (hω hδ)
     (bounded : ∀ f R, M.IsSetFunctionFromTo I f ω δ → M.IsRangeOf I R f → M.IsBoundedSubsetOfOrdinal R δ)
@@ -82,7 +82,7 @@ theoremₛ oa_omega_countable_bound_l .. (hω hδ)
       ∀ η, M.IsLimitOrdinal η → M.mem τ η → M.MemberSubset ℓ η := by
   refine_balance [oa_omega_range_bound_l]
   intro f R ff range
-  exact bounded R (fun x hx => ((range x).mp hx).elim fun _ e => ff.output_mem_of_pairMember e)
+  exact bounded R (fun x hx => ((range x).mp hx).elim fun _ e => by chaseₛ)
     (oa_range_cardinal_le hZF I (hω.isOrdinal (ZF.modelsKP hZF)) (exists_inclusionInjection hZF I (fun _ => id)) ff range)
 
 theoremₛ oa_omega_bound_l {ω δ χ τ} (hω hδ)
@@ -103,7 +103,7 @@ theoremₛ oa_omega_size_l {ω τ ℓ ν} (hw)
     obtain_dep ⟨a, ha, uniq⟩ := ordinalAddition_existsUnique hZF I τ (ow.mem hi)
     exact ⟨a, (ordinalAddition_mem_iff hZF I ow sum).mpr (.inr ⟨i, hi, ha⟩), ha, fun b hb => (uniq b hb).symm⟩
   letₛ A := ⟪ranₛ(f)⟫ with range
-  have small := oa_range_cardinal_le hZF I inf.1.1 inf.2 ff range
+  haveₛ small := oa_range_cardinal_le via [inf.1.1, inf.2]
   have union y : M.mem y ℓ ↔ M.mem y τ ∨ M.mem y A :=
     (ordinalAddition_mem_iff hZF I ow sum).trans (or_congr_right
       ⟨fun ⟨i, hi, h⟩ => (range y).mpr ⟨i, (read i y).mpr ⟨hi, h⟩⟩,

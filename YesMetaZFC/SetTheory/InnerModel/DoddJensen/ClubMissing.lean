@@ -27,16 +27,15 @@ theoremₛ Dj_club_top_d.missing_l {F}
     (club : Oc_club_filter_d κ F) (top : Dj_club_top_d k κ F b Y V)
     (sq : M.IsCartesianProduct I Q κ κ) : ¬ Dj_agree_d k ω κ Q Y := by
   intro agree
-  obtain_dep ⟨B,A,_,step,ab,miss,_,_,_,stat,_⟩ := top.split_l C hw wk reg club
+  obtain_dep ⟨B,A,_,step,ab,miss,_,_,_,stat,_⟩ := fillₛ top.split_l via []
   obtain_dep ⟨_,_,cut,it,_⟩ := top
-  have cc := dj_club_cc_l C hw wk reg club cut
+  haveₛ cc := dj_club_cc_l via []
   exact miss (agree A ((it.stage_l Z).successor_core_l C hw no sq agree cc
     (fun x xf => ((club x).mp xf).1) cut step ab (.inl stat.1)) (.inl stat.1))
 
 /-- 在正则点以 club 为测度的完整截断层，已经迫使某个内模型有可测基数。 -/
-theoremₛ Dj_cutoff_d.club_measurable_l {F}
-    (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (club : Oc_club_filter_d κ F) (cut : Dj_cutoff_d k ω κ F V b Y) : Im_measurable_d Z := by
+theoremₛ Dj_cutoff_d.club_measurable_l ..
+    (wk reg club) (cut : Dj_cutoff_d k ω κ F V b Y) : Im_measurable_d Z := by
   apply Classical.byContradiction
   intro no
   rcases dj_club_top_or_measurable_l C hw wk reg club cut.iterable with

@@ -28,16 +28,16 @@ theoremₛ nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y}
   obtainₛ (point) F, hF, graph := ⟪i ∈ ℓ ↦ x ∈ Y | Nm_seed_at_d(ω, ℓ, G, q, f, i, x)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨t, tt, ht⟩ := nm_seed_term_l Z hw oκ wκ ol hi space funs κX
+    obtain_dep ⟨t, tt, ht⟩ := fillₛ nm_seed_term_l via [wκ, hi, funs]
     have tA := (terms t).mpr tt
-    obtain_dep ⟨a, ha, ta⟩ := quot.projection.function.2.1 t tA
-    obtain_dep ⟨x, hx, ax⟩ := fn.2.2 a ha
+    chaseₛ [quot.projection.function] at t as ⟨a, ha, ta⟩
+    chaseₛ [fn] at a as ⟨x, hx, ax⟩
     refine ⟨x, hx, ⟨t, tt, ht, a, ta, ax⟩, ?_⟩
     intro y hy
     obtain_dep ⟨u, ut, hu, b, ub, by₀⟩ := hy
     have tu := (eqv t u).mpr ⟨tA, (terms u).mpr ut, nm_point_compare_l Z funs diag top tt ht hu⟩
     have ab := (quot.projection.kernel_l Z.1 quot.equal ta ub).mpr tu
-    exact fn.1.2 a x y ax (ab.symm ▸ by₀)
+    balance [fn.1.2]
   refine ⟨F,hF,graph,?_⟩
   intro i j x y ij ix jy
   obtain_dep ⟨_,t,tt,ht,a,ta,ax⟩ := (graph i x).mp ix
@@ -47,8 +47,8 @@ theoremₛ nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y}
   have tu : Nm_edge_d Z κ t u := ⟨h,s,h',s',ts,us,fun p pp sc uc m n tm un => by
     obtain_dep ⟨v,iv⟩ := sc k i ki
     obtain_dep ⟨w,jw⟩ := uc l j lj
-    exact (ht.2.2 p v m iv tm).symm ▸ (hu.2.2 p w n jw un).symm ▸ pp.2 i j v w ij iv jw⟩
-  chaseₛ [rel, quot.membership, edge, terms]
+    balance [ht.2.2, hu.2.2, pp.2]⟩
+  balance via [rel, quot.membership, edge, terms]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_NormalSupportSeedTable
@@ -91,10 +91,10 @@ theoremₛ nm_ord_chart_l (hZFC : M.Models ZFC)
     Iff.intro (fun ab => fwd a b ab x y ax by₀) (bwd a b x y ax by₀)
   obtain_dep ⟨k,bk,ek,move⟩ := nm_stage_iso_l Z hw sys limit stage m₁ inj atom
     (fun x => (ran x).trans ((and_iff_right hi).symm.trans (row i x).symm))
-  obtainₛ inv, bi, ci := ⟪invₛ(l)⟫ via bj
+  obtainₛ inv, bi, ci := ⟪invₛ(l)⟫
   have ei := smap_of_iso_l I Z hw my.1 m₁ bi (fun a b x y ax by₀ =>
     (el.relation_l I Z hw m₁ my.1 ((ci a x).mp ax) ((ci b y).mp by₀)).symm)
-  obtainₛ h, fh, ch := ⟪k ∘ inv⟫ via bi.1.1, bk.1.1
+  obtainₛ h, fh, ch := ⟪k ∘ inv⟫
   have bh : M.IsSetBijectionFromTo I h Y X₀ :=
     ⟨⟨fh,fun a b x ax bx => by
       chaseₛ⟩,fun b hb => by
@@ -107,9 +107,9 @@ theoremₛ nm_ord_chart_l (hZFC : M.Models ZFC)
   rintro t x b ⟨a,ta,ax⟩ xb
   obtain_dep ⟨_,v,xv,vb⟩ := (ch x b).mp xb
   have va := bi.1.1.1.2 x v a xv ((ci x a).mpr ax)
-  obtain_dep ⟨u,_,bu⟩ := (fn0_function_l kp limit.projection).2.2 b ((stage.2.1 b).mp (bk.1.1.output_mem_of_pairMember vb)).1
+  chaseₛ [(fn0_function_l kp limit.projection), ((stage.2.1 b).mp (bk.1.1.output_mem_of_pairMember vb)).1] at b as ⟨u,_,bu⟩
   have ht := (t₁ t).mp (q₁.projection.function.bound_l ta).1
-  obtain_dep ⟨v,_,tv⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht sub))
+  chaseₛ [quot.projection.function, ((terms t).mpr (nm_term_mono_l Z ht sub))] at t as ⟨v,_,tv⟩
   exact ⟨u,inj.1.1.2 a v u (send t a v ta tv) (move a b u (va ▸ vb) bu) ▸ tv,bu⟩
 
 /-- 两个标签的规范阶段过渡恰好是同一序数图中已有的有向边。 -/
@@ -132,18 +132,18 @@ theoremₛ nm_ord_arrow_l
   obtain_dep ⟨u,hu,ux⟩ := c₀.2 x (b₀.1.1.input_mem_of_pairMember xa)
   obtain_dep ⟨t,tu⟩ := (q₀.projection.range u).mp hu
   have ht := (t₀ t).mp (q₀.projection.function.bound_l tu).1
-  obtain_dep ⟨v,hv,tv⟩ := q₁.projection.function.2.1 t ((t₁ t).mpr (nm_term_mono_l Z ht sub))
-  obtain_dep ⟨z,hz,vz⟩ := c₁.1.1.2.2 v hv
+  chaseₛ [q₁.projection.function, ((t₁ t).mpr (nm_term_mono_l Z ht sub))] at t as ⟨v,hv,tv⟩
+  chaseₛ [c₁] at v as ⟨z,hz,vz⟩
   have xz := move t x z ⟨u,tu,ux⟩ ⟨v,tv,vz⟩
-  obtain_dep ⟨c,_,zc⟩ := b₁.1.1.2.2 z hz
+  chaseₛ [b₁] at z as ⟨c,_,zc⟩
   obtain_dep ⟨m,tm,am⟩ := old.term t x a ⟨u,tu,ux⟩ xa
   obtain_dep ⟨n,tn,cn⟩ := new.term t z c ⟨v,tv,vz⟩ zc
   have ai := ((s₀.2.1 a).mp (b₀.1.1.output_mem_of_pairMember xa)).2
   have bj := ((s₁.2.1 b).mp (b₁.1.1.output_mem_of_pairMember yb)).2
-  have ac : Rd_entry_d a c F := by chaseₛ [s₁.2, step]
+  chaseₛ [s₁.2, step] as ac : Rd_entry_d a c F
   refine ⟨fun xy => ?_,fun ab => ?_⟩
   · chaseₛ
-  · obtain_dep ⟨w,_,bw⟩ := limit.projection.2.1 b ((s₁.2.1 b).mp (b₁.1.1.output_mem_of_pairMember yb)).1
+  · chaseₛ [limit.projection, ((s₁.2.1 b).mp (b₁.1.1.output_mem_of_pairMember yb)).1] at b as ⟨w,_,bw⟩
     have mn := qfun.2 t m n tm tn
     have mw := ((step a b i j m w ai bj am bw).mp ab).2
     obtain_dep ⟨g,ig,spec,_⟩ := di_projection_l Z sys limit s₁
@@ -182,16 +182,16 @@ theoremₛ nm_frame_iter_l (hZFC)
   refine ⟨H₀,fa,?_,inc⟩
   intro i j c₀ A₀ R₀ c₁ A₁ R₁ succ s₀ s₁
   have atIndex {i c A R} (s : Di_stage_d I B p V i c A R) : M.mem i ℓ := by
-    obtain_dep ⟨x,hx⟩ := s.1.2.1
+    obtainₛ x from s.1.2.1
     exact (sys.index.bound_l ((s.2.1 x).mp hx).2).2
   have hi := atIndex s₀
   have hj := atIndex s₁
   obtain_dep ⟨d,Y,K,s,l,h,left,bh,eh⟩ :=
-    nm_ord_chart_l Z hZFC hw hκ wκ hi ol measure space funs xt source diag terms edge eqv quot sys limit row s₀
+    (fillₛ nm_ord_chart_l via [s₀])
   obtain_dep ⟨d',Y',K',s',l',h',right,bh',eh'⟩ :=
-    nm_ord_chart_l Z hZFC hw hκ wκ hj ol measure space funs xt source diag terms edge eqv quot sys limit row s₁
+    (fillₛ nm_ord_chart_l via [s₁])
   obtain_dep ⟨k,t,κ₀,r,a,J,m,κ₁,U₁,κ',seed,ej,theory,ek,kk,uu,native,kκ,ak,normal,ground⟩ :=
-    nm_stage_iterate_l Z hZFC hw hκ wκ (ol.mem hi) succ reg rank κX uX measure space funs source diag left.model right.model
+    (fillₛ nm_stage_iterate_l via [ol.mem hi, left.model, right.model])
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty,_,_,_⟩ := left.model
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty',my',_,_⟩ := right.model
   have ij := (order i j).mpr ⟨hi,hj,Or.inr succ.predecessor_mem⟩
@@ -208,20 +208,20 @@ theoremₛ nm_frame_iter_l (hZFC)
     have os : M.MemberSubset o i := fun v hv => (empty v hv).elim
     constructor
     · rintro ⟨v,y,b,vy,yb,bz⟩
-      have vx := ej.1.1.input_mem_of_pairMember vy
+      chaseₛ as vx : M.mem v X
       obtain_dep ⟨t,tt,gt⟩ := nm_ground_term_l Z (ℓ := o) hw funs vx
       obtain_dep ⟨x,tx,bx⟩ := left.term t y b ((ground v t y vx (nm_term_mono_l Z tt os) gt).mp vy) yb
       obtain_dep ⟨_,w,bw,wz⟩ := (cone b z).mp bz
       have eq := (fn0_function_l kp limit.projection).1.2 b w x bw bx
       obtain_dep ⟨b',bo,b'x⟩ := (row o x).mpr ⟨ho,t,tt,tx⟩
-      exact ⟨b',bo,(cone b' z).mpr ⟨(limit.projection.bound_l b'x).1,x,b'x,eq ▸ wz⟩⟩
+      balance [limit.projection.bound_l]
     · rintro ⟨b,bo,bz⟩
       obtain_dep ⟨_,x,bx,xz⟩ := (cone b z).mp bz
       obtain_dep ⟨_,t,tt,tx⟩ := (row o x).mp ⟨b,bo,bx⟩
-      obtain_dep ⟨v,vx,eval⟩ := nm_empty_ground_l Z space funs empty tt
+      obtain_dep ⟨v,vx,eval⟩ := fillₛ nm_empty_ground_l via []
       obtain_dep ⟨w,wt,wg⟩ := nm_ground_term_l Z (ℓ := o) hw funs vx
-      obtain_dep ⟨y,hy,vy⟩ := ej.1.1.2.2 v vx
-      obtain_dep ⟨b',_,yb'⟩ := bh.1.1.2.2 y hy
+      chaseₛ [ej.1] at v as ⟨y,hy,vy⟩
+      chaseₛ [bh] at y as ⟨b',_,yb'⟩
       obtain_dep ⟨x',wx',b'x'⟩ := left.term w y b' ((ground v w y vx (nm_term_mono_l Z wt os) wg).mp vy) yb'
       have ⟨f,s,_,ts,_,_⟩ := tt
       obtain_dep ⟨u,r,wr,cf,_⟩ := wg
@@ -232,10 +232,10 @@ theoremₛ nm_frame_iter_l (hZFC)
         obtain_dep ⟨u'',r'',_,wr'',hu,_⟩ := wt
         have fn := (funs u).mp ((kpair_injective_l M wr'' wr).1 ▸ hu)
         have nv := fn.1.2 b n v bn (cf b (fn.input_mem_of_pairMember bn))
-        exact (diag m n).mpr ⟨mv.symm ▸ vx,mv.trans nv.symm⟩⟩
+        balance [diag]⟩
       have eq := (quot.projection.kernel_l Z.1 quot.equal tx wx').mpr
         ((eqv t w).mpr ⟨(quot.projection.function.bound_l tx).1,(quot.projection.function.bound_l wx').1,same⟩)
-      exact_pack ⟨v,y,b',vy,yb',(cone b' z).mpr ⟨(limit.projection.bound_l b'x').1,x',b'x',eq ▸ xz⟩⟩
+      balance [limit.projection.bound_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_NormalSupportOrdinalChart

@@ -44,12 +44,12 @@ structure Tg_reply_language_d (ω e l n τ B V W : M.Domain) (q : Tg_reply_queri
 theoremₛ tg_reply_language_l {ω e l n τ} (hω : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hen : M.mem e n) (hl : M.mem l n) (hτ : M.IsLimitOrdinal τ) :
     ∃ B V W, ∃ q : Tg_reply_queries_d M, Tg_reply_language_d hZF ω e l n τ B V W q := by
-  obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
+  obtainₛ B from ZF.v_exists_l I hZF hτ.1
   letₛ V := ⟪B ∪ ({τ, τ} as a)⟫ with hv
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ := (hv x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨W, pool⟩ := tt_pool_exists_l I hZF hω n V
-  have hw := (tt_constants_finite_l hZF hω hn hτ hB constants).1
+  have hw := (fillₛ tt_constants_finite_l via []).1
   obtain_dep ⟨r, b, h, base⟩ := tg_reply_base_l hZF hω he hen hl
   obtain_dep ⟨hr, hb, hh⟩ := base.scope_l I (ZF.modelsKP hZF) pool hw
   exact_pack ⟨B, V, W, ⟨r, b, h⟩, hn, hen, hl, hτ, hB, constants, pool, hr, hb, hh, base⟩
@@ -71,26 +71,26 @@ theoremₛ Tg_reply_d.read_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R
   obtain_dep ⟨s, v', cut, drop', prefixType⟩ := type.dcp_l hZF hω drop.1 source.pool
   have eq := drop'.unique_l I hZF.1 drop
   subst v'
-  obtain_dep ⟨_, ν, hν, witness⟩ := (ts_subtype_realized_l hZF hω prog hY model prefixType source.limit target.limit subtype.1
-    target.finite source.rank source.constants target.rank target.constants target.pool sub).mp subtype
+  obtain_dep ⟨_, ν, hν, witness⟩ := (fillₛ ts_subtype_realized_l via [source.limit, target.limit, subtype.1,
+    target.finite, source.rank, source.constants, target.rank, target.constants, target.pool]).mp subtype
   obtain_dep ⟨A, d, H, r', f, g, π, hA, lower, realized, ff, fg, graph, orig, bij, perm⟩ := witness
-  obtain_dep ⟨S, _, rS⟩ := realized.tuple.2.1 e target.root_slot
-  obtain_dep ⟨α, _, rα⟩ := realized.tuple.2.1 l target.last_slot
+  chaseₛ [realized.tuple, target.root_slot] at e as ⟨S, _, rS⟩
+  chaseₛ [realized.tuple, target.last_slot] at l as ⟨α, _, rα⟩
   refine_pack ⟨s, v, ν, A, d, H, r', S, α, π, cut, drop, prefixType, hν,
     ⟨A, d, H, r', f, g, π, hA, lower, realized, ff, fg, graph, orig, bij, perm⟩, hA, lower, realized, rS, rα,
     by balance [Iff.mp, target.root.2, v_transitive_l] ,
     by balance [Iff.mp, target.bound.2] ,
     by balance [Iff.mp, target.height.2] , bij, ?_⟩
   intro i j x ji hi
-  have hj := bij.1.1.input_mem_of_pairMember ji
+  chaseₛ as hj : M.mem j n
   constructor
   · intro hx
     have fx := (orig i x hi).mp hx
-    exact (graph j x).mp ((perm j hj x (ff.output_mem_of_pairMember fx)).mpr
-      ⟨i, bij.1.1.output_mem_of_pairMember ji, ji, fx⟩)
+    exact (graph j x).mp ((perm j hj x (by chaseₛ)).mpr
+      ⟨i, by chaseₛ, ji, fx⟩)
   · intro hx
     obtain_dep ⟨i', _, ji', fx⟩ := (perm j hj x (realized.tuple.bound_l hx).2).mp ((graph j x).mpr hx)
-    exact (orig i x hi).mpr (bij.1.1.1.2 j i' i ji' ji ▸ fx)
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -175,7 +175,7 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
       Rd_entry_d e S r' ∧ Rd_entry_d l β r' ∧ Sg_set_d I e l r' g ∧
       Tg_bound_d I δ S β ∧ Tg_height_d β ν ∧ M.mem β α := by
   obtain_dep ⟨s, v, ν, A, d, H, r', T, β, π, cut, drop, _, hν, _, hA, lower, full,
-    first, last, rootT, bound, gap, bij, moved⟩ := reply.read_l hZF hω prog source target hY model type
+    first, last, rootT, bound, gap, bij, moved⟩ := fillₛ reply.read_l via []
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite
   have old i x (hi : M.mem i l) (hx : Rd_entry_d i x s) : x = S ∨ M.mem x g := by
     have hr := ((cut.2 i x).mp hx).2
@@ -190,17 +190,17 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
       exact pair.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF)) bound.1.transitive
   -- 新高度排除全部旧坐标，故原任意排列固定最后一个位置。
   have fixed : Rd_entry_d l l π := by
-    obtain_dep ⟨i, hi, li⟩ := bij.1.1.2.2 l drop.1.predecessor_mem
+    chaseₛ [bij, drop.1.predecessor_mem] at l as ⟨i, hi, li⟩
     rcases (drop.1 i).mp hi with hi | eq
     · exact (newLast i hi ((moved i l β li hi).mpr last)).elim
     · exact hZF.1.eq_of_same_members i l eq ▸ li
   have inside j i (hj : M.mem j l) (ji : Rd_entry_d j i π) : M.mem i l := by
-    rcases (drop.1 i).mp (bij.1.1.output_mem_of_pairMember ji) with hi | eq
+    rcases (drop.1 i).mp (by chaseₛ) with hi | eq
     · exact hi
     · have eqi := hZF.1.eq_of_same_members i l eq
       chaseₛ
   have fixedRoot : Rd_entry_d e e π ∧ T = S := by
-    obtain_dep ⟨i, _, ei⟩ := bij.1.1.2.2 e (on.transitive l drop.1.predecessor_mem e hel)
+    chaseₛ [bij, (on.transitive l drop.1.predecessor_mem e hel)] at e as ⟨i, _, ei⟩
     have hi := inside e i hel ei
     have hx := (moved i e T ei hi).mpr first
     have eq : T = S := (old i T hi hx).elim id (fun hg => by
@@ -226,7 +226,7 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
       have jne : j ≠ e := fun eq => ne (bij.1.1.1.2 e i e (eq ▸ ji) fixedRoot.1)
       exact ⟨j, hjl, jne, (moved i j x ji hi).mp ((cut.2 i x).mpr ⟨hi, ix⟩)⟩
     · rintro ⟨j, hj, ne, jx⟩
-      obtain_dep ⟨i, _, ji⟩ := bij.1.1.2.2 j (on.transitive l drop.1.predecessor_mem j hj)
+      chaseₛ [bij, (on.transitive l drop.1.predecessor_mem j hj)] at j as ⟨i, _, ji⟩
       have hi := inside j i hj ji
       have ine : i ≠ e := fun eq => ne (bij.1.2 j e e (eq ▸ ji) fixedRoot.1)
       exact (set x).mpr ⟨i, hi, ine, ((cut.2 i x).mp ((moved i j x ji hi).mpr jx)).2⟩
@@ -237,6 +237,6 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
     rcases (height ν).mp hν with hνα | eq
     · exact ((v_ordinal_l I hY).mem height.predecessor_mem).transitive ν hνα β hβν
     · exact (eq β).mp hβν
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

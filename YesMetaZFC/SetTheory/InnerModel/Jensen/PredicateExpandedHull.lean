@@ -37,10 +37,9 @@ include hw oa lx sel sp cv wv vx px hull
 theoremₛ Rnm_selection_d.apply_l (th : M.mem t H) (yx : M.mem y X) (ty : Rd_entry_d t y G) :
     M.mem y H := by
   have tr := ja_value_trans_l K lx
-  let test : Formula 1 5 := .conj (kpair0_m .newest (.bound 1) (.bound 2))
-    (kpair0_m (.bound 1) (.bound 4) (.bound 3))
+  let test : Formula 1 5 := set! (p y z u x) ⟪⌜kpair0_m⌝ₚ(p, y, z) ∧ ⌜kpair0_m⌝ₚ(y, x, u)⟫
   have d : test.IsDelta0 := .conj (kpair0_delta_l ..) (kpair0_delta_l ..)
-  have ct : test.FreeClosed := by constructor <;> simp -implicitDefEqProofs
+  have ct : test.FreeClosed := by constructor <;> closedₛ
   let φ : Formula 1 2 := .existsE (.existsE (.existsE (.conj (.mem .newest .newest) (pr_base_m test))))
   have sig : Pr_sigma1_d φ := .existsE (.existsE (.existsE (.bounded (.conj (.predicate _) (.pure d)))))
   have cf : φ.FreeClosed := ⟨⟨rfl,rfl⟩,pr_base_closed_l _ ct⟩
@@ -70,18 +69,18 @@ theoremₛ Rnm_selection_d.apply_l (th : M.mem t H) (yx : M.mem y X) (ty : Rd_en
 theoremₛ Rnm_selection_d.witnesses_l (hs : Spred_d I c X B R) :
     Rnm_witnesses_d k X R H hs.1.2.1 := by
   have tr := ja_value_trans_l K lx
-  have ch := hull.rud_l Z hw oa lx sp sel.closed cv wv vx px
-  have ph := hull.param_l Z hw oa lx sp sel.closed cv wv vx px
+  haveₛ ch := hull.rud_l via [sel.closed]
+  haveₛ ph := hull.param_l via [sel.closed]
   have wh : M.MemberSubset ω H := fun i h => hull.seed_l cv vx _ (wv i h)
   intro d φ pr cf η inside ex
   obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ :=
-    pr_s1_query_l Z hw hs tr hull.sub_l ph pr cf η inside
+    (fillₛ pr_s1_query_l via [hull.sub_l])
   have ah := rd_sformula_mem_l Z hw ch wh ha.1
   have sh := rd_finite_seq_mem_l Z hw ch ph mw fn
   obtain_dep ⟨t,tag⟩ := rd_quad_exists_l k p a i s
-  have th := tag.closed_l k ch ph ah (wh i iw) sh
+  haveₛ th := tag.closed_l via [k, wh i iw]
   have ⟨good,has⟩ := sel.values (hull.sub_l t th) tag ha iw
-  obtain ⟨x,hx⟩ := ex
+  obtainₛ x from ex
   obtain_dep ⟨y,ty⟩ := has ⟨x.val,x.property,(read x).mpr hx⟩
   have ⟨yx,test⟩ := good _ ty
   exact ⟨⟨y,yx⟩,sel.apply_l Z hw oa lx sp cv wv vx px hull th yx ty,(read _).mp test⟩

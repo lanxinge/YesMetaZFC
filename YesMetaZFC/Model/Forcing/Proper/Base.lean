@@ -38,12 +38,12 @@ theoremₛ pr_base_master_l {ω χ H c T d N S B R z X C p} (hω : M.IsOmega ω)
     (hωN : M.mem ω N) (hCN : M.mem C N) (hN : M.CardinalLessOrEqual J N ω)
     (h : Pr_base_d J ω B R z X C) (hpN : M.mem p N) (hpB : M.mem p B) (hz : p ≠ z) :
     ∃ q, Below_d M B R z q p ∧ Mstr_d M B R z N q := by
-  obtainₛ K, hK := ⟪z ∈ N | z ∈ X⟫
-  have hKC := selem_club_mem_l hZFC hω hχ hωχ hH hM hS he hωN hCN hN h.2.1 hK
+  letₛ K := ⟪z ∈ N | z ∈ X⟫
+  haveₛ hKC := selem_club_mem_l via [h.2.1]
   obtain_dep ⟨q, hqp, hq⟩ := h.2.2 K hKC p ((hK p).mpr ⟨hpN, (h.1 p).mpr (Or.inl hpB)⟩) hpB hz
   refine ⟨q, hqp, hq.1, hq.2.1, fun D hDN hd r hr => ?_⟩
   have hDK := (hK D).mpr ⟨hDN, (h.1 D).mpr (Or.inr (fun a ha => (hd.1 a ha).1))⟩
   obtain_dep ⟨s, hsD, hsK, hrs⟩ := hq.2.2 D hDK hd r hr
-  exact ⟨s, hsD, ((hK s).mp hsK).1, hrs⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

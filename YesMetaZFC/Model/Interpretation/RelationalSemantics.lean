@@ -18,7 +18,7 @@ structure Expansion (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) w
   relation : (symbol : σ.RelSymbol) →
     Values (fun sort => M.Carrier (I.sort sort)) (σ.relDomain symbol) → Prop
 
-noncomputable def Expansion.model {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+noncomputable defₛ Expansion.model {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (E : Expansion I M) : Structure.{0, 0, 0, x} σ where
   Carrier sort := M.Carrier (I.sort sort)
   nonempty sort := M.nonempty (I.sort sort)
@@ -32,16 +32,16 @@ structure Realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E
   relation : ∀ symbol args,
     (I.relation symbol).satisfies (templateEnv (mapValues I args)) ↔ E.relation symbol args
 
-noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E : Expansion I M)
-    {sb sf : SortContext σ} {bound free : SortContext τ} (env : Env M bound free)
+noncomputable defₛ sourceEnv .. {M} (E)
+    {sb sf} {bound free} (env : Env M bound free)
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free) : Env E.model sb sf where
   boundVal entry := (bs entry).eval env
   freeVal entry := (fs entry).eval env
 
 @[simp] theoremₛ sourceEnv_weaken {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) {sb sf : SortContext σ} {bound free sorts : SortContext τ}
-    (env : Env M bound free) (values : Values M.Carrier sorts)
-    (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free) :
+    (E) {sb sf : SortContext σ} {bound free sorts : SortContext τ}
+    (env) (values : Values M.Carrier sorts)
+    (bs fs) :
     sourceEnv E (pushBlock env values) (weakenAssignment I sorts bs) (weakenAssignment I sorts fs) =
       sourceEnv E env bs fs := by balance [Env.ext, weakenTerm_eval]
 
@@ -55,7 +55,7 @@ noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
   · intro _ entry
     cases entry with
     | here => rfl
-    | there previous => exact Term.eval_weakenBound env value (bs previous)
+    | there previous => balance [Term.eval_weakenBound]
   · intro _ entry
     exact weakenTerm_eval env (Values.cons value .nil) (fs entry)
 
@@ -146,7 +146,7 @@ theoremₛ formula_correct .. {M}
       balance [hLeft.symm.trans]
     · balance via []
   | neg body ih => balance [not_congr, ih]
-  | conj left right ihLeft ihRight => exact and_congr (ihLeft env bs fs) (ihRight env bs fs)
+  | conj left right ihLeft ihRight => balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
   | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
   | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]

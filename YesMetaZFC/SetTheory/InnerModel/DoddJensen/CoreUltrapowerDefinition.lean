@@ -47,7 +47,7 @@ theoremₛ Dj_core_ultra_d.diagram_l (hw : M.IsOmega ω) (u : Dj_core_ultra_d k 
   · intro x cx
     balance via [u.cover_l C hw cx]
   · let φ : BinarySchema 3 := ⟨closedₛ dj_jump_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
-    let ρ : Env M 3 := ⟨Fin.cases ω (Fin.cases κ (fun _ => V)),fun _ => ω⟩
+    let ρ := envₛ[ω, κ, V]
     exact ⟨3,φ,ρ,fun x y =>
       (show φ.denote ρ x y ↔ Dj_jump0_d k ω κ V x y from readₛ dj_jump_sat_l k ..).trans (dj_jump_iff_l k)⟩
 

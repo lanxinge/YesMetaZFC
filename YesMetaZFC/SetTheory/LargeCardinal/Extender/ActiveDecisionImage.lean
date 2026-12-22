@@ -63,8 +63,8 @@ theoremₛ Eg_ready_d.image_l (nw : M.mem n ω) (nn : Rd_entry_d n n' j₀)
   have tr' := fin.transitive ww tr
   have into := tr' U' ((fin.member uu ww).mp uw)
   have cap := fin.cut ww gg cut
-  have left := keep W' G' tr' (into _ (all p (by simp))) (tz W' wy) cap
-  have right := hold W' G' tr' (into _ (all r (by simp))) (tz W' wy) cap
+  haveₛ left := keep .. tr' (into _ (all p (by simp))) (tz W' wy) cap
+  haveₛ right := hold .. tr' (into _ (all r (by simp))) (tz W' wy) cap
   exact left.trans ((check z (all z (by simp)) oz a (all a (by simp)) inj x xt y yt xd diff).trans
     (not_congr right).symm)
 

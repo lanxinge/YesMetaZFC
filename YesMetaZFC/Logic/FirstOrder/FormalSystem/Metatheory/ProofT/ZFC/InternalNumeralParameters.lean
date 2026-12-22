@@ -28,7 +28,7 @@ theoremₛ numeralValues_prepend {values : Nat → 𝒩.Carrier .set} (hValues)
     NumeralValues 𝒩 (ObjectCodeInstantiation.prepend named values) := by
   intro i
   cases i with
-  | zero => exact ⟨hn, input, hi, hg⟩
+  | zero => balance via []
   | succ i => exact hValues i
 
 theoremₛ numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ collect_choice_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.denote ρ x y) :
     ∃ Y F, M.IsSetFunctionFromTo I F X Y ∧ ∀ x y, M.PairMember I x y F → φ.denote ρ x y := by
-  obtain ⟨Y, hY⟩ := ZF.collection_exists_d (models_zf_l hZFC) φ ρ X ht
+  obtainₛ Y from ZF.collection_exists_d (models_zf_l hZFC) φ ρ X ht
   balance via [uniformize_formula_l I hZFC φ ρ hY]
 
 end YesMetaZFC.SetTheory.ZFC

@@ -51,7 +51,7 @@ private theoremₛ rth_verify_l (aθ : M.mem α θ) (ly : Ja_value_d A α Y) (wy
   have tr := ja_value_trans_l K ly
   have cl := (ja_value_closed_l K oy ly).1
   have yx := ja_value_trans_l K lx _ (ja_value_mem_l K aθ ly lx)
-  have sy := ja_nat_subset_l Z hw ly wy
+  haveₛ sy := ja_nat_subset_l via []
   have read {a p t} (ay : M.mem a Y) (py : M.mem p Y) (tab : Rth_table_d k ω c X θ n a p t)
       (z) (zy : M.mem z Y) : M.mem z t ↔ ∃ v, M.mem v P ∧ Rd_triple_d v a p z := by
     constructor
@@ -87,11 +87,11 @@ theoremₛ Rth_level_d.closed_l (cl : Ra_closed_d H X) : Ra_closed_d D X := by
   obtain_dep ⟨P,row⟩ := ra_cut_exists_l k H Y
   have px := cl.2 Y yx P row
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ rth_verify_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (w Y P) ⟪⌜rth_verify_m⌝ₚ(Y, P, w)⟫
     delta0 := deltaₛ rth_verify_delta_l .. }
-  let η : Env M 2 := ⟨Fin.cases Y (fun _ => P),fun _ => X⟩
+  let η := envₛ[Y, P]
   have sat w : ψ.toUnarySchema.denote η w ↔ Rth_verify_d Y P w := readₛ rth_verify_sat_l k ..
-  obtain_dep ⟨V,vx,read⟩ := ja_separation_l Z lim.1 lx ux ψ η (Fin.cases yx (fun _ => px))
+  obtain_dep ⟨V,vx,read⟩ := ja_separation_l Z lim.1 lx ux ψ η (by rowₛ)
   have eq : V = W := Z.1.eq_of_same_members V W fun w => (read w).trans
     ((and_congr_right fun wu => (sat w).trans
       (rth_verify_l Z hw lim lx ht lev plot aθ ly (ja_value_trans_l K ly U uy w wu) row).symm).trans

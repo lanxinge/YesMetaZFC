@@ -31,7 +31,7 @@ variable {t P F V d S v : D.Domain}
   (rows : ∀ i f, Rd_entry_d i f G → M.mem f F.val)
 include w inf hd right fix ov vd desc rows
 
-theoremₛ Dj_window_hit_d.exclude_l {a E : D.Domain}
+theoremₛ Dj_window_hit_d.exclude_l {a E}
     (reg : D.IsRegularCardinal J a) (wa : M.mem ω a.val) (hh : H_d J a E)
     (left : Dj_frame_d k κ E.val δ Y r) (ok : M.IsOrdinal κ) (wk : M.mem ω κ)
     (lower : Dj_support_bound_d k ω κ r P.val δ b) (bv : M.MemberSubset b v.val)
@@ -45,7 +45,7 @@ theoremₛ Dj_window_hit_d.exclude_l {a E : D.Domain}
   have dst := image_smem_l e im.inj im.full l k w.model
   obtain_dep ⟨L,fn⟩ := desc.2.1
   obtain_dep ⟨U,u,R,sub,elem,small,vu,tu,pu,cut,gu,rh⟩ :=
-    hit.union_l C hw reg wa hh h chain tv dst kv point ov.transitive fn inf ((hd.2 _ ov).mp vd)
+    (fillₛ hit.union_l via [ov.transitive, (hd.2 _ ov).mp vd])
   obtain_dep ⟨N,p,j,c,Q,tr,iso,bij,inv,src,map⟩ := selem_collapse_l Z hw tv dst sub elem
   have mem x y a b (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) : M.mem x y ↔ M.mem a b :=
     (iso.member a b x y ((inv a x).mp xa) ((inv b y).mp yb)).symm
@@ -59,9 +59,9 @@ theoremₛ Dj_window_hit_d.exclude_l {a E : D.Domain}
     · intro xk
       obtain_dep ⟨y,yu,xy⟩ := bij.1.1.2.2 x (tr k' kn x xk)
       have yk := (cut y).mpr ⟨yu,(mem _ _ _ _ xy move).mp xk⟩
-      exact (bij.1.2 x y y xy (fixed y yk)).symm ▸ yk
+      chaseₛ
     · intro xk
-      exact (mem _ _ _ _ (fixed x xk) move).mpr ((cut x).mp xk).2
+      balance [mem]
   subst k'
   obtain_dep ⟨a',_,at'⟩ := bij.2 t.val tu
   obtain_dep ⟨P',_,pp⟩ := bij.2 P.val pu

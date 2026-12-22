@@ -14,7 +14,7 @@ variable {σ : Signature.{u, v, w}}
 set_option autoImplicit false
 
 /-- 参数列占据替换的整个自由槽位，不再依赖尾部变量上下文。 -/
-noncomputable def Arguments.substitution {bound free : SortContext σ} :
+noncomputable defₛ Arguments.substitution {bound free} :
     {slots : SortContext σ} → Arguments σ bound free slots →
       VariableSubstitution σ slots bound free
   | _, .nil => VariableSubstitution.empty
@@ -35,7 +35,7 @@ noncomputable def Arguments.substitution {bound free : SortContext σ} :
         VariableSubstitution σ (sort :: slots) bound free) := rfl
 
 /-- 参数列占据替换的前缀槽位，剩余槽位由给定映射处理。 -/
-noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
+noncomputable defₛ Arguments.substitutionWith {bound free tail}
     (rest : VariableSubstitution σ tail bound free) :
     {slots : SortContext σ} → Arguments σ bound free slots →
       VariableSubstitution σ (slots ++ tail) bound free
@@ -43,8 +43,8 @@ noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
   | _, .cons head remaining =>
       VariableSubstitution.cons head (remaining.substitutionWith rest)
 
-@[subst_free] theoremₛ Arguments.substitutionWith_nil_m {bound free tail}
-    (rest : VariableSubstitution σ tail bound free) :
+@[subst_free] theoremₛ Arguments.substitutionWith_nil_m ..
+    (rest) :
     ((Arguments.nil : Arguments σ bound free []).substitutionWith rest :
       VariableSubstitution σ ([] ++ tail) bound free) =
       (rest : VariableSubstitution σ ([] ++ tail) bound free) := rfl
@@ -58,7 +58,7 @@ noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
         VariableSubstitution σ (sort :: slots ++ tail) bound free) := rfl
 
 /-- 仅关闭指定前缀；列表头是最内层的新增自由槽。 -/
-noncomputable def Formula.existsFreePrefix {bound free : SortContext σ} :
+noncomputable defₛ Formula.existsFreePrefix {bound free} :
     (slots : SortContext σ) → Formula σ bound (slots ++ free) → Formula σ bound free
   | [], body => body
   | sort :: remaining, body => existsFreePrefix remaining (body.existsFreeTop sort)

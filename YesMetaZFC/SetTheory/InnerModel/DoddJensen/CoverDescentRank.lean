@@ -46,9 +46,9 @@ theoremₛ Dj_down_d.limit_l (oa : M.IsOrdinal α)
 /-- 将 K 中给出的函数图重新读作 K 模型中的函数。 -/
 theoremₛ dj_function_read_l {a b h} (fn : Fn0_d a.val b.val h.val) :
     D.IsSetFunctionFromTo J h a b := by
-  let ρ : Env D 3 := ⟨Fin.cases a (Fin.cases b (fun _ => h)), fun _ => a⟩
+  let ρ := envₛ[a, b, h]
   have im := dj_core_inner_l Z ω
-  have abs := delta0_image_l Subtype.val im.inj im.full (fn0_delta_l .newest (.bound 1) (.bound 2)) ρ
+  haveₛ abs := delta0_image_l .. im.inj im.full (fn0_delta_l .newest (.bound 1) (.bound 2)) ρ
   exact fn0_function_l l ((fn0_sat_l W.1 ρ .newest (.bound 1) (.bound 2)).mp
     (abs.mpr ((fn0_sat_l Z.1 _ _ _ _).mpr fn)))
 
@@ -66,15 +66,14 @@ private theoremₛ dj_short_cofinal_l {a r c} (rk : M.mem r.val κ)
     (kf : Dj_core_d k ω f) (fn : Fn0_d κ a.val f) :
     ∃ b P, M.mem b a.val ∧ M.mem P U ∧ ∀ i, M.mem i P → ∃ y, M.mem y b ∧ Rd_entry_d i y f := by
   have im := dj_core_inner_l Z ω
-  have seq := KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full cf.isSetFunctionFromTo
+  haveₛ seq := KP.kp_function_from_to_image_l via [k, im.inj, im.full, cf.isSetFunctionFromTo]
   let ρ : Env M 3 := ⟨Fin.cases a.val (Fin.cases f (fun _ => c.val)), fun _ => f⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ dj_cof_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (t i α f g) ⟪⌜dj_cof_test_m⌝ₚ(α, f, g, i, t)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   have sat i t : φ.denote ρ i t ↔ Dj_cof_test_d a.val f c.val i t := readₛ dj_cof_test_sat_l Z.1 ..
-  obtain_dep ⟨R, cr, rel⟩ := Dj_core_d.relation_l Z hw v.property r.property φ ρ
-    (Fin.cases a.property (Fin.cases kf (fun _ => c.property)))
+  obtain_dep ⟨R, cr, rel⟩ := Dj_core_d.relation_l Z hw v.property r.property φ ρ (by rowₛ [a.property, kf, c.property])
   have sub : M.MemberSubset R Q := by
     intro p pr
     obtain_dep ⟨i, ik, t, tr, tag, _⟩ := (rel p).mp pr
@@ -103,7 +102,7 @@ private theoremₛ dj_short_cofinal_l {a r c} (rk : M.mem r.val κ)
   obtain_dep ⟨_, _, b, ba, _, tb, _⟩ := get i iw
   refine ⟨b, W₀, ba, wu, fun m mw => ?_⟩
   obtain_dep ⟨x, _, y, _, mx, ty, xy⟩ := get m mw
-  exact ⟨x, seq.1.2 t y b ty tb ▸ xy, mx⟩
+  chaseₛ
 
 /-- 最小下降界在 K 中的共尾度恰为临界点。 -/
 theoremₛ Dj_descent_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
@@ -139,6 +138,6 @@ theoremₛ Dj_descent_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
     exact ⟨y.val, yc, KP.kp_edge_image_l l k Subtype.val im.inj im.full iy⟩
   · obtain_dep ⟨c, seq⟩ := cf.hasCofinalSequence
     obtain_dep ⟨b, P, ba, pu, bound⟩ := dj_short_cofinal_l Z hw h u sq agree rk seq (core f fy) fn
-    exact (high f fy b ba P pu bound).elim
+    exact (fillₛ high via []).elim
 
 end YesMetaZFC.SetTheory.InnerModel

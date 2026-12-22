@@ -86,8 +86,8 @@ theoremₛ Wc_iso_d.graph_l .. (h) : Wc_graph_d A R F := by
 theoremₛ Wc_iso_d.extensional_l (hE) .. (h) :
     Wc_ext_d A R := by
   intro a ha b hb same
-  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a ha
-  obtain_dep ⟨y, hy, hby⟩ := h.function.2.1 b hb
+  chaseₛ [h.function] at a as ⟨x, hx, hax⟩
+  chaseₛ [h.function] at b as ⟨y, hy, hby⟩
   have sub {a b x y} (ha : M.mem a A) (hb : M.mem b A) (hx : M.mem x B) (hy : M.mem y B)
       (hax : Rd_entry_d a x F) (hby : Rd_entry_d b y F)
       (same : ∀ z, M.mem z A → (Rd_entry_d z a R ↔ Rd_entry_d z b R)) : M.MemberSubset x y := by
@@ -97,18 +97,18 @@ theoremₛ Wc_iso_d.extensional_l (hE) .. (h) :
     balance [Iff.mp, h.member, ((same z hz).mp ((h.member z hz a ha v hvB x hx hzv hax).mpr hv))]
   have eq : x = y := hE.eq_of_same_members x y (fun v =>
     ⟨by balance [sub] , sub hb ha hy hx hby hax (fun z hz => (same z hz).symm) v⟩)
-  exact h.injective a ha b hb y hy (eq ▸ hax) hby
+  balance [h.injective]
 
 /-- 对非空子集取像，再从其成员极小元回拉原关系的极小元；仅需 KP。 -/
 theoremₛ Wc_iso_d.well_founded_l (hKP) .. (h) :
     Wf_rel_d A R := by
   intro Y hs ⟨a, ha⟩
   obtainₛ Z, read := ⟪x ∈ B | ∃ a ∈ Y, rd_entry0_sat_l(a, x, F)⟫ via₀ hKP
-  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
+  chaseₛ [h.function] at a as ⟨x, hx, hax⟩
   obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
   obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
-  obtain_dep ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
+  chaseₛ [h.function] at c as ⟨v, hv, hcv⟩
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
     ((h.member c (hs c hc) b (hs b hb) v hv y hyB hcv hby).mp hcb)
 
@@ -119,7 +119,7 @@ theoremₛ Wc_iso_d.unique_l (hZF : M.Models ZF) {A R B C F G}
   have sub {B C F G} (h : Wc_iso_d A R B F) (g : Wc_iso_d A R C G) : M.MemberSubset B C := by
     intro x hx
     obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
-    obtain_dep ⟨y, hy, hay⟩ := g.function.2.1 a ha
+    chaseₛ [g.function] at a as ⟨y, hy, hay⟩
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
@@ -128,8 +128,8 @@ theoremₛ Wc_iso_d.graph_unique_l (hZF) {A R B C F G}
     (h g) : F = G := by
   apply h.function.ext_l hZF.1 g.function
   intro a ha
-  obtain_dep ⟨x, _, hax⟩ := h.function.2.1 a ha
-  obtain_dep ⟨y, _, hay⟩ := g.function.2.1 a ha
+  chaseₛ [h.function] at a as ⟨x, _, hax⟩
+  chaseₛ [g.function] at a as ⟨y, _, hay⟩
   exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 

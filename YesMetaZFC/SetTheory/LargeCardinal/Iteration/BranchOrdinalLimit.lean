@@ -41,9 +41,9 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
   letₛ O := ⟪a ∈ C | ∃ i x, It_ov_d(B, Q, q, i, x, a)⟫ with spec
   have read a : M.mem a O ↔ ∃ i x, It_ov_d B Q q i x a := (spec a).trans
     ⟨And.right, fun ⟨i, x, hi, ord, hx, u, up, ua⟩ =>
-      ⟨fn.output_mem_of_pairMember ua, i, x, hi, ord, hx, u, up, ua⟩⟩
+      ⟨by chaseₛ, i, x, hi, ord, hx, u, up, ua⟩⟩
   have tag {i x} (hi : M.mem i B) (hx : Ep_at_d Q i x) : ∃ u, KPair_d M u i x ∧ M.mem u A := by
-    obtain_dep ⟨u,hu⟩ := (I).total i x
+    obtainₛ u from (I).total i x
     exact ⟨u,hu,(s.tags.nodes u).mpr ⟨i,x,hi,hu,hx⟩⟩
   have val i x (hi : M.mem i B) (ord : M.IsOrdinal x) (hx : Ep_at_d Q i x) : ∃ a, It_ov_d B Q q i x a := by
     obtain_dep ⟨u,hu,uA⟩ := tag hi hx
@@ -59,8 +59,8 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
       (a = b ↔ x = y) ∧ (Rd_entry_d a b V ↔ M.mem x y) := by
     obtain_dep ⟨hi,_,xx,u,up,ua⟩ := hx
     obtain_dep ⟨_,_,yy,v,vp,vb⟩ := hy
-    have uA := fn.input_mem_of_pairMember ua
-    have vA := fn.input_mem_of_pairMember vb
+    chaseₛ as uA : M.mem u A
+    chaseₛ as vA : M.mem v A
     have ui := (s.tags.index u i x up).mpr uA
     have vi := (s.tags.index v i y vp).mpr vA
     refine ⟨((limit.kernel u v a b ua vb).trans (s.system.eq_at_l ui vi)).trans
@@ -68,7 +68,7 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
     have rel := (limit.relation u v a b ua vb).trans
       ((s.system.rel_at_l ui vi (s.system.identity u uA) (s.system.identity v vA)).trans
         (s.tags.relation_l up vp))
-    obtain_dep ⟨c,hc⟩ := (d.model_domain i).mp (br.subset i hi)
+    obtainₛ c from (d.model_domain i).mp (br.subset i hi)
     obtain_dep ⟨X,S,m,tr⟩ := models i c hc
     have xX := stage hc xx X S m.1.1
     have yX := stage hc yy X S m.1.1
@@ -81,23 +81,23 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
   have move i j g x y a (hj : M.mem j B) (hg : It_map_d G i j g) (xy : Rd_entry_d x y g)
       (hx : It_ov_d B Q q i x a) : It_ov_d B Q q j y a := by
     obtain_dep ⟨hi,ord,_,u,up,ua⟩ := hx
-    obtain_dep ⟨c,hc⟩ := (d.model_domain i).mp (br.subset i hi)
-    obtain_dep ⟨e,he⟩ := (d.model_domain j).mp (br.subset j hj)
+    obtainₛ c from (d.model_domain i).mp (br.subset i hi)
+    obtainₛ e from (d.model_domain j).mp (br.subset j hj)
     obtain_dep ⟨X,S,m,tr⟩ := models i c hc
     obtain_dep ⟨Y,W,m',tr'⟩ := models j e he
-    have map := d.elementary i j g c X S e Y W hg hc he m.1 m'.1
-    have hx' : Ep_at_d Q j y := ⟨e,Y,W,he,m'.1.1,map.1.1.output_mem_of_pairMember xy⟩
+    haveₛ map := d.elementary .. hg hc he m.1 m'.1
+    have hx' : Ep_at_d Q j y := ⟨e,Y,W,he,m'.1.1,by chaseₛ⟩
     obtain_dep ⟨v,vp,vA⟩ := tag hj hx'
-    obtain_dep ⟨b,_,vb⟩ := fn.2.2 v vA
-    have uv := (s.arrows u v i j x y up vp).mpr ⟨fn.input_mem_of_pairMember ua,vA,g,hg,xy⟩
+    chaseₛ [fn] at v as ⟨b,_,vb⟩
+    have uv := (s.arrows u v i j x y up vp).mpr ⟨by chaseₛ,vA,g,hg,xy⟩
     have eq := limit.commute_l s.system uv ua vb
-    exact_pack ⟨hj,map.ordinal_l Z hw tr tr' m m' xy ord,hx',v,vp,eq.symm ▸ vb⟩
+    exact_pack ⟨hj,(fillₛ map.ordinal_l via []),hx',v,vp,eq.symm ▸ vb⟩
   have raise {i j x a} (hj : M.mem j B) (ij : Rd_entry_d i j L) (hx : It_ov_d B Q q i x a) :
       ∃ y, It_ov_d B Q q j y a := by
-    obtain_dep ⟨g,hg⟩ := d.map_l Z ((ls i j).mp ij).2.2
+    obtainₛ g from d.map_l Z ((ls i j).mp ij).2.2
     obtain_dep ⟨c,X,S,hc,m⟩ := d.model_l Z (br.subset i hx.1)
     obtain_dep ⟨e,Y,W,he,m'⟩ := d.model_l Z (br.subset j hj)
-    obtain_dep ⟨y,_,xy⟩ := (d.elementary i j g c X S e Y W hg hc he m m').1.1.2.2 x (stage hc hx.2.2.1 X S m.1)
+    chaseₛ [(d.elementary i j g c X S e Y W hg hc he m m').1, (stage hc hx.2.2.1 X S m.1)] at x as ⟨y,_,xy⟩
     exact ⟨y,move i j g x y a hj hg xy hx⟩
   have lin : M.IsSetCodedLinearOrder I V O := by
     refine ⟨limit.graph,⟨?_,?_⟩,?_⟩
@@ -110,8 +110,8 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
       obtain_dep ⟨k,t,ht⟩ := (read c).mp hc
       obtain_dep ⟨l,hl,il,jl⟩ := s.system.order.directed i j hx.1 hy.1
       obtain_dep ⟨m,hm,lm,km⟩ := s.system.order.directed l k hl ht.1
-      obtain_dep ⟨u,hu⟩ := raise hm (s.system.order.trans i l m il lm) hx
-      obtain_dep ⟨v,hv⟩ := raise hm (s.system.order.trans j l m jl lm) hy
+      obtainₛ u from raise hm (s.system.order.trans i l m il lm) hx
+      obtainₛ v from raise hm (s.system.order.trans j l m jl lm) hy
       obtain_dep ⟨w,hw'⟩ := raise hm km ht
       exact (same m u w a c hu hw').2.mpr (hw'.2.1.transitive v ((same m v w b c hv hw').2.mp bc)
         u ((same m u v a b hu hv).2.mp ab))
@@ -119,8 +119,8 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
       obtain_dep ⟨i,x,hx⟩ := (read a).mp ha
       obtain_dep ⟨j,y,hy⟩ := (read b).mp hb
       obtain_dep ⟨k,hk,ik,jk⟩ := s.system.order.directed i j hx.1 hy.1
-      obtain_dep ⟨u,hu⟩ := raise hk ik hx
-      obtain_dep ⟨v,hv⟩ := raise hk jk hy
+      obtainₛ u from raise hk ik hx
+      obtainₛ v from raise hk jk hy
       rcases hu.2.1.trichotomy Z.1 hv.2.1 (KP.difference_exists_d (ZF.modelsKP Z))
         (KP.intersection_exists_d (ZF.modelsKP Z) u v) with eq | lt | gt
       · exact .inl (((same k u v a b hu hv).1.mpr (Z.1.eq_of_same_members u v eq)) ▸ fun _ => Iff.rfl)
@@ -130,16 +130,16 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
   intro i hi a ha
   obtain_dep ⟨j,x,hx⟩ := (read a).mp ha
   obtain_dep ⟨k,hk,ik,jk⟩ := s.system.order.directed i j hi hx.1
-  obtain_dep ⟨y,hy⟩ := raise hk jk hx
-  obtain_dep ⟨f,hf⟩ := d.map_l Z ((ls i k).mp ik).2.2
+  obtainₛ y from raise hk jk hx
+  obtainₛ f from d.map_l Z ((ls i k).mp ik).2.2
   obtain_dep ⟨c,ci⟩ := (d.model_domain i).mp (br.subset i hi)
   obtain_dep ⟨e,ek⟩ := (d.model_domain k).mp (br.subset k hk)
   obtain_dep ⟨X,S,m,_⟩ := models i c ci
   obtain_dep ⟨Y,W,m',_⟩ := models k e ek
   obtain_dep ⟨u,hu,ou,v,uv,yv⟩ := cofinal i k f hf c e X S Y W ci ek m.1.1 m'.1.1
     y (stage ek hy.2.2.1 Y W m'.1.1) hy.2.1
-  obtain_dep ⟨b,hb⟩ := val i u hi ou ⟨c,X,S,ci,m.1.1,hu⟩
-  exact ⟨u,b,hb,(same k y v a b hy (move i k f u v b hk hf uv hb)).2.mpr yv⟩
+  obtainₛ b from val i u hi ou ⟨c,X,S,ci,m.1.1,hu⟩
+  balance via []
 
 private set_predicate It_ot_value_d / it_ot_value_m (f q v) in M :=
   ⟪∃ n u, rd_entry0_sat_l(n,u,f) ∧ rd_entry0_sat_l(u,v,q)⟫
@@ -154,19 +154,19 @@ theoremₛ It_ordinal_trace_d.bad_range_l {ω B Q G f q O V} (hw)
   letₛ A := ⟪a ∈ O | It_ot_value_d(f, q, a)⟫ with read
   have project {n u} (nu : Rd_entry_d n u f) : ∃ i x a, It_ov_d B Q q i x a ∧ KPair_d M u i x ∧ Rd_entry_d u a q := by
     obtain_dep ⟨i,x,c,X,R,hi,p,ord,hc,cp,hx⟩ := trace.2.1 n u nu
-    obtain_dep ⟨a,ha⟩ := lim.value i x hi ord ⟨c,X,R,hc,cp,hx⟩
+    obtainₛ a from lim.value i x hi ord ⟨c,X,R,hc,cp,hx⟩
     obtain_dep ⟨v,vp,va⟩ := ha.2.2.2
     have eq := (I).unique vp p
     exact_pack ⟨i,x,a,ha,p,eq ▸ va⟩
   refine ⟨A,fun a ha => ((read a).mp ha).1,?_,?_⟩
   · obtain_dep ⟨n,_,hn⟩ := hw.1.1
-    obtain_dep ⟨u,_,nu⟩ := F.2.2 n hn
+    chaseₛ [F] at n as ⟨u,_,nu⟩
     obtain_dep ⟨i,x,a,ha,_,ua⟩ := project nu
     exact ⟨a,(read a).mpr ⟨(lim.carrier a).mpr ⟨i,x,ha⟩,n,u,nu,ua⟩⟩
   · intro a ha
     obtain_dep ⟨_,n,u,nu,ua⟩ := (read a).mp ha
-    obtain_dep ⟨m,su,hm⟩ := hw.1.2 n (F.input_mem_of_pairMember nu)
-    obtain_dep ⟨v,_,mv⟩ := F.2.2 m hm
+    obtain_dep ⟨m,su,hm⟩ := hw.1.2 n (by chaseₛ)
+    chaseₛ [F] at m as ⟨v,_,mv⟩
     obtain_dep ⟨i,x,a',ha',up,ua'⟩ := project nu
     obtain_dep ⟨j,y,b,hb,vp,vb⟩ := project mv
     have eq := lim.function.2 u a' a ua' ua
@@ -175,7 +175,7 @@ theoremₛ It_ordinal_trace_d.bad_range_l {ω B Q G f q O V} (hw)
     obtain_dep ⟨ei,ex⟩ := kpair_injective_l M up₀ up
     obtain_dep ⟨ej,ey⟩ := kpair_injective_l M vp₀ vp
     subst i₀ j₀ x₀ y₀
-    have ht := lim.move i j g x t a hb.1 hg xt ha'
+    haveₛ ht := lim.move via [hb.1]
     exact ⟨b,(read b).mpr ⟨(lim.carrier b).mpr ⟨j,y,hb⟩,m,v,mv,vb⟩,(lim.same j y t b a hb ht).2.mpr yt⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

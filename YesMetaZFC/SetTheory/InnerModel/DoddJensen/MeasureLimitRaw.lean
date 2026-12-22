@@ -46,7 +46,7 @@ theoremₛ dj_tag_mem_l (k) {α Q A p R D i c X S V u v x y}
   have hx := (ep_at_read_l hq ic stage.1.1).mp (tags.at_l (tags.projection.bound_l ui).1 ux)
   have hy := (ep_at_read_l hq ic stage.1.1).mp (tags.at_l (tags.projection.bound_l vi).1 vy)
   exact (and_congr (dj_tag_rel_l tags hq ic stage.1.1 ux vy ui vi) sep).trans
-    ((spred_read_l (kp_pair_l k) k stage x y).2.trans ((and_iff_right hx).trans (and_iff_right hy)))
+    ((fillₛ spred_read_l .. k stage x y).2.trans ((and_iff_right hx).trans (and_iff_right hy)))
 
 theoremₛ dj_limit_raw_l (Z : M.Models ZF) {α L Q G}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
@@ -63,16 +63,16 @@ theoremₛ dj_limit_raw_l (Z : M.Models ZF) {α L Q G}
     (fun i j => ⟨fun e => ⟨(ord.bound i j e).1, (ord.bound i j e).2, e⟩, fun e => e.2.2⟩)
   obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
   have nonempty : ∃ z, M.mem z A := by
-    obtain_dep ⟨i, hi⟩ := ne
+    obtainₛ i from ne
     obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp hi
     obtain_dep ⟨X, S, mx⟩ := h.models i c ic
-    obtain_dep ⟨x, hx⟩ := mx.2.1
+    obtainₛ x from mx.2.1
     obtain ⟨z, zi⟩ := I.total i x
     exact ⟨z, (sys.tags.nodes z).mpr ⟨i, x, hi, zi, c, X, S, ic, mx.1, hx⟩⟩
   obtain_dep ⟨q, C, S, lim, classes⟩ := di_canonical_limit_l k sys.system
-  obtain_dep ⟨u, hu⟩ := nonempty
-  obtain_dep ⟨b, hb, _⟩ := lim.projection.2.1 u hu
-  obtain ⟨c, hc⟩ := I.total C S
+  obtainₛ u from nonempty
+  chaseₛ [lim.projection] at u as ⟨b, hb, _⟩
+  obtainₛ c from I.total C S
   have sm : Smdl_d I c C S := ⟨hc, ⟨b, hb⟩, lim.graph, lim.bounded⟩
   obtain_dep ⟨E, mem⟩ := di_mem_exists_l k C S
   refine ⟨A, p, H, R, q, c, C, S, E, sys, lim, classes,

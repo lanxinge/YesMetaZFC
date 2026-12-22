@@ -27,22 +27,22 @@ noncomputable def rename_m (r : VariableRenaming P Q) : {s : Z2.sort_m} → Expr
   | .num, t => t.rename (.map VariableRenaming.id r)
   | .set, φ => φ.renameFree (VariableRenaming.lift r)
 
-noncomputable def wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) :=
+noncomputable defₛ wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) :=
   fun v => rename_m (VariableRenaming.weaken N) (b v)
 
-noncomputable def cons_m {s : Z2.sort_m} (e : Expr_m P s) (b : Params_m Γ P) : Params_m (s :: Γ) P
+noncomputable defₛ cons_m {s} (e : Expr_m P s) (b) : Params_m (s :: Γ) P
   | _, .here => e
   | _, .there v => b v
 
-noncomputable def lift_m (b : Params_m Γ P) : Params_m (.num :: Γ) (N :: P) :=
-  cons_m (s := .num) (Term.fvar .here) (wk_m b)
+noncomputable defₛ lift_m (b) : Params_m (.num :: Γ) (N :: P) :=
+  cons_m (s := .num) vₘ[.here] (wk_m b)
 
 end Params_m
 
 open Params_m
 variable {Γ Δ : SortContext τ} {P : SortContext σ}
 
-noncomputable def term_m (b : Params_m Γ P) (f : Params_m Δ P) :
+noncomputable defₛ term_m (b : Params_m Γ P) (f : Params_m Δ P) :
     {s : Z2.sort_m} → Term τ Γ Δ s → Expr_m P s
   | _, .bvar v => b v
   | _, .fvar v => f v
@@ -56,15 +56,15 @@ noncomputable def eq_m : {s : Z2.sort_m} → Expr_m P s → Expr_m P s → OpenF
   | .num, t, u => .equal t u
   | .set, φ, ψ => (Formula.iff φ ψ).forallFreeTop N
 
-noncomputable def formula_m {Γ Δ : SortContext τ} {P : SortContext σ}
-    (b : Params_m Γ P) (f : Params_m Δ P) (φ : Formula τ Γ Δ)
+noncomputable defₛ formula_m {Γ Δ} {P}
+    (b f) (φ : Formula τ Γ Δ)
     (h : arith_m φ) : OpenFormula σ P :=
   match φ, h with
   | .falsum, _ => .falsum
   | .truth, _ => .truth
   | .rel .mem (.cons t (.cons X .nil)), _ => (term_m b f X).instantiateFreeTop (term_m b f t)
   | .equal t u, _ => eq_m (term_m b f t) (term_m b f u)
-  | .neg φ, h => .neg (formula_m b f φ h)
+  | .neg φ, h => ¬ₘ (formula_m b f φ h)
   | .conj φ ψ, h => .conj (formula_m b f φ (Bool.and_eq_true_iff.mp h).1)
       (formula_m b f ψ (Bool.and_eq_true_iff.mp h).2)
   | .disj φ ψ, h => .disj (formula_m b f φ (Bool.and_eq_true_iff.mp h).1)

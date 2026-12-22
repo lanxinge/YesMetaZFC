@@ -186,7 +186,7 @@ private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a 
   · rintro ⟨w, V, S, E, b, p, T, D, hist, cut, hw, check, least, value⟩
     obtain_dep ⟨d, od, hV⟩ := (ja_order_seg_cert_l Z oa hC V.property old).mp ⟨b, p, T, D, hist⟩
     have tv := (ra_order_coherence_l K od hV).1
-    have init := ra_order_inside_l K od ob hV ord V.property
+    haveₛ init := ra_order_inside_l via [V.property]
     have eq {y} (hy : M.mem y V.val) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
       k tv init.1 hy (trace V.property cut)
     refine ⟨w.val, w.property, (eq hw).mpr check, fun y hy => ?_, value⟩
@@ -201,7 +201,7 @@ private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a 
       (and_congr_right fun hy => marks y (tr V vC y hy))
     have eC := amen.2 V vC E cut
     have tv := (ra_order_coherence_l K od hV).1
-    have init := ra_order_inside_l K od ob hV ord vC
+    haveₛ init := ra_order_inside_l via []
     have eq {y} (hy : M.mem y V) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
       k tv init.1 hy (trace vC cut')
     exact ⟨⟨w, wC⟩, ⟨V, vC⟩, ⟨S, sC⟩, ⟨E, eC⟩, b, p, T, D, hist, cut', wV,
@@ -227,7 +227,7 @@ theoremₛ pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L}
     simp only [pr_skw_m, rt_exists_m, pr_skw_body_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       pr_osc_sat_l k hs tr, pr_cut_term_sat_l _ k hs tr, pr_sw_min_sat_l k hs tr]
     rfl
-  exact read.trans (ra_sw_segment_l Z oa hC ob ord same same (ja_value_closed_l K oa hC))
+  balance [read.trans, ra_sw_segment_l, ja_value_closed_l]
 
 /-- 任意槽位上的证书等价于同一张选值图的原证书。 -/
 theoremₛ pr_skw_body_read_l (Z) {A B α β c C R L}
@@ -308,7 +308,7 @@ theoremₛ Ra_sw_val_d.unique_l {k} {A C L u a i s x y}
   rcases (wo.linear.2.2 p pC q qC).imp_left (k.1.eq_of_same_members p q) with rfl | lt | lt
   · obtain_dep ⟨_, _, _, _, px⟩ := hx
     obtain_dep ⟨_, _, _, _, py⟩ := hy
-    exact (kpair_injective_l M px py).1
+    chaseₛ
   · exact (qm p lt hp).elim
   · exact (pm q lt hq).elim
 
@@ -349,7 +349,7 @@ theoremₛ Ra_sw_val_d.realizes_l (Z : M.Models ZF) {ω A α B c C R L u a i s n
     have strict t (ht : Rd_entry_d t p L) (tQ : Q t) : False := by
       have cert := tQ
       obtain ⟨z, inC, pack, _, _⟩ := cert
-      have tC := rd_tuple_mem_l k cl pack inC
+      haveₛ tC := rd_tuple_mem_l via []
       rcases (least t ((mem t).mpr ⟨tC, tQ⟩)).imp_left (k.1.eq_of_same_members p t) with e | lt
       · exact wo.linear.2.1.1 t tC (e ▸ ht)
       · exact wo.linear.2.1.1 t tC (wo.linear.2.1.2 t tC p pC t tC ht lt)
@@ -371,7 +371,7 @@ theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
         ∀ y : {y // M.mem y C}, Formula.satisfies (ρ.push y) pr_skw_m → y = x) := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  have level := ja_value_congr_l K oa hC same
+  haveₛ level := ja_value_congr_l via []
   obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa level
   have wo := (ra_order_coherence_l K ob hL).2.1
   have read (x : {y // M.mem y C}) := pr_skw_read_l Z oa level ob hL hs (fun _ _ => Iff.rfl) (ρ.push x)

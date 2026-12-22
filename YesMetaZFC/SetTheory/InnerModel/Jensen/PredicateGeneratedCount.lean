@@ -30,7 +30,7 @@ private theoremₛ ja_sw_operation_l {B b V} (ob : M.IsOrdinal b) (lb : Ja_value
           Ra_sw_val_d k A X L u a i s v → Rd_entry_d q v J := by
   obtain_dep ⟨P,pb,sq⟩ := ja_prod_l k (ja_value_closed_l K ob lb).1 xb xb
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_sw_edge_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (w A X L) ⟪⌜ra_sw_edge_m⌝ₚ(A, X, L, w)⟫
     delta0 := by
       rw [Definitional.ClosedFormula.erase_of_open]
       refine .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) ?_))
@@ -38,8 +38,7 @@ private theoremₛ ja_sw_operation_l {B b V} (ob : M.IsOrdinal b) (lb : Ja_value
       exact .conj (kpair0_delta_l ..) (.conj (rd_triple0_delta_l ..) (ra_sw_val0_delta_l ..)) }
   let e : Env M 3 := ⟨fun i => [A,X,L].get i,fun _ => X⟩
   have sat w : φ.denote e w ↔ Ra_sw_edge_d k A X L w := readₛ ra_sw_edge_sat_l k ..
-  obtain_dep ⟨J,jb,read⟩ := ja_separation_l Z ob lb pb φ e
-    (Fin.cases ab (Fin.cases xb (Fin.cases lo (fun i => i.elim0))))
+  obtain_dep ⟨J,jb,read⟩ := ja_separation_l Z ob lb pb φ e (by rowₛ)
   have decode q v (qv : Rd_entry_d q v J) :
       ∃ u a i s, Rd_quad_d q u a i s ∧ Ra_sw_val_d k A X L u a i s v := by
     obtain_dep ⟨w,tag,wj⟩ := qv
@@ -49,7 +48,7 @@ private theoremₛ ja_sw_operation_l {B b V} (ob : M.IsOrdinal b) (lb : Ja_value
   refine ⟨J,jb,⟨?_,?_⟩,?_⟩
   · intro w wj
     obtain_dep ⟨q,_,v,_,tag⟩ := (sq w).mp ((read w).mp wj).1
-    exact ⟨q,v,tag⟩
+    balance via []
   · intro q v z qv qz
     obtain_dep ⟨_,_,_,_,tag,a⟩ := decode q v qv
     obtain_dep ⟨_,_,_,_,tag',b⟩ := decode q z qz
@@ -64,7 +63,7 @@ variable (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kx : M.mem κ X)
 include hw lim kx
 
 theoremₛ Ra_generated_d.number_l {α B b r} (oa : M.IsOrdinal α)
-    (lx : Ja_value_d A α X) (ob : M.IsOrdinal b) (lb : Ja_value_d A b B) (xb : M.mem X B)
+    (lx : Ja_value_d A α X) (ob) (lb : Ja_value_d A b B) (xb)
     (bound : ∀ i, M.mem i r → M.mem i κ ∨ i = κ) (gen : Ra_generated_d k ω A X r p) :
     ∃ f, M.mem f B ∧ M.IsSetInjectionFromTo I f X κ := by
   obtain_dep ⟨V,a,L,T,cut,o,order,seed,hull⟩ := gen
@@ -90,12 +89,11 @@ theoremₛ Ra_generated_d.number_l {α B b r} (oa : M.IsOrdinal α)
     (fun h => (bound y h).imp_right Or.inl) (fun eq => .inr (.inr eq)))) _ x xx
   refine ⟨sub,?_⟩
   intro u us d n F z form i iw b bw s fs y yx val
-  have ds := rd_sformula_mem_l Z hw rud nat form.1
+  haveₛ ds := rd_sformula_mem_l via [form.1]
   have ss := rd_finite_seq_mem_l Z hw rud us bw fs
   obtain_dep ⟨q,t,pair,triple⟩ := rd_quad_exists_l k u d i s
   have ts := rud .opair i s i (nat i iw) ss (nat i iw) t (rd_opair_value_l Z.1 pair)
   have qs := rud .triple u d t us ds ts q (rd_triple_value_l Z.1 triple)
-  exact eval q qs y yx (call q u d i s t y (sub _ qs) (sub _ us) (sub _ ds) (sub _ (nat i iw))
-    (sub _ ss) (sub _ ts) yx pair triple val)
+  balance [eval]
 
 end YesMetaZFC.SetTheory.InnerModel

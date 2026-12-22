@@ -30,15 +30,14 @@ theoremₛ allNatural_satisfies {free : SetContext} (env : Env 𝒩 [] free) (co
   change (¬ ∃ values, (∀ i, mem 𝒩 (values i) (w 𝒩)) ∧ ¬ body.satisfies (boundEnv env count values)) ↔ _
   simp only [not_exists, not_and, Classical.not_not]
 
-noncomputable def RankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
+noncomputable defₛ RankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
     (plan : Plan) (phase : Nat) (input : 𝒩.Carrier .set) : Prop :=
   ∀ tag ∈ plan.tags, plan.phase tag = phase → ∀ values : Fin (plan.width tag) → 𝒩.Carrier .set,
     (∀ i, mem 𝒩 (values i) (w 𝒩)) → values (plan.slot tag) = input →
       Witness (ObjectHorn.step rules) (node 𝒩 tag (List.ofFn values)) →
         HornProv 𝒩 rules (node 𝒩 tag (List.ofFn values))
 
-theoremₛ rankedAt_satisfies (rules : List ObjectHorn.Rule) (plan : Plan) (phase : Nat)
-    (input : 𝒩.Carrier .set) :
+theoremₛ rankedAt_satisfies (rules plan phase input) :
     (ObjectHornRanking.atPhase ReducedProofPresentation.presentation.graph rules plan phase).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔ RankedAt 𝒩 rules plan phase input := by
   simp only [ObjectHornRanking.atPhase, allOf_satisfies, List.forall_mem_map, List.mem_filter,
@@ -98,7 +97,7 @@ theoremₛ ranked_frame_values (h𝒩 plan) {n} (values : Fin n → 𝒩.Carrier
     rw [← he]
     simp only [List.getElem?_ofFn, Fin.isLt, dite_eq_left, Option.getD_some]
 
-noncomputable def RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (plan : Plan) : Prop :=
+noncomputable defₛ RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules plan) : Prop :=
   ∀ rule ∈ rules, ∀ values : Fin rule.arity → 𝒩.Carrier .set,
     (∀ i, mem 𝒩 (values i) (w 𝒩)) →
     (∀ i, mem 𝒩 (values i) (suc 𝒩 (exprValue 𝒩 values rule.head))) →
@@ -134,12 +133,12 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
           have hFields : ∀ v ∈ List.ofFn fields, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hf i
           obtain_dep ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hPremises⟩ :=
-            rule_cases_bounds h𝒩 rules (node_natural h𝒩 tag hFields) hGraph
+            (fillₛ rule_cases_bounds via [node_natural h𝒩 tag hFields])
           have hShape := hShapes rule hRule
-          obtain_dep ⟨head, hh, hValue, hRank⟩ := ranked_frame_values h𝒩 plan values hv rule.head hShape.1
+          obtain_dep ⟨head, hh, hValue, hRank⟩ := fillₛ ranked_frame_values via [hShape.1]
           have hHeadFields : ∀ v ∈ List.ofFn head, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hh i
-          obtain_dep ⟨hTag, hList⟩ := PureSourceCodingInversion.node_injective h𝒩 hFields hHeadFields (hHead.trans hValue)
+          obtain_dep ⟨hTag, hList⟩ := fillₛ PureSourceCodingInversion.node_injective via [hHead.trans hValue]
           subst tag
           have hRankInput : exprValue 𝒩 values (rankExpr plan rule.head) = input := by
             rw [hRank]
@@ -151,7 +150,7 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
           rw [hHead]
           refine_balance [horn_rule_bounded_values]
           intro premise hp
-          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
+          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := fillₛ ranked_frame_values via [hShape.2 premise hp]
           rw [hChild]
           have hGraphChild := hChild ▸ hPremises premise hp
           rcases hDecrease rule hRule values hv hBounds hGuards hPremises premise hp with hPhaseLess | ⟨hPhaseEq, hLess⟩
@@ -163,7 +162,7 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
       intro input hi
       balance [Iff.mp, rankedAt_satisfies, hAll]
   obtain_dep ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
-  obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
+  obtain_dep ⟨fields, hf, hValue, _⟩ := fillₛ ranked_frame_values via [(hShapes rule hRule).1]
   rw [he.trans hValue] at hg ⊢
   balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 

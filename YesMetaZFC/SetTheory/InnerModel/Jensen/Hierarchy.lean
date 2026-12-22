@@ -12,12 +12,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def jh_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
+noncomputable defₛ jh_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
 set_predicate Jh_value_d / jh_value_m (a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s jh_op_s).schema] (rowₛ[], a, Y, a)⟫
 
 noncomputable def J_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Jh_value_d a Y
-theoremₛ jh_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Jh_value_d a Y := by
+theoremₛ jh_value_exists_l (hM : M.Models KPi) (a) : ∃ Y, Jh_value_d a Y := by
   obtain ⟨Y, hy⟩ := rc_value_exists_l hM jh_op_s (jh_env_l a) (jh_op_total_l hM _) (jh_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hy⟩
 
@@ -41,8 +41,8 @@ theoremₛ jh_value_equation_l (hM) .. (hy) (t : M.Domain) :
   constructor
   · rintro ⟨Z, hz, ht⟩
     obtain_dep ⟨X, hx, hs⟩ := (hp Z).mp hz
-    obtain ⟨b, hb⟩ := (hr X).mp hx
-    exact_pack ⟨b, ((he b X).mp hb).1, X, (hv b X).mp ((he b X).mp hb).2, Z, hs, ht⟩
+    obtainₛ b from (hr X).mp hx
+    balance via []
   · rintro ⟨b, hb, X, hx, Z, hs, ht⟩
     exact ⟨Z, (hp Z).mpr ⟨X, (hr X).mpr ⟨b, (he b X).mpr ⟨hb, (hv b X).mpr hx⟩⟩, hs⟩, ht⟩
 

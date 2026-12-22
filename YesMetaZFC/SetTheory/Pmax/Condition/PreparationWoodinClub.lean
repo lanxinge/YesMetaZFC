@@ -26,12 +26,12 @@ theoremₛ co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D}
     Formula.satisfies_cardinalLessOrEqual_iff(X, ω) ∧ ∃ Y ∈ D, Co_shell_intersect_d(X, H, Y)⟫ using I
   refine ⟨C,⟨fun X h => ⟨((spec X).mp h).1,((spec X).mp h).2.1⟩,?_,?_⟩,spec⟩
   · intro A AK aω
-    obtainₛ Y, hY := ⟪z ∈ A | z ∈ H⟫
+    letₛ Y := ⟪z ∈ A | z ∈ H⟫
     obtain_dep ⟨f,inj⟩ := aω
     obtainₛ _, inc := ⟪Y ↪ A⟫ using I via (fun x h => ((hY x).mp h).1)
     obtain_dep ⟨B,bD,yB⟩ := club.unbounded Y (fun x h => ((hY x).mp h).2)
       (ZF.exists_compositionInjection Z I inc inj)
-    obtainₛ X, hX := ⟪A ∪ B⟫
+    letₛ X := ⟪A ∪ B⟫
     have ⟨bH,bω⟩ := club.members B bD
     have xK : M.MemberSubset X K := fun x h => ((hX x).mp h).elim (AK x) (fun h => HK x (bH x h))
     have meet : Co_shell_intersect_d X H B := fun x =>
@@ -43,7 +43,7 @@ theoremₛ co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D}
     obtainₛ (point) g, fg, edges := ⟪a ∈ ω ↦ Y ∈ D | ∃ s, Rd_entry_d(a, s, f) ∧ Co_shell_intersect_d(s, H, Y)⟫ using I
     case value =>
       intro n hn
-      obtain_dep ⟨s,sC,ns⟩ := ff.2.2 n hn
+      chaseₛ [ff] at n as ⟨s,sC,ns⟩
       obtain_dep ⟨Y,_,hY⟩ := ((spec s).mp sC).2.2
       refine ⟨Y, ?_, ⟨s,ns,hY⟩, ?_⟩
       · obtain_dep ⟨B,bD,bs⟩ := ((spec s).mp (ff.output_mem_of_pairMember ns)).2.2
@@ -62,8 +62,8 @@ theoremₛ co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D}
     have gu : Cc_union_d I g Y := fun x => ⟨fun hx => by
       obtain_dep ⟨xX,xH⟩ := (hy x).mp hx
       obtain_dep ⟨n,s,ns,xs⟩ := (un x).mp xX
-      have hn := ff.input_mem_of_pairMember ns
-      obtain_dep ⟨W,_,nw⟩ := fg.2.2 n hn
+      chaseₛ as hn : M.mem n ω
+      chaseₛ [fg] at n as ⟨W,_,nw⟩
       obtain_dep ⟨t,nt,wt⟩ := readG nw
       exact ⟨n,W,nw,(wt x).mpr ⟨ff.1.2 n s t ns nt ▸ xs,xH⟩⟩,
       fun ⟨n,W,nw,xw⟩ => by
@@ -95,10 +95,10 @@ theoremₛ co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C}
   · obtain ⟨X,xC,rfl⟩ := (ef C X).mp xc
     obtain_dep ⟨xH,f,fn⟩ := club.members X xC
     exact ⟨sub.mpr xH,e f,image_injection_l e ei ef fn⟩
-  · obtain_dep ⟨A,aH,aω,rfl⟩ := no_new_countable_l O Z g hw dist bg e ev ef xH xω
+  · obtain_dep ⟨A,aH,aω,rfl⟩ := fillₛ no_new_countable_l via [xω]
     obtain_dep ⟨X,xc,ax⟩ := club.unbounded A aH aω
     exact ⟨e X,mem.mpr xc,sub.mpr ax⟩
-  · obtain ⟨f,fn,rfl⟩ := no_new_functions_l O Z g dist bg e ev ef ff
+  · obtain ⟨f,fn,rfl⟩ := fillₛ no_new_functions_l via [ff]
     have inc₀ : Cc_increasing_d I f := fun n m X Y nm nx my =>
       sub.mp (inc (e n) (e m) (e X) (e Y) (mem.mpr nm)
         (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZF₀.1 n X f |>.mp nx)
@@ -135,7 +135,7 @@ theoremₛ co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K 
   let P := ZF.modelsKP Z
   let I := kp_pair_l P
   obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
-  have hA := map.1.1.input_mem_of_pairMember image
+  chaseₛ as hA : M.mem H A
   obtain_dep ⟨C₀,c₀,read₀⟩ := co_shell_club_pull_l CM hw HK d
   letₛ T := ⟪(∅[M] as u) ∪ {τ}⟫
   have tK : M.MemberSubset T K := fun x hx =>
@@ -144,7 +144,7 @@ theoremₛ co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K 
     ZF.exists_inclusionInjection Z I (fun x hx => (hu x hx).elim)
   obtain_dep ⟨C₁,c₁,r₁⟩ := cc_club_above_l I Z hw c₀ tK (ZF.countable_insert_l I Z hw uω hT)
   let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
-  let φ : UnarySchema 3 := {code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 3)}
+  let φ : UnarySchema 3 := {code := closedₛ set! (y _ x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
   have read x y : φ.denote ((ρ.push x).push x) y ↔ Rd_entry_d x y i :=
     readₛ rd_entry0_sat_l Z.1 _ (.bound 2) .newest (.bound 3)
   obtain_dep ⟨C,c,r⟩ := ZFC.bw_club_l I CM hw c₁ φ ρ
@@ -155,7 +155,7 @@ theoremₛ co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K 
   intro x xX xH
   have yH {y} (h : Rd_entry_d x y i) : M.mem y H' :=
     (map.member_l I Z hw src dst h image).mp xH
-  obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (tr H hA x xH)
+  chaseₛ [map.1, (tr H hA x xH)] at x as ⟨y,_,xy⟩
   obtain_dep ⟨z,zX,xz⟩ := (r X XC).2 x x xX xX ⟨y,HK y (yH xy),(read x y).mpr xy⟩
   have ent := (read x z).mp xz
   exact ⟨z,(readY z).mpr ⟨zX,yH ent⟩,ent⟩

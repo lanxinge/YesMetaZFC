@@ -37,9 +37,9 @@ theoremₛ Dj_reduction_d.extend_missing_l (agree : Dj_agree_d k ω κ Q A) (Ψ 
   apply Classical.byContradiction
   intro none
   obtain_dep ⟨_,next,_,hf⟩ := g.full_l C hw hd.1 bad.ordinal agree
-  obtain_dep ⟨m,num⟩ := bad.region_size_l C hw inf hd no next hf
+  obtain_dep ⟨m,num⟩ := fillₛ bad.region_size_l via []
   obtainₛ B₀,put := ⟪R ∪ {m}⟫
-  have small := ZF.infinite_insert_l I Z hw inf extra put
+  haveₛ small := ZF.infinite_insert_l via [Z]
   have choose z : ∃ ν ξ N p L D V G H u w,
       Dj_reduction_d Z hw hd.1 bad.ordinal μ ν ξ N p L D V G P H F Ψ ∧
         Dj_agree_d k ω ν D L ∧ Rd_entry_d u m p ∧ Rd_entry_d w z p := by
@@ -62,12 +62,12 @@ theoremₛ Dj_reduction_d.extend_missing_l (agree : Dj_agree_d k ω κ Q A) (Ψ 
     have wv := (o.mem_l Z hw wi h.move).mpr id'
     have iv : M.mem i ν := o.unique_l (h.fixed w wv) wi ▸ wv
     obtain_dep ⟨b,bd,good⟩ := h.point_l C hw inf wm hd bad a num um iv
-    exact ⟨b,bd,(sat i b).mpr good⟩)
+    balance via [])
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,h,a,um,wp⟩ := choose p
   apply h.not_closed_l C hw inf wm hd bad a num um no
   intro i iv
   obtain_dep ⟨b,bv,ib⟩ := h.toDj_lift_d.closed_l Z hw wp (fn0_of_function_l k fn) iv
-  exact ⟨b,bv,(sat i b).mp (pick i b ib)⟩
+  balance via []
 
 omit g in
 /-- 可直接从最小覆盖反例选取不完整的原像，仍允许指定任意 μ 小的参数集。 -/
@@ -76,11 +76,11 @@ theoremₛ Dj_failure_d.missing_hull_l (Φ : List Lr_formula) :
       (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧ (∀ y, M.mem y R → ∃ x, Rd_entry_d x y j) ∧
       ¬ Dj_agree_d k ω κ Q A := by
-  obtain_dep ⟨κ,η,B,j,A,Q,U,S,P,E,F,h,prep,cover,hit⟩ := bad.reduce_l C hw inf wm hd no extra Φ
+  obtain_dep ⟨κ,η,B,j,A,Q,U,S,P,E,F,h,prep,cover,hit⟩ := fillₛ bad.reduce_l via [Φ]
   by_cases agree : Dj_agree_d k ω κ Q A
-  case neg => exact ⟨κ,η,B,j,A,Q,U,S,P,E,F,h,prep,cover,hit,agree⟩
+  case neg => balance via []
   obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,_,q,ready,_,cov,res,miss⟩ :=
     h.extend_missing_l C hw inf wm hd bad no extra agree Φ
-  exact ⟨ν,ξ,N,p,L,D,V,G,P,H,F,q,ready,cov,res,miss⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

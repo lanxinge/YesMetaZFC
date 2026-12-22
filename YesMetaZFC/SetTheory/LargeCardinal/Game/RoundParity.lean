@@ -42,7 +42,7 @@ theoremₛ tg_round_index_l (hKP : M.Models KP) {Ω X R z}
     balance via [seq.2.2]
   · intro n' step
     obtain_dep ⟨m',next,hm'⟩ := hΩ.1.2 m hm
-    obtain_dep ⟨p,hp,mp⟩ := numbers.injection.1.2.2 m' hm'
+    chaseₛ [numbers.injection] at m' as ⟨p,hp,mp⟩
     have succ := numbers.successor_l I hKP.1 ext n ⟨p,hp⟩ mn mp next
     have eq := congrArg Subtype.val (succ.eq ext step)
     refine ⟨m',hm',next,eq ▸ mp,?_⟩

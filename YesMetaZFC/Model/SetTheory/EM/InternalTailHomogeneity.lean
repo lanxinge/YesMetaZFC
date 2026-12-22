@@ -101,7 +101,7 @@ private theoremₛ ep_task_pool_l (z : M.Models ZF) {ω T W μ}
     obtain_dep ⟨n,hn,c,hc,bc⟩ := (hD₁ b).mp hb
     obtain_dep ⟨k,hk,e,he,ce⟩ := (hD₀ c).mp hc
     obtain_dep ⟨l,hl,w,hw,ew⟩ := (hV e).mp he
-    exact_pack ⟨d,h,n,k,l,w,hd,hh,hn,hk,hl,hw,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
+    exact_pack ⟨d,h,n,k,l,w,hd,hh,hn,hk,hl,hw,a,b,c,e,ja,ab,bc,ce,ew⟩
   · intro d h n k l w hd hh hn hk hl hw
     obtain_dep ⟨e,ew⟩ := I.total l w
     obtain_dep ⟨c,ce⟩ := I.total k e
@@ -124,11 +124,11 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
   let I := kp_pair_l kp
   obtain_dep ⟨A,o,p,alphabet,ho,hp⟩ := ep_alphabet_l z (B := B) hw
   obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I z hw A
-  obtain_dep ⟨f,hf⟩ := scode_countable_l I z hw codes
-  obtain_dep ⟨g,hg⟩ := hμ.2
+  obtainₛ f from scode_countable_l I z hw codes
+  obtainₛ g from hμ.2
   have csmall := ZF.exists_compositionInjection z I hf hg
   have tsmall := ZF.infinite_product_l I z hw hμ csmall hμ.2 labels
-  have wsmall := ZF.fseq_bound_l I z hw hμ (alphabet.bound_l z hw ho hp hμ hB) words
+  have wsmall := ZF.fseq_bound_l I z hw hμ (fillₛ alphabet.bound_l via []) words
   obtain_dep ⟨J,⟨e,ie⟩,decode,encode⟩ := ep_task_pool_l z hw hμ tsmall wsmall
   obtain_dep ⟨S,tuples⟩ := ZF.fseq_space_exists_l I z hw κ
   obtainₛ P, power := ⟪𝒫(S)⟫
@@ -148,13 +148,12 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
     exact (task.unique_l tb).2.2.2.1
   let σ : Env M 7 := ⟨fun i => [ω,κ,c,X,u,o,p].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {
-    code := closedₛ ep_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (s j ω κ c X u o p) ⟪⌜ep_test_m⌝ₚ(ω, κ, c, X, u, o, p, j, s)⟫ }
   obtain_dep ⟨F,col,readCol⟩ := mh_defined_colors_l z (J := J) power φ σ
-  obtain_dep ⟨H₁,hH₁,all⟩ := mh_simultaneous_l z hw ord measure.ultra measure.normal measure.complete
-    tuples power hμκ ie (fn0_of_function_l kp fn) col
+  obtain_dep ⟨H₁,hH₁,all⟩ := fillₛ mh_simultaneous_l via
+    [measure.ultra, measure.normal, measure.complete, fn0_of_function_l kp fn]
   obtainₛ H, inter := ⟪z ∈ H₁ | z ∈ H₀⟫
-  have hHU := FilterZF.inter_mem_d measure.ultra.1 hH₁ large inter
+  haveₛ hHU := FilterZF.inter_mem_d via [measure.ultra.1]
   have mono : M.MemberSubset H H₁ := fun x hx => ((inter x).mp hx).1
   have test {j d h n k l w m s : M.Domain} (task : Ep_task_d j d h n k l w)
       (hn : M.mem n ω) (add : M.IsOrdinalAddition I m h n) :
@@ -174,7 +173,7 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
       ∃ j, Ep_task_d j d h n k l w ∧ (φ.denote σ j s ↔ φ.denote σ j t) := by
     obtain_dep ⟨j,hj,task⟩ := encode d h n k l w hd hh hn hk hl hw₀
     have arity := (read j k).mpr ⟨hj,⟨d,h,n,l,w,task⟩⟩
-    obtain_dep ⟨D,_,color⟩ := col.2.1 j hj
+    chaseₛ [col] at j as ⟨D,_,color⟩
     have together := (all j k D arity color).mono_l I mono
     have subH := measure.ultra.1.1 H hHU
     have hS := (tuples s).mpr ⟨k,hk,fn0_function_l kp (hs.1.mono_target_l subH)⟩
@@ -185,7 +184,7 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
     · exact iff_of_true (((h s).mp (yes s hs.1 hs.2)).2) (((h t).mp (yes t ht.1 ht.2)).2)
     · exact iff_of_false (fun h₀ => no s hs.1 hs.2 ((h s).mpr ⟨hS,h₀⟩))
         (fun h₀ => no t ht.1 ht.2 ((h t).mpr ⟨hT,h₀⟩))
-  refine_pack ⟨A,o,p,W,H,alphabet,words,hHU,fun x hx => ((inter x).mp hx).2,⟨?_,?_⟩⟩
+  refine_pack ⟨A,o,p,W,H,alphabet,words,hHU,fun x hx => ((inter x).mp hx).2,?_,?_⟩
   · intro h n k l w hh hn hl hw₀ add s t hs ht
     have hk := ZF.ordinalAddition_mem_omega z I hw hh hn add
     obtain_dep ⟨j,task,eq⟩ := same ho hh hn hk hl hw₀ s t hs ht

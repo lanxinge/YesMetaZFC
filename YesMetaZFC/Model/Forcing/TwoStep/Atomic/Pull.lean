@@ -69,7 +69,7 @@ theoremₛ curry_forces_eq_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M 
     (hu : Curry_d M B C x u) (hv : Curry_d M B C y v) : Iter_eq_d M B R z A T p s u v := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push A).push T).push C).push S
   let φ : UnarySchema 7 := {
-    code := closedₛ curry_eq_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (x S C T A z R B) ⟪⌜curry_eq_m⌝ₚ(B, R, z, A, T, C, S, x)⟫ }
   have hφ a : φ.denote ρ a ↔ Curry_eq_d M B R z A T C S a := readₛ curry_eq_sat_l hZF.1 (ρ.push a) _ _ _ _ _ _ _ _
   have hall := entry_ind_l (check_ind_l M hZF) φ ρ (fun a ih => (hφ a).mpr
     (curry_eq_global_step_l O hZF h L hT (fun d f hd => (hφ d).mp (ih d f hd))))
@@ -145,17 +145,17 @@ theoremₛ curry_pull_generic_match_l (h : Two_step_d M B R z b A T W C S) (L : 
       obtain_dep ⟨hs, hp, _⟩ := (two_step_mem_l h hcp).mp hc
       exact ⟨hp.1, W, hs, h.closed⟩) ht
   obtain_dep ⟨Q, hA⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B A from ⟨W, h.root, h.closed⟩)
-  obtain_dep ⟨D, hD⟩ := name_value_l (R := R) (z := z) (U := U) hT
+  obtainₛ D from name_value_l (R := R) (z := z) (U := U) hT
   obtain_dep ⟨p₀, s₀, u, v, hcp, hu, hv, he⟩ := he
   obtain_dep ⟨hs₀, hp₀, _⟩ := (two_step_mem_l h hcp).mp hc
-  obtain ⟨s₀', hs₀'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B s₀ from ⟨W, hs₀, h.closed⟩)
+  obtainₛ s₀' from name_value_l (R := R) (z := z) (U := U) (show Name_d M B s₀ from ⟨W, hs₀, h.closed⟩)
   obtain_dep ⟨u', huu⟩ := name_value_l (R := R) (z := z) (U := U) (names hu)
   obtain_dep ⟨v', hvv⟩ := name_value_l (R := R) (z := z) (U := U) (names hv)
   have hqc := (two_step_le_l h hq.1 hc hqp hcp).mp hq.2.2
   have hp₀U := hU.upward p p₀ hp hp₀.1 hqc.1.2.2
   have hEN := preserves_zf_l O hZF hU
-  have huN := curry_second_name_l O hZF hU h hx hu hA huu
-  have hvN := curry_second_name_l O hZF hU h hy hv hA hvv
+  haveₛ huN := curry_second_name_l via [h, huu]
+  haveₛ hvN := curry_second_name_l via [h, hvv]
   have hEq : Eq_force_d E Q D Q s₀' u' v' := he.elim
     (fun he => (iter_eq_truth_l O hZF hU hA hD hs₀' huu hvv).mp ⟨p₀, hp₀U, he⟩)
     (fun he => eq_force_symm_l hEN hvN huN
@@ -187,10 +187,9 @@ theoremₛ curry_pull_generic_match_l (h : Two_step_d M B R z b A T W C S) (L : 
     intro w
     cases w with
     | free _ => exact qval_name_l hA
-    | bound i => exact Fin.cases (qval_name_l hve') (Fin.cases (qval_name_l hua')
-        (Fin.cases (qval_name_l htr) (Fin.cases hT (fun _ => qval_name_l hA)))) i
+    | bound i => revert i; rowₛ [qval_name_l hve', qval_name_l hua', qval_name_l htr, qval_name_l hA]
   have hit' : Iter_eq_d M B R z A T j t ua ve :=
-    (forces_regular_l O hZF iter_eq_body_m (iter_eq_env_l A T t ua ve) hρ).1 k j (hU.proper k hk).1 ⟨hj'.1, hj'.2, hjk⟩ hit
+    (fillₛ forces_regular_l via [iter_eq_body_m]).1 k j (hU.proper k hk).1 ⟨hj'.1, hj'.2, hjk⟩ hit
   obtain_dep ⟨w, hwj, hwr⟩ := two_step_lift_l O hZF h L hT hrq.1 hrl ⟨hj'.1, hj'.2, hjl⟩
   exact_pack ⟨w, e, f, below_trans_l L hq.1 hwr hrq, hef₀,
     (below_trans_l L hfC hwr hreff).2.2, j, t, ua, ve, hwj, hau, hev, Or.inl hit'⟩
@@ -262,8 +261,8 @@ theoremₛ curry_forces_eq_pull_l {x y c p s u v} (hx hy hc) (hcp : KPair_d M c 
     (KP.exists_union (ZF.modelsKP hZF)) hx hy
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push A).push T).push C
   let φ : BinarySchema 7 := {
-    code := closedₛ curry_pull_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ ρ C Z
+    code := closedₛ set! (y x c C T A z R B) ⟪⌜curry_pull_m⌝ₚ(B, R, z, A, T, C, c, x, y)⟫ }
+  obtainₛ F from rel_separation_l hZF φ ρ C Z
   have hf q a d : Rel_d M F q a d ↔ M.mem q C ∧ M.mem a Z ∧ M.mem d Z ∧ Curry_pull_d M B R z A T C q a d := by
     simpa only [schema_eval, φ, curry_pull_sat_l hZF.1] using! hF q a d
   have symm {q a d} (had : Rel_d M F q a d) : Rel_d M F q d a := by
@@ -304,12 +303,11 @@ theoremₛ curry_eq_pull_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
     intro t
     cases t with
     | free _ => exact qval_name_l hA
-    | bound i => exact Fin.cases (qval_name_l hvd) (Fin.cases (qval_name_l hua)
-        (Fin.cases (qval_name_l hsq) (Fin.cases (qval_name_l hT) (fun _ => qval_name_l hA)))) i
+    | bound i => revert i; rowₛ [qval_name_l hvd, qval_name_l hua, qval_name_l hsq, qval_name_l hT, qval_name_l hA]
   have hit' : Iter_eq_d M B R z A T r s u v :=
-    (forces_regular_l O hZF iter_eq_body_m (iter_eq_env_l A T s u v) hρ).1 k r (hU.proper k hk).1 ⟨hr'.1, hr'.2, hrk⟩ hit
+    (fillₛ forces_regular_l via [iter_eq_body_m]).1 k r (hU.proper k hk).1 ⟨hr'.1, hr'.2, hrk⟩ hit
   obtain_dep ⟨w, hwr, hw⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hc hcp ⟨hr'.1, hr'.2, hrp⟩
-  exact_pack ⟨w, r, hw, hwr, hr, curry_forces_eq_pull_l O hZF h L (qval_name_l hT) hx hy hw.1 hwr hu hv hit'⟩
+  exact_pack ⟨w, r, hw, hwr, hr, (fillₛ curry_forces_eq_pull_l via [qval_name_l hT, hw.1])⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_3_Pull

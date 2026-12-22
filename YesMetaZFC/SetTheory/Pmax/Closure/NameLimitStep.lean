@@ -48,10 +48,8 @@ private theoremₛ co_limit_step_truth_l {P} (A : M.Domain)
     funext (by rowₛ)
   have bit := co_decision_rename_sat_l A P co_name_stage_form_l co_limit_refl_slots_l (Fin.cases q v)
   rw [slots] at bit
-  have used : ∀ j : Fin 7, P ([v 0,v 1,v 2,v 3,q,q,v 9].get j) :=
-    Fin.cases (own 0) (Fin.cases (own 1) (Fin.cases (own 2) (Fin.cases (own 3)
-      (Fin.cases hq (Fin.cases hq (Fin.cases (own 9) (fun j => j.elim0)))))))
-  refine and_congr (bit.trans (co_name_stage_bit_truth_l Z.1 tr A (v 0) (v 1) (v 2) (v 3) q q (v 9) used)) ?_
+  have used : ∀ j : Fin 7, P ([v 0,v 1,v 2,v 3,q,q,v 9].get j) := by rowₛ [own 0, own 1, own 2, own 3, hq, own 9]
+  refine and_congr (bit.trans (fillₛ co_name_stage_bit_truth_l via [Z.1, A])) ?_
   have form : Kh_truth_d A P co_limit_data_form_l (Fin.cases q v) ↔
       ∃ D, P D ∧ ∃ J, P J ∧ ∃ a, P a ∧ ∃ κ, P κ ∧
         Kh_truth_d A P (Kh_form_m.of_formula_l co_limit_data_body_l co_limit_data_closed_l)

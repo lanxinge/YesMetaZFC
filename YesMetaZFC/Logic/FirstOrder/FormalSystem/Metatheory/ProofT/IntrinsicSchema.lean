@@ -36,21 +36,21 @@ structure BinaryBranch where
         (condition formula certificate)
 
 /-- 二元分支表的右结合有限析取。 -/
-noncomputable def binary_condition_list
+noncomputable defₛ binary_condition_list
     (branches : List BinaryBranch)
-    {bound free : SetContext}
+    {bound free}
   (formula certificate : SetTerm bound free) :
     SetFormula bound free :=
   match branches with
-  | [] => Formula.falsum
+  | [] => ⊥ₘ
   | branch :: rest =>
       branch.condition formula certificate ∨ₘ
         binary_condition_list rest formula certificate
 
 theoremₛ binary_condition_list_delta0
-    (branches : List BinaryBranch)
-    {bound free}
-    (formula certificate : SetTerm bound free) :
+    (branches)
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (binary_condition_list branches formula certificate) := by
   induction branches with
@@ -129,21 +129,21 @@ structure TernaryBranch where
         (condition formula certificate base)
 
 /-- schema 分支表的右结合有限析取。 -/
-noncomputable def condition_list
+noncomputable defₛ condition_list
     (branches : List TernaryBranch)
-    {bound free : SetContext}
+    {bound free}
   (formula certificate base : SetTerm bound free) :
     SetFormula bound free :=
   match branches with
-  | [] => Formula.falsum
+  | [] => ⊥ₘ
   | branch :: rest =>
       branch.condition formula certificate base ∨ₘ
         condition_list rest formula certificate base
 
 theoremₛ condition_list_delta0
-    (branches : List TernaryBranch)
-    {bound free}
-    (formula certificate base : SetTerm bound free) :
+    (branches)
+    ..
+    (formula certificate base) :
     Formula.IsDelta0 set_levy_bound
       (condition_list branches formula certificate base) := by
   induction branches with

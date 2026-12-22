@@ -136,10 +136,10 @@ theoremₛ descending : Descending rules rank := by
   · balance [Nat.lt_trans, tail_lt_cons, Nat.lt_succ_of_le, ProofCode.right_le_godel_pair_value]
   all_goals exact node_field_lt _ _ _ (by simp)
 
-noncomputable def checked (mode depth parameter input output : Nat) : Bool :=
+noncomputable defₛ checked (mode depth parameter input output) : Bool :=
   check rules rank (nodeValue 3 [mode, depth, parameter, input, output])
 
-noncomputable def condition {bound free : SetContext} (mode depth parameter input output : SetTerm bound free) :
+noncomputable defₛ condition {bound free} (mode depth parameter input output : SetTerm bound free) :
     SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 3 [mode, depth, parameter, input, output])
 
@@ -151,7 +151,7 @@ noncomputable def condition {bound free : SetContext} (mode depth parameter inpu
         (parameter.substituteMapped bs fs) (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [condition]
 
-theoremₛ delta0 {bound free} (mode depth parameter input output : SetTerm bound free) :
+theoremₛ delta0 {bound free} (mode depth parameter input output) :
     Formula.IsDelta0 set_levy_bound (condition mode depth parameter input output) :=
   ObjectHorn.condition_delta0 _ _
 
@@ -159,13 +159,13 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (mode depth parameter input output) (h : checked mode depth parameter input output = true) :
-    Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[T] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectHorn.node_positive C S hPower hInfinity 3 [mode, depth, parameter, input, output]
     (check_acceptance rules rank descending _ h)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (mode depth parameter input output) (h : checked mode depth parameter input output = false) :
-    Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectHorn.node_negative C A 3 [mode, depth, parameter, input, output]
     (check_rejection rules rank descending _ h)
 

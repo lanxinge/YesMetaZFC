@@ -66,13 +66,13 @@ theoremₛ rp_map0_iff_l {D Q U G p C} : Rp_map0_d D Q U G p C ↔ Rp_map_d I D 
     refine ⟨fs,fn0_function_l kp fn,fun B => ⟨fun h => (ran B h).imp fun _ h => h.2,
       fun ⟨_,h⟩ => (fn.bound_l h).2⟩,fun f B => ⟨fun h => ⟨(fn.bound_l h).1,cls h⟩,?_⟩⟩
     rintro ⟨fG,BC⟩
-    obtain_dep ⟨E,_,fE⟩ := fn.2.1 f fG
+    chaseₛ [fn] at f as ⟨E,_,fE⟩
     have e := kp.1.eq_of_same_members B E (fun g => (BC g).trans ((cls fE g).symm))
     exact e.symm ▸ fE
   · intro h
     refine ⟨h.functions,fn0_of_function_l kp h.projection,fun B BC => ?_,fun f _ B _ fB => ?_⟩
-    · obtain_dep ⟨f,hf⟩ := (h.range B).mp BC
-      exact ⟨f,h.projection.input_mem_of_pairMember hf,hf⟩
+    · obtainₛ f from (h.range B).mp BC
+      exact ⟨f,by chaseₛ [h.projection] ,hf⟩
     · have read := ((h.classes f B).mp fB).2
       exact ⟨fun g hg => ((read g).mp hg).1,fun g hg => (read g).trans (and_iff_right hg)⟩
 

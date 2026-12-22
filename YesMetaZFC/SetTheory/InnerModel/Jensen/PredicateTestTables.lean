@@ -65,14 +65,14 @@ theoremₛ Ra_degree_d.graph_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m S T
       exact (pair iu ju ij).mpr wf
     · intro wd
       obtain_dep ⟨i,iu,j,ju,ij⟩ := (sq w).mp ((table w).mp wd).1
-      exact (pair iu ju ij).mp wd
+      balance [pair]
   obtain_dep ⟨E,el,diff⟩ := cl.exists_l k .diff al dl al
   refine cl .diff a E a al el al W (fun w => ?_)
   refine (ra_cut_iff_l.mp cut w).trans (and_congr_right fun wa => (eq w wa).trans ?_)
   exact ⟨fun wd we => ((diff w).mp we).2 wd,fun ne => Classical.byContradiction fun no =>
     ne ((diff w).mpr ⟨wa,no⟩)⟩
 
-theoremₛ Ra_degree_d.operation_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m S T) :
+theoremₛ Ra_degree_d.operation_l (mn) (h : Ra_grade_d k ω P X O m S T) :
     Ra_closed_d S L := by
   have base := ja_base_l K oa lx hs.1.2.1
   balance [d.graph_l, h.functions_l.1, ra_call_program_l]
@@ -81,6 +81,6 @@ theoremₛ Ra_degree_d.operation_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m
 theoremₛ Ra_degree_d.evaluation_l {l J Q} (ln : M.mem l n) (ml : M.mem m l)
     (g : Ra_grade_d k ω P X O l J Q) (h : Ra_grade_d k ω P X O m S T) : Ra_closed_d T L := by
   have base := ja_base_l K oa lx hs.1.2.1
-  exact d.graph_l Z hw lev oa lx sub amen well hs lim ht ln g h.functions_l.2 (h.evaluator_l Z hw base g ml)
+  balance [d.graph_l, h.functions_l.2, h.evaluator_l]
 
 end YesMetaZFC.SetTheory.InnerModel

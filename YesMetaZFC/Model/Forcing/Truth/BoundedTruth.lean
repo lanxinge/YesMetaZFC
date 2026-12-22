@@ -147,7 +147,7 @@ private theoremₛ fb_eval_l (ext : Extensional E) .. (C : Formula 1 n) (c : C.F
           ((E).mem x ((ts i).eval η)) := by
         simpa only [Definitional.Term.eval_newest,Definitional.Term.eval_weaken] using
           fb_eval_mem_l O kp sep g wf supp table avail .newest (ts i).weaken (fb_push_l avail v tx)
-      exact fb_eval_imp_l O kp sep g (cw 0) (cw 1) (mem_side 0) (mem_side 1)
+      balance [fb_eval_imp_l, cw, mem_side]
   case neg C ih =>
     simp only [fb_code_m,Formula.satisfies_neg_iff]
     balance [fb_eval_neg_l, (fb_code_closed_l C c), (ih c ρ η v)]
@@ -198,7 +198,7 @@ theoremₛ fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : 
     (vals : Val_env_d (E := ext_structure_l (name_domain_l M wf like B empty) U)
       (fun t x => Val_d M B U t x.val) ρ η) :
     Eval_d M B R z U (Fb_code_d M B R z S F (fb_code_m C) ρ) (Formula.satisfies η C) := by
-  let N := name_domain_l M wf like B empty
+  let N := fillₛ name_domain_l via []
   let E := ext_structure_l N U
   have avail : ∃ x : SG_set.{v}, fb_values_l B U S x :=
     ⟨(η.free 0).val,ρ.free 0,ns (.free 0),vals (.free 0)⟩

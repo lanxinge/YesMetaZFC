@@ -58,7 +58,7 @@ include ve
 theoremₛ admit_l (fw : M.mem f W) (fn : Fn0_d v W f) : M.mem f h.Ξ :=
   h.stock.admit_l Z t (h.low v ve) (h.prev_l Z) fw fn
 
-theoremₛ trace_of_l {J : M.Domain → Prop} (test : Ra_dec_d W P h.m J) :
+theoremₛ trace_of_l {J} (test : Ra_dec_d W P h.m J) :
     ∃ A, M.mem A B ∧ ∀ i, M.mem i A ↔ M.mem i v ∧ J i := by
   obtain_dep ⟨F,mf,p,pw,eval⟩ := test
   obtainₛ A,cut := ⟪i ∈ v | Ra_pos_d(W,F,p,i)⟫
@@ -74,7 +74,7 @@ include pool
 theoremₛ realize_l {u} (cu : Ra_calc_d W P h.m u) :
     ∃ f, M.mem f D ∧ ∀ i, M.mem i v → Rd_entry_d i (u i) f := by
   obtain_dep ⟨f,fa,fn,val⟩ := h.stock.realize_l Z t (h.low v ve) cu
-  exact ⟨f,(pool f).mpr ⟨fn,fa⟩,val⟩
+  balance via []
 
 theoremₛ pad_l {u} (ov : M.IsOrdinal v) (uv : M.mem u v) (fa : M.mem f h.Ξ) (fn : Fn0_d u W f) :
     ∃ g, M.mem g D ∧ ∀ ⦃i z⦄, Rd_entry_d i z f → Rd_entry_d i z g := by

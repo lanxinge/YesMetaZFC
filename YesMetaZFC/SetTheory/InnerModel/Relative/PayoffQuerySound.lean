@@ -142,9 +142,9 @@ theoremₛ Jp_table_d.cover_l {φ} {S B a c P F t X η K D H W}
   have hη := square.2.2.1.transitive c hc d hd
   obtain_dep ⟨p,hp,γ,hγ,q,hq,Y,hY,pair,pc,layer,base,param,index,value⟩ :=
     (jp_local_iff_l hZF square cert ht hη).mp present
-  obtain_dep ⟨A',hA',edge⟩ := table.1.2.1 d hd
+  chaseₛ [table.1] at d as ⟨A',hA',edge⟩
   have actual := table.2 d hd p hp γ hγ q hq Y hY A' hA' pair pc layer edge base param index
-  exact actual.unique_l hZF.1 value ▸ edge
+  balance [actual.unique_l, hZF.1]
 
 theoremₛ Jp_min_d.table_l {φ} (hcφ : φ.FreeClosed) {ω S B T a c t X η K D H W}
     (hw : M.IsOmega ω) (least : Jp_min_d I φ ω S B T a c)
@@ -190,18 +190,18 @@ set_predicate Jp_check_d / jp_check_m (ω S B T a c A E V P F t X η K D H W) in
     Jp_local_d(B, a, c, A, t, X, K, H, W) ∧ Jp_table_d(B, a, c, P, F, t, X, K, H, W) ∧
     Jp_games_d(ω, B, T, E, V, c, P, F, A)⟫
 
-noncomputable def jp_check0_m (φ : Formula 1 4) : Formula 1 18 :=
+noncomputable defₛ jp_check0_m (φ : Formula 1 4) : Formula 1 18 :=
   jp_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
     (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
 
-theoremₛ jp_check0_sat_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M 18) :
+theoremₛ jp_check0_sat_l (hKP : M.Models KP) (φ) (hc : φ.FreeClosed) (ρ : Env M 18) :
     Formula.satisfies ρ (jp_check0_m φ) ↔
       Jp_check_d φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
         (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) (ρ.bound 13) (ρ.bound 14) (ρ.bound 15) (ρ.bound 16) (ρ.bound 17) :=
   by balance [jp_check_sat_l]
 
 theoremₛ jp_check0_closed_l (φ hc) : (jp_check0_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [jp_check0_m,hc]
+  closedₛ [jp_check0_m, hc]
 
 theoremₛ jp_check0_delta_l (φ) : (jp_check0_m φ).IsDelta0 :=
   .conj (oc_square_delta_l ..) (.conj (ja_cert_delta_l ..) (.conj (.mem _ _) (.conj (.mem _ _)
@@ -222,7 +222,7 @@ theoremₛ Jp_min_d.check_l (hZF : M.Models ZF) {φ} (hcφ : φ.FreeClosed)
   obtain_dep ⟨t,X,η,K,p,square,_,_,pc⟩ := oc_pair_square_l hZF code
   have hc : M.mem c η := (square.2.2.2.1.bound_l pc).2
   obtain_dep ⟨D,H,W,cert,ht⟩ := ja_initial_certificate_l (ZF.models_kpi_l hZF) S t
-  obtain_dep ⟨P,F,table,all⟩ := least.table_l hZF hcφ space.1 square cert ht hc
+  obtain_dep ⟨P,F,table,all⟩ := fillₛ least.table_l via [space.1]
   obtain_dep ⟨A',define,negative⟩ := least.1
   have no : ¬ Det_d I ω B T A := (present.unique_l hZF define).symm ▸ negative
   obtain_dep ⟨E,V,number,_,parity⟩ := gs_setup_l I hZF space.1 finite
@@ -269,7 +269,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 前六槽为自然数配对方块、序型、编号图、零及两张特殊实数；其后保留原十八槽。 -/
-noncomputable def jp_witness_m (φ : Formula 1 4) : Formula 1 24 :=
+noncomputable defₛ jp_witness_m (φ : Formula 1 4) : Formula 1 24 :=
   st_reals_m 6 3 4 5 0 1 2 (.conj (sr_space_m (.bound 6) (.bound 8))
     (.conj (rf_seed0_m (.bound 6) (.bound 8) (.bound 7))
       (.conj (gs_base_m (.bound 6) (.bound 8) (.bound 9) (.bound 13) (.bound 14))
@@ -303,7 +303,7 @@ theoremₛ jp_witness_read_l .. (hc)
     ⟨sr_space_m_freeClosed _ _ rfl rfl,rf_seed0_m_freeClosed _ _ _ rfl rfl rfl,
       by balance [gs_base_m_freeClosed, Eq.refl] ,
       (Definitional.Formula.freeClosed_rename ..).mpr (jp_check0_closed_l φ hc)⟩
-  obtain_dep ⟨U,g,y,ht,hg,ew,ez,ec,es,numbers,reals,binary,edges,truth,entry⟩ := st_reals_collapse_l hZF closed basis cover hs
+  obtain_dep ⟨U,g,y,ht,hg,ew,ez,ec,es,numbers,reals,binary,edges,truth,entry⟩ := fillₛ st_reals_collapse_l via []
   obtain_dep ⟨hn,ν,values,truth⟩ := truth
   obtain_dep ⟨nativeSpace,truth⟩ := (Formula.satisfies_conj_iff ..).mp truth
   obtain_dep ⟨nativeSeed,truth⟩ := (Formula.satisfies_conj_iff ..).mp truth
@@ -341,7 +341,7 @@ theoremₛ jp_witness_read_l .. (hc)
   obtain_dep ⟨present,least,no⟩ := check.sound_l hZF space base
   exact_pack ⟨U,g,y,ht,hg,ew,ez,ec,es,numbers,reals,seed,((gs_base_iff_l hZF space).mp base).1,binary,edges,present,least,no,entry⟩
 
-noncomputable def Jp_game_witness_d (φ : Formula 1 4)
+noncomputable defₛ Jp_game_witness_d (φ)
     (ω S B T a c A : M.Domain) : Prop :=
   ∃ z c₀ s₀, Mc_nat_d ω z c₀ s₀ ∧ ∃ X₀ η₀ E₀ E V P F t X η K D H W Q,
     M.TransitiveSet Q ∧ (∀ x ∈ [X₀,η₀,E₀,z,c₀,s₀,ω,S,B,T,a,c,A,E,V,P,F,t,X,η,K,D,H,W], M.mem x Q) ∧
@@ -351,7 +351,7 @@ theoremₛ Jp_min_d.game_witness_l {φ} (hcφ : φ.FreeClosed) {ω S B T a c A}
     (space : Baire_d I ω B) (finite : Fseq_space_d I ω ω T) (seed : Tc_d B S)
     (least : Jp_min_d I φ ω S B T a c) (present : Jp_d I φ S B a c A) :
     Jp_game_witness_d φ ω S B T a c A := by
-  obtain_dep ⟨E,V,P,F,t,X,η,K,D,H,W,base,_,check⟩ := least.check_l hZF hcφ space finite present
+  obtain_dep ⟨E,V,P,F,t,X,η,K,D,H,W,base,_,check⟩ := fillₛ least.check_l via []
   obtain_dep ⟨z,c₀,s₀,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) space.1
   obtainₛ X₀, product := ⟪ω × ω⟫ using I
   obtain_dep ⟨η₀,E₀,numbers⟩ := oc_square_exists_l hZF (space.1.isOrdinal (ZF.modelsKP hZF)) product
@@ -424,14 +424,14 @@ private noncomputable def jp_real_slots_l (i : Fin 24) : Fin 24 :=
 private noncomputable def jp_real_aux_l (i : Fin 21) : Fin 24 :=
   ([0,1,2,3,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23] : List (Fin 24)).get i
 
-noncomputable def jp_real_m (φ : Formula 1 4) : Formula 1 3 :=
+noncomputable defₛ jp_real_m (φ : Formula 1 4) : Formula 1 3 :=
   rb_exists_m (n := 21) ((jp_witness_m φ).rename jp_real_slots_l)
 
 theoremₛ jp_real_closed_l {φ} (hc : φ.FreeClosed) : (jp_real_m φ).FreeClosed := by
   simp only [jp_real_m,rb_exists_closed_l,Definitional.Formula.freeClosed_rename]
   exact jp_witness_closed_l hc
 
-theoremₛ jp_real_sat_l (φ : Formula 1 4) (ρ : Env M 3) : Formula.satisfies ρ (jp_real_m φ) ↔
+theoremₛ jp_real_sat_l (φ) (ρ : Env M 3) : Formula.satisfies ρ (jp_real_m φ) ↔
     ∃ x : Fin 24 → M.Domain, x 4 = ρ.bound 0 ∧ x 5 = ρ.bound 1 ∧ x 10 = ρ.bound 2 ∧
       Formula.satisfies (⟨x,ρ.free⟩ : Env M 24) (jp_witness_m φ) := by
   rw [jp_real_m,rb_exists_sat_l]
@@ -451,7 +451,7 @@ theoremₛ jp_real_sat_l (φ : Formula 1 4) (ρ : Env M 3) : Formula.satisfies �
       rw [Env.mk.injEq]
       exact ⟨funext row,rfl⟩
     refine ⟨v,(Formula.satisfies_rename δ jp_real_slots_l (jp_witness_m φ)).mpr ?_⟩
-    exact env.symm ▸ truth
+    balance [env.symm]
 
 /-- 打包的三个实数参数与原二十四槽赋值逐项相同。 -/
 theoremₛ st_jp_real_l {Q} (φ) (r : Fin 3 → M.Domain) :
@@ -466,8 +466,7 @@ theoremₛ st_jp_real_l {Q} (φ) (r : Fin 3 → M.Domain) :
   · rintro ⟨x,hc,hs,ha,hn,ρ,values,truth⟩
     let δ : Env (rt_model_l Q hn) 3 :=
       ⟨Fin.cases (ρ.bound 4) (Fin.cases (ρ.bound 5) (fun _ => ρ.bound 10)),ρ.free⟩
-    exact ⟨hn,δ,Fin.cases ((values 4).trans hc)
-      (Fin.cases ((values 5).trans hs) (Fin.cases ((values 10).trans ha) (fun i => Fin.elim0 i))),
+    exact ⟨hn,δ,by rowₛ [(values 4).trans hc, (values 5).trans hs, (values 10).trans ha],
       (jp_real_sat_l φ δ).mpr ⟨ρ.bound,rfl,rfl,rfl,truth⟩⟩
 
 theoremₛ Jp_game_witness_d.real_l {φ} {ω S B T a c A}
@@ -477,9 +476,9 @@ theoremₛ Jp_game_witness_d.real_l {φ} {ω S B T a c A}
   obtain_dep ⟨z,c₀,s₀,basis,X₀,η₀,E₀,E,V,P,F,t,X,η,K,D,H,W,Q,trans,inside,truth⟩ := witness
   have rc := (space.2 c₀).mpr (fn0_function_l (ZF.modelsKP hZF) basis.constant)
   have rs := (space.2 s₀).mpr (fn0_function_l (ZF.modelsKP hZF) basis.successor)
-  refine_pack ⟨z,c₀,s₀,basis,Fin.cases rc (Fin.cases rs (Fin.cases real (fun i => Fin.elim0 i))),Q,
+  refine_pack ⟨z,c₀,s₀,basis,by rowₛ,Q,
     fun r hr => trans B (inside B (by simp)) r hr,(st_jp_real_l φ _).mpr ?_⟩
-  exact ⟨fun i => [X₀,η₀,E₀,z,c₀,s₀,ω,S,B,T,a,c,A,E,V,P,F,t,X,η,K,D,H,W].get i,rfl,rfl,rfl,truth⟩
+  balance via []
 
 /-- 原 8.3 意义的仅实数参数断言准确产生真实 L(ℝ) 种子上的最小坏收益。 -/
 theoremₛ jp_real_sound_l .. (hc) {ω B z c₀ s₀ a}
@@ -496,10 +495,10 @@ theoremₛ jp_real_sound_l .. (hc) {ω B z c₀ s₀ a}
   obtain_dep ⟨U,g,y,_,_,_,_,_,_,_,_,seed,finite,fixedBinary,edges,present,least,no,_⟩ :=
     jp_witness_read_l hZF hc source (fun r fr => cover r ((space.2 r).mpr (fn0_function_l (ZF.modelsKP hZF) fr))) sat
   have eb : y 8 = B := hZF.1.eq_of_same_members _ _ (fun r => (seed.1.2 r).trans (space.2 r).symm)
-  have fixed : y 10 = a := (fixedBinary (x 10) (y 10) (by simpa only [ea] using binary) (edges 10)).symm.trans ea
+  have fixed : y 10 = a := (fillₛ fixedBinary .. (by simpa only [ea] using binary) (edges 10)).symm.trans ea
   rw [eb,fixed] at present least
   rw [eb] at seed no
-  exact_pack ⟨y 7,y 9,y 11,y 12,seed,finite,present,least,no⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -515,7 +514,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Jp_sign_d (p : Bool) (r A : M.Domain) : Prop := if p then M.mem r A else ¬ M.mem r A
+noncomputable defₛ Jp_sign_d (p : Bool) (r A : M.Domain) : Prop := if p then M.mem r A else ¬ M.mem r A
 
 variable (p : Bool) in
 /-- 前两槽是解码点及其二值码，余下二十四槽保持原见证顺序。 -/
@@ -524,7 +523,7 @@ set_predicate Jp_point_fields_d / jp_point_m
     bound in M satisfies jp_point_read_l :=
   ⟪Bc_graph_d(v8, v2, v4, code, r) ∧ (if p then r ∈ A else r ∉ A)⟫
 
-theoremₛ jp_point_closed_l (p : Bool) : (jp_point_m p).FreeClosed := jp_point_m_freeClosed p
+theoremₛ jp_point_closed_l (p) : (jp_point_m p).FreeClosed := jp_point_m_freeClosed p
 
 theoremₛ jp_point_delta_l (p) : (jp_point_m p).IsDelta0 := by
   cases p
@@ -537,7 +536,7 @@ theoremₛ jp_point_sat_l (hE : Extensional M) (p) (ρ : Env M 26) :
         Jp_sign_d p (ρ.bound 0) (ρ.bound 14) :=
   jp_point_read_l p hE ρ
 
-noncomputable def jp_signed_witness_m (φ : Formula 1 4) (p : Bool) : Formula 1 26 :=
+noncomputable defₛ jp_signed_witness_m (φ : Formula 1 4) (p) : Formula 1 26 :=
   .conj ((jp_witness_m φ).rename (fun i => i.succ.succ)) (jp_point_m p)
 
 private noncomputable def jp_signed_slots_l (i : Fin 26) : Fin 26 :=
@@ -547,7 +546,7 @@ private noncomputable def jp_signed_aux_l (i : Fin 22) : Fin 26 :=
   ([0,2,3,4,5,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25] : List (Fin 26)).get i
 
 /-- 四个自由槽依次为常零、后继、收益参数及查询点二值码。 -/
-noncomputable def jp_signed_m (φ : Formula 1 4) (p : Bool) : Formula 1 4 :=
+noncomputable defₛ jp_signed_m (φ p) : Formula 1 4 :=
   rb_exists_m (n := 22) ((jp_signed_witness_m φ p).rename jp_signed_slots_l)
 
 theoremₛ jp_signed_closed_l {φ} (hc : φ.FreeClosed) (p) :
@@ -555,7 +554,7 @@ theoremₛ jp_signed_closed_l {φ} (hc : φ.FreeClosed) (p) :
   simp only [jp_signed_m,rb_exists_closed_l,Definitional.Formula.freeClosed_rename]
   exact ⟨(Definitional.Formula.freeClosed_rename ..).mpr (jp_witness_closed_l hc),jp_point_closed_l p⟩
 
-theoremₛ jp_signed_sat_l (φ : Formula 1 4) (p) (ρ : Env M 4) :
+theoremₛ jp_signed_sat_l (φ p) (ρ : Env M 4) :
     Formula.satisfies ρ (jp_signed_m φ p) ↔ ∃ x : Fin 26 → M.Domain,
       x 6 = ρ.bound 0 ∧ x 7 = ρ.bound 1 ∧ x 12 = ρ.bound 2 ∧ x 1 = ρ.bound 3 ∧
         Formula.satisfies (⟨x,ρ.free⟩ : Env M 26) (jp_signed_witness_m φ p) := by
@@ -589,8 +588,7 @@ theoremₛ st_jp_signed_l {Q} (φ p) (r : Fin 4 → M.Domain) :
   · rintro ⟨x,hc,hs,ha,hb,hn,ρ,values,truth⟩
     let δ : Env (rt_model_l Q hn) 4 :=
       ⟨Fin.cases (ρ.bound 6) (Fin.cases (ρ.bound 7) (Fin.cases (ρ.bound 12) (fun _ => ρ.bound 1))),ρ.free⟩
-    exact ⟨hn,δ,Fin.cases ((values 6).trans hc) (Fin.cases ((values 7).trans hs)
-      (Fin.cases ((values 12).trans ha) (Fin.cases ((values 1).trans hb) (fun i => Fin.elim0 i)))),
+    exact ⟨hn,δ,by rowₛ [(values 6).trans hc, (values 7).trans hs, (values 12).trans ha, (values 1).trans hb],
       (jp_signed_sat_l φ p δ).mpr ⟨ρ.bound,rfl,rfl,rfl,rfl,truth⟩⟩
 
 /-- 从任意原成员见证读出原查询点的正负成员性。解码与最小性使用同一坍塌图。 -/
@@ -618,7 +616,7 @@ theoremₛ jp_signed_sound_l .. (hc) {ω B z c₀ s₀ a b r}
   have same (i : Fin 24) : v i.succ.succ = y i :=
     hg.function.2.2 _ (hg.function.bound_l (ev i.succ.succ)).1 _
       (hg.function.bound_l (ev i.succ.succ)).2 _ (hg.function.bound_l (edges i)).2 (ev i.succ.succ) (edges i)
-  have fixedB : v 1 = b := (binary (x 1) (v 1) (by simpa only [eb] using bb) (ev 1)).symm.trans eb
+  have fixedB : v 1 = b := (fillₛ binary .. (by simpa only [eb] using bb) (ev 1)).symm.trans eb
   let δ : Env M 26 := ⟨v,fun _ => ω⟩
   have raw := (st_delta_l ht ⟨v 8,(hg.function.bound_l (ev 8)).2⟩ (jp_point_m p)
     (jp_point_closed_l p) (jp_point_delta_l p) δ (fun i => (hg.function.bound_l (ev i)).2)).mp point
@@ -636,7 +634,7 @@ theoremₛ jp_signed_sound_l .. (hc) {ω B z c₀ s₀ a b r}
   have fixedA : y 10 = a := (binary (x 12) (y 10) (by simpa only [ea] using ba) (edges 10)).symm.trans ea
   rw [realSpace,fixedA] at present least
   rw [realSpace] at seed no
-  exact_pack ⟨y 7,y 9,y 11,y 12,seed,finite,present,least,no,sign⟩
+  balance via []
 
 /-- 同一个实际传递见证、同一组三个固定参数同时服务所有查询点和两种符号。 -/
 theoremₛ Jp_game_witness_d.signed_l {φ} {ω S B T a c A}
@@ -665,7 +663,7 @@ theoremₛ Jp_game_witness_d.signed_l {φ} {ω S B T a c A}
       ⟨(Formula.satisfies_rename δ (fun i => i.succ.succ) (jp_witness_m φ)).mpr truth,point⟩
   refine ⟨?_,Q,cover,(st_jp_signed_l φ p _).mpr
     ⟨fun i => (δ.bound i).val,values 4,values 5,values 10,rfl,hn,δ,fun _ => rfl,sat⟩⟩
-  exact Fin.cases rc (Fin.cases rs (Fin.cases real (Fin.cases rb (fun i => Fin.elim0 i))))
+  rowₛ
 
 /-- 正负断言均准确刻画原最小坏收益上的成员性，查询点仍是原 Baire 实数。 -/
 theoremₛ Jp_min_d.signed_real_l .. (hc) {ω S B T a c A}
@@ -673,11 +671,11 @@ theoremₛ Jp_min_d.signed_real_l .. (hc) {ω S B T a c A}
     (ba) (least : Jp_min_d I φ ω S B T a c) (present : Jp_d I φ S B a c A) :
     ∃ z c₀ s₀, Mc_nat_d ω z c₀ s₀ ∧ ∀ b r, Bc_binary_d ω b → Bc_read_d I ω b r → ∀ p,
       Sr_truth_d B (jp_signed_m φ p) (fun i => [c₀,s₀,a,b].get i) ↔ Jp_sign_d p r A := by
-  obtain_dep ⟨z,c₀,s₀,basis,complete⟩ := (least.game_witness_l hZF hc space finite seed present).signed_l hZF space
+  obtain_dep ⟨z,c₀,s₀,basis,complete⟩ := (fillₛ least.game_witness_l via []).signed_l hZF space
     ((space.2 a).mpr (fn0_function_l (ZF.modelsKP hZF) ba.1))
   refine ⟨z,c₀,s₀,basis,fun b r bb read p => ⟨fun truth => ?_,by balance [complete]⟩⟩
-  obtain_dep ⟨S',T',d,D,seed',finite',present',least',_,sign⟩ := jp_signed_sound_l hZF hc space basis ba bb read p truth
-  exact (least'.same_payoff_l hZF seed'.2 seed finite' finite least present' present).2 ▸ sign
+  obtain_dep ⟨S',T',d,D,seed',finite',present',least',_,sign⟩ := fillₛ jp_signed_sound_l via []
+  exact (fillₛ least'.same_payoff_l via [seed'.2]).2 ▸ sign
 
 /-- 原 AD 否定直接生产真实 L(ℝ) 内的最小坏收益，并对每个原对局实数
 实际构造二值码及两个准确互补的 Σ₁(ℝ) 断言。常零、后继和收益参数统一固定。 -/
@@ -709,7 +707,7 @@ theoremₛ lr_min_counterexample_l (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
   obtain_dep ⟨A,sub,no⟩ := counter
   let A' : (la_model_l s (ZF.models_kpi_l hD)).Domain := ⟨A,self A⟩
   obtain_dep ⟨a,c,C,real,binary,least,present,negative,_⟩ := jp_min_payoff_l hD native A' sub no
-  obtain_dep ⟨z,c₀,s₀,basis,signs⟩ := least.signed_real_l hD lr_payoff_closed_l native.1 space native.2 binary present
+  obtain_dep ⟨z,c₀,s₀,basis,signs⟩ := fillₛ least.signed_real_l via [lr_payoff_closed_l, native.1, native.2]
   refine_pack ⟨ω,B,S,seed,w,b,s,T,a,c,C,ew,eb,es,native,space,real,binary,least,present,negative,
     z,c₀,s₀,basis,fun x hx => ?_⟩
   obtain_dep ⟨e,be,read⟩ := bc_encode_l hD native.1.1 (fn0_of_function_l (ZF.modelsKP hD) ((native.1.2 x).mp hx))
@@ -768,7 +766,7 @@ theoremₛ lr_counterexample_data_l (hZF : M.Models ZF) (bad : ¬ M.SatisfiesSen
     ⟨a,(native.1.2 a).mpr (fn0_function_l (ZF.modelsKP hD) binary.1)⟩).mpr native.2
   let ρ : Env D 18 := ⟨v,fun _ => w⟩
   have sat := (jp_counter_sat_l (ZF.modelsKP hD) lr_payoff_closed_l ρ).mpr ⟨binary,shape,base,check⟩
-  have transferred := (la_model_delta_l S (ZF.models_kpi_l hZF) seed.2.1 (jp_counter_delta_l lr_payoff_m) ρ).mp sat
+  have transferred := (fillₛ la_model_delta_l .. seed.2.1 (jp_counter_delta_l lr_payoff_m) ρ).mp sat
   have data := (jp_counter_sat_l (ZF.modelsKP hZF) lr_payoff_closed_l _).mp transferred
   have full : ∀ t x, M.mem x t.val ↔ ∃ u : D.Domain, D.mem u t ∧ u.val = x :=
     fun t x => ⟨fun hx => ⟨⟨x,la_transitive_l S (ZF.models_kpi_l hZF) seed.2.1 t.property hx⟩,hx,rfl⟩,
@@ -792,7 +790,7 @@ open Definitional.Project Descriptive Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-noncomputable def Dq_signed_d (φ : Formula 1 4) (p : Bool) (B ω a x : M.Domain) : Prop := ∃ z c s b,
+noncomputable defₛ Dq_signed_d (φ : Formula 1 4) (p : Bool) (B ω a x : M.Domain) : Prop := ∃ z c s b,
   Mc_nat_d ω z c s ∧ Bc_binary_d ω a ∧ Bc_binary_d ω b ∧ Bc_read_d I ω b x ∧
     Dr_truth_d B (jp_signed_m φ p) (fun i => [c,s,a,b].get i)
 
@@ -804,7 +802,7 @@ set_predicate Dq_signed_fields_d / dq_signed_m (B ω a x) bound in M
     bc_read_sat_l(ω, b, x) ∧
     dr_sat_l(B, rowₛ[c,s,a,b])⟫
 
-theoremₛ dq_signed_closed_l {φ} (hc : φ.FreeClosed) (p : Bool) : (dq_signed_m φ p).FreeClosed := by
+theoremₛ dq_signed_closed_l {φ} (hc : φ.FreeClosed) (p) : (dq_signed_m φ p).FreeClosed := by
   balance [dq_signed_m_freeClosed]
 
 theoremₛ dq_signed_sat_l (hKP : M.Models KP) .. (hc p) (ρ : Env M 4) :
@@ -826,7 +824,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原 8.5 上传的实际见证：背景解码固定原查询点，带符号断言在真实 L(ℝ) 内成立。 -/
-noncomputable def Lq_signed_d (φ : Formula 1 4) (p : Bool) (ω a x : M.Domain) : Prop :=
+noncomputable defₛ Lq_signed_d (φ p ω a x) : Prop :=
   ∃ B, Baire_d J ω B ∧ ∃ z c s b,
     Mc_nat_d ω z c s ∧ Bc_binary_d ω a ∧ Bc_binary_d ω b ∧ Bc_read_d J ω b x ∧
     ∃ b₀ : (InnerModel.Relative.lr_model_l hZF).Domain, b₀.val = B ∧
@@ -851,7 +849,7 @@ theoremₛ Dm_min_d.signed_queries_l .. (hc) {ω B a c}
   obtain_dep ⟨A,present,_⟩ := minimum.1
   obtain_dep ⟨z,zero,succ,basis,signs⟩ := minimum.signed_real_l hD hc space finite seed binary present
   have natural : Mc_nat_d ω z.val zero.val succ.val := by
-    have moved := basis.image_l hD.1 hZF.1 Subtype.val inj full (show M.IsOmega w.val from ew.symm ▸ hw)
+    haveₛ moved := basis.image_l via [hD.1, hZF.1, inj, show M.IsOmega w.val from ew.symm ▸ hw]
     simpa only [ew] using moved
   intro x hx
   let r : D.Domain := ⟨x,la_transitive_l S (ZF.models_kpi_l hZF) tc.1 b.property (eb.symm ▸ hx)⟩
@@ -866,10 +864,10 @@ theoremₛ Dm_min_d.signed_queries_l .. (hc) {ω B a c}
     refine_pack ⟨z.val,zero.val,succ.val,code.val,natural,ba,bitsM,readM,?_⟩
     apply (dr_model_l (ZF.models_kpi_l hZF) tc (jp_signed_m φ p) (jp_signed_closed_l hc p) _).mpr
     refine ⟨b,eb,(fun i => [zero,succ,a₀,code].get i),?_,truth⟩
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases ea (Fin.cases rfl (fun i => Fin.elim0 i))))
+    rowₛ
   classical
   by_cases sign : D.mem r A
-  · exact Or.inl (make true sign)
+  · balance [Or.inl, make]
   · exact Or.inr (make false sign)
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
@@ -910,8 +908,8 @@ theoremₛ Lq_signed_d.native_l {φ} (hc : φ.FreeClosed) {p} {ω a x}
     ⟨fun hy => ⟨⟨y,lr_transitive_l hZF t.property hy⟩,hy,rfl⟩,fun ⟨_,hy,eq⟩ => eq ▸ hy⟩
   let w : L.Domain := ⟨ω,lr_ordinal_l hZF (space.1.isOrdinal (ZF.modelsKP hZF))⟩
   have hw : L.IsOmega w := by
-    obtainₛ u, hu := ⟪ωₛ[L]⟫
-    have moved := image_omega_kp_l Subtype.val inj full hL (ZF.modelsKP hZF) hu
+    letₛ u := ⟪ωₛ[L]⟫
+    haveₛ moved := image_omega_kp_l .. inj full hL (ZF.modelsKP hZF) hu
     have eq : u.val = ω := moved.eq_l hZF.1 space.1
     exact (show u = w from Subtype.ext eq) ▸ hu
   have fn (r : L.Domain) : Fn0_d w w r ↔ Fn0_d ω ω r.val := by

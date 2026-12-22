@@ -45,7 +45,7 @@ theoremₛ pn_trans_l (hM) {u v w} (hu : Pn_valid_d u) (hv hw)
   apply (pn_lt_iff_l hu.1 hw.1).mpr
   rcases (pn_lt_iff_l hu.1 hv.1).mp h with h | ⟨h, h' | ⟨h', h''⟩⟩ <;>
     rcases (pn_lt_iff_l hv.1 hw.1).mp g with g | ⟨g, g' | ⟨g', g''⟩⟩
-  · exact Or.inl (hw.2.1.transitive b g a h)
+  · balance [Or.inl, hw.2.1.transitive]
   · exact Or.inl (g ▸ h)
   · exact Or.inl (g ▸ h)
   · exact Or.inl (h.symm ▸ g)
@@ -106,7 +106,7 @@ theoremₛ pn_min_l (hM) {X} (hv : ∀ v, M.mem v X → Pn_valid_d v)
     apply po_height_min_l hM hn.2.2.1
     · intro d hd
       obtain_dep ⟨w, hwB, hd⟩ := (hY d).mp hd
-      obtain_dep ⟨e, he⟩ := name w hwB
+      obtainₛ e from name w hwB
       have heq : d = e := pn_proj_value_l 2 he.1 hd
       exact heq.symm ▸ he.2.2.2.1
     · exact ⟨c, (hY c).mpr ⟨v, hvB, pn_fields_l ht (xt v (bx v hvB)) hn.1 2⟩⟩)
@@ -146,13 +146,12 @@ theoremₛ po_matrix_env_l (φ : S1_binary 0) (ρ : Env M 0) {n} (η : Env M n) 
     Formula.satisfies η (φ.matrix_m Fin.elim0 x y w) ↔
       φ.matrix_binary.toBinarySchema.denote (ρ.push (x.eval η)) (y.eval η) (w.eval η) := by
   rw [S1_binary.matrix_sat_l]
-  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code) (by rowₛ))
 
 noncomputable def pn_lt_s : S1_binary 0 where
   -- 存在量词之后的槽位为 W,d,m,b,c,h,a,T,w,v；W 只验证最后的树比较。
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
         .conj (rd_triple0_m (.bound 9) (.bound 6) (.bound 5) (.bound 4)) <|
           .conj (rd_triple0_m (.bound 8) (.bound 3) (.bound 2) (.bound 1)) <|
@@ -187,7 +186,7 @@ theoremₛ pn_lt_sat_l (hKP : M.Models KP) (ρ) (v w : M.Domain) :
       · obtain_dep ⟨W, hg⟩ := (po_lt_s.sat_l ρ c d).mp ((po_lt_sat_l hKP ρ c d).mpr hg)
         exact ⟨W, Or.inr ⟨he, Or.inr ⟨hf, hg⟩⟩⟩
     obtain_dep ⟨W, he⟩ := witness
-    obtain_dep ⟨T, hT⟩ := kp_finite_cover_l hKP [a, h, c, b, m, d, W]
+    obtainₛ T from kp_finite_cover_l hKP [a, h, c, b, m, d, W]
     exact_pack ⟨T, a, (hT a (by simp)).2, h, (hT h (by simp)).2, c, (hT c (by simp)).2,
       b, (hT b (by simp)).2, m, (hT m (by simp)).2, d, (hT d (by simp)).2, W, (hT W (by simp)).2, hv, hw, he⟩
 
@@ -199,7 +198,7 @@ theoremₛ pn_lt_formula_l (hKP) {n} (ρ : Env M n) (v w : Term n) :
 
 noncomputable def pn_not_lt_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (pn_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    code := closedₛ .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (pn_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (pn_lt_s.matrix.delta0.bind_l _) }
 
 theoremₛ pn_not_lt_sat_l (hKP ρ v w) :

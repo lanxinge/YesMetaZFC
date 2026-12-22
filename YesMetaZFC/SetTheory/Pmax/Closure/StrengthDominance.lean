@@ -53,9 +53,9 @@ theoremₛ cl_history_canonical_cut_l
   have lim : M.IsLimitOrdinal l := by transferₛ from lim' via src
   have zE := tr l lE z (lim.1.empty_mem_of_nonempty K₀ lim.2.1 zero)
   have kw : M.mem l W := by chaseₛ [hist.diagram, hist.first]
-  have rootE := (own z P.c P.D P.R j hist.first P.transitive P.src zj).1
+  have rootE := (fillₛ own .. hist.first P.transitive P.src zj).1
   have κE := tr P.D rootE P.k.val P.k.property
-  let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let η : Env L 0 := ⟨Fin.elim0,fun _ => ω₀⟩
   have same a b : φ.toBinarySchema.denote η a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain_dep ⟨f,id,read⟩ := co_bounded_graph_l K φ η (A := ω₀) (B := ω₀)
@@ -113,7 +113,7 @@ theoremₛ co_strength_canonical_dominance_l (CM : M.Models ZFC) {ω Ω z p q}
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   obtain_dep ⟨α,T,N,G,H,B,b,W,V,j,J,hα,_,_,lb,trW,last,zj,κl,_,_,trace,_,_,_,gQ,_,_,wQ,jQ,_,count,hist,own⟩ :=
-    co_strength_full_length_l CM wf hw zero P Q pq
+    (fillₛ co_strength_full_length_l via [])
   have ωE : M.mem ω Q.D := Eq.mp (congrArg (fun x => M.mem x Q.D) Q.omega_eq) Q.w.property
   have eq : Q.w = ⟨ω,ωE⟩ := Subtype.ext Q.omega_eq
   obtain_dep ⟨β,π,g,height,cut,dom⟩ :=
@@ -133,12 +133,12 @@ theoremₛ co_strength_measure_dominance_l (CM) {ω Ω z p q X U}
       ∀ h, M.mem h W → Fn0_d Q.k.val Q.k.val h → Cl_dominates_d U h g := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨W,J,β,π,g,wQ,trW,trace,height,cut,dom⟩ := co_strength_canonical_dominance_l CM wf hw zero P Q pq
+  obtain_dep ⟨W,J,β,π,g,wQ,trW,trace,height,cut,dom⟩ := fillₛ co_strength_canonical_dominance_l via []
   refine_pack ⟨W,J,β,π,g,wQ,trW,trace,height,cut.mono_l Z sub,fun h hW hf => ?_⟩
   obtain_dep ⟨C,cQ,club,lt⟩ := dom h hW hf
   have mem (a b : (smdl_structure_l I (R := Q.R) Q.src.1.2.1).Domain) := smem_member_l I Q.src.1 Q.src.2 a b
   have bounded : Id_bounded_d Q.k Q.J := fun a ak => (mem a Q.J).mpr (Q.bounded a.val ((mem a Q.k).mp ak))
-  have lim := co_hartogs_omega_limit_l Q.kpD Q.omega Q.height
+  haveₛ lim := co_hartogs_omega_limit_l .. Q.omega Q.height
   exact ⟨C,by balance [cl_ultra_row_club_l, Q.src, Q.transitive, Q.kpD, Q.ideal.1, Q.normal] ,lt⟩
 
 end YesMetaZFC.SetTheory.Pmax

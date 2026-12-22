@@ -20,7 +20,7 @@ private theoremₛ check_ground_name_l (hZF : M.Models ZF) {b x s}
     (hb : M.mem b B) (hs : Check_d M b x s) : Name_d M B s :=
   check_name_l M (check_range_l M hZF) hb hs
 
-private theoremₛ check_entry_zf_l (hZF : M.Models ZF) {b y t s c} (ht : Check_d M b y t) :
+private theoremₛ check_entry_zf_l (hZF) {b y t s c} (ht : Check_d M b y t) :
     Entry_d M s c t ↔ c = b ∧ ∃ x, M.mem x y ∧ Check_d M b x s :=
   check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht s c
 
@@ -34,8 +34,8 @@ private set_predicate Check_rel_reflect_raw_d / check_rel_reflect_raw_m
   ⟪b ∈ B ∧ check_sat_l(b, F, T) ∧ check_sat_l(b, x, s) ∧ check_sat_l(b, y, t) ∧
     below_sat_l(B, R, z, p, b) ∧ rel_force_sat_l(B, R, z, T, p, s, t)⟫
 
-theoremₛ check_mem_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
-    (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
+theoremₛ check_mem_force_l (O : Cond_order_d M B R z) (hZF) {b x y s t p}
+    (hb hs ht)
     (hp : M.mem p B) (hpb : Entry_d M p b R) (hxy : M.mem x y) : Mem_force_d M B R z p s t :=
   fillₛ mem_force_entry_l via [check_ground_name_l hZF hb hs, (check_entry_zf_l hZF ht).mpr ⟨rfl, x, hxy, hs⟩]
 
@@ -45,20 +45,19 @@ theoremₛ check_mem_reflect_l (O hZF) {b x y s t p}
     (hp : Below_d M B R z p b) (hm : Mem_force_d M B R z p s t) : M.mem x y := by
   obtain_dep ⟨q, a, c, hq, ha, _, he⟩ := hm.2 p (below_refl_l O hp.1 hp.2.1)
   obtain_dep ⟨_, u, huy, hu⟩ := (check_entry_zf_l hZF ht).mp ha
-  exact (check_force_reflect_l O hZF hb hs hu (below_trans_l O hb hq hp) he).symm ▸ huy
+  exact (fillₛ check_force_reflect_l via [below_trans_l O hb hq hp]).symm ▸ huy
 
 theoremₛ check_rel_force_l (O hZF) {b F x y T s t p}
     (hb) (hF : Check_d M b F T) (hs ht)
     (hp : Below_d M B R z p b) (hxy : Entry_d M x y F) : Rel_force_d M B R z T p s t := by
   let ρ : Env M 11 := ⟨fun i => [B, R, z, b, F, x, y, T, s, t, p].get i, fun _ => B⟩
-  let φ : Formula 1 3 := entry_m (.bound 1) (.bound 0) (.bound 2)
+  let φ := set! (t x F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫
   let e : Fin 3 → Term 11 := Fin.cases (.bound 9) (Fin.cases (.bound 8) (fun _ => .bound 7))
   have names : ∀ i, Name_d M B ((e i).eval ρ) :=
-    Fin.cases (check_ground_name_l hZF hb ht)
-      (Fin.cases (check_ground_name_l hZF hb hs) (fun _ => check_ground_name_l hZF hb hF))
+    by rowₛ [check_ground_name_l hZF hb ht, check_ground_name_l hZF hb hs, check_ground_name_l hZF hb hF]
   have hf := forces_of_generics_l φ (entry_m_freeClosed _ _ _ rfl rfl rfl)
     check_rel_force_raw_m check_rel_force_raw_m_freeClosed e (.bound 0) (.bound 1) (.bound 2) (.bound 10)
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl rfl
+    (by rowₛ) rfl rfl rfl rfl
     (fun K hK η O' _ _ _ hh U hU hpU ξ hξ => by
       obtain_dep ⟨hbB, hF', hs', ht', hxy', hp'⟩ := (check_rel_force_raw_sat_l hK.1 η).mp hh
       obtain_dep ⟨f, hv, he, _⟩ := check_map_l O' hK hU (hU.upward _ _ hpU hbB hp'.2.2)
@@ -78,7 +77,7 @@ theoremₛ check_rel_reflect_l (O hZF) {b F x y T s t p}
     (hb hF hs ht)
     (hp : Below_d M B R z p b) (hrel : Rel_force_d M B R z T p s t) : Entry_d M x y F := by
   let ρ : Env M 11 := ⟨fun i => [B, R, z, b, F, x, y, T, s, t, p].get i, fun _ => B⟩
-  let β : Formula 1 11 := entry_m (.bound 5) (.bound 6) (.bound 4)
+  let β := set! (_ _ _ _ F x t _ _ _ _) ⟪⌜entry_m⌝ₚ(x, t, F)⟫
   have h := source_of_generics_l check_rel_reflect_raw_m β
     check_rel_reflect_raw_m_freeClosed (entry_m_freeClosed _ _ _ rfl rfl rfl)
     (.bound 0) (.bound 1) (.bound 2) (.bound 10) rfl rfl rfl rfl
@@ -116,10 +115,10 @@ private theoremₛ check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models 
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f X Y)
     (hτ : Name_d M B τ) : ∃ σ, Name_d M B σ ∧ Check_app_d M B R z b f τ σ := by
   obtain_dep ⟨d, hd, hdn, _⟩ := zf_check_l M hZF hb Y
-  obtain_dep ⟨W, hW⟩ := name_pool_exists_l M hZF hdn hdn
+  obtainₛ W from name_pool_exists_l M hZF hdn hdn
   let ρ : Env M 6 := ⟨fun i => [B, R, z, b, f, τ].get i, fun _ => B⟩
   let φ : BinarySchema 6 := {
-    code := closedₛ check_mix_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+    code := closedₛ set! (p t B R z b f τ) ⟪⌜check_mix_m⌝ₚ(B, R, z, b, f, τ, t, p)⟫ }
   have hφ t p : φ.denote ρ t p ↔ Check_mix_d B R z b f τ t p :=
     readₛ check_mix_sat_l hZF.1 ..
   have hn t (ht : M.mem t W) : Name_d M B t := ⟨W, ht, hW.closed⟩
@@ -131,7 +130,7 @@ private theoremₛ check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models 
       (eq_force_symm_l hZF hτ (check_ground_name_l hZF hb hxa)
         (eq_force_lower_l O hZF hτ (check_ground_name_l hZF hb hxa) p r hp hrp hτa))
       (eq_force_lower_l O hZF hτ (check_ground_name_l hZF hb hxa') q r hq hrq hτa')
-    obtain rfl : x = x' := check_force_reflect_l O hZF hb hxa hxa' (below_trans_l O hb hrp hpb) haa
+    obtain rfl : x = x' := fillₛ check_force_reflect_l via [below_trans_l O hb hrp hpb]
     obtain rfl : y = y' := hf.1.2 x y y' hxy hxy'
     have hst := check_unique_l M hZF.1 (check_ind_l M hZF) b y s t hys hyt
     exact hst ▸ eq_force_refl_l O hZF hrp.1 (hn s hs))
@@ -155,16 +154,16 @@ theoremₛ check_apply_l (O hZF) ..
   intro q hq
   obtain_dep ⟨r, s, a, hrq, hsa, _, hτs⟩ := hτc.2 q hq
   obtain_dep ⟨_, x, hx, hxs⟩ := (check_entry_zf_l hZF hc).mp hsa
-  obtain_dep ⟨y, hy, hxy⟩ := hf.2.2 x hx
+  chaseₛ [hf] at x as ⟨y, hy, hxy⟩
   obtain_dep ⟨t, hyt, htn, _⟩ := zf_check_l M hZF hb y
   have hsn := check_ground_name_l hZF hb hxs
-  have hrb := below_trans_l O hb (below_trans_l O hp.1 hrq hq) hp
+  haveₛ hrb := below_trans_l via [below_trans_l O hp.1 hrq hq]
   have hσt := he r x y s t hrb hxy hxs hyt hτs
   haveₛ hσd := mem_force_left_l via [eq_force_symm_l hZF hσ htn hσt, check_mem_force_l O hZF hb hyt hd hrq.1 hrb.2.2 hy]
   have hst := check_rel_force_l O hZF hb hF hxs hyt hrb hxy
   have hτσ := (rel_force_congr_l O hZF hFn hsn htn hτ hσ hrq.1 hrq.2.1
     (eq_force_symm_l hZF hτ hsn hτs) (eq_force_symm_l hZF hσ htn hσt)).mp hst
-  exact ⟨r, hrq, hσd, hτσ⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -201,7 +200,7 @@ theoremₛ check_function_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       (fun _ => check_ground_name_l hZF hb hw))
   have forced := forces_of_generics_l fn_body_m fn_body_closed_l
     check_fn_raw_m check_fn_raw_m_freeClosed e (.bound 0) (.bound 1) (.bound 2) (.bound 10)
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl rfl
+    (by rowₛ) rfl rfl rfl rfl
     (fun N hN η L _ _ _ hh U generic accepted ξ values => by
       obtain_dep ⟨hb,ht,hw,hs,fn,hp⟩ := (check_fn_raw_sat_l N hN η).mp hh
       obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic (generic.upward _ _ accepted hb hp.2.2)
@@ -217,7 +216,7 @@ theoremₛ check_function_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       exact image_function_l j inj full fn)
     hZF ρ O names hp.1 hp.2.1 ((check_fn_raw_sat_l M hZF ρ).mpr ⟨hb,ht,hw,hs,fn,hp⟩)
   exact (forces_env_l hZF.1 fn_body_m fn_body_closed_l
-    ⟨fun i => (e i).eval ρ,ρ.free⟩ (fn_env_l t w s) (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) p).mp forced
+    ⟨fun i => (e i).eval ρ,ρ.free⟩ (fn_env_l t w s) (by rowₛ) p).mp forced
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -241,12 +240,11 @@ theoremₛ check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
     Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M C T) p := by
   let ρ : Env M 9 := ⟨fun i => [B, R, z, b, D, V, C, T, p].get i, fun _ => B⟩
   let e : Fin 2 → Term 9 := Fin.cases (.bound 6) (fun _ => .bound 7)
-  let φ : Formula 1 2 := preord_m (.bound 0) (.bound 1)
-  have names : ∀ i, Name_d M B ((e i).eval ρ) := Fin.cases
-    (check_ground_name_l hZF hb hC) (fun _ => check_ground_name_l hZF hb hT)
+  let φ := set! (A T) ⟪⌜preord_m⌝ₚ(A, T)⟫
+  have names : ∀ i, Name_d M B ((e i).eval ρ) := by rowₛ [check_ground_name_l hZF hb hC, check_ground_name_l hZF hb hT]
   have hf := forces_of_generics_l φ (preord_m_freeClosed _ _ rfl rfl)
     check_preord_raw_m check_preord_raw_m_freeClosed e
-    (.bound 0) (.bound 1) (.bound 2) (.bound 8) (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
+    (.bound 0) (.bound 1) (.bound 2) (.bound 8) (by rowₛ) rfl rfl rfl rfl
     (fun K hK η L _ _ _ hh U hU hpU ξ hξ => by
       obtain_dep ⟨hb', hC', hT', hv', hp'⟩ := (check_preord_raw_sat_l hK.1 η).mp hh
       obtain_dep ⟨f, hval, hmem, hinj⟩ := check_map_l L hK hU (hU.upward _ _ hpU hb' hp'.2.2)
@@ -267,6 +265,6 @@ theoremₛ check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
         exact (rel a c).mp (hv'.2 a b c ha hb hc ((rel a b).mpr hxy) ((rel b c).mpr hyz)))
     hZF ρ O names hp.1 hp.2.1 ((check_preord_raw_sat_l hZF.1 ρ).mpr ⟨hb, hC, hT, hV, hp⟩)
   exact (forces_env_l hZF.1 φ (preord_m_freeClosed _ _ rfl rfl)
-    ⟨fun i => (e i).eval ρ, ρ.free⟩ (ord_env_l M C T) (Fin.cases rfl (fun _ => rfl)) p).mp hf
+    ⟨fun i => (e i).eval ρ, ρ.free⟩ (ord_env_l M C T) (by rowₛ) p).mp hf
 
 end YesMetaZFC.Model.Forcing.Internal

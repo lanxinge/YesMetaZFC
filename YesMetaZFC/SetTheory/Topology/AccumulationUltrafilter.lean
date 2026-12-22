@@ -42,22 +42,22 @@ theoremₛ tp_acc_ultra_l (Z : M.Models ZFC) {ω B τ C x} (hw : M.IsOmega ω) (
         · exact ⟨n, nw, fun _ h => h, fun _ h => h⟩
         · exact ⟨m, mw, (o.mem mw).transitive n lt, fun _ h => h⟩
         · exact ⟨n, nw, fun _ h => h, (o.mem nw).transitive m lt⟩
-      obtainₛ A, hA := ⟪z ∈ D | z ∈ E⟫
+      letₛ A := ⟪z ∈ D | z ∈ E⟫
       refine ⟨A, (read A).mpr ⟨fun i hi => hd i ((hA i).mp hi).1, W, hw,
         (hW x).mpr ⟨xu, xv⟩, k, kw, fun i iw hik ⟨a, ha, ia⟩ => ?_⟩,
         fun i hi => ((hA i).mp hi).1, fun i hi => ((hA i).mp hi).2⟩
       exact (hA i).mpr ⟨bD i iw (fun hn => hik (nk i hn)) ⟨a, ((hW a).mp ha).1, ia⟩,
         bE i iw (fun hm => hik (mk i hm)) ⟨a, ((hW a).mp ha).2, ia⟩⟩
-  obtain ⟨p, hp, sub⟩ := uf_extend_l Z hw filt proper
+  obtain ⟨p, hp, sub⟩ := fillₛ uf_extend_l via []
   refine ⟨p, hp, ?_, ?_⟩
   · intro D df dp
     have ds := hp.1.1 D dp
     obtain ⟨n, nw, dn⟩ := (fe_fin_iff_bound_l I h hw ds).mp df
-    obtainₛ E, hE := ⟪z ∈ ω | z ∉ n⟫
+    letₛ E := ⟪z ∈ ω | z ∉ n⟫
     have ef := (read E).mpr ⟨fun i hi => ((hE i).mp hi).1, B, top.2.1, hx, n, nw,
       fun i iw hin _ => (hE i).mpr ⟨iw, hin⟩⟩
     obtain ⟨A, ap, ad, ae⟩ := hp.1.2.2.2 D E dp (sub E ef)
-    obtain ⟨i, hi⟩ := hp.2.1 A ap
+    obtainₛ i from hp.2.1 A ap
     exact ((hE i).mp (ae i hi)).2 (dn i (ad i hi))
   · intro U hu xu
     obtainₛ D, spec := ⟪i ∈ ω | Tp_visit_d(C, U, i)⟫ using I
@@ -73,8 +73,8 @@ theoremₛ psi_acc_selector_l (Z) {ω A X τ H σ P C L} (hω)
     ∃ p, Maximal_d ω p ∧ (∀ D, Finite_d I ω D → ¬ M.mem D p) ∧
       (∀ a, M.mem a L ↔ M.mem a A ∧ Psi_positive_d I C p a) ∧ Psi_selector_test_d I ω C p L := by
   let h := ZFC.models_zf_l Z
-  obtain ⟨p, hp, free, lim⟩ := tp_acc_ultra_l I Z hω top hl acc
+  obtain ⟨p, hp, free, lim⟩ := fillₛ tp_acc_ultra_l via []
   have spec := psi_lim_positive_l I h hω hA hΨ hτ hH hσ hC hp.1 hp.2.1 free hl lim
-  exact ⟨p, hp, free, spec, (psi_selector_lim_iff_l I h hω hA hΨ hτ hH hσ hC hP hp free spec).mpr ⟨hl, lim⟩⟩
+  exact ⟨p, hp, free, spec, (fillₛ psi_selector_lim_iff_l via []).mpr ⟨hl, lim⟩⟩
 
 end YesMetaZFC.SetTheory.Topology

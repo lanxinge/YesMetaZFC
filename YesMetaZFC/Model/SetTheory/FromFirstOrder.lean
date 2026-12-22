@@ -15,12 +15,12 @@ universe x
 noncomputable abbrev Slots (context : SortContext ℒ) (depth : Nat) :=
   {sort : SetSort} → Variable context sort → Fin depth
 
-noncomputable def lift {context : SortContext ℒ} {depth : Nat} (slots : Slots context depth) (introduced : SetSort) :
+noncomputable defₛ lift {context} {depth} (slots : Slots context depth) (introduced : SetSort) :
     Slots (introduced :: context) (depth + 1)
   | _, .here => 0
   | _, .there previous => (slots previous).succ
 
-noncomputable def termIndex {bound free : SortContext ℒ} {depth : Nat}
+noncomputable defₛ termIndex {bound free} {depth}
     (bs : Slots bound depth) (fs : Slots free depth) :
     {sort : SetSort} → Logic.FirstOrder.Term ℒ bound free sort → Fin depth
   | _, .bvar entry => bs entry
@@ -28,7 +28,7 @@ noncomputable def termIndex {bound free : SortContext ℒ} {depth : Nat}
   | _, .app symbol _ => nomatch symbol
 
 /-- 分离和替换所用的纯语言编译器直接产生闭正文。 -/
-noncomputable def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d) :
+noncomputable defₛ translate {b f} {d} (bs : Slots b d) (fs : Slots f d) :
     Logic.FirstOrder.Formula ℒ b f → ClosedFormula Project.coreSignature 1 d
   | .falsum => .falsum
   | .truth => .truth
@@ -43,7 +43,7 @@ noncomputable def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : S
   | .existsE s p => .existsE (translate (lift bs s) (fun i => (fs i).succ) p)
 
 private theoremₛ slot_eval {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
-    {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d)
+    {b f : SortContext ℒ} {d} (bs fs)
     (ρ : Logic.FirstOrder.Env ℳ b f) (a : Fin d → ℳ.Carrier .set)
     (hb : ∀ i : Variable b SetSort.set, a (bs i) = ρ.boundVal i)
     (hf : ∀ i : Variable f SetSort.set, a (fs i) = ρ.freeVal i)
@@ -74,7 +74,7 @@ theoremₛ correct {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
       rw [slot_eval bs fs ρ a hb hf t, slot_eval bs fs ρ a hb hf r]
       rfl
   | neg p ih => balance [not_congr, ih]
-  | conj p q ih jh => exact and_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | conj p q ih jh => balance [and_congr, ih, jh]
   | disj p q ih jh => balance [or_congr, ih, jh]
   | imp p q ih jh => balance [imp_congr, ih, jh]
   | iff p q ih jh => balance [iff_congr, ih, jh]

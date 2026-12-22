@@ -43,7 +43,7 @@ theoremₛ denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operati
 
 noncomputable def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
   applyTemplate (PureProjectTemplate.toPure (schema operation).code.erase (schema operation).code.closed)
-    (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
+    𝒂ₘ(vₘ[.here] , vₘ[.there (.there .here)] , vₘ[.there .here])
 
 theoremₛ ordinal_correct (hℳ operation output left right) :
     (ordinalGraph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
@@ -62,9 +62,9 @@ theoremₛ ordinal_correct (hℳ operation output left right) :
     (denote_correct hℳ operation left right output output)
 
 noncomputable def naturalGuard : Formula ℒ [] [setSort,setSort,setSort] :=
-  .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil)) <|
-    .conj (PureRelationDefinitions.mem (.fvar (.there .here)) (.bvar .here))
-      (PureRelationDefinitions.mem (.fvar (.there (.there .here))) (.bvar .here))
+  .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons bₘ[.here] .nil)) <|
+    .conj (PureRelationDefinitions.mem vₘ[.there .here] bₘ[.here])
+      (PureRelationDefinitions.mem vₘ[.there (.there .here)] bₘ[.here])
 
 theoremₛ guard_correct (hℳ output left right) :
     naturalGuard.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
@@ -75,7 +75,7 @@ theoremₛ guard_correct (hℳ output left right) :
   constructor
   · rintro ⟨ω, hω, hLeft, hRight⟩
     have hEqual : ω = omega hℳ := ((PureDifferenceStage.realizes hℳ).function .omega .nil ω).mp hω
-    exact hEqual ▸ ⟨hLeft,hRight⟩
+    balance [hEqual]
   · intro h
     exact ⟨omega hℳ, ((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl, h⟩
 
@@ -102,8 +102,7 @@ theoremₛ ordinal_existsUnique (hℳ operation left) {right} (hLeft : membershi
 theoremₛ ordinal_unique (hℳ operation)
     {left right first second} (hLeft hRight)
     (hFirst : OrdinalValue hℳ operation first left right) (hSecond : OrdinalValue hℳ operation second left right) : first = second := by
-  obtain_dep ⟨_, _, hUnique⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
-  balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
+  balance via [ordinal_existsUnique hℳ operation left hLeft hRight]
 
 theoremₛ closed (hℳ operation)
     {left right output} (hLeft hRight)
@@ -126,7 +125,7 @@ theoremₛ agrees (hℳ operation)
     {left right} (hLeft hRight output) :
     (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔ OrdinalValue hℳ operation output left right := by
   obtain_dep ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
-  exact (PureRelationFunctions.totalized_agrees (body operation) (.cons left (.cons right .nil))
+  exact (fillₛ PureRelationFunctions.totalized_agrees ..
     ⟨witness, (body_correct hℳ operation witness left right).mpr ⟨⟨hLeft,hRight⟩,hWitness⟩⟩ output).trans
       ((body_correct hℳ operation output left right).trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩)
 

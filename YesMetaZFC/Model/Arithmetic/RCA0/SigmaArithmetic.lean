@@ -93,8 +93,8 @@ theoremₛ comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
   obtain_dep ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
   let p : OpenFormula τ [N,S] := .existsE N (.conj
-    (pair_m (.fvar .here) Logic.Arithmetic.Z2.zero_m (.bvar .here))
-    (Logic.Arithmetic.Z2.mem_m (.bvar .here) (.fvar (.there .here))))
+    (pair_m vₘ[.here] Logic.Arithmetic.Z2.zero_m bₘ[.here])
+    (Logic.Arithmetic.Z2.mem_m bₘ[.here] vₘ[.there .here]))
   let ν : Env L [] [S] := Env.empty.pushFree Y
   obtain_dep ⟨X, hx⟩ := positive_set_m h p (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _)))) ν
   refine ⟨X, fun n => (hx n).trans ?_⟩
@@ -108,7 +108,7 @@ theoremₛ comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η
   · rintro ⟨z, hz, hY⟩; exact (bit z hz).mp hY
   · intro ht
     obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) n (Z2.zero_l L)
-    exact ⟨z, hz, (bit z hz).mpr ht⟩
+    balance via []
 
 omit h in
 /-- 加入 Σ⁰₁ 理解后，每个模型都满足全部算术理解及集合归纳。 -/
@@ -129,7 +129,7 @@ theoremₛ models_iff_m : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory
 
 omit h in
 theoremₛ derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
-    Derives Logic.Arithmetic.RCA0.SigmaComp.theory_m Γ φ ↔ Derives Logic.Arithmetic.ACA0.theory_m Γ φ :=
+    Γ ⊢ₘ[Logic.Arithmetic.RCA0.SigmaComp.theory_m] φ ↔ Γ ⊢ₘ[Logic.Arithmetic.ACA0.theory_m] φ :=
   Z2.derives_iff_models_m (fun _ => models_iff_m)
 
 end YesMetaZFC.Model.Arithmetic.RCA0.SigmaComp

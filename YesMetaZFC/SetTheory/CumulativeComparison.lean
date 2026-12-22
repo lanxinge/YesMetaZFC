@@ -26,17 +26,15 @@ theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
     constructor
     · intro ht
       obtain_dep ⟨ε, he, A, _, ha, ta⟩ := (p t).mp ht
-      obtain_dep ⟨A', ha', ea'⟩ := g.2.1 ε (db ε he)
+      chaseₛ [g] at ε as ⟨A', ha', ea'⟩
       exact (q t).mpr ⟨ε, he, A', ha', ea', prev ε he A A' ha ea' ▸ ta⟩
     · intro ht
       obtain_dep ⟨ε, he, A', _, ha', ta'⟩ := (q t).mp ht
-      obtain_dep ⟨A, ha, ea⟩ := f.2.1 ε (da ε he)
-      exact (p t).mpr ⟨ε, he, A, ha, ea, (prev ε he A A' ea ha').symm ▸ ta'⟩
-  let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases C (Fin.cases F (fun _ => G))), fun _ => α⟩
+      chaseₛ [f] at ε as ⟨A, ha, ea⟩
+      exact (p t).mpr ⟨ε, he, A, ha, ea, (fillₛ prev via []).symm ▸ ta'⟩
+  let ρ := envₛ[B, C, F, G]
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3) (.imp
-      (rd_entry0_m (.bound 2) (.bound 1) (.bound 5)) (.imp
-        (rd_entry0_m (.bound 2) .newest (.bound 6)) (Formula.extensionalEq (.bound 1) .newest))))
+    code := closedₛ set! (x y z u v) ⟪∀ w ∈ y, ∀ r ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) → ⌜rd_entry0_m⌝ₚ(x, r, v) → w = r⟫
     delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have read δ : φ.toUnarySchema.denote ρ δ ↔ ∀ P, M.mem P B → ∀ Q, M.mem Q C →
       Rd_entry_d δ P F → Rd_entry_d δ Q G → P = Q := by
@@ -56,10 +54,10 @@ theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
   refine ⟨?_, ?_⟩
   · intro t ht
     obtain_dep ⟨δ, hδ, P, _, eP, tp⟩ := (left t).2.2.2.mp ht
-    obtain_dep ⟨Q, hQ, eQ⟩ := g.2.1 δ (sub δ hδ)
+    chaseₛ [g] at δ as ⟨Q, hQ, eQ⟩
     exact (right t).2.2.2.mpr ⟨δ, sub δ hδ, Q, hQ, eQ, same δ hδ P Q eP eQ ▸ tp⟩
   · intro ha
-    obtain_dep ⟨Q, hQ, eQ⟩ := g.2.1 α ha
+    chaseₛ [g] at α as ⟨Q, hQ, eQ⟩
     have eq := eq_step (fun _ h => h) sub (fun t => (left t).2.2.2)
       (fun t => (right t).2.2.1 α ha Q hQ eQ) same
     exact (right V).2.2.2.mpr ⟨α, ha, Q, hQ, eQ, fun t ht => eq ▸ ht⟩

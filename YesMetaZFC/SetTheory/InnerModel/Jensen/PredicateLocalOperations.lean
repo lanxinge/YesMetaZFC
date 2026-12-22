@@ -27,17 +27,17 @@ theoremₛ Ra_coord_graph_d.unique_l (e : Extensional M) {left}
     (a : Ra_coord_graph_d left W F) (b : Ra_coord_graph_d left W G) : F = G := by
   apply a.1.ext_l e b.1
   intro x xw
-  obtain_dep ⟨y,_,xy⟩ := a.1.2.1 x xw
-  obtain_dep ⟨z,_,xz⟩ := b.1.2.1 x xw
+  chaseₛ [a.1] at x as ⟨y,_,xy⟩
+  chaseₛ [b.1] at x as ⟨z,_,xz⟩
   exact ⟨y,xy,(b.2 x z xz).unique_l (a.2 x y xy) ▸ xz⟩
 
 theoremₛ Ra_zip_d.unique_l (k : M.Models KP) (a : Fn0_d W W A) (b : Fn0_d W W B)
     (f : Ra_zip_d W A B F) (g : Ra_zip_d W A B G) : F = G := by
   apply f.1.ext_l k.1 g.1
   intro x xw
-  obtain_dep ⟨p,_,xp⟩ := f.1.2.1 x xw
+  chaseₛ [f.1] at x as ⟨p,_,xp⟩
   obtain_dep ⟨_,_,_,_,xa,xb,pair⟩ := f.2 x p xp
-  exact ⟨p,xp,g.value_l k a b xa xb pair⟩
+  balance [g.value_l]
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -79,11 +79,11 @@ theoremₛ Ra_measured_m.local_l (cl : Ra_closed_d U C) (wc : M.mem W C) (dc : M
     · obtain ⟨bc,gn⟩ := prev bb
       rcases op with zip | comp
       · obtain_dep ⟨H,hc,v⟩ := h.zip_l k ac bc fn gn
-        exact v.unique_l k fn gn zip ▸ hc
+        balance [v.unique_l]
       · obtain_dep ⟨H,hc,v⟩ := h.comp_l k ac bc fn gn
         exact cp0_unique_l Z.1 fn gn v comp ▸ hc
   · rcases less with old | ⟨A,_,a,min⟩
-    · exact (prev old).1
+    · balance [prev]
     obtain ⟨ac,fn⟩ := prev a
     obtain_dep ⟨H,hc,v⟩ := h.min_graph_l k (t.local_order_l Z h vc) (t.well_l Z) (h.graph_l k ac fn)
     exact v.1.answer_eq_l Z.1 min.1 (D := Ra_win_d W t.L A) v.2 min.2 ▸ hc

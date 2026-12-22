@@ -63,7 +63,7 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
   obtain_dep ⟨B,bs⟩ := baire_exists_l I Z hw
   have bW := ZF.v_function_space_mem_l I Z rW regθ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I Z rW wθ) (fun _ h => h) bs.2
-  obtain_dep ⟨μ,μθ,small⟩ := ZFC.inaccessible_member_small_l zC hw wθ regθ strongθ rW bW
+  obtain_dep ⟨μ,μθ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
   have wα := regα.isCardinal.1.transitive θ θα ω wθ
   have μα := regα.isCardinal.1.transitive θ θα μ μθ
   obtain_dep ⟨t,tc⟩ := ZF.tc_exists_l I Z B
@@ -71,30 +71,30 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
     ⟨fun h => (bs.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((bs.2 x).mp h)⟩
   obtain_dep ⟨D,_,family⟩ := fillₛ cr_measured_sharp_family_l via [meas.1.1.transitive α αm μ μα]
-  refine ⟨B,D,bs,(family α αm wα regα μα).1,?_⟩
+  refine ⟨B,D,bs,(fillₛ family via []).1,?_⟩
   intro G generic
   let E := extension_l M Z P R P G
   let N := ft_structure_l Z order generic
   let O := ct_order_l Z carrier order
   let CE := preserves_zfc_l O zC generic
   let ZE := ZFC.models_zf_l CE
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
   let L := kp_pair_l (ZF.modelsKP ZN)
   obtain_dep ⟨a,ga⟩ := generic.inhabited
   obtain_dep ⟨e,ck,ef,ei⟩ := check_map_l O Z generic ga
   have ground x := (gval_check_map_l O Z generic ga e ck x (e x)).mpr rfl
   obtain_dep ⟨π,pi,pf,copies,u,iu,ωN,uE,_,_,B₀,B₁,b₀,b₁,real⟩ :=
-    ct_reals_l zC hw woodin rank carrier order generic e ei ef ground
+    (fillₛ ct_reals_l via [])
   obtain_dep ⟨v,iv⟩ := ft_image_total_l Z order generic B
   obtain_dep ⟨s,is⟩ := ft_image_total_l Z order generic μ
   obtain_dep ⟨l,il⟩ := ft_image_total_l Z order generic m
   obtain ⟨D₀,iD⟩ := ft_image_total_l Z order generic D
   let φ := baire_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 2)) (.bound 1)
-  let σ : Env M 2 := ⟨Fin.cases ω (fun _ => B),fun _ => ω⟩
-  let τ : Env N 2 := ⟨Fin.cases u (fun _ => v),fun _ => u⟩
+  let σ := envₛ[ω, B]
+  let τ := envₛ[N | u, v]
   have nv : Baire_d L u v := (baire_sat_l L ZN.1 τ ..).mp
     ((ft_project_elementary_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic
-      φ (baire_free_l _ _ rfl rfl) σ τ (Fin.cases iu (fun _ => iv))).mpr ((baire_sat_l I Z.1 σ ..).mpr bs))
+      φ (baire_free_l _ _ rfl rfl) σ τ (by rowₛ)).mpr ((baire_sat_l I Z.1 σ ..).mpr bs))
   have ev := baire_unique_l L ZN.1 nv (⟨ωN,b₀⟩ : Baire_d L u B₀)
   subst v
   obtain_dep ⟨eReg,below⟩ := fillₛ ct_rank_height_bound_l via []
@@ -112,12 +112,12 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
   have images : ∀ i, Ft_image_d Z order generic (σ'.bound i) (τ'.bound i) := by rowₛ
   have closed : ψ.FreeClosed := by balance [ct_sharp_family_m_freeClosed, Eq.refl]
   have fN : ∀ α, N.mem α l → N.mem u α → N.IsRegularCardinal L α → N.mem s α → Cr_sharp_club_d ZN u B₀ α D₀ :=
-    (ct_sharp_family_sat_l ZN τ' ..).mp ((ft_project_elementary_l zC hw rank
-      (Ct_carrier_d.refines_l I carrier) order generic ψ closed σ' τ' images).mpr
+    (ct_sharp_family_sat_l ZN τ' ..).mp ((fillₛ ft_project_elementary_l via
+      [rank, Ct_carrier_d.refines_l I carrier, closed, images]).mpr
       ((ct_sharp_family_sat_l Z σ' ..).mpr (fun δ hδ hwδ reg hμδ => (family δ hδ hwδ reg hμδ).1)))
-  have sharp := (fN h hl uh regH sh).image_l ZN ZE π pi pf
+  have sharp := (fillₛ fN via []).image_l ZN ZE π pi pf
   rw [uE,real,hE] at sharp
-  have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+  haveₛ wE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   exact_pack ⟨e,ei,ef,ground,π,pi,pf,copies,D₀,B₁,iD,⟨wE,b₁⟩,sharp⟩
 
 end YesMetaZFC.SetTheory.Stationary

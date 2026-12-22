@@ -65,6 +65,6 @@ theoremₛ ew_rows_l :
   refine ⟨A,B,fa,fb,?_⟩
   intro i a E ia ie
   obtain_dep ⟨_,_,b,ib,yes⟩ := (second i E).mp (pick i E ie)
-  exact (fn0_function_l k fa).1.2 i b a ib ia ▸ yes
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

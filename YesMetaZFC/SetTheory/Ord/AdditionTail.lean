@@ -32,7 +32,7 @@ theoremₛ ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
     · rcases (ZF.ordinalAddition_mem_iff Z I ob sum).mp hx with xd | ⟨i, hi, sx⟩
       · exact (δx.elim (fun e => KP.mem_irrefl_d (ZF.modelsKP Z) δ (e ▸ xd))
           (fun dx => KP.mem_irrefl_d (ZF.modelsKP Z) δ (od.transitive x xd δ dx))).elim
-      · exact ⟨i, (read i x).mpr ⟨hi, sx⟩⟩
+      · balance via []
   · intro i j x y ix jy
     obtain_dep ⟨hi, sx⟩ := (read i x).mp ix
     obtain_dep ⟨hj, sy⟩ := (read j y).mp jy

@@ -31,10 +31,10 @@ theoremₛ arr_term4_closed_l {d} {t₀ t₁ t₂ t₃ : Term d}
     ∀ i, (arr_term4_d t₀ t₁ t₂ t₃ i).freeSupport = [] := fun ⟨k, _⟩ => by
   match k with | 0 => exact h0 | 1 => exact h1 | 2 => exact h2 | _ + 3 => exact h3
 
-noncomputable def arr_env4_d {M : Structure.{u}} (a₀ a₁ a₂ a₃ : M.Domain) (f : Nat → M.Domain) : Env M 4 :=
+noncomputable defₛ arr_env4_d {M : Structure.{u}} (a₀ a₁ a₂ a₃ : M.Domain) (f : Nat → M.Domain) : Env M 4 :=
   ⟨fun i => match i.1 with | 0 => a₀ | 1 => a₁ | 2 => a₂ | _ => a₃, f⟩
 
-noncomputable def arr_env5_d {M : Structure.{u}} (a₀ a₁ a₂ a₃ a₄ : M.Domain) (f : Nat → M.Domain) : Env M 5 :=
+noncomputable defₛ arr_env5_d .. (a₀ a₁ a₂ a₃ a₄ : M.Domain) (f) : Env M 5 :=
   ⟨fun i => match i.1 with | 0 => a₀ | 1 => a₁ | 2 => a₂ | 3 => a₃ | _ => a₄, f⟩
 
 theoremₛ arr_eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 8)) {value : M.Domain} :
@@ -75,8 +75,7 @@ set_predicate Arr_ext_spec_d / arr_ext_spec_m (c_ω c_κ c_η α_A α_F) in M us
 end
 
 /-- `arr_ext_spec_m` 在结构中的满足刻画。 -/
-theoremₛ arr_ext_spec_sat_l {M : Structure.{u}} (hE : Extensional M)
-    (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
+theoremₛ arr_ext_spec_sat_l .. (hE I) {d} (ρ : Env M d)
     (c_ω c_κ c_η α_A α_F : Term d) :
     Formula.satisfies ρ (arr_ext_spec_m c_ω c_κ c_η α_A α_F) ↔
       M.IsSetFunction I (α_A.eval ρ) ∧ M.IsDomainOf I (c_ω.eval ρ) (α_A.eval ρ) ∧
@@ -88,7 +87,7 @@ theoremₛ arr_ext_spec_sat_l {M : Structure.{u}} (hE : Extensional M)
   rw [arr_ext_spec_shape_l I hE]
   dsimp only [Arr_ext_spec_d]
   refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl ?_)))
-  exact ⟨fun h n A' f' h1 h2 => h n A' f' ⟨h1, h2⟩, fun h n A' f' ⟨h1, h2⟩ => h n A' f' h1 h2⟩
+  balance via []
 
 section
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
@@ -125,8 +124,8 @@ set_predicate Arr_sound_d / arr_sound_m (B R e₀ p₀ κ η α_F c_n F_n A_perp
 end
 
 /-- 四个束缚坐标一致，闭公式的强迫关系与自由赋值无关。 -/
-private theoremₛ arr_mem_row_l {M : Structure.{u}} (hE : Extensional M)
-    (B R z p a b c d : M.Domain) (f : Nat → M.Domain) :
+private theoremₛ arr_mem_row_l .. (hE)
+    (B R z p a b c d : M.Domain) (f) :
     Forces_d M B R z arr_mem_m (arr_env4_d a b c d f) p ↔
       Forces_d M B R z arr_mem_m
         ⟨Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c (fun _ : Fin 1 => d))), fun _ => a⟩ p := by
@@ -134,7 +133,7 @@ private theoremₛ arr_mem_row_l {M : Structure.{u}} (hE : Extensional M)
   rowₛ
 
 /-- `arr_sound_m` 满足刻画。 -/
-theoremₛ arr_sound_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+theoremₛ arr_sound_sat_l .. (hE) {d} (ρ)
     (B R e₀ p₀ κ η α_F c_n F_n A_perp : Term d) :
     Formula.satisfies ρ (arr_sound_m B R e₀ p₀ κ η α_F c_n F_n A_perp) ↔
       ∀ ξ, M.mem ξ (η.eval ρ) → ∀ τ, Entry_d M ξ τ (F_n.eval ρ) →
@@ -261,9 +260,9 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
       ∀ B_τ B_f, Qval_d K B_η R_η B_η U τ B_τ →
         (extension_l K hK B_η R_η B_η U).PairMember J (e ξ) B_f f' → B_τ = B_f := by
     intro ξ τ hξ hEnt B_τ B_f hValτ hf'ξ
-    have hNiceτ := hNice ξ τ hξ hEnt
-    obtain ⟨hSubτ, hPtτ⟩ := lcoll_nice_sub_val_l L hK hU e hi he hv hNiceτ hValτ
-    have hBfSub := hA'Sub B_f (hf'Fn.output_mem_of_pairMember hf'ξ)
+    haveₛ hNiceτ := hNice via []
+    obtain ⟨hSubτ, hPtτ⟩ := fillₛ lcoll_nice_sub_val_l via []
+    have hBfSub := hA'Sub B_f (by chaseₛ)
     apply hEKext.eq_of_same_members
     intro x
     constructor
@@ -277,7 +276,7 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
       have hqNotAp : ¬ K.mem q A_perp := fun hqAp => by
         obtain_dep ⟨r, hrU, hrq, hrp₀⟩ := hU.directed q p₀ hqU hp₀U
         exact hPerpDisj q hqAp ⟨r, ⟨(hU.proper r hrU).1, (hU.proper r hrU).2, hrq⟩, hrp₀⟩
-      have hFrc := (hSound ξ hξ τ hEnt α hακ c_α c_ξ q hcα hcξ hsq hqNotAp).2
+      have hFrc := (fillₛ hSound via []).2
       let σM : Env K 4 := arr_env4_d c_α c_ξ c_n α_F (fun _ => α_F)
       let ξM : Env (extension_l K hK B_η R_η B_η U) 4 :=
         arr_env4_d (e α) (e ξ) (e n) α_F_val (fun _ => α_F_val)
@@ -323,9 +322,9 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
         have huF' := (forces_env_l (B := B_η) (R := R_η) (z := B_η) hK.1 arr_mem_m arr_mem_m_freeClosed σM
           (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) (fun _ => rfl) u).mp huF
         obtain_dep ⟨q, hqEntry, u', hu'u, hu'q⟩ :=
-          hComp ξ hξ τ hEnt α hακ c_ξ c_α u hcξ hcα hup₀ huF'
+          (fillₛ hComp via [])
         exact ⟨u', hu'u, (hD_meet u').mpr ⟨hu'u.1, ⟨q, hqEntry, ⟨hu'u.1, hu'u.2.1, hu'q⟩⟩⟩⟩
-      obtain_dep ⟨u, huU, huD⟩ := hU.meets r hrU D_meet hDense
+      obtain_dep ⟨u, huU, huD⟩ := fillₛ hU.meets via []
       obtain_dep ⟨q, hqEntry, huq⟩ := ((hD_meet u).mp huD).2
       have hqB : K.mem q B_η := by
         obtain_dep ⟨w, hKw, hwτ⟩ := hqEntry
@@ -336,17 +335,17 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
   intro B'
   constructor
   · intro hB'
-    obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (ns_nice_fam_name_val_l L hK hU he₀U hFam hAnVal B').mp hB'
+    obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (fillₛ ns_nice_fam_name_val_l via [B']).mp hB'
     chaseₛ
   · intro hB'
     obtain_dep ⟨y, hyη, hyB'⟩ := hf'Surj B' hB'
     obtain ⟨ξ, hξ, rfl⟩ := (he η y).mp hyη
     obtain ⟨τ, hτPm⟩ := (hFnDom ξ).mp hξ
     have hEnt : Entry_d K ξ τ F_n := (prep_pm_iff_l hK.1 IK F_n ξ τ).mp hτPm
-    have hτName := lcoll_nice_sub_name_l hK he₀B (hNice ξ τ hξ hEnt)
+    haveₛ hτName := lcoll_nice_sub_name_l via [hNice ξ τ hξ hEnt]
     obtain ⟨B_τ, hValτ⟩ := name_value_l (R := R_η) (z := B_η) (U := U) hτName
-    have hEq := hRowEq ξ τ hξ hEnt B_τ B' hValτ hyB'
-    exact (ns_nice_fam_name_val_l L hK hU he₀U hFam hAnVal B').mpr ⟨ξ, τ, hξ, hEnt, hEq ▸ hValτ⟩
+    haveₛ hEq := hRowEq via []
+    exact (fillₛ ns_nice_fam_name_val_l via [B']).mpr ⟨ξ, τ, hξ, hEnt, hEq ▸ hValτ⟩
 
 section
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
@@ -355,14 +354,14 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 
 /-- 由泛型外推与反链条件直接力迫行名称 `A_n` 在任意 `Coll(ω₁, < η)` 扩张中为 `NS_{e(κ)}⁺` 预稠密族。 -/
 theoremₛ arr_row_force_predense_l
-    {B_η R_η e₀ ω κ η n p₀ A_perp c_ω c_κ c_η c_n α_A α_F F_n A_n : M.Domain}
+    {B_η R_η e₀ ω κ η n p₀ A_perp c_ω c_κ c_η c_n α_A α_F F_n A_n}
     (O : Cond_order_d M B_η R_η B_η)
     (he₀B : M.mem e₀ B_η) (he₀Bne : e₀ ≠ B_η) (hTop : ∀ p, M.mem p B_η → Entry_d M p e₀ R_η)
     (hp₀B : M.mem p₀ B_η) (hp₀ne : p₀ ≠ B_η) (hnω : M.mem n ω)
     (hcω : Check_d M e₀ ω c_ω) (hcκ : Check_d M e₀ κ c_κ) (hcη : Check_d M e₀ η c_η)
-    (hcn : Check_d M e₀ n c_n)
+    (hcn)
     (hcκN : Name_d M B_η c_κ)
-    (hAAN : Name_d M B_η α_A) (hAFN : Name_d M B_η α_F) (hAnN : Name_d M B_η A_n)
+    (hAAN : Name_d M B_η α_A) (hAFN) (hAnN : Name_d M B_η A_n)
     (hForceExt : Forces_d M B_η R_η B_η (arr_ext_spec_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
       (arr_env5_d c_ω c_κ c_η α_A α_F (fun _ => B_η)) p₀)
     (hPerpD : (∀ a, M.mem a A_perp → M.mem a B_η ∧ a ≠ B_η ∧ ¬ Cmp_d M B_η R_η B_η a p₀) ∧
@@ -370,17 +369,7 @@ theoremₛ arr_row_force_predense_l
         (Below_d M B_η R_η B_η v p₀ ∨ ∃ a, M.mem a A_perp ∧ Below_d M B_η R_η B_η v a))
     (hFnFun : M.IsSetFunction I F_n)
     (hFnDom : M.IsDomainOf I η F_n)
-    (hNice : ∀ ξ τ, M.mem ξ η → Entry_d M ξ τ F_n → Lcoll_nice_sub_d M e₀ κ B_η τ)
-    (hFam : Ns_nice_fam_name_d M e₀ η F_n A_n)
-    (hSound : ∀ ξ, M.mem ξ η → ∀ τ, Entry_d M ξ τ F_n → ∀ α, M.mem α κ → ∀ c_α c_ξ q,
-      Check_d M e₀ α c_α → Check_d M e₀ ξ c_ξ → Entry_d M c_α q τ → ¬ M.mem q A_perp →
-        Below_d M B_η R_η B_η q p₀ ∧ Forces_d M B_η R_η B_η arr_mem_m
-          (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) q)
-    (hComp : ∀ ξ, M.mem ξ η → ∀ τ, Entry_d M ξ τ F_n → ∀ α, M.mem α κ → ∀ c_ξ c_α r,
-      Check_d M e₀ ξ c_ξ → Check_d M e₀ α c_α → Below_d M B_η R_η B_η r p₀ →
-      Forces_d M B_η R_η B_η arr_mem_m
-        (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) r →
-      ∃ q, Entry_d M c_α q τ ∧ Cmp_d M B_η R_η B_η r q)
+    (hNice hFam hSound hComp)
     (hTopCov : M.mem e₀ η ∧ ∃ τ₀, Entry_d M e₀ τ₀ F_n ∧
       ∀ α, M.mem α κ → ∀ c_α, Check_d M e₀ α c_α → ∀ a, M.mem a A_perp → Entry_d M c_α a τ₀) :
     Forces_d M B_η R_η B_η (ns_predense_fam_m (.bound 0) (.bound 1) : Formula 1 2)
@@ -391,7 +380,7 @@ theoremₛ arr_row_force_predense_l
     |>.push n |>.push e₀ |>.push κ |>.push η |>.push c_ω |>.push c_κ |>.push c_η
     |>.push c_n |>.push α_A |>.push α_F |>.push p₀ |>.push A_perp |>.push F_n |>.push A_n
   let eArgs : Fin 2 → Term 17 := Fin.cases (.bound 8) (fun _ => .newest)
-  have hArgs : ∀ i, (eArgs i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  have hArgs : ∀ i, (eArgs i).freeSupport = [] := by rowₛ
   have hRaw (K : Structure.{u}) (hK : K.Models ZF) (δ : Env K 17) :
       Formula.satisfies δ arr_row_force_hyp_m ↔
       let I_K := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP hK))
@@ -444,7 +433,7 @@ theoremₛ arr_row_force_predense_l
       (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl
       (and_congr Iff.rfl (and_congr ?_ ?_)))))))))))))
     · refine forces_env_l hK.1 _ (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) _ _ ?_ _
-      chaseₛ
+      rowₛ
     · refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr ?_ Iff.rfl)))
       exact ⟨fun h ξ hξ τ hEnt => h ξ τ hξ hEnt, fun h ξ τ hξ hEnt => h ξ hξ τ hEnt⟩
   have hNames : ∀ i, Name_d M B_η ((eArgs i).eval ρ) := by rowₛ
@@ -502,7 +491,7 @@ theoremₛ arr_row_force_predense_l
           (he (δ.bound 14) (e (δ.bound 13))).mpr ⟨_, hnωK, rfl⟩
         obtain_dep ⟨A', hA'Mem⟩ := (hAADom (e (δ.bound 13))).mp henMem
         obtain_dep ⟨f', hf'Mem⟩ := (hAFDom (e (δ.bound 13))).mp henMem
-        obtain_dep ⟨hPredA', hf'Fn, hf'Surj⟩ := hPairSpec (e (δ.bound 13)) A' f' hA'Mem hf'Mem
+        obtain_dep ⟨hPredA', hf'Fn, hf'Surj⟩ := fillₛ hPairSpec via []
         have hSoundK' : ∀ ξ, K.mem ξ (δ.bound 10) → ∀ τ, Entry_d K ξ τ (δ.bound 1) →
             ∀ α, K.mem α (δ.bound 11) → ∀ c_α c_ξ q,
               Check_d K (δ.bound 12) α c_α → Check_d K (δ.bound 12) ξ c_ξ →
@@ -547,11 +536,11 @@ theoremₛ arr_row_force_predense_l
         obtain ⟨a, haAp, hva⟩ :
             ∃ a, K.mem a (δ.bound 2) ∧ Below_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) v a := by
           rcases hvChoice with hvp₀ | ⟨a, haAp, hva⟩
-          · exact False.elim (hp₀U (hU.upward v (δ.bound 3) hvU hp₀BK hvp₀.2.2))
-          · exact ⟨a, haAp, hva⟩
+          · exact False.elim (hp₀U (fillₛ hU.upward .. hvU hp₀BK hvp₀.2.2))
+          · balance via []
         have haU : U a := hU.upward v a hvU (hPerpDK.1 a haAp).1 hva.2.2
         obtain_dep ⟨he₀η', τ₀, hτ₀F, hτ₀Cov⟩ := hTopCovK
-        have hτ₀Nice := hNiceK (δ.bound 12) he₀η' τ₀ hτ₀F
+        haveₛ hτ₀Nice := hNiceK via []
         obtain ⟨V₀, hV₀Val⟩ := name_value_l (R := δ.bound 15) (z := δ.bound 16) (U := U)
           (lcoll_nice_sub_name_l hK he₀K hτ₀Nice)
         obtain ⟨hV₀Sub, hV₀Pt⟩ := lcoll_nice_sub_val_l L hK hU e hi he hv hτ₀Nice hV₀Val
@@ -568,7 +557,7 @@ theoremₛ arr_row_force_predense_l
         refine ⟨fun B' hB' x hx => ?_, fun T hTκ hStatT => ?_⟩
         · obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (ns_nice_fam_name_val_l L hK hU he₀U hFamK hAnVal B').mp hB'
           exact (lcoll_nice_sub_val_l L hK hU e hi he hv (hNiceK ξ hξ τ hEnt) hValτ).1 x hx
-        · exact_pack ⟨e (δ.bound 11), T, heκMem, hStatT, fun _ h => h, hTκ⟩)
+        · balance via [])
     hZF ρ O hNames he₀B he₀Bne hHypM
   exact (forces_env_l hZF.1 (ns_predense_fam_m (.bound 0) (.bound 1) : Formula 1 2)
     (ns_predense_fam_m_freeClosed _ _ rfl rfl) _ _

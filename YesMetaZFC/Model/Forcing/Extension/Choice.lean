@@ -87,23 +87,23 @@ private set_predicate Coll_wit_d / coll_wit_m (e:assign[n] B R z k v) in M :=
 end
 
 omit O hZF hU in
-private theoremₛ env_sp_cons_push_l {n : Nat} (ρ : Env M n) (a : M.Domain)
+private theoremₛ env_sp_cons_push_l {n} (ρ : Env M n) (a : M.Domain)
     {f} (hf : f = ρ.free := by rfl) :
     (⟨fun i => Surface.sp_cons a (fun j => ρ.bound j) i, f⟩ : Env M (n + 1)) = ρ.push a := by
   rw [Env.mk.injEq]
-  exact ⟨funext (Fin.cases rfl (fun _ => rfl)), hf⟩
+  exact ⟨by rowₛ, hf⟩
 
 private theoremₛ force_below_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     {ρ : Env M n} {η : Env (E) n} (hρ : Env_val_d hZF ρ η) {c} (hc : U c) (hsat : Formula.satisfies η φ) :
     ∃ r, U r ∧ Entry_d M r c R ∧ Forces_d M B R z φ ρ r := by
-  have he := formula_eval_l O hZF hU φ hφ ρ η hρ
+  haveₛ he := formula_eval_l via []
   obtain_dep ⟨p, hp, hpφ⟩ := he.2.mpr hsat
   obtain_dep ⟨r, hr, hrc, hrp⟩ := hU.directed c p hc hp
   have hr' := hU.proper r hr
   exact ⟨r, hr, hrc, he.1.1 p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hpφ⟩
 
 omit O hU in
-private theoremₛ weighted_kpair_name_l {B S q : M.Domain} (R z : M.Domain) (U : M.Domain → Prop)
+private theoremₛ weighted_kpair_name_l {B S q} (R z : M.Domain) (U : M.Domain → Prop)
     (P : M.Domain → M.Domain → Prop)
     (hS : ∀ s, M.mem s S → Name_d M B s)
     (hq : ∀ v, M.mem v q ↔
@@ -116,12 +116,12 @@ private theoremₛ weighted_kpair_name_l {B S q : M.Domain} (R z : M.Domain) (U 
   have hmem v (hv : M.mem v q) : ∃ s p, M.mem s S ∧ M.mem p B ∧ KPair_d M v s p := by
     balance via [(hq v).mp hv]
   have hN : Name_d M B q := (name_unfold_l M (name_ops_l M hZF) B q).mpr fun v hv => by
-    chaseₛ
+    balance via []
   refine ⟨hN, hmem, fun s p => ⟨?_, ?_⟩, name_value_l hN⟩
   · rintro ⟨v, hv, hvq⟩
     chaseₛ
   · rintro ⟨hs, hp, hP⟩
-    obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
+    obtainₛ v from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
     exact ⟨v, hv, (hq v).mpr ⟨⟨s, hs, p, hp, hv⟩, s, p, hv, hP⟩⟩
 
 theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).Domain)
@@ -131,7 +131,7 @@ theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (
       y ∈ C ∧ φ.denote η x y := by
   simp only [BinarySchema.denote_iff] at h ⊢
   classical
-  obtain_dep ⟨ρ, hρ⟩ := lift_env_l hZF η
+  obtainₛ ρ from lift_env_l hZF η
   obtain_dep ⟨t, ⟨S, htS, hS⟩, hA⟩ := value_name_l A
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   letₛ K := ⟪S × B⟫ using I
@@ -152,14 +152,14 @@ theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (
       readₛ coll_wit_sat_l (hExt := hZF.1) φ ..
     have hs a : η a = ρ.push a := env_sp_cons_push_l ρ a
     simpa only [hs] using read
-  obtain_dep ⟨T, hT⟩ := ZF.collection_exists_d hZF ψ δ K (fun k hk => by
+  obtainₛ T from ZF.collection_exists_d hZF ψ δ K (fun k hk => by
     obtain_dep ⟨a, _, p, _, hk⟩ := (hK k).mp hk
     by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.code.erase ((ρ.push a).push v) p
     · obtain_dep ⟨v, hv, hφ⟩ := h
       exact ⟨v, (hψ k v).mpr ⟨a, p, hk, hv, fun _ _ _ => hφ⟩⟩
     · exact ⟨e, (hψ k e).mpr ⟨a, p, hk, hen, fun v hv hφ => False.elim (h ⟨v, hv, hφ⟩)⟩⟩)
   letₛ F := ⟪v ∈ T | Name_d(B, v)⟫
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   letₛ q := ⟪v ∈ F ×ₖ B | ∃ w p, kpair0_sat_l(v, w, p) ∧ p = b⟫
   obtain_dep ⟨_, _, hqE, C, hC⟩ := weighted_kpair_name_l hZF R z U
     (fun _ p => p = b) (fun v hv => ((hF v).mp hv).2) hq
@@ -169,15 +169,15 @@ theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (
   obtain_dep ⟨v, hv, hvy⟩ := value_name_l y
   obtain_dep ⟨r, hr, _, hrφ⟩ := force_below_l O hZF hU φ.code.erase φ.code.closed
     (env_val_push_l hZF (env_val_push_l hZF hρ hax) hvy) hc hxy
-  obtain_dep ⟨k, hk⟩ := I.total a r
+  obtainₛ k from I.total a r
   obtain_dep ⟨w, hwT, hw⟩ := hT k ((hK k).mpr ⟨a, (supp_entry_l M hS htS ha).1, r, (hU.proper r hr).1, hk⟩)
   obtain_dep ⟨a', r', hk', hwN, hwφ⟩ := (hψ k w).mp hw
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hk hk'
   obtain_dep ⟨y', hwy⟩ := name_value_l (R := R) (z := z) (U := U) hwN
   refine ⟨y', (qval_mem_l O hZF hU hC).mpr ⟨w, b, (hqE w b).mpr ⟨(hF w).mpr ⟨hwT, hwN⟩,
     (hU.proper b hb).1, rfl⟩, hb, hwy⟩, ?_⟩
-  exact (forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _
-    (env_val_push_l hZF (env_val_push_l hZF hρ hax) hwy)).mp ⟨r, hr, hwφ v hv hrφ⟩
+  exact (fillₛ forcing_truth_l via
+    [φ.code.closed, env_val_push_l hZF (env_val_push_l hZF hρ hax) hwy]).mp ⟨r, hr, hwφ v hv hrφ⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -241,7 +241,7 @@ theoremₛ internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).D
     refine_balance [name_adjoin_l, KP.exists_pair, ZF.modelsKP, KP.exists_union]
     intro p hp
     balance via [(hT p).mp ((hK s).mp hs p hp)]
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   letₛ q := ⟪p ∈ K ×ₖ B | ∃ s r, kpair0_sat_l(p, s, r) ∧ r = b ∧ sub_name_sat_l(R, t, s)⟫
   obtain_dep ⟨_, _, he, P, hP⟩ := weighted_kpair_name_l hZF R z U
     (fun s r => r = b ∧ Sub_name_d M R t s) hk hq
@@ -249,7 +249,7 @@ theoremₛ internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).D
   · obtain_dep ⟨s, p, hs, _, hsv⟩ := (qval_mem_l O hZF hU hP).mp hX
     balance [sub_name_val_l, ((he s p).mp hs).2.2.2]
   · obtain_dep ⟨s, _, hsv⟩ := value_name_l X
-    obtain_dep ⟨s', _, hs', hst, hv⟩ := normalize_name_l O hZF hU hS htS hsv hA hX
+    obtain_dep ⟨s', _, hs', hst, hv⟩ := fillₛ normalize_name_l via []
     have hsK : M.mem s' K := (hK s').mpr fun p hp => by
       obtain_dep ⟨a, c, ha, hc, h⟩ := hs' p hp
       exact (hT p).mpr ⟨a, ha, c, hc, h⟩
@@ -284,7 +284,7 @@ end
 theoremₛ internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).Domain) :
     ∃ C : (E).Domain, ∀ x : (E).Domain,
       x ∈ C ↔ x ∈ A ∧ φ.denote η x := by
-  obtain_dep ⟨ρ, hρ⟩ := lift_env_l hZF η
+  obtainₛ ρ from lift_env_l hZF η
   obtain_dep ⟨t, ht, hA⟩ := value_name_l A
   obtain_dep ⟨S, htS, hS⟩ := ht
   let δ := (((ρ.push t).push B).push R).push z
@@ -297,17 +297,17 @@ theoremₛ internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E
       readₛ sep_name_row_sat_l (hExt := hZF.1) φ ..
     exact env_sp_cons_push_l ρ a ▸ read
   obtain_dep ⟨q, hq, _, he⟩ := name_comp_l M hZF ψ δ B S (fun s hs => ⟨S, hs, hS⟩)
-  obtain_dep ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtainₛ C from name_value_l (R := R) (z := z) (U := U) hq
   refine ⟨C, fun x => ⟨fun hx => ?_, fun ⟨hx, hφ⟩ => ?_⟩⟩
   · obtain_dep ⟨a, p, ha, hp, hax⟩ := (qval_mem_l O hZF hU hC).mp hx
     obtain_dep ⟨_, _, ha⟩ := (he a p).mp ha
     obtain ⟨ha, hφ⟩ := (hψ a p).mp ha
     exact ⟨by balance [source_val_l],
-      (UnarySchema.denote_iff φ η x).mpr ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _
-        (env_val_push_l hZF hρ hax)).mp ⟨p, hp, hφ⟩)⟩
+      (UnarySchema.denote_iff φ η x).mpr ((fillₛ forcing_truth_l via
+        [φ.code.closed, env_val_push_l hZF hρ hax]).mp ⟨p, hp, hφ⟩)⟩
   · obtain_dep ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
-    obtain_dep ⟨b, hb, hbc, hφb⟩ := force_below_l O hZF hU φ.code.erase φ.code.closed
-      (env_val_push_l hZF hρ hax) hc ((UnarySchema.denote_iff φ η x).mp hφ)
+    obtain_dep ⟨b, hb, hbc, hφb⟩ := fillₛ force_below_l via
+      [φ.code.closed, env_val_push_l hZF hρ hax, (UnarySchema.denote_iff φ η x).mp hφ]
     exact (qval_mem_l O hZF hU hC).mpr ⟨a, b, (he a b).mpr
       ⟨(supp_entry_l M hS htS ha).1, (hU.proper b hb).1, (hψ a b).mpr ⟨⟨c, ha, hbc⟩, hφb⟩⟩, hb, hax⟩
 
@@ -332,8 +332,8 @@ theoremₛ internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).
     x ∈ Q ↔ x = A ∨ x = C := by
   obtain_dep ⟨s, hs, hA⟩ := value_name_l A
   obtain_dep ⟨t, ht, hC⟩ := value_name_l C
-  obtain_dep ⟨q, hq⟩ := npair_l M hZF B s t
-  obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
+  obtainₛ q from npair_l M hZF B s t
+  obtainₛ Q from name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
   exact ⟨Q, by balance [npair_val_l]⟩
 
 theoremₛ internal_union_l (A) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
@@ -363,14 +363,13 @@ theoremₛ check_val_mem_l {b a t} {x y}
   have ce := check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hc
   refine ⟨fun hy => ?_, fun ⟨c, s, hca, hcs, hsy⟩ =>
     (qval_mem_l O hZF hU hv).mpr ⟨s, b, (ce s b).mpr ⟨rfl, c, hca, hcs⟩, hb, hsy⟩⟩
-  obtain_dep ⟨s, p, hs, _, hsy⟩ := (qval_mem_l O hZF hU hv).mp hy
-  balance via [(ce s p).mp hs]
+  balance [via] via [(qval_mem_l O hZF hU hv).mp hy]
 
 theoremₛ internal_infinity_l : ∃ W : (E).Domain,
     (∃ e : (E).Domain, (∀ x : (E).Domain, ¬ x ∈ e) ∧ e ∈ W) ∧
     ∀ x : (E).Domain, x ∈ W → ∃ s : (E).Domain,
       (∀ y : (E).Domain, y ∈ s ↔ y ∈ x ∨ y = x) ∧ s ∈ W := by
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   have cv a : ∃ t, ∃ x : (E).Domain, Check_d M b a t ∧ Qval_d M B R z U t x := by
     obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
     balance via [name_value_l (R := R) (z := z) (U := U) hn]
@@ -429,7 +428,7 @@ theoremₛ preserves_zf_l : (E).Models ZF := by
       (extension_ext_l O hZF hU).eq_of_same_members
   | emptySet =>
     letₛ e := ⟪∅[M]⟫
-    obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U)
+    obtainₛ x from name_value_l (R := R) (z := z) (U := U)
       (name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he)
     have h : ∃ x : (E).Domain, ∀ y, ¬ (E).mem y x := ⟨x, fun y hy => by
       obtain_dep ⟨s, b, ⟨p, _, hp⟩, _⟩ := (qval_mem_l O hZF hU hx).mp hy
@@ -518,7 +517,7 @@ theoremₛ internal_choice_l (A : (E).Domain)
     (fun s p => ∃ t, Source_d M R τ t p ∧ Min_mem_d M B R z F κ p s t) (fun s hs => ⟨S, hs, hS⟩) hc
   refine ⟨C, fun a ha => ?_⟩
   obtain_dep ⟨t, b, ht, hb, hta⟩ := (qval_mem_l O hZF hU hA).mp ha
-  obtain_dep ⟨y, hy⟩ := hn a ha
+  obtainₛ y from hn a ha
   obtain_dep ⟨s, d, hs, _, hsy⟩ := (qval_mem_l O hZF hU hta).mp hy
   have htS := (supp_entry_l M hS hτS ht).1
   obtain_dep ⟨i, hi, his⟩ := hsur s (supp_entry_l M hS htS hs).1
@@ -538,11 +537,11 @@ theoremₛ internal_choice_l (A : (E).Domain)
   obtain_dep ⟨_, _, w, hw, hmw⟩ := (he v q).mp hv
   have hwN : Name_d M B w := hw.elim fun d hd => (name_entry_l M ⟨S, hτS, hS⟩ hd.1).1
   obtain_dep ⟨a', hwa⟩ := name_value_l (R := R) (z := z) (U := U) hwN
-  have ha'A := source_val_l O hZF hU hA hwa hw hq
+  haveₛ ha'A := source_val_l via []
   have hya' := (qval_mem_forcing_l O hZF hU hvy hwa).mp ⟨q, hq, hmw.choose_spec.2.2.1⟩
   have haa : a' = a := Classical.byContradiction fun hn => hd a' ha'A a ha hn ⟨y, hya', hya⟩
   subst a'
-  exact min_mem_unique_l O hZF hU hκ hf hq hr hvy hsx hwa hta hmw hmr
+  balance [min_mem_unique_l]
 
 theoremₛ internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
   rw [SetTheory.Structure.satisfiesSentence_iff]
@@ -556,7 +555,7 @@ theoremₛ internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
   balance [internal_choice_l]
 
 /-- 一次调用获得内部泛型扩张的全部原 ZFC 公理与模式；名称域非空性自动构造。 -/
-theoremₛ preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC := by
+theoremₛ preserves_zfc_l : E.Models ZFC := by
   have hE := preserves_zf_l O (ZFC.models_zf_l h) hU
   refine ⟨hE.1, fun s hs => ?_⟩
   cases hs <;> first | balance [hE.2] | balance [internal_choice_axiom_l]

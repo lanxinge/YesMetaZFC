@@ -29,7 +29,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
 local_alias "N₀" => smdl_structure_l I (R := S) src.1.2.1
 include hw oa lx tv src vx cx dx dv wd
 
-theoremₛ ja_s1_collect_l {d} {φ : Formula 1 (d+1)}
+theoremₛ ja_s1_collect_l {d} {φ}
     (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed) (η : Env N₀ d)
     (read : ∀ x : N₀.Domain, M.mem x.val D → (M.mem x.val W ↔ Formula.satisfies (η.push x) φ)) :
     M.mem W X := by
@@ -41,15 +41,15 @@ theoremₛ ja_s1_collect_l {d} {φ : Formula 1 (d+1)}
     refine (and_iff_right_of_imp (wd z)).symm.trans (and_congr_right fun zd => ?_)
     let x : N₀.Domain := ⟨z,dv _ zd⟩
     exact (read x zd).trans (code x).symm
-  exact (defW.def_l I).mem_l Z hw oa lx vx (ja_rel_mem_l Z oa lx vx cx src) dx dv src.1
+  exact (defW.def_l I).mem_l Z hw oa lx vx (fillₛ ja_rel_mem_l via []) dx dv src.1
 
 variable (hs : Spred_d I c Y B R)
     (emb : Spred_s1map_d I e S c R j src.1 hs.1) (bij : M.IsSetBijectionFromTo I j V H)
 local_alias "N₁" => smdl_structure_l I (R := R) hs.1.2.1
 include hs emb bij
 
-theoremₛ Spred_s1map_d.collect_l {d} {φ : Formula 1 (d+1)}
-    (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed) (η : Env N₁ d)
+theoremₛ Spred_s1map_d.collect_l {d} {φ}
+    (pr cf) (η : Env N₁ d)
     (inside : ∀ i, M.mem (η.bound i).val H)
     (read : ∀ x, M.mem x D → ∀ y : N₁.Domain, Rd_entry_d x y.val j →
       (M.mem x W ↔ Formula.satisfies (η.push y) φ)) :
@@ -74,8 +74,7 @@ theoremₛ Spred_s1map_d.collect_native_l (ob : M.IsOrdinal β) (ly : Ja_value_d
   have ah := rd_sformula_mem_l Z hw h.2.2.1 h.2.1 ha.1
   let η : Env N₁ 4 := ⟨fun j => [⟨u,h.1 _ uh⟩,⟨a,h.1 _ ah⟩,⟨i,h.1 _ (h.2.1 i iw)⟩,
     ⟨s,h.1 _ sh⟩].get j,fun _ => ⟨u,h.1 _ uh⟩⟩
-  have inside : ∀ i, M.mem (η.bound i).val H :=
-    Fin.cases uh (Fin.cases ah (Fin.cases (h.2.1 i iw) (Fin.cases sh (fun i => i.elim0))))
+  have inside : ∀ i, M.mem (η.bound i).val H := by rowₛ [uh, ah, h.2.1 i iw, sh]
   apply emb.collect_l Z hw oa lx tv src vx cx dx dv (fun x h => ((defW x).mp h).1)
     hs bij pr_swt_sigma1_l pr_swt_closed_l η inside
   intro x xd y xy

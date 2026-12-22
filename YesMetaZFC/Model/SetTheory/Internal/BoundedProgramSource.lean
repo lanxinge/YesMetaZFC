@@ -20,7 +20,7 @@ inductive Sb_src : Nat → Type where
   | nor {d} (p q : Sb_src d) : Sb_src d
   | ex {d} (i : Fin d) (p : Sb_src (d+1)) : Sb_src d
 
-def Sb_src.read (A : M.Domain) : {d : Nat} → Sb_src d → (Fin d → M.Domain) → Prop
+defₛ Sb_src.read (A : M.Domain) : {d : Nat} → Sb_src d → (Fin d → M.Domain) → Prop
   | _, .top, _ => True
   | _, .eq i j, v => v i = v j
   | _, .mem i j, v => M.mem (v i) (v j)
@@ -30,13 +30,13 @@ def Sb_src.read (A : M.Domain) : {d : Nat} → Sb_src d → (Fin d → M.Domain)
   | _, .ex i p, v => ∃ x, M.mem x (v i) ∧ p.read A (Fin.cases x v)
 
 namespace Sb_src
-def conj {d} (p q : Sb_src d) : Sb_src d := .nor (.neg p) (.neg q)
-def disj {d} (p q : Sb_src d) : Sb_src d := .neg (.nor p q)
-def imp {d} (p q : Sb_src d) : Sb_src d := (neg p).disj q
-def iff {d} (p q : Sb_src d) : Sb_src d := (p.imp q).conj (q.imp p)
-def all {d} (i : Fin d) (p : Sb_src (d+1)) : Sb_src d := .neg (.ex i (.neg p))
+defₛ conj {d} (p q : Sb_src d) : Sb_src d := .nor (.neg p) (.neg q)
+defₛ disj .. (p q) : Sb_src d := .neg (.nor p q)
+defₛ imp .. (p q) : Sb_src d := (neg p).disj q
+defₛ iff .. (p q) : Sb_src d := (p.imp q).conj (q.imp p)
+defₛ all {d} (i : Fin d) (p : Sb_src (d+1)) : Sb_src d := .neg (.ex i (.neg p))
 
-theoremₛ conj_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ conj_read_l .. (p q A) (v : Fin d → M.Domain) :
     (p.conj q).read A v ↔ p.read A v ∧ q.read A v := by
   classical
   simp only [conj, read, not_or, Classical.not_not]
@@ -54,7 +54,7 @@ theoremₛ imp_read_l .. (p q A v) :
 theoremₛ iff_read_l .. (p q A v) :
     (p.iff q).read A v ↔ (p.read A v ↔ q.read A v) := by
   rw [iff, conj_read_l, imp_read_l, imp_read_l]
-  exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+  balance via []
 
 theoremₛ all_read_l .. (i : Fin d) (p : Sb_src (d+1)) (A v) :
     (all i p).read A v ↔ ∀ x, M.mem x (v i) → p.read A (Fin.cases x v) := by
@@ -93,19 +93,19 @@ theoremₛ Sb_code_d.extend_l {ω n F m G r s} {d} {p : Sb_src d} {v}
     exact ⟨t,a,ne,op.extend_l I g,ih hp⟩
 
 /-- 语法核验只需一次，真值结论适用于所有传递的单谓词结构。 -/
-theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p : Sb_src d} {v}
-    (h : Sb_code_d I F p v r) (hF : Sfm_d I ω n F)
+theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p} {v}
+    (h) (hF : Sfm_d I ω n F)
     {c X A R E f} (hs : Spred_d I c X A R) (tr : M.TransitiveSet X)
     (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (y : Fin d → M.Domain)
     (hy : ∀ i, M.PairMember I (v i) (y i) f) :
     Ssat_d I X R E F n r f ↔ p.read A y := by
   let K := ZF.modelsKP Z
-  obtain ⟨H,hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   induction p generalizing r f with
   | top =>
     obtain ⟨i,op⟩ := h
-    obtain_dep ⟨x,_,ix⟩ := ((hE f).mp hf).2.2 i (op.refs_l I K hF).1
-    exact (sb_at_eq_l I Z hF hH op hE hf ix ix).trans ⟨fun _ => trivial,fun _ => rfl⟩
+    chaseₛ [((hE f).mp hf), (op.refs_l I K hF).1] at i as ⟨x,_,ix⟩
+    exact (fillₛ sb_at_eq_l via []).trans ⟨fun _ => trivial,fun _ => rfl⟩
   | eq i j => exact sb_at_eq_l I Z hF hH h hE hf (hy i) (hy j)
   | mem i j => exact sb_guard_read_l I Z hF hH h hs hE hf (hy i) (hy j)
   | pred i =>
@@ -113,7 +113,7 @@ theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p : Sb_src d} {v}
   | neg p ih =>
     obtain ⟨a,op,hp⟩ := h
     rw [sb_at_nor_l I Z hF hH op hf,or_self]
-    exact not_congr (ih hp hf y hy)
+    balance [not_congr, ih]
   | nor p q ih jh =>
     obtain ⟨a,b,op,hp,hq⟩ := h
     exact (sb_at_nor_l I Z hF hH op hf).trans
@@ -130,15 +130,15 @@ theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p : Sb_src d} {v}
       exact ih body ((hE a).mpr (ha.function_l I ((hE f).mp hf) tw (cut x hx))) _ par
     change (∃ x a, M.mem x (y i) ∧ Senv_update_d I f t x a ∧ _) ↔ ∃ x, M.mem x (y i) ∧ _
     constructor
-    · chaseₛ
+    · balance via []
     · rintro ⟨x,hx,sat⟩
       obtain_dep ⟨a,ha,_⟩ := senv_update_exists_l I Z ((hE f).mp hf) tw (cut x hx)
-      exact ⟨x,a,hx,ha,(read hx ha).mpr sat⟩
+      balance via []
 
 /-- 对任意已有程序追加一个有界源码，真值等价对全部传递谓词结构成立。 -/
-theoremₛ sb_src_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
+theoremₛ sb_src_build_l (Z) .. (hw : M.IsOmega ω) {d}
     (p : Sb_src d) {σ n F T} (v : Fin d → M.Domain) (hσ : M.mem σ ω)
-    (hv : ∀ i, M.mem (v i) σ) (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) :
+    (hv : ∀ i, M.mem (v i) σ) (hF) (hT : Sb_roots_d I F n T) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem r U ∧ Sb_code_d I G p v r := by
   let K := ZF.modelsKP Z

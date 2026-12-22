@@ -50,12 +50,12 @@ theoremₛ Ra_qgraph_d.sample_l (tr : M.TransitiveSet W) (h : Ra_qgraph_d θ V W
   intro x xw
   obtain_dep ⟨b,ob,layer⟩ := st.level
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_pos_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => x)),fun _ => x⟩
   have xt := ja_value_trans_l K layer W wt x xw
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F x i := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨A,at',cut⟩ := ja_separation_l Z ob layer st.index φ ρ (Fin.cases wt (Fin.cases ft (fun _ => xt)))
+  obtain_dep ⟨A,at',cut⟩ := ja_separation_l Z ob layer st.index φ ρ (by rowₛ)
   have read i := (cut i).trans (and_congr Iff.rfl (sat i))
   have pos : Ra_quant_d θ V W F x ↔ M.mem A V := by
     refine ⟨?_,fun av => ⟨A,av,read⟩⟩

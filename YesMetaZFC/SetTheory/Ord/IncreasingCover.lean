@@ -31,29 +31,29 @@ theoremₛ increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s}
       exact ⟨D, hD⟩
     · intro z empty
       obtain_dep ⟨o, _, ho⟩ := hw.1.1
-      obtain_dep ⟨Y, _, oy⟩ := stages.2.1 o ho
+      chaseₛ [stages] at o as ⟨Y, _, oy⟩
       exact ⟨o, ho, Y, oy, fun i hi _ _ => (empty i hi).elim⟩
     · intro n _ ih t succ
       obtain_dep ⟨m, hm, Y, my, bound⟩ := ih
       by_cases active : M.mem n k
-      · obtain_dep ⟨x, hx, nx⟩ := seq.2.1 n active
+      · chaseₛ [seq] at n as ⟨x, hx, nx⟩
         obtain_dep ⟨q, hq, T, qt, xt⟩ := cover x hx
         obtain_dep ⟨a, ha, ma, qa⟩ : ∃ a, M.mem a ω ∧ M.MemberSubset m a ∧ M.MemberSubset q a :=
           match ow.compare_eq_l hZF.1 hm hq with
           | .inl eq => ⟨q, hq, fun _ h => eq ▸ h, fun _ h => h⟩
           | .inr (.inl mq) => ⟨q, hq, (hw.members_areOrdinals kp q hq).transitive m mq, fun _ h => h⟩
           | .inr (.inr qm) => ⟨m, hm, fun _ h => h, (hw.members_areOrdinals kp m hm).transitive q qm⟩
-        obtain_dep ⟨U, _, au⟩ := stages.2.1 a ha
+        chaseₛ [stages] at a as ⟨U, _, au⟩
         have yu := mono m a Y U hm ha ma my au
-        have tu := mono q a T U hq ha qa qt au
+        haveₛ tu := mono via [hq]
         refine ⟨a, ha, U, au, fun i hi v iv => ?_⟩
         rcases (succ i).mp hi with hi | eq
-        · exact yu v (bound i hi v iv)
+        · balance [yu]
         · have eq := hZF.1.eq_of_same_members i n eq
           chaseₛ
       · refine ⟨m, hm, Y, my, fun i hi x ix => ?_⟩
         rcases (succ i).mp hi with hi | eq
-        · exact bound i hi x ix
+        · balance [bound]
         · exact (active (hZF.1.eq_of_same_members i n eq ▸ (seq.bound_l ix).1)).elim
   obtain_dep ⟨n, hn, Y, ny, bound⟩ := all k hk
   exact ⟨n, hn, Y, ny, fun i x hi => bound i hi x⟩

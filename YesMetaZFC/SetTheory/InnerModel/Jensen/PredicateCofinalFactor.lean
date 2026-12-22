@@ -27,14 +27,14 @@ theoremₛ Ra_delta_map_d.factor_l (left : Ra_delta_map_d k L V r)
     intro x xl
     obtain_dep ⟨y,_,xy⟩ := left.inject.1.2.2 x xl
     obtain_dep ⟨u,uy⟩ := sub x y xy
-    exact ⟨u,y,xy,uy⟩
+    balance via []
   case unique =>
     rintro x _ u v ⟨y,xy,uy⟩ ⟨z,xz,vz⟩
     obtain rfl := left.inject.1.1.2 _ _ _ xy xz
-    exact right.inject.2 _ _ _ uy vz
+    balance [right.inject.2]
   case bound =>
     rintro _ _ _ ⟨_,_,uy⟩
-    exact right.inject.1.input_mem_of_pairMember uy
+    chaseₛ [right.inject]
   have law x u := (read x u).trans (and_iff_right_of_imp (fun ⟨_,xy,_⟩ =>
     left.inject.1.input_mem_of_pairMember xy))
   refine ⟨τ,⟨⟨fn,?_⟩,?_⟩,law,?_⟩
@@ -42,7 +42,7 @@ theoremₛ Ra_delta_map_d.factor_l (left : Ra_delta_map_d k L V r)
     obtain_dep ⟨v,xv,uv⟩ := (law x u).mp xu
     obtain_dep ⟨w,yw,uw⟩ := (law y u).mp yu
     obtain rfl := right.inject.1.1.2 _ _ _ uv uw
-    exact left.inject.2 _ _ _ xv yw
+    balance [left.inject.2]
   · intro n φ hd hc ρ η val
     obtain_dep ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (law _ _).mp (val i))
     let ξ : Env M n := ⟨t,ρ.free⟩

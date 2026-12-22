@@ -57,7 +57,7 @@ theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := co
 theoremₛ positive (site n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ((entry site).tag)) (numₘ(n))
       (numₘ(listValue (site.table n)) : Code)) := by
-  have h := ObjectRangeTable.table_accept program (entry site) (entry_mem site) n
+  haveₛ h := ObjectRangeTable.table_accept .. (entry_mem site) n
   rw [table_eq] at h
   obtain_dep ⟨rows, hRoot, hRows⟩ := h
   exact ObjectHorn.transport (rules program) (FirstOrder.Derives.eq_symm
@@ -73,7 +73,7 @@ theoremₛ negative (site) (n output : Nat) (hBad : listValue (site.table n) ≠
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ((entry site).tag)) (numₘ(n)) (numₘ(output) : Code)) := by
   have h := ObjectRangeTable.table_reject program (entry site).tag n output (by
     intro candidate hCandidate hTag
-    rw [entry_of_tag site candidate hCandidate hTag, table_eq]
+    rw [(fillₛ entry_of_tag via []), table_eq]
     exact hBad)
   exact ObjectHorn.transport_negative (rules program) (FirstOrder.Derives.eq_symm
     (node_evaluate intrinsic_zfc_certificate_core 1 [(entry site).tag, n, output]))

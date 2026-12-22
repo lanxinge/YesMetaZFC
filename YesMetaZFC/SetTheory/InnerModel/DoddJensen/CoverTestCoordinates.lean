@@ -23,7 +23,7 @@ theoremₛ Dj_collapse_m.value_l (out : Dj_output_d t.F t.B f s.ξ y) : M.mem y 
   out.elim fun _ b => (t.iso.function.bound_l b.2).2
 
 /-- 两个低支撑及其代表之间的重标方程。 -/
-defₛ Dj_collapse_m.projects {l : M.Models KP} (t : Dj_collapse_m l R η L a X N r Ξ) (s u : Dj_site_m t) (p : M.Domain) : Prop :=
+defₛ Dj_collapse_m.projects {l} (t : Dj_collapse_m l R η L a X N r Ξ) (s u : Dj_site_m t) (p : M.Domain) : Prop :=
   Dj_proj_d u.v r u.ξ s.ξ p ∧ ∀ ⦃f y⦄, M.mem f s.W → Dj_output_d t.F t.B f s.ξ y →
     ∃ g, M.mem g u.W ∧ Dj_output_d t.F t.B g u.ξ y ∧
       ∀ i l, Rd_entry_d i l p → M.mem l s.v → ∀ z, Rd_entry_d i z g → Rd_entry_d l z f
@@ -38,7 +38,7 @@ theoremₛ Dj_collapse_m.add_l (yu : M.mem y t.U) :
   have lt : M.mem s.δ δ := by transferₛ from sv via w.delta using [s.win.move,w.move] reading Formula.satisfies_mem_iff
   have gt : M.mem z.image δ := by transferₛ from zv via w.delta using [z.move,w.move] reading Formula.satisfies_mem_iff
   obtain_dep ⟨ξ,p,q,xd,left,right,cp,cq⟩ := w.project (od.transitive _ lt _ s.coord) (od.transitive _ gt _ z.index)
-  obtain_dep ⟨g,gw,gz,_⟩ := t.quotient.reindex_l Z w ve lv xd zv right cq zb
+  obtain_dep ⟨g,gw,gz,_⟩ := fillₛ t.quotient.reindex_l via [ve]
   let u : Dj_site_m t := ⟨v,δ,W,ξ,ve,lv,w,xd⟩
   refine ⟨u,p,g,⟨left,?_⟩,gw,b,gz,by'⟩
   rintro f x fw ⟨d,fd,dx⟩
@@ -46,7 +46,7 @@ theoremₛ Dj_collapse_m.add_l (yu : M.mem y t.U) :
   obtain_dep ⟨l,lw,ld,eq⟩ := t.quotient.reindex_l Z w ve lv xd (x := a) sv left cp fd
   exact ⟨l,lw,⟨d,ld,dx⟩,eq⟩
 
-theoremₛ Dj_collapse_m.delta_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (cl : φ.FreeClosed)
+theoremₛ Dj_collapse_m.delta_l {n} {φ} (hd : φ.IsDelta0) (cl : φ.FreeClosed)
     (f : Fin n → M.Domain) (fw : ∀ j, M.mem (f j) s.W) (ρ : Env M n)
     (out : ∀ j, Dj_output_d t.F t.B (f j) s.ξ (ρ.bound j)) :
     Dj_at_seed_d r s.ξ fun i => ∀ e : Fin n → M.Domain, (∀ j, Rd_entry_d i (e j) (f j)) →
@@ -61,7 +61,7 @@ theoremₛ Dj_collapse_m.delta_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (cl :
 
 /-- 在一个共同的坐标上加入一整族旧实参的重标。 -/
 theoremₛ Dj_collapse_m.projects.args_l {u : Dj_site_m t} (pr : t.projects s u p)
-    {n} {f b : Fin n → M.Domain} (fw : ∀ j, M.mem (f j) s.W)
+    {n} {f b : Fin n → M.Domain} (fw)
     (out : ∀ j, Dj_output_d t.F t.B (f j) s.ξ (b j)) :
     ∃ g : Fin n → M.Domain, (∀ j, M.mem (g j) u.W) ∧
       (∀ j, Dj_output_d t.F t.B (g j) u.ξ (b j)) ∧ ∀ i l, Rd_entry_d i l p → M.mem l s.v →
@@ -72,7 +72,7 @@ theoremₛ Dj_collapse_m.projects.args_l {u : Dj_site_m t} (pr : t.projects s u 
 namespace Dj_collapse_m
 
 theoremₛ ne_l : ∃ x, M.mem x t.U := by
-  chaseₛ [t.quotient.model.2, t.iso.function.2]
+  balance via [t.quotient.model.2, t.iso.function.2]
 
 variable {n : Nat}
 

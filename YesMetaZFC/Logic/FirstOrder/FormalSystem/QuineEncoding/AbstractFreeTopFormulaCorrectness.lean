@@ -152,14 +152,7 @@ private theoremₛ quote_hilbert_all_abstract_free_top_last
     Formula.substitute, Formula.substituteMapped,
     Substitution.abstractFreeTopLast_cons,
     List.length_cons, finite_numeral_term] using!
-    formula_transform_universal_preserve_shape
-      .abstractFreeTop (Or.inr (Or.inr (Or.inr rfl)))
-      (numₘ(0)) (numₘ(0))
-      (numₘ(bound.length))
-      (quote_hilbert body : SetOpenTerm [])
-      (quote_hilbert
-        (body.abstractFreeTopLast (quantified :: bound) introduced) :
-        SetOpenTerm []) hBody
+    (fillₛ formula_transform_universal_preserve_shape via [Or.inr (Or.inr (Or.inr rfl))])
 
 private theoremₛ quote_hilbert_relation_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
@@ -211,8 +204,7 @@ private theoremₛ quote_hilbert_relation_abstract_free_top_last
                         mem_codeₘ(
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
-                    rw [quote_relation_membership_eq
-                      relation arguments hKind]
+                    rw [(fillₛ quote_relation_membership_eq via [arguments])]
                     balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
@@ -224,8 +216,7 @@ private theoremₛ quote_hilbert_relation_abstract_free_top_last
                           (quote_term
                             (right.abstractFreeTopLast bound introduced) :
                             SetOpenTerm [])) := by
-                    rw [quote_relation_membership_eq relation
-                      (arguments.abstractFreeTopLast bound introduced) hKind]
+                    rw [(fillₛ quote_relation_membership_eq via [arguments.abstractFreeTopLast bound introduced])]
                     balance [quote_membership_arguments_cons_eq]
                   apply quote_hilbert_abstract_free_top_last_of_shape
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]

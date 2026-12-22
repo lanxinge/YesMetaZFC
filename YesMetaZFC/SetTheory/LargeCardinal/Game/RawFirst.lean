@@ -59,7 +59,7 @@ theoremₛ Tg_raw_request_d.reset_l
       Rt_tuple_d (⟨m,d,N,R,w,η,C,L,W,r₁,q₁⟩ : Tg_raw_archive_row_d M.Domain).values_d rr ∧
       (∀ i a, M.PairMember I i a D' ↔ M.PairMember I i a D ∨ i = k ∧ a = rr) ∧
       Tg_prefix_d I k' A P R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
-  have reset := request.reset_checked_l hZFC root cut tree hm qn mn qr lf levels empty prior
+  haveₛ reset := request.reset_checked_l via []
   obtain_dep ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
       θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,
       θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
@@ -201,7 +201,7 @@ theoremₛ Tg_raw_request_d.first_l
     nc,ι,eq,issued,ν,seed,result,arity,boundEq,newEq,oldLinks,
     ε₀,reply,replyω,replyN,replyLt,replyMem,replyEmpty,
     s,t,a,play,short,size,labels,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,_,β,_,_,_,_,_,_,raw⟩ :=
-    request.prepare_l hZFC root tree qn mn qr ne
+    (fillₛ request.prepare_l via [])
   have hwι : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have hwν : (ν.bound 0).val = wn := Subtype.ext ((congrArg (fun x => x.val.val) (newEq 0)).trans hwι)
   have links : ∀ i : Fin 4, ν.bound ([0,8,9,13].get i) = ι.bound ([0,24,28,25].get i) :=
@@ -235,7 +235,7 @@ theoremₛ Tg_raw_request_d.first_l
     ((rr_rank_truth_l I).mpr saved'.context.rank)
   have limitC : Pn.IsLimitOrdinal ⟨η',saved'.context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => (⟨η',saved'.context.height⟩ : Pn.Domain))).mp saved'.context.limit)
+      (by closedₛ) (fun _ : Fin 1 => (⟨η',saved'.context.height⟩ : Pn.Domain))).mp saved'.context.limit)
   obtain_dep ⟨oldBound,regularP⟩ := tg_round_control_l hP rankC limitC fp nd ρ round
   have eqκ : κ' = (ρ.bound 15).val.val := by
     have e := back.1.1.2 (ν.bound 1).val.val bκ (vs 15) pointκ (oldLinks 2)
@@ -255,7 +255,7 @@ theoremₛ Tg_raw_request_d.first_l
     ((rr_rank_truth_l I).mpr request.context.rank)
   have limitSource : Nn.IsLimitOrdinal ⟨η,request.context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => (⟨η,request.context.height⟩ : Nn.Domain))).mp request.context.limit)
+      (by closedₛ) (fun _ : Fin 1 => (⟨η,request.context.height⟩ : Nn.Domain))).mp request.context.limit)
   have regular := (tg_issued_control_l hN rankSource limitSource fs nc ι issued).2
   have height : Nn.IsLimitOrdinal (ν.bound 2).val :=
     (congrArg Subtype.val (newEq 1)).symm ▸ regular.isLimitOrdinal

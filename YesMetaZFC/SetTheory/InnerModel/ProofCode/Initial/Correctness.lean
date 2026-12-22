@@ -8,14 +8,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pi_box_d (a ω C B : M.Domain) : Prop := ∃ S P, M.SuccessorOf S a ∧
+noncomputable defₛ Pi_box_d (a ω C B : M.Domain) : Prop := ∃ S P, M.SuccessorOf S a ∧
   Rd_fun_d .prod ω C ω P ∧ Rd_fun_d .prod S P S B
 
-theoremₛ pi_box_exists_l (hKP : M.Models KP) (a ω C : M.Domain) : ∃ B, Pi_box_d a ω C B := by
+theoremₛ pi_box_exists_l (hKP : M.Models KP) (a ω C) : ∃ B, Pi_box_d a ω C B := by
   obtainₛ S, hs := ⟪succₛ(a)⟫
   obtain_dep ⟨P, hp⟩ := rd_fun_exists_l hKP .prod ω C ω
   obtain_dep ⟨B, hb⟩ := rd_fun_exists_l hKP .prod S P S
-  exact_pack ⟨B, S, P, hs, hp, hb⟩
+  balance via []
 
 theoremₛ pi_box_mem_l (hE : Extensional M) {a ω C B} (hb : Pi_box_d a ω C B) (v : M.Domain) :
     M.mem v B ↔ ∃ b, (M.mem b a ∨ b = a) ∧ ∃ n, M.mem n ω ∧ ∃ c, M.mem c C ∧ Rd_triple_d v b n c := by
@@ -52,13 +52,13 @@ theoremₛ pi_box_predecessor_l (hM) {w a h c ω C B v}
   exact (pi_box_mem_l (KPi.models_iff_l.mp hM).1.1 hb v).mpr
     ⟨b, hba, n, KPi.n0_in_inductive_l hM hω.1 hn, d, by balance [rd_closure_mono_l] , hp⟩
 
-noncomputable def pi_test_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
-  code := closedₛ[by simp -implicitDefEqProofs] φ.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest
+noncomputable defₛ pi_test_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
+  code := closedₛ φ.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest
   delta0 := deltaₛ φ.matrix.delta0.bind_l _
-theoremₛ pi_test_sat_l (φ : S1_binary 0) (ρ : Env M 1) (v) :
+theoremₛ pi_test_sat_l (φ) (ρ : Env M 1) (v) :
     (∃ W, (pi_test_s φ).toBinarySchema.denote ρ v W) ↔ φ.schema.denote (jh_env_l v) v (ρ.bound 0) := by
   simp only [schema_read, pi_test_s, po_matrix_env_l φ (jh_env_l v)]
-  exact (φ.sat_l (jh_env_l v) v (ρ.bound 0)).symm
+  balance [φ.sat_l]
 
 noncomputable def pi_slice_s : S1_binary 1 := S1_binary.separate (pi_test_s pn_lt_s) (pi_test_s pn_not_lt_s)
 theoremₛ pi_slice_sat_l (hM) {w X I} (hw : Pn_valid_d w) (hx : ∀ v, M.mem v X → Pn_valid_d v) :
@@ -71,14 +71,14 @@ theoremₛ pi_slice_exists_l (hM) {w X} (hw hx) :
   obtain_dep ⟨I, hi⟩ := pn_initial_in_l hM hx hw
   exact ⟨I, (pi_slice_sat_l hM hw hx).mpr hi⟩
 
-noncomputable def Pi_wit_d (φ : S1_binary 1) (a x y W : M.Domain) : Prop := φ.matrix_binary.toBinarySchema.denote ((rd_seed_env_l a).push x) y W
-noncomputable def pi_wit_m {n} (φ : S1_binary 1) (a x y W : Term n) : Formula 1 n := φ.matrix_m (fun _ => a) x y W
+noncomputable defₛ Pi_wit_d (φ : S1_binary 1) (a x y W : M.Domain) : Prop := φ.matrix_binary.toBinarySchema.denote ((rd_seed_env_l a).push x) y W
+noncomputable defₛ pi_wit_m {n} (φ : S1_binary 1) (a x y W : Term n) : Formula 1 n := φ.matrix_m (fun _ => a) x y W
 derive_free_closed pi_wit_m
-theoremₛ pi_wit_sat_l (φ : S1_binary 1) {n} (ρ : Env M n) (a x y W : Term n) :
+theoremₛ pi_wit_sat_l (φ) {n} (ρ : Env M n) (a x y W) :
     Formula.satisfies ρ (pi_wit_m φ a x y W) ↔ Pi_wit_d φ (a.eval ρ) (x.eval ρ) (y.eval ρ) (W.eval ρ) := by
   rw [pi_wit_m, S1_binary.matrix_sat_l]
   rfl
-theoremₛ pi_wit_value_l (φ) (a x y : M.Domain) : (∃ W, Pi_wit_d φ a x y W) ↔ φ.schema.denote (rd_seed_env_l a) x y :=
+theoremₛ pi_wit_value_l (φ a x y) : (∃ W, Pi_wit_d φ a x y W) ↔ φ.schema.denote (rd_seed_env_l a) x y :=
   (φ.sat_l (rd_seed_env_l a) x y).symm
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -96,14 +96,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pi_build_d (w I : M.Domain) : Prop := ∃ a h c ω C B D,
+noncomputable defₛ Pi_build_d (w I : M.Domain) : Prop := ∃ a h c ω C B D,
   Rd_triple_d w a h c ∧ M.IsOrdinal a ∧ Omega0_d ω ∧ Rd_closure_d a C ∧ Pi_box_d a ω C B ∧
     pg_filter_s.schema.denote (rd_seed_env_l C) B D ∧ M.mem w D ∧ pi_slice_s.schema.denote (rd_seed_env_l w) D I
 
 noncomputable def pi_initial_s : S1_binary 0 where
   matrix := {
     -- 量词之后为 Wi,Wd,Wr,D,B,P,S,C,ω,c,h,α,T,I,w。
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <|
       Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <| Formula.existsMem (.bound 8) <|
       Formula.existsMem (.bound 9) <| Formula.existsMem (.bound 10) <| Formula.existsMem (.bound 11) <|
@@ -122,7 +122,7 @@ noncomputable def pi_initial_s : S1_binary 0 where
             (.conj (rd_closure_s.matrix.delta0.bind_l _) (.conj (pg_filter_s.matrix.delta0.bind_l _)
               (.conj (.mem _ _) (pi_slice_s.matrix.delta0.bind_l _))))))))))))))))))))) }
 
-theoremₛ pi_initial_build_l (hKP : M.Models KP) (ρ : Env M 0) (w I : M.Domain) :
+theoremₛ pi_initial_build_l (hKP : M.Models KP) (ρ : Env M 0) (w I) :
     pi_initial_s.schema.denote ρ w I ↔ Pi_build_d w I := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pi_initial_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -161,7 +161,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Pi_initial_d (w I : M.Domain) : Prop := Pn_valid_d w ∧ ∀ v, M.mem v I ↔ Pn_valid_d v ∧ Pn_lt_d v w
+noncomputable defₛ Pi_initial_d (w I : M.Domain) : Prop := Pn_valid_d w ∧ ∀ v, M.mem v I ↔ Pn_valid_d v ∧ Pn_lt_d v w
 
 theoremₛ pi_build_correct_l (hM : M.Models KPi) {w I : M.Domain} (hi : Pi_build_d w I) : Pi_initial_d w I := by
   obtain_dep ⟨a, h, c, ω, C, B, D, hw, ha, hω, hc, hb, hd, hwD, hi⟩ := hi
@@ -182,7 +182,7 @@ theoremₛ pi_build_correct_l (hM : M.Models KPi) {w I : M.Domain} (hi : Pi_buil
 theoremₛ pi_build_exists_l (hM) {w : M.Domain} (hw : Pn_valid_d w) : ∃ I, Pi_build_d w I := by
   obtain_dep ⟨a, h, c, hn⟩ := hw
   obtain_dep ⟨C, hc, _⟩ := hn.2.2.2.2
-  obtain ⟨ω, hω⟩ := omega0_exists_l hM
+  obtainₛ ω from omega0_exists_l hM
   obtain_dep ⟨B, hb⟩ := pi_box_exists_l (KPi.models_iff_l.mp hM).1 a ω C
   have ht := rd_closure_transitive_l hM hn.2.1.transitive hc
   have family := pi_box_family_l (KPi.models_iff_l.mp hM).1.1 hn.2.1 hω hb
@@ -198,7 +198,7 @@ theoremₛ pi_initial_unique_l (hE : Extensional M) {w I J : M.Domain} (hi : Pi_
 theoremₛ pi_initial_exists_l (hM) .. (hw) : ∃ I, Pi_initial_d w I :=
   (pi_build_exists_l hM hw).imp (fun _ hi => pi_build_correct_l hM hi)
 
-theoremₛ pi_initial_sat_l (hM) (ρ : Env M 0) (w I : M.Domain) :
+theoremₛ pi_initial_sat_l (hM) (ρ : Env M 0) (w I) :
     pi_initial_s.schema.denote ρ w I ↔ Pi_initial_d w I := by
   rw [pi_initial_build_l (KPi.models_iff_l.mp hM).1]
   refine ⟨pi_build_correct_l hM, fun hi => ?_⟩

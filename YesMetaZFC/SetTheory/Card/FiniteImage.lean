@@ -27,7 +27,7 @@ theoremₛ finite_defined_image_l {ω X Y} (hω hx)
     (fun x y hx hy => (image y).mpr ⟨x, hx, hy⟩)
   exact finite_image_l I hZF hω hx hf (fun y hy => by
     obtain_dep ⟨x, hx, hxy⟩ := (image y).mp hy
-    exact ⟨x, hx, (graph x y).mpr ⟨hx, hxy⟩⟩)
+    balance via [])
 
 /-- 两个内部有限指标集的积仍内部有限，包括非标准有限长度。 -/
 theoremₛ finite_product_l {ω X Y W} (hω hx) (hy : Finite_d I ω Y)
@@ -78,9 +78,9 @@ theoremₛ finite_union_size_l {ω n m} (hω) (hn : M.mem n ω) (hm : M.mem m ω
   obtain ⟨a, ha, haω⟩ := hω.1.1
   obtain ⟨b, hb, hbω⟩ := hω.1.2 a haω
   have hab : a ≠ b := fun h => ha a (h.symm ▸ hb.predecessor_mem)
-  obtainₛ D, hD := ⟪{a, b}⟫
+  letₛ D := ⟪{a, b}⟫
   have hd : Finite_d I ω D := by
-    obtainₛ s, hs := ⟪{a}⟫
+    letₛ s := ⟪{a}⟫
     have hf : Finite_d I ω s := ⟨b, hbω, exists_inclusionInjection hZF I
       (fun x hx => ((hs x).mp hx).symm ▸ hb.predecessor_mem)⟩
     exact finite_insert_l I hZF hω hf (fun x => (hD x).trans (or_congr (hs x).symm Iff.rfl))
@@ -111,35 +111,35 @@ theoremₛ finite_union_size_l {ω n m} (hω) (hn : M.mem n ω) (hm : M.mem m ω
     intro x hx
     classical
     by_cases h : M.mem x X
-    · obtain ⟨i, _, hxi⟩ := hf.1.2.2 x h
-      obtain ⟨p, hp⟩ := I.total a i
-      exact ⟨p, ⟨i, Or.inl ⟨hxi, hp⟩⟩⟩
+    · chaseₛ [hf] at x as ⟨i, _, hxi⟩
+      obtainₛ p from I.total a i
+      balance via []
     · obtain ⟨i, _, hxi⟩ := he.1.2.2 x (((hU x).mp hx).resolve_left h)
-      obtain ⟨p, hp⟩ := I.total b i
-      exact ⟨p, ⟨i, Or.inr ⟨h, hxi, hp⟩⟩⟩
+      obtainₛ p from I.total b i
+      balance via []
   case unique =>
     intro x _ p q hp hq
     obtain ⟨i, hp⟩ := hp
     obtain ⟨j, hq⟩ := hq
     rcases hp with ⟨hi, hp⟩ | ⟨hx, hi, hp⟩ <;> rcases hq with ⟨hj, hq⟩ | ⟨hy, hj, hq⟩
-    · exact I.unique hp (hf.1.1.2 x i j hi hj ▸ hq)
-    · exact (hy (hf.1.input_mem_of_pairMember hi)).elim
-    · exact (hx (hf.1.input_mem_of_pairMember hj)).elim
-    · exact I.unique hp (he.1.1.2 x i j hi hj ▸ hq)
+    · balance [I.unique]
+    · exact (hy (by chaseₛ)).elim
+    · exact (hx (by chaseₛ)).elim
+    · balance [I.unique]
   case bound =>
     intro x p _ hp
     obtain ⟨i, h⟩ := hp
     rcases h with ⟨hi, hp⟩ | ⟨_, hi, hp⟩
-    · exact same (Or.inl rfl) (Or.inl (hf.1.output_mem_of_pairMember hi)) p hp
-    · exact same (Or.inr rfl) (Or.inr (he.1.output_mem_of_pairMember hi)) p hp
+    · balance [same]
+    · balance [same]
   refine exists_compositionInjection hZF I ⟨hF, ?_⟩ hg
   intro x y p hx hy
   obtain ⟨i, hx⟩ := ((h x p).mp hx).2
   obtain ⟨j, hy⟩ := ((h y p).mp hy).2
   rcases hx with ⟨hi, hx⟩ | ⟨_, hi, hx⟩ <;> rcases hy with ⟨hj, hy⟩ | ⟨_, hj, hy⟩
-  · exact hf.2 x y i hi ((I.injective hx hy).2.symm ▸ hj)
+  · balance [hf.2, I.injective]
   · exact (hab (I.injective hx hy).1).elim
   · exact (hab (I.injective hy hx).1).elim
-  · exact he.2 x y i hi ((I.injective hx hy).2.symm ▸ hj)
+  · balance [he.2, I.injective]
 
 end YesMetaZFC.SetTheory.ZF

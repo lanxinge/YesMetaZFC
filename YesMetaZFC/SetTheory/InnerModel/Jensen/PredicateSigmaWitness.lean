@@ -26,10 +26,10 @@ theoremₛ ra_generation_delta_l {n} (D t a X H k F T : Term n) :
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.conj (ra_history_delta_l ..)
     (.conj (ra_prefix_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)))))))
 
-private noncomputable def pr_generation_at_m {m} (D t a X H n F T : Term m) : Formula 1 m :=
+private noncomputable defₛ pr_generation_at_m {m} (D t a X H n F T : Term m) : Formula 1 m :=
   .conj (pr_cut_m T D) (pr_base_m (ra_generation_m D t a X H n F T))
 
-private theoremₛ pr_generation_at_closed_l {m} (D t a X H n F T : Term m)
+private theoremₛ pr_generation_at_closed_l {m} (D t a X H n F T)
     (hD : D.freeSupport = []) (ht : t.freeSupport = []) (ha : a.freeSupport = []) (hX : X.freeSupport = [])
     (hH : H.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = []) (hT : T.freeSupport = []) :
     (pr_generation_at_m D t a X H n F T).FreeClosed :=
@@ -133,8 +133,8 @@ theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
   have closed := (ja_step_spec_l K hy).1
   have hXY := (ja_step_spec_l K hy).2.2
   have ob := oa.mem hb
-  have hbY := ra_index_mem_l K ob hx hXY ty closed.1
-  obtain_dep ⟨H, hHY, hH⟩ := ra_history_local_l Z ob hx hXY ty closed
+  haveₛ hbY := ra_index_mem_l via [closed.1]
+  obtain_dep ⟨H, hHY, hH⟩ := fillₛ ra_history_local_l via []
   obtain_dep ⟨n, F, T, hnY, hFY, hTY, ht, hxT, hF, i, hi, U, hU, ei, tu, hBU⟩ := ra_prefix_enclosed_l Z hw tx hy hBY
   obtain ⟨D, cut⟩ := ra_cut_exists_l h A T
   have same v (hv : M.mem v T) : M.mem v A ↔ M.mem v D :=

@@ -31,7 +31,7 @@ theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I
       Td_tree_d I ω A T ∧ Td_separated_d T ∧ Td_alphabet_d T U' V' ∧
       Nonempty (Td_retag_d hZF ω A S U V e o T U' V') := by
   obtain_dep ⟨U,V,P,Y,F,alphabet,pair,triple,space,old⟩ := tree.space_l hZF hw
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   obtain_dep ⟨o,so,_⟩ := hw.1.2 e (num_mem_l hZF.1 hw (show Num_d 0 e from he))
   have ne : e ≠ o := fun eq => he e (eq.symm ▸ so.predecessor_mem)
   obtain_dep ⟨_,Uc,Vc,cu,cv,disjoint,_⟩ := ZF.tagged_union_exists_d hZF I ne U V
@@ -66,11 +66,11 @@ theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I
     fun y hy => (encode y hy).imp fun x hx => ⟨hx.1,(entry x y).mpr hx⟩⟩
   obtain_dep ⟨Fc,spacec⟩ := ZF.fseq_space_exists_l I hZF hw Yc
   obtain_dep ⟨T,pull⟩ := tr_pull_exists_l I hZF f Fc S
-  have newTree := pull.tree_l I hZF fn spacec space old
+  haveₛ newTree := pull.tree_l via []
   have letter (side : Bool) (z : M.Domain) (h : Td_letter_d side T z) : M.mem z (if side then Vc else Uc) := by
     obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,ab,eq⟩ := h
     obtain_dep ⟨n,_,fq⟩ := (spacec q).mp (newTree.1 q hq)
-    obtain_dep ⟨x',_,t',ht,px'⟩ := (triplec p).mp (fq.output_mem_of_pairMember ip)
+    obtain_dep ⟨x',_,t',ht,px'⟩ := (triplec p).mp (by chaseₛ)
     have et := (kpair_injective_l M px px').2
     subst t'
     obtain_dep ⟨a',ha,b',hb,ab'⟩ := (pairc t).mp ht
@@ -78,7 +78,7 @@ theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I
     subst a' b'
     cases side <;> exact eq.symm ▸ (by assumption)
   have separated : Td_separated_d T := fun z left right => disjoint z ⟨letter false z left,letter true z right⟩
-  obtain_dep ⟨K,bK,rK,_⟩ := ZF.fseq_recode_l I hZF hw spacec space bij
+  obtain_dep ⟨K,bK,rK,_⟩ := fillₛ ZF.fseq_recode_l via []
   have lift (side : Bool) {a z} (ha : Td_letter_d side S a)
       (az : KPair_d M z (if side then o else e) a) : Td_letter_d side T z := by
     obtain_dep ⟨q,i,p,x,b,c,t,hq,ip,pt,bc,eq⟩ := ha

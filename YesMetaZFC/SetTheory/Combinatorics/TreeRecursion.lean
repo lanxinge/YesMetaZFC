@@ -24,8 +24,8 @@ theoremₛ tr_s_countable_union_l (Z : M.Models ZFC) {ω P κ D C} (hω : M.IsOm
     ⟪s ∈ C ↦ a ∈ A | Formula.satisfies_isDomain_iff(a, s)⟫ using I
   have onto : M.IsSetSurjectiveOnto I f C A := fun a ha => by
     obtain ⟨_, s, hs, h⟩ := (len a).mp ha
-    exact ⟨s, hs, (hs' s a).mpr ⟨hs, h.2.1⟩⟩
-  have hcountA := ZF.ordinal_image_bound_l I z (hω.isOrdinal K) hcount hf onto
+    balance [h.2.1]
+  haveₛ hcountA := ZF.ordinal_image_bound_l via [hω.isOrdinal K]
   obtain ⟨_, _, b, hb, hbA⟩ := sp_s_countable_bounded_l I Z hω hP hκ hs (fun a ha => ((len a).mp ha).1) hcountA
   obtain ⟨U, a, hU, _, hao, hu, da⟩ := tr_chain_union_l I z hκ.1 hc ht
   have hab : M.MemberSubset a b := by
@@ -33,14 +33,14 @@ theoremₛ tr_s_countable_union_l (Z : M.Models ZFC) {ω P κ D C} (hω : M.IsOm
     obtain ⟨s, hs, x, hx⟩ := (da i).mp hi
     obtain ⟨d, hd, hd'⟩ := ht s hs
     have hdA := (len d).mpr ⟨hd, s, hs, hd'⟩
-    have hi := hd'.input_mem_of_pairMember hx
+    chaseₛ as hi : M.mem i d
     exact (hbA d hdA).elim (fun he => he ▸ hi) (fun he => (hκ.1.mem hb).transitive d he i hi)
   have ha : M.mem a κ := by
     rcases KP.ordinal_trichotomy_l K hao (hκ.1.mem hb) with he | he | he
     · exact he.symm ▸ hb
     · balance [hκ.1.transitive]
     · exact ((hκ.1.mem hb).wellOrder.linear.irrefl b (hab b he) (hab b he)).elim
-  exact ⟨U, hU, a, ha, hu⟩
+  balance via []
 
 /-- 链覆盖规模严格小于反链时，反链中有一个新节点。 -/
 theoremₛ tr_fresh_l (Z : M.Models ZF) {A T κ P H} (hκ : M.IsOrdinal κ)
@@ -55,14 +55,14 @@ theoremₛ tr_task_schedule_l (Z : M.Models ZF) {ω κ T} (hω)
     (hκ : M.IsInfiniteCardinal I ω κ) (hT : M.CardinalLessOrEqual I T κ) (hne : ∃ a, M.mem a T) :
     ∃ F, M.IsSetFunctionFromTo I F κ T ∧ ∀ t β, M.mem t T → M.mem β κ →
       ∃ i, M.mem i κ ∧ M.mem β i ∧ M.PairMember I i t F := by
-  obtain ⟨g, hg⟩ := hT
-  obtain ⟨a, ha⟩ := hne
+  obtainₛ g from hT
+  obtainₛ a from hne
   obtain ⟨R, hR, h⟩ := ZF.injection_retract_l I Z hg (fun _ h => h) ha
   obtain ⟨S, hS, hr⟩ := ZF.ord_repeat_l I Z hω hκ
-  obtainₛ F, hF, hf := ⟪R ∘ S⟫ via hS, hR
+  obtainₛ F, hF, hf := ⟪R ∘ S⟫
   refine ⟨F, hF, fun t β ht hβ => ?_⟩
-  obtain ⟨κ', hκ', hgt⟩ := hg.1.2.2 t ht
+  chaseₛ [hg] at t as ⟨κ', hκ', hgt⟩
   obtain ⟨i, hi, hbi, hit⟩ := hr κ' β hκ' hβ
-  exact ⟨i, hi, hbi, (hf i t).mpr ⟨hi, κ', hit, h t κ' hgt⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Combinatorics

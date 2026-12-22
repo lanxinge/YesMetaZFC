@@ -26,7 +26,7 @@ theoremₛ bp_initial_exists_l (hZF : M.Models ZF) {κ H e α}
     ⟨fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mp hi⟩,
       fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mpr hi⟩⟩
   have fL : M.IsSetFunctionFromTo I f α L := ⟨ff.1, ff.2.1, fun i hi => by
-    obtain_dep ⟨x, _, hx⟩ := ff.2.2 i hi
+    chaseₛ [ff] at i as ⟨x, _, hx⟩
     exact ⟨x, (range x).mpr ⟨i, hx⟩, hx⟩⟩
   refine_pack ⟨L, f, image, ?_, restrict, ⟨⟨fL, ?_⟩, ?_⟩, ?_⟩
   · intro x hx
@@ -34,15 +34,15 @@ theoremₛ bp_initial_exists_l (hZF : M.Models ZF) {κ H e α}
   · intro i j x hi hj
     have hie := ((restrict.2 i x).mp hi).2
     have hje := ((restrict.2 j x).mp hj).2
-    have hiκ := he.input_mem_of_pairMember hie
-    have hjκ := he.input_mem_of_pairMember hje
+    chaseₛ as hiκ : M.mem i κ
+    chaseₛ as hjκ : M.mem j κ
     rcases inc.1.1.1.wellOrder.linear.compare i hiκ j hjκ with eq | lt | gt
     · exact hZF.1.eq_of_same_members i j eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) x (inc.2 i hiκ j hjκ lt x x hie hje)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) x (inc.2 j hjκ i hiκ gt x x hje hie)).elim
   · intro x hx
-    obtain ⟨i, hi⟩ := (range x).mp hx
-    exact ⟨i, ff.input_mem_of_pairMember hi, hi⟩
+    obtainₛ i from (range x).mp hx
+    chaseₛ
   · refine ⟨⟨⟨hα, ff.1, ff.2.1⟩, ?_⟩, ?_⟩
     · intro i hi x hx
       balance [inc.1.2, sub, ((restrict.2 i x).mp hx).2]

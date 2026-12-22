@@ -15,11 +15,11 @@ open Boolean
 universe u
 variable {P : Type u} (R : PO_pre P)
 
-noncomputable def ro_neg_l (D : P → Prop) (p : P) : Prop := ∀ q, R.le q p → ¬ D q
+noncomputable defₛ ro_neg_l (D : P → Prop) (p : P) : Prop := ∀ q, R.le q p → ¬ D q
 
-noncomputable def ro_reg_l (D : P → Prop) : P → Prop := R.ro_neg_l (R.ro_neg_l D)
+noncomputable defₛ ro_reg_l (D) : P → Prop := R.ro_neg_l (R.ro_neg_l D)
 
-theoremₛ ro_neg_lower_l (D : P → Prop) : R.Lower_l (R.ro_neg_l D) :=
+theoremₛ ro_neg_lower_l (D) : R.Lower_l (R.ro_neg_l D) :=
   fun h k r hr => k r (R.le_trans hr h)
 
 theoremₛ ro_neg_antitone_l {D E} (h : ∀ p, D p → E p) :
@@ -35,7 +35,7 @@ theoremₛ ro_reg_lower_l (D) : R.Lower_l (R.ro_reg_l D) := by balance [R.ro_neg
 theoremₛ ro_reg_intro_l {D} (hD : R.Lower_l D) {p} (h : D p) :
     R.ro_reg_l D p := fun q hq k => k q (R.le_refl q) (hD hq h)
 
-theoremₛ ro_reg_idem_l (D) (p : P) :
+theoremₛ ro_reg_idem_l (D p) :
     R.ro_reg_l (R.ro_reg_l D) p ↔ R.ro_reg_l D p :=
   ⟨fun h q hq k => h q hq (R.ro_reg_intro_l (R.ro_neg_lower_l D) k),
    R.ro_reg_intro_l (R.ro_reg_lower_l D)⟩
@@ -54,7 +54,7 @@ theoremₛ RO_l.ext_l {U V : R.RO_l} (h : ∀ p, U.mem p ↔ V.mem p) : U = V :=
     R.ro_reg_l U.mem p ↔ U.mem p :=
   ⟨U.regular p, R.ro_reg_intro_l U.lower⟩
 
-noncomputable def ro_regularize_l (D : P → Prop) : R.RO_l where
+noncomputable defₛ ro_regularize_l (D) : R.RO_l where
   mem := R.ro_reg_l D
   lower := R.ro_reg_lower_l D
   regular p := (R.ro_reg_idem_l D p).mp
@@ -69,7 +69,7 @@ noncomputable def ro_bot_l : R.RO_l where
   lower _ h := h
   regular p h := h p (R.le_refl p) (fun _ _ k => k)
 
-noncomputable def ro_meet_l (U V : R.RO_l) : R.RO_l where
+noncomputable defₛ ro_meet_l (U V : R.RO_l) : R.RO_l where
   mem p := U.mem p ∧ V.mem p
   lower h k := ⟨U.lower h k.1, V.lower h k.2⟩
   regular p h :=
@@ -77,17 +77,17 @@ noncomputable def ro_meet_l (U V : R.RO_l) : R.RO_l where
      V.regular p (R.ro_reg_mono_l (fun _ k => k.2) p h)⟩
 
 /-- 剩余运算沿所有加强解释；目标正则性保证结果正则。 -/
-noncomputable def ro_imp_l (U V : R.RO_l) : R.RO_l where
+noncomputable defₛ ro_imp_l (U V) : R.RO_l where
   mem p := ∀ q, R.le q p → U.mem q → V.mem q
   lower h k r hr := k r (R.le_trans hr h)
   regular _ h q hq hu := V.regular q (fun r hr n =>
     h r (R.le_trans hr hq) (fun s hs hi =>
       n s hs (hi s (R.le_refl s) (U.lower (R.le_trans hs hr) hu))))
 
-noncomputable def ro_sup_l (S : R.RO_l → Prop) : R.RO_l :=
+noncomputable defₛ ro_sup_l (S : R.RO_l → Prop) : R.RO_l :=
   R.ro_regularize_l (fun p => ∃ U, S U ∧ U.mem p)
 
-theoremₛ ro_sup_le_iff_l (S : R.RO_l → Prop) (U) :
+theoremₛ ro_sup_le_iff_l (S U) :
     (∀ p, (R.ro_sup_l S).mem p → U.mem p) ↔
       ∀ V, S V → ∀ p, V.mem p → U.mem p := by
   constructor
@@ -143,9 +143,9 @@ namespace PO_pre
 universe u
 variable {P : Type u} (R : PO_pre P)
 
-noncomputable def ro_principal_l (p : P) : R.RO_l := R.ro_regularize_l (fun q => R.le q p)
+noncomputable defₛ ro_principal_l (p : P) : R.RO_l := R.ro_regularize_l (fun q => R.le q p)
 
-theoremₛ ro_principal_self_l (p : P) : (R.ro_principal_l p).mem p :=
+theoremₛ ro_principal_self_l (p) : (R.ro_principal_l p).mem p :=
   R.ro_reg_intro_l (fun h k => R.le_trans h k) (R.le_refl p)
 
 /-- 主正则开集以下的比较归结为一个条件的成员判断。 -/
@@ -189,7 +189,7 @@ theoremₛ ro_meet_eq_bot_l {p q} (h : R.Inc_l p q) :
       hq s hs (fun t ht htq => h ⟨t, R.le_trans ht hsp, htq⟩))
   · exact False.elim
 
-noncomputable def ro_condition_l (p : P) : Pos_l R.ro_algebra_l.toBA_alg :=
+noncomputable defₛ ro_condition_l (p) : Pos_l R.ro_algebra_l.toBA_alg :=
   ⟨R.ro_principal_l p, R.ro_principal_ne_bot_l p⟩
 
 noncomputable def ro_map_l : PO_compat R (positive_order_l R.ro_algebra_l.toBA_alg).toPO_pre where

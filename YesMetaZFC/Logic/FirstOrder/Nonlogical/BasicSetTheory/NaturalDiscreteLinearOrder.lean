@@ -17,21 +17,21 @@ open scoped Symbols
 
 /-! ## 线性序 -/
 
-noncomputable def linear_order_irreflexive_condition {bound free : SetContext}
+noncomputable defₛ linear_order_irreflexive_condition {bound free}
     (relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((element ∈ₘ carrier.weakenFree SetSort.set) ⟶ₘ
       (¬ₘ (⟨element, element⟩ₘ ∈ₘ relation.weakenFree SetSort.set)))
     |>.forallFreeTop SetSort.set
 
-noncomputable def linear_order_transitive_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ linear_order_transitive_condition ..
+    (relation carrier) : SetFormula bound free :=
   let first : SetTerm bound (SetSort.set :: SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let second : SetTerm bound (SetSort.set :: SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let third : SetTerm bound (SetSort.set :: SetSort.set :: SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   let relation' := relation.weakenFree SetSort.set |>.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let carrier' := carrier.weakenFree SetSort.set |>.weakenFree SetSort.set
@@ -43,11 +43,11 @@ noncomputable def linear_order_transitive_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-noncomputable def linear_order_connex_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ linear_order_connex_condition ..
+    (relation carrier) : SetFormula bound free :=
   let left : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let relation' := relation.weakenFree SetSort.set |>.weakenFree SetSort.set
   let carrier' := carrier.weakenFree SetSort.set |>.weakenFree SetSort.set
   (((left ∈ₘ carrier') ∧ₘ (right ∈ₘ carrier')) ⟶ₘ
@@ -56,8 +56,8 @@ noncomputable def linear_order_connex_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-noncomputable def is_linear_order_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ is_linear_order_condition ..
+    (relation carrier) : SetFormula bound free :=
   is_relation_formula relation ∧ₘ
     ((relation ⊆ₘ (carrier ×ₘ carrier)) ∧ₘ
       ((linear_order_irreflexive_condition relation carrier ∧ₘ
@@ -72,17 +72,17 @@ noncomputable def is_linear_order_definition_instance {bound free : SetContext}
 noncomputable def is_linear_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_linear_order_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 序同构与序嵌入 -/
 
-noncomputable def order_preservation_condition {bound free : SetContext}
+noncomputable defₛ order_preservation_condition {bound free}
     (function sourceRelation sourceCarrier targetRelation : SetTerm bound free) :
     SetFormula bound free :=
   let left : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let function' := function.weakenFree SetSort.set |>.weakenFree SetSort.set
   let sourceRelation' := sourceRelation.weakenFree SetSort.set
     |>.weakenFree SetSort.set
@@ -96,7 +96,7 @@ noncomputable def order_preservation_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-noncomputable def is_order_isomorphism_condition {bound free : SetContext}
+noncomputable defₛ is_order_isomorphism_condition {bound free}
     (function sourceRelation sourceCarrier targetRelation targetCarrier :
       SetTerm bound free) : SetFormula bound free :=
   is_linear_order_formula sourceRelation sourceCarrier ∧ₘ
@@ -115,21 +115,21 @@ noncomputable def is_order_isomorphism_definition_instance {bound free : SetCont
 noncomputable def is_order_isomorphism_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_order_isomorphism_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def is_order_isomorphic_condition {bound free : SetContext}
-    (sourceRelation sourceCarrier targetRelation targetCarrier : SetTerm bound free) :
+noncomputable defₛ is_order_isomorphic_condition ..
+    (sourceRelation sourceCarrier targetRelation targetCarrier) :
     SetFormula bound free :=
-  let function : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let function : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (is_order_isomorphism_formula function
       (sourceRelation.weakenFree SetSort.set)
       (sourceCarrier.weakenFree SetSort.set)
@@ -147,18 +147,17 @@ noncomputable def is_order_isomorphic_definition_instance {bound free : SetConte
 noncomputable def is_order_isomorphic_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_order_isomorphic_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def is_order_embedding_condition {bound free : SetContext}
-    (function sourceRelation sourceCarrier targetRelation targetCarrier :
-      SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ is_order_embedding_condition ..
+    (function sourceRelation sourceCarrier targetRelation targetCarrier) : SetFormula bound free :=
   is_linear_order_formula sourceRelation sourceCarrier ∧ₘ
     ((is_linear_order_formula targetRelation targetCarrier ∧ₘ
         is_injective_formula function sourceCarrier targetCarrier) ∧ₘ
@@ -175,21 +174,21 @@ noncomputable def is_order_embedding_definition_instance {bound free : SetContex
 noncomputable def is_order_embedding_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_order_embedding_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def is_order_embeddable_condition {bound free : SetContext}
-    (sourceRelation sourceCarrier targetRelation targetCarrier : SetTerm bound free) :
+noncomputable defₛ is_order_embeddable_condition ..
+    (sourceRelation sourceCarrier targetRelation targetCarrier) :
     SetFormula bound free :=
-  let function : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let function : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (is_order_embedding_formula function
       (sourceRelation.weakenFree SetSort.set)
       (sourceCarrier.weakenFree SetSort.set)
@@ -207,23 +206,23 @@ noncomputable def is_order_embeddable_definition_instance {bound free : SetConte
 noncomputable def is_order_embeddable_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_order_embeddable_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 自然离散性 -/
 
-noncomputable def natural_order_greatest_element_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let subset : SetTerm bound (SetSort.set :: free) := .fvar .here
-  let witness : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+noncomputable defₛ natural_order_greatest_element_condition ..
+    (relation carrier) : SetFormula bound free :=
+  let subset : SetTerm bound (SetSort.set :: free) := vₘ[.here]
+  let witness : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let element : SetTerm bound
-      (SetSort.set :: SetSort.set :: SetSort.set :: free) := .fvar .here
+      (SetSort.set :: SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let relation' := relation.weakenFree SetSort.set |>.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let carrier' := carrier.weakenFree SetSort.set
@@ -240,12 +239,12 @@ noncomputable def natural_order_greatest_element_condition {bound free : SetCont
   (((subset ∈ₘ 𝒫ₘ(carrier')) ∧ₘ (¬ₘ (subset ≐ₘ ∅ₘ))) ⟶ₘ witness_exists)
     |>.forallFreeTop SetSort.set
 
-noncomputable def natural_order_least_element_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let subset : SetTerm bound (SetSort.set :: free) := .fvar .here
-  let witness : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+noncomputable defₛ natural_order_least_element_condition ..
+    (relation carrier) : SetFormula bound free :=
+  let subset : SetTerm bound (SetSort.set :: free) := vₘ[.here]
+  let witness : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let element : SetTerm bound
-      (SetSort.set :: SetSort.set :: SetSort.set :: free) := .fvar .here
+      (SetSort.set :: SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let relation' := relation.weakenFree SetSort.set |>.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let carrier' := carrier.weakenFree SetSort.set
@@ -262,8 +261,8 @@ noncomputable def natural_order_least_element_condition {bound free : SetContext
   (((subset ∈ₘ 𝒫ₘ(carrier')) ∧ₘ (¬ₘ (subset ≐ₘ ∅ₘ))) ⟶ₘ witness_exists)
     |>.forallFreeTop SetSort.set
 
-noncomputable def is_natural_discrete_linear_order_condition {bound free : SetContext}
-    (relation carrier : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ is_natural_discrete_linear_order_condition ..
+    (relation carrier) : SetFormula bound free :=
   is_linear_order_formula relation carrier ∧ₘ
     (natural_order_greatest_element_condition relation carrier ∧ₘ
       natural_order_least_element_condition relation carrier)
@@ -276,8 +275,8 @@ noncomputable def is_natural_discrete_linear_order_definition_instance {bound fr
 noncomputable def is_natural_discrete_linear_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_natural_discrete_linear_order_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 理论组合与嵌入 -/
 

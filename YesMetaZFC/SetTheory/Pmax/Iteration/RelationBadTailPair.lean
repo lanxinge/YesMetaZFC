@@ -30,18 +30,18 @@ theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
   refine ⟨H',⟨fn,?_⟩,?_,read⟩
   · intro v u hv succ
     have hu := tail.ordinal.transitive v hv u succ.predecessor_mem
-    obtain_dep ⟨i,iα,ui⟩ := tail.graph.2.1 u hu
-    obtain_dep ⟨j,jα,vj⟩ := tail.graph.2.1 v hv
-    have pred := tail.successor u v i j ui vj succ
+    chaseₛ [tail.graph] at u as ⟨i,iα,ui⟩
+    chaseₛ [tail.graph] at v as ⟨j,jα,vj⟩
+    haveₛ pred := tail.successor via []
     obtain_dep ⟨g,jg,verified⟩ := steps.2 j i jα pred
     obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z hz i iα)
     refine ⟨g,(read v g).mpr ⟨j,vj,jg⟩,?_⟩
     intro q r K c X R b Y S l zq kr JK uc src vb dst uv
     have ki := (maps z u k i q tail.root ui).mp zq
-    chaseₛ [diag]
+    balance via [diag]
   · intro v b Y S hv limit vb dst y hy
-    obtain_dep ⟨j,jα,vj⟩ := tail.graph.2.1 v hv
-    have jl := tail.limit v j vj limit
+    chaseₛ [tail.graph] at v as ⟨j,jα,vj⟩
+    haveₛ jl := tail.limit via []
     have jb := (rows v j b vj).mp vb
     obtain_dep ⟨i,ij,l,x,edge,xy⟩ := lim j b Y S jα jl jb dst y hy
     have kα := (tail.graph.bound_l tail.root).2
@@ -59,16 +59,16 @@ theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
       obtain_dep ⟨c,C,T,kc,mid⟩ := diag.model_l Z kα
       obtain_dep ⟨e,ie⟩ := diag.map_l Z (linear i k kα ik)
       obtain_dep ⟨d,kd⟩ := diag.map_l Z (linear k j jα kj)
-      have old := diag.elementary i j l a X R b Y S edge ia jb src dst
+      haveₛ old := diag.elementary via [edge]
       obtain_dep ⟨u,uC,xu⟩ :=
-        (diag.elementary i k e a X R c C T ie ia kc src mid).1.1.2.2 x
-          (old.1.1.input_mem_of_pairMember xy)
-      have final := diag.elementary k j d c C T b Y S kd kc jb mid dst
-      obtain_dep ⟨y',_,uy⟩ := final.1.1.2.2 u uC
+        (fillₛ diag.elementary via [ie]).1.1.2.2 x
+          (by chaseₛ)
+      haveₛ final := diag.elementary via [kd]
+      chaseₛ [final.1] at u as ⟨y',_,uy⟩
       have eq := old.1.1.1.2 x y' y (diag.comp i k j e d l ie kd edge x u y' xu uy) xy
       have zv := (tail.order z v k j tail.root vj).mpr kj
       exact_pack ⟨z,zv,d,u,(maps z v k j d tail.root vj).mpr kd,eq ▸ uy⟩
-    · exact after (.inr ki)
+    · balance [after]
 
 /-- 给定已经读取出的新根参数，从原史实际构造它们的全尾史，
     并保留末端的原模型码及新根到末端的原腿。 -/
@@ -81,11 +81,11 @@ theoremₛ il_history_tail_l {ω α γ T Q G z k κ₀ J₀ κ J H f}
       (∀ b, Rd_entry_d z b Q' ↔ Rd_entry_d k b Q) ∧
       (∀ b, Rd_entry_d δ b Q' ↔ Rd_entry_d γ b Q) ∧
       ∀ l, It_map_d G' z δ l ↔ It_map_d G k γ l := by
-  obtain_dep ⟨β,δ,F,endβ,le,tail,tips⟩ := il_ordinal_tail_l Z oγ endα hk hz
+  obtain_dep ⟨β,δ,F,endβ,le,tail,tips⟩ := fillₛ il_ordinal_tail_l via []
   have later : δ ≠ z := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) γ
     ((fn0_function_l (ZF.modelsKP Z) tail.graph).1.2 δ k γ (eq.symm ▸ tail.root) tips ▸ hk)
-  obtain_dep ⟨U,Q',G',new,newLinear,rows,maps⟩ := il_tail_diagram_l Z diag linear tail
-  obtain_dep ⟨H',after,cover,_⟩ := il_tail_input_l Z diag linear hz tail root kκ kJ steps lim rows maps
+  obtain_dep ⟨U,Q',G',new,newLinear,rows,maps⟩ := fillₛ il_tail_diagram_l via []
+  obtain_dep ⟨H',after,cover,_⟩ := fillₛ il_tail_input_l via []
   exact_pack ⟨β,δ,U,Q',G',H',endβ,le,later,new,newLinear,after,cover,
     fun b => rows z k b tail.root,fun b => rows δ γ b tips,fun l => maps z δ k γ l tail.root tips⟩
 
@@ -124,31 +124,31 @@ theoremₛ il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d}
         (∀ i j, M.mem j β → M.mem i j → Rd_entry_d i j U) ∧
         Il_input_successors_d Z ω β Q' G' z κ J H' ∧ Il_input_limits_d Z β Q' G' ∧
         Rd_entry_d z a Q' ∧ Rd_entry_d δ b Q' ∧ It_map_d G' z δ g := by
-  have mf := hist.elementary z γ f c X R b Y S root zc γb src dst
+  haveₛ mf := hist.elementary via []
   let K := smdl_structure_l I (R := S) dst.2.1
-  let η₁ : K.Domain := ⟨η',mf.1.1.output_mem_of_pairMember ηf⟩
+  let η₁ : K.Domain := ⟨η',by chaseₛ⟩
   have oη₁ : K.IsOrdinal η₁ := by balance [Iff.mp, il_ord_arrow_l]
   have trans x y w (hx : M.mem x Y) (hy : M.mem y Y) (hw' : M.mem w Y)
       (xη : Rd_entry_d x η' S) (yη : Rd_entry_d y η' S) (wη : Rd_entry_d w η' S)
       (xy : Rd_entry_d x y S) (yw : Rd_entry_d y w S) : Rd_entry_d x w S :=
     oη₁.wellOrder.linear.trans ⟨x,hx⟩ xη ⟨y,hy⟩ yη ⟨w,hw'⟩ wη xy yw
-  obtain_dep ⟨y,e,hy,_,yη,down⟩ := il_descent0_drop_l Z hw hz zw bad trans
+  obtain_dep ⟨y,e,hy,_,yη,down⟩ := fillₛ il_descent0_drop_l via []
   obtain_dep ⟨k,kγ,g,ζ,kg,ζy⟩ := lim γ b Y S endα.predecessor_mem limit γb dst y hy
   have kα := hist.order.ordinal.transitive γ endα.predecessor_mem k kγ
   obtain_dep ⟨a,C,L,ka,pre⟩ := hist.model_l Z kα
-  obtain_dep ⟨q,zq⟩ := il_root_map_l Z hist linear hz ((hist.model_domain z).mpr ⟨c,zc⟩) kα
-  have mq := hist.elementary z k q c X R a C L zq zc ka src pre
-  have pg := hist.elementary k γ g a C L b Y S kg ka γb pre dst
-  obtain_dep ⟨κ,_,kκ⟩ := mq.1.1.2.2 κ₀ κX
-  obtain_dep ⟨J,_,kJ⟩ := mq.1.1.2.2 J₀ JX
-  obtain_dep ⟨u,uC,ηq⟩ := mq.1.1.2.2 η (mf.1.1.input_mem_of_pairMember ηf)
-  obtain_dep ⟨v,_,uv⟩ := pg.1.1.2.2 u uC
+  obtain_dep ⟨q,zq⟩ := fillₛ il_root_map_l via [(hist.model_domain z).mpr ⟨c,zc⟩]
+  haveₛ mq := hist.elementary via [zq]
+  haveₛ pg := hist.elementary via [kg]
+  chaseₛ [mq.1] at κ₀ as ⟨κ,_,kκ⟩
+  chaseₛ [mq.1] at J₀ as ⟨J,_,kJ⟩
+  chaseₛ [mq.1] at η as ⟨u,uC,ηq⟩
+  chaseₛ [pg.1] at u as ⟨v,_,uv⟩
   have eq := mf.1.1.1.2 η v η' (hist.comp z k γ q g f zq kg root η u v ηq uv) ηf
   have low := (pg.relation_l I Z hw pre dst ζy (show Rd_entry_d u η' g from eq ▸ uv)).mpr yη
   have ou := (il_ord_arrow_l Z hw src pre mq kp ηq).mp ord
-  have hζ := pg.1.1.input_mem_of_pairMember ζy
+  chaseₛ as hζ : M.mem ζ C
   have oζ := ou.mem (show (smdl_structure_l I (R := L) pre.2.1).mem ⟨ζ,hζ⟩ ⟨u,uC⟩ from low)
-  have cert := (il_ord_native_l Z pre (mq.native_models_l Z hw src pre kp) hζ).mpr oζ
+  have cert := (il_ord_native_l Z pre (fillₛ mq.native_models_l via []) hζ).mpr oζ
   obtain_dep ⟨β,δ,U,Q',G',H',endβ,le,later,tail,tailLinear,after,cover,first,last,leg⟩ :=
     il_history_tail_l Z hist linear hz limit.1 endα kγ zq kκ kJ steps lim
   exact_pack ⟨k,a,C,L,q,g,κ,J,u,ζ,y,e,kγ,ka,pre,zq,kg,kκ,kJ,ηq,low,cert,ζy,yη,down,
@@ -181,7 +181,7 @@ theoremₛ il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p �
   obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp ic
   obtain_dep ⟨f,if'⟩ := (pair.factor_domain i).mp ic
   obtain_dep ⟨q,zq⟩ := large.map_l Z (small.map_bound_l Z zp)
-  chaseₛ [large, pair]
+  balance via [large, pair]
 
 /-- 把外部良基的较早大行实际坍塌。短尾长属于坍塌模型，且至多等于
     原长度在该模型中的像。严格缩小的窗口界也在同一次坍塌中保持。 -/
@@ -202,7 +202,7 @@ theoremₛ il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v}
     (kpY.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => e x.val x.property))
   have well : Wf_rel_d Y S := by
     intro E EY ne
-    obtain_dep ⟨x,hx⟩ := ne
+    obtainₛ x from ne
     have find (a : K.Domain) (acc : Acc K.mem a) : M.mem a.val E →
         ∃ b : K.Domain, M.mem b.val E ∧ ∀ c : K.Domain, M.mem c.val E → ¬ K.mem c b := by
       induction acc with
@@ -214,12 +214,12 @@ theoremₛ il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v}
     let x₀ : K.Domain := ⟨x,EY x hx⟩
     obtain_dep ⟨a,aE,min⟩ := find x₀ (wf.apply x₀) hx
     exact ⟨a.val,aE,fun b bE ba => min ⟨b,EY b bE⟩ bE ba⟩
-  obtain_dep ⟨B,F,_,d,U,tr,hF,bj,tgt,iso,_,_,_⟩ := wc_smaps_l Z hw dst well ext
+  obtain_dep ⟨B,F,_,d,U,tr,hF,bj,tgt,iso,_,_,_⟩ := fillₛ wc_smaps_l via []
   obtain_dep ⟨g,gm,read⟩ := smap_comp_l I Z map iso
-  obtain_dep ⟨l,lB,γl⟩ := bj.1.1.2.2 γ' (map.1.1.output_mem_of_pairMember γq)
-  obtain_dep ⟨t,tB,wt⟩ := bj.1.1.2.2 w wY
-  obtain_dep ⟨u,uB,vu⟩ := bj.1.1.2.2 v vY
-  have γg := (read γ l).mpr ⟨map.1.1.input_mem_of_pairMember γq,γ',γq,γl⟩
+  chaseₛ [bj] at γ' as ⟨l,lB,γl⟩
+  chaseₛ [bj] at w as ⟨t,tB,wt⟩
+  chaseₛ [bj] at v as ⟨u,uB,vu⟩
+  have γg := (read γ l).mpr ⟨by chaseₛ,γ',γq,γl⟩
   have ol := gm.ordinal_l Z hw trX tr src tgt γg oγ
   have sub := gm.ordinal_le_l Z hw trX tr src tgt γg oγ
   have short' : δ = l ∨ M.mem δ l := by
@@ -246,8 +246,8 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
     (mh : Rd_entry_d m H p) (root : Smem_d I e H T) :
     ∃ g, M.IsSetBijectionFromTo I g C H ∧ Smap_d I ω a e C H g ∧
       ∀ x y, Rd_entry_d x y g ↔ ∃ z, Rd_entry_d x z f ∧ Rd_entry_d z y p := by
-  obtain_dep ⟨_,fn,range,rel⟩ := pair.row i m f a C L b Y S im if₀ ia ib src large
-  obtainₛ g, gg, read := ⟪p ∘ f⟫ via fn.1, collapse.1.1
+  obtain_dep ⟨_,fn,range,rel⟩ := fillₛ pair.row via []
+  obtainₛ g, gg, read := ⟪p ∘ f⟫
   have into x z y (xz : Rd_entry_d x z f) (zy : Rd_entry_d z y p) : M.mem y H :=
     ((dst.2 y H).mp ((collapse.relation_l I Z hw large dst.1 zy mh).mp ((range z).mpr ⟨x,xz⟩))).2.2
   have fg : M.IsSetFunctionFromTo I g C H := ⟨gg.1,gg.2.1,fun x hx => by
@@ -256,7 +256,7 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
     refine ⟨⟨fg,?_⟩,?_⟩
     · chaseₛ
     · intro y hy
-      have hN := collapse.1.1.output_mem_of_pairMember mh
+      chaseₛ as hN : M.mem H N
       have yN := trN H hN y hy
       obtain_dep ⟨z,_,zy⟩ := onto.2 y yN
       have zm := (collapse.relation_l I Z hw large dst.1 zy mh).mpr ((dst.2 y H).mpr ⟨yN,hN,hy⟩)
@@ -268,8 +268,8 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
     have high : Rd_entry_d a b U ↔ M.mem a b := by chaseₛ
     have low : M.mem a b ↔ Rd_entry_d a b T := by chaseₛ
     exact (rel x y s t xs yt).trans ((collapse.relation_l I Z hw large dst.1 sa tb).trans (high.trans low))
-  exact ⟨g,bj,smap_of_iso_l I Z hw src root.1 bj preserves,fun x y => (read x y).trans
-    ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨fn.1.input_mem_of_pairMember xz,z,xz,zy⟩⟩⟩
+  exact ⟨g,bj,(fillₛ smap_of_iso_l via [root.1]),fun x y => (read x y).trans
+    ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨by chaseₛ,z,xz,zy⟩⟩⟩
 
 /-- 大根中的窗口若被原标记截面包含，原初等图保留这个包含。
     末行的实际下降图因此可以逐值沿原比较图拉回小行。 -/
@@ -283,16 +283,16 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
     (ηf : Rd_entry_d η v f) (bad : Il_descent0_d ω Y S v d) :
     ∃ g, Il_descent0_d ω X R η g ∧
       ∀ n x, Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f := by
-  obtain_dep ⟨_,fn,onto,rel⟩ := pair.row i m f c X R b Y S im if₀ ic ib mx my
+  obtain_dep ⟨_,fn,onto,rel⟩ := fillₛ pair.row via []
   let K₀ := smdl_structure_l I (R := R₀) src.2.1
   let K := smdl_structure_l I (R := S) my.2.1
-  let a₀ : K₀.Domain := ⟨η₀,map.1.1.input_mem_of_pairMember ηp⟩
-  let b₀ : K₀.Domain := ⟨m₀,map.1.1.input_mem_of_pairMember mp⟩
-  let a : K.Domain := ⟨v,map.1.1.output_mem_of_pairMember ηp⟩
-  let b' : K.Domain := ⟨m,map.1.1.output_mem_of_pairMember mp⟩
-  let ρ : Env K₀ 2 := ⟨Fin.cases a₀ (fun _ => b₀),fun _ => a₀⟩
-  let ρ' : Env K 2 := ⟨Fin.cases a (fun _ => b'),fun _ => a⟩
-  let φ : Formula 1 2 := Formula.forallMem (.bound 0) (.mem .newest (.bound 2))
+  let a₀ : K₀.Domain := ⟨η₀,by chaseₛ⟩
+  let b₀ : K₀.Domain := ⟨m₀,by chaseₛ⟩
+  let a : K.Domain := ⟨v,by chaseₛ⟩
+  let b' : K.Domain := ⟨m,by chaseₛ⟩
+  let ρ := envₛ[a₀, b₀]
+  let ρ' := envₛ[a, b']
+  let φ := set! (x y) ⟪∀ z ∈ x, z ∈ y⟫
   have closed : φ.FreeClosed := by
     decide
   have assignments : ∀ k, Rd_entry_d (ρ.bound k).val (ρ'.bound k).val p := by rowₛ
@@ -306,9 +306,9 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
   obtainₛ (point) g, gg, read := ⟪n ∈ ω ↦ x ∈ X | ∃ y ∈ Y, Rd_entry_d(n, y, d) ∧ Rd_entry_d(x, y, f)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨y,hy,ny⟩ := bad.1.2.1 n nw
+    chaseₛ [bad.1] at n as ⟨y,hy,ny⟩
     obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
-    refine ⟨x, fn.1.input_mem_of_pairMember xy, ⟨y,hy,ny,xy⟩, ?_⟩
+    refine ⟨x, by chaseₛ, ⟨y,hy,ny,xy⟩, ?_⟩
     chaseₛ [bad.1.2, fn]
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=
     (read n x).trans (and_congr_right fun _ => ⟨

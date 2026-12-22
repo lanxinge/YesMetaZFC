@@ -52,7 +52,7 @@ theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
     intro n nw
     obtain_dep ⟨m,s,mw⟩ := hw.1.2 n nw
     obtain_dep ⟨a,⟨fn,all,_⟩,af⟩ := with_prefix m mw
-    obtain_dep ⟨x,xY,nx⟩ := fn.2.1 n s.predecessor_mem
+    chaseₛ [fn, s.predecessor_mem] at n as ⟨x,xY,nx⟩
     chaseₛ
   case unique =>
     chaseₛ
@@ -66,12 +66,12 @@ theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
   obtain_dep ⟨l,ml,lw⟩ := hw.1.2 m (fg.input_mem_of_pairMember mc)
   obtain_dep ⟨a,⟨fn,_,drop⟩,af⟩ := with_prefix l lw
   have nl := (ml n).mpr (.inl nm.predecessor_mem)
-  obtain_dep ⟨x',_,nx'⟩ := fn.2.1 n nl
-  obtain_dep ⟨y',_,my'⟩ := fn.2.1 m ml.predecessor_mem
+  chaseₛ [fn] at n as ⟨x',_,nx'⟩
+  chaseₛ [fn, ml.predecessor_mem] at m as ⟨y',_,my'⟩
   have xeq := ff.1.2 n x' x (push af nx') nx
   have yeq := ff.1.2 m y' y (push af my') my
-  have bg := fg.output_mem_of_pairMember nb
-  have cg := fg.output_mem_of_pairMember mc
+  chaseₛ as bg : M.mem b γ
+  chaseₛ as cg : M.mem c γ
   exact (edges c b).mpr ⟨cg,bg,
     drop n nl m ml.predecessor_mem nm.predecessor_mem x xY y yY b bg c cg (xeq ▸ nx') (yeq ▸ my') rb rc⟩
 
@@ -88,7 +88,7 @@ theoremₛ Td_seed_table_d.thread_bad_l
   intro complete
   let kp := ZF.modelsKP Z
   obtain_dep ⟨fh,path⟩ := bad.path h hb
-  obtain_dep ⟨r,_,hr⟩ := code.1.2.2 h hb
+  chaseₛ [code] at h as ⟨r,_,hr⟩
   obtainₛ C, power := ⟪𝒫(H)⟫
   have existsTest l : ∃ B, Td_bad_tests_d H Y γ r l B := by
     obtainₛ B, sep := ⟪a ∈ H | Td_bad_eval_d(l, Y, γ, r, a)⟫
@@ -121,7 +121,7 @@ theoremₛ Td_seed_table_d.thread_bad_l
       have fs := sh.isSetFunctionFromTo fh (hw.transitive kp n nw)
       have hs := (ds_restrict_iff_l I fs fh.1).mp sh
       have sd := (seeds.domain s).mpr ⟨sT,m,n,mn,fn0_of_function_l kp fs⟩
-      obtain_dep ⟨U,_,sU⟩ := pool.function.2.2 s sd
+      chaseₛ [pool.function] at s as ⟨U,_,sU⟩
       obtain_dep ⟨l,D₀,C₀,K,R,f₀,space,ultra,_,sec,rU⟩ := pool.measures s U sU
       have len := (fn0_function_l kp f₀).2.1.eq Z.1 fs.2.1
       subst l
@@ -134,7 +134,7 @@ theoremₛ Td_seed_table_d.thread_bad_l
   obtain_dep ⟨f,ff,thread⟩ := complete C A power (fn0_of_function_l kp fa) large
   have with_prefix n (nw : M.mem n ω) :
       ∃ a, Td_bad_eval_d n Y γ r a ∧ M.MemberSubset a f := by
-    obtain_dep ⟨Q,_,nQ⟩ := fa.2.2 n nw
+    chaseₛ [fa] at n as ⟨Q,_,nQ⟩
     obtain_dep ⟨a,aQ,af,sub⟩ := thread n Q nQ
     exact ⟨a,((read nQ a).mp aQ).2,sub⟩
   balance [letters.bad_eval_false_l]

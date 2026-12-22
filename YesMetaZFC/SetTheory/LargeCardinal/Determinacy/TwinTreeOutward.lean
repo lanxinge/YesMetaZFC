@@ -63,12 +63,10 @@ theoremₛ qs_source_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 12) :
   constructor
   · rintro ⟨⟨f,p,n,b,e,a,ca,cq⟩,force⟩
     refine_pack ⟨f,p,n,b,e,a,ca,cq,?_⟩
-    exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mp force
+    exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _ (by rowₛ) _).mp force
   · intro h
     refine ⟨⟨h.function,h.product,h.name,h.binary,h.empty,h.alphabet,h.a_check,h.q_check⟩,?_⟩
-    exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mp h.minimum
+    exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _ (by rowₛ) _).mp h.minimum
 
 noncomputable def qs_source_parameters_m : Fin 12 → Term 80 := fun i =>
   .bound (([0,5,6,7,8,9,10,11,12,13,14,15] : List (Fin 80)).get i)
@@ -83,9 +81,9 @@ theoremₛ qs_inside_closed_l : qs_inside_m.FreeClosed :=
 
 theoremₛ qs_inside_sat_l (ρ : Env M 80) :
     Formula.satisfies ρ qs_inside_m ↔ ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2) := by
-  exact qs_members_sat_l ρ (.bound 2) qs_source_parameters_m
+  balance [qs_members_sat_l]
 
-noncomputable def qs_source_env_l (hZF : M.Models ZF) (ρ : Env M 80)
+noncomputable defₛ qs_source_env_l (hZF ρ)
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3))
     (inside : ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2)) :
     Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := ρ.bound 3) source.1.2.1) 12 :=
@@ -265,10 +263,10 @@ theoremₛ Qs_cover_data_d.countable_forces_l (hZFC) .. (hc ρ data s onto) :
   apply forces_countable_l O hZF s onto td_cover0_m td_cover0_closed_l _
     (fun i => check_name_l M (check_range_l M hZF) data.positive (data.checks i)) data.positive data.nonzero
   intro H small hp η values
-  obtain_dep ⟨k,ground,cover⟩ := data.countable_cover_l hZFC hc ρ s onto O small
+  obtain_dep ⟨k,ground,cover⟩ := fillₛ data.countable_cover_l via []
   let E := extension_l M hZF (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H
   let ξ : Env E 8 := ⟨fun i => k ((qs_cover_parameters_m i).eval ρ),fun _ => k (ρ.bound 0)⟩
-  have hE := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via []
   have truth : Formula.satisfies ξ td_cover0_m :=
     (td_cover_sat_l (kp_pair_l (ZF.modelsKP hE)) hE.1 ξ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr cover
@@ -405,7 +403,7 @@ theoremₛ qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ 
     neg := neg
     params := params
     checks := fun i => by rw [parameters i,names i]; exact checks i }
-  exact ⟨η.bound,data⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -450,8 +448,7 @@ theoremₛ qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : 
     (hp : M.mem p Q) (nz : p ≠ Q) :
     ∃ η : Env M 8, (∀ i, Check_d M p ([ω.val,ω.val,Yn,Fn,positive,Yn,Fn,negative].get i) (η.bound i)) ∧
       Forces_d M Q U Q td_cover0_m η p := by
-  obtain ⟨η,data⟩ := qs_cover_context_l hZFC hc source trans rank ω hw certificate
-    fa product name binary empty alphabet hκ ca cq minimum sh gn joint link pos neg params collapse bound order hp nz
+  obtain ⟨η,data⟩ := fillₛ qs_cover_context_l via []
   let ρ : Env M 80 := qs_cover_env_l (fun i => [
     ω.val,c,X,R,θ, -- 原源模型
     A₀.val,P.val,V.val,W₀.val,σ.val,a₀.val,o.val,κ.val,q₀.val,sa.val,sq.val,
@@ -461,9 +458,8 @@ theoremₛ qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : 
     Z,W,Y,a,b,c',d',l,r,F,A, -- 联合树
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,positive,negative].get i) η
   have parameters : ∀ i, (qs_cover_parameters_m i).eval ρ = ([ω.val,ω.val,Yn,Fn,positive,Yn,Fn,negative].get i) :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
-  have names : ∀ i, (qs_cover_names_m i).eval ρ = η i :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+    by rowₛ
+  have names : ∀ i, (qs_cover_names_m i).eval ρ = η i := by rowₛ
   let δ : Env M 8 := ⟨η,ρ.free⟩
   have checks : ∀ i, Check_d M p ([ω.val,ω.val,Yn,Fn,positive,Yn,Fn,negative].get i) (δ.bound i) := by
     intro i
@@ -494,7 +490,7 @@ private theoremₛ td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ 
   let hN := ZFC.models_zf_l hZFC
   obtain_dep ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩, checks, force⟩ :=
     (td_input_sat_l hN ρ).mp input
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hN generic hp
+  obtain_dep ⟨e, hv, he, hi⟩ := fillₛ check_map_l via []
   let E := extension_l N hN (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U
   have hE : E.Models ZF := preserves_zf_l O hN generic
   let η : Env N 8 := ⟨fun i => (td_names_m i).eval ρ, fun _ => (td_names_m 0).eval ρ⟩
@@ -507,7 +503,7 @@ private theoremₛ td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ 
   have forced : Forces_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) td_cover0_m η (ρ.bound 15) :=
     (forces_env_l hN.1 td_cover0_m td_cover0_closed_l
       (⟨fun i => (td_names_m i).eval ρ, ρ.free⟩ : Env N 8) η (fun _ => rfl) (ρ.bound 15)).mp force
-  have covered := (forcing_truth_l O hN generic td_cover0_m td_cover0_closed_l η ξ values).mp ⟨_, hp, forced⟩
+  have covered := (fillₛ forcing_truth_l via [td_cover0_closed_l, values]).mp ⟨_, hp, forced⟩
   have cover := (td_cover_sat_l (kp_pair_l (ZF.modelsKP hE)) hE.1 ξ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mp covered
   balance [Iff.mpr, td_output_sat_l, td_generic_dichotomy_l]
@@ -576,9 +572,7 @@ theoremₛ Qs_cover_data_d.ground_l {φ} (hc : φ.FreeClosed)
         Tp_win_d hZF false false (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71)) := by
   let η : Env M 8 := ⟨fun i => (qs_cover_names_m i).eval ρ,ρ.free⟩
   have parameters : ∀ i, (qs_cover_parameters_m i).eval ρ =
-      ([ρ.bound 0,ρ.bound 0,ρ.bound 65,ρ.bound 68,ρ.bound 70,ρ.bound 65,ρ.bound 68,ρ.bound 71].get i) :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+      ([ρ.bound 0,ρ.bound 0,ρ.bound 65,ρ.bound 68,ρ.bound 70,ρ.bound 65,ρ.bound 68,ρ.bound 71].get i) := by rowₛ
   obtain_dep ⟨a,_,ha⟩ := data.omega.1.1
   exact td_ground_l hZFC data.omega hd rank inside ha data.link.tree.letters.product data.link.tree.sequences data.pos.tree
     data.link.tree.letters.product data.link.tree.sequences data.neg.tree data.collapse data.order data.positive data.nonzero η
@@ -609,7 +603,7 @@ structure Td_winner_d (b : Bool) (ω A Y F T Z G S H J B W σ : M.Domain) : Prop
 theoremₛ tp_payoff_l (ω A Y F T B : M.Domain) :
     ∃ W, ∀ x, M.mem x W ↔ M.mem x B ∧ Tp_projection_d I ω A Y F T x := by
   obtainₛ W, read := ⟪x ∈ B | Tp_projection_d(ω, A, Y, F, T, x)⟫ using I
-  exact ⟨W, read⟩
+  balance via []
 
 theoremₛ td_winner_l {ω A Γ Y F T Λ Z G S} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)
@@ -649,7 +643,7 @@ theoremₛ td_collapse_order_l {ω δ} (hw) :
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       Cond_order_d M C Q C := by
   obtain_dep ⟨C, Q, space, order, base⟩ := fseq_collapse_order_l hM hw δ
-  exact ⟨C, Q, space, base, order⟩
+  balance via []
 
 /-! 给定一个正条件，有限的八个双树参数可以统一取其 check 名称。 -/
 theoremₛ td_check_env_l {ω A Y F T Z G S C p} (hZFC : M.Models ZFC)
@@ -657,7 +651,7 @@ theoremₛ td_check_env_l {ω A Y F T Z G S C p} (hZFC : M.Models ZFC)
     ∃ η : Env M 8,
       ∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i) := by
   let v : Fin 8 → M.Domain := [ω, A, Y, F, T, Z, G, S].get
-  have hZF : M.Models ZF := ZFC.models_zf_l hZFC
+  have hZF : M.Models ZF := hM
   obtain_dep ⟨η, checks, _⟩ := YesMetaZFC.Model.Forcing.Internal.check_env_l
     (M := M) (B := C) (n := 8) (b := p) hZF hp v
   exact ⟨η, checks⟩
@@ -670,7 +664,7 @@ theoremₛ td_cond_order_l (hZFC : M.Models ZFC) {C Q}
   trans := fun r s t hr _ ht rs st => (order r t).mpr
     ⟨hr, ht, fun v hv => ((order r s).mp rs).2.2 v (((order s t).mp st).2.2 v hv)⟩
   zero := fun r _ rc =>
-    (KP.mem_irrefl_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) C ((order r C).mp rc).2.1).elim }
+    (KP.mem_irrefl_d (ZF.modelsKP hM) C ((order r C).mp rc).2.1).elim }
 /-! 把所有泛型扩张中的覆盖验证转成原模型中的强迫证书。
 这是现有反射判据的专门化，输入只保留覆盖语义本身。 -/
 theoremₛ td_force_of_valid_l
@@ -691,11 +685,10 @@ theoremₛ td_force_of_valid_l
         Formula.satisfies ξ td_cover0_m) :
     Forces_d M (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) td_cover0_m
       ⟨fun i => (td_names_m i).eval ρ, ρ.free⟩ (ρ.bound 15) := by
-  exact forces_of_generics_l td_cover0_m td_cover0_closed_l
-    (.truth : Formula 1 24) (by simp only [Definitional.Formula.FreeClosed]) td_names_m
-    (.bound 13) (.bound 14) (.bound 13) (.bound 15)
-    (by intro i; rfl) (by rfl) (by rfl) (by rfl) (by rfl)
-    valid (ZFC.models_zf_l hZFC) ρ O names hp hn (by simp only [Formula.satisfies_truth_iff])
+  exact fillₛ forces_of_generics_l .. td_cover0_closed_l (.truth : Formula 1 24)
+    (by simp only [Definitional.Formula.FreeClosed]) td_names_m (.bound 13) (.bound 14) (.bound 13) (.bound 15)
+    (by intro i; rfl) (by rfl) (by rfl) (by rfl) (by rfl) valid (ZFC.models_zf_l hZFC) ρ O names hp hn
+    (by simp only [Formula.satisfies_truth_iff])
 /-! 先把不依赖覆盖强迫证书的输入字段一次性实际生成。
 条件取有限序列空间中的空函数，因而自动落在 C 且严格小于 C；
 八个参数的规范名称则由同一个条件上的 check 递归构造。 -/
@@ -716,7 +709,7 @@ theoremₛ td_basic_input_l {ω δ A Y F T Z G S}
     exact KP.mem_irrefl_d (ZF.modelsKP hM) C (eq ▸ hp)
   obtain ⟨η, checks⟩ := td_check_env_l hZFC
     (ω := ω) (A := A) (Y := Y) (F := F) (T := T) (Z := Z) (G := G) (S := S) (C := C) (p := e) hp
-  exact_pack ⟨C, Q, e, η, collapse, order, hp, hn, checks⟩
+  balance via []
 /-- 优化稿 2.3：一次原坍缩的强迫穷尽给出地面互补、实际赢家及反方树秩。 -/
 theoremₛ td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p}
     (hw) (hd : Woodin_d K δ) (rank : V_d K δ X) (hA : M.mem A X) (ha : M.mem a A)
@@ -730,8 +723,7 @@ theoremₛ td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p}
     (∀ x, M.IsSetFunctionFromTo K x ω A →
       (Tp_projection_d K ω A Y F T x ↔ ¬ Tp_projection_d K ω A Z G S x)) ∧
     ∃ b H J B W σ, Td_winner_d hM b ω A Y F T Z G S H J B W σ := by
-  obtain_dep ⟨cover, winning⟩ := td_ground_l hZFC hw hd rank hA ha pair space tree pair' space' tree'
-    collapse order hp hn η checks force
+  obtain_dep ⟨cover, winning⟩ := fillₛ td_ground_l via []
   exact ⟨fun x fx => ⟨disjoint x, fun no => (cover x fx).elim id (fun yes => (no yes).elim)⟩,
     by balance [td_winner_l, ZFC.dc_l]⟩
 

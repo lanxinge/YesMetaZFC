@@ -13,7 +13,7 @@ noncomputable def il_local_s : Sentence :=
     ⟨il_local_rank_m_freeClosed,il_window_covers_m_freeClosed,mh_enum_closed_l⟩⟩
 
 noncomputable abbrev il_power_s : Sentence := ⟨sc_power_m,
-  by simp -implicitDefEqProofs [sc_power_m,Definitional.Formula.FreeClosed]⟩
+  by closedₛ [sc_power_m]⟩
 
 /-- 所需闭性按原句子给出，因而在可数反射中逐式保留。 -/
 inductive Il_source_axiom_d : Sentence → Prop
@@ -41,7 +41,7 @@ theoremₛ il_source_theory_l (wf : WellFounded M.mem) {ω N c R} (hw : M.IsOmeg
     have h := (Structure.satisfiesSentence_iff L _).mp (theory.2 _ (.sep φ)) ρ.free
     exact (Axioms.Schema.separation_sat_iff_d ρ φ).mp
       ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp h ρ.bound) A
-  obtain_dep ⟨x,hx⟩ := src.1.2.1
+  obtainₛ x from src.1.2.1
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
   have h := (Structure.satisfiesSentence_iff L il_local_s).mp (theory.2 _ .local_axiom) ρ.free
   obtain_dep ⟨rk,rest⟩ := (Formula.satisfies_conj_iff ρ ..).mp h

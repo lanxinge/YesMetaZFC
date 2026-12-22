@@ -33,7 +33,7 @@ theoremₛ Cl_limit_row_table_d.successor_history_l
           Cl_terminal_table_d Z ne w e β N₀ Y' F₀ := by
   have well := il_relation_external_wf_l Z wf (old.well_founded_l K)
   obtain_dep ⟨p,_,root,_,w,ip,_,_,_,_,_,kp,cert,hb,start,lim,carrier,_,_,_,_,_,_,_,_,decoded,_⟩ :=
-    h.successor_archive_l CM wf hw zero ef u rel sub norm avoid pool model raw well ij iy il jw jv iy' jw'
+    (fillₛ h.successor_archive_l via [])
   obtain_dep ⟨D₀,V₀,e,scope,ze,ce,ke,je,_,_⟩ := decoded
   obtain_dep ⟨_,_,init,below⟩ := raw.critical j W' jw'
   obtain_dep ⟨_,be,_,blim,_,_⟩ := scope.length_read_l Z kp cert lim init old (fun x =>

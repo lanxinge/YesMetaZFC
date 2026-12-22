@@ -27,8 +27,7 @@ noncomputable def codeGraph : Formula ℒ [] [setSort] :=
 theoremₛ logical_unique (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
     (hFirst : logicalGraph.satisfies (templateEnv (.cons first .nil)))
     (hSecond : logicalGraph.satisfies (templateEnv (.cons second .nil))) : first = second := by
-  obtain_dep ⟨output,_,hUnique⟩ := logical_functional hℳ
-  balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
+  balance via [logical_functional hℳ]
 
 theoremₛ code_graph_correct (hℳ) {output : Carrier ℳ}
     (hOutput : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code : Carrier ℳ) :
@@ -109,8 +108,7 @@ theoremₛ base_subset (hℳ code)
     (hCode : membership ℳ code (baseValue hℳ)) : membership ℳ code (logicalValue hℳ) := by
   have hBase := ((base_correct hℳ _).mp (base_graph hℳ) code).mp hCode
   have hStep := (body_correct hℳ (logicalValue hℳ) code).mpr (Or.inl hBase)
-  exact ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ)
-    (body_mono hℳ) (logical_graph hℳ)).1 code).mpr hStep
+  exact ((fillₛ PureLeastFixedPoint.fixed via [body_bounded hℳ, body_mono hℳ, logical_graph hℳ]).1 code).mpr hStep
 
 theoremₛ closure_rule (hℳ) (source index target : Carrier ℳ)
     (hSource : membership ℳ source (logicalValue hℳ))
@@ -119,8 +117,7 @@ theoremₛ closure_rule (hℳ) (source index target : Carrier ℳ)
     membership ℳ target (logicalValue hℳ) := by
   have hOld : Closure hℳ source index target := (transfer hℳ _ (prior_translation _ rfl) _).mpr hClosure
   have hStep := (body_correct hℳ (logicalValue hℳ) target).mpr (Or.inr ⟨source,index,hSource,hOld⟩)
-  exact ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ)
-    (body_mono hℳ) (logical_graph hℳ)).1 target).mpr hStep
+  exact ((fillₛ PureLeastFixedPoint.fixed via [body_bounded hℳ, body_mono hℳ, logical_graph hℳ]).1 target).mpr hStep
 
 theoremₛ logical_closed (hℳ) :
     (logical_axiom_code_closed_condition (logical_axiom_set_term : Term S [] [] s)).satisfies

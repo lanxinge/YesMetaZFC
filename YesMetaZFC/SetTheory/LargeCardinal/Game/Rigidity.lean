@@ -22,26 +22,26 @@ theoremₛ tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h}
     (haw : M.mem a w) (drop : Td_dcp_d I l n D u v) (defined : M.mem g v ∧ M.mem h v)
     (exceeds : Tx_exceeds_d hZF ω δ κ m U P w τ n V W u) : M.mem b u := by
   obtain_dep ⟨_, mn, η, Y, c, R, r, hY, model, oldType, ν, ρ, succ, gap, witness⟩ := exceeds
-  obtain_dep ⟨α, _, oldLast⟩ := oldType.tuple.2.1 i hi
+  chaseₛ [oldType.tuple] at i as ⟨α, _, oldLast⟩
   have height := (heightQuery.2 η Y c R r δ w α hY model oldType oldLast).mp haw
   obtain_dep ⟨A, d, H, s, f, g, π, hA, lower, type, ff, _, graph, orig, bij, perm⟩ := witness
   have fα := (orig i α hi).mp oldLast
-  have hαA := ff.output_mem_of_pairMember fα
+  chaseₛ as hαA : M.mem α A
   have oα : M.IsOrdinal α := by
     obtain_dep ⟨β, γ, hβ, hγ, hη⟩ := height
     exact (((v_ordinal_l I hY).mem hη.predecessor_mem).mem hγ.predecessor_mem).mem hβ.predecessor_mem
-  have rigid := height.gap_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF)) (v_ordinal_l I hY)
-    (ZF.v_ordinal_height_l hZF hA oα hαA) succ gap
+  haveₛ rigid := height.gap_l via
+    [hZF.1, KP.mem_irrefl_d (ZF.modelsKP hZF), v_ordinal_l I hY, ZF.v_ordinal_height_l hZF hA oα hαA]
   obtain_dep ⟨s₀, v₀, cut, drop₀, prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
   have eqv := drop₀.unique_l I hZF.1 drop
   subst v₀
-  obtain ⟨ν₀, hs⟩ := (language.successor ν A d H s₀ δ v hA lower prefixType).mp defined.1
-  obtain ⟨A₀, hA₀⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hA).mem hs.predecessor_mem)
+  obtain ⟨ν₀, hs⟩ := (fillₛ language.successor via []).mp defined.1
+  obtainₛ A₀ from ZF.v_exists_l I hZF ((v_ordinal_l I hA).mem hs.predecessor_mem)
   have hων : M.MemberSubset ω ν₀ := by
     rcases (hs ω).mp (ZF.v_ordinal_height_l hZF hA (hω.isOrdinal (ZF.modelsKP hZF)) (prefixType.constants ω language.omega_mem)) with lt | eq
     · exact (v_ordinal_l I hA₀).transitive ω lt
     · exact fun x hx => (eq x).mp hx
-  have tuple := ((language.domain ν₀ ν A₀ A d H s₀ δ v hA₀ hA hs hων lower prefixType).mp defined.2).1
+  have tuple := ((fillₛ language.domain via []).mp defined.2).1
   have eqν := rigid.predecessor_eq hZF.1 oα hs
   subst ν₀
   obtain_dep ⟨j, hj, ji⟩ := bij.2 i (mn i hi)
@@ -93,6 +93,6 @@ theoremₛ tc_rigid_true_l (ε : FreeVarId → M.Domain) :
     tx_exceeds_sat_l hZF, Definitional.Term.eval_weaken]
   rintro ⟨hw, hi, hwU, oldPool, reply, hh, domain, ⟨v, drop, hg, hd⟩, base, pool, hk, hs, ht, exceeds⟩
   exact tg_exceeds_rigid_l hZF hw hi drop.1 domain (reply.scope_l I (ZF.modelsKP hZF) oldPool hwU).2.2
-    (base.scope_l I (ZF.modelsKP hZF) pool domain.omega_mem hs ht hk).2.1 hh drop ⟨hg, hd⟩ exceeds
+    (fillₛ base.scope_l via [ZF.modelsKP hZF, domain.omega_mem]).2.1 hh drop ⟨hg, hd⟩ exceeds
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -36,21 +36,21 @@ private theoremₛ cl_identity_family_l {c X R κ t G}
     obtain_dep ⟨gf,B,f,bf,chart⟩ := (family g).mp hg
     have equal : g = f.val := gf.ext_l Z.1 (((fn B f).mp bf).mono_target_l (tr B.val B.property))
       (fun i iκ => by
-        obtain_dep ⟨x,_,ix⟩ := gf.2.1 i iκ
+        chaseₛ [gf] at i as ⟨x,_,ix⟩
         let i₀ : L.Domain := ⟨i,tr κ kX i iκ⟩
         let x₀ : L.Domain := ⟨x,(gf.bound_l ix).2⟩
         exact ⟨x,ix,(entry i₀ x₀ f).mp
-          (((rc_graph_native_l I src.1.2.1 kp.1 ft gf f).mp chart i i₀ x₀
+          (((fillₛ rc_graph_native_l .. kp.1 ft gf f).mp chart i i₀ x₀
             ((coord i i).mpr ⟨iκ,rfl⟩)).mp ix)⟩)
     exact ⟨equal.symm ▸ f.property,gf⟩
   · rintro ⟨gX,gf⟩
     let g₀ : L.Domain := ⟨g,gX⟩
     obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range g₀ g₀ g₀
-    let ρ : Env L 2 := ⟨Fin.cases g₀ (fun _ => B),fun _ => g₀⟩
+    let ρ := envₛ[g₀, B]
     have ran : Rd_fun_d .range g g g B.val :=
       by transferₛ from range via e reading rd_graph_sat_l
     refine (family g).mpr ⟨gf,B,g₀,(fn B g₀).mpr (gf.retarget_l fun i x ix => ?_),
-      (rc_graph_native_l I src.1.2.1 kp.1 ft gf g₀).mpr ?_⟩
+      (fillₛ rc_graph_native_l .. kp.1 ft gf g₀).mpr ?_⟩
     · obtain_dep ⟨p,c,pg⟩ := ix
       exact (ran x).mpr ⟨i,p,c,pg⟩
     · intro i x y ix
@@ -88,7 +88,7 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
     constructor
     · intro bU
       obtain_dep ⟨A,aH,hit⟩ := (trace B).mp bU
-      exact (il_identity_trace_l Z src tr cut coord (gen.2.1 A aH) kX (sub aH) hit).symm ▸ aH
+      exact (fillₛ il_identity_trace_l via [gen.2.1 A aH, sub aH]).symm ▸ aH
     · intro bH
       refine (trace B).mpr ⟨B,bH,fun i => ⟨?_,?_⟩⟩
       · intro ib
@@ -98,7 +98,7 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
       · rintro ⟨_,x,ix,xb⟩
         exact ((coord i x).mp ix).2.symm ▸ ((src.2 x B).mp xb).2.2
   have ζY := (succ.arrow_l Z).2.1.1.output_mem_of_pairMember kζ
-  have oz := Smap_d.ordinal_l Z hw tr trY src dst (succ.arrow_l Z).2 kζ oκ
+  haveₛ oz := Smap_d.ordinal_l via [(succ.arrow_l Z).2]
   obtain_dep ⟨r,kj,rζ⟩ := (comp.2 κ ζ).mp kζ
   obtain_dep ⟨_,cst,cG,constant,cr⟩ := (raw.rows κ r).mp kj
   have point {f g : M.Domain} (ff : Fn0_d κ X f) (gf : Fn0_d κ X g) :
@@ -107,7 +107,7 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
     constructor
     · rintro ⟨B,bU,lt⟩
       exact ⟨B,(filter B).mp bU,fun i ib => by
-        chaseₛ⟩
+        balance via []⟩
     · rintro ⟨B,bH,lt⟩
       refine ⟨B,(filter B).mpr bH,fun i ib => ?_⟩
       obtain_dep ⟨x,y,ix,iy,xy⟩ := lt i ib
@@ -116,8 +116,8 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
   have calcRel {f g v w x y} (fx : Rd_entry_d f x p) (gy : Rd_entry_d g y p)
       (xv : Rd_entry_d x v ν) (yw : Rd_entry_d y w ν) :
       M.mem v w ↔ Rp_rel_d I X U R f g := by
-    have vY := rename.1.1.output_mem_of_pairMember xv
-    have wY := rename.1.1.output_mem_of_pairMember yw
+    chaseₛ as vY : M.mem v Y
+    chaseₛ as wY : M.mem w Y
     exact (⟨fun lt => (dst.2 v w).mpr ⟨vY,wY,lt⟩,fun lt => ((dst.2 v w).mp lt).2.2⟩ :
       M.mem v w ↔ Rd_entry_d v w S).trans
       ((rename.relation_l I Z hw raw.model.code dst.1 xv yw).symm.trans
@@ -129,26 +129,26 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
     intro f fF
     obtain_dep ⟨fX, ff⟩ := (pool f).mp fF
     have fG := (family f).mpr ⟨fX, toX f ff⟩
-    obtain_dep ⟨x, xC, fx⟩ := raw.model.map.projection.2.2 f fG
-    obtain_dep ⟨v, _, xv⟩ := bij.1.1.2.2 x xC
+    chaseₛ [raw.model.map.projection] at f as ⟨x, xC, fx⟩
+    chaseₛ [bij] at x as ⟨v, _, xv⟩
     have lt : Rp_rel_d I X U R f cst := by
       refine ⟨κ, ultra.base.top, fun i ik => ?_⟩
-      obtain_dep ⟨z, zκ, iz⟩ := ff.2.1 i ik
+      chaseₛ [ff] at i as ⟨z, zκ, iz⟩
       exact_pack ⟨z, tr κ kX z zκ, κ, kX, iz, constant i ik, (src.2 z κ).mpr ⟨tr κ kX z zκ, kX, zκ⟩⟩
     refine ⟨v, (calcRel fx cr xv rζ).mpr lt, ⟨x, fx, xv⟩, ?_⟩
-    chaseₛ [bij.1.1.1, raw.model.map.projection.1]
+    balance via [bij.1.1.1, raw.model.map.projection.1]
   refine ⟨oz,V,fn0_of_function_l K vf,?_,?_⟩
   · intro v vz
     obtain_dep ⟨x,xC,xv⟩ := bij.2 v (trY ζ ζY v vz)
     obtain_dep ⟨g,gx⟩ := (raw.model.map.range x).mp xC
-    obtain_dep ⟨gX,gf⟩ := (family g).mp (raw.model.map.projection.input_mem_of_pairMember gx)
+    obtain_dep ⟨gX,gf⟩ := (family g).mp (by chaseₛ [raw.model.map.projection])
     obtain_dep ⟨B,bU,lt⟩ := (calcRel gx cr xv rζ).mp vz
     obtain ⟨z,zκ⟩ := ne
     have cover : Cl_kp_cover_d Z X := fun _ own => ⟨X,c,R,fun _ h => h,own,tr,src,kp,sep⟩
-    obtain_dep ⟨f,fX,ff,agree⟩ := cl_clip_cover_l Z cover kX kX gX zκ gf
+    obtain_dep ⟨f,fX,ff,agree⟩ := fillₛ cl_clip_cover_l via []
     have fF := (pool f).mpr ⟨fX,ff⟩
     have fG := (family f).mpr ⟨fX,toX f ff⟩
-    obtain_dep ⟨y,_,fy⟩ := raw.model.map.projection.2.2 f fG
+    chaseₛ [raw.model.map.projection] at f as ⟨y,_,fy⟩
     have same : Rp_eq_d X U g f := by
       refine ⟨B,bU,fun i ib => ?_⟩
       obtain_dep ⟨s,sX,u,_,is,iu,su⟩ := lt i ib
@@ -156,8 +156,8 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
         (constant i (ultra.base.bounds B bU i ib))
       exact ⟨s,sX,is,agree i s is (uk ▸ ((src.2 s u).mp su).2.2)⟩
     have e := (rp_kernel_l I Z.1 ultra.base raw.model.map gx fy).mpr same
-    exact ⟨f,fF,(tab f v).mpr ⟨fF, x, e.symm ▸ fy, xv⟩⟩
-  · chaseₛ
+    balance [e.symm]
+  · balance via []
 
 /-- 实际源泛型扩张坍塌同一比较关系。精确序数像是原后继的 j(κ)，由不增序数回到原行。 -/
 theoremₛ cl_successor_ordinal_extension_l ..
@@ -194,7 +194,7 @@ theoremₛ cl_successor_ordinal_extension_l ..
     fun p q r hp _ hr pq qr => (order p r).mpr
       ⟨hp,hr,fun x hx => ((order q r).mp qr).2.2 x (((order p q).mp pq).2.2 x hx)⟩,
     fun _ _ no => (KP.mem_irrefl_d kp Q ((order _ _).mp no).2.1).elim⟩
-  obtain_dep ⟨b,hb⟩ := gen.inhabited
+  obtainₛ b from gen.inhabited
   obtain_dep ⟨T,t⟩ := rd_fun_exists_l kp .mem k k k
   let E := ext_structure_l (il_weak_names_l kp wfL Q) (fun p => M.mem p.val H)
   obtain_dep ⟨e,D,old,full,_,rel⟩ := il_weak_comparison_name_l kp sep wfL (T := T) (C := C) O gen hb
@@ -203,7 +203,7 @@ theoremₛ cl_successor_ordinal_extension_l ..
     have fF := (vf.bound_l fv).1
     have gF := (vf.bound_l gw).1
     refine (rel f g).trans ((and_iff_right ((mem f C).mpr fF)).trans
-      ((and_iff_right ((mem g C).mpr gF)).trans (Iff.trans ?_ (comp f.val g.val v w fv gw).symm)))
+      ((and_iff_right ((mem g C).mpr gF)).trans (Iff.trans ?_ (fillₛ comp .. fv gw).symm)))
     constructor
     · rintro ⟨A,aH,lt⟩
       refine ⟨A.val,aH,fun i hi => ?_⟩
@@ -221,7 +221,7 @@ theoremₛ cl_successor_ordinal_extension_l ..
       exact ⟨y₀,x₀,(ent i y₀ g).mpr iy,(ent i x₀ f).mpr ix,
         (cl_mem_graph_l kp t).mpr ⟨(mem x₀ k).mpr xκ,(mem y₀ k).mpr yκ,(mem x₀ y₀).mpr xy⟩⟩
   have empty : ∃ t, Name_d L Q t := by
-    obtainₛ s, hs := ⟪∅[L]⟫
+    letₛ s := ⟪∅[L]⟫
     exact ⟨s,name_empty_l L (KP.exists_pair kp) Q s hs⟩
   have reflect (x : E.Domain) (o : E.IsOrdinal x) : ∃ α, L.IsOrdinal α ∧ e α = x := by
     obtain_dep ⟨α,oα,eq⟩ := weak_no_new_ordinals_l kp sep wfL empty (fun p => M.mem p.val H) x o
@@ -230,9 +230,9 @@ theoremₛ cl_successor_ordinal_extension_l ..
     intro A sub witness
     let good v := ∃ f : L.Domain, E.mem (e f) A ∧ Rd_entry_d f.val v V
     have candidate : ∃ v, good v := by
-      obtain_dep ⟨y,hy⟩ := witness
+      obtainₛ y from witness
       obtain ⟨f,hf,rfl⟩ := (full C y).mp (sub y hy)
-      obtain_dep ⟨v,_,fv⟩ := vf.2.1 f.val ((mem f C).mp hf)
+      chaseₛ [vf, ((mem f C).mp hf)] at f.val as ⟨v,_,fv⟩
       exact ⟨v,f,hy,fv⟩
     have least v (hv : good v) : ∃ v, good v ∧ ∀ w, M.mem w v → ¬ good w := by
       induction v using wf.induction with
@@ -240,11 +240,11 @@ theoremₛ cl_successor_ordinal_extension_l ..
         by_cases h : ∃ w, M.mem w v ∧ good w
         · balance [ih] via [h]
         · exact ⟨v,hv,fun w wv hw => h ⟨w,wv,hw⟩⟩
-    obtain_dep ⟨v,hv⟩ := candidate
+    obtainₛ v from candidate
     obtain_dep ⟨v,⟨f,hf,fv⟩,min⟩ := least v hv
     refine ⟨e f,hf,fun x hx lt => ?_⟩
     obtain ⟨g,hg,rfl⟩ := (full C x).mp (sub x hx)
-    obtain_dep ⟨w,_,gw⟩ := vf.2.1 g.val ((mem g C).mp hg)
+    chaseₛ [vf, ((mem g C).mp hg)] at g.val as ⟨w,_,gw⟩
     exact min w ((compare g f w v gw fv).mp lt) ⟨g,hx,gw⟩
   let U := fun p : L.Domain => M.mem p.val H
   let N := il_weak_names_l kp wfL Q
@@ -270,18 +270,18 @@ theoremₛ cl_successor_ordinal_extension_l ..
         obtain ⟨w,h,rfl⟩ := pull z zy
         obtain_dep ⟨a,aF,af,aw⟩ := ((gr.2 (e f) y fy).2.2 w).mp h
         obtain ⟨g,gC,rfl⟩ := (full C a).mp aF
-        obtain_dep ⟨u,_,gu⟩ := vf.2.1 g.val ((mem g C).mp gC)
+        chaseₛ [vf, ((mem g C).mp gC)] at g.val as ⟨u,_,gu⟩
         have uv := (compare g f u v gu fv).mp af
         exact (ground_map_full_l M wf v w.val).mpr ⟨u,uv,(ih u uv g w gu aw).symm⟩
       · intro zv
         obtain ⟨u,uv,rfl⟩ := (ground_map_full_l M wf v z).mp zv
         obtain_dep ⟨g,gC,gu⟩ := pre u (oz.transitive v (vf.bound_l fv).2 u uv)
-        obtain_dep ⟨w,_,gw⟩ := gf.2.1 (e g) ((full C (e g)).mpr ⟨g,gC,rfl⟩)
+        chaseₛ [gf] at (e g) as ⟨w,_,gw⟩
         have wy := ((gr.2 (e f) y fy).2.2 w).mpr ⟨e g,(full C (e g)).mpr ⟨g,gC,rfl⟩,
           (compare g f u v gu fv).mpr uv,gw⟩
         change i u ∈ y.val
         change w.val ∈ y.val at wy
-        exact (ih u uv g w gu gw) ▸ wy
+        balance [ih]
   have exactθ : θ.val = i ζ := by
     apply SG_set.ext
     intro z
@@ -290,15 +290,15 @@ theoremₛ cl_successor_ordinal_extension_l ..
       obtain ⟨y,hy,rfl⟩ := pull z hz
       obtain_dep ⟨a,ay⟩ := (ran y).mp hy
       obtain ⟨f,fC,rfl⟩ := (full C a).mp (gf.bound_l ay).1
-      obtain_dep ⟨v,hv,fv⟩ := vf.2.1 f.val ((mem f C).mp fC)
+      chaseₛ [vf, ((mem f C).mp fC)] at f.val as ⟨v,hv,fv⟩
       exact (ground_map_full_l M wf ζ y.val).mpr ⟨v,hv,(same v f y fv ay).symm⟩
     · intro hz
       obtain ⟨v,hv,rfl⟩ := (ground_map_full_l M wf ζ z).mp hz
       obtain_dep ⟨f,fC,fv⟩ := pre v hv
-      obtain_dep ⟨y,hy,fy⟩ := gf.2.1 (e f) ((full C (e f)).mpr ⟨f,fC,rfl⟩)
+      chaseₛ [gf] at (e f) as ⟨y,hy,fy⟩
       change i v ∈ θ.val
       change y.val ∈ θ.val at hy
-      exact (same v f y fv fy) ▸ hy
+      balance [same]
   let A := sg_structure.{u}
   let a : E.Domain → A.Domain := Subtype.val
   have afull (y : E.Domain) (z : A.Domain) : A.mem z (a y) ↔ ∃ x, E.mem x y ∧ a x = z := by

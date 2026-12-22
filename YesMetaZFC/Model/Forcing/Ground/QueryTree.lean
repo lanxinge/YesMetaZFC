@@ -26,7 +26,7 @@ theoremₛ image_rg_at_l (hM : M.Models KP) (hN : Extensional N) (j : M.Domain �
     obtain ⟨k₀,hk₀,rfl⟩ := (full n k).mp hk
     obtain_dep ⟨p,pair,hp⟩ := ix
     obtain ⟨p₀,hp₀,rfl⟩ := (full f p).mp hp
-    obtain_dep ⟨i',x₀,pair₀,eq,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨i',x₀,pair₀,eq,rfl⟩ := fillₛ image_kpair_pull_l via []
     have eq := inj eq
     subst i'
     exact (edge k₀ x₀ e).mp (check i₀ k₀ x₀ hi₀ hk₀ ((edge i₀ k₀ v).mpr ik) ⟨p₀,pair₀,hp₀⟩)
@@ -48,8 +48,8 @@ theoremₛ image_jt_letters_l {ω X Y Z W A a b c d l r}
       ∀ v x b, N.mem v (j A) → KPair_d N v x b → Rd_entry_d v x (j d) ∧ Rd_entry_d v b (j h) := by
     intro v x b hv pair
     obtain ⟨v₀,hv₀,rfl⟩ := (full A v).mp hv
-    obtain_dep ⟨x₀,b₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
-    exact ⟨(edge v₀ x₀ d).mp (read v₀ x₀ b₀ hv₀ pair₀).1,(edge v₀ b₀ h).mp (read v₀ x₀ b₀ hv₀ pair₀).2⟩
+    obtain_dep ⟨x₀,b₀,pair₀,rfl,rfl⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
+    exact ⟨(edge v₀ x₀ d).mp (fillₛ read via []).1,(edge v₀ b₀ h).mp (fillₛ read via []).2⟩
   exact_pack ⟨image_product_l j inj full letters.pair₁,image_product_l j inj full letters.pair₂,image_product_l j inj full letters.pair₃,
     image_function_l j inj full letters.a_fn,image_function_l j inj full letters.b_fn,image_function_l j inj full letters.c_fn,
     image_function_l j inj full letters.d_fn,image_function_l j inj full letters.l_fn,image_function_l j inj full letters.r_fn,
@@ -158,9 +158,9 @@ theoremₛ image_nr_letters_l {ω A Z W H a b c d l r Y dx dh}
     image_function_l j inj full letters.query,image_function_l j inj full letters.witness,?_⟩
   intro q x h hq pair
   obtain ⟨q₀,hq₀,rfl⟩ := (full Y q).mp hq
-  obtain_dep ⟨x₀,h₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
+  obtain_dep ⟨x₀,h₀,pair₀,rfl,rfl⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  exact ⟨(edge q₀ x₀ dx).mp (letters.read q₀ x₀ h₀ hq₀ pair₀).1,(edge q₀ h₀ dh).mp (letters.read q₀ x₀ h₀ hq₀ pair₀).2⟩
+  exact ⟨(edge q₀ x₀ dx).mp (fillₛ letters.read via []).1,(edge q₀ h₀ dh).mp (fillₛ letters.read via []).2⟩
 
 theoremₛ image_nr_cols_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w}
     (letters) (fq : M.IsSetFunctionFromTo I q n Y)
@@ -213,7 +213,7 @@ theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f
   have value {F i : M.Domain} {y : N.Domain} (iy : Rd_entry_d (j i) y (j F)) : ∃ z, Rd_entry_d i z F ∧ j z = y := by
     obtain_dep ⟨p,pair,hp⟩ := iy
     obtain ⟨p₀,hp₀,rfl⟩ := (full F p).mp hp
-    obtain_dep ⟨i₀,z,pair₀,eq,yz⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨i₀,z,pair₀,eq,yz⟩ := fillₛ image_kpair_pull_l via []
     exact ⟨z,inj eq ▸ (⟨p₀,pair₀,hp₀⟩ : Rd_entry_d i₀ z F),yz⟩
   have empty o : (∀ y, ¬ M.mem y o) ↔ ∀ y, ¬ N.mem y (j o) :=
     ⟨fun h y hy => ((full o y).mp hy).elim fun z hz => h z hz.1,
@@ -226,13 +226,13 @@ theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f
       obtain ⟨k₀,hk₀,rfl⟩ := (full n k).mp hk
       obtain ⟨a₀,ia₀,rfl⟩ := value ia
       obtain ⟨b₀,kb₀,rfl⟩ := value kb
-      exact congrArg j (check.base_index i₀ k₀ a₀ b₀ hi₀ hk₀ ia₀ kb₀)
+      balance [congrArg, check.base_index]
     · intro i k a b hi hk ia kb
       obtain ⟨i₀,hi₀,rfl⟩ := (full n i).mp hi
       obtain ⟨k₀,hk₀,rfl⟩ := (full n k).mp hk
       obtain ⟨a₀,ia₀,rfl⟩ := value ia
       obtain ⟨b₀,kb₀,rfl⟩ := value kb
-      exact congrArg j (check.name_index i₀ k₀ a₀ b₀ hi₀ hk₀ ia₀ kb₀)
+      balance [congrArg, check.name_index]
     · intro o a b p h τ ho ha hb hz oa ob ah bτ op
       obtain ⟨o₀,ho₀,rfl⟩ := (full n o).mp ho
       obtain ⟨a₀,ha₀,rfl⟩ := (full n a).mp ha
@@ -240,8 +240,8 @@ theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f
       obtain ⟨p₀,op₀,rfl⟩ := value op
       obtain ⟨h₀,ah₀,rfl⟩ := value ah
       obtain ⟨τ₀,bτ₀,rfl⟩ := value bτ
-      obtain_dep ⟨hQ,ph,base⟩ := check.root o₀ a₀ b₀ p₀ h₀ τ₀ ho₀ ha₀ hb₀ ((empty o₀).mpr hz)
-        ((edge o₀ a₀ v).mpr oa) ((edge o₀ b₀ w).mpr ob) ah₀ bτ₀ op₀
+      obtain_dep ⟨hQ,ph,base⟩ := fillₛ check.root ..
+        ho₀ ha₀ hb₀ ((empty o₀).mpr hz) ((edge o₀ a₀ v).mpr oa) ((edge o₀ b₀ w).mpr ob) ah₀ bτ₀ op₀
       exact ⟨member.mpr hQ,(edge p₀ h₀ T).mp ph,(image_nr_base_l j inj full).mp base⟩
     · intro i k a b y p h τ hi hk ha hb iy ik kp ia ib ah bτ
       obtain ⟨i₀,hi₀,rfl⟩ := (full n i).mp hi
@@ -252,8 +252,8 @@ theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f
       obtain ⟨p₀,kp₀,rfl⟩ := value kp
       obtain ⟨h₀,ah₀,rfl⟩ := value ah
       obtain ⟨τ₀,bτ₀,rfl⟩ := value bτ
-      exact (image_nr_edge_l j inj full).mp (check.digits i₀ k₀ a₀ b₀ y₀ p₀ h₀ τ₀ hi₀ hk₀ ha₀ hb₀ iy₀
-        ((edge i₀ k₀ u).mpr ik) kp₀ ((edge i₀ a₀ v).mpr ia) ((edge i₀ b₀ w).mpr ib) ah₀ bτ₀)
+      exact (image_nr_edge_l j inj full).mp (fillₛ check.digits ..
+        hi₀ hk₀ ha₀ hb₀ iy₀ ((edge i₀ k₀ u).mpr ik) kp₀ ((edge i₀ a₀ v).mpr ia) ((edge i₀ b₀ w).mpr ib) ah₀ bτ₀)
   · intro check
     refine ⟨fun i k a b hi hk ia kb => inj (check.base_index (j i) (j k) (j a) (j b)
       (member.mpr hi) (member.mpr hk) ((edge i a v).mp ia) ((edge k b v).mp kb)),
@@ -305,7 +305,7 @@ theoremₛ image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh
       (image_member_l j inj full).mpr hs,by balance [image_fseq_recode_l, tree.enumeration] ,
       by balance [image_fseq_recode_l, tree.conditions] ,by balance [Iff.mp, image_nr_at_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,x,h,t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,run⟩
-    obtain_dep ⟨m,q₀,hm,fq₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn (fn0_function_l (ZF.modelsKP hN) fq)
+    obtain_dep ⟨m,q₀,hm,fq₀,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l (ZF.modelsKP hN) fq]
     obtain_dep ⟨x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,cols₀⟩ := tree.letters.columns_l hM fq₀
     obtain_dep ⟨ex,eh,et,ez,es,eu,ev,ew⟩ := (image_nr_cols_l hM hN j inj full tree.letters fq₀ cols₀).unique_l hN cols
     subst x h t z s u v w
@@ -351,7 +351,7 @@ theoremₛ image_qs_at_l (hM : M.Models KP) (hN : Extensional N) .. (hc)
   have value {F i : M.Domain} {y : N.Domain} (iy : Rd_entry_d (j i) y (j F)) : ∃ z, Rd_entry_d i z F ∧ j z = y := by
     obtain_dep ⟨p,pair,hp⟩ := iy
     obtain ⟨p₀,hp₀,rfl⟩ := (full F p).mp hp
-    obtain_dep ⟨i₀,z,pair₀,eq,yz⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨i₀,z,pair₀,eq,yz⟩ := fillₛ image_kpair_pull_l via []
     exact ⟨z,inj eq ▸ (⟨p₀,pair₀,hp₀⟩ : Rd_entry_d i₀ z F),yz⟩
   have empty o : (∀ y, ¬ M.mem y o) ↔ ∀ y, ¬ N.mem y (j o) :=
     ⟨fun h y hy => ((full o y).mp hy).elim fun z hz => h z hz.1,
@@ -411,7 +411,7 @@ theoremₛ image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     have fq₀ := fn0_function_l (ZF.modelsKP hM) fq₀
     have eqn := fq.domain_eq_l hN.1 (fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq₀))
     subst n
-    obtain_dep ⟨ex,eh,et,ez,es,eu,ev,ew⟩ := (image_nr_cols_l hM hN j inj full base.letters fq₀ cols₀).unique_l hN cols
+    obtain_dep ⟨ex,eh,et,ez,es,eu,ev,ew⟩ := (fillₛ image_nr_cols_l via [base.letters]).unique_l hN cols
     subst x h t z s u v w
     obtain_dep ⟨_,_,fs₀,_,_,_⟩ := cols₀.functions_l hM base.letters fq₀
     have ee := (image_fseq_recode_l hM hN j inj full base.enumeration fs₀ se₀).unique_l J hN.1 se

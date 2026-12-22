@@ -17,7 +17,7 @@ theoremₛ Nr_tpl.rule_image_l (j) {n m r}
     (g.rule_m A k a).image_m j = g.rule_m (j A) (j k) (j ∘ a) := by
   have args : j ∘ (Fin.cases A (Fin.cases k a)) =
       Fin.cases (j A) (Fin.cases (j k) (j ∘ a)) :=
-    funext fun i => Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
+    funext (by rowₛ)
   simp only [Nr_tpl.rule_m,Af_rule.image_m,args]
 
 private theoremₛ nr_gate_image_l (j) .. (A k one : M.Domain)
@@ -60,7 +60,7 @@ private theoremₛ nr_exists_image_l (j) (ω A X Y k t w s one : M.Domain) :
   simp only [Af_rule.image_m,nr_exists_rule_m,args]
   rfl
 
-noncomputable def Nr_trace.image_m (j : M.Domain → N.Domain) :
+noncomputable defₛ Nr_trace.image_m (j) :
     {n : Nat} → (φ : Nr_formula n) → Nr_trace M φ → Nr_trace N φ
   | _, .bot, _ | _, .dom _, _ | _, .edge _ _, _ => PUnit.unit
   | _, .neg φ, c => (j c.1,Nr_trace.image_m j φ c.2)
@@ -93,12 +93,12 @@ theoremₛ nr_program_image_l (j) (ω A k one dt rt : M.Domain)
     obtain_dep ⟨s,c⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_same_image_l,ih]
     congr 2
-    exact funext fun i => nr_list_arg_image_l j [t,s,s] i
+    balance [nr_list_arg_image_l]
   | bin _ φ ψ ih jh =>
     obtain_dep ⟨⟨s,c⟩,q,l⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,List.map_append,nr_same_image_l,ih,jh]
     congr 2
-    exact funext fun i => nr_list_arg_image_l j [t,s,q] i
+    balance [nr_list_arg_image_l]
   | ex φ ih =>
     obtain_dep ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_exists_image_l,ih,Function.comp_apply]

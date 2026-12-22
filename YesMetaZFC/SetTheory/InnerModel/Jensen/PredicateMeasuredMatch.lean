@@ -59,9 +59,9 @@ theoremₛ push_l (mf : Rd_entry_d m F P) (le : M.mem m n ∨ m = n) :
     obtain_dep ⟨A',ia',v⟩ := move low
     rcases op with q | ret | ⟨B,_,b,op⟩
     · obtain_dep ⟨g,ig,q'⟩ := t.quant_l Z ia'
-      exact ⟨g,ig,h.quant_l Z ia ia' ig v q q'⟩
+      balance [h.quant_l]
     · obtain_dep ⟨g,ig,ret'⟩ := t.return_l Z ia'
-      exact ⟨g,ig,h.return_l Z ia ia' ig v ret ret'⟩
+      balance [h.return_l]
     obtain ⟨ib,move'⟩ := (read i B).mp b
     obtain_dep ⟨B',ib',w⟩ := move' low
     have fa := s.bound_l Z ia
@@ -79,9 +79,9 @@ theoremₛ push_l (mf : Rd_entry_d m F P) (le : M.mem m n ∨ m = n) :
     · obtain ⟨ra,move⟩ := (read r A).mp a
       obtain_dep ⟨A',ra',same⟩ := move (.inl rn)
       obtain_dep ⟨g,ig,min'⟩ := t.minimum_l Z ra' iw ri
-      exact ⟨g,ig,h.min_l Z rn ra ra' same ig min min'⟩
+      exact ⟨g,ig,(fillₛ h.min_l via [])⟩
 
-theoremₛ pull_l (mf : Rd_entry_d m F Q) (le : M.mem m n ∨ m = n) :
+theoremₛ pull_l (mf : Rd_entry_d m F Q) (le) :
     ∃ G, Rd_entry_d m G P ∧ Ra_sync_d j n H C m G F := by
   let pred := Ra_pull_d j n H C P
   suffices pred m F from this le
@@ -104,9 +104,9 @@ theoremₛ pull_l (mf : Rd_entry_d m F Q) (le : M.mem m n ∨ m = n) :
     obtain_dep ⟨A',ia',v⟩ := move low
     rcases op with q | ret | ⟨B,_,b,op⟩
     · obtain_dep ⟨g,ig,q'⟩ := s.quant_l Z ia'
-      exact ⟨g,ig,h.quant_l Z ia' ia row v q' q⟩
+      balance [h.quant_l]
     · obtain_dep ⟨g,ig,ret'⟩ := s.return_l Z ia'
-      exact ⟨g,ig,h.return_l Z ia' ia row v ret' ret⟩
+      balance [h.return_l]
     obtain ⟨ib,move'⟩ := (read i B).mp b
     obtain_dep ⟨B',ib',w⟩ := move' low
     have fa := t.bound_l Z ia
@@ -124,7 +124,7 @@ theoremₛ pull_l (mf : Rd_entry_d m F Q) (le : M.mem m n ∨ m = n) :
     · obtain ⟨ra,move⟩ := (read r A).mp a
       obtain_dep ⟨A',ra',same⟩ := move (.inl rn)
       obtain_dep ⟨g,ig,min'⟩ := s.minimum_l Z ra' iw ri
-      exact ⟨g,ig,h.min_l Z rn ra' ra same row min' min⟩
+      exact ⟨g,ig,(fillₛ h.min_l via [])⟩
 
 end Ra_measured_map_d
 end YesMetaZFC.SetTheory.InnerModel

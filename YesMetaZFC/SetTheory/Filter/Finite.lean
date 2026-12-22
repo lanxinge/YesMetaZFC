@@ -18,7 +18,7 @@ set_predicate Mt_d / mt_m (n U F C) in M :=
 theoremₛ finite_meet_l (hZF : M.Models ZF) {ω D U} (hω : M.IsOmega ω) (hU : Base_d D U) :
     ∀ n, M.mem n ω → ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C := by
   apply hω.induction (fun n => ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C)
-  · obtainₛ A, hA := ⟪n ∈ ω | ∀ F, Fn0_d(n, U, F) → ∃ C, Mt_d(n, U, F, C)⟫
+  · letₛ A := ⟪n ∈ ω | ∀ F, Fn0_d(n, U, F) → ∃ C, Mt_d(n, U, F, C)⟫
     exact ⟨A, hA⟩
   · intro z hz F _
     exact ⟨D, hU.top, fun i _ hi _ => (hz i hi).elim⟩
@@ -28,11 +28,11 @@ theoremₛ finite_meet_l (hZF : M.Models ZF) {ω D U} (hω : M.IsOmega ω) (hU :
     have gn := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf)
       (fun i hi => (hs i).mpr (Or.inl hi))
     obtain_dep ⟨C, hCU, hC⟩ := ih G (fn0_of_function_l (ZF.modelsKP hZF) gn)
-    obtain_dep ⟨B, hBU, hnB⟩ := hf.2.1 n hs.predecessor_mem
+    chaseₛ [hf, hs.predecessor_mem] at n as ⟨B, hBU, hnB⟩
     obtain_dep ⟨E, hEU, hEC, hEB⟩ := hU.meet C B hCU hBU
     refine ⟨E, hEU, fun i A hi hiA x hx => ?_⟩
     rcases (hs i).mp hi with hin | hin
-    · exact hC i A hin ((hg.2 i A).mpr ⟨hin, hiA⟩) x (hEC x hx)
+    · balance [hC]
     · have e := hZF.1.eq_of_same_members i n hin
       chaseₛ
 

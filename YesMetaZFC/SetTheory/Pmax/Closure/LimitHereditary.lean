@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 /-- KP 中的恒等图已足以证明自然数的 Hartogs 高度严格超过自然数集。 -/
 theoremₛ cl_omega_below_hartogs_l (kp : M.Models KP) {ω k}
     (hw : M.IsOmega ω) (height : M.IsHartogsNumber (kp_pair_l kp) k ω) : M.mem ω k := by
-  let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪y = x⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq kp.1 ..
   obtain_dep ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
@@ -58,26 +58,26 @@ theoremₛ cl_simultaneous_limit_hc_l {ω α T Q G H}
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old.1 sm.1
     exact ⟨(cl_inside_ordinal_l Z old tr kp ⟨k,ky⟩).mp nk.1,ky⟩
   obtain_dep ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,read,mx,mark,below,initial,bound,ord,iso,cut⟩ :=
-    cl_simultaneous_limit_cut_l Z hw lim diag lin src dom height move fix
-  obtain_dep ⟨i,hi⟩ := lim.2.1
+    (fillₛ cl_simultaneous_limit_cut_l via [])
+  obtainₛ i from lim.2.1
   obtain_dep ⟨k,ik⟩ := (dom i).mp hi
   obtain_dep ⟨d,id⟩ := (diag.model_domain i).mp hi
   obtain_dep ⟨W,V,src,tr,kp,sep,wW,kW,nw,nk⟩ := theory i d k id ik
   obtain ⟨f,if₀⟩ := (cone.domain i).mp hi
-  have em := cone.elementary i f d W V if₀ id src.1
+  haveₛ em := cone.elementary .. if₀ id src.1
   let W₀ := smdl_structure_l I (R := V) src.1.2.1
   let N := smdl_structure_l I (R := R) cone.model.2.1
   have kp' := em.native_models_l Z hw src.1 cone.model kp
   have wf₀ : WellFounded W₀.mem := Subrelation.wf (fun h => (smem_member_l I src.1 src.2 _ _).mp h)
     (InvImage.wf (Subtype.val : W₀.Domain → M.Domain) wf)
   have ranks := cl_hc_ranks_l kp sep wf₀ nw nk
-  obtain_dep ⟨w,wx,ww⟩ := em.1.1.2.2 ω wW
+  chaseₛ [em.1] at ω as ⟨w,wx,ww⟩
   let w' : N.Domain := ⟨w,wx⟩
   let m' : N.Domain := ⟨m,mx⟩
-  let ρ : Env W₀ 2 := ⟨Fin.cases ⟨ω,wW⟩ (fun _ => ⟨k,kW⟩),fun _ => ⟨ω,wW⟩⟩
-  let η : Env N 2 := ⟨Fin.cases w' (fun _ => m'),fun _ => w'⟩
+  let ρ := envₛ[W₀ | ω, k]
+  let η := envₛ[w', m']
   have transfer (φ : Formula 1 2) (cl : φ.FreeClosed) :=
-    smap_source_l I Z hw src.1 cone.model em φ cl ρ η (Fin.cases ww (fun _ => mark i k f ik if₀))
+    smap_source_l I Z hw src.1 cone.model em φ cl ρ η (by rowₛ)
   have after := (cl_hc_ranks_sat_l kp' η (.bound 0) (.bound 1)).mp
     ((transfer (cl_hc_ranks_m (.bound 0) (.bound 1)) (cl_hc_ranks_m_freeClosed _ _ rfl rfl)).mp
       ((cl_hc_ranks_sat_l kp ρ (.bound 0) (.bound 1)).mpr ranks))

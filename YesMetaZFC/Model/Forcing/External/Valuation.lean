@@ -13,7 +13,7 @@ universe u v
 variable {B : Type v}
 
 /-- 名称求值的图呈现；非成员边及未被接受的标签均不产生成员。 -/
-noncomputable def val_graph_l (U : B → Prop) (G : BV_graph.{u, v} B) : WF_graph.{u} where
+noncomputable defₛ val_graph_l (U : B → Prop) (G : BV_graph.{u, v} B) : WF_graph.{u} where
   Domain := G.Domain
   nonempty := G.nonempty
   mem a b := G.mem a b ∧ U (G.val a b)
@@ -25,7 +25,7 @@ noncomputable def val_l (U : B → Prop) (G : BV_graph.{u, v} B) : SG_set.{u} :=
   SG_set.mk (val_graph_l U G)
 
 /-- 纸面递归式：τᴳ = {σᴳ | (σ,b) ∈ τ 且 b ∈ G}。 -/
-theoremₛ val_mem_l (U : B → Prop) (G : BV_graph.{u, v} B) (x : SG_set.{u}) :
+theoremₛ val_mem_l (U G) (x : SG_set.{u}) :
     x ∈ val_l U G ↔ ∃ a : G.Child G.root,
       U (G.val a G.root) ∧ x = val_l U (G.at_node a) := by
   rw [val_l, SG_set.mem_mk]
@@ -33,12 +33,12 @@ theoremₛ val_mem_l (U : B → Prop) (G : BV_graph.{u, v} B) (x : SG_set.{u}) :
     fun ⟨a, h, e⟩ => ⟨a.1, ⟨a.2, h⟩, e⟩⟩
 
 /-- 规范名称在原成员图的每条边上标记顶值。 -/
-noncomputable def check_graph_l (𝔹 : BA_alg B) (G : WF_graph.{u}) : BV_graph.{u, v} B where
+noncomputable defₛ check_graph_l (𝔹 : BA_alg B) (G : WF_graph.{u}) : BV_graph.{u, v} B where
   toWF_graph := G
   val _ _ := 𝔹.top
 
-theoremₛ val_check_l (𝔹 : BA_alg B) (U) (h : U 𝔹.top)
-    (G : WF_graph.{u}) : val_l U (check_graph_l 𝔹 G) = SG_set.mk G := by
+theoremₛ val_check_l (𝔹 U) (h : U 𝔹.top)
+    (G) : val_l U (check_graph_l 𝔹 G) = SG_set.mk G := by
   apply SG_set.mk_eq.mpr
   exact SG_graph.bs_of_map id rfl (fun _ _ k => k.1)
     (fun _ a k => ⟨a, ⟨k, h⟩, rfl⟩)

@@ -16,13 +16,13 @@ theoremₛ nm_support_order_l {ω ℓ A} (hw : M.IsOmega ω) (ho : M.IsOrdinal �
     ∃ n e, M.mem n ω ∧ M.IsSetBijectionFromTo I e n A ∧ M.IsIncreasingOrdinalSequence I e n := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨R,n,rel,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I ho sub
-  have ord := type.isOrdinal Z I order
+  haveₛ ord := type.isOrdinal via []
   obtain_dep ⟨f,cl,range⟩ := type
   have ff : M.IsSetFunctionFromTo I f A n := ⟨cl.1,cl.2.1,fun a ha =>
     ((cl.2.1 a).mp ha).imp fun i h => ⟨(range i).mpr ⟨a,h⟩,h⟩⟩
   have fb : M.IsSetBijectionFromTo I f A n := ⟨⟨ff,cl.isSetInjective Z I order⟩,fun i hi =>
-    ((range i).mp hi).imp fun a h => ⟨ff.input_mem_of_pairMember h,h⟩⟩
-  obtainₛ e, bj, inv := ⟪invₛ(f)⟫ via fb
+    ((range i).mp hi).imp fun a h => ⟨by chaseₛ,h⟩⟩
+  obtainₛ e, bj, inv := ⟪invₛ(f)⟫
   obtain_dep ⟨m,hm,j,jj⟩ := small
   have nω : M.mem n ω := by
     rcases ord.trichotomy Z.1 (hw.isOrdinal kp) (KP.difference_exists_d kp) (KP.intersection_exists_d kp n ω) with eq | lt | gt
@@ -33,7 +33,7 @@ theoremₛ nm_support_order_l {ω ℓ A} (hw : M.IsOmega ω) (ho : M.IsOrdinal �
       obtainₛ h, hh := ⟪j ∘ e⟫ via bj.1, jj
       exact (ZF.omega_not_le_finite_l I Z hw m hm (ZF.exists_compositionInjection Z I gg hh)).elim
   exact ⟨n,e,nω,bj,⟨⟨⟨ord,bj.1.1.1,bj.1.1.2.1⟩,fun _ _ a ia =>
-    ho.mem (sub a (bj.1.1.output_mem_of_pairMember ia))⟩,
+    ho.mem (sub a (by chaseₛ))⟩,
     fun i _ j _ ij a b ia jb => ((rel a b).mp
       ((cl.relation_iff_mem Z I order ((inv i a).mp ia) ((inv j b).mp jb)).mpr ij)).2.2⟩⟩
 
@@ -49,8 +49,8 @@ theoremₛ nm_term_support_l {ω ℓ G t f s} (hw)
   have fA : M.IsSetFunctionFromTo I v n A := ⟨nf.1,nf.2.1,fun i hi =>
     (nf.2.2 i hi).imp fun a ha => ⟨(ran a).mpr ⟨i,ha.2⟩,ha.2⟩⟩
   exact ⟨A,ZF.finite_image_l I Z hw ⟨n,hn,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ fA
-    (fun a ha => ((ran a).mp ha).elim fun i ia => ⟨i,nf.input_mem_of_pairMember ia,ia⟩),
-    fun a ha => ((ran a).mp ha).elim fun _ ia => nf.output_mem_of_pairMember ia,ran⟩
+    (fun a ha => ((ran a).mp ha).elim fun i ia => ⟨i,by chaseₛ,ia⟩),
+    fun a ha => ((ran a).mp ha).elim fun _ ia => by chaseₛ,ran⟩
 
 theoremₛ nm_inc_reflect_l {n e A i j a b} (ho : M.IsOrdinal A)
     (inc : M.IsIncreasingOrdinalSequence I e n) (hi : M.mem i n) (hj : M.mem j n)
@@ -69,9 +69,9 @@ theoremₛ nm_support_place_l {ω κ ℓ U A H} (hw) (wκ : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (ho : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
     (small sub) (hH : M.mem H U) :
     ∃ p, M.IsSetFunctionFromTo I p A H ∧ Bl_place_d Z H p := by
-  obtain_dep ⟨n,e,hn,eb,inc⟩ := nm_support_order_l Z hw ho small sub
+  obtain_dep ⟨n,e,hn,eb,inc⟩ := fillₛ nm_support_order_l via []
   obtain_dep ⟨g,gb,gi⟩ := nm_large_enumeration_l I Z hκ measure.ultra measure.nonprincipal measure.complete hH
-  obtainₛ r, rb, inv := ⟪invₛ(e)⟫ via eb
+  obtainₛ r, rb, inv := ⟪invₛ(e)⟫
   obtainₛ p, fp, read := ⟪g ∘ r⟫ via (rb.1.1.mono_target_l I (hκ.transitive n (hκ.transitive ω wκ n hn))), gb.1.1
   refine ⟨p,fp,⟨A,fp⟩,?_⟩
   intro a b x y ab ax by₀
@@ -79,7 +79,7 @@ theoremₛ nm_support_place_l {ω κ ℓ U A H} (hw) (wκ : M.mem ω κ)
   obtain_dep ⟨_,j,bj,jy⟩ := (read b y).mp by₀
   have ia := (inv a i).mp ai
   have jb := (inv b j).mp bj
-  have ij := nm_inc_reflect_l Z ho inc (eb.1.1.input_mem_of_pairMember ia) (eb.1.1.input_mem_of_pairMember jb)
+  have ij := nm_inc_reflect_l Z ho inc (by chaseₛ) (by chaseₛ)
     (sub b (fp.input_mem_of_pairMember by₀)) ia jb ab
   balance [gi.2, gb.1.1.input_mem_of_pairMember]
 
@@ -109,13 +109,13 @@ theoremₛ nm_color_read_l {ω κ ℓ S G X n A e L t u p z}
   have old : ∀ t' f s, (t' = t ∨ t' = u) → KPair_d M t' f s →
       ∀ i c, Rd_entry_d i c s → ∀ d, Rd_entry_d c d q ↔ Rd_entry_d c d p := by
     intro t' f s h ts i c ic d
-    obtain_dep ⟨j,_,jc⟩ := en c (covers t' f s h ts i c ic)
+    obtain_dep ⟨j,_,jc⟩ := en c (fillₛ covers via [])
     exact (eq' j c d jc).symm.trans (eq j c d jc)
   have ⟨f,s,_,ts,_⟩ := ht
   have ⟨g,v,_,uv,_⟩ := hu
   have eqx := nm_eval_unique_l Z space funs ht (ea.change_l ts (old t f s (Or.inl rfl) ts)) ex
   have eqy := nm_eval_unique_l Z space funs hu (eb.change_l uv (old u g v (Or.inr rfl) uv)) ey
-  exact eqx ▸ eqy ▸ ab
+  balance [eqx]
 
 set_predicate Nm_compare_d / nm_compare_m (H t u L) in M using Z :=
   ⟪∃ f s g v, kpair0_sat_l(t,f,s) ∧ kpair0_sat_l(u,g,v) ∧ ∀ p,
@@ -161,13 +161,13 @@ theoremₛ nm_support_decide_l {ω κ ℓ U S G X t u L}
     obtainₛ z, fz, graph := ⟪q ∘ e⟫ via eb.1.1, fq
     have hz : M.IsIncreasingOrdinalSequence I z n := by
       refine ⟨⟨⟨inc.1.1.1,fz.1,fz.2.1⟩,fun _ _ a ia =>
-        hκ.mem (measure.ultra.1.1 H hH a (fz.output_mem_of_pairMember ia))⟩,?_⟩
+        hκ.mem (measure.ultra.1.1 H hH a (by chaseₛ))⟩,?_⟩
       intro i hi j hj ij a b ia jb
       obtain_dep ⟨_,c,ic,ca⟩ := (graph i a).mp ia
       obtain_dep ⟨_,d,jd,db⟩ := (graph j b).mp jb
       balance [ip c, inc.2, And.right, Iff.mp, cut.2]
     have eq i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b q := by
-      refine (graph i b).trans ⟨?_,fun h => ⟨eb.1.1.input_mem_of_pairMember ia,a,ia,h⟩⟩
+      refine (graph i b).trans ⟨?_,fun h => ⟨by chaseₛ,a,ia,h⟩⟩
       rintro ⟨_,a',ia',ab⟩
       exact eb.1.1.1.2 i a' a ia' ia ▸ ab
     have zS := (space z).mpr ⟨n,hn,fz.mono_target_l I (measure.ultra.1.1 H hH)⟩
@@ -201,7 +201,7 @@ theoremₛ nm_term_scopes_l {ω ℓ G} (hw) {k} (t : Fin k → M.Domain)
     obtain_dep ⟨B,fb,bℓ,br⟩ := ih (fun i => t i.succ) (fun i => term i.succ)
     obtain_dep ⟨f,s,_,ts,_⟩ := term 0
     obtain_dep ⟨C,fc,cℓ,cr⟩ := nm_term_support_l Z hw (term 0) ts
-    obtainₛ A, hA := ⟪B ∪ C⟫
+    letₛ A := ⟪B ∪ C⟫
     refine ⟨A,by balance [ZF.finite_union_l] ,fun a ha => ((hA a).mp ha).elim (bℓ a) (cℓ a),?_⟩
     refine Fin.cases ?_ (fun i g v tv j a ja => (hA a).mpr (Or.inl (br i g v tv j a ja)))
     intro g v tv j a ja
@@ -213,7 +213,7 @@ theoremₛ nm_joint_eval_l {ω κ ℓ U S G X H} (hw wκ hκ hℓ measure space 
     ∃ p, Bl_place_d Z H p ∧ (∀ i f s, KPair_d M (t i) f s → Nm_cover_d p s) ∧
       ∃ x : Fin k → M.Domain, ∀ i, M.mem (x i) X ∧ Nm_eval_d p (t i) (x i) := by
   obtain_dep ⟨A,fa,aℓ,scope⟩ := nm_term_scopes_l Z hw t term
-  obtain_dep ⟨p,fp,place⟩ := nm_support_place_l Z hw wκ hκ hℓ measure fa aℓ hH
+  obtain_dep ⟨p,fp,place⟩ := fillₛ nm_support_place_l via []
   have cover i f s (ts : KPair_d M (t i) f s) : Nm_cover_d p s := fun j a ja =>
     (fp.2.2 a (scope i f s ts j a ja)).imp fun _ h => h.2
   exact ⟨p,place,cover,Classical.axiomOfChoice fun i => nm_eval_l Z space funs (term i)

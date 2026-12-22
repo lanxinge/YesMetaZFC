@@ -21,15 +21,15 @@ theoremₛ cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m}
     Rd_entry_d A A j ∧ ∀ x, M.mem x A → Rd_entry_d x x j := by
   obtain_dep ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX aX
   have gg := (pool g).mpr ⟨gX,gf⟩
-  obtain_dep ⟨q,qC,gq⟩ := model.map.projection.2.2 g gg
+  chaseₛ [model.map.projection] at g as ⟨q,qC,gq⟩
   have cA : Cl_const0_d δ G P A q := ⟨g,gg,gq,fun i hi => (gc i A).mpr ⟨hi,rfl⟩⟩
   obtain_dep ⟨D,F,below,old,entry⟩ := cl_constant_section_l Z hw cover u.base u.proper sub norm tail ord ωδ
     rel δX aX mX count tr pool model gq gc
   have init : Cl_initial_d D C T := by
     refine ⟨fun x hx => ((below x).mp hx).1,fun x xd y yc yx => ?_⟩
-    obtain_dep ⟨a,ha,_⟩ := old.function.2.1 x xd
+    chaseₛ [old.function] at x as ⟨a,ha,_⟩
     obtain_dep ⟨g',q',D',g'q',gc',below',init',_⟩ := cl_member_row_l Z kp u.base rel pool model δX aX tr ⟨a,ha⟩
-    have cA' : Cl_const0_d δ G P A q' := ⟨g',model.map.projection.input_mem_of_pairMember g'q',g'q',
+    have cA' : Cl_const0_d δ G P A q' := ⟨g',by chaseₛ [model.map.projection] ,g'q',
       fun i hi => (gc' i A).mpr ⟨hi,rfl⟩⟩
     have eq := cl_const_unique_l K model.map cA cA'
     have eq' := Z.1.eq_of_same_members D D' fun t => (below t).trans (eq.symm ▸ below' t).symm
@@ -41,7 +41,7 @@ theoremₛ cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m}
   obtain_dep ⟨_,_,f,fr,hit⟩ := (entry r x).mp rx
   obtain_dep ⟨W,_,_,into,own,trW,_,_,_⟩ := kp [A] (by simpa using aX)
   exact (read x x).mpr ⟨into x (trW A (own A (by simp)) x xa),r,
-    ⟨f,model.map.projection.input_mem_of_pairMember fr,fr,hit⟩,keep r x rx⟩
+    ⟨f,by chaseₛ [model.map.projection] ,fr,hit⟩,keep r x rx⟩
 
 variable (CM : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l CM
@@ -62,7 +62,7 @@ theoremₛ Cl_limit_row_table_d.archive_carriers_fixed_l
       Rd_entry_d i p E ∧ M.mem r W ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ v 12 = Y ∧ v 15 = L ∧
       ∀ t b D S, M.mem t δ → Rd_entry_d t b (v 3) → Smdl_d I₀ b D S →
         Rd_entry_d D D j ∧ ∀ x, M.mem x D → Rd_entry_d x x j := by
-  obtain_dep ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,vj⟩ := h.link il iy ij₀ lw lj
+  obtain_dep ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,vj⟩ := fillₛ h.link via []
   obtain_dep ⟨p',root,_,_,ip',_,_,_,_,_⟩ := h.row i Y L iy ij₀
   have pp := ef.2 i p' p ip' ip
   subst p'
@@ -73,7 +73,7 @@ theoremₛ Cl_limit_row_table_d.archive_carriers_fixed_l
   have count := (cl_archive_early_count_l Z₀ wf hw zero root cert work own hc work.kappa_mem wW sep nw height).1
   obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z₀ hw work wW nw height into u avoid
   obtain ⟨_,r₀⟩ := root.row_l Z₀ wf hw
-  obtain_dep ⟨_,succ,_,_,_,_,_,_,_,eval⟩ := cl_limit_record_read_l Z₀ hw root r₀ cert
+  obtain_dep ⟨_,succ,_,_,_,_,_,_,_,eval⟩ := fillₛ cl_limit_record_read_l via [r₀]
   refine_pack ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,fun t b D S td tb sm => ?_⟩
   obtain_dep ⟨A,_,R',_,chart,_⟩ := eval.2.1 t ((succ t).mpr (.inl td)) b (eval.1.2.1.bound_l tb).2 tb
   obtain_dep ⟨tr,sm'⟩ := (co_member0_iff_l (ZF.modelsKP Z₀)).mp chart
@@ -81,7 +81,7 @@ theoremₛ Cl_limit_row_table_d.archive_carriers_fixed_l
   have bW := (rd_entry_transitive_l work.transitive (own 3) tb).2
   have dW := (sm.1.mem_l M work.transitive bW).1
   obtain_dep ⟨f,fW,fn⟩ := count t b D S td tb sm
-  exact cl_common_counted_fixed_l Z₀ hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw) u sub norm tail
-    work.limit.1 ωδ (into δ work.kappa_mem) (into D dW) (into f fW) fn tr rel pool model iso read
+  exact fillₛ cl_common_counted_fixed_l via
+    [cl_work_cover_chain_l CM hw h, h.kp_cover_l CM hw, work.limit.1, into δ work.kappa_mem, into D dW, into f fW]
 
 end YesMetaZFC.SetTheory.Pmax

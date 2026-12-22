@@ -53,34 +53,34 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
       Formula.satisfies τ φ :=
     (cr_project_elementary_l hZFC h φ cl σ _ (fun _ => rfl)).trans
       (rel.delta_l hZFC h tb td nb nd φ cl delta σ τ images)
-  let σ : Env (N) 3 := ⟨Fin.cases p (Fin.cases B (fun _ => F)),fun _ => p⟩
-  let τ : Env E 3 := ⟨Fin.cases P' (Fin.cases B' (fun _ => F')),fun _ => P'⟩
+  let σ := envₛ[p, B, F]
+  let τ := envₛ[P', B', F']
   let ν : Env (N₁) 3 := ⟨fun i => (k) (σ.bound i),fun i => (k) (σ.free i)⟩
   have fn₁ : Fn0_d (M := N₁) ((k) p) ((k) B) ((k) F) := eq ▸ mc.function
   have fnF := (fn0_sat_l hE.1 τ (.bound 0) (.bound 1) (.bound 2)).mp
     ((move (fn0_m (.bound 0) (.bound 1) (.bound 2)) (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..)
-      σ τ (Fin.cases pP (Fin.cases bB (fun _ => fF)))).mp
+      σ τ (by rowₛ)).mp
       ((fn0_sat_l Z₁.1 ν (.bound 0) (.bound 1) (.bound 2)).mpr fn₁))
   have entry {x y : (N).Domain} {x' y' : E.Domain}
       (hx : Cr_rank_copy_d hZFC h e q j f x x') (hy : Cr_rank_copy_d hZFC h e q j f y y') :
       Rd_entry_d (M := N₁) ((k) x) ((k) y) ((k) F) ↔ Rd_entry_d x' y' F' := by
-    let σ : Env (N) 3 := ⟨Fin.cases x (Fin.cases y (fun _ => F)),fun _ => x⟩
-    let τ : Env E 3 := ⟨Fin.cases x' (Fin.cases y' (fun _ => F')),fun _ => x'⟩
+    let σ := envₛ[x, y, F]
+    let τ := envₛ[x', y', F']
     let ν : Env (N₁) 3 := ⟨fun i => (k) (σ.bound i),fun i => (k) (σ.free i)⟩
     exact (rd_entry0_sat_l Z₁.1 ν (.bound 0) (.bound 1) (.bound 2)).symm.trans
       ((move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2)) (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-        (rd_entry0_delta_l ..) σ τ (Fin.cases hx (Fin.cases hy (fun _ => fF)))).trans
+        (rd_entry0_delta_l ..) σ τ (by rowₛ)).trans
         (rd_entry0_sat_l hE.1 τ (.bound 0) (.bound 1) (.bound 2)))
-  obtain_dep ⟨J,fnJ,readJ⟩ := cr_rank_constant_map_l hZFC h hE e inj full lim quot ib rel hT tr
+  obtain_dep ⟨J,fnJ,readJ⟩ := fillₛ cr_rank_constant_map_l via []
   have retarget x y (xy : Rd_entry_d x y J) : E.mem y P' := by
     obtain_dep ⟨a,z,ha,_,iz,zy⟩ := (readJ x y).mp xy
-    exact (rel.compare z p y P' zy pP).2.mp ((cr_to_high_member_l Z h.order h.generic ω η z p).mp
-      (eq ▸ (ft_seed_exact_l hZFC h.omega h.rank h.carrier h.order h.generic seed ((k) z)).mpr ⟨a,ha,iz⟩))
+    exact (rel.compare z p y P' zy pP).2.mp ((fillₛ cr_to_high_member_l .. z p).mp
+      (eq ▸ (fillₛ ft_seed_exact_l via [h.omega, h.rank, h.carrier, (k) z]).mpr ⟨a,ha,iz⟩))
   let g := fnJ.retarget_l retarget
   obtain_dep ⟨H,comp⟩ := cp0_exists_l u g fnF
   have readH a (ha : M.mem a T) x : Rd_entry_d (e a) x H ↔
       ∃ z, Cr_rank_copy_d hZFC h e q j f z x ∧ Ft_copy_d hZFC h.order h.generic ((k) F) a ((k) z) := by
-    obtain_dep ⟨v,_,av⟩ := g.2.1 (e a) ((image_member_l e inj full).mpr ha)
+    chaseₛ [g] at (e a) as ⟨v,_,av⟩
     obtain_dep ⟨c,p,_,ec,ip,pv⟩ := (readJ _ _).mp av
     cases inj ec
     constructor
@@ -92,7 +92,7 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
     · rintro ⟨z,zx,p' ,jp,p'z⟩
       have ep := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) jp ip).mpr rfl
       exact (comp.value_l g fnF av).mpr ((entry pv zx).mp (ep ▸ p'z))
-  have pred := (ft_seed_iso_copy_l hZFC h.omega h.rank h.order h.generic (Ft_carrier_d.refines_l _ h.carrier) seed trans mc).2.2
+  have pred := (fillₛ ft_seed_iso_copy_l via [h.omega, h.rank, Ft_carrier_d.refines_l _ h.carrier, mc]).2.2
   have equation a x (ax : Rd_entry_d a x H) y : E.mem y x ↔ ∃ b, E.mem b a ∧ Rd_entry_d b y H := by
     obtain ⟨c,hc,rfl⟩ := (full T a).mp (comp.1.bound_l ax).1
     obtain_dep ⟨z,zx,copy⟩ := (readH c hc x).mp ax
@@ -100,12 +100,12 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
     · intro yx
       obtain_dep ⟨v,vy⟩ := (rel.right _).mp (td x ((rel.right _).mpr ⟨z,zx⟩) y yx)
       obtain_dep ⟨d,dc,dv⟩ := (pred c ((k) z) copy ((k) v)).mp
-        ((cr_to_high_member_l Z h.order h.generic ω η v z).mpr ((rel.compare v z y x vy zx).2.mpr yx))
+        ((fillₛ cr_to_high_member_l .. v z).mpr ((rel.compare v z y x vy zx).2.mpr yx))
       exact ⟨e d,(image_member_l e inj full).mpr dc,(readH d (tr c hc d dc) y).mpr ⟨v,vy,dv⟩⟩
     · rintro ⟨b,bc,by'⟩
       obtain ⟨d,dc,rfl⟩ := (full c b).mp bc
       obtain_dep ⟨v,vy,dv⟩ := (readH d (tr c hc d dc) y).mp by'
-      exact (rel.compare v z y x vy zx).2.mp ((cr_to_high_member_l Z h.order h.generic ω η v z).mp
+      exact (rel.compare v z y x vy zx).2.mp ((fillₛ cr_to_high_member_l .. v z).mp
         ((pred c ((k) z) copy ((k) v)).mpr ⟨d,dc,dv⟩))
   have tr' : E.TransitiveSet (e T) := by
     intro a ha b hb
@@ -115,9 +115,9 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
   have id := fe_recursion_identity_l hE tr' comp.1 equation
   constructor
   · intro a ha
-    obtain_dep ⟨x,_,ax⟩ := comp.1.2.1 (e a) ((image_member_l e inj full).mpr ha)
+    chaseₛ [comp.1] at (e a) as ⟨x,_,ax⟩
     exact (id _ _ ax) ▸ (readH a ha x).mp ax
-  · exact fun a z x ha zx cp => id (e a) x ((readH a ha x).mpr ⟨z,zx,cp⟩)
+  · balance via []
 
 /-- 同一个低塔坍塌同时包含地面传递窗口和这扇窗口内的真实泛型限制。 -/
 theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
@@ -141,12 +141,12 @@ theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
     refine ⟨H,HD,fun y => ⟨?_,?_⟩⟩
     · intro hy
       obtain_dep ⟨z,zy⟩ := (rel.right _).mp (td H HD y hy)
-      obtain_dep ⟨a,ha,ga,za⟩ := (read ((k) z)).mp ((cr_to_high_member_l Z h.order h.generic ω η z g).mpr
+      obtain_dep ⟨a,ha,ga,za⟩ := (read ((k) z)).mp ((fillₛ cr_to_high_member_l .. z g).mpr
         ((rel.compare z g y H zy gH).2.mpr hy))
       exact ⟨a,ha,ga,(id.2 a z y (tr Q hQ a ha) zy za).symm⟩
     · rintro ⟨a,ha,ga,rfl⟩
       obtain_dep ⟨z,za,copy⟩ := id.1 a (tr Q hQ a ha)
-      exact (rel.compare z g (e a) H za gH).2.mp ((cr_to_high_member_l Z h.order h.generic ω η z g).mp
+      exact (rel.compare z g (e a) H za gH).2.mp ((fillₛ cr_to_high_member_l .. z g).mp
         ((read ((k) z)).mpr ⟨a,ha,ga,copy⟩))
 
 end YesMetaZFC.SetTheory.Stationary
@@ -190,7 +190,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   let O := ct_order_l Z s.carrier s.order
   let V := extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)
   let zV := preserves_zf_l O Z g
-  obtain_dep ⟨c,hc⟩ := g.inhabited
+  obtainₛ c from g.inhabited
   obtain_dep ⟨l,lc,lf,li⟩ := check_map_l O Z g hc
   have eq : l = j₀ := funext fun a =>
     (gval_check_map_l O Z g hc l lc a (j₀ a)).mp (ground a)
@@ -198,7 +198,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   have hi := h.heights.input_mem_of_pairMember s.edge
   obtain_dep ⟨i,si,hi⟩ := h.omega.1.2 s.index hi
   obtain_dep ⟨t,et⟩ := h.stage_l hZFC i hi
-  have ht := inc s.index t.index s.height t.height (et.symm ▸ si) s.edge t.edge
+  haveₛ ht := inc .. (et.symm ▸ si) s.edge t.edge
   obtain_dep ⟨w,_,hw,hwδ,regular,_,_,_⟩ := h.woodin _ _ t.edge
   have ew := hw.eq_l Z.1 h.omega
   have wV := ZF.v_ordinal_mem_l I Z t.rank (ew ▸ hwδ)
@@ -215,14 +215,14 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     balance via [fy.1 v hv, pr]
   obtain_dep ⟨τ',hτ,vy⟩ := pool.represent_l Z O hc.1 cb g (lc B β cb) sub
   obtain_dep ⟨F₀,subF,readF⟩ := ct_name_accept_l Z (b := c) (τ := τ') pp
-  have FV := v_subset_mem_l I t.rank P₀V subF
+  haveₛ FV := v_subset_mem_l via [t.rank]
   have readY d (hd : M.mem d B) : V.mem (l d) y ↔
       ∃ p, M.mem p s.conditions ∧ G p ∧ Rd_entry_d d p F₀ := by
     refine (((pool τ').mp hτ).value_l Z O g l lc vy (l d)).trans ⟨?_,?_⟩
     · rintro ⟨v,t,p,_,ct,tp,hp,eq⟩
       cases li eq
-      exact ⟨p,hp.1,hp.2,(readF d p).mpr ⟨hd,hp.1,t,ct,tp⟩⟩
-    · chaseₛ
+      balance [hp.1, hp.2]
+    · balance via []
   -- 在稍高低塔内为实数坐标、接受表和原塔条件找同一个传递窗口。
   let alg := sc_v_algebra_l hZFC regular.isLimitOrdinal t.rank
   obtain_dep ⟨Y,hY,pY⟩ := alg.pair B F₀ BV FV
@@ -247,9 +247,9 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   let B₀ : (rt_model_l D nd).Domain := ⟨e B,by balance [cover, Iff.mpr, image_member_l]⟩
   let F₁ : (rt_model_l D nd).Domain := ⟨e F₀,by balance [cover, Iff.mpr, image_member_l]⟩
   let H₁ : (rt_model_l D nd).Domain := ⟨H,hH⟩
-  let σ : Env (rt_model_l D nd) 2 := ⟨Fin.cases H₁ (fun _ => F₁),fun _ => H₁⟩
-  let χ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
-  obtain_dep ⟨v,hv⟩ := ZF.separation_exists_d (ZFC.models_zf_l modelD) χ σ B₀
+  let σ := envₛ[H₁, F₁]
+  let χ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
+  obtainₛ v from ZF.separation_exists_d (ZFC.models_zf_l modelD) χ σ B₀
   have value x : E.mem x v.val ↔ E.mem x (e B) ∧ ∃ c, E.mem c H ∧ Rd_entry_d x c (e F₀) := by
     have xa (hx : E.mem x D) := (hv ⟨x,hx⟩).trans (and_congr_right fun _ => by
       apply (UnarySchema.read_open _ _ σ ⟨x,hx⟩).trans
@@ -287,7 +287,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
       exact ⟨e i,(image_member_l e inj full).mpr hi,e j,(image_member_l e inj full).mpr hj,image_kpair_l e full pair⟩
     · intro a ha
       obtain ⟨i,hi,rfl⟩ := (full ω a).mp ha
-      obtain_dep ⟨b,hb,ib⟩ := fy.2.1 (l i) ((image_member_l l li lf).mpr hi)
+      chaseₛ [fy, ((image_member_l l li lf).mpr hi)] at (l i) as ⟨b,hb,ib⟩
       obtain ⟨j,hj,rfl⟩ := (lf ω b).mp hb
       exact ⟨e j,(image_member_l e inj full).mpr hj,(edge i j hi hj).mpr ib⟩
     · intro a ha b hb c hc ab ac
@@ -313,9 +313,9 @@ theoremₛ cr_rank_real_union_l (hE e inj full inc)
     ∃ A, (∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x) ∧
       ∀ x, E.mem x A ↔ Fn0_d (e ω) (e ω) x ∧ ∃ s : Cr_stage_m Z ω η, ∃ τ,
         Fn_value_d Z e s.conditions s.relation s.conditions ω τ (fun a => M.mem a s.conditions ∧ G a) x := by
-  obtain_dep ⟨A,w,r,iw,_,_,_,reals,read⟩ := cr_rank_reals_l hZFC h hE e inj full above regular strong ib td rel nd modelD
+  obtain_dep ⟨A,w,r,iw,_,_,_,reals,read⟩ := fillₛ cr_rank_reals_l via [rel, modelD]
   obtain ⟨μ,it⟩ := cr_image_total_l hZFC h m
-  obtain_dep ⟨rank,tb,nb,model⟩ := cr_rank_model_l hZFC h iw it ib above regular strong
+  obtain_dep ⟨rank,tb,nb,model⟩ := fillₛ cr_rank_model_l via []
   refine ⟨A,reals,fun x => ⟨?_,?_⟩⟩
   · intro hx
     have fn := ((reals x).mp hx).2
@@ -327,7 +327,7 @@ theoremₛ cr_rank_real_union_l (hE e inj full inc)
       td rel nd modelD s l ground fy
     let k := ZF.modelsKP hE
     have eq := vget.unique_l k get (fn0_function_l k vfn).1.1 (fn0_function_l k fn).1.1
-    exact (reals x).mpr ⟨eq ▸ hv,fn⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableRealUnion

@@ -23,13 +23,13 @@ theoremₛ KP.fseq_space_exists_l (kp : M.Models KP)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω} (hw : M.IsOmega ω) (X : M.Domain) :
     ∃ B, Fseq_space_d (InnerModel.kp_pair_l kp) ω X B := by
   open InnerModel in
-  obtainₛ P, hP := ⟪ω ×ₖ X⟫
-  obtain_dep ⟨Q,hQ⟩ := power P
-  obtainₛ B, hB := ⟪p ∈ Q | ∃ n ∈ ω, Fn0_d(n, X, p)⟫ via₀ kp
+  letₛ P := ⟪ω ×ₖ X⟫
+  obtainₛ Q from power P
+  letₛ B := ⟪p ∈ Q | ∃ n ∈ ω, Fn0_d(n, X, p)⟫ via₀ kp
   refine ⟨B,fun p => (hB p).trans ⟨?_,?_⟩⟩
   · intro h
     obtain_dep ⟨n,hn,f⟩ := h.2
-    exact ⟨n,hn,fn0_function_l kp f⟩
+    balance [fn0_function_l]
   · rintro ⟨n,hn,f⟩
     have f₀ := fn0_of_function_l kp f
     exact ⟨(hQ p).mpr (fun a ha => by
@@ -56,13 +56,13 @@ set_predicate Fseq_step_d / fseq_step_m (κ X S Q J H K) in M using I :=
   ⟪Formula.satisfies_isRelation_iff(K) ∧ ∀ F z, Formula.satisfies_orderedPairMem_iff(F, z, K) ↔ F ∈ S ∧ z ∈ κ ∧
     Fseq_at_d(X, Q, J, H, F, z)⟫
 
-noncomputable def fseq_env_l (κ X S Q J : M.Domain) : Env M 5 :=
+noncomputable defₛ fseq_env_l (κ X S Q J : M.Domain) : Env M 5 :=
   ⟨Fin.cases J (Fin.cases Q (Fin.cases S (Fin.cases X (fun _ => κ)))), fun _ => κ⟩
 
 noncomputable def fseq_step_s : BinarySchema 5 where
   code := closedₛ fseq_step_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theoremₛ fseq_op_l (hE : Extensional M) (κ X S Q J : M.Domain) :
+theoremₛ fseq_op_l (hE : Extensional M) (κ X S Q J) :
     (fseq_step_s (𝒞 := 𝒞)).denote (fseq_env_l κ X S Q J) = Fseq_step_d I κ X S Q J := by
   funext H K
   apply propext

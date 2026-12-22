@@ -18,7 +18,7 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
       M.IsSetFunctionFromTo I L E H ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ N, Fc_closed_d I ω W L N ↔ ∀ K, M.mem K O → Fc_closed_d I ω T K N := by
   letₛ E := ⟪(O × T as W) × S⟫ using I
-  have hCount := countable_product_l I hZF hω hO hT hW
+  haveₛ hCount := countable_product_l via []
   let ρ : Env M 1 := ⟨fun _ => O, fun _ => O⟩
   let φ : BinarySchema 1 := {
     code := closedₛ .existsE (.existsE (.existsE (.existsE (.existsE
@@ -36,8 +36,8 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
     intro x hx
     obtain_dep ⟨l, hlW, s, hs, hxl⟩ := (hE x).mp hx
     obtain_dep ⟨K, hKO, t, ht, hli⟩ := (hW l).mp hlW
-    obtain ⟨p, hp⟩ := I.total t s
-    obtain_dep ⟨y, _, hpy⟩ := (ho K hKO).2.2 p ((hD p).mpr ⟨t, ht, s, hs, hp⟩)
+    obtainₛ p from I.total t s
+    chaseₛ [(ho K hKO), ((hD p).mpr ⟨t, ht, s, hs, hp⟩)] at p as ⟨y, _, hpy⟩
     refine ⟨y, ?_, ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩, ?_⟩
     · chaseₛ
     · intro z hz
@@ -45,7 +45,7 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
       obtain ⟨rfl, rfl⟩ := I.injective hxl hxl'
       obtain ⟨rfl, rfl⟩ := I.injective hli hli'
       have hep := I.unique hp hp'
-      chaseₛ
+      balance via []
   refine_pack ⟨W, E, L, hW, hE, hL, hCount, fun N => ⟨?_, ?_⟩⟩
   · intro hc K hKO x hx
     obtain_dep ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩ := hx

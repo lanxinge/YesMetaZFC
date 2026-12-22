@@ -34,10 +34,9 @@ theoremₛ Ra_grade_d.step_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d P γ 
   have xt := (ja_step_spec_l K step).2.2
   have ot : M.mem O T := by
     obtain_dep ⟨p,rec',tag⟩ := ord
-    obtain_dep ⟨V,vt,tr,pv,_⟩ := ra_order_history_in_l K (ja_value_closed_l K oa ly)
-      (ja_value_trans_l K ly) xt og rec' tag
+    obtain_dep ⟨V,vt,tr,pv,_⟩ := fillₛ ra_order_history_in_l via [K, ja_value_closed_l K oa ly, ja_value_trans_l K ly]
     exact ja_value_trans_l K ly _ vt O (tag.mem_l M tr pv).2
-  exact g.store_l Z (ja_value_trans_l K lx) oa ly xt ot hw (ja_value_closed_l K ob lx).1 ht
+  exact fillₛ g.store_l via [ja_value_trans_l K lx, (ja_value_closed_l K ob lx).1]
 
 /-- 首次有新子集的层给出两张属后继的图和一个同级的缺失截面。 -/
 theoremₛ ja_first_test_l (on : M.IsOrdinal ν) (lu : Ja_value_d A ν U) (kx : M.mem κ X)
@@ -58,7 +57,7 @@ theoremₛ ja_first_test_l (on : M.IsOrdinal ν) (lu : Ja_value_d A ν U) (kx : 
   obtain_dep ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
   obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K P α
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob ba lx ly)
-  have et := test.store_l Z oa ly xt qt (sub κ kx)
+  haveₛ et := test.store_l via [sub κ kx]
   exact ⟨γ,O,n,G,Q,E,og,ord,d,gt,qt,test,et,fun ex => absent (old E ex test.sub_l)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

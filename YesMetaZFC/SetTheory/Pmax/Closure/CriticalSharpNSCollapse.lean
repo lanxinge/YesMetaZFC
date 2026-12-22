@@ -21,11 +21,11 @@ private theoremₛ cl_ns_constant_slice_l {Ω X e} {U} (hU : Nu_filter_d Ω U)
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
   let J := kp_pair_l (ZF.modelsKP nZ)
   obtainₛ A, ran := ⟪ranₛ(e)⟫
-  obtain_dep ⟨Y,hY⟩ := subsets A (fun a ha => ((ran a).mp ha).elim fun _ h => en.1.output_mem_of_pairMember h)
-  obtain_dep ⟨P,hP⟩ := nu_pred_image_total_l I hU Z X
-  obtain_dep ⟨g,hg⟩ := nu_pred_image_total_l I hU Z e
-  obtain_dep ⟨o,ho⟩ := nu_pred_image_total_l I hU Z Ω
-  have fn := nu_pred_injection_l hU CM hP ho hg en
+  obtainₛ Y from subsets A (fun a ha => ((ran a).mp ha).elim fun _ h => by chaseₛ)
+  obtainₛ P from nu_pred_image_total_l I hU Z X
+  obtainₛ g from nu_pred_image_total_l I hU Z e
+  obtainₛ o from nu_pred_image_total_l I hU Z Ω
+  haveₛ fn := nu_pred_injection_l via []
   have entry {x a : M.Domain} {p q : N.Domain} (hx : Nu_pred_image_d I hU x p) (ha : Nu_pred_image_d I hU a q) :=
     nu_pred_entry_l hU CM hx ha hg
   obtainₛ D, read := ⟪q ∈ P | ∃ a ∈ Y, Rd_entry_d(q, a, g)⟫
@@ -36,7 +36,7 @@ private theoremₛ cl_ns_constant_slice_l {Ω X e} {U} (hU : Nu_filter_d Ω U)
     obtain_dep ⟨p,xp⟩ := nu_pred_image_total_l I hU Z x
     chaseₛ
   · rintro ⟨x,xX,xq⟩
-    obtain_dep ⟨a,_,xa⟩ := en.1.2.2 x xX
+    chaseₛ [en] at x as ⟨a,_,xa⟩
     obtain_dep ⟨b,ab⟩ := nu_pred_image_total_l I hU Z a
     exact ⟨(nu_pred_image_member_l I hU xq hP).mpr xX,b,(hY b).mpr ⟨a,(ran a).mpr ⟨x,xa⟩,ab⟩,
       (entry xq ab).mpr xa⟩
@@ -57,17 +57,17 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   let nZ := ZFC.models_zf_l model
   let nk := ZF.modelsKP nZ
   obtain_dep ⟨e,en⟩ := size
-  obtain_dep ⟨D,hD⟩ := cl_ns_constant_slice_l CM hU en subsets
+  obtainₛ D from fillₛ cl_ns_constant_slice_l via []
   obtain_dep ⟨E,edge⟩ := rd_fun_exists_l nk .mem D D D
   have read {a b : N.Domain} := cl_mem_graph_l (x := a) (y := b) nk edge
   let P := {x : M.Domain // M.mem x X}
   let D₀ := {q : N.Domain // N.mem q D}
   have each (q : D₀) : ∃ x : P, Nu_pred_image_d I hU x.val q.val := by
     balance via [(hD q.val).mp q.property]
-  obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice each
+  obtainₛ b from Classical.axiomOfChoice each
   have onto : Function.Surjective b := by
     intro x
-    obtain_dep ⟨q,hq⟩ := nu_pred_image_total_l I hU Z x.val
+    obtainₛ q from nu_pred_image_total_l I hU Z x.val
     let y : D₀ := ⟨q,(hD q).mpr ⟨x.val,x.property,hq⟩⟩
     exact ⟨y,Subtype.ext ((nu_pred_image_eq_l I hU (hb y) hq).mp rfl)⟩
   have inj : Function.Injective b := fun x y h => Subtype.ext
@@ -84,13 +84,13 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
     apply Subtype.ext
     refine Z.1.eq_of_same_members (b x).val (b y).val (fun a => ⟨?_,?_⟩)
     · intro ax
-      obtain_dep ⟨r,hr⟩ := onto ⟨a,tr (b x).val (b x).property a ax⟩
+      obtainₛ r from onto ⟨a,tr (b x).val (b x).property a ax⟩
       have am : M.mem (b r).val (b x).val := hr.symm ▸ ax
       have ry := (same r.val r.property).mp (read.mpr ⟨r.property,hp,(mem r x).mpr am⟩)
       have eq : (b r).val = a := congrArg Subtype.val hr
       exact eq ▸ (mem r y).mp (read.mp ry).2.2
     · intro ay
-      obtain_dep ⟨r,hr⟩ := onto ⟨a,tr (b y).val (b y).property a ay⟩
+      obtainₛ r from onto ⟨a,tr (b y).val (b y).property a ay⟩
       have am : M.mem (b r).val (b y).val := hr.symm ▸ ay
       have rx := (same r.val r.property).mpr (read.mpr ⟨r.property,hq,(mem r y).mpr am⟩)
       have eq : (b r).val = a := congrArg Subtype.val hr
@@ -99,7 +99,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   let T₀ := {q : N.Domain // N.mem q T}
   have values (p : D₀) : ∃ q : T₀, Rd_entry_d p.val q.val F := by
     balance via [collapse.function.2.1 p.val p.property]
-  obtain_dep ⟨g,hg⟩ := Classical.axiomOfChoice values
+  obtainₛ g from Classical.axiomOfChoice values
   have go : Function.Surjective g := by
     intro q
     obtain_dep ⟨p,hp,pq⟩ := collapse.onto q.val q.property
@@ -111,7 +111,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   have compare (x y : D₀) : N.mem (g x).val (g y).val ↔ M.mem (b x).val (b y).val :=
     (collapse.member _ x.property _ y.property _ (g x).property _ (g y).property (hg x) (hg y)).symm.trans
       (read.trans ((and_iff_right x.property).trans ((and_iff_right y.property).trans (mem x y))))
-  obtain_dep ⟨a,ha⟩ := Classical.axiomOfChoice onto
+  obtainₛ a from Classical.axiomOfChoice onto
   have ao : Function.Surjective a := fun p => ⟨b p,inj (ha (b p))⟩
   have ai : Function.Injective a := fun x y h => (ha x).symm.trans ((congrArg b h).trans (ha y))
   refine_pack ⟨T,collapse.transitive,g ∘ a,gi.comp ai,go.comp ao,?_,?_⟩
@@ -119,7 +119,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
     exact (compare (a x) (a y)).trans (by rw [ha x,ha y])
   · intro A
     obtain_dep ⟨P,pA⟩ := nu_pred_image_total_l I hU Z A
-    obtainₛ B, hB := ⟪q ∈ T | ∃ v ∈ D, v ∈ P ∧ rd_entry0_sat_l(v, q, F)⟫
+    letₛ B := ⟪q ∈ T | ∃ v ∈ D, v ∈ P ∧ rd_entry0_sat_l(v, q, F)⟫
     refine ⟨B,fun q => (hB q).trans (⟨?_,?_⟩)⟩
     · rintro ⟨_,v,hD,hP,vq⟩
       let p : D₀ := ⟨v,hD⟩

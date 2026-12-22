@@ -27,7 +27,7 @@ theoremₛ ja_order_least_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : S
   let kp := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨x,⟨a,U,⟨oa,lev⟩,xU⟩,hx⟩ := yes
   obtain_dep ⟨b,R,ob,rel⟩ := (ja_level_order_l K wf sep seed tr wo kind oa lev).1
-  have hR := (ja_order_coherence_l K wf seed tr wo kind b ob rel).2.1
+  have hR := (fillₛ ja_order_coherence_l via []).2.1
   obtain_dep ⟨B,read⟩ := sep φ ρ U
   obtain_dep ⟨y,yB,min⟩ := hR.least B (fun x hx => ((read x).mp hx).1) ⟨x,(read x).mpr ⟨xU,hx⟩⟩
   obtain_dep ⟨yU,hy⟩ := (read y).mp yB
@@ -50,19 +50,19 @@ theoremₛ ja_order_least_unique_l (K wf) {s S O x y : M.Domain}
     · exact kp.1.eq_of_same_members x y e
     · exact (hxy xy).elim
     · exact (hyx yx).elim
-  have wU := (ja_order_coherence_l K wf seed tr wo kind a oa u).2.1
-  have wV := (ja_order_coherence_l K wf seed tr wo kind b ob v).2.1
+  have wU := (fillₛ ja_order_coherence_l via [u]).2.1
+  have wV := (fillₛ ja_order_coherence_l via [v]).2.1
   rcases KP.ordinal_trichotomy_l kp oa ob with eq | ab | ba
   · have e := eq
     subst b
     obtain ⟨rfl,rfl⟩ := ja_order_value_unique_l K u v
     balance [same, my, mx]
-  · have end₀ := ja_order_end_l K wf seed tr wo kind ob ab u v
+  · haveₛ end₀ := ja_order_end_l via []
     have xV := end₀.1 x xU
     exact same wV xV yV (my x xV px) (fun yx => by
       obtain_dep ⟨yU,h⟩ := (end₀.2 y x xU).mp yx
       balance [mx])
-  · have end₀ := ja_order_end_l K wf seed tr wo kind oa ba v u
+  · haveₛ end₀ := ja_order_end_l via []
     have yU := end₀.1 y yV
     exact same wU xU yU (fun xy => by
       obtain_dep ⟨xV,h⟩ := (end₀.2 x y yV).mp xy
@@ -76,7 +76,7 @@ include ei ef
 
 private theoremₛ ja_order_s1_image_l .. (φ : S1_binary n) (ρ) {a p}
     (h : φ.schema.denote ρ a p) : φ.schema.denote (image_env_l e ρ) (e a) (e p) := by
-  obtain_dep ⟨w,hw⟩ := (φ.sat_l ρ a p).mp h
+  obtainₛ w from (φ.sat_l ρ a p).mp h
   refine (φ.sat_l (image_env_l e ρ) (e a) (e p)).mpr ⟨e w,(UnarySchema.denote_iff φ.matrix.toUnarySchema _ _).mpr ?_⟩
   have hw' := (UnarySchema.denote_iff φ.matrix.toUnarySchema _ w).mp hw
   simpa only [image_env_push_l] using (delta0_image_l e ei ef φ.matrix.delta0 (((ρ.push a).push p).push w)).mp hw'

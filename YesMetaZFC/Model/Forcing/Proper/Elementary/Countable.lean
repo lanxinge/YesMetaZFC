@@ -25,7 +25,7 @@ theoremₛ smem_subset_l (a b : (L).Domain) : (L).MemberSubset a b ↔ M.MemberS
 
 theoremₛ smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
     (L).SuccessorOf s a ↔ M.SuccessorOf s.val a.val := by
-  have hEL := smem_ext_l I hM hR hX hE
+  haveₛ hEL := smem_ext_l via []
   constructor
   · intro h x
     constructor
@@ -37,7 +37,7 @@ theoremₛ smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
     · rintro (hx | hx)
       · let x' : (L).Domain := ⟨x, hX a.val a.property x hx⟩
         balance [Iff.mp, smem_member_l, ((h x').mpr (Or.inl ((smem_member_l I hM hR x' a).mpr hx)))]
-      · have he := hE.eq_of_same_members x a.val hx
+      · haveₛ he := hE.eq_of_same_members .. hx
         exact he.symm ▸ (smem_member_l I hM hR a s).mp h.predecessor_mem
   · intro h x
     rw [smem_member_l I hM hR x s, h x.val, smem_member_l I hM hR x a]
@@ -76,7 +76,7 @@ theoremₛ smem_function_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     rintro ⟨b, hb⟩
     exact ⟨b.val, (smem_entry_l I hM hR hX a b F).mp hb⟩
   · intro a ha
-    obtain_dep ⟨b, hb, hab⟩ := hf.2.2 a.val ((smem_member_l I hM hR a A).mp ha)
+    chaseₛ [hf] at a.val as ⟨b, hb, hab⟩
     exact ⟨⟨b, hX B.val B.property b hb⟩, (smem_member_l I hM hR _ B).mpr hb,
       (smem_entry_l I hM hR hX a _ F).mpr hab⟩
 
@@ -109,7 +109,7 @@ theoremₛ selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega 
     let e' : A.Domain := ⟨e, by balance [hX, hS.subset]⟩
     have read (x : A.Domain) : φ.denote ρ x ↔ ∀ u, ¬ A.mem u x :=
       readₛ Formula.satisfies_isEmpty_iff (ρ.push x) .newest
-    obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun i => Fin.elim0 i)
+    obtainₛ a from selem_witness_l I hZF hω hS he φ ρ η (fun i => Fin.elim0 i)
       ⟨e', (read e').mpr (fun x hx => he₀ x.val ((smem_member_l I hS.source hR x e').mp hx))⟩
     have hem : a.val = e := hZF.1.eq_of_same_members _ _ (fun x => iff_of_false (fun hx =>
       (read _).mp ha ⟨x, hX a.val (hS.subset a.val a.property) x hx⟩
@@ -117,12 +117,12 @@ theoremₛ selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega 
     exact hem ▸ a.property
   apply hω.induction (fun n => M.mem n N)
   · let φ : UnarySchema 1 := { code := .mem 0 1 }
-    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ (⟨fun _ => N, fun _ => N⟩ : Env M 1) ω
+    obtainₛ D from ZF.separation_exists_d hZF φ (⟨fun _ => N, fun _ => N⟩ : Env M 1) ω
     exact ⟨D, fun n => by simpa only [schema_read, φ, Formula.satisfies_mem_iff] using! hD n⟩
   · intro e he₀
     obtain_dep ⟨e', he', heω⟩ := hω.1.1
     have heq := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he₀ x))
-    exact hzN e he₀ (heq ▸ heω)
+    balance [hzN]
   · intro n hn hnN s hs
     let φ : UnarySchema 1 := { code := closedₛ Formula.isSuccessor .newest (.bound 1) }
     let ρ : Env A 1 := ⟨fun _ => ⟨n, hS.subset n hnN⟩, fun _ => ⟨n, hS.subset n hnN⟩⟩
@@ -134,7 +134,7 @@ theoremₛ selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega 
       apply (UnarySchema.read_open _ _ ρ x).trans
       exact (Formula.satisfies_isSuccessor_iff (ρ.push x) .newest (.bound 1)).trans
         (smem_successor_l I hS.source hR hX hZF.1 x (ρ.bound 0))
-    obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨s', (read s').mpr hs⟩
+    obtainₛ a from selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨s', (read s').mpr hs⟩
     have has := (read _).mp ha
     exact (hZF.1.eq_of_same_members a.val s (fun x => (has x).trans (hs x).symm)) ▸ a.property
 
@@ -158,7 +158,7 @@ theoremₛ selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
   have hEL := smem_ext_l I hS.source hR hX hZF.1
   have hPL : ∀ a b : Q.Domain, ∃ p, Pair_d Q p a b := by
     intro a b
-    obtainₛ p, hp := ⟪{a.val, b.val}⟫
+    letₛ p := ⟪{a.val, b.val}⟫
     exact ⟨⟨p, ZFC.h_pair_l hZFC hω hχ hωχ hH hp a.property b.property⟩,
       (smem_pair_l I hS.source hR hX _ a b).mpr hp⟩
   let JL := kpair_interpretation_l Q hEL hPL
@@ -169,14 +169,14 @@ theoremₛ selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
     apply (UnarySchema.read_open _ _ ρ f).trans
     exact (Formula.satisfies_isInjectionFromTo_iff JL hEL _ _ _ _).trans
       (smem_injection_l I hS.source hR hX hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hPL f _ _)
-  obtain_dep ⟨F, hF⟩ := hA
-  obtainₛ P, hP := ⟪A × ω⟫ using J
-  have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hS.subset A hAN) (hS.subset ω hωN) hP
+  obtainₛ F from hA
+  letₛ P := ⟪A × ω⟫ using J
+  haveₛ hPH := ZFC.h_product_l via [hS.subset A hAN, hS.subset ω hωN]
   have hFH := ZF.h_subsets_l J hZF hχ.isLimitOrdinal hH hPH F (fun v hv => by
     obtain_dep ⟨a, b, hv⟩ := hF.1.1.1 v hv
     have hab : Entry_d M a b F := ⟨v, hv, ‹M.mem v F›⟩
     exact (hP v).mpr ⟨a, hF.1.input_mem_of_pairMember hab, b, hF.1.output_mem_of_pairMember hab, hv⟩)
-  obtain_dep ⟨f, hf⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (fun _ => rfl))
+  obtainₛ f from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
     ⟨⟨F, hFH⟩, (hφ ⟨F, hFH⟩).mpr hF⟩
   have hf' := (hφ ⟨f.val, hS.subset f.val f.property⟩).mp hf
   intro a ha
@@ -199,7 +199,7 @@ theoremₛ selem_predecessor_l (hZF) {ω d N S α β} (hω hS he) (hβN : M.mem 
     apply (UnarySchema.read_open _ _ ρ x).trans
     exact (Formula.satisfies_isSuccessor_iff (ρ.push x) (.bound 1) .newest).trans
       (smem_successor_l I hS.source hR hX hZF.1 (ρ.bound 0) x)
-  obtain_dep ⟨t, ht⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨a, (read a).mpr hs⟩
+  obtainₛ t from selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨a, (read a).mpr hs⟩
   have ht' := (read _).mp ht
   exact (Structure.SuccessorOf.predecessor_eq hZF.1 hα hs ht').symm ▸ t.property
 

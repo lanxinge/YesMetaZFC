@@ -57,7 +57,7 @@ theoremₛ Dj_reduced_m.omitted_l (lb : M.mem l B) : ¬ M.mem r.c B := by
         (r.omega_l Z) (r.level_l Z) st).1
     · rcases KP.ordinal_trichotomy_l k r.index r.ordinal with e | lt | gt
       · exact e.symm ▸ bb
-      · exact top.trans _ bb _ lt
+      · balance [top.trans]
       · exact (KP.mem_irrefl_d k _ ((ht _).mpr ⟨ja_value_ordinals_l K r.index r.layer _ gt,r.ordinal⟩)).elim
   let a : N.Domain := ⟨r.b,ib⟩
   obtain_dep ⟨s,os,step⟩ := KP.ordinal_successor_l k₀ (rt_ordinal_l top.trans top.ne_l a r.index)

@@ -35,7 +35,7 @@ def fo_bound_variable :
           FirstOrder.Variable.there (fo_bound_variable previous)) entry
 
 /-- 自由闭合的 Project 项直接翻译为纯集合论内在项。 -/
-def fo_term {depth : Nat} (term : Term depth)
+defₛ fo_term {depth} (term : Term depth)
     (hClosed : term.freeSupport = []) :
     FirstOrder.Term ℒ (fo_bound_context depth) [] SetSort.set :=
   match term with
@@ -46,14 +46,14 @@ def fo_term {depth : Nat} (term : Term depth)
       cases hClosed
 
 /-- 纯集合论中的内在隶属原子。 -/
-def fo_mem {bound : FirstOrder.SortContext ℒ}
+defₛ fo_mem {bound}
     (left right : FirstOrder.Term ℒ bound [] SetSort.set) :
     FirstOrder.Formula ℒ bound [] :=
   .rel RelationSymbol.membership
     (.cons left (.cons right .nil))
 
 /-- 自由闭合的 Project 公式直接翻译为纯集合论内在公式。 -/
-def fo_formula {availableStage : Nat} :
+defₛ fo_formula {availableStage} :
     {depth : Nat} →
       (formula : Formula availableStage depth) →
       formula.FreeClosed →
@@ -116,22 +116,22 @@ def fo_formula {availableStage : Nat} :
 termination_by structural _ formula _ => formula
 
 /-- Project 句子的纯集合论闭句像。 -/
-def fo_sentence (sentence : Sentence) :
+defₛ fo_sentence (sentence : Sentence) :
     FirstOrder.Sentence ℒ :=
   fo_formula sentence.formula sentence.freeClosed
 
 /-- Project 理论的纯集合论闭句像。 -/
-def fo_theory (T : Theory) :
+defₛ fo_theory (T : Theory) :
     FirstOrder.Theory ℒ :=
   fun target =>
     ∃ source, T source ∧ target = fo_sentence source
 
 /-- 原始 Project 理论中的可推导性。 -/
-def Derives (T : Theory) (sentence : Sentence) : Prop :=
+defₛ Derives (T sentence) : Prop :=
   FirstOrder.Derives (fo_theory T) [] (fo_sentence sentence)
 
 /-- 原始 Project 理论的一致性。 -/
-def Consistent (T : Theory) : Prop :=
+defₛ Consistent (T) : Prop :=
   FirstOrder.Derives.Consistent (fo_theory T) ([] : FirstOrder.Context ℒ [])
 
 end Project

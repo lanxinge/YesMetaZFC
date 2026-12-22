@@ -59,7 +59,7 @@ theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
     · have nk := reg.isCardinal.1.transitive ω wk n nw
       obtain ⟨A, na⟩ := (mat.sequence.2.2 n).mp nk
       obtain ⟨B, ba, xb⟩ := (mat.level n A na).2 X xi
-      obtainₛ f, ff, value := ⟪S ↦ B⟫ using I via ba
+      obtainₛ f, ff, value := ⟪S ↦ B⟫ using I
       have inj : M.IsSetInjectionFromTo I f S A := ⟨ff, fun s t C sc tc =>
         (((ss s).mp (ff.input_mem_of_pairMember sc)).1.1.eq_of_pairMember_iff h.1
           ((ss t).mp (ff.input_mem_of_pairMember tc)).1.1 (fun i b =>
@@ -75,7 +75,7 @@ theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
       have pw : M.CardinalLessOrEqual I P ω := by
         obtainₛ g, gg := ⟪P ↪ E⟫ using I via (fun s sp => (es s).mpr ⟨m, mw, (ps s).mp sp⟩)
         balance [ZF.exists_compositionInjection] via [ew]
-      obtain ⟨j, L, g, ij, jl, gg, hit, sub⟩ := nv_binary_step_l I Z hw reg wk mat xi ia pw nm zo letters ps ss ff hits
+      obtain ⟨j, L, g, ij, jl, gg, hit, sub⟩ := fillₛ nv_binary_step_l via []
       obtain ⟨q, qq⟩ := I.total j g
       refine ⟨q, (sat R q).mpr ⟨n, hist.1.2.2, ⟨j, g, L, S, qq, jl, ss, gg, hit⟩, ?_⟩⟩
       intro k r kr
@@ -87,7 +87,7 @@ theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
         refine ⟨a, f', j, g, ra, qq, (mat.sequence.1.mem ((mat.sequence.2.2 j).mpr ⟨L, jl⟩)).transitive i ij a ab, ?_⟩
         intro s B t C sb tc st
         obtainₛ u, ut := ⟪t ↾ m⟫ using I
-        have uf := ut.isSetFunctionFromTo ((ss t).mp (gg.1.input_mem_of_pairMember tc))
+        have uf := ut.isSetFunctionFromTo ((ss t).mp (by chaseₛ))
           (fun x hx => (nm x).mpr (Or.inl hx))
         obtain ⟨U, _, uu⟩ := ff.1.2.2 u ((ps u).mpr uf)
         balance [fe_subset_trans_l, (sub u U t C uu tc ut),
@@ -96,7 +96,7 @@ theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
         subst k
         have eq := hist.1.2.1.2 m r p kr mp
         subst r
-        exact ⟨i, f, j, g, pp, qq, ij, sub⟩)
+        balance via [])
   exact ⟨H, hr.1, fun _ _ np => (read hr np).1, fun n _ p _ nm np mq => (read hr mq).2 n p nm np⟩
 
 end YesMetaZFC.SetTheory.Topology

@@ -27,8 +27,7 @@ set_predicate Spred_d / spred_m (c X A R) in M using I :=
 theoremₛ spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) :
     ∃ c R, Spred_d I c X A R := by
   let φ : BinarySchema 1 := {
-    code := closedₛ .disj (.mem (.bound 1) .newest)
-      (.conj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) (.bound 2))) }
+    code := closedₛ set! (y x z) ⟪x ∈ y ∨ x = y ∧ x ∈ z⟫ }
   obtain_dep ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
   refine ⟨c, R, hc, hA, fun x y => (hr x y).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)⟩
   simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
@@ -55,7 +54,7 @@ set_predicate Smap_assign_d / smap_assign_m (ω j f g) in M using I :=
 theoremₛ smap_assign_exists_l (hZF) {ω X Y j f}
     (hj : M.IsSetFunctionFromTo I j X Y) (hf : M.IsSetFunctionFromTo I f ω X) :
     ∃ g, M.IsSetFunctionFromTo I g ω Y ∧ Smap_assign_d I ω j f g := by
-  obtainₛ g, hg, he := ⟪j ∘ f⟫ via hf, hj
+  obtainₛ g, hg, he := ⟪j ∘ f⟫
   exact ⟨g, hg, fun n hn x y hx hy => (he n y).mpr ⟨hn, x, hx, hy⟩⟩
 
 noncomputable def Smap_d (ω c d X Y j : M.Domain) : Prop := M.IsSetInjectionFromTo I j X Y ∧
@@ -86,7 +85,7 @@ theoremₛ Smap_d.ssat_l (hE) {ω c d X R Y S E K j n F r f g}
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hA : M.IsFunctionSpace I E ω X)
     (hB : M.IsFunctionSpace I K ω Y) (hf : M.mem f E) (hg : M.mem g K) (hfg : Smap_assign_d I ω j f g) :
     Ssat_d I X R E F n r f ↔ Ssat_d I Y S K F n r g := by
-  obtain_dep ⟨a, ha⟩ := I.total F r
+  obtainₛ a from I.total F r
   have hc : Sformula_d I ω a n F r := ⟨ha, hF, hr⟩
   obtain_dep ⟨C, hC, hh⟩ := h.2
   exact (satisfies_decode_l I hE hX hc hA).symm.trans
@@ -107,11 +106,11 @@ theoremₛ smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
     fun x y z hx hy => ((he x z).mp hx).2.trans ((he y z).mp hy).2.symm⟩
   refine ⟨hi, C, hC, fun a f g _ hf hg hh => ?_⟩
   have eq : f = g := hf.1.1.eq_of_pairMember_iff ext hg.1.1 (fun n x => ⟨fun hx => ?_, fun hx => ?_⟩)
-  · exact eq ▸ Iff.rfl
-  · exact hh n (hf.input_mem_of_pairMember hx) x x hx ((he x x).mpr ⟨hf.output_mem_of_pairMember hx, rfl⟩)
-  · obtain_dep ⟨y, hy, hny⟩ := hf.2.2 n (hg.input_mem_of_pairMember hx)
-    have hng := hh n (hg.input_mem_of_pairMember hx) y y hny ((he y y).mpr ⟨hy, rfl⟩)
-    exact hg.1.2 n y x hng hx ▸ hny
+  · balance [eq]
+  · exact hh n (by chaseₛ) x x hx ((he x x).mpr ⟨by chaseₛ, rfl⟩)
+  · chaseₛ [hf, (hg.input_mem_of_pairMember hx)] at n as ⟨y, hy, hny⟩
+    have hng := hh n (by chaseₛ) y y hny ((he y y).mpr ⟨hy, rfl⟩)
+    balance [hg.1.2]
 
 /-- 实际恒等图及其全内部初等性，同时保留逐点图方程。 -/
 theoremₛ smap_identity_l (hZF) {ω X c} (hω : M.IsOmega ω) :
@@ -119,7 +118,7 @@ theoremₛ smap_identity_l (hZF) {ω X c} (hω : M.IsOmega ω) :
   obtainₛ j, hj, hj' := ⟪x ∈ X ↦ y ∈ X | x = y⟫ using I
   have he x y : M.PairMember I x y j ↔ M.mem x X ∧ x = y :=
     hj' x y
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtainₛ C from scode_exists_l I hZF hω
   exact ⟨j,smap_identity_of_graph_l I hZF.1 hC hj he,he⟩
 
 /-- 恒等图给出每个实际带谓词集合结构的初等嵌入实例。 -/
@@ -148,8 +147,8 @@ theoremₛ smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ Y⟫ using I
   have hi : Function.Injective v := fun i r h => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv r))
   obtain_dep ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
@@ -167,8 +166,8 @@ theoremₛ Smap_d.relation_l (hZF) {ω c d X R Y S j x y x' y'}
     M.PairMember I x y R ↔ M.PairMember I x' y' S := by
   exact smap_source_l I hZF hω hm hn hj (n := 2)
     (.mem (.bound (Fin.succ 0)) .newest) ⟨rfl, rfl⟩
-    envₛ[⟨y, hj.1.1.input_mem_of_pairMember hy⟩, ⟨x, hj.1.1.input_mem_of_pairMember hx⟩]
-    envₛ[⟨y', hj.1.1.output_mem_of_pairMember hy⟩, ⟨x', hj.1.1.output_mem_of_pairMember hx⟩] (Fin.cases hy (fun _ => hx))
+    envₛ[⟨y, by chaseₛ⟩, ⟨x, by chaseₛ⟩]
+    envₛ[⟨y', by chaseₛ⟩, ⟨x', by chaseₛ⟩] (by rowₛ)
 
 /-- 隶属结构之间的完整初等图反映实际隶属关系。 -/
 theoremₛ Smap_d.member_l (hZF) {ω c d X R Y S j x y x' y'}
@@ -194,7 +193,7 @@ theoremₛ Smap_d.project_l (hZF : M.Models ZF) {ω c d X Y R S j} (hw : M.IsOme
       Pe_d f ∧ ∀ x, M.PairMember I x.val (f x).val j := by
   have values (x : (smdl_structure_l I (R := R) mx.2.1).Domain) :
       ∃ y : (smdl_structure_l I (R := S) my.2.1).Domain, M.PairMember I x.val y.val j := by
-    obtain_dep ⟨y, hy, xy⟩ := map.1.1.2.2 x.val x.property
+    chaseₛ [map.1, x.property] at x.val as ⟨y, hy, xy⟩
     exact ⟨⟨y, hy⟩, xy⟩
   obtain_dep ⟨f, values⟩ := Classical.axiomOfChoice values
   exact ⟨f, fun φ hc ρ => smap_source_l I hZF hw mx my map φ hc ρ (image_env_l f ρ)
@@ -249,9 +248,9 @@ noncomputable def spred_core_l : {n : Nat} → Formula 0 n → Formula 1 n
 theoremₛ spred_core_closed_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (spred_core_l φ).FreeClosed := by
   induction φ <;> simp only [spred_core_l, Definitional.Formula.FreeClosed] at hφ ⊢
   case atom _ h _ => have h : (0 : Nat) < 0 := h; omega
-  case mem s t => exact ⟨hφ, hφ.2, hφ.1⟩
+  case mem s t => balance [hφ.2, hφ.1]
   case neg φ ih | forallE φ ih | existsE φ ih => exact ih hφ
-  case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh => exact ⟨ih hφ.1, jh hφ.2⟩
+  case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh => balance [hφ.1, hφ.2]
 
 theoremₛ spred_core_sat_l (hKP) .. (h)
     (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (φ)
@@ -265,7 +264,7 @@ theoremₛ spred_core_sat_l (hKP) .. (h)
   case atom _ ht _ => have ht : (0 : Nat) < 0 := ht; omega
   case mem s t => balance [spred_mem_l, (s.eval ρ).property, (t.eval ρ).property]
   case neg φ ih => exact not_congr (ih ρ)
-  case conj φ ψ ih jh => exact and_congr (ih ρ) (jh ρ)
+  case conj φ ψ ih jh => balance [and_congr]
   case disj φ ψ ih jh => balance [or_congr, ih, jh]
   case imp φ ψ ih jh => balance [imp_congr, ih, jh]
   case iff φ ψ ih jh => balance [iff_congr, ih, jh]
@@ -307,7 +306,7 @@ theoremₛ spred_delta_l (hZF) {ω X A Y B j} (hω h) (hX : M.TransitiveSet X) (
     by transferₛ via hX
   have hs : Formula.satisfies η' φ ↔ Formula.satisfies η φ :=
     by transferₛ via hY
-  exact hr.symm.trans (tr.trans hs)
+  balance [hr.symm.trans]
 
 attribute [transfer_link] spred_delta_l spred_source_l
 
@@ -322,23 +321,23 @@ theoremₛ spred_forall_delta_l (hZF) {ω X A Y B j} (hω h hX hY)
   let hn : Nonempty {x // M.mem x X} := ⟨⟨x, hxX⟩⟩
   let hm : Nonempty {x // M.mem x Y} := ⟨⟨y, hyY⟩⟩
   let ρ' : Env (rt_model_l X hn) n :=
-    ⟨fun i => ⟨ρ.bound i, hj.1.1.input_mem_of_pairMember (hp i)⟩, fun _ => ⟨x, hxX⟩⟩
+    ⟨fun i => ⟨ρ.bound i, by chaseₛ⟩, fun _ => ⟨x, hxX⟩⟩
   let η' : Env (rt_model_l Y hm) n :=
-    ⟨fun i => ⟨η.bound i, hj.1.1.output_mem_of_pairMember (hp i)⟩, fun _ => ⟨y, hyY⟩⟩
+    ⟨fun i => ⟨η.bound i, by chaseₛ⟩, fun _ => ⟨y, hyY⟩⟩
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hx, hy, hj⟩ hn hm (.forallE φ)
     (by simpa only [Definitional.Formula.FreeClosed] using hf) ρ' η' hp
   have hr (a : (rt_model_l X hn).Domain) : Formula.satisfies (ρ'.push a) φ ↔ Formula.satisfies (ρ.push a.val) φ :=
-    (rt_model_delta_l hX hn hd _).trans (Formula.closed_env_l φ hf (by funext i; exact Fin.cases rfl (fun _ => rfl) i))
+    (rt_model_delta_l hX hn hd _).trans (Formula.closed_env_l φ hf (by funext i; revert i; rowₛ))
   have hs (b : (rt_model_l Y hm).Domain) : Formula.satisfies (η'.push b) φ ↔ Formula.satisfies (η.push b.val) φ :=
-    (rt_model_delta_l hY hm hd _).trans (Formula.closed_env_l φ hf (by funext i; exact Fin.cases rfl (fun _ => rfl) i))
+    (rt_model_delta_l hY hm hd _).trans (Formula.closed_env_l φ hf (by funext i; revert i; rowₛ))
   simp only [Formula.satisfies_forall_iff] at tr
   exact ⟨fun h y hy => (hs ⟨y, hy⟩).mp (tr.mp (fun x => (hr x).mpr (h x.val x.property)) ⟨y, hy⟩),
     fun h x hx => (hr ⟨x, hx⟩).mp (tr.mpr (fun y => (hs y).mpr (h y.val y.property)) ⟨x, hx⟩)⟩
 
 theoremₛ spred_predicate_l (hZF) {ω X A Y B j x y} (hω h) (hp : M.PairMember I x y j) : M.mem x A ↔ M.mem y B := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
-  let x' : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨x, hj.1.1.input_mem_of_pairMember hp⟩
-  let y' : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨y, hj.1.1.output_mem_of_pairMember hp⟩
+  let x' : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨x, by chaseₛ⟩
+  let y' : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨y, by chaseₛ⟩
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj (n := 1) (.mem (.bound 0) (.bound 0))
     (by simp [Definitional.Formula.FreeClosed]) ⟨fun _ => x', fun _ => x'⟩ ⟨fun _ => y', fun _ => y'⟩ (fun _ => hp)
   simp only [Formula.satisfies_mem_iff] at tr
@@ -350,9 +349,7 @@ theoremₛ spred_transitive_l (hZF) {ω X A Y B j} (hω h hY) (hA : M.Transitive
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   obtain_dep ⟨x, hxX⟩ := hx.1.2.1
   obtain_dep ⟨y, hyY⟩ := hy.1.2.1
-  let φ : Formula 1 0 := .forallE (.forallE (.imp
-    (.conj (.mem .newest .newest) (.conj (.mem (.bound 1) .newest) (.neg (.mem .newest (.bound 1)))))
-    (.mem (.bound 1) (.bound 1))))
+  let φ := set! ⟪∀ x y, (y ∈ y ∧ x ∈ y ∧ y ∉ x) → x ∈ x⟫
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj φ (by simp [φ, Definitional.Formula.FreeClosed])
     ⟨Fin.elim0, fun _ => ⟨x, hxX⟩⟩ ⟨Fin.elim0, fun _ => ⟨y, hyY⟩⟩ (fun i => Fin.elim0 i)
   simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -404,7 +401,7 @@ theoremₛ smap_delta_l (hZF : M.Models ZF) {ω c d X R Y S q}
     (hm) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     {n} (φ : Formula 1 n) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) q) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   exact spred_delta_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hq⟩ hX hY φ hf hd ρ η hp
 
 attribute [transfer_link] smap_delta_l smap_source_l
@@ -415,9 +412,9 @@ theoremₛ Smap_d.omega_l (hZF) {ω c d X R Y S q}
   obtain_dep ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
-  obtain_dep ⟨Ω, _, hωΩ⟩ := hq.1.1.2.2 ω hωX
+  chaseₛ [hq.1] at ω as ⟨Ω, _, hωΩ⟩
   have transfer := smap_delta_l I hZF hω hX hY hm hn hq (n := 1) (omega0_m (.bound 0))
-    (by simp -implicitDefEqProofs) (omega0_delta_l _) ⟨fun _ => ω, fun _ => ω⟩ ⟨fun _ => Ω, fun _ => Ω⟩ (fun _ => hωΩ)
+    (by closedₛ) (omega0_delta_l _) ⟨fun _ => ω, fun _ => ω⟩ ⟨fun _ => Ω, fun _ => Ω⟩ (fun _ => hωΩ)
   simp only [omega0_sat_l hZF.1] at transfer
   have hΩ := transfer.mp ⟨hω.1, fun n hn => (finite n).mp hn⟩
   have eq := hZF.1.eq_of_same_members Ω ω (fun n =>
@@ -446,17 +443,13 @@ theoremₛ spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t'}
     (trace : ∀ x, M.mem x t ↔ M.mem x D ∧ M.mem x A) :
     ∀ y, M.mem y t' ↔ M.mem y D' ∧ M.mem y B := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
-  let φ : Formula 1 2 := .forallE (.iff
-    (.conj (.mem .newest (.bound 1)) (.neg (.mem (.bound 1) .newest)))
-    (.conj (.conj (.mem .newest (.bound 2)) (.neg (.mem (.bound 2) .newest)))
-      (.mem .newest .newest)))
-  let D₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨D, hj.1.1.input_mem_of_pairMember hD⟩
-  let t₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨t, hj.1.1.input_mem_of_pairMember ht⟩
-  let D₁ : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨D', hj.1.1.output_mem_of_pairMember hD⟩
-  let t₁ : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨t', hj.1.1.output_mem_of_pairMember ht⟩
+  let φ := set! (x y) ⟪∀ z, z ∈ x ∧ x ∉ z ↔ (z ∈ y ∧ y ∉ z) ∧ z ∈ z⟫
+  let D₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨D, by chaseₛ⟩
+  let t₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨t, by chaseₛ⟩
+  let D₁ : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨D', by chaseₛ⟩
+  let t₁ : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨t', by chaseₛ⟩
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj φ (by simp [φ, Definitional.Formula.FreeClosed])
-    ⟨Fin.cases t₀ (fun _ => D₀), fun _ => t₀⟩ ⟨Fin.cases t₁ (fun _ => D₁), fun _ => t₁⟩
-    (Fin.cases ht (fun _ => hD))
+    envₛ[t₀, D₀] envₛ[t₁, D₁] (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff] at tr
   have read (x : (smdl_structure_l I (R := R) hx.1.2.1).Domain) :=

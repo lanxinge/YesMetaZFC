@@ -88,8 +88,8 @@ private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
   let I := kp_pair_l k
   have f := h.bij_l k om
   have j := g.bij_l k on
-  obtainₛ U, inv, iu := ⟪invₛ(G)⟫ via j
-  obtainₛ V, fn, comp := ⟪U ∘ L⟫ via f.1.1, inv.1.1
+  obtainₛ U, inv, iu := ⟪invₛ(G)⟫
+  obtainₛ V, fn, comp := ⟪U ∘ L⟫
   have values {i q : M.Domain} (iv : Rd_entry_d i q V) : ∃ a, Rd_entry_d i a L ∧ Rd_entry_d q a G := by
     obtain_dep ⟨_, a, ia, aq⟩ := (comp i q).mp iv
     exact ⟨a, ia, (iu a q).mp aq⟩
@@ -99,7 +99,7 @@ private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
     · intro i j q r iv jv
       obtain_dep ⟨a, ia, qa⟩ := values iv
       obtain_dep ⟨b, jb, rb⟩ := values jv
-      exact (h.desc_l ia jb).trans (g.desc_l qa rb).symm
+      balance [h.desc_l, g.desc_l]
   have fixed {i q : M.Domain} (iv : Rd_entry_d i q V) : i = q :=
     mc_fixed_transitive_l K om.transitive (fun _ h => h) (fn.input_mem_of_pairMember iv) (mc.canonical_l K on.transitive iv)
   have eq : m = n := Z.1.eq_of_same_members m n fun i => ⟨fun hi => by
@@ -120,7 +120,7 @@ private theoremₛ Ra_si_head_d.unique_l (Z) {p e B f D : M.Domain}
     · exact eq.symm
   subst f
   refine ⟨rfl, Z.1.eq_of_same_members B D (fun b => ?_)⟩
-  chaseₛ [g.2.2, h.2.2]
+  balance via [g.2.2, h.2.2]
 
 private theoremₛ Ra_si_number_d.decode_l (Z) {W e z i} (h : Ra_si_number_d W e z i) :
     ∃ a b, Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) z i a b e := by
@@ -165,6 +165,6 @@ theoremₛ Ra_si_name_d.output_l {A T W p x} (h) :
     M.TransitiveSet T ∧ M.mem x T := by
   obtain_dep ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, trace, row⟩ := h
-  exact ⟨trace.1.trans, (trace.1.at_l row.pc_l).2.2.1⟩
+  balance [trace.1.trans, trace.1.at_l, row.pc_l]
 
 end YesMetaZFC.SetTheory.InnerModel

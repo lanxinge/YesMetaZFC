@@ -8,15 +8,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def cl_common_eval_m {d n m} (φ : Formula 1 (n+m)) (Y s : Term d)
+private noncomputable defₛ cl_common_eval_m {d n m} (φ : Formula 1 (n+m)) (Y s : Term d)
     (f : Fin n → Term d) (a : Fin m → Term d) : Formula 1 d :=
   let v : Fin n → Term (d+n) := fun i => .bound ⟨i.val,by omega⟩
   let lift := rt_lift_m n
   rt_bexists_m n Y <| .conj (rb_conj_m (fun i => rd_entry0_m (lift s) (v i) (lift (f i))))
     (lr_rel_m φ (lift Y) (Fin.addCases v (fun i => lift (a i))))
 
-private theoremₛ cl_common_eval_delta_l {d n m} (φ : Formula 1 (n+m)) (Y s : Term d)
-    (f : Fin n → Term d) (a : Fin m → Term d) : (cl_common_eval_m φ Y s f a).IsDelta0 := by
+private theoremₛ cl_common_eval_delta_l .. (φ Y s f a) : (cl_common_eval_m φ Y s f a).IsDelta0 := by
   have conj {k : Nat} (g : Fin k → Formula 1 (d+n)) (hg : ∀ j, (g j).IsDelta0) : (rb_conj_m g).IsDelta0 := by
     induction k with
     | zero => exact .truth
@@ -37,8 +36,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 各点的赋值用同一批实际函数读取。只有公式的量词被限制在旧行中。 -/
-noncomputable def Cl_point_truth_d {Y R : M.Domain} (ne : ∃ y, M.mem y Y) {n m}
-    (φ : Formula 1 (n+m)) (f : Fin n → M.Domain) (a : Fin m → (smdl_structure_l I (R := R) ne).Domain)
+noncomputable defₛ Cl_point_truth_d {Y R} (ne : ∃ y, M.mem y Y) {n m}
+    (φ) (f : Fin n → M.Domain) (a : Fin m → (smdl_structure_l I (R := R) ne).Domain)
     (s : M.Domain) : Prop :=
   let L := smdl_structure_l I (R := R) ne
   ∃ v : Fin n → L.Domain, (∀ i, Rd_entry_d s (v i).val (f i)) ∧
@@ -83,8 +82,7 @@ private theoremₛ cl_common_eval_sat_l .. {Y R c} (src : Smem_d I c Y R)
 /-- 有限批代表与原载体同处一个工作行时，有界分离产生精确的逐点真值集。 -/
 theoremₛ cl_common_truth_inside_l {ω δ Y R c W S d κ J Q}
     (src tr) (work : Co_row_d Z ω d W S κ J Q)
-    (yW : M.mem Y W) (dW : M.mem δ W) {n m} (φ closed)
-    (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) W)
+    (yW : M.mem Y W) (dW : M.mem δ W) {n m} (φ closed f) (hf : ∀ i, M.mem (f i) W)
     (a : Fin m → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     ∃ A, M.mem A W ∧ ∀ s, M.mem s A ↔ M.mem s δ ∧ Cl_point_truth_d Z src.1.2.1 φ f a s := by
   let ψ : Delta0UnarySchema (n+m+2) := {
@@ -143,7 +141,7 @@ theoremₛ cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B} (hw : M.IsOme
   obtain_dep ⟨g,gw,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory ψ.toBinarySchema ψ.delta0
     ρ args dW yW (fun s sd => by
       by_cases sb : M.mem s B
-      · obtain_dep ⟨x,hx⟩ := total s sd sb
+      · obtainₛ x from total s sd sb
         exact ⟨x.val,x.property,(sat s x).mpr (.inl ⟨sb,hx⟩)⟩
       · exact ⟨z,zy,(sat s ⟨z,zy⟩).mpr (.inr ⟨sb,rfl⟩)⟩)
   exact ⟨g,gw,fn,fun s x sb sx => (((sat s x).mp (read s x.val sx)).resolve_right (fun h => h.1 sb)).2⟩
@@ -159,7 +157,7 @@ theoremₛ cl_work_cover_chain_l (CM : M.Models ZFC) {ω Ω z δ a E F N J X}
   intro v hv
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨j,W,jw,jW,own⟩ := cl_chain_finite_row_l (ZF.modelsKP Z) (hw.isOrdinal (ZF.modelsKP Z)) ⟨i,iw⟩
+  obtain_dep ⟨j,W,jw,jW,own⟩ := cl_chain_finite_row_l K (hw.isOrdinal K) ⟨i,iw⟩
     h.models.1 h.models.2 h.union (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) v hv
   obtain_dep ⟨V,jV⟩ := (h.ideals.2 j).mp jw
   obtain_dep ⟨d,S,Q,row,_⟩ := h.theory j W V jW jV
@@ -181,7 +179,7 @@ theoremₛ cl_common_truth_l {ω δ X Y R c} (cover : Cl_work_cover_d Z ω δ X)
     exact hf i)
   obtain_dep ⟨A,aW,read⟩ := cl_common_truth_inside_l Z src tr row (own Y (by simp)) (own δ (by simp)) φ closed f
     (fun i => own (f i) (by simp)) a
-  exact ⟨A,sub A aW,read⟩
+  balance via []
 
 theoremₛ cl_common_witness_l {ω δ X Y R c B} (hw cover src tr yX dX) (bX : M.mem B X)
     {n} (φ closed f hf total) :
@@ -200,6 +198,6 @@ theoremₛ cl_common_witness_l {ω δ X Y R c B} (hw cover src tr yX dX) (bX : M
     exact hf i)
   obtain_dep ⟨g,gW,fg,read⟩ := cl_common_witness_inside_l Z hw src tr row (own Y (by simp)) (own δ (by simp))
     (own B (by simp)) φ closed f (fun i => own (f i) (by simp)) total
-  exact ⟨g,sub g gW,fg,read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

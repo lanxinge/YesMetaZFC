@@ -17,58 +17,58 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def FormulaReflects {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
+noncomputable defₛ FormulaReflects {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
     (body : SetOpenFormula free) : Prop :=
   (body.satisfies env → ProvableCode 𝒩 (formula 𝒩 values body)) ∧
-  (¬ body.satisfies env → ProvableCode 𝒩 (formula 𝒩 values (.neg body)))
+  (¬ body.satisfies env → ProvableCode 𝒩 (formula 𝒩 values (¬ₘ body)))
 
-noncomputable def polarity {bound free : SetContext} (positive : Bool) (body : SetFormula bound free) : SetFormula bound free :=
-  if positive then body else .neg body
+noncomputable defₛ polarity {bound free} (positive : Bool) (body : SetFormula bound free) : SetFormula bound free :=
+  if positive then body else ¬ₘ body
 
-noncomputable def atomicBody {bound free : SetContext} (membership : Bool) (left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ atomicBody {bound free} (membership : Bool) (left right : SetTerm bound free) : SetFormula bound free :=
   if membership then left ∈ₘ right else left ≐ₘ right
 
-noncomputable def liftTwo {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: free) :=
+noncomputable defₛ liftTwo {free} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: free) :=
   (input.weakenFree SetSort.set).weakenFree SetSort.set
 
-theoremₛ liftTwo_code {free} (values : Nat → 𝒩.Carrier .set)
-    (first second : 𝒩.Carrier .set) (input : SetOpenTerm free) :
+theoremₛ liftTwo_code .. (values)
+    (first second : 𝒩.Carrier .set) (input) :
     term 𝒩 (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)) (liftTwo input) =
       term 𝒩 values input := by
   simp only [liftTwo, term, ObjectCodeInstantiation.term_weakenFree]
 
-noncomputable def atomicLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
-  liftTwo left ≐ₘ (.fvar (.there .here))
-noncomputable def atomicRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
-  liftTwo right ≐ₘ (.fvar .here)
-noncomputable def atomicPremise {free : SetContext} (membership positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
-  polarity positive (atomicBody membership (.fvar (.there .here)) (.fvar .here))
-noncomputable def atomicResult {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable defₛ atomicLeft {free} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+  liftTwo left ≐ₘ vₘ[.there .here]
+noncomputable defₛ atomicRight {free} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+  liftTwo right ≐ₘ vₘ[.here]
+noncomputable defₛ atomicPremise {free : SetContext} (membership positive) : SetOpenFormula (.set :: .set :: free) :=
+  polarity positive (atomicBody membership vₘ[.there .here] vₘ[.here])
+noncomputable defₛ atomicResult {free} (membership positive left right) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (atomicBody membership (liftTwo left) (liftTwo right))
 
-theoremₛ atomic_transport_derives {free} (membership positive : Bool) (left right : SetOpenTerm free) :
-    Derives intrinsic_zfc_theory [] (.imp (atomicLeft left) (.imp (atomicRight right)
+theoremₛ atomic_transport_derives {free} (membership positive left right) :
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (atomicLeft left) (.imp (atomicRight right)
       (.imp (atomicPremise membership positive) (atomicResult membership positive left right)))) := by
   apply Derives.imp_intro
   apply Derives.imp_intro
   apply Derives.imp_intro
   let Γ : Context signature (.set :: .set :: free) :=
     [atomicPremise membership positive, atomicRight right, atomicLeft left]
-  have hLeft : Derives intrinsic_zfc_theory Γ (atomicLeft left) := by
+  have hLeft : Γ ⊢ₘ[intrinsic_zfc_theory] (atomicLeft left) := by
     balance [Derives.assumption, List.mem_cons_of_mem, List.mem_cons_self]
-  have hRight : Derives intrinsic_zfc_theory Γ (atomicRight right) :=
-    Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
+  have hRight : Γ ⊢ₘ[intrinsic_zfc_theory] (atomicRight right) :=
+    Derives.assumption (by table_mem)
   let firstBody : SetFormula [.set] (.set :: .set :: free) :=
-    polarity positive (atomicBody membership (.bvar .here) (.fvar .here))
+    polarity positive (atomicBody membership bₘ[.here] vₘ[.here])
   let secondBody : SetFormula [.set] (.set :: .set :: free) :=
-    polarity positive (atomicBody membership ((liftTwo left).weakenBound SetSort.set) (.bvar .here))
-  have hStart : Derives intrinsic_zfc_theory Γ
-      (firstBody.instantiateTop (.fvar (.there .here))) := by
+    polarity positive (atomicBody membership ((liftTwo left).weakenBound SetSort.set) bₘ[.here])
+  have hStart : Γ ⊢ₘ[intrinsic_zfc_theory]
+      (firstBody.instantiateTop vₘ[.there .here]) := by
     cases membership <;> cases positive <;>
-      exact Derives.assumption List.mem_cons_self
+      derive_prop
   have hMiddle := Derives.eq_subst (body := firstBody) (Derives.eq_symm hLeft) hStart
-  have hMiddle' : Derives intrinsic_zfc_theory Γ
-      (secondBody.instantiateTop (.fvar .here)) := by
+  have hMiddle' : Γ ⊢ₘ[intrinsic_zfc_theory]
+      (secondBody.instantiateTop vₘ[.here]) := by
     cases membership <;> cases positive <;>
       simpa only [firstBody, secondBody, polarity, atomicBody, membership_formula,
         Bool.false_eq_true, ite_false, ite_true, Formula.instantiateTop_neg,
@@ -93,7 +93,7 @@ theoremₛ atomic_code .. (values membership positive left right) :
   cases membership <;> cases positive <;> rfl
 
 theoremₛ atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    {free : SetContext} (env values) (hv : NumeralValues 𝒩 values)
     (membership positive left right)
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right)
     {first second : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
@@ -103,7 +103,7 @@ theoremₛ atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (polarity positive (atomicBody membership (.fvar .here) (.fvar (.there .here)) : SetOpenFormula [.set,.set])))) :
     ProvableCode 𝒩 (formula 𝒩 values (polarity positive (atomicBody membership left right))) := by
   let extended := ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)
-  have he := numeralValues_prepend (numeralValues_prepend hv hl.1 hf hFirst) hr.1 hs hSecond
+  haveₛ he := numeralValues_prepend via [numeralValues_prepend hv hl.1 hf hFirst, hr.1]
   have hL : formula 𝒩 extended (atomicLeft left) = termEqualityCode 𝒩 values left first := by
     change node 𝒩 3 [term 𝒩 extended (liftTwo left), first] = _
     rw [liftTwo_code]; rfl
@@ -112,7 +112,7 @@ theoremₛ atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     rw [liftTwo_code]; rfl
   have hP : formula 𝒩 extended (atomicPremise (free := free) membership positive) =
       formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second))
-        (polarity positive (atomicBody membership (.fvar .here) (.fvar (.there .here)) : SetOpenFormula [.set,.set])) := by
+        (polarity positive (atomicBody membership vₘ[.here] vₘ[.there .here] : SetOpenFormula [.set,.set])) := by
     simp only [atomicPremise, atomic_code]; rfl
   have hC : formula 𝒩 extended (atomicResult membership positive left right) =
       formula 𝒩 values (polarity positive (atomicBody membership left right)) := by

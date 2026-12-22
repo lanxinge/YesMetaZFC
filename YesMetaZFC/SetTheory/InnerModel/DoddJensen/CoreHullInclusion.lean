@@ -28,7 +28,7 @@ set_predicate Dj_hull_incl_d / dj_hull_incl_m (X Y f) in M using p.1,(kp_pair_l 
     ∀ x y, rd_entry0_sat_l(x,y,f) ↔ ∃ z ∈ X, mc_value_sat_l(X,z,x) ∧ mc_value_sat_l(Y,z,y)⟫
 
 omit hw in
-theoremₛ Dj_hull_incl_d.unique_l {p : M.Models KP}
+theoremₛ Dj_hull_incl_d.unique_l {p}
     (h : Dj_hull_incl_d p X Y f) (h' : Dj_hull_incl_d p X Y g) : f = g :=
   Structure.IsSetRelation.eq_of_pairMember_iff p.1 (𝕀 := kp_pair_l p) h.1 h'.1
     (fun x y => (h.2 x y).trans (h'.2 x y).symm)
@@ -59,8 +59,8 @@ theoremₛ Dj_hull_code_d.inclusion_l (h' : Dj_hull_code_d k ω Y V d T g j)
     ∃ r, M.mem r H.val ∧ Dj_hull_incl_d k X Y r ∧ Fn0_d U T r := by
   have xi := (fn0_of_function_l k h.inverse.1.1).mono_target_l sub
   obtain_dep ⟨r,cr,comp⟩ := h.carrier.comp_l Z hw sn.1 h'.carrier h.backward h'.forward xi h'.collapse.function
-  have uh := h.mem_l C hw reg vt hh sm
-  have th := h'.mem_l C hw reg vt hh sn
+  haveₛ uh := h.mem_l via []
+  haveₛ th := h'.mem_l via []
   have fn := dj_function_read_l Z hw (a := ⟨U,h.carrier⟩) (b := ⟨T,h'.carrier⟩) (h := ⟨r,cr⟩) comp.1
   have rh := ZFC.h_function_l (dj_core_zfc_l C hw) (dj_core_omega_l Z hw) reg wt hh (D := ⟨U,h.carrier⟩) uh
     (fn.mono_target_l J (ZF.h_transitive_l J W hh ⟨T,h'.carrier⟩ th))

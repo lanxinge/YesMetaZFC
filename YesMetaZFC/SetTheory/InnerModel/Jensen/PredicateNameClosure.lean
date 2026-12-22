@@ -28,10 +28,10 @@ theoremₛ rnm_hull_l (X B p V : M.Domain) : ∃ H, Rnm_hull_d k X B p V H := by
   obtainₛ H,read := ⟪y ∈ X | ∃ w ∈ V, Rnm_name_d(X,B,p,w,y)⟫
   exact ⟨H,read⟩
 
-theoremₛ Rnm_hull_d.sub_l {l : M.Models KP} (h : Rnm_hull_d l X B p V H) : M.MemberSubset H X :=
+theoremₛ Rnm_hull_d.sub_l {l} (h : Rnm_hull_d l X B p V H) : M.MemberSubset H X :=
   fun y yh => ((h y).mp yh).1
 
-theoremₛ Rnm_hull_d.seed_l {l : M.Models KP} (cv : Rd_closed_d V) (vx : M.MemberSubset V X)
+theoremₛ Rnm_hull_d.seed_l {l} (cv : Rd_closed_d V) (vx : M.MemberSubset V X)
     (h : Rnm_hull_d l X B p V H) : M.MemberSubset V H := by
   intro y yv
   obtain_dep ⟨w,wv,t,tv,num,tag⟩ := cv.tag_l l 0 yv
@@ -44,7 +44,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hw oa lx hs cl cv wv vx px hull
 
-theoremₛ Rnm_hull_d.unique_value_l {d} {φ : Formula 1 (d+1)} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
+theoremₛ Rnm_hull_d.unique_value_l {d} {φ} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
     (ξ : Env N₀ d) (args : ∀ i, M.mem (ξ.bound i).val H)
     (yx : M.mem y X) (test : ∀ x : N₀.Domain, Formula.satisfies (ξ.push x) φ ↔ x.val = y) :
     M.mem y H := by
@@ -71,7 +71,7 @@ theoremₛ Rnm_hull_d.unique_value_l {d} {φ : Formula 1 (d+1)} (pr : Pr_sigma1_
   exact (names j).2
 
 theoremₛ Rnm_hull_d.param_l : M.mem p H := by
-  let φ : Formula 1 2 := Formula.extensionalEq .newest (.bound 1)
+  let φ := set! (x y) ⟪x = y⟫
   let η : Env N₀ 1 := ⟨fun _ => ⟨p,px⟩,fun _ => ⟨p,px⟩⟩
   obtain_dep ⟨e,_,ew⟩ := hw.1.1
   have tr := ja_value_trans_l K lx
@@ -90,7 +90,7 @@ theoremₛ Rnm_hull_d.rud_l : Rd_closed_d H := by
   let ξ : Env N₀ 3 := ⟨Fin.cases ⟨a,sub _ ah⟩ (Fin.cases ⟨b,sub _ bh⟩ (fun _ => ⟨d,sub _ dh⟩)),
     fun _ => ⟨a,sub _ ah⟩⟩
   apply hull.unique_value_l Z hw oa lx hs cl cv wv vx px (.bounded (.pure (jc_rud_s o).delta0))
-    (pr_base_closed_l _ (jc_rud_s o).code.closed) ξ (Fin.cases ah (Fin.cases bh (fun _ => dh))) yx
+    (pr_base_closed_l _ (jc_rud_s o).code.closed) ξ (by rowₛ) yx
   intro x
   rw [pr_base_sat_l I k hs (ja_value_trans_l K lx) _ _ (jc_rud_s o).delta0]
   have read : Formula.satisfies (pr_env_l I (hs := hs) (ξ.push x)) (jc_rud_s o).code.erase ↔

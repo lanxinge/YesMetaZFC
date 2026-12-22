@@ -32,13 +32,13 @@ theoremₛ Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X}
   obtain_dep ⟨next,_,last,tw,sw,zw,kw,_,_,_⟩ := cl_limit_record_read_l Z hw Q qroot cw
   obtain_dep ⟨_,_,_,work,sep',ωW',nw',height'⟩ := h.theory j W U jw ju
   subst Y W
-  have m := next.diagram.elementary z δ (w 14) Q.c Q.D Q.R (w 11) (w 12) (w 13) zw next.first last Q.src.1 sw.1
+  haveₛ m := next.diagram.elementary via [next.first, Q.src.1, sw.1]
   let K' := m.native_models_l Z hw Q.src.1 sw.1 Q.kpD
   let D := smdl_structure_l I (R := w 13) sw.1.2.1
   have sep : Sep_schema_d D := Co_zf_core_d.separates_l (m.native_models_l Z hw Q.src.1 sw.1 Q.circle.core)
   have choice : ∀ A, ∃ ν f, D.IsOrdinal ν ∧ D.IsSetBijectionFromTo (kp_pair_l K') f ν A :=
     co_ordinal_choice_image_l Z hw Q.src.1 sw.1 m Q.kpD K' Q.circle.choice
-  obtain_dep ⟨ωW,nw,height⟩ := cl_condition_native_height_l Z hw Q tw sw m kw K'
+  obtain_dep ⟨ωW,nw,height⟩ := fillₛ cl_condition_native_height_l via []
   have δW := m.1.1.output_mem_of_pairMember kw
   have owned i : M.mem (v i) (w 12) := Rt_tuple_d.members_l vr tw ar i
   obtain_dep ⟨counts,_⟩ := cl_archive_early_count_l Z wf hw zero P cv work owned hc work.kappa_mem ωW' sep' nw' height'
@@ -51,7 +51,7 @@ theoremₛ Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X}
     exact ⟨tw (v 0) (owned 0) A bB,tw (v 0) (owned 0) f (eval.1.2.2.1.bound_l pf).2⟩
   obtain_dep ⟨β,π,f,ordβ,cut,club⟩ := cl_history_canonical_cut_l Z wf hw zero P root hist ha tip tr src zv kv
     sw tw K' δW ωW yW (owned 14) (owned 4) owns counts sep choice nw height
-  exact_pack ⟨j,w 12,β,π,f,jw,ordβ,cut,club⟩
+  balance via []
 
 /-- 对任意许可的共同正规超滤子，识别共同商的完整临界初段并给出可数序型。 -/
 theoremₛ Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U}
@@ -83,14 +83,14 @@ theoremₛ Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U}
         have bound : Id_bounded_d k v := fun x hx => (smem_member_l I src.model.1 src.model.2 x v).mpr
           (src.bounded x.val ((smem_member_l I src.model.1 src.model.2 x k).mp hx))
         exact_pack ⟨c,R,src.transitive,src.model,src.kp,sep,k,v,rfl,lim,src.ideal.1,bound,src.normal,fun A => avoid j V A jv⟩)
-      (Cl_limit_row_table_d.cuts_l CM wf hw zero ef h) ultra sub norm
+      (fillₛ Cl_limit_row_table_d.cuts_l via []) ultra sub norm
   have support : M.MemberSubset Θ X := by
     intro x hx
     obtain_dep ⟨θ,hθ,xt⟩ := (un x).mp hx
     obtain_dep ⟨j,D,jd,r⟩ := (heights θ).mp hθ
     exact (h.union x).mpr ⟨j,(h.models.2 j).mpr ⟨D,jd⟩,D,jd,((r x).mp xt).1⟩
-  obtainₛ f, hf := ⟪Θ ↪ X⟫ using I via support
-  obtain_dep ⟨g,hg⟩ := h.count
+  obtainₛ f, hf := ⟪Θ ↪ X⟫ using I
+  obtainₛ g from h.count
   exact_pack ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso,
     ZF.exists_compositionInjection Z I hf hg⟩
 
@@ -107,8 +107,8 @@ theoremₛ Cl_limit_row_table_d.critical_l {ω Ω z δ a E F N J X i Y L p}
       (∀ n y, Rd_entry_d n y k ↔ M.mem n δ ∧ y = δ) ∧
       (∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e ∧ M.CardinalLessOrEqual I Θ ω := by
-  obtain_dep ⟨_,U,_,pu,sub,ultra,norm,avoid⟩ := Cl_limit_row_table_d.seed_l CM hw h iy il py pos
-  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,rest⟩ := Cl_limit_row_table_d.initial_l CM wf hw zero ef h sub ultra norm avoid
-  exact_pack ⟨U,W,R,G,c,P,C,T,k,b,B,Θ,e,pu,sub,ultra,norm,avoid,rest⟩
+  obtain_dep ⟨_,U,_,pu,sub,ultra,norm,avoid⟩ := fillₛ Cl_limit_row_table_d.seed_l via []
+  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,rest⟩ := fillₛ Cl_limit_row_table_d.initial_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

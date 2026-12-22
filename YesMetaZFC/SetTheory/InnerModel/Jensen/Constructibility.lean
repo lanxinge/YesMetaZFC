@@ -33,8 +33,8 @@ theoremₛ l_rel_sat_l (hM : M.Models KPi) .. (φ) (ρ : Env (l_model_l hM) n) :
     Formula.satisfies ρ φ ↔
       Formula.satisfies (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) (l_rel_m φ) := by
   induction φ with
-  | falsum => simp only [l_rel_m, Formula.satisfies_falsum_iff]
-  | truth => simp only [l_rel_m, Formula.satisfies_truth_iff]
+  | falsum => deep_rfl
+  | truth => deep_rfl
   | mem s t => exact l_model_delta_l hM (.mem s t) ρ
   | atom r hr ts => exact l_model_delta_l hM (.atom r hr ts) ρ
   | neg φ ih => simpa only [l_rel_m, Formula.satisfies_neg_iff] using not_congr (ih ρ)
@@ -101,7 +101,7 @@ variable {M : Structure.{u}}
 theoremₛ l_sigma1_up_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env (l_model_l hM) n)
     {x y} (h : φ.schema.denote ρ x y) :
     φ.schema.denote (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) x.val y.val := by
-  obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x y).mp h
+  obtainₛ w from (φ.sat_l ρ x y).mp h
   have h := (l_model_delta_l hM φ.matrix.delta0 (((ρ.push x).push y).push w)).mp
     ((UnarySchema.denote_iff φ.matrix.toUnarySchema ((ρ.push x).push y) w).mp hw)
   rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ((ρ.push x).push y) w,
@@ -114,7 +114,7 @@ theoremₛ l_jh_value_up_l (hM) {a Y}
     (hy : Jh_value_d (M := l_model_l hM) a Y) : Jh_value_d (M := M) a.val Y.val := by
   have h := l_sigma1_up_l hM (rc_value_s jh_op_s) (jh_env_l a) hy
   exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s jh_op_s).schema.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))).mp h
+    (by rowₛ))).mp h
 
 /-- J 内外对序数的判断一致；此处使用已证明的两个 KP 实例。 -/
 theoremₛ l_ordinal_iff_l (hM) (a : (l_model_l hM).Domain) :

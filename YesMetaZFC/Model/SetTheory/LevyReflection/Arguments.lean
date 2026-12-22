@@ -21,12 +21,12 @@ theoremₛ lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed
     | free _ => simp at ht
     | bound i => exact same i
   induction φ generalizing d k with
-  | falsum | truth => simp only [lr_rel_m,Formula.satisfies_falsum_iff,Formula.satisfies_truth_iff]
+  | falsum | truth => deep_rfl
   | mem s t =>
     simp only [lr_rel_m,Formula.satisfies_mem_iff,term ρ η e f same s closed.1,term ρ η e f same t closed.2]
   | atom r hr ts =>
     cases r <;> simp only [lr_rel_m,Formula.satisfies_atom_extensionalEq_iff,Formula.satisfies_atom_subset_iff,
-      Definitional.TermVector.get_bind,term ρ η e f same (ts 0) (closed 0),term ρ η e f same (ts 1) (closed 1)]
+      Definitional.TermVector.get_bind,(fillₛ term via [closed 0]),(fillₛ term via [closed 1])]
   | neg φ ih => exact not_congr (ih closed ρ η X Y e f sameX same)
   | conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η X Y e f sameX same) (jh closed.2 ρ η X Y e f sameX same)
   | disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
@@ -38,9 +38,9 @@ theoremₛ lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed
       (by simpa using sameX) (Fin.cases rfl (fun i => by simpa using same i))
     first
     | simp only [lr_rel_m,Formula.satisfies_existsMem_iff,sameX]
-      exact exists_congr (fun x => and_congr_right (fun _ => body x))
+      balance [exists_congr]
     | simp only [lr_rel_m,Formula.satisfies_forallMem_iff,sameX]
-      exact forall_congr' (fun x => imp_congr_right (fun _ => body x))
+      balance [forall_congr']
 
 /-- 自由闭合时，整条参数行可以在任意集合上读取，坐标无需属于该集合。 -/
 theoremₛ lr_rel_anchor_sat_l .. (φ : {body : Formula 1 n // body.FreeClosed}) (ρ X e) :

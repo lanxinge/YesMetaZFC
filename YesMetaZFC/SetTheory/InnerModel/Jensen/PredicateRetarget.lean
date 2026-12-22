@@ -15,18 +15,16 @@ theoremₛ ja_retarget_l (Z : M.Models ZF) {U a X D Y f}
   let k := ZF.modelsKP Z
   obtain_dep ⟨d, dy⟩ := ne
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp (rd_entry0_m (.bound 1) .newest (.bound 4))
-      (Formula.extensionalEq .newest (.bound 2)))
+    code := closedₛ set! (x u z R) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = u⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
-  let ρ : Env M 2 := ⟨Fin.cases Y (fun _ => f), fun _ => f⟩
+  let ρ := envₛ[Y, f]
   have read v i : φ.denote ρ v i ↔ ∀ w, M.mem w Y → Rd_entry_d i w f → w = v := by
     simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l Z.1,
       Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  obtain_dep ⟨g, gx, fg, choose⟩ := ja_uniform_l Z oa lx dx yx φ ρ
-    (Fin.cases yx (fun _ => fx)) (by
+  obtain_dep ⟨g, gx, fg, choose⟩ := ja_uniform_l Z oa lx dx yx φ ρ (by rowₛ) (by
       intro i id'
-      obtain_dep ⟨v, _, iv⟩ := fn.2.1 i id'
+      chaseₛ [fn] at i as ⟨v, _, iv⟩
       by_cases vy : M.mem v Y
       · exact ⟨v, vy, (read v i).mpr fun w _ iw => (fn0_function_l k fn).1.2 i w v iw iv⟩
       · exact ⟨d, dy, (read d i).mpr fun w wy iw =>

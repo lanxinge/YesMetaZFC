@@ -65,10 +65,10 @@ set_predicate Woodin_d / woodin0_m[𝒞] (δ) bound in M using I satisfies woodi
 
 @[simp] theoremₛ woodin0_closed_l : (woodin0_m 𝒞).FreeClosed := woodin0_m_freeClosed 𝒞
 
-noncomputable def woodin_m {d} (δ : Term d) : Formula 1 d :=
+noncomputable defₛ woodin_m {d} (δ : Term d) : Formula 1 d :=
   (woodin0_m 𝒞).bind (fun _ => δ)
 
-@[simp] theoremₛ woodin_closed_l {d} (δ : Term d) (hδ : δ.freeSupport = []) :
+@[simp] theoremₛ woodin_closed_l .. (δ) (hδ : δ.freeSupport = []) :
     (woodin_m (𝒞 := 𝒞) δ).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => hδ) _).mpr woodin0_closed_l
 
@@ -82,7 +82,7 @@ set_predicate Wd_proper_d / wd_proper_m[𝒞] () bound in M using I :=
   ⟪∀ α, Formula.satisfies_isOrdinal_iff(α) → ∃ δ, α ∈ δ ∧ woodin_sat_l(δ)⟫
 
 theoremₛ wd_proper_closed_l : (wd_proper_m 𝒞).FreeClosed := by
-  simp -implicitDefEqProofs [wd_proper_m, Definitional.Formula.FreeClosed]
+  closedₛ [wd_proper_m]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -152,7 +152,7 @@ theoremₛ wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α} (hw : M.IsOmega ω
   have values i δ (edge : M.PairMember I i δ A) := (valid i δ).mp (all i δ edge)
   obtainₛ W, range := ⟪ranₛ(A)⟫
   have bounded : M.IsSetFunctionFromTo I A ω W := ⟨fn.1,fn.2.1,fun i hi => by
-    obtain_dep ⟨δ,_,edge⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨δ,_,edge⟩
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   have ordinal δ (hδ : M.mem δ W) : M.IsOrdinal δ := by
     obtain_dep ⟨i,edge⟩ := (range δ).mp hδ
@@ -186,7 +186,7 @@ theoremₛ Wd_sequence_d.successor_l (hZF : M.Models ZF) {ω A i n} (h hw) (hi :
   rcases (succ j).mp hj with ji | eq
   · exact strongκ.1.1.transitive α (h.increasing j i α κ ji ja ik)
   · have eq := hZF.1.eq_of_same_members j i eq
-    chaseₛ [h]
+    balance via [h]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -211,7 +211,7 @@ theoremₛ wd_product_l {ω} (hw : M.IsOmega ω) (proper : Wd_proper_d I) :
   obtain_dep ⟨α,ωα,wa⟩ := proper ω (hw.isOrdinal (ZF.modelsKP hZF))
   have ha := wa
   obtain_dep ⟨_,Vα,_,_,_,strongα,rankα,_⟩ := ha
-  obtain_dep ⟨A,o,κ,sequence,empty,first,lower⟩ := wd_sequence_exists_l I hZFC hw proper strongα.1.1
+  obtain_dep ⟨A,o,κ,sequence,empty,first,lower⟩ := fillₛ wd_sequence_exists_l via [strongα.1.1]
   obtain_dep ⟨_,_,_,_,_,strongκ,_,_⟩ := sequence.woodin o κ first
   have hκ : M.IsUncountableCardinal I ω κ :=
     ⟨strongκ.1,strongκ.1.1.transitive α lower ω ωα⟩
@@ -220,7 +220,7 @@ theoremₛ wd_product_l {ω} (hw : M.IsOmega ω) (proper : Wd_proper_d I) :
     obtain_dep ⟨_,_,_,_,_,strong,_,_⟩ := sequence.woodin i ε edge
     exact ZF.v_ordinal_height_l hZF rankA strong.1.1 (rd_entry_transitive_l (v_transitive_l I rankA) hA edge).2
   have fa : M.IsSetFunctionFromTo I A ω μ := ⟨sequence.function,sequence.domain,fun i hi => by
-    chaseₛ [sequence.domain]⟩
+    balance via [sequence.domain]⟩
   obtain_dep ⟨δ,small,wd⟩ := proper μ (v_ordinal_l I rankA)
   have hd := wd
   obtain_dep ⟨_,Z,_,_,_,_,rank,_⟩ := hd
@@ -261,8 +261,8 @@ theoremₛ Woodin_d.rank_l {c U R θ} (source : Smem_d I c U R)
     balance [image_ordinal_kp_iff_l, ZF.modelsKP]
   obtain_dep ⟨ω,X,hw,above,regular,strong,rank,all⟩ := wd
   have hω := trans δ.val δ.property ω above
-  have below := ZF.v_ordinal_height_l hZF upper strong.1.1 δ.property
-  have hX := ZF.v_mem_l I hZF rank upper below
+  haveₛ below := ZF.v_ordinal_height_l via [strong.1.1, δ.property]
+  haveₛ hX := ZF.v_mem_l via []
   let w : N.Domain := ⟨ω,hω⟩
   let V : N.Domain := ⟨X,hX⟩
   let nu : Nonempty {x // M.mem x U} := ⟨w⟩
@@ -270,8 +270,8 @@ theoremₛ Woodin_d.rank_l {c U R θ} (source : Smem_d I c U R)
   have hwN : N.IsOmega w := (Formula.satisfies_isOmega_iff _ .newest).mp
     ((smem_formula_l I source nu (Formula.isOmega .newest) ρ).mp
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nu hZF.1 w hw)))
-  obtain_dep ⟨_,_,card⟩ := sc_v_inaccessible_l hZF upper δ.property above regular strong
-  let η : Env (rt_model_l U nu) 2 := ⟨Fin.cases δ (fun _ => w),fun _ => w⟩
+  obtain_dep ⟨_,_,card⟩ := fillₛ sc_v_inaccessible_l via [δ.property]
+  let η := { envₛ[(rt_model_l U nu) | δ, w] with free := fun _ => w }
   have card' := (smem_formula_l I source nu (sc_inaccessible_m (.bound 1) .newest) η).mp card
   have nativeCard : N.mem w δ ∧ N.IsRegularCardinal J δ ∧ N.IsStrongLimitCardinal J δ := by
     simp only [sc_inaccessible_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
@@ -293,7 +293,7 @@ theoremₛ Woodin_d.rank_l {c U R θ} (source : Smem_d I c U R)
     obtain_dep ⟨x,y,pair⟩ := map.1.1.1.1 p hp
     exact ⟨x,map.1.1.input_mem_of_pairMember ⟨p,pair,hp⟩,
       y,yx y (map.1.1.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
-  have hk := trans Y hY k (map.1.1.output_mem_of_pairMember crit.image)
+  have hk := trans Y hY k (by chaseₛ [crit.image])
   let Y₀ : N.Domain := ⟨Y,hY⟩
   let B₀ : N.Domain := ⟨B,hB⟩
   let j₀ : N.Domain := ⟨j,hj⟩
@@ -353,7 +353,7 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
   have rel x y z t (xz : Rd_entry_d x z π) (yt : Rd_entry_d y t π) :=
     map.member_l I hZF hw source target xz yt
   have naturals := map.natural_l hZF hw trans transY source target hΩ
-  have ΩΩ := map.omega_l I hZF hw trans transY source target hΩ
+  haveₛ ΩΩ := map.omega_l via [hZF]
   let w : N.Domain := ⟨Ω,hΩ⟩
   let nx : Nonempty {x // M.mem x X} := ⟨w⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => w,fun _ => w⟩
@@ -364,7 +364,7 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
   obtain ⟨a₀,aa⟩ := base 5
   have real : Fn0_d Ω Ω a₀ := (map.function_l hZF hw trans transY source target ΩΩ ΩΩ aa).mpr binary.1
   have fixed := map.fixed_function_l hZF hw trans transY source target ΩΩ naturals hΩ
-    (map.1.1.input_mem_of_pairMember aa) real (fun _ y edge => naturals y (real.bound_l edge).2)
+    (by chaseₛ) real (fun _ y edge => naturals y (real.bound_l edge).2)
   have eqa : a₀ = a := map.1.1.1.2 _ _ _ fixed aa
   let b : N.Domain := ⟨a,eqa ▸ map.1.1.input_mem_of_pairMember aa⟩
   have binaryN : Bc_binary_d w b := by
@@ -374,10 +374,10 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
   obtain ⟨o₁,oo⟩ := base 2
   obtain ⟨κ₁,kK⟩ := base 3
   obtain ⟨μ₁,mm⟩ := base 4
-  let A' : N.Domain := ⟨A₁,map.1.1.input_mem_of_pairMember aA⟩
-  let o' : N.Domain := ⟨o₁,map.1.1.input_mem_of_pairMember oo⟩
-  let κ' : N.Domain := ⟨κ₁,map.1.1.input_mem_of_pairMember kK⟩
-  let μ' : N.Domain := ⟨μ₁,map.1.1.input_mem_of_pairMember mm⟩
+  let A' : N.Domain := ⟨A₁,by chaseₛ⟩
+  let o' : N.Domain := ⟨o₁,by chaseₛ⟩
+  let κ' : N.Domain := ⟨κ₁,by chaseₛ⟩
+  let μ' : N.Domain := ⟨μ₁,by chaseₛ⟩
   have member {x y : N.Domain} : N.mem x y ↔ M.mem x.val y.val := smem_member_l I source.1 source.2 x y
   have full := smem_full_l I source trans
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -391,7 +391,7 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
     let ρ : Env N 1 := ⟨fun _ => ε,fun _ => ε⟩
     have wd' := hε.rank_l hZF target rank limit hY (e ε)
     exact (woodin_sat_l J native.1 ρ .newest).mp
-      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by simp -implicitDefEqProofs) ρ).mpr
+      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by closedₛ) ρ).mpr
         ((woodin_sat_l (kp_pair_l (ZF.modelsKP hY)) hY.1 (image_env_l e ρ) .newest).mpr wd'))
   have read i ε (iε : Entry_d N i ε A') : Rd_entry_d (e i).val (e ε).val A :=
     (map.entry_l hZF hw trans transY source target (values i) (values ε) aA).mp ((edge i ε A').mp iε)
@@ -435,17 +435,17 @@ theoremₛ wd_initial_rank_l .. (hw binary rank) (above : M.mem Ω θ)
   let v : Fin (6 + n) → M.Domain := Fin.addCases z t
   obtain_dep ⟨B,finite,params⟩ := ZF.finite_params_l I hZF hw v
   have transY := v_transitive_l I rank
-  have hΩ := ZF.v_ordinal_mem_l I hZF rank above
+  haveₛ hΩ := ZF.v_ordinal_mem_l via [hZF]
   have hpair := rd_entry_transitive_l transY hA first
   have hz (i : Fin 6) : M.mem (z i) Y :=
-    Fin.cases hΩ (Fin.cases hA (Fin.cases hpair.1 (Fin.cases hpair.2 (Fin.cases hμ (Fin.cases ha (fun j => j.elim0)))))) i
+    by revert i; rowₛ
   have owned (i : Fin (6 + n)) : M.mem (v i) Y := by
     refine Fin.addCases (motive := fun i => M.mem (v i) Y) ?_ ?_ i
     · rowₛ
     · intro j
       simpa only [v,Fin.addCases_right] using ht j
   have byY : M.MemberSubset B Y := fun x hx => ((params x).mp hx).elim (fun i e => e ▸ owned i)
-  obtain_dep ⟨d,S,target,theory⟩ := zc_inaccessible_l hZFC hw above regular strong rank
+  obtain_dep ⟨d,S,target,theory⟩ := fillₛ zc_inaccessible_l via []
   -- 壳含全部内部自然数及指定参数；可数性在背景内部证明。
   obtainₛ B₀, union := ⟪Ω ∪ B⟫
   obtainₛ id, identity := ⟪idₛ(Ω)⟫ using I
@@ -475,9 +475,9 @@ theoremₛ wd_initial_rank_l .. (hw binary rank) (above : M.mem Ω θ)
   obtain_dep ⟨w,A',μ',o',κ',b,P,V,σ,ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,H,coded⟩ :=
     (fillₛ wd_prepare_rank_l via [regular.isLimitOrdinal])
   have extra i : ∃ y : N.Domain, Rd_entry_d y.val (t i) π := by
-    obtain_dep ⟨y,hy⟩ := parameter (Fin.natAdd 6 i)
+    obtainₛ y from parameter (Fin.natAdd 6 i)
     have h : Rd_entry_d y (t i) π := by simpa only [v,Fin.addCases_right] using hy
-    exact ⟨⟨y,map.1.1.input_mem_of_pairMember h⟩,h⟩
+    exact ⟨⟨y,by chaseₛ⟩,h⟩
   exact_pack ⟨d,S,target,theory,c,X,R,π,source,certificate,trans,count,map,w,A',μ',o',κ',b,P,V,σ,
     ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,extra,H,coded⟩
 
@@ -504,13 +504,12 @@ theoremₛ wd_initial_l .. (hw) (proper : Wd_proper_d I)
   obtain_dep ⟨θ, γθ, wθ, Y, hwθ, above, regular, strong, rank, _⟩ := proper γ (v_ordinal_l I rankU)
   have eqw := hwθ.eq_l hZF.1 hw
   have transY := v_transitive_l I rank
-  have byY := transY U (ZF.v_mem_l I hZF rankU rank γθ) B hB
+  have byY := transY U (fillₛ ZF.v_mem_l via [hZF]) B hB
   have owned i : M.mem (v i) Y := transY B byY (v i) ((params (v i)).mpr ⟨i,rfl⟩)
   obtain_dep ⟨d,S,target,theory,c,X,R,π,source,certificate,trans,count,map,w,A',μ',o',κ',b,P,V,σ,
     ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,extra,H,generic⟩ :=
     wd_initial_rank_l hZFC hw binary rank (eqw ▸ above) regular strong sequence fa empty first
-      (owned 0) (owned 1) (owned 2) (Fin.cases δ (fun _ : Fin 1 => Z))
-      (Fin.cases (owned 3) (fun _ => owned 4))
+      (owned 0) (owned 1) (owned 2) (Fin.cases δ (fun _ : Fin 1 => Z)) (by rowₛ [owned 3, owned 4])
   let N := smdl_structure_l I (R := R) source.1.2.1
   let native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   let J := kp_pair_l (ZF.modelsKP native)
@@ -524,12 +523,12 @@ theoremₛ wd_initial_l .. (hw) (proper : Wd_proper_d I)
     regular.isLimitOrdinal hY (e δ')
   have wd' : Woodin_d J δ' :=
     (woodin_sat_l J native.1 (⟨fun _ => δ',fun _ => δ'⟩ : Env N 1) .newest).mp
-      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by simp -implicitDefEqProofs) _).mpr
+      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by closedₛ) _).mpr
         ((woodin_sat_l (kp_pair_l (ZF.modelsKP hY)) hY.1 _ .newest).mpr wdY))
   have small' : N.mem μ' δ' := (source.2 _ _).mpr ⟨μ'.property,δ'.property,
     (map.member_l I hZF hw source target mm dd).mpr small⟩
   have rank' : V_d J δ' Z' := by
-    let ρ : Env N 2 := ⟨Fin.cases δ' (fun _ => Z'),fun _ => δ'⟩
+    let ρ := envₛ[δ', Z']
     have actual : V_d I (e δ').val (e Z').val := eδ.symm ▸ eZ.symm ▸ rankδ
     have nativeRank := (target.rank_iff_l hZF rank regular.isLimitOrdinal (ZF.modelsKP hY) (e δ') (e Z')).mpr actual
     transferₛ from nativeRank via elem

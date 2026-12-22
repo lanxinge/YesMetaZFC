@@ -30,11 +30,11 @@ theoremₛ dj_slice_normal_l {B} (inner : ∀ x, M.mem x B → Dj_core_d k ω x)
     obtain_dep ⟨A,ca,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal id
     exact ⟨A,(u A).mpr ⟨ca.1.1,A,ca,fun _ _ h => h⟩,fun y ya => ((tail y).mp ya).2⟩
   intro A f au fb down
-  obtain_dep ⟨y,T,yd,st,ts,row⟩ := u.press_l C hw wd reg stat au down
+  obtain_dep ⟨y,T,yd,st,ts,row⟩ := fillₛ u.press_l via []
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases y (fun _ => f),fun _ => y⟩
+  let ρ := envₛ[y, f]
   have read i : φ.toUnarySchema.denote ρ i ↔ Rd_entry_d i y f := readₛ rd_entry0_sat_l Z.1 ..
   have cd := dj_core_ordinal_l Z (ω := ω) δ reg.isCardinal.1
   obtain_dep ⟨W,cw,sep⟩ := cd.sep_l Z hw φ ρ (Fin.cases (cd.transitive_l Z yd) (fun _ => inner f fb))
@@ -55,7 +55,7 @@ theoremₛ dj_slice_split_l (no : ¬ Im_measurable_d Z) (amen : Dj_amen_d k ω �
     (fun x cx split => none ⟨x,cx,split⟩)
   have cc : Dj_cc_d ω δ U := by
     intro f fn
-    obtain_dep ⟨x,xs,all⟩ := u.meet_l C hw wd reg stat wd fn
+    obtain_dep ⟨x,xs,all⟩ := fillₛ u.meet_l via []
     exact ⟨x,stat.1 x xs,all⟩
   let d : D.Domain := ⟨δ,dj_core_ordinal_l Z δ reg.isCardinal.1⟩
   have im := dj_core_inner_l Z ω

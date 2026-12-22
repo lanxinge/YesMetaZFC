@@ -106,17 +106,17 @@ theoremₛ co_scheduled_history_schema_l {ω Ω z c X R κ J P S} {n}
         subst s
         have eq := rt_tuple_inj_l cw cv
         subst w
-        exact vi.symm ▸ keep
+        balance [vi.symm]
     · obtain_dep ⟨T,Q,G,H,E,hist,old⟩ := co_sequence_union_l Z lim seq
-      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,tip⟩ := advance i _ _ _ _ _ iΩ hist
+      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,tip⟩ := fillₛ advance via []
       exact write run.1.2.2 hβ new (fun j s js v cv => (old j s v js cv).trans_l
         (co_successor_prefix_l Z.1 oi ((run.1.2.2 j).mpr ⟨s,js⟩) (seq.read_l Z js cv).1) keep) tip
-  obtain_dep ⟨F,run⟩ := ZFC.transfinite_dependent_choice_l I CM hw oγ φ ρ step
+  obtain_dep ⟨F,run⟩ := fillₛ ZFC.transfinite_dependent_choice_l via []
   obtain ⟨r,Ωr⟩ := (run.1.2.2 Ω).mp hγ.predecessor_mem
   obtain_dep ⟨_,_,v,code,len,cert,_⟩ := co_next_read_l Z (plain run) Ωr
   have vg := Z.1.eq_of_same_members (v 0) γ fun x => (len x).trans (hγ x).symm
   have eq : v = (fun i : Fin 6 => [γ,v 1,v 2,v 3,v 4,v 5].get i) :=
-    funext (Fin.cases vg (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
+    (by rowₛ [vg])
   exact_pack ⟨γ,F,v 1,v 2,v 3,v 4,v 5,hγ,run,vg ▸ cert,r,Ωr,eq ▸ code⟩
 
 /-- 在同一个背景内递归，收集从根到 ω₁ 末行的全部实际模型、原箭头和滤子。 -/
@@ -129,7 +129,7 @@ theoremₛ co_scheduled_history_l {ω Ω z c X R κ J P S}
       ∃ r, Rd_entry_d Ω r F ∧ Rt_tuple_d (fun i : Fin 6 => [γ,T,Q,G,H,E].get i) r := by
   let ρ : Env M 7 := ⟨fun i => [ω,Ω,z,c,κ,J,S].get i,fun _ => z⟩
   let φ : BinarySchema 7 := {
-    code := closedₛ co_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (r F ω Ω z c κ J S) ⟪⌜co_next_m⌝ₚ(ω, Ω, z, c, κ, J, S, F, r)⟫ }
   have read F r : φ.denote ρ F r ↔ Co_next_d Z ω Ω z c κ J S F r := readₛ co_next_sat_l Z kp ((ρ.push F).push r) ..
   obtain_dep ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_schema_l CM hw limΩ zero root count φ ρ
     (fun _ _ _ => True) (fun F r => (read F r).trans ⟨fun h => ⟨h,fun _ _ _ _ => True.intro⟩,And.left⟩)
@@ -154,7 +154,7 @@ theoremₛ co_condition_align_ns_l {ω Ω z c X R κ J P NS}
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨e,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,id.1⟩ hΩ
   obtain_dep ⟨L,B,S,prod,power,sf,stationary,disjoint⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
-  obtain_dep ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_l CM hw hΩ reg.isLimitOrdinal zero root count iterable disjoint
+  obtain_dep ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := fillₛ co_scheduled_history_l via [reg.isLimitOrdinal]
   have data := hist
   obtain_dep ⟨diag,linear,zc,stages,_,_,_,steps,limits,schedule⟩ := data
   have read i c X R (iΩ : M.mem i Ω) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :=

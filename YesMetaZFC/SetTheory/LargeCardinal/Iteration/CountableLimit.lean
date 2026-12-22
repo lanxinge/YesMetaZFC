@@ -20,10 +20,10 @@ theoremₛ It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     (en : Ja_enum_d (kp_pair_l (ZF.modelsKP hZF0)) ω α Q E)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF0)) ω B Q G d N W P) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) N ω := by
-  obtain_dep ⟨D, f, product, fn, onto, _⟩ := cone.enumeration_l hZF0 diagram inside en
-  letₛ id := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0)) with hid
+  obtain_dep ⟨D, f, product, fn, onto, _⟩ := fillₛ cone.enumeration_l via []
+  letₛ id := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0))
   haveₛ count := ZF.countable_product_l .. hZF0 hω countB ⟨id, hid.1⟩ product
-  exact ZF.ordinal_image_bound_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 (hω.isOrdinal (ZF.modelsKP hZF0)) count fn onto
+  balance [ZF.ordinal_image_bound_l, kp_pair_l, ZF.modelsKP, hω.isOrdinal]
 
 section
 variable (hE : Extensional M)
@@ -40,22 +40,22 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
     (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) : M.CardinalLessOrEqual I N ω := by
   let φ : BinarySchema 1 := {
-    code := closedₛ[it_cone_hit_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl]
-      it_cone_hit_m (.bound 2) (.bound 1) .newest }
+    code := closedₛ
+      set! (y i P) ⟪⌜it_cone_hit_m⌝ₚ(P, i, y)⟫ }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
   have sat i y : φ.denote ρ i y ↔ ∃ f x, Rd_entry_d i f P ∧ Rd_entry_d x y f :=
     readₛ it_cone_hit_read_l hZF.1 ..
-  refine ZFC.countable_cover_l I hZFC hω φ ρ countB ?_ ?_
+  refine_balance [ZFC.countable_cover_l]
   · intro i hi D spec
     obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF (inside i hi)
-    obtain_dep ⟨f, hf⟩ := (cone.domain i).mp hi
+    obtainₛ f from (cone.domain i).mp hi
     have ff := (cone.elementary i f c X R hf hc mx).1.1
     have fd : M.IsSetFunctionFromTo I f X D := ⟨ff.1, ff.2.1, fun x hx => by
       chaseₛ⟩
-    obtain ⟨g, hg⟩ := ZFC.surjection_bound_l I hZFC fd (by
+    obtainₛ g from ZFC.surjection_bound_l I hZFC fd (by
       intro y hy
       chaseₛ [cone.function])
-    obtain_dep ⟨h, hh⟩ := count i c X R hi hc mx.1
+    obtainₛ h from count i c X R hi hc mx.1
     exact ZF.exists_compositionInjection hZF I hg hh
   · intro y hy
     obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
@@ -68,8 +68,8 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
 theoremₛ It_cone_d.countable_member_l {ω α T Q G B d N W P U}
     (hω diagram inside countB count cone) (transitive : M.TransitiveSet N)
     (hU : M.mem U N) : M.CardinalLessOrEqual I U ω := by
-  obtain_dep ⟨g, hg⟩ := cone.countable_l hZFC hω diagram inside countB count
-  letₛ f := ⟪U ↪ N⟫ using I via (fun x hx => transitive U hU x hx) with hf
+  obtainₛ g from fillₛ cone.countable_l via []
+  letₛ f := ⟪U ↪ N⟫ using I via (fun x hx => transitive U hU x hx)
   exact ZF.exists_compositionInjection hZF I hf hg
 
 /-! 内部可数且非空的集合自动拥有 ω 到它的满射。
@@ -82,8 +82,8 @@ theoremₛ countable_surjection_zf_l {M} (hZF0)
     (nonempty : ∃ x, M.mem x X) :
     ∃ e, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF0)) e ω X ∧
       M.IsSetSurjectiveOnto (kp_pair_l (ZF.modelsKP hZF0)) e ω X := by
-  obtain_dep ⟨g, hg⟩ := count
-  obtain_dep ⟨a, ha⟩ := nonempty
+  obtainₛ g from count
+  obtainₛ a from nonempty
   obtain_dep ⟨e, he, retract⟩ := ZF.injection_retract_l
     (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hg (fun x hx => hx) ha
   refine ⟨e, he, ?_⟩

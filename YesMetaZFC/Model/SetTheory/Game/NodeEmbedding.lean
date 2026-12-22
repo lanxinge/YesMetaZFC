@@ -78,21 +78,21 @@ theoremₛ tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g}
   obtainₛ (point) q, fn, graph := ⟪i ∈ k ↦ p ∈ P | read(i, p)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨x, _, hx⟩ := hs.2.2 i hi
-    obtain_dep ⟨y, _, hy⟩ := ht.2.2 i hi
-    obtain_dep ⟨z, _, hz⟩ := hg.2.2 i hi
+    chaseₛ [hs] at i as ⟨x, _, hx⟩
+    chaseₛ [ht] at i as ⟨y, _, hy⟩
+    chaseₛ [hg] at i as ⟨z, _, hz⟩
     obtain_dep ⟨v, cv⟩ := I.total y z
     obtain_dep ⟨p, cp⟩ := I.total x v
     refine ⟨p, ?_, ⟨x, y, z, v, hx, hy, hz, cv, cp⟩, ?_⟩
-    · exact (hp p).mpr ⟨x, hs.output_mem_of_pairMember hx, v,
-        (hv v).mpr ⟨y, ht.output_mem_of_pairMember hy, z, hg.output_mem_of_pairMember hz, cv⟩, cp⟩
+    · exact (hp p).mpr ⟨x, by chaseₛ, v,
+        (hv v).mpr ⟨y, by chaseₛ, z, by chaseₛ, cv⟩, cp⟩
     · intro q hq
       obtain_dep ⟨x', y', z', v', hx', hy', hz', cv', cq⟩ := hq
       have ex := hs.1.2 i x' x hx' hx
       have ey := ht.1.2 i y' y hy' hy
       have ez := hg.1.2 i z' z hz' hz
       subst x' y' z'
-      exact I.unique cp (I.unique cv' cv ▸ cq)
+      balance [I.unique]
   refine_pack ⟨V, P, q, hv, hp, fn, ⟨fn.1, fn.2.1⟩, fun i hi => ?_⟩
   chaseₛ
 
@@ -188,10 +188,10 @@ theoremₛ Tg_join_d.coordinates_l {n s a b q s' a' b'}
     constructor
     · intro ix
       obtain_dep ⟨y,iy,iy'⟩ := points i ((ff.2 i).mpr ⟨x,ix⟩)
-      exact ff.1.2 i y x iy ix ▸ iy'
+      balance [ff.1.2]
     · intro ix
       obtain_dep ⟨y,iy,iy'⟩ := points i ((fg.2 i).mpr ⟨x,ix⟩)
-      exact fg.1.2 i y x iy' ix ▸ iy
+      balance [fg.1.2]
   exact ⟨same gs gs' (by intro i hi; obtain_dep ⟨x,y,z,ix,ix',_⟩ := values i hi; exact ⟨x,ix,ix'⟩),
     same ga ga' (by intro i hi; obtain_dep ⟨x,y,z,_,_,iy,iy',_⟩ := values i hi; exact ⟨y,iy,iy'⟩),
     same gb gb' (by intro i hi; obtain_dep ⟨x,y,z,_,_,_,_,iz,iz'⟩ := values i hi; exact ⟨z,iz,iz'⟩)⟩
@@ -214,8 +214,7 @@ theoremₛ Tg_node_d.restrict_l {ω Y F S n m s a b}
     tree.2 q hq q' ((space q').mpr ⟨m,hm,fq'⟩) ((ds_restrict_iff_l I fq' fq.1).mp rq),gq,?_⟩
   intro i hi
   obtain_dep ⟨x,y,z,t,p,ix,iy,iz,tp,pp,ip⟩ := join.2 i (sub i hi)
-  exact_pack ⟨x,y,z,t,p,(rs.2 i x).mpr ⟨hi,ix⟩,(ra.2 i y).mpr ⟨hi,iy⟩,
-    (rb.2 i z).mpr ⟨hi,iz⟩,tp,pp,(rq.2 i p).mpr ⟨hi,ip⟩⟩
+  balance [rs.2, ra.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -278,7 +277,7 @@ theoremₛ Tg_node_d.typed_l (hZF) {ω A B C P Y F S n s a b}
   have total i (hi : M.mem i n) : ∃ x y z, M.mem x A ∧ M.mem y B ∧ M.mem z C ∧
       Rd_entry_d i x s ∧ Rd_entry_d i y a ∧ Rd_entry_d i z b := by
     obtain_dep ⟨x,y,z,t,p,ix,iy,iz,tp,pp,ip⟩ := join.2 i hi
-    obtain_dep ⟨x',hx,t',ht,pp'⟩ := (triple p).mp (fq.output_mem_of_pairMember ip)
+    obtain_dep ⟨x',hx,t',ht,pp'⟩ := (triple p).mp (by chaseₛ)
     obtain_dep ⟨ex,et⟩ := (I).injective pp pp'
     obtain_dep ⟨y',hy,z',hz,tp'⟩ := (pair t').mp ht
     obtain_dep ⟨ey,ez⟩ := (I).injective (et ▸ tp) tp'
@@ -367,23 +366,22 @@ theoremₛ tg_node_build_l {ω e l b} (hω : M.IsOmega ω)
   have bp := hs.predecessor_mem
   have up {i} (hi : M.mem i b) : M.mem i p := (hs i).mpr (Or.inl hi)
   obtain_dep ⟨m₀, G₀, u₀, prog, root, set⟩ := sg_set_build_l I hZF hω hl hb hp bp (fun i hi => up (lb i hi))
-  let φ : Formula 1 5 := tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (k S s t g) ⟪⌜tg_node_m⌝ₚ(k, S, s, t, g)⟫
   have hc : φ.FreeClosed := by balance [tg_node_m_freeClosed, Eq.refl]
   let v : Fin 5 → M.Domain := Fin.cases (σ 2) (Fin.cases e (Fin.cases (σ 0) (Fin.cases (σ 1) (fun _ => b))))
-  have hv : ∀ i, M.mem (v i) p := Fin.cases (up (hσ 2))
-    (Fin.cases (up (lb e he)) (Fin.cases (up (hσ 0)) (Fin.cases (up (hσ 1)) (fun _ => bp))))
+  have hv : ∀ i, M.mem (v i) p := by rowₛ [up (hσ 2), up (lb e he), up (hσ 0), up (hσ 1)]
   obtain_dep ⟨m₁, G₁, u₁, add, compile⟩ := fillₛ source_compile_core_l via [source_core_closed_l φ hc]
   obtain_dep ⟨m₂, G₂, u₂, bothProg, both⟩ := sfm_and_l I hZF hω add.program (add.span u₀ root) add.root
   obtain_dep ⟨m, G, u, finalProg, ex⟩ := sfm_ex_l I hZF hω bothProg.program hb bothProg.root
   obtain_dep ⟨a, ca⟩ := (I).total G u
   have form : Sformula_d I ω a m G u := ⟨ca, finalProg.program, finalProg.root⟩
   refine_pack ⟨a, m, G, u, form, fun c X R f S s t k model trans ff fS fs ft fk => ?_⟩
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   have hf := (hE f).mpr ff
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨S, ff.output_mem_of_pairMember fS⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨S, by chaseₛ⟩⟩
   have body g (hg : M.mem g X) f₁ (update : Senv_update_d I f b g f₁) :
       Ssat_d I X R E G₂ m₂ u₂ f₁ ↔ Sg_set_d I e l f g ∧ Tg_node_d I k S s t g := by
-    have ff₁ := update.function_l I ff hb hg
+    haveₛ ff₁ := update.function_l via []
     have hf₁ := (hE f₁).mpr ff₁
     have fb := (update.2 b g).mpr (Or.inl ⟨rfl, rfl⟩)
     have same := update.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) b)
@@ -392,9 +390,9 @@ theoremₛ tg_node_build_l {ω e l b} (hω : M.IsOmega ω)
         and_congr_right fun _ => (same i x (lb i hi)).symm)
     have setRead := (add.sat_l I hZF prog root X R E f₁).symm.trans
       ((set c X R E f₁ g model trans hE hf₁ fb).trans sets)
-    let ρ : Env (rt_model_l X nx) 5 := ⟨Fin.cases ⟨k, ff.output_mem_of_pairMember fk⟩
-      (Fin.cases ⟨S, ff.output_mem_of_pairMember fS⟩ (Fin.cases ⟨s, ff.output_mem_of_pairMember fs⟩
-        (Fin.cases ⟨t, ff.output_mem_of_pairMember ft⟩ (fun _ => ⟨g, hg⟩)))), fun _ => ⟨g, hg⟩⟩
+    let ρ : Env (rt_model_l X nx) 5 := ⟨Fin.cases ⟨k, by chaseₛ⟩
+      (Fin.cases ⟨S, by chaseₛ⟩ (Fin.cases ⟨s, by chaseₛ⟩
+        (Fin.cases ⟨t, by chaseₛ⟩ (fun _ => ⟨g, hg⟩)))), fun _ => ⟨g, hg⟩⟩
     let η : Env (smdl_structure_l I (R := R) model.1.2.1) 5 := ⟨ρ.bound, ρ.free⟩
     have values : ∀ i, Rd_entry_d (v i) (η.bound i).val f₁ :=
       Fin.cases ((same (σ 2) k (hσ 2)).mp fk) (Fin.cases ((same e S (lb e he)).mp fS)
@@ -404,10 +402,9 @@ theoremₛ tg_node_build_l {ω e l b} (hω : M.IsOmega ω)
         (tg_node_source_l trans nx (ZF.modelsKP hZF).1 (KP.exists_pair (ZF.modelsKP hZF)) ρ _ _ _ _ _)))
     exact (both X R E f₁ hf₁).trans (and_congr setRead nodeRead)
   refine (satisfies_decode_l I hZF.1 model.1 form hE).trans ((ex X R E f hf).trans ⟨?_, ?_⟩)
-  · chaseₛ
+  · balance via []
   · rintro ⟨g, hg, truth⟩
-    obtain_dep ⟨f₁, update, _⟩ := senv_update_exists_l I hZF ff hb hg
-    exact ⟨g, f₁, hg, update, by balance [Iff.mpr, body]⟩
+    balance via [senv_update_exists_l I hZF ff hb hg]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -436,9 +433,9 @@ theoremₛ tt_node_query_l {ω e n l U D s t k} (hω : M.IsOmega ω)
     ∃ q, Tg_node_query_d I ω e n l U D s t k q := by
   obtain_dep ⟨N, E, names, sequences, product⟩ := pool
   obtain_dep ⟨b, σ, hb, nb, bound, _, columns⟩ := tt_column_build_l hZF hω hn 3
-  let a : Fin 3 → M.Domain := Fin.cases s (Fin.cases t (fun _ => k))
-  have ha : ∀ i, M.mem (a i) U := Fin.cases hs (Fin.cases ht (fun _ => hk))
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
+  let a : Fin 3 → M.Domain := [s, t, k].get
+  have ha : ∀ i, M.mem (a i) U := by rowₛ
+  obtainₛ v from Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
   obtain_dep ⟨C, column, original, params⟩ := columns U N names v
     (fun i => (names (v i)).mpr (Or.inr (Or.inr ⟨a i, ha i, hv i⟩)))
   have ord := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
@@ -447,20 +444,20 @@ theoremₛ tt_node_query_l {ω e n l U D s t k} (hω : M.IsOmega ω)
     (fun i hi => nb i (ln i hi)) σ bound
   obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   obtain_dep ⟨q, cq⟩ := (I).total z C
-  have hz := sc_num_natural_l I hZF hω code
+  haveₛ hz := sc_num_natural_l via []
   have hq := (product q).mpr ⟨z, hz, C, (sequences C).mpr ⟨b, hb, column⟩, cq⟩
   refine ⟨q, hq, fun c X R r δ T S model trans type rS => ?_⟩
   obtain_dep ⟨r₁, assign, fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
     (fn0_of_function_l (ZF.modelsKP hZF) column)
   obtain_dep ⟨f₁, fill, ff₁⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value i j x (hj : Rd_entry_d i j C) (hx : Tn_value_d n r δ j x) : Rd_entry_d i x f₁ :=
-    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (column.input_mem_of_pairMember hj),
-      Or.inl ⟨column.input_mem_of_pairMember hj, (assign.2 i x).mpr ⟨j, hj, hx⟩⟩⟩
+    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (by chaseₛ),
+      Or.inl ⟨by chaseₛ, (assign.2 i x).mpr ⟨j, hj, hx⟩⟩⟩
   have vars i x (hx : Rd_entry_d i x r) : Rd_entry_d i x f₁ :=
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have same i x (hi : M.mem i n) : Rd_entry_d i x r ↔ Rd_entry_d i x f₁ := by
     refine ⟨vars i x, fun hx => ?_⟩
-    chaseₛ [type.tuple.2, ff₁.1]
+    balance via [type.tuple.2, ff₁.1]
   have sets g : Sg_set_d I e l f₁ g ↔ Sg_set_d I e l r g :=
     forall_congr' fun x => iff_congr Iff.rfl (exists_congr fun i => and_congr_right fun hi =>
       and_congr_right fun _ => (same i x (ln i hi)).symm)
@@ -558,7 +555,7 @@ theoremₛ tg_bound_source_l {ω η X} (hω : M.IsOmega ω) (hX : V_d I η X) (h
   · rintro ⟨B, hv, hS⟩
     exact ⟨B.val, by balance [Iff.mp, rt_fp_v_l, α.eval] , hS⟩
   · rintro ⟨B, hv, hS⟩
-    have hb := ZF.v_mem_l I hZF hv hX (ZF.v_ordinal_height_l hZF hX (v_ordinal_l I hv) (α.eval ρ).property)
+    haveₛ hb := ZF.v_mem_l via [ZF.v_ordinal_height_l hZF hX (v_ordinal_l I hv) (α.eval ρ).property]
     exact ⟨⟨B, hb⟩, (rt_fp_v_l I hZF hω hX hw (α.eval ρ) ⟨B, hb⟩).mpr hv, hS⟩
 
 noncomputable def Tg_bound_query_d (J : kpair_convention_l.Interpretation M) (ω e l n U D q : M.Domain) : Prop :=
@@ -569,7 +566,7 @@ noncomputable def Tg_bound_query_d (J : kpair_convention_l.Interpretation M) (ω
 theoremₛ tt_bound_query_l {ω e l n U D} (hω)
     (he : M.mem e n) (hl : M.mem l n) (hw : M.mem ω U) (pool : Tt_pool_d I ω n U D) :
     ∃ q, Tg_bound_query_d I ω e l n U D q := by
-  let φ : Formula 1 3 := tg_bound_m (.bound 2) (.bound 1) .newest
+  let φ := set! (α S δ) ⟪⌜tg_bound_m⌝ₚ(δ, S, α)⟫
   obtain_dep ⟨q, hq, read⟩ := tt_fixed_query_l hZF hω pool φ (tg_bound_m_freeClosed _ _ _ rfl rfl rfl)
     (Fin.cases l (Fin.cases e (fun _ => n)))
     (Fin.cases (Or.inl hl) (Fin.cases (Or.inl he) (fun _ => Or.inr (Or.inl rfl))))
@@ -581,7 +578,7 @@ theoremₛ tt_bound_query_l {ω e l n U D} (hω)
   let ξ : Env (smdl_structure_l I (R := R) type.model.2.1) 3 := ⟨ρ.bound, ρ.free⟩
   exact (read c X R r δ T type ξ (Fin.cases (Or.inl rα) (Fin.cases (Or.inl rS)
     (fun _ => Or.inr (Or.inl ⟨rfl, rfl⟩))))).trans
-    ((smem_formula_l I model ⟨⟨ω, hwX⟩⟩ φ ρ).symm.trans (tg_bound_source_l hZF hω hX hwX ρ _ _ _))
+    ((fillₛ smem_formula_l via [φ, ρ]).symm.trans (tg_bound_source_l hZF hω hX hwX ρ _ _ _))
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -724,17 +721,17 @@ set_predicate Tg_max_query0_formula_d / tg_max_query0_m (ω l n U D q) bound in 
     Formula.satisfies_isSuccessor_iff(ν, α)))⟫
 
 theoremₛ tg_max_query0_closed_l : tg_max_query0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_max_query0_m,Definitional.Formula.FreeClosed]
+  closedₛ [tg_max_query0_m]
 
-noncomputable def tg_max_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
+noncomputable defₛ tg_max_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
   tg_max_query0_m.bind (fun i => [ω,l,n,U,D,q].get i)
 
-@[simp] theoremₛ tg_max_query_m_freeClosed {d} (ω l n U D q : Term d)
+@[simp] theoremₛ tg_max_query_m_freeClosed .. (ω l n U D q)
     (hω : ω.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hq : q.freeSupport = []) :
     (tg_max_query_m ω l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_max_query0_closed_l
-  exact Fin.cases hω (by rowₛ)
+  rowₛ
 
 theoremₛ tg_max_query_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω l n U D q) :
     Formula.satisfies ρ (tg_max_query_m ω l n U D q) ↔
@@ -751,7 +748,7 @@ set_predicate Tg_bound_query0_formula_d / tg_bound_query0_m (ω e l n U D q) bou
     (q ∈ T ↔ tg_bound_raw_sat_l(δ, S, α)))⟫
 
 theoremₛ tg_bound_query0_closed_l : tg_bound_query0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_bound_query0_m,Definitional.Formula.FreeClosed]
+  closedₛ [tg_bound_query0_m]
 
 noncomputable def tg_bound_query_m {d} (ω e l n U D q : Term d) : Formula 1 d :=
   tg_bound_query0_m.bind (fun i => [ω,e,l,n,U,D,q].get i)
@@ -760,7 +757,7 @@ noncomputable def tg_bound_query_m {d} (ω e l n U D q : Term d) : Formula 1 d :
     (hω) (he : e.freeSupport = []) (hl hn hU hD hq) :
     (tg_bound_query_m ω e l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_bound_query0_closed_l
-  exact Fin.cases hω (by rowₛ)
+  rowₛ
 
 theoremₛ tg_bound_query_sat_l (hKP) .. (ρ ω e l n U D q) :
     Formula.satisfies ρ (tg_bound_query_m ω e l n U D q) ↔ Tg_bound_query_d I
@@ -777,15 +774,15 @@ set_predicate Tg_height_query0_formula_d / tg_height_query0_m (ω l n U D q) bou
     tg_height_raw_sat_l(α, η)))⟫
 
 theoremₛ tg_height_query0_closed_l : tg_height_query0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_height_query0_m,Definitional.Formula.FreeClosed]
+  closedₛ [tg_height_query0_m]
 
-noncomputable def tg_height_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
+noncomputable defₛ tg_height_query_m .. (ω l n U D q) : Formula 1 d :=
   tg_height_query0_m.bind (fun i => [ω,l,n,U,D,q].get i)
 
 @[simp] theoremₛ tg_height_query_m_freeClosed .. (ω l n U D q hω hl hn hU hD hq) :
     (tg_height_query_m ω l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_height_query0_closed_l
-  exact Fin.cases hω (by rowₛ)
+  rowₛ
 
 theoremₛ tg_height_query_sat_l (hKP) .. (ρ ω l n U D q) :
     Formula.satisfies ρ (tg_height_query_m ω l n U D q) ↔ Tg_height_query_d I
@@ -825,28 +822,28 @@ include small large sub
 
 theoremₛ Tg_root_query_d.scope_l (h : Tg_root_query_d I ω e n U D q) : Tg_root_query_d I ω e n V W q := by
   refine ⟨small.mono_l I large sub q h.1, fun c X R r δ T S model trans type rS => ?_⟩
-  obtain_dep ⟨a, localType, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a, localType, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q h.1).symm.trans (h.2 c X R r δ a S model trans localType rS)
 
 theoremₛ Tg_max_query_d.scope_l (h : Tg_max_query_d I ω l n U D q) : Tg_max_query_d I ω l n V W q := by
   refine ⟨small.mono_l I large sub q h.1, fun ν X c R r δ T α rank model type rα => ?_⟩
-  obtain_dep ⟨a, localType, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a, localType, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q h.1).symm.trans (h.2 ν X c R r δ a α rank model localType rα)
 
 theoremₛ Tg_height_query_d.scope_l (h : Tg_height_query_d I ω l n U D q) : Tg_height_query_d I ω l n V W q := by
   refine ⟨small.mono_l I large sub q h.1, fun ν X c R r δ T α rank model type rα => ?_⟩
-  obtain_dep ⟨a, localType, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a, localType, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q h.1).symm.trans (h.2 ν X c R r δ a α rank model localType rα)
 
 theoremₛ Tg_bound_query_d.scope_l (h : Tg_bound_query_d I ω e l n U D q) : Tg_bound_query_d I ω e l n V W q := by
   refine ⟨small.mono_l I large sub q h.1, fun ν X c R r δ T S α rank model type rS rα => ?_⟩
-  obtain_dep ⟨a, localType, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a, localType, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q h.1).symm.trans (h.2 ν X c R r δ a S α rank model localType rS rα)
 
 theoremₛ Tg_node_query_d.scope_l (h : Tg_node_query_d I ω e n l U D s t k q) :
     Tg_node_query_d I ω e n l V W s t k q := by
   refine ⟨small.mono_l I large sub q h.1, fun c X R r δ T S model trans type rS => ?_⟩
-  obtain_dep ⟨a, localType, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a, localType, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q h.1).symm.trans (h.2 c X R r δ a S model trans localType rS)
 
 end YesMetaZFC.SetTheory.Internal
@@ -871,16 +868,16 @@ include hZF hw xt yt mx my h
 theoremₛ Smap_d.tg_graph_l {n n' g g'}
     (hn : Rd_entry_d n n' j) (hg : Rd_entry_d g g' j) :
     Tg_graph_d I n g ↔ Tg_graph_d I n' g' := by
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨n, h.1.1.input_mem_of_pairMember hn⟩⟩
-  let ny : Nonempty {x // M.mem x Y} := ⟨⟨n', h.1.1.output_mem_of_pairMember hn⟩⟩
-  let v : Fin 2 → M.Domain := Fin.cases n (fun _ => g)
-  let w : Fin 2 → M.Domain := Fin.cases n' (fun _ => g')
-  have images : ∀ i, Rd_entry_d (v i) (w i) j := Fin.cases hn (Fin.cases hg (fun i => Fin.elim0 i))
-  let ρ : Env (rt_model_l X nx) 2 := ⟨fun i => ⟨v i, h.1.1.input_mem_of_pairMember (images i)⟩, fun _ => ⟨n, h.1.1.input_mem_of_pairMember hn⟩⟩
-  let η : Env (rt_model_l Y ny) 2 := ⟨fun i => ⟨w i, h.1.1.output_mem_of_pairMember (images i)⟩, fun _ => ⟨n', h.1.1.output_mem_of_pairMember hn⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨n, by chaseₛ⟩⟩
+  let ny : Nonempty {x // M.mem x Y} := ⟨⟨n', by chaseₛ⟩⟩
+  let v : Fin 2 → M.Domain := [n, g].get
+  let w : Fin 2 → M.Domain := [n', g'].get
+  have images : ∀ i, Rd_entry_d (v i) (w i) j := by rowₛ
+  let ρ : Env (rt_model_l X nx) 2 := ⟨fun i => ⟨v i, by chaseₛ⟩, fun _ => ⟨n, by chaseₛ⟩⟩
+  let η : Env (rt_model_l Y ny) 2 := ⟨fun i => ⟨w i, by chaseₛ⟩, fun _ => ⟨n', by chaseₛ⟩⟩
   obtainₛ e, empty := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hw ⟨c, R, d, S, mx.empty_pred_l I empty, my.empty_pred_l I empty, h⟩ nx ny
-    (tg_graph_m (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ η images
+    (tg_graph_m (.bound 0) (.bound 1)) (by closedₛ) ρ η images
   exact (tg_graph_source_l xt nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ρ (.bound 0) (.bound 1)).symm.trans
     (tr.trans (tg_graph_source_l yt ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) η (.bound 0) (.bound 1)))
 
@@ -889,20 +886,20 @@ theoremₛ Smap_d.tg_join_l {v w : Fin 5 → M.Domain}
     Tg_join_d I (v 0) (v 1) (v 2) (v 3) (v 4) ↔
       Tg_join_d I (w 0) (w 1) (w 2) (w 3) (w 4) := by
   let nx : Nonempty {x // M.mem x X} :=
-    ⟨⟨v 0, h.1.1.input_mem_of_pairMember (images 0)⟩⟩
+    ⟨⟨v 0, by chaseₛ⟩⟩
   let ny : Nonempty {x // M.mem x Y} :=
-    ⟨⟨w 0, h.1.1.output_mem_of_pairMember (images 0)⟩⟩
+    ⟨⟨w 0, by chaseₛ⟩⟩
   let ρ : Env (rt_model_l X nx) 5 :=
-    ⟨fun i => ⟨v i, h.1.1.input_mem_of_pairMember (images i)⟩,
-      fun _ => ⟨v 0, h.1.1.input_mem_of_pairMember (images 0)⟩⟩
+    ⟨fun i => ⟨v i, by chaseₛ⟩,
+      fun _ => ⟨v 0, by chaseₛ⟩⟩
   let η : Env (rt_model_l Y ny) 5 :=
-    ⟨fun i => ⟨w i, h.1.1.output_mem_of_pairMember (images i)⟩,
-      fun _ => ⟨w 0, h.1.1.output_mem_of_pairMember (images 0)⟩⟩
+    ⟨fun i => ⟨w i, by chaseₛ⟩,
+      fun _ => ⟨w 0, by chaseₛ⟩⟩
   obtainₛ e, empty := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hw
     ⟨c, R, d, S, mx.empty_pred_l I empty, my.empty_pred_l I empty, h⟩ nx ny
     (tg_join_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (by simp -implicitDefEqProofs) ρ η images
+    (by closedₛ) ρ η images
   exact (tg_join_source_l xt nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
     ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
     (tr.trans (tg_join_source_l yt ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -910,13 +907,13 @@ theoremₛ Smap_d.tg_join_l {v w : Fin 5 → M.Domain}
 
 theoremₛ Smap_d.tg_node_l .. (images) :
     Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ↔ Tg_node_d I (w 0) (w 1) (w 2) (w 3) (w 4) := by
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨v 0, h.1.1.input_mem_of_pairMember (images 0)⟩⟩
-  let ny : Nonempty {x // M.mem x Y} := ⟨⟨w 0, h.1.1.output_mem_of_pairMember (images 0)⟩⟩
-  let ρ : Env (rt_model_l X nx) 5 := ⟨fun i => ⟨v i, h.1.1.input_mem_of_pairMember (images i)⟩, fun _ => ⟨v 0, h.1.1.input_mem_of_pairMember (images 0)⟩⟩
-  let η : Env (rt_model_l Y ny) 5 := ⟨fun i => ⟨w i, h.1.1.output_mem_of_pairMember (images i)⟩, fun _ => ⟨w 0, h.1.1.output_mem_of_pairMember (images 0)⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨v 0, by chaseₛ⟩⟩
+  let ny : Nonempty {x // M.mem x Y} := ⟨⟨w 0, by chaseₛ⟩⟩
+  let ρ : Env (rt_model_l X nx) 5 := ⟨fun i => ⟨v i, by chaseₛ⟩, fun _ => ⟨v 0, by chaseₛ⟩⟩
+  let η : Env (rt_model_l Y ny) 5 := ⟨fun i => ⟨w i, by chaseₛ⟩, fun _ => ⟨w 0, by chaseₛ⟩⟩
   obtainₛ e, empty := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hw ⟨c, R, d, S, mx.empty_pred_l I empty, my.empty_pred_l I empty, h⟩ nx ny
-    (tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) (by simp -implicitDefEqProofs) ρ η images
+    (tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) (by closedₛ) ρ η images
   exact (tg_node_source_l xt nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
     (tr.trans (tg_node_source_l yt ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
 
@@ -925,14 +922,14 @@ theoremₛ Smap_d.tuple_preimage_l {k} {p q} {v}
     ∃ w : Fin (k+1) → M.Domain, Rt_tuple_d w p ∧ ∀ i, Rd_entry_d (w i) (v i) j := by
   induction k generalizing p q with
   | zero =>
-    exact ⟨fun _ => p, rfl, Fin.cases (code ▸ hp) (fun i => Fin.elim0 i)⟩
+    exact ⟨fun _ => p, rfl, by rowₛ [code ▸ hp]⟩
   | succ k ih =>
     obtain_dep ⟨r, pair, tail⟩ := code
-    obtain_dep ⟨a, b, _, _, ab, ha, hb⟩ := h.kpair_preimage_l hZF hw xt yt mx my hp pair
+    obtain_dep ⟨a, b, _, _, ab, ha, hb⟩ := fillₛ h.kpair_preimage_l via []
     obtain_dep ⟨w, cw, images⟩ := ih hb tail
     refine ⟨Fin.cases (motive := fun _ => M.Domain) a w, ?_, ?_⟩
     · exact ⟨b, ab, cw⟩
-    · exact Fin.cases ha images
+    · balance [Fin.cases]
 
 
 end YesMetaZFC.SetTheory.Internal

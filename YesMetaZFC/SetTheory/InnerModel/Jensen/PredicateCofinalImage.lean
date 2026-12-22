@@ -69,14 +69,13 @@ theoremₛ trace_l (ty : M.TransitiveSet Y) (A : M.Domain) : ∃ B, M.MemberSubs
     · exact ty v (f.inject.1.output_mem_of_pairMember bv) x xv
     · intro x xu xb
       obtain_dep ⟨_,P,Q,pa,pq,xq⟩ := (read x).mp xb
-      let φ : Formula 1 3 := Formula.forallMem .newest
-        (.imp (.mem .newest (.bound 2)) (.mem .newest (.bound 3)))
+      let φ := set! (x y z) ⟪∀ u ∈ x, u ∈ y → u ∈ z⟫
       let ρ (P a b : M.Domain) : Env M 3 := ⟨Fin.cases P (Fin.cases a (fun _ => b)),fun _ => a⟩
       have sat P a b : Formula.satisfies (ρ P a b) φ ↔ ∀ t, M.mem t P → M.mem t a → M.mem t b := by
         simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff]
         rfl
       have law := f.delta (φ := φ) (.forallMem _ (.imp (.mem ..) (.mem ..)))
-        (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) (ρ P a b) (ρ Q u v) (Fin.cases pq (Fin.cases au (fun _ => bv)))
+        (by closedₛ) (ρ P a b) (ρ Q u v) (by rowₛ)
       exact (sat Q u v).mp (law.mp ((sat P a b).mpr fun t tp ta => cut.2 t ta (pa t tp))) x xq xu
   · intro r a b c d u v w z au bv cw dz val
     transferₛ from val via f.delta using [au,bv,cw,dz,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
@@ -115,16 +114,16 @@ theoremₛ active_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x X) (sub : M.MemberS
     ∃ B, M.MemberSubset B Y ∧ Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j ∧ Ra_fin_map_d k X A Y B j := by
   obtain_dep ⟨B,by',fin⟩ := f.trace_l Z ty A
   obtain_dep ⟨c,R,sx⟩ := spred_exists_l I Z ne sub
-  obtain_dep ⟨x,hx⟩ := ne
-  obtain_dep ⟨y,hy,_⟩ := f.inject.1.2.2 x hx
+  obtainₛ x from ne
+  chaseₛ [f.inject] at x as ⟨y,hy,_⟩
   obtain_dep ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,hy⟩ by'
   have emb : Spred_s1_emb_d I X A Y B j :=
     ⟨c,R,d,S,sx,sy,fin.sigma1_l Z ⟨a,oa,lx⟩ (ja_value_closed_l K oa lx) ty co sx sy⟩
-  exact ⟨B,by',spred_cofinal_level_l I Z hw oa lx ty (f.closed_l Z oa lx ty co (ja_value_closed_l K oa lx) fin) emb co,emb,fin⟩
+  exact ⟨B,by',spred_cofinal_level_l I Z hw oa lx ty (fillₛ f.closed_l via [ja_value_closed_l K oa lx]) emb co,emb,fin⟩
 
 /-- 谓词是源层元素时，拼出的迹就是整个谓词的像。 -/
-theoremₛ level_l (hw : M.IsOmega ω) : Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j := by
-  have ax := f.inject.1.input_mem_of_pairMember ab
+theoremₛ level_l (hw) : Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j := by
+  chaseₛ [f.inject.1] as ax : M.mem A X
   have sub := ja_value_trans_l K lx A ax
   obtain_dep ⟨P,py,lev,emb,fin⟩ := f.active_l Z oa lx ty co hw ⟨A,ax⟩ sub
   have cut := fin.cut ab ab ⟨fun x h => ⟨h,h⟩,fun _ h _ => h⟩
@@ -140,7 +139,7 @@ theoremₛ level_l (hw : M.IsOmega ω) : Ra_level_d B Y ∧ Spred_s1_emb_d I X A
     have fb : M.MemberSubset F B := by
       transferₛ from ea via f.delta using [ef,ab] reading Formula.satisfies_subset_iff
     exact fb _ ((fin.cut cd ef ce).2 y yd yp)
-  exact eq ▸ And.intro lev emb
+  balance [eq]
 
 end Ra_delta_map_d
 end YesMetaZFC.SetTheory.InnerModel

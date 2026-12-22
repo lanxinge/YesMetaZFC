@@ -21,13 +21,13 @@ theoremₛ fp_relation_rank_l {ω ν X R} (hω : M.IsOmega ω) (hV : V_d I ν X)
 
 theoremₛ fp_function_rank_l {ω ν X A f} (hω hV hων) (hA : M.MemberSubset A X) (hf : M.IsSetFunctionFromTo J f A X) :
     M.MemberSubset f X := fp_relation_rank_l I hZF hω hV hων ⟨hf.1.1, fun _ _ h =>
-      ⟨hA _ (hf.input_mem_of_pairMember h), hf.output_mem_of_pairMember h⟩⟩
+      ⟨hA _ (by chaseₛ), by chaseₛ⟩⟩
 
 /-- 每份实际赋值都自动得到平坦轨道，轨道的图是前一秩层的子集。 -/
 theoremₛ fp_trace_rank_l {ω ν X f} (hω hV hων) (hf : M.IsSetFunctionFromTo J f ω X) :
     ∃ H, Fs_trace_d J ω X f H ∧ M.MemberSubset H X := by
   have hωX : M.MemberSubset ω X := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
-  obtain ⟨H, hH⟩ := fs_trace_exists_l J hZF hω hf (fun z hz => by
+  obtainₛ H from fs_trace_exists_l J hZF hω hf (fun z hz => by
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     exact hωX z (hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x)) ▸ heω))
     (fun p x q hp hx code => ((fp_fixed_l hZF.1 hω).mp code).rank_mem_l I hZF hω hV hων hp hx)
@@ -35,7 +35,7 @@ theoremₛ fp_trace_rank_l {ω ν X f} (hω hV hων) (hf : M.IsSetFunctionFromT
 
 theoremₛ fp_finite_rank_l {ω ν X f n} (hω hV hων hf) (hn : M.mem n ω) :
     ∃ p, M.mem p X ∧ Fs_code_d J ω X f n p := by
-  obtain_dep ⟨H, hH, _⟩ := fp_trace_rank_l I hZF hω hV hων hf
+  obtain_dep ⟨H, hH, _⟩ := fillₛ fp_trace_rank_l via []
   balance via [hH.1.2.2 n hn]
 
 /-- Vν 的隶属关系码和整个结构码均实际属于 V(ν+1)。 -/
@@ -43,7 +43,7 @@ theoremₛ fp_model_rank_l {ω ν μ X Y} (hω hV) (hW : V_d I μ Y) (hs : M.Suc
     ∃ c R, M.mem c Y ∧ M.mem R Y ∧ Smem_d J c X R := by
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l J hZF ⟨z, by balance [ZF.v_ordinal_mem_l, hων]⟩
-  have pow := ZF.v_successor_l I hZF hV hW hs
+  haveₛ pow := ZF.v_successor_l via []
   have hR := (pow R).mpr (fp_relation_rank_l I hZF hω hV hων hc.2.2)
   have hX := (pow X).mpr (fun _ h => h)
   have hωμ : M.MemberSubset ω μ := fun x hx => (hs x).mpr (Or.inl (hων x hx))

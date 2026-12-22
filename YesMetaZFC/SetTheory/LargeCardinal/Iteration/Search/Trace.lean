@@ -64,16 +64,16 @@ theoremₛ Itb_marks_d.trace_l :
     obtain_dep ⟨x,_,a,av,u,ua,xa,xu,iu⟩ := (read _).mp ib
     obtain_dep ⟨y,_,b,bv,v,va,yb,yv,jv⟩ := (read _).mp jb
     rcases ((m.compare xa yb).2.2.1 u ua v va xu yv bv).2 av with uv | vu
-    · exact tree.chain _ _ v (tree.trans _ _ _ iu uv) jv
-    · exact tree.chain _ _ u iu (tree.trans _ _ _ jv vu)
+    · balance [tree.chain, tree.trans]
+    · balance [tree.chain, tree.trans]
   · intro i j ij jb
     obtain_dep ⟨x,xa,a,av,t,ta,xf,xt,jt⟩ := (read _).mp jb
     exact (read _).mpr ⟨x,xa,a,av,t,ta,xf,xt,tree.trans _ _ _ ij jt⟩
   · intro i ia
     obtain_dep ⟨x,a,j,xa,av,xj,le⟩ := co i ia
-    exact ⟨j,(active xj).mp ((valid xa).mpr av),le⟩
+    chaseₛ [active, valid]
   · intro i ia
     obtain_dep ⟨x,a,j,xa,av,xj,le⟩ := co i ia
-    exact ⟨x,j,(valid xa).mpr av,xj,le⟩
+    chaseₛ [valid]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -98,13 +98,13 @@ theoremₛ cl_tape_root_l {ω Ω z E S F δ a F₀ N J X C}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (δΩ : M.mem δ Ω) (dom : M.IsDomainOf I z F) :
     ∃ (r s : M.Domain) (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain), Cl_tape_next_d K ω Ω z E S F r ∧
       Cl_tape_slots_d r s v u (fun j : Fin 6 => [δ,a,F₀,N,J,X].get j) := by
-  obtain_dep ⟨η,T,Q,G,H,As,L,_,P,p,len,run,zδ,za,_,tag,_,charts⟩ := cl_root_run_native_l K rows codes choose hw zero δΩ
+  obtain_dep ⟨η,T,Q,G,H,As,L,_,P,p,len,run,zδ,za,_,tag,_,charts⟩ := fillₛ cl_root_run_native_l via []
   obtain_dep ⟨_,_,_,nf,_,_,_,_,union⟩ := rows.1
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain_dep ⟨Y,oy⟩ := (nf o).mp ow
   obtain_dep ⟨_,_,_,_,δY,_⟩ := rows.root_fields_l K oy
   have δX := (union δ).mpr ⟨o,ow,Y,oy,δY⟩
-  obtain_dep ⟨g,hg⟩ := rows.2
+  obtainₛ g from rows.2
   obtain_dep ⟨e,fn,onto⟩ := co_stage_enum_kp_l K ⟨g,(co_inj0_iff_l K).mp hg⟩ δX
   let v : Fin 7 → M.Domain := fun j => [η,T,Q,G,H,As,L].get j
   obtain_dep ⟨r,s,next,slots⟩ := cl_tape_pack_l K (v := v) (U := z) dom len run tag ⟨zδ,za,rows,charts⟩ fn onto
@@ -133,7 +133,7 @@ theoremₛ cl_tape_state_read_l {ω Ω z E S F α i r s : M.Domain}
     (run ir) (slots : Cl_tape_slots_d r s v u w) : Cl_tape_state_d K ω Ω z E i v u w := by
   obtain_dep ⟨_,s',_,v',u',w',code,state,_⟩ := cl_tape_next_read_l K run ir
   obtain_dep ⟨_,ev,eu,ew⟩ := cl_tape_slots_unique_l code slots
-  exact ev ▸ eu ▸ ew ▸ state
+  balance [ev]
 
 theoremₛ cl_stage_run_native_view_l {ω Ω z E α T Qs Gs H As L S}
     (h : Cl_stage_run_native_d K ω Ω z E α T Qs Gs H As L S) :

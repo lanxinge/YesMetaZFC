@@ -49,9 +49,9 @@ theoremₛ Sc_index_d.of_injection_l (hKP) {μ A f} (hμ : M.IsOrdinal μ)
 theoremₛ Sc_index_d.bound_l (hKP) {μ A f} (h : Sc_index_d μ A f) :
     M.CardinalLessOrEqual (kp_pair_l hKP) A μ := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (y x z R) ⟪y ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases μ (fun _ => f), fun _ => f⟩
+  let ρ := envₛ[μ, f]
   have sat a b : (S1_binary.of_delta0 φ).schema.denote ρ a b ↔ M.mem b μ ∧ Rd_entry_d a b f := by
     rw [S1_binary.of_delta0_sat_l]
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
@@ -101,7 +101,7 @@ theoremₛ sc_h_small_l (hZFC : M.Models ZFC) {ω χ X A} (hω : M.IsOmega ω)
   exact ⟨μ, f, hμX, ZFC.h_function_l hZFC hω hχ hωχ hX hA
     ⟨hf.1.1, hf.1.2.1, fun a ha => (hf.1.2.2 a ha).imp fun b hb =>
       ⟨ZF.h_transitive_l I hZF hX μ hμX b hb.1, hb.2⟩⟩,
-    Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hχ.isCardinal.1.mem hμ) hf⟩
+    (fillₛ Sc_index_d.of_injection_l .. (hχ.isCardinal.1.mem hμ) hf)⟩
 
 /-- 源内满射的像仍由源内实际单射控制；不要求满射本身是单射。 -/
 theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
@@ -110,19 +110,18 @@ theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (
     (hμ : M.mem μ X) (he : M.mem e X) (idx : Sc_index_d μ A e)
     (fn : Fn0_d A B q) (onto : ∀ b, M.mem b B → ∃ a, M.mem a A ∧ Rd_entry_d a b q) : ∃ f, M.mem f X ∧ Sc_index_d μ B f := by
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m .newest (.bound 2) (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
-  let ρ : Env M 3 := ⟨Fin.cases q (Fin.cases e (fun _ => A)), fun _ => A⟩
+    code := closedₛ set! (y w z u v) ⟪∃ x ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, z) ∧ ⌜rd_entry0_m⌝ₚ(x, y, u)⟫ }
+  let ρ := envₛ[q, e, A]
   have sat b y : φ.denote ρ b y ↔ ∃ a, M.mem a A ∧ Rd_entry_d a b q ∧ Rd_entry_d a y e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
-      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hq (Fin.cases he (fun _ => hA))) hB hμ
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hB hμ
     (fun b hb => by
       obtain_dep ⟨a, ha, hab⟩ := onto b hb
       obtain_dep ⟨y, hy, hay⟩ := idx.total a ha
-      exact ⟨y, hy, (sat b y).mpr ⟨a, ha, hab, hay⟩⟩)
+      balance via [])
   refine ⟨f, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro b c y hb hc
   obtain_dep ⟨a, ha, hab, hay⟩ := (sat b y).mp (select b y hb)
@@ -133,26 +132,25 @@ theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (
 theoremₛ sc_small_image_l (hZF) .. (hω hX hm theory hA hB hq) (small : Sc_small_d X A)
     (fn onto) : Sc_small_d X B := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
-  balance via [sc_index_image_l hZF hω hX hm theory hA hB hq hμ he idx fn onto]
+  balance via [(fillₛ sc_index_image_l via [])]
 
 /-- 小性的回拉只用源内单射，无须字母表本身是序数。 -/
 theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp : M.mem p X) (small : Sc_small_d X B)
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) p A B) : Sc_small_d X A := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
-  let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases e (fun _ => B)), fun _ => B⟩
+    code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, z) ∧ ⌜rd_entry0_m⌝ₚ(w, y, u)⟫ }
+  let ρ := envₛ[p, e, B]
   have sat a y : φ.denote ρ a y ↔ ∃ b, M.mem b B ∧ Rd_entry_d a b p ∧ Rd_entry_d b y e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain_dep ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
-      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hp (Fin.cases he (fun _ => hB))) hA hμ
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hA hμ
     (fun a ha => by
-      obtain_dep ⟨b, hb, hab⟩ := inj.1.2.2 a ha
+      chaseₛ [inj] at a as ⟨b, hb, hab⟩
       obtain_dep ⟨y, hy, hby⟩ := idx.total b hb
-      exact ⟨y, hy, (sat a y).mpr ⟨b, hb, hab, hby⟩⟩)
+      balance via [])
   refine ⟨μ, f, hμ, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro a c y ha hc
   obtain_dep ⟨b, hb, hab, hby⟩ := (sat a y).mp (select a y ha)
@@ -163,7 +161,7 @@ theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp :
 /-- 将已有的部分编号限制到指定定义域，实际图仍在源中。 -/
 theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (hμ : M.mem μ X) (he idx) :
     ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f A μ := by
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   have sat x y : φ.denote ρ x y ↔ Rd_entry_d x y e := readₛ rd_entry0_sat_l hZF.1 ..
   obtain_dep ⟨f, hf, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
@@ -177,12 +175,12 @@ theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (
 /-- 任意源内小集合可用一个包含 ω 的源内序数编号。 -/
 theoremₛ sc_infinite_index_l (hZF) {ω c X R A} (hω hX hm theory) (hωX : M.mem ω X) (hA small) : ∃ μ f, M.mem μ X ∧ M.mem f X ∧ M.MemberSubset ω μ ∧ Sc_index_d μ A f := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
-  obtain_dep ⟨f, hf, inj⟩ := idx.restrict_l hZF hω hX hm theory hA hμ he
+  obtain_dep ⟨f, hf, inj⟩ := fillₛ idx.restrict_l via []
   rcases idx.ordinal.trichotomy hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) (KP.difference_exists_d (ZF.modelsKP hZF))
     (KP.intersection_exists_d (ZF.modelsKP hZF) μ ω) with eq | lt | gt
   · exact_pack ⟨μ, e, hμ, he, fun x hx => (eq x).mpr hx, idx⟩
-  · exact_pack ⟨ω, f, hωX, hf, fun _ h => h, Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF))
-      ⟨inj.1.mono_target_l _ ((hω.isOrdinal (ZF.modelsKP hZF)).transitive μ lt), inj.2⟩⟩
+  · exact_pack ⟨ω, f, hωX, hf, fun _ h => h, (fillₛ Sc_index_d.of_injection_l ..
+    (hω.isOrdinal (ZF.modelsKP hZF)) ⟨inj.1.mono_target_l _ ((hω.isOrdinal (ZF.modelsKP hZF)).transitive μ lt), inj.2⟩)⟩
   · exact_pack ⟨μ, e, hμ, he, idx.ordinal.transitive ω gt, idx⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -203,10 +201,9 @@ theoremₛ sc_graph_numbering_l {ω c Z R μ A B ι j}
     (theory : Sc_theory_d I ω Z R) (hμZ : M.mem μ Z) (hA : M.mem A Z) (hB : M.mem B Z)
     (hιZ : M.mem ι Z) (hjZ : M.mem j Z) (hι : M.IsSetInjectionFromTo I ι A μ) (hj : Fn0_d A B j) :
     ∃ η, M.mem η Z ∧ M.IsSetInjectionFromTo I η j μ := by
-  let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases B (fun _ => ι)), fun _ => A⟩
+  let ρ := envₛ[A, B, ι]
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
-      (.conj (kpair0_m (.bound 3) (.bound 1) .newest) (rd_entry0_m (.bound 1) (.bound 2) (.bound 6)))) }
+    code := closedₛ set! (y p z u R) ⟪∃ x ∈ z, ∃ r ∈ u, ⌜kpair0_m⌝ₚ(p, x, r) ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have sat p i : φ.denote ρ p i ↔ ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y ∧ Rd_entry_d x i ι := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
@@ -214,7 +211,7 @@ theoremₛ sc_graph_numbering_l {ω c Z R μ A B ι j}
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
-    ρ (Fin.cases hA (Fin.cases hB (fun _ => hιZ))) hjZ hμZ (fun p hp => by
+    ρ (by rowₛ) hjZ hμZ (fun p hp => by
       obtain_dep ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
       chaseₛ)
   refine ⟨η, hηZ, by balance [fn0_function_l] , fun p q i hpi hqi => ?_⟩
@@ -231,13 +228,12 @@ theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
     (hω hZ hm theory hμZ)
     (hηZ : M.mem η Z) (hjZ) (hη : M.IsSetInjectionFromTo I η j μ) (hj) :
     M.mem A Z ∧ ∃ ι, M.mem ι Z ∧ M.IsSetInjectionFromTo I ι A μ := by
-  have hA := sc_function_domain_mem_l hZF hω hZ hm theory hjZ hj
+  haveₛ hA := sc_function_domain_mem_l via []
   obtain_dep ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).envelope_l hjZ
   have fn := hj.retarget_l (fun x y hxy => (coords x y hxy).2)
-  let ρ : Env M 3 := ⟨Fin.cases j (Fin.cases C (fun _ => η)), fun _ => j⟩
+  let ρ := envₛ[j, C, η]
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
-      (.conj (kpair0_m (.bound 1) (.bound 3) .newest) (rd_entry0_m (.bound 1) (.bound 2) (.bound 6)))) }
+    code := closedₛ set! (y x z u R) ⟪∃ w ∈ z, ∃ r ∈ u, ⌜kpair0_m⌝ₚ(w, x, r) ∧ ⌜rd_entry0_m⌝ₚ(w, y, R)⟫ }
   have sat x i : φ.denote ρ x i ↔ ∃ p, M.mem p j ∧ ∃ y, M.mem y C ∧ KPair_d M p x y ∧ Rd_entry_d p i η := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
@@ -245,7 +241,7 @@ theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
-    ρ (Fin.cases hjZ (Fin.cases hC (fun _ => hηZ))) hA hμZ (fun x hx => by
+    ρ (by rowₛ) hA hμZ (fun x hx => by
       obtain_dep ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
       chaseₛ)
   refine ⟨hA, ι, hιZ, by balance [fn0_function_l] , fun x z i hxi hzi => ?_⟩
@@ -304,7 +300,7 @@ theoremₛ rf_small_mem_l (hKP : M.Models KP) {c X R A}
     Rf_small_d I X R A ↔ Sc_small_d X A := by
   let ρ : Env (rt_model_l X ⟨⟨A, hA⟩⟩) 1 := ⟨fun _ => ⟨A, hA⟩, fun _ => ⟨A, hA⟩⟩
   exact (rf_small_native_l I model.1.2.1 ⟨A, hA⟩).trans
-    ((smem_formula_l I model ⟨⟨A, hA⟩⟩ (sc_small_m .newest) ρ).symm.trans
+    ((fillₛ smem_formula_l via [sc_small_m .newest, ρ]).symm.trans
       (sc_small_sat_l hKP trans ⟨⟨A, hA⟩⟩ ρ .newest))
 
 /-- 实际隶属源中的序数以同一恒等图给出原关系小性。 -/
@@ -312,8 +308,8 @@ theoremₛ sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A} (hω : M.IsOmega 
     (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (hA)
     (ho : M.IsOrdinal A) : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R A := by
-  apply (rf_small_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) hX hm hA).mpr
-  obtain_dep ⟨f, hf, fn, graph⟩ := sc_identity_l hZF hω hX hm theory hA
+  apply (fillₛ rf_small_mem_l via [ZF.modelsKP hZF]).mpr
+  obtain_dep ⟨f, hf, fn, graph⟩ := fillₛ sc_identity_l via []
   exact ⟨A, f, hA, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) ho
     ⟨by balance [fn0_function_l] ,
       fun a b y ha hb => ((graph a y).mp ha).2.trans ((graph b y).mp hb).2.symm⟩⟩
@@ -359,10 +355,10 @@ theoremₛ Smap_d.small_l (hZF) {ω c d X R Y S j A B}
     (hω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j) (image : M.PairMember I A B j) :
     Rf_small_d I X R A ↔ Rf_small_d I Y S B := by
-  let a : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨A, map.1.1.input_mem_of_pairMember image⟩
-  let b : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨B, map.1.1.output_mem_of_pairMember image⟩
+  let a : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨A, by chaseₛ⟩
+  let b : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨B, by chaseₛ⟩
   exact (rf_small_native_l I mx.2.1 a).trans
-    ((smap_source_l I hZF hω mx my map (sc_small_m .newest) (by simp -implicitDefEqProofs)
+    ((smap_source_l I hZF hω mx my map (sc_small_m .newest) (by closedₛ)
       ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => image)).trans
         (rf_small_native_l I my.2.1 b).symm)
 
@@ -376,8 +372,7 @@ theoremₛ rf_small_sat_l {d} (ρ : Env M d) (X R A : Term d) :
     Formula.satisfies ρ (rf_small_m (𝒞 := 𝒞) X R A) ↔
       Rf_small_d I (X.eval ρ) (R.eval ρ) (A.eval ρ) := by
   simp only [rf_small_read_l I, Rf_small_check_d]
-  have e : Surface.sp_cons (A.eval ρ) Fin.elim0 = (fun _ : Fin 1 => A.eval ρ) :=
-    funext (Fin.cases rfl (fun i => Fin.elim0 i))
+  have e : Surface.sp_cons (A.eval ρ) Fin.elim0 = (fun _ : Fin 1 => A.eval ρ) := by rowₛ
   rw [e]
   exact ⟨fun ⟨h, valid⟩ => ⟨h 0, valid⟩, fun ⟨h, valid⟩ => ⟨fun _ => h, valid⟩⟩
 
@@ -393,7 +388,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def Sc_uniform_d (ω X R D : M.Domain) : Prop :=
+noncomputable defₛ Sc_uniform_d (ω X R D : M.Domain) : Prop :=
   ∀ nx : ∃ x, M.mem x X, ∀ E F n r i j f A,
     M.IsFunctionSpace I E ω X → Sfm_d I ω n F → M.mem r n →
     M.mem i ω → M.mem j ω → i ≠ j → M.mem f E → ∀ hA : M.mem A X,
@@ -403,7 +398,7 @@ noncomputable def Sc_uniform_d (ω X R D : M.Domain) : Prop :=
         ∀ x y : (smdl_structure_l I (R := R) nx).Domain,
           Rd_entry_d x y B → Sbin_d I X R E F n r i j f x.val y.val
 
-noncomputable def Sc_collection_d (ω X R : M.Domain) : Prop :=
+noncomputable defₛ Sc_collection_d (ω X R) : Prop :=
   ∀ nx : ∃ x, M.mem x X, ∀ D μ e : (smdl_structure_l I (R := R) nx).Domain,
     Formula.satisfies (⟨Fin.cases μ (Fin.cases D (fun _ => e)), fun _ => D⟩ : Env (smdl_structure_l I (R := R) nx) 3)
       (sc_index_m .newest (.bound 1) (.bound 2)) → Sc_uniform_d I ω X R D.val
@@ -427,7 +422,7 @@ theoremₛ sc_uniform_mem_l (h : Extensional M) {ω c X R D}
   let N := smdl_structure_l I (R := R) hm.1.2.1
   have en := smem_ext_l I hm.1 hm.2 ht h
   have fn (A C B : N.Domain) : Fn0_d A C B ↔ Fn0_d A.val C.val B.val := by
-    let ρ : Env N 3 := ⟨Fin.cases A (Fin.cases C (fun _ => B)), fun _ => B⟩
+    let ρ := envₛ[A, C, B]
     transferₛ via hm
   have entry (x y B : N.Domain) : Rd_entry_d x y B ↔ Rd_entry_d x.val y.val B.val := by
     transferₛ via hm
@@ -455,8 +450,7 @@ theoremₛ sc_collection_mem_l (hKP : M.Models KP) {ω c X R}
     Sc_collection_d I ω X R ↔ ∀ D, M.mem D X → Sc_small_d X D → Sc_uniform_d I ω X R D := by
   constructor
   · intro h D hD ⟨μ, e, hμ, he, idx⟩
-    let ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) 3 :=
-      ⟨Fin.cases ⟨μ, hμ⟩ (Fin.cases ⟨D, hD⟩ (fun _ => ⟨e, he⟩)), fun _ => ⟨D, hD⟩⟩
+    let ρ := envₛ[(smdl_structure_l I (R := R) hm.1.2.1) | μ, D, e]
     apply h hm.1.2.1 ⟨D, hD⟩ ⟨μ, hμ⟩ ⟨e, he⟩
     transferₛ from idx via hm
   · intro h nx D μ e idx

@@ -36,13 +36,9 @@ theoremₛ hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 9 := ((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push t).push p).push H).push u
   let φ : BinarySchema 9 := {
-    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
-      (.disj (hchild_m (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-        (.bound 6) (.bound 1) .newest (.bound 2))
-        (.conj (.neg (.existsE (.conj (.mem .newest (.bound 6))
-          (hchild_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
-            (.bound 7) (.bound 2) (.bound 1) .newest))))
-          (Formula.extensionalEq (.bound 2) (.bound 4)))))) }
+    code := closedₛ set! (y x w u v t f b z R B) ⟪∃ r s, ⌜kpair_m⌝ₚ(x, r, s) ∧
+      (⌜hchild_m⌝ₚ(B, R, z, b, f, t, v, r, s, y) ∨ ¬ (∃ a, a ∈ u ∧
+      ⌜hchild_m⌝ₚ(B, R, z, b, f, t, v, r, s, a)) ∧ y = w)⟫ }
   have hφ k s : φ.denote ρ k s ↔ ∃ i q, KPair_d M k i q ∧
       (Hchild_d M B R z b f t p i q s ∨
         ((¬ ∃ v, M.mem v H ∧ Hchild_d M B R z b f t p i q v) ∧ s = u)) := by
@@ -57,17 +53,17 @@ theoremₛ hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
     · obtain_dep ⟨s, hs, h⟩ := h
       exact ⟨s, hs, (hφ k s).mpr ⟨i, q, hk, Or.inl h⟩⟩
     · exact ⟨u, hu, (hφ k u).mpr ⟨i, q, hk, Or.inr ⟨h, rfl⟩⟩⟩)
-  obtainₛ A, hA := ⟪ranₛ(G)⟫
+  letₛ A := ⟪ranₛ(G)⟫
   have hAS : M.MemberSubset A H := fun s hs => by
     balance [hG.output_mem_of_pairMember] via [(hA s).mp hs]
   refine_pack ⟨G, A, ⟨hG.1, hG.2.1,
     fun k hk => (hG.2.2 k hk).elim fun s hs => ⟨s, (hA s).mpr ⟨k, hs.2⟩, hs.2⟩⟩,
     ?_, hAS, ?_, ?_⟩
   · intro s hs
-    obtain_dep ⟨k, hk⟩ := (hA s).mp hs
-    exact ⟨k, hG.input_mem_of_pairMember hk, hk⟩
+    obtainₛ k from (hA s).mp hs
+    chaseₛ
   · intro s hs
-    obtain_dep ⟨k, hk⟩ := (hA s).mp hs
+    obtainₛ k from (hA s).mp hs
     obtain_dep ⟨_, _, _, h⟩ := (hφ k s).mp (hg k s hk)
     exact h.elim And.left (fun h => h.2.symm ▸ huN)
   · intro k s i q hk hi hc
@@ -106,11 +102,9 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     ∃ s, M.mem s H ∧ Name_d M B s ∧ Eq_force_d M B R z p s t := by
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push T).push H
   let φ : UnarySchema 6 := {
-    code := closedₛ .imp (name_m (.bound 6) .newest) (.forallE (.imp
-      (.conj (below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 4))
-        (mem_force_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 1) (.bound 3)))
-      (.existsE (.conj (.mem .newest (.bound 3)) (.conj (name_m (.bound 8) .newest)
-        (eq_force_m (.bound 8) (.bound 7) (.bound 6) (.bound 1) .newest (.bound 2))))))) }
+    code := closedₛ set! (x y t p z R B) ⟪⌜name_m⌝ₚ(B, x) → ∀ r, ⌜below_m⌝ₚ(B, R, z, r, p) ∧
+      ⌜mem_force_m⌝ₚ(B, R, z, r, x, t) → ∃ s, s ∈ y ∧ ⌜name_m⌝ₚ(B, s) ∧
+      ⌜eq_force_m⌝ₚ(B, R, z, r, s, x)⟫ }
   have hφ t : φ.denote ρ t ↔ Name_d M B t → ∀ p,
       Below_d M B R z p b ∧ Mem_force_d M B R z p t T →
         ∃ s, M.mem s H ∧ Name_d M B s ∧ Eq_force_d M B R z p s t := by
@@ -120,21 +114,19 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     rfl
   have hall := entry_ind_l (check_ind_l M hZF) φ ρ (fun t ih => (hφ t).mpr (by
     rintro ht p ⟨hp, htT⟩
-    obtainₛ u, hu := ⟪∅[M]⟫
+    letₛ u := ⟪∅[M]⟫
     have huH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hB u (fun x hx => (hu x hx).elim)
     have huN := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B u hu
-    obtainₛ D, hD := ⟪μ × B⟫ using I
-    have hDH := ZFC.h_product_l hZFC hω hχ hωχ hH (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hμ) hB hD
+    letₛ D := ⟪μ × B⟫ using I
+    haveₛ hDH := ZFC.h_product_l via [ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hμ]
     obtain_dep ⟨G, A, hG, hGA, hAH, hAN, hg⟩ := hchild_choice_l (B := B) (R := R) (z := z)
       (b := b) (f := f) (t := t) (p := p) hZFC huH huN hD
     obtain_dep ⟨ν, hν, hDν⟩ := ZF.hmem_size_l I hZF ((hH D).mp hDH)
     haveₛ hAH' := ZFC.h_small_closed_l via [ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hν) hDν hG hGA]
     let δ := (((ρ.push t).push p).push f).push G
     let ψ : BinarySchema 10 := {
-      code := closedₛ .existsE (.existsE (.conj (kpair_m .newest (.bound 1) (.bound 2))
-        (.conj (entry_m .newest (.bound 3) (.bound 4))
-          (hchild_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 5) (.bound 7)
-            (.bound 6) (.bound 1) (.bound 2) (.bound 3))))) }
+      code := closedₛ set! (y x F f p t _ _ b z R B) ⟪∃ r s, ⌜kpair_m⌝ₚ(s, r, y) ∧
+        ⌜entry_m⌝ₚ(s, x, F) ∧ ⌜hchild_m⌝ₚ(B, R, z, b, f, t, p, r, y, x)⟫ }
     have hψ s q : ψ.denote δ s q ↔ ∃ i k, KPair_d M k i q ∧ Entry_d M k s G ∧ Hchild_d M B R z b f t p i q s := by
       simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, entry_sat_l M hZF.1, hchild_sat_l hZF.1]
@@ -142,7 +134,7 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     obtain_dep ⟨s, hsN, hsraw, hs⟩ := name_comp_l M hZF ψ δ B A hAN
     have hsH := h_name_bound_l hZFC hω hχ hωχ hH hAH' hB (fun v hv => by
       obtain_dep ⟨a, q, ha, hq, hv, _⟩ := (hsraw v).mp hv
-      exact ⟨a, q, hv, ha, hq⟩)
+      balance via [])
     refine ⟨s, hsH, hsN, (eq_force_unfold_l M hZF hsN ht).mpr ⟨hp.1, ?_, ?_⟩⟩
     · intro a q haq r hr hrq
       obtain_dep ⟨_, hqB, hψ'⟩ := (hs a q).mp haq
@@ -153,7 +145,7 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
         eq_force_lower_l O hZF haN hvN q r hqB ⟨hr.1, hr.2.1, hrq⟩ hav⟩
     · intro v a hva r hr hra
       have hvN := (name_entry_l M ht hva).1
-      have hrb := below_trans_l O hb hr hp
+      haveₛ hrb := below_trans_l via []
       have hρT : ∀ v : Term 1, Name_d M B (v.eval (⟨fun _ => T, fun _ => T⟩ : Env M 1)) := by
         intro v; cases v <;> exact h.1
       have hrT := (forces_regular_l O hZF _ _ hρT).1 b r hb hrb hT
@@ -166,16 +158,16 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
       have hqa := O.trans q r a hqr.1 hr.1 (name_entry_l M ht hva).2 hqr.2.2 hra
       have hvq : Mem_force_d M B R z q v T := ⟨hqr.1, fun w hw => hvr.2 w (below_trans_l O hr.1 hw hqr)⟩
       obtain_dep ⟨v', hv'H, hv'N, hv'e⟩ := (hφ v).mp (ih v a hva) hvN q ⟨hqb, hvq⟩
-      obtain_dep ⟨k, hk⟩ := (I).total i q
-      obtain_dep ⟨a', ha'A, hka⟩ := hG.2.2 k ((hD k).mpr ⟨i, hi, q, hqr.1, hk⟩)
-      have hsel := hg k a' i q hka hk ⟨v', hv'H, hv'N, v, a, hva, hqp, hqa, ⟨c, hc, hvc⟩, hv'e⟩
+      obtainₛ k from (I).total i q
+      chaseₛ [hG, ((hD k).mpr ⟨i, hi, q, hqr.1, hk⟩)] at k as ⟨a', ha'A, hka⟩
+      haveₛ hsel := hg .. hka hk ⟨v', hv'H, hv'N, v, a, hva, hqp, hqa, ⟨c, hc, hvc⟩, hv'e⟩
       have he' := (hs a' q).mpr ⟨ha'A, hqr.1, (hψ a' q).mpr ⟨i, k, hk, hka, hsel⟩⟩
       obtain_dep ⟨ha'N, v'', d, hv'', _, _, ⟨c', hc', hvc'⟩, he⟩ := hsel
       have hec := check_unique_l M hZF.1 (check_ind_l M hZF) b i c' c hc' hc
       subst c'
       have hv''N := (name_entry_l M ht hv'').1
-      have ha'v := eq_force_trans_l O hZF ha'N hv''N hvN he
-        (inj_name_eq_l O hZF h hb hqb hv''N hvN (check_name_l M (check_range_l M hZF) hb hc) hvc' hvc)
+      haveₛ ha'v := eq_force_trans_l via
+        [hZF, inj_name_eq_l O hZF h hb hqb hv''N hvN (check_name_l M (check_range_l M hZF) hb hc) hvc' hvc]
       exact_pack ⟨q, a', q, hqr, he', O.refl q hqr.1, ha'v⟩))
   exact (hφ t).mp (hall t) ht p ⟨hp, htT⟩
 

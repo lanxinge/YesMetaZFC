@@ -21,7 +21,7 @@ inductive Rt_form_m : Nat → Type where
 
 variable {M : Structure.{u}}
 
-noncomputable def Rt_truth_d (A B : M.Domain) : {n : Nat} → Rt_form_m n → (Fin n → M.Domain) → Prop
+noncomputable defₛ Rt_truth_d (A B : M.Domain) : {n : Nat} → Rt_form_m n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .equal i j, v => v i = v j
   | _, .member i j, v => M.mem (v i) (v j)
@@ -85,7 +85,7 @@ theoremₛ rt_lower_sat_l (hE : Extensional M) .. (φ) (ρ : Env M d)
   | holds i => balance [Formula.satisfies_mem_iff]
   | bounded φ hc _ =>
     exact (Formula.satisfies_bind ρ v φ).trans (Formula.closed_env_l φ hc rfl)
-  | neg φ ih => exact (Formula.satisfies_neg_iff _ _).trans (not_congr (ih ..))
+  | neg φ ih => balance [Formula.satisfies_neg_iff, not_congr, ih]
   | conj φ ψ ih jh => exact (Formula.satisfies_conj_iff _ _ _).trans (and_congr (ih ..) (jh ..))
   | @existsR n φ ih =>
     refine (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => ?_)
@@ -106,7 +106,7 @@ theoremₛ rt_lower_sat_l (hE : Extensional M) .. (φ) (ρ : Env M d)
 theoremₛ rt_truth_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {n : Nat} (φ) (A B : M.Domain) (v : Fin n → M.Domain) :
+    {n : Nat} (φ A B) (v : Fin n → M.Domain) :
     Rt_truth_d A B φ v ↔ Rt_truth_d (e A) (e B) φ (e ∘ v) := by
   transferₛ via e reading rt_lower_sat_l
 
@@ -134,7 +134,7 @@ theoremₛ rt_form_code_l {ω X c R A B} (hw : M.IsOmega ω) (src : Smem_d I c X
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ξ : Env N (d+2) := ⟨rt_arguments_l ⟨A,aX⟩ ⟨B,bX⟩ (fun i => ⟨v i,vX i⟩),fun _ => ⟨A,aX⟩⟩
   have vals i : (ξ.bound i).val = rt_arguments_l A B v i :=
-    Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
+    by revert i; rowₛ
   have fE := (space f).mpr fn
   apply (satisfies_decode_l I z.1 src.1 code space).trans
   apply (read X R src.1.2.1 E space f fE ξ (fun i => (vals i).symm ▸ args i (w i) (wn i))).trans

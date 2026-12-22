@@ -29,10 +29,10 @@ theoremₛ row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N
   have ha' := ((two_step_mem_l hStep hxa).mp hx).2.1.1
   have hea := hpre.eq hZF.1 ⟨(h.rows a' ha').graph, by balance [row_append_prefix_l, h.rows]⟩
   subst a'
-  obtain_dep ⟨w', hw'⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t c s
+  obtainₛ w' from row_append_exists_l M (ZF.modelsKP hZF) α t c s
   have hew := row_splice_unique_l M hZF.1 hw (row_append_splice_l hZF.1 hα (h.rows p hp) hpq hw')
   subst w'
-  have hwD := (hLink.splice q p c w hq hpq' hcp.1 hcp.2.2 hw).1
+  have hwD := (fillₛ hLink.splice via [hcp.1, hcp.2.2]).1
   have hl' : Row_below_name_d (M := M) α B R b t D N T τ c s :=
     fun u a hu hac => hl u a hu (below_trans_l h.order hp hac hcp)
   balance [row_below_name_ground_l, hcp.1, hca.2.2]

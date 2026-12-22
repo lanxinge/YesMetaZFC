@@ -28,10 +28,10 @@ theoremₛ bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z'
   have hwκ := ed_critical_omega_l I hZF hω strong.embedding vt strong.transitive strong.critical
   have hwV := vt κ strong.critical.source ω hwκ
   have hkδ := ZF.v_ordinal_height_l hZF rank strong.critical.ordinal strong.critical.source
-  have hKV := ZF.v_mem_l I hZF rankK rank hkδ
-  have hUV := v_power_mem_l I rank limit hKV power
-  have hEV := v_subset_mem_l I rank hKV subE
-  have hZV := v_subset_mem_l I rank hUV (bad.1.subset_l I)
+  haveₛ hKV := ZF.v_mem_l via []
+  haveₛ hUV := v_power_mem_l via []
+  haveₛ hEV := v_subset_mem_l via []
+  haveₛ hZV := v_subset_mem_l via [bad.1.subset_l I]
   let nv : Nonempty {x // M.mem x V} := ⟨⟨ω,hwV⟩⟩
   let 𝒱 := rt_model_l V nv
   have source := ZFC.models_zf_l (zv.membership_l I hZF hω mv nv)
@@ -48,15 +48,13 @@ theoremₛ bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z'
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒱 6 := ⟨Fin.cases z (Fin.cases e (Fin.cases u (Fin.cases v (Fin.cases k (fun _ => w))))),fun _ => z⟩
   have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, bh_bad_sat_l, source.1]
-  have rr := (rr_truth_native_l I mv.1.2.1 φ (by simp -implicitDefEqProofs [φ]) ρ.bound).mpr
+  have rr := (rr_truth_native_l I mv.1.2.1 φ (by closedₛ) ρ.bound).mpr
     ((smem_formula_l I mv nv φ ρ).mp truth)
   have values : (fun j => (ρ.bound j).val) =
-      Fin.cases Z (Fin.cases E (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+      Fin.cases Z (Fin.cases E (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))) := by rowₛ
   rw [values] at rr
-  exact rr.map_l I hZF hω mv.1 mn.1 map (by simp -implicitDefEqProofs [φ])
-    (Fin.cases iz (Fin.cases ie (Fin.cases iu (Fin.cases ik (Fin.cases strong.critical.image
-      (fun _ => map.omega_l I hZF hω vt strong.transitive mv mn hwV))))))
+  exact rr.map_l I hZF hω mv.1 mn.1 map (by closedₛ)
+    (by rowₛ [strong.critical.image, map.omega_l I hZF hω vt strong.transitive mv mn hwV])
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -84,28 +82,27 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
     (hDX : M.mem D X) (hGX : M.mem G X) (hbU : M.mem b U') (hbX : M.mem b X)
     (htb : M.mem t b) (hit : Ch_hit_d b X t) (hbE : M.mem b E') : False := by
   obtain_dep ⟨_,_,mv,mn,map,_,zn⟩ := strong.models
-  have hEN := map.1.1.output_mem_of_pairMember imageE
+  chaseₛ as hEN : M.mem E' N
   obtain_dep ⟨Z',K',β,P,Y,a,W,g,iz,ik,hβ,rankP,sy,ey,zy,_,hYN,hgN,gi,hbY,hitY,ending,_,_,_⟩ :=
     (fillₛ ch_target_end_l via [])
-  have badImage := bh_bad_image_l Z₀ hω rank limit strong rankK power subE bad ik imageU imageE iz
+  haveₛ badImage := bh_bad_image_l via [strong]
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
   have native := ZFC.models_zf_l (zn.membership_l I Z₀ hω mn nn)
   let J := kp_pair_l (ZF.modelsKP native)
   let w : (𝒩).Domain := ⟨ω,strong.omega_mem⟩
-  let k : (𝒩).Domain := ⟨κ',map.1.1.output_mem_of_pairMember strong.critical.image⟩
-  let v : (𝒩).Domain := ⟨K',map.1.1.output_mem_of_pairMember ik⟩
-  let u' : (𝒩).Domain := ⟨U',map.1.1.output_mem_of_pairMember imageU⟩
+  let k : (𝒩).Domain := ⟨κ',by chaseₛ [strong.critical.image]⟩
+  let v : (𝒩).Domain := ⟨K',by chaseₛ⟩
+  let u' : (𝒩).Domain := ⟨U',by chaseₛ⟩
   let e' : (𝒩).Domain := ⟨E',hEN⟩
-  let z : (𝒩).Domain := ⟨Z',map.1.1.output_mem_of_pairMember iz⟩
+  let z : (𝒩).Domain := ⟨Z',by chaseₛ⟩
   let y : (𝒩).Domain := ⟨Y,hYN⟩
   let φ : Formula 1 6 := bh_bad_m (𝒞 := kpair_convention_l)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒩 6 := ⟨Fin.cases z (Fin.cases e' (Fin.cases u' (Fin.cases v (Fin.cases k (fun _ => w))))),fun _ => z⟩
   have values : (fun j => (ρ.bound j).val) =
-      Fin.cases Z' (Fin.cases E' (Fin.cases U' (Fin.cases K' (Fin.cases κ' (fun _ => ω))))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
-  have read := (rr_truth_native_l I mn.1.2.1 φ (by simp -implicitDefEqProofs [φ]) ρ.bound).trans
+      Fin.cases Z' (Fin.cases E' (Fin.cases U' (Fin.cases K' (Fin.cases κ' (fun _ => ω))))) := by rowₛ
+  have read := (rr_truth_native_l I mn.1.2.1 φ (by closedₛ) ρ.bound).trans
     ((smem_formula_l I mn nn φ ρ).symm.trans (bh_bad_sat_l J native.1 ρ _ _ _ _ _ _))
   rw [values] at read
   have inside : Bh_bad_d J w k v u' e' z := read.mp badImage
@@ -115,19 +112,19 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
     hω strong.omega_mem u'.property hYN target sy ey
   have ey' : Bh_elem_d J w u' y := ⟨c',R',d',S',my,subY,elemY⟩
   let f : (𝒩).Domain := ⟨g,hgN⟩
-  let σ : Env 𝒩 3 := ⟨Fin.cases f (Fin.cases y (fun _ => w)),fun _ => f⟩
+  let σ := envₛ[f, y, w]
   have small : (𝒩).CardinalLessOrEqual J y w := ⟨f,
     (Formula.satisfies_isInjectionFromTo_iff J native.1 σ .newest (.bound 1) (.bound 2)).mp
       ((rt_injection_formula_l strong.transitive nn Z₀.1 (KP.exists_pair (ZF.modelsKP Z₀))
         σ .newest (.bound 1) (.bound 2)).mpr gi)⟩
-  let η : Env 𝒩 2 := ⟨Fin.cases y (fun _ => e'),fun _ => y⟩
+  let η := envₛ[y, e']
   have cap : Ch_capture_d e' y := (ch_capture_sat_l η (.bound 1) .newest).mp
     ((rt_model_delta_l strong.transitive nn (ch_capture_delta_l (.bound 1) .newest) η).mpr
       ((ch_capture_sat_l ..).mpr ⟨b,hbE,hbY,t,htb,hitY⟩))
   have hβL := limitL.1.transitive κ hκL β hβ
   let β' : (𝒩).Domain := ⟨β,strong.cover β (ZF.v_ordinal_mem_l I Z₀ rankV hβL)⟩
   let p : (𝒩).Domain := ⟨P,strong.cover P (ZF.v_mem_l I Z₀ rankP rankV hβL)⟩
-  let τ : Env 𝒩 2 := ⟨Fin.cases p (fun _ => β'),fun _ => p⟩
+  let τ := envₛ[p, β']
   have rp : V_d J β' p := (v_sigma_sat_l (ZF.modelsKP native) τ (.bound 1) .newest).mp
     ((cw_rank_absolute_l Z₀ limitL rankV strong.cover strong.transitive nn τ (.bound 1) .newest hβL).mpr rankP)
   have en : Ch_end_d v p z y := by transferₛ from ending via strong.transitive
@@ -146,13 +143,13 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
   obtain_dep ⟨_,_,mv,mn,map,_,_⟩ := strong.models
   have vt := v_transitive_l I rank
   have hkδ := ZF.v_ordinal_height_l Z₀ rank strong.critical.ordinal strong.critical.source
-  have hKV := ZF.v_mem_l I Z₀ rankK rank hkδ
-  have hUV := v_power_mem_l I rank limit hKV power
-  have hAV := bad.rank_l I Z₀ limit rank hUV
+  haveₛ hKV := ZF.v_mem_l via [Z₀, hkδ]
+  haveₛ hUV := v_power_mem_l via []
+  haveₛ hAV := bad.rank_l via [Z₀]
   have ha : Ct_cond_d I ω V A := ⟨⟨hAV,U,F,stationary.union_l I Z₀ hω,stationary⟩,
     fun z hz => ((bad z).mp hz).2.1⟩
   obtainₛ q, restrict := ⟪i ↾ U⟫ using I
-  obtain_dep ⟨K',_,ik⟩ := map.1.1.2.2 K hKV
+  chaseₛ [map.1] at K as ⟨K',_,ik⟩
   have hKU := (power K).mpr (fun _ h => h)
   have hK'U' := (map.member_l I Z₀ hω mv mn ik imageU).mp hKU
   obtain_dep ⟨e,T,mt,rt⟩ := smdl_membership_l I Z₀ ⟨K',hK'U'⟩
@@ -164,7 +161,7 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
   have old : M.MemberSubset B B₂ := fun x hx => (addb x).mpr (Or.inl ((hB₁ x).mpr (Or.inl hx)))
   have haB₂ := (addb A).mpr (Or.inl ((hB₁ A).mpr (Or.inr rfl)))
   have hbB₂ := (addb b).mpr (Or.inr rfl)
-  have smallB₂ := ZF.countable_insert_l I Z₀ hω (ZF.countable_insert_l I Z₀ hω smallB hB₁) addb
+  haveₛ smallB₂ := ZF.countable_insert_l via [Z₀, ZF.countable_insert_l I Z₀ hω smallB hB₁]
   have b₂H : M.MemberSubset B₂ H := fun x hx => ((addb x).mp hx).elim
     (fun h => ((hB₁ x).mp h).elim (bh x) (fun eq => eq ▸ ht V hVH A hAV))
     (fun eq => eq ▸ ht V hVH b hb.1.1)

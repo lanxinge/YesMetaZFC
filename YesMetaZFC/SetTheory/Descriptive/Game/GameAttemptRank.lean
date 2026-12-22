@@ -38,7 +38,7 @@ theoremₛ Cg_legal_d.extend_l {ω X F L G n s t a} (legal : Cg_legal_d (M := M)
   refine (legal t).mpr ⟨ht, fun q hq qt => ?_⟩
   by_cases tq : M.MemberSubset t q
   · have eq := hZF.1.eq_of_same_members q t (fun x => ⟨qt x, tq x⟩)
-    exact eq.symm ▸ check
+    balance [eq.symm]
   · exact ((legal s).mp hs).2 q hq (ds_before_end_l hZF hω space hn fs endt hq qt tq)
 
 theoremₛ Cg_follows_d.extend_l {ι} {ω X J σ n s t a} (hω hn fs)
@@ -56,7 +56,7 @@ theoremₛ Cg_follows_d.extend_l {ι} {ω X J σ n s t a} (hω hn fs)
     subst i
     have eh := hr.eq hZF.1 d.prefix_restriction
     have ev := d.source.2.2.1.2 n v a hv d.last_value
-    exact eh.symm ▸ ev.symm ▸ move turn
+    balance [eh.symm]
 
 /-- 原策略负责的时刻使用其原值，其余时刻允许任意对手落子。 -/
 theoremₛ Cg_tail_win_d.extend_l .. {ω X F J B W σ n s t a}
@@ -76,7 +76,7 @@ theoremₛ Cg_tail_win_d.extend_l .. {ω X F J B W σ n s t a}
   · subst i
     have eh := hr.eq hZF.1 sf
     chaseₛ
-  · obtain_dep ⟨x, _, hsx⟩ := fs.2.2 i lt
+  · chaseₛ [fs] at i as ⟨x, _, hsx⟩
     have hhx : Rd_entry_d i x h := hsx.elim fun p hp => ⟨p, hp.1, sh p hp.2⟩
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hr.2 i x).mp hhx).1).elim
   · have th : M.MemberSubset t h := ds_append_sub_l I hZF.1 fs ⟨m, n, d⟩ sh ((hr.2 n a).mpr ⟨gt, last⟩)
@@ -191,11 +191,11 @@ theoremₛ cg_control_l (hZF : M.Models ZF) {b} {ω e X F L G J B W σ}
       rcases rule with ⟨opp, _⟩ | ⟨_, value⟩
       · cases b <;> exact (by simp_all)
       · exact value
-    have next := follows.extend_l hZF hω hn fh endt move
+    haveₛ next := follows.extend_l via []
     refine (positions t).mpr ⟨?_, next⟩
     rcases rule with ⟨_, check⟩ | ⟨turn, value⟩
     · balance [legal.extend_l]
-    · exact (win.tail_l hZF hω runs hn fh follows).legal_step_l hZF hω space runs legal payoff hn fh hg ha turn value endt ht
+    · exact (fillₛ win.tail_l via [follows]).legal_step_l hZF hω space runs legal payoff hn fh hg ha turn value endt ht
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -221,7 +221,7 @@ theoremₛ Cg_control_d.tree_l {b} {ω e X F L G J σ R} (hω : M.IsOmega ω)
   have res := (ds_restrict_iff_l I ft fs.1).mpr sub
   refine (control.positions t).mpr ⟨control.legal.prefix_l legal ht sub, ?_⟩
   intro i hi turn h rh v hv
-  have hin := ft.input_mem_of_pairMember hv
+  chaseₛ as hin : M.mem i n
   have rs : M.IsRestrictionOf I h s i := ⟨rh.1, fun k a => (rh.2 k a).trans
     ⟨fun ⟨hk, ht⟩ => ⟨hk, (res.2 k a).mp ht |>.2⟩,
       fun ⟨hk, hs⟩ => ⟨hk, (res.2 k a).mpr ⟨(hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive i hin k hk, hs⟩⟩⟩⟩

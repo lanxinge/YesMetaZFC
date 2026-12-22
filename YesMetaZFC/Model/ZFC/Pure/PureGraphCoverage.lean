@@ -12,12 +12,12 @@ set_option autoImplicit false
 universe u
 variable {α : Type} {β : α → Type u}
 
-def restrict_graphs (xs : Array α) (p q : α → Bool) (f : ∀ a, β a) :=
+defₛ restrict_graphs (xs : Array α) (p q : α → Bool) (f : ∀ a, β a) :=
   xs.toList.map fun a => if p a then some (q a, (⟨a, f a⟩ : Sigma β)) else none
 
-private theoremₛ keep_m (xs : Array α) (idx : α → Nat)
+private theoremₛ keep_m (xs) (idx : α → Nat)
     (round : ∀ a, xs[idx a]? = some a)
-    (p q : α → Bool) (f g : ∀ a, β a)
+    (p q) (f g : ∀ a, β a)
     (h : restrict_graphs xs p q g = restrict_graphs xs p p f) :
     ∀ a, p a = true → q a = true ∧ g a = f a := by
   intro a ha
@@ -55,7 +55,7 @@ theoremₛ Rows.at_mem {P : α → Prop} {l : List α} (h : Rows P l)
       · exact ih h.2 ha
 
 /-- 忽略正被修改的行，余下的分量必须逐项相同。 -/
-def outside (xs : Array α) (changed : α → Bool) (f : ∀ a, β a) :=
+defₛ outside (xs) (changed : α → Bool) (f) :=
   restrict_graphs xs (fun a => !changed a) (fun a => !changed a) f
 
 theoremₛ outside_m {xs : Array α} {idx : α → Nat} (round)

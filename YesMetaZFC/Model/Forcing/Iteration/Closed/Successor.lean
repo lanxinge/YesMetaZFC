@@ -18,7 +18,7 @@ private theoremₛ chain_pull_l {C S D V F ω f} (hF : M.IsSetBijectionFromTo I 
     (hmap : ∀ c d p q, Entry_d M c p F → Entry_d M d q F → (Entry_d M p q V ↔ Entry_d M c d S))
     (hf : Chain_d I D V D ω f) : ∃ g, Chain_d I C S C ω g ∧
       ∀ i c, Entry_d M i c g ↔ ∃ p, Entry_d M i p f ∧ Entry_d M c p F := by
-  obtainₛ H, hH, hInv := ⟪invₛ(F)⟫ via hF
+  obtainₛ H, hH, hInv := ⟪invₛ(F)⟫
   obtainₛ g, hg, hGraph := ⟪H ∘ f⟫ via hf.1, hH.1.1
   have edge i c : Entry_d M i c g ↔ ∃ p, Entry_d M i p f ∧ Entry_d M c p F := by
     change (M.PairMember I i c g ↔ _)
@@ -50,7 +50,7 @@ theoremₛ row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w
   obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
   obtain_dep ⟨F, hF, hcode, hmap⟩ := row_repr_map_l hZF hs h.rows hk
   obtain_dep ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
-  have LS := row_repr_order_l hZF hs h.rows hk L
+  haveₛ LS := row_repr_order_l via [h.rows]
   have pre c a s r (hc : M.mem c C) (hca : KPair_d M c a s) (hcr : Entry_d M c r F) :
       M.IsRestrictionOf (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))) a r α := by
     obtain_dep ⟨_, a', s', hc', happ⟩ := (hcode c r).mp hcr
@@ -62,9 +62,9 @@ theoremₛ row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w
       intro i c a s hic hca
       obtain_dep ⟨r, hir, hcr⟩ := (hedge i c).mp hic
       balance [hpf, pre, hg.1.output_mem_of_pairMember]) hc
-  obtain_dep ⟨q, hq, hcq⟩ := hF.1.1.2.2 c hcC
+  chaseₛ [hF] at c as ⟨q, hq, hcq⟩
   refine ⟨q, hq, by balance [pre] , fun i r hir => ?_⟩
-  obtain_dep ⟨d, _, hid⟩ := hg.1.2.2 i (hf.1.input_mem_of_pairMember hir)
+  chaseₛ [hg.1, (hf.1.input_mem_of_pairMember hir)] at i as ⟨d, _, hid⟩
   obtain_dep ⟨r', hir', hdr⟩ := (hedge i d).mp hid
   have he := hf.1.1.2 i r' r hir' hir
   subst r'
@@ -83,13 +83,13 @@ theoremₛ row_next_closed_l (hZFC) ..
   have hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
   obtain_dep ⟨F, hF, _, hmap⟩ := row_repr_map_l hZF hs h.rows hk
-  have hClosed := two_step_closed_l h.order hZFC hs hW hT hP hω hw hB hc
+  haveₛ hClosed := two_step_closed_l via [h.order]
   intro f hf
   obtain_dep ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
   obtain_dep ⟨c, hc, _, hcg⟩ := hClosed g hg
-  obtain_dep ⟨q, hq, hcq⟩ := hF.1.1.2.2 c hc
+  chaseₛ [hF] at c as ⟨q, hq, hcq⟩
   refine ⟨q, hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hq), fun i r hir => ?_⟩
-  obtain_dep ⟨d, _, hid⟩ := hg.1.2.2 i (hf.1.input_mem_of_pairMember hir)
+  chaseₛ [hg.1, (hf.1.input_mem_of_pairMember hir)] at i as ⟨d, _, hid⟩
   obtain_dep ⟨r', hir', hdr⟩ := (hedge i d).mp hid
   have he := hf.1.1.2 i r' r hir' hir
   subst r'

@@ -16,7 +16,7 @@ variable {e e' x' y' f' g' u' v' p' q' t' r' : M.Domain}
 variable {Y O W' L' b' a' : M.Domain}
 variable {A' B' C' D' N' T' X' Z₀ J : M.Domain}
 
-theoremₛ pr_s1_or_l {d} {φ ψ : Formula 1 d}
+theoremₛ pr_s1_or_l {d} {φ ψ}
     (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) (hg : Pr_sigma1_d ψ) (cg : ψ.FreeClosed) :
     ∃ δ : Formula 1 d, Pr_sigma1_d δ ∧ δ.FreeClosed ∧
       ∀ {N : Structure.{u}} (η : Env N d), Formula.satisfies η δ ↔ Formula.satisfies η φ ∨ Formula.satisfies η ψ := by
@@ -80,7 +80,7 @@ theoremₛ Rwc_s1_d.tag_l (defP : Rwc_s1_d hs P) (j : Nat) :
   · obtain ⟨φ,hφ,cφ,read⟩ := defP
     let key : Formula 1 3 := .conj (num0_m j (.bound 1)) (kpair0_m (.bound 2) (.bound 1) .newest)
     have dk : key.IsDelta0 := .conj (num0_delta_l ..) (kpair0_delta_l ..)
-    have ck : key.FreeClosed := ⟨by simp -implicitDefEqProofs,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
+    have ck : key.FreeClosed := ⟨by closedₛ,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
     let arg : Fin 1 → Term 3 := fun _ => .newest
     obtain ⟨ψ,hψ,cψ,test⟩ := pr_s1_guard_l (.pure dk) (pr_base_closed_l _ ck) (hφ.bind_l arg)
       ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
@@ -99,7 +99,7 @@ theoremₛ Rwc_s1_d.tag_l (defP : Rwc_s1_d hs P) (j : Nat) :
     obtain_dep ⟨_,v,_,tag,_⟩ := (cut w).mp wg
     exact ⟨v,tag⟩
 
-theoremₛ Rwc_s1_d.columns_l (left : Rwc_s1_d hs P) (right : Rwc_s1_d hs Q) :
+theoremₛ Rwc_s1_d.columns_l (left right) :
     ∃ E, M.MemberSubset E Y ∧ Rwc_s1_d hs E ∧ Rnm_tagged_d 0 Y B E ∧
       Rnm_tagged_d 1 Y P E ∧ Rnm_tagged_d 2 Y Q E := by
   have base : Rwc_s1_d hs B := ⟨_,.bounded (.predicate .newest),⟨rfl,rfl⟩,fun η =>

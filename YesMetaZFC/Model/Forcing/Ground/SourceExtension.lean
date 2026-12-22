@@ -41,13 +41,13 @@ theoremₛ Smem_d.extension_source_l {B T z} (O : Cond_order_d N B T z)
   let E := extension_l M hZF B.val T.val z.val H
   have ni : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I source trans
-  have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf O
-  have hE := preserves_zf_l O' hZF generic
-  have source' := image_smem_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, ni, O]
+  haveₛ hE := preserves_zf_l via []
+  haveₛ source' := image_smem_l via [ZF.modelsKP hE]
   have trans' := image_transitive_l j jf trans
   have native' := image_smdl_models_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1 native
-  obtain_dep ⟨F,members,filter⟩ := generic.value_set_l hZF O' j ground
-  obtain_dep ⟨e,_,onto,fixed,mem⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1
+  obtain_dep ⟨F,members,filter⟩ := fillₛ generic.value_set_l via []
+  obtain_dep ⟨e,_,onto,fixed,mem⟩ := fillₛ image_smdl_iso_l via [ZF.modelsKP hE, source.1]
   have elem : Pe_d e := fun φ _ ρ => formula_image_l e onto mem φ ρ
   have trace p : E.mem (e p).val F ↔ H p.val := by
     rw [fixed]
@@ -55,7 +55,7 @@ theoremₛ Smem_d.extension_source_l {B T z} (O : Cond_order_d N B T z)
       ⟨fun ⟨q,hq,eq⟩ => ji eq ▸ hq,fun hp => ⟨p.val,hp,rfl⟩⟩
   have code : Gset_d (e B).val (e T).val (e z).val (j X) F := by
     simpa only [fixed] using filter X
-  have target := ((source'.generic_code_l (kp_pair_l (ZF.modelsKP hE)) hE.1 trans' (ZF.modelsKP native') (e B) (e T) (e z) F).mp code).2
+  have target := ((fillₛ source'.generic_code_l .. hE.1 trans' (ZF.modelsKP native') (e B) (e T) (e z) F).mp code).2
   have g := generic.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
   refine_pack ⟨source',trans',native',F,filter X,e,fixed,onto,elem,trace,target,fun ω τ x named => ?_⟩
   exact named.iso_l native native' e onto mem O g target (fun p hp => (trace p).mpr hp) fixed

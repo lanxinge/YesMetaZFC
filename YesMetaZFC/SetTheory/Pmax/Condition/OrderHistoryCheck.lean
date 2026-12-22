@@ -69,14 +69,14 @@ private theoremₛ Co_history_filters0_d.read_l {B α H i U}
   obtain_dep ⟨j,jα,V,vB,tag',k,_,sk⟩ := h.1 p pH
   chaseₛ
 
-theoremₛ Co_history_filters0_d.function_l (K : M.Models KP) {B α H}
-    (h : Co_history_filters0_d B α H) : M.IsSetFunction (kp_pair_l K) H := by
+theoremₛ Co_history_filters0_d.function_l (K : M.Models KP) ..
+    (h) : M.IsSetFunction (kp_pair_l K) H := by
   refine ⟨fun p hp => by balance via [h.1 p hp] ,fun i U V iu iv => ?_⟩
   have u := h.read_l iu
-  exact h.2 i u.1 U u.2.1 V (h.read_l iv).2.1 iu iv
+  balance [h.2, u.1, u.2.1, h.read_l]
 
-theoremₛ Co_history_filters0_d.index_l {B α H i U}
-    (h) (iu : Rd_entry_d i U H) : M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
+theoremₛ Co_history_filters0_d.index_l ..
+    (h iu) : M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
   ⟨(h.read_l iu).1,(h.read_l iu).2.2⟩
 
 variable (K : M.Models KP) in
@@ -131,7 +131,7 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
     intro i _ j _ c _ X _ R _ d _ Y _ S _ f _ ic old jd new hf
     obtain_dep ⟨_,mx⟩ := (co_member0_iff_l kp).mp old
     obtain_dep ⟨_,my⟩ := (co_member0_iff_l kp).mp new
-    have map := diag.elementary i j f c X R d Y S (it_map0_iff_l.mp hf) ic jd mx.1 my.1
+    haveₛ map := diag.elementary via [it_map0_iff_l.mp hf, mx.1, my.1]
     refine ⟨fn0_of_function_l kp map.1.1,fun x _ a _ y _ b _ xy ab => ⟨?_,by balance [map.member_l]⟩⟩
     exact ⟨fun eq => map.1.1.1.2 a y b (eq ▸ xy) ab,fun eq => map.1.2 x a b (eq ▸ xy) ab⟩
   have filters : Co_history_filters0_d B α H := by
@@ -148,9 +148,9 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
   obtain_dep ⟨b,W,V,ib,trW,sw⟩ := stage i iα
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear empty zα tα
   obtain_dep ⟨f,tf⟩ := diag.map_l Z (linear t i iα ti)
-  obtain_dep ⟨ζ,K,P',kζ,jK,_,row⟩ := fillₛ root.image_l via [diag.elementary z t p c X R a Y S zp zc ta root.model.1 sy.1]
+  obtain_dep ⟨ζ,K,P',kζ,jK,_,row⟩ := fillₛ root.image_l via [(fillₛ diag.elementary via [root.model.1, sy.1])]
   obtain_dep ⟨U,iu,step⟩ := steps.2 i t iα si
-  obtain_dep ⟨gen,eval⟩ := fillₛ co_succ_graph_of_step_l via [step p ζ K a Y S b W V f zp kζ jK ta sy.1 ib sw.1 tf]
+  obtain_dep ⟨gen,eval⟩ := fillₛ co_succ_graph_of_step_l via [(fillₛ step via [sy.1, sw.1])]
   obtain_dep ⟨yB,sB,yb⟩ := charts ta sy.1
   obtain_dep ⟨wB,vB,_⟩ := charts ib sw.1
   exact_pack ⟨a,dB ta,Y,yB,S,sB,b,dB ib,W,wB,V,vB,p,fB zp,f,fB tf,ζ,yb ζ row.kappa_mem,K,yb K row.ideal_mem,
@@ -165,7 +165,7 @@ theoremₛ co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L}
     (kE : (smdl_structure_l I (R := L) src.1.2.1).Models KP)
     (nE : M.mem N E) (gE : M.mem G E) (hE : M.mem H E) :
     ∃ B, M.mem B E ∧ Co_history_eval0_d B α T N G H z κ J := by
-  have close := il_kp_rudimentary_l Z src trE kE
+  haveₛ close := il_kp_rudimentary_l via []
   -- 三张表先取共同的条目界。第一次取坐标得到全部模型码、箭头及滤子，
   -- 第二次取坐标得到模型载体与关系，再取并集收进各载体的成员。
   let tables : Fin 3 → {x // M.mem x E} := fun j => [⟨N,nE⟩,⟨G,gE⟩,⟨H,hE⟩].get j

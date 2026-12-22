@@ -54,17 +54,17 @@ private theoremₛ Dj_history_d.next_label_l
     ∃ t, Dj_next_label_d Z ω κ X K j b f p B t := by
   have st := (h.stages o κ X U c R so).1
   obtain_dep ⟨β, ob, lev⟩ := st.level
-  obtain_dep ⟨_, n, hn, P, px, F, fx, s, F', _, sp, ff, seeds, ff', sg⟩ := h.supported_l Z hw zero sj oj gy
+  obtain_dep ⟨_, n, hn, P, px, F, fx, s, F', _, sp, ff, seeds, ff', sg⟩ := fillₛ h.supported_l via []
   obtain_dep ⟨m, hm, mw⟩ := hw.1.2 n hn
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have nx := ja_value_trans_l (ZF.models_kpi_l Z) lev κ st.index n nk
   obtain_dep ⟨D, dx, sd⟩ := ja_finite_space_l Z hw ob lev st.index mw
-  obtain_dep ⟨H, J, hx, th, fh, jx, fj, tab⟩ := ja_app_table_l Z ob lev st.index nx hm px dx sp sd fx ff
+  obtain_dep ⟨H, J, hx, th, fh, jx, fj, tab⟩ := fillₛ ja_app_table_l via [st.index]
   have fn := h.arrow_function_l oj so sj
-  obtain_dep ⟨H', _, hh⟩ := fn.2.2 H hx
-  obtain_dep ⟨J', _, jj⟩ := fn.2.2 J jx
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
-  obtain_dep ⟨D', _, dd⟩ := fn.2.2 D dx
+  chaseₛ [fn] at H as ⟨H', _, hh⟩
+  chaseₛ [fn] at J as ⟨J', _, jj⟩
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
+  chaseₛ [fn] at D as ⟨D', _, dd⟩
   have row := h.app_image_l Z so sj oj nk pp dd hh ff' jj tab
   have th' := h.trans_image_l Z so sj oj hh th
   have gh := (rd_entry_transitive_l th' ((h.mem_iff_l oj ff' hh).mp fh) sg).2
@@ -78,7 +78,7 @@ private theoremₛ Dj_history_d.next_label_l
   refine ⟨t, g, n, m, D, J, J', s, v, gb, hn, mw, hm, dx, sd, fj, jj, seeds,
     ra_fs_append_of_l k (fn0_function_l k fs).1.1 app.1.1 app.2, tag, ?_⟩
   intro a ab x u ax add
-  have fu := add.fn_l Z on hm seeds.1 ab
+  haveₛ fu := add.fn_l via [seeds.1]
   have ud := (h.tuple_space_l Z oj so sj hw mw sd dd u).mpr (fn0_function_l k fu)
   balance [row s, (fg'.bound_l ax).2]
 
@@ -106,7 +106,7 @@ theoremₛ Dj_history_d.sample_successor_wf_l
   refine nm_labeled_wf_l Z (X := X) hw ol sample φ ρ ?_ ?_ ?_
   · intro B ba
     obtain_dep ⟨g, gb⟩ := (rp.map.range B).mp ba
-    obtain ⟨gy, fg⟩ := (raw.2.2.1 g).mp (rp.map.projection.input_mem_of_pairMember gb)
+    obtain ⟨gy, fg⟩ := (raw.2.2.1 g).mp (by chaseₛ [rp.map.projection])
     exact (h.next_label_l z hw zero so sj oj gb gy fg).imp (fun t => (sat B t).mpr)
   · intro B t bt
     obtain_dep ⟨_, n, m, P, F, _, s, v, _, hn, hm, nm, _, sp, ff, _, seeds, app, tag, _⟩ := (sat B t).mp bt
@@ -146,7 +146,6 @@ theoremₛ Dj_history_d.sample_successor_wf_l
       obtain_dep ⟨v₁, av₁, _⟩ := nm_append_full_l z om mm vv.1 ab
       have sa := ra_fs_append_of_l k (fn0_function_l k ss.1).1.1 as₁.1.1 as₁.2
       have va := ra_fs_append_of_l k (fn0_function_l k vv.1).1.1 av₁.1.1 av₁.2
-      exact ⟨s₁, v₁, x, y, by balance [cs.append_l z] , by balance [cv.append_l z] ,
-        by balance [evalS] , by balance [evalV] , ((raw.2.1 x y).mp xy).2.2⟩
+      balance [cs.append_l, cv.append_l, raw.2.1]
 
 end YesMetaZFC.SetTheory.InnerModel

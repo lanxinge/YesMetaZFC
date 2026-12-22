@@ -37,7 +37,7 @@ theoremₛ Ra_bounded_d.mono_l (h : Ra_bounded_d i x) (sub : M.MemberSubset i b)
   · exact .inl fun z zx => sub z (low z zx)
   · refine .inr fun p px => ?_
     obtain_dep ⟨u,ui,v,vi,tag⟩ := rel p px
-    exact ⟨u,sub _ ui,v,sub _ vi,tag⟩
+    balance via []
 
 private set_predicate Ra_new_code_d / ra_new_code_m (R η L b) in M :=
   ⟪∃ Y, Ja_value_d(R,b,Y) ∧ ∃ i ∈ η, ∃ x ∈ Y, Ra_bounded_d(i,x) ∧ x ∉ L⟫
@@ -74,7 +74,7 @@ theoremₛ ra_first_gap_l (oe : M.IsOrdinal η) (lim : M.IsLimitOrdinal δ)
     (xt : M.mem x T) (bound : Ra_bounded_d i x) (miss : ¬ M.mem x L) :
     ∃ a X Y, M.mem a δ ∧ Ra_first_gap_d R η L a X Y := by
   let φ : UnarySchema 3 := ⟨closedₛ ra_new_code_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
-  let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases η (fun _ => L)),fun _ => R⟩
+  let ρ := envₛ[R, η, L]
   have sat b : φ.denote ρ b ↔ Ra_new_code_d R η L b := readₛ ra_new_code_sat_l Z.1 ..
   obtain_dep ⟨c,cd,U,lu,xu⟩ := (ja_limit_l K lim ld x).mp xt
   obtain_dep ⟨b,ob,first,min⟩ := ZF.ordinal_min_l Z φ ρ (lim.1.mem cd)
@@ -82,7 +82,7 @@ theoremₛ ra_first_gap_l (oe : M.IsOrdinal η) (lim : M.IsLimitOrdinal δ)
   have bd : M.mem b δ := by
     rcases KP.ordinal_trichotomy_l k ob (lim.1.mem cd) with eq | lt | gt
     · exact eq.symm ▸ cd
-    · exact lim.1.transitive c cd b lt
+    · balance [lim.1.transitive]
     · exact (min c gt ((sat c).mpr ⟨U,lu,i,ie,x,xu,bound,miss⟩)).elim
   obtain_dep ⟨Y,ly,u,ue,z,zy,low,out⟩ := (sat b).mp first
   rcases ob.classify Z.1 with zero | ⟨a,oa,s⟩ | lb
@@ -91,7 +91,7 @@ theoremₛ ra_first_gap_l (oe : M.IsOrdinal η) (lim : M.IsLimitOrdinal δ)
     have ab := s.predecessor_mem
     have ea : M.MemberSubset η a := by
       rcases KP.ordinal_trichotomy_l k oe oa with eq | lt | gt
-      · exact eq ▸ fun _ h => h
+      · balance [eq]
       · exact oa.transitive η lt
       have be : M.MemberSubset b η := fun t tb => ((s t).mp tb).elim (oe.transitive a gt t)
         (fun same => (Z.1.eq_of_same_members t a same).symm ▸ gt)
@@ -125,7 +125,7 @@ theoremₛ ja_new_generated_l (hw : M.IsOmega ω) (ok : M.IsOrdinal κ)
     ((ab i).mp ib).elim (od.transitive a ad i) (fun e => (Z.1.eq_of_same_members i a e).symm ▸ ad))
   subst d
   obtain rfl := ja_value_unique_l K lw ld
-  exact ⟨s,ks,gen⟩
+  balance via []
 
 /-- 指标可以增大到 η 以下的任意共同界，因而可以同时容纳谓词的支撑。 -/
 theoremₛ Ra_first_gap_d.generated_l {u} (hw) (oe) (iu : M.MemberSubset i u)

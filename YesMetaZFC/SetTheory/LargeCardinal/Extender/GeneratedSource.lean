@@ -39,7 +39,7 @@ theoremₛ ja_generated_source_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
   have cl := (ja_value_closed_l K oa lx).1
   refine ⟨ja_value_trans_l K lx,cl,?_,?_⟩
   · intro n nw
-    obtain_dep ⟨D,Dx,sp⟩ := ja_finite_space_l Z hw oa lx dx nw
+    obtain_dep ⟨D,Dx,sp⟩ := fillₛ ja_finite_space_l via []
     exact ⟨D,Dx,fun s => (sp s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩⟩
   · intro n D T V nw sp tx step p φ ρ par total
     obtain_dep ⟨E,ex,pow⟩ := ja_finite_space_l Z hw oa lx dx nw
@@ -47,11 +47,11 @@ theoremₛ ja_generated_source_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
       (pow s).trans (Iff.trans ⟨fn0_of_function_l k,fn0_function_l k⟩ (sp s).symm)) ▸ ex
     obtain_dep ⟨U,ux,tr,tu⟩ := ja_transitive_enclosure_l Z lx tx
     obtain_dep ⟨W,sw⟩ := rd_step_exists_l k U
-    have wx := rd_step_closed_l k cl ux tr sw
+    haveₛ wx := rd_step_closed_l via [k]
     have sub := rd_step_mono_l (tr T tu) step sw
     obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx Dx wx φ ρ par
       (fun x h => (total x h).imp fun y hy => ⟨sub y hy.1,hy.2⟩)
-    exact ⟨f,W,fx,wx,fn,read⟩
+    balance via []
 
 theoremₛ Ep_source_d.generated_source_l {K₀} (src : Ep_source_d I ω d K₀ X R) :
     Eg_source_d ω d X := by
@@ -63,8 +63,8 @@ theoremₛ Ep_source_d.generated_source_l {K₀} (src : Ep_source_d I ω d K₀ 
   have sub : M.MemberSubset V X := by
     intro y yv
     rcases (step y).mp yv with yt | ⟨o,a,b,u,at',bt,ut,op⟩
-    · exact tr _ tx _ yt
-    · exact cl o a b u (tr _ tx _ at') (tr _ tx _ bt) (tr _ tx _ ut) y op
+    · balance [tr]
+    · balance [cl, tr]
   let ψ : Delta0BinarySchema p := {
     code := closedₛ binary_pred_m φ.toBinarySchema (fun i => .bound i.succ.succ) .newest (.bound 1)
     delta0 := deltaₛ φ.delta0.bind_l _ }

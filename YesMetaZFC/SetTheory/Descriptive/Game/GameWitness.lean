@@ -22,10 +22,10 @@ structure Gs_number_d (ω T E : M.Domain) : Prop where
 
 theoremₛ gs_number_exists_l (hZF : M.Models ZF) {ω T} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω ω T) : ∃ E, Gs_number_d I ω T E := by
-  obtain_dep ⟨C,E,_,_,bij,_,codes,_⟩ := oc_seq_tables_l I hZF hw (hw.isOrdinal (ZF.modelsKP hZF)) space
+  obtain_dep ⟨C,E,_,_,bij,_,codes,_⟩ := fillₛ oc_seq_tables_l via [hw.isOrdinal (ZF.modelsKP hZF)]
   refine ⟨E,⟨⟨bij.1.1.1,bij.1.1.2.1,?_⟩,bij.1.2⟩,codes⟩
   intro s hs
-  obtain_dep ⟨n,_,sn⟩ := bij.1.1.2.2 s hs
+  chaseₛ [bij] at s as ⟨n,_,sn⟩
   obtain_dep ⟨k,hk,fn⟩ := (space s).mp hs
   exact ⟨n,oc_seq_natural_l I hZF hw fn ((codes s n).mp sn).2,sn⟩
 
@@ -46,9 +46,9 @@ theoremₛ Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mo
       by balance [oc_seq_image_l, ((number.codes s₀ n₀).mp edge).2]⟩
   · rintro ⟨hs,code⟩
     obtain ⟨s₀,hs₀,rfl⟩ := (ef T s).mp hs
-    obtain_dep ⟨n₀,_,sn⟩ := number.function.1.2.2 s₀ hs₀
-    have moved := oc_seq_image_l hM hN e ei ef hw ((number.codes s₀ n₀).mp sn).2
-    have eq := oc_seq_unique_l (kp_pair_l (ZF.modelsKP hN)) hN moved code
+    chaseₛ [number.function, hs₀] at s₀ as ⟨n₀,_,sn⟩
+    haveₛ moved := oc_seq_image_l via [((number.codes s₀ n₀).mp sn).2]
+    haveₛ eq := oc_seq_unique_l .. hN moved code
     exact eq ▸ (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP hM)) hN.1 s₀ n₀ E).mp sn
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -70,7 +70,7 @@ noncomputable def Gs_decode_d (ω T E r σ : M.Domain) : Prop := M.IsSetFunction
 theoremₛ gs_decode_l (hZF : M.Models ZF) {ω T E r}
     (index : M.IsSetFunctionFromTo I E T ω) (real : M.IsSetFunctionFromTo I r ω ω) :
     ∃ σ, Gs_decode_d I ω T E r σ := by
-  obtainₛ σ, fn, edges := ⟪r ∘ E⟫ via index, real
+  obtainₛ σ, fn, edges := ⟪r ∘ E⟫
   exact ⟨σ,fn,fun s v hs =>
     ⟨fun h => (edges s v).mpr ⟨hs,h⟩,fun h => ((edges s v).mp h).2⟩⟩
 
@@ -78,7 +78,7 @@ theoremₛ gs_encode_l (hZF) {ω B T E σ} (space : Baire_d I ω B)
     (index : M.IsSetInjectionFromTo I E T ω) (strategy : M.IsSetFunctionFromTo I σ T ω) :
     ∃ r, M.mem r B ∧ Gs_decode_d I ω T E r σ := by
   obtain_dep ⟨z,_,hz⟩ := space.1.1.1
-  obtain_dep ⟨r,real,read⟩ := nv_encode_l I hZF index strategy hz
+  obtain_dep ⟨r,real,read⟩ := fillₛ nv_encode_l via []
   exact ⟨r,(space.2 r).mpr real,strategy,read⟩
 
 /-- 两份编码基础数据均由原博弈空间自动构造。 -/
@@ -220,7 +220,7 @@ set_predicate Gs_follows_d / gs_follows_m (ω T E V r x) in M using hE :=
     (hw : ω.freeSupport = []) (ht : T.freeSupport = []) (he : E.freeSupport = [])
     (hv) (hr : r.freeSupport = []) (hx : x.freeSupport = []) :
     (gs_follows_m p ω T E V r x).FreeClosed := by
-  simp -implicitDefEqProofs [gs_follows_m,Definitional.Formula.FreeClosed,hw,ht,he,hv,hr,hx]
+  closedₛ [gs_follows_m, hw, ht, he, hv, hr, hx]
 
 theoremₛ gs_follows_delta_l .. (p ω T E V r x) :
     (gs_follows_m p ω T E V r x).IsDelta0 :=
@@ -244,12 +244,12 @@ theoremₛ gs_follows_iff_l (hKP : M.Models KP) {ω T E V r σ x} (p)
     have fs := cut.isSetFunctionFromTo real (hw.transitive hKP n hn)
     have hs := (space s).mpr ⟨n,hn,fs⟩
     obtain_dep ⟨i,_,si,ia⟩ := h n hn ((turn n hn).mp play) s hs (fn0_of_function_l hKP fs)
-      ((ds_restrict_iff_l (kp_pair_l hKP) fs real.1).mp cut) a (real.output_mem_of_pairMember edge) edge
+      ((fillₛ ds_restrict_iff_l .. fs real.1).mp cut) a (by chaseₛ) edge
     exact (decode.2 s a hs).mp ⟨i,si,ia⟩
   · intro h n hn play s hs fs sub a _ edge
-    have cut := (ds_restrict_iff_l (kp_pair_l hKP) (fn0_function_l hKP fs) real.1).mpr sub
+    have cut := (fillₛ ds_restrict_iff_l .. (fn0_function_l hKP fs) real.1).mpr sub
     obtain_dep ⟨i,si,ia⟩ := (decode.2 s a hs).mpr (h n hn ((turn n hn).mpr play) s cut a edge)
-    exact ⟨i,index.output_mem_of_pairMember si,si,ia⟩
+    chaseₛ
 
 variable (hE : Extensional M) (p : Bool) in
 set_predicate Gs_win_d / gs_win_m (ω B T E V A r) in M using hE :=
@@ -281,7 +281,7 @@ theoremₛ gs_det_iff_l (hZF : M.Models ZF) {ω B T E V A}
   have win p : (∃ σ, Gm_win_d I p ω B T A σ) ↔ ∃ r, M.mem r B ∧ Gs_win_d p ω B T E V A r := by
     constructor
     · rintro ⟨σ,fn,all⟩
-      obtain_dep ⟨r,real,decode⟩ := gs_encode_l I hZF space index fn
+      obtain_dep ⟨r,real,decode⟩ := fillₛ gs_encode_l via [fn]
       exact ⟨r,real,fun x hx follows => all x hx
         ((gs_follows_iff_l (ZF.modelsKP hZF) p space.1 finite index.1 parity decode ((space.2 x).mp hx)).mp follows)⟩
     · rintro ⟨r,real,all⟩

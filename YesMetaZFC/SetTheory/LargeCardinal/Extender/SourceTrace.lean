@@ -14,7 +14,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀ U₀ n m D E a f ι H t}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
+    (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) (model : Smdl_d I c C W)
     (hN : M.TransitiveSet N) (target : Smem_d I d N V) (he : Smap_d I ω c d C N e)
     (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
@@ -40,7 +40,7 @@ theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀
     obtain_dep ⟨k, hkX, fk, ks⟩ := source.projection_l hZF hm hl hr hE hcD
     obtain_dep ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
       hcJ hl hm hc hr hct hcD hE hkX fk (fun s x hsx => ((ks s x).mp hsx).2)
-    have ultra := family.at_l hZF.1 hcU hc hcD
+    haveₛ ultra := family.at_l via [hZF.1]
     have raw : Rd_entry_d E₀ H₀ W := by
       apply (ep_repr_atoms_l hZF family system limit hcU kv gv).2.mpr
       refine ⟨P, hPU, fun s hs => ?_⟩
@@ -64,9 +64,9 @@ theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀
     obtain_dep ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
       hcJ hl hm hc' hr hct hcD hE hkX fk (fun s x hsx => ((ks s x).mp hsx).2)
     have raw := (he.relation_l I hZF source.omega model target.1 hE₀ hH₀).mpr ((target.2 t H).mpr
-      ⟨he.1.1.output_mem_of_pairMember hE₀, he.1.1.output_mem_of_pairMember hH₀, member⟩)
+      ⟨by chaseₛ, by chaseₛ, member⟩)
     obtain_dep ⟨U, hcU⟩ := family.total l c₀ hl hc'
-    have ultra := family.at_l hZF.1 hcU hc' hcD
+    haveₛ ultra := family.at_l via [hZF.1]
     obtain_dep ⟨P, hPU, point⟩ := (ep_repr_atoms_l hZF family system limit hcU kv gv).2.mp raw
     have lk i (hi : M.mem i l) : M.mem i κ := source.below i (source.omega.transitive (ZF.modelsKP hZF) l hl i hi)
     refine_pack ⟨c₀, hcJ, U, measures c₀ U hcU, hcU, P, hPU, m, hm, n, hn, l, hl,
@@ -96,7 +96,7 @@ theoremₛ Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n 
     eb_trace_read_l hZFC source family coherent system limit model hN target he fixed kb
       (rt_mem_graph_l (ZF.modelsKP hZF) rel) (fun a U haU => (range U).mpr ⟨a, haU⟩)
       hn hm ha ht hd hE hfX fb identity value
-  chaseₛ
+  balance via []
 
 /-- 一个源内代表的完整有限 L 幂迹由源内有界分离计算。 -/
 theoremₛ ep_source_trace_l ..

@@ -11,14 +11,14 @@ namespace SetTheory
 universe u
 namespace Theory
 /-- 逐字包含的公理子理论关系。 -/
-noncomputable def Subtheory (weak strong : Theory) : Prop :=
+noncomputable defₛ Subtheory (weak strong : Theory) : Prop :=
   ∀ sentence, weak sentence → strong sentence
 /-- 强理论能证明弱理论的每一条公理。 -/
-noncomputable def Extends (strong weak : Theory) : Prop :=
+noncomputable defₛ Extends (strong weak) : Prop :=
   ∀ sentence, weak sentence → SemanticallyEntails.{u} strong sentence
 namespace Subtheory
 /-- 公理逐字包含蕴含语义扩张。 -/
-theorem toExtends {strong weak : Theory} (hSubset : Subtheory weak strong) :
+theoremₛ toExtends {strong weak} (hSubset : Subtheory weak strong) :
     Extends.{u} strong weak :=
   fun sentence hSentence => entails_of_mem (hSubset sentence hSentence)
 end Subtheory
@@ -27,7 +27,7 @@ namespace Extends
 theorem refl (theory : Theory) : Extends.{u} theory theory :=
   fun _ hSentence => entails_of_mem hSentence
 /-- 扩张关系可传递。 -/
-theorem trans {strong middle weak : Theory} (hStrong : Extends.{u} strong middle) (hMiddle : Extends.{u} middle weak) :
+theoremₛ trans {strong middle weak} (hStrong : Extends.{u} strong middle) (hMiddle : Extends.{u} middle weak) :
     Extends.{u} strong weak := by
   intro sentence hSentence ℳ hModels
   refine_balance [hMiddle sentence]
@@ -37,8 +37,8 @@ end Extends
 定理继承主定理。
 若 `strong` 能证明 `weak` 的全部公理，则 `weak` 的每个语义定理也是 `strong` 的定理。
 -/
-theorem entails_of_extends {strong weak : Theory}
-    {target : Definitional.Project.Sentence} (hExtends : Extends.{u} strong weak) (hTheorem : SemanticallyEntails.{u} weak target) :
+theoremₛ entails_of_extends {strong weak}
+    {target} (hExtends : Extends.{u} strong weak) (hTheorem : SemanticallyEntails.{u} weak target) :
     SemanticallyEntails.{u} strong target := by
   intro ℳ hModels
   apply hTheorem ℳ
@@ -81,15 +81,15 @@ theorem extendsKP : Theory.Extends.{u} SetTheory.ZFC SetTheory.KP :=
   Theory.Extends.trans extendsZF ZF.extendsKP
 end ZFC
 /-- ZF 自动继承 KP 的每个定理。 -/
-theorem zf_inherits_kp {target : Definitional.Project.Sentence} (hTheorem : SemanticallyEntails.{u} KP target) :
+theoremₛ zf_inherits_kp {target} (hTheorem : SemanticallyEntails.{u} KP target) :
     SemanticallyEntails.{u} ZF target :=
   Theory.entails_of_extends ZF.extendsKP hTheorem
 /-- ZFC 自动继承 ZF 的每个定理。 -/
-theorem zfc_inherits_zf {target : Definitional.Project.Sentence} (hTheorem : SemanticallyEntails.{u} ZF target) :
+theoremₛ zfc_inherits_zf {target} (hTheorem : SemanticallyEntails.{u} ZF target) :
     SemanticallyEntails.{u} ZFC target :=
   Theory.entails_of_extends ZFC.extendsZF hTheorem
 /-- ZFC 自动继承 KP 的每个定理。 -/
-theorem zfc_inherits_kp {target : Definitional.Project.Sentence} (hTheorem : SemanticallyEntails.{u} KP target) :
+theoremₛ zfc_inherits_kp {target} (hTheorem : SemanticallyEntails.{u} KP target) :
     SemanticallyEntails.{u} ZFC target :=
   Theory.entails_of_extends ZFC.extendsKP hTheorem
 end SetTheory

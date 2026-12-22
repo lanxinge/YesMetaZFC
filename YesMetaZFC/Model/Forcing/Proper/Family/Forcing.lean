@@ -20,23 +20,23 @@ private theoremₛ countable_hlift_l (e : Nat → M.Domain) (he : Function.Surje
       Hlift_d M ω δ F G b χ X N w v := by
   obtain_dep ⟨χ, X, c, J, N, d, K, hχ, hωχ, hX, hM, hSub, hElem, hAN, hn, hFN, hGN, hδN, hbN, hg⟩ :=
     ng_family_hull_l (δ := δ) (b := b) hZFC hω hF hG ha
-  obtain_dep ⟨w, hw⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
-  obtain_dep ⟨v, hv⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
+  obtainₛ w from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
+  obtainₛ v from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
   refine_pack ⟨χ, X, N, w, v, ⟨hω, hχ, hωχ, hX, hn, c, J, d, K, hM, hSub, hElem⟩,
     hAN, hFN, hGN, hδN, hbN, hw, hv, ?_⟩
   intro i B R q ν μ hi hiN hiB hiR O hb hm hqb hν hμ
   have hwN := check_name_l M (check_range_l M hZF) hb hw
   have hvN := check_name_l M (check_range_l M hZF) hb hv
   let ρ := hsub_env_l w v ν μ
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hμ.1 (Fin.cases hν.1 (Fin.cases hvN (fun _ => hwN)))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1, hν.1]
   apply forces_countable_l O hZF e he hsub_body_m hsub_body_closed_l ρ hρ hm.1 hm.2.1
   intro U hU hq η hη
-  have hbU := hU.upward q b hq hb hqb
+  haveₛ hbU := hU.upward via []
   let E := extension_l M hZF B R B U
   let J := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
-    hg i B R q hi hiN hiB hiR O hm U hU hq hbU
+    (fillₛ hg via [])
   have hYeq : Y = η.bound 1 := hE.1.eq_of_same_members _ _
     (fun x => (hY x).trans (ng_value_l O hZF hU hν (hη 1) x).symm)
   have hZeq : Z = η.bound 0 := hE.1.eq_of_same_members _ _
@@ -68,8 +68,8 @@ theoremₛ ng_family_forcing_l {ω δ F G b A} (hω hF hG ha) :
     (.conj (.mem (.bound 8) (.bound 2)) (.conj (.mem (.bound 7) (.bound 2))
     (.conj (.mem (.bound 9) (.bound 2)) (.conj (.mem (.bound 6) (.bound 2))
       (hlift_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)))))))))))
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed]
+  have hφ : φ.FreeClosed := by closedₛ
+  have hψ : ψ.FreeClosed := by closedₛ
   have raw (K : SetTheory.Structure.{u}) (hK : K.Models ZFC) (η : Env K 6) : Formula.satisfies η φ ↔
       let J := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
       K.IsOmega (η.bound 5) ∧ K.IsSetFunction J (η.bound 3) ∧ K.IsSetFunction J (η.bound 2) ∧

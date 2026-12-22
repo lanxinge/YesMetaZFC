@@ -83,14 +83,11 @@ theoremₛ Eg_active_d.window_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_
   have px := cl.2 W wX P cut
   obtain_dep ⟨G,gx,hist⟩ := ra_history_local_l Z (ob.mem sb) lw wX tr cl
   let φ : Delta0UnarySchema 10 := {
-    code := closedₛ eg_local_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest
+    code := closedₛ set! (p ω d b W s G U R S P) ⟪⌜eg_local_m⌝ₚ(ω, d, b, W, s, G, U, R, S, P, p)⟫
     delta0 := deltaₛ eg_local_delta_l .. }
   let ρ : Env M 10 := ⟨fun j => [ω,d,b,W,s,G,U,R,S,P].get j,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_local_d ω d b W s G U R S P p := readₛ eg_local_sat_l k ..
-  obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z ob lx (tr _ wX _ dw) φ ρ
-    (Fin.cases wx (Fin.cases dx (Fin.cases bx (Fin.cases wX (Fin.cases sX (Fin.cases gx
-      (Fin.cases ux (Fin.cases rx (Fin.cases sx (Fin.cases px (fun i => i.elim0)))))))))))
+  obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z ob lx (tr _ wX _ dw) φ ρ (by rowₛ)
   have eq : T = E := by
     apply Z.1.eq_of_same_members
     intro p

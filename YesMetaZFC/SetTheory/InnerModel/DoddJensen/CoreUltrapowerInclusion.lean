@@ -45,15 +45,15 @@ theoremₛ internal_l {w} (wo : L.IsOmega w) (x : L.Domain) :
     Dj_core_d (ZF.modelsKP R) w x := by
   have left := dj_core_inner_l Z ω
   have right := u.inner_l C
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
-  have eq₀ := KP.kp_omega_image_eq_l (ZF.modelsKP W) k Subtype.val left.inj left.full ho hw
-  have eq₁ := KP.kp_omega_image_eq_l (ZF.modelsKP R) k Subtype.val right.inj right.full wo hw
+  letₛ o := ⟪ωₛ[D]⟫ via W
+  haveₛ eq₀ := KP.kp_omega_image_eq_l via [ZF.modelsKP W, k, left.inj, left.full]
+  haveₛ eq₁ := KP.kp_omega_image_eq_l via [ZF.modelsKP R, k, right.inj, right.full]
   have jump : Dj_jump_d P o.val w.val := by
     rw [eq₀, eq₁]
     exact u.omega_l C hw
   let ρ : Env D 1 := ⟨fun _ => o, fun _ => o⟩
   let ξ : Env L 1 := ⟨fun _ => w, fun _ => w⟩
-  have cl : (dj_core_m (.bound 1 : Term 2) .newest).FreeClosed := by simp -implicitDefEqProofs
+  have cl : (dj_core_m (.bound 1 : Term 2) .newest).FreeClosed := by closedₛ
   apply (dj_core_sat_l (ZF.modelsKP R) (ξ.push x) (.bound 1) .newest).mp
   apply (u.cofinal_l C hw).universal_l W ho (dj_core_m (.bound 1) .newest) cl ρ ξ (fun _ => jump) _ x
   intro y
@@ -62,7 +62,7 @@ theoremₛ internal_l {w} (wo : L.IsOmega w) (x : L.Domain) :
 theoremₛ inclusion_l {x} (hx : Dj_ult_d P x) : Dj_core_d k ω x := by
   have im := u.inner_l C
   obtainₛ w, wo := ⟪ωₛ[L]⟫ via R
-  have eq : w.val = ω := KP.kp_omega_image_eq_l (ZF.modelsKP R) k Subtype.val im.inj im.full wo hw
+  have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [ZF.modelsKP R, k, im.inj, im.full]
   have hw' : M.IsOmega w.val := eq.symm ▸ hw
   have out := im.dj_inclusion_l C (u.zfc_l C hw) wo hw' (u.internal_l C hw wo ⟨x, hx⟩)
   exact Eq.mp (congrArg (fun z => Dj_core_d k z x) eq) out

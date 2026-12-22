@@ -66,8 +66,8 @@ theoremₛ Ra_tm_graph_d.precomp_l (fn : M.IsSetFunctionFromTo I G X X) (h : Ra_
 
 /-- 存在量词花费一次选值。无需把满足测试的点集当成 X 的成员。 -/
 theoremₛ Ra_jump_d.project_l (wo : M.IsSetCodedWellOrder I L X)
-    (fn : M.IsSetFunctionFromTo I G X X) (h : Ra_tm_graph_d k X G H)
-    (jump : Ra_jump_d k X L H S) (s : Ra_tm_graph_d k X S T) (px : M.mem p X) :
+    (fn h)
+    (jump : Ra_jump_d k X L H S) (s : Ra_tm_graph_d k X S T) (px) :
     ∃ r, M.mem r X ∧ ∀ x, M.mem x X → (Ra_pos_d X T r x ↔
       ∃ z, M.mem z X ∧ ∃ u, KPair_d M u z x ∧ Ra_pos_d X H p u) := by
   obtain_dep ⟨b,bx,spec⟩ := t.curry_l k px

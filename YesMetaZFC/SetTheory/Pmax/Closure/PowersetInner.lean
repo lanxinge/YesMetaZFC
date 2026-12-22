@@ -65,7 +65,7 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
       exact (layer _).mpr (ZF.hmem_of_transitive_l I Z iso.transitive (iso.function.bound_l ra).2 Ωμ
         (ZF.exists_compositionInjection Z I gg.1 hh))
     · intro hx
-      obtain_dep ⟨V,ν,tc,νμ,⟨a,aa⟩⟩ := (layer x).mp hx
+      obtain_dep ⟨V,ν,tc,νμ,a,aa⟩ := (layer x).mp hx
       obtain_dep ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
       obtain_dep ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,read,iso,rx,tx⟩ := cl_hsmall_encode_l Z hw hΩ zero
         ⟨V,tc,ZF.exists_compositionInjection Z I aa bb⟩
@@ -73,10 +73,9 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
       obtain_dep ⟨y,ey,hy,_⟩ := cl_hsmall_decode_l Z k e ei full (ZF.separates_l W) (z := z₀) (B := b) ord sq read iso rx tx
       exact (full H₀ x).mpr ⟨y,(rh y).mpr ⟨b,(rd b).mpr ⟨bp,y,hy⟩,hy⟩,ey⟩
   refine ⟨hEq ▸ H₀.property,?_⟩
-  let ξ : Env N 2 := ⟨Fin.cases p (fun _ => Ω₀),fun _ => Ω₀⟩
+  let ξ := envₛ[p, Ω₀]
   let χ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (oc_club_m (.bound 3) .newest)
-      (Formula.forallMem (.bound 1) (.neg (.mem .newest (.bound 1)))))
+    code := closedₛ set! (x y κ) ⟪∃ C ∈ y, ⌜oc_club_m⌝ₚ(κ, C) ∧ ∀ v ∈ x, v ∉ C⟫
     delta0 := deltaₛ .existsMem _ (.conj (oc_club_delta_l ..) (.forallMem _ (.neg (.mem ..)))) }
   have actual {b : N.Domain} (bp : N.mem b p) : χ.toUnarySchema.denote ξ b ↔ M.mem (e b) NS := by
     have h := delta0_image_l e ei full χ.delta0 (ξ.push b)

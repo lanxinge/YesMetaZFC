@@ -56,20 +56,18 @@ theoremₛ co_trace_club_l {ω κ B R z b k K C}
       Co_trace_shell_d Z X κ B R z b := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,κ,k].get i,fun _ => b⟩
   let φ : UnarySchema 8 := {
-    code := closedₛ co_trace_dense_m (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 2) .newest }
+    code := closedₛ set! (D _ s B R z b κ k) ⟪⌜co_trace_dense_m⌝ₚ(B, R, z, b, κ, k, s, D)⟫ }
   have read s D : φ.denote ((ρ.push s).push s) D ↔ Co_trace_dense_d B R z b κ k s D :=
     readₛ co_trace_dense_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 2) .newest
   let σ : Env M 5 := ⟨fun i => [B,R,z,b,κ].get i,fun _ => b⟩
   let ψ : UnarySchema 7 := {
-    code := closedₛ co_trace_choice_m (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (β p s B R z b κ) ⟪⌜co_trace_choice_m⌝ₚ(B, R, z, b, κ, s, p, β)⟫ }
   have choose s p β : ψ.denote ((σ.push s).push p) β ↔ Co_trace_choice_d B R z b κ s p β :=
     readₛ co_trace_choice_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 2) (.bound 1) .newest
   let χ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let ζ : UnarySchema 3 := {code := closedₛ check_m (.bound 3) (.bound 2) .newest}
+  let ζ : UnarySchema 3 := {code := closedₛ set! (t _ x b) ⟪⌜check_m⌝ₚ(b, x, t)⟫}
   have check β t : ζ.denote ((χ.push β).push β) t ↔ Check_d M b β t :=
     readₛ check_sat_l M Z.1 _ (.bound 3) (.bound 2) .newest
   obtain_dep ⟨C₁,c₁,h₁⟩ := ZFC.bw_club_l I CM hw club φ ρ
@@ -89,7 +87,7 @@ theoremₛ co_trace_club_l {ω κ B R z b k K C}
       ⟨D,sets D (fun a aD => ((cert a).mp aD).1),(read s D).mpr cert⟩
     obtain_dep ⟨q,qX,qU,qg⟩ := fillₛ mstr_generic_l via [Z, co_trace_dense_l Z O ck ((read s U).mp u)]
     rcases (((read s U).mp u q).mp qU).2.2 with yes | no
-    · obtain ⟨γ,hγ⟩ := yes
+    · obtainₛ γ from yes
       obtain_dep ⟨η,ηX,eq⟩ := (h₂ X x₂).2 s q sX qX
         ⟨γ,κK γ hγ.1,(choose s q γ).mpr hγ⟩
       obtain_dep ⟨_,t,ct,qeq⟩ := (choose s q η).mp eq
@@ -163,9 +161,9 @@ theoremₛ co_woodin_trace_value_l
     have βX := (trace β.val βκ).mpr βα
     obtain_dep ⟨s,sX,cs⟩ := checks β.val βX βκ
     haveₛ sW := lcoll_check_v_mem_l via [rδ, rankδ, rδ.isCardinal.1.transitive _ κδ _ βκ, cs]
-    have fixed := strong.low_fixed_l Z hw rank lim rankL limL δL rankδ s sW
+    haveₛ fixed := strong.low_fixed_l via []
     obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
-    let s₀ : E.Domain := ⟨s,map.1.1.output_mem_of_pairMember fixed⟩
+    let s₀ : E.Domain := ⟨s,by chaseₛ⟩
     have sx' := (map.member_l I₀ Z hw src dst fixed image).mp ((old s).mpr ⟨sX,WH s sW⟩)
     have check₀ := (rt_check_iff_l Z tr ny ZE (b := t) (x := β) (t := s₀)).mp cs
     exact ⟨(xread (e β)).mpr ⟨s₀,sx',ev β s₀ check₀⟩,(ef k (e β)).mpr ⟨β,βκ,rfl⟩⟩
@@ -173,10 +171,10 @@ theoremₛ co_woodin_trace_value_l
     obtain ⟨β,βκ,rfl⟩ := (ef k z).mp zk
     obtain_dep ⟨s,sY,vs⟩ := (yread (e β)).mp zY
     have n : Name_d M C.val s.val := (rt_name_iff_l Z tr ny ZE (B := C) (t := s)).mpr (qval_name_l vs)
-    have v : Qval_d M C.val U.val C.val G s.val (a₀ β.val) :=
+    have v : (fillₛ Qval_d .. s.val (a₀ β.val)) :=
       ground β ▸ vals s n _ vs
     have βX := upper a₀ hi hf hv β.val s.val βκ (new s sY) v
     exact (ef a (e β)).mpr ⟨β,(trace β.val βκ).mp βX,rfl⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

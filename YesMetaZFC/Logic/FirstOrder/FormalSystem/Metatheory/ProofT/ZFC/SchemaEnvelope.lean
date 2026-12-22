@@ -17,18 +17,18 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 set_option autoImplicit false
 
-noncomputable def pattern (tag : Nat) : Pattern :=
+noncomputable defₛ pattern (tag : Nat) : Pattern :=
   nodePattern (.literal tag) [(nodePattern .first []), .second]
 
 /-- 正文保持原始树；这里不调用 `ProjectDecode`。 -/
-noncomputable def decode (tag : Nat) : Tree → Option (Nat × Tree)
+noncomputable defₛ decode (tag) : Tree → Option (Nat × Tree)
   | .node inputTag [(.node count []), body] => if inputTag == tag then some (count, body) else none
   | _ => none
 
-noncomputable def check (tag : Nat) (input : Tree) : Bool := (decode tag input).isSome
+noncomputable defₛ check (tag) (input : Tree) : Bool := (decode tag input).isSome
 
 /-- 数值层反演同时固定外壳、参数和正文码，允许候选正文码是任意自然数。 -/
-theoremₛ value_iff (tag : Nat) (input : Tree) (count bodyCode : Nat) :
+theoremₛ value_iff (tag input) (count bodyCode : Nat) :
     treeValue input = (pattern tag).eval count bodyCode ↔
       ∃ body, input = .node tag [leaf count, body] ∧ treeValue body = bodyCode := by
   cases input with
@@ -119,14 +119,14 @@ private theoremₛ fields_bound (tag) (fields : List Tree) :
   Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _)
 
 /-- 图对所有输入使用同一个固定模式，不把已计算的结论放进模板。 -/
-noncomputable def condition {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
+noncomputable defₛ condition {bound free} (tag) (input : SetTerm bound free) :
     SetFormula bound free := CodePattern.graph (pattern tag) input
 
-theoremₛ condition_delta0 {bound free} (tag) (input : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (tag input) :
     Formula.IsDelta0 set_levy_bound (condition tag input) := CodePattern.graph_delta0 _ _
 
 theoremₛ positive (tag input) (h : check tag input = true) :
-    Derives intrinsic_zfc_theory [] (condition tag (numₘ(treeValue input) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition tag (numₘ(treeValue input) : Code)) := by
   obtain ⟨count, body, rfl⟩ := (check_eq_true_iff tag input).mp h
   apply CodePattern.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.contains_successor (pattern tag) _ count (treeValue body)
@@ -138,7 +138,7 @@ theoremₛ positive (tag input) (h : check tag input = true) :
 
 /-- 任何外壳失败的原始树都得到对象否定；不需要理论一致性。 -/
 theoremₛ negative (tag input) (h : check tag input = false) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition tag (numₘ(treeValue input) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition tag (numₘ(treeValue input) : Code)) := by
   apply CodePattern.negative intrinsic_zfc_certificate_core
   intro count _ bodyCode _ hEq
   obtain_dep ⟨body, hShape, _⟩ := (value_iff tag input count bodyCode).mp hEq
@@ -147,21 +147,21 @@ theoremₛ negative (tag input) (h : check tag input = false) :
   contradiction
 
 theoremₛ positive_at_tree (tag input) (h : check tag input = true) :
-    Derives intrinsic_zfc_theory [] (condition tag (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (condition tag (IntrinsicQuotation.tree input)) :=
   CodePattern.transport (pattern tag)
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (positive tag input h)
 
 theoremₛ negative_at_tree (tag input) (h : check tag input = false) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition tag (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition tag (IntrinsicQuotation.tree input)) :=
   CodePattern.transport_neg (pattern tag)
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (negative tag input h)
 
 /-- 当前 ZFC 呈现中的实际两个模式标签；替换不被悄悄加入原公理表。 -/
-noncomputable def zfcCheck (input : Tree) : Bool := check 8 input || check 9 input
+noncomputable defₛ zfcCheck (input) : Bool := check 8 input || check 9 input
 
-noncomputable def zfcCondition {bound free : SetContext} (input : SetTerm bound free) :
+noncomputable defₛ zfcCondition {bound free} (input : SetTerm bound free) :
     SetFormula bound free := condition 8 input ∨ₘ condition 9 input
 
 theoremₛ zfcCondition_delta0 {bound free} (input) :
@@ -169,13 +169,13 @@ theoremₛ zfcCondition_delta0 {bound free} (input) :
   balance [Formula.IsDelta0.disj, condition_delta0]
 
 theoremₛ zfc_positive (input) (h : zfcCheck input = true) :
-    Derives intrinsic_zfc_theory [] (zfcCondition (IntrinsicQuotation.tree input)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (zfcCondition (IntrinsicQuotation.tree input)) := by
   rcases Bool.or_eq_true_iff.mp h with h | h
   · balance [FirstOrder.Derives.disj_intro_left, positive_at_tree]
   · balance [FirstOrder.Derives.disj_intro_right, positive_at_tree]
 
 theoremₛ zfc_negative (input) (h : zfcCheck input = false) :
-    Derives intrinsic_zfc_theory [] (¬ₘ zfcCondition (IntrinsicQuotation.tree input)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ zfcCondition (IntrinsicQuotation.tree input)) := by
   have hParts := Bool.or_eq_false_iff.mp h
   apply FirstOrder.Derives.neg_intro
   apply FirstOrder.Derives.disj_elim (FirstOrder.Derives.assumption List.mem_cons_self)

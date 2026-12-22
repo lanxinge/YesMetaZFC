@@ -29,16 +29,16 @@ theoremₛ ordinal_successor_cofinal_l (Z : M.Models ZF) {α} (lim : M.IsLimitOr
     exact ordinal_down_l K (KP.successor_isOrdinal K (lim.1.mem hi) ha) lim.1
       (sub ij ha (lim.1.mem hj)) hj
   have ord : M.IsOrdinalValuedSequence I F α :=
-    ⟨⟨lim.1, ff.1, ff.2.1⟩, fun _ _ _ edge => lim.1.mem (ff.output_mem_of_pairMember edge)⟩
+    ⟨⟨lim.1, ff.1, ff.2.1⟩, fun _ _ _ edge => lim.1.mem (by chaseₛ)⟩
   letₛ R := ⟪ranₛ(F)⟫ with rr
-  refine ⟨F, ⟨lim, ⟨ord, ?_⟩, ⟨lim.1, ord, R, rr, ?_⟩, fun _ _ _ e => ff.output_mem_of_pairMember e⟩, read⟩
+  refine ⟨F, ⟨lim, ⟨ord, ?_⟩, ⟨lim.1, ord, R, rr, ?_⟩, fun _ _ _ e => by chaseₛ⟩, read⟩
   · intro i hi j hj ij a b ia jb
     have sa := ((read i a).mp ia).2
     have sb := ((read j b).mp jb).2
     balance [ordinal_down_l, KP.successor_isOrdinal, lim.1.mem, sub, sb.predecessor_mem]
   · intro x
     refine ⟨fun hx => ?_, fun ⟨a, ar, xa⟩ => ?_⟩
-    · obtain_dep ⟨a, _, xa⟩ := ff.2.2 x hx
+    · chaseₛ [ff] at x as ⟨a, _, xa⟩
       exact ⟨a, (rr a).mpr ⟨x, xa⟩, ((read x a).mp xa).2.predecessor_mem⟩
     · balance [lim.1.transitive, ff.output_mem_of_pairMember] via [(rr a).mp ar]
 

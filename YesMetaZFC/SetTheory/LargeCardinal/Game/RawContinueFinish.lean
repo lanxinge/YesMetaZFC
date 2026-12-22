@@ -147,7 +147,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
         X₀ R₀ γ₀ D₀ C₀ A₀ S₀ q₂ H gc ⟨m,d,P,S,wp,ηp,Cp,L₂.val,W₂.val,r₂,q₁⟩
         ⟨o,θ,Q₂,G₂,Λ₂⟩ ι₂ τ u := by
   let right := tree.diagram.elementary o n q c₀ X₀ R₀ c N R request.origin qr qn root.model mn
-  have sourceZc := root.map_l hZF tree.omega mn right
+  haveₛ sourceZc := root.map_l via [tree.omega, mn]
   have hP := ZF.modelsKP ownerZF
   let Pn := smdl_structure_l I (R := S) mp.2.1
   have fp := saved₂.context.finite_l mp.2.1 hP.1
@@ -178,13 +178,13 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have ownerω : Rd_entry_d wp w₂ gc := hw₂ ▸ transport.omega
   have omegaSlice₂ : Rd_entry_d w₂ Vγ₂ R₂ := (second.pred Vγp Vγ₂ iV₂ w₂).mpr ⟨wp,omegaP,ownerω⟩
   have ordκ : Zn.IsOrdinal (ι₂.bound 24).val := (KP.ord0_sat_l hZ _ .newest).mp
-    ((rr_truth_native_l I mt.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mt.2.1 (KP.ord0_m .newest) (by closedₛ)
       (fun _ : Fin 1 => (ι₂.bound 24).val)).mp ordinal₂)
   have lowerFinal x (hx : Rd_entry_d x γ₂ R₂) : Rd_entry_d x (ι₂.bound 24).val.val R₂ :=
     ordκ.transitive ⟨γ₂,slice₂.rank.1⟩ (bound₂ γ₂ highγ₂) ⟨x,(mt.2.2.2 x γ₂ hx).1⟩ hx
   have h₀ := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF tree.omega))
   obtain_dep ⟨AZ,fA,alphabetRange,alphabetBij,alphabetRest⟩ :=
-    cut.alphabet_l hZF h₀ slice₂ rootMapZ.1.1.1 targetAlphabet
+    (fillₛ cut.alphabet_l via [h₀, rootMapZ.1.1.1])
   -- 三个实际表项沿新根方块回到这次重启回答，再沿同一第二池返回。
   let queryEnv : Env (rt_model_l Cz ne') 12 :=
     ⟨fun i => [ι₂.bound 0,ι₂.bound 1,ι₂.bound 27,ι₂.bound 28,ι₂.bound 26,ι₂.bound 1,ι₂.bound 1,
@@ -220,7 +220,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have rankCz := (rr_rank_native_l I mt.2.1 hZ ⟨η₂,current.height⟩ Cz).mp ((rr_rank_truth_l I).mpr current.rank)
   have limitCz : Zn.IsLimitOrdinal ⟨η₂,current.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mt.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => (⟨η₂,current.height⟩ : Zn.Domain))).mp current.limit)
+      (by closedₛ) (fun _ : Fin 1 => (⟨η₂,current.height⟩ : Zn.Domain))).mp current.limit)
   have tableReply := tg_reply_table_l targetZF omegaZ rankCz limitCz fz ne' replyEnv finiteL reflected
     rq bq hq members.1 members.2.1 members.2.2
   let answer : Env (rt_model_l Cz ne') 22 :=
@@ -238,7 +238,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
               (Fin.cases (sameReply 10).symm (Fin.cases (sameReply 11).symm (Fin.cases (sameReply 12).symm
                 (Fin.cases (sameReply 13).symm (Fin.cases (sameReply 14).symm
                   (Fin.cases (sameReply 15).symm (fun i => Fin.elim0 i)))))))))))))))))))))) i
-  have answerTruth := (Formula.closed_env_l tg_reply0_m tg_reply0_closed_l aligned).mp tableReply
+  have answerTruth := (fillₛ Formula.closed_env_l .. tg_reply0_closed_l aligned).mp tableReply
   have requestTruth : Formula.satisfies
       (⟨fun i => [ι₂.bound 0,replyEnv.bound 4,ι₂.bound 26,ι₂.bound 1,ι₂.bound 1].get i,
         fun _ => ι₂.bound 0⟩ : Env (rt_model_l Cz ne') 5) tg_query_request0_m :=
@@ -249,10 +249,10 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have shortLow : Pn.mem (ρ₂.bound 40).val Vgp :=
     (first.pred Vγ Vγp iVγ (ρ₂.bound 40).val.val).mpr ⟨s₀.val,lowShort,shortPoint⟩
   have lowK := (KP.v_compare_l hP rankGp rankKκ (fun x hx => lower₂ x.val hx)).1
-  have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback := by chaseₛ
+  have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback := by balance via []
   obtain_dep ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
   have shortImage : Rd_entry_d (ρ₂.bound 40).val.val sZ gc :=
-    (lowSquare₂ (ρ₂.bound 40).val s₀.val sZ (lowK _ shortLow) shortBack).mpr shortEdge
+    (fillₛ lowSquare₂ .. sZ (lowK _ shortLow) shortBack).mpr shortEdge
   have shortPlay := queryPlay.map_l I hZF tree.omega mn mt embed₂ iC (points 4) (points 3) (points 20) shortEdge
   -- 原轮号和原前缀只沿实际 parent 边搬运，当前模型并非第二施加的所属模型。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mt embed₂ sourceZc.ext certificateZ.ext numbers₂).2
@@ -281,9 +281,8 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have parentNode := extension₁.2.2.1 n c qn
   have parentRoot := (extension₁.2.2.2.1 o n q hm.predecessor_mem).mpr request.origin
   obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂⟩ :=
-    extend₂ θ m T₁ Q₁ G₁ E₁ n o tree₁ extension₁.1 node₁ parentNode parentRoot
-  obtain_dep ⟨Λ₂,lf₂,levels₂,entries₂⟩ := tree₁.levels_extend_l hZF extension₁.1 lf₁ levels₁
-    tree₂ extension₂ move₂ payload₂
+    (fillₛ extend₂ via [extension₁.1])
+  obtain_dep ⟨Λ₂,lf₂,levels₂,entries₂⟩ := fillₛ tree₁.levels_extend_l via [extension₁.1]
   have critical (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E) :
       Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q₂ G₂ E₂ :=
     extension₂.raw_critical_apply_l I (ZF.modelsKP hZF)

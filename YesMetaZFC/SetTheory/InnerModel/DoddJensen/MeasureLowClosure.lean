@@ -26,12 +26,12 @@ theoremₛ Spred_s1map_d.forall_l (sx : Spred_d I c X A R) (sy : Spred_d I d Y B
     intro u
     have sat (z : {t // M.mem t X}) : Formula.satisfies (u.push z) (pr_base_m q) ↔ ¬ φ.denote v z.val := by
       rw [pr_base_sat_l I k s tr _ _ dq, Formula.satisfies_neg_iff, UnarySchema.denote_iff]
-      exact not_congr (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
+      exact not_congr (Formula.closed_env_l _ φ.code.closed (by rowₛ))
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun h z hz => Classical.byContradiction fun no => h ⟨⟨z, hz⟩, (sat ⟨z, hz⟩).mpr no⟩,
       fun h ⟨z, hz⟩ => (sat z).mp hz (h z.val z.property)⟩
-  obtain_dep ⟨x, hx⟩ := sx.1.2.1
-  obtain_dep ⟨y, hy⟩ := sy.1.2.1
+  obtainₛ x from sx.1.2.1
+  obtainₛ y from sy.1.2.1
   refine (read sx tx ρ (fun i => f.inject.1.input_mem_of_pairMember (rep i)) ⟨x, hx⟩).symm.trans
     (Iff.trans ?_
       (read sy ty η (fun i => f.inject.1.output_mem_of_pairMember (rep i)) ⟨y, hy⟩))
@@ -46,15 +46,13 @@ theoremₛ Spred_s1map_d.low_closed_l (sx sy f tx ty)
     (pq : Rd_entry_d P Q j) (ab : Rd_entry_d κ δ j) :
     Dj_low_closed_d κ P X ↔ Dj_low_closed_d δ Q Y := by
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .imp (.disj (Formula.subset .newest (.bound 2))
-      (fn0_m (.bound 2) (.bound 1) .newest)) (.mem .newest (.bound 1))
+    code := closedₛ set! (F B A) ⟪F ⊆ A ∨ ⌜fn0_m⌝ₚ(A, B, F) → F ∈ B⟫
     delta0 := deltaₛ .imp (.disj (.atom ..) (fn0_delta_l ..)) (.mem ..) }
-  let ρ (P κ : M.Domain) : Env M 2 := ⟨Fin.cases P (fun _ => κ), fun _ => P⟩
+  let ρ (P κ : M.Domain) := envₛ[P, κ]
   have sat X P κ : Dj_low_closed_d κ P X ↔ ∀ x, M.mem x X → φ.denote (ρ P κ) x := by
     simp only [schema_read, φ, Formula.satisfies_imp_iff, Formula.satisfies_disj_iff, fn0_sat_l k.1,
       Formula.satisfies_subset_iff, Formula.satisfies_mem_iff]
     rfl
-  exact (sat X P κ).trans ((f.forall_l k sx sy tx ty φ (ρ P κ) (ρ Q δ)
-    (Fin.cases pq (fun _ => ab))).trans (sat Y Q δ).symm)
+  exact (sat X P κ).trans ((f.forall_l k sx sy tx ty φ (ρ P κ) (ρ Q δ) (by rowₛ)).trans (sat Y Q δ).symm)
 
 end YesMetaZFC.SetTheory.InnerModel

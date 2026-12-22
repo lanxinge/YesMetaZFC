@@ -64,7 +64,7 @@ theoremₛ Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b}
   · obtain_dep ⟨i,hi,ni⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF hn
       (Classical.not_forall.mp empty |>.elim fun i h => ⟨i,Classical.not_not.mp h⟩)
     have odd := (gm_even_successor_l I hZF hw hi ni).mp even
-    obtain_dep ⟨E,_,iE⟩ := fs.2.2 i ni.predecessor_mem
+    chaseₛ [fs, ni.predecessor_mem] at i as ⟨E,_,iE⟩
     have hE := (((game.legal s).mp hs).2 i E iE).2 odd
     have ine : ∃ k, M.mem k i :=
       Classical.byContradiction fun no => odd (gm_even_zero_l I hZF hw (fun k hk => no ⟨k, hk⟩))
@@ -72,13 +72,13 @@ theoremₛ Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b}
     have keven : Gm_even_d I ω k := Classical.byContradiction
       (fun no => odd ((gm_even_successor_l I hZF hw hk ik).mpr no))
     have kn := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive i ni.predecessor_mem k ik.predecessor_mem
-    obtain_dep ⟨a, _, ka⟩ := fs.2.2 k kn
+    chaseₛ [fs] at k as ⟨a, _, ka⟩
     obtain_dep ⟨y, p, _, hp, pair, _⟩ := (((game.legal s).mp hs).2 k a ka).1 keven
     obtain_dep ⟨l, hl, add⟩ := keven
     have ph := (match' l k a y p hl add ka pair).1
     obtain_dep ⟨r, rH, rp, rb⟩ := filter.directed p b ph hb
     obtain_dep ⟨q, qH, qE, qr⟩ := hits E hE r rH
-    have qp := O.trans q r p (filter.proper q qH).1 (filter.proper r rH).1 hp qr rp
+    haveₛ qp := O.trans via [(filter.proper q qH).1, (filter.proper r rH).1]
     refine ⟨q, qH, O.trans q r b (filter.proper q qH).1 (filter.proper r rH).1 (filter.proper b hb).1 qr rb, ?_⟩
     have ord (x hx) := hw.members_areOrdinals (ZF.modelsKP hZF) x hx
     intro i' E' ni' iE'
@@ -87,7 +87,7 @@ theoremₛ Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b}
     refine ⟨qE, fun k' a' y' p' ik' ka' pair' => ?_⟩
     obtain rfl := ik.predecessor_eq hZF.1 (ord k hk) ik'
     obtain rfl := fs.1.2 k a' a ka' ka
-    exact (kpair_injective_l M pair' pair).2.symm ▸ qp
+    chaseₛ
 
 end
 
@@ -125,8 +125,8 @@ theoremₛ Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ}
         (¬ M.mem n J → Entry_d M s a τ) := by
       by_cases even : Gm_even_d I ω n
       · obtain_dep ⟨k, hk, add⟩ := even
-        obtain_dep ⟨y, hy, ky⟩ := fx.2.1 k hk
-        obtain_dep ⟨r, _, kr⟩ := fe.2.1 k hk
+        chaseₛ [fx] at k as ⟨y, hy, ky⟩
+        chaseₛ [fe] at k as ⟨r, _, kr⟩
         obtain ⟨b, bH, br⟩ : ∃ b, M.mem b H ∧ (M.mem r H → b = r) :=
           (Classical.em (M.mem r H)).elim (fun rh => ⟨r, rh, fun _ => rfl⟩)
             (fun rh => filter.inhabited.imp fun b hb => ⟨hb, fun yes => (rh yes).elim⟩)
@@ -145,9 +145,9 @@ theoremₛ Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ}
         obtain ⟨rfl, rfl⟩ := (I).injective pair' pair
         refine ⟨qH, ky, fun r' kr' rh => ?_⟩
         obtain rfl := (fn0_function_l (ZF.modelsKP hZF) fe).1.2 k r' r kr' kr
-        exact br rh ▸ qb
+        balance [br]
       · obtain_dep ⟨V, own, fτ⟩ := second.strategy
-        obtain_dep ⟨a, _, sa⟩ := fτ.2.1 s ((own s).mpr ⟨hr, n, hn, fn0_of_function_l (ZF.modelsKP hZF) fs, even⟩)
+        chaseₛ [fτ, ((own s).mpr ⟨hr, n, hn, fn0_of_function_l (ZF.modelsKP hZF) fs, even⟩)] at s as ⟨a, _, sa⟩
         obtain_dep ⟨t, ht, end'⟩ := second.legal s a sa
         exact_pack ⟨a, t, ht, end', match'.append_l hZF fs end' (fun k _ _ hk add _ => (even ⟨k, hk, add⟩).elim), fun _ => sa⟩
     obtain_dep ⟨a, t, ht, end', matched, sa⟩ := move
@@ -183,19 +183,16 @@ theoremₛ Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ}
 实数和小条件都从这一条对局读取，不重新选择实数或泛型。
 -/
 
-theoremₛ Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ}
-    (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (O : Cond_order_d M Q T Q) (filter : Gset_d Q T Q D H)
-    (hits : ∀ E, M.mem E D → ∀ p, M.mem p H → ∃ q, M.mem q H ∧ M.mem q E ∧ Entry_d M q p T)
-    (fx : Fn0_d ω X x) (fe : Fn0_d ω Q e) (onto : M.IsSetSurjectiveOnto I e ω Q)
-    (second : Gt_strategy_d hZF false ω A R τ) :
+theoremₛ Ag_game_d.cofinal_play_l ..
+    (game hw dc O filter hits fx fe) (onto : M.IsSetSurjectiveOnto I e ω Q)
+    (second) :
     ∃ f q, Ag_trace_d hZF ω X A F R f x H ∧ Gm_follows_d I false ω τ f ∧ Fn0_d ω Q q ∧
       (∀ k n a y p, M.mem k ω → M.IsOrdinalAddition I n k k → Entry_d M n a f →
         KPair_d M a y p → Entry_d M k y x ∧ Entry_d M k p q) ∧
       (∀ i j p r, M.mem i j → Entry_d M i p q → Entry_d M j r q → Entry_d M r p T) ∧
       ∀ p, M.mem p H → ∀ i, M.mem i ω → ∃ k r, M.mem i k ∧ Entry_d M k r q ∧ Entry_d M r p T := by
-  obtain_dep ⟨f,ff,branch,follows,matched⟩ := game.prescribed_play_l hZF hw dc O filter hits fx fe second
-  obtain_dep ⟨_,q,_,fq,old⟩ := game.coordinates_l hZF hw ff branch
+  obtain_dep ⟨f,ff,branch,follows,matched⟩ := fillₛ game.prescribed_play_l via []
+  obtain_dep ⟨_,q,_,fq,old⟩ := fillₛ game.coordinates_l via []
   have coords k n a y p (hk : M.mem k ω) (add : M.IsOrdinalAddition I n k k)
       (na : Entry_d M n a f) (pair : KPair_d M a y p) : Entry_d M k y x ∧ Entry_d M k p q :=
     ⟨(matched k n a y p hk add na pair).2.1,(old k n a y p hk add na pair).2⟩
@@ -203,7 +200,7 @@ theoremₛ Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ}
       Entry_d M r p T := by
     balance via [game.round_l hZF hw ff branch fx fq coords succ ip jr]
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (x t F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   have sat p r : φ.denote ρ p r ↔ Entry_d M r p T := readₛ entry_sat_l M hZF.1 ..
   have chain i j p r (ij : M.mem i j) (ip : Entry_d M i p q) (jr : Entry_d M j r q) : Entry_d M r p T :=
     (sat p r).mp (ZF.rel_chain_l I hZF φ ρ hw (fn0_function_l (ZF.modelsKP hZF) fq)
@@ -215,9 +212,9 @@ theoremₛ Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ}
     exact (matched k n a y p hk add na pair).1
   · intro p ph i hi
     obtain_dep ⟨k,hk,kp⟩ := onto p (filter.proper p ph).1
-    obtain_dep ⟨r,_,kr⟩ := fq.2.1 k hk
-    obtain_dep ⟨y,_,ky⟩ := fx.2.1 k hk
-    obtain_dep ⟨n,a,add,na,pair⟩ := game.coordinate_read_l hZF hw ff branch fx fq coords ky kr
+    chaseₛ [fq] at k as ⟨r,_,kr⟩
+    chaseₛ [fx] at k as ⟨y,_,ky⟩
+    obtain_dep ⟨n,a,add,na,pair⟩ := fillₛ game.coordinate_read_l via []
     have rp := (matched k n a y r hk add na pair).2.2 p kp ph
     have later : ∃ l, M.mem l ω ∧ M.mem i l ∧ M.mem k l := by
       rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi k hk with eq | ik | ki
@@ -228,7 +225,7 @@ theoremₛ Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ}
       · obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
         exact ⟨l,hl,succ.predecessor_mem,(succ k).mpr (Or.inl ki)⟩
     obtain_dep ⟨l,hl,il,kl⟩ := later
-    obtain_dep ⟨t,ht,lt⟩ := fq.2.1 l hl
+    chaseₛ [fq] at l as ⟨t,ht,lt⟩
     exact ⟨l,t,il,lt,O.trans t r p ht (fq.bound_l kr).2 (filter.proper p ph).1 (chain k l r t kl kr lt) rp⟩
 
 /-! ## 原幂集计数证书驱动给定泛型的专用对局
@@ -259,14 +256,14 @@ theoremₛ Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) 
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have hw' := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  haveₛ hw' := image_omega_kp_l .. inj full native (ZF.modelsKP hZF) hw
   have eq : ω.val = Ω := hw'.eq_l hZF.1 hΩ
   obtain_dep ⟨i, fi⟩ := ZF.fseq_bound_l J native hw infinite (ZF.exists_inclusionInjection native J small) p.small_space
   obtain_dep ⟨k, fk⟩ := ZF.exists_singletonInjectionToPowerSet native J p.power
   obtain_dep ⟨e, fe, onto⟩ := count.enumeration_l hZF source trans native δ p.K p.Q p.power
     (ZF.exists_compositionInjection native J fi fk) ⟨p.b, p.small_base⟩
-  have game := s.source.image_l native hZF Subtype.val inj full hw hw'
-  have order := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full p.small_order
+  haveₛ game := s.source.image_l via [inj, full]
+  haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj, p.small_order]
   have values y : M.mem y H ↔ ∃ q : N.Domain, M.mem q.val H ∧ q.val = y :=
     ⟨fun hy => let ⟨q, _, qy⟩ := (full p.Q y).mp (sub y hy); ⟨q, qy.symm ▸ hy, qy⟩,
       fun ⟨_, hq, h⟩ => h ▸ hq⟩
@@ -280,9 +277,9 @@ theoremₛ Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) 
     obtain_dep ⟨b, bH, bD, ba⟩ := generic.meets_below_l native p.small_order rh
       (fun q hq => (s.source.dense D hD).2 q hq.1 hq.2.1)
     exact ⟨b.val, bH, (image_member_l Subtype.val inj full).mpr bD,
-      (image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1 b a p.T).mp ba⟩
+      (fillₛ image_entry_iff_l .. inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1 b a p.T).mp ba⟩
   have game : Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := eq ▸ game
-  exact game.cofinal_play_l hZF hΩ dc order filter hits fx (fn0_of_function_l (ZF.modelsKP hZF) fe) onto second
+  balance [game.cofinal_play_l, fn0_of_function_l]
 
 end
 end YesMetaZFC.SetTheory.LargeCardinal

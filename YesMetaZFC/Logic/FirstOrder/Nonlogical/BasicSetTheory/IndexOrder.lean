@@ -17,10 +17,10 @@ open scoped Symbols
 
 /-! ## 最小差异点 -/
 
-noncomputable def minimum_difference_spec {bound free : SetContext}
+noncomputable defₛ minimum_difference_spec {bound free}
     (sourceRelation sourceCarrier firstFunction secondFunction candidate :
       SetTerm bound free) : SetFormula bound free :=
-  let earlier : SetTerm (SetSort.set :: bound) free := .bvar .here
+  let earlier : SetTerm (SetSort.set :: bound) free := bₘ[.here]
   let sourceRelation' := sourceRelation.weakenBound SetSort.set
   let sourceCarrier' := sourceCarrier.weakenBound SetSort.set
   let firstFunction' := firstFunction.weakenBound SetSort.set
@@ -49,16 +49,16 @@ noncomputable def minimum_difference_definition_axiom : SetSentence :=
     [SetSort.set, SetSort.set, SetSort.set,
       SetSort.set, SetSort.set, SetSort.set]
   let sourceRelation : SetOpenTerm free :=
-    .fvar (.there (.there (.there (.there (.there .here)))))
+    vₘ[.there (.there (.there (.there (.there .here))))]
   let sourceCarrier : SetOpenTerm free :=
-    .fvar (.there (.there (.there (.there .here))))
+    vₘ[.there (.there (.there (.there .here)))]
   let target : SetOpenTerm free :=
-    .fvar (.there (.there (.there .here)))
+    vₘ[.there (.there (.there .here))]
   let firstFunction : SetOpenTerm free :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let secondFunction : SetOpenTerm free :=
-    .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+    vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (minimum_difference_definition_instance
       sourceRelation sourceCarrier target
@@ -66,17 +66,17 @@ noncomputable def minimum_difference_definition_axiom : SetSentence :=
 
 /-! ## 指数序 -/
 
-noncomputable def index_order_member_condition {bound free : SetContext}
+noncomputable defₛ index_order_member_condition {bound free}
     (sourceRelation sourceCarrier targetRelation functionPair :
       SetTerm bound free) : SetFormula bound free :=
-  let point : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let point : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let functionPair' := functionPair.weakenFree SetSort.set
   let firstFunction : SetTerm bound (SetSort.set :: free) :=
     (functionPair')₀ₘ
   let secondFunction : SetTerm bound (SetSort.set :: free) :=
     (functionPair')₁ₘ
   let point' : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let functionPair'' := functionPair'.weakenFree SetSort.set
   let firstFunction' : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
     (functionPair'')₀ₘ
@@ -87,7 +87,7 @@ noncomputable def index_order_member_condition {bound free : SetContext}
   let sourceCarrier' := sourceCarrier.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let earlier : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   let minimality :=
     (((earlier ∈ₘ sourceCarrier') ∧ₘ
         (⟨earlier, point'⟩ₘ ∈ₘ sourceRelation')) ⟶ₘ
@@ -101,10 +101,10 @@ noncomputable def index_order_member_condition {bound free : SetContext}
             targetRelation.weakenFree SetSort.set)))
   point_body.existsFreeTop SetSort.set
 
-noncomputable def index_order_spec {bound free : SetContext}
+noncomputable defₛ index_order_spec {bound free}
     (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
-  let functionPair : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let functionPair : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let sourceCarrier' := sourceCarrier.weakenFree SetSort.set
   let targetCarrier' := targetCarrier.weakenFree SetSort.set
   membership_specification candidate
@@ -116,10 +116,9 @@ noncomputable def index_order_spec {bound free : SetContext}
         (targetRelation.weakenFree SetSort.set)
         functionPair)
 
-noncomputable def index_order_separation_exists {bound free : SetContext}
-    (sourceRelation sourceCarrier targetRelation targetCarrier :
-      SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ index_order_separation_exists ..
+    (sourceRelation sourceCarrier targetRelation targetCarrier) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (index_order_spec
     (sourceRelation.weakenFree SetSort.set)
     (sourceCarrier.weakenFree SetSort.set)
@@ -127,7 +126,7 @@ noncomputable def index_order_separation_exists {bound free : SetContext}
     (targetCarrier.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-noncomputable def index_order_predicate {free : SetContext}
+noncomputable defₛ index_order_predicate {free}
     (sourceRelation sourceCarrier targetRelation targetCarrier :
       SetOpenTerm free) : SetPredicate free where
   body :=
@@ -160,14 +159,14 @@ noncomputable def index_order_definition_axiom : SetSentence :=
     [SetSort.set, SetSort.set, SetSort.set,
       SetSort.set, SetSort.set]
   let sourceRelation : SetOpenTerm free :=
-    .fvar (.there (.there (.there (.there .here))))
+    vₘ[.there (.there (.there (.there .here)))]
   let sourceCarrier : SetOpenTerm free :=
-    .fvar (.there (.there (.there .here)))
+    vₘ[.there (.there (.there .here))]
   let targetRelation : SetOpenTerm free :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let targetCarrier : SetOpenTerm free :=
-    .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+    vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (index_order_definition_instance
       sourceRelation sourceCarrier targetRelation targetCarrier candidate)

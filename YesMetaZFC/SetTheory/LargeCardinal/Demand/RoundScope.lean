@@ -226,26 +226,22 @@ theoremₛ Tg_low_d.demand_elastic_l
   have fn := fn0_function_l (ZF.modelsKP hZF) type.tuple
   have fr₀ := cut.isSetFunctionFromTo fn (fun i hi => (sn i).mpr (Or.inl hi))
   have small : M.IsSetFunctionFromTo I r₀ q Z₂ := ⟨fr₀.1,fr₀.2.1,fun i hi => by
-    obtain_dep ⟨x,_,ix⟩ := fr₀.2.2 i hi
+    chaseₛ [fr₀] at i as ⟨x,_,ix⟩
     have old := ((cut.2 i x).mp ix).2
     refine ⟨x,sub x ?_,ix⟩
     by_cases ie : i = e
-    · exact (fn.1.2 e x S (ie ▸ old) root).symm ▸ hS
+    · chaseₛ
     · exact ((groups.cover_l x).mpr ⟨i,hi,ie,old⟩).elim (labels.1 x) (labels.2 x)⟩
   have same i x (hi : M.mem i q) : Rd_entry_d i x r₀ ↔ Rd_entry_d i x r :=
     (cut.2 i x).trans ⟨And.right,fun h => ⟨hi,h⟩⟩
   have groups₀ : Td_groups_d I ω e q r₀ a b := by
     constructor
     · intro x
-      exact (groups.1 x).trans
-        ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mpr point⟩,
-          fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mp point⟩⟩
+      balance [groups.1]
     · intro x
-      exact (groups.2 x).trans
-        ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mpr point⟩,
-          fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mp point⟩⟩
+      balance [groups.2]
   obtain_dep ⟨pending,hp,pair⟩ := alphabet.pending_pair_two_l hZF rank hS above hk chosen first second rank₂
-  obtain_dep ⟨l,m,r',record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
+  obtain_dep ⟨l,m,r',record,kept⟩ := fillₛ td_record_append_l .. hw empty hq add sq
     (fn0_of_function_l (ZF.modelsKP hZF) small) ((same e S heq).mpr root) groups₀ hp
     (ZF.v_ordinal_mem_l I hZF rank₂ hνν₂)
   have el := record.pending_end.eq hZF.1 sn
@@ -417,8 +413,8 @@ theoremₛ Tg_low_d.demand_step_l
   have request : Tg_query_request_d hZF ω τ k e A₀ :=
     ⟨target.limit,hk,C,V,target.rank,target.constants,
       (tt_constants_finite_l hZF hw heω target.limit target.rank target.constants).2,hAV⟩
-  obtain_dep ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := low.demand_reply_queries_l hZF hw regular.isLimitOrdinal.1
-    hZ lower full record level tree alphabet chosen cp finite.1 hAV finite.2
+  obtain_dep ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := fillₛ low.demand_reply_queries_l via
+    [regular.isLimitOrdinal.1, finite.1, finite.2]
   obtain_dep ⟨X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',v',hX,source,hLδ,hκL,hτL,_,loc,inacc,
     strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,drop',subtype⟩ :=
     step.dcp_image_l hZF hw regular.isLimitOrdinal prog language rank model type sn drop
@@ -565,9 +561,9 @@ noncomputable def td_witness0_m : Formula 1 62 := td_round_m
   (fun i => .bound ⟨19+i.val,by omega⟩) (fun i => .bound ⟨i.val,by omega⟩)
 noncomputable def td_successor0_m : Formula 1 43 := rt_exists_m 19 td_witness0_m
 theoremₛ td_seed0_closed_l : td_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_seed0_m,td_seed_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_seed0_m, td_seed_m]
 theoremₛ td_witness0_closed_l : td_witness0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_witness0_m,td_round_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_witness0_m, td_round_m]
 theoremₛ td_successor0_closed_l : td_successor0_m.FreeClosed := by
   balance [Iff.mpr, rt_exists_closed_l, td_witness0_closed_l]
 attribute [local simp] td_seed0_closed_l td_witness0_closed_l
@@ -628,7 +624,7 @@ theoremₛ td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
   have limitL := inacc.limit_l (ZF.modelsKP hZF) source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair
   obtain_dep ⟨W,rankW⟩ := ZF.v_exists_l I hZF limitL.1
   have hwL := ordinal_down_l (ZF.modelsKP hZF) (hw.isOrdinal (ZF.modelsKP hZF)) limitL.1 source.below hκL
-  have hVW := tt_constants_rank_l hZF rankW limitL hτL target.rank target.constants
+  haveₛ hVW := tt_constants_rank_l via [target.rank, target.constants]
   have hDW := target.pool.rank_mem_l (ZF.modelsKP hZF) hw rankW limitL
     (ZF.v_ordinal_mem_l I hZF rankW hwL) full.finite hVW
   have slots i := hw.transitive (ZF.modelsKP hZF) _ prog.length _ (prog.slots i)
@@ -776,7 +772,7 @@ theoremₛ finite_l (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l
   let v : Fin 2 → N.Domain := fun i => ⟨(Fin.cases C (fun _ => ω) : Fin 2 → M.Domain) i,
     Fin.cases h.member (fun _ => h.omega_mem) i⟩
   exact (fs_read_sat_l ext (⟨v,fun _ => v 0⟩ : Env N 2) (.bound 1) .newest).mp
-    ((rr_truth_native_l I nx _ (by simp -implicitDefEqProofs) v).mp h.finite)
+    ((rr_truth_native_l I nx _ (by closedₛ) v).mp h.finite)
 
 theoremₛ kernel_l (nx)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -787,7 +783,7 @@ theoremₛ kernel_l (nx)
   let v : Fin 2 → N.Domain := fun i => ⟨(Fin.cases C (fun _ => ω) : Fin 2 → M.Domain) i,
     Fin.cases h.member (fun _ => h.omega_mem) i⟩
   have finite := (rr_truth_native_l I nx (fs_read_m (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) v).mp h.finite
+    (by closedₛ) v).mp h.finite
   simp only [fs_read_m,Formula.satisfies_conj_iff,Formula.satisfies_isTransitive_iff] at finite
   have kernel := (rr_truth_native_l I nx td_context_m td_context_closed_l (fun _ => Cn)).mp h.kernel
   intro ρ
@@ -813,7 +809,7 @@ theoremₛ of_mem_l (hKP : M.Models KP) {c} (trans) (model : Smem_d I c X R)
   exact (rr_truth_mem_l I trans model td_context_m td_context_delta_l (fun _ => C)).mpr
     ⟨fun _ => hC,(Formula.closed_env_l td_context_m td_context_closed_l
       (ρ := (⟨Fin.elim0,fun _ => ω⟩ : Env M 0).push C)
-      (η := ⟨fun _ => C,fun _ => C⟩) (funext (Fin.cases rfl (fun i => Fin.elim0 i)))).mp kernel⟩
+      (η := ⟨fun _ => C,fun _ => C⟩) (by rowₛ)).mp kernel⟩
 end Td_context_d
 
 variable (hZF : M.Models ZF)
@@ -823,11 +819,11 @@ theoremₛ Td_context_d.map_l {Ω ω ω' X R c Y S d j η C}
     (h : Td_context_d I ω X R η C) (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (hj : Smap_d I Ω c d X Y j) (hw : Rd_entry_d ω ω' j) :
     ∃ η' C', Rd_entry_d η η' j ∧ Rd_entry_d C C' j ∧ Td_context_d I ω' Y S η' C' := by
-  obtain_dep ⟨η',_,hη⟩ := hj.1.1.2.2 η h.height
-  obtain_dep ⟨C',_,hC⟩ := hj.1.1.2.2 C h.member
-  exact_pack ⟨η',C',hη,hC,h.rank.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hη)),
-    h.limit.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (fun _ => hη),
-    h.finite.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hw)),
+  chaseₛ [hj.1, h.height] at η as ⟨η',_,hη⟩
+  chaseₛ [hj.1, h.member] at C as ⟨C',_,hC⟩
+  exact_pack ⟨η',C',hη,hC,h.rank.map_l I hZF hΩ mx my hj (by closedₛ) (by rowₛ),
+    h.limit.map_l I hZF hΩ mx my hj (by closedₛ) (fun _ => hη),
+    h.finite.map_l I hZF hΩ mx my hj (by closedₛ) (by rowₛ),
     h.kernel.map_l I hZF hΩ mx my hj td_context_closed_l (fun _ => hC)⟩
 
 /-- 内外层与新增核均由同一次有限反射产生，保留原参数集合。 -/
@@ -959,7 +955,7 @@ theoremₛ td_round_native_scope_l (hZF : M.Models ZF) {α B}
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
   obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   have reply := (tt_realized_sat_l I (ZF.modelsKP hZF) ..).mp reply
-  exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,Fin.cases h₀ (by rowₛ)⟩
+  exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,by rowₛ⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

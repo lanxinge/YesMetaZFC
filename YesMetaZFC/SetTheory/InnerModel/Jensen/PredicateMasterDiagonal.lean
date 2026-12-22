@@ -26,8 +26,7 @@ private theoremₛ Ra_md_enum_d.bij_l (k : M.Models KP) {n P f} (h : Ra_md_enum_
   have fn := fn0_function_l k h.2.1
   refine ⟨⟨fn,?_⟩,fun x hx => (h.2.2 x hx).imp fun i hi => ⟨hi.1,hi.2.1⟩⟩
   intro i j x ix jx
-  obtain_dep ⟨a,_,_,one⟩ := h.2.2 x (fn.output_mem_of_pairMember ix)
-  balance [Eq.trans, one, fn.input_mem_of_pairMember, (one j (fn.input_mem_of_pairMember jx) jx).symm]
+  balance via [h.2.2 x (fn.output_mem_of_pairMember ix)]
 
 private theoremₛ ra_md_enum_of_l (Z : M.Models ZF) {ω n P f} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (h : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f n P) : Ra_md_enum_d n P f := by
@@ -44,7 +43,7 @@ private theoremₛ ra_md_enum_length_l (Z) {ω n m P f g} (hw nw) (mw : M.mem m 
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
   have le {n m f g} (f' : M.IsSetBijectionFromTo I f n P) (g' : M.IsSetBijectionFromTo I g m P) : M.CardinalLessOrEqual I n m := by
-    obtainₛ G, inv, _ := ⟪invₛ(g)⟫ via g'
+    obtainₛ G, inv, _ := ⟪invₛ(g)⟫
     exact ZF.exists_compositionInjection Z I f'.1 inv.1
   rcases KP.ordinal_trichotomy_l k (ow.mem nw) (ow.mem mw) with e | nm | mn
   · exact e
@@ -168,12 +167,12 @@ theoremₛ Ra_mc_d.not_mem_of_generated_l (Z) {ω A α e Y R ρ u Q}
     have nw : M.mem n ω := hw'.eq_l Z.1 hw ▸ (nat' n).mpr pack.1.1
     have en := pack.1.bij_l k
     obtain rfl := ra_md_enum_length_l Z hw nw mw en fe
-    have fS := pack.assignment_l Z hw lim small mw ml
+    haveₛ fS := pack.assignment_l via [mw]
     have entry : M.mem q Q ↔ Rd_entry_d j t Q :=
       ⟨fun h => ⟨q,kq,h⟩,fun ⟨q',kq',h⟩ => kpair_unique_l M Z.1 kq' kq ▸ h⟩
     refine entry.trans ((code.section_l Z hw kt lw fS iw idx vcode hd).trans ((and_iff_right jr).trans ?_))
     exact compile en.1.1 en.2 pack.2.1 (fS.mono_target_l I low) (fun _ _ => pack.2.2.2.entry_l Z.1) hs tr uY pY ⟨j,low j jr⟩
-  have read := pr_md_read_l Z oa hY og hL hs η
+  haveₛ read := pr_md_read_l via [η]
   -- 查询自己的编号，证书中的任一枚举都给出同一个真值。
   by_cases sat : Formula.satisfies η pr_md_m
   · obtain_dep ⟨Q',n,f,b,S,t,q,vq,pack,kt,kq,no⟩ := read.mp sat
@@ -183,7 +182,7 @@ theoremₛ Ra_mc_d.not_mem_of_generated_l (Z) {ω A α e Y R ρ u Q}
     have pack : Ra_md_pack_d P m F b S :=
       ⟨ra_md_enum_of_l Z hw mw fe,cap,tail,ra_fs_append_of_l k fe.1.1.1.1 fS.1.1 app⟩
     have fY := rd_finite_seq_mem_l Z hw cl (nat m mw) mw (fe.1.1.mono_target_l I fun x xp => tr P pY x xp)
-    have sY := rd_finite_seq_mem_l Z hw cl (nat l lw) lw (fS.mono_target_l I low)
+    haveₛ sY := rd_finite_seq_mem_l via [nat l lw, fS.mono_target_l I low]
     obtain_dep ⟨t,kt⟩ := I.total j S
     have tY := cl .opair j S j (low j jr) sY (low j jr) t (rd_opair_value_l Z.1 kt)
     obtain_dep ⟨q,kq⟩ := I.total j t

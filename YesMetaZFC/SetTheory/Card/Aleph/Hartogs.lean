@@ -10,15 +10,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `code` 编码 `source` 某个子集上的集合编码良序。 -/
-noncomputable def IsHartogsWellOrderCode {ℳ : Structure.{u}}
+noncomputable defₛ IsHartogsWellOrderCode {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (code source : ℳ.Domain) : Prop :=
   ∃ carrier relation,
     𝕀.Codes code carrier relation ∧
       ℳ.MemberSubset carrier source ∧
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier
 /-- `successor` 是某个 Hartogs 良序编码之规范序型的后继。 -/
-noncomputable def IsHartogsSuccessorValue {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (code source successor : ℳ.Domain) : Prop :=
+noncomputable defₛ IsHartogsSuccessorValue .. (𝕀) (code source successor : ℳ.Domain) : Prop :=
   ∃ carrier relation ordinal,
     𝕀.Codes code carrier relation ∧
       ℳ.MemberSubset carrier source ∧
@@ -28,8 +27,7 @@ noncomputable def IsHartogsSuccessorValue {ℳ : Structure.{u}}
 /--
 `hartogs` 的成员序数恰好是可模型内部单射进 `source` 的序数。
 -/
-noncomputable def IsHartogsNumber {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hartogs source : ℳ.Domain) : Prop :=
+noncomputable defₛ IsHartogsNumber .. (𝕀) (hartogs source : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal hartogs ∧
     ∀ α, ℳ.IsOrdinal α → (ℳ.mem α hartogs ↔
         ℳ.CardinalLessOrEqual 𝕀 α source)
@@ -38,15 +36,15 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- `code` 编码 `source` 某个子集上的集合编码良序。 -/
-noncomputable def isHartogsWellOrderCode (𝒞 : OrderedPairConvention)
-    {depth : Nat} (code source : Term depth) : Formula 1 depth :=
+noncomputable defₛ isHartogsWellOrderCode (𝒞 : OrderedPairConvention)
+    {depth} (code source : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .conj (𝒞.code code.weaken.weaken (.bound 1) (.bound 0)) <| .conj (subset (.bound 1) source.weaken.weaken)
     (isSetCodedWellOrder 𝒞 (.bound 0) (.bound 1))
 derive_free_closed isHartogsWellOrderCode
 /-- Hartogs 良序编码公式与纸面语义一致。 -/
-theorem satisfies_isHartogsWellOrderCode_iff
+theoremₛ satisfies_isHartogsWellOrderCode_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (code source : Term depth) :
+    {depth : Nat} (env : Env ℳ depth) (code source) :
     satisfies env (isHartogsWellOrderCode 𝒞 code source) ↔
       ℳ.IsHartogsWellOrderCode 𝕀 (code.eval env) (source.eval env) := by
   simp only [isHartogsWellOrderCode,
@@ -159,7 +157,7 @@ theorem exists_hartogsNumber
       ⟨hCarrierEq, hRelationEq⟩
     subst secondCarrier
     subst secondRelation
-    rcases wellOrderType_existsUnique hZF 𝕀 hFirstOrder with
+    rcases (fillₛ wellOrderType_existsUnique via []) with
       ⟨selected, _, hTypeUnique⟩
     have hFirstOrdinalEq := hTypeUnique firstOrdinal hFirstType
     have hSecondOrdinalEq := hTypeUnique secondOrdinal hSecondType
@@ -272,7 +270,7 @@ theorem exists_hartogsNumber
 end ZF
 namespace Structure.IsHartogsNumber
 /-- Hartogs 序数不能模型内部单射回其源集。 -/
-theorem not_cardinalLessOrEqual
+theoremₛ not_cardinalLessOrEqual
     {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -281,10 +279,10 @@ theorem not_cardinalLessOrEqual
   intro hInjection
   exact KP.mem_irrefl_d hKP hartogs <| (hHartogs.2 hartogs hHartogs.1).mpr hInjection
 /-- Hartogs 序数本身是基数。 -/
-theorem isCardinal
+theoremₛ isCardinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {hartogs source : ℳ.Domain} (hHartogs : ℳ.IsHartogsNumber 𝕀 hartogs source) :
+    {hartogs source : ℳ.Domain} (hHartogs) :
     ℳ.IsCardinal 𝕀 hartogs := by
   refine ⟨hHartogs.1, ?_⟩
   intro α hαHartogs hEquinumerous

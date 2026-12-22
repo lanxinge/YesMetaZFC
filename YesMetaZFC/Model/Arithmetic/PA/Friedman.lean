@@ -14,9 +14,9 @@ local_alias "O" => succ_l (zero_l A)
 private noncomputable abbrev Tup (A : Structure.{0,0,0,u} signature_m) := List (num_l A × num_l A)
 private noncomputable abbrev src (l : Tup A) := l.map Prod.fst
 private noncomputable abbrev tgt (l : Tup A) := l.map Prod.snd
-private noncomputable def good (B : num_l A) (l : Tup A) := Tr_d B (src l) (tgt l) ∧ ∀ p ∈ l, lt_l p.2 B
+private noncomputable defₛ good (B : num_l A) (l : Tup A) := Tr_d B (src l) (tgt l) ∧ ∀ p ∈ l, lt_l p.2 B
 
-private theoremₛ slot_m (l : Tup A) (p : num_l A × num_l A) (hp : p ∈ l) :
+private theoremₛ slot_m (l) (p : num_l A × num_l A) (hp : p ∈ l) :
     ∃ i, p.1 = read (src l) i ∧ p.2 = read (tgt l) i := by
   induction l with
   | nil => exact (List.not_mem_nil hp).elim
@@ -117,7 +117,7 @@ theoremₛ friedman_m (h non) (e : Nat → num_l A) (he : Function.Surjective e)
   -- 在同一轮中解释每条运算等式的输入和输出。
   have f_zero : f Z = Z := by
     obtain_dep ⟨n,hn⟩ := hg Z
-    obtain_dep ⟨i,eu,ev⟩ := slot_m (seq n).val _ hn
+    obtain_dep ⟨i,eu,ev⟩ := fillₛ slot_m .. hn
     exact (eq_iff_m (q := .zero) h (seq n).property.1
       ((Expr.var_val i _ _).mpr eu) rfl ((Expr.var_val i _ _).mpr ev) rfl).mp rfl
   have f_succ (a : num_l A) : f (succ_l a) = succ_l (f a) := by

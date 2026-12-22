@@ -18,7 +18,7 @@ theoremₛ cohen_iteration_pil_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
       ∀ A, M.CardinalLessOrEqual I A ω → ∃ χ H N,
         Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ M.mem δ N ∧
           ∀ β, M.mem β N → Row_pil_stage_d I F G b N β := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_pr_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
   balance via []
@@ -27,7 +27,7 @@ theoremₛ cohen_iteration_pil_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
 theoremₛ cohen_iteration_proper_l (κ) .. (hδ) :
     ∃ ω b F G, M.IsOmega ω ∧ Row_iteration_d I true ω b cohen_rule_s (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) δ F G ∧
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_proper_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
   balance via []

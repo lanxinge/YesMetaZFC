@@ -34,7 +34,7 @@ theoremₛ curry_value_congr_l {x y} (hx : Name_d M C x) (hy : Name_d M C y)
   obtain_dep ⟨c, ⟨_, p, s, q, hcp, hp, hsq, hq⟩, hxy⟩ := he
   obtain_dep ⟨u, v, hxu, hu, hva⟩ := ha
   obtain_dep ⟨t, w, hyt, ht, hwd⟩ := hd
-  have hEq := curry_eq_push_l O hZF h L hU hA hT hx hy hxy hcp hp hxu hyt hsq hu ht
+  haveₛ hEq := curry_eq_push_l via []
   have hEq' := (eq_force_order_l hJ (preserves_zf_l O hZF hU) (qval_name_l hva) (qval_name_l hwd)).mp hEq
   exact (qval_eq_l K (preserves_zf_l O hZF hU) hH hva hwd).mp ⟨q, hq, hEq'⟩
 
@@ -47,20 +47,20 @@ theoremₛ curry_value_eq_l (hb : U b) .. (hx hy)
   obtain_dep ⟨t, w, hyt, ht, hwd⟩ := hd
   obtain_dep ⟨q, hq, hvw⟩ := (qval_eq_l K (preserves_zf_l O hZF hU) hH hva hwd).mpr he
   have hvw' := (eq_force_order_l hJ (preserves_zf_l O hZF hU) (qval_name_l hva) (qval_name_l hwd)).mpr hvw
-  obtain_dep ⟨c, p, s, hc, hp, hcp, hsq⟩ := (two_step_fiber_l O hZF hU h hb hA q).mp (hH.proper q hq).1
-  balance via [curry_eq_pull_l O hZF h L hU hA hT hx hy hc hcp hp hxu hyt hsq hu ht hvw']
+  obtain_dep ⟨c, p, s, hc, hp, hcp, hsq⟩ := (fillₛ two_step_fiber_l via [q]).mp (hH.proper q hq).1
+  balance via [(fillₛ curry_eq_pull_l via [])]
 
 /-- 自动装配两个泛型扩张的成员结构同构，并保留逐名称的双重求值对应。 -/
 theoremₛ two_step_iso_l (hb) : ∃ e : (F).Domain → (N).Domain,
     (∀ a t, Qval_d M C S C V t a → Curry_val_d M hZF B R z C U Q J H t (e a)) ∧
     (∀ a d, a ∈ d ↔ e a ∈ e d) ∧ Function.Injective e ∧ Function.Surjective e := by
-  have hV := (two_step_compose_l O hZF hU h L hb hA hT ((generic_order_l hJ H).mpr hH)).1
+  have hV := (fillₛ two_step_compose_l via [(generic_order_l hJ H).mpr hH]).1
   have total (a : (F).Domain) : ∃ w : (N).Domain, ∃ t,
       Qval_d M C S C V t a ∧ Curry_val_d M hZF B R z C U Q J H t w := by
     obtain_dep ⟨t, ht, hta⟩ := value_name_l a
     obtain_dep ⟨w, hw, _⟩ := curry_value_l O hZF hU h hA ht
     exact ⟨w, t, hta, hw⟩
-  obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice total
+  obtainₛ e from Classical.axiomOfChoice total
   have val a t (ht : Qval_d M C S C V t a) : Curry_val_d M hZF B R z C U Q J H t (e a) := by
     obtain_dep ⟨s, hs, hv⟩ := he a
     obtain_dep ⟨w, hw, _⟩ := curry_value_l O hZF hU h hA (qval_name_l ht)
@@ -72,7 +72,7 @@ theoremₛ two_step_iso_l (hb) : ∃ e : (F).Domain → (N).Domain,
     constructor
     · intro hw
       obtain_dep ⟨s, c, hsc, hc, hsw⟩ := (curry_value_mem_l O hZF hU K hH h hv).mp hw
-      obtain_dep ⟨d, hd⟩ := name_value_l (R := S) (z := C) (U := V) (name_entry_l M (qval_name_l ht) hsc).1
+      obtainₛ d from name_value_l (R := S) (z := C) (U := V) (name_entry_l M (qval_name_l ht) hsc).1
       exact ⟨d, (qval_mem_l L hZF hV ht).mpr ⟨s, c, hsc, hc, hd⟩,
         by balance [curry_value_unique_l, val]⟩
     · rintro ⟨d, hd, heq⟩
@@ -88,7 +88,7 @@ theoremₛ two_step_iso_l (hb) : ∃ e : (F).Domain → (N).Domain,
     intro w
     obtain_dep ⟨a, _, haw⟩ := value_name_l w
     obtain_dep ⟨x, _, hxa⟩ := value_name_l a
-    obtain_dep ⟨f, hf⟩ := flat_exists_l M hZF B R z C x
+    obtainₛ f from flat_exists_l M hZF B R z C x
     obtain_dep ⟨v, hfv⟩ := name_value_l (R := S) (z := C) (U := V) (flat_name_l M hZF hf)
     exact ⟨v, by balance [curry_value_unique_l, val, flat_value_l]⟩
   refine ⟨e, val, fun a d => ?_, inj, surj⟩

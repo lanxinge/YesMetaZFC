@@ -37,7 +37,7 @@ theoremₛ cg_first_exists_l {ω A F L f} (hω : M.IsOmega ω) (space : Fseq_spa
     intro x hx
     obtain_dep ⟨i, hi, _, _, _⟩ := fn.1 x hx
     exact no ⟨i, hi⟩
-  obtain_dep ⟨i, _, next⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn nonempty
+  obtain_dep ⟨i, _, next⟩ := fillₛ hω.exists_predecessor_of_mem_of_nonempty via []
   refine_pack ⟨i, p, hp, pf, n, hn, fn, next, fail, fun q hq qp pq => ?_⟩
   obtain_dep ⟨m, hm, fq⟩ := (space q).mp hq
   have qf : M.MemberSubset q f := fun x hx => pf x (qp x hx)
@@ -86,7 +86,6 @@ theoremₛ Cg_payoff_d.mono_l {ω A F L L' J B W W' f}
     obtain_dep ⟨j,hj,fq,succ,bad,before⟩ := old
     exact_pack ⟨j,hj,fq,succ,(fun h => bad (unchanged k j q hj fq succ turn h)),
       fun s hs sq qs => sub s (before s hs sq qs)⟩
-  exact turn ((cg_first_unique_l (ZF.modelsKP hZF) (hw.isOrdinal (ZF.modelsKP hZF)) ff
-    hp hq pf qf first old').2 ▸ hi)
+  exact turn ((fillₛ cg_first_unique_l .. (hw.isOrdinal (ZF.modelsKP hZF)) ff hp hq pf qf first old').2 ▸ hi)
 
 end YesMetaZFC.SetTheory.Descriptive

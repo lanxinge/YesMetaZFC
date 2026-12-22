@@ -66,24 +66,23 @@ theoremₛ Cl_limit_row_table_d.limit_link_l
     refine_pack ⟨check,val vz zz,val vδ kk,val vb aa,wk.symm ▸ kβ,P.D,P.R,?_,?_,wk.symm ▸ cl_condition_height_l Z P⟩
     · exact wi.symm ▸ wa.symm ▸ P.code
     · exact (val vc cfix).symm ▸ (co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩
-  obtain_dep ⟨L',_,ll⟩ := fn.2.2 L lower.ideal_mem
-  obtain_dep ⟨U',_,uu⟩ := map.1.1.2.2 U work.ideal_mem
-  obtain_dep ⟨s',s'W,ss⟩ := map.1.1.2.2 s sW
-  obtain_dep ⟨r',r'W,rr⟩ := map.1.1.2.2 r rW
+  chaseₛ [fn, lower.ideal_mem] at L as ⟨L',_,ll⟩
+  chaseₛ [map.1, work.ideal_mem] at U as ⟨U',_,uu⟩
+  chaseₛ [map.1] at s as ⟨s',s'W,ss⟩
+  chaseₛ [map.1] at r as ⟨r',r'W,rr⟩
   have transfer {n : Nat} := smap_delta_l I Z hw work.transitive tr work.model dst map (n := n)
   let ρ : Env M 3 := ⟨fun i => [L,Y,U].get i,fun _ => Y⟩
   let η : Env M 3 := ⟨fun i => [L',Y',U'].get i,fun _ => Y'⟩
   let φ := co_ns_trace0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have trace' := (co_ns_trace0_sat_l η ..).mp
     ((transfer φ (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ρ η
-      (Fin.cases (agree L L' ll) (Fin.cases yy (Fin.cases uu (fun i => i.elim0))))).mp
+      (by rowₛ [agree L L' ll])).mp
       ((co_ns_trace0_sat_l ρ ..).mpr trace))
   let ρ₁ : Env M 3 := ⟨fun i => [Y,δ,s].get i,fun _ => Y⟩
   let η₁ : Env M 3 := ⟨fun i => [Y',β,s'].get i,fun _ => Y'⟩
   let ψ := co_inj0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have inj' := (co_inj0_iff_l K).mp ((co_inj0_sat_l Z.1 η₁ ..).mp
-    ((transfer ψ (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ₁ η₁
-      (Fin.cases yy (Fin.cases kk (Fin.cases ss (fun i => i.elim0))))).mp
+    ((transfer ψ (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ₁ η₁ (by rowₛ)).mp
       ((co_inj0_sat_l Z.1 ρ₁ ..).mpr ((co_inj0_iff_l K).mpr inj))))
   let ρ₂ : Env M 20 := ⟨Fin.cases r v,fun _ => r⟩
   let η₂ : Env M 20 := ⟨Fin.cases r' w,fun _ => r'⟩
@@ -109,8 +108,8 @@ theoremₛ Cl_limit_row_table_d.limit_link_l
   have kept := cl_history_prefix_image_l Z old (vz ▸ new) len len' δβ truth (img 3).2 (img 4).2 (img 5).2 fix
     (fun t q td tq => by
       obtain_dep ⟨A,S,_,sm⟩ := old.model_l Z tq
-      exact (models t q A S td tq sm.1).1) arrows filters
-  exact_pack ⟨map.1.1.output_mem_of_pairMember yy,L',U',ll,uu,trace',⟨s',s'W,inj'⟩,
+      balance [models]) arrows filters
+  exact_pack ⟨by chaseₛ,L',U',ll,uu,trace',⟨s',s'W,inj'⟩,
     p,r',P,w,ip,count',r'W,code',record',val vy yy,val vL (agree L L' ll),r,v,rW,rr,record,kept⟩
 
 end YesMetaZFC.SetTheory.Pmax

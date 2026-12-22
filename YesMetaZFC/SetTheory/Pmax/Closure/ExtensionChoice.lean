@@ -26,7 +26,7 @@ theoremₛ co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z}
           E.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) (j k) (j w) ∧
           ∃ r : (LR).Domain, r.val = B₀ ∧ Baire_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) (j w) (j r) := by
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,powerset⟩ :=
-    co_pmax_powerset_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_powerset_lr_l via [])
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,ord,fun G gen => ?_⟩
   dsimp only
   let E := extension_l LR W B R B G

@@ -26,13 +26,13 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
   let Q := smdl_structure_l I (R := S) hS.target.2.1
   let c' : L.Domain := ⟨C, hS.subset C hCN⟩
   have cmem (a : L.Domain) : L.mem a c' ↔ M.mem a.val C := smem_member_l I hS.source hM.2 a c'
-  obtainₛ A, hA := ⟪z ∈ C | z ∈ N⟫
+  letₛ A := ⟪z ∈ C | z ∈ N⟫
   have ha a : M.mem a A ↔ M.mem a C ∧ M.mem a N := hA a
-  obtainₛ F, hF := ⟪A ↪ N⟫ using I via (fun a ha' => ((ha a).mp ha').2)
-  obtain_dep ⟨G, hG⟩ := hN
+  letₛ F := ⟪A ↪ N⟫ using I via (fun a ha' => ((ha a).mp ha').2)
+  obtainₛ G from hN
   have hAc := ZF.exists_compositionInjection hZF I hF hG
   have hAn : ∃ a, M.mem a A := by
-    obtainₛ E, hE := ⟪∅[M]⟫
+    letₛ E := ⟪∅[M]⟫
     obtain_dep ⟨a, haC, _⟩ := hC.unbounded E (fun x hx => (hE x hx).elim)
       (ZF.exists_inclusionInjection hZF I (fun x hx => (hE x hx).elim))
     let φ : UnarySchema 1 := { code := .mem 0 1 }
@@ -40,26 +40,25 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     let η : Env Q 1 := ⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩
     have hφ (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val C := by
       simpa only [schema_eval, φ, Formula.satisfies_mem_iff] using! cmem a
-    obtain_dep ⟨a', ha'⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl)
+    obtainₛ a' from selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl)
       ⟨⟨a, hHtr C c'.property a haC⟩, (hφ _).mpr haC⟩
     exact ⟨a'.val, (ha a'.val).mpr ⟨(hφ _).mp ha', a'.property⟩⟩
   have directed a b (haA : M.mem a A) (hbA : M.mem b A) :
       ∃ v, M.mem v A ∧ M.MemberSubset a v ∧ M.MemberSubset b v := by
     obtain_dep ⟨haC, haN⟩ := (ha a).mp haA
     obtain_dep ⟨hbC, hbN⟩ := (ha b).mp hbA
-    obtainₛ U, hU := ⟪a ∪ b⟫
+    letₛ U := ⟪a ∪ b⟫
     obtain_dep ⟨v, hvC, hUv⟩ := hC.unbounded U
       (fun x hx => ((hU x).mp hx).elim ((hC.members a haC).1 x) ((hC.members b hbC).1 x))
       (ZF.countable_union_two_l I hZF hω (hC.members a haC).2 (hC.members b hbC).2 hU)
     let ρ : Env L 3 := ((⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨a, hS.subset a haN⟩).push ⟨b, hS.subset b hbN⟩
     let η : Env Q 3 := ((⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩ : Env Q 1).push ⟨a, haN⟩).push ⟨b, hbN⟩
     let φ : UnarySchema 3 := {
-      code := closedₛ .conj (.mem .newest (.bound 3))
-        (.conj (Formula.subset (.bound 2) .newest) (Formula.subset (.bound 1) .newest)) }
+      code := closedₛ set! (x y z u) ⟪x ∈ u ∧ z ⊆ x ∧ y ⊆ x⟫ }
     have hφ (v : L.Domain) : φ.denote ρ v ↔ M.mem v.val C ∧ M.MemberSubset a v.val ∧ M.MemberSubset b v.val := by
       simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff]
       exact and_congr (cmem v) (and_congr (smem_subset_l I hS.source hM.2 hHtr _ v) (smem_subset_l I hS.source hM.2 hHtr _ v))
-    obtain_dep ⟨v', hv'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+    obtainₛ v' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
       ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC,
         fun x hx => hUv x ((hU x).mpr (Or.inl hx)), fun x hx => hUv x ((hU x).mpr (Or.inr hx))⟩⟩
     obtain_dep ⟨hv'C, hav, hbv⟩ := (hφ _).mp hv'
@@ -75,11 +74,11 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
         (ZF.countable_insert_l I hZF hω (ZF.exists_inclusionInjection hZF I (fun y hy => (hE y hy).elim)) hY)
       let ρ : Env L 2 := (⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨x, hS.subset x hxN⟩
       let η : Env Q 2 := (⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩ : Env Q 1).push ⟨x, hxN⟩
-      let φ : UnarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
+      let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪x ∈ z ∧ y ∈ x⟫ }
       have hφ (v : L.Domain) : φ.denote ρ v ↔ M.mem v.val C ∧ M.mem x v.val := by
         simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
         exact and_congr (cmem v) (smem_member_l I hS.source hM.2 ⟨x, hS.subset x hxN⟩ v)
-      obtain_dep ⟨v', hv'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (fun _ => rfl))
+      obtainₛ v' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
         ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC, hYv x ((hY x).mpr (Or.inr rfl))⟩⟩
       obtain_dep ⟨hv'C, hxv⟩ := (hφ _).mp hv'
       exact ⟨v'.val, (ha v'.val).mpr ⟨hv'C, v'.property⟩, hxv⟩

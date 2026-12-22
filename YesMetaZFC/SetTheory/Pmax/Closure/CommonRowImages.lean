@@ -34,11 +34,11 @@ theoremₛ Cl_limit_row_table_d.row_image_l
     (read)
     (iy : Rd_entry_d i Y N) (iy' : Rd_entry_d i Y' D) (ya : Rd_entry_d Y A j) :
     ∃ σ, Wc_iso_d Y' T A σ ∧ ∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e := by
-  obtain_dep ⟨f,p,A',σ,fp,fc,pa,localIso,keep⟩ := raw.collapsed_row_l hw h iso iy iy'
+  obtain_dep ⟨f,p,A',σ,fp,fc,pa,localIso,keep⟩ := fillₛ raw.collapsed_row_l via []
   have aX := fn.input_mem_of_pairMember ya
   have ya' := (read Y A').mpr
     ⟨aX,p,⟨f,map.projection.input_mem_of_pairMember fp,fp,fun i hi => (fc i Y).mpr ⟨hi,rfl⟩⟩,pa⟩
-  exact ⟨σ,fn.1.2 Y _ _ ya' ya ▸ localIso,keep⟩
+  chaseₛ
 
 /-- 同时后继的全部载体及理想以背景中的两张实际函数图收集。
     同一坍塌保持行间理想迹及上行中的计数单射，新并模型等于整个共同商的传递像。 -/
@@ -71,12 +71,12 @@ theoremₛ Cl_limit_row_table_d.row_images_l
     obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
     obtain_dep ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
     exact ⟨L,(h.union L).mpr ⟨i,iw,Y,iy,src.ideal_mem⟩,il⟩
-  obtainₛ N', n', nn := ⟪j ∘ N⟫ via source, fn
-  obtainₛ J', j', jj := ⟪j ∘ J⟫ via ideals, fn
+  obtainₛ N', n', nn := ⟪j ∘ N⟫
+  obtainₛ J', j', jj := ⟪j ∘ J⟫
   have carrier i A : Rd_entry_d i A N' ↔ ∃ Y, Rd_entry_d i Y N ∧ Rd_entry_d Y A j :=
-    (nn i A).trans (and_iff_right_of_imp fun ⟨_,iy,_⟩ => source.input_mem_of_pairMember iy)
+    (nn i A).trans (and_iff_right_of_imp fun ⟨_,iy,_⟩ => by chaseₛ)
   have ideal i L : Rd_entry_d i L J' ↔ ∃ J₀, Rd_entry_d i J₀ J ∧ Rd_entry_d J₀ L j :=
-    (jj i L).trans (and_iff_right_of_imp fun ⟨_,iy,_⟩ => ideals.input_mem_of_pairMember iy)
+    (jj i L).trans (and_iff_right_of_imp fun ⟨_,iy,_⟩ => by chaseₛ)
   have row {i A} (ia : Rd_entry_d i A N') :
       ∃ Y Y' σ, Rd_entry_d i Y N ∧ Rd_entry_d i Y' D ∧ Wc_iso_d Y' T A σ ∧
         ∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e := by
@@ -89,15 +89,15 @@ theoremₛ Cl_limit_row_table_d.row_images_l
     · intro xv
       obtain_dep ⟨q,qc,qx⟩ := iso.onto x xv
       obtain_dep ⟨i,Y,Y',iy,iy',one⟩ := raw.finite_cover_l CM hw h pool model.map [q] (by simpa using qc)
-      have iw := source.input_mem_of_pairMember iy
-      obtain_dep ⟨A,_,ia⟩ := n'.2.2 i iw
+      chaseₛ as iw : M.mem i ω
+      chaseₛ [n'] at i as ⟨A,_,ia⟩
       obtain_dep ⟨W,W',σ,_,iw',localIso,compare⟩ := row ia
       have eq := raw.function.1.2 i Y' W' iy' iw'
       exact ⟨i,iw,A,ia,(localIso.function.bound_l ((compare q x).mpr ⟨eq ▸ one q (by simp),qx⟩)).2⟩
     · rintro ⟨i,_,A,ia,xa⟩
       obtain_dep ⟨_,_,_,_,_,localIso,compare⟩ := row ia
       obtain_dep ⟨q,_,qx⟩ := localIso.onto x xa
-      exact (iso.function.bound_l ((compare q x).mp qx).2).2
+      chaseₛ [iso]
   have links i l A W S T (il : M.mem i l) (ia : Rd_entry_d i A N') (is : Rd_entry_d i S J')
       (lw : Rd_entry_d l W N') (lt : Rd_entry_d l T J') :
       M.mem A W ∧ Co_ns_trace0_d S A T ∧ ∃ f, M.mem f W ∧ M.IsSetInjectionFromTo I₀ f A β := by
@@ -114,34 +114,32 @@ theoremₛ Cl_limit_row_table_d.row_images_l
     let η : Env M 3 := ⟨fun i => [S,A,T].get i,fun _ => A⟩
     let φ := co_ns_trace0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
     have moved := (co_ns_trace0_sat_l η ..).mp
-      ((truth φ (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ρ η
-        (Fin.cases ls (Fin.cases ya (Fin.cases lj (fun i => i.elim0))))).mp
+      ((truth φ (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ρ η (by rowₛ)).mp
         ((co_ns_trace0_sat_l ρ ..).mpr trace))
-    obtain_dep ⟨f,_,mf⟩ := fn.2.2 m (h.transitive Y₀ (source.output_mem_of_pairMember lY) m mY₀)
+    chaseₛ [fn, (h.transitive Y₀ (source.output_mem_of_pairMember lY) m mY₀)] at m as ⟨f,_,mf⟩
     let ρ₀ : Env M 3 := ⟨fun i => [Y,δ,m].get i,fun _ => Y⟩
     let η₀ : Env M 3 := ⟨fun i => [A,β,f].get i,fun _ => A⟩
     let ψ := co_inj0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
     have nf := (co_inj0_iff_l K₀).mp ((co_inj0_sat_l Z₀.1 η₀ ..).mp
-      ((truth ψ (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ₀ η₀
-        (Fin.cases ya (Fin.cases κβ (Fin.cases mf (fun i => i.elim0))))).mp
+      ((truth ψ (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..) ρ₀ η₀ (by rowₛ)).mp
         ((co_inj0_sat_l Z₀.1 ρ₀ ..).mpr ((co_inj0_iff_l K₀).mpr inj))))
     exact ⟨aW,moved,f,(lm mf yw).mp mY₀,nf⟩
   have size i A (ia : Rd_entry_d i A N') : M.CardinalLessOrEqual I₀ A ω := by
     have iw := n'.input_mem_of_pairMember ia
     obtain_dep ⟨l,s,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,_,lY⟩ := n'.2.2 l lw
-    obtain_dep ⟨L,_,iL⟩ := j'.2.2 i iw
-    obtain_dep ⟨L₀,_,lL⟩ := j'.2.2 l lw
+    chaseₛ [n'] at l as ⟨W,_,lY⟩
+    chaseₛ [j'] at i as ⟨L,_,iL⟩
+    chaseₛ [j'] at l as ⟨L₀,_,lL⟩
     obtain_dep ⟨_,_,f,_,ff⟩ := links i l A W L L₀ s.predecessor_mem ia iL lY lL
     obtain_dep ⟨q,iq⟩ := count
     balance [ZF.exists_compositionInjection Z₀]
   obtain_dep ⟨Q,range⟩ := rd_fun_exists_l K₀ .range N' N' N'
   have nQ : M.IsSetFunctionFromTo I₀ N' ω Q := ⟨n'.1,n'.2.1,fun i iw => by
-    obtain_dep ⟨A,_,ia⟩ := n'.2.2 i iw
+    chaseₛ [n'] at i as ⟨A,_,ia⟩
     exact ⟨A,(range A).mpr ⟨i,ia⟩,ia⟩⟩
   have union' x : M.mem x V ↔ ∃ i A, Rd_entry_d i A N' ∧ M.mem x A :=
     (union x).trans ⟨fun ⟨i,_,A,ia,xa⟩ => ⟨i,A,ia,xa⟩,
-      fun ⟨i,A,ia,xa⟩ => ⟨i,n'.input_mem_of_pairMember ia,A,ia,xa⟩⟩
+      fun ⟨i,A,ia,xa⟩ => ⟨i,by chaseₛ,A,ia,xa⟩⟩
   exact_pack ⟨N',J',n',j',carrier,ideal,union,
     ZFC.cc_union_countable_l I₀ CM hw nQ union' (fun A aq => by
       obtain_dep ⟨i,ia⟩ := (range A).mp aq

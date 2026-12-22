@@ -39,7 +39,7 @@ theoremₛ cr_tree_sound_l {s}
     (χC : ∃ i, Rd_entry_d i χ C) (vC : ∃ i, Rd_entry_d i V C)
     (σC : ∃ i, Rd_entry_d i σ.val C) (aC : ∃ i, Rd_entry_d i a₀.val C)
     (label : M.mem t₀ T)
-    (op : ∀ v p y, (kp_pair_l (ZF.modelsKP Z)).Codes p t₀ v → (Rd_entry_d p y K ↔ Rd_entry_d v y f))
+    (op : ∀ v p y, I.Codes p t₀ v → (Rd_entry_d p y K ↔ Rd_entry_d v y f))
     (good : ∀ N, Fs_closed_d I ω.val f N → ¬ Cr_bad_shell_d I ω.val χ a₀.val X D N)
     (projected : Tp_projection_d I ω.val ω.val Yn Fn Aq x) :
     if s then ∃ z, Rc_read_d I ω.val x z ∧ M.mem z D
@@ -53,23 +53,22 @@ theoremₛ cr_tree_sound_l {s}
     constructor
     · intro edge
       obtain_dep ⟨v,p,iv,pair⟩ := (proj.2 i y).mp edge
-      exact ⟨v,iv,(link.tree.letters.read v y p (fq.output_mem_of_pairMember iv) pair).1⟩
+      exact ⟨v,iv,(link.tree.letters.read v y p (by chaseₛ) pair).1⟩
     · rintro ⟨v,iv,vy⟩
-      have vY := fq.output_mem_of_pairMember iv
+      chaseₛ as vY : M.mem v Yn
       obtain_dep ⟨a,_,p,_,pair⟩ := (link.tree.letters.product v).mp vY
       have eq := link.tree.letters.query.1.2 v y a vy (link.tree.letters.read v a p vY pair).1
       subst a
-      exact (proj.2 i y).mpr ⟨v,p,iv,pair⟩
+      balance [proj.2]
   have eq := cols.query.unique_l I Z.1 col
   subst x'
   have contains {a : M.Domain} (h : ∃ i, Rd_entry_d i a C) : ∃ a', Rd_entry_d a a' π ∧ Rd_entry_d a' a j := by
-    obtain_dep ⟨i,ia⟩ := h
-    balance [constants]
+    balance [constants] via [h]
   obtain_dep ⟨κ,χπ,κj⟩ := contains χC
   obtain_dep ⟨V',vπ,vj⟩ := contains vC
   obtain_dep ⟨_,_,wπ,_⟩ := collapse.numbers_l Z hw src tr
   have fs : Fs_closed_d I ω.val f N := fun n v y hn fv vy => by
-    obtain_dep ⟨p,pair⟩ := (kp_pair_l (ZF.modelsKP Z)).total t₀ v
+    obtain_dep ⟨p,pair⟩ := I.total t₀ v
     exact closed y ⟨n,v,t₀,p,hn,fv,label,pair,(op v p y pair).mpr vy⟩
   have Vx := hull.submodel.subset V (collapse.collapse.function.bound_l vπ).1
   have χx := hull.submodel.subset χ (collapse.collapse.function.bound_l χπ).1
@@ -77,13 +76,13 @@ theoremₛ cr_tree_sound_l {s}
   have κB := (collapse.collapse.function.bound_l χπ).2
   have raw := (rr_rank_mem_l I (ZF.modelsKP Z) src tr χx Vx).mpr rel
   have moved := ((rr_rank_truth_l I).mp raw).pull_l I Z hw collapse.model.1 src.1 collapse.embedding
-    (v := Fin.cases V' (fun _ : Fin 1 => κ)) (by simp -implicitDefEqProofs) (Fin.cases vj (fun _ => κj))
+    (v := Fin.cases V' (fun _ : Fin 1 => κ)) (by closedₛ) (by rowₛ)
   have rel' := (rr_rank_mem_l I (ZF.modelsKP Z) collapse.model collapse.transitive κB v'B).mp
     ((rr_rank_truth_l I).mpr moved)
   obtain_dep ⟨L,rank'⟩ := ZF.v_exists_l I Z (rel'.ordinal_l v'B)
   have low := rel'.subset_l Z collapse.transitive v'B rank'
-  have pL := low P' ((collapse.collapse.member P.val V P' V' collapse.conditions vπ).mp pV)
-  have qL := low Q' ((collapse.collapse.member Q.val V Q' V' collapse.order vπ).mp qV)
+  have pL := low P' ((fillₛ collapse.collapse.member .. collapse.conditions vπ).mp pV)
+  have qL := low Q' ((fillₛ collapse.collapse.member .. collapse.order vπ).mp qV)
   have accB : Acc M.mem B := .intro _ (fun y hy => acc y
     (ZF.rk_transitive_bound_l I Z collapse.transitive ord ων collapse.countable rank y hy))
   let N₀ := smdl_structure_l I (R := RB) collapse.model.1.2.1
@@ -97,11 +96,11 @@ theoremₛ cr_tree_sound_l {s}
   have pEq : g P₀ = P := Subtype.ext (point P₀ P.val collapse.conditions)
   have qEq : g Q₀ = Q := Subtype.ext (point Q₀ Q.val collapse.order)
   have sEq : g σ' = σ := Subtype.ext (point σ' σ.val σπ)
-  let η : Env N₀ 3 := ⟨Fin.cases P₀ (Fin.cases Q₀ (fun _ => P₀)),fun _ => P₀⟩
+  let η := envₛ[P₀, Q₀, P₀]
   have ext := (ZFC.models_zf_l (cert.native_l I Z hw)).1
   have O₀ : Cond_order_d N₀ P₀ Q₀ P₀ := by
     apply (cond_order_sat_l native.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    apply (elem (cond_order_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) η).mpr
+    apply (elem (cond_order_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) η).mpr
     apply (cond_order_sat_l ext (image_env_l g η) (.bound 0) (.bound 1) (.bound 2)).mpr
     change Cond_order_d _ (g P₀) (g Q₀) (g P₀)
     simpa only [pEq,qEq] using O
@@ -178,7 +177,7 @@ theoremₛ cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ
   obtain_dep ⟨K',label,ssk',tL,op⟩ := ssk.reserve_l CM hw src.1 (eq ▸ fn)
   obtain_dep ⟨Wₛ,D₀,J₀,Ys,ds,hs,Fs,As,sh⟩ := ssk'.tree_l Z hw src.1
   obtain_dep ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l Z hw X P Q
-  obtainₛ B, fb, read := ⟪ω ↦ χ⟫ using I via χx
+  obtainₛ B, fb, read := ⟪ω ↦ χ⟫ using I
   obtain_dep ⟨C₀,params,vC,σC,aC,register,Z₀,W,Y₀,b,d,e,h,l,r,F₀,A₀,joint,
     de,df,Zn,Wn,H,an,bn,cn,dn,ln,rn,Y,dx,dh,F,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l Z cr_tree_root_closed_l hw sh gn p.property q.property vX σ.property ax
@@ -198,7 +197,7 @@ theoremₛ cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ
     (hn x hy) (hp x hx)
   let pair := link.tree.letters.product
   let space := link.tree.sequences
-  have hered := ZFC.inaccessible_hereditary_l I CM hw above reg str rV
+  haveₛ hered := ZFC.inaccessible_hereditary_l via []
   let ρ : Env M 62 := ⟨fun i => [ω,c,X,R,χ,V,P,Q,σ.val,α₀,u,C,S,L,E,K',Wₛ,D₀,J₀,Ys,ds,hs,Fs,As,
     Zg,Yg,dg,hg,lg,rg,Fg,Ag,C₀,Z₀,W,Y₀,b,d,e,h,l,r,F₀,A₀,de,df,Zn,Wn,H,an,bn,cn,dn,ln,rn,Y,dx,dh,F,An,
     positive,negative].get i,fun _ => ω⟩
@@ -242,12 +241,12 @@ theoremₛ cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ
     · exact ⟨⟨hp x,fun _ => h⟩,⟨hn x,fun no => (no (hp x h)).elim⟩⟩
     · exact ⟨⟨hp x,fun yes => ((hn x h) yes).elim⟩,⟨hn x,fun _ => h⟩⟩
   intro G gen
-  obtain_dep ⟨b,hb⟩ := gen.inhabited
+  obtainₛ b from gen.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z gen hb
   have ground x := (gval_check_map_l O Z gen hb j jc x (j x)).mpr rfl
   let W := extension_l M Z P Q P G
   let ZW := preserves_zf_l O Z gen
-  have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
+  haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZW]
   have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params pos neg gen j ground
   have dc := ZFC.dc_l I CM hw
@@ -299,7 +298,7 @@ theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
     Cr_collapse_trees_d CM hw η κ δ ζ m := by
   obtain_dep ⟨χ,V,X,c,R,α₀,α,Vδ,A,D,T,f,C,ζχ,χδ,αm,κα,regα,rδ,ωχ,reg,str,rV,sub,vX,rel,xδ,tr,src,cert,wx,χx,ax,
     ba,sharp,long,decision,space,fn,club,tδ,closeδ,cδ,good,points⟩ :=
-    cr_good_club_exists_l CM hw seq empty row under meas acc δκ wd ζδ
+    (fillₛ cr_good_club_exists_l via [])
   obtain_dep ⟨P,ps⟩ := ZF.fseq_space_exists_l I Z hw ζ
   obtain_dep ⟨Q,order,O,relation⟩ := subset_order_l M Z P
   have pV := ZF.v_fseq_mem_l I Z rV reg.isLimitOrdinal hw
@@ -307,7 +306,7 @@ theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
   have qV := v_relation_mem_l I rV reg.isLimitOrdinal pV (fun t ht => by
     obtain_dep ⟨p,q,pair⟩ := relation t ht
     obtain_dep ⟨hp,hq,_⟩ := (order p q).mp ⟨t,pair,ht⟩
-    exact ⟨p,hp,q,hq,pair⟩)
+    balance via [])
   obtain_dep ⟨e,zero,eω⟩ := hw.1.1
   have ep : M.mem e P := (ps e).mpr ⟨e,eω,(Structure.IsSequenceOfLength.empty I zero).2.1,
     (Structure.IsSequenceOfLength.empty I zero).2.2,fun i hi => (zero i hi).elim⟩
@@ -324,7 +323,7 @@ theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
   obtain_dep ⟨w₀,Wκ,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
   have eq : w₀ = ω := hw₀.eq_l Z.1 hw
   subst w₀
-  obtain_dep ⟨cκ,Rκ,srcκ,certκ⟩ := zc_inaccessible_l CM hw wκ regκ strκ rκ
+  obtain_dep ⟨cκ,Rκ,srcκ,certκ⟩ := fillₛ zc_inaccessible_l via [wκ]
   have δW := ZF.v_mem_l I Z rδ rκ δκ
   have own := v_transitive_l I rκ Vδ δW
   let N := smdl_structure_l I (R := Rκ) srcκ.1.2.1

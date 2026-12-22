@@ -30,7 +30,7 @@ theoremₛ Eg_active_d.interpret_l (tx : M.TransitiveSet X) (cut : Ra_cut_d A X 
     ∃ G', Iq_read_d (N := smdl_structure_l I (R := R) full.1.2.1) D₀ G' σ
       (fun p x => name p x.val) := by
   have old : Def (fun y : Fin 2 → J₀.Domain => M.mem (y 0).val A) := by
-    apply read.define_l (.mem .newest .newest) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+    apply read.define_l (.mem .newest .newest) (by closedₛ)
     intro η
     exact (Formula.satisfies_mem_iff η .newest .newest).trans
       ((spred_read_l I k dst (η.bound 0).val (η.bound 0).val).1.trans

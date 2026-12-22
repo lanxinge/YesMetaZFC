@@ -36,7 +36,7 @@ theoremₛ il_window_cover_seed_l {ω N c R}
     (w.eq_l kp.1 wω)
   have kEq : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (un x).trans ((il_ideal_union_l base points) x).symm)
   have eq : D = s 7 := by balance [h_unique_l, kp.1]
-  obtain_dep ⟨root,kH,th,uH⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed r
+  obtain_dep ⟨root,kH,th,uH⟩ := fillₛ il_window_candidate_root_l via [hw, seed, r]
   exact_pack ⟨χ,P,s,seed,wEq,kEq,eq ▸ bd,root,kH,th,uH⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -34,7 +34,7 @@ theoremₛ rq_tree_rank_bounded_l (CM : M.Models ZFC) {ω P H T θ}
   let kp := ZF.modelsKP Z
   obtain_dep ⟨E,edges⟩ := tree_edges_l I Z ω T
   obtain_dep ⟨α,F,oα,fn,onto,rank⟩ :=
-    wr_exists_l I Z (tree_wf_dc_l I Z hw (ZFC.dc_l I CM hw) space tree edges no)
+    wr_exists_l I Z (fillₛ tree_wf_dc_l via [ZFC.dc_l I CM hw])
   obtain_dep ⟨j,jf⟩ := ZFC.surjection_bound_l I CM fn onto
   obtainₛ k, kf := ⟪T ↪ H⟫ using I via tree.1
   have αH := ZF.exists_compositionInjection Z I jf kf
@@ -48,8 +48,8 @@ theoremₛ rq_tree_rank_bounded_l (CM : M.Models ZFC) {ω P H T θ}
   let ff := fn0_of_function_l kp fn
   have drops s t a b (sa : Rd_entry_d s a F) (tb : Rd_entry_d t b F)
       (step : Tb_step_d ω P s t) : M.mem b a := by
-    have st := fn.input_mem_of_pairMember sa
-    have tt := fn.input_mem_of_pairMember tb
+    chaseₛ as st : M.mem s T
+    chaseₛ as tt : M.mem t T
     exact ((rank.2.2 s a sa).2 b).mpr ⟨t,b,tt,(edges.2 s t).mpr
       ⟨st,tt,by balance [Iff.mp, tb_step_l, tree.1]⟩,tb,.inl rfl⟩
   exact_pack ⟨α,F,below,oα,ff,drops,by balance [tb_rank_prefix_l]⟩
@@ -69,7 +69,7 @@ theoremₛ rq_thread_tree_l (CM)
       ∀ n U X, Rd_entry_d n U N → Rq_words_d n P X →
         ∃ L, M.mem L U ∧ ∀ x, M.mem x L ↔ M.mem x X ∧ M.mem x T := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨T,tree,read,branches⟩ := td_thread_tree_l Z hw space tests
+  obtain_dep ⟨T,tree,read,branches⟩ := fillₛ td_thread_tree_l via []
   refine ⟨T,tree,branches,fun n U X nU xx => ?_⟩
   have nw := (tower.function.bound_l nU).1
   obtain_dep ⟨X',xx',u,_⟩ := tower.measures n U nU
@@ -79,11 +79,11 @@ theoremₛ rq_thread_tree_l (CM)
   have extend {k} (km : M.mem k m) : M.mem k n ∨ k = n :=
     ((suc k).mp km).elim Or.inl (fun h => .inr (Z.1.eq_of_same_members _ _ h))
   let ρ : Env M 4 := ⟨fun i => [U,A,X,P].get i,fun _ => n⟩
-  let φ : BinarySchema 4 := {code := closedₛ (rq_thread_pull_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 4 := {code := closedₛ set! (E k U A X P) ⟪⌜rq_thread_pull_m⌝ₚ(P, X, A, U, k, E)⟫}
   have sat k E : φ.denote ρ k E ↔ Rq_thread_pull_d P X A U k E := readₛ rq_thread_pull_sat_l Z.1 ..
   obtain_dep ⟨D,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
     have kw := hw.transitive kp m mw k km
-    obtain_dep ⟨Q,_,kQ⟩ := tests.2.1 k kw
+    chaseₛ [tests] at k as ⟨Q,_,kQ⟩
     obtain_dep ⟨V,kV,qV⟩ := large k Q kQ
     have kn : M.MemberSubset k n := (extend km).elim
       ((hw.isOrdinal kp).mem nw).transitive.memberSubset (fun e x h => e ▸ h)
@@ -109,7 +109,7 @@ theoremₛ rq_thread_tree_l (CM)
   refine (level x).mpr ⟨xX,(read x).mpr ⟨n,nw,(xx x).mp xX,?_⟩⟩
   intro k kw kn Q qC kQ
   have km := (suc k).mpr (kn.elim Or.inl (fun eq => .inr (fun y => eq ▸ Iff.rfl)))
-  obtain_dep ⟨E,_,kE⟩ := fn.2.2 k km
+  chaseₛ [fn] at k as ⟨E,_,kE⟩
   obtain_dep ⟨Q',kQ',law⟩ := (each kE).2
   chaseₛ
 
@@ -154,7 +154,7 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
     ∃ S F, Rq_desc_reps_d ω P θ N S F := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 5 := ⟨fun i => [z,R,T,θ,P].get i,fun _ => z⟩
-  let φ : BinarySchema 5 := {code := closedₛ rq_rank_rep_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 5 := {code := closedₛ set! (f n z R T θ P) ⟪⌜rq_rank_rep_m⌝ₚ(P, θ, T, R, z, n, f)⟫}
   have sat n f : φ.denote ρ n f ↔ Rq_rank_rep_d P θ T R z n f :=
     readₛ rq_rank_rep_sat_l Z Z ..
   obtain_dep ⟨S,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
@@ -163,18 +163,18 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
       intro v hv
       classical
       by_cases ht : M.mem v T
-      · obtain_dep ⟨a,_,va⟩ := rank.function.2.1 v ht
+      · chaseₛ [rank.function] at v as ⟨a,_,va⟩
         exact ⟨a,(.inl ⟨ht,va⟩)⟩
       · exact ⟨z,(.inr ⟨ht,rfl⟩)⟩
     case unique =>
       intro v hv a b ha hb
       rcases ha with ⟨ht,va⟩ | ⟨nt,eq⟩
       · rcases hb with ⟨_,vb⟩ | ⟨no,_⟩
-        · exact (fn0_function_l kp rank.function).1.2 v a b va vb
+        · chaseₛ [rank]
         · exact (no ht).elim
       · rcases hb with ⟨ht,_⟩ | ⟨_,eq'⟩
         · exact (nt ht).elim
-        · exact eq.trans eq'.symm
+        · balance [eq.trans]
     case bound =>
       exact fun v a hv ha => ha.elim
         (fun h => oθ.transitive α αθ a (rank.function.bound_l h.2).2)
@@ -187,9 +187,9 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
   intro n m f g suc nf mg
   obtain_dep ⟨X,xx,ff,rf⟩ := row nf
   obtain_dep ⟨Y,yy,fg,rg⟩ := row mg
-  have nw := fn.input_mem_of_pairMember nf
-  have mw := fn.input_mem_of_pairMember mg
-  obtain_dep ⟨U,_,mU⟩ := tower.function.2.1 m mw
+  chaseₛ as nw : M.mem n ω
+  chaseₛ as mw : M.mem m ω
+  chaseₛ [tower.function] at m as ⟨U,_,mU⟩
   obtain_dep ⟨L,lU,law⟩ := levels m U Y mU yy
   refine ⟨U,L,mU,lU,fun v vl => ?_⟩
   obtain_dep ⟨vy,vt⟩ := (law v).mp vl
@@ -199,8 +199,8 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
   have uv := (ds_restrict_iff_l I fu fv.1).mp cut
   have ut := tree.2 v vt u ((space u).mpr ⟨n,nw,fu⟩) uv
   have ux := (xx u).mpr (fn0_of_function_l kp fu)
-  obtain_dep ⟨a,_,ua⟩ := rank.function.2.1 u ut
-  obtain_dep ⟨b,_,vb⟩ := rank.function.2.1 v vt
+  chaseₛ [rank.function] at u as ⟨a,_,ua⟩
+  chaseₛ [rank.function] at v as ⟨b,_,vb⟩
   have ua' := (rf u a).mpr ⟨ux,.inl ⟨ut,ua⟩⟩
   have vb' := (rg v b).mpr ⟨vy,.inl ⟨vt,vb⟩⟩
   exact_pack ⟨u,fn0_of_function_l kp fu,uv,a,(ff.bound_l ua').2,b,(fg.bound_l vb').2,ua',vb',

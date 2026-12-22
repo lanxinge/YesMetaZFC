@@ -25,7 +25,7 @@ theoremₛ Ra_height_d.nonempty_limit_l (oa : M.IsOrdinal a) (lx : Ja_value_d A 
     (fun i hi j ji => (ht j).mpr ⟨tr i ((ht i).mp hi).1 j ji,((ht i).mp hi).2.mem ji⟩)
     (fun i hi => ((ht i).mp hi).2)
   obtainₛ e,zero := ⟪∅[M]⟫
-  have ex := ja_natural_mem_l Z lx xx (KP.n0_empty_l zero)
+  haveₛ ex := ja_natural_mem_l via [KP.n0_empty_l zero]
   refine ⟨o,⟨e,(ht e).mpr ⟨ex,Structure.IsOrdinal.of_no_members zero⟩⟩,fun i it => ?_⟩
   obtain_dep ⟨j,oj,ij⟩ := KP.ordinal_successor_l k (o.mem it)
   exact ⟨j,(ht j).mpr ⟨rd_succ_closed_l k (ja_value_closed_l K oa lx).1
@@ -33,23 +33,22 @@ theoremₛ Ra_height_d.nonempty_limit_l (oa : M.IsOrdinal a) (lx : Ja_value_d A 
 
 /-- 只要宏指标的基数不超过无限基数 κ，整层的基数也不超过 κ。 -/
 theoremₛ ja_cardinal_bound_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
-    (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (size : M.CardinalLessOrEqual I a κ) :
+    (oa lx) (size : M.CardinalLessOrEqual I a κ) :
     M.CardinalLessOrEqual I X κ := by
   by_cases ne : ∃ x, M.mem x X
   · obtain_dep ⟨x,xx⟩ := ne
     obtain_dep ⟨θ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
-    have ht := ja_height_l Z hw oa mul lx
-    have lim := ht.nonempty_limit_l Z oa lx xx
+    haveₛ ht := ja_height_l via []
+    haveₛ lim := ht.nonempty_limit_l via []
     obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
     obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A b
-    obtain_dep ⟨f,_,num⟩ := ja_level_number_l Z hw oa lx lim ht ob ly
-      (ja_value_mem_l K ab.predecessor_mem lx ly)
+    obtain_dep ⟨f,_,num⟩ := fillₛ ja_level_number_l via [ja_value_mem_l K ab.predecessor_mem lx ly]
     obtainₛ P,prod := ⟪ω × a⟫ using I
-    have eq := ZF.equinumerous_cartesianProduct_ordinalMultiplication Z I (hw.isOrdinal k) oa prod mul
+    haveₛ eq := ZF.equinumerous_cartesianProduct_ordinalMultiplication via [hw.isOrdinal k]
     obtain_dep ⟨_,inv⟩ := eq.symm Z I
-    obtain_dep ⟨_,code⟩ := ZF.infinite_product_l I Z hw inf inf.2 size prod
+    obtain_dep ⟨_,code⟩ := fillₛ ZF.infinite_product_l via [inf.2]
     obtain_dep ⟨_,h⟩ := ZF.exists_compositionInjection Z I num inv.1
-    exact ZF.exists_compositionInjection Z I h code
+    balance [ZF.exists_compositionInjection]
   · exact ZF.exists_inclusionInjection Z I (fun x hx => (ne ⟨x,hx⟩).elim)
 
 end YesMetaZFC.SetTheory.InnerModel

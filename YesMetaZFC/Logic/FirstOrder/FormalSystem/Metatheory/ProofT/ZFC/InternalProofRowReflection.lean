@@ -41,15 +41,15 @@ theoremₛ row_named_positive (h𝒩)
   balance [unary_named, currentRow]
 
 theoremₛ logical_positive_derives .. (C S hSuccessor hPower hInfinity) :
-    Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
       (ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition.body) :=
   positive_derives _ (fun _ h𝒩 => logical h𝒩 C S hSuccessor hPower hInfinity)
 
-theoremₛ node_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ node_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedProofPresentation.nodeTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => currentNode h𝒩)
 
-theoremₛ row_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ row_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedProofPresentation.rowTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => currentRow h𝒩)
 

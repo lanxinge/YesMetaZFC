@@ -73,23 +73,22 @@ theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : En
       (fun i => [Term.bound 0, Term.bound 1, Term.bound 2, Term.bound 3, Term.bound 4].get i) ?_).mp low
     intro i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
-  · exact (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by simp -implicitDefEqProofs) ρs ξ
+  · exact (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by closedₛ) ρs ξ
       (fun i => [Term.bound 8, Term.bound 7].get i) (fun i => [Term.bound 7, Term.bound 6].get i)
-      (fun i => Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)) i)).mp succ
+      (fun i => by revert i; rowₛ)).mp succ
   · have shape := (Formula.satisfies_conj_iff ..).mp drop |>.1
-    apply (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by simp -implicitDefEqProofs) (χ.push v) ξ
+    apply (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by closedₛ) (χ.push v) ξ
       (fun i => [Term.bound 2, Term.bound 5].get i) (fun i => [Term.bound 8, Term.bound 7].get i) ?_).mp shape
-    intro i
-    exact Fin.cases rfl (Fin.cases hl (fun j => Fin.elim0 j)) i
-  · apply (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by simp -implicitDefEqProofs) ε ξ
+    rowₛ [hl]
+  · apply (move (Formula.isSuccessor (.bound 0) (.bound 1) : Formula 1 2) (by closedₛ) ε ξ
       (fun i => [Term.bound 27, Term.bound 25].get i) (fun i => [Term.bound 9, Term.bound 4].get i) ?_).mp height
     intro i
     exact Fin.cases rfl (Fin.cases (same 8) (fun j => Fin.elim0 j)) i
-  · exact (move (v_m kpair_convention_l (.bound 0) (.bound 1) : Formula 1 2) (by simp -implicitDefEqProofs) ε ξ
+  · exact (move (v_m kpair_convention_l (.bound 0) (.bound 1) : Formula 1 2) (by closedₛ) ε ξ
       (fun i => [Term.bound 27, Term.bound 6].get i) (fun i => [Term.bound 9, Term.bound 10].get i)
-      (fun i => Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)) i)).mp rank
+      (fun i => by revert i; rowₛ)).mp rank
   · apply (move (smem_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
-      (by simp -implicitDefEqProofs) ε ξ (fun i => [Term.bound 5, Term.bound 6, Term.bound 4].get i)
+      (by closedₛ) ε ξ (fun i => [Term.bound 5, Term.bound 6, Term.bound 4].get i)
       (fun i => [Term.bound 11, Term.bound 10, Term.bound 12].get i) ?_).mp model
     intro i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))) i
@@ -108,36 +107,33 @@ theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : En
       (fun i : Fin 10 => [Term.bound 0, Term.bound 5, Term.bound 7, Term.bound 14, Term.bound 15,
         Term.bound 16, Term.bound 27, Term.bound 28, Term.bound 29, Term.bound 30].get i) ee_language0_m).mpr
     apply (Formula.closed_env_l ee_language0_m ee_language0_closed_l ?_).mp lang
-    funext i
-    exact Fin.cases hw (Fin.cases rfl (Fin.cases hl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+    rowₛ [hw, hl]
   · apply (move (td_dcp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) : Formula 1 5)
-      (by simp -implicitDefEqProofs) (χ.push v) ξ (fun i => [Term.bound 5, Term.bound 2, Term.bound 8, Term.bound 1, Term.bound 0].get i)
+      (by closedₛ) (χ.push v) ξ (fun i => [Term.bound 5, Term.bound 2, Term.bound 8, Term.bound 1, Term.bound 0].get i)
       (fun i => [Term.bound 7, Term.bound 8, Term.bound 16, Term.bound 18, Term.bound 19].get i) ?_).mp drop
-    intro i
-    exact Fin.cases hl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
+    rowₛ [hl]
   · apply (move (ee_elastic_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) : Formula 1 5)
-      (by simp -implicitDefEqProofs) (χ.push v) ξ (fun i => [Term.bound 9, Term.bound 10, Term.bound 11, Term.bound 12, Term.bound 0].get i)
+      (by closedₛ) (χ.push v) ξ (fun i => [Term.bound 9, Term.bound 10, Term.bound 11, Term.bound 12, Term.bound 0].get i)
       (fun i => [Term.bound 27, Term.bound 28, Term.bound 29, Term.bound 30, Term.bound 19].get i) ?_).mp elastic
     intro i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
-  · apply (move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3) (by simp -implicitDefEqProofs) ε ξ
+  · apply (move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3) (by closedₛ) ε ξ
       (fun i => [Term.bound 8, Term.bound 24, Term.bound 3].get i)
       (fun i => [Term.bound 1, Term.bound 3, Term.bound 13].get i) ?_).mp first
     intro i
     exact Fin.cases (same 1) (Fin.cases (same 7) (Fin.cases rfl (fun j => Fin.elim0 j))) i
-  · apply (move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3) (by simp -implicitDefEqProofs) ε ξ
+  · apply (move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3) (by closedₛ) ε ξ
       (fun i => [Term.bound 11, Term.bound 25, Term.bound 3].get i)
       (fun i => [Term.bound 7, Term.bound 4, Term.bound 13].get i) ?_).mp last
     intro i
     exact Fin.cases (same 3) (Fin.cases (same 8) (Fin.cases rfl (fun j => Fin.elim0 j))) i
   · apply (move (sg_set_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3) : Formula 1 4)
-      (by simp -implicitDefEqProofs) ε ξ (fun i => [Term.bound 8, Term.bound 11, Term.bound 3, Term.bound 2].get i)
+      (by closedₛ) ε ξ (fun i => [Term.bound 8, Term.bound 11, Term.bound 3, Term.bound 2].get i)
       (fun i => [Term.bound 1, Term.bound 7, Term.bound 13, Term.bound 26].get i) ?_).mp set
     intro i
     exact Fin.cases (same 1) (Fin.cases (same 3) (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   · apply (move (tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) : Formula 1 5)
-      (by simp -implicitDefEqProofs) ε ξ (fun i => [Term.bound 10, Term.bound 24, Term.bound 15, Term.bound 16, Term.bound 2].get i)
+      (by closedₛ) ε ξ (fun i => [Term.bound 10, Term.bound 24, Term.bound 15, Term.bound 16, Term.bound 2].get i)
       (fun i => [Term.bound 6, Term.bound 3, Term.bound 24, Term.bound 25, Term.bound 26].get i) ?_).mp node
     intro i
     exact Fin.cases (same 2) (Fin.cases (same 7) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
@@ -145,17 +141,14 @@ theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : En
       Term.bound 21, Term.bound 22, Term.bound 31, Term.bound 32, Term.bound 33, Term.bound 34,
       Term.bound 35, Term.bound 36, Term.bound 37].get i) ts_program0_m).mpr
     apply (Formula.closed_env_l ts_program0_m ts_program0_closed_l ?_).mp program
-    funext i
-    exact Fin.cases pw (Fin.cases pn (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
+    rowₛ [pw, pn]
   · apply (move (tg_bound_raw_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
-      (by simp -implicitDefEqProofs) ρs ξ (fun i => [Term.bound 2, Term.bound 3, Term.bound 4].get i)
+      (by closedₛ) ρs ξ (fun i => [Term.bound 2, Term.bound 3, Term.bound 4].get i)
       (fun i => [Term.bound 2, Term.bound 3, Term.bound 4].get i) ?_).mp bound
     intro i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))) i
   · apply (move (fn0_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
-      (by simp -implicitDefEqProofs) ε ξ (fun i => [Term.bound 10, Term.bound 7, Term.bound 16].get i)
+      (by closedₛ) ε ξ (fun i => [Term.bound 10, Term.bound 7, Term.bound 16].get i)
       (fun i => [Term.bound 6, Term.bound 0, Term.bound 25].get i) ?_).mp labels
     intro i
     exact Fin.cases (same 2) (Fin.cases (same 0) (Fin.cases rfl (fun j => Fin.elim0 j))) i

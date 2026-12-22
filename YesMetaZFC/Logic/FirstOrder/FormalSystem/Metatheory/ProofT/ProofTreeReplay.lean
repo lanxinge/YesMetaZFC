@@ -23,11 +23,11 @@ theoremₛ readHeader_value ..
   unfold readHeader at h
   split at h
   · obtain_dep ⟨input, hInput, hFormula⟩ := Option.bind_eq_some_iff.mp h
-    rw [SyntaxDecode.formula_encode_of_decode [] free input formula hFormula]
+    rw [(fillₛ SyntaxDecode.formula_encode_of_decode via [])]
     balance [treeValue_of_decode]
   · cases h
 
-noncomputable def HeaderProvable (T : SetTheory) (code : Nat) : Prop :=
+noncomputable defₛ HeaderProvable (T : SetTheory) (code : Nat) : Prop :=
   ∃ formula : SetOpenFormula (List.replicate (field code 0) SetSort.set),
     readHeader _ code = some formula ∧ Provable T formula
 
@@ -39,9 +39,9 @@ theoremₛ HeaderProvable.use {T} {code} (h : HeaderProvable T code)
   rw [hLength, context_of_length] at h
   obtain_dep ⟨actual, hActual, hProof⟩ := h
   have hEq : actual = formula := Option.some.inj (hActual.symm.trans hRead)
-  exact hEq ▸ hProof
+  balance [hEq]
 
-noncomputable def childCodes (code : Nat) : List Nat :=
+noncomputable defₛ childCodes (code) : List Nat :=
   match tag code with
   | 2 => [field code 2, field code 3]
   | 3 | 4 => [field code 2]
@@ -49,7 +49,7 @@ noncomputable def childCodes (code : Nat) : List Nat :=
   | _ => []
 
 theoremₛ localCheck_eq_true {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
-    (code : Nat) : localCheck decoder code = true ↔ localRun decoder code = some true := by
+    (code) : localCheck decoder code = true ↔ localRun decoder code = some true := by
   unfold localCheck
   cases localRun decoder code <;> simp
 

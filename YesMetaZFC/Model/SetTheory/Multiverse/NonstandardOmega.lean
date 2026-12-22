@@ -16,28 +16,28 @@ universe u
 local_alias "bp" => FirstOrder.NatPairing.pair
 local_alias "code" => formula_encode pure_symbols_l
 
-noncomputable def Gh_desc_d (M : SetTheory.Structure.{u}) : Nat → M.Domain → Prop
+noncomputable defₛ Gh_desc_d (M : SetTheory.Structure.{u}) : Nat → M.Domain → Prop
   | 0, _ => True
   | k+1, x => ∃ y, M.mem y x ∧ Gh_desc_d M k y
 
-noncomputable def gh_mem_m {Γ Δ : SortContext ℒ} (a b : FirstOrder.Term ℒ Γ Δ .set) : FirstOrder.Formula ℒ Γ Δ :=
+noncomputable defₛ gh_mem_m {Γ Δ} (a b : FirstOrder.Term ℒ Γ Δ .set) : FirstOrder.Formula ℒ Γ Δ :=
   .rel .membership (.cons a (.cons b .nil))
 
 noncomputable def gh_chain_m {Γ Δ : SortContext ℒ} : Nat → FirstOrder.Formula ℒ (.set :: Γ) Δ
   | 0 => .truth
   | k+1 => .existsE .set (.conj (gh_mem_m (.bvar .here) (.bvar (.there .here))) (gh_chain_m k))
 
-private noncomputable def gh_type_m (k : Nat) : OpenFormula ℒ [.set,.set] :=
+private noncomputable defₛ gh_type_m (k : Nat) : OpenFormula ℒ [.set,.set] :=
   .conj (gh_mem_m (.fvar .here) (.fvar (.there .here)))
     (.existsE .set (.conj (gh_mem_m (.bvar .here) (.fvar .here)) (gh_chain_m k)))
 
-private noncomputable def gh_step_l (a b : Nat) := bp 10 (bp 0 (bp 5 (bp a b)))
+private noncomputable defₛ gh_step_l (a b : Nat) := bp 10 (bp 0 (bp 5 (bp a b)))
 
 private noncomputable def gh_bb_l := code (@gh_mem_m [.set,.set] [] (.bvar .here) (.bvar (.there .here)))
 private noncomputable def gh_bf_l := code (@gh_mem_m [.set] [.set] (.bvar .here) (.fvar .here))
 private noncomputable def gh_ff_l := code (@gh_mem_m [] [.set,.set] (.fvar .here) (.fvar (.there .here)))
 
-noncomputable def gh_words_l (k : Nat) :=
+noncomputable defₛ gh_words_l (k) :=
   run_l (fun _ => bp 1 0) (fun t => gh_step_l gh_bb_l (snd_l (snd_l t))) 0 k
 
 theoremₛ gh_words_pr_l : primitive_l gh_words_l := by
@@ -46,7 +46,7 @@ theoremₛ gh_words_pr_l : primitive_l gh_words_l := by
       (GhSyntax.pr_pair_l (.const_m a) h)))
   exact primitive_l.fold_m (.const_m _) (pr (primitive_l.snd_m .right)) .zero primitive_l.id_m
 
-theoremₛ gh_chain_code_l {Γ Δ} (k : Nat) :
+theoremₛ gh_chain_code_l {Γ Δ} (k) :
     code (gh_chain_m (Γ := Γ) (Δ := Δ) k) = gh_words_l k := by
   induction k generalizing Γ with
   | zero => rfl
@@ -55,9 +55,9 @@ theoremₛ gh_chain_code_l {Γ Δ} (k : Nat) :
     rw [ih]
     simp only [gh_words_l, run_l, snd_pair_l]
 
-private noncomputable def gh_type_code_l (k : Nat) := bp 5 (bp gh_ff_l (gh_step_l gh_bf_l (gh_words_l k)))
+private noncomputable defₛ gh_type_code_l (k) := bp 5 (bp gh_ff_l (gh_step_l gh_bf_l (gh_words_l k)))
 
-private theoremₛ gh_step_grows_l (a b : Nat) : b < gh_step_l a b :=
+private theoremₛ gh_step_grows_l (a b) : b < gh_step_l a b :=
   Nat.lt_trans (GhSyntax.pair_grows_l _ _) (Nat.lt_trans (GhSyntax.pair_grows_l _ _)
     (Nat.lt_trans (GhSyntax.pair_grows_l _ _) (GhSyntax.pair_grows_l _ _)))
 
@@ -85,7 +85,7 @@ private theoremₛ gh_type_rec_l :
     exact Nat.le_of_lt (Nat.lt_of_le_of_lt (gh_words_grow_l k)
       (Nat.lt_trans (gh_step_grows_l _ _) (Nat.lt_trans (GhSyntax.pair_grows_l _ _) (GhSyntax.pair_grows_l _ _))))
 
-theoremₛ gh_chain_truth_l (M : SetTheory.Structure.{u}) {Γ Δ}
+theoremₛ gh_chain_truth_l (M) {Γ Δ}
     (η : FirstOrder.Env (model_l M) Γ Δ) (k) (x : M.Domain) :
     (gh_chain_m k).satisfies (η.pushBound (sort := SetSort.set) x) ↔ Gh_desc_d M k x := by
   induction k generalizing Γ x with
@@ -110,10 +110,10 @@ theoremₛ gh_desc_num_l {M : SetTheory.Structure.{u}} (K : M.Models KP) (k)
   | succ k ih =>
     constructor
     · rintro ⟨y, yx, hy⟩
-      obtain_dep ⟨i, hi⟩ := (num_members_l K.1 hx).mp yx
+      obtainₛ i from (num_members_l K.1 hx).mp yx
       exact Nat.succ_le_of_lt (Nat.lt_of_le_of_lt ((ih hi).mp hy) i.isLt)
     · intro kn
-      obtain_dep ⟨y, hy⟩ := num_exists_l K k
+      obtainₛ y from num_exists_l K k
       exact ⟨y, num_lt_l K.1 hy hx (Nat.lt_of_succ_le kn), (ih hy).mpr (Nat.le_refl _)⟩
 
 /-- 任意可计算饱和的纯隶属 KP 模型，只要有 ω，其 ω 就非标准。 -/
@@ -143,7 +143,7 @@ theoremₛ gh_nonstandard_l .. (K)
     obtain ⟨k, lt, rfl⟩ := h φ hφ
     exact (gh_type_truth_l M k x w).mpr ⟨num_mem_l K.1 hw nx,
       (gh_desc_num_l K (k+1) nx).mpr (Nat.succ_le_of_lt lt)⟩
-  obtain_dep ⟨x, hx⟩ := sat [.set] η p recursive finite
+  obtainₛ x from sat [.set] η p recursive finite
   have xw := ((gh_type_truth_l M 0 x w).mp (hx _ ⟨0,rfl⟩)).1
   intro std
   obtain_dep ⟨k, kx⟩ := std x xw

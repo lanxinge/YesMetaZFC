@@ -26,7 +26,7 @@ theoremₛ Spred_s1_emb_d.level_preimage_l (bt : Rd_entry_d b θ σ)
     (ot : M.IsOrdinal θ) (lu : Ja_value_d B θ U) (uw : M.mem U W) :
     ∃ V, M.mem V N ∧ M.IsOrdinal b ∧ Ja_value_d D b V ∧ Rd_entry_d V U σ := by
   obtain_dep ⟨c,R,d,S,sn,sw,map⟩ := emb
-  let p : Formula 1 1 := .existsE (pr_level_at_m (.bound 1) .newest)
+  let p := class! ⟪x | ∃ y, ⌜pr_level_at_m⌝ₚ(x, y)⟫
   let ρ : Env (smdl_structure_l I (R := R) sn.1.2.1) 1 :=
     ⟨fun _ => ⟨b,map.inject.1.input_mem_of_pairMember bt⟩,fun _ => ⟨b,map.inject.1.input_mem_of_pairMember bt⟩⟩
   let η : Env (smdl_structure_l I (R := S) sw.1.2.1) 1 :=

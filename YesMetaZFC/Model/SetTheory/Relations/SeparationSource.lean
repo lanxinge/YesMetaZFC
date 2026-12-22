@@ -17,10 +17,10 @@ theoremₛ sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
     (D : (smdl_structure_l I (R := S) model.2.1).Domain) :
     ∃ A, M.mem A Y ∧ ∀ x : (smdl_structure_l I (R := S) model.2.1).Domain,
       M.PairMember I x.val A S ↔ M.PairMember I x.val D.val S ∧ φ.denote ρ x := by
-  obtain_dep ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
+  obtain_dep ⟨a, n, F, r, v, hF, hv, code⟩ := fillₛ source_compile_l via [I, φ.code.closed]
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
-  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨f, hf, params⟩ := senv_params_l I hZF hE model.2.1 v
     (fun i => ((ρ.push D).bound i).val) inj vn (fun i => ((ρ.push D).bound i).property)
   -- 只改变被分离变量的槽位；任意其余原关系参数保持同一赋值。
@@ -35,6 +35,6 @@ theoremₛ sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
   refine ⟨A, hA, fun x => (sep x.val x.property).trans (and_congr_right fun _ => ?_)⟩
   refine ⟨fun ⟨g, hu, ht⟩ => (read x g hu).mp ht, fun ht => ?_⟩
   obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (vn 0) x.property
-  exact ⟨g, hu, (read x g hu).mpr ht⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

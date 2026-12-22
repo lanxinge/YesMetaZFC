@@ -79,18 +79,18 @@ theoremₛ bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω) (hP : M.IsPowerSetO
   have extend j J (hj : M.mem j ω) (hJ : M.MemberSubset J ω) (hjinf : ¬ Finite_d I ω J) :
       ∃ t D, M.mem t S ∧ I.Codes t j D ∧ M.MemberSubset D J := by
     obtain ⟨k, hk, hkω⟩ := hω.1.2 j hj
-    obtainₛ Y, hY := ⟪z ∈ J | z ∉ k⟫
+    letₛ Y := ⟪z ∈ J | z ∉ k⟫
     have hy : ¬ Finite_d I ω Y := by
       intro hy
       classical
-      obtainₛ U, hU := ⟪k ∪ Y⟫
+      letₛ U := ⟪k ∪ Y⟫
       apply hjinf (ZF.finite_subset_l I z (ZF.finite_union_l I z hω
         ⟨k, hkω, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ hy hU) (fun x hx => (hU x).mpr ?_))
       exact (Classical.em (M.mem x k)).imp_right (fun h => (hY x).mpr ⟨hx, h⟩)
-    obtain ⟨F, _, hjF⟩ := hC.2.2 j hj
+    chaseₛ [hC] at j as ⟨F, _, hjF⟩
     obtain ⟨D, hD, hd, stable⟩ := bl_stabilize_l I z hω (hf j F hjF) hy
     have hDJ : M.MemberSubset D J := fun i hi => ((hY i).mp (hD i hi)).1
-    obtain ⟨t, ht⟩ := I.total j D
+    obtainₛ t from I.total j D
     refine ⟨t, D, (stage t).mpr ⟨j, hj, D, ht, fun i hi => hJ i (hDJ i hi), hd, ?_, F, hjF, stable⟩, ht, hDJ⟩
     intro i hi
     have hn := ((hY i).mp (hD i hi)).2
@@ -121,12 +121,12 @@ theoremₛ bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω) (hP : M.IsPowerSetO
     (fun i j s t h hs ht => hg' s t (hstep i j s t h hs ht))
   refine ⟨S, B, hB, ?_, ?_, ?_⟩
   · intro n hn
-    obtain ⟨s, hs, hns⟩ := hB.2.2 n hn
+    chaseₛ [hB] at n as ⟨s, hs, hns⟩
     balance via [(stage s).mp hs]
   · rintro n i J ⟨s, hns, hs⟩
-    obtain ⟨i', hi, J', hs', hJ, hJi, hlt, F, hiF, h⟩ := (stage s).mp (hB.output_mem_of_pairMember hns)
+    obtain ⟨i', hi, J', hs', hJ, hJi, hlt, F, hiF, h⟩ := (stage s).mp (by chaseₛ)
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
-    exact ⟨hi, hJ, hJi, hlt, fun G hg => hC.1.2 i F G hiF hg ▸ h⟩
+    chaseₛ
   · rintro n m i J j D h ⟨s, hns, hs⟩ ⟨t, hmt, ht⟩
     obtain ⟨i', J', j', D', hs', ht', hj, hd⟩ := (read s t).mp (later n m s t h hns hmt)
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
@@ -149,14 +149,14 @@ theoremₛ bl_decompose_l (Z : M.Models ZFC) .. (hω hP hC)
         I.Codes u U D → I.Codes v U' D' → M.MemberSubset U U' ∧ (∀ x, M.mem x D → ¬ M.mem x D') := by
   let z := ZFC.models_zf_l Z
   obtain ⟨S, B, hB, ht, inv, link⟩ := bl_thinning_l I Z hω hP hC (fun i F h => (hf i F h).2)
-  obtainₛ Q, hQ := ⟪P × P⟫ using I
+  letₛ Q := ⟪P × P⟫ using I
   obtainₛ G, hG, hg := ⟪n ∈ ω ↦ t ∈ Q | Bl_parts_d(C, B, n, t)⟫ using I
   case total =>
     intro n hn
     obtain ⟨i, J, h⟩ := ht n hn
-    obtain ⟨F, _, hiF⟩ := hC.2.2 i (inv n i J h).1
+    chaseₛ [hC] at i as ⟨F, _, hiF⟩
     obtainₛ U, r := ⟪x ∈ F | ∀ j ∈ J, bl_point_sat_l(C, j, x)⟫ using I
-    obtainₛ D, hD := ⟪z ∈ F | z ∉ U⟫
+    letₛ D := ⟪z ∈ F | z ∉ U⟫
     balance via [I.total U D]
   case unique =>
     intro n _ u v h g
@@ -186,7 +186,7 @@ theoremₛ bl_decompose_l (Z : M.Models ZFC) .. (hω hP hC)
   obtain ⟨U₁, D₁, j, J', F', cv₀, hj, hjF, hU', hD'⟩ := parts m v hv
   obtain ⟨rfl, rfl⟩ := I.injective cu cu₀
   obtain ⟨rfl, rfl⟩ := I.injective cv cv₀
-  obtain ⟨hjJ, ht⟩ := link n m i J j J' h hi hj
+  obtain ⟨hjJ, ht⟩ := fillₛ link via []
   have hit x : Bl_point_d I C j x → M.mem x F' := fun ⟨F₀, h, hx⟩ => hC.1.2 j F₀ F' h hjF ▸ hx
   refine ⟨fun x hx => (hU' x).mpr ⟨hit x (((hU x).mp hx).2 j hjJ), fun k hk => ((hU x).mp hx).2 k (ht k hk)⟩,
     fun x hx hx' => ?_⟩

@@ -20,14 +20,14 @@ theoremₛ ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (�
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj φ.code.erase (Formula.forallMem .newest (.neg (φ.code.erase.rename e))) }
   have eq s x y : (((ρ.push s).push x).push y).reindex e = (ρ.push s).push y := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   have sat s x : ψ.denote ρ s x ↔ φ.denote ρ s x ∧ ∀ y, M.mem y x → ¬ φ.denote ρ s y := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_rename, eq]; rfl
   obtainₛ f, hf, spec := ⟪s ∈ D ↦ x ∈ κ | sat(s, x)⟫ using (kp_pair_l (modelsKP hZF))
   case total =>
     intro s hs
-    obtain ⟨x, hx⟩ := total s hs
+    obtainₛ x from total s hs
     let θ : UnarySchema (n + 1) := { code := φ.code }
     obtain_dep ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
     exact ⟨y, ⟨hy, least⟩⟩

@@ -15,13 +15,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_fun_d (k : Rd_sym) (U p x : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
+noncomputable defₛ Rw_fun_d (k : Rd_sym) (U p x : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
   Rd_triple_d p a b c ∧ Rd_fun_d k a b c x
-noncomputable def rw_fun_s (k : Rd_sym) : Delta0BinarySchema 1 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
+noncomputable defₛ rw_fun_s (k) : Delta0BinarySchema 1 where
+  code := closedₛ Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
     .conj (rd_triple0_m (.bound 4) (.bound 2) (.bound 1) .newest) (rd_graph_m k (.bound 2) (.bound 1) .newest (.bound 3))
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (rd_graph_delta_l ..))))
-theoremₛ rw_fun_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 1) (p x : M.Domain) :
+theoremₛ rw_fun_sat_l (hKP : M.Models KP) (k) (ρ : Env M 1) (p x) :
     (rw_fun_s k).toBinarySchema.denote ρ p x ↔ Rw_fun_d k (ρ.bound 0) p x := by
   simp only [schema_eval, rw_fun_s, Rw_fun_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, rd_graph_sat_l hKP]; rfl
@@ -42,7 +42,7 @@ theoremₛ rw_fun_unique_l (hE : Extensional M) {k U p x y} (hx : Rw_fun_d (M :=
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq hp
   balance [rd_fun_unique_l]
 
-noncomputable def Rw_image_d (k : Rd_sym) (U P Y : M.Domain) : Prop := ∀ x, M.mem x Y ↔ ∃ p, M.mem p P ∧ Rw_fun_d k U p x
+noncomputable defₛ Rw_image_d (k) (U P Y : M.Domain) : Prop := ∀ x, M.mem x Y ↔ ∃ p, M.mem p P ∧ Rw_fun_d k U p x
 theoremₛ rw_image_exists_l (hKP k) {U P : M.Domain} (hp : Rw_domain_d U P) : ∃ Y, Rw_image_d k U P Y := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   obtain_dep ⟨Y, hy⟩ := KP.d0_image_l hKP (rw_fun_s k) ρ P
@@ -88,15 +88,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_cmp_d (k : Rd_sym) (U R P x y : M.Domain) : Prop := ∃ p, M.mem p P ∧ ∃ q, M.mem q P ∧
+noncomputable defₛ Rw_cmp_d (k : Rd_sym) (U R P x y : M.Domain) : Prop := ∃ p, M.mem p P ∧ ∃ q, M.mem q P ∧
   Rw_min_d k U R P p x ∧ Rw_min_d k U R P q y ∧ Rw_lex_d U R p q
-noncomputable def rw_cmp_s (k : Rd_sym) : Delta0BinarySchema 3 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
+noncomputable defₛ rw_cmp_s (k) : Delta0BinarySchema 3 where
+  code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
     (.conj (rw_min_m k (.bound 4) (.bound 5) (.bound 6) (.bound 1) (.bound 3))
       (.conj (rw_min_m k (.bound 4) (.bound 5) (.bound 6) .newest (.bound 2))
         (rw_lex_m (.bound 4) (.bound 5) (.bound 1) .newest))))
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rw_min_delta_l ..) (.conj (rw_min_delta_l ..) (rw_lex_delta_l ..))))
-theoremₛ rw_cmp_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 3) (x y : M.Domain) :
+theoremₛ rw_cmp_sat_l (hKP : M.Models KP) (k) (ρ : Env M 3) (x y) :
     (rw_cmp_s k).toBinarySchema.denote ρ x y ↔ Rw_cmp_d k (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) x y := by
   simp only [schema_eval, rw_cmp_s, Rw_cmp_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, rw_min_sat_l hKP, rw_lex_formula_l hKP.1]; rfl
@@ -128,7 +128,7 @@ theoremₛ rw_cmp_compare_l (hKP) {k U R P x y}
 theoremₛ rw_cmp_min_l (hKP) {k U R P Y X}
     (hr hp)
     (hy : Rw_image_d k U P Y) (hx : M.MemberSubset X Y) (hn : ∃ x, M.mem x X) : Po_min_d (Rw_cmp_d k U R P) X := by
-  obtainₛ A, hA := ⟪p ∈ P | ∃ x ∈ X, rw_fun_formula_l[k] (U, p, x)⟫ via₀ hKP
+  letₛ A := ⟪p ∈ P | ∃ x ∈ X, rw_fun_formula_l[k] (U, p, x)⟫ via₀ hKP
   have nonempty : ∃ p, M.mem p A := by
     obtain_dep ⟨x, hxX⟩ := hn
     obtain_dep ⟨p, hpP, hpx⟩ := (hy x).mp (hx x hxX)
@@ -148,7 +148,7 @@ theoremₛ rw_cmp_min_l (hKP) {k U R P Y X}
 
 theoremₛ rw_image_rel_exists_l (hKP k) (U R P Y : M.Domain) :
     ∃ S, Rw_rel_d (Rw_cmp_d k U R P) Y S := by
-  let ρ : Env M 3 := ⟨Fin.cases U (Fin.cases R (fun _ => P)), fun _ => U⟩
+  let ρ := envₛ[U, R, P]
   obtain_dep ⟨S, hs⟩ := rw_rel_exists_l hKP (rw_cmp_s k) ρ Y
   have hS : Rw_rel_d (Rw_cmp_d k U R P) Y S := fun p => (hs p).trans
     (exists_congr fun x => and_congr_right fun _ => exists_congr fun y => and_congr_right fun _ =>

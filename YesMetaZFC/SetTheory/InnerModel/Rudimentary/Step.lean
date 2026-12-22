@@ -13,10 +13,10 @@ noncomputable def rd_menu_l : List Rd_sym := [.pair, .diff, .prod, .mid, .last, 
 
 theoremₛ rd_menu_mem_l (k : Rd_sym) : k ∈ rd_menu_l := by cases k <;> simp [rd_menu_l]
 
-noncomputable def rd_any_m {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n) : Formula 1 n :=
+noncomputable defₛ rd_any_m {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n) : Formula 1 n :=
   L.foldr (fun k p => .disj (f k) p) .falsum
 
-@[simp] theoremₛ rd_any_closed_l {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n)
+@[simp] theoremₛ rd_any_closed_l .. (L f)
     (h : ∀ k, (f k).FreeClosed) : (rd_any_m L f).FreeClosed := by
   induction L with
   | nil => simp only [rd_any_m, List.foldr_nil, Definitional.Formula.FreeClosed]
@@ -36,7 +36,7 @@ theoremₛ rd_any_sat_l .. (ρ : Env M n) (L f) :
   | cons k L ih => simpa only [rd_any_m, List.foldr_cons, Formula.satisfies_disj_iff,
       List.mem_cons, exists_eq_or_imp] using or_congr Iff.rfl ih
 
-noncomputable def Rd_value_d (U t : M.Domain) : Prop := ∃ k a b c,
+noncomputable defₛ Rd_value_d (U t : M.Domain) : Prop := ∃ k a b c,
   M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c t
 
 set_predicate Rd_value_menu_d / rd_value_m (U t) in M satisfies rd_value_read_l :=
@@ -51,9 +51,9 @@ theoremₛ rd_value_sat_l (hKP : M.Models KP) .. (ρ U t) :
   exact ⟨fun ⟨a, ha, b, hb, c, hc, k, _, h⟩ => ⟨k, a, b, c, ha, hb, hc, h⟩,
     fun ⟨k, a, b, c, ha, hb, hc, h⟩ => ⟨a, ha, b, hb, c, hc, k, rd_menu_mem_l k, h⟩⟩
 
-theoremₛ rd_image_exists_l (hKP k) (U : M.Domain) :
+theoremₛ rd_image_exists_l (hKP k U) :
     ∃ V, ∀ t, M.mem t V ↔ ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c t := by
-  obtain_dep ⟨P, hP⟩ := rd_triples_exists_l hKP U U U
+  obtainₛ P from rd_triples_exists_l hKP U U U
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
@@ -65,11 +65,11 @@ theoremₛ rd_image_exists_l (hKP k) (U : M.Domain) :
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_triple0_sat_l hKP.1, rd_graph_sat_l hKP]
     rfl
-  obtain ⟨V, hV⟩ := KP.d0_image_l hKP φ ρ P (by
+  obtainₛ V from KP.d0_image_l hKP φ ρ P (by
     intro p hp
     obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := (hP p).mp hp
-    obtain_dep ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
-    exact ⟨t, (hφ p t).mpr ⟨a, ha, b, hb, c, hc, hp, ht⟩⟩) (by
+    obtainₛ t from rd_fun_exists_l hKP k a b c
+    balance via []) (by
     intro p _ s t hs ht
     obtain_dep ⟨a, _, b, _, c, _, ⟨q, hq, hp⟩, hs⟩ := (hφ p s).mp hs
     obtain_dep ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
@@ -82,8 +82,8 @@ theoremₛ rd_image_exists_l (hKP k) (U : M.Domain) :
     balance via [(hφ p t).mp h]
   · rintro ⟨a, b, c, ha, hb, hc, ht⟩
     let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
-    obtain_dep ⟨q, hq⟩ := I.total b c
-    obtain_dep ⟨p, hp⟩ := I.total a q
+    obtainₛ q from I.total b c
+    obtainₛ p from I.total a q
     exact ⟨p, (hP p).mpr ⟨a, ha, b, hb, c, hc, q, hq, hp⟩,
       (hφ p t).mpr ⟨a, ha, b, hb, c, hc, ⟨q, hq, hp⟩, ht⟩⟩
 
@@ -95,9 +95,9 @@ theoremₛ rd_step_exists_l (hKP U) : ∃ V, Rd_step_d U V := by
     induction L with
     | nil => exact ⟨U, fun t => ⟨Or.inl, fun h => h.elim id (fun ⟨_, h, _⟩ => (List.not_mem_nil h).elim)⟩⟩
     | cons k L ih =>
-      obtain_dep ⟨V, hV⟩ := ih
-      obtain_dep ⟨W, hW⟩ := rd_image_exists_l hKP k U
-      obtainₛ S, hS := ⟪V ∪ W⟫
+      obtainₛ V from ih
+      obtainₛ W from rd_image_exists_l hKP k U
+      letₛ S := ⟪V ∪ W⟫
       refine ⟨S, fun t => (hS t).trans ?_⟩
       rw [hV t, hW t]
       constructor
@@ -106,11 +106,11 @@ theoremₛ rd_step_exists_l (hKP U) : ∃ V, Rd_step_d U V := by
         · exact Or.inr ⟨j, List.mem_cons_of_mem _ hj, h⟩
         · exact Or.inr ⟨k, List.mem_cons_self .., h⟩
       · rintro (h | ⟨j, hj, h⟩)
-        · exact Or.inl (Or.inl h)
+        · balance [Or.inl]
         · rcases List.mem_cons.mp hj with rfl | hj
           · exact Or.inr h
           · exact Or.inl (Or.inr ⟨j, hj, h⟩)
-  obtain_dep ⟨V, hV⟩ := collect rd_menu_l
+  obtainₛ V from collect rd_menu_l
   refine ⟨V, fun t => (hV t).trans (or_congr Iff.rfl ?_)⟩
   exact ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
 
@@ -118,7 +118,7 @@ theoremₛ rd_step_unique_l (hE : Extensional M) {U V W : M.Domain}
     (h : Rd_step_d U V) (g : Rd_step_d U W) : V = W :=
   hE.eq_of_same_members V W (fun t => (h t).trans (g t).symm)
 
-noncomputable def rd_all_m {n} (f : Rd_sym → Formula 1 n) : Formula 1 n := .neg (rd_any_m rd_menu_l (fun k => .neg (f k)))
+noncomputable defₛ rd_all_m .. (f) : Formula 1 n := .neg (rd_any_m rd_menu_l (fun k => .neg (f k)))
 
 @[simp] theoremₛ rd_all_closed_l .. (f) (h : ∀ k, (f k).FreeClosed) :
     (rd_all_m f).FreeClosed := rd_any_closed_l _ (fun k => .neg (f k)) h
@@ -155,7 +155,7 @@ theoremₛ rd_step_sat_l (hKP) {n} (ρ U V) :
     exact (rd_fun_unique_l hKP.1 hf ht) ▸ hw
   · intro h
     refine ⟨fun t ht => (h t).mpr (Or.inl ht), fun t => (h t).mp, fun k a ha b hb c hc => ?_⟩
-    obtain_dep ⟨w, hw⟩ := rd_fun_exists_l hKP k a b c
+    obtainₛ w from rd_fun_exists_l hKP k a b c
     exact ⟨w, (h w).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, hw⟩), hw⟩
 
 theoremₛ rd_step_transitive_l (hE) ..

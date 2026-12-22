@@ -24,7 +24,7 @@ theoremₛ Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y}
   have ord := hω.isOrdinal K
   have num := rt_ordinal_l h.transitive nn Ω ord
   by_cases ne : ∃ y, M.mem y Y
-  · obtain_dep ⟨y, hy⟩ := ne
+  · obtainₛ y from ne
     obtain_dep ⟨g, inj⟩ := small
     -- 用 y 填补原编号像外的点，得到 ω 上的总枚举。
     obtain_dep ⟨f, fn, retract⟩ := ZF.injection_retract_l I hZF inj (fun _ hx => hx) hy
@@ -42,13 +42,13 @@ theoremₛ Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y}
         obtain_dep ⟨n, e⟩ := (range ⟨x, h.transitive D.val D.property x hx⟩).mp hx
         exact fn.output_mem_of_pairMember ((entry _ _ F).mp e)
       · intro hx
-        obtain_dep ⟨n, hn', e⟩ := inj.1.2.2 x hx
+        chaseₛ [inj] at x as ⟨n, hn', e⟩
         exact (range ⟨x, sub x hx⟩).mpr
           ⟨⟨n, h.transitive ω h.omega_mem n hn'⟩, (entry _ _ F).mpr (retract x n e)⟩)
     have rf : 𝒩.IsSetFunctionFromTo J F Ω D := ⟨rfn.1, rfn.2.1, fun n hn' =>
       (rfn.2.2 n hn').imp fun x hx => ⟨(range x).mpr ⟨n, hx.2⟩, hx.2⟩⟩
     have surj : 𝒩.IsSetSurjectiveOnto J F Ω D := fun x hx =>
-      ((range x).mp hx).imp fun n e => ⟨rf.input_mem_of_pairMember e, e⟩
+      ((range x).mp hx).imp fun n e => ⟨by chaseₛ, e⟩
     obtain_dep ⟨a, ia, _⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hN J num rf surj
     have algebra := (zN.theory_l hZF hω).algebra_l I K h.transitive hn
     have ai := (rt_injection_l h.transitive nn hZF.1 (KP.exists_pair K) algebra.pair a D Ω).mp ia
@@ -61,6 +61,6 @@ theoremₛ Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y}
       fun x hx => (he x hx).elim⟩
     have inj : M.IsSetInjectionFromTo I e e ω := ⟨fn0_function_l K fn,
       fun _ _ _ ⟨p, _, hp⟩ => (he p hp).elim⟩
-    exact ⟨eq ▸ heN, e, heN, eq ▸ inj⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -35,13 +35,12 @@ private theoremₛ dj_short_index_l {a b c}
     ∃ v, M.mem v a.val ∧ Dj_term_bound_d j ξ f v := by
   have im := dj_core_inner_l Z ω
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ dj_bound_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (i t a f c) ⟪⌜dj_bound_index_m⌝ₚ(a, f, c, t, i)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   let ρ : Env M 3 := ⟨Fin.cases a.val (Fin.cases f (fun _ => c.val)),fun _ => f⟩
   have read t i : φ.denote ρ t i ↔ Dj_bound_index_d a.val f c.val t i := readₛ dj_bound_index_sat_l Z.1 ..
-  obtain_dep ⟨g,cg,gn,choose⟩ := d.property.uniform_l C hw b.property φ ρ
-    (Fin.cases a.property (Fin.cases cf (fun _ => c.property))) (by
+  obtain_dep ⟨g,cg,gn,choose⟩ := d.property.uniform_l C hw b.property φ ρ (by rowₛ [a.property, cf, c.property]) (by
       intro i id
       obtain_dep ⟨x,xa,ix⟩ := fn.2.1 i id
       obtain_dep ⟨R,ran,un⟩ := co.isLimit.2.2
@@ -59,17 +58,16 @@ private theoremₛ dj_short_index_l {a b c}
   let p := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   let η (x y : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases b.val (fun _ => y)),fun _ => x⟩
   have test x y : Formula.satisfies (η x y) p ↔ Fn0_d x b.val y := fn0_sat_l Z.1 ..
-  have law := r.delta (p := p) (fn0_delta_l ..) (by simp -implicitDefEqProofs [p])
-    (η d.val g) (η δ h) (Fin.cases r.move (Fin.cases (fix b.val bd) (fun _ => gh)))
+  have law := r.delta (p := p) (fn0_delta_l ..) (by closedₛ)
+    (η d.val g) (η δ h) (by rowₛ [r.move, fix b.val bd, gh])
   obtain_dep ⟨t,tb,xt⟩ := ((test δ h).mp (law.mp ((test _ _).mpr gn))).2.1 ξ xd
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let σ (u : M.Domain) : Env M 2 := ⟨Fin.cases t (fun _ => u),fun _ => u⟩
+  let σ (u : M.Domain) := envₛ[t, u]
   have sat u i : ψ.denote (σ u) i ↔ Rd_entry_d i t u := readₛ rd_entry0_sat_l Z.1 ..
   have td := r.limit.1.transitive b.val bd t tb
-  obtain_dep ⟨U,V,uv,before,after⟩ := r.separate_l Z r.move ψ (σ g) (σ h)
-    (Fin.cases (fix t td) (fun _ => gh))
+  obtain_dep ⟨U,V,uv,before,after⟩ := r.separate_l Z r.move ψ (σ g) (σ h) (by rowₛ)
   obtain_dep ⟨v,va,tv⟩ := co.isSetFunctionFromTo.2.2 ⟨t,b.property.transitive_l Z tb⟩ tb
   have seq := KP.kp_function_from_to_image_l l k e im.inj im.full co.isSetFunctionFromTo
   refine ⟨v.val,va,U,V,uv,(after ξ).mpr ⟨xd,(sat h ξ).mpr xt⟩,fun i iu => ?_⟩
@@ -80,7 +78,7 @@ private theoremₛ dj_short_index_l {a b c}
 theoremₛ Dj_long_desc_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
     (desc : Dj_long_desc_d k ω d.val j δ a.val)
     (min : ∀ b, M.mem b a.val → ¬ Dj_long_desc_d k ω d.val j δ b) : D.IsCofinality J d a := by
-  have lim := desc.limit_l C hw r oa min
+  haveₛ lim := desc.limit_l via []
   have im := dj_core_inner_l Z ω
   have la := (KP.kp_limit_image_l l k e im.inj im.full (a := a)).mpr lim
   obtain_dep ⟨b,cf⟩ := ZF.cofinality_exists_l J W la
@@ -108,7 +106,7 @@ theoremₛ Dj_long_desc_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
       ((la.1.mem va).transitive u uv y)
     exact ⟨y.val,yv,KP.kp_edge_image_l l k e im.inj im.full ty⟩
   · obtain_dep ⟨c,seq⟩ := cf.hasCofinalSequence
-    obtain_dep ⟨v,va,hit⟩ := dj_short_index_l C hw r fix bd seq hf fa xd
+    obtain_dep ⟨v,va,hit⟩ := fillₛ dj_short_index_l via []
     exact (high v va hit).elim
 
 end YesMetaZFC.SetTheory.InnerModel

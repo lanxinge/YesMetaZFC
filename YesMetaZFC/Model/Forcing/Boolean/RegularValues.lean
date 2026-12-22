@@ -79,14 +79,14 @@ theoremₛ ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
   have values := ropen_neg_values_l hZF O family order algebra empty hA neg
   let φ : UnarySchema 1 := { code := .mem 0 1 }
   have defined : Defined_d M (fun p => M.mem p A) := ⟨1,φ,⟨fun _ => A,fun _ => A⟩,fun _ => Iff.rfl⟩
-  apply Iff.trans ?_ (generic_neg_l O hZF generic defined ((family A).mp hA).2.1)
+  apply Iff.trans ?_ (fillₛ generic_neg_l via [((family A).mp hA).2.1])
   exact exists_congr fun p => and_congr_right fun hp => (values p).trans
     ⟨fun h => h.2.2,fun h => ⟨(generic.proper p hp).1,(generic.proper p hp).2,h⟩⟩
 
 theoremₛ ropen_hit_sup_l (algebra : BooleanZF.Order_d I K S)
     .. (sub sup) :
     (∃ p, G p ∧ M.mem p V) ↔ ∃ A, M.mem A D ∧ ∃ p, G p ∧ M.mem p A := by
-  obtain_dep ⟨U,union,values⟩ := ropen_sup_values_l hZF O family order algebra sub sup
+  obtain_dep ⟨U,union,values⟩ := fillₛ ropen_sup_values_l via []
   constructor
   · rintro ⟨p,hp,pV⟩
     obtain_dep ⟨q,hq,qU⟩ := generic.meets p hp U ((values p).mp pV).2.2

@@ -15,15 +15,15 @@ private theoremₛ mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ
   have p₁ x y z : (((ρ.push x).push y).push z).reindex Axioms.Schema.ReplacementEmbedding.firstOutput =
       (ρ.push x).push y := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   have p₂ x y z : (((ρ.push x).push y).push z).reindex Axioms.Schema.ReplacementEmbedding.secondOutput =
       (ρ.push x).push z := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   have p₃ a B y x : ((((ρ.push a).push B).push y).push x).reindex Axioms.Schema.ReplacementEmbedding.imageBody =
       (ρ.push x).push y := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   simp only [BinarySchema.denote_iff, Axioms.Schema.replacementCore,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq ext,Formula.satisfies_exists_iff,
     Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,Formula.satisfies_rename,
@@ -63,7 +63,7 @@ theoremₛ mh_h_sigma1_replacement_l {ω θ K c R} (hw : M.IsOmega ω)
   refine ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
   obtain_dep ⟨x,xa,xy⟩ := h
   obtain_dep ⟨v,vB,xv⟩ := bb x ((dd x).mpr ⟨xa,(read x).mpr ⟨y,xy⟩⟩)
-  exact unique x v y xv xy ▸ vB
+  balance [unique]
 
 /-- 同一原生替换实例逐句送过坍塌。 -/
 theoremₛ mh_collapse_sigma1_replacement_l {ω θ K c R N d S j}

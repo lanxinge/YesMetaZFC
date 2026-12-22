@@ -30,7 +30,7 @@ theoremₛ distributive_omega_one_l {ω b κ} (hω hD hb e hi he hv) (hκ : M.Is
   refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
   · intro α hα
     obtain ⟨a, ha, rfl⟩ := (he κ α).mp hα
-    obtain_dep ⟨F, hF⟩ := (hκ.2 a (hκ.1.mem ha)).mp ha
+    obtainₛ F from (hκ.2 a (hκ.1.mem ha)).mp ha
     exact ⟨e F, image_injection_l (hEN := hE.1) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
   · exact fun hc => hκ.not_cardinalLessOrEqual (ZF.modelsKP hZF)
       (distributive_countable_reflect_l O hZF hU hω hD hb e hi he hv hc)
@@ -57,7 +57,7 @@ theoremₛ distributive_extension_l .. (hω hD hb) :
     fun _ hκ => distributive_omega_one_l O hZF hU hω hD hb e hi he hv hκ⟩
   · obtain_dep ⟨a, ha, _, hax⟩ := no_new_countable_l O hZF hU hω hD hb e hv he hx
       (ZF.exists_inclusionInjection hE J hx)
-    exact ⟨a, ha, hax⟩
+    balance via []
   · rintro ⟨F, hF⟩
     exact ⟨e F, image_injection_l (hEN := hE.1) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
 

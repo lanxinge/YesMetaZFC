@@ -10,7 +10,7 @@ open SyntaxEncode (read_m)
 set_option autoImplicit false
 namespace ProjectEncode
 
-noncomputable def term {depth : Nat} : Project.Term depth → Tree
+noncomputable defₛ term {depth} : Project.Term depth → Tree
   | .bound entry => .node 0 [leaf entry.val]
   | .free id => .node 1 [leaf id]
 
@@ -35,7 +35,7 @@ theoremₛ pairArguments_eta {depth} (args : TermVector 2 depth) :
     rfl
   exact ext _ _ h
 
-noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
+noncomputable defₛ formula {depth} : Project.Formula 1 depth → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .mem left right => .node 2 [term left, term right]

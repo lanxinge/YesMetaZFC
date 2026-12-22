@@ -34,11 +34,11 @@ theoremₛ ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K}
   obtainₛ (point) F, table, graph := ⟪i ∈ ω ↦ Q ∈ B | read(i, Q)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨δ,_,edge⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨δ,_,edge⟩
     obtain ⟨V,low⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I rank).mem (bound i δ edge))
     obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I hZF ω V
     refine ⟨Q, ?_, ⟨δ,V,edge,low,carrier⟩, ?_⟩
-    · have hVK := ZF.v_mem_l I hZF low rank (bound i δ edge)
+    · haveₛ hVK := ZF.v_mem_l via [bound i δ edge]
       exact (power Q).mpr (fun a ha => v_transitive_l I rank V hVK a ((carrier a).mp ha).1.1)
     · intro Q' hQ'
       obtain_dep ⟨δ',V',edge',low',carrier'⟩ := hQ'
@@ -46,7 +46,7 @@ theoremₛ ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K}
       obtain rfl := ZF.v_unique_l I hZF low' low
       exact hZF.1.eq_of_same_members Q Q' (fun a => (carrier a).trans (carrier' a).symm)
   refine ⟨B,F,power,table,fun i Q => (graph i Q).trans ?_⟩
-  exact ⟨And.right,fun h => ⟨h.elim (fun _ h => h.elim fun _ h => fn.input_mem_of_pairMember h.1),h⟩⟩
+  chaseₛ
 
 /-- 高度包含给出同一条件定义的真实载体包含。 -/
 theoremₛ Ct_carrier_d.mono_l {ω V W Q P}

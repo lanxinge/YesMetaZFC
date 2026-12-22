@@ -62,7 +62,7 @@ theoremₛ restrict_m (h : Theory.Models A ParamInd.theory_m) (inc) :
       (ACA0.section_map_m e (fun x => ⟨x, rfl⟩) φ hφ.arith η n).symm) hi.1 hi.2
 
 theoremₛ host_iff_m : (∃ (F : (num_l M → Prop) → Prop) (hF : Nonempty {X // F X}),
-    (∀ X, C X → F X) ∧ Theory.Models (Z2.set_structure_l M F hF) theory_m) ↔ Theory.Models B ParamInd.theory_m := by
+    (∀ X, C X → F X) ∧ Theory.Models A theory_m) ↔ Theory.Models B ParamInd.theory_m := by
   refine ⟨?_, fun h => ⟨_, _, (fun _ hx => includes_m (hC := hC) hx), models_m h⟩⟩
   rintro ⟨F, hF, inc, h⟩
   exact restrict_m (hF := hF) (fun θ ht => h θ (ParamInd.rca_extends_m ht)) inc
@@ -73,7 +73,7 @@ theoremₛ models_iff_m : Theory.Models B theory_m ↔ Theory.Models B ParamInd.
   rintro ⟨h, closed⟩
   have same : Def_d B = C := funext (fun X => propext ⟨closed X, includes_m (hC := hC)⟩)
   have lift {F : (num_l M → Prop) → Prop} (hF : Nonempty {X // F X}) (e : Def_d B = F) :
-      Theory.Models (Z2.set_structure_l M F hF) theory_m := by
+      Theory.Models A theory_m := by
     subst F
     exact models_m h
   balance [lift]

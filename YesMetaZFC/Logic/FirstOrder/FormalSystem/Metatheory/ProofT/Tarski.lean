@@ -12,7 +12,7 @@ universe u v w x
 variable {σ : Signature.{u, v, w}} {T : Theory σ}
 
 /-- 同一候选算子的全部真值等价式在理论中可证。 -/
-noncomputable def TruthSchema_m {free : SortContext σ} (T : Theory σ)
+noncomputable defₛ TruthSchema_m {free} (T : Theory σ)
     (F : OpenFormula σ free → OpenFormula σ free) : Prop :=
   ∀ φ, Derives T [] (.iff (F φ) φ)
 
@@ -21,7 +21,7 @@ noncomputable def DefinesTruth_m (ℳ : Structure.{u, v, w, x} σ) (F : Sentence
   ∀ φ, (F φ).TrueIn ℳ ↔ φ.TrueIn ℳ
 
 /-- 在同一任意参数赋值下，候选算子与全部开放公式同真。 -/
-noncomputable def DefinesSatisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
+noncomputable defₛ DefinesSatisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env ℳ [] free) (F : OpenFormula σ free → OpenFormula σ free) : Prop :=
   ∀ φ, (F φ).satisfies env ↔ φ.satisfies env
 
@@ -58,7 +58,7 @@ theoremₛ not_defines_truth_m {ℳ : Structure.{u, v, w, x} σ}
   fun h₁ => (liar_refutes_m h).semantically_entails ℳ hℳ (h₁ φ)
 
 theoremₛ not_defines_satisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (hℳ) (env : Env ℳ [] free)
+    (hℳ env)
     {F : OpenFormula σ free → OpenFormula σ free} {φ : OpenFormula σ free}
     (h) : ¬ DefinesSatisfaction_m env F :=
   fun h₁ => (liar_refutes_m h).sound hℳ env (by intro ψ hψ; cases hψ) (h₁ φ)

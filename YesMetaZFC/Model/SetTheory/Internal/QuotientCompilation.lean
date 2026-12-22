@@ -57,7 +57,7 @@ theoremₛ sq_compile_l (equal : BinarySchema l)
     have edge := read.edge (x := ⟨p,py⟩) (y := ⟨q,qy⟩) (u := ⟨x,xx⟩) (v := ⟨y,yx⟩)
       (rel i ib x p ix ip) (rel j jb y q jy jq)
     exact (row g gd keep ⟨p,py⟩ ⟨q,qy⟩ ip jq).trans
-      (edge.trans (ssat_rel_l I Z prog ev ra code old fe ix jy).symm)
+      (edge.trans (fillₛ ssat_rel_l via []).symm)
   · obtain ⟨ib,jb⟩ := bound.operands_l I ra code
     intro m G base
     obtain_dep ⟨m',H,t,ext,row⟩ := sq_binary_l I Z hw sy space sw par equal (bs _ ib) (bs _ jb) base
@@ -68,10 +68,9 @@ theoremₛ sq_compile_l (equal : BinarySchema l)
     obtain_dep ⟨q,qy,jq⟩ := ((space g).mp gd).2.2 j jw
     have same := eq ⟨p,py⟩ ⟨q,qy⟩ ⟨x,xx⟩ ⟨y,yx⟩ (rel i ib x p ix ip) (rel j jb y q jy jq)
     exact (row g gd keep ⟨p,py⟩ ⟨q,qy⟩ ip jq).trans
-      (same.trans (ssat_eq_l I Z prog ev ra code old fe ix jy).symm)
-  · exact Sq_compile_d.nor_l I Z hw prog ra code ((sat i).mp (ih i ir)) ((sat j).mp (ih j jr))
-  · exact Sq_compile_d.exists_l I Z hw sx sy space sw par read old bs prog ra code
-      (bound.operands_l I ra code).1 ((sat j).mp (ih j jr))
+      (same.trans (fillₛ ssat_eq_l via []).symm)
+  · exact fillₛ Sq_compile_d.nor_l via [(sat i).mp (ih i ir), (sat j).mp (ih j jr)]
+  · exact fillₛ Sq_compile_d.exists_l via [(bound.operands_l I ra code).1, (sat j).mp (ih j jr)]
 
 omit Z hw space sw par old bs in
 /-- 带标记结构的真正对象等号按普通隶属外延性读取。 -/
@@ -79,15 +78,15 @@ theoremₛ sq_equality_l {P} (kp : M.Models KP) (tr : M.TransitiveSet X) (model 
     ∃ equal : BinarySchema l, ∀ (p q : V.Domain) (x y : U.Domain),
       M.PairMember I p.val x.val J → M.PairMember I q.val y.val J →
         (equal.denote σ p q ↔ x.val = y.val) := by
-  let φ : Formula 1 2 := Formula.extensionalEq (.bound 1) (.bound 0)
+  let φ := set! (x y) ⟪y = x⟫
   let a : Fin l → Term (l+2) := fun i => .bound i.succ.succ
   let w : Fin 2 → Term (l+2) := Fin.cases .newest (fun _ => .bound 1)
   obtain_dep ⟨f,cf,test⟩ := iq_translate_l.{u,u} D₀ G₀ (pr_base_m φ) (pr_base_closed_l _ (by simp [φ]))
-    a w (fun _ => rfl) (Fin.cases rfl (fun _ => rfl))
+    a w (fun _ => rfl) (by rowₛ)
   refine ⟨⟨closedₛ[cf] f⟩,fun p q x y px qy => ?_⟩
-  let η : Env U 2 := ⟨Fin.cases y (fun _ => x),fun _ => x⟩
+  let η := envₛ[y, x]
   simp only [schema_read]
-  refine (test read ((σ.push p).push q) η (fun _ => rfl) (Fin.cases qy (fun _ => px))).trans ?_
+  refine (test read ((σ.push p).push q) η (fun _ => rfl) (by rowₛ)).trans ?_
   apply (pr_base_sat_l I kp model tr η φ (.atom ..)).trans
   exact Formula.satisfies_extensionalEq_iff_eq kp.1 ..
 

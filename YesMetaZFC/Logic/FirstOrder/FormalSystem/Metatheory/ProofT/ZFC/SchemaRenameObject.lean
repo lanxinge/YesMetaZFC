@@ -12,15 +12,15 @@ noncomputable def lifted : Nat → List Nat → List Nat
   | 0, table => table
   | cutoff + 1, table => SchemaRename.lift (lifted cutoff table)
 
-noncomputable def lookupRow (table : List Nat) (index output : Nat) : Nat := nodeValue 0 [listValue table, index, output]
-noncomputable def indexRow (table : List Nat) (cutoff index output : Nat) : Nat :=
+noncomputable defₛ lookupRow (table : List Nat) (index output : Nat) : Nat := nodeValue 0 [listValue table, index, output]
+noncomputable defₛ indexRow (table) (cutoff index output : Nat) : Nat :=
   nodeValue 1 [listValue table, cutoff, index, output]
-noncomputable def formulaRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
+noncomputable defₛ formulaRow (table cutoff) (input output : Tree) : Nat :=
   nodeValue 2 [listValue table, cutoff, treeValue input, treeValue output]
-noncomputable def termRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
+noncomputable defₛ termRow (table cutoff) (input output : Tree) : Nat :=
   nodeValue 3 [listValue table, cutoff, treeValue input, treeValue output]
-noncomputable def validRow (target : Nat) (table : List Nat) : Nat := nodeValue 4 [target, listValue table]
-noncomputable def runRow (target : Nat) (table : List Nat) (input output : Tree) : Nat :=
+noncomputable defₛ validRow (target : Nat) (table) : Nat := nodeValue 4 [target, listValue table]
+noncomputable defₛ runRow (target table) (input output : Tree) : Nat :=
   nodeValue 5 [target, listValue table, treeValue input, treeValue output]
 
 theoremₛ head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
@@ -35,7 +35,7 @@ theoremₛ accept_rule (rule hRule) (values : Fin rule.arity → Nat)
     Acceptance rules (rule.head.eval values) :=
   fillₛ Acceptance.of_rule via [fun index => rule.head.variable_le values (head_variables rule hRule index)]
 
-theoremₛ lookup_accept (table : List Nat) (index output : Nat) (hLookup : table[index]? = some output) :
+theoremₛ lookup_accept (table index output) (hLookup : table[index]? = some output) :
     Acceptance rules (lookupRow table index output) := by
   induction table generalizing index with
   | nil => simp at hLookup
@@ -57,7 +57,7 @@ theoremₛ lookup_accept (table : List Nat) (index output : Nat) (hLookup : tabl
           subst premise
           balance [ih index])
 
-theoremₛ index_accept (table) (cutoff index output : Nat)
+theoremₛ index_accept (table cutoff index output)
     (hLookup : (lifted cutoff table)[index]? = some output) :
     Acceptance rules (indexRow table cutoff index output) := by
   induction cutoff generalizing index output with
@@ -68,7 +68,7 @@ theoremₛ index_accept (table) (cutoff index output : Nat)
         intro premise hPremise
         have hPremise := List.mem_singleton.mp hPremise
         subst premise
-        exact lookup_accept table index output hLookup)
+        balance [lookup_accept])
   | succ cutoff ih =>
     cases index with
     | zero =>
@@ -88,9 +88,9 @@ theoremₛ index_accept (table) (cutoff index output : Nat)
           intro premise hPremise
           have hPremise := List.mem_singleton.mp hPremise
           subst premise
-          exact ih index previous hPrevious)
+          balance [ih])
 
-theoremₛ valid_accept (target : Nat) (table) (hValid : ∀ value, value ∈ table → value < target) :
+theoremₛ valid_accept (target table) (hValid : ∀ value, value ∈ table → value < target) :
     Acceptance rules (validRow target table) := by
   induction table with
   | nil =>
@@ -110,7 +110,7 @@ theoremₛ valid_accept (target : Nat) (table) (hValid : ∀ value, value ∈ ta
         subst premise
         exact ih (fun value hValue => hValid value (List.mem_cons_of_mem head hValue)))
 
-theoremₛ term_accept (table cutoff) (input output : Tree)
+theoremₛ term_accept (table cutoff input output)
     (hRun : SchemaRename.term (lifted cutoff table) input = some output) :
     Acceptance rules (termRow table cutoff input output) := by
   have hCheck : SchemaTerm.check (lifted cutoff table).length input = true := by
@@ -125,7 +125,7 @@ theoremₛ term_accept (table cutoff) (input output : Tree)
       intro premise hPremise
       have hPremise := List.mem_singleton.mp hPremise
       subst premise
-      exact index_accept table cutoff index value hValue)
+      balance [index_accept])
 
 theoremₛ constant_accept (tag : Nat) (table cutoff) (hTag : tag = 0 ∨ tag = 1) :
     Acceptance rules (formulaRow table cutoff (.node tag []) (.node tag [])) := by
@@ -181,8 +181,8 @@ theoremₛ formula_accept (current : List Nat) (input) :
     obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
-    exact binary_accept _ 3 table cutoff l r x y (by table_mem)
-      (term_accept table cutoff l x (hTable ▸ hx)) (term_accept table cutoff r y (hTable ▸ hy))
+    exact fillₛ binary_accept ..
+      (by table_mem) (term_accept table cutoff l x (hTable ▸ hx)) (term_accept table cutoff r y (hTable ▸ hy))
   | 4 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
     obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
@@ -200,8 +200,8 @@ theoremₛ formula_accept (current : List Nat) (input) :
     obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
-    exact binary_accept _ 2 table cutoff l r x y (by table_mem)
-      (formula_accept current l table cutoff hTable x hx) (formula_accept current r table cutoff hTable y hy)
+    exact fillₛ binary_accept .. (by table_mem) (formula_accept current l table cutoff hTable x hx)
+      (formula_accept current r table cutoff hTable y hy)
   | _ + 12 => cases h
 termination_by structural input
 

@@ -51,7 +51,7 @@ theoremₛ line_instance_intro
   let indexOne : SetTerm [SetSort.set] free :=
     (numₘ(index) : SetOpenTerm free).weakenBound SetSort.set
   let certificateVariable : SetTerm [SetSort.set] free :=
-    .bvar .here
+    bₘ[.here]
   let logicalBody : SetFormula [SetSort.set] free :=
     (certificatesOne ·ₘ indexOne ≐ₘ
         logical_certificate_code certificateVariable) ∧ₘ

@@ -70,8 +70,8 @@ theoremₛ Ep_pull_d.graph_l (ext : Extensional M) {κ Y m n q D E t f g}
     (ft : Fn0_d E D t) (ts : ∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r) :
     Cp0_d E D Y t f g := by
   refine ⟨h.2.1.at_l ext es, fun s hs => ?_⟩
-  obtain_dep ⟨r, hr, hsr⟩ := ft.2.1 s hs
-  obtain_dep ⟨x, hx, hrx⟩ := (h.1.at_l ext ds).2.1 r hr
+  chaseₛ [ft] at s as ⟨r, hr, hsr⟩
+  chaseₛ [(h.1.at_l ext ds)] at r as ⟨x, hx, hrx⟩
   exact_pack ⟨r, hr, x, hx, hsr, hrx, (h.2.2 s r ((es s).mp hs) ((ts s r).mp hsr).2 x).mpr hrx⟩
 
 section Arrows
@@ -95,7 +95,7 @@ theoremₛ er_arrow_mem_l {ω c X R κ L z w Y m n q a b}
   have hnX := fs.transitive ω fs.omega_mem n hn
   have hqX := fs.functions m n q hm (fs.transitive n hnX) fq
   obtain_dep ⟨t, ht, ft, ts⟩ := sc_reindex_l hZF hω fs.transitive mx theory hmX hnX hκ hqX he fq ds es
-  have coord := er_coord_mem_l (ZF.modelsKP hZF) fs mx hκ hL zs hm hn fq fb factor ds es hd he ht ft ts
+  haveₛ coord := er_coord_mem_l via [mx]
   have ext := (rf_ext_mem_l I hZF.1 fs.transitive mx).native_l I ⟨w, numbers.member⟩
   refine_pack ⟨D, E, t, coord, fun B C => ⟨?_, ?_⟩,
     fun f g pull => pull.graph_l hZF.1 ds es ft ts⟩
@@ -179,7 +179,7 @@ theoremₛ Er_graph_d.mem_system_l
     have eq : a = b := by
       apply (fa.mono_target_l (fs.transitive L hL)).ext_l hZF.1 (fb.function_l fs.transitive)
       intro j hj
-      obtain_dep ⟨x,hx,jx⟩ := fa.2.1 j hj
+      chaseₛ [fa] at j as ⟨x,hx,jx⟩
       exact ⟨x,jx,(rf_val_mem_l I hZF.1 fs.transitive mx fb.1).mp
         ((ga j j x ((zs j j).mpr ⟨by balance [parent.omega.transitive, ZF.modelsKP] ,rfl⟩)).mp jx)⟩
     subst b
@@ -190,14 +190,14 @@ theoremₛ Er_graph_d.mem_system_l
     subst d
     have eq := identity D y dy
     subst y
-    have hDY := agree.injection.1.output_mem_of_pairMember dy
+    chaseₛ [agree.injection.1] as hDY : M.mem D Y
     have tid x y : Rd_entry_d x y t ↔ M.mem x D ∧ x = y := by
       constructor
       · chaseₛ
       · rintro ⟨hx,rfl⟩
-        have low := agree.downward D x (agree.injection.1.input_mem_of_pairMember dy)
+        have low := agree.downward D x (by chaseₛ [agree.injection.1])
           (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx,hd,hx⟩)
-        obtain_dep ⟨y,_,xy⟩ := agree.injection.1.2.2 x low
+        chaseₛ [agree.injection] at x as ⟨y,_,xy⟩
         exact (rt.2 x x).mpr ⟨hx,(identity x y xy).symm ▸ xy⟩
     have ft : Fn0_d D Y t := fn0_of_function_l (ZF.modelsKP hZF)
       (rt.isSetFunctionFromTo agree.injection.1 (fun x hx =>
@@ -208,8 +208,8 @@ theoremₛ Er_graph_d.mem_system_l
       intro x
       have hBX := fs.transitive U hU B hB
       constructor
-      · chaseₛ
-      · chaseₛ
+      · balance via []
+      · balance via []
     have eq : V = U := hZF.1.eq_of_same_members V U (fun B => (measure B).trans
       ⟨fun ⟨B',_,hB',tr⟩ => by
         have hB' := ((mx.2 B' U).mp hB').2.2
@@ -226,7 +226,7 @@ theoremₛ Er_graph_d.mem_system_l
         obtain_dep ⟨fg,b,fb,values⟩ := (functions g).mp hg
         have fb := (rf_fun_mem_l I hZF.1 parent.transitive my hDY).mp fb
         have eq := values.unique_l I hZF.1 ft fg (fb.function_l parent.transitive) (decode fb.1)
-        exact ⟨eq.symm ▸ fb.1,fg⟩
+        balance [eq.symm, fb.1]
       · rintro ⟨hg,fg⟩
         exact (functions g).mpr ⟨fg,g,(rf_fun_mem_l I hZF.1 parent.transitive my hDY).mpr
           (sc_function_domain_l (parent.algebra_l (ZF.modelsKP hZF)) hg fg),decode hg⟩
@@ -251,14 +251,14 @@ theoremₛ Er_graph_d.mem_system_l
     arrows := by
       intro u v
       constructor
-      · chaseₛ [graph.arrows, arrows]
+      · balance via [graph.arrows, arrows]
       · rintro ⟨hu,hv,a,b,B,C,pu,pv,edge⟩
         have ha := (graph.projection.bound_l ((graph.index u a B pu).mpr hu)).2
         have hb := (graph.projection.bound_l ((graph.index v b C pv).mpr hv)).2
         have actual := edge
         obtain_dep ⟨m,n,q,_,_,hm,hn,fq,fb,factor,_⟩ := edge
         have ab := (graph.order_spec a b).mpr ⟨ha,hb,q,m,n,hm,hn,fq,fb,factor⟩
-        exact (graph.arrows u v).mpr ⟨hu,hv,a,b,B,C,pu,pv,ab,(arrows a b ab B C).mpr actual⟩ }
+        balance [graph.arrows] }
   refine { toEp_graph_d := eg, diagram := diagram, representatives := ?_ }
   intro u v a b B C pu pv edge g hg
   obtain_dep ⟨hu,_,ab,_⟩ := (graph.arrow_l pu pv).mp edge
@@ -270,17 +270,17 @@ theoremₛ Er_graph_d.mem_system_l
   have hnX := fs.transitive ω fs.omega_mem n hn
   have hq := fs.functions m n q hm (fs.transitive n hnX) fq
   obtain_dep ⟨t,ht,ft,ts⟩ := sc_reindex_l hZF parent.omega fs.transitive mx theory hmX hnX hκ hq hE fq ds es
-  have coord := er_coord_mem_l (ZF.modelsKP hZF) fs mx hκ hL zs hm hn fq fb factor ds es hD hE ht ft ts
+  haveₛ coord := er_coord_mem_l via [mx]
   obtain_dep ⟨D',E',t',g',old,hg',comp⟩ := graph.lift_l hZF.1 pu pv edge hg
   obtain ⟨rfl,rfl,rfl⟩ := old.unique_l hZF numbers ext ξ ⟨L,hL⟩ (fs.transitive L hL) inj coord
-  obtain_dep ⟨o,C₀,S₀,ho,component,model,hB⟩ := ep_at_model_l hZF components (graph.at_l hu pu)
+  obtain_dep ⟨o,C₀,S₀,ho,component,model,hB⟩ := fillₛ ep_at_model_l via [graph.at_l hu pu]
   obtain_dep ⟨m',D₀,U₀,G₀,q₀,C₁,S₁,_,fa,space,_,_,quotient⟩ := component
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I quotient.code model
   have fg := quotient.map.functions g (quotient.map.member_family_l I hB hg)
   have eq := fa.domain_eq_l hZF.1 factor.1
   subst m'
   exact_pack ⟨m,n,q,g',hm,hn,fq,fb,factor,hg',
-    ep_pull_of_comp_l ds es ft ((show Ep_fun_d κ Y m g from ⟨D₀,space,fg⟩).at_l hZF.1 ds) ts comp⟩
+    (fillₛ ep_pull_of_comp_l via [(show Ep_fun_d κ Y m g from ⟨D₀,space,fg⟩).at_l hZF.1 ds])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -325,20 +325,20 @@ theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
       have actual := edge
       obtain_dep ⟨m, n, q, _, _, hm, hn, fq, fb, factor, _⟩ := actual
       have hab := (h.order_spec a b).mpr ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩
-      exact_pack ⟨hu, hv, a, b, B, C, pu, pv, hab, by balance [Iff.mpr, arrow]⟩
-    · chaseₛ [h.arrows]
+      balance [Iff.mpr]
+    · balance via [h.arrows]
   · intro a b hab
     obtain_dep ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
     obtain_dep ⟨_, _, _, inj⟩ := (h.indices b).mp hb
     obtain_dep ⟨_, hz⟩ := h.codes
-    obtain_dep ⟨o₀, _, ha₀⟩ := hz.2.1 a ha
-    obtain_dep ⟨o₁, _, hb₁⟩ := hz.2.1 b hb
+    chaseₛ [hz] at a as ⟨o₀, _, ha₀⟩
+    chaseₛ [hz] at b as ⟨o₁, _, hb₁⟩
     obtain_dep ⟨j, C₀, W₀, C₁, W₁, mc₀, mc₁, _, hj, _, js, lift⟩ :=
-      ep_map_l hZF source family coherent hm hn fq fb inj factor (h.components a o₀ ha₀) (h.components b o₁ hb₁)
+      (fillₛ ep_map_l via [h.components a o₀ ha₀, h.components b o₁ hb₁])
     obtain_dep ⟨D, E, t, coord, same, pull⟩ := er_arrow_mem_l hZF source.omega fs mx theory hκ hL numbers zs hm hn fq fb inj factor
     refine_pack ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, ha₀, hb₁, mc₀, mc₁, hj,
       fun B C => (js B C).trans (and_congr_right fun _ => and_congr_right fun _ => (same B C).symm),
       D, E, t, coord, fun B C hBC f hf => ?_⟩
-    chaseₛ
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

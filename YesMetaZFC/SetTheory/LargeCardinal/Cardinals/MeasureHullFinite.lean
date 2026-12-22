@@ -18,8 +18,7 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
     ∀ n, M.mem n ω → M.mem n X ∧ ∀ f, Fn0_d n X f → M.mem f X := by
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
   let φ : UnarySchema 1 := {
-    code := closedₛ .conj (.mem .newest (.bound 1))
-      (.forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 2)))) }
+    code := closedₛ set! (A B) ⟪A ∈ B ∧ ∀ F, ⌜fn0_m⌝ₚ(A, B, F) → F ∈ B⟫ }
   have read n : φ.denote ρ n ↔ M.mem n X ∧ ∀ f, Fn0_d n X f → M.mem f X := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1]
@@ -31,7 +30,7 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
   apply (read n).mp
   refine_balance [hω.induction, (ZF.separation_exists_d hZF φ ρ ω)]
   · intro e he
-    have heX := mh_empty_mem_l hZFC hω hχ.isLimitOrdinal hH model sub elem he
+    haveₛ heX := mh_empty_mem_l via [hχ.isLimitOrdinal]
     refine (read e).mpr ⟨heX, fun f hf => ?_⟩
     have empty x (hx : M.mem x f) : False := by
       balance [he] via [hf.1 x hx]
@@ -40,13 +39,13 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
     obtain_dep ⟨hnX, finite⟩ := (read n).mp ih
     have succ x : M.mem x m ↔ M.mem x n ∨ x = n := (hs x).trans
       (or_congr Iff.rfl ⟨fun h => hZF.1.eq_of_same_members x n h, fun h => h ▸ fun _ => Iff.rfl⟩)
-    obtain_dep ⟨m', hm'X, hm'⟩ := mh_insert_l hZFC hω hχ hωχ hH model sub elem hnX hnX
+    obtain_dep ⟨m', hm'X, hm'⟩ := fillₛ mh_insert_l via []
     have eqm := hZF.1.eq_of_same_members m' m fun x => (hm' x).trans (succ x).symm
     refine (read m).mpr ⟨eqm ▸ hm'X, fun f hf => ?_⟩
     obtainₛ t, cut := ⟪f ↾ n⟫ using I
     have ht := fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf) (fun i hi => (hs i).mpr (Or.inl hi)))
-    obtain_dep ⟨a, haX, hna⟩ := hf.2.1 n hs.predecessor_mem
+    chaseₛ [hf] at n as ⟨a, haX, hna⟩
     obtain_dep ⟨p, hpX, hp⟩ := mh_kpair_l hZFC hω hχ hωχ hH model sub elem hnX haX
     obtain_dep ⟨g, hgX, hg⟩ := mh_insert_l hZFC hω hχ hωχ hH model sub elem (finite t ht) hpX
     have eq : g = f := hZF.1.eq_of_same_members g f fun z => by

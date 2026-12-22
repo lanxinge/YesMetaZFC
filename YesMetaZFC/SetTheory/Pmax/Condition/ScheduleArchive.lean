@@ -41,9 +41,9 @@ theoremₛ co_history_scheduled_successor_l
       (∀ B, Co_seed_request_d S E G ξ k J B → M.mem B U) ∧
       ∀ B y, M.mem B X → M.MemberSubset B k → Rd_entry_d B y g → (M.mem k y ↔ M.mem B U) := by
   obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero ξ hα.predecessor_mem)
-  have map := diag.elementary z ξ p c₀ X₀ R₀ d X R zp zc xd root.model.1 src.1
-  obtain_dep ⟨k,J,P,kk,jj,_,row⟩ := root.image_l Z hw tr src map
-  obtain_dep ⟨A,Ap,Aj,only,selected⟩ := choose p k J P zp kk jj row
+  haveₛ map := diag.elementary via [root.model.1, src.1]
+  obtain_dep ⟨k,J,P,kk,jj,_,row⟩ := fillₛ root.image_l via []
+  obtain_dep ⟨A,Ap,Aj,only,selected⟩ := fillₛ choose via []
   obtain_dep ⟨β,T',Q',G',H',U,Y,a,W,g,k',hβ,out,lin,ss,ll,qr,gr,hr,qa,ga,AU,yt,tgt,cy,kg,grow,fix,read⟩ :=
     (fillₛ co_history_seed_successor_l via
       [row.kp, row.power_mem, row.limit, row.bounded, row.theory, row.uniform, row.power, row.ideal, row.normal])

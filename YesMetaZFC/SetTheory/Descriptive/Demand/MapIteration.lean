@@ -34,11 +34,11 @@ theoremₛ iv_unique_l (hZF) {ω X F a n b c} (hω)
   obtain_dep ⟨G, hG, hc⟩ := k
   have all : ∀ n, M.mem n ω → ∀ x y, M.PairMember I n x H → M.PairMember I n y G → x = y := by
     apply hω.induction
-    · obtainₛ C, hC := ⟪n ∈ ω | ∀ x y, ⟨n, x⟩[_] ∈ H → ⟨n, y⟩[_] ∈ G → x = y⟫ using I
+    · letₛ C := ⟪n ∈ ω | ∀ x y, ⟨n, x⟩[_] ∈ H → ⟨n, y⟩[_] ∈ G → x = y⟫ using I
       exact ⟨C, hC⟩
-    · chaseₛ [hH.1.1, hH.2, hG.1.1, hG.2]
+    · balance via [hH.1.1, hH.2, hG.1.1, hG.2]
     · intro n hn ih m hm x y hx hy
-      obtain_dep ⟨u, _, hu⟩ := hH.1.2.2 n hn
+      chaseₛ [hH.1] at n as ⟨u, _, hu⟩
       chaseₛ [hG.1.2, hf, hH.2, hG.2]
   balance [all, hH.1.input_mem_of_pairMember]
 
@@ -57,12 +57,12 @@ theoremₛ iv_succ_l (hZF) {ω X F a n m b} (hω)
     Iv_d I ω X F a m b ↔ ∃ c, Iv_d I ω X F a n c ∧ M.PairMember I c b F := by
   constructor
   · rintro ⟨H, hH, hb⟩
-    obtain_dep ⟨c, _, hc⟩ := hH.1.2.2 n hn
+    chaseₛ [hH.1] at n as ⟨c, _, hc⟩
     exact ⟨c, ⟨H, hH, hc⟩, by balance [hH.2.2]⟩
   · rintro ⟨c, ⟨H, hH, hc⟩, hcb⟩
     obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
-    obtain_dep ⟨b', _, hb⟩ := hH.1.2.2 m hmω
+    chaseₛ [hH.1] at m as ⟨b', _, hb⟩
     exact ⟨H, hH, hf.2 c b' b (hH.2.2 n m c b' hm hc hb) hcb ▸ hb⟩
 
 /-- 用 F∘H 移动整个内部轨道，得到剥去首步的后继方程。 -/
@@ -75,13 +75,13 @@ theoremₛ iv_shift_l (hZF) {ω X F a a' n m b} (hω)
     have it : It_d I ω X F a' G := by
       refine ⟨hG, fun z hz => (eg z a').mpr ⟨hH.1.input_mem_of_pairMember (hH.2.1 z hz), a, hH.2.1 z hz, haa⟩, ?_⟩
       intro i j x y hij hx hy
-      chaseₛ [hf.1, hH.2]
-    obtain_dep ⟨c, _, hc⟩ := hH.1.2.2 n hn
+      balance via [hf.1, hH.2]
+    chaseₛ [hH.1] at n as ⟨c, _, hc⟩
     exact ⟨G, it, (eg n b).mpr ⟨hn, c, hc, by balance [hH.2.2]⟩⟩
   refine ⟨shift, fun h => ?_⟩
   obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
   have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
-  obtain_dep ⟨c, hc⟩ := iv_exists_l I hZF hω hf (hf.input_mem_of_pairMember haa) hmω
+  obtainₛ c from iv_exists_l I hZF hω hf (hf.input_mem_of_pairMember haa) hmω
   exact iv_unique_l I hZF hω hf.1 (shift hc) h ▸ hc
 
 end YesMetaZFC.SetTheory.Descriptive

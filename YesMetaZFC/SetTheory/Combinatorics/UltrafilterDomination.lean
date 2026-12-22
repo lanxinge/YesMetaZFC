@@ -24,7 +24,7 @@ set_predicate Ev_pi_base_d / ev_pi_base_m (ω p B) in M using I :=
   ⟪(∀ A ∈ B, A ⊆ ω ∧ ¬ finite_sat_l(ω, A)) ∧ ∀ T ∈ p, ∃ A ∈ B, Fe_subset_d(ω, A, T)⟫
 
 theoremₛ ev_compare_set_l (h : M.Models ZF) (ω f g : M.Domain) : ∃ T, Ev_compare_set_d I ω f g T := by
-  obtainₛ T, hT := ⟪i ∈ ω | Ev_compare_d(f, g, i)⟫ using I
+  letₛ T := ⟪i ∈ ω | Ev_compare_d(f, g, i)⟫ using I
   exact ⟨T, hT⟩
 
 theoremₛ ev_mod_le_trans_l (h) {ω p f g u} (hw : M.IsOmega ω) (hp : IsFilter_d ω p)
@@ -42,7 +42,7 @@ theoremₛ ev_mod_le_trans_l (h) {ω p f g u} (hw : M.IsOmega ω) (hp : IsFilter
   subst b'
   refine (tt i).mpr ⟨iw, a, c, ia, ic, ?_⟩
   rcases ab with ab | rfl <;> rcases bc with bc | rfl
-  · exact Or.inl ((o.mem (gu.output_mem_of_pairMember ic)).transitive b bc a ab)
+  · exact Or.inl ((o.mem (by chaseₛ)).transitive b bc a ab)
   · exact Or.inl ab
   · exact Or.inl bc
   · exact Or.inr rfl
@@ -54,15 +54,15 @@ theoremₛ ev_mod_le_of_eventual_l (h) {ω P p f g} (hw)
     (le : Ev_le_d I ω f g) : Ev_mod_le_d I ω p f g := by
   let K := ZF.modelsKP h
   obtain ⟨n, nw, le⟩ := le
-  obtainₛ D, hD := ⟪z ∈ ω | z ∉ n⟫
+  letₛ D := ⟪z ∈ ω | z ∉ n⟫
   have nw' := hw.transitive K n nw
   have dp := (maximal_decides_d K hP hp nw' hD).resolve_left
     (free n ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩)
-  obtain ⟨T, hT⟩ := ev_compare_set_l I h ω f g
+  obtainₛ T from ev_compare_set_l I h ω f g
   refine ⟨T, hp.1.2.2.1 D T dp (fun i hi => ?_) (fun i hi => ((hT i).mp hi).1), hT⟩
   obtain ⟨iw, hin⟩ := (hD i).mp hi
-  obtain ⟨a, _, ia⟩ := ff.2.2 i iw
-  obtain ⟨b, _, ib⟩ := gf.2.2 i iw
+  chaseₛ [ff] at i as ⟨a, _, ia⟩
+  chaseₛ [gf] at i as ⟨b, _, ib⟩
   exact (hT i).mpr ⟨iw, a, b, ia, ib, by balance [le]⟩
 
 /-- 若 π 基和模滤子共尾族同被 μ < d 控制，则两个小族不能同时存在。 -/
@@ -77,7 +77,7 @@ theoremₛ ev_small_pi_obstruction_l (Z : M.Models ZFC) {ω N d μ p Bases H} (h
   obtain ⟨g, gn, _, large⟩ := ev_canjar_step_l I Z hw hN hd μd μi bs hs base.1 dom.1
   obtain ⟨f, hf, T, tp, ht⟩ := dom.2 g gn
   obtain ⟨B, hb, F, ff, cover⟩ := base.2 T tp
-  obtainₛ D, hD := ⟪z ∈ F | z ∈ ω⟫
+  letₛ D := ⟪z ∈ F | z ∈ ω⟫
   have dw : M.MemberSubset D ω := fun x hx => ((hD x).mp hx).2
   obtain ⟨n, nw, dn⟩ := (fe_fin_iff_bound_l I h hw dw).mp (ZF.finite_subset_l I h ff (fun x hx => ((hD x).mp hx).1))
   obtain ⟨k, kb, nk, high⟩ := large B hb f hf n nw

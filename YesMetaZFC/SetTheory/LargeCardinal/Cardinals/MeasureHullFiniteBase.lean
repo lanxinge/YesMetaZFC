@@ -17,7 +17,7 @@ theoremₛ mh_delta_witness_l (hZF : M.Models ZF) {ω c d H R X S}
     (φ : Delta0UnarySchema n) (ρ : Env M n) (hp : ∀ i, M.mem (ρ.bound i) X)
     {a} (ha : M.mem a H) (truth : φ.toUnarySchema.denote ρ a) :
     ∃ b, M.mem b X ∧ φ.toUnarySchema.denote ρ b := by
-  obtain_dep ⟨e, he⟩ := sub.target.2.1
+  obtainₛ e from sub.target.2.1
   let L := smdl_structure_l I (R := R) model.1.2.1
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let σ : Env L n := ⟨fun i => ⟨ρ.bound i, sub.subset _ (hp i)⟩, fun _ => ⟨e, sub.subset e he⟩⟩
@@ -27,8 +27,8 @@ theoremₛ mh_delta_witness_l (hZF : M.Models ZF) {ω c d H R X S}
     apply Iff.trans _ (UnarySchema.denote_iff φ.toUnarySchema ρ b.val).symm
     exact (smem_delta_image_l I model ht φ.delta0 (σ.push b)).trans
       (Formula.closed_env_l φ.code.erase φ.code.closed (ρ := image_env_l Subtype.val (σ.push b)) (η := ρ.push b.val)
-        (funext (Fin.cases rfl (fun _ => rfl))))
-  obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ.toUnarySchema σ τ (fun _ => rfl)
+        (by rowₛ))
+  obtainₛ b from selem_witness_l I hZF hω sub elem φ.toUnarySchema σ τ (fun _ => rfl)
     ⟨⟨a, ha⟩, (read ⟨a, ha⟩).mpr truth⟩
   exact ⟨b.val, b.property, (read ⟨b.val, sub.subset b.val b.property⟩).mp hb⟩
 
@@ -45,17 +45,17 @@ theoremₛ mh_pair_l {ω χ c d H R X S a b}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (ha : M.mem a X) (hb : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
-  obtain_dep ⟨p, hpH, hp⟩ := (sc_h_algebra_l hZFC hω hχ hωχ hH).pair a b (sub.subset a ha) (sub.subset b hb)
-  let φ : Delta0UnarySchema 2 := { code := closedₛ pair0_m .newest (.bound 2) (.bound 1), delta0 := deltaₛ pair0_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a), fun _ => a⟩
+  obtain_dep ⟨p, hpH, hp⟩ := (fillₛ sc_h_algebra_l via []).pair a b (sub.subset a ha) (sub.subset b hb)
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (p y x) ⟪⌜pair0_m⌝ₚ(p, x, y)⟫, delta0 := deltaₛ pair0_delta_l .. }
+  let ρ := envₛ[b, a]
   have sat x : φ.denote ρ x ↔ Pair_d M x a b := readₛ pair0_sat_l hZF.1 ..
   obtain_dep ⟨q, hqX, hq⟩ := mh_delta_witness_l I hZF hω (ZF.h_transitive_l I hZF hH) model sub elem φ ρ
-    (Fin.cases hb (fun _ => ha)) hpH ((sat p).mpr hp)
-  exact ⟨q, hqX, (sat q).mp hq⟩
+    (by rowₛ) hpH ((sat p).mpr hp)
+  balance via []
 
 theoremₛ mh_union_l ..
     (hω hχ hωχ hH model sub elem ha) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
-  obtain_dep ⟨p, hpH, hp⟩ := (sc_h_algebra_l hZFC hω hχ hωχ hH).union a (sub.subset a ha)
+  obtain_dep ⟨p, hpH, hp⟩ := (fillₛ sc_h_algebra_l via []).union a (sub.subset a ha)
   let φ : Delta0UnarySchema 1 := {
     code := closedₛ rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest
     delta0 := deltaₛ rd_graph_delta_l .. }
@@ -64,7 +64,7 @@ theoremₛ mh_union_l ..
     readₛ rd_graph_sat_l (ZF.modelsKP hZF) (ρ.push q) .union (.bound 1) (.bound 1) (.bound 1) .newest
   obtain_dep ⟨q, hqX, hq⟩ := mh_delta_witness_l I hZF hω (ZF.h_transitive_l I hZF hH) model sub elem φ ρ
     (fun _ => ha) hpH ((read p).mpr hp)
-  exact ⟨q, hqX, (read q).mp hq⟩
+  balance via []
 
 theoremₛ mh_insert_l {ω χ c d H R X S A a}
     (hω hχ hωχ hH model sub elem)
@@ -72,7 +72,7 @@ theoremₛ mh_insert_l {ω χ c d H R X S A a}
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ M.mem x A ∨ x = a := by
   obtain_dep ⟨T, hT, ht⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem ha ha
   obtain_dep ⟨P, hP, hp⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem hA hT
-  obtain_dep ⟨B, hB, hb⟩ := mh_union_l hZFC hω hχ hωχ hH model sub elem hP
+  obtain_dep ⟨B, hB, hb⟩ := fillₛ mh_union_l via [hωχ, sub, hP]
   refine ⟨B, hB, fun x => (hb x).trans ?_⟩
   constructor
   · rintro ⟨t, htP, hx⟩
@@ -93,7 +93,7 @@ theoremₛ mh_kpair_l ..
 theoremₛ mh_empty_mem_l {ω χ c d H R X S e}
     (hω) (hχ : M.IsLimitOrdinal χ) (hH model sub elem)
     (he : ∀ x, ¬ M.mem x e) : M.mem e X := by
-  obtain_dep ⟨a, ha⟩ := sub.target.2.1
+  obtainₛ a from sub.target.2.1
   have heH := ZF.h_subsets_l I hZF hχ hH (sub.subset a ha) e (fun x hx => (he x hx).elim)
   let φ : Delta0UnarySchema 0 := { code := closedₛ Formula.forallMem .newest .falsum, delta0 := deltaₛ .forallMem _ .falsum }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => a⟩

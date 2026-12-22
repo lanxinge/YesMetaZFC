@@ -23,7 +23,7 @@ theoremₛ rd_separation_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
       φ.toUnarySchema.denote η x ↔ φ.toUnarySchema.denote ρ x.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     apply (rt_model_delta_l hu hn φ.delta0 (η.push x)).trans
-    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))
+    exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
   obtain_dep ⟨S, hSC, hs⟩ := rt_definable_l hKP hC hU (fun x hx => ht U hU x hx) hu hn φ.toUnarySchema η
   have hs x : M.mem x S ↔ M.mem x U ∧ φ.toUnarySchema.denote ρ x := (hs x).trans
     ⟨fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mp h⟩, fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mpr h⟩⟩
@@ -46,7 +46,7 @@ theoremₛ rd_bounded_filter_l (hKP) {C B} (hC)
     · exact he ▸ rd_transitive_enclosed_l hKP hC hBC hb
     · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
       obtain_dep ⟨T, hTC, ht, _, hAT⟩ := rd_bounded_enclosed_l hKP hC hBC hb (hρ i).1 (hρ i).2
-      exact ⟨T, hTC, ht, hAT⟩)
+      balance via [])
   exact rd_separation_l hKP hC hc hTC ht φ ρ
     (fun i => hL _ (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩))) (hL B (List.mem_cons_self ..))
 

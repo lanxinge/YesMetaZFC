@@ -18,29 +18,29 @@ theoremₛ accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule
     Acceptance rules (rule.head.eval values) :=
   fillₛ Acceptance.of_rule via [fun i => rule.head.variable_le values (head_variables rule hRule i)]
 
-noncomputable def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
-noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
+noncomputable defₛ termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
+noncomputable defₛ argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
   nodeValue 1 [bound, free, count, listValue (input.map treeValue)]
-noncomputable def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValue 4 [bound, free, treeValue input]
+noncomputable defₛ formulaRow (bound free) (input : Tree) : Nat := nodeValue 4 [bound, free, treeValue input]
 
 theoremₛ variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
     Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) :=
-  TermPrefix.variable_row formulaRules isFree bound free index hLt
+  fillₛ TermPrefix.variable_row .. hLt
 
-theoremₛ application_accept (symbol : FunctionSymbol) (bound free) (input : List Tree)
+theoremₛ application_accept (symbol : FunctionSymbol) (bound free input)
     (hArgs : Acceptance rules (argumentRow bound free (signature.funcDomain symbol).length input)) :
     Acceptance rules (termRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) :=
-  TermPrefix.app_row formulaRules symbol bound free input hArgs
+  by balance [TermPrefix.app_row]
 
 theoremₛ nil_accept (bound free) : Acceptance rules (argumentRow bound free 0 []) :=
-  TermPrefix.nil_row formulaRules bound free
+  by balance [TermPrefix.nil_row]
 
-theoremₛ cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
+theoremₛ cons_accept (bound free count) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
     Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) :=
-  TermPrefix.cons_row formulaRules bound free count head tail hHead hTail
+  by balance [TermPrefix.cons_row]
 
 theoremₛ term_accept {bound free} (input : SetTerm bound free) :
     Acceptance rules (termRow bound.length free.length (SyntaxEncode.term input)) :=

@@ -116,7 +116,7 @@ theoremₛ head_variables (shape : Shape) (h : shape ∈ shapes) : ∀ i, i ∈ 
   have ok : shapes.all (fun a => decide (∀ i, i ∈ a.head.variables)) = true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp ok shape h)
 
-noncomputable def Shape.compile {T : SetTheory} (shape : Shape)
+noncomputable defₛ Shape.compile {T} (shape)
     (syntaxTest transformTest : ObjectCheckedTrace.LocalTest T) : ObjectLocalDecision.Rule T where
   arity := shape.arity
   head := shape.head
@@ -126,18 +126,18 @@ noncomputable def queryChecked (kind : Bool) (code : Nat) : Bool :=
   if kind then check ObjectSyntaxTransform.rules ObjectSyntaxTransform.rank code
   else check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank code
 
-noncomputable def checked (root : Nat) : Bool :=
+noncomputable defₛ checked (root : Nat) : Bool :=
   shapes.any fun shape => (environments root shape.arity).any fun values =>
     (root == shape.head.eval values) && shape.queries.all (fun q => queryChecked q.1 (q.2.eval values))
 
-theoremₛ checked_iff (root : Nat) : checked root = true ↔
+theoremₛ checked_iff (root) : checked root = true ↔
     ∃ shape, shape ∈ shapes ∧ ∃ values : Fin shape.arity → Nat,
       (∀ i, values i ≤ root) ∧ root = shape.head.eval values ∧
       ∀ query, query ∈ shape.queries → queryChecked query.1 (query.2.eval values) = true := by
   simp [checked, List.any_eq_true, mem_environments, List.all_eq_true]
 
 /-- 模式表只消费两项已具体完成的对象测试。 -/
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable defₛ localTest {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) : ObjectCheckedTrace.LocalTest T :=
@@ -146,10 +146,7 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
     (ObjectSyntaxTransform.localTest C S hPower hInfinity)))
 
 
-theoremₛ localTest_checked {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) :
+theoremₛ localTest_checked .. (C S hSuccessor hPower hInfinity) :
     (localTest C S hSuccessor hPower hInfinity).checked = checked := by
   have test (k : Bool) :
       (if k then ObjectSyntaxTransform.localTest C S hPower hInfinity else

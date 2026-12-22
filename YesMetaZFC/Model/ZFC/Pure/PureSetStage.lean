@@ -15,7 +15,7 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .godelPairing => PureGodelPairing.graph
@@ -44,11 +44,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     · cases args
       exact PureSetIterations.hierarchy_functional hℳ
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ symbol)
     (hGraph : interpretation.function symbol = PureArithmeticStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureArithmeticStage.expansion hℳ).function symbol args := by
@@ -86,7 +86,7 @@ theoremₛ closure_specification (hℳ) (source output : Carrier ℳ) :
 
 noncomputable def hierarchySpec : Formula S [] [s] :=
   Nonlogical.BasicSetTheory.transfinite_recursion_spec_at (pre := [s]) Nonlogical.BasicSetTheory.finite_hierarchy_step
-    Nonlogical.BasicSetTheory.empty_set_term (.fvar .here)
+    Nonlogical.BasicSetTheory.empty_set_term vₘ[.here]
 
 /-- 原 ω 递归规格逐字对应函数、定义域、初值及幂集后继方程。 -/
 theoremₛ hierarchy_semantics (hℳ) (sequence : Carrier ℳ) :
@@ -117,7 +117,7 @@ theoremₛ hierarchy_specification (hℳ) :
   apply (hierarchy_semantics hℳ sequence).mpr
   refine ⟨?_,?_,hIteration.2.2.1,?_⟩
   · exact ((realizes hℳ).relation .isFunction (.cons sequence .nil)).mp
-      ((PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons sequence .nil)) (.fvar .here)).mpr hIteration.1)
+      ((PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons sequence .nil)) vₘ[.here]).mpr hIteration.1)
   · have hDomain := (PureRelationCoordinates.domain_correct _ sequence).mp
       (((realizes hℳ).function .domain (.cons sequence .nil) _).mpr rfl)
     exact extensionality hℳ _ _ (fun input => (hDomain input).trans (hIteration.2.1 input).symm)

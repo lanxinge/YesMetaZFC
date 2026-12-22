@@ -54,7 +54,7 @@ theoremₛ rth_fetch_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : 
   exact ⟨fun ⟨v,h⟩ => ⟨_,fun j => (v j).property,(read v).mp h⟩,
     fun ⟨v,h,p⟩ => ⟨fun j => ⟨v j,h j⟩,(read _).mpr p⟩⟩
 
-theoremₛ rth_fetch_iff_l (tr : M.TransitiveSet X)
+theoremₛ rth_fetch_iff_l (tr)
     (px : M.mem p X) (bx : M.mem b X) (qx : M.mem q X) (tx : M.mem T X)
     (tag : Rd_quad_d u p b q T) (arg : Rd_quad_d p r i s z) (key : KPair_d M z F t) :
     Rth_fetch_d X x u ↔ M.mem r b ∧ Rd_entry_d r t T ∧
@@ -74,9 +74,9 @@ theoremₛ rth_fetch_iff_l (tr : M.TransitiveSet X)
 
 variable {E : M.Domain}
 /-- 外层只需 κ 处的一张完整表。内层只用 ω 处的表构造正向见证。 -/
-theoremₛ Rth_correct_d.column_l (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
-    (tr : M.TransitiveSet X) (cl : Rd_closed_d X) (tx : M.MemberSubset θ X)
-    (hs : Spred_d I c X A R) (kt : M.mem κ θ)
+theoremₛ Rth_correct_d.column_l (hw) (ot : M.IsOrdinal θ)
+    (tr cl) (tx : M.MemberSubset θ X)
+    (hs) (kt : M.mem κ θ)
     (prev : Rth_project_d θ X D ρ) (wr : M.mem ω ρ) (next : Rth_next_d k ω c X θ D ρ G)
     (full : Rth_full_d X G κ) (good : Rth_correct_d k X R θ E F m t n D)
     (fx : M.mem F X) (tc : M.mem t X) (mw : M.mem m ω) (rm : M.mem r m) (rn : M.MemberSubset r n)
@@ -91,11 +91,11 @@ theoremₛ Rth_correct_d.column_l (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
   have rw' := (hw.isOrdinal k).transitive m mw r rm
   have iw := (hw.isOrdinal k).transitive δ dw i ib
   have fn := (space s).mp se
-  have sx := rd_finite_seq_mem_l Z hw cl tc dw fn
+  haveₛ sx := rd_finite_seq_mem_l via []
   obtain_dep ⟨z,zx,key⟩ := cl.pair_l k fx tc
   obtain_dep ⟨p,arg⟩ := rd_quad_exists_l k r i s z
   have px := arg.closed_l k cl (wx _ rw') (wx _ iw) sx zx
-  obtain_dep ⟨v,vx,query⟩ := rth_fetch_query_l Z hw tr cl wx hs
+  obtain_dep ⟨v,vx,query⟩ := fillₛ rth_fetch_query_l via []
   obtain_dep ⟨Q,qx,tab⟩ := full p px
   obtain_dep ⟨W,wX,cut⟩ := cl.exists_l k .fiber qx vx qx
   refine ⟨W,wX,fun x => (cut x).trans ((query.next_l cl rx next tab (ot.mem kt) kx).trans
@@ -107,7 +107,7 @@ theoremₛ Rth_correct_d.column_l (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
     have ye := (space y).mpr (up.function_l I fn ib (kx x xk))
     exact ⟨y,up,(good r rm rn y ye q qX par b (rt b br) rb T hit).mp yes⟩
   · rintro ⟨y,up,yes⟩
-    have yf := up.function_l I fn ib (kx x xk)
+    haveₛ yf := up.function_l via [kx x xk]
     have yx := rd_finite_seq_mem_l Z hw cl tc dw yf
     obtain_dep ⟨q,qX,par⟩ := rth_arg_l k cl fx yx tc
     obtain_dep ⟨T,Tx,hit⟩ := prev.2 ω wr q qX

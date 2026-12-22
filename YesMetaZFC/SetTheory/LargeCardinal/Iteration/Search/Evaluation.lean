@@ -51,7 +51,7 @@ theoremₛ Itp_eval_d.row_l (ij : M.mem i J) (ib : M.mem i B) (src : Itp_node_d 
   · rintro ⟨_,t,_,key,u,tu,ua⟩
     exact ⟨u,I.unique key tag ▸ tu,ua⟩
   · rintro ⟨u,su,ua⟩
-    exact ⟨xv,s,(lim.projection.bound_l su).1,tag,u,su,ua⟩
+    balance [lim.projection.bound_l]
 
 omit k in
 theoremₛ Itp_eval_d.name_l (sa : Rd_entry_d s a w) (tag : KPair_d M s i x) :
@@ -60,24 +60,23 @@ theoremₛ Itp_eval_d.name_l (sa : Rd_entry_d s a w) (tag : KPair_d M s i x) :
   obtain ⟨sx,ay⟩ := comp.1.bound_l sa
   have iu := (sys.tags.projection.bound_l ((sys.tags.index _ _ _ tag).mpr sx)).2
   obtain ⟨ij,ib⟩ := (cut.nodes _).mp iu
-  exact ⟨ij,ib,sys.tags.at_l sx tag,ay⟩
+  balance [sys.tags.at_l]
 
 omit k in
-theoremₛ Itp_eval_d.value_l (ij : M.mem i J) (ib : M.mem i B)
-    (tag : KPair_d M s i x) (at' : Ep_at_d O i x) : ∃ a, Rd_entry_d s a w := by
+theoremₛ Itp_eval_d.value_l (ij ib tag) (at' : Ep_at_d O i x) : ∃ a, Rd_entry_d s a w := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,_,_,comp⟩ := run
   have sx := (sys.tags.nodes s).mpr ⟨i,x,(cut.nodes _).mpr ⟨ij,ib⟩,tag,at'⟩
-  exact (comp.1.2.1 s sx).imp fun _ h => h.2
+  balance [comp.1.2.1]
 
 omit k in
-theoremₛ Itp_eval_d.unique_l (sa : Rd_entry_d s a w) (sb : Rd_entry_d s b w) : a = b := by
+theoremₛ Itp_eval_d.unique_l (sa) (sb : Rd_entry_d s b w) : a = b := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,comp⟩ := run
   balance [comp.1.2.2] via [comp.1.bound_l]
 
 omit k in
 theoremₛ Itp_eval_d.arrow_l (sj : M.mem j J) (jb : M.mem j B)
-    (at' : Ep_at_d O j y) (tag : KPair_d M s i x) (key : KPair_d M t j y)
-    (edge : It_arrow_d G i j x y) (sa : Rd_entry_d s a w) : Rd_entry_d t a w := by
+    (at' : Ep_at_d O j y) (tag) (key : KPair_d M t j y)
+    (edge : It_arrow_d G i j x y) (sa) : Rd_entry_d t a w := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,comp⟩ := run
   have sx := (comp.1.bound_l sa).1
   have tx := (sys.tags.nodes t).mpr ⟨j,y,(cut.nodes _).mpr ⟨sj,jb⟩,key,at'⟩

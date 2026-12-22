@@ -25,7 +25,7 @@ theoremₛ co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z} {A₀}
     (force : Some_check_forces_d B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
       (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i)) : Co_pmax_max_d CM ω Ω z B₀ A₀ ψ := by
   obtain_dep ⟨_,U,_,_,reg,_,hU,_⟩ := d.woodin
-  have up := ZF.v_mono_l I Z rank hU (reg.isCardinal.1.transitive.memberSubset ξη)
+  haveₛ up := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset ξη]
   have bu := up B bV
   have ru := up R rV
   obtain_dep ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
@@ -49,7 +49,7 @@ theoremₛ co_pmax_max_local_l ..
       (Some_check_forces_d B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
         (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i) → Co_pmax_max_d CM ω Ω z B₀ A₀ ψ) := by
   have la := (lr_iff_l Z ⟨baire,tc⟩ A₀.val).mp A₀.property
-  obtain ⟨d,ξη⟩ := co_family_budget_above_l CM hw hΩ hΛ ξΛ cof Λm meas (wf.apply m) baire tc la sub
+  obtain ⟨d,ξη⟩ := fillₛ co_family_budget_above_l via [hΩ, ξΛ, wf.apply m]
   exact ⟨d,ξη,by balance [co_pmax_max_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -21,12 +21,12 @@ theoremₛ Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t} (hw : M.IsOmega 
     obtain_dep ⟨_, _, _, _, _, _, ⟨D, X, V, tx, mouse, _⟩, _⟩ := h
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l ty tx
     exact mouse
-  obtain_dep ⟨S, hS⟩ := ZF.tc_exists_l (kp_pair_l k) Z t
+  obtainₛ S from ZF.tc_exists_l (kp_pair_l k) Z t
   obtain ⟨hE, hY, hU⟩ := rd_triple_mem_l ty hS.1 hS.2.1
   have known {x : M.Domain} (hx : M.mem x S) := Relative.la_transitive_l S K₀ hS.1 (Relative.la_seed_l S K₀) hx
   obtain ⟨cκ, cC, cW⟩ := Relative.la_measure_iterate_l Z hS.1 (known hE) (known hY) (known hU)
     (dj_stage0_iff_l.mp m.1) m.2.1 iterate
-  have cV := Relative.la_closed_l S K₀ .triple cκ cC cW (rd_triple_value_l Z.1 cv)
+  haveₛ cV := Relative.la_closed_l via [rd_triple_value_l Z.1 cv]
   exact Dj_mouse_construct_d.mono_l Z ⟨S, hS, cV⟩ recovered
 
 theoremₛ Dj_mouse_lt_d.nesting_l (Z) {ω s t x} (hw h) (hx : Dj_mouse_construct_d s x) : Dj_mouse_construct_d t x :=
@@ -38,7 +38,7 @@ theoremₛ dj_mouse_compare_l (Z : M.Models ZFC) {ω s t} (hw)
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     s = t ∨ Dj_mouse_lt_d k ω s t ∨ Dj_mouse_lt_d k ω t s := by
   let Z₀ := ZFC.models_zf_l Z
-  obtainₛ B, hB := ⟪{s, t}⟫
+  letₛ B := ⟪{s, t}⟫
   have mice x (hx : M.mem x B) := ((hB x).mp hx).elim (fun eq => eq.symm ▸ hs) (fun eq => eq.symm ▸ ht)
   obtain_dep ⟨R, order, read⟩ := dj_mouse_wellorder_l Z hw mice
   exact (order.linear.2.2 s ((hB s).mpr (.inl rfl)) t ((hB t).mpr (.inr rfl))).imp

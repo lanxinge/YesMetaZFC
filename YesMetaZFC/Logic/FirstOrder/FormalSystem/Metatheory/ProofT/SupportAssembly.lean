@@ -25,17 +25,17 @@ noncomputable def predicate {free : SetContext} : (kind : Kind) →
   | .symmetricDifference, .cons left (.cons right .nil) => symmetric_difference_predicate left right
   | .inductiveCore, .cons source .nil => inductive_core_predicate source
 
-noncomputable def openAxiom (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
+noncomputable defₛ openAxiom (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
   (predicate kind parameters.args).separation_open_axiom
 
-noncomputable def sentence (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetSentence :=
+noncomputable defₛ sentence (kind parameters) : SetSentence :=
   (predicate kind parameters.args).separation_axiom
 
 /-- 每个族只有一份固定开放公式，其自由槽恰好是原证书中的项参数。 -/
-noncomputable def template (kind : Kind) : SetOpenFormula (List.replicate kind.arity SetSort.set) :=
+noncomputable defₛ template (kind) : SetOpenFormula (List.replicate kind.arity SetSort.set) :=
   (predicate kind (SyntaxEncode.substitutionArguments _ VariableSubstitution.freeId)).separation_open_axiom
 
-noncomputable def instantiate (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
+noncomputable defₛ instantiate (kind parameters) : SetOpenFormula parameters.free :=
   (template kind).substituteFree (SyntaxDecode.substitution parameters.args)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly

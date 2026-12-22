@@ -25,12 +25,12 @@ theoremₛ ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν} (hω : M.IsOmega ω) 
     have base (hp : (∀ x, ¬ M.mem x v) ∨ M.IsLimitOrdinal v) : ∃ n, Ot_tail_d I ω n v :=
       ⟨e, heω, v, hv, hp, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩
     rcases hv.classify hZF.1 with empty | ⟨u, _, next⟩ | limit
-    · exact base (.inl empty)
+    · balance [base]
     · obtain_dep ⟨n, hn, a, ha, ord, sum⟩ := ih u next.predecessor_mem
       obtain_dep ⟨m, step, hm⟩ := hω.1.2 n hn
       exact ⟨m, hm, a, ha, ord, (ZF.ordinalAddition_successor_iff hZF I
         (hω.members_areOrdinals (ZF.modelsKP hZF) n hn) step).mpr ⟨u, sum, next⟩⟩
-    · exact base (.inr limit)
+    · balance [base]
 
 /-- 同一有限尾长不可能在同一个相邻极限区间中出现两次。 -/
 theoremₛ ZF.ot_tail_gap_l (hZF) {ω n ν μ k β} (hω)
@@ -40,7 +40,7 @@ theoremₛ ZF.ot_tail_gap_l (hZF) {ω n ν μ k β} (hω)
   obtain_dep ⟨hn, a, ha, za, sa⟩ := low
   obtain_dep ⟨_, b, hb, zb, sb⟩ := high
   have on := hω.members_areOrdinals kp n hn
-  have om := ZF.ordinalAddition_isOrdinal hZF I hb on sb
+  haveₛ om := ZF.ordinalAddition_isOrdinal via [hb]
   have ab : M.mem a b := by
     rcases KP.ordinal_trichotomy_l kp ha hb with eq | ab | ba
     · subst b

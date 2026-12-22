@@ -43,7 +43,7 @@ theoremₛ ds_append_sub_l (hE : Extensional M) {ω s t n X f a}
       subst i
       exact ht.source.2.2.1.2 n a x ht.last_value hx ▸ hfa
   obtain_dep ⟨q, hq, hqf⟩ := hfx
-  exact (I.unique hc hq).symm ▸ hqf
+  balance [I.unique]
 
 /-- 内部逐项延长链在第 n 步恰有长度 n。 -/
 theoremₛ ds_path_length_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
@@ -54,7 +54,7 @@ theoremₛ ds_path_length_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω
       M.PairMember I j t H → Step_d I ω s t) :
     ∀ n, M.mem n ω → ∀ s, M.PairMember I n s H → M.IsSetFunctionFromTo I s n X := by
   apply hω.induction (fun n => ∀ s, M.PairMember I n s H → M.IsSetFunctionFromTo I s n X)
-  · obtainₛ A, hA := ⟪n ∈ ω | ∀ s, ⟨n, s⟩[_] ∈ H → s :[_] n ⟶ X⟫ using I
+  · letₛ A := ⟪n ∈ ω | ∀ s, ⟨n, s⟩[_] ∈ H → s :[_] n ⟶ X⟫ using I
     exact ⟨A, hA⟩
   · intro o ho s hs
     have eo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
@@ -62,13 +62,13 @@ theoremₛ ds_path_length_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω
     subst s o
     balance [ds_empty_fun_l]
   · intro n hn ih j hj t ht
-    obtain_dep ⟨s, _, hs⟩ := hH.2.2 n hn
+    chaseₛ [hH] at n as ⟨s, _, hs⟩
     obtain_dep ⟨a, k, m, h⟩ := hnext n j s t hj hs ht
     have em := h.prefix_sequence.2.2.2.eq hZF.1 (ih s hs).2.1
     subst m
     have ek := Structure.SuccessorOf.eq hZF.1 h.length_successor hj
     subst k
-    obtain_dep ⟨r, _, hr⟩ := hT t (hH.output_mem_of_pairMember ht)
+    obtain_dep ⟨r, _, hr⟩ := hT t (by chaseₛ)
     have er := hr.2.1.eq hZF.1 h.source.2.2.2
     exact er ▸ hr
 
@@ -78,11 +78,11 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
       M.IsSetFunctionFromTo I s n X ∧ M.MemberSubset s f := by
   have len := ds_path_length_l I hZF hω hT hH he hz hnext
   have inc := ZF.cc_increasing_of_successor_l I hZF hω hH (fun i j s t hij hs ht => by
-    obtain_dep ⟨a, n, m, h⟩ := hnext i j s t hij hs ht
-    have em := h.prefix_sequence.2.2.2.eq hZF.1 (len i (hH.input_mem_of_pairMember hs) s hs).2.1
+    obtain_dep ⟨a, n, m, h⟩ := fillₛ hnext via []
+    have em := h.prefix_sequence.2.2.2.eq hZF.1 (len i (by chaseₛ) s hs).2.1
     subst m
     balance [Iff.mp, ds_restrict_iff_l, len, hH.input_mem_of_pairMember,
-      (len j (hH.input_mem_of_pairMember ht) t ht).1, h.prefix_restriction])
+      (len j (by chaseₛ) t ht).1, h.prefix_restriction])
   letₛ f := ⟪⋃(ranₛ(H) as R)⟫
   have sub {i s} (hs : M.PairMember I i s H) : M.MemberSubset s f :=
     fun p hp => (hf p).mpr ⟨s, (hR s).mpr ⟨i, hs⟩, hp⟩
@@ -95,20 +95,20 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
       exact ⟨p, hp, sub hs p hps⟩
   have total i (hi : M.mem i ω) : ∃ x, M.mem x X ∧ M.PairMember I i x f := by
     obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
-    obtain_dep ⟨s, _, hs⟩ := hH.2.2 j hjω
-    obtain_dep ⟨x, hx, hix⟩ := (len j hjω s hs).2.2 i hj.predecessor_mem
+    chaseₛ [hH] at j as ⟨s, _, hs⟩
+    chaseₛ [(len j hjω s hs), hj.predecessor_mem] at i as ⟨x, hx, hix⟩
     exact ⟨x, hx, (pair i x).mpr ⟨j, s, hs, hix⟩⟩
   refine ⟨f, ⟨⟨?_, ?_⟩, fun i => ⟨fun hi => (total i hi).elim fun x hx => ⟨x, hx.2⟩, ?_⟩, total⟩,
-    fun n s hs => ⟨len n (hH.input_mem_of_pairMember hs) s hs, sub hs⟩⟩
+    fun n s hs => ⟨len n (by chaseₛ) s hs, sub hs⟩⟩
   · intro p hp
     obtain_dep ⟨s, hs, hps⟩ := (hf p).mp hp
-    obtain_dep ⟨n, hn⟩ := (hR s).mp hs
-    exact (len n (hH.input_mem_of_pairMember hn) s hn).1.1 p hps
+    obtainₛ n from (hR s).mp hs
+    chaseₛ
   · intro i x y hx hy
     obtain_dep ⟨n, s, hs, hx⟩ := (pair i x).mp hx
     obtain_dep ⟨m, t, ht, hy⟩ := (pair i y).mp hy
-    have hn := hH.input_mem_of_pairMember hs
-    have hm := hH.input_mem_of_pairMember ht
+    chaseₛ as hn : M.mem n ω
+    chaseₛ as hm : M.mem m ω
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | hnm | hmn
     · chaseₛ
     · exact (len m hm t ht).1.2 i x y
@@ -117,7 +117,7 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
         (hy.elim fun p hp => ⟨p, hp.1, by balance [inc, hp.2]⟩)
   · rintro ⟨x, hx⟩
     obtain_dep ⟨n, s, hs, hx⟩ := (pair i x).mp hx
-    have hn := hH.input_mem_of_pairMember hs
+    chaseₛ as hn : M.mem n ω
     balance [hω.transitive, (ZF.modelsKP hZF), ((len n hn s hs).input_mem_of_pairMember hx)]
 
 /-- 给定实际后继函数时，用 ZF 内部迭代构造上述链。 -/
@@ -126,7 +126,7 @@ theoremₛ ds_path_l (hZF) {ω X T F e} (hω hT)
     (hstep : ∀ s t, M.PairMember I s t F → Step_d I ω s t) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ ∀ n, M.mem n ω →
       ∃ s, M.mem s T ∧ M.IsSetFunctionFromTo I s n X ∧ M.MemberSubset s f := by
-  obtain_dep ⟨H, hH, hz, hnext⟩ := ZFC.iterate_l I hZF hω hF het
+  obtain_dep ⟨H, hH, hz, hnext⟩ := fillₛ ZFC.iterate_l via []
   obtain_dep ⟨f,ff,actual⟩ := ds_path_run_l I hZF hω hT hH he hz
     (fun i j s t hj hs ht => hstep s t (hnext i j s t hj hs ht))
   exact ⟨f,ff,fun n hn => (hH.2.2 n hn).elim fun s hs =>
@@ -167,7 +167,7 @@ theoremₛ ds_binary_path_l (hZF) {ω X T e a b} (hω hT he het)
     · balance [fseq_end_rebuild_l, hZF.1]
     · exact (h' ⟨t, ht, ha⟩).elim
     · exact (h ⟨u, hu, ha'⟩).elim
-    · exact fseq_end_rebuild_l I hZF.1 hb hb'
+    · balance [fseq_end_rebuild_l, hZF.1]
   exact ds_path_l I hZF hω hT hF he het (fun s t h =>
     ((((hf s t).mp h).2).2).elim (fun h => ⟨a, h⟩) (fun h => ⟨b, h.2⟩))
 
@@ -206,7 +206,7 @@ theoremₛ tree_branch_l (hZF : M.Models ZF) {ω X S T f} (hω : M.IsOmega ω)
     exact (((ds_restrict_iff_l I hs hf.1).mpr hsf).eq hZF.1 hr).symm ▸ ht
 
 theoremₛ tree_body_exists_l (hKP : M.Models KP) (S B T : M.Domain) : ∃ K, Body_d S B T K := by
-  obtainₛ K, hK := ⟪f ∈ B | ∀ s ∈ S, s ⊆ f → s ∈ T⟫ via₀ hKP
+  letₛ K := ⟪f ∈ B | ∀ s ∈ S, s ⊆ f → s ∈ T⟫ via₀ hKP
   exact ⟨K, hK⟩
 
 theoremₛ tree_body_unique_l (hE : Extensional M) {S B T K L : M.Domain}
@@ -217,7 +217,7 @@ theoremₛ tree_body_unique_l (hE : Extensional M) {S B T K L : M.Domain}
 theoremₛ tree_body_closed_l (hKP) .. (hK) :
     ∃ U, (∀ f, M.mem f U ↔ M.mem f B ∧ ¬ M.mem f K) ∧ Open_d S B U := by
   classical
-  obtainₛ U, hU := ⟪z ∈ B | z ∉ K⟫
+  letₛ U := ⟪z ∈ B | z ∉ K⟫
   refine ⟨U, hU, fun f hf => ((hU f).mp hf).1, fun f hf => ?_⟩
   obtain_dep ⟨hfB, hfK⟩ := (hU f).mp hf
   have bad : ∃ s, M.mem s S ∧ M.MemberSubset s f ∧ ¬ M.mem s T := by
@@ -241,7 +241,7 @@ theoremₛ ktree_unique_l (hE) {S K T U : M.Domain} (h : Ktree_d S K T) (k : Ktr
 theoremₛ tree_of_closed_l (hKP) {S B K U} (hKB : M.MemberSubset K B)
     (hU : ∀ f, M.mem f U ↔ M.mem f B ∧ ¬ M.mem f K) (ho : Open_d S B U) :
     ∃ T, Ktree_d S K T ∧ Tree_d S T ∧ Body_d S B T K := by
-  obtain_dep ⟨T, hT⟩ := ktree_exists_l hKP S K
+  obtainₛ T from ktree_exists_l hKP S K
   refine ⟨T, hT, ⟨fun s hs => ((hT s).mp hs).1, fun s hs t ht hts => ?_⟩, fun f => ⟨?_, ?_⟩⟩
   · obtain_dep ⟨_, f, hf, hsf⟩ := (hT s).mp hs
     exact (hT t).mpr ⟨ht, f, hf, fun p hp => hsf p (hts p hp)⟩
@@ -332,7 +332,7 @@ theoremₛ cons_exists_l (hZF) {ω X z a s n} (hω) (hz : ∀ x, ¬ M.mem x z)
         have ei := hZF.1.eq_of_same_members i n e
         have ej := Structure.SuccessorOf.eq hZF.1 (ei ▸ hji) hk
         exact (KP.mem_irrefl_d (ZF.modelsKP hZF) k (ej ▸ hj)).elim)
-      obtain_dep ⟨x, _, hx⟩ := hs.2.2 i hi
+      chaseₛ [hs] at i as ⟨x, _, hx⟩
       exact ⟨x, (Or.inr ⟨i, hx, hji⟩)⟩
   case unique =>
     intro j _ x y hx hy
@@ -342,16 +342,16 @@ theoremₛ cons_exists_l (hZF) {ω X z a s n} (hω) (hz : ∀ x, ¬ M.mem x z)
     · exact (hz i' (e ▸ hji'.predecessor_mem)).elim
     · exact (hz i (e' ▸ hji.predecessor_mem)).elim
     · have e := Structure.SuccessorOf.predecessor_eq hZF.1
-        (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).mem (hs.input_mem_of_pairMember hi)) hji hji'
-      exact hs.1.2 i x y hi (e.symm ▸ hi')
+        (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).mem (by chaseₛ)) hji hji'
+      balance [hs.1.2]
   case bound =>
     exact fun j x _ hx => hx.elim (fun h => h.2.symm ▸ ha)
-      (fun ⟨_, hi, _⟩ => hs.output_mem_of_pairMember hi)
+      (fun ⟨_, hi, _⟩ => by chaseₛ)
   refine_pack ⟨k, t, hkω, hk, ht, ht.1.1, fun j x => (he j x).trans ?_⟩
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   rcases h with ⟨e, _⟩ | ⟨i, hi, hji⟩
   · exact e.symm ▸ hzK
-  · exact (tree_successor_le_l hZF hω hn (hs.input_mem_of_pairMember hi) hji).elim
+  · exact (tree_successor_le_l hZF hω hn (by chaseₛ) hji).elim
       (fun e => e.symm ▸ hk.predecessor_mem) (fun h => (hk j).mpr (Or.inl h))
 
 /-- 拼接的图包含恰好对应首项相同和尾列包含。 -/
@@ -375,18 +375,18 @@ theoremₛ cons_subset_l (hZF) {ω X z a b s t u v n} (hω hz hn hs)
       · have e := Structure.SuccessorOf.predecessor_eq hZF.1 (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).mem hi) hj hj'
         exact e.symm ▸ hx
     obtain_dep ⟨q, hq, hqt⟩ := hxt
-    exact (I.unique hpx hq).symm ▸ hqt
+    balance [I.unique]
   · rintro ⟨rfl, hst⟩ p hp
     obtain_dep ⟨j, x, hc⟩ := hu.1 p hp
     have hx := (hu.2 j x).mp ⟨p, hc, hp⟩
     have hxt : M.PairMember I j x v := (hv.2 j x).mpr (hx.imp_right
       (fun ⟨i, hi, hij⟩ => ⟨i, lift hst hi, hij⟩))
     obtain_dep ⟨q, hq, hqv⟩ := hxt
-    exact (I.unique hc hq).symm ▸ hqv
+    balance [I.unique]
 
 theoremₛ cons_type_l (hZF) {ω X z a s t n} (hω hz ha hn hs) (ht : Cons_d I z a s t) :
     ∃ k, M.mem k ω ∧ M.SuccessorOf k n ∧ M.IsSetFunctionFromTo I t k X := by
-  obtain_dep ⟨k, u, hk, hkn, hu, hc⟩ := cons_exists_l I hZF hω hz ha hn hs
+  obtain_dep ⟨k, u, hk, hkn, hu, hc⟩ := fillₛ cons_exists_l via []
   exact ⟨k, hk, hkn, cons_unique_l I hZF.1 hc ht ▸ hu⟩
 
 theoremₛ cons_injective_l (hZF) {ω X z a b s t v n m} (hω hz hn) (hm : M.mem m ω)
@@ -407,7 +407,7 @@ theoremₛ tree_step_iff_l (hZF) {ω X s t n m} (hω hn hm hs ht) :
     subst k
     exact ⟨h.length_successor, (ds_restrict_iff_l I hs ht.1).mp h.prefix_restriction⟩
   · rintro ⟨h, hst⟩
-    obtain_dep ⟨a, _, ha⟩ := ht.2.2 n h.predecessor_mem
+    chaseₛ [ht, h.predecessor_mem] at n as ⟨a, _, ha⟩
     exact ⟨a, m, n, ⟨⟨hm, (hω.isOrdinal (ZF.modelsKP hZF)).mem hm, ht.1, ht.2.1⟩, hn, h,
       ⟨hn, (hω.isOrdinal (ZF.modelsKP hZF)).mem hn, hs.1, hs.2.1⟩,
       (ds_restrict_iff_l I hs ht.1).mpr hst, ha⟩⟩
@@ -416,17 +416,17 @@ theoremₛ cons_step_l (hZF) {ω X z a b s t u v n m} (hω hz ha) (hb : M.mem b 
     (hn hm hs)
     (ht : M.IsSetFunctionFromTo I t m X) (hu : Cons_d I z a s u) (hv) :
     Step_d I ω u v ↔ a = b ∧ Step_d I ω s t := by
-  obtain_dep ⟨j, hj, hjn, huf⟩ := cons_type_l I hZF hω hz ha hn hs hu
-  obtain_dep ⟨k, hk, hkm, hvf⟩ := cons_type_l I hZF hω hz hb hm ht hv
+  obtain_dep ⟨j, hj, hjn, huf⟩ := fillₛ cons_type_l via [hu]
+  obtain_dep ⟨k, hk, hkm, hvf⟩ := fillₛ cons_type_l via [hv]
   rw [tree_step_iff_l I hZF hω hj hk huf hvf, cons_subset_l I hZF hω hz hn hs hu hv,
     tree_step_iff_l I hZF hω hn hm hs ht]
   constructor
   · rintro ⟨hkj, hab, hst⟩
     have e := Structure.SuccessorOf.predecessor_eq hZF.1 ((hω.isOrdinal (ZF.modelsKP hZF)).mem hm) hkm hkj
-    exact ⟨hab, e.symm ▸ hjn, hst⟩
+    balance [e.symm]
   · rintro ⟨hab, hmn, hst⟩
     have e := Structure.SuccessorOf.eq hZF.1 hmn hjn
-    exact ⟨e ▸ hkm, hab, hst⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -441,10 +441,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Tr_first_d (F one T U : M.Domain) : Prop := ∀ s, M.mem s U ↔ M.mem s F ∧
+noncomputable defₛ Tr_first_d (F one T U : M.Domain) : Prop := ∀ s, M.mem s U ↔ M.mem s F ∧
   (M.mem s T ∨ ∃ n, M.IsDomainOf I n s ∧ M.MemberSubset n one)
 
-theoremₛ tr_first_exists_l (F one T : M.Domain) : ∃ U, Tr_first_d hZF F one T U := by
+theoremₛ tr_first_exists_l (F one T) : ∃ U, Tr_first_d hZF F one T U := by
   obtainₛ U, read := ⟪s ∈ F | s ∈ T ∨ ∃ n, Formula.satisfies_isDomain_iff(n, s) ∧ n ⊆ one⟫ using I
   exact ⟨U, read⟩
 
@@ -454,10 +454,10 @@ theoremₛ Tr_first_d.tree_l {ω A F one T U} (fill : Tr_first_d hZF F one T U)
   intro s hs t ht sub
   refine (fill t).mpr ⟨ht,?_⟩
   rcases ((fill s).mp hs).2 with hs | ⟨n,dom,bound⟩
-  · exact Or.inl (tree.2 s hs t ht sub)
+  · balance [Or.inl, tree.2]
   · obtain_dep ⟨m,_,ft⟩ := (space t).mp ht
     refine Or.inr ⟨m,ft.2.1,fun i hi => ?_⟩
-    obtain_dep ⟨a,_,ia⟩ := ft.2.2 i hi
+    chaseₛ [ft] at i as ⟨a,_,ia⟩
     exact bound i ((dom i).mpr ⟨a,ia.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩⟩)
 
 theoremₛ Tr_first_d.branch_l {ω A F e one T U f} (fill)
@@ -570,10 +570,10 @@ theoremₛ cons_cases_l (hZF : M.Models ZF) {ω X A z t} (hω : M.IsOmega ω)
   case value =>
     intro i hi
     obtain_dep ⟨j, hj, _⟩ := hω.1.2 i (hω.transitive (ZF.modelsKP hZF) m hm i hi)
-    have hjn : M.mem j n := (tree_successor_le_l hZF hω hm hi hj).elim
+    have hjn : M.mem j n := (fillₛ tree_successor_le_l via []).elim
       (fun e => e.symm ▸ hnm.predecessor_mem) (fun h => (hnm j).mpr (Or.inl h))
-    obtain_dep ⟨x, _, hx⟩ := ht.2.2 j hjn
-    refine ⟨x, ht.output_mem_of_pairMember hx, ⟨j, hj, hx⟩, ?_⟩
+    chaseₛ [ht] at j as ⟨x, _, hx⟩
+    refine ⟨x, by chaseₛ, ⟨j, hj, hx⟩, ?_⟩
     intro y hy
     obtain_dep ⟨k, hk, hy⟩ := hy
     exact ht.1.2 j x y hx (Structure.SuccessorOf.eq hZF.1 hk hj ▸ hy)
@@ -583,7 +583,7 @@ theoremₛ cons_cases_l (hZF : M.Models ZF) {ω X A z t} (hω : M.IsOmega ω)
     · have e := hZF.1.eq_of_same_members j z (fun i => iff_of_false (h0 i) (hz i))
       exact Or.inl ⟨e, ht.1.2 j x a hx (e.symm ▸ hza)⟩
     · have hne : ∃ i, M.mem i j := Classical.byContradiction (fun h => h0 (fun i hi => h ⟨i, hi⟩))
-      have hj := ht.input_mem_of_pairMember hx
+      chaseₛ as hj : M.mem j n
       obtain_dep ⟨i, _, hji⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF (hω.transitive (ZF.modelsKP hZF) n hn j hj) hne
       have hin := ((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).transitive j hj i hji.predecessor_mem
       have hi : M.mem i m := ((hnm i).mp hin).elim id (fun e => by
@@ -607,7 +607,7 @@ theoremₛ cons_root_l (hZF) {ω A z a s t} (hω)
     (hA : Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω)
     (ha : M.mem a ω) (hs : M.mem s A) (ht : Cons_d I z a s t) : Step_d I ω z t ↔ s = z := by
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
-  obtain_dep ⟨k, hk, hkn, htf⟩ := cons_type_l I hZF hω hz ha hn hs ht
+  obtain_dep ⟨k, hk, hkn, htf⟩ := fillₛ cons_type_l via []
   rw [tree_step_iff_l I hZF hω hzω hk (ds_empty_fun_l I hz) htf]
   constructor
   · rintro ⟨hkz, _⟩

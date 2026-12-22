@@ -14,10 +14,10 @@ open Definitional.Project InnerModel Internal Ideal Relative Descriptive LargeCa
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def co_w2_matrix_m {n} (ψ : Co_matrix_m 2) (J A x y : Term n) : Formula 1 n :=
+private noncomputable defₛ co_w2_matrix_m {n} (ψ : Co_matrix_m 2) (J A x y : Term n) : Formula 1 n :=
   co_matrix_lower_m ψ J A (Fin.cases x (fun _ => y))
 
-@[local simp] private theoremₛ co_w2_matrix_closed_l {n} (ψ : Co_matrix_m 2) (J A x y : Term n)
+@[local simp] private theoremₛ co_w2_matrix_closed_l .. (ψ J A x y)
     (hJ : J.freeSupport = []) (hA : A.freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (co_w2_matrix_m ψ J A x y).FreeClosed :=
   co_matrix_closed_l ψ J A _ hJ hA (Fin.cases hx fun _ => hy)
@@ -95,7 +95,7 @@ theoremₛ kh_hmem_elem_l (e : N.Domain → M.Domain)
       Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ)
     {Ω} (card : N.IsCardinal J Ω) (A : N.Domain) {n} (φ) (v : Fin n → N.Domain) :
     Kh_truth_d A (Hmem_d J Ω) φ v ↔ Kh_truth_d (e A) (Hmem_d I (e Ω)) φ (e ∘ v) := by
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J W card
+  obtainₛ H from ZF.h_exists_l J W card
   have hH' : H_d I (e Ω) (e H) := by transferₛ from hH via elem
   let ρ : Env N (n+2) := ⟨Fin.cases A (Fin.cases H v),fun _ => A⟩
   let t (i : Fin n) : Term (n+2) := .bound i.succ.succ
@@ -128,7 +128,7 @@ theoremₛ co_force_elem_l (e : N.Domain → M.Domain) (hM : Extensional M) (hN 
     funext ev ▸ force_closed_read_l hN ⟨φ,closed⟩ ρ v (.bound 0) (.bound 1) (.bound 0) (.bound 2) (.bound 0)
   have c : Formula.satisfies (image_env_l e ρ) ψ ↔ Forces_d M (e B) (e R) (e B) φ ⟨e ∘ t,fun _ => e B⟩ (e b) :=
     vr ▸ force_closed_read_l hM ⟨φ,closed⟩ (image_env_l e ρ) v (.bound 0) (.bound 1) (.bound 0) (.bound 2) (.bound 0)
-  exact a.symm.trans ((elem ψ cls ρ).trans c)
+  balance [a.symm.trans]
 
 variable (CM : M.Models ZFC) (CN : N.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -158,18 +158,18 @@ theoremₛ co_witness_root_pull_l (e elem)
   obtainₛ g, gg := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ.2 _ (hw.isOrdinal K)).mpr ⟨g,gg.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,gg.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have dH := (hH S.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal S.transitive (fun _ h => h) wΩ S.count)
   have rH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := S.R) (fun t ht => by
     obtain_dep ⟨b,d,bd⟩ := S.src.1.2.2.1 t ht
     obtain_dep ⟨hb,hd,_⟩ := (S.src.2 b d).mp ⟨t,bd,ht⟩
-    exact ⟨b,hb,d,hd,bd⟩)
+    balance via [])
   have own := co_rw_source_hc_l CM hw hΩ zero S xS pr ops codes
   have size : ∀ i, Hmem_d I (e Ω) (s i) := Fin.cases (own 0) (Fin.cases (own 2)
     (Fin.cases ((hH _).mp dH) (Fin.cases (own 6) (Fin.cases (own 7) (Fin.cases (own 4)
       (Fin.cases ((hH _).mp rH) (Fin.cases (own 5) (Fin.cases (own 9) fun i => i.elim0))))))))
   have hc (i : Fin 9) : Hmem_d J Ω (v i) := by
-    let ρ : Env N 2 := ⟨Fin.cases Ω (fun _ => v i),fun _ => Ω⟩
+    let ρ := envₛ[Ω, v i]
     apply (hmem_sat_l J W.1 ρ (.bound 0) (.bound 1)).mp
     apply (elem (hmem_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)) (hmem_m_freeClosed _ _ rfl rfl) ρ).mpr
     apply (hmem_sat_l I Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mpr

@@ -27,7 +27,7 @@ theoremₛ Td_game_d.control_context_l
         [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
       Rt_tuple_d v r ∧ ∃ nc : Nonempty {x // M.mem x C}, ∃ ρ : Env (rt_model_l C nc) 19,
         (∀ i, (ρ.bound i).val = v i) ∧ Formula.satisfies ρ td_control0_m ∧ Td_kernel_d (rt_model_l C nc) := by
-  obtain_dep ⟨H,r,tuple,_,valid⟩ := game.control_record_l hZFC woodin root win
+  obtain_dep ⟨H,r,tuple,_,valid⟩ := fillₛ game.control_record_l via []
   let φ : Formula 1 1 := rt_record_m td_control0_m .newest
   have hc : φ.FreeClosed := rt_record_closed_l _ _ td_control0_closed_l rfl
   obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hr,reflect⟩ :=
@@ -35,13 +35,12 @@ theoremₛ Td_game_d.control_context_l
   have reflected := (reflect ⟨1,φ,hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
   have record : Rt_record_in_d td_control0_m C r := by
-    apply (rt_record_in0_sat_l td_control0_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)).mp
+    apply (rt_record_in0_sat_l td_control0_m envₛ[C, r]).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr,?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)
       rfl (fun _ => rfl)) (ρ := ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r).push C)
-      (η := ⟨Fin.cases C (fun _ => r),fun _ => C⟩)
-      (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp reflected
+      (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
   obtain_dep ⟨_,v,code,truth⟩ := (rt_record_in_read_l hZF.1 td_control0_m td_control0_closed_l finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
@@ -65,10 +64,10 @@ variable (hZF : M.Models ZF) in
 set_predicate Td_issued_control_fields_d / td_issued_control_fields_m (p:12 ) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
   ⟪Td_reset_control_fields_d(p) ∧ Td_issue_control_fields_d(p)⟫
 
-noncomputable def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
+noncomputable defₛ td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issued_control_fields_m p.values_l
 
-@[simp] theoremₛ td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
+@[simp] theoremₛ td_issued_control_closed_l .. (p)
     (hp : p.closed_l) : (td_issued_control_m p).FreeClosed := by
   balance [td_issued_control_fields_m_freeClosed, p.values_closed_l]
 
@@ -99,7 +98,7 @@ noncomputable def td_issued_control0_m : Formula 1 19 :=
 theoremₛ td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
   apply td_issued_control_closed_l
   simp only [Tg_params_d.closed_l]
-  exact_pack ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  balance via []
 
 noncomputable def td_control_plus_m : Formula 1 19 := .conj td_control0_m td_issued_control0_m
 
@@ -127,7 +126,7 @@ theoremₛ Td_game_d.issued_control_l
   have setup : Td_setup_d hZFC (q.map_l (fun t => t.eval ρ)) A := by
     rw [hqp]
     exact game.setup
-  have h := Td_setup_d.issued_control_l hZFC ρ q setup woodin
+  haveₛ h := Td_setup_d.issued_control_l .. setup woodin
   change Formula.satisfies ρ td_issued_control0_m
   simpa [td_issued_control0_m,q] using h
 
@@ -150,7 +149,7 @@ theoremₛ Td_game_d.control_plus_context_l
           Formula.satisfies ρ td_control0_m ∧
           Formula.satisfies ρ td_issued_control0_m ∧
           Td_kernel_d (rt_model_l C nc) := by
-  obtain_dep ⟨H,r,tuple,control,_⟩ := game.control_record_l hZFC woodin root win
+  obtain_dep ⟨H,r,tuple,control,_⟩ := fillₛ game.control_record_l via []
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
@@ -170,14 +169,13 @@ theoremₛ Td_game_d.control_plus_context_l
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r)
     (Fin.cases hA (fun i => Fin.elim0 i))).mp record_valid
   have record : Rt_record_in_d td_control_plus_m C r := by
-    apply (rt_record_in0_sat_l td_control_plus_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)).mp
+    apply (rt_record_in0_sat_l td_control_plus_m envₛ[C, r]).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hA,?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l recordφ recordφ_closed .newest
       (fun i => .bound i.succ) rfl (fun _ => rfl))
       (ρ := ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r).push C)
-      (η := ⟨Fin.cases C (fun _ => r),fun _ => C⟩)
-      (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp reflected
+      (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
   obtain_dep ⟨_,vC,code,truth⟩ :=
     (rt_record_in_read_l (ZFC.models_zf_l hZFC).1 td_control_plus_m td_control_plus_closed_l

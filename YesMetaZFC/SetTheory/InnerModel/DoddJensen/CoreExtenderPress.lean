@@ -50,7 +50,7 @@ theoremₛ dj_press_support_l (cx : Dj_core_d k ω x) :
   obtain_dep ⟨a,as',_⟩ := ss.2 θ (oc_self_club_l reg.isLimitOrdinal)
   refine ⟨γ,S,((graph a γ).mp (eq a as')).2.2.1,ss,fun b bs => ?_⟩
   obtain ⟨bt,acc⟩ := (read b).mp (sl b bs)
-  exact ⟨club.1.2 b bt acc,((graph b γ).mp (eq b bs)).2.2.2⟩
+  balance [club.1.2]
 
 variable (p : M.Models KP) in
 private set_predicate Dj_inverse_d / dj_inverse_m (ω κ j γ x S y) in M using p, p.1, (kp_pair_l p) :=
@@ -61,7 +61,7 @@ theoremₛ dj_min_inverse_l (ox : M.IsOrdinal x) :
       Dj_link_d k ω κ j γ a r x ∧
       ∀ b, M.mem b S → M.mem b H ∧ M.mem γ b ∧
         ∃ y, Dj_link_d k ω κ j γ b y x ∧ (r = y ∨ M.mem r y) := by
-  obtain_dep ⟨γ,S,gh,stat,hit⟩ := dj_press_support_l C hw wt reg club row (dj_core_ordinal_l Z x ox)
+  obtain_dep ⟨γ,S,gh,stat,hit⟩ := fillₛ dj_press_support_l via [dj_core_ordinal_l Z x ox]
   let φ : UnarySchema 6 := ⟨closedₛ dj_inverse_m (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) .newest⟩
   let ρ : Env M 6 := ⟨fun i => [ω,κ,j,γ,x,S].get i,fun _ => γ⟩

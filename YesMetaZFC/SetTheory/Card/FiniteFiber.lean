@@ -39,8 +39,8 @@ theoremₛ ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega 
       · exact Or.inr (e ▸ xs)
     · rintro (xv | xa)
       · obtain ⟨S,sa,xs⟩ := (v x).mp xv
-        exact ⟨S,(ins S).mpr (.inl sa),xs⟩
-      · exact ⟨a,(ins a).mpr (.inr rfl),xa⟩
+        balance via []
+      · balance via []
 
 /-- 从实际满射和实际纤维读出基数相等，包括可数情形。 -/
 theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
@@ -51,7 +51,7 @@ theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
     M.Equinumerous I X Y := by
   let h := ZFC.models_zf_l Z
   let kp := ZF.modelsKP h
-  let φ : BinarySchema 1 := {code := closedₛ (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))}
+  let φ : BinarySchema 1 := {code := closedₛ set! (x y R) ⟪⟨x, y⟩[𝒞] ∈ R⟫}
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : φ.denote ρ y x ↔ M.PairMember I x y f := readₛ Formula.satisfies_orderedPairMem_iff I ..
   obtain ⟨_,_,G,g,ok⟩ := ZF.fiber_function_l I h φ ρ Y X
@@ -61,7 +61,7 @@ theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
   have gf : M.IsSetFunctionFromTo I G Y D :=
     ⟨g.1,g.2.1,fun y hy => (g.2.2 y hy).imp fun V v => ⟨(d V).mpr ⟨y,v.2⟩,v.2⟩⟩
   have on : M.IsSetSurjectiveOnto I G Y D :=
-    fun V v => ((d V).mp v).imp fun y yv => ⟨g.input_mem_of_pairMember yv,yv⟩
+    fun V v => ((d V).mp v).imp fun y yv => ⟨by chaseₛ,yv⟩
   have fd V (vd : M.mem V D) : Finite_d I ω V := by
     balance [small, g.input_mem_of_pairMember, fiber] via [(d V).mp vd]
   have union : M.IsUnionOf X D := by
@@ -76,16 +76,16 @@ theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
   obtain ⟨κ,kc,j,jb⟩ := ZFC.cardinal_rep_l I Z Y
   have wκ : M.MemberSubset ω κ := by
     rcases KP.ordinal_trichotomy_l kp (hω.isOrdinal kp) kc.1 with eq | lt | gt
-    · exact fun n hn => eq ▸ hn
+    · balance via []
     · exact kc.1.transitive ω lt
-    · obtain ⟨k,hk⟩ := (show M.Equinumerous I κ Y from ⟨j,jb⟩).symm h I
+    · obtainₛ k from (show M.Equinumerous I κ Y from ⟨j,jb⟩).symm h I
       exact (yi ⟨κ,gt,k,hk.1⟩).elim
   have infκ : M.IsInfiniteCardinal I ω κ := ⟨kc,ZF.exists_inclusionInjection h I wκ⟩
-  obtain ⟨b,hb⟩ := ZFC.surjection_bound_l I Z gf on
-  obtain ⟨k,hk⟩ := (show M.Equinumerous I κ Y from ⟨j,jb⟩).symm h I
-  obtain ⟨u,hu⟩ := ZFC.infinite_union_l I Z hω infκ (ZF.exists_compositionInjection h I hb hk.1) union (fun V hV => by
-    obtain ⟨f,hf⟩ := ZF.finite_countable_l I h hω (fd V hV)
-    obtain ⟨w,hw⟩ := infκ.2
+  obtainₛ b from ZFC.surjection_bound_l I Z gf on
+  obtainₛ k from (show M.Equinumerous I κ Y from ⟨j,jb⟩).symm h I
+  obtainₛ u from ZFC.infinite_union_l I Z hω infκ (ZF.exists_compositionInjection h I hb hk.1) union (fun V hV => by
+    obtainₛ f from ZF.finite_countable_l I h hω (fd V hV)
+    obtainₛ w from infκ.2
     balance [ZF.exists_compositionInjection])
   exact ZF.equinumerous_of_cardinalLessOrEqual h I (ZF.exists_compositionInjection h I hu jb.1)
     (ZFC.surjection_bound_l I Z fn onto)

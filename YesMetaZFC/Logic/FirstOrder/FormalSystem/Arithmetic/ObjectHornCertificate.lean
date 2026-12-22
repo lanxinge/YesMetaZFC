@@ -13,13 +13,13 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def ClosedRows (rules : List Rule) (rows : List Nat) : Prop :=
+noncomputable defₛ ClosedRows (rules : List Rule) (rows : List Nat) : Prop :=
   ∀ root, root ∈ rows → ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
     (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
     (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) ∧
     (∀ premise, premise ∈ rule.premises → premise.eval values ∈ rows)
 
-noncomputable def Acceptance (rules : List Rule) (root : Nat) : Prop :=
+noncomputable defₛ Acceptance (rules) (root : Nat) : Prop :=
   ∃ rows, root ∈ rows ∧ ClosedRows rules rows
 
 theoremₛ ClosedRows.flatten {rules} (rows : List (List Nat))
@@ -31,7 +31,7 @@ theoremₛ ClosedRows.flatten {rules} (rows : List (List Nat))
     fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, hPremises premise hPremise⟩⟩
 
 /-- 汇合各前提的有限闭合证书，保持每一行满足的局部性质。 -/
-theorem ClosedRows.of_rule {rules : List Rule} (P : Nat → Prop) (rule : Rule) (hRule : rule ∈ rules)
+theoremₛ ClosedRows.of_rule {rules} (P : Nat → Prop) (rule : Rule) (hRule : rule ∈ rules)
     (values : Fin rule.arity → Nat)
     (hBound : ∀ i, values i ≤ rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
@@ -61,17 +61,14 @@ theorem ClosedRows.of_rule {rules : List Rule} (P : Nat → Prop) (rule : Rule) 
     obtain ⟨r, hr, v, hb, he, hg, hs⟩ := hc root h
     exact ⟨r, hr, v, hb, he, hg, fun p h => List.mem_cons_of_mem _ (hs p h)⟩
 
-theoremₛ Acceptance.of_rule {rules} (rule : Rule) (hRule : rule ∈ rules)
-    (values : Fin rule.arity → Nat)
-    (hBound : ∀ i, values i ≤ rule.head.eval values)
-    (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
+theoremₛ Acceptance.of_rule .. (rule hRule values hBound hGuards)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) := by
   obtain ⟨rows, hm, hc, _⟩ := ClosedRows.of_rule (fun _ => True) rule hRule values hBound hGuards
     trivial (fun p h => by
       obtain ⟨xs, hx, hs⟩ := hPremises p h
       exact ⟨xs, hx, hs, fun _ _ => trivial⟩)
-  exact ⟨rows, hm, hc⟩
+  balance via []
 
 inductive Rejection (rules : List Rule) : Nat → Prop where
   | intro (root : Nat) (children : Nat → Prop)
@@ -82,7 +79,7 @@ inductive Rejection (rules : List Rule) : Nat → Prop where
       (childRejections : ∀ child, children child → Rejection rules child) :
       Rejection rules root
 
-theoremₛ Rejection.of_rule {rules} (root : Nat)
+theoremₛ Rejection.of_rule {rules} (root)
     (reject : ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ root) → root = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
@@ -91,22 +88,22 @@ theoremₛ Rejection.of_rule {rules} (root : Nat)
   .intro root (Rejection rules) reject (fun _ h => h)
 
 /-- 闭合行集的任一成员都能在同一个有限集合上重放其产生规则。 -/
-theorem ClosedRows.step_derives {T : SetTheory} (C : CertificateCore T)
-    (S : FiniteSequenceGraphSupport T) {rules : List Rule} {rows : List Nat}
-    (hRows : ClosedRows rules rows) {n : Nat} (hn : n ∈ rows) :
-    Derives T [] (step rules (numₘ(n)) (ObjectFiniteSet.term (rows.map (fun x => numₘ(x) : Nat → Code)))) := by
+theoremₛ ClosedRows.step_derives {T} (C : CertificateCore T)
+    (S : FiniteSequenceGraphSupport T) {rules} {rows}
+    (hRows : ClosedRows rules rows) {n} (hn : n ∈ rows) :
+    ⊢ₘ[T] (step rules (numₘ(n)) (ObjectFiniteSet.term (rows.map (fun x => numₘ(x) : Nat → Code)))) := by
   obtain ⟨r, hr, v, hb, he, hg, hp⟩ := hRows n hn
   rw [step_apply]
   apply anyOf_intro (List.mem_map.mpr ⟨r, hr, rfl⟩)
   apply r.positive C S.contains_successor n _ v hb he hg
   exact fun p h => ObjectFiniteSet.member_intro S (List.mem_map.mpr ⟨p.eval v, hp p h, rfl⟩)
 
-theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive .. (C S)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (rules : List Rule) (root) (rows : List Nat)
-    (hRoot : root ∈ rows) (hRows : ClosedRows rules rows) :
-    Derives T [] (condition rules (numₘ(root) : Code)) := by
+    (rules root rows)
+    (hRoot : root ∈ rows) (hRows) :
+    ⊢ₘ[T] (condition rules (numₘ(root) : Code)) := by
   apply ObjectTrace.positive S hPower (step rules) ωₘ (numₘ(root))
     (rows.map (fun n => numₘ(n))) (List.mem_map.mpr ⟨root, hRoot, rfl⟩)
   · intro row hRow
@@ -114,30 +111,30 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     balance [FirstOrder.Derives.theory_weaken hInfinity, infinity_finite_numeral_mem_omega]
   · intro row hRow
     obtain ⟨number, hNumber, rfl⟩ := List.mem_map.mp hRow
-    exact hRows.step_derives C S hNumber
+    balance [hRows.step_derives]
 
 /-- 拒绝证书在任意上下文、任意对象轨迹处排除根行。 -/
 theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
     {rules} {root} (rejection : Rejection rules root)
     {free} {Γ} (trace : SetOpenTerm free)
-    (hClosed : Derives T Γ (ObjectTrace.closed (step rules) trace)) :
-    Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
+    (hClosed : Γ ⊢ₘ[T] (ObjectTrace.closed (step rules) trace)) :
+    Γ ⊢ₘ[T] (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
   induction rejection with
   | intro root children reject _ ih =>
-    have hStepNeg : Derives T Γ (¬ₘ (step rules (numₘ(root)) trace)) := by
+    have hStepNeg : Γ ⊢ₘ[T] (¬ₘ (step rules (numₘ(root)) trace)) := by
       rw [step_apply]
       apply anyOf_negative
       intro φ hφ
       obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
       refine_balance [rule.negative]
       intro values hBound hHead hGuards
-      obtain_dep ⟨premise, hPremise, hChild⟩ := reject rule hRule values hBound hHead hGuards
+      obtain_dep ⟨premise, hPremise, hChild⟩ := fillₛ reject via []
       exact ⟨premise, hPremise, ih _ hChild⟩
     exact .neg_intro (.neg_elim (ObjectTrace.closed_elim (step rules) trace (numₘ(root))
       hClosed.context_weaken_cons (.assumption List.mem_cons_self)) hStepNeg.context_weaken_cons)
 
 theoremₛ negative .. (C A) (rejection) :
-    Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition rules (numₘ(root) : Code)) :=
   fillₛ ObjectTrace.negative via [ωₘ, fun _ trace hClosed => rejection.not_member C A trace hClosed]
 
 /-- 有良基下降的失败分支可直接组装拒绝证书；rank 仅用于元层终止证明。 -/
@@ -149,7 +146,7 @@ theoremₛ Rejection.of_rank (rules) (bad : Nat → Prop) (rank : Nat → Nat)
         rank (premise.eval values) < rank root)
     (root) (hBad : bad root) : Rejection rules root := by
   apply Rejection.intro root (fun child => bad child ∧ rank child < rank root)
-  · exact hStep root hBad
+  · balance [hStep]
   · intro child hChild
     balance [Rejection.of_rank, hChild.1]
 termination_by rank root

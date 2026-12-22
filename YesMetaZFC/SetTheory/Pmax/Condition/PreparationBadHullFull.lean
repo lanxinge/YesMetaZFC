@@ -35,8 +35,8 @@ theoremₛ co_lcoll_bad_projection_hit_l {ω κ η V b B R A n F p σ}
     _ ξ (Fin.cases (ev _ _ ck) (fun _ => vX))).mp ⟨b,bg,force⟩
   have pred := (ns_predense_fam_sat_l ξ (.bound 0) (.bound 1)).mp st
   obtain_dep ⟨Y,S,YS,s,subT,subY⟩ := pred.2 T proj.2.1.1 proj.2.1
-  obtain_dep ⟨β,τ,βη,βτ,vY⟩ := (ns_nice_fam_name_val_l ord Z g bg nt vX Y).mp YS
-  let φ : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
+  obtain_dep ⟨β,τ,βη,βτ,vY⟩ := (fillₛ ns_nice_fam_name_val_l via [Y]).mp YS
+  let φ := set! (x σ τ) ⟪⌜ns_inter_stat_m⌝ₚ(x, σ, τ)⟫
   have closed : φ.FreeClosed := ns_inter_stat_closed_l _ _ _ rfl rfl rfl
   let ρ : Env M 3 := ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => B⟩
   let ζ : Env E 3 := ⟨Fin.cases (e κ) (Fin.cases T (fun _ => Y)),fun _ => T⟩
@@ -112,9 +112,9 @@ theoremₛ co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) subγ middle whole
   have subδ := lcoll_on_sub_l (ZF.modelsKP Z) (ordγ.transitive.memberSubset δγ) early middle
   obtain_dep ⟨V,gv,d,p,aγ,e,k,dV,pg,restrictγ,dv,ev,_,_,_,_,ki,kf,kc,keepγ,valuesγ⟩ :=
-    co_lcoll_factor_over_l CM hw hκ subγ middle whole g
+    (fillₛ co_lcoll_factor_over_l via [])
   obtain_dep ⟨U,gu,bδ,pγ,a,eγ,j,_,_,pV,restrictδ,_,eγv,_,_,ji,jf,jc,_,valuesδ,bad⟩ :=
-    co_lcoll_bad_hull_factor_l CM hw hκ κδ δθ θγ rγ sγ vγ rθ sθ vθ early middle gv
+    (fillₛ co_lcoll_bad_hull_factor_l via [])
   have canon x : eγ x = aγ x :=
     (gval_check_map_l Oγ Z gv pV eγ eγv x (aγ x)).mp
       ((gval_check_map_l Oγ Z gv dV aγ dv x (aγ x)).mpr rfl)
@@ -127,7 +127,7 @@ theoremₛ co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b
     image_full_comp_l j k jf kf x y
   have midval t X (hX : Qval_d M B R B U t X) :
       Qval_d M C S C V t (j X) := by
-    obtain_dep ⟨Y,hY⟩ := name_value_l (R := S) (z := C) (U := V) (subδ.2.2.2.2 t (qval_name_l hX))
+    obtainₛ Y from name_value_l (R := S) (z := C) (U := V) (subδ.2.2.2.2 t (qval_name_l hX))
     exact (valuesδ t X Y hX hY).symm ▸ hY
   have eval t X (hX : Qval_d M B R B U t X) :
       Qval_d M L Q L G t (k (j X)) := by

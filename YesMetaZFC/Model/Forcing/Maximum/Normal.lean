@@ -20,13 +20,13 @@ set_predicate All_eq_d / all_eq_m (B R z s t) in M :=
 noncomputable def norm_pred_s : UnarySchema 4 := {
   code := closedₛ .conj (name_m (.bound 4) .newest) (all_eq_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
 
-noncomputable def norm_env_l (B R z t : M.Domain) : Env M 4 :=
+noncomputable defₛ norm_env_l (B R z t : M.Domain) : Env M 4 :=
   ⟨(fun i => match i.val with | 0 => t | 1 => z | 2 => R | _ => B), fun _ => B⟩
 
-noncomputable def norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
+noncomputable defₛ norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
   match i.val with | 0 => t | 1 => z | 2 => R | _ => B
 
-@[simp] private theoremₛ norm_args_closed_l {n} (B R z t : Term n) (i : Fin 4)
+@[simp] private theoremₛ norm_args_closed_l {n} (B R z t i)
     (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (ht : t.freeSupport = []) :
     (norm_args_l B R z t i).freeSupport = [] := by
@@ -83,7 +83,7 @@ theoremₛ norm_name_l (hZF : M.Models ZF) {t q} (ht : Name_d M B t)
   · intro a b hab
     obtain_dep ⟨s, hs, hab⟩ := (entry_union_l M hU a b).mp hab
     exact ((eq_force_unfold_l M hZF (names s hs).1 ht).mp ((names s hs).2 p hp hz)).2.1 a b hab
-  · obtain_dep ⟨s, hs⟩ := hn
+  · obtainₛ s from hn
     intro a b hab r hr hrb
     obtain_dep ⟨v, d, c, hv, hdc, hvc, he⟩ :=
       ((eq_force_unfold_l M hZF (names s hs).1 ht).mp ((names s hs).2 p hp hz)).2.2 a b hab r hr hrb
@@ -96,11 +96,11 @@ theoremₛ norm_name_unique_l (hZF) {t q r}
   obtain_dep ⟨β, T, hT, hr⟩ := hr
   obtain_dep ⟨_, he⟩ := ZF.v_min_unique_l _ hZF hS hT
   subst T
-  exact hq.eq hZF.1 hr
+  balance [hq.eq]
 
 /-- 全局被迫相等的输入名称具有完全相同的规范构造关系。 -/
-theoremₛ norm_name_class_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t}
-    (hs : Name_d M B s) (ht : Name_d M B t) (hst : All_eq_d M B R z s t) q :
+theoremₛ norm_name_class_l (O : Cond_order_d M B R z) (hZF) {s t}
+    (hs : Name_d M B s) (ht) (hst : All_eq_d M B R z s t) q :
     Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z s q ↔
       Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q := by
   have hc x : norm_pred_s.denote (norm_env_l M B R z s) x ↔ norm_pred_s.denote (norm_env_l M B R z t) x := by
@@ -119,7 +119,7 @@ theoremₛ norm_name_exists_l (O hZF) .. (ht) :
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨α, S, hS⟩ := ZF.v_min_exists_l I hZF norm_pred_s (norm_env_l M B R z t)
     ⟨t, (norm_pred_sat_l M hZF.1 _ t).mpr ⟨ht, fun p hp _ => eq_force_refl_l O hZF hp ht⟩⟩
-  obtainₛ q, hq := ⟪⋃S⟫
+  letₛ q := ⟪⋃S⟫
   have hn : Norm_name_d M I B R z t q := ⟨α, S, hS, hq⟩
   obtain_dep ⟨hqN, he⟩ := norm_name_l hZF ht hn
   exact ⟨q, hn, by balance [Iff.mpr, norm_name_class_l] , hqN, he⟩

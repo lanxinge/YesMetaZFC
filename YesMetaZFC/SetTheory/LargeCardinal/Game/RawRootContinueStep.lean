@@ -36,10 +36,10 @@ theoremₛ Tg_root_slice_d.common_step_l
   have rg : V_d (kp_pair_l hN) gn Vn := (rr_rank_native_l I mn.2.1 hN gn Vn).mp slice.rank
   have limit : Nn.IsLimitOrdinal Ln := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => Ln)).mp common.limit)
+      (by closedₛ) (fun _ : Fin 1 => Ln)).mp common.limit)
   have limitG : Nn.IsLimitOrdinal gn := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => gn)).mp slice.limit)
+      (by closedₛ) (fun _ : Fin 1 => gn)).mp slice.limit)
   have gL : Nn.mem gn Ln := high
   have gU : Nn.mem gn Un := KP.v_ordinal_subset_l hN ru gn gL
   have vU : Nn.mem Vn Un := (KP.v_compare_l hN rg ru (limit.1.transitive gn gL)).2 gL
@@ -48,30 +48,30 @@ theoremₛ Tg_root_slice_d.common_step_l
   have down x y (hx : M.mem x Γ) (hy : Rd_entry_d y x R) : M.mem y Γ :=
     (common.carrier y).mpr ⟨(mn.2.2.2 y x hy).1,
       ut ⟨x,domain x hx⟩ ((common.carrier x).mp hx).2 ⟨y,(mn.2.2.2 y x hy).1⟩ hy⟩
-  have member x y (xy : Rd_entry_d x y tg) : Nn.mem ⟨y,slice.injection.1.output_mem_of_pairMember xy⟩ Vn :=
-    (slice.image y).mpr ⟨x,slice.injection.1.input_mem_of_pairMember xy,xy⟩
+  have member x y (xy : Rd_entry_d x y tg) : Nn.mem ⟨y,by chaseₛ [slice.injection.1]⟩ Vn :=
+    (slice.image y).mpr ⟨x,by chaseₛ [slice.injection.1] ,xy⟩
   have inside x y (xy : Rd_entry_d x y tg) : M.mem y Γ :=
-    (common.carrier y).mpr ⟨slice.injection.1.output_mem_of_pairMember xy,
-      ut Vn vU ⟨y,slice.injection.1.output_mem_of_pairMember xy⟩ (member x y xy)⟩
-  obtain_dep ⟨γ',hγ',iγ⟩ := common.injection.1.2.2 γ ((common.carrier γ).mpr ⟨gn.property,gU⟩)
-  obtain_dep ⟨Vg',_,iV⟩ := common.injection.1.2.2 Vg ((common.carrier Vg).mpr ⟨Vn.property,vU⟩)
+    (common.carrier y).mpr ⟨by chaseₛ [slice.injection.1] ,
+      ut Vn vU ⟨y,by chaseₛ [slice.injection.1]⟩ (member x y xy)⟩
+  chaseₛ [common.injection, ((common.carrier γ).mpr ⟨gn.property,gU⟩)] at γ as ⟨γ',hγ',iγ⟩
+  chaseₛ [common.injection, ((common.carrier Vg).mpr ⟨Vn.property,vU⟩)] at Vg as ⟨Vg',_,iV⟩
   let gp : Pn.Domain := ⟨γ',hγ'⟩
   -- 先回收同一源秩历史，再由共同图的完整前驱及子集闭性读成目标秩。
   obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hN ru limit gU vU rg
   have localrank : Vr_d Un gn Vn := ⟨Vn,F,vU,hF,fun x _ => cert x⟩
-  have rank' : Rr_rank_d I P S γ' Vg' := rr_native_rank_value_l I mn.2.1 mp.2.1 hP.1
-    Un gn Vn ut common.carrier common.injection common.image common.pred common.right_closed gU vU iγ iV
-      ((vr_sat_l hN ut ⟨⟨gn,gU⟩⟩ _ (.bound 1) .newest).mpr localrank)
+  have rank' : Rr_rank_d I P S γ' Vg' := fillₛ rr_native_rank_value_l .. hP.1 Un gn Vn ut common.carrier
+    common.injection common.image common.pred common.right_closed gU vU iγ iV
+    ((vr_sat_l hN ut ⟨⟨gn,gU⟩⟩ _ (.bound 1) .newest).mpr localrank)
   let nu : Nonempty {x : Nn.Domain // Nn.mem x Un} := ⟨⟨gn,gU⟩⟩
   let a : Env (rt_model_l Un nu) 1 := ⟨fun _ => ⟨gn,gU⟩,fun _ => ⟨gn,gU⟩⟩
   let b : Env Pn 1 := ⟨fun _ => gp,fun _ => gp⟩
   have limitP : Pn.IsLimitOrdinal gp := (KP.limit0_sat_l hP b .newest).mp
     ((rr_native_delta_l I mn.2.1 mp.2.1 Un ut nu common.carrier common.injection common.pred
-      (KP.limit0_m .newest) (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) a b (fun _ => iγ)).mp
+      (KP.limit0_m .newest) (by closedₛ) (KP.limit0_delta_l _) a b (fun _ => iγ)).mp
         ((KP.limit0_sat_l hN _ .newest).mpr limitG))
   have limit' : Rr_truth_d I P S (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ') :=
     (rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => gp)).mpr
+      (by closedₛ) (fun _ : Fin 1 => gp)).mpr
         ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limitP)
   have ft := fn0_function_l (ZF.modelsKP hZF)
     ((fn0_of_function_l (ZF.modelsKP hZF) slice.injection.1).retarget_l inside)
@@ -84,14 +84,14 @@ theoremₛ Tg_root_slice_d.common_step_l
     exact slice.injection.2 x y v (common.injection.2 u v p up vp ▸ xu) yv
   have image y : Rd_entry_d y Vg' S ↔ ∃ x, M.mem x D₀ ∧ Rd_entry_d x y tg' := by
     constructor
-    · chaseₛ [common.pred, slice.image, comp]
-    · chaseₛ [comp, common.pred, slice.image]
+    · balance via [common.pred, slice.image, comp]
+    · balance via [comp, common.pred, slice.image]
   have pred x y (xy : Rd_entry_d x y tg') z :
       Rd_entry_d z y S ↔ ∃ a, Rd_entry_d a x R₀ ∧ Rd_entry_d a z tg' := by
     obtain_dep ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
     constructor
     · chaseₛ [common.pred, slice.predecessors, comp]
-    · chaseₛ [comp, common.pred, slice.predecessors]
+    · balance via [comp, common.pred, slice.predecessors]
   have endpoint := (er_rep_comp_l (ZF.modelsKP hZF) common.injection domain down inside common.pred comp iγ).mp
     slice.endpoint
   have roots x y (xy : Rd_entry_d x y tg') : Rd_entry_d x y q' := by
@@ -127,17 +127,17 @@ theoremₛ Tg_root_slice_d.step_l
   have sub : Nn.MemberSubset Vn K := (KP.v_compare_l hN rg rankK (fun x hx => below x.val hx)).1
   have roots : Tg_root_square_d D₀ q q' t := by
     intro a ha x ax y
-    obtain_dep ⟨x₀,_,ax₀⟩ := slice.injection.1.2.2 a ha
+    chaseₛ [slice.injection] at a as ⟨x₀,_,ax₀⟩
     have eq := function.2 a x₀ x (slice.root a x₀ ax₀) ax
     subst x₀
-    have member : Nn.mem ⟨x,slice.injection.1.output_mem_of_pairMember ax₀⟩ Vn :=
+    have member : Nn.mem ⟨x,by chaseₛ [slice.injection.1]⟩ Vn :=
       (slice.image x).mpr ⟨a,ha,ax₀⟩
     exact (square _ (sub _ member) y).trans
       ⟨fun xy => (root.2 a y).mpr ⟨x,ax,xy⟩,fun ay => by
         obtain_dep ⟨v,av,vy⟩ := (root.2 a y).mp ay
         exact function.2 a v x av ax ▸ vy⟩
-  obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ := slice.common_step_l hZF common mn mp hN hP highγ roots
-    ((root.2 C₀ C').mpr ⟨C,slice.context,context⟩)
+  obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ := fillₛ slice.common_step_l via
+    [(root.2 C₀ C').mpr ⟨C,slice.context,context⟩]
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -184,22 +184,21 @@ theoremₛ Tg_root_slice_d.reset_l
         (∀ y, M.mem y B ↔ M.mem y P ∧ Rd_entry_d y a' S) ∧
         M.IsSetBijectionFromTo I f A B ∧ M.IsRestrictionOf I f q' A := by
   let Pn := smdl_structure_l I (R := S) mp.2.1
-  have root : It_comp_d q j q' := by chaseₛ
+  chaseₛ as root : It_comp_d q j q'
   obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,high,roots⟩ :=
-    slice.step_l hZF common mn mp hN hP κ K rankK hκL below square source.1 root context
+    (fillₛ slice.step_l via [source.1])
   let κn : Pn.Domain := ⟨κ',ordinal.1 0⟩
   have ordκ : Pn.IsOrdinal κn := (KP.ord0_sat_l hP _ .newest).mp
     ((rr_truth_native_l I mp.2.1 (KP.ord0_m .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => κn)).mp ordinal)
+      (by closedₛ) (fun _ : Fin 1 => κn)).mp ordinal)
   have below' x (hx : Rd_entry_d x γ' S) : Rd_entry_d x κ' S :=
     ordκ.transitive ⟨γ',next.rank.1⟩ (bound γ' high) ⟨x,(mp.2.2.2 x γ' hx).1⟩ hx
   have ha : M.mem a₀ D₀ := (cut.carrier a₀).mpr
     ⟨(cut.model.2.2.2 a₀ B₀ cut.alphabet).1,cut.alphabet⟩
-  obtain_dep ⟨a',_,letter⟩ := next.injection.1.2.2 a₀ ha
-  have rootLetter := next.root a₀ a' letter
-  have iA : Rd_entry_d a a' j := by
-    chaseₛ
-  balance via [cut.alphabet_l hZF h₀ next target rootLetter]
+  chaseₛ [next.injection] at a₀ as ⟨a',_,letter⟩
+  haveₛ rootLetter := next.root .. letter
+  chaseₛ as iA : Rd_entry_d a a' j
+  balance via [(fillₛ cut.alphabet_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -249,16 +248,16 @@ theoremₛ Tg_root_slice_d.continue_step_l
   have sub : Nn.MemberSubset Vn K := (KP.v_compare_l hN rg rankK (fun x hx => below x.val hx)).1
   have roots : Tg_root_square_d D₀ q q' t := by
     intro a ha x ax E
-    obtain_dep ⟨x₀,_,ax₀⟩ := slice.injection.1.2.2 a ha
+    chaseₛ [slice.injection] at a as ⟨x₀,_,ax₀⟩
     have eq := source.2 a x₀ x (slice.root a x₀ ax₀) ax
     subst x₀
-    have member : Nn.mem ⟨x,slice.injection.1.output_mem_of_pairMember ax₀⟩ Vn :=
+    have member : Nn.mem ⟨x,by chaseₛ [slice.injection.1]⟩ Vn :=
       (slice.image x).mpr ⟨a,ha,ax₀⟩
-    obtain_dep ⟨y,_,ay⟩ := parent.2.2 a (domain a ha)
+    chaseₛ [parent] at a as ⟨y,_,ay⟩
     have back : Rd_entry_d x y k := (inverse x y).mpr ((old a ha y ay x).mpr ax)
     exact (square _ (sub _ member) y E back).trans
       ⟨fun yE => (root.2 a E).mpr ⟨y,ay,yE⟩,fun aE => by
         chaseₛ⟩
-  balance via [slice.common_step_l hZF common mn mp hN hP highγ roots context]
+  balance via [(fillₛ slice.common_step_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

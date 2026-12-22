@@ -55,7 +55,7 @@ theoremₛ Rth_positive_d.section_l (tab : Rth_positive_d k ω c X D ρ ν p Q)
 theoremₛ Rth_positive_d.bound_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν U)
     (ht : Ra_height_d ν U) (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
     (cut : Ra_power_cut_d A ν U κ β Y) (lb : M.IsLimitOrdinal β)
-    (tab : Rth_positive_d k ω c X D ρ ν p Q)
+    (tab)
     (cl : Ra_closed_d H Y)
     (read : ∀ z, M.mem z Y → (M.mem z Q ↔ ∃ v, M.mem v Y ∧ Rd_entry_d z v H)) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ Rth_bounded_d k ω c X D ρ p ν := by
@@ -66,19 +66,19 @@ theoremₛ Rth_positive_d.bound_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A
   have vu := ja_value_mem_l K δn lv lu
   have cv := (ja_value_closed_l K (lim.1.mem δn) lv).1
   have wv := ja_nat_subset_l Z hw lv dv
-  obtain_dep ⟨b,bn,bound⟩ := (cut.column_bound_l Z hw lim lu ht kn num lb cl read vu).resolve_left yes
+  obtain_dep ⟨b,bn,bound⟩ := (fillₛ cut.column_bound_l via []).resolve_left yes
   refine ⟨b,bn,?_⟩
   intro y yn a n F r i m s ha iw mw fn uniq
   obtain_dep ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
-  have zw := sc_num_natural_l I Z hw code
+  haveₛ zw := sc_num_natural_l via []
   obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k _ zw) (hw.members_areOrdinals k _ iw)
-  have jw := oc_pair_natural_l I Z hw zw iw idx
-  have sv := rd_finite_seq_mem_l Z hw cv dv mw (fn.mono_target_l I (ja_value_trans_l K lv _ dv))
+  haveₛ jw := oc_pair_natural_l via []
+  haveₛ sv := rd_finite_seq_mem_l via [fn.mono_target_l I (ja_value_trans_l K lv _ dv)]
   obtain_dep ⟨t,tv,key⟩ := cv.pair_l k (wv _ jw) sv
   have line x := tab.section_l Z (x := x) hw key mw (fn.mono_target_l I (lim.1.transitive _ dn)) iw idx code ha
   refine bound t tv y yn ((line y).mpr ⟨yn,(uniq y yn).mpr rfl⟩) ?_
   intro x _ h
   have ⟨xn,hit⟩ := (line x).mp h
-  exact (uniq x xn).mp hit
+  balance [uniq]
 
 end YesMetaZFC.SetTheory.InnerModel

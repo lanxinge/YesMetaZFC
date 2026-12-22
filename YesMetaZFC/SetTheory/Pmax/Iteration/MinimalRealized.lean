@@ -52,18 +52,18 @@ theoremₛ il_min_earlier_bad_false_l
     refine (ef (j x) y).trans ⟨?_,?_⟩
     · rintro ⟨a,ha,eq⟩
       obtain ⟨u,ux,rfl⟩ := (jfull x a).mp ha
-      exact ⟨u,ux,eq⟩
+      balance via []
     · rintro ⟨a,ax,eq⟩
       exact ⟨j a,(jfull x (j a)).mpr ⟨a,ax,rfl⟩,eq⟩
   have fi := ei.comp ji
   obtain_dep ⟨δ,shortL,δi⟩ := (full γ i).mp short
   obtain_dep ⟨t,tseed,_⟩ := minimum.1
   have oδ := tseed.1.mem shortL
-  have srcF := image_smem_l e ei ef K K' src
+  haveₛ srcF := image_smem_l via [K']
   let L' := smdl_structure_l I' (R := e R) srcF.1.2.1
   have kpF := image_smdl_models_l e ei ef K K' src.1 kp
   have trF := image_transitive_l e ef trN
-  have hwF := il_aux_omega_image_l K wf W.1 e ei ef hw
+  haveₛ hwF := il_aux_omega_image_l via [K, W.1]
   obtain_dep ⟨g,_,gonto,ge,grel⟩ := image_smdl_iso_l e ei ef K K' src.1
   let σ : Env L 0 := ⟨Fin.elim0,fun _ => γ⟩
   have rankF : Il_local_rank_d (M := L') := by transferₛ from rank via g
@@ -79,7 +79,7 @@ theoremₛ il_min_earlier_bad_false_l
   have oη : L.IsOrdinal η := by transferₛ from oη' via g reading Formula.satisfies_isOrdinal_iff
   obtain_dep ⟨χ,P,s,seed,wEq,kEq,budget,root,kpE,th,un⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
     wω δ κ η J oδ oκ oη ideal.1 points
-  obtain_dep ⟨w,_,_,_,_,_,_,trE,kE,_,_⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jfull seed
+  obtain_dep ⟨w,_,_,_,_,_,_,trE,kE,_,_⟩ := fillₛ il_window_seed_image_l via [Z, weak.power, seed]
   obtain_dep ⟨w',_,_,_,endα,empty,rootF,_,kEF,jEF,ηEF⟩ := il_window_seed_image_l kp W weak.power wfL f fi full seed
   have wEq' : f (s 0) = e ω := congrArg e wEq
   have zEq : f (s 4) = e z := W.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (hz x)
@@ -91,9 +91,9 @@ theoremₛ il_min_earlier_bad_false_l
   have pE : M.mem P.val (s 7).val := (smem_member_l I src.1 src.2 P (s 7)).mp budget.2.2.1
   have mF : F.mem (f (s 7)) (e N) := mem.mpr (s 7).property
   obtain_dep ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
-  let ξ : Env L 3 := ⟨Fin.cases κ (Fin.cases (s 7) (fun _ => P)),fun _ => κ⟩
+  let ξ := envₛ[κ, s 7, P]
   have bd : Il_budget_d (g (ξ.bound 0)) (g (ξ.bound 1)) (g (ξ.bound 2)) := by transferₛ from budget via g
-  let ψ : Env L 2 := ⟨Fin.cases κ (fun _ => J),fun _ => κ⟩
+  let ψ := envₛ[κ, J]
   have id : Id_ideal_d (g (ψ.bound 0)) (g (ψ.bound 1)) := by transferₛ from ideal via g
   have raw : ¬ WellFounded (fun x y : {x // F.mem x B ∧ Rd_entry_d x a S} => Rd_entry_d x.val y.val S) := by
     intro well
@@ -120,8 +120,8 @@ theoremₛ il_min_earlier_bad_false_l
   have cert' : Il_bad_window_d W (f (s 0)) (f (s 3)) (f (s 4)) (f (s 5)) (f J) (f δ) (f η) (f (s 9)) := by
     change Il_bad_window_d W (f (s 0)) (f (s 3)) (f (s 4)) (f (s 5)) (e J.val) (f δ) (e η.val) (f (s 9))
     simpa only [wEq',zEq,kk,δi] using cert
-  let a₀ : Fin 4 → L.Domain := Fin.cases δ (Fin.cases χ (Fin.cases η (fun _ => J)))
-  let a₁ : Fin 4 → L.Domain := Fin.cases γ (Fin.cases χ₀ (Fin.cases η₀ (fun _ => J)))
+  let a₀ : Fin 4 → L.Domain := [δ, χ, η, J].get
+  let a₁ : Fin 4 → L.Domain := [γ, χ₀, η₀, J].get
   have min' := il_min_original_iso_l kp kpF g gonto grel a₁ minimum
   have seedG := il_window_seed_iso_l kp kpF g gonto grel a₀ s seed
   have data := seedG
@@ -195,7 +195,7 @@ theoremₛ il_min_realized_false_l {ω N c R}
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
-  obtain_dep ⟨w,_,_,_,_,_,root,trD,kD,jD,_⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jf seed
+  obtain_dep ⟨w,_,_,_,_,_,root,trD,kD,jD,_⟩ := fillₛ il_window_seed_image_l via [Z, weak.power]
   have cert := seed
   obtain_dep ⟨_,_,_,_,_,_,_,_,oκ,union,_,_,_,_,_,_,_,_,rootL,P,bd⟩ := cert
   have eqκ : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (union x).trans ((il_ideal_union_l ideal.1 points) x).symm)
@@ -230,7 +230,7 @@ theoremₛ il_min_realized_false_l {ω N c R}
     ((formula_image_l f fs fr _ η).mp ((Formula.satisfies_isOmega_iff η .newest).mpr wω))
   have bd' : Il_budget_d (f (s 5)) (f (s 7)) (f P) := by transferₛ from bd via f
   have id' : Id_ideal_d (f κ) (f (a 3)) := by transferₛ from ideal via f reading id_ideal_sat_l
-  let τ : Env L 3 := ⟨Fin.cases ⟨ω,wN⟩ (Fin.cases κ (fun _ => a 3)),fun _ => a 0⟩
+  let τ : Env L 3 := envₛ[⟨ω,wN⟩, κ, a 3]
   have prec' : Id_precipitous_d (f ⟨ω,wN⟩) (f κ) (f (a 3)) :=
     by transferₛ from prec via f using [kL.1] reading id_precipitous_sat_l
   obtain_dep ⟨T,Q,G,H,b,Y,S,l,y,g,small,linear,zα,hz,start,steps,limits,endα,leg,last,dst,ey,down⟩ := bad
@@ -250,13 +250,13 @@ theoremₛ il_min_realized_false_l {ω N c R}
   obtain_dep ⟨b',Y',S',last',dst'⟩ := lg.model_l W endα.predecessor_mem
   obtain_dep ⟨m,mv⟩ := (pair.marker_domain γ).mp endα.predecessor_mem
   obtain_dep ⟨p,pv⟩ := (pair.factor_domain γ).mp endα.predecessor_mem
-  obtain_dep ⟨_,fn,_,rel⟩ := pair.row γ m p b Y S b' Y' S' mv pv last last' dst dst'
+  obtain_dep ⟨_,fn,_,rel⟩ := fillₛ pair.row .. mv pv last last' dst dst'
   have bad' : ¬ WellFounded (smdl_structure_l I' (R := S') dst'.2.1).mem := by
     intro good
     let X := smdl_structure_l I' (R := S) dst.2.1
     let X' := smdl_structure_l I' (R := S') dst'.2.1
     have values (x : X.Domain) : ∃ y : X'.Domain, Rd_entry_d x.val y.val p := by
-      obtain_dep ⟨y,hy,xy⟩ := fn.1.2.2 x.val x.property
+      chaseₛ [fn, x.property] at x.val as ⟨y,hy,xy⟩
       exact ⟨⟨y,hy⟩,xy⟩
     obtain_dep ⟨v,vp⟩ := Classical.axiomOfChoice values
     exact il_descent0_not_wf_l W wF dst down

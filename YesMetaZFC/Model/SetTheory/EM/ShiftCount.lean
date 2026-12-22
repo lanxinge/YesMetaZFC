@@ -28,17 +28,17 @@ private theoremₛ fs_apply_unique_l {v y} (fn : Fn0_d θ θ N)
   obtain_dep ⟨G,m,t,u,Q,tag',_,tu,_,uy⟩ := b
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l tag'
   obtain rfl := cp0_unique_l Z.1 fr fn rs tu
-  exact (fn0_function_l k h).1.2 _ _ _ sx uy
+  chaseₛ
 
 theoremₛ fs_term_bound_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
-    (fn : Fn0_d θ θ N) (base : M.CardinalLessOrEqual I B κ) (small : M.CardinalLessOrEqual I W κ) :
+    (fn) (base : M.CardinalLessOrEqual I B κ) (small : M.CardinalLessOrEqual I W κ) :
     ∃ C, M.CardinalLessOrEqual I C κ ∧ ∀ x, M.mem x C ↔
       ∃ p, M.MemberSubset p W ∧ Fs_term_d Z ω θ X N B x p := by
   obtain_dep ⟨L,seq⟩ := ZF.fseq_space_exists_l I Z hw W
   obtainₛ D,prod := ⟪ω × L⟫ using I
   obtainₛ A,sq := ⟪B × D⟫ using I
-  have size := ZF.infinite_product_l I Z hw inf base
-    (ZF.infinite_product_l I Z hw inf inf.2 (ZF.fseq_bound_l I Z hw inf small seq) prod) sq
+  haveₛ size := ZF.infinite_product_l via
+    [ZF.infinite_product_l I Z hw inf inf.2 (ZF.fseq_bound_l I Z hw inf small seq) prod]
   obtainₛ C,t := ⟪x ∈ X | ∃ p, p ⊆ W ∧ Fs_term_d(ω,θ,X,N,B,x,p)⟫ using I
   have read x : M.mem x C ↔ ∃ p, M.MemberSubset p W ∧ Fs_term_d Z ω θ X N B x p :=
     (t x).trans ⟨And.right,fun h => ⟨h.elim fun _ a => (a.2.bounds_l Z hw).1,h⟩⟩

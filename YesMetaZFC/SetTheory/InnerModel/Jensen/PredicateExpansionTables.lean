@@ -45,16 +45,15 @@ theoremₛ Rth_plot_d.local_l (cv : Rd_closed_d V) (vy : M.MemberSubset V Y) (cu
     obtain_dep ⟨t,code⟩ := pc_triple_exists_l k a p z
     have tv := cv .triple a p z av pv zv t (rd_triple_value_l Z.1 code)
     obtain_dep ⟨w,wv,tag⟩ := cv.tag_l k j tv
-    have tp := (plot.read_l Z hw ot tab (vy _ tv) code).mpr zt
+    have tp := (fillₛ plot.read_l via [vy _ tv]).mpr zt
     exact ⟨t,tv,code,w,(ra_cut_iff_l.mp cut w).mpr
       ⟨wv,(col t (vy _ tv) w (vy _ wv) (tag.mono_l vy)).mpr tp⟩,tag⟩
   · rintro ⟨t,tv,code,w,wf,tag⟩
     obtain ⟨wv,we⟩ := (ra_cut_iff_l.mp cut w).mp wf
-    exact (plot.read_l Z hw ot tab (vy _ tv) code).mp
+    exact (fillₛ plot.read_l via [vy _ tv]).mp
       ((col t (vy _ tv) w (vy _ wv) (tag.mono_l vy)).mp we)
 
-theoremₛ Rth_plot_d.verify_l (tv : M.TransitiveSet V) (cv : Rd_closed_d V) (vy : M.MemberSubset V Y)
-    (cut : Ra_cut_d E V F) (av : M.mem a V) (pv : M.mem p V) (tt : M.mem T V)
+theoremₛ Rth_plot_d.verify_l (tv : M.TransitiveSet V) (cv vy cut av pv) (tt : M.mem T V)
     (lev : Rth_level_d k ω c Y θ n D ρ) :
     Rth_table_d k ω c Y θ n a p T ↔ ∀ z, M.mem z V → (M.mem z T ↔ Rwc_entry_d j V F a p z) := by
   refine ⟨fun tab _ zv => plot.local_l Z hw ot col cv vy cut av pv zv tab,fun test => ?_⟩
@@ -66,7 +65,7 @@ theoremₛ Rth_plot_d.verify_l (tv : M.TransitiveSet V) (cv : Rd_closed_d V) (vy
   exact eq.symm ▸ tab
 
 theoremₛ Rth_level_d.column_top_l (lb : M.IsLimitOrdinal β) (ly : Ja_value_d A β Y)
-    (ht : Ra_height_d θ Y) (cl : Ra_closed_d E Y) (lev : Rth_level_d k ω c Y θ n D ρ) : ρ = θ := by
+    (ht : Ra_height_d θ Y) (cl : Ra_closed_d E Y) (lev) : ρ = θ := by
   rcases lev.unfold_l.2.1.1 with eq | ⟨rt,no⟩
   · exact eq
   apply False.elim
@@ -83,8 +82,7 @@ theoremₛ Rth_level_d.column_top_l (lb : M.IsLimitOrdinal β) (ly : Ja_value_d 
     delta0 := deltaₛ rwc_entry_delta_l .. }
   let η : Env M 4 := ⟨fun i => [V,F,ρ,p].get i,fun _ => Y⟩
   have sat z : ψ.denote η z ↔ Rwc_entry_d j V F ρ p z := readₛ rwc_entry_sat_l Z.1 j ..
-  obtain_dep ⟨Q,qy,sep⟩ := ja_separation_l Z lb.1 ly vy ψ η
-    (Fin.cases vy (Fin.cases (cl.2 _ vy _ cut) (Fin.cases (sy _ rv) (Fin.cases py (fun i => i.elim0)))))
+  obtain_dep ⟨Q,qy,sep⟩ := ja_separation_l Z lb.1 ly vy ψ η (by rowₛ [vy, cl.2 _ vy _ cut, sy _ rv, py])
   have eq := Z.1.eq_of_same_members T Q fun z => (and_iff_right_of_imp (tv z)).symm.trans
     ((and_congr_right fun zv => (plot.local_l Z hw ot col cv sy cut rv pv zv tab).trans (sat z).symm).trans
       (sep z).symm)

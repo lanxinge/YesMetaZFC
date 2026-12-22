@@ -49,21 +49,19 @@ theoremₛ Eg_at_d.pull_l (cd : M.MemberSubset χ d') (mw : M.mem m ω) (nw : M.
   obtain_dep ⟨h,hf,comp⟩ := ab.map_l Z p q'
   have hx := rd_finite_seq_mem_l Z hw cl dx mw (fn0_function_l k
     (hf.mono_target_l (fun i hin => tr _ dx _ (wd _ ((hw.isOrdinal k).transitive n nw i hin)))))
-  have hh := crit.fixed_seq_l Z emb (wd _ mw) hx (hf.mono_target_l (crit.ordinal.transitive n (wd _ nw)))
+  haveₛ hh := crit.fixed_seq_l via [wd _ mw, hf.mono_target_l (crit.ordinal.transitive n (wd _ nw))]
   obtain_dep ⟨D,D',Dx,sp,DD,_⟩ := src.spaces_l Z hw emb crit.image mw
   obtain_dep ⟨E,E',_,sq,EE,es⟩ := src.spaces_l Z hw emb crit.image nw
   obtain_dep ⟨f,fx,fn,f',ff,ay⟩ := rep
   obtain_dep ⟨B,bx,ran⟩ := cl.exists_l k .range fx fx fx
   have orig := (fn.at_l Z.1 sp).retarget_l (C := B) fun r z rz => (ran z).mpr ⟨r,rz⟩
   let φ : Delta0BinarySchema 6 := {
-    code := closedₛ eg_pull_at_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 1) .newest
+    code := closedₛ set! (s z m n d h D f) ⟪⌜eg_pull_at_m⌝ₚ(m, n, d, h, D, f, z, s)⟫
     delta0 := deltaₛ eg_pull_at_delta_l .. }
   let e : Env M 6 := ⟨fun i => [m,n,d,h,D,f].get i,fun _ => X⟩
   have sat z s : φ.toBinarySchema.denote e z s ↔ Eg_pull_at_d m n d h D f z s :=
     readₛ eg_pull_at_sat_l Z.1 ..
-  obtain_dep ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sq bx φ e
-    (Fin.cases mx (Fin.cases nx (Fin.cases dx (Fin.cases hx (Fin.cases Dx (Fin.cases fx (fun i => i.elim0)))))))
+  obtain_dep ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sq bx φ e (by rowₛ)
     (by
       intro s se
       obtain_dep ⟨r,step⟩ := cp0_exists_l k hf ((sq s).mp se)
@@ -85,7 +83,7 @@ theoremₛ Eg_at_d.pull_l (cd : M.MemberSubset χ d') (mw : M.mem m ω) (nw : M.
   exact ⟨g,gx,⟨E,sq,hg.mono_target_l (tr _ bx)⟩,g',gg,eq ▸ bz⟩
 
 /-- Jensen 有限基至多读取三个参数。三项可以一次放在同一支撑上。 -/
-theoremₛ Eg_span_d.joint_l (cd : M.MemberSubset χ d')
+theoremₛ Eg_span_d.joint_l (cd)
     (u : Eg_span_d ω X j d χ x) (v : Eg_span_d ω X j d χ y) (w : Eg_span_d ω X j d χ z) :
     ∃ n q, M.mem n ω ∧ Co_inj0_d n χ q ∧
       Eg_at_d X j d n q x ∧ Eg_at_d X j d n q y ∧ Eg_at_d X j d n q z := by
@@ -94,8 +92,8 @@ theoremₛ Eg_span_d.joint_l (cd : M.MemberSubset χ d')
   obtain_dep ⟨r,rw,c,fc,rc⟩ := w
   obtain_dep ⟨s,p,sw,fp,ap,bp⟩ := eg_joint_l Z hw lw mw fa.1 fb.1
   obtain_dep ⟨n,q,nw,fq,pq,cq⟩ := eg_joint_l Z hw sw rw fp.1 fc.1
-  exact ⟨n,q,nw,fq,ra.pull_l Z hw src emb crit cd lw nw fa.1 fq (ap.trans_l pq),
-    rb.pull_l Z hw src emb crit cd mw nw fb.1 fq (bp.trans_l pq),
-    rc.pull_l Z hw src emb crit cd rw nw fc.1 fq cq⟩
+  exact ⟨n,q,nw,fq,(fillₛ ra.pull_l via [fa.1, ap.trans_l pq]),
+    (fillₛ rb.pull_l via [fb.1, bp.trans_l pq]),
+    (fillₛ rc.pull_l via [fc.1])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

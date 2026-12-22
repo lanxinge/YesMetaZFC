@@ -27,7 +27,7 @@ theoremₛ reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
     domain := ?_, functional := ?_, injective := ?_, order := ?_, compat := ?_, reduction := ?_ }⟩
   · intro p x hpx
     obtain ⟨hp, hz, rfl⟩ := (hF p x).mp hpx
-    exact ⟨hp, hz, hp, hz⟩
+    balance via []
   · intro p x y hx hy
     exact ((hF p x).mp hx).2.2.trans ((hF p y).mp hy).2.2.symm
   · intro p q x hp hq
@@ -59,8 +59,8 @@ theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
   · intro p hp hz
     obtain ⟨q, hpq⟩ := h.total p hp hz
     obtain ⟨x, hqx⟩ := k.total q (h.domain p q hpq).2.2.1 (h.domain p q hpq).2.2.2
-    exact ⟨x, (hH p x).mpr ⟨q, hpq, hqx⟩⟩
-  · chaseₛ [h.domain, k.domain]
+    balance via []
+  · balance via [h.domain, k.domain]
   · intro p x y hpx hpy
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨r, hpr, hry⟩ := (hH p y).mp hpy
@@ -76,11 +76,11 @@ theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
   · intro p r x y hpx hry
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
-    exact (k.order q s x y hqx hsy).trans (h.order p r q s hpq hrs)
+    balance [k.order, h.order]
   · intro p r x y hpx hry
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
-    exact (k.compat q s x y hqx hsy).trans (h.compat p r q s hpq hrs)
+    balance [k.compat, h.compat]
   · intro x hx hxv
     obtain_dep ⟨q, hq, hqw, hqx⟩ := k.reduction x hx hxv
     obtain_dep ⟨p, hp, hpz, hpq⟩ := h.reduction q hq hqw

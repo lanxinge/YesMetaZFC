@@ -19,7 +19,7 @@ private theoremₛ cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q}
     (prod : W.IsCartesianProduct (kp_pair_l K) Q ω B) :
     W.CardinalLessOrEqual (kp_pair_l K) Q ν := by
   let φ : Delta0BinarySchema 6 := {
-    code := closedₛ cl_indexed_product_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
+    code := closedₛ set! (n p ω B P f j ν) ⟪⌜cl_indexed_product_m⌝ₚ(ω, B, P, f, j, ν, p, n)⟫
     delta0 := deltaₛ .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
       .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let ρ : Env W 6 := ⟨fun i => [ω,B,P,f,j,ν].get i,fun _ => ω⟩
@@ -65,7 +65,7 @@ theoremₛ cl_indexed_space_l (K) {ω κ ν X P D j}
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g T κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l sub),gi.2⟩
   obtain_dep ⟨B,b⟩ := co_power_of_index_l K inj power
-  obtainₛ E, hE := ⟪f ∈ B | Fn0_d(ω, X, f)⟫ via₀ K
+  letₛ E := ⟪f ∈ B | Fn0_d(ω, X, f)⟫ via₀ K
   refine ⟨E,fun f => (hE f).trans ⟨fun h => fn0_function_l K h.2,fun h => ?_⟩⟩
   have fn := fn0_of_function_l K h
   exact ⟨(b f).mpr (fun p pf => (t p).mpr (fn.1 p pf)),fn⟩

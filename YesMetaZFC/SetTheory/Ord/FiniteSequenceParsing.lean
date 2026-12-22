@@ -12,14 +12,13 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- 定义域属于模型 `ω` 的序列。 -/
-noncomputable def IsFiniteSequenceOfLength
+noncomputable defₛ IsFiniteSequenceOfLength
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω sequence length : ℳ.Domain) : Prop :=
   ℳ.mem length ω ∧ ℳ.IsSequenceOfLength 𝕀 sequence length
 /-- 存在某个模型内部有限长度的序列。 -/
-noncomputable def IsFiniteSequence
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω sequence : ℳ.Domain) : Prop :=
+noncomputable defₛ IsFiniteSequence
+    .. (𝕀 ω sequence) : Prop :=
   ∃ length, ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length
 /-- 非空有限序列的末项解析证书。 -/
 structure IsFiniteSequenceLastDecomposition
@@ -97,9 +96,9 @@ end IsFiniteSequenceOfLength
 namespace IsFiniteSequenceLastDecomposition
 /-- 从一个非空有限序列中解析出前缀和末项。 -/
 theoremₛ exists_of_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω sequence length : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSource : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) (hNonempty : ∃ index, ℳ.mem index length) :
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {ω sequence length} (hω : ℳ.IsOmega ω) (hSource : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) (hNonempty : ∃ index, ℳ.mem index length) :
     ∃ predecessor prefix_graph last,
       ℳ.IsFiniteSequenceLastDecomposition
         𝕀 ω sequence length predecessor prefix_graph last := by
@@ -145,10 +144,10 @@ theoremₛ exists_unique_of_nonempty
               otherPrefixGraph = prefix_graph ∧
                 otherLast = last := by
   obtain_dep ⟨predecessor, prefix_graph, last, hDecomposition⟩ :=
-    exists_of_nonempty hZF 𝕀 hω hSource hNonempty
+    (fillₛ exists_of_nonempty via [])
   refine ⟨predecessor, prefix_graph, last, hDecomposition, fun _ _ _ hOther => ?_⟩
   have hComponents := components_unique hZF.1 hDecomposition hOther
-  exact ⟨hComponents.1.symm, hComponents.2.1.symm, hComponents.2.2.symm⟩
+  balance via []
 /-- 每个有限序列都完整解析为空分支或唯一的前缀/末项分支。 -/
 theoremₛ empty_or_decomposition_exists_unique
     .. (hZF) (𝕀) (hω hSource) : (∀ index, ¬ ℳ.mem index length) ∨

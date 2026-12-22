@@ -13,14 +13,14 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hD
 
 theoremₛ surjective_m (p : Term signature_m [] Δ .num) :
-    Derives T Γ (Logic.Arithmetic.Pairing.range_m p) := by
+    Γ ⊢ₘ[T] (Logic.Arithmetic.Pairing.range_m p) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
   balance [Iff.mpr, Arithmetic.Pairing.range_sat_m, Pairing.surjective_m]
 
 theoremₛ injective_m (m n a b p : Term signature_m [] Δ .num) :
-    Derives T Γ (.imp (Logic.Arithmetic.Pairing.graph_m m n p)
+    Γ ⊢ₘ[T] (.imp (Logic.Arithmetic.Pairing.graph_m m n p)
       (.imp (Logic.Arithmetic.Pairing.graph_m a b p) (.conj (.equal m a) (.equal n b)))) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
@@ -29,7 +29,7 @@ theoremₛ injective_m (m n a b p : Term signature_m [] Δ .num) :
   exact fun h₁ h₂ => Pairing.injective_m hℳ _ _ _ _ h₁ h₂
 
 theoremₛ left_total_m (s : Term signature_m [] Δ .num) :
-    Derives T Γ (.existsE .num (Logic.Arithmetic.Pairing.left_m (s.weakenBound sort_m.num) (.bvar .here))) := by
+    Γ ⊢ₘ[T] (.existsE .num (Logic.Arithmetic.Pairing.left_m (s.weakenBound sort_m.num) bₘ[.here])) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -37,7 +37,7 @@ theoremₛ left_total_m (s : Term signature_m [] Δ .num) :
   balance [Pairing.surjective_m]
 
 theoremₛ right_total_m (s) :
-    Derives T Γ (.existsE .num (Logic.Arithmetic.Pairing.right_m (s.weakenBound sort_m.num) (.bvar .here))) := by
+    Γ ⊢ₘ[T] (.existsE .num (Logic.Arithmetic.Pairing.right_m (s.weakenBound sort_m.num) bₘ[.here])) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -46,7 +46,7 @@ theoremₛ right_total_m (s) :
   exact ⟨n, m, h⟩
 
 theoremₛ left_functional_m (s t u : Term signature_m [] Δ .num) :
-    Derives T Γ (.imp (Logic.Arithmetic.Pairing.left_m s t)
+    Γ ⊢ₘ[T] (.imp (Logic.Arithmetic.Pairing.left_m s t)
       (.imp (Logic.Arithmetic.Pairing.left_m s u) (.equal t u))) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
@@ -55,7 +55,7 @@ theoremₛ left_functional_m (s t u : Term signature_m [] Δ .num) :
   exact fun h₁ h₂ => Unpairing.left_unique_m hℳ h₁ h₂
 
 theoremₛ right_functional_m (s t u) :
-    Derives T Γ (.imp (Logic.Arithmetic.Pairing.right_m s t)
+    Γ ⊢ₘ[T] (.imp (Logic.Arithmetic.Pairing.right_m s t)
       (.imp (Logic.Arithmetic.Pairing.right_m s u) (.equal t u))) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m

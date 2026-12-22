@@ -269,7 +269,7 @@ noncomputable def td_generic_target0_m : Formula 1 25 :=
   td_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
 
 theoremₛ td_generic_target0_closed_l : td_generic_target0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_generic_target0_m]
+  closedₛ [td_generic_target0_m]
 
 @[simp] theoremₛ td_generic_target_closed_l .. (p ℓ s k N β a b v₀ w₀ κ C v u)
     (hp : p.closed_l) (h0 : ℓ.freeSupport = []) (h1 : s.freeSupport = []) (h2 : k.freeSupport = []) (h3 : N.freeSupport = []) (h4 : β.freeSupport = []) (h5 : a.freeSupport = []) (h6 : b.freeSupport = []) (h7 : v₀.freeSupport = []) (h8 : w₀.freeSupport = []) (h9 : κ.freeSupport = []) (h10 : C.freeSupport = []) (h11 : v.freeSupport = []) (h12 : u.freeSupport = []) : (td_generic_target_m p ℓ s k N β a b v₀ w₀ κ C v u).FreeClosed := by

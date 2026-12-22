@@ -23,33 +23,33 @@ private noncomputable def exists_one {bound free : SetContext}
     (body : SetFormula bound (SetSort.set :: free)) : SetFormula bound free :=
   body.existsFreeTop SetSort.set
 
-private noncomputable def exists_two {bound free : SetContext}
+private noncomputable defₛ exists_two {bound free}
     (body : SetFormula bound ([SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
 
-private noncomputable def exists_three {bound free : SetContext}
+private noncomputable defₛ exists_three {bound free}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private noncomputable def exists_four {bound free : SetContext}
+private noncomputable defₛ exists_four {bound free}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
 
-private noncomputable def close_three {bound free : SetContext}
+private noncomputable defₛ close_three {bound free}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.forallFreeTop SetSort.set |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-private noncomputable def weaken_two {bound free : SetContext}
+private noncomputable defₛ weaken_two {bound free}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
@@ -57,8 +57,8 @@ private noncomputable def weaken_two {bound free : SetContext}
     (@Term.weakenFree signature bound free
       SetSort.set SetSort.set term)
 
-private noncomputable def weaken_three {bound free : SetContext}
-    (term : SetTerm bound free) :
+private noncomputable defₛ weaken_three ..
+    (term) :
     SetTerm bound ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
     (SetSort.set :: SetSort.set :: free) SetSort.set SetSort.set
@@ -67,8 +67,8 @@ private noncomputable def weaken_three {bound free : SetContext}
       (@Term.weakenFree signature bound free
         SetSort.set SetSort.set term))
 
-private noncomputable def weaken_four {bound free : SetContext}
-    (term : SetTerm bound free) :
+private noncomputable defₛ weaken_four ..
+    (term) :
     SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
@@ -113,31 +113,31 @@ noncomputable abbrev case_analysis_axiom_code_term {bound free : SetContext}
   imp_codeₘ(imp_codeₘ(formula, conclusion),
     imp_codeₘ(imp_codeₘ(neg_codeₘ(formula), conclusion), conclusion))
 
-noncomputable def implication_distribution_axiom_condition {bound free : SetContext}
+noncomputable defₛ implication_distribution_axiom_condition {bound free}
     (code : SetTerm bound free) : SetFormula bound free :=
   let codeThree := weaken_three code
   let antecedent : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let middle : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let consequent : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   exists_three (((formula_codeₘ(antecedent) ∧ₘ
       formula_codeₘ(middle)) ∧ₘ formula_codeₘ(consequent)) ∧ₘ
     (codeThree ≐ₘ
       implication_distribution_axiom_code_term antecedent middle consequent))
 
-noncomputable def self_implication_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ self_implication_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let formula : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let formula : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   exists_one (formula_codeₘ(formula) ∧ₘ
     (codeOne ≐ₘ self_implication_axiom_code_term formula))
 
-private noncomputable def binary_propositional_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free)
+private noncomputable defₛ binary_propositional_axiom_condition ..
+    (code)
     (constructor :
       SetTerm bound ([SetSort.set, SetSort.set] ++ free) →
       SetTerm bound ([SetSort.set, SetSort.set] ++ free) →
@@ -145,36 +145,36 @@ private noncomputable def binary_propositional_axiom_condition {bound free : Set
     SetFormula bound free :=
   let codeTwo := weaken_two code
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   exists_two (((formula_codeₘ(left) ∧ₘ formula_codeₘ(right)) ∧ₘ
     (codeTwo ≐ₘ constructor left right)))
 
-noncomputable def weakening_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ weakening_axiom_condition ..
+    (code) : SetFormula bound free :=
   binary_propositional_axiom_condition code weakening_axiom_code_term
 
-noncomputable def contradiction_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ contradiction_axiom_condition ..
+    (code) : SetFormula bound free :=
   binary_propositional_axiom_condition code contradiction_axiom_code_term
 
-noncomputable def classical_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ classical_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let formula : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let formula : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   exists_one (formula_codeₘ(formula) ∧ₘ
     (codeOne ≐ₘ classical_axiom_code_term formula))
 
-noncomputable def explosion_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ explosion_axiom_condition ..
+    (code) : SetFormula bound free :=
   binary_propositional_axiom_condition code explosion_axiom_code_term
 
-noncomputable def case_analysis_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ case_analysis_axiom_condition ..
+    (code) : SetFormula bound free :=
   binary_propositional_axiom_condition code case_analysis_axiom_code_term
 
 noncomputable def propositional_axiom_schema_definition_axiom : SetSentence :=
-  let code : SetOpenTerm [SetSort.set] := .fvar .here
+  let code : SetOpenTerm [SetSort.set] := vₘ[.here]
   let p₁ := (code ∈ₘ ImpDistribAxiomsₘ) ↔ₘ implication_distribution_axiom_condition code
   let p₂ := (code ∈ₘ SelfImpAxiomsₘ) ↔ₘ self_implication_axiom_condition code
   let p₃ := (code ∈ₘ WeakeningAxiomsₘ) ↔ₘ weakening_axiom_condition code
@@ -200,60 +200,60 @@ noncomputable abbrev vacuous_quantifier_axiom_code_term {bound free : SetContext
     (antecedent body : SetTerm bound free) : SetTerm bound free :=
   imp_codeₘ(antecedent, all_codeₘ(body))
 
-noncomputable def canonical_free_variable_code_condition {bound free : SetContext}
+noncomputable defₛ canonical_free_variable_code_condition {bound free}
     (variableIndex : SetTerm bound free) : SetFormula bound free :=
   variableIndex ∈ₘ ωₘ
 
-noncomputable def canonical_forall_closure_code_condition {bound free : SetContext}
+noncomputable defₛ canonical_forall_closure_code_condition {bound free}
     (sourceCode variableIndex targetCode : SetTerm bound free) :
     SetFormula bound free :=
   let sourceOne := sourceCode.weakenFree SetSort.set
   let variableOne := variableIndex.weakenFree SetSort.set
   let targetOne := targetCode.weakenFree SetSort.set
-  let body : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let body : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (canonical_free_variable_code_condition variableOne ∧ₘ
     ((formula_close_free_condition variableOne sourceOne body) ∧ₘ
       (targetOne ≐ₘ all_codeₘ(body))))
     |>.existsFreeTop SetSort.set
 
-noncomputable def specialization_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ specialization_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeThree := weaken_three code
   let body : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let replacement : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let result : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   exists_three (((formula_code_atₘ(numₘ(1), body) ∧ₘ
       term_codeₘ(replacement)) ∧ₘ formula_codeₘ(result)) ∧ₘ
     ((formula_open_bound_condition replacement body result) ∧ₘ
       (codeThree ≐ₘ specialization_axiom_code_term body result)))
 
-noncomputable def quantifier_distribution_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ quantifier_distribution_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeTwo := weaken_two code
   let antecedent : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let consequent : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let consequent : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   exists_two ((formula_code_atₘ(numₘ(1), antecedent) ∧ₘ
       formula_code_atₘ(numₘ(1), consequent)) ∧ₘ
     (codeTwo ≐ₘ
       quantifier_distribution_axiom_code_term antecedent consequent))
 
-noncomputable def vacuous_quantifier_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ vacuous_quantifier_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeThree := weaken_three code
   let antecedent : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let variableIndex : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let body : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   exists_three (((formula_codeₘ(antecedent) ∧ₘ
       canonical_free_variable_code_condition variableIndex) ∧ₘ
       ¬ₘ formula_free_variable_occurs variableIndex antecedent) ∧ₘ
@@ -263,7 +263,7 @@ noncomputable def vacuous_quantifier_axiom_condition {bound free : SetContext}
 
 noncomputable def quantifier_axiom_schema_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
-    (let code : SetOpenTerm [SetSort.set] := .fvar .here
+    (let code : SetOpenTerm [SetSort.set] := vₘ[.here]
      ((code ∈ₘ SpecializationAxiomsₘ) ↔ₘ specialization_axiom_condition code) ∧ₘ
        (((code ∈ₘ ForallDistribAxiomsₘ) ↔ₘ quantifier_distribution_axiom_condition code) ∧ₘ
          ((code ∈ₘ VacuousForallAxiomsₘ) ↔ₘ vacuous_quantifier_axiom_condition code)))
@@ -280,21 +280,21 @@ noncomputable abbrev equality_reflexivity_axiom_code_term {bound free : SetConte
     (term : SetTerm bound free) : SetTerm bound free :=
   eq_codeₘ(term, term)
 
-noncomputable def equality_substitution_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ equality_substitution_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeFour := weaken_four code
   let variableIndex : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there (.there .here)))
+    vₘ[.there (.there (.there .here))]
   let replacement : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let body : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let result : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar .here
+    vₘ[.here]
   exists_four ((((canonical_free_variable_code_condition variableIndex ∧ₘ
       term_codeₘ(replacement)) ∧ₘ
       (formula_codeₘ(body) ∧ₘ formula_codeₘ(result))) ∧ₘ
@@ -303,23 +303,23 @@ noncomputable def equality_substitution_axiom_condition {bound free : SetContext
     (codeFour ≐ₘ equality_substitution_axiom_code_term
       variableIndex replacement body result))
 
-noncomputable def equality_reflexivity_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ equality_reflexivity_axiom_condition ..
+    (code) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let term : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let term : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   exists_one (term_codeₘ(term) ∧ₘ
     (codeOne ≐ₘ equality_reflexivity_axiom_code_term term))
 
 noncomputable def equality_axiom_schema_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
-    (let code : SetOpenTerm [SetSort.set] := .fvar .here
+    (let code : SetOpenTerm [SetSort.set] := vₘ[.here]
      ((code ∈ₘ EqualitySubstAxiomsₘ) ↔ₘ equality_substitution_axiom_condition code) ∧ₘ
        ((code ∈ₘ EqualityReflAxiomsₘ) ↔ₘ equality_reflexivity_axiom_condition code))
 
 /-! ## 逻辑公理闭包与 modus ponens -/
 
-noncomputable def base_logical_axiom_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ base_logical_axiom_condition ..
+    (code) : SetFormula bound free :=
   (code ∈ₘ ImpDistribAxiomsₘ) ∨ₘ
     ((code ∈ₘ SelfImpAxiomsₘ) ∨ₘ
     ((code ∈ₘ WeakeningAxiomsₘ) ∨ₘ
@@ -335,48 +335,48 @@ noncomputable def base_logical_axiom_condition {bound free : SetContext}
 
 noncomputable def base_logical_axiom_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
-    (let code : SetOpenTerm [SetSort.set] := .fvar .here
+    (let code : SetOpenTerm [SetSort.set] := vₘ[.here]
      (code ∈ₘ BaseLogicAxiomsₘ) ↔ₘ base_logical_axiom_condition code)
 
-noncomputable def logical_axiom_code_closed_condition {bound free : SetContext}
+noncomputable defₛ logical_axiom_code_closed_condition {bound free}
     (candidate : SetTerm bound free) : SetFormula bound free :=
   let candidateThree := weaken_three candidate
   let source : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let variableIndex : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let target : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (BaseLogicAxiomsₘ ⊆ₘ candidate) ∧ₘ
     close_three (((source ∈ₘ candidateThree) ∧ₘ
       canonical_forall_closure_code_condition source variableIndex target) ⟶ₘ
       (target ∈ₘ candidateThree))
 
-noncomputable def logical_axiom_code_generation_condition {bound free : SetContext}
-    (candidate code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ logical_axiom_code_generation_condition ..
+    (candidate code) : SetFormula bound free :=
   let candidateTwo := weaken_two candidate
   let codeTwo := weaken_two code
   let source : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let variableIndex : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar .here
+    vₘ[.here]
   base_logical_axiom_condition code ∨ₘ
     exists_two ((source ∈ₘ candidateTwo) ∧ₘ
       canonical_forall_closure_code_condition
         source variableIndex codeTwo)
 
-noncomputable def logical_axiom_code_generated_condition {bound free : SetContext}
-    (candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ logical_axiom_code_generated_condition ..
+    (candidate) : SetFormula bound free :=
   let candidateOne := candidate.weakenFree SetSort.set
-  let code : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let code : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((code ∈ₘ candidateOne) ↔ₘ
     logical_axiom_code_generation_condition candidateOne code)
     |>.forallFreeTop SetSort.set
 
-noncomputable def logical_axiom_set_spec {bound free : SetContext}
-    (candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ logical_axiom_set_spec ..
+    (candidate) : SetFormula bound free :=
   logical_axiom_code_closed_condition candidate ∧ₘ
     logical_axiom_code_generated_condition candidate
 
@@ -385,7 +385,7 @@ noncomputable def logical_axiom_set_definition_axiom : SetSentence :=
 
 noncomputable def is_logical_axiom_code_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
-    (let code : SetOpenTerm [SetSort.set] := .fvar .here
+    (let code : SetOpenTerm [SetSort.set] := vₘ[.here]
      logical_axiom_codeₘ(code) ↔ₘ code ∈ₘ LogicAxiomsₘ)
 
 noncomputable def logical_axiom_code_definition_axiom : SetSentence :=
@@ -393,7 +393,7 @@ noncomputable def logical_axiom_code_definition_axiom : SetSentence :=
     (logical_axiom_set_definition_axiom ∧ₘ
       is_logical_axiom_code_definition_axiom)
 
-noncomputable def modus_ponens_condition {bound free : SetContext}
+noncomputable defₛ modus_ponens_condition {bound free}
     (premise implication conclusion : SetTerm bound free) :
     SetFormula bound free :=
   ((formula_codeₘ(premise) ∧ₘ formula_codeₘ(implication)) ∧ₘ
@@ -403,10 +403,10 @@ noncomputable def modus_ponens_condition {bound free : SetContext}
 noncomputable def modus_ponens_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let premise : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there .here))
+       vₘ[.there (.there .here)]
      let implication : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there .here)
-     let conclusion : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] := .fvar .here
+       vₘ[.there .here]
+     let conclusion : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] := vₘ[.here]
      (modus_ponensₘ(premise, implication, conclusion) ↔ₘ
        modus_ponens_condition premise implication conclusion))
 

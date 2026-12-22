@@ -8,10 +8,10 @@ open ProofT
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence) : FormulaTemplate.Unary :=
-  ⟨G.provability (.fvar .here) ⟶ₘ φ.weakenFree SetSort.set⟩
+noncomputable defₛ reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence) : FormulaTemplate.Unary :=
+  ⟨G.provability vₘ[.here] ⟶ₘ φ.weakenFree SetSort.set⟩
 
-theoremₛ reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpenTerm []) :
+theoremₛ reflection_apply_m (G φ) (s : SetOpenTerm []) :
     reflectionTemplate_m G φ s = (G.provability s ⟶ₘ φ) := by
   rw [ObjectDiagonal.apply_unary_m, reflectionTemplate_m, Formula.instantiateFreeTop_imp,
     Formula.instantiateFreeTop_weakenFree]
@@ -21,12 +21,12 @@ theoremₛ reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : Set
     VariableSubstitution.instantiateFreeTop]
 
 /-- 具体固定点，保持原码域及结构 quotation。 -/
-noncomputable def fixedPoint_m (D : Delta0CodeDomain) (G : Delta0ProofGraph) (φ : SetSentence) : SetSentence :=
+noncomputable defₛ fixedPoint_m (D : Delta0CodeDomain) (G φ) : SetSentence :=
   ObjectDiagonal.fixedPoint D (reflectionTemplate_m G φ)
 
 theoremₛ fixed_point_m {T} (S : ObjectDiagonal.Support T)
     (G φ) :
-    Derives T [] (fixedPoint_m S.core.code_domain G φ ↔ₘ
+    ⊢ₘ[T] (fixedPoint_m S.core.code_domain G φ ↔ₘ
       (G.provability (IntrinsicQuotation.quote (fixedPoint_m S.core.code_domain G φ)) ⟶ₘ φ)) := by
   simpa only [fixedPoint_m, reflection_apply_m] using
     ObjectDiagonal.fixedPoint_spec S (reflectionTemplate_m G φ)

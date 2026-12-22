@@ -30,7 +30,7 @@ theoremₛ Vr_d.rank_l (hZF : M.Models ZF) {Z α V β W}
     (hZ hV hv) (hα : M.IsLimitOrdinal α)
     (hβ : M.mem β V) (hW : M.mem W Z) (hw : Vr_d Z β W) : M.mem W V ∧ Vr_d V β W := by
   have ho := hw.ordinal_l hW
-  have hβα := hv.ordinal_height_l hZF hZ hV ho hβ
+  haveₛ hβα := hv.ordinal_height_l via []
   have hWV := (hv.compare_l hZF hZ hV hW hw (hα.1.transitive β hβα)).2 hβα
   obtain_dep ⟨B, F, hB, hF, cert⟩ := hw
   have fn := (cert W hW).2.1
@@ -38,7 +38,7 @@ theoremₛ Vr_d.rank_l (hZF : M.Models ZF) {Z α V β W}
     ((cert U (hZ B hB U (fn.bound_l hu).2)).2.2.2).mpr
       ⟨δ, (fn.bound_l hu).1, U, (fn.bound_l hu).2, hu, fun _ h => h⟩
   have fw := fn.retarget_l range
-  have hFV := hv.relation_mem_l hZ hV hα hβ hWV hF fw.1
+  haveₛ hFV := hv.relation_mem_l via [fw.1]
   refine_pack ⟨hWV, W, F, hWV, hFV, fun t ht => ⟨ho, fw, ?_, ?_⟩⟩
   · intro δ hδ U _ hu
     exact ((cert t (hZ V hV t ht)).2.2.1 δ hδ U (fn.bound_l hu).2 hu).trans

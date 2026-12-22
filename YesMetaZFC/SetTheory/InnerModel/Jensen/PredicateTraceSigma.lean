@@ -11,7 +11,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Pr_trace_env_d {c X A R : M.Domain} {hs : Spred_d I c X A R} {n m}
+defₛ Pr_trace_env_d {c X A R : M.Domain} {hs : Spred_d I c X A R} {n m}
     (r : Fin n → Fin m) (B P : Term m) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n)
     (η : Env M m) : Prop :=
   M.TransitiveSet (B.eval η) ∧ M.MemberSubset (B.eval η) X ∧
@@ -25,7 +25,7 @@ private theoremₛ Pr_trace_env_d.push_l {c X A R : M.Domain} {hs : Spred_d I c 
   simp only [Pr_trace_env_d, Definitional.Term.eval_weaken] at h ⊢
   exact ⟨h.1, h.2.1, Fin.cases ⟨rfl, hx⟩ h.2.2.1, h.2.2.2⟩
 
-def Pr_trace_witness_d {n m} (r : Fin n → Fin m) (B P : Term m) (p : Formula 1 n) (q : Formula 1 m) : Prop :=
+defₛ Pr_trace_witness_d .. (r B P) (p : Formula 1 n) (q : Formula 1 m) : Prop :=
   ∀ {c X A R : M.Domain} (_k : M.Models KP) (hs : Spred_d I c X A R) (_tx : M.TransitiveSet X)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n),
     (∀ η, Pr_trace_env_d I (hs := hs) r B P ρ η → Formula.satisfies η q → Formula.satisfies ρ p) ∧
@@ -54,7 +54,7 @@ theoremₛ pr_trace_sigma_l {n} {p} (ds : Pr_sigma1_d p) :
       exact (Formula.satisfies_exists_iff ..).mpr
         ⟨x, (read k hs tx (ρ.push x)).1 (η.push y) (h.push_l I hy) hq⟩
     · intro sat
-      obtain ⟨x, hx⟩ := (Formula.satisfies_exists_iff ..).mp sat
+      obtainₛ x from (Formula.satisfies_exists_iff ..).mp sat
       obtain ⟨L, cover⟩ := (read k hs tx (ρ.push x)).2 hx
       refine ⟨x :: L, fun η h inside => ?_⟩
       have hxB := inside x (List.mem_cons_self ..)

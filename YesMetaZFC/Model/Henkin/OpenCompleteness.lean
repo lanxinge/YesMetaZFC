@@ -13,8 +13,8 @@ variable {σ : Signature.{0,0,0}} [DecidableEq σ.SortSymbol]
 theoremₛ derives_open_m {T} (schedule : Completeness.Henkin.Schedule σ)
     {free} {φ}
     (h : ∀ (ℳ : Structure.{0,0,0,0} σ), Theory.Models ℳ T →
-      ∀ env : Env ℳ [] free, φ.satisfies env) : Derives T [] φ := by
-  have hClosed : Derives T [] (Metatheory.Formula.forall_close φ) := by
+      ∀ env : Env ℳ [] free, φ.satisfies env) : ⊢ₘ[T] φ := by
+  have hClosed : ⊢ₘ[T] (Metatheory.Formula.forall_close φ) := by
     apply Completeness.strong_completeness schedule
     intro ℳ hℳ
     balance [Iff.mpr, ModelClosure.forall_close_iff, h]

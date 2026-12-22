@@ -24,11 +24,11 @@ structure Tg_archive_frame_d (α : Type u) where
   L : α
   H : α
 
-noncomputable def Tg_archive_row_d.link_d (f : Tg_archive_frame_d M.Domain) (s : Tg_archive_row_d M.Domain) : Prop :=
+noncomputable defₛ Tg_archive_row_d.link_d (f : Tg_archive_frame_d M.Domain) (s : Tg_archive_row_d M.Domain) : Prop :=
   M.mem s.i f.n ∧ Rd_entry_d s.i s.c f.Q ∧ It_map_d f.G f.o s.i s.p ∧
     Rd_entry_d s.i s.L f.L ∧ ∃ z Z α, Ic_at_d f.H s.i s.X s.A s.π z Z α
 
-noncomputable def Tg_archive_links_d (f : Tg_archive_frame_d M.Domain) (H : M.Domain) : Prop :=
+noncomputable defₛ Tg_archive_links_d (f) (H : M.Domain) : Prop :=
   ∀ m r, ∀ s : Tg_archive_row_d M.Domain, M.PairMember I m r H → Rt_tuple_d s.values_d r → s.link_d f
 
 /-- 结点、根图、支撑和复制行分别由真实延伸保持；原行码无需改变。 -/
@@ -53,9 +53,9 @@ theoremₛ Tg_archive_links_d.push_l {f : Tg_archive_frame_d M.Domain} {H H' m r
   rcases (entries l t).mp ht with ht | ⟨rfl,rfl⟩
   · balance [old]
   · have same : a = s := Tg_archive_row_d.eq_l (rt_tuple_inj_l ca code)
-    exact same.symm ▸ link
+    balance [same.symm]
 
-noncomputable def Tg_archive_entry_d (Ω γ Bγ C₀ N S B σ w C c e a b z h m r : M.Domain) : Prop :=
+noncomputable defₛ Tg_archive_entry_d (Ω γ Bγ C₀ N S B σ w C c e a b z h m r : M.Domain) : Prop :=
   ∃ s : Tg_archive_row_d M.Domain, Rt_tuple_d s.values_d r ∧
     Smdl_d I s.c s.X s.R ∧ Tg_saved_d I s.w s.X s.R s.η s.C s.L s.U s.q ∧
     (∃ z₀, Rr_layer_d I Ω s.X s.R s.w z₀) ∧
@@ -63,7 +63,7 @@ noncomputable def Tg_archive_entry_d (Ω γ Bγ C₀ N S B σ w C c e a b z h m 
     ∃ l φ V Γ g, Ic_agree_d I s.X s.R s.A s.π N S B σ s.L l φ s.U V Γ g ∧
       Tg_saved_view_d I s.X s.R s.w s.U s.q γ g N S w C c e a b z m h
 
-noncomputable def Tg_archive_views_d (Ω γ Bγ C₀ H N S B σ w C c e a b z h : M.Domain) : Prop :=
+noncomputable defₛ Tg_archive_views_d (Ω γ Bγ C₀ H N S B σ w C c e a b z h) : Prop :=
   ∀ m r, M.PairMember I m r H → Tg_archive_entry_d I Ω γ Bγ C₀ N S B σ w C c e a b z h m r
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -16,33 +16,33 @@ attribute [local implicit_reducible] PureFunctionDefinitions.parameterSorts
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-noncomputable def IsMapping (ℳ : Structure.{0, 0, 0, x} ℒ) (function source target : Carrier ℳ) : Prop :=
+noncomputable defₛ IsMapping (ℳ : Structure.{0, 0, 0, x} ℒ) (function source target : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ function ∧
     (∀ input, membership ℳ input source ↔ ∃ output, PureKuratowski.PairMember ℳ input output function) ∧
       ∀ input, membership ℳ input source →
         ∃ output, membership ℳ output target ∧ PureKuratowski.PairMember ℳ input output function
 
 noncomputable def isMappingGraph : Formula ℒ [] [setSort, setSort, setSort] :=
-  .conj (isFunction (.fvar .here)) <|
+  .conj (isFunction vₘ[.here]) <|
     .conj
-      (.forallE setSort <| .iff (mem (.bvar .here) (.fvar (.there .here))) <|
-        .existsE setSort <| pairMember (.bvar (.there .here)) (.bvar .here) (.fvar .here))
-      (.forallE setSort <| .imp (mem (.bvar .here) (.fvar (.there .here))) <|
-        .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there (.there .here))))
-          (pairMember (.bvar (.there .here)) (.bvar .here) (.fvar .here)))
+      (.forallE setSort <| .iff (mem bₘ[.here] vₘ[.there .here]) <|
+        .existsE setSort <| pairMember bₘ[.there .here] bₘ[.here] vₘ[.here])
+      (.forallE setSort <| .imp (mem bₘ[.here] vₘ[.there .here]) <|
+        .existsE setSort <| .conj (mem bₘ[.here] vₘ[.there (.there .here)])
+          (pairMember bₘ[.there .here] bₘ[.here] vₘ[.here]))
 
-noncomputable def isMapping {bound free : SortContext ℒ} (function source target : PureTerm bound free) :
+noncomputable defₛ isMapping {bound free} (function source target : PureTerm bound free) :
     Formula ℒ bound free :=
   applyTemplate isMappingGraph (.cons function (.cons source (.cons target .nil)))
 
-theoremₛ isMapping_correct (function source target : Carrier ℳ) :
+theoremₛ isMapping_correct (function source target) :
     isMappingGraph.satisfies (templateEnv (.cons function (.cons source (.cons target .nil)))) ↔
       IsMapping ℳ function source target := by
   simp only [isMappingGraph, Formula.satisfies, isFunction_satisfies, pairMember_satisfies]
   rfl
 
 theoremₛ isMapping_satisfies {bound free} (env : Env ℳ bound free)
-    (function source target : PureTerm bound free) :
+    (function source target) :
     (isMapping function source target).satisfies env ↔
       IsMapping ℳ (function.eval env) (source.eval env) (target.eval env) :=
   (applyTemplate_satisfies env _ _).trans (isMapping_correct _ _ _)
@@ -63,32 +63,32 @@ theoremₛ mapping_spec (hℳ : Theory.Models ℳ theory) (function source targe
     intro output hOutput
     obtain_dep ⟨input, hPair⟩ := (hRange output).mp hOutput
     obtain_dep ⟨value, hValue, hGraph⟩ := hTarget input ((hSource input).mpr ⟨output, hPair⟩)
-    exact (hFunction.2 input value output hGraph hPair) ▸ hValue
+    balance [hFunction.2]
   · rintro ⟨hFunction, rfl, hTarget⟩
     refine ⟨hFunction, hDomain, ?_⟩
     intro input hInput
     obtain_dep ⟨output, hPair⟩ := (hDomain input).mp hInput
-    exact ⟨output, hTarget output ((hRange output).mpr ⟨input, hPair⟩), hPair⟩
+    balance via []
 
 noncomputable def cartesianBody : Formula ℒ [] [setSort, setSort, setSort] :=
-  .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there .here))) <|
-    .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there (.there .here))))
-      (code (.fvar .here) (.bvar (.there .here)) (.bvar .here))
+  .existsE setSort <| .conj (mem bₘ[.here] vₘ[.there .here]) <|
+    .existsE setSort <| .conj (mem bₘ[.here] vₘ[.there (.there .here)])
+      (code vₘ[.here] bₘ[.there .here] bₘ[.here])
 
 noncomputable def mappingCollectionBody : Formula ℒ [] [setSort, setSort, setSort] :=
-  isMapping (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  isMapping vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | cartesianProduct : Primitive .cartesianProduct
   | mappingCollection : Primitive .mappingCollection
 
-noncomputable def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ body {symbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .cartesianProduct => cartesianBody
   | .mappingCollection => mappingCollectionBody
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
@@ -110,7 +110,7 @@ theoremₛ mappingCollection_correct (output source target) :
 
 /-- 解释已具体化，存在性不再假定抽象的有序对或函数集合同。 -/
 theoremₛ exists_output (hℳ)
-    {symbol} (primitive : Primitive symbol)
+    .. (primitive)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) := by
   cases primitive with
@@ -142,7 +142,7 @@ theoremₛ functional (hℳ)
 inductive RelationPrimitive : Nonlogical.BasicSetTheory.RelationSymbol → Type where
   | isMapping : RelationPrimitive .isMapping
 
-noncomputable def relationGraph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : RelationPrimitive symbol) :
+noncomputable defₛ relationGraph {symbol} (primitive : RelationPrimitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   match primitive with
   | .isMapping => isMappingGraph

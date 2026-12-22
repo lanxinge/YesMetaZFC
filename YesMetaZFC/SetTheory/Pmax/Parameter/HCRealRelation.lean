@@ -36,10 +36,10 @@ theoremₛ kc_natural_square_l {ω} (hw : M.IsOmega ω) :
     obtain_dep ⟨i,step,iw⟩ := hw.1.2 k kw
     obtain_dep ⟨p,pair⟩ := (I).total i i
     have pP := (prod p).mpr ⟨i,iw,i,iw,pair⟩
-    obtain_dep ⟨d,dη,pd⟩ := sq.2.2.2.1.2.1 p pP
+    chaseₛ [sq.2.2.2.1] at p as ⟨d,dη,pd⟩
     balance [sq.2.2.1.transitive, oc_pair_left_bound_l, ((sq.codes_l Z i i d).mpr ⟨p,pP,pair,pd⟩).1,
       step.predecessor_mem]⟩
-  exact ⟨P,h,prod,ηeq ▸ sq⟩
+  balance via []
 
 theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
   obtain_dep ⟨P,h,prod,sq⟩ := kc_natural_square_l Z hw
@@ -53,7 +53,7 @@ theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
     obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z ((sq.codes_l Z i j k).mpr ⟨p,pP,pij,pk⟩).1
       ((sq.codes_l Z a b k).mpr ⟨q,qP,qab,qk⟩).1
     exact kpair_unique_l M Z.1 pij qab
-  obtainₛ e, eb, read := ⟪invₛ(h)⟫ via bij
+  obtainₛ e, eb, read := ⟪invₛ(h)⟫
   obtain_dep ⟨a,left⟩ := tp_left_l I Z prod
   obtain_dep ⟨f,ff,fc⟩ := ZF.fseq_compose_l I Z left.1 eb.1.1
   obtain_dep ⟨g,gg,gc⟩ := tp_right_l I Z prod eb.1.1
@@ -66,7 +66,7 @@ theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
     change q = p at eq
     subst q
     have pair : KPair_d M p i j := (kpair_injective_l M piv quj).2 ▸ piv
-    exact ⟨ff.output_mem_of_pairMember ki,gg.output_mem_of_pairMember kj,
+    exact ⟨by chaseₛ,by chaseₛ,
       ((sq.codes_l Z i j k).mpr ⟨p,pP,pair,(read k p).mp kp₀⟩).1⟩
   · rintro ⟨iw,jw,code⟩
     obtain_dep ⟨p,pP,pair,pk⟩ := (sq.codes_l Z i j k).mp ⟨code,by balance [oc_pair_natural_l]⟩
@@ -92,11 +92,11 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 通过实际实数图给自然数量词提供纯有界的语法。 -/
-noncomputable def kc_all_m {n} (f : Term n) (φ : Formula 1 (n+1)) : Formula 1 n :=
+noncomputable defₛ kc_all_m {n} (f : Term n) (φ : Formula 1 (n+1)) : Formula 1 n :=
   Formula.forallMem f (Formula.forallMem .newest (Formula.forallMem .newest
     (φ.bind (Fin.cases .newest (fun i => .bound i.succ.succ.succ)))))
 
-noncomputable def kc_some_m {n} (f : Term n) (φ : Formula 1 (n+1)) : Formula 1 n :=
+noncomputable defₛ kc_some_m .. (f φ) : Formula 1 n :=
   Formula.existsMem f (Formula.existsMem .newest (Formula.existsMem .newest
     (φ.bind (Fin.cases .newest (fun i => .bound i.succ.succ.succ)))))
 
@@ -106,7 +106,7 @@ theoremₛ kc_all_delta_l {n} {f : Term n} {φ : Formula 1 (n+1)} (h : φ.IsDelt
 theoremₛ kc_some_delta_l .. {f} {φ} (h) : (kc_some_m f φ).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (h.bind_l _)))
 
-private theoremₛ kc_bind_sat_l {n} (ρ : Env M n) (φ : Formula 1 (n+1)) (p t i : M.Domain) :
+private theoremₛ kc_bind_sat_l .. (ρ : Env M n) (φ) (p t i : M.Domain) :
     Formula.satisfies (((ρ.push p).push t).push i) (φ.bind (Fin.cases .newest (fun i => .bound i.succ.succ.succ))) ↔
       Formula.satisfies (ρ.push i) φ := by
   let τ : Fin (n+1) → Term (n+3) := Fin.cases .newest (fun i => .bound i.succ.succ.succ)
@@ -115,8 +115,7 @@ private theoremₛ kc_bind_sat_l {n} (ρ : Env M n) (φ : Formula 1 (n+1)) (p t 
   have eq : (⟨fun k => (τ k).eval (((ρ.push p).push t).push i),
       ρ.free⟩ : Env M (n+1)) = ρ.push i := by
     congr 1
-    funext k
-    exact Fin.cases rfl (fun _ => rfl) k
+    rowₛ
   exact Iff.of_eq (congrArg (fun v => Formula.satisfies v φ) eq)
 
 theoremₛ kc_all_sat_l .. (ρ) (f : Term n) (φ) {ω}
@@ -136,11 +135,11 @@ theoremₛ kc_some_sat_l .. (ρ f φ) {ω}
 theoremₛ kc_all_closed_l .. (f φ) (hf : f.freeSupport = [])
     (hφ : φ.FreeClosed) : (kc_all_m f φ).FreeClosed := by
   exact ⟨⟨rfl,by simpa using hf⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,
-    (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr hφ⟩
+    (Definitional.Formula.freeClosed_bind_iff_of_closed _ (by rowₛ) _).mpr hφ⟩
 
 theoremₛ kc_some_closed_l .. (f φ hf hφ) : (kc_some_m f φ).FreeClosed := by
   exact ⟨⟨rfl,by simpa using hf⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,
-    (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr hφ⟩
+    (Definitional.Formula.freeClosed_bind_iff_of_closed _ (by rowₛ) _).mpr hφ⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_HCRealIndex
@@ -226,7 +225,7 @@ theoremₛ kc_relation_decode_l {ω f g b} (hw : M.IsOmega ω)
 theoremₛ kc_relation_encode_l {ω f g D R} (hw index) (sub : M.MemberSubset D ω) (rel : M.IsSetRelationOn I R D)
     (irrefl : ∀ i, M.mem i D → ¬ Rd_entry_d i i R) :
     ∃ b, Bc_binary_d ω b ∧ Kc_rel_d f g b D R := by
-  obtain_dep ⟨b,binary,h⟩ := wo_encode_l Z hw sub rel irrefl
+  obtain_dep ⟨b,binary,h⟩ := fillₛ wo_encode_l via []
   exact ⟨b,binary,(Kc_rel_d.of_wo_l index binary.1 h).2.2⟩
 
 end YesMetaZFC.SetTheory.Pmax

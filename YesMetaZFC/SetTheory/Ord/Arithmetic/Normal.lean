@@ -37,11 +37,11 @@ private theorem increasingOnOrdinals_of_arithmetic
     rw [hRelation] at hPrevious hPredVal hαVal
     rcases hα.classify hZF.1 with hEmpty | ⟨immediate, hImmOrd, hSucc⟩ | hLimit
     · exact False.elim (hEmpty predecessor hPredOrd)
-    · obtain_dep ⟨immVal, hImmVal, hImmValMem⟩ := hSuccStep hα hImmOrd hSucc hαVal
+    · obtain_dep ⟨immVal, hImmVal, hImmValMem⟩ := fillₛ hSuccStep via []
       have hImmMem : ℳ.mem immediate α := (hSucc immediate).mpr (Or.inr fun _ => Iff.rfl)
       rcases (hSucc predecessor).mp hPredOrd with hEarlier | hSame
       · have hEarlierVal : ℳ.mem predVal immVal :=
-          hPrevious immediate hImmMem predecessor hEarlier predVal immVal hPredVal hImmVal
+          (fillₛ hPrevious via [])
         exact (hOrd hα hαVal).transitive immVal hImmValMem predVal hEarlierVal
       · obtain rfl := hZF.1.eq_of_same_members predecessor immediate hSame
         obtain_dep ⟨_, _, hUniq⟩ := hUnique hImmOrd
@@ -51,7 +51,7 @@ private theorem increasingOnOrdinals_of_arithmetic
       obtain_dep ⟨larger, hLarger, hPredLarger⟩ := hLimit.2.2 predecessor hPredOrd
       obtain_dep ⟨largerVal, hLargerVal, _⟩ := hUnique (hLimit.1.mem hLarger)
       have hPredValLarger :=
-        hPrevious larger hLarger predecessor hPredLarger predVal largerVal hPredVal hLargerVal
+        (fillₛ hPrevious via [])
       exact (hUnion predVal).mpr
         ⟨largerVal, (hRange largerVal).mpr ⟨larger, hLarger, hLargerVal⟩, hPredValLarger⟩
   rw [hRelation] at hIncreasing
@@ -69,7 +69,7 @@ private theorem normalDominates_of_arithmetic
     funext fun x => funext fun y => propext (hDenote x y)
   have hDom := normalValuesDominateInputs hZF (fixedEnv left) schema (hRelation ▸ hNormal) input hInput output
   rw [hRelation] at hDom
-  exact hDom hOutput
+  balance [hDom]
 /-- 固定序数左参数的序数加法在右参数上严格递增。 -/
 theoremₛ ordinalAddition_isIncreasingOnOrdinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -163,10 +163,10 @@ theoremₛ ordinalExponentiation_isNonemptyOnOrdinals
         · obtain_dep ⟨previous, hPrevPower, hProduct⟩ :=
             (ordinalExponentiation_successor_iff hZF 𝕀 hBase hPredOrd hSucc).mp hPower
           have hPredMem : ℳ.mem predecessor exponent := (hSucc predecessor).mpr (Or.inr fun _ => Iff.rfl)
-          have hPrevNonempty := hPrevious predecessor hPredMem previous hPrevPower
+          haveₛ hPrevNonempty := hPrevious via []
           letₛ zero := ⟪∅[ℳ]⟫ with hZero
           have hZeroBase : ℳ.mem zero base := by balance [hBase.empty_mem_of_nonempty, ZF.modelsKP]
-          have hPrevOrd := ordinalExponentiation_isOrdinal hZF 𝕀 hBase hPredOrd hPrevPower
+          haveₛ hPrevOrd := ordinalExponentiation_isOrdinal via [hPrevPower]
           obtain_dep ⟨prevZero, hPrevZero, _⟩ :=
             ordinalMultiplication_existsUnique hZF 𝕀 previous (Structure.IsOrdinal.of_no_members hZero)
           exact ⟨prevZero, ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hPrevOrd hPrevNonempty
@@ -175,7 +175,7 @@ theoremₛ ordinalExponentiation_isNonemptyOnOrdinals
           obtain_dep ⟨index, hIndex⟩ := hLimit.2.1
           obtain_dep ⟨indexValue, hIndexValue, _⟩ :=
             ordinalExponentiation_existsUnique hZF 𝕀 hBase (hLimit.1.mem hIndex)
-          obtain_dep ⟨member, hMember⟩ := hPrevious index hIndex indexValue hIndexValue
+          obtain_dep ⟨member, hMember⟩ := fillₛ hPrevious via []
           exact ⟨member, (hUnion member).mpr ⟨indexValue, (hRange indexValue).mpr ⟨index, hIndex, hIndexValue⟩, hMember⟩⟩)
   rw [hRelation] at hNonempty
   exact hNonempty
@@ -195,15 +195,15 @@ theoremₛ ordinalExponentiation_isIncreasingOnOrdinals
     (fun _ hImmOrd hSucc hαVal => by
       obtain_dep ⟨immVal, hImmVal, hProduct⟩ :=
         (ordinalExponentiation_successor_iff hZF 𝕀 hBase hImmOrd hSucc).mp hαVal
-      have hImmValOrd := ordinalExponentiation_isOrdinal hZF 𝕀 hBase hImmOrd hImmVal
+      haveₛ hImmValOrd := ordinalExponentiation_isOrdinal via [hImmVal]
       have hImmValNonempty := ordinalExponentiation_isNonemptyOnOrdinals hZF 𝕀 hBase ⟨one, hOneBase⟩
         _ hImmOrd immVal hImmVal
       obtain_dep ⟨immTimesOne, hImmTimesOne, _⟩ :=
         ordinalMultiplication_existsUnique hZF 𝕀 immVal (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
-      have hEq := ordinalMultiplication_one_right hZF 𝕀 hImmValOrd hOne hImmTimesOne
+      haveₛ hEq := ordinalMultiplication_one_right via []
       have hCmp := ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hImmValOrd hImmValNonempty
         one base (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne) hBase hOneBase immTimesOne _ hImmTimesOne hProduct
-      exact ⟨immVal, hImmVal, by simpa [hEq] using hCmp⟩)
+      balance via [])
     (fun hL hV => (ordinalExponentiation_limit_iff hZF 𝕀 hBase hL).mp hV)
 /-- 固定大于一的序数底数后，序数幂是正规序数函数。 -/
 theoremₛ ordinalExponentiation_isNormalOrdinalFunction

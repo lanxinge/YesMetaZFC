@@ -33,20 +33,20 @@ theoremₛ union_succ (hℳ) {input} (hInput : membership ℳ input (omega hℳ)
   extensionality hℳ _ _ (fun element => (union_value hℳ _ element).trans (PureNaturalDifference.union_successor hℳ hInput element).symm)
 
 noncomputable def historyCondition : Formula S [] [s,s,s] :=
-  let output : Term S [] [s,s,s] s := .fvar .here
-  let history : Term S [] [s,s,s] s := .fvar (.there .here)
-  let family : Term S [] [s,s,s] s := .fvar (.there (.there .here))
+  let output : Term S [] [s,s,s] s := vₘ[.here]
+  let history : Term S [] [s,s,s] s := vₘ[.there .here]
+  let family : Term S [] [s,s,s] s := vₘ[.there (.there .here)]
   let index := ⋃ₘ domₘ(history)
   ((domₘ(history) ≐ₘ ∅ₘ) ∧ₘ (output ≐ₘ ∅ₘ)) ∨ₘ
     ((domₘ(history) ≠ₘ ∅ₘ) ∧ₘ (output ≐ₘ ((history ·ₘ index) ⌢ₘ (family ·ₘ index))))
 
-noncomputable def History (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) : Prop :=
+noncomputable defₛ History (hℳ) (family history output : Carrier ℳ) : Prop :=
   (domain hℳ history = zero hℳ ∧ output = zero hℳ) ∨
     (domain hℳ history ≠ zero hℳ ∧ output = join hℳ (value hℳ history (unionValue hℳ (domain hℳ history)))
       (value hℳ family (unionValue hℳ (domain hℳ history))))
 noncomputable def historyPure := openFormula PureConcatenationStage.interpretation historyCondition
 
-theoremₛ history_correct (hℳ) (family history output : Carrier ℳ) :
+theoremₛ history_correct (hℳ family history output) :
     historyPure.satisfies (templateEnv (.cons output (.cons history (.cons family .nil)))) ↔ History hℳ family history output := by
   apply (openFormula_correct (C hℳ) (PureConcatenationStage.realizes hℳ) historyCondition (.cons output (.cons history (.cons family .nil)))).trans
   change (((C hℳ).function .domain (.cons history .nil) = (C hℳ).function .emptySet .nil ∧ output = (C hℳ).function .emptySet .nil) ∨
@@ -85,7 +85,7 @@ theoremₛ sequence_domain (hℳ) {sequence length : Carrier ℳ}
     domain hℳ sequence = length :=
   extensionality hℳ _ _ (fun input => (domain_correct hℳ sequence input).trans (hSequence.2.2 input).symm)
 
-noncomputable def Accumulates (hℳ : Theory.Models ℳ theory) (family accumulator : Carrier ℳ) : Prop :=
+noncomputable defₛ Accumulates (hℳ) (family accumulator : Carrier ℳ) : Prop :=
   Finite hℳ accumulator ∧ domain hℳ accumulator = succ hℳ (domain hℳ family) ∧
     value hℳ accumulator (zero hℳ) = zero hℳ ∧
       ∀ index, membership ℳ index (domain hℳ family) →
@@ -111,7 +111,7 @@ theoremₛ accumulator_exists (hℳ) {family} (hFamily : Finite hℳ family) :
     · exact hEqual
     · exact False.elim (hNe hRestrictedDomain)
   · intro index hIndex
-    have hSucc := successor_mem_successor hℳ hFamily.2 hIndex
+    haveₛ hSucc := successor_mem_successor via [hFamily.2]
     have hIndexOmega := (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hFamily.2 index hIndex
     obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (succ hℳ index) hSucc _ (hPair _ hSucc)
     have hRestrictedSequence := hAccumulator.1.restriction hSucc hRestricted

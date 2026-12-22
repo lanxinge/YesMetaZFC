@@ -53,7 +53,7 @@ theoremₛ iterate_gap_l :
 /-- 不对手中的迭代长度附加基数性或共尾度要求。 -/
 theoremₛ active_lift_l :
     ∃ a W Y P, Dj_active_gap_d η B b T V a W Y ∧ Nonempty (Dj_active_lift_m k ω η B j b V W Y P) := by
-  obtain_dep ⟨low,a,W,Y,gap⟩ := g.iterate_gap_l C hw wm reg move run
+  obtain_dep ⟨low,a,W,Y,gap⟩ := fillₛ g.iterate_gap_l via []
   have we := g.height.transitive κ g.above ω ((g.height.mem g.above).transitive μ g.lower ω wm)
   obtain_dep ⟨P,l,⟨u⟩,deg⟩ := gap.measured_l Z hw we low run.stage_l
   have ew x xe := gap.tall x (low x xe)

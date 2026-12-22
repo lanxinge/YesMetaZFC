@@ -29,7 +29,7 @@ private theoremₛ co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
       (KP.exists_pair (ZF.modelsKP ZX)) Z.1 s a p).trans
       ((name.2 s.val a.val).trans (and_congr_right fun _ =>
         and_congr (rt_name_iff_l Z tr nx ZX) Iff.rfl)))⟩
-  let φ : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
+  let φ := set! (B N t) ⟪⌜ng_name_m⌝ₚ(B, N, t)⟫
   have sat : Formula.satisfies envₛ[B, H, p] φ := by balance [Iff.mpr, ng_name_sat_l, ZX.1]
   transferₛ from sat via strong.embedding
 
@@ -91,14 +91,14 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
   have names : ∀ j, Name_d M B (ρ.bound j) := Fin.cases ns (Fin.cases
     (check_name_l M (check_range_l M Z) bB cw) (Fin.cases
       (check_name_l M (check_range_l M Z) bB ck) (Fin.cases nμ.1 (fun _ => nα))))
-  have X₀X := v_subset_mem_l I rank HX xH
+  haveₛ X₀X := v_subset_mem_l via []
   have μ₀X := co_ng_name_rank_l Z rank rη.isLimitOrdinal BX X₀X nμ₀
   obtain_dep ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
-  obtain_dep ⟨C,CN,eC⟩ := map.1.1.2.2 B BX
-  obtain_dep ⟨U,UN,eU⟩ := map.1.1.2.2 R RX
-  obtain_dep ⟨h,hN,eh⟩ := map.1.1.2.2 μ₀ μ₀X
-  obtain_dep ⟨H',HN,eH⟩ := map.1.1.2.2 H HX
-  obtain_dep ⟨X',XN,eX⟩ := map.1.1.2.2 X₀ X₀X
+  chaseₛ [map.1] at B as ⟨C,CN,eC⟩
+  chaseₛ [map.1] at R as ⟨U,UN,eU⟩
+  chaseₛ [map.1] at μ₀ as ⟨h,hN,eh⟩
+  chaseₛ [map.1] at H as ⟨H',HN,eH⟩
+  chaseₛ [map.1] at X₀ as ⟨X',XN,eX⟩
   obtain_dep ⟨f,ef⟩ := Classical.axiomOfChoice (fun j => map.1.1.2.2 _ (bound j))
   let nx : Nonempty {a // M.mem a X} := ⟨⟨B,BX⟩⟩
   let D := rt_model_l X nx
@@ -111,10 +111,10 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
   let XD : D.Domain := ⟨X₀,X₀X⟩
   let C₀ : E.Domain := ⟨C,CN⟩
   let U₀ : E.Domain := ⟨U,UN⟩
-  let t : E.Domain := ⟨b,map.1.1.output_mem_of_pairMember eb⟩
-  let q : E.Domain := ⟨p₀,map.1.1.output_mem_of_pairMember ep⟩
-  let w' : E.Domain := ⟨ω,map.1.1.output_mem_of_pairMember ew⟩
-  let k' : E.Domain := ⟨κ,map.1.1.output_mem_of_pairMember ek⟩
+  let t : E.Domain := ⟨b,by chaseₛ⟩
+  let q : E.Domain := ⟨p₀,by chaseₛ⟩
+  let w' : E.Domain := ⟨ω,by chaseₛ⟩
+  let k' : E.Domain := ⟨κ,by chaseₛ⟩
   let h₀ : E.Domain := ⟨h,hN⟩
   let HE : E.Domain := ⟨H',HN⟩
   let XE : E.Domain := ⟨X',XN⟩
@@ -131,16 +131,15 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
     (co_woodin_force_l Z hw strong nx ny (P := B₀) (T := R₀) (z := B₀) (p := b₀)
       (Q := C₀) (U := U₀) (w := C₀) (q := t) eC eU eC eb co_bad_catalog_s.code.erase
     co_bad_catalog_s.code.closed σ ξ (fun j => (ef j).2)).mp down
-  let τ : Env D 2 := ⟨Fin.cases m (fun _ => σ.bound 0),fun _ => m⟩
-  let η : Env E 2 := ⟨Fin.cases h₀ (fun _ => ξ.bound 0),fun _ => h₀⟩
-  let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
+  let τ := envₛ[m, σ.bound 0]
+  let η := envₛ[h₀, ξ.bound 0]
+  let φ := set! (x y) ⟪x ∈ y⟫
   have srcHit : Mem_force_d D B₀ R₀ B₀ p m (σ.bound 0) :=
     (rt_mem_force_iff_l Z (v_transitive_l I rank) nx ZX nμ₀.1 ns).mp hit
   have srcMem : Forces_d D B₀ R₀ B₀ φ τ p := by balance [Iff.mpr, forces_mem_l, ZX.1]
   have dstMem : Forces_d E C₀ U₀ C₀ φ η q :=
     (co_woodin_force_l Z hw strong nx ny (P := B₀) (T := R₀) (z := B₀) (p := p)
-      (Q := C₀) (U := U₀) (w := C₀) (q := q) eC eU eC ep φ ⟨rfl,rfl⟩ τ η
-      (Fin.cases eh (fun _ => (ef 0).2))).mp srcMem
+      (Q := C₀) (U := U₀) (w := C₀) (q := q) eC eU eC ep φ ⟨rfl,rfl⟩ τ η (by rowₛ [(ef 0).2])).mp srcMem
   have shell : Ng_name_d E C₀ XE h₀ :=
     co_woodin_ng_name_l CM hw (v_transitive_l I rank) strong nx ny ZX ZN
       (B := B₀) (H := XD) (p := m) (C := C₀) (K := XE) (q := h₀) eC eX eh nμ₀
@@ -152,18 +151,18 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
       M.mem x a.val ↔ ∃ y : D.Domain, D.mem y a ∧ y.val = x :=
     ⟨fun h => ⟨⟨x,(v_transitive_l I rank) _ a.property x h⟩,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have top : Entry_d E q t U₀ := by
-    let ε : Env D 3 := ⟨Fin.cases p (Fin.cases b₀ (fun _ => R₀)),fun _ => p⟩
-    let ε' : Env E 3 := ⟨Fin.cases q (Fin.cases t (fun _ => U₀)),fun _ => q⟩
-    let φ : Formula 1 3 := entry_m (.bound 0) (.bound 1) (.bound 2)
+    let ε := envₛ[p, b₀, R₀]
+    let ε' := envₛ[q, t, U₀]
+    let φ := set! (x t F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫
     have pbM : Entry_d M p₀ b R := beq ▸ top₁ p₀ pB
     have pb : Entry_d D p b₀ R₀ :=
       (image_entry_iff_l (M := D) (N := M) Subtype.val (fun _ _ => Subtype.ext) full
         (KP.exists_pair (ZF.modelsKP ZX)) Z.1 p b₀ R₀).mpr pbM
     transferₛ from pb via strong.embedding
   have targetNames (j : Fin 5) : Name_d E C₀ (ξ.bound j) := by
-    let ε : Env D 2 := ⟨Fin.cases B₀ (fun _ => σ.bound j),fun _ => B₀⟩
-    let ε' : Env E 2 := ⟨Fin.cases C₀ (fun _ => ξ.bound j),fun _ => C₀⟩
-    let φ : Formula 1 2 := name_m (.bound 0) (.bound 1)
+    let ε := envₛ[B₀, σ.bound j]
+    let ε' := envₛ[C₀, ξ.bound j]
+    let φ := set! (B t) ⟪⌜name_m⌝ₚ(B, t)⟫
     have sat : Formula.satisfies ε φ := (name_sat_l D ZX.1 ε (.bound 0) (.bound 1)).mpr
       ((rt_name_iff_l Z (v_transitive_l I rank) nx ZX (B := B₀) (t := σ.bound j)).mp (names j))
     transferₛ from sat via strong.embedding reading name_sat_l
@@ -172,10 +171,10 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
     (C := C₀) (Q := U₀) eC eU).1
   have checked (n : Fin 5) (v : E.Domain) (e : Rd_entry_d v.val v.val i)
       (h : Check_d M b v.val (ρ.bound n)) : Check_d E t v (ξ.bound n) := by
-    let u : D.Domain := ⟨v.val,map.1.1.input_mem_of_pairMember e⟩
-    let ε : Env D 3 := ⟨Fin.cases b₀ (Fin.cases u (fun _ => σ.bound n)),fun _ => b₀⟩
-    let ε' : Env E 3 := ⟨Fin.cases t (Fin.cases v (fun _ => ξ.bound n)),fun _ => t⟩
-    let φ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
+    let u : D.Domain := ⟨v.val,by chaseₛ⟩
+    let ε := envₛ[b₀, u, σ.bound n]
+    let ε' := envₛ[t, v, ξ.bound n]
+    let φ := set! (b x t) ⟪⌜check_m⌝ₚ(b, x, t)⟫
     have sat : Formula.satisfies ε φ := (check_sat_l D ZX.1 ε (.bound 0) (.bound 1) (.bound 2)).mpr
       ((rt_check_iff_l Z (v_transitive_l I rank) nx ZX (b := b₀) (x := u) (t := σ.bound n)).mp h)
     transferₛ from sat via strong.embedding reading check_sat_l
@@ -211,9 +210,8 @@ theoremₛ co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
     fun i => qenv_val_l ZE ρ n (.bound i)
   obtain_dep ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
   have T := preserves_zf_l O ZE g
-  have tg := g.upward q t qg tC top
-  have sat := (forcing_closed_truth_l ZE O g co_bad_catalog_s.code.erase
-    co_bad_catalog_s.code.closed ξ η vals).mp ⟨t,tg,cat⟩
+  haveₛ tg := g.upward via []
+  have sat := (fillₛ forcing_closed_truth_l via [co_bad_catalog_s.code.closed, vals]).mp ⟨t,tg,cat⟩
   simp only [co_bad_catalog_s, schema_read] at sat
   have accurate := (co_bad_catalog_sat_l (kp_pair_l (ZF.modelsKP T)) T.1 η
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 0)).mp sat
@@ -256,15 +254,15 @@ theoremₛ co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transit
       Qval_d E C U C G₀ τ T ∧ F.mem (e a) T ∧ F.mem T (η.bound 4) := by
   intro E G₀ F O₀ g₀
   have qC : M.mem q.val C.val := hit.1
-  have qg := g.upward p q.val pg qC pq.2.2
+  haveₛ qg := g.upward via [pq.2.2]
   have tg := g₀.upward q t qg tC top
   obtain_dep ⟨η,Y,vals,_,ambient,small,bad⟩ :=
     co_woodin_bad_value_l ZE O₀ ξ names carrier shell cat hit tC top g₀ qg
   obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O₀ ZE g₀ tg
-  have wEq := qval_unique_l (vals 1) (hv w (ξ.bound 1) cw)
-  have kEq := qval_unique_l (vals 2) (hv k (ξ.bound 2) ck)
+  have wEq := qval_unique_l (vals 1) (fillₛ hv .. cw)
+  have kEq := qval_unique_l (vals 2) (fillₛ hv .. ck)
   have ca₀ : Check_d E t a c := (rt_check_iff_l ZM tr ny ZE).mp ca
-  have nc := check_name_l M (check_range_l M ZM) tC ca
+  haveₛ nc := check_name_l via [check_range_l M ZM]
   let r : E.Domain := ⟨p,tr _ C.property p pq.1⟩
   have hit₀ : Mem_force_d E C U C r c τ := by balance [Iff.mp, rt_mem_force_iff_l]
   have nτ₀ : Name_d E C τ := (rt_name_iff_l ZM tr ny ZE).mp nτ

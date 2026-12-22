@@ -18,14 +18,14 @@ private theoremₛ er_unique_l (z : M.Models ZF) {C X k : M.Domain}
     {n} (φ : UnarySchema n) (p : Fin n → (rt_model_l X nx).Domain)
     (cover : ∀ j, ∃ a, Rd_entry_d a (p j).val k) (x : (rt_model_l X nx).Domain)
     (unique : ∀ y, φ.denote ⟨p,fun _ => x⟩ y ↔ y = x) : ∃ a, Rd_entry_d a x.val k := by
-  obtain ⟨a,ha⟩ := wt_collect_l cover
+  obtainₛ a from wt_collect_l cover
   obtain ⟨c⟩ := (rt_model_l C nc).nonempty
-  let ρ : Env (rt_model_l C nc) n := ⟨fun j => ⟨a j,kf.input_mem_of_pairMember (ha j)⟩,fun _ => c⟩
+  let ρ : Env (rt_model_l C nc) n := ⟨fun j => ⟨a j,by chaseₛ⟩,fun _ => c⟩
   let τ : Env (rt_model_l X nx) n := ⟨p,fun _ => x⟩
   have h : Formula.satisfies τ (.existsE φ.code.erase) :=
     (Formula.satisfies_exists_iff τ _).mpr ⟨x,(UnarySchema.denote_iff φ τ x).mp ((unique x).mpr rfl)⟩
   obtain ⟨b,bh⟩ := (Formula.satisfies_exists_iff ρ φ.code.erase).mp ((elem (.existsE φ.code.erase) φ.code.closed ρ τ ha).mpr h)
-  obtain_dep ⟨y,hy,by₀⟩ := kf.2.2 b.val b.property
+  chaseₛ [kf, b.property] at b.val as ⟨y,hy,by₀⟩
   have eu := (unique ⟨y,hy⟩).mp ((UnarySchema.denote_iff φ τ ⟨y,hy⟩).mpr
     ((elem φ.code.erase φ.code.closed (ρ.push b) (τ.push ⟨y,hy⟩)
       (Fin.cases by₀ ha)).mp bh))
@@ -55,7 +55,7 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
       (x : N.Domain) (unique : ∀ y, φ.denote ⟨p,fun _ => x⟩ y ↔ y = x) : P x.val :=
     er_unique_l z kf.1 elem φ p cover x unique
   have nat x (hx : M.mem x ω) : P x := by
-    obtain ⟨n,hn⟩ := standard x hx
+    obtainₛ n from standard x hx
     let ψ : UnarySchema 0 := { code := closedₛ[num0_closed_l n .newest rfl] num0_m n .newest }
     let y : N.Domain := ⟨x,tr ω ωX x hx⟩
     refine pull ψ Fin.elim0 (fun j => Fin.elim0 j) y (fun v => ?_)
@@ -66,8 +66,8 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
       (h : Pair_d M p a d) (pa : P a) (pd : P d) : P p := by
     let v : N.Domain := ⟨p,hp⟩
     let u : Fin 2 → N.Domain := Fin.cases ⟨a,ha⟩ (fun _ => ⟨d,hd⟩)
-    let ψ : UnarySchema 2 := { code := closedₛ pair0_m .newest (.bound 1) (.bound 2) }
-    refine pull ψ u (Fin.cases pa (fun _ => pd)) v (fun y => ?_)
+    let ψ : UnarySchema 2 := { code := closedₛ set! (p x y) ⟪⌜pair0_m⌝ₚ(p, x, y)⟫ }
+    refine pull ψ u (by rowₛ) v (fun y => ?_)
     apply (UnarySchema.read_open _ _ (⟨u,fun _ => v⟩ : Env N 2) y).trans
     refine Iff.trans (b := Pair_d M y.val a d) ?_
       ⟨fun h' => Subtype.ext (z.1.eq_of_same_members y.val p (fun x => (h' x).trans (h x).symm)),fun e => e.symm ▸ h⟩
@@ -78,9 +78,9 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     have sX := tr p hp s ((hp' s).mpr (Or.inl rfl))
     have tX := tr p hp t ((hp' t).mpr (Or.inr rfl))
     exact pair sX tX hp hp' (pair ha ha sX (fun x => (hs x).trans ⟨Or.inl,fun h => h.elim id id⟩) pa pa)
-      (pair ha hd tX ht pa pd)
+      (fillₛ pair via [])
   have all x (hx : M.mem x S) : P x := by
-    have path := (tc_real_reach_l z hw realFn tc x).mp hx
+    have path := (fillₛ tc_real_reach_l via [x]).mp hx
     simp only [tc_real_reach_d] at path
     rcases path with rfl | ⟨r,hr,rfl | ⟨p,hp,rfl | ⟨q,hq,rfl | ⟨d,hd,rfl⟩⟩⟩⟩
     · exact base
@@ -113,7 +113,7 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     (fun h => tc.1 x h y hy) (fun eq => eq ▸ hy)))
   have fixed := (mem_embedding_fixed_l z trC kf km tT (fun x hx => ((insert x).mp hx).elim (all x)
     (fun eq => eq.symm ▸ lead))).2
-  exact ⟨fixed S ((insert S).mpr (Or.inr rfl)),fun x hx => fixed x ((insert x).mpr (Or.inl hx))⟩
+  balance via []
 
 theoremₛ er_real_seed_l (z) {ω B S C X k : M.Domain}
     (tc hw realFn tr trC ωX BX)
@@ -137,7 +137,7 @@ theoremₛ er_real_seed_l (z) {ω B S C X k : M.Domain}
       simp only [schema_read]
       exact (Formula.satisfies_isFunctionSpace_iff J zX.1 ..).trans ⟨fun h => zX.1.eq_of_same_members y b
           (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩)
-  obtainₛ r, hr := ⟪idₛ(w)⟫ using J
+  letₛ r := ⟪idₛ(w)⟫ using J
   exact er_real_seed_value_l z tc hw realFn tr trC ωX BX zX kf km elem standard reals base
     ⟨r.val,(space.2 r).mpr hr.1.1⟩
 

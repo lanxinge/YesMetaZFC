@@ -22,7 +22,7 @@ theoremₛ Er_agree_d.conjugate_l
     ∃ Γ' k', Er_agree_d I ω X' R' κ' z' Γ' Y' S' k' ∧
       ∀ x' y', Rd_entry_d x' y' k' ↔
         ∃ x y, Rd_entry_d x y k ∧ Rd_entry_d x x' σ ∧ Rd_entry_d y y' π := by
-  obtainₛ r, hr := ⟪σ ↾ Γ⟫ using I
+  letₛ r := ⟪σ ↾ Γ⟫ using I
   have fr : M.IsSetFunctionFromTo I r Γ X' := hr.isSetFunctionFromTo bx.1.1 a.domain
   obtainₛ Γ', range := ⟪ranₛ(r)⟫
   have carrier x' : M.mem x' Γ' ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x x' σ := by
@@ -31,8 +31,8 @@ theoremₛ Er_agree_d.conjugate_l
     ⟨⟨⟨fr.1,fr.2.1,fun x hx => by
         chaseₛ⟩,
       fun x y v hx hy => bx.1.2 x y v ((hr.2 x v).mp hx).2 ((hr.2 y v).mp hy).2⟩,
-      fun y hy => ((range y).mp hy).imp fun x hx => ⟨(fr.input_mem_of_pairMember hx),hx⟩⟩
-  obtainₛ s, bs, inv := ⟪invₛ(r)⟫ via br
+      fun y hy => ((range y).mp hy).imp fun x hx => ⟨(by chaseₛ),hx⟩⟩
+  obtainₛ s, bs, inv := ⟪invₛ(r)⟫
   obtainₛ t, ft, ts := ⟪k ∘ s⟫ via bs.1.1, a.injection.1
   obtain_dep ⟨k',fk,ks⟩ := ZF.exists_compositionFunction Z I ft by₀.1.1
   have graph x' y' : Rd_entry_d x' y' k' ↔
@@ -57,15 +57,15 @@ theoremₛ Er_agree_d.conjugate_l
     · intro hv'
       obtain_dep ⟨v,_,vv⟩ := by₀.2 v' (my'.2.2.2 v' y' hv').1
       obtain_dep ⟨s,sx₀,sv⟩ := (a.predecessors x y xy v).mp ((ry vv yy).mpr hv')
-      chaseₛ [bx.1.1.2, mx.2.2]
+      balance via [bx.1.1.2, mx.2.2]
     · chaseₛ [graph, ry, a.predecessors, rx]
   · intro n m' d' hn nm' p'
     obtain_dep ⟨m,nm,mm⟩ := (digits n m').mp nm'
     obtain_dep ⟨d,_,dd⟩ := bx.2 d' (p'.elim fun h _ => h 0)
     have p : Er_space_d I X R κ m d := Rr_truth_d.pull_l I Z hw mx mx' sx
-      (by simp -implicitDefEqProofs) p' (Fin.cases dd (Fin.cases mm (fun _ => hκ)))
+      (by closedₛ) p' (by rowₛ)
     obtain_dep ⟨e,de,left,right⟩ := a.powers n m d hn nm p
-    obtain_dep ⟨e',_,ee⟩ := by₀.1.1.2.2 e (a.injection.1.output_mem_of_pairMember de)
+    chaseₛ [by₀, (a.injection.1.output_mem_of_pairMember de)] at e as ⟨e',_,ee⟩
     refine ⟨e',(graph d' e').mpr ⟨d,e,de,dd,ee⟩,?_,?_⟩
     · intro A' hA' sub
       obtain_dep ⟨A,hA,AA⟩ := bx.2 A' hA'
@@ -75,8 +75,8 @@ theoremₛ Er_agree_d.conjugate_l
     · intro B' hB' sub
       obtain_dep ⟨B,hB,BB⟩ := by₀.2 B' hB'
       obtain ⟨A,AB⟩ := right B hB (fun x hx xB => by
-        obtain_dep ⟨x',hx',xx⟩ := by₀.1.1.2.2 x hx
-        exact (ry xx ee).mpr (sub x' hx' ((ry xx BB).mp xB)))
+        chaseₛ [by₀] at x as ⟨x',hx',xx⟩
+        balance [ry])
       chaseₛ [bx.1.1.2, a.injection]
 
 end YesMetaZFC.SetTheory.LargeCardinal

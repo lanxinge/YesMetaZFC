@@ -24,7 +24,7 @@ theoremₛ Cr_context_d.carrier_union_l :
     intro p hp
     obtain_dep ⟨C,hC,hp⟩ := (union p).mp hp
     obtain_dep ⟨j,jC⟩ := (ran C).mp hC
-    exact (power C).mp (fn.output_mem_of_pairMember jC) p hp
+    exact (power C).mp (by chaseₛ) p hp
   refine ⟨Q,v_subset_mem_l I h.rank (ZF.v_mem_l I Z h.boundRank h.rank h.below) sub,sub,fun p => ⟨?_,?_⟩⟩
   · intro hp
     obtain_dep ⟨C,hC,pc⟩ := (union p).mp hp
@@ -47,8 +47,8 @@ private theoremₛ cr_low_atom_l {Q B}
   · rintro ⟨p,⟨_,hp⟩,cmp⟩
     exact ⟨p,hp,(fe_compare_read_l Z k fr fs).mp cmp⟩
   · intro high
-    obtain_dep ⟨a,ha⟩ := (cover _).mp hr
-    obtain_dep ⟨b,hb⟩ := (cover _).mp hs
+    obtainₛ a from (cover _).mp hr
+    obtainₛ b from (cover _).mp hs
     obtain_dep ⟨t,suba,subb⟩ := cr_stage_common_l Z a b
     let gt := h.low_generic_l hZFC t
     let r₀ : Ft_rep_m I (fun p => M.mem p t.conditions ∧ G p) :=
@@ -77,7 +77,7 @@ private theoremₛ cr_table_rank_l {m W B Q J X Y T} {k} (rank : V_d I m W)
     (lim : M.IsLimitOrdinal m) (qW : M.mem Q W) (jW : M.mem J W)
     (table : Fe_table_d k B Q J X Y T) : M.mem T W := by
   have xW := ZF.v_product_mem_l I Z rank lim jW jW (show M.IsCartesianProduct I X J J from table.1)
-  have yW := v_power_mem_l I rank lim qW table.2.1
+  haveₛ yW := v_power_mem_l via [table.2.1]
   obtainₛ S, prod := ⟪X × Y⟫ using I
   exact v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim xW yW prod)
     (fun p hp => (prod p).mpr (table.2.2.1.1 p hp))
@@ -97,7 +97,7 @@ private theoremₛ cr_selected_image_l {L : Structure} (zL : L.Models KP) (zE : 
     obtain ⟨a,ha₀,rfl⟩ := (vf H a).mp ha
     exact_pack ⟨w,D,a,(image_kpair_iff_l zL zE.1 v vi vf).mpr p,wd₀,ha₀,mem.mp ad⟩
 
-noncomputable def cr_bounded_rep_l {Q : M.Domain} {G : M.Domain → Prop}
+noncomputable defₛ cr_bounded_rep_l {Q} {G}
     (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) : Ft_rep_m I G :=
   ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,r.generic.2⟩
 
@@ -142,7 +142,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
     (readH x).trans ⟨fun ⟨p,hp,gp,eq⟩ => ⟨p,⟨hp,gp⟩,eq⟩,fun ⟨p,⟨hp,gp⟩,eq⟩ => ⟨p,hp,gp,eq⟩⟩
   letₛ J := ⟪𝒫((K × B as D))⟫ using I with pow
   have kW := ZF.v_mem_l I Z h.boundRank h.rank h.below
-  have jW := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim kW bW hD) pow
+  haveₛ jW := v_power_mem_l via [h.rank, ZF.v_product_mem_l I Z h.rank lim kW bW hD]
   let J₀ := put J jW
   let B₀ := put B bW
   let H₀ : P₀.Domain := ⟨H,hV⟩
@@ -177,7 +177,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
     obtain_dep ⟨X,Y,T,table⟩ := fe_table_exists_l Z k B Q J
     have xW := ZF.v_product_mem_l I Z h.rank lim jW jW (show M.IsCartesianProduct I X J J from table.1)
     have yW := v_power_mem_l I h.rank lim qW table.2.1
-    let T₀ := put T (cr_table_rank_l hZFC h.rank lim qW jW table)
+    let T₀ := put T (fillₛ cr_table_rank_l via [h.rank])
     have fn : Fn0_d (put X xW) (put Y yW) T₀ :=
       (fe_fn_image_l zV.1 zE.1 v vi vf ..).mpr ((fe_fn_image_l Z.1 zE.1 e ei ef ..).mp table.2.2.1)
     obtain_dep ⟨S,_,law⟩ := fe_selected_relation_l zV A H₀ T₀
@@ -197,7 +197,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
     constructor
     · intro x hx
       obtain_dep ⟨r,fr,rx⟩ := rq x hx
-      exact (se x x r r rx rx fr fr).mpr (ft_eq_refl_l Z (lift r))
+      exact (fillₛ se via []).mpr (ft_eq_refl_l Z (lift r))
     · intro x y xy
       obtain_dep ⟨r,fr,rx⟩ := rq x (sb x y xy).1
       obtain_dep ⟨s,fs,sy⟩ := rq y (sb x y xy).2
@@ -245,7 +245,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
       obtain_dep ⟨r',fr',rx'⟩ := rq x' (qt.function.bound_l x'c).1
       obtain_dep ⟨s',fs',sy'⟩ := rq y' (qt.function.bound_l y'd).1
       exact (ft_atom_congr_l Z h.order h.generic ((ker r' r rx' rx fr' fr x'c xc).mp rfl)
-        ((ker s' s sy' sy fs' fs y'd yd).mp rfl)).mp ((dm x' y' r' s' rx' sy' fr' fs').mp xy)
+        ((ker s' s sy' sy fs' fs y'd yd).mp rfl)).mp ((fillₛ dm .. rx' sy' fr' fs').mp xy)
     · intro rs
       exact ⟨x,y,xc,yd,by balance [Iff.mpr _ rs, dm]⟩
 

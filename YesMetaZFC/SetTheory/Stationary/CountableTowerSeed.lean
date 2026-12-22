@@ -19,7 +19,7 @@ theoremₛ ct_support_refine_l {ω δ V X a} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) (ha : Ct_cond_d I ω V a) :
     ∃ b Y, Ct_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
   obtain_dep ⟨⟨haV,S,T,union,stationary⟩,small⟩ := ha
-  have hs := ft_support_mem_l I Z rank haV union
+  haveₛ hs := ft_support_mem_l via [Z]
   obtain_dep ⟨W,hW,sw,xw⟩ := v_joint_bound_l I rank hs hx
   obtainₛ Y, join := ⟪S ∪ X⟫
   have hy := v_subset_mem_l I rank hW (fun x hx => ((join x).mp hx).elim (sw x) (xw x))
@@ -27,7 +27,7 @@ theoremₛ ct_support_refine_l {ω δ V X a} (hω : M.IsOmega ω)
   have xy : M.MemberSubset X Y := fun x hx => (join x).mpr (Or.inr hx)
   obtain_dep ⟨T',Q,b,count,lift,stat⟩ := cs_lift_exists_l I hZFC hω ⟨stationary,small⟩ sy
   obtainₛ B, power := ⟪𝒫(Y)⟫
-  have hb := v_subset_mem_l I rank (v_power_mem_l I rank limit hy power)
+  have hb := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun z hz => (power z).mpr ((count z).mp ((lift z).mp hz).1).1)
   have uy := stat.1.union_l I Z hω
   exact_pack ⟨b,Y,⟨⟨hb,Y,T',uy,stat.1⟩,stat.2⟩,
@@ -44,7 +44,7 @@ theoremₛ ct_generic_support_l {ω δ V Q S X} {G}
   obtain_dep ⟨a,ga⟩ := generic.inhabited
   obtain_dep ⟨b,gb,hb⟩ := generic.meets a ga D (by
     intro c hc
-    obtain_dep ⟨b,Y,cond,bc,uy,xy⟩ := ct_support_refine_l hZFC hω limit rank hx ((carrier c).mp hc.1)
+    obtain_dep ⟨b,Y,cond,bc,uy,xy⟩ := fillₛ ct_support_refine_l via [(carrier c).mp hc.1]
     have h := (carrier b).mpr cond
     exact ⟨b,⟨h,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ h),
       (order b c).mpr ⟨h,hc.1,bc⟩⟩,(read b).mpr ⟨h,Y,uy,xy⟩⟩)
@@ -62,25 +62,25 @@ theoremₛ ct_generic_seed_l {ω δ V Q S X} {G}
         ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q) ∧
       ∀ a, M.mem a Q → M.IsUnionOf X a → ∀ p, Ft_image_d Z order generic a p →
         (ft_member_d Z order generic (ft_class_l Z order generic s) p ↔ G a) := by
-  obtain_dep ⟨b,Y,gb,uy,xy⟩ := ct_generic_support_l hZFC hω limit rank carrier order generic hx
+  obtain_dep ⟨b,Y,gb,uy,xy⟩ := fillₛ ct_generic_support_l via []
   obtain_dep ⟨s,sb,_,seed⟩ := ft_seed_rep_l I Z gb uy xy
   obtain_dep ⟨t,tb,constant⟩ := ft_const_on_rep_l Z gb uy ω
   have bs : Ft_le_d b s.condition := sb.symm ▸ ft_le_refl_l uy
   have bt : Ft_le_d b t.condition := tb.symm ▸ ft_le_refl_l uy
   let N := ft_structure_l Z order generic
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ct_carrier_d.refines_l I carrier) order generic)
-  let r : Fin 2 → Ft_rep_m I G := Fin.cases s (Fin.cases t Fin.elim0)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
+  let r : Fin 2 → Ft_rep_m I G := [s, t].get
   let ρ : Env N 2 := ⟨fun i => ft_class_l Z order generic (r i),fun _ => ft_class_l Z order generic t⟩
   let φ := Formula.cardinalLessOrEqual kpair_convention_l (.bound (0 : Fin 2)) (.bound 1)
-  have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  have hc : φ.FreeClosed := by closedₛ
   have holds : Ft_holds_d Z (source_core_l φ) r ω := by
     refine ⟨b,gb,Fin.cases bs (Fin.cases bt (fun i => Fin.elim0 i)),fun z hz => ?_⟩
     obtain_dep ⟨x,ev⟩ := s.eval_total_l I Z.1 bs hz
     have cap := (seed.eval_l I Z.1 bs hz x).mp ev
     obtain_dep ⟨f,inj⟩ := ((carrier b).mp (generic.proper b gb).1).2 z hz
     obtainₛ g, sub := ⟪x ↪ z⟫ using I via (fun a ha => ((cap a).mp ha).1)
-    let v : Fin 2 → M.Domain := Fin.cases x (Fin.cases ω Fin.elim0)
-    refine ⟨v,Fin.cases ev (Fin.cases (constant.eval_l Z bt hz) (fun i => Fin.elim0 i)),?_⟩
+    let v : Fin 2 → M.Domain := [x, ω].get
+    refine ⟨v,by rowₛ [constant.eval_l Z bt hz],?_⟩
     apply (source_core_sat_l φ _).mpr
     exact (Formula.satisfies_cardinalLessOrEqual_iff I Z.1 _ _ _).mpr (ZF.exists_compositionInjection Z I sub inj)
   have formula := (ft_los_l hZFC hω rank (Ct_carrier_d.refines_l I carrier) order generic (source_core_l φ)
@@ -102,9 +102,9 @@ theoremₛ ct_generic_copy_l {ω δ V Q S X} {G}
       (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
         N.mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) ∧
       ∀ a, M.mem a Q → M.IsUnionOf X a → ∀ p, Ft_image_d Z order generic a p → (N.mem s p ↔ G a) := by
-  obtain_dep ⟨s,_,seed,_,_,_,select⟩ := ct_generic_seed_l hZFC hω limit rank carrier order generic hx
+  obtain_dep ⟨s,_,seed,_,_,_,select⟩ := fillₛ ct_generic_seed_l via []
   obtain_dep ⟨B,F,hB,iso,total,onto,read⟩ :=
-    ft_seed_copy_l hZFC hω rank order generic (Ct_carrier_d.refines_l I carrier) seed transitive
+    (fillₛ ft_seed_copy_l via [Ct_carrier_d.refines_l I carrier])
   exact_pack ⟨ft_class_l Z order generic s,B,F,hB,iso,total,onto,read,select⟩
 
 /-- 独立可数塔的原始 ω 只含地面自然数的常值像。
@@ -114,7 +114,7 @@ theoremₛ ct_generic_omega_l ..
     let N := ft_structure_l Z order generic
     ∃ u : N.Domain, Ft_image_d Z order generic ω u ∧ N.IsOmega u ∧
       ∀ q, N.mem q u ↔ ∃ n, M.mem n ω ∧ Ft_image_d Z order generic n q := by
-  obtain_dep ⟨s,u,seed,iu,_,exactSeed,_⟩ := ct_generic_seed_l hZFC hw limit rank carrier order generic hwV
+  obtain_dep ⟨s,u,seed,iu,_,exactSeed,_⟩ := fillₛ ct_generic_seed_l via []
   obtain ⟨v,constant,rfl⟩ := iu
   obtainₛ D, read := ⟪T ∈ Q | Ft_le_d(T, ⌜s.condition⌝ₛ) ∧ ∀ z ∈ T, ω ⊆ z⟫
   obtain_dep ⟨b,gb,bd⟩ := generic.meets s.condition s.generic D (by
@@ -139,10 +139,10 @@ theoremₛ ct_generic_omega_l ..
     exact ⟨ω,ω,value,constant.eval_l Z av hz,rfl⟩⟩
   let N := ft_structure_l Z order generic
   let φ₀ : Formula 1 1 := Formula.isOmega .newest
-  have hc : φ₀.FreeClosed := by simp -implicitDefEqProofs [φ₀]
+  have hc : φ₀.FreeClosed := by closedₛ
   let σ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let ν : Env N 1 := ⟨fun _ => ft_class_l Z order generic v,fun _ => ft_class_l Z order generic v⟩
-  have iv : Ft_image_d Z order generic ω (ft_class_l Z order generic v) := ⟨v,constant,rfl⟩
+  have iv : (fillₛ Ft_image_d .. ω (ft_class_l Z order generic v)) := ⟨v,constant,rfl⟩
   have sat := (ft_project_elementary_l hZFC hw rank (Ct_carrier_d.refines_l I carrier) order generic
     φ₀ hc σ ν (fun _ => iv)).mpr ((Formula.satisfies_isOmega_iff σ .newest).mpr hw)
   have equal := (ft_class_eq_l Z order generic s v).mpr eq

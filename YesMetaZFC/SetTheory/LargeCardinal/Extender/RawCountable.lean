@@ -39,7 +39,7 @@ theoremₛ Er_count_repr_d.unique_l {N T Y S k r v E E' A H}
     (h : Er_count_repr_d I N T Y S k r v E) (h' : Er_count_repr_d I N T Y S k r v E') : E = E' := by
   have entry {x y q} (h : Rd_entry_d x y q) : M.PairMember I x y q := by
     obtain_dep ⟨p, pair, hp⟩ := h
-    let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases x (fun _ => y)), fun _ => p⟩
+    let ρ := envₛ[p, x, y]
     exact ⟨p, by
       balance [Iff.mp, I.satisfies_code_iff, ((kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mpr pair)] , hp⟩
   obtain_dep ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
@@ -65,9 +65,9 @@ theoremₛ Er_count_repr_d.unique_l {N T Y S k r v E E' A H}
   subst V'
   have eq := ext.eq_of_same_members G' G (fun g => (family' g).trans (family g).symm)
   subst G'
-  have eq : p' = p := by chaseₛ [model'.map, model.map]
+  chaseₛ [model'.map, model.map] as eq : p' = p
   subst p'
-  have eq := graph'.unique_l I ext ft ((family g').mp hg').1 ((family g).mp hg).1 graph
+  haveₛ eq := graph'.unique_l via [((family g').mp hg').1, ((family g).mp hg).1]
   subst g'
   have eq := model.map.projection.1.2 g B' B (entry gp') (entry gp)
   subst B'
@@ -96,7 +96,7 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
     (limit : Di_limit_d A p V W r H R) : M.CardinalLessOrEqual I H ω := by
   have small {B D} (sub : M.MemberSubset B D) (cd : M.CardinalLessOrEqual I D ω) :
       M.CardinalLessOrEqual I B ω := by
-    obtainₛ f, hf := ⟪B ↪ D⟫ using I via sub
+    obtainₛ f, hf := ⟪B ↪ D⟫ using I
     balance [ZF.exists_compositionInjection] via [cd]
   obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
@@ -105,8 +105,8 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
   obtainₛ H₂, prod₂ := ⟪N × Y⟫ using I
   obtainₛ H₁, prod₁ := ⟪N × H₂⟫ using I
   obtainₛ H₀, prod₀ := ⟪J × H₁⟫ using I
-  have ch := ZF.countable_product_l I hZF hω cj
-    (ZF.countable_product_l I hZF hω cn (ZF.countable_product_l I hZF hω cn cy prod₂) prod₁) prod₀
+  haveₛ ch := ZF.countable_product_l via
+    [ZF.countable_product_l I hZF hω cn (ZF.countable_product_l I hZF hω cn cy prod₂) prod₁]
   let I₀ := I
   obtainₛ B, legal := ⟪v ∈ H₀ | ∃ E, Er_count_repr_d(N, T, Y, S, k, r, v, E)⟫
   have bound {v E} (he : Er_count_repr_d I N T Y S k r v E) : M.mem E H := by
@@ -126,11 +126,11 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
     obtain_dep ⟨ec, eq⟩ := kpair_injective_l M model.code.1 co
     subst C' Q'
     obtain_dep ⟨g, hgq⟩ := (model.map.range B₀).mp hB
-    have hg := model.map.projection.input_mem_of_pairMember hgq
+    chaseₛ [model.map.projection] as hg : M.mem g G
     obtain_dep ⟨_, b, fb, gb⟩ := (family g).mp hg
     have hd := space.elim fun v _ => v 0
     have hu := (value.bounds_l I).2.1
-    have dΓ := fk.input_mem_of_pairMember kdy
+    chaseₛ as dΓ : M.mem d Γ
     have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk
       (fun x hx => down d x dΓ ((dc x).mp hx).1 ((dc x).mp hx).2))
     obtain_dep ⟨e, pe⟩ := (I).total u b

@@ -15,7 +15,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-noncomputable def prefix_l (H : num_l ℳ → num_l ℳ → Prop) (n c j : num_l ℳ) : Prop :=
+noncomputable defₛ prefix_l (H : num_l ℳ → num_l ℳ → Prop) (n c j : num_l ℳ) : Prop :=
   ∃ b M, (∀ i, lt_l i j → dvd_l (modulus_l c i) M) ∧
     (∀ l, lt_l l n → le_l j l → Modular.inverse_l M (modulus_l c l)) ∧
     ∀ i, lt_l i j → ∀ a, H i a → ∃ q, add_l (mul_l q (modulus_l c i)) a = b
@@ -35,7 +35,7 @@ private theoremₛ remainder_add_m {d M b a} (hD : dvd_l d M)
   rw [mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA) t d, ← mul_assoc_m (PA.qf_models_m hPA),
     mul_comm_m (PA.qf_models_m hPA) r d, hr]
 
-theoremₛ prefix_zero_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ) :
+theoremₛ prefix_zero_m (H n c) :
     prefix_l H n c (zero_l ℳ) := by
   refine ⟨zero_l ℳ, succ_l (zero_l ℳ), ?_, ?_, ?_⟩
   · exact fun i hi => False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
@@ -137,7 +137,7 @@ theoremₛ sequence_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
       exact induct_m hPA (Logic.Arithmetic.Beta.invariant_m φ) ((η.pushFree c).pushFree n)
         (fun j => le_l j n → prefix_l (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) n c j)
         (invariant_sat_m φ η n c) h₀ h₁)
-  exact ⟨b, c, hb⟩
+  balance via []
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta
 end _merged_1_BetaSequence

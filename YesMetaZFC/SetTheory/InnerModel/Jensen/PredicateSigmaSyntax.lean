@@ -73,7 +73,7 @@ theoremₛ Spred_s0map_d.sigma1_forward_l {X Y c R d S j : M.Domain}
   | existsE _ ih =>
     intro cp ρ η rep h
     obtain_dep ⟨x, hx'⟩ := (Formula.satisfies_exists_iff ..).mp h
-    obtain_dep ⟨y, hy', xy⟩ := f.inject.1.2.2 x.val x.property
+    chaseₛ [f.inject, x.property] at x.val as ⟨y, hy', xy⟩
     exact (Formula.satisfies_exists_iff ..).mpr
       ⟨⟨y, hy'⟩, ih cp (ρ.push x) (η.push ⟨y,hy'⟩) (Fin.cases xy rep) hx'⟩
 
@@ -132,7 +132,7 @@ theoremₛ spred_s1sub_collapse_l (Z) {ω c d U A R X S} (hw)
   have preserve : Spred_s1map_d I e T c R j hd.1 hm.1 := by
     refine ⟨⟨hj.1.1.mono_target_l I hs.subset, hj.1.2⟩, fun p hp qs ρ η same => ?_⟩
     have params i : M.mem (η.bound i).val X := hj.1.1.output_mem_of_pairMember (same i)
-    obtain ⟨x, hx⟩ := hs.target.2.1
+    obtainₛ x from hs.target.2.1
     let ξ : Env (smdl_structure_l I (R := S) hc.1.2.1) _ := ⟨fun i => ⟨(η.bound i).val, params i⟩, fun _ => ⟨x, hx⟩⟩
     exact (smap_source_l I Z hw hd.1 hc.1 hj p hp ρ ξ same).trans
       ((he.source p hp qs ⟨η.bound, η.free⟩ ⟨ξ.bound, ξ.free⟩ (fun _ => rfl)).symm)

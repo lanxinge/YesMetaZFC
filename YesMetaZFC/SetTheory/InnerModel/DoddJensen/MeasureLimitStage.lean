@@ -48,7 +48,7 @@ theoremₛ dj_jensen_limit_l (Z : M.Models ZF) {α L Q G K}
   have ext := raw.2.2.2.2.2
   refine ⟨A, p, H, R, q, c, C, S, E, raw, ?_⟩
   intro wf
-  obtain_dep ⟨Y, F, V, d, W, P, iso, mark, dst, cone, proj⟩ := dj_limit_realize_l Z h sys lim sm mem ext wf
+  obtain_dep ⟨Y, F, V, d, W, P, iso, mark, dst, cone, proj⟩ := fillₛ dj_limit_realize_l via []
   have access := dj_lim_access_l Z h sys lim mem iso mark cone
     (fun i c X S ic st => (codes i c X S ic st).imp fun _ h => h.2)
   have move : Dj_lim_s1transport_d I Q G P := fun p cp dp s t g map =>
@@ -62,16 +62,16 @@ theoremₛ dj_jensen_limit_l (Z : M.Models ZF) {α L Q G K}
     (fun i c X S ic sm => (codes i c X S ic sm).imp fun _ h => h.2)
     diagram.index_domain indices diagram.critical sys lim mem iso mark cone
   have measured (s : Dj_lim_node_m I Q P) : Dj_lim_measured_d s b := by
-    obtain_dep ⟨a, U, A, ia, st, cut, pred⟩ := diagram.source s.index s.code s.carrier s.rel s.code_in s.stage.1
+    obtain_dep ⟨a, U, A, ia, st, cut, pred⟩ := fillₛ diagram.source .. s.code_in s.stage.1
     have eq : A = s.pred := Z.1.eq_of_same_members A s.pred fun x =>
       ((spred_read_l I k pred x x).1).symm.trans (spred_read_l I k s.stage x x).1
-    exact ⟨a, U, st, eq ▸ cut, crit s.index a s.map ia s.map_in⟩
+    exact ⟨a, U, st, eq ▸ cut, (fillₛ crit .. ia s.map_in)⟩
   have levels (s : Dj_lim_node_m I Q P) : Ra_level_d s.pred s.carrier := by
     obtain_dep ⟨a, U, st, cut, _⟩ := measured s
     obtain_dep ⟨η, oη, hx⟩ := st.level
     exact ⟨η, oη, ja_value_congr_l Kp oη hx fun t ht =>
       (((ra_cut_iff_l.mp cut) t).trans (and_iff_right ht)).symm⟩
-  obtain_dep ⟨i, hi⟩ := ne
+  obtainₛ i from ne
   obtain_dep ⟨ci, ic⟩ := (h.model_domain i).mp hi
   obtain_dep ⟨X, Si, mi⟩ := h.models i ci ic
   obtain_dep ⟨Ai, _, smi⟩ := codes i ci X Si ic mi

@@ -11,8 +11,8 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- `sum` 是 `left + right`：某两个不交代表元之并的基数。 -/
-noncomputable def isCardinalAddition (𝒞 : OrderedPairConvention)
-    {depth : Nat} (sum left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isCardinalAddition (𝒞 : OrderedPairConvention)
+    {depth} (sum left right : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .existsE <|
     .conj (isCardinalOf 𝒞 left.weaken.weaken.weaken (.bound 2)) <|
     .conj (isCardinalOf 𝒞 right.weaken.weaken.weaken (.bound 1)) <|
@@ -33,16 +33,16 @@ noncomputable def isCardinalAddition (𝒞 : OrderedPairConvention)
      isCardinalOf_freeClosed 𝒞 _ _ ?_ (Definitional.Term.freeSupport_bound 0)⟩⟩ <;>
     simp [Definitional.Term.freeSupport_weaken, hLeft, hRight, hSum]
 /-- `product` 是 `left · right`：两个代表元笛卡尔积的基数。 -/
-noncomputable def isCardinalMultiplication (𝒞 : OrderedPairConvention)
-    {depth : Nat} (product left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isCardinalMultiplication (𝒞)
+    {depth} (product left right : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .existsE <|
     .conj (isCardinalOf 𝒞 left.weaken.weaken.weaken (.bound 2)) <|
     .conj (isCardinalOf 𝒞 right.weaken.weaken.weaken (.bound 1)) <|
     .conj (isCartesianProduct 𝒞 (.bound 0) (.bound 2) (.bound 1)) (isCardinalOf 𝒞 product.weaken.weaken.weaken (.bound 0))
 derive_free_closed isCardinalMultiplication
 /-- `power` 是 `base ^ exponent`：从指数代表元到基数代表元的函数集基数。 -/
-noncomputable def isCardinalExponentiation (𝒞 : OrderedPairConvention)
-    {depth : Nat} (power base exponent : Term depth) : Formula 1 depth :=
+noncomputable defₛ isCardinalExponentiation (𝒞)
+    {depth} (power base exponent : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .existsE <|
     .conj (isCardinalOf 𝒞 base.weaken.weaken.weaken (.bound 2)) <|
     .conj (isCardinalOf 𝒞 exponent.weaken.weaken.weaken (.bound 1)) <|

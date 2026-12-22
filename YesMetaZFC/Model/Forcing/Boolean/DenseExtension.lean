@@ -63,7 +63,7 @@ theoremₛ Reg_map_d.dense_extension_l (h : Reg_map_d M P R z Q S w F) (hZF O L)
     ∃ f : (extension_l M hZF P R z (Pull_generic_d M F V)).Domain → (extension_l M hZF Q S w V).Domain,
       (∀ a s t, Qval_d M P R z (Pull_generic_d M F V) s a → Nmap_d M F s t → Qval_d M Q S w V t (f a)) ∧
       (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f := by
-  obtain_dep ⟨f,values,full,inj⟩ := stage_extension_l O L hZF h generic (h.dense_hit_l hZF L generic hb dense)
+  obtain_dep ⟨f,values,full,inj⟩ := fillₛ stage_extension_l via [h.dense_hit_l hZF L generic hb dense]
   obtain_dep ⟨E,H,reverse,comp,bound⟩ := h.reverse_l hZF O L
   have refineLabels q (hq : M.mem q Q) (nz : q ≠ w) r (rq : Below_d M Q S w r q) (rb : Below_d M Q S w r b) :
       ∃ s v, Entry_d M q s H ∧ Below_d M Q S w v r ∧ Entry_d M v s S := by
@@ -82,9 +82,9 @@ theoremₛ Reg_map_d.dense_extension_l (h : Reg_map_d M P R z Q S w F) (hZF O L)
       exact (h.domain p r pr).1) ts
     obtain_dep ⟨a,sa⟩ := name_value_l (R := R) (z := z) (U := Pull_generic_d M F V) ns
     obtain_dep ⟨u,su⟩ := nmap_exists_l M hZF F s
-    have tu := nmap_comp_l hZF comp ts su
+    haveₛ tu := nmap_comp_l via []
     have pos := (generic.proper b hb).1
-    have eq := nmap_refine_below_l L hZF pos bound refineLabels nt tu pos (L.refl b pos)
+    haveₛ eq := nmap_refine_below_l via [L.refl b pos]
     exact ⟨a,((qval_eq_l L hZF generic ty (values a s u sa su)).mp ⟨b,hb,eq⟩).symm⟩
 
 theoremₛ Dmap_d.extension_l (h : Dmap_d P R z Q S w F) (hZF O L)
@@ -92,7 +92,7 @@ theoremₛ Dmap_d.extension_l (h : Dmap_d P R z Q S w F) (hZF O L)
     ∃ f : (extension_l M hZF P R z (Pull_generic_d M F V)).Domain → (extension_l M hZF Q S w V).Domain,
       (∀ a s t, Qval_d M P R z (Pull_generic_d M F V) s a → Nmap_d M F s t → Qval_d M Q S w V t (f a)) ∧
       (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f := by
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
+  obtainₛ b from generic.inhabited
   exact (h.regular_l L).dense_extension_l hZF O L generic hb (fun q hq => h.dense q hq.1 hq.2.1)
 
 /-- 到正锥的稠密图视为到原条件序的局部映射，保留同一张实际图。 -/

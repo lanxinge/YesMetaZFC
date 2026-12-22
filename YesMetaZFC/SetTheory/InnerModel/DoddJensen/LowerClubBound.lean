@@ -20,7 +20,7 @@ theoremₛ Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ
     (top : Dj_club_top_d k κ F b B W) :
     ∃ s Y, M.SuccessorOf s b ∧ M.IsOrdinal s ∧ Ja_value_d F s Y ∧ M.CardinalLessOrEqual I Y κ := by
   let K := ZF.models_kpi_l z
-  obtain_dep ⟨Y, A, _, step, ay, fresh, _, _, _, stat, _⟩ := top.split_l Z hw wk reg club
+  obtain_dep ⟨Y, A, _, step, ay, fresh, _, _, _, stat, _⟩ := fillₛ top.split_l via []
   obtain ⟨ob, lb, _, ib, _⟩ := top
   have kb := (ib.stage_l z).index
   have ky := (ja_step_spec_l K step).2.1 κ kb
@@ -44,7 +44,7 @@ theoremₛ Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ
 
 theoremₛ Dj_club_top_d.cardinal_l (hw wk reg club top) : M.IsCardinalOf I κ B := by
   let K := ZF.models_kpi_l z
-  obtain_dep ⟨s, X, bs, os, lx, _, inj⟩ := top.successor_bound_l Z hw wk reg club
+  obtain_dep ⟨s, X, bs, os, lx, _, inj⟩ := fillₛ top.successor_bound_l via []
   obtain ⟨_, lb, _, ib, _⟩ := top
   have kb := (ib.stage_l z).index
   obtainₛ _, bx := ⟪B ↪ X⟫ using I via (ja_value_mono_l K (os.transitive b bs.predecessor_mem) lb lx)
@@ -62,7 +62,7 @@ theoremₛ Dj_club_top_d.hereditary_cardinal_l {H}
   have sub : M.MemberSubset κ T := fun x xk => (read x).mpr
     ⟨(hh x).mp (ZF.h_ordinal_l I z reg.isLimitOrdinal hh xk), dj_lower_ordinal_l z (reg.isCardinal.1.mem xk)⟩
   obtainₛ _, tb := ⟪T ↪ B⟫ using I via (fun x hx => ((cut x).mp hx).2)
-  obtain_dep ⟨_, bk⟩ := (top.cardinal_l Z hw wk reg club).2.symm z I
+  obtain_dep ⟨_, bk⟩ := (fillₛ top.cardinal_l via []).2.symm z I
   exact ⟨T, ⟨reg.isCardinal, ZF.equinumerous_of_cardinalLessOrEqual z I
     (ZF.exists_inclusionInjection z I sub) (ZF.exists_compositionInjection z I tb bk.1)⟩, read⟩
 

@@ -23,7 +23,7 @@ theoremₛ selem_kpair_coords_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpr
   let Q := smdl_structure_l I (R := S) hS.target.2.1
   let ρ : Env L 1 := ⟨fun _ => ⟨p, hS.subset p hp⟩, fun _ => ⟨p, hS.subset p hp⟩⟩
   let η : Env Q 1 := ⟨fun _ => ⟨p, hp⟩, fun _ => ⟨p, hp⟩⟩
-  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ set! (b a p) ⟪⌜kpair_m⌝ₚ(p, a, b)⟫ }
   have hφ (a b : L.Domain) : φ.denote ρ a b ↔ KPair_d M p a.val b.val := by
     apply (BinarySchema.read_open _ _ ρ a b).trans
     exact (kpair_sat_l L (smem_ext_l I hS.source hT hH hZF.1) _ _ _ _).trans (smem_kpair_l I hS.source hT hH _ a b)
@@ -80,13 +80,13 @@ theoremₛ h_inverse_l {ω χ H D} (hω) (hχ : M.IsRegularCardinal I χ)
   have he a b : Entry_d M a b F ↔ Entry_d M b a D :=
     (hf a b).trans ⟨And.right ∘ And.right, fun h =>
       ⟨(trans_entry_l hT.1 hT.2.1 h).2, (trans_entry_l hT.1 hT.2.1 h).1, h⟩⟩
-  obtainₛ P, hP := ⟪T × T⟫ using I
+  letₛ P := ⟪T × T⟫ using I
   have hFP : M.MemberSubset F P := by
     intro v hv
     obtain_dep ⟨a, b, hab⟩ := hF.1 v hv
     have ht := hF.2 a b ⟨v, hab, hv⟩
     exact (hP v).mpr ⟨a, ht.1, b, ht.2, hab⟩
-  exact ⟨F, ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hTH hTH hP) F hFP, hF.1, he⟩
+  exact ⟨F, ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (fillₛ ZFC.h_product_l via []) F hFP, hF.1, he⟩
 
 theoremₛ selem_inverse_l {ω χ H c T d N S D} (hω hχ hωχ) (hH : H_d I χ H)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
@@ -100,8 +100,8 @@ theoremₛ selem_inverse_l {ω χ H c T d N S D} (hω hχ hωχ) (hH : H_d I χ 
   have hφ (F : L.Domain) : φ.denote ρ F ↔ Inv_graph_d M D F.val := by
     apply (UnarySchema.read_open _ _ ρ F).trans
     exact (inv_graph_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _).trans (smem_inv_graph_l I hS.source hT htr _ F)
-  obtain_dep ⟨F, hFH, hF⟩ := h_inverse_l hZFC hω hχ hωχ hH (hS.subset D hD)
-  obtain_dep ⟨F', hF'⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
+  obtain_dep ⟨F, hFH, hF⟩ := fillₛ h_inverse_l via [hS.subset D hD]
+  obtainₛ F' from selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
   exact ⟨F'.val, F'.property, (hφ _).mp hF'⟩
 
 theoremₛ selem_kpair_closed_l {ω χ H c T d N S p a b} (hω hχ hωχ) (hH : H_d I χ H)
@@ -112,12 +112,12 @@ theoremₛ selem_kpair_closed_l {ω χ H c T d N S p a b} (hω hχ hωχ) (hH : 
   have htr := ZF.h_transitive_l I hZF hH
   let ρ : Env L 2 := (⟨fun _ => ⟨a, hS.subset a ha⟩, fun _ => ⟨a, hS.subset a ha⟩⟩ : Env L 1).push ⟨b, hS.subset b hb⟩
   let η : Env Q 2 := (⟨fun _ => ⟨a, ha⟩, fun _ => ⟨a, ha⟩⟩ : Env Q 1).push ⟨b, hb⟩
-  let φ : UnarySchema 2 := { code := closedₛ kpair_m .newest (.bound 2) (.bound 1) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (p b a) ⟪⌜kpair_m⌝ₚ(p, a, b)⟫ }
   have hφ (p : L.Domain) : φ.denote ρ p ↔ KPair_d M p.val a b := by
     apply (UnarySchema.read_open _ _ ρ p).trans
     exact (kpair_sat_l L (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _).trans (smem_kpair_l I hS.source hT htr p _ _)
-  have hpH := ZFC.h_kpair_l hZFC hω hχ hωχ hH hp (hS.subset a ha) (hS.subset b hb)
-  obtain_dep ⟨p', hp'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (fun _ => rfl)) ⟨⟨p, hpH⟩, (hφ _).mpr hp⟩
+  haveₛ hpH := ZFC.h_kpair_l via [hS.subset a ha, hS.subset b hb]
+  obtainₛ p' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ) ⟨⟨p, hpH⟩, (hφ _).mpr hp⟩
   exact kpair_unique_l M hZF.1 ((hφ _).mp hp') hp ▸ p'.property
 
 end YesMetaZFC.Model.Forcing.Internal

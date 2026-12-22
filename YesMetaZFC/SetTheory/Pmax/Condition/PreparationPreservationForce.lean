@@ -67,7 +67,7 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
   obtain_dep ⟨omegaE,actual,stationary⟩ := preserved
   refine ⟨rt_omega_l trY ny hE.1 w (hw'.symm ▸ omegaE),?_⟩
   constructor
-  · let ρ : Env F 2 := ⟨Fin.cases a (fun _ => w),fun _ => a⟩
+  · let ρ : Env F 2 := envₛ[a, w]
     change Formula.satisfies ρ _
     simp only [hartogs_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff,Formula.satisfies_isOrdinal_iff,Formula.satisfies_mem_iff,
@@ -168,15 +168,15 @@ theoremₛ co_cut_order_preserves_l {ω κ Q R z b} (hw : M.IsOmega ω)
       ∀ X, Oc_stationary_d κ X → Oc_stationary_d (e κ) (e X) := by
   rcases prep with proper | ⟨zero,B,R₀,z₀,b₀,A,T,W,ord,proper,step,nT,pre,ccc⟩
   · have ZE := preserves_zf_l O Z g
-    have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+    haveₛ wE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
     exact ⟨wE,by balance [proper_omega_one_l] ,
       fun X => (proper_stationary_l O CM g hw hκ proper bg e ei ef ev X).mpr⟩
   · subst z
     have hpre : Forces_d M B R₀ z₀ (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b₀ :=
-      (forces_env_l Z.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp pre
+      (forces_env_l Z.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp pre
     have hccc : Forces_d M B R₀ z₀ (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) b₀ :=
-      (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp ccc
-    obtain_dep ⟨wE,kE,stat⟩ := oc_two_step_preservation_l CM hw hκ ord proper step O nT hpre hccc g bg e ev
+      (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp ccc
+    obtain_dep ⟨wE,kE,stat⟩ := fillₛ oc_two_step_preservation_l via []
     exact ⟨wE,kE,fun X => (stat X).mpr⟩
 
 /-- 在原正则遗传片段内，任意非零条件力迫旧 NS 迹和第一不可数序数保持。
@@ -196,7 +196,7 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
   let L := smdl_structure_l I (R := S) src.1.2.1
   obtain_dep ⟨s,checks⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
-  obtain ⟨μ,hμ⟩ := ng_name_exists_l M Z Q.val H
+  obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 15 := ⟨fun i => [(v 1).val,(v 0).val,χ,H,(v 2).val,(v 3).val,Q.val,R.val,z.val,b.val,
     μ,(s 0).val,(s 1).val,(s 2).val,(s 3).val].get i,fun _ => μ⟩
   let t : Fin 15 → Term 15 := .bound
@@ -204,7 +204,7 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
   let α := co_cut_data_m t
   let φ := lr_rel_m co_prepared_cut_m (.bound 0) (fun i => .bound i.succ)
   have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_cut_closed_l]
-  have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
+  have fc : ∀ i, (f i).freeSupport = [] := by rowₛ
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (η : Env N 15)
       (O : Cond_order_d N (η.bound 6) (η.bound 7) (η.bound 8)) (premise : Formula.satisfies η α)
       {U : N.Domain → Prop} (g : Generic_d N (η.bound 6) (η.bound 7) (η.bound 8) U) (bu : U (η.bound 9))
@@ -229,8 +229,8 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
     let j : {x : E.Domain // E.mem x Y} := ⟨ξ.bound 4,(get _).mpr ⟨η.bound 14,nJ,hξ 4⟩⟩
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨a⟩
     let F := rt_model_l (M := E) Y ny
-    let ζ : Env F 4 := ⟨Fin.cases a (Fin.cases w₀ (Fin.cases p (Fin.cases j (fun i => Fin.elim0 i)))),fun _ => a⟩
-    have trans := ng_transitive_l O ZN g (ZF.h_transitive_l Iₙ ZN H) get
+    let ζ := envₛ[F | a, w₀, p, j]
+    haveₛ trans := ng_transitive_l via [ZF.h_transitive_l Iₙ ZN H]
     have kept := co_cut_order_preserves_l CN w k O pr g bu e ei ef ev
     have result := co_slice_preservation_l CN w k r.isLimitOrdinal wχ H s₀ wH kH qH pow ns O g bu
       e ei ef ev kept get ny a w₀ p j xκ xω xP xJ
@@ -239,10 +239,9 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨(Formula.satisfies_isOmega_iff ζ (.bound 1)).mpr result.1,(Formula.satisfies_conj_iff ..).mpr
       ⟨?_,(co_old_ns_sat_l ζ (.bound 0) (.bound 2) (.bound 3)).mpr result.2.2⟩⟩
-    let u : Fin 2 → Term 4 := Fin.cases (.bound 0) (fun _ => .bound 1)
+    let u : Fin 2 → Term 4 := [.bound 0, .bound 1].get
     have h := (Formula.satisfies_bind ζ u (hartogs_m kpair_convention_l (.bound 0) (.bound 1))).mpr
-      ((Formula.closed_env_l _ (hartogs_m_freeClosed _ _ _ rfl rfl)
-        (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mpr result.2.1)
+      ((Formula.closed_env_l _ (hartogs_m_freeClosed _ _ _ rfl rfl) (by rowₛ)).mpr result.2.1)
     exact h
   have input : Formula.satisfies ρ α := (co_cut_data_sat_l I Z.1 ρ t).mpr
     ⟨hw,hκ,reg,wχ,hH,(v 1).property,(v 0).property,Q.property,power,ns,pr,hμ,

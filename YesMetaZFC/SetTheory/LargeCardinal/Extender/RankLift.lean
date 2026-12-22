@@ -34,7 +34,7 @@ private theoremₛ el_maximal_rank_l {X α V} (hX : M.TransitiveSet X)
     let c : Q.Domain := ⟨C.val, ht U.val U.property C.val hC⟩
     exact ⟨c, hC, (sub c A).mp ca, (sub c B).mp cb⟩
   · intro A hA
-    obtain_dep ⟨x, hx⟩ := maximal.2.1 (l A) hA
+    obtainₛ x from maximal.2.1 (l A) hA
     exact ⟨⟨x.val, ht A.val A.property x.val hx⟩, hx⟩
   · intro G filter proper ug
     have owned (A : N.Domain) (hA : Subset_d (ℳ := N) A (l D)) : M.mem A.val V :=
@@ -51,13 +51,13 @@ private theoremₛ el_maximal_rank_l {X α V} (hX : M.TransitiveSet X)
         obtain_dep ⟨C, hC, ca, cb⟩ := filter.2.2.2 a b hA hB
         exact ⟨l C, hC, (sub C a).mpr ca, (sub C b).mpr cb⟩
     have full_proper : Proper_d (ℳ := N) (l G) := fun A hA => by
-      obtain_dep ⟨x, hx⟩ := proper ⟨A.val, ht G.val G.property A.val hA⟩ hA
+      obtainₛ x from proper ⟨A.val, ht G.val G.property A.val hA⟩ hA
       exact ⟨l x, hx⟩
     exact (sub G U).mp (maximal.2.2 (l G) full full_proper ((sub U G).mpr ug))
 
 /-- 可数共同纤维原公式的向下保持只需极限秩闭包，不要求背景可数完备性。 -/
 theoremₛ ex_countable_rank_l {ω κ K X R α V L F}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV rank)
+    (source : Ep_source_d I ω κ K X R) (hV rank)
     (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V) (hL : M.mem L V) (hF : M.mem F V)
     (countable : Formula.satisfies
       (⟨Fin.cases ⟨F, source.transitive V hV F hF⟩ (Fin.cases ⟨L, source.transitive V hV L hL⟩
@@ -74,17 +74,17 @@ theoremₛ ex_countable_rank_l {ω κ K X R α V L F}
   have ht := rank.transitive_l source.transitive hV
   have algebra := (source.algebra_l (ZF.modelsKP hZF)).rank_l hZF source.transitive hV rank hα
   let l (x : Q.Domain) : N.Domain := ⟨x.val, source.transitive V hV x.val x.property⟩
-  let ρ : Env Q 4 := ⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, hω⟩))), fun _ => ⟨ω, hω⟩⟩
+  let ρ := envₛ[Q | F, L, κ, ω]
   let η := image_env_l l ρ
   have old : Formula.satisfies η (ex_countable_m (.bound 3) (.bound 2) (.bound 1) .newest) :=
-    (Formula.closed_env_l _ (by simp -implicitDefEqProofs)
-      (by funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i)).mp countable
+    (Formula.closed_env_l _ (by closedₛ)
+      (by funext i; revert i; rowₛ)).mp countable
   refine ⟨hω, ?_⟩
   simp only [ex_countable_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_exists_iff] at old ⊢
   intro H f levels fiber
   have levels := (ef_levels_relative_l hZF.1 ht algebra nv ..).mp levels
   have fiber := (es_fiber_relative_l (ZF.modelsKP hZF) ht nv ..).mp fiber
-  obtain_dep ⟨g, hg⟩ := old (l H) (l f)
+  obtainₛ g from old (l H) (l f)
     ((ef_levels_relative_l hZF.1 source.transitive (source.algebra_l (ZF.modelsKP hZF)) nx ..).mpr levels)
     ((es_fiber_relative_l (ZF.modelsKP hZF) source.transitive nx ..).mpr fiber)
   have hg := (ef_fiber_relative_l hZF.1 source.transitive nx ..).mp hg
@@ -138,7 +138,7 @@ theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
   obtain_dep ⟨_, _, _, _, old⟩ := (it_local_mem_l I source.code).mp loc
   have old := ((Formula.satisfies_conj_iff _ _ _).mp old).1
   have old : Formula.satisfies (image_env_l l ρ) (ex_pre_m (.bound 3) (.bound 2) (.bound 1) .newest) :=
-    (Formula.closed_env_l _ (by simp -implicitDefEqProofs)
+    (Formula.closed_env_l _ (by closedₛ)
       (by funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i)).mp old
   simp only [ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
     Formula.satisfies_isCardinal_iff J' he', Formula.satisfies_mem_iff, Formula.satisfies_isOrdinal_iff,
@@ -162,8 +162,8 @@ theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
       have hU := (rd_entry_transitive_l ht hF ((rt_entry_l source.transitive nx hZF.1 ..).mp hu)).2
       exact ⟨⟨U.val, hU⟩, (entry a _ e).mpr hu⟩
     · exact Subtype.ext (congrArg (fun x : N.Domain => x.val)
-        (measures.function (l a) (l U) (l V) ((entry a U e).mp hu) ((entry a V e).mp hv)))
-    · obtain_dep ⟨n, D, hn, ha, hd, maximal⟩ := measures.measure (l a) (l U) ((entry a U e).mp hu)
+        (fillₛ measures.function .. ((entry a U e).mp hu) ((entry a V e).mp hv)))
+    · obtain_dep ⟨n, D, hn, ha, hd, maximal⟩ := fillₛ measures.measure .. ((entry a U e).mp hu)
       have hD := rank.subset_mem_l source.transitive hV hP D.property (fun s hs =>
         (seq s).mpr ⟨n.val, hn, fn0_function_l (ZF.modelsKP hZF)
           ((rt_fn_l source.transitive nx hZF.1 n (l k) ⟨s, source.transitive D.val D.property s hs⟩).mp ((hd _).mp hs))⟩)
@@ -185,7 +185,7 @@ theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
     exact ⟨fun ⟨t, ht', comp⟩ => ⟨⟨t.val, ht A.val A.property t.val ht'⟩, ht', (cp m n k q s _).mpr comp⟩,
       fun ⟨t, ht', comp⟩ => ⟨l t, ht', (cp m n k q s t).mp comp⟩⟩
   · intro n a U D ha hu hd μ hμ f hf
-    obtain_dep ⟨m, _, hm, ha', _⟩ := measures.measure (l a) (l U) ((entry a U e).mp hu)
+    obtain_dep ⟨m, _, hm, ha', _⟩ := fillₛ measures.measure .. ((entry a U e).mp hu)
     have eq := ha'.domain_eq_l he' ((fn n z a).mp ha)
     have hno : Q.mem n w := by change N.mem (l n) (l w); exact eq ▸ hm
     obtain_dep ⟨B, hB, spec⟩ := complete (l n) (l a) (l U) (l D) ((fn n z a).mp ha)
@@ -283,7 +283,7 @@ private theoremₛ el_maximal_up_l {X α V} (hX : M.TransitiveSet X)
     obtain_dep ⟨C, hC, ca, cb⟩ := maximal.1.2.2.2 a b hA hB
     exact ⟨l C, hC, (sub C a).mp ca, (sub C b).mp cb⟩
   · intro A hA
-    obtain_dep ⟨x, hx⟩ := maximal.2.1 ⟨A.val, ht U.val U.property A.val hA⟩ hA
+    obtainₛ x from maximal.2.1 ⟨A.val, ht U.val U.property A.val hA⟩ hA
     exact ⟨l x, hx⟩
   · intro G filter proper ug
     have hG := rank.subsets_mem_l hX hV hα D.property G.property (fun A hA x hx =>
@@ -297,12 +297,12 @@ private theoremₛ el_maximal_up_l {X α V} (hX : M.TransitiveSet X)
       let c : Q.Domain := ⟨C.val, ht G.val hG C.val hC⟩
       exact ⟨c, hC, (sub c A).mpr ca, (sub c B).mpr cb⟩
     have cp : Proper_d (ℳ := Q) g := fun A hA => by
-      obtain_dep ⟨x, hx⟩ := proper (l A) hA
+      obtainₛ x from proper (l A) hA
       exact ⟨⟨x.val, ht A.val A.property x.val hx⟩, hx⟩
     exact (sub g U).mp (maximal.2.2 g cut cp ((sub U g).mpr ug))
 
 theoremₛ It_local_d.of_rank_l {ω κ K X R α V S L F}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV rank hα) (code : ∃ c, Smem_d I c V S) (loc : It_local_d I ω V S κ L F) : It_local_d I ω X R κ L F := by
+    (source : Ep_source_d I ω κ K X R) (hV rank hα) (code : ∃ c, Smem_d I c V S) (loc : It_local_d I ω V S κ L F) : It_local_d I ω X R κ L F := by
   apply (it_local_mem_l I source.code).mpr
   obtain_dep ⟨hω, hκ, hL, hF, old⟩ := (it_local_mem_l I code).mp loc
   have hx := source.transitive
@@ -355,7 +355,7 @@ theoremₛ It_local_d.of_rank_l {ω κ K X R α V S L F}
     ex_complete_sat_l he, ea_atoms_sat_l he, en_normal_sat_l he, ex_principal_sat_l he, ex_nonprincipal_sat_l he] at pre
   obtain_dep ⟨_, cardinal, uncountable, length, above, graph, measures, coherent, complete, atoms, normal, principal, nonprincipal⟩ := pre
   refine ⟨source.omega_mem, source.cardinal_mem, hx V hV L hL, hx V hV F hF, ?_⟩
-  apply (Formula.closed_env_l _ (by simp -implicitDefEqProofs) (ρ := image_env_l l ρ)
+  apply (Formula.closed_env_l _ (by closedₛ) (ρ := image_env_l l ρ)
     (by funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i)).mp
   apply (Formula.satisfies_conj_iff _ _ _).mpr
   constructor
@@ -493,7 +493,7 @@ theoremₛ It_local_d.of_rank_l {ω κ K X R α V S L F}
     obtain_dep ⟨c, code⟩ := source.code
     obtain_dep ⟨B, hB, range⟩ := sc_range_source_l hZF source.omega hx code source.theory H.property
     have hBV := rank.subsets_mem_l hx hV hα hP hB (fun A hA s hs => by
-      obtain_dep ⟨n, hn⟩ := (range A).mp hA
+      obtainₛ n from (range A).mp hA
       obtain_dep ⟨_, fn⟩ := levels.1
       exact (seq s).mpr ⟨n, (fn.bound_l hn).1, by balance [fn0_function_l, ZF.modelsKP, levels.2]⟩)
     obtain_dep ⟨_, fh⟩ := levels.1

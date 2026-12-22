@@ -59,6 +59,6 @@ theoremₛ positive_m {M : Structure.{0,0,0,u} signature} (s)
     | true => balance [selected_m new]
   · intro a ha
     rw [outside_m relation_roundtrip same a ha]
-    exact fun _ => Iff.rfl
+    balance via []
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

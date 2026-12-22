@@ -43,7 +43,7 @@ inductive IsDelta0 : {depth : Nat} → Formula 1 depth → Prop where
 
 /-- 通过擦除等式，把原正文的 Δ₀ 证书搬到闭合公式。 -/
 theorem IsDelta0.of_open_l {d} {p : Formula 1 d} (h : IsDelta0 p) (c : p.FreeClosed) :
-    IsDelta0 ((ClosedFormula.of_open p c).erase) :=
+    IsDelta0 ((closedₛ[c] p).erase) :=
   (ClosedFormula.erase_of_open p c).symm ▸ h
 
 end Formula

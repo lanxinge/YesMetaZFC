@@ -34,13 +34,13 @@ theoremₛ natural_term_proof (h𝒩)
     ProvableCode 𝒩 (formula 𝒩 values (input ∈ₘ ωₘ)) := by
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
   have he := numeralValues_prepend hv hi.1 hn hg
-  let namedNatural : SetOpenFormula (.set :: free) := .fvar .here ∈ₘ ωₘ
+  let namedNatural : SetOpenFormula (.set :: free) := vₘ[.here] ∈ₘ ωₘ
   let result : SetOpenFormula (.set :: free) := input.weakenFree SetSort.set ∈ₘ ωₘ
   have hEq : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedEquality input) = termEqualityCode 𝒩 values input named := by
     change node 𝒩 3 [ObjectCodeInstantiation.term _ _ (input.weakenFree SetSort.set), named] = _
     rw [ObjectCodeInstantiation.term_weakenFree]
     rfl
-  have hRule : Derives intrinsic_zfc_theory [] (.imp (boundedEquality input) (.imp namedNatural result)) := by
+  have hRule : ⊢ₘ[intrinsic_zfc_theory] (.imp (boundedEquality input) (.imp namedNatural result)) := by
     apply source_complete
     intro 𝒩 _ env
     change (input.weakenFree SetSort.set).eval env = env.freeVal .here → mem 𝒩 (env.freeVal .here) (w 𝒩) →
@@ -56,7 +56,7 @@ theoremₛ natural_term_proof (h𝒩)
 
 theoremₛ finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
     (rows : List (SetOpenTerm free)) (hRoot : root ∈ rows) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (.imp (ObjectHorn.allOf (rows.map (fun row => row ∈ₘ ωₘ)))
         (.imp (ObjectHorn.allOf (rows.map (fun row => step row (ObjectFiniteSet.term rows))))
           (ObjectTrace.condition step ωₘ root))) := by

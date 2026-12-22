@@ -23,16 +23,16 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- checked 序列在量词内部使用的规范逐行公式体。 -/
-noncomputable def row_body
+noncomputable defₛ row_body
     (verifier : CheckedVerifier)
-    {free : SetContext}
+    {free}
     (sequence certificates : SetOpenTerm free) :
     SetFormula [SetSort.set] free :=
   let sequenceOne : SetTerm [SetSort.set] free :=
     sequence.weakenBound SetSort.set
   let certificatesOne : SetTerm [SetSort.set] free :=
     certificates.weakenBound SetSort.set
-  let indexVariable : SetTerm [SetSort.set] free := .bvar .here
+  let indexVariable : SetTerm [SetSort.set] free := bₘ[.here]
   verifier.formula_condition
       (sequenceOne ·ₘ indexVariable) ∧ₘ
     verifier.line_condition
@@ -53,13 +53,13 @@ theoremₛ formula_condition_of_equality
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (verifier : CheckedVerifier)
+    (verifier)
     (left right : SetOpenTerm free)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right)
     (hLeft : Γ ⊢ₘ[T] verifier.formula_condition left) :
     Γ ⊢ₘ[T] verifier.formula_condition right := by
   let body : SetFormula [SetSort.set] free :=
-    verifier.formula_condition (.bvar .here)
+    verifier.formula_condition bₘ[.here]
   have hIffRaw := Metatheory.Derives.equality_iff_of_equality
     (T := T) (Γ := Γ) (sort := SetSort.set)
     (left := left) (right := right) (body := body) hEquality
@@ -68,13 +68,13 @@ theoremₛ formula_condition_of_equality
         verifier.formula_condition right := by
     have hLeftEq :
         Formula.instantiateTop left
-            (FormulaTemplate.apply_one verifier.formula_condition (.bvar .here)) =
+            (FormulaTemplate.apply_one verifier.formula_condition bₘ[.here]) =
           verifier.formula_condition left :=
       FormulaTemplate.apply_one_instantiateTop_bvar
         verifier.formula_condition left
     have hRightEq :
         Formula.instantiateTop right
-            (FormulaTemplate.apply_one verifier.formula_condition (.bvar .here)) =
+            (FormulaTemplate.apply_one verifier.formula_condition bₘ[.here]) =
           verifier.formula_condition right :=
       FormulaTemplate.apply_one_instantiateTop_bvar
         verifier.formula_condition right
@@ -84,8 +84,8 @@ theoremₛ formula_condition_of_equality
 /-- 规范逐行公式以 numeral 实例化后直接恢复外部行实例。 -/
 @[simp] theoremₛ row_body_instantiateTop
     (verifier)
-    {free}
-    (sequence certificates : SetOpenTerm free)
+    ..
+    (sequence certificates)
     (index : Nat) :
     (row_body verifier sequence certificates).instantiateTop
         (numₘ(index)) =
@@ -94,11 +94,11 @@ theoremₛ formula_condition_of_equality
     (Formula.conj
       (verifier.formula_condition
         (sequence.weakenBound SetSort.set ·ₘ
-          ((.bvar .here) : SetTerm [SetSort.set] free)))
+          (bₘ[.here] : SetTerm [SetSort.set] free)))
       (verifier.line_condition
         (sequence.weakenBound SetSort.set)
         (certificates.weakenBound SetSort.set)
-        ((.bvar .here) : SetTerm [SetSort.set] free))).instantiateTop
+        (bₘ[.here] : SetTerm [SetSort.set] free))).instantiateTop
           (numₘ(index)) =
       Formula.conj
         (verifier.formula_condition
@@ -115,7 +115,7 @@ theoremₛ formula_condition_of_equality
           (verifier.line_condition
             (sequence.weakenBound SetSort.set)
             (certificates.weakenBound SetSort.set)
-            ((.bvar .here) : SetTerm [SetSort.set] free)) =
+            (bₘ[.here] : SetTerm [SetSort.set] free)) =
         verifier.line_condition sequence certificates (numₘ(index))
     rw [CheckedVerifier.line_condition_substituteMapped]
     simp only [
@@ -160,7 +160,7 @@ theoremₛ intro_of_numeral_domain
       Γ ⊢ₘ[T]
         Formula.LevyBound.boundedForall set_levy_bound
           (numₘ(length)) lineBody :=
-    bounded_forall_numeral_intro C length lineBody hLineAt
+    (fillₛ bounded_forall_numeral_intro via [hLineAt])
   have hAllDomain : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound (domₘ(sequence)) lineBody :=
     bounded_forall_of_bound_eq hDomain hAllNumeral

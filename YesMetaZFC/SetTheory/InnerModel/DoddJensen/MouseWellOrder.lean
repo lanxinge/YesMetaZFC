@@ -21,8 +21,8 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
   let I := kp_pair_l k
   obtainₛ o, empty := ⟪∅[M]⟫
   obtain_dep ⟨κ,F,_,stage,keys⟩ := dj_family_comparison_l Z hw (Structure.IsOrdinal.of_no_members empty) fam
-  let φ : BinarySchema 1 := { code := closedₛ[dj_mouse_lt_m_freeClosed _ _ _ rfl rfl rfl]
-    (dj_mouse_lt_m (.bound 2) (.bound 1) .newest) }
+  let φ : BinarySchema 1 := { code := closedₛ
+    set! (t s ω) ⟪⌜dj_mouse_lt_m⌝ₚ(ω, s, t)⟫ }
   have sat s t : φ.denote envₛ[ω] s t ↔ Dj_mouse_lt_d k ω s t := readₛ dj_mouse_lt_sat_l k ..
   obtainₛ R, rR, rel := ⟪s, t ∈ C | Dj_mouse_lt_d(ω, s, t)⟫ using I
   have read {s t x y} (sC : M.mem s C) (tC : M.mem t C)
@@ -47,11 +47,11 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
     · exact .inr (.inl ((read hs ht sx ty).mpr xy))
     · exact .inr (.inr ((read ht hs ty sx).mpr yx))
   · intro B bC hB
-    obtainₛ (via [bC, keys]) A, hA := ⟪s ∈ B ↦ x | Dj_mouse_key_d(ω, κ, F, s, x)⟫
+    letₛ (via [bC, keys]) A := ⟪s ∈ B ↦ x | Dj_mouse_key_d(ω, κ, F, s, x)⟫
     case unique => exact fun s _ x y hx hy => hx.unique_l z hy
     have mem x : M.mem x A ↔ ∃ s, M.mem s B ∧ Dj_mouse_key_d k ω κ F s x :=
       hA x
-    obtain_dep ⟨u,hu⟩ := hB
+    obtainₛ u from hB
     obtain_dep ⟨x,ux⟩ := keys u (bC u hu)
     obtain_dep ⟨y,hy,least⟩ := dj_tuple_least_l z hw ⟨x,(mem x).mpr ⟨u,hu,ux⟩⟩
       (fun t ht => ((mem t).mp ht).elim fun _ h => h.2.tuple_l)

@@ -12,48 +12,44 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `left` 与 `right` 等势。 -/
-noncomputable def Equinumerous {ℳ : Structure.{u}}
+noncomputable defₛ Equinumerous {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
   ∃ function,
     ℳ.IsSetBijectionFromTo 𝕀 function left right
 /-- `left` 的基数不大于 `right` 的基数。 -/
-noncomputable def CardinalLessOrEqual {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
+noncomputable defₛ CardinalLessOrEqual .. (𝕀 left right) : Prop :=
   ∃ function,
     ℳ.IsSetInjectionFromTo 𝕀 function left right
 /-- `left` 的基数严格小于 `right` 的基数。 -/
-noncomputable def CardinalLess {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
+noncomputable defₛ CardinalLess .. (𝕀 left right) : Prop :=
   ℳ.CardinalLessOrEqual 𝕀 left right ∧
     ¬ ℳ.Equinumerous 𝕀 left right
 /-- `κ` 是初始序数，即不与任何更小序数等势。 -/
-noncomputable def IsCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCardinal .. (𝕀) (κ : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal κ ∧
     ∀ α, ℳ.mem α κ →
       ¬ ℳ.Equinumerous 𝕀 α κ
 /-- `κ` 是集合 `set` 的基数。 -/
-noncomputable def IsCardinalOf {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ set : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCardinalOf .. (𝕀) (κ set : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.Equinumerous 𝕀 κ set
 namespace Equinumerous
 /-- 任意集合与自身等势。 -/
-theorem refl {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (set : ℳ.Domain) :
+theoremₛ refl .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀 set) :
     ℳ.Equinumerous 𝕀 set set :=
   ZF.exists_identityBijection hZF 𝕀 set
 /-- 等势关系具有对称性。 -/
-theorem symm {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left right : ℳ.Domain} (hEquinumerous : ℳ.Equinumerous 𝕀 left right) :
+theoremₛ symm .. (hZF)
+    {𝒞} (𝕀)
+    {left right} (hEquinumerous : ℳ.Equinumerous 𝕀 left right) :
     ℳ.Equinumerous 𝕀 right left := by
   rcases hEquinumerous with ⟨function, hFunction⟩
   balance [ZF.exists_inverseBijection]
 /-- 等势关系具有传递性。 -/
-theorem trans {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right : ℳ.Domain} (hLeft : ℳ.Equinumerous 𝕀 left middle) (hRight : ℳ.Equinumerous 𝕀 middle right) :
+theoremₛ trans .. (hZF)
+    {𝒞} (𝕀)
+    {left middle right} (hLeft : ℳ.Equinumerous 𝕀 left middle) (hRight : ℳ.Equinumerous 𝕀 middle right) :
     ℳ.Equinumerous 𝕀 left right := by
   rcases hLeft with ⟨first, hFirst⟩
   rcases hRight with ⟨second, hSecond⟩
@@ -61,28 +57,28 @@ theorem trans {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
 end Equinumerous
 namespace IsCardinal
 /-- 两个等势的初始序数相等。 -/
-theorem eq_of_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ μ : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hμ : ℳ.IsCardinal 𝕀 μ) (hEquinumerous : ℳ.Equinumerous 𝕀 κ μ) :
+theoremₛ eq_of_equinumerous .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {κ μ} (hκ : ℳ.IsCardinal 𝕀 κ) (hμ : ℳ.IsCardinal 𝕀 μ) (hEquinumerous : ℳ.Equinumerous 𝕀 κ μ) :
     κ = μ := by
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hκ.1 hμ.1 with
     hSame | hκμ | hμκ
   · exact hSame
-  · exact False.elim <| hμ.2 κ hκμ hEquinumerous
+  · balance [False.elim, hμ.2]
   · balance [False.elim, hκ.2, hEquinumerous.symm]
 end IsCardinal
 namespace IsCardinalOf
 /-- 同一集合的两个基数见证相等。 -/
-theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ μ set : ℳ.Domain} (hκ : ℳ.IsCardinalOf 𝕀 κ set) (hμ : ℳ.IsCardinalOf 𝕀 μ set) :
+theoremₛ eq .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {κ μ set} (hκ : ℳ.IsCardinalOf 𝕀 κ set) (hμ : ℳ.IsCardinalOf 𝕀 μ set) :
     κ = μ := by
   apply hκ.1.eq_of_equinumerous hZF 𝕀 hμ.1
   exact hκ.2.trans hZF 𝕀 <| hμ.2.symm hZF 𝕀
 /-- 等势集合具有相同的基数。 -/
-theorem of_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ left right : ℳ.Domain} (hκ : ℳ.IsCardinalOf 𝕀 κ left) (hEquinumerous : ℳ.Equinumerous 𝕀 left right) :
+theoremₛ of_equinumerous .. (hZF)
+    {𝒞} (𝕀)
+    {κ left right} (hκ : ℳ.IsCardinalOf 𝕀 κ left) (hEquinumerous : ℳ.Equinumerous 𝕀 left right) :
     ℳ.IsCardinalOf 𝕀 κ right :=
   ⟨hκ.1, hκ.2.trans hZF 𝕀 hEquinumerous⟩
 end IsCardinalOf
@@ -92,7 +88,7 @@ namespace Project
 namespace Formula
 /-- 单射公式与纸面单射语义一致。 -/
 
-theorem satisfies_isInjective_iff
+theoremₛ satisfies_isInjective_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (function : Term depth) :
     satisfies env (isInjective 𝒞 function) ↔
@@ -105,14 +101,13 @@ theorem satisfies_isInjective_iff
     Term.eval_bound_two_push, Definitional.Term.eval_weaken]
   constructor
   · intro h first second output hFirst hSecond
-    exact h first second output ⟨hFirst, hSecond⟩
+    balance [h]
   · intro h first second output hPairs
     balance [h first, hPairs.1, hPairs.2]
 /-- 从源到目标的单射公式与纸面语义一致。 -/
 
-theorem satisfies_isInjectionFromTo_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (function source target : Term depth) :
+theoremₛ satisfies_isInjectionFromTo_iff
+    .. (𝕀 hExt) (env) (function source target : Term depth) :
     satisfies env (isInjectionFromTo 𝒞 function source target) ↔
       ℳ.IsSetInjectionFromTo 𝕀 (function.eval env) (source.eval env) (target.eval env) := by
   simp only [isInjectionFromTo, Structure.IsSetInjectionFromTo,
@@ -121,9 +116,8 @@ theorem satisfies_isInjectionFromTo_iff
     satisfies_isInjective_iff 𝕀 hExt]
 /-- 从源到目标的双射公式与纸面语义一致。 -/
 
-theorem satisfies_isBijectionFromTo_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (function source target : Term depth) :
+theoremₛ satisfies_isBijectionFromTo_iff
+    .. (𝕀 hExt) (env function source target) :
     satisfies env (isBijectionFromTo 𝒞 function source target) ↔
       ℳ.IsSetBijectionFromTo 𝕀 (function.eval env) (source.eval env) (target.eval env) := by
   simp only [isBijectionFromTo, Structure.IsSetBijectionFromTo,
@@ -132,9 +126,8 @@ theorem satisfies_isBijectionFromTo_iff
     satisfies_isSurjectiveOnto_iff 𝕀]
 /-- 等势公式与纸面等势语义一致。 -/
 
-theorem satisfies_equinumerous_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
+theoremₛ satisfies_equinumerous_iff
+    .. (𝕀 hExt) (env) (left right : Term depth) :
     satisfies env (equinumerous 𝒞 left right) ↔
       ℳ.Equinumerous 𝕀 (left.eval env) (right.eval env) := by
   simp only [equinumerous, Structure.Equinumerous,
@@ -142,9 +135,8 @@ theorem satisfies_equinumerous_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 基数小于等于公式与纸面单射定义一致。 -/
 
-theorem satisfies_cardinalLessOrEqual_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
+theoremₛ satisfies_cardinalLessOrEqual_iff
+    .. (𝕀 hExt) (env left right) :
     satisfies env (cardinalLessOrEqual 𝒞 left right) ↔
       ℳ.CardinalLessOrEqual 𝕀 (left.eval env) (right.eval env) := by
   simp only [cardinalLessOrEqual, Structure.CardinalLessOrEqual,
@@ -152,9 +144,8 @@ theorem satisfies_cardinalLessOrEqual_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 基数严格小于公式与纸面定义一致。 -/
 
-theorem satisfies_cardinalLess_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
+theoremₛ satisfies_cardinalLess_iff
+    .. (𝕀 hExt) (env left right) :
     satisfies env (cardinalLess 𝒞 left right) ↔
       ℳ.CardinalLess 𝕀 (left.eval env) (right.eval env) := by
   simp only [cardinalLess, Structure.CardinalLess,
@@ -163,9 +154,8 @@ theorem satisfies_cardinalLess_iff
     satisfies_equinumerous_iff 𝕀 hExt]
 /-- 基数公式与初始序数的纸面定义一致。 -/
 
-theorem satisfies_isCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ : Term depth) :
+theoremₛ satisfies_isCardinal_iff
+    .. (𝕀 hExt) (env) (κ : Term depth) :
     satisfies env (isCardinal 𝒞 κ) ↔
       ℳ.IsCardinal 𝕀 (κ.eval env) := by
   simp only [isCardinal, Structure.IsCardinal,
@@ -174,9 +164,8 @@ theorem satisfies_isCardinal_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- “`κ` 是 `set` 的基数”公式与纸面语义一致。 -/
 
-theorem satisfies_isCardinalOf_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ set : Term depth) :
+theoremₛ satisfies_isCardinalOf_iff
+    .. (𝕀 hExt) (env) (κ set : Term depth) :
     satisfies env (isCardinalOf 𝒞 κ set) ↔
       ℳ.IsCardinalOf 𝕀 (κ.eval env) (set.eval env) := by
   simp only [isCardinalOf, Structure.IsCardinalOf,

@@ -71,12 +71,12 @@ noncomputable abbrev extend (base : SetContext) : Nat → SetContext
   | 0 => base
   | n + 1 => .set :: extend base n
 
-noncomputable def boundLift {sb tb tf : SetContext} (bs : VariableSubstitution signature sb tb tf) :
+noncomputable defₛ boundLift .. (bs) :
     (depth : Nat) → VariableSubstitution signature (extend sb depth) (extend tb depth) tf
   | 0 => bs
   | depth + 1 => by exact VariableSubstitution.liftBound (σ := signature) SetSort.set (boundLift bs depth)
 
-noncomputable def freeLift {sf tb tf : SetContext} (fs : VariableSubstitution signature sf tb tf) :
+noncomputable defₛ freeLift .. (fs) :
     (depth : Nat) → VariableSubstitution signature sf (extend tb depth) tf
   | 0 => fs
   | depth + 1 => VariableSubstitution.weakenBound SetSort.set (freeLift fs depth)
@@ -119,16 +119,16 @@ theoremₛ formula_substitute .. (mode parameter hMode bs fs)
   cases hInput : input with
   | falsum | truth => balance [ite_eq_left]
   | rel _ args =>
-    refine read_m (arguments_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) args) ?_
+    refine read_m (fillₛ arguments_substitute .. hMode _ _ (hb depth) (hf depth) args) ?_
     simp [SyntaxEncode.formula, Formula.substituteMapped, leaf, nodeValue, listValue]
   | equal l r =>
-    exact read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) l)
-      (read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) r) rfl)
+    exact read_m (fillₛ term_substitute .. hMode _ _ (hb depth) (hf depth) l)
+      (read_m (fillₛ term_substitute .. hMode _ _ (hb depth) (hf depth) r) rfl)
   | neg p =>
     balance [read_m, formula_substitute, Eq.refl]
   | conj l r | disj l r | imp l r | iff l r =>
-    exact read_m (formula_substitute mode parameter hMode bs fs hb hf depth l)
-      (read_m (formula_substitute mode parameter hMode bs fs hb hf depth r) rfl)
+    exact read_m (fillₛ formula_substitute .. hMode bs fs hb hf depth l)
+      (read_m (fillₛ formula_substitute .. hMode bs fs hb hf depth r) rfl)
   | forallE sort p | existsE sort p =>
     cases sort
     balance [read_m, formula_substitute, depth, Eq.refl]

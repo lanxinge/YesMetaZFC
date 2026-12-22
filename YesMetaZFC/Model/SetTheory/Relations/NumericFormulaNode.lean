@@ -19,14 +19,14 @@ private theoremₛ nr_same_task_closed_l : nr_same_task_m.FreeClosed := by
 private theoremₛ nr_same_task_delta_l : nr_same_task_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.atom ..) (.atom ..))
 
-noncomputable def nr_same_rule_m (A k one X : M.Domain) (tags : Fin 3 → M.Domain) (g : Nr_gate) : Af_rule M :=
+noncomputable defₛ nr_same_rule_m (A k one X : M.Domain) (tags : Fin 3 → M.Domain) (g : Nr_gate) : Af_rule M :=
   nr_gate_rule_m A k one tags (fun _ : Fin 1 => X) g nr_same_task_m nr_same_task_closed_l nr_same_task_delta_l
 
 /-- 常值、否定和二元联结词都只比较同一赋值行。 -/
 theoremₛ nr_same_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω A E S k f one X} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (ωA : M.MemberSubset ω A) (XA : M.MemberSubset X A) (ff : Fn0_d ω ω f)
-    (tags : Fin 3 → M.Domain) (g : Nr_gate)
+    (tags g)
     (keys : ∀ i p r, M.mem p X → KPair_d M r (tags i) p → M.mem r A) :
     ¬ (nr_same_rule_m A k one X tags g).reject_d f ↔
       ∀ p, M.mem p X → (Nr_tag_value_d A k f (tags 0) p one ↔
@@ -37,11 +37,9 @@ theoremₛ nr_same_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     let ρ : Env M 4 := ⟨@Fin.addCases 3 1 (fun _ => M.Domain) u (fun _ => X),fun _ => A⟩
     have h : Formula.satisfies ρ nr_same_task_m ↔ Nr_same_d X (u 0) (u 1) (u 2) := by
       exact nr_same_sat_l ext ρ (.bound 3) (.bound 0) (.bound 1) (.bound 2)
-    exact ⟨fun a => h.mp a.2,fun a => ⟨fun i => Fin.cases (XA _ a.1)
-      (Fin.cases (a.2.1.symm ▸ XA _ a.1) (Fin.cases (a.2.2.symm ▸ XA _ a.1) (fun j => Fin.elim0 j))) i,h.mpr a⟩⟩
+    exact ⟨fun a => h.mp a.2,fun a => ⟨by rowₛ [XA _ a.1, a.2.1.symm ▸ XA _ a.1, a.2.2.symm ▸ XA _ a.1],h.mpr a⟩⟩
   have row (u : Fin 3 → M.Domain) (h : M.mem (u 0) X ∧ u 1 = u 0 ∧ u 2 = u 0) :
-      ∀ (i : Fin 3), u i = u 0 := fun i =>
-    Fin.cases rfl (Fin.cases h.2.1 (Fin.cases h.2.2 (fun j => Fin.elim0 j))) i
+      ∀ (i : Fin 3), u i = u 0 := by rowₛ [h.2.1, h.2.2]
   refine (nr_gate_rule_l ext pair ew ref ωA ff tags (fun _ : Fin 1 => X) g nr_same_task_m
     nr_same_task_closed_l nr_same_task_delta_l (fun u hu i p hp => ?_)).trans ?_
   · have h := (same u).mp hu
@@ -57,24 +55,24 @@ inductive Nr_atom (n : Nat) where
   | dom (i : Fin n)
   | edge (i j : Fin n)
 
-noncomputable def Nr_atom.key_d {n} (b : Nr_atom n) (v : Fin (n+1) → M.Domain) (q : M.Domain) : Prop :=
+noncomputable defₛ Nr_atom.key_d {n} (b : Nr_atom n) (v : Fin (n+1) → M.Domain) (q : M.Domain) : Prop :=
   match b with
   | .dom i => q = v i.castSucc
   | .edge i j => KPair_d M q (v i.castSucc) (v j.castSucc)
 
-private noncomputable def Nr_atom.key_m {n d} (b : Nr_atom n) (v : Fin (n+1) → Term d) (q : Term d) : Formula 1 d :=
+private noncomputable defₛ Nr_atom.key_m {n d} (b) (v : Fin (n+1) → Term d) (q : Term d) : Formula 1 d :=
   match b with
   | .dom i => Formula.extensionalEq q (v i.castSucc)
   | .edge i j => kpair0_m q (v i.castSucc) (v j.castSucc)
 
-private theoremₛ Nr_atom.key_sat_l (ext) {n d} (b : Nr_atom n)
-    (ρ : Env M d) (v : Fin (n+1) → Term d) (q : Term d) :
+private theoremₛ Nr_atom.key_sat_l (ext) {n d} (b)
+    (ρ : Env M d) (v q) :
     Formula.satisfies ρ (b.key_m v q) ↔ b.key_d (fun i => (v i).eval ρ) (q.eval ρ) := by
   cases b with
   | dom i => balance [Formula.satisfies_extensionalEq_iff_eq]
   | edge i j => balance [kpair0_sat_l]
 
-private noncomputable def nr_atom_task_m {n} (b : Nr_atom n) : Formula 1 5 :=
+private noncomputable defₛ nr_atom_task_m .. (b) : Formula 1 5 :=
   let v (i : Fin (n+1)) : Term (5+(n+1)) := .bound ⟨i.val,by omega⟩
   .conj (.mem (.bound 0) (.bound 4)) (.conj (Formula.extensionalEq (.bound 2) (.bound 1))
     (rt_bexists_m (n+1) (.bound 3)
@@ -95,7 +93,7 @@ private theoremₛ nr_atom_task_delta_l .. (b) : (nr_atom_task_m b).IsDelta0 := 
   | dom => exact .atom ..
   | edge => exact kpair0_delta_l ..
 
-noncomputable def nr_atom_rule_m {n} (ω A k one X t s : M.Domain) (b : Nr_atom n) : Af_rule M :=
+noncomputable defₛ nr_atom_rule_m .. (ω A k one X t s : M.Domain) (b) : Af_rule M :=
   nr_gate_rule_m A k one (fun i => [t,s,s].get i) (fun (i : Fin 2) => [ω,X].get i)
     .copy (nr_atom_task_m b) (nr_atom_task_closed_l b) (nr_atom_task_delta_l b)
 

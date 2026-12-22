@@ -8,11 +8,11 @@ set_option autoImplicit false
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 theoremₛ derives_iff_models_m {U V : Theory τ} (eq : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L U ↔ Theory.Models L V)
-    {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ} : Derives U Γ φ ↔ Derives V Γ φ := by
+    {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ} : Γ ⊢ₘ[U] φ ↔ Γ ⊢ₘ[V] φ := by
   have transfer {S T : Theory τ} (inc : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L T → Theory.Models L S)
-      (h : Derives S Γ φ) : Derives T Γ φ := by
+      (h : Γ ⊢ₘ[S] φ) : Γ ⊢ₘ[T] φ := by
     let ψ := Context.discharge Γ φ
-    have hp : Derives S [] ψ := h
+    have hp : ⊢ₘ[S] ψ := h
     change Derives T [] ψ
     apply Automation.SemanticTransfer.derives_open_m (Automation.SyntaxNatCoding.schedule Completeness.coding_m)
     intro L ht η

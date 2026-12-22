@@ -74,7 +74,7 @@ theoremₛ Rk_table_d.rank_mem_l (Z : M.Models ZF) {T D f x r b V}
   · intro rb
     obtain_dep ⟨W, w⟩ := ZF.v_exists_l I Z (h.2.1.mem rd)
     refine (ZF.v_unfold_l I Z bv x).mpr ⟨r, W, rb, w, fun y hy => ?_⟩
-    obtain_dep ⟨s, sd, ys⟩ := h.2.2.1.2.1 y (h.1 x xt y hy)
+    chaseₛ [h.2.2.1, (h.1 x xt y hy)] at y as ⟨s, sd, ys⟩
     exact ((sat y).mp (ih y hy) s r W ys w).mpr (lab.1 y hy s sd ys)
 
 /-- 两个秩证书在共同的定义域上给出同一个值。 -/

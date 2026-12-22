@@ -122,7 +122,7 @@ theoremₛ Td_finite_tables_d.trees_l {ω o A C ν}
   let p : Td_sync_tables_m M := ⟨ζ,F₀,τ,D,J,N₀,E⟩
   letₛ Y := ⟪ω × (μ.Y × ω as H)⟫ using I with alphabet
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I Z hw Y
-  obtain ⟨T₀,pos⟩ := td_sync_tree_l Z hw μ p hH alphabet space
+  obtain ⟨T₀,pos⟩ := fillₛ td_sync_tree_l via [p]
   obtain ⟨T₁,neg⟩ := td_sync_tree_l Z hw μ { p with N := N₁ } hH alphabet space
   exact_pack ⟨p,N₁,H,Y,F,T₀,T₁,⟨states,words,digits,tuples,indices,node₀,edge⟩,
     ⟨states,words,digits,tuples,indices,node₁,edge⟩,pos,neg⟩

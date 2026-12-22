@@ -13,9 +13,9 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding IntrinsicQu
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def axioms (sentences : List SetSentence) : SetTheory := fun φ => φ ∈ sentences
+noncomputable defₛ axioms (sentences : List SetSentence) : SetTheory := fun φ => φ ∈ sentences
 
-noncomputable def certificates (sentences : List SetSentence) : AxiomPresentation (axioms sentences) where
+noncomputable defₛ certificates (sentences) : AxiomPresentation (axioms sentences) where
   Certificate := Fin sentences.length
   sentence i := sentences[i]
   sound i := List.getElem_mem i.isLt
@@ -24,14 +24,14 @@ noncomputable def certificates (sentences : List SetSentence) : AxiomPresentatio
     obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
     exact ⟨⟨i, hi⟩, hφ⟩
 
-noncomputable def entries (sentences : List SetSentence) (key : Nat → Nat) : List ObjectFiniteTable.Entry :=
+noncomputable defₛ entries (sentences) (key : Nat → Nat) : List ObjectFiniteTable.Entry :=
   (List.finRange sentences.length).map (fun i => (key i.val, SyntaxEncode.formula sentences[i]))
 
-noncomputable def checked (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) : Bool :=
+noncomputable defₛ checked (sentences key) (packet : Nat) (φ : SetSentence) : Bool :=
   (List.finRange sentences.length).any (fun i =>
     decide (packet = key i.val) && (AxiomPresentation.singleton sentences[i]).check () φ)
 
-theoremₛ checked_eq_true_iff (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) :
+theoremₛ checked_eq_true_iff (sentences key packet φ) :
     checked sentences key packet φ = true ↔
       ∃ i : Fin sentences.length, packet = key i.val ∧ sentences[i] = φ := by
   simp [checked, List.any_eq_true, AxiomPresentation.check_eq_true_iff, AxiomPresentation.singleton]
@@ -39,7 +39,7 @@ theoremₛ checked_eq_true_iff (sentences : List SetSentence) (key : Nat → Nat
 theoremₛ checked_sound {sentences} {key} {packet} {φ}
     (h : checked sentences key packet φ = true) : axioms sentences φ := by
   obtain ⟨i, _, rfl⟩ := (checked_eq_true_iff sentences key packet φ).mp h
-  exact List.getElem_mem i.isLt
+  balance [List.getElem_mem]
 
 theoremₛ checked_complete (sentences key) {φ : SetSentence}
     (h : axioms sentences φ) : ∃ packet, checked sentences key packet φ = true := by
@@ -48,13 +48,13 @@ theoremₛ checked_complete (sentences key) {φ : SetSentence}
 
 theoremₛ positive {T : SetTheory} (sentences key)
     {packet : Nat} {φ : SetSentence} (h : checked sentences key packet φ = true) :
-    Derives T [] (ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
+    ⊢ₘ[T] (ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
   obtain ⟨i, rfl, rfl⟩ := (checked_eq_true_iff sentences key packet φ).mp h
   exact ObjectFiniteTable.positive_at_tree _ _ (List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩)
 
 theoremₛ negative {T} (C : CertificateCore T) (sentences key)
     {packet} {φ} (h : checked sentences key packet φ = false) :
-    Derives T [] (¬ₘ ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
+    ⊢ₘ[T] (¬ₘ ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
   apply ObjectFiniteTable.reject_output C.toNumeralArithmetic
   intro e he
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp he
@@ -65,7 +65,7 @@ theoremₛ negative {T} (C : CertificateCore T) (sentences key)
     ((checked_eq_true_iff sentences key packet φ).mpr ⟨i, hk, hφ⟩)
 
 /-- 有限公理成员关系的全部表示字段，不要求额外表示假设。 -/
-noncomputable def presentation {T : SetTheory} (C : CertificateCore T) (sentences : List SetSentence) (key : Nat → Nat) :
+noncomputable defₛ presentation .. (C sentences key) :
     Delta1AxiomPresentation T (axioms sentences) where
   condition := ObjectFiniteTable.template (entries sentences key)
   delta0 packet output := by

@@ -26,12 +26,12 @@ noncomputable def IsZeroSuccessorLimitStep {ℳ : Structure.{u}}
     ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence output
 namespace SuccessorOf
 /-- 同一对象的两个后继相等。 -/
-theorem eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
+theoremₛ eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {left right predecessor : ℳ.Domain} (hLeft : ℳ.SuccessorOf left predecessor) (hRight : ℳ.SuccessorOf right predecessor) :
     left = right := hExt.eq_of_spec_l hLeft hRight
 /-- 两个序数若有同一后继，则它们相等。 -/
-theorem predecessor_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {successor first second : ℳ.Domain} (hFirstOrdinal : ℳ.IsOrdinal first) (hFirst : ℳ.SuccessorOf successor first)
+theoremₛ predecessor_eq .. (hExt)
+    {successor first second} (hFirstOrdinal : ℳ.IsOrdinal first) (hFirst : ℳ.SuccessorOf successor first)
     (hSecond : ℳ.SuccessorOf successor second) :
     first = second := by
   have hFirstInSuccessor : ℳ.mem first successor := (hFirst first).mpr (Or.inr fun _ => Iff.rfl)
@@ -40,8 +40,8 @@ theorem predecessor_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
   · rcases (hFirst second).mp hSecondInSuccessor with hSecondFirst | hSame'
     · have hSelf : ℳ.mem first first := by balance [hFirstOrdinal.transitive]
       exact False.elim <| hFirstOrdinal.wellOrder.linear.irrefl first hSelf hSelf
-    · exact (hExt.eq_of_same_members second first hSame').symm
-  · exact hExt.eq_of_same_members first second hSame
+    · exact (fillₛ hExt.eq_of_same_members .. hSame').symm
+  · exact fillₛ hExt.eq_of_same_members .. hSame
 end SuccessorOf
 namespace IsOrdinalOne
 /-- 任意两个序数一相等。 -/
@@ -64,7 +64,7 @@ theorem length_eq {ℳ : Structure.{u}}
 end IsSequenceOfLength
 namespace IsZeroLengthSequence
 /-- 零长度序列不可能同时具有后继长度。 -/
-theorem not_successorLength {ℳ : Structure.{u}}
+theoremₛ not_successorLength {ℳ : Structure.{u}}
     {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
     {sequence previous : ℳ.Domain} (hZero : ℳ.IsZeroLengthSequence 𝕀 sequence)
     (hSuccessor : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous) :
@@ -75,9 +75,9 @@ theorem not_successorLength {ℳ : Structure.{u}}
   subst length
   exact hEmpty predecessor hLength.predecessor_mem
 /-- 零长度序列不可能同时具有非零极限长度。 -/
-theorem not_limitLength {ℳ : Structure.{u}}
-    {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
-    {sequence limit : ℳ.Domain} (hZero : ℳ.IsZeroLengthSequence 𝕀 sequence)
+theoremₛ not_limitLength ..
+    {𝒞} {𝕀} (hExt)
+    {sequence limit} (hZero)
     (hLimit : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence limit) :
     False := by
   obtain_dep ⟨zero, hZeroSequence, hEmpty⟩ := hZero
@@ -88,7 +88,7 @@ theorem not_limitLength {ℳ : Structure.{u}}
 end IsZeroLengthSequence
 namespace IsSuccessorLengthSequenceWithLast
 /-- 同一函数序列的后继长度末值唯一。 -/
-theorem last_eq {ℳ : Structure.{u}}
+theoremₛ last_eq {ℳ : Structure.{u}}
     {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
     {sequence first second : ℳ.Domain}
     (hFirst : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence first)
@@ -98,12 +98,12 @@ theorem last_eq {ℳ : Structure.{u}}
   obtain_dep ⟨secondPredecessor, _, secondLength, hSecondLength, hSecondSequence, hSecondValue⟩ := hSecond
   have hLengthEq := IsSequenceOfLength.length_eq hExt hFirstSequence hSecondSequence
   subst secondLength
-  have hPredecessorEq := SuccessorOf.predecessor_eq hExt hFirstOrdinal hFirstLength hSecondLength
+  haveₛ hPredecessorEq := SuccessorOf.predecessor_eq via [hFirstLength, hSecondLength]
   subst secondPredecessor
   balance [hFirstSequence.2.1.2]
 /-- 后继长度序列不可能同时具有非零极限长度。 -/
-theorem not_limitLength {ℳ : Structure.{u}}
-    {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
+theoremₛ not_limitLength {ℳ : Structure.{u}}
+    {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ} (hExt)
     {sequence previous limit : ℳ.Domain}
     (hSuccessor : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous)
     (hLimit : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence limit) :
@@ -116,7 +116,7 @@ theorem not_limitLength {ℳ : Structure.{u}}
     hLimitOrdinal.2.2 predecessor hLength.predecessor_mem
   rcases (hLength larger).mp hLargerMember with hLargerPredecessor | hSame
   · balance [hPredecessorOrdinal.wellOrder.linear.irrefl, hPredecessorOrdinal.transitive]
-  · have hEq := hExt.eq_of_same_members larger predecessor hSame
+  · haveₛ hEq := hExt.eq_of_same_members .. hSame
     subst larger
     balance [hPredecessorOrdinal.wellOrder.linear.irrefl]
 end IsSuccessorLengthSequenceWithLast
@@ -165,7 +165,7 @@ theorem range_iff_recursionValue {ℳ : Structure.{u}}
   · rintro ⟨index, hIndex, hValue⟩
     obtain_dep ⟨selected, hSelected⟩ := (hSequence.1.2.2 index).mp hIndex
     have hSelectedValue := hSequence.recursionValue_of_pairMember hIndex hSelected
-    chaseₛ
+    balance via []
 end IsRecursiveSequence
 namespace IsRecursionValue
 /--
@@ -197,7 +197,7 @@ end IsRecursionValue
 end Structure
 namespace KP
 /-- KP 模型中任意对象都有后继。 -/
-theorem exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (predecessor : ℳ.Domain) :
+theoremₛ exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (predecessor : ℳ.Domain) :
     ∃ successor, ℳ.SuccessorOf successor predecessor := by
   obtain_dep ⟨successor, hSuccessor⟩ := exists_insert hKP predecessor predecessor
   refine ⟨successor, fun value => ?_⟩
@@ -205,7 +205,7 @@ theorem exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (
   exact ⟨fun h => h.elim Or.inl (fun hEq => hEq ▸ Or.inr fun _ => Iff.rfl),
     fun h => h.elim Or.inl (fun hSame => Or.inr (hKP.1.eq_of_same_members value predecessor hSame))⟩
 /-- KP 模型中存在序数一。 -/
-theorem exists_ordinalOne {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
+theoremₛ exists_ordinalOne .. (hKP) :
     ∃ one, ℳ.IsOrdinalOne one := by
   obtain_dep ⟨zero, hZero⟩ := exists_empty hKP
   balance via [exists_successor hKP zero]
@@ -214,8 +214,8 @@ KP 模型中，序数的后继仍是序数。
 自动化候选：本定理本应注册为序数后继闭包规则；当前 `APPLY` 无法把未由结论确定的
 隐式 `ℳ.Domain` 对象参数暴露为 checked leaf，故暂不注册。
 -/
-theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {predecessor successor : ℳ.Domain} (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ successor_isOrdinal .. (hKP)
+    {predecessor successor} (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
     ℳ.IsOrdinal successor := by
   refine_pack ⟨?_, ?_, ?_⟩
   · intro middle hMiddle value hValue
@@ -245,11 +245,11 @@ theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
         · balance [hPredecessor.wellOrder.linear.compare]
         · have hEq := hKP.1.eq_of_same_members right predecessor hRightSame
           subst right
-          exact Or.inr (Or.inl hLeftPredecessor)
+          balance [Or.inr, Or.inl]
       · have hLeftEq := hKP.1.eq_of_same_members left predecessor hLeftSame
         subst left
         rcases (hSuccessor right).mp hRight with hRightPredecessor | hRightSame
-        · exact Or.inr (Or.inr hRightPredecessor)
+        · balance [Or.inr]
         · exact Or.inl fun value => (hRightSame value).symm
   · intro subset hSubset hNonempty
     by_cases hHasPredecessorMember : ∃ value, ℳ.mem value subset ∧ ℳ.mem value predecessor
@@ -260,7 +260,7 @@ theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
         obtain_dep ⟨value, hValueSubset, hValuePredecessor⟩ := hHasPredecessorMember
         exact ⟨value, (hIntersection value).mpr ⟨hValueSubset, hValuePredecessor⟩⟩
       obtain_dep ⟨candidate, hCandidate, hLeast⟩ :=
-        hPredecessor.wellOrder.least intersection hIntersectionSubset hIntersectionNonempty
+        (fillₛ hPredecessor.wellOrder.least via [])
       have hCandidateData := (hIntersection candidate).mp hCandidate
       refine_pack ⟨candidate, hCandidateData.1, ?_⟩
       intro value hValueSubset
@@ -275,7 +275,7 @@ theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
       refine_pack ⟨candidate, hCandidate, fun value hValue => Or.inl fun member =>
         (sameOfMem hCandidate member).trans (sameOfMem hValue member).symm⟩
 /-- KP 模型中的序数一确实是序数。 -/
-theorem ordinalOne_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) {one : ℳ.Domain} (hOne : ℳ.IsOrdinalOne one) :
+theoremₛ ordinalOne_isOrdinal .. (hKP) {one} (hOne : ℳ.IsOrdinalOne one) :
     ℳ.IsOrdinal one := by
   obtain_dep ⟨zero, hZero, hSuccessor⟩ := hOne
   balance [successor_isOrdinal, Structure.IsOrdinal.of_no_members]
@@ -283,7 +283,7 @@ end KP
 namespace ZF
 open Definitional.Project (BinarySchema)
 /-- ZF 中，集合编码函数具有精确值域。 -/
-theorem exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)
     {function domain : ℳ.Domain} (hFunction : ℳ.IsSetFunction 𝕀 function) (hDomain : ℳ.IsDomainOf 𝕀 domain function) :
     ∃ range, ℳ.IsRangeOf 𝕀 range function := by
@@ -305,13 +305,13 @@ theorem exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models SetT
     intro input _ first second hFirst hSecond
     exact hFunction.2 input first second ((hDenote input first).mp hFirst) ((hDenote input second).mp hSecond)
   obtain_dep ⟨range, hRange⟩ :=
-    exists_functionalImageOn hZF (setCodedSchema 𝒞) env domain hTotal hUnique
+    (fillₛ exists_functionalImageOn via [hTotal])
   refine ⟨range, fun output => ?_⟩
-  chaseₛ
+  balance via []
 /-- ZF 中，极限长度函数序列具有值域之并。 -/
-theorem exists_limitLengthSequenceWithUnion {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)
-    {sequence length : ℳ.Domain} (hSequence : ℳ.IsSequenceOfLength 𝕀 sequence length) (hLimit : ℳ.IsLimitOrdinal length) :
+theoremₛ exists_limitLengthSequenceWithUnion .. (hZF)
+    {𝒞} (𝕀)
+    {sequence length} (hSequence : ℳ.IsSequenceOfLength 𝕀 sequence length) (hLimit : ℳ.IsLimitOrdinal length) :
     ∃ union, ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence union := by
   obtain_dep ⟨range, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hSequence.2.1 hSequence.2.2
   obtain_dep ⟨union, hUnion⟩ := KP.exists_union (ZF.modelsKP hZF) range
@@ -320,9 +320,8 @@ theorem exists_limitLengthSequenceWithUnion {ℳ : Structure.{u}} (hZF : ℳ.Mod
 零、后继、极限三分支算子在所有超限序列上全定义且单值。
 证明只要求后继运算本身全定义且单值；零步由固定初值给出，极限步由函数值域的并给出。
 -/
-theorem zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ) (initialCondition : ℳ.Domain → Prop)
+theoremₛ zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀) (initialCondition : ℳ.Domain → Prop)
     (successorOperation : ℳ.Domain → ℳ.Domain → Prop)
     (hInitialCondition : ∃ output, initialCondition output ∧
         ∀ other, initialCondition other → other = output)
@@ -353,7 +352,7 @@ theorem zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       subst otherPrevious
       balance [hOutputUnique]
     · exact False.elim <| hSuccessorLength.not_limitLength hZF.1 hOther
-  · obtain_dep ⟨union, hLimitLength⟩ := exists_limitLengthSequenceWithUnion hZF 𝕀 hSequence hLimit
+  · obtain_dep ⟨union, hLimitLength⟩ := fillₛ exists_limitLengthSequenceWithUnion via []
     refine_pack ⟨union, Or.inr (Or.inr hLimitLength), fun other hOther => ?_⟩
     rcases hOther with hOther | ⟨_, hPrevious, _⟩ | hOther
     · exact False.elim <| hOther.1.not_limitLength hZF.1 hLimitLength
@@ -374,11 +373,11 @@ private theorem classFunctionOnTransfiniteSequences_of_denote_iff
     fun other hOther => hUnique other ((hIff sequence other).mpr hOther)⟩
 
 /-- 由超限递归 schema 的算子全定义单值性与语义等价，导出参数化序数域类函数性。 -/
-private theorem isClassFunctionOnOrdinals_of_recursionSchema
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)
+private theoremₛ isClassFunctionOnOrdinals_of_recursionSchema
+    .. (hZF)
+    {𝒞} (𝕀)
     (param : ℳ.Domain) (opSchema : BinSchema 1)
-    {rel : ℳ.Domain → ℳ.Domain → Prop}
+    {rel}
     (hOp : ∀ env : Env ℳ 1, env.bound 0 = param →
       ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (opSchema.denote env))
     (hDenote : ∀ env : Env ℳ 1, env.bound 0 = param →
@@ -389,14 +388,14 @@ private theorem isClassFunctionOnOrdinals_of_recursionSchema
     bound := fun _ => param
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  have hClass := transfiniteRecursion_isClassFunctionOnOrdinals hZF 𝕀 env opSchema (hOp env rfl)
+  haveₛ hClass := transfiniteRecursion_isClassFunctionOnOrdinals via [hOp env rfl]
   intro right hRight
   obtain_dep ⟨value, hValue, hUnique⟩ := hClass right hRight
   exact_pack ⟨value, (hDenote env rfl right value).mp hValue,
     fun other hOther => hUnique other ((hDenote env rfl right other).mpr hOther)⟩
 
 /-- 在左参数为序数的条件下，乘法递归步与一般三分支递归步等价。 -/
-private theorem ordinalMultiplicationStep_iff_zeroSuccessorLimitStep
+private theoremₛ ordinalMultiplicationStep_iff_zeroSuccessorLimitStep
     {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
     {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (sequence output : ℳ.Domain) :
     ℳ.IsOrdinalMultiplicationStep 𝕀 left sequence output ↔
@@ -408,7 +407,7 @@ private theorem ordinalMultiplicationStep_iff_zeroSuccessorLimitStep
    fun h => Or.inr ⟨hLeft, h⟩⟩
 
 /-- 通用零步刻画：当零步由唯一初值决定且存在递归值时，零处递归值恰为初值。 -/
-private theorem recursionValue_zero_iff
+private theoremₛ recursionValue_zero_iff
     {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
     (hExt : Extensional ℳ)
     {init : ℳ.Domain → Prop} {succOp step : ℳ.Domain → ℳ.Domain → Prop}
@@ -431,12 +430,12 @@ private theorem recursionValue_zero_iff
   simpa [hEq] using hSelected
 
 /-- 通用后继步刻画：当后继处存在值且前驱值与后继步各自唯一时，后继递归值由前驱经后继步给出。 -/
-private theorem recursionValue_successor_iff
-    {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
-    (hExt : Extensional ℳ)
-    {init : ℳ.Domain → Prop} {succOp step : ℳ.Domain → ℳ.Domain → Prop}
-    (hStepIff : ∀ sequence output, step sequence output ↔ ℳ.IsZeroSuccessorLimitStep 𝕀 init succOp sequence output)
-    {predecessor successor value : ℳ.Domain}
+private theoremₛ recursionValue_successor_iff
+    .. {𝒞} {𝕀}
+    (hExt)
+    {init} {succOp step}
+    (hStepIff)
+    {predecessor successor value}
     (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor)
     (hExistsSucc : ∃ selected, ℳ.IsRecursionValue 𝕀 step successor selected)
     (hPredUnique : ∀ {a b}, ℳ.IsRecursionValue 𝕀 step predecessor a →
@@ -457,7 +456,7 @@ private theorem recursionValue_successor_iff
     · exact False.elim <| hZ.1.not_successorLength hExt hSuccessorLength
     · have hPreviousEq := hOtherLength.last_eq hExt hSuccessorLength
       subst otherPrevious
-      exact ⟨previous, hPreviousValue, hOtherOutput⟩
+      balance via []
     · exact False.elim <| hSuccessorLength.not_limitLength hExt hL
   refine ⟨characterize, ?_⟩
   rintro ⟨previous, hPrevious, hOut⟩
@@ -469,12 +468,12 @@ private theorem recursionValue_successor_iff
   simpa [hSelectedEq] using hSelected
 
 /-- 通用极限步刻画：极限处递归值恰为此前所有位置递归值集合之并。 -/
-private theorem recursionValue_limit_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)
-    {init : ℳ.Domain → Prop} {succOp step : ℳ.Domain → ℳ.Domain → Prop}
-    (hStepIff : ∀ sequence output, step sequence output ↔ ℳ.IsZeroSuccessorLimitStep 𝕀 init succOp sequence output)
-    {limit value : ℳ.Domain} (hLimit : ℳ.IsLimitOrdinal limit)
+private theoremₛ recursionValue_limit_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {init} {succOp step}
+    (hStepIff)
+    {limit value} (hLimit : ℳ.IsLimitOrdinal limit)
     (hExistsLimit : ∃ selected, ℳ.IsRecursionValue 𝕀 step limit selected)
     (hIndexUnique : ∀ {index}, ℳ.mem index limit → ∀ {a b},
       ℳ.IsRecursionValue 𝕀 step index a → ℳ.IsRecursionValue 𝕀 step index b → a = b) :
@@ -508,9 +507,8 @@ private theorem recursionValue_limit_iff
   simpa [hValueEq] using hSelected
 
 /-- 固定左参数的序数加法递归步在所有超限序列上全定义且单值。 -/
-theorem ordinalAdditionStep_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) :
+theoremₛ ordinalAdditionStep_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀) (left : ℳ.Domain) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalAdditionStep 𝕀 left) := by
   have hStep := zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     hZF 𝕀 (fun output => output = left) (fun previous output => ℳ.SuccessorOf output previous)
@@ -522,9 +520,8 @@ theorem ordinalAdditionStep_isClassFunctionOnTransfiniteSequences
 /--
 加法递归算子的 schema 解释在所有超限序列上全定义且单值。
 -/
-theorem ordinalAdditionOperator_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) :
+theoremₛ ordinalAdditionOperator_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀) (env : Env ℳ 1) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 ((Definitional.Project.BinarySchema.ordinalAdditionOperator 𝒞).denote env) :=
   classFunctionOnTransfiniteSequences_of_denote_iff
     (ordinalAdditionStep_isClassFunctionOnTransfiniteSequences hZF 𝕀 (env.bound 0))
@@ -532,9 +529,8 @@ theorem ordinalAdditionOperator_isClassFunctionOnTransfiniteSequences
 /--
 固定左参数后，序数加法关系在所有序数右参数上全定义且单值。
 -/
-theorem ordinalAddition_isClassFunctionOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) :
+theoremₛ ordinalAddition_isClassFunctionOnOrdinals
+    .. (hZF) (𝕀 left) :
     ℳ.IsClassFunctionOnOrdinals (fun right sum =>
         ℳ.IsOrdinalAddition 𝕀 sum left right) :=
   isClassFunctionOnOrdinals_of_recursionSchema hZF 𝕀 left (BinarySchema.ordinalAdditionOperator 𝒞)
@@ -543,9 +539,9 @@ theorem ordinalAddition_isClassFunctionOnOrdinals
       simpa [BinarySchema.ordinalAddition, hEnv] using
         BinarySchema.denote_ordinalAddition_iff 𝕀 hZF.1 env right value
 /-- 序数加法对任意左参数与序数右参数存在唯一。 -/
-theorem ordinalAddition_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) {right : ℳ.Domain} (hRight : ℳ.IsOrdinal right) :
+theoremₛ ordinalAddition_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀 left) {right} (hRight : ℳ.IsOrdinal right) :
     ∃ sum,
       ℳ.IsOrdinalAddition 𝕀 sum left right ∧
         ∀ other,
@@ -555,9 +551,8 @@ theorem ordinalAddition_existsUnique
 固定左参数的乘法递归步在所有超限序列上全定义且单值。
 序数左参数走文献中的零、后继、极限递归；非序数左参数走定义层的空集全定义化分支。
 -/
-theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) :
+theoremₛ ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀 left) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalMultiplicationStep 𝕀 left) := by
   obtain_dep ⟨zero, hZero⟩ := KP.exists_empty (ZF.modelsKP hZF)
   by_cases hLeft : ℳ.IsOrdinal left
@@ -570,7 +565,7 @@ theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
     obtain_dep ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
     refine_pack ⟨output, Or.inr ⟨hLeft, hOutput⟩, fun other hOther => ?_⟩
     rcases hOther with hOutside | hIn
-    · exact False.elim <| hOutside.1 hLeft
+    · balance [False.elim, hOutside.1]
     · balance [hUnique, hIn.2]
   · intro sequence _
     refine_pack ⟨zero, Or.inl ⟨hLeft, hZero⟩, fun other hOther => ?_⟩
@@ -580,9 +575,8 @@ theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
 /--
 乘法递归算子的 schema 解释在所有超限序列上全定义且单值。
 -/
-theorem ordinalMultiplicationOperator_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) :
+theoremₛ ordinalMultiplicationOperator_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀 env) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 ((Definitional.Project.BinarySchema.ordinalMultiplicationOperator 𝒞).denote
         env) :=
   classFunctionOnTransfiniteSequences_of_denote_iff
@@ -592,9 +586,8 @@ theorem ordinalMultiplicationOperator_isClassFunctionOnTransfiniteSequences
 固定左参数后，全定义化的序数乘法关系在所有序数右参数上全定义且单值。
 后续序数算术定理仍会显式假设左参数为序数；域外分支只服务递归内核的全定义合同。
 -/
-theorem ordinalMultiplication_isClassFunctionOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) :
+theoremₛ ordinalMultiplication_isClassFunctionOnOrdinals
+    .. (hZF) (𝕀 left) :
     ℳ.IsClassFunctionOnOrdinals (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) :=
   isClassFunctionOnOrdinals_of_recursionSchema hZF 𝕀 left (BinarySchema.ordinalMultiplicationOperator 𝒞)
@@ -603,9 +596,9 @@ theorem ordinalMultiplication_isClassFunctionOnOrdinals
       simpa [BinarySchema.ordinalMultiplication, hEnv] using
         BinarySchema.denote_ordinalMultiplication_iff 𝕀 hZF.1 env right value
 /-- 全定义化的序数乘法对任意左参数与序数右参数存在唯一。 -/
-theorem ordinalMultiplication_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left : ℳ.Domain) {right : ℳ.Domain} (hRight : ℳ.IsOrdinal right) :
+theoremₛ ordinalMultiplication_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀 left) {right} (hRight) :
     ∃ product,
       ℳ.IsOrdinalMultiplication 𝕀 product left right ∧
         ∀ other,
@@ -615,10 +608,10 @@ theorem ordinalMultiplication_existsUnique
 固定序数底数的幂递归步在所有超限序列上全定义且单值。
 底数的序数性保证后继步中的 `previous * base` 处于乘法关系的序数右参数域。
 -/
-theorem ordinalExponentiationStep_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base : ℳ.Domain} (hBase : ℳ.IsOrdinal base) :
+theoremₛ ordinalExponentiationStep_isClassFunctionOnTransfiniteSequences
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base} (hBase : ℳ.IsOrdinal base) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalExponentiationStep 𝕀 base) := by
   obtain_dep ⟨one, hOne⟩ := KP.exists_ordinalOne (ZF.modelsKP hZF)
   have hStep := zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
@@ -629,9 +622,8 @@ theorem ordinalExponentiationStep_isClassFunctionOnTransfiniteSequences
 /--
 幂递归算子的 schema 解释在所有超限序列上全定义且单值。
 -/
-theorem ordinalExponentiationOperator_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (hBase : ℳ.IsOrdinal (env.bound 0)) :
+theoremₛ ordinalExponentiationOperator_isClassFunctionOnTransfiniteSequences
+    .. (hZF) (𝕀 env) (hBase : ℳ.IsOrdinal (env.bound 0)) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 ((Definitional.Project.BinarySchema.ordinalExponentiationOperator 𝒞).denote
         env) :=
   classFunctionOnTransfiniteSequences_of_denote_iff
@@ -640,10 +632,10 @@ theorem ordinalExponentiationOperator_isClassFunctionOnTransfiniteSequences
 /--
 固定序数底数后，序数幂关系在所有序数指数上全定义且单值。
 -/
-theorem ordinalExponentiation_isClassFunctionOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base : ℳ.Domain} (hBase : ℳ.IsOrdinal base) :
+theoremₛ ordinalExponentiation_isClassFunctionOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base} (hBase) :
     ℳ.IsClassFunctionOnOrdinals (fun exponent power =>
         ℳ.IsOrdinalExponentiation 𝕀 power base exponent) :=
   isClassFunctionOnOrdinals_of_recursionSchema hZF 𝕀 base (BinarySchema.ordinalExponentiationOperator 𝒞)
@@ -653,10 +645,10 @@ theorem ordinalExponentiation_isClassFunctionOnOrdinals
       simpa [BinarySchema.ordinalExponentiation, hEnv] using
         BinarySchema.denote_ordinalExponentiation_iff 𝕀 hZF.1 env exponent value
 /-- 序数幂对序数底数与序数指数存在唯一。 -/
-theorem ordinalExponentiation_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base exponent : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hExponent : ℳ.IsOrdinal exponent) :
+theoremₛ ordinalExponentiation_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base exponent} (hBase) (hExponent : ℳ.IsOrdinal exponent) :
     ∃ power,
       ℳ.IsOrdinalExponentiation 𝕀 power base exponent ∧
         ∀ other,
@@ -674,10 +666,10 @@ theorem ordinalAddition_zero_iff
      ⟨v, hv⟩)
     hZero
 /-- 乘法的零步方程：序数左参数乘零得到空集。 -/
-theorem ordinalMultiplication_zero_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left zero : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hZero : ∀ value, ¬ ℳ.mem value zero) :
+theoremₛ ordinalMultiplication_zero_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left zero} (hLeft) (hZero : ∀ value, ¬ ℳ.mem value zero) :
     ℳ.IsOrdinalMultiplication 𝕀 product left zero ↔
       ∀ value, ¬ ℳ.mem value product :=
   recursionValue_zero_iff hZF.1 (ordinalMultiplicationStep_iff_zeroSuccessorLimitStep hLeft)
@@ -686,10 +678,10 @@ theorem ordinalMultiplication_zero_iff
      ⟨v, hv⟩)
     hZero
 /-- 幂的零步方程：序数底数的零次幂是序数一。 -/
-theorem ordinalExponentiation_zero_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base zero : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hZero : ∀ value, ¬ ℳ.mem value zero) :
+theoremₛ ordinalExponentiation_zero_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {power base zero} (hBase : ℳ.IsOrdinal base) (hZero : ∀ value, ¬ ℳ.mem value zero) :
     ℳ.IsOrdinalExponentiation 𝕀 power base zero ↔
       ℳ.IsOrdinalOne power :=
   recursionValue_zero_iff hZF.1 (fun _ _ => Iff.rfl) (Structure.IsOrdinalOne.eq hZF.1)
@@ -700,10 +692,10 @@ theorem ordinalExponentiation_zero_iff
 加法的后继步方程：
 `left + successor` 恰为 `left + predecessor` 的后继。
 -/
-theorem ordinalAddition_successor_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left predecessor successor : ℳ.Domain} (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ ordinalAddition_successor_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sum left predecessor successor} (hPredecessor hSuccessor) :
     ℳ.IsOrdinalAddition 𝕀 sum left successor ↔
       ∃ previous,
         ℳ.IsOrdinalAddition 𝕀
@@ -721,11 +713,10 @@ theorem ordinalAddition_successor_iff
 乘法的后继步方程：
 `left * successor = (left * predecessor) + left`。
 -/
-theorem ordinalMultiplication_successor_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left predecessor successor : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hPredecessor : ℳ.IsOrdinal predecessor)
-    (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ ordinalMultiplication_successor_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left predecessor successor} (hLeft hPredecessor hSuccessor) :
     ℳ.IsOrdinalMultiplication 𝕀
         product left successor ↔
       ∃ previous,
@@ -747,11 +738,10 @@ theorem ordinalMultiplication_successor_iff
 幂的后继步方程：
 `base ^ successor = (base ^ predecessor) * base`。
 -/
-theorem ordinalExponentiation_successor_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base predecessor successor : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hPredecessor : ℳ.IsOrdinal predecessor)
-    (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ ordinalExponentiation_successor_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {power base predecessor successor} (hBase hPredecessor hSuccessor) :
     ℳ.IsOrdinalExponentiation 𝕀
         power base successor ↔
       ∃ previous,
@@ -771,10 +761,10 @@ theorem ordinalExponentiation_successor_iff
 /--
 加法的极限步方程：极限处的值是所有此前加法值组成之集合的并。
 -/
-theorem ordinalAddition_limit_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left limit : ℳ.Domain} (hLimit : ℳ.IsLimitOrdinal limit) :
+theoremₛ ordinalAddition_limit_iff
+    {ℳ} (hZF)
+    {𝒞} (𝕀)
+    {sum left limit} (hLimit) :
     ℳ.IsOrdinalAddition 𝕀 sum left limit ↔
       ∃ range, (∀ value,
           ℳ.mem value range ↔
@@ -789,10 +779,10 @@ theorem ordinalAddition_limit_iff
 /--
 乘法的极限步方程：极限处的值是所有此前乘法值组成之集合的并。
 -/
-theorem ordinalMultiplication_limit_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left limit : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLimit : ℳ.IsLimitOrdinal limit) :
+theoremₛ ordinalMultiplication_limit_iff
+    {ℳ} (hZF)
+    {𝒞} (𝕀)
+    {product left limit} (hLeft hLimit) :
     ℳ.IsOrdinalMultiplication 𝕀 product left limit ↔
       ∃ range, (∀ value,
           ℳ.mem value range ↔
@@ -808,10 +798,10 @@ theorem ordinalMultiplication_limit_iff
 /--
 幂的极限步方程：极限处的值是所有此前幂值组成之集合的并。
 -/
-theorem ordinalExponentiation_limit_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base limit : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hLimit : ℳ.IsLimitOrdinal limit) :
+theoremₛ ordinalExponentiation_limit_iff
+    {ℳ} (hZF)
+    {𝒞} (𝕀)
+    {power base limit} (hBase hLimit) :
     ℳ.IsOrdinalExponentiation 𝕀 power base limit ↔
       ∃ range, (∀ value,
           ℳ.mem value range ↔

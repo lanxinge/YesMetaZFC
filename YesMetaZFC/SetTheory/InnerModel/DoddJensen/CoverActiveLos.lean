@@ -18,7 +18,7 @@ variable (h : Dj_active_m k ω η B d U W Y P)
 local_alias "Src" => smdl_structure_l I (R := h.R) h.model.1.2.1
 
 theoremₛ select_l (s : Dj_site_m t) {n} (f : Fin n → M.Domain) (fw : ∀ i, M.mem (f i) s.W)
-    {φ : Formula 1 (n+1)} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed) :
+    {φ} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed) :
     ∃ A g, M.mem A B ∧ M.mem g s.W ∧ M.MemberSubset A s.v ∧
       ∀ i, M.mem i s.v → ∀ ρ : Env Src n, (∀ j, Rd_entry_d i (ρ.bound j).val (f j)) →
         (M.mem i A ↔ ∃ y, Formula.satisfies (ρ.push y) φ) ∧
@@ -46,10 +46,10 @@ theoremₛ select_l (s : Dj_site_m t) {n} (f : Fin n → M.Domain) (fw : ∀ i, 
     ((fn0_function_l k (s.win.functions _ gw)).1.2 i _ _ (ret i iv) iy))
   exact eq ▸ good
 
-theoremₛ predicate_l (s : Dj_site_m t) {f} (fw : M.mem f s.W) :
+theoremₛ predicate_l (s) {f} (fw : M.mem f s.W) :
     ∃ A, M.mem A B ∧ ∀ i, M.mem i A ↔ M.mem i s.v ∧
       ∀ x, Rd_entry_d i x f → M.mem x h.V := by
-  let φ : Formula 1 2 := .mem (.bound 1) (.bound 1)
+  let φ := set! (_ y) ⟪y ∈ y⟫
   obtain_dep ⟨A,_,ab,_,sub,test⟩ := h.select_l Z t s (fun _ : Fin 1 => f) (fun _ => fw)
     (φ := φ) (.bounded (.predicate _)) ⟨rfl,rfl⟩
   refine ⟨A,ab,fun i => ⟨fun ia => ⟨sub _ ia,?_⟩,?_⟩⟩
@@ -69,6 +69,6 @@ theoremₛ los_l (image : Dj_pred_image_d η W h.Ξ j t.F t.B h.V V) (dst : Spre
   refine ⟨?_,fun s {_} f fw _ => h.select_l Z t s f fw⟩
   intro s f y fw out
   obtain_dep ⟨A,ab,read⟩ := h.predicate_l Z t s fw
-  exact image.truth_l Z t s fw out ab read
+  balance [image.truth_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_active_m

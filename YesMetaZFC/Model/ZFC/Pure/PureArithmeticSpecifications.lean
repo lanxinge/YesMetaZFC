@@ -53,9 +53,9 @@ theoremₛ successor_mem_successor (hℳ) {length input}
     rcases (succ_spec hℳ input member).mp hMember with hLess | rfl
     · exact hLengthOrdinal.transitive input hInput member hLess
     · exact hInput
-  rcases _root_.YesMetaZFC.SetTheory.Structure.IsOrdinal.trichotomy (project_models hℳ).1 hSuccOrdinal hLengthOrdinal
-    (_root_.YesMetaZFC.SetTheory.KP.difference_exists_d (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)))
-    (_root_.YesMetaZFC.SetTheory.KP.intersection_exists_d (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) (succ hℳ input) length) with hEqual | hLess | hGreater
+  rcases (fillₛ _root_.YesMetaZFC.SetTheory.Structure.IsOrdinal.trichotomy via [(project_models hℳ).1,
+    _root_.YesMetaZFC.SetTheory.KP.difference_exists_d (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)),
+    _root_.YesMetaZFC.SetTheory.KP.intersection_exists_d (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) (succ hℳ input) length]) with hEqual | hLess | hGreater
   · exact (succ_spec hℳ length _).mpr (Or.inr ((project_models hℳ).1.eq_of_same_members _ _ hEqual))
   · exact (succ_spec hℳ length _).mpr (Or.inl hLess)
   · have hSelf := hSubset length hGreater
@@ -87,7 +87,7 @@ theoremₛ ordinal_step_value (hℳ operation)
     next = PureArithmeticStage.step hℳ operation base base current := by
   have hBaseOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) base hBase
   have hInputOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) input hInput
-  have hCurrentOmega := closed hℳ operation hBase hInput hCurrent
+  haveₛ hCurrentOmega := closed via []
   cases operation with
   | addition =>
     obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_successor_iff
@@ -108,7 +108,7 @@ theoremₛ ordinal_step_value (hℳ operation)
     subst previous
     exact ordinal_unique hℳ .multiplication hCurrentOmega hBase hProduct (arithmetic_correct hℳ .multiplication hCurrentOmega hBase)
 
-noncomputable def base (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ base (operation) (left right : Carrier ℳ) : Carrier ℳ :=
   match operation with
   | .addition | .multiplication => right
   | .exponentiation => left
@@ -126,12 +126,12 @@ theoremₛ iteration_exists (hℳ operation)
       OrdinalValue hℳ operation (value hℳ sequence input) (base operation left right) input :=
     ((hValues input _).mp (application_member hℳ hMapping hInput)).2
   refine ⟨sequence,hMapping,?_,?_,?_⟩
-  · have hZero := ordinal_zero_value hℳ operation hBase (hValue (zero_mem_successor hℳ hLength))
+  · haveₛ hZero := ordinal_zero_value via [hValue (zero_mem_successor hℳ hLength)]
     cases operation <;> exact hZero
   · intro input hInput
     have hCurrent := (succ_spec hℳ _ input).mpr (Or.inl hInput)
-    have hNext := successor_mem_successor hℳ hLength hInput
-    have hStep := ordinal_step_value hℳ operation hBase (input_mem_omega hℳ hLength hCurrent) (hValue hCurrent) (hValue hNext)
+    haveₛ hNext := successor_mem_successor via []
+    haveₛ hStep := ordinal_step_value via [input_mem_omega hℳ hLength hCurrent, hValue hCurrent, hValue hNext]
     cases operation <;> exact hStep
   · have hLast := hValue ((succ_spec hℳ _ _).mpr (Or.inr rfl))
     have hActual := arithmetic_correct hℳ operation hLeft hRight

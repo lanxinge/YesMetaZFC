@@ -22,7 +22,7 @@ theoremₛ bl_selector_ultra_l (Z : M.Models ZFC) {ω P C D L S} (hω : M.IsOmeg
   obtain ⟨p, hp, hdp, sub, avoid⟩ := fi_ideal_chain_l Z hω hD hj linear ne
     (fun A ha => ⟨(hit A ha).1, fun hj => (hit A ha).2 ((read A).mp hj).2⟩)
   have inter E (he : M.mem E p) : ∃ U, M.mem U p ∧ ∀ i, M.mem i U ↔ M.mem i E ∧ M.mem i D := by
-    obtainₛ U, hU := ⟪z ∈ E | z ∈ D⟫
+    letₛ U := ⟪z ∈ E | z ∈ D⟫
     exact ⟨U, inter_mem_d hp.1 he hdp hU, hU⟩
   refine ⟨p, hp, hdp, sub, ?_, ?_⟩
   · intro E he hep
@@ -45,10 +45,10 @@ theoremₛ bl_trace_positive_l (Z : M.Models ZF) {ω C D a p} (hC : ∀ i, Bl_tr
     (hd : M.mem D p) {F} (hF : Finite_d I ω F)
     (trace : ∀ i, M.mem i D → ¬ M.mem i F → Bl_trace_d I C a i) : Psi_positive_d I C p a := by
   let K := ZF.modelsKP Z
-  obtain ⟨T, hT⟩ := bl_trace_exists_l I Z ω C a
-  obtainₛ E, hE := ⟪z ∈ F | z ∈ ω⟫
-  obtainₛ V, hV := ⟪z ∈ ω | z ∉ E⟫
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  obtainₛ T from bl_trace_exists_l I Z ω C a
+  letₛ E := ⟪z ∈ F | z ∈ ω⟫
+  letₛ V := ⟪z ∈ ω | z ∉ E⟫
+  letₛ P := ⟪𝒫(ω)⟫
   have es : M.MemberSubset E ω := fun x hx => ((hE x).mp hx).2
   have vp := (maximal_decides_d K hP hp es hV).resolve_left
     (free E (ZF.finite_subset_l I Z hF (fun x hx => ((hE x).mp hx).1)))
@@ -67,12 +67,12 @@ theoremₛ psi_selector_acc_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : 
     (pos : ∀ a, M.mem a F → Psi_positive_d I C p a) (test : Psi_selector_test_d I ω C p F) :
     ∃ L, M.mem L H ∧ Tp_acc_d I ω σ C L := by
   let K := ZF.modelsKP Z
-  obtain ⟨L, hL⟩ := psi_positive_set_l I Z A C p
+  obtainₛ L from psi_positive_set_l I Z A C p
   have testL : Psi_selector_test_d I ω C p L := by
     intro D hd f W hf hW
     obtain ⟨a, ha, orth⟩ := test D hd f W hf hW
     exact ⟨a, (hL a).mpr ⟨sub a ha, pos a ha⟩, orth⟩
-  obtain ⟨hl, lim⟩ := (psi_selector_lim_iff_l I Z hω hA hΨ hτ hH hσ hC hP hp free hL).mp testL
+  obtain ⟨hl, lim⟩ := (fillₛ psi_selector_lim_iff_l via []).mp testL
   refine ⟨L, hl, fun U hu hlu k hk => ?_⟩
   obtain ⟨D, hd, cover⟩ := lim U hu hlu
   obtain ⟨n, nk, hn⟩ := hω.1.2 k hk

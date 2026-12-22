@@ -19,9 +19,9 @@ private theoremₛ mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
       ∀ a b, K.native_l.mem a b ↔ M.native_l.mem (e a) (e b) := by
   obtain_dep ⟨X,f,hX,b,r⟩ := h
   have row (a : K.native_l.Domain) : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l a.val.val x.val f := by
-    obtain_dep ⟨x,hx,k⟩ := b.1.1.2.2 a.val.val ((hX _).mpr ⟨a.val,rfl,a.property⟩)
+    chaseₛ [b, ((hX _).mpr ⟨a.val,rfl,a.property⟩)] at a.val.val as ⟨x,hx,k⟩
     exact ⟨⟨x,hx⟩,k⟩
-  obtain ⟨e,he⟩ := Classical.axiomOfChoice row
+  obtainₛ e from Classical.axiomOfChoice row
   refine ⟨e,fun a b' eq => Subtype.ext (Subtype.ext (b.1.2 _ _ _ (eq ▸ he a) (he b'))),?_,
     fun a b => r a.val b.val (e a).val (e b).val (he a) (he b)⟩
   intro x
@@ -33,16 +33,15 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     ∃ (N : (gh_sg_m hw).world_m) (z : N.zfc_d w), Gh_family_d (gh_sg_m hw) N.code ∧
       Mm_observes_d (gh_sg_m hw) (Gh_fixed_d (gh_sg_m hw) N) N z := by
   let B := gh_sg_m hw
-  obtain ⟨p,hp⟩ := gh_sg_family_parameter_l hw
+  obtainₛ p from gh_sg_family_parameter_l hw
   let v : Fin 2 → B.model.Domain := sp_cons p (sp_cons w Fin.elim0)
   obtain_dep ⟨N,hN,b,point⟩ := gh_sg_pointed_observer_l hw v
-  have c := gh_sg_observer_certificate_l hw p hp hN
+  haveₛ c := gh_sg_observer_certificate_l via []
   obtain_dep ⟨z,sat,count⟩ := gh_family_code_l N hN
   have NZ := B.models_l z
   let q := b 0
   let w' := b 1
-  have row : sp_cons q (sp_cons w' Fin.elim0) = b :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
+  have row : sp_cons q (sp_cons w' Fin.elim0) = b := by rowₛ
   have pnt : Gh_points_d sg_structure N.native_l v (sp_cons q (sp_cons w' Fin.elim0)) :=
     Eq.mpr (congrArg (Gh_points_d sg_structure N.native_l v) row) point
   let ρ : SetTheory.Env B.model 2 := ⟨v,fun _ => p⟩
@@ -72,7 +71,7 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
   have countK (K : V.world_m) := gh_enum_of_inj_l K.native_l.nonempty
     (Subtype.val : K.native_l.Domain → V.model.Domain) (fun _ _ e => Subtype.ext e) count
   refine_pack ⟨N,z,hN,w',hw',D,hD,?_,?_,?_⟩
-  · exact Eq.mpr (congrArg (Mv_axioms_d V) de) mv
+  · balance [Eq.mpr, congrArg, Mv_axioms_d]
   · intro K hK
     exact each K ((congrFun de K.code) ▸ hK)
   · intro M
@@ -84,14 +83,14 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     · intro hM
       obtain_dep ⟨c,s,n⟩ := gh_family_code_l M hM.1
       let P := ZF.modelsKP (ZFC.models_zf_l (B.models_l c))
-      obtainₛ u, hu := ⟪ωₛ[M.native_l]⟫ via (B.models_l c)
+      letₛ u := ⟪ωₛ[M.native_l]⟫ via (B.models_l c)
       have t := gh_type_ssy_l P hu s (FirstOrder.Env.empty (M := native_l M))
-      obtain ⟨a,ha⟩ := (gh_fixed_code_l N M hM _).mp t
+      obtainₛ a from (gh_fixed_code_l N M hM _).mp t
       have finite := gh_sg_observer_finite_l hw V p q pnt hp M hM.1
       obtain_dep ⟨K,hK,hT⟩ := gh_observer_theory_l V NZ ns q a M.native_l ha finite
       have KZ := V.models_l (cert K hK)
       have W := ZF.modelsKP (ZFC.models_zf_l KZ)
-      obtainₛ v, hv := ⟪ωₛ[K.native_l]⟫
+      letₛ v := ⟪ωₛ[K.native_l]⟫
       obtain_dep ⟨e,⟨i,o⟩,m⟩ := gh_iso_l W P hv hu (satK K) s
         (fun Q => (gh_coded_ssy_l V ns K W Q).trans (gh_fixed_code_l N M hM Q).symm)
         (countK K) n hT
@@ -100,7 +99,7 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     · rintro ⟨K,hK,h⟩
       have Z := V.models_l (cert K hK)
       obtain_dep ⟨e,i,o,m⟩ := mv_read_fun_l N M K h
-      obtain ⟨f,hf⟩ := countK K
+      obtainₛ f from countK K
       have c : Gh_family_d B M.code := ⟨M,rfl,
         gh_zfc_wf_l SG_set.mem_wf M (gh_mem_models_l e o m Z),gh_mem_sat_l e i o m (satK K),e ∘ f,o.comp hf⟩
       exact ⟨c,M,rfl,fun P => (gh_mem_ssy_l e o m P).symm.trans
@@ -110,7 +109,7 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
 theoremₛ mm_model_exists_l :
     ∃ (w : SG_set.{u}) (hw : sg_structure.IsOmega w)
       (F : (SG_set.{u} → Prop) → Prop), Mm_axioms_d (gh_sg_m hw) F := by
-  obtainₛ w, hw := ⟪ωₛ[sg_structure.{u}]⟫ via sg_project_zfc.{u}
+  letₛ w := ⟪ωₛ[sg_structure.{u}]⟫ via sg_project_zfc.{u}
   obtain_dep ⟨N,z,hN,h⟩ := mm_sg_observed_l hw
   let B := gh_sg_m hw
   let C := Gh_fixed_d B N
@@ -120,6 +119,6 @@ theoremₛ mm_model_exists_l :
   · rintro D rfl
     balance [gh_sg_fixed_l]
   · rintro D rfl
-    exact_pack ⟨C,rfl,N,z,hn,h⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Multiverse

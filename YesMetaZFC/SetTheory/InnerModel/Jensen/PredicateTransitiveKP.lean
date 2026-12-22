@@ -21,7 +21,7 @@ include l tr
 
 theoremₛ rt_rd_closed_l (k : M.Models KP) : Rd_closed_d B := by
   intro f a b c ha hb hc d val
-  obtain_dep ⟨v, hv⟩ := rd_fun_exists_l l f ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩
+  obtainₛ v from rd_fun_exists_l l f ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩
   let ρ : Env N 4 := ⟨fun i => [v, ⟨c, hc⟩, ⟨b, hb⟩, ⟨a, ha⟩].get i, fun _ => v⟩
   have h := (rt_model_delta_l tr ne (rd_graph_delta_l f (.bound 3) (.bound 2) (.bound 1) .newest) ρ).mp
     ((rd_graph_sat_l l ρ f _ _ _ _).mpr hv)
@@ -43,7 +43,7 @@ theoremₛ rt_finite_set_l {a} (fin : Finite_d I w.val a.val) : Finite_d J w a :
     intro z zf
     obtain_dep ⟨x, y, pair⟩ := hf.1.1.1 z zf
     have xy : Rd_entry_d x y f := ⟨z, pair, zf⟩
-    exact (prod z).mpr ⟨x, hf.1.input_mem_of_pairMember xy, y, hf.1.output_mem_of_pairMember xy, pair⟩
+    exact (prod z).mpr ⟨x, by chaseₛ, y, by chaseₛ, pair⟩
   have cl := rt_rd_closed_l tr ne l k
   have pb : M.MemberSubset P B := by
     intro z zp
@@ -86,7 +86,7 @@ theoremₛ rt_ss1_l {a n F r} (pg : Ss1_formula_d I w.val a n F r) :
 
 theoremₛ rt_sw_closed_l {A C L H} (h : Ra_sw_closed_d l w A C L H) :
     Ra_sw_closed_d k w.val A.val C.val L.val H.val := by
-  have sub := KP.kp_sub_image_l Subtype.val (rt_model_full_l tr ne) h.1
+  haveₛ sub := KP.kp_sub_image_l .. (rt_model_full_l tr ne) h.1
   refine ⟨sub, ?_⟩
   intro u uh a n F r pg i iw b bw s fs x xc val
   obtain_dep ⟨v, m, G, t, p, rfl, rfl, rfl, rfl⟩ := rt_ss1_l tr ne l Z hw pg

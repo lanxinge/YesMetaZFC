@@ -51,7 +51,7 @@ theoremₛ ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
       (Fin.cases hx (Fin.cases (htr ω hωX i hi) hρX)) ⟨y, (hψ i x y).mpr ⟨⟨j, hj, hy⟩, hxy⟩⟩
   -- 对层中无效对象作常值延拓；下方内部归纳证明实际路径绝不进入此分支。
   let f : Fin (n+2) → Term (n+4) := Fin.cases (.bound 1) (Fin.cases (.bound 2) e)
-  have hfc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  have hfc : ∀ i, (f i).freeSupport = [] := by rowₛ
   let θ : UnarySchema (n+3) := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e, hfc]] .disj (.conj (binary_pred_m V e (.bound 2) (.bound 1)) (pred_m ψ f .newest))
       (.conj (.neg (binary_pred_m V e (.bound 2) (.bound 1))) (Formula.extensionalEq .newest (.bound 3))) }
@@ -61,7 +61,7 @@ theoremₛ ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
         ((((ρ.push a).push i).push x).push y).free⟩ : Env M (n+2)) =
         (ρ.push i).push x := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     simp only [schema_eval, θ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, binary_pred_sat_l, pred_sat_l]
     rw [he]
@@ -74,22 +74,22 @@ theoremₛ ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
     · exact ⟨a, haX, (hθ i x a).mpr (Or.inr ⟨hv, rfl⟩)⟩)
   have valid : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x F → V.denote ρ i x := by
     apply hω.induction (fun i => ∀ x, M.PairMember I i x F → V.denote ρ i x)
-    · obtainₛ C, hC := ⟪i ∈ ω | ∀ x, ⟨i, x⟩[_] ∈ F → binary_pred_sat_l[V] (ρ, i, x)⟫ using I
+    · letₛ C := ⟪i ∈ ω | ∀ x, ⟨i, x⟩[_] ∈ F → binary_pred_sat_l[V] (ρ, i, x)⟫ using I
       exact ⟨C, hC⟩
     · intro z hz' x hzx
       have he := hZF.1.eq_of_same_members z o (fun t => iff_of_false (hz' t) (ho t))
       chaseₛ
     · intro i hi ih j hj y hjy
-      obtain_dep ⟨x, _, hix⟩ := hF.2.2 i hi
+      chaseₛ [hF] at i as ⟨x, _, hix⟩
       have hv := ih x hix
-      rcases (hθ i x y).mp (hf i j x y hj hix hjy) with h | h
+      rcases (hθ i x y).mp (fillₛ hf via []) with h | h
       · obtain_dep ⟨⟨k, hk, hy⟩, _⟩ := (hψ i x y).mp h.2
         exact hZF.1.eq_of_same_members k j (fun t => (hk t).trans (hj t).symm) ▸ hy
       · exact (h.1 hv).elim
-  refine_pack ⟨X, F, hF, hz o ho, fun i x hi => valid i (hF.input_mem_of_pairMember hi) x hi, ?_⟩
+  refine_pack ⟨X, F, hF, hz o ho, fun i x hi => valid i (by chaseₛ) x hi, ?_⟩
   intro i j x y hj hix hjy
-  rcases (hθ i x y).mp (hf i j x y hj hix hjy) with h | h
-  · exact ((hψ i x y).mp h.2).2
-  · exact (h.1 (valid i (hF.input_mem_of_pairMember hix) x hix)).elim
+  rcases (hθ i x y).mp (fillₛ hf via []) with h | h
+  · balance [h.2]
+  · exact (h.1 (valid i (by chaseₛ) x hix)).elim
 
 end YesMetaZFC.SetTheory

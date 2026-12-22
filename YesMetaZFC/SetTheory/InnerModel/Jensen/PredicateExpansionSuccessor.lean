@@ -84,9 +84,9 @@ private theoremₛ rwc_next_iff_l (wy : M.mem w Y) :
       (pos z).mpr ⟨b,bt,q,sub _ qv,L,sub _ llv,row,u,se_quad_l.mp code,yes⟩⟩
 
 theoremₛ Rth_plot_d.successor_l : Rwc_s1_d dst G := by
-  let key : Formula 1 3 := rwc_next_m (.bound 2) (.bound 1) .newest
+  let key : Formula 1 3 := set! (F V w) ⟪⌜rwc_next_m⌝ₚ(w, V, F)⟫
   have dk : key.IsDelta0 := rwc_next_delta_l ..
-  have ck : key.FreeClosed := by simp -implicitDefEqProofs [key]
+  have ck : key.FreeClosed := by closedₛ [key]
   let matrix := (pr_cut_m (.bound 1) .newest).conj (pr_base_m key)
   have dm : Pr_delta_d matrix := .conj (.cut ..) (.pure dk)
   have cm : matrix.FreeClosed := ⟨pr_cut_closed_l _ _ rfl rfl,pr_base_closed_l _ ck⟩
@@ -97,6 +97,6 @@ theoremₛ Rth_plot_d.successor_l : Rwc_s1_d dst G := by
     (Formula.satisfies_conj_iff ..).trans (and_congr (pr_cut_term_sat_l I k dst ty _ (.bound 1) .newest)
       ((pr_base_sat_l I k dst ty _ key dk).trans (rwc_next_sat_l k _ (.bound 2) (.bound 1) .newest)))
   simp only [Formula.satisfies_exists_iff,row]
-  exact (rwc_next_iff_l Z hw ot lb ly ht dst ce zero master one lev prev two add next (η.bound 0).property).symm
+  exact (fillₛ rwc_next_iff_l via [(η.bound 0).property]).symm
 
 end YesMetaZFC.SetTheory.InnerModel

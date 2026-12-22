@@ -33,18 +33,17 @@ theoremₛ vr_cross_l (hZF : M.Models ZF) {X Y L U V}
     constructor
     · intro hxa
       obtain_dep ⟨γ, hγ, P, _, hp, sub⟩ := (left x (hX A ha x hxa)).mp hxa
-      obtain_dep ⟨Q, hQ, hq⟩ := gf.2.1 γ (bound γ hγ)
+      chaseₛ [gf] at γ as ⟨Q, hQ, hq⟩
       exact (right x (inside x (low x hxa))).mpr ⟨γ, hγ, Q, hQ, hq, prev γ hγ P Q hp hq ▸ sub⟩
     · intro hxd
       have hxy := hY D hd x hxd
       obtain_dep ⟨γ, hγ, Q, _, hq, sub⟩ := (right x hxy).mp hxd
-      obtain_dep ⟨P, hP, hp⟩ := ff.2.1 γ (bound γ hγ)
+      chaseₛ [ff] at γ as ⟨P, hP, hp⟩
       have sub' : M.MemberSubset x P := (prev γ hγ P Q hp hq).symm ▸ sub
       exact (left x (subsets P (member γ P hp) x hxy sub')).mpr ⟨γ, hγ, P, hP, hp, sub'⟩
-  let ρ : Env M 3 := ⟨Fin.cases L (Fin.cases F (fun _ => G)), fun _ => L⟩
-  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
-    (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
-      (rd_entry0_m (.bound 2) .newest (.bound 5)) (Formula.extensionalEq (.bound 1) .newest))))) }
+  let ρ := envₛ[L, F, G]
+  let φ : UnarySchema 3 := { code := closedₛ set! (x y z u) ⟪x ∈ y → ∀ v w, ⌜rd_entry0_m⌝ₚ(x, v, z) →
+    ⌜rd_entry0_m⌝ₚ(x, w, u) → v = w⟫ }
   have sat δ : φ.denote ρ δ ↔ M.mem δ L → ∀ A D, Rd_entry_d δ A F → Rd_entry_d δ D G → A = D := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl

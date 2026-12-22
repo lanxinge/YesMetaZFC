@@ -22,13 +22,13 @@ theoremₛ Wc_map_d.member_l (Z : M.Models ZF) (h : Wc_map_d A R B F)
     {a b x y} (ax : Rd_entry_d a x F) (by' : Rd_entry_d b y F) :
     Rd_entry_d a b R ↔ M.mem x y := by
   let k := ZF.modelsKP Z
-  let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases R (fun _ => F)), fun _ => A⟩
+  let ρ := envₛ[A, R, F]
   let φ : UnarySchema 3 := ⟨closedₛ wc_fiber_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
   have read v : φ.denote ρ v ↔ Wc_fiber_d A R F v := readₛ wc_fiber_sat_l Z.1 ..
   have step v (ih : ∀ u, M.mem u v → φ.denote ρ u) : φ.denote ρ v := by
     apply (read v).mpr
     intro p q pv qv r ra rp
-    obtain_dep ⟨u, ub, ru⟩ := h.function.2.1 r ra
+    chaseₛ [h.function] at r as ⟨u, ub, ru⟩
     have uv := ((h.graph_l.2 p v pv).2.2 u).mpr ⟨r, ra, rp, ru⟩
     obtain_dep ⟨s, sa, sq, su⟩ := ((h.graph_l.2 q v qv).2.2 u).mp uv
     have old := (read u).mp (ih u uv)

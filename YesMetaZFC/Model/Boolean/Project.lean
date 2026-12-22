@@ -20,7 +20,7 @@ noncomputable abbrev Env (n : Nat) := SetTheory.Env (carrier_structure 𝔹) n
 
 attribute [local implicit_reducible] name_structure Project.FirstOrderSemantics.reduct SetTheory.signature
 
-noncomputable def value {s : Nat} : {n : Nat} → Project.Formula s n → Env 𝔹 n → B
+noncomputable defₛ value {s} : {n : Nat} → Project.Formula s n → Env 𝔹 n → B
   | _, .falsum, _ => 𝔹.bot
   | _, .truth, _ => 𝔹.top
   | _, .mem t t', ρ => bv_mem 𝔹 (t.eval ρ) (t'.eval ρ)
@@ -53,10 +53,10 @@ theoremₛ value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project
 theoremₛ value_rename .. (φ) (ξ : Fin n → Fin m) (ρ) :
     value 𝔹 (φ.rename ξ) ρ = value 𝔹 φ (ρ.reindex ξ) := by rw [Formula.rename, value_bind]; rfl
 
-noncomputable def Env_rel {n} (c : B) (ρ τ : Env 𝔹 n) : Prop :=
+noncomputable defₛ Env_rel {n} (c : B) (ρ τ : Env 𝔹 n) : Prop :=
   ∀ t : Project.Term n, 𝔹.le c (bv_eq 𝔹 (t.eval ρ) (t.eval τ))
 
-theoremₛ env_refl {n} (c : B) (ρ : Env 𝔹 n) : Env_rel 𝔹 c ρ ρ := by
+theoremₛ env_refl {n} (c ρ) : Env_rel 𝔹 c ρ ρ := by
   intro t; rw [eq_refl]; exact 𝔹.le_top _
 
 theoremₛ env_push {n c} {ρ τ : Env 𝔹 n} (h : Env_rel 𝔹 c ρ τ) (G H : BV_graph.{u, u} B)

@@ -38,12 +38,12 @@ theoremₛ l_model_full_collection_l (hZF) {n} (φ : BinarySchema n)
     rw [image_env_push_l (M := N) (N := M) Subtype.val (ρ.push x) y,
       image_env_push_l (M := N) (N := M) Subtype.val ρ x] at h
     exact (BinarySchema.denote_iff φ ρ x y).trans h
-  obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (by
+  obtainₛ B from ZF.collection_exists_d hZF ψ η X.val (by
     intro x hx
     let z : N.Domain := ⟨x, l_transitive_l hM X.property hx⟩
-    obtain ⟨y, hy⟩ := ht z hx
+    obtainₛ y from ht z hx
     exact ⟨y.val, (hψ x y.val).mpr ⟨y.property, (tr z y).mp hy⟩⟩)
-  obtain ⟨D, hD⟩ := jl_trace_l hZF B
+  obtainₛ D from jl_trace_l hZF B
   obtain_dep ⟨a, Y, ha, hy⟩ := l_bound_l hM (fun x hx => ((hD x).mp hx).2)
   refine ⟨⟨Y, l_layer_l hM ha⟩, fun x hx => ?_⟩
   obtain_dep ⟨y, hyB, hp⟩ := hB x.val hx
@@ -77,7 +77,7 @@ theoremₛ l_model_power_l (hZF : M.Models ZF)
   obtain ⟨D, hd⟩ := jl_trace_l hZF P
   obtain_dep ⟨a, U, ha, hu⟩ := l_bound_l hM (fun x hx => ((hd x).mp hx).2)
   let W : N.Domain := ⟨U, l_layer_l hM ha⟩
-  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom _ _ _ }
   let ρ := rd_seed_env_l (M := N) X
   obtain ⟨Q, hq⟩ := l_model_separation_l hM φ ρ W
   have hq' (x : N.Domain) : N.mem x Q ↔ N.mem x W ∧ N.MemberSubset x X :=

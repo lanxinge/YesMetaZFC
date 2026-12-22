@@ -49,7 +49,7 @@ theoremₛ rt_push_new_l {d n} (ρ) (v : Fin n → M.Domain) (i : Fin n) :
   | succ n ih =>
     refine Fin.cases ?_ (fun i => ?_) i
     · rfl
-    · exact ih (fun i => v i.succ) i
+    · balance [ih]
 
 theoremₛ rt_push_old_l .. (ρ v) (i : Fin d) :
     (rt_push_d ρ n v).bound ⟨n+i.val, by omega⟩ = ρ.bound i := by
@@ -63,13 +63,13 @@ theoremₛ rt_push_old_l .. (ρ v) (i : Fin d) :
       change n+1+i.val = n+i.val+1
       omega
     rw [eq]
-    exact ih (fun i => v i.succ)
+    balance [ih]
 
 theoremₛ rt_push_free_l .. (ρ v) :
     (rt_push_d ρ n v).free = ρ.free := by
   induction n with
   | zero => rfl
-  | succ n ih => exact ih (fun i => v i.succ)
+  | succ n ih => balance [ih]
 
 noncomputable def rt_tuple_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula 1 d
   | 0, v, p => Formula.extensionalEq p (v 0)
@@ -96,10 +96,10 @@ theoremₛ rt_tuple_sat_l (hE : Extensional M) {d n} (ρ v p) :
 theoremₛ Rt_tuple_d.members_l {C p : M.Domain} {k : Nat} {v : Fin (k+1) → M.Domain}
     (tuple : Rt_tuple_d v p) (trans : M.TransitiveSet C) (hp : M.mem p C) : ∀ i, M.mem (v i) C := by
   induction k generalizing p with
-  | zero => exact Fin.cases (tuple ▸ hp) (fun i => Fin.elim0 i)
+  | zero => rowₛ [tuple ▸ hp]
   | succ k ih =>
     obtain_dep ⟨q, pair, tail⟩ := tuple
-    have mem := pair.mem_l M trans hp
+    haveₛ mem := pair.mem_l via []
     exact Fin.cases mem.1 (ih tail mem.2)
 
 /-- 固定记录的全部配对见证在传递层中绝对，无需层内集合论公理实例。 -/
@@ -119,19 +119,19 @@ theoremₛ rt_tuple_source_l (hE) .. (trans)
       let q' : (rt_model_l C nc).Domain := ⟨q, (hp.mem_l M trans p.property).2⟩
       exact ⟨q', (pair ..).mpr hp, (ih (fun i => v i.succ) q').mpr tail⟩
 
-noncomputable def rt_record_m {d n} (φ : Formula 1 (n+1)) (p : Term d) : Formula 1 d :=
+noncomputable defₛ rt_record_m {d n} (φ : Formula 1 (n+1)) (p) : Formula 1 d :=
   let t : Fin (n+1) → Term (d+(n+1)) := fun i => .bound ⟨i.val, by omega⟩
   let q := p.rename (fun i => ⟨n+1+i.val, by omega⟩)
   rt_exists_m (n+1) (.conj (rt_tuple_m t q) (φ.bind t))
 
-theoremₛ rt_record_closed_l {d n} (φ : Formula 1 (n+1)) (p)
+theoremₛ rt_record_closed_l {d n} (φ p)
     (hφ : φ.FreeClosed) (hp) : (rt_record_m φ p).FreeClosed := by
   apply (rt_exists_closed_l _).mpr
   refine ⟨rt_tuple_closed_l _ _ (fun _ => rfl) ?_, ?_⟩
   · simpa only [Definitional.Term.freeSupport_rename] using hp
   · exact (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => rfl) _).mpr hφ
 
-theoremₛ rt_record_sat_l (hE) {d n} (ρ φ p hφ) : Formula.satisfies ρ (rt_record_m φ p) ↔
+theoremₛ rt_record_sat_l (hE) .. (ρ φ p hφ) : Formula.satisfies ρ (rt_record_m φ p) ↔
       ∃ v : Fin (n+1) → M.Domain, Rt_tuple_d v (p.eval ρ) ∧ Formula.satisfies (⟨v, ρ.free⟩ : Env M (n+1)) φ := by
   unfold rt_record_m
   rw [rt_exists_sat_l]
@@ -159,12 +159,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def rb_exists_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d :=
+noncomputable defₛ rb_exists_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d :=
   rt_exists_m n (φ.rename (fun i => ⟨i.val,by omega⟩))
 
-noncomputable def rb_forall_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d := .neg (rb_exists_m (.neg φ))
+noncomputable defₛ rb_forall_m .. (φ) : Formula 1 d := .neg (rb_exists_m (.neg φ))
 
-@[simp] theoremₛ rb_exists_closed_l {d n} (φ : Formula 1 (n+d)) :
+@[simp] theoremₛ rb_exists_closed_l .. (φ) :
     (rb_exists_m φ).FreeClosed ↔ φ.FreeClosed := by
   rw [rb_exists_m,rt_exists_closed_l]
   simp -implicitDefEqProofs
@@ -226,14 +226,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rt_coord_d {n} (a : Fin (n+1)) (r x : M.Domain) : Prop :=
+noncomputable defₛ Rt_coord_d {n} (a : Fin (n+1)) (r x : M.Domain) : Prop :=
   ∃ v : Fin (n+1) → M.Domain, Rt_tuple_d v r ∧ v a = x
 
-noncomputable def rt_coord0_m {n} (a : Fin (n+1)) : Formula 1 2 := rt_exists_m (n+1) (.conj
+noncomputable defₛ rt_coord0_m .. (a) : Formula 1 2 := rt_exists_m (n+1) (.conj
   (rt_tuple_m (fun i : Fin (n+1) => .bound ⟨i.val, by omega⟩) (.bound ⟨n+1, by omega⟩))
   (Formula.extensionalEq (.bound ⟨a.val, by omega⟩) (.bound ⟨n+2, by omega⟩)))
 
-theoremₛ rt_coord0_closed_l {n} (a : Fin (n+1)) : (rt_coord0_m a).FreeClosed := by
+theoremₛ rt_coord0_closed_l .. (a) : (rt_coord0_m a).FreeClosed := by
   apply (rt_exists_closed_l _).mpr
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) rfl, (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl, rfl⟩⟩
 
@@ -248,10 +248,10 @@ theoremₛ rt_coord0_sat_l (hE : Extensional M) .. (a) (ρ : Env M 2) :
     show (rt_push_d ρ (n+1) v).bound ⟨n+2, by omega⟩ = ρ.bound 1 from rt_push_old_l ρ v 1,
     new a, show (fun i : Fin (n+1) => (rt_push_d ρ (n+1) v).bound ⟨i.val, by omega⟩) = v from funext new]
 
-noncomputable def rt_coord_m {d n} (a : Fin (n+1)) (r x : Term d) : Formula 1 d :=
+noncomputable defₛ rt_coord_m {d n} (a) (r x : Term d) : Formula 1 d :=
   (rt_coord0_m a).bind (Fin.cases r (fun _ => x))
 
-@[simp] theoremₛ rt_coord_closed_l {d n} (a) (r x : Term d)
+@[simp] theoremₛ rt_coord_closed_l {d n} (a r x)
     (hr : r.freeSupport = []) (hx : x.freeSupport = []) : (rt_coord_m a r x).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hr (fun _ => hx)) _).mpr (rt_coord0_closed_l a)
 
@@ -273,7 +273,7 @@ theoremₛ rt_coordinate_l (hZF : M.Models ZF) {A D F N} {k} (a : Fin (k+1))
   obtainₛ G, gf, gs := ⟪i ∈ A ↦ x ∈ N | sat(i, x)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨r, _, hr⟩ := fn.2.1 i hi
+    chaseₛ [fn] at i as ⟨r, _, hr⟩
     obtain_dep ⟨v, code⟩ := rows i r hr
     exact ⟨v a, ⟨r, hr, v, code, rfl⟩⟩
   case unique =>
@@ -286,7 +286,7 @@ theoremₛ rt_coordinate_l (hZF : M.Models ZF) {A D F N} {k} (a : Fin (k+1))
   case bound =>
     intro i x _ hx
     obtain_dep ⟨r, hr, v, code, eq⟩ := hx
-    exact eq ▸ bound i r v hr code
+    balance [eq]
   refine ⟨G, by balance [fn0_of_function_l] , fun i x => (gs i x).trans ?_⟩
   chaseₛ
 
@@ -333,21 +333,20 @@ set_predicate Rt_record_in0_formula_d / rt_record_in0_m (e:assign[2]) bound in M
 
 end
 
-noncomputable def rt_record_in_m {d n} (φ : Formula 1 (n+1)) (C r : Term d) : Formula 1 d :=
+noncomputable defₛ rt_record_in_m {d n} (φ : Formula 1 (n+1)) (C r : Term d) : Formula 1 d :=
   (rt_record_in0_m φ).bind (Fin.cases C (fun _ => r))
 
-noncomputable def Rt_record_in_d {n} (φ : Formula 1 (n+1)) (C r : M.Domain) : Prop :=
+noncomputable defₛ Rt_record_in_d .. (φ) (C r : M.Domain) : Prop :=
   Rt_record_in0_formula_d φ (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)
 
-theoremₛ rt_record_in0_closed_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) :
+theoremₛ rt_record_in0_closed_l .. (φ) (closed : φ.FreeClosed) :
     (rt_record_in0_m φ).FreeClosed :=
   ⟨⟨rfl, rfl⟩, lr_rel_closed_l _ (rt_record_closed_l φ _ closed rfl) _ _ rfl (fun _ => rfl)⟩
 
 theoremₛ rt_record_in0_delta_l .. (φ) : (rt_record_in0_m φ).IsDelta0 :=
   .conj (.mem ..) (lr_rel_delta_l ..)
 
-theoremₛ rt_record_in_closed_l {d n} (φ) (C r : Term d)
-    (closed) (hC : C.freeSupport = []) (hr : r.freeSupport = []) :
+theoremₛ rt_record_in_closed_l {d n} (φ C r closed) (hC : C.freeSupport = []) (hr : r.freeSupport = []) :
     (rt_record_in_m φ C r).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hC (fun _ => hr)) _).mpr
     (rt_record_in0_closed_l φ closed)
@@ -355,9 +354,9 @@ theoremₛ rt_record_in_closed_l {d n} (φ) (C r : Term d)
 theoremₛ rt_record_in_sat_l {d n} (ρ : Env M d) (φ C r closed) : Formula.satisfies ρ (rt_record_in_m φ C r) ↔
       Rt_record_in_d φ (C.eval ρ) (r.eval ρ) := by
   rw [rt_record_in_m, Formula.satisfies_bind]
-  let η : Env M 2 := ⟨Fin.cases (C.eval ρ) (fun _ => r.eval ρ), fun _ => C.eval ρ⟩
+  let η := envₛ[C.eval ρ, r.eval ρ]
   exact (Formula.closed_env_l _ (rt_record_in0_closed_l φ closed) (η := η)
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).trans (rt_record_in0_sat_l φ η)
+    (by rowₛ)).trans (rt_record_in0_sat_l φ η)
 
 theoremₛ Rt_record_in_d.member_l {n} {φ : Formula 1 (n+1)} {C r : M.Domain}
     (h : Rt_record_in_d φ C r) : M.mem r C := h.1
@@ -369,7 +368,7 @@ theoremₛ rt_record_in_read_l .. (φ closed) {C r}
     (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Rt_record_in_d φ C r ↔
     M.mem r C ∧ ∃ v : Fin (n+1) → (rt_model_l C nc).Domain, Rt_tuple_d (fun i => (v i).val) r ∧
       Formula.satisfies (⟨v, fun _ => v 0⟩ : Env (rt_model_l C nc) (n+1)) φ := by
-  let η : Env M 2 := ⟨Fin.cases C (fun _ => r), fun _ => C⟩
+  let η := envₛ[C, r]
   refine (rt_record_in0_sat_l φ η).symm.trans ?_
   constructor
   · intro h

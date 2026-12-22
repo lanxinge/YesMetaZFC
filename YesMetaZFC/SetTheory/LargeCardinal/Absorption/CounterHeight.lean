@@ -101,8 +101,8 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have hE : E.Models ZF := preserves_zf_l (product'.order_l r.native) r.native g
   have hw'' : N'.IsOmega (e ω) := by
     transferₛ from hwN via elem reading Formula.satisfies_isOmega_iff
-  obtain_dep ⟨Z,value,_⟩ := name'.value_l r.native hw'' fa' product' g
-  obtain_dep ⟨q,hq⟩ := g.inhabited
+  obtain_dep ⟨Z,value,_⟩ := fillₛ name'.value_l via [fa']
+  obtainₛ q from g.inhabited
   obtain_dep ⟨k,checks,_,_⟩ := check_map_l (product'.order_l r.native) r.native g hq
   have ground a := (gval_check_map_l (product'.order_l r.native) r.native g hq k checks a (k a)).mpr rfl
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
@@ -153,14 +153,14 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   -- 一、原反例、初始源及测试壳都由原真类 Woodin 假设生成。
   obtain_dep ⟨x,seed,data,θ,Y,dY,SY,target,rankY,_,c₀,X₀,R',π,source,certificate,_,_,_,
     ω,A₀,μ,δ,Z₀,o,κ,a₀,Q₀,U₀,_,eω,ea,_,_,binary,_,fa,small,woodin,rankδ,empty,first,
-    K,α,Vα,image,hK,large,rankα,inside,bound,_,_,G,_,run⟩ := wd_counterexample_run_l hZFC proper bad
+    K,α,Vα,image,hK,large,rankα,inside,bound,_,_,G,_,run⟩ := fillₛ wd_counterexample_run_l via []
   have hw : M.IsOmega ω.val := eω.symm ▸ seed.1.1
   have cert : Zc_model_d I ω.val c₀ X₀ R' := eω.symm ▸ certificate
   have run' : Ab_counter_run_d hZF ω.val c₀ X₀ R' dY Y SY π A₀.val Q₀.val U₀.val G x := eω.symm ▸ run
   obtain_dep ⟨T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number,present,no,
     c₁,X₁,R₁,q,η,model₁,theory₁,trans₁,count₁,_,ret,_,e,elem,_,ew,epa,_,binary',sequence',fa',
     empty',first',image',product',σ₁,name',H₀,generic,same⟩ :=
-    run'.limit_l hZF source hw cert target fa binary empty first image ea
+    (fillₛ run'.limit_l via [fa])
   let N := smdl_structure_l I (R := R') source.1.2.1
   let hN := ZFC.models_zf_l (cert.native_l I hZF hw)
   let hN' := ZFC.models_zf_l (theory₁.native_l I hZF hw)
@@ -193,7 +193,7 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   have finala : (f (e a₀)).val = y 4 := faeq.trans epa
   have realTrace r := (keep r).symm.trans (same r)
   refine_pack ⟨ω.val,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,
-    (fun k => test.map.1.1.input_mem_of_pairMember (images k)),eyω,reals,tc₀,finite,data',number,present,no,
+    (fun k => by chaseₛ [test.map.1.1]),eyω,reals,tc₀,finite,data',number,present,no,
     β,height,countβ,c₂,X₂,R₂,model₂,ew ▸ theory₂,trans₂,ew ▸ count₂,high,
     f (e ω),f (e A₀),f (e Q₀),f (e U₀),f σ₁,f (e a₀),f (e μ),finalω,finala,fa₂,
     product₂,name₂,H₀,generic₂,realTrace,g,k,ground,Z,S,value,tc,determined⟩

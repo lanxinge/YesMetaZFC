@@ -31,8 +31,8 @@ theoremₛ Ra_pr1_d.all_tables_l (ds : M.mem d σ) (px : M.mem p X)
     (tab : Ra_mc_d k ω c X d p Q) : M.mem Q X := by
   obtain_dep ⟨τ,other,sub⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
   obtain rfl := proj.unique_l k other
-  obtain_dep ⟨β,V,ob,ba,vx,_,lv,ht⟩ := ja_pr1_layer_l Z hw oa lx sub proj
-  have lb := proj.limit_index_l Z hw oa lx hs ws ob lv ht ba
+  obtain_dep ⟨β,V,ob,ba,vx,_,lv,ht⟩ := fillₛ ja_pr1_layer_l via []
+  haveₛ lb := proj.limit_index_l via []
   have dv := ((ht d).mp ds).1
   obtain_dep ⟨δ,db,Y,ly,dy⟩ := (ja_limit_l K lb lv d).mp dv
   obtain_dep ⟨T,r,f,tv,tr,yt,rs,fv,inj⟩ := ja_earlier_number_l Z hw lb lv ht (ja_value_mem_l K db ly lv)
@@ -61,13 +61,13 @@ theoremₛ Ra_pr1_d.pure_l (ht : Ra_height_d θ X) (base : Rth_base_d k ω c X �
     · exact (KP.mem_irrefl_d k θ (st _ gt)).elim
   · intro d ds p px
     obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := d) (p := p) hw
-    have qx := proj.all_tables_l Z hw oa lx hs ws ds px tab
-    exact ⟨Q,qx,base.read_l.mpr ⟨st _ ds,px,qx,tab⟩⟩
+    haveₛ qx := proj.all_tables_l via []
+    balance [base.read_l.mpr]
 
-theoremₛ Rth_level_d.first_eq_l (ht : Ra_height_d θ X)
+theoremₛ Rth_level_d.first_eq_l (ht)
     (lev : Rth_level_d k ω c X θ n D ρ) (zero : Num_d 0 n) : ρ = σ := by
   obtain_dep ⟨x,xx⟩ := hs.1.2.1
   exact lev.unfold_l.2.1.unique_l k (ht.nonempty_limit_l Z oa lx xx).1
-    (proj.pure_l Z hw oa lx hs ws ht (lev.zero_l zero))
+    (fillₛ proj.pure_l via [lev.zero_l zero])
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -27,7 +27,7 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
   let src := image_smem_l j ji jf K J P.src
   let S₁ := smdl_structure_l I (R := j P.R) src.1.2.1
   let S₂ := smdl_structure_l I (R := S) dst.1.2.1
-  have fm := cone.elementary _ _ _ _ _ zu root.history.first src.1
+  haveₛ fm := cone.elementary .. zu root.history.first src.1
   have tr₁ := image_transitive_l j jf P.transitive
   have kp₁ := image_smdl_models_l j ji jf K J P.src.1 P.kpD
   have core₁ := image_smdl_models_l j ji jf K J P.src.1 P.circle.core
@@ -41,23 +41,23 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
   have jzD := mem.mpr zD
   have zeroE (t : E.Domain) : ¬ E.mem t (j z) := fun tz =>
     ((jf z t).mp tz).elim (fun a ha => zero a ha.1)
-  obtain_dep ⟨z',z'Y,zz'⟩ := fm.1.1.2.2 (j z) jzD
-  let φ₀ : Formula 1 1 := Formula.forallMem .newest .falsum
+  chaseₛ [fm.1] at (j z) as ⟨z',z'Y,zz'⟩
+  let φ₀ := class! ⟪x | ∀ y ∈ x, ⊥⟫
   let ρ₀ (a : E.Domain) : Env E 1 := ⟨fun _ => a,fun _ => a⟩
   have emptyAt a : Formula.satisfies (ρ₀ a) φ₀ ↔ ∀ t, ¬ E.mem t a := by
     simp only [ρ₀,φ₀,Formula.satisfies_forallMem_iff,Formula.satisfies_falsum_iff]
     rfl
   have e' := (emptyAt z').mp ((smap_delta_l I Z ow tr₁ tr src dst fm φ₀
-    (by simp -implicitDefEqProofs [φ₀,Definitional.Formula.FreeClosed]) (.forallMem _ .falsum)
+    (by closedₛ) (.forallMem _ .falsum)
     (ρ₀ (j z)) (ρ₀ z') (fun _ => zz')).mp ((emptyAt (j z)).mpr zeroE))
   have eq := Z.1.eq_of_same_members z' (j z) (fun t => iff_of_false (e' t) (zeroE t))
   subst z'
   let κ₁ : S₁.Domain := ⟨j P.k.val,mem.mpr P.k.property⟩
   let z₁ : S₁.Domain := ⟨j z,jzD⟩
   let b₁ : S₁.Domain := ⟨j b,mem.mpr bD⟩
-  let κ₂ : S₂.Domain := ⟨j Ω,fm.1.1.output_mem_of_pairMember ku⟩
+  let κ₂ : S₂.Domain := ⟨j Ω,by chaseₛ⟩
   let z₂ : S₂.Domain := ⟨j z,z'Y⟩
-  let b₂ : S₂.Domain := ⟨B,fm.1.1.output_mem_of_pairMember bu⟩
+  let b₂ : S₂.Domain := ⟨B,by chaseₛ⟩
   have oκ₂ : S₂.IsOrdinal κ₂ := by transferₛ from sq.1 via dst
   let e₂ : S₂.Domain → E.Domain := Subtype.val
   have ei₂ : Function.Injective e₂ := fun _ _ h => Subtype.ext h
@@ -66,9 +66,8 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
     (z := z₂) (B := b₂) oκ₂ sq read iso rx tc
   let ρ : Env S₁ 3 := ⟨fun i => [κ₁,z₁,b₁].get i,fun _ => z₁⟩
   let σ : Env S₂ 3 := ⟨fun i => [κ₂,z₂,b₂].get i,fun _ => z₂⟩
-  let φ : Formula 1 4 := .conj (cl_hvalue_m (.bound 1) (.bound 2) (.bound 3) .newest)
-    (cl_hsmall_m (.bound 1) .newest)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
+  let φ := set! (x κ z B) ⟪⌜cl_hvalue_m⌝ₚ(κ, z, B, x) ∧ ⌜cl_hsmall_m⌝ₚ(κ, x)⟫
+  have closed : φ.FreeClosed := by closedₛ
   have test₁ a : Formula.satisfies (ρ.push a) φ ↔ Cl_hvalue_d κ₁ z₁ b₁ a ∧ Cl_hsmall_d kp₁ κ₁ a :=
     (Formula.satisfies_conj_iff ..).trans (and_congr
       (cl_hvalue_sat_l kp₁ (ρ.push a) (.bound 1) (.bound 2) (.bound 3) .newest)
@@ -81,7 +80,7 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
   have exists₁ := (smap_source_l I Z ow src.1 dst.1 fm (.existsE φ) closed ρ σ params).mpr
     ((Formula.satisfies_exists_iff ..).mpr ⟨a₂,(test₂ a₂).mpr ⟨value₂,small₂⟩⟩)
   obtain ⟨a₁,ha⟩ := (Formula.satisfies_exists_iff ..).mp exists₁
-  obtain_dep ⟨y,yY,ay⟩ := fm.1.1.2.2 a₁.val a₁.property
+  chaseₛ [fm.1, a₁.property] at a₁.val as ⟨y,yY,ay⟩
   let a₂' : S₂.Domain := ⟨y,yY⟩
   have moved := (smap_source_l I Z ow src.1 dst.1 fm φ closed (ρ.push a₁) (σ.push a₂')
     (Fin.cases ay params)).mp ha
@@ -91,7 +90,7 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
   obtain_dep ⟨g,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K J P.src.1
   obtain_dep ⟨a,ga⟩ := onto a₁
   have gk : g P.k = κ₁ := Subtype.ext (values P.k)
-  let θ : Env S₀ 2 := ⟨Fin.cases a (fun _ => P.k),fun _ => a⟩
+  let θ := envₛ[a, P.k]
   have small₁ := (cl_hsmall_sat_l kp₁ (image_env_l g θ) (.bound 1) .newest).mpr
     (show Cl_hsmall_d kp₁ (g P.k) (g a) from gk.symm ▸ ga.symm ▸ ((test₁ a₁).mp ha).2)
   have small := (formula_image_l g onto rel (cl_hsmall_m (.bound 1) .newest) θ).mpr small₁

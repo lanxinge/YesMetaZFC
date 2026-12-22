@@ -81,11 +81,11 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
   have inj i j x (hi : Rd_entry_d i x a) (_ : Rd_entry_d j x a) : i = j :=
     hi.elim fun p hp => (empty p hp.2).elim
   have ha := (h.indices a).mpr ⟨a, haω, fa, inj⟩
-  obtain_dep ⟨o₀, _, hao⟩ := table.2.1 a ha
+  chaseₛ [table] at a as ⟨o₀, _, hao⟩
   obtain_dep ⟨C₀, W₀, i₀, D, m₀, hi₀, constants⟩ :=
     (h.components a o₀ hao).constant_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f
       numbers finite powers carrier ownerClosed fk image pred closed small hξ length loc
-  obtain ⟨B₀, hB₀⟩ := m₀.2.1
+  obtainₛ B₀ from m₀.2.1
   obtain_dep ⟨u, pair⟩ := (Kp).total a B₀
   have hu := (h.nodes u).mpr ⟨a, B₀, pair, o₀, C₀, W₀, hao, m₀.1, hB₀⟩
   obtain_dep ⟨o, r, C, U', limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
@@ -95,14 +95,13 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
   have representatives x E (hxE : Rd_entry_d x E i) : ∃ B g u,
       Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g ∧ KPair_d M u a B ∧ Rd_entry_d u E r := by
     obtain_dep ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
-    obtain_dep ⟨_, _, g, fg, hg, constant⟩ := (constants x B).mp hxB
-    balance via [(values B E).mp hBE]
+    balance [via] via [(constants x B).mp hxB]
   have constants : Er_constants_d Y r i := by
     intro x E hxE
     balance via [representatives x E hxE]
   have ext : Rf_ext_d Kp C U' := hq'.extensional_l hZF hω mx mc ex
   have currentExt : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
-  have current := theory.map_l Kp hZF hω mx model hq
+  haveₛ current := theory.map_l via [hZF, hq]
   haveₛ collect := collection.map_l via [hZF, ex.native_l Kp mx.2.1, ext.native_l Kp mc.2.1]
   refine_pack ⟨L, J, O, Z, A, p, V, W, r, o, C, U', i, q', length, h, diagram, limit, mc,
     theory.map_l Kp hZF hω mx mc hq', collect, elementary, hi, hq', constants, (fun certificate => certificate.map_l hZF hω mc hq'), composition,

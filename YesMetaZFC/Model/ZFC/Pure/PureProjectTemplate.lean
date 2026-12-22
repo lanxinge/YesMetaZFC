@@ -14,19 +14,18 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 
-noncomputable def toPure {count : Nat} (body : Project.Formula 1 count) (hClosed : body.FreeClosed) :
+noncomputable defₛ toPure {count} (body : Project.Formula 1 count) (hClosed : body.FreeClosed) :
     Formula ℒ [] (Project.fo_bound_context count) :=
   (Project.fo_formula body hClosed).substituteMapped (fun entry => .fvar entry) VariableSubstitution.empty
 
-noncomputable def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {count : Nat}
+noncomputable defₛ parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {count : Nat}
     (args : Values ℳ.Carrier (Project.fo_bound_context count)) (default : Carrier ℳ) :
     _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) count where
   bound entry := (templateEnv args).freeVal (Project.fo_bound_variable entry)
   free := fun _ => default
 
 theoremₛ correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {count : Nat} (body : Project.Formula 1 count) (hClosed : body.FreeClosed)
-    (args : Values ℳ.Carrier (Project.fo_bound_context count)) (default : Carrier ℳ) :
+    {count : Nat} (body hClosed args default) :
     (toPure body hClosed).satisfies (templateEnv args) ↔
       Project.Formula.satisfies (parameterEnv args default) body := by
   unfold toPure
@@ -45,7 +44,7 @@ theoremₛ parameterEnv_cons ..
     refine Fin.cases ?_ (fun previous => ?_) entry <;> rfl
   · rfl
 
-noncomputable def setGraph {count : Nat} (schema : Project.UnarySchema count) :
+noncomputable defₛ setGraph {count} (schema : Project.UnarySchema count) :
     Formula ℒ [] (Project.fo_bound_context (count + 1)) :=
   PureFunctionDefinitions.comprehension (toPure schema.code.erase schema.code.closed)
 

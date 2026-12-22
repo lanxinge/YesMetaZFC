@@ -12,12 +12,12 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-noncomputable def Row_cl_next_d (ω α B R b D V : M.Domain) : Prop := ∃ A T t w,
+noncomputable defₛ Row_cl_next_d (ω α B R b D V : M.Domain) : Prop := ∃ A T t w,
   Row_next_d M α B R b A T t D V ∧ Name_d M B T ∧ Check_d M b ω w ∧
   Forces_d M B R B (closed_m (.bound 1) .newest (.bound 1) (.bound 2))
     (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b
 
-noncomputable def Row_cl_rule_d (I : kpair_convention_l.Interpretation M) (ω : M.Domain) {n}
+noncomputable defₛ Row_cl_rule_d (I : kpair_convention_l.Interpretation M) (ω) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) : Prop :=
   ∀ δ F G b D V, Row_system_d I δ F G b → (∃ α, M.SuccessorOf δ α) →
     φ.denote (row_rule_env_l ρ δ F G b) D V →

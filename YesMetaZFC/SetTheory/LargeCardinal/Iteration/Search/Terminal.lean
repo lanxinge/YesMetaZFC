@@ -37,7 +37,7 @@ theoremₛ Itb_match_d.start_l (k : M.Models KP) (rows : It_rows_d J O G A p h t
   obtain_dep ⟨u,su,ub⟩ := seg.mark sa by' mark
   have sx := (lim.projection.bound_l su).1
   have iu := (sys.tags.projection.bound_l ((sys.tags.index _ _ _ tag).mpr sx)).2
-  obtain_dep ⟨g,leg⟩ := seg.leg_l k sys lim iu src
+  obtain_dep ⟨g,leg⟩ := fillₛ seg.leg_l via []
   exact ⟨((cut.nodes _).mp iu).2,g,⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩,
     (leg.read _ _).mpr ⟨av,s,sx,tag,u,su,ub⟩⟩
 
@@ -52,27 +52,27 @@ theoremₛ Itp_last_d.elementary_l (qy : M.MemberSubset Q Y) :
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
   obtain_dep ⟨_,_,src,ne⟩ := diag.component_l k maps (cut.sub_l _ leg.index)
   obtain ⟨rfl,rfl⟩ := leg.source.unique_l k src
-  exact (seg.cone_l k sys lim diag maps cut).sigma_l k ⟨i,leg⟩ ne qy
+  exact (fillₛ seg.cone_l via []).sigma_l k ⟨i,leg⟩ ne qy
 
 theoremₛ Itp_last_d.fixed_l (tr : M.TransitiveSet E)
     (fix : ∀ ⦃j h⦄, M.mem j B → M.mem j J → It_map_d G i j h → ∀ x, M.mem x E → Rd_entry_d x x h) :
     ∀ x, M.mem x E → Rd_entry_d x x g := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
-  refine leg.fixed_l k sys lim seg diag maps cut tr ?_
-  chaseₛ [cut.order, cut.nodes]
+  refine_balance [leg.fixed_l]
+  balance via [cut.order, cut.nodes]
 
 theoremₛ Itp_last_d.later_l (jb : M.mem j B) (jj : M.mem j J) (edge : It_map_d G i j h) :
     ∃ W E g', Itp_last_d T J O G A Y P Q H B j W E g' ∧ Spred_s1_emb_d I V D W E h ∧
       Cp0_d V W Y h g' g := by
   obtain_dep ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩ := last
   obtain_dep ⟨W,E,dst,_⟩ := diag.component_l k maps jj
-  have step := maps.step_l k (cut.sub_l _ leg.index) jj edge leg.source dst
+  haveₛ step := maps.step_l via [cut.sub_l _ leg.index, leg.source]
   obtain_dep ⟨g',next⟩ := seg.leg_l k sys lim ((cut.nodes _).mpr ⟨jj,jb⟩) dst
   refine ⟨W,E,g',⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,next⟩,step,leg.graph,?_⟩
   intro x xv
   obtain_dep ⟨_,_,_,_,_,_,m⟩ := step
   obtain_dep ⟨w,ww,xw⟩ := m.inject.1.2.2 _ xv
   obtain_dep ⟨y,yy,xy⟩ := leg.graph.2.1 _ xv
-  exact ⟨w,ww,y,yy,xw,leg.commute_l k sys lim next edge ww xw xy,xy⟩
+  balance [leg.commute_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -25,7 +25,7 @@ theoremₛ ev_avoid_projection_ne_l (h : M.Models ZF) {ω U f q V V'} (avoid : E
   have tv := (fi_push_mem_l I h a tw pull).mpr wu
   have wq := (fi_push_mem_l I h b tw pull).mp (eq ▸ tv)
   obtain ⟨B, bq, bw, bc⟩ := hq.2.2.2 W C wq cq
-  obtain ⟨x, hx⟩ := proper B bq
+  obtainₛ x from proper B bq
   exact ((sep x).mp (bc x hx)).2 (bw x hx)
 
 private set_predicate Ev_adjoin_basis_at_d / ev_adjoin_basis_at_m (A T B) in M :=
@@ -43,15 +43,15 @@ theoremₛ ev_adjoin_basis_l (h) {D p A q B μ} (μo : M.IsOrdinal μ)
   case bound =>
     exact fun T C ht hc => (spec C).mpr ⟨fun x hx => ad x ((hc x).mp hx).2, T, basis.1 T ht,
       fun x hx ha => (hc x).mpr ⟨hx, ha⟩⟩
-  obtainₛ C, hC := ⟪ranₛ(f)⟫
+  letₛ C := ⟪ranₛ(f)⟫
   have fc : M.IsSetFunctionFromTo I f B C := ⟨hf.1, hf.2.1, fun T ht =>
     (hf.2.2 T ht).imp fun U hu => ⟨(hC U).mpr ⟨T, hu.2⟩, hu.2⟩⟩
-  refine ⟨C, ⟨fun U hu => ((hC U).mp hu).elim fun T tu => hf.output_mem_of_pairMember tu, ?_⟩,
-    ZF.ordinal_image_bound_l I h μo bs fc (fun U hu => ((hC U).mp hu).imp fun T tu => ⟨hf.input_mem_of_pairMember tu, tu⟩)⟩
+  refine ⟨C, ⟨fun U hu => ((hC U).mp hu).elim fun T tu => by chaseₛ, ?_⟩,
+    ZF.ordinal_image_bound_l I h μo bs fc (fun U hu => ((hC U).mp hu).imp fun T tu => ⟨by chaseₛ, tu⟩)⟩
   intro T tq
   obtain ⟨_, S, sp, cover⟩ := (spec T).mp tq
   obtain ⟨b, hb, sb⟩ := basis.2 S sp
-  obtain ⟨W, wc, bw⟩ := fc.2.2 b hb
+  chaseₛ [fc] at b as ⟨W, wc, bw⟩
   exact ⟨W, wc, fun x hx => by
     obtain ⟨xb, xa⟩ := (((read b W).mp bw).2 x).mp hx
     balance [cover, sb]⟩
@@ -70,44 +70,44 @@ theoremₛ ev_canjar_avoid_l (Z : M.Models ZFC) {ω N d μ δ U H f p B} (hw : M
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
   obtain ⟨V, vp, vh⟩ := fi_push_ultra_l I h fn hu
-  obtain ⟨W, wp, wh, wr⟩ := fi_push_l I h fn hp proper
-  obtain ⟨Q, cof, qs⟩ := ev_push_dom_l I Z hw hN fn fib hu.1 vp dom (dc.1.mem δd) hs
-  obtain ⟨L, lb, ls⟩ := ev_push_basis_l I h fn hp wp basis μo bs
+  obtain ⟨W, wp, wh, wr⟩ := fillₛ fi_push_l via []
+  obtain ⟨Q, cof, qs⟩ := fillₛ ev_push_dom_l via [hu.1, dc.1.mem δd]
+  obtain ⟨L, lb, ls⟩ := fillₛ ev_push_basis_l via []
   have other : ∃ T, M.mem T V ∧ ¬ M.mem T W := by
     apply Classical.byContradiction
     intro no
     have sub : M.MemberSubset V W := fun T ht => Classical.byContradiction (fun hn => no ⟨T, ht, hn⟩)
     have eq := h.1.eq_of_same_members V W (fun T => ⟨sub T, by balance [vh.2.2]⟩)
     obtain ⟨ν, νd, νi, ⟨a, ha⟩, ⟨b, hb⟩⟩ := ZF.common_cardinal_l I h dc.1 wd μd δd
-    obtain ⟨g, hg⟩ := ls
-    obtain ⟨k, hk⟩ := qs
+    obtainₛ g from ls
+    obtainₛ k from qs
     refine_balance [ev_small_pi_obstruction_l, ZF.exists_compositionInjection]
     have basis : Ev_filter_basis_d V L := eq.symm ▸ lb
     exact ⟨fun T ht => ⟨vh.1.1 T (basis.1 T ht), fun tf => fi_push_free_l I h hw fn fib vp uf tf (basis.1 T ht)⟩,
       fun T ht => (basis.2 T ht).imp fun S ⟨hs, st⟩ => by
-        obtainₛ O, hO := ⟪∅[M]⟫
+        letₛ O := ⟪∅[M]⟫
         exact ⟨hs, O, ZF.finite_empty_l I h hw hO, fun x hx => Or.inl (st x hx)⟩⟩
   obtain ⟨T, tv, tw⟩ := other
   obtain ⟨te, R, ru, pre⟩ := (vp T).mp tv
   have rp : ¬ M.mem R p := fun hr => tw ((wp T).mpr ⟨te, R, hr, pre⟩)
-  obtainₛ A, hA := ⟪z ∈ ω | z ∉ R⟫
+  letₛ A := ⟪z ∈ ω | z ∉ R⟫
   have aw : M.MemberSubset A ω := fun x hx => ((hA x).mp hx).1
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  letₛ P := ⟪𝒫(ω)⟫
   obtain ⟨q, hq, sub, aq, spec⟩ := adjoin_exists_d K hP hp aw
   have comp x : M.mem x R ↔ M.mem x ω ∧ ¬ M.mem x A := by
     refine ⟨fun xr => ⟨hu.1.1 R ru x xr, fun xa => ((hA x).mp xa).2 xr⟩, fun ⟨xw, xa⟩ => ?_⟩
     exact Classical.byContradiction (fun xr => xa ((hA x).mpr ⟨xw, xr⟩))
-  have proper' := adjoin_proper_d hp comp spec rp
-  obtain ⟨C, cb, cs⟩ := ev_adjoin_basis_l I h μo basis bs spec aw
+  haveₛ proper' := adjoin_proper_d via []
+  obtain ⟨C, cb, cs⟩ := fillₛ ev_adjoin_basis_l via []
   refine ⟨q, C, hq, proper', ?_, cb, cs, sub, T, R, A, te, ru, pre, aq, hA⟩
   intro F fin fq
   have fw := hq.1 F fq
   obtain ⟨n, nw, bound⟩ := (fe_fin_iff_bound_l I h hw fw).mp fin
-  obtainₛ E, hE := ⟪z ∈ ω | z ∉ F⟫
+  letₛ E := ⟪z ∈ ω | z ∉ F⟫
   have ep := tails E (fun x hx => ((hE x).mp hx).1) ⟨n, nw, fun i iw ni => (hE i).mpr ⟨iw, fun hi =>
     KP.mem_irrefl_d K n (((hw.isOrdinal K).mem nw).transitive i (bound i hi) n ni)⟩⟩
   obtain ⟨D, dq, df, de⟩ := hq.2.2.2 F E fq (sub E ep)
-  obtain ⟨x, hx⟩ := proper' D dq
+  obtainₛ x from proper' D dq
   exact ((hE x).mp (de x hx)).2 (df x hx)
 
 end YesMetaZFC.SetTheory.Combinatorics

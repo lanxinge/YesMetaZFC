@@ -75,8 +75,7 @@ theoremₛ wc_graph0_sat_l (hE) .. (ρ X R F) :
     obtain_dep ⟨aX,pred,lo,hi⟩ := rows p hp s hs a ha t ht x hx pair
     refine ⟨aX,pred,fun y => ⟨lo y,?_⟩⟩
     rintro ⟨b,bX,ba,q,bq,hq⟩
-    obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M bq b).mpr (.inl rfl)
-    balance [hi] via [(kpair_union_l M bq y).mpr (.inr rfl)]
+    balance via [(kpair_union_l M bq b).mpr (.inl rfl)]
   · intro h
     refine ⟨fun p hp => ?_,?_⟩
     · obtain_dep ⟨a,x,pair⟩ := h.1 p hp
@@ -101,7 +100,7 @@ theoremₛ wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
     (h : ∀ a, M.mem a X → (∀ b, M.mem b X → Rd_entry_d b a R → φ.denote ρ b) → φ.denote ρ a) :
     ∀ a, M.mem a X → φ.denote ρ a := by
   classical
-  obtain_dep ⟨Y, hY⟩ := sep φ.neg ρ X
+  obtainₛ Y from sep φ.neg ρ X
   have hy a : M.mem a Y ↔ M.mem a X ∧ ¬ φ.denote ρ a := by
     simpa only [UnarySchema.neg, schema_eval, Formula.satisfies_neg_iff] using hY a
   intro a ha

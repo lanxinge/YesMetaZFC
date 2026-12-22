@@ -66,7 +66,7 @@ theoremₛ ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f} (hs : M.SuccessorOf
   intro a ha
   obtain_dep ⟨i, y, code⟩ := hf.1.1 a ha
   have edge : M.PairMember I i y f := ⟨a, code, ha⟩
-  rcases (hs i).mp (hf.input_mem_of_pairMember edge) with in' | eq
+  rcases (hs i).mp (by chaseₛ) with in' | eq
   · obtain_dep ⟨q, tag', qg⟩ := (cut.2 i y).mpr ⟨in', edge⟩
     exact .inl (I.unique tag' code ▸ qg)
   · have eq := Z.1.eq_of_same_members i n eq
@@ -88,12 +88,12 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
   have nt b (hb : M.mem b ω) : M.mem b C := ja_natural_mem_l Z hC hx ((nat b).mp ((hw'.eq_l Z.1 hw).symm ▸ hb))
   let φ : UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 2) (Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 2)) }
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => C), fun _ => C⟩
+  let ρ := envₛ[X, C]
   have sat b : φ.denote ρ b ↔ ∃ E, M.mem E C ∧ M.IsFunctionSpace I E b X := by
     simp only [φ, schema_read, Formula.satisfies_existsMem_iff, Formula.satisfies_isFunctionSpace_iff I Z.1]; rfl
   refine (sat n).mp (hw.induction _ (ZF.separation_exists_d Z φ ρ ω) ?_ ?_ n hn)
   · intro e he
-    have ec := ja_natural_mem_l Z hC hx (KP.n0_empty_l he)
+    haveₛ ec := ja_natural_mem_l via [KP.n0_empty_l he]
     obtain_dep ⟨E, hE, prop⟩ := cl.exists_l k .pair ec ec ec
     refine (sat e).mpr ⟨E, hE, fun f => (prop f).trans ?_⟩
     exact ⟨fun h => (h.elim id id : f = e).symm ▸
@@ -115,7 +115,7 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
       exact ja_transitive_enclosure_l Z hC u.property)
     have expand {V : M.Domain} (vc : M.mem V C) (tv : M.TransitiveSet V) :
         ∃ W, M.mem W C ∧ M.TransitiveSet W ∧ M.MemberSubset V W ∧ Rd_step_d V W := by
-      obtain_dep ⟨W, hW⟩ := rd_step_exists_l k V
+      obtainₛ W from rd_step_exists_l k V
       exact ⟨W, rd_step_closed_l k cl vc tv hW, rd_step_transitive_l Z.1 tv hW, fun x hx => (hW x).mpr (.inl hx), hW⟩
     obtain_dep ⟨U₁, u₁c, tu₁, l₁, st₁⟩ := expand uc tu
     obtain_dep ⟨U₂, u₂c, tu₂, l₂, st₂⟩ := expand u₁c tu₁
@@ -144,11 +144,10 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
           (fun eq => .inr (((pP a).mp (eq ▸ au)).elim id id))⟩)
     have lift a (ha : M.mem a U) := l₄ a (l₃ a (l₂ a (l₁ a ha)))
     let ψ : Delta0UnarySchema 2 := {
-      code := closedₛ fn0_m (.bound 1) (.bound 2) .newest
+      code := closedₛ set! (F A B) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫
       delta0 := deltaₛ fn0_delta_l .. }
-    let η : Env M 2 := ⟨Fin.cases s (fun _ => X), fun _ => C⟩
-    have vpar : ∀ j, M.mem (η.bound j) V := Fin.cases (lift s (hU s (by simp [L])))
-      (fun _ => lift X (hU X (by simp [L])))
+    let η := envₛ[s, X]
+    have vpar : ∀ j, M.mem (η.bound j) V := by rowₛ [lift s (hU s (by simp [L])), lift X (hU X (by simp [L]))]
     obtain_dep ⟨F, fc, spec⟩ := rd_bounded_filter_l k cl tr vc tv ψ η
       (fun j => ⟨tr V vc _ (vpar j), tv _ (vpar j)⟩)
     have r f : ψ.toUnarySchema.denote η f ↔ Fn0_d s X f := by

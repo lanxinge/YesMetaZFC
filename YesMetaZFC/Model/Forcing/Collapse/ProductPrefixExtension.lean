@@ -19,10 +19,10 @@ private theoremₛ fp_cut_table_l {ω A n m C R D S}
     intro p hp
     obtain_dep ⟨q, cut, fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
     exact ⟨q, (small.conditions q).mpr fr, cut, fun r hr => cut.eq z.1 hr⟩
-  exact ⟨K,f,law⟩
+  balance via []
 
-private theoremₛ fp_le_of_restriction_l {ω A n C R : M.Domain}
-    (small : Fp_prefix_d z ω A n C R) {a b q : M.Domain} (hb : M.mem b C)
+private theoremₛ fp_le_of_restriction_l ..
+    (small) {a b q} (hb : M.mem b C)
     (cut : M.IsRestrictionOf I a q n)
     (pq : ∀ i x, Entry_d M i x b → ∃ y, Entry_d M i y q ∧ M.MemberSubset x y) :
     Fp_le_d I a b := by
@@ -41,7 +41,7 @@ private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
     intro b hb
     have fp := (big.conditions p).mp ((cuts p c).mp pc).1
     obtain_dep ⟨r,fr,cut,_,entries⟩ := fp.splice_l z ((small.conditions b).mp hb.1) nm
-    have rp := fp_splice_lower_l z ((cuts p c).mp pc).2 ((small.order b c).mp hb.2.2).2.2 entries
+    haveₛ rp := fp_splice_lower_l via [((cuts p c).mp pc).2, ((small.order b c).mp hb.2.2).2.2]
     have rD := (big.conditions r).mpr fr
     obtain_dep ⟨q,qr,qy⟩ := dy.2 r rD (fun eq => KP.mem_irrefl_d (ZF.modelsKP z) D (eq ▸ rD))
     obtain_dep ⟨a,ca,fa⟩ := ((big.conditions q).mp qr.1).restrict_l z nm
@@ -90,7 +90,7 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
     intro x hx
     chaseₛ
   let σ : Env E 1 := ⟨fun _ => e S, fun _ => e S⟩
-  let χ : UnarySchema 3 := { code := closedₛ fp_seq_step_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let χ : UnarySchema 3 := { code := closedₛ set! (y D x S) ⟪⌜fp_seq_step_m⌝ₚ(S, x, D, y)⟫ }
   have sat x D y : χ.denote ((σ.push x).push D) y ↔ Fp_seq_step_d (e S) x D y :=
     readₛ fp_seq_step_sat_l ZE.1 ..
   obtain_dep ⟨f,hf,zero,step⟩ := dc.parameter_l J ZE hw χ σ fg pU (by
@@ -108,18 +108,18 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   let O := image_cond_order_l (ZF.modelsKP z) ZE.1 e ei ef (big.order_l z)
   obtain_dep ⟨K,mem,gK,_⟩ := sequence_filter_l ZE O hw (D := e Y) ff (by
     intro i j x y succ ix jy
-    obtain_dep ⟨D,_,iD⟩ := fg.2.2 i (ff.input_mem_of_pairMember ix)
+    chaseₛ [fg, (ff.input_mem_of_pairMember ix)] at i as ⟨D,_,iD⟩
     exact ((sat _ _ _).mp (step i j x y succ ix jy D iD)).1) (by
     intro D hD
     obtain_dep ⟨i,hi,iD⟩ := onto D hD
     obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
-    obtain_dep ⟨x,_,ix⟩ := ff.2.2 i hi
-    obtain_dep ⟨y,_,jy⟩ := ff.2.2 j hj
-    exact ⟨j,y,jy,((sat _ _ _).mp (step i j x y succ ix jy D iD)).2⟩)
+    chaseₛ [ff] at i as ⟨x,_,ix⟩
+    chaseₛ [ff] at j as ⟨y,_,jy⟩
+    exact ⟨j,y,jy,((sat _ _ _).mp (fillₛ step via [])).2⟩)
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   have pK := (mem (e p)).mpr ⟨em.mpr pB,o,e p,zero o empty,O.refl _ (em.mpr pB)⟩
   have g := gK.ground_global_l z ZE.1 e ei ef (big.order_l z) (fun D hD => (family D).mpr hD)
-  have projected := small.project_generic_l z big nm g
+  haveₛ projected := small.project_generic_l via []
   have sub a (ha : Fp_project_d I C (fun q => E.mem (e q) K) a) : E.mem (e a) H := by
     obtain_dep ⟨aC,q,hq,qa⟩ := ha
     obtain_dep ⟨_,_,r,tr,rq⟩ := (mem _).mp hq
@@ -133,7 +133,7 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   refine ⟨K,pK,gK,fun a aC => ⟨?_,fun h => sub a ⟨aC,h⟩⟩⟩
   intro ha
   -- 两个原前缀泛型若一方包含在另一方，则由相容性稠密集推出相等。
-  obtain_dep ⟨b,hb⟩ := projected.inhabited
+  obtainₛ b from projected.inhabited
   obtain_dep ⟨D,glob,read⟩ := dense_globalize_l z (small.order_l z) aC
     (D := C) (fun q hq => ⟨q,below_refl_l (small.order_l z) hq.1 hq.2.1,hq.1⟩)
   obtain_dep ⟨q,hq,qD⟩ := projected.meets b hb D (fun r hr => glob.2 r hr.1 hr.2.1)

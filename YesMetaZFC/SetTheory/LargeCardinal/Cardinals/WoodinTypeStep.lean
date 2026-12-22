@@ -38,9 +38,9 @@ theoremₛ Measurable_d.regular_l (hZF : M.Models ZF) {κ} (h : Measurable_d I �
     ⟨card, ZF.exists_inclusionInjection hZF I (card.1.transitive ω hωκ)⟩
   have tail α (hα : M.mem α κ) : ∃ r, M.mem r U ∧ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ M.mem x α := by
     obtainₛ f, ff := ⟪idₛ(α)⟫ using I
-    obtain_dep ⟨r, hr, rs⟩ := ed_range_complement_l I hZF hU hn hc hα (ff.1.1.mono_target_l I (card.1.transitive α hα))
+    obtain_dep ⟨r, hr, rs⟩ := fillₛ ed_range_complement_l via [ff.1.1.mono_target_l I (card.1.transitive α hα)]
     exact ⟨r, hr, fun x => (rs x).trans (and_congr_right fun _ => not_congr
-      ⟨fun ⟨_, _, hx⟩ => ff.1.1.output_mem_of_pairMember hx, fun hx => ff.2 x hx⟩)⟩
+      ⟨fun ⟨_, _, hx⟩ => by chaseₛ, fun hx => ff.2 x hx⟩)⟩
   refine ⟨card, limit.hasCofinalOrdinalSequence_self hZF I, fun μ ⟨f, seq⟩ => ?_⟩
   rcases card.1.trichotomy hZF.1 seq.isIncreasing.1.1.1 (KP.difference_exists_d (ZF.modelsKP hZF))
       (KP.intersection_exists_d (ZF.modelsKP hZF) κ μ) with eq | lt | small
@@ -49,7 +49,7 @@ theoremₛ Measurable_d.regular_l (hZF : M.Models ZF) {κ} (h : Measurable_d I �
   apply False.elim
   have fn := seq.isSetFunctionFromTo
   have total i (hi : M.mem i μ) : ∃ r, (∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α) ∧ M.mem r U := by
-    obtain_dep ⟨α, hα, hiα⟩ := fn.2.2 i hi
+    chaseₛ [fn] at i as ⟨α, hα, hiα⟩
     obtain_dep ⟨r, hr, rs⟩ := tail α hα
     exact ⟨r, (fun x => (rs x).trans (and_congr_right fun _ => not_congr
       ⟨fun hx => ⟨α, hiα, hx⟩, fun ⟨β, hiβ, hx⟩ => fn.1.2 i β α hiβ hiα ▸ hx⟩)), hr⟩
@@ -60,15 +60,15 @@ theoremₛ Measurable_d.regular_l (hZF : M.Models ZF) {κ} (h : Measurable_d I �
   case bound =>
     intro i r hi hr
     obtain_dep ⟨s, hs, hsU⟩ := total i hi
-    exact unique i s r hs hr ▸ hsU
+    balance [unique]
   obtain_dep ⟨r, hr, rs⟩ := hc μ small g (fn0_of_function_l (ZF.modelsKP hZF) gf)
-  obtain_dep ⟨x, hx⟩ := hU.2.1 r hr
+  obtainₛ x from hU.2.1 r hr
   obtain ⟨hxκ, all⟩ := (rs x).mp hx
   obtain_dep ⟨A, range, un⟩ := seq.isLimit.2.2
   obtain_dep ⟨α, hα, hxα⟩ := (un x).mp hxκ
   obtain ⟨i, hiα⟩ := (range α).mp hα
-  have hi := fn.input_mem_of_pairMember hiα
-  obtain_dep ⟨s, hs, his⟩ := gf.2.2 i hi
+  chaseₛ as hi : M.mem i μ
+  chaseₛ [gf] at i as ⟨s, hs, his⟩
   exact ((((gs i s).mp his).2 x).mp (all i hi s hs his)).2 ⟨α, hiα, hxα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -88,11 +88,11 @@ theoremₛ Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ}
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨card, _, U, _, _, hU, hn, hc⟩ := h
   refine ⟨card, fun α hα P power => ?_⟩
-  have no := ed_power_injection_l I hZF hU hn hc hα power
+  haveₛ no := ed_power_injection_l via [I]
   obtain_dep ⟨δ, F, hδ, ff, onto⟩ := ZFC.ordinal_enum_l hZFC I P
   obtainₛ id, ii := ⟪idₛ(δ)⟫ using I
   have bound := ZF.ordinal_image_bound_l I hZF hδ ⟨id, ii.1⟩ ff onto
-  obtain ⟨χ, hχ⟩ := ZF.exists_hartogsNumber hZF I δ
+  obtainₛ χ from ZF.exists_hartogsNumber hZF I δ
   obtain_dep ⟨ν, g, _, νcard, bij⟩ := fillₛ ZF.small_enumeration_l via [hχ.isCardinal hZF I, (hχ.2 δ hδ).mpr ⟨id, ii.1⟩]
   have lt : M.mem ν κ := by
     rcases νcard.1.trichotomy hZF.1 card.1 (KP.difference_exists_d (ZF.modelsKP hZF))
@@ -101,7 +101,7 @@ theoremₛ Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ}
     · exact lt
     · obtainₛ r, ri := ⟪κ ↪ ν⟫ using I via (νcard.1.transitive κ gt)
       exact (no (ZF.exists_compositionInjection hZF I ri bij.1)).elim
-  obtainₛ r, rb := ⟪invₛ(g)⟫ via bij
+  obtainₛ r, rb := ⟪invₛ(g)⟫
   obtainₛ s, si := ⟪ν ↪ κ⟫ using I via (card.1.transitive ν lt)
   exact ⟨ZF.exists_compositionInjection hZF I rb.1 si, fun eq =>
     (eq.symm hZF I).elim fun f hf => no ⟨f, hf.1⟩⟩
@@ -116,7 +116,7 @@ theoremₛ woodin_inaccessible_above_l (hZFC) {ω δ α}
   have hs := meas.strong_limit_l I hZFC
   obtain_dep ⟨_, ω₀, _, hω₀, hωκ, _⟩ := meas
   have eq := hω₀.eq_l hZF.1 hω
-  exact_pack ⟨κ, hακ, hκδ, eq ▸ hωκ, hr, hs⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -134,7 +134,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 强性证书与同一张 F、同一全系统及其实际商投影绑定。 -/
-noncomputable def Ep_strong_limit_d (hZF : M.Models ZF) (ω κ L X R A V F j Y : M.Domain) : Prop :=
+noncomputable defₛ Ep_strong_limit_d (hZF : M.Models ZF) (ω κ L X R A V F j Y : M.Domain) : Prop :=
   ∃ J O Z D p T S q c C W, Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z D p T S ∧
     Di_limit_d D p T S q C W ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C W ∧ Wf_rel_d C W ∧
     Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O D p T S ∧ Ep_collapse_d hZF ω X R q c C W ∧
@@ -143,7 +143,7 @@ noncomputable def Ep_strong_limit_d (hZF : M.Models ZF) (ω κ L X R A V F j Y :
     It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F ∧ M.MemberSubset Y X
 
 /-- 从已构造的强性证书自动得到严格正则秩截断的源与全部扩展器证书。 -/
-theoremₛ Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α U}
+theoremₛ Ep_strong_limit_d.rank_l (hZF) {ω κ K L X R A V F j Y α U}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hU : M.mem U X) (rank : Vr_d X α U)
     (hα : M.IsLimitOrdinal α) (regular : Sc_regular_d X α) (hL : M.mem L U) (hF : M.mem F U)
     (h : Ep_strong_limit_d hZF ω κ L X R A V F j Y) : ∃ S,
@@ -162,8 +162,8 @@ theoremₛ Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y
   obtain_dep ⟨K', cut⟩ := source.rank_l hZF hU rank hα regular hω hm hκ (limit.1.mem above) source.below
   have eq := hZF.1.eq_of_same_members K' K (fun f => ((cut.finite_l (ZF.modelsKP hZF)) f).trans ((source.finite_l (ZF.modelsKP hZF)) f).symm)
   subst K'
-  have level' := level.rank_l hZF cut source.transitive hU rank hα hL
-  exact_pack ⟨S, cut, strength.rank_l hZF cut source.transitive hU rank hα hL hF limit above level', level',
+  haveₛ level' := level.rank_l via [source.transitive]
+  exact_pack ⟨S, cut, (fillₛ strength.rank_l via [source.transitive]), level',
     inaccessible.rank_l hZF source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair hU rank hα hL,
     locality.rank_l hZF source hU rank hα hκ hL hF ⟨c, hm⟩⟩
 
@@ -193,7 +193,7 @@ theoremₛ woodin_rank_strength_l (hZFC : M.Models ZFC) {δ}
   obtain_dep ⟨L, hαL, hL, hωL, rL, sL⟩ := inaccessible α hα
   have hκL := hκα.elim (fun eq => eq.symm ▸ hαL) (rL.isCardinal.1.transitive α hαL κ)
   have hνL := hνα.elim (fun eq => eq.symm ▸ hαL) (rL.isCardinal.1.transitive α hαL ν)
-  obtain ⟨V₀, hV₀⟩ := ZF.v_exists_l I hZF rL.isCardinal.1
+  obtainₛ V₀ from ZF.v_exists_l I hZF rL.isCardinal.1
   obtain_dep ⟨ν₀, Y, B, j, W, k, S, F, K, _, R, hw, hLν, hLk, hS, hSY, hF, short, _, _, source, model⟩ :=
     family L hL hκL
   obtain_dep ⟨J, O, Z, D, p, T, V, q, c, C, Q, system, limit, code, wf, elementary, collapse, factor, length⟩ := model
@@ -213,7 +213,7 @@ theoremₛ woodin_rank_strength_l (hZFC : M.Models ZFC) {δ}
     have ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b d i :=
       ⟨X, R, N, S', J, O, Z, D, p, T, V, q, c, C, Q, t, e, hm, hn, system, limit, code, wc, bij, he, ht, ct, hi,
         hi.1.1.1.1, fun x y => (comp x y).trans
-          ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨ht.1.1.input_mem_of_pairMember hxE, E, hxE, hEy⟩⟩⟩
+          ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨by chaseₛ, E, hxE, hEy⟩⟩⟩
     exact ep_exact_strength_l hZFC source hX hr.isLimitOrdinal hL hκL hωL rL sL hV₀ (short.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X)
       hFX hm hn ultra crit'.image bound cover' missing
   exact_pack ⟨L, K, F, R, V₀, Y, j, hL, hκL, hνL, hωL, rL, sL, hV₀, short, source,
@@ -244,12 +244,12 @@ theoremₛ Ep_strength_d.above_l (hZF : M.Models ZF)
   obtain_dep ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, embed, crit, bound, _, _, _, _, _, _, _, _, agree, _⟩ := h
   have ht := v_transitive_l I hX
   have hαX := ht L hLX α hα
-  obtain_dep ⟨a, _, ha⟩ := hi.1.1.2.2 α hαX
-  obtain_dep ⟨D, _, hD⟩ := hi.1.1.2.2 L hLX
+  chaseₛ [hi.1] at α as ⟨a, _, ha⟩
+  chaseₛ [hi.1] at L as ⟨D, _, hD⟩
   obtainₛ t, pair := ⟪{α, α}⟫
   have singleton x : M.mem x t ↔ x = α := (pair x).trans ⟨fun hh => hh.elim id id, Or.inl⟩
   have htX := v_subset_mem_l I hX hLX (fun x hx => (singleton x).mp hx ▸ hα)
-  obtain_dep ⟨t', _, htt⟩ := hi.1.1.2.2 t htX
+  chaseₛ [hi.1] at t as ⟨t', _, htt⟩
   have trace x : M.mem x t ↔ M.mem x L ∧ M.mem x A := (singleton x).trans
     ⟨fun eq => ⟨eq ▸ hα, (marker x (eq ▸ hα)).mpr eq⟩, fun hh => (marker x hh.1).mp hh.2⟩
   have image := spred_trace_l I hZF hω embed hN hD htt trace
@@ -258,8 +258,7 @@ theoremₛ Ep_strength_d.above_l (hZF : M.Models ZF)
   have tr := spred_delta_l I hZF hω embed ht hN (n := 2)
     (Formula.forallMem (.bound 1) (Formula.extensionalEq .newest (.bound 1)))
     (by simp) (.forallMem _ (.atom _ _ _))
-    ⟨Fin.cases α (fun _ => t), fun _ => α⟩ ⟨Fin.cases a (fun _ => t'), fun _ => a⟩
-    (Fin.cases ha (fun _ => htt))
+    envₛ[α, t] envₛ[a, t'] (by rowₛ)
   simp only [Formula.satisfies_forallMem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1] at tr
   have eq : α = a := tr.mp (fun x hx => (singleton x).mp hx) α ((image α).mpr ⟨αD, αB⟩)
   subst a
@@ -299,7 +298,7 @@ theoremₛ woodin_marked_strength_l (hZFC : M.Models ZFC) {δ}
         obtain_dep ⟨a, b, pair⟩ := rel x ha
         exact (pair.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF)) (rL.isCardinal.1.mem hx).transitive).elim) id,
         Or.inr⟩)
-  exact_pack ⟨C, κ, spec, above, hκ, family⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -335,7 +334,7 @@ theoremₛ Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
   have ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b d i :=
     ⟨X, R, N, S, J, O, Z, H, π, T, Q, q, a, K, W, u, e, hm, hn, system, limit, code,
       collapse, bij, he, hu, constants, hi, hi.1.1.1.1, fun x y => (comp x y).trans
-        ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨hu.1.1.input_mem_of_pairMember hxE, E, hxE, hEy⟩⟩⟩
+        ⟨And.right, fun ⟨E, hxE, hEy⟩ => ⟨by chaseₛ, E, hxE, hEy⟩⟩⟩
   have transitive := v_transitive_l I hX
   have no_ordinal p (hp : M.mem p D) : ¬ M.IsOrdinal p := by
     obtain_dep ⟨_, _, _, _, prod⟩ := pool
@@ -343,8 +342,8 @@ theoremₛ Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
     exact fun ho => pair.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF)) ho.transitive
   obtain_dep ⟨t, type, _⟩ := tt_truth_exists_l I hZF ω c n s δ D
   have ht := v_subset_mem_l I hX hD (fun p hp => ((type p).mp hp).1)
-  obtain_dep ⟨D', _, hDD⟩ := hi.1.1.2.2 D hD
-  obtain_dep ⟨t', _, htt⟩ := hi.1.1.2.2 t ht
+  chaseₛ [hi.1] at D as ⟨D', _, hDD⟩
+  chaseₛ [hi.1] at t as ⟨t', _, htt⟩
   have project := type.project_l I truth (transitive D hD)
   have source p : M.mem p t ↔ M.mem p D ∧ M.mem p C := (project p).trans (and_congr_right fun hp =>
     ⟨fun ha => (marker p).mpr (Or.inl ha), fun hC => by
@@ -354,7 +353,7 @@ theoremₛ Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
   have image := spred_trace_l I hZF hω embed hN hDD htt source
   have tr := spred_delta_l I hZF hω embed transitive hN (n := 1)
     (Formula.forallMem (.bound 0) (.neg (KP.ord0_m .newest)))
-    (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) (.forallMem _ (.neg (KP.ord0_delta_l _)))
+    (by closedₛ) (.forallMem _ (.neg (KP.ord0_delta_l _)))
     ⟨fun _ => D, fun _ => D⟩ ⟨fun _ => D', fun _ => D'⟩ (fun _ => hDD)
   simp only [Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, KP.ord0_sat_l (ZF.modelsKP hZF)] at tr
   have no_ordinal' : ∀ p, M.mem p D' → ¬ M.IsOrdinal p := tr.mp no_ordinal
@@ -402,12 +401,12 @@ theoremₛ woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η}
   have hθ := regular.isLimitOrdinal
   have hωX := ZF.v_ordinal_mem_l I hZF hX hωθ
   have ht := v_transitive_l I hX
-  obtain_dep ⟨Z, hZ⟩ := ZF.v_exists_l I hZF hη
-  have hθZ := ZF.v_ordinal_mem_l I hZF hZ hθη
+  obtainₛ Z from ZF.v_exists_l I hZF hη
+  haveₛ hθZ := ZF.v_ordinal_mem_l via [hZ]
   have hXZ := ZF.v_mono_l I hZF hX hZ (hη.transitive θ hθη)
   obtain_dep ⟨c, Q, code⟩ := smdl_membership_l I hZF ⟨θ, hθZ⟩
-  obtainₛ μ, hμ := ⟪succₛ(η)⟫
-  obtain_dep ⟨W, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hη hμ)
+  letₛ μ := ⟪succₛ(η)⟫
+  obtainₛ W from ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hη hμ)
   have hZW := ZF.v_mono_l I hZF hZ hW (fun x hx => (hμ x).mpr (Or.inl hx))
   obtain_dep ⟨d, S, upper⟩ := smdl_membership_l I hZF ⟨θ, hZW θ hθZ⟩
   have hωη := hη.transitive θ hθη ω hωθ
@@ -416,7 +415,7 @@ theoremₛ woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η}
   obtain_dep ⟨C, κ, marker, above, hκ, family⟩ := all A (fun p hp => ((truth p).mp hp).1) relation α hα
   obtain_dep ⟨B, U, hB, hUX, constants⟩ := tt_constants_exists_l hZF hX hθ hκ
   obtain_dep ⟨D, t, pool, type, _⟩ := tt_type_exists_l I hZF hω c n s θ U
-  have hDX := pool.rank_mem_l (ZF.modelsKP hZF) hω hX hθ hωX hn hUX
+  haveₛ hDX := pool.rank_mem_l via []
   have lower : Tt_realized_d I ω c Z Q n s θ U D t :=
     ⟨code.1, hn, hs, hθZ, fun x hx => hXZ x (ht U hUX x hx), pool, type⟩
   obtain_dep ⟨u, truthU, _⟩ := tt_truth_exists_l I hZF ω d n s θ D
@@ -440,9 +439,9 @@ theoremₛ woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η}
     constructor
     · intro truth
       have eq := hZF.1.eq_of_same_members v t (fun p => (truth p).trans (type p).symm)
-      exact eq.symm ▸ minus
+      balance [eq.symm]
     · intro hv
-      exact (hv.unique_l I hZF.1 minus).symm ▸ type)
+      balance [hv.unique_l])
   refine_pack ⟨κ, B, U, D, t, u, above, hκ, hB, constants, lower, lifted, minus, ⟨h, hh, graph, read⟩, fun τ hτ => ?_⟩
   obtain_dep ⟨L, K, F, R, V, Y, j, hL, hκL, hτL, hωL, rL, sL, hV, short, source, strong⟩ := family τ hτ
   have hVX := ZF.v_mono_l I hZF hV hX (hθ.1.transitive L hL)
@@ -452,13 +451,13 @@ theoremₛ woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η}
   subst t₀
   have hi := ultra.elementary_l hZF hm.1 hm'.1
   have hN := ultra.transitive_l hZF hm'.1
-  obtain_dep ⟨U', _, hUU⟩ := hi.1.1.2.2 U hUX
+  chaseₛ [hi.1] at U as ⟨U', _, hUU⟩
   have constants_cover := hi.type_constants_cover_l hZF hω hX hθ hκ hN hm hm' crit.image hUU hB
     (fun x hx => (constants x).mpr (Or.inl hx)) hV cover bound
   -- τ 型的整个查询域已在共同的 V_L 中，因此其中的新名字列属于超幂目标。
   obtain_dep ⟨B₀, U₀, hB₀, hU₀V, constants₀⟩ := tt_constants_exists_l hZF hV rL.isLimitOrdinal hτL
   obtain_dep ⟨D₀, v, pool₀, type₀, _⟩ := tt_type_exists_l I hZF hω c n s θ U₀
-  have hD₀V := pool₀.rank_mem_l (ZF.modelsKP hZF) hω hV rL.isLimitOrdinal (ZF.v_ordinal_mem_l I hZF hV hωL) hn hU₀V
+  haveₛ hD₀V := pool₀.rank_mem_l via [rL.isLimitOrdinal, ZF.v_ordinal_mem_l I hZF hV hωL]
   have vt := v_transitive_l I hV
   have domain_cover := hi.type_pool_cover_l hZF hω hX hθ hωX hN hm hm' hn
     (crit.fixed n (short.critical.1.transitive ω short.uncountable n hn)) hUX hUU hDD pool pool₀
@@ -499,13 +498,13 @@ theoremₛ woodin_elastic_l (hZFC) ..
   obtain_dep ⟨ω₀, _, hω₀, above, regular, strong, _⟩ := hd
   have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
-  have inacc := sc_v_inaccessible_l hZF hW (ZF.v_ordinal_mem_l I hZF hW ((hμ θ).mpr (Or.inl hθη))) above regular strong
+  haveₛ inacc := sc_v_inaccessible_l via [ZF.v_ordinal_mem_l I hZF hW ((hμ θ).mpr (Or.inl hθη))]
   refine_pack ⟨ω, X, Z, μ, W, c, Q, d, S, hω, hX, hZ, hμ, hW, hc, upper, fun n s hn hs α hα => ?_⟩
   obtain_dep ⟨κ, B, U, D, t, u, bound, hk, hB, constants, lower, lifted, minus, _, steps⟩ := all n s hn hs α hα
   obtain_dep ⟨_, K, _, R, _, _, _, _, _, _, _, _, _, _, _, _, short, source, _⟩ := steps α hα
   have limit := ZF.infiniteCardinal_isLimitOrdinal hZF I hω (ZF.omega_cardinal_l I hZF hω)
     ⟨short.critical, ZF.exists_inclusionInjection hZF I (short.critical.1.transitive ω short.uncountable)⟩
-  obtain_dep ⟨B', U', D', q, language⟩ := ee_definition_l hZF hω hn limit
+  obtain_dep ⟨B', U', D', q, language⟩ := fillₛ ee_definition_l via []
   have eb := ZF.v_unique_l I hZF language.rank hB
   subst B'
   have eu := hZF.1.eq_of_same_members U' U (fun x => (language.constants x).trans (constants x).symm)
@@ -516,13 +515,13 @@ theoremₛ woodin_elastic_l (hZFC) ..
     intro τ hτ
     obtain_dep ⟨L, _, F, R', _, B', U', D', v, hl, hκL, hτL, _, _, _, _, _, source', strength,
       inacc, loc, hB', constants', type, stretch, _⟩ := steps τ hτ
-    obtain_dep ⟨b, hb⟩ := source.code
-    obtain_dep ⟨b', hb'⟩ := source'.code
+    obtainₛ b from source.code
+    obtainₛ b' from source'.code
     have eqR := (smem_unique_l I hZF.1 hb' hb).2
     exact_pack ⟨L, F, B', U', D', v, hl, hκL, hτL, hB', constants', type.pool, type.truth,
       eqR ▸ loc, inacc, strength, eqR ▸ stretch⟩
-  have elastic : Ee_elastic_d q u := (language.read hZFC η μ Z W X d S θ K R s u
-    hZ hW hμ hX regular.isLimitOrdinal above hk source upper lifted).mpr ⟨inacc, c, Q, t, hc, minus, lower, allτ⟩
+  have elastic : Ee_elastic_d q u := (fillₛ language.read via
+    [regular.isLimitOrdinal]).mpr ⟨inacc, c, Q, t, hc, minus, lower, allτ⟩
   exact_pack ⟨κ, K, R, B, U, D, q, t, u, bound, hk, limit, source, language, lower, lifted, ⟨elastic.1, minus⟩, elastic⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -557,8 +556,8 @@ theoremₛ woodin_game_type_l (hZFC : M.Models ZFC) {δ η}
   obtain_dep ⟨κ, K, S, B, U, D, q, w, v, above, hk, _, _, language, _, prefixType, _, elastic⟩ := all l s hl fs χ hχ
   obtain_dep ⟨n, hn, _⟩ := hω.1.2 l hl
   obtain_dep ⟨P, pool⟩ := tt_pool_exists_l I hZF hω n U
-  obtain_dep ⟨r, t, type, drop, kept, last⟩ := prefixType.append_l hZF hω hn
-    (ZF.v_ordinal_mem_l I hZF hY hμ.predecessor_mem) pool
+  obtain_dep ⟨r, t, type, drop, kept, last⟩ := fillₛ prefixType.append_l via
+    [ZF.v_ordinal_mem_l I hZF hY hμ.predecessor_mem]
   obtain_dep ⟨p, code⟩ := tt_max_query_l hZF hω hn.predecessor_mem pool
   exact_pack ⟨n, κ, B, U, D, P, r, t, v, p, q, hn, above, hk, language, type, drop, elastic,
     ⟨v, drop, elastic⟩, kept, last, code, by balance [Iff.mpr, code.2]⟩
@@ -598,14 +597,14 @@ theoremₛ woodin_game_reset_l (hZFC : M.Models ZFC) {δ η B S e}
   obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 e heω
   have zero := tg_graph_empty_l I he
   have empty : M.IsSetFunctionFromTo I e e B := ⟨zero.1, zero.2, fun i hi => (he i hi).elim⟩
-  obtain_dep ⟨s, fs, _, first⟩ := tt_column_append_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) e heω) hl empty hS
+  obtain_dep ⟨s, fs, _, first⟩ := fillₛ tt_column_append_l via [hω.members_areOrdinals (ZF.modelsKP hZF) e heω]
   refine_pack ⟨ω, l, μ, Y, c, R, hω, hl, hμ, hY, model, fun χ hχ => ?_⟩
   obtain_dep ⟨n, κ, C, U, D, P, r, t, v, p₂, q, hn, above, hk, language, type, _, _, elastic, kept, last, maxCode, maxTrue⟩ :=
     all l s hlω (fn0_of_function_l (ZF.modelsKP hZF) fs) χ hχ
   have first' := (kept e S hl.predecessor_mem).mpr first
   have heU := (tt_constants_finite_l hZF hω heω language.limit language.rank language.constants).2
   have hen := (hn e).mpr (Or.inl hl.predecessor_mem)
-  obtain ⟨p₀, nodeCode⟩ := tt_node_query_l hZF hω type.finite hn.predecessor_mem hl.predecessor_mem type.pool heU heU heU
+  obtain ⟨p₀, nodeCode⟩ := fillₛ tt_node_query_l via [type.finite, hn.predecessor_mem, hl.predecessor_mem, type.pool]
   obtain ⟨p₁, rootCode⟩ := tt_root_query_l hZF hω he hen type.pool
   have set : Sg_set_d I e l r e := by
     intro x
@@ -664,7 +663,7 @@ theoremₛ woodin_elastic_step_l {δ η} (hd : Woodin_d I δ)
   refine_pack ⟨b, σ, a, z, prog, fun α hα => ?_⟩
   have lifted := hs.mono_target_l sub
   obtain_dep ⟨κ, _, _, B, U, D, q, _, u, hακ, hκδ, _, _, language, _, hu, _, elastic⟩ :=
-    high n s hn lifted α hα
+    (fillₛ high via [])
   obtain_dep ⟨τ, _, _, C, V, W, p, _, w, hκτ, hτδ, hτ, _, language', _, hw, _, elastic'⟩ :=
     low n s hn hs κ hκδ
   have exceeds := tx_exceeds_same_l hZF hω hκτ hY₃ upper hu hY₁ lower hw h₂ h₃.predecessor_mem

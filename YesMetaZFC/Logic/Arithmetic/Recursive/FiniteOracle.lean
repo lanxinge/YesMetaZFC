@@ -9,14 +9,14 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle.Finite
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-noncomputable def Match_d (X : Nat → Bool) (w : Nat) : Prop :=
+noncomputable defₛ Match_d (X : Nat → Bool) (w : Nat) : Prop :=
   ∀ i < fst_l w, entry_l (snd_l w) i = bit_l X i
 
-theoremₛ match_pack_m (X : Nat → Bool) (k : Nat) : Match_d X (pair_l k (pack_l (bit_l X) k)) := by
+theoremₛ match_pack_m (X) (k : Nat) : Match_d X (pair_l k (pack_l (bit_l X) k)) := by
   simp only [Match_d, fst_pair_l, snd_pair_l]
-  exact fun i hi => entry_pack_l _ hi
+  balance [entry_pack_l]
 
-noncomputable def Answer_d (X : Nat → Bool) (v : Nat → Nat) (y : Nat) : Prop :=
+noncomputable defₛ Answer_d (X) (v : Nat → Nat) (y : Nat) : Prop :=
   (∀ w, Match_d X w → v w = 0 ∨ v w = y+1) ∧
   ∃ k, ∀ w, k ≤ fst_l w → Match_d X w → v w = y+1
 
@@ -63,7 +63,7 @@ theoremₛ approx_m {X} {f} (hf : Prim X f) :
       simp only [read, fst_pair_l, snd_pair_l, ite_eq_left h, hw x h]
     refine ⟨fun w hw => ?_, x+1, fun w hk hw => hit w hk hw⟩
     by_cases h : x < fst_l w
-    · exact Or.inr (hit w h hw)
+    · balance [Or.inr, hit]
     · exact Or.inl (by simp [read, h])
   | @pair f g _ _ ih jh =>
     obtain_dep ⟨p, hp, ep⟩ := ih

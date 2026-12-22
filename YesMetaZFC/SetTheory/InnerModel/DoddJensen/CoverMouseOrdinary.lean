@@ -81,13 +81,13 @@ theoremₛ Dj_mouse_hull_d.not_readable_l (known : Dj_readable_d η X B) : False
   have et := delta.ordinal_le_l Z g.trans g.image g.height
   obtainₛ _,inc := ⟪η ↪ B⟫ using I via (g.trans η (m.src_l g.image))
   obtain_dep ⟨_,size⟩ := g.size
-  have em := ZF.exists_compositionInjection Z I inc size
+  haveₛ em := ZF.exists_compositionInjection via [Z]
   obtain_dep ⟨_,r,q,_,_,re,_,gen⟩ := move.generated_l Z hw le we g.first.1
   obtain ⟨it,sub⟩ := move.station.stage_l Z g.first.1.mouse_l
   -- 先迭代到大于 τ 和载体大小的共同正则点。
   obtain_dep ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
   obtain_dep ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
-  obtain_dep ⟨Y,V,run,it',cut,_⟩ := it.regular_iterate_l C hw rt wt nt small club
+  obtain_dep ⟨Y,V,run,it',cut,_⟩ := fillₛ it.regular_iterate_l via []
   have low := fun x (xe : M.mem x η) => rt.isCardinal.1.transitive τ tt x (et x xe)
   obtain_dep ⟨vy,f,⟨a,R,c,P,sx,sy,left⟩,fix⟩ := run.fixed_embedding_l Z sub
   obtain_dep ⟨T,h,tr,map,co,bound,agree⟩ := g.ordinary_l C hw wm reg move run low known
@@ -97,7 +97,7 @@ theoremₛ Dj_mouse_hull_d.not_readable_l (known : Dj_readable_d η X B) : False
   obtain_dep ⟨W,sub',lev,⟨_,_,b,Q,sy',dst,right⟩,fin⟩ :=
     map.active_l Z oa ly tr co hw ⟨θ,st.index⟩ vy
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sy sy'
-  obtain_dep ⟨e,_,θe⟩ := map.inject.1.2.2 θ st.index
+  chaseₛ [map.inject, st.index] at θ as ⟨e,_,θe⟩
   have en := st.cofinal_l Z map fin θe co sub' lev
   have cc := bound.countable_l C hw inf (low μ me) wt rt club st cut em map fin θe sub'
   have final := en.countable_iterable_l C hw cc
@@ -109,6 +109,6 @@ theoremₛ Dj_mouse_hull_d.not_readable_l (known : Dj_readable_d η X B) : False
     ⟨a,R,b,Q,sx,dst,emb⟩ ?_
   intro x y xe xy
   have xx := fix x (move.above x xe)
-  exact (read x y).mpr ⟨left.inject.1.input_mem_of_pairMember xx,x,xx,agree xe xy⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -24,41 +24,40 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
     {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
     (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
-  obtainₛ P, hP := ⟪{X, ω}⟫
+  letₛ P := ⟪{X, ω}⟫
   obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
-  obtain_dep ⟨u', hu'⟩ := hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
-  obtain_dep ⟨w', hw'⟩ := hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
+  obtainₛ u' from hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
+  obtainₛ w' from hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
   have heu := check_unique_l M hZF.1 (check_ind_l M hZF) b X u' u ⟨J, hJ, hu'⟩ hu
   have hew := check_unique_l M hZF.1 (check_ind_l M hZF) b ω w' w ⟨J, hJ, hw'⟩ hw
   subst u' w'
-  let a : Fin 7 → M.Domain := Fin.cases B (Fin.cases R (Fin.cases z (Fin.cases J (Fin.cases X (Fin.cases ω (fun _ => f))))))
+  let a : Fin 7 → M.Domain := [B, R, z, J, X, ω, f].get
   obtain_dep ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω a
   obtain_dep ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hPr (ZF.finite_countable_l I hZF hω ha) hp.1 hp.2.1
   have memN i : M.mem (a i) N := hAN _ ((hA _).mpr ⟨i, rfl⟩)
-  obtainₛ Y, hY := ⟪z ∈ N | z ∈ X⟫
+  letₛ Y := ⟪z ∈ N | z ∈ X⟫
   obtainₛ g, hgN := ⟪Y ↪ N⟫ using I via (fun x hx => ((hY x).mp hx).1)
-  obtain_dep ⟨j, hj⟩ := hn
+  obtainₛ j from hn
   have hCount := ZF.exists_compositionInjection hZF I hgN hj
   obtain_dep ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
   refine_pack ⟨q, hqp, Y, s, (fun x hx => ((hY x).mp hx).2), hCount, hs, ?_⟩
   let ρ := cover_env_l t u s
-  have hρ : ∀ i, Name_d M B (ρ.bound i) :=
-    Fin.cases hsn (Fin.cases (check_name_l M (check_range_l M hZF) hb hu) (fun _ => hf.1))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [check_name_l M (check_range_l M hZF) hb hu, hf.1]
   apply forces_countable_l O hZF e₀ he₀ cover_body_m cover_body_closed_l ρ hρ hqp.1 hqp.2.1
   intro U hU hq η hη
   have hpU := hU.upward q p hq hp.1 hqp.2.2
-  have hbU := hU.upward p b hpU hb hp.2.2
+  haveₛ hbU := hU.upward via [hp.2.2]
   let E := extension_l M hZF B R z U
   let I' := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨_, H', Z, ω', c', S', d', K', _, _, _, _, _, _, hZ, hω', htr', _, hM', hSub', hElem'⟩ := hg U hU hq
   obtain_dep ⟨e, hv, he, _⟩ := check_map_l O hZF hU hbU
-  obtain_dep ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) hf.2.2.1
-  have hinj := inj_name_val_l O hZF hU hf hpU (hη 2) (hv ω w hw) hF
+  obtainₛ F from name_value_l (R := R) (z := z) (U := U) hf.2.2.1
+  haveₛ hinj := inj_name_val_l via [hZF, hf, hη 2, hv ω w hw]
   have hFN : F ∈ Z := (hZ F).mpr ⟨f, memN 6, hF⟩
   have htr := ZF.h_transitive_l I hZF hH
-  have hωN := selem_omega_subset_l I hM.2 htr hZF hω hSub hElem (memN 5)
+  haveₛ hωN := selem_omega_subset_l via [hM.2, hZF, hω, memN 5]
   have fn i s t (hs : Entry_d M i s J) (ht : Entry_d M i t J) : s = t :=
     check_unique_l M hZF.1 (check_ind_l M hZF) b i s t ⟨J, hJ, hs⟩ ⟨J, hJ, ht⟩
   have hωZ i (hiω : M.mem i ω) : e i ∈ Z := by
@@ -70,7 +69,7 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
   simp only [cover_body_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]
   change ∀ x, x ∈ η.bound 2 → x ∈ η.bound 1 → x ∈ η.bound 0
   intro x hx hxX
-  obtain_dep ⟨v, hvω, hxv⟩ := hinj.1.2.2 x hx
+  chaseₛ [hinj, hx] at x as ⟨v, hvω, hxv⟩
   obtain ⟨i, hiω, rfl⟩ := (he ω v).mp hvω
   obtain_dep ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
   have hxZ : x ∈ Z := by balance [hinj.2 y] ▸ hyZ
@@ -87,10 +86,9 @@ theoremₛ proper_name_cover_l .. (hω hPr hb hp hu hw hf) : ∃ q, Below_d M B 
     (.conj (.mem (.bound 6) (.bound 10)) (.conj (below_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 6))
     (.conj (check_m (.bound 6) (.bound 5) (.bound 3)) (.conj (check_m (.bound 6) (.bound 7) (.bound 2))
       (inj_name_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 4) (.bound 2) (.bound 1))))))))
-  let ψ : Formula 1 11 := .existsE (.conj (below_m (.bound 11) (.bound 10) (.bound 9) .newest (.bound 1))
-    (old_cover_m (.bound 8) (.bound 11) (.bound 10) (.bound 9) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest))
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed]
+  let ψ := set! (p _ _ u t X b ω z R B) ⟪∃ r, ⌜below_m⌝ₚ(B, R, z, r, p) ∧ ⌜old_cover_m⌝ₚ(ω, B, R, z, b, X, t, u, r)⟫
+  have hφ : φ.FreeClosed := by closedₛ
+  have hψ : ψ.FreeClosed := by closedₛ
   have raw (V : SetTheory.Structure.{u}) (hV : V.Models ZFC) (η : Env V 11) : Formula.satisfies η φ ↔
       let J := kpair_interpretation_l V hV.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hV)))
       Cond_order_d V (η.bound 10) (η.bound 9) (η.bound 8) ∧ V.IsOmega (η.bound 7) ∧
@@ -113,7 +111,7 @@ theoremₛ proper_name_cover_l .. (hω hPr hb hp hu hw hf) : ∃ q, Below_d M B 
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun V hV e he η hs => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨O, hω, hPr, hb, hp, hu, hw, hf⟩)
   obtain_dep ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
-  exact (result V hV η).mpr (countable_cover_l O' hV e he hω' hPr' hb' hp' hu' hw' hf')
+  exact (result V hV η).mpr (fillₛ countable_cover_l via [hu', hf'])
 
 theoremₛ proper_cover_dense_l .. (hω hPr hb hp hu hw hf) : Dense_d M B R z (Old_cover_d I ω B R z b X t u) p := by
   let ρ := fn_env_l t w f
@@ -121,7 +119,7 @@ theoremₛ proper_cover_dense_l .. (hω hPr hb hp hu hw hf) : Dense_d M B R z (O
     intro a
     cases a with
     | free _ => exact hf.2.1
-    | bound i => exact Fin.cases hf.2.2.1 (Fin.cases hf.1 (fun _ => hf.2.1)) i
+    | bound i => revert i; rowₛ [hf.2.2.1, hf.1, hf.2.1]
   intro r hr
   have hf' : Inj_name_d M B R z r t w f := ⟨hf.1, hf.2.1, hf.2.2.1,
     (forces_regular_l O hZF inj_body_m ρ hρ).1 p r hp.1 hr hf.2.2.2⟩

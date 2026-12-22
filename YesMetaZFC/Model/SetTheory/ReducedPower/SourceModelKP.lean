@@ -14,7 +14,7 @@ private set_predicate Rp_class0_d / rp_class0_m (Q U G f B) in M using (Extensio
 theoremₛ rp_map_kp_l (K : M.Models KP) {D Q U G}
     (hG : ∀ f, M.mem f G → Fn0_d D Q f) : ∃ p C, Rp_map_d (kp_pair_l K) D Q U G p C := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ rp_class0_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (B f G U Q) ⟪⌜rp_class0_m⌝ₚ(Q, U, G, f, B)⟫
     delta0 := deltaₛ .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rp_eq_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 3 := ⟨fun i => [G,U,Q].get i,fun _ => Q⟩
@@ -61,7 +61,7 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
   let I := kp_pair_l K
   obtain_dep ⟨p,C,hp⟩ := rp_map_kp_l K (U := U) fs
   obtain_dep ⟨f,fG⟩ := ne
-  obtain_dep ⟨B,bC,_⟩ := hp.projection.2.2 f fG
+  chaseₛ [hp.projection] at f as ⟨B,bC,_⟩
   obtainₛ A, prod := ⟪C ×ₖ C⟫
   obtainₛ T, cut := ⟪t ∈ A |
     ∃ B ∈ C, ∃ E ∈ C, kpair0_sat_l(t, B, E) ∧
@@ -69,10 +69,10 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
   have sat t : M.mem t T ↔ Rp_edge0_d Q U R G p C t :=
     (cut t).trans ⟨And.right,fun h => by
         obtain_dep ⟨X,xC,Y,yC,tag,read⟩ := h
-        exact ⟨(prod t).mpr ⟨X,xC,Y,yC,tag⟩,X,xC,Y,yC,tag,read⟩⟩
+        balance via []⟩
   obtain_dep ⟨c,tag⟩ := I.total C T
   have mdl : Smdl0_d c C T := ⟨tag,⟨B,bC,trivial⟩,fun t tt => by
-    chaseₛ⟩
+    balance via []⟩
   refine_pack ⟨c,p,C,T,hp,(smdl0_iff_l K).mp mdl,fun f g X Y fx gy => ⟨?_,?_⟩⟩
   · rintro ⟨t,xy,tt⟩
     obtain_dep ⟨X',_,Y',_,tag,f',fG,g',gG,fx',gy',hit⟩ := (sat t).mp tt
@@ -81,8 +81,8 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
       ((rp_kernel_l I K.1 base hp fx' fx).mp rfl) ((rp_kernel_l I K.1 base hp gy' gy).mp rfl) hit
   · intro hit
     obtain_dep ⟨t,xy⟩ := I.total X Y
-    exact ⟨t,xy,(sat t).mpr ⟨X,hp.projection.output_mem_of_pairMember fx,
-      Y,hp.projection.output_mem_of_pairMember gy,xy,f,hp.projection.input_mem_of_pairMember fx,
-      g,hp.projection.input_mem_of_pairMember gy,fx,gy,hit⟩⟩
+    exact ⟨t,xy,(sat t).mpr ⟨X,by chaseₛ [hp.projection] ,
+      Y,by chaseₛ [hp.projection] ,xy,f,by chaseₛ [hp.projection] ,
+      g,by chaseₛ [hp.projection] ,fx,gy,hit⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

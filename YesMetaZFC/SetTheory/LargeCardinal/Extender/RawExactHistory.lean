@@ -42,13 +42,13 @@ theoremₛ es_strength_map_l (hZF : M.Models ZF) {ω c d X R Y S j L L' B B'}
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j)
     (hL : Rd_entry_d L L' j) (hB : Rd_entry_d B B' j) : Es_strength_d X L B ↔ Es_strength_d Y L' B' := by
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨L, hj.1.1.input_mem_of_pairMember hL⟩⟩
-  let ny : Nonempty {x // M.mem x Y} := ⟨⟨L', hj.1.1.output_mem_of_pairMember hL⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨L, by chaseₛ⟩⟩
+  let ny : Nonempty {x // M.mem x Y} := ⟨⟨L', by chaseₛ⟩⟩
   let ρ := envₛ[(rt_model_l X nx) | B, L]
   let η := envₛ[(rt_model_l Y ny) | B', L']
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩ nx ny
-    (es_strength_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ η (Fin.cases hB (fun _ => hL))
+    (es_strength_m (.bound 1) .newest) (by closedₛ) ρ η (by rowₛ)
   exact (es_strength_relative_l hX nx ρ ..).symm.trans (tr.trans (es_strength_relative_l hY ny η ..))
 
 /-- 相对幂集、有界节点、原测度关系与实际求值图共同刻画同一张扩展器的强度。 -/
@@ -73,14 +73,14 @@ theoremₛ Ex_strength_d.map_l (hZF) {ω c d X R Y S j κ κ' L L' F F'}
   obtain ⟨hA, hQ, he⟩ : M.mem A X ∧ M.mem Q X ∧ M.mem e X := by
     obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := collapse
     exact ⟨pool.carrier, hQ, he⟩
-  obtain_dep ⟨K', hK', hKK⟩ := hj.1.1.2.2 K hK
-  obtain_dep ⟨P', hP', hPP⟩ := hj.1.1.2.2 P hP
-  obtain_dep ⟨A', _, hAA⟩ := hj.1.1.2.2 A hA
-  obtain_dep ⟨Q', _, hQQ⟩ := hj.1.1.2.2 Q hQ
-  obtain_dep ⟨B', hB', hBB⟩ := hj.1.1.2.2 B hB
-  obtain_dep ⟨e', _, hee⟩ := hj.1.1.2.2 e he
+  chaseₛ [hj.1] at K as ⟨K', hK', hKK⟩
+  chaseₛ [hj.1] at P as ⟨P', hP', hPP⟩
+  chaseₛ [hj.1] at A as ⟨A', _, hAA⟩
+  chaseₛ [hj.1] at Q as ⟨Q', _, hQQ⟩
+  chaseₛ [hj.1] at B as ⟨B', hB', hBB⟩
+  chaseₛ [hj.1] at e as ⟨e', _, hee⟩
   exact_pack ⟨by balance [hj.1.1.output_mem_of_pairMember, hj.omega_l] ,
-    hj.1.1.output_mem_of_pairMember hκ, hj.1.1.output_mem_of_pairMember hL, hj.1.1.output_mem_of_pairMember hF,
+    hj.1.1.output_mem_of_pairMember hκ, by chaseₛ, by chaseₛ,
     by balance [hj.ordinal_l] , K', P', A', Q', B', e', hK', hP', hB',
     hj.sequences_l hZF hω hX hY hm hn theory hωX hκ hKK seq,
     hj.power_l hZF hω hX hY hm hn hκ hPP power,
@@ -101,11 +101,11 @@ theoremₛ Ex_strength_d.realize_l (hZF) {ω κ K L X R F c d N S j Γ}
     intro x hx y hy
     have hyκ := ((power x).mp hx).2 y hy
     exact (power y).mpr ⟨source.transitive κ source.cardinal_mem y hyκ, hκ y hyκ⟩
-  have hPY := (collapse.image_l hZF source family hm hn ultra hP trans).1
+  have hPY := (fillₛ collapse.image_l via []).1
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hN := ultra.transitive_l hZF hn.1
-  have target := hj.power_l hZF source.omega source.transitive hN hm hn hκj hPY power
-  refine ⟨fun α hα x hx sub => hN Y (hj.1.1.output_mem_of_pairMember hPY) x (strength.1 α hα x hx sub), ?_⟩
+  haveₛ target := hj.power_l via [source.omega, source.transitive]
+  refine ⟨fun α hα x hx sub => hN Y (by chaseₛ) x (strength.1 α hα x hx sub), ?_⟩
   obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
   exact ⟨x, hx, sub, fun hxN => missing ((target x).mpr ⟨hxN, fun y hy => bound y (sub y hy)⟩)⟩
 
@@ -128,13 +128,13 @@ theoremₛ ep_exact_strength_l (hZFC : M.Models ZFC) {ω κ K L X R F δ V b d N
   have hN := ultra.transitive_l hZF hn.1
   have hi := ultra.elementary_l hZF hm.1 hn.1
   have hLX := ZF.v_ordinal_mem_l I hZF hX hL
-  have level := ep_relative_rank_l hZFC source hX hδ hL hωL hr hs hV
+  haveₛ level := ep_relative_rank_l via []
   have hκV := ZF.v_ordinal_mem_l I hZF hV hκL
-  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫
   have hPX := v_power_mem_l I hX hδ source.cardinal_mem hP
   have trans : M.TransitiveSet P := fun x hx y hy => (hP y).mpr
     ((hr.isCardinal.1.mem hκL).transitive y ((hP x).mp hx y hy))
-  obtain_dep ⟨Y, hYN, hPY⟩ := hi.1.1.2.2 P hPX
+  chaseₛ [hi.1] at P as ⟨Y, hYN, hPY⟩
   obtain_dep ⟨hYX, A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source (sc_v_power_l (ZF.modelsKP hZF) hδ hX)
     family hm hn ultra hLX hF hr.isLimitOrdinal level hκV
     (v_power_mem_l I hV hr.isLimitOrdinal hκV hP) trans hPY
@@ -197,32 +197,32 @@ theoremₛ er_subset_read_l {N R C W Γ t H l}
         (Er_rep_d N R C W t x.val E ↔ Rd_entry_d x.val E t) := by
   let N₀ := smdl_structure_l I (R := R) nx
   have entry (x : N₀.Domain) E (hx : Rd_entry_d x.val E t) : Er_rep_d N R C W t x.val E := by
-    refine ⟨x.property, ft.1.output_mem_of_pairMember hx, fun P => ?_⟩
+    refine ⟨x.property, by chaseₛ, fun P => ?_⟩
     apply (pred x.val E hx P).trans
     constructor
     · chaseₛ
     · balance via []
-  have hLY : N₀.mem L Y := ((carrier L.val).mp (ft.1.input_mem_of_pairMember hL)).2
+  have hLY : N₀.mem L Y := ((carrier L.val).mp (by chaseₛ)).2
   intro x E sub
   refine ⟨fun rep => ?_, entry x E⟩
-  have hEH := closed l E (ft.1.output_mem_of_pairMember hL) rep.2.1
-    ((image l).mpr ⟨L.val, ft.1.input_mem_of_pairMember hL, hL⟩) (fun P _ hPE => by
+  have hEH := closed l E (by chaseₛ) rep.2.1
+    ((image l).mpr ⟨L.val, by chaseₛ, hL⟩) (fun P _ hPE => by
       obtain_dep ⟨a, ha, hax, haP⟩ := (rep.2.2 P).mp hPE
       exact (pred L.val l hL P).mpr ⟨a, sub ⟨a, ha⟩ hax, haP⟩)
   obtain_dep ⟨y, hy, hyE⟩ := (image E).mp hEH
   let y' : N₀.Domain := ⟨y, ((carrier y).mp hy).1⟩
   have same : x = y' := ext.eq_of_same_members x y' (fun a => by
     have read (haY : N₀.mem a Y) : N₀.mem a x ↔ N₀.mem a y' := by
-      obtain_dep ⟨P, _, haP⟩ := ft.1.2.2 a.val ((carrier a.val).mpr ⟨a.property, haY⟩)
+      chaseₛ [ft, ((carrier a.val).mpr ⟨a.property, haY⟩)] at a.val as ⟨P, _, haP⟩
       constructor
       · intro ha
         obtain_dep ⟨b, hb, hbP⟩ := (pred y E hyE P).mp ((rep.2.2 P).mpr ⟨a.val, a.property, ha, haP⟩)
         change Rd_entry_d a.val y R
-        exact ft.2 b a.val P hbP haP ▸ hb
+        balance [ft.2]
       · intro ha
         obtain_dep ⟨b, _, hb, hbP⟩ := (rep.2.2 P).mp ((pred y E hyE P).mpr ⟨a.val, ha, haP⟩)
         change Rd_entry_d a.val x.val R
-        exact ft.2 b a.val P hbP haP ▸ hb
+        balance [ft.2]
     exact ⟨fun ha => (read (trans L hLY a (sub a ha))).mp ha,
       fun ha => (read (trans y' ((carrier y).mp hy).2 a ha)).mpr ha⟩)
   exact (congrArg Subtype.val same).symm ▸ hyE
@@ -242,11 +242,11 @@ theoremₛ er_exact_l ..
     let a := (⟨α, hα⟩ : (smdl_structure_l I (R := R) nx).Domain)
     let b := (⟨x, hx⟩ : (smdl_structure_l I (R := R) nx).Domain)
     have lower : (smdl_structure_l I (R := R) nx).MemberSubset b a := fun y => sub y.val y.property
-    obtain_dep ⟨E, _, hxE⟩ := ft.1.2.2 x ((carrier x).mpr ⟨hx, strength.1 a hαL b (cover a b hαL lower) lower⟩)
+    chaseₛ [ft, ((carrier x).mpr ⟨hx, strength.1 a hαL b (cover a b hαL lower) lower⟩)] at x as ⟨E, _, hxE⟩
     exact ⟨E, (read b E (fun y hy => ord a hαL y (lower y hy))).mpr hxE⟩
   · obtain_dep ⟨x, _, sub, missing⟩ := strength.2
     refine ⟨x.val, x.property, fun a ha => sub ⟨a, ha⟩, fun E rep => ?_⟩
-    exact missing ((carrier x.val).mp (ft.1.input_mem_of_pairMember ((read x E sub).mp rep))).2
+    exact missing ((carrier x.val).mp (by chaseₛ [(read x E sub).mp rep])).2
 
 /-- 完整子集实现只使用其成员坐标，限制图时逐点保持。 -/
 theoremₛ er_rep_restrict_l {N R C W t D u x E}
@@ -300,10 +300,10 @@ theoremₛ er_rep_comp_l {X R N S C W D t s v x E F}
     Er_rep_d X R N S t x E ↔ Er_rep_d X R C W v x F := by
   constructor
   · rintro ⟨hx, _, rep⟩
-    refine ⟨hx, fs.1.output_mem_of_pairMember hEF, fun P => ?_⟩
+    refine ⟨hx, by chaseₛ, fun P => ?_⟩
     chaseₛ
   · rintro ⟨hx, _, rep⟩
-    refine ⟨hx, domain E (fs.1.input_mem_of_pairMember hEF), fun B => ?_⟩
+    refine ⟨hx, domain E (by chaseₛ), fun B => ?_⟩
     chaseₛ
 
 /-- 量化整个目标的实现存在性在复合图下双向保持。 -/
@@ -320,17 +320,17 @@ theoremₛ er_rep_exists_comp_l {X R N S C W D t s v U H L ρ x}
   have domain a ha := ((carrier a).mp ha).1
   have read {x E F : M.Domain} (hEF : Rd_entry_d E F s) :=
     er_rep_comp_l hKP (X := X) (R := R) (x := x) fs domain down inside pred comp hEF
-  obtain_dep ⟨l, hl, hρl⟩ := fs.1.2.2 ρ hρ
+  chaseₛ [fs] at ρ as ⟨l, hl, hρl⟩
   have endpoint := (read (x := L) hρl).mp endpt
   constructor
   · rintro ⟨E, rep⟩
     have hEU := leftClosed ρ E (domain ρ hρ) rep.2.1 ((carrier ρ).mp hρ).2 (fun P _ hPE => by
-      chaseₛ [rep.2, endpt.2])
-    chaseₛ [fs.1.2, rep.2]
+      balance via [rep.2, endpt.2])
+    balance via [fs.1.2, rep.2]
   · rintro ⟨F, rep⟩
     have hFH := rightClosed l F hl rep.2.1 ((image l).mpr ⟨ρ, hρ, hρl⟩) (fun P _ hPF => by
-      chaseₛ [rep.2, endpoint.2])
-    chaseₛ
+      balance via [rep.2, endpoint.2])
+    balance via []
 
 theoremₛ Er_exact_d.comp_l ..
     (fs carrier down inside image pred leftClosed rightClosed comp hρ endpt)

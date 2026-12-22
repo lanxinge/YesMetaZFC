@@ -23,7 +23,7 @@ end
 
 @[simp] theoremₛ v_hits_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α : Term n)
     (he : ∀ i, (e i).freeSupport = []) (hα : α.freeSupport = []) : (v_hits_m 𝒞 φ e α).FreeClosed := by
-  simp -implicitDefEqProofs [v_hits_m, Definitional.Formula.FreeClosed, he, hα]
+  closedₛ [v_hits_m, he, hα]
 
 section
 variable (hE : Extensional M) {k : Nat} (φ : UnarySchema k)
@@ -36,7 +36,7 @@ end
 @[simp] theoremₛ v_min_closed_l (𝒞 : OrderedPairConvention) .. (φ e) (α S : Term n)
     (he hα) (hS : S.freeSupport = []) :
     (v_min_m 𝒞 φ e α S).FreeClosed := by
-  simp -implicitDefEqProofs [v_min_m, Definitional.Formula.FreeClosed, he, hα, hS]
+  closedₛ [v_min_m, he, hα, hS]
 
 theoremₛ v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
     (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) α S : V_min_d I φ ρ α S ↔ V_min_d I ψ η α S := by
@@ -52,15 +52,15 @@ namespace ZF
 
 theoremₛ v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
     (hne : ∃ x, φ.denote ρ x) : ∃ α S, V_min_d I φ ρ α S := by
-  obtain_dep ⟨x, hx⟩ := hne
+  obtainₛ x from hne
   obtain_dep ⟨γ, V, hV, hxV⟩ := v_cover_l I hZF x
-  obtainₛ δ, hδ := ⟪succₛ(γ)⟫
+  letₛ δ := ⟪succₛ(γ)⟫
   have hδo := KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hV) hδ
-  obtainₛ A, hA := ⟪β ∈ δ | V_hits_d[φ] (ρ, β)⟫ using I
+  letₛ A := ⟪β ∈ δ | V_hits_d[φ] (ρ, β)⟫ using I
   obtain_dep ⟨α, hα, hLeast⟩ := hδo.wellOrder.least A (fun β hβ => ((hA β).mp hβ).1)
     ⟨γ, (hA γ).mpr ⟨hδ.predecessor_mem, V, hV, x, hxV, hx⟩⟩
   obtain_dep ⟨W, hW, y, hyW, hy⟩ := ((hA α).mp hα).2
-  obtain_dep ⟨S, hS⟩ := separation_exists_d hZF φ ρ W
+  obtainₛ S from separation_exists_d hZF φ ρ W
   refine_pack ⟨α, S, W, hW, ⟨y, (hS y).mpr ⟨hyW, hy⟩⟩, hS, ?_⟩
   rintro β ⟨U, hU, z, hzU, hz⟩
   have of_le (hle : M.SameMembers α β ∨ M.mem α β) : M.MemberSubset α β := by
@@ -69,8 +69,8 @@ theoremₛ v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
     · exact (v_ordinal_l I hU).transitive.memberSubset hle
   rcases Structure.IsOrdinal.trichotomy hZF.1 (v_ordinal_l I hW) (v_ordinal_l I hU)
       (KP.difference_exists_d (modelsKP hZF)) (KP.intersection_exists_d (modelsKP hZF) α β) with he | he | he
-  · exact of_le (Or.inl he)
-  · exact of_le (Or.inr he)
+  · balance [of_le]
+  · balance [of_le]
   · exact of_le (hLeast β ((hA β).mpr ⟨hδo.transitive α ((hA α).mp hα).1 β he, U, hU, z, hzU, hz⟩))
 
 theoremₛ v_min_unique_l (hZF) {n} {φ : UnarySchema n} {ρ : Env M n} {α S β T}

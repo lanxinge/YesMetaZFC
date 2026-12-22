@@ -91,7 +91,7 @@ theoremₛ selem_restriction_l (hZF : M.Models ZF) {ω χ H c T d N S α p q}
     obtain_dep ⟨w, hw, hwp⟩ := ((hq.2 i s).mp ⟨v, his, hv⟩).2
     exact I.unique hw his ▸ hwp
   have hqH := ZF.h_subsets_l I hZF hχ hH (hSub.subset p hp) q hqp
-  obtain ⟨a, ha⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))
+  obtainₛ a from selem_witness_l I hZF hω hSub hElem φ ρ η (by rowₛ)
     ⟨⟨q, hqH⟩, (hφ _).mpr hq⟩
   exact (((hφ _).mp ha).eq hZF.1 hq) ▸ a.property
 

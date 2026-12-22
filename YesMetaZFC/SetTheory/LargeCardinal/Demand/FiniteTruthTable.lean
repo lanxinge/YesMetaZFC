@@ -70,17 +70,17 @@ theoremₛ td_finite_tables_l {ω o A C ν} (hw)
   obtainₛ E, es := ⟪k ∈ ω | Td_link_bit_d(ζ, ν, D, h, k)⟫
   refine_pack ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
   · intro p k pk
-    refine (es k).trans ⟨?_,fun q => ⟨inj.1.output_mem_of_pairMember pk,⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩
+    refine (es k).trans ⟨?_,fun q => ⟨by chaseₛ,⟨p,by chaseₛ,pk,q⟩⟩⟩
     intro h
     obtain_dep ⟨p',_,p'k,q⟩ := h.2
-    exact inj.2 p' p k p'k pk ▸ q
+    balance [inj.2]
   · intro S₀
     obtainₛ N, ns := ⟪k ∈ ω | Td_node_bit_d(ω, o, A, S₀, ζ, ν, τ, D, h, k)⟫
     refine ⟨N,fun k hk => ((ns k).mp hk).1,fun p k pk => (ns k).trans ⟨?_,fun q =>
-      ⟨inj.1.output_mem_of_pairMember pk,⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩⟩
+      ⟨by chaseₛ,⟨p,by chaseₛ,pk,q⟩⟩⟩⟩
     intro h
     obtain_dep ⟨p',_,p'k,q⟩ := h.2
-    exact inj.2 p' p k p'k pk ▸ q
+    balance [inj.2]
 
 /-- 较长运行的节点检验只依赖含该阶段的有界历史及长度 n+1 的实词。 -/
 theoremₛ td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y T Q G E B : M.Domain}

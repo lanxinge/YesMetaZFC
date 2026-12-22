@@ -41,7 +41,7 @@ theoremₛ lr_rel_decode_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     | free _ => simp at ht
     | bound i => exact he i
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [lr_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t =>
     simp only [lr_rel_m, Formula.satisfies_mem_iff, term η θ e he s hφ.1, term η θ e he t hφ.2]
     exact (smem_member_l I hM hR (s.eval η) (t.eval η)).symm

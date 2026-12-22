@@ -47,7 +47,7 @@ theoremₛ Dj_lift_d.mouse_range_l {q} (hw : M.IsOmega ω) (inf : M.IsInfiniteCa
   obtain_dep ⟨S,ss,add,put⟩ := small.insert_l Z hw inf ct (back.inject.1.input_mem_of_pairMember qq)
   obtain_dep ⟨a',oa',lt⟩ := sT.level
   obtain_dep ⟨β,Q,oβ,order⟩ := ja_order_rep_l Z oa' lt
-  obtain_dep ⟨H,bound,hull⟩ := ss.hull_l C hw inf cw ct oβ order
+  obtain_dep ⟨H,bound,hull⟩ := fillₛ ss.hull_l via []
   -- 小壳沿逆坍塌送入目标。
   obtain_dep ⟨γ,O,oγ,ordY⟩ := ja_order_rep_l Z ob ly
   obtainₛ F,img := ⟪y ∈ Y | ∃ x ∈ H, rd_entry0_sat_l(x,y,u)⟫
@@ -60,26 +60,24 @@ theoremₛ Dj_lift_d.mouse_range_l {q} (hw : M.IsOmega ω) (inf : M.IsInfiniteCa
     obtain_dep ⟨y,xy⟩ := g.toLr_map_d.value_l (g.trans η (g.toLr_map_d.src_l g.image) x xe)
     have yy := low y ((g.toLr_map_d.mem_l Z hw xy g.image).mp xe)
     have yd := (cut y).mpr ⟨cover x xr y xy,back.inject.1.input_mem_of_pairMember yy⟩
-    exact ⟨y,(im y).mpr ⟨y,hull.1 _ (add _ yd),yy⟩,xy⟩
+    balance [hull.1]
   · intro y yt yf
     obtain_dep ⟨x,xh,xy⟩ := (im y).mp yf
-    exact back.inject.2 x y y xy (low y yt) ▸ xh
+    balance [back.inject.2]
 
 /-- 任何这样的 Σ₁ 提升都会给出 j[η] 的单份覆盖。 -/
-theoremₛ Dj_lift_d.mouse_cover_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
-    (g : Dj_lift_d k ω μ δ κ τ η B j A Φ) (st : Dj_stage_d d X U)
-    (gen : Dj_gen1_d k ω d X U r p) (re : M.mem r η)
-    (it : Dj_iterable_d k e Y V) (te : M.mem τ e) (emb : Spred_s1_emb_d I X U Y V f)
+theoremₛ Dj_lift_d.mouse_cover_l (hw inf g) (st : Dj_stage_d d X U)
+    (gen : Dj_gen1_d k ω d X U r p) (re it te) (emb : Spred_s1_emb_d I X U Y V f)
     (agree : ∀ ⦃i y⦄, M.mem i η → Rd_entry_d i y j → Rd_entry_d i y f) :
     Dj_hit_d k ω μ j η := by
   obtain_dep ⟨a,oa,lx⟩ := st.level
   obtain_dep ⟨b,ob,ly⟩ := (it.stage_l Z).level
   obtain_dep ⟨c,R,l,P,sx,sy,map⟩ := emb
-  obtain_dep ⟨q,qy,pq⟩ := map.inject.1.2.2 p gen.parameter_mem_l
+  chaseₛ [map.inject, gen.parameter_mem_l] at p as ⟨q,qy,pq⟩
   obtain_dep ⟨H,F,γ,O,core,size,oγ,ordY,closed,qf,cover,low⟩ := g.mouse_range_l C hw inf re it sy.2.1 te qy
   obtainₛ G,sep := ⟪x ∈ X | ∃ y ∈ F, rd_entry0_sat_l(x,y,f)⟫
   have pre x : M.mem x G ↔ ∃ y, M.mem y F ∧ Rd_entry_d x y f :=
-    (sep x).trans ⟨And.right,fun t => t.elim fun _ h => ⟨map.inject.1.input_mem_of_pairMember h.2,_,h⟩⟩
+    (sep x).trans ⟨And.right,fun t => t.elim fun _ h => ⟨by chaseₛ,_,h⟩⟩
   obtain_dep ⟨_,_,_,J,α,L,M₀,trace,oα,orderX,seed,all⟩ := gen
   have same : J = U := ra_cut_unique_l Z.1 trace
     ⟨fun x xu => ⟨sx.2.1 x xu,xu⟩,fun _ _ h => h⟩
@@ -92,12 +90,12 @@ theoremₛ Dj_lift_d.mouse_cover_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardin
     apply (pre x).mpr
     rcases (seed x).mp hx with xr | rfl
     · have xe := g.height.transitive r re x xr
-      chaseₛ
-    · exact ⟨q,qf,pq⟩
+      balance via []
+    · balance via []
   refine ⟨H,core,size,?_⟩
   intro i ie y iy
   have edge := agree ie iy
-  obtain_dep ⟨v,vf,iv⟩ := (pre i).mp (all.2.2 _ seedG pull i (map.inject.1.input_mem_of_pairMember edge))
+  obtain_dep ⟨v,vf,iv⟩ := (pre i).mp (all.2.2 _ seedG pull i (by chaseₛ))
   chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

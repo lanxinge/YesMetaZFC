@@ -67,7 +67,7 @@ theoremₛ kp_function_image_l {F} (f : M.IsSetFunction (kp_pair_l K) F) :
     obtain ⟨c, d, ec, rfl, cd⟩ := kp_edge_reflect_l K L e hi he f.1 xz
     have eq := hi ec
     subst c
-    exact congrArg e (f.2 a b d ab cd)
+    balance [congrArg, f.2]
 
 theoremₛ kp_function_from_to_image_l {F A B} (f : M.IsSetFunctionFromTo (kp_pair_l K) F A B) :
     N.IsSetFunctionFromTo (kp_pair_l L) (e F) (e A) (e B) := by
@@ -85,7 +85,7 @@ theoremₛ kp_injection_image_l {F A B} (f : M.IsSetInjectionFromTo (kp_pair_l K
   obtain ⟨b, d, rfl, eq, bd⟩ := kp_edge_reflect_l K L e hi he f.1.1.1 yz
   have eq' := hi eq
   subst d
-  exact congrArg e (f.2 a b c ac bd)
+  balance [congrArg, f.2]
 
 theoremₛ kp_bijection_image_l {F A B} (f : M.IsSetBijectionFromTo (kp_pair_l K) F A B) :
     N.IsSetBijectionFromTo (kp_pair_l L) (e F) (e A) (e B) := by

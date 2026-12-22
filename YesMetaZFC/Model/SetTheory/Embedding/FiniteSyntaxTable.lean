@@ -55,15 +55,14 @@ theoremₛ sft_language_iff_l (prod : M.IsCartesianProduct I P ω ω) (ops : M.I
     · rintro ⟨n,F,r,tag,prog,rn⟩
       have fn : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi => by
         obtain_dep ⟨u,iu⟩ := (prog.2.1.2.2 i).mp hi
-        exact ⟨u,sfm_node_mem_l I Z hw prod ops (hw.transitive k n prog.1 i hi) (prog.2.2 i u iu),iu⟩⟩
+        exact ⟨u,(fillₛ sfm_node_mem_l via [hw.transitive k n prog.1 i hi, prog.2.2 i u iu]),iu⟩⟩
       have fj := (space F).mpr ⟨n,prog.1,fn⟩
       obtain_dep ⟨b,bw,bd⟩ := sbound_exists_l I Z hw prog
       exact ⟨(pairs a).mpr ⟨F,fj,r,hw.transitive k n prog.1 r rn,tag⟩,n,prog.1,F,fj,r,rn,b,bw,tag,
         fb_program_of_l k prog bw bd (fn0_of_function_l k fn)⟩
   constructor
   · rintro ⟨_,_,_,_,sub,read⟩ a
-    exact Iff.trans ⟨fun h => ⟨sub _ h,(read a (sub _ h)).mp h⟩,fun ⟨ae,t⟩ => (read a ae).mpr t⟩
-      (equivalence a)
+    balance [Iff.trans]
   · intro codes
     have yes a := (codes a).trans (equivalence a).symm
     exact ⟨prod,ops,(sft_fseq_iff_l Z hw).mpr space,pairs,fun a h => ((yes a).mp h).1,
@@ -73,6 +72,6 @@ theoremₛ Sft_map_d.read_l (h : Sft_map_d k ω X A Y B j D) : Spred_emb_d I ω 
   obtain_dep ⟨P,_,L,_,J,_,E,_,C,_,_,_,lang,table⟩ := h
   have space := (sft_fseq_iff_l Z hw).mp lang.2.2.1
   have codes := (sft_language_iff_l Z hw lang.1 lang.2.1 space lang.2.2.2.1).mp lang
-  exact table.read_l Z hw lang.1 lang.2.1 codes
+  balance [table.read_l, lang.1, lang.2.1]
 
 end YesMetaZFC.SetTheory.Internal

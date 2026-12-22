@@ -32,9 +32,9 @@ theoremₛ ng_indexed_lift_l {ω δ F G X u w C T S D K L N i q}
     ∃ Y Z v c A d H : (E).Domain,
       (∀ x, x ∈ Y ↔ Ng_mem_d M B R B U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R B U N x) ∧
       (E).IsOmega v ∧ Smem_d J c Y A ∧ Ssub_d J c d Y A Z H ∧ Selem_d J v c d := by
-  obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B X
-  obtain_dep ⟨K', hK', hk', hcK⟩ := ng_joint_slice_l hZF hω hS hD hK hF hG hk hi (hNX i hiN) hB hR hμ
-  obtain_dep ⟨L', hL', hl', hcL⟩ := ng_joint_slice_l hZF hω hS hD hL hF hG hl hi (hNX i hiN) hB hR hμ
+  obtainₛ μ from ng_name_exists_l M hZF B X
+  obtain_dep ⟨K', hK', hk', hcK⟩ := fillₛ ng_joint_slice_l via [hk, hNX i hiN]
+  obtain_dep ⟨L', hL', hl', hcL⟩ := fillₛ ng_joint_slice_l via [hl, hNX i hiN]
   exact fillₛ ng_elementary_l via [hcK N hiN hKN, hcL N hiN hLN]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -76,7 +76,7 @@ theoremₛ ng_closed_lift_l {ω χ H δ F G N w i q} (hb : U b) (hω : M.IsOmega
     ng_indexed_lift_l O hZF hU hb hω hun huN hw hC hT hS hD hP hQ hF hG hp hq'
       hNX hNP hNQ hi hiN hiB hiR hm hq
   obtain_dep ⟨e, hval, hmem, hinj⟩ := check_map_l O hZF hU hb
-  obtain_dep ⟨hreg, hH'⟩ := h_generic_l O hZFC hU hω hχ hωχ hH hBH hb e hinj hmem hval hY
+  obtain_dep ⟨hreg, hH'⟩ := fillₛ h_generic_l via []
   obtain_dep ⟨Z', v', hZ', hv', hz'⟩ := ng_countable_l O hZF hU hω hn
   have heZ : Z' = Z := (extension_ext_l O hZF hU).eq_of_same_members _ _
     (fun x => (hZ' x).trans (hZ x).symm)

@@ -50,7 +50,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
           ∃ ny : Nonempty {y // M.mem y Y}, (rt_model_l Y ny).Models ZFC := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨X,_,cutX,c,R,U,H,e,_,_,T,_,_,Cf,Qf,_,_,Tf,J,_,_,Δ,src,weak,family,bp,ind,tr,sub,seed,nx,s,
-    sS,all,zX,small,measure,large,en,inc,levels,ready,long,_⟩ := cl_real_measured_l CM hw real single tc meas
+    sS,all,zX,small,measure,large,en,inc,levels,ready,long,_⟩ := fillₛ cl_real_measured_l via []
   have z := ZFC.models_zf_l zX
   have ord := meas.1.1
   have cap := measure.ultra.1.1 H large
@@ -73,9 +73,9 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
   have oRange x : M.mem x O ↔ M.IsOrdinal x ∧ ∃ a, Rd_entry_d a x k := by
     refine (os x).trans (and_congr_right fun _ => ⟨?_,?_⟩)
     · rintro ⟨a,ax⟩
-      obtain_dep ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
-      exact ⟨b,(chart b x).mpr ⟨a,ab,ax⟩⟩
-    · chaseₛ
+      chaseₛ [iso.function, (quo.values.bound_l ax).1] at a as ⟨b,_,ab⟩
+      balance via []
+    · balance via []
   obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l Z kf km ordK oa reg.isCardinal.1 cut oRange gb gm
   have lift a (ha : M.mem a K) : ∃ b, M.mem b H ∧ Rd_entry_d a b k := by
     chaseₛ
@@ -90,8 +90,8 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
     ⟨Cf,Qf,Tf,family.codes,family.params,family.labels,family.domain⟩,club,jb.1.1,normal.1,bpC.1,bpC.2⟩
   have sized β a ν (bl : M.IsLimitOrdinal β) (edge : Rd_entry_d β a j) (inf : M.IsInfiniteCardinal I ω ν)
       (bν : M.CardinalLessOrEqual I β ν) : M.CardinalLessOrEqual I a ν := by
-    obtain_dep ⟨f,hf⟩ := small
-    obtain_dep ⟨g,hg⟩ := inf.2
+    obtainₛ f from small
+    obtainₛ g from inf.2
     exact budget β a ν bl edge inf (ZF.exists_compositionInjection Z I hf hg) bν
   have windows := ep_ordinal_windows_l Z reg.isCardinal.1 δκ inc res gb gm js jb short
   refine_pack ⟨Δ,C,K,j,X,k,long,at₀,ad ▸ lev,ad ▸ cut,jb,normal,club,sized,?_,
@@ -125,7 +125,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
       ycut oR hb (fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2)
     have sized' ν (inf : M.IsInfiniteCardinal I ω ν) (bν : M.CardinalLessOrEqual I β ν) :
         M.CardinalLessOrEqual I Y ν := by
-      obtainₛ p, ip, _ := ⟪invₛ(E')⟫ via eb'
+      obtainₛ p, ip, _ := ⟪invₛ(E')⟫
       obtain_dep ⟨r,ir⟩ := bν
       obtain ⟨s,is₀⟩ := small
       obtain_dep ⟨w,iw⟩ := inf.2
@@ -136,7 +136,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
       have fk : M.IsSetInjectionFromTo I k' Y W := ⟨⟨kf'.1.1,kf'.1.2.1,fun u hu =>
         (kf'.1.2.2 u hu).imp fun y hy => ⟨(wr y).mpr ((range' y).mp ⟨u,hy.2⟩),hy.2⟩⟩,kf'.2⟩
       balance [ZF.exists_compositionInjection Z]
-    have βδ := jb.1.1.input_mem_of_pairMember βa
+    chaseₛ as βδ : M.mem β δ
     obtainₛ t, ts := ⟪j ↾ β⟫ using I
     have tf := ts.isSetFunctionFromTo jb.1.1 (reg.isCardinal.1.transitive β βδ)
     obtainₛ L₀, lr := ⟪ranₛ(t)⟫
@@ -151,7 +151,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
       obtain_dep ⟨i,hi,iu⟩ := tb.2 u hu
       obtain_dep ⟨y,iy,yu⟩ := (js i u).mp ((ts.2 i u).mp iu).2
       have ie := ((res.2 i y).mp iy).2
-      have yH := en.1.1.output_mem_of_pairMember ie
+      chaseₛ as yH : M.mem y H
       have yb := inc.2 i (en.1.1.input_mem_of_pairMember ie) β (en.1.1.input_mem_of_pairMember ((res.2 β b).mp βb).2)
         hi y b ie ((res.2 β b).mp βb).2
       have yp := (ps y).mpr ⟨gb.1.1.input_mem_of_pairMember yu,yb⟩

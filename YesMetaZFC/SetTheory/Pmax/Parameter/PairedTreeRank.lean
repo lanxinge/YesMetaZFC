@@ -56,11 +56,11 @@ theoremₛ ka_branch_prefix_l {ω P Q s t n f g x}
     Ka_match_d ω P Q n s t := by
   refine ⟨fn0_of_function_l kp fs,fn0_of_function_l kp ft,?_⟩
   intro i hi
-  obtain_dep ⟨p,hp,ip⟩ := fs.2.2 i hi
-  obtain_dep ⟨q,hq,iq⟩ := ft.2.2 i hi
+  chaseₛ [fs] at i as ⟨p,hp,ip⟩
+  chaseₛ [ft] at i as ⟨q,hq,iq⟩
   have add {h v a b} (sub : M.MemberSubset h v) : Rd_entry_d a b h → Rd_entry_d a b v :=
     fun ⟨r,c,hr⟩ => ⟨r,c,sub r hr⟩
-  obtain_dep ⟨a,ha,ia⟩ := xf.1.2.2 i (ff.input_mem_of_pairMember (add sf ip))
+  chaseₛ [xf.1] at i as ⟨a,ha,ia⟩
   obtain_dep ⟨p',b,ip',pb⟩ := (xf.2 i a).mp ia
   obtain_dep ⟨q',c,iq',qc⟩ := (xg.2 i a).mp ia
   have ep := ff.1.2 i p' p ip' (add sf ip)
@@ -115,7 +115,7 @@ private theoremₛ ka_prefix_extension_l {ω P Q F G T U p r r'}
       exact (Z.1.eq_of_same_members i n e).symm ▸ nm)
   obtainₛ s', rs := ⟪s₃ ↾ j⟫ using I
   obtainₛ t', rt := ⟪t₃ ↾ j⟫ using I
-  have next := last.prefix_l Z rs rt jm
+  haveₛ next := last.prefix_l via []
   have fs' := fn0_function_l kp next.1
   have ft' := fn0_function_l kp next.2.1
   have ssub := (ds_restrict_iff_l I fs' (fn0_function_l kp last.1).1).mp rs
@@ -160,23 +160,23 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
     r,ra,o,oT,o,oU,s,st,t,tu,pt,rpair,empty.1,empty.2⟩
   obtain_dep ⟨H,fh,zero,chain⟩ := dc B E p root (fun q hq => by
     obtain_dep ⟨q',hq',e⟩ := pruned q hq
-    exact ⟨q',hq',(edges q q').mpr ⟨hq,hq',e⟩⟩)
+    balance via [])
   obtainₛ X, xprod := ⟪T × U⟫ using I
   have into b (hb : M.mem b B) : M.mem b X := by
     balance via [(nodes b).mp ((member b).mp hb).1, xprod]
-  have hx := fn0_function_l kp ((fn0_of_function_l kp fh).retarget_l (fun i b ib => into b (fh.output_mem_of_pairMember ib)))
+  have hx := fn0_function_l kp ((fn0_of_function_l kp fh).retarget_l (fun i b ib => into b (by chaseₛ)))
   obtain_dep ⟨d,ld⟩ := tp_left_l I Z xprod
   obtain_dep ⟨J,fJ,hJ⟩ := ZF.fseq_compose_l I Z ld.1 hx
   obtain_dep ⟨K,fK,hK⟩ := tp_right_l I Z xprod hx
   have views {b s t i} (ib : Rd_entry_d i b H) (bst : KPair_d M b s t) :
       Rd_entry_d i s J ∧ Rd_entry_d i t K :=
-    ⟨(hJ.2 i s).mpr ⟨b,ib,(ld.2 b s).mpr ⟨hx.output_mem_of_pairMember ib,t,bst⟩⟩,
+    ⟨(hJ.2 i s).mpr ⟨b,ib,(ld.2 b s).mpr ⟨by chaseₛ,t,bst⟩⟩,
       (hK i t).mpr ⟨b,s,ib,bst⟩⟩
   have next_both {i j : M.Domain} (ij : M.SuccessorOf j i) (iw : M.mem i ω) (jw : M.mem j ω) :
       ∃ s t v w, Rd_entry_d i s J ∧ Rd_entry_d i t K ∧ Rd_entry_d j v J ∧ Rd_entry_d j w K ∧
         Step_d I ω s v ∧ Step_d I ω t w := by
-    obtain_dep ⟨b,_,ib⟩ := fh.2.2 i iw
-    obtain_dep ⟨c,_,jc⟩ := fh.2.2 j jw
+    chaseₛ [fh] at i as ⟨b,_,ib⟩
+    chaseₛ [fh] at j as ⟨c,_,jc⟩
     obtain_dep ⟨s,st,t,tu,v,vt,w,wu,bst,cvw,sv,tw⟩ := ((edges b c).mp (chain i j b c ij ib jc)).2.2
     exact_pack ⟨s,t,v,w,(views ib bst).1,(views ib bst).2,(views jc cvw).1,(views jc cvw).2,
       by balance [Iff.mp, tb_step_l, tree.1] ,
@@ -191,7 +191,7 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
       (space : Fseq_space_d I ω X F)
       (pref : ∀ n s, Rd_entry_d n s H → M.IsSetFunctionFromTo I s n X ∧ M.MemberSubset s f) : Branch_d F T f :=
     (tree_branch_l I Z hw space ff).mpr fun n nw => by
-      obtain_dep ⟨s,st,ns⟩ := fh.2.2 n nw
+      chaseₛ [fh] at n as ⟨s,st,ns⟩
       exact ⟨s,st,(ds_restrict_iff_l I (pref n s ns).1 ff.1).mpr (pref n s ns).2⟩
   obtain_dep ⟨e,left⟩ := tp_left_l I Z pair
   obtain_dep ⟨x,_,fx⟩ := ZF.fseq_compose_l I Z left.1 ff
@@ -199,7 +199,7 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
   have both i (hi : M.mem i ω) : ∃ p q a b c, Rd_entry_d i p f ∧ Rd_entry_d i q g ∧
       KPair_d M p a b ∧ KPair_d M q a c := by
     obtain_dep ⟨j,sj,jω⟩ := hw.1.2 i hi
-    obtain_dep ⟨b,hb,jb⟩ := fh.2.2 j jω
+    chaseₛ [fh] at j as ⟨b,hb,jb⟩
     obtain_dep ⟨s,_,t,_,n,_,code,sync⟩ := (nodes b).mp ((member b).mp hb).1
     obtain_dep ⟨js,jt⟩ := views jb code
     have eq := (fn0_function_l kp sync.1).2.1.eq Z.1 (pf j s js).1.2.1
@@ -211,12 +211,12 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
   refine ⟨x,⟨f,ff,by balance [branch] ,xf⟩,⟨g,fg,by balance [branch] ,xf.1,fun i a => ?_⟩⟩
   constructor
   · intro ia
-    obtain_dep ⟨p,q,a',b,c,ip,iq,pb,qc⟩ := both i (xf.1.input_mem_of_pairMember ia)
+    obtain_dep ⟨p,q,a',b,c,ip,iq,pb,qc⟩ := both i (by chaseₛ [xf.1])
     obtain_dep ⟨p',b',ip',pb'⟩ := (xf.2 i a).mp ia
     have e := ff.1.2 i p' p ip' ip
     exact ⟨q,c,iq,(kpair_injective_l M pb (e ▸ pb')).1 ▸ qc⟩
   · rintro ⟨q,c,iq,qc⟩
-    obtain_dep ⟨p,q',a',b,c',ip,iq',pb,qc'⟩ := both i (fg.input_mem_of_pairMember iq)
+    obtain_dep ⟨p,q',a',b,c',ip,iq',pb,qc'⟩ := both i (by chaseₛ)
     have e := fg.1.2 i q' q iq' iq
     exact (xf.2 i a).mpr ⟨p,b,ip,(kpair_injective_l M (e ▸ qc') qc).1 ▸ pb⟩
 
@@ -242,8 +242,8 @@ theoremₛ ka_paired_rank_l ..
     balance [no] via [ka_paired_branch_l Z hw dc pair space space' tree tree' nodes sub ne next]
   obtain_dep ⟨α,H,oα,fn,onto,rank⟩ := wr_exists_l I Z good
   exact_pack ⟨D,α,H,nodes,oα,fn,onto,fun p q a b pa qb e =>
-    ((rank.2.2 p a pa).2 b).mpr ⟨q,b,fn.input_mem_of_pairMember qb,
-      (edges q p).mpr ⟨fn.input_mem_of_pairMember qb,fn.input_mem_of_pairMember pa,e⟩,qb,.inl rfl⟩⟩
+    ((rank.2.2 p a pa).2 b).mpr ⟨q,b,by chaseₛ,
+      (edges q p).mpr ⟨by chaseₛ,by chaseₛ,e⟩,qb,.inl rfl⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PairedTreeRank

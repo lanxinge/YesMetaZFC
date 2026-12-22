@@ -50,7 +50,7 @@ theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   intro A f hA hf fn reg
   let ξ : Fin 2 → M.Domain := Fin.cases A (fun _ => f)
   obtain_dep ⟨B, W, hB, tb, hDB, _, tw, b, inside⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ
-    (Fin.cases ((pred A).mp hA).1 (fun _ => hf))
+    (by rowₛ [((pred A).mp hA).1])
   obtain_dep ⟨L, hL, fib⟩ := rt_fibers_l k cl.1 hB tb
   obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U B
   obtain_dep ⟨Q, hq⟩ := ra_cut_exists_l k U L
@@ -59,16 +59,14 @@ theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   obtain_dep ⟨P₁, _, p'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
   obtain_dep ⟨Q₁, _, q'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hQ
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases B (Fin.cases P (fun _ => Q))), fun _ => D⟩
-  let η : Env M 4 := ⟨Fin.cases d (Fin.cases W (Fin.cases P₁ (fun _ => Q₁))), fun _ => d⟩
+  let η := envₛ[d, W, P₁, Q₁]
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF
     (dj_local_normal_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-    (dj_local_normal_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η
-    (Fin.cases hD (Fin.cases hB (Fin.cases hP (fun _ => hQ))))
-    (Fin.cases hd (Fin.cases b (Fin.cases p' (fun _ => q'))))
-  have src := dj_local_normal_l k (ja_value_trans_l K hX) tb hB hDB hL hU hn fib hp hq
+    (dj_local_normal_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η (by rowₛ) (by rowₛ)
+  haveₛ src := dj_local_normal_l via [ja_value_trans_l K hX]
   have tar : Dj_local_normal_d d W P₁ Q₁ := (dj_local_normal_sat_l Z.1 η _ _ _ _).mp
     (tr.mp ((dj_local_normal_sat_l Z.1 ρ _ _ _ _).mpr src))
-  have A₁ := (dj_real_trace_l Z oa hX hD hU hG h hr hF pred b p' hp (inside 0)).mp hA
+  have A₁ := (fillₛ dj_real_trace_l via [inside 0]).mp hA
   have range i y (hy : Rd_entry_d i y f) := (rd_entry_transitive_l tw (inside 1) hy).2
   have fn' : Fn0_d d W f := by
     refine ⟨?_, ?_, fun i hi y hy v hv iy iv => fn.2.2 i hi y (fn.bound_l iy).2 v (fn.bound_l iv).2 iy iv⟩

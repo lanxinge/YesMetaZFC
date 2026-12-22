@@ -12,7 +12,7 @@ open Definitional.Project
 universe u v w
 
 /-- 把 n 个存在见证依次加入原 AST，回调同时获得全部原槽与见证槽。 -/
-noncomputable def st_bind_m {a d : Nat} : (n : Nat) →
+noncomputable defₛ st_bind_m {a d} : (n : Nat) →
     (∀ b, (Fin d → Term b) → (Fin n → Term b) → Formula a b) → Formula a d
   | 0, body => body d Term.bound Fin.elim0
   | n+1, body => .existsE (st_bind_m n
@@ -52,7 +52,7 @@ theoremₛ st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
           funext i
           refine Fin.cases ?_ (fun _ => rfl) i
           exact hp 0
-        exact h.trans (eq ▸ Iff.rfl))
+        balance [h.trans])
     constructor
     · rintro ⟨x, hx⟩
       balance via [(step x).mp hx]
@@ -60,10 +60,10 @@ theoremₛ st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
       apply Exists.intro (w 0)
       apply (step (w 0)).mpr
       refine ⟨fun i => w i.succ, ?_⟩
-      have eq : Fin.cases (w 0) (fun i => w i.succ) = w := funext (Fin.cases rfl (fun _ => rfl))
+      have eq : Fin.cases (w 0) (fun i => w i.succ) = w := by rowₛ
       exact eq.symm ▸ hw
 
-noncomputable def st_conj_m {a d : Nat} : {n : Nat} → (Fin n → Formula a d) → Formula a d
+noncomputable defₛ st_conj_m {a d} : {n : Nat} → (Fin n → Formula a d) → Formula a d
   | 0, _ => .truth
   | _+1, p => .conj (p 0) (st_conj_m (fun i => p i.succ))
 
@@ -99,7 +99,7 @@ theoremₛ st_label_exists_l (hZF : M.Models ZF) {ω c X u C S T D K}
     (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) :
     ∃ l : St_label_m I ω T, l.arity = n ∧ HEq l.formula φ := by
   obtain_dep ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
-  obtain_dep ⟨t, ht⟩ := I.total a i
+  obtainₛ t from I.total a i
   obtain_dep ⟨m, F, r, v, ha, hv, hi, compile⟩ := code
   have hT := (h.labels t).mpr ⟨a, (h.codes a).mpr ⟨m, F, r, ha⟩, i, num_mem_l hZF.1 hω hi, ht⟩
   exact ⟨⟨n, φ, hφ, ⟨t, hT⟩, a, i, ht, m, F, r, v, ha, hv, hi, compile⟩, rfl, HEq.rfl⟩
@@ -124,7 +124,7 @@ theoremₛ st_eval_rename_l {ω T K : M.Domain} (he : Extensional M) (hk : M.IsS
   exact wt_eval_subst_l I he hk (ρ ∘ f) ρ (fun i => .gen (f i)) _ (fun _ _ => rfl) x
 
 /-- 纯源公式模板；u 与 x 始终是调用者指定的源语言项。 -/
-noncomputable def st_term_m {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_label_m I ω T)) :
+noncomputable defₛ st_term_m {ω T : M.Domain} {G : Type v} (t) :
     {d : Nat} → (G → Term d) → Term d → Term d → Formula 0 d :=
   match t with
   | .gen a => fun v _ x => st_eq_m x (v a)
@@ -157,8 +157,8 @@ private theoremₛ st_value_free_l {N : Structure.{u}} {n : Nat} (φ)
   exact or_congr (unique x) (and_congr (not_congr (exists_congr unique)) Iff.rfl)
 
 /-- 标准项在任意外延源中的求值由标签自带的原公式解释。 -/
-noncomputable def St_term_native_d {N : Structure.{u}} {ω T : M.Domain} {G : Type v}
-    (v : G → N.Domain) (z : N.Domain) :
+noncomputable defₛ St_term_native_d {N : Structure.{u}} {ω T : M.Domain} {G : Type v}
+    (v : G → N.Domain) (z) :
     Wt_term_m G (St_label_m I ω T) → N.Domain → Prop
   | .gen a, x => x = v a
   | .app l n t, x => ∃ w : Fin n → N.Domain,
@@ -206,7 +206,7 @@ set_predicate St_term_eq_d / st_term_eq_m (v:index[G] u) in N at_stage 0 using I
 /-- 成员公式在两个实际项值之间直接使用源语言的 ∈。 -/
 set_predicate St_term_mem_d / st_term_mem_m (v:index[G] u) in N at_stage 0 using I
     satisfies st_term_mem_native_sat_l :=
-  ⟪∃ x, ∃ y, st_term_native_sat_l[ω,T,s] (v,u,x) ∧ st_term_native_sat_l[ω,T,t] (v,u,y) ∧ x ∈ y⟫
+  ⟪∃ x y, st_term_native_sat_l[ω,T,s] (v,u,x) ∧ st_term_native_sat_l[ω,T,t] (v,u,y) ∧ x ∈ y⟫
 
 end
 
@@ -237,9 +237,9 @@ theoremₛ St_label_m.apply_l (l : St_label_m I ω T) {n} (w : Fin n → (N).Dom
   obtain_dep ⟨a, i, label, code⟩ := l.code
   constructor
   · intro hx
-    obtain_dep ⟨s, hs⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun j => (w j).val)
-    obtain_dep ⟨p, hp⟩ := I.total l.entry.val s
-    obtain_dep ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) n
+    obtainₛ s from wt_seq_exists_l I (ZF.modelsKP hZF) (fun j => (w j).val)
+    obtainₛ p from I.total l.entry.val s
+    obtainₛ b from num_exists_l (ZF.modelsKP hZF) n
     have hd := (hK.domain p).mpr ⟨l.entry.val, l.entry.property, s,
       (hK.params s).mpr ⟨b, num_mem_l hZF.1 hω hb, hs.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)⟩, hp⟩
     exact ⟨s, p, hs, hp, (hK.value_l I label hp).mpr

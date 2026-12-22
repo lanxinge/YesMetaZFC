@@ -27,7 +27,7 @@ theoremₛ Ra_mseeds_d.short_l (h : Ra_mseeds_d s q N j A) (ij : M.MemberSubset 
     Ra_mseeds_d s q N i A := ⟨h.1,h.2.1,fun r ri => h.2.2 r (ij r ri)⟩
 
 theoremₛ Ra_mspan_d.mono_l (a : Ra_mspan_d W P n s q N i A)
-    (c : Ra_mspan_d W P n s q N j C) (ij : M.MemberSubset i j) : M.MemberSubset A C :=
+    (c : Ra_mspan_d W P n s q N j C) (ij) : M.MemberSubset A C :=
   a.2.2 _ (c.1.short_l ij) c.2.1
 
 variable (Z : M.Models ZF)
@@ -50,11 +50,10 @@ theoremₛ Ra_measured_m.span_l (seed : Ra_mseeds_d s q N i W) :
   rcases ((read x).mp xs).2 with a | rfl | ⟨j,ji,jx⟩
   · exact c.1 x a
   · exact c.2.1
-  · exact c.2.2 j ji x jx
+  · balance [c.2.2]
 
 theoremₛ Ra_mspan_d.successor_l (nw : M.mem n ω) (ws : M.MemberSubset ω s)
-    (fn : Fn0_d l d N) (a : Ra_mspan_d W P n s q N i A)
-    (c : Ra_mspan_d W P n s q N j C) (ij : M.SuccessorOf j i)
+    (fn : Fn0_d l d N) (a c) (ij : M.SuccessorOf j i)
     (iz : Rd_entry_d i z N) (xc : M.mem x C) :
     ∃ p, M.mem p A ∧ ∃ F, Rd_entry_d n F P ∧ Ra_section_d W F p z x := by
   obtain_dep ⟨D,ad,zd,cl,read⟩ := a.2.1.adjoin_l Z t nw
@@ -63,9 +62,9 @@ theoremₛ Ra_mspan_d.successor_l (nw : M.mem n ω) (ws : M.MemberSubset ω s)
     refine c.2.2 _ ⟨fun u us => ad _ (a.1.1 u us),ad _ a.1.2.1,?_⟩ cl
     intro u uj w uw
     rcases (ij u).mp uj with ui | eq
-    · exact ad _ (a.1.2.2 _ ui _ uw)
+    · balance [a.1.2.2]
     obtain rfl := Z.1.eq_of_same_members _ _ eq
     exact (fn0_function_l k fn).1.2 _ _ _ iz uw ▸ zd
-  exact read x (cd x xc)
+  balance [read]
 
 end YesMetaZFC.SetTheory.InnerModel

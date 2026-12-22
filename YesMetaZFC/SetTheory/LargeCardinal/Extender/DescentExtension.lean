@@ -52,7 +52,7 @@ theoremₛ Ew_sample_d.extend_l (tx : M.TransitiveSet X) (agree : Ra_agree_d d V
   have final := co sample.low_cofinal
   have low : Ra_image_union_d τ L V₀ := fun x => ⟨fun xv => by
     obtain_dep ⟨u,v,uv,xv⟩ := final x xv
-    exact ⟨u,small.inject.1.input_mem_of_pairMember uv,v,uv,xv⟩,
+    chaseₛ [small.inject] ,
     fun ⟨_,_,_,uv,xv⟩ => tw _ (small.inject.1.output_mem_of_pairMember uv) _ xv⟩
   obtain_dep ⟨α,oa,lu⟩ := sample.level
   obtain_dep ⟨b,ob,ll⟩ := sample.low_level
@@ -64,26 +64,25 @@ theoremₛ Ew_sample_d.extend_l (tx : M.TransitiveSet X) (agree : Ra_agree_d d V
     sample.hull.recover_l Z hw oa lu sample.map high tx ne
   obtain_dep ⟨S₀,seq₀⟩ := ZF.fseq_space_exists_l I Z hw d₀
   obtain_dep ⟨F₀,fam₀⟩ := es_family_exists_l I Z hw seq₀ τ δ
-  have seed := fam₀.direct_l Z hw ob ll ne small step seq₀
-  have base₀ := fam₀.supports_l Z hw ob ll ne sample.agree cl.1 small step seq₀
+  haveₛ seed := fam₀.direct_l via []
+  haveₛ base₀ := fam₀.supports_l via [sample.agree, cl.1]
   obtain_dep ⟨G₀,R',raw₀⟩ := ew_raw_l Z hw δ d₀ U F₀
   obtain_dep ⟨t,ident,top,id⟩ := ra_identity_l Z U P
-  obtain_dep ⟨s,inj,res,push⟩ := sample.coordinates_l Z hw tw cw donor dd small triangle id seq₀ fam₀ seq fam
+  obtain_dep ⟨s,inj,res,push⟩ := fillₛ sample.coordinates_l via []
   have ii := (id δ δ).mpr ⟨du,rfl⟩
   obtain_dep ⟨X₀,J₀,j₀,B,σ,col₀,_,left,cu,motion,sq,map,comm⟩ :=
     raw₀.shift_to_l Z hw oa lu base₀ ident ii (fun _ h => h) inj push raw oa lu du base col diag
   -- 低名字全部按 g 求值，故 σ 的限制没有多余的点，也没有遗漏。
   have extend {x y} (xy : Rd_entry_d x y g) : Rd_entry_d x y σ := by
-    obtain_dep ⟨p,px⟩ := (Ra_image_union_d.denote_l Z hw ob ll small step sample.agree.small low
-      (donor.inject.1.input_mem_of_pairMember xy)).2
+    obtain_dep ⟨p,px⟩ := (fillₛ Ra_image_union_d.denote_l via
+      [sample.agree.small, donor.inject.1.input_mem_of_pairMember xy]).2
     have np : Ew_node_d ω δ d₀ L p := by
       obtain_dep ⟨n,a,f,tag,name,_⟩ := px
       exact ⟨n,a,f,tag,name⟩
     have at' := (raw₀.low_l Z hw ob ll sample.agree oa lu base₀ col₀ small step seed
       (fam₀.trace_l Z seq₀ L) np).mpr px
     obtain_dep ⟨q,qg,pq⟩ := motion.1.2.1 p (col₀.function.bound_l at').1
-    have out := sample.move_low_l Z hw tw cw donor dd triangle id res inj px xy
-      ((raw.node _).mp qg) (motion.2 pq)
+    haveₛ out := sample.move_low_l via [(raw.node _).mp qg, motion.2 pq]
     exact (sq _ _).mpr ⟨p,q,at',pq,(read _ _).mpr out⟩
   have rest : M.IsRestrictionOf I g σ V₀ := by
     refine ⟨donor.inject.1.1.1,fun x y => ⟨fun h => ⟨donor.inject.1.input_mem_of_pairMember h,extend h⟩,?_⟩⟩
@@ -111,9 +110,9 @@ theoremₛ Ew_sample_d.extend_l (tx : M.TransitiveSet X) (agree : Ra_agree_d d V
     obtain_dep ⟨u,uz⟩ := sub x z xz
     exact ⟨u,z,uz,yz⟩
   obtain_dep ⟨_,A₀,_,_,lev,_,fin⟩ := left.passive_l Z hw oa lu col₀.transitive cu ⟨δ,du⟩
-  have pass := map.trace_square_l Z sample.level cl top fin cu sample.passive comm
-  have enum := sample.agree.small.image_l Z small final step
-  have same := agree.pull_l Z tw enum donor old dd map rest
+  haveₛ pass := map.trace_square_l via [sample.level, sample.passive]
+  haveₛ enum := sample.agree.small.image_l via [step]
+  haveₛ same := agree.pull_l via []
   obtain_dep ⟨u,δu,ud⟩ := (factor _ _).mp high
   exact ⟨X₀,A₀,σ,j₀,⟨lev,map,pass,outer,rest,same⟩,left,fin,cu,
     map.inject.2 _ _ _ ud (extend dd) ▸ δu,factor⟩

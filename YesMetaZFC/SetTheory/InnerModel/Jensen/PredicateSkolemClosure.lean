@@ -29,10 +29,10 @@ theoremₛ bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
   have read (y : {x // M.mem x X}) :
       Formula.satisfies (η.push y) (pr_base_m φ.code.erase) ↔ φ.denote ρ y.val := by
     rw [pr_base_sat_l I k model (ja_value_trans_l K lx) _ _ φ.delta0,UnarySchema.denote_iff]
-    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))
+    exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
   obtain_dep ⟨y,yh,sat⟩ := h.host_witness_l Z hw oa lx og ord model (fun _ _ => Iff.rfl) uh
     (.bounded (.pure φ.delta0)) (pr_base_closed_l _ φ.code.closed) η par ⟨⟨x,xx⟩,(read _).mpr ok⟩
-  exact ⟨y.val,yh,(read y).mp sat⟩
+  balance via []
 
 end Ra_sw_closed_d
 
@@ -48,12 +48,12 @@ theoremₛ ja_small_closed_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I �
     (us : M.mem u S) (sm : M.CardinalLessOrEqual I S κ) :
     ∃ H, M.MemberSubset S H ∧ M.MemberSubset H X ∧ Ra_closed_d A H ∧ M.CardinalLessOrEqual I H κ := by
   obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A X
-  have lv := ja_value_trace_l K oa lx cut
+  haveₛ lv := ja_value_trace_l via [K]
   obtain_dep ⟨e,R,model⟩ := spred_exists_l I Z ⟨u,sx u us⟩ (fun x h => (cut.1 x h).1)
   obtain_dep ⟨γ,L,H,og,ord,h⟩ := ra_sw_hull_exists_l Z oa hw lv sx
   obtain_dep ⟨_,_,_,_,fn,_,_,_,_,_,_,closed⟩ := h.chain_l Z hw og ord
   have cl := (h.2.1.relative_l Z hw oa lv model og ord (h.1 u us)).1
-  refine ⟨H,h.1,h.2.1.1,?_,ZFC.fc_hull_bound_l I C hw inf fn inf.2 sm closed⟩
+  refine ⟨H,h.1,h.2.1.1,?_,(fillₛ ZFC.fc_hull_bound_l via [inf.2])⟩
   apply (ra_closed_congr_l (A := V) (B := A) ?_).mp cl
   intro x xh y yx
   exact (ra_cut_iff_l.mp cut y).trans (and_iff_right (ja_value_trans_l K lx x (h.2.1.1 x xh) y yx))

@@ -34,7 +34,7 @@ theoremₛ erase_sat_l {n} (ρ : Env M n) (a X Y : Term n) :
     Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 
 theoremₛ erase_set_l (a X : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a := by
-  obtainₛ Y, hY := ⟪x ∈ X | x ≠ a⟫
+  letₛ Y := ⟪x ∈ X | x ≠ a⟫
   exact ⟨Y, hY⟩
 
 /-- 族中每个成员都含 a 时，删除 a 的像保留该族基数。 -/
@@ -42,7 +42,7 @@ theoremₛ erase_family_l {A a} (ha : ∀ X, M.mem X A → M.mem a X) : ∃ E,
     (∀ Y, M.mem Y E ↔ ∃ X, M.mem X A ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a) ∧
       M.CardinalLessOrEqual I A E := by
   obtainₛ E, hE, F, fn, graph := ⟪X ∈ A ↦ Y | ∀ x, x ∈ Y ↔ x ∈ X ∧ x ≠ a⟫ using I
-  case total => exact fun X _ => erase_set_l hZF a X
+  case total => balance [erase_set_l]
   case unique => exact fun _ _ Y Z h k => hZF.1.eq_of_same_members Y Z fun x => (h x).trans (k x).symm
   refine ⟨E, hE, F, fn, ?_⟩
   intro X Y Z hx hy
@@ -52,22 +52,21 @@ theoremₛ erase_family_l {A a} (ha : ∀ X, M.mem X A → M.mem a X) : ∃ E,
   intro x
   classical
   by_cases hxa : x = a
-  · exact iff_of_true (hxa ▸ ha X hX) (hxa ▸ ha Y hY)
-  · exact ⟨fun hx => ((hYZ x).mp ((hXZ x).mpr ⟨hx, hxa⟩)).1,
-      fun hy => ((hXZ x).mp ((hYZ x).mpr ⟨hy, hxa⟩)).1⟩
+  · balance [iff_of_true]
+  · balance via []
 
 /-- 删除原像 a 后，把原来占用末位 n 的值移到 f(a)。 -/
 theoremₛ delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLessOrEqual I X s)
     (ha : M.mem a X) (hY : ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a) : M.CardinalLessOrEqual I Y n := by
   classical
-  obtain_dep ⟨F, hF⟩ := hX
-  obtain_dep ⟨k, hk, hak⟩ := hF.1.2.2 a ha
+  obtainₛ F from hX
+  chaseₛ [hF] at a as ⟨k, hk, hak⟩
   have in_n {x y} (hy : M.PairMember I x y F) (hn : y ≠ n) : M.mem y n :=
-    ((hs y).mp (hF.1.output_mem_of_pairMember hy)).elim id (fun h => False.elim (hn (hZF.1.eq_of_same_members y n h)))
+    ((hs y).mp (by chaseₛ)).elim id (fun h => False.elim (hn (hZF.1.eq_of_same_members y n h)))
   obtainₛ g₀, fn, edge := ⟪x ∈ Y ↦ y ∈ n | (⟨x, n⟩[_] ∈ F ∧ y = k) ∨ (⟨x, y⟩[_] ∈ F ∧ y ≠ n)⟫ using I
   case total =>
     intro x hx
-    obtain_dep ⟨y, _, hxy⟩ := hF.1.2.2 x ((hY x).mp hx).1
+    chaseₛ [hF] at x as ⟨y, _, hxy⟩
     by_cases hyn : y = n
     · exact ⟨k, (Or.inl ⟨hyn ▸ hxy, rfl⟩)⟩
     · exact ⟨y, (Or.inr ⟨hxy, hyn⟩)⟩
@@ -75,7 +74,7 @@ theoremₛ delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalL
     intro x _ y z hy hz
     rcases hy with ⟨hxn, hyk⟩ | ⟨hxy, hyn⟩ <;>
       rcases hz with ⟨hxn', hzk⟩ | ⟨hxz, hzn⟩
-    · exact hyk.trans hzk.symm
+    · balance [hyk.trans]
     · exact False.elim (hzn (hF.1.1.2 x z n hxz hxn))
     · exact False.elim (hyn (hF.1.1.2 x y n hxy hxn'))
     · balance [hF.1.1.2]
@@ -101,34 +100,34 @@ theoremₛ delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalL
 theoremₛ insert_bound_l {X Y a n s} (hs) (hX : M.CardinalLessOrEqual I X n)
     (hY : ∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) : M.CardinalLessOrEqual I Y s := by
   classical
-  obtain_dep ⟨F, hF⟩ := hX
-  have hn x (hx : M.PairMember I x n F) : False := KP.mem_irrefl_d (ZF.modelsKP hZF) n (hF.1.output_mem_of_pairMember hx)
+  obtainₛ F from hX
+  have hn x (hx : M.PairMember I x n F) : False := KP.mem_irrefl_d (ZF.modelsKP hZF) n (by chaseₛ)
   obtainₛ g₀, fn, edge := ⟪x ∈ Y ↦ y ∈ s | (x = a ∧ y = n) ∨ (x ≠ a ∧ ⟨x, y⟩[_] ∈ F)⟫ using I
   case total =>
     intro x hx
     by_cases he : x = a
     · exact ⟨n, (Or.inl ⟨he, rfl⟩)⟩
-    · obtain_dep ⟨y, _, hy⟩ := hF.1.2.2 x (((hY x).mp hx).resolve_right he)
+    · chaseₛ [hF, (((hY x).mp hx).resolve_right he)] at x as ⟨y, _, hy⟩
       exact ⟨y, (Or.inr ⟨he, hy⟩)⟩
   case unique =>
     intro x _ y z hy hz
     rcases hy with hy | hy <;> rcases hz with hz | hz
-    · exact hy.2.trans hz.2.symm
+    · balance [hy.2.trans]
     · exact False.elim (hz.1 hy.1)
     · exact False.elim (hy.1 hz.1)
-    · exact hF.1.1.2 x y z hy.2 hz.2
+    · balance [hF.1.1.2]
   case bound =>
     intro x y _ hy
     rcases hy with ⟨_, rfl⟩ | ⟨_, hy⟩
     · exact hs.predecessor_mem
-    · exact (hs y).mpr (Or.inl (hF.1.output_mem_of_pairMember hy))
+    · exact (hs y).mpr (Or.inl (by chaseₛ))
   refine ⟨g₀, fn, ?_⟩
   intro x y v e₁ e₂
   obtain ⟨_, hx⟩ := (edge x v).mp e₁
   obtain ⟨_, hy⟩ := (edge y v).mp e₂
   rcases hx with ⟨hxa, hv⟩ | ⟨_, hxv⟩ <;>
     rcases hy with ⟨hya, hv'⟩ | ⟨_, hyv⟩
-  · exact hxa.trans hya.symm
+  · balance [hxa.trans]
   · exact False.elim (hn y (hv ▸ hyv))
   · exact False.elim (hn x (hv' ▸ hxv))
   · balance [hF.2]
@@ -145,12 +144,12 @@ theoremₛ finite_insert_l {ω X Y a} (hω) (hX : Finite_d I ω X)
 
 theoremₛ finite_countable_l {ω X} (hω hX) : M.CardinalLessOrEqual I X ω := by
   obtain_dep ⟨n, hn, F, hF⟩ := hX
-  obtainₛ G, hG := ⟪n ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) n hn)
+  letₛ G := ⟪n ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) n hn)
   balance [exists_compositionInjection]
 
 theoremₛ finite_subset_l {ω X Y} (hX) (hY : M.MemberSubset Y X) : Finite_d I ω Y := by
   obtain_dep ⟨n, hn, F, hF⟩ := hX
-  obtainₛ G, hG := ⟪Y ↪ X⟫ using I via hY
+  letₛ G := ⟪Y ↪ X⟫ using I via hY
   exact ⟨n, hn, exists_compositionInjection hZF I hG hF⟩
 
 /-- 对实际公式的有限集合插入归纳，允许模型内部的非标准有限集合。 -/
@@ -165,13 +164,13 @@ theoremₛ finite_ind_l .. (hω) {k} (φ : UnarySchema k) (ρ : Env M k)
   have hψ n : ψ.denote ρ n ↔ ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X := by
     have henv X : ((ρ.push n).push X).reindex BoundEmbedding.unaryUnderOne = ρ.push X := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I hZF.1, Formula.satisfies_rename, henv]
     rfl
   have hall : ∀ n, M.mem n ω → ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X := by
     apply hω.induction (fun n => ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X)
-    · obtainₛ D, hD := ⟪n ∈ ω | hψ(n)⟫
+    · letₛ D := ⟪n ∈ ω | hψ(n)⟫
       exact ⟨D, hD⟩
     · intro e h0 X ⟨F, hF⟩
       apply he X
@@ -180,9 +179,9 @@ theoremₛ finite_ind_l .. (hω) {k} (φ : UnarySchema k) (ρ : Env M k)
     · intro n hn ih s hs X hX
       classical
       by_cases hx : ∃ a, M.mem a X
-      · obtain_dep ⟨a, ha⟩ := hx
-        obtain_dep ⟨Y, hY⟩ := erase_set_l hZF a X
-        have hYn := delete_bound_l I hZF hs hX ha hY
+      · obtainₛ a from hx
+        obtainₛ Y from erase_set_l hZF a X
+        haveₛ hYn := delete_bound_l via []
         apply hi Y a X ⟨n, hn, hYn⟩ (ih Y hYn)
         intro x
         rw [hY x]
@@ -212,7 +211,7 @@ theoremₛ finite_union_l {ω X Y Z} (hω hX) (hY : Finite_d I ω Y)
   · intro A a C _ ih hC
     apply (hφ C).mpr
     intro D hD
-    obtainₛ T, hT := ⟪A ∪ Y⟫
+    letₛ T := ⟪A ∪ Y⟫
     apply finite_insert_l I hZF hω ((hφ A).mp ih T hT)
     intro x
     rw [hD x, hC x, hT x]
@@ -225,14 +224,14 @@ theoremₛ finite_ordinal_not_le_l .. (hω) :
     ∀ n, M.mem n ω → ∀ m, M.mem m n → ¬ M.CardinalLessOrEqual I n m := by
   let K := ZF.modelsKP hZF
   apply hω.induction (fun n => ∀ m, M.mem m n → ¬ M.CardinalLessOrEqual I n m)
-  · obtainₛ D, hD := ⟪n ∈ ω | ∀ m ∈ n, ¬ Formula.satisfies_cardinalLessOrEqual_iff(n, m)⟫ using I
+  · letₛ D := ⟪n ∈ ω | ∀ m ∈ n, ¬ Formula.satisfies_cardinalLessOrEqual_iff(n, m)⟫ using I
     exact ⟨D, hD⟩
   · exact fun e he m hm => (he m hm).elim
   · intro n hn ih s hs m hm ⟨F, hF⟩
     have sub : M.MemberSubset m n := ((hs m).mp hm).elim
       ((hω.members_areOrdinals K n hn).transitive m) (fun e x h => (e x).mp h)
     obtainₛ _, hsub := ⟪m ↪ n⟫ using I via sub
-    have bound := ZF.exists_compositionInjection hZF I hF hsub
+    haveₛ bound := ZF.exists_compositionInjection via []
     classical
     by_cases hn' : ∃ j, M.mem j n
     · obtain ⟨j, _, hj⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn hn'

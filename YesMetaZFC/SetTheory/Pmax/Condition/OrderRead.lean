@@ -31,7 +31,7 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
   have bound {u i x f} (uA : M.mem u A) (tag : KPair_d M u i x) (if₀ : Rd_entry_d i f F) :
       ∃ c X R, Rd_entry_d i c N ∧ Smdl_d I c X R ∧ M.mem x X ∧ M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := diag.model_l Z ((dom i).mpr ⟨f,if₀⟩)
-    exact_pack ⟨c,X,R,ic,m,(ep_at_read_l nf ic m.1).mp (system.tags.at_l uA tag),(typed i f c X R if₀ ic m).1⟩
+    exact_pack ⟨c,X,R,ic,m,(ep_at_read_l nf ic m.1).mp (system.tags.at_l uA tag),(fillₛ typed via []).1⟩
   obtainₛ (point) r, rf, rs₀ := ⟪u ∈ A ↦ y ∈ Y |
     ∃ i x f, KPair_d(u, i, x) ∧ Rd_entry_d(i, f, F) ∧ Rd_entry_d(x, y, f)⟫ using I
   case value =>
@@ -39,8 +39,8 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
     obtain_dep ⟨i,x,iα,tag,_⟩ := (system.tags.nodes u).mp uA
     obtain ⟨f,if₀⟩ := (dom i).mp iα
     obtain_dep ⟨_,_,_,_,_,xX,ff⟩ := bound uA tag if₀
-    obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x xX
-    refine ⟨y, ff.1.output_mem_of_pairMember xy, ⟨i,x,f,tag,if₀,xy⟩, ?_⟩
+    chaseₛ [ff] at x as ⟨y,_,xy⟩
+    refine ⟨y, by chaseₛ, ⟨i,x,f,tag,if₀,xy⟩, ?_⟩
     chaseₛ [fn, ff.1.1]
   have rs u y : Rd_entry_d u y r ↔ M.mem u A ∧
       ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f :=
@@ -75,24 +75,24 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
     have iα := (dom i).mpr ⟨f,if₀⟩
     obtain_dep ⟨c,X,R,ic,m⟩ := diag.model_l Z iα
     obtain_dep ⟨u,tag⟩ := (I).total i x
-    have xX := (typed i f c X R if₀ ic m).1.1.input_mem_of_pairMember xy
+    have xX := (fillₛ typed via []).1.1.input_mem_of_pairMember xy
     have uA := (system.tags.nodes u).mpr ⟨i,x,iα,tag,(ep_at_read_l nf ic m.1).mpr xX⟩
-    obtain_dep ⟨v,vC,uv⟩ := quot.projection.2.1 u uA
+    chaseₛ [quot.projection] at u as ⟨v,vC,uv⟩
     exact ⟨v,vC,law u v y uv ((rs u y).mpr ⟨uA,i,x,f,tag,if₀,xy⟩)⟩
-  have iso := smap_of_iso_l I Z hw model target bij rel
+  haveₛ iso := smap_of_iso_l via []
   have via u y : Rd_entry_d u y r ↔ M.mem u A ∧ ∃ v, Rd_entry_d u v q ∧ Rd_entry_d v y e := by
     refine ⟨fun uy => ?_,fun ⟨uA,v,uv,vy⟩ => ?_⟩
-    · chaseₛ [quot.projection.2]
+    · balance via [quot.projection.2]
     · chaseₛ
   intro i f c X R if₀ ic m
   have iα := (dom i).mpr ⟨f,if₀⟩
-  obtain_dep ⟨g,ge,gp⟩ := it_project_elementary_l Z hw diag system elem quot model iso via iα ic m
-  have ff := (typed i f c X R if₀ ic m).1.1
+  obtain_dep ⟨g,ge,gp⟩ := fillₛ it_project_elementary_l via []
+  have ff := (fillₛ typed via []).1.1
   have eq : g = f := Fn0_d.ext_l Z.1 (fn0_of_function_l kp ge.1.1) (fn0_of_function_l kp ff) (by
     intro x xX
-    obtain_dep ⟨y,_,xy⟩ := ge.1.1.2.2 x xX
+    chaseₛ [ge.1] at x as ⟨y,_,xy⟩
     obtain_dep ⟨u,tag,uy⟩ := (gp.2 x y).mp xy
-    exact ⟨y,xy,val uy tag if₀⟩)
+    balance via [])
   exact eq ▸ ge
 
 end YesMetaZFC.SetTheory.Pmax
@@ -190,7 +190,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
     have eL := e.1.1.1.2 J L' L jL' jL
     subst a' L'
     obtain_dep ⟨q,_,generic⟩ := gen
-    have step := co_succ_graph_read_l Z hw row sy generic check
+    haveₛ step := co_succ_graph_read_l via []
     refine ⟨⟨c,X,R,d,Y,S,f,kc,id₀,sx.1,sy.1,kf,(step.arrow_l Z).2⟩,
       U,iu,fun p' a' L' c' X' R' d' Y' S' f' zp' ka' jL' kc' sx' id' sy' kf' => ?_⟩
     have ep := unique zp zp'
@@ -205,7 +205,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
     subst a' L'
     exact step
   have all j : Co_read_end_d Z ω N G j := by
-    let φ : UnarySchema 3 := {code := closedₛ co_read_end_m (.bound 1) (.bound 2) (.bound 3) .newest}
+    let φ : UnarySchema 3 := {code := closedₛ set! (j ω N G) ⟪⌜co_read_end_m⌝ₚ(ω, N, G, j)⟫}
     let ρ : Env M 3 := ⟨fun i => [ω,N,G].get i,fun _ => ω⟩
     have sat j : φ.denote ρ j ↔ Co_read_end_d Z ω N G j := readₛ co_read_end_sat_l Z ..
     apply (sat j).mp (ZF.mem_ind_l M Z I φ ρ ?_ j)
@@ -234,7 +234,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
       rcases (sk i).mp lt with ik | eq
       · obtain_dep ⟨v,iv⟩ := map (lin i k kα ik)
         have before := prior i v c X R b₀ A R' iv ic kc src sx
-        obtain_dep ⟨u,um,us⟩ := smap_comp_l I Z before next
+        obtain_dep ⟨u,um,us⟩ := fillₛ smap_comp_l via []
         have ff := (atomic ij ic jd src dst).1.1
         have eq := Fn0_d.ext_l Z.1 (fn0_of_function_l kp um.1.1) (fn0_of_function_l kp ff) (fun x xX => by
           chaseₛ)
@@ -261,16 +261,16 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
           fun k l m v u w kl lm km => compose k l m v u w
             ((arr k l v).mp kl).2 ((arr l m u).mp lm).2 ((arr k m w).mp km).2⟩
       obtainₛ F, fn, leg := ⟪k ∈ j ↦ v ∈ B | It_map_d(G, k, j, v)⟫ using I
-      case total => exact fun k kj => map (lin k j jα kj)
-      case unique => exact fun k _ v w hv hw₀ => unique hv hw₀
-      case bound => exact fun k v _ hv => fB hv
+      case total => balance via []
+      case unique => balance via []
+      case bound => balance via []
       exact co_limit_legs_l Z hw lim pre (fun k l lj kl => (or' k l).mpr ⟨lin k l (inside l lj) kl,lj⟩)
         dst fn.1 fn.2.1 (fun k v b D V kv kb sm => by
-          chaseₛ)
+          balance via [])
         (fun k l v u w kl ku lw => compose k l j v w u ((arr k l v).mp kl).2 ((leg l w).mp lw).2 ((leg k u).mp ku).2)
         (fun y yY => by
           obtain_dep ⟨k,kj,v,x,kv,xy⟩ := limits j d Y S jα lim jd dst y yY
-          exact ⟨k,v,x,(leg k v).mpr ⟨kj,kv⟩,xy⟩)
+          balance via [])
         i f c X R ((leg i f).mpr ⟨lt,ij⟩) ((nr i c).mpr ⟨lt,ic⟩) src
   exact ⟨⟨order,qf.1,qf.2.1,models,gf.1,gf.2.1,fun i j => all j i,ident,compose⟩,lin,
     ⟨filters.function_l kp,fun i k iα sk => (successor iα sk (all k)).2⟩,limits⟩
@@ -280,7 +280,7 @@ theoremₛ co_history_eval_transitive_l {ω α T N G H B z c X R κ J P}
     (hw) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ J P)
     (cert) :
     Co_trans_history_d Z ω z c κ J α T N G H := by
-  obtain_dep ⟨diag,linear,steps,limits⟩ := co_history_eval_read_l Z hw zc root cert
+  obtain_dep ⟨diag,linear,steps,limits⟩ := fillₛ co_history_eval_read_l via []
   refine_pack ⟨diag,linear,zc,?_,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
   intro i hi
   obtain_dep ⟨a,ia⟩ := (diag.model_domain i).mp hi
@@ -307,7 +307,7 @@ theoremₛ co_strength_checked_read_l {ω Ω z p r P₀ : M.Domain} (hw)
   rw [hz] at arrow
   rw [hJ] at ideal
   rw [ha,hb] at param
-  obtain_dep ⟨diag,linear,steps,limits⟩ := co_history_eval_read_l Z hw init row history
+  obtain_dep ⟨diag,linear,steps,limits⟩ := fillₛ co_history_eval_read_l via []
   obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l kp).mp member
   exact_pack ⟨counted,w 1,w 2,w 3,w 4,w 5,w 10,w 11,w 12,w 13,w 14,w 15,last,diag,linear,init,steps,limits,
     tip,tr,sm,it_map0_iff_l.mp arrow,inside 14,inside 12,param,ideal,trace⟩
@@ -321,7 +321,7 @@ theoremₛ co_pmax_lt_trans_of_row_l (CM : M.Models ZFC) {ω Ω z p q r P₀}
     (row : Co_row_d (ZFC.models_zf_l CM) ω P.c P.D P.R P.k.val P.J.val P₀)
     (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R) :
     Co_pmax_lt_d (ZFC.models_zf_l CM) P R := by
-  obtain_dep ⟨w,inside,counted,cert,hz,hκ,hJ,hc,ha,hb,trace,_⟩ := co_strength_check_move_l CM hw zero P Q R row pq qr
+  obtain_dep ⟨w,inside,counted,cert,hz,hκ,hJ,hc,ha,hb,trace,_⟩ := fillₛ co_strength_check_move_l via []
   balance [co_strength_checked_read_l]
 
 /-- 良基背景中的任意条件直接给出严格加强传递性。 -/

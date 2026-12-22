@@ -36,7 +36,7 @@ theoremₛ ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega �
         ∀ x, Entry_d E (e i) x f → Qval_d M B R z U s x := by
   have hE := preserves_zf_l O hZF hU
   have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
-  obtain_dep ⟨S, hS⟩ := ng_source_exists_l M hZF B N
+  obtainₛ S from ng_source_exists_l M hZF B N
   obtain_dep ⟨F, _, hF⟩ := ng_graph_l O hZF hU (hU.proper b hb).1
     (fun s hs => ((hS s).mp hs).2) e hv
   have hs : (E).IsSetSurjectiveOnto J F (e S) Y := by
@@ -45,8 +45,8 @@ theoremₛ ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega �
     have hsS := (hS s).mpr ⟨hs, qval_name_l hv⟩
     exact ⟨e s, (he S (e s)).mpr ⟨s, hsS, rfl⟩, (hF (e s) y).mpr ⟨s, hsS, rfl, hv⟩⟩
   obtain_dep ⟨r, hr, hc⟩ := ZF.fseq_lift_l J hE hw hs hn hf
-  obtain_dep ⟨T, hT⟩ := ZF.fseq_space_exists_l I hZF hω S
-  have hT' := image_fseq_l hZF hE e hi he hω hw hT
+  obtainₛ T from ZF.fseq_space_exists_l I hZF hω S
+  haveₛ hT' := image_fseq_l via [hT]
   obtain_dep ⟨t, htT, htr⟩ := (he T r).mp ((hT' r).mpr ⟨n, hn, hr⟩)
   obtain_dep ⟨m, hm, ht⟩ := (hT t).mp htT
   have ht' := image_function_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he ht
@@ -54,17 +54,17 @@ theoremₛ ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega �
   refine_pack ⟨m, t, hm, hmn, ht.mono_target_l I (fun s hs => ((hS s).mp hs).1), fun i s his => ?_⟩
   refine ⟨((hS s).mp (ht.output_mem_of_pairMember his)).2, fun x hix => ?_⟩
   have hir := htr ▸ (image_entries_l e he ht.1.1 (e i) (e s)).mpr ⟨i, s, his, rfl, rfl⟩
-  obtain_dep ⟨a, _, has, hax⟩ := (hF (e s) x).mp (hc (e i) (e s) x hir hix)
+  obtain_dep ⟨a, _, has, hax⟩ := (hF (e s) x).mp (fillₛ hc .. hir hix)
   exact hi has ▸ hax
 
 /-- 回拉后整列装配为一个名称，其泛型值就是原内部有限参数图。 -/
 theoremₛ ng_fseq_name_l .. (hb hω hY e hi he hv hn hf) :
     ∃ m s t, M.mem m ω ∧ e m = n ∧ M.IsSetFunctionFromTo I s m N ∧
       Nseq_d M B b s t ∧ Qval_d M B R z U t f := by
-  obtain_dep ⟨m, s, hm, hmn, hs, hc⟩ := ng_fseq_l O hZF hU hb hω hY e hi he hv hn hf
-  obtain_dep ⟨t, ht⟩ := nseq_exists_l M hZF (hU.proper b hb).1 hs (fun i a ha => (hc i a ha).1)
+  obtain_dep ⟨m, s, hm, hmn, hs, hc⟩ := fillₛ ng_fseq_l via []
+  obtainₛ t from nseq_exists_l M hZF (hU.proper b hb).1 hs (fun i a ha => (hc i a ha).1)
   obtain_dep ⟨v, htv⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  obtain_dep ⟨hr, hgraph⟩ := nseq_value_l O hZF hU (hU.proper b hb).1 ht htv e hv
+  obtain_dep ⟨hr, hgraph⟩ := fillₛ nseq_value_l via [(hU.proper b hb).1]
   have hEq : v = f := by
     apply entry_ext_l E (extension_ext_l O hZF hU) hr hf.1.1
     intro x y
@@ -72,13 +72,13 @@ theoremₛ ng_fseq_name_l .. (hb hω hY e hi he hv hn hf) :
     constructor
     · rintro ⟨i, a, hia, rfl, hay⟩
       have hin : e i ∈ n := hmn ▸ (image_member_l e hi he).mpr (hs.input_mem_of_pairMember hia)
-      obtain_dep ⟨y', _, hiy⟩ := hf.2.2 (e i) hin
+      chaseₛ [hf, hin] at (e i) as ⟨y', _, hiy⟩
       exact qval_unique_l ((hc i a hia).2 y' hiy) hay ▸ hiy
     · intro hxy
       obtain ⟨i, him, rfl⟩ := (he m x).mp (hmn.symm ▸ hf.input_mem_of_pairMember hxy)
-      obtain_dep ⟨a, _, hia⟩ := hs.2.2 i him
+      chaseₛ [hs] at i as ⟨a, _, hia⟩
       exact ⟨i, a, hia, rfl, (hc i a hia).2 y hxy⟩
-  exact_pack ⟨m, s, t, hm, hmn, hs, ht, hEq ▸ htv⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Sequence
@@ -115,17 +115,17 @@ theoremₛ ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     ∃ y, Ng_mem_d M B R z U N y ∧ φ.denote η y := by
   obtain_dep ⟨k, hlf⟩ := (I).total l f
   have hfS := (hS f).mpr ⟨m, hmm, hf.mono_target_l I hNX⟩
-  obtain_dep ⟨A, _, hkA⟩ := hK.2.2 k ((hD k).mpr ⟨l, hlt, f, hfS, hlf⟩)
+  chaseₛ [hK, ((hD k).mpr ⟨l, hlt, f, hfS, hlf⟩)] at k as ⟨A, _, hkA⟩
   have hAN := hKN A ⟨m, f, l, k, hmm, hf, hlt, hlf, hkA⟩
   obtain_dep ⟨l', f', hk', hA⟩ := hk k A hkA
   obtain_dep ⟨hll, hff⟩ := kpair_injective_l M hk' hlf
   subst l' f'
-  obtain_dep ⟨p, hpN, hpA, hpU⟩ := mstr_generic_l hZF hU hq hm hAN (hA.dense_l O)
+  obtain_dep ⟨p, hpN, hpA, hpU⟩ := fillₛ mstr_generic_l via [hA.dense_l O]
   have active : Ng_rule_has_d φ ρ B R z b X l f p := by
     rcases ((hA p).mp hpA).2.2 with h | h
     · exact h
     · obtain_dep ⟨x, ⟨t, htX, htx⟩, hφ⟩ := hex
-      have hEnv := env_val_push_l hZF hη htx
+      haveₛ hEnv := env_val_push_l via []
       obtain_dep ⟨r, hr, htφ⟩ := (forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _ hEnv).mpr ((UnarySchema.denote_iff φ η x).mp hφ)
       obtain_dep ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
       have hv' := hU.proper v hv
@@ -136,7 +136,7 @@ theoremₛ ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
   obtain_dep ⟨j, F, hj, hF, hEnd⟩ := ZF.fseq_end_exists_l I hZF hω hmm hf hpN
   obtain_dep ⟨k', hk'⟩ := (I).total l F
   have hFS := (hS F).mpr ⟨j, hj, hF.mono_target_l I hNX⟩
-  obtain_dep ⟨t, _, hkt⟩ := hL.2.2 k' ((hD k').mpr ⟨l, hlt, F, hFS, hk'⟩)
+  chaseₛ [hL, ((hD k').mpr ⟨l, hlt, F, hFS, hk'⟩)] at k' as ⟨t, _, hkt⟩
   have htN := hLN t ⟨j, F, l, k', hj, hF, hlt, hk', hkt⟩
   obtain_dep ⟨l', F', hk'', ht⟩ := hl k' t hkt
   obtain_dep ⟨hll, hFF⟩ := kpair_injective_l M hk'' hk'
@@ -149,10 +149,9 @@ theoremₛ ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     · obtain_dep ⟨v, hv, hv'⟩ := active
       exact (hn ⟨v, hv, f, p, hEnd, hv'⟩).elim
   obtain ⟨htName, htφ⟩ := (ng_rule_decode_l hZF φ ρ hla hc hd hs).mp ht
-  obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) htName
+  obtainₛ y from name_value_l (R := R) (z := z) (U := U) htName
   exact ⟨y, ⟨t, htN, hy⟩, (UnarySchema.denote_iff φ η y).mpr
-    ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _
-      (env_val_push_l hZF hη hy)).mp ⟨p, hpU, htφ⟩)⟩
+    ((fillₛ forcing_truth_l via [φ.code.closed, env_val_push_l hZF hη hy]).mp ⟨p, hpU, htφ⟩)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_OperationLift
@@ -196,10 +195,10 @@ theoremₛ ng_elementary_l {b ω X u w μ C T S D K L N q}
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have hωE : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
-  have hCE := image_scode_l hZF hE e hi he hω hωE hC
+  haveₛ hCE := image_scode_l via []
   obtain ⟨Y, hμY⟩ := name_value_l (R := R) (z := z) (U := U) hμ.1
   have hY := ng_value_l O hZF hU hμ hμY
-  obtain_dep ⟨Z, hZ⟩ := ng_set_l O hZF hU N
+  obtainₛ Z from ng_set_l O hZF hU N
   obtain_dep ⟨v, huv⟩ := name_value_l (R := R) (z := z) (U := U) hu
   have hvZ := (hZ v).mpr ⟨u, huN, huv⟩
   have hZY : (E).MemberSubset Z Y := fun x hx => by

@@ -41,7 +41,7 @@ theoremₛ bl_selector_avoid_l (Z : M.Models ZF) {ω P C D O} (hω : M.IsOmega �
     intro i hi
     let ψ : UnarySchema 3 := {code := closedₛ (bl_choice_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
     have r x : ψ.denote (ρ.push i) x ↔ Bl_choice_d I C O i x := readₛ bl_choice_sat_l I _ _ _ _ _
-    obtain ⟨x, hx⟩ := h i hi
+    obtainₛ x from h i hi
     obtain ⟨y, _, hy, hm⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (o.mem (nat hx)) ((r x).mpr hx)
     exact ⟨y, ⟨(r y).mp hy, fun z hz h => hm z hz ((r z).mpr h)⟩⟩
   case unique =>
@@ -55,7 +55,7 @@ theoremₛ bl_selector_avoid_l (Z : M.Models ZF) {ω P C D O} (hω : M.IsOmega �
 
 theoremₛ psi_positive_set_l (Z) (A C p : M.Domain) :
     ∃ L, ∀ a, M.mem a L ↔ M.mem a A ∧ Psi_positive_d I C p a := by
-  obtainₛ L, hL := ⟪a ∈ A | Psi_positive_d(C, p, a)⟫ using I
+  letₛ L := ⟪a ∈ A | Psi_positive_d(C, p, a)⟫ using I
   exact ⟨L, hL⟩
 
 /-- 论文引理 2.2，对实际的正迹族，选择子条件与 Vietoris 滤极限等价。 -/
@@ -71,25 +71,25 @@ theoremₛ psi_selector_lim_iff_l (Z) {ω A X τ H σ P C N p L} (hω)
   have block : ∀ i B, M.PairMember I i B C → M.mem B H := by balance [psi_block_mem_l]
   constructor
   · intro h
-    obtainₛ o, ho := ⟪∅[M]⟫
+    letₛ o := ⟪∅[M]⟫
     have ne : ∃ a, M.mem a L := by
       obtain ⟨f, hf, _⟩ := bl_selector_avoid_l I Z hω hC (D := ω) (O := o) (fun i hi => by
-        obtain ⟨B, _, hiB⟩ := hC.1.2.2 i hi
+        chaseₛ [hC.1] at i as ⟨B, _, hiB⟩
         obtain ⟨x, hx, _⟩ := (hC.2.1 i B hiB).2.2
         exact ⟨x, ⟨B, hiB, hx⟩, ho x⟩)
-      obtainₛ W, hW := ⟪ranₛ(f)⟫ via hf.1
+      letₛ W := ⟪ranₛ(f)⟫ via hf.1
       exact (h ω hp.1.2.1 f W hf hW).imp (fun _ h => h.1)
     have hl := (hH L).mpr ⟨by balance [psi_closed_ad_l] , ne.imp (fun _ h => ⟨h, h⟩)⟩
-    refine ⟨hl, (vt_filter_lim_iff_l I Z hω hτ hH hσ hp.1 hC.1 block hl).mpr ⟨?_, ?_⟩⟩
+    refine ⟨hl, (fillₛ vt_filter_lim_iff_l via [hp.1, hC.1]).mpr ⟨?_, ?_⟩⟩
     · intro O ho hLO
-      obtain ⟨T, hT⟩ := bl_inside_exists_l I Z ω C O
+      obtainₛ T from bl_inside_exists_l I Z ω C O
       classical
       by_cases hpT : M.mem T p
       · exact ⟨T, hpT, fun i hi => ((hT i).mp hi).2⟩
-      obtainₛ D, hD := ⟪z ∈ ω | z ∉ T⟫
+      letₛ D := ⟪z ∈ ω | z ∉ T⟫
       have hpD := (maximal_decides_d K hN hp (fun i hi => ((hT i).mp hi).1) hD).resolve_left hpT
       obtain ⟨f, hf, hfo⟩ := bl_selector_avoid_l I Z hω hC (D := D) (O := O) (fun i hi => by
-        obtain ⟨B, _, hiB⟩ := hC.1.2.2 i ((hD i).mp hi).1
+        chaseₛ [hC.1] at i as ⟨B, _, hiB⟩
         exact Classical.byContradiction fun he => ((hD i).mp hi).2 ((hT i).mpr ⟨((hD i).mp hi).1,
           B, hiB, fun x hx => Classical.byContradiction (fun hxo => he ⟨x, ⟨B, hiB, hx⟩, hxo⟩)⟩))
       obtainₛ W, hW := ⟪ranₛ(f)⟫ via hf.1
@@ -102,7 +102,7 @@ theoremₛ psi_selector_lim_iff_l (Z) {ω A X τ H σ P C N p L} (hω)
       obtain ⟨T, ht, hT⟩ := ((hL a).mp ha).2
       obtain ⟨F, hf, hF⟩ := ((hΨ.2 V).mp hv).2 a (sub a ha) haV
       obtain ⟨k, hk, avoid⟩ := bl_finite_avoid_l I Z hω hC hf
-      obtainₛ E, hE := ⟪z ∈ ω | z ∉ k⟫
+      letₛ E := ⟪z ∈ ω | z ∉ k⟫
       have he := (maximal_decides_d K hN hp (hω.transitive K k hk) hE).resolve_left
         (hfree k ⟨k, hk, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩)
       obtain ⟨D, hd, hDT, hDE⟩ := hp.1.2.2.2 T E ht he
@@ -111,11 +111,11 @@ theoremₛ psi_selector_lim_iff_l (Z) {ω A X τ H σ P C N p L} (hω)
       exact ⟨B, hiB, x, hxB, (hF x hxa).resolve_right (fun hx => avoid i
         ((hE i).mp (hDE i hi)).1 ((hE i).mp (hDE i hi)).2 ⟨B, hiB, x, hxB, hx⟩)⟩
   · rintro ⟨hl, h⟩ D hd f W hf hW
-    have up := ((vt_filter_lim_iff_l I Z hω hτ hH hσ hp.1 hC.1 block hl).mp h).1
+    have up := ((fillₛ vt_filter_lim_iff_l via [hp.1, hC.1]).mp h).1
     apply Classical.byContradiction
     intro hn
-    obtainₛ Y, hY := ⟪z ∈ ω | z ∉ W⟫
-    obtainₛ O, hO := ⟪L ∪ Y⟫
+    letₛ Y := ⟪z ∈ ω | z ∉ W⟫
+    letₛ O := ⟪L ∪ Y⟫
     have ho := psi_mix_open_l I Z hA hΨ sub (fun x hx => ((hY x).mp hx).1) hO (by
       intro a ha
       have he : Fe_orth_d I ω W a := Classical.byContradiction (fun h => hn ⟨a, ha, h⟩)
@@ -124,8 +124,8 @@ theoremₛ psi_selector_lim_iff_l (Z) {ω A X τ H σ P C N p L} (hω)
         (fun hxw => Or.inl ((hY x).mpr ⟨(hA.1 a (sub a ha)).1 x hx, hxw⟩))⟩)
     obtain ⟨E, he, hE⟩ := up O ho (fun x hx => (hO x).mpr (Or.inl hx))
     obtain ⟨B, hb, hBD, hBE⟩ := hp.1.2.2.2 D E hd he
-    obtain ⟨i, hi⟩ := hp.2.1 B hb
-    obtain ⟨x, hxω, hix⟩ := hf.1.2.2 i (hBD i hi)
+    obtainₛ i from hp.2.1 B hb
+    chaseₛ [hf.1] at i as ⟨x, hxω, hix⟩
     obtain ⟨C₀, hiC, hC₀⟩ := hE i (hBE i hi)
     obtain ⟨C₁, hiC', hx⟩ := hf.2 i x hix
     have e := hC.1.1.2 i C₁ C₀ hiC' hiC
@@ -142,12 +142,12 @@ theoremₛ psi_lim_positive_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : 
     (lim : Tp_filter_lim_d I p σ C F) : ∀ a, M.mem a F ↔ M.mem a A ∧ Psi_positive_d I C p a := by
   let K := ZF.modelsKP Z
   have block := psi_block_mem_l I Z hA hΨ hH hC
-  obtain ⟨up, down⟩ := (vt_filter_lim_iff_l I Z hω hτ hH hσ hp hC.1 block hF).mp lim
+  obtain ⟨up, down⟩ := (fillₛ vt_filter_lim_iff_l via [hC.1]).mp lim
   have sub : M.MemberSubset F A := by
     intro x hx
     rcases (hΨ.1 x).mp (((hH F).mp hF).1.1 x hx) with hn | ha
     · obtain ⟨U, hu, hU⟩ := psi_isolated_l I K hΨ (fun h => psi_ad_not_nat_l I Z hA h hn) hn
-      obtainₛ o, ho := ⟪∅[M]⟫
+      letₛ o := ⟪∅[M]⟫
       have uf := ZF.finite_insert_l I Z hω (ZF.finite_empty_l I Z hω ho)
         (fun y => (hU y).trans ⟨Or.inr, fun h => h.elim (fun h => (ho y h).elim) id⟩)
       obtain ⟨D, hd, hD⟩ := down U hu ⟨x, hx, (hU x).mpr rfl⟩
@@ -161,13 +161,13 @@ theoremₛ psi_lim_positive_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : 
   · intro ha
     obtain ⟨V, hv, _, hV⟩ := psi_ad_clopen_l I Z hω hA hΨ (sub a ha)
     obtain ⟨D, hd, hD⟩ := down V hv ⟨a, ha, (hV a).mpr (Or.inl rfl)⟩
-    obtain ⟨T, hT⟩ := bl_trace_exists_l I Z ω C a
+    obtainₛ T from bl_trace_exists_l I Z ω C a
     refine ⟨sub a ha, T, hp.2.2.1 D T hd (fun i hi => ?_) (fun i hi => ((hT i).mp hi).1), fun i => ?_⟩
     · obtain ⟨B, hiB, x, hx, hxV⟩ := hD i hi
       exact (hT i).mpr ⟨hp.1 D hd i hi, B, hiB, x, hx, ((hV x).mp hxV).resolve_left
         (fun e => psi_ad_not_nat_l I Z hA (sub a ha) (e ▸ (hC.2.1 i B hiB).1 x hx))⟩
     · exact (hT i).trans ⟨And.right, fun ⟨B, hiB, x, hx, hxa⟩ =>
-        ⟨hC.1.input_mem_of_pairMember hiB, B, hiB, x, hx, hxa⟩⟩
+        ⟨by chaseₛ [hC.1] , B, hiB, x, hx, hxa⟩⟩
   · rintro ⟨ha, T, ht, hT⟩
     apply Classical.byContradiction
     intro hn
@@ -178,7 +178,7 @@ theoremₛ psi_lim_positive_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : 
         psi_ad_not_nat_l I Z hA (sub x hx) ((hA.1 a ha).1 x h))⟩
     obtain ⟨D, hd, hD⟩ := up O ho hFO
     obtain ⟨E, he, hET, hED⟩ := hp.2.2.2 T D ht hd
-    obtain ⟨i, hi⟩ := proper E he
+    obtainₛ i from proper E he
     obtain ⟨B, hiB, x, hx, hxa⟩ := (hT i).mp (hET i hi)
     obtain ⟨B', hiB', hbo⟩ := hD i (hED i hi)
     have e := hC.1.1.2 i B B' hiB hiB'

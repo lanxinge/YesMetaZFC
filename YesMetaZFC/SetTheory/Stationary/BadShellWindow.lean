@@ -28,11 +28,11 @@ theoremₛ ct_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     Ct_cond_d J w W a ↔ Ct_cond_d I w.val W.val a.val := by
   have count (z : (𝒩).Domain) (hz : M.mem z.val a.val) :
       (𝒩).CardinalLessOrEqual J z w ↔ M.CardinalLessOrEqual I z.val w.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases z (fun _ => w),fun _ => w⟩
+    let ρ := envₛ[z, w]
     exact (Formula.satisfies_cardinalLessOrEqual_iff J native.1 ρ .newest (.bound 1)).symm.trans
       (cw_countable_absolute_l hZF limit rank cover trans nn ρ .newest (.bound 1)
         (v_transitive_l I rank a.val ha z.val hz) hw)
-  have full := ft_cond_native_l hZF trans nn native limit rank cover w W a hω hw ha
+  haveₛ full := ft_cond_native_l via [rank, W, hω, ha]
   exact and_congr full ⟨fun h z hz => (count ⟨z,trans a.val a.property z hz⟩ hz).mp (h _ hz),
     fun h z hz => (count z hz).mpr (h z.val hz)⟩
 
@@ -41,8 +41,7 @@ theoremₛ ct_compatible_native_l (w W a b : (𝒩).Domain) (hω hw) (hW : M.mem
     Ct_compatible_d J w W a b ↔ Ct_compatible_d I w.val W.val a.val b.val := by
   constructor
   · rintro ⟨c,hc,ca,cb⟩
-    exact ⟨c.val,(ct_cond_native_l hZF trans nn native limit rank cover w W c hω hw
-      (v_transitive_l I rank W.val hW c.val hc.1.1)).mp hc,
+    exact ⟨c.val,(fillₛ ct_cond_native_l via [W, v_transitive_l I rank W.val hW c.val hc.1.1]).mp hc,
       by balance [Iff.mp, ft_le_native_l] ,by balance [Iff.mp, ft_le_native_l]⟩
   · rintro ⟨c,hc,ca,cb⟩
     have hcV := v_transitive_l I rank W.val hW c hc.1.1
@@ -78,13 +77,13 @@ theoremₛ bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E}
         (Fin.cases A (Fin.cases S (Fin.cases U (fun _ => ω)))) ↔ Cs_stationary_d I ω U S A) := by
   obtain_dep ⟨A,bad⟩ := bh_badset_exists_l I hZF ω κ K U E
   obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I hZF hω U
-  have hkV := ZF.v_ordinal_mem_l I hZF rank hκL
-  have hwV := ZF.v_ordinal_mem_l I hZF rank hωL
-  have hKV := ZF.v_mem_l I hZF rankK rank hκL
-  have hUV := v_power_mem_l I rank limit hKV power
-  have hEV := v_subset_mem_l I rank hKV subE
-  have hAV := bad.rank_l I hZF limit rank hUV
-  have hSV := ZF.v_fseq_mem_l I hZF rank limit hω hwV hUV space
+  haveₛ hkV := ZF.v_ordinal_mem_l via [hκL]
+  haveₛ hwV := ZF.v_ordinal_mem_l via [hωL]
+  haveₛ hKV := ZF.v_mem_l via []
+  haveₛ hUV := v_power_mem_l via []
+  haveₛ hEV := v_subset_mem_l via []
+  haveₛ hAV := bad.rank_l via []
+  haveₛ hSV := ZF.v_fseq_mem_l via [rank, space]
   obtain_dep ⟨_,_,_,mn,_,_,zn⟩ := strong.models
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
@@ -103,19 +102,17 @@ theoremₛ bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E}
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒩 6 := ⟨Fin.cases a (Fin.cases e (Fin.cases u (Fin.cases v (Fin.cases k (fun _ => w))))),fun _ => a⟩
   have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, bh_badset_sat_l, native.1]
-  have rr := (rr_truth_native_l I mn.1.2.1 φ (by simp -implicitDefEqProofs [φ]) ρ.bound).mpr
+  have rr := (rr_truth_native_l I mn.1.2.1 φ (by closedₛ) ρ.bound).mpr
     ((smem_formula_l I mn nn φ ρ).mp truth)
   have values : (fun j => (ρ.bound j).val) =
-      Fin.cases A (Fin.cases E (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+      Fin.cases A (Fin.cases E (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))) := by rowₛ
   rw [values] at rr
   let ψ : Formula 1 4 := cs_stationary_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
   let η : Env 𝒩 4 := ⟨Fin.cases a (Fin.cases s (Fin.cases u (fun _ => w))),fun _ => a⟩
   have read := cw_countable_stationary_l hZF limit rank strong.cover strong.transitive nn hω hwV
     η (.bound 3) (.bound 2) (.bound 1) .newest rfl hUV
-  have valueη : (fun j => (η.bound j).val) = Fin.cases A (Fin.cases S (Fin.cases U (fun _ => ω))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
-  have comparison := (rr_truth_native_l I mn.1.2.1 ψ (by simp -implicitDefEqProofs [ψ]) η.bound).trans
+  have valueη : (fun j => (η.bound j).val) = Fin.cases A (Fin.cases S (Fin.cases U (fun _ => ω))) := by rowₛ
+  have comparison := (rr_truth_native_l I mn.1.2.1 ψ (by closedₛ) η.bound).trans
     ((smem_formula_l I mn nn ψ η).symm.trans read)
   rw [valueη] at comparison
   exact_pack ⟨A,S,hAV,hSV,bad,space,rr,comparison⟩

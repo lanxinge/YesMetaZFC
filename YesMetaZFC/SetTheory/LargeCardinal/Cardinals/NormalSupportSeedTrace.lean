@@ -37,17 +37,17 @@ theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
       ∀ y, M.mem y Y' → ∃ f, M.mem f Y ∧ Fn0_d κ₀ Y f ∧ ∃ g, Rd_entry_d f g k ∧ Rd_entry_d a y g := by
   let kp := ZF.modelsKP Z
   have xt := v_transitive_l I rank
-  have oβ := KP.successor_isOrdinal kp oa succ
+  haveₛ oβ := KP.successor_isOrdinal via []
   have sub : M.MemberSubset α β := fun a ha => (succ a).mpr (Or.inl ha)
   have ⟨_,_,_,_,_,_,terms,_,_,quot,_,_,ty,my,bj,_⟩ := old
   have ⟨_,_,_,_,_,_,terms',_,_,quot',_,_,ty',my',bj',_⟩ := new
-  obtain_dep ⟨k,ek,move⟩ := nm_stage_map_l Z hw sub old new
+  obtain_dep ⟨k,ek,move⟩ := fillₛ nm_stage_map_l via []
   obtain_dep ⟨t,tt,tg⟩ := nm_ground_term_l Z hw (ℓ := α) funs κX
-  obtain_dep ⟨b,hb,tb⟩ := quot.projection.function.2.1 t ((terms t).mpr tt)
-  obtain_dep ⟨κ₀,_,bκ⟩ := bj.1.1.2.2 b hb
+  chaseₛ [quot.projection.function] at t as ⟨b,hb,tb⟩
+  chaseₛ [bj] at b as ⟨κ₀,_,bκ⟩
   have tκ : Nm_stage_value_d q j t κ₀ := ⟨b,tb,bκ⟩
   obtain_dep ⟨r,rt,rp⟩ := nm_seed_term_l Z hw hκ wκ oβ succ.predecessor_mem space funs (xt κ κX)
-  obtain_dep ⟨b,hb,rb⟩ := quot'.projection.function.2.1 r ((terms' r).mpr rt)
+  chaseₛ [quot'.projection.function] at r as ⟨b,hb,rb⟩
   obtain_dep ⟨a, ra⟩ : ∃ a, Nm_stage_value_d p l r a := by balance via [bj'.1.1.2.2]
   refine_pack ⟨k,t,κ₀,r,a,⟨ek,move,tt,tg,tκ,rt,ra,rp⟩,?_⟩
   intro y hy
@@ -56,7 +56,7 @@ theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
   have wv : Nm_stage_value_d p l w y := ⟨b,wb,by₀⟩
   have wt := (terms' w).mp (quot'.projection.function.bound_l wb).1
   obtain_dep ⟨A,B,n,m,e,v,P,Q,f,g,u,aα,hn,hm,bs,be,app,bv,ei,vi,fp,fq,ff,fg,ut,ws,us,fr,gr,cs⟩ :=
-    nm_support_sections_l Z hw hκ regular rank κX oa succ space funs wt
+    (fillₛ nm_support_sections_l via [wt])
   have bβ : M.MemberSubset B β := fun x hx => ((bs x).mp hx).elim
     (fun h => sub x (aα x h)) (fun eq => eq.symm ▸ succ.predecessor_mem)
   have mω : M.mem m ω := by
@@ -66,41 +66,41 @@ theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
   obtain_dep ⟨W,pow'⟩ := nm_power_exists_l Z (n := m) (D := Q) (U := U)
   obtain_dep ⟨G₀,c₀,p₀,C₀,T₀,j₀,f₀,m₀,e₀,s₀,_⟩ := fillₛ nm_stage_chart_l via [old]
   obtain_dep ⟨G₁,c₁,p₁,C₁,T₁,j₁,f₁,m₁,e₁,s₁,_⟩ := fillₛ nm_stage_chart_l via [new]
-  obtain_dep ⟨g₀,hg₀,gg₀⟩ := m₀.map.projection.2.2 g ((f₀ g).mpr fg)
-  obtain_dep ⟨h,hY,gh⟩ := e₀.1.1.2.2 g₀ hg₀
+  chaseₛ [m₀.map.projection, ((f₀ g).mpr fg)] at g as ⟨g₀,hg₀,gg₀⟩
+  chaseₛ [e₀.1] at g₀ as ⟨h,hY,gh⟩
   have uh := (s₀ u g g₀ h ut us gg₀ gr).mp gh
-  obtain_dep ⟨fκ,ffκ,fconst,rκ⟩ := nm_component_ground_rep_l Z space funs tt be fp tg
-  obtain_dep ⟨b,_,fκb⟩ := m₀.map.projection.2.2 fκ ((f₀ fκ).mpr ffκ)
+  obtain_dep ⟨fκ,ffκ,fconst,rκ⟩ := fillₛ nm_component_ground_rep_l via [tt, be]
+  chaseₛ [m₀.map.projection, ((f₀ fκ).mpr ffκ)] at fκ as ⟨b,_,fκb⟩
   have bκ := (s₀ t fκ b κ₀ tt tg.supports_l fκb rκ).mpr tκ
-  have ult := nm_power_ultra_l Z hw hκ wκ measure hn fp pow
+  haveₛ ult := nm_power_ultra_l via [pow]
   have hf : Fn0_d κ₀ Y h := (nm_power_domain_l Z hZFC hw ult xt src ty my f₀ m₀ e₀ κX fconst fκb gg₀ bκ gh).mpr
     ⟨P,ult.1.2.1,fun s hs => by
-      obtain_dep ⟨h,_,sh⟩ := fg.2.2 s hs
+      chaseₛ [fg] at s as ⟨h,_,sh⟩
       exact ⟨h,sh,((cs s h).mp sh).2.1⟩⟩
-  obtain_dep ⟨h',_,hh'⟩ := ek.1.1.2.2 h hY
+  chaseₛ [ek.1] at h as ⟨h',_,hh'⟩
   have ut' := nm_term_mono_l Z ut sub
   obtain_dep ⟨drop,g',fd,drop_last,cg,us',gu⟩ := nm_component_expand_last_l Z space funs ut' hm be bv
     (fun a ha => (bs a).mpr (Or.inl ha)) bβ app fp fq (fn0_of_function_l kp fg) us gr
-  obtain_dep ⟨h₁,_,g'h⟩ := m₁.map.projection.2.2 g' ((f₁ g').mpr (fn0_function_l kp cg.1))
+  chaseₛ [m₁.map.projection, ((f₁ g').mpr (fn0_function_l kp cg.1))] at g' as ⟨h₁,_,g'h⟩
   have ih := (s₁ u g' h₁ h' ut' us' g'h gu).mpr (by
-    obtain_dep ⟨b,hb,ub⟩ := quot'.projection.function.2.1 u ((terms' u).mpr ut')
-    obtain_dep ⟨z,_,bz⟩ := bj'.1.1.2.2 b hb
+    chaseₛ [quot'.projection.function] at u as ⟨b,hb,ub⟩
+    chaseₛ [bj'] at b as ⟨z,_,bz⟩
     have hz := move u h z uh ⟨b,ub,bz⟩
     exact ek.1.1.1.2 h z h' hz hh' ▸ (show Nm_stage_value_d p l u z from ⟨b,ub,bz⟩))
   obtain_dep ⟨r',fr',sr,lr,rr⟩ := nm_component_last_rep_l Z space funs rt bv fq
     ((app.2 n α).mpr (Or.inr ⟨rfl,rfl⟩)) (fun _ _ ts _ _ ib => rp.support_l ts ib) rp.2.2
-  obtain_dep ⟨a₁,_,r'a⟩ := m₁.map.projection.2.2 r' ((f₁ r').mpr fr')
-  obtain_dep ⟨y₁,_,fy⟩ := m₁.map.projection.2.2 f ((f₁ f).mpr ff)
+  chaseₛ [m₁.map.projection, ((f₁ r').mpr fr')] at r' as ⟨a₁,_,r'a⟩
+  chaseₛ [m₁.map.projection, ((f₁ f).mpr ff)] at f as ⟨y₁,_,fy⟩
   have ia := (s₁ r r' a₁ a rt sr r'a rr).mpr ra
   have iy := (s₁ w f y₁ y wt ws fy fr).mpr wv
-  have ult' := nm_power_ultra_l Z hw hκ wκ measure mω fq pow'
+  haveₛ ult' := nm_power_ultra_l via [pow']
   refine_pack ⟨h,hY,hf,h',hh',nm_power_eval_l Z hZFC hw ult' xt src ty' my' f₁ m₁ e₁ r'a fy g'h ia iy ih ?_⟩
   intro z hz
   obtain_dep ⟨s,b,fs,bκ,last⟩ := nm_append_split_l Z hm ((fq z).mp hz)
   have hs := (fp s).mpr fs
-  have dz := drop_last z s b hz hs last
-  obtain_dep ⟨x,_,zx⟩ := ff.2.2 z hz
-  obtain_dep ⟨F,_,sF⟩ := fg.2.2 s hs
+  haveₛ dz := drop_last via []
+  chaseₛ [ff] at z as ⟨x,_,zx⟩
+  chaseₛ [fg] at s as ⟨F,_,sF⟩
   exact_pack ⟨b,x,F,lr z b hz ((last.2 n b).mpr (Or.inr ⟨rfl,rfl⟩)),zx,(cg.value_l fd (fn0_of_function_l kp fg) dz).mpr sF,
     (((cs s F).mp sF).2.2 b x).mpr ⟨bκ,z,last,zx⟩⟩
 
@@ -130,16 +130,16 @@ theoremₛ nm_power_seed_pull_l
     Rp_rel_d I X W R g h ↔ ∃ B, M.mem B V ∧ ∀ s, M.mem s B → ∃ a, Rd_entry_d s a f ∧ M.mem a U := by
   let kp := ZF.modelsKP Z
   have on := hw.members_areOrdinals kp n hn
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn fp vp
+  haveₛ ultra := nm_power_ultra_l via []
   obtainₛ H, hfam := ⟪κ ⟶ X⟫ using I
-  obtain_dep ⟨r,fr,cr⟩ := nm_curry_l Z on hm fp fq fg hfam
-  obtain_dep ⟨u,fu,cu⟩ := nm_curry_l Z on hm fp fq fh.1 hfam
+  obtain_dep ⟨r,fr,cr⟩ := fillₛ nm_curry_l via []
+  obtain_dep ⟨u,fu,cu⟩ := fillₛ nm_curry_l via [fh.1]
   have values {s a b N : M.Domain} (sa : Rd_entry_d s a r) (sb : Rd_entry_d s b u) (sN : Rd_entry_d s N f)
       {x : M.Domain} (hx : M.mem x κ) : Rd_entry_d x x a ∧ Rd_entry_d x N b := by
     have sP := (ff.bound_l sN).1
     obtain_dep ⟨z,app,fz⟩ := nm_append_full_l Z on hm ((fp s).mp sP) hx
     have zQ := (fq z).mpr fz
-    have ds := drop z s x zQ sP app
+    haveₛ ds := drop via []
     exact ⟨(((cr s a).mp sa).2.2 x x).mpr
       ⟨hx,z,app,last z x zQ ((app.2 n x).mpr (Or.inr ⟨rfl,rfl⟩))⟩,
       (((cu s b).mp sb).2.2 x N).mpr ⟨hx,z,app,(fh.value_l ft ff ds).mpr sN⟩⟩
@@ -162,8 +162,8 @@ theoremₛ nm_power_seed_pull_l
     refine ⟨A,hA,fun s hs' => ?_⟩
     obtain_dep ⟨N,sN,hN⟩ := read s hs'
     have sd := (ff.bound_l sN).1
-    obtain_dep ⟨a,ha,sa⟩ := fr.2.2 s sd
-    obtain_dep ⟨b,hb,sb⟩ := fu.2.2 s sd
+    chaseₛ [fr] at s as ⟨a,ha,sa⟩
+    chaseₛ [fu] at s as ⟨b,hb,sb⟩
     refine_pack ⟨a,ha,b,hb,sa,sb,N,hN,fun x hx => ?_⟩
     have xκ := measure.ultra.1.1 N hN x hx
     obtain_dep ⟨ax,bx⟩ := values sa sb sN xκ
@@ -181,7 +181,7 @@ theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
     (wt : Nm_term_d Z ω α G w) (wg : Nm_ground_term_d S U w) (wv : Nm_stage_value_d q j w U₀)
     {x y} (xy : Rd_entry_d x y k) (sub : M.MemberSubset x κ₀) : M.mem x U₀ ↔ M.mem a y := by
   let kp := ZF.modelsKP Z
-  have oβ := KP.successor_isOrdinal kp oa succ
+  haveₛ oβ := KP.successor_isOrdinal via []
   have ab : M.MemberSubset α β := fun a ha => (succ a).mpr (Or.inl ha)
   have ⟨_,_,_,_,_,_,terms,_,_,quot,_,_,ty,my,bj,_⟩ := old
   have ⟨_,_,_,_,_,_,terms',_,_,quot',_,_,_,my',bj',_⟩ := new
@@ -203,33 +203,33 @@ theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
   have mω : M.mem m ω := by
     obtain_dep ⟨m',hm',h⟩ := hw.1.2 n hn
     exact hm'.eq Z.1 hm ▸ h
-  obtainₛ P, hP := ⟪n ⟶ κ⟫ using I
-  obtainₛ Q, hQ := ⟪m ⟶ κ⟫ using I
+  letₛ P := ⟪n ⟶ κ⟫ using I
+  letₛ Q := ⟪m ⟶ κ⟫ using I
   have fp z := (hP z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have fq z := (hQ z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨V,pow⟩ := nm_power_exists_l Z (n := n) (D := P) (U := U)
   obtain_dep ⟨W,pow'⟩ := nm_power_exists_l Z (n := m) (D := Q) (U := U)
-  obtain_dep ⟨G₀,c₀,p₀,C₀,T₀,j₀,f₀,m₀,e₀,s₀,_⟩ := nm_stage_chart_l Z hw hκ wκ oa measure space funs src diag old hn be ei aα fp pow
-  obtain_dep ⟨G₁,c₁,p₁,C₁,T₁,j₁,f₁,m₁,e₁,s₁,_⟩ := nm_stage_chart_l Z hw hκ wκ oβ measure space funs src diag new mω bv vi bβ fq pow'
-  obtain_dep ⟨f,ff,rf⟩ := nm_component_rep_l Z space funs ut be fp cover
+  obtain_dep ⟨G₀,c₀,p₀,C₀,T₀,j₀,f₀,m₀,e₀,s₀,_⟩ := fillₛ nm_stage_chart_l via [old]
+  obtain_dep ⟨G₁,c₁,p₁,C₁,T₁,j₁,f₁,m₁,e₁,s₁,_⟩ := fillₛ nm_stage_chart_l via [new]
+  obtain_dep ⟨f,ff,rf⟩ := fillₛ nm_component_rep_l via [ut]
   obtain_dep ⟨g,fg,gc,rg⟩ := nm_component_ground_rep_l Z space funs seed.critical be fp seed.ground
-  obtain_dep ⟨h,fh,hc,rh⟩ := nm_component_ground_rep_l Z space funs wt be fp wg
-  obtain_dep ⟨b,_,fb⟩ := m₀.map.projection.2.2 f ((f₀ f).mpr ff)
-  obtain_dep ⟨c,_,gc'⟩ := m₀.map.projection.2.2 g ((f₀ g).mpr fg)
-  obtain_dep ⟨e,_,he⟩ := m₀.map.projection.2.2 h ((f₀ h).mpr fh)
+  obtain_dep ⟨h,fh,hc,rh⟩ := fillₛ nm_component_ground_rep_l via [wt, be]
+  chaseₛ [m₀.map.projection, ((f₀ f).mpr ff)] at f as ⟨b,_,fb⟩
+  chaseₛ [m₀.map.projection, ((f₀ g).mpr fg)] at g as ⟨c,_,gc'⟩
+  chaseₛ [m₀.map.projection, ((f₀ h).mpr fh)] at h as ⟨e,_,he⟩
   have bx := (s₀ u f b x ut us fb rf).mpr ux
   have cκ := (s₀ t g c κ₀ seed.critical seed.ground.supports_l gc' rg).mpr seed.image
   have eU := (s₀ w h e U₀ wt wg.supports_l he rh).mpr wv
-  have ultra := nm_power_ultra_l Z hw hκ wκ measure hn fp pow
+  haveₛ ultra := nm_power_ultra_l via [pow]
   have sub₀ := nm_power_subset_l Z hZFC hw ultra xt src ty my f₀ m₀ e₀ gc gc' fb cκ bx sub
   obtain_dep ⟨drop,f',fd,dl,cp,us',rf'⟩ := nm_component_expand_last_l Z space funs ut' hm be bv
     (fun z hz => (bs z).mpr (Or.inl hz)) bβ app fp fq (fn0_of_function_l kp ff) us rf
   obtain_dep ⟨r',fr',rr',last,rr⟩ := nm_component_last_rep_l Z space funs seed.seed bv fq
     ((app.2 n α).mpr (Or.inr ⟨rfl,rfl⟩)) (fun _ _ ts _ _ ib => seed.point.support_l ts ib) seed.point.2.2
-  obtain_dep ⟨b',_,fb'⟩ := m₁.map.projection.2.2 f' ((f₁ f').mpr (fn0_function_l kp cp.1))
-  obtain_dep ⟨a',_,ra'⟩ := m₁.map.projection.2.2 r' ((f₁ r').mpr fr')
+  chaseₛ [m₁.map.projection, ((f₁ f').mpr (fn0_function_l kp cp.1))] at f' as ⟨b',_,fb'⟩
+  chaseₛ [m₁.map.projection, ((f₁ r').mpr fr')] at r' as ⟨a',_,ra'⟩
   have uy : Nm_stage_value_d p l u y := by
-    obtain_dep ⟨b,hb,ub⟩ := quot'.projection.function.2.1 u ((terms' u).mpr ut')
+    chaseₛ [quot'.projection.function] at u as ⟨b,hb,ub⟩
     obtain_dep ⟨z, uz⟩ : ∃ z, Nm_stage_value_d p l u z := by balance via [bj'.1.1.2.2]
     exact seed.elementary.1.1.1.2 x z y (seed.move u x z ux uz) xy ▸ uz
   have by' := (s₁ u f' b' y ut' us' fb' rf').mpr uy
@@ -237,7 +237,7 @@ theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
   have oldrel : Rp_rel_d I X V R f h ↔ M.mem x U₀ := (m₀.relation f h b e fb he).symm.trans
     ((e₀.relation_l I Z hw m₀.code my.1 bx eU).trans (smem_member_l I my.1 my.2
       ⟨x,e₀.1.1.output_mem_of_pairMember bx⟩ ⟨U₀,e₀.1.1.output_mem_of_pairMember eU⟩))
-  have newrel : Rp_rel_d I X W R r' f' ↔ M.mem a y := (m₁.relation r' f' a' b' ra' fb').symm.trans
+  have newrel : Rp_rel_d I X W R r' f' ↔ M.mem a y := (fillₛ m₁.relation .. ra' fb').symm.trans
     ((e₁.relation_l I Z hw m₁.code my'.1 aa' by').trans (smem_member_l I my'.1 my'.2
       ⟨a,e₁.1.1.output_mem_of_pairMember aa'⟩ ⟨y,e₁.1.1.output_mem_of_pairMember by'⟩))
   have value : Rp_rel_d I X V R f h ↔ ∃ B, M.mem B V ∧ ∀ s, M.mem s B → ∃ a, Rd_entry_d s a f ∧ M.mem a U := by
@@ -246,9 +246,9 @@ theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
     constructor
     · rintro ⟨x,hx,y,hy,sx,sy,xy⟩
       have eq := fh.1.2 s y U sy (hc s sP)
-      exact ⟨x,sx,eq ▸ ((src.2 x y).mp xy).2.2⟩
+      balance [src.2]
     · rintro ⟨x,sx,xU⟩
-      have hx := ff.output_mem_of_pairMember sx
+      chaseₛ as hx : M.mem x X
       exact_pack ⟨x,hx,U,uX,sx,hc s sP,(src.2 x U).mpr ⟨hx,uX,xU⟩⟩
   exact oldrel.symm.trans (value.trans ((nm_power_seed_pull_l Z hw hκ wκ measure hn hm space fp fq pow pow' (xt κ κX)
     src.2 fd dl (fn0_of_function_l kp ff) (fn0_of_function_l kp fr') cp last sub₀).symm.trans newrel))
@@ -266,20 +266,20 @@ theoremₛ nm_stage_seed_filter_l (hZFC)
       ∀ x t y, M.mem x X → Nm_term_d Z ω α G t → Nm_ground_term_d S x t →
         (Rd_entry_d x y J ↔ Nm_stage_value_d q j t y) := by
   have xt := v_transitive_l I rank
-  obtain_dep ⟨J,Jm,read⟩ := nm_stage_ground_l Z hZFC hw hκ wκ oa measure space funs src diag old
+  obtain_dep ⟨J,Jm,read⟩ := fillₛ nm_stage_ground_l via []
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty,my,_,_⟩ := old
   have kk := (read κ t κ₀ κX seed.critical seed.ground).mpr seed.image
-  obtain_dep ⟨U₀,hU₀,uu⟩ := Jm.1.1.2.2 U uX
+  chaseₛ [Jm.1] at U as ⟨U₀,hU₀,uu⟩
   obtain_dep ⟨w,wt,wg⟩ := nm_ground_term_l Z (ℓ := α) hw funs uX
   have wv := (read U w U₀ uX wt wg).mp uu
   let H := smdl_structure_l I (R := R) src.1.2.1
   let κX' : H.Domain := ⟨κ,κX⟩
   let uX' : H.Domain := ⟨U,uX⟩
-  let κY : (smdl_structure_l I (R := K) my.1.2.1).Domain := ⟨κ₀,Jm.1.1.output_mem_of_pairMember kk⟩
+  let κY : (smdl_structure_l I (R := K) my.1.2.1).Domain := ⟨κ₀,by chaseₛ⟩
   let uY : (smdl_structure_l I (R := K) my.1.2.1).Domain := ⟨U₀,hU₀⟩
   let N : Nonempty {x // M.mem x X} := ⟨⟨κ,κX⟩⟩
-  let ρ : Env (rt_model_l X N) 2 := ⟨Fin.cases uX' (fun _ => κX'),fun _ => κX'⟩
-  let φ : Formula 1 2 := nm_measure_m (.bound 1) .newest
+  let ρ := envₛ[(rt_model_l X N) | uX', κX']
+  let φ := set! (U κ) ⟪⌜nm_measure_m⌝ₚ(κ, U)⟫
   have read₀ : Formula.satisfies ρ φ := (nm_measure_sat_l (rt_model_ext_l Z.1 xt N) ρ _ _).mpr
     (nm_measure_transitive_l Z.1 xt κX uX (fun _ => v_subset_mem_l I rank κX) measure)
   have inside : Nm_measure_d κX' uX' := by
@@ -293,7 +293,7 @@ theoremₛ nm_stage_seed_filter_l (hZFC)
     constructor
     · intro hx
       have sub := base.bounds x hx
-      obtain_dep ⟨y,_,xy⟩ := seed.elementary.1.1.2.2 x (ty U₀ hU₀ x hx)
+      chaseₛ [seed.elementary.1, (ty U₀ hU₀ x hx)] at x as ⟨y,_,xy⟩
       exact ⟨sub,y,xy,(nm_stage_seed_read_l Z hZFC hw hκ wκ oa succ xt κX uX measure space funs src diag old new
         seed wt wg wv xy sub).mp hx⟩
     · rintro ⟨sub,y,xy,ay⟩

@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 两个坐标用同一规格表达；非配对输入只要求函数总定义。 -/
-noncomputable def Ce_coord_d (i : Bool) (D f : M.Domain) : Prop := Fn0_d D D f ∧
+noncomputable defₛ Ce_coord_d (i : Bool) (D f : M.Domain) : Prop := Fn0_d D D f ∧
   ∀ a, M.mem a D → ∀ b, M.mem b D → ∀ p, M.mem p D →
     KPair_d M p a b → Rd_entry_d p (if i then a else b) f
 
@@ -20,9 +20,9 @@ set_predicate ce_coord_native_d / ce_coord_m (D f) in M using i satisfies ce_coo
   ⟪fn0_sat_l(D, D, f) ∧ ∀ x2 ∈ D,  ∀ x3 ∈ D,  ∀ x4 ∈ D, kpair0_sat_l(x4, x2, x3) →
     rd_entry0_sat_l(x4, (if i then x2 else x3), f)⟫
 
-@[simp] theoremₛ ce_coord_closed_l {n} (i : Bool) (D f : Term n)
+@[simp] theoremₛ ce_coord_closed_l {n} (i) (D f : Term n)
     (hD : D.freeSupport = []) (hf : f.freeSupport = []) : (ce_coord_m i D f).FreeClosed := by
-  cases i <;> simp -implicitDefEqProofs [ce_coord_m, Definitional.Formula.FreeClosed, hD, hf]
+  cases i <;> closedₛ [ce_coord_m, hD, hf]
 
 theoremₛ ce_coord_delta_l .. (i D f) : Formula.IsDelta0 (ce_coord_m i D f) :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _
@@ -37,8 +37,8 @@ theoremₛ ce_coord_sat_l (hE : Extensional M) .. (ρ : Env M n) (i D f) :
 
 theoremₛ ce_coord_exists_l (hZF : M.Models ZF) (i) {D}
     (ne : ∃ a, M.mem a D) : ∃ f, Ce_coord_d i D f := by
-  obtain_dep ⟨o,ho⟩ := ne
-  let ρ : Env M 2 := ⟨Fin.cases o (fun _ => D), fun _ => o⟩
+  obtainₛ o from ne
+  let ρ := envₛ[o, D]
   let φ : BinarySchema 2 := {
     code := closedₛ[by cases i <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj
       (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
@@ -93,8 +93,8 @@ theoremₛ ce_coord_mem_l .. (hDX : M.mem D X) (ne i) :
     ∃ f, M.mem f X ∧ Ce_coord_d i D f := by
   obtain_dep ⟨f,coord⟩ := ce_coord_exists_l Z i ne
   have trans := ZF.h_transitive_l I Z hH
-  have hfH := ZFC.h_function_l hZFC hω regular above hH (sub.subset D hDX)
-    (fn0_function_l (ZF.modelsKP Z) (coord.1.mono_target_l (trans D (sub.subset D hDX))))
+  haveₛ hfH := ZFC.h_function_l via
+    [sub.subset D hDX, fn0_function_l (ZF.modelsKP Z) (coord.1.mono_target_l (trans D (sub.subset D hDX)))]
   let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
   let φ : Delta0UnarySchema 1 := {
     code := closedₛ ce_coord_m i (.bound 1) .newest
@@ -102,12 +102,12 @@ theoremₛ ce_coord_mem_l .. (hDX : M.mem D X) (ne i) :
   have read f : φ.toUnarySchema.denote ρ f ↔ Ce_coord_d i D f := readₛ ce_coord_sat_l Z.1 ..
   obtain_dep ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (fun _ => hDX) hfH ((read f).mpr coord)
-  exact ⟨g,hg,(read g).mp h⟩
+  balance via []
 
 theoremₛ ce_range_mem_l {D f} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     ∃ C, M.mem C X ∧ M.IsRangeOf I C f := by
   obtainₛ C, range := ⟪ranₛ(f)⟫ via fn0_function_l (ZF.modelsKP Z) fn
-  have algebra := sc_h_algebra_l hZFC hω regular above hH
+  haveₛ algebra := sc_h_algebra_l via []
   obtain_dep ⟨U,hUH,hu⟩ := algebra.union f (sub.subset f hfX)
   obtain_dep ⟨V,hVH,hv⟩ := algebra.union U hUH
   have hCH := ZF.h_subsets_l I Z regular.isLimitOrdinal hH hVH C
@@ -120,26 +120,24 @@ theoremₛ ce_range_mem_l {D f} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     readₛ rd_graph_sat_l (ZF.modelsKP Z) (ρ.push C) .range (.bound 1) (.bound 1) (.bound 1) .newest
   obtain_dep ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
     (fun _ => hfX) hCH ((read C).mpr range)
-  exact ⟨C',hC',(read C').mp hr⟩
+  balance via []
 
 theoremₛ ce_comp_mem_l {D E p f} (hDX) (hEX : M.mem E X)
     (hpX : M.mem p X) (hfX)
     (fp : Fn0_d D E p) (ff : Fn0_d E H f) : ∃ g, M.mem g X ∧ Cp0_d D E H p f g := by
-  obtain_dep ⟨C,hCX,range⟩ := ce_range_mem_l hZFC hω regular above hH model sub elem hfX ff
+  obtain_dep ⟨C,hCX,range⟩ := fillₛ ce_range_mem_l via []
   have fc : Fn0_d E C f := ff.retarget_l (fun {a} {x} ax => (range x).mpr ⟨a,ax⟩)
   obtain_dep ⟨g,comp⟩ := cp0_exists_l (ZF.modelsKP Z) fp fc
   have hCH := sub.subset C hCX
   have trans := ZF.h_transitive_l I Z hH
-  have hgH := ZFC.h_function_l hZFC hω regular above hH (sub.subset D hDX)
-    (fn0_function_l (ZF.modelsKP Z) (comp.1.mono_target_l (trans C hCH)))
+  haveₛ hgH := ZFC.h_function_l via
+    [sub.subset D hDX, fn0_function_l (ZF.modelsKP Z) (comp.1.mono_target_l (trans C hCH))]
   let ρ : Env M 5 := ⟨fun i => [f,p,C,E,D].get i,fun _ => D⟩
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (t s q K n m) ⟪⌜cp0_m⌝ₚ(m, n, K, q, s, t)⟫
     delta0 := deltaₛ cp0_delta_l .. }
   have read g : φ.toUnarySchema.denote ρ g ↔ Cp0_d D E C p f g := readₛ cp0_sat_l Z.1 ..
-  obtain_dep ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
-    (Fin.cases hfX (Fin.cases hpX (Fin.cases hCX (Fin.cases hEX
-      (Fin.cases hDX (fun i => Fin.elim0 i)))))) hgH ((read g).mpr comp)
+  obtain_dep ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ (by rowₛ) hgH ((read g).mpr comp)
   exact ⟨g',hgX,cp0_mono_l (trans C hCH) ((read g').mp hg)⟩
 
 /-- 一个配对参数同时容纳两个评价壳；共同上界仍是实际单点评价壳。 -/
@@ -153,7 +151,7 @@ theoremₛ ce_pair_stage_l {D a b p A B E} (hDX)
     have point : Rd_entry_d p v q := hv ▸ coord.2 a ha b hb p hp pair
     intro y hy
     obtain_dep ⟨f,hfX,fn,edge⟩ := (ev y).mp hy
-    obtain_dep ⟨g,hgX,comp⟩ := ce_comp_mem_l hZFC hω regular above hH model sub elem hDX hDX hqX hfX coord.1 fn
+    obtain_dep ⟨g,hgX,comp⟩ := fillₛ ce_comp_mem_l via [coord.1]
     exact (ep y).mpr ⟨g,hgX,comp.1,(comp.value_l coord.1 fn point).mpr edge⟩
   exact ⟨incl true ea rfl,incl false eb rfl⟩
 

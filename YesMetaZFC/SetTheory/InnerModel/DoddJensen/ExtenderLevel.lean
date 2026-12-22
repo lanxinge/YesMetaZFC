@@ -25,8 +25,7 @@ theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
   have wo := (ra_order_coherence_l K oβ order).2.1
   obtain ⟨fg, cg⟩ := (pool.2 _).mp gg
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (ra_box_m (.bound 5) .newest (.bound 2)))
+    code := closedₛ set! (x w z R A) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ⌜ra_box_m⌝ₚ(A, y, w)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (ra_box_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases g (fun _ => W)), fun _ => D⟩
   have read y i : φ.denote ρ y i ↔ ∃ x, M.mem x D ∧ Rd_entry_d i x g ∧ Ra_box_d W x y := by
@@ -44,11 +43,11 @@ theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
       fun z zd zv hz => min z zd zv (sat ix hz)⟩
   obtain_dep ⟨_,_,o,lev⟩ := pool.1.2
   obtain_dep ⟨h, ch, fh, pick⟩ := ja_bounded_choice_l Z o lev pool.1.1 cd cp wo φ ρ
-    (Fin.cases cd (Fin.cases cg (fun _ => cw))) (fun i ik => (ex i ik).imp fun _ q => ⟨q.2.1, q.2.2.1⟩)
+    (by rowₛ) (fun i ik => (ex i ik).imp fun _ q => ⟨q.2.1, q.2.2.1⟩)
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix ((pick i y).mp iy).2.2.1⟩
   intro i y iy
   obtain_dep ⟨v, va, min⟩ := ex i (fh.bound_l iy).1
-  exact rw_fiber_min_unique_l k wo min ((pick i y).mp iy).2 ▸ va
+  balance [rw_fiber_min_unique_l]
 
 namespace Dj_extension_d
 variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
@@ -61,7 +60,7 @@ include s pool sq full choice origin target pres
 /-- 生成证书与容器上的谓词迹一同搬运，由所有元素的证书恢复整层。 -/
 theoremₛ level_l : Ra_level_d V T := by
   have tr := s.trans_l Z
-  have cl := s.closed_l Z pool sq full choice origin target pres
+  haveₛ cl := s.closed_l via []
   apply ra_covered_level_l Z tr cl
   intro u ut
   obtain_dep ⟨t, tu⟩ := s.onto_l Z ut
@@ -75,15 +74,15 @@ theoremₛ level_l : Ra_level_d V T := by
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have read a b c : Formula.satisfies (ρ a b c) φ ↔ Ra_box_d a b c := ra_box_sat_l k ..
   have test := s.los_l Z choice (φ := φ) (ra_box_delta_l ..) (ra_box_m_freeClosed _ _ _ rfl rfl rfl)
-    t.pt t.index (Fin.cases r (Fin.cases t.fn (fun _ => g))) (Fin.cases rg (Fin.cases t.member (fun _ => gg)))
+    t.pt t.index (Fin.cases r (Fin.cases t.fn (fun _ => g))) (by rowₛ [t.member])
     (ρ v u w) (Fin.cases rv (Fin.cases tu (fun _ => gw)))
   obtain_dep ⟨i, ik, hi⟩ := s.realize_l Z (s.principal_l Z t.index) test
-  obtain_dep ⟨a, _, ia⟩ := (s.functions _ rg).2.1 i ik
-  obtain_dep ⟨b, _, ib⟩ := (s.functions _ t.member).2.1 i ik
-  obtain_dep ⟨c, _, ic⟩ := (s.functions _ gg).2.1 i ik
+  chaseₛ [(s.functions _ rg)] at i as ⟨a, _, ia⟩
+  chaseₛ [(s.functions _ t.member)] at i as ⟨b, _, ib⟩
+  chaseₛ [(s.functions _ gg)] at i as ⟨c, _, ic⟩
   have h := box i b c ib ic
   have val := (ra_box_local_l h.1 (cut i c a ic ia)).mp h
-  have move := hi (ρ a b c).bound (Fin.cases ia (Fin.cases ib (fun _ => ic)))
+  have move := hi (ρ a b c).bound (by rowₛ)
   have cert := (read v u w).mp (move.mp ((Formula.closed_env_l φ (ra_box_m_freeClosed _ _ _ rfl rfl rfl)
     (ρ := ρ a b c) (η := ⟨(ρ a b c).bound, fun _ => i⟩) rfl).mp ((read a b c).mpr val)))
   exact ra_box_sound_l Z s.omega tr wt ((ra_box_local_l cert.1 wv).mpr cert)

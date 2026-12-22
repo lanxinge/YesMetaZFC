@@ -37,12 +37,11 @@ variable (t : Ra_measured_m k ω d U W Y P)
 include t
 
 /-- 有限等级测试在任一给定底层定义域上的截面属于实际后继。 -/
-theoremₛ Ra_measured_m.subset_l (nf : Rd_entry_d n F P) (dw : M.mem D W)
-    (test : Ra_test_d W F D x) : M.mem x Y := by
+theoremₛ Ra_measured_m.subset_l (nf : Rd_entry_d n F P) (dw test) : M.mem x Y := by
   obtain_dep ⟨p,pw,read⟩ := test
   have sub := (ja_step_spec_l K t.step).2.1
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_pos_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => p)),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F p i := readₛ ra_pos_sat_l Z.1 ..
@@ -52,14 +51,14 @@ theoremₛ Ra_measured_m.subset_l (nf : Rd_entry_d n F P) (dw : M.mem D W)
     (cut i).trans ((and_congr Iff.rfl (sat i)).trans (read i).symm)) ▸ ay
 
 theoremₛ Dj_active_degree_d.witness_l (old : Dj_readable_d η W B)
-    (deg : Dj_active_degree_d ω η B W P n) :
+    (deg) :
     ∃ v D F p x, M.mem v η ∧ M.mem D W ∧ Ra_bounded_d v D ∧ Rd_entry_d n F P ∧ M.mem p W ∧
       M.mem x Y ∧ ¬ M.mem x W ∧ ¬ M.mem x B ∧
       ∀ i, M.mem i x ↔ M.mem i D ∧ Ra_pos_d W F p i := by
   obtain_dep ⟨v,ve,D,dw,bd,F,x,nf,out,test⟩ := deg.2.1
   have small : Ra_bounded_d v x := bd.imp (fun sub i ix => sub i (test.sub_l i ix))
     (fun rel i ix => rel i (test.sub_l i ix))
-  have xy := t.subset_l Z nf dw test
+  haveₛ xy := t.subset_l via []
   obtain_dep ⟨p,pw,read⟩ := test
   exact ⟨v,D,F,p,x,ve,dw,bd,nf,pw,xy,fun xw => out (old v ve x xw small),out,read⟩
 
@@ -87,8 +86,8 @@ theoremₛ Dj_active_gap_d.degree_l (gap : Dj_active_gap_d η B d X U a W Y)
 
 omit t in
 /-- 任何实际阶段上的最早缺口都有上述分级，包括仅含 d 以下序数的前驱。 -/
-theoremₛ Dj_active_gap_d.measured_l (hw : M.IsOmega ω) (we : M.mem ω η) (low : M.MemberSubset η d)
-    (st : Dj_stage_d d X U) (gap : Dj_active_gap_d η B d X U a W Y) :
+theoremₛ Dj_active_gap_d.measured_l (hw : M.IsOmega ω) (we : M.mem ω η) (low)
+    (st : Dj_stage_d d X U) (gap) :
     ∃ P n, Nonempty (Ra_measured_m k ω d U W Y P) ∧ Dj_active_degree_d ω η B W P n := by
   have meet A B (au : M.mem A U) (bu : M.mem B U) : ∃ i, M.mem i A ∧ M.mem i B := by
     obtain_dep ⟨C,cu,ca,cb⟩ := st.ultra.base.meet A B au bu

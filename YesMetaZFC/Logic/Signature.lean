@@ -20,9 +20,9 @@ structure Signature where
   relDomain : RelSymbol → List SortSymbol
 namespace Signature
 /-- 函数字符的元数。 -/
-def funcArity (σ : Signature) (f : σ.FuncSymbol) : Nat := (σ.funcDomain f).length
+defₛ funcArity (σ : Signature) (f : σ.FuncSymbol) : Nat := (σ.funcDomain f).length
 /-- 关系字符的元数。 -/
-def relArity (σ : Signature) (r : σ.RelSymbol) : Nat := (σ.relDomain r).length
+defₛ relArity (σ) (r : σ.RelSymbol) : Nat := (σ.relDomain r).length
 end Signature
 end Logic
 end YesMetaZFC

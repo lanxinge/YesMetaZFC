@@ -39,12 +39,12 @@ theoremₛ var_l : ∃ p, M.mem p X ∧ ∀ ⦃G x⦄, M.mem x X → Ra_tm_d k X
     exact e _ ((pair _).mpr (.inl rfl))
   exact ⟨p,px,fun _ _ x => ra_tm_var_l t.closed px x v⟩
 
-theoremₛ const_l (ax : M.mem a X) :
+theoremₛ const_l (ax) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x⦄, M.mem x X → Ra_tm_d k X G p x a := by
   obtain_dep ⟨p,px,op⟩ := t.closed.sop_l k 0 ax ax
   exact ⟨p,px,fun _ _ xx => ra_tm_build_l t.trans t.closed px xx ax op rfl⟩
 
-theoremₛ pair_l (ax : M.mem a X) (bx : M.mem b X) :
+theoremₛ pair_l (ax bx) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u v y⦄, Ra_tm_d k X G a x u → Ra_tm_d k X G b x v →
       KPair_d M y u v → Ra_tm_d k X G p x y := by
   obtain_dep ⟨p,px,op⟩ := t.closed.sop_l k 1 ax bx
@@ -55,13 +55,13 @@ theoremₛ pair_l (ax : M.mem a X) (bx : M.mem b X) :
   have yx := t.closed .opair u v u ux vx ux y (rd_opair_value_l k.1 pair)
   exact ra_tm_build_l t.trans t.closed px xx yx op ⟨u,v,hu,hv,pair⟩
 
-theoremₛ comp_l (ax : M.mem a X) (bx : M.mem b X) :
+theoremₛ comp_l (ax bx) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u y⦄, Ra_tm_d k X G a x u → Ra_tm_d k X G b u y → Ra_tm_d k X G p x y := by
   obtain_dep ⟨p,px,op⟩ := t.closed.sop_l k 2 ax bx
   exact ⟨p,px,fun _ _ u _ hu hy => ra_tm_build_l t.trans t.closed px (hu.mem_l t.trans).2.1
     (hy.mem_l t.trans).2.2 op ⟨u,hu,hy⟩⟩
 
-theoremₛ call_l (ax : M.mem a X) :
+theoremₛ call_l (ax) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u y⦄, Ra_tm_d k X G a x u → M.mem y X → Rd_entry_d u y G →
       Ra_tm_d k X G p x y := by
   obtain_dep ⟨b,bx,op⟩ := t.closed.sop_l k 3 ax ax
@@ -69,7 +69,7 @@ theoremₛ call_l (ax : M.mem a X) :
   exact ⟨p,px,fun _ _ _ _ h yx uy =>
     comp h (ra_tm_build_l t.trans t.closed bx (h.mem_l t.trans).2.2 yx op uy)⟩
 
-theoremₛ union_l (ax : M.mem a X) :
+theoremₛ union_l (ax) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u y⦄, Ra_tm_d k X G a x u → Rd_fun_d .union u u u y →
       Ra_tm_d k X G p x y := by
   obtain_dep ⟨b,bx,op⟩ := t.closed.sop_l k 4 ax ax
@@ -80,7 +80,7 @@ theoremₛ union_l (ax : M.mem a X) :
   exact comp h (ra_tm_build_l t.trans t.closed bx ux (t.closed .union u u u ux ux ux y un) op un)
 
 /-- 在一个项前加固定标号。 -/
-theoremₛ tag_l (n : Nat) (ax : M.mem a X) :
+theoremₛ tag_l (n ax) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u y⦄, Ra_tm_d k X G a x u → Ra_tag_d n X y u → Ra_tm_d k X G p x y := by
   obtain_dep ⟨z,zx,nz⟩ := t.closed.numeral_l k ax n
   obtain_dep ⟨c,cx,con⟩ := t.const_l k zx
@@ -91,7 +91,7 @@ theoremₛ tag_l (n : Nat) (ax : M.mem a X) :
   exact pair (con (h.mem_l t.trans).2.1) h zu
 
 /-- 将带标号的操作复合到已有项上。 -/
-theoremₛ dispatch_l (n : Nat) (ax : M.mem a X) :
+theoremₛ dispatch_l (n ax) :
     ∃ p, M.mem p X ∧ ∀ ⦃G x u v y⦄, Ra_tm_d k X G a x u → Ra_tag_d n X v u →
       M.mem y X → Rd_entry_d v y G → Ra_tm_d k X G p x y := by
   obtain_dep ⟨b,bx,tag⟩ := t.tag_l k n ax

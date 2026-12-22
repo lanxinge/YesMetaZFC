@@ -20,13 +20,13 @@ variable [DecidableEq σ.SortSymbol]
 
 /-! ## 见证项与结构递归消去 -/
 
-noncomputable def witnessTerm (sort : σ.SortSymbol) (index : Nat) :
+noncomputable defₛ witnessTerm (sort : σ.SortSymbol) (index : Nat) :
     OpenTerm (HSignature σ) [] sort :=
   Term.app (σ := HSignature σ) (HenkinFunc.witness sort index)
     (Arguments.nil : Arguments (HSignature σ) [] [] [])
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theoremₛ witnessTerm_def (sort : σ.SortSymbol) (index : Nat) :
+@[simp] theoremₛ witnessTerm_def (sort index) :
     witnessTerm (σ := σ) sort index =
       (Term.app (σ := HSignature σ) (HenkinFunc.witness sort index)
         (Arguments.nil : Arguments (HSignature σ) [] [] [])) :=
@@ -35,8 +35,8 @@ omit [DecidableEq σ.SortSymbol] in
 mutual
 
 /-- 消去指定见证常量的项映射。 -/
-noncomputable def Term.eliminateWitness
-    {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
+noncomputable defₛ Term.eliminateWitness
+    {bound sourceFree targetBound targetFree}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       bound targetBound targetFree)
@@ -87,14 +87,9 @@ end
 mutual
 
 /-- 消去指定见证常量的公式映射。 -/
-noncomputable def Formula.eliminateWitness
-    {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort) :
+noncomputable defₛ Formula.eliminateWitness
+    ..
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image) :
     Formula (HSignature σ) bound sourceFree →
       Formula (HSignature σ) targetBound targetFree
   | .falsum => .falsum
@@ -154,9 +149,9 @@ end
 
 mutual
 
-noncomputable def Term.usesWitness
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+noncomputable defₛ Term.usesWitness
+    {bound free}
+    (witnessSort witnessIndex) :
     {sort : σ.SortSymbol} → Term (HSignature σ) bound free sort → Prop
   | _, .bvar _ => False
   | _, .fvar _ => False
@@ -179,9 +174,9 @@ noncomputable def Arguments.usesWitness
 
 end
 
-noncomputable def Formula.usesWitness
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+noncomputable defₛ Formula.usesWitness
+    {bound free}
+    (witnessSort witnessIndex) :
     Formula (HSignature σ) bound free → Prop
   | .falsum => False
   | .truth => False
@@ -206,8 +201,8 @@ noncomputable def Formula.usesWitness
 mutual
 
 /-- 项中全部 Henkin 见证编号的严格上界。 -/
-noncomputable def Term.witnessBound
-    {bound free : SortContext (HSignature σ)} :
+noncomputable defₛ Term.witnessBound
+    {bound free} :
     {sort : σ.SortSymbol} → Term (HSignature σ) bound free sort → Nat
   | _, .bvar _ => 0
   | _, .fvar _ => 0
@@ -228,8 +223,8 @@ noncomputable def Arguments.witnessBound
 end
 
 /-- 公式中全部 Henkin 见证编号的严格上界。 -/
-noncomputable def Formula.witnessBound
-    {bound free : SortContext (HSignature σ)} :
+noncomputable defₛ Formula.witnessBound
+    {bound free} :
     Formula (HSignature σ) bound free → Nat
   | .falsum => 0
   | .truth => 0
@@ -251,7 +246,7 @@ mutual
 /-- 达到项的结构上界后，任意排序的该编号见证都不再出现。 -/
 theoremₛ Term.not_usesWitness_of_witnessBound_le
     {bound free}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+    (witnessSort witnessIndex) :
     {sort : σ.SortSymbol} →
       (term : Term (HSignature σ) bound free sort) →
       Term.witnessBound term ≤ witnessIndex →
@@ -401,12 +396,7 @@ mutual
 
 theoremₛ Term.eliminateWitness_eq_substituteMapped_of_not_uses
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort witnessIndex)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
     {sort : σ.SortSymbol} (term : Term (HSignature σ) bound sourceFree sort)
     (hNoWitness : ¬ Term.usesWitness witnessSort witnessIndex term) :
     Term.eliminateWitness witnessSort witnessIndex boundSubstitution
@@ -513,8 +503,7 @@ theoremₛ Term.eliminateWitness_weakenBound
             freeSubstitution)
           (Term.weakenBound (σ := HSignature σ) introduced image)
           (Term.weakenBound (σ := HSignature σ) introduced term) =
-          (Term.eliminateWitness witnessSort witnessIndex boundSubstitution
-            freeSubstitution image term).weakenBound
+          (fillₛ Term.eliminateWitness .. witnessIndex boundSubstitution freeSubstitution image term).weakenBound
               (σ := HSignature σ) introduced)
     (motive_2 := fun _ arguments =>
       ∀ {targetBound targetFree : SortContext (HSignature σ)}

@@ -44,7 +44,7 @@ theoremₛ Dj_window_model_d.exclude_l {μ} (hd : M.IsHartogsNumber I δ μ)
   intro h
   have im := dj_core_inner_l Z ω
   have m := map.inner_map_l e im.inj im.full W Z (o := o) hw w.trans src w.model tr
-    (tr κ (map.1.1.input_mem_of_pairMember kn) ω wk) w.native
+    (tr κ (by chaseₛ) ω wk) w.native
   obtain_dep ⟨front,sub,inside,recover⟩ := w.image_l C hw src map m at' sp
   have oa := ((m.limit_l Z hw at').mpr ((KP.kp_limit_image_l l k e im.inj im.full).mp w.height)).1
   obtainₛ _,inc := ⟪a ↪ B⟫ using I via (tr a (m.src_l at'))
@@ -53,6 +53,6 @@ theoremₛ Dj_window_model_d.exclude_l {μ} (hd : M.IsHartogsNumber I δ μ)
   apply h.exclude_l Z hw m left right kn at' fix nd inside bn
   apply lower a ad S front sub
   apply h.pull_l Z hw m left right kn at' chain
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

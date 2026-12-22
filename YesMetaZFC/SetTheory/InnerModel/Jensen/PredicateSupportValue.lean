@@ -20,13 +20,12 @@ theoremₛ Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y} (hw : M.IsO
     (g : Ra_nv_val_d (ZF.modelsKP Z) A C L p P y) : x = y := by
   obtain_dep ⟨W,_,a,i,s,src,hx⟩ := h
   obtain_dep ⟨V,_,b,j,t,dst,hy⟩ := g
-  obtain ⟨rfl,rfl,rfl⟩ := src.unique_l Z hw dst
-  balance [hx.unique_l]
+  balance [hx.unique_l] via [src.unique_l Z hw dst]
 
 theoremₛ Ra_nv_val_d.mem_l {k} {A C L p P x}
     (tr : M.TransitiveSet C) (h : Ra_nv_val_d k A C L p P x) : M.mem x C := by
   obtain_dep ⟨_,_,_,_,_,_,w,wC,_,_,_,_,_,tag⟩ := h
-  exact (tag.2.mem_l M tr wC).1
+  balance [tag.2.mem_l]
 
 /-- 所有内部有限的原生序数名字都能在同一投影下取值。 -/
 theoremₛ Ra_r1_d.hull_support_l (Z) {ω A α c C S ρ p β B Q d R T γ L H}
@@ -39,7 +38,7 @@ theoremₛ Ra_r1_d.hull_support_l (Z) {ω A α c C S ρ p β B Q d R T γ L H}
       Ra_nv_val_d (ZF.modelsKP Z) A C L p P x := by
   have low y (hy : M.mem y ρ) := ((h.height y).mp hy).1
   have lim := ja_pr1_limit_l Z hw oa hC (fun y hy => h.initial y (low y hy)) hρ
-  have ωρ := ja_pr1_omega_l Z hw oa hC hρ
+  haveₛ ωρ := ja_pr1_omega_l via []
   intro x
   have native := h.hull_native_l Z hw oa hC hs (fun _ _ => Iff.rfl) hρ og hL seed hull (x := x)
   constructor
@@ -49,6 +48,6 @@ theoremₛ Ra_r1_d.hull_support_l (Z) {ω A α c C S ρ p β B Q d R T γ L H}
     exact ⟨P,pB,fin,small,W,h.initial W wB,a,i,s,code,cert⟩
   · rintro ⟨P,_,_,small,W,_,a,i,s,code,cert⟩
     obtain_dep ⟨n,m,D,r,ha,iw,nw,fn⟩ := code.read_l Z hw lim small
-    exact native.mpr ⟨a,m,D,r,i,n,s,ha,iw,nw,fn,cert⟩
+    balance [native.mpr]
 
 end YesMetaZFC.SetTheory.InnerModel

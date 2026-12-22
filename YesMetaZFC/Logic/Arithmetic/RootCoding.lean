@@ -14,9 +14,9 @@ private noncomputable def product_l : Nat → Nat
   | n+1 => let a := product_l n; a * (a+1)
 
 /-- 每项比此前所有项之积恰好多 1，从而与此前每项互素。 -/
-noncomputable def degree_l (n : Nat) : Nat := product_l n + 1
+noncomputable defₛ degree_l (n : Nat) : Nat := product_l n + 1
 
-private theoremₛ product_pos_l (n : Nat) : 0 < product_l n := by
+private theoremₛ product_pos_l (n) : 0 < product_l n := by
   induction n with
   | zero => decide
   | succ n h => balance [Nat.mul_pos, Nat.succ_pos]
@@ -83,7 +83,7 @@ private theoremₛ dvd_two_pow_m {a n} (h : a ∣ 2^n) : ∃ k, a = 2^k := by
         have hi := Nat.le_of_dvd (by decide : 0 < 2) g
         have ne : Nat.gcd a 2 ≠ 2 := fun e => even (e ▸ Nat.gcd_dvd_left a 2)
         omega
-      exact ih (cop.dvd_of_dvd_mul_right (by rw [← Nat.pow_succ]; exact h))
+      balance [ih, h, cop.dvd_of_dvd_mul_right]
 
 private theoremₛ root_two_pow_m {d n} (h : 0 < d) : (∃ x, x^d = 2^n) ↔ d ∣ n := by
   constructor

@@ -29,7 +29,7 @@ theoremₛ Ra_sw_hull_d.run_l (Z : M.Models ZF) {ω A C L T H β} (hw : M.IsOmeg
   refine ⟨P, Q, hQ, zero, ?_, un⟩
   intro i j B E ij ib je y ye
   exact ((step i j B E ij ib je y).mp ye).imp id
-    (ra_sw_table_value_l Z hw read ((hP B).mp (hQ.output_mem_of_pairMember ib))).mp
+    (ra_sw_table_value_l Z hw read ((hP B).mp (by chaseₛ))).mp
 
 section
 variable (k : M.Models KP) (W : N.Models ZF)
@@ -57,13 +57,13 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
     · intro hx
       obtain_dep ⟨y, hy, rfl⟩ := (full H x).mp hx
       obtain_dep ⟨i, B, hi, hyB⟩ := (un y).mp hy
-      exact ⟨e i, e B, up hi, mem.mpr hyB⟩
+      balance [mem.mpr]
     · rintro ⟨i, B, hi, hx⟩
       obtain_dep ⟨j, D, hj, rfl, rfl⟩ := down hi
       obtain_dep ⟨y, hy, rfl⟩ := (full D x).mp hx
       exact mem.mpr ((un y).mpr ⟨j, D, hj, hy⟩)
   have zero' z (hz : ∀ x, ¬ N.mem x z) : N.PairMember J z (e T) (e Q) := by
-    obtainₛ a, ha := ⟪∅[M]⟫
+    letₛ a := ⟪∅[M]⟫
     have eq : e a = z := W.1.eq_of_same_members _ _ (fun x =>
       iff_of_false (fun hx => ((full a x).mp hx).elim fun y hy => ha y hy.1) (hz x))
     exact eq ▸ up (zero a ha)
@@ -78,7 +78,7 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
   · balance [hXB, mem.mpr]
   · obtain_dep ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, val⟩ := v
     exact hB.2 (e u) (hXB _ (mem.mpr hu)) (e a) (e n) (e F) (e r)
-      (image_ss1_formula_l k l e ei full hw hw' hF) (e i) (mem.mpr hi) (e b) (mem.mpr hb) (e s)
+      (fillₛ image_ss1_formula_l via [l]) (e i) (mem.mpr hi) (e b) (mem.mpr hb) (e s)
       ((KP.kp_function_from_to_image_l k l e ei full fs).mono_target_l J hXB) (e y) (mem.mpr hy)
       ((Ra_sw_val_d.image_iff_l k l e ei full).mp val)
 
@@ -104,8 +104,8 @@ theoremₛ ra_sw_value_image_l {ω A C L H} (hw) (hw' : N.IsOmega (e ω)) (x : N
   · rintro ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hx, hₓ⟩
     obtain_dep ⟨u₀, uH, rfl⟩ := (full H u).mp hu
     obtain_dep ⟨i₀, iw, rfl⟩ := (full ω i).mp hi
-    obtain_dep ⟨j, s₀, jw, fs₀, rfl, rfl⟩ := image_finite_function_pull_l Z W e ei full hw hw' hb fs
-    obtain_dep ⟨a₀, n₀, F₀, r₀, hF₀, rfl, rfl, rfl, rfl⟩ := image_ss1_formula_pull_l Z W e ei full hw hw' hF
+    obtain_dep ⟨j, s₀, jw, fs₀, rfl, rfl⟩ := fillₛ image_finite_function_pull_l via [fs]
+    obtain_dep ⟨a₀, n₀, F₀, r₀, hF₀, rfl, rfl, rfl, rfl⟩ := fillₛ image_ss1_formula_pull_l via []
     obtain_dep ⟨y, hy, rfl⟩ := (full C x).mp hx
     exact ⟨y, ⟨u₀, uH, a₀, n₀, F₀, r₀, hF₀, i₀, iw, j, jw, s₀, fs₀, hy, val.mpr hₓ⟩, rfl⟩
   · rintro ⟨y, ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, hₓ⟩, rfl⟩

@@ -44,17 +44,17 @@ set_predicate Sc_algebra_formula_d / sc_algebra_m () bound in M
     ∀ a b, ∃ p, rd_graph_sat_l[.fibers] (a, b, a, p)⟫
 
 theoremₛ sc_algebra_closed_l : sc_algebra_m.FreeClosed := by
-  simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]
+  closedₛ [sc_algebra_m]
 
 /-- 原关系代数直接给出配对与并集；此读取只用外延性。 -/
 theoremₛ sc_pair_union_l (ext : Extensional M) (ρ : Env M 0) (h : Formula.satisfies ρ sc_algebra_m) :
     (∀ a b : M.Domain, ∃ p, Pair_d M p a b) ∧ (∀ a : M.Domain, ∃ b, M.IsUnionOf b a) := by
   constructor
   · intro a b
-    obtain_dep ⟨p, hp⟩ := h.1.1 a b
+    obtainₛ p from h.1.1 a b
     exact ⟨p, by balance [Iff.mp _ hp, pair0_sat_l]⟩
   · intro a
-    obtain_dep ⟨b, hb⟩ := h.1.2.1 a
+    obtainₛ b from h.1.2.1 a
     change (∀ x, M.mem x a → M.MemberSubset x b) ∧ (∀ x, M.mem x b → ∃ y, M.mem y a ∧ M.mem x y) at hb
     exact ⟨b, fun x => ⟨hb.2 x, fun ⟨y, hy, hx⟩ => hb.1 y hy x hx⟩⟩
 
@@ -110,7 +110,7 @@ theoremₛ sc_choice_graph_l (hZFC : M.Models ZFC) {A B R}
     ∃ f, Fn0_d A B f ∧ M.MemberSubset f R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b R := readₛ rd_entry0_sat_l hZF.1 ..
   obtain_dep ⟨f, hf, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (fun a ha =>
@@ -126,8 +126,8 @@ theoremₛ sc_v_pair_l (hKP) {δ X} (hδ : M.IsLimitOrdinal δ)
   let I := kp_pair_l hKP
   intro a b ha hb
   obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hX ha hb
-  obtain_dep ⟨P, hP⟩ := v_power_exists_l I hKP hX hY
-  obtainₛ p, hp := ⟪{a, b}⟫
+  obtainₛ P from v_power_exists_l I hKP hX hY
+  letₛ p := ⟪{a, b}⟫
   exact ⟨p, v_subset_mem_l I hX (v_power_mem_l I hX hδ hY hP)
     (fun t ht => ((hp t).mp ht).elim (fun e => e ▸ (hP a).mpr hAY) (fun e => e ▸ (hP b).mpr hBY)), hp⟩
 
@@ -138,7 +138,7 @@ theoremₛ sc_v_algebra_l (hZFC) {δ X} (hδ)
   refine ⟨by balance [sc_v_pair_l] , ?_, ?_, ?_, ?_⟩
   · intro a ha
     obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hX a).mp ha
-    obtainₛ p, hp := ⟪⋃a⟫
+    letₛ p := ⟪⋃a⟫
     exact ⟨p, v_subset_mem_l I hX (ZF.v_mem_l I hZF hY hX hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
   · intro a b ha hb
@@ -157,7 +157,7 @@ theoremₛ sc_h_algebra_l (hZFC) {ω χ X} (hω : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro a b ha hb
-    obtainₛ p, hp := ⟪{a, b}⟫
+    letₛ p := ⟪{a, b}⟫
     exact ⟨p, ZFC.h_pair_l hZFC hω hχ hωχ hX hp ha hb, hp⟩
   · intro a ha
     obtain_dep ⟨T, μ, hT, hμ, size⟩ := (hX a).mp ha
@@ -211,15 +211,15 @@ theoremₛ sc_algebra_iff_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
     (hω hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hq : Smap_d I ω c d X Y q) : Sc_algebra_d X ↔ Sc_algebra_d Y := by
-  obtain_dep ⟨x, hx⟩ := hm.1.2.1
-  obtain_dep ⟨y, hy⟩ := hn.1.2.1
+  obtainₛ x from hm.1.2.1
+  obtainₛ y from hn.1.2.1
   let nx : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨y, hy⟩⟩
   let ρ : Env (rt_model_l X nx) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ he, hn.empty_pred_l _ he, hq⟩ nx ny
-    sc_algebra_m (by simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]) ρ η (fun i => Fin.elim0 i)
+    sc_algebra_m (by closedₛ [sc_algebra_m]) ρ η (fun i => Fin.elim0 i)
   exact (sc_algebra_sat_l (ZF.modelsKP hZF) hX nx ρ).symm.trans (tr.trans (sc_algebra_sat_l (ZF.modelsKP hZF) hY ny η))
 
 end YesMetaZFC.SetTheory.Internal
@@ -247,7 +247,7 @@ theoremₛ sc_algebra_mem_l (hKP : M.Models KP) {c X R} (model : Smem_d I c X R)
     (trans : M.TransitiveSet X) :
     (∀ nx : ∃ x, M.mem x X, ∀ ρ : Env (smdl_structure_l I (R := R) nx) 0,
       Formula.satisfies ρ sc_algebra_m) ↔ Sc_algebra_d X := by
-  obtain_dep ⟨x, hx⟩ := model.1.2.1
+  obtainₛ x from model.1.2.1
   let nc : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   constructor
   · intro h
@@ -267,7 +267,7 @@ theoremₛ Sc_theory_d.separation_l {ω c X R} (trans model h) (E F n r i f D : 
     (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hf : M.mem f E) (hD : M.mem D X) :
     ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A := by
-  obtain_dep ⟨A, hA, sep⟩ := h.separation E F n r i f D hE hF hr hi hf hD
+  obtain_dep ⟨A, hA, sep⟩ := fillₛ h.separation via []
   exact ⟨A, hA, by balance [Iff.mp, ssep_relation_l]⟩
 
 theoremₛ sc_h_theory_l (hZFC : M.Models ZFC) {ω χ H} (hω : M.IsOmega ω)
@@ -302,16 +302,16 @@ theoremₛ sc_separation_raw_l (hZF : M.Models ZF) {ω c d X R Y S q}
     (hω) (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (source : Sc_theory_d I ω X R) {K F n r i g D}
     (hK : M.IsFunctionSpace I K ω Y) (hF hr hi) (hg : M.mem g K) (hD : M.mem D Y) : ∃ A, M.mem A Y ∧ Sr_sep_d I Y S K F n r i g D A := by
-  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
-  obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := fillₛ sbound_fresh_l via []
+  obtain_dep ⟨m, G, k, build, code⟩ := fillₛ sfm_sep_raw_l via []
+  letₛ E := ⟪ω ⟶ X⟫ using I
   have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
-    obtain_dep ⟨D, hD, hsD⟩ := ((hE f).mp hf).2.2 s hs
+    chaseₛ [((hE f).mp hf)] at s as ⟨D, hD, hsD⟩
     balance via [source.separation E F n r i f D hE hF hr hi hf hD, code]
   obtain_dep ⟨g', update, hgf⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs hD
   obtain_dep ⟨A, hAY, hA⟩ := (code Y S K g' D hK ((hK g').mpr hgf)
     ((update.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp
-    ((hq.valid_l I hZF hω hm hn build.program build.root hE hK).mp valid g' ((hK g').mpr hgf))
+    ((fillₛ hq.valid_l via [build.program, build.root]).mp valid g' ((hK g').mpr hgf))
   exact ⟨A, hAY, (sr_sep_agree_l I hZF hF hb hr hi hK hg ((hK g').mpr hgf) (update.agree_l I hsb)).mpr hA⟩
 
 /-- 原关系代数与全部内部分离模式同时传到目标，包括不在旧像内的新参数。 -/
@@ -319,7 +319,7 @@ theoremₛ Sc_theory_d.map_l (hZF) ..
     (hω source hm hn hq) : Sc_theory_d I ω Y S := by
   refine ⟨fun _ _ _ _ _ _ _ => sc_separation_raw_l I hZF hω hm hn hq source, ?_⟩
   intro ny η
-  obtain_dep ⟨x, hx⟩ := hm.2.1
+  obtainₛ x from hm.2.1
   let ρ : Env (smdl_structure_l I (R := R) hm.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   transferₛ from (source.algebra hm.2.1 ρ) via hq
 
@@ -328,19 +328,19 @@ theoremₛ Sc_theory_d.pull_l (hZF) ..
     (hω) (target : Sc_theory_d I ω Y S)
     (hm hn hq) : Sc_theory_d I ω X R := by
   have algebra (nx : ∃ x, M.mem x X) (ρ : Env (smdl_structure_l I (R := R) nx) 0) : Formula.satisfies ρ sc_algebra_m := by
-    obtain_dep ⟨y, hy⟩ := hn.2.1
+    obtainₛ y from hn.2.1
     let η : Env (smdl_structure_l I (R := S) hn.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
     transferₛ from (target.algebra hn.2.1 η) via hq
   refine ⟨fun E F n r i f D hE hF hr hi hf hD => ?_, algebra⟩
-  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
-  obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := fillₛ sbound_fresh_l via []
+  obtain_dep ⟨m, G, k, build, code⟩ := fillₛ sfm_sep_raw_l via []
+  letₛ K := ⟪ω ⟶ Y⟫ using I
   have valid g (hg : M.mem g K) : Ssat_d I Y S K G m k g := by
     balance [Iff.mpr, code, target.separation] via [((hK g).mp hg).2.2 s hs]
   obtain_dep ⟨f', update, hff⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hD
   obtain_dep ⟨A, hAX, hA⟩ := (code X R E f' D hE ((hE f').mpr hff)
     ((update.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp
-    ((hq.valid_l I hZF hω hm hn build.program build.root hE hK).mpr valid f' ((hE f').mpr hff))
+    ((fillₛ hq.valid_l via [build.program, build.root]).mpr valid f' ((hE f').mpr hff))
   exact ⟨A, hAX, (sr_sep_agree_l I hZF hF hb hr hi hE hf ((hE f').mpr hff)
     (update.agree_l I hsb)).mpr hA⟩
 

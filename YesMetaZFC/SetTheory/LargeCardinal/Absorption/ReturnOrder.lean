@@ -52,12 +52,12 @@ theoremₛ Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) mo
       obtain_dep rfl := rt_tuple_inj_l vr tuple₀
       exact returned
     · obtain_dep ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
-      obtain_dep ⟨s,_,is⟩ := run.function.2.1 i hi
+      chaseₛ [run.function] at i as ⟨s,_,is⟩
       obtain_dep ⟨w,ws,_,_⟩ := run.columns_l hZF.1 model trans is
       have bi : b = i ∨ M.mem b i := ((succ b).mp bj).elim Or.inr (fun eq => Or.inl (hZF.1.eq_of_same_members b i eq))
       have old := (read i).mp (ih i succ.predecessor_mem) s (w a) (w 3) is ⟨w,ws,rfl⟩ ⟨w,ws,rfl⟩ bi
-      obtain_dep ⟨f,edge,product,order,_⟩ := run.step_links_l hZF.1 model trans succ is jr ws vr
-      have keep := run.keep_l hZF.1 model trans succ is jr ws vr
+      obtain_dep ⟨f,edge,product,order,_⟩ := fillₛ run.step_links_l via [hZF.1]
+      haveₛ keep := run.keep_l via [hZF.1]
       have hist := run.histories j r v jr vr
       have left := (run.queues i s w is ws).frame
       have right := (run.queues j r v jr vr).frame
@@ -99,9 +99,9 @@ theoremₛ Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) mod
     ∃ C U : (smdl_structure_l I (R := R) model.1.2.1).Domain, Ab_return_order_d F C.val U.val := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   obtain_dep ⟨o,empty,ho⟩ := hΩ.1.1
-  obtain_dep ⟨r₀,_,start⟩ := run.function.2.1 o ho
-  obtain_dep ⟨v₀,tuple,_⟩ := run.columns_l hZF.1 model trans start
-  have data := (run.queues o r₀ v₀ start tuple).frame
+  chaseₛ [run.function] at o as ⟨r₀,_,start⟩
+  obtain_dep ⟨v₀,tuple,_⟩ := fillₛ run.columns_l via [hZF.1]
+  have data := (fillₛ run.queues via []).frame
   have returns := data.returns
   let A := smdl_structure_l I (R := v₀ 2) data.model.1.2.1
   let B := smdl_structure_l I (R := S.val) run.target.1.2.1

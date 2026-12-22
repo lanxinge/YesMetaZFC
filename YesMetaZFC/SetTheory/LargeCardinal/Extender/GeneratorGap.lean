@@ -23,7 +23,7 @@ private set_predicate Eg_exact_d / eg_exact_m (γ' δ j r x) in M :=
 
 variable (emb : Ra_delta_map_d k X Y j) (crit : Wd_crit_d I X j d d')
 include emb
-private theoremₛ eg_fn_l {A A' B B' : M.Domain}
+private theoremₛ eg_fn_l {A A' B B'}
     (aa : Rd_entry_d A A' j) (bb : Rd_entry_d B B' j) (ff : Rd_entry_d f f' j) :
     Fn0_d A B f ↔ Fn0_d A' B' f' := by
   transferₛ via emb.delta using [aa,bb,ff,fn0_delta_l] reading fn0_sat_l
@@ -39,7 +39,7 @@ theoremₛ Wd_crit_d.moves_l : M.mem d d' := by
     exact (KP.mem_irrefl_d k d' self).elim
 
 private theoremₛ eg_type_l (sub : M.MemberSubset γ X) (og : M.IsOrdinal γ) (od : M.IsOrdinal δ)
-    (gg : Rd_entry_d γ γ' j) (ff : Rd_entry_d f f' j)
+    (gg : Rd_entry_d γ γ' j) (ff)
     (fn : M.IsSetFunctionFromTo I f d γ) (onto : M.IsSetSurjectiveOnto I f d γ)
     (line : Ra_prefix_type_d γ' f' d δ r) : δ = γ := by
   have mem {x y x' y'} (xx : Rd_entry_d x x' j) (yy : Rd_entry_d y y' j) : M.mem x y ↔ M.mem x' y' := by
@@ -92,21 +92,21 @@ private theoremₛ eg_type_l (sub : M.MemberSubset γ X) (og : M.IsOrdinal γ) (
   · obtain_dep ⟨y,yg,zy,a,ad,ya⟩ := total z zg
     exact (exact' z zg y yg a ad zy ya).symm ▸ ad
 
-private theoremₛ eg_types_transfer_l (gg : Rd_entry_d γ γ' j) (ff : Rd_entry_d f f' j)
+private theoremₛ eg_types_transfer_l (gg ff)
     (hg : Rd_entry_d g g' j) (hp : Rd_entry_d P P' j) :
     Ra_types_d d γ f g P ↔ Ra_types_d d' γ' f' g' P' := by
   have dd := crit.image
   transferₛ via emb.delta using [dd,gg,ff,hg,hp,ra_types_delta_l] reading ra_types_sat_l
 
 /-- 任意满射的初段序型函数在临界点处取回原满射的值域序数。 -/
-theoremₛ Wd_crit_d.evaluate_types_l (sub : M.MemberSubset γ X) (og : M.IsOrdinal γ)
+theoremₛ Wd_crit_d.evaluate_types_l (sub og)
     (gx : M.mem γ X) (fx : M.mem f X) (px : M.mem P X)
-    (fn : M.IsSetFunctionFromTo I f d γ) (onto : M.IsSetSurjectiveOnto I f d γ)
-    (types : Ra_types_d d γ f g P) (hg : Rd_entry_d g g' j) : Rd_entry_d d γ g' := by
+    (fn onto)
+    (types : Ra_types_d d γ f g P) (hg) : Rd_entry_d d γ g' := by
   have moved := crit.moves_l Z emb
-  obtain_dep ⟨γ',_,gg⟩ := emb.inject.1.2.2 γ gx
-  obtain_dep ⟨f',_,ff⟩ := emb.inject.1.2.2 f fx
-  obtain_dep ⟨P',_,hp⟩ := emb.inject.1.2.2 P px
+  chaseₛ [emb.inject] at γ as ⟨γ',_,gg⟩
+  chaseₛ [emb.inject] at f as ⟨f',_,ff⟩
+  chaseₛ [emb.inject] at P as ⟨P',_,hp⟩
   obtain_dep ⟨δ,hδ,dδ,r,_,line⟩ :=
     (eg_types_transfer_l Z emb crit gg ff hg hp).mp types d moved
   exact eg_type_l Z emb crit sub og (crit.ordinal_image.mem hδ) gg ff fn onto line ▸ dδ
@@ -125,14 +125,14 @@ private theoremₛ eg_onto_l (id' : M.mem i d) (gg : Rd_entry_d g g' j) :
   transferₛ via emb.delta using [ii,dd,gg,eg_onto_delta_l] reading eg_onto_sat_l
 
 /-- 较小定义域上的满射，其所有值都被 j 固定，因而不可能满到 j(d)。 -/
-theoremₛ Wd_crit_d.no_onto_l (id' : M.mem i d) (gx : M.mem g X)
+theoremₛ Wd_crit_d.no_onto_l (id') (gx : M.mem g X)
     (fn : M.IsSetFunctionFromTo I g i d) (onto : M.IsSetSurjectiveOnto I g i d) : False := by
   have ii := crit.fixed _ id'
-  obtain_dep ⟨g',_,gg⟩ := emb.inject.1.2.2 g gx
+  chaseₛ [emb.inject] at g as ⟨g',_,gg⟩
   have map := fn0_function_l k ((eg_fn_l Z emb ii crit.image gg).mp (fn0_of_function_l k fn))
   obtain_dep ⟨x,xi,xd⟩ := (eg_onto_l Z emb crit id' gg).mp onto d
     (crit.moves_l Z emb)
-  obtain_dep ⟨y,yd,xy⟩ := fn.2.2 x xi
+  chaseₛ [fn] at x as ⟨y,yd,xy⟩
   have xx := crit.fixed x (crit.ordinal.transitive i id' x xi)
   have xy' : Rd_entry_d x y g' := by
     transferₛ from xy via emb.delta using [xx,crit.fixed _ yd,gg,rd_entry0_delta_l] reading rd_entry0_sat_l
@@ -147,18 +147,18 @@ theoremₛ Wd_crit_d.card_l {A V} (oa : M.IsOrdinal a) (lx : Ja_value_d A a V)
   rintro i id' ⟨f,fx,inj⟩
   obtain_dep ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z oa lx (tr d dv i id') dv ⟨i,id'⟩
     fx ((co_inj0_iff_l k).mp inj)
-  exact crit.no_onto_l Z emb id' (sub _ gx) fn onto
+  balance [crit.no_onto_l, sub]
 
 /-- 计算初段序型只用含 d、γ 和编号的低层 V。 -/
-theoremₛ Wd_crit_d.single_seed_l {A V} (oa : M.IsOrdinal a) (lx : Ja_value_d A a V)
-    (sub : M.MemberSubset V X) (dv : M.mem d V)
-    (kp : (rt_model_l V ⟨⟨d,dv⟩⟩).Models KP) (og : M.IsOrdinal γ)
+theoremₛ Wd_crit_d.single_seed_l .. (oa lx)
+    (sub : M.MemberSubset V X) (dv)
+    (kp : (rt_model_l V ⟨⟨d,dv⟩⟩).Models KP) (og)
     (gv : M.mem γ V) (dg : M.mem d γ) (num : Ra_number_d d V γ) :
     ∃ g g', M.mem g V ∧ Fn0_d d d g ∧ Rd_entry_d g g' j ∧ Rd_entry_d d γ g' := by
   obtain_dep ⟨u,uv,inj⟩ := num
   obtain_dep ⟨f,fv,fn,onto,_⟩ := ja_retract_l Z oa lx dv gv ⟨d,dg⟩ uv ((co_inj0_iff_l k).mp inj)
-  have card := crit.card_l Z emb oa lx sub dv
-  obtain_dep ⟨g,P,hv,pv,low,types⟩ := ja_prefix_types_l Z oa lx card og gv fv fn _ kp
+  haveₛ card := crit.card_l via []
+  obtain_dep ⟨g,P,hv,pv,low,types⟩ := fillₛ ja_prefix_types_l via [lx, fn, kp]
   obtain_dep ⟨g',_,gg⟩ := emb.inject.1.2.2 g (sub g hv)
   exact ⟨g,g',hv,low,gg,crit.evaluate_types_l Z emb
     (fun x h => sub x (ja_value_trans_l K lx _ gv x h)) og (sub _ gv) (sub _ fv) (sub _ pv) fn onto types gg⟩
@@ -189,14 +189,14 @@ theoremₛ Wd_crit_d.limit_l : M.IsLimitOrdinal d := by
 
 /-- 在可接受的源层中，内部后继 b 以下的整个开区间 (d,b)
 都由临界点单独生成，所用函数属于同一份 J_b。 -/
-theoremₛ Wd_crit_d.gap_l {A} (hw : M.IsOmega ω) (oa : M.IsOrdinal a)
+theoremₛ Wd_crit_d.gap_l {A} (hw : M.IsOmega ω) (oa)
     (lx : Ja_value_d A a X) (acc : Ra_acceptable_d k A a)
     (db : M.mem d b) (card : Ra_card_d b X) (small : Ra_local_size_d d b X) :
     ∃ V, Ja_value_d A b V ∧ M.mem V X ∧
       ∀ γ, M.mem d γ → M.mem γ b →
         ∃ g g', M.mem g V ∧ Fn0_d d d g ∧ Rd_entry_d g g' j ∧ Rd_entry_d d γ g' := by
   have ld := crit.limit_l Z emb
-  obtain_dep ⟨ba,lim,V,lv,ht,low,cut⟩ := card.successor_level_l Z hw ld oa lx db small acc
+  obtain_dep ⟨ba,lim,V,lv,ht,low,cut⟩ := fillₛ card.successor_level_l via []
   have vx := ja_value_mem_l K ba lv lx
   have dv := ((ht d).mp db).1
   have ne : Nonempty {x // M.mem x V} := ⟨⟨d,dv⟩⟩

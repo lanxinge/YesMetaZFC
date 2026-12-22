@@ -53,21 +53,21 @@ theoremₛ mh_value_mem_l (hZF : M.Models ZF) {ω c d H R X S κ U V f a}
     (hf : Fn0_d κ V f) (value : Mf_value_d κ U f a) : M.mem a X := by
   have haH : M.mem a H := by
     obtain_dep ⟨E, hEU, fiber⟩ := value
-    obtain_dep ⟨x, hx⟩ := proper E hEU
+    obtainₛ x from proper E hEU
     exact (rd_entry_transitive_l hH (sub.subset f hfx) ((fiber x).mp hx).2).2
   let L := smdl_structure_l I (R := R) model.1.2.1
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let ρ : Env L 3 := ⟨Fin.cases ⟨f, sub.subset f hfx⟩
     (Fin.cases ⟨U, sub.subset U hU⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩)), fun _ => ⟨κ, sub.subset κ hκ⟩⟩
-  let η : Env N 3 := ⟨Fin.cases ⟨f, hfx⟩ (Fin.cases ⟨U, hU⟩ (fun _ => ⟨κ, hκ⟩)), fun _ => ⟨κ, hκ⟩⟩
-  let φ : UnarySchema 3 := { code := closedₛ mh_value0_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let η := envₛ[N | f, U, κ]
+  let φ : UnarySchema 3 := { code := closedₛ set! (c f U κ) ⟪⌜mh_value0_m⌝ₚ(κ, U, f, c)⟫ }
   have read (x : L.Domain) : φ.denote ρ x ↔ Mf_value_d κ U f x.val := by
     apply (UnarySchema.read_open _ _ ρ x).trans
     transferₛ via model
-  obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  obtainₛ b from selem_witness_l I hZF hω sub elem φ ρ η (by rowₛ)
     ⟨⟨a, haH⟩, (read ⟨a, haH⟩).mpr value⟩
   have hbval := (read ⟨b.val, sub.subset b.val b.property⟩).mp hb
-  exact hbval.unique_l filter proper hf value ▸ b.property
+  exact (fillₛ hbval.unique_l via [value]) ▸ b.property
 
 /-- 已实现的 H(Θ) 环境直接实例化上述常值回拉，不另添闭包字段。 -/
 theoremₛ mh_h_value_mem_l (hZF) {ω χ c d H R X S κ U V f a}
@@ -96,7 +96,7 @@ set_predicate Mh_eval_d / mh_eval_m (κ H X α Y) in M :=
 
 theoremₛ mh_eval_exists_l (hZF : M.Models ZF) (κ H X α : M.Domain) :
     ∃ Y, Mh_eval_d κ H X α Y := by
-  obtainₛ Y, hY := ⟪y ∈ H | ∃ f ∈ X, Fn0_d(κ, H, f) ∧ rd_entry0_sat_l(α, y, f)⟫
+  letₛ Y := ⟪y ∈ H | ∃ f ∈ X, Fn0_d(κ, H, f) ∧ rd_entry0_sat_l(α, y, f)⟫
   refine ⟨Y, fun y => (hY y).trans ?_⟩
   chaseₛ
 
@@ -120,7 +120,7 @@ theoremₛ Mh_const_d.function_l {κ H a f} (h : Mh_const_d κ a f) (ha : M.mem 
   obtain_dep ⟨q, hq, hqf⟩ := hc
   obtain_dep ⟨_, _, hp'⟩ := h.1 p hpf
   obtain_dep ⟨_, _, hq'⟩ := h.1 q hqf
-  exact (kpair_injective_l M hp hp').2.trans (kpair_injective_l M hq hq').2.symm
+  chaseₛ
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -133,7 +133,7 @@ theoremₛ mh_constant_mem_l {ω χ c d H R X S κ a}
     (hκ : M.mem κ X) (ha : M.mem a X) : ∃ f, M.mem f X ∧ Mh_const_d κ a f := by
   have ht := ZF.h_transitive_l I hZF hH
   obtainₛ f, hf, points := ⟪κ ↦ a⟫ using I via (sub.subset a ha)
-  have hfH := ZFC.h_function_l hZFC hω hχ hωχ hH (sub.subset κ hκ) hf
+  haveₛ hfH := ZFC.h_function_l via [sub.subset κ hκ]
   have hc : Mh_const_d κ a f := by
     refine ⟨fun p hp => ?_, fun ξ hξ => (points ξ a).mpr ⟨hξ, rfl⟩⟩
     obtain_dep ⟨ξ, y, hxy⟩ := hf.1.1 p hp
@@ -141,13 +141,13 @@ theoremₛ mh_constant_mem_l {ω χ c d H R X S κ a}
     exact ⟨ξ, h.1, h.2 ▸ hxy⟩
   let L := smdl_structure_l I (R := R) model.1.2.1
   let N := smdl_structure_l I (R := S) sub.target.2.1
-  let ρ : Env L 2 := ⟨Fin.cases ⟨a, sub.subset a ha⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩), fun _ => ⟨a, sub.subset a ha⟩⟩
-  let η : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨κ, hκ⟩), fun _ => ⟨a, ha⟩⟩
-  let φ : UnarySchema 2 := { code := closedₛ mh_const_m (.bound 2) (.bound 1) .newest }
+  let ρ : Env L 2 := envₛ[⟨a, sub.subset a ha⟩, ⟨κ, sub.subset κ hκ⟩]
+  let η := envₛ[N | a, κ]
+  let φ : UnarySchema 2 := { code := closedₛ set! (f a κ) ⟪⌜mh_const_m⌝ₚ(κ, a, f)⟫ }
   have read (g : L.Domain) : φ.denote ρ g ↔ Mh_const_d κ a g.val := by
     apply (UnarySchema.read_open _ _ ρ g).trans
     transferₛ via model
-  obtain_dep ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (fun _ => rfl))
+  obtainₛ g from selem_witness_l I hZF hω sub elem φ ρ η (by rowₛ)
     ⟨⟨f, hfH⟩, (read ⟨f, hfH⟩).mpr hc⟩
   exact ⟨g.val, g.property, (read ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩
 

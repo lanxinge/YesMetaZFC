@@ -96,9 +96,8 @@ theoremₛ Dj_decode_hull_d.read_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (ly 
   obtain_dep ⟨D', hull⟩ := ra_sw_hull_order_l Z hw ord order
     (fun i hi => ((ins i).mp hi).elim (ry i) (fun eq => eq.symm ▸ qy))
   have eq := Z.1.eq_of_same_members H D' fun x => by
-    have iff' := hull.proof_l Z hw ty (ja_value_closed_l K oa ly).1 wy ord order x
-    exact ⟨fun hx => iff'.mpr ((read x (hy x hx)).mp hx),
-      fun hx => (read x (hull.2.1.1 x hx)).mpr (iff'.mp hx)⟩
-  exact ⟨α, L, T, ord, order, ins, eq.symm ▸ hull⟩
+    haveₛ iff' := hull.proof_l via [(ja_value_closed_l K oa ly).1, x]
+    balance [iff'.mpr, hull.2.1.1, iff'.mp]
+  balance [eq.symm]
 
 end YesMetaZFC.SetTheory.InnerModel

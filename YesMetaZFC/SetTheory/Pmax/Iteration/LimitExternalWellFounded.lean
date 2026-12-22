@@ -30,16 +30,16 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
   have δα := (diag.model_domain δ).mpr ⟨b,db⟩
   obtain_dep ⟨_,sequence⟩ := cof.hasCofinalSequence
   have lim : M.IsLimitOrdinal δ := sequence.isLimitOrdinal
-  let ρ : Env M 3 := ⟨Fin.cases G (Fin.cases f (fun _ => δ)),fun _ => δ⟩
+  let ρ := envₛ[G, f, δ]
   let φ : BinarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 4)) (il_desc_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
+    code := closedₛ set! (k i G f δ) ⟪k ∈ δ ∧ ⌜il_desc_stage_m⌝ₚ(G, f, δ, i, k)⟫ }
   have sat i k : φ.denote ρ i k ↔ M.mem k δ ∧ Il_desc_stage_d G f δ i k := by
     apply (BinarySchema.read_open _ _ ρ i k).trans
     simp only [Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, il_desc_stage_sat_l Z.1]
     rfl
   obtain_dep ⟨F,fn₀,read⟩ := ZF.ordinal_uniformize_l Z φ ρ (D := ω) lim.1
     (fun i iw => by
-      obtain_dep ⟨y,yY,iy⟩ := down.1.2.1 i iw
+      chaseₛ [down.1] at i as ⟨y,yY,iy⟩
       obtain_dep ⟨k,kδ,p,x,leg,xy⟩ := limits δ b Y S δα lim db dst y yY
       exact ⟨k,(sat i k).mpr ⟨kδ,y,p,x,iy,leg,xy⟩⟩)
     (fun i k _ h => ((sat i k).mp h).1)
@@ -49,24 +49,24 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
   have kα := diag.order.ordinal.transitive δ δα k kδ
   obtain_dep ⟨c,X,R,kc,src⟩ := diag.model_l Z kα
   obtain ⟨p,kp₀⟩ := diag.map_l Z (linear k δ δα kδ)
-  have mp := diag.elementary k δ p c X R b Y S kp₀ kc db src dst
+  haveₛ mp := diag.elementary via []
   obtainₛ (point) g, gg, exactVals := ⟪i ∈ ω ↦ x ∈ X | ∃ y, Rd_entry_d(i, y, f) ∧ Rd_entry_d(x, y, p)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨j,jδ,ij⟩ := fn.2.2 i iw
+    chaseₛ [fn] at i as ⟨j,jδ,ij⟩
     have jα := diag.order.ordinal.transitive δ δα j jδ
     have jk := (bound j ((ran j).mpr ⟨i,ij⟩)).elim (fun e => e.symm ▸ diag.order.refl k kα) (linear j k kα)
     obtain_dep ⟨y,p₀,x,iy,jp,xy⟩ := ((sat i j).mp (read i j ij)).2
     obtain_dep ⟨a,A,U,ja,pre⟩ := diag.model_l Z jα
     obtain_dep ⟨l,jl⟩ := diag.map_l Z jk
-    have old := diag.elementary j δ p₀ a A U b Y S jp ja db pre dst
-    have move := diag.elementary j k l a A U c X R jl ja kc pre src
-    obtain_dep ⟨x', x'y⟩ : ∃ x', Rd_entry_d x' y p := by chaseₛ [diag]
-    refine ⟨x', mp.1.1.input_mem_of_pairMember x'y, ⟨y,iy,x'y⟩, ?_⟩
+    haveₛ old := diag.elementary via [jp]
+    haveₛ move := diag.elementary via [jl]
+    chaseₛ [diag] as ⟨x', x'y⟩ : ∃ x', Rd_entry_d x' y p
+    refine ⟨x', by chaseₛ, ⟨y,iy,x'y⟩, ?_⟩
     intro x'' hx'
     obtain_dep ⟨y',iy',xy'⟩ := hx'
     have e := (fn0_function_l kp down.1).1.2 i y y' iy iy'
-    exact mp.1.2 x' x'' y x'y (e.symm ▸ xy')
+    balance [mp.1.2]
   refine_pack ⟨k,c,X,R,p,g,kδ,kc,src,kp₀,⟨fn0_of_function_l kp gg,?_⟩,exactVals⟩
   intro i iw j jw ij x _ y _ ix jy
   obtain_dep ⟨_,a,ia,xa⟩ := (exactVals i x).mp ix

@@ -14,9 +14,9 @@ set_option autoImplicit false
 
 private theoremₛ transport {T : SetTheory} (condition : FormulaTemplate.Unary)
     {free : SetContext} {Γ : Context signature free} {left right : SetOpenTerm free}
-    (hEq : Derives T Γ (left ≐ₘ right)) (h : Derives T Γ (condition left)) :
-    Derives T Γ (condition right) := by
-  have result := FirstOrder.Derives.eq_subst (body := condition (.bvar .here)) hEq
+    (hEq : Γ ⊢ₘ[T] (left ≐ₘ right)) (h : Γ ⊢ₘ[T] (condition left)) :
+    Γ ⊢ₘ[T] (condition right) := by
+  have result := FirstOrder.Derives.eq_subst (body := condition bₘ[.here]) hEq
     (by rw [FormulaTemplate.apply_one_instantiateTop_bvar]; exact h)
   rwa [FormulaTemplate.apply_one_instantiateTop_bvar] at result
 
@@ -27,12 +27,12 @@ structure Rule (T : SetTheory) where
 
 namespace Rule
 
-noncomputable def checked {T : SetTheory} (rule : Rule T) (root : Nat) : Bool :=
+noncomputable defₛ checked {T} (rule : Rule T) (root : Nat) : Bool :=
   (environments root rule.arity).any fun values =>
     (root == rule.head.eval values) &&
       rule.queries.all (fun query => query.1.checked (query.2.eval values))
 
-theoremₛ checked_iff {T} (rule : Rule T) (root : Nat) :
+theoremₛ checked_iff .. (rule root) :
     rule.checked root = true ↔ ∃ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
       ∀ query, query ∈ rule.queries → query.1.checked (query.2.eval values) = true := by
@@ -50,9 +50,9 @@ noncomputable def matrix {T : SetTheory} (rule : Rule T) {bound free : SetContex
   simp only [matrix, Formula.substituteMapped, allOf_substituteMapped, List.map_map,
     Function.comp_def, FormulaTemplate.apply_one_substituteMapped, Expr.term_substituteMapped]
 
-noncomputable def template {T : SetTheory} (rule : Rule T) : FormulaTemplate.Unary where
-  body := quantify rule.arity (Sₘ(.fvar .here))
-    (rule.matrix (fun i => .bvar (project_bound_variable i)) (.fvar .here))
+noncomputable defₛ template .. (rule) : FormulaTemplate.Unary where
+  body := quantify rule.arity (Sₘ(vₘ[.here]))
+    (rule.matrix (fun i => .bvar (project_bound_variable i)) vₘ[.here])
 
 theoremₛ delta0 .. (rule) :
     Formula.IsDelta0 set_levy_bound rule.template.body := by
@@ -67,7 +67,7 @@ theoremₛ positive {T} (C : CertificateCore T)
     (rule root) (h : rule.checked root = true) :
     Derives T [] (rule.template (numₘ(root) : Code)) := by
   obtain_dep ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
-  have hMatrix : Derives T [] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
+  have hMatrix : ⊢ₘ[T] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
     refine .conj_intro ?_ (allOf_intro _ ?_)
     · rw [hHead]
       exact .eq_symm (rule.head.evaluate C values)
@@ -82,7 +82,7 @@ theoremₛ positive {T} (C : CertificateCore T)
 theoremₛ negative {T} (C rule root) (h : rule.checked root = false) :
     Derives T [] (¬ₘ rule.template (numₘ(root) : Code)) := by
   have hMatrix : ∀ values : Fin rule.arity → Nat, (∀ i, values i ≤ root) →
-      Derives T [] (¬ₘ rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
+      ⊢ₘ[T] (¬ₘ rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
     intro values hBound
     apply FirstOrder.Derives.neg_intro
     let body := rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))
@@ -92,7 +92,7 @@ theoremₛ negative {T} (C rule root) (h : rule.checked root = false) :
         (fun q => q.1.checked (q.2.eval values)) (fun hall =>
           Bool.false_ne_true <| h.symm.trans ((rule.checked_iff root).mpr ⟨values, hBound, he, hall⟩))
       have hq' := allOf_elim hm.conj_elim_right (List.mem_map.mpr ⟨q, hq, rfl⟩)
-      exact .neg_elim (transport q.1.condition (q.2.evaluate_open C values) hq')
+      exact .neg_elim (fillₛ transport .. (q.2.evaluate_open C values) hq')
         (.of_provable (q.1.negative _ hf))
     · exact .neg_elim (.eq_trans hm.conj_elim_left (rule.head.evaluate_open C values))
         (.of_provable (C.numeral_ne he))
@@ -106,19 +106,19 @@ theoremₛ negative {T} (C rule root) (h : rule.checked root = false) :
 end Rule
 
 /-- 有限模式表的总检查；所有分支共享同一个一元对象公式。 -/
-noncomputable def checked {T : SetTheory} (rules : List (Rule T)) (root : Nat) : Bool :=
+noncomputable defₛ checked {T} (rules : List (Rule T)) (root : Nat) : Bool :=
   rules.any (fun rule => rule.checked root)
 
-noncomputable def template {T : SetTheory} (rules : List (Rule T)) : FormulaTemplate.Unary where
+noncomputable defₛ template .. (rules) : FormulaTemplate.Unary where
   body := anyOf (rules.map (fun rule => rule.template.body))
 
-@[simp] theoremₛ template_apply {T} (rules : List (Rule T)) {bound free}
+@[simp] theoremₛ template_apply .. (rules) {bound free}
     (root : SetTerm bound free) : template rules root = anyOf (rules.map (fun rule => rule.template root)) := by
   simp [template, FormulaTemplate.apply_one, FormulaTemplate.instantiate, Function.comp_def]
 
 /-- 有限存在连接保留普通推导的正负表示。 -/
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
-    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ) (rules : List (Rule T)) :
+noncomputable defₛ localTest .. (C : CertificateCore T)
+    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ) (rules) :
     ObjectCheckedTrace.LocalTest T where
   condition := template rules
   delta0 := by

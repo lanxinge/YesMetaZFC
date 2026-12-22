@@ -57,7 +57,7 @@ private theorem recover_prop {n : Nat} (v : Fin (n+1) → Nat)
     induction m with
     | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
     | succ m ih =>
-      obtain ⟨p, hp⟩ := formula_query 0 (v 0) (xs 0) (hx 0)
+      obtain ⟨p, hp⟩ := fillₛ formula_query .. (hx 0)
       obtain ⟨ps, hs⟩ := ih (fun i => xs i.succ) (fun i => hx i.succ)
       exact ⟨Fin.cases p ps, Fin.cases hp hs⟩
   exact collect n (fun i => v i.succ)
@@ -82,31 +82,31 @@ private theoremₛ rule_sound (shape : Shape) (hShape : shape ∈ shapes) (value
     · obtain ⟨q1, q2, q3⟩ := hQueries
       obtain_dep ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
       obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
-      have hResult3 := instantiate_query body point hbody hpoint (values 3) q3
+      haveₛ hResult3 := instantiate_query .. hbody hpoint (values 3) q3
       simpa [Expr.eval, hbody, hpoint, hResult3] using
-        Meaning.logical (values 0) _ (.forall_specialization SetSort.set body point)
+        (fillₛ Meaning.logical .. (.forall_specialization SetSort.set body point))
     · obtain ⟨q1, q2, q3, q4⟩ := hQueries
       obtain_dep ⟨a, ha⟩ := formula_query 0 (values 0 + 1) (values 1) q1
       obtain_dep ⟨b, hb⟩ := formula_query 0 (values 0 + 1) (values 2) q2
       have hResult3 := abstract_query a ha (values 3) q3
       have hResult4 := abstract_query b hb (values 4) q4
       simpa [Expr.eval, ha, hb, hResult3, hResult4] using
-        Meaning.logical (values 0) _ (.forall_distribution SetSort.set a b)
+        (fillₛ Meaning.logical .. (.forall_distribution SetSort.set a b))
     · obtain_dep ⟨body, hbody⟩ := formula_query 0 (values 0) (values 1) hQueries
       simpa [Expr.eval, hbody] using
-        Meaning.logical (values 0) _ (.vacuous_forall SetSort.set body)
+        (fillₛ Meaning.logical .. (.vacuous_forall SetSort.set body))
     · obtain ⟨q1, q2, q3⟩ := hQueries
       obtain_dep ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
       obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
-      have hResult3 := instantiate_query body point hbody hpoint (values 3) q3
+      haveₛ hResult3 := instantiate_query .. hbody hpoint (values 3) q3
       simpa [Expr.eval, hbody, hpoint, hResult3] using
-        Meaning.logical (values 0) _ (.exists_introduction SetSort.set body point)
+        (fillₛ Meaning.logical .. (.exists_introduction SetSort.set body point))
     · obtain ⟨q1, q2, q3⟩ := hQueries
       obtain_dep ⟨body, hbody⟩ := formula_query 0 (values 0 + 1) (values 1) q1
       obtain_dep ⟨conclusion, hconclusion⟩ := formula_query 0 (values 0) (values 2) q2
-      have hResult3 := abstract_query body hbody (values 3) q3
+      haveₛ hResult3 := abstract_query .. hbody (values 3) q3
       simpa [Expr.eval, hbody, hconclusion, hResult3] using
-        Meaning.logical (values 0) _ (.exists_elimination SetSort.set body conclusion)
+        (fillₛ Meaning.logical .. (.exists_elimination SetSort.set body conclusion))
     · obtain ⟨q1, q2, q3, q4, q5⟩ := hQueries
       obtain_dep ⟨left, hleft⟩ := term_query (values 0) (values 1) q1
       obtain_dep ⟨right, hright⟩ := term_query (values 0) (values 2) q2
@@ -114,39 +114,38 @@ private theoremₛ rule_sound (shape : Shape) (hShape : shape ∈ shapes) (value
       have hResult4 := instantiate_query body left hbody hleft (values 4) q4
       have hResult5 := instantiate_query body right hbody hright (values 5) q5
       simpa [Expr.eval, hleft, hright, hbody, hResult4, hResult5] using
-        Meaning.logical (values 0) _ (.equality_substitution SetSort.set left right body)
+        (fillₛ Meaning.logical .. (.equality_substitution SetSort.set left right body))
     · obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 1) hQueries
       simpa [Expr.eval, hpoint] using
-        Meaning.logical (values 0) _ (.equality_reflexivity point)
+        (fillₛ Meaning.logical .. (.equality_reflexivity point))
   -- 仅改写实际参数的码，保持配数和整行求值的封装。
   all_goals
     dsimp only [rule0, rule1, rule2, rule3, rule4, rule5, rule6, rule7, rule8, rule9,
       rule10, rule11, rule12, rule13, rule14, rule15, rule16, rule17, rule18, rule19, prop] at values hQueries ⊢
     obtain ⟨ps, hp⟩ := recover_prop values hQueries
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.implication_distribution (ps 0) (ps 1) (ps 2))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.self_implication (ps 0))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.weakening (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.contradiction (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.classical (ps 0))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.explosion (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.case_analysis (ps 0) (ps 1))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.implication_distribution (ps 0) (ps 1) (ps 2)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.self_implication (ps 0)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.weakening (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.contradiction (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.classical (ps 0)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.explosion (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.case_analysis (ps 0) (ps 1)))
   · simpa [Expr.eval] using Meaning.logical (values 0) _ (.truth_intro)
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.falsum_elimination (ps 0))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.negation_intro (ps 0))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.negation_elimination (ps 0))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.conjunction_intro (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.conjunction_elim_left (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.conjunction_elim_right (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.disjunction_intro_left (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.disjunction_intro_right (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.disjunction_elimination (ps 0) (ps 1) (ps 2))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.biconditional_intro (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.biconditional_elim_left (ps 0) (ps 1))
-  · simpa [Expr.eval, hp] using Meaning.logical (values 0) _ (.biconditional_elim_right (ps 0) (ps 1))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.falsum_elimination (ps 0)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.negation_intro (ps 0)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.negation_elimination (ps 0)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.conjunction_intro (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.conjunction_elim_left (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.conjunction_elim_right (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.disjunction_intro_left (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.disjunction_intro_right (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.disjunction_elimination (ps 0) (ps 1) (ps 2)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.biconditional_intro (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.biconditional_elim_left (ps 0) (ps 1)))
+  · simpa [Expr.eval, hp] using (fillₛ Meaning.logical .. (.biconditional_elim_right (ps 0) (ps 1)))
 
 /-- 全自然数的可靠性；结论确实有当前 Hilbert 核的逻辑公理证书。 -/
 theoremₛ checked_sound (root : Nat) (h : checked root = true) : Meaning root := by
-  obtain_dep ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff root).mp h
-  balance [rule_sound]
+  balance [rule_sound] via [(checked_iff root).mp h]
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom

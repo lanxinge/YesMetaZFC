@@ -22,13 +22,13 @@ theoremₛ Tg_digits_d.append_l {ω c b n m A h t z y}
     (digits : Tg_digits_d hZF c b n A h z) (sub : M.MemberSubset h t) (ft : M.IsSetFunction I t)
     (hy : M.mem y A) (event : Tg_event_d I c n b t y) :
     ∃ z', Fseq_end_d I ω z' z y ∧ Tg_digits_d hZF c b m A t z' := by
-  obtain_dep ⟨m', z', hm', fz', endz⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) digits.1) hy
+  obtain_dep ⟨m', z', hm', fz', endz⟩ := fillₛ ZF.fseq_end_exists_l via [fn0_function_l (ZF.modelsKP hZF) digits.1]
   obtain_dep ⟨r, s, dec⟩ := endz
   have es := dec.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) digits.1).2.1; subst s
   have er := dec.source.2.2.2.eq hZF.1 fz'.2.1; subst r
   have em := dec.length_successor.eq hZF.1 succ; subst m'
   refine ⟨z', ⟨m, n, dec⟩, by balance [fn0_of_function_l] , fun i v hi => ?_⟩
-  obtain_dep ⟨w, _, iw⟩ := fz'.2.2 i hi
+  chaseₛ [fz'] at i as ⟨w, _, iw⟩
   have ew : Tg_event_d I c i b t w := by
     rcases (succ i).mp hi with hin | eq
     · obtain_dep ⟨j, clock, q, pair, hq⟩ := (digits.2 i w hin).mp ((dec.prefix_restriction.2 i w).mpr ⟨hin, iw⟩)
@@ -59,7 +59,7 @@ theoremₛ tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
   let φ : UnarySchema 22 := {
     code := closedₛ[by
       apply tg_dense_hit_fields_m_freeClosed
-      · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
+      · balance [a.values_closed_l]
       all_goals rfl] tg_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22, φ, ρ, fun q => ?_⟩
@@ -86,7 +86,7 @@ theoremₛ Tg_setup_d.generic_meet_l {p}
     (order : ∀ q r, Entry_d M q r Q ↔ M.mem q F ∧ M.mem r F ∧ M.MemberSubset r q)
     (generic : Generic_d M F Q F G) (hE : M.mem E p.ω) :
     ∃ q, G q ∧ Tg_dense_hit_d hZF p ℓ s t k N β g' a₀ b₀ E q := by
-  obtain_dep ⟨f, hf⟩ := generic.inhabited
+  obtainₛ f from generic.inhabited
   refine_balance [generic_pick_l hZF, tg_dense_hit_defined_l]
   intro q hq
   obtain_dep ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', i, q', hκ, hC, ha, move, hμ, hA, lower,
@@ -191,7 +191,7 @@ theoremₛ Tg_setup_d.reset_move_l {p} {X χ}
   have heω := num_mem_l hZF.1 setup.omega (show Num_d 0 p.e from setup.empty)
   obtain_dep ⟨dν, Z, hZ, hSZ⟩ := setup.low.read_l hZF setup.limit.1
   obtain_dep ⟨ω, l, μ, Y, c, R, hw, hl, hμ, hY, model, all⟩ :=
-    woodin_game_reset_l hZFC hd hZ dν hSZ setup.empty root
+    (fillₛ woodin_game_reset_l via [setup.empty])
   have eq := hw.eq_l hZF.1 setup.omega; subst ω
   have eq := hl.eq hZF.1 setup.one; subst l
   obtain_dep ⟨m, κ, C, U, D, P, r, u, q₀, q₁, q₂, q, hm, above, hκ, language, full,

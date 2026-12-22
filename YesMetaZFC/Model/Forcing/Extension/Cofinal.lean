@@ -22,10 +22,10 @@ theoremₛ Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Ge
   have extend (n : Nat) (p : A) : ∃ r : A, Entry_d M r.val p.val R ∧
       (U (a n) → Entry_d M r.val (a n) R) := by
     by_cases hn : U (a n)
-    · obtain_dep ⟨r, hr, rp, ra⟩ := generic.directed p.val (a n) p.property hn
+    · obtain_dep ⟨r, hr, rp, ra⟩ := fillₛ generic.directed .. p.property hn
       exact ⟨⟨r, hr⟩, rp, fun _ => ra⟩
     · exact ⟨p, O.refl p.val (generic.proper p.val p.property).1, fun h => (hn h).elim⟩
-  obtain_dep ⟨p, hp⟩ := generic.inhabited
+  obtainₛ p from generic.inhabited
   let f : Nat → A := Nat.rec ⟨p, hp⟩ (fun n r => Classical.choose (extend n r))
   have prop n : M.mem (f n).val P := (generic.proper _ (f n).property).1
   have step n : Entry_d M (f (n+1)).val (f n).val R ∧

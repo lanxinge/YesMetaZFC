@@ -40,7 +40,7 @@ theoremₛ tree_branch_desc_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpret
   obtainₛ G, fn, select := ⟪n ∈ ω ↦ s ∈ T |
     Formula.satisfies_isRestriction_iff(s, f, n)⟫ using (kp_pair_l (ZF.modelsKP hZF))
   case total => exact fun n hn => (ds_prefix_l I hZF hω hf hn).imp fun s hs => hs.2.1
-  case unique => exact fun _ _ _ _ hs ht => hs.eq hZF.1 ht
+  case unique => balance [hZF.1]
   case bound =>
     intro n s hn hs
     have res := hs
@@ -53,7 +53,7 @@ theoremₛ tree_branch_desc_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpret
   have hjω := fn.input_mem_of_pairMember hj
   have sfn := si.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) i hiω)
   have tfn := tj.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) j hjω)
-  exact (hr.2 s t).mpr ⟨fn.output_mem_of_pairMember hi, fn.output_mem_of_pairMember hj,
+  exact (hr.2 s t).mpr ⟨by chaseₛ, by chaseₛ,
     (tree_step_iff_l I hZF hω hiω hjω sfn tfn).mpr
       ⟨hs, ds_prefix_mono_l I sfn tfn.1 si tj (fun n hn => (hs n).mpr (Or.inl hn))⟩⟩
 
@@ -84,7 +84,7 @@ theoremₛ tree_pruned_dc_l {ω X F T} (hω : M.IsOmega ω) (dc : Dc_d I ω)
   obtain_dep ⟨f, ff, path⟩ := ds_path_run_l I hZF hω (fun s hs => (space s).mp (tree.1 s hs)) fn he zero
     (fun i j s t hj hs ht => ((edges s t).mp (chain i j s t hj hs ht)).2.2)
   refine ⟨f,ff,(tree_branch_l I hZF hω space ff).mpr (fun n hn => ?_)⟩
-  obtain_dep ⟨s,hs,ns⟩ := fn.2.2 n hn
+  chaseₛ [fn] at n as ⟨s,hs,ns⟩
   exact ⟨s,hs,(ds_restrict_iff_l I (path n s ns).1 ff.1).mpr (path n s ns).2⟩
 
 theoremₛ tree_wf_dc_l {ω X F T R} (hω dc space tree) (edges : Edge_d I ω T R)
@@ -108,7 +108,7 @@ theoremₛ tree_wf_dc_l {ω X F T R} (hω dc space tree) (edges : Edge_d I ω T 
     obtain_dep ⟨m, hm, fv⟩ := (space v).mp (tree.1 v (sub v hv))
     obtain_dep ⟨succ, qv⟩ := (tree_step_iff_l I hZF hω hl hm fq fv).mp qv
     have nl : M.MemberSubset n l := fun i hi => by
-      obtain_dep ⟨a, _, value⟩ := fs.2.2 i hi
+      chaseₛ [fs] at i as ⟨a, _, value⟩
       exact fq.input_mem_of_pairMember (value.elim fun p hp => ⟨p, hp.1, sq p hp.2⟩)
     have nm : M.mem n m := by
       rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hl with eq | lt | gt
@@ -128,7 +128,7 @@ theoremₛ tree_wf_dc_l {ω X F T R} (hω dc space tree) (edges : Edge_d I ω T 
     obtain_dep ⟨_, q, hq, sq⟩ := (read s).mp hs
     exact (read t).mpr ⟨ht, q, hq, fun x hx => sq x (ts x hx)⟩⟩
   have neP := ne.imp fun q hq => (read q).mpr ⟨tree.1 q (sub q hq), q, hq, fun _ hx => hx⟩
-  obtain_dep ⟨f, ff, branch⟩ := tree_pruned_dc_l I hZF hω dc space treeP neP pruned
+  obtain_dep ⟨f, ff, branch⟩ := fillₛ tree_pruned_dc_l via []
   exact no f ff (fun s hs sf => contained s (branch s hs sf))
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -188,10 +188,10 @@ theoremₛ tb_rank_prefix_l {ω X F R α H} (hw : M.IsOmega ω)
     have fp := res.isSetFunctionFromTo ft' (fun i hi => (succ i).mpr (Or.inl hi))
     have pt := (ds_restrict_iff_l I fp ft'.1).mp res
     have hpR := tree.2 t htR p ((space p).mpr ⟨n, hn, fp⟩) pt
-    obtain_dep ⟨r, _, hr⟩ := rank.2.1 p hpR
-    have sp := ds_prefix_mono_l I fs fp.1 ((ds_restrict_iff_l I fs ft'.1).mpr sub) res kn
+    chaseₛ [rank] at p as ⟨r, _, hr⟩
+    haveₛ sp := ds_prefix_mono_l via [fp.1, (ds_restrict_iff_l I fs ft'.1).mpr sub]
     have br := decrease p t r b hr ht ⟨n, hn, m, hm, by balance [fn0_of_function_l] , ft, succ, pt⟩
-    exact Or.inr ((ih p r (fn0_of_function_l (ZF.modelsKP hZF) fp) hr s a hs sp).elim
+    exact Or.inr ((fillₛ ih via [fn0_of_function_l (ZF.modelsKP hZF) fp]).elim
       (fun e => ((fn0_function_l (ZF.modelsKP hZF) rank).1.2 s r a (e.symm ▸ hr) hs) ▸ br)
       (fun ra => (ordinal.mem (rank.bound_l hs).2).transitive r ra b br)))
   intro s t a b hs ht sub ne
@@ -256,7 +256,7 @@ theoremₛ Cg_rank_d.no_chain_l {ω X R α F H} (hω : M.IsOmega ω)
   intro i j a b succ ha hb
   obtain_dep ⟨_, s, hs, sa⟩ := (read i a).mp ha
   obtain_dep ⟨_, t, ht, tb⟩ := (read j b).mp hb
-  exact (edges b a).mpr ⟨gf.output_mem_of_pairMember hb, gf.output_mem_of_pairMember ha,
+  exact (edges b a).mpr ⟨by chaseₛ, by chaseₛ,
     rank.decrease s t a b sa tb (next i j s t succ hs ht)⟩
 
 /-- 良基树的规范秩满到其序数界，因而序数界受节点集的大小约束。 -/
@@ -266,11 +266,11 @@ theoremₛ tree_rank_onto_l {ω X F T} (hw) (dc : Dc_d I ω)
     ∃ α H, Cg_rank_d ω X T α H ∧ M.IsSetSurjectiveOnto I H T α := by
   obtain_dep ⟨E, edges⟩ := tree_edges_l I hZF ω T
   obtain_dep ⟨α, H, ha, fn, onto, rank⟩ := wr_exists_l I hZF
-    (tree_wf_dc_l I hZF hw dc space tree edges no)
+    (fillₛ tree_wf_dc_l via [])
   have decrease s t a b (hs : Rd_entry_d s a H) (ht : Rd_entry_d t b H)
       (step : Tb_step_d ω X s t) : M.mem b a := by
-    have hsT := fn.input_mem_of_pairMember hs
-    have htT := fn.input_mem_of_pairMember ht
+    chaseₛ as hsT : M.mem s T
+    chaseₛ as htT : M.mem t T
     exact ((rank.2.2 s a hs).2 b).mpr ⟨t, b, htT, (edges.2 s t).mpr
       ⟨hsT, htT, by balance [Iff.mp, tb_step_l, tree.1]⟩, ht, Or.inl rfl⟩
   exact ⟨α, H, ⟨ha, by balance [fn0_of_function_l] , decrease,
@@ -284,7 +284,7 @@ theoremₛ Cg_rank_d.no_branch_l {ω X F T α H f} (hw space tree) (rank : Cg_ra
     (ff : M.IsSetFunctionFromTo I f ω X) : ¬ Branch_d F T f := by
   intro branch
   obtain_dep ⟨E, edges⟩ := tree_edges_l I hZF ω T
-  obtain_dep ⟨G, fn, chain⟩ := tree_branch_desc_l I hZF hw space ff branch edges
+  obtain_dep ⟨G, fn, chain⟩ := fillₛ tree_branch_desc_l via []
   apply rank.no_chain_l hZF hw fn
   intro i j s t succ hs ht
   balance [Iff.mpr, tb_step_l, tree.1, And.right, fn.bound_l,
@@ -308,15 +308,15 @@ theoremₛ Cg_rank_d.minimal_l {ω X R α F Q} (rank : Cg_rank_d ω X R α F)
     ∃ s, M.mem s Q ∧ ∀ t, M.mem t Q → M.MemberSubset s t → s = t := by
   classical
   obtainₛ A, values := ⟪β ∈ α | ∃ h ∈ Q, rd_entry0_sat_l(h, β, F)⟫
-  obtain ⟨s₀,hs₀⟩ := ne
-  obtain_dep ⟨β₀,hβ₀,sβ₀⟩ := rank.function.2.1 s₀ (sub s₀ hs₀)
+  obtainₛ s₀ from ne
+  chaseₛ [rank.function] at s₀ as ⟨β₀,hβ₀,sβ₀⟩
   obtain_dep ⟨β,hβ,least⟩ := rank.ordinal.least_eq_l hZF.1 (fun β hb => ((values β).mp hb).1) ⟨β₀,(values β₀).mpr ⟨hβ₀,s₀,hs₀,sβ₀⟩⟩
   obtain_dep ⟨hβα,s,hs,sβ⟩ := (values β).mp hβ
   refine ⟨s,hs,fun t ht st => ?_⟩
   by_cases eq : s = t
   · exact eq
-  · obtain_dep ⟨γ,hγα,tγ⟩ := rank.function.2.1 t (sub t ht)
-    have lower := rank.proper s t β γ sβ tγ st eq
+  · chaseₛ [rank.function] at t as ⟨γ,hγα,tγ⟩
+    haveₛ lower := rank.proper .. sβ tγ st eq
     rcases least γ ((values γ).mpr ⟨hγα,t,ht,tγ⟩) with eq | upper
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (eq ▸ lower)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) β ((rank.ordinal.mem hβα).transitive γ lower β upper)).elim
@@ -343,7 +343,7 @@ theoremₛ tree_pruned_branch_l (hZF : M.Models ZF) {ω A B T} (hB : Baire_d I �
   case total =>
     intro s hsT
     obtain_dep ⟨t, htT, hst⟩ := hs s hsT
-    obtain_dep ⟨j, hj⟩ := nj_exists_l I hZF he.1 ⟨t, ht.1 t htT, (hr.2 s t).mpr ⟨hsT, htT, hst⟩, htT⟩
+    obtainₛ j from nj_exists_l I hZF he.1 ⟨t, ht.1 t htT, (hr.2 s t).mpr ⟨hsT, htT, hst⟩, htT⟩
     balance via [hj.1]
   case unique =>
     intro s _ t u ht' hu'
@@ -357,7 +357,7 @@ theoremₛ tree_pruned_branch_l (hZF : M.Models ZF) {ω A B T} (hB : Baire_d I �
     intro s t hst
     obtain_dep ⟨_, j, htj, hj⟩ := ((ef s t).mp hst).2
     obtain_dep ⟨u, _, hus, huj⟩ := hj.1
-    exact he.2 u t j huj htj ▸ ((hr.2 s u).mp hus).2.2)
+    balance [he.2, hr.2])
   refine ⟨f, (hB.2 f).mpr hff, (tree_branch_l I hZF hB.1 hA hff).mpr ?_⟩
   intro n hn
   obtain_dep ⟨s, hs, hsf, hsub⟩ := path n hn
@@ -373,7 +373,7 @@ theoremₛ tree_wf_of_no_branch_l (hZF) {ω A B T R} (hB hA ha ht)
     apply Classical.byContradiction
     intro h
     exact hmin ⟨q, hq, fun v hv hvr => h ⟨v, hv, ((hr.2 q v).mp hvr).2.2⟩⟩
-  obtain_dep ⟨P, hP⟩ := ktree_exists_l (ZF.modelsKP hZF) A Q
+  obtainₛ P from ktree_exists_l (ZF.modelsKP hZF) A Q
   have sub : M.MemberSubset P T := fun s hs => ((hP s).mp hs).2.elim fun q hq =>
     ht.2 q (hQT q hq.1) s ((hP s).mp hs).1 hq.2
   have tree : Tree_d A P := ⟨fun s hs => ((hP s).mp hs).1, fun s hs t ht hts => by
@@ -387,7 +387,7 @@ theoremₛ tree_wf_of_no_branch_l (hZF) {ω A B T R} (hB hA ha ht)
     obtain_dep ⟨m, hm, hvf⟩ := (hA v).mp (ht.1 v (hQT v hvQ))
     obtain_dep ⟨hml, hqv⟩ := (tree_step_iff_l I hZF hB.1 hl hm hqf hvf).mp hqv
     have hnl : M.MemberSubset n l := fun i hi => by
-      obtain_dep ⟨a, _, hia⟩ := hsf.2.2 i hi
+      chaseₛ [hsf] at i as ⟨a, _, hia⟩
       exact hqf.input_mem_of_pairMember (hia.elim fun p hp => ⟨p, hp.1, hsq p hp.2⟩)
     have hnm : M.mem n m := by
       rcases (hB.1.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hl with e | e | e
@@ -404,7 +404,7 @@ theoremₛ tree_wf_of_no_branch_l (hZF) {ω A B T R} (hB hA ha ht)
     exact ⟨t, (hP t).mpr ⟨(hA t).mpr ⟨u, huω, htf⟩, v, hvQ, (ds_restrict_iff_l I htf hvf.1).mp htv⟩,
       (tree_step_iff_l I hZF hB.1 hn huω hsf htf).mpr ⟨hu, hst⟩⟩
   have hne : ∃ s, M.mem s P := hQ.elim fun q hq => ⟨q, (hP q).mpr ⟨ht.1 q (hQT q hq), q, hq, fun _ => id⟩⟩
-  obtain_dep ⟨f, hf, hbranch⟩ := tree_pruned_branch_l I hZF hB hA ha tree hne pruned
+  obtain_dep ⟨f, hf, hbranch⟩ := fillₛ tree_pruned_branch_l via []
   exact hn f hf (fun s hs hsf => sub s (hbranch s hs hsf))
 
 theoremₛ tree_wf_iff_l (hZF) .. (hB hA ha ht hr) :

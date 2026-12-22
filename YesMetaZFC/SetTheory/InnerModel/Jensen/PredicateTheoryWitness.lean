@@ -66,12 +66,11 @@ private theoremₛ rth_support_closed_l
   have ex := cd.2 _ yx E de
   have gx := ch.2 _ yx G hg
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ rth_support_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (w X a p D H) ⟪⌜rth_support_m⌝ₚ(X, a, p, D, H, w)⟫
     delta0 := deltaₛ rth_support_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [Y,a,p,E,G].get i,fun _ => X⟩
   have sat w : φ.toUnarySchema.denote ρ w ↔ Rth_support_d Y a p E G w := readₛ rth_support_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,sep⟩ := ja_separation_l Z lim.1 lx ux φ ρ
-    (Fin.cases yx (Fin.cases ax (Fin.cases px (Fin.cases ex (Fin.cases gx (fun j => j.elim0))))))
+  obtain_dep ⟨R,rx,sep⟩ := ja_separation_l Z lim.1 lx ux φ ρ (by rowₛ)
   have eq : Q = R := by
     refine Z.1.eq_of_same_members Q R fun w => (ra_cut_iff_l.mp cut w).trans
       (Iff.trans ?_ (sep w).symm)
@@ -85,7 +84,7 @@ theoremₛ Rth_positive_d.witness_l (hw : M.IsOmega ω) (ht : Ra_height_d θ X)
     ∃ W, Ra_closed_d W X ∧ ∀ z, M.mem z X →
       (M.mem z t ↔ ∃ v, M.mem v X ∧ Rd_entry_d z v W) := by
   obtainₛ W,read := ⟪w ∈ X | Rth_support_d(X,a,p,D,H,w)⟫
-  refine ⟨W,rth_support_closed_l Z lim lx ax px cd ch read,?_⟩
+  refine ⟨W,(fillₛ rth_support_closed_l via []),?_⟩
   intro z zx
   have hit {y u} (yx : M.mem y X) (tag : Rd_triple_d y a u z) :
       M.mem y H ↔ Ra_mc_row_d k ω c X a u z := by

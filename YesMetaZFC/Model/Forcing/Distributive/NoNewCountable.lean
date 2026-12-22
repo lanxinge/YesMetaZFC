@@ -36,8 +36,7 @@ theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M
   intro p hp
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push X
   let φ : BinarySchema 6 := {
-    code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
-      (old_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 2) .newest)) }
+    code := closedₛ set! (p i y f b z R B) ⟪∃ x, x ∈ y ∧ ⌜old_value_m⌝ₚ(B, R, z, b, f, p, i, x)⟫ }
   have hφ i q : φ.denote ρ i q ↔ ∃ x, M.mem x X ∧ Old_value_d M B R z b f q i x := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, old_value_sat_l hZF.1]
@@ -54,8 +53,7 @@ theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M
   have hqa := below_trans_l O ha.1 hq hp
   have hqb := below_trans_l O hb hqa ha
   let ψ : BinarySchema 7 := {
-    code := closedₛ .conj (.mem .newest (.bound 3))
-      (old_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ set! (x i p u f b z R B) ⟪x ∈ u ∧ ⌜old_value_m⌝ₚ(B, R, z, b, f, p, i, x)⟫ }
   have hψ i x : ψ.denote (ρ.push q) i x ↔ M.mem x X ∧ Old_value_d M B R z b f q i x := by
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       old_value_sat_l hZF.1]
@@ -63,7 +61,7 @@ theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M
   obtainₛ (via [old_value_unique_l O hZF h ha.1 hb hqa hqb]) F, hF, hf := ⟪i ∈ ω ↦ x ∈ X | hψ(i, x)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨x, hx⟩ := (hφ i q).mp (hdec i hi)
+    obtainₛ x from (hφ i q).mp (hdec i hi)
     exact ⟨x, hx⟩
   exact ⟨q, hq, F, hF, fun i x hi => (((hf i x).mp hi).2).2⟩
 
@@ -103,10 +101,10 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
     intro t
     cases t with
     | free _ => exact hv X w hw
-    | bound i => exact Fin.cases hf (Fin.cases (hv ω T hT) (fun _ => hv X w hw)) i
+    | bound i => revert i; rowₛ [hv ω T hT, hv X w hw]
   have hsat : Formula.satisfies η fn_body_m :=
     (Formula.satisfies_isFunctionFromTo_iff J (extension_ext_l O hZF hU) η .newest (.bound 1) (.bound 2)).mpr hF
-  obtain_dep ⟨p, hp, hforce⟩ := (forcing_truth_l O hZF hU fn_body_m fn_body_closed_l ρ η hρ).mpr hsat
+  obtain_dep ⟨p, hp, hforce⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l, hρ]).mpr hsat
   obtain_dep ⟨a, ha, hap, hab⟩ := hU.directed p b hp hb
   have ha' := hU.proper a ha
   have hfn : Fn_name_d M B R z a T w f := ⟨hTN, hwN, hfN,
@@ -114,7 +112,7 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
       p a (hU.proper p hp).1 ⟨ha'.1, ha'.2, hap⟩ hforce⟩
   let δ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push ω).push X
   let ψ : UnarySchema 7 := {
-    code := closedₛ old_fn_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (p X D f b z R B) ⟪⌜old_fn_m⌝ₚ(B, R, z, b, f, D, X, p)⟫ }
   have hψ q : ψ.denote δ q ↔ Old_fn_d I B R z b f ω X q := readₛ old_fn_sat_l I hZF.1 (δ.push q) _ _ _ _ _ _ _ _
   obtain_dep ⟨q, hq, G, hG, hdec⟩ := generic_pick_l hZF hU ⟨7, ψ, δ, hψ⟩ ha
     (distributive_fn_dense_l O hZF hD hfn hbB ⟨ha'.1, ha'.2, hab⟩ hT hw)
@@ -134,7 +132,7 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
     balance [hGF]
   · intro hix
     obtain ⟨j, hj, rfl⟩ := (he ω i).mp (hF.input_mem_of_pairMember hix)
-    obtain_dep ⟨y, _, hjy⟩ := hG.2.2 j hj
+    chaseₛ [hG] at j as ⟨y, _, hjy⟩
     have hxy := hF.1.2 (e j) x (e y) hix (hGF j y hjy)
     exact (image_entries_l e he hG.1.1 (e j) x).mpr ⟨j, y, hjy, rfl, hxy.symm⟩
 
@@ -167,21 +165,21 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
   classical
   by_cases hn : ∃ y, y ∈ Y
   · obtain_dep ⟨y, hyY⟩ := hn
-    obtain_dep ⟨g, hg⟩ := hy
+    obtainₛ g from hy
     obtain_dep ⟨F, hF, hfg⟩ := ZF.injection_retract_l J (preserves_zf_l O hZF hU) hg (fun _ h => h) hyY
     have hFX : (E).IsSetFunctionFromTo J F (e ω) (e X) := ⟨hF.1, hF.2.1, fun i hi => by
       chaseₛ⟩
-    obtain_dep ⟨G, hG, hGF⟩ := no_new_functions_l O hZF hU hD hb e hv he hFX
-    obtainₛ A, hA := ⟪ranₛ(G)⟫
+    obtain_dep ⟨G, hG, hGF⟩ := fillₛ no_new_functions_l via []
+    letₛ A := ⟪ranₛ(G)⟫
     have hGA : M.IsSetFunctionFromTo I G ω A := ⟨hG.1, hG.2.1, fun i hi => by
-      obtain_dep ⟨x, _, hix⟩ := hG.2.2 i hi
+      chaseₛ [hG] at i as ⟨x, _, hix⟩
       exact ⟨x, (hA x).mpr ⟨i, hix⟩, hix⟩⟩
     refine ⟨A, (fun x hx => ?_),
       (ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I (hω.isOrdinal (ZF.modelsKP hZF)) hGA
         (fun x hx => ?_)).imp (fun _ h => h.1), ?_⟩
     · balance [hG.output_mem_of_pairMember] via [(hA x).mp hx]
     · obtain_dep ⟨i, hix⟩ := (hA x).mp hx
-      exact ⟨i, hG.input_mem_of_pairMember hix, hix⟩
+      chaseₛ
     · apply (extension_ext_l O hZF hU).eq_of_same_members
       intro x
       constructor
@@ -192,7 +190,7 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
           (image_entries_l e he hG.1.1 (e i) (e a)).mpr ⟨i, a, hia, rfl, rfl⟩
         exact hF.output_mem_of_pairMember hiF
       · intro hx
-        obtain_dep ⟨i, _, hxi⟩ := hg.1.2.2 x hx
+        chaseₛ [hg] at x as ⟨i, _, hxi⟩
         have hiF := hfg x i hxi
         rw [← hGF] at hiF
         obtain_dep ⟨j, a, hja, _, hax⟩ := (image_entries_l e he hG.1.1 i x).mp hiF

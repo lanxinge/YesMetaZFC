@@ -51,14 +51,14 @@ theoremₛ ex_strength0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω κ L X F
   simp only [ex_strength0_read_l hKP, Ex_strength0_fields_d, collapse]
   constructor
   · rintro ⟨hw, hk, hl, hf, ho, hK, P, hP, A, _, Q, _, Y, hY, e, _, power, col, strength⟩
-    exact_pack ⟨hw, hk, hl, hf, ho, K.eval ρ, P, A, Q, Y, e, hK, hP, hY, sk, power, col, strength⟩
+    balance via []
   · rintro ⟨hw, hk, hl, hf, ho, K₀, P, A, Q, Y, e, hK, hP, hY, seq, power, col, strength⟩
     have eq := hKP.1.eq_of_same_members K₀ (K.eval ρ) fun f => (seq f).trans (sk f).symm
     subst K₀
     have owned : M.mem A (X.eval ρ) ∧ M.mem Q (X.eval ρ) ∧ M.mem e (X.eval ρ) := by
       obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := col
       exact ⟨pool.carrier, hQ, he⟩
-    exact_pack ⟨hw, hk, hl, hf, ho, hK, P, hP, A, owned.1, Q, owned.2.1, Y, hY, e, owned.2.2, power, col, strength⟩
+    balance [owned.1, owned.2.1, owned.2.2]
 
 theoremₛ Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y κ κ' L L' F F'}
     (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
@@ -68,12 +68,12 @@ theoremₛ Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y �
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K X P) (hXY : Rd_entry_d X Y π)
     (hκ : Rd_entry_d κ κ' π) (hL : Rd_entry_d L L' π) (hF : Rd_entry_d F F' π)
     (big : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' L' Y F') : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F := by
-  have hωπ := hj.omega_l _ hZF source.omega bt ut mb mu hωB
-  have own x (hx : M.mem x X) := bt X (hj.1.1.input_mem_of_pairMember hXY) x hx
+  haveₛ hωπ := hj.omega_l via [source.omega]
+  have own x (hx : M.mem x X) := bt X (by chaseₛ) x hx
   obtain_dep ⟨D, hD, sd⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 κ ((hj.member_l _ hZF source.omega mb mu hκ hXY).mpr big.2.1)
   obtain_dep ⟨H, hH, sh⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L ((hj.member_l _ hZF source.omega mb mu hL hXY).mpr big.2.2.1)
-  obtain_dep ⟨D', _, hDD⟩ := hj.1.1.2.2 D (own D hD)
-  obtain_dep ⟨H', _, hHH⟩ := hj.1.1.2.2 H (own H hH)
+  chaseₛ [hj.1] at D as ⟨D', _, hDD⟩
+  chaseₛ [hj.1] at H as ⟨H', _, hHH⟩
   have sd' := hj.sequences_l hZF source.omega bt ut mb mu theory hωB hκ hDD sd
   have sh' := hj.sequences_l hZF source.omega bt ut mb mu theory hωB hL hHH sh
   transferₛ from big via hj using [source.omega] reading ex_strength0_sat_l
@@ -102,7 +102,7 @@ theoremₛ Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W}
   have hκW := level.hierarchy.ordinal_subset_l hZF source.transitive level.member κ hκ
   have hPW := level.hierarchy.subsets_mem_l source.transitive level.member limit hκW hPV
     (fun x hx => ((power x).mp hx).2)
-  obtain_dep ⟨hYV, collapse'⟩ := collapse.rank_l hZF source hX hV rank hα hL hF limit level hκW hPW
+  obtain_dep ⟨hYV, collapse'⟩ := fillₛ collapse.rank_l via []
   refine_pack ⟨source.omega_mem, source.cardinal_mem, hL, hF, ho, K, P, A, Q, Y, e,
     source.finite.mem_l, hPV, hYV, (source.finite_l (ZF.modelsKP hZF)), fun x => ?_, collapse', ?_, ?_⟩
   · exact ⟨fun hx => ⟨source.transitive P hPV x hx, ((power x).mp hx).2⟩,
@@ -125,6 +125,6 @@ theoremₛ Ex_strength_d.of_rank_l (hZF) {ω κ X α V L F}
       fun ⟨hx, sub⟩ => (power x).mpr ⟨by balance [rank.subset_mem_l] , sub⟩⟩
   · exact fun β hβ x hx sub => strength.1 β hβ x (rank.subset_mem_l hX hV (ht L hl β hβ) hx sub) sub
   · obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
-    exact ⟨x, inside x hx, sub, missing⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

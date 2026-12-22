@@ -25,11 +25,11 @@ theoremₛ Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x}
   obtain_dep ⟨a,i,code⟩ := st_code_exists_l I z hw φ (st_eq_closed_l _ _ rfl rfl)
   have ha := (terms.codes a).mpr (by
     obtain_dep ⟨l,F,r,_,ha,_,_,_⟩ := code
-    exact ⟨l,F,r,ha⟩)
+    balance via [])
   have hi : M.mem i ω := by
     balance via [code, num_mem_l z.1]
   obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => x)
-  obtain_dep ⟨n,hn⟩ := num_exists_l kp 1
+  obtainₛ n from num_exists_l kp 1
   have fs := seq.function_l I kp hn (fun _ => hx)
   have hs := (terms.params s).mpr ⟨n,num_mem_l z.1 hw hn,fs⟩
   obtain_dep ⟨l,al⟩ := I.total a i
@@ -68,9 +68,9 @@ theoremₛ Et_flat_d.narrow_l (z) {ω c X u B B' C T P D f}
     · rintro ⟨ht,tx⟩
       obtain_dep ⟨l,_,s,hs,code⟩ := (domain t).mp ht
       obtain_dep ⟨n,_,fs⟩ := (params s).mp hs
-      exact ⟨tx,l,s,code,fun _ _ h => fs.output_mem_of_pairMember h⟩
+      exact ⟨tx,l,s,code,fun _ _ h => by chaseₛ⟩
     · rintro ⟨tx,l,s,code,all⟩
-      obtain_dep ⟨l',hl,s',hs,code'⟩ := (terms.domain t).mp (terms.graph.input_mem_of_pairMember tx)
+      obtain_dep ⟨l',hl,s',hs,code'⟩ := (terms.domain t).mp (by chaseₛ [terms.graph])
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
       obtain_dep ⟨n,hn,fs⟩ := (terms.params s).mp hs
       have fs' : M.IsSetFunctionFromTo I s n B' := ⟨fs.1,fs.2.1,fun i hi =>
@@ -91,7 +91,7 @@ theoremₛ Et_flat_d.range_bound_l (z) {ω c X u B C T P D f Y μ}
   have ff : M.IsSetFunctionFromTo I f D Y := ⟨terms.graph.1,terms.graph.2.1,fun t ht =>
     (terms.graph.2.2 t ht).imp fun x hx => ⟨(range x).mpr ⟨t,hx.2⟩,hx.2⟩⟩
   exact ZF.ordinal_image_bound_l I z inf.1.1 ds ff
-    (fun x hx => ((range x).mp hx).imp fun t tx => ⟨ff.input_mem_of_pairMember tx,tx⟩)
+    (fun x hx => ((range x).mp hx).imp fun t tx => ⟨by chaseₛ,tx⟩)
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_InternalOrdinalRange
@@ -116,7 +116,7 @@ theoremₛ Et_flat_d.prefix_l {ω κ α c X B H e u V C T P D f}
       Et_flat_d I ω c X u V₀ C T P₀ D₀ f₀ ∧
       ∀ t x, Rd_entry_d t x f₀ ↔ Rd_entry_d t x f ∧
         ∃ l s, KPair_d M t l s ∧ ∀ i y, Rd_entry_d i y s → M.mem y V₀ := by
-  obtain_dep ⟨L,E,initial,LH,restrict,eb,ei⟩ := bp_initial_exists_l I z oa sub en inc
+  obtain_dep ⟨L,E,initial,LH,restrict,eb,ei⟩ := fillₛ bp_initial_exists_l via []
   obtainₛ V₀, union := ⟪B ∪ L⟫
   obtain_dep ⟨P₀,D₀,f₀,small,read⟩ := terms.narrow_l z hw (fun x hx =>
     (seeds x).mpr (((union x).mp hx).imp_right (LH x)))
@@ -136,8 +136,8 @@ theoremₛ Et_flat_d.limit_ordinal_cut_l
       ∃ l s, KPair_d M t l s ∧ ∀ i y, Rd_entry_d i y s → M.mem y V₀) :
     ∀ x, (M.mem x κ ∧ ∃ t, Rd_entry_d t x f₀) ↔ M.mem x b ∧ ∃ t, Rd_entry_d t x f := by
   let kp := ZF.modelsKP z
-  have βκ := en.1.1.input_mem_of_pairMember edge
-  have bκ := measure.ultra.1.1 H large b (en.1.1.output_mem_of_pairMember edge)
+  chaseₛ as βκ : M.mem β κ
+  have bκ := measure.ultra.1.1 H large b (by chaseₛ)
   obtain_dep ⟨C',T',A,o,p,W,codes,labels,alphabet,words,hom⟩ := ready
   have eC := scode_unique_l I z.1 codes terms.codes
   subst C'
@@ -149,11 +149,11 @@ theoremₛ Et_flat_d.limit_ordinal_cut_l
     have full := ((read t x).mp tx).1
     refine ⟨terms.ordinal_bound_l z hw lim measure large alphabet words hom seeds en inc edge xκ full ?_,t,full⟩
     intro l s i y j ts iy jy nB
-    obtain_dep ⟨l',_,s',ps,ts'⟩ := (part.domain t).mp (part.graph.input_mem_of_pairMember tx)
+    obtain_dep ⟨l',_,s',ps,ts'⟩ := (part.domain t).mp (by chaseₛ [part.graph])
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ts ts'
     obtain_dep ⟨n,_,fn⟩ := (part.params s).mp ps
-    obtain_dep ⟨k,hk,ky⟩ := (initial y).mp (((union y).mp (fn.output_mem_of_pairMember iy)).resolve_left nB)
-    exact (en.1.2 j k y jy ky).symm ▸ hk
+    obtain_dep ⟨k,hk,ky⟩ := (initial y).mp (((union y).mp (by chaseₛ)).resolve_left nB)
+    chaseₛ
   · rintro ⟨xb,t,tx⟩
     obtain_dep ⟨l,_,r,_,s,rs,rx,good⟩ := fillₛ terms.sh30_internal_l via []
     exact ⟨lim.1.transitive b bκ x xb,r,(read r x).mpr ⟨rx,l,s,rs,fun i y iy => (union y).mpr (good i y iy)⟩⟩

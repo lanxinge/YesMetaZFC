@@ -16,10 +16,10 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def verificationRoot (φ : SetSentence) : SetOpenTerm [.set] :=
-  IntrinsicQuotation.node 1 [(.fvar .here), (IntrinsicQuotation.quote φ : SetOpenTerm []).weakenFree SetSort.set]
+noncomputable defₛ verificationRoot (φ : SetSentence) : SetOpenTerm [.set] :=
+  IntrinsicQuotation.node 1 [vₘ[.here] , (IntrinsicQuotation.quote φ : SetOpenTerm []).weakenFree SetSort.set]
 
-theoremₛ verificationMatrix_trace (φ : SetSentence) :
+theoremₛ verificationMatrix_trace (φ) :
     ReducedProvability.verificationMatrix φ =
       ObjectTrace.condition (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition)
         ωₘ (verificationRoot φ) := by
@@ -27,7 +27,7 @@ theoremₛ verificationMatrix_trace (φ : SetSentence) :
   rw [ReducedProofPresentation.graph_condition, ObjectProofTree.template_apply]
   unfold Formula.openBoundTop
   rw [ObjectProofTree.condition_substituteMapped]
-  change ObjectProofTree.condition ReducedProofPresentation.rowTest.condition (.fvar .here)
+  change ObjectProofTree.condition ReducedProofPresentation.rowTest.condition vₘ[.here]
     (Term.openBoundTop (σ := signature) SetSort.set ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set)) = _
   rw [Term.openBoundTop_weakenBound]
   rfl

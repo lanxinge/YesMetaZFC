@@ -31,7 +31,7 @@ private theoremₛ dj_restr_image_l {G D g} (h : Dj_restr_d G D g) : Dj_restr_d 
     balance [h.2, mem.mpr, read.mp] via [(h.2 a b).mp ab]
   · rintro ⟨hx, xy⟩
     obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
-    exact read.mp ((h.2 a b).mpr ⟨mem.mp hx, ab⟩)
+    balance [read.mp, h.2, mem.mp]
 
 private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
     (p : Dj_prefix_d β L Q G K U t q g a u) :
@@ -49,8 +49,8 @@ private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
     constructor
     · intro ij
       obtain_dep ⟨x, y, xy, rfl, rfl⟩ := (image_entries_l e full p.1 _ _).mp ij
-      chaseₛ [p.2]
-    · chaseₛ [p.2]
+      balance via [p.2]
+    · balance via [p.2]
 
 theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
     (at' : Dj_at_d (e Q) (e K) (e V) i a X U c R) : ∃ i₀ a₀ X₀ U₀ c₀ R₀,
@@ -79,24 +79,23 @@ theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U �
   have pull {i a Y W c R : N.Domain} (s : Dj_at_d (e Q) (e K) (e V) i a Y W c R) := dj_at_pull_l k l e ei full s
   have linear i j hi hj := h.linear i hi j hj
   refine ⟨by balance [it_rel_diagram_image_l, h.diagram] ,
-    (fun i hi j hj => (dj_linear_order_image_l k l e ei full h.diagram.order linear).2 i j hi hj),
+    (fun i hi j hj => (fillₛ dj_linear_order_image_l via [h.diagram.order]).2 i j hi hj),
     KP.kp_function_image_l k l e ei full h.index_function, kp_domain_image_l k l e ei full h.index_domain,
     KP.kp_function_image_l k l e ei full h.measure_function, kp_domain_image_l k l e ei full h.measure_domain,
     ?_, ?_, ?_, ?_, ?_⟩
   · intro i a Y W c R s
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
-    obtain_dep ⟨stage, P, pr⟩ := h.stages i₀ a₀ Y₀ W₀ c₀ R₀ t
+    obtain_dep ⟨stage, P, pr⟩ := fillₛ h.stages .. t
     obtain_dep ⟨β, ob, val⟩ := stage.level
     exact ⟨by balance [Iff.mp, dj_stage_image_iff_l] , e P, by balance [dj_stage_model_image_l]⟩
   · intro i j f a b ij ia jb
-    obtain_dep ⟨i₀, j₀, f₀, t, rfl, rfl, rfl⟩ := it_map_pull_l k l e ei full ij
+    obtain_dep ⟨i₀, j₀, f₀, t, rfl, rfl, rfl⟩ := fillₛ it_map_pull_l via []
     obtain_dep ⟨_, a₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
-    obtain_dep ⟨_, b₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full jb
-    balance [read.mp, h.critical, read.mpr]
+    balance [read.mp, h.critical, read.mpr] via [image_entry_pull_l k l.1 e ei full jb]
   · intro i a Y W c R zero s
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain ⟨hd, hx, hu⟩ := h.root i₀ a₀ Y₀ W₀ c₀ R₀ (fun x hx => zero (e x) (mem.mpr hx)) t
-    exact ⟨congrArg e hd, congrArg e hx, congrArg e hu⟩
+    balance via []
   · intro i j a Y W c R b Y' W' d S ij s t
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, s₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain_dep ⟨j₀, b₀, Y₁, W₁, d₀, S₀, t₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull t
@@ -104,16 +103,15 @@ theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U �
     exact ⟨e f, map.mp hG, by balance [step.image_l]⟩
   · intro j b Y W d S lim st
     obtain_dep ⟨j₀, b₀, Y₀, W₀, d₀, S₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull st
-    obtain_dep ⟨L₀, Q₀, G₀, A₀, U₀, P₀, pre, step, leg⟩ := h.limit j₀ b₀ Y₀ W₀ d₀ S₀
+    obtain_dep ⟨L₀, Q₀, G₀, A₀, U₀, P₀, pre, step, leg⟩ := fillₛ h.limit ..
       ((KP.kp_limit_image_l k l e ei full).mpr lim) t
     refine ⟨e L₀, e Q₀, e G₀, e A₀, e U₀, e P₀, by balance [dj_prefix_image_l] ,
       step.image_l k l e ei full, fun i f => ⟨?_, ?_⟩⟩
     · intro fi
-      obtain_dep ⟨i₀, f₀, fi₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full fi
-      balance [leg, mem.mpr, map.mp] via [(leg i₀ f₀).mp fi₀]
+      balance via [image_entry_pull_l k l.1 e ei full fi]
     · rintro ⟨hi, ij⟩
       obtain_dep ⟨i₀, _, rfl⟩ := (full j₀ i).mp hi
-      obtain_dep ⟨_, _, f₀, _, _, _, rfl⟩ := it_map_pull_l k l e ei full ij
+      obtain_dep ⟨_, _, f₀, _, _, _, rfl⟩ := fillₛ it_map_pull_l via []
       exact read.mp ((leg i₀ f₀).mpr ⟨mem.mp hi, map.mpr ij⟩)
 
 theoremₛ Dj_history_stop_d.image_l {α L Q G K V} (h : Dj_history_stop_d α L Q G K V) :

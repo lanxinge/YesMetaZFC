@@ -23,19 +23,18 @@ theoremₛ nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y} (hw : M.IsOmega ω
     (mem : ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d a b R ↔ M.mem u v))
     (ty : Rd_entry_d t y f) (ord : ∀ p x, Nm_eval_d p t x → M.IsOrdinal x) : M.IsOrdinal y := by
   let kp := ZF.modelsKP Z
-  have hy := fn.output_mem_of_pairMember ty
+  chaseₛ as hy : M.mem y Y
   have read {k} (r x : Fin k → M.Domain) (graph : ∀ i, Rd_entry_d (r i) (x i) f) :
       ∃ p, ∃ v : Fin k → M.Domain, (∀ i, Nm_eval_d p (r i) (v i)) ∧
         ∀ i j, M.mem (x i) (x j) ↔ M.mem (v i) (v j) := by
     obtain_dep ⟨p,_,_,v,eval,raw⟩ := nm_diagram_eval_l Z hw hκ wκ hℓ measure space funs terms edge
-      measure.ultra.1.2.1 r (fun i => fn.input_mem_of_pairMember (graph i))
+      measure.ultra.1.2.1 r (fun i => by chaseₛ)
     exact ⟨p,v,fun i => (eval i).2,fun i j => (mem _ _ _ _ (graph i) (graph j)).symm.trans (raw i j)⟩
   have tr : M.TransitiveSet y := by
     intro a ay b ba
     obtain_dep ⟨s,_,sa⟩ := onto a (yt y hy a ay)
     obtain_dep ⟨r,_,rb⟩ := onto b (yt a (yt y hy a ay) b ba)
-    obtain_dep ⟨p,v,ev,rel⟩ := read (fun i : Fin 3 => [r,s,t].get i) (fun i => [b,a,y].get i)
-      (Fin.cases rb (Fin.cases sa (Fin.cases ty (fun i => i.elim0))))
+    obtain_dep ⟨p,v,ev,rel⟩ := read (fun i : Fin 3 => [r,s,t].get i) (fun i => [b,a,y].get i) (by rowₛ)
     exact (rel 0 2).mpr ((ord p (v 2) (ev 2)).transitive (v 1) ((rel 1 2).mp ay) (v 0) ((rel 0 1).mp ba))
   have sub a (ay : M.mem a y) : M.TransitiveSet a := by
     intro b ba c cb
@@ -44,8 +43,7 @@ theoremₛ nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y} (hw : M.IsOmega ω
     obtain_dep ⟨s,_,sa⟩ := onto a ha
     obtain_dep ⟨r,_,rb⟩ := onto b hb
     obtain_dep ⟨u,_,uc⟩ := onto c (yt b hb c cb)
-    obtain_dep ⟨p,v,ev,rel⟩ := read (fun i : Fin 4 => [u,r,s,t].get i) (fun i => [c,b,a,y].get i)
-      (Fin.cases uc (Fin.cases rb (Fin.cases sa (Fin.cases ty (fun i => i.elim0)))))
+    obtain_dep ⟨p,v,ev,rel⟩ := read (fun i : Fin 4 => [u,r,s,t].get i) (fun i => [c,b,a,y].get i) (by rowₛ)
     have va := (ord p (v 3) (ev 3)).mem ((rel 2 3).mp ay)
     exact (rel 0 2).mpr (va.transitive (v 1) ((rel 1 2).mp ba) (v 0) ((rel 0 1).mp cb))
   apply KP.ordinal_of_transitive_l kp tr
@@ -85,9 +83,9 @@ theoremₛ nm_support_collapse_height_l {ω κ ℓ U X} (hw hκ wκ hℓ measure
     exact (quot.membership t u a b ta ub).symm.trans (atom a b x y ax by₀)
   obtain_dep ⟨d,df,rows⟩ := ZF.exists_compositionFunction Z I ef fg
   have bound := nm_no_drop_l I Z hℓ df (fun i j x y ij ix jy => by
-    chaseₛ)
+    balance via [])
   refine_pack ⟨S,G,A,R,D,E,q,C,T,Y,f,space,funs,terms,edge,diag,eqv,quot,yt,bj,atom,fun a ha => ?_⟩
-  obtain_dep ⟨x,hx,ax⟩ := df.2.2 a ha
+  chaseₛ [df] at a as ⟨x,hx,ax⟩
   obtain_dep ⟨_,t,at₀,tx⟩ := (rows a x).mp ax
   have ox := nm_ordinal_image_l hZFC hw hκ wκ hℓ measure space funs terms edge yt fg onto mem tx (fun p x => ord a t p x at₀)
   rcases (hℓ.mem ha).trichotomy Z.1 ox (KP.difference_exists_d kp) (KP.intersection_exists_d kp a x) with eq | lt | gt
@@ -118,7 +116,7 @@ theoremₛ nm_term_bound_l {ω ℓ G t} (hw : M.IsOmega ω) (lim : M.IsLimitOrdi
   obtain_dep ⟨D,fd,dℓ,ran⟩ := nm_term_support_l Z hw term ts
   have union : M.IsUnionOf ℓ ℓ := fun x => ⟨fun hx => (lim.2.2 x hx).imp fun _ h => h,
     fun ⟨i,hi,xi⟩ => lim.1.transitive i hi x xi⟩
-  obtain_dep ⟨i,hi,di⟩ := ZF.finite_union_bound_l I Z hw lim.1 union lim.2.1 fd dℓ
+  obtain_dep ⟨i,hi,di⟩ := fillₛ ZF.finite_union_bound_l via [lim.1, lim.2.1]
   exact_pack ⟨i,hi,f,s,n,ts,hf,hn,fs.retarget_l (fun _ a ia => di a ((ran a).mpr ⟨_,ia⟩)),inc⟩
 
 set_predicate Nm_prefix_d / nm_prefix_m (ω G q i x) in M using Z :=
@@ -203,9 +201,9 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
   have ho : Di_order_d ℓ L := ⟨ord.refl,ord.trans,ord.bound,fun i j hi hj => by
     rcases lim.1.wellOrder.linear.compare i hi j hj with eq | lt | gt
     · have eq := Z.1.eq_of_same_members i j eq
-      exact ⟨j,hj,eq.symm ▸ ord.refl j hj,ord.refl j hj⟩
-    · exact ⟨j,hj,(order i j).mpr ⟨hi,hj,Or.inr lt⟩,ord.refl j hj⟩
-    · exact ⟨i,hi,ord.refl i hi,(order j i).mpr ⟨hj,hi,Or.inr gt⟩⟩⟩
+      balance [eq.symm]
+    · balance via []
+    · balance via []⟩
   letₛ D := ⟪a ∈ (ℓ × C as U) | Nm_tag_d(ω, G, q, ℓ, C, a)⟫ using I with sep
   have codes a : M.mem a D ↔ Nm_tag_d Z ω G q ℓ C a := by
     refine (sep a).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
@@ -235,7 +233,7 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
       have sub : M.MemberSubset i j := le.elim (fun eq _ h => eq ▸ h) ((lim.1.mem hj).transitive i)
       exact (stage j x).mpr ⟨hj,t,nm_term_mono_l Z ht sub,tx⟩)
   have range x : M.mem x C ↔ ∃ a, Rd_entry_d a x e := by
-    refine ⟨?_,fun ⟨a,ax⟩ => fe.output_mem_of_pairMember ax⟩
+    refine ⟨?_,fun ⟨a,ax⟩ => by chaseₛ⟩
     intro hx
     obtain_dep ⟨t,tx⟩ := (quot.projection.range x).mp hx
     obtain_dep ⟨i,hi,ht⟩ := nm_term_bound_l Z hw lim ((terms t).mp (quot.projection.function.bound_l tx).1)
@@ -243,7 +241,7 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
   exact_pack ⟨L,D,p,F,V,e,sys,di_cone_limit_l sys (fn0_of_function_l kp fe) range move rel
     quot.relation.2 quot.relation.1,order,stage,move⟩
 
-noncomputable def Nm_limit_frame_d (ω κ ℓ U X L B p F V g Y K : M.Domain) : Prop :=
+noncomputable defₛ Nm_limit_frame_d (ω κ ℓ U X L B p F V g Y K : M.Domain) : Prop :=
     ∃ S G A R D E q C T f e,
       Fseq_space_d I ω κ S ∧ M.IsFunctionSpace I G S X ∧
       (∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) ∧
@@ -261,7 +259,7 @@ noncomputable def Nm_limit_frame_d (ω κ ℓ U X L B p F V g Y K : M.Domain) : 
       (∀ a x, Rd_entry_d a x g ↔ M.mem a B ∧ ∃ y, Rd_entry_d a y e ∧ Rd_entry_d y x f) ∧
       Nm_finite_elem_d Z ω ℓ q C T
 
-noncomputable def Nm_trans_limit_d (ω κ ℓ U X : M.Domain) : Prop :=
+noncomputable defₛ Nm_trans_limit_d (ω κ ℓ U X) : Prop :=
   ∃ L B p F V g Y K, Nm_limit_frame_d Z ω κ ℓ U X L B p F V g Y K
 
 /-- 同一带序数标签的前缀图既以原商为极限，也以其传递坍塌为极限。
@@ -275,16 +273,16 @@ theoremₛ nm_support_trans_limit_l (hZFC : M.Models ZFC) {ω κ ℓ U X c R₀}
   let kp := ZF.modelsKP Z₀
   let J := kp_pair_l kp
   obtain_dep ⟨S,G,A,R,D,E,q,C,T,Y,f,space,funs,terms,edge,diag,eqv,quot,yt,bij,atom,high⟩ :=
-    nm_support_collapse_height_l hZFC hw hκ wκ lim.1 measure xt height
-  obtain_dep ⟨L,B,p,F,V,e,sys,limit,ord,stage,step⟩ := nm_support_limit_l Z₀ hw lim terms quot
+    (fillₛ nm_support_collapse_height_l via [lim.1])
+  obtain_dep ⟨L,B,p,F,V,e,sys,limit,ord,stage,step⟩ := fillₛ nm_support_limit_l via []
   obtainₛ K, rel, mem' := ⟪x, y ∈ Y | x ∈ y⟫ using J
   obtainₛ g, fn, graph := ⟪f ∘ e⟫ via (fn0_function_l kp limit.projection), bij.1.1
   have lim' := di_limit_iso_l kp limit bij (fn0_of_function_l kp fn) graph rel (fun a b x y ax by₀ =>
-    (atom a b x y ax by₀).trans ⟨fun xy => (mem' x y).mpr ⟨bij.1.1.output_mem_of_pairMember ax,
+    (atom a b x y ax by₀).trans ⟨fun xy => (mem' x y).mpr ⟨by chaseₛ,
       bij.1.1.output_mem_of_pairMember by₀,xy⟩,fun h => ((mem' x y).mp h).2.2⟩)
-  obtain_dep ⟨J₀,L₀,A₀,p₀,F₀,V₀,e₀,finite⟩ := nm_support_finite_limit_l Z₀ hw terms quot
+  obtain_dep ⟨J₀,L₀,A₀,p₀,F₀,V₀,e₀,finite⟩ := fillₛ nm_support_finite_limit_l via []
   have ⟨system,terminal,carriers,order,row,move,_⟩ := finite
-  obtain_dep ⟨b,hb⟩ := source.1.2.1
+  obtainₛ b from source.1.2.1
   haveₛ elementary := nm_support_finite_elementary_l via [lim.1]
   exact_pack ⟨L,B,p,F,V,g,Y,K,S,G,A,R,D,E,q,C,T,f,e,space,funs,terms,edge,diag,eqv,quot,yt,bij,high,atom,
     sys,limit,lim',mem',ord,stage,step,graph,⟨J₀,L₀,A₀,p₀,F₀,V₀,e₀,finite,elementary⟩⟩

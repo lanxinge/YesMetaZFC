@@ -78,7 +78,7 @@ private theoremₛ co_circle_axioms_l {X R κ} (ne : ∃ x, M.mem x X) (kX : M.m
       (Formula.closed_env_l _ co_fixed_core_closed_l (funext fun i => i.elim0))
   have read : Rr_truth_d I X R co_circle_axioms_m (fun _ : Fin 1 => κ) ↔ Formula.satisfies η co_circle_axioms_m :=
     (rr_truth_native_l I ne co_circle_axioms_m co_circle_axioms_closed_l (fun _ : Fin 1 => k)).trans
-      (Formula.closed_env_l _ co_circle_axioms_closed_l (funext (Fin.cases rfl (fun i => i.elim0))))
+      (Formula.closed_env_l _ co_circle_axioms_closed_l (by rowₛ))
   exact read.trans ((Formula.satisfies_conj_iff η (co_fixed_core_m.rename Fin.elim0) (co_circle_fixed_m .newest)).trans
     (and_congr core Iff.rfl))
 
@@ -96,9 +96,9 @@ theoremₛ co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ}
     balance [co_circle_fixed_sat_l]
   have sat : Rr_truth_d I X R co_circle_axioms_m (fun _ : Fin 1 => κ) ↔
       Formula.satisfies ρ co_fixed_core_m ∧ Co_circle_fixed_d J k :=
-    (co_circle_axioms_l Z src.1.2.1 kX ρ).trans (and_congr Iff.rfl fixed)
-  have sep := sc_separation_iff_l Z wf hw src tr
-  have branch := mb_branch_code_iff_l Z wf hw src tr kX
+    (fillₛ co_circle_axioms_l via [ρ]).trans (and_congr Iff.rfl fixed)
+  haveₛ sep := sc_separation_iff_l via []
+  haveₛ branch := mb_branch_code_iff_l via []
   constructor
   · rintro ⟨base,hs,hb⟩
     obtain_dep ⟨b,choice,power⟩ := sat.mp base
@@ -116,7 +116,7 @@ theoremₛ co_circle_code_kp_l .. (hw src tr kX) (code : Co_circle_code_d Z ω X
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => k⟩
   have ext := smem_ext_l I src.1 src.2 tr Z.1
   have sep : Sep_schema_d L := sc_separation_schema_l Z hw src code.2.1
-  have core := (co_fixed_core_l ext ρ sep).mp (((co_circle_axioms_l Z src.1.2.1 kX ρ).mp code.1).1)
+  have core := (co_fixed_core_l ext ρ sep).mp (((fillₛ co_circle_axioms_l via [ρ]).mp code.1).1)
   have mem (a b : L.Domain) := smem_member_l I src.1 src.2 a b
   have pair a b (aX : M.mem a X) (bX : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
     let a₀ : L.Domain := ⟨a,aX⟩

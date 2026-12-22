@@ -27,7 +27,7 @@ theoremₛ fj_positive_test_l (hZF : M.Models ZF) {ω κ V X A T}
     exact ⟨Z, (points Z).mp hZ, closed⟩
   · intro test
     obtain ⟨B, points⟩ := fj_points_exists_l I hZF κ V X A
-    obtain ⟨v, hv⟩ := nonempty
+    obtainₛ v from nonempty
     obtainₛ F, hF, _ := ⟪T ↦ v⟫ using I via hv
     obtain_dep ⟨Z, point, _⟩ := test F hF
     exact_pack ⟨T, B, points, space, (fun z hz => ((points z).mp hz).1), ⟨Z, (points Z).mpr point⟩,

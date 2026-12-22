@@ -26,10 +26,10 @@ variable (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wc : M.mem ω χ)
 include hw reg wc hh
 
 private theoremₛ h_sequence_l (xh : M.mem X H) (s : Sft_fseq_d ω X J) : M.mem J H := by
-  obtain_dep ⟨K,kh,space⟩ := ZFC.h_fseq_l C hw reg wc hh xh
+  obtain_dep ⟨K,kh,space⟩ := fillₛ ZFC.h_fseq_l via []
   exact Z.1.eq_of_same_members K J (fun z => (space z).trans (((sft_fseq_iff_l Z hw).mp s z).symm)) ▸ kh
 
-private theoremₛ h_structure_l (xh : M.mem X H) (m : Smdl_d I c X R) : M.mem c H ∧ M.mem R H := by
+private theoremₛ h_structure_l (xh) (m : Smdl_d I c X R) : M.mem c H ∧ M.mem R H := by
   have rh := ZFC.h_relation_l C hw reg wc hh xh xh ((smdl0_iff_l k).mpr m).2.2
   exact ⟨ZFC.h_kpair_l C hw reg wc hh m.1 xh rh,rh⟩
 
@@ -43,16 +43,16 @@ theoremₛ h_list_l (l : List M.Domain) (all : ∀ x ∈ l, M.mem x H) :
     exact ⟨D,dh,fun x h => (add x).mpr ((List.mem_cons.mp h).elim Or.inr (fun t => Or.inl (old x t)))⟩
 
 theoremₛ Spred_emb_d.h_chart_l (L : M.Domain) (codes : Scode_d I ω E)
-    (eh : M.mem E H) (xh : M.mem X H) (yh : M.mem Y H) (gh : M.mem g H)
+    (eh : M.mem E H) (xh) (yh : M.mem Y H) (gh : M.mem g H)
     (emb : Spred_emb_d I ω X A Y B j) :
     ∃ D, M.mem D H ∧ M.mem j D ∧ M.mem g D ∧ Sft_copy_d k ω L E X A Y B j D := by
   obtain_dep ⟨c,R,d,S,src,dst,arrow⟩ := emb
   obtain_dep ⟨J,V,T,U,check⟩ := smap_chart_exists_l Z hw (L := L) codes src.1 dst.1 arrow
-  obtain ⟨ch,rh⟩ := h_structure_l C hw reg wc hh xh src.1
-  obtain ⟨dh,sh⟩ := h_structure_l C hw reg wc hh yh dst.1
+  obtain ⟨ch,rh⟩ := fillₛ h_structure_l via [src.1]
+  obtain ⟨dh,sh⟩ := fillₛ h_structure_l via [dst.1]
   have jh := ZFC.h_relation_l C hw reg wc hh xh yh check.2.2.1.1
-  have jh' := h_sequence_l C hw reg wc hh xh check.1
-  have vh := h_sequence_l C hw reg wc hh yh check.2.1
+  haveₛ jh' := h_sequence_l via [check.1]
+  haveₛ vh := h_sequence_l via [check.2.1]
   have th := ZFC.h_relation_l C hw reg wc hh eh jh' check.2.2.2.1
   have uh := ZFC.h_relation_l C hw reg wc hh eh vh check.2.2.2.2.1
   obtain_dep ⟨D,hd,all⟩ := h_list_l C hw reg wc hh [j,g,c,R,d,S,J,V,T,U] (by
@@ -63,8 +63,7 @@ theoremₛ Spred_emb_d.h_chart_l (L : M.Domain) (codes : Scode_d I ω E)
     J,all J (by simp),V,all V (by simp),T,all T (by simp),U,all U (by simp),check⟩
 
 /-- 公式域和程序码表一同放进界中。读回只需给定的 ω。 -/
-theoremₛ Spred_emb_d.h_map_l (xh : M.mem X H) (yh : M.mem Y H) (gh : M.mem g H)
-    (emb : Spred_emb_d I ω X A Y B j) :
+theoremₛ Spred_emb_d.h_map_l (xh yh gh emb) :
     ∃ D, M.mem D H ∧ M.mem j D ∧ M.mem g D ∧ Sft_map_d k ω X A Y B j D := by
   obtainₛ P,prod := ⟪ω ×ₖ ω⟫
   obtainₛ L,ops := ⟪ω ×ₖ P⟫

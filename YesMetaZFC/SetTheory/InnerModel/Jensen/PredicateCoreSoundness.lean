@@ -22,8 +22,8 @@ private theoremₛ spred_fixed_rud_l (k : M.Models KP) {c C A R j Q}
   obtain ⟨yC, yy⟩ := (mem y).mp hy
   obtain ⟨zC, zz⟩ := (mem z).mp hz
   have vC := cl f x y z xC yC zC v val
-  obtain_dep ⟨w, _, vw⟩ := emb.inject.1.2.2 v vC
-  let ρ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => z)), fun _ => x⟩
+  chaseₛ [emb.inject] at v as ⟨w, _, vw⟩
+  let ρ := envₛ[x, y, z]
   let q := (jc_rud_s f).code.erase
   have sat t : Formula.satisfies (ρ.push t) q ↔ Rd_fun_d f x y z t := by
     simp only [q, jc_rud_s, schema_read, rd_graph_sat_l k]
@@ -32,7 +32,7 @@ private theoremₛ spred_fixed_rud_l (k : M.Models KP) {c C A R j Q}
   have h := spred_s1_delta_l I k hs hs emb tr tr (jc_rud_s f).delta0 (jc_rud_s f).code.closed
     (ρ.push v) (ρ.push w) image
   have e := rd_fun_unique_l k.1 val ((sat w).mp (h.mp ((sat v).mpr val)))
-  exact (mem v).mpr ⟨vC, e.symm ▸ vw⟩
+  balance [mem]
 
 /-- 第一核与原结构相同时，固定标准参数即强制整个逆坍塌为恒等图。 -/
 theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
@@ -55,34 +55,34 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
   have fix {x} (hx : M.mem x Q) := ((mem x).mp hx).2
   have sub : M.MemberSubset Q C := fun x hx => ((mem x).mp hx).1
   have low : M.MemberSubset ρ Q := fun x hx => (mem x).mpr
-    ⟨emb.inject.1.input_mem_of_pairMember (h.fixed x hx), h.fixed x hx⟩
-  have pq : M.mem p Q := (mem p).mpr ⟨emb.inject.1.input_mem_of_pairMember pp, pp⟩
+    ⟨by chaseₛ [h.fixed x hx] , h.fixed x hx⟩
+  have pq : M.mem p Q := (mem p).mpr ⟨by chaseₛ, pp⟩
   have nt : M.MemberSubset ω Q := fun x hx => low x (nat x hx)
   have tr := ja_value_trans_l K hC
   have cl := spred_fixed_rud_l k hs emb tr (ja_value_closed_l K oa hC).1 mem
   have fixed_closed : Ra_sw_closed_d k ω A C L Q := by
     refine ⟨sub, ?_⟩
     intro u uq a n F r ha i iw e ew s fn x xC val
-    have aQ := rd_sformula_mem_l Z hw cl nt ha.1
+    haveₛ aQ := rd_sformula_mem_l via [ha.1]
     have iQ := nt i iw
     have sQ := rd_finite_seq_mem_l Z hw cl uq ew fn
-    obtain_dep ⟨y, yC, xy⟩ := emb.inject.1.2.2 x xC
+    chaseₛ [emb.inject] at x as ⟨y, yC, xy⟩
     let x' : {v // M.mem v C} := ⟨x, xC⟩
     let y' : {v // M.mem v C} := ⟨y, yC⟩
     let ρ₀ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | u, a, i, s]
     have image : ∀ k, M.PairMember I ((ρ₀.push x').bound k).val ((ρ₀.push y').bound k).val j := by rowₛ
     have h₀ := (pr_skw_read_l Z oa hC ob hL hs (fun _ _ => Iff.rfl) (ρ₀.push x')).mpr val
-    have h₁ := (emb.source _ pr_skw_closed_l pr_skw_sigma1_l (ρ₀.push x') (ρ₀.push y') image).mp h₀
+    have h₁ := (fillₛ emb.source via [pr_skw_closed_l, pr_skw_sigma1_l, image]).mp h₀
     have sk := ja_skw_l Z hw oa hC hs (fun _ _ => Iff.rfl) ρ₀ ha iw
     obtain_dep ⟨z, _, unique⟩ := sk.2 ⟨x', sk.1 x' h₀⟩
     have eq : y = x := congrArg Subtype.val ((unique y' h₁).trans (unique x' h₀).symm)
     exact (mem x).mpr ⟨xC, eq ▸ xy⟩
   have hQ := hull.2.2 Q (fun x hx => ((ht x).mp hx).elim (low x) (fun e => e.symm ▸ pq)) fixed_closed
   have all x (hx : M.mem x C) : Rd_entry_d x x j := by
-    obtain_dep ⟨y, yH, xy⟩ := h.range.1.1.2.2 x hx
+    chaseₛ [h.range] at x as ⟨y, yH, xy⟩
     chaseₛ
   exact ⟨Z.1.eq_of_same_members H C fun x => ⟨hull.2.1.1 x,
-    fun hx => h.range.1.1.output_mem_of_pairMember (all x hx)⟩, all⟩
+    fun hx => by chaseₛ [h.range.1.1]⟩, all⟩
 
 /-- 同一传递种子只要包含投影并支撑全部关系，第一标准参数就能生成整层。 -/
 theoremₛ Ra_c1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
@@ -90,12 +90,12 @@ theoremₛ Ra_c1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
     (rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A T) (low : M.MemberSubset ρ T)
     (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C T p H B D j b) :
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
-  obtain ⟨be,ce,de⟩ := h.p1_height_l Z hw oa hC hs tr rel low hp
+  obtain ⟨be,ce,de⟩ := fillₛ h.p1_height_l via []
   subst B
   subst D
   haveₛ pp := h.p1_fixed_l via [hp]
   have nt : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
-  exact ⟨be,rfl,rfl,h.self_sound_l Z hw oa hC hs nt pp⟩
+  exact ⟨be,rfl,rfl,(fillₛ h.self_sound_l via [])⟩
 
 /-- 非空 (J_α) 的第一核、标准参数和恒等逆图一并取到。 -/
 theoremₛ ja_empty_sound_l (Z) ..
@@ -103,10 +103,10 @@ theoremₛ ja_empty_sound_l (Z) ..
     ∃ ρ p j, Ra_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
-  obtain_dep ⟨H, B, D, j, b, h⟩ := hp.core_l Z hw oa hC hs sub
+  obtain_dep ⟨H, B, D, j, b, h⟩ := fillₛ hp.core_l via []
   have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
     ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
   obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := h.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) hp
-  exact ⟨ρ, p, j, hp, h, fix⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

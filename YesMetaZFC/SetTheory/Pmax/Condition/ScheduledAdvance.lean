@@ -41,14 +41,14 @@ theoremₛ co_enum_witness_l {ω i X E e} (ie : Rd_entry_d i e E)
   refine_pack ⟨e,f,ie,fn0_of_function_l kp fn,inj,?_⟩
   intro A AX
   obtain_dep ⟨n,nA⟩ := (range A).mp AX
-  exact ⟨n,fn.input_mem_of_pairMember nA,nA⟩
+  chaseₛ
 
 theoremₛ co_enum_read_l {ω i X E} (h : Co_enum_d Z ω i X E) :
     M.CardinalLessOrEqual I X ω ∧ ∃ e, Rd_entry_d i e E ∧ M.IsSetFunctionFromTo I e ω X ∧ M.IsRangeOf I X e := by
   obtain_dep ⟨e,f,ie,fn,inj,onto⟩ := h
   have read := fn0_function_l kp fn
   exact ⟨⟨f,inj⟩,e,ie,read,fun A => ⟨fun AX => (onto A AX).imp fun n h => h.2,
-    fun ⟨n,nA⟩ => read.output_mem_of_pairMember nA⟩⟩
+    fun ⟨n,nA⟩ => by chaseₛ⟩⟩
 
 /-- 给定实际编号和结构码，枚举档案的载体恰是该结构的实际载体。 -/
 theoremₛ co_stage_read_l {ω Ω α T Q G E i c X R} (diag : It_diagram_d I ω α T Q G)
@@ -205,9 +205,9 @@ theoremₛ co_scheduled_advance_seed_l
     refine_pack ⟨β,T',Q',G',H',E',hβ,result.1,result.2,?_⟩
     intro t ht
     have eq := co_predecessor_unique_l Z oα ht sk
-    exact_pack ⟨p,k,J,A,U,eq.symm ▸ zp,kk,jj,uU,AU,eq.symm ▸ selected⟩
+    balance [eq.symm]
   · obtain_dep ⟨β,T',Q',G',d,Y,R,P,hβ,out,lin,ss,ll,qr,gr,_,ad,yt,src,_,count⟩ :=
-      co_history_limit_l CM hw limΩ.1 αΩ iterable lim diag linear steps limits zc root.transitive root.model
+      (fillₛ co_history_limit_l via [limΩ.1, root.transitive, root.model])
     have needs (aΩ : M.mem α Ω) : M.CardinalLessOrEqual I Y ω := count ((hΩ.2 α oα).mp aΩ)
       (fun i c X R iα ic code => by
         obtain_dep ⟨d,Y,W,id,_,si,_⟩ := stage i iα

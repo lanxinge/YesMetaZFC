@@ -22,7 +22,7 @@ theoremₛ bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
   have full (a : (𝒩).Domain) y : M.mem y a.val ↔ ∃ b : (𝒩).Domain, (𝒩).mem b a ∧ b.val = y :=
     ⟨fun h => ⟨⟨y,trans a.val a.property y h⟩,h,rfl⟩,fun ⟨b,h,eq⟩ => eq ▸ h⟩
   have inj : Function.Injective (fun a : (𝒩).Domain => a.val) := fun _ _ h => Subtype.ext h
-  have hw := rt_omega_l trans nn hZF.1 w hω
+  haveₛ hw := rt_omega_l via [hZF.1, hω]
   constructor
   · rintro ⟨c,R,d,S,model,sub,elem⟩
     exact_pack ⟨c.val,R.val,d.val,S.val,
@@ -44,20 +44,20 @@ theoremₛ bh_extension_native_l (w k K U E Z : (𝒩).Domain)
     Bh_extension_d J w k K U E Z ↔ Bh_extension_d I w.val k.val K.val U.val E.val Z.val := by
   have count (Y : (𝒩).Domain) (yu : M.MemberSubset Y.val U.val) :
       (𝒩).CardinalLessOrEqual J Y w ↔ M.CardinalLessOrEqual I Y.val w.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases Y (fun _ => w),fun _ => w⟩
+    let ρ := envₛ[Y, w]
     exact (Formula.satisfies_cardinalLessOrEqual_iff J native.1 ρ .newest (.bound 1)).symm.trans
       (cw_countable_absolute_l hZF limit rank cover trans nn ρ .newest (.bound 1)
         (v_subset_mem_l I rank hUV yu) hwV)
   have capture (Y : (𝒩).Domain) : Ch_capture_d E Y ↔ Ch_capture_d E.val Y.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases Y (fun _ => E),fun _ => E⟩
+    let ρ := envₛ[Y, E]
     transferₛ via trans
   have endTrace (P Y : (𝒩).Domain) : Ch_end_d K P Z Y ↔ Ch_end_d K.val P.val Z.val Y.val := by
-    let ρ : Env 𝒩 4 := ⟨Fin.cases Y (Fin.cases Z (Fin.cases P (fun _ => K))),fun _ => K⟩
+    let ρ := envₛ[Y, Z, P, K]
     transferₛ via trans reading ch_end_sat_l
-  have kℓ := ZF.v_ordinal_height_l hZF rank hk hkV
+  haveₛ kℓ := ZF.v_ordinal_height_l via []
   have lowRank (β P : (𝒩).Domain) (hβ : M.mem β.val k.val) :
       V_d J β P ↔ V_d I β.val P.val := by
-    let ρ : Env 𝒩 2 := ⟨Fin.cases P (fun _ => β),fun _ => β⟩
+    let ρ := envₛ[P, β]
     exact (v_sigma_sat_l (ZF.modelsKP native) ρ (.bound 1) .newest).symm.trans
       (cw_rank_absolute_l hZF limit rank cover trans nn ρ (.bound 1) .newest
         (limit.1.transitive k.val kℓ β.val hβ))
@@ -84,7 +84,7 @@ theoremₛ bh_bad_native_l (w k K U E Z hω hwV hk hkV hUV) :
   intro elem
   apply and_congr_left
   intro _
-  let ρ : Env 𝒩 2 := ⟨Fin.cases Z (fun _ => w),fun _ => w⟩
+  let ρ := envₛ[Z, w]
   exact (Formula.satisfies_cardinalLessOrEqual_iff J native.1 ρ .newest (.bound 1)).symm.trans
     (cw_countable_absolute_l hZF limit rank cover trans nn ρ .newest (.bound 1)
       (v_subset_mem_l I rank hUV (elem.subset_l I)) hwV)

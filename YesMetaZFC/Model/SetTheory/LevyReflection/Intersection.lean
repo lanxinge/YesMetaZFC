@@ -65,7 +65,7 @@ theoremₛ intersection_l {μ' R' L'} (chain : Lr_chain_d k ω μ R L H)
     (mm : Rd_entry_d μ' μ σ) (rr : Rd_entry_d R' R σ) (ll : Rd_entry_d L' L σ) :
     ∃ ξ P, M.mem ξ μ ∧ Lr_prefix_d R ξ P ∧
       ∀ y, M.mem y P ↔ M.mem y H ∧ ∃ x, Rd_entry_d x y σ := by
-  obtain_dep ⟨ξ,xm,low⟩ := m.initial_l Z hw wm cm small @all
+  obtain_dep ⟨ξ,xm,low⟩ := fillₛ m.initial_l via []
   obtainₛ P,cut := ⟪y ∈ H | ∃ x, rd_entry0_sat_l(x,y,σ)⟫
   have rf : M.IsSetFunctionFromTo I R μ L := ⟨chain.seq.2.1,chain.seq.2.2,fun i im =>
     ((chain.seq.2.2 i).mp im).imp fun Y iy => ⟨(chain.ran Y).mpr ⟨i,iy⟩,iy⟩⟩
@@ -82,8 +82,7 @@ theoremₛ intersection_l {μ' R' L'} (chain : Lr_chain_d k ω μ R L H)
     obtain_dep ⟨a,am,U,ul,au,xu⟩ := pull
     obtain_dep ⟨b,ab⟩ := m.value_l (m.trans μ' (m.src_l mm) a am)
     obtain_dep ⟨V,uv⟩ := m.value_l (m.trans L' (m.src_l ll) U ul)
-    exact ⟨b,(low b).mpr ⟨(m.mem_l Z hw ab mm).mp am,a,ab⟩,V,
-      (m.entry_l Z hw ab uv rr).mp au,(m.mem_l Z hw xy uv).mp xu⟩
+    balance [m.mem_l, m.entry_l]
   · rintro ⟨i,ix,Y,iy,yY⟩
     obtain_dep ⟨im,a,ai⟩ := (low i).mp ix
     obtain_dep ⟨U,ul,au⟩ := fn'.2.1 a ((m.mem_l Z hw ai mm).mpr im)
@@ -105,7 +104,7 @@ theoremₛ Lr_inverse_d.unique_l {A' j'} (h : Lr_inverse_d k P A j)
   have back {D q} (s : Lr_inverse_d k P D q) :
       ∃ F, Mc_map_d P D F ∧ ∀ a b, Rd_entry_d a b F ↔ Rd_entry_d b a q := by
     have bij : M.IsSetBijectionFromTo I q D P := ⟨s.2.1,s.2.2.1⟩
-    obtainₛ F,fn,inv := ⟪invₛ(q)⟫ via bij
+    obtainₛ F,fn,inv := ⟪invₛ(q)⟫
     exact ⟨F,⟨fn0_of_function_l k fn.1.1,fun x hx => (fn.2 x hx).imp fun _ h => h.2,
       fun a b x y ax by' => (s.2.2.2 x y a b ((inv _ _).mp ax) ((inv _ _).mp by')).symm⟩,inv⟩
   obtain_dep ⟨F,hf,rev⟩ := back h
@@ -142,12 +141,12 @@ theoremₛ Lr_map_d.factor_l {H' p'} (hw : M.IsOmega ω)
     have zy := (m.entry_l Z hw xz ty pp).mp xt
     refine ⟨y,(part y).mpr ⟨(fn.bound_l zy).2,t,ty⟩,⟨z,xz,zy⟩,?_⟩
     rintro b ⟨a,xa,ab⟩
-    exact top.unique_l (m.unique_l xz xa ▸ zy) ab
+    balance [top.unique_l]
   refine ⟨j,⟨tu,⟨map,?_⟩,?_,?_⟩,read⟩
   · intro x y z xz yz
     obtain_dep ⟨_,a,xa,az⟩ := (read _ _).mp xz
     obtain_dep ⟨_,b,yb,bz⟩ := (read _ _).mp yz
-    exact m.inj_l (top.inj_l az bz ▸ xa) yb
+    balance [m.inj_l]
   · intro y yp
     obtain_dep ⟨yh,t,ty⟩ := (part y).mp yp
     have hit : Lr_onto0_d B p y := bij.2 y yh
@@ -155,10 +154,10 @@ theoremₛ Lr_map_d.factor_l {H' p'} (hw : M.IsOmega ω)
       transferₛ from hit via delta using [ub,pp,ty,lr_onto0_delta_l]
     obtain_dep ⟨x,xu,xt⟩ := back
     obtain_dep ⟨z,xz⟩ := m.value_l (m.trans u (m.src_l ub) x xu)
-    exact ⟨x,xu,(read x y).mpr ⟨xu,z,xz,(m.entry_l Z hw xz ty pp).mp xt⟩⟩
+    balance [m.entry_l]
   · intro x y a b xa yb
     obtain_dep ⟨_,z,xz,za⟩ := (read x a).mp xa
     obtain_dep ⟨_,t,yt,tb⟩ := (read y b).mp yb
-    exact (m.mem_l Z hw xz yt).trans (top.mem_l Z hw za tb)
+    balance [m.mem_l, top.mem_l]
 
 end YesMetaZFC.SetTheory

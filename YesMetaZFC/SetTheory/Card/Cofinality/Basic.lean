@@ -12,7 +12,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence` 是长度为 `length`、在极限序数 `α` 中共尾的严格递增序列。 -/
-noncomputable def IsCofinalOrdinalSequence {ℳ : Structure.{u}}
+noncomputable defₛ IsCofinalOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length α : ℳ.Domain) : Prop :=
   ℳ.IsLimitOrdinal α ∧
     ℳ.IsIncreasingOrdinalSequence 𝕀 sequence length ∧
@@ -21,9 +21,8 @@ noncomputable def IsCofinalOrdinalSequence {ℳ : Structure.{u}}
           ∀ value, ℳ.PairMember 𝕀 index value sequence →
             ℳ.mem value α
 /-- `sequence` 是长度为 `length`、在极限序数 `α` 中共尾的非递减序列。 -/
-noncomputable def IsCofinalNondecreasingOrdinalSequence
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length α : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCofinalNondecreasingOrdinalSequence
+    .. (𝕀 sequence length α) : Prop :=
   ℳ.IsLimitOrdinal α ∧
     ℳ.IsNondecreasingOrdinalSequence 𝕀 sequence length ∧
       ℳ.IsOrdinalSequenceLimit 𝕀 α sequence length ∧
@@ -31,14 +30,12 @@ noncomputable def IsCofinalNondecreasingOrdinalSequence
           ∀ value, ℳ.PairMember 𝕀 index value sequence →
             ℳ.mem value α
 /-- 存在一个长度为 `length`、在 `α` 中共尾的严格递增序列。 -/
-noncomputable def HasCofinalOrdinalSequence {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (length α : ℳ.Domain) : Prop :=
+noncomputable defₛ HasCofinalOrdinalSequence .. (𝕀 length α) : Prop :=
   ∃ sequence,
     ℳ.IsCofinalOrdinalSequence 𝕀 sequence length α
 /-- 存在一个长度为 `length`、在 `α` 中共尾的非递减序列。 -/
-noncomputable def HasCofinalNondecreasingOrdinalSequence
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (length α : ℳ.Domain) : Prop :=
+noncomputable defₛ HasCofinalNondecreasingOrdinalSequence
+    .. (𝕀 length α) : Prop :=
   ∃ sequence,
     ℳ.IsCofinalNondecreasingOrdinalSequence 𝕀
       sequence length α
@@ -48,8 +45,7 @@ noncomputable def IsCofinalSubset (ℳ : Structure.{u}) (set α : ℳ.Domain) : 
     ℳ.MemberSubset set α ∧
       ℳ.IsUnionOf α set
 /-- `κ` 是 `α` 的共尾度，即具有共尾序列的最小序数长度。 -/
-noncomputable def IsCofinality {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ α : ℳ.Domain) : Prop :=
+noncomputable defₛ IsCofinality .. (𝕀) (κ α : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.HasCofinalOrdinalSequence 𝕀 κ α ∧
       ∀ length,
@@ -154,8 +150,7 @@ theoremₛ range_isCofinalSubset
       (fun x => (hRange x).trans (hCanonicalRange x).symm)
   subst canonicalRange
   refine ⟨hCofinal.isLimitOrdinal, fun value hValue => ?_, hUnion⟩
-  obtain_dep ⟨index, hPair⟩ := (hRange value).mp hValue
-  balance [hCofinal.isSetFunctionFromTo.output_mem_of_pairMember]
+  balance [hCofinal.isSetFunctionFromTo.output_mem_of_pairMember] via [(hRange value).mp hValue]
 end IsCofinalNondecreasingOrdinalSequence
 namespace IsCofinality
 /-- 共尾度见证本身是基数。 -/

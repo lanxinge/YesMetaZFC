@@ -27,8 +27,8 @@ private theoremₛ dj_second_hull_l (Φ : List Lr_formula) (S : List M.Domain) :
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   obtainₛ V,put := ⟪ω ∪ {ω}⟫
   obtainₛ T,un := ⟪V ∪ U⟫
-  have sv := ZF.infinite_insert_l I Z hw inf inf.2 put
-  have size := ZF.infinite_union_two_l I Z hw inf sv (ZF.finite_countable_l I Z hw fin) un
+  haveₛ sv := ZF.infinite_insert_l via [Z, inf.2]
+  haveₛ size := ZF.infinite_union_two_l via [Z, ZF.finite_countable_l I Z hw fin]
   obtain_dep ⟨A,σ,map,small,hit,absorb⟩ := ZFC.lr_absorb_l C hw wm reg Φ
     (show Fc_below_d I ω μ T from ⟨ω,wm,inf,size⟩)
     (fun i iw => (un i).mpr (.inl ((put i).mpr (.inl iw)))) ((un ω).mpr (.inl ((put ω).mpr (.inr rfl))))
@@ -37,7 +37,7 @@ private theoremₛ dj_second_hull_l (Φ : List Lr_formula) (S : List M.Domain) :
 /-- 给出任意有限组晚到的参数。同步得到第二壳、早期壳的逆坍塌、
 两图的交换等式，以及最终壳逐点命中的早期预留。 -/
 theoremₛ Dj_prepared_d.sync_l (top : Lr_map_d k ω B p Ψ) (prep : Dj_prepared_d k ω μ B p)
-    (Φ : List Lr_formula) (S : List M.Domain) :
+    (Φ S) :
     ∃ A σ u j P, Lr_map_d k ω A σ Φ ∧ Fc_below_d I ω μ A ∧ Rd_entry_d u B σ ∧
       Lr_inverse_d k P u j ∧ (∀ y ∈ S, ∃ x, Rd_entry_d x y σ) ∧
       (∀ x y, Rd_entry_d x y j ↔ M.mem x u ∧ ∃ z, Rd_entry_d x z σ ∧ Rd_entry_d z y p) ∧
@@ -79,7 +79,7 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
   have partfn := cut.isSetFunctionFromTo map.1.1 (top.trans L (top.src_l ln))
   have inside := (fn0_of_function_l k partfn).retarget_l (C := N) fun i y iy => by
     obtain ⟨il,ip⟩ := (cut.2 _ _).mp iy
-    exact (top.mem_l Z hw ip ln).mp il
+    balance [top.mem_l]
   have tl := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have delta {n} {φ : Formula 1 n} (d : φ.IsDelta0) (c : φ.FreeClosed) := top.delta_l Z hw φ c d
   have tn : M.TransitiveSet N := by transferₛ from tl via delta using [ln] reading Formula.satisfies_isTransitive_iff
@@ -97,7 +97,7 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
   obtain_dep ⟨w₀,ww⟩ := hit w (by simp [S])
   have join {x y z} (xy : Rd_entry_d x y σ) (yz : Rd_entry_d y z p) : Rd_entry_d x z j :=
     (comp x z).mpr ⟨(m.mem_l Z hw xy ub).mpr (top.src_l yz),y,xy,yz⟩
-  have commute : ∀ ⦃x z⦄, Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p := by chaseₛ
+  have commute : ∀ ⦃x z⦄, Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p := by balance via []
   have atP {x y} (xy : Rd_entry_d x y j) := inv.2.1.1.output_mem_of_pairMember xy
   obtain_dep ⟨T,⟨_,_,res,_,sub,_⟩,got⟩ := reserve τ (atP (join te et)) Q (atP (join rr rq)) N (atP (join hl ln))
   obtain_dep ⟨L₀,U,V,ll,lt,ux,vy,first,wf⟩ := res.pull_l Z hw dc inv.2.1 m top
@@ -113,7 +113,7 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
 theoremₛ Dj_prepared_d.well_founded_l {Ξ} (sub : M.MemberSubset Ξ Y)
     (raw : Dj_gap_raw_d η X Ξ r D E) : Wf_rel_d D E := by
   obtain_dep ⟨U,V,full⟩ := dj_gap_raw_l Z η Y Y r
-  have wf := prep.successor_wf_l C hw wm reg top et rq ln lev gap cut full
+  haveₛ wf := prep.successor_wf_l via []
   have xy := (ja_step_spec_l (ZF.models_kpi_l Z) gap.step).2.1
   have du : M.MemberSubset D U := by
     intro q qd

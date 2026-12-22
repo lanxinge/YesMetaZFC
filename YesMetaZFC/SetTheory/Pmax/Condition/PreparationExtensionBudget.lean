@@ -17,7 +17,7 @@ theoremₛ co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep
   let L := il_weak_names_l kp wf Q
   let E := ext_structure_l L G
   have empty : ∃ t, Name_d M Q t := by
-    obtainₛ t, ht := ⟪∅[M]⟫
+    letₛ t := ⟪∅[M]⟫
     exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
   let eval := ext_iff_l M wf (ground_setlike_l M) Q empty G
   change ∀ a : E.Domain, ∃ P, E.IsPowerSetOf P a
@@ -57,8 +57,8 @@ theoremₛ co_bounded_representatives_l ..
   obtain ⟨U,uU⟩ := union T
   obtain ⟨P,pP⟩ := power U
   obtain ⟨V,vV⟩ := power P
-  have pF := co_common_power_l k ki kf pP (cover U)
-  have vF := co_common_power_l k ki kf vV (cover P)
+  haveₛ pF := co_common_power_l via [cover U]
+  haveₛ vF := co_common_power_l via [cover P]
   have bound {x : F.Domain} {A : E.Domain} (h : A = a ∨ A = b) (hx : F.mem x (k A)) : F.mem x (k U) := by
     obtain ⟨y,hy,rfl⟩ := (kf A x).mp hx
     exact (image_member_l k ki kf).mpr ((uU y).mpr ⟨A,(tT A).mpr h,hy⟩)

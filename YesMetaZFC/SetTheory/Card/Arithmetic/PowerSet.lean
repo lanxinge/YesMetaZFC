@@ -102,10 +102,10 @@ theoremₛ equinumerous_powerSet_functionSpace
       · refine ⟨one, (hTwo one).mpr (Or.inr rfl), Or.inl ⟨hIn, rfl⟩, ?_⟩
         rintro output' (⟨_, rfl⟩ | ⟨hNot, _⟩)
         · rfl
-        · exact absurd hIn hNot
+        · balance [absurd]
       · refine ⟨zero, (hTwo zero).mpr (Or.inl rfl), Or.inr ⟨hIn, rfl⟩, ?_⟩
         rintro output' (⟨hMem, _⟩ | ⟨_, rfl⟩)
-        · exact absurd hMem hIn
+        · balance [absurd]
         · rfl
     refine ⟨fn, (sat subset fn).mpr ⟨hFn, fun input output => ?_⟩⟩
     rw [hPairs input output]
@@ -138,14 +138,14 @@ theoremₛ equinumerous_powerSet_functionSpace
     refine ⟨subset, hSubsetPower, (sat subset function).mpr ⟨hFunction, fun input output => ?_⟩⟩
     constructor
     · intro hPair
-      have hInSrc := hFunction.input_mem_of_pairMember hPair
-      rcases (hTwo output).mp (hFunction.output_mem_of_pairMember hPair) with rfl | rfl
+      chaseₛ as hInSrc : ℳ.mem input source
+      rcases (hTwo output).mp (by chaseₛ) with rfl | rfl
       · refine ⟨hInSrc, Or.inr ⟨fun hSub => ?_, rfl⟩⟩
         exact hDistinct (hFunction.1.2 input output one hPair ((hsubset input).mp hSub).2)
       · exact ⟨hInSrc, Or.inl ⟨(hsubset input).mpr ⟨hInSrc, hPair⟩, rfl⟩⟩
     · rintro ⟨hInSrc, ⟨hSub, rfl⟩ | ⟨hNotSub, rfl⟩⟩
       · exact ((hsubset input).mp hSub).2
-      · obtain_dep ⟨sel, hSelTwo, hSelPair⟩ := hFunction.2.2 input hInSrc
+      · chaseₛ [hFunction, hInSrc] at input as ⟨sel, hSelTwo, hSelPair⟩
         rcases (hTwo sel).mp hSelTwo with rfl | rfl
         · exact hSelPair
         · exact absurd ((hsubset input).mpr ⟨hInSrc, hSelPair⟩) hNotSub
@@ -162,7 +162,7 @@ theoremₛ twoExponentiation_isCardinalOf_powerSet
   letₛ normalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
   haveₛ hSpaceEquinumerous := equinumerous_functionSpace via
     [hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2, hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2]
-  have hCharacteristic := equinumerous_powerSet_functionSpace hZF 𝕀 hPower hTwo hDistinct hnormalizedSpace
+  haveₛ hCharacteristic := equinumerous_powerSet_functionSpace via []
   exact ⟨hResult.1, hResult.2.trans hZF 𝕀 <| hSpaceEquinumerous.trans hZF 𝕀 <| hCharacteristic.symm hZF 𝕀⟩
 /-- 引理 3.3：`κ < 2^κ`。 -/
 theoremₛ cardinalLess_twoExponentiation
@@ -172,13 +172,13 @@ theoremₛ cardinalLess_twoExponentiation
       value = zero ∨ value = one) (hDistinct hExponentiation) :
     ℳ.CardinalLess 𝕀 κ result := by
   haveₛ hResultPower := twoExponentiation_isCardinalOf_powerSet via []
-  have hCantor := cardinalLess_powerSet hZF 𝕀 hPower
+  haveₛ hCantor := cardinalLess_powerSet via [𝕀]
   constructor
   · obtain ⟨sourceBijection, hSourceBijection⟩ := hκ.2
     obtain ⟨cantorInjection, hCantorInjection⟩ := hCantor.1
     obtain ⟨resultBijection, hResultBijection⟩ := hResultPower.2
     letₛ powerToResult := ⟪invₛ(resultBijection)⟫
-    obtain ⟨toPower, hToPower⟩ := ZF.exists_compositionInjection hZF 𝕀 hSourceBijection.1 hCantorInjection
+    obtain ⟨toPower, hToPower⟩ := fillₛ ZF.exists_compositionInjection via [hSourceBijection.1]
     exact ZF.exists_compositionInjection hZF 𝕀 hToPower hpowerToResult.1
   · intro hEquinumerous
     exact hCantor.2 <| hκ.2.symm hZF 𝕀 |>.trans hZF 𝕀 <| hEquinumerous.trans hZF 𝕀 hResultPower.2

@@ -40,8 +40,8 @@ private theoremₛ countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Model
   let I := kpI hZF
   classical
   by_cases hne : ∃ c₀, M.mem c₀ C
-  · obtain ⟨c₀, hc₀⟩ := hne
-    obtain_dep ⟨inj, hinj⟩ := hCω
+  · obtainₛ c₀ from hne
+    obtainₛ inj from hCω
     letₛ (point) s := ⟪n ∈ ω ↦ c ∈ κ |
       (c ∈ C ∧ ⟨c, n⟩[_] ∈ inj) ∨ ((¬ ∃ c' ∈ C, ⟨c', n⟩[_] ∈ inj) ∧ c = c₀)⟫ using I with hs, hsread
     case value =>
@@ -56,7 +56,7 @@ private theoremₛ countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Model
         rcases hz with hz | hz
         · exact False.elim (hh ⟨z, hz⟩)
         · exact hz.2.symm
-    letₛ ran := ⟪ranₛ(s)⟫ with hran
+    letₛ ran := ⟪ranₛ(s)⟫
     obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ hs hran).exists_bound
     refine ⟨hκ.isCardinal.1, hCκ, b, hbκ, fun c hcC => hb c ((hran c).mpr ?_)⟩
     chaseₛ
@@ -91,7 +91,7 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hInf : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.isCardinal, ZF.exists_inclusionInjection hZF I (hκ.isCardinal.1.transitive ω hωκ)⟩
-  have hCardE := (ccc_infinite_cardinal_l O hZFC hU hω hc hInf hb e hi he hv).1
+  have hCardE := (fillₛ ccc_infinite_cardinal_l via [hInf, hi]).1
   have hκLimE := (image_limit_kp_iff_l e hi he hKP hEKP).mp hκ.isLimitOrdinal
   letₛ idE := ⟪x ∈ ⌜e κ⌝ₛ ↦ y ∈ ⌜e κ⌝ₛ | x = y⟫ using I_E with hidE, hidRead
   have hSeqId : E.IsSequenceOfLength I_E idE (e κ) := ⟨hCardE.1, hidE.1, hidE.2.1⟩
@@ -109,13 +109,13 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
       fun l hl r hr hlr vl vr hlv hrv => by
         have el := ((hidRead l vl).mp hlv).2
         have er := ((hidRead r vr).mp hrv).2
-        exact el ▸ er ▸ hlr⟩,
+        balance [el]⟩,
       ⟨hCardE.1, ⟨hSeqId, fun idx hidx v hiv =>
         ((((hidRead idx v).mp hiv).2).symm ▸ hCardE.1.mem hidx)⟩,
         e κ, hidRange, hidUnion⟩,
       fun idx hidx v hiv => ((((hidRead idx v).mp hiv).2).symm ▸ hidx)⟩
   refine ⟨hCardE, hCofSelf, fun lenE hlen => ?_⟩
-  obtain_dep ⟨seqE, hseqE⟩ := hlen
+  obtainₛ seqE from hlen
   rcases hseqE.2.1.1.1.1.trichotomy hE.1 hCardE.1
       (KP.difference_exists_d hEKP) (KP.intersection_exists_d hEKP lenE (e κ)) with
       hSame | hlt | hgt
@@ -141,10 +141,10 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     obtain_dep ⟨β₁, hβ₁κ, hββ₁⟩ := hκ.isLimitOrdinal.2.2 β hβκ
     obtain_dep ⟨ranE, hranE, hunionE⟩ := hseqE.2.2.1.2.2
     obtain_dep ⟨v, hvran, hβ₁v⟩ := (hunionE (e β₁)).mp ((image_member_l e hi he).mpr hβ₁κ)
-    obtain_dep ⟨i_E, hi_E⟩ := (hranE v).mp hvran
+    obtainₛ i_E from (hranE v).mp hvran
     have hiδE : E.mem i_E (e δ) := hseqFn.input_mem_of_pairMember hi_E
     obtain ⟨i, hiδ, rfl⟩ := (he δ i_E).mp hiδE
-    obtain_dep ⟨C, _, hiC⟩ := hK.2.1 i hiδ
+    chaseₛ [hK] at i as ⟨C, _, hiC⟩
     have hi_E0 : Rd_entry_d (e i) v seqE := by
       balance via [hi_E]
     have hvC := (hKcov i C hiδ hiC).2 v hi_E0
@@ -174,19 +174,19 @@ theoremₛ ccc_club_ground_l .. {B R z}
   let E := extension_l M hZF B R z U
   have hE := preserves_zf_l O hZF hU
   have hEKP := ZF.modelsKP hE
-  have hκE := ccc_regular_cardinal_l O hZFC hU hω hωκ hc hb e hi he hv hκ
+  haveₛ hκE := ccc_regular_cardinal_l via []
   have hωE := image_omega_kp_l e hi he hZF hEKP hω
   have hωκE : E.mem (e ω) (e κ) := (image_member_l e hi he).mpr hωκ
   let ρC : Env E 1 := (⟨Fin.elim0, fun _ => C_E⟩ : Env E 0).push C_E
-  let φC : BinarySchema 1 := { code := closedₛ club_next_m (.bound 2) (.bound 1) .newest }
+  let φC : BinarySchema 1 := { code := closedₛ set! (β α C) ⟪⌜club_next_m⌝ₚ(C, α, β)⟫ }
   have hφC α β : φC.denote ρC α β ↔ E.mem β C_E ∧ E.mem α β :=
     readₛ club_next_sat_l E ((ρC.push α).push β) _ _ _
   obtain_dep ⟨f_E, hf_E, readf⟩ := zf_least_in_ordinal_l hE φC ρC hκE.isCardinal.1 (fun α hα => by
     obtain_dep ⟨β, hβ, hαβ⟩ := hCE.2 α hα
     exact ⟨β, hCE.1.1 β hβ, (hφC α β).mpr ⟨hβ, hαβ⟩⟩)
-  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hU hc hb e hi he hv hf_E
+  obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via [hf_E]
   let ρg : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
-  let φg : BinarySchema 1 := { code := closedₛ club_cover_step_m (.bound 2) (.bound 1) .newest }
+  let φg : BinarySchema 1 := { code := closedₛ set! (γ α K) ⟪⌜club_cover_step_m⌝ₚ(K, α, γ)⟫ }
   have hφg α γ : φg.denote ρg α γ ↔
       M.mem α γ ∧ ∃ C, Rd_entry_d α C K ∧ ∀ ξ, M.mem ξ C → ξ = γ ∨ M.mem ξ γ :=
     readₛ club_cover_step_sat_l M hZF.1 ((ρg.push α).push γ) _ _ _
@@ -225,11 +225,11 @@ theoremₛ ccc_club_ground_l .. {B R z}
       ∃ βE, E.mem βE (e δ) ∧ E.mem ξE βE ∧ E.mem βE C_E := fun ξE hξE => by
     obtain ⟨α, hαδ, rfl⟩ := (he δ ξE).mp hξE
     have hακ := hκ.isCardinal.1.transitive δ hδκ α hαδ
-    obtain_dep ⟨βE, hβEκ, hαβE⟩ := hf_E.2.1 (e α) ((image_member_l e hi he).mpr hακ)
+    chaseₛ [hf_E, ((image_member_l e hi he).mpr hακ)] at (e α) as ⟨βE, hβEκ, hαβE⟩
     have ⟨hβCE, hαβlt⟩ := (hφC (e α) βE).mp (readf (e α) βE hαβE).2.2
-    obtain_dep ⟨C, _, hαC⟩ := hK.2.1 α hακ
+    chaseₛ [hK] at α as ⟨C, _, hαC⟩
     obtain ⟨β, hβC, rfl⟩ := (he C βE).mp ((hKcov α C hακ hαC).2 βE hαβE)
-    obtain_dep ⟨γ, _, hαγ⟩ := hg.2.1 α hακ
+    chaseₛ [hg] at α as ⟨γ, _, hαγ⟩
     have ⟨_, C', hαC', hC'γ⟩ := (hφg α γ).mp (readg α γ hαγ).2.2
     have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hαC).2, (hK.bound_l hαC').2]
     have hγδ : M.mem γ δ := hδClosed α γ hαδ hαγ
@@ -239,7 +239,7 @@ theoremₛ ccc_club_ground_l .. {B R z}
       · balance [hδLim.1.transitive]
     exact ⟨e β, (image_member_l e hi he).mpr hβδ, hαβlt, hβCE⟩
   refine hCE.1.2 (e δ) ((image_member_l e hi he).mpr hδκ) ⟨?_, hstep⟩
-  obtain ⟨x₀, hx₀⟩ := hδLim.2.1
+  obtainₛ x₀ from hδLim.2.1
   balance via [hstep (e x₀) ((image_member_l e hi he).mpr hx₀)]
 
 /-- ω-c.c. 下，旧正则基数上的 club 镜像在扩张中仍是 club。 -/
@@ -285,8 +285,8 @@ theoremₛ ccc_ns_generated_l .. {B R z}
     constructor
     · intro hA
       obtain_dep ⟨hAκ, C_E, hCE, hav⟩ := (hNSE A).mp hA
-      obtain_dep ⟨C₀, hC₀, hC₀E⟩ := ccc_club_ground_l O hZFC hU hω hωκ hc hb e hi he hv hκ hCE
-      letₛ B₀ := ⟪z ∈ κ | z ∉ C₀⟫ with hB₀
+      obtain_dep ⟨C₀, hC₀, hC₀E⟩ := fillₛ ccc_club_ground_l via []
+      letₛ B₀ := ⟪z ∈ κ | z ∉ C₀⟫
       refine ⟨hAκ, B₀, (hNSM B₀).mpr ⟨fun x hx => ((hB₀ x).mp hx).1, C₀, hC₀,
         fun x hxB hxC => ((hB₀ x).mp hxB).2 hxC⟩, fun y hy => ?_⟩
       obtain ⟨x, hxκ, rfl⟩ := (he κ y).mp (hAκ y hy)

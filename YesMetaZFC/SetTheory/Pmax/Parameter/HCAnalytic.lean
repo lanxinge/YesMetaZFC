@@ -55,8 +55,8 @@ theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
   obtainₛ j, jj := ⟪ω ↪ Ω⟫ using I via (hΩ.1.transitive.memberSubset wΩ)
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨hΩ.isCardinal Z I,⟨j,jj⟩⟩
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
-  have wH := ZF.h_ordinal_l I Z lim hH wΩ
+  obtainₛ H from ZF.h_exists_l I Z (hΩ.isCardinal Z I)
+  haveₛ wH := ZF.h_ordinal_l via [Z]
   have lH := ZF.h_product_limit_l Z hw lim wΩ hH wH wH prod
   have jH : M.mem J H := by
     obtain_dep ⟨L',prod',bij⟩ := digits
@@ -78,8 +78,7 @@ theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
   have real {x} (fx : Fn0_d ω ω x) : P x :=
     (hc x).mpr (kq_function_hmem_l Z hw lim wΩ hH wH wH (fn0_function_l K fx))
   let v : Fin 4 → M.Domain := fun i => [ω,F,L,J].get i
-  have own : ∀ i, P (v i) := Fin.cases ((hc ω).mpr wH) (Fin.cases ((hc F).mpr fH)
-    (Fin.cases ((hc L).mpr lH) (Fin.cases ((hc J).mpr jH) fun i => Fin.elim0 i)))
+  have own : ∀ i, P (v i) := by rowₛ [(hc ω).mpr wH, (hc F).mpr fH, (hc L).mpr lH, (hc J).mpr jH]
   refine ⟨own,?_⟩
   let v₁ (T : M.Domain) : Fin 5 → M.Domain := Fin.cases T v
   let v₂ (T x : M.Domain) : Fin 6 → M.Domain := Fin.cases x (v₁ T)

@@ -42,8 +42,8 @@ theoremₛ fseq_uncountable_l {Q T w ω α κ c} (O : Cond_order_d M Q T w)
     ∃ ν, M.mem ν κ ∧ M.IsInfiniteCardinal I ω ν ∧ M.CardinalLessOrEqual I Q ν ∧
       E.IsUncountableCardinal J (j ω) (j κ) := by
   obtain_dep ⟨ν,hν,inf,bound,_⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
-  have size := ZF.fseq_bound_l I hZF hω inf bound space
-  have cardinal := small_cardinal_l O hZFC generic hω hκ.2 hν size hc j inj full checks hκ.1
+  haveₛ size := ZF.fseq_bound_l via [hZF]
+  haveₛ cardinal := small_cardinal_l via [hκ.2, hκ.1]
   exact_pack ⟨ν,hν,inf,size,cardinal,(image_member_l j inj full).mpr hκ.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -73,7 +73,7 @@ theoremₛ kripke_l {B R z a ω κ} (O : Cond_order_d M B R z)
       (∀ U W, Entry_d M U W V ↔ M.mem U D ∧ M.mem W D ∧ M.MemberSubset U W) ∧ BooleanZF.Cba_d I D V d ∧
       M.IsSetBijectionFromTo I G D A ∧ BooleanZF.Cbh_d I D V d A T e G := by
   obtain_dep ⟨b,T₀,w,f,hb,ab,hT,hw,name⟩ := collapse.name_l hZFC O ha hz
-  obtain_dep ⟨C,F,S,Γ,cone,target,space,order,source,map⟩ := kripke_map_l hZFC O hω hκ size name hb ab hT hw
+  obtain_dep ⟨C,F,S,Γ,cone,target,space,order,source,map⟩ := fillₛ kripke_map_l via []
   obtain_dep ⟨A,T,e,D,V,d,G,fa,oa,ca,fd,od,cd,bij,complete,_⟩ := map.completion_l hZF source target
   exact_pack ⟨C,F,S,A,T,e,D,V,d,G,cone,space,order,fa,oa,ca,fd,od,cd,bij,complete⟩
 
@@ -103,7 +103,7 @@ theoremₛ kripke_top_l .. (O hω hκ size ha hz) (top : ∀ q, M.mem q B → q 
       (∀ U, M.mem U D ↔ Ropen_d B R z U) ∧
       (∀ U W, Entry_d M U W V ↔ M.mem U D ∧ M.mem W D ∧ M.MemberSubset U W) ∧ BooleanZF.Cba_d I D V d ∧
       M.IsSetBijectionFromTo I G D A ∧ BooleanZF.Cbh_d I D V d A T e G := by
-  obtain_dep ⟨C,F,S,A,T,e,D,V,d,G,cone,space,order,fa,oa,ca,fd,od,cd,bij,complete⟩ := kripke_l hZFC O hω hκ size ha hz collapse
+  obtain_dep ⟨C,F,S,A,T,e,D,V,d,G,cone,space,order,fa,oa,ca,fd,od,cd,bij,complete⟩ := fillₛ kripke_l via []
   have carrier p : M.mem p C ↔ M.mem p B ∧ p ≠ z :=
     (cone p).trans ⟨fun h => ⟨h.1,h.2.1⟩,fun h => ⟨h.1,h.2,top p h.1 h.2⟩⟩
   exact_pack ⟨F,S,A,T,e,D,V,d,G,space,order,fa,oa,ca,fun U => (fd U).trans (ropen_positive_l carrier),od,cd,bij,complete⟩
@@ -137,7 +137,7 @@ theoremₛ Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
       (src : ∀ a, M.mem a D → ∀ q, M.mem q P → q ≠ z → ∃ r, Below_d M P R z r q ∧ ∃ b, RM a b r)
       {x p} (hx : N.mem x (j D)) (hp : N.mem p B) : ∃ q, Below_d N B S B q p ∧ ∃ v, RN x v q := by
     obtain ⟨a,ha,rfl⟩ := (full D x).mp hx
-    obtain_dep ⟨E,hE⟩ := make a
+    obtainₛ E from make a
     have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
       obtain_dep ⟨r,hr,b,ab⟩ := src a ha q (cone.1 q hq).1 (cone.1 q hq).2
       exact ⟨r,hr,(hE r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ab⟩⟩
@@ -203,8 +203,8 @@ theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
           Miso_over_d (extension_l M hZF B R B G) (extension_l E hE P U P (Pull_generic_d E Φ G'))
             (Gval_d M B R B G) (fun x => Gval_d E P U P (Pull_generic_d E Φ G') (j x)) := by
   obtain_dep ⟨zero,_,hzero⟩ := hω.1.1
-  obtain_dep ⟨f,hf⟩ := hκ.2
-  obtain_dep ⟨x,hx,_⟩ := hf.1.2.2 zero hzero
+  obtainₛ f from hκ.2
+  chaseₛ [hf] at zero as ⟨x,hx,_⟩
   have source := fseq_psurj_l hZF hω space order ⟨x,hx⟩
   letₛ id := ⟪idₛ(κ)⟫ using I with identity
   have size := ZF.fseq_bound_l I hZF hω hκ ⟨id,identity.1⟩ space
@@ -219,15 +219,15 @@ theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
     zero := fun q hq => h.big.zero q (h.cone.1 q hq).1 }
   obtain_dep ⟨Bq,Sq,Φ,k,OB,fn⟩ := quotient_basis_l hZF hE j ji full ⟨OC.refl,OC.trans⟩ basis D
   have old X (hX : E.mem X D) : ∃ Y, M.mem Y L ∧ j Y = X := by balance via [quotient]
-  have map := k.map_l hZF hE ji full h.big h.cone h.localFamily h.localOrder basis graph old edges fn trace
+  haveₛ map := k.map_l via [h.big, h.cone, h.localFamily, h.localOrder]
   have bound := k.size_l hZF hE ji full (fun q hq => (h.cone.1 q hq).1) size
   have ordinal : E.IsOrdinal (j κ) := by balance [image_ordinal_l, internal_foundation_l, h.small, hZF.1, hκ.1.1]
-  obtain_dep ⟨Aq,_,subAq,sizeAq,denseAq⟩ := map.small_range_l hE fn ordinal bound
-  have certificate := k.psurj_l hZF hE ji full h.big h.cone graph trace source
-  obtain_dep ⟨a,ha⟩ := genericJ.inhabited
+  obtain_dep ⟨Aq,_,subAq,sizeAq,denseAq⟩ := fillₛ map.small_range_l via []
+  haveₛ certificate := k.psurj_l via [h.big, h.cone]
+  obtainₛ a from genericJ.inhabited
   have regular := map.regular_l OJ
   have inhabited := regular.dense_hit_l hE OJ genericJ ha (fun q hq => map.dense q hq.1 hq.2.1)
-  have smallIso := (map.ground_l hE OB OJ genericJ).comp_l j
+  have smallIso := (fillₛ map.ground_l via []).comp_l j
   exact_pack ⟨H,small,original,c,hc,j,ji,full,checks,omega,Γ,basis,D,J',Bq,Sq,Φ,k,OB,OJ,map,bound,
     ⟨Aq,subAq,sizeAq,fun q hq => denseAq q hq (mem_ne_self_l hE hq)⟩,
     (fun q hq => certificate.collapse_l hE OB hq (mem_ne_self_l hE hq)),
@@ -291,9 +291,9 @@ theoremₛ Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α �
   -- 保持结论使用商分解返回的同一个 j 及其检查名字对应。
   have uncountable : E.IsUncountableCardinal
       (kpair_interpretation_l E hEZF.1 (KP.exists_pair (ZF.modelsKP hEZF))) (j ω) (j κ) :=
-    ⟨small_cardinal_l h.small hZFC small hω hκ.2 hα smallSize hc j inj full checks hκ.1,
+    ⟨(fillₛ small_cardinal_l via [h.small, hκ.2, hκ.1]),
       (image_member_l j inj full).mpr hκ.2⟩
-  obtain_dep ⟨a,ha⟩ := gP.inhabited
+  obtainₛ a from gP.inhabited
   have pos := gP.proper a ha
   -- 坍缩名字、正锥、κ 叉稠密树均由已有构造实际取得。
   obtain_dep ⟨b₀,T₀,w₀,f₀,hb₀,ab₀,hT₀,hw₀,name⟩ := (collapse a pos.1).name_l hE OP pos.1 pos.2
@@ -303,13 +303,13 @@ theoremₛ Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α �
   have dense q (hq : Below_d E P U P q a) : ∃ s t, Entry_d E s t Δ ∧ Entry_d E t q U :=
     map.dense q ((cone q).mpr hq) hq.2.1
   -- 沿实际稠密图回拉商泛型；往返名字给出扩张同构的满射性。
-  have hit := localMap.dense_hit_l hEZF OP gP ha dense
-  have collapseGeneric := reg_generic_l OF OP hEZF localMap gP hit
-  have comparison := (localMap.dense_ground_l hEZF OF OP map.functional gP ha dense).comp_l j
+  haveₛ hit := localMap.dense_hit_l via []
+  haveₛ collapseGeneric := reg_generic_l via [OF]
+  have comparison := (fillₛ localMap.dense_ground_l via [map.functional]).comp_l j
   have absorption := iso.trans_l comparison.symm_l
   exact_pack ⟨H,small,original,c,hc,j,inj,full,checks,omega,uncountable,
     F₀,S₀,_,sequences,sequenceOrder,OF,collapseGeneric,absorption,
-    absorption.realize_l hEZF OF collapseGeneric (extension_ext_l h.big hZF generic)⟩
+    (fillₛ absorption.realize_l via [extension_ext_l h.big hZF generic])⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -363,7 +363,7 @@ theoremₛ small_absorption_value_l {B R Q T w ω α κ b}
   obtain_dep ⟨p,𝒟,K,S,e,C,A,V,d,F,hp,data,_⟩ :=
     gn_value_complete_l hZF O L generic hb value k ki full checks small bound
   obtain_dep ⟨H,hH,read,c,hc,j,ji,jfull,jcheck,omega,card,P,U,G',fs,ord,OP,gP,_,realize⟩ :=
-    data.fseq_absorption_l hZFC hω hκ hα space order smallSize generic hp
+    (fillₛ data.fseq_absorption_l via [])
   have same : H = fun q => (extension_l M hZF B R B G).mem (k q) Y := by
     funext q; refine propext ((read q).trans ⟨fun ⟨a,qa,force⟩ =>
       (qval_mem_forcing_l O hZF generic (checks q a qa) value).mp force, fun hq => ?_⟩)
@@ -422,7 +422,7 @@ theoremₛ fseq_product_absorption_l {Q T P U C R b₀ b ω α κ}
             Miso_over_d (extension_l M hZF C R C (Prod_generic_d hZF C j G')) N
               (Gval_d M C R C (Prod_generic_d hZF C j G')) (fun x y => k x = y) := by
   obtain_dep ⟨ν,hν,inf,aν,_⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
-  have smallSize := ZF.fseq_bound_l I hZF hw inf aν smallSpace
+  haveₛ smallSize := ZF.fseq_bound_l via [hZF]
   obtain_dep ⟨c,hc,j,ji,jfull,jchecks,omega,_,P',J,G',fs,ord,OJ,generic',i,ii,ifull,fixed,
       𝒟,_,g,filter,_,f,mem,fi,onto,ground,_⟩ :=
     small_absorption_value_l hZFC L O hw hκ hν space order smallSize generic hb k ki full checks H small bound

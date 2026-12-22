@@ -39,7 +39,7 @@ theoremₛ td_arity_exists_l (hZF : M.Models ZF) {ω k}
       M.mem d ω ∧ M.mem q ω ∧ M.mem n ω ∧ M.mem m ω := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨d,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
-  have hd := ZF.ordinalAddition_mem_omega hZF I hw hk hk add
+  haveₛ hd := ZF.ordinalAddition_mem_omega via [add]
   obtain_dep ⟨q,sq,hq⟩ := hw.1.2 d hd
   obtain_dep ⟨n,sn,hn⟩ := hw.1.2 q hq
   obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn

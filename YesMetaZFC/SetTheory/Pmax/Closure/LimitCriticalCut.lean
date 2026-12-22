@@ -66,17 +66,17 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     obtain_dep ⟨h,ih⟩ := diag.map_l Z il
     obtain_dep ⟨c,W,S,ic,tr,sm,emb⟩ := leg lg
     obtain_dep ⟨d,V,Q',id,tv,mt,_⟩ := leg if₀
-    have map := diag.elementary i l h d V Q' c W S ih id ic mt.1 sm.1
-    have xx := fix i l h k ih ik x xk
-    obtain_dep ⟨z,_,xz⟩ := emb.1.1.2.2 x (map.1.1.output_mem_of_pairMember xx)
-    have eq : z = y := by chaseₛ [cone.commute]
+    haveₛ map := diag.elementary via [mt.1, sm.1]
+    haveₛ xx := fix via []
+    chaseₛ [emb.1] at x as ⟨z,_,xz⟩
+    have eq : z = y := by balance via [cone.commute]
     exact eq ▸ xz
-  obtain ⟨i₀,hi₀⟩ := ne
+  obtainₛ i₀ from ne
   obtain ⟨k₀,ik₀⟩ := (dom i₀).mp hi₀
   obtain ⟨f₀,if₀⟩ := (cone.domain i₀).mp hi₀
   obtain_dep ⟨c₀,W₀,S₀,ic₀,tr₀,sm₀,em₀⟩ := leg if₀
-  obtain ⟨ord₀,kW₀⟩ := height i₀ k₀ c₀ W₀ S₀ ik₀ ic₀ sm₀
-  obtain_dep ⟨m,mx,km⟩ := em₀.1.1.2.2 k₀ kW₀
+  obtain ⟨ord₀,kW₀⟩ := fillₛ height .. ik₀ ic₀ sm₀
+  chaseₛ [em₀.1] at k₀ as ⟨m,mx,km⟩
   have mark i k f (ik : Rd_entry_d i k H) (if₁ : Rd_entry_d i f P) : Rd_entry_d k m f := by
     obtain_dep ⟨l,hl,il₀,il⟩ := later i₀ i hi₀ ((dom i).mpr ⟨k,ik⟩)
     obtain_dep ⟨h,lh⟩ := (dom l).mp hl
@@ -84,8 +84,8 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     obtain_dep ⟨u,iu⟩ := diag.map_l Z il₀
     obtain_dep ⟨v,iv⟩ := diag.map_l Z il
     obtain_dep ⟨c,W,S,lc,_,sm,emb⟩ := leg lg
-    have kh := move i₀ l u k₀ h iu ik₀ lh
-    obtain_dep ⟨m',_,hm'⟩ := emb.1.1.2.2 h (height l h c W S lh lc sm).2
+    haveₛ kh := move .. iu ik₀ lh
+    chaseₛ [emb.1] at h as ⟨m',_,hm'⟩
     have eq := em₀.1.1.1.2 k₀ m' m (cone.commute i₀ l u f₀ g iu if₀ lg k₀ h m' kh hm') km
     exact cone.commute i l v f g iv if₁ lg k h m (move i l v k h iv ik lh) (eq ▸ hm')
   obtainₛ B, below := ⟪x ∈ X | rd_entry0_sat_l(x, m, R)⟫
@@ -109,7 +109,7 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
       exact ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩
   have ord {i k} (ik : Rd_entry_d i k H) : M.IsOrdinal k := by
     obtain_dep ⟨c,W,S,ic,_,sm⟩ := row i ((dom i).mpr ⟨k,ik⟩)
-    exact (height i k c W S ik ic sm).1
+    exact (fillₛ height via []).1
   have oΘ : M.IsOrdinal Θ := KP.ordinal_of_transitive_l K
     (fun t ht x xt => by
       obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht
@@ -117,15 +117,14 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     (fun t ht => by obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht; exact (ord ik).mem tk)
   have comp {i f h x y} (if₀ : Rd_entry_d i f P) (hx : Rd_entry_d h x f) (hy : Rd_entry_d h y f) :
       x = y := by
-    obtain_dep ⟨_,_,_,_,_,_,em⟩ := leg if₀
-    balance [em.1.1.1.2 h]
+    balance via [leg if₀]
   have point {i f s t x y} (if₀ : Rd_entry_d i f P) (sx : Rd_entry_d s x f) (ty : Rd_entry_d t y f) :
       (x = y ↔ s = t) ∧ (Rd_entry_d x y R ↔ M.mem s t) := by
     obtain_dep ⟨c,W,S,_,_,sm,em⟩ := leg if₀
     refine ⟨⟨fun eq => em.1.2 s t y (eq ▸ sx) ty,fun eq => comp if₀ (eq ▸ sx) ty⟩,?_⟩
     exact (em.relation_l I Z hw sm.1 cone.model sx ty).symm.trans
-      ((sm.2 s t).trans (and_iff_right (em.1.1.input_mem_of_pairMember sx) |>.trans
-        (and_iff_right (em.1.1.input_mem_of_pairMember ty))))
+      ((sm.2 s t).trans (and_iff_right (by chaseₛ) |>.trans
+        (and_iff_right (by chaseₛ))))
   have names x : M.mem x B ↔ ∃ t, Cl_limit_ord_value_d P H x t := by
     constructor
     · intro xb
@@ -135,7 +134,7 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
       exact_pack ⟨t,i,f,k,if₀,ik,(point if₀ tx (mark i k f ik if₀)).2.mp xm,tx⟩
     · rintro ⟨t,i,f,k,if₀,ik,tk,tx⟩
       obtain_dep ⟨_,_,_,_,_,_,em⟩ := leg if₀
-      exact (below x).mpr ⟨em.1.1.output_mem_of_pairMember tx,(point if₀ tx (mark i k f ik if₀)).2.mpr tk⟩
+      chaseₛ
   have compare {x y s t} (xs : Cl_limit_ord_value_d P H x s) (yt : Cl_limit_ord_value_d P H y t) :
       (x = y ↔ s = t) ∧ (Rd_entry_d x y R ↔ M.mem s t) := by
     obtain_dep ⟨i,f,k,if₀,ik,sk,sx⟩ := xs
@@ -144,11 +143,11 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     obtain_dep ⟨b,lb⟩ := (cone.domain l).mp hl
     exact point lb (forward il if₀ lb ik sk sx) (forward jl jg lb jh th ty)
   obtainₛ e, ef, read := ⟪x ∈ B ↦ t ∈ Θ | Cl_limit_ord_value_d(P, H, x, t)⟫ using I
-  case unique => exact fun x _ s t xs xt => (compare xs xt).1.mp rfl
+  case unique => balance via []
   case bound =>
     intro x t _ xt
     obtain_dep ⟨i,f,k,_,ik,tk,_⟩ := xt
-    exact (bound t).mpr ⟨i,k,ik,tk⟩
+    balance via []
   have read' x t : Rd_entry_d x t e ↔ Cl_limit_ord_value_d P H x t :=
     (read x t).trans (
       (and_iff_right_of_imp fun h => (names x).mpr ⟨t,h⟩))
@@ -157,12 +156,12 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht
     obtain ⟨f,if₀⟩ := (cone.domain i).mp ((dom i).mpr ⟨k,ik⟩)
     obtain_dep ⟨c,W,S,ic,tr,sm,em⟩ := leg if₀
-    have kw := (height i k c W S ik ic sm).2
-    obtain_dep ⟨x,_,tx⟩ := em.1.1.2.2 t (tr k kw t tk)
+    have kw := (fillₛ height via []).2
+    chaseₛ [em.1, (tr k kw t tk)] at t as ⟨x,_,tx⟩
     have xt : Cl_limit_ord_value_d P H x t := ⟨i,f,k,if₀,ik,tk,tx⟩
-    exact ⟨x,(names x).mpr ⟨t,xt⟩,(read' x t).mpr xt⟩
-  · chaseₛ
-  · chaseₛ
+    chaseₛ [names, read']
+  · balance via []
+  · balance via []
 
 /-- 从整个实际阶段图构造原始直极限和其中的临界初段。
     结点图直接限制原商投影，由同一次商计算得到精确的 (5.2)。 -/
@@ -179,7 +178,7 @@ theoremₛ cl_simultaneous_limit_cut_l ..
       Wc_iso_d B R Θ e ∧ ∀ x t, Rd_entry_d x t e ↔
         ∃ i f k, Rd_entry_d i f P ∧ Rd_entry_d i k H ∧ M.mem t k ∧ Rd_entry_d t x f := by
   have branch := cl_linear_branch_l Z.1 diag.order lin
-  obtain_dep ⟨L,A,p,S,U,q,c,X,R,_,sys,elem,raw,mdl⟩ := it_branch_data_l Z hw diag branch lim.2.1
+  obtain_dep ⟨L,A,p,S,U,q,c,X,R,_,sys,elem,raw,mdl⟩ := fillₛ it_branch_data_l via [lim.2.1]
   obtain_dep ⟨f,ident,values⟩ := smap_identity_l I Z (X := X) (c := c) hw
   obtain_dep ⟨P,r,cone,fn,comp,read⟩ := it_limit_cone_l Z hw diag branch.subset sys elem raw mdl mdl ident
     (fun x xx => ⟨x,xx,(values x x).mpr ⟨xx,rfl⟩⟩)
@@ -190,8 +189,8 @@ theoremₛ cl_simultaneous_limit_cut_l ..
   have eq := fn.ext_l Z.1 raw.projection (fun a aa => by
     chaseₛ)
   obtain_dep ⟨m,B,Θ,e,mx,mark,below,init,bound,ord,iso,readCut⟩ :=
-    cl_limit_critical_cut_l Z hw lim.2.1 diag lin src cone dom height move fix
-  exact_pack ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,eq ▸ read,mx,mark,below,init,bound,ord,iso,readCut⟩
+    (fillₛ cl_limit_critical_cut_l via [lim.2.1])
+  balance via []
 
 variable (CM : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l CM
@@ -215,10 +214,10 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
     have hf : M.IsSetFunctionFromTo I₀ H α W := ⟨fn,dom,fun i hi => by
       obtain_dep ⟨k,ik⟩ := (dom i).mp hi
       exact ⟨k,(range k).mpr ⟨i,ik⟩,ik⟩⟩
-    have count := ZF.ordinal_image_bound_l I₀ Z₀ (hw.isOrdinal K₀) ((hΩ.2 α lim.1).mp aΩ) hf onto
+    haveₛ count := ZF.ordinal_image_bound_l via [Z₀, hw.isOrdinal K₀, (hΩ.2 α lim.1).mp aΩ]
     have union : M.IsUnionOf Θ W := fun t => (read t).trans ⟨fun ⟨i,k,ik,tk⟩ =>
       ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩,fun ⟨k,kw,tk⟩ => by
-        chaseₛ⟩
+        balance via []⟩
     exact (hΩ.2 Θ ord).mpr (ZFC.countable_union_l I₀ CM hw count union (fun k kw => by
       obtain_dep ⟨i,ik⟩ := (range k).mp kw
       balance [Iff.mp, hΩ.2, hΩ.1.mem, small]))
@@ -226,7 +225,7 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
       balance [hΩ.1.transitive, small] via [(read t).mp ht]
     have inj : M.IsSetInjectionFromTo I₀ H α Θ := by
       refine ⟨⟨fn,dom,fun i hi => ?_⟩,fun i l k ik lk => ?_⟩
-      · chaseₛ [lim.2]
+      · balance via [lim.2]
       · rcases lim.1.wellOrder.linear.compare i ((dom i).mpr ⟨k,ik⟩) l ((dom l).mpr ⟨k,lk⟩) with eq | il | li
         · exact Z₀.1.eq_of_same_members i l eq
         · exact (KP.mem_irrefl_d K₀ k (strict i l k k il ik lk)).elim

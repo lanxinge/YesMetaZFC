@@ -27,16 +27,16 @@ theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
     exact e ▸ fA
   obtain_dep ⟨n,nw,F,f⟩ := fA
   obtain_dep ⟨s,hs,sw⟩ := hw.1.2 n nw
-  obtain_dep ⟨p,tag⟩ := (kp_pair_l K).total a n
+  obtain_dep ⟨p,tag⟩ := I.total a n
   obtainₛ G, g := ⟪F ∪ {p}⟫
   have read := rd_entry_insert_l g tag
   have nf x (hx : M.mem x n) := (hs x).mpr (.inl hx)
-  have no {x} (h : Rd_entry_d x n F) := KP.mem_irrefl_d K n (f.1.output_mem_of_pairMember h)
+  have no {x} (h : Rd_entry_d x n F) := KP.mem_irrefl_d K n (by chaseₛ)
   refine ⟨s,sw,G,fn0_function_l K ⟨?_,?_,?_⟩,?_⟩
   · intro q qG
     rcases (g q).mp qG with qF | rfl
     · obtain_dep ⟨x,xA,y,yn,pair⟩ := (fn0_of_function_l K f.1).1 q qF
-      exact ⟨x,(ins x).mpr (.inl xA),y,nf y yn,pair⟩
+      balance via []
     · exact ⟨a,(ins a).mpr (.inr rfl),n,hs.predecessor_mem,tag⟩
   · intro x xB
     rcases (ins x).mp xB with xA | rfl
@@ -47,13 +47,13 @@ theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
     · balance [f.1.1.2]
     · exact (aa (xa ▸ f.1.input_mem_of_pairMember a₀)).elim
     · exact (aa (xa ▸ f.1.input_mem_of_pairMember b₀)).elim
-    · exact yn.trans zn.symm
+    · balance [yn.trans]
   · intro x y z xz yz
     rcases (read x z).mp xz with a₀ | ⟨xa,zn⟩ <;> rcases (read y z).mp yz with b₀ | ⟨ya,zn⟩
-    · exact f.2 x y z a₀ b₀
+    · balance [f.2]
     · exact (no (zn ▸ a₀)).elim
     · exact (no (zn ▸ b₀)).elim
-    · exact xa.trans ya.symm
+    · balance [xa.trans]
 
 /-- 精确列出成员便能在 KP 内形成其有限性见证。 -/
 theoremₛ kp_finite_of_list_l .. (hw) (L : List M.Domain) :
@@ -78,9 +78,9 @@ theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
     induction Q with
     | nil => exact ⟨[],by simp⟩
     | cons j Q ih =>
-      obtain_dep ⟨D,hD⟩ := ih
+      obtainₛ D from ih
       by_cases h : ∃ x, Rd_entry_d x j F
-      · obtain_dep ⟨x,hx⟩ := h
+      · obtainₛ x from h
         refine ⟨x :: D,fun v => ⟨?_,?_⟩⟩
         · intro hv
           rcases List.mem_cons.mp hv with rfl | h
@@ -97,16 +97,16 @@ theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
         · rintro ⟨i,ih,vi⟩
           rcases List.mem_cons.mp ih with rfl | iQ
           · exact (h ⟨v,vi⟩).elim
-          · exact ⟨i,iQ,vi⟩
-  obtain_dep ⟨D,hD⟩ := inv L
+          · balance via []
+  obtainₛ D from inv L
   exact ⟨D,fun x => ⟨fun xA => by
     chaseₛ,
-    fun h => ((hD x).mp h).elim fun _ hi => fn.1.input_mem_of_pairMember hi.2⟩⟩
+    fun h => ((hD x).mp h).elim fun _ hi => by chaseₛ⟩⟩
 
 theoremₛ kp_finite_union_l (wf) {ω A B C} (hw f) (g : Finite_d I ω B) (u : ∀ x, M.mem x C ↔ M.mem x A ∨ M.mem x B) :
     Finite_d I ω C := by
-  obtain_dep ⟨L,hL⟩ := kp_finite_list_l K wf hw f
-  obtain_dep ⟨Q,hQ⟩ := kp_finite_list_l K wf hw g
+  obtainₛ L from kp_finite_list_l K wf hw f
+  obtainₛ Q from kp_finite_list_l K wf hw g
   obtain_dep ⟨D,d,hD⟩ := kp_finite_of_list_l K hw (L ++ Q)
   have e := K.1.eq_of_same_members D C fun x =>
     (hD x).trans (List.mem_append.trans ((or_congr (hL x) (hQ x)).symm.trans (u x).symm))
@@ -136,7 +136,7 @@ theoremₛ kp_list_omega_bound_l .. (hw L) :
       refine ⟨t,tw,fun x hx xw => ?_⟩
       rcases List.mem_cons.mp hx with rfl | hx
       · exact at'
-      · exact bt x (h x hx xw)
+      · balance [bt]
     · refine ⟨b,bw,fun x hx xw => ?_⟩
       rcases List.mem_cons.mp hx with rfl | hx
       · exact (aw xw).elim
@@ -158,7 +158,7 @@ theoremₛ kp_subset_list_l (L) :
       exact List.mem_singleton.mpr (K.1.eq_of_same_members s z fun x =>
         iff_of_false (fun xs => List.not_mem_nil (h x xs)) (empty x))
   | cons a L ih =>
-    obtain_dep ⟨Q,hQ⟩ := ih
+    obtainₛ Q from ih
     obtain_dep ⟨add,read⟩ := Classical.axiomOfChoice (fun t => KP.exists_insert K t a)
     refine ⟨Q ++ Q.map add,fun s => ⟨?_,?_⟩⟩
     · intro hs x xs
@@ -168,8 +168,8 @@ theoremₛ kp_subset_list_l (L) :
         exact List.mem_cons.mpr (((read t x).mp xs).elim (fun xt => .inr ((hQ t).mp tQ x xt)) .inl)
     · intro hs
       by_cases as : M.mem a s
-      · obtainₛ z, hz := ⟪{a, a}⟫
-        obtainₛ t, ht := ⟪x ∈ s | x ∉ z⟫
+      · letₛ z := ⟪{a, a}⟫
+        letₛ t := ⟪x ∈ s | x ∉ z⟫
         have mem x : M.mem x t ↔ M.mem x s ∧ x ≠ a :=
           (ht x).trans (and_congr_right fun _ => not_congr ((hz x).trans or_self_iff))
         have tQ := (hQ t).mpr (fun x xt => (List.mem_cons.mp (hs x ((mem x).mp xt).1)).resolve_left ((mem x).mp xt).2)

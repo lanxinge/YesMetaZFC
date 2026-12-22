@@ -100,7 +100,7 @@ theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count i
       (List.replicate count SetSort.set) termsTree = none := by
     rw [Option.eq_none_iff_forall_ne_some]
     simpa [SyntaxParameters.decode, SyntaxDecode.context, scalar] using hBad
-  simpa only [parameterRow, List.length_replicate] using parameters_reject _ _ termsTree hTerms
+  simpa only [parameterRow, List.length_replicate] using (fillₛ parameters_reject via [])
 
 /-! ## 实际项与参数解码器的普通正负推导 -/
 
@@ -120,10 +120,10 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
   simp [parameterCondition]
 
 noncomputable def termTemplate : FormulaTemplate.Ternary where
-  body := termCondition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  body := termCondition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 noncomputable def parameterTemplate : FormulaTemplate.Binary where
-  body := parameterCondition (.fvar .here) (.fvar (.there .here))
+  body := parameterCondition vₘ[.here] vₘ[.there .here]
 
 @[simp] theoremₛ term_template_apply {bound free} (b f input : SetTerm bound free) :
     termTemplate b f input = termCondition b f input := by
@@ -140,55 +140,54 @@ theoremₛ parameter_template_delta0 : Formula.IsDelta0 set_levy_bound parameter
 
 theoremₛ term_positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ) (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (bound free : SetContext) (input : Tree) (result : SetTerm bound free)
+    (bound free : SetContext) (input) (result : SetTerm bound free)
     (h : SyntaxDecode.term bound free input = some result) :
-    Derives T [] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) := by
-  rw [← SyntaxDecode.term_encode_of_decode bound free input result h]
+    ⊢ₘ[T] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) := by
+  rw [← (fillₛ SyntaxDecode.term_encode_of_decode .. h)]
   exact ObjectHorn.node_positive C S hPower hInfinity 0 [bound.length, free.length, treeValue (SyntaxEncode.term result)]
     (term_accept result)
 
 theoremₛ term_negative {T} (C) (A : ArithmeticSupport T)
     (bound free input) (h : SyntaxDecode.term bound free input = none) :
-    Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) :=
+    ⊢ₘ[T] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.node_negative C A 0 [bound.length, free.length, treeValue input]
     (term_reject bound free input h)
 
 theoremₛ term_positive_at_tree .. (C S hPower hInfinity bound free) (input : Tree) (result)
     (h : SyntaxDecode.term bound free input = some result) :
-    Derives T [] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 0 (.cons (.eq_refl _)
     (.cons (.eq_refl _)
       (.cons (.eq_symm (tree_evaluate C input)) .nil))))
     (term_positive C S hPower hInfinity bound free input result h)
 
 theoremₛ term_negative_at_tree {T} (C A bound free input h) :
-    Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 0 (.cons (.eq_refl _)
     (.cons (.eq_refl _)
       (.cons (.eq_symm (tree_evaluate C input)) .nil)))) (term_negative C A bound free input h)
 
-theoremₛ parameter_positive {T} (C S hPower hInfinity)
-    (count : Nat) (input) (parameters : SyntaxParameters.Parameters count)
+theoremₛ parameter_positive {T} (C S hPower hInfinity count input parameters)
     (h : SyntaxParameters.decode count input = some parameters) :
-    Derives T [] (parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) := by
+    ⊢ₘ[T] (parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) := by
   rw [← SyntaxParameters.encode_of_decode h]
   exact ObjectHorn.node_positive C S hPower hInfinity 3 [count, treeValue (SyntaxParameters.encode parameters)]
     (envelope_accept parameters)
 
 theoremₛ parameter_negative {T} (C A count input) (h : SyntaxParameters.decode count input = none) :
-    Derives T [] (¬ₘ parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) :=
+    ⊢ₘ[T] (¬ₘ parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.node_negative C A 3 [count, treeValue input]
     (envelope_reject count input h)
 
 theoremₛ parameter_positive_at_tree {T} (C S hPower hInfinity count input parameters)
     (h : SyntaxParameters.decode count input = some parameters) :
-    Derives T [] (parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 3 (.cons (.eq_refl _)
     (.cons (.eq_symm (tree_evaluate C input)) .nil)))
     (parameter_positive C S hPower hInfinity count input parameters h)
 
 theoremₛ parameter_negative_at_tree {T} (C A count input h) :
-    Derives T [] (¬ₘ parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
+    ⊢ₘ[T] (¬ₘ parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 3 (.cons (.eq_refl _)
     (.cons (.eq_symm (tree_evaluate C input)) .nil))) (parameter_negative C A count input h)
 

@@ -70,7 +70,7 @@ theoremₛ ordinalCardinal_existsUnique
         exact (hSuccessor β).mpr <| Or.inl hβκ
     have hβEquinumerousα :
         ℳ.Equinumerous 𝕀 β α :=
-      hβκEquinumerous.trans hZF 𝕀 hκEquinumerous
+      (fillₛ hβκEquinumerous.trans via [])
     have hβCandidate : ℳ.mem β candidates := (hCandidates β).mpr
         ⟨hβSuccessor, hβOrdinal, hβEquinumerousα⟩
     rcases hκLeast β hβCandidate with

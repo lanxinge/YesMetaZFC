@@ -14,34 +14,34 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
 theoremₛ succ_le_succ_m {s t}
-    (h : Derives T Γ (le_m s t)) : Derives T Γ (le_m (succ_m s) (succ_m t)) := by
+    (h : Γ ⊢ₘ[T] (le_m s t)) : Γ ⊢ₘ[T] (le_m (succ_m s) (succ_m t)) := by
   apply le_elim_m h
   rw [le_weaken_m]
   balance [le_intro_m, Derives.eq_trans, succ_add_m, succ_congr_m, Derives.assumption, List.mem_cons_self]
 
 theoremₛ le_of_succ_le_succ_m {s t}
-    (h : Derives T Γ (le_m (succ_m s) (succ_m t))) : Derives T Γ (le_m s t) := by
+    (h : Γ ⊢ₘ[T] (le_m (succ_m s) (succ_m t))) : Γ ⊢ₘ[T] (le_m s t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply le_elim_m h
   rw [le_weaken_m]
-  apply le_intro_m (.fvar .here)
+  apply le_intro_m vₘ[.here]
   apply Derives.imp_elim (Q.injective_m hQ _ _)
   exact Derives.eq_trans (Derives.eq_symm (succ_add_m hO _ _))
     (Derives.assumption List.mem_cons_self)
 
 theoremₛ lt_le_m {s t}
-    (h : Derives T Γ (lt_m s t)) : Derives T Γ (le_m s t) :=
+    (h : Γ ⊢ₘ[T] (lt_m s t)) : Γ ⊢ₘ[T] (le_m s t) :=
   le_trans_m hO (Q.le_succ_m (fun h => hO (Fragment.extends_q_m _ h)) s) h
 
 theoremₛ lt_trans_m {s t u}
-    (h₁ : Derives T Γ (lt_m s t)) (h₂ : Derives T Γ (lt_m t u)) :
-    Derives T Γ (lt_m s u) := le_trans_m hO h₁ (lt_le_m hO h₂)
+    (h₁ : Γ ⊢ₘ[T] (lt_m s t)) (h₂ : Γ ⊢ₘ[T] (lt_m t u)) :
+    Γ ⊢ₘ[T] (lt_m s u) := le_trans_m hO h₁ (lt_le_m hO h₂)
 
-theoremₛ lt_irrefl_m (t : Term signature_m [] Δ .num) : Derives T Γ (.neg (lt_m t t)) := by
+theoremₛ lt_irrefl_m (t : Term signature_m [] Δ .num) : Γ ⊢ₘ[T] (.neg (lt_m t t)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply Derives.neg_intro
   apply le_elim_m (s := succ_m t) (t := t) (Derives.assumption List.mem_cons_self)
-  apply Derives.neg_elim (hNegation := Q.nonzero_m hQ (.fvar .here))
+  apply Derives.neg_elim (hNegation := Q.nonzero_m hQ vₘ[.here])
   apply add_left_cancel_m hO (t.weakenFree sort_m.num)
   exact Derives.eq_trans (Q.add_succ_m hQ _ _)
     (Derives.eq_trans (Derives.eq_symm (succ_add_m hO _ _))

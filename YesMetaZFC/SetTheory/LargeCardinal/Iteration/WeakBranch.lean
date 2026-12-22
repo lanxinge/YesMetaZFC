@@ -19,7 +19,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 严格得到完整的 `It_wf_branch_d`。 -/
 theoremₛ It_branch_d.wf_of_limit_l
     {ω α T Q G B L A p H R r c N W}
-    (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+    (diagram : It_diagram_d I ω α T Q G)
     (hω : M.IsOmega ω)
     (branch : It_branch_d α T B)
     (system : It_system_d B L Q G A p H R)
@@ -30,7 +30,7 @@ theoremₛ It_branch_d.wf_of_limit_l
     (wf : Wf_rel_d N W) :
     It_wf_branch_d hZF ω α T Q G B := by
   have elementary : Di_elementary_d I ω L A p H R :=
-    system.elementary_l hZF hω diagram branch.subset ls
+    (fillₛ system.elementary_l via [branch.subset])
   exact_pack ⟨branch, L, A, p, H, R, r, c, N, W, ls, system, elementary,
     limit, model.1, wf⟩
 
@@ -39,7 +39,7 @@ theoremₛ It_branch_d.wf_of_limit_l
 偷偷当作可推导字段。 -/
 theoremₛ Wi_state_d.limit_wf_branch_of_order_l
     {ω α T Q G a A S P L A0 p H R r c N W}
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P)
+    (state : Wi_state_d I ω α T Q G a A S P)
     (hω)
     (system : It_system_d α L Q G A0 p H R)
     (ls : ∀ i j, Rd_entry_d i j L ↔
@@ -57,5 +57,5 @@ theoremₛ Wi_state_d.limit_tree_wf_branch_l
     (limit : Wi_limit_tree_d hZF ω α T Q G c N W P) :
     It_wf_branch_d hZF ω α T Q G α := by
   obtain_dep ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
-  exact state.limit_wf_branch_of_order_l hZF hω system ls diLimit model wf
+  balance [state.limit_wf_branch_of_order_l]
 end YesMetaZFC.SetTheory.LargeCardinal

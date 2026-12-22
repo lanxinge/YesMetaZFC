@@ -81,7 +81,7 @@ theoremₛ n0_in_inductive_l (hM : M.Models KPi) {I x} (hI : M.IsInductive I)
     (hx : KP.N0_d x) : M.mem x I := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 1 := ⟨fun _ => I, fun _ => I⟩
-  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.n0_m .newest) (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪⌜KP.n0_m⌝ₚ(x) → x ∈ y⟫ }
   have hφ a : φ.denote ρ a ↔ (KP.N0_d a → M.mem a I) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1, Formula.satisfies_mem_iff]
     rfl
@@ -97,7 +97,7 @@ theoremₛ n0_in_inductive_l (hM : M.Models KPi) {I x} (hI : M.IsInductive I)
 
 theoremₛ exists_omega_l (hM) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.mem x ω ↔ KP.N0_d x := by
   let hKP := (models_iff_l.mp hM).1
-  obtain ⟨I, hI⟩ := KP.exists_inductive hKP
+  obtainₛ I from KP.exists_inductive hKP
   obtainₛ ω, hω' := ⟪x ∈ I | KP.N0_d(x)⟫ via₀ hKP
   have hω x : M.mem x ω ↔ KP.N0_d x := by
     rw [hω' x]

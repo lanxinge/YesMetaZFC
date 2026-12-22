@@ -28,13 +28,13 @@ theoremₛ cond_order_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
   ⟨h.order.refl, h.order.trans, fun p hp hz =>
     h.order.antisymm p z hp h.bot_mem hz (h.bot_le p hp)⟩
 
-noncomputable def Dense_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
+noncomputable defₛ Dense_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
   ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ P r
 
-noncomputable def Neg_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
+noncomputable defₛ Neg_d (B R z P p) : Prop :=
   ∀ q, Below_d M B R z q p → ¬ P q
 
-noncomputable def Lower_d (B R z : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable defₛ Lower_d (B R z P) : Prop :=
   ∀ p q, M.mem p B → Below_d M B R z q p → P p → P q
 
 structure Generic_d (B R z : M.Domain) (U : M.Domain → Prop) : Prop where
@@ -55,7 +55,7 @@ theoremₛ below_trans_l {p q r} (hp)
     (h : Below_d M B R z r q) (k : Below_d M B R z q p) : Below_d M B R z r p :=
   ⟨h.1, h.2.1, O.trans r q p h.1 k.1 hp h.2.2 k.2.2⟩
 
-theoremₛ dense_lower_l (P : M.Domain → Prop) : Lower_d M B R z (Dense_d M B R z P) :=
+theoremₛ dense_lower_l (P) : Lower_d M B R z (Dense_d M B R z P) :=
   fun _ _ hp hq h r hr => h r (below_trans_l O hp hr hq)
 
 theoremₛ neg_lower_l (P) : Lower_d M B R z (Neg_d M B R z P) :=
@@ -82,7 +82,7 @@ theoremₛ generic_atom_l {a} (ha : M.mem a B) (hn : a ≠ z)
   directed p q hp hq := ⟨a, ⟨ha, O.refl a ha⟩, hp.2, hq.2⟩
   meets p hp D hd := by
     obtain_dep ⟨q, hq, hD⟩ := hd a ⟨ha, hn, hp.2⟩
-    exact ⟨q, ⟨hq.1, hA q hq⟩, hD⟩
+    balance [hq.1]
 
 omit O in
 /-- 任意内部集合族按反向包含排序；族自身作为排除值。 -/
@@ -173,13 +173,13 @@ private theoremₛ defined_force5_l
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   ⟨5, { code := closedₛ[hc] φ }, ρ, fun p => readₛ (hsat (ρ.push p))⟩
 
-theoremₛ defined_set_sep_l (sep : Sep_schema_d M) {P} (h : Defined_d M P) (B : M.Domain) :
+theoremₛ defined_set_sep_l (sep : Sep_schema_d M) {P} (h : Defined_d M P) (B) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p := by
   obtain_dep ⟨n, φ, ρ, hφ⟩ := h
-  obtain_dep ⟨D, hD⟩ := sep φ ρ B
+  obtainₛ D from sep φ ρ B
   exact ⟨D, fun p => (hD p).trans (and_congr_right fun _ => hφ p)⟩
 
-theoremₛ defined_set_l (hZF : M.Models ZF) {P} (h B) :
+theoremₛ defined_set_l (hZF : M.Models ZF) .. (h B) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p :=
   defined_set_sep_l M (ZF.separates_l hZF) h B
 
@@ -198,7 +198,7 @@ theoremₛ defined_decide_l (hE : Extensional M) ..
   simp only [schema_read, decide_pred_sat_l φ hE, he]
   exact or_congr (hφ p) (forall_congr' fun q => imp_congr_right fun _ => not_congr (hφ q))
 
-theoremₛ eq_force_defined_l (hE) (B R z s t : M.Domain) :
+theoremₛ eq_force_defined_l (hE B R z s t) :
     Defined_d M (fun p => Eq_force_d M B R z p s t) :=
   defined_force5_l M (eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1))
     (eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
@@ -215,11 +215,11 @@ variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 theoremₛ generic_pick_sep_l (sep) (hU : Generic_d M B R z U)
     {P} (hP : Defined_d M P) {p} (hp : U p)
     (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q := by
-  obtain_dep ⟨D, hD⟩ := defined_set_sep_l M sep hP B
+  obtainₛ D from defined_set_sep_l M sep hP B
   obtain_dep ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
     obtain_dep ⟨r, hr, hP⟩ := hd q hq
-    exact ⟨r, hr, (hD r).mpr ⟨hr.1, hP⟩⟩)
-  exact ⟨q, hq, ((hD q).mp hqD).2⟩
+    balance [hr.1])
+  balance via []
 
 theoremₛ generic_pick_l (hZF hU)
     .. (hP) (hp hd) : ∃ q, U q ∧ P q := by balance [generic_pick_sep_l, ZF.separates_l]
@@ -227,7 +227,7 @@ theoremₛ generic_pick_l (hZF hU)
 theoremₛ generic_decide_sep_l (O : Cond_order_d M B R z) (hE sep hU) .. (hP) :
     (∃ p, U p ∧ P p) ∨ (∃ p, U p ∧ Neg_d M B R z P p) := by
   classical
-  obtain_dep ⟨p, hp⟩ := hU.inhabited
+  obtainₛ p from hU.inhabited
   obtain_dep ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ P r

@@ -21,7 +21,7 @@ theoremₛ tc_unique_l (hE : Extensional M) {x S T} (h : Tc_d (M := M) x S) (k :
 /-- 一旦已有传递容器，取最小者只需要全分离。 -/
 theoremₛ tc_within_l (sep : Sep_schema_d M) {x V}
     (trans : M.TransitiveSet V) (hxV : M.mem x V) : ∃ T, Tc_d (M := M) x T := by
-  obtainₛ T, hT := ⟪y ∈ V | ∀ A, Trans(A) → x ∈ A → y ∈ A⟫ via sep
+  letₛ T := ⟪y ∈ V | ∀ A, Trans(A) → x ∈ A → y ∈ A⟫ via sep
   refine ⟨T, ?_, (hT x).mpr ⟨hxV, fun _ _ h => h⟩, fun A hA hxA y hy => ((hT y).mp hy).2 A hA hxA⟩
   intro y hy z hz
   obtain ⟨hyV, hy⟩ := (hT y).mp hy

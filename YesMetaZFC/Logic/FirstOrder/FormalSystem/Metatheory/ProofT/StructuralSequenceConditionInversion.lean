@@ -71,17 +71,17 @@ theoremₛ structural_proof_sequence_code_condition_parts
 /-! ## 轨迹见证 -/
 
 /-- 结构码轨迹存在式的规范见证上下文。 -/
-noncomputable def object_sequence_code_trace_context
+noncomputable defₛ object_sequence_code_trace_context
     {free : SetContext}
     (Γ : Context signature free)
-    (sequence code : SetOpenTerm free) :
+    (sequence code) :
     Context signature (SetSort.set :: free) :=
   Formula.openBoundTop (σ := signature) SetSort.set
       (bounded_exists_body (seq_spaceₘ(ωₘ))
         (object_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))) ::
+          bₘ[.here])) ::
     FreshVariable.extendContext SetSort.set Γ
 
 /-- 结构码轨迹存在式的规范见证项。 -/
@@ -136,7 +136,7 @@ theoremₛ object_sequence_code_trace_parts_of_assumption
           (object_sequence_code_trace_body
             (sequence.weakenBound SetSort.set)
             (code.weakenBound SetSort.set)
-            (.bvar .here)))) :
+            bₘ[.here]))) :
     ObjectSequenceTraceParts (T := T) Γ sequence code := by
   rw [bounded_exists_body_openBoundTop] at hOpened
   have hSpace := FirstOrder.Derives.conj_elim_left hOpened
@@ -182,7 +182,7 @@ theoremₛ object_sequence_code_trace_elim
     object_sequence_code_trace_body
       (sequence.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   refine_balance [bounded_exists_elim (seq_spaceₘ(ωₘ)) body]
   have hOpened : object_sequence_code_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
@@ -259,7 +259,7 @@ theoremₛ object_sequence_code_row_condition_at
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here))
+      bₘ[.here])
     index hPointwise hIndex
   rw [object_sequence_code_row_condition_weakenBound_instantiateTop] at hValue
   exact hValue

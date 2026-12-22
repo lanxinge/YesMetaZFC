@@ -31,22 +31,22 @@ private theoremₛ nm_club_column_l {ω κ F n R B γ}
   obtainₛ T, row := ⟪s ∈ B | Fn0_d(n, δ, s)⟫
   obtain_dep ⟨W, space⟩ := ZF.fseq_space_exists_l I z hw δ
   obtain_dep ⟨μ, μκ, inf, dμ, _⟩ := ZF.common_cardinal_l I z reg.isCardinal.1 wκ dκ dκ
-  obtain_dep ⟨g, hg⟩ := ZF.fseq_bound_l I z hw inf dμ space
+  obtainₛ g from fillₛ ZF.fseq_bound_l via [z]
   have sub : M.MemberSubset T W := fun s hs =>
     (space s).mpr ⟨n, hn, fn0_function_l k ((row s).mp hs).2⟩
-  obtainₛ f, hf := ⟪T ↪ W⟫ using I via sub
+  obtainₛ f, hf := ⟪T ↪ W⟫ using I
   let η : Env M 3 := ⟨fun i => [κ,n,R].get i, fun _ => κ⟩
   let ψ : BinarySchema 3 := ⟨closedₛ nm_fiber_m (.bound 2) (.bound 3) (.bound 1) (.bound 4) .newest⟩
   have sat s D : ψ.denote η s D ↔ Nm_fiber_d z κ n s R D := readₛ nm_fiber_sat_l z ..
   obtain_dep ⟨P, fp, fibers⟩ := ZFC.uniformize_formula_l I Z ψ η (X := T) (Y := F) (by
     intro s hs
     obtain_dep ⟨D, df, fiber⟩ := rows s ((row s).mp hs).1
-    exact ⟨D, df, (sat s D).mpr fiber⟩)
+    balance via [])
   obtain_dep ⟨C, hC, meet⟩ := oc_filter_indexed_inter_l Z hw wκ reg μκ
     (ZF.exists_compositionInjection z I hf hg) club (fn0_of_function_l k fp)
   refine ⟨C, (club C).mpr ⟨hC.1.1, C, hC, fun _ h => h⟩, hC, δ, dκ, gd, ?_⟩
   intro s sb fs a ac
-  obtain_dep ⟨D, _, sd⟩ := fp.2.2 s ((row s).mpr ⟨sb, fs⟩)
+  chaseₛ [fp] at s as ⟨D, _, sd⟩
   balance via [((sat s D).mp (fibers s D sd) a).mp (meet s D sd a ac)]
 
 /-- 非空前缀以末值为界，空前缀可任取界。 -/
@@ -62,7 +62,7 @@ private theoremₛ nm_prefix_bound_l (K : M.Models KP) {ω n H s o} (hw hn)
   · balance [od.transitive, inc.2, succ.predecessor_mem]
   · have e := K.1.eq_of_same_members i j eq
     subst i
-    exact ((fn0_function_l K fs).1.2 j x b ix jb).symm ▸ bd
+    chaseₛ
 
 /-- 对任意内部有限元数，在 club 上齐次等价于末坐标的 club 截面在 club 上齐次。 -/
 theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.SuccessorOf m n)
@@ -70,7 +70,7 @@ theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.Succe
     Nm_large_d z m R F ↔ Nm_large_d z n B F := by
   have on := hw.members_areOrdinals k n hn
   have oκ := reg.isCardinal.1
-  obtain_dep ⟨o, ok⟩ : ∃ o, M.mem o κ := by chaseₛ
+  obtain_dep ⟨o, ok⟩ : ∃ o, M.mem o κ := by balance via []
   have large {C} (hC : Oc_club_d κ C) := (club C).mpr ⟨hC.1.1, C, hC, fun _ h => h⟩
   constructor
   · rintro ⟨H, hf, pos⟩
@@ -101,7 +101,7 @@ theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.Succe
       intro γ gκ
       obtain_dep ⟨C, cf, col⟩ := nm_club_column_l Z hw wκ reg club hn gκ
         (fun s hs => ((sections s).mp hs).2)
-      exact ⟨C, cf, (sat γ C).mpr col⟩)
+      balance via [])
     obtain_dep ⟨D, hD, diag⟩ := oc_diagonal_club_l I z hw wκ reg (fn0_of_function_l k fp)
       (fun γ C gc => ((sat γ C).mp (cols γ C gc)).1)
     obtain_dep ⟨L, hL, tail⟩ := oc_tail_club_l k reg.isLimitOrdinal ok
@@ -114,9 +114,9 @@ theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.Succe
     obtain ⟨ak, oa⟩ := (tail a).mp al
     obtain_dep ⟨γ, hγ, bound⟩ := nm_prefix_bound_l k (o := o) hw hn fs inc
     have ga := hγ.elim (fun e => e.symm ▸ oa) (fun ⟨i, ig⟩ => above i γ ig)
-    obtain_dep ⟨C, _, gc⟩ := fp.2.2 γ (oκ.transitive a ak γ ga)
+    chaseₛ [fp, (oκ.transitive a ak γ ga)] at γ as ⟨C, _, gc⟩
     obtain_dep ⟨_, δ, dk, gd, col⟩ := (sat γ C).mp (cols γ C gc)
     obtain_dep ⟨u, ur, au⟩ := col s sb (bound δ (oκ.mem dk) gd) a (((diag a).mp ad).2 γ C ga gc)
-    exact (app.unique_l z au).symm ▸ ur
+    balance [app.unique_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

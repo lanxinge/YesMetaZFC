@@ -26,13 +26,13 @@ theoremₛ Ck_bound_d.real_pull_l (hM : M.Models ZF) (hN : N.Models ZF)
     (value : Qval_d N (e B) (e R) (e z) H (e τ) y)
     (real : Fn0_d (k (e ω)) (k (e ω)) y) :
     Fn_value_d hM (k ∘ e) B R z ω τ G y := by
-  have O' := image_cond_order_l (ZF.modelsKP hM) hN.1 e inj full O
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP hM, hN.1]
   obtain_dep ⟨k₀,kc,kf,ki⟩ := check_map_l O' hN h ((same b).mp hb)
   have eq : k₀ = k := funext fun a => (gval_check_map_l O' hN h ((same b).mp hb) k₀ kc a (k a)).mp (ground a)
   subst k₀
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O hM g hb
   obtain_dep ⟨x,vx⟩ := name_value_l (R := R) (z := z) (U := G) (bound.name_l hM (g.proper b hb).1)
-  obtain_dep ⟨equivalent,read⟩ := bound.real_compare_l hM hN e inj full product O g h same j k jc kc ji jf ki kf vx value
+  obtain_dep ⟨equivalent,read⟩ := fillₛ bound.real_compare_l via []
   exact_pack ⟨j,x,vx,fun a => (gval_check_map_l O hM g hb j jc a (j a)).mpr rfl,equivalent.mpr real,read real⟩
 
 /-- 反向实际构造目标值，而不是预设原实数已经在目标扩张中。 -/
@@ -46,7 +46,7 @@ theoremₛ Ck_bound_d.real_push_l (hM hN e inj full)
     (real : Fn0_d (j ω) (j ω) x) :
     ∃ y, Qval_d N (e B) (e R) (e z) H (e τ) y ∧
       Fn0_d (k (e ω)) (k (e ω)) y ∧ Fn_read_d (k ∘ e) j x y := by
-  have O' := image_cond_order_l (ZF.modelsKP hM) hN.1 e inj full O
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP hM, hN.1]
   obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
   have eqj : j₀ = j := funext fun a => (gval_check_map_l O hM g hb j₀ jc a (j a)).mp (base a)
   subst j₀
@@ -56,8 +56,7 @@ theoremₛ Ck_bound_d.real_push_l (hM hN e inj full)
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   obtain_dep ⟨y,vy⟩ := name_value_l (R := e R) (z := e z) (U := H)
     (target.name_l hN (h.proper (e b) ((same b).mp hb)).1)
-  obtain_dep ⟨equivalent,read⟩ := bound.real_compare_l hM hN e inj full product O g h same j k jc kc ji jf ki kf value vy
-  chaseₛ
+  balance via [bound.real_compare_l hM hN e inj full product O g h same j k jc kc ji jf ki kf value vy]
 
 /-- 任意原实数先规范化，再实际提升到目标泛型扩张；保留原值的完整图。 -/
 theoremₛ check_real_image_l (hM hN e inj full)
@@ -78,7 +77,7 @@ theoremₛ check_real_image_l (hM hN e inj full)
   have sub : ∀ v, v ∈ x → v ∈ j D := by
     intro v hv
     exact (product' v).mpr (by balance via [real.1 v hv])
-  obtain_dep ⟨τ,hτ,value⟩ := pool.represent_l hM O (g.proper b hb).1 check g (jc D t check) sub
+  obtain_dep ⟨τ,hτ,value⟩ := fillₛ pool.represent_l via [(g.proper b hb).1, jc D t check]
   balance via [((pool τ).mp hτ).real_push_l hM hN e inj full product O g h same hb j base k ground value real]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -112,25 +111,25 @@ theoremₛ Smem_d.check_real_names_l
   let E := extension_l M hZF B.val T.val z.val H
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have g := generic.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val inj full
-  have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O
-  have hE := preserves_zf_l O' hZF generic
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  haveₛ g := generic.ground_pull_l via [ZF.modelsKP native, hZF.1, inj]
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
+  haveₛ hE := preserves_zf_l via [O']
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' hZF generic hb
   have eq : j = k := funext fun a => (gval_check_map_l O' hZF generic hb j jc a (k a)).mp (ground a)
   subst j
   obtainₛ D, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP native))
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l native (g.proper b hb).1 D
-  have pool' := Smem_d.check_pool_l hZF source trans rank native pool
+  haveₛ pool' := Smem_d.check_pool_l via []
   obtain_dep ⟨t,check,_,_⟩ := zf_check_l N native (g.proper b hb).1 D
-  have check' := image_check_l Subtype.val inj full (ZF.modelsKP native) hZF.1 check
+  haveₛ check' := image_check_l .. inj full (ZF.modelsKP native) hZF.1 check
   have product' := image_product_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full product
   have productE := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) k ji jf product'
   refine ⟨g,fun x real => ?_⟩
   have sub : E.MemberSubset x (k D.val) := by
     intro v hv
     balance via [real.1 v hv, productE]
-  obtain_dep ⟨τ,hτ,value⟩ := pool'.represent_l hZF O' (generic.proper b.val hb).1 check' generic (jc D.val t.val check') sub
+  obtain_dep ⟨τ,hτ,value⟩ := pool'.represent_l hZF O' (generic.proper b.val hb).1 check' generic (fillₛ jc via []) sub
   obtain ⟨τ₀,hτ₀,rfl⟩ := (full W τ).mp hτ
   exact ⟨τ₀,((pool τ₀).mp hτ₀).real_pull_l native hZF Subtype.val inj full product O g generic
     (fun _ => Iff.rfl) hb k ground value real⟩
@@ -146,10 +145,10 @@ theoremₛ Smem_d.check_real_value_l {V : Structure}
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O
+  haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
   obtain_dep ⟨j,y,_,ground,real,read⟩ := named
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
-  obtain_dep ⟨j₀,jc,_,ji⟩ := check_map_l O' hZF generic hb
+  obtainₛ b from generic.inhabited
+  obtain_dep ⟨j₀,jc,_,ji⟩ := fillₛ check_map_l via []
   have eq : j₀ = j := funext fun a => (gval_check_map_l O' hZF generic hb j₀ jc a (j a)).mp (ground a)
   subst j₀
   obtain_dep ⟨σ,l,v,value,base,fv,old⟩ :=

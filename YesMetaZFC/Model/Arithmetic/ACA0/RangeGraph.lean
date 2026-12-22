@@ -23,16 +23,16 @@ local_alias "P₀" => Z2.zero_l L
 local_alias "P₁" => Z2.succ_l (Z2.zero_l L)
 local_alias "Pair" => Pairing.graph_l (ℳ := M)
 
-noncomputable def Read_d (φ : Matrix_m Δ) (η : Env L [] Δ) (i x : D) : Prop :=
+noncomputable defₛ Read_d (φ : Matrix_m Δ) (η : Env L [] Δ) (i x : D) : Prop :=
   φ.satisfies ((η.pushFree i).pushFree x)
 
-noncomputable def First_d (P : D → D → Prop) (i x : D) : Prop :=
+noncomputable defₛ First_d (P : D → D → Prop) (i x) : Prop :=
   P i x ∧ ∀ y : D, Z2.lt_l y x → ¬ P i y
 
-noncomputable def Hit_d (P : D → D → Prop) (t i : D) : Prop :=
+noncomputable defₛ Hit_d (P) (t i : D) : Prop :=
   ∃ x : D, Pair i x t ∧ First_d (L := L) P i x
 
-noncomputable def Output_d (P : D → D → Prop) (t y : D) : Prop :=
+noncomputable defₛ Output_d (P) (t y : D) : Prop :=
   (∃ i : D, Hit_d (L := L) P t i ∧ Pair P₀ i y) ∨
     ((¬ ∃ i : D, Hit_d (L := L) P t i) ∧ Pair P₁ t y)
 
@@ -46,7 +46,7 @@ private theoremₛ restrict_ex_m {b : D} {P : D → Prop} (h : ∀ x, P x → Z2
     (∃ x, Z2.lt_l x b ∧ P x) ↔ ∃ x, P x :=
   ⟨fun ⟨x, _, e⟩ => ⟨x, e⟩, fun ⟨x, e⟩ => ⟨x, h x e, e⟩⟩
 
-private theoremₛ read_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
+private theoremₛ read_sat_m (φ) (r : VariableRenaming Δ Θ) (η) (ν : Env L Γ Θ)
     (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (i x : Term τ Γ Θ N) :
     (read_m φ r i x).satisfies ν ↔ Read_d φ η (i.eval ν) (x.eval ν) := by
   unfold read_m Read_d
@@ -69,12 +69,12 @@ private theoremₛ first_sat_m (φ r η ν e i x) :
   apply and_congr (read_sat_m φ r η ν e i x)
   apply (Internal.all_m ν x _).trans
   refine forall_congr' fun w => imp_congr Iff.rfl (not_congr ?_)
-  have h := read_sat_m φ r η (ν.pushBound w) (fun v => e v) (i.weakenBound N) (.bvar .here)
+  have h := read_sat_m φ r η (ν.pushBound w) (fun v => e v) (i.weakenBound N) bₘ[.here]
   rwa [Term.eval_weakenBound] at h
 
 private theoremₛ hit_sat_m (hO φ r η ν e) (t i : Term τ Γ Θ N) :
     (hit_m φ r t i).satisfies ν ↔ Hit_d (L := L) (Read_d φ η) (t.eval ν) (i.eval ν) := by
-  have read (x : D) := first_sat_m φ r η (ν.pushBound x) (fun v => e v) (i.weakenBound N) (.bvar .here)
+  have read (x : D) := first_sat_m φ r η (ν.pushBound x) (fun v => e v) (i.weakenBound N) bₘ[.here]
   unfold hit_m Hit_d
   apply (Internal.ex_m ν _ _).trans
   refine Iff.trans (exists_congr (fun x => and_congr Iff.rfl ?_)) (restrict_ex_m (L := L) ?_)
@@ -87,7 +87,7 @@ private theoremₛ output_sat_m (hO φ r η ν e) (t y : Term τ Γ Θ N) :
   have below {i : D} (h : Hit_d (L := L) (Read_d φ η) (t.eval ν) i) : Z2.lt_l i (Z2.succ_l (t.eval ν)) := by
     obtain_dep ⟨x, h, _⟩ := h
     exact (pair_lt_m hO h).1
-  have read (i : D) := hit_sat_m hO φ r η (ν.pushBound i) (fun v => e v) (t.weakenBound N) (.bvar .here)
+  have read (i : D) := hit_sat_m hO φ r η (ν.pushBound i) (fun v => e v) (t.weakenBound N) bₘ[.here]
   simp only [output_m, Output_d, Formula.satisfies, Internal.ex_m, Z2.Pairing.graph_m, read, Term.eval_weakenBound]
   change ((∃ i : D, Z2.lt_l i (Z2.succ_l (t.eval ν)) ∧ Hit_d (L := L) (Read_d φ η) (t.eval ν) i ∧ Pair P₀ i (y.eval ν)) ∨
     ((¬ ∃ i : D, Z2.lt_l i (Z2.succ_l (t.eval ν)) ∧ Hit_d (L := L) (Read_d φ η) (t.eval ν) i) ∧ Pair P₁ (t.eval ν) (y.eval ν))) ↔ _
@@ -96,7 +96,7 @@ private theoremₛ output_sat_m (hO φ r η ν e) (t y : Term τ Γ Θ N) :
 theoremₛ graph_sat_m (hO φ η) (z : D) :
     (graph_m φ).satisfies (η.pushFree z) ↔ ∃ t y : D, Pair t y z ∧ Output_d (L := L) (Read_d φ η) t y := by
   have read (t y : D) := output_sat_m hO φ (fun v => .there v) η (((η.pushFree z).pushBound t).pushBound y)
-    (fun _ => rfl) (.bvar (.there .here)) (.bvar .here)
+    (fun _ => rfl) bₘ[.there .here] bₘ[.here]
   simp only [graph_m, Internal.ex_m, Formula.satisfies, Z2.Pairing.graph_m, read]
   change (∃ t : D, Z2.lt_l t (Z2.succ_l z) ∧ ∃ y : D, Z2.lt_l y (Z2.succ_l z) ∧
     Pair t y z ∧ Output_d (L := L) (Read_d φ η) t y) ↔ _
@@ -123,7 +123,7 @@ private theoremₛ hit_input_m (hD) {t u i}
 private theoremₛ distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) : P₀ ≠ P₁ :=
   (Q.nonzero_m hQ P₀).symm
 
-theoremₛ output_total_m (t : D) : ∃ y : D, Output_d (L := L) P t y := by
+theoremₛ output_total_m (t) : ∃ y : D, Output_d (L := L) P t y := by
   by_cases h : ∃ i : D, Hit_d (L := L) P t i
   · obtain_dep ⟨i, hi⟩ := h
     obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
@@ -155,7 +155,7 @@ theoremₛ output_injective_m (hD) {t u y}
   · exact (PA.Pairing.injective_m hD _ _ _ _ ha hb).2
 
 /-- 首坐标为零的配对直接给出第二坐标的平方。 -/
-theoremₛ zero_square_m (hO) (i : D) :
+theoremₛ zero_square_m (hO i) :
     Pair P₀ i (mul_l (ℳ := M) i i) := by
   have hQ := Fragment.robinson_m hO
   by_cases h : i = P₀
@@ -169,7 +169,7 @@ theoremₛ zero_tag_m (hD) {i y : D} (p : Pair P₀ i y) :
   refine ⟨?_, fun ⟨t, h⟩ => ⟨t, .inl ⟨i, h, p⟩⟩⟩
   rintro ⟨t, ⟨j, h, q⟩ | ⟨_, q⟩⟩
   · have e := (PA.Pairing.injective_m hD _ _ _ _ p q).2
-    exact ⟨t, e.symm ▸ h⟩
+    balance [e.symm]
   · exact (distinct_tags_m (L := L) (Fragment.robinson_m (ISigma1.qf_m hD)) (PA.Pairing.injective_m hD _ _ _ _ p q).1).elim
 
 end YesMetaZFC.Model.Arithmetic.ACA0.Range.Graph

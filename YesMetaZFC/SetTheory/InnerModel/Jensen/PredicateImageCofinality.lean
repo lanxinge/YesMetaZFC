@@ -48,9 +48,9 @@ theoremₛ Ra_image_union_d.cofinality_l (map : Ra_delta_map_d k V W j)
   constructor
   · intro h
     obtain_dep ⟨u,c⟩ := ZF.cofinality_exists_l I Z lr
-    exact (cof.cofinality_eq_lengthCofinality Z I h c).symm ▸ c
+    balance [cof.cofinality_eq_lengthCofinality]
   · intro h
     obtain_dep ⟨u,c⟩ := ZF.cofinality_exists_l I Z lb
-    exact cof.cofinality_eq_lengthCofinality Z I c h ▸ c
+    balance [cof.cofinality_eq_lengthCofinality]
 
 end YesMetaZFC.SetTheory.InnerModel

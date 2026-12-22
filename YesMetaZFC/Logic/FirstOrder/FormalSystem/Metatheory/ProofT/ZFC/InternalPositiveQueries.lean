@@ -69,7 +69,7 @@ theoremₛ unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       | here => balance [variable_evaluation]
       | there entry => cases entry)
   have hs : body.substituteMapped VariableSubstitution.empty VariableSubstitution.freeId = body := by
-    have he : (VariableSubstitution.empty : VariableSubstitution signature [] [] [.set]) = (fun {sort} (entry : Variable [] sort) => Term.bvar entry) := by
+    have he : (VariableSubstitution.empty : VariableSubstitution signature [] [] [.set]) = (fun {sort} (entry : Variable [] sort) => bₘ[entry]) := by
       funext sort entry
       cases entry
     rw [he]
@@ -80,7 +80,7 @@ theoremₛ unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 /-- 普通 Derives 的统一终点，只要求实际查询的正反射。 -/
 theoremₛ positive_derives (body : SetOpenFormula [.set])
     (h : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory → Positive 𝒩 body) :
-    Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph body) := by
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   change (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph body).satisfies (Env.empty : Env 𝒩 [] [])

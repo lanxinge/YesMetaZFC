@@ -96,7 +96,6 @@ theoremₛ pr_s1_guard_l {n} {a φ} (ha : Pr_delta_d a) (ca : a.FreeClosed)
     have test x : Formula.satisfies (ρ.push x) ψ ↔ Formula.satisfies ρ a ∧ Formula.satisfies (ρ.push x) φ := by
       rw [read,Definitional.Formula.weaken,Formula.satisfies_rename]
       rfl
-    exact ⟨fun ⟨x,hx⟩ => let q := (test x).mp hx; ⟨q.1,x,q.2⟩,
-      fun ⟨ha,x,hx⟩ => ⟨x,(test x).mpr ⟨ha,hx⟩⟩⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -65,7 +65,7 @@ theoremₛ Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X}
 
 theoremₛ Cl_limit_row_table_d.native_table_l {ω Ω z δ a E F N J X}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_countable_rows_native_d K ω z δ a E F N J X := by
-  obtain_dep ⟨f,hf⟩ := h.count
+  obtainₛ f from h.count
   exact ⟨h.toCl_row_core_d.native_table_l CM,f,(co_inj0_iff_l K).mpr hf⟩
 
 /-- 内部检查通过后，以原条件的根腿恢复真正的行理论、原生高度和晚行截面。 -/
@@ -89,7 +89,7 @@ theoremₛ cl_stage_rows_iff_l {ω Ω z δ a E F N J X}
       obtain_dep ⟨p,P,_,v,_,_,_,check,hy,hl⟩ := row i Y L iy il
       exact hy ▸ hl ▸ cl_limit_record_theory_l Z wf hw P check
     · intro i j Y W L U ij iy il jw ju
-      obtain_dep ⟨yW,trace,⟨f,fW,inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,record,vy,vL⟩ := links i j Y W L U ij iy il jw ju
+      obtain_dep ⟨yW,trace,⟨f,fW,inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,record,vy,vL⟩ := fillₛ links via []
       exact_pack ⟨yW,trace,⟨f,fW,(co_inj0_iff_l K).mp inj⟩,p,r,v,ip,⟨T,tW,g,gW,c⟩,rW,tag,record,vy,vL⟩
     · intro x hx y yx
       obtain_dep ⟨i,iw,Y,iy,xY⟩ := (union x).mp hx
@@ -122,12 +122,12 @@ theoremₛ Cl_row_core_d.columns_unique_l {ω Ω z δ a E F N J X F' N' J' X'}
     exact ⟨vy.symm.trans (ey.trans wv),vl.symm.trans (el.trans wu)⟩
   have carrier i Y : Rd_entry_d i Y N ↔ Rd_entry_d i Y N' := by
     constructor
-    · chaseₛ [h, k]
-    · chaseₛ [k, h]
+    · balance via [h, k]
+    · balance via [k, h]
   have ideal i L : Rd_entry_d i L J ↔ Rd_entry_d i L J' := by
     constructor
-    · chaseₛ [h.ideals, h.models, k.ideals, carrier]
-    · chaseₛ [k.ideals, h.models, h.ideals, carrier]
+    · balance via [h.ideals, h.models, k.ideals, carrier]
+    · balance via [k.ideals, h.models, h.ideals, carrier]
   have n := h.models.1.1.eq_of_pairMember_iff Z.1 k.models.1.1 carrier
   have j := h.ideals.1.1.eq_of_pairMember_iff Z.1 k.ideals.1.1 ideal
   exact ⟨n,j,Z.1.eq_of_same_members X X' (fun x => (h.union x).trans (n.symm ▸ (k.union x).symm))⟩

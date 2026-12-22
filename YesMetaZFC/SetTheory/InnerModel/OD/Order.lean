@@ -28,11 +28,11 @@ theoremₛ od_lt_trans_l (hZF) {x y z}
 
 theoremₛ od_lt_compare_l (hZF) {x y} (hx : Od_d x) (hy : Od_d y) :
     x = y ∨ Od_lt_d I x y ∨ Od_lt_d I y x := by
-  obtain ⟨q, hq⟩ := od_min_exists_l I hZF hx
-  obtain ⟨r, hr⟩ := od_min_exists_l I hZF hy
+  obtainₛ q from od_min_exists_l I hZF hx
+  obtainₛ r from od_min_exists_l I hZF hy
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq.1) (od_eval_ordinal_l I hZF hr.1) with he | hqr | hrq
   · have eq := he; subst r
-    exact Or.inl (od_min_injective_l I hZF hq hr)
+    balance [Or.inl, od_min_injective_l]
   · exact Or.inr (Or.inl ⟨q, r, hq, hr, hqr⟩)
   · exact Or.inr (Or.inr ⟨r, q, hr, hq, hrq⟩)
 
@@ -42,25 +42,25 @@ theoremₛ od_lt_least_l (hZF) {A}
   obtain_dep ⟨x, hx, q, hq, hm⟩ := od_pick_exists_l I hZF (hn.imp fun x hx => ⟨hx, hA x hx⟩)
   have hmin : Od_min_d I q x := ⟨hq, fun r hr he => hm r hr x hx he⟩
   refine ⟨x, hx, fun y hy => ?_⟩
-  obtain ⟨r, hr⟩ := od_min_exists_l I hZF (hA y hy)
+  obtainₛ r from od_min_exists_l I hZF (hA y hy)
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq) (od_eval_ordinal_l I hZF hr.1) with he | hqr | hrq
   · have eq := he; subst r
-    exact Or.inl (od_min_injective_l I hZF hmin hr)
+    balance [Or.inl, od_min_injective_l]
   · exact Or.inr ⟨q, r, hmin, hr, hqr⟩
   · exact (hm r hrq y hy hr.1).elim
 
 /-- 初段是小于当前最小代码的合法最小代码之像，故在背景模型中是集合。 -/
 theoremₛ od_lt_initial_l (hZF) .. (hx) :
     ∃ A, ∀ y, M.mem y A ↔ Od_lt_d I y x := by
-  obtain ⟨q, hq⟩ := od_min_exists_l I hZF hx
-  obtainₛ D, hD := ⟪r ∈ q | ∃ y, Od_min_d(r, y)⟫ using I
-  obtainₛ (via [od_min_injective_l I hZF]) A, hA := ⟪r ∈ D ↦ y | Od_min_d(r, y)⟫
+  obtainₛ q from od_min_exists_l I hZF hx
+  letₛ D := ⟪r ∈ q | ∃ y, Od_min_d(r, y)⟫ using I
+  letₛ (via [od_min_injective_l I hZF]) A := ⟪r ∈ D ↦ y | Od_min_d(r, y)⟫
   refine ⟨A, fun y => (hA y).trans ?_⟩
   constructor
   · rintro ⟨r, hr, hy⟩
     exact ⟨r, q, hy, hq, ((hD r).mp hr).1⟩
   · rintro ⟨r, t, hr, ht, hrt⟩
     have eq := od_min_unique_l I hZF ht hq; subst t
-    exact ⟨r, (hD r).mpr ⟨hrt, y, hr⟩, hr⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

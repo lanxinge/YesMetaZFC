@@ -12,21 +12,21 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def rd_unary_s (k : Rd_sym) : S1_binary 0 := S1_binary.of_delta0 {
+noncomputable defₛ rd_unary_s (k : Rd_sym) : S1_binary 0 := S1_binary.of_delta0 {
   code := closedₛ rd_graph_m k (.bound 1) (.bound 1) (.bound 1) .newest
   delta0 := deltaₛ rd_graph_delta_l .. }
 
-theoremₛ rd_unary_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 0) (x y : M.Domain) :
+theoremₛ rd_unary_sat_l (hKP : M.Models KP) (k) (ρ : Env M 0) (x y : M.Domain) :
     (rd_unary_s k).schema.denote ρ x y ↔ Rd_fun_d k x x x y := by
   rw [rd_unary_s, S1_binary.of_delta0_sat_l]
-  exact readₛ rd_graph_sat_l hKP _ _ _ _ _ _
+  exact readₛ rd_graph_sat_l hKP _ _ ..
 
 noncomputable def jh_adjoin_s : S1_binary 0 := S1_binary.of_delta0 {
   code := closedₛ KP.succ0_m .newest (.bound 1), delta0 := deltaₛ KP.succ0_delta_l .. }
 noncomputable def jh_step_s : S1_binary 0 := jh_adjoin_s.comp rd_closure_s
-noncomputable def Jh_step_d (X Y : M.Domain) : Prop := ∃ S, M.SuccessorOf S X ∧ Rd_closure_d S Y
+noncomputable defₛ Jh_step_d (X Y : M.Domain) : Prop := ∃ S, M.SuccessorOf S X ∧ Rd_closure_d S Y
 
-theoremₛ jh_step_sat_l (hKP ρ) (X Y : M.Domain) :
+theoremₛ jh_step_sat_l (hKP ρ X Y) :
     jh_step_s.schema.denote ρ X Y ↔ Jh_step_d X Y := by
   rw [jh_step_s, S1_binary.comp_sat_l hKP]
   apply exists_congr; intro S
@@ -57,7 +57,7 @@ theoremₛ jh_op_sat_l (hM ρ) (F Y : M.Domain) :
     (fun x _ => (jh_step_exists_l hM x).imp (fun y h => (jh_step_sat_l hKP ρ x y).mpr h))
     (fun _ _ _ _ hy hz => jh_step_unique_l hM ((jh_step_sat_l hKP ..).mp hy) ((jh_step_sat_l hKP ..).mp hz))
   simp only [schema_read, jh_op_s, S1_binary.comp_sat_l hKP, rd_unary_sat_l hKP, hi, jh_step_sat_l hKP]
-  exact ⟨fun ⟨R, hr, P, hp, hy⟩ => ⟨R, P, hr, hp, hy⟩, fun ⟨R, P, hr, hp, hy⟩ => ⟨R, hr, P, hp, hy⟩⟩
+  balance via []
 
 theoremₛ jh_op_total_l (hM ρ F) :
     ∃ Y, jh_op_s.schema.denote ρ F Y := by

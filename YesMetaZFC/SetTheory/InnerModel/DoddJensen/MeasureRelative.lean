@@ -17,7 +17,7 @@ theoremₛ Im_d.dj_stage_l {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain
   obtain_dep ⟨a, oa, lev⟩ := stage.level
   obtain_dep ⟨b, rfl⟩ := h.ord a oa
   have ob := (KP.kp_ord_image_l k l e h.inj h.full).mpr oa
-  obtain_dep ⟨C, hC⟩ := ja_value_exists_l W u b
+  obtainₛ C from ja_value_exists_l W u b
   have eq : C = x := h.inj (ja_value_unique_l Z (hC.image_l e h.inj h.full) lev)
   subst C
   balance [Iff.mpr, dj_stage_image_iff_l, h.inj, h.full]
@@ -55,7 +55,7 @@ theoremₛ la_measure_successor_l {D X U b Y V j} (hD : La_d S D) (hX : La_d S X
     rw [ey] at hy
     rw [ev] at hv
     rw [ef] at hf
-    exact ⟨hb, hy, hv, hf⟩
+    balance via []
   · exact (dj_succ_disjoint_l l next (bad.image_l k l e ei full)).elim
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

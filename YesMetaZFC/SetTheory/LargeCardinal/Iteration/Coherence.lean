@@ -35,7 +35,7 @@ private theoremₛ vr_transfer_l {A B L C α W}
     (limit : M.IsLimitOrdinal L) (hα : M.mem α L) (hC : M.mem C A) (hC' : M.mem C B)
     (ca : Vr_d A L C) (cb : Vr_d B L C) (hW : M.mem W A) (wa : Vr_d A α W) :
     M.mem W B ∧ Vr_d B α W ∧ M.MemberSubset W C := by
-  obtain ⟨hw, rank⟩ := ca.rank_l hZF hA hC limit (ca.ordinal_subset_l hZF hA hC α hα) hW wa
+  obtain ⟨hw, rank⟩ := fillₛ ca.rank_l via [ca.ordinal_subset_l hZF hA hC α hα]
   exact ⟨hB C hC' W hw, cb.of_rank_l hB hC' hw rank, ca.transitive_l hA hC W hw⟩
 
 /-- 同一共同秩段在两侧模型中导出其对秩段自身的有限幂一致性及两侧模型间的一致性。 -/
@@ -46,8 +46,8 @@ private theoremₛ rank_ea_agree_l {ω κ K K₀ X R N R₀ L W}
     (wX : M.mem W X) (wN : M.mem W N) (vX : Vr_d X L W) (vN : Vr_d N L W) :
     Ea_agree_d ω κ W X ∧ Ea_agree_d ω κ X N := by
   have hκW := vX.ordinal_subset_l hZF hX wX κ hκ
-  have left := s.rank_agree_l hZF wX vX hL hκW
-  have right := s'.rank_agree_l hZF wN vN hL hκW
+  haveₛ left := s.rank_agree_l via []
+  haveₛ right := s'.rank_agree_l via []
   exact ⟨left, fun n D A hn hd sub => (left n D A hn hd sub).symm.trans (right n D A hn hd sub)⟩
 
 /-- 相邻步提供的同一实际秩段，可传给每一个严格较早的前驱。 -/
@@ -56,10 +56,10 @@ theoremₛ Pn_agree_d.trans_l {X Y π N Z σ D P τ ρ φ μ ψ}
     (hρ : M.mem ρ μ) (hφ : M.mem φ ψ) : Pn_agree_d X Y π D P τ ρ φ := by
   obtain_dep ⟨W, wx, wn, xw, nw, maps⟩ := a.source_rank
   obtain_dep ⟨U, un, ud, nu, du, maps'⟩ := b.source_rank
-  obtain_dep ⟨wd, dw, wu⟩ := vr_transfer_l hZF a.source_right b.source_right b.source_limit hρ un ud nu du wn nw
+  obtain_dep ⟨wd, dw, wu⟩ := fillₛ vr_transfer_l via [a.source_right, b.source_right, b.source_limit]
   obtain_dep ⟨V, vy, vz, yv, zv⟩ := a.target_rank
   obtain_dep ⟨C, cz, cp, zc, pc⟩ := b.target_rank
-  obtain_dep ⟨vp, pv, _⟩ := vr_transfer_l hZF a.target_right b.target_right b.target_limit hφ cz cp zc pc vz zv
+  obtain_dep ⟨vp, pv, _⟩ := fillₛ vr_transfer_l via [a.target_right, b.target_right, b.target_limit]
   exact_pack ⟨a.source_left, a.target_left, b.source_right, b.target_right, a.source_limit, a.target_limit,
     ⟨W, wx, wd, xw, dw, fun x y hx => (maps x y hx).trans (maps' x y (wu x hx))⟩,
     ⟨V, vy, vp, yv, pv⟩, a.left_end,
@@ -73,9 +73,9 @@ theoremₛ Pn_agree_d.copy_l {ω κ κ' K K' K₀ K₁ X R Y S π N R₀ Z R₁ 
     (hκ : M.mem κ ρ) (hκ' : M.mem κ' φ) :
     Ea_agree_d ω κ X N ∧ Ea_agree_d ω κ' Y Z ∧ Ea_maps_d ω κ X π σ := by
   obtain_dep ⟨W, wx, wn, xw, nw, maps⟩ := a.source_rank
-  obtain_dep ⟨left, agreeL⟩ := rank_ea_agree_l hZF source owner a.source_left a.source_limit hκ wx wn xw nw
+  obtain_dep ⟨left, agreeL⟩ := fillₛ rank_ea_agree_l via [owner, a.source_left, a.source_limit]
   obtain_dep ⟨V, vy, vz, yv, zv⟩ := a.target_rank
-  obtain_dep ⟨_, agreeR⟩ := rank_ea_agree_l hZF target target' a.target_left a.target_limit hκ' vy vz yv zv
+  obtain_dep ⟨_, agreeR⟩ := fillₛ rank_ea_agree_l via [target', a.target_left, a.target_limit]
   exact ⟨agreeL, agreeR, fun n D A B hn hd hA sub hAB => (maps A B ((left n D A hn hd sub).mpr hA)).mp hAB⟩
 
 /-- 新的较高共同秩段保留每个较早支撑处的实际覆盖和缺失见证。 -/

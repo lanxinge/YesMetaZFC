@@ -17,33 +17,33 @@ variable {parameters : SetContext}
 
 noncomputable abbrev Candidate_m (parameters : SetContext) := OpenFormula ℒ (pureContext_m (SetSort.set :: parameters))
 
-noncomputable def body_m (P : Candidate_m parameters) :
+noncomputable defₛ body_m (P : Candidate_m parameters) :
     Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m parameters) :=
   .existsE PureModel.setSort (.conj
-    (PureDiagonalGraph.apply_m (.bvar (.there .here)) (.bvar .here))
+    (PureDiagonalGraph.apply_m bₘ[.there .here] bₘ[.here])
     (Formula.weakenBound (σ := ℒ) (bound := []) (free := pureContext_m (SetSort.set :: parameters)) PureModel.setSort P).abstractFreeTop)
 
 -- 在抽象公式上证明语义外壳，再装入完整纯图，避免内核归约整张图。
 attribute [local irreducible] body_m PureDiagonalGraph.apply_m
 
-noncomputable def formula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
+noncomputable defₛ formula_m (P) : OpenFormula ℒ (pureContext_m parameters) :=
   specialize_m (free := parameters) (body_m P) (code_m (bound := [SetSort.set]) (free := parameters) (body_m P))
 
-noncomputable def predicate_m (P : Candidate_m parameters) (φ : OpenFormula ℒ (pureContext_m parameters)) :
+noncomputable defₛ predicate_m (P) (φ : OpenFormula ℒ (pureContext_m parameters)) :
     OpenFormula ℒ (pureContext_m parameters) :=
   instance_m P (code_m (bound := []) (free := parameters) φ)
 
 attribute [local irreducible] formula_m number_m code_m diagonalValue_m numeralCode_m zeroCode_m successorCode_m numeralStep_m
 
 theoremₛ body_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
-    (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) (n : Nat) :
+    (env : Env ℳ [] (pureContext_m parameters)) (P) (n : Nat) :
     (body_m P).satisfies (env.pushBound (number_m hℳ n)) ↔
       P.satisfies (env.pushFree (number_m hℳ (diagonalValue_m n))) := by
   unfold body_m
   rw [Formula.satisfies_exists_m]
   simp only [Formula.satisfies_conj_m]
   have hg (a : PureModel.Carrier ℳ) := PureDiagonalGraph.satisfies_m hℳ
-    ((env.pushBound (number_m hℳ n)).pushBound a) (.bvar (.there .here)) (.bvar .here) n rfl
+    ((env.pushBound (number_m hℳ n)).pushBound a) bₘ[.there .here] bₘ[.here] n rfl
   have hp (a : PureModel.Carrier ℳ) :
       (Formula.weakenBound (σ := ℒ) (bound := []) (free := pureContext_m (SetSort.set :: parameters)) PureModel.setSort P).abstractFreeTop.satisfies
         ((env.pushBound (number_m hℳ n)).pushBound a) ↔ P.satisfies (env.pushFree a) :=
@@ -72,7 +72,7 @@ theoremₛ predicate_satisfies_m .. (hℳ env P)
   instance_satisfies_m hℳ env P _
 
 theoremₛ fixed_point_m (P) :
-    Derives PureModel.theory [] (.iff (formula_m P) (predicate_m P (formula_m P))) := by
+    ⊢ₘ[PureModel.theory] (.iff (formula_m P) (predicate_m P (formula_m P))) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.target
   intro ℳ hℳ env
   rw [Formula.satisfies_iff_m]

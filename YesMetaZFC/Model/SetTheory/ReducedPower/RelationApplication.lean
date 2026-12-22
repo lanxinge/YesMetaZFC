@@ -21,18 +21,18 @@ theoremₛ rc_coordinate_l {ω c' Y S D t G}
     (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
     (family : Rc_family_d I Y S D d.val t G) : M.mem t G := by
   have en := ext.native_l I source.2.1
-  obtain_dep ⟨f, ff, diagonal⟩ := sc_identity_raw_l hZF hω source theory en d
+  obtain_dep ⟨f, ff, diagonal⟩ := fillₛ sc_identity_raw_l via [d]
   apply (family t).mpr
-  refine ⟨ft, f.val, (rf_fun_native_l I source.2.1 en d f).mpr ⟨d, ff⟩, ?_⟩
+  refine ⟨ft, f.val, (fillₛ rf_fun_native_l .. en d f).mpr ⟨d, ff⟩, ?_⟩
   intro s x y hsx
-  have fx := (rf_val_native_l I source.2.1 en ⟨x, (ft.bound_l hsx).2⟩ ⟨x, (ft.bound_l hsx).2⟩ f).mpr
+  have fx := (fillₛ rf_val_native_l .. en ⟨x, (ft.bound_l hsx).2⟩ ⟨x, (ft.bound_l hsx).2⟩ f).mpr
     (diagonal ⟨x, (ft.bound_l hsx).2⟩ (domain s x hsx))
   constructor
   · intro hsy
     have eq := (fn0_function_l (ZF.modelsKP hZF) ft).1.2 s y x hsy hsx
     exact eq.symm ▸ fx
   · intro val
-    have eq := ((rf_fun_native_l I source.2.1 en d f).mpr ⟨d, ff⟩).unique_l I ext val fx
+    have eq := ((fillₛ rf_fun_native_l .. en d f).mpr ⟨d, ff⟩).unique_l I ext val fx
     exact eq.symm ▸ hsx
 
 theoremₛ rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v F}
@@ -52,11 +52,11 @@ theoremₛ rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v
   obtain_dep ⟨_, i, fi, gi⟩ := (family t).mp ht
   obtain_dep ⟨fk, k', fk', gk⟩ := (family k).mp hk
   let ρ : Env (smdl_structure_l I (R := W) target.2.1) 3 :=
-    ⟨Fin.cases ⟨a, hj.1.1.output_mem_of_pairMember hAa⟩
-      (Fin.cases ⟨v, hj.1.1.output_mem_of_pairMember hBv⟩ (fun _ => ⟨F, hj.1.1.output_mem_of_pairMember hKF⟩)),
-      fun _ => ⟨F, hj.1.1.output_mem_of_pairMember hKF⟩⟩
+    ⟨Fin.cases ⟨a, by chaseₛ⟩
+      (Fin.cases ⟨v, by chaseₛ⟩ (fun _ => ⟨F, by chaseₛ⟩)),
+      fun _ => ⟨F, by chaseₛ⟩⟩
   have los := rc_formula_image_l hZF hω source ext theory d uniform ft domain hP hU family model target hj
-    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (rd_entry0_m .newest (.bound 1) (.bound 2)) (by closedₛ)
     (Fin.cases i (Fin.cases f (fun _ => k'))) (Fin.cases t (Fin.cases g (fun _ => k)))
     (Fin.cases fi (Fin.cases ff (fun _ => fk'))) (Fin.cases ht (Fin.cases hg (fun _ => hk)))
     (Fin.cases gi (Fin.cases graph (fun _ => gk))) ρ
@@ -65,7 +65,7 @@ theoremₛ rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v
   intro s hs η entries
   have eq := (fn0_function_l (ZF.modelsKP hZF) fk).1.2 s (η.bound 2).val f (entries 2) (constant s hs)
   have fv := (graph s (η.bound 0).val (η.bound 1).val (entries 0)).mp (entries 1)
-  have val := (rf_val_native_l I source.2.1 en (η.bound 0) (η.bound 1) ⟨f, ff.mem_l I⟩).mp fv
+  have val := (fillₛ rf_val_native_l .. en (η.bound 0) (η.bound 1) ⟨f, ff.mem_l I⟩).mp fv
   have ef : (⟨f, ff.mem_l I⟩ : (smdl_structure_l I (R := S) source.2.1).Domain) = η.bound 2 := Subtype.ext eq.symm
   apply (rd_entry0_sat_l en ..).mpr
   change Rd_entry_d (η.bound 0) (η.bound 1) (η.bound 2)

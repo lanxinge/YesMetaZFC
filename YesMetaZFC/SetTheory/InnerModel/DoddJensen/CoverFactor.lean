@@ -41,7 +41,7 @@ theoremₛ factor_reserve_l (inf : M.IsInfiniteCardinal I ω μ) :
   obtainₛ Q, b := ⟪P ∪ {V}⟫
   obtainₛ R, c := ⟪Q ∪ {j}⟫
   have om := ZF.exists_inclusionInjection Z I (source := o) (target := μ) (fun i io => (empty i io).elim)
-  have sm := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf om a) b
+  haveₛ sm := ZF.infinite_insert_l via [Z, ZF.infinite_insert_l I Z hw inf om a]
   refine ⟨R, ZF.infinite_insert_l I Z hw inf sm c, ?_⟩
   intro ν ξ N p L Ψ h hit
   have n := h.toLr_map_d
@@ -62,7 +62,7 @@ variable (q : Dj_factor_d k B j N p f)
 include g h q
 
 theoremₛ at_l {x y z} (xz : Rd_entry_d x z j) (yz : Rd_entry_d y z p) : Rd_entry_d x y f := by
-  obtain_dep ⟨w, _, xw⟩ := q.map.1.2.2 x (g.toLr_map_d.src_l xz)
+  chaseₛ [q.map, (g.toLr_map_d.src_l xz)] at x as ⟨w, _, xw⟩
   obtain_dep ⟨u, wu⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xw)
   have eq := g.toLr_map_d.unique_l (q.commute xw wu) xz
   have wy := h.toLr_map_d.inj_l (eq ▸ wu) yz
@@ -78,7 +78,7 @@ theoremₛ critical_l :
 
 theoremₛ core_l {x y} (xa : M.mem x A) (xy : Rd_entry_d x y f) : Dj_core_d k ω y := by
   obtain_dep ⟨z, yz⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
-  exact h.pull _ _ yz (g.target x z xa (q.commute xy yz))
+  balance [h.pull, g.target, q.commute]
 
 include hw in
 theoremₛ filter_l (u : Ed_filter_d I j κ κ U) : Ed_filter_d I f κ κ U := by
@@ -87,7 +87,7 @@ theoremₛ filter_l (u : Ed_filter_d I j κ κ U) : Ed_filter_d I f κ κ U := b
   have kk := q.point κ (g.toLr_map_d.src_l g.move)
   constructor
   · rintro ⟨z, xz, kz⟩
-    obtain_dep ⟨y, _, xy⟩ := q.map.1.2.2 x (g.toLr_map_d.src_l xz)
+    chaseₛ [q.map, (g.toLr_map_d.src_l xz)] at x as ⟨y, _, xy⟩
     obtain_dep ⟨w, yw⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
     exact ⟨y, xy, (h.toLr_map_d.mem_l Z hw kk yw).mpr (g.toLr_map_d.unique_l xz (q.commute xy yw) ▸ kz)⟩
   · rintro ⟨y, xy, ky⟩

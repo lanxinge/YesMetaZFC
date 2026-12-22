@@ -31,7 +31,7 @@ theoremₛ image_kpair_pull_l {p} {x y} (pair : KPair_d N (j p) x y) :
 theoremₛ image_kpair_iff_l {p a b} :
     KPair_d M p a b ↔ KPair_d N (j p) (j a) (j b) := by
   refine ⟨image_kpair_l j full,fun pair => ?_⟩
-  obtain_dep ⟨x,y,xy,xa,yb⟩ := image_kpair_pull_l hM hN j inj full pair
+  obtain_dep ⟨x,y,xy,xa,yb⟩ := fillₛ image_kpair_pull_l via []
   exact inj xa ▸ inj yb ▸ xy
 
 /-- 原集合的关系条目必有原坐标；集合本身不必预先证明为关系。 -/
@@ -39,26 +39,25 @@ theoremₛ image_entry_pull_l {F} {a b} (edge : Entry_d N a b (j F)) :
     ∃ x y, Entry_d M x y F ∧ j x = a ∧ j y = b := by
   obtain_dep ⟨p,pair,hp⟩ := edge
   obtain ⟨q,hq,rfl⟩ := (full F p).mp hp
-  balance via [image_kpair_pull_l hM hN j inj full pair]
+  balance via [(fillₛ image_kpair_pull_l via [])]
 
 theoremₛ image_successor_iff_l {a b} : M.SuccessorOf a b ↔ N.SuccessorOf (j a) (j b) := by
   refine ⟨by balance [image_successor_l, hM.1] ,fun h => ?_⟩
   obtainₛ c, succ := ⟪succₛ(b)⟫
   have eq := inj ((image_successor_l (hEN := hN) j inj full hM.1 succ).eq hN h)
-  exact eq ▸ succ
+  balance [eq]
 
 theoremₛ image_cond_order_l {B R z} (O : Cond_order_d M B R z) :
     Cond_order_d N (j B) (j R) (j z) := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   constructor
   · intro p hp
-    obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
-    balance [Iff.mp, entry, O.refl]
+    balance [Iff.mp, entry, O.refl] via [(full B p).mp hp]
   · intro p q r hp hq hr pq qr
     obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full B q).mp hq
     obtain ⟨c,hc,rfl⟩ := (full B r).mp hr
-    exact (entry a c R).mp (O.trans a b c ha hb hc ((entry a b R).mpr pq) ((entry b c R).mpr qr))
+    balance [O.trans]
   · intro p hp pz
     obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
     exact congrArg j (O.zero a ha ((entry a z R).mpr pz))
@@ -94,7 +93,7 @@ theoremₛ image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t}
     · intro y hy
       obtain ⟨c,hc,rfl⟩ := (full a y).mp hy
       obtain_dep ⟨r,cr⟩ := children c hc
-      exact ⟨e r,(edge c r F).mp cr⟩
+      balance via []
     · intro hp
       obtain ⟨q,hq,rfl⟩ := (full s p).mp hp
       obtain_dep ⟨c,r,hc,cr,pair⟩ := (members q).mp hq
@@ -139,13 +138,13 @@ theoremₛ Generic_d.ground_pull_l (hM : M.Models KP) (hN : Extensional N)
     and_congr (image_member_l e inj full).symm (and_congr (not_congr inj.eq_iff.symm) (edge a c R))
   refine ⟨fun p hp => ⟨(image_member_l e inj full).mp (generic.proper (e p) hp).1,
     fun eq => (generic.proper (e p) hp).2 (congrArg e eq)⟩,?_,?_,?_,?_⟩
-  · obtain_dep ⟨p,hp⟩ := generic.inhabited
+  · obtainₛ p from generic.inhabited
     obtain ⟨q,_,rfl⟩ := (full B p).mp (generic.proper p hp).1
     exact ⟨q,hp⟩
   · intro p q hp hq pq
-    exact generic.upward (e p) (e q) hp ((image_member_l e inj full).mpr hq) ((edge p q R).mp pq)
+    exact fillₛ generic.upward .. hp ((image_member_l e inj full).mpr hq) ((edge p q R).mp pq)
   · intro p q hp hq
-    obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed (e p) (e q) hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := fillₛ generic.directed .. hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (generic.proper r hr).1
     exact ⟨s,hr,(edge s p R).mpr rp,(edge s q R).mpr rq⟩
   · intro p hp D dense
@@ -188,14 +187,14 @@ theoremₛ Miso_over_d.check_step_l (O : Cond_order_d M B R z) (L : Cond_order_d
         (extension_l D (preserves_zf_l L hM generic) (k P) (k T) (k v) (Em_generic_d k K))
         (fun a => Gval_d E (j P) (j T) (j v) (Em_generic_d j K) (j a))
         (fun a => Gval_d D (k P) (k T) (k v) (Em_generic_d k K) (k a)) := by
-  obtain_dep ⟨c,hc⟩ := generic.inhabited
+  obtainₛ c from generic.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l L hM generic hc
   obtain_dep ⟨f,fm,fi,fs,over⟩ := iso
   have square : Miso_over_d E D (fun x y => j x = y) (fun x y => k x = y) :=
     ⟨f,fm,fi,fs,fun x y => (gval_check_map_l O hM small hb j checks x y).symm.trans
       ((over x y).trans (gval_check_map_l L hM generic hc k kc x (f y)))⟩
-  have hE := preserves_zf_l O hM small
-  have hD := preserves_zf_l L hM generic
+  haveₛ hE := preserves_zf_l via [O]
+  haveₛ hD := preserves_zf_l via [L]
   have ord := image_cond_order_l (ZF.modelsKP hM) hE.1 j ji jf U
   exact_pack ⟨c,hc,k,ki,kf,kc,square.iterate_l hE hD ord big⟩
 
@@ -220,10 +219,10 @@ theoremₛ image_ck_bound_l (hM : M.Models ZF) (hN : N.Models ZF)
     obtain ⟨q,hq,rfl⟩ := (full t v).mp hv
     obtain_dep ⟨s,p,d,pair,hp,hd,check⟩ := bound q hq
     exact_pack ⟨e s,e p,e d,image_kpair_l e full pair,(image_member_l e inj full).mpr hp,
-      (image_member_l e inj full).mpr hd,image_check_l e inj full (ZF.modelsKP hM) hN.1 check⟩
+      (image_member_l e inj full).mpr hd,(fillₛ image_check_l via [ZF.modelsKP hM, hN.1])⟩
   · intro bound v hv
     obtain_dep ⟨s,p,d,pair,hp,hd,check⟩ := bound (e v) ((image_member_l e inj full).mpr hv)
-    obtain_dep ⟨s₀,p₀,pair₀,es,ep⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 e inj full pair
+    obtain_dep ⟨s₀,p₀,pair₀,es,ep⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
     obtain ⟨d₀,hd₀,rfl⟩ := (full D d).mp hd
     exact_pack ⟨s₀,p₀,d₀,pair₀,(image_member_l e inj full).mp (ep.symm ▸ hp),hd₀,
       (image_check_iff_l e inj full hM hN b d₀ s₀).mpr (es.symm ▸ check)⟩

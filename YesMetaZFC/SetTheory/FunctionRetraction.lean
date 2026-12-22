@@ -19,7 +19,7 @@ theoremₛ injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
   case total =>
     intro i _
     by_cases h : ∃ y, M.PairMember I y i G
-    · obtain ⟨y, hy⟩ := h
+    · obtainₛ y from h
       exact ⟨y, (Or.inl hy)⟩
     · exact ⟨a, (Or.inr ⟨h, rfl⟩)⟩
   case unique =>
@@ -28,11 +28,11 @@ theoremₛ injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
     · balance [hG.2]
     · exact (hy.1 ⟨x, hx⟩).elim
     · exact (hx.1 ⟨y, hy⟩).elim
-    · exact hx.2.trans hy.2.symm
+    · balance [hx.2.trans]
   case bound =>
     intro i x _ hx
-    exact hx.elim (fun hx => hXZ x (hG.1.input_mem_of_pairMember hx)) (fun hx => hx.2.symm ▸ ha)
+    exact hx.elim (fun hx => hXZ x (by chaseₛ)) (fun hx => hx.2.symm ▸ ha)
   exact ⟨F, hF, fun x i hxi => (hf i x).mpr
-    ⟨hG.1.output_mem_of_pairMember hxi, (Or.inl hxi)⟩⟩
+    ⟨by chaseₛ, (Or.inl hxi)⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

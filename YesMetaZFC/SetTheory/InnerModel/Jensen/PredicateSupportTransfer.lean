@@ -16,11 +16,11 @@ theoremₛ Spred_s0map_d.mark_l (k : M.Models KP) {c R X A d S Y B j x y}
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (xy : Rd_entry_d x y j) :
     M.mem x A ↔ M.mem y B := by
   let I := kp_pair_l k
-  let a : {z // M.mem z X} := ⟨x,f.inject.1.input_mem_of_pairMember xy⟩
-  let b : {z // M.mem z Y} := ⟨y,f.inject.1.output_mem_of_pairMember xy⟩
+  let a : {z // M.mem z X} := ⟨x,by chaseₛ⟩
+  let b : {z // M.mem z Y} := ⟨y,by chaseₛ⟩
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 1 := ⟨fun _ => a,fun _ => a⟩
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => b,fun _ => b⟩
-  let p : Formula 1 1 := .mem .newest .newest
+  let p := class! ⟪x | x ∈ x⟫
   have pc : p.FreeClosed := ⟨rfl,rfl⟩
   have h := f.source p pc (.predicate _) ρ η (fun _ => xy)
   change Formula.satisfies ρ (.mem .newest .newest) ↔ Formula.satisfies η (.mem .newest .newest) at h
@@ -65,8 +65,8 @@ theoremₛ Ra_nr_d.forward_l (k) {c R X A d S Y B j P P' N N'}
     {v v'} (vv pp nn) {o}
     (h : Ra_nr_d k o X A P N v) : Ra_nr_d k o Y B P' N' v' := by
   obtain_dep ⟨U,ux,F,fx,pair,w,wx,mark,cert⟩ := h
-  obtain_dep ⟨U',uy,uu⟩ := f.inject.1.2.2 U ux
-  obtain_dep ⟨F',fy,ff⟩ := f.inject.1.2.2 F fx
+  chaseₛ [f.inject] at U as ⟨U',uy,uu⟩
+  chaseₛ [f.inject] at F as ⟨F',fy,ff⟩
   have row l := f.inject.1.2.2 (w l) (wx l)
   let w' l := Classical.choose (row l)
   have wy l := (Classical.choose_spec (row l)).1
@@ -110,7 +110,7 @@ theoremₛ Spred_s0map_d.low_image_l (Z) {ω B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c�
   have read y : Formula.satisfies (η y) φ ↔ M.IsOrdinal y := KP.ord0_sat_l k (η y) .newest
   have cp : φ.FreeClosed := KP.ord0_m_freeClosed _ rfl
   have law := f.base_l I k s₀ s₁ tr₀ tr (KP.ord0_delta_l _) cp (η x) (η y) (fun _ => xy)
-  exact (ht y).mpr ⟨f.inject.1.output_mem_of_pairMember xy,(read y).mp (law.mp ((read x).mpr (o₀.mem (pr x hx))))⟩
+  exact (ht y).mpr ⟨by chaseₛ,(read y).mp (law.mp ((read x).mpr (o₀.mem (pr x hx))))⟩
 
 /-- 有界嵌入下的两种查询都可回读。低层自行构造查询行，固定程序由 Vω 的逐点固定得到。 -/
 theoremₛ Ra_nq_d.pullback_query_l (Z)
@@ -128,7 +128,7 @@ theoremₛ Ra_nq_d.pullback_query_l (Z)
   have ow := hw.isOrdinal k
   have tr₀ := ja_value_trans_l K₀ h₀
   have cl₀ := (ja_value_closed_l K₀ ob h₀).1
-  have ωρ₀ := ra_limit_omega_l Z hw lim₀
+  haveₛ ωρ₀ := ra_limit_omega_l via []
   have low : M.MemberSubset ρ₀ B₀ := fun x hx => ((ht₀ x).mp hx).1
   have nat : M.MemberSubset ω B₀ := fun x hx => low x (ωρ₀ x hx)
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ow
@@ -137,11 +137,11 @@ theoremₛ Ra_nq_d.pullback_query_l (Z)
   have vv l := fixed (v o l) (par l)
   obtain_dep ⟨fp',pr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht pp fp pr
   obtain_dep ⟨fo',orr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht oo fo orr
-  have opposite := h.decisions o (f.inject.1.output_mem_of_pairMember pp) (f.inject.1.output_mem_of_pairMember oo) fp' fo' pr' orr'
+  have opposite := h.decisions o (by chaseₛ) (by chaseₛ) fp' fo' pr' orr'
   have push {t : Bool} := Ra_nr_d.forward_l k s₀ s₁ f tr₀ tr vv pp oo (o := t)
   refine ⟨push,fun ht => ?_⟩
   obtain_dep ⟨t,w⟩ := ja_nr_decide_l Z hw ob h₀ lim₀ nat low (h.codes o)
-    (f.inject.1.input_mem_of_pairMember pp) (f.inject.1.input_mem_of_pairMember oo) fp fo pr orr
+    (by chaseₛ) (by chaseₛ) fp fo pr orr
   cases sign <;> cases t
   · exact w
   · exact (opposite.mp ht (push w)).elim

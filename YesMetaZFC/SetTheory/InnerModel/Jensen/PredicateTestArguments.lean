@@ -18,7 +18,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
   (g : Ra_grade_d k ω A X L n G H)
 include hw oa lev amen well hs g
 
-theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
+theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d}
     (v f : Fin d → M.Domain) (vb : ∀ j, M.mem (v j) b) (inj : Function.Injective v)
     (fx : ∀ j, M.mem (f j) X) :
     ∃ p, M.mem p X ∧ ∀ x, M.mem x X → ∀ e : Fin d → M.Domain,
@@ -29,7 +29,7 @@ theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
   have bx := ja_nat_subset_l Z hw lev ux b bw
   induction d with
   | zero =>
-    obtainₛ s,sn,_ := ⟪b ↦ u⟫ using I via ux
+    obtainₛ s,sn,_ := ⟪b ↦ u⟫ using I
     obtain_dep ⟨p,px,con⟩ := t.const_l k (rd_finite_seq_mem_l Z hw t.closed ux bw sn)
     exact ⟨p,px,fun _ h _ _ => ⟨s,con h,sn,fun i => i.elim0⟩⟩
   | succ d ih =>
@@ -37,7 +37,7 @@ theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
       (fun _ => vb _) (fun _ _ h => Fin.succ_inj.mp (inj h)) (fun _ => fx _)
     obtain_dep ⟨a,ax,pair⟩ := t.pair_l k (fx 0) px
     obtain_dep ⟨r,rx,tag⟩ := t.prefix_l k (t.trans b bx (v 0) (vb 0)) ax
-    obtain_dep ⟨w,wx,update⟩ := g.update_l Z hw oa lev amen well hs
+    obtain_dep ⟨w,wx,update⟩ := fillₛ g.update_l via []
     obtain_dep ⟨q,qx,comp⟩ := t.comp_l k rx wx
     refine ⟨q,qx,fun x xx e vals => ?_⟩
     obtain_dep ⟨s,ps,sn,args⟩ := prev x xx (fun j => e j.succ) (fun j => vals j.succ)
@@ -50,8 +50,8 @@ theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
     exact fun j => (step.2 _ _).mpr (.inr ⟨fun eq => Fin.succ_ne_zero j (inj eq),args j⟩)
 
 /-- 给出所有形参的计算项后，同时得到见证的存在测试和见证本身。 -/
-theoremₛ Ra_grade_d.select_l {d : Nat} (f : Fin d → M.Domain) (fx : ∀ j, M.mem (f j) X)
-    {φ : Formula 1 (d+1)} (pr : Pr_sigma1_d φ) (closed : φ.FreeClosed) :
+theoremₛ Ra_grade_d.select_l .. (f fx)
+    {φ} (pr : Pr_sigma1_d φ) (closed : φ.FreeClosed) :
     let N := smdl_structure_l I (R := R) hs.1.2.1
     ∃ p q, M.mem p X ∧ M.mem q X ∧ ∀ x, M.mem x X → ∀ ρ : Env N d,
       (∀ j, Ra_tm_d k X G (f j) x (ρ.bound j).val) →
@@ -62,7 +62,7 @@ theoremₛ Ra_grade_d.select_l {d : Nat} (f : Fin d → M.Domain) (fx : ∀ j, M
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨u,ux⟩ := t.nonempty
   let w : N.Domain := ⟨u,ux⟩
-  obtain_dep ⟨a,m,F,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr closed
+  obtain_dep ⟨a,m,F,r,v,ha,num,compile⟩ := fillₛ pr_s1_code_l via [I]
   obtain_dep ⟨b,nb⟩ := num_exists_l k (d+1)
   have bw := num_mem_l Z.1 hw nb
   have vb (i : Fin (d+1)) := num_lt_l Z.1 (num i) nb i.isLt
@@ -75,7 +75,7 @@ theoremₛ Ra_grade_d.select_l {d : Nat} (f : Fin d → M.Domain) (fx : ∀ j, M
   obtain_dep ⟨u₁,h₁,pad⟩ := t.prefix_l k ix zx
   obtain_dep ⟨u₂,h₂,code⟩ := t.prefix_l k ax h₁
   obtain_dep ⟨u₃,h₃,pack⟩ := t.prefix_l k ux h₂
-  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev amen well hs
+  obtain_dep ⟨j,jx,ask⟩ := fillₛ g.native_l via []
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k h₃ jx
   obtain_dep ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨p,q,px,qx,fun x xx ρ vals => ?_⟩

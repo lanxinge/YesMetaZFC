@@ -28,8 +28,8 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro x hx
       exact ⟨hx.1, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hx.1)⟩
-    · obtain_dep ⟨a, ha⟩ := hH.inhabited
-      balance via [(two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1]
+    · obtainₛ a from hH.inhabited
+      balance via [(fillₛ two_step_fiber_l via [a]).mp (hH.proper a ha).1]
     · rintro x y ⟨hx, p, s, a, hxp, hp, hs, ha⟩ hy hxy
       obtain_dep ⟨q, t, hyq, htW, hqb, htm⟩ := (h.conditions y).mp hy
       obtain_dep ⟨hpq, hst⟩ := (two_step_le_l h hx hy hxp hyq).mp hxy
@@ -44,8 +44,8 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
         hx hy hxp hyq hp hq hs ht (hH.proper v hv).1 hva hvc
       exact ⟨j, ⟨hjx.1, r, u, v, hjr, hr, hu, hv⟩, hjx.2.2, hjy.2.2⟩
     · rintro x ⟨hx, p, s, a, hxp, hp, hs, ha⟩ D' hd
-      obtain_dep ⟨F, hF⟩ := two_step_image_l O hZF hU h D'
-      have hFD := two_step_image_dense_l O hZF hU h L hA hT hF hx hxp hp hs hd
+      obtainₛ F from two_step_image_l O hZF hU h D'
+      haveₛ hFD := two_step_image_dense_l via []
       have hE := preserves_zf_l O hZF hU
       obtain_dep ⟨v, hv, hvF⟩ := hH.meets a ha F (fun t ht => by
         obtain_dep ⟨w, hwQ, hwt, hwF⟩ := hFD t ⟨ht.1, ht.2.2⟩
@@ -55,11 +55,10 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
   · intro q
     constructor
     · rintro ⟨hq, x, p, s, ⟨hx, r, t, a, hxr, hr, _, _⟩, hxp, hpq⟩
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hxp hxr
-      balance [hU.upward]
+      balance [hU.upward] via [kpair_injective_l M hxp hxr]
     · intro hq
-      obtain_dep ⟨a, ha⟩ := hH.inhabited
-      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1
+      obtainₛ a from hH.inhabited
+      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [a]).mp (hH.proper a ha).1
       obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
       have hr' := hU.proper r hr
       obtain_dep ⟨y, hyr, hyx⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hx hxp ⟨hr'.1, hr'.2, hrp⟩
@@ -68,9 +67,9 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
     constructor
     · intro hq
       have hqQ := (hH.proper q hq).1
-      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA q).mp hqQ
+      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [q]).mp hqQ
       have hqq := (rel_force_truth_l O hZF hU hs hs hT).mp
-        ⟨p, hp, ((two_step_le_l h hx hx hxp hxp).mp (L.refl x hx)).2⟩
+        ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
       exact_pack ⟨hqQ, x, p, s, q, ⟨hx, p, s, q, hxp, hp, hs, hq⟩, hxp, hs, hqq⟩
     · rintro ⟨hqQ, x, p, s, a, ⟨_, r, t, c, hxr, _, ht, hc⟩, hxp, hs, haq⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hxp hxr

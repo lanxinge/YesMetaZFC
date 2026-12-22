@@ -65,7 +65,7 @@ theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M
   have sub {U U' s s'} (h : Ra_ns_arg_d U n l F P s j) (g : Ra_ns_arg_d U' n l F P s' j)
       {u x} (ux : Rd_entry_d u x s) : Rd_entry_d u x s' := by
     obtain ⟨un,xU⟩ := h.2.2.1.bound_l ux
-    obtain_dep ⟨y,yU,uy⟩ := g.2.2.1.2.1 u un
+    chaseₛ [g.2.2.1] at u as ⟨y,yU,uy⟩
     exact f.2 u y x (g.2.2.2.2 u un y yU uy) (h.2.2.2.2 u un x xU ux) ▸ uy
   chaseₛ [hf.2.2, Z, hg.2.2]
 
@@ -111,8 +111,8 @@ theoremₛ ja_ns_exists_l (Z) {ω A α B ρ a m D r i n s} (hw)
   obtain_dep ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl fs (ωρ j jw)
   obtain_dep ⟨U,P,uB,pB,fin,small,code⟩ := ja_is_exists_l Z hw oa hB lim nat low lw fF
   have aB := rd_sformula_mem_l Z hw cl nat ha
-  have s'B := rd_finite_seq_mem_l Z hw cl (nat n nw) nw (fs.mono_target_l I low)
-  have fB := rd_finite_seq_mem_l Z hw cl (nat l lw) lw (fF.mono_target_l I low)
+  haveₛ s'B := rd_finite_seq_mem_l via [nat n nw, fs.mono_target_l I low]
+  haveₛ fB := rd_finite_seq_mem_l via [nat l lw, fF.mono_target_l I low]
   have dB := (ha.1.mem_l M tr aB).1
   have rB := (ha.1.mem_l M tr aB).2
   have finite {Y} (sub : M.MemberSubset Y m) : M.mem Y B := rd_finite_mem_l Z hw cl aB

@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ep_comparison_d (hZF : M.Models ZF) (ω X R j Y q c C V : M.Domain) : Prop :=
+noncomputable defₛ Ep_comparison_d (hZF : M.Models ZF) (ω X R j Y q c C V : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ b d N W i k, Smem_d I b X R ∧ Smem_d I d N W ∧ M.TransitiveSet N ∧ Smap_d I ω b d X N i ∧
     M.IsSetInjectionFromTo I k N Y ∧
@@ -20,7 +20,7 @@ noncomputable def Ep_comparison_d (hZF : M.Models ZF) (ω X R j Y q c C V : M.Do
     (∀ x y z, Rd_entry_d x y i → (Rd_entry_d y z k ↔ Rd_entry_d x z j)) ∧
     Ep_realizer_d hZF ω X q b c C V d N i
 
-theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
+theoremₛ ep_comparison_l (hZF) {ω X A Y B j R q c C V}
     (hω : M.IsOmega ω) (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (collapse : Ep_collapse_d hZF ω X R q c C V) (factor : Ee_factor_d hZF j Y q C V) :
@@ -38,10 +38,10 @@ theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
     obtain_dep ⟨u, a, D, f, Q, hQ, hf, hs, hfD, hu, huE⟩ := constants x E hxE
     constructor
     · intro hEy
-      obtain_dep ⟨z, _, hxz⟩ := hj.2.2 x (ht.1.1.input_mem_of_pairMember hxE)
+      chaseₛ [hj, (ht.1.1.input_mem_of_pairMember hxE)] at x as ⟨z, _, hxz⟩
       exact (ed_constant_value_l hZF hω h hX hY hQ hf hs hxz (any u a D f E y huE hu hfD hEy)).symm ▸ hxz
     · intro hxy
-      obtain_dep ⟨z, _, hEz⟩ := hg.1.2.2 E (ht.1.1.output_mem_of_pairMember hxE)
+      chaseₛ [hg] at E as ⟨z, _, hEz⟩
       exact ed_constant_value_l hZF hω h hX hY hQ hf hs hxy (any u a D f E z huE hu hfD hEz) ▸ hEz
   refine_pack ⟨b, d, N, W, i, k, hm, hd, hn, hi, inj, ?_, ?_, ?_, t, e, ht, constants, wc, bij, he, is⟩
   · intro x y u v hx hy
@@ -55,7 +55,7 @@ theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
       obtain_dep ⟨_, E, _, hEy⟩ := (ks z y).mp hzy
       balance via [gs]
     · rintro ⟨E, u, hE, hu, value⟩
-      obtain_dep ⟨z, hz, hEz⟩ := bij.1.1.2.2 E hE
+      chaseₛ [bij] at E as ⟨z, hz, hEz⟩
       exact ⟨z, (ks z y).mpr ⟨hz, E, (inverse E z).mpr hEz, (gs E y).mpr ⟨hE, u, hu, value⟩⟩⟩
   · chaseₛ
 
@@ -71,7 +71,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ep_length_d (hZF : M.Models ZF) (ω κ L X R j Y q c C V : M.Domain) : Prop :=
+noncomputable defₛ Ep_length_d (hZF : M.Models ZF) (ω κ L X R j Y q c C V : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ b d N W i k κ', Smem_d I b X R ∧ Smem_d I d N W ∧ M.TransitiveSet N ∧ Smap_d I ω b d X N i ∧
     M.IsSetInjectionFromTo I k N Y ∧
@@ -81,7 +81,7 @@ noncomputable def Ep_length_d (hZF : M.Models ZF) (ω κ L X R j Y q c C V : M.D
     M.MemberSubset L N ∧ (∀ α, M.mem α L → Rd_entry_d α α k) ∧ Wd_crit_d I X i κ κ' ∧ M.MemberSubset L κ' ∧
     Ep_realizer_d hZF ω X q b c C V d N i
 
-theoremₛ ep_length_l (hZF : M.Models ZF) {ω X R j Y q c C V κ k L}
+theoremₛ ep_length_l (hZF) {ω X R j Y q c C V κ k L}
     (comparison : Ep_comparison_d hZF ω X R j Y q c C V)
     (hX : M.TransitiveSet X)
     (hc : Wd_crit_d (kp_pair_l (ZF.modelsKP hZF)) X j κ k)
@@ -90,13 +90,13 @@ theoremₛ ep_length_l (hZF : M.Models ZF) {ω X R j Y q c C V κ k L}
     Ep_length_d hZF ω κ L X R j Y q c C V := by
   obtain_dep ⟨b, d, N, W, i, e, hm, hn, ht, hi, he, rel, range, triangle, realizer⟩ := comparison
   obtain ⟨hLN, fixed⟩ := mem_embedding_fixed_l hZF ht he rel hL.transitive (fun α hα => (range α).mpr (cover α hα))
-  obtain_dep ⟨κ', _, hiκ⟩ := hi.1.1.2.2 κ hc.source
+  chaseₛ [hi.1, hc.source] at κ as ⟨κ', _, hiκ⟩
   have heκ := (triangle κ κ' k hiκ).mpr hc.image
-  have hκ' := mem_embedding_ordinal_l (ZF.modelsKP hZF) ht he rel heκ hc.ordinal_image
+  haveₛ hκ' := mem_embedding_ordinal_l via [he, hc.ordinal_image]
   have crit : Wd_crit_d (kp_pair_l (ZF.modelsKP hZF)) X i κ κ' := by
     refine_pack ⟨hc.ordinal, hc.source, hκ', hiκ, fun eq => ?_, fun α hα => ?_⟩
     · exact hc.moved (he.1.1.2 κ κ k (fixed κ hκL) (eq.symm ▸ heκ))
-    · obtain_dep ⟨β, _, hiα⟩ := hi.1.1.2.2 α (hX κ hc.source α hα)
+    · chaseₛ [hi.1, (hX κ hc.source α hα)] at α as ⟨β, _, hiα⟩
       have hβα := (triangle α β α hiα).mpr (hc.fixed α hα)
       exact he.2 β α α hβα (fixed α (hL.transitive κ hκL α hα)) ▸ hiα
   exact_pack ⟨b, d, N, W, i, e, κ', hm, hn, ht, hi, he, rel, range, triangle, hLN, fixed, crit,

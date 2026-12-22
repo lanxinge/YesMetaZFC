@@ -15,7 +15,7 @@ open ObjectHorn ObjectTermSyntax
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def constantRule (tag : Nat) : Rule where
+noncomputable defₛ constantRule (tag : Nat) : Rule where
   arity := 2
   head := node 4 [.var 0, .var 1, node tag []]
 
@@ -29,12 +29,12 @@ noncomputable def equalityRule : Rule where
   head := node 4 [.var 0, .var 1, node 3 [.var 2, .var 3]]
   premises := [node 0 [.var 0, .var 1, .var 2] , node 0 [.var 0, .var 1, .var 3]]
 
-noncomputable def unaryRule (tag : Nat) (binder : Bool) : Rule where
+noncomputable defₛ unaryRule (tag) (binder : Bool) : Rule where
   arity := 3
   head := node 4 [.var 0, .var 1, node tag [.var 2]]
   premises := [node 4 [if binder then .succ (.var 0) else .var 0, .var 1, .var 2]]
 
-noncomputable def binaryRule (tag : Nat) : Rule where
+noncomputable defₛ binaryRule (tag) : Rule where
   arity := 4
   head := node 4 [.var 0, .var 1, node tag [.var 2, .var 3]]
   premises := [node 4 [.var 0, .var 1, .var 2] , node 4 [.var 0, .var 1, .var 3]]
@@ -84,12 +84,12 @@ noncomputable def Row.fields {α : Type u} : Row α → List α
   | .arguments b f count input => [b, f, count, input]
 noncomputable def Row.input {α : Type u} : Row α → α
   | .term _ _ input | .arguments _ _ _ input | .formula _ _ input => input
-noncomputable def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α → Row β
+noncomputable defₛ Row.map {α : Type u} {β : Type v} (f : α → β) : Row α → Row β
   | .term b c input => .term (f b) (f c) (f input)
   | .arguments b c count input => .arguments (f b) (f c) (f count) (f input)
   | .formula b c input => .formula (f b) (f c) (f input)
 
-@[simp] theoremₛ Row.map_tag {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
+@[simp] theoremₛ Row.map_tag .. (f) (row : Row α) :
     (row.map f).tag = row.tag := by cases row <;> rfl
 @[simp] theoremₛ Row.map_fields .. (f row) :
     (row.map f).fields = row.fields.map f := by cases row <;> rfl
@@ -98,18 +98,18 @@ noncomputable def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α �
 theoremₛ Row.input_mem .. (row) : row.input ∈ row.fields := by
   cases row <;> simp [Row.input, Row.fields]
 
-noncomputable def Row.expr {n : Nat} (row : Row (Expr n)) : Expr n := .node (.literal row.tag) row.fields
+noncomputable defₛ Row.expr {n} (row : Row (Expr n)) : Expr n := .node (.literal row.tag) row.fields
 
 /-- 每个递归输入都出现在头输入最外层后继的内部，因此严格小于头输入。 -/
-noncomputable def Below {n : Nat} (child parent : Expr n) : Prop :=
+noncomputable defₛ Below {n} (child parent : Expr n) : Prop :=
   ∃ index body, child = .var index ∧ parent = .succ body ∧ index ∈ body.variables
 
-noncomputable def Ranked (rule : Rule) : Prop :=
+noncomputable defₛ Ranked (rule : Rule) : Prop :=
   ∃ head : Row (Expr rule.arity), head.expr = rule.head ∧
     ∀ premise ∈ rule.premises, ∃ child : Row (Expr rule.arity),
       child.expr = premise ∧ Below child.input head.input
 
-theoremₛ ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Ranked rule := by
+theoremₛ ranked (rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Ranked rule := by
   simp only [ObjectFormulaSyntax.rules, termRules, argumentRules, formulaRules,
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with (((rfl | rfl) | hRule) | rfl | rfl) |
@@ -138,7 +138,7 @@ theoremₛ ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : R
       first | exact List.mem_cons_self | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
 
 /-- 同一份行形状证据同时给出外部检查器和内部反射所需的下降。 -/
-theorem Row.rank_eval {n : Nat} (row : Row (Expr n)) (v : Fin n → Nat) :
+theoremₛ Row.rank_eval {n} (row) (v : Fin n → Nat) :
     ObjectFormulaSyntax.rank (row.expr.eval v) = row.input.eval v := by
   cases row <;> simp [Row.expr, Row.tag, Row.fields, Row.input, Expr.eval]
 
@@ -159,9 +159,9 @@ theoremₛ descending : Descending rules rank := by
   exact Nat.lt_succ_of_le (body.variable_le v hm)
 
 /-- 检查器覆盖所有自然数，包括不编码任何语法树的输入。 -/
-noncomputable def checked (bound free input : Nat) : Bool := ObjectHorn.check rules rank (nodeValue 4 [bound, free, input])
+noncomputable defₛ checked (bound free input : Nat) : Bool := ObjectHorn.check rules rank (nodeValue 4 [bound, free, input])
 
-noncomputable def condition {bound free : SetContext} (b f input : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (b f input : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 4 [b, f, input])
 
 @[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
@@ -171,9 +171,9 @@ noncomputable def condition {bound free : SetContext} (b f input : SetTerm bound
   simp [condition]
 
 noncomputable def template : FormulaTemplate.Ternary where
-  body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  body := condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
-@[simp] theoremₛ template_apply {bound free} (b f input : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (b f input) :
     template b f input = condition b f input := by
   simp [template, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -184,14 +184,14 @@ theoremₛ delta0 {bound free} (b f input) :
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (bound free input : Nat) (h : checked bound free input = true) :
-    Derives T [] (condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
+    (bound free input) (h : checked bound free input = true) :
+    ⊢ₘ[T] (condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
   ObjectHorn.node_positive C S hPower hInfinity 4 [bound, free, input]
     (check_acceptance rules rank descending _ h)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (bound free input) (h : checked bound free input = false) :
-    Derives T [] (¬ₘ condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
   ObjectHorn.node_negative C A 4 [bound, free, input]
     (check_rejection rules rank descending _ h)
 

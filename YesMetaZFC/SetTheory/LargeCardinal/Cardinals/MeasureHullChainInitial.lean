@@ -29,7 +29,7 @@ theoremₛ mh_finitary_bound_l (hZFC : M.Models ZFC) {ω μ H S T D K A N}
       exact ⟨C, hc⟩
     · chaseₛ
     · intro i hi ih j hji B hjB
-      obtain_dep ⟨C, hCP, hiC⟩ := hQ.2.2 i hi
+      chaseₛ [hQ] at i as ⟨C, hCP, hiC⟩
       exact ZF.fc_step_bound_l I hZF hω hμ hS hD hK hT ((power C).mp hCP)
         (ih C hiC) (step i j C B hji hiC hjB)
   obtainₛ Y, hy := ⟪ranₛ(Q)⟫
@@ -50,34 +50,34 @@ theoremₛ mh_stationary_initial_l (hZFC) {ω μ c H R B X V A}
       M.CardinalLessOrEqual I N μ ∧ ∃ a, M.mem a A ∧ Sp_inter_d X N a := by
   classical
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨j, hj⟩ := hμ.2
+  obtainₛ j from hμ.2
   have smallBμ : M.CardinalLessOrEqual I B μ := by
     balance [ZF.exists_compositionInjection] via [smallB]
   by_cases nonempty : ∃ x, M.mem x X
-  · obtain ⟨x, hx⟩ := nonempty
+  · obtainₛ x from nonempty
     obtain_dep ⟨u, C, S, T, D, K, skolem⟩ := ssk_exists_l I hZFC hω c model.2.1
     obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
     obtain_dep ⟨p,
       hp⟩ := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω skolem.codes) ⟨id, hid.1⟩ skolem.labels
-    have smallT := ZF.exists_compositionInjection hZF I hp hj
+    haveₛ smallT := ZF.exists_compositionInjection via []
     obtainₛ E, he := ⟪{x}⟫
     obtain_dep ⟨z, _, hz⟩ := hω.1.1
     obtainₛ f, hf, _ := ⟪E ↦ z⟫ using I via hz
     have countE : M.CardinalLessOrEqual I E ω := ⟨f, hf, fun a b _ ha hb =>
-      ((he a).mp (hf.input_mem_of_pairMember ha)).trans ((he b).mp (hf.input_mem_of_pairMember hb)).symm⟩
+      ((he a).mp (by chaseₛ)).trans ((he b).mp (by chaseₛ)).symm⟩
     obtainₛ B₀, hb₀ := ⟪B ∪ E⟫
-    have countB₀ := ZF.countable_union_two_l I hZF hω smallB countE hb₀
+    haveₛ countB₀ := ZF.countable_union_two_l via []
     have hB₀H : M.MemberSubset B₀ H := fun y hy => ((hb₀ y).mp hy).elim (hBH y)
       (fun hy => (he y).mp hy ▸ hXH x hx)
     have hxB₀ := (hb₀ x).mpr (.inr ((he x).mpr rfl))
     obtain_dep ⟨D₀, G, hD₀, hG, trace⟩ := ft_rules_l I hZFC hω skolem.params skolem.domain
       skolem.graph ⟨p, hp⟩ hB₀H countB₀ hXH hxB₀ hx stationary.1
-    obtain_dep ⟨G₀, hG₀, closed⟩ := fc_scalar_l I hZF hω stationary.1 hD₀ hG
+    obtain_dep ⟨G₀, hG₀, closed⟩ := fillₛ fc_scalar_l via [stationary.1]
     obtain_dep ⟨a, ha, ca⟩ := stationary.2.2.2 G₀ hG₀
     have haX := stationary.2.1 a ha
     obtain ⟨N, hull⟩ := ZF.fc_seed_exists_l I hZF hω skolem.graph hB₀H (fun y hy => hXH y (haX y hy))
     have cap := trace a N haX (closed a haX ca) hull
-    have huN := skolem.point_mem_l I hZF hω model hull.2.2.2.1
+    haveₛ huN := skolem.point_mem_l via [hull.2.2.2.1]
     obtain_dep ⟨d, Q, sub, elem⟩ := selem_of_skolem_l I hZF hω model skolem.codes hull.2.2.1 huN
       (skolem.closed_l I hull.2.2.1 hull.2.2.2.1)
     obtainₛ W, hw := ⟪B₀ ∪ a⟫
@@ -91,8 +91,8 @@ theoremₛ mh_stationary_initial_l (hZFC) {ω μ c H R B X V A}
     exact_pack ⟨N, d, Q, sub, elem, (fun y hy => hull.1 y ((hb₀ y).mpr (.inl hy))),
       mh_finitary_bound_l I hZFC hω hμ skolem.params skolem.domain skolem.graph smallT smallW hNW,
       a, ha, cap⟩
-  · obtain_dep ⟨N, d, Q, sub, hBN, smallN, elem⟩ := selem_hull_bound_l I hZFC hω hμ model hBH smallBμ
-    obtain ⟨a, ha⟩ := stationary.2.2.1
+  · obtain_dep ⟨N, d, Q, sub, hBN, smallN, elem⟩ := fillₛ selem_hull_bound_l via []
+    obtainₛ a from stationary.2.2.1
     exact_pack ⟨N, d, Q, sub, elem, hBN, smallN, a, ha, fun x =>
       ⟨fun hx => (nonempty ⟨x, stationary.2.1 a ha x hx⟩).elim,
         fun hx => (nonempty ⟨x, hx.2⟩).elim⟩⟩

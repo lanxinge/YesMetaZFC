@@ -45,10 +45,10 @@ theoremₛ Ra_delta_map_d.countable_image_l (sub : M.MemberSubset A N)
       have mw := (gg.bound_l my).1
       obtain_dep ⟨x,xa,mx⟩ := ff.2.2 m mw
       obtain_dep ⟨v,_,xv⟩ := map.inject.1.2.2 x (sub _ xa)
-      have ii := map.natural_l Z hw tn mw (tn _ wn _ mw)
+      haveₛ ii := map.natural_l via [tn _ wn _ mw]
       have mv : Rd_entry_d m v g := by
         transferₛ from mx via map.delta using [ii,xv,fg,rd_entry0_delta_l] reading rd_entry0_sat_l
-      exact ⟨x,xa,(fn0_function_l k gg).1.2 _ _ _ mv my ▸ xv⟩
+      chaseₛ
     · rintro ⟨x,xa,xy⟩
       transferₛ from xa via map.delta using [xy,ab] reading Formula.satisfies_mem_iff
   · obtain_dep ⟨z,zero,zw⟩ := hw.1.1
@@ -58,7 +58,7 @@ theoremₛ Ra_delta_map_d.countable_image_l (sub : M.MemberSubset A N)
     exact ⟨A,map.natural_l Z hw tn zw (tn _ wn _ zw),
       fun y => iff_of_false (zero y) (fun ⟨x,h,_⟩ => zero x h)⟩
 
-theoremₛ Ra_delta_map_d.fixed_countable_l (size : M.CardinalLessOrEqual I A ω)
+theoremₛ Ra_delta_map_d.fixed_countable_l (size)
     (all : ∀ x, M.mem x A → Rd_entry_d x x σ) : Rd_entry_d A A σ := by
   have sub x hx := map.inject.1.input_mem_of_pairMember (all x hx)
   obtain_dep ⟨B,ab,im⟩ := map.countable_image_l Z hw tn cl wn closed sub size
@@ -67,7 +67,7 @@ theoremₛ Ra_delta_map_d.fixed_countable_l (size : M.CardinalLessOrEqual I A ω
   exact eq ▸ ab
 
 theoremₛ Ra_delta_map_d.fixed_transitive_l (tr : M.TransitiveSet A)
-    (size : M.CardinalLessOrEqual I A ω) :
+    (size) :
     Rd_entry_d A A σ ∧ ∀ x, M.mem x A → Rd_entry_d x x σ := by
   suffices fixed : ∀ x, M.mem x A → Rd_entry_d x x σ from
     ⟨map.fixed_countable_l Z hw tn cl wn closed size fixed,fixed⟩

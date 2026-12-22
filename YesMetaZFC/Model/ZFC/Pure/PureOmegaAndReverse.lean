@@ -48,12 +48,12 @@ theoremₛ omega_membership_spec (hℳ output) :
     have hEq : output = omega := extensionality hℳ output omega (fun element =>
       (hSpec element).trans ⟨fun h => h omega hOmega.1,
         fun h inductiveSet hInductive => hOmega.2 inductiveSet hInductive element h⟩)
-    exact hEq ▸ hOmega
+    balance [hEq]
 
 noncomputable def reverseBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
-    .conj (code (.fvar (.there .here)) (.bvar (.there .here)) (.bvar .here))
-      (code (.fvar .here) (.bvar .here) (.bvar (.there .here)))
+    .conj (code vₘ[.there .here] bₘ[.there .here] bₘ[.here])
+      (code vₘ[.here] bₘ[.here] bₘ[.there .here])
 
 theoremₛ reverseBody_correct (output input : Carrier ℳ) :
     reverseBody.satisfies (templateEnv (.cons output (.cons input .nil))) ↔
@@ -65,10 +65,10 @@ theoremₛ reverseBody_correct (output input : Carrier ℳ) :
 noncomputable def reverseGraph : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
     .conj (applyTemplate (PureRelationFunctions.graph .leftProjection)
-      (.cons (.bvar (.there .here)) (.cons (.fvar (.there .here)) .nil))) <|
+      𝒂ₘ(bₘ[.there .here] , vₘ[.there .here])) <|
     .conj (applyTemplate (PureRelationFunctions.graph .rightProjection)
-      (.cons (.bvar .here) (.cons (.fvar (.there .here)) .nil)))
-      (code (.fvar .here) (.bvar .here) (.bvar (.there .here)))
+      𝒂ₘ(bₘ[.here] , vₘ[.there .here]))
+      (code vₘ[.here] bₘ[.here] bₘ[.there .here])
 
 theoremₛ reverse_graph_correct (output input) :
     reverseGraph.satisfies (templateEnv (.cons output (.cons input .nil))) ↔

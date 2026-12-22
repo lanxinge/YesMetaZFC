@@ -58,7 +58,7 @@ private theoremₛ Itb_part_d.fill_l :
   · intro x xa
     by_cases xd : M.mem x D
     · obtain_dep ⟨a,ay,e⟩ := part.values.2.1 _ xd
-      exact ⟨a,vw _ (yv _ ay),inc e⟩
+      balance via []
     by_cases xx : M.mem x X
     · exact ⟨Y,vw _ inV,intro' xa (vw _ inV) ⟨iff_of_true inV xx,iff_of_false
         (KP.mem_irrefl_d k Y) xd,fun h => (xd h).elim⟩⟩
@@ -72,7 +72,7 @@ private theoremₛ Itb_part_d.fill_l :
     by_cases xx : M.mem x X
     · have label a (h : Itb_fill_d X D g Y V x a) :=
         ((ys a).mp (h.1.mpr xx)).resolve_left (mt h.2.1.mp xd)
-      exact (label _ ha).trans (label _ hb).symm
+      balance [label]
     exact (((vs a).mp aw).resolve_left (mt ha.1.mp xx)).trans
       (((vs b).mp bw).resolve_left (mt hb.1.mp xx)).symm
 
@@ -89,7 +89,7 @@ theoremₛ Itb_trace_d.above_l (tree : It_order_d α T) (ib : M.mem i B) :
   have oi := tree.ordinal.mem (trace.branch.subset _ ib)
   exact (KP.mem_irrefl_d k i (le.elim (fun e => e.symm ▸ ji') (fun ij => oi.transitive _ ji' _ ij))).elim
 
-theoremₛ Itb_part_d.marks_l (tree : It_order_d α T) (proj : Fn0_d A α p) (ty : M.TransitiveSet Y) :
+theoremₛ Itb_part_d.marks_l (tree) (proj : Fn0_d A α p) (ty : M.TransitiveSet Y) :
     ∃ f, Itb_marks_d α T A p E R Y P Q L H V W f ∧ ∀ i, M.mem i B ↔ Itb_on_d A V α p T f i := by
   obtain_dep ⟨f,fn,inc,fill⟩ := part.fill_l k trace ys vs
   have unique := (fn0_function_l k fn).1.2
@@ -104,7 +104,7 @@ theoremₛ Itb_part_d.marks_l (tree : It_order_d α T) (proj : Fn0_d A α p) (ty
     have atX := (fill xa).1.mp
     refine ⟨fun eq => unique _ _ _ xa (eq.symm ▸ yb),⟨?_,?_,?_⟩,?_,?_⟩
     · intro c cy xc
-      exact unique _ _ _ xa (inc (part.mark (fn.bound_l xa).1 cy xc))
+      balance [unique, inc, part.mark, fn.bound_l]
     · exact fun av xl => (fill xa).2.1.mpr (part.cover (atX av) xl)
     · exact fun ay => part.predicate (value xa ay)
     · intro i _ j _ xi yj bv
@@ -119,8 +119,7 @@ theoremₛ Itb_part_d.marks_l (tree : It_order_d α T) (proj : Fn0_d A α p) (ty
         obtain_dep ⟨c,xc,cb⟩ := rel.mp xy
         exact unique _ _ _ (inc xc) xa ▸ cb
       have ay (ab : M.mem a b) := ty _ by' _ ab
-      exact ⟨eq.trans ⟨fun xb => unique _ _ _ xa (inc xb),fun e => value (e ▸ xa) by'⟩,
-        ⟨low,fun ab => rel.mpr ⟨a,value xa (ay ab),ab⟩⟩,fun xy => ay (low xy)⟩
+      balance [eq.trans]
   · intro i
     constructor
     · intro ib

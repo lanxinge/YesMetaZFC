@@ -49,10 +49,10 @@ theoremₛ successor_m (m n p : num_l ℳ) (hp) : ∃ a b, graph_l a b (succ_l p
       balance [square_succ_m, ISigma1.qf_m]
 
 theoremₛ surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
-  let s : OpenTerm signature_m [.num] .num := .fvar .here
-  let t : Term signature_m [.num,.num] [.num] .num := .bvar (.there .here)
+  let s : OpenTerm signature_m [.num] .num := vₘ[.here]
+  let t : Term signature_m [.num,.num] [.num] .num := bₘ[.there .here]
   let φ := Logic.Arithmetic.ISigma1.ex_lt_m (succ_m s) (Logic.Arithmetic.ISigma1.ex_lt_m (succ_m (s.weakenBound Logic.Arithmetic.sort_m.num))
-    (Logic.Arithmetic.Pairing.graph_m t (.bvar .here) (.fvar .here)))
+    (Logic.Arithmetic.Pairing.graph_m t bₘ[.here] vₘ[.here]))
   have bounded : Logic.Arithmetic.ISigma1.Bounded_m φ := by
     balance [Logic.Arithmetic.ISigma1.ex_bounded_m, Logic.Arithmetic.ISigma1.pair_bounded_m]
   have hφ (v : num_l ℳ) : φ.satisfies (Env.empty.pushFree v) ↔ ∃ m n, graph_l m n v := by

@@ -19,7 +19,7 @@ theoremₛ co_power_of_index_l (K : M.Models KP) {κ C j P}
     (index : M.IsSetInjectionFromTo (kp_pair_l K) j C κ) (power : M.IsPowerSetOf P κ) :
     ∃ W, M.IsPowerSetOf W C := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ cl_decode_square0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (B A κ C j) ⟪⌜cl_decode_square0_m⌝ₚ(κ, C, j, A, B)⟫
     delta0 := deltaₛ cl_decode_square0_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [κ,C,j].get i,fun _ => κ⟩
   have read A B : φ.toBinarySchema.denote ρ A B ↔ Cl_decode_square0_d κ C j A B := readₛ cl_decode_square0_sat_l K.1 ..
@@ -37,12 +37,12 @@ theoremₛ co_power_of_index_l (K : M.Models KP) {κ C j P}
       · intro tb
         obtain_dep ⟨n,_,tn,nA⟩ := (dec.2 t (dec.1 t tb)).mp tb
         obtain_dep ⟨u,uf,un⟩ := ((readA n).mp nA).2
-        exact (index.2 t u n tn un).symm ▸ uf
+        balance [index.2]
       · intro tf
-        obtain_dep ⟨n,nκ,tn⟩ := index.1.2.2 t (sub t tf)
-        exact (dec.2 t (sub t tf)).mpr ⟨n,nκ,tn,(readA n).mpr ⟨nκ,t,tf,tn⟩⟩
+        chaseₛ [index] at t as ⟨n,nκ,tn⟩
+        balance [dec.2]
     exact same ▸ bW
-  obtainₛ V, hV := ⟪f ∈ W | f ⊆ C⟫ via₀ K
+  letₛ V := ⟪f ∈ W | f ⊆ C⟫ via₀ K
   exact ⟨V,fun f => (hV f).trans ⟨And.right,fun sub => ⟨covers f sub,sub⟩⟩⟩
 
 /-- 从 κ 的幂集及方块编号构造所有源模型内部的 κ→κ 函数。 -/
@@ -51,7 +51,7 @@ theoremₛ cl_ordinal_function_space_l (K) ..
     (index power) :
     ∃ F, ∀ f, M.mem f F ↔ Fn0_d κ κ f := by
   obtain_dep ⟨W,pow⟩ := co_power_of_index_l K index power
-  obtainₛ F, hF := ⟪f ∈ W | Fn0_d(κ, κ, f)⟫ via₀ K
+  letₛ F := ⟪f ∈ W | Fn0_d(κ, κ, f)⟫ via₀ K
   refine ⟨F,fun f => (hF f).trans ⟨And.right,?_⟩⟩
   intro fn
   exact ⟨(pow f).mpr (fun t tf => (grid t).mpr (fn.1 t tf)),fn⟩

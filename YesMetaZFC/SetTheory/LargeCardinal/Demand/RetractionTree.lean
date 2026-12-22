@@ -24,7 +24,7 @@ theoremₛ td_first_alphabet_l {ω A B C P Y F e one T U x₀ a₀ b₀}
   have bound {side z} (letter : Td_letter_d side U z) : M.mem z (if side then C else B) := by
     obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := letter
     obtain_dep ⟨_,_,fq⟩ := (space q).mp ((fill q).mp hq).1
-    obtain_dep ⟨x',_,t',ht,px'⟩ := (triple p).mp (fq.output_mem_of_pairMember ip)
+    obtain_dep ⟨x',_,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
     obtain_dep ⟨_,et⟩ := (I).injective px px'
     obtain_dep ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
     obtain_dep ⟨ea,eb⟩ := (I).injective (et ▸ tab) ab
@@ -67,27 +67,26 @@ theoremₛ Td_pull_d.tree_l {ω A F₀ R π Y F S T}
   obtain_dep ⟨m,hm,fq'⟩ := (space q').mp hq'
   have mn : M.MemberSubset m n := by
     intro i hi
-    obtain_dep ⟨p,_,ip⟩ := fq'.2.2 i hi
+    chaseₛ [fq'] at i as ⟨p,_,ip⟩
     exact (join.1.2 i).mpr ⟨p,ip.elim fun z hz => ⟨z,hz.1,sub z hz.2⟩⟩
   obtainₛ s', rs := ⟪s ↾ m⟫ using I
   obtainₛ a', ra := ⟪a ↾ m⟫ using I
   obtainₛ b', rb := ⟪b ↾ m⟫ using I
   have fs' := rs.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fs) mn
-  obtain_dep ⟨t',_,st'⟩ := retract.function.2.1 s' ((inputs s').mpr ⟨m,hm,fs'⟩)
+  chaseₛ [retract.function, ((inputs s').mpr ⟨m,hm,fs'⟩)] at s' as ⟨t',_,st'⟩
   have ft := fn0_function_l (ZF.modelsKP hZF) (retract.length n s t hn fs st)
   have ft' := fn0_function_l (ZF.modelsKP hZF)
-    (retract.length m s' t' hm (fn0_of_function_l (ZF.modelsKP hZF) fs') st')
-  have rt := (ds_restrict_iff_l I ft' ft.1).mpr (retract.monotone s' s t' t st' st
-    ((ds_restrict_iff_l I fs' (fn0_function_l (ZF.modelsKP hZF) fs).1).mp rs))
-  have node' := node.restrict_l hZF space tree hm mn rt ra rb
+    (fillₛ retract.length via [fn0_of_function_l (ZF.modelsKP hZF) fs'])
+  have rt := (ds_restrict_iff_l I ft' ft.1).mpr (fillₛ retract.monotone via
+    [(ds_restrict_iff_l I fs' (fn0_function_l (ZF.modelsKP hZF) fs).1).mp rs])
+  haveₛ node' := node.restrict_l via []
   refine (pull q').mpr ⟨hq',m,s',t',a',b',hm,by balance [fn0_of_function_l] ,st',node',
     ⟨fq'.1,fq'.2.1⟩,?_⟩
   intro i hi
   obtain_dep ⟨x,y,z,v,p,ix,iy,iz,pair,triple,ip⟩ := join.2 i (mn i hi)
-  obtain_dep ⟨p',_,ip'⟩ := fq'.2.2 i hi
+  chaseₛ [fq'] at i as ⟨p',_,ip'⟩
   have eq := join.1.1.2 i p' p (ip'.elim fun a ha => ⟨a,ha.1,sub a ha.2⟩) ip
-  exact_pack ⟨x,y,z,v,p,(rs.2 i x).mpr ⟨hi,ix⟩,(ra.2 i y).mpr ⟨hi,iy⟩,
-    (rb.2 i z).mpr ⟨hi,iz⟩,pair,triple,eq ▸ ip'⟩
+  balance [rs.2, ra.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -159,12 +158,12 @@ theoremₛ td_retraction_tree_l {ω A F₀ R π S U V e one a₀}
   obtain_dep ⟨U',V',P,Y,F,alph,pair,triple,space,tree⟩ := source.space_l hZF hw
   obtain ⟨rfl,rfl⟩ := alph.ext_l hZF.1 alphabet
   obtain_dep ⟨T,pull⟩ := td_pull_exists_l hZF ω A F π S
-  have treeT := pull.tree_l hZF retract inputs space tree
+  haveₛ treeT := pull.tree_l via []
   obtain_dep ⟨W,fill⟩ := tr_first_exists_l hZF F one T
-  have treeW := fill.tree_l hZF space treeT
+  haveₛ treeW := fill.tree_l via []
   obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := (alphabet.1 a₀).mp chosen
   obtain_dep ⟨n,hn,fq⟩ := (space q).mp (tree.1 q hq)
-  obtain_dep ⟨x',hx,t',ht,px'⟩ := (triple p).mp (fq.output_mem_of_pairMember ip)
+  obtain_dep ⟨x',hx,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
   obtain_dep ⟨ex,et⟩ := (I).injective px px'
   obtain_dep ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
   obtain_dep ⟨_,eb⟩ := (I).injective (et ▸ tab) ab

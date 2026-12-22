@@ -19,8 +19,8 @@ private theoremₛ positive_extension_l (Z : M.Models ZF) {B R z} (O : Cond_orde
     Miso_over_d (extension_l M Z P S P H) (extension_l M Z B R z G)
       (Gval_d M P S P H) (Gval_d M B R z G) := by
   let K := ZF.modelsKP Z
-  obtainₛ Z₀, hZ₀ := ⟪{z}⟫
-  obtainₛ P, hP := ⟪z ∈ B | z ∉ Z₀⟫
+  letₛ Z₀ := ⟪{z}⟫
+  letₛ P := ⟪z ∈ B | z ∉ Z₀⟫
   have pos p : M.mem p P ↔ M.mem p B ∧ p ≠ z := (hP p).trans (and_congr_right fun _ => not_congr (hZ₀ p))
   have pre : Preord_d M P R := ⟨fun p hp => O.refl p ((pos p).mp hp).1,
     fun p q r hp hq hr => O.trans p q r ((pos p).mp hp).1 ((pos q).mp hq).1 ((pos r).mp hr).1⟩
@@ -28,15 +28,15 @@ private theoremₛ positive_extension_l (Z : M.Models ZF) {B R z} (O : Cond_orde
   obtain_dep ⟨F, idF, embed⟩ := reg_embed_id_l Z L
   have map : Dmap_d P S P B R z F := dmap_of_order_l O embed.total
     (fun p q pq => ⟨⟨(embed.domain p q pq).1, (embed.domain p q pq).2.1⟩, by
-      chaseₛ⟩) embed.functional
+      balance via []⟩) embed.functional
     (fun p q x y px qy => by
       obtain_dep ⟨hp, _, ex⟩ := (idF p x).mp px
       obtain_dep ⟨hq, _, ey⟩ := (idF q y).mp qy
       subst x y
-      exact ⟨fun h => (rel p q).mpr ⟨hp, hq, h⟩, fun h => ((rel p q).mp h).2.2⟩)
+      balance via [])
     (fun q hq nz => ⟨q, q, (idF q q).mpr ⟨(pos q).mpr ⟨hq, nz⟩,
       fun eq => KP.mem_irrefl_d K P (eq ▸ (pos q).mpr ⟨hq, nz⟩), rfl⟩, O.refl q hq⟩)
-  obtain ⟨b, hb⟩ := gen.inhabited
+  obtainₛ b from gen.inhabited
   have regular := map.regular_l O
   have small := reg_generic_l L O Z regular gen (regular.dense_hit_l Z O gen hb (fun q hq => map.dense q hq.1 hq.2.1))
   exact_pack ⟨P, S, Pull_generic_d M F G, L, small, map.ground_l Z L O gen⟩
@@ -62,9 +62,9 @@ theoremₛ two_step_extension_over_l (Z) .. (O)
   have fc : φ.FreeClosed := preord_m_freeClosed _ _ rfl rfl
   have pre := (preord_sat_l ZE.1 (ord_env_l E Q T) (.bound 0) (.bound 1)).mpr ⟨K.refl, K.trans⟩
   obtain_dep ⟨p, hp, force⟩ := (forcing_closed_truth_l Z O gen φ fc (ord_env_l M A D₀) (ord_env_l E Q T)
-    (Fin.cases vA (Fin.cases vD (fun i => i.elim0)))).mpr pre
-  obtain_dep ⟨W, C, S, _, step, order⟩ := two_step_l O Z nA nD (gen.proper p hp).1 force
-  have composed := (two_step_compose_l O Z gen step order hp vA vD generic).1
+    (by rowₛ)).mpr pre
+  obtain_dep ⟨W, C, S, _, step, order⟩ := fillₛ two_step_l via [(gen.proper p hp).1]
+  have composed := (fillₛ two_step_compose_l via []).1
   obtain_dep ⟨f, values, mem, inj, onto⟩ := two_step_iso_l O Z gen step order vA vD
     (fun _ _ _ _ => Iff.rfl) K generic hp
   have iso : Miso_over_d (extension_l M Z C S C (Compose_generic_d M B R z C G U))

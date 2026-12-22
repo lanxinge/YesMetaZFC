@@ -27,7 +27,7 @@ theoremₛ ZF.v_ordinal_subset_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) : 
   intro a ih
   apply (sat a).mpr
   intro ha W hW b hb
-  obtain_dep ⟨Z, hZ⟩ := v_exists_l I hZF (ha.mem hb)
+  obtainₛ Z from v_exists_l I hZF (ha.mem hb)
   exact (v_unfold_l I hZF hW b).mpr ⟨b, Z, hb, hZ, (sat b).mp (ih b hb) (ha.mem hb) Z hZ⟩
 
 theoremₛ ZF.v_ordinal_mem_l (hZF) {α β V} (hV : V_d I β V) (hαβ : M.mem α β) : M.mem α V := by
@@ -149,8 +149,7 @@ theoremₛ v_relation_cover_l {δ V Y} (hV hδ hY) : ∃ R, M.mem R V ∧ ∀ F,
 
 theoremₛ v_relation_mem_l {δ V Y F} (hV hδ hY)
     (bound : ∀ p, M.mem p F → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) : M.mem F V := by
-  obtain_dep ⟨R, _, sub, cover⟩ := v_relation_data_l I hV hδ hY
-  balance [sub, cover]
+  balance via [v_relation_data_l I hV hδ hY]
 
 theoremₛ v_relations_mem_l {δ V Y T} (hV hδ hY)
     (bound : ∀ f, M.mem f T → ∀ p, M.mem p f → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) : M.mem T V := by

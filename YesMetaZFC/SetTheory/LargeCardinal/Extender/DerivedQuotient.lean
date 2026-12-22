@@ -33,13 +33,13 @@ theoremₛ Ew_raw_d.derived_l (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d 
       Eg_hull_d ω X j d ζ Y ∧ Eg_trace_d ω d ζ X j F ∧ Rd_entry_d d ζ j ∧
       ∀ x, M.mem x V → ∀ y, Rd_entry_d x y j ↔ Rd_entry_d x y π := by
   have dx := agree.sub _ agree.index
-  have src := ja_generated_source_l Z hw oa lx dx
+  haveₛ src := ja_generated_source_l via []
   have same : Ra_agree_d d V V := ⟨agree.index,fun _ h => h,agree.small,fun _ h _ => h⟩
-  have old := fam.supports_l Z hw ob lv ne same (ja_value_closed_l K ob lv).1 map dz seq
-  have base := fam.supports_l Z hw ob lv ne agree src.closed map dz seq
+  haveₛ old := fam.supports_l via [(ja_value_closed_l K ob lv).1]
+  haveₛ base := fam.supports_l via [src.closed]
   have trace := fam.trace_l Z seq V
   have seed : Ew_seeds_d ω d ζ J := raw.seeds_l Z hw ob lv agree oa lx base col map dz old trace
-  obtain_dep ⟨j,diag,emb,co⟩ := raw.embedding_l Z hw oa lx dx base col
+  obtain_dep ⟨j,diag,emb,co⟩ := fillₛ raw.embedding_l via []
   have first := raw.trace_l Z hw oa lx dx base col diag emb seed
   have hull := raw.generate_l Z hw oa lx dx base col diag emb seed co
   obtain_dep ⟨t,_,dt⟩ := emb.inject.1.2.2 d dx
@@ -54,26 +54,26 @@ theoremₛ eg_derived_quotient_l :
         Eg_trace_d ω d ζ X j F ∧ Rd_entry_d d ζ j ∧
         ∀ x, M.mem x V → ∀ y, Rd_entry_d x y j ↔ Rd_entry_d x y π) := by
   have cl := (ja_value_closed_l K oa lx).1
-  obtain_dep ⟨S,F,seq,fam,_,_,normal,_⟩ := eg_derived_family_l Z hw ob lv agree cl map dz
+  obtain_dep ⟨S,F,seq,fam,_,_,normal,_⟩ := fillₛ eg_derived_family_l via []
   obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
-  refine ⟨S,F,G,R,seq,fam,fam.supports_l Z hw ob lv ne agree cl map dz seq,normal,raw,?_,
+  refine ⟨S,F,G,R,seq,fam,(fillₛ fam.supports_l via []),normal,raw,?_,
     fun ⟨_,_,_,col,_⟩ => col.well_founded_l k⟩
   intro wf
   obtain_dep ⟨Y,J,col⟩ := wc_map_exists_l Z wf
-  obtain_dep ⟨j,chart⟩ := raw.derived_l Z hw ob lv agree oa lx map dz ne seq fam col
-  exact ⟨Y,J,j,col,chart⟩
+  obtain_dep ⟨j,chart⟩ := fillₛ raw.derived_l via []
+  balance via []
 
 omit agree oa lx in
 theoremₛ eg_derived_low_l (small : Ra_enumerable_d d V)
-    (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F) :
+    (seq fam) :
     ∃ G R U J, Ew_source_d k ω d ζ V F ∧ Ew_raw_d ω d ζ V F G R ∧ Wf_rel_d G R ∧ Wc_map_d G R U J ∧
       Ra_image_union_d π V U ∧ Ew_diag_d d ζ J π ∧ Ra_delta_map_d k V U π ∧
       Ra_cofinal_d U π ∧ Eg_hull_d ω V π d ζ U ∧ Eg_trace_d ω d ζ V π F := by
   have same : Ra_agree_d d V V := ⟨map.inject.1.input_mem_of_pairMember dz,fun _ h => h,small,fun _ h _ => h⟩
-  have base := fam.supports_l Z hw ob lv ne same (ja_value_closed_l K ob lv).1 map dz seq
+  haveₛ base := fam.supports_l via [(ja_value_closed_l K ob lv).1]
   obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ V F
-  obtain_dep ⟨U,J,low,col,_⟩ := raw.interpret_l Z hw ob lv map dz small base (fam.trace_l Z seq V)
-  obtain_dep ⟨j,diag,emb,co,hull,trace,_,eq⟩ := raw.derived_l Z hw ob lv same ob lv map dz ne seq fam col
+  obtain_dep ⟨U,J,low,col,_⟩ := fillₛ raw.interpret_l via [fam.trace_l Z seq V]
+  obtain_dep ⟨j,diag,emb,co,hull,trace,_,eq⟩ := fillₛ raw.derived_l via []
   have jp : j = π := by
     apply (fn0_of_function_l k emb.inject.1).ext_l Z.1 (fn0_of_function_l k map.inject.1)
     intro x xv

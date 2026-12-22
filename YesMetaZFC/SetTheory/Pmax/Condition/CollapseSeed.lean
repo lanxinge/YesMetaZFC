@@ -27,29 +27,26 @@ theoremₛ co_fixed_root_support_l {ω Ω P L C z c X R κ J a}
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ei.1⟩ hΩ
   obtain_dep ⟨K,layer⟩ := ZF.h_exists_l I Z reg.isCardinal
   let tr := ZF.h_transitive_l I Z layer
-  obtain_dep ⟨pK,lK,codesK⟩ := scode_h_l CM hw reg wΩ layer prod ops codes
+  obtain_dep ⟨pK,lK,codesK⟩ := fillₛ scode_h_l via []
   have xK := (layer X).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal trX (fun _ h => h) wΩ count)
   have rK := ZFC.h_relation_l CM hw reg wΩ layer xK xK (R := R) (fun p hp => by
     obtain_dep ⟨x,y,pair⟩ := model.1.2.2.1 p hp
     obtain_dep ⟨xX,yX,_⟩ := (model.2 x y).mp ⟨p,pair,hp⟩
-    exact ⟨x,xX,y,yX,pair⟩)
+    balance via [])
   have cK := ZFC.h_kpair_l CM hw reg wΩ layer model.1.1 xK rK
-  have wK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer wΩ
+  haveₛ wK := ZF.h_ordinal_l via [Z, reg.isLimitOrdinal]
   obtain_dep ⟨e,he,ew⟩ := hw.1.1
   have ze := Z.1.eq_of_same_members z e fun x => iff_of_false (empty x) (he x)
   have zK : M.mem z K := ze.symm ▸ tr ω wK e ew
   let row : Fin 3 → M.Domain := fun i => [X,J,a].get i
   obtain ⟨p₀,rootCode⟩ := rt_tuple_exists_l kp row
-  have p₀K := co_hchi_tuple_l CM hw reg wΩ layer rootCode
-    (Fin.cases xK (Fin.cases (tr X xK J JX) (Fin.cases (tr X xK a aX) fun i => Fin.elim0 i)))
+  have p₀K := co_hchi_tuple_l CM hw reg wΩ layer rootCode (by rowₛ [tr X xK J JX, tr X xK a aX])
   let v : Fin 10 → M.Domain := fun i => [ω,P,L,C,z,c,κ,J,a,p₀].get i
   obtain_dep ⟨p,pair⟩ := rt_tuple_exists_l kp v
-  have pK := co_hchi_tuple_l CM hw reg wΩ layer pair (Fin.cases wK (Fin.cases pK (Fin.cases lK
-    (Fin.cases codesK (Fin.cases zK (Fin.cases cK (Fin.cases (tr X xK κ κX)
-    (Fin.cases (tr X xK J JX) (Fin.cases (tr X xK a aX) (Fin.cases p₀K fun i => Fin.elim0 i))))))))))
+  have pK := co_hchi_tuple_l CM hw reg wΩ layer pair (by rowₛ [tr X xK κ κX, tr X xK J JX, tr X xK a aX])
   obtain_dep ⟨B, μ, tc, μΩ, f, fi⟩ := (layer p).mp pK
   obtain_dep ⟨g,gi⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-  obtainₛ u, ui := ⟪g ∘ f⟫ via fi, gi
+  obtainₛ u, ui := ⟪g ∘ f⟫
   have all := Rt_tuple_d.members_l (k := 9) (v := v) pair tc.1 tc.2.1
   have slots : ∀ i : Fin 9, [ω,P,L,C,z,c,κ,J,a].get i = v i.castSucc := by
     exact by rowₛ
@@ -72,8 +69,8 @@ theoremₛ co_countable_transitive_preimage_l {ω c d X R Y S f A B u}
     A = B ∧ (∀ x, M.mem x B → Rd_entry_d x x f) ∧
       ∃ v, M.mem v X ∧ M.IsSetInjectionFromTo I v A ω := by
   have ta : M.TransitiveSet A := by transferₛ from bt via map
-  obtain_dep ⟨v,vX,vi,_⟩ := map.countable_preimage_l Z hw tx ty src dst wX ab uY inj
-  obtain_dep ⟨aa,fix,_⟩ := map.countable_fixed_l Z hw tx ty src dst wX (map.1.1.input_mem_of_pairMember ab) ta vX vi
+  obtain_dep ⟨v,vX,vi,_⟩ := fillₛ map.countable_preimage_l via []
+  obtain_dep ⟨aa,fix,_⟩ := fillₛ map.countable_fixed_l via [map.1.1.input_mem_of_pairMember ab]
   chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
@@ -173,9 +170,9 @@ theoremₛ co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ 
   obtainₛ P₁, prod := ⟪ω × ω⟫ using I
   obtainₛ L, ops := ⟪ω × P₁⟫ using I
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨pK,lK,cK⟩ := scode_h_l CM hw reg wχ layer prod ops codes
-  obtain_dep ⟨γK,tK,qK,gK,hK,_,yK⟩ := co_history_hchi_l CM hw wΩ regΩ.isLimitOrdinal inf hγ reg Ωχ layer hist
-    empty root.model.1 root.kappa_mem root.ideal_mem Ωd trY dst
+  obtain_dep ⟨pK,lK,cK⟩ := fillₛ scode_h_l via []
+  obtain_dep ⟨γK,tK,qK,gK,hK,_,yK⟩ := fillₛ co_history_hchi_l via
+    [regΩ.isLimitOrdinal, root.model.1, root.kappa_mem, root.ideal_mem]
   obtain_dep ⟨diag,linear,zc,stages,_,_,_,steps,limits,_⟩ := hist
   have zγ := (diag.model_domain z).mpr ⟨c,zc⟩
   have countSrc i k d X R (iγ : M.mem i γ) (sk : M.SuccessorOf i k) (kd : Rd_entry_d k d Q) (src : Smdl_d I d X R) :
@@ -200,15 +197,15 @@ theoremₛ co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ 
   let closed := ZF.h_transitive_l I Z layer
   have ωK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer wχ
   have ΩK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer Ωχ
-  have iK := ZFC.h_function_l CM hw reg wχ layer xfK (inj.1.mono_target_l I (closed ω ωK))
+  haveₛ iK := ZFC.h_function_l via [inj.1.mono_target_l I (closed ω ωK)]
   have nK := ZF.h_subsets_l I Z reg.isLimitOrdinal layer powK NS (fun B h => (pow B).mpr ((ns B).mp h).1)
   have endK := (rd_entry_transitive_l closed qK Ωd).2
   have rK := (dst.1.1.mem_l M closed endK).2
   obtain_dep ⟨p,pair,pj⟩ := zj
   have jK := (rd_entry_transitive_l closed gK pj).2
-  have map := diag.elementary z Ω j c X R d Y R' ⟨p,pair,pj⟩ zc Ωd root.model.1 dst.1
-  have J'K := closed Y yK J' (map.1.1.output_mem_of_pairMember JJ)
-  obtain_dep ⟨b,bY,ab⟩ := map.1.1.2.2 a aX
+  haveₛ map := diag.elementary .. ⟨p,pair,pj⟩ zc Ωd root.model.1 dst.1
+  have J'K := closed Y yK J' (by chaseₛ)
+  chaseₛ [map.1] at a as ⟨b,bY,ab⟩
   let v : Fin 29 → M.Domain := fun i => [V,ω,L,C,γ,T,Q,G,z,κ,J,H,D,W,A,U,B,P₁,Ω,NS,d,Y,R',j,J',c,a,b,Xf].get i
   have zK : M.mem z K := closed Xf xfK z (inside 4)
   have κK : M.mem κ K := closed Xf xfK κ (inside 6)
@@ -234,7 +231,7 @@ theoremₛ co_condition_collapse_seed_l ..
     (hw hΩ ns empty root count aX) (iterable : Co_iterable_d Z ω Ω z c κ J)
     (reg Ωχ layer pow powK) : Nonempty (Co_c1_seed_d CM ω Ω z c X κ J a NS K) := by
   obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
-    co_condition_align_ns_l CM hw hΩ ns empty root count iterable
+    (fillₛ co_condition_align_ns_l via [])
   obtain_dep ⟨s,_,_,_⟩ := fillₛ co_condition_history_seed_l via []
   exact ⟨s⟩
 

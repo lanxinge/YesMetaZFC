@@ -32,25 +32,25 @@ theoremₛ models_agree {Traw Thilbert : SetTheory}
     have hProof := original.condition_negative (proofCode := number) (formula := formula) hChecked
     exact iff_of_false (hProof.semantically_entails ℳ hℳ) (hProof.semantically_entails 𝒩 h𝒩)
 
-noncomputable def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary where
-  body := ((.fvar .here : SetOpenTerm [.set,.set]) ∈ₘ ωₘ) ∧ₘ
-    graph.condition (.fvar .here) (.fvar (.there .here))
+noncomputable defₛ template (graph : Delta0ProofGraph) : FormulaTemplate.Binary where
+  body := ((vₘ[.here] : SetOpenTerm [.set,.set]) ∈ₘ ωₘ) ∧ₘ
+    graph.condition vₘ[.here] vₘ[.there .here]
 
-theoremₛ template_apply (graph : Delta0ProofGraph) {bound free}
+theoremₛ template_apply (graph) {bound free}
     (code conclusion : SetTerm bound free) :
     template graph code conclusion = (code ∈ₘ ωₘ) ∧ₘ graph.condition code conclusion := by
   change Formula.substituteMapped _ _ (_ ∧ₘ _) = _
   simp only [Formula.substituteMapped, FormulaTemplate.apply_two_substituteMapped]
   rfl
 
-noncomputable def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
+noncomputable defₛ graph (original : Delta0ProofGraph) : Delta0ProofGraph where
   condition := template original
   delta0 code conclusion := by
     rw [template_apply]
     exact .conj (.rel _ _) (original.delta0 _ _)
 
 /-- 自然数 guard 使外层证明码存在量词也有界；分类相对于含 ω 的支撑语言。 -/
-theoremₛ comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDomain)
+theoremₛ comparison_delta0 (original) (domain : Delta0CodeDomain)
     {bound free} (left right : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound ((graph original).comparison domain left right) := by
   unfold Delta0ProofGraph.comparison
@@ -63,7 +63,7 @@ theoremₛ comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeD
     exact .conj_left .membership
 
 /-- 由原自然数定理填入 guard，保留原完整证明表示的全部标准实例。 -/
-noncomputable def presentation {Traw Thilbert : SetTheory}
+noncomputable defₛ presentation {Traw Thilbert}
     (original : Delta1ProofPresentation Traw Thilbert)
     (hNumeral : ∀ number : Nat,
       Derives Traw [] ((numₘ(number) : SetTerm [] []) ∈ₘ ωₘ)) :

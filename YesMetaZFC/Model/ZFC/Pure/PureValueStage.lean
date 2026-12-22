@@ -28,18 +28,18 @@ noncomputable def interpretation : Interpretation S ℒ where
     | .termValue => termGraph
     | .termListValue => listGraph
     | symbol => PureRelatedStage.interpretation.relation symbol
-noncomputable def valueRelations (hℳ : Theory.Models ℳ theory) : _root_.YesMetaZFC.Automation.PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
+noncomputable defₛ valueRelations (hℳ : Theory.Models ℳ theory) : _root_.YesMetaZFC.Automation.PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
   | .termValue,.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))) =>
     membership ℳ (tuple hℳ .term (zero hℳ) code result) (state hℳ carrier interpretation symbols assignment)
   | .termListValue,.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))) =>
     membership ℳ (tuple hℳ .termList length code result) (state hℳ carrier interpretation symbols assignment)
   | symbol,args => (E hℳ).relation symbol args
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ where
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ where
   function := (E hℳ).function
   relation := valueRelations hℳ
 
-theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) where
   function symbol args output := by
     change (PureRelatedStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues interpretation args))) ↔ _
     exact (PureValueOperator.realizes hℳ).function symbol args output
@@ -53,7 +53,7 @@ theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ
       · match args with
         | .cons c (.cons i (.cons σ (.cons a (.cons n (.cons t (.cons y .nil)))))) => balance [list_graph_correct]
 
-noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
+noncomputable defₛ sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
     (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
   match symbol,args with
   | .termValue,.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))) =>
@@ -63,8 +63,7 @@ noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
   | symbol,args => 𝒩.relInterp symbol args
 
 /-- 原正文的每个递归调用确实保持四个外层参数。 -/
-theoremₛ parameters_preserved (𝒩 : Structure.{0,0,0,x} S)
-    (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s)
+theoremₛ parameters_preserved (𝒩 family)
     (kind : Kind) (carrier interpretation symbols assignment length code result : 𝒩.Carrier s) :
     PredicateExpansion.evaluate (sourceFamilyRelations 𝒩 family)
       (templateEnv (.cons length (.cons code (.cons result (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil))))))) : Env 𝒩 [] [s,s,s,s,s,s,s]) (condition kind) ↔
@@ -100,24 +99,19 @@ theoremₛ condition_satisfaction (hℳ kind)
   exact PredicateExpansion.evaluate_congr _ _ (source_relations_actual hℳ _) env (condition kind)
 
 noncomputable def termValueDefinition : Formula S [] [s,s,s,s,s,s] :=
-  .iff (.rel .termValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))))) (term_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))))
+  .iff (.rel .termValue 𝒂ₘ(vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))])) (term_value_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.there (.there (.there (.there (.there .here))))])
 theoremₛ termValue_definition (hℳ carrier interpretation symbols assignment code result) :
     termValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil)))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s]) := by
-  change membership ℳ (tuple hℳ .term (zero hℳ) code result) (state hℳ carrier interpretation symbols assignment) ↔ _
-  apply (equation hℳ .term carrier interpretation symbols assignment (zero hℳ) code result).trans
-  rw [← condition_satisfaction hℳ]
-  change (zero hℳ = (E hℳ).function .emptySet .nil ∧ _) ↔ _
-  rw [zero_eq hℳ]
-  exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
+  exact ((equation hℳ .term carrier interpretation symbols assignment (zero hℳ) code result).trans
+    (condition_satisfaction hℳ .term carrier interpretation symbols assignment (zero hℳ) code result).symm).trans
+    (and_iff_right (zero_eq hℳ).symm)
 
 noncomputable def termListValueDefinition : Formula S [] [s,s,s,s,s,s,s] :=
-  .iff (.rel .termListValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))))) (term_list_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here))))))))
+  .iff (.rel .termListValue 𝒂ₘ(vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))] , vₘ[.there (.there (.there (.there (.there (.there .here)))))])) (term_list_value_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))] vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.there (.there (.there (.there (.there (.there .here)))))])
 theoremₛ termListValue_definition (hℳ carrier interpretation symbols assignment length code result) :
     termListValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
-  change membership ℳ (tuple hℳ .termList length code result) (state hℳ carrier interpretation symbols assignment) ↔ _
-  apply (equation hℳ .termList carrier interpretation symbols assignment length code result).trans
-  rw [← condition_satisfaction hℳ]
-  rfl
+  exact (equation hℳ .termList carrier interpretation symbols assignment length code result).trans
+    (condition_satisfaction hℳ .termList carrier interpretation symbols assignment length code result).symm
 
 noncomputable def relationCovered : RelationSymbol → Bool
   | .termValue | .termListValue => true

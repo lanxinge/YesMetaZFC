@@ -25,20 +25,20 @@ theoremₛ unfold_l (h : Rth_level_d l ω c X θ n D ρ) :
   refine ⟨nw,pr,step.imp_right ?_⟩
   balance via []
 
-theoremₛ zero_l (h : Rth_level_d l ω c X θ n D ρ) (empty : ∀ j, ¬ M.mem j n) :
+theoremₛ zero_l (h) (empty : ∀ j, ¬ M.mem j n) :
     Rth_base_d l ω c X θ D :=
   h.unfold_l.2.2.elim And.right (fun ⟨m,mn,_⟩ => (empty m mn).elim)
 
-theoremₛ prev_l (hw : M.IsOmega ω) (h : Rth_level_d l ω c X θ n D ρ) (mn : M.SuccessorOf n m) :
+theoremₛ prev_l (hw : M.IsOmega ω) (h) (mn : M.SuccessorOf n m) :
     ∃ A σ, Rth_level_d l ω c X θ m A σ ∧ Rth_next_d l ω c X θ A σ D := by
   obtain ⟨nw,_,step⟩ := h.unfold_l
   rcases step with ⟨empty,_⟩ | ⟨i,im,A,σ,s,prev,next⟩
   · exact (empty m mn.predecessor_mem).elim
   · obtain rfl := s.predecessor_eq l.1 ((hw.members_areOrdinals l n nw).mem im) mn
-    exact ⟨A,σ,prev,next⟩
+    balance via []
 
 /-- 同一参数处不可能有两份不同的整表。 -/
-theoremₛ single_l (h : Rth_level_d l ω c X θ n D ρ)
+theoremₛ single_l (h)
     (f : Rth_at_d D a p t) (g : Rth_at_d D a p s) : t = s := by
   rcases h.unfold_l.2.2 with ⟨_,base⟩ | ⟨_,_,_,_,_,_,next⟩
   · exact (base.read_l.mp f).2.2.2.unique_l l (base.read_l.mp g).2.2.2
@@ -86,7 +86,7 @@ theoremₛ rth_level_exists_l (c X : M.Domain) :
     · obtain ⟨nw,p,step⟩ := hist n T s ⟨u,uf,code⟩
       refine ⟨nw,p,step.imp_right ?_⟩
       rintro ⟨m,mn,H,r,succ,h,t⟩
-      exact ⟨m,mn,H,r,succ,lift h,t⟩
+      balance via []
     · obtain ⟨rfl,rfl,rfl⟩ := code.unique_l tag
       exact ⟨jw,pr,.inr ⟨i,ij.predecessor_mem,A,σ,ij,lift row,next⟩⟩
 

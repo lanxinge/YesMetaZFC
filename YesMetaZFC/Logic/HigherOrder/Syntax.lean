@@ -315,7 +315,7 @@ structure TermBinding (σ : Signature.{u, v, w}) where
 noncomputable abbrev TermSubstitution (σ : Signature.{u, v, w}) := List (TermBinding σ)
 namespace TermSubstitution
 /-- 查找一个带 simple type 的自由变量 binding。 -/
-noncomputable def lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) (sort : SimpleType σ.BaseSort)
+noncomputable defₛ lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) (sort : SimpleType σ.BaseSort)
     (id : FreeVarId) : Option (Term σ) :=
   match substitution with
   | [] => none
@@ -325,7 +325,7 @@ noncomputable def lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (s
       else
         lookup rest sort id
 /-- 指定 key 没有出现在 substitution 中。 -/
-noncomputable def keyAbsent {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (sort : SimpleType σ.BaseSort) (id : FreeVarId) : TermSubstitution σ → Bool
+noncomputable defₛ keyAbsent .. [DecidableEq σ.BaseSort] (sort id) : TermSubstitution σ → Bool
   | [] => true
   | binding :: rest =>
       decide (binding.sort ≠ sort ∨ binding.id ≠ id) && keyAbsent sort id rest
@@ -337,7 +337,7 @@ noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
       decide (binding.replacement.inferSort? = some binding.sort) &&
         keyAbsent binding.sort binding.id rest && check rest
 /-- substitution 的语义可采纳性。 -/
-noncomputable def Admissible {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) : Prop :=
+noncomputable defₛ Admissible .. [DecidableEq σ.BaseSort] (substitution) : Prop :=
   ∀ sort id replacement,
     lookup substitution sort id = some replacement →
       replacement.inferSort? = some sort

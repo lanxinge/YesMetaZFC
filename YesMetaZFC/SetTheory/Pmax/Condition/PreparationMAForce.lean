@@ -44,7 +44,7 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
       Forces_d L Q R Q co_prepared_ma_m ⟨s,fun _ => Q⟩ b := by
   obtain_dep ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
-  obtain ⟨μ,hμ⟩ := ng_name_exists_l M Z Q.val H
+  obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 11 := ⟨fun i => [(v 0).val,(v 1).val,η,χ,H,Q.val,R.val,b.val,μ,(s 0).val,(s 1).val].get i,
     fun _ => μ⟩
   let t : Fin 11 → Term 11 := .bound
@@ -52,7 +52,7 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
   let α := co_levy_slice_data_m t
   let φ := lr_rel_m co_prepared_ma_m (.bound 0) (fun i => .bound i.succ)
   have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_ma_closed_l]
-  have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  have fc : ∀ i, (f i).freeSupport = [] := by rowₛ
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (σ : Env N 11)
       (ord : Cond_order_d N (σ.bound 5) (σ.bound 6) (σ.bound 5)) (premise : Formula.satisfies σ α)
       {U : N.Domain → Prop} (g : Generic_d N (σ.bound 5) (σ.bound 6) (σ.bound 5) U) (bu : U (σ.bound 7))
@@ -73,7 +73,7 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
     let w₀ : {x : E.Domain // E.mem x Y} := ⟨ξ.bound 1,(get _).mpr ⟨σ.bound 9,sw,hx 1⟩⟩
     let k₀ : {x : E.Domain // E.mem x Y} := ⟨ξ.bound 2,(get _).mpr ⟨σ.bound 10,sκ,hx 2⟩⟩
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨w₀⟩
-    let ζ : Env (rt_model_l (M := E) Y ny) 2 := ⟨Fin.cases w₀ (fun _ => k₀),fun _ => w₀⟩
+    let ζ := envₛ[(rt_model_l (M := E) Y ny) | w₀, k₀]
     have ewχ : E.mem w (e (σ.bound 3)) := ew ▸ (image_member_l e ei ef).mpr wχ
     let ZE := ZFC.models_zf_l (preserves_zfc_l ord CN g)
     let IE := kp_pair_l (ZF.modelsKP ZE)
@@ -85,18 +85,15 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
         (show ¬ E.CardinalLessOrEqual IE a (ξ.bound 2) from xk.symm ▸ lt)
         (show Ma_d E IE (ξ.bound 1) a from xw.symm ▸ ma)
     exact (sc_relative_sat_l (ng_transitive_l ord ZN g (ZF.h_transitive_l In ZN hH) get) ny
-      co_prepared_ma_m co_prepared_ma_closed_l ζ ξ (.bound 0) (fun i => .bound i.succ) rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))).mpr sat
+      co_prepared_ma_m co_prepared_ma_closed_l ζ ξ (.bound 0) (fun i => .bound i.succ) rfl (by rowₛ)).mpr sat
   have input : Formula.satisfies ρ α := (co_levy_slice_data_sat_l I Z.1 ρ t).mpr
     ⟨hw,reg,wχ,hH,Q.property,data,hμ,(check 0).2.1,(check 1).2.1,(s 0).property,(s 1).property⟩
-  have names : ∀ i, Name_d M Q.val ((f i).eval ρ) := Fin.cases hμ.1
-    (Fin.cases (check 0).2.2 (fun _ => (check 1).2.2))
+  have names : ∀ i, Name_d M Q.val ((f i).eval ρ) := by rowₛ [hμ.1, (check 0).2.2, (check 1).2.2]
   have force := forces_of_countable_generics_l (Γ := ZFC) φ closed α
     (co_levy_slice_data_m_freeClosed t (fun _ => rfl)) f (.bound 5) (.bound 6) (.bound 5) (.bound 7)
     fc rfl rfl rfl rfl (fun N ZN CN _ σ ord _ _ _ h U g bu ξ hx => valid N CN ZN σ ord h g bu ξ hx)
     Z CM ρ O names bQ bz input
-  have q : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  have q : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) := by rowₛ
   rw [q] at force
   exact ⟨s,fun i => (check i).1,co_slice_force_l CM hw reg.isLimitOrdinal wχ hH src O bQ bz hμ co_prepared_ma_m
     co_prepared_ma_closed_l ⟨s,fun _ => Q⟩ (fun i => (check i).2.2) force⟩

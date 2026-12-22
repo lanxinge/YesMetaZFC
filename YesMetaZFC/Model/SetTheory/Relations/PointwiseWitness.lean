@@ -44,20 +44,20 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
   have bt' : b ≠ t := fun eq => ir t (eq ▸ ht.predecessor_mem)
   have bu : b ≠ u := fun eq => ir u (eq ▸ tu b ht.predecessor_mem)
   have tu' : t ≠ u := fun eq => ir u (eq ▸ hu.predecessor_mem)
-  obtain_dep ⟨m, G, T, compile⟩ := pe_compile_bound_l hZF hω hF hb hB ht
-  obtain_dep ⟨k, hk, hjk⟩ := compile.2.1.2.2 j hj
+  obtain_dep ⟨m, G, T, compile⟩ := fillₛ pe_compile_bound_l via []
+  chaseₛ [compile.2.1] at j as ⟨k, hk, hjk⟩
   obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_function_raw_l I hZF hω compile.1 hσω
     (vσ i (uv i (tu i (bt i hi)))) (vσ b (uv b (tu b ht.predecessor_mem))) hσ.predecessor_mem
     (fun eq => ir b (eq ▸ uv b (tu b ht.predecessor_mem))) (fun eq => ir i (eq ▸ uv i (tu i (bt i hi))))
-  let φ : Formula 1 3 := rd_entry0_m .newest (.bound 1) (.bound 2)
+  let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   let w : Fin 3 → M.Domain := Fin.cases t (Fin.cases u (fun _ => i))
-  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_template_l I hZF hω h₁.program φ (by simp -implicitDefEqProofs [φ]) w hσω
-    (Fin.cases (vσ t (uv t hu.predecessor_mem)) (Fin.cases (vσ u hv.predecessor_mem) (fun _ => vσ i (uv i (tu i (bt i hi))))))
+  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_template_l I hZF hω h₁.program φ (by closedₛ) w hσω
+    (by rowₛ [vσ t (uv t hu.predecessor_mem), vσ u hv.predecessor_mem, vσ i (uv i (tu i (bt i hi)))])
   obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_and_l I hZF hω h₂.program (h₂.span r₁ h₁.root) h₂.root
   obtain_dep ⟨n₄, F₄, r₄, h₄, a₄⟩ := sfm_and_l I hZF hω h₃.program h₃.root (h₃.span k (h₂.span k (h₁.span k hk)))
   obtain_dep ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_ex_l I hZF hω h₄.program hiω h₄.root
   obtain_dep ⟨aD, hDa, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb D.property
-  obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF Y S E F hF.2.1.1
+  obtainₛ V from seval_exists_l I hZF Y S E F hF.2.1.1
   have matrix (p x : N.Domain) f f' (hp : Rd_entry_d p.val D.val S)
       (hf : M.mem f E) (he : Pe_assign_d I b D.val Y S a f p.val) (hff : Senv_update_d I f i x.val f') :
       Sbin_d I Y S E F₅ n₅ r₅ t u aD p.val x.val ↔ Ssat_d I Y S E F n j f' := by
@@ -78,14 +78,14 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
           (Rf_fun_d I Y S D.val g.val ∧ Rf_val_d I Y S p.val x.val g.val) ∧ Ssat_d I Y S E G m k aG := by
       have hge := (hE aG).mpr (hG.function_l I haU hiω g.property)
       obtain_dep ⟨bd, tp, ux, ig⟩ := params g aG hG
-      let ρ : Env N 3 := ⟨Fin.cases p (Fin.cases x (fun _ => g)), fun _ => g⟩
-      have atom := (a₂ Y S model.2.1 E hE aG hge ρ (Fin.cases tp (Fin.cases ux (fun _ => ig)))).trans
-        ((rd_entry0_sat_l en ρ .newest (.bound 1) (.bound 2)).trans (rf_val_native_l I model.2.1 en p x g).symm)
+      let ρ := envₛ[p, x, g]
+      have atom := (a₂ Y S model.2.1 E hE aG hge ρ (by rowₛ)).trans
+        ((rd_entry0_sat_l en ρ .newest (.bound 1) (.bound 2)).trans (fillₛ rf_val_native_l .. en p x g).symm)
       rw [a₄ Y S E aG hge, a₃ Y S E aG hge, ← h₂.sat_l I hZF h₁.program h₁.root Y S E aG,
         a₁ Y S E c' aG model g D en hE hge ig bd, atom,
         ← h₃.sat_l I hZF h₂.program (h₂.span k (h₁.span k hk)) Y S E aG,
         ← h₂.sat_l I hZF h₁.program (h₁.span k hk) Y S E aG, ← h₁.sat_l I hZF compile.1 hk Y S E aG]
-      exact and_congr (and_congr (rf_fun_native_l I model.2.1 en D g).symm Iff.rfl) Iff.rfl
+      exact and_congr (and_congr (fillₛ rf_fun_native_l .. en D g).symm Iff.rfl) Iff.rfl
     have row (g : N.Domain) aG (hG : Senv_update_d I aU i g.val aG)
         (fn : Rf_fun_d I Y S D.val g.val) (val : Rf_val_d I Y S p.val x.val g.val) :=
       compile.2.2 c' Y S D.val E context j k hjk p.val aG f' hp
@@ -107,11 +107,11 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
       obtain_dep ⟨f, hf, he, truth⟩ := total p hp hpA
       obtain_dep ⟨x, f', hx, hff, truth⟩ := (ssat_exists_l I hZF hF hV hc hs hf).mp truth
       exact ⟨⟨x, hx⟩, (matrix p ⟨x, hx⟩ f f' hp hf he hff).mpr truth⟩)
-  have fg := (rf_fun_native_l I model.2.1 en D g).mpr ⟨C, fn⟩
+  have fg := (fillₛ rf_fun_native_l .. en D g).mpr ⟨C, fn⟩
   obtain_dep ⟨a', update, _⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hiω g.property
   refine_pack ⟨g, C, fn, a', update, fun p hp hpA => ?_⟩
   obtain_dep ⟨f, hf, he, _⟩ := total p hp hpA
-  obtain_dep ⟨x, _, hpx⟩ := fn.2.1 p hp
+  chaseₛ [fn, hp] at p as ⟨x, _, hpx⟩
   obtain_dep ⟨f', hff, hf'⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hiω x.property
   exact ⟨f', (hE f').mpr hf', by balance [he.update_l, Iff.mpr, rf_val_native_l, model.2.1] ,
     by balance [Iff.mp, matrix, (select p x hpx hpA)]⟩

@@ -40,7 +40,7 @@ theoremₛ Ra_delta_map_d.internal_fixed_l (hw : M.IsOmega ω) (tn : M.Transitiv
     transferₛ via map.delta using [xu,yv] reading Formula.satisfies_mem_iff
   have pre y (yt : M.mem y T) : ∃ x, Rd_entry_d x y σ := by
     obtain_dep ⟨i,iw,yi⟩ := gi.1.2.1 y yt
-    have ii := map.natural_l Z hw tn iw (tn _ wn _ iw)
+    haveₛ ii := map.natural_l via [tn _ wn _ iw]
     have hit : Rh_fiber_d T g i := ⟨y,yt,yi⟩
     have back : Rh_fiber_d S f i := by
       transferₛ from hit via map.delta using [st,fg,ii,rh_fiber_delta_l] reading rh_fiber_sat_l
@@ -49,13 +49,13 @@ theoremₛ Ra_delta_map_d.internal_fixed_l (hw : M.IsOmega ω) (tn : M.Transitiv
     have zi : Rd_entry_d z i g := by
       transferₛ from xi via map.delta using [xz,ii,fg,rd_entry0_delta_l] reading rd_entry0_sat_l
     exact ⟨x,((co_inj0_iff_l k).mp gi).2 z y i zi yi ▸ xz⟩
-  have fixed := (mem_embedding_fixed_l Z tn map.inject rel tt pre).2
+  have fixed := (fillₛ mem_embedding_fixed_l via [map.inject]).2
   have eq : S = T := by
     refine Z.1.eq_of_same_members S T fun x => ⟨fun xs => ?_,fun xt => (rel _ _ _ _ (fixed _ xt) st).mpr xt⟩
     obtain_dep ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ sn _ xs)
     have yt := (rel _ _ _ _ xy st).mp xs
     exact (map.inject.2 x y y xy (fixed _ yt)).symm ▸ yt
   subst T
-  exact ⟨st,fixed⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

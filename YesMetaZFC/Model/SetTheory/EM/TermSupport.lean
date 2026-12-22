@@ -29,7 +29,7 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
   have yFinite : Finite_d I ω Y := ZF.finite_image_l I z hw
     ⟨n,hn,ZF.exists_inclusionInjection z I (source := n) (fun _ h => h)⟩ sy (fun x hx => by
       obtain ⟨i,ix⟩ := (range x).mp hx
-      exact ⟨i,sy.input_mem_of_pairMember ix,ix⟩)
+      chaseₛ)
   obtainₛ A, sep := ⟪i ∈ κ | ∃ x ∈ Y, rd_entry0_sat_l(i, x, e)⟫
   have support i : M.mem i A ↔ ∃ x j, Rd_entry_d i x e ∧ Rd_entry_d j x s := by
     refine (sep i).trans ⟨?_,?_⟩
@@ -50,7 +50,7 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
     obtain_dep ⟨β,hβ,iβ⟩ := lim.2.2 i (sub i hi)
     exact_pack ⟨l,s,A,β,pair,hβ,finite,fun j hj => (max j hj).elim
       (fun ji => (lim.1.mem hβ).transitive i iβ j ji) (fun eq => eq.symm ▸ iβ),support⟩
-  · obtain ⟨β,hβ⟩ := lim.2.1
+  · obtainₛ β from lim.2.1
     exact_pack ⟨l,s,A,β,pair,hβ,finite,fun j hj => (ne ⟨j,hj⟩).elim,support⟩
 
 /-- 商的任何实际取值都有一个带真实有限序数支撑的代表。 -/
@@ -66,9 +66,9 @@ theoremₛ Et_quotient_d.support_l (z)
   let k := ZF.modelsKP z
   obtain ⟨t,ta⟩ := (quotient.classes.range a).mp (quotient.values.bound_l ax).1
   have ht := (quotient.classes.function.bound_l ta).1
-  obtain_dep ⟨y,_,ty⟩ := terms.graph.2.2 t ht
+  chaseₛ [terms.graph] at t as ⟨y,_,ty⟩
   have eq := (fn0_function_l k quotient.values).1.2 a y x (quotient.commute t a y ta ty) ax
-  obtain_dep ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := terms.support_l z hw lim enum ht
-  exact_pack ⟨t,l,s,A,β,ta,eq ▸ ty,code,hβ,finite,bound,support⟩
+  obtain_dep ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := fillₛ terms.support_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

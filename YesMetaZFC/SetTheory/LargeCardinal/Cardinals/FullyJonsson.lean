@@ -26,19 +26,19 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) : FullyJonsson_d I ω κ := by
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I hZF hκ hU nonprincipal complete, ω, U, hω, hωκ, hU, nonprincipal, complete⟩
+    ⟨(fillₛ ed_cardinal_l via [I, hZF]), ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   have regular := measurable.regular_l I hZF
   have strong := measurable.strong_limit_l I hZFC
   refine ⟨hω, hωκ, regular, strong, fun L A X S rankL hA stationary => ?_⟩
   have unionX := stationary.union_l I hZF hω
-  have hXL := ft_support_mem_l I hZF rankL hA unionX
+  haveₛ hXL := ft_support_mem_l via [hZF]
   obtain_dep ⟨ρ, W, hρ, rankW, subXW⟩ := (ZF.v_unfold_l I hZF rankL X).mp hXL
-  obtain_dep ⟨ν, hν, sizeW⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular strong hρ rankW
+  obtain_dep ⟨ν, hν, sizeW⟩ := fillₛ ZFC.inaccessible_level_small_l via []
   obtain_dep ⟨μ, hμ, infiniteμ, sizeν, _⟩ := ZF.common_cardinal_l I hZF hκ hωκ hν hν
-  obtainₛ i, hi := ⟪X ↪ W⟫ using I via subXW
-  obtain_dep ⟨j, hj⟩ := sizeW
+  obtainₛ i, hi := ⟪X ↪ W⟫ using I
+  obtainₛ j from sizeW
   obtainₛ e, he := ⟪j ∘ i⟫ via hi, hj
-  obtain_dep ⟨k, hk⟩ := sizeν
+  obtainₛ k from sizeν
   have sizeX := ZF.exists_compositionInjection hZF I he hk
   obtain_dep ⟨T, space⟩ := ZF.fseq_space_exists_l I hZF hω L
   apply (fj_positive_test_l I hZF space ⟨ω, ZF.v_ordinal_mem_l I hZF rankL hωκ⟩).mpr
@@ -53,15 +53,14 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
   have model : Smem_d I c H R := ⟨mdl, member⟩
   obtain_dep ⟨X₀, d₀, S₀, sub₀, elem₀, subB₀, size₀, a, ha, cap₀⟩ :=
     mh_stationary_initial_l I hZFC hω infiniteμ model.1 subBH sizeB subXH (fun a ha => by
-      obtainₛ f, hf := ⟪a ↪ X⟫ using I via (stationary.2.1 a ha)
-      obtain_dep ⟨g,hg⟩ := sizeX
+      letₛ f := ⟪a ↪ X⟫ using I via (stationary.2.1 a ha)
+      obtainₛ g from sizeX
       balance [ZF.exists_compositionInjection hZF]) stationary
   have base : Mc_hull_d I ω κ c H R W X₀ X₀ :=
     ⟨fun _ h => h, d₀, S₀, μ, sub₀, elem₀, hμ, size₀, fun _ => Iff.rfl⟩
   -- 每个后继实际增加一个序数，极限取并；大小结论来自链的严格递增选择图。
   obtain_dep ⟨_, _, N, d, Q, _, subN, elemN, sub₀N, low, q, capκ, sizeq⟩ :=
-    mc_chain_exists_l hZFC hω hχ hωχ hH model (subB₀ κ hκB) (subB₀ U hUB) (subB₀ W hWB)
-      hωκ hκ hU nonprincipal complete hρ rankW base
+    (fillₛ mc_chain_exists_l via [subB₀ κ hκB, subB₀ U hUB, subB₀ W hWB])
   obtainₛ Z, capZ := ⟪z ∈ N | z ∈ L⟫
   have subZ : M.MemberSubset Z L := fun x hx => ((capZ x).mp hx).2
   have trace : Sp_inter_d X Z a := by
@@ -113,7 +112,7 @@ theoremₛ nm_fully_jonsson_reflect_l {ω κ U} (hω : M.IsOmega ω) (above : M.
     FullyJonsson_d I ω κ ∧ ∃ C, M.mem C U ∧
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
-  have full := nm_fully_jonsson_l hZFC hω above hκ hU nonprincipal complete
+  haveₛ full := nm_fully_jonsson_l via []
   exact ⟨full, by balance [fully_jonsson_reflect_l]⟩
 
 /-- 原可测性实际产生完全 Jónsson 性及正规测度一、严格无界的反射集合。 -/
@@ -128,7 +127,7 @@ theoremₛ measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J 
   obtain_dep ⟨card, ω', _, hω', above, _, _, _⟩ := measurable
   have eq : ω' = ω := hω'.eq_l Z.1 hω
   subst ω'
-  balance via [nm_fully_jonsson_reflect_l hZFC hω above card.1 hU nonprincipal complete normal]
+  balance via [(fillₛ nm_fully_jonsson_reflect_l via [card.1])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_FullyJonsson

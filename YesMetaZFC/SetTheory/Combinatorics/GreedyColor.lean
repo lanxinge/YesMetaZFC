@@ -41,7 +41,7 @@ theoremₛ gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
     have free : ∃ c, M.mem c k ∧ Gc_free_d I G n s c := by
       apply Classical.byContradiction
       intro no
-      obtainₛ r, hr := ⟪s ↾ A⟫ using I
+      letₛ r := ⟪s ↾ A⟫ using I
       have rf := hr.isSetFunctionFromTo hs (fun i hi => ((h i).mp hi).1)
       have onto c (hc : M.mem c k) : ∃ i, M.mem i A ∧ M.PairMember I i c r := by
         apply Classical.byContradiction
@@ -65,7 +65,7 @@ theoremₛ gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
   obtain ⟨f, hf, eval⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ o o (Or.inl rfl) op
     (fun s c _ h => ((sat s c).mp h).1)
   refine ⟨f, hf.2, fun i j c hij hG hic hjc => ?_⟩
-  have hj := hf.2.input_mem_of_pairMember hjc
+  chaseₛ [hf.2] as hj : M.mem j ω
   obtain ⟨p, hp, h⟩ := eval j hj c hjc
   obtain ⟨_, n, hdom, hfree, _⟩ := (sat p c).mp h
   have nj := hdom.eq Z.1 (hp.isSetFunctionFromTo hf.2 (o.transitive j hj)).2.1

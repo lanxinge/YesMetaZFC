@@ -27,7 +27,7 @@ set_predicate Step_hits_d / step_hits_m (B R z F x) in M :=
 theoremₛ step_hits_defined_l (hE : Extensional M) (B R z F : M.Domain) :
     Defined_d M (Step_hits_d M B R z F) := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
-  let φ : UnarySchema 4 := { code := closedₛ step_hits_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ set! (x F z R B) ⟪⌜step_hits_m⌝ₚ(B, R, z, F, x)⟫ }
   exact ⟨4, φ, ρ, fun x => readₛ step_hits_sat_l M hE (ρ.push x) _ _ _ _ _⟩
 
 variable {M} {B R z b A T W C S : M.Domain}
@@ -63,14 +63,14 @@ theoremₛ two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order
   have he := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ hδ).1 (forces_regular_l O hZF _ _ hδ)
     hrb.1 hrb.2.1 hi (by
       rw [forces_conj_l, forces_mem_l hZF.1, force_rel_at_l M hZF.1]
-      exact ⟨hwm, hws⟩)
-  let φ : Formula 1 6 := .conj (rel_at_m .newest (.bound 1) (.bound 4)) (.mem .newest (.bound 3))
+      balance via [])
+  let φ := set! (x y _ u v _) ⟪⌜rel_at_m⌝ₚ(x, y, v) ∧ x ∈ u⟫
   have he : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound 4).weaken) φ)) (ρ.push w) r := he
   obtain_dep ⟨d, hd, a, haW, ham, hφ⟩ := bounded_exists_l O hZF φ (ρ.push w) (.bound 4) hδ h.closed h.root he
     r (below_refl_l O hrb.1 hrb.2.1)
   have ha : Rel_force_d M B R z T d a w ∧ Mem_force_d M B R z d a F := by
     simpa only [φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! hφ
-  obtain ⟨k, hk⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total d a
+  obtainₛ k from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total d a
   have hkC := (two_step_mem_l h hk).mpr ⟨haW, below_trans_l O h.base hd hrb, ham⟩
   refine_pack ⟨k, ⟨hkC, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hkC), ?_⟩, d, a, hk, ha.2⟩
   exact (two_step_le_l h hkC hv.1 hk hvr).mpr ⟨hd, ha.1⟩

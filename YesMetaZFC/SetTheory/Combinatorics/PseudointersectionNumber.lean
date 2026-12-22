@@ -83,12 +83,12 @@ theoremₛ sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw)
         · exact Or.inl (sets A as).2
         · exact Or.inr (sets C cs).2
         · exact Or.inl (refl _)
-      obtain ⟨p, pf, _, tp, free, _⟩ := fi_almost_chain_filter_l I h hw all ordered
+      obtain ⟨p, pf, _, tp, free, _⟩ := fillₛ fi_almost_chain_filter_l via []
       have fs : M.IsSetFunctionFromTo I F i S := ⟨seq.1.2.1, seq.1.2.2, fun j ji =>
         ((seq.1.2.2 j).mp ji).imp fun x jx => ⟨(rr x).mpr ⟨j, jx⟩, jx⟩⟩
       have size := ZF.ordinal_image_bound_l I h ao (ZF.exists_inclusionInjection h I sub) fs
-        (fun A as => ((rr A).mp as).imp fun j ja => ⟨fs.input_mem_of_pairMember ja, ja⟩)
-      obtain ⟨X, xi, low⟩ := pseudo T (ZF.infinite_insert_l I h hw ai size tt) all
+        (fun A as => ((rr A).mp as).imp fun j ja => ⟨by chaseₛ, ja⟩)
+      obtain ⟨X, xi, low⟩ := pseudo T (fillₛ ZF.infinite_insert_l via []) all
         (fun U ⟨V, vs, vf, vu⟩ =>
           free U (fi_filter_finite_meet_l I h hw pf vf (fun x hx => tp x (vs x hx)) vu))
       exact ⟨X, ⟨xi, fun A as => low A ((tt A).mpr (Or.inl as))⟩, low B ((tt B).mpr (Or.inr rfl))⟩
@@ -96,14 +96,14 @@ theoremₛ sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw)
       intro i R ia hist
       obtainₛ S, ss := ⟪ranₛ(R)⟫ via hist.1.2
       obtain ⟨X, ⟨xi, low⟩, xb⟩ := lower hist ss (ao.transitive i ia)
-      obtain ⟨D, dg, id⟩ := ef.2.2 i ia
+      chaseₛ [ef] at i as ⟨D, dg, id⟩
       obtain ⟨Y, yd, yx⟩ := (dense D dg).2.1 X xi
       exact ⟨Y, (sat R Y).mpr ⟨(dense D dg).1 Y yd, fe_subset_trans_l I h hw yx xb, fun j A ja =>
         fe_subset_trans_l I h hw yx (low A ((ss A).mpr ⟨j, ja⟩)), i, D, hist.1.2.2, id, yd⟩⟩)
     obtainₛ S, sr := ⟪ranₛ(F)⟫ via seq.1.2
     obtain ⟨X, ⟨xi, low⟩, xb⟩ := lower seq sr (fun _ => id)
     refine ⟨X, xi, xb, fun D dg => ?_⟩
-    obtain ⟨i, ia, di⟩ := ui.1.2.2 D dg
+    chaseₛ [ui] at D as ⟨i, ia, di⟩
     obtain ⟨Y, iy⟩ := (seq.1.2.2 i).mp ia
     obtain ⟨R, rr, _, _, _, j, D', jd, jb, yb⟩ := row seq iy
     have eq := jd.eq h.1 (rr.isDomainOf seq.1.2.2 (ao.transitive i ia))
@@ -116,7 +116,7 @@ theoremₛ sp_dense_meet_l (Z) {ω α G} (hw ai count dense pseudo) :
     ∃ X, Sp_inf_d I ω X ∧ ∀ D, M.mem D G → M.mem X D := by
   have wi : Sp_inf_d I ω ω := ⟨fun _ => id, fun ⟨n, nw, i, ii⟩ => ZF.omega_not_le_finite_l I
     (ZFC.models_zf_l Z) hw n nw ⟨i, ii⟩⟩
-  exact (sp_dense_meet_on_l I Z hw ai count wi dense pseudo).imp fun _ h => ⟨h.1, h.2.2⟩
+  exact (fillₛ sp_dense_meet_on_l via []).imp fun _ h => ⟨h.1, h.2.2⟩
 
 /-- 当分裂数的共尾度为 ω₁，`p` 与 `h` 的见证大小都恰为 ω₁。 -/
 theoremₛ sp_p_h_omega1_l (Z) {ω P s κ} (hw hP)
@@ -130,7 +130,7 @@ theoremₛ sp_p_h_omega1_l (Z) {ω P s κ} (hw hP)
   have wi : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I h hw, ZF.exists_inclusionInjection h I (fun _ => id)⟩
   have ki : M.IsInfiniteCardinal I ω κ := ⟨sc.1, ZF.exists_inclusionInjection h I (sc.1.1.transitive ω sc.2.1)⟩
-  obtain ⟨G, sizeG, dense, empty⟩ := sp_h_le_cf_s_l I Z hw hP ss hs cf
+  obtain ⟨G, sizeG, dense, empty⟩ := fillₛ sp_h_le_cf_s_l via []
   have small a F (ak : M.mem a κ) (fa : M.CardinalLessOrEqual I F a) :
       ¬ Sp_p_witness_d I ω F ∧ ¬ Sp_h_witness_d I ω F := by
     obtain ⟨u, uu⟩ := fa
@@ -150,7 +150,7 @@ theoremₛ sp_p_h_omega1_l (Z) {ω P s κ} (hw hP)
     obtain ⟨g, gg⟩ := fk
     rcases ac.eq_or_mem_of_cardinalLessOrEqual h I sc.1 (ZF.exists_compositionInjection h I fb.1 gg) with eq | ak
     · exact ⟨sc.1, f, eq ▸ fb⟩
-    · obtainₛ u, uu := ⟪invₛ(f)⟫ via fb
+    · obtainₛ u, uu := ⟪invₛ(f)⟫
       exact (large a ak ⟨u, uu.1⟩).elim
   obtain ⟨S, sizeS, witness⟩ := p
   exact ⟨⟨S, exact_size sizeS (fun a ak sa => (small a S ak sa).1 witness), witness⟩,

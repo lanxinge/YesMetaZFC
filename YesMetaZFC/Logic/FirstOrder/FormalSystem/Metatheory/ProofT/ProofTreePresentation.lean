@@ -14,7 +14,7 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 private theoremₛ root_quote {T} (C : CertificateCore T) (code : Nat) (formula : SetSentence) :
-    Derives T [] (IntrinsicQuotation.node 1 [numₘ(code), numₘ(treeValue (SyntaxEncode.formula formula))] ≐ₘ
+    ⊢ₘ[T] (IntrinsicQuotation.node 1 [numₘ(code), numₘ(treeValue (SyntaxEncode.formula formula))] ≐ₘ
       IntrinsicQuotation.node 1 [numₘ(code), IntrinsicQuotation.quote formula]) :=
   node_congr 1 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (quote_evaluate C formula)) .nil))

@@ -25,7 +25,7 @@ theoremₛ Dj_succ_d.seed_rep_l {a Y N b T W f y}
   have q := (rp_model0_iff_l k).mp raw.2.2.2
   obtain_dep ⟨g, hg, gy⟩ := dj_real_rep_exists_l Z q.map iso yt
   obtain ⟨gY, fg⟩ := (raw.2.2.1 g).mp hg
-  obtain_dep ⟨g', _, gg⟩ := fn.2.1 g gY
+  chaseₛ [fn] at g as ⟨g', _, gg⟩
   obtain_dep ⟨u, B, _, _, id, ub, ba, _⟩ :=
     dj_seed_l Z ob lev st.ordinal st.index st.ultra st.normal st.tails raw.2.1 raw.2.2.1 q iso
   obtain_dep ⟨J, ⟨v, vj, const⟩, jg⟩ := ((read g g').mp gg).2
@@ -39,9 +39,9 @@ theoremₛ Dj_succ_d.seed_rep_l {a Y N b T W f y}
   refine ⟨g, g', gY, fg, gg, (rd_entry0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
     (los.mpr ⟨a, st.ultra.base.top, ?_⟩)⟩
   intro i hi
-  obtain_dep ⟨x, _, ix⟩ := fg.2.1 i hi
-  let e : Fin 3 → M.Domain := Fin.cases i (Fin.cases x (fun _ => g))
-  exact ⟨e, Fin.cases ((id i i).mpr ⟨hi, rfl⟩) (Fin.cases ix (fun _ => const i hi)),
+  chaseₛ [fg] at i as ⟨x, _, ix⟩
+  let e : Fin 3 → M.Domain := [i, x, g].get
+  exact ⟨e, by rowₛ,
     (rd_entry0_sat_l Z.1 ⟨e, fun _ => i⟩ (.bound 0) (.bound 1) (.bound 2)).mpr ix⟩
 
 set_predicate Dj_label_d / dj_label_m (ω κ X K j b p y t) in M using Z, Z.1, I :=
@@ -77,22 +77,20 @@ theoremₛ app_image_l {n P D H F J P' D' H' F' J'}
   let φ := ra_app_table_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have read x u v w r s : Formula.satisfies (ρ x u v w r s) φ ↔ Ra_app_table_d x n u v w r s :=
     ra_app_table_sat_l Z.1 ..
-  have kb := h.critical o j q κ b oq so.1 sj.1
+  haveₛ kb := h.critical .. oq so.1 sj.1
   have nn := h.fixed_l Z oq so.1 nk
   have test := h.delta_l Z oq so sj (p := φ) (ra_app_table_delta_l ..)
-    (by simp -implicitDefEqProofs [φ]) (ρ κ P D H F J) (ρ b P' D' H' F' J')
-    (Fin.cases kb (Fin.cases nn (Fin.cases pp (Fin.cases dd (Fin.cases hh
-      (Fin.cases ff (Fin.cases jj (fun l => l.elim0))))))))
+    (by closedₛ) (ρ κ P D H F J) (ρ b P' D' H' F' J') (by rowₛ)
   balance [Iff.mp, read, (test.mp ((read κ P D H F J).mpr tab))]
 
 include hw so si sj op fq oq in
 theoremₛ label_image_l {x y t} (rep : Dj_label_d Z ω κ X K i a p x t) (xy : Rd_entry_d x y f) :
     Dj_label_d Z ω κ X K j b q y t := by
   obtain_dep ⟨n, hn, P, px, F, fx, s, F', tag, space, ff, seeds, ff', sx⟩ := rep
-  have ss := h.fixed_tuple_l Z fq si sj hw hn seeds.1
+  haveₛ ss := h.fixed_tuple_l via [seeds.1]
   have sc : Dj_seeds_d Z K j b n s := by
     rcases h.diagram.order.forward i j (h.diagram.map_bound_l fq) with rfl | ij
-    · exact h.index_function.2 i a b si.1 sj.1 ▸ seeds
+    · balance [h.index_function.2, si.1, sj.1]
     have ab := h.index_lt_l Z ij si.1 sj.1
     have ob := (h.stages j b T W d S sj).1.ordinal
     have oj := h.diagram.order.ordinal.mem ((h.index_domain j).mpr ⟨b, sj.1⟩)
@@ -108,7 +106,7 @@ private theoremₛ support_succ_l .. (ij : M.SuccessorOf j i)
     (next yt)
     (old : ∀ x, M.mem x Y → ∃ t, Dj_label_d Z ω κ X K i a p x t) :
     ∃ t, Dj_label_d Z ω κ X K j b q y t := by
-  have st := (h.stages o κ X U c₀ R₀ so).1
+  have st := (fillₛ h.stages .. so).1
   obtain_dep ⟨β, ob, lev⟩ := st.level
   obtain_dep ⟨g, g', gy, fg, gg, ay⟩ := next.seed_rep_l Z (h.stages i a Y N c R si).1 yt
   obtain_dep ⟨_, n, hn, P, px, F, fx, s, F₁, _, sp, ff, seeds, ff₁, sg⟩ := old g gy
@@ -116,16 +114,16 @@ private theoremₛ support_succ_l .. (ij : M.SuccessorOf j i)
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have nx := ja_value_trans_l (ZF.models_kpi_l Z) lev κ st.index n nk
   obtain_dep ⟨D, dx, sd⟩ := ja_finite_space_l Z hw ob lev st.index mw
-  obtain_dep ⟨H, J, hx, th, fh, jx, fj, tab⟩ := ja_app_table_l Z ob lev st.index nx hm px dx sp sd fx ff
+  obtain_dep ⟨H, J, hx, th, fh, jx, fj, tab⟩ := fillₛ ja_app_table_l via [st.index]
   have fp := h.arrow_function_l op so si
   have fq' := h.arrow_function_l fq si sj
   have oq' := h.arrow_function_l oq so sj
-  obtain_dep ⟨H₁, hy, hh₁⟩ := fp.2.2 H hx
-  obtain_dep ⟨H₂, _, hh₂⟩ := fq'.2.2 H₁ hy
-  obtain_dep ⟨F₂, _, ff₂⟩ := fq'.2.2 F₁ (fp.output_mem_of_pairMember ff₁)
-  obtain_dep ⟨J', _, jj⟩ := oq'.2.2 J jx
-  obtain_dep ⟨P', _, pp⟩ := oq'.2.2 P px
-  obtain_dep ⟨D', _, dd⟩ := oq'.2.2 D dx
+  chaseₛ [fp] at H as ⟨H₁, hy, hh₁⟩
+  chaseₛ [fq'] at H₁ as ⟨H₂, _, hh₂⟩
+  chaseₛ [fq'] at F₁ as ⟨F₂, _, ff₂⟩
+  chaseₛ [oq'] at J as ⟨J', _, jj⟩
+  chaseₛ [oq'] at P as ⟨P', _, pp⟩
+  chaseₛ [oq'] at D as ⟨D', _, dd⟩
   have comp := h.diagram.comp o i j p f q op fq oq
   have row := h.app_image_l Z so sj oq nk pp dd (comp H H₁ H₂ hh₁ hh₂)
     (comp F F₁ F₂ ff₁ ff₂) jj tab
@@ -134,7 +132,7 @@ private theoremₛ support_succ_l .. (ij : M.SuccessorOf j i)
   have gh := (rd_entry_transitive_l th₁ ((h.mem_iff_l op ff₁ hh₁).mp fh) sg).2
   have fg₁ := fg.retarget_l fun _ _ ax => (rd_entry_transitive_l th₁ gh ax).2
   have fg₂ := (h.fn_image_l Z fq si sj (h.critical i j f a b fq si.1 sj.1) hh₂ gg).mp fg₁
-  have ss := h.fixed_tuple_l Z fq si sj hw hn seeds.1
+  haveₛ ss := h.fixed_tuple_l via [seeds.1]
   have sg' := (h.entry_image_l Z fq si sj ss gg ff₂).mp sg
   have ab := h.index_lt_l Z ij.predecessor_mem si.1 sj.1
   have oa := (h.stages i a Y N c R si).1.ordinal
@@ -161,7 +159,7 @@ theoremₛ supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W 
   have ord := h.diagram.order.ordinal
   have ho := (h.diagram.order.bound o j (h.diagram.map_bound_l oq)).1
   obtain_dep ⟨a₀, Y₀, N₀, c₀, R₀, so⟩ := h.at_l ho
-  obtain ⟨ea, ey, en⟩ := h.root o a₀ Y₀ N₀ c₀ R₀ zero so
+  obtain ⟨ea, ey, en⟩ := fillₛ h.root via []
   subst a₀ Y₀ N₀
   have origin i (hi : M.mem i α) := h.map_l ho hi
     ((ord.compare_eq_l Z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
@@ -180,7 +178,7 @@ theoremₛ supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W 
     subst j
     obtain ⟨eb, et, ew⟩ := h.root o b T W d S zero sj
     subst b T W
-    have st := (h.stages o κ X U c₀ R₀ so).1
+    have st := (fillₛ h.stages .. so).1
     obtain_dep ⟨β, ob, lev⟩ := st.level
     obtain_dep ⟨r, er, rw⟩ := hw.1.1
     have ow := Z.1.eq_of_empty_l er zero ▸ rw
@@ -190,7 +188,7 @@ theoremₛ supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W 
       fun l hl => (zero l hl).elim⟩
     have inc : M.IsIncreasingOrdinalSequence I o o :=
       ⟨⟨Structure.IsSequenceOfLength.empty I zero, fun l hl => (zero l hl).elim⟩, fun l hl => (zero l hl).elim⟩
-    obtain_dep ⟨F', _, ff'⟩ := (h.arrow_function_l oq so sj).2.2 F fx
+    chaseₛ [(h.arrow_function_l oq so sj)] at F as ⟨F', _, ff'⟩
     have id := h.diagram.identity o q oq F F' ff'
     obtain_dep ⟨t, tag⟩ := I.total F o
     exact ⟨t, o, ow, P, px, F, fx, o, F, tag, sp, ff, ⟨nil, inc,
@@ -199,14 +197,14 @@ theoremₛ supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W 
   · have hi := sub i ij.predecessor_mem
     obtain_dep ⟨a, Y, N, c, R, si⟩ := h.at_l hi
     obtain_dep ⟨p, op⟩ := origin i hi
-    obtain_dep ⟨f, fq, next⟩ := h.successor i j a Y N c R b T W d S ij si sj
+    obtain_dep ⟨f, fq, next⟩ := fillₛ h.successor via []
     exact h.support_succ_l Z hw so si sj op fq oq ij next yt
       ((sat i).mp (ih i ij.predecessor_mem) a Y N c R p si op)
   · obtain_dep ⟨_, q₀, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
     have oj := (ord.compare_eq_l Z.1 ho hj).resolve_left
       (fun eq => lim.2.1.elim fun r hr => zero r (eq.symm ▸ hr))
     have oj := oj.resolve_right (zero j)
-    obtain_dep ⟨_, B, src⟩ := h.stages o κ X U c₀ R₀ so
+    obtain_dep ⟨_, B, src⟩ := fillₛ h.stages .. so
     let root : Dj_lim_node_m I q₀ P := ⟨o, c₀, X, B, R₀, q,
       (pref.2.2.1.2 o c₀).mpr ⟨oj, so.2.2.1⟩, (legs o q).mpr ⟨oj, oq⟩, src.2⟩
     obtain_dep ⟨t, _, x, _, _, _, xy⟩ := access.lift root y yt

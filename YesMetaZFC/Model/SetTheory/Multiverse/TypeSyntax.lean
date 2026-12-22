@@ -43,18 +43,18 @@ private noncomputable def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < 
 private noncomputable abbrev Tm (Γ Δ : SortContext ℒ) := FirstOrder.Term ℒ Γ Δ s
 private noncomputable abbrev Fm (Γ Δ : SortContext ℒ) := FirstOrder.Formula ℒ Γ Δ
 
-private noncomputable def tm_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) (j : Nat) : Option (Tm Γ Θ) :=
+private noncomputable defₛ tm_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) (j : Nat) : Option (Tm Γ Θ) :=
   let i := rest j
   if tag j = 0 then
     if h : i < Γ.length then some (.bvar (slot_m Γ i h)) else none
   else if h : i < Δ.length then some (.fvar (ρ (slot_m Δ i h))) else none
 
-private noncomputable def atom_m {Γ Δ : SortContext ℒ} (isMem : Bool) (a b : Option (Tm Γ Δ)) : Fm Γ Δ :=
+private noncomputable defₛ atom_m {Γ Δ} (isMem : Bool) (a b : Option (Tm Γ Δ)) : Fm Γ Δ :=
   match a, b with
-  | some t, some u => if isMem then .rel .membership (.cons t (.cons u .nil)) else .equal t u
+  | some t, some u => if isMem then .rel .membership 𝒂ₘ(t, u) else .equal t u
   | _, _ => .truth
 
-private noncomputable def node_m {Γ Δ : SortContext ℒ} (t u : Option (Tm Γ Δ)) (a b : Fm Γ Δ)
+private noncomputable defₛ node_m {Γ Δ} (t u : Option (Tm Γ Δ)) (a b : Fm Γ Δ)
     (q : Fm (s :: Γ) Δ) : Nat → Fm Γ Δ
   | 0 => .falsum
   | 1 => .truth
@@ -70,7 +70,7 @@ private noncomputable def node_m {Γ Δ : SortContext ℒ} (t u : Option (Tm Γ 
   | _+11 => .falsum
 
 /-- 在每个原公式的数码上返回原公式的自由变元重命名。 -/
-noncomputable def read_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) : Nat → Nat → Fm Γ Θ
+noncomputable defₛ read_m (Γ Δ Θ ρ) : Nat → Nat → Fm Γ Θ
   | 0, _ => .falsum
   | k+1, n =>
     node_m (tm_m Γ Δ Θ ρ (left n)) (tm_m Γ Δ Θ ρ (right n))
@@ -78,7 +78,7 @@ noncomputable def read_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ 
       (read_m (s :: Γ) Δ Θ ρ k (left n)) (tag n)
 termination_by structural k _ => k
 
-private theoremₛ read_zero_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (n) :
+private theoremₛ read_zero_l {Γ Δ Θ} (ρ n) :
     read_m Γ Δ Θ ρ 0 n = .falsum := rfl
 
 private theoremₛ read_next_l {Γ Δ Θ} (ρ) (k n : Nat) :
@@ -117,8 +117,8 @@ private theoremₛ read_base_l {Γ Δ Θ} (ρ k) :
   constructor <;> (rewrite [read_next_l, tag_pair]; rfl)
 
 private theoremₛ read_atom_l {Γ Δ Θ} (ρ k) (a b : Tm Γ Δ) :
-    read_m Γ Δ Θ ρ (k+1) (enc (.rel .membership (.cons a (.cons b .nil)))) =
-      (.rel .membership (.cons a (.cons b .nil)) : Fm Γ Δ).renameFree ρ ∧
+    read_m Γ Δ Θ ρ (k+1) (enc (.rel .membership 𝒂ₘ(a, b))) =
+      (.rel .membership 𝒂ₘ(a, b) : Fm Γ Δ).renameFree ρ ∧
     read_m Γ Δ Θ ρ (k+1) (enc (.equal a b)) = (.equal a b : Fm Γ Δ).renameFree ρ := by
   constructor
   all_goals
@@ -171,7 +171,7 @@ theoremₛ read_encode_l {Γ Δ Θ} (ρ) (φ : Fm Γ Δ) {k}
       rfl
     | conj a b | disj a b | imp a b | iff a b =>
       rewrite [formula_encode, read_bin_l ρ k]
-      · rw [ih a (l _ (enc a) (enc b) h), ih b (r _ (enc a) (enc b) h)]
+      · rw [ih a (fillₛ l .. h), ih b (fillₛ r .. h)]
         rfl
       · decide
       · decide
@@ -184,13 +184,13 @@ theoremₛ read_encode_l {Γ Δ Θ} (ρ) (φ : Fm Γ Δ) {k}
       congr 1
       exact (congrArg (fun q => a.renameMapped q ρ) lift_id_l).symm
 
-private noncomputable def tm_num_l (ν : Nat → Nat) (b f j : Nat) : Nat :=
+private noncomputable defₛ tm_num_l (ν : Nat → Nat) (b f j : Nat) : Nat :=
   let i := rest j
   if tag j = 0 then
     if i < b then bp 0 (bp 0 i) else 0
   else if i < f then bp 0 (bp 1 (ν i)) else 0
 
-private theoremₛ tm_num_eq_l {Γ Δ Θ} (ρ) (ν : Nat → Nat)
+private theoremₛ tm_num_eq_l {Γ Δ Θ} (ρ ν)
     (h : ∀ i : Variable Δ s, (ρ i).index = ν i.index) (j) :
     tm_num_l ν Γ.length Δ.length j = ((tm_m Γ Δ Θ ρ j).map (term_encode pure_symbols_l)).getD 0 := by
   by_cases t : tag j = 0
@@ -202,27 +202,27 @@ private theoremₛ tm_num_eq_l {Γ Δ Θ} (ρ) (ν : Nat → Nat)
     · simp only [tm_num_l, tm_m, ite_eq_right t, ite_eq_right e, dite_eq_right e]
       rfl
 
-private noncomputable def bp_p (a b : Prog) : Prog :=
+private noncomputable defₛ bp_p (a b : Prog) : Prog :=
   .bin (fun n => bp (fst_l n) (snd_l n)) (.prim_m (pr_pair_l .left .right)) a b
 
-@[simp] private theoremₛ bp_val_l (q : Nat → Nat) (e : Nat) (a b : Prog) :
+@[simp] private theoremₛ bp_val_l (q : Nat → Nat) (e : Nat) (a b) :
     (bp_p a b).value q e = bp (a.value q e) (b.value q e) := by
   simp [bp_p, Prog.value]
 
-private noncomputable def tm_p {ν : Nat → Nat} (hν : Rec_d ν) (b f j : Prog) : Prog := open Prog in
+private noncomputable defₛ tm_p {ν} (hν : Rec_d ν) (b f j : Prog) : Prog := open Prog in
   let i := j.app rest (.prim_m rest_pr)
   .branch ((j.app tag (.prim_m tag_pr)).eq (lit 0))
     (.branch (i.lt b) (bp_p (lit 0) (bp_p (lit 0) i)) (lit 0))
     (.branch (i.lt f) (bp_p (lit 0) (bp_p (lit 1) (i.app ν hν))) (lit 0))
 
-@[simp] private theoremₛ tm_val_l {ν} (hν : Rec_d ν) (q e) (b f j : Prog) :
+@[simp] private theoremₛ tm_val_l {ν} (hν q e b f j) :
     (tm_p hν b f j).value q e = tm_num_l ν (b.value q e) (f.value q e) (j.value q e) := by
   simp only [tm_p, tm_num_l, Prog.value, Prog.value_eq, Prog.value_lt, Prog.value_app, Prog.value_lit, bp_val_l]
   by_cases a : tag (j.value q e) = 0 <;>
     by_cases b' : rest (j.value q e) < b.value q e <;>
     by_cases f' : rest (j.value q e) < f.value q e <;> simp [a,b',f']
 
-private noncomputable def read_p {ν : Nat → Nat} (hν : Rec_d ν) : Prog := open Prog in
+private noncomputable defₛ read_p .. (hν) : Prog := open Prog in
   let x := var 0
   let b := x.left
   let f := x.right.left

@@ -18,7 +18,7 @@ structure Nr_tpl (n m r : Nat) where
   key : Fin r → Fin (n+m)
   value : Fin r → Fin n
 
-private noncomputable def nr_coord_all_m {r d} (φ : Fin r → Formula 1 d) : List (Fin r) → Formula 1 d
+private noncomputable defₛ nr_coord_all_m {r d} (φ : Fin r → Formula 1 d) : List (Fin r) → Formula 1 d
   | [] => .truth
   | j :: js => .conj (φ j) (nr_coord_all_m φ js)
 
@@ -34,7 +34,7 @@ private theoremₛ nr_coord_all_closed_l {r d} {φ : Fin r → Formula 1 d}
   | nil => trivial
   | cons j _ ih => exact ⟨all j,ih⟩
 
-private theoremₛ nr_coord_all_sat_l {r d} (ρ : Env M d) (φ : Fin r → Formula 1 d) (js) :
+private theoremₛ nr_coord_all_sat_l .. (ρ : Env M d) (φ js) :
     Formula.satisfies ρ (nr_coord_all_m φ js) ↔ ∀ j ∈ js, Formula.satisfies ρ (φ j) := by
   induction js with
   | nil => simp only [nr_coord_all_m,Formula.satisfies_truth_iff,List.not_mem_nil,false_implies,implies_true]
@@ -47,13 +47,13 @@ private noncomputable def nr_tpl_slot_m (n m r : Nat) : Fin (n+m) → Term ((r+n
   Fin.addCases (fun i => .bound ((i.natAdd r).castAdd (m+2)))
     (fun i => .bound ((i.succ.succ).natAdd (r+n)))
 
-private noncomputable def nr_tpl_coord_m {n m r} (g : Nr_tpl n m r) (j : Fin r) : Formula 1 ((r+n)+(m+2)) :=
+private noncomputable defₛ nr_tpl_coord_m {n m r} (g : Nr_tpl n m r) (j : Fin r) : Formula 1 ((r+n)+(m+2)) :=
   let t := nr_tpl_slot_m n m r
   nr_tag_coord_m (.bound ((0 : Fin (m+2)).natAdd (r+n))) (.bound ((1 : Fin (m+2)).natAdd (r+n)))
     (t (g.tag j)) (t (g.key j)) (.bound ((j.castAdd n).castAdd (m+2)))
 
 /-- 为每次带标签读取添加一个数字坐标见证，并保留原守卫。 -/
-noncomputable def Nr_tpl.rule_m {n m r} (g : Nr_tpl n m r) (A k : M.Domain) (a : Fin m → M.Domain) : Af_rule M :=
+noncomputable defₛ Nr_tpl.rule_m .. (g) (A k : M.Domain) (a : Fin m → M.Domain) : Af_rule M :=
   let a' : Fin (m+2) → M.Domain := Fin.cases A (Fin.cases k a)
   let t := nr_tpl_slot_m n m r
   have tc i : (t i).freeSupport = [] := by
@@ -75,15 +75,15 @@ noncomputable def Nr_tpl.rule_m {n m r} (g : Nr_tpl n m r) (A k : M.Domain) (a :
     bounded := .conj (g.bounded.bind_l t) (nr_coord_all_delta_l (fun _ => nr_tag_coord_delta_l ..) _)
     queries := (List.finRange r).map (fun j => (j.castAdd n,(g.value j).natAdd r)) }
 
-noncomputable def Nr_tpl.reject_d {n m r} (g : Nr_tpl n m r) (A k f : M.Domain) (a : Fin m → M.Domain) : Prop :=
+noncomputable defₛ Nr_tpl.reject_d .. (g) (A k f : M.Domain) (a) : Prop :=
   ∃ v : Fin n → M.Domain, (∀ i, M.mem (v i) A) ∧
     Formula.satisfies ⟨Fin.addCases v a,fun _ => A⟩ g.guard ∧
     ∀ j, Nr_tag_value_d A k f (Fin.addCases v a (g.tag j)) (Fin.addCases v a (g.key j)) (v (g.value j))
 
 /-- 编译后的规则保留恰好同一组失败。新增坐标来自被读实数的实际定义域。 -/
-theoremₛ Nr_tpl.rule_l (ext : Extensional M) {n m r} (g : Nr_tpl n m r)
+theoremₛ Nr_tpl.rule_l (ext : Extensional M) .. (g)
     {ω A k f} (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f)
-    (a : Fin m → M.Domain) :
+    (a) :
     (g.rule_m A k a).reject_d f ↔ g.reject_d A k f a := by
   let a' : Fin (m+2) → M.Domain := Fin.cases A (Fin.cases k a)
   let t := nr_tpl_slot_m n m r
@@ -164,7 +164,7 @@ noncomputable def Nr_gate.denote : Nr_gate → Prop → Prop → Prop
   | .neg, p, _ => ¬ p
   | .bin b, p, q => b.denote p q
 
-private noncomputable def Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) : Formula 1 d :=
+private noncomputable defₛ Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) : Formula 1 d :=
   match g with
   | .bot => .falsum
   | .top => .truth
@@ -172,7 +172,7 @@ private noncomputable def Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) :
   | .neg => .neg p
   | .bin b => b.form_m p q
 
-private theoremₛ Nr_gate.form_closed_l {d} (g : Nr_gate) {p q : Formula 1 d}
+private theoremₛ Nr_gate.form_closed_l {d} (g) {p q : Formula 1 d}
     (hp : p.FreeClosed) (hq : q.FreeClosed) : (g.form_m p q).FreeClosed := by
   cases g with
   | bot | top => trivial
@@ -188,7 +188,7 @@ private theoremₛ Nr_gate.form_delta_l {d} (g) {p q : Formula 1 d}
   | neg => exact .neg hp
   | bin b => balance [b.form_delta_l]
 
-private theoremₛ Nr_gate.form_sat_l {d} (g) (ρ : Env M d) (p q : Formula 1 d) :
+private theoremₛ Nr_gate.form_sat_l .. (g) (ρ : Env M d) (p q) :
     Formula.satisfies ρ (g.form_m p q) ↔ g.denote (Formula.satisfies ρ p) (Formula.satisfies ρ q) := by
   cases g with
   | bot => exact Formula.satisfies_falsum_iff ..
@@ -201,7 +201,7 @@ private noncomputable def nr_gate_slots_m (m : Nat) : Fin (3+m) → Term (6+(4+m
   Fin.addCases (fun i => .bound ⟨i.val,by omega⟩) (fun i => .bound ⟨10+i.val,by omega⟩)
 
 /-- 守卫确定三行，三次查读确定它们的真值。原子可以使用不同的输入行。 -/
-noncomputable def nr_gate_tpl_m {m} (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
+noncomputable defₛ nr_gate_tpl_m {m} (g) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
     Nr_tpl 6 (4+m) 3 :=
   let t := nr_gate_slots_m m
   have clean i : (t i).freeSupport = [] := by
@@ -224,8 +224,8 @@ noncomputable def nr_gate_tpl_m {m} (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : �
     key := fun i => ⟨i.val,by omega⟩
     value := fun i => ⟨3+i.val,by omega⟩ }
 
-noncomputable def nr_gate_rule_m {m} (A k one : M.Domain) (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain)
-    (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) : Af_rule M :=
+noncomputable defₛ nr_gate_rule_m .. (A k one : M.Domain) (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain)
+    (g φ hc hd) : Af_rule M :=
   (nr_gate_tpl_m g φ hc hd).rule_m A k
     (@Fin.addCases 4 m (fun _ => M.Domain) (@Fin.lastCases 3 (fun _ => M.Domain) one tags) a)
 
@@ -237,8 +237,7 @@ noncomputable abbrev Nr_gate_task_d {m} (A : M.Domain) (a : Fin m → M.Domain) 
 theoremₛ nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω A E S k f one} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f) {m}
-    (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain) (g)
-    (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
+    (tags a g φ hc hd)
     (keys : ∀ u, Nr_gate_task_d A a φ u →
       ∀ i p, KPair_d M p (tags i) (u i) → M.mem p A) :
     ¬ (nr_gate_rule_m A k one tags a g φ hc hd).reject_d f ↔

@@ -40,7 +40,7 @@ theoremₛ Ew_indexed_d.label_l (src : Eg_source_d ω d V) (dv : M.mem d V)
   obtain_dep ⟨E,_,sp⟩ := src.space n nw
   have es t (te : M.mem t E) := (seq t).mpr ⟨n,nw,fn0_function_l k ((sp t).mp te)⟩
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ kpair0_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (y p x) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     delta0 := deltaₛ kpair0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => V⟩
   have sat w t : φ.denote η w t ↔ KPair_d M w i t := readₛ kpair0_sat_l Z.1 ..
@@ -63,7 +63,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A 
     (raw : Ew_raw_d ω d ζ V F G R) (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J π)
 include hw ob lv dv base raw col diag
 
-theoremₛ Ew_label_d.bound_l (np : Ew_node_d ω d ζ X p) (lab : Ew_label_d d ζ S T h D p q)
+theoremₛ Ew_label_d.bound_l (np) (lab : Ew_label_d d ζ S T h D p q)
     (qy : Rd_entry_d q y J) (dd : Rd_entry_d D D' π) : M.mem y D' := by
   refine (raw.test_l Z hw ob lv dv base col diag qy dd).mpr (base.all_l Z hw fun e fe u qu => ?_)
   obtain_dep ⟨x,_,px,_⟩ := np.value_l k fe

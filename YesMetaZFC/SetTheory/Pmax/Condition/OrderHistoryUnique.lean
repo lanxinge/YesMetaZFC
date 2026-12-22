@@ -25,16 +25,16 @@ theoremₛ co_strength_history_common_l {ω Ω z p q r}
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   obtain_dep ⟨α,T,B,K,U,l,d,Y,S,j,J',last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace⟩ := pq.2
   obtain_dep ⟨β,T',B',K',U',l',d',Y',S',j',J'',last',diag',lin',zc',steps',limits',ld',tr',sm',zj',jR,yR,ab',jJ',trace'⟩ := pr.2
-  have k₀ := co_strength_last_height_l Z hw P Q diag zc ld tr sm zj jJ trace
-  have k₁ := co_strength_last_height_l Z hw P R diag' zc' ld' tr' sm' zj' jJ' trace'
+  haveₛ k₀ := co_strength_last_height_l via [jJ]
+  haveₛ k₁ := co_strength_last_height_l via [jJ']
   obtain_dep ⟨N,G,H,t,first,id,zl,rows,succ,lim,shape⟩ :=
-    co_strength_normalize_l CM hw diag last lin zero zc root steps limits ld tr sm zj
+    (fillₛ co_strength_normalize_l via [diag])
   obtain_dep ⟨N',G',H',t',first',id',zl',rows',succ',lim',shape'⟩ :=
-    co_strength_normalize_l CM hw diag' last' lin' zero zc' root steps' limits' ld' tr' sm' zj'
+    (fillₛ co_strength_normalize_l via [diag'])
   have a : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H := ⟨t,lin,first,rows,succ,lim,shape⟩
   have b : Co_trans_history_d Z ω z P.c P.k.val P.J.val β T' N' G' H' := ⟨t',lin',first',rows',succ',lim',shape'⟩
   obtain_dep ⟨_,_,_,_,_,_,_,rfl,_,rfl⟩ := co_history_unique_l Z wf hw zero P root a b
     last last' id id' sm sm' tr tr' zl zl' k₀ (hk.symm ▸ k₁) ab (ha.symm ▸ ab')
-  chaseₛ [t]
+  balance via [t]
 
 end YesMetaZFC.SetTheory.Pmax

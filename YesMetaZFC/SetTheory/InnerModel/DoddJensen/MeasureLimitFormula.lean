@@ -41,15 +41,15 @@ structure Dj_lim_access_d (I : kpair_convention_l.Interpretation M) (Q G P Y V :
       (∀ a b z, M.PairMember I a b g → M.PairMember I b z t.map → M.PairMember I a z s.map) ∧ M.PairMember I x y t.map
 
 /-- 固定一个带谓词公式，逐环境读取箭头的保持与反射。 -/
-def Pr_map_d (I : kpair_convention_l.Interpretation M) {c X R d Y S : M.Domain}
+defₛ Pr_map_d (I : kpair_convention_l.Interpretation M) {c X R d Y S}
     (sx : Smdl_d I c X R) (sy : Smdl_d I d Y S) (g : M.Domain) {n} (p : Formula 1 n) : Prop :=
   ∀ (ρ : Env (smdl_structure_l I (R := R) sx.2.1) n)
     (η : Env (smdl_structure_l I (R := S) sy.2.1) n),
     (∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val g) →
       (Formula.satisfies ρ p ↔ Formula.satisfies η p)
 
-def Dj_lim_transport_d (I : kpair_convention_l.Interpretation M) (Q G P : M.Domain) {n}
-    (p : Formula 1 n) : Prop :=
+defₛ Dj_lim_transport_d (I) (Q G P : M.Domain) ..
+    (p) : Prop :=
   ∀ (s t : Dj_lim_node_m I Q P) g, It_map_d G s.index t.index g → Pr_map_d I s.stage.1 t.stage.1 g p
 
 abbrev Dj_lim_s1transport_d (I : kpair_convention_l.Interpretation M) (Q G P : M.Domain) :=
@@ -76,10 +76,10 @@ theoremₛ dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P}
     obtain_dep ⟨r, pair, hr⟩ := sj
     obtain_dep ⟨g, rg⟩ := (h.map_domain r).mp hr
     have sg : It_map_d G s.index j g := ⟨r, pair, rg⟩
-    obtain_dep ⟨U, pred⟩ := stages j c X W jc stage
+    obtain_dep ⟨U, pred⟩ := fillₛ stages via []
     obtain_dep ⟨f, jf⟩ := (cone.domain j).mp (hq.bound_l jc).1
     let t : Dj_lim_node_m I Q P := ⟨j, c, X, U, W, f, jc, jf, pred⟩
-    have inj := (h.relation s.index j g s.code s.carrier s.rel c X W sg s.code_in jc s.stage.1 stage).1
+    have inj := (fillₛ h.relation via [s.code_in, s.stage.1]).1
     exact ⟨t, g, x 0, sg, inj, cone.commute s.index j g s.map f sg s.map_in jf,
       ((proj t).2 (x 0) y).mpr (rx 0)⟩
 
@@ -97,7 +97,7 @@ theoremₛ dj_lim_params_l {I} {Q G P Y V}
     have ex i := inj.1.2.2 (x i).val (x i).property
     let w i : {z // M.mem z t.carrier} := ⟨Classical.choose (ex i), (Classical.choose_spec (ex i)).1⟩
     refine ⟨t, Fin.cases ⟨z, (h.inject t).1.input_mem_of_pairMember hz⟩ w, Fin.cases hz (fun i => ?_)⟩
-    obtain_dep ⟨v, _, hv⟩ := (h.inject t).1.2.2 (w i).val (w i).property
+    chaseₛ [(h.inject t), (w i).property] at (w i).val as ⟨v, _, hv⟩
     have e := (h.inject s).1.1.2 _ _ _ (comm _ _ _ (Classical.choose_spec (ex i)).2 hv) (read i)
     exact e ▸ hv
 
@@ -126,7 +126,7 @@ private theoremₛ dj_lim_env_l {n} (s : Dj_lim_node_m I Q P) (ρ : s.env_m n)
   let σ : t.env_m n := ⟨fun i => ⟨v i, (lift i).1⟩, fun _ => ⟨x, hx⟩⟩
   refine ⟨t, g, ⟨x, hx⟩, σ, edge, fun i => (lift i).2, ?_, xy⟩
   intro i
-  obtain_dep ⟨z, _, hz⟩ := (h.inject t).1.2.2 (v i) (lift i).1
+  chaseₛ [(h.inject t), (lift i).1] at (v i) as ⟨z, _, hz⟩
   have same := (h.inject s).1.1.2 _ _ _ (comm _ _ _ (lift i).2 hz) (rep i)
   exact same ▸ hz
 
@@ -137,7 +137,7 @@ theoremₛ dj_lim_exists_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q
   rw [Formula.satisfies_exists_iff, Formula.satisfies_exists_iff]
   constructor
   · rintro ⟨x, hx⟩
-    obtain_dep ⟨y, hy, xy⟩ := (h.inject s).1.2.2 x.val x.property
+    chaseₛ [(h.inject s), x.property] at x.val as ⟨y, hy, xy⟩
     exact ⟨⟨y, hy⟩, (dp s (ρ.push x) (η.push ⟨y, hy⟩) (Fin.cases xy rep)).mp hx⟩
   · rintro ⟨y, hy⟩
     obtain_dep ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
@@ -156,7 +156,7 @@ theoremₛ dj_lim_forall_l .. (dp)
     have ht := (move s t g edge ρ σ rσ).mp ((Formula.satisfies_forall_iff ..).mpr sat)
     balance [Iff.mp, dp, η.push, Fin.cases, ((Formula.satisfies_forall_iff ..).mp ht x)]
   · intro sat x
-    obtain_dep ⟨y, hy, xy⟩ := (h.inject s).1.2.2 x.val x.property
+    chaseₛ [(h.inject s), x.property] at x.val as ⟨y, hy, xy⟩
     balance [Iff.mpr, dp, η.push, Fin.cases, (sat ⟨y, hy⟩)]
 
 end YesMetaZFC.SetTheory.InnerModel

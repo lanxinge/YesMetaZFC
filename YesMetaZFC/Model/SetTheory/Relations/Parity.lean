@@ -29,7 +29,7 @@ theoremₛ rr_realize_delta_l {Γ Y S k} (hΓ : M.TransitiveSet Γ)
     (ρ : Env (rt_model_l Γ nx) n) (η : Env (smdl_structure_l I (R := S) ny) n)
     (params : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val k) :
     Formula.satisfies (image_env_l Subtype.val ρ) φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨f, hf⟩ := Classical.axiomOfChoice (fun x : {x // M.mem x Γ} => fk.1.2.2 x.val x.property)
+  obtainₛ f from Classical.axiomOfChoice (fun x : {x // M.mem x Γ} => fk.1.2.2 x.val x.property)
   let e : (rt_model_l Γ nx).Domain → (smdl_structure_l I (R := S) ny).Domain := fun x => ⟨f x, (hf x).1⟩
   have injective : Function.Injective e := by
     intro x y eq
@@ -38,11 +38,11 @@ theoremₛ rr_realize_delta_l {Γ Y S k} (hΓ : M.TransitiveSet Γ)
   have member (a : (rt_model_l Γ nx).Domain) (b : (smdl_structure_l I (R := S) ny).Domain) :
       (smdl_structure_l I (R := S) ny).mem b (e a) ↔
         ∃ x : (rt_model_l Γ nx).Domain, (rt_model_l Γ nx).mem x a ∧ e x = b := by
-    apply (pred a.val (f a) (hf a).2 b.val).trans
+    apply (fillₛ pred .. (hf a).2 b.val).trans
     exact ⟨fun ⟨x, hx, hxb⟩ => ⟨⟨x, hΓ a.val a.property x hx⟩, hx,
       Subtype.ext (fk.1.1.2 x _ b.val (hf ⟨x, hΓ a.val a.property x hx⟩).2 hxb)⟩,
       fun ⟨x, hx, eq⟩ => ⟨x.val, hx, congrArg Subtype.val eq ▸ (hf x).2⟩⟩
-  apply (rt_model_delta_l hΓ nx delta ρ).symm.trans ((delta0_image_l e injective member delta ρ).trans ?_)
+  apply (rt_model_delta_l hΓ nx delta ρ).symm.trans ((fillₛ delta0_image_l via [ρ]).trans ?_)
   exact Formula.closed_env_l φ closed (funext fun i =>
     Subtype.ext (fk.1.1.2 _ _ _ (hf (ρ.bound i)).2 (params i)))
 
@@ -53,26 +53,24 @@ theoremₛ rr_realize_function_l (hM : Extensional M) {Γ Y S k D E t}
     (hD : M.PairMember I D d.val k) (hE : M.PairMember I E e.val k) (ht : M.PairMember I t p.val k)
     (ft : Fn0_d E D t) : Fn0_d e d p ∧ ∀ s r x y,
       Rd_entry_d s r t → M.PairMember I s x k → M.PairMember I r y k → Rf_val_d I Y S x y p.val := by
-  let nx : Nonempty {x // M.mem x Γ} := ⟨⟨D, fk.1.input_mem_of_pairMember hD⟩⟩
-  let D' : (rt_model_l Γ nx).Domain := ⟨D, fk.1.input_mem_of_pairMember hD⟩
-  let E' : (rt_model_l Γ nx).Domain := ⟨E, fk.1.input_mem_of_pairMember hE⟩
-  let t' : (rt_model_l Γ nx).Domain := ⟨t, fk.1.input_mem_of_pairMember ht⟩
+  let nx : Nonempty {x // M.mem x Γ} := ⟨⟨D, by chaseₛ⟩⟩
+  let D' : (rt_model_l Γ nx).Domain := ⟨D, by chaseₛ⟩
+  let E' : (rt_model_l Γ nx).Domain := ⟨E, by chaseₛ⟩
+  let t' : (rt_model_l Γ nx).Domain := ⟨t, by chaseₛ⟩
   have en := ext.native_l I ny
   have transfer := rr_realize_delta_l I hΓ nx ny fk pred (fn0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fn0_delta_l ..)
-    (⟨Fin.cases t' (Fin.cases D' (fun _ => E')), fun _ => D'⟩ : Env (rt_model_l Γ nx) 3)
-    (⟨Fin.cases p (Fin.cases d (fun _ => e)), fun _ => d⟩ : Env (smdl_structure_l I (R := S) ny) 3)
-    (Fin.cases ht (Fin.cases hD (fun _ => hE)))
+    (by closedₛ) (fn0_delta_l ..)
+    { envₛ[t', D', E'] with free := fun _ => D' }
+    ({ envₛ[p, d, e] with free := fun _ => d } : Env (smdl_structure_l I (R := S) ny) 3) (by rowₛ)
   refine ⟨(fn0_sat_l en ..).mp (transfer.mp ((fn0_sat_l hM ..).mpr ft)), fun s r x y hsr hsx hry => ?_⟩
-  let s' : (rt_model_l Γ nx).Domain := ⟨s, fk.1.input_mem_of_pairMember hsx⟩
-  let r' : (rt_model_l Γ nx).Domain := ⟨r, fk.1.input_mem_of_pairMember hry⟩
-  let x' : (smdl_structure_l I (R := S) ny).Domain := ⟨x, fk.1.output_mem_of_pairMember hsx⟩
-  let y' : (smdl_structure_l I (R := S) ny).Domain := ⟨y, fk.1.output_mem_of_pairMember hry⟩
+  let s' : (rt_model_l Γ nx).Domain := ⟨s, by chaseₛ⟩
+  let r' : (rt_model_l Γ nx).Domain := ⟨r, by chaseₛ⟩
+  let x' : (smdl_structure_l I (R := S) ny).Domain := ⟨x, by chaseₛ⟩
+  let y' : (smdl_structure_l I (R := S) ny).Domain := ⟨y, by chaseₛ⟩
   have read := rr_realize_delta_l I hΓ nx ny fk pred (rd_entry0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
-    (⟨Fin.cases t' (Fin.cases r' (fun _ => s')), fun _ => D'⟩ : Env (rt_model_l Γ nx) 3)
-    (⟨Fin.cases p (Fin.cases y' (fun _ => x')), fun _ => d⟩ : Env (smdl_structure_l I (R := S) ny) 3)
-    (Fin.cases ht (Fin.cases hry (fun _ => hsx)))
+    (by closedₛ) (rd_entry0_delta_l ..)
+    { envₛ[t', r', s'] with free := fun _ => D' }
+    ({ envₛ[p, y', x'] with free := fun _ => d } : Env (smdl_structure_l I (R := S) ny) 3) (by rowₛ)
   balance [Iff.mpr, rf_val_native_l,
     ((rd_entry0_sat_l en ..).mp (read.mp ((rd_entry0_sat_l hM ..).mpr hsr)))]
 
@@ -88,10 +86,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def Rr_closed_d (Y S H : M.Domain) : Prop := ∀ a b, M.mem a Y → M.mem b Y →
+noncomputable defₛ Rr_closed_d (Y S H : M.Domain) : Prop := ∀ a b, M.mem a Y → M.mem b Y →
   M.PairMember I a H S → (∀ x, M.mem x Y → M.PairMember I x b S → M.PairMember I x a S) → M.PairMember I b H S
 
-noncomputable def Rr_small_d (Y S H : M.Domain) : Prop := ∀ a, M.mem a Y → M.PairMember I a H S → Rf_small_d I Y S a
+noncomputable defₛ Rr_small_d (Y S H) : Prop := ∀ a, M.mem a Y → M.PairMember I a H S → Rf_small_d I Y S a
 
 set_predicate Rr_closed_check_d / rr_closed_m (H) bound in M :=
   ⟪∀ a ∈ H, ∀ b, b ⊆ a → b ∈ H⟫
@@ -119,20 +117,20 @@ theoremₛ Smap_d.rr_closed_l (hZF : M.Models ZF) {ω c Y S o C W j H H'}
     (hω : M.IsOmega ω) (my : Smdl_d I c Y S) (mc : Smdl_d I o C W)
     (hj : Smap_d I ω c o Y C j) (hH : M.PairMember I H H' j) :
     Rr_closed_d I Y S H ↔ Rr_closed_d I C W H' := by
-  let a : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H, hj.1.1.input_mem_of_pairMember hH⟩
-  let b : (smdl_structure_l I (R := W) mc.2.1).Domain := ⟨H', hj.1.1.output_mem_of_pairMember hH⟩
+  let a : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H, by chaseₛ⟩
+  let b : (smdl_structure_l I (R := W) mc.2.1).Domain := ⟨H', by chaseₛ⟩
   exact (rr_closed_native_l I my.2.1 a).symm.trans
     ((smap_source_l I hZF hω my mc hj rr_closed_m
-      (by simp -implicitDefEqProofs [rr_closed_m, Formula.forallMem, Definitional.Formula.FreeClosed])
+      (by closedₛ [rr_closed_m, Formula.forallMem])
       ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => hH)).trans (rr_closed_native_l I mc.2.1 b))
 
 theoremₛ Smap_d.rr_small_l (hZF) ..
     (hω my mc hj hH) :
     Rr_small_d I Y S H ↔ Rr_small_d I C W H' := by
-  let a : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H, hj.1.1.input_mem_of_pairMember hH⟩
-  let b : (smdl_structure_l I (R := W) mc.2.1).Domain := ⟨H', hj.1.1.output_mem_of_pairMember hH⟩
+  let a : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H, by chaseₛ⟩
+  let b : (smdl_structure_l I (R := W) mc.2.1).Domain := ⟨H', by chaseₛ⟩
   exact (rr_small_native_l I my.2.1 a).symm.trans
-    ((smap_source_l I hZF hω my mc hj rr_small_m (by simp -implicitDefEqProofs [rr_small_m])
+    ((smap_source_l I hZF hω my mc hj rr_small_m (by closedₛ [rr_small_m])
       ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => hH)).trans (rr_small_native_l I mc.2.1 b))
 
 end YesMetaZFC.SetTheory.Internal
@@ -197,19 +195,19 @@ theoremₛ Rr_layer_d.ordinal_l (hE) {Γ Y R H k}
       exact Or.inl (eq ▸ fun _ => Iff.rfl)
     · exact Or.inr (Or.inl ((layer.predecessors m y.val hmy x.val).mpr ⟨n, lt, hnx⟩))
     · exact Or.inr (Or.inr ((layer.predecessors n x.val hnx y.val).mpr ⟨m, gt, hmy⟩))
-  apply (rr_truth_native_l I ⟨H, layer.member⟩ _ (by simp -implicitDefEqProofs) (fun _ => ⟨H, layer.member⟩)).mpr
+  apply (rr_truth_native_l I ⟨H, layer.member⟩ _ (by closedₛ) (fun _ => ⟨H, layer.member⟩)).mpr
   simp only [KP.ord0_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff,
     Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨trans, members, compare⟩
+  balance via []
 
 /-- 用实际限制图实现任意传递子层；新层的成员方程就是原前驱方程。 -/
 theoremₛ Rr_layer_d.restrict_l (hZF : M.Models ZF) {Γ Y S H k B b}
     (h : Rr_layer_d I Γ Y S H k) (trans : M.TransitiveSet B) (image : M.PairMember I B b k) :
     ∃ t, Rr_layer_d I B Y S b t ∧ M.IsRestrictionOf I t k B := by
-  have inside := h.transitive B (h.injection.1.input_mem_of_pairMember image)
-  obtainₛ t, ht := ⟪k ↾ B⟫ using I
-  refine ⟨t, ⟨trans, h.injection.1.output_mem_of_pairMember image,
+  have inside := h.transitive B (by chaseₛ [h.injection.1])
+  letₛ t := ⟪k ↾ B⟫ using I
+  refine ⟨t, ⟨trans, by chaseₛ [h.injection.1] ,
     ⟨ht.isSetFunctionFromTo h.injection.1 inside, fun x y z hx hy =>
       h.injection.2 x y z ((ht.2 x z).mp hx).2 ((ht.2 y z).mp hy).2⟩, ?_, ?_⟩, ht⟩
   · intro z
@@ -244,18 +242,18 @@ theoremₛ Rr_layer_d.image_l {Γ X R H z D Y S t K}
   have graph a y : M.PairMember Kp a y q ↔ ∃ x, M.PairMember Kp a x z ∧ M.PairMember Kp x y t := by
     constructor
     · intro hay
-      obtain_dep ⟨x, _, hax⟩ := fz.2.2 a (fq.input_mem_of_pairMember hay)
-      exact ⟨x, hax, (comp.value_l fz' ft' hax).mp hay⟩
+      chaseₛ [fz, (fq.input_mem_of_pairMember hay)] at a as ⟨x, _, hax⟩
+      balance [comp.value_l]
     · rintro ⟨x, hax, hxy⟩
-      exact (comp.value_l fz' ft' hax).mpr hxy
+      balance [comp.value_l]
   have injective : M.IsSetInjective Kp q := by
     intro a b y ha hb
     obtain_dep ⟨x, hx, hxy⟩ := (graph a y).mp ha
     obtain_dep ⟨v, hv, hvy⟩ := (graph b y).mp hb
     exact h.injection.2 a b x hx (ft.2 v x y hvy hxy ▸ hv)
-  refine ⟨q, ⟨h.transitive, ft.1.output_mem_of_pairMember hHK, ⟨fq, injective⟩, ?_, ?_⟩, graph⟩
-  · chaseₛ [h.image, graph]
-  · chaseₛ [graph, h.predecessors]
+  refine ⟨q, ⟨h.transitive, by chaseₛ, ⟨fq, injective⟩, ?_, ?_⟩, graph⟩
+  · balance via [h.image, graph]
+  · balance via [graph, h.predecessors]
 
 end Image
 
@@ -302,11 +300,11 @@ theoremₛ Rr_layer_d.relative_l .. (h)
       (rt_model_l Γ nc).MemberSubset x y ↔ (smdl_structure_l I (R := S) ⟨H, h.member⟩).MemberSubset v w := by
     constructor
     · intro hs z hz
-      obtain_dep ⟨b, hb, hbk⟩ := (h.predecessors x.val v.val hx z.val).mp hz
+      obtain_dep ⟨b, hb, hbk⟩ := (fillₛ h.predecessors .. hx z.val).mp hz
       exact (mem ⟨b, h.transitive x.val x.property b hb⟩ y z w hbk hy).mp
         (hs ⟨b, h.transitive x.val x.property b hb⟩ hb)
     · intro hs z hz
-      obtain_dep ⟨b, hb, hzb⟩ := h.injection.1.2.2 z.val z.property
+      chaseₛ [h.injection, z.property] at z.val as ⟨b, hb, hzb⟩
       exact (mem z y ⟨b, hb⟩ w hzb hy).mpr (hs ⟨b, hb⟩ ((mem z x ⟨b, hb⟩ v hzb hx).mp hz))
   have equal (x y : (rt_model_l Γ nc).Domain)
       (v w : (smdl_structure_l I (R := S) ⟨H, h.member⟩).Domain)
@@ -340,7 +338,7 @@ theoremₛ Rr_layer_d.relative_l .. (h)
     | rw [lr_rel_m, Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff]
       constructor
       · rintro ⟨x, hx⟩
-        obtain_dep ⟨y, hy, hxy⟩ := h.injection.1.2.2 x.val x.property
+        chaseₛ [h.injection, x.property] at x.val as ⟨y, hy, hxy⟩
         refine ⟨⟨y, hy⟩, ?_, (next x ⟨y, hy⟩ hxy).mp hx⟩
         change M.PairMember I y (T.eval η).val S
         rw [hT]
@@ -358,7 +356,7 @@ theoremₛ Rr_layer_d.relative_l .. (h)
         obtain_dep ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
         balance [Iff.mp, next, (truth ⟨x, hx⟩)]
       · intro truth x
-        obtain_dep ⟨y, hy, hxy⟩ := h.injection.1.2.2 x.val x.property
+        chaseₛ [h.injection, x.property] at x.val as ⟨y, hy, hxy⟩
         apply (next x ⟨y, hy⟩ hxy).mpr (truth ⟨y, hy⟩ ?_)
         change M.PairMember I y (T.eval η).val S
         rw [hT]
@@ -393,15 +391,15 @@ theoremₛ rf_full_overlap_l {X R D E N S f g}
   intro x y z xy xz
   apply Classical.byContradiction
   intro ne
-  have bx : M.mem x B := by chaseₛ
+  chaseₛ as bx : M.mem x B
   obtain_dep ⟨a,ha,minimal⟩ := wf B (fun x hx => ((bad x).mp hx).1) ⟨x,bx⟩
   obtain_dep ⟨_,b,c,hb,hc,ab,ac,neq⟩ := (bad a).mp ha
   have same {v p q : M.Domain} (va : Rd_entry_d v a R)
       (vp : Rd_entry_d v p f) (vq : Rd_entry_d v q g) : p = q := by
     apply Classical.byContradiction
     intro ne
-    exact minimal v ((bad v).mpr ⟨sub v (ff.input_mem_of_pairMember vp),
-      p,q,ff.output_mem_of_pairMember vp,fg.output_mem_of_pairMember vq,vp,vq,ne⟩) va
+    exact minimal v ((bad v).mpr ⟨sub v (by chaseₛ),
+      p,q,by chaseₛ,by chaseₛ,vp,vq,ne⟩) va
   apply neq
   apply ext b hb c hc
   intro p _
@@ -428,11 +426,9 @@ local_alias "I" => kp_pair_l hKP
 theoremₛ Rr_layer_d.unique_l {Γ X R H V k t}
     (a : Rr_layer_d I Γ X R H k) (b : Rr_layer_d I Γ X R V t) (ext : Rf_ext_d I X R) :
     H = V ∧ k = t := by
-  let ρ : Env M 3 := ⟨Fin.cases k (Fin.cases t (fun _ => X)), fun _ => Γ⟩
+  let ρ := envₛ[k, t, X]
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
-      (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.imp
-        (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.extensionalEq (.bound 1) .newest))))
+    code := closedₛ set! (x y z u) ⟪∀ v ∈ u, ∀ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, v, y) → ⌜rd_entry0_m⌝ₚ(x, w, z) → v = w⟫
     delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have read x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y X → ∀ z, M.mem z X →
       Rd_entry_d x y k → Rd_entry_d x z t → y = z := by
@@ -447,12 +443,12 @@ theoremₛ Rr_layer_d.unique_l {Γ X R H V k t}
     constructor
     · intro hv
       obtain_dep ⟨s, hs, hsv⟩ := (a.predecessors x y hxy v).mp hv
-      obtain_dep ⟨w, hw, hsw⟩ := b.injection.1.2.2 s (a.transitive x hx s hs)
-      chaseₛ [read, b.predecessors]
+      chaseₛ [b.injection, (a.transitive x hx s hs)] at s as ⟨w, hw, hsw⟩
+      balance via [read, b.predecessors]
     · intro hv
       obtain_dep ⟨s, hs, hsv⟩ := (b.predecessors x z hxz v).mp hv
-      obtain_dep ⟨w, hw, hsw⟩ := a.injection.1.2.2 s (a.transitive x hx s hs)
-      chaseₛ [read, a.predecessors])
+      chaseₛ [a.injection, (a.transitive x hx s hs)] at s as ⟨w, hw, hsw⟩
+      balance via [read, a.predecessors])
   have graph x y : Rd_entry_d x y k ↔ Rd_entry_d x y t := by
     constructor
     · intro hxy
@@ -467,10 +463,9 @@ theoremₛ Rr_layer_d.unique_l {Γ X R H V k t}
 theoremₛ Rr_layer_d.mem_l {Γ c X R H k} (a)
     (trans : M.TransitiveSet X) (model : Smem_d I c X R) :
     H = Γ ∧ ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ y = x := by
-  let ρ : Env M 2 := ⟨Fin.cases k (fun _ => X), fun _ => Γ⟩
+  let ρ := envₛ[k, X]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp
-      (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
+    code := closedₛ set! (x R z) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = x⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   have read x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y X → Rd_entry_d x y k → y = x := by
     simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
@@ -484,16 +479,16 @@ theoremₛ Rr_layer_d.mem_l {Γ c X R H k} (a)
     constructor
     · intro hz
       obtain_dep ⟨s, hs, hsz⟩ := (a.predecessors x y hxy z).mp ((model.2 z y).mpr ⟨trans y hy z hz, hy, hz⟩)
-      exact ((read s).mp (ih s hs) z (a.injection.1.output_mem_of_pairMember hsz) hsz).symm ▸ hs
+      exact ((read s).mp (ih s hs) z (by chaseₛ [a.injection.1]) hsz).symm ▸ hs
     · intro hz
-      obtain_dep ⟨s, hs, hzs⟩ := a.injection.1.2.2 z (a.transitive x hx z hz)
-      chaseₛ [read, model, a.predecessors])
+      chaseₛ [a.injection, (a.transitive x hx z hz)] at z as ⟨s, hs, hzs⟩
+      balance via [read, model, a.predecessors])
   have graph x y : Rd_entry_d x y k ↔ M.mem x Γ ∧ y = x := by
     constructor
     · intro hxy
       chaseₛ [a.injection.1]
     · rintro ⟨hx, eq⟩
-      chaseₛ [a.injection.1.2, eq]
+      balance via [a.injection.1.2, eq]
   refine ⟨hKP.1.eq_of_same_members H Γ (fun x => ⟨?_, ?_⟩), graph⟩
   · intro hx
     obtain_dep ⟨y, hy, hyx⟩ := (a.image x).mp ((model.2 x H).mpr ⟨trans H a.member x hx, a.member, hx⟩)
@@ -549,20 +544,19 @@ theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega 
     ((layer.predecessors e a.val hea x.val).mp hx).elim fun y hy => he y hy.1
   have ind : N.IsInductive ⟨w, layer.member⟩ := by
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
-    obtain_dep ⟨a, ha, hea⟩ := layer.injection.1.2.2 e heω
+    chaseₛ [layer.injection] at e as ⟨a, ha, hea⟩
     refine ⟨⟨⟨a, ha⟩, empty ⟨a, ha⟩ hea he, (layer.image a).mpr ⟨e, heω, hea⟩⟩, ?_⟩
     intro a haw
     obtain_dep ⟨n, hn, hna⟩ := (layer.image a.val).mp haw
     obtain_dep ⟨m, step, hm⟩ := hω.1.2 n hn
-    obtain_dep ⟨b, hb, hmb⟩ := layer.injection.1.2.2 m hm
+    chaseₛ [layer.injection] at m as ⟨b, hb, hmb⟩
     exact ⟨⟨b, hb⟩, layer.successor_l I hKP.1 ext a ⟨b, hb⟩ hna hmb step,
       (layer.image b).mpr ⟨m, hm, hmb⟩⟩
   refine ⟨ind, fun A hA x hx => ?_⟩
   -- 坐标的值都在 Y 中；归纳性质因此只需 KP 的有界分离。
-  let ρ : Env M 4 := ⟨Fin.cases z (Fin.cases R (Fin.cases A.val (fun _ => Y))), fun _ => w⟩
+  let ρ := envₛ[z, R, A.val, Y]
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.forallMem (.bound 4) (.imp
-      (rd_entry0_m (.bound 1) .newest (.bound 2)) (rd_entry0_m .newest (.bound 4) (.bound 3)))
+    code := closedₛ set! (x u z y v) ⟪∀ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) → ⌜rd_entry0_m⌝ₚ(w, y, z)⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   have entry {d} (η : Env M d) (x y r : Term d) :
       Formula.satisfies η (rd_entry0_m x y r) ↔ M.PairMember I (x.eval η) (y.eval η) (r.eval η) :=
@@ -583,7 +577,7 @@ theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega 
     · intro n hn ih m step
       apply (read m).mpr
       intro b _ hmb
-      obtain_dep ⟨a, ha, hna⟩ := layer.injection.1.2.2 n hn
+      chaseₛ [layer.injection] at n as ⟨a, ha, hna⟩
       let a₀ : N.Domain := ⟨a, ha⟩
       let b₀ : N.Domain := ⟨b, layer.injection.1.output_mem_of_pairMember hmb⟩
       obtain_dep ⟨c, hc, hcA⟩ := hA.2 a₀ ((read n).mp ih a ha hna)
@@ -604,7 +598,7 @@ theoremₛ Smap_d.omega_chart_l (hZF : M.Models ZF) {ω c X R d Y S q w z}
   let φ : Formula 1 1 := Formula.isOmega .newest
   have valid : Formula.satisfies σ φ :=
     (smem_formula_l I hm nx φ ρ).mp ((Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ht nx hZF.1 ⟨ω, hw⟩ hω))
-  obtain_dep ⟨v, hv, hwv⟩ := hq.1.1.2.2 ω hw
+  chaseₛ [hq.1] at ω as ⟨v, hv, hwv⟩
   let η : Env (smdl_structure_l I (R := S) hn.2.1) 1 := ⟨fun _ => ⟨v, hv⟩, fun _ => ⟨v, hv⟩⟩
   have moved : Formula.satisfies η φ := by transferₛ from valid along q
   have localω := (Formula.satisfies_isOmega_iff ..).mp moved
@@ -623,12 +617,12 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
   let A := smdl_structure_l I (R := R) mx.2.1
   let B := smdl_structure_l I (R := S) my.2.1
   have ey := ext.native_l I my.2.1
-  have hw := map.1.1.input_mem_of_pairMember image
+  chaseₛ as hw : M.mem w X
   have natural : A.IsOmega ⟨w, hw⟩ := by
     transferₛ from (numbers.omega_l I (ZF.modelsKP hZF) hΩ ey) along q reading Formula.satisfies_isOmega_iff
-  let ρ : Env M 4 := ⟨Fin.cases q (Fin.cases t (Fin.cases X (fun _ => Y))), fun _ => Ω⟩
-  let φ : BinarySchema 4 := { code := closedₛ Formula.existsMem (.bound 5) (.conj
-    (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3))) }
+  let ρ := envₛ[q, t, X, Y]
+  let φ : BinarySchema 4 := { code := closedₛ set! (v x z u _ w) ⟪∃ y ∈ w, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧
+    ⌜rd_entry0_m⌝ₚ(v, y, z)⟫ }
   let ψ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 3) φ.code.erase }
   have entry {k} (η : Env M k) (a b r : Term k) :
       Formula.satisfies η (rd_entry0_m a b r) ↔ M.PairMember I (a.eval η) (b.eval η) (r.eval η) :=
@@ -642,7 +636,7 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
       obtain_dep ⟨e₀, he₀, heΩ⟩ := hΩ.1.1
       have eq := hZF.1.eq_of_same_members e₀ e (fun x => iff_of_false (he₀ x) (he x))
       subst e₀
-      obtain_dep ⟨b, hb, heb⟩ := numbers.injection.1.2.2 e heΩ
+      chaseₛ [numbers.injection] at e as ⟨b, hb, heb⟩
       obtain_dep ⟨a, ha, _⟩ := natural.1.1
       obtain_dep ⟨y, hy, hay⟩ := map.1.1.2.2 a.val a.property
       have empty : ∀ z : B.Domain, ¬ B.mem z ⟨y, hy⟩ := by
@@ -658,8 +652,8 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
         (map.relation_l I hZF hΩ mx my hxy image).mpr ((numbers.image y).mpr ⟨n, hn, hny⟩)
       obtain_dep ⟨a, ha, _⟩ := natural.1.2 ⟨x, hx⟩ inw
       obtain_dep ⟨b, hb, hab⟩ := map.1.1.2.2 a.val a.property
-      let ρ₁ : Env A 2 := ⟨Fin.cases a (fun _ => ⟨x, hx⟩), fun _ => a⟩
-      let η₁ : Env B 2 := ⟨Fin.cases ⟨b, hb⟩ (fun _ => ⟨y, hy⟩), fun _ => ⟨b, hb⟩⟩
+      let ρ₁ := envₛ[a, ⟨x, hx⟩]
+      let η₁ := envₛ[B | b, y]
       have valid : Formula.satisfies ρ₁ (Formula.isSuccessor .newest (.bound 1)) := by
         balance [Iff.mpr, Formula.satisfies_isSuccessor_iff]
       have next : B.SuccessorOf ⟨b, hb⟩ ⟨y, hy⟩ := by
@@ -685,8 +679,8 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
   have graph n x : M.PairMember I n x z ↔ ∃ y, M.PairMember I n y t ∧ M.PairMember I x y q := by
     rw [spec]
     exact ⟨fun ⟨_, hx⟩ => hx |>.elim fun y h => ⟨y, h.2⟩,
-      fun ⟨y, hny, hxy⟩ => ⟨numbers.injection.1.input_mem_of_pairMember hny,
-        ⟨y, numbers.injection.1.output_mem_of_pairMember hny, hny, hxy⟩⟩⟩
+      fun ⟨y, hny, hxy⟩ => ⟨by chaseₛ [numbers.injection.1] ,
+        ⟨y, by chaseₛ, hny, hxy⟩⟩⟩
   refine ⟨z, ⟨numbers.transitive, hw, ⟨fn, ?_⟩, ?_, ?_⟩, graph⟩
   · intro n m x hnx hmx
     obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
@@ -721,10 +715,9 @@ theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
     w = Ω ∧ ∀ n x, M.PairMember I n x z ↔ M.mem n Ω ∧ x = n := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   have ext := smem_ext_l I model.1 model.2 trans hKP.1
-  let ρ : Env M 2 := ⟨Fin.cases z (fun _ => X), fun _ => Ω⟩
+  let ρ := envₛ[z, X]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp
-      (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
+    code := closedₛ set! (x R z) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = x⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   have entry {d} (η : Env M d) (a b f : Term d) :
       Formula.satisfies η (rd_entry0_m a b f) ↔ M.PairMember I (a.eval η) (b.eval η) (f.eval η) :=
@@ -748,7 +741,7 @@ theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
       have eq := (read n).mp ih b hb hnb
       subst b
       have next := layer.successor_l I hKP.1 ext (⟨n, hb⟩ : N.Domain) ⟨a, ha⟩ hnb hma step
-      let η : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨n, hb⟩), fun _ => ⟨n, hb⟩⟩
+      let η := envₛ[N | a, n]
       have valid := (KP.succ0_sat_l ext η .newest (.bound 1)).mpr next
       have absolute := (smem_delta_image_l I model trans (KP.succ0_delta_l ..) η).mp valid
       have actual : M.SuccessorOf a n := (KP.succ0_sat_l hKP.1 ..).mp absolute
@@ -756,7 +749,7 @@ theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
   have graph n x : M.PairMember I n x z ↔ M.mem n Ω ∧ x = n := by
     constructor
     · intro hnx
-      have hn := layer.injection.1.input_mem_of_pairMember hnx
+      chaseₛ [layer.injection.1] as hn : M.mem n Ω
       exact ⟨hn, (read n).mp (all n hn) x (layer.injection.1.output_mem_of_pairMember hnx) hnx⟩
     · rintro ⟨hn, eq⟩
       subst x
@@ -775,11 +768,9 @@ theoremₛ Rr_layer_d.omega_unique_l (hKP) {ω X R w v z t}
     (ext : Rf_ext_d I X R) : w = v ∧ z = t := by
   let N := smdl_structure_l I (R := R) ⟨w, a.member⟩
   have en := ext.native_l I ⟨w, a.member⟩
-  let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases t (fun _ => X)), fun _ => ω⟩
+  let ρ := envₛ[z, t, X]
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
-      (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.imp
-        (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.extensionalEq (.bound 1) .newest))))
+    code := closedₛ set! (x y z u) ⟪∀ v ∈ u, ∀ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, v, y) → ⌜rd_entry0_m⌝ₚ(x, w, z) → v = w⟫
     delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have entry {d} (η : Env M d) (x y r : Term d) :
       Formula.satisfies η (rd_entry0_m x y r) ↔ M.PairMember I (x.eval η) (y.eval η) (r.eval η) :=
@@ -811,11 +802,11 @@ theoremₛ Rr_layer_d.omega_unique_l (hKP) {ω X R w v z t}
   have graph n x : M.PairMember I n x z ↔ M.PairMember I n x t := by
     constructor
     · intro hnx
-      have hn := a.injection.1.input_mem_of_pairMember hnx
+      chaseₛ [a.injection.1] as hn : M.mem n ω
       obtain_dep ⟨y, hy, hny⟩ := b.injection.1.2.2 n hn
       exact ((read n).mp (all n hn) x (a.injection.1.output_mem_of_pairMember hnx) y hy hnx hny).symm ▸ hny
     · intro hnx
-      have hn := b.injection.1.input_mem_of_pairMember hnx
+      chaseₛ [b.injection.1] as hn : M.mem n ω
       obtain_dep ⟨y, hy, hny⟩ := a.injection.1.2.2 n hn
       exact (read n).mp (all n hn) y hy x (b.injection.1.output_mem_of_pairMember hnx) hny hnx ▸ hny
   have eq := a.injection.1.1.1.eq_of_pairMember_iff hKP.1 b.injection.1.1.1 graph
@@ -856,22 +847,22 @@ theoremₛ Rr_layer_d.omega_image_mem_l (hZF) {Ω c X R d Y S q w z}
     ⟨fun _ => ⟨w, numbers.member⟩, fun _ => ⟨w, numbers.member⟩⟩
   have native : Rr_truth_d I X R (Formula.isOmega .newest) (fun _ : Fin 1 => w) :=
     (rr_truth_native_l I mx.2.1 (Formula.isOmega .newest)
-      (by simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed])
+      (by closedₛ [Formula.isOmega, Formula.isInductive])
       (fun _ => ⟨w, numbers.member⟩)).mpr ((Formula.satisfies_isOmega_iff ρ .newest).mpr
         (numbers.omega_l I (ZF.modelsKP hZF) hΩ (ext.native_l I mx.2.1)))
   obtain_dep ⟨v, hv, image⟩ := map.1.1.2.2 w numbers.member
   have ordinal := (numbers.ordinal_l I hZF.1 (hΩ.isOrdinal (ZF.modelsKP hZF))).map_l I hZF hΩ
-    mx my.1 map (by simp -implicitDefEqProofs) (fun _ => image)
+    mx my.1 map (by closedₛ) (fun _ => image)
   have ov : M.IsOrdinal v := (KP.ord0_sat_l (ZF.modelsKP hZF) (⟨fun _ => v, fun _ => v⟩ : Env M 1) .newest).mp
     ((rr_truth_mem_l I trans my (KP.ord0_m .newest) (KP.ord0_delta_l ..) (fun _ => v)).mp ordinal).2
   have natural := native.map_l I hZF hΩ mx my.1 map
-    (by simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed]) (fun _ => image)
+    (by closedₛ [Formula.isOmega, Formula.isInductive]) (fun _ => image)
   let ny : Nonempty {y // M.mem y Y} := ⟨⟨v, hv⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨v, hv⟩, fun _ => ⟨v, hv⟩⟩
   have nv : (rt_model_l Y ny).IsOmega ⟨v, hv⟩ := (Formula.satisfies_isOmega_iff η .newest).mp
     ((smem_formula_l I my ny (Formula.isOmega .newest) η).mpr
       ((rr_truth_native_l I my.1.2.1 _
-        (by simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed])
+        (by closedₛ [Formula.isOmega, Formula.isInductive])
         (fun _ => ⟨v, hv⟩)).mp natural))
   have sub := hΩ.2 v ((rt_inductive_l trans ny hZF.1 ⟨v, hv⟩).mp nv.1)
   have eq : v = Ω := by
@@ -913,12 +904,12 @@ theoremₛ Rr_layer_d.even_l {Ω X R w z m}
   let N := smdl_structure_l I (R := R) ⟨w,layer.member⟩
   let J := kp_pair_l (ZF.modelsKP hN)
   let ψ : Formula 1 2 := gm_even_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
-  have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  have closed : ψ.FreeClosed := by closedₛ
   let ρ : Env M 5 := ⟨fun i => [Ω,X,R,w,z].get i,fun _ => w⟩
   let φ : UnarySchema 5 := {
     code := closedₛ[by
       simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-      exact rr_truth_closed_l ψ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] Formula.forallMem (.bound 2)
+      exact rr_truth_closed_l ψ closed _ _ _ rfl rfl (by rowₛ)] Formula.forallMem (.bound 2)
       (.imp (rd_entry0_m (.bound 1) .newest (.bound 6))
         (.iff (gm_even_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
           (rr_truth_m (𝒞 := kpair_convention_l) ψ (.bound 3) (.bound 4)

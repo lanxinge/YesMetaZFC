@@ -35,7 +35,7 @@ theoremₛ fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (
     (ρ : Env (N) n) (η : Env E n)
     (related : ∀ i, Fe_collapse_d Z order generic e V q f (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨w, hw⟩ := ft_image_total_l Z order generic ω
+  obtainₛ w from ft_image_total_l Z order generic ω
   have hwV := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) hw image).mpr
     (ZF.v_ordinal_mem_l I Z rank above)
   obtain_dep ⟨x, hx, _⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hwV
@@ -47,7 +47,7 @@ theoremₛ fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (
     ⟨fun i => ⟨η.bound i, (related i).target_l Z order generic iso⟩, fun _ => ⟨x, hx⟩⟩
   have move := fe_collapse_truth_l hZFC hω above regular strong rank carrier order generic quot iso
     image nV nU φ closed ρ' η' related
-  have source := (rt_model_delta_l transV nV delta ρ').trans (Formula.closed_env_l φ closed (η := ρ) rfl)
+  have source := (fillₛ rt_model_delta_l via [ρ']).trans (Formula.closed_env_l φ closed (η := ρ) rfl)
   have target := (rt_model_delta_l iso.transitive nU delta η').trans (Formula.closed_env_l φ closed (η := η) rfl)
   balance [source.symm.trans, move.trans]
 
@@ -57,24 +57,24 @@ theoremₛ Fe_collapse_d.entry_l (hE : Extensional E) {a b F : (N).Domain} {a' b
     (hb : Fe_collapse_d Z order generic e V q f b b')
     (hF : Fe_collapse_d Z order generic e V q f F F') :
     Rd_entry_d a b F ↔ Rd_entry_d a' b' F' := by
-  let ρ : Env (N) 3 := ⟨Fin.cases a (Fin.cases b (fun _ => F)), fun _ => a⟩
-  let η : Env E 3 := ⟨Fin.cases a' (Fin.cases b' (fun _ => F')), fun _ => a'⟩
+  let ρ := envₛ[a, b, F]
+  let η := envₛ[a', b', F']
   exact (rd_entry0_sat_l NZ.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((fe_collapse_delta_l hZFC hω above regular strong rank carrier order generic quot iso image transV
       (rd_entry0_m (.bound 0) (.bound 1) (.bound 2)) (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-      (rd_entry0_delta_l ..) ρ η (Fin.cases ha (Fin.cases hb (fun _ => hF)))).trans (rd_entry0_sat_l hE η ..))
+      (rd_entry0_delta_l ..) ρ η (by rowₛ)).trans (rd_entry0_sat_l hE η ..))
 
 /-- 域、值域与函数图分别对应时，实际全域函数性在背景中双向保持。 -/
 theoremₛ Fe_collapse_d.function_l (hE) {B D F : (N).Domain} {B' D' F' : E.Domain}
     (hB : Fe_collapse_d Z order generic e V q f B B')
     (hD : Fe_collapse_d Z order generic e V q f D D')
     (hF) : Fn0_d B D F ↔ Fn0_d B' D' F' := by
-  let ρ : Env (N) 3 := ⟨Fin.cases B (Fin.cases D (fun _ => F)), fun _ => B⟩
-  let η : Env E 3 := ⟨Fin.cases B' (Fin.cases D' (fun _ => F')), fun _ => B'⟩
+  let ρ := envₛ[B, D, F]
+  let η := envₛ[B', D', F']
   exact (fn0_sat_l NZ.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((fe_collapse_delta_l hZFC hω above regular strong rank carrier order generic quot iso image transV
       (fn0_m (.bound 0) (.bound 1) (.bound 2)) (fn0_m_freeClosed _ _ _ rfl rfl rfl)
-      (fn0_delta_l ..) ρ η (Fin.cases hB (Fin.cases hD (fun _ => hF)))).trans (fn0_sat_l hE η ..))
+      (fn0_delta_l ..) ρ η (by rowₛ)).trans (fn0_sat_l hE η ..))
 
 /-- 对应对象的传递性是实际背景传递性。 -/
 theoremₛ Fe_collapse_d.transitive_l {p : (N).Domain} {x : E.Domain}

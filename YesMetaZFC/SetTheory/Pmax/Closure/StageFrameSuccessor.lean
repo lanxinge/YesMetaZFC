@@ -50,7 +50,7 @@ theoremₛ cl_descending_root_frames_l {ω Ω z E}
       ∀ i q, Rd_entry_d i q Q → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d z c q ∧ Smem_d I c Y R := by
   obtain_dep ⟨δ,a,F,N,J,X,_,δΩ,h,_,_,_⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
   obtain_dep ⟨α,T,Q,G,H,As,L,D,r,hα,chain,tag,zr,zδ,za,charts⟩ := h.root_frames_l CM hw zero δΩ
-  exact_pack ⟨δ,a,F,N,J,X,α,T,Q,G,H,As,L,D,r,h,hα,chain,tag,zr,zδ,za,charts⟩
+  balance via []
 
 /-- 使用前段列中实际存储的末码，把采用指定正集的后继步写回同一列。 -/
 theoremₛ Cl_stage_frame_chain_d.successor_step_l
@@ -75,7 +75,7 @@ theoremₛ Cl_stage_frame_chain_d.successor_step_l
   subst w
   have base : Cl_stage_run_d CM ω Ω z α T Q G H As L E := run
   obtain_dep ⟨η,V,Q',G',H',As',L',β,b,F',N',J',X',j,W,hη,next,pre,row,aβ,ab,kj,inj,dβ,aW,avoid,seed⟩ :=
-    base.successor_append_l CM wf hw zero hΩ ef hk old kδ ka atLast iy iu ay pos
+    (fillₛ base.successor_append_l via [])
   obtain_dep ⟨ζ,D',p,hζ,chain,code,read⟩ := h.append_frame_l CM (fun t ht => (hη t).mpr (.inl ht)) next (by
     intro l s ls u us
     obtain_dep ⟨a,ta,bound,history⟩ := h.rows l s ls

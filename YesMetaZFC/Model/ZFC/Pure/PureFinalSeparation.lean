@@ -20,9 +20,9 @@ noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 theoremₛ finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
-    (finite_subset_collection_separation_exists (.fvar .here)).satisfies
+    (finite_subset_collection_separation_exists vₘ[.here]).satisfies
       (templateEnv (.cons source .nil) : Env 𝒩 [] [s]) ↔
-      ∃ output, (finite_subset_collection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+      ∃ output, (finite_subset_collection_spec vₘ[.there .here] vₘ[.here]).satisfies
         (templateEnv (.cons output (.cons source .nil)) : Env 𝒩 [] [s,s]) := by
   simp only [finite_subset_collection_separation_exists, Formula.satisfies_existsFreeTop]
   rfl
@@ -37,9 +37,9 @@ theoremₛ finite_subset_collection (hℳ : Theory.Models ℳ theory) :
   exact (PureCollectionStage.bounded_specification hℳ .finiteSubsetCollection (.cons source .nil) _).mp rfl
 
 theoremₛ nonempty_semantics (𝒩 source) :
-    (nonempty_finite_sequence_space_separation_exists (.fvar .here)).satisfies
+    (nonempty_finite_sequence_space_separation_exists vₘ[.here]).satisfies
       (templateEnv (.cons source .nil) : Env 𝒩 [] [s]) ↔
-      ∃ output, (nonempty_finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+      ∃ output, (nonempty_finite_sequence_space_spec vₘ[.there .here] vₘ[.here]).satisfies
         (templateEnv (.cons output (.cons source .nil)) : Env 𝒩 [] [s,s]) := by
   simp only [nonempty_finite_sequence_space_separation_exists, Formula.satisfies_existsFreeTop]
   rfl
@@ -54,11 +54,11 @@ theoremₛ nonempty_sequence_space (hℳ) :
   exact (PureSequenceStage.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons source .nil) _).mp rfl
 
 noncomputable def imageBody : SetOpenFormula [s,s,s] :=
-  relation_image_member_condition (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)
+  relation_image_member_condition vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]
 
 theoremₛ image_semantics (𝒩) (relation source target : 𝒩.Carrier s) :
-    (relation_image_separation_exists (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)).satisfies
+    (relation_image_separation_exists vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons target (.cons source (.cons relation .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element target ∧
         imageBody.satisfies (templateEnv (.cons element (.cons source (.cons relation .nil))) : Env 𝒩 [] [s,s,s]) := by
@@ -70,7 +70,7 @@ theoremₛ relation_image (hℳ) :
     relation_image_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro target source relation
-  apply (image_semantics (E hℳ).model relation source target).mpr
+  apply (fillₛ image_semantics .. relation source target).mpr
   obtain ⟨output, hOutput⟩ := PureSeparation.exists_subset hℳ
     (openFormula PureCompletedStage.interpretation imageBody)
     (mapValues PureCompletedStage.interpretation (.cons source (.cons relation .nil))) target

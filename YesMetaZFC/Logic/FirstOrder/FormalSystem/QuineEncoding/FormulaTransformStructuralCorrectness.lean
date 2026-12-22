@@ -25,7 +25,7 @@ private theoremₛ ftsc_node_substFree
     (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)) :
     (structural_node_code_term tag fields).substituteFree τ =
       structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-  structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  fillₛ structural_node_code_term_substituteMapped .. tag fields
 
 private theoremₛ ftsc_kind_substFree
     ..

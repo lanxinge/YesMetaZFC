@@ -17,26 +17,26 @@ theoremₛ spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
     (xu : M.PairMember I x u j) (yv : M.PairMember I y v j) :
     M.PairMember I x y R ↔ M.PairMember I u v S := by
-  have hx := f.inject.1.input_mem_of_pairMember xu
-  have hy := f.inject.1.input_mem_of_pairMember yv
-  have hu := f.inject.1.output_mem_of_pairMember xu
-  have hv := f.inject.1.output_mem_of_pairMember yv
+  chaseₛ as hx : M.mem x X
+  chaseₛ as hy : M.mem y X
+  chaseₛ as hu : M.mem u Y
+  chaseₛ as hv : M.mem v Y
   let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | x, y]
   let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | u, v]
-  have rep : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j := Fin.cases xu (fun _ => yv)
+  have rep : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j := by rowₛ
   have mem : M.mem x y ↔ M.mem u v := (pr_mem_sat_l I k sx ρ (.bound 0) (.bound 1)).symm.trans
     ((f.source _ (pr_mem_closed_l _ _ rfl rfl) (.member _ _) ρ η rep).trans
       (pr_mem_sat_l I k sy η (.bound 0) (.bound 1)))
   have diag : M.mem x A ↔ M.mem u B := by
-    let p : Formula 1 2 := .mem (.bound 0) (.bound 0)
+    let p := set! (x _) ⟪x ∈ x⟫
     have hp : p.FreeClosed := ⟨rfl, rfl⟩
     have t := f.source p hp (.predicate _) ρ η rep
     change Formula.satisfies ρ (.mem (.bound 0) (.bound 0)) ↔ Formula.satisfies η (.mem (.bound 0) (.bound 0)) at t
     rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff] at t
     exact (spred_read_l I k sx x x).1.symm.trans (t.trans (spred_read_l I k sy u u).1)
-  have eq : x = y ↔ u = v := by chaseₛ
+  chaseₛ as eq : x = y ↔ u = v
   rw [sx.2.2, sy.2.2, and_iff_right hx, and_iff_right hy, and_iff_right hu, and_iff_right hv]
-  exact or_congr mem (and_congr eq diag)
+  balance [or_congr, and_congr]
 
 theoremₛ spred_s1_atoms_l (k) ..
     (sx sy) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
@@ -60,15 +60,15 @@ theoremₛ Spred_s0map_d.base_l (k) {c d X A R Y B S j}
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n} {p}
     (dp : p.IsDelta0) (cp : p.FreeClosed) (ρ η : Env M n)
     (image : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ p ↔ Formula.satisfies η p := by
-  obtain_dep ⟨x, hx⟩ := sx.1.2.1
-  obtain_dep ⟨y, hy⟩ := sy.1.2.1
+  obtainₛ x from sx.1.2.1
+  obtainₛ y from sy.1.2.1
   let ρ' : Env (smdl_structure_l I (R := R) sx.1.2.1) n :=
-    ⟨fun i => ⟨ρ.bound i, f.inject.1.input_mem_of_pairMember (image i)⟩, fun _ => ⟨x, hx⟩⟩
+    ⟨fun i => ⟨ρ.bound i, by chaseₛ⟩, fun _ => ⟨x, hx⟩⟩
   let η' : Env (smdl_structure_l I (R := S) sy.1.2.1) n :=
-    ⟨fun i => ⟨η.bound i, f.inject.1.output_mem_of_pairMember (image i)⟩, fun _ => ⟨y, hy⟩⟩
+    ⟨fun i => ⟨η.bound i, by chaseₛ⟩, fun _ => ⟨y, hy⟩⟩
   exact (Formula.closed_env_l p cp (ρ := ρ) (η := pr_env_l I (hs := sx) ρ') rfl).trans
     ((pr_base_sat_l I k sx tx ρ' p dp).symm.trans
-      ((f.source (pr_base_m p) (pr_base_closed_l p cp) (.pure dp) ρ' η' image).trans
+      ((fillₛ f.source .. (pr_base_closed_l p cp) (.pure dp) ρ' η' image).trans
         ((pr_base_sat_l I k sy ty η' p dp).trans
           (Formula.closed_env_l p cp (ρ := pr_env_l I (hs := sy) η') (η := η) rfl))))
 
@@ -84,14 +84,14 @@ attribute [transfer_link] Spred_s0map_d.base_l spred_s1_delta_l
 theoremₛ Spred_s0map_d.cut_l (k) {c d X A R Y B S j x u y v}
     (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
     (tx ty xu yv) : Ra_cut_d A x y ↔ Ra_cut_d B u v := by
-  let a := (⟨x, f.inject.1.input_mem_of_pairMember xu⟩ : {x // M.mem x X})
-  let b := (⟨u, f.inject.1.output_mem_of_pairMember xu⟩ : {x // M.mem x Y})
+  let a := (⟨x, by chaseₛ⟩ : {x // M.mem x X})
+  let b := (⟨u, by chaseₛ⟩ : {x // M.mem x Y})
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨y, f.inject.1.input_mem_of_pairMember yv⟩ (fun _ => a), fun _ => a⟩
+    envₛ[⟨y, f.inject.1.input_mem_of_pairMember yv⟩, a]
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨v, f.inject.1.output_mem_of_pairMember yv⟩ (fun _ => b), fun _ => b⟩
-  let p : Formula 1 2 := pr_cut_m (.bound 1) .newest
-  have h := f.source p (pr_cut_closed_l _ _ rfl rfl) (.cut ..) ρ η (Fin.cases yv (fun _ => xu))
+    envₛ[⟨v, f.inject.1.output_mem_of_pairMember yv⟩, b]
+  let p := set! (x y) ⟪⌜pr_cut_m⌝ₚ(y, x)⟫
+  have h := f.source p (pr_cut_closed_l _ _ rfl rfl) (.cut ..) ρ η (by rowₛ)
   exact (pr_cut_term_sat_l I k sx tx ρ (.bound 1) .newest).symm.trans
     (h.trans (pr_cut_term_sat_l I k sy ty η (.bound 1) .newest))
 
@@ -112,8 +112,8 @@ theoremₛ Spred_s0map_d.rud_l (k)
   let φ := rd_graph_m r (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   have read a b z x : Formula.satisfies (ρ a b z x) φ ↔ Rd_fun_d r a b z x := rd_graph_sat_l k ..
   have test := f.base_l I k sx sy tx ty (p := φ) (rd_graph_delta_l ..) (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)
-    (ρ a b z x) (ρ a' b' z' x') (Fin.cases aa (Fin.cases bb (Fin.cases zz (Fin.cases xx (fun i => i.elim0)))))
-  exact (read a b z x).symm.trans (test.trans (read a' b' z' x'))
+    (ρ a b z x) (ρ a' b' z' x') (by rowₛ)
+  balance [read]
 
 theoremₛ Spred_s0map_d.transitive_l (k) {c d X A R Y B S j x y}
     (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
@@ -142,7 +142,7 @@ theoremₛ delta_separates_l {j U U' D D'}
     have sat i : Formula.satisfies ((ξ U D ρ).push i) (ψ.code.erase.rename σ) ↔
         ψ.toUnarySchema.denote ρ i := by
       rw [Formula.satisfies_rename,UnarySchema.denote_iff]
-      exact Formula.closed_env_l _ ψ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))
+      exact Formula.closed_env_l _ ψ.code.closed (by rowₛ)
     simp only [p,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,sat]
     change (M.MemberSubset U D ∧ ∀ i, M.mem i D → (M.mem i U ↔ ψ.toUnarySchema.denote ρ i)) ↔ _
@@ -159,10 +159,10 @@ theoremₛ spred_s1_power_l (k) {c d X A R Y B S j P D Q E}
     (∀ z, M.mem z X → (M.mem z P ↔ M.MemberSubset z D)) ↔
       (∀ z, M.mem z Y → (M.mem z Q ↔ M.MemberSubset z E)) := by
   classical
-  let q : Formula 1 3 := .neg (.iff (.mem .newest (.bound 1)) (Formula.subset .newest (.bound 2)))
+  let q : Formula 1 3 := set! (x y z) ⟪¬ (x ∈ y ↔ x ⊆ z)⟫
   let p : Formula 1 2 := .existsE (pr_base_m q)
   have dq : q.IsDelta0 := .neg (.iff (.mem ..) (.atom ..))
-  have cq : q.FreeClosed := by simp -implicitDefEqProofs [q, Definitional.Formula.FreeClosed]
+  have cq : q.FreeClosed := by closedₛ
   have cp : p.FreeClosed := pr_base_closed_l q cq
   have sat {c X A R : M.Domain} (s : Spred_d I c X A R) (tr : M.TransitiveSet X)
       (ρ : Env (smdl_structure_l I (R := R) s.1.2.1) 2) :
@@ -178,14 +178,14 @@ theoremₛ spred_s1_power_l (k) {c d X A R Y B S j P D Q E}
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun h z hz => Classical.byContradiction fun no => h ⟨⟨z, hz⟩, (read ⟨z, hz⟩).mpr no⟩,
       fun h ⟨z, hz⟩ => (read z).mp hz (h z.val z.property)⟩
-  let x := (⟨P, f.inject.1.input_mem_of_pairMember pq⟩ : {x // M.mem x X})
-  let y := (⟨Q, f.inject.1.output_mem_of_pairMember pq⟩ : {y // M.mem y Y})
+  let x := (⟨P, by chaseₛ⟩ : {x // M.mem x X})
+  let y := (⟨Q, by chaseₛ⟩ : {y // M.mem y Y})
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases x (fun _ => ⟨D, f.inject.1.input_mem_of_pairMember de⟩), fun _ => x⟩
+    envₛ[x, ⟨D, f.inject.1.input_mem_of_pairMember de⟩]
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases y (fun _ => ⟨E, f.inject.1.output_mem_of_pairMember de⟩), fun _ => y⟩
+    envₛ[y, ⟨E, f.inject.1.output_mem_of_pairMember de⟩]
   exact (sat sx tx ρ).symm.trans ((not_congr (f.source p cp (.existsE (.bounded (.pure dq))) ρ η
-    (Fin.cases pq (fun _ => de)))).trans (sat sy ty η))
+    (by rowₛ))).trans (sat sy ty η))
 
 /-- 复合的图按实际中间值读取，公式真值在同一组中间参数上比较。 -/
 theoremₛ spred_s1_comp_l (Z : M.Models ZF) {c d e X Y N R S T f g : M.Domain}
@@ -200,7 +200,7 @@ theoremₛ spred_s1_comp_l (Z : M.Models ZF) {c d e X Y N R S T f g : M.Domain}
     have ex i := ((graph _ _).mp (rep i)).2
     let y i := Classical.choose (ex i)
     have spec i := Classical.choose_spec (ex i)
-    obtain_dep ⟨y₀, hy₀⟩ := sy.2.1
+    obtainₛ y₀ from sy.2.1
     let η : Env (smdl_structure_l I (R := S) sy.2.1) _ :=
       ⟨fun i => ⟨y i, a.inject.1.output_mem_of_pairMember (spec i).1⟩, fun _ => ⟨y₀, hy₀⟩⟩
     exact (a.source p hp dp ρ η (fun i => (spec i).1)).trans

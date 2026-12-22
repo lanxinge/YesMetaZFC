@@ -27,9 +27,9 @@ private theoremₛ ra_merge_l (s : Sheet F) (t : Sheet G) :
   refine ⟨B, ⟨s.trans, bx, fun r hr => ?_⟩, fb, gb⟩
   rcases (both r).mp hr with rf | rg
   · obtain_dep ⟨a, ax, i, ix, u, ux, tag, na, line⟩ := s.row r rf
-    exact ⟨a, ax, i, ix, u, ux, tag, na, line.mono_l fb⟩
+    balance [line.mono_l]
   · obtain_dep ⟨a, ax, i, ix, u, ux, tag, na, line⟩ := t.row r rg
-    exact ⟨a, ax, i, ix, u, ux, tag, na, line.mono_l gb⟩
+    balance [line.mono_l]
 
 include Z hw wk kx cl in
 private theoremₛ ra_append_l (s) (hn : KP.N0_d n) (ck : M.mem c κ) (xx : M.mem x X)
@@ -44,12 +44,12 @@ private theoremₛ ra_append_l (s) (hn : KP.N0_d n) (ck : M.mem c κ) (xx : M.me
   intro t ht
   rcases (put t).mp ht with tf | rfl
   · obtain_dep ⟨a, ax, i, ix, u, ux, val, na, line⟩ := s.row t tf
-    exact ⟨a, ax, i, ix, u, ux, val, na, line.mono_l fb⟩
-  · exact ⟨n, nx, c, cx, x, xx, tag, hn, step.mono_l fb⟩
+    balance [line.mono_l]
+  · balance [step.mono_l]
 
 include hw wk kx cl pair
 
-theoremₛ ra_term_leaf_l (tr : M.TransitiveSet X) (xx : M.mem x X)
+theoremₛ ra_term_leaf_l (tr : M.TransitiveSet X) (xx)
     (seed : M.mem x κ ∨ x = κ ∨ x = p) :
     ∃ c, TermOf c x := by
   obtainₛ o, zero := ⟪∅[M]⟫
@@ -103,8 +103,8 @@ theoremₛ ra_term_node_l {q} (qk : M.mem q κ) (vx : M.mem v X)
       read wg (limit d (by simp)) dz, op⟩)⟩⟩
 
 /-- 所有可由项命名的值组成一个 rudimentary 闭集。序数界本身可以在层外。 -/
-theoremₛ ra_term_set_l (tr : M.TransitiveSet X) (J p : M.Domain) :
-    ∃ S, (∀ y, M.mem y S ↔ M.mem y X ∧ ∃ i, Ra_term_d κ J p Q h X i y) ∧ Rd_closed_d S ∧
+theoremₛ ra_term_set_l (tr) (J p : M.Domain) :
+    ∃ S, (∀ y, M.mem y S ↔ M.mem y X ∧ ∃ i, TermOf i y) ∧ Rd_closed_d S ∧
       (∀ x, M.mem x S → ∀ y, M.mem y X → Rd_entry_d x y J → M.mem y S) ∧
       ∀ {y}, M.mem y X → (M.mem y κ ∨ y = κ ∨ y = p) → M.mem y S := by
   obtainₛ S, read := ⟪y ∈ X | ∃ i, Ra_term_d(κ, J, p, Q, h, X, i, y)⟫

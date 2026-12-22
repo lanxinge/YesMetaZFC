@@ -26,9 +26,9 @@ structure Ideal_l {B : Type u} (𝔹 : BA_alg B) where
 namespace Filter_l
 variable {B : Type u} {𝔹 : BA_alg B}
 
-noncomputable def Proper_l (F : Filter_l 𝔹) : Prop := ¬ F.mem 𝔹.bot
+noncomputable defₛ Proper_l (F : Filter_l 𝔹) : Prop := ¬ F.mem 𝔹.bot
 noncomputable def Extends_l (F G : Filter_l 𝔹) : Prop := ∀ a, F.mem a → G.mem a
-noncomputable def Maximal_l (F : Filter_l 𝔹) : Prop :=
+noncomputable defₛ Maximal_l (F) : Prop :=
   F.Proper_l ∧ ∀ G, F.Extends_l G → G.Proper_l → G.Extends_l F
 
 theoremₛ ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G := by
@@ -36,13 +36,13 @@ theoremₛ ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G 
   congr
   exact funext (fun a => propext (h a))
 
-noncomputable def principal_l (a : B) : Filter_l 𝔹 where
+noncomputable defₛ principal_l (a : B) : Filter_l 𝔹 where
   mem b := 𝔹.le a b
   top_mem := 𝔹.le_top a
   upward h k := 𝔹.le_trans h k
   meet_mem := 𝔹.le_meet
 
-theoremₛ principal_proper_l (a : B) :
+theoremₛ principal_proper_l (a) :
     (principal_l (𝔹 := 𝔹) a).Proper_l ↔ a ≠ 𝔹.bot :=
   ⟨fun h k => h (k ▸ 𝔹.le_refl _), fun h k => h (𝔹.le_antisymm k (𝔹.bot_le _))⟩
 
@@ -56,11 +56,11 @@ noncomputable def generated_l (S : B → Prop) : Filter_l 𝔹 where
 theoremₛ mem_generated_l {S} {a} (h : S a) :
     (generated_l (𝔹 := 𝔹) S).mem a := fun _ k => k a h
 
-theoremₛ generated_le_l {S} (F : Filter_l 𝔹)
+theoremₛ generated_le_l {S} (F)
     (h : ∀ a, S a → F.mem a) : (generated_l S).Extends_l F := fun _ k => k F h
 
 /-- 添入一个元素后的显式滤子；用于不依赖选择的极大性论证。 -/
-noncomputable def adjoin_l (F : Filter_l 𝔹) (a : B) : Filter_l 𝔹 where
+noncomputable defₛ adjoin_l (F a) : Filter_l 𝔹 where
   mem b := ∃ c, F.mem c ∧ 𝔹.le (𝔹.meet c a) b
   top_mem := ⟨𝔹.top, F.top_mem, 𝔹.le_top _⟩
   upward := fun ⟨c, hc, h⟩ k => ⟨c, hc, 𝔹.le_trans h k⟩
@@ -106,7 +106,7 @@ theoremₛ maximal_iff_l (F) :
     · exact h₂
     · exact False.elim (G.not_neg_l h₁ ha (hG _ h₂))
 
-noncomputable def dual_l (F : Filter_l 𝔹) : Ideal_l 𝔹 where
+noncomputable defₛ dual_l (F) : Ideal_l 𝔹 where
   mem a := F.mem (𝔹.neg a)
   bot_mem := F.top_mem
   downward h k := F.upward h (𝔹.neg_antitone k)
@@ -119,11 +119,11 @@ end Filter_l
 namespace Ideal_l
 variable {B : Type u} {𝔹 : BA_alg B}
 
-noncomputable def Proper_l (I : Ideal_l 𝔹) : Prop := ¬ I.mem 𝔹.top
-noncomputable def Prime_l (I : Ideal_l 𝔹) : Prop :=
+noncomputable defₛ Proper_l (I : Ideal_l 𝔹) : Prop := ¬ I.mem 𝔹.top
+noncomputable defₛ Prime_l (I) : Prop :=
   I.Proper_l ∧ ∀ a b, I.mem (𝔹.meet a b) → I.mem a ∨ I.mem b
 
-noncomputable def dual_l (I : Ideal_l 𝔹) : Filter_l 𝔹 where
+noncomputable defₛ dual_l (I) : Filter_l 𝔹 where
   mem a := I.mem (𝔹.neg a)
   top_mem := by
     change I.mem (𝔹.neg (𝔹.neg 𝔹.bot))
@@ -134,7 +134,7 @@ noncomputable def dual_l (I : Ideal_l 𝔹) : Filter_l 𝔹 where
     have ha := I.join_mem h k
     simpa only [BA_alg.join, 𝔹.neg_neg] using ha
 
-theoremₛ dual_proper_l (I : Ideal_l 𝔹) : I.dual_l.Proper_l ↔ I.Proper_l := Iff.rfl
+theoremₛ dual_proper_l (I) : I.dual_l.Proper_l ↔ I.Proper_l := Iff.rfl
 
 theoremₛ prime_iff_l (I) : I.Prime_l ↔ I.dual_l.Maximal_l := by
   rw [Filter_l.maximal_iff_l]

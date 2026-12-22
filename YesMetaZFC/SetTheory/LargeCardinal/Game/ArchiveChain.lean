@@ -19,16 +19,16 @@ def Tg_image_growth_d (v w : Fin 5 → M.Domain) : Prop :=
     ∃ x, Rd_entry_d (v 0) x (w 4) ∧ ∀ p, M.mem p (w 4) ↔ M.mem p (v 4) ∨ KPair_d M p (v 0) x
 
 /-- 读出第 i 个节点的档案像，并把五元组编码为 r。 -/
-def Tg_image_entry_d (tr : M.Domain → M.Domain → (Fin 5 → M.Domain) → Prop)
+defₛ Tg_image_entry_d (tr : M.Domain → M.Domain → (Fin 5 → M.Domain) → Prop)
     (J i r : M.Domain) : Prop :=
   ∃ k, Rd_entry_d i k J ∧ ∃ m v, tr m k v ∧ Rt_tuple_d v r
 
 /-- 两种档案的行码不同，各自用原来的对象语言公式构图。
 其余证明只用同节点像的唯一性和每条继续边的两个真实端点。 -/
-theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
+theoremₛ It_branch_d.archive_chain_l {ω T b z N}
     (hw : M.IsOmega ω) (order : It_order_d ω T) (branch : It_branch_d ω T b)
     (hz : M.mem z b) (nt : M.TransitiveSet N)
-    (tr : M.Domain → M.Domain → (Fin 5 → M.Domain) → Prop)
+    (tr)
     (unique : ∀ {m n k v w}, tr m k v → tr n k w → v = w)
     (edge : ∀ x y, M.mem y b → M.mem z y → It_pred_d T x y →
       ∃ m n v w, tr m x v ∧ tr n y w ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
@@ -41,22 +41,22 @@ theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
       ∀ i j r s (v w : Fin 5 → M.Domain), M.SuccessorOf j i → Rd_entry_d i r F → Rd_entry_d j s F →
         Rt_tuple_d v r → Rt_tuple_d w s → v 1 = w 1 ∧
           ∃ x, Rd_entry_d (v 0) x (w 4) ∧ ∀ p, M.mem p (w 4) ↔ M.mem p (v 4) ∨ KPair_d M p (v 0) x := by
-  obtain_dep ⟨J, jf, _, adjacent, above⟩ := branch.successor_sequence_l hZF hw order hz
+  obtain_dep ⟨J, jf, _, adjacent, above⟩ := fillₛ branch.successor_sequence_l via []
   have pair i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x J) (hy : Rd_entry_d j y J) :
       ∃ m n v w, tr m x v ∧ tr n y w ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
         Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ∧ Tg_image_growth_d (M := M) v w := by
-    have pred := adjacent i j x y succ hx hy
+    haveₛ pred := adjacent via []
     have mem := (jf.bound_l hy).2
     have zy : M.mem z y := (above i x hx).elim (fun eq => eq.symm ▸ pred.1)
       (fun zx => (order.ordinal.mem (branch.subset y mem)).transitive x pred.1 z zx)
-    exact edge x y mem zy pred
+    exact fillₛ edge via []
   -- 从每个位置的出边读其左端，连起点也不需要单独反查档案。
   have left i k (hk : Rd_entry_d i k J) :
       ∃ m v, tr m k v ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
     obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i (jf.bound_l hk).1
     chaseₛ
   have total i (hi : M.mem i ω) : ∃ r, Tg_image_entry_d (M := M) tr J i r := by
-    obtain_dep ⟨k, _, hk⟩ := jf.2.1 i hi
+    chaseₛ [jf] at i as ⟨k, _, hk⟩
     obtain_dep ⟨m, v, trace, _⟩ := left i k hk
     balance via [rt_tuple_exists_l (ZF.modelsKP hZF) v]
   obtain_dep ⟨L, F, ff, fs⟩ := graph J total (fun i _ r s hr hs => by
@@ -74,7 +74,7 @@ theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
       Tg_image_growth_d (M := M) v w := by
     obtain_dep ⟨x, _, hx, hv⟩ := read i r v hr code
     obtain_dep ⟨y, _, hy, hw⟩ := read j s w hs pack
-    obtain_dep ⟨_, _, _, _, hv', hw', _, _, _, grow⟩ := pair i j x y succ hx hy
+    obtain_dep ⟨_, _, _, _, hv', hw', _, _, _, grow⟩ := fillₛ pair via []
     exact unique hv' hv ▸ unique hw' hw ▸ grow
   refine ⟨L, J, F, ⟨hw, nt, ff, ?_, ?_, ?_⟩, jf, read, ?_⟩
   · balance via [fs]
@@ -83,10 +83,10 @@ theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
     obtain_dep ⟨_, _, trace', data⟩ := left i k hk
     exact unique trace' trace ▸ data
   · intro i j r s v w succ hr hs code pack
-    have grow := growth i j r s v w succ hr hs code pack
+    haveₛ grow := growth via []
     exact ⟨grow.2.1, grow.2.2.1⟩
   · intro i j r s v w succ hr hs code pack
-    have grow := growth i j r s v w succ hr hs code pack
+    haveₛ grow := growth via []
     exact ⟨grow.1, grow.2.2.2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

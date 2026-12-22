@@ -42,13 +42,12 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
   obtain_dep ⟨A, ca⟩ := ra_cut_exists_l k U T
   have ax := (ja_value_closed_l K oa lx).2 T tx' A ca
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ dj_row_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (v κ Q h A g) ⟪⌜dj_row_bit_m⌝ₚ(κ, Q, h, A, g, v)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
   let ρ : Env M 5 := ⟨Fin.cases κ (Fin.cases Q (Fin.cases h (Fin.cases A (fun _ => g)))), fun _ => g⟩
   have read v : φ.denote ρ v ↔ Dj_row_bit_d κ Q h A g v := readₛ dj_row_bit_sat_l Z.1 ..
-  obtain_dep ⟨r, rx, sep⟩ := ja_separation_l Z oa lx st.index φ ρ
-    (Fin.cases st.index (Fin.cases qx (Fin.cases hx (Fin.cases ax (fun _ => gx)))))
+  obtain_dep ⟨r, rx, sep⟩ := ja_separation_l Z oa lx st.index φ ρ (by rowₛ [st.index, qx, hx, ax, gx])
   have bit {i j} (ik : M.mem i κ) (jk : M.mem j κ) :
       (∃ p, M.mem p Q ∧ KPair_d M p i j ∧ ∃ v, M.mem v r ∧ Rd_entry_d p v h) ↔
       ∃ x, M.mem x A ∧ Rd_entry_d i x g ∧ M.mem j x := by
@@ -71,7 +70,7 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
     obtain_dep ⟨u, ux⟩ := st.ultra.proper x xu
     have ik := (fn.bound_l ix).1
     refine ⟨⟨u, ux, st.ultra.base.bounds x xu u ux⟩, i, ik, fun j jk => Iff.trans ?_ (bit ik jk).symm⟩
-    exact ⟨fun jx => ⟨x, ca.2 x xT xu, ix, jx⟩, fun ⟨y, _, iy, jy⟩ => uniq i y x iy ix ▸ jy⟩
+    balance [ca.2]
   · rintro x xk ⟨⟨u, ux, uk⟩, i, ik, eq⟩
     obtain_dep ⟨y, ya, iy, _⟩ := (bit ik uk).mp ((eq u uk).mp ux)
     have yu := (ca.1 y ya).2
@@ -82,10 +81,10 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
       · intro jx
         have jk := xk j jx
         obtain_dep ⟨z, _, iz, jz⟩ := (bit ik jk).mp ((eq j jk).mp jx)
-        exact uniq i z y iz iy ▸ jz
+        balance [uniq]
       · intro jy
         have jk := st.ultra.base.bounds y yu j jy
-        exact (eq j jk).mpr ((bit ik jk).mpr ⟨y, ya, iy, jy⟩)
+        balance via []
     exact e.symm ▸ yu
 
 end YesMetaZFC.SetTheory.InnerModel

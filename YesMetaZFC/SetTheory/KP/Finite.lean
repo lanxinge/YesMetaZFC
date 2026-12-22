@@ -19,6 +19,6 @@ theoremₛ kp_finite_cover_l (hKP : M.Models KP) (L : List M.Domain) :
     refine ⟨T, fun B hb => ?_⟩
     rcases List.mem_cons.mp hb with he | hb
     · subst B; exact ⟨ar, (ht A).mpr (Or.inr rfl)⟩
-    · exact ⟨fun x hx => rr x ((hr B hb).1 x hx), rr B (hr B hb).2⟩
+    · balance via []
 
 end YesMetaZFC.SetTheory

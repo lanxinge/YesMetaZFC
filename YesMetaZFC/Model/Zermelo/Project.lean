@@ -18,7 +18,7 @@ noncomputable abbrev p_carrier : SetTheory.Structure.{u+1} where
   mem := V.mem
 noncomputable abbrev PEnv := SetTheory.Env p_carrier.{u}
 
-noncomputable def value {s : Nat} : {n : Nat} → Project.Formula s n → PEnv.{u} n → Prop
+noncomputable defₛ value {s} : {n : Nat} → Project.Formula s n → PEnv.{u} n → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True
   | _, .mem t t', ρ => V.mem (t.eval ρ) (t'.eval ρ)
@@ -45,10 +45,10 @@ noncomputable instance value_st {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 
   | iff _ _ ih ik => letI := ih ρ; letI := ik ρ; exact st_iff
   | forallE _ ih => letI := fun x => ih (ρ.push x); exact st_all
 
-noncomputable def PEnv_rel {n} (ρ τ : PEnv.{u} n) : Prop :=
+noncomputable defₛ PEnv_rel {n} (ρ τ : PEnv.{u} n) : Prop :=
   ∀ t : Project.Term n, V.eq (t.eval ρ) (t.eval τ)
 
-theoremₛ penv_refl {n} (ρ : PEnv.{u} n) : PEnv_rel ρ ρ := fun _ => V.eq_refl _
+theoremₛ penv_refl .. (ρ) : PEnv_rel ρ ρ := fun _ => V.eq_refl _
 
 theoremₛ penv_push {n} {ρ τ : PEnv.{u} n} (h : PEnv_rel ρ τ) {x y : V.{u}} (e : V.eq x y) :
     PEnv_rel (ρ.push x) (τ.push y) := by
@@ -81,7 +81,7 @@ theoremₛ value_congr {s n} (φ : Project.Formula s n) {ρ τ} (h) :
       fun ⟨x, k⟩ => ⟨x, (ih (penv_push h (V.eq_refl x))).mpr k⟩⟩
 
 theoremₛ ptm_bind {n m} (t : Project.Term n) (θ : Fin n → Project.Term m)
-    (ρ : PEnv.{u} m) (τ : PEnv.{u} n)
+    (ρ : PEnv.{u} m) (τ)
     (h : ∀ i, (θ i).eval ρ = τ.bound i) (k : ∀ i, ρ.free i = τ.free i) :
     (t.bind θ).eval ρ = t.eval τ := by
   cases t with
@@ -102,7 +102,7 @@ theoremₛ value_bind {s n m} (φ θ ρ τ h k) :
     | extensionalEq => change V.eq _ _ ↔ _; rw [e 0, e 1]; exact Iff.rfl
     | subset => change V.sub _ _ ↔ _; rw [e 0, e 1]; exact Iff.rfl
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih _ _ _ h k) (ik _ _ _ h k)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
   | imp _ _ ih ik => balance [imp_congr, ih, ik]
   | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
@@ -185,7 +185,7 @@ theoremₛ formula_correct {s n} (φ) (hc : φ.FreeClosed)
       exact ⟨fun k x hx => (e x 1) ▸ (sat_mem _ _ _).mp (k x ((sat_mem _ _ _).mpr ((e x 0).symm ▸ hx))),
         fun k x hx => (sat_mem _ _ _).mpr ((e x 1).symm ▸ k x ((e x 0) ▸ (sat_mem _ _ _).mp hx))⟩
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, hc.1, ik, hc.2]
   | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
   | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]

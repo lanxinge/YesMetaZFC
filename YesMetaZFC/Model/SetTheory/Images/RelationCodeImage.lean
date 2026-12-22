@@ -160,13 +160,13 @@ theoremₛ Descriptive.Wo_code_d.pull_type_l {ω b} {β} (hw : M.IsOmega ω)
     (code : Wo_code_d J (e ω) (e b) β) : ∃ α, M.IsOrdinal α ∧ e α = β ∧ Wo_code_d I ω b α := by
   obtain_dep ⟨binary,D',R',read',order',type'⟩ := code
   obtain_dep ⟨D,R,read⟩ := wo_decode_l hM hw b
-  have moved := read.image_l hM hN e inj full (hw.isOrdinal (ZF.modelsKP hM))
+  haveₛ moved := read.image_l via [hw.isOrdinal (ZF.modelsKP hM)]
   obtain_dep ⟨eD,eR⟩ := moved.unique_l hN read'
   subst D' R'
   have rel : M.IsSetRelation I R := read.elim fun _ h => h.2.2.2.1
-  have order := wellorder_reflect_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full rel order'
+  haveₛ order := wellorder_reflect_l via [rel, order']
   obtain_dep ⟨α,type,_⟩ := ZF.wellOrderType_existsUnique hM I order
-  have typeM := wellorder_type_image_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full type
+  haveₛ typeM := wellorder_type_image_l via [ZF.modelsKP hN, type]
   obtain_dep ⟨γ,_,unique⟩ := ZF.wellOrderType_existsUnique hN J order'
   exact_pack ⟨α,by balance [Structure.IsWellOrderType.isOrdinal] ,
     (unique (e α) typeM).trans (unique β type').symm,

@@ -30,7 +30,7 @@ theoremₛ nm_payoff_safe_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 9) :
     qs_source_sat_l hZF hc]
 
 private theoremₛ nm_min_forces_swap_l {N : Structure.{u}} (ext : Extensional N) {φ : Formula 1 4}
-    (hc : φ.FreeClosed) (η : Env N 12) (f₁ f₂ : FreeVarId → N.Domain)
+    (hc) (η : Env N 12) (f₁ f₂ : FreeVarId → N.Domain)
     (h : Forces_d N (η.bound 2) (η.bound 3) (η.bound 2) (dm_min_m φ)
       ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,f₁⟩ (η.bound 7)) :
     Forces_d N (η.bound 2) (η.bound 3) (η.bound 2) (dm_min_m φ)
@@ -93,14 +93,14 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
         Lr_seed_d hD w b s ∧ Fseq_space_d I w w T ∧
         ∀ q A, Jp_d I φ s b a q A → Det_d I w b T A := by
   let E := extension_l N native (ρ.bound 2) (ρ.bound 3) (ρ.bound 2) H
-  let hE := preserves_zf_l (product.order_l native) native generic
+  let hE := fillₛ preserves_zf_l via [product.order_l native]
   let D := Relative.la_model_l (M := E) S (ZF.models_kpi_l hE)
   let hD := Relative.la_model_zf_l (M := E) S hE tc.1
   let I := kp_pair_l (ZF.modelsKP hD)
   obtain_dep ⟨k,ground,_,models⟩ := name.derived_model_l native (G := H) (Z := Z) clock fa product generic value
   obtain_dep ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
   obtain_dep ⟨T,finite⟩ := ZF.fseq_space_exists_l I hD seed.1.1 w
-  have ha := name.ground_real_l native clock fa product generic k ground value binary.1
+  haveₛ ha := name.ground_real_l via [binary.1]
   let a : D.Domain := ⟨k (ρ.bound 6),Relative.la_transitive_l (M := E) S (ZF.models_kpi_l hE) tc.1 b.property (eb.symm ▸ ha)⟩
   have real : D.mem a b := by
     change E.mem (k (ρ.bound 6)) b.val
@@ -113,7 +113,7 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
     hc ⟨A,jp,no⟩
   have bad : Dm_min_d hE φ Z (k (ρ.bound 6)) x.val :=
     ⟨S,tc,b,a,x,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,min⟩
-  obtain_dep ⟨q₀,o,sa,sq,_,eo,ca,cq,_,forced,_⟩ := name.minimum_top_l native hc clock fa.1 product generic k ground value bad
+  obtain_dep ⟨q₀,o,sa,sq,_,eo,ca,cq,_,forced,_⟩ := fillₛ name.minimum_top_l via [fa.1, bad]
   have eq := native.1.eq_of_same_members o (ρ.bound 7) (fun x => iff_of_false (eo x) (empty x))
   subst o
   exact (nm_payoff_safe_sat_l native hc ρ).mp safe q₀ sa sq
@@ -190,7 +190,7 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
   have eω : e w' = Ω := (congrArg f ww).trans fw
   have eb : e b = y 2 := (congrArg f bb).trans realSet
   have es : e s = y 1 := (congrArg f ss).trans seedEq
-  have ep : e a = y 4 := (congrArg f aa).trans ((fixed (ρ.bound 6) (k (ρ.bound 6)) (ground (ρ.bound 6))).trans ea)
+  have ep : e a = y 4 := (congrArg f aa).trans ((fillₛ fixed .. (ground (ρ.bound 6))).trans ea)
   have lift {α : M.Domain} (hα : M.mem α P) (oα : M.IsOrdinal α) :
       ∃ t : D.Domain, D.IsOrdinal t ∧ e t = α := by
     let u : N.Domain := ⟨α,by balance [high, ol.transitive, height.bound]⟩

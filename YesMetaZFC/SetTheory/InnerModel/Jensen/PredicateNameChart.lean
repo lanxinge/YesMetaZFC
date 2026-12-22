@@ -30,17 +30,17 @@ theoremₛ ra_cut_read_l (fn : M.IsSetFunctionFromTo I f X B) (onto : M.IsSetSur
     (spec : ∀ ⦃s x⦄, M.PairMember I s x f → (H p s ↔ P x)) :
     ∀ x, M.mem x y ↔ M.mem x B ∧ P x := by
   intro x
-  refine (pu x).trans ⟨fun ⟨_,_,sx,ps⟩ => ⟨fn.output_mem_of_pairMember sx,(spec sx).mp ps⟩,?_⟩
-  chaseₛ
+  refine (pu x).trans ⟨fun ⟨_,_,sx,ps⟩ => ⟨by chaseₛ,(spec sx).mp ps⟩,?_⟩
+  balance via []
 
 include Z in
-theoremₛ ra_cut_copy_l (fn : M.IsSetFunctionFromTo I f X B) (onto : M.IsSetSurjectiveOnto I f X B)
-    {p y u} (pu : Idf_cut_d I X f H p y) (sub : M.MemberSubset u B)
+theoremₛ ra_cut_copy_l (fn onto)
+    {p y u} (pu) (sub : M.MemberSubset u B)
     (spec : ∀ ⦃s x⦄, M.PairMember I s x f → (H p s ↔ M.mem x u)) : y = u :=
   Z.1.eq_of_same_members y u fun x => (ra_cut_read_l fn onto pu spec x).trans
     ⟨And.right,fun xu => ⟨sub x xu,xu⟩⟩
 
-theoremₛ ra_chart_range_l (fn : M.IsSetFunctionFromTo I f X B)
+theoremₛ ra_chart_range_l (fn)
     (pres : Idf_pres_d I ω X R E C g L) (cuts : ∀ p y, M.PairMember I p y g → Idf_cut_d I X f H p y)
     (sub : M.MemberSubset X B) (inc : M.MemberSubset B C)
     (zero : ∀ p, M.mem p X → ∀ x, M.mem x X → Ra_tag_d 0 X p x → M.PairMember I p x g) :
@@ -49,7 +49,7 @@ theoremₛ ra_chart_range_l (fn : M.IsSetFunctionFromTo I f X B)
   intro y yc x xy
   obtain_dep ⟨p,_,py⟩ := pres.2.1 y yc
   obtain_dep ⟨_,_,sx,_⟩ := (cuts p y py x).mp xy
-  exact inc x (fn.output_mem_of_pairMember sx)
+  balance [inc]
 
 include Z
 

@@ -36,7 +36,7 @@ theoremₛ align_l {R S} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω δ 
   have ow := t.omega.isOrdinal k
   rcases ow.compare_eq_l Z.1 l.start h.start with eq | lt | gt
   · subst m
-    exact ⟨n, B, C, l, h⟩
+    balance via []
   · exact ⟨m, B, C, l.later_l h.start ((ow.mem h.start).transitive n lt), h⟩
   · exact ⟨n, B, C, l, h.later_l l.start ((ow.mem l.start).transitive m gt)⟩
 
@@ -98,9 +98,9 @@ theoremₛ rows_l :
     obtain_dep ⟨P, lp, cp, _⟩ := l.row a hin
     obtain_dep ⟨Q, rq, cq, _⟩ := r.row a hin
     obtain ⟨p, _, cd, cw, _⟩ := (t.present_l Z a).base_l Z
-    obtain_dep ⟨c, ca, dc⟩ := (p.inject_l Z).1.2.2 d dl
+    chaseₛ [(p.inject_l Z)] at d as ⟨c, ca, dc⟩
     obtain_dep ⟨T, ct, out⟩ := t.host.relation_l Z cd φ (dj_row_env_l a.D a.W P Q c)
-      (Fin.cases cd (Fin.cases cw (Fin.cases cp (Fin.cases cq (Fin.cases (t.host.trans_l Z _ cd _ ca) (fun i => i.elim0))))))
+      (by rowₛ [t.host.trans_l Z _ cd _ ca])
     have spec := t.build_l Z φ a lp rq dc
     exact ⟨T, (read _ _).mpr ((spec T).mpr out), ct, fun U h => Z.1.eq_of_same_members U T fun z =>
       ((spec U).mp ((read _ _).mp h) z).trans (out z).symm⟩
@@ -110,7 +110,7 @@ theoremₛ rows_l :
     obtain_dep ⟨_, _, _, eq⟩ := ex i hi
     exact (eq x hx).trans (eq y hy).symm
   obtain_dep ⟨E, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (target := D) total single (by
-    chaseₛ)
+    balance via [])
   refine ⟨E, ?_⟩
   intro a an P Q c lp rq dc
   have ia := (tail _).mpr ⟨a.iw, an⟩

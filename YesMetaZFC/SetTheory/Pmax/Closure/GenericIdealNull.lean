@@ -38,7 +38,7 @@ theoremₛ cl_root_row_image_l {ω c X R κ J B}
   obtain_dep ⟨f,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K L row.model.1
   have fa : f a = a' := Subtype.ext (values a)
   have fb : f b = b' := Subtype.ext (values b)
-  let ρ : Env X₀ 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
+  let ρ := envₛ[a, b]
   have kp := image_smdl_models_l j ji jf K L row.model.1 row.kp
   have ideal : Id_ideal_d a' b' := by
     have h : Id_ideal_d (f a) (f b) := by transferₛ from row.ideal via f
@@ -57,7 +57,7 @@ theoremₛ cl_root_row_image_l {ω c X R κ J B}
     refine ⟨fun xB => ?_,fun ⟨xX,xκ⟩ => ?_⟩
     · obtain ⟨t,tB,rfl⟩ := (jf B x).mp xB
       obtain ⟨tX,tκ⟩ := (row.power t).mp tB
-      exact ⟨mem.mpr tX,sub.mpr tκ⟩
+      balance [mem.mpr, sub.mpr]
     · obtain ⟨t,tX,rfl⟩ := (jf X x).mp xX
       exact mem.mpr ((row.power t).mpr ⟨tX,sub.mp xκ⟩)
 
@@ -88,12 +88,12 @@ private theoremₛ cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω 
       obtain ⟨aΩ,abF⟩ := (cut.2 a b).mp ⟨t,ab,ht⟩
       exact ⟨a,aΩ,b,below aΩ abF,ab⟩
     · chaseₛ [inc.1.1.2, cut]
-  obtain_dep ⟨C,club,spec⟩ := oc_fn_club_l I Z hw wΩ reg fn
+  obtain_dep ⟨C,club,spec⟩ := fillₛ oc_fn_club_l via []
   refine ⟨C,club,fun i iC => ?_⟩
   obtain_dep ⟨iΩ,lim,closed⟩ := (spec i).mp iC
   have hit := co_critical_fixed_of_closed_l Z inc cont (inside i iΩ) lim (fun k b ki kbF => by
     have kΩ := reg.isLimitOrdinal.1.transitive i iΩ k ki
-    exact closed k b ki ((cut.2 k b).mpr ⟨kΩ,kbF⟩))
+    balance [closed])
   exact ((read i i).mp hit).2
 
 /-- 末理想里的任意集合都有早期代表，并避开同一临界点俱乐部的一个尾段。 -/
@@ -101,12 +101,12 @@ theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
     (hw wΩ reg zero root h Ωα zu ku) (ju : Rd_entry_d J J' u)
     (tip : Rd_entry_d Ω d Q) (tr : M.TransitiveSet Y) (sm : Smem_d I d Y S) :
     ∀ V, M.mem V J' → M.MemberSubset V Ω ∧ ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i V → ¬ M.mem i C := by
-  obtain_dep ⟨C,club,critical⟩ := cl_terminal_critical_club_l Z hw wΩ reg zero root h Ωα zu ku
+  obtain_dep ⟨C,club,critical⟩ := fillₛ cl_terminal_critical_club_l via []
   have lim := reg.isLimitOrdinal
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
-  have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zu h.first tip root.model.1 sm.1
-  have jY := em.1.1.output_mem_of_pairMember ju
-  have kY := em.1.1.output_mem_of_pairMember ku
+  haveₛ em := h.diagram.elementary via [h.first, root.model.1, sm.1]
+  chaseₛ as jY : M.mem J' Y
+  chaseₛ as kY : M.mem Ω Y
   have ideal := il_native_ideal_image_l Z hw root.model.1 sm.1 em ku ju root.ideal
   intro V vJ
   have vY := tr J' jY V vJ
@@ -116,8 +116,8 @@ theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
       (ideal.1.1 ⟨V,vY⟩ ((mem ⟨V,vY⟩ ⟨J',jY⟩).mpr vJ) ⟨i,tr V vY i iv⟩ ((mem ⟨i,tr V vY i iv⟩ ⟨V,vY⟩).mpr iv))
   obtain_dep ⟨γ,γΩ,g,U,γg,UV⟩ := h.limits Ω d Y S Ωα lim tip sm.1 V vY
   obtain_dep ⟨b,X₀,R₀,γb,_,src⟩ := h.rows γ (inside γ γΩ)
-  have gm := h.diagram.elementary _ _ _ _ _ _ _ _ _ γg γb tip src.1 sm.1
-  have uX := gm.1.1.input_mem_of_pairMember UV
+  haveₛ gm := h.diagram.elementary via [src.1, sm.1]
+  chaseₛ as uX : M.mem U X₀
   obtain_dep ⟨D,tail,read⟩ := cl_name_tail_club_l K lim club γΩ
   refine ⟨sub,D,tail,fun β βV βD => ?_⟩
   obtain ⟨βC,γβ⟩ := (read β).mp βD
@@ -126,14 +126,14 @@ theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
   obtain_dep ⟨c₁,X₁,R₁,βc,_,dst⟩ := h.rows β (inside β βΩ)
   obtain ⟨v,γv⟩ := h.leg_l Z (inside β βΩ) (.inr γβ)
   obtain ⟨w,βw⟩ := h.leg_l Z Ωα (.inr βΩ)
-  have vm := h.diagram.elementary _ _ _ _ _ _ _ _ _ γv γb βc src.1 dst.1
-  have wm := h.diagram.elementary _ _ _ _ _ _ _ _ _ βw βc tip dst.1 sm.1
-  have pm := h.diagram.elementary _ _ _ _ _ _ _ _ _ zp h.first βc root.model.1 dst.1
-  obtain_dep ⟨A,aX,ua⟩ := vm.1.1.2.2 U uX
-  obtain_dep ⟨V₀,_,aV⟩ := wm.1.1.2.2 A aX
+  haveₛ vm := h.diagram.elementary via [src.1, dst.1]
+  haveₛ wm := h.diagram.elementary via [dst.1, sm.1]
+  haveₛ pm := h.diagram.elementary via [h.first, root.model.1, dst.1]
+  chaseₛ [vm.1] at U as ⟨A,aX,ua⟩
+  chaseₛ [wm.1] at A as ⟨V₀,_,aV⟩
   have ev := gm.1.1.1.2 U V₀ V (h.diagram.comp _ _ _ _ _ _ γv βw γg _ _ _ ua aV) UV
-  obtain_dep ⟨Jβ,jX,pJ⟩ := pm.1.1.2.2 J root.ideal_mem
-  obtain_dep ⟨J₀,_,jw⟩ := wm.1.1.2.2 Jβ jX
+  chaseₛ [pm.1] at J as ⟨Jβ,jX,pJ⟩
+  chaseₛ [wm.1] at Jβ as ⟨J₀,_,jw⟩
   have ej := em.1.1.1.2 J J₀ J' (h.diagram.comp _ _ _ _ _ _ zp βw zu _ _ _ pJ jw) ju
   have av : Rd_entry_d A V w := ev ▸ aV
   have aJ := (Smap_d.member_l I Z hw dst sm wm av (ej ▸ jw)).mpr vJ
@@ -157,13 +157,12 @@ theoremₛ Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   have empty a (az : E.mem a (j z)) : False := by
-    obtain_dep ⟨x,xz,_⟩ := (jf z a).mp az
-    balance [zero]
+    balance [zero] via [(jf z a).mp az]
   have wΩ' := (image_member_l j ji jf).mpr wΩ
   obtain ⟨_,row₀⟩ := P.row_l W wf hw
-  have row := cl_root_row_image_l W Z j ji jf hw ow row₀
+  haveₛ row := cl_root_row_image_l via []
   obtain_dep ⟨_,_,_,_,d,S,_,last,h,tip,tr,sm,_,zu,_,ku,_,_,_⟩ := root.terminal
-  have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zu h.first tip row.model.1 sm.1
+  haveₛ em := h.diagram.elementary via [h.first, row.model.1, sm.1]
   obtain_dep ⟨κ,J,_,κu,ju,_,endRow⟩ := row.image_l Z ow tr sm em
   have eq := em.1.1.1.2 (j P.k.val) κ (j Ω) κu ku
   subst κ

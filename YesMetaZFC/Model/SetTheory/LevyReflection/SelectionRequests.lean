@@ -40,7 +40,7 @@ theoremₛ rt_delta_rel_l (an : M.mem A N) (bn : M.mem B N)
   · rintro ⟨p,key,pr⟩
     obtain_dep ⟨u,ua,v,vb,tag,ok⟩ := (sat p).mp ((read p).mp pr).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
-    exact ⟨ua,vb,ok⟩
+    balance via []
   · rintro ⟨xa,yb,ok⟩
     obtain_dep ⟨p,tag⟩ := (kp_pair_l k).total x y
     exact ⟨p,tag,(read p).mpr ⟨(prod p).mpr ⟨x,xa,y,yb,tag⟩,(sat p).mpr ⟨x,xa,y,yb,tag,ok⟩⟩⟩
@@ -48,8 +48,8 @@ theoremₛ rt_delta_rel_l (an : M.mem A N) (bn : M.mem B N)
 set_predicate Dpc_meet_d / dpc_meet_m (D S) in M :=
   ⟪∀ d ∈ D, ∃ x ∈ S, x ∈ d⟫
 
-theoremₛ rt_requests_l (an : M.mem A N) (bn : M.mem B N)
-    {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (par : ∀ i, M.mem (ρ.bound i) N) :
+theoremₛ rt_requests_l (an bn)
+    .. (φ ρ par) :
     ∃ D, M.mem D N ∧ ∀ S, M.MemberSubset S A →
       (Dpc_meet_d D S ↔ ∀ y, M.mem y B → ∃ x, M.mem x S ∧ φ.denote ρ x y) := by
   obtain_dep ⟨R,rn,rel⟩ := rt_delta_rel_l k tr ne l an bn φ ρ par

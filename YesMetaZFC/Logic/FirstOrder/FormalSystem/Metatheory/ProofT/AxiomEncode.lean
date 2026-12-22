@@ -13,7 +13,7 @@ structure AxiomCodec {T : SetTheory} {presentation : AxiomPresentation T}
 
 namespace AxiomCodec
 
-noncomputable def singleton (formula : SetSentence) : AxiomCodec (AxiomDecoder.singleton formula) where
+noncomputable defₛ singleton (formula : SetSentence) : AxiomCodec (AxiomDecoder.singleton formula) where
   encode := fun _ => leaf 0
   roundtrip := fun certificate => by cases certificate; rfl
 
@@ -30,7 +30,7 @@ noncomputable def union {T U : SetTheory} {left : AxiomPresentation T} {right : 
     | inl value => exact congrArg (Option.map Sum.inl) (leftCodec.roundtrip value)
     | inr value => exact congrArg (Option.map Sum.inr) (rightCodec.roundtrip value)
 
-noncomputable def insert (formula : SetSentence) {T : SetTheory} {presentation : AxiomPresentation T}
+noncomputable defₛ insert (formula) {T : SetTheory} {presentation : AxiomPresentation T}
     {decoder : AxiomDecoder presentation} (codec : AxiomCodec decoder) :
     AxiomCodec (AxiomDecoder.insert formula decoder) := union (singleton formula) codec
 

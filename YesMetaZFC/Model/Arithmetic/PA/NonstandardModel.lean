@@ -13,9 +13,9 @@ universe u
 local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "N" => Logic.Arithmetic.sort_m.num
 
-private noncomputable def outside_m (n : Nat) : Types.Unary_m := .neg (.equal (.fvar .here) (numeral_m n))
+private noncomputable defₛ outside_m (n : Nat) : Types.Unary_m := .neg (.equal vₘ[.here] (numeral_m n))
 
-private theoremₛ outside_sat_m (M : Structure.{0,0,0,u} σ) (n : Nat) (a : num_l M) :
+private theoremₛ outside_sat_m (M : Structure.{0,0,0,u} σ) (n) (a : num_l M) :
     (outside_m n).satisfies (Env.empty.pushFree a) ↔ a ≠ Numeral.value_l n := by
   simp only [outside_m, Formula.satisfies, Numeral.eval_m]
   rfl
@@ -32,7 +32,7 @@ private theoremₛ finite_outside_m {M : Structure.{0,0,0,u} σ} (inj : Function
 theoremₛ countable_nonstandard_m .. (inj) :
     ∃ B : Structure.{0,0,0,0} σ, (∃ E : Nat → num_l B, Function.Surjective E) ∧
       (∀ φ : Sentence σ, φ.TrueIn B ↔ φ.TrueIn M) ∧ ∃ b : num_l B, ¬ Numeral.Std_d b := by
-  obtain_dep ⟨B, enum, truth, b, hb⟩ := Types.realize_m M outside_d (finite_outside_m inj)
+  obtain_dep ⟨B, enum, truth, b, hb⟩ := fillₛ Types.realize_m .. (finite_outside_m inj)
   exact ⟨B, enum, truth, b, fun ⟨n, en⟩ => (outside_sat_m B n b).mp (hb _ ⟨n, rfl⟩) en⟩
 
 /-- 数码嵌入只使用 Robinson 算术。 -/

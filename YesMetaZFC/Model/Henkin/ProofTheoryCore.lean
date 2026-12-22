@@ -17,7 +17,7 @@ universe u v w
 namespace Theory
 
 /-- 有限闭句列表诱导的理论。列表顺序和重复成员不影响成员关系。 -/
-noncomputable def ofList {σ : Signature.{u, v, w}} (sentences : List (Sentence σ)) : Theory σ :=
+noncomputable defₛ ofList {σ : Signature.{u, v, w}} (sentences : List (Sentence σ)) : Theory σ :=
   fun sentence => sentence ∈ sentences
 
 @[simp]
@@ -28,7 +28,7 @@ theoremₛ mem_ofList {σ : Signature.{u, v, w}}
 
 /-- 列表头插入与理论插入严格给出同一个有限闭句理论。 -/
 @[simp] theoremₛ ofList_cons {σ : Signature.{u, v, w}}
-    (sentence : Sentence σ) (sentences : List (Sentence σ)) :
+    (sentence : Sentence σ) (sentences) :
     ofList (sentence :: sentences) =
       Theory.insert sentence (ofList sentences) := by
   funext candidate
@@ -169,9 +169,7 @@ theoremₛ ofList_iff {σ : Signature.{u, v, w}}
       Consistent T sentences := by
   constructor
   · intro hConsistent
-    exact hConsistent sentences (by
-      intro sentence hSentence
-      exact hSentence)
+    balance [hConsistent]
   · intro hConsistent Γ hSubset
     exact Consistent.mono hConsistent hSubset
 
@@ -228,7 +226,7 @@ theoremₛ extend_or_neg ..
       FinitelyConsistent T (Theory.insert (.neg sentence) Δ) := by
   classical
   by_cases hPositive : FinitelyConsistent T (Theory.insert sentence Δ)
-  · exact Or.inl hPositive
+  · balance [Or.inl]
   · right
     apply Classical.byContradiction
     intro hNegative

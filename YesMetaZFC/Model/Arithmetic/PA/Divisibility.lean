@@ -20,7 +20,7 @@ theoremₛ dvd_mul_m {d c} (h : dvd_l d c) (a : num_l ℳ) : dvd_l d (mul_l c a)
 
 theoremₛ exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
   let φ : Formula signature_m [] [.num] := .existsE .num
-    (Logic.Arithmetic.Divisibility.common_m (.fvar .here) (.bvar .here))
+    (Logic.Arithmetic.Divisibility.common_m vₘ[.here] bₘ[.here])
   have hφ (n : num_l ℳ) : φ.satisfies (Env.empty.pushFree n) ↔ ∃ c, common_l n c := by
     simp only [φ, Formula.satisfies, common_sat_m]
     rfl

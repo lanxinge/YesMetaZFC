@@ -22,10 +22,10 @@ theoremₛ Pl_cone_d.read_l {p : Formula 1 n} (h : Pr_limit_d p) : p.FreeClosed 
   induction h with
   | falsum =>
     intro _ _ _ _ _ _ _ _ _ _ _
-    simp only [Formula.satisfies_falsum_iff]
+    deep_rfl
   | truth =>
     intro _ _ _ _ _ _ _ _ _ _ _
-    simp only [Formula.satisfies_truth_iff]
+    deep_rfl
   | mem x y => exact fun c => cone.atom_l k sy x y c.1 c.2
   | neg _ ih =>
     intro cp _ _ _ _ _ sx leg ρ η par
@@ -58,12 +58,12 @@ theoremₛ Pl_cone_d.read_l {p : Formula 1 n} (h : Pr_limit_d p) : p.FreeClosed 
     intro cp X A f c R sx leg ρ η par
     constructor
     · intro yes
-      obtain_dep ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp yes
+      obtainₛ x from (Formula.satisfies_exists_iff ..).mp yes
       obtain_dep ⟨b,by',xb⟩ := (cone.inject leg).1.2.2 _ x.property
       exact (Formula.satisfies_exists_iff ..).mpr
         ⟨⟨b,by'⟩,(ih cp sx leg (ρ.push x) (η.push ⟨b,by'⟩) (Fin.cases xb par)).mp hx⟩
     · intro yes
-      obtain_dep ⟨y,hy⟩ := (Formula.satisfies_exists_iff ..).mp yes
+      obtainₛ y from (Formula.satisfies_exists_iff ..).mp yes
       obtain_dep ⟨U,P,g,e,Q,su,ξ,u,leg',eq,args⟩ := cone.lift_l k sy cp ok sx leg ρ η par y
       exact eq.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨u,(ih cp su leg' (ξ.push u) (η.push y) args).mpr hy⟩)
 

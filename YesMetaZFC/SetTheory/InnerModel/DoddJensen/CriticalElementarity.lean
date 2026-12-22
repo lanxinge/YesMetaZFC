@@ -34,10 +34,10 @@ theoremₛ rank_data_l {i T P} {r R}
       ∀ B, M.mem B T → Dj_rank_outside_d r.val R.val B := by
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
-  obtain ⟨reg, strong, eq, _⟩ := out.stage_l C hw wk card cut p next hh
-  have wr := (out.stage_cut_l C hw wk card cut p next).1
-  obtain ⟨inside, collect⟩ := dj_rank_test_l C hw wr reg strong rank
-  have rh := dj_inaccessible_mem_l C hw wr reg strong next hh rank
+  obtain ⟨reg, strong, eq, _⟩ := fillₛ out.stage_l via []
+  have wr := (fillₛ out.stage_cut_l via []).1
+  obtain ⟨inside, collect⟩ := fillₛ dj_rank_test_l via []
+  haveₛ rh := dj_inaccessible_mem_l via []
   subst T
   exact ⟨rh, inside, fun B bh => collect B (H.property.transitive_l Z bh)⟩
 
@@ -46,8 +46,8 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
     (lr : V_d J r R) (ls : V_d J u S) :
     ∃ f, Dj_base_d k r.val T P u.val B N f ∧ Rd_entry_d R.val S.val f ∧
       ∀ x, D.mem x R → Rd_entry_d x.val x.val f := by
-  obtain ⟨rt, ri, ro⟩ := out.rank_data_l C hw wk card cut p lr
-  obtain ⟨sb, si, so⟩ := out.rank_data_l C hw wk card cut q ls
+  obtain ⟨rt, ri, ro⟩ := fillₛ out.rank_data_l via [p]
+  obtain ⟨sb, si, so⟩ := fillₛ out.rank_data_l via [q]
   obtain_dep ⟨_, _, _, _, _, _, c, L, e, F, f, h, s, t, leg⟩ := p.arrow_l Z ij q
   have vy : M.MemberSubset V Y := fun x xv => (cut.trace.1 x xv).1
   have src := (h.trace_model_l Z vy s).2
@@ -57,7 +57,7 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
   obtain_dep ⟨_, _, lb⟩ := q.stage_l.level
   have base : Dj_base_d k r.val T P u.val B N f :=
     ⟨p.stage_l.level, ja_value_trans_l K lb, ⟨c, L, e, F, src, dst, m.s0_l I⟩, h.critical i j f _ _ leg s.1 t.1⟩
-  have rs := base.rank_l Z (h.cofinal_l Z hw leg s t) rt sb ri si ro so
+  haveₛ rs := base.rank_l via [Z, h.cofinal_l Z hw leg s t]
   refine ⟨f, base, rs, ?_⟩
   intro x xr
   have im := dj_core_inner_l Z ω
@@ -68,7 +68,7 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
 theoremₛ rank_agree_l {i j T P B N} {r u R S} (ij p q lr ls)
     {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ : Env D n) (par : ∀ i, D.mem (ρ.bound i) R) :
     Lr_env_d R ρ.free φ ρ.bound ↔ Lr_env_d S ρ.free φ ρ.bound := by
-  obtain_dep ⟨f, base, rs, fix⟩ := out.rank_arrow_l C hw wk card cut ij p q lr ls
+  obtain_dep ⟨f, base, rs, fix⟩ := fillₛ out.rank_arrow_l via []
   let e := fun i : Fin n => (Definitional.Term.bound i.succ : Term (n+1))
   let ψ := lr_rel_m φ .newest e
   have delta : ψ.IsDelta0 := lr_rel_delta_l ..

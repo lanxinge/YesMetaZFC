@@ -56,7 +56,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
       have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX utp
       have aX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ) uX au
       exact ⟨a,u,(read a).mpr ⟨aX,u,t,p,au,utp,pQ,nt,mem⟩,au,utp⟩
-  obtainₛ f, fn, fc := ⟪δ ↦ θ⟫ using I via θδ
+  obtainₛ f, fn, fc := ⟪δ ↦ θ⟫ using I
   obtain_dep ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
   have eq := hw'.eq_l Z.1 hw
   subst w
@@ -67,7 +67,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
   have θκ : M.mem θ κ := by
     obtain_dep ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
     have ωκ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-    chaseₛ
+    balance via []
   have ne : ω ≠ a := by
     obtain_dep ⟨n,_,hn⟩ := hw.1.1
     exact fun h => ha n (h ▸ hn)
@@ -84,7 +84,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
   obtain_dep ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,θL,rL,sL,rV,strong,_⟩ := family ν νδ
   have ωL := rL.isCardinal.1.transitive κ κL ω
     (ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical)
-  have vsub := ZF.v_mono_l I Z rV rank (rδ.isCardinal.1.transitive.memberSubset Lδ)
+  haveₛ vsub := ZF.v_mono_l via [Z, rδ.isCardinal.1.transitive.memberSubset Lδ]
   have qV := ZF.v_mono_l I Z r₀ rV (rL.isCardinal.1.transitive.memberSubset θL) Q q₀
   refine_pack ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,rL,sL,rV,strong,
     fun Y rY => rank_name_cover_l CM hw ωL rL sL rV qV O g gb e ei ef ec rY,?_⟩
@@ -97,6 +97,6 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
       (ZF.v_ordinal_mem_l I Z rV ωL) tV pV).trans
       ((code (vsub t tV) (vsub p pV)).trans ⟨fun h => h.2.2,fun h => ⟨pQ,nt,h⟩⟩)
   refine (qval_mem_forcing_l O Z g tx σA).symm.trans (exists_congr fun p => ?_)
-  exact and_congr_right fun gp => (hit p gp).symm
+  balance [and_congr_right]
 
 end YesMetaZFC.SetTheory.Stationary

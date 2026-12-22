@@ -11,9 +11,9 @@ open Logic FirstOrder Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPair
 open Logic.Arithmetic.PrimitiveRecursive Logic.Arithmetic.BinaryWord PA.Scott DeadBranches
 set_option autoImplicit false
 
-noncomputable def Cone_d (X Y : Nat → Bool) : Prop := Rec_d X (bit_l Y)
+noncomputable defₛ Cone_d (X Y : Nat → Bool) : Prop := Rec_d X (bit_l Y)
 
-theoremₛ cone_ideal_m (X : Nat → Bool) : Ideal_d (Cone_d X) where
+theoremₛ cone_ideal_m (X) : Ideal_d (Cone_d X) where
   inhabited_m := ⟨X, Prim.bit.rec_m⟩
   join_m _ _ h k := Rec_d.join_m h k
   down_m _ _ h k := Rec_d.trans_m k h
@@ -47,7 +47,7 @@ theoremₛ scott_path_below_jump_m .. (jump red) (pref : ∀ l, T (bits_code_l l
     (inf : ∀ n, ∃ l : List Bool, l.length=n ∧ T (bits_code_l l)=true) :
     ∃ f, Rec_d J (bit_l f) ∧ ∀ n, T (bits_code_l (path_l f n))=true := by
   obtain ⟨tree, root⟩ := SeparationPath.heap_tree_m pref inf
-  obtain_dep ⟨f, hf, e⟩ := path_below_jump_m jump ((query_m T ScottCoding.packed_rec_m).trans_m red) tree root
+  obtain_dep ⟨f, hf, e⟩ := fillₛ path_below_jump_m via [(query_m T ScottCoding.packed_rec_m).trans_m red]
   exact ⟨f, hf, fun n => by simpa only [ScottCoding.packed_word_m] using e n⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0

@@ -37,18 +37,18 @@ private theoremₛ bounded_l {α f} (ak : M.mem α κ) (hf : Dj_core_d k ω f)
     intro p pf
     obtain_dep ⟨i, y, pair⟩ := ff.1.1 p pf
     have iy : Rd_entry_d i y f := ⟨p, pair, pf⟩
-    exact (sq p).mpr ⟨i, h.limit.1.transitive α ak i (ff.input_mem_of_pairMember iy),
-      y, ff.output_mem_of_pairMember iy, pair⟩
+    exact (sq p).mpr ⟨i, h.limit.1.transitive α ak i (by chaseₛ),
+      y, by chaseₛ, pair⟩
   have m := h.toLr_map_d
   obtain_dep ⟨F, fj⟩ := m.value_l (h.subLevel f (agree f hf (.inr fq)))
   let ρ (a g : M.Domain) : Env M 3 := ⟨Fin.cases α (Fin.cases a (fun _ => g)), fun _ => α⟩
   let φ := dj_unbound_m (.newest : Term 3) (.bound 1) (.bound 2)
   have read a g : Formula.satisfies (ρ a g) φ ↔ Dj_unbound_d α a g := dj_unbound_sat_l Z.1 ..
-  have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (dj_unbound_delta_l ..)
-    (ρ κ f) (ρ δ F) (Fin.cases (h.fixed α ak) (Fin.cases h.move (fun _ => fj)))
+  have eq := m.delta_l Z hw φ (by closedₛ) (dj_unbound_delta_l ..)
+    (ρ κ f) (ρ δ F) (by rowₛ [h.fixed α ak, h.move])
   intro un
   obtain_dep ⟨i, ia, y, yd, iy, ky⟩ := (read δ F).mp (eq.mp ((read κ f).mpr un)) κ h.upper
-  obtain_dep ⟨x, xk, ix⟩ := ff.2.2 i ia
+  chaseₛ [ff] at i as ⟨x, xk, ix⟩
   have ii := h.fixed i (h.limit.1.transitive α ak i ia)
   have ix' := (m.entry_l Z hw ii (h.fixed x xk) fj).mp ix
   obtain_dep ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := m.graph
@@ -85,7 +85,7 @@ theoremₛ core_regular_l {d} (lim' : M.IsLimitOrdinal d.val)
       obtain_dep ⟨y, yr, xy⟩ := (un x).mp xd
       obtain_dep ⟨i, iy⟩ := (ran y).mp yr
       have fn := seq.isSetFunctionFromTo
-      exact ⟨i, fn.input_mem_of_pairMember iy, y, fn.output_mem_of_pairMember iy, iy, xy⟩
+      chaseₛ
 
 theoremₛ regular_l : D.IsRegularCardinal J ⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩ :=
   core_regular_l Z hw h.limit (fun a b => h.bounded_l Z hw sq agree a b)

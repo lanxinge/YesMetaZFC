@@ -15,7 +15,7 @@ theoremₛ val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
   letₛ t := ⟪H ×ₖ ({b} as J)⟫
   have name : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) supp (fun p hp => by
     obtain_dep ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
-    exact ⟨s,r,c,sub s hs,((hJ r).mp hr).symm ▸ bB⟩)
+    balance via [])
   obtain_dep ⟨Y,hy,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U name
   refine ⟨t,Y,hy,fun x => (val_mem_l M hy).trans ⟨?_,?_⟩⟩
   · rintro ⟨s,r,⟨p,c,hp⟩,_,sx⟩
@@ -38,7 +38,7 @@ theoremₛ val_powerset_name_l (kp) (sep : Sep_schema_d M)
   let I := kp_pair_l kp
   obtain_dep ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1
   letₛ A := ⟪p ∈ (S ×ₖ B as P) | Named_power_row_d(B, R, z, s, p)⟫ via sep
-  obtain_dep ⟨H,hH⟩ := power A
+  obtainₛ H from power A
   have rows {t p} (tH : M.mem t H) (pt : M.mem p t) :
       ∃ a r, M.mem a S ∧ M.mem r B ∧ KPair_d M p a r ∧ Mem_force_d M B R z r a s := by
     obtain_dep ⟨pP,pf⟩ := (hA p).mp ((hH t).mp tH p pt)
@@ -88,6 +88,6 @@ theoremₛ val_powerset_name_l (kp) (sep : Sep_schema_d M)
         have kA := (hA k).mpr ⟨kP,⟨a,d,ak,f₀⟩⟩
         have kC := (cC k).mpr ⟨kA,⟨a,d,ak,f₁⟩⟩
         exact (val_mem_l M cv).mpr ⟨a,d,⟨k,ak,kC⟩,du,ax⟩
-    exact ⟨C,cH,eq ▸ cv⟩
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

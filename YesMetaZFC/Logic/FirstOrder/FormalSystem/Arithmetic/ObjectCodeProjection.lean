@@ -10,14 +10,14 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
 open ObjectHorn
 set_option autoImplicit false
 
-noncomputable def tag (input : Nat) : Nat := (godel_unpair_value (input - 1)).1
-noncomputable def payload (input : Nat) : Nat := (godel_unpair_value (input - 1)).2
-noncomputable def head (input : Nat) : Nat := (godel_unpair_value (payload input)).1
-noncomputable def tail (input : Nat) : Nat := (godel_unpair_value (payload input)).2
-noncomputable def get (input : Nat) : Nat → Nat
+noncomputable defₛ tag (input : Nat) : Nat := (godel_unpair_value (input - 1)).1
+noncomputable defₛ payload (input) : Nat := (godel_unpair_value (input - 1)).2
+noncomputable defₛ head (input) : Nat := (godel_unpair_value (payload input)).1
+noncomputable defₛ tail (input) : Nat := (godel_unpair_value (payload input)).2
+noncomputable defₛ get (input) : Nat → Nat
   | 0 => head input
   | n + 1 => get (tail input) n
-noncomputable def field (input index : Nat) : Nat := get (payload input) index
+noncomputable defₛ field (input index : Nat) : Nat := get (payload input) index
 
 @[simp] theoremₛ tag_node (tagValue : Nat) (fields : List Nat) :
     tag (nodeValue tagValue fields) = tagValue := by
@@ -38,7 +38,7 @@ noncomputable def field (input index : Nat) : Nat := get (payload input) index
 @[simp] theoremₛ get_zero (first rest) :
     get (listValue (first :: rest)) 0 = first := by balance [head_cons]
 
-@[simp] theoremₛ get_succ (first rest) (index : Nat) :
+@[simp] theoremₛ get_succ (first rest index) :
     get (listValue (first :: rest)) (index + 1) = get (listValue rest) index := by
   exact congrArg (fun code => get code index) (tail_cons first rest)
 

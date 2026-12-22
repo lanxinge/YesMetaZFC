@@ -24,7 +24,7 @@ private theoremₛ dj_decode_order_l (L₀ : M.Models KPi) {A Y α L}
   have tr := ja_value_trans_l L₀ lb
   have cl := (ja_value_closed_l L₀ ob lb).1.with_pred_l (KPi.models_iff_l.mp L₀).1 ab
   obtain_dep ⟨p, rec', pair⟩ := order
-  obtain_dep ⟨W, wb, tw, pw, matrix⟩ := ra_order_history_in_l L₀ cl tr yb oa rec' pair
+  obtain_dep ⟨W, wb, tw, pw, matrix⟩ := fillₛ ra_order_history_in_l via []
   let η := ra_order_env_l A
   obtain_dep ⟨D, _, cert, ad, _⟩ := (rc_matrix_sat_l L₀.1 ra_order_op_s η α p W).mp matrix
   exact ⟨p, W, tr W wb α (tw D cert.domain α ad), tr W wb L (po_pair_bound_l tw pw pair).2,
@@ -58,7 +58,7 @@ theoremₛ Dj_key_d.record_l (rt' : M.mem r ζ) (short : Dj_short_d k ω r s)
   have lv := ja_value_trace_l K key.1 ly cut
   obtain_dep ⟨J, jb, hist⟩ := ra_history_local_l Z key.1 lv yb tr (cl.1.with_pred_l k pb)
   obtain_dep ⟨T, α, L, H, tb, hb, size, add, oa, order, hull⟩ :=
-    orig.hull_l C hw inf next zt sm level.toRa_high_d st yb pb rt
+    (fillₛ orig.hull_l via [level.toRa_high_d])
   obtain_dep ⟨p, W, ob, lb, pt, wb, cert, pair⟩ := dj_decode_order_l K level.limit.1 level.level pb yb oa order
   obtain_dep ⟨_, _, _, g, tag, tx, fn, onto, rel, td, read⟩ := orig.collapse_l Z hw st oa order add hull
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code tag

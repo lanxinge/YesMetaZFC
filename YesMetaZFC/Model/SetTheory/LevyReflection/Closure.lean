@@ -15,13 +15,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def lr_iter_s (Φ : Lr_family) : BinarySchema 1 := {
+noncomputable defₛ lr_iter_s (Φ : Lr_family) : BinarySchema 1 := {
   code := closedₛ .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.extensionalEq .newest (.bound 2)))
     (.disj (.existsE (.conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) .newest)
       (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))))
       (Formula.isLimitLengthSequenceWithUnion 𝒞 (.bound 1) .newest)) }
 
-theoremₛ lr_iter_sat_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 1) (s y : M.Domain) :
+theoremₛ lr_iter_sat_l (hE : Extensional M) (Φ) (ρ : Env M 1) (s y : M.Domain) :
     (lr_iter_s (𝒞 := 𝒞) Φ).denote ρ s y ↔
       M.IsZeroSuccessorLimitStep I (fun x => x = ρ.bound 0) (Lr_next_d I Φ) s y := by
   simp only [lr_iter_s, schema_eval, Structure.IsZeroSuccessorLimitStep,
@@ -45,16 +45,16 @@ theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A :
     obtain_dep ⟨x, hx, hu⟩ := ht s hs
     exact ⟨x, (lr_iter_sat_l I hZF.1 Φ ρ s x).mpr hx,
       fun y hy => hu y ((lr_iter_sat_l I hZF.1 Φ ρ s y).mp hy)⟩
-  obtain_dep ⟨Q, hQ⟩ := recursiveSequence_exists hZF I ρ (lr_iter_s Φ) hop (hω.isOrdinal (ZF.modelsKP hZF))
-  obtainₛ P, hP := ⟪ranₛ(Q)⟫ via hQ.1.2
+  obtainₛ Q from fillₛ recursiveSequence_exists via [hop, hω.isOrdinal (ZF.modelsKP hZF)]
+  letₛ P := ⟪ranₛ(Q)⟫ via hQ.1.2
   refine ⟨P, Q, ⟨hQ.1.2.1, hQ.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
-  · obtain_dep ⟨x, hx⟩ := (hQ.1.2.2 i).mp hi
+  · obtainₛ x from (hQ.1.2.2 i).mp hi
     exact ⟨x, (hP x).mpr ⟨i, hx⟩, hx⟩
   · intro e he
     obtain_dep ⟨e', he', heω⟩ := hω.1.1
     have heq := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
     subst e'
-    obtain_dep ⟨x, hx⟩ := (hQ.1.2.2 e).mp heω
+    obtainₛ x from (hQ.1.2.2 e).mp heω
     obtain_dep ⟨s, hs, hsx⟩ := hQ.2 e heω x hx
     have hs0 : M.IsZeroLengthSequence I s := ⟨e, hQ.1.restriction heω hs, he⟩
     rcases (lr_iter_sat_l I hZF.1 Φ ρ s x).mp hsx with hz | ⟨y, hy, _⟩ | hl
@@ -70,7 +70,7 @@ theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A :
         (hs.2 i X).mpr ⟨hij.predecessor_mem, hi⟩⟩
     rcases (lr_iter_sat_l I hZF.1 Φ ρ s Y).mp hsy with hz | ⟨Z, hz, hnext⟩ | hl
     · exact (hz.1.not_successorLength hZF.1 hsl).elim
-    · exact hz.last_eq hZF.1 hsl ▸ hnext
+    · balance [hz.last_eq, hZF.1]
     · exact (hsl.not_limitLength hZF.1 hl).elim
 
 end YesMetaZFC.SetTheory
@@ -92,16 +92,16 @@ theoremₛ lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
     (hQ : M.IsSetFunctionFromTo I Q ω P) (hm : Cc_increasing_d I Q) (hu : Cc_union_d I Q X)
     (hX : ∃ x, M.mem x X) {n} (v : Fin n → M.Domain) (hv : ∀ i, M.mem (v i) X) :
     ∃ j Y, M.PairMember I j Y Q ∧ ∀ i, M.mem (v i) Y := by
-  obtain_dep ⟨k, hk⟩ := Classical.axiomOfChoice (fun i : Fin n => num_exists_l (ZF.modelsKP hZF) i.val)
-  obtain_dep ⟨d, hd⟩ := num_exists_l (ZF.modelsKP hZF) n
+  obtainₛ k from Classical.axiomOfChoice (fun i : Fin n => num_exists_l (ZF.modelsKP hZF) i.val)
+  obtainₛ d from num_exists_l (ZF.modelsKP hZF) n
   have hinj : Function.Injective k := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hk i) (hij.symm ▸ hk j))
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f, hf, he⟩ := senv_params_l I hZF hE hX k v hinj (fun i => num_mem_l hZF.1 hω (hk i)) hv
-  obtainₛ g, hg := ⟪f ↾ d⟫ using I
+  letₛ g := ⟪f ↾ d⟫ using I
   have hdω := num_mem_l hZF.1 hω hd
   have hgX := hg.isSetFunctionFromTo ((hE f).mp hf) (hω.transitive (ZF.modelsKP hZF) d hdω)
-  obtain_dep ⟨j, Y, hj, hy⟩ := ZF.cc_fseq_bound_l I hZF hω hQ hm hu hdω hgX
+  obtain_dep ⟨j, Y, hj, hy⟩ := fillₛ ZF.cc_fseq_bound_l via []
   exact ⟨j, Y, hj, fun i => hy.output_mem_of_pairMember
     ((hg.2 (k i) (v i)).mpr ⟨num_lt_l hZF.1 (hk i) hd i.isLt, he i⟩)⟩
 
@@ -112,17 +112,17 @@ theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
   obtain_dep ⟨P, Q, hQ, hz, hs⟩ := lr_chain_l I hZF hω Φ B
   have ascend {i j Y Z} (hij : M.SuccessorOf j i) (hi : M.PairMember I i Y Q)
       (hj : M.PairMember I j Z Q) : M.MemberSubset Y Z := by
-    obtain_dep ⟨⟨α, hZ⟩, hyZ, _⟩ := (hs i j Y Z hij hi hj).cover_l I hZF
+    obtain_dep ⟨⟨α, hZ⟩, hyZ, _⟩ := (fillₛ hs via []).cover_l I hZF
     exact v_transitive_l I hZ Y hyZ
   have inc := cc_increasing_of_successor_l I hZF hω hQ (fun _ _ _ _ => ascend)
   have layers {i Y} (hi : M.PairMember I i Y Q) : ∃ α, V_d I α Y := by
     classical
     by_cases he : ∃ j, M.mem j i
-    · obtain_dep ⟨j, hjω, hij⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF (hQ.input_mem_of_pairMember hi) he
-      obtain_dep ⟨Z, _, hj⟩ := hQ.2.2 j hjω
-      exact ((hs j i Z Y hij hj hi).cover_l I hZF).1
+    · obtain_dep ⟨j, hjω, hij⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF (by chaseₛ) he
+      chaseₛ [hQ] at j as ⟨Z, _, hj⟩
+      exact ((fillₛ hs via []).cover_l I hZF).1
     · have h0 : ∀ x, ¬ M.mem x i := fun x hx => he ⟨x, hx⟩
-      exact hQ.1.2 i B Y (hz i h0) hi ▸ ⟨β, hB⟩
+      balance [hQ.1.2]
   letₛ X := ⟪⋃(ranₛ(Q) as C)⟫
   have hu : Cc_union_d I Q X := fun x => (hX x).trans
     ⟨fun ⟨Y, hY, hx⟩ => (hC Y).mp hY |>.elim fun i hi => ⟨i, Y, hi, hx⟩,
@@ -134,16 +134,16 @@ theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
     obtain_dep ⟨β, _, hβ, _⟩ := (v_unfold_l I hZF hV A).mp hAX
     refine ⟨v_ordinal_l I hV, ⟨β, hβ⟩, fun γ hγ => ?_⟩
     obtain_dep ⟨i, Y, hi, hγY⟩ := (hu γ).mp (v_ordinal_mem_l I hZF hV hγ)
-    obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-    obtain_dep ⟨Z, _, hj⟩ := hQ.2.2 j hjω
-    have hYX := (hu Y).mpr ⟨j, Z, hj, ((hs i j Y Z hij hi hj).cover_l I hZF).2.1⟩
+    obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
+    chaseₛ [hQ] at j as ⟨Z, _, hj⟩
+    have hYX := (hu Y).mpr ⟨j, Z, hj, ((fillₛ hs via []).cover_l I hZF).2.1⟩
     obtain_dep ⟨δ, W, hδ, hW, sub⟩ := (v_unfold_l I hZF hV Y).mp hYX
     exact ⟨δ, hδ, v_ordinal_height_l hZF hW ((v_ordinal_l I hV).mem hγ) (sub γ hγY)⟩
   refine_pack ⟨α, X, hV, limit, hAX, fun q hq ρ hρ hx => ?_⟩
   obtain_dep ⟨i, Y, hi, hy⟩ := lr_params_bound_l I hZF hω hQ inc hu ⟨A, hAX⟩ ρ.bound hρ
-  obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-  obtain_dep ⟨Z, _, hj⟩ := hQ.2.2 j hjω
-  obtain_dep ⟨x, hxZ, hx⟩ := ((hs i j Y Z hij hi hj).cover_l I hZF).2.2 q hq ρ hy hx
+  obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
+  chaseₛ [hQ] at j as ⟨Z, _, hj⟩
+  obtain_dep ⟨x, hxZ, hx⟩ := ((fillₛ hs via []).cover_l I hZF).2.2 q hq ρ hy hx
   exact ⟨x, (hu x).mpr ⟨j, Z, hj, hxZ⟩, hx⟩
 
 end YesMetaZFC.SetTheory

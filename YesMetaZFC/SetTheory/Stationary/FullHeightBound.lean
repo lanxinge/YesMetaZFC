@@ -38,8 +38,8 @@ theoremₛ ft_representative_member_l {B} (r : Ft_rep_m I G)
     Ft_image_d hZF order generic B q ∧ ft_member_d hZF order generic (ft_class_l hZF order generic r) q := by
   obtain_dep ⟨c, constant⟩ := ft_const_rep_l hZF generic B
   obtain_dep ⟨a, ha, ar, ac⟩ := ft_generic_common_l order generic r.generic c.generic
-  refine_pack ⟨ft_class_l hZF order generic c, ⟨c, constant, rfl⟩, a, ha, ar, ac, fun z hz => ?_⟩
-  obtain_dep ⟨x, hx⟩ := r.eval_total_l I hZF.1 ar hz
+  refine_pack ⟨(fillₛ ft_class_l via [c]), ⟨c, constant, rfl⟩, a, ha, ar, ac, fun z hz => ?_⟩
+  obtainₛ x from r.eval_total_l I hZF.1 ar hz
   have hB : M.mem x B := hx.elim fun _ h => fn.output_mem_of_pairMember h.2
   exact ⟨x, B, hx, constant.eval_l hZF ac hz, hB⟩
 
@@ -66,21 +66,21 @@ include hω above regular strong rank carrier order generic
 theoremₛ ft_height_bound_l {p jm}
     (image : Ft_image_d Z order generic m jm) (member : ft_member_d Z order generic p jm) :
     ∃ β q, M.mem β m ∧ Ft_image_d Z order generic β q ∧ ft_member_d Z order generic p q := by
-  obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
+  obtain_dep ⟨r, eq, fn⟩ := fillₛ ft_image_representative_l via [image]
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
-  obtain_dep ⟨β,hβ,bounded⟩ := ZF.ord_range_bound_l I Z regular hμ small fn
+  obtain_dep ⟨μ,hμ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
+  obtain_dep ⟨β,hβ,bounded⟩ := fillₛ ZF.ord_range_bound_l via [Z]
   obtain_dep ⟨q, jq, below⟩ := ft_representative_member_l Z order generic r bounded
-  exact ⟨β, q, hβ, jq, eq ▸ below⟩
+  balance via []
 
 /-- 目标秩片段 J(V_m) 的每个元素都有整张图属于 V_m 的实际代表。 -/
 theoremₛ ft_rank_representative_l {p jV}
     (image : Ft_image_d Z order generic V jV) (member : ft_member_d Z order generic p jV) :
     ∃ r : Ft_rep_m I G, ft_class_l Z order generic r = p ∧
       M.mem r.condition V ∧ M.mem r.graph V ∧ M.IsSetFunctionFromTo I r.graph r.condition V := by
-  obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
+  obtain_dep ⟨r, eq, fn⟩ := fillₛ ft_image_representative_l via [image]
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain_dep ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
+  obtain_dep ⟨μ, hμ, small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
   balance via [ZF.v_small_function_l Z regular hμ small hA rank fn]
 
 end YesMetaZFC.SetTheory.Stationary

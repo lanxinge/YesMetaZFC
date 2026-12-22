@@ -65,7 +65,7 @@ theoremₛ Ra_line_d.mono_l (r : Ra_line_d κ J p Q h X F n c x) (fg : M.MemberS
   obtain_dep ⟨t, tk, a, ak, tag, val⟩ := r
   refine ⟨t, tk, a, ak, tag, val.imp_right (Or.imp_right ?_)⟩
   rintro ⟨e, q, qk, i, ik, j, jk, l, lk, pack, u, ux, v, vx, w, wx, ru, rv, rw, op⟩
-  exact ⟨e, q, qk, i, ik, j, jk, l, lk, pack, u, ux, v, vx, w, wx, ru.mono_l fg, rv.mono_l fg, rw.mono_l fg, op⟩
+  balance [ru.mono_l, rv.mono_l, rw.mono_l]
 
 private set_predicate Ra_sheet_same_d / ra_sheet_same_m (F G n) in M :=
   ⟪∀ c x y m, Pc_at_d(F,n,c,x) → Pc_at_d(G,m,c,y) → Formula.satisfies_extensionalEq_iff_eq(x,y)⟫
@@ -75,8 +75,8 @@ theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
     (s : Ra_term_d κ J p Q h X c x) (t : Ra_term_d κ J p Q h X c y) : x = y := by
   obtain_dep ⟨_, F, _, n, _, left, nx⟩ := s
   obtain_dep ⟨_, G, _, m, _, right, my⟩ := t
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => G), fun _ => X⟩
-  let φ : UnarySchema 2 := {code := closedₛ ra_sheet_same_m (.bound 1) (.bound 2) .newest}
+  let ρ := envₛ[F, G]
+  let φ : UnarySchema 2 := {code := closedₛ set! (n F G) ⟪⌜ra_sheet_same_m⌝ₚ(F, G, n)⟫}
   have sat a : φ.denote ρ a ↔ Ra_sheet_same_d F G a := readₛ ra_sheet_same_sat_l Z.1 ..
   refine (sat n).mp (ZF.mem_ind_l M Z (kp_pair_l k) φ ρ ?_ n) c x y m nx my
   intro b ih
@@ -94,16 +94,16 @@ theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
     try exact e.trans f.symm
   all_goals try exact (by have bad := num_injective_l k hn hm; contradiction)
   · rcases e with ⟨e, ex⟩ | ⟨e, ex⟩ <;> rcases f with ⟨f, fy⟩ | ⟨f, fy⟩
-    · exact ex.trans fy.symm
+    · balance [ex.trans]
     · exact (Nat.zero_ne_one (num_injective_l k e f)).elim
     · exact (Nat.zero_ne_one (num_injective_l k f e)).elim
-    · exact ex.trans fy.symm
+    · balance [ex.trans]
   obtain_dep ⟨_, _, _, _, _, _, _, _, code, _, _, _, _, _, _, x₁, y₁, z₁, op⟩ := e
   obtain_dep ⟨_, _, _, _, _, _, _, _, code', _, _, _, _, _, _, x₂, y₂, z₂, op'⟩ := f
   obtain ⟨rfl, rfl, rfl, rfl⟩ := pair.pack_inj_l code code'
   obtain rfl := child x₁ x₂
   obtain rfl := child y₁ y₂
   obtain rfl := child z₁ z₂
-  exact op.unique_l fn op'
+  balance [op.unique_l]
 
 end YesMetaZFC.SetTheory.InnerModel

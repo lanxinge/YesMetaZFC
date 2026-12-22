@@ -102,7 +102,7 @@ theoremₛ il_ideal_union_l {κ J} (base : Id_base_d κ J) (points : Id_nonprinc
   constructor
   · intro hx
     obtain_dep ⟨A,aJ,read⟩ := points x hx
-    exact ⟨A,aJ,(read x).mpr rfl⟩
+    balance via []
   · rintro ⟨A,aJ,hx⟩
     balance [base.1]
 
@@ -133,7 +133,7 @@ theoremₛ il_window_seed_exists_l (sep : Sep_schema_d M)
   have eh := kp_h_ordinal_l kp sep lim hH eχ
   obtain_dep ⟨c,R,root⟩ := il_smem_exists_l kp ⟨κ,kh⟩
   letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫
-  obtain_dep ⟨C,hC⟩ := scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
+  obtainₛ C from scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
   obtain_dep ⟨α,_,aγ⟩ := KP.ordinal_successor_l kp oγ
   obtain_dep ⟨z,zero,_⟩ := hw.1.1
   let v : Fin 10 → M.Domain := fun i => [ω,L,C,α,z,κ,P,H,R,c].get i
@@ -197,7 +197,7 @@ theoremₛ il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
     N.mem (f (s 5)) (f (s 7)) ∧ N.mem (f J) (f (s 7)) ∧ N.mem (f η) (f (s 7)) := by
   obtain_dep ⟨_,_,_,_,_,hw,hz,hα,_,_,prod,ops,codes,_,tr,kh,jh,eh,root,_⟩ := seed
   let kn := ZF.modelsKP Z
-  have hw' := il_aux_omega_image_l kp wf Z.1 f fi full hw
+  haveₛ hw' := il_aux_omega_image_l via [Z.1]
   have product {P A B : M.Domain} (h : M.IsCartesianProduct I P A B) :
       N.IsCartesianProduct (kp_pair_l kn) (f P) (f A) (f B) :=
     image_product_l (hEN := Z.1) (hPN := KP.exists_pair kn) f fi full h
@@ -235,10 +235,7 @@ theoremₛ il_bad_original_m_freeClosed {d} (γ χ η J : Term d)
   apply (rt_exists_closed_l _).mpr
   refine ⟨il_window_seed_m_freeClosed _ _ _ _ _ (lift γ hg) (lift χ hx) (lift η ha) (lift J hj) (fun _ => rfl),?_⟩
   apply il_bad_ground_closed_l
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases (lift J hj) (Fin.cases (lift γ hg) (Fin.cases (lift η ha)
-      (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+  rowₛ [lift J hj, lift γ hg, lift η ha]
 
 /-- 使用本行实际遗传根及规范资料的坏历史地面见证。 -/
 noncomputable def Il_original_bad_d (γ χ η J : M.Domain) : Prop :=
@@ -309,19 +306,19 @@ theoremₛ il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
   let Z := ZFC.models_zf_l zfc
   let kn := ZF.modelsKP Z
   let F := ext_structure_l (il_weak_names_l (ZF.modelsKP Z₀) wn (j (v 6))) G
-  obtain_dep ⟨wF,_,ops,code,_,_,root,_,kh,jh,_⟩ := il_window_seed_image_l kp Z power wf f fi full seed
+  obtain_dep ⟨wF,_,ops,code,_,_,root,_,kh,jh,_⟩ := fillₛ il_window_seed_image_l via [Z]
   obtain_dep ⟨q,gq⟩ := g.inhabited
   obtain_dep ⟨k,kval,ki,kfull⟩ := il_weak_ground_image_l (ZF.modelsKP Z₀) (ZF.separates_l Z₀) wn (g.proper q gq).1 gq
   have commute : k ∘ j = f := funext fun x => Subtype.ext ((kval (j x)).trans (fmap x).symm)
-  obtain_dep ⟨wN,_,_,_,_,_,_,trN,kN,_,_⟩ := il_window_seed_image_l kp Z₀ power wf j ji jf seed
+  obtain_dep ⟨wN,_,_,_,_,_,_,trN,kN,_,_⟩ := fillₛ il_window_seed_image_l via [Z₀]
   have wK : F.IsOmega (k (j (s 0))) := by
     change F.IsOmega ((k ∘ j) (s 0))
     rw [commute]
     exact wF
-  have rootN := image_smem_l j ji jf kp (ZF.modelsKP Z₀) src
+  haveₛ rootN := image_smem_l via [ZF.modelsKP Z₀]
   have kf := image_smdl_models_l k ki kfull (ZF.modelsKP Z₀) kn rootN.1 kH
-  have thK := image_sc_theory_l k ki kfull Z₀ Z wN wK rootN.1 th
-  have unK := image_sc_uniform_l k ki kfull Z₀ Z wN wK rootN trN kN un
+  haveₛ thK := image_sc_theory_l via [rootN.1]
+  haveₛ unK := image_sc_uniform_l via []
   have kf' : ∀ h : ∃ x, F.mem x ((k ∘ j) (s 7)),
       (smdl_structure_l (kp_pair_l kn) (R := (k ∘ j) (s 8)) h).Models KP := fun _ => kf
   change Sc_theory_d _ ((k ∘ j) (s 0)) ((k ∘ j) (s 7)) ((k ∘ j) (s 8)) at thK
@@ -365,14 +362,14 @@ theoremₛ il_aux_original_realize_l .. (zc sep) (power : ∀ A, ∃ P, M.IsPowe
   subst s₀
   obtain_dep ⟨_,order,_⟩ := il_aux_collapse_order_l kp frame.1
   let kn := ZF.modelsKP (ZFC.models_zf_l zc)
-  have ord := image_cond_order_l kp kn.1 j ji jf order
+  haveₛ ord := image_cond_order_l via [kn.1]
   obtain_dep ⟨G,g,gq⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr hq.1) (ji.ne hq.2.1)
   obtain_dep ⟨f,zfc,fmap,fi,full,_,_,_,_,read,_,_⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have empty : ∃ t, Name_d N (j (v 6)) t := by
-    obtainₛ z, hz := ⟪∅[N]⟫
+    letₛ z := ⟪∅[N]⟫
     exact ⟨z,by balance [name_empty_l, KP.exists_pair, j, v]⟩
-  obtain_dep ⟨r,hr⟩ := val_enumerated_l wn (ground_setlike_l N) (j (v 6)) empty G h onto
+  obtainₛ r from fillₛ val_enumerated_l via [ground_setlike_l N, G]
   exact_pack ⟨v,G,g,f,zfc,r,hr,fmap,fi,full,read.mp ⟨q,gq,hq⟩⟩
 
 /-- 可枚举母背景中的实际坏史反推出四参数地面见证。
@@ -396,7 +393,7 @@ theoremₛ il_aux_original_recover_l .. (zc sep) (power : ∀ A, ∃ P, M.IsPowe
   have qB := (space q).mpr ⟨q,qω,fq⟩
   have nq : q ≠ v 6 := fun eq => KP.mem_irrefl_d kp (v 6) (eq ▸ qB)
   let kn := ZF.modelsKP (ZFC.models_zf_l zc)
-  have ord := image_cond_order_l kp kn.1 j ji jf order
+  haveₛ ord := image_cond_order_l via [kn.1]
   obtain_dep ⟨G,g,_⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr qB) (ji.ne nq)
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,recover⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g

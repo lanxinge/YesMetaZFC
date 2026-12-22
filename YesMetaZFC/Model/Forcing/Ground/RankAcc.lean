@@ -23,8 +23,7 @@ theoremₛ image_acc_iff_l (e : M.Domain → N.Domain)
     induction h with
     | intro x _ ih =>
       refine .intro _ (fun y hy => ?_)
-      obtain ⟨z,hz,rfl⟩ := (ef x y).mp hy
-      balance [ih]
+      balance via [(ef x y).mp hy]
 
 /-- 序数的完整成员像保留外部可达性。扩张中的新集合用其实际秩归纳。 -/
 theoremₛ image_rank_acc_l (z : N.Models ZF) (e ef)
@@ -61,8 +60,7 @@ theoremₛ image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e)
       obtain ⟨W',w'⟩ := ZF.v_exists_l J Z ((v_ordinal_l J rW).mem eβα)
       apply (ZF.v_unfold_l J Z rW (e a)).mpr
       refine ⟨e β,W',eβα,w',fun x hx => ?_⟩
-      obtain ⟨b,hb,rfl⟩ := (ef a x).mp hx
-      balance [ih, sub]
+      balance via [(ef a x).mp hx]
   balance [step]
 
 /-- 对旧对象而言小强迫或传递包含也反映秩界。反向归纳只读取实际旧成员，

@@ -49,7 +49,7 @@ theoremₛ ew_decide_l (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
   · exact .inr (no.mono_l fun _ _ miss ρ env sat => (miss ρ env).2 d dt ((weak ρ d).mpr sat))
   · refine .inl (Ew_big_d.mono_l yes fun e fe hit ρ env => ?_)
     obtain_dep ⟨x,_,qx,_⟩ := nq.value_l k fe
-    exact (weak ρ x).mp (hit _ (env.push_l qx))
+    balance [env.push_l]
 
 omit ob lx dx in
 theoremₛ Ew_agree_d.truth_l (h : Ew_agree_d ω d ζ F ps η φ) :
@@ -57,9 +57,9 @@ theoremₛ Ew_agree_d.truth_l (h : Ew_agree_d ω d ζ F ps η φ) :
   refine ⟨fun yes => Ew_big_d.mono_l h fun _ _ sat ρ env => (sat ρ env).mp yes,fun yes => ?_⟩
   obtain_dep ⟨e,fe,eq,hit⟩ := Ew_big_d.compatible_l Z base hw h yes
   obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
-  exact (eq ρ env).mpr (hit ρ env)
+  balance [eq]
 
-theoremₛ ew_binary_l (hd : φ.IsDelta0) (hc : φ.FreeClosed) (i j : Fin l)
+theoremₛ ew_binary_l (hd hc) (i j : Fin l)
     (rel : M.Domain → M.Domain → Prop)
     (read : ∀ ρ : Env M l, Formula.satisfies ρ φ ↔ rel (ρ.bound i) (ρ.bound j))
     (test : rel (η.bound i) (η.bound j) ↔ Ew_big_d ω d ζ F (fun e =>
@@ -68,13 +68,13 @@ theoremₛ ew_binary_l (hd : φ.IsDelta0) (hc : φ.FreeClosed) (i j : Fin l)
   by_cases pos : rel (η.bound i) (η.bound j)
   · exact (test.mp pos).mono_l fun _ _ h ρ env =>
       ⟨fun _ => (read ρ).mpr (h _ _ (env i) (env j)),fun _ => (read η).mpr pos⟩
-  rcases ew_decide_l Z hw ob lx dx base nodes hd hc with yes | no
+  rcases (fillₛ ew_decide_l via []) with yes | no
   · apply (pos (test.mpr ?_)).elim
     refine Ew_big_d.mono_l yes fun e fe sat x y ix jy => ?_
     obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
     obtain rfl := (nodes i).unique_l k fe (env i) ix
     obtain rfl := (nodes j).unique_l k fe (env j) jy
-    exact (read ρ).mp (sat ρ env)
+    balance [read]
   · exact Ew_big_d.mono_l no fun _ _ miss ρ env =>
       ⟨fun h => (pos ((read η).mp h)).elim,fun h => (miss ρ env h).elim⟩
 

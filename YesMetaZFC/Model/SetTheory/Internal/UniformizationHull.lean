@@ -31,14 +31,14 @@ theoremₛ h_uniform_hull_l (hZFC : M.Models ZFC) {ω A} (hω : M.IsOmega ω)
   obtain_dep ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
     selem_hull_collapse_l hZFC hω hHt ⟨hm, hr⟩ (hHt A hAH) hc
   refine_pack ⟨χ, H, B, c, R, d, S, q, hχ, hωχ, hH, hB, hb, ⟨hm, hr⟩, hs, hq, ?_, ?_⟩
-  · chaseₛ [hf.function.2]
+  · balance via [hf.function.2]
   · intro E F n r i f D hE hF hrF hi hf hD
-    obtain_dep ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
+    chaseₛ [hq.1] at D as ⟨D', hDH, hDD⟩
     have small := (hq.small_l I hZF hω hs.1 hm hDD).mpr
       ((rf_small_mem_l I (ZF.modelsKP hZF) hHt ⟨hm, hr⟩ hDH).mpr (sc_h_small_l hZFC hω hχ hωχ hH hDH))
     refine ⟨?_, fun j hj hh => ⟨smap_collection_l I hZFC hω hχ hωχ hH hB hs ⟨hm, hr⟩ hq hE hF hrF hi hj hf hD hh,
       fun hij => smap_uniform_l hZF hω hB hs hm (smem_ext_l I hm hr hHt hZF.1) hq hE hF hrF hi hj hij hf hD small (sc_h_collection_l hZFC hω hχ hωχ hH R ⟨hm, hr⟩) hh⟩⟩
-    obtainₛ P, hP := ⟪𝒫(D')⟫
+    letₛ P := ⟪𝒫(D')⟫
     exact smap_separation_l I hZF hω hB hHt hs ⟨hm, hr⟩ hq hP
       (fun C hCP => ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hDH C ((hP C).mp hCP)) hE hF hrF hi hf hDD
 

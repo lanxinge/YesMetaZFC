@@ -37,38 +37,36 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
       ∀ i x, Rd_entry_d i x f → M.mem x T := by
   have kx := h.sub κ h.index
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ ra_family_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (i g κ Y f) ⟪⌜ra_family_row_m⌝ₚ(κ, Y, f, g, i)⟫
     delta0 := deltaₛ .existsMem _ (.conj (Formula.isTransitive_delta0 _) (.conj (fn0_delta_l ..)
       (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (rd_entry0_delta_l ..))))) }
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases Y (fun _ => f)), fun _ => f⟩
   have row g i : φ.denote ρ g i ↔ Ra_family_row_d κ Y f g i := readₛ ra_family_row_sat_l Z.1 ..
-  obtain_dep ⟨G, gx, rows, choose⟩ := ja_uniform_l Z oa lx kx yx φ ρ
-    (Fin.cases kx (Fin.cases yx (fun _ => fx))) (by
+  obtain_dep ⟨G, gx, rows, choose⟩ := ja_uniform_l Z oa lx kx yx φ ρ (by rowₛ) (by
       intro i ik
-      obtain_dep ⟨x, xy, ix⟩ := fn.2.1 i ik
+      chaseₛ [fn, ik] at i as ⟨x, xy, ix⟩
       obtain_dep ⟨T, g, ty, tr, xt, gy, fg, onto⟩ := h.small x xy
       exact ⟨g, gy, (row g i).mpr ⟨T, ty, tr, fg, fun u hu =>
         (onto u hu).imp (fun _ q => ⟨(fg.bound_l q).1, q⟩), x, xt, ix⟩⟩)
   let ψ : Delta0BinarySchema 3 := {
-    code := closedₛ ra_family_val_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (p v κ Y G) ⟪⌜ra_family_val_m⌝ₚ(κ, Y, G, v, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
-  let η : Env M 3 := ⟨Fin.cases κ (Fin.cases Y (fun _ => G)), fun _ => G⟩
+  let η := envₛ[κ, Y, G]
   have val v p : ψ.denote η v p ↔ Ra_family_val_d κ Y G v p := readₛ ra_family_val_sat_l Z.1 ..
-  obtain_dep ⟨g, gX, graph, get⟩ := ja_uniform_l Z oa lx (h.sub Q qy) yx ψ η
-    (Fin.cases kx (Fin.cases yx (fun _ => gx))) (by
+  obtain_dep ⟨g, gX, graph, get⟩ := ja_uniform_l Z oa lx (h.sub Q qy) yx ψ η (by rowₛ) (by
       intro p pq
       obtain_dep ⟨i, ik, j, jk, pair⟩ := (sq p).mp pq
-      obtain_dep ⟨u, uy, iu⟩ := rows.2.1 i ik
+      chaseₛ [rows] at i as ⟨u, uy, iu⟩
       obtain_dep ⟨T, ty, _, gu, _⟩ := (row u i).mp (choose i u iu)
-      obtain_dep ⟨v, vt, jv⟩ := gu.2.1 j jk
+      chaseₛ [gu] at j as ⟨v, vt, jv⟩
       exact ⟨v, ja_value_trans_l K ly T ty v vt, (val v p).mpr ⟨i, ik, j, jk, pair, u, uy, iu, jv⟩⟩)
   obtain_dep ⟨T, _, ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range gX gX gX
   have put {i u j v} (iu : Rd_entry_d i u G) (jv : Rd_entry_d j v u) : M.mem v T := by
     obtain_dep ⟨_, _, _, gu, _⟩ := (row u i).mp (choose i u iu)
     obtain_dep ⟨p, pair⟩ := I.total i j
     have pq := (sq p).mpr ⟨i, (rows.bound_l iu).1, j, (gu.bound_l jv).1, pair⟩
-    obtain_dep ⟨w, _, pw⟩ := graph.2.1 p pq
+    chaseₛ [graph] at p as ⟨w, _, pw⟩
     obtain_dep ⟨a, _, b, _, pair', s, _, as', bw⟩ := (val w p).mp (get p w pw)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
     obtain rfl := (fn0_function_l k rows).1.2 i u s iu as'
@@ -80,7 +78,7 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
     obtain_dep ⟨A, _, tr, gu, onto, _⟩ := (row u i).mp (choose i u iu)
     balance [put] via [onto x (tr v (gu.bound_l jv).2 x xv)]
   · intro i x ix
-    obtain_dep ⟨u, _, iu⟩ := rows.2.1 i (fn.bound_l ix).1
+    chaseₛ [rows] at i as ⟨u, _, iu⟩
     obtain_dep ⟨_, _, _, _, onto, z, zt, iz⟩ := (row u i).mp (choose i u iu)
     chaseₛ
 
@@ -89,7 +87,7 @@ theoremₛ function_l (coll : ∀ D, M.mem D Y → Ra_collect_d Y D)
     .. (fx fn) : M.mem f Y := by
   have cl := (ja_value_closed_l K ob ly).1
   obtain_dep ⟨Q, qy, sq⟩ := ja_prod_l k cl h.index h.index
-  obtain_dep ⟨g, T, gx, fg, ran, tr, inc⟩ := h.table_l Z ly oa lx yx fx fn qy sq
+  obtain_dep ⟨g, T, gx, fg, ran, tr, inc⟩ := fillₛ h.table_l via []
   have ty := (h.image_l Z ob ly oa lx (coll Q qy) qy gx fg ran tr).1
   obtain_dep ⟨P, py, prod⟩ := ja_prod_l k cl h.index ty
   apply h.subset_l k cl (ja_value_closed_l K oa lx).1 py fx

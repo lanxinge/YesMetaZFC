@@ -27,7 +27,7 @@ theoremₛ Ra_fin_map_d.predicate_l (cl : Ra_closed_d A X)
 
 theoremₛ Ra_agree_d.restriction_l (ob : M.IsOrdinal b) (lv : Ja_value_d P b V)
     (lx : Ra_level_d A X) (agree : Ra_agree_d d V X)
-    (low : Ra_fin_map_d k V P W B g) (fin : Ra_fin_map_d k X A Y B j)
+    (low : Ra_fin_map_d k V P W B g) (fin)
     (res : M.IsRestrictionOf I g j V) :
     (∀ x, M.mem x V → (M.mem x P ↔ M.mem x A)) ∧ Ja_value_d A b V ∧
       ∃ α, Ra_power_cut_d A b V d α X := by
@@ -35,11 +35,11 @@ theoremₛ Ra_agree_d.restriction_l (ob : M.IsOrdinal b) (lv : Ja_value_d P b V)
     obtain_dep ⟨y,_,xy⟩ := low.inject.1.2.2 x xv
     exact (low.predicate_l Z (ja_value_closed_l K ob lv) xy).trans
       (fin.predicate_l Z (lx.closed_l K) ((res.2 x y).mp xy).2).symm
-  have old := ja_value_congr_l K ob lv same
+  haveₛ old := ja_value_congr_l via [K]
   obtain_dep ⟨a,oa,la⟩ := lx
   refine ⟨same,old,a,oa,?_,la,agree.power⟩
   rcases KP.ordinal_trichotomy_l k ob oa with rfl | ba | ab
-  · exact fun _ h => h
+  · balance via []
   · exact oa.transitive _ ba
   · exact (KP.mem_irrefl_d k X (agree.sub _ (ja_value_mem_l K ab la old))).elim
 

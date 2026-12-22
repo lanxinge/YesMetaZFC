@@ -16,7 +16,7 @@ private def ra_env_l (A U : M.Domain) : Env M 2 :=
 
 private noncomputable def ra_iter_op_s : S1_binary 2 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]]
+    code := closedₛ
       Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
         (Formula.existsMem (.bound 3)
           (.conj (rd_graph_m .range (.bound 6) (.bound 6) (.bound 6) (.bound 3))
@@ -65,13 +65,13 @@ private theoremₛ ra_iter_det_l (K) (A U F Y Z : M.Domain)
   have eh := K.1.eq_of_same_members H H' (fun t => (hh t).trans (hh' t).symm); subst H'
   exact K.1.eq_of_same_members Y Z (fun t => (hy t).trans (hz t).symm)
 
-private noncomputable def Ra_iter_d (A U a Y : M.Domain) : Prop :=
+private noncomputable defₛ Ra_iter_d (A U a Y : M.Domain) : Prop :=
   Rc_value_d ra_iter_op_s (ra_env_l A U) a Y
 
-private noncomputable def ra_iter_m {n} (A U a Y : Term n) : Formula 1 n :=
+private noncomputable defₛ ra_iter_m {n} (A U a Y : Term n) : Formula 1 n :=
   binary_pred_m (rc_value_s ra_iter_op_s).schema (Fin.cases A (fun _ => U)) a Y
 
-@[simp] private theoremₛ ra_iter_closed_l {n} (A U a Y : Term n)
+@[simp] private theoremₛ ra_iter_closed_l {n} (A U a Y)
     (hA : A.freeSupport = []) (hU : U.freeSupport = []) (ha : a.freeSupport = [])
     (hY : Y.freeSupport = []) : (ra_iter_m A U a Y).FreeClosed :=
   binary_pred_closed_l _ _ _ _ (Fin.cases hA (fun _ => hU)) ha hY
@@ -80,10 +80,10 @@ private theoremₛ ra_iter_sat_l (K : Extensional M) {n} (ρ : Env M n) (A U a Y
     Formula.satisfies ρ (ra_iter_m A U a Y) ↔ Ra_iter_d (A.eval ρ) (U.eval ρ) (a.eval ρ) (Y.eval ρ) := by
   rw [ra_iter_m, binary_pred_anchor_l _ _ _ _ _ U, rc_value_sat_l K]
   have he : (fun i => (Fin.cases A (fun _ : Fin 1 => U) i : Term n).eval ρ) =
-      Fin.cases (A.eval ρ) (fun _ : Fin 1 => U.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
+      Fin.cases (A.eval ρ) (fun _ : Fin 1 => U.eval ρ) := by rowₛ
   simp only [he, Ra_iter_d, ra_env_l]
 
-private theoremₛ ra_iter_exists_l (K : M.Models KPi) (A U a : M.Domain) : ∃ Y, Ra_iter_d A U a Y := by
+private theoremₛ ra_iter_exists_l (K : M.Models KPi) (A U a) : ∃ Y, Ra_iter_d A U a Y := by
   balance [rc_value_exists_l, ra_iter_total_l, (KPi.models_iff_l.mp K).1, ra_iter_det_l]
 
 private theoremₛ ra_iter_unique_l (K : M.Models KPi) {A U a Y Z : M.Domain}
@@ -100,7 +100,7 @@ private theoremₛ ra_iter_equation_l (K : M.Models KPi) .. (hy) :
   change (∃ V, M.mem V R ∧ M.mem t V) ↔ _
   constructor
   · rintro ⟨V, hv, ht⟩
-    obtain ⟨b, hb⟩ := (hr V).mp hv
+    obtainₛ b from (hr V).mp hv
     exact ⟨b, ((hf b V).mp hb).1, V, ((hf b V).mp hb).2, ht⟩
   · rintro ⟨b, hb, V, hv, ht⟩
     exact ⟨V, (hr V).mpr ⟨b, (hf b V).mpr ⟨hb, hv⟩⟩, ht⟩
@@ -111,8 +111,7 @@ def Ra_closed_d (A D : M.Domain) : Prop :=
 private theoremₛ ra_iter_preserve_l (K : M.Models KPi) .. (hy) :
     M.TransitiveSet U → M.TransitiveSet Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
-    (ra_iter_m (.bound 2) (.bound 3) (.bound 1) .newest) (Formula.isTransitive .newest)) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪∀ u, ⌜ra_iter_m⌝ₚ(y, z, x, u) → Trans(u)⟫ }
   have hφ b : φ.denote (ra_env_l A U) b ↔ ∀ V, Ra_iter_d A U b V → M.TransitiveSet V := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ra_iter_sat_l h.1, Formula.satisfies_isTransitive_iff]; rfl
@@ -132,8 +131,7 @@ private theoremₛ ra_iter_le_l (K : M.Models KPi) {A U a Y D}
     (hd : Ra_closed_d A D) (hu : M.MemberSubset U D) (hy) : M.MemberSubset Y D := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ := (ra_env_l A U).push D
-  let φ : UnarySchema 3 := { code := closedₛ .forallE (.imp (ra_iter_m (.bound 3) (.bound 4) (.bound 1) .newest)
-    (Formula.subset .newest (.bound 2))) }
+  let φ : UnarySchema 3 := { code := closedₛ set! (x y z u) ⟪∀ v, ⌜ra_iter_m⌝ₚ(z, u, x, v) → v ⊆ y⟫ }
   have hφ b : φ.denote ρ b ↔ ∀ V, Ra_iter_d A U b V → M.MemberSubset V D := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ra_iter_sat_l h.1, Formula.satisfies_subset_iff]; rfl
@@ -149,7 +147,7 @@ private theoremₛ ra_iter_le_l (K : M.Models KPi) {A U a Y D}
   · balance [hd.1, inc]
   · balance [hd.2, inc]
 
-def Ra_closure_d (A U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Ra_iter_d A U ω C
+defₛ Ra_closure_d (A U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Ra_iter_d A U ω C
 
 noncomputable def ra_closure_s : S1_binary 1 where
   matrix := {
@@ -161,7 +159,7 @@ noncomputable def ra_closure_s : S1_binary 1 where
         (Fin.cases (.bound 4) (fun _ => .bound 3)) .newest (.bound 2) (.bound 1)))
     delta0 := deltaₛ .existsMem _ (.conj (omega0_delta_l _) ((rc_value_s ra_iter_op_s).matrix.delta0.bind_l _)) }
 
-theoremₛ ra_closure_sat_l (h : Extensional M) (ρ : Env M 1) (U C : M.Domain) :
+theoremₛ ra_closure_sat_l (h : Extensional M) (ρ : Env M 1) (U C) :
     ra_closure_s.schema.denote ρ U C ↔ Ra_closure_d (ρ.bound 0) U C := by
   rw [S1_binary.sat_l]
   simp only [schema_read, ra_closure_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -171,8 +169,7 @@ theoremₛ ra_closure_sat_l (h : Extensional M) (ρ : Env M 1) (U C : M.Domain) 
   simp only [hc]
   have he (T w : M.Domain) :
       (fun i => (Fin.cases (.bound 4) (fun _ : Fin 1 => .bound 3) i : Term 5).eval
-        ((((ρ.push U).push C).push T).push w)) = (ra_env_l (ρ.bound 0) U).bound :=
-    funext (Fin.cases rfl (fun _ => rfl))
+        ((((ρ.push U).push C).push T).push w)) = (ra_env_l (ρ.bound 0) U).bound := by rowₛ
   simp only [he]
   change (∃ T ω, M.mem ω T ∧ Omega0_d ω ∧
     ∃ B F, Rc_cert_d ra_iter_op_s (ra_env_l (ρ.bound 0) U) B F T ∧ M.mem ω B ∧ Rd_entry_d ω C F) ↔ _
@@ -218,7 +215,7 @@ theoremₛ ra_closure_spec_l (K : M.Models KPi) .. (hc) :
   have advance {i X : M.Domain} (hi : M.mem i ω) (hx : Ra_iter_d A U i X) :
       ∃ s S V, M.mem s ω ∧ Ra_iter_d A U s S ∧ Ra_step_d A V S ∧ M.MemberSubset X V := by
     obtain_dep ⟨s, hs, hsω⟩ := hw.1.2 i hi
-    obtain ⟨S, hS⟩ := ra_iter_exists_l K A U s
+    obtainₛ S from ra_iter_exists_l K A U s
     obtain_dep ⟨V, hv, hV⟩ := ra_iter_equation_l K hS
     exact ⟨s, S, V, hsω, hS, hv, fun t ht => (hV t).mpr (Or.inr ⟨i, hs.predecessor_mem, X, hx, ht⟩)⟩
   have closed : Ra_closed_d A H := by

@@ -13,24 +13,24 @@ set_option autoImplicit false
 universe x
 variable {parameters : SetContext}
 
-noncomputable def predicate_m (P : ObjectDiagonal.ParameterFormula_m parameters)
+noncomputable defₛ predicate_m (P : ObjectDiagonal.ParameterFormula_m parameters)
     (φ : SetOpenFormula parameters) : SetOpenFormula parameters :=
   P.instantiateFreeTop (ObjectParameterDiagonal.quote_m φ)
 
-noncomputable def liarFormula_m (P : ObjectDiagonal.ParameterFormula_m parameters) : SetOpenFormula parameters :=
+noncomputable defₛ liarFormula_m (P) : SetOpenFormula parameters :=
   ObjectTarski.Parameters.liarFormula_m intrinsic_zfc_core.code_domain P
 
-theoremₛ liar_fixed_point_m (P : ObjectDiagonal.ParameterFormula_m parameters) :
-    Derives intrinsic_zfc_theory [] (liarFormula_m P ↔ₘ ¬ₘ predicate_m P (liarFormula_m P)) :=
+theoremₛ liar_fixed_point_m (P) :
+    ⊢ₘ[intrinsic_zfc_theory] (liarFormula_m P ↔ₘ ¬ₘ predicate_m P (liarFormula_m P)) :=
   ObjectTarski.Parameters.liar_fixed_point_m ReducedRosser.diagonalSupport P
 
 theoremₛ liar_refutes_m (P) :
-    Derives intrinsic_zfc_theory [] (¬ₘ (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P)) :=
   Tarski.liar_refutes_m (liar_fixed_point_m P)
 
 /-- 对任意参数赋值的反例，在理论中统一全称闭合。 -/
 theoremₛ liar_refutes_closed_m (P) :
-    Derives intrinsic_zfc_theory [] (Metatheory.Formula.forall_close
+    ⊢ₘ[intrinsic_zfc_theory] (Metatheory.Formula.forall_close
       (¬ₘ (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P))) :=
   Metatheory.Derives.forall_close_of_derives (liar_refutes_m P)
 

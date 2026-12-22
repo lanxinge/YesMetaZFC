@@ -112,14 +112,14 @@ theoremₛ Oc_square_d.collapse_l {t X η F} (cert : Oc_square_d t X η F) :
 
 theoremₛ oc_square_exists_l {t X} (ordinal : M.IsOrdinal t) (product : M.IsCartesianProduct I X t t) :
     ∃ η F, Oc_square_d t X η F := by
-  obtain_dep ⟨R, order, well⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ordinal product
+  obtain_dep ⟨R, order, well⟩ := fillₛ ZF.exists_canonicalOrdinalPairWellOrder via []
   obtain_dep ⟨η, ⟨F, collapse, range⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I well
   let k := ZF.modelsKP hZF
   have grid := (oc_grid_read_l hZF.1 (KP.exists_pair k)).mpr product
   have fn : M.IsSetFunctionFromTo I F X η := ⟨collapse.1, collapse.2.1, fun p hp =>
     let ⟨d, pd⟩ := (collapse.2.1 p).mp hp; ⟨d, (range d).mpr ⟨p, pd⟩, pd⟩⟩
   refine_pack ⟨η, F, ordinal, grid, Structure.IsWellOrderType.isOrdinal hZF I well ⟨F, collapse, range⟩,
-    fn0_of_function_l k fn, fun d hd => let ⟨p, pd⟩ := (range d).mp hd; ⟨p, fn.input_mem_of_pairMember pd, pd⟩, ?_⟩
+    fn0_of_function_l k fn, fun d hd => let ⟨p, pd⟩ := (range d).mp hd; ⟨p, by chaseₛ, pd⟩, ?_⟩
   intro p hp q hq d _ e _ pd qe
   have edges : M.PairMember I p q R ↔ M.CanonicalOrdinalPairLess I p q :=
     (order.2.2 p q).trans ⟨fun h => h.2.2, fun h => ⟨hp, hq, h⟩⟩
@@ -146,7 +146,7 @@ theoremₛ Oc_square_d.codes_l .. (cert) (a b c : M.Domain) :
   · obtain_dep ⟨p, hp, pc⟩ := cert.2.2.2.2.1 c hc
     obtain_dep ⟨x, y, pair, code'⟩ := value p hp c pc
     obtain_dep ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF code' code
-    exact ⟨p, hp, pair, pc⟩
+    balance via []
   · chaseₛ [cert.2.2.2]
 
 end YesMetaZFC.SetTheory

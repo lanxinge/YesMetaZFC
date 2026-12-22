@@ -67,7 +67,7 @@ theoremₛ Ra_pair_pred_d.closed_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X
       exact (pair _).mpr ⟨ex _ we,.inr ⟨x,xx,tag,(right x xx w (ex _ we) tag).mp we⟩⟩
 
 include Z in
-theoremₛ Ra_pair_pred_d.level_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+theoremₛ Ra_pair_pred_d.level_l (oa lx)
     (out : ¬ M.mem θ X) (app : Ra_append_d X H θ P) : Ja_value_d P α X := by
   have cl := (ja_value_closed_l K oa lx).1
   refine ja_value_congr_l K oa lx ?_
@@ -88,11 +88,11 @@ theoremₛ Ra_pair_pred_d.right_l (oa : M.IsOrdinal α) (ly : Ja_value_d P α Y)
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 1) (ra_tag_m 1 (.bound 3) .newest (.bound 1))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (num0_delta_l ..) (kpair0_delta_l ..))) }
-  let η : Env M 2 := ⟨Fin.cases H (fun _ => X),fun _ => X⟩
+  let η := envₛ[H, X]
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ p, M.mem p H ∧ Ra_tag_d 1 X p x := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,ra_tag_sat_l Z.1]
     rfl
-  obtain_dep ⟨T,ty,read⟩ := ja_separation_l Z oa ly xy φ η (Fin.cases hy (fun _ => xy))
+  obtain_dep ⟨T,ty,read⟩ := ja_separation_l Z oa ly xy φ η (by rowₛ)
   have eq : B = T := by
     refine Z.1.eq_of_same_members B T fun x => Iff.trans ?_ (read x).symm
     constructor

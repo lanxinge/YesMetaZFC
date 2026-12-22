@@ -20,7 +20,7 @@ noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureAllSchemaStage.expansion hℳ
 
-noncomputable def baseCondition : Formula S [] [s] := base_logical_axiom_condition (.fvar .here)
+noncomputable def baseCondition : Formula S [] [s] := base_logical_axiom_condition vₘ[.here]
 noncomputable def baseMember : Formula ℒ [] [setSort] := openFormula PureAllSchemaStage.interpretation baseCondition
 noncomputable def baseGraph : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension baseMember
 
@@ -69,13 +69,13 @@ theoremₛ base_correct (hℳ) (output : Carrier ℳ) :
   apply forall_congr'; intro code
   balance [iff_congr Iff.rfl, openFormula_correct, PureAllSchemaStage.realizes]
 
-noncomputable def generation : Formula S [] [s,s] := logical_axiom_code_generation_condition (.fvar (.there .here)) (.fvar .here)
+noncomputable def generation : Formula S [] [s,s] := logical_axiom_code_generation_condition vₘ[.there .here] vₘ[.here]
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureAllSchemaStage.interpretation generation
 noncomputable def logicalGraph : Formula ℒ [] [setSort] := PureLeastFixedPoint.graph body
 
-noncomputable def closureSource : Formula S [] [s,s,s] := canonical_forall_closure_code_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+noncomputable def closureSource : Formula S [] [s,s,s] := canonical_forall_closure_code_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
-noncomputable def Closure (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ) : Prop :=
+noncomputable defₛ Closure (hℳ) (source index target : Carrier ℳ) : Prop :=
   closureSource.satisfies
     (templateEnv (.cons source (.cons index (.cons target .nil))) : Env (E hℳ).model [] [s,s,s])
 
@@ -114,7 +114,7 @@ theoremₛ universal_bounded (hℳ code) :
     change membership ℳ ((universal_formula_code_term (.fvar .here)).eval (templateEnv (.cons code .nil) : Env (PureSyntaxStage.expansion hℳ).model [] [s])) ((PureSyntaxStage.expansion hℳ).function .omega .nil)
     rw [hOmega]
     balance [PureTotalCodeBounds.node]
-  have hPure := (openFormula_correct (PureSyntaxStage.expansion hℳ) (PureSyntaxStage.realizes hℳ) claim (.cons code .nil)).mpr hOld
+  have hPure := (fillₛ openFormula_correct .. (PureSyntaxStage.realizes hℳ) claim (.cons code .nil)).mpr hOld
   have hNew := openFormula_correct (E hℳ) (PureAllSchemaStage.realizes hℳ) claim (.cons code .nil)
   have hTranslate : openFormula PureAllSchemaStage.interpretation claim = openFormula PureSyntaxStage.interpretation claim :=
     openFormula_congr PureSyntaxStage.interpretation PureAllSchemaStage.interpretation.function PureAllSchemaStage.interpretation.relation
@@ -131,7 +131,7 @@ theoremₛ closure_witness (𝒩) (source index target : 𝒩.Carrier s)
     (templateEnv (.cons code .nil) : Env 𝒩 [] [s]))) at h
   balance via [h]
 
-theoremₛ closure_bounded (hℳ) (source index target : Carrier ℳ)
+theoremₛ closure_bounded (hℳ source index target)
     (h : Closure hℳ source index target) : membership ℳ target (PureNaturalInduction.omega hℳ) := by
   obtain ⟨code,rfl⟩ := closure_witness (E hℳ).model source index target h
   balance [universal_bounded]

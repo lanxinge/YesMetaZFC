@@ -24,12 +24,12 @@ theoremₛ cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H}
       (∀ i f, M.mem i δ → (It_map_d G' i δ f ↔ Rd_entry_d i f E)) ∧
       ∀ i, M.mem i δ → Co_history_stage_same_d i Q Q' G G' H H := by
   obtain_dep ⟨α,T',Q',G',d,Y,S,E,ha,diag,linear,steps,limits,model,arrows,tip,ld,tr,target,cone,_⟩ :=
-    co_history_limit_l CM hw oΩ δΩ iterable lim hist.diagram hist.linear hist.steps hist.limits
-      hist.first root.transitive root.model
+    (fillₛ co_history_limit_l via
+      [hist.diagram, hist.linear, hist.steps, hist.limits, hist.first, root.transitive, root.model])
   have zδ := (hist.diagram.model_domain z).mpr ⟨c,hist.first⟩
   obtain_dep ⟨j,zj⟩ := (cone.domain z).mp zδ
-  have leg := cone.elementary z j c X R zj hist.first root.model.1
-  obtain_dep ⟨θ,_,kθ⟩ := leg.1.1.2.2 κ root.kappa_mem
+  haveₛ leg := cone.elementary .. zj hist.first root.model.1
+  chaseₛ [leg.1, root.kappa_mem] at κ as ⟨θ,_,kθ⟩
   obtain_dep ⟨F,inc,read,keep⟩ := co_history_regular_l Z hw hist.diagram hist.linear zero
     hist.first root hist.rows hist.steps hist.limits
   obtain_dep ⟨_,C,range,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first root.model.1
@@ -53,9 +53,9 @@ theoremₛ cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H}
     · intro i iα
       rcases (ha i).mp iα with iδ | same
       · obtain_dep ⟨a,D,V,ia,trD,src⟩ := hist.rows i iδ
-        exact_pack ⟨a,D,V,(model i a).mpr (.inl ia),trD,src⟩
+        balance via []
       · have e := Z.1.eq_of_same_members i δ same
-        exact_pack ⟨d,Y,S,e.symm ▸ ld,tr,target⟩
+        balance [e.symm]
     · intro i u iu
       obtain_dep ⟨iδ,p,sp⟩ := hist.filter_index i u iu
       exact ⟨(ha i).mpr (.inl iδ),p,sp⟩
@@ -94,7 +94,7 @@ theoremₛ cl_history_cofinal_end_l {ω Ω z c X R κ J P δ A Q₀ G₀ H₀}
     have zk := s.history.diagram.order.forward z k (s.history.diagram.map_bound_l Z zj)
     exact_pack ⟨k,s.bounded k ka,ik,j,((read s k ka).arrows z zk j).mp zj,kj⟩
   obtain_dep ⟨α,T',Q',G',d,Y,S,_,j,ha,next,ld,tr,src,_,zj,kj,_,keep⟩ :=
-    cl_history_prefix_endpoint_l CM hw zero oΩ δΩ lim iterable root hist fixed
+    (fillₛ cl_history_prefix_endpoint_l via [])
   refine_pack ⟨α,T',Q',G',H,d,Y,S,j,ha,next,ld,tr,src,zj,kj,fun s i ib => ?_⟩
   have h₀ := read s i ib
   have h₁ := keep i (s.bounded i ib)

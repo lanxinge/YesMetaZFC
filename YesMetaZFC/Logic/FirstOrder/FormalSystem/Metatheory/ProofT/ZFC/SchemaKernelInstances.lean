@@ -9,21 +9,21 @@ set_option autoImplicit false
 
 theoremₛ positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
     (h : run kind n input = some output) :
-    Derives intrinsic_zfc_theory [] (condition kind (numₘ(n)) (tree input) (tree output)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition kind (numₘ(n)) (tree input) (tree output)) := by
   have hInput := FirstOrder.Derives.eq_subst
-    (body := condition kind ((numₘ(n) : Code).weakenBound SetSort.set) (.bvar .here)
+    (body := condition kind ((numₘ(n) : Code).weakenBound SetSort.set) bₘ[.here]
       ((numₘ(treeValue output) : Code).weakenBound SetSort.set))
     (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (by
       simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
-        Term.substituteMapped, VariableSubstitution.instantiateTop] using positive kind n input output h)
-  have hInput : Derives intrinsic_zfc_theory []
+        Term.substituteMapped, VariableSubstitution.instantiateTop] using (fillₛ positive .. h))
+  have hInput : ⊢ₘ[intrinsic_zfc_theory]
       (condition kind (numₘ(n)) (tree input) (numₘ(treeValue output) : Code)) := by
     simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
       Term.substituteMapped, VariableSubstitution.instantiateTop] using hInput
   have hOutput := FirstOrder.Derives.eq_subst
     (body := condition kind ((numₘ(n) : Code).weakenBound SetSort.set)
-      ((tree input).weakenBound SetSort.set) (.bvar .here))
+      ((tree input).weakenBound SetSort.set) bₘ[.here])
     (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by
       simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
@@ -32,18 +32,18 @@ theoremₛ positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output
     Term.substituteMapped, VariableSubstitution.instantiateTop] using hOutput
 
 theoremₛ separation_positive {n} (schema : Definitional.Project.UnarySchema n) :
-    Derives intrinsic_zfc_theory [] (condition .separation (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition .separation (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.separation schema)))) := by
   balance [positive_at_tree, run_separation]
 
 theoremₛ collection_positive {n} (schema : Definitional.Project.BinarySchema n) :
-    Derives intrinsic_zfc_theory [] (condition .collection (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition .collection (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.collection schema)))) := by
   balance [positive_at_tree, run_collection]
 
 /-- 替换的独立模式接口，不改变 ZFC 原公理证书的构造子。 -/
 theoremₛ replacement_positive .. (schema) :
-    Derives intrinsic_zfc_theory [] (condition .replacement (numₘ(n))
+    ⊢ₘ[intrinsic_zfc_theory] (condition .replacement (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.replacement schema)))) := by
   balance [positive_at_tree, run_replacement]
 

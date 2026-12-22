@@ -112,7 +112,7 @@ private theoremₛ close_ex_sat {A : Structure.{0,0,0,u} σ₀} {n : Nat}
     rw [close_ex, ih]
     constructor
     · rintro ⟨p, h⟩
-      obtain_dep ⟨x, hx⟩ := (Formula.satisfies_existsFreeTop (ar_env p) φ).mp h
+      obtainₛ x from (Formula.satisfies_existsFreeTop (ar_env p) φ).mp h
       refine ⟨(fun | 0 => x | i + 1 => p i), ?_⟩
       have e : (ar_env p : Env A [] (ctx_n n)).pushFree x =
           ar_env (fun | 0 => x | i + 1 => p i) := by
@@ -140,7 +140,7 @@ private theoremₛ ps_nat_sat {M : Structure.{0,0,0,u} ℒ}
     ps_nat.satisfies (templateEnv (.cons a .nil)) ↔
       PureFinalArithmetic.mem (PureFinalTransfer.E h).model a
         (PureFinalArithmetic.w (PureFinalTransfer.E h).model) :=
-  openFormula_correct (PureCompletedStage.expansion h) (PureCompletedStage.realizes h) src_nat (.cons a .nil)
+  fillₛ openFormula_correct .. (PureCompletedStage.realizes h) src_nat (.cons a .nil)
 
 private theoremₛ ps_ar_env {M}
     (h n)
@@ -209,7 +209,7 @@ private theoremₛ named_exp_sat {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext
     apply Env.ext
     · intro s v; cases v
     · intro s v; cases s; rfl
-  exact (eq ▸ e).symm
+  balance [eq]
 
 private theoremₛ named_nat {M : Structure.{0,0,0,u} Hℒ}
     (h : Theory.Models (henkinReduct M) PureModel.theory) (i : Nat) :
@@ -259,10 +259,10 @@ private theoremₛ realize_facts {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Mo
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
       (q : Nat → num_l (reduct_m (PureZFCModels.models h))),
       ∀ f ∈ F, f.body.satisfies (ar_env q) := by
-  obtain_dep ⟨n, hn⟩ := bound_facts F
+  obtainₛ n from bound_facts F
   have sat := (facts_sat_m F hn p).mpr (fun f _ => f.holds)
   obtain_dep ⟨M, h, hφ⟩ := exists_true_m hA ((close_ex_sat _).mpr ⟨p, sat⟩)
-  obtain_dep ⟨q, hq⟩ := (close_ex_sat (facts_m F hn)).mp hφ
+  obtainₛ q from (close_ex_sat (facts_m F hn)).mp hφ
   exact ⟨M, h, q, (facts_sat_m F hn q).mp hq⟩
 
 private noncomputable def diagram_m {A : Structure.{0,0,0,u} σ₀} (p : Nat → num_l A) : Theory Hℒ :=
@@ -277,7 +277,7 @@ private theoremₛ diagram_finite {A : Structure.{0,0,0,u} σ₀} {p : Nat → n
   induction Γ with
   | nil => exact ⟨.nil, (fun _ h => nomatch h)⟩
   | cons ψ Γ ih =>
-    obtain_dep ⟨F, hF⟩ := ih (fun χ h => hΓ χ (List.mem_cons_of_mem ψ h))
+    obtainₛ F from ih (fun χ h => hΓ χ (List.mem_cons_of_mem ψ h))
     rcases hΓ ψ List.mem_cons_self with hp | ht | ⟨f, e⟩
     · exact ⟨F, fun χ h => (List.mem_cons.mp h).elim (fun e => .inl (e.symm ▸ hp)) (hF χ)⟩
     · exact ⟨F, fun χ h => (List.mem_cons.mp h).elim (fun e => .inr (.inl (e.symm ▸ ht))) (hF χ)⟩
@@ -311,7 +311,7 @@ private theoremₛ diagram_consistent {A}
     Derives.Consistent (diagram_m p) (free := []) [] := by
   intro d
   obtain ⟨s⟩ := Derives.finiteTheorySupport d
-  obtain_dep ⟨F, hF⟩ := diagram_finite s.sentences s.subset
+  obtainₛ F from diagram_finite s.sentences s.subset
   obtain_dep ⟨M, h, q, hq⟩ := realize_facts hA F
   exact s.derivation.semantically_entails _ (fun χ hc => fragment_true_m h q hq (hF χ hc))
 
@@ -340,18 +340,18 @@ private theoremₛ realize_diagram {A}
       (q : Nat → num_l (reduct_m (PureZFCModels.models h))),
         ∀ n (φ : OpenFormula σ₀ (ctx_n n)), φ.satisfies (ar_env p) ↔ φ.satisfies (ar_env q) := by
   classical
-  obtain_dep ⟨B, hB⟩ := (Completeness.consistent_iff_exists_model
+  obtainₛ B from (Completeness.consistent_iff_exists_model
     (Automation.SyntaxNatCoding.schedule PureRosserSchedule.targetSymbols.henkin)).mp
       (diagram_consistent hA p)
   obtain_dep ⟨h, q, _, hq⟩ := from_diagram_m hB
-  exact ⟨henkinReduct B, h, q, hq⟩
+  balance via []
 
 private theoremₛ bound_indices {Γ : SortContext σ₀}
     (f : ∀ {s}, Variable Γ s → Nat) : ∃ n, ∀ {s} (v : Variable Γ s), f v < n := by
   induction Γ with
   | nil => exact ⟨0, fun v => nomatch v⟩
   | cons s Γ ih =>
-    obtain_dep ⟨n, hn⟩ := ih (fun v => f (.there v))
+    obtainₛ n from ih (fun v => f (.there v))
     refine ⟨max (f .here + 1) n, ?_⟩
     intro t v
     cases v with
@@ -374,8 +374,8 @@ private theoremₛ indexed_sat {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0
     φ.satisfies ρ ↔ φ.satisfies (ρ.map (indexed_map i q)) := by
   let b {s} (v : Variable Γ s) := index_val i (ρ.boundVal v)
   let f {s} (v : Variable Δ s) := index_val i (ρ.freeVal v)
-  obtain_dep ⟨j, hj⟩ := bound_indices @b
-  obtain_dep ⟨k, hk⟩ := bound_indices @f
+  obtainₛ j from bound_indices @b
+  obtainₛ k from bound_indices @f
   let n := max j k
   let u {s} (v : Variable Γ s) : Term σ₀ [] (ctx_n n) s := by
     cases s
@@ -408,7 +408,7 @@ private theoremₛ indexed_sat {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0
   have s₂ := Formula.satisfies_substitute (ar_env q) S φ
   rw [h₁] at s₁
   rw [h₂] at s₂
-  exact s₁.symm.trans ((h n (φ.substitute S)).trans s₂)
+  balance [s₁.symm.trans]
 
 private noncomputable def embedding_of_sat {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0,0,0,0} σ₀}
     (g : ∀ s, A.Carrier s → B.Carrier s)
@@ -630,7 +630,7 @@ private theoremₛ obstruction_enum_cases_m .. (θ) (j : Nat) :
 private theoremₛ obstruction_enum_complete_m {n : Nat} {θ : OpenFormula ℒ (ps_ctx (n+1))}
     {φ : OpenFormula σ₀ (ctx_n (n+1))} (d : Derives PureModel.theory [] (obstruction_m θ φ)) :
     ∃ j, obstruction_enum_m θ j = .neg φ := by
-  obtain_dep ⟨c, hc⟩ := ReducedProofTree.checked_complete (PureSentenceTransfer.embed_derives_m d)
+  obtainₛ c from ReducedProofTree.checked_complete (PureSentenceTransfer.embed_derives_m d)
   refine ⟨Logic.Arithmetic.NatPairing.pair_l (TypeSyntax.encode_m φ) c, ?_⟩
   simp [obstruction_enum_m, Arithmetic.PrimitiveRecursive.unpair_pair_l, TypeSyntax.roundtrip_m, hc]
 
@@ -671,7 +671,7 @@ private theoremₛ ps_close_ex_sat {M} {n} (k : Nat)
     rw [ps_close_ex, ih]
     constructor
     · rintro ⟨q, h⟩
-      obtain_dep ⟨a, ha⟩ := (Formula.satisfies_existsFreeTop _ _).mp h
+      obtainₛ a from (Formula.satisfies_existsFreeTop _ _).mp h
       refine ⟨consSeq a q, ?_⟩
       rw [seq_join_succ]
       exact (ps_push (Γ := ps_ctx (n+k)) a _ ▸ ha)
@@ -695,7 +695,7 @@ private theoremₛ ps_v_index {n i} (h) : (ps_v i h).index = i := by
     | zero => rfl
     | succ i =>
       change Nat.succ (ps_v (n := n) i (Nat.lt_of_succ_lt_succ h)).index = i+1
-      exact congrArg Nat.succ (ih _)
+      balance [congrArg, ih]
 
 private noncomputable def named_idx (k j : Nat) : Nat ⊕ Nat → Nat
   | .inl i => k+1+i
@@ -830,7 +830,7 @@ private theoremₛ ar_close_ex_sat_m {A} {n} (k : Nat)
     rw [ar_close_ex_m, ih]
     constructor
     · rintro ⟨q, h⟩
-      obtain_dep ⟨a, ha⟩ := (Formula.satisfies_existsFreeTop _ _).mp h
+      obtainₛ a from (Formula.satisfies_existsFreeTop _ _).mp h
       refine ⟨consSeq a q, ?_⟩
       rw [seq_join_succ]
       exact ar_push_m (Γ := ctx_n (n+k)) a _ ▸ ha
@@ -909,7 +909,7 @@ private theoremₛ lift_finite_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → nu
       · obtain_dep ⟨θ, hm, t⟩ := ht χ hc
         exact ⟨θ, List.mem_cons_of_mem ψ hm, t⟩
   obtain_dep ⟨L, hL, ht⟩ := pre
-  obtain_dep ⟨F, hF⟩ := diagram_finite L hL
+  obtainₛ F from diagram_finite L hL
   exact ⟨F, fun φ hp => by
     obtain_dep ⟨ψ, hm, e⟩ := ht φ hp
     exact ⟨ψ, e, hF ψ hm⟩⟩
@@ -991,7 +991,7 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
           · rw [e]
             exact (obstruction_iff_m θ ψ).mp d _ h (consSeq x q) hθ)
       have e := (Formula.satisfies_existsFreeTop (ar_env q) χ).mpr ⟨x, (ar_push_m x q).symm ▸ t⟩
-      obtain_dep ⟨a, ha⟩ := (Formula.satisfies_existsFreeTop (ar_env p) χ).mp ((same n _).mpr e)
+      obtainₛ a from (Formula.satisfies_existsFreeTop (ar_env p) χ).mp ((same n _).mpr e)
       rw [ar_push_m] at ha
       exact ⟨a, fun l hl => (Formula.satisfies_conjunctionList_iff _ L).mp ha _
         (List.mem_map.mpr ⟨l,List.mem_range.mpr hl,rfl⟩)⟩
@@ -1001,8 +1001,8 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
     intro d
     -- 若第 i 个旧名不可用，从反证抽出有限初等图。
     obtain ⟨ds⟩ := Derives.finiteTheorySupport d
-    obtain_dep ⟨F, hF⟩ := lift_finite_m ds.sentences ds.subset
-    obtain ⟨m₀, hm₀⟩ := bound_facts F
+    obtainₛ F from lift_finite_m ds.sentences ds.subset
+    obtainₛ m₀ from bound_facts F
     let m := max m₀ (i+1)
     have hm (f : Fact p) (hf : f ∈ F) : f.n ≤ m :=
       Nat.le_trans (hm₀ f hf) (Nat.le_max_left _ _)
@@ -1022,13 +1022,13 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
       rw [e]
       exact (facts_sat_m F hm p).mpr (fun f _ => f.holds)
     -- 若 θ 和 ψ 同时成立，两组尚未固定的名字可以同时赋值，违反 d 的可靠性。
-    have bad : Derives PureModel.theory [] (obstruction_m θ ψ) := by
+    have bad : ⊢ₘ[PureModel.theory] (obstruction_m θ ψ) := by
       apply (obstruction_iff_m θ ψ).mpr
       intro M hM v ht hv
       let y := v 0
       let t := fun l => v (l+1)
       have e : consSeq y t = v := by funext l; cases l <;> rfl
-      obtain_dep ⟨r, hr⟩ := (ar_projection_sat_m m (Nat.le_add_left ..) χ y t).mp (e.symm ▸ hv)
+      obtainₛ r from (ar_projection_sat_m m (Nat.le_add_left ..) χ y t).mp (e.symm ▸ hv)
       let v' := diag_seq_m n i y t r
       have eqi : v' i = y := by simp [v', diag_seq_m, Nat.not_lt.mpr ni]
       let p' (l : Nat) : PureModel.Carrier M := (v' l).val
@@ -1042,7 +1042,7 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
             have hlt : l < n := by omega
             simp [consSeq, p', v', diag_seq_m, hlt, t])
         exact eq ▸ ht
-      obtain_dep ⟨o, ho⟩ := (constraint_sat_m n k j Γ bd D y.val).mp ((ps_sat_exp_m p' _ θ).mp hh)
+      obtainₛ o from (constraint_sat_m n k j Γ bd D y.val).mp ((ps_sat_exp_m p' _ θ).mp hh)
       let K := witness_exp_m D (fun l => if l=j then y.val else o l)
       have eqD : henkinReduct K = D := witness_red_m D _
       apply ds.derivation.sound (M := K) ?_ Env.empty ?_
@@ -1056,7 +1056,7 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
         · change (if j=j then y.val else o j) = (v' i).val
           simp [eqi]
         · balance [ho]
-    obtain_dep ⟨l, hl⟩ := obstruction_enum_complete_m bad
+    obtainₛ l from obstruction_enum_complete_m bad
     have t := avoids l
     rw [hl] at t
     exact t hp
@@ -1141,7 +1141,7 @@ private theoremₛ iso_of_dense_m {A} (hA p) (i : num_l A → Nat) (hi)
           (Subtype.ext ((hq m).trans (v₁.symm.trans (v.trans (v₂.trans (hq n).symm)))))))
   let inv (a : num_l A') := (f a.val).getD (zero_l A)
   have hr (a : num_l A') : q (i (inv a)) = a := by
-    obtain_dep ⟨t, ht⟩ := Quotient.exists_rep a.val
+    obtainₛ t from Quotient.exists_rep a.val
     have v : val t = a.val := (CanonicalModel.eval_eq_classOf r t).trans ht
     have r₀ := read t
     cases hn : name_idx_m w t with

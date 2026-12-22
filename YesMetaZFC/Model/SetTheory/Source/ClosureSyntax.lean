@@ -43,10 +43,9 @@ theoremₛ sc_fseq_native_l {X R} (nx : ∃ x, M.mem x X)
         (smdl_structure_l I (R := R) nx).mem f K ↔
           ∃ n, (smdl_structure_l I (R := R) nx).mem n w ∧ Fn0_d n A f := by
   let v : Fin 3 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases K (Fin.cases A (fun _ => w))
-  have values : (fun i => (v i).val) = Fin.cases K.val (Fin.cases A.val (fun _ => w.val)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  have values : (fun i => (v i).val) = Fin.cases K.val (Fin.cases A.val (fun _ => w.val)) := by rowₛ
   change Rr_truth_d I X R (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest) _ ↔ _
-  rw [← values, rr_truth_native_l I nx _ (by simp -implicitDefEqProofs) v]
+  rw [← values, rr_truth_native_l I nx _ (by closedₛ) v]
   simp only [sc_fseq0_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l ext, Definitional.Term.eval_weaken]
   rfl
@@ -61,10 +60,9 @@ theoremₛ sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R}
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hw⟩⟩
   let N := rt_model_l X nx
   let ρ : Env N 3 := ⟨Fin.cases ⟨K, hK⟩ (Fin.cases ⟨A, hA⟩ (fun _ => ⟨ω, hw⟩)), fun _ => ⟨K, hK⟩⟩
-  have values : (fun i => (ρ.bound i).val) = Fin.cases K (Fin.cases A (fun _ => ω)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  have values : (fun i => (ρ.bound i).val) = Fin.cases K (Fin.cases A (fun _ => ω)) := by rowₛ
   have read := (rr_truth_native_l I model.1.2.1 (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ.bound).trans
+    (by closedₛ) ρ.bound).trans
       (smem_formula_l I model nx (sc_fseq0_m (.bound 2) (.bound 1) .newest) ρ).symm
   rw [values] at read
   change Sc_fseq_d I ω A K X R ↔ Formula.satisfies ρ _ at read
@@ -100,8 +98,7 @@ theoremₛ sc_fseq_sat_l {d} (ρ : Env M d) (w A K X R : Term d) :
       Sc_fseq_d I (w.eval ρ) (A.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
   simp only [sc_fseq_read_l I, Sc_fseq_check_d, Sc_fseq_d]
   have e : Surface.sp_cons (K.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (w.eval ρ) Fin.elim0)) =
-      (Fin.cases (K.eval ρ) (Fin.cases (A.eval ρ) (fun _ => w.eval ρ)) : Fin 3 → M.Domain) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+      (Fin.cases (K.eval ρ) (Fin.cases (A.eval ρ) (fun _ => w.eval ρ)) : Fin 3 → M.Domain) := by rowₛ
   rw [e]
 
 end YesMetaZFC.SetTheory.Internal
@@ -177,8 +174,8 @@ theoremₛ sc_v_collection_l (hZFC) {δ V}
   have sat x y : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
   obtain_dep ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtain_dep ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l hZF hδ
-    (ZF.v_ordinal_height_l hZF hV index.ordinal hμ) (index.bound_l (ZF.modelsKP hZF)) hA hV hq
+  obtain_dep ⟨C, hC, hf, hqV⟩ := fillₛ ZF.v_small_function_l via
+    [hδ, ZF.v_ordinal_height_l hZF hV index.ordinal hμ, index.bound_l (ZF.modelsKP hZF)]
   exact_pack ⟨q, C, hqV, hC, by balance [fn0_of_function_l] , fun x y hxy => (sat x y).mp (select x y hxy)⟩
 end YesMetaZFC.SetTheory.Internal
 
@@ -195,7 +192,7 @@ variable {M : Structure.{u}}
 @[simp] private theoremₛ sc_space_closed_l {d} (E ω X : Term d)
     (he : E.freeSupport = []) (hw : ω.freeSupport = []) (hx : X.freeSupport = []) :
     (Formula.isFunctionSpace kpair_convention_l E ω X).FreeClosed := by
-  simp -implicitDefEqProofs [Formula.isFunctionSpace, Definitional.Formula.FreeClosed, he, hw, hx]
+  closedₛ [Formula.isFunctionSpace, he, hw, hx]
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Sc_uniform0_formula_d / sc_uniform0_m (Ω X R A) in M using I satisfies sc_uniform0_formula_l :=
@@ -276,19 +273,19 @@ set_predicate Sc_seq0_formula_d / sc_seq0_m (x0) bound in M using hKP satisfies 
   ⟪∀ x, ∃ y, sc_fseq0_formula_l(x0, x, y) ∧ sc_seq_index_formula_l(x0, x, y)⟫
 
 theoremₛ sc_seq0_closed_l : sc_seq0_m.FreeClosed := by
-  simp -implicitDefEqProofs [sc_seq0_m, sc_fseq0_m, Definitional.Formula.FreeClosed]
+  closedₛ [sc_seq0_m, sc_fseq0_m]
 
-noncomputable def Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w X R : M.Domain) : Prop :=
+noncomputable defₛ Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w X R : M.Domain) : Prop :=
   Rr_truth_d I X R sc_seq0_m (fun _ : Fin 1 => w)
 
 /-- 所有新字母表的指定有限空间由同一原关系全称句子直接取得。 -/
-theoremₛ Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X R A}
+theoremₛ Sc_sequences_d.space_l (I) {w X R A}
     (h : Sc_sequences_d I w X R) (hA : M.mem A X) : ∃ K, Sc_fseq_d I w A K X R := by
   obtain_dep ⟨hw, valid⟩ := h
   obtain_dep ⟨K, finite, _⟩ := valid ⟨A, hA⟩
-  refine ⟨K.val, Fin.cases K.property (Fin.cases hA (fun _ => hw 0)), ?_⟩
+  refine ⟨K.val, by rowₛ [K.property, hw 0], ?_⟩
   exact (Formula.closed_env_l (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (funext (by rowₛ))).mp finite
+    (by closedₛ) (funext (by rowₛ))).mp finite
 
 /-- 实际隶属实例用有限函数闭性回收全部背景内部有限图。 -/
 theoremₛ sc_sequences_mem_l (I hKP)
@@ -313,7 +310,7 @@ theoremₛ sc_sequences_mem_l (I hKP)
       sc_seq_index_sat_l hKP hZ hz, fn]
     constructor
     · intro h A hA
-      obtain_dep ⟨K, hK⟩ := h ⟨A, hA⟩
+      obtainₛ K from h ⟨A, hA⟩
       exact ⟨K.val, K.property, fun f hf => (hK.1 ⟨f, hf⟩).trans
         ⟨fun ⟨n, hn, hf⟩ => ⟨n.val, hn, hf⟩, fun ⟨n, hn, hf⟩ => ⟨⟨n, hZ ω hωZ n hn⟩, hn, hf⟩⟩, hK.2⟩
     · intro h A
@@ -335,13 +332,12 @@ theoremₛ sc_sequences_mem_l (I hKP)
       constructor
       · intro hf
         obtain_dep ⟨n, hn, hf⟩ := (spec f (hX K hK f hf)).mp hf
-        exact ⟨n, hn, fn0_function_l hKP hf⟩
+        balance [fn0_function_l]
       · rintro ⟨n, hn, hf⟩
         have fn := fn0_of_function_l hKP hf
         exact (spec f (sc_finite_function_l hKP hω hX pair un hωX (hX A hA) hn fn)).mpr ⟨n, hn, fn⟩
     refine ⟨fun A hA => ?_, fun A K μ e hA _ hμ he hK hw idx => ?_⟩
-    · obtain_dep ⟨K, hk, spec, _⟩ := target A hA
-      exact ⟨K, hk, by balance [full]⟩
+    · balance via [target A hA]
     · obtain_dep ⟨L, hl, spec, bound⟩ := target A hA
       exact hKP.1.eq_of_same_members L K (fun f => (full A L hA hl spec f).trans (hK f).symm) ▸ bound μ e hμ he hw idx
   · rintro ⟨space, index⟩ A hA
@@ -354,8 +350,8 @@ theoremₛ sc_sequences_iff_l (I) (hZF : M.Models ZF)
     {ω w w' c d X R Y S q} (hω)
     (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (image : M.PairMember I w w' q) : Sc_sequences_d I w X R ↔ Sc_sequences_d I w' Y S := by
-  have hx := hq.1.1.input_mem_of_pairMember image
-  have hy := hq.1.1.output_mem_of_pairMember image
+  chaseₛ as hx : M.mem w X
+  chaseₛ as hy : M.mem w' Y
   let ρ : Env (smdl_structure_l I (R := R) hm.2.1) 1 := ⟨fun _ => ⟨w, hx⟩, fun _ => ⟨w, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) hn.2.1) 1 := ⟨fun _ => ⟨w', hy⟩, fun _ => ⟨w', hy⟩⟩
   have transfer := smap_source_l I hZF hω hm hn hq sc_seq0_m sc_seq0_closed_l ρ η (fun _ => image)
@@ -370,31 +366,30 @@ theoremₛ Smap_d.sequences_l {ω c d X R Y S j A A' K K'}
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (theory : Sc_theory_d I ω Y S) (hωX)
     (hA : Rd_entry_d A A' j) (hK : Rd_entry_d K K' j) (space : Fseq_space_d I ω A K) : Fseq_space_d I ω A' K' := by
-  have hωj := hj.omega_l I hZF hω hX hY hm hn hωX
-  let φ : Formula 1 4 := .iff (.mem .newest (.bound 1))
-    (Formula.existsMem (.bound 3) (fn0_m .newest (.bound 3) (.bound 1)))
+  haveₛ hωj := hj.omega_l via []
+  let φ := set! (F y B u) ⟪F ∈ y ↔ ∃ A ∈ u, ⌜fn0_m⌝ₚ(A, B, F)⟫
   have tr := hj.forall_delta_l hZF hω hX hY hm hn φ
-    (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+    (by closedₛ)
     (.iff (.mem ..) (.existsMem _ (fn0_delta_l ..)))
-    ⟨Fin.cases K (Fin.cases A (fun _ => ω)), fun _ => ω⟩
-    ⟨Fin.cases K' (Fin.cases A' (fun _ => ω)), fun _ => ω⟩ (Fin.cases hK (Fin.cases hA (fun _ => hωj)))
+    { envₛ[K, A, ω] with free := fun _ => ω }
+    { envₛ[K', A', ω] with free := fun _ => ω } (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => (space f).trans (exists_congr fun n => and_congr_right fun _ =>
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩))
   intro f
   refine ⟨fun hf => ?_, fun ⟨n, hnω, fn⟩ => ?_⟩
-  · obtain_dep ⟨n, hnω, fn⟩ := (read f (hY K' (hj.1.1.output_mem_of_pairMember hK) f hf)).mp hf
+  · obtain_dep ⟨n, hnω, fn⟩ := (read f (hY K' (by chaseₛ) f hf)).mp hf
     exact ⟨n, hnω, by balance [fn0_function_l]⟩
   · have fn := fn0_of_function_l (ZF.modelsKP hZF) fn
-    exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (hj.1.1.output_mem_of_pairMember hωj)
-      (hY A' (hj.1.1.output_mem_of_pairMember hA)) hnω fn)).mpr ⟨n, hnω, fn⟩
+    exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (by chaseₛ)
+      (hY A' (by chaseₛ)) hnω fn)).mpr ⟨n, hnω, fn⟩
 
 theoremₛ Sc_sequences_d.small_l {ω c X R A K} (h : Sc_sequences_d I ω X R)
     (hω hX hm) (theory : Sc_theory_d I ω X R)
     (hωX hA) (hK : M.mem K X) (seq : Fseq_space_d I ω A K)
     (small : Sc_small_d X A) : Sc_small_d X K := by
-  obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l hZF hω hX hm theory hωX hA small
-  have algebra := theory.algebra_l I (ZF.modelsKP hZF) hX hm
+  obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := fillₛ sc_infinite_index_l via []
+  haveₛ algebra := theory.algebra_l via [ZF.modelsKP hZF]
   have read := (sc_sequences_mem_l I (ZF.modelsKP hZF) hω hX hm hωX algebra.pair algebra.union).mp h
   balance via [read.2 A K μ e hA hK hμ he seq hw idx]
 
@@ -404,28 +399,28 @@ theoremₛ sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H} (hω)
     {c R} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
     Sc_sequences_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H R := by
   let hZF := ZFC.models_zf_l hZFC
-  let J := kp_pair_l (ZF.modelsKP hZF)
-  have algebra := sc_h_algebra_l hZFC hω hχ hωχ hH
+  let J := I
+  haveₛ algebra := sc_h_algebra_l via []
   apply (sc_sequences_mem_l J (ZF.modelsKP hZF) hω (ZF.h_transitive_l J hZF hH) model
     (ZF.h_ordinal_l J hZF hχ.isLimitOrdinal hH hωχ) algebra.pair algebra.union).mpr
   refine ⟨fun _ => ZFC.h_fseq_l hZFC hω hχ hωχ hH, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
-  obtain_dep ⟨f, hf⟩ := ZF.fseq_ordinal_bound_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
+  obtainₛ f from fillₛ ZF.fseq_ordinal_bound_l via [idx.ordinal, idx.bound_l (ZF.modelsKP hZF)]
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hH hK
-    (hf.1.mono_target_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.h_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hZF hH μ hμ)), by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
+    (hf.1.mono_target_l I (ZF.h_transitive_l I hZF hH μ hμ)), by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
 
 theoremₛ sc_v_sequences_l {ω δ V} (hω) (hδ : M.IsLimitOrdinal δ)
     (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
-  have hωV := ZF.v_ordinal_mem_l I hZF hV hωδ
+  haveₛ hωV := ZF.v_ordinal_mem_l via []
   have un a (ha : M.mem a V) : ∃ p, M.mem p V ∧ M.IsUnionOf p a := by
     obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
-    obtainₛ p, hp := ⟪⋃a⟫
+    letₛ p := ⟪⋃a⟫
     exact ⟨p, v_subset_mem_l I hV (ZF.v_mem_l I hZF hY hV hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
   refine_balance [Iff.mpr, sc_sequences_mem_l, ZF.modelsKP, v_transitive_l, sc_v_pair_l]
   refine ⟨fun A hA => ?_, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
-  · obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω A
+  · obtainₛ K from ZF.fseq_space_exists_l I hZF hω A
     exact ⟨K, by balance [ZF.v_fseq_mem_l] , hK⟩
-  · obtain_dep ⟨q, hq⟩ := ZF.fseq_ordinal_bound_l I hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
+  · obtainₛ q from fillₛ ZF.fseq_ordinal_bound_l via [idx.ordinal, idx.bound_l (ZF.modelsKP hZF)]
     obtain_dep ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
     have hqV := v_relation_mem_l I hV hδ hY (fun p hp =>
       (fn0_of_function_l (ZF.modelsKP hZF) hq.1).1 p hp |>.elim fun a ha => ha.2.elim fun b hb =>
@@ -492,8 +487,7 @@ theoremₛ sc_small0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X A : Term d)
     Formula.satisfies ρ (sc_small0_m X A) ↔ Sc_small_d (X.eval ρ) (A.eval ρ) := by
   simp only [sc_small0_m, Formula.satisfies_existsMem_iff, sc_index_sat_l hKP,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨fun ⟨μ, hμ, f, hf, idx⟩ => ⟨μ, f, hμ, hf, idx⟩,
-    fun ⟨μ, f, hμ, hf, idx⟩ => ⟨μ, hμ, f, hf, idx⟩⟩
+  balance via []
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Sc_separation_d / sc_separation_m (ω X R) in M using I :=
@@ -515,8 +509,7 @@ set_predicate Sc_sequences0_formula_d / sc_sequences0_m (w X R) in M using I, sc
 theoremₛ sc_sequences0_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ w X R) :
     Formula.satisfies ρ (sc_sequences0_m w X R) ↔ Sc_sequences_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) := by
   rw [sc_sequences0_read_l I]
-  have row : Surface.sp_cons (w.eval ρ) Fin.elim0 = (fun _ : Fin 1 => w.eval ρ) :=
-    funext (Fin.cases rfl (fun i => Fin.elim0 i))
+  have row : Surface.sp_cons (w.eval ρ) Fin.elim0 = (fun _ : Fin 1 => w.eval ρ) := by rowₛ
   simp only [Sc_sequences0_formula_d, Sc_sequences_d, row]
 
 end YesMetaZFC.SetTheory.Internal

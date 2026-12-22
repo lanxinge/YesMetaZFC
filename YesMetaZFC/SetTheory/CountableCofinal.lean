@@ -21,7 +21,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
     ∃ γ F, M.IsCofinalSubset A γ ∧ M.MemberSubset γ β ∧ M.IsSetFunctionFromTo I F ω A ∧
       M.IsCofinalNondecreasingOrdinalSequence I F ω γ ∧
       ∀ i x, M.PairMember I i x F → M.mem a x := by
-  obtain ⟨G, hG⟩ := hA
+  obtainₛ G from hA
   obtain_dep ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
   have upper x y (hx : M.mem x A) (hy : M.mem y A) : ∃ z, M.mem z A ∧ M.mem x z ∧ M.mem y z := by
     rcases hβ.wellOrder.linear.compare x (hAβ x hx) y (hAβ y hy) with he | hxy | hyx
@@ -33,9 +33,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       exact ⟨z, hz, hxz, (hβ.mem (hAβ z hz)).transitive x hxz y hyx⟩
   let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push a).push g
   let θ : UnarySchema 4 := {
-    code := closedₛ .conj (.mem .newest (.bound 4)) (.conj (.mem (.bound 3) .newest)
-      (Formula.forallMem (.bound 1) (.forallE (.imp
-        (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 2)))))) }
+    code := closedₛ set! (z w R u v) ⟪z ∈ v ∧ u ∈ z ∧ ∀ x ∈ w, ∀ y, ⟨x, y⟩[𝒞] ∈ R → y ∈ z⟫ }
   have hθ i y : θ.denote (ρ.push i) y ↔ M.mem y A ∧ M.mem a y ∧
       ∀ j, M.mem j i → ∀ x, M.PairMember I j x g → M.mem x y := by
     simp only [schema_eval, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -50,9 +48,9 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       obtain_dep ⟨y, hy, hay⟩ := hn a ha
       exact ⟨y, (hθ e y).mpr ⟨hy, hay, fun j hj => (he j hj).elim⟩⟩
     · intro i hi ih j hij
-      obtain ⟨y, hy⟩ := ih
+      obtainₛ y from ih
       obtain_dep ⟨hyA, hay, hy⟩ := (hθ i y).mp hy
-      obtain_dep ⟨x, hx, hix⟩ := hg.2.2 i hi
+      chaseₛ [hg] at i as ⟨x, hx, hix⟩
       obtain_dep ⟨z, hz, hyz, hxz⟩ := upper y x hyA hx
       refine ⟨z, (hθ j z).mpr ⟨hz, (hβ.mem (hAβ z hz)).transitive y hyz a hay, fun k hk u hku => ?_⟩⟩
       rcases (hij k).mp hk with hk | hk
@@ -66,15 +64,15 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
     have he z : (⟨fun k => (e k).eval (((ρ.push i).push y).push z),
         (((ρ.push i).push y).push z).free⟩ : Env M 4) = ρ.push i := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))), rfl⟩
+      exact ⟨by rowₛ, rfl⟩
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, pred_sat_l M, he]
     rfl
   obtainₛ F, hF, hf := ⟪i ∈ ω ↦ y ∈ A | hψ(i, y)⟫ using I
   case total =>
     intro i hi
-    obtain ⟨C, hC⟩ := separation_exists_d hZF θ (ρ.push i) A
-    obtain ⟨y, hy⟩ := total i hi
+    obtainₛ C from separation_exists_d hZF θ (ρ.push i) A
+    obtainₛ y from total i hi
     obtain_dep ⟨z, hz, hmin⟩ := hβ.wellOrder.least C (fun x hx => hAβ x ((hC x).mp hx).1)
       ⟨y, (hC y).mpr ⟨((hθ i y).mp hy).1, hy⟩⟩
     refine ⟨z, ⟨((hC z).mp hz).2, fun x hx => ?_⟩⟩
@@ -93,22 +91,22 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       ⟨(bound hjy).1, (bound hjy).2.1, fun k hk z hkz => (bound hjy).2.2 k
         (((hω.isOrdinal (ZF.modelsKP hZF)).mem (hF.input_mem_of_pairMember hjy)).transitive i hij k hk) z hkz⟩
     exact (((hf i x).mp hix).2).2 y hiy
-  obtainₛ γ, hγ := ⟪⋃A⟫
+  letₛ γ := ⟪⋃A⟫
   have hγo := Structure.IsOrdinal.of_union (modelsKP hZF) hγ (fun x hx => hβ.mem (hAβ x hx))
   have hAγ x (hx : M.mem x A) : M.mem x γ := by
     balance via [hn x hx, hγ]
   have hγlim : M.IsLimitOrdinal γ := ⟨hγo, ⟨a, hAγ a ha⟩, fun x hx => by
-    chaseₛ⟩
+    balance via []⟩
   have cof x (hx : M.mem x γ) : ∃ i y, M.PairMember I i y F ∧ M.mem x y := by
     obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
-    obtain_dep ⟨i, hi, hyi⟩ := hG.1.2.2 y hy
+    chaseₛ [hG] at y as ⟨i, hi, hyi⟩
     obtain_dep ⟨j, hij, hj⟩ := hω.1.2 i hi
-    obtain_dep ⟨z, _, hjz⟩ := hF.2.2 j hj
+    chaseₛ [hF] at j as ⟨z, _, hjz⟩
     exact ⟨j, z, hjz, (hβ.mem (hAβ z (bound hjz).1)).transitive y
       ((bound hjz).2.2 i hij.predecessor_mem y (hgr y i hyi)) x hxy⟩
   have ord : M.IsOrdinalValuedSequence I F ω := ⟨⟨hω.isOrdinal (ZF.modelsKP hZF), hF.1, hF.2.1⟩,
     fun _ _ x hx => hβ.mem (hAβ x (hF.output_mem_of_pairMember hx))⟩
-  obtainₛ J, hJ := ⟪ranₛ(F)⟫
+  letₛ J := ⟪ranₛ(F)⟫
   have lim : M.IsUnionOf γ J := by
     intro x
     constructor
@@ -116,8 +114,8 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       obtain_dep ⟨i, y, hi, hxy⟩ := cof x hx
       exact ⟨y, (hJ y).mpr ⟨i, hi⟩, hxy⟩
     · rintro ⟨y, hy, hxy⟩
-      obtain ⟨i, hi⟩ := (hJ y).mp hy
-      exact (hγ x).mpr ⟨y, hF.output_mem_of_pairMember hi, hxy⟩
+      obtainₛ i from (hJ y).mp hy
+      balance via []
   refine_pack ⟨γ, F, ⟨hγlim, hAγ, hγ⟩, fun x hx => ?_, hF, ⟨hγlim, ⟨ord, ?_⟩, ⟨hγo, ord, J, hJ, lim⟩,
     fun _ _ x hx => hAγ x (hF.output_mem_of_pairMember hx)⟩, fun _ _ hx => (bound hx).2.1⟩
   · balance [hβ.transitive, hAβ] via [(hγ x).mp hx]

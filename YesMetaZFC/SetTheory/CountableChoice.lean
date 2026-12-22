@@ -39,27 +39,27 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
     obtain_dep ⟨i, hi, x, _, hux, _⟩ := (hD u).mp hu
     obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i hi
     obtain_dep ⟨y, hy, hjy⟩ := ht j hjω
-    obtain ⟨v, hv⟩ := I.total j y
+    obtainₛ v from I.total j y
     have hvD := (hD v).mpr ⟨j, hjω, y, hy, hv, hjy⟩
     refine ⟨v, hvD, (hs u v).mpr ⟨hu, hvD, ?_⟩⟩
     simpa only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_isSuccessor_iff] using! ⟨i, x, j, y, hux, hv, hji⟩)
   have coords : ∀ i, M.mem i ω → ∀ s, Rd_entry_d i s G → ∃ x, KPair_d M s i x := by
     apply hω.induction (fun i => ∀ s, Rd_entry_d i s G → ∃ x, KPair_d M s i x)
-    · obtainₛ C, hC := ⟪i ∈ ω | ∀ t, Rd_entry_d(i, t, G) → ∃ s, KPair_d(t, i, s)⟫
+    · letₛ C := ⟪i ∈ ω | ∀ t, Rd_entry_d(i, t, G) → ∃ s, KPair_d(t, i, s)⟫
       exact ⟨C, hC⟩
     · intro z he t hzt
       have ez := hZF.1.eq_of_same_members z o (fun x => iff_of_false (he x) (ho x))
       exact ⟨a, (hG.1.2 z t s hzt (hz z he)).symm ▸ ez.symm ▸ hsa⟩
     · intro i hi ih j hji t hjt
-      obtain_dep ⟨u, _, hiu⟩ := hG.2.2 i hi
+      chaseₛ [hG] at i as ⟨u, _, hiu⟩
       obtain ⟨x, hux⟩ := ih u hiu
       obtain_dep ⟨i', x', j', y, hux', hty, hji'⟩ := step u t (next i j u t hji hiu hjt)
       obtain ⟨rfl, rfl⟩ := I.injective hux hux'
       exact ⟨y, Structure.SuccessorOf.eq hZF.1 hji' hji ▸ hty⟩
   have val i x (hx : ∃ s, Rd_entry_d i s G ∧ KPair_d M s i x) : M.mem x X ∧ Rd_entry_d i x R := by
     obtain_dep ⟨t, hit, htx⟩ := hx
-    obtain_dep ⟨j, _, y, hy, hty, hjy⟩ := (hD t).mp (hG.output_mem_of_pairMember hit)
+    obtain_dep ⟨j, _, y, hy, hty, hjy⟩ := (hD t).mp (by chaseₛ)
     obtain ⟨rfl, rfl⟩ := I.injective htx hty
     exact ⟨hy, hjy⟩
   obtainₛ (via [hG.2.2, coords]) F, hf, spec :=
@@ -72,7 +72,7 @@ theoremₛ dc_uniformize_formula_l (hZF) {n} (φ : BinarySchema n) (ρ : Env M n
     {ω X} (hω hDC)
     (ht : ∀ i, M.mem i ω → ∃ x, M.mem x X ∧ φ.denote ρ i x) :
     ∃ F, Fn0_d ω X F ∧ ∀ i x, Rd_entry_d i x F → φ.denote ρ i x := by
-  obtainₛ W, hW := ⟪ω ∪ X⟫
+  letₛ W := ⟪ω ∪ X⟫
   obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ W
   obtain_dep ⟨F, hf, spec⟩ := dc_uniformize_l hZF hω hDC (fun i hi => (ht i hi).imp fun x hx =>
     ⟨hx.1, (hr i x).mpr ⟨(hW i).mpr (Or.inl hi), (hW x).mpr (Or.inr hx.1), hx.2⟩⟩)

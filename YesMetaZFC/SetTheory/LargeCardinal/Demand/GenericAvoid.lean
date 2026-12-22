@@ -77,7 +77,7 @@ theoremₛ Td_level_table_d.read_tracked_l
   subst q α
   obtain_dep ⟨v₀,k₀,a₀,b₀,code₀,key⟩ := (table.2 q₀ β).mp entry₀
   obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := (rd_quad_image_l e he code₀).unique_l code
-  exact_pack ⟨n₀,h₀,v₀,k₀,a₀,b₀,β,i,d,t,rfl,hn₀,nh,ki,iv,key,add,ft,control,weave⟩
+  balance via []
 
 end Ground
 
@@ -87,7 +87,7 @@ theoremₛ td_tracked_min_l {ω H K enum R Vc Rc α} (hα : M.IsOrdinal α)
     ∃ β, M.IsOrdinal β ∧ Td_tracked_d hM ω H K enum R Vc Rc β ∧
       ∀ γ, M.mem γ β → ¬ Td_tracked_d hM ω H K enum R Vc Rc γ := by
   let ρ : Env M 7 := ⟨fun i => [ω,H,K,enum,R,Vc,Rc].get i,fun _ => ω⟩
-  let φ : UnarySchema 7 := { code := closedₛ td_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  let φ : UnarySchema 7 := { code := closedₛ set! (α ω H K v R a b) ⟪⌜td_tracked_m⌝ₚ(ω, H, K, v, R, a, b, α)⟫ }
   have sat β : φ.denote ρ β ↔ Td_tracked_d hM ω H K enum R Vc Rc β := readₛ td_tracked_sat_l hM hM.1 ..
   obtain_dep ⟨β,hβ,state,least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β,hβ,(sat β).mp state,fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩
@@ -261,14 +261,14 @@ theoremₛ Td_setup_d.generic_dense_l {p}
   obtainₛ f₀, cut := ⟪g ↾ i⟫ using I
   have ff₀ := cut.isSetFunctionFromTo fg (setup.omega.transitive (ZF.modelsKP hZF) i hi)
   have kept x y (xy : Rd_entry_d x y f) : Rd_entry_d x y f₀ := by
-    have hx := fn.input_mem_of_pairMember xy
+    chaseₛ as hx : M.mem x n
     exact (cut.2 x y).mpr ⟨ni x hx,(fill.2 x y).mpr
       ⟨setup.omega.transitive (ZF.modelsKP hZF) n hn x hx,Or.inl ⟨hx,xy⟩⟩⟩
   obtain_dep ⟨C₀,hC₀,values,_⟩ := ZF.v_finite_function_l hZF setup.omega setup.limit setup.rank hwX hi ff₀
   -- 同时容纳全部条件值与本游戏的真实参数；固定 A 不被旧辅助图替代。
-  obtain_dep ⟨S₀,hS₀,pair₀⟩ := sc_v_pair_l (ZF.modelsKP hZF) setup.limit setup.rank s p.A hsX setup.letters
-  obtain_dep ⟨T₀,hT₀,pair₁⟩ := sc_v_pair_l (ZF.modelsKP hZF) setup.limit setup.rank S₀ τ hS₀
-    (ZF.v_ordinal_mem_l I hZF setup.rank hτδ)
+  obtain_dep ⟨S₀,hS₀,pair₀⟩ := fillₛ sc_v_pair_l .. setup.limit setup.rank s p.A hsX setup.letters
+  obtain_dep ⟨T₀,hT₀,pair₁⟩ := fillₛ sc_v_pair_l ..
+    setup.limit setup.rank S₀ τ hS₀ (ZF.v_ordinal_mem_l I hZF setup.rank hτδ)
   obtain_dep ⟨Z₀,hZ₀,cZ,tZ⟩ := v_joint_bound_l I setup.rank hC₀ hT₀
   obtain_dep ⟨χ,Z,hχ,hZ,zz⟩ := (ZF.v_unfold_l I hZF setup.rank Z₀).mp hZ₀
   have transZ := v_transitive_l I hZ
@@ -286,11 +286,11 @@ theoremₛ Td_setup_d.generic_dense_l {p}
     intro z hz
     obtain_dep ⟨j,y,pair⟩ := fn.1.1 z hz
     have jy : Rd_entry_d j y f := ⟨z,pair,hz⟩
-    obtain_dep ⟨z',cp,hz'⟩ := (old j y (ni j (fn.input_mem_of_pairMember jy))).mpr (kept j y jy)
+    obtain_dep ⟨z',cp,hz'⟩ := (old j y (ni j (by chaseₛ))).mpr (kept j y jy)
     exact (kpair_unique_l M hZF.1 pair cp).symm ▸ hz'
   have before j y (hj : M.mem j i) (jy : Rd_entry_d j y q) : M.mem y C :=
     ZF.v_mono_l I hZF hZ hC ((v_ordinal_l I hC).transitive χ above) y
-      (zz y (cZ y (values.output_mem_of_pairMember ((old j y hj).mp jy))))
+      (zz y (cZ y (by chaseₛ)))
   exact_pack ⟨κ,C,v,u,μ,A,d,H,m,V,P,r',i,q,hκ,hC,hv,move,hμ,hA,lower,hm,cv,full,first,last,groups,twice,
     (space q).mpr ⟨i',hi',fq⟩,sub,hEi,hi,value,before,legal⟩
 
@@ -315,7 +315,7 @@ theoremₛ td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
   let φ : UnarySchema 22 := {
     code := closedₛ[by
       apply td_dense_hit_fields_m_freeClosed
-      · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
+      · balance [a.values_closed_l]
       all_goals rfl] td_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22,φ,ρ,fun q => ?_⟩
@@ -345,7 +345,7 @@ theoremₛ Td_setup_d.generic_meet_l {p}
     (order : ∀ q r, Entry_d M q r Q ↔ M.mem q F ∧ M.mem r F ∧ M.MemberSubset r q)
     (generic : Generic_d M F Q F G) (hE : M.mem E p.ω) :
     ∃ q, G q ∧ Td_dense_hit_d hZF p ℓ s k N β a' b' a₀ b₀ E q := by
-  obtain_dep ⟨f,hf⟩ := generic.inhabited
+  obtainₛ f from generic.inhabited
   refine_balance [generic_pick_l hZF, td_dense_hit_defined_l]
   intro q hq
   obtain_dep ⟨κ,C,v,u,μ,A,d,H,m,V,P,r',i,q',hκ,hC,hv,move,hμ,hA,lower,hm,cv,full,first,last,
@@ -431,8 +431,7 @@ theoremₛ td_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
   obtainₛ C, union := ⟪p.ω ∪ R⟫
   let ρ : Env M 8 := ⟨fun i => [p.ω, p.e, p.c, p.b, p.δ, p.A, X, R].get i, fun _ => p.ω⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ .conj (.mem .newest (.bound 9))
-      (td_ready_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
+    code := closedₛ set! (h n ω e c b δ A X d) ⟪h ∈ d ∧ ⌜td_ready_m⌝ₚ(ω, e, c, b, δ, A, X, n, h)⟫ }
   have sat n h : φ.denote ρ n h ↔ M.mem h R ∧ Td_ready_d hZF p X n h := by
     have ready := td_ready_sat_l hZF ((ρ.push n).push h)
       (⟨.bound 2, .bound 3, .bound 3, .bound 5, .bound 4, .bound 6, .bound 7,
@@ -485,13 +484,13 @@ theoremₛ Td_ready_d.generic_step_l {p} {X F L G O σ R n m h}
   have hhF := ((control.legal h).mp ((control.positions h).mp hh).1).1
   have legalImage (a : M.Domain) := image_admit_l hM hN e hi he (a := a) setup.omega hw histories.1
     (fun s hs => ((histories.2 s).mp hs).1) hhF
-  obtain_dep ⟨a₀, ha₀, aux₀⟩ := setup.ready_move_l hZFC hd root ready
+  obtain_dep ⟨a₀, ha₀, aux₀⟩ := fillₛ setup.ready_move_l via []
   have current := ready
   obtain_dep ⟨_, l, z, hl, fh, div, _⟩ := current
   have admissible := histories.admit_l hM setup.omega hl ready.1 fh div ha₀ aux₀
   obtain_dep ⟨j, hj, ja₀⟩ := surj (e a₀) ((image_member_l e hi he).mpr ha₀)
-  obtain_dep ⟨i, a, h₁, w, h₂, l₂, y, ki, ga, h₁F, e₁, sw, h₂F, e₂, fh₂, own, tF, e₃⟩ := c.step (e h) x q t pair qt
-  have scan := c.least (e h) i ki ⟨j, e a₀, hj, ja₀, (legalImage a₀).mp admissible⟩
+  obtain_dep ⟨i, a, h₁, w, h₂, l₂, y, ki, ga, h₁F, e₁, sw, h₂F, e₂, fh₂, own, tF, e₃⟩ := fillₛ c.step via []
+  haveₛ scan := c.least .. ki ⟨j, e a₀, hj, ja₀, (legalImage a₀).mp admissible⟩
   obtain_dep ⟨a', ga', legal⟩ := scan.2.1
   have eq := (fn0_function_l (ZF.modelsKP hN) c.enumeration).1.2 i a' a ga' ga; subst a'
   obtain_dep ⟨a₁, ha₁, eq⟩ := (he X a).mp (c.enumeration.bound_l ga).2; subst a
@@ -575,7 +574,7 @@ theoremₛ Td_setup_d.generic_states_l {p} {X F L G O σ R a}
       exact (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 p.e p.e B).mp
         ((read p.e p.e).mpr ⟨control.root, setup.ready_empty_l hZFC⟩)
     · intro n hn ih m succ h mh
-      obtain_dep ⟨s, _, ns⟩ := run.1.2.1 n hn
+      chaseₛ [run.1] at n as ⟨s, _, ns⟩
       obtain_dep ⟨n₀, s₀, state, en, es⟩ := (image_entries_l e he rel n s).mp (ih s ns)
       subst n s
       obtain ⟨hs₀, ready⟩ := (read n₀ s₀).mp state
@@ -599,11 +598,11 @@ theoremₛ Td_setup_d.generic_round_l .. {X F L G O σ R a}
       Td_aux_d hM p n₀ h₀ a₀ ∧ Tg_event_d I p.c n₀ p.e t₀ a₀ ∧
       Rd_entry_d (e h₀) i K ∧ Rd_entry_d i (e a₀) g ∧ Cg_scan_d hN (e p.ω) (e L) g (e h₀) i ∧
       ∃ h₁ b, M.IsSetFunction I h₁ ∧ Td_answer_d hM p n₀ h₁ b ∧ Tg_event_d I p.c n₀ p.e h₁ a₀ ∧ Tg_event_d I p.c n₀ p.a t₀ b := by
-  obtain_dep ⟨h, _, nh⟩ := run.1.2.1 n hn
-  obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run n h nh
+  chaseₛ [run.1] at n as ⟨h, _, nh⟩
+  obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := fillₛ setup.generic_states_l via []
   subst n h
   obtain_dep ⟨m₀, succ, hm₀⟩ := setup.omega.1.2 n₀ ready.1
-  obtain_dep ⟨t, _, mt⟩ := run.1.2.1 (e m₀) ((image_member_l e hi he).mpr hm₀)
+  chaseₛ [run.1] at (e m₀) as ⟨t, _, mt⟩
   obtain_dep ⟨x, q, input, pair, qt⟩ := run.2.2 (e n₀) (e m₀) (e h₀) t
     (image_successor_l (hEN := hN.1) e hi he hM.1 succ) nh mt
   have hx : N.mem x (e p.A) := input.elim (fun h => (ff.bound_l h.2).2)
@@ -681,7 +680,7 @@ theoremₛ Td_setup_d.generic_indices_l {p} {X F L G O σ R a}
         Td_move_d a₀ ℓ k κ u ∧ M.mem κ p.δ ∧ Td_growth_d hM p.e p.c p.A n₀ h₀ κ B ∧
         Tg_event_d I p.c n₀ p.e t₀ a₀ ∧ Rd_entry_d n i E ∧ Rd_entry_d i (e a₀) g := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, a₀, i, en, succ, hn₀, nh, mt, fh₀, aux, event, ki, ga, _⟩ :=
-      setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run hn
+      (fillₛ setup.generic_round_l via [])
     obtain_dep ⟨ℓ, k, κ, u, _, _, _, _, _, _, B, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
       data, _, hκ, _, _, _, _, _, _, _, _, _, growth, _⟩ := aux
     exact_pack ⟨n₀, m₀, h₀, t₀, a₀, i, ℓ, k, κ, u, B, en, succ, hn₀, nh, mt, fh₀, data, hκ, growth,
@@ -716,7 +715,7 @@ theoremₛ Td_setup_d.generic_indices_l {p} {X F L G O σ R a}
       · have eq := sm.predecessor_eq hM.1 (setup.omega.members_areOrdinals (ZF.modelsKP hM) n₀ hn₀) sj; subst j
         obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three hn₀
         have eq := ev.unique_l hM (setup.omega.members_areOrdinals (ZF.modelsKP hM) p.c hc) fh₁ ev₀; subst b
-        exact (data.unique_l data₀).2.2.1 ▸ below
+        balance [data.unique_l]
     exact ek.symm ▸ el.symm ▸ (image_member_l e hi he).mpr lt
   have oδ : N.IsOrdinal (e p.δ) :=
     (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp setup.limit.1
@@ -725,8 +724,8 @@ theoremₛ Td_setup_d.generic_indices_l {p} {X F L G O σ R a}
     (fun x y z _ _ hz xy yz => (oδ.mem hz).transitive y yz x xy) (fun _ _ _ _ succ nk ml => next succ nk ml)
   have inj : N.IsSetInjectionFromTo J E (e p.ω) (e p.ω) := by
     refine ⟨ef, fun n m i ni mi => ?_⟩
-    obtain_dep ⟨κ, _, nk⟩ := pf.2.2 n (ef.input_mem_of_pairMember ni)
-    obtain_dep ⟨ν, _, ml⟩ := pf.2.2 m (ef.input_mem_of_pairMember mi)
+    chaseₛ [pf] at n as ⟨κ, _, nk⟩
+    chaseₛ [pf] at m as ⟨ν, _, ml⟩
     obtain_dep ⟨j, b, ℓ, k, u, nj, jb, data⟩ := ((pr n κ).mp nk).2
     have eq := ef.1.2 n j i nj ni; subst j
     have eq : ν = κ := align mi jb data ((pr m ν).mp ml).2; subst ν
@@ -784,8 +783,8 @@ theoremₛ Td_setup_d.generic_play_l {p} {X F L G O σ R a}
       exact ⟨(fn0_function_l (ZF.modelsKP hN) digits.1).1.1, fun i y =>
         ⟨fun iy => (hn i (digits.1.bound_l iy).1).elim, fun iy => (hn i iy.1).elim⟩⟩
     · intro n hn ih m succ t z mt dz
-      obtain_dep ⟨h, _, nh⟩ := run.1.2.1 n hn
-      obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run n h nh
+      chaseₛ [run.1] at n as ⟨h, _, nh⟩
+      obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := fillₛ setup.generic_states_l via [c, nh]
       subst n h
       obtain_dep ⟨m₀, sm, hm⟩ := setup.omega.1.2 n₀ ready.1
       have eq := (image_successor_l (hEN := hN.1) e hi he hZ.1 sm).eq hN.1 succ; subst m
@@ -793,18 +792,18 @@ theoremₛ Td_setup_d.generic_play_l {p} {X F L G O σ R a}
       obtain_dep ⟨hn₀, r, s, hr, fh, _, digits, _⟩ := saved
       have old := digits.image_l hZ hN e hi he setup.omega hc hn₀
         ⟨setup.omega.members_areOrdinals (ZF.modelsKP hZ) r hr, (fn0_function_l (ZF.modelsKP hZ) fh).1, (fn0_function_l (ZF.modelsKP hZ) fh).2.1⟩
-      have cut := ih (e h₀) (e s) nh old
+      haveₛ cut := ih via []
       obtain_dep ⟨x, q, input, pair, qt⟩ := run.2.2 (e n₀) (e m₀) (e h₀) t succ nh mt
       have hx : N.mem x (e p.A) := input.elim (fun h => (ff.bound_l h.2).2)
         (fun h => h.2.symm ▸ (image_member_l e hi he).mpr ha)
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, z₀, y, endt, hy, event, odd, _⟩ :=
         ready.generic_step_l hZFC hN e hi he setup hd root histories owner control hw c surj hh sm hx pair qt
-      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := c.step (e h₀) x q t pair qt
+      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := fillₛ c.step .. pair qt
       have sub : N.MemberSubset (e h₀) t := fun v hv => e₃.subset_l J v (e₂.subset_l J v (e₁.subset_l J v hv))
       obtain_dep ⟨_, _, ft⟩ := (c.space t).mp (run.1.bound_l mt).2
-      obtain_dep ⟨z', endz, dz'⟩ := old.append_l hN hw oc hn succ sub ft.1 hy event
+      obtain_dep ⟨z', endz, dz'⟩ := fillₛ old.append_l via [ft.1]
       have eq := dz'.unique_l hN dz; subst z'
-      obtain_dep ⟨v, _, nv⟩ := ff.2.1 (e n₀) hn
+      chaseₛ [ff] at (e n₀) as ⟨v, _, nv⟩
       have yv : y = v := by
         by_cases even : Gm_even_d J (e p.ω) (e n₀)
         · have xa : x = e a := input.elim (fun h => (h.1 even).elim) And.right
@@ -815,7 +814,7 @@ theoremₛ Td_setup_d.generic_play_l {p} {X F L G O σ R a}
       exact (ds_restrict_iff_l J (fn0_function_l (ZF.modelsKP hN) dz.1) fn.1).mpr
         (ds_append_sub_l J hN.1 (fn0_function_l (ZF.modelsKP hN) old.1) endz
           ((ds_restrict_iff_l J (fn0_function_l (ZF.modelsKP hN) old.1) fn.1).mp cut) (yv.symm ▸ nv))
-  exact fun n h z nh dz => all n (run.1.bound_l nh).1 h z nh dz
+  balance [run.1.bound_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -854,7 +853,7 @@ theoremₛ Td_setup_d.capture_threshold_l {p}
         Td_aux_d hM p n h a := by
   have fn := fn0_function_l (ZF.modelsKP hN) c.enumeration
   have hfn := fn0_function_l (ZF.modelsKP hN) run.1
-  obtain_dep ⟨E, inj, er, first⟩ := setup.generic_indices_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run
+  obtain_dep ⟨E, inj, er, first⟩ := fillₛ setup.generic_indices_l via []
   -- 界住旧轮及所需前缀以前的全部编号，首达该界的轮次必严格晚于二者。
   have max : ∃ d, M.mem d p.ω ∧ (M.mem ℓ d ∨ ℓ = d) ∧ (M.mem k d ∨ k = d) := by
     rcases (setup.omega.isOrdinal (ZF.modelsKP hM)).wellOrder.linear.compare ℓ hℓ k hk with eq | lt | gt
@@ -885,7 +884,7 @@ theoremₛ Td_setup_d.capture_threshold_l {p}
   have eqv := inj.1.1.2 (e n₀) v j nv ((er (e n₀) j).mpr ⟨hn, e h, nh, ki⟩); subst v
   obtain_dep ⟨j₀, hj₀, sj⟩ := setup.omega.exists_predecessor_of_mem_of_nonempty hM hn₀ ⟨ℓ, ln⟩
   obtain_dep ⟨j₁, m₁, h₁, t₁, a₃, v, ej, sm, _, jh, mt, _, aux₀, ev, kv, gv, _⟩ :=
-    setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run ((image_member_l e hi he).mpr hj₀)
+    (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr hj₀])
   have eqj := hi ej; subst j₁
   have eqm := sm.eq hM.1 sj; subst m₁
   have eqt := hi (hfn.1.2 (e n₀) (e t₁) (e h) mt nh); subst t₁
@@ -908,14 +907,14 @@ theoremₛ Td_setup_d.capture_threshold_l {p}
     obtain_dep ⟨j, div, z, code, hz⟩ := ev
     exact ⟨j, div, z, code, sub z hz⟩
   -- 历史包含保留旧请求和回答；真实对局一致性给出捕获所需的实数前缀。
-  obtain_dep ⟨n', h', en', eh', _, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run (e n₀) (e h) nh
+  obtain_dep ⟨n', h', en', eh', _, ready⟩ := fillₛ setup.generic_states_l via [c, nh]
   have eqn := hi en'; subst n'
   have eqh := hi eh'; subst h'
   obtain_dep ⟨_, z₀, z, hz₀, fh, div, digits, _⟩ := ready
   obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three hn₀
   have imageDigits := digits.image_l hM hN e hi he setup.omega hc hn₀
     ⟨setup.omega.members_areOrdinals (ZF.modelsKP hM) z₀ hz₀, (fn0_function_l (ZF.modelsKP hM) fh).1, (fn0_function_l (ZF.modelsKP hM) fh).2.1⟩
-  have real := setup.generic_play_l hN e hi he hZFC hd root histories owner control ha hw c surj ff values follows run (e n₀) (e h) (e z) nh imageDigits
+  haveₛ real := setup.generic_play_l via []
   have fs' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he (fn0_function_l (ZF.modelsKP hM) fs)
   have sz := ds_prefix_mono_l J fs' (fn0_function_l (ZF.modelsKP hN) imageDigits.1).1 cut real
     ((hw.members_areOrdinals (ZF.modelsKP hN) (e n₀) hn).transitive (e k) ((image_member_l e hi he).mpr kn))
@@ -988,8 +987,7 @@ theoremₛ Td_setup_d.generic_no_counter_l {p}
   -- 第一轮必为零节点重置，原两空图及同一 counter 空历史给出真实初始高度。
   have initial : Td_tracked_d hN (e p.ω) H K g (e Vlevel) Vc Rc (e p.ν) := by
     obtain_dep ⟨n,_,h,_,v,i,en,_,_,nh,_,_,aux,_,ki,iv,_⟩ :=
-      setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run
-        ((image_member_l e hi he).mpr heω)
+      (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr heω])
     have eq := hi en
     subst n
     have saved := aux
@@ -1001,10 +999,9 @@ theoremₛ Td_setup_d.generic_no_counter_l {p}
       ⟨(image_member_l e hi he).mp (c.enumeration.bound_l iv).2,heω,
         (fun x hx => (setup.empty x hx).elim),(fun x hx => (setup.empty x hx).elim),
         emptyFn U₁,emptyFn U₂,Or.inr rfl,ℓ,κ,u,data,hκ,by balance [setup.level_reset_l]⟩
-    exact table.track_l hM hN e he heω nh ki iv key
-      ((ZF.ordinalAddition_zero_iff hN J empty).mpr rfl) emptyCounter counterControl.root emptyWeave
-  obtain_dep ⟨α,_,tracked,least⟩ := td_tracked_min_l hN
-    ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)) initial
+    exact fillₛ table.track_l via [(ZF.ordinalAddition_zero_iff hN J empty).mpr rfl, counterControl.root]
+  obtain_dep ⟨α,_,tracked,least⟩ := fillₛ td_tracked_min_l via
+    [(image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)]
   obtain_dep ⟨n,h,v,k,a₀,b₀,α₀,i,dc,tc,eα,hn,nh,ki,iv,key,addc,ftc,tcR,woven⟩ :=
     table.read_tracked_l hM hN e he run.1 tracked
   subst α
@@ -1015,8 +1012,7 @@ theoremₛ Td_setup_d.generic_no_counter_l {p}
   have arity : Td_arity_d I k d₀ q₀ N₀ m₀ := ⟨add,sq,sN,sm₀⟩
   -- 按同一辅助历史、最小编号和枚举值识别该轮，随后读取原任意回答。
   obtain_dep ⟨n',m,h',hNext,v',i',en,sm,_,nh',mh,_,aux,ev,ki',iv',_,h₁,w₁,fh₁,answer,ae,be⟩ :=
-    setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run
-      ((image_member_l e hi he).mpr hn)
+    (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr hn])
   have eq := hi en
   subst n'
   have eq := hi (histFn.1.2 (e n) (e h') (e h) nh' nh)
@@ -1027,8 +1023,7 @@ theoremₛ Td_setup_d.generic_no_counter_l {p}
   subst v'
   obtain_dep ⟨θ,B₁,U₃,D₃,w,η₁,Y₁,c₁,R₁,r₁,pending,β,norm,ψ,pair,hθδ,hθ,hB₁,constants₁,pool₁,
     hη₁,hY₁,model₁,type₁,first₁,point,heightPoint,pendingTruth,bound,height,below,record,perm,points⟩ :=
-    setup.level_reply_l hZFC hn fh₁ ae aux answer data arity hY₀ hη₀ model₀ hB₀ constants₀ type₀
-      first₀ groups₀ fa fb tree alphabet chosen
+    (fillₛ setup.level_reply_l via [])
   -- 同一扩张反策略实际回复 pending；只回收有限三图与回复字母。
   obtain_dep ⟨_,z,cp,letter⟩ := pendingTruth
   have hz := (alphabet.1 z).mpr letter
@@ -1062,7 +1057,6 @@ theoremₛ Td_setup_d.generic_no_counter_l {p}
     ⟨(image_member_l e hi he).mp (c.enumeration.bound_l iv₁).2,hk₁,labels.1,labels.2,fa₁,fb₁,
       Or.inl hβν,n,κ₁,u₁,target.2.2.1,target.1,target.level_l hM⟩
   exact least (e β) ((image_member_l e hi he).mpr below)
-    (table.track_l hM hN e he hn₁ nh₁ ki₁ iv₁ nextKey
-      (image_nat_add_l hM hN e hi he setup.omega hk₁ add₁) ft₂ tc₂R weave₂)
+    (fillₛ table.track_l via [image_nat_add_l hM hN e hi he setup.omega hk₁ add₁])
 
 end YesMetaZFC.SetTheory.LargeCardinal

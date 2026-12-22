@@ -17,11 +17,11 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def Included (left right : 𝒩.Carrier .set) : Prop :=
   ∀ row, mem 𝒩 row left → mem 𝒩 row right
 
-noncomputable def Closed (step : FormulaTemplate.Binary) (trace : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ Closed (step : FormulaTemplate.Binary) (trace : 𝒩.Carrier .set) : Prop :=
   ∀ row, mem 𝒩 row trace →
     step.body.satisfies (templateEnv (.cons row (.cons trace .nil)))
 
-noncomputable def Monotone (step : FormulaTemplate.Binary) : Prop :=
+noncomputable defₛ Monotone (step) : Prop :=
   ∀ {left right : 𝒩.Carrier .set}, Included left right →
     ∀ row, step.body.satisfies (templateEnv (.cons row (.cons left .nil))) →
       step.body.satisfies (templateEnv (.cons row (.cons right .nil)))
@@ -40,15 +40,15 @@ theoremₛ checked_monotone (rules) (localCondition : FormulaTemplate.Unary) :
     Monotone (𝒩 := 𝒩) (ObjectCheckedTrace.step rules localCondition) := by
   intro left right hSubset row hRow
   change ((ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons left .nil))) ∧
-    (localCondition (.fvar .here)).satisfies (templateEnv (.cons row (.cons left .nil)))) at hRow
+    (localCondition vₘ[.here]).satisfies (templateEnv (.cons row (.cons left .nil)))) at hRow
   change _ ∧ _
   refine ⟨horn_monotone rules hSubset row hRow.1, ?_⟩
   exact (unary_satisfies localCondition _ _).mpr
     ((unary_satisfies localCondition (templateEnv (.cons row (.cons left .nil)))
-      (.fvar .here)).mp hRow.2)
+      vₘ[.here]).mp hRow.2)
 
 /-- 并集保留两侧的闭包。 -/
-theoremₛ closed_union (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
+theoremₛ closed_union (step) (hMono : Monotone (𝒩 := 𝒩) step)
     {left right joined}
     (hJoined : ∀ row, mem 𝒩 row joined ↔ mem 𝒩 row left ∨ mem 𝒩 row right)
     (hLeft : Closed step left) (hRight : Closed step right) : Closed step joined := by
@@ -69,7 +69,7 @@ theoremₛ closed_insert (step hMono)
   apply hMono hSubset
   rcases (hExtended point).mp hp with rfl | h
   · exact hRow
-  · exact hTrace point h
+  · balance [hTrace]
 
 end YesMetaZFC.Automation.ObjectTrace
 

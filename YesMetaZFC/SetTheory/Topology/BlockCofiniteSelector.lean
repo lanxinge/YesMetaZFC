@@ -52,27 +52,27 @@ theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.
       Fe_orth_d I ω U e := by
     by_cases old : ∃ j, M.PairMember I j e f
     · obtain ⟨j, je⟩ := old
-      obtain ⟨n, nj, nw⟩ := hw.1.2 j (ff.1.input_mem_of_pairMember je)
+      obtain ⟨n, nj, nw⟩ := hw.1.2 j (by chaseₛ)
       obtainₛ O, emp := ⟪∅[M]⟫
       refine ⟨n, nw, fun i U iu ni => ⟨O, ZF.finite_empty_l I h hw emp, fun x xu xe => ?_⟩⟩
-      have ji : M.mem j i := ((wo.compare_eq_l h.1 (ff.1.input_mem_of_pairMember je) (df.input_mem_of_pairMember iu)).resolve_left
+      have ji : M.mem j i := ((wo.compare_eq_l h.1 (by chaseₛ) (df.input_mem_of_pairMember iu)).resolve_left
         (fun eq => ni (eq ▸ nj.predecessor_mem))).resolve_right (fun ij => ni ((nj i).mpr (Or.inl ij)))
       exact (disjoint j i e U ji je iu x xu xe).elim
     · obtain ⟨z, _, zw⟩ := hw.1.1
       refine ⟨z, zw, fun i U iu _ => ?_⟩
-      obtain ⟨A, ae, ia⟩ := ff.1.2.2 i (df.input_mem_of_pairMember iu)
+      chaseₛ [ff] at i as ⟨A, ae, ia⟩
       obtain ⟨F, fin, orth⟩ := ad.2 A ae e ee (fun eq => old ⟨i, eq ▸ ia⟩)
       exact ⟨F, fin, fun x xu => orth x ((rows i A U ia iu).1 x xu)⟩
-  obtain ⟨g, gn, cut⟩ := fe_diag_bound_l I h hw hP hN df hb bc.1 ab small
+  obtain ⟨g, gn, cut⟩ := fillₛ fe_diag_bound_l via [bc.1]
   have gf := (hN g).mp gn
   let φ : BinarySchema 4 := {code := closedₛ (bl_tail_cut_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C |>.push D |>.push g
   have sat i k : φ.denote ρ i k ↔ Bl_tail_cut_d I ω C D g i k := readₛ bl_tail_cut_sat_l I ..
   obtain ⟨q, qf, qr⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := ω) (fun i iw => by
-    obtain ⟨A, _, ia⟩ := ff.1.2.2 i iw
-    obtain ⟨U, _, iu⟩ := df.2.2 i iw
-    obtain ⟨u, uw, gu⟩ := gf.2.2 i iw
+    chaseₛ [ff] at i as ⟨A, _, ia⟩
+    chaseₛ [df] at i as ⟨U, _, iu⟩
+    chaseₛ [gf] at i as ⟨u, uw, gu⟩
     obtain ⟨V, vf, sub⟩ := (rows i A U ia iu).2
     obtainₛ F, fv := ⟪V ∪ u⟫
     have fin := ZF.finite_union_l I h hw vf ⟨u, uw, ZF.exists_inclusionInjection h I (fun _ => id)⟩ fv
@@ -88,7 +88,7 @@ theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.
       fun xu => nx ((fv x).mpr (Or.inr xu)), B, mb, xb⟩)
   have ready {i k} (ik : M.PairMember I i k q) := (sat i k).mp (qr i k ik)
   obtain ⟨z, empty, zw⟩ := hw.1.1
-  obtain ⟨t, tw, zt⟩ := qf.2.2 z zw
+  chaseₛ [qf] at z as ⟨t, tw, zt⟩
   obtainₛ J, tail := ⟪m ∈ ω | m ∉ t⟫
   let χ : BinarySchema 4 := {code := closedₛ (bl_tail_select_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -100,8 +100,8 @@ theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.
     obtainₛ S, ss := ⟪i ∈ p | Bl_diag_fit_d(q, m, i)⟫ using I
     have elig i : M.mem i S ↔ Bl_diag_fit_d I q m i := by
       refine (ss i).trans ⟨fun h => h.2, fun ⟨k, ik, mk⟩ => ⟨?_, ⟨k, ik, mk⟩⟩⟩
-      have iw := qf.input_mem_of_pairMember ik
-      have kw := qf.output_mem_of_pairMember ik
+      chaseₛ as iw : M.mem i ω
+      chaseₛ as kw : M.mem k ω
       have nok := (ready ik).1
       rcases wo.compare_eq_l h.1 iw mw with eq | im | mi
       · exact eq.symm ▸ pm.predecessor_mem
@@ -119,7 +119,7 @@ theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.
     refine ⟨x, (blocks.2.1 m B mb).1 x xB, (view m x).mpr ⟨i, U, b, ⟨k, ik, mk⟩, ?_, iu, gb, xu, xb, B, mb, xB⟩⟩
     intro j hj ij
     rcases max j ((elig j).mpr hj) with ji | eq
-    · exact KP.mem_irrefl_d K i ((wo.mem (qf.input_mem_of_pairMember ik)).transitive j ji i ij)
+    · exact KP.mem_irrefl_d K i ((wo.mem (by chaseₛ)).transitive j ji i ij)
     · exact KP.mem_irrefl_d K i (eq ▸ ij))
   have sel : Bl_selector_d I ω C J v := ⟨vf, fun m x mx => by
     obtain ⟨_, _, _, _, _, _, _, _, _, point⟩ := (view m x).mp (vr m x mx)
@@ -131,18 +131,18 @@ theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.
     obtain ⟨r, rw, nr, tr⟩ := join nw tw
     have rj := (tail r).mpr ⟨rw, fun rt => KP.mem_irrefl_d K r (tr r rt)⟩
     balance [KP.mem_irrefl_d, nr, sub]
-  obtain ⟨rb, rw, _⟩ := bl_selector_bij_l I blocks sel rr
+  obtain ⟨rb, rw, _⟩ := fillₛ bl_selector_bij_l via []
   refine ⟨t, J, v, R, tw, tail, sel, rr, ⟨rw, fun ⟨n, nw, r, ri⟩ =>
     ji ⟨n, nw, ZF.exists_compositionInjection h I rb.1 ri⟩⟩, fun e ee => ?_⟩
   obtain ⟨n, nw, orth⟩ := late e ee
   obtain ⟨n', nw', bound⟩ := cut e ee
   obtain ⟨u, uw, nu, n'u⟩ := join nw nw'
-  obtain ⟨k, kw, uk⟩ := qf.2.2 u uw
+  chaseₛ [qf] at u as ⟨k, kw, uk⟩
   obtain ⟨W, wf, earlier⟩ := fe_prefix_range_l I h hw kw vf
   exact ⟨W, wf, fun x xr xe => by
     obtain ⟨m, mx⟩ := (rr x).mp xr
     by_cases mk : M.mem m k
-    · exact (earlier x).mpr ⟨m, mk, mx⟩
+    · balance via []
     · obtain ⟨i, U, b', fits, maximal, iu, ib, xu, xb, _⟩ := (view m x).mp (vr m x mx)
       have ui : ¬ M.mem i u := maximal u ⟨k, uk, mk⟩
       exact (xb (bound i U b' (fun hi => ui (n'u i hi)) iu ib (orth i U iu (fun hi => ui (nu i hi))) x xu xe)).elim⟩

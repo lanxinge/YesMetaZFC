@@ -37,7 +37,7 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I f ω X) (hz : ∀ z, (∀ x, ¬ M.mem x z) → M.mem z X)
     (closed : ∀ p x q, M.mem p X → M.mem x X → I.Codes q p x → M.mem q X) :
     ∃ H, Fs_trace_d I ω X f H := by
-  obtainₛ S, hS := ⟪ω × X⟫ using I
+  letₛ S := ⟪ω × X⟫ using I
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   let φ : BinarySchema 1 := { code := closedₛ fs_next_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   have read a b : φ.denote ρ a b ↔ ∃ i p j q x,
@@ -47,7 +47,7 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   case value =>
     intro a ha
     obtain_dep ⟨i, hi, p, hp, code⟩ := (hS a).mp ha
-    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨x, hx, hix⟩
     obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
     obtain_dep ⟨q, cq⟩ := I.total p x
     obtain_dep ⟨b, cb⟩ := I.total j q
@@ -57,7 +57,7 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
     obtain ⟨rfl, rfl⟩ := I.injective ca' code
     obtain rfl := Structure.SuccessorOf.eq hZF.1 sj' succ
     obtain rfl := hf.1.2 _ x' x fx' hix
-    exact I.unique cb (I.unique cq' cq ▸ cc)
+    balance [I.unique]
   obtain_dep ⟨z, ez, hzω⟩ := hω.1.1
   obtain_dep ⟨a, ca⟩ := I.total z z
   obtain_dep ⟨G, hG, zero, step⟩ := ZFC.iterate_l I hZF hω hF ((hS a).mpr ⟨z, hzω, z, hz z ez, ca⟩)
@@ -71,13 +71,13 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_exists_iff, I.satisfies_code_iff]; rfl
   have aligned : ∀ k, M.mem k ω → ∀ s, M.PairMember I k s G → ∃ p, I.Codes s k p := by
     apply hω.induction
-    · obtainₛ C, hC := ⟪k ∈ ω | index(k)⟫
+    · letₛ C := ⟪k ∈ ω | index(k)⟫
       exact ⟨C, hC⟩
     · intro e he s hs
       have eq := hZF.1.eq_of_same_members z e (fun x => iff_of_false (ez x) (he x))
       chaseₛ
     · intro i hi ih j succ t ht
-      obtain_dep ⟨s, _, hs⟩ := hG.2.2 i hi
+      chaseₛ [hG] at i as ⟨s, _, hs⟩
       obtain_dep ⟨p, cs⟩ := ih s hs
       obtain_dep ⟨i', p', j', q, x, cs', sj, _, _, ct⟩ := next succ hs ht
       obtain_dep ⟨ei, ep⟩ := I.injective cs' cs
@@ -91,19 +91,19 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   obtainₛ (point) H, hH, ph := ⟪k ∈ ω ↦ p ∈ X | project(k, p)⟫ using I
   case value =>
     intro k hk
-    obtain_dep ⟨s, _, hs⟩ := hG.2.2 k hk
+    chaseₛ [hG] at k as ⟨s, _, hs⟩
     obtain_dep ⟨p, cp⟩ := aligned k hk s hs
     refine ⟨p, ?_, ⟨s, hs, cp⟩, ?_⟩
-    · obtain_dep ⟨i, _, q, hq, cq⟩ := (hS s).mp (hG.output_mem_of_pairMember hs)
-      exact (I.injective cq cp).2 ▸ hq
+    · obtain_dep ⟨i, _, q, hq, cq⟩ := (hS s).mp (by chaseₛ)
+      balance [I.injective]
     · intro q hq
       obtain_dep ⟨t, ht, ct⟩ := hq
       have eq := hG.1.2 k t s ht hs
-      exact (I.injective cp (eq ▸ ct)).2
+      balance [I.injective]
   refine ⟨H, hH, ?_, ?_⟩
   · intro e he
     have eq := hZF.1.eq_of_same_members z e (fun x => iff_of_false (ez x) (he x))
-    exact (ph e e).mpr ⟨eq ▸ hzω, ⟨a, zero e he, eq ▸ ca⟩⟩
+    balance via []
   · intro i j p q x succ hp hq hx
     obtain_dep ⟨s, hs, cs⟩ := ((ph i p).mp hp).2
     obtain_dep ⟨t, ht, ct⟩ := ((ph j q).mp hq).2
@@ -142,10 +142,10 @@ theoremₛ Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q} (hω : M
       exact ⟨fun _ i _ hi => (hz i hi).elim, fun _ =>
         (h.1.1.2 z p z hp (h.2.1 z hz)).trans (k.1.1.2 z z q (k.2.1 z hz) hq)⟩
     · intro i hi ih j succ p q hp hq
-      obtain_dep ⟨a, _, ha⟩ := h.1.2.2 i hi
-      obtain_dep ⟨b, _, hb⟩ := k.1.2.2 i hi
-      obtain_dep ⟨x, _, hx⟩ := hf.2.2 i hi
-      obtain_dep ⟨y, _, hy⟩ := hg.2.2 i hi
+      chaseₛ [h.1] at i as ⟨a, _, ha⟩
+      chaseₛ [k.1] at i as ⟨b, _, hb⟩
+      chaseₛ [hf] at i as ⟨x, _, hx⟩
+      chaseₛ [hg] at i as ⟨y, _, hy⟩
       have cp := h.2.2 i j a p x succ ha hp hx
       have cq := k.2.2 i j b q y succ hb hq hy
       constructor
@@ -160,7 +160,7 @@ theoremₛ Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q} (hω : M
       · intro agree
         have ab := (ih a b ha hb).mpr (fun t z ht => agree t z ((succ t).mpr (Or.inl ht)))
         have xy := hg.1.2 i x y ((agree i x succ.predecessor_mem).mp hx) hy
-        exact I.unique cp (ab.symm ▸ xy.symm ▸ cq)
+        balance [I.unique]
   balance [all]
 
 set_predicate Fs_code_d / fs_code_m (ω X f n p) in M using I :=
@@ -180,14 +180,14 @@ theoremₛ Fs_code_d.prefix_l (hZF) {ω X f g n p q} (hω hf hg)
   balance [hH.prefix_l, hH.1.input_mem_of_pairMember]
 
 theoremₛ Fs_code_d.bound_l {ω X f n p} (h) : M.mem n ω ∧ M.mem p X :=
-  h.elim fun _ h => ⟨h.1.1.input_mem_of_pairMember h.2, h.1.1.output_mem_of_pairMember h.2⟩
+  h.elim fun _ h => ⟨by chaseₛ [h.1.1] , by chaseₛ [h.1.1]⟩
 
 theoremₛ Fs_code_d.transport_l (hZF) {ω X f g G n p} (hω hf hg)
     (trace : Fs_trace_d I ω X g G) (h) (agree : Senv_agree_d I n f g) :
     Fs_code_d I ω X g n p := by
-  obtain_dep ⟨q, _, hq⟩ := trace.1.2.2 n (h.bound_l I).1
+  chaseₛ [trace.1, (h.bound_l I).1] at n as ⟨q, _, hq⟩
   have code : Fs_code_d I ω X g n q := ⟨G, trace, hq⟩
-  exact ((h.prefix_l I hZF hω hf hg code).mpr agree).symm ▸ code
+  balance [h.prefix_l]
 
 end YesMetaZFC.SetTheory
 end _merged_1_Finite

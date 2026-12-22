@@ -33,7 +33,7 @@ include t ce fix
 theoremₛ contains_l : M.MemberSubset θ t.U := by
   intro i it
   obtain_dep ⟨u,ue,iu⟩ := ce.2 i it
-  exact t.iso.transitive u (t.map.inject.1.output_mem_of_pairMember (fix u ue)) i iu
+  exact t.iso.transitive u (by chaseₛ [t.map.inject.1]) i iu
 
 theoremₛ into_l (ot : M.IsOrdinal θ) (xt : M.mem x θ) (xy : Rd_entry_d x y t.g) : M.mem y θ := by
   obtain_dep ⟨u,ue,xu⟩ := ce.2 x xt
@@ -58,19 +58,19 @@ theoremₛ under_l {s : Dj_site_m t} (u : Dj_val_m s) (low : u.on_d fun x => M.m
     ((st.ordinal.mem it).transitive b bi x (bound _ _ lx (small _ lx))))
 
 theoremₛ endpoint_l (inW : M.mem θ W) : Rd_entry_d θ θ t.g := by
-  obtain_dep ⟨b,_,tb⟩ := t.map.inject.1.2.2 θ inW
+  chaseₛ [t.map.inject] at θ as ⟨b,_,tb⟩
   have le := t.map.ordinal_le_l Z (ja_value_trans_l K t.family.level) tb st.ordinal
   have back : M.MemberSubset b θ := by
     intro z zb
     obtain_dep ⟨s,f,fw,out⟩ := t.onto_l Z
-      (t.iso.transitive b (t.map.inject.1.output_mem_of_pairMember tb) z zb)
+      (t.iso.transitive b (by chaseₛ [t.map.inject.1]) z zb)
     let u : Dj_val_m s := ⟨f,z,fw,out⟩
     exact t.under_l Z st et sub ce fix u (u.below_l Z tb zb)
   have eq := Z.1.eq_of_same_members b θ fun z => ⟨back z,le z⟩
   exact eq ▸ tb
 
 include tw in
-theoremₛ height_l (out : ¬ M.mem θ W) : Ra_height_d θ t.U := by
+theoremₛ height_l (out) : Ra_height_d θ t.U := by
   have source := dj_ordinal_section_l k st.ordinal (ja_value_trans_l K t.family.level) tw out
   intro z
   refine ⟨fun zt => ⟨t.contains_l Z ce fix z zt,st.ordinal.mem zt⟩,?_⟩

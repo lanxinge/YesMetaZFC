@@ -49,14 +49,13 @@ theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
       Forces_d M B R z fn_body_m (fn_env_l t w v) p :=
     (hA v).trans (and_congr_right fun _ => forall_congr' fun p =>
       imp_congr_right fun _ => imp_congr_right fun _ =>
-        forces_env_l hZF.1 fn_body_m fn_body_closed_l _ (fn_env_l t w v)
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p)
+        forces_env_l hZF.1 fn_body_m fn_body_closed_l _ (fn_env_l t w v) (by rowₛ) p)
   refine_pack ⟨t, w, P, a, f, s, W, A, ht, hw, product, ha, fn, hs, pool,
     (family s).mpr ⟨pool.right, fallback⟩, family, ?_⟩
   intro U generic d x y td wx fy
   let E := extension_l M hZF B R z U
   have hE : E.Models ZF := by balance [preserves_zf_l]
-  obtain_dep ⟨p, hp⟩ := generic.inhabited
+  obtainₛ p from generic.inhabited
   obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O hZF generic (generic.upward p b hp hb (top p (generic.proper p hp).1))
   have dt := qval_unique_l (checks D t ht) td
   have xw := qval_unique_l (checks X w hw) wx
@@ -70,18 +69,18 @@ theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
   obtain_dep ⟨q, _, hq, _, qy⟩ := normalize_name_l O hZF generic hull.closed hull.left vy (checks P a ha) subset
   have qW : M.mem q W := (bounds q).mpr (fun p hp => by
     obtain_dep ⟨v, r, hv, hr, pair⟩ := hq p hp
-    exact ⟨v, r, pair, hv, hr⟩)
+    balance via [])
   have values : Env_val_d hZF (fn_env_l t w q) (fn_env_l d x y) := by
     intro v; cases v with
     | free _ => exact wx
-    | bound i => exact Fin.cases qy (Fin.cases td (fun _ => wx)) i
+    | bound i => revert i; rowₛ
   have truth : Formula.satisfies (fn_env_l d x y) fn_body_m :=
     (Formula.satisfies_isFunctionFromTo_iff
       (kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hE))) hE.1 _ _ _ _).mpr fy
-  obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic fn_body_m fn_body_closed_l _ _ values).mpr truth
+  obtain_dep ⟨p, hp, forced⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l]).mpr truth
   let ρ : Env M 2 := (⟨fun _ => w, fun _ => w⟩ : Env M 1).push t
   let φ : UnarySchema 2 := { code := closedₛ[fn_body_closed_l] fn_body_m }
-  obtain_dep ⟨v, vW, all, eq⟩ := name_pool_patch_l O hZF φ ρ (Fin.cases nt (fun _ => nw))
+  obtain_dep ⟨v, vW, all, eq⟩ := name_pool_patch_l O hZF φ ρ (by rowₛ)
     pool qW pool.right fallback
   obtain_dep ⟨v', vv'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B v from ⟨W, vW, pool.closed⟩)
   have same : v' = y := (qval_eq_l O hZF generic vv' qy).mp ⟨p, hp, eq p (generic.proper p hp).1 forced⟩

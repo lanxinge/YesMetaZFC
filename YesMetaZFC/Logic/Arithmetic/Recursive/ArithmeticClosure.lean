@@ -9,10 +9,10 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-noncomputable def EnumClosed_d (F : (Nat → Bool) → Prop) : Prop :=
+noncomputable defₛ EnumClosed_d (F : (Nat → Bool) → Prop) : Prop :=
   ∀ X, F X → ∀ P : Nat → Prop, Ce_d X P → Family_d F P
 
-noncomputable def JumpClosed_d (F : (Nat → Bool) → Prop) : Prop :=
+noncomputable defₛ JumpClosed_d (F) : Prop :=
   ∀ X, F X → Family_d F (Jump.jump_d X)
 
 variable {F : (Nat → Bool) → Prop} {P Q R : Nat → Prop}

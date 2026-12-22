@@ -70,7 +70,7 @@ theoremₛ realize_l {u} (cu : Ra_calc_d W P n u) :
   have sub := (ja_step_spec_l K t.step).2.1
   have iw := (t.base_l Z).trans v vw
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ ra_section_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)
+    code := closedₛ set! (i y W F x) ⟪⌜ra_section_m⌝ₚ(W, F, x, i, y)⟫
     delta0 := deltaₛ ra_section_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => p)),fun _ => W⟩
   have read i y : φ.denote ρ y i ↔ Ra_section_d W F p i y := readₛ ra_section_sat_l Z.1 ..
@@ -78,10 +78,10 @@ theoremₛ realize_l {u} (cu : Ra_calc_d W P n u) :
     (Fin.cases (t.inside_l Z) (Fin.cases (t.mem_l Z nf) (fun _ => sub p pw))) (by
       intro i iv
       obtain_dep ⟨_,_,_,e⟩ := run i (iw i iv)
-      exact ⟨u i,(fn.bound_l e).2,(read i _).mpr (run i (iw i iv))⟩)
+      chaseₛ)
   have apply i y h := (read i y).mp (rows i y h)
   refine ⟨f,(s f).mpr ⟨fy,F,nf,p,pw,apply⟩,ff,fun i iv => ?_⟩
-  obtain_dep ⟨y,_,iy⟩ := ff.2.1 i iv
+  chaseₛ [ff] at i as ⟨y,_,iy⟩
   obtain_dep ⟨_,_,pair,edge⟩ := apply i y iy
   exact ((Ra_section_d.read_l k fn pair edge).mp (run i (iw i iv))).symm ▸ iy
 

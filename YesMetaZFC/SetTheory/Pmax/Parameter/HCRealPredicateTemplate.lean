@@ -92,8 +92,8 @@ private theoremₛ kc_pair_cells_closed_l .. (f g b i j k hf hg hb hi hj hk) : (
 theoremₛ kc_pair_row_closed_l .. (f g b e p q k hf hg hb he) (hp : p.freeSupport = [])
     (hq : q.freeSupport = []) (hk) : (kc_pair_row_m f g b e p q k).FreeClosed := by
   refine kc_some_closed_l _ _ hf (kc_some_closed_l _ _ (by simpa using hf) ⟨?_,?_,?_⟩)
-  · simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,he,hp]
-  · simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,he,hq]
+  · closedₛ [rd_entry0_m, kpair0_m, pair0_m, he, hp]
+  · closedₛ [rd_entry0_m, kpair0_m, pair0_m, he, hq]
   · exact kc_pair_cells_closed_l _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
       rfl rfl (by simpa using hk)
 
@@ -168,8 +168,8 @@ private theoremₛ kc_real_rows_closed_l .. (f g b r e z) (hf : f.freeSupport = 
   · refine kc_some_closed_l _ _ (by simpa using hf) (kc_some_closed_l _ _ (by simpa using hf)
       ⟨?_,kc_pair_row_closed_l _ _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
         (by simpa using he) rfl rfl rfl⟩)
-    simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,hr]
-  · simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,hr]
+    closedₛ [rd_entry0_m, kpair0_m, pair0_m, hr]
+  · closedₛ [rd_entry0_m, kpair0_m, pair0_m, hr]
   · exact kc_some_closed_l _ _ (by simpa using hf) ⟨kc_edge_closed_l _ _ _ _ _ (by simpa using hf)
       (by simpa using hg) (by simpa using hb) rfl (by simpa using hz),
       kc_pair_row_closed_l _ _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)

@@ -16,11 +16,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 规则 (7) 的统一参数顺序；七个程序槽位仍是所属模型中的实际对象。 -/
-noncomputable def tg_reply_values_d {α : Type u} (ω l n κ τ U D Q u w b z r q h : α) (σ : Fin 7 → α) : Fin 22 → α :=
+noncomputable defₛ tg_reply_values_d {α : Type u} (ω l n κ τ U D Q u w b z r q h : α) (σ : Fin 7 → α) : Fin 22 → α :=
   fun i => [ω,l,n,κ,τ,U,D,Q,u,w,b,z,r,q,h,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
 
 /-- 完整轮记录中的回答坐标；临界点与三份超幂像由该轮的固定证书指定。 -/
-noncomputable def tg_round_reply_values_d {α : Type u} (v : Fin 54 → α) (ω κ U D u : α) : Fin 22 → α :=
+noncomputable defₛ tg_round_reply_values_d {α : Type u} (v : Fin 54 → α) (ω κ U D u) : Fin 22 → α :=
   tg_reply_values_d ω (v 23) (v 24) κ (v 15) U D (v 12) u (v 11) (v 36) (v 38)
     (v 2) (v 1) (v 0) (fun i => v ([47,48,49,50,51,52,53].get i))
 
@@ -42,21 +42,20 @@ theoremₛ Tg_image_at_d.reply_pool_l
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
   have hj := ultra.elementary_l hZF mx.1 my.1
   have yt := ultra.transitive_l hZF my.1
-  have hβX := ZF.v_mem_l I hZF rank rankX below
-  have iβ := (owned.image_l hZF source family mx my ultra hβX (v_transitive_l I rank)).1
-  have hBY := hj.1.1.output_mem_of_pairMember iβ
-  obtain_dep ⟨a, _, ia⟩ := hj.1.1.2.2 α (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)
-  obtain_dep ⟨Z, f, hZ, hf, history, _⟩ := vr_source_l hZF rankX height below rank
+  haveₛ hβX := ZF.v_mem_l via []
+  have iβ := (fillₛ owned.image_l via [v_transitive_l I rank]).1
+  chaseₛ as hBY : M.mem B Y
+  chaseₛ [hj.1, (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)] at α as ⟨a, _, ia⟩
+  obtain_dep ⟨Z, f, hZ, hf, history, _⟩ := fillₛ vr_source_l via []
   have relative : Vr_d X α β := ⟨Z, f, hZ, hf, fun x _ => history x⟩
   have rankB := (hj.hierarchy_l hZF source.omega source.transitive yt mx my ia iβ).mp relative
   have limitB := (hj.limit_l hZF source.omega source.transitive yt mx my ia).mp limit
   have bt := rankB.transitive_l yt hBY
   have theory := source.theory.map_l I hZF source.omega mx.1 my.1 hj
   obtain_dep ⟨K', target⟩ := source.successor_l hZF mx my yt hj
-    (hj.1.1.output_mem_of_pairMember critical.image)
+    (by chaseₛ [critical.image])
     (source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ')
-    (sc_ordinal_small_l hZF source.omega yt my theory
-      (hj.1.1.output_mem_of_pairMember critical.image) hκ'.1)
+    (fillₛ sc_ordinal_small_l via [source.omega, hj.1.1.output_mem_of_pairMember critical.image, hκ'.1])
   have hU' := (hj.member_l I hZF source.omega mx my iU iβ).mp hU
   have hD' := (hj.member_l I hZF source.omega mx my iD iβ).mp hD
   have hu' := (hj.member_l I hZF source.omega mx my iu iβ).mp hu
@@ -79,12 +78,9 @@ theoremₛ Tg_image_at_d.reply_pool_l
   have theoryB := target.rank_theory_l hZF hBY rankB limitB modelB
   let nb : Nonempty {x // M.mem x B} := ⟨⟨ω, members 0⟩⟩
   let ρ : Env (rt_model_l B nb) 22 := ⟨fun i => ⟨values i, members i⟩, fun _ => ⟨ω, members 0⟩⟩
-  let slots : Fin 7 → Term 22 := Fin.cases (.bound 15) (Fin.cases (.bound 16) (Fin.cases (.bound 17)
-    (Fin.cases (.bound 18) (Fin.cases (.bound 19) (Fin.cases (.bound 20) (fun _ => .bound 21))))))
+  let slots : Fin 7 → Term 22 := [.bound 15, .bound 16, .bound 17, .bound 18, .bound 19, .bound 20, .bound 21].get
   have eq : (fun i => ((slots i).eval ρ).val) = σ := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))) i
+    rowₛ
   refine_pack ⟨bt, (theoryB.algebra_l _ (ZF.modelsKP hZF) bt modelB).pair, nb, ρ, fun _ => rfl, ?_⟩
   apply tg_reply_reflect_l hZF source.omega bt modelB theoryB nb ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)

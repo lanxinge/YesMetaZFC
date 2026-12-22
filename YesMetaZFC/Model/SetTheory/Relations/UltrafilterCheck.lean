@@ -94,7 +94,7 @@ theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
     refine ⟨fun s sa => ((h s).mp sa).1,fun s sd => ⟨?_,?_⟩⟩
     · intro sa
       obtain_dep ⟨_,x,sx,xb⟩ := (h s).mp sa
-      exact ⟨x,(ft.bound_l sx).2,sx,xb⟩
+      chaseₛ
     · balance via [h]
 
 /-- 双向覆盖确保候选族恰为给定原对象族的实际坐标迹。 -/

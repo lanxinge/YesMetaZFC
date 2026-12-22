@@ -47,9 +47,7 @@ private theoremₛ ra_weak_cut_l (xy : Rd_entry_d x y j) (ab : Rd_entry_d a b j)
     have ua : M.mem u a ↔ M.mem v b := by
       transferₛ via g.delta using [uv,ab] reading Formula.satisfies_mem_iff
     refine ua.trans ((ra_cut_iff_l.mp cut v).trans (and_congr (iff_of_true vy ux) ?_))
-    exact ⟨fun va => (trace u).mpr ⟨v,uv,va⟩,fun ud => by
-      obtain_dep ⟨z,uz,za⟩ := (trace u).mp ud
-      exact bij.1.1.1.2 u z v uz uv ▸ za⟩
+    chaseₛ
   · exact iff_of_false (fun ua => ux (sub u ua)) (fun h => ux h.1)
 
 include h
@@ -89,7 +87,7 @@ theoremₛ Ra_weak_d.reflect_l : Ra_closed_d D B ∧
 end
 /-- 带谓词的坍塌保持有限基、切取和传递界，并有真实的 Jensen 层号。 -/
 theoremₛ Ra_weak_d.collapse_l (Z : M.Models ZF) (hw : M.IsOmega ω)
-    (h : Ra_weak_d A H) (ne : ∃ x, M.mem x H) (sub : M.MemberSubset H X) :
+    (h) (ne : ∃ x, M.mem x H) (sub : M.MemberSubset H X) :
     let k := ZF.modelsKP Z
     ∃ B D F j, Ra_level_d D B ∧ M.MemberSubset D B ∧ Mc_iso_d H B F ∧ Ra_fin_map_d k B D X A j ∧
       M.IsSetBijectionFromTo (kp_pair_l k) j B H ∧
@@ -100,27 +98,27 @@ theoremₛ Ra_weak_d.collapse_l (Z : M.Models ZF) (hw : M.IsOmega ω)
   have wit := h.witnessed_l
   obtain_dep ⟨B,F,tr,iso,_⟩ := mc_collapse_l (ZF.models_kpi_l Z) (wit.ext_l k)
   obtainₛ j,bij,inv := ⟪invₛ(F)⟫ via iso.bijection_l k
-  have delta := wit.delta_l k ne tr iso bij inv
+  haveₛ delta := wit.delta_l via []
   obtainₛ D,d := ⟪x ∈ B | ∃ y, rd_entry0_sat_l(x,y,j) ∧ y ∈ A⟫
   have trace x : M.mem x D ↔ ∃ y, Rd_entry_d x y j ∧ M.mem y A :=
     (d x).trans ⟨And.right,fun s => ⟨s.elim fun _ h => bij.1.1.input_mem_of_pairMember h.1,s⟩⟩
-  obtain ⟨cl,box⟩ := h.reflect_l k tr bij delta trace
+  obtain ⟨cl,box⟩ := fillₛ h.reflect_l via []
   have level : Ra_level_d D B := by
     apply ra_covered_level_l Z tr cl
     intro b hb
     obtain_dep ⟨w,wb,good⟩ := box b hb
-    exact ra_box_sound_l Z hw tr wb good
+    exact fillₛ ra_box_sound_l via []
   refine ⟨B,D,F,j,level,fun x hx => ((d x).mp hx).1,iso,
     ⟨⟨bij.1.1.mono_target_l I sub,bij.1.2⟩,?_,?_,?_,?_⟩,bij,inv,trace⟩
   · intro _ _ _ _ xu yv
-    exact (iso.member _ _ _ _ ((inv _ _).mp xu) ((inv _ _).mp yv)).symm
+    balance [iso.member]
   · intro _ _ xu tx
     transferₛ from tx via delta.delta using [xu] reading Formula.satisfies_isTransitive_iff
   · intro x a y b xy ab cut
     obtain_dep ⟨v,c⟩ := ra_cut_exists_l k A y
     obtain_dep ⟨u,_,uv⟩ := bij.2 v (h.closed.2 y (bij.1.1.output_mem_of_pairMember xy) v c)
     obtain rfl := ra_cut_unique_l Z.1 (ra_weak_cut_l k tr bij delta trace xy uv c) cut
-    exact bij.1.1.1.2 u v b uv ab ▸ c
+    balance [bij.1.1.1.2]
   · intro r _ _ _ _ _ _ _ _ xx yy zz ww val
     transferₛ from val via delta.delta using [xx,yy,zz,ww,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
 

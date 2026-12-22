@@ -22,7 +22,7 @@ theoremₛ minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFor
   classical
   have hO := ISigma1.qf_m (ISigma1.delta_reduct_m h)
   let no (n : D) := ∀ y : D, Z2.lt_l y n → ¬φ.satisfies (η.pushFree y)
-  let p : OpenFormula τ (N::Δ) := all_lt_m (.fvar .here) (.neg (φ.abstractFreeTop.weakenFree N))
+  let p : OpenFormula τ (N::Δ) := all_lt_m vₘ[.here] (.neg (φ.abstractFreeTop.weakenFree N))
   have ep (n : D) : p.satisfies (η.pushFree n) ↔ no n := by
     apply (all_m _ _ _).trans
     exact forall_congr' (fun y => imp_congr Iff.rfl (not_congr ((Formula.satisfies_weakenFree (η.pushBound y) n φ.abstractFreeTop).trans

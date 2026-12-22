@@ -21,7 +21,7 @@ theoremₛ gh_rep_bound_l {M : Structure.{u}} (Z : M.Models ZF) (D F : M.Domain)
   let I := kp_pair_l (ZF.modelsKP Z)
   refine ⟨fun ⟨_,g⟩ => ⟨(fn0_function_l (ZF.modelsKP Z) g).1,(fn0_function_l (ZF.modelsKP Z) g).2.1⟩,?_⟩
   rintro ⟨f,df⟩
-  obtainₛ C, hC := ⟪ranₛ(F)⟫
+  letₛ C := ⟪ranₛ(F)⟫
   have fC : M.IsSetFunctionFromTo I F D C := ⟨f,df,fun x hx => by
     obtain_dep ⟨y,xy⟩ := (df x).mp hx
     exact ⟨y,(hC y).mpr ⟨x,xy⟩,xy⟩⟩
@@ -48,8 +48,7 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
     refine ⟨?_,mem.mpr hU.2.1,?_⟩
     · intro a ha x hx
       obtain ⟨A,hA,rfl⟩ := (full U a).mp ha
-      obtain ⟨y,hy,rfl⟩ := (full A x).mp hx
-      balance [mem.mpr, hU.1]
+      balance [mem.mpr, hU.1] via [(full A x).mp hx]
     · intro a b ha hb
       obtain ⟨A,hA,rfl⟩ := (full U a).mp ha
       obtain ⟨B,hB,rfl⟩ := (full U b).mp hb
@@ -60,7 +59,7 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
   have fn (C F : K.native_l.Domain) : Fn0_d D C F ↔ Fn0_d D.val C.val F.val := by
     transferₛ via e using [V.zf.1]
   have zV := V.zf
-  obtainₛ G, hG := ⟪t ∈ K.carrier | Sfun_d(⌜K.carrier⌝ₛ, ⌜D.val⌝ₛ, t)⟫
+  letₛ G := ⟪t ∈ K.carrier | Sfun_d(⌜K.carrier⌝ₛ, ⌜D.val⌝ₛ, t)⟫
   have rows t : V.model.mem t G ↔ Sfun_d K.carrier D.val t :=
     (hG t).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   have reps t : V.model.mem t G ↔ ∃ f : Nu_rep_m I D, f.graph.val = t := by
@@ -70,19 +69,19 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
       let g : K.native_l.Domain := ⟨t,ht⟩
       balance via [(gh_rep_bound_l Z D g).mp ⟨⟨C,hC⟩,(fn ⟨C,hC⟩ g).mpr hf⟩]
     · rintro ⟨f,rfl⟩
-      obtain_dep ⟨C,hC⟩ := (gh_rep_bound_l Z D f.graph).mpr ⟨f.function,f.domain⟩
+      obtainₛ C from (gh_rep_bound_l Z D f.graph).mpr ⟨f.function,f.domain⟩
       exact ⟨f.graph.property,C.val,C.property,(fn C f.graph).mp hC⟩
   obtain_dep ⟨f,_⟩ := nu_const_exists_l I Z (κ := D) D
   obtain_dep ⟨c,p,X,R,h⟩ := rp_model_exists_l J V.zf base
     (fun t ht => ((rows t).mp ht).function_l tr) ⟨f.graph.val,(reps _).mpr ⟨f,rfl⟩⟩ K.rel
   let Q : V.world_m := ⟨c,X,R,h.code⟩
   have keys t x (hx : V.model.PairMember V.pair_l t x p) : ∃ f : Nu_rep_m I D, f.graph.val = t :=
-    (reps t).mp (h.map.projection.input_mem_of_pairMember hx)
+    (reps t).mp (by chaseₛ [h.map.projection])
   have total (f : Nu_rep_m I D) : ∃ a : Q.native_l.Domain, V.model.PairMember V.pair_l f.graph.val a.val p := by
-    obtain_dep ⟨a,ha,fa⟩ := h.map.projection.2.2 f.graph.val ((reps _).mpr ⟨f,rfl⟩)
+    chaseₛ [h.map.projection, ((reps _).mpr ⟨f,rfl⟩)] at f.graph.val as ⟨a,ha,fa⟩
     exact ⟨⟨a,ha⟩,fa⟩
   have onto (a : Q.native_l.Domain) : ∃ f : Nu_rep_m I D, V.model.PairMember V.pair_l f.graph.val a.val p := by
-    obtain_dep ⟨t,ht⟩ := (h.map.range a.val).mp a.property
+    obtainₛ t from (h.map.range a.val).mp a.property
     obtain ⟨f,rfl⟩ := keys t a.val ht
     exact ⟨f,ht⟩
   refine ⟨Q,p,⟨total,onto,?_⟩,keys⟩
@@ -127,18 +126,18 @@ theoremₛ gh_nu_iso_l {V : Mv_bg_m.{u}} (Q : V.world_m) {M : Structure.{u}} (Z)
       ∀ f, V.model.PairMember V.pair_l (key f) (e (nu_class_l _ s f)).val q := by
   let I := kp_pair_l (ZF.modelsKP Z)
   let L := nu_structure_l I s Z
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice h.total
+  obtainₛ v from Classical.axiomOfChoice h.total
   let e : L.Domain → Q.native_l.Domain := Quotient.lift v
     (fun a b hs => (h.atoms a b (v a) (v b) (hv a) (hv b)).1.mpr hs)
   refine ⟨e,?_,?_,?_,hv⟩
   · intro a b
     refine Quotient.inductionOn₂ a b (fun f g eq => ?_)
-    exact (nu_class_eq_l I s f g).mpr ((h.atoms f g (v f) (v g) (hv f) (hv g)).1.mp eq)
+    exact (nu_class_eq_l I s f g).mpr ((fillₛ h.atoms .. (hv f) (hv g)).1.mp eq)
   · intro a
     obtain_dep ⟨f,fa⟩ := h.onto a
     exact ⟨nu_class_l I s f,(h.atoms f f (v f) a (hv f) fa).1.mpr (nu_eq_refl_l I s f)⟩
   · intro a b
     refine Quotient.inductionOn₂ a b (fun f g => ?_)
-    exact (h.atoms f g (v f) (v g) (hv f) (hv g)).2.symm
+    exact (fillₛ h.atoms .. (hv f) (hv g)).2.symm
 
 end YesMetaZFC.SetTheory.Multiverse

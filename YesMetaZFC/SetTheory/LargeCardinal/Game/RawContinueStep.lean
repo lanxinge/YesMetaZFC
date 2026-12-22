@@ -72,8 +72,8 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
       Tg_root_slice_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ P Rₚ Cₛ q' γ' Vγ' tγ' ∧
       Rd_entry_d γ' l Rₚ ∧ Rd_entry_d wₛ Vγ' Rₚ ∧
       (∀ Z, Rd_entry_d Z γ' Rₚ → Rd_entry_d Z κ' Rₚ) ∧ Tg_root_square_d D₀ qN q' g₁ := by
-  have fromRoot := tree.diagram.elementary o n qN c₀ Xᵣ Rᵣ b N Rₕ currentOrigin hr hb root.model mn
-  have parent := tree.diagram.elementary o k q c₀ Xᵣ Rᵣ c X Rₓ origin hr hc root.model mx
+  haveₛ fromRoot := tree.diagram.elementary via [hb, root.model]
+  haveₛ parent := tree.diagram.elementary via [hc, root.model]
   have native := ZFC.models_zf_l ((root.map_l hZF tree.omega mn fromRoot).native_l I hZF tree.omega)
   have rawData := data
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,embed,rootMap,_,agreement,payload,_,certificate,rootGraph,
@@ -93,20 +93,20 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   subst t₀
   have target := certificate root
   have hP := ZF.modelsKP (ZFC.models_zf_l (target.native_l I hZF tree.omega))
-  have rootComp : It_comp_d q j q' := by chaseₛ
+  chaseₛ as rootComp : It_comp_d q j q'
   have targetContext : Rd_entry_d Cᵣ Cₛ q' := (rootComp.2 Cᵣ Cₛ).mpr ⟨Cₚ,oldContext,iCₛ⟩
   -- 已选证书的延伸闭包只改原树；同一 payload 的支撑随即进入原列。
   obtain_dep ⟨_,_,_,extend⟩ := build.2 root
   obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,next,extension,node,edge,move,rootEdge,_⟩ :=
-    extend m n T Q G E k o tree hm hb hc origin
-  obtain_dep ⟨Λ₁,lf₁,levels₁,entries⟩ := tree.levels_extend_l hZF hm function levels next extension move payload
+    (fillₛ extend via [])
+  obtain_dep ⟨Λ₁,lf₁,levels₁,entries⟩ := fillₛ tree.levels_extend_l via []
   have critical (old : Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q G E) :
       Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q₁ G₁ E₁ :=
     extension.raw_critical_apply_l I (ZF.modelsKP hZF)
       (fun i c hi => (tree.diagram.model_domain i).mpr ⟨c,hi⟩) old next.move_function
       move payload (extension.2.2.1 n b hb) mn
       ((extension.2.2.2.1 o n qN hm.predecessor_mem).mpr currentOrigin) slice below
-  have eq₁ : w₁ = wₛ := by chaseₛ [agreement.injection.1.1, embed.1.1.1]
+  have eq₁ : w₁ = wₛ := by balance via [agreement.injection.1.1, embed.1.1.1]
   have numbers : Rr_layer_d I ω P Rₚ wₛ z₁ := eq₁ ▸ newNumbers
   have iw : Rd_entry_d w.val wₛ g₁ := eq₁ ▸ hww₁
   -- 当前根图只经旧方块及逆图进入旧前驱；不假定它与原活动边直接复合。
@@ -117,7 +117,7 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   let Pn := smdl_structure_l I (R := Rₚ) mp.2.1
   let kn : Pn.Domain := ⟨κ',ordκ'.1 0⟩
   have ordinal : Pn.IsOrdinal kn := (KP.ord0_sat_l hP _ .newest).mp
-    ((rr_truth_native_l I mp.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mp.2.1 (KP.ord0_m .newest) (by closedₛ)
       (fun _ : Fin 1 => kn)).mp ordκ')
   have lower Z (hZ : Rd_entry_d Z γ' Rₚ) : Rd_entry_d Z κ' Rₚ :=
     ordinal.transitive ⟨γ',newSlice.rank.1⟩ (boundκ γ' bound) ⟨Z,(mp.2.2.2 Z γ' hZ).1⟩ hZ

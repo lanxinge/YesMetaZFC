@@ -26,23 +26,23 @@ private theoremₛ os_complement_family_l (Z : M.Models ZFC) {θ S D}
     ∃ E, M.CardinalLessOrEqual I E θ ∧
       ∀ V, M.mem V E ↔ ∃ A, M.mem A D ∧ Os_compl_of_d S A V := by
   let h := ZFC.models_zf_l Z
-  let φ : BinarySchema 1 := {code := closedₛ os_compl_of_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (V A S) ⟪⌜os_compl_of_m⌝ₚ(S, A, V)⟫}
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
   have sat A V : φ.denote ρ A V ↔ Os_compl_of_d S A V := readₛ os_compl_of_sat_l ..
   obtain ⟨_,G,g,view⟩ := ZFC.collect_choice_l I Z φ ρ D (by
     balance [KP.difference_exists_d, ZF.modelsKP, sat])
   obtainₛ E, r := ⟪ranₛ(G)⟫
   have view' V : M.mem V E ↔ ∃ A, M.mem A D ∧ Os_compl_of_d S A V := by
-    refine (r V).trans ⟨fun ⟨A,av⟩ => ⟨A,g.input_mem_of_pairMember av,(sat A V).mp (view A V av)⟩,?_⟩
+    refine (r V).trans ⟨fun ⟨A,av⟩ => ⟨A,by chaseₛ,(sat A V).mp (view A V av)⟩,?_⟩
     rintro ⟨A,ad,v⟩
     obtain ⟨W,aw⟩ := (g.2.1 A).mp ad
     have w := (sat A W).mp (view A W aw)
     exact ⟨A,h.1.eq_of_same_members W V (fun x => (w x).trans (v x).symm) ▸ aw⟩
   have ge : M.IsSetFunctionFromTo I G D E :=
     ⟨g.1,g.2.1,fun A ad => ((g.2.1 A).mp ad).imp fun V av => ⟨(r V).mpr ⟨A,av⟩,av⟩⟩
-  obtain ⟨f,hf⟩ := ZFC.surjection_bound_l I Z ge (fun V v =>
-    ((r V).mp v).imp fun A av => ⟨g.input_mem_of_pairMember av,av⟩)
-  obtain ⟨k,hk⟩ := small
+  obtainₛ f from ZFC.surjection_bound_l I Z ge (fun V v =>
+    ((r V).mp v).imp fun A av => ⟨by chaseₛ,av⟩)
+  obtainₛ k from small
   exact ⟨E,ZF.exists_compositionInjection h I hf hk,view'⟩
 
 /-- 在 ω* 的 Stone 基上，闭无处稠密覆盖与稠密开集交互为补集。 -/

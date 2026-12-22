@@ -34,17 +34,17 @@ theoremₛ bl_width_ideal_l (Z : M.Models ZF) {ω} (hω : M.IsOmega ω) (W B : M
   have finite X (hX : M.MemberSubset X W) (hf : Finite_d I ω X) : M.mem X J := by
     obtain ⟨n, hn, f, hf⟩ := hf
     refine (read X).mpr ⟨hX, n, hn, fun A _ => ?_⟩
-    obtainₛ T, hT := ⟪z ∈ X | z ∈ A⟫
-    obtainₛ g, hg := ⟪T ↪ X⟫ using I via (fun x hx => ((hT x).mp hx).1)
+    letₛ T := ⟪z ∈ X | z ∈ A⟫
+    letₛ g := ⟪T ↪ X⟫ using I via (fun x hx => ((hT x).mp hx).1)
     exact ⟨T, hT, ZF.exists_compositionInjection Z I hg hf⟩
   refine ⟨J, ⟨fun X h => ((read X).mp h).1, ?_, ?_, ?_⟩, read, finite⟩
-  · obtainₛ O, hO := ⟪∅[M]⟫
+  · letₛ O := ⟪∅[M]⟫
     exact ⟨O, hO, finite O (fun x hx => (hO x hx).elim) (ZF.finite_empty_l I Z hω hO)⟩
   · intro X Y hx hy
     obtain ⟨hX, n, hn, hb⟩ := (read X).mp hx
     refine (read Y).mpr ⟨fun x hx => hX x (hy x hx), n, hn, fun A ha => ?_⟩
     obtain ⟨T, hT, f, hf⟩ := hb A ha
-    obtainₛ U, hU := ⟪z ∈ Y | z ∈ A⟫
+    letₛ U := ⟪z ∈ Y | z ∈ A⟫
     obtainₛ g, hg := ⟪U ↪ T⟫ using I via (fun x hx =>
       (hT x).mpr ⟨hy x ((hU x).mp hx).1, ((hU x).mp hx).2⟩)
     exact ⟨U, hU, ZF.exists_compositionInjection Z I hg hf⟩
@@ -56,7 +56,7 @@ theoremₛ bl_width_ideal_l (Z : M.Models ZF) {ω} (hω : M.IsOmega ω) (W B : M
     refine ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hX x) (hY x), k, hk, fun A ha => ?_⟩, hU⟩
     obtain ⟨S, hS, hsn⟩ := hb A ha
     obtain ⟨T, hT, htm⟩ := hc A ha
-    obtainₛ V, hV := ⟪z ∈ U | z ∈ A⟫
+    letₛ V := ⟪z ∈ U | z ∈ A⟫
     refine ⟨V, hV, hh S T V (fun x => (hV x).trans ?_) hsn htm⟩
     rw [hU x, hS x, hT x]
     exact ⟨fun ⟨h, ha⟩ => h.imp (fun hx => ⟨hx, ha⟩) (fun hy => ⟨hy, ha⟩),
@@ -72,7 +72,7 @@ theoremₛ bl_pos_packet_l (Z) {ω W B J E X F R n} (hn : M.mem n ω)
   classical
   let K := ZF.modelsKP Z
   letₛ U := ⟪R ∪ (⋃F as V)⟫
-  obtainₛ Y, hY := ⟪z ∈ X | z ∉ U⟫
+  letₛ Y := ⟪z ∈ X | z ∉ U⟫
   have hy : ¬ Bl_bound_d I B Y n := by
     intro hy
     have hYJ := (hwidth Y).mpr ⟨fun x hx => hX x ((hY x).mp hx).1, n, hn, hy⟩
@@ -100,22 +100,22 @@ theoremₛ bl_ordinal_packet_l (Z) {α X n} (o : M.IsOrdinal α) (on : M.IsOrdin
   obtain ⟨_, t, _, hrel, ht⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I o hX
   have ht' := ht.isOrdinal Z I hrel
   have eq := ht.equinumerous Z I hrel
-  obtain ⟨f, hf⟩ := eq.symm Z I
+  obtainₛ f from eq.symm Z I
   have hnt : M.mem n t := by
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) on ht' with h | h | h
-    · obtain ⟨e, he⟩ := eq
+    · obtainₛ e from eq
       exact (hn ⟨e, h.symm ▸ he.1⟩).elim
     · exact h
-    · obtain ⟨e, he⟩ := eq
-      obtainₛ j, hj := ⟪t ↪ n⟫ using I via (on.transitive t h)
+    · obtainₛ e from eq
+      letₛ j := ⟪t ↪ n⟫ using I via (on.transitive t h)
       exact (hn (ZF.exists_compositionInjection Z I he.1 hj)).elim
-  obtainₛ g, hg := ⟪f ↾ n⟫ using I
+  letₛ g := ⟪f ↾ n⟫ using I
   have gf := hg.isSetFunctionFromTo hf.1.1 (ht'.transitive n hnt)
-  have inj : M.IsSetInjective I g := by chaseₛ
-  obtainₛ T, hT := ⟪ranₛ(g)⟫
-  exact ⟨T, fun x hx => ((hT x).mp hx).elim (fun _ h => gf.output_mem_of_pairMember h),
+  chaseₛ as inj : M.IsSetInjective I g
+  letₛ T := ⟪ranₛ(g)⟫
+  exact ⟨T, fun x hx => ((hT x).mp hx).elim (fun _ h => by chaseₛ),
     g, ⟨⟨gf.1, gf.2.1, fun i hi => (gf.2.2 i hi).imp fun x hx => ⟨(hT x).mpr ⟨i, hx.2⟩, hx.2⟩⟩, inj⟩,
-    fun x hx => ((hT x).mp hx).imp fun i hi => ⟨gf.input_mem_of_pairMember hi, hi⟩⟩
+    fun x hx => ((hT x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩⟩
 
 /-- 正集在避开给定小集及有限生成元之后，仍可从单块恰取指定自然数个点。 -/
 theoremₛ bl_pos_exact_packet_l (Z) {ω W B J E X F R n} (hω) (hn : M.mem n ω)
@@ -123,7 +123,7 @@ theoremₛ bl_pos_exact_packet_l (Z) {ω W B J E X F R n} (hω) (hn : M.mem n ω
     (hW : M.MemberSubset W ω) (hX hp hF hFE hR) :
     ∃ A T, M.mem A B ∧ M.Equinumerous I n T ∧
       ∀ x, M.mem x T → M.mem x X ∧ M.mem x A ∧ ¬ M.mem x R ∧ ∀ e, M.mem e F → ¬ M.mem x e := by
-  obtain ⟨A, U, ha, hU, hu⟩ := bl_pos_packet_l I Z hn hJ hwidth hX hp hF hFE hR
+  obtain ⟨A, U, ha, hU, hu⟩ := fillₛ bl_pos_packet_l via []
   let K := ZF.modelsKP Z
   obtain ⟨T, hT, ht⟩ := bl_ordinal_packet_l I Z (hω.isOrdinal K) (hω.members_areOrdinals K n hn)
     (fun x hx => hW x (hX x ((hu x).mp hx).1)) hU

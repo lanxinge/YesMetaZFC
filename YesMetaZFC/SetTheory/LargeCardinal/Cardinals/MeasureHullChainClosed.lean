@@ -25,13 +25,13 @@ theoremₛ mh_function_value_mem_l (hZF : M.Models ZF) {ω c d H R X S D E f s x
   have hfH := sub.subset f hfX
   have hsH := sub.subset s hsX
   have hxH := (rd_entry_transitive_l hH hfH hfx).2
-  let ρ : Env L 2 := ⟨Fin.cases ⟨s, hsH⟩ (fun _ => ⟨f, hfH⟩), fun _ => ⟨s, hsH⟩⟩
-  let η : Env N 2 := ⟨Fin.cases ⟨s, hsX⟩ (fun _ => ⟨f, hfX⟩), fun _ => ⟨s, hsX⟩⟩
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let ρ := envₛ[L | s, f]
+  let η := envₛ[N | s, f]
+  let φ : UnarySchema 2 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have read (y : L.Domain) : φ.denote ρ y ↔ Rd_entry_d s y.val f := by
     apply (UnarySchema.read_open _ _ ρ y).trans
     transferₛ via model
-  obtain ⟨y, hy⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun i => by
+  obtainₛ y from selem_witness_l I hZF hω sub elem φ ρ η (fun i => by
     refine Fin.cases ?_ (fun _ => ?_) i <;> rfl) ⟨⟨x, hxH⟩, (read ⟨x, hxH⟩).mpr hfx⟩
   have hfy := (read ⟨y.val, sub.subset y.val y.property⟩).mp hy
   have eq := hf.2.2 s (hf.bound_l hfx).1 y.val (hf.bound_l hfy).2 x (hf.bound_l hfx).2 hfy hfx
@@ -51,7 +51,7 @@ theoremₛ mh_trace_closed_l (hZFC : M.Models ZFC) {ω χ c d H R X S V Q F Z}
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro n s x hn hs hfx
   have fs := (fn0_of_function_l (ZF.modelsKP hZF) hs).mono_target_l (fun y hy => ((cap y).mp hy).1)
-  have hsX := mh_finite_mem_l hZFC hω hχ hωχ hH model sub elem hn fs
+  haveₛ hsX := mh_finite_mem_l via []
   have hxX := mh_function_value_mem_l hZF hω (ZF.h_transitive_l I hZF hH) model sub elem hFX hsX hF hfx
   exact (cap x).mpr ⟨hxX, (hF.bound_l hfx).2⟩
 

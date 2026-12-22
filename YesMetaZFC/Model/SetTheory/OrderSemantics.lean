@@ -11,14 +11,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- 两个对象具有完全相同的成员。 -/
-noncomputable def SameMembers (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable defₛ SameMembers (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value left ↔ ℳ.mem value right
 /-- `left` 的每个成员也是 `right` 的成员。 -/
 
-noncomputable def MemberSubset (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable defₛ MemberSubset (ℳ left right) : Prop :=
   ∀ value, ℳ.mem value left → ℳ.mem value right
 /-- `set` 关于隶属关系是传递的。 -/
-noncomputable def TransitiveSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop :=
+noncomputable defₛ TransitiveSet (ℳ) (set : ℳ.Domain) : Prop :=
   ∀ middle, ℳ.mem middle set →
     ∀ value, ℳ.mem value middle → ℳ.mem value set
 namespace TransitiveSet
@@ -52,7 +52,7 @@ structure MembershipWellOrder (ℳ : Structure.{u}) (carrier : ℳ.Domain) : Pro
 end Structure
 namespace Definitional.Project.Formula
 /-- 对象公式中的真子集定义与纸面语义一致。 -/
-theorem proper_subset_sat_iff_d {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
+theoremₛ proper_subset_sat_iff_d {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
     satisfies env (properSubset left right) ↔
       ℳ.MemberSubset (left.eval env) (right.eval env) ∧
         ¬ ℳ.SameMembers (left.eval env) (right.eval env) := by
@@ -60,8 +60,8 @@ theorem proper_subset_sat_iff_d {ℳ : Structure.{u}} {depth : Nat} (env : Env �
     Structure.SameMembers, satisfies_conj_iff, satisfies_neg_iff,
     satisfies_subset_iff, satisfies_extensionalEq_iff]
 /-- 对象公式中的隶属良序定义与纸面语义一致。 -/
-theorem mem_well_order_sat_iff_d
-    {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (carrier : Term depth) :
+theoremₛ mem_well_order_sat_iff_d
+    .. (env) (carrier : Term depth) :
     satisfies env (isWellOrderOn RelationSchema.membership TermVector.empty carrier) ↔
       ℳ.MembershipWellOrder (carrier.eval env) := by
   simp [isWellOrderOn, isLinearOrderOn, isStrictPartialOrderOn,

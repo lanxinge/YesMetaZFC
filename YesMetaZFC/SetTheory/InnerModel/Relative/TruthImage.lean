@@ -19,14 +19,14 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     {D B S} (trans : M.TransitiveSet D)
     (reals : ∀ x, M.mem x B → Fn0_d D D x) (ne : ∃ x, M.mem x B) (tc : Tc_d B S) : Tc_d (e B) (e S) := by
   obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
-  have eq := tc_unique_l hM.1 tc (rf_seed_l trans reals ne un un' seed)
+  have eq := tc_unique_l hM.1 tc (fillₛ rf_seed_l via [])
   subst T
   have union {B U} (un : ∀ x, M.mem x U ↔ ∃ y, M.mem y B ∧ M.mem x y) :
       ∀ x, N.mem x (e U) ↔ ∃ y, N.mem y (e B) ∧ N.mem x y := by
     intro x
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   apply rf_seed_l (image_transitive_l e full trans) (fun x hx => ?_) (ne.elim fun x hx => ⟨e x,(image_member_l e inj full).mpr hx⟩)
     (union un) (union un')
   · intro x
@@ -40,11 +40,11 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
       · exact Or.inr (Or.inr (Or.inr (Or.inl ((image_member_l e inj full).mpr ha))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ((image_member_l e inj full).mpr ha))))
     · rintro (rfl | hx | hx | hx | hx)
-      · exact ⟨B,(seed B).mpr (Or.inl rfl),rfl⟩
-      · chaseₛ
-      · chaseₛ
-      · chaseₛ
-      · chaseₛ
+      · balance via []
+      · balance via []
+      · balance via []
+      · balance via []
+      · balance via []
   · obtain ⟨a,ha,rfl⟩ := (full B x).mp hx
     transferₛ from (reals a ha) via e
 
@@ -89,7 +89,7 @@ theoremₛ Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
   let ρ : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩
   let η := image_env_l e ρ
   obtain_dep ⟨params,S,tc,Q,⟨α,W,layer,qW⟩,sub,sat⟩ := truth
-  have tc' := real_tc_image_l hM hN e inj full trans reals ne tc
+  haveₛ tc' := real_tc_image_l via []
   have la : Formula.satisfies ((η.push (e S)).push (e Q)) (la_m (.bound 1) .newest) := by
     simp only [la_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ja_value_sat_l,
       Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
@@ -99,7 +99,7 @@ theoremₛ Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
     simpa only [image_env_push_l] using! moved
   have env : η = (⟨Fin.cases (e B) (fun i => e (x i)),fun _ => e B⟩ : Env N (n+1)) := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   rw [← env]
   simp only [dr_m,Formula.satisfies_conj_iff,st_params_sat_l,Formula.satisfies_exists_iff,
     tc_sat_l,Formula.satisfies_subset_iff,st_sat_l φ hc,Definitional.Term.eval_weaken]

@@ -70,7 +70,7 @@ theoremₛ Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ
     refine ⟨Y, hy, ?_, size⟩
     intro y yx
     obtain_dep ⟨x, xy⟩ := cover y yx
-    exact inc x ((m.mem_l Z hw xy et).mpr (h.sub y yx)) y xy
+    balance [inc, m.mem_l, h.sub]
 
 theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
     (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω μ)
@@ -79,7 +79,7 @@ theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
     (extra : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) E μ) (Φ : List Lr_formula) :
     let k := ZF.modelsKP (ZFC.models_zf_l C)
     ∃ κ η B j A, Dj_lift_d k ω μ δ κ τ η B j A Φ ∧
-      (M.mem ω μ → M.IsRegularCardinal (kp_pair_l k) μ → Dj_prepared_d k ω μ B j) ∧
+      (M.mem ω μ → M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧ ∀ y, M.mem y E → ∃ x, Rd_entry_d x y j := by
   let z := ZFC.models_zf_l C
   let l := ZF.modelsKP z
@@ -100,10 +100,10 @@ theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
   have fm := ZF.infinite_union_two_l J z hw inf h.size extra merge
   obtain_dep ⟨H, ch, hh⟩ := dj_region_exists_l z hw (h.cardinal_l z hw inf.1.1)
   obtainₛ M₀, add₀ := ⟪F ∪ {H}⟫
-  have sm := ZF.infinite_insert_l J z hw inf fm add₀
+  haveₛ sm := ZF.infinite_insert_l via [fm]
   obtainₛ Y, add := ⟪M₀ ∪ {T}⟫
   obtainₛ W, add' := ⟪Y ∪ {τ}⟫
-  have size := ZF.infinite_insert_l J z hw inf (ZF.infinite_insert_l J z hw inf sm add) add'
+  haveₛ size := ZF.infinite_insert_l via [ZF.infinite_insert_l J z hw inf sm add]
   obtain_dep ⟨B,j,κ,g,prepared,hit⟩ := dj_cover_hull_l C hw inf hd size Φ
   have m := g.toLr_map_d
   obtain_dep ⟨η, et⟩ := hit τ ((add' τ).mpr (.inr rfl))
@@ -119,11 +119,11 @@ theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
     obtain_dep ⟨y, by'⟩ := m.value_l (m.trans a (incl a aa) b ba)
     balance [Iff.mpr, m.mem_l, (tr x ((m.mem_l z hw ax at').mp aa) y ((m.mem_l z hw by' ax).mp ba))]
   have oe := (m.limit_l z hw et).mpr (h.limit_l z hw inf)
-  have low := h.range_l z hw g et inf.1.1 cover
+  haveₛ low := h.range_l via [inf.1.1]
   refine ⟨κ, η, B, j, A, ⟨g, g.pull A T at' ht, ta, incl, ?_, oe.1, (m.mem_l z hw et at').mpr tt,
     by balance [Iff.mpr, m.mem_l, g.move, h.successor_below_l] , et, low.1, low.2, ⟨S, H, sh, ch, hh⟩, T, P, at', rank', h.limit_l z hw inf,
     h.successor_below_l C hw inf hd, slice⟩, prepared, cover,
     fun y ye => both y ((merge y).mpr (.inr ye))⟩
-  exact fun x y xa xy => ht.transitive_l z ((m.mem_l z hw xy at').mp xa)
+  balance [ht.transitive_l, m.mem_l]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -30,10 +30,10 @@ include C hw inf space fm lines ax am fn tm
 private theoremₛ fc_omega_step_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I R i)
     (rows : ∀ j B, M.PairMember I j B R → M.MemberSubset B X ∧ M.CardinalLessOrEqual I B μ) :
     ∃ Y, Fc_omega_step_d I ω μ X A T K R Y := by
-  obtain_dep ⟨_,P,_,_,px,⟨u,pm⟩,seen⟩ := fc_prefix_l I C hw inf im seq rows
+  obtain_dep ⟨_,P,_,_,px,⟨u,pm⟩,seen⟩ := fillₛ fc_prefix_l via []
   obtainₛ U,sp := ⟪ω ⟶ P⟫ using I
   obtainₛ b,id := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨v,uv⟩ := ZF.exists_functionSpaceTransportInjection Z I sp space id pm
+  obtain_dep ⟨v,uv⟩ := fillₛ ZF.exists_functionSpaceTransportInjection via [Z]
   obtain_dep ⟨w,wf⟩ := fm
   have um := ZF.exists_compositionInjection Z I uv wf
   have ux : M.MemberSubset U X := fun f h => lines f (((sp f).mp h).mono_target_l I px)
@@ -85,7 +85,7 @@ theoremₛ ZFC.fc_omega_hull_l (reg : M.IsRegularCardinal I θ) (wt : M.mem ω �
   obtainₛ U,r := ⟪ranₛ(f)⟫ via ff
   have uw := ZF.range_size_l I Z (hw.isOrdinal k) (ZF.exists_inclusionInjection Z I (fun _ h => h)) ff r
   have uh : M.MemberSubset U H := fun x xu => ((r x).mp xu).elim fun _ h => ff.output_mem_of_pairMember h
-  obtain_dep ⟨i,it,low⟩ := fc_seen_bound_l I C reg wt rs.1 seen uh uw
+  obtain_dep ⟨i,it,low⟩ := fillₛ fc_seen_bound_l via [rs.1]
   obtain_dep ⟨B,ib⟩ := (rs.1.2.2 i).mp it
   obtain_dep ⟨S,res,_,_,_,_,P,prior,_,step⟩ := read rs ib
   have up x (xu : M.mem x U) : M.mem x P := by

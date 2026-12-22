@@ -73,14 +73,14 @@ private theorem compose_limit_union_eq_of_agree
     obtain_dep ⟨innerV, hInnerV, _⟩ := hInnerNormal.1.1 index (hLimit.1.mem hIndex)
     obtain_dep ⟨outerV, hOuterV, _⟩ :=
       hOuterNormal.1.1 innerV (hInnerNormal.1.2 index innerV (hLimit.1.mem hIndex) hInnerV)
-    have hEq := hPointwise index hIndex outerV member ⟨innerV, hInnerV, hOuterV⟩ hRightV
+    haveₛ hEq := hPointwise .. hIndex outerV member ⟨innerV, hInnerV, hOuterV⟩ hRightV
     subst outerV
-    exact_pack ⟨index, hIndex, innerV, hInnerV, hOuterV⟩
+    balance via []
   · rintro ⟨index, hIndex, innerV, hInnerV, hOuterV⟩
     obtain_dep ⟨rightV, hRightV⟩ := hRightTot index hIndex
-    have hEq := hPointwise index hIndex member rightV ⟨innerV, hInnerV, hOuterV⟩ hRightV
+    haveₛ hEq := hPointwise .. hIndex member rightV ⟨innerV, hInnerV, hOuterV⟩ hRightV
     subst rightV
-    exact (hRange member).mpr ⟨index, hIndex, hRightV⟩
+    balance via []
 
 /-- 空序数作为左因子时，任意序数乘法值仍为空。 -/
 theoremₛ ordinalMultiplication_empty_left
@@ -116,8 +116,7 @@ theoremₛ ordinalMultiplication_empty_left
           (ordinalMultiplication_limit_iff hZF 𝕀 hLeftOrdinal hLimit).mp hProduct
         intro value hValue
         obtain_dep ⟨member, hMemberRange, hValueMember⟩ := (hUnion value).mp hValue
-        obtain_dep ⟨index, hIndex, hMemberValue⟩ := (hRange member).mp hMemberRange
-        balance [hPrevious]
+        balance [hPrevious] via [(hRange member).mp hMemberRange]
   intro right hRight product hProduct
   rw [hRelation] at hEmptyValues
   balance [hEmptyValues]
@@ -150,13 +149,12 @@ theoremₛ ordinalAddition_assoc
       · have hMiddleValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hMiddleValue
         have hSecondValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hSecondValue
         subst middleValue secondValue
-        obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 left hMiddle
-        balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
+        balance via [ordinalAddition_existsUnique hZF 𝕀 left hMiddle]
       · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
         obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleValueSuccessor⟩ :=
           (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hMiddleValue
         have hMiddlePredecessorOrdinal :=
-          ordinalAddition_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+          (fillₛ ordinalAddition_isOrdinal via [hMiddlePredecessor])
         obtain_dep ⟨firstPredecessor, hFirstPredecessor, hFirstSuccessor⟩ :=
           (ordinalAddition_successor_iff hZF 𝕀 hMiddlePredecessorOrdinal hMiddleValueSuccessor).mp hFirstValue
         obtain_dep ⟨secondPredecessor, hSecondPredecessor, hSecondSuccessor⟩ :=
@@ -179,9 +177,7 @@ theoremₛ ordinalAddition_assoc
             hPrevious index hIndex firstV secondV
               ((readL index firstV).mpr hF)
               ((readR index secondV).mpr ⟨leftMiddleValue, hLeftMiddleValue, hS⟩)
-  exact hAgreement right hRight leftAssociated rightAssociated
-    ((readL right leftAssociated).mpr ⟨middleRight, hMiddleRight, hLeftAssociated⟩)
-    ((readR right rightAssociated).mpr ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
+  balance [hAgreement]
 
 /-- 序数乘法对右侧序数加法满足左分配律。 -/
 theoremₛ ordinalMultiplication_add
@@ -216,13 +212,12 @@ theoremₛ ordinalMultiplication_add
           have hLeftRightEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hEmpty).mp hLeftRightValue
           have hSecondValueEq := (ordinalAddition_zero_iff hZF 𝕀 hLeftRightEmpty).mp hSecondValue
           subst middleValue secondValue
-          obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hMiddle
-          balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
+          balance via [ordinalMultiplication_existsUnique hZF 𝕀 left hMiddle]
         · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
           obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleValueSuccessor⟩ :=
             (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hMiddleValue
           have hMiddlePredecessorOrdinal :=
-            ordinalAddition_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+            (fillₛ ordinalAddition_isOrdinal via [hMiddlePredecessor])
           obtain_dep ⟨firstPredecessor, hFirstPredecessor, hFirstAddition⟩ :=
             (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hMiddlePredecessorOrdinal hMiddleValueSuccessor).mp
               hFirstValue
@@ -230,9 +225,9 @@ theoremₛ ordinalMultiplication_add
             (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hPredecessorOrdinal hSuccessor).mp
               hLeftRightValue
           have hLeftMiddleValueOrdinal :=
-            ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue
+            (fillₛ ordinalMultiplication_isOrdinal via [hLeftMiddleValue])
           have hRightPredecessorOrdinal :=
-            ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hPredecessorOrdinal hRightPredecessor
+            (fillₛ ordinalMultiplication_isOrdinal via [hRightPredecessor])
           obtain_dep ⟨secondPredecessor, hSecondPredecessor, _⟩ :=
             ordinalAddition_existsUnique hZF 𝕀 leftMiddleValue hRightPredecessorOrdinal
           have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
@@ -242,25 +237,20 @@ theoremₛ ordinalMultiplication_add
               ⟨leftMiddleValue, hLeftMiddleValue, rightPredecessor, hRightPredecessor, hSecondPredecessor⟩)
           subst secondPredecessor
           balance [Eq.symm, ordinalAddition_assoc]
-        · have hFirstOuter := ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty
+        · haveₛ hFirstOuter := ordinalMultiplication_isNormalOrdinalFunction via [𝕀]
           have hFirstInner := ordinalAddition_isNormalOrdinalFunction hZF 𝕀 hMiddle
           have hSecondOuter := ordinalAddition_isNormalOrdinalFunction hZF 𝕀
             (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue)
-          have hSecondInner := ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty
+          haveₛ hSecondInner := ordinalMultiplication_isNormalOrdinalFunction via [𝕀]
           refine hFirstOuter.compose_limit_eq_of_pointwise_eq hZF.1 hFirstInner hSecondOuter hSecondInner
             hLimit hMiddleValue hFirstValue hLeftRightValue hSecondValue ?_
           intro index hIndex firstInnerValue firstComposedValue secondInnerValue secondComposedValue
             hFirstInnerValue hFirstComposedValue hSecondInnerValue hSecondComposedValue
-          exact hPrevious index hIndex firstComposedValue secondComposedValue
-            ((readL index firstComposedValue).mpr ⟨firstInnerValue, hFirstInnerValue, hFirstComposedValue⟩)
-            ((readR index secondComposedValue).mpr
-              ⟨leftMiddleValue, hLeftMiddleValue, secondInnerValue, hSecondInnerValue, hSecondComposedValue⟩)
-    exact hAgreement right hRight leftResult rightResult
-      ((readL right leftResult).mpr ⟨middleRight, hMiddleRight, hLeftResult⟩)
-      ((readR right rightResult).mpr ⟨leftMiddle, hLeftMiddle, leftRight, hLeftRight, hRightResult⟩)
+          balance [hPrevious]
+    balance [hAgreement]
   · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by simpa only [not_exists] using hLeftNonempty
     have hLeftResultEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty middleRight
-      (ordinalAddition_isOrdinal hZF 𝕀 hMiddle hRight hMiddleRight) leftResult hLeftResult
+      (fillₛ ordinalAddition_isOrdinal via []) leftResult hLeftResult
     have hLeftMiddleEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty middle hMiddle leftMiddle hLeftMiddle
     have hLeftRightEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty right hRight leftRight hLeftRight
     have hRightResultEq := (ordinalAddition_zero_iff hZF 𝕀 hLeftRightEmpty).mp hRightResult
@@ -298,17 +288,17 @@ theoremₛ ordinalMultiplication_assoc
           · have hMiddleValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hMiddle hEmpty).mp hMiddleValue
             have hFirstValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hMiddleValueEmpty).mp hFirstValue
             have hSecondValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀
-              (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue) hEmpty).mp hSecondValue
-            exact hZF.1.eq_of_empty_l hFirstValueEmpty hSecondValueEmpty
+              (fillₛ ordinalMultiplication_isOrdinal via [hLeftMiddleValue]) hEmpty).mp hSecondValue
+            balance [hZF.1.eq_of_empty_l]
           · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
             obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleAddition⟩ :=
               (ordinalMultiplication_successor_iff hZF 𝕀 hMiddle hPredecessorOrdinal hSuccessor).mp hMiddleValue
             have hMiddlePredecessorOrdinal :=
-              ordinalMultiplication_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+              (fillₛ ordinalMultiplication_isOrdinal via [hMiddlePredecessor])
             obtain_dep ⟨firstPredecessor, hFirstPredecessor, _⟩ :=
               ordinalMultiplication_existsUnique hZF 𝕀 left hMiddlePredecessorOrdinal
             have hLeftMiddleValueOrdinal :=
-              ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue
+              (fillₛ ordinalMultiplication_isOrdinal via [hLeftMiddleValue])
             obtain_dep ⟨firstAddition, hFirstAddition, _⟩ :=
               ordinalAddition_existsUnique hZF 𝕀 firstPredecessor hLeftMiddleValueOrdinal
             haveₛ hFirstValueEq := ordinalMultiplication_add via []
@@ -320,13 +310,12 @@ theoremₛ ordinalMultiplication_assoc
               ((readL predecessor firstPredecessor).mpr ⟨middlePredecessor, hMiddlePredecessor, hFirstPredecessor⟩)
               ((readR predecessor secondPredecessor).mpr ⟨leftMiddleValue, hLeftMiddleValue, hSecondPredecessor⟩)
             subst secondPredecessor
-            obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 firstPredecessor hLeftMiddleValueOrdinal
-            balance [hFirstValueEq.trans, Eq.trans, hUnique, (hUnique secondValue hSecondAddition).symm]
+            balance via [ordinalAddition_existsUnique hZF 𝕀 firstPredecessor hLeftMiddleValueOrdinal]
           · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalMultiplication_limit_iff hZF 𝕀
-              (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue) hLimit).mp hSecondValue
+              (fillₛ ordinalMultiplication_isOrdinal via [hLeftMiddleValue]) hLimit).mp hSecondValue
             exact compose_limit_union_eq_of_agree hZF.1
-              (ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty)
-              (ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hMiddle hMiddleNonempty)
+              (fillₛ ordinalMultiplication_isNormalOrdinalFunction via [𝕀, hLeft])
+              (fillₛ ordinalMultiplication_isNormalOrdinalFunction via [𝕀, hMiddle])
               hLimit hMiddleValue hFirstValue hRange hUnion
               (fun index hIndex =>
                 let ⟨v, hv, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 leftMiddleValue (hLimit.1.mem hIndex)
@@ -335,9 +324,7 @@ theoremₛ ordinalMultiplication_assoc
                 hPrevious index hIndex firstV secondV
                   ((readL index firstV).mpr hF)
                   ((readR index secondV).mpr ⟨leftMiddleValue, hLeftMiddleValue, hS⟩)
-      exact hAgreement right hRight leftAssociated rightAssociated
-        ((readL right leftAssociated).mpr ⟨middleRight, hMiddleRight, hLeftAssociated⟩)
-        ((readR right rightAssociated).mpr ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
+      balance [hAgreement]
     · have hMiddleEmpty : ∀ value, ¬ ℳ.mem value middle := by simpa only [not_exists] using hMiddleNonempty
       have hMiddleRightEmpty := ordinalMultiplication_empty_left hZF 𝕀 hMiddleEmpty right hRight middleRight hMiddleRight
       have hLeftAssociatedEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hMiddleRightEmpty).mp hLeftAssociated

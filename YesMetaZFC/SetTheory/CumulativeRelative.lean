@@ -27,9 +27,9 @@ theoremₛ vr_source_l (hZF : M.Models ZF) {δ X α V}
     obtain ⟨W, hw⟩ := (hf.1.2.2 β).mp hβ
     exact ⟨W, by balance [ZF.v_mem_l, hf.recursionValue_of_pairMember] , hw⟩⟩
   obtainₛ B, hb := ⟪ranₛ(F)⟫
-  obtainₛ P, hP := ⟪𝒫(V)⟫
+  letₛ P := ⟪𝒫(V)⟫
   have hBX : M.mem B X := ht P (v_power_mem_l I hX hδ hVX hP) B
-    ((hP B).mpr fun w hw => ((hb w).mp hw).elim fun _ hp => fn.output_mem_of_pairMember hp)
+    ((hP B).mpr fun w hw => ((hb w).mp hw).elim fun _ hp => by chaseₛ)
   obtain_dep ⟨Z, hZX, hαZ, hVZ⟩ := v_joint_bound_l I hX (ZF.v_ordinal_mem_l I hZF hX hα) hVX
   have hFX := v_relation_mem_l I hX hδ hZX (F := F) (fun p hp => by
     obtain_dep ⟨β, W, hpair⟩ := fn.1.1 p hp
@@ -38,14 +38,14 @@ theoremₛ vr_source_l (hZF : M.Models ZF) {δ X α V}
   have fnB : Fn0_d α B F := fn0_of_function_l (ZF.modelsKP hZF) ⟨fn.1, fn.2.1, fun β hβ =>
     ((fn.2.1 β).mp hβ).imp fun W hw => ⟨(hb W).mpr ⟨β, hw⟩, hw⟩⟩
   refine_pack ⟨B, F, hBX, hFX, fun t => ⟨hf.1.1, fnB, ?_, ?_⟩,
-    fun β W hw => hf.recursionValue_of_pairMember (fn.input_mem_of_pairMember hw) hw⟩
+    fun β W hw => hf.recursionValue_of_pairMember (by chaseₛ) hw⟩
   · intro β hβ W _ hw
     obtain_dep ⟨G, hg, hs⟩ := hf.2 β hβ W hw
     exact (hs t).trans ⟨fun ⟨γ, U, hu, ht⟩ => ⟨γ, ((hg.2 γ U).mp hu).1, U,
       (hb U).mpr ⟨γ, ((hg.2 γ U).mp hu).2⟩, ((hg.2 γ U).mp hu).2, ht⟩,
       fun ⟨γ, hγ, U, _, hu, ht⟩ => ⟨γ, U, (hg.2 γ U).mpr ⟨hγ, hu⟩, ht⟩⟩
   · exact (step t).trans ⟨fun ⟨β, W, hw, ht⟩ =>
-      ⟨β, fn.input_mem_of_pairMember hw, W, (hb W).mpr ⟨β, hw⟩, hw, ht⟩,
+      ⟨β, by chaseₛ, W, (hb W).mpr ⟨β, hw⟩, hw, ht⟩,
       fun ⟨β, _, W, _, hw, ht⟩ => ⟨β, W, hw, ht⟩⟩
 
 /-- 已覆盖的秩层可同任意更长相对历史比较；不要求截断历史自身属于载体。 -/
@@ -58,13 +58,13 @@ theoremₛ vr_compare_l (hZF) {Z η B F α V W} (hZ : M.TransitiveSet Z)
   have compare β U (hβ : M.IsOrdinal β) (sub : M.MemberSubset β α) (hUZ : M.mem U Z)
       (step : ∀ t, M.mem t Z → Vc_step_d β B F U t)
       (prev : ∀ γ, M.mem γ β → ∀ H, Rd_entry_d γ H F → V_d I γ H) : V_d I β U := by
-    obtain ⟨T, hT⟩ := ZF.v_exists_l I hZF hβ
+    obtainₛ T from ZF.v_exists_l I hZF hβ
     have eq : U = T := hZF.1.eq_of_same_members U T (fun x => ⟨fun hx => by
       obtain_dep ⟨γ, hγ, H, _, hγH, hxH⟩ := (step x (hZ U hUZ x hx)).mp hx
       exact (ZF.v_unfold_l I hZF hT x).mpr ⟨γ, H, hγ, prev γ hγ H hγH, hxH⟩,
       fun hx => by
         obtain_dep ⟨γ, H, hγ, hH, hxH⟩ := (ZF.v_unfold_l I hZF hT x).mp hx
-        obtain_dep ⟨H', hh, hγH'⟩ := fn.2.1 γ (hαη γ (sub γ hγ))
+        chaseₛ [fn] at γ as ⟨H', hh, hγH'⟩
         have eq := ZF.v_unique_l I hZF hH (prev γ hγ H' hγH')
         exact (step x (hVZ x (ZF.v_mono_l I hZF hT hV sub x hx))).mpr ⟨γ, hγ, H', hh, hγH', eq ▸ hxH⟩⟩)
     exact eq.symm ▸ hT

@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Eb_pool_d.realize_l
     {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ B D Q P G U V}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K₀ N R₀)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f N))
     (hB : M.mem B X) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
@@ -91,7 +91,7 @@ theoremₛ eb_owned_value_l
     · rintro ⟨x, y, hx, hy, hxy, pair⟩
       obtain_dep ⟨q, qp, hq⟩ := (read x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq
-  obtain_dep ⟨P, G, D, pool⟩ := eb_pool_l hZF owner power hL owner.cardinal_mem system.indices
+  obtain_dep ⟨P, G, D, pool⟩ := fillₛ eb_pool_l via [owner.cardinal_mem, system.indices]
   obtain_dep ⟨U, Q, hU, hQ, range, graph, edges⟩ := pool.relation_l hZF owner hL owner.cardinal_mem hF hV₀
   have common (n D f : M.Domain) (hn : M.mem n ω) (space : Ep_space_d κ n D)
       (gf : Fn0_d D κ f) : M.mem f X ↔ M.mem f N :=
@@ -99,8 +99,8 @@ theoremₛ eb_owned_value_l
       fun hf => (show Ea_subset_d ω κ N X from fun n D A hn hd hA => (agree n D A hn hd hA).mpr).function_l
         hZF owner source hn space hf gf⟩
   obtain_dep ⟨e, map, evaluation, member⟩ := fillₛ pool.realize_l via [source.cardinal_mem]
-  obtain ⟨hΓN, he⟩ := sc_presentation_l hZF owner.omega owner.transitive code owner.theory owner.collapse
-    pool.carrier hQ (pool.rank_small_l hZF owner hL hl level hκ hκ) graph hΓ map.function map.onto member
+  obtain ⟨hΓN, he⟩ := fillₛ sc_presentation_l via [owner.omega, owner.transitive, owner.theory, owner.collapse,
+    pool.carrier, pool.rank_small_l hZF owner hL hl level hκ hκ, map.function, map.onto]
   exact_pack ⟨hΓN, D, Q, e, ⟨J, P, G, U, V₀, pool, system.indices, hU, hV₀, hQ, he, range, membership,
     fun p hp => (graph.1 p hp).elim fun u hu => hu.elim fun v hv =>
       ⟨u, (graph.2 u v ⟨p, hv, hp⟩).1, v, (graph.2 u v ⟨p, hv, hp⟩).2, hv⟩,

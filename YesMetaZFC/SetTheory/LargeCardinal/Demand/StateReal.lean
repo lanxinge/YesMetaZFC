@@ -58,7 +58,7 @@ universe u
 variable {M : Structure.{u}}
 
 noncomputable def td_real_event0_m : Formula 1 5 := tg_event_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-theoremₛ td_real_event0_closed_l : td_real_event0_m.FreeClosed := by simp -implicitDefEqProofs [td_real_event0_m]
+theoremₛ td_real_event0_closed_l : td_real_event0_m.FreeClosed := by closedₛ [td_real_event0_m]
 
 noncomputable def Td_real_d (I : kpair_convention_l.Interpretation M) (v : Fin 66 → M.Domain) (i x : M.Domain) : Prop :=
   ∃ n y, Rd_entry_d i n (v 4) ∧ Rd_entry_d x y (v 3) ∧
@@ -79,7 +79,7 @@ end
 @[simp] theoremₛ td_real_closed_l {d} (v : Fin 66 → Term d) (i x : Term d)
     (hv : ∀ j, (v j).freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (td_real_m v i x).FreeClosed := by
-  simp -implicitDefEqProofs [hv, hi, hx]
+  closedₛ [hv, hi, hx]
 
 theoremₛ td_real_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ : Env M d) (v i x) :
@@ -91,7 +91,7 @@ theoremₛ td_real_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensi
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  rowₛ
 
 section
 variable (I : kpair_convention_l.Interpretation M)
@@ -124,7 +124,7 @@ theoremₛ Td_state_d.native_base_l {g} {v} {a}
     (state : Td_state_d hZF g v a) :
     let N := smdl_structure_l I (R := v 1) state.model.2.1
     Extensional N ∧ ∀ x y : N.Domain, ∃ p, Pair_d N p x y := by
-  obtain_dep ⟨Y,R,_,_,_,model,source,_⟩ := (state.tree.sources (v 5) (v 2) state.node).objects
+  obtain_dep ⟨Y,R,_,_,_,model,source,_⟩ := (fillₛ state.tree.sources .. state.node).objects
   obtain_dep ⟨ey,er⟩ := smdl_unique_l I model state.model
   subst Y R
   have ext := source.ext.native_l I state.model.2.1
@@ -144,7 +144,7 @@ theoremₛ Td_state_d.real_unique_l {g} {v}
   let ρ : Env N 47 := ⟨fun i => ⟨v (Fin.natAdd 19 i),state.issued.1 i⟩,
     fun _ => ⟨v 19,state.issued.1 0⟩⟩
   have issued : Formula.satisfies ρ td_issued0_m :=
-    (rr_truth_native_l I state.model.2.1 td_issued0_m td_issued0_closed_l ρ.bound).mp state.issued
+    (fillₛ rr_truth_native_l .. td_issued0_closed_l ρ.bound).mp state.issued
   obtain_dep ⟨n,z,ni,xz,bounds,event⟩ := hx
   obtain_dep ⟨n',z',ni',yz',bounds',event'⟩ := hy
   have eq := state.numbers.injection.1.1.2 i n' n ni' ni
@@ -169,19 +169,19 @@ theoremₛ Td_state_d.real_total_l {g} {v} {A}
   let N := smdl_structure_l I (R := v 1) state.model.2.1
   let ρ : Env N 47 := ⟨fun i => ⟨v (Fin.natAdd 19 i),state.issued.1 i⟩,fun _ => ⟨v 19,state.issued.1 0⟩⟩
   have issued : Formula.satisfies ρ td_issued0_m :=
-    (rr_truth_native_l I state.model.2.1 td_issued0_m td_issued0_closed_l ρ.bound).mp state.issued
+    (fillₛ rr_truth_native_l .. td_issued0_closed_l ρ.bound).mp state.issued
   obtain_dep ⟨s,fn,events⟩ := td_issued_real_l (kp_pair_l hN) hN.1 ρ issued
   have hiω := state.tree.omega.transitive (ZF.modelsKP hZF) (v 12) state.round i hi
-  obtain_dep ⟨n,hn,index⟩ := state.numbers.injection.1.2.2 i hiω
+  chaseₛ [state.numbers.injection] at i as ⟨n,hn,index⟩
   have inside : N.mem ⟨n,hn⟩ (ρ.bound 19) := (state.numbers.predecessors _ _ state.index _).mpr ⟨i,hi,index⟩
-  obtain_dep ⟨y,hy,iy⟩ := fn.2.1 ⟨n,hn⟩ inside
+  chaseₛ [fn, inside] at ⟨n,hn⟩ as ⟨y,hy,iy⟩
   have event := events _ _ iy
   have rank := (rr_rank_native_l I state.model.2.1 hN
     (⟨v 15,state.slice.rank.1⟩ : N.Domain) ⟨v 16,state.slice.rank.2.1⟩).mp state.slice.rank
   have low : Rd_entry_d y.val (v 16) (v 1) :=
     (v_transitive_l (kp_pair_l hN) rank) (ρ.bound 6) state.letters_low y hy
   obtain_dep ⟨x,_,image⟩ := (state.slice.image y.val).mp low
-  have image := state.slice.root x y.val image
+  haveₛ image := state.slice.root via []
   have hx : M.mem x A := (letters x).mpr ⟨map.1.1.input_mem_of_pairMember image,
     (map.relation_l I hZF state.tree.omega root.model state.model image state.letters_root).mpr hy⟩
   refine_pack ⟨x,hx,n,y.val,index,image,Fin.cases (ρ.bound 4).property (Fin.cases hn

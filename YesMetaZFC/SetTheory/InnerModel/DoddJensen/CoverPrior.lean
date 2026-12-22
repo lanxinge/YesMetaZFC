@@ -40,14 +40,14 @@ theoremₛ limit_l : M.IsLimitOrdinal τ := by
   let t : D.Domain := ⟨τ, dj_core_ordinal_l Z τ h.ordinal⟩
   have inner := dj_core_inner_l Z ω
   obtainₛ w, wo := ⟪ωₛ[D]⟫
-  have eq : w.val = ω := KP.kp_omega_image_eq_l l k Subtype.val inner.inj inner.full wo hw
+  have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [k, inner.inj, inner.full]
   have mt := h.above_l Z inf
   have wt : M.mem ω τ :=
     ((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim
       (fun eq => eq.symm ▸ mt) (h.ordinal.transitive μ mt ω)
   have sub : D.MemberSubset w t := fun x hx => h.ordinal.transitive ω wt x.val (Eq.mp (congrArg (M.mem x.val) eq) hx)
-  have lim := ZF.infiniteCardinal_isLimitOrdinal W J wo (ZF.omega_cardinal_l J W wo)
-    (show D.IsInfiniteCardinal J w t from ⟨h.cardinal_l Z hw inf.1.1, ZF.exists_inclusionInjection W J sub⟩)
+  haveₛ lim := ZF.infiniteCardinal_isLimitOrdinal via [ZF.omega_cardinal_l J W wo,
+    show D.IsInfiniteCardinal J w t from ⟨h.cardinal_l Z hw inf.1.1, ZF.exists_inclusionInjection W J sub⟩]
   exact (KP.kp_limit_image_l l k Subtype.val inner.inj inner.full (a := t)).mp lim
 
 theoremₛ unbounded_l : ∀ a, M.mem a τ → ¬ M.MemberSubset X a :=
@@ -93,12 +93,12 @@ theoremₛ bounded_l {γ} (gt : M.mem γ.val τ) (reg : D.IsRegularCardinal J γ
     (big : ¬ M.CardinalLessOrEqual I γ.val μ) {Y}
     (yg : M.MemberSubset Y γ.val) (small : M.CardinalLessOrEqual I Y μ) :
     M.IsBoundedSubsetOfOrdinal Y γ.val := by
-  obtain_dep ⟨T, ht, yt, tg, f, fm⟩ := (h.prior γ.val gt Y yg small).shrink_l Z hw γ.property yg
+  obtain_dep ⟨T, ht, yt, tg, f, fm⟩ := (fillₛ h.prior via []).shrink_l Z hw γ.property yg
   let t : D.Domain := ⟨T, ht⟩
   have sub : D.MemberSubset t γ := fun y hy => tg y.val hy
   obtain_dep ⟨a, ca, g, ga⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) t
   have inner := dj_core_inner_l Z ω
-  have im := KP.kp_injection_image_l l k Subtype.val inner.inj inner.full ga.1
+  haveₛ im := KP.kp_injection_image_l via [k, inner.inj, inner.full, ga.1]
   obtain_dep ⟨_, am⟩ := ZF.exists_compositionInjection Z I im fm
   have ag : D.mem a γ := by
     rcases KP.ordinal_trichotomy_l l ca.1 reg.isCardinal.1 with eq | lt | ge

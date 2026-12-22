@@ -45,7 +45,7 @@ private theoremₛ il_archive_slots_closed_l .. (H) (v : Fin 22 → Term d) (c h
   induction qs with
   | nil => trivial
   | cons q qs ih =>
-    exact ⟨il_archive_slot_closed_l H q.2 (v q.1) c hH (hq q (.head _)) (hv q.1) hc,
+    exact ⟨(fillₛ il_archive_slot_closed_l .. hH (hq q (.head _)) (hv q.1) hc),
       ih (fun q h => hq q (.tail _ h))⟩
 
 private theoremₛ il_archive_slots_sat_l (ext) .. (ρ H v c qs) :

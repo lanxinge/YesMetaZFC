@@ -33,14 +33,14 @@ theoremₛ eg_match_delta_l {z} (ω V d C p t u ξ c T m a f n b g : Term z) :
 end
 
 include Z in
-theoremₛ Eg_check_d.shrink_l {o : Bool} (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
+theoremₛ Eg_check_d.shrink_l {o} (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
     (check : Eg_check_d o ω V d χ C m a f n b g c T) :
     ∃ ξ, M.mem ξ χ ∧ Eg_check_d o ω V d ξ C m a f n b g c T := by
   obtain_dep ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
   obtain_dep ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc lw inj
   exact ⟨ξ,ic,l,lw,small,r,rv,s,sv,fr,fs,ca.retarget_l small.1,cb.retarget_l small.1,data⟩
 
-theoremₛ Eg_check_d.mono_l {o : Bool} (l₀ : M.Models KP) (sub : M.MemberSubset ξ χ)
+theoremₛ Eg_check_d.mono_l {o} (l₀ : M.Models KP) (sub : M.MemberSubset ξ χ)
     (check : Eg_check_d o ω V d ξ C m a f n b g c T) :
     Eg_check_d o ω V d χ C m a f n b g c T := by
   obtain_dep ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
@@ -66,10 +66,10 @@ theoremₛ Eg_denote_d.match_iff_l (o : Bool)
   · rintro ⟨c,T,tv,check,u,pair,ur⟩
     obtain_dep ⟨ξ,ic,small⟩ := check.shrink_l Z hw lc
     have wc := hw.subset_limitOrdinal k lc
-    have aw := eg_support_mem_l Z hw ht cw fst.1 fst.2.1 wc
-    have bw := eg_support_mem_l Z hw ht cw snd.1 snd.2.1 wc
+    haveₛ aw := eg_support_mem_l via [fst.1, fst.2.1]
+    haveₛ bw := eg_support_mem_l via [snd.1, snd.2.1]
     obtain_dep ⟨l,lw,inj,_⟩ := check
-    have cm := eg_support_mem_l Z hw ht cw lw inj wc
+    haveₛ cm := eg_support_mem_l via []
     have tm := tw _ vw _ tv
     have uw := cw .opair c T c cm tm cm u (rd_opair_value_l Z.1 pair)
     let v : Fin 10 → {a // M.mem a W} := fun i =>

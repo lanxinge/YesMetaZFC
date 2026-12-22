@@ -8,7 +8,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def shift {bound free : SetContext} : Nat → SetTerm bound free → SetTerm bound free
+noncomputable defₛ shift {bound free} : Nat → SetTerm bound free → SetTerm bound free
   | 0, input => input
   | n + 1, input => Sₘ(shift n input)
 
@@ -24,24 +24,24 @@ noncomputable def shift {bound free : SetContext} : Nat → SetTerm bound free �
   | succ _ ih => exact congrArg successor_term ih
 
 theoremₛ power_congr {T : SetTheory} {left right a b : Code}
-    (ha : Derives T [] (left ≐ₘ a)) (hb : Derives T [] (right ≐ₘ b)) :
-    Derives T [] ((left ^ₘ right) ≐ₘ (a ^ₘ b)) := by
+    (ha : ⊢ₘ[T] (left ≐ₘ a)) (hb : ⊢ₘ[T] (right ≐ₘ b)) :
+    ⊢ₘ[T] ((left ^ₘ right) ≐ₘ (a ^ₘ b)) := by
   have hl := Metatheory.Derives.term_context_congr_of_equality
-    ((.bvar .here : SetTerm [SetSort.set] []) ^ₘ right.weakenBound SetSort.set) ha
+    ((bₘ[.here] : SetTerm [SetSort.set] []) ^ₘ right.weakenBound SetSort.set) ha
   have hr := Metatheory.Derives.term_context_congr_of_equality
-    (a.weakenBound SetSort.set ^ₘ (.bvar .here : SetTerm [SetSort.set] [])) hb
+    (a.weakenBound SetSort.set ^ₘ (bₘ[.here] : SetTerm [SetSort.set] [])) hb
   simp only [Term.instantiateTop_app, Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
     Term.instantiateTop_weakenBound] at hl hr
   balance [Metatheory.Derives.equality_trans]
 
 /-- 长度 n+2、元素不超过 n+8 的结构表的统一初等界。 -/
-noncomputable def tableBound {bound free : SetContext} (n : SetTerm bound free) : SetTerm bound free :=
+noncomputable defₛ tableBound {bound free} (n : SetTerm bound free) : SetTerm bound free :=
   shift 8 n ^ₘ (numₘ(16) ^ₘ shift 2 n)
 
-noncomputable def tableBoundValue (n : Nat) : Nat := (n + 8) ^ (16 ^ (n + 2))
+noncomputable defₛ tableBoundValue (n) : Nat := (n + 8) ^ (16 ^ (n + 2))
 
 theoremₛ tableBound_evaluate {T} (S : ArithmeticEvaluationSupport T) (n) :
-    Derives T [] ((tableBound (numₘ(n)) : Code) ≐ₘ numₘ(tableBoundValue n)) := by
+    ⊢ₘ[T] ((tableBound (numₘ(n)) : Code) ≐ₘ numₘ(tableBoundValue n)) := by
   unfold tableBound tableBoundValue
   rw [shift_numeral, shift_numeral]
   exact Metatheory.Derives.equality_trans

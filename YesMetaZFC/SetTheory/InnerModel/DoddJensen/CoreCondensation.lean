@@ -25,7 +25,7 @@ theoremₛ dj_parameter_hull_l (Φ : List Lr_formula) {T} (tr : M.TransitiveSet 
   obtainₛ P, p := ⟪F ∪ {ω}⟫
   obtainₛ Q, q := ⟪P ∪ {θ}⟫
   obtainₛ R, r := ⟪Q ∪ {A}⟫
-  have fm := ZF.infinite_union_two_l I Z hw inf tm inf.2 t
+  haveₛ fm := ZF.infinite_union_two_l via [Z, inf.2]
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf fm p) q) r
   have pr : M.MemberSubset P R := fun y hy => (r y).mpr (.inl ((q y).mpr (.inl hy)))
@@ -44,7 +44,7 @@ theoremₛ Dj_core_d.condense_l (hk : M.IsHartogsNumber I κ μ)
       ∀ s, M.mem s A → Hmem_d I κ s := by
   obtain_dep ⟨θ, P, lim, wθ, basis, hx'⟩ := hx.support_l C hw
   let p : Lr_formula := ⟨4, dj_extract_m .newest (.bound 1) (.bound 2) (.bound 3),
-    by simp -implicitDefEqProofs⟩
+    by closedₛ⟩
   obtain_dep ⟨T₀, i, tc₀, ik, _, ti⟩ := small
   obtain_dep ⟨_, im⟩ := (hk.2 i (hk.1.mem ik)).mp ik
   obtain_dep ⟨B, j, r, A, h, size, rt, ap, fix⟩ := dj_parameter_hull_l C hw inf [p] tc₀.1

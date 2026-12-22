@@ -13,7 +13,7 @@ theoremₛ l_finite_bound_l (hM : M.Models KPi) {n} (e : Fin n → M.Domain) (he
   let hKP := (KPi.models_iff_l.mp hM).1
   induction n with
   | zero =>
-    obtainₛ a, ha := ⟪∅[M]⟫
+    letₛ a := ⟪∅[M]⟫
     obtain ⟨U, hu⟩ := jh_value_exists_l hM a
     exact ⟨a, U, ⟨Structure.IsOrdinal.of_no_members ha, hu⟩, fun i => Fin.elim0 i⟩
   | succ n ih =>

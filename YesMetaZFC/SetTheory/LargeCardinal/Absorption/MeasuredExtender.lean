@@ -47,13 +47,13 @@ private theoremₛ ep_return_component_l {ω κ K L F c P R d Y S π a a' D D' U
   have eval g (hg : M.mem g G) : ∃ y, Ee_value_d π a' g y := by
     obtain_dep ⟨gP,gf⟩ := (functions g).mp hg
     obtain_dep ⟨_,W,wP,fn⟩ := source.function_l Z gP gf
-    obtain_dep ⟨W',_,ww⟩ := map.1.1.2.2 W wP
-    obtain_dep ⟨g',_,gg⟩ := map.1.1.2.2 g gP
+    chaseₛ [map.1] at W as ⟨W',_,ww⟩
+    chaseₛ [map.1] at g as ⟨g',_,gg⟩
     have moved := (map.function_l Z hw pt yt mx my dd ww gg).mp fn
     balance via [moved.2.1 a' seed]
   have any B y g (by' : Rd_entry_d B y f) (hg : M.mem g B) : Ee_value_d π a' g y := by
-    have gB := mod.map.member_l I Z.1 u.base (hf.1.1.input_mem_of_pairMember by') hg
-    obtain_dep ⟨z,G',gg,az⟩ := eval g (mod.map.projection.input_mem_of_pairMember gB)
+    have gB := mod.map.member_l I Z.1 u.base (by chaseₛ) hg
+    obtain_dep ⟨z,G',gg,az⟩ := eval g (by chaseₛ [mod.map.projection])
     have eq := hf.1.1.1.2 B z y (value g G' B z gg gB az) by'
     exact ⟨G',gg,eq ▸ az⟩
   refine ⟨f,hf,fun B y => ⟨?_,?_⟩,any⟩
@@ -94,8 +94,8 @@ private theoremₛ ep_id_on_delta_l {d} (D g : Term d) : (ep_id_on_m D g).IsDelt
 
 private theoremₛ ep_fixed_fn_on_l {ω c d X R Y S j m n r}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (wX : M.mem ω X) (hm : M.mem m ω) (hn : M.mem n ω) (hr : Fn0_d m n r)
+    (mx : Smem_d I c X R) (my) (map : Smap_d I ω c d X Y j)
+    (wX : M.mem ω X) (hm : M.mem m ω) (hn) (hr : Fn0_d m n r)
     (nX : M.mem n X) (rX : M.mem r X) : Rd_entry_d r r j :=
   let kp := ZF.modelsKP Z
   let nat := map.natural_l Z hw tx ty mx my wX
@@ -106,8 +106,7 @@ private theoremₛ ep_fixed_fn_on_l {ω c d X R Y S j m n r}
 /-- 代表的重编号在同一个高层返回目标中逐点交换。 -/
 private theoremₛ ep_return_pull_l {ω κ κ' K P R c Y S d π m n r r' D E D' E' a b f g x y}
     (source) (mp : Smem_d I c P R)
-    (yt my map)
-    (hm : M.mem m ω) (hn) (hr : Fn0_d m n r)
+    (yt my map hm hn hr)
     (kk : Rd_entry_d κ κ' π) (rr : Rd_entry_d r r' π)
     (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E)
     (dd) (ee : Rd_entry_d E E' π)
@@ -123,17 +122,17 @@ private theoremₛ ep_return_pull_l {ω κ κ' K P R c Y S d π m n r r' D E D' 
   obtain_dep rfl := (Z.1.eq_of_spec_l ds hD).symm
   obtain_dep rfl := (Z.1.eq_of_spec_l es hE).symm
   obtain_dep ⟨t,ht,ft,ts⟩ := source.projection_l Z hm hn hr hD hE
-  obtain_dep ⟨t',_,tt⟩ := map.1.1.2.2 t ht
+  chaseₛ [map.1] at t as ⟨t',_,tt⟩
   have src : Ep_pull_agree_d t E D r κ n m := fun s hs u _ => (ts s u).trans (and_iff_right hs)
   have bt : Ep_pull_agree_d t' E' D' r' κ' n m := by
     transferₛ from src via map using [hw, pt, yt, mp, my, nat n hn, nat m hm]
   have bt := (bt b hb a ha).mpr cp
   obtain_dep ⟨_,B,hB,fB⟩ := source.function_l Z hf ff
-  obtain_dep ⟨B',_,bb⟩ := map.1.1.2.2 B hB
+  chaseₛ [map.1] at B as ⟨B',_,bb⟩
   have comp : Cp0_d E D B t f g := by
     have c₀ : Cp0_d E D P t f g := ⟨gg,fun s hs => by
-      obtain_dep ⟨u,hu,su⟩ := ft.2.1 s hs
-      obtain_dep ⟨v,hv,uv⟩ := ff.2.1 u hu
+      chaseₛ [ft] at s as ⟨u,hu,su⟩
+      chaseₛ [ff] at u as ⟨v,hv,uv⟩
       exact ⟨u,hu,v,hv,su,uv,(pull.2.2 s u ((hE s).mp hs) ((ts s u).mp su).2 v).mpr uv⟩⟩
     exact c₀.retarget_l fB
   obtain_dep ⟨F,hf',ef⟩ := ex
@@ -141,7 +140,7 @@ private theoremₛ ep_return_pull_l {ω κ κ' K P R c Y S d π m n r r' D E D' 
   have ft' := (map.function_l Z hw pt yt mp my ee dd tt).mp ft
   have fB' := (map.function_l Z hw pt yt mp my dd bb hf').mp fB
   have comp' := (map.composition_l Z hw pt yt mp my ee dd bb tt hf' hg').mp comp
-  exact (fn0_function_l kp comp'.1).1.2 b x y ((comp'.value_l ft' fB' bt).mpr ef) eg
+  balance [fn0_function_l, comp'.1, comp'.value_l]
 
 
 /-- 旧高层函数取值于低层返回图给出的有限种子。 -/
@@ -187,14 +186,13 @@ theoremₛ It_ultra_d.high_return_l
       pt, xP, rank, mv, map, ret, comp, cut, hn, ha, hD, au]
   have get {n a D} (hn : M.mem n ω) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D) :
       ∃ D' a', Rd_entry_d D D' σ ∧ Rd_entry_d a a' η ∧ M.mem a' D' := by
-    obtain_dep ⟨U,au⟩ := family.total n a hn ha
-    balance via [seeds hn ha hD au]
+    balance [via] via [family.total n a hn ha]
   have into a o (ao : Rd_entry_d a o Z₀) : ∃ D R g, Smdl_d I o D R ∧ Smap_d I ω o e D Y g ∧
       (∀ u B y, KPair_d M u a B → (Rd_entry_d B y g ↔ M.mem B D ∧ Ep_return_node_d σ η u y)) ∧
       ∀ B y f, Rd_entry_d B y g → M.mem f B → ∃ a', Rd_entry_d a a' η ∧ Ee_value_d σ a' f y := by
     obtain_dep ⟨n,D,U,G,p,C,T,hn,ha,hD,au,funs,raw⟩ := models a o ao
     obtain_dep ⟨D',a',dd,aa,h,decide⟩ := seeds hn ha hD au
-    obtain_dep ⟨g,hg,gs,any⟩ := ep_return_component_l hZFC high mp yt my map fam hn ha hD au dd h decide funs raw
+    obtain_dep ⟨g,hg,gs,any⟩ := fillₛ ep_return_component_l via []
     refine_pack ⟨C,T,g,raw.code,hg,fun u B y up => (gs B y).trans (and_congr_right fun _ => ?_),
       fun B y f by' hf => ⟨a',aa,any B y f by' hf⟩⟩
     apply Iff.trans _ (ep_return_node_pair_l up).symm
@@ -211,9 +209,9 @@ theoremₛ It_ultra_d.high_return_l
   case value =>
     intro u hu
     obtain_dep ⟨_,B,_,_,g,_,hB,eg,gs⟩ := atNode u hu
-    obtain_dep ⟨y,_,by'⟩ := eg.1.1.2.2 B hB
-    refine ⟨y, eg.1.1.output_mem_of_pairMember ((gs y).mpr ((gs y).mp by')), ((gs y).mp by'), ?_⟩
-    chaseₛ
+    chaseₛ [eg.1] at B as ⟨y,_,by'⟩
+    refine ⟨y, by chaseₛ, ((gs y).mp by'), ?_⟩
+    balance via []
   have any {u a B x g} (up : KPair_d M u a B) (ux : Rd_entry_d u x f)
       (h : M.mem g B) : ∃ a', Rd_entry_d a a' η ∧ Ee_value_d σ a' g x := by
     obtain_dep ⟨o,D,R,ao,_,mm,hB⟩ := ep_at_model_l Z models
@@ -242,7 +240,7 @@ theoremₛ It_ultra_d.high_return_l
     have nX := xt ω source.omega_mem n hn
     have rX := xt K source.finite.mem_l r (((source.finite_l kp) r).mpr ⟨m,hm,
       fn0_function_l kp (hr.mono_target_l (fun i hi => source.below i (hw.transitive kp n hn i hi)))⟩)
-    have jfix := ep_fixed_fn_on_l hZFC hw xt nt mx mn hj source.omega_mem hm hn hr nX rX
+    haveₛ jfix := ep_fixed_fn_on_l via [source.omega_mem]
     have wN := hj.1.1.output_mem_of_pairMember (hj.omega_l I Z hw xt nt mx mn source.omega_mem)
     have nat := ret.natural_l Z hw nt vt mn mv wN
     haveₛ rη := ep_fixed_fn_on_l via [ret.1.1.input_mem_of_pairMember (nat n hn), hj.1.1.output_mem_of_pairMember jfix]
@@ -253,7 +251,7 @@ theoremₛ It_ultra_d.high_return_l
       move (own g hg).1 pull gx hy
   have cone a o D R (stage : Di_stage_d I A p B a o D R) :
       ∃ k, Smap_d I ω o e D Y k ∧ ∀ u y, Rd_entry_d u y k ↔ M.mem u D ∧ Rd_entry_d u y f := by
-    obtain_dep ⟨u,hu⟩ := stage.1.2.1
+    obtainₛ u from stage.1.2.1
     obtain_dep ⟨o₀,_,ao⟩ := codes.2.1 a (system.projection.bound_l ((stage.2.1 u).mp hu).2).2
     obtain_dep ⟨D₀,R₀,k,mk,ek,ks,_⟩ := into a o₀ ao
     obtain_dep ⟨s,_,es,_,ss,_⟩ := ep_tag_l Z hw system.codes system.nodes system.index
@@ -261,7 +259,7 @@ theoremₛ It_ultra_d.high_return_l
     obtain_dep ⟨l,el,ls⟩ := smap_comp_l I Z es ek
     refine ⟨l,el,fun u y => (ls u y).trans (and_congr_right fun hu => ?_)⟩
     constructor
-    · chaseₛ [spec, stage.2, ss]
+    · balance via [spec, stage.2, ss]
     · chaseₛ
   obtain_dep ⟨g,eg,law,_⟩ := di_factor_elementary_l Z hw system.diagram limit elem mdl my.1
     (fn0_of_function_l kp hf) comm cone
@@ -272,7 +270,7 @@ theoremₛ It_ultra_d.high_return_l
   obtain_dep ⟨rfl,_⟩ := smem_unique_l I Z.1 mp₀ mp
   obtain_dep ⟨τ,et,ts⟩ := smap_comp_l I Z eh eg
   have root x y (xy : Rd_entry_d x y σ) : ∃ z, Rd_entry_d x z j₀ ∧ Rd_entry_d z y τ := by
-    have xP := map.1.1.input_mem_of_pairMember xy
+    chaseₛ as xP : M.mem x P
     obtain_dep ⟨E,_,xi⟩ := ei.1.1.2.2 x xP
     obtain_dep ⟨u,a,B,f,D,_,sf,co,hf,up,uq⟩ := constants x E xi
     have repr : Ep_repr_d q a f E := ⟨u,B,up,hf,uq⟩

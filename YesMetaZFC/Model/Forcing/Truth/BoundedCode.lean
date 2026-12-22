@@ -11,29 +11,29 @@ noncomputable def fb_quant_l {n} : Fin (n+7) → Fin (n+7) :=
   Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (Fin.cases 4 (Fin.cases 5 (Fin.cases 6
     (Fin.cases 0 (fun i => ⟨i.val + 7,by omega⟩)))))))
 
-noncomputable def fb_neg_m {n} (C : Formula 1 (n+6)) : Formula 1 (n+6) :=
+noncomputable defₛ fb_neg_m {n} (C : Formula 1 (n+6)) : Formula 1 (n+6) :=
   Formula.forallMem (.bound 3)
     (.imp (.neg (Formula.extensionalEq .newest (.bound 2)))
       (.imp (rd_entry0_m .newest (.bound 1) (.bound 3))
         (.neg (C.rename (BoundEmbedding.unaryUnderOne (parameterCount := n + 5))))))
 derive_free_closed fb_neg_m
 
-noncomputable def fb_all_m {n} (C : Formula 1 (n+7)) : Formula 1 (n+6) :=
+noncomputable defₛ fb_all_m {n} (C : Formula 1 (n+7)) : Formula 1 (n+6) :=
   Formula.forallMem (.bound 5) (C.rename fb_quant_l)
 derive_free_closed fb_all_m
 
-noncomputable def fb_imp_m {n} (C D : Formula 1 (n+6)) : Formula 1 (n+6) :=
+noncomputable defₛ fb_imp_m {n} (C D : Formula 1 (n+6)) : Formula 1 (n+6) :=
   fb_neg_m (.conj C (fb_neg_m D))
 
-@[simp] theoremₛ fb_imp_m_freeClosed {n} (C D : Formula 1 (n+6)) (c : C.FreeClosed) (d : D.FreeClosed) :
+@[simp] theoremₛ fb_imp_m_freeClosed .. (C D) (c : C.FreeClosed) (d : D.FreeClosed) :
     (fb_imp_m C D).FreeClosed := fb_neg_m_freeClosed _ ⟨c,fb_neg_m_freeClosed _ d⟩
 
-noncomputable def fb_atom_mem_m {n} (s t : Term n) : Formula 1 (n+6) :=
+noncomputable defₛ fb_atom_mem_m {n} (s t : Term n) : Formula 1 (n+6) :=
   fb_mem_m (.bound 3) (.bound 2) (.bound 1) (.bound 5) (.bound 4) .newest
     (s.rename fb_param_l) (t.rename fb_param_l)
 derive_free_closed fb_atom_mem_m
 
-noncomputable def fb_atom_eq_m {n} (s t : Term n) : Formula 1 (n+6) :=
+noncomputable defₛ fb_atom_eq_m .. (s t) : Formula 1 (n+6) :=
   .conj (.mem .newest (.bound 3)) (fb_rel_m (.bound 4) .newest
     (s.rename fb_param_l) (t.rename fb_param_l))
 derive_free_closed fb_atom_eq_m
@@ -65,7 +65,7 @@ theoremₛ fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_
         (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using h 0))
         (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using h 1)))
   case neg C ih => balance [fb_neg_m_freeClosed, ih]
-  case conj C D ih jh => exact ⟨ih h.1,jh h.2⟩
+  case conj C D ih jh => balance [h.1, h.2]
   case disj C D ih jh =>
     exact fb_neg_m_freeClosed _ ⟨fb_neg_m_freeClosed _ (ih h.1),fb_neg_m_freeClosed _ (jh h.2)⟩
   case imp C D ih jh => exact fb_imp_m_freeClosed _ _ (ih h.1) (jh h.2)
@@ -99,21 +99,21 @@ theoremₛ fb_code_delta_l {n} (C : Formula 1 n) : (fb_code_m C).IsDelta0 := by
 
 variable {M : Structure.{u}}
 
-noncomputable def fb_env_l {n} (ρ : Env M n) (B R z S F p : M.Domain) : Env M (n+6) :=
+noncomputable defₛ fb_env_l {n} (ρ : Env M n) (B R z S F p : M.Domain) : Env M (n+6) :=
   fenv_l ((ρ.push S).push F) B R z p
 
 variable (M) in
-noncomputable def Fb_code_d {n} (B R z S F : M.Domain) (C : Formula 1 (n+6)) (ρ : Env M n) (p : M.Domain) : Prop :=
+noncomputable defₛ Fb_code_d .. (B R z S F) (C : Formula 1 (n+6)) (ρ p) : Prop :=
   Formula.satisfies (fb_env_l ρ B R z S F p) C
 
-theoremₛ fb_env_term_l {n} (ρ : Env M n) (B R z S F p : M.Domain) :
+theoremₛ fb_env_term_l .. (ρ B R z S F p) :
     (fb_env_l ρ B R z S F p).reindex fb_param_l = ρ := by cases ρ; rfl
 
 theoremₛ fb_env_quant_l .. (ρ) (B R z S F p t : M.Domain) :
     ((fb_env_l ρ B R z S F p).push t).reindex fb_quant_l = fb_env_l (ρ.push t) B R z S F p := by
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
-    Fin.cases rfl <| Fin.cases rfl (fun _ => rfl)), rfl⟩
+    Fin.cases rfl <| by rowₛ), rfl⟩
 
 theoremₛ fb_code_neg_l (e : Extensional M) {B R z S F p} {n} (C ρ) :
     Fb_code_d M B R z S F (fb_neg_m C) ρ p ↔ Neg_d M B R z (Fb_code_d M B R z S F C ρ) p := by
@@ -127,7 +127,7 @@ theoremₛ fb_code_all_l {B R z S F p} {n} (C : Formula 1 (n+7)) (ρ) :
   simp only [Fb_code_d,fb_all_m,Formula.satisfies_forallMem_iff,Formula.satisfies_rename,fb_env_quant_l]
   rfl
 
-theoremₛ fb_code_mem_l (e) {B R z S F p} {n} (ρ) (s t : Term n) :
+theoremₛ fb_code_mem_l (e) {B R z S F p} {n} (ρ s t) :
     Fb_code_d M B R z S F (fb_atom_mem_m s t) ρ p ↔ Fb_mem_d M B R z S F p (s.eval ρ) (t.eval ρ) := by
   simp only [Fb_code_d,fb_atom_mem_m,fb_mem_sat_l M e,Definitional.Term.eval_rename,fb_env_term_l]
   rfl
@@ -139,22 +139,22 @@ theoremₛ fb_code_eq_l (e) {B R z S F p} {n} (ρ s t) :
     fb_rel_sat_l M e,Definitional.Term.eval_rename,fb_env_term_l]
   rfl
 
-noncomputable def fb_at_m {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) : Formula 1 m :=
+noncomputable defₛ fb_at_m {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) : Formula 1 m :=
   (fb_code_m C).bind (Fin.cases p (Fin.cases z (Fin.cases R (Fin.cases B (Fin.cases F (Fin.cases S e))))))
 
-theoremₛ fb_at_delta_l {n m} (C) (e : Fin n → Term m) (B R z S F p : Term m) :
+theoremₛ fb_at_delta_l {n m} (C e B R z S F p) :
     (fb_at_m C e B R z S F p).IsDelta0 :=
   (fb_code_delta_l C).bind_l _
 
-@[simp] theoremₛ fb_at_closed_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m)
+@[simp] theoremₛ fb_at_closed_l {n m} (C e B R z S F p)
     (c : C.FreeClosed) (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = [])
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hS : S.freeSupport = [])
     (hF : F.freeSupport = []) (hp : p.freeSupport = []) : (fb_at_m C e B R z S F p).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr (fb_code_closed_l C c)
   balance [Fin.cases]
 
-theoremₛ fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
-    (e : Fin n → Term m) (B R z S F p : Term m) :
+theoremₛ fb_at_sat_l {n m} (C) (ρ : Env M m)
+    (e B R z S F p) :
     Formula.satisfies ρ (fb_at_m C e B R z S F p) ↔
       Fb_code_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (S.eval ρ) (F.eval ρ) (fb_code_m C)
         ⟨fun i => (e i).eval ρ,ρ.free⟩ (p.eval ρ) := by
@@ -166,7 +166,7 @@ theoremₛ fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
         (p.eval ρ) := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
-      Fin.cases rfl (fun _ => rfl)), rfl⟩
+      (by rowₛ)), rfl⟩
   rw [he]
 
 end YesMetaZFC.Model.Forcing.Internal

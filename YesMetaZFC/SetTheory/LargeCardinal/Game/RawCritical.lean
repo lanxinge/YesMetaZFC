@@ -57,11 +57,11 @@ theoremₛ Tg_context_d.prefix_l {X R w η C Ω z k p A B t}
   constructor
   · intro hix
     obtain_dep ⟨n,_,hin⟩ := numbers.injection.1.2.2 i
-      (numbers.transitive k (numbers.injection.1.input_mem_of_pairMember point) i hi)
+      (numbers.transitive k (by chaseₛ [numbers.injection.1]) i hi)
     obtain_dep ⟨y,_,hxy⟩ := letters.1.1.2.2 x hx
-    exact ⟨n,y,hin,((rest.2 x y).mp hxy).2,(graph i n x y hin hxy).mp hix⟩
+    chaseₛ
   · rintro ⟨n,y,hin,hxy,val⟩
-    exact (graph i n x y hin ((rest.2 x y).mpr ⟨hx,hxy⟩)).mpr val
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -89,23 +89,22 @@ theoremₛ Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h
     (prior : Tg_prefix_d I k A X R C a b h z q f) :
     Tg_prefix_d I k A Y S C' a' b' h' z' q' f := by
   obtain_dep ⟨fn,s,play,graph⟩ := prior
-  obtain_dep ⟨s',_,iss⟩ := map.1.1.2.2 s (play.elim fun members _ => members 4)
-  have next := play.map_l I hZF hΩ mx my map iC ia ib ih iss
-  have numbers := (source.omega_map_l I hZF hΩ mx my map ext ext' target).2
+  chaseₛ [map.1, (play.elim fun members _ => members 4)] at s as ⟨s',_,iss⟩
+  haveₛ next := play.map_l via []
+  have numbers := (fillₛ source.omega_map_l via []).2
   refine ⟨fn,s',next,?_⟩
   intro i x hi hx
   constructor
   · intro value
     obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
-    obtain_dep ⟨n',_,hin'⟩ := target.injection.1.2.2 i (hk i hi)
-    obtain_dep ⟨y',_,iyy⟩ := map.1.1.2.2 y (val.bounds_l I).2.1
-    exact ⟨n', y', hin', by balance [comp] , by balance [val.map_l, numbers]⟩
+    chaseₛ [target.injection] at i as ⟨n',_,hin'⟩
+    chaseₛ [map.1, (val.bounds_l I).2.1] at y as ⟨y',_,iyy⟩
+    balance [val.map_l]
   · rintro ⟨n',y',hin',hxy',val⟩
-    obtain_dep ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
+    chaseₛ [source.injection] at i as ⟨n,_,hin⟩
     obtain_dep ⟨y,hy,hxy⟩ := letters x hx
-    have iyy : M.PairMember I y y' j := by chaseₛ
-    exact (graph i x hi hx).mpr ⟨n,y,hin,hxy,
-      by balance [val.pull_l, numbers]⟩
+    chaseₛ as iyy : M.PairMember I y y' j
+    balance [val.pull_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -175,7 +174,7 @@ theoremₛ Tg_root_cut_d.down_l {c X R w γ B a D A}
     ∀ x y, M.mem x D → Rd_entry_d y x R → M.mem y D := by
   let N := smdl_structure_l I (R := R) cut.model.2.1
   let V : N.Domain := ⟨B,cut.rank.2.1⟩
-  have rank := (rr_rank_native_l I cut.model.2.1 hN ⟨γ,cut.rank.1⟩ V).mp cut.rank
+  have rank := (fillₛ rr_rank_native_l .. hN ⟨γ,cut.rank.1⟩ V).mp cut.rank
   intro x y hx hy
   have xx := (cut.carrier x).mp hx
   have yy := (cut.model.2.2.2 y x hy).1
@@ -196,24 +195,24 @@ theoremₛ Tg_root_cut_d.identity_l {c X R w γ B a D A C q}
       fun x hx => ⟨x,((cut.carrier x).mp hx).1,(graph x x).mpr ⟨hx,rfl⟩⟩⟩
   have down := cut.down_l hZF hN
   refine_pack ⟨t,fixed C member,cut.rank,cut.limit,⟨fn,?_⟩,?_,?_,?_,fun x y hxy => ((rest.2 x y).mp hxy).2⟩
-  · chaseₛ
+  · balance via []
   · intro y
     constructor
     · intro hy
       have hd := (cut.carrier y).mpr ⟨(cut.model.2.2.2 y B hy).1,hy⟩
       exact ⟨y,hd,(graph y y).mpr ⟨hd,rfl⟩⟩
-    · chaseₛ [graph, cut.carrier]
+    · balance via [graph, cut.carrier]
   · chaseₛ
   · let N := smdl_structure_l I (R := R) cut.model.2.1
     let γ₀ : N.Domain := ⟨γ,cut.rank.1⟩
     let B₀ : N.Domain := ⟨B,cut.rank.2.1⟩
-    have rank := (rr_rank_native_l I cut.model.2.1 hN γ₀ B₀).mp cut.rank
+    have rank := (fillₛ rr_rank_native_l .. hN γ₀ B₀).mp cut.rank
     refine ⟨cut.rank.1,cut.rank.1,fun y => ⟨?_,?_⟩⟩
     · intro hy
       have yy := (cut.model.2.2.2 y γ hy).1
       have hD := (cut.carrier y).mpr ⟨yy,KP.v_ordinal_subset_l hN rank ⟨y,yy⟩ hy⟩
-      exact ⟨y,yy,hy,(graph y y).mpr ⟨hD,rfl⟩⟩
-    · chaseₛ
+      chaseₛ [graph]
+    · balance via []
 
 /-- 完整关系切片把同一根图限制为原字母载体到当前原生字母的实际双射。 -/
 theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q γ V t b}
@@ -224,14 +223,14 @@ theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R 
     ∃ E f, (∀ y, M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R) ∧
       M.IsSetBijectionFromTo I f A E ∧ M.IsRestrictionOf I f q A := by
   have ha := (cut.carrier a).mpr ⟨(cut.model.2.2.2 a B₀ cut.alphabet).1,cut.alphabet⟩
-  obtain_dep ⟨b',_,hab⟩ := slice.injection.1.2.2 a ha
+  chaseₛ [slice.injection] at a as ⟨b',_,hab⟩
   have eq := function.2 a b' b (slice.root a b' hab) image
   subst b'
   have low x (hx : M.mem x A) := cut.down_l hZF hN a x ha ((cut.letters x).mp hx).2
   have graph x y (hx : M.mem x A) : Rd_entry_d x y q ↔ Rd_entry_d x y t := by
     constructor
     · intro hxy
-      obtain_dep ⟨y',_,hxy'⟩ := slice.injection.1.2.2 x (low x hx)
+      chaseₛ [slice.injection] at x as ⟨y',_,hxy'⟩
       exact function.2 x y' y (slice.root x y' hxy') hxy ▸ hxy'
     · exact slice.root x y
   obtainₛ E, carrier := ⟪y ∈ X | rd_entry0_sat_l(y, b, R)⟫
@@ -246,8 +245,8 @@ theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R 
   · chaseₛ [slice.injection, restrict]
   · intro y hy
     obtain_dep ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
-    have hx := (cut.letters x).mpr ⟨((cut.carrier x).mp (slice.injection.1.input_mem_of_pairMember hxy)).1,hxa⟩
-    exact ⟨x,hx,(rest.2 x y).mpr ⟨hx,slice.root x y hxy⟩⟩
+    have hx := (cut.letters x).mpr ⟨((cut.carrier x).mp (by chaseₛ [slice.injection.1])).1,hxa⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -295,8 +294,7 @@ theoremₛ It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
     exact_pack ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,same ▸ lower⟩
   · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i a μ ν H ((extension.2.2.2.2.2 i a eq).mp event) pay
-    exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
-      by balance [Iff.mpr, extension.2.2.2.1, domain] ,slice,lower⟩
+    balance [extension.2.2.1, Iff.mpr, extension.2.2.2.1]
 
 /-- 实际恒等操作没有扩展器 payload，故只保持已有原根下界。 -/
 theoremₛ It_extension_d.raw_critical_pad_l
@@ -312,7 +310,6 @@ theoremₛ It_extension_d.raw_critical_pad_l
     exact (empty p event a ((pair a).mpr (Or.inl rfl))).elim
   · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i p κ L F ((extension.2.2.2.2.2 i p eq).mp event) pay
-    exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
-      by balance [Iff.mpr, extension.2.2.2.1, domain] ,slice,lower⟩
+    balance [extension.2.2.1, Iff.mpr, extension.2.2.2.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -18,14 +18,14 @@ theoremₛ em_dn (em : EM) {p} (h : ¬¬p) : p := (em p).resolve_right h
 noncomputable def rk_le : V.{u} → V.{u} → Prop
   | .sup _ f, b => ∀ i, ∃ j, rk_le (f i) (b.elem j)
 
-noncomputable def rk_lt (a b : V.{u}) : Prop := ∃ j, rk_le a (b.elem j)
+noncomputable defₛ rk_lt (a b : V.{u}) : Prop := ∃ j, rk_le a (b.elem j)
 
 scoped infix:50 " ≼ " => rk_le
 scoped infix:50 " ≺ " => rk_lt
 
 theoremₛ rk_le_iff {a b : V.{u}} : a ≼ b ↔ ∀ i, a.elem i ≺ b := by cases a; rfl
 
-theoremₛ rk_refl (a : V.{u}) : a ≼ a := by
+theoremₛ rk_refl (a) : a ≼ a := by
   induction a with | sup _ f ih => exact fun i => ⟨i, ih i⟩
 
 theoremₛ rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
@@ -34,7 +34,7 @@ theoremₛ rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
     intro i
     obtain_dep ⟨j, hj⟩ := h i
     obtain_dep ⟨l, hl⟩ := rk_le_iff.mp k j
-    exact ⟨l, ih i hj hl⟩
+    balance via []
 
 theoremₛ rk_le_lt {a b c} (h) (k : b ≺ c) : a ≺ c :=
   let ⟨j, hj⟩ := k; ⟨j, rk_trans h hj⟩
@@ -92,7 +92,7 @@ theoremₛ rk_mem (em) {x a : V.{u}} (h : x ∈ a) : x ≺ a := by
   exact ⟨i, rk_equiv em hi⟩
 
 /-- 任意有见证的性质都有秩最小的见证。这里只在命题内消去存在。 -/
-noncomputable def rk_min (P : V.{u} → Prop) (a : V.{u}) := P a ∧ ∀ b, P b → a ≼ b
+noncomputable defₛ rk_min (P : V.{u} → Prop) (a) := P a ∧ ∀ b, P b → a ≼ b
 
 theoremₛ rk_min_exists (em) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, rk_min P a := by
   obtain_dep ⟨a, ha⟩ := h
@@ -184,13 +184,13 @@ structure Query (α : Type v) where
   param : ∀ {s}, Variable ctx s → α
 
 namespace Query
-noncomputable def map {α : Type u} {β : Type v} (q : Query α) (f : α → β) : Query β :=
+noncomputable defₛ map {α : Type u} {β : Type v} (q : Query α) (f : α → β) : Query β :=
   ⟨q.ctx, q.body, fun i => f (q.param i)⟩
 
-noncomputable def holds (q : Query V.{u}) (D : V.{u} → Prop) (x : V.{u}) : Prop :=
+noncomputable defₛ holds (q : Query V.{u}) (D) (x : V.{u}) : Prop :=
   rk_sat D q.body ((⟨q.param, FirstOrder.Assignment.empty⟩ : Zermelo.Env q.ctx []).pushBound x)
 
-noncomputable def bounded (q : Query V.{u}) (a : V.{u}) := ∀ {s} (i : Variable q.ctx s), q.param i ≼ a
+noncomputable defₛ bounded (q) (a : V.{u}) := ∀ {s} (i : Variable q.ctx s), q.param i ≼ a
 
 theoremₛ holds_congr (q : Query V.{u}) {D E}
     (d : ∀ z, D z ↔ E z) {x y} (e : V.eq x y) : q.holds D x ↔ q.holds E y :=

@@ -82,7 +82,7 @@ private theoremₛ cs_accepted_atoms_l (z) (zE : E.Models ZF)
       exact ⟨p,pg,((read a d ad₀ s t code₀ p).mp (eM.mp pd)).2⟩
     · rintro ⟨p,pg,pp⟩
       obtain_dep ⟨a,pair⟩ := (kp_pair_l (ZF.modelsKP z)).total s t
-      obtain_dep ⟨d,_,ad⟩ := fn.2.1 a ((prod a).mpr ⟨s,hs,t,ht,pair⟩)
+      chaseₛ [fn, ((prod a).mpr ⟨s,hs,t,ht,pair⟩)] at a as ⟨d,_,ad⟩
       exact_pack ⟨e a,e d,e p,image_kpair_l e ef pair,(ent _ _ _).mp ad,(hits _).mpr ⟨p,pg,rfl⟩,
         eM.mpr ((read a d ad s t pair p).mpr ⟨(gen.proper p pg).1,pp⟩)⟩
   rw [law,and_iff_right (eM.mpr hs),and_iff_right (eM.mpr ht),eq]
@@ -142,11 +142,11 @@ private theoremₛ cs_present_l (z zE)
     · intro h
       exact ⟨e s,e t,sa,td,(md (em.mp (qt.function.bound_l sa).1) (em.mp (qt.function.bound_l td).1) sx ty).mpr h⟩
   have representative {a} (ha : E.mem a C) : ∃ s, M.mem s S ∧ Rd_entry_d (e s) a q ∧ ∃ x, Qval_d M B R b G s x := by
-    chaseₛ [qt]
+    balance via [qt]
   have wf : Wf_rel_d C L := by
     intro U sub hU
     obtainₛ V, read := ⟪t ∈ (e S) | ∃ c ∈ U, rd_entry0_sat_l(t, c, q)⟫
-    obtain_dep ⟨a,ha⟩ := hU
+    obtainₛ a from hU
     obtain_dep ⟨t,ht,ta,_⟩ := representative (sub a ha)
     obtain_dep ⟨v,hv,min⟩ := entry_min_l zE ⟨e t,(read _).mpr ⟨em.mpr ht,a,ha,ta⟩⟩
     obtain_dep ⟨vS,c,hc,vc⟩ := (read v).mp hv
@@ -155,7 +155,7 @@ private theoremₛ cs_present_l (z zE)
     obtain_dep ⟨s,hs,sa,y,sy⟩ := representative (sub a ha)
     obtain_dep ⟨u,p,up,_,uy⟩ := (qval_mem_l O z g tx).mp ((rel sy tx sa vc).mp ac)
     have hu := (supp_entry_l M supp ht up).1
-    obtain_dep ⟨d,_,ud⟩ := qt.function.2.1 (e u) (em.mpr hu)
+    chaseₛ [qt.function] at (e u) as ⟨d,_,ud⟩
     have same := (ker uy sy ud sa).mpr rfl
     exact min (e u) (e p) ((ent _ _ _).mp up) ((read _).mpr ⟨em.mpr hu,a,ha,same ▸ ud⟩)
   have ext : Wc_ext_d C L := by
@@ -170,13 +170,13 @@ private theoremₛ cs_present_l (z zE)
       intro w wx
       obtain_dep ⟨u,p,up,_,uw⟩ := (qval_mem_l O z g sx).mp wx
       have hu := (supp_entry_l M supp hs up).1
-      obtain_dep ⟨c,cC,uc⟩ := qt.function.2.1 (e u) (em.mpr hu)
+      chaseₛ [qt.function] at (e u) as ⟨c,cC,uc⟩
       balance [Iff.mp, rel, ((same c cC).mp ((rel uw sx uc sa).mpr wx))]
     exact fun w => ⟨by balance [sub] ,sub ht ty sx td sa (fun c hc => (same c hc).symm) w⟩
   obtain_dep ⟨Y,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP zE) (ZF.separates_l zE) wf ext
   obtain_dep ⟨F,comp⟩ := cp0_exists_l (ZF.modelsKP zE) qt.function iso.function
   have on {s y} (sy : Rd_entry_d (e s) y F) : ∃ c, Rd_entry_d (e s) c q ∧ Rd_entry_d c y f := by
-    obtain_dep ⟨c,_,sc⟩ := qt.function.2.1 (e s) (comp.1.bound_l sy).1
+    chaseₛ [qt.function, (comp.1.bound_l sy).1] at (e s) as ⟨c,_,sc⟩
     exact ⟨c,sc,(comp.value_l qt.function iso.function sc).mp sy⟩
   have out {s t x y a d} (sx : Qval_d M B R b G s x) (ty : Qval_d M B R b G t y)
       (sa : Rd_entry_d (e s) a F) (td : Rd_entry_d (e t) d F) : (a = d ↔ x = y) ∧ (E.mem a d ↔ N.mem x y) := by
@@ -201,8 +201,8 @@ private theoremₛ cs_present_l (z zE)
     have sv := (comp.value_l qt.function iso.function sd).mpr dv
     obtain_dep ⟨u,p,up,pg,uw⟩ := (qval_mem_l O z g ty).mp ((out sw ty sv ax).2.mp vx)
     have hu := (supp_entry_l M supp ht up).1
-    obtain_dep ⟨q,_,uq⟩ := comp.1.2.1 (e u) (em.mpr hu)
-    chaseₛ [edges.read, hits, ent]
+    chaseₛ [comp.1] at (e u) as ⟨q,_,uq⟩
+    balance via [edges.read, hits, ent]
   · rintro ⟨u,uS,ut,uv⟩
     obtain_dep ⟨s,hs,rfl,w,sw⟩ := generate uS
     obtain_dep ⟨_,_,p,hp,edge⟩ := (edges.read _ _).mp ut
@@ -218,17 +218,17 @@ private theoremₛ cs_graph_restrict_l (z zE e ei ef)
   have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ent := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have subs : E.MemberSubset (e S) (e T) := fun x hx => by
-    chaseₛ
+    balance via []
   have edge {a b} (bS : E.mem b (e S)) : Rd_entry_d a b R ↔ Rd_entry_d a b U := by
     constructor
-    · chaseₛ [rs.read, rt.read]
+    · balance via [rs.read, rt.read]
     · intro ab
       obtain_dep ⟨aT,bT,p,ph,ap⟩ := (rt.read a b).mp ab
       obtain ⟨s,_,rfl⟩ := (ef T a).mp aT
       obtain ⟨t,tS,rfl⟩ := (ef S b).mp bS
       obtain ⟨p,_,rfl⟩ := (hits p).mp ph
       have src := (supp_entry_l M supp tS ((ent s p t).mpr ap)).1
-      exact (rs.read _ _).mpr ⟨em.mpr src,em.mpr tS,e p,ph,ap⟩
+      balance [rs.read]
   obtainₛ J, jr := ⟪F ↾ (e S)⟫ using I
   refine ⟨J,⟨jr.1,?_⟩,jr.2⟩
   intro a x ax
@@ -255,14 +255,14 @@ theoremₛ cs_generic_image_l (z zE)
   have some x : ∃ y, value x y := by
     obtain_dep ⟨t,⟨S,tS,supp⟩,tx⟩ := value_name_l x
     obtain_dep ⟨R,Y,F,edges,rec⟩ := nv_eval_exists_l zE H (e S)
-    obtain_dep ⟨y,_,ty⟩ := rec.function.2.1 (e t) (em.mpr tS)
+    chaseₛ [rec.function] at (e t) as ⟨y,_,ty⟩
     exact_pack ⟨y,S,t,R,F,supp,tS,tx,edges,rec.graph_l,ty⟩
   have read {S T : M.Domain} {t : M.Domain} {R U f F x y : E.Domain}
       (small : Supp_d M B S) (sub : M.MemberSubset S T)
       (rs : Nv_edges_d H (e S) R) (rt : Nv_edges_d H (e T) U)
       (sf : Wc_graph_d (e S) R f) (tf : Wc_graph_d (e T) U F)
       (tx : Rd_entry_d (e t) x f) (ty : Rd_entry_d (e t) y F) : x = y := by
-    obtain_dep ⟨q,qg,law⟩ := cs_graph_restrict_l z zE e ei ef hits small sub rs rt tf
+    obtain_dep ⟨q,qg,law⟩ := fillₛ cs_graph_restrict_l via []
     have wf : Wf_rel_d (e S) R := by
       intro A _ hA
       obtain_dep ⟨t,ht,min⟩ := entry_min_l zE hA
@@ -281,9 +281,9 @@ theoremₛ cs_generic_image_l (z zE)
     obtain_dep ⟨w,hw,aw⟩ := (union a).mp ha
     rcases (pair w).mp hw with rfl | rfl
     · obtain_dep ⟨x,p,pair,hs,hp⟩ := hs a aw b hb
-      exact ⟨x,p,pair,sU _ hs,hp⟩
+      balance via []
     · obtain_dep ⟨x,p,pair,ht,hp⟩ := ht a aw b hb
-      exact ⟨x,p,pair,tU _ ht,hp⟩
+      balance via []
   have compare {a b : N.Domain} {x y : E.Domain} (ax : value a x) (by₀ : value b y) :
       (x = y ↔ a = b) ∧ (E.mem x y ↔ N.mem a b) := by
     obtain_dep ⟨S,s,R,f,hs,sS,sa,rs,sf,sx⟩ := ax
@@ -291,12 +291,12 @@ theoremₛ cs_generic_image_l (z zE)
     obtain_dep ⟨V,hV,sV,tV⟩ := merge hs ht
     obtain_dep ⟨R',_,_,edges,_⟩ := nv_eval_exists_l zE H (e V)
     obtain_dep ⟨_,F,fn,law,graph⟩ := cs_present_l z zE O g e ei ef hits hV
-    obtain_dep ⟨u,_,su⟩ := fn.2.1 (e s) (em.mpr (sV s sS))
-    obtain_dep ⟨v,_,tv⟩ := fn.2.1 (e t) (em.mpr (tV t tT))
-    have xu := read hs sV rs edges sf (graph edges) sx su
-    have yv := read ht tV rt edges tf (graph edges) ty tv
+    chaseₛ [fn] at (e s) as ⟨u,_,su⟩
+    chaseₛ [fn] at (e t) as ⟨v,_,tv⟩
+    haveₛ xu := read via [sV, graph edges]
+    haveₛ yv := read via [tV, graph edges]
     exact xu.symm ▸ yv.symm ▸ law sa tb su tv
-  obtain_dep ⟨j,hj⟩ := Classical.axiomOfChoice some
+  obtainₛ j from Classical.axiomOfChoice some
   have ji : Function.Injective j := fun {a b} eq => ((compare (hj a) (hj b)).1).mp eq
   have jf (a : N.Domain) x : E.mem x (j a) ↔ ∃ v, N.mem v a ∧ j v = x := by
     constructor
@@ -314,7 +314,7 @@ theoremₛ cs_generic_image_l (z zE)
       exact (compare (hj v) (hj a)).2.mpr va
   refine ⟨j,ji,jf,?_⟩
   intro k kg a acc
-  obtain_dep ⟨p,hp⟩ := g.inhabited
+  obtainₛ p from g.inhabited
   obtain_dep ⟨k',ck,kf,_⟩ := check_map_l O z g hp
   have eq : k' = k := funext fun a => (gval_check_map_l O z g hp k' ck a (k a)).mp (kg a)
   subst k'

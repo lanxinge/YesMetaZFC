@@ -46,22 +46,22 @@ theoremₛ relation_l {R Q} (sq : M.IsCartesianProduct I Q d.val d.val)
   have eq := Z.1.eq_of_same_members X Q fun z => (prod z).trans (sq z).symm
   subst X
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    code := closedₛ set! (y z R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases R (fun _ => f), fun _ => R⟩
+  let ρ := envₛ[R, f]
   have enc i : φ.denote ρ i ↔ ∃ p, M.mem p R ∧ Rd_entry_d p i f := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨S, cs, sep⟩ := d.property.sep_l Z hw φ ρ (Fin.cases cr (fun _ => cut.inner_l C fy))
+  obtain_dep ⟨S, cs, sep⟩ := d.property.sep_l Z hw φ ρ (by rowₛ [cut.inner_l C fy])
   have sy := (cut.power_l C hw wk card (fun i si => ((sep i).mp si).1)).mpr cs
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let η : Env M 2 := ⟨Fin.cases S (fun _ => f), fun _ => S⟩
+  let η := envₛ[S, f]
   have dec p : ψ.denote η p ↔ ∃ i, M.mem i S ∧ Rd_entry_d p i f := by
     simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨T, ty, read⟩ := ja_separation_l Z cut.limit.1 cut.layer xy ψ η (Fin.cases sy (fun _ => fy))
+  obtain_dep ⟨T, ty, read⟩ := ja_separation_l Z cut.limit.1 cut.layer xy ψ η (by rowₛ)
   have same : T = R := by
     apply Z.1.eq_of_same_members
     intro p
@@ -69,7 +69,7 @@ theoremₛ relation_l {R Q} (sq : M.IsCartesianProduct I Q d.val d.val)
     constructor
     · rintro ⟨_, i, si, pi⟩
       obtain_dep ⟨q, qr, qi⟩ := (enc i).mp ((sep i).mp si).2
-      exact inj.2 q p i qi pi ▸ qr
+      balance [inj.2]
     · chaseₛ
   exact same ▸ ty
 

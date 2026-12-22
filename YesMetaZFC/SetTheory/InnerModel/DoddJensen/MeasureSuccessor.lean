@@ -29,11 +29,11 @@ theoremₛ dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T}
   let K := ZF.models_kpi_l Z
   have tx := ja_value_trans_l K hX
   have cl := (ja_value_closed_l K oa hX).1
-  obtain_dep ⟨Y, F, hF⟩ := dj_collapse_l Z oa hX hD hU hG h hr wf
+  obtain_dep ⟨Y, F, hF⟩ := fillₛ dj_collapse_l via []
   obtain_dep ⟨V, pred⟩ := dj_collapse_pred_exists_l Z U p F Y
-  obtain_dep ⟨f, B, J, d, idVal, hf, hBD, jd, jdf, inc⟩ := dj_seed_l Z oa hX oD hD hU hn tails hr hG h hF
+  obtain_dep ⟨f, B, J, d, idVal, hf, hBD, jd, jdf, inc⟩ := fillₛ dj_seed_l via []
   have hd : Dj_real_const_d D p F D d := ⟨J, jd, jdf⟩
-  obtain_dep ⟨j, hj, read⟩ := dj_real_const_graph_l Z cl hD hU hG h.map hF
+  obtain_dep ⟨j, hj, read⟩ := fillₛ dj_real_const_graph_l via [h.map]
   refine ⟨Y, F, V, d, j, hF, pred, by balance [dj_real_ra_closed_l] ,
     by balance [Iff.mp, dj_real_ordinal_l] , inc,
     by balance [dj_real_ultra_l] ,
@@ -44,15 +44,15 @@ theoremₛ dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T}
   · intro x hx
     have hxX := tx D hD x hx
     obtain_dep ⟨y, _, q, hq, hqy⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hxX
-    have eq := dj_fixed_below_l Z oD tx cl hD hU hn tails hr hG h hF x hx q y hq hqy
+    haveₛ eq := dj_fixed_below_l via []
     exact (read x x).mpr ⟨hxX, q, hq, eq.symm ▸ hqy⟩
   · intro b y hby sub
     have rep : Dj_real_rep_d p F f D := ⟨B, hf, hBD⟩
-    have seed := dj_real_mem_const_l Z oa hX hD hU hG h hr hF rep ((read b y).mp hby).2
+    haveₛ seed := dj_real_mem_const_l via [((read b y).mp hby).2]
     refine ⟨fun hb => seed.mpr ⟨b, hb, fun i hi => ⟨i, hi, (idVal i i).mpr ⟨sub i hi, rfl⟩⟩⟩, ?_⟩
     intro hDy
     obtain_dep ⟨A, hA, val⟩ := seed.mp hDy
     exact hU.upward A b hA ((read b y).mp hby).1 sub fun i hi => by
-      chaseₛ
+      balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

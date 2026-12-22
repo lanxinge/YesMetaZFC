@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} {I : 𝒞.Interpreta
 private def ra_four_l {α : Type u} (t x y z : α) : Fin 4 → α :=
   Fin.cases t (Fin.cases x (Fin.cases y (fun _ => z)))
 
-private def Ra_row_d (X : M.Domain) (D : M.Domain → M.Domain → Prop)
+private defₛ Ra_row_d (X : M.Domain) (D : M.Domain → M.Domain → Prop)
     (P : (Fin 4 → M.Domain) → Prop) (p s : M.Domain) : Prop :=
   (∃ x, M.mem x X ∧ Ra_tag_d 0 X p x ∧ D s p) ∨
   (∃ i, M.mem i X ∧ Ra_tag_d 1 X p i ∧ D s i) ∨
@@ -36,14 +36,14 @@ private theoremₛ ra_row_test_l (tr : M.TransitiveSet b.X) (hs : Spred_d I c b.
   -- k,j,i,t,p,s 的位置依次为 0 到 5。
   have test : b.defines (fun x : Fin 6 → M.Domain => P (ra_four_l (x 2) (x 1) (x 0) (x 5))) :=
     (h.rename_l (ra_four_l (2 : Fin 6) 1 0 5)).congr_l fun x _ =>
-      Iff.of_eq (congrArg P (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+      Iff.of_eq (congrArg P (by rowₛ))
   have triple := ra_idf_triple_l Z (b := b) tr hs (3 : Fin 6) 2 1 0
   have body := (tag 2 4 3).and_l Z (triple.and_l Z test)
   exact base.or_l Z (copy.or_l Z ((((body.ex_l Z).ex_l Z).ex_l Z).ex_l Z))
 
 omit Z in
 private theoremₛ ra_row_old_l (k : M.Models KP) {p x} (dx : M.mem x b.X)
-    (tag : Ra_tag_d 0 b.X p x) (s : M.Domain) : Ra_row_d b.X D P p s ↔ D s p := by
+    (tag : Ra_tag_d 0 b.X p x) (s) : Ra_row_d b.X D P p s ↔ D s p := by
   refine ⟨?_,fun h => .inl ⟨x,dx,tag,h⟩⟩
   rintro (⟨_,_,_,e⟩ | ⟨_,_,h,_⟩ | ⟨_,_,_,_,_,_,_,_,h,_⟩)
   · exact e
@@ -51,18 +51,18 @@ private theoremₛ ra_row_old_l (k : M.Models KP) {p x} (dx : M.mem x b.X)
   · cases (tag.unique_l k h).1
 
 omit Z in
-private theoremₛ ra_row_copy_l (k : M.Models KP) {p i} (ix : M.mem i b.X)
-    (tag : Ra_tag_d 1 b.X p i) (s : M.Domain) : Ra_row_d b.X D P p s ↔ D s i := by
+private theoremₛ ra_row_copy_l (k) {p i} (ix : M.mem i b.X)
+    (tag : Ra_tag_d 1 b.X p i) (s) : Ra_row_d b.X D P p s ↔ D s i := by
   refine ⟨?_,fun h => .inr (.inl ⟨i,ix,tag,h⟩)⟩
   rintro (⟨_,_,h,_⟩ | ⟨_,_,h,e⟩ | ⟨_,_,_,_,_,_,_,_,h,_⟩)
   · cases (tag.unique_l k h).1
-  · exact (tag.unique_l k h).2.symm ▸ e
+  · balance [tag.unique_l]
   · cases (tag.unique_l k h).1
 
 omit Z in
 private theoremₛ ra_row_new_l (K : M.Models KP) {p t i j k} (tx : M.mem t b.X)
-    (ix : M.mem i b.X) (jx : M.mem j b.X) (kx : M.mem k b.X)
-    (tag : Ra_tag_d 2 b.X p t) (triple : Rd_triple_d t i j k) (s : M.Domain) :
+    (ix) (jx : M.mem j b.X) (kx : M.mem k b.X)
+    (tag : Ra_tag_d 2 b.X p t) (triple : Rd_triple_d t i j k) (s) :
     Ra_row_d b.X D P p s ↔ P (ra_four_l i j k s) := by
   refine ⟨?_,fun h => .inr (.inr ⟨t,tx,i,ix,j,jx,k,kx,tag,triple,h⟩)⟩
   rintro (⟨_,_,h,_⟩ | ⟨_,_,h,_⟩ | ⟨_,_,_,_,_,_,_,_,h,w,e⟩)
@@ -123,7 +123,7 @@ theoremₛ Ra_chart_d.extend_l (oa : M.IsOrdinal a) (lev : Ja_value_d A a X)
   obtain_dep ⟨P,dp,val⟩ := ra_chart_test_l Z tr fn onto edge read
     ⟨⟨u,sub u ux⟩⟩ φ cl hd spec
   have d : b.test D := read.call_l Z 0 1
-  have h := ra_row_test_l Z (ja_value_trans_l K lev) hs d dp
+  haveₛ h := ra_row_test_l via [ja_value_trans_l K lev]
   obtain_dep ⟨C,g,L,new,cuts⟩ := idf_range_l Z tr fn onto edge d h
   have zero p (px : M.mem p b.X) x (xx : M.mem x b.X) (tag : Ra_tag_d 0 b.X p x) : M.PairMember I p x g := by
     obtain_dep ⟨v,_,pv⟩ := new.1.2.2 p px

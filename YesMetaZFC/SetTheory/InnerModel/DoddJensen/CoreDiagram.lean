@@ -50,14 +50,14 @@ include m Z
 
 theoremₛ ordinal_l (xy : Rd_entry_d x y j) (ox : M.IsOrdinal x) : M.IsOrdinal y := by
   have tr := m.delta (n := 1) (φ := KP.ord0_m .newest) (KP.ord0_delta_l ..)
-    (by simp -implicitDefEqProofs) ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
+    (by closedₛ) ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
   exact (KP.ord0_sat_l k ..).mp (tr.mp ((KP.ord0_sat_l k ..).mpr ox))
 
 omit Z in
 theoremₛ member_l {a b} (xy) (ab : Rd_entry_d a b j) : M.mem x a ↔ M.mem y b := by
-  let ρ (c d : M.Domain) : Env M 2 := ⟨Fin.cases c (fun _ => d),fun _ => c⟩
+  let ρ (c d : M.Domain) := envₛ[c, d]
   have tr := m.delta (φ := .mem (.newest : Term 2) (.bound 1)) (.mem ..) ⟨rfl,rfl⟩
-    (ρ x a) (ρ y b) (Fin.cases xy (fun _ => ab))
+    (ρ x a) (ρ y b) (by rowₛ)
   simp only [Formula.satisfies_mem_iff] at tr
   exact tr
 
@@ -83,7 +83,7 @@ theoremₛ omega_l (wx : M.mem ω X) : Rd_entry_d ω ω j := by
   obtain rfl := ho.eq_l Z.1 hw
   obtain_dep ⟨v,_,ov⟩ := m.graph.2.1 o wx
   have tr := m.delta (n := 1) (φ := omega0_m .newest) (omega0_delta_l _)
-    (by simp -implicitDefEqProofs) ⟨fun _ => o,fun _ => o⟩ ⟨fun _ => v,fun _ => v⟩ (fun _ => ov)
+    (by closedₛ) ⟨fun _ => o,fun _ => o⟩ ⟨fun _ => v,fun _ => v⟩ (fun _ => ov)
   simp only [omega0_sat_l Z.1] at tr
   have hv := tr.mp ⟨ho.1,fun i hi => (finite i).mp hi⟩
   have eq := Z.1.eq_of_same_members v o fun n =>

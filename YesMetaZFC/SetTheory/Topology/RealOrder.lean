@@ -37,7 +37,7 @@ theoremₛ rd_cut_bounds_l (h : M.Models ZF) {ω z o Q x q a}
 private theoremₛ rd_cut_ray_l (h) ..
     (w d qq c read) :
     (M.mem q x ↔ Rd_cut_less_d a x) ∧ (Rd_below_d I z Q x q ↔ Rd_cut_less_d x a) := by
-  have bounds := rd_cut_bounds_l I h w d qq c read
+  haveₛ bounds := rd_cut_bounds_l via []
   refine ⟨⟨?_,?_⟩,⟨?_,?_⟩⟩
   · intro qx
     exact ⟨fun p pa => c.2.2.2.1 p ((read p).mp pa).1 q qx ((read p).mp pa).2,

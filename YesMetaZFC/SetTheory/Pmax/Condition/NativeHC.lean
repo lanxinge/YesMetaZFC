@@ -70,11 +70,11 @@ theoremₛ co_value_hc_iff_l {ω χ U c Q} (hw : M.IsOmega ω)
     have rU := ZFC.h_relation_l CM hw reg wχ layer T.property T.property (R := R) (fun q hq => by
       obtain_dep ⟨a,d,p⟩ := sm.1.2.2.1 q hq
       obtain_dep ⟨ha,hd,_⟩ := (sm.2 a d).mp ⟨q,p,hq⟩
-      exact ⟨a,ha,d,hd,p⟩)
+      balance via [])
     let b₁ : N.Domain := ⟨b,by balance [ZFC.h_kpair_l, sm.1.1, T.property]⟩
     let R₁ : N.Domain := ⟨R,rU⟩
     let y₁ : N.Domain := ⟨y,tr _ T.property y yT⟩
-    obtain_dep ⟨J,jU,seq⟩ := ZFC.h_fseq_l CM hw reg wχ layer T.property
+    obtain_dep ⟨J,jU,seq⟩ := fillₛ ZFC.h_fseq_l via [T.property]
     let J₁ : N.Domain := ⟨J,jU⟩
     exact_pack ⟨trans.mpr t,(mem x T).mpr xT,sub.mpr pT,y₁,(mem y₁ T).mpr yT,b₁,R₁,J₁,
       (chart b₁ R₁).mpr ((co_member0_iff_l K).mpr ⟨t,sm⟩),(words J₁).mpr seq,
@@ -94,7 +94,7 @@ theoremₛ co_collect_hc_iff_l {ω χ U c Q P₀} (hw reg wχ layer src K₀)
   constructor
   · intro h F n r i j f pg rn iw jw P pX A aX ff yes
     obtain_dep ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
-    have funF := sfm_letter_function_l K hw pg pair letters
+    haveₛ funF := sfm_letter_function_l via [pg]
     have fn := fn0_of_function_l K funF
     let n₁ : N.Domain := ⟨n,room n pg.1⟩
     let b₁ : N.Domain := ⟨b,room b bw⟩
@@ -185,7 +185,7 @@ theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     have nU := room n pg.1
     have nω := (hw.isOrdinal K).transitive n pg.1 r hr
     have ff := (space f).mp f₀
-    have funF := sfm_letter_function_l K hw pg pair letters
+    haveₛ funF := sfm_letter_function_l via [pg]
     let n₁ : N.Domain := ⟨n,nU⟩
     let b₁ : N.Domain := ⟨b,room b bw⟩
     let F₁ : N.Domain := ⟨F,kq_function_hmem_l Z hw reg.isLimitOrdinal wχ layer nU L.property funF⟩
@@ -289,10 +289,8 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
       @Rt_tuple_d M 2 (fun i => [X.val,J.val,a.val].get i) p.val := by
     let ρ : Env N 4 := ⟨fun i => [X,J,a,p].get i,fun _ => w⟩
     let t (i : Fin 3) : Term 4 := .bound (i.castAdd 1)
-    have d₀ : (fun i : Fin 3 => (t i).eval ρ) = (fun i => [X,J,a].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
-    have d₁ : (fun i : Fin 3 => (t i).eval (image_env_l e ρ)) = (fun i => [X.val,J.val,a.val].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
+    have d₀ : (fun i : Fin 3 => (t i).eval ρ) = (fun i => [X,J,a].get i) := by rowₛ
+    have d₁ : (fun i : Fin 3 => (t i).eval (image_env_l e ρ)) = (fun i => [X.val,J.val,a.val].get i) := by rowₛ
     have h : @Rt_tuple_d N 2 (fun i => (t i).eval ρ) p ↔ @Rt_tuple_d M 2 (fun i => (t i).eval (image_env_l e ρ)) p.val := by
       transferₛ via src using [K₀.1]
     exact (Iff.of_eq (congrArg (fun v => @Rt_tuple_d N 2 v p) d₀)).symm.trans
@@ -310,15 +308,14 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
   let v := Surface.sp_cons w (Surface.sp_cons k (Surface.sp_cons J (Surface.sp_cons a Fin.elim0)))
   have native := kh_rr_truth_iff_l CM src tr K₀ X R co_native_fields_m v
   have fields : (fun i : Fin 4 => (v i).val) = Surface.sp_cons ω
-      (Surface.sp_cons k.val (Surface.sp_cons J.val (Surface.sp_cons a.val Fin.elim0))) :=
-    funext (Fin.cases we (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
+      (Surface.sp_cons k.val (Surface.sp_cons J.val (Surface.sp_cons a.val Fin.elim0))) := by rowₛ
   have wU : M.mem ω U := we ▸ w.property
   have word (D : N.Domain) : Sh_sequences_check_d w X D ↔ Fseq_space_d I ω X.val D.val :=
     we ▸ kh_words_iff_l CM layer reg src K₀ w X D (we.symm ▸ hw) (we.symm ▸ wχ)
   have product (E : N.Domain) :
       N.IsCartesianProduct (kp_pair_l K₀) E X X ↔ M.IsCartesianProduct I E.val X.val X.val := by
     transferₛ via src reading sh_product_sat_l
-  have cover := co_collect_hc_iff_l CM hw reg wχ layer src K₀ w X L we pair letters
+  haveₛ cover := co_collect_hc_iff_l via [X]
   constructor
   · rintro ⟨tp,ch,⟨f,fi⟩,wX,kX,jX,aX,fx,tc,col,nt,bd,D,E,seq,pr,sep,branch⟩
     have chart := root.mp ch
@@ -333,7 +330,7 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
     have tX := ((co_member0_iff_l K).mp ch).1
     have fU := kq_function_hmem_l Z hw reg.isLimitOrdinal wχ layer X.property wU ((co_inj0_iff_l K).mp fi).1
     let f₁ : N.Domain := ⟨f,fU⟩
-    obtain_dep ⟨D,dU,words⟩ := ZFC.h_fseq_l CM hw reg wχ layer X.property
+    obtain_dep ⟨D,dU,words⟩ := fillₛ ZFC.h_fseq_l via [X.property]
     let D₁ : N.Domain := ⟨D,dU⟩
     obtainₛ E, pr := ⟪X.val × X.val⟫ using I
     let E₁ : N.Domain := ⟨E,by balance [ZFC.h_product_l, X.property]⟩
@@ -363,14 +360,14 @@ theoremₛ co_base_hc_truth_l {ω Ω A p X J a c R k P L} (hw)
   obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   obtain_dep ⟨d,Q,src⟩ := il_smem_exists_l K ⟨ω,(hH ω).mpr (own 0)⟩
   let N := smdl_structure_l I (R := Q) src.1.2.1
-  let K₀ := mh_h_kp_l CM hw reg.isLimitOrdinal wΩ hH src
+  let K₀ := fillₛ mh_h_kp_l via [reg.isLimitOrdinal]
   let u (i : Fin 9) : N.Domain := ⟨v i,(hH _).mpr (own i)⟩
   let ρ : Env N 9 := ⟨u,fun _ => u 0⟩
   have P₀ : (fun y => M.mem y H) = Hmem_d I Ω := funext fun y => propext (hH y)
-  have sat := kh_smem_truth_l I Z.1 A src (ZF.h_transitive_l I Z hH) co_base_hc_body_m co_base_hc_closed_l ρ
+  haveₛ sat := kh_smem_truth_l via [Z.1, A, ZF.h_transitive_l I Z hH, co_base_hc_closed_l, ρ]
   have truth : Kh_truth_d A (Hmem_d I Ω) co_base_hc_m v ↔ Formula.satisfies ρ co_base_hc_body_m := by
     rw [← P₀]
     exact sat
@@ -388,12 +385,11 @@ theoremₛ co_base_iter_hc_l {ω Ω A z p X J a c R k P L C} (wf : WellFounded M
   obtain_dep ⟨_,chart,⟨f,fi⟩,wX,kX,jX,aX,circle,cover,collect,fields,_⟩ := base
   obtain_dep ⟨tr,src⟩ := (co_member0_iff_l K).mp chart
   let N := smdl_structure_l I (R := R) src.1.2.1
-  let K₀ := co_circle_code_kp_l Z hw src tr kX circle cover collect
+  let K₀ := fillₛ co_circle_code_kp_l via [circle]
   let v : Fin 4 → N.Domain := fun i => [⟨ω,wX⟩,⟨k,kX⟩,⟨J,jX⟩,⟨a,aX⟩].get i
   have agree : (fun i => (v i).val) = Surface.sp_cons ω
-      (Surface.sp_cons k (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
-  have sat := (rr_truth_native_l I src.1.2.1 co_native_fields_m co_native_fields_closed_l v).mp (agree.symm ▸ fields)
+      (Surface.sp_cons k (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) := by rowₛ
+  have sat := (fillₛ rr_truth_native_l .. co_native_fields_closed_l v).mp (agree.symm ▸ fields)
   obtain_dep ⟨ow,height,_⟩ := (co_native_fields_l K₀ (v 0) (v 1) (v 2) (v 3)).mp sat
   obtain_dep ⟨th,un⟩ := co_condition_theory_l Z wf hw src tr K₀ ow height
     ((co_circle_code_iff_l Z wf hw src tr kX (kp_pair_l K₀)).mp circle)

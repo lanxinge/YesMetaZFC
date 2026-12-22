@@ -33,21 +33,21 @@ theoremₛ rr_cross_projection_l {N R Γ Y S k D E u v}
         ∀ s r x y, Rd_entry_d s r t → Rd_entry_d s x v → Rd_entry_d r y u → Rf_val_d I Y S x y p'.val := by
   let N₀ := smdl_structure_l I (R := R) nx
   let Y₀ := smdl_structure_l I (R := S) ny
-  obtain_dep ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := smdl_graph_l hZF nx en e d p fn
+  obtain_dep ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := fillₛ smdl_graph_l via []
   have eq := hZF.1.eq_of_same_members E₀ E (fun x => (ec₀ x).trans (ec x).symm)
   subst E₀
   have eq := hZF.1.eq_of_same_members D₀ D (fun x => (dc₀ x).trans (dc x).symm)
   subst D₀
-  obtain_dep ⟨P, hP, hpP⟩ := fk.1.2.2 p.val ((carrier p.val).mpr ⟨p.property, hp⟩)
+  chaseₛ [fk, ((carrier p.val).mpr ⟨p.property, hp⟩)] at p.val as ⟨P, hP, hpP⟩
   let p' : Y₀.Domain := ⟨P, hP⟩
-  have moved := rr_native_function_l I nx ny en ey U trans carrier fk pred e d p e' d' p' hee hdd hpP fn
+  haveₛ moved := rr_native_function_l .. en ey U trans carrier fk pred e d p e' d' p' hee hdd hpP fn
   refine_pack ⟨t, ft, graph, p', hpP, moved.1, fun s r x y hsr hsx hry => ?_⟩
   let s' : N₀.Domain := ⟨s, ((ec s).mp (ft.bound_l hsr).1).1⟩
   let r' : N₀.Domain := ⟨r, ((dc r).mp (ft.bound_l hsr).2).1⟩
   have hsx := ((rv.2 s x).mp hsx).2
   have hry := ((ru.2 r y).mp hry).2
-  let x' : Y₀.Domain := ⟨x, fk.1.output_mem_of_pairMember hsx⟩
-  let y' : Y₀.Domain := ⟨y, fk.1.output_mem_of_pairMember hry⟩
+  let x' : Y₀.Domain := ⟨x, by chaseₛ⟩
+  let y' : Y₀.Domain := ⟨y, by chaseₛ⟩
   balance [Iff.mpr, rf_val_native_l, ((moved.2 s' r' x' y' hsx hry).mp ((graph s' r').mp hsr))]
 
 end YesMetaZFC.SetTheory.Internal

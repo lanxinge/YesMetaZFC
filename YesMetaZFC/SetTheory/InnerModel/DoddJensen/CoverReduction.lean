@@ -98,24 +98,24 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
       (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧
       (∀ y, M.mem y R → ∃ x, Rd_entry_d x y j) := by
-  let p : Lr_formula := ⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
-  let r : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
-  let e : Lr_formula := ⟨2, dj_compress_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
-  let m : Lr_formula := ⟨3, Relative.ja_value_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
+  let p : Lr_formula := ⟨3, set! (ω θ S) ⟪⌜dj_basis_layers_m⌝ₚ(ω, θ, S)⟫, by closedₛ⟩
+  let r : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by closedₛ⟩
+  let e : Lr_formula := ⟨2, dj_compress_m .newest (.bound 1), by closedₛ⟩
+  let m : Lr_formula := ⟨3, set! (x y z) ⟪⌜Relative.ja_value_m⌝ₚ(x, y, z)⟫, by closedₛ⟩
   obtain_dep ⟨P, basis⟩ := dj_basis_exists_l C hw h.ordinal
   have card := h.cardinal_l Z hw inf.1.1
   let y : D.Domain := ⟨τ, dj_core_ordinal_l Z τ h.ordinal⟩
   obtain_dep ⟨F, hf⟩ := ZF.h_exists_l J W card
   have im := dj_core_inner_l Z ω
   have lim := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := y)).mpr (h.limit_l Z hw inf)
-  have dt := h.successor_below_l C hw inf hd
+  haveₛ dt := h.successor_below_l via []
   have df : M.mem δ F.val := ZF.h_ordinal_l J W lim hf (α := ⟨δ, dj_core_ordinal_l Z δ hd.1⟩) dt
   obtain_dep ⟨R₂, low₂, add₂, chart⟩ := dj_chart_reserve_l C hw inf hd ⟨δ, df⟩ extra
   obtain_dep ⟨R₁, low₁, incl, reserve⟩ := h.reserve_l C hw inf hd no low₂
   obtain_dep ⟨R₀, low, sub, alt⟩ := dj_seed_reserve_l C hw hd inf low₁
   obtainₛ M₀, add := ⟪R₀ ∪ {P}⟫
   obtain_dep ⟨c, κ, η, σ, B, j, A, Q, U, cd, g, prepared, sq, u, cover, hit, sc, wide, kind, cases', next⟩ :=
-    h.window_l C hw inf wm hd no (ZF.infinite_insert_l I Z hw inf low add) (p :: r :: e :: m :: Φ)
+    (fillₛ h.window_l via [ZF.infinite_insert_l I Z hw inf low add, p :: r :: e :: m :: Φ])
   obtain_dep ⟨S, sp⟩ := hit P ((add P).mpr (.inr rfl))
   have span := dj_span_l C hw g.toLr_map_d (List.mem_cons_self ..)
     (List.mem_cons_of_mem _ (List.mem_cons_self ..))
@@ -153,7 +153,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   have wk := g.limit.1.transitive μ g.lower ω wm
   unfold Dj_cases_d
   rcases kind with ⟨v, vk, cv, nv⟩ | gap
-  · obtain ⟨mv, prior, miss⟩ := g.predecessor_l C hw hd no wm inf.1 vk cv nv
+  · obtain ⟨mv, prior, miss⟩ := fillₛ g.predecessor_l via [inf.1, vk]
     have fix := g.fixed_low_l Z hw hd rfl card (g.limit.1.transitive _ vk) prior cv
     have ve := g.height.transitive κ g.above _ vk
     have wv : M.mem ω v.val := mv.elim (fun eq => eq ▸ wm)
@@ -163,7 +163,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
     have local' := g.local_gap_l C hw level hd rfl card wv cv nv ve g.upper fix choice basis sp span read prod
       ⟨x, cx, .inl xv, out⟩
     exact .inl ⟨v, vk, cv, nv, mv, prior, fix, g.miss_order_l Z hw hd rfl card vk nv, local', x, cx, xv, out⟩
-  obtain ⟨ld, lk, prior⟩ := g.limit_case_l C hw hd no wk gap
+  obtain ⟨ld, lk, prior⟩ := fillₛ g.limit_case_l via []
   have fix := g.fixed_low_l Z hw hd rfl card (fun _ h => h) prior lk.1
   refine .inr ⟨ld, ⟨_, rfl, lk⟩, prior, fix, ?_⟩
   by_cases missing : Dj_missing_d k ω κ Q A
@@ -207,9 +207,9 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   have unclosed := sep.unclosed_l C hd (ZFC.hartogs_regular_l I C hw inf hd) inf.1.1
   obtain_dep ⟨f, esc⟩ := g.escape_l Z hw u sq agree wide vu cc
   refine ⟨top, narrow, nt, unclosed, sep, a, H, V, f, br, esc, ?_⟩
-  rcases br.last_or_lower_l C hw inf g u sq agree wide wk with last | all
+  rcases (fillₛ br.last_or_lower_l via [g]) with last | all
   · obtain_dep ⟨x, _, xv, out, _⟩ := last.2.2.1
-    obtain_dep ⟨i, T, fixed⟩ := (g.lower_or_seed_l C hw hd wk sq choice).resolve_left (fun low =>
+    obtain_dep ⟨i, T, fixed⟩ := (fillₛ g.lower_or_seed_l via []).resolve_left (fun low =>
       out (low x (br.stage.ultra.base.bounds x xv) (known x xv)))
     have ef := (g.successor_region_l Z hw rfl card top.1 rfl n sq agree hf he).1
     have layers := g.seed_transfer_l C hw hd wk (n.isCardinal W J) top.1 he ef level fixed

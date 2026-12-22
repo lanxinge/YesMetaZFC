@@ -28,11 +28,11 @@ theoremₛ ft_power_generic_l (hZFC : M.Models ZFC) {ω m V P R X A}
   have eq := power'.eq Z.1 power
   subst A'
   have hAP := (carrier A).mpr condition
-  obtain_dep ⟨a, Y, ha, union, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hX
+  obtain_dep ⟨a, Y, ha, union, sub⟩ := fillₛ ft_generic_support_l via []
   have below : Ft_le_d (M := M) a A := by
     refine_pack ⟨Y, X, union, ft_power_union_l power, sub, fun z _ => ?_⟩
     obtainₛ t, cap := ⟪x ∈ z | x ∈ X⟫
     exact ⟨t, (power t).mpr (fun x hx => ((cap x).mp hx).2), cap⟩
-  exact generic.upward a A ha hAP ((order a A).mpr ⟨(generic.proper a ha).1, hAP, below⟩)
+  balance [generic.upward, order, generic.proper]
 
 end YesMetaZFC.SetTheory.Stationary

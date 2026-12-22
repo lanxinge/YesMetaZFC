@@ -22,17 +22,17 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ}
-    (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (hw : M.IsOmega ω)
+    (h : Wi_state_d I ω α T Q G a A S P) (hw : M.IsOmega ω)
     (hα : M.SuccessorOf α ξ) (hc : Rd_entry_d ξ c Q) (hπ : Rd_entry_d ξ π P)
     (mx : Smdl_d I c X R) (mn : Smem_d I d N W)
     (source : ∃ K, Ep_source_d I ω ω K N W) (count : M.CardinalLessOrEqual I N ω)
     (edgeMap : Smap_d I ω c d X N j) (ret : Smap_d I ω d a N A σ) (square : It_comp_d j σ π) :
-    ∃ β U Q' G' P', Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
+    ∃ β U Q' G' P', Wi_state_d I ω β U Q' G' a A S P' ∧
       Wi_extension_d α Q G P β Q' G' P' ∧
       (∀ i b, Rd_entry_d i b Q' ↔ Rd_entry_d i b Q ∨ i = α ∧ b = d) ∧
       (∀ i f, Rd_entry_d i f P' ↔ Rd_entry_d i f P ∨ i = α ∧ f = σ) ∧ It_map_d G' ξ α j := by
   obtain_dep ⟨β,U,Q',G',e,hβ,diagram,us,qs,gs,edge⟩ :=
-    it_diagram_extend_l hZF hw h.diagram hα hc mx mn.1 edgeMap
+    (fillₛ it_diagram_extend_l via [h.diagram, mn.1])
   have no := KP.mem_irrefl_d (ZF.modelsKP hZF) α
   have old i k f (hk : M.mem k α) : It_map_d G' i k f ↔ It_map_d G i k f := (gs i k f).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hk)).elim), Or.inl⟩
@@ -65,17 +65,17 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
-    (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (ma : Smem_d I a A S)
+    (h : Wi_state_d I ω α T Q G a A S P) (ma : Smem_d I a A S)
     (limit : M.IsLimitOrdinal α) (count : M.CardinalLessOrEqual I α ω) :
-    ∃ β U Q' G' P' c N W H σ, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
+    ∃ β U Q' G' P' c N W H σ, Wi_state_d I ω β U Q' G' a A S P' ∧
       Wi_extension_d α Q G P β Q' G' P' ∧ Rd_entry_d α c Q' ∧ Rd_entry_d α σ P' ∧
       Wi_limit_d hZF ω α Q G c N W H ∧ Wi_limit_tree_d hZF ω α T Q G c N W H ∧
       It_wf_branch_d hZF ω α T Q G α ∧
       Smap_d I ω c a N A σ ∧
       (∀ i j, M.mem i α → (It_map_d G' i α j ↔ Rd_entry_d i j H)) ∧
       ∀ i f j, Rd_entry_d i f P → Rd_entry_d i j H → It_comp_d j σ f := by
-  obtain_dep ⟨o, ho⟩ := limit.2.1
-  obtain ⟨c₀, hc₀⟩ := (h.diagram.model_domain o).mp ho
+  obtainₛ o from limit.2.1
+  obtainₛ c₀ from (h.diagram.model_domain o).mp ho
   obtain_dep ⟨X₀, R₀, K₀, mx₀, source⟩ := h.sources o c₀ hc₀
   have ready := it_source_mem_l hZF mx₀ source
   have hw := source.omega
@@ -91,7 +91,7 @@ theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
     rcases (gs i α j).mp hj with hj | ⟨_, ⟨eq, _⟩ | hj⟩
     · exact (no (h.diagram.order.bound i α (h.diagram.map_bound_l hZF hj)).2).elim
     · exact (no (eq ▸ (h.returns.domain i).mpr ⟨f, hf⟩)).elim
-    · exact squares i f j hf hj
+    · balance [squares]
   obtain_dep ⟨P', state, ps⟩ := h.append_l hZF hβ diagram (fun i j hij => (us i j).mpr (Or.inl hij))
     (fun i hi => (us i α).mpr (Or.inr ⟨rfl, Or.inr hi⟩)) qs old mn ready cn hs square
   refine_pack ⟨β, U, Q', G', P', c, N, W, H, σ, state,
@@ -111,25 +111,25 @@ theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
 -/
 
 theoremₛ Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E₀}
-    (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (rank : V_d I θ A) (ma : Smem_d I a A S)
+    (h) (rank : V_d I θ A) (ma)
     (hα : M.SuccessorOf α ξ) (hc : Rd_entry_d ξ c Q)
     (tree : It_tree_d hZF ω c ω T₀ Q₀ G₀ E₀) (copy : It_copyable_d hZF ω c T₀ Q₀ G₀ E₀) :
-    ∃ β U Q' G' P' B d N W H σ j, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
+    ∃ β U Q' G' P' B d N W H σ j, Wi_state_d I ω β U Q' G' a A S P' ∧
       Wi_extension_d α Q G P β Q' G' P' ∧ Rd_entry_d α d Q' ∧ Rd_entry_d α σ P' ∧
       It_branch_d ω T₀ B ∧ It_wf_branch_d hZF ω ω T₀ Q₀ G₀ B ∧ Wi_limit_d hZF ω B Q₀ G₀ d N W H ∧ Wi_limit_tree_d hZF ω B T₀ Q₀ G₀ d N W H ∧
       It_map_d G' ξ α j ∧ ∀ o, (∀ x, ¬ M.mem x o) → Rd_entry_d o j H := by
   have hw := tree.omega
   obtain_dep ⟨o, ho, _⟩ := hw.1.1
   obtain_dep ⟨X, R, K, mx, sx⟩ := h.sources ξ c hc
-  obtain ⟨π, hπ⟩ := (h.returns.domain ξ).mp hα.predecessor_mem
-  have embed := h.returns.elementary ξ π c X R hπ hc mx.1
+  obtainₛ π from (h.returns.domain ξ).mp hα.predecessor_mem
+  haveₛ embed := h.returns.elementary .. hπ hc mx.1
   obtain_dep ⟨B, L, D, p, F, V, r, d, N, W, H, σ, branch, system, limit, mn, cone, ready, hs, projects, j, hj, square, ls, wfN⟩ :=
     (fillₛ it_copyable_return_l via [sx.transitive, h.count ξ c X R hc mx.1.1])
   have wfBranch := It_branch_d.wf_of_limit_l hZF tree.diagram hw branch system ls limit mn wfN
   obtain_dep ⟨en, enumerated⟩ := tree.ja_enum_l hZFC mx.1 (h.count ξ c X R hc mx.1.1)
   have count := cone.countable_enum_l hZF hw tree.diagram branch.subset
     (ZF.exists_inclusionInjection hZF I branch.subset) enumerated
-  have jj := cone.elementary o j c X R hj (tree.root o ho) mx.1
+  haveₛ jj := cone.elementary .. hj (tree.root o ho) mx.1
   obtain_dep ⟨β,U,Q',G',P',state,extension,qs,ps,edge⟩ :=
     h.extend_l hZF hw hα hc hπ mx.1 mn ready count jj hs square
   refine_pack ⟨β, U, Q', G', P', B, d, N, W, H, σ, j, state,extension,
@@ -145,7 +145,7 @@ end
 模型、箭头和返回三列逐项取并；函数性在两个旧行的共同后继验证。
 含给定指标的旧行给出并图的精确限制，所有有限元条件因而回到原状态。
 -/
-private noncomputable def wi_pick {A : Type u} (Q G P : A) (k : Fin 3) : A :=
+private noncomputable defₛ wi_pick {A : Type u} (Q G P : A) (k : Fin 3) : A :=
   if k == 0 then Q else if k == 1 then G else P
 
 variable (hE : Extensional M) (k : Fin 3) in
@@ -158,7 +158,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a A S α D H)
-    (limit : M.IsLimitOrdinal α) : ∃ T Q G P, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧
+    (limit : M.IsLimitOrdinal α) : ∃ T Q G P, Wi_state_d I ω α T Q G a A S P ∧
       ∀ i U Q' G' P', Wi_at_d H i U Q' G' P' → Wi_keep_d Q' G' P' Q G P := by
   have ff := fn0_function_l (ZF.modelsKP hZF) hist.function
   have read {i s T Q G P} (hs : Rd_entry_d i s H) (pack : Rd_quad_d s T Q G P) := hist.at_l hZF ⟨s, hs, pack⟩
@@ -173,12 +173,12 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       have eq := ff.1.2 i t s ht hs
       subst t
       obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := ps.unique_l pt
-      exact_pack ⟨i, s, T, Q, G, P, hs, ps, self, self⟩
-    · exact_pack ⟨j, t, U, Q', G', P', ht, pt, hist.past i j T Q G P U Q' G' P' lt ⟨s, hs, ps⟩ ⟨t, ht, pt⟩, self⟩
-    · exact_pack ⟨i, s, T, Q, G, P, hs, ps, self, hist.past j i U Q' G' P' T Q G P gt ⟨t, ht, pt⟩ ⟨s, hs, ps⟩⟩
-  have part {β T Q G P} (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P) (k : Fin 3) : M.IsSetFunction I (wi_pick Q G P k) :=
-    Fin.cases state.diagram.model_function (Fin.cases state.diagram.map_function (fun _ => state.returns.function)) k
-  have keeps {β T Q G P Q' G' P'} (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P)
+      balance via []
+    · exact_pack ⟨j, t, U, Q', G', P', ht, pt, (fillₛ hist.past .. lt ⟨s, hs, ps⟩ ⟨t, ht, pt⟩), self⟩
+    · exact_pack ⟨i, s, T, Q, G, P, hs, ps, self, (fillₛ hist.past .. gt ⟨t, ht, pt⟩ ⟨s, hs, ps⟩)⟩
+  have part {β T Q G P} (state : Wi_state_d I ω β T Q G a A S P) (k : Fin 3) : M.IsSetFunction I (wi_pick Q G P k) :=
+    by revert k; rowₛ [state.diagram.model_function, state.diagram.map_function, state.returns.function]
+  have keeps {β T Q G P Q' G' P'} (state : Wi_state_d I ω β T Q G a A S P)
       (keep : Wi_keep_d Q G P Q' G' P') (k : Fin 3) :
       ∀ x y, Rd_entry_d x y (wi_pick Q G P k) → Rd_entry_d x y (wi_pick Q' G' P' k) := by
     refine Fin.cases keep.1 (Fin.cases ?_ (fun _ => keep.2.2)) k
@@ -226,28 +226,28 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       Rd_entry_d k s H ∧ Rd_quad_d s T Q G' P ∧ It_map_d G' i j f := by
     refine ⟨fun ⟨r, pair, hr⟩ => ?_, fun ⟨k, s, T, Q, G', P, hs, pack, r, pair, hr⟩ => ?_⟩
     · obtain_dep ⟨k, s, T, Q, G', P, hs, pack, hr⟩ := (ge r f).mp hr
-      exact ⟨k, s, T, Q, G', P, hs, pack, r, pair, hr⟩
+      balance via []
     · exact ⟨r, pair, (ge r f).mpr ⟨k, s, T, Q, G', P, hs, pack, hr⟩⟩
   have keep {i U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') : Wi_keep_d Q' G' P' Q G P := by
     obtain_dep ⟨s, hs, pack⟩ := hi
     exact ⟨fun j c hc => (qe j c).mpr ⟨i, s, U, Q', G', P', hs, pack, hc⟩,
       fun j k f hf => (edge j k f).mpr ⟨i, s, U, Q', G', P', hs, pack, hf⟩,
       fun j f hf => (pe j f).mpr ⟨i, s, U, Q', G', P', hs, pack, hf⟩⟩
-  have stage i (hi : M.mem i α) : ∃ β U Q' G' P', M.SuccessorOf β i ∧ Wi_at_d H i U Q' G' P' ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' := by
-    obtain_dep ⟨s, _, hs⟩ := hist.function.2.1 i hi
+  have stage i (hi : M.mem i α) : ∃ β U Q' G' P', M.SuccessorOf β i ∧ Wi_at_d H i U Q' G' P' ∧ Wi_state_d I ω β U Q' G' a A S P' := by
+    chaseₛ [hist.function] at i as ⟨s, _, hs⟩
     obtain_dep ⟨β, U, Q', G', P', hβ, pack, st⟩ := hist.rows i s hs
     exact ⟨β, U, Q', G', P', hβ, ⟨s, hs, pack⟩, st⟩
   have below {i β j} (hi : M.mem i α) (hβ : M.SuccessorOf β i) (hj : M.mem j β) : M.mem j α :=
     ((hβ j).mp hj).elim (limit.1.transitive i hi j) (fun eq => (hZF.1.eq_of_same_members j i eq).symm ▸ hi)
-  have qold {i β U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') (st : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P')
+  have qold {i β U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') (st : Wi_state_d I ω β U Q' G' a A S P')
       {j c} (hj : M.mem j β) : Rd_entry_d j c Q ↔ Rd_entry_d j c Q' := by
     refine ⟨fun hc => ?_, (keep hi).1 j c⟩
-    obtain_dep ⟨d, hd⟩ := (st.diagram.model_domain j).mp hj
+    obtainₛ d from (st.diagram.model_domain j).mp hj
     exact qf.2 j d c ((keep hi).1 j d hd) hc ▸ hd
-  have pold {i β U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') (st : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P')
+  have pold {i β U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') (st : Wi_state_d I ω β U Q' G' a A S P')
       {j f} (hj : M.mem j β) : Rd_entry_d j f P ↔ Rd_entry_d j f P' := by
     refine ⟨fun hf => ?_, (keep hi).2.2 j f⟩
-    obtain_dep ⟨g, hg⟩ := (st.returns.domain j).mp hj
+    obtainₛ g from (st.returns.domain j).mp hj
     exact pf.2 j g f ((keep hi).2.2 j g hg) hf ▸ hg
   have bounds {i j f} (hf : It_map_d G i j f) : M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) := by
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i j f).mp hf
@@ -255,11 +255,11 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     have h := st.diagram.map_bound_l hZF hf
     exact ⟨below (hist.function.bound_l hs).1 hβ (st.diagram.order.bound i j h).1,
       below (hist.function.bound_l hs).1 hβ (st.diagram.order.bound i j h).2, st.diagram.order.forward i j h⟩
-  have gold {k β U Q' G' P'} (hk : Wi_at_d H k U Q' G' P') (st : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P')
+  have gold {k β U Q' G' P'} (hk : Wi_at_d H k U Q' G' P') (st : Wi_state_d I ω β U Q' G' a A S P')
       {i j f} (hj : M.mem j β) (hf : It_map_d G i j f) : It_map_d G' i j f := by
     have ij := (bounds hf).2.2
     have hit : Rd_entry_d i j U := ij.elim (fun eq => eq.symm ▸ st.diagram.order.refl j hj) (st.linear i j hj)
-    obtain_dep ⟨g, hg⟩ := st.diagram.map_l hZF hit
+    obtainₛ g from st.diagram.map_l hZF hit
     obtain_dep ⟨r, pr, hr⟩ := (keep hk).2.1 i j g hg
     obtain_dep ⟨s, ps, hs⟩ := hf
     exact gf.2 r g f hr (kpair_unique_l M hZF.1 ps pr ▸ hs) ▸ hg
@@ -268,7 +268,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     intro i
     refine ⟨fun hi => ?_, fun ⟨c, hc⟩ => ?_⟩
     · obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i hi
-      obtain_dep ⟨c, hc⟩ := (st.diagram.model_domain i).mp hβ.predecessor_mem
+      obtainₛ c from (st.diagram.model_domain i).mp hβ.predecessor_mem
       exact ⟨c, (keep hi').1 i c hc⟩
     · obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
       obtain_dep ⟨β, hβ, st⟩ := read hs pack
@@ -277,7 +277,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     intro i
     refine ⟨fun hi => ?_, fun ⟨f, hf⟩ => ?_⟩
     · obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i hi
-      obtain_dep ⟨f, hf⟩ := (st.returns.domain i).mp hβ.predecessor_mem
+      obtainₛ f from (st.returns.domain i).mp hβ.predecessor_mem
       exact ⟨f, (keep hi').2.2 i f hf⟩
     · obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (pe i f).mp hf
       obtain_dep ⟨β, hβ, st⟩ := read hs pack
@@ -289,7 +289,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       obtain_dep ⟨_, hj, ij⟩ := (ts i j).mp ⟨r, pair, hr⟩
       obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j hj
       have hit : Rd_entry_d i j U := ij.elim (fun eq => eq.symm ▸ st.diagram.order.refl j hβ.predecessor_mem) (st.linear i j hβ.predecessor_mem)
-      obtain_dep ⟨f, hf⟩ := st.diagram.map_l hZF hit
+      obtainₛ f from st.diagram.map_l hZF hit
       obtain_dep ⟨r', pair', hr'⟩ := (keep hj').2.1 i j f hf
       exact ⟨f, kpair_unique_l M hZF.1 pair' pair ▸ hr'⟩
     · obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hr'⟩ := (ge r f).mp hr
@@ -301,31 +301,31 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
     exact st.sources i c hc
-  have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
+  have diagram : It_diagram_d I ω α T Q G := by
     refine_pack ⟨order, qf, qdom, fun i c hc => ?_, gf, gdom, ?_, ?_, ?_⟩
     · balance via [sources]
     · intro i j f c X R d Y W hf hc hd mx my
       obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
-      have edge := gold hj' st hβ.predecessor_mem hf
+      haveₛ edge := gold via [hβ.predecessor_mem]
       have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
       exact fillₛ st.diagram.elementary via [(qold hj' st hi).mp hc, (qold hj' st hβ.predecessor_mem).mp hd]
     · intro i f hf x y hxy
       obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i i f).mp hf
       obtain_dep ⟨_, _, st⟩ := read hs pack
-      exact st.diagram.identity i f hf x y hxy
+      balance [st.diagram.identity]
     · intro i j k f g h hf hg hh x y z hxy hyz
       obtain_dep ⟨β, U, Q', G', P', hβ, hk', st⟩ := stage k (bounds hg).2.1
       have g' := gold hk' st hβ.predecessor_mem hg
       have hj := (st.diagram.order.bound j k (st.diagram.map_bound_l hZF g')).1
-      exact st.diagram.comp i j k f g h (gold hk' st hj hf) g' (gold hk' st hβ.predecessor_mem hh) x y z hxy hyz
-  obtain_dep ⟨o, ho⟩ := limit.2.1
+      exact fillₛ st.diagram.comp via [gold hk' st hj hf, gold hk' st hβ.predecessor_mem hh]
+  obtainₛ o from limit.2.1
   obtain_dep ⟨_, _, _, _, _, _, _, first⟩ := stage o ho
   refine_pack ⟨T, Q, G, P, ⟨⟨diagram, fun i j hj hij => (ts i j).mpr ⟨limit.1.transitive j hj i hij, hj, Or.inr hij⟩,
     sources, ?_⟩, ⟨first.returns.model, pf, pdom, ?_, ?_⟩⟩, fun _ _ _ _ _ hi => keep hi⟩
   · intro i c X R hc pair
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
-    exact st.count i c X R hc pair
+    balance [st.count]
   · intro i f c X R hf hc mx
     have hi := (pdom i).mpr ⟨f, hf⟩
     obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i hi
@@ -333,7 +333,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       ((qold hi' st hβ.predecessor_mem).mp hc) mx
   · intro i j f u v hf hu hv x y z hxy hyz
     obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
-    have edge := gold hj' st hβ.predecessor_mem hf
+    haveₛ edge := gold via [hβ.predecessor_mem]
     have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
     exact fillₛ st.returns.commute via [(pold hj' st hi).mp hu, (pold hj' st hβ.predecessor_mem).mp hv]
 
@@ -345,16 +345,16 @@ end
 极限步保留整段历史的规范腿。合法性只用于证明这些实际应答存在。
 -/
 
-noncomputable def Wi_tree_d (t T Q G E L : M.Domain) : Prop := ∃ p, KPair_d M p E L ∧ Rd_quad_d t T Q G p
-noncomputable def Wi_past_d (H Q G P : M.Domain) : Prop :=
+noncomputable defₛ Wi_tree_d (t T Q G E L : M.Domain) : Prop := ∃ p, KPair_d M p E L ∧ Rd_quad_d t T Q G p
+noncomputable defₛ Wi_past_d (H Q G P : M.Domain) : Prop :=
   ∀ i U Q' G' P', Wi_at_d H i U Q' G' P' → Wi_keep_d Q' G' P' Q G P
 
-noncomputable def Wi_success_d (hZF : M.Models ZF) (ω α t B Q G : M.Domain) : Prop :=
+noncomputable defₛ Wi_success_d (hZF : M.Models ZF) (ω α t B Q G : M.Domain) : Prop :=
   ∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j, M.SuccessorOf α ξ ∧ Wi_tree_d t T₀ Q₀ G₀ E₀ L₀ ∧
     Rd_entry_d α c Q ∧ It_branch_d ω T₀ B ∧ Wi_limit_d hZF ω B Q₀ G₀ c N W F ∧
     It_map_d G ξ α j ∧ ∀ o, (∀ x, ¬ M.mem x o) → Rd_entry_d o j F
 
-noncomputable def Wi_continuous_d (hZF : M.Models ZF) (ω a A S α H Q' G' : M.Domain) : Prop :=
+noncomputable defₛ Wi_continuous_d (hZF) (ω a A S α H Q' G' : M.Domain) : Prop :=
   ∃ T Q G P c N W F, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Wi_past_d H Q G P ∧
     Rd_entry_d α c Q' ∧ Wi_limit_d hZF ω α Q G c N W F ∧
     ∀ i j, M.mem i α → (It_map_d G' i α j ↔ Rd_entry_d i j F)
@@ -363,7 +363,7 @@ noncomputable def Wi_continuous_d (hZF : M.Models ZF) (ω a A S α H Q' G' : M.D
 /-! 强证书层保留同一返回 witness 的树关系运输与目标良基性。
 旧 `Wi_success_d`/`Wi_continuous_d` 保持公式接口不变，强层供 5.23
 的实际分支消费。 -/
-noncomputable def Wi_success_tree_d (hZF : M.Models ZF) (ω α t B Q G : M.Domain) : Prop :=
+noncomputable defₛ Wi_success_tree_d (hZF ω α t B Q G) : Prop :=
   ∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j, M.SuccessorOf α ξ ∧ Wi_tree_d t T₀ Q₀ G₀ E₀ L₀ ∧
     Rd_entry_d α c Q ∧ It_branch_d ω T₀ B ∧ It_wf_branch_d hZF ω ω T₀ Q₀ G₀ B ∧
     Wi_limit_d hZF ω B Q₀ G₀ c N W F ∧ Wi_limit_tree_d hZF ω B T₀ Q₀ G₀ c N W F ∧
@@ -375,8 +375,8 @@ variable (hZF : M.Models ZF)
 theoremₛ Wi_success_tree_d.to_success_d {ω α t B Q G}
     (h : Wi_success_tree_d hZF ω α t B Q G) : Wi_success_d hZF ω α t B Q G := by
   obtain_dep ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch, _, limit, _, edge, root⟩ := h
-  exact_pack ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch, limit, edge, root⟩
-noncomputable def Wi_continuous_tree_d (hZF : M.Models ZF) (ω a A S α H Q' G' : M.Domain) : Prop :=
+  balance via []
+noncomputable defₛ Wi_continuous_tree_d (hZF : M.Models ZF) (ω a A S α H Q' G') : Prop :=
   ∃ T Q G P c N W F, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Wi_past_d H Q G P ∧
     Rd_entry_d α c Q' ∧ Wi_limit_d hZF ω α Q G c N W F ∧ Wi_limit_tree_d hZF ω α T Q G c N W F ∧
     It_wf_branch_d hZF ω α T Q G α ∧
@@ -388,14 +388,14 @@ theoremₛ Wi_continuous_tree_d.to_continuous_d
     (h : Wi_continuous_tree_d hZF ω a A S α H Q' G') :
     Wi_continuous_d hZF ω a A S α H Q' G' := by
   obtain_dep ⟨T, Q, G, P, c, N, W, F, state, past, hc, limit, _, _, edges⟩ := h
-  exact_pack ⟨T, Q, G, P, c, N, W, F, state, past, hc, limit, edges⟩
+  balance via []
 /-! 强应答记录同时保留成功分支或连续极限的完整树证书。 -/
-noncomputable def Wi_answer_tree_d (hZF : M.Models ZF) (ω a A S o s₀ α H t B s : M.Domain) : Prop :=
+noncomputable defₛ Wi_answer_tree_d (hZF : M.Models ZF) (ω a A S o s₀ α H t B s : M.Domain) : Prop :=
   ∃ β T Q G P, M.SuccessorOf β α ∧ Rd_quad_d s T Q G P ∧
     Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧ Wi_past_d H Q G P ∧
     ((α = o ∧ B = o ∧ s = s₀) ∨ Wi_success_tree_d hZF ω α t B Q G ∨
       (M.IsLimitOrdinal α ∧ B = o ∧ Wi_continuous_tree_d hZF ω a A S α H Q G))
-noncomputable def Wi_answer_d (hZF : M.Models ZF) (ω a A S o s₀ α H t B s : M.Domain) : Prop :=
+noncomputable defₛ Wi_answer_d (hZF : M.Models ZF) (ω a A S o s₀ α H t B s) : Prop :=
   ∃ β T Q G P, M.SuccessorOf β α ∧ Rd_quad_d s T Q G P ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
     Wi_past_d H Q G P ∧ ((α = o ∧ B = o ∧ s = s₀) ∨ Wi_success_d hZF ω α t B Q G ∨
       (M.IsLimitOrdinal α ∧ B = o ∧ Wi_continuous_d hZF ω a A S α H Q G))
@@ -418,13 +418,13 @@ theoremₛ Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P}
   intro i U Q' G' P' hi
   obtain_dep ⟨s, hs, ps⟩ := hi
   rcases (hα i).mp (hist.function.bound_l hs).1 with hi | eq
-  · exact hist.past i ξ U Q' G' P' T Q G P hi ⟨s, hs, ps⟩ last
+  · exact fillₛ hist.past .. hi ⟨s, hs, ps⟩ last
   · have eq := hZF.1.eq_of_same_members i ξ eq
     subst i
     obtain_dep ⟨t, ht, pt⟩ := last
     have eq := (fn0_function_l (ZF.modelsKP hZF) hist.function).1.2 ξ s t hs ht
     obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (eq ▸ ps).unique_l pt
-    exact Wi_keep_d.refl_l Q' G' P'
+    balance [Wi_keep_d.refl_l]
 
 theoremₛ wi_answer_root_l {ω a A S o s₀ α D H t T Q G P}
     (ho : ∀ x, ¬ M.mem x o) (hα : M.SuccessorOf α o) (pack : Rd_quad_d s₀ T Q G P)
@@ -453,7 +453,7 @@ theoremₛ wi_answer_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ 
   have eq := Structure.SuccessorOf.eq hZF'.1 hα' hα
   subst α'
   obtain_dep ⟨β, U, Q', G', P', B, d, N, W, F, σ, j, next, extension, hd, _, branch, _, limit, _, edge, root⟩ :=
-    state.successor_l hZFC rank ma hα hc nice.tree (nice.toIt_pnice_d.copyable_l hZFC)
+    (fillₛ state.successor_l via [nice.tree, nice.toIt_pnice_d.copyable_l hZFC])
   obtain_dep ⟨s, ps⟩ := rd_quad_exists_l (ZF.modelsKP hZF') U Q' G' P'
   have keep := extension.keep_l hZF' state
   exact_pack ⟨B, s, β, U, Q', G', P', extension.1, ps, next,
@@ -471,7 +471,7 @@ theoremₛ wi_success_tree_successor_l {ω a A S α D H ξ T Q G P θ c t T₀ Q
   have eq := Structure.SuccessorOf.eq hZF'.1 hα' hα
   subst α'
   obtain_dep ⟨β, U, Q', G', P', B, d, N, W, F, σ, j, next, extension, hd, _, branch,
-    wfBranch, limit, strong, edge, root⟩ := state.successor_l hZFC rank ma hα hc nice.tree (nice.toIt_pnice_d.copyable_l hZFC)
+    wfBranch, limit, strong, edge, root⟩ := fillₛ state.successor_l via [nice.tree, nice.toIt_pnice_d.copyable_l hZFC]
   exact_pack ⟨B, Q', G', ξ, T₀, Q₀, G₀, E₀, L₀, d, N, W, F, j, hα, pack, hd,
     branch, wfBranch, limit, strong, edge, root⟩
 
@@ -482,7 +482,7 @@ theoremₛ wi_continuous_tree_limit_l {ω a A S α D H}
     ∃ Q' G', Wi_continuous_tree_d hZF' ω a A S α H Q' G' := by
   obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
   obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, strong,
-    wfBranch, _, edges, _⟩ := state.limit_l hZFC ma limit count
+    wfBranch, _, edges, _⟩ := fillₛ state.limit_l via []
   exact_pack ⟨Q', G', T, Q, G, P, c, N, W, F, state, past, hc, lim, strong,
     wfBranch, edges⟩
 /-! 强应答的两条实际构造出口。 -/
@@ -495,7 +495,7 @@ theoremₛ wi_answer_tree_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t 
   have eq := Structure.SuccessorOf.eq hZF'.1 hα' hα
   subst α'
   obtain_dep ⟨β, U, Q', G', P', B, d, N, W, F, σ, j, next, extension, hd, _, branch,
-    wfBranch, limit, strong, edge, root⟩ := state.successor_l hZFC rank ma hα hc nice.tree (nice.toIt_pnice_d.copyable_l hZFC)
+    wfBranch, limit, strong, edge, root⟩ := fillₛ state.successor_l via [nice.tree, nice.toIt_pnice_d.copyable_l hZFC]
   obtain_dep ⟨s, ps⟩ := rd_quad_exists_l (ZF.modelsKP hZF') U Q' G' P'
   have keep := extension.keep_l hZF' state
   exact_pack ⟨B, s, β, U, Q', G', P', extension.1, ps, next,
@@ -508,7 +508,7 @@ theoremₛ wi_answer_tree_limit_l {ω a A S o s₀ α D H t}
     ∃ s, Wi_answer_tree_d hZF' ω a A S o s₀ α H t o s := by
   obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
   obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, strong,
-    wfBranch, _, edges, _⟩ := state.limit_l hZFC ma limit count
+    wfBranch, _, edges, _⟩ := fillₛ state.limit_l via []
   obtain_dep ⟨s, ps⟩ := rd_quad_exists_l (ZF.modelsKP hZF') U Q' G' P'
   exact_pack ⟨s, β, U, Q', G', P', extension.1, ps, next,
     fun i V Q₁ G₁ P₁ hi => (past i V Q₁ G₁ P₁ hi).trans_l (extension.keep_l hZF' state),

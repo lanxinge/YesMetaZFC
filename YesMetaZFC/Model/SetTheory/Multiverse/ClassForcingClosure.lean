@@ -17,7 +17,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let I := B.pair_l
   obtain_dep ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
   obtain_dep ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ sat count
@@ -26,17 +26,17 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨Q,H,G,qread,qK,hQ,gen,hit⟩ :=
     gh_cg_generic_l hw MZ.1 P V (ZFC.dc_l J MZ hω) K Kc e ei eo em
   have Hne : ∃ t, V.model.mem t H := by
-    obtain_dep ⟨x,hx⟩ := gen.2.1
+    obtainₛ x from gen.2.1
     obtain_dep ⟨a,_,_,_,ha⟩ := P.conditions
     have xm := ((ha x).mp (gen.1 x hx)).1
-    obtain_dep ⟨t,ht⟩ := eo ⟨x,xm⟩
+    obtainₛ t from eo ⟨x,xm⟩
     exact ⟨t.val,(hit t).mpr ((congrArg (fun a : M.native_l.Domain => a.val) ht).symm ▸ hx)⟩
   obtain_dep ⟨a,φ,cl,ref⟩ := gh_sg_def_source_l hw MZ.1 P.conditions K e eo em
   let ψ : UnarySchema 1 := {code := closedₛ[cl] φ}
   let ρ : Env K.native_l 1 := ⟨fun _ => a,fun _ => a⟩
   have cond (t : K.native_l.Domain) : ψ.denote ρ t ↔ V.model.mem t.val Q :=
     (UnarySchema.read_open φ cl ρ t).trans ((ref t).trans (qread t).symm)
-  obtain_dep ⟨L,F,ev⟩ := cv_model_l V K Z tr sm qK hQ Hne ψ ρ cond
+  obtain_dep ⟨L,F,ev⟩ := fillₛ cv_model_l via [cond]
   have Lc := gh_enum_of_inj_l L.native_l.nonempty
     (Subtype.val : L.native_l.Domain → V.model.Domain) (fun _ _ h => Subtype.ext h) count
   obtain_dep ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw L.native_l Lc
@@ -102,7 +102,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have lr (x y z : L.native_l.Domain) :
       Entry_d N.native_l (k x) (k y) (k z) ↔ Entry_d V.model x.val y.val z.val := by
     let ρ : Env L.native_l 3 := ⟨fun i => [x,y,z].get i,fun _ => z⟩
-    let φ : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
+    let φ : Formula 1 3 := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     exact (rd_entry0_sat_l Ne (image_env_l k ρ) (.bound 0) (.bound 1) (.bound 2)).symm.trans
       ((formula_image_l k ko km φ ρ).symm.trans
         ((delta0_image_l lval li vl (show φ.IsDelta0 from rd_entry0_delta_l ..) ρ).trans
@@ -110,7 +110,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have lk (z x y : L.native_l.Domain) (h : KPair_d V.model z.val x.val y.val) :
       KPair_d N.native_l (k z) (k x) (k y) := by
     let ρ : Env L.native_l 3 := ⟨fun i => [z,x,y].get i,fun _ => z⟩
-    let φ : Formula 1 3 := kpair0_m (.bound 0) (.bound 1) (.bound 2)
+    let φ : Formula 1 3 := set! (p x y) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     exact (kpair0_sat_l Ne (image_env_l k ρ) (.bound 0) (.bound 1) (.bound 2)).mp
       ((formula_image_l k ko km φ ρ).mp
         ((delta0_image_l lval li vl (show φ.IsDelta0 from kpair0_delta_l ..) ρ).mpr
@@ -132,7 +132,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     · intro t nt
       obtain ⟨s,rfl⟩ := eo t
       obtain_dep ⟨x,sx⟩ := ev.total s ((name s).mp nt)
-      exact ⟨k x,(fkey s x).mpr sx⟩
+      balance via []
     · intro t x y tx ty
       obtain ⟨s,rfl⟩ := eo t
       obtain ⟨a,rfl⟩ := ko x
@@ -141,7 +141,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     · intro x
       obtain ⟨a,rfl⟩ := ko x
       obtain_dep ⟨s,ns,sa⟩ := ev.onto a
-      exact ⟨e s,(name s).mpr ns,(fkey s a).mpr sa⟩
+      balance via []
     · intro p a t y pg ca ay
       obtain ⟨b,rfl⟩ := eo p
       obtain ⟨c,rfl⟩ := eo a
@@ -183,8 +183,8 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   -- 保持假设作用于刚构造的扩张。饱和性来自它在观察者中的集合呈现。
   have NZ := (pres G gen).2 N val
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat
-  have Ns := gh_mem_sat_l k ki ko km (GhTruth.observer_saturated_l V MZ ns L)
-  obtain_dep ⟨c,hc⟩ := Lc
+  haveₛ Ns := gh_mem_sat_l via [GhTruth.observer_saturated_l V MZ ns L]
+  obtainₛ c from Lc
   have LZ := gh_mem_models_inv_l k ki ko km (B.models_l NZ)
   exact_pack ⟨G,N,⟨N,rfl,NZ,Ns,k ∘ c,ko.comp hc⟩,gen,val,fun S =>
     (gh_coded_ssy_l V ns L (ZF.modelsKP (ZFC.models_zf_l LZ)) S).symm.trans (gh_mem_ssy_l k ko km S)⟩

@@ -38,12 +38,12 @@ theoremₛ weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨h,tag,hs⟩ := rp
       obtain_dep ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
       have rT := tr v (tr h (tr s sT h hs) v hv) r rv
-      obtain_dep ⟨γ,γθ,rγ⟩ := fn.2.1 r rT
+      chaseₛ [fn] at r as ⟨γ,γθ,rγ⟩
       have γβ : V.mem (i γ) (i β) := by balance [Iff.mpr, image_member_l, dec]
       rcases subset (oy.mem zy) (old (oθ.mem γθ)) (ih r rs rT γ rγ z rz (oy.mem zy)) with eq | lt
       · exact eq.symm ▸ γβ
       · exact (old (oθ.mem (fn.bound_l sβ).2)).transitive (i γ) γβ z lt
-  obtain_dep ⟨β,βθ,tβ⟩ := fn.2.1 t tT
+  chaseₛ [fn] at t as ⟨β,βθ,tβ⟩
   rcases subset ord (old (oθ.mem βθ)) (bound t tT β tβ x val ord) with eq | lt
   · exact ⟨β,oθ.mem βθ,eq.symm⟩
   · obtain_dep ⟨α,αβ,eq⟩ := (full β x).mp lt
@@ -62,7 +62,6 @@ theoremₛ weak_no_new_ordinals_l (K sep wf) {Q} (empty : ∃ s, Name_d M Q s)
     ⟨fun h => ⟨⟨y,ext_transitive_l N G a.property h⟩,h,rfl⟩,fun ⟨b,h,hb⟩ => hb ▸ h⟩
   have ord := image_ordinal_l e (fun _ _ h => Subtype.ext h) full
     (ext_extensional_l N G) SG_set.foundation o
-  obtain ⟨t,val⟩ := (ext_iff_l M wf (ground_setlike_l M) Q empty G _).mp x.property
-  balance [weak_ordinal_val_old_l]
+  balance [weak_ordinal_val_old_l] via [(ext_iff_l M wf (ground_setlike_l M) Q empty G _).mp x.property]
 
 end YesMetaZFC.Model.Forcing.Internal

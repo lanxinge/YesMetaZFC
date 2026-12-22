@@ -28,24 +28,24 @@ theoremₛ ep_value_support_l (hZF : M.Models ZF)
   obtain_dep ⟨b, code⟩ := source.code
   obtain_dep ⟨H, fh, hHν⟩ := fv
   intro α hα
-  obtain_dep ⟨E, _, m, s, i, D₀, u, hs, hi, hD₀, hu, uh⟩ := ep_seed_exists_l hZF source family h limit hα
+  obtain_dep ⟨E, _, m, s, i, D₀, u, hs, hi, hD₀, hu, uh⟩ := fillₛ ep_seed_exists_l via []
   obtain_dep ⟨s₁, hs₁J, has, hss⟩ := h.order.directed a s haJ (uh.index_l hZF h limit)
   obtain_dep ⟨l, D₁, i₁, u₁, hl, hs₁, hi₁, hD₁, _, hu₁, uh₁⟩ :=
-    ep_seed_move_l hZF source family h limit hs hi hD₀ hu uh hss
+    (fillₛ ep_seed_move_l via [])
   obtain_dep ⟨_, _, r, n', l', _, _, hr, hs₁', hra⟩ := (h.order_spec a s₁).mp has
   have en := hra.1.domain_eq_l hZF.1 ha
   have el := hs₁'.domain_eq_l hZF.1 hs₁
   subst n' l'
-  obtain_dep ⟨g, _, hg, pull, gh⟩ := ep_repr_reindex_l hZF source family h limit hn hl hr hs₁J hs₁ hra hD hD₁ hfX hf fh
+  obtain_dep ⟨g, _, hg, pull, gh⟩ := fillₛ ep_repr_reindex_l via []
   have gc : Rs_const_d D₁ κ g := by
     intro v hv
-    obtain_dep ⟨t, ht⟩ := cp0_exists_l (ZF.modelsKP hZF) hr ((hD₁ v).mp hv)
+    obtainₛ t from cp0_exists_l (ZF.modelsKP hZF) hr ((hD₁ v).mp hv)
     exact (pull.2.2 v t ((hD₁ v).mp hv) ht κ).mpr (fc t ((hD t).mpr ht.1))
   obtain_dep ⟨U, hsU⟩ := family.total l s₁ hl hs₁
-  have ultra := family.at_l hZF.1 hsU hs₁ hD₁
+  haveₛ ultra := family.at_l via [hZF.1]
   have rel : Rd_entry_d E H W := (ep_repr_atoms_l hZF family h limit hsU uh₁ gh).2.mpr
     ⟨D₁, ultra.base.top, fun v hv => by
-      obtain_dep ⟨x, hx, hvx⟩ := hu₁.1.2.1 v hv
+      chaseₛ [hu₁.1] at v as ⟨x, hx, hvx⟩
       have hxX := source.transitive κ source.cardinal_mem x hx
       exact ⟨x, hxX, κ, source.cardinal_mem, hvx, gc v hv,
         (code.2 x κ).mpr ⟨hxX, source.cardinal_mem, hx⟩⟩⟩
@@ -65,11 +65,11 @@ theoremₛ ep_support_mem_l (hZFC : M.Models ZFC)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L) : M.mem L N := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨H, hHC⟩ := model.2.1
-  obtain_dep ⟨n, a, D, _, hn, haJ, ha, hD, _⟩ := ep_repr_surjective_l hZF family h limit hHC
-  obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
-  obtain_dep ⟨ν, hνN, hκν⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  obtain_dep ⟨n, a, D, _, hn, haJ, ha, hD, _⟩ := fillₛ ep_repr_surjective_l via []
+  obtain_dep ⟨b, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨ν, hνN, hκν⟩
   obtain_dep ⟨f, hfX, hf, fc, fv⟩ := constants κ ν hκν
-  have bound := ep_value_support_l hZF source family h limit model target he fixed haJ hn ha hD hfX hf fc fv
+  haveₛ bound := ep_value_support_l via []
   have hν := hj.ordinal_l hZF source.omega source.transitive hN code target hκν hκ
   rcases Structure.IsOrdinal.trichotomy hZF.1 hL hν (KP.difference_exists_d (ZF.modelsKP hZF))
     (KP.intersection_exists_d (ZF.modelsKP hZF) L ν) with eq | lt | gt
@@ -91,25 +91,25 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_ultra_d.support_l {ω κ K L X R F c d N S j Γ}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+    (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
-    (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
+    (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j)
     (hκj : Rd_entry_d κ Γ j) : M.MemberSubset L Γ := by
   obtain_dep ⟨X₀, R₀, N₀, S₀, J, O, Z, A, p, T, V, q, b, C, W, i, e,
     mx, nx, system, limit, model, wc, bij, he, _, constants, _, js⟩ := ultra
   obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
   obtain_dep ⟨en, es⟩ := smdl_unique_l I nx.1 hn.1
   subst X₀ R₀ N₀ S₀
-  have fixed := (ep_seed_collapse_l hZF source hκ.transitive hL.transitive family coherent atoms normal
-    system limit wc (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
+  have fixed := (fillₛ ep_seed_collapse_l via
+    [hκ.transitive, hL.transitive, fn0_of_function_l (ZF.modelsKP hZF) bij.1.1]).2
   obtain_dep ⟨H, hκH, hHΓ⟩ := (js.2 κ Γ).mp hκj
   obtain_dep ⟨u, a, E, f, D, _, sf, fc, hfE, pair, huH⟩ := constants κ H hκH
   have fv : Ep_repr_d q a f H := ⟨u, E, pair, hfE, huH⟩
-  obtain_dep ⟨hfX, n, hnω, ha, D₀, space, fn⟩ := fv.source_l hZF family system limit
+  obtain_dep ⟨hfX, n, hnω, ha, D₀, space, fn⟩ := fillₛ fv.source_l via []
   have eq := fn.domain_eq_l hZF.1 (sf.function_l source.transitive)
   subst D₀
-  exact ep_value_support_l hZF source family system limit model hn he fixed (fv.index_l hZF system limit)
+  exact ep_value_support_l hZF source family system limit model hn he fixed (fillₛ fv.index_l via [])
     hnω ha space hfX (sf.function_l source.transitive) fc ⟨H, fv, hHΓ⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

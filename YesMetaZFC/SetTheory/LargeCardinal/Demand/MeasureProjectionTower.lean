@@ -28,10 +28,10 @@ theoremₛ rq_proj_pool_l (CM : M.Models ZFC)
     ∃ D G V, Rq_proj_pool_d ω A P Q U D G V ∧ M.CardinalLessOrEqual I V ω := by
   obtain_dep ⟨L,space⟩ := ZF.fseq_space_exists_l I Z hw A
   obtainₛ B, prod := ⟪L × U⟫ using I
-  have smallB := ZF.countable_product_l I Z hw (ZF.countable_fseq_l I Z hw smallA space) smallU prod
+  haveₛ smallB := ZF.countable_product_l via [ZF.countable_fseq_l I Z hw smallA space]
   let ρ : Env M 5 := ⟨fun i => [U,Q,P,A,ω].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    code := closedₛ rq_proj_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (V k U Q P A ω) ⟪⌜rq_proj_row_m⌝ₚ(ω, A, P, Q, U, k, V)⟫ }
   have sat k E : φ.denote ρ k E ↔ Rq_proj_row_d ω A P Q U k E := readₛ rq_proj_row_sat_l Z.1 ..
   obtainₛ D, sep := ⟪k ∈ B | ∃ E, Rq_proj_row_d(ω, A, P, Q, U, k, E)⟫
   have domain k : M.mem k D ↔ ∃ E, Rq_proj_row_d ω A P Q U k E := by
@@ -42,16 +42,16 @@ theoremₛ rq_proj_pool_l (CM : M.Models ZFC)
       E,n,nw,t,μ,X,Y,f,kt,tU,ft,rest⟩
   obtain_dep ⟨J,G,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ D (fun k dk => by
     obtain_dep ⟨E,h⟩ := (domain k).mp dk
-    exact ⟨E,(sat k E).mpr h⟩)
+    balance via [])
   obtainₛ V, range := ⟪ranₛ(G)⟫
   have F : M.IsSetFunctionFromTo I G D V :=
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun E h => ⟨(range E).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G D V := fun E h => ((range E).mp h).imp fun k hk =>
-    ⟨F.input_mem_of_pairMember hk,hk⟩
+    ⟨by chaseₛ,hk⟩
   obtain_dep ⟨a,ai⟩ := ZFC.surjection_bound_l I CM F sur
   obtainₛ b, bi := ⟪D ↪ B⟫ using I via (fun k dk => ((sep k).mp dk).1)
   obtain_dep ⟨c,ci⟩ := smallB
-  obtainₛ d, di := ⟪c ∘ b⟫ via bi, ci
+  obtainₛ d, di := ⟪c ∘ b⟫
   have count := ZF.exists_compositionInjection Z I ai di
   exact ⟨D,G,V,⟨domain,fn0_of_function_l K F,range,fun k E h => (sat k E).mp (read k E h)⟩,count⟩
 
@@ -64,11 +64,11 @@ theoremₛ Rq_proj_pool_d.tag_l {ω A P Q U D G V n t μ X k}
     ∃ E Y f, Rd_entry_d k E G ∧ M.IsFunctionSpace I Y n Q ∧
       Td_tag_map_d t n Q X Y f ∧ Ed_push_d X Y μ f E := by
   obtainₛ Y, yY := ⟪n ⟶ Q⟫ using I
-  obtain_dep ⟨f,hf⟩ := td_tag_map_l Z prod tag words yY
+  obtainₛ f from fillₛ td_tag_map_l via []
   obtain_dep ⟨E,he,_⟩ := ed_push_measure_l Z ultra hf.2
   have kD := (p.domain k).mpr ⟨E,n,nw,t,μ,X,Y,f,key,μU,tag,(rq_words_l Z).mpr words,
     (rq_words_l Z).mpr yY,ultra,hf,he⟩
-  obtain_dep ⟨F,_,kF⟩ := p.function.2.1 k kD
+  chaseₛ [p.function] at k as ⟨F,_,kF⟩
   obtain_dep ⟨m,_,s,ν,X₀,Y₀,f₀,ks,_,ts,w₀,y₀,_,hf₀,he₀⟩ := p.row k F kF
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M key ks
   have eq := (fn0_function_l K tag).2.1.eq Z.1 (fn0_function_l K ts).2.1
@@ -87,7 +87,7 @@ theoremₛ Rq_proj_pool_d.complete_l {ω A P Q U D G V κ}
   obtain_dep ⟨k,kE⟩ := (p.range E).mp eV
   obtain_dep ⟨n,nw,t,μ,X,Y,f,_,μU,_,wX,wY,ultra,hf,he⟩ := p.row k E kE
   obtain_dep ⟨m,X₀,_,w₀,u₀,c₀⟩ := pool μ μU
-  obtain_dep ⟨p,hp⟩ := ultra.2.1 X ultra.1.2.1
+  obtainₛ p from ultra.2.1 X ultra.1.2.1
   have h₀ := u₀.1.1 X ultra.1.2.1 p hp
   have eq := (fn0_function_l K ((wX p).mp hp)).2.1.eq Z.1 (fn0_function_l K ((w₀ p).mp h₀)).2.1
   subst m
@@ -145,12 +145,12 @@ theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
   case value =>
     intro n nw
     obtain_dep ⟨s,fs,st,_⟩ := ds_prefix_l I Z hw tf nw
-    obtain_dep ⟨μ,μU,nμ⟩ := old.2.1 n nw
+    chaseₛ [old] at n as ⟨μ,μU,nμ⟩
     obtain_dep ⟨X,wX,uX⟩ := arity n μ nμ
     obtain_dep ⟨k,key⟩ := (I).total s μ
     obtain_dep ⟨E,_,_,kE,_,_,_⟩ := pool.tag_l Z prod nw (fn0_of_function_l K fs) μU ((rq_words_l Z).mp wX) uX key
     refine ⟨E, ?_, ⟨s,μ,k,fn0_of_function_l K fs,(ds_restrict_iff_l I fs tf.1).mp st,nμ,key,kE⟩, ?_⟩
-    · exact (pool.range E).mpr ⟨k,kE⟩
+    · balance [pool.range]
     · intro F f
       obtain_dep ⟨s',μ',k',fs',st',nμ',key',kF⟩ := f
       obtain rfl := ((ds_restrict_iff_l I (fn0_function_l K fs') tf.1).mpr st').eq Z.1
@@ -184,11 +184,11 @@ theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
       ((rq_words_l Z).mp wY) ((rq_words_l Z).mp wY') tag tag' hE hF proj⟩
   · intro C E fe test
     let η : Env M 8 := ⟨fun i => [Q,P,E,L,G,N,t,A].get i,fun _ => t⟩
-    let ψ : BinarySchema 8 := {code := closedₛ (rq_proj_test_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+    let ψ : BinarySchema 8 := {code := closedₛ set! (B n Q P E L G N t A) ⟪
+      ⌜rq_proj_test_m⌝ₚ(A, t, N, G, L, E, P, Q, n, B)⟫}
     have sat n B : ψ.denote η n B ↔ Rq_proj_test_d A t N G L E P Q n B := readₛ rq_proj_test_sat_l Z.1 ..
     have choose (n : M.Domain) (nw : M.mem n ω) : ∃ B, ψ.denote η n B := by
-      obtain_dep ⟨D,_,nD⟩ := fe.2.1 n nw
+      chaseₛ [fe] at n as ⟨D,_,nD⟩
       obtain_dep ⟨V,nV,dV⟩ := test n D nD
       obtain_dep ⟨s,μ,k,fs,st,nμ,key,kV⟩ := read n V nV
       obtain_dep ⟨m,_,s',μ',X,Y,f,key',_,fs',wX,wY,_,tag,push⟩ := pool.row k V kV
@@ -204,7 +204,7 @@ theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
       balance via [hit])
     obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z prod ft fa
     refine ⟨b,fb,fun n D nD => ?_⟩
-    obtain_dep ⟨B,_,nB⟩ := fe'.2.2 n (fe.bound_l nD).1
+    chaseₛ [fe'] at n as ⟨B,_,nB⟩
     obtain_dep ⟨D',V,s,μ,k,X,Y,f,nD',nV,fs,st,nμ,key,kV,wX,wY,tag,push,pull,bμ⟩ := hit n B nB
     have eq := (fn0_function_l K fe).1.2 n D' D nD' nD
     subst D'

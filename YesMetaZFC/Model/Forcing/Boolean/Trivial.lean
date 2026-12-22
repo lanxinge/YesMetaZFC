@@ -21,11 +21,11 @@ theoremₛ trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
   letₛ R := ⟪({a} as P) ×ₖ P⟫
   have O : Cond_order_d M P R e := {
     refl := fun q hq => by
-      obtain_dep ⟨b, hb⟩ := I.total q q
+      obtainₛ b from I.total q q
       exact ⟨b, hb, (hR b).mpr ⟨q, hq, q, hq, hb⟩⟩
     trans := fun q _ s hq _ hs _ _ => by
-      obtain_dep ⟨b, hb⟩ := I.total q s
-      exact ⟨b, hb, (hR b).mpr ⟨q, hq, s, hs, hb⟩⟩
+      obtainₛ b from I.total q s
+      balance via []
     zero := fun q _ h => by
       obtain_dep ⟨b, hb, br⟩ := h
       obtain_dep ⟨x, hx, y, hy, hxy⟩ := (hR b).mp br
@@ -71,11 +71,11 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
   have hp := (hG.proper p rfl).1
   intro y
   obtain_dep ⟨t, ⟨S, tS, support⟩, ht⟩ := value_name_l y
-  obtainₛ H, hH := ⟪{p}⟫
+  letₛ H := ⟪{p}⟫
   obtain_dep ⟨A, V, F, edges, eval⟩ := nv_eval_exists_l hZF H S
   let ρ : Env M 6 := ⟨fun i => [B, R, z, p, S, F].get i, fun _ => p⟩
   let φ : UnarySchema 6 := {
-    code := closedₛ tr_eval_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+    code := closedₛ set! (t B R z p S F) ⟪⌜tr_eval_m⌝ₚ(B, R, z, p, S, F, t)⟫ }
   have read u : φ.denote ρ u ↔ Tr_eval_d B R z p S F u := readₛ tr_eval_sat_l (hE := hZF.1) ..
   have step (u : M.Domain) (ih : ∀ v b, Entry_d M v b u → Tr_eval_d B R z p S F v) :
       Tr_eval_d B R z p S F u := by
@@ -94,8 +94,8 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
         obtain_dep ⟨a, b, au, hb, aw⟩ := (qval_mem_l O hZF hG uv).mp hw
         have eb : b = p := hb
         subst b
-        have aS := (supp_entry_l M support uS au).1
-        chaseₛ [eval, edges.read, hH, graph]
+        have aS := (fillₛ supp_entry_l via []).1
+        balance via [eval, edges.read, hH, graph]
       · rintro ⟨k, hk, rfl⟩
         obtain_dep ⟨a, aS, edge, ak⟩ := (graph k).mp hk
         obtain_dep ⟨_, _, b, hb, au⟩ := (edges.read a u).mp edge
@@ -107,7 +107,7 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
     exact ⟨s, hs, (show b = p from hb) ▸ hf⟩
   have all := entry_ind_l (check_ind_l M hZF) φ ρ (fun a ih =>
     (read a).mpr (step a (fun b p hb => (read b).mp (ih b p hb))))
-  obtain_dep ⟨x, _, tx⟩ := eval.function.2.1 t tS
+  chaseₛ [eval.function] at t as ⟨x, _, tx⟩
   obtain_dep ⟨s, hs, hf⟩ := (read t).mp (all t) tS x tx
   exact ⟨x, ((qval_eq_l O hZF hG ht (check x s hs)).mp ⟨p, rfl, hf⟩).symm⟩
 

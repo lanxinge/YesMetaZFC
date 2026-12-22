@@ -74,28 +74,28 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
   have small {J W} (fn : M.IsSetFunctionFromTo I J X A) (ran : M.IsRangeOf I W J) : M.CardinalLessOrEqual I W ω := by
     have fr := fn0_function_l kp ((fn0_of_function_l kp fn).retarget_l (fun _ y xy => (ran y).mpr ⟨_,xy⟩))
     exact ZF.ordinal_image_bound_l I Z (ba.1.isOrdinal kp) bound fr fun y hy =>
-      ((ran y).mp hy).imp fun x edge => ⟨fr.input_mem_of_pairMember edge,edge⟩
+      ((ran y).mp hy).imp fun x edge => ⟨by chaseₛ,edge⟩
   have pick c p (cp : Rd_entry_d c p J) := (sat c p).mp (read c p cp)
   have legs {c p a b} (cp : Rd_entry_d c p J) (ab : KPair_d M p a b) :
       Rd_entry_d c a J₀ ∧ Rd_entry_d c b J₁ :=
-    ⟨(left₀.2 c a).mpr ⟨p,cp,(left.2 p a).mpr ⟨fJ.output_mem_of_pairMember cp,b,ab⟩⟩,
+    ⟨(left₀.2 c a).mpr ⟨p,cp,(left.2 p a).mpr ⟨by chaseₛ,b,ab⟩⟩,
       (right₁ c b).mpr ⟨p,a,cp,ab⟩⟩
   have pref {h} (p : Cr_prefix_d ω L h) : Pf_map_d I ω L h := ⟨fn0_function_l kp p.1,p.2.1,p.2.2⟩
   refine ⟨W,ZF.countable_union_two_l I Z ba.1 (small f₀ hW₀) (small f₁ hW₁) un,?_,?_⟩
   · intro u hu
     rcases (un u).mp hu with left | right
     · obtain_dep ⟨c,cu⟩ := (hW₀ u).mp left
-      obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c (f₀.input_mem_of_pairMember cu)
+      chaseₛ [fJ] at c as ⟨p,_,cp⟩
       obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,tree,_,pull,_⟩ := pick c p cp
       have eq := f₀.1.2 c V u (legs cp vu).1 cu
       exact ⟨h,pref pf,eq ▸ tree,.inl (eq ▸ pull)⟩
     · obtain_dep ⟨c,cu⟩ := (hW₁ u).mp right
-      obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c (f₁.input_mem_of_pairMember cu)
+      chaseₛ [fJ] at c as ⟨p,_,cp⟩
       obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,_,tree,_,pull⟩ := pick c p cp
       have eq := f₁.1.2 c U u (legs cp vu).2 cu
       exact ⟨h,pref pf,eq ▸ tree,.inr (eq ▸ pull)⟩
   · intro c cx
-    obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c cx
+    chaseₛ [fJ] at c as ⟨p,_,cp⟩
     obtain_dep ⟨V,U,e,f,h,vu,ec,ff,read,pf,eval,tv,tu,vT,uS⟩ := pick c p cp
     obtain_dep ⟨cv,cu⟩ := legs cp vu
     exact_pack ⟨V,U,e,f,h,(un V).mpr (.inl ((hW₀ V).mpr ⟨c,cv⟩)),(un U).mpr (.inr ((hW₁ U).mpr ⟨c,cu⟩)),
@@ -160,7 +160,7 @@ theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
               (Td_measured_projection_d ω H Y V U b ↔ Rt_truth_d A B φ v) ∧
               (Td_measured_projection_d ω H Y W U b ↔ ¬ Rt_truth_d A B φ v) := by
   obtain_dep ⟨B,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,pow,card,bound,pair,space,words,tree,tree',small,pool,high,repr⟩ :=
-    cr_lr_measured_trees_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
+    (fillₛ cr_lr_measured_trees_l via [])
   obtain_dep ⟨L₀,J,E,finite,cnt,np,hE,eB,no⟩ := lr_nonanalytic_diagonal_l Z ba tc
   have eq := Z.1.eq_of_same_members L₀ L fun x => (finite x).trans (words x).symm
   subst L₀
@@ -233,7 +233,7 @@ theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
     exact ⟨pos.trans (Classical.not_not.symm.trans (not_congr neg).symm),mp.trans pos.symm,mn.trans neg.symm⟩
   · intro v vB
     obtain_dep ⟨s,b,ss,bB,pack,answer⟩ := read v vB
-    obtain_dep ⟨r,rB,br⟩ := fn.2.2 b bB
+    chaseₛ [fn] at b as ⟨r,rB,br⟩
     obtain_dep ⟨pos,neg,mp,mn⟩ := view (fn0_of_function_l kp ((ba.2 b).mp bB))
       (fn0_of_function_l kp ((ba.2 r).mp rB)) (eval b r br)
     have yes := answer r ((links₀ b r).mpr (eq ▸ (links b r).mp br))

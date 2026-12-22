@@ -16,23 +16,23 @@ set_predicate Td_aux_growth_step_d / td_aux_growth0_m (n A B b m C D) bound in M
   ⟪KP.succ0_sat_l(m,n) ∧ A ⊆ C ∧ B ⊆ D ∧ rd_entry0_sat_l(n,b,C)⟫
 
 theoremₛ td_aux_growth0_closed_l : td_aux_growth0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_aux_growth0_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_aux_growth0_m]
 
 theoremₛ td_aux_growth0_delta_l : td_aux_growth0_m.IsDelta0 :=
   .conj (KP.succ0_delta_l ..) (.conj (.atom ..) (.conj (.atom ..) (rd_entry0_delta_l ..)))
 
-noncomputable def td_aux_growth_values_d {α : Type u} (v : Fin 4 → α) (w : Fin 62 → α) : Fin 7 → α :=
+noncomputable defₛ td_aux_growth_values_d {α : Type u} (v : Fin 4 → α) (w : Fin 62 → α) : Fin 7 → α :=
   Fin.cases (v 0) (Fin.cases (v 1) (Fin.cases (v 2) (Fin.cases (v 3)
     (Fin.cases (w 25) (Fin.cases (w 45) (Fin.cases (w 46) Fin.elim0))))))
 
-noncomputable def Td_aux_growth_d (I : kpair_convention_l.Interpretation M) (X R j : M.Domain)
+noncomputable defₛ Td_aux_growth_d (I : kpair_convention_l.Interpretation M) (X R j : M.Domain)
     (v w : Fin 62 → M.Domain) : Prop := ∃ q : Fin 4 → M.Domain,
   (∀ i, Rd_entry_d (v ([25,45,46,49].get i)) (q i) j) ∧
     Rr_truth_d I X R td_aux_growth0_m (td_aux_growth_values_d q w)
 
-theoremₛ td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j}
+theoremₛ td_aux_growth_save_l (I) {X R j}
     (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
-    (v : Fin 62 → M.Domain) (ρ ψ : Env (smdl_structure_l I (R := R) nx) 62)
+    (v) (ρ ψ : Env (smdl_structure_l I (R := R) nx) 62)
     (points : ∀ i : Fin 4, Rd_entry_d (v ([25,45,46,49].get i)) (ρ.bound ([25,45,46,49].get i)).val j)
     (step : (smdl_structure_l I (R := R) nx).SuccessorOf (ψ.bound 25) (ρ.bound 25))
     (sa : (smdl_structure_l I (R := R) nx).MemberSubset (ρ.bound 45) (ψ.bound 45))
@@ -45,13 +45,13 @@ theoremₛ td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j
     simp only [td_aux_growth0_m,Formula.satisfies_conj_iff,KP.succ0_sat_l ext,
       Formula.satisfies_subset_iff,rd_entry0_sat_l ext]
     exact ⟨step,sa,sb,hit⟩
-  have raw := (rr_truth_native_l I nx td_aux_growth0_m td_aux_growth0_closed_l η.bound).mpr valid
+  have raw := (fillₛ rr_truth_native_l .. td_aux_growth0_closed_l η.bound).mpr valid
   have vals : (fun i => (η.bound i).val) =
       td_aux_growth_values_d (fun i => (q i).val) (fun i => (ψ.bound i).val) :=
     funext (by rowₛ)
   exact ⟨fun i => (q i).val,points,Eq.mp (congrArg (Rr_truth_d I X R td_aux_growth0_m) vals) raw⟩
 
-theoremₛ td_aux_growth_values_map_l {α : Type u} {β : Type v} (f : α → β) (q : Fin 4 → α) (w : Fin 62 → α) :
+theoremₛ td_aux_growth_values_map_l {α : Type u} {β : Type v} (f : α → β) (q : Fin 4 → α) (w) :
     (fun i => f (td_aux_growth_values_d q w i)) = td_aux_growth_values_d (fun i => f (q i)) (fun i => f (w i)) :=
   by rowₛ
 
@@ -69,6 +69,6 @@ end
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hj : j.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
     (td_aux_growth_m X R j v w).FreeClosed := by
-  simp -implicitDefEqProofs [hX, hR, hj, hv, hw]
+  closedₛ [hX, hR, hj, hv, hw]
 
 end YesMetaZFC.SetTheory.LargeCardinal

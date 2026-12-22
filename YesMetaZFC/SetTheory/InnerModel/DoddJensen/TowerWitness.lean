@@ -20,11 +20,11 @@ theoremₛ Dj_base_d.predecessors_l {a b α β R S x u} (p : Dj_base_d k κ L U 
   obtain_dep ⟨A, D, B, E, xa, i, i', ab, de⟩ := m.order_segment_l Z oa la ob lb op ol oq oy src dst
     (m.inject.1.input_mem_of_pairMember xu)
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let ρ (x y : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => y), fun _ => x⟩
+  let ρ (x y : M.Domain) := envₛ[x, y]
   have read x y z : φ.denote (ρ x y) z ↔ Rd_entry_d z x y := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨P, T, pt, first, last⟩ := (p.frame_l Z).separate_l Z ab φ (ρ x D) (ρ u E) (Fin.cases xu (fun _ => de))
+  obtain_dep ⟨P, T, pt, first, last⟩ := (p.frame_l Z).separate_l Z ab φ (ρ x D) (ρ u E) (by rowₛ)
   have ub := (p.mem_iff_l Z xu ab).mp xa
   exact ⟨P, T, pt, fun z => (first z).trans ((and_congr_right fun _ => read x D z).trans (i.2 z x xa).symm),
     fun z => (last z).trans ((and_congr_right fun _ => read u E z).trans (i'.2 z u ub).symm)⟩
@@ -65,7 +65,7 @@ theoremₛ reflect_l {R S P Q R' S' x y u v z d e}
   have test := s.simultaneous_l Z (x := h) (y := t') h.index rfl rfl (s.member _ _ h.member qg)
   obtain_dep ⟨i, ik, hx, hy, hd⟩ := s.realize_l Z (s.principal_l Z h.index)
     (s.inter_l Z left (s.inter_l Z right test))
-  obtain_dep ⟨w', wa, iw⟩ := (s.functions _ h.member).2.1 i ik
+  chaseₛ [(s.functions _ h.member)] at i as ⟨w', wa, iw⟩
   obtain_dep ⟨w, ww⟩ := (((t.present_l Z a).base_l Z).2.2.2.2.2 w').mp wa
   have p := t.base_l Z a
   exact ⟨w, (p.inject_l Z).1.input_mem_of_pairMember ww,

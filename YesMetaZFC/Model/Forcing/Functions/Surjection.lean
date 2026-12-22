@@ -43,9 +43,9 @@ theoremₛ old_value_dense_l {a b T w f D X i} (h hb) (ha : Below_d M B R z a b)
     Dense_d M B R z (fun p => ∃ x, M.mem x X ∧ Old_value_d M B R z b f p i x) a := by
   intro p hp
   obtain_dep ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
-  have hpb := below_trans_l O hb hp ha
-  have hsT := check_mem_force_l O hZF hb hs hT hp.1 hpb.2.2 hi
-  balance via [fn_name_index_l O hZF h ha.1 hb hw hp hsN hsT]
+  haveₛ hpb := below_trans_l via []
+  haveₛ hsT := check_mem_force_l via [hp.1, hpb.2.2]
+  balance via [(fillₛ fn_name_index_l via [ha.1])]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -86,10 +86,10 @@ theoremₛ onto_old_dense_l {a b T w f D X x} (name : Onto_name_d B R z a T w f)
   let ψ : Formula 1 4 := .existsE (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2)))
   have total : Forces_d M B R z (.imp (.mem .newest (.bound 3)) ψ) (ρ.push v) p :=
     (forces_all_l hZF.1 (.imp (.mem .newest (.bound 3)) ψ) ρ p).mp forced v nv
-  have member := check_mem_force_l O hZF hb hv hw hp.1 (below_trans_l O hb hp ha).2.2 hx
+  haveₛ member := check_mem_force_l via [hp.1, (below_trans_l O hb hp ha).2.2]
   have existsInput : Forces_d M B R z ψ (ρ.push v) p := forces_mp_l hZF.1
     (forces_regular_l O hZF (.mem .newest (.bound 3)) (ρ.push v) pushed).1
-    (forces_regular_l O hZF ψ (ρ.push v) pushed) hp.1 hp.2.1 total
+    (fillₛ forces_regular_l via [ψ, pushed]) hp.1 hp.2.1 total
       ((forces_mem_l hZF.1 .newest (.bound 3) (ρ.push v) p).mpr member)
   obtain_dep ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
   obtain_dep ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
@@ -100,11 +100,11 @@ theoremₛ onto_old_dense_l {a b T w f D X x} (name : Onto_name_d B R z a T w f)
     (KP.exists_pair (ZF.modelsKP hZF)) hT t c).mp tc
   have nt := check_name_l M (check_range_l M hZF) hb check
   have edge := (rel_force_regular_l O hZF name.1.2.2.1 ns nv).1 q r hq.1 hr edge
-  let η : Env M 2 := ⟨Fin.cases v (fun _ => f),fun _ => f⟩
-  let φ : UnarySchema 2 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  let η := envₛ[v, f]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x t F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   have encoded : Forces_d M B R z φ.code.erase (η.push s) r :=
     (force_entry_l hZF.1 (η.push s) r .newest (.bound 1) (.bound 2)).mpr edge
-  have replaced := (forces_name_congr_l O hZF φ η (Fin.cases nv (fun _ => name.1.2.2.1))
+  have replaced := (forces_name_congr_l O hZF φ η (by rowₛ [name.1.2.2.1])
     ns nt hr.1 hr.2.1 st).mp encoded
   exact_pack ⟨r,below_trans_l O hp.1 hr hq,i,hi,t,check,v,hv,
     (force_entry_l hZF.1 (η.push t) r .newest (.bound 1) (.bound 2)).mp replaced⟩
@@ -124,16 +124,16 @@ theoremₛ onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
   have values : Env_val_d hZF ρ η := by
     intro t; cases t with
     | free _ => exact vw
-    | bound i => exact Fin.cases vf (Fin.cases vt (fun _ => vw)) i
+    | bound i => revert i; rowₛ
   have closed : (Definitional.Formula.conj fn_body_m onto_body_m).FreeClosed := ⟨fn_body_closed_l,onto_body_closed_l⟩
   have truth : Formula.satisfies η (.conj fn_body_m onto_body_m) :=
     (Formula.satisfies_conj_iff η _ _).mpr
       ⟨by balance [Iff.mpr, Formula.satisfies_isFunctionFromTo_iff, extension_ext_l] ,
        by balance [Iff.mpr, onto_body_formula_l, extension_ext_l, internal_pair_l]⟩
-  obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF generic _ closed ρ η values).mpr truth
+  obtain_dep ⟨p,hp,force⟩ := (fillₛ forcing_truth_l via [values]).mpr truth
   obtain_dep ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
   have pos := generic.proper a ha
-  have force := (formula_eval_l O hZF generic _ closed ρ η values).1.1 p a (generic.proper p hp).1 ⟨pos.1,pos.2,ap⟩ force
+  have force := (fillₛ formula_eval_l via [values]).1.1 p a (generic.proper p hp).1 ⟨pos.1,pos.2,ap⟩ force
   obtain_dep ⟨func,surj⟩ := (forces_conj_l _ _ _ a).mp force
   exact ⟨a,ha,⟨pos.1,pos.2,ab⟩,⟨qval_name_l vt,qval_name_l vw,qval_name_l vf,func⟩,surj⟩
 

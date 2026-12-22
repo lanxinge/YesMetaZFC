@@ -16,28 +16,27 @@ theoremₛ cl_cone_iso_l {ω β T N G d C S F c A R e}
       ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
   have comp {i f d X S} (hf : Rd_entry_d i f F) (id : Rd_entry_d i d N) (src : Smdl_d I d X S) :
       ∃ g, It_comp_d f e g ∧ Smap_d I ω d c X A g := by
-    have first := cone.elementary i f d X S hf id src
+    haveₛ first := cone.elementary via []
     obtain_dep ⟨g,sm,read⟩ := smap_comp_l I Z first iso
     refine ⟨g,⟨sm.1.1.1.1,fun x y => (read x y).trans
-      ⟨And.right,fun ⟨u,xu,uy⟩ => ⟨first.1.1.input_mem_of_pairMember xu,u,xu,uy⟩⟩⟩,sm⟩
+      ⟨And.right,fun ⟨u,xu,uy⟩ => ⟨by chaseₛ,u,xu,uy⟩⟩⟩,sm⟩
   obtainₛ U, rng, F', ff, tab := ⟪i ∈ β ↦ g | ∃ f, Rd_entry_d(i, f, F) ∧ It_comp_d(f, e, g)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨f,hf⟩ := (cone.domain i).mp hi
-    obtain_dep ⟨d,X,S,id,src⟩ := diag.model_l Z hi
-    chaseₛ
+    obtainₛ f from (cone.domain i).mp hi
+    balance via [diag.model_l Z hi]
   case unique =>
     intro i _ g h hg hh
     obtain_dep ⟨f,hf,fc⟩ := hg
     obtain_dep ⟨p,hp,pc⟩ := hh
     have eq := cone.function.2 i f p hf hp
-    exact fc.unique_l Z.1 (eq.symm ▸ pc)
+    balance [fc.unique_l]
   have read i g : Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g :=
     (tab i g).trans (⟨And.right,fun h => by
-      chaseₛ [cone.domain]⟩)
+      balance via [cone.domain]⟩)
   refine ⟨F',⟨⟨target,ff.1,ff.2.1,?_,?_⟩,?_⟩,read⟩
   · chaseₛ
-  · chaseₛ [cone.commute]
+  · balance via [cone.commute]
   · intro y ya
     obtain_dep ⟨v,vc,vy⟩ := onto y ya
     obtain_dep ⟨i,f,x,hf,xv⟩ := cone.cover v vc
@@ -52,12 +51,12 @@ theoremₛ cl_cone_collapse_l {ω β T N G d C S F A e}
     ∃ a V F', Smem_d I a A V ∧ It_cone_d I ω β N G a A V F' ∧
       ∀ i g, Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
   have ne : ∃ a, M.mem a A := by
-    chaseₛ [cone.model.2, iso.function.2]
+    balance via [cone.model.2, iso.function.2]
   obtain_dep ⟨a,V,model,mem⟩ := smdl_membership_l I Z ne
   have bij := iso.bijection_l K
   have map := smap_of_iso_l I Z hw cone.model model bij (by
     chaseₛ [iso])
-  balance via [cl_cone_iso_l Z diag cone model map bij.2]
+  balance via [(fillₛ cl_cone_iso_l via [bij.2])]
 
 /-- 沿指定的同一份行坍塌运输全部末腿，再把传递末行添回原前段。 -/
 theoremₛ cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e}
@@ -71,7 +70,7 @@ theoremₛ cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e}
   have iso' : Wc_iso_d C S A e := ⟨iso.transitive,iso.function,iso.onto,iso.injective,
     fun x xc y yc u ua v va xu yv => (cl_restrict_entry_l cut).trans
       ((and_iff_right xc).trans ((and_iff_right yc).trans (iso.member x xc y yc u ua v va xu yv)))⟩
-  obtain_dep ⟨a,V,F',model,next,fr⟩ := cl_cone_collapse_l Z hw hist.diagram cone iso'
+  obtain_dep ⟨a,V,F',model,next,fr⟩ := fillₛ cl_cone_collapse_l via [hist.diagram]
   obtain_dep ⟨α,T',N',G',succ,diag,linear,steps,limits,models,arrows,tip,last⟩ :=
     co_history_add_limit_l Z hw lim hist.diagram hist.linear hist.steps hist.limits next
   have new : Co_trans_history_d Z ω z c κ J α T' N' G' H := by
@@ -79,7 +78,7 @@ theoremₛ cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e}
     · intro i hi
       rcases (succ i).mp hi with old | eq
       · obtain_dep ⟨d,X,S,id,tr,sm⟩ := hist.rows i old
-        exact_pack ⟨d,X,S,(models i d).mpr (.inl id),tr,sm⟩
+        balance via []
       · have eq := Z.1.eq_of_same_members i β eq
         exact_pack ⟨a,A,V,eq.symm ▸ last,iso.transitive,model⟩
     · intro i u iu
@@ -118,10 +117,10 @@ theoremₛ Cl_limit_row_table_d.successor_transitive_l
           Rd_entry_d β d N' ∧ Smem_d I₀ d A S₀ ∧ Cl_terminal_table_d Z₀ ne w e β N₀ Y' F₀ ∧
           ∀ i g, M.mem i β → (It_map_d G' i β g ↔ ∃ f, Rd_entry_d i f F₀ ∧ It_comp_d f σ g) := by
   obtain_dep ⟨p,root,ip,w,e,T₀,N₀,G₀,H,d',R',F₀,lim,hist,_,cut,cone,table⟩ :=
-    h.successor_history_l CM wf hw zero ef u sub norm avoid rel pool model raw old ij iy il jw jv iy' jw'
+    (fillₛ h.successor_history_l via [])
   obtain_dep ⟨_,_,A,σ,_,_,_,iso,read⟩ := raw.collapsed_row_l hw h collapse iy iy'
   obtain_dep ⟨α,T',N',G',d,S₀,_,succ,next,last,dst,_,_,tip⟩ :=
-    cl_history_collapse_terminal_l Z₀ hw lim hist cone cut iso
+    (fillₛ cl_history_collapse_terminal_l via [hist])
   exact_pack ⟨p,root,ip,w,A,d,S₀,σ,e,α,T',N',G',H,N₀,F₀,iso,read,succ,next,last,dst,table,tip⟩
 
 end YesMetaZFC.SetTheory.Pmax

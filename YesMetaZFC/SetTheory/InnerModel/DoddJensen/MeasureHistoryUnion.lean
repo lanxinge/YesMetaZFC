@@ -36,7 +36,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
         simp only [φ, schema_eval, dj_history_column_sat_l k]; rfl
       exact r.trans (exists_congr fun _ => and_congr_left' (dj_history0_iff_l k))
     obtainₛ A, ha := ⟪β ∈ α ↦ F | sat(β, F)⟫
-    case total => exact fun β hb => (old β hb).elim fun v hv => ⟨v a.succ, ⟨v, hv, rfl⟩⟩
+    case total => balance via []
     case unique =>
       intro β _ F F' p q
       obtain_dep ⟨v, hv, rfl⟩ := p
@@ -48,9 +48,9 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
     · rintro ⟨f, fa, xf⟩
       obtain_dep ⟨β, hb, spec⟩ := (ha f).mp fa
       obtain_dep ⟨v, hv, rfl⟩ := spec
-      exact ⟨β, v, hb, hv, xf⟩
+      balance via []
     · rintro ⟨β, v, hb, hv, hx⟩
-      exact ⟨v a.succ, (ha _).mpr ⟨β, hb, ⟨v, hv, rfl⟩⟩, hx⟩
+      balance via []
   obtain_dep ⟨F, fs⟩ := Classical.axiomOfChoice collect
   have part a i x : Rd_entry_d i x (F a) ↔ ∃ β v, M.mem β α ∧ H β v ∧ Rd_entry_d i x (v a.succ) := by
     constructor
@@ -59,8 +59,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
     · rintro ⟨β, v, hb, hv, p, ix, pv⟩
       exact ⟨p, ix, (fs a p).mpr ⟨β, v, hb, hv, pv⟩⟩
   have funAt {β v} (p : H β v) (a : Fin 4) : M.IsSetFunction I (v a.succ) :=
-    Fin.cases p.diagram.model_function (Fin.cases p.diagram.map_function
-      (Fin.cases p.index_function (Fin.cases p.measure_function (fun i => Fin.elim0 i)))) a
+    by revert a; rowₛ [p.diagram.model_function, p.diagram.map_function, p.index_function, p.measure_function]
   have grow {β γ v w} (p : H β v) (q : H γ w) (le : M.MemberSubset β γ) (a : Fin 4) :
       ∀ i x, Rd_entry_d i x (v a.succ) → Rd_entry_d i x (w a.succ) := by
     have r := Dj_history_d.compare_prefix_l Z q p le
@@ -92,7 +91,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
     · exact .inr ((ls j i).mpr ⟨hj, hi, .inr ji⟩)
   have cofinal i (hi : M.mem i α) : ∃ β v, M.mem β α ∧ H β v ∧ M.mem i β := by
     obtain_dep ⟨β, hb, hiβ⟩ := lim.2.2 i hi
-    obtain_dep ⟨v, hv⟩ := old β hb
+    obtainₛ v from old β hb
     exact ⟨β, v, hb, hv, hiβ⟩
   have orderAt {β v} (hb : M.mem β α) (p : H β v) (i j : M.Domain) :
       Rd_entry_d i j (v 0) ↔ M.mem i β ∧ M.mem j β ∧ Rd_entry_d i j L :=
@@ -107,7 +106,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
     · intro hi
       obtain_dep ⟨β, v, hb, hv, hiβ⟩ := cofinal i hi
       obtain_dep ⟨x, ix⟩ := (d β v hv i).mp hiβ
-      exact ⟨x, (part a i x).mpr ⟨β, v, hb, hv, ix⟩⟩
+      balance via []
     · rintro ⟨x, ix⟩
       obtain_dep ⟨β, v, hb, hv, ix⟩ := (part a i x).mp ix
       exact lim.1.transitive β hb i ((d β v hv i).mpr ⟨x, ix⟩)
@@ -162,9 +161,9 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
     · intro i j f c Y R d W S ij ic jd sy sw
       obtain_dep ⟨β, v, hb, hv, hj⟩ := cofinal j (order.bound i j (bound ij)).2
       have hi := earlier hv hj (bound ij)
-      exact hv.diagram.relation i j f c Y R d W S ((maps hb hv hj).mp ij)
-        ((fixed hb hv 0 i c ((hv.diagram.model_domain i).mp hi)).mp ic)
-        ((fixed hb hv 0 j d ((hv.diagram.model_domain j).mp hj)).mp jd) sy sw
+      exact fillₛ hv.diagram.relation via [(maps hb hv hj).mp ij,
+        (fixed hb hv 0 i c ((hv.diagram.model_domain i).mp hi)).mp ic,
+        (fixed hb hv 0 j d ((hv.diagram.model_domain j).mp hj)).mp jd]
     · intro i f ii
       obtain_dep ⟨β, v, hb, hv, hi⟩ := cofinal i (order.bound i i (bound ii)).2
       balance [hv.diagram.identity, Iff.mp, maps]
@@ -186,7 +185,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
   · intro i j a Y W c R b Y' W' c' R' ij si sj
     obtain_dep ⟨β, v, hb, hv, hj⟩ := cofinal j (stage_mem sj)
     have hi := hv.diagram.order.ordinal.transitive j hj i ij.predecessor_mem
-    obtain_dep ⟨f, hf, next⟩ := hv.successor i j a Y W c R b Y' W' c' R' ij (prev hb hv hi si) (prev hb hv hj sj)
+    obtain_dep ⟨f, hf, next⟩ := fillₛ hv.successor .. ij (prev hb hv hi si) (prev hb hv hj sj)
     exact ⟨f, (maps hb hv hj).mpr hf, next⟩
   · intro j b Y W c R oj sj
     obtain_dep ⟨β, v, hb, hv, hj⟩ := cofinal j (stage_mem sj)

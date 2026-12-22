@@ -29,7 +29,7 @@ theoremₛ oc_club_rank_l (h : M.Models ZF) {ν D} (vr : M.IsRegularCardinal I �
   obtain ⟨θ, r, rank⟩ := or_subset_rank_l I h vo dd.1.1
   have sub := (or_subset_rank_below_l I h vo dd.1.1 rank).2
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP h) rank.1 vo with eq | lt | gt
-  · exact ⟨r, eq ▸ rank⟩
+  · balance via []
   · obtain ⟨b, bv, upper⟩ := (ZF.small_subset_bounded_l I h vr dd.1.1 lt ⟨r, rank.2.1.1⟩).exists_bound
     obtain ⟨x, xd, bx⟩ := dd.2 b bv
     exact ((upper x xd).elim (fun eq => KP.mem_irrefl_d (ZF.modelsKP h) x (eq ▸ bx))
@@ -42,12 +42,12 @@ theoremₛ oc_club_rank_acc_l (h) {ν D r β η} (vo : M.IsOrdinal ν)
     (lim : M.IsLimitOrdinal η) : Oc_acc_d D β := by
   let K := ZF.modelsKP h
   let rf := rank.2.1.1.1
-  have bo := vo.mem (dd.1.1 β (rf.input_mem_of_pairMember be))
+  have bo := vo.mem (dd.1.1 β (by chaseₛ))
   obtainₛ R, rr := ⟪z ∈ D | z ∈ β⟫
   have later x (xr : M.mem x R) : ∃ y, M.mem y R ∧ M.mem x y := by
     obtain ⟨xd, xb⟩ := (rr x).mp xr
-    obtain ⟨i, iv, xi⟩ := rf.2.2 x xd
-    chaseₛ [lim.2, rank.2, rank.2.1.1]
+    chaseₛ [rf] at x as ⟨i, iv, xi⟩
+    balance via [lim.2, rank.2, rank.2.1.1]
   obtainₛ U, uu := ⟪⋃R⟫
   have uβ : M.MemberSubset U β := fun x xu =>
     ((uu x).mp xu).elim fun y ⟨yr, xy⟩ => bo.transitive y ((rr y).mp yr).2 x xy
@@ -61,10 +61,10 @@ theoremₛ oc_club_rank_acc_l (h) {ν D r β η} (vo : M.IsOrdinal ν)
     obtain ⟨x, xd, xb, _⟩ := (rank.2.2 β η be i).mp ie
     exact ⟨⟨x, into x ((rr x).mpr ⟨xd, xb⟩), xd⟩, fun z zu => by
       obtain ⟨y, yr, zy⟩ := (uu z).mp zu
-      exact ⟨y, into y yr, zy, ((rr y).mp yr).1⟩⟩
+      balance via []⟩
   rcases KP.ordinal_trichotomy_l K uo bo with eq | ub | bu
   · exact eq ▸ acc
-  · have ud := dd.1.2 U (vo.transitive β (dd.1.1 β (rf.input_mem_of_pairMember be)) U ub) acc
+  · have ud := dd.1.2 U (vo.transitive β (dd.1.1 β (by chaseₛ)) U ub) acc
     exact (KP.mem_irrefl_d K U (into U ((rr U).mpr ⟨ud, ub⟩))).elim
   · exact (KP.mem_irrefl_d K β (uβ β bu)).elim
 
@@ -87,8 +87,8 @@ theoremₛ oc_card_square_no_thread_l (Z : M.Models ZFC) {ω ℓ ν F D} (hw : M
   obtain ⟨θ, s, tl, rC⟩ := short β C bc
   obtain ⟨a, ad, ab, ar⟩ := (rank.2.2 β η be ℓ).mp le
   have ac := (cut a).mpr ⟨ad, ab⟩
-  obtain ⟨i, it, ai⟩ := rC.2.1.1.1.2.2 a ac
-  have eq := or_subset_rank_restrict_l I h (sc.1.1.mem bv) cut rank rC ar ai
+  chaseₛ [rC.2.1] at a as ⟨i, it, ai⟩
+  haveₛ eq := or_subset_rank_restrict_l via [sc.1.1.mem bv]
   exact KP.mem_irrefl_d K ℓ (eq.symm ▸ tl i it)
 
 end YesMetaZFC.SetTheory.Ideal

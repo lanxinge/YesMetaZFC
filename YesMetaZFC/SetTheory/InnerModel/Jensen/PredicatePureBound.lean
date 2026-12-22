@@ -30,7 +30,7 @@ theoremₛ Rth_level_d.bound_l (h : Rth_level_d k ω c X θ n D ρ) (kr : M.mem 
     M.MemberSubset ν ρ := by
   have pr := h.unfold_l.2.1
   rcases KP.ordinal_trichotomy_l k lim.1 (pr.ordinal_l ot) with eq | lt | rn
-  · exact eq ▸ fun _ h => h
+  · balance [eq]
   · exact (pr.ordinal_l ot).transitive _ lt
   exfalso
   rcases pr.1 with eq | ⟨_,bad⟩

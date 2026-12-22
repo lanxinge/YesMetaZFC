@@ -41,8 +41,8 @@ theoremₛ rq_common_table_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   obtainₛ K₀, dom := ⟪t ∈ K | ∃ v, v ∈ t⟫
   let ρ : Env M 8 := ⟨fun i => [U_t,G,B,x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 8 := {code := closedₛ (rq_common_row_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 8 := {code := closedₛ set! (D t z G B x T Q P ω) ⟪
+    ⌜rq_common_row_m⌝ₚ(ω, P, Q, T, x, B, G, z, t, D)⟫}
   have sat t D : φ.denote ρ t D ↔ Rq_common_row_d ω P Q T x B G U_t t D := readₛ rq_common_row_sat_l Z ..
   obtain_dep ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
     obtain_dep ⟨tk,p,pt⟩ := (dom t).mp ht
@@ -51,7 +51,7 @@ theoremₛ rq_common_table_l (CM : M.Models ZFC)
     obtain_dep ⟨i,V,pr⟩ := ft.1.1 p pt
     have im := ft.input_mem_of_pairMember (show Rd_entry_d i V t from ⟨p,pr,pt⟩)
     obtain_dep ⟨n,_,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
-    obtain_dep ⟨U,u_t,nU⟩ := ft.2.2 n suc.predecessor_mem
+    chaseₛ [ft, suc.predecessor_mem] at n as ⟨U,u_t,nU⟩
     obtain_dep ⟨l,X,_,xx,ultra,complete⟩ := pool U u_t
     obtain_dep ⟨E, U', Y, a, nu, eU, yy, fa, ax, law⟩ := cand.1 n U nU
     have eq := ft.1.2 n U' U nu nU
@@ -91,10 +91,10 @@ theoremₛ rq_bad_candidate_data_l (CM)
       Rq_common_table_d Z ω P Q T x B G U_t K K₀ C' F := by
   obtain_dep ⟨L,words⟩ := ZF.fseq_space_exists_l I Z hw U_t
   obtain_dep ⟨K,tree,nodes,path⟩ := rq_candidates_l Z (P := P) (Q := Q) (D := T) (x := x) hw words
-  obtain_dep ⟨B, C, G, ⟨i,ii⟩, bad⟩ := rq_bad_tests_l Z CM hw small power path no
+  obtain_dep ⟨B, C, G, ⟨i,ii⟩, bad⟩ := fillₛ rq_bad_tests_l via []
   obtain_dep ⟨j,jj⟩ := size
   obtain_dep ⟨K₀,C',F,common⟩ := rq_common_table_l Z CM hw words nodes bad pool oκ τκ
     (ZF.exists_compositionInjection Z I ii jj)
-  exact_pack ⟨L,K,B,C,G,K₀,C',F,words,tree,nodes,path,⟨i,ii⟩,bad,common⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

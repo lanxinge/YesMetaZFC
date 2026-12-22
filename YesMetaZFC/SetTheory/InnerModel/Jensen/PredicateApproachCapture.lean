@@ -32,11 +32,10 @@ theoremₛ Lr_stage_d.capture_l (sub : M.MemberSubset A N') (size : M.CardinalLe
   obtainₛ U,ran := ⟪ranₛ(f)⟫ via fn
   have low : M.MemberSubset U H' := fun x h => ((ran x).mp h).elim fun _ a =>
     fn.output_mem_of_pairMember a
-  have small := ZF.range_size_l I Z (hw.isOrdinal k) size fn ran
+  haveₛ small := ZF.range_size_l via [hw.isOrdinal k]
   obtainₛ T,cut := ⟪R ↾ j⟫ using I
   have lim := acc.limit_l right.2.2.2.ordinal
-  obtain_dep ⟨v,vj,bound⟩ := fc_countable_prefix_l I Z hw lim unc (seq.restriction jm cut)
-    (right.1.seen_l k cut) low small
+  obtain_dep ⟨v,vj,bound⟩ := fillₛ fc_countable_prefix_l via [seq.restriction jm cut, right.1.seen_l k cut]
   obtain_dep ⟨i,ij,vi,is'⟩ := acc.2 v vj
   refine ⟨i,ij,is',?_⟩
   intro H part x xa
@@ -45,7 +44,7 @@ theoremₛ Lr_stage_d.capture_l (sub : M.MemberSubset A N') (size : M.CardinalLe
   exact ⟨y,((res.2 x y).mp xy).2,(part y).mpr
     ⟨r,(lim.1.mem ij).transitive v vi _ rv,P,((cut.2 r P).mp rp).2,yp⟩⟩
 
-theoremₛ Lr_stage_d.continuous_factor_l (sub : M.MemberSubset A N') (size : M.CardinalLessOrEqual I A ω)
+theoremₛ Lr_stage_d.continuous_factor_l (sub size)
     (bn : M.mem b N') (cf : M.IsCofinality I ω b) :
     ∃ i, M.mem i j ∧ M.mem i S ∧ ∀ H N D σ, Lr_stage_d k ω μ W B R i H N D σ →
       ∃ τ a, Spred_emb_d I ω N D N' D' τ ∧ Wd_crit_d I N τ i j ∧
@@ -59,8 +58,8 @@ theoremₛ Lr_stage_d.continuous_factor_l (sub : M.MemberSubset A N') (size : M.
   have xs : M.MemberSubset X N' := fun x h => ((ins x).mp h).elim (us x) (fun e => e.symm ▸ bn)
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  have low := ZF.infinite_insert_l I Z hw inf (ZF.countable_union_two_l I Z hw size pw add) ins
-  obtain_dep ⟨i,ij,is',cover⟩ := right.capture_l Z hw seq jm unc acc xs low
+  haveₛ low := ZF.infinite_insert_l via [ZF.countable_union_two_l I Z hw size pw add]
+  obtain_dep ⟨i,ij,is',cover⟩ := fillₛ right.capture_l via [seq, xs]
   refine ⟨i,ij,is',?_⟩
   intro H N D σ left
   obtain_dep ⟨τ,emb,crit,law⟩ := left.factor_l Z right ij
@@ -75,6 +74,6 @@ theoremₛ Lr_stage_d.continuous_factor_l (sub : M.MemberSubset A N') (size : M.
   intro x xb
   obtain_dep ⟨y,yp,xy⟩ := (un x).mp xb
   obtain_dep ⟨z,zy⟩ := hit y ((ins y).mpr (.inl ((add y).mpr (.inr yp))))
-  exact ⟨z,y,zy,pb _ yp,xy⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

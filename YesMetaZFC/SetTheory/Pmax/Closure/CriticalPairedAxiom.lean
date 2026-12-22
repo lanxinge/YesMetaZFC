@@ -31,8 +31,8 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) f P μ ∧ H_d (kp_pair_l (ZF.modelsKP ZE)) μ H ∧
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) g H μ ∧
             (∀ p, (N).mem p B → (G p ↔ Cl_end_certificate_d ZE (j w) (j k) (j z₀) (j p) μ A NS)) := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := co_pmax_generic_ideal_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
-  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := fillₛ co_pmax_generic_ideal_lr_l via []
+  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := fillₛ co_pmax_lr_l via []
   have eqw : w' = w := Subtype.ext (ew'.trans ew.symm)
   have eqk : k' = k := Subtype.ext (ek'.trans ek.symm)
   have eqz : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
@@ -58,22 +58,22 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
   suffices agree : ∀ a b c, E.MemberSubset a (j k) → Id_pos_d (j k) NS b → Id_pos_d (j k) NS c →
       Cl_pair_disjoint_d b c → Cl_canonical_agreement_d kE (j k) a b by
     have wk : (N).mem w k := mem.mp (show M.mem w.val k.val by
-      simpa only [ew,ek] using cl_omega_below_hartogs_l (ZF.modelsKP Z) hw hΩ)
+      simpa only [ew,ek] using (fillₛ cl_omega_below_hartogs_l .. hw hΩ))
     have wE := (image_member_l j ji jf).mpr wk
     obtain_dep ⟨p,gp⟩ := gen.inhabited
     obtain ⟨S⟩ := (inner.carrier p).mp (gen.proper p gp).1
     obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots p gp S
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,trY,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
     have src := image_smem_l j ji jf kN kE S.src
-    have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
+    haveₛ map := cone.elementary .. zu root.history.first src.1
     have aΩ := (map.subset_l ZE ωE (image_transitive_l j jf S.transitive) trY src sm root.parameter ku).mp
       ((image_subset_iff_l j ji jf).mpr (cl_condition_parameter_subset_l W S))
-    obtain_dep ⟨J,jJ,tr⟩ := trace p gp S T Q F H u Y root
-    obtain_dep ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := cl_generic_ulam_l W ZE ji jf ow ωE wE S root jJ tr
+    obtain_dep ⟨J,jJ,tr⟩ := fillₛ trace via []
+    obtain_dep ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := fillₛ cl_generic_ulam_l via []
     obtainₛ Pow, pow := ⟪𝒫(j k)⟫
     obtain_dep ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
-    obtain_dep ⟨H,hH⟩ := ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
-    obtain_dep ⟨g,hg⟩ := cl_hsmall_wellorder_l ZE ωE hκE ord pow fn hH
+    obtainₛ H from ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
+    obtainₛ g from fillₛ cl_hsmall_wellorder_l via []
     have eqμ : ν = μ := ZE.1.eq_of_same_members _ _ fun a =>
       ⟨fun ha => ((hν.2 a (hν.1.mem ha)).trans (ord.2 a (hν.1.mem ha)).symm).mp ha,
         fun ha => ((ord.2 a (ord.1.mem ha)).trans (hν.2 a (ord.1.mem ha)).symm).mp ha⟩
@@ -87,7 +87,7 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
     obtain ⟨P⟩ := (inner.carrier p).mp pB
     exact cl_end_certificate_iff_l W ZE ji jf wfN ow zeroN ωE hκE lim kμ hH hg inner gen roots
       (fun x hx => by
-        chaseₛ) trace P
+        balance via []) trace P
   intro a b c as bs cs dis
   have lift {p q : (N).Domain} (P : Co_pmax_condition_d W w k z₀ p) (Q : Co_pmax_condition_d W w k z₀ q)
       (gq : G q) (pq : Co_pmax_lt_d W P Q)
@@ -110,15 +110,15 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
   obtain_dep ⟨T₃,D₃,F₃,H₃,u₃,Y₃,hL⟩ := roots l gl L
   obtain_dep ⟨s,gs,S',ls,rs⟩ := hL.directed l r gl gr L S
   obtain_dep ⟨T₄,D₄,F₄,H₄,u₄,Y₄,h⟩ := roots s gs S'
-  obtain_dep ⟨U₁,_,ua₁⟩ := lift P L gl pl hP hL ua₀
-  obtain_dep ⟨V₁,_,vb₃⟩ := lift Q L gl ql hQ hL vb₁
+  obtain_dep ⟨U₁,_,ua₁⟩ := fillₛ lift via [pl]
+  obtain_dep ⟨V₁,_,vb₃⟩ := fillₛ lift via [ql]
   obtain_dep ⟨U₂,uS,ua⟩ := lift L S' gs ls hL h ua₁
   obtain_dep ⟨V₂,vS,vb⟩ := lift L S' gs ls hL h vb₃
-  obtain_dep ⟨C₂,cS',cc⟩ := lift S S' gs rs hS h cc₂
+  obtain_dep ⟨C₂,cS',cc⟩ := fillₛ lift via [rs]
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := h.terminal
   have src := image_smem_l j ji jf kN kE S'.src
-  have map := cone.elementary _ _ _ _ _ zu h.history.first src.1
-  obtain_dep ⟨J,jJ,trJ⟩ := trace s gs S' T₄ D₄ F₄ H₄ u₄ Y₄ h
+  haveₛ map := cone.elementary .. zu h.history.first src.1
+  obtain_dep ⟨J,jJ,trJ⟩ := fillₛ trace via [h]
   have sub {X : (N).Domain} {x : E.Domain} (xx : Rd_entry_d (j X) x u₄) (hx : E.MemberSubset x (j k)) :
       M.MemberSubset X.val S'.k.val.val :=
     (image_subset_iff_l e ei ef).mpr ((image_subset_iff_l j ji jf).mp
@@ -126,8 +126,8 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
   have pos {X : (N).Domain} {x : E.Domain} (xx : Rd_entry_d (j X) x u₄) (hx : Id_pos_d (j k) NS x) :
       Id_pos_d S'.k.val.val S'.J.val.val X.val := ⟨sub xx hx.1,fun hJ =>
     hx.2 (trJ.1 x ((map.member_l iE ZE ωE src sm xx jJ).mp ((image_member_l j ji jf).mpr (mem.mp hJ)))).2⟩
-  let ρ : Env N 2 := ⟨Fin.cases V₂ (fun _ => C₂),fun _ => V₂⟩
-  let η : Env E 2 := ⟨Fin.cases b (fun _ => c),fun _ => b⟩
+  let ρ := envₛ[V₂, C₂]
+  let η := envₛ[b, c]
   let φ := cl_pair_disjoint_m (.bound (0 : Fin 2)) (.bound 1)
   have δ : φ.IsDelta0 := .forallMem _ (.neg (.mem ..))
   have hv := smap_delta_l iE ZE ωE (image_transitive_l j jf S'.transitive) tr src sm map φ

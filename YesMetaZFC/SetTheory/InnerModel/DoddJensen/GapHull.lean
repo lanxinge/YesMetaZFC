@@ -39,7 +39,7 @@ theoremₛ Dj_normal_d.below_l {a X} (h : Dj_normal_d κ B U)
   exact ja_empty_l K empty (ja_value_congr_l K oa lx (fun y hy => iff_of_false (none y hy) (empty y)))
 
 theoremₛ Dj_normal_d.small_gap_l {T} (hw : M.IsOmega ω) (wk : M.mem ω κ)
-    (h : Dj_normal_d κ B U) (sq : M.IsCartesianProduct I Q κ κ) (no : ¬ Im_measurable_d Z)
+    (h) (sq : M.IsCartesianProduct I Q κ κ) (no : ¬ Im_measurable_d Z)
     (sub : M.MemberSubset T B) (base : ∀ x, L_d x →
       (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x T) :
     ∃ a X Y R s, M.IsOrdinal a ∧ Ja_value_d U a X ∧ Ja_step_d U X Y ∧
@@ -47,7 +47,7 @@ theoremₛ Dj_normal_d.small_gap_l {T} (hw : M.IsOmega ω) (wk : M.mem ω κ)
       M.mem R Y ∧ (M.MemberSubset R κ ∨ M.MemberSubset R Q) ∧ ¬ M.mem R T ∧
       (M.mem κ X → Dj_stage_d κ X U) ∧
       M.SuccessorOf s κ ∧ Ra_generated_d k ω U Y s R := by
-  obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, miss, st⟩ := h.gap_l Z sq hw wk no sub
+  obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, miss, st⟩ := fillₛ h.gap_l via []
   obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨W, lw⟩ := ja_value_exists_l K U b
   have eq := ja_step_unique_l K step (ja_successor_l K oa ab lx lw)

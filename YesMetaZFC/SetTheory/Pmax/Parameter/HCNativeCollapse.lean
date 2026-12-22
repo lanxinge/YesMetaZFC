@@ -24,13 +24,13 @@ private theoremₛ kc_relation_native_l {X c R ω L f g b}
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 3 := ⟨fun i => [⟨f,fX⟩,⟨g,gX⟩,⟨b,bX⟩].get i,fun _ => ⟨b,bX⟩⟩
   let φ : UnarySchema 3 := {
-    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest }
+    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] set! (x f g b) ⟪⌜kc_bit_m⌝ₚ(f, g, b, x, x)⟫ }
   obtain_dep ⟨D,dX,hD⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact kc_bit_delta_l ..) ρ ⟨ω,wX⟩
   let σ : Env N 4 := ρ.push ⟨ω,wX⟩
   let ψ : UnarySchema 4 := {
-    code := closedₛ[kc_relation_pair_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] kc_relation_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+    code := closedₛ set! (e ω f g b) ⟪⌜kc_relation_pair_m⌝ₚ(ω, f, g, b, e)⟫ }
   obtain_dep ⟨S,sX,hS⟩ := kq_separate_delta_l Z src tr sep ψ
     (by
       simp only [schema_read, ψ]
@@ -78,7 +78,7 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
     intro B hB ne
     have subset : M.MemberSubset B.val D := fun a ha =>
       (mem ⟨a,tr B.val B.property a ha⟩ d).mp (hB ⟨a,tr B.val B.property a ha⟩ ((mem _ B).mpr ha))
-    obtain_dep ⟨u,hu⟩ := ne
+    obtainₛ u from ne
     obtain_dep ⟨a,ha,minimal⟩ := good.wf B.val subset ⟨u.val,(mem u B).mp hu⟩
     exact ⟨⟨a,tr B.val B.property a ha⟩,(mem _ B).mpr ha,fun b hb e =>
       minimal b.val ((mem b B).mp hb) ((edge b _).mp e)⟩
@@ -90,7 +90,7 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
     let q : N.Domain := ⟨k,tr D dX k kd⟩
     exact (edge q a).symm.trans ((agree q ((mem q d).mpr kd)).trans (edge q b))
   obtain_dep ⟨T,F,trans,_,bij,edges⟩ := wc_iso_l kpX sep wf ext
-  obtain_dep ⟨x,_,zx⟩ := bij.1.1.2.2 z ((mem z d).mpr good.root)
+  chaseₛ [bij, ((mem z d).mpr good.root)] at z as ⟨x,_,zx⟩
   let w : N.Domain := ⟨ω,wX⟩
   let f₀ : N.Domain := ⟨f,fX⟩
   let g₀ : N.Domain := ⟨g,gX⟩
@@ -126,8 +126,7 @@ theoremₛ kc_collapse_native_l {X c R ω L o A B f g b}
     ∃ D T F x, M.mem D X ∧ M.mem T X ∧ M.mem F X ∧ M.mem x X ∧ Kc_iso_d ω o f g b D T F x := by
   obtain_dep ⟨D,S,dX,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
   have good := (kc_valid_truth_l Z hw dc hz ow Breal ff sub decode).mp valid
-  obtain_dep ⟨T,F,x,tX,FX,xX,iso⟩ := kc_collapse_decoded_native_l Z src tr kpX sep ow wX fX gX bX dX sX sub decode good
-  balance via []
+  balance via [kc_collapse_decoded_native_l Z src tr kpX sep ow wX fX gX bX dX sX sub decode good]
 
 /-- 同一实数的两份实际坍塌逐值一致，特别是根值一致。 -/
 theoremₛ Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
@@ -145,14 +144,14 @@ theoremₛ Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
       constructor
       · intro ua
         obtain_dep ⟨j,_,ju,e⟩ := h.child_l ia ua
-        obtain_dep ⟨v,_,jv⟩ := k.fn_l.2.1 j ((same j).mp (h.fn_l.bound_l ju).1)
-        exact (ih u ua j v ju jv).symm ▸ (k.edge_l jv ic).mp e
+        chaseₛ [k.fn_l, ((same j).mp (h.fn_l.bound_l ju).1)] at j as ⟨v,_,jv⟩
+        balance [k.edge_l]
       · intro uc
         obtain_dep ⟨j,_,ju,e⟩ := k.child_l ic uc
-        obtain_dep ⟨v,_,jv⟩ := h.fn_l.2.1 j ((same j).mpr (k.fn_l.bound_l ju).1)
+        chaseₛ [h.fn_l, ((same j).mpr (k.fn_l.bound_l ju).1)] at j as ⟨v,_,jv⟩
         have va := (h.edge_l jv ia).mp e
-        exact (ih v va j u jv ju) ▸ va
-  exact agree x z y h.root_l k.root_l
+        balance [ih]
+  balance [h.root_l, k.root_l]
 
 /-- 已有背景坍塌的实数，只需弱模型内部读码、KP 和全分离即可恢复原根。
     背景已有的同构直接见证良基性，此处无需依赖选择或实数空间的真值判据。 -/
@@ -172,20 +171,20 @@ theoremₛ Kc_iso_d.decode_owned_l {X c R ω L z f g b D T F x}
     refine ⟨cert.2.2.1,?_,wf_of_map_l Z well cert.fn_l (fun i j a v ij ia jv =>
       (mems a v).mpr ⟨(cert.fn_l.bound_l ia).2,(cert.fn_l.bound_l jv).2,(edge ia jv).mp ij⟩)⟩
     intro i iD j jD agree
-    obtain_dep ⟨a,_,ia⟩ := cert.fn_l.2.1 i iD
-    obtain_dep ⟨v,_,jv⟩ := cert.fn_l.2.1 j jD
+    chaseₛ [cert.fn_l] at i as ⟨a,_,ia⟩
+    chaseₛ [cert.fn_l] at j as ⟨v,_,jv⟩
     have av : a = v := Z.1.eq_of_same_members a v fun u => by
       constructor
       · intro ua
         obtain_dep ⟨k,_,ku,ki⟩ := cert.child_l ia ua
-        exact (edge ku jv).mp ((agree k (cert.fn_l.bound_l ku).1).mp ((decode.edges k i).mpr ki))
+        balance [cert.fn_l.bound_l]
       · intro uv
         obtain_dep ⟨k,_,ku,kj⟩ := cert.child_l jv uv
-        exact (edge ku ia).mp ((agree k (cert.fn_l.bound_l ku).1).mpr ((decode.edges k j).mpr kj))
+        balance [cert.fn_l.bound_l]
     exact cert.inj_l ia (av.symm ▸ jv)
   obtain_dep ⟨U,G,y,uX,gX',yX,iso⟩ := kc_collapse_decoded_native_l Z src tr kpX sep zw wX fX gX bX bD sX sub decode good
   have xy := cert.root_eq_l Z.1 wf iso
-  exact_pack ⟨U,G,bD,uX,gX',xy.symm ▸ yX,xy.symm ▸ iso⟩
+  balance [xy.symm]
 
 private noncomputable def kc_column_m {n} (right : Bool) (ω L J p : Term n) : Formula 1 n :=
   let lift (t : Term n) := t.weaken.weaken.weaken
@@ -234,14 +233,14 @@ theoremₛ kc_index_native_l {X c R ω L J}
   · intro k a
     constructor
     · intro ka
-      obtain_dep ⟨b,bw,kb⟩ := index.snd.2.1 k (index.fst.bound_l ka).1
+      chaseₛ [index.snd, (index.fst.bound_l ka).1] at k as ⟨b,bw,kb⟩
       exact ⟨b,bw,(table a b k).mpr ((index.read k a b).mp ⟨ka,kb⟩)⟩
     · rintro ⟨b,_,h⟩
       exact ((index.read k a b).mpr ((table a b k).mp h)).1
   · intro k a
     constructor
     · intro ka
-      obtain_dep ⟨b,bw,kb⟩ := index.fst.2.1 k (index.snd.bound_l ka).1
+      chaseₛ [index.fst, (index.snd.bound_l ka).1] at k as ⟨b,bw,kb⟩
       exact ⟨b,bw,(table b a k).mpr ((index.read k b a).mp ⟨kb,ka⟩)⟩
     · rintro ⟨b,_,h⟩
       exact ((index.read k b a).mpr ((table b a k).mp h)).2
@@ -266,15 +265,15 @@ theoremₛ Kc_index_d.owned_l {X c R ω f g} (index : Kc_index_d I ω f g)
     · rintro ⟨iw,jw,code⟩
       obtain_dep ⟨p,tag⟩ := (I).total i j
       have pL := (prod p).mpr ⟨i,iw,j,jw,tag⟩
-      obtain_dep ⟨d,_,pd⟩ := sq.2.2.2.1.2.1 p pL
+      chaseₛ [sq.2.2.2.1] at p as ⟨d,_,pd⟩
       have dk := oc_pair_unique_l I Z ((sq.codes_l Z i j d).mpr ⟨p,pL,tag,pd⟩).1 code
       exact ⟨p,pL,tag,dk ▸ pd⟩
   obtain_dep ⟨f',g',fX,gX,new⟩ := kc_index_native_l Z src tr sep hw wX L.property J.property prod tbl
   have read {k i j} (ki : Rd_entry_d k i f) (kj : Rd_entry_d k j g) := (new.read k i j).mpr ((index.read k i j).mp ⟨ki,kj⟩)
   have ef := index.fst.ext_l Z.1 new.fst (fun k kw => by
-    chaseₛ [index.fst.2, index.snd.2])
+    balance via [index.fst.2, index.snd.2])
   have eg := index.snd.ext_l Z.1 new.snd (fun k kw => by
-    chaseₛ [index.fst.2, index.snd.2])
+    balance via [index.fst.2, index.snd.2])
   exact ⟨L.val,L.property,prod,ef.symm ▸ fX,eg.symm ▸ gX⟩
 
 end YesMetaZFC.SetTheory.Pmax

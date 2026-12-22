@@ -37,7 +37,7 @@ theoremₛ Ra_delta_map_d.history_l (fin : Ra_fin_map_d k X A Y B j)
     ∃ H G, Ra_history_d A r U H ∧ Ra_history_d B t V G ∧ Rd_entry_d H G j ∧
       (Ra_acceptable_d k A r ↔ Ra_acceptable_d k B t) := by
   have ux := emb.inject.1.input_mem_of_pairMember uv
-  obtain_dep ⟨H,hx,hist⟩ := ra_history_local_l Z or' lu ux tx cl
+  obtain_dep ⟨H,hx,hist⟩ := fillₛ ra_history_local_l via []
   obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A U
   obtain_dep ⟨Q,_,pq⟩ := emb.inject.1.2.2 P (cl.2 U ux P cut)
   obtain_dep ⟨G,_,hg⟩ := emb.inject.1.2.2 H hx
@@ -53,18 +53,18 @@ theoremₛ Ra_delta_map_d.history_l (fin : Ra_fin_map_d k X A Y B j)
   transferₛ via emb.delta using [rt,uv,hg,k,ra_accept_table_delta_l] reading ra_accept_table_sat_l
 
 /-- 低层即使含有未落在逐点像中的层号，整张表仍逐项给出可接受性。 -/
-theoremₛ Ra_delta_map_d.initial_acceptable_l (fin : Ra_fin_map_d k X A Y B j)
+theoremₛ Ra_delta_map_d.initial_acceptable_l (fin)
     (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (acc : Ra_acceptable_d k A a)
-    (or' : M.IsOrdinal r) (lu : Ja_value_d A r U) (rt : Rd_entry_d r t j) (uv : Rd_entry_d U V j) :
+    (or' lu rt uv) :
     M.IsOrdinal t ∧ Ja_value_d B t V ∧ Ra_acceptable_d k B t := by
-  have ra := ra_level_lt_l K oa or' lx lu (emb.inject.1.input_mem_of_pairMember uv)
+  haveₛ ra := ra_level_lt_l via [K, emb.inject.1.input_mem_of_pairMember uv]
   obtain_dep ⟨_,_,_,dst,_,ok⟩ := fillₛ emb.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx]
   exact ⟨dst.1,(ra_history_sound_l Z dst).1,ok.mp fun i ir => acc i (oa.transitive r ra i ir)⟩
 
 /-- 不需预设目标层是极限层。给定的每个目标初段都落入更高的一份可接受像。 -/
-theoremₛ Ra_delta_map_d.acceptable_l (fin : Ra_fin_map_d k X A Y B j)
-    (co : Ra_cofinal_d Y j) (lim : M.IsLimitOrdinal a) (lx : Ja_value_d A a X)
-    (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y) (acc : Ra_acceptable_d k A a) :
+theoremₛ Ra_delta_map_d.acceptable_l (fin)
+    (co : Ra_cofinal_d Y j) (lim : M.IsLimitOrdinal a) (lx)
+    (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y) (acc) :
     Ra_acceptable_d k B b := by
   intro i ib W D lw step
   obtain_dep ⟨x,y,xy,wy⟩ := co W (ja_value_mem_l K ib lw ly)
@@ -76,15 +76,15 @@ theoremₛ Ra_delta_map_d.acceptable_l (fin : Ra_fin_map_d k X A Y B j)
   exact av i (ra_level_lt_l K ot (ob.mem ib) lv lw wv) W D lw step
 
 /-- 目标若含降阶单射，把它放入一个像界即可在源中见证同样的坍缩。 -/
-theoremₛ Ra_delta_map_d.card_l (tx : M.TransitiveSet X) (co : Ra_cofinal_d Y j)
+theoremₛ Ra_delta_map_d.card_l (tx co)
     (ab : Rd_entry_d a b j) (card : Ra_card_d a X) : Ra_card_d b Y := by
   have oa := card.2.1
   have ob : M.IsOrdinal b := by
     transferₛ from oa via emb.delta using [ab,k,KP.ord0_delta_l] reading KP.ord0_sat_l
-  refine ⟨emb.inject.1.output_mem_of_pairMember ab,ob,?_⟩
+  refine ⟨by chaseₛ [emb.inject.1] ,ob,?_⟩
   rintro i ib ⟨f,fy,inj⟩
   obtain_dep ⟨U,V,uv,fv⟩ := co f fy
-  have ux := emb.inject.1.input_mem_of_pairMember uv
+  chaseₛ [emb.inject.1] as ux : M.mem U X
   have no : Ra_no_drop_d a U := fun t ta g gu hg => card.2.2 t ta ⟨g,tx _ ux _ gu,hg⟩
   have no' : Ra_no_drop_d b V := by
     transferₛ from no via emb.delta using [ab,uv,ra_no_drop_delta_l] reading ra_no_drop_sat_l

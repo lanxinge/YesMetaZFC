@@ -42,10 +42,10 @@ noncomputable def cp_product_l : Cp_code 2 := setfn! (x, y) {
 theoremₛ cp_product_sat_l (hKP ρ y) :
     Cp_eval_d cp_product_l ρ y ↔
       ∀ t, M.mem t y ↔ ∃ a, M.mem a (ρ.bound 0) ∧ ∃ b, M.mem b (ρ.bound 1) ∧ KPair_d M t a b := by
-  let q : Cp_code 4 := .let1 (.op .opair (.var 1) (.var 0) .zero) (cp_pair_l (.var 0) (.var 0))
+  let q := setfn! (b, a, x, y) { set p = opair(a, b); return pair(p, p); }
   have emit a b t : (∃ v, Cp_eval_d q ((ρ.push a).push b) v ∧ M.mem t v) ↔ KPair_d M t a b := by
     let η := (ρ.push a).push b
-    obtain ⟨c, hc⟩ := (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)).total a b
+    obtainₛ c from (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)).total a b
     have ho := (cp_opair_iff_l hKP (show Cp_eval_d (.var 1) η a from rfl)
       (show Cp_eval_d (.var 0) η b from rfl) c).mpr hc
     have he v : Cp_eval_d q η v ↔ Pair_d M v c c :=

@@ -201,7 +201,7 @@ theoremₛ formula_discharge_m {Δ} (Γ : Context σ₀ Δ) (φ : Formula σ₀ 
 
 theoremₛ derives_of_axioms_m {T : Theory σ₀} {U : Theory τ}
     (hTU)
-    {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ} (h : Derives T Γ φ) :
+    {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ} (h : Γ ⊢ₘ[T] φ) :
     Derives U (Γ.map formula_m) (formula_m φ) := by
   change Provable U (Context.discharge (Γ.map formula_m) (formula_m φ))
   rw [← formula_discharge_m]
@@ -239,7 +239,7 @@ theoremₛ axiom_derives_m {φ} (h : PA.theory_m φ) :
 
 /-- 任意带局部假设的 PA 推导，在 Z₂ 中保持其准确翻译。 -/
 theoremₛ derives_m {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ}
-    (h : Derives PA.theory_m Γ φ) : Derives Z2.theory_m (Γ.map formula_m) (formula_m φ) :=
+    (h : Γ ⊢ₘ[PA.theory_m] φ) : Derives Z2.theory_m (Γ.map formula_m) (formula_m φ) :=
   derives_of_axioms_m axiom_derives_m h
 
 end YesMetaZFC.Logic.Arithmetic.PA.Translation

@@ -38,7 +38,7 @@ theoremₛ Spred_s0map_d.ordinal_progress_l (Z : M.Models ZF)
   rcases KP.ordinal_trichotomy_l k ox oy with eq | lt | gt
   · exact .inl eq
   · exact .inr lt
-  · obtain_dep ⟨v,_,yv⟩ := g.inject.1.2.2 y (tx x (g.inject.1.input_mem_of_pairMember xy) y gt)
+  · chaseₛ [g.inject, (tx x (g.inject.1.input_mem_of_pairMember xy) y gt)] at y as ⟨v,_,yv⟩
     have vy := (g.mem_l k sx sy yv xy).mp gt
     rcases (sat y).mp (ih y gt) v yv oy with e | yv'
     · exact (KP.mem_irrefl_d k y (e.symm ▸ vy)).elim
@@ -68,8 +68,8 @@ theoremₛ dj_initial_strict_iterates_l (Z)
   have hz := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i,hi⟩ zero
   obtain_dep ⟨a₀,Y₀,B₀,c,R,s₀⟩ := h₀.at_l hz
   obtain_dep ⟨b₀,X₀,U₀,d,S,t₀⟩ := h.at_l hz
-  obtain ⟨ea,ey,eb⟩ := h₀.root z a₀ Y₀ B₀ c R zero s₀
-  obtain ⟨ed,ex,eu⟩ := h.root z b₀ X₀ U₀ d S zero t₀
+  obtain ⟨ea,ey,eb⟩ := fillₛ h₀.root via []
+  obtain ⟨ed,ex,eu⟩ := fillₛ h.root via []
   subst a₀ Y₀ B₀ b₀ X₀ U₀
   obtain_dep ⟨st,P,sY⟩ := h₀.stages z D Y B c R s₀
   obtain_dep ⟨en,Q',sX⟩ := h.stages z D X U d S t₀
@@ -77,17 +77,17 @@ theoremₛ dj_initial_strict_iterates_l (Z)
     dj_initial_embedding_l Z ⟨s, t, os, ot, le, hY, hX, cut⟩ st.index sY sX
   have eq := dj_copy_order_l k (h₀.elementary_l Z) (h.elementary_l Z)
   subst L
-  obtain_dep ⟨J,rec⟩ := dj_copy_record_exists_l Z h₀ h st en sY sX emb dd
+  obtain_dep ⟨J,rec⟩ := fillₛ dj_copy_record_exists_l via []
   let m := (dj_copy_check_iff_l Z h₀ h).mp rec.1
   have zi : z = i ∨ M.mem z i := (h.diagram.order.ordinal.compare_eq_l Z.1 hz hi).elim Or.inl
     (fun h => h.elim Or.inr (fun iz => (zero i iz).elim))
   obtain_dep ⟨f,zf⟩ := h.map_l hz hi zi
-  obtain_dep ⟨C,cX,YC⟩ := (h.arrow_function_l zf t₀ ti).2.2 Y yX
+  chaseₛ [(h.arrow_function_l zf t₀ ti)] at Y as ⟨C,cX,YC⟩
   obtain_dep ⟨g,ig⟩ := (m.domain i).mp hi
   have bound := rec.range_bounded_l Z h₀ h hz zero yX ty (fun x y xy => ((graph x y).mp xy).2 ▸ ((graph x y).mp xy).1)
     i f C g zf YC ig
-  obtain_dep ⟨st',P',sY'⟩ := h₀.stages i a Y' B' c' R' si
-  obtain_dep ⟨en',Q'',sX'⟩ := h.stages i b X' U' d' S' ti
+  obtain_dep ⟨st',P',sY'⟩ := fillₛ h₀.stages .. si
+  obtain_dep ⟨en',Q'',sX'⟩ := fillₛ h.stages .. ti
   obtain_dep ⟨p,op,hY'⟩ := st'.level
   obtain_dep ⟨q,oq,hX'⟩ := en'.level
   have ty' := ja_value_trans_l Kp hY'
@@ -98,9 +98,9 @@ theoremₛ dj_initial_strict_iterates_l (Z)
   obtain_dep ⟨η,oη,mem'⟩ := KP.ordinal_part_l k trC
   have oe : ξ = η := Z.1.eq_of_same_members ξ η (fun x => (mem x).trans (mem' x).symm)
   have oξ := oe.symm ▸ oη
-  have g₀ := m.stages i g c' Y' P' R' d' X' Q'' S' ig si.2.2.1 ti.2.2.1 sY'.2 sX'.2
+  haveₛ g₀ := m.stages .. ig si.2.2.1 ti.2.2.1 sY'.2 sX'.2
   refine ⟨ξ,oξ,ξX,fun ξY => ?_⟩
-  obtain_dep ⟨u,_,ξu⟩ := g₀.inject.1.2.2 ξ ξY
+  chaseₛ [g₀.inject] at ξ as ⟨u,_,ξu⟩
   have uξ := (mem u).mpr ⟨bound ξ u ξu,(g₀.ordinal_l k sY'.2 sX'.2 ty' tx' ξu).mp oξ⟩
   exact (g₀.ordinal_progress_l Z sY'.2 sX'.2 ty' tx' oξ ξu).elim
     (fun e => KP.mem_irrefl_d k ξ (e.symm ▸ uξ)) (fun lt => KP.mem_irrefl_d k ξ (oξ.transitive u uξ ξ lt))

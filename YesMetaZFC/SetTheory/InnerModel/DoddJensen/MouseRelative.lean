@@ -20,8 +20,7 @@ theoremₛ Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domai
     obtain_dep ⟨y, hy, rfl⟩ := (full A x).mp hx
     exact ⟨mem.mpr (cut.1 y hy).1, mem.mpr (cut.1 y hy).2⟩
   · intro x hx hu
-    obtain_dep ⟨y, hy, rfl⟩ := (full X x).mp hx
-    balance [mem.mpr, cut.2, mem.mp]
+    balance [mem.mpr, cut.2, mem.mp] via [(full X x).mp hx]
 
 theoremₛ Dj_gen1_d.image_l .. {N} (Z : M.Models ZF) (W : N.Models ZF)
     (e ei full)
@@ -45,8 +44,8 @@ theoremₛ Dj_gen1_d.image_l .. {N} (Z : M.Models ZF) (W : N.Models ZF)
       exact ((seed y).mp hy).imp mem.mpr (congrArg e)
     · rintro (hx | rfl)
       · obtain_dep ⟨y, hy, rfl⟩ := (full ρ x).mp hx
-        exact mem.mpr ((seed y).mpr (.inl hy))
-      · exact mem.mpr ((seed p).mpr (.inr rfl))
+        balance [mem.mpr]
+      · balance [mem.mpr]
 
 namespace Im_d
 variable {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain → M.Domain}
@@ -77,8 +76,8 @@ theoremₛ generated_l {o x u r p} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
   subst R
   have sub : N.MemberSubset t x := fun y hy =>
     inner.mem_l.mp (hull.1 (e y) (inner.mem_l.mpr hy))
-  obtain_dep ⟨H, hH⟩ := ra_sw_hull_order_l W ho ob₀ ord₀ sub
-  have out := hH.transitive_image_l W Z e ei full ho hw ob₀ ord₀
+  obtainₛ H from fillₛ ra_sw_hull_order_l via []
+  haveₛ out := hH.transitive_image_l via []
   have eqH : H = x := ei (out.unique_l k hull)
   exact ⟨a, b, R₀, t, ca, ob₀, ord₀, add, eqH ▸ hH⟩
 

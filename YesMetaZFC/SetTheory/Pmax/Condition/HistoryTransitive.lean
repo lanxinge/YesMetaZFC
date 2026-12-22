@@ -23,7 +23,7 @@ include a
 
 theoremₛ Co_trans_history_d.model_l {i b} (ib : Rd_entry_d i b Q) :
     ∃ X R, M.TransitiveSet X ∧ Smem_d I b X R := by
-  chaseₛ [a.diagram, a.rows]
+  balance via [a.diagram, a.rows]
 
 theoremₛ Co_trans_history_d.leg_l {i j} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) :
     ∃ f, It_map_d G i j f := by
@@ -58,17 +58,17 @@ theoremₛ Co_trans_history_d.tail_critical_l
   have jα := jl.elim (fun e => e.symm ▸ lf) (fun jh => a.diagram.order.ordinal.transitive l lf j jh)
   obtain_dep ⟨_,succ⟩ := step
   have fm := (succ.arrow_l Z).2
-  have tm := a.diagram.elementary j l t d D U e E V tj jd le next.1 last.1
-  obtain_dep ⟨η',h,kk⟩ := fm.1.1.2.2 η row.kappa_mem
+  haveₛ tm := a.diagram.elementary via [next.1, last.1]
+  chaseₛ [fm.1, row.kappa_mem] at η as ⟨η',h,kk⟩
   have move := (il_succ_critical_read_l Z hw row.model next row.transitive trD row.kappa_mem row.ideal_mem
     row.kp row.theory row.uniform wf row.limit row.bounded row.normal succ).2.2.1 η' kk
   obtain_dep ⟨u,zu⟩ := a.root_leg_l Z zero jα
-  have ku := a.diagram.comp z i j r f u ri fi zu κ η η' kr kk
+  haveₛ ku := a.diagram.comp .. ri fi zu κ η η' kr kk
   have fix := co_history_tail_fixed_l Z wf hw zero a.diagram a.linear a.steps a.limits
     (fun _ _ i => a.model_l Z i) root a.first jd next trD zu ku l lf jl t tj η move
   refine ⟨fix,fun K kK => ?_⟩
-  obtain_dep ⟨K',_,uu⟩ := tm.1.1.2.2 η' h
-  have eK : K' = K := by chaseₛ [a.diagram, a.first, root.model.1]
+  chaseₛ [tm.1] at η' as ⟨K',_,uu⟩
+  have eK : K' = K := by balance via [a.diagram, a.first, root.model.1]
   exact (Smap_d.member_l I Z hw next last tm fix (eK ▸ uu)).mp move
 
 /-- 两个不同阶段的实际根临界像严格增长。直接选较早阶段的下一个索引，再用尾部固定性。 -/
@@ -90,14 +90,14 @@ theoremₛ Co_trans_history_d.critical_lt_l {X R P i l f g η K}
   obtain_dep ⟨b,B,S,ib,trB,m⟩ := a.rows i iα
   obtain_dep ⟨d,D,U,jd,trD,next⟩ := a.rows j jα
   obtain_dep ⟨e,E,V,le,_,last⟩ := a.rows l lf
-  have fm := a.diagram.elementary z i f c X R b B S zf a.first ib root.model.1 m.1
+  haveₛ fm := a.diagram.elementary via [a.first, root.model.1, m.1]
   obtain_dep ⟨η',I₀,_,kk,ji,_,row⟩ := root.image_l Z hw trB m fm
   have eq := fm.1.1.1.2 κ η' η kk fη
   subst η'
   obtain_dep ⟨r,ir⟩ := a.leg_l Z jα (.inr sj.predecessor_mem)
   obtain_dep ⟨t,jt⟩ := a.leg_l Z lf jl
   obtain_dep ⟨H,_,steps⟩ := a.steps.2 j i jα sj
-  have succ := steps f η I₀ b B S d D U r zf fη ji ib m.1 jd next.1 ir
+  haveₛ succ := steps via [m.1, next.1]
   exact (a.tail_critical_l Z wf hw zero root row zf fη jd le next trD last jl lf ir jt zg ⟨H,succ⟩).2 K gK
 
 end YesMetaZFC.SetTheory.Pmax

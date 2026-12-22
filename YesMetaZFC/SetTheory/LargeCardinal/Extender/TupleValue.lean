@@ -27,20 +27,20 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hDX := source.space_mem_l hZF hn hD
   obtain ⟨U, haU⟩ := family.total n a hn ha
-  have ultra := family.at_l hZF.1 haU ha hD
-  obtain_dep ⟨H, hHC, rep⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX
-    (hg.mono_target_l (source.transitive E (source.space_mem_l hZF hm hE)))
+  haveₛ ultra := family.at_l via [hZF.1]
+  obtain_dep ⟨H, hHC, rep⟩ := fillₛ ep_repr_exists_l via
+    [hg.mono_target_l (source.transitive E (source.space_mem_l hZF hm hE))]
   obtain_dep ⟨x, value⟩ : ∃ x, Ep_value_d q e a g x := by balance via [he.1.1.2.2]
-  obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
+  obtain_dep ⟨b, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
   obtain_dep ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)
-  obtain_dep ⟨κ', _, hκκ⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨κ', _, hκκ⟩
   obtain_dep ⟨k, _, hk, kc, kv⟩ := constants κ κ' hκκ
   have xf : Fn0_d m κ' x := by
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
-      (fn0_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (fn0_delta_l ..)
+      (fn0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (fn0_delta_l ..)
       (Fin.cases g (Fin.cases k (fun _ => f)))
-      ⟨Fin.cases x (Fin.cases κ' (fun _ => m)), fun _ => m⟩ (Fin.cases value (Fin.cases kv (fun _ => fv)))
+      { envₛ[x, κ', m] with free := fun _ => m } (by rowₛ)
     apply (fn0_sat_l hZF.1 ..).mp (los.mpr ⟨D, hDX, ultra.base.top, fun _ h => h, ?_⟩)
     intro s hs η entries
     have em := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 s (η.bound 2) m (entries 2) (fc s hs)
@@ -50,18 +50,17 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
     rw [em, ek]
     exact (hE _).mp (hg.bound_l (entries 0)).2
   have equal : x = t := xf.ext_l hZF.1 hrt.1 fun i hi => by
-    obtain_dep ⟨α, _, hiα⟩ := hrt.1.2.1 i hi
-    obtain_dep ⟨l, hln, hil⟩ := hr.2.1 i hi
+    chaseₛ [hrt.1] at i as ⟨α, _, hiα⟩
+    chaseₛ [hr] at i as ⟨l, hln, hil⟩
     obtain_dep ⟨u, huX, hu⟩ := source.coordinate_l hZF hn hD hln
-    obtain_dep ⟨B, _, ub⟩ := ep_repr_exists_l hZF family h limit haJ ha hD huX
-      (hu.1.mono_target_l (source.transitive κ source.cardinal_mem))
+    obtain_dep ⟨B, _, ub⟩ := fillₛ ep_repr_exists_l via [hu.1.mono_target_l (source.transitive κ source.cardinal_mem)]
     have uv : Ep_value_d q e a u α := ⟨B, ub,
       fixed α B ⟨n, a, l, D, u, ha, (hrt.value_l hr ha hil).mp hiα, hD, hu, ub⟩⟩
     obtain_dep ⟨fᵢ, _, hfᵢ, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) m hm i hi))
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
-      (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
+      (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (rd_entry0_delta_l ..)
       (Fin.cases g (Fin.cases u (fun _ => fᵢ)))
-      ⟨Fin.cases x (Fin.cases α (fun _ => i)), fun _ => i⟩ (Fin.cases value (Fin.cases uv (fun _ => iv)))
+      { envₛ[x, α, i] with free := fun _ => i } (by rowₛ)
     refine ⟨α, (rd_entry0_sat_l hZF.1 ..).mp (los.mpr ⟨D, hDX, ultra.base.top, fun _ h => h, ?_⟩), hiα⟩
     intro s hs η entries
     have ei := (fn0_function_l (ZF.modelsKP hZF) hfᵢ).1.2 s (η.bound 2) i (entries 2) (ic s hs)
@@ -69,6 +68,6 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
     change Rd_entry_d (η.bound 2) (η.bound 1) (η.bound 0)
     rw [ei]
     exact ((project s _ (entries 0)).value_l hr ((hD s).mp hs) hil).mpr (((hu.2 s _).mp (entries 1)).2)
-  exact equal ▸ value
+  balance [equal]
 
 end YesMetaZFC.SetTheory.LargeCardinal

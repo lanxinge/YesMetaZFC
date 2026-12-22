@@ -43,7 +43,7 @@ theoremₛ Ab_clock_d.pending_l {ω K L i k m} (hw : M.IsOmega ω)
     ∀ j k' m', (i = j ∨ M.mem i j) → M.mem j m →
       Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
   let ρ : Env M 5 := ⟨fun a => [i,k,m,K,L].get a,fun _ => i⟩
-  let φ : UnarySchema 5 := { code := closedₛ ab_clock_pending_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ set! (j i k m K L) ⟪⌜ab_clock_pending_m⌝ₚ(i, k, m, K, L, j)⟫ }
   have read j : φ.denote ρ j ↔ Ab_clock_pending_d i k m K L j := readₛ ab_clock_pending_sat_l hZF.1 ..
   have all j : φ.denote ρ j := ZF.mem_ind_l M hZF I φ ρ (by
     intro j ih
@@ -53,13 +53,13 @@ theoremₛ Ab_clock_d.pending_l {ω K L i k m} (hw : M.IsOmega ω)
     · exact ⟨(fn0_function_l (ZF.modelsKP hZF) h.cursor).1.2 i k' k jk ik,
         (fn0_function_l (ZF.modelsKP hZF) h.endpoint).1.2 i m' m jl im⟩
     · obtain_dep ⟨p,hp,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.cursor.bound_l jk).1 ⟨i,ij⟩
-      obtain_dep ⟨a,_,pa⟩ := h.cursor.2.1 p hp
-      obtain_dep ⟨b,_,pb⟩ := h.endpoint.2.1 p hp
+      chaseₛ [h.cursor] at p as ⟨a,_,pa⟩
+      chaseₛ [h.endpoint] at p as ⟨b,_,pb⟩
       have ip : i = p ∨ M.mem i p := ((succ i).mp ij).elim Or.inr
         (fun eq => Or.inl (hZF.1.eq_of_same_members i p eq))
       have pm := (hw.members_areOrdinals (ZF.modelsKP hZF) m (h.endpoint.bound_l im).2).transitive j jm p succ.predecessor_mem
       obtain_dep ⟨rfl,rfl⟩ := ((read p).mp (ih p succ.predecessor_mem) ip pm a b pa pb).imp Eq.symm Eq.symm
-      exact (h.step p j k m k' m' succ pa pb jk jl).elim And.right
+      exact (fillₛ h.step via []).elim And.right
         (fun hm => (KP.mem_irrefl_d (ZF.modelsKP hZF) m (hm.1 ▸ jm)).elim)) j
   exact fun j k' m' above jm jk jl => (read j).mp (all j) above jm k' m' jk jl
 
@@ -70,32 +70,32 @@ theoremₛ Ab_clock_d.finish_l .. (hw h ik im) :
   obtain_dep ⟨j,hj,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.endpoint.bound_l im).2 ⟨i,h.future i m im⟩
   have ij : i = j ∨ M.mem i j := ((succ i).mp (h.future i m im)).elim Or.inr
     (fun eq => Or.inl (hZF.1.eq_of_same_members i j eq))
-  obtain_dep ⟨k',_,jk⟩ := h.cursor.2.1 j hj
-  obtain_dep ⟨m',_,jm⟩ := h.endpoint.2.1 j hj
-  obtain_dep ⟨rfl,rfl⟩ := h.pending_l hZF hw ik im j k' m' ij succ.predecessor_mem jk jm
-  exact_pack ⟨j,hj,ij,succ,jk,jm⟩
+  chaseₛ [h.cursor] at j as ⟨k',_,jk⟩
+  chaseₛ [h.endpoint] at j as ⟨m',_,jm⟩
+  obtain_dep ⟨rfl,rfl⟩ := fillₛ h.pending_l via [succ.predecessor_mem]
+  balance via []
 
 /-- 全部内部编号最终被服务并完成；配对像外的空号同样不会阻塞后续任务。 -/
 theoremₛ Ab_clock_d.fair_l .. (hw h) :
     ∀ k, M.mem k ω → ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
   let ρ : Env M 3 := ⟨fun a => [ω,K,L].get a,fun _ => K⟩
-  let φ : UnarySchema 3 := { code := closedₛ ab_clock_fair_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ set! (k ω K L) ⟪⌜ab_clock_fair_m⌝ₚ(ω, K, L, k)⟫ }
   have read k : φ.denote ρ k ↔ Ab_clock_fair_d ω K L k := readₛ ab_clock_fair_sat_l hZF.1 ..
   have all := hw.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) (by
     intro o empty
     obtain_dep ⟨z,empty',hz⟩ := hw.1.1
     obtain_dep rfl := (hZF.1.eq_of_empty_l empty' empty).symm
-    obtain_dep ⟨k,_,ok⟩ := h.cursor.2.1 o hz
-    obtain_dep ⟨m,_,om⟩ := h.endpoint.2.1 o hz
+    chaseₛ [h.cursor] at o as ⟨k,_,ok⟩
+    chaseₛ [h.endpoint] at o as ⟨m,_,om⟩
     obtain_dep rfl := (hZF.1.eq_of_empty_l (fun x hx => empty x (h.bound o k ok x hx)) empty).symm
     obtain_dep ⟨i,hi,_,succ,ik,im⟩ := h.finish_l hZF hw ok om
     exact (read o).mpr ⟨i,m,hi,succ,ik,im⟩) (by
     intro k hk ih l succ
     obtain_dep ⟨i,m,_,done,ik,im⟩ := (read k).mp ih
     have hm := (h.endpoint.bound_l im).2
-    obtain_dep ⟨k',_,mk⟩ := h.cursor.2.1 m hm
-    obtain_dep ⟨m',_,mm⟩ := h.endpoint.2.1 m hm
-    have next : M.SuccessorOf k' k := (h.step i m k m k' m' done ik im mk mm).elim
+    chaseₛ [h.cursor] at m as ⟨k',_,mk⟩
+    chaseₛ [h.endpoint] at m as ⟨m',_,mm⟩
+    have next : M.SuccessorOf k' k := (fillₛ h.step via []).elim
       (fun h => (KP.mem_irrefl_d (ZF.modelsKP hZF) m h.1).elim) And.right
     obtain_dep rfl := (next.eq hZF.1 succ).symm
     obtain_dep ⟨j,hj,_,done',jl,jm⟩ := h.finish_l hZF hw mk mm
@@ -125,13 +125,13 @@ theoremₛ Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     (run.timing_l hZF.1 model trans ir).elim fun v h => ⟨v,h.1⟩
   have read {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F)
       (vr : Rt_tuple_d v r) : Ab_timing_d ω.val i v := by
-    obtain_dep ⟨w,wr,timing⟩ := run.timing_l hZF.1 model trans ir
+    obtain_dep ⟨w,wr,timing⟩ := fillₛ run.timing_l via [hZF.1]
     exact rt_tuple_inj_l wr vr ▸ timing
   have bound (a : Fin 26) (ha : a = 18 ∨ a = 20) i r (v : Fin 26 → M.Domain)
       (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) : M.mem (v a) ω.val :=
     ha.elim (fun eq => eq.symm ▸ (read ir vr).cursor) (fun eq => eq.symm ▸ (read ir vr).endpoint)
-  obtain_dep ⟨K,kf,ks⟩ := rt_coordinate_l hZF (18 : Fin 26) run.function tuples (bound 18 (Or.inl rfl))
-  obtain_dep ⟨L,lf,ls⟩ := rt_coordinate_l hZF (20 : Fin 26) run.function tuples (bound 20 (Or.inr rfl))
+  obtain_dep ⟨K,kf,ks⟩ := fillₛ rt_coordinate_l via [run.function, bound 18 (Or.inl rfl)]
+  obtain_dep ⟨L,lf,ls⟩ := fillₛ rt_coordinate_l via [run.function, bound 20 (Or.inr rfl)]
   have coords {i r k m : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F)
       (vr : Rt_tuple_d v r) (ik : Rd_entry_d i k K) (im : Rd_entry_d i m L) : v 18 = k ∧ v 20 = m := by
     have hk := (ks i (v 18)).mpr ⟨r,ir,v,vr,rfl⟩
@@ -146,14 +146,14 @@ theoremₛ Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     obtain_dep ⟨r,ir,v,vr,rfl⟩ := (ls i m).mp im
     exact (read ir vr).future
   · intro i j k m k' m' succ ik im jk jm
-    obtain_dep ⟨r,_,ir⟩ := run.function.2.1 i (kf.bound_l ik).1
-    obtain_dep ⟨s,_,js⟩ := run.function.2.1 j (kf.bound_l jk).1
+    chaseₛ [run.function] at i as ⟨r,_,ir⟩
+    chaseₛ [run.function] at j as ⟨s,_,js⟩
     obtain_dep ⟨v,vr,timing⟩ := run.timing_l hZF.1 model trans ir
     obtain_dep ⟨w,ws,_⟩ := run.timing_l hZF.1 model trans js
     obtain_dep ⟨ek,em⟩ := coords ir vr ik im
     obtain_dep ⟨ek',em'⟩ := coords js ws jk jm
     have ej := timing.stage.eq hZF.1 succ
-    rcases run.clock_step_l hZF.1 model trans succ ir js vr ws with ⟨active,same,endEq⟩ | ⟨done,next⟩
+    rcases (fillₛ run.clock_step_l via [hZF.1]) with ⟨active,same,endEq⟩ | ⟨done,next⟩
     · exact Or.inl ⟨ej ▸ em ▸ active,ek'.symm.trans (same.trans ek),em'.symm.trans (endEq.trans em)⟩
     · exact Or.inr ⟨ej.symm.trans (done.trans em),ek' ▸ ek ▸ next⟩
 
@@ -162,11 +162,11 @@ theoremₛ Ab_run_d.fair_l ..
     (hΩ : M.IsOmega ω.val) (run) :
     ∀ k, M.mem k ω.val → ∃ i r, ∃ v : Fin 26 → M.Domain,
       Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ v 18 = k ∧ v 7 = v 20 ∧ M.mem (v 21) (v 19) ∧ M.mem (v 21) (v 11) := by
-  obtain_dep ⟨K,L,clock,ks,ls⟩ := run.clock_l hZF model trans
+  obtain_dep ⟨K,L,clock,ks,ls⟩ := fillₛ run.clock_l via []
   intro k hk
   obtain_dep ⟨i,m,_,done,ik,im⟩ := clock.fair_l hZF hΩ k hk
   obtain_dep ⟨r,ir,v,vr,ek⟩ := (ks i k).mp ik
-  obtain_dep ⟨w,wr,timing⟩ := run.timing_l hZF.1 model trans ir
+  obtain_dep ⟨w,wr,timing⟩ := fillₛ run.timing_l via [hZF.1]
   obtain_dep rfl := (rt_tuple_inj_l vr wr).symm
   have eqm : w 20 = m := (fn0_function_l (ZF.modelsKP hZF) clock.endpoint).1.2 _ _ _
     ((ls i (w 20)).mpr ⟨r,ir,w,wr,rfl⟩) im

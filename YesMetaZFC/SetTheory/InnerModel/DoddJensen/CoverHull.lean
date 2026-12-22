@@ -78,16 +78,16 @@ theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
       ∀ y, M.mem y X → ∃ x, Rd_entry_d x y j := by
   let p : Lr_formula := ⟨2, Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1),
     by simp -implicitDefEqProofs⟩
-  let q : Lr_formula := ⟨3, dj_below_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
-  let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
+  let q : Lr_formula := ⟨3, dj_below_m .newest (.bound 1) (.bound 2), by closedₛ⟩
+  let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by closedₛ⟩
   obtain_dep ⟨ν, ov, next⟩ := KP.ordinal_successor_l k inf.1.1
   have add x : M.mem x ν ↔ M.mem x μ ∨ x = μ :=
     (next x).trans (or_congr Iff.rfl ⟨Z.1.eq_of_same_members x μ, fun eq => eq ▸ fun _ => Iff.rfl⟩)
   have self : M.CardinalLessOrEqual I μ μ := ZF.exists_inclusionInjection Z I (fun _ h => h)
-  have small := ZF.infinite_insert_l I Z hw inf self add
+  haveₛ small := ZF.infinite_insert_l via [Z]
   obtainₛ T, ts := ⟪ν ∪ X⟫
   obtainₛ A, as' := ⟪T ∪ {δ}⟫
-  have low := ZF.infinite_insert_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf small size ts) as'
+  haveₛ low := ZF.infinite_insert_l via [Z, ZF.infinite_union_two_l I Z hw inf small size ts]
   have va : M.MemberSubset ν A := fun x hx => (as' x).mpr (.inl ((ts x).mpr (.inl hx)))
   have wv := (add ω).mpr (((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim Or.inr Or.inl)
   obtain_dep ⟨B, j, h, pull, shrink, trace, prepared, bμ, cover⟩ := dj_pull_hull_l C hw inf (p :: q :: r :: Φ) low

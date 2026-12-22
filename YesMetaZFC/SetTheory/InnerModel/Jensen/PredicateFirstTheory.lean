@@ -42,13 +42,13 @@ theoremₛ Ra_def_subset_d.first_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
     ∃ n D ρ, Rth_first_d k ω c X B θ U ν κ n D ρ := by
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K oa lx).1
-  obtain_dep ⟨n,D,ρ,drop⟩ := defW.project_l Z hw ot tr cl tx hs (nt κ kn) out
+  obtain_dep ⟨n,D,ρ,drop⟩ := fillₛ defW.project_l via [nt κ kn]
   obtain_dep ⟨_,p,px,t,tab,no⟩ := drop.missing_l Z hw ot (nt κ kn)
   refine ⟨n,D,ρ,drop,⟨p,t,px,tab,no⟩,fun i h => ?_,fun i h G σ g => ?_⟩
-  · exact ⟨drop.amenable_l Z hw lim lu ht kn num ux old oa lx hs h ot,
+  · exact ⟨(fillₛ drop.amenable_l via []),
       drop.names_l Z hw lim lu ht kn num ux old tr cl hs ot h ((ht κ).mp kn).1 defW
         (fun wu => out (ux W wu))⟩
-  · have lower := drop.previous_l Z hw ot tx oa lx hs lim lu ht ux nt num h g
+  · haveₛ lower := drop.previous_l via []
     exact ⟨lower,fun a z an zx =>
       g.low_table_l Z hw lim lu ht kn num ux old oa lx ot an (lower a an) zx,
       fun _ zx => g.closed_master_l Z hw lim lu ht kn num ot oa lx ux old lower zx⟩

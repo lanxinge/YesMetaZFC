@@ -77,9 +77,9 @@ theoremₛ Tg_image_at_d.return_reply_l
   have rankC := (rr_rank_native_l I mp.2.1 hP ⟨η,context.height⟩ ⟨C,context.member⟩).mp
     ((rr_rank_truth_l I).mpr context.rank)
   have limitC : Pn.IsLimitOrdinal ⟨η,context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => ⟨η,context.height⟩)).mp context.limit)
-  have height := (tg_round_control_l hP rankC limitC fs nc ρ round).2.isLimitOrdinal
+  have height := (fillₛ tg_round_control_l via [rankC, round]).2.isLimitOrdinal
   have used := data
   obtain_dep ⟨rankX,source,hLδ,_,hτL,rW,hQW,loc,_,_,mx,my,ultra,crit,_,_,iU,iD,iu,_,_⟩ := used
   have hαL : Pn.mem α L := (loc.ordinals_l hP source.transitive source.code).2.transitive
@@ -107,17 +107,17 @@ theoremₛ Tg_image_at_d.return_reply_l
     exact (inverse x.val a).mpr (eq.symm ▸ ib)
   obtain_dep ⟨hA,hD,hu,hl,hn,hk,labels,labelLow,digits⟩ := tg_round_members_l native
     source.omega rankC fs nc ρ (Subtype.ext hw) rankβ limitα hκ round
-  have hWB : Pn.mem W Bp := ((carrier W.val).mp (ft.1.input_mem_of_pairMember layer)).2
+  have hWB : Pn.mem W Bp := ((carrier W.val).mp (by chaseₛ)).2
   obtain_dep ⟨transB,pairB,nb,ψ,values,replyB⟩ := data.reply_pool_l native height rankβ limitα
     (height.1.transitive L hLδ α hαL) hA hD hu pool' hWB (digits 0) (digits 1) (fun i => digits i.succ.succ)
-  let Hn : Tn.Domain := ⟨H,embed.1.1.output_mem_of_pairMember iH⟩
+  let Hn : Tn.Domain := ⟨H,by chaseₛ⟩
   obtain_dep ⟨ε,points,reply⟩ := tg_reply_raw_image_l I mp.2.1 mt.2.1 hT Bp Hn pairB nb ψ replyB carrier ft full pred
   let vals := tg_round_reply_values_d (fun i => (ρ.bound i).val) ⟨wp,context.omega_mem⟩ κ' A' D' u'
   have actual i : Rd_entry_d (vals i).val (ε.bound i).val t :=
     Eq.mp (congrArg (fun x : Pn.Domain => Rd_entry_d x.val (ε.bound i).val t) (values i)) (points i)
   have carry (x : Pn.Domain) i a (hx : Pn.mem x β) (hi : Rd_entry_d x (vals i) j)
       (ha : Rd_entry_d a x.val t₀) : Rd_entry_d a (ε.bound i).val j₃ := by
-    chaseₛ
+    balance via []
   have pj := ultra.elementary_l native mx.1 my.1
   have pt := ultra.transitive_l native my.1
   have iw := pj.omega_l (kp_pair_l hP) native source.omega source.transitive pt mx my source.omega_mem
@@ -128,8 +128,7 @@ theoremₛ Tg_image_at_d.return_reply_l
       (ε.bound ([10,11,15,16,17,18,19,20,21].get i)).val j₃ := by
     have eq : vals ([10,11,15,16,17,18,19,20,21].get i) =
         (ρ.bound ([36,38,47,48,49,50,51,52,53].get i)).val :=
-      Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))) i
+      by revert i; rowₛ
     have old : Rd_entry_d (v ([36,37,38,39,40,41,42,43,44].get i))
         (ρ.bound ([36,38,47,48,49,50,51,52,53].get i)).val.val t₀ :=
       Fin.cases (request 5) (Fin.cases (request 6) (Fin.cases (request 7) (Fin.cases (request 8)
@@ -159,8 +158,8 @@ theoremₛ Tg_image_at_d.return_reply_l
   have eqb := agreement.injection.1.1.2 (ρ.bound 21).val.val bκ (v 24) ibκ (back _ _ hκ (request 14))
   have eqκ := embed.1.1.1.2 (v 24) κt (ε.bound 3).val (eqb ▸ iκt) (linked 3)
   have cap x (hx : Rd_entry_d x l T) : Rd_entry_d x (ε.bound 3).val T := eqκ ▸ boundκ x hx
-  have labelsFixed := pj.finite_fixed_l native source.omega source.transitive pt mx my
-    source.omega_mem hk (source.transitive β hβX _ labelLow) labels
+  haveₛ labelsFixed := pj.finite_fixed_l via
+    [source.omega, source.transitive, source.omega_mem, source.transitive β hβX _ labelLow]
   have labelW : Pn.mem (ρ.bound 41).val W := (v_transitive_l (kp_pair_l hP) rW) β
     (ZF.v_mem_l (kp_pair_l hP) native rankβ rW hαL) _ labelLow
   have label y (iy : Rd_entry_d (v 23) y j₃) : Rd_entry_d (ρ.bound 41).val.val y g := by
@@ -176,8 +175,7 @@ theoremₛ Tg_image_at_d.return_reply_l
     (commute x x a y (low x hx) (natural x hx) (back x a (low x hx) old)).mpr iy
   have scalarω y (iy : Rd_entry_d (v 0) y j₃) : Rd_entry_d (ρ.bound 16).val.val y t := by
     have old : Rd_entry_d (v 0) wp t₀ := hw ▸ request 0
-    have actualω := (commute ⟨wp,context.omega_mem⟩ ⟨wp,context.omega_mem⟩ (v 0) y hwβ iw
-      (back _ _ hwβ old)).mpr iy
+    have actualω := (fillₛ commute .. y hwβ iw (back _ _ hwβ old)).mpr iy
     exact hw.symm ▸ actualω
   have scalars : ∀ i : Fin 4, ∀ y, Rd_entry_d (v ([0,1,27,28].get i)) y j₃ →
       Rd_entry_d (ρ.bound ([16,17,23,24].get i)).val.val y t :=
@@ -189,8 +187,6 @@ theoremₛ Tg_image_at_d.return_reply_l
     Pκ,rankP,(fun x a y hx ia => lowSquare x a y hx ia),Bp,Dp,t,transB,carrier,ft,restrict,endpoint,layer,pred,
     ε,actual,reply,linked,⟨zT,nums⟩,omega,arity,cap,label,scalars⟩
   intro a i TT QQ GG EE r o tree succ owner parent origin
-  obtain_dep ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge,_⟩ :=
-    extend a i TT QQ GG EE r o tree succ owner parent origin
-  balance via []
+  balance via [extend a i TT QQ GG EE r o tree succ owner parent origin]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -22,13 +22,13 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨L, D, K, countL, hD, hK, closed⟩ := fs_label_l I hZF hω hF
   by_cases nonempty : ∃ u, M.mem u X
-  · obtain ⟨u, hu⟩ := nonempty
+  · obtainₛ u from nonempty
     obtainₛ A₀, ha := ⟪{u}⟫
     have hA₀Y : M.MemberSubset A₀ Y := fun x hx => (ha x).mp hx ▸ sub u hu
     obtain_dep ⟨o, _, ho⟩ := hω.1.1
     obtainₛ f, hf, _ := ⟪A₀ ↦ o⟫ using I via ho
     have countA₀ : M.CardinalLessOrEqual I A₀ ω := ⟨f, hf, fun x y _ hx hy =>
-      ((ha x).mp (hf.input_mem_of_pairMember hx)).trans ((ha y).mp (hf.input_mem_of_pairMember hy)).symm⟩
+      ((ha x).mp (by chaseₛ)).trans ((ha y).mp (by chaseₛ)).symm⟩
     obtain_dep ⟨P, G, hP, hG, trace⟩ := fillₛ ft_rules_l via [(ha u).mpr rfl, hA.1]
     obtain_dep ⟨G₀, hG₀, refineClosed⟩ := fc_scalar_l I hZF hω hA.1 hP hG
     obtain_dep ⟨a, haA, haG⟩ := hA.2.2.2 G₀ hG₀
@@ -38,17 +38,17 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
     have cap := trace a N haX (refineClosed a haX haG) hull
     refine_pack ⟨a, N, haA, cap, hull.2.2.1, (closed N).mpr hull.2.2.2.1, fun hca => ?_⟩
     -- 先找包含两份可数种子的可数闭集，再用最小性限制实际壳。
-    obtainₛ B, hB := ⟪A₀ ∪ a⟫
+    letₛ B := ⟪A₀ ∪ a⟫
     have hBY : M.MemberSubset B Y := fun x hx => ((hB x).mp hx).elim (hA₀Y x) (haY x)
     obtain_dep ⟨C, hC, _⟩ := ZFC.cc_all_l I hZFC hω Y
-    obtain_dep ⟨E, hE, hBE, hEc⟩ := fillₛ ZFC.fc_club_hull_l via [ZF.countable_union_two_l I hZF hω countA₀ hca hB]
+    obtain_dep ⟨E, hE, hBE, hEc⟩ := fillₛ ZFC.fc_club_hull_l via [(fillₛ ZF.countable_union_two_l via [])]
     have hNE := hull.2.2.2.2 E
       (fun x hx => hBE x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBE x ((hB x).mpr (Or.inr hx))) hEc
-    obtainₛ j, hj := ⟪N ↪ E⟫ using I via hNE
+    letₛ j := ⟪N ↪ E⟫ using I via hNE
     balance [ZF.exists_compositionInjection] via [(hC.members E hE).2]
   · -- 空支撑上的原点为空；以它为种子取得可数闭点。
-    obtain ⟨a₀, ha₀⟩ := hA.2.2.1
+    obtainₛ a₀ from hA.2.2.1
     have ha : ∀ x, ¬M.mem x a₀ := fun x hx => nonempty ⟨x, hA.2.1 a₀ ha₀ x hx⟩
     have empty {Z : M.Domain} : M.MemberSubset a₀ Z := fun x hx => (ha x hx).elim
     obtain_dep ⟨C, hC, _⟩ := ZFC.cc_all_l I hZFC hω Y
@@ -62,12 +62,12 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
 theoremₛ fs_lift_stationary_l (hZFC) {ω X Y S T A B Q}
     (hω hA sub hT) (power : M.IsPowerSetOf Q Y) (lift : Sp_lift_d X Q A B) :
     Fs_stationary_d I ω Y T B := by
-  obtain ⟨a₀, ha₀⟩ := hA.2.2.1
+  obtainₛ a₀ from hA.2.2.1
   have haX := hA.2.1 a₀ ha₀
   have hB : M.mem a₀ B := (lift a₀).mpr ⟨(power a₀).mpr (fun x hx => sub x (haX x hx)),
     a₀, ha₀, fun x => ⟨fun hx => ⟨hx, haX x hx⟩, And.left⟩⟩
   refine ⟨hT, fun z hz => (power z).mp ((lift z).mp hz).1, ⟨a₀, hB⟩, fun F hF => ?_⟩
-  obtain_dep ⟨a, N, ha, cap, hNY, hc, _⟩ := fs_lift_closed_l I hZFC hω hA sub hT hF
+  obtain_dep ⟨a, N, ha, cap, hNY, hc, _⟩ := fillₛ fs_lift_closed_l via []
   exact ⟨N, (lift N).mpr ⟨(power N).mpr hNY, a, ha, cap⟩, hc⟩
 
 /-- 有限列空间、完整幂集及上投影条件同时构造，没有待补的存在性接口。 -/
@@ -75,7 +75,7 @@ theoremₛ fs_lift_exists_l (hZFC) ..
     (hω hA sub) :
     ∃ T Q B, M.IsPowerSetOf Q Y ∧ Sp_lift_d X Q A B ∧ Fs_stationary_d I ω Y T B := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨T, hT⟩ := ZF.fseq_space_exists_l I hZF hω Y
+  obtainₛ T from ZF.fseq_space_exists_l I hZF hω Y
   obtainₛ Q, power := ⟪𝒫(Y)⟫
   obtain ⟨B, lift⟩ := sp_lift_exists_l hZF X Q A
   exact_pack ⟨T, Q, B, power, lift, by balance [fs_lift_stationary_l]⟩

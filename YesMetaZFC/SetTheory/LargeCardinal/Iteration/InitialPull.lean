@@ -26,8 +26,7 @@ end
 theoremₛ pn_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X α V : Term d) :
     Formula.satisfies ρ (pn_rank_m X α V) ↔ Vr_d (X.eval ρ) (α.eval ρ) (V.eval ρ) := by
   rw [pn_rank_read_l hKP]
-  exact ⟨fun ⟨B, hB, F, hF, h⟩ => ⟨B, F, hB, hF, h⟩,
-    fun ⟨B, F, hB, hF, h⟩ => ⟨B, hB, F, hF, h⟩⟩
+  balance via []
 
 section
 variable (hKP : M.Models KP)
@@ -79,7 +78,7 @@ theoremₛ pn_initial_row_l {ω β P a X R b S π η}
     (rank : V_d I β P) (hX : M.TransitiveSet X) (hm : Smem_d I a X R) (hn : Smem_d I b P S)
     (embed : Smap_d I ω a b X P π) (countable : M.IsSetInjectionFromTo I η X ω) :
     ∃ ι, Pn_row_d hZF ω a X P π ι := by
-  obtain_dep ⟨K, S', model⟩ := pn_regular_model_l hZFC hω above regular rank
+  obtain_dep ⟨K, S', model⟩ := fillₛ pn_regular_model_l via []
   obtain_dep ⟨b', code⟩ := model.source.code
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 code hn
   obtain_dep ⟨T, μ, tc, hμ, size⟩ := ZF.hmem_of_subset_l I hZF regular.isLimitOrdinal hX
@@ -89,10 +88,10 @@ theoremₛ pn_initial_row_l {ω β P a X R b S π η}
   obtain_dep ⟨U, hU, xu, wu⟩ := v_joint_bound_l I rank hXP model.source.omega_mem
   have hη : M.mem η P := v_relation_mem_l I rank regular.isLimitOrdinal hU (fun p hp => by
     obtain_dep ⟨x, hx, i, hi, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) countable.1).1 p hp
-    exact ⟨x, xu x hx, i, wu i hi, pair⟩)
+    balance via [])
   obtain_dep ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
     model.source.omega_mem hXP hC hη hπ countable (fn0_of_function_l (ZF.modelsKP hZF) fn)
-  exact ⟨ι, hX, R, _, _, _, K, hm, hn, model, hπ, hι, embed, index⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -109,7 +108,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
+    (source : Ep_source_d I ω ω K B R) (target : Ep_source_d I ω ω J U S)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (count : M.CardinalLessOrEqual I B ω) (had : Rd_entry_d a d π) (md : Smem_d I d V P)
     (above : M.mem ω β) (regular : M.IsRegularCardinal I β) (rank : V_d I β V) :
@@ -122,8 +121,8 @@ theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
   obtain ⟨η, inj⟩ := count
   letₛ η' := ⟪η ↾ X⟫ using I with res
   have index : M.IsSetInjectionFromTo I η' X ω :=
-    ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (hj.1.1.input_mem_of_pairMember hXV)),
+    ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (by chaseₛ)),
       fun x y n hx hy => inj.2 x y n ((res.2 x n).mp hx).2 ((res.2 y n).mp hy).2⟩
-  balance via [pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index]
+  balance via [(fillₛ pn_initial_row_l via [source.omega, sx.transitive, mx, md, hp])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

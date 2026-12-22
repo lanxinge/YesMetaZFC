@@ -14,10 +14,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
+noncomputable defₛ internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
   Classical.choose (num_exists_l hKP k)
 
-theoremₛ internal_num_spec_l {hKP} (k : Nat) :
+theoremₛ internal_num_spec_l {hKP} (k) :
     Num_d k (internal_num_l (M := M) (hKP := hKP) k) :=
   Classical.choose_spec (num_exists_l hKP k)
 
@@ -26,7 +26,7 @@ theoremₛ standard_num_eq_internal_l {hZF0}
     {ω} (hω : M.IsOmega ω) (wf : _root_.WellFounded M.mem)
     (x : M.Domain) (hx : M.mem x ω) :
     ∃ k, internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k = x := by
-  obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply x) hx
+  obtainₛ k from std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply x) hx
   exact ⟨k, (num_unique_l hZF0.1 hk (internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF0) k)).symm⟩
 
 /-! 内部 ω 共尾列在外部良基模型中可读成真正的 `Nat` 共尾列。 -/
@@ -42,7 +42,7 @@ theoremₛ host_cofinal_sequence_l {hZF0}
   let I := kp_pair_l (ZF.modelsKP hZF0)
   have seq := cf.isIncreasing.1.1
   have ff : M.IsSetFunctionFromTo I F ω α := ⟨seq.2.1, seq.2.2, fun n hn => by
-    obtain ⟨k, hk⟩ := (seq.2.2 n).mp hn
+    obtainₛ k from (seq.2.2 n).mp hn
     exact ⟨k, cf.value_mem hn hk, hk⟩⟩
   let s : Nat → M.Domain := fun k =>
     ext_eval_l ff (internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k)
@@ -53,10 +53,10 @@ theoremₛ host_cofinal_sequence_l {hZF0}
     exact (ext_eval_spec_l ff _ _).1
   refine ⟨s, smem, ?_⟩
   intro i hi
-  letₛ D := ⟪ranₛ(F)⟫ with hD
+  letₛ D := ⟪ranₛ(F)⟫
   obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF0.1 hD).2.2 i).mp hi
   obtain ⟨n, hnk⟩ := (hD k).mp hk
-  have hnω := ff.input_mem_of_pairMember hnk
+  chaseₛ as hnω : M.mem n ω
   obtain ⟨m, hmn⟩ := standard_num_eq_internal_l
     (hZF0 := hZF0) hω wf n hnω
   have hnumω := num_mem_l hZF0.1 hω (internal_num_spec_l
@@ -65,8 +65,8 @@ theoremₛ host_cofinal_sequence_l {hZF0}
   exact ⟨m, Or.inr (hsk ▸ hik)⟩
 
 /-! 外部良基的 `ω` 现在具有真正的外部 `Nat` 枚举。 -/
-noncomputable def Bk_countable.omega_l {M : Structure} (hZF : M.Models ZF)
-    {ω : M.Domain} (hω : M.IsOmega ω) (wf : _root_.WellFounded M.mem) :
+noncomputable defₛ Bk_countable.omega_l {M : Structure} (hZF : M.Models ZF)
+    {ω : M.Domain} (hω wf) :
     Bk_countable {n : M.Domain // M.mem n ω} where
   enum k := ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k,
     num_mem_l hZF.1 hω (internal_num_spec_l (M := M)
@@ -80,13 +80,13 @@ noncomputable def Bk_countable.omega_l {M : Structure} (hZF : M.Models ZF)
       (Classical.choose_spec (std_of_acc_l (ZF.modelsKP hZF) hω (wf.apply n.1) n.2))
 
 theoremₛ It_branch_d.host_successor_sequence_l
-    (hZF : M.Models ZF) {ω T B z} (hw)
+    (hZF) {ω T B z} (hw)
     (order : It_order_d ω T) (branch : It_branch_d ω T B) (hz : M.mem z B) :
     ∃ F, Fn0_d ω B F ∧ ∃ s : Nat → M.Domain,
       (∀ k, M.mem (s k) B ∧ ∃ n, Num_d k n ∧ Rd_entry_d n (s k) F) ∧
       (∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F →
         It_pred_d T x y) := by
-  obtain_dep ⟨F, hF, _, hpred, _⟩ := branch.successor_sequence_l hZF hw order hz
+  obtain_dep ⟨F, hF, _, hpred, _⟩ := fillₛ branch.successor_sequence_l via []
   let fn := fn0_function_l (ZF.modelsKP hZF) hF
   let s : Nat → M.Domain := fun k =>
     ext_eval_l fn (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k)
@@ -106,13 +106,13 @@ theoremₛ It_branch_d.host_successor_sequence_l
 可数模型或阶段覆盖假设。 -/
 
 /-! 外部可数地模型中的任意非空内部阶段域可直接取得 `Bk_countable`。 -/
-noncomputable def Bk_countable.model_subtype_l {α : M.Domain}
+noncomputable defₛ Bk_countable.model_subtype_l {α}
     (count : Bk_countable M.Domain) (nonempty : ∃ i, M.mem i α) :
     Bk_countable {i : M.Domain // M.mem i α} :=
   count.subtype (fun i => M.mem i α) nonempty
 
-noncomputable def Bk_countable.internal_omega_l
-    (hZF0 : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
+noncomputable defₛ Bk_countable.internal_omega_l
+    (hZF0 : M.Models ZF) .. (hω)
     (_wf : _root_.WellFounded M.mem) :
     Bk_countable {x : M.Domain // M.mem x ω} where
   enum k := ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k,
@@ -127,9 +127,8 @@ noncomputable def Bk_countable.internal_omega_l
         (Classical.choose (std_of_acc_l (ZF.modelsKP hZF0) hω (_wf.apply x.1) x.2))) hk
 
 /-! 任意内部 `ω` 到 `α` 的满射都给出 α 的外部枚举。 -/
-noncomputable def Bk_countable.of_internal_surjection_l
-    (hZF0 : M.Models ZF) {ω α e : M.Domain} (hω : M.IsOmega ω)
-    (wf : _root_.WellFounded M.mem)
+noncomputable defₛ Bk_countable.of_internal_surjection_l
+    (hZF0) {ω α e} (hω wf)
     (fn : M.IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP hZF0)) e ω α)
     (onto : M.IsSetSurjectiveOnto
@@ -166,9 +165,8 @@ noncomputable def Bk_countable.of_internal_surjection_l
     exact Subtype.ext hval
 
 /-! 直接消费内部基数不超过 ω 的证书。 -/
-noncomputable def Bk_countable.of_internal_countable_l
-    (hZF0 : M.Models ZF) {ω α : M.Domain} (hω : M.IsOmega ω)
-    (wf : _root_.WellFounded M.mem)
+noncomputable defₛ Bk_countable.of_internal_countable_l
+    (hZF0) {ω α} (hω wf)
     (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) α ω)
     (ha : ∃ x, M.mem x α) :
     Bk_countable {x : M.Domain // M.mem x α} := by
@@ -177,26 +175,16 @@ noncomputable def Bk_countable.of_internal_countable_l
   exact Bk_countable.of_internal_surjection_l hZF0 hω wf he.1 he.2
 
 theoremₛ Bk_countable.of_internal_surjection_spec_l
-    (hZF0 : M.Models ZF) {ω α e} (hω : M.IsOmega ω)
-    (wf : _root_.WellFounded M.mem)
-    (fn : M.IsSetFunctionFromTo
-      (kp_pair_l (ZF.modelsKP hZF0)) e ω α)
-    (onto : M.IsSetSurjectiveOnto
-      (kp_pair_l (ZF.modelsKP hZF0)) e ω α) :
+    (hZF0) .. (hω wf fn onto) :
     Function.Surjective (Bk_countable.of_internal_surjection_l
       hZF0 hω wf fn onto).enum := by
   intro x
-  exact ⟨(Bk_countable.of_internal_surjection_l
-    hZF0 hω wf fn onto).pick x,
-    (Bk_countable.of_internal_surjection_l
-      hZF0 hω wf fn onto).pick_spec x⟩
+  exact ⟨(fillₛ Bk_countable.of_internal_surjection_l via []).pick x,
+    (fillₛ Bk_countable.of_internal_surjection_l via []).pick_spec x⟩
 
 /-! 共尾序列的每个阶段现在都有真正的外部 `Nat` 编号。 -/
 theoremₛ host_cofinal_stage_enum_l {M : Structure} {hZF0 : M.Models ZF}
-    {ω α F : M.Domain} (hω)
-    (cf : M.IsCofinalOrdinalSequence
-      (kp_pair_l (ZF.modelsKP hZF0)) F ω α)
-    (wf) :
+    {ω α F : M.Domain} (hω cf wf) :
     ∃ s : Nat → {i : M.Domain // M.mem i α},
       ∀ i : {i : M.Domain // M.mem i α}, ∃ k,
         i.1 = (s k).1 ∨ M.mem i.1 (s k).1 := by
@@ -234,26 +222,23 @@ theoremₛ It_cone_d.owner_code_front_of_internal_countable_l
 有限定向前端律可以在外部 `Nat` 枚举上递归，得到真正单调的分支节点列。
 它仍只负责树几何，不伪造阶段模型的早期代表或 transport/embed family。 -/
 
-noncomputable def It_branch_d.front_choose_l
-    {α T B : M.Domain} (hZF0 : M.Models ZF) (order : It_order_d α T)
-    (branch : It_branch_d α T B)
+noncomputable defₛ It_branch_d.front_choose_l
+    {α T B} (hZF0) (order : It_order_d α T)
+    (branch)
     (i j : {x : M.Domain // M.mem x α}) :
     {x : M.Domain // M.mem x B} := by
   let h := branch.front_directed_l hZF0 order i.1 j.1 i.2 j.2
   exact ⟨Classical.choose h, (Classical.choose_spec h).1.2.1⟩
 
 theoremₛ It_branch_d.front_choose_spec_l
-    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T)
-    (branch : It_branch_d α T B)
-    (i j : {x : M.Domain // M.mem x α}) :
+    {α T B} (hZF0 order branch i j) :
     It_front_d α B i.1 (It_branch_d.front_choose_l hZF0 order branch i j).1 ∧
       It_front_d α B j.1 (It_branch_d.front_choose_l hZF0 order branch i j).1 := by
   let h := branch.front_directed_l hZF0 order i.1 j.1 i.2 j.2
   exact Classical.choose_spec h
 
-noncomputable def It_branch_d.chain_l
-    {α T B : M.Domain} (hZF0 : M.Models ZF) (order : It_order_d α T)
-    (branch : It_branch_d α T B)
+noncomputable defₛ It_branch_d.chain_l
+    {α T B} (hZF0 order branch)
     (count : Bk_countable {x : M.Domain // M.mem x α}) :
     Nat → {x : M.Domain // M.mem x B} :=
   Nat.rec
@@ -262,33 +247,30 @@ noncomputable def It_branch_d.chain_l
       (count.enum (n + 1)) ⟨prev.1, branch.subset prev.1 prev.2⟩)
 
 theoremₛ It_branch_d.chain_front_l
-    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
-    (count : Bk_countable {x : M.Domain // M.mem x α}) (n : Nat) :
+    {α T B} (hZF0 order branch count) (n : Nat) :
     It_front_d α B (count.enum n).1
       ((It_branch_d.chain_l hZF0 order branch count n).1) := by
   induction n with
   | zero =>
-      exact (It_branch_d.front_choose_spec_l hZF0 order branch (count.enum 0) (count.enum 0)).1
+      exact (fillₛ It_branch_d.front_choose_spec_l via [count.enum 0, count.enum 0]).1
   | succ n ih =>
       exact (It_branch_d.front_choose_spec_l hZF0 order branch (count.enum (n + 1))
-        ⟨(It_branch_d.chain_l hZF0 order branch count n).1,
-          branch.subset _ (It_branch_d.chain_l hZF0 order branch count n).2⟩).1
+        ⟨(fillₛ It_branch_d.chain_l via [count, n]).1,
+          branch.subset _ (fillₛ It_branch_d.chain_l via [count, n]).2⟩).1
 
 theoremₛ It_branch_d.chain_mono_l
-    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
-    (count : Bk_countable {x : M.Domain // M.mem x α}) (n : Nat) :
+    {α T B} (hZF0 order branch count n) :
     (It_branch_d.chain_l hZF0 order branch count n).1 =
         (It_branch_d.chain_l hZF0 order branch count (n + 1)).1 ∨
       M.mem (It_branch_d.chain_l hZF0 order branch count n).1
         (It_branch_d.chain_l hZF0 order branch count (n + 1)).1 := by
   have h := It_branch_d.front_choose_spec_l hZF0 order branch (count.enum (n + 1))
-    ⟨(It_branch_d.chain_l hZF0 order branch count n).1,
-      branch.subset _ (It_branch_d.chain_l hZF0 order branch count n).2⟩
+    ⟨(fillₛ It_branch_d.chain_l via [count, n]).1,
+      branch.subset _ (fillₛ It_branch_d.chain_l via [count, n]).2⟩
   exact h.2.2.2
 
 theoremₛ It_branch_d.chain_le_l
-    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
-    (count : Bk_countable {x : M.Domain // M.mem x α})
+    {α T B} (hZF0 order branch count)
     {m n} (h : m ≤ n) :
     (It_branch_d.chain_l hZF0 order branch count m).1 =
         (It_branch_d.chain_l hZF0 order branch count n).1 ∨
@@ -297,10 +279,10 @@ theoremₛ It_branch_d.chain_le_l
   induction h with
   | refl => exact Or.inl rfl
   | @step n h ih =>
-      have hm := It_branch_d.chain_mono_l hZF0 order branch count n
+      haveₛ hm := It_branch_d.chain_mono_l via [count, n]
       rcases ih with heq | hmem
       · rcases hm with hnext | hnext
-        · exact Or.inl (heq.trans hnext)
+        · balance [Or.inl, heq.trans]
         · exact Or.inr (heq ▸ hnext)
       · rcases hm with hnext | hnext
         · exact Or.inr (hnext ▸ hmem)
@@ -309,8 +291,7 @@ theoremₛ It_branch_d.chain_le_l
               _ hnext _ hmem)
 
 theoremₛ It_branch_d.chain_cofinal_l
-    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
-    (count : Bk_countable {x : M.Domain // M.mem x α}) :
+    {α T B} (hZF0 order branch count) :
     ∀ i, M.mem i α → ∃ n,
       i = (It_branch_d.chain_l hZF0 order branch count n).1 ∨
         M.mem i (It_branch_d.chain_l hZF0 order branch count n).1 := by
@@ -319,7 +300,7 @@ theoremₛ It_branch_d.chain_cofinal_l
   let n := count.pick c
   have hc : (count.enum n).1 = i := congrArg Subtype.val (count.pick_spec c)
   refine ⟨n, ?_⟩
-  have hfront := It_branch_d.chain_front_l hZF0 order branch count n
+  haveₛ hfront := It_branch_d.chain_front_l via [count, n]
   exact hc ▸ hfront.2.2
 
 end YesMetaZFC.SetTheory.LargeCardinal

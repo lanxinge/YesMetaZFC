@@ -66,7 +66,7 @@ theoremₛ sample_limit_wf_l {A p H R q c C S E}
     subst d'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M dy ((smdl0_iff_l k).mp si.2.2.2).1
     obtain_dep ⟨g, og⟩ := origin i hi
-    obtain_dep ⟨t, tag⟩ := h.supported_l z hw zero si og xy
+    obtain_dep ⟨t, tag⟩ := fillₛ h.supported_l via [z]
     exact ⟨t, (sat B t).mpr ⟨u, i, x, a, g, ub, ux, si.1, og, tag⟩⟩
   · intro B t bt
     obtain_dep ⟨_, i, _, a, _, _, _, ia, _, n, hn, P, _, f, _, s, _, tag, sp, ff, seeds, _⟩ := (sat B t).mp bt
@@ -80,8 +80,8 @@ theoremₛ sample_limit_wf_l {A p H R q c C S E}
       (lim.projection.bound_l vb).1 (lim.projection.bound_l wd).1
     obtain_dep ⟨x', vx', _⟩ := sys.tags.label_l vl
     obtain_dep ⟨y', wy', _⟩ := sys.tags.label_l wl
-    obtain_dep ⟨_, _, r, ir, xx⟩ := (sys.arrows v v' i l x x' vx vx').mp vv
-    obtain_dep ⟨_, _, s, js, yy⟩ := (sys.arrows w w' j l y y' wy wy').mp ww
+    obtain_dep ⟨_, _, r, ir, xx⟩ := (fillₛ sys.arrows .. vx vx').mp vv
+    obtain_dep ⟨_, _, s, js, yy⟩ := (fillₛ sys.arrows .. wy wy').mp ww
     have hl := (sys.tags.projection.bound_l vl).2
     obtain_dep ⟨a', Y, N, d, T, sl⟩ := h.at_l hl
     obtain_dep ⟨_, _, src⟩ := h.stages l a' Y N d T sl

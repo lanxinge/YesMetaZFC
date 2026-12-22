@@ -13,7 +13,7 @@ set_option autoImplicit false
 local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
-noncomputable def extend_m (V : Theory τ) (T : Theory σ) : Theory τ :=
+noncomputable defₛ extend_m (V : Theory τ) (T : Theory σ) : Theory τ :=
   Theory.union V (fun ψ => ∃ φ, T φ ∧ image_m φ = ψ)
 
 variable {U : Theory σ} {V : Theory τ}
@@ -23,7 +23,7 @@ variable {U : Theory σ} {V : Theory τ}
 
 include ax expand
 
-theoremₛ relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
+theoremₛ relative_m (T) {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
     Derives (extend_m V T) (Γ.map image_m) (image_m φ) ↔ Derives (Theory.union U T) Γ φ := by
   constructor
   · intro h
@@ -51,7 +51,7 @@ theoremₛ relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ}
     · exact Provable.theory_axiom (Or.inr ⟨θ, hθ, rfl⟩)
 
 theoremₛ conservative_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
-    Derives V (Γ.map image_m) (image_m φ) ↔ Derives U Γ φ := by
+    Derives V (Γ.map image_m) (image_m φ) ↔ Γ ⊢ₘ[U] φ := by
   refine ⟨fun h => ?_, Logic.Arithmetic.PA.Translation.derives_of_axioms_m ax⟩
   have hp := (relative_m ax expand Theory.empty).mp (Derives.theory_union_left h)
   exact hp.theory_weaken (fun hθ => hθ.elim id False.elim)

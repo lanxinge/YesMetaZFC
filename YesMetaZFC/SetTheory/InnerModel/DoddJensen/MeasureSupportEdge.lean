@@ -45,19 +45,19 @@ theoremₛ Dj_seeds_d.merge_l {ω K j b n m s v}
   obtainₛ A, un := ⟪C ∪ D⟫
   have sub : M.MemberSubset A b := fun a ha => ((un a).mp ha).elim (cb a) (db a)
   obtain_dep ⟨l, e, hl, bij, inc⟩ := nm_support_order_l Z hw ob (ZF.finite_union_l I Z hw fc fd un) sub
-  obtainₛ g, inv, rev := ⟪invₛ(e)⟫ via bij
+  obtainₛ g, inv, rev := ⟪invₛ(e)⟫
   have project {n s} (fs : Fn0_d n b s) (bound : ∀ i a, Rd_entry_d i a s → M.mem a A) :
       ∃ q, Fn0_d n l q ∧ Cp0_d n l b q e s := by
     have src := fs.retarget_l bound
     obtain_dep ⟨q, comp⟩ := cp0_exists_l k src (fn0_of_function_l k inv.1.1)
     refine ⟨q, comp.1, fs, fun i hi => ?_⟩
-    obtain_dep ⟨a, ab, ia⟩ := fs.2.1 i hi
-    obtain_dep ⟨u, ul, au⟩ := inv.1.1.2.2 a (bound i a ia)
+    chaseₛ [fs] at i as ⟨a, ab, ia⟩
+    chaseₛ [inv] at a as ⟨u, ul, au⟩
     exact ⟨u, ul, a, ab, (comp.value_l src (fn0_of_function_l k inv.1.1) ia).mpr au, (rev a u).mp au, ia⟩
   obtain_dep ⟨q, fq, cs⟩ := project ss.1 (fun i a ia => (un a).mpr (.inl ((rc a).mpr ⟨i, ia⟩)))
   obtain_dep ⟨r, fr, cv⟩ := project vv.1 (fun i a ia => (un a).mpr (.inr ((rd a).mpr ⟨i, ia⟩)))
   have cover i a (ia : Rd_entry_d i a e) :=
-    ((un a).mp (bij.1.1.output_mem_of_pairMember ia)).imp (rc a).mp (rd a).mp
+    ((un a).mp (by chaseₛ)).imp (rc a).mp (rd a).mp
   exact ⟨l, e, q, r, hl, ⟨fn0_of_function_l k (bij.1.1.mono_target_l I sub), inc,
     fun i a ia => (cover i a ia).elim (fun ⟨u, ua⟩ => ss.2.2 u a ua) (fun ⟨u, ua⟩ => vv.2.2 u a ua)⟩,
     fq, fr, cs, cv, cover⟩
@@ -73,11 +73,11 @@ private theoremₛ dj_project_value_l {κ l n q e s P F t p u x y b r}
   have eq : r = v := by
     apply cr.1.ext_l Z.1 fv
     intro i hi
-    obtain_dep ⟨a, _, ia⟩ := cr.1.2.1 i hi
-    obtain_dep ⟨j, _, ij⟩ := fq.2.1 i hi
+    chaseₛ [cr.1] at i as ⟨a, _, ia⟩
+    chaseₛ [fq] at i as ⟨j, _, ij⟩
     obtain_dep ⟨d, jd, da⟩ := (read j a).mp ((cr.value_l fq fu ij).mp ia)
     exact ⟨a, ia, (graph i a).mpr ⟨d, (cs.value_l fq fe ij).mpr jd, da⟩⟩
-  exact (fn0_function_l k ff).1.2 r x y rx (eq.symm ▸ vy)
+  chaseₛ
 
 end Placement
 
@@ -91,13 +91,13 @@ local_alias "I" => kp_pair_l k
 theoremₛ dj_merge_eval_l (z : M.Models ZF)
     {κ H X ℓ l n m q r P D F J e s v t u}
     (ok : M.IsOrdinal κ) (hk : M.MemberSubset H κ)
-    (sp : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP z)) P n κ)
-    (sd : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP z)) D m κ)
+    (sp : M.IsFunctionSpace (kp_pair_l k) P n κ)
+    (sd : M.IsFunctionSpace (kp_pair_l k) D m κ)
     (ff : Fn0_d P X F) (fj : Fn0_d D X J) (ts : KPair_d M t F s) (uv : KPair_d M u J v)
-    (fe : Fn0_d l ℓ e) (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e l)
+    (fe : Fn0_d l ℓ e) (inc : M.IsIncreasingOrdinalSequence (kp_pair_l k) e l)
     (fq : Fn0_d n l q) (fr : Fn0_d m l r) (cs : Cp0_d n l ℓ q e s) (cv : Cp0_d m l ℓ r e v)
     (cover : ∀ i a, Rd_entry_d i a e → (∃ w, Rd_entry_d w a s) ∨ ∃ w, Rd_entry_d w a v)
-    (pos : ∀ w, Fn0_d l H w → M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) w l →
+    (pos : ∀ w, Fn0_d l H w → M.IsIncreasingOrdinalSequence (kp_pair_l k) w l →
       ∃ s' v' x y, Cp0_d n l κ q w s' ∧ Cp0_d m l κ r w v' ∧
         Rd_entry_d s' x F ∧ Rd_entry_d v' y J ∧ M.mem x y) :
     Nm_edge_d z H t u := by
@@ -105,22 +105,22 @@ theoremₛ dj_merge_eval_l (z : M.Models ZF)
   rintro p ⟨⟨A₀, fp⟩, ip⟩ cp dp x y ex ey
   have fe' := fe.retarget_l (C := A₀) fun i a ia => by
     obtain_dep ⟨_, ax⟩ := (cover i a ia).elim (fun ⟨w, wa⟩ => cp w a wa) (fun ⟨w, wa⟩ => dp w a wa)
-    exact fp.input_mem_of_pairMember ax
-  have fk := fn0_of_function_l (ZF.modelsKP z) fp
-  obtain_dep ⟨w, comp⟩ := cp0_exists_l (ZF.modelsKP z) fe' fk
+    chaseₛ
+  have fk := fn0_of_function_l k fp
+  obtain_dep ⟨w, comp⟩ := cp0_exists_l k fe' fk
   have val := fun i a => comp.entry_l (x := i) (z := a) fe' fk
   have fw := comp.1.mono_target_l (hk)
   have iw : M.IsIncreasingOrdinalSequence I w l := by
-    have funw := fn0_function_l (ZF.modelsKP z) fw
+    have funw := fn0_function_l k fw
     refine ⟨⟨⟨inc.1.1.1, funw.1, funw.2.1⟩, fun _ _ _ ia => ok.mem (fw.bound_l ia).2⟩, ?_⟩
     intro i hi j hj ij a b ia jb
     obtain_dep ⟨c, ic, ca⟩ := (val i a).mp ia
     balance [ip, inc.2] via [(val j b).mp jb]
   obtain_dep ⟨w₁, w₂, x', y', cq, cr, wx, wy, xy⟩ :=
     pos w comp.1 iw
-  have eqx := dj_project_value_l z sp ff ts fq fe cs fw val cq wx ex
-  have eqy := dj_project_value_l z sd fj uv fr fe cv fw val cr wy ey
-  exact eqx ▸ eqy ▸ xy
+  haveₛ eqx := dj_project_value_l via [ff]
+  haveₛ eqy := dj_project_value_l via [fj]
+  balance [eqx]
 
 theoremₛ Dj_history_d.measure_edge_l
     {ω κ X U α L Q G K V o c R j b Y W d S f ℓ l n m q r P D F J F' J' e s v t u}
@@ -140,14 +140,14 @@ theoremₛ Dj_history_d.measure_edge_l
   have fn := h.arrow_function_l oj so sj
   obtain_dep ⟨A, ax, ta, fa⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember ff')
   obtain_dep ⟨B, bx, tb, jb⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember jj')
-  obtain_dep ⟨A', _, aa⟩ := fn.2.2 A ax
-  obtain_dep ⟨B', _, bb⟩ := fn.2.2 B bx
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
-  obtain_dep ⟨D', _, dd⟩ := fn.2.2 D dx
+  chaseₛ [fn] at A as ⟨A', _, aa⟩
+  chaseₛ [fn] at B as ⟨B', _, bb⟩
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
+  chaseₛ [fn] at D as ⟨D', _, dd⟩
   have fixed a (ha : M.mem a ω) := h.fixed_l z oj so.1 (hw.subset_limitOrdinal k st.limit_l a ha)
   have sub := st.ordinal.transitive l (hw.subset_limitOrdinal k st.limit_l l hl)
-  have qq := h.fixed_tuple_l z oj so sj hw hn (fq.mono_target_l sub)
-  have rr := h.fixed_tuple_l z oj so sj hw hm (fr.mono_target_l sub)
+  haveₛ qq := h.fixed_tuple_l via [z, fq.mono_target_l sub]
+  haveₛ rr := h.fixed_tuple_l via [z, fr.mono_target_l sub]
   let ρ (a P D F J A B : M.Domain) := envₛ[a, l, n, m, q, r, P, D, F, J, A, B]
   let φ : Delta0UnarySchema 12 := {
     code := closedₛ dj_color_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
@@ -156,9 +156,7 @@ theoremₛ Dj_history_d.measure_edge_l
   have sat a P D F J A B w : φ.toUnarySchema.denote (ρ a P D F J A B) w ↔
       Dj_color_d a l n m q r P D F J A B w := readₛ dj_color_sat_l z.1 ..
   have params : ∀ i, Rd_entry_d ((ρ κ P D F J A B).bound i) ((ρ b P' D' F' J' A' B').bound i) f :=
-    Fin.cases (h.critical o j f κ b oj so.1 sj.1) (Fin.cases (fixed l hl) (Fin.cases (fixed n hn)
-      (Fin.cases (fixed m hm) (Fin.cases qq (Fin.cases rr (Fin.cases pp (Fin.cases dd
-        (Fin.cases ff' (Fin.cases jj' (Fin.cases aa (Fin.cases bb (fun i => i.elim0))))))))))))
+    by rowₛ [h.critical o j f κ b oj so.1 sj.1, fixed l hl, fixed n hn, fixed m hm]
   have read w (hit : Fn0_d l b w → ∃ s' v' x y, Cp0_d n l b q w s' ∧ Cp0_d m l b r w v' ∧
       Rd_entry_d s' x F' ∧ Rd_entry_d v' y J' ∧ M.mem x y) (fw : Fn0_d l b w) :
       φ.toUnarySchema.denote (ρ b P' D' F' J' A' B') w := by

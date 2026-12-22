@@ -19,7 +19,7 @@ universe u v w x
 namespace Env
 
 /-- 在 free 上下文头部压入一个值。 -/
-noncomputable def pushFree {σ : Signature.{u, v, w}}
+noncomputable defₛ pushFree {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -27,10 +27,10 @@ noncomputable def pushFree {σ : Signature.{u, v, w}}
   boundVal := env.boundVal
   freeVal := Assignment.push value env.freeVal
 
-@[simp] theoremₛ pushFree_bound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+@[simp] theoremₛ pushFree_bound ..
+    {M}
+    {bound free} {introduced sort}
+    (env) (value : M.Carrier introduced)
     (entry : Variable bound sort) :
     (env.pushFree value).boundVal entry = env.boundVal entry :=
   rfl
@@ -52,7 +52,7 @@ noncomputable def pushFree {σ : Signature.{u, v, w}}
   rfl
 
 /-- 将目标环境沿一个类型化替换拉回源上下文。恒等替换保持根级快路径。 -/
-noncomputable def pullback {σ : Signature.{u, v, w}}
+noncomputable defₛ pullback {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (env : Env M targetBound targetFree) :
@@ -64,10 +64,10 @@ noncomputable def pullback {σ : Signature.{u, v, w}}
         freeVal := fun entry => (freeSubstitution entry).eval env }
 
 /-- 将目标环境沿一个类型化重命名拉回源上下文。 -/
-noncomputable def pullbackRenaming {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree) :
+noncomputable defₛ pullbackRenaming {σ}
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env) :
     Renaming σ sourceBound sourceFree targetBound targetFree →
       Env M sourceBound sourceFree
   | .id => env
@@ -346,7 +346,7 @@ theoremₛ satisfies_substitute {σ}
       exact (congr (congrArg Eq (Term.eval_substitute env (.map b f) l))
         (Term.eval_substitute env (.map b f) r)).to_iff
     | neg _ ih => balance [not_congr, ih]
-    | conj _ _ l r => exact and_congr (l env b f) (r env b f)
+    | conj _ _ l r => balance [and_congr, l, r]
     | disj _ _ l r => balance [or_congr, l, r]
     | imp _ _ l r => balance [imp_congr, l, r]
     | iff _ _ l r => balance [iff_congr, l, r]
@@ -468,7 +468,7 @@ theoremₛ satisfies_weakenFree {σ}
   | neg body ih =>
       simpa [satisfies] using not_congr (ih env)
   | conj left right ihLeft ihRight =>
-      exact and_congr (ihLeft env) (ihRight env)
+      balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight =>
       balance [or_congr, ihLeft, ihRight]
   | imp left right ihLeft ihRight =>

@@ -41,7 +41,7 @@ private theoremₛ dj_projected_elementary_l (ix : Rd_entry_d i X T) (p : Dj_pro
   have ne : ∃ z, M.mem z A := ⟨y,ya⟩
   obtain_dep ⟨c,r,m⟩ := smdl_membership_l I Z ne
   exact p.elementary_l Z hw h model code m
-    (dj_h_truth_l C hw reg wa hh (map.1.1.input_mem_of_pairMember ab) ne) ab
+    (fillₛ dj_h_truth_l via [map.1.1.input_mem_of_pairMember ab]) ab
 
 variable (kn : Rd_entry_d κ ν q) (fix : ∀ x, M.mem x κ → Rd_entry_d x x q)
   (tr : M.TransitiveSet ν)
@@ -58,7 +58,7 @@ theoremₛ Dj_window_hit_d.union_l {F} (fn : Fn0_d ω F G)
     dj_elementary_chain_l C hw model.1 gn inc (by
       intro i U iu
       obtain_dep ⟨X,ix,p⟩ := row i U iu
-      exact dj_projected_elementary_l C hw reg wa hh h chain hit tv model ix p)
+      balance [dj_projected_elementary_l])
   have size : M.CardinalLessOrEqual I A μ := by
     have low := ZF.range_size_l I Z inf.1.1 inf.2 gn ran
     apply ZFC.infinite_union_l I C hw inf low un
@@ -83,7 +83,7 @@ theoremₛ Dj_window_hit_d.union_l {F} (fn : Fn0_d ω F G)
     · intro xk
       have m := h
       obtain_dep ⟨_,_,_,_,_,_,a,b,g⟩ := m
-      exact ⟨ua x (ku x xk),(g.member_l I Z hw a b (fix x xk) kn).mp xk⟩
+      balance [g.member_l]
     · rintro ⟨xa,xv⟩
       obtain_dep ⟨i,Y,iy,xy⟩ := (read x).mp xa
       obtain_dep ⟨W,iw,w⟩ := row i Y iy

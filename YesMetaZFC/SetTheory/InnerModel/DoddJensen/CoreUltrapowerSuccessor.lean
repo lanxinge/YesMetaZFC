@@ -41,11 +41,10 @@ theoremₛ segment_l {a E Y}
   obtain_dep ⟨d, kd⟩ := map.total v
   obtain_dep ⟨t, at'⟩ := map.total a
   have eq := (s.toDj_core_ultra_d.diagram_l C hw).unique_l C hw kd s.move
-  let φ : Formula 1 3 := dj_segment_m .newest (.bound 1) (.bound 2)
+  let φ := set! (κ η E) ⟪⌜dj_segment_m⌝ₚ(κ, η, E)⟫
   let ρ (x y z : D.Domain) : Env D 3 := ⟨Fin.cases x (Fin.cases y (fun _ => z)), fun _ => x⟩
   have read x y z : Formula.satisfies (ρ x y z) φ ↔ Dj_segment_d l x y z := dj_segment_sat_l l ..
-  have law := map.elementary_l W wo φ (by simp -implicitDefEqProofs [φ]) (ρ v a E) (ρ d t Y)
-    (Fin.cases kd (Fin.cases at' (fun _ => image)))
+  have law := map.elementary_l W wo φ (by closedₛ) (ρ v a E) (ρ d t Y) (by rowₛ)
   obtain ⟨rd, sd, nd, hy⟩ := (read d t Y).mp (law.mp ((read v a E).mpr ⟨reg, strong, next, hh⟩))
   refine ⟨d, t, eq, rd, sd, at', nd, hy, ?_⟩
   have vd : D.mem v d := Eq.mpr (congrArg (M.mem κ) eq) s.above
@@ -53,7 +52,7 @@ theoremₛ segment_l {a E Y}
   obtain_dep ⟨r, rd, _, pr⟩ := ZF.ordinal_small_bound_l J W sd.1.1 (sd.2 v vd P pow)
   rcases KP.ordinal_trichotomy_l l next.1 (sd.1.1.mem rd) with eq | lt | gt
   · exact eq.symm ▸ rd
-  · exact sd.1.1.transitive r rd a lt
+  · balance [sd.1.1.transitive]
   · obtain_dep ⟨_, rv⟩ := (next.2 r (sd.1.1.mem rd)).mp gt
     have cant := ZF.cardinalLess_powerSet W J pow
     exact (cant.2 (ZF.equinumerous_of_cardinalLessOrEqual W J cant.1

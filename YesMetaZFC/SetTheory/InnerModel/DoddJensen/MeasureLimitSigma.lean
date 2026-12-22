@@ -283,11 +283,11 @@ theoremₛ dj_lim_cut_l (s tx ty)
     {a b x y} (ax : M.PairMember I a x s.map) (by' : M.PairMember I b y s.map) :
     Ra_cut_d s.pred a b ↔ Ra_cut_d V x y := by
   have fn := (h.inject s).1
-  let ρ : s.env_m 2 := ⟨Fin.cases ⟨a, fn.input_mem_of_pairMember ax⟩ (fun _ => ⟨b, fn.input_mem_of_pairMember by'⟩),
-    fun _ => ⟨a, fn.input_mem_of_pairMember ax⟩⟩
+  let ρ : s.env_m 2 := ⟨Fin.cases ⟨a, by chaseₛ⟩ (fun _ => ⟨b, by chaseₛ⟩),
+    fun _ => ⟨a, by chaseₛ⟩⟩
   let η := envₛ[(smdl_structure_l I (R := W) dst.1.2.1) | x, y]
   have t := dj_lim_sigma_l (dst := dst) k h tr (.bounded (.cut (.bound 0) (.bound 1)))
-    (pr_cut_closed_l _ _ rfl rfl) s ρ η (Fin.cases ax (fun _ => by'))
+    (pr_cut_closed_l _ _ rfl rfl) s ρ η (by rowₛ)
   exact (pr_cut_term_sat_l I k s.stage tx ρ (.bound 0) (.bound 1)).symm.trans
     (t.trans (pr_cut_term_sat_l I k dst ty η (.bound 0) (.bound 1)))
 

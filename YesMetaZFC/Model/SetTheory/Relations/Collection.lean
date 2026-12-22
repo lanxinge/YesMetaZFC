@@ -53,8 +53,8 @@ theoremₛ sc_collection_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
             ∃ y : (smdl_structure_l I (R := U) model.2.1).Domain, Sbin_d I Z U E F n r i j f x.val y.val) →
           ∃ B C : (smdl_structure_l I (R := U) model.2.1).Domain, Fn0_d A C B ∧
             ∀ x y : (smdl_structure_l I (R := U) model.2.1).Domain, Rd_entry_d x y B → Sbin_d I Z U E F n r i j f x.val y.val) := by
-      rw [implication Z U E f hf, antecedent Z U E b f model A hE hf hA,
-        ← h₂.sat_l I hZF h₁.program h₁.root Z U E f, uniform Z U E b f model A ext hE hf hA]
+      rw [implication Z U E f hf, (fillₛ antecedent via []),
+        ← h₂.sat_l I hZF h₁.program h₁.root Z U E f, (fillₛ uniform via [])]
       exact imp_congr (forall_congr' fun x => imp_congr_right fun _ => exists_congr fun y => initial Z U E f x.val y.val) Iff.rfl
     obtain_dep ⟨τ, hτ, hτω⟩ := hω.1.2 σ hσω
     obtain_dep ⟨ν, hν, hνω⟩ := hω.1.2 τ hτω
@@ -70,9 +70,9 @@ theoremₛ sc_collection_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
     have vs : ∀ a, M.mem (v a) δ := Fin.cases (νδ σ σν)
       (Fin.cases hδ.predecessor_mem (Fin.cases (νδ τ hν.predecessor_mem) (fun _ => νδ s sν)))
     -- 编号约束作用于 D；待统一的任意子集 A 与 D 分别占用槽位。
-    let φ : Formula 1 4 := .conj (sc_index_m .newest (.bound 1) (.bound 2)) (Formula.subset (.bound 3) (.bound 1))
+    let φ := set! (μ A f u) ⟪⌜sc_index_m⌝ₚ(μ, A, f) ∧ u ⊆ A⟫
     obtain_dep ⟨n₃, F₃, r₃, h₃, index⟩ := sfm_template_l I hZF hω build.program φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) v hδω vs
+      (by closedₛ) v hδω vs
     obtain_dep ⟨n₄, F₄, r₄, h₄, guarded⟩ := sfm_imp_l I hZF hω h₃.program h₃.root (h₃.span k build.root)
     have read' Z U E b f (model : Smdl_d I b Z U) (A D μ e : (smdl_structure_l I (R := U) model.2.1).Domain)
         (en : Extensional (smdl_structure_l I (R := U) model.2.1)) (hE : M.IsFunctionSpace I E ω Z) (hf : M.mem f E)
@@ -85,18 +85,16 @@ theoremₛ sc_collection_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
             ∃ y : (smdl_structure_l I (R := U) model.2.1).Domain, Sbin_d I Z U E F n r i j f x.val y.val) →
           ∃ B C : (smdl_structure_l I (R := U) model.2.1).Domain, Fn0_d A C B ∧
             ∀ x y : (smdl_structure_l I (R := U) model.2.1).Domain, Rd_entry_d x y B → Sbin_d I Z U E F n r i j f x.val y.val := by
-      let ρ : Env (smdl_structure_l I (R := U) model.2.1) 4 :=
-        ⟨Fin.cases μ (Fin.cases D (Fin.cases e (fun _ => A))), fun _ => A⟩
-      rw [guarded Z U E f hf, index Z U model.2.1 E hE f hf ρ
-        (Fin.cases hμ (Fin.cases hD (Fin.cases he (fun _ => hA)))),
-        ← h₃.sat_l I hZF build.program build.root Z U E f, read Z U E b f model A en hE hf hA]
+      let ρ : Env (smdl_structure_l I (R := U) model.2.1) 4 := envₛ[μ, D, e, A]
+      rw [guarded Z U E f hf, index Z U model.2.1 E hE f hf ρ (by rowₛ [hμ, hD, he, hA]),
+        ← h₃.sat_l I hZF build.program build.root Z U E f, (fillₛ read via [])]
       rfl
     obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
     have valid f (hf : M.mem f E) : Ssat_d I X R E F₄ n₄ r₄ f := by
-      obtain_dep ⟨A, hA, hsA⟩ := ((hE f).mp hf).2.2 s hs
-      obtain_dep ⟨D, hD, hνD⟩ := ((hE f).mp hf).2.2 ν hνω
-      obtain_dep ⟨μ, hμ, hσμ⟩ := ((hE f).mp hf).2.2 σ hσω
-      obtain_dep ⟨e, he, hτe⟩ := ((hE f).mp hf).2.2 τ hτω
+      chaseₛ [((hE f).mp hf)] at s as ⟨A, hA, hsA⟩
+      chaseₛ [((hE f).mp hf)] at ν as ⟨D, hD, hνD⟩
+      chaseₛ [((hE f).mp hf)] at σ as ⟨μ, hμ, hσμ⟩
+      chaseₛ [((hE f).mp hf)] at τ as ⟨e, he, hτe⟩
       apply (read' X R E c f hm ⟨A, hA⟩ ⟨D, hD⟩ ⟨μ, hμ⟩ ⟨e, he⟩ ex hE hf hsA hσμ hτe hνD).mpr
       intro guard total
       exact source hm.2.1 ⟨D, hD⟩ ⟨μ, hμ⟩ ⟨e, he⟩ guard.1 hm.2.1 E F n r i j f A hE hF hr hi hj hij hf hA
@@ -125,7 +123,7 @@ theoremₛ sc_collection_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
     have tr (x y : (smdl_structure_l I (R := S) hn.2.1).Domain) :=
       sbin_agree_l I hZF hF hb hr hi hj hK hg ((hK g₃).mpr hg₃) agree x.property y.property (R := S)
     obtain_dep ⟨B, C, fn, truth⟩ := (read' Y S K d g₃ hn ⟨A, hA⟩ D μ e ext hK ((hK g₃).mpr hg₃) aslot mslot eslot dslot).mp
-      (transfer n₄ F₄ r₄ E K h₄.program h₄.root hE hK valid g₃ ((hK g₃).mpr hg₃))
+      (fillₛ transfer via [h₄.program, h₄.root, (hK g₃).mpr hg₃])
       ⟨idx, fun x hx => sub x.val x.property hx⟩
       (fun x hx => (total x.val x.property hx).elim fun y hy => ⟨⟨y, hy.1⟩, (tr x ⟨y, hy.1⟩).mp hy.2⟩)
     exact ⟨B, C, fn, fun x y hxy => (tr x y).mpr (truth x y hxy)⟩
@@ -172,15 +170,15 @@ theoremₛ Sc_uniform_d.on_l ..
       (sbin_agree_l I hZF hF hb hr hi hj hK hg hgK (update.agree_l I (ir s)) x.property y.property).trans
         (sbin_value_l I hZF.1 hv hw)
     apply (sbin_value_l I hZF.1 hv hw).trans
-    rw [implication Y S K w ((hK w).mpr hwf), atom Y S K w x.val A.val hK ((hK w).mpr hwf)
-      ((hw.2 i x.val).mpr (Or.inr ⟨hij, (hv.2 i x.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩))
-      ((hw.2 s A.val).mpr (Or.inr ⟨hsj, (hv.2 s A.val).mpr (Or.inr ⟨hsi, (update.2 s A.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩)⟩)),
+    rw [implication Y S K w ((hK w).mpr hwf), (fillₛ atom via [S, (hK w).mpr hwf,
+      (hw.2 i x.val).mpr (Or.inr ⟨hij, (hv.2 i x.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩),
+      (hw.2 s A.val).mpr (Or.inr ⟨hsj, (hv.2 s A.val).mpr (Or.inr ⟨hsi, (update.2 s A.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩)⟩)]),
       ← build.sat_l I hZF hF hr Y S K w]
     exact imp_congr Iff.rfl old.symm
   obtain_dep ⟨B, C, fn, truth⟩ := source.raw_l I nx D hK step.program step.root hi hj hij hgK (fun x hx => by
       classical
       by_cases hA : M.PairMember I x.val A.val S
-      · obtain_dep ⟨y, hy⟩ := total x hx hA
+      · obtainₛ y from total x hx hA
         exact ⟨y, (point x y).mpr (fun _ => hy)⟩
       · exact ⟨D, (point x D).mpr (fun h => (hA h).elim)⟩)
   exact ⟨B, C, fn, fun x y hxy => (point x y).mp (truth x y hxy)⟩

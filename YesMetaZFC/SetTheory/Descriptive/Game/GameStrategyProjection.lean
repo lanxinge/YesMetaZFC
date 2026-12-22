@@ -14,15 +14,15 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 策略的定义域恰为该玩家负责的全部内部有限历史。 -/
-noncomputable def Gm_turns_d (I : kpair_convention_l.Interpretation M) (b : Bool)
+noncomputable defₛ Gm_turns_d (I : kpair_convention_l.Interpretation M) (b : Bool)
     (ω A F O : M.Domain) : Prop :=
   ∀ s, M.mem s O ↔ M.mem s F ∧ ∃ n, M.mem n ω ∧ Fn0_d n A s ∧ Gm_turn_d I b ω n
 
-noncomputable def Gm_strategy_d (I : kpair_convention_l.Interpretation M) (b : Bool)
+noncomputable defₛ Gm_strategy_d (I b)
     (ω A F σ : M.Domain) : Prop := ∃ O, Gm_turns_d I b ω A F O ∧ Fn0_d O A σ
 
 /-- 分离只读取有限历史的实际长度和回合，不涉及任何收益性质。 -/
-theoremₛ gm_turns_l (hZF : M.Models ZF) (b : Bool) (ω A F : M.Domain) :
+theoremₛ gm_turns_l (hZF : M.Models ZF) (b ω A F) :
     ∃ O, Gm_turns_d (kp_pair_l (ZF.modelsKP hZF)) b ω A F O := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ O, read := ⟪s ∈ F | ∃ n ∈ ω, Fn0_d(n, A, s) ∧ Gm_turn_d[b] (ω, n)⟫ using I
@@ -34,7 +34,7 @@ theoremₛ Gm_turns_d.restrict_l (hKP : M.Models KP)
     (turns : Gm_turns_d (kp_pair_l hKP) b ω A F O) (full : Fn0_d F A σ) :
     ∃ τ, Fn0_d O A τ ∧ M.IsRestrictionOf (kp_pair_l hKP) τ σ O := by
   obtain ⟨τ,read⟩ := res0_exists_l hKP σ O A
-  have cut := res0_restriction_l hKP full read
+  haveₛ cut := res0_restriction_l via []
   exact ⟨τ,fn0_of_function_l hKP (cut.isSetFunctionFromTo (fn0_function_l hKP full)
     (fun s hs => ((turns s).mp hs).1)),cut⟩
 
@@ -87,7 +87,7 @@ theoremₛ gm_ii_strategy_l (hZF) {ω A F : M.Domain} {P : M.Domain → Prop}
       ∀ f, Fn0_d ω A f → Gm_follows_d (kp_pair_l (ZF.modelsKP hZF)) false ω σ f → P f := by
   classical
   by_cases inhabited : ∃ a, M.mem a A
-  · obtain ⟨a,ha⟩ := inhabited
+  · obtainₛ a from inhabited
     obtain_dep ⟨σ,full,property⟩ := produce a ha
     obtain ⟨O,turns⟩ := gm_turns_l hZF false ω A F
     obtain_dep ⟨τ,fn,cut⟩ := turns.restrict_l (ZF.modelsKP hZF) full
@@ -126,7 +126,7 @@ theoremₛ Gm_strategy_d.totalize_l
       (hw : (M.mem h O ∧ Rd_entry_d h w σ) ∨ (¬ M.mem h O ∧ w = a)) : v = w := by
     rcases hv with ⟨hp, hv⟩ | ⟨hn, rfl⟩
     · rcases hw with ⟨_, hw⟩ | ⟨hn', _⟩
-      · exact (fn0_function_l (ZF.modelsKP hZF) part).1.2 h v w hv hw
+      · chaseₛ
       · exact (hn' hp).elim
     · rcases hw with ⟨hp, _⟩ | ⟨_, rfl⟩
       · exact (hn hp).elim
@@ -135,7 +135,7 @@ theoremₛ Gm_strategy_d.totalize_l
   case bound =>
     intro h v _ hv
     rcases hv with ⟨ho, hσ⟩ | ⟨_, rfl⟩
-    · exact (part.bound_l hσ).2
+    · chaseₛ
     · exact ha
   refine ⟨τ, by balance [fn0_of_function_l] , fun h v => ?_⟩
   exact graph h v
@@ -189,7 +189,7 @@ theoremₛ Gm_strategy_d.to_cg_win_l
         ⟨hsF, ⟨n, hn, by balance [fn0_of_function_l] , hown⟩⟩
       have hτ : Rd_entry_d s v τ := hg n hn hodd s cut v point
       chaseₛ
-    · chaseₛ
+    · balance via []
   intro hW
   exact (produce f input (follow_eq.mp follows)) ((payoff f).mp hW).2
 

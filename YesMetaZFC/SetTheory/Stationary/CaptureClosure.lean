@@ -58,14 +58,14 @@ theoremₛ cs_code_mem_l {v : Fin 4 → M.Domain} {r : M.Domain}
   obtain_dep ⟨elementary,count,hw,_,ha,_,table,_⟩ := state
   have sub := elementary.subset_l 𝕀
   have trans := ZF.h_transitive_l 𝕀 Z₀ hH
-  have hX := ZFC.h_small_closed_l 𝕀 hZFC hω regular above hH sub above count
+  haveₛ hX := ZFC.h_small_closed_l via []
   have hωH := sub ω hw
   have hd := trans ω hωH (v 0) table.1
   obtain_dep ⟨P,product,fn⟩ := table.2
   have hP := ZFC.h_product_l hZFC hω regular above hH hd hωH product
   have fnH : M.IsSetFunctionFromTo 𝕀 (v 3) P H :=
     ⟨fn.1,fn.2.1,fun p hp => (fn.2.2 p hp).imp fun y hy => ⟨sub y hy.1,hy.2⟩⟩
-  have hJ := ZFC.h_function_l hZFC hω regular above hH hP fnH
+  haveₛ hJ := ZFC.h_function_l via []
   obtain_dep ⟨q,pair₀,t,pair₁,u,pair₂,last⟩ := tuple
   have hu : M.mem u H := last ▸ hJ
   exact ZFC.h_kpair_l hZFC hω regular above hH pair₀ hd
@@ -96,9 +96,9 @@ theoremₛ cs_sequence_l
   obtain_dep ⟨T,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ η (X := Q) (Y := Q) (by
     intro r hr
     obtain_dep ⟨v,tuple,state⟩ := (code r).mp hr
-    obtain_dep ⟨w,state',link⟩ := cs_advance_l hZFC hω regular above hH limit rank fn ready select state
+    obtain_dep ⟨w,state',link⟩ := fillₛ cs_advance_l via [state]
     obtain_dep ⟨s,tuple'⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) w
-    exact ⟨s,(code s).mpr ⟨w,tuple',state'⟩,(edge r s).mpr ⟨v,w,tuple,tuple',link⟩⟩)
+    balance via [])
   obtain ⟨r₀,tuple₀⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) v₀
   obtain_dep ⟨g,graph,zero,next⟩ := ZFC.iterate_l 𝕀 Z₀ hω step ((code r₀).mpr ⟨v₀,tuple₀,initial⟩)
   refine_pack ⟨Q,g,r₀,tuple₀,graph,zero,fun _ _ h => (code _).mp (graph.output_mem_of_pairMember h),?_⟩
@@ -153,7 +153,7 @@ theoremₛ cs_union_l {ω V H F g Q} (hω : M.IsOmega ω)
       exact (run.keep_l 𝕀 Z₀ hω ij hr hs vr ws).2.1)
   refine_pack ⟨A,Y,union,fun X => (range X).trans ?_,elem,count⟩
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨i,r,v,hr,vr,rfl⟩
     exact ⟨i,(entry i (v 1)).mpr ⟨r,hr,v,vr,rfl⟩⟩
 
@@ -169,9 +169,9 @@ theoremₛ cs_close_l {ω χ H δ V A B F X a}
     ∃ Y, Bh_elem_d 𝕀 ω H Y ∧ M.CardinalLessOrEqual 𝕀 Y ω ∧ M.MemberSubset X Y ∧
       (∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X)) ∧
       ∀ D, M.mem D Y → M.MemberSubset D V → Ct_predense_d 𝕀 ω V D → Ch_capture_d D Y := by
-  obtain_dep ⟨o,v,empty,depth,hX,ha',initial⟩ := cs_start_l hZFC hω elementary small hw hF ha haV
+  obtain_dep ⟨o,v,empty,depth,hX,ha',initial⟩ := fillₛ cs_start_l via [elementary, hF, haV]
   obtain_dep ⟨Q,g,r₀,tuple₀,fn₀,zero,states,links⟩ :=
-    cs_sequence_l hZFC hω regular above hH limit rank fn ready select initial
+    (fillₛ cs_sequence_l via [])
   have run : Cs_run_d 𝕀 ω V H F g Q := ⟨fn₀,states,links,by
     intro i r w hi hr pack
     have eq := Z₀.1.eq_of_same_members i o (fun x => ⟨fun h => (hi x h).elim,fun h => (empty x h).elim⟩)
@@ -186,7 +186,7 @@ theoremₛ cs_close_l {ω χ H δ V A B F X a}
   obtain_dep ⟨W,hW,hDW⟩ := (union D).mp hDY
   obtain_dep ⟨i,r,v,hr,pack,rfl⟩ := (read W).mp hW
   obtain_dep ⟨_,_,j,_,t,_,w,_,_,_,_,ht,_,tw,done⟩ := run.hit_l 𝕀 Z₀ hω hr pack hDW hDV dense
-  obtain_dep ⟨into,trace⟩ := run.protect_l 𝕀 Z₀ hω union read ht tw
+  obtain_dep ⟨into,trace⟩ := fillₛ run.protect_l via [Z₀]
   obtain_dep ⟨b,hbD,hbW,_,bound,s,hs,hit⟩ := done
   exact_pack ⟨b,hbD,into b hbW,s,hs,fun x hx => into x (hit.1 x hx),hit.2.1,
     fun z hz x hx hxY => hit.2.2 z hz x hx ((trace x (bound z hz x hx)).mp hxY)⟩

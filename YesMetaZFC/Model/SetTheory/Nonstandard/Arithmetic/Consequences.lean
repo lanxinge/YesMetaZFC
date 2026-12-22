@@ -10,7 +10,7 @@ local_alias "σ₀" => Logic.Arithmetic.signature_m
 variable {A : Structure.{0,0,0,u} σ₀}
 
 /-- 这里的算术后果是纯 ZFC 对真正相对化公式的推导。 -/
-noncomputable def consequences_m : Theory σ₀ := fun φ => Derives PureModel.theory [] (pure_form_m φ)
+noncomputable def consequences_m : Theory σ₀ := fun φ => ⊢ₘ[PureModel.theory] (pure_form_m φ)
 
 theoremₛ pure_models_consequences_m {M : Structure.{0,0,0,u} ℒ}
     (h : Theory.Models M PureModel.theory) :
@@ -64,7 +64,7 @@ theoremₛ exists_elem_equiv_m (hA) :
     have hΔ' := (Formula.satisfies_conjunctionList_iff Env.empty Δ).mp hφ
     exact p.derivation.semantically_entails M (fun ψ hp => (hs ψ hp).elim (hM ψ)
       (fun ⟨χ, hm, e⟩ => e.symm ▸ (pure_sentence_sat_m hM χ).mpr (hΔ' χ hm)))
-  obtain ⟨M, hM⟩ := (Completeness.consistent_iff_exists_model PureRosserSchedule.target).mp hc
+  obtainₛ M from (Completeness.consistent_iff_exists_model PureRosserSchedule.target).mp hc
   let h : Theory.Models M PureModel.theory := fun ψ hp => hM ψ (Or.inl hp)
   have transfer (φ : Sentence σ₀) (t : φ.TrueIn A) :
       φ.TrueIn (reduct_m (PureZFCModels.models h)) :=

@@ -36,27 +36,24 @@ theoremₛ ja_cofinal_injection_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ
     (gy : M.mem g Y) (fn : M.IsSetFunction I g) (un : Ra_unbounded_d κ θ g) :
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f θ κ := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ co_inj0_m .newest (.bound 2) (.bound 1)
+    code := closedₛ set! (X f W) ⟪⌜co_inj0_m⌝ₚ(X, W, f)⟫
     delta0 := deltaₛ co_inj0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
   have sat f ξ : φ.toBinarySchema.denote ρ f ξ ↔ Co_inj0_d ξ κ f := readₛ co_inj0_sat_l Z.1 ..
   obtain_dep ⟨F,fy,fF,row⟩ := ja_uniform_l Z ob ly ty xy φ ρ (fun _ => ky)
     (fun ξ hξ => (small ξ hξ).imp fun f a => ⟨a.1,(sat f ξ).mpr a.2⟩)
   have at' ξ f (e : Rd_entry_d ξ f F) := (co_inj0_iff_l k).mp ((sat f ξ).mp (row ξ f e))
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l Z hw ob ly lim ky
+  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
   have pair : Ra_pairing_d k κ Q h := ⟨sq,inj⟩
   let ψ : Delta0BinarySchema 7 := {
-    code := closedₛ ra_cf_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 1) .newest
+    code := closedₛ set! (x r κ θ X g F Q h) ⟪⌜ra_cf_label_m⌝ₚ(κ, θ, X, g, F, Q, h, r, x)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (ra_label_delta_l ..))))))) }
   let σ : Env M 7 := ⟨fun i => [κ,θ,X,g,F,Q,h].get i,fun _ => κ⟩
   have read r x : ψ.toBinarySchema.denote σ r x ↔ Ra_cf_label_d κ θ X g F Q h r x :=
     readₛ ra_cf_label_sat_l Z.1 ..
-  obtain_dep ⟨H,hy',fh,out⟩ := ja_uniform_l Z ob ly ty ky ψ σ
-    (Fin.cases ky (Fin.cases ty (Fin.cases xy (Fin.cases gy (Fin.cases fy
-      (Fin.cases qy (Fin.cases hy (fun i => i.elim0)))))))) (by
+  obtain_dep ⟨H,hy',fh,out⟩ := ja_uniform_l Z ob ly ty ky ψ σ (by rowₛ) (by
       intro x xt
       obtain_dep ⟨i,ik,ξ,hξ,ig,hx⟩ := un x xt
       obtain_dep ⟨f,fx,ξf⟩ := fF.2.1 ξ hξ
@@ -70,7 +67,7 @@ theoremₛ ja_cofinal_injection_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ
   obtain ⟨rfl,rfl⟩ := pair.label_inj_l p q
   obtain rfl := fn.2 i ξ η ig ig'
   obtain rfl := (fn0_function_l k fF).1.2 ξ f f' ξf ηf
-  exact (at' ξ f ξf).2 x y j xj yj
+  balance [at']
 
 include Z in
 /-- 传递封套截出的序数部，已严格高过同层图中的每个序数值。 -/
@@ -85,10 +82,10 @@ theoremₛ ja_graph_bound_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (ht : R
   exact ⟨d,(ht d).mpr ⟨dx,od⟩,fun _ ξ e o => (ord ξ).mpr ⟨(rd_entry_transitive_l tr gt e).2,o⟩⟩
 
 /-- 尚未增加 κ 子集的层中，任何 κ 上的部分函数在旧高度内的输出都有严格上界。 -/
-theoremₛ Ra_power_cut_d.bounded_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
-    (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (lim : M.IsLimitOrdinal θ) (ht : Ra_height_d θ X)
-    (kt : M.mem κ θ) (small : Ra_local_size_d κ θ X)
-    (s : Ra_power_cut_d A a X κ c U) (gu : M.mem g U) (fn : M.IsSetFunction I g) :
+theoremₛ Ra_power_cut_d.bounded_l (hw) (lk : M.IsLimitOrdinal κ)
+    (oa lx) (lim : M.IsLimitOrdinal θ) (ht)
+    (kt : M.mem κ θ) (small)
+    (s : Ra_power_cut_d A a X κ c U) (gu : M.mem g U) (fn) :
     ∃ b, M.mem b θ ∧ ∀ i ξ, M.mem i κ → M.mem ξ θ → Rd_entry_d i ξ g → M.mem ξ b := by
   have no (un : Ra_unbounded_d κ θ g) : False := by
     rcases KP.ordinal_trichotomy_l k oa s.ordinal with eq | ac | ca
@@ -101,9 +98,9 @@ theoremₛ Ra_power_cut_d.bounded_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal �
       have ku := ja_value_trans_l K s.level X xu κ ((ht κ).mp kt).1
       obtain_dep ⟨δ,du,ord⟩ := ja_ordinal_part_l Z s.ordinal s.level xu
       have tu : M.mem θ U := Z.1.eq_of_same_members δ θ (fun x => (ord x).trans (ht x).symm) ▸ du
-      obtain_dep ⟨f,fu,inj⟩ := ja_cofinal_injection_l Z hw lk s.ordinal s.level ku tu xu small gu fn un
+      obtain_dep ⟨f,fu,inj⟩ := fillₛ ja_cofinal_injection_l via [s.ordinal, s.level]
       obtain_dep ⟨r,ru,rf,onto,_⟩ := ja_retract_l Z s.ordinal s.level ku tu lim.2.1 fu inj
-      exact s.no_collapse_l Z hw oa lx lim ht kt ru rf onto
+      balance [s.no_collapse_l]
     · exact KP.mem_irrefl_d k c (s.above c ca)
   apply Classical.byContradiction
   intro bad

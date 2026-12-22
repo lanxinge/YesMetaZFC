@@ -37,8 +37,8 @@ theoremₛ FormulaClosure.truth
     P depth (quote_hilbert (.truth : Formula σ [] [])) := by
   exact C.universal depth _
     (C.equality (free := [])
-      (.bvar (.here : Variable [QuotationNumbering.objectSort] QuotationNumbering.objectSort))
-      (.bvar .here) (depth + 1) (Nat.succ_le_succ (Nat.zero_le depth)))
+      bₘ[(.here : Variable [QuotationNumbering.objectSort] QuotationNumbering.objectSort)]
+      bₘ[.here] (depth + 1) (Nat.succ_le_succ (Nat.zero_le depth)))
 
 /-- 识别与伴随不变量共用这一归纳，无须为每个目标复制整棵公式递归。 -/
 theoremₛ FormulaClosure.quote_hilbert

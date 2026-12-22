@@ -56,7 +56,7 @@ theoremₛ ordinalAddition_empty_left
         · obtain_dep ⟨previous, hPreviousValue, hSumSuccessor⟩ :=
             (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hSum
           have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-          obtain rfl := hPrevious predecessor hPredecessorMem previous predecessor hPreviousValue (hId predecessor)
+          obtain rfl := fillₛ hPrevious via [hId predecessor]
           balance [Eq.trans, Structure.SuccessorOf.eq, hZF.1]
         · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hSum
           have hSumEq : sum = α := by
@@ -65,17 +65,17 @@ theoremₛ ordinalAddition_empty_left
             refine ⟨fun hValue => ?_, fun hValue => ?_⟩
             · obtain_dep ⟨rangeValue, hRangeValue, hValueRange⟩ := (hUnion value).mp hValue
               obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
-              obtain rfl := hPrevious index hIndex rangeValue index hIndexValue (hId index)
+              obtain rfl := fillₛ hPrevious via [hId index]
               balance [hLimit.1.transitive]
             · obtain_dep ⟨larger, hLarger, hValueLarger⟩ := hLimit.2.2 value hValue
               obtain_dep ⟨largerValue, hLargerValue, _⟩ :=
                 ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
-              obtain rfl := hPrevious larger hLarger largerValue larger hLargerValue (hId larger)
+              obtain rfl := fillₛ hPrevious via [hId larger]
               exact (hUnion value).mpr ⟨largerValue, (hRange largerValue).mpr ⟨largerValue, hLarger, hLargerValue⟩, hValueLarger⟩
           balance [hSumEq.trans])
   intro right hRight sum hSum
   rw [hRelation] at hAgreement
-  exact hAgreement right hRight sum right hSum (hId right)
+  balance [hAgreement, hId]
 /-- 乘以序数一保持原序数。 -/
 theoremₛ ordinalMultiplication_one_right
     .. (hZF)

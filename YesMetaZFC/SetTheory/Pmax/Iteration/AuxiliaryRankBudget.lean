@@ -43,10 +43,10 @@ theoremₛ il_archive_budget_image_l (kp) (Z : N.Models ZF) (wf : WellFounded M.
   have ord {x} (ox : M.IsOrdinal x) : N.IsOrdinal (e x) :=
     image_ordinal_l e ei full kp.1 (fun _ h => KP.mem_minimal_exists_d kn h) ox
   have lim {x} (ox : M.IsLimitOrdinal x) : N.IsLimitOrdinal (e x) := by
-    obtain ⟨y,hy⟩ := ox.2.1
+    obtainₛ y from ox.2.1
     refine ⟨ord ox.1,⟨e y,mem.mpr hy⟩,?_⟩
     intro y hy
-    chaseₛ [ox.2]
+    balance via [ox.2]
   have place (x : M.Domain) : ∀ ξ, M.mem x T → Rd_entry_d x ξ F →
       ∀ B, V_d I (e ξ) B → N.MemberSubset (e x) B := by
     induction x using wf.induction with
@@ -54,14 +54,14 @@ theoremₛ il_archive_budget_image_l (kp) (Z : N.Models ZF) (wf : WellFounded M.
       intro ξ xT xξ B rank y hy
       obtain ⟨a,ax,rfl⟩ := (full x y).mp hy
       have aT := tr x xT a ax
-      obtain_dep ⟨ζ,ζβ,aζ⟩ := fn.2.1 a aT
-      have ζξ := lower a aT x xT ζ ζβ ξ (fn.bound_l xξ).2 ax aζ xξ
+      chaseₛ [fn] at a as ⟨ζ,ζβ,aζ⟩
+      haveₛ ζξ := lower via [(fn.bound_l xξ).2]
       obtain ⟨C,rankC⟩ := ZF.v_exists_l I Z (ord (oβ.mem ζβ))
       exact (ZF.v_unfold_l I Z rank (e a)).mpr ⟨e ζ,C,mem.mpr ζξ,rankC,by balance [ih]⟩
   obtain ⟨V,rV⟩ := ZF.v_exists_l I Z (ord oν.1)
   obtain ⟨U,rU⟩ := ZF.v_exists_l I Z (ord oμ.1)
   obtain ⟨W,rW⟩ := ZF.v_exists_l I Z (ord oθ.1)
-  obtain_dep ⟨ξ,ξβ,aξ⟩ := fn.2.1 A aT
+  chaseₛ [fn] at A as ⟨ξ,ξβ,aξ⟩
   obtain ⟨B,rB⟩ := ZF.v_exists_l I Z (ord (oβ.mem ξβ))
   have aV := (ZF.v_unfold_l I Z rV (e A)).mpr
     ⟨e ξ,B,mem.mpr (oν.1.transitive β βν ξ ξβ),rB,by balance [place]⟩

@@ -32,13 +32,13 @@ theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
       ∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ G, hG := ⟪κ ⟶ κ⟫ using I
+  letₛ G := ⟪κ ⟶ κ⟫ using I
   have space g : M.mem g G ↔ Fn0_d κ κ g := (hG g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
   obtain_dep ⟨id, hid, value⟩ := fn0_identity_l (ZF.modelsKP hZF) κ
   have nonconst : ¬ Nm_const_d κ U id := by
     rintro ⟨β, hβ, A, hAU, hA⟩
-    obtainₛ s, hs := ⟪{β}⟫
+    letₛ s := ⟪{β}⟫
     exact hn β s hs (hU.2.2.1 A s hAU
       (fun x hx => (hs x).mpr ((value x β).mp (hA x hx)).2)
       (fun x hx => (hs x).mp hx ▸ hβ))
@@ -54,7 +54,7 @@ theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
       apply (model.relation f g B D hf hg).mpr
       obtain_dep ⟨A, hAU, ha⟩ := ((relation f g).mp hfg).2.2
       refine ⟨A, hAU, fun i hi => ?_⟩
-      chaseₛ)
+      balance via [])
   obtainₛ B, candidate := ⟪g ∈ G | ¬ Nm_const_d(κ, U, g)⟫
   -- 非恒值函数形成内部集合，且恒等图属于它；因此可合法使用内部最小元性质。
   obtain_dep ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
@@ -73,16 +73,16 @@ theoremₛ nm_min_normal_l (hZF) {κ U f V}
     (push : Ed_push_d κ κ U f V) : Nm_normal_d κ V := by
   intro A r hAV hr regressive
   obtain_dep ⟨hAκ, P, hPU, hP⟩ := (push A).mp hAV
-  obtain_dep ⟨g, hg⟩ := cp0_exists_l (ZF.modelsKP hZF) hf hr
+  obtainₛ g from cp0_exists_l (ZF.modelsKP hZF) hf hr
   have lower : Nm_less_d κ U g f := by
     refine ⟨P, hPU, fun i hi => ?_⟩
     obtain_dep ⟨hiκ, x, hxA, hix⟩ := (hP i).mp hi
-    obtain_dep ⟨y, hyκ, hxy⟩ := hr.2.1 x (hAκ x hxA)
+    chaseₛ [hr] at x as ⟨y, hyκ, hxy⟩
     exact_pack ⟨y, hyκ, x, hAκ x hxA, (hg.value_l hf hr hix).mpr hxy, hix,
       regressive x y hxA hxy⟩
   obtain_dep ⟨β, hβ, B, hBU, constant⟩ := minimal g hg.1 lower
   obtainₛ C, fiber := ⟪x ∈ A | rd_entry0_sat_l(x, β, r)⟫
-  obtain_dep ⟨D, hD⟩ := ed_pull_l hZF κ f C
+  obtainₛ D from ed_pull_l hZF κ f C
   obtain_dep ⟨E, hEU, hEB, hEP⟩ := hU.2.2.2 B P hBU hPU
   refine ⟨β, C, hβ, (push.member_l hZF.1 (fun x hx => hAκ x ((fiber x).mp hx).1) hD).mpr
     (hU.2.2.1 E D hEU ?_ (fun x hx => ((hD x).mp hx).1)), fiber⟩
@@ -96,13 +96,13 @@ theoremₛ nm_push_nonprincipal_l ..
     (hV : FilterZF.Maximal_d (ℳ := M) κ V) (push)
     (nonconst : ¬ Nm_const_d κ U f) : Ed_nonprincipal_d V := by
   intro β s hs hSV
-  obtain_dep ⟨x, hx⟩ := hV.2.1 s hSV
+  obtainₛ x from hV.2.1 s hSV
   have hβκ : M.mem β κ := (hs x).mp hx ▸ hV.1.1 s hSV x hx
   obtain_dep ⟨_, B, hBU, hB⟩ := (push s).mp hSV
   apply nonconst
   refine ⟨β, hβκ, B, hBU, fun i hi => ?_⟩
   obtain_dep ⟨_, y, hy, hiy⟩ := (hB i).mp hi
-  exact (hs y).mp hy ▸ hiy
+  balance [hs]
 
 /-- 保留原测度、最小代表和完整推前方程的正规化定理。 -/
 theoremₛ nm_normalize_l (hZF) {ω κ U} (hω hDC) (hωκ : M.mem ω κ)
@@ -128,7 +128,7 @@ theoremₛ measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Inter
       Ed_nonprincipal_d V ∧ Ed_complete_d κ κ V ∧ Nm_normal_d κ V := by
   obtain_dep ⟨_, ω, U, hω, hωκ, hU, hn, hc⟩ := hm
   obtain_dep ⟨f, V, proof⟩ := nm_normalize_l (ZFDC.models_zf_l hM) hω (ZFDC.dc_l hM hω) hωκ hU hn hc
-  exact_pack ⟨ω, U, f, V, hω, hωκ, hU, hn, hc, proof⟩
+  balance via []
 
 /-- 上方可测基数的直接消费接口；超滤、非主、完备、正规均属于同一个 U。 -/
 theoremₛ measurable_normal_l .. (I hM) (hm) :

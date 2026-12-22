@@ -54,7 +54,7 @@ theoremₛ il_history_arrows_collect_l {ω L C α T Q G}
     obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     obtain_dep ⟨d,Y,V,jd,dst⟩ := diag.model_l Z jα
     obtain_dep ⟨f,rf⟩ := (diag.map_domain r).mp rT
-    have map := diag.elementary i j f c X R d Y V ⟨r,rᵢ,rf⟩ ic jd src dst
+    haveₛ map := diag.elementary .. ⟨r,rᵢ,rf⟩ ic jd src dst
     obtain_dep ⟨J,K,F,U,test⟩ := smap_chart_exists_l Z hw (L := L) codes src dst map
     let w : Fin 13 → M.Domain := fun k => [i,j,c,X,R,d,Y,V,f,J,K,F,U].get k
     obtain_dep ⟨p,tuple⟩ := rt_tuple_exists_l kp w
@@ -70,7 +70,7 @@ theoremₛ il_history_arrows_collect_l {ω L C α T Q G}
   have read i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
   obtainₛ W, ran := ⟪ranₛ(A)⟫
   have fs : M.IsSetFunctionFromTo I A T W := ⟨fn.1,fn.2.1,fun r rT => by
-    obtain_dep ⟨p,_,rp⟩ := fn.2.2 r rT
+    chaseₛ [fn] at r as ⟨p,_,rp⟩
     exact ⟨p,(ran p).mpr ⟨r,rp⟩,rp⟩⟩
   refine ⟨W,A,ran,fs,fun S tr inc => ⟨fn0_of_function_l kp fs,inc,fun r _ p pW rp => ?_⟩⟩
   obtain_dep ⟨S₀,i,_,j,_,c,_,X,_,R,_,d,_,Y,_,V,_,f,_,J,_,K,_,F,_,U,_,tuple,rest⟩ := (read r p rp)
@@ -90,11 +90,11 @@ theoremₛ il_history_arrows0_l {ω L C α T Q G}
     obtain_dep ⟨i,j,p⟩ := diag.order.relation r rT
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,p,rT⟩
     exact (pair r).mpr ⟨i,iα,j,jα,p⟩)
-  obtain_dep ⟨u,inj⟩ := ZF.countable_product_l I Z hw sizeα sizeα pair
-  have small := ZF.exists_compositionInjection Z I sub inj
+  obtain_dep ⟨u,inj⟩ := fillₛ ZF.countable_product_l via [Z]
+  haveₛ small := ZF.exists_compositionInjection via [Z]
   have count := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) small fs
-    (fun p pW => ((ran p).mp pW).imp fun r rp => ⟨fs.input_mem_of_pairMember rp,rp⟩)
-  exact ⟨W,A,ran,count,check⟩
+    (fun p pW => ((ran p).mp pW).imp fun r rp => ⟨by chaseₛ,rp⟩)
+  balance via []
 
 variable (Z₀ : M.Models ZF)
 local_alias "K₀" => ZF.modelsKP Z₀
@@ -112,7 +112,7 @@ theoremₛ Il_history_arrows0_d.read_l {S ω P L C α T Q G W A}
   intro i j f c X R d Y V hf ic jd src dst
   obtain_dep ⟨r,pair,rf⟩ := hf
   have rT := (dom r).mpr ⟨f,rf⟩
-  obtain_dep ⟨p,pW,rp⟩ := h.1.2.1 r rT
+  chaseₛ [h.1] at r as ⟨p,pW,rp⟩
   obtain_dep ⟨i',_,j',_,c',_,X',_,R',_,d',_,Y',_,V',_,f',_,J,_,K,_,F,_,U,_,_,_,_,pair',ic',jd',src',dst',rf',test⟩ :=
     h.2.2 r rT p pW rp
   obtain_dep ⟨ei,ej⟩ := kpair_injective_l M pair' pair

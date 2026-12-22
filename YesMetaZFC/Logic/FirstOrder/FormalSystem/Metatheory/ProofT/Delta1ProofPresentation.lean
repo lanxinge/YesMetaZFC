@@ -57,20 +57,20 @@ namespace Delta1ProofPresentation
 
 variable {Traw Thilbert : SetTheory}
 
-noncomputable def condition
+noncomputable defₛ condition
     (P : Delta1ProofPresentation Traw Thilbert) :
     FormulaTemplate.Binary :=
   P.graph.condition
 
-noncomputable def code
-    (P : Delta1ProofPresentation Traw Thilbert)
+noncomputable defₛ code
+    (P)
     (proofCode : Nat) (formula : SetSentence) : SetSentence :=
   P.graph.condition
     (numₘ(proofCode))
     (IntrinsicQuotation.quote formula)
 
 theoremₛ checked_true_of_derives
-    (P : Delta1ProofPresentation Traw Thilbert)
+    (P)
     {formula : SetSentence}
     (hDerives : Derives Thilbert [] formula) :
     ∃ proofCode, P.checked proofCode formula = true :=
@@ -80,7 +80,7 @@ theoremₛ sound
     (P)
     {proofCode} {formula}
     (hChecked : P.checked proofCode formula = true) :
-    Derives Thilbert [] formula :=
+    ⊢ₘ[Thilbert] formula :=
   P.checked_sound hChecked
 
 theoremₛ complete
@@ -94,7 +94,7 @@ theoremₛ realize
     (P)
     ..
     (hDerives) :
-    ∃ proofCode, Derives Traw [] (P.code proofCode formula) := by
+    ∃ proofCode, ⊢ₘ[Traw] (P.code proofCode formula) := by
   rcases P.checked_complete hDerives with ⟨proofCode, hChecked⟩
   exact ⟨proofCode, P.condition_positive hChecked⟩
 
@@ -102,7 +102,7 @@ theoremₛ reject
     (P)
     {proofCode} {formula}
     (hChecked : P.checked proofCode formula = false) :
-    Derives Traw [] (¬ₘ P.code proofCode formula) :=
+    ⊢ₘ[Traw] (¬ₘ P.code proofCode formula) :=
   P.condition_negative hChecked
 
 end Delta1ProofPresentation

@@ -32,7 +32,7 @@ theoremₛ Rg_d.range_l {ω X N e f v : M.Domain} (h : Rg_d e f v)
     (fe : Fn0_d ω N e) (ff : Fn0_d ω X f) (fv : Fn0_d ω ω v) : Fn0_d ω N f := by
   apply ff.retarget_l
   intro i x ix
-  obtain_dep ⟨k,_,ik⟩ := fv.2.1 i (ff.bound_l ix).1
+  chaseₛ [fv] at i as ⟨k,_,ik⟩
   exact (fe.bound_l (h i k x ik ix)).2
 
 variable (hZF : M.Models ZF)

@@ -10,30 +10,27 @@ namespace WellFounded
 namespace Recursion
 universe u v
 /-- `current` 的所有 `E`-前驱组成的索引类型。 -/
-noncomputable def Predecessor {P : Type u} (E : P → P → Prop) (current : P) : Type u :=
+noncomputable defₛ Predecessor {P : Type u} (E : P → P → Prop) (current : P) : Type u :=
   {predecessor // E predecessor current}
 /-- 将一个全域函数限制到 `current` 的所有前驱。 -/
-noncomputable def restrict {P : Type u} {E : P → P → Prop}
-    {C : P → Sort v} (solution : ∀ current, C current) (current : P) :
+noncomputable defₛ restrict {P : Type u} {E : P → P → Prop}
+    {C : P → Sort v} (solution : ∀ current, C current) (current) :
     ∀ predecessor : Predecessor E current, C predecessor.1 :=
   fun predecessor => solution predecessor.1
 /-- `solution` 满足由 `step` 指定的良基递归方程。 -/
-noncomputable def SatisfiesEquation {P : Type u} {E : P → P → Prop}
+noncomputable defₛ SatisfiesEquation {P : Type u} {E : P → P → Prop}
     {C : P → Sort v} (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current) (solution : ∀ current, C current) : Prop :=
+        C current) (solution) : Prop :=
   ∀ current,
     solution current =
       step current (fun predecessor _ => solution predecessor)
 /-- 良基递归方程的规范解。 -/
-noncomputable def solve {P : Type u} {E : P → P → Prop}
-    {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current) :
+noncomputable defₛ solve .. (hE : _root_.WellFounded E) (step) :
     ∀ current, C current :=
   hE.fix step
 /-- 规范解满足对应的递归方程。 -/
 theoremₛ solve_satisfiesEquation {P : Type u}
-    {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current) :
+    {E : P → P → Prop} {C : P → Sort v} (hE step) :
     SatisfiesEquation step (solve hE step) := by
   intro current
   balance [hE.fix_eq]
@@ -70,17 +67,16 @@ theoremₛ existsUnique_of_hasMinimalElements
           other = solution :=
   existsUnique (wf_of_min_exists_l hE) step
 /-- 把消费前驱限制函数的算子转成 Lean 核心良基递归所需的一步算子。 -/
-noncomputable def restrictionStep {P : Type u} {E : P → P → Prop}
+noncomputable defₛ restrictionStep {P : Type u} {E : P → P → Prop}
     {C : P → Sort v} (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) (current : P) (previous : ∀ predecessor,
+        C current) (current) (previous : ∀ predecessor,
       E predecessor current → C predecessor) :
     C current :=
   G current fun predecessor =>
     previous predecessor.1 predecessor.2
 /-- `solution` 在每一点由 `G` 作用于其前驱限制得到。 -/
-noncomputable def SatisfiesRestrictionEquation
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) (solution : ∀ current, C current) : Prop :=
+noncomputable defₛ SatisfiesRestrictionEquation
+    .. (G solution) : Prop :=
   ∀ current,
     solution current =
       G current (restrict solution current)
@@ -94,15 +90,13 @@ theoremₛ satisfiesRestrictionEquation_iff
       SatisfiesEquation (restrictionStep G) solution :=
   Iff.rfl
 /-- 前驱限制型良基递归的规范解。 -/
-noncomputable def solveRestriction
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) :
+noncomputable defₛ solveRestriction
+    .. (hE : _root_.WellFounded E) (G) :
     ∀ current, C current :=
   solve hE (restrictionStep G)
 /-- 规范解满足前驱限制型递归方程。 -/
 theoremₛ solveRestriction_satisfiesEquation
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) :
+    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE G) :
     SatisfiesRestrictionEquation G (solveRestriction hE G) :=
   satisfiesRestrictionEquation_iff.mpr <|
     solve_satisfiesEquation hE (restrictionStep G)

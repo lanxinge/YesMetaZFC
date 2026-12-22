@@ -25,12 +25,12 @@ set_predicate Cantor_d / cantor_m (ω C) in M using I :=
 @[simp] theoremₛ baire_free_l {d} (ω B : Term d)
     (hω : ω.freeSupport = []) (hB : B.freeSupport = []) :
     (baire_m (𝒞 := 𝒞) ω B).FreeClosed := by
-  simp -implicitDefEqProofs [baire_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hB]
+  closedₛ [baire_m, Formula.isFunctionSpace, hω, hB]
 
 @[simp] theoremₛ cantor_free_l .. (ω C : Term d)
     (hω) (hC : C.freeSupport = []) :
     (cantor_m (𝒞 := 𝒞) ω C).FreeClosed := by
-  simp -implicitDefEqProofs [cantor_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hC]
+  closedₛ [cantor_m, Formula.isFunctionSpace, hω, hC]
 
 /-- 固定定义域和字母表的内部函数空间唯一。 -/
 theoremₛ ds_space_unique_l (hE : Extensional M) {D X B C}
@@ -97,12 +97,12 @@ theoremₛ cantor_subset_baire_l (hZF : M.Models ZF) {ω B C}
   exact ds_space_mono_l I (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD)) hC hB.2
 
 theoremₛ baire_exists_l (hZF) .. (hω) : ∃ B, Baire_d I ω B := by
-  obtainₛ B, hB := ⟪ω ⟶ ω⟫ using I
-  exact ⟨B, hω, hB⟩
+  letₛ B := ⟪ω ⟶ ω⟫ using I
+  balance via []
 
 theoremₛ cantor_exists_l (hZF) .. (hω) : ∃ C, Cantor_d I ω C := by
-  obtain ⟨D, hD⟩ := KP.exists_ordinalTwo (ZF.modelsKP hZF)
-  obtainₛ C, hC := ⟪ω ⟶ D⟫ using I
+  obtainₛ D from KP.exists_ordinalTwo (ZF.modelsKP hZF)
+  letₛ C := ⟪ω ⟶ D⟫ using I
   exact ⟨C, hω, D, hD, hC⟩
 
 /-- 同时构造两个空间及各自可数的全部内部有限列，调用者无需提供空间实例。 -/
@@ -110,13 +110,13 @@ theoremₛ ds_spaces_l (hZF) : ∃ ω D B C S T,
     Baire_d I ω B ∧ M.IsOrdinalTwo D ∧ M.IsFunctionSpace I C ω D ∧
     Fseq_space_d I ω ω S ∧ M.CardinalLessOrEqual I S ω ∧
     Fseq_space_d I ω D T ∧ M.CardinalLessOrEqual I T ω := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtain ⟨D, hD⟩ := KP.exists_ordinalTwo (ZF.modelsKP hZF)
-  obtain ⟨B, hB⟩ := baire_exists_l I hZF hω
-  obtainₛ C, hC := ⟪ω ⟶ D⟫ using I
-  obtainₛ e, he := ⟪idₛ(ω)⟫ using I
+  letₛ ω := ⟪ωₛ[M]⟫
+  obtainₛ D from KP.exists_ordinalTwo (ZF.modelsKP hZF)
+  obtainₛ B from baire_exists_l I hZF hω
+  letₛ C := ⟪ω ⟶ D⟫ using I
+  letₛ e := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨S, hS, hs⟩ := ZF.fseq_countable_space_l I hZF hω ⟨e, he.1⟩
-  obtainₛ f, hf := ⟪D ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
+  letₛ f := ⟪D ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
   balance via [ZF.fseq_countable_space_l I hZF hω ⟨f, hf⟩]
 
 end YesMetaZFC.SetTheory.Descriptive

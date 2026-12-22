@@ -83,7 +83,7 @@ theoremₛ Dj_core_d.small_card_l (cy : Dj_core_d k ω Y) (om : M.IsOrdinal μ)
     intro bad
     have sub : M.MemberSubset μ r.val := by
       rcases KP.ordinal_trichotomy_l k om or' with eq | lt | gt
-      · exact eq ▸ fun _ h => h
+      · balance [eq]
       · exact or'.transitive μ lt
       · exact (bad gt).elim
     obtainₛ _,inc := ⟪μ ↪ r.val⟫ using I via sub

@@ -34,7 +34,7 @@ theoremₛ Tg_request_state_d.play_value_l (hKP : M.Models KP)
   have same : x = x' := Tg_play_d.native_entry_eq_l I nx en ⟨C,request.context.member⟩ fs.transitive nc J ρ issued
     ((eq 4).symm ▸ (eq 3).symm ▸ (eq 20).symm ▸ play)
     ((eq 4).symm ▸ (eq 3).symm ▸ (eq 20).symm ▸ played) value val
-  exact same.symm ▸ image
+  balance [same.symm]
 
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)

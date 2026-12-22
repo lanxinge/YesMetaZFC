@@ -33,7 +33,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
   obtainₛ H', sep := ⟪y ∈ Y | ∃ x ∈ H, rd_entry0_sat_l(x, y, π)⟫
   have values y : M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π :=
     (sep y).trans
-    ⟨And.right,fun ⟨x,hx,xy⟩ => ⟨bij.1.1.output_mem_of_pairMember xy,x,hx,xy⟩⟩
+    ⟨And.right,fun ⟨x,hx,xy⟩ => ⟨by chaseₛ,x,hx,xy⟩⟩
   have paired x y (xy : Rd_entry_d x y π) : M.mem x H ↔ M.mem y H' :=
     ⟨fun h => (values y).mpr ⟨x,h,xy⟩,fun h => by
       chaseₛ⟩
@@ -48,14 +48,14 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
       obtain_dep ⟨w,hw,wz⟩ := bij.2 z.val z.property
       exact (mem (a := ⟨w,hw⟩) wz by₀).mp (h ⟨w,hw⟩ ((mem (a := ⟨w,hw⟩) wz ax).mpr zx))
     · intro h w wa
-      obtain_dep ⟨z,hz,wz⟩ := bij.1.1.2.2 w.val w.property
+      chaseₛ [bij, w.property] at w.val as ⟨z,hz,wz⟩
       exact (mem (x := ⟨z,hz⟩) wz by₀).mpr (h ⟨z,hz⟩ ((mem (x := ⟨z,hz⟩) wz ax).mp wa))
   have condition (a : L.Domain) (x : K.Domain) (ax : Rd_entry_d a.val x.val π) : L.mem a q ↔ K.mem x q' :=
     (pos a).trans ((and_congr (sub (a := a) (x := x)
-      (b := ⟨κ,bij.1.1.input_mem_of_pairMember k⟩) (y := ⟨ζ,bij.1.1.output_mem_of_pairMember k⟩) ax k)
-      (not_congr (mem (a := a) (x := x) (b := ⟨J,bij.1.1.input_mem_of_pairMember jj⟩)
-        (y := ⟨J',bij.1.1.output_mem_of_pairMember jj⟩) ax jj))).trans (pos' x).symm)
-  obtain_dep ⟨r,hr,qr⟩ := bij.1.1.2.2 q.val q.property
+      (b := ⟨κ,by chaseₛ⟩) (y := ⟨ζ,by chaseₛ⟩) ax k)
+      (not_congr (mem (a := a) (x := x) (b := ⟨J,by chaseₛ⟩)
+        (y := ⟨J',by chaseₛ⟩) ax jj))).trans (pos' x).symm)
+  chaseₛ [bij, q.property] at q.val as ⟨r,hr,qr⟩
   have qeq : r = q'.val := ext r hr q'.val q'.property (fun y hy => by
     obtain_dep ⟨x,hx,xy⟩ := bij.2 y hy
     exact (mem (a := ⟨x,hx⟩) (x := ⟨y,hy⟩) (y := ⟨r,hr⟩) xy qr).symm.trans (condition ⟨x,hx⟩ ⟨y,hy⟩ xy))
@@ -74,8 +74,8 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
     obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
     let p : L.Domain := ⟨a,hX a ha⟩
     exact ⟨(condition p x ax).mp (G.proper p ha).1,(nz p x ax).mp (G.proper p ha).2⟩
-  · obtain_dep ⟨a,ha⟩ := G.inhabited
-    obtain_dep ⟨x,hx,ax⟩ := bij.1.1.2.2 a.val a.property
+  · obtainₛ a from G.inhabited
+    chaseₛ [bij] at a.val as ⟨x,hx,ax⟩
     exact ⟨⟨x,hx⟩,(paired a.val x ax).mp ha⟩
   · intro x y hx hy xy
     obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
@@ -88,7 +88,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
     obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
     obtain_dep ⟨b,hb,by₀⟩ := (values y.val).mp hy
     obtain_dep ⟨v,hv,va,vb⟩ := G.directed ⟨a,hX a ha⟩ ⟨b,hX b hb⟩ ha hb
-    obtain_dep ⟨w,hW,vw⟩ := bij.1.1.2.2 v.val v.property
+    chaseₛ [bij] at v.val as ⟨w,hW,vw⟩
     let z : K.Domain := ⟨w,hW⟩
     exact ⟨z,(paired v.val w vw).mp hv,(edge (x := z) (y := x) vw ax).mp va,(edge (x := z) (y := y) vw by₀).mp vb⟩
   · intro x hx D' dense
@@ -98,7 +98,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
     let E : L.Domain := ⟨D,hd⟩
     have dense₀ : Dense_d L q s q (fun z => L.mem z E) p := by
       intro z hz
-      obtain_dep ⟨w,hw,zw⟩ := bij.1.1.2.2 z.val z.property
+      chaseₛ [bij, z.property] at z.val as ⟨w,hw,zw⟩
       let w₀ : K.Domain := ⟨w,hw⟩
       obtain_dep ⟨v,hv,vE⟩ := dense w₀ ((below (x := w₀) (y := x) zw ax).mp hz)
       obtain_dep ⟨u,hu,uv⟩ := bij.2 v.val v.property
@@ -106,7 +106,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
       exact ⟨u₀,(below (a := u₀) (x := v) (y := w₀) uv zw).mpr hv,
         (mem (a := u₀) (b := E) (x := v) (y := D') uv dd).mpr vE⟩
     obtain_dep ⟨v,hv,vE⟩ := G.meets p ha E dense₀
-    obtain_dep ⟨w,hw,vw⟩ := bij.1.1.2.2 v.val v.property
+    chaseₛ [bij] at v.val as ⟨w,hw,vw⟩
     let w₀ : K.Domain := ⟨w,hw⟩
     exact ⟨w₀,(paired v.val w vw).mp hv,(mem (a := v) (b := E) (x := w₀) (y := D') vw dd).mp vE⟩
 
@@ -123,14 +123,14 @@ theoremₛ il_trace_filter_iso_l {ω c X R d Y S π E D t u b H H' U V}
   have compare {x y A B} (xy : Rd_entry_d x y π) (trace : Rt_trace_d I E t R x A) (trace' : Rt_trace_d I D u S y B) :
       ∀ s s', Rd_entry_d s s' b → (M.mem s A ↔ M.mem s' B) := by
     intro s s' ss
-    obtain_dep ⟨a,_,sa⟩ := ft.2.2 s (cb.input_mem_of_pairMember ss)
-    obtain_dep ⟨a',_,sa'⟩ := fu.2.2 s' (cb.output_mem_of_pairMember ss)
+    chaseₛ [ft] at s as ⟨a,_,sa⟩
+    chaseₛ [fu] at s' as ⟨a',_,sa'⟩
     exact (trace.value_l I ft sa).trans ((map.relation_l I Z hw mx my (chart s s' a a' ss sa sa') xy).trans
       (trace'.value_l I fu sa').symm)
   constructor
   · intro A hA
     obtain_dep ⟨x,hx,trace⟩ := (us A).mp hA
-    obtain_dep ⟨y,_,xy⟩ := bij.1.1.2.2 x (left x hx)
+    chaseₛ [bij] at x as ⟨y,_,xy⟩
     obtain_dep ⟨B,trace'⟩ := rt_trace_exists_l I Z D u S y
     exact ⟨B,(vs B).mpr ⟨y,(paired x y xy).mp hx,trace'⟩,by balance [compare]⟩
   · intro B hB

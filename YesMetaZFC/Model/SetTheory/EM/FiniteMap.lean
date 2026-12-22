@@ -39,16 +39,16 @@ theoremₛ wt_eval_map_exists_l (hZF : M.Models ZF)
   | gen a => exact ⟨σ a, hx ▸ hρ a, rfl⟩
   | app l n t ih =>
     obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
-    obtain ⟨b, hb⟩ := wt_collect_l (fun i => ih i (ha i))
-    obtain ⟨s', hs'⟩ := wt_seq_exists_l I hKP b
-    obtain ⟨N, hN⟩ := num_exists_l hKP n
+    obtainₛ b from wt_collect_l (fun i => ih i (ha i))
+    obtainₛ s' from wt_seq_exists_l I hKP b
+    obtainₛ N from num_exists_l hKP n
     have hNω := num_mem_l hKP.1 hω hN
     have hsX := hs.function_l I hKP hN (fun i => wt_eval_bound_l I hK.graph ρ bound (ha i))
     have hsY := hs'.function_l I hKP hN (fun i => h.1.1.output_mem_of_pairMember (hb i).1)
     obtain_dep ⟨a₀, ha₀, i, hi, hl⟩ := (hK.labels l.val).mp l.property
     obtain_dep ⟨m, F, r, hF⟩ := (hK.codes a₀).mp ha₀
-    obtain ⟨q, hq⟩ := I.total l.val s'
-    obtain_dep ⟨y, _, hxy⟩ := h.1.1.2.2 x (hK.graph.output_mem_of_pairMember hx)
+    obtainₛ q from I.total l.val s'
+    chaseₛ [h.1, (hK.graph.output_mem_of_pairMember hx)] at x as ⟨y, _, hxy⟩
     have hy := (hK.map_l I hZF hω h hX hY hK' hF hi hNω hsX hsY
       (hs.map_l I hs' h.1.1.1 (fun i => (hb i).1)) hu hxy hl hp hq).mp hx
     exact_pack ⟨y, hxy, b, s', q, fun i => (hb i).2, hs', hq, hy⟩
@@ -60,14 +60,14 @@ theoremₛ wt_eval_map_l (hZF)
     Wt_eval_d I K ρ t x ↔ Wt_eval_d I K' σ t y := by
   constructor
   · intro hx
-    obtain_dep ⟨z, hxz, hz⟩ := wt_eval_map_exists_l I hZF hω h hX hY hK hK' hu ρ σ hρ t hx
-    exact (h.1.1.1.2 x z y hxz hxy) ▸ hz
+    obtain_dep ⟨z, hxz, hz⟩ := fillₛ wt_eval_map_exists_l via []
+    chaseₛ
   · intro hy
     obtain_dep ⟨z, _, hz⟩ := wt_eval_total_l I (ZF.modelsKP hZF) hω hK ρ
-      (fun a => h.1.1.input_mem_of_pairMember (hρ a)) t
-    obtain_dep ⟨w, hzw, hw⟩ := wt_eval_map_exists_l I hZF hω h hX hY hK hK' hu ρ σ hρ t hz
+      (fun a => by chaseₛ) t
+    obtain_dep ⟨w, hzw, hw⟩ := fillₛ wt_eval_map_exists_l via []
     have he := wt_eval_unique_l I hZF.1 hK'.graph.1 σ t hw hy
-    exact (h.1.2 z x y (he ▸ hzw) hxy) ▸ hz
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_FiniteTermTransport
@@ -96,9 +96,9 @@ include hZF hω h hX hY hK hK' hu hρ
 theoremₛ wt_kernel_map_l (s t : Wt_term_m G {l // M.mem l T}) :
     (wt_setoid_l I K ρ).r s t ↔ (wt_setoid_l I K' σ).r s t := by
   obtain_dep ⟨x, _, hx⟩ := wt_eval_total_l I (ZF.modelsKP hZF) hω hK ρ
-    (fun a => h.1.1.input_mem_of_pairMember (hρ a)) s
+    (fun a => by chaseₛ) s
   obtain_dep ⟨y, _, hy⟩ := wt_eval_total_l I (ZF.modelsKP hZF) hω hK ρ
-    (fun a => h.1.1.input_mem_of_pairMember (hρ a)) t
+    (fun a => by chaseₛ) t
   obtain_dep ⟨x', hxx, hx'⟩ := wt_eval_map_exists_l I hZF hω h hX hY hK hK' hu ρ σ hρ s hx
   obtain_dep ⟨y', hyy, hy'⟩ := wt_eval_map_exists_l I hZF hω h hX hY hK hK' hu ρ σ hρ t hy
   have eq₀ := wt_value_eq_l I hZF.1 hK.graph.1 ρ (wt_class_l I K ρ s) (wt_class_l I K ρ t) hx hy
@@ -145,13 +145,13 @@ theoremₛ wt_map_member_l (hne : Nonempty (Wt_term_m G {l // M.mem l T}))
       (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ r) ↔
         (wt_structure_l I K R ρ hne).mem q r := by
   obtain_dep ⟨x, hxX, hx⟩ := wt_value_total_l I (ZF.modelsKP hZF) hω hK ρ
-    (fun a => h.1.1.input_mem_of_pairMember (hρ a)) q
+    (fun a => by chaseₛ) q
   obtain_dep ⟨y, hyX, hy⟩ := wt_value_total_l I (ZF.modelsKP hZF) hω hK ρ
-    (fun a => h.1.1.input_mem_of_pairMember (hρ a)) r
-  obtain_dep ⟨x', _, hxx⟩ := h.1.1.2.2 x hxX
-  obtain_dep ⟨y', _, hyy⟩ := h.1.1.2.2 y hyX
-  have hx' := (wt_map_value_l I hZF hω h hX hY hK hK' hu ρ σ hρ q hxx).mp hx
-  have hy' := (wt_map_value_l I hZF hω h hX hY hK hK' hu ρ σ hρ r hyy).mp hy
+    (fun a => by chaseₛ) r
+  chaseₛ [h.1] at x as ⟨x', _, hxx⟩
+  chaseₛ [h.1] at y as ⟨y', _, hyy⟩
+  have hx' := (fillₛ wt_map_value_l via [hK, hK', q, hxx]).mp hx
+  have hy' := (fillₛ wt_map_value_l via [hK, hK', r, hyy]).mp hy
   exact (wt_member_iff_l I hZF.1 hK'.graph.1 σ hne _ _ hx' hy').trans
     ((h.relation_l I hZF hω hX hY hxx hyy).symm.trans
       (wt_member_iff_l I hZF.1 hK.graph.1 ρ hne q r hx hy).symm)

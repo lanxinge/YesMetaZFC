@@ -29,11 +29,11 @@ include hw lim lu ht kn num ux old
 theoremₛ Rth_table_d.low_l (oa : M.IsOrdinal α) (lx : Ja_value_d V α X)
     (an : M.mem a ν) (tab : Rth_table_d k ω c X θ n a p t) (tX : M.mem t X) : M.mem t U := by
   obtain_dep ⟨β,bn,Y,ly,ay⟩ := (ja_limit_l K lim lu a).mp ((ht a).mp an).1
-  obtain_dep ⟨C,f,_,tc,yc,fu,fn⟩ := ja_container_l Z hw lim lu ht kn num (ja_value_mem_l K bn ly lu)
+  obtain_dep ⟨C,f,_,tc,yc,fu,fn⟩ := fillₛ ja_container_l via [ja_value_mem_l K bn ly lu]
   have sub := tab.bounded_l Z hw (ja_value_closed_l K (lim.1.mem bn) ly).1
     (ja_nat_subset_l Z hw ly ay) (ja_value_trans_l K ly a ay)
   have tx : M.MemberSubset t C := fun z zt => tc Y yc z (sub z zt)
-  obtain_dep ⟨E,ex,ek,read⟩ := ja_compress_subset_l Z oa lx (ux _ ((ht κ).mp kn).1) (ux _ fu) fn tX tx
+  obtain_dep ⟨E,ex,ek,read⟩ := fillₛ ja_compress_subset_l via [ux _ ((ht κ).mp kn).1, ux _ fu]
   exact ja_preimage_mem_l Z lim.1 lu fu (old E ex ek) read
 
 variable (oa : M.IsOrdinal α) (lx : Ja_value_d V α X)
@@ -46,7 +46,7 @@ theoremₛ Rth_drop_d.amenable_l (ot : M.IsOrdinal θ) : Ra_closed_d B U := by
   obtain_dep ⟨G,σ,g⟩ := rth_level_exists_l Z hw ot c X e ew
   have en := ((hw.isOrdinal k).mem drop.1.unfold_l.1).empty_mem_of_nonempty k ⟨m,mn⟩ empty
   have full := g.unfold_l.2.1.2 κ (drop.2.2 e en G σ g)
-  let φ : Formula 1 2 := .mem .newest .newest
+  let φ := set! (x _) ⟪x ∈ x⟫
   apply (g.zero_l empty).trace_l Z hw hs (Φ := fun x _ => M.mem x B) (φ := φ)
     (.bounded (.predicate _)) ⟨rfl,rfl⟩ _ lim lu ht kn num ux old (ja_value_trans_l K lx)
     (ja_value_closed_l K oa lx).1 full (ux κ ((ht κ).mp kn).1) (fun _ _ => Iff.rfl)
@@ -55,8 +55,8 @@ theoremₛ Rth_drop_d.amenable_l (ot : M.IsOrdinal θ) : Ra_closed_d B U := by
 
 omit hs drop mn in
 /-- 任意参数都允许留在大层。只有理论的序数界需要小于旧高度。 -/
-theoremₛ Rth_level_d.low_table_l (ot : M.IsOrdinal θ) (h : Rth_level_d k ω c X θ n D ρ)
-    (an : M.mem a ν) (ar : M.mem a ρ) (px : M.mem p X) :
+theoremₛ Rth_level_d.low_table_l (ot) (h : Rth_level_d k ω c X θ n D ρ)
+    (an) (ar : M.mem a ρ) (px : M.mem p X) :
     ∃ t, M.mem t U ∧ Rth_table_d k ω c X θ n a p t := by
   obtain_dep ⟨t,tx,row⟩ := h.unfold_l.2.1.2 a ar p px
   have tab := ((h.entry_l Z hw ot).mp row).2.2.2

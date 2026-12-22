@@ -57,14 +57,14 @@ theoremₛ kq_num_domain_l (CM : M.Models ZFC) {ω N}
   obtainₛ B, range := ⟪ranₛ(g)⟫
   have subB b (hb : M.mem b B) : M.mem b ω := by
     obtain_dep ⟨x,xb⟩ := (range b).mp hb
-    exact fg.output_mem_of_pairMember xb
+    chaseₛ
   have bg : M.IsSetBijectionFromTo J g V B :=
     ⟨⟨⟨fg.1,fg.2.1,fun x hx => by
       obtain_dep ⟨b,_,xb⟩ := fg.2.2 x hx
       exact ⟨b,(range b).mpr ⟨x,xb⟩,xb⟩⟩,injective⟩,fun b hb => by
       obtain_dep ⟨x,xb⟩ := (range b).mp hb
-      exact ⟨x,fg.input_mem_of_pairMember xb,xb⟩⟩
-  obtainₛ H, bH := ⟪invₛ(g)⟫ via bg
+      chaseₛ⟩
+  obtainₛ H, bH := ⟪invₛ(g)⟫
   have make (i : Fin n) : ∃ w b, Num_d i.val w ∧ M.mem b ω ∧ Np_d J N a w b := by
     obtain_dep ⟨w,nw⟩ := num_exists_l k i.val
     obtain_dep ⟨b,bw,ab⟩ := np_total_l J digits aw (num_mem_l z.1 hw nw)
@@ -160,9 +160,8 @@ theoremₛ kq_number_graph_l {V H D} {n} (t r : Fin n → M.Domain) :
   | succ n ih =>
     obtain_dep ⟨S,_,old⟩ := ih (fun i => t i.succ) (fun i => r i.succ)
     let ρ : Env M 5 := ⟨fun i => [S,V,H,r 0,t 0].get i,fun _ => V⟩
-    let φ : BinarySchema 5 := {code := closedₛ (.disj (rd_entry0_m (.bound 1) .newest (.bound 2))
-      (.conj (Formula.extensionalEq .newest (.bound 6))
-        (kq_slot_link_m (.bound 3) (.bound 4) (.bound 5) (.bound 1))))}
+    let φ : BinarySchema 5 := {code := closedₛ set! (y x R V H r a) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∨ y = a ∧
+      ⌜kq_slot_link_m⌝ₚ(V, H, r, x)⟫}
     have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b S ∨ b = t 0 ∧ Kq_slot_link_d V H (r 0) a := by
       apply (BinarySchema.read_open _ _ ρ a b).trans
       exact (Formula.satisfies_disj_iff ..).trans (or_congr (rd_entry0_sat_l Z.1 ..)

@@ -29,7 +29,7 @@ theoremₛ co_pair_count_l (k : L.Models KP) {t ω X U f C H η}
     L.CardinalLessOrEqual (kp_pair_l k) η ω := by
   let I := kp_pair_l k
   let φ : Delta0BinarySchema 7 := {
-    code := closedₛ co_pair_count0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest
+    code := closedₛ set! (n i t w X U f C H) ⟪⌜co_pair_count0_m⌝ₚ(t, w, X, U, f, C, H, i, n)⟫
     delta0 := deltaₛ co_pair_count0_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env L 7 := ⟨fun i => [t,ω,X,U,f,C,H].get i,fun _ => t⟩
@@ -57,7 +57,7 @@ theoremₛ co_pair_count_l (k : L.Models KP) {t ω X U f C H η}
     balance [table.1.1.2]
   obtain_dep ⟨J,fn,edge⟩ := s1_function_l k ψ ρ η ω total unique (fun i _ n h => by
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,qn⟩ := (read i n).mp h
-    exact table.1.output_mem_of_pairMember qn)
+    chaseₛ)
   refine ⟨J,fn0_function_l k fn,?_⟩
   intro i j n in' jn
   obtain_dep ⟨p,_,a,_,b,_,c,_,d,_,q,_,tag,pi,ac,bd,pair,qn⟩ := (read i n).mp ((edge i n).mp in').2
@@ -99,7 +99,7 @@ theoremₛ co_ad_task_square_l (Z K sep e ei ef)
     ∃ X η F, Oc_square_d κ X η F ∧ L.MemberSubset η κ ∧
       L.IsSetBijectionFromTo (kp_pair_l K) F X η := by
   let k := ZF.modelsKP Z
-  have lim := co_hartogs_omega_limit_l K hw height
+  haveₛ lim := co_hartogs_omega_limit_l via []
   obtain_dep ⟨U,N,nat,nt⟩ := co_ad_nat_index_l Z K sep e ei ef hw mw
   have up {t X η F : L.Domain} (h : Oc_square_d t X η F) := (oc_square_image_l e ei ef K k).mp h
   have im {a b} (h : L.mem a b) := (image_member_l e ei ef).mpr h
@@ -124,12 +124,12 @@ theoremₛ co_ad_task_square_l (Z K sep e ei ef)
     have ot := height.1.mem tκ
     obtain_dep ⟨Y,τ,H,small,bj⟩ := oc_admissible_square_l Z K sep e ei ef ot
     obtain_dep ⟨u,uY,tag⟩ := small.2.1.2 a aT b bt
-    obtain_dep ⟨d',d'τ,ud'⟩ := bj.1.1.2.2 u uY
+    chaseₛ [bj] at u as ⟨d',d'τ,ud'⟩
     obtain_dep ⟨g,gt⟩ := (height.2 t ot).mp tκ
     have τκ := (height.2 τ small.2.2.1).mpr (co_pair_count_l K small.2.1 nat nt gt bj)
-    have eq := ei (oc_pair_unique_l (kp_pair_l k) Z (read sq pX pab pd) (read small uY tag ud'))
+    have eq := ei (fillₛ oc_pair_unique_l .. Z (read sq pX pab pd) (read small uY tag ud'))
     exact eq.symm ▸ height.1.transitive τ τκ d' d'τ
-  exact_pack ⟨X,η,F,sq,bounded,f⟩
+  balance via []
 
 /-- 典范方块的临界序数界给出原任务编号。 -/
 theoremₛ co_ad_task_index_l (Z K sep e ei ef)

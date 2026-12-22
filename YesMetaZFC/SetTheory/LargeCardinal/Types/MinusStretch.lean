@@ -25,12 +25,12 @@ theoremₛ Et_stretch_d.minus_l {ω θ κ L F X R D t u D₀ v}
   have hN := ultra.transitive_l hZF hn.1
   have trans := v_transitive_l I hX
   have hu := v_subset_mem_l I hX hD (fun p hp => ((minus p).mp hp).1)
-  obtain_dep ⟨D', _, hDD⟩ := hi.1.1.2.2 D hD
-  obtain_dep ⟨u', _, huu⟩ := hi.1.1.2.2 u hu
+  chaseₛ [hi.1] at D as ⟨D', _, hDD⟩
+  chaseₛ [hi.1] at u as ⟨u', _, huu⟩
   have image := (hi.type_minus_l hZF hω hX hθ hωX hN hm hn hDD htt huu).mp minus
   have slots' := hi.type_slots_l hZF hω trans hN hωX hm hn hDD slots
   have sub' := (hi.subset_l hZF hω trans hN hm hn htt hDD).mp sub
-  obtain_dep ⟨w, lower, cut'⟩ := tm_minus_project_l hZF hω slots₀ slots' sub' cut image
+  obtain_dep ⟨w, lower, cut'⟩ := fillₛ tm_minus_project_l via []
   exact_pack ⟨w, lower, b, d, N, S, i, u', hm, hn, ultra, huu, cut'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

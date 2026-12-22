@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 theoremₛ co_injection_restrict_l (K : M.Models KP) {X Y W f}
     (sub : M.MemberSubset X Y) (inj : M.IsSetInjectionFromTo (kp_pair_l K) f Y W) :
     M.CardinalLessOrEqual (kp_pair_l K) X W := by
-  let φ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have read x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l K.1 ..
   obtain_dep ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := X) (B := W) (by
@@ -37,8 +37,8 @@ theoremₛ co_relation_image_bound_l (K) {W X Y R}
     M.CardinalLessOrEqual (kp_pair_l K) Y W := by
   obtain_dep ⟨F,inj⟩ := size
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ .conj (.mem .newest (.bound 5)) (.conj (co_range_index0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
-      (Formula.forallMem .newest (.neg (co_range_index0_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest))))
+    code := closedₛ set! (x y X F R w) ⟪x ∈ w ∧ ⌜co_range_index0_m⌝ₚ(X, F, R, y, x) ∧ ∀ r ∈ x,
+      ¬ ⌜co_range_index0_m⌝ₚ(X, F, R, y, r)⟫
     delta0 := deltaₛ .conj (.mem ..) (.conj (co_range_index0_delta_l ..) (.forallMem _ (.neg (co_range_index0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨fun i => [X,F,R,W].get i,fun _ => W⟩
   have read y n : φ.toBinarySchema.denote ρ y n ↔ M.mem n W ∧ Co_range_index0_d X F R y n ∧
@@ -50,14 +50,14 @@ theoremₛ co_relation_image_bound_l (K) {W X Y R}
     intro y yY
     obtainₛ U, test := ⟪n ∈ W | Co_range_index0_d(X, F, R, y, n)⟫ via₀ K
     obtain_dep ⟨x,xX,xy⟩ := onto y yY
-    obtain_dep ⟨n,nW,xn⟩ := inj.1.2.2 x xX
+    chaseₛ [inj] at x as ⟨n,nW,xn⟩
     obtain_dep ⟨m,mU,min⟩ := ord.wellOrder.least U (fun i iU => ((test i).mp iU).1)
       ⟨n,(test n).mpr ⟨nW,x,xX,xn,xy⟩⟩
     obtain_dep ⟨mW,fiber⟩ := (test m).mp mU
     exact ⟨m,mW,(read y m).mpr ⟨mW,fiber,fun t tm ty => by
       rcases min t ((test t).mpr ⟨ord.transitive m mW t tm,ty⟩) with eq | mt
       · exact KP.mem_irrefl_d K m ((K.1.eq_of_same_members m t eq).symm ▸ tm)
-      · exact KP.mem_irrefl_d K m (ord.wellOrder.linear.trans m mW t (ord.transitive m mW t tm) m mW mt tm)⟩⟩) (by
+      · exact KP.mem_irrefl_d K m (fillₛ ord.wellOrder.linear.trans via [ord.transitive m mW t tm])⟩⟩) (by
     intro y _ n m hn hm
     obtain_dep ⟨nW,ny,nmin⟩ := (read y n).mp hn
     obtain_dep ⟨mW,my,mmin⟩ := (read y m).mp hm
@@ -70,7 +70,7 @@ theoremₛ co_relation_image_bound_l (K) {W X Y R}
   obtain_dep ⟨zY,hz⟩ := (rows z n).mp zn
   obtain_dep ⟨x,xX,xn,xy⟩ := ((read y n).mp hy).2.1
   obtain_dep ⟨v,_,vn,vz⟩ := ((read z n).mp hz).2.1
-  exact single x y z xX yY zY xy (inj.2 x v n xn vn ▸ vz)
+  balance [single]
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

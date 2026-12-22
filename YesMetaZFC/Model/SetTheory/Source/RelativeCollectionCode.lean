@@ -55,7 +55,7 @@ theoremₛ sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R}
   intro a aX
   obtain_dep ⟨U,tu,au⟩ := KPi.transitive_cover_l kpi ⟨a,aX⟩
   let ρ : Env L 1 := ⟨fun _ => U,fun _ => U⟩
-  have test := smem_delta_image_l I src tr (Formula.isTransitive_delta0 (.newest : Term 1)) ρ
+  haveₛ test := smem_delta_image_l via [Formula.isTransitive_delta0 (.newest : Term 1), ρ]
   exact ⟨U.val,U.property,(Formula.satisfies_isTransitive_iff (image_env_l Subtype.val ρ) .newest).mp
     (test.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr tu)),(smem_member_l I src.1 src.2 ⟨a,aX⟩ U).mp au⟩
 
@@ -87,7 +87,7 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
         (Formula.existsMem .newest (lr_rel_m φ (.bound 1) e))))
     delta0 := deltaₛ .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (.conj (.atom ..) (.existsMem _ (lr_rel_delta_l ..)))) }
   have test (x U : L.Domain) : ψ.toBinarySchema.denote ρ x U ↔ Sc_rel_value_d Z ω F n r i j f P x.val U.val := by
-    have form := smem_delta_image_l I src tr ψ.delta0 ((ρ.push x).push U)
+    haveₛ form := smem_delta_image_l via [ψ.delta0, (ρ.push x).push U]
     let η := image_env_l (M := L) (N := M) Subtype.val ((ρ.push x).push U)
     apply (BinarySchema.denote_iff ψ.toBinarySchema ρ x U).trans
     refine form.trans ?_
@@ -133,9 +133,9 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
       have fe := (sp f).mpr (fn.mono_target_l I sub)
       exact_pack ⟨y,yu,c,S,E,⟨sm,rel⟩,sp,fe,(truth yu ⟨sm,rel⟩ sp fe).mpr ty⟩
     · rintro ⟨y,yu,c,S,E,sm,sp,fe,h⟩
-      exact ⟨y,yu,(truth yu sm sp fe).mp h⟩
+      balance via []
   have mem (x U : L.Domain) := smem_member_l I src.1 src.2 x U
-  obtain ⟨C,hC⟩ := KP.collection_exists_d kp ψ ρ A₀ (fun x xa => by
+  obtainₛ C from KP.collection_exists_d kp ψ ρ A₀ (fun x xa => by
     obtain_dep ⟨U,uX,h⟩ := total x.val ((mem x A₀).mp xa)
     exact ⟨⟨U,uX⟩,(test x ⟨U,uX⟩).mpr h⟩)
   refine ⟨C.val,C.property,fun x xa => ?_⟩
@@ -160,11 +160,11 @@ theoremₛ sc_rel_collect_schema_l ..
   have finite (l : List L.Domain) : ∃ P, M.mem P X ∧ M.mem A.val P ∧ ∀ x ∈ l, M.mem x.val P := by
     induction l with
     | nil =>
-      obtain_dep ⟨P,pX,hP⟩ := pair A.val A.val A.property A.property
+      obtain_dep ⟨P,pX,hP⟩ := fillₛ pair .. A.property A.property
       exact ⟨P,pX,(hP _).mpr (.inl rfl),fun _ hx => (List.not_mem_nil hx).elim⟩
     | cons x l ih =>
       obtain_dep ⟨B,bX,aB,hB⟩ := ih
-      obtain_dep ⟨S,sX,hS⟩ := pair x.val x.val x.property x.property
+      obtain_dep ⟨S,sX,hS⟩ := fillₛ pair .. x.property x.property
       obtain_dep ⟨T,tX,hT⟩ := pair B S bX sX
       obtain_dep ⟨P,pX,hP⟩ := union T tX
       have old z (zb : M.mem z B) : M.mem z P := (hP z).mpr ⟨B,(hT B).mpr (.inl rfl),zb⟩
@@ -174,7 +174,7 @@ theoremₛ sc_rel_collect_schema_l ..
       · balance [old, hB]
   obtain_dep ⟨P,pX,aP,params⟩ := finite (List.ofFn ρ.bound)
   have pP k : M.mem (ρ.bound k).val P := params (ρ.bound k) (List.mem_ofFn.mpr ⟨k,rfl⟩)
-  obtain_dep ⟨_,n,F,r,v,prog,num,read⟩ := source_compile_l I Z hw φ.code.erase φ.code.closed
+  obtain_dep ⟨_,n,F,r,v,prog,num,read⟩ := fillₛ source_compile_l via [I, φ.code.closed]
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (num i) (eq.symm ▸ num j))
   have vw k := num_mem_l Z.1 hw (num k)
   let i := v 1
@@ -209,16 +209,16 @@ theoremₛ sc_rel_collect_schema_l ..
         have eq : (if v t.succ.succ = v 0 then y.val else if v t.succ.succ = v 1 then x.val else a t.succ.succ) =
             a t.succ.succ := (ite_eq_right n₀).trans (ite_eq_right n₁)
         change Rd_entry_d (v t.succ.succ) (a t.succ.succ) g
-        exact eq ▸ entry t.succ.succ
+        balance [eq]
     have same : (image_env_l (M := N) (N := M) Subtype.val η).bound = (image_env_l (M := L) (N := M) Subtype.val ζ).bound :=
-      funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      by rowₛ
     apply Iff.trans _ (BinarySchema.denote_iff φ.toBinarySchema ρ x y).symm
     exact value.trans ((read U S sm.1.2.1 E₀ sp₀ g ge η coords).trans
-      ((smem_delta_image_l I sm tu φ.delta0 η).trans ((Formula.closed_env_l φ.code.erase φ.code.closed same).trans
+      ((smem_delta_image_l I sm tu φ.delta0 η).trans ((fillₛ Formula.closed_env_l .. φ.code.closed same).trans
         (smem_delta_image_l I src tr φ.delta0 ζ).symm)))
   have witnesses x (xa : M.mem x A.val) : ∃ U, M.mem U X ∧ Sc_rel_value_d Z ω F n r i j f P x U := by
     let x₀ : L.Domain := ⟨x,tr A.val A.property x xa⟩
-    obtain_dep ⟨y,hy⟩ := total x₀ ((mem x₀ A).mpr xa)
+    obtainₛ y from total x₀ ((mem x₀ A).mpr xa)
     obtain_dep ⟨B,bX,hB⟩ := pair x y.val x₀.property y.property
     obtain_dep ⟨T,tX,hT⟩ := pair B P bX pX
     obtain_dep ⟨U,uX,tu,tU⟩ := cover T tX

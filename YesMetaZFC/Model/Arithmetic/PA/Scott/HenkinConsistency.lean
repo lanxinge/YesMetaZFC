@@ -17,7 +17,7 @@ local_alias "σ" => lang Nat
 local_alias "N" => sort_m.num
 noncomputable abbrev Body_m := Formula σ [N] []
 
-noncomputable def wit_m (p : Body_m) : Sentence σ :=
+noncomputable defₛ wit_m (p : Body_m) : Sentence σ :=
   .imp (.existsE N p) (p.instantiateTop (const_tm (fm_code nat_sym p + 1)))
 
 noncomputable def stream_l (c : code_m) (Y : Nat → Bool) (z : Nat) : Option (Sentence σ) :=
@@ -36,7 +36,7 @@ theoremₛ pa_mem_m {p} (hp : Logic.Arithmetic.PA.theory_m p) : T_d c Y (base_l.
 theoremₛ bit_mem_m (i : Nat) : T_d c Y (signed_l (bit_sent c (0 : Nat) i) (Y i)) :=
   ⟨pair_l 1 i, by simp [stream_l]⟩
 
-theoremₛ wit_mem_m (p : Body_m) : T_d c Y (wit_m p) := ⟨pair_l 2 (fm_code nat_sym p), by simp [stream_l]⟩
+theoremₛ wit_mem_m (p) : T_d c Y (wit_m p) := ⟨pair_l 2 (fm_code nat_sym p), by simp [stream_l]⟩
 
 theoremₛ cases_m {p : Sentence σ} (h : T_d c Y p) :
     (∃ q : Sentence signature_m, Logic.Arithmetic.PA.theory_m q ∧ base_l.fm q = p) ∨
@@ -211,13 +211,13 @@ private theoremₛ finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r �
       by_cases ec : fm_code nat_sym p=k
       · cases fm_inj nat_sym (ec.trans hq.symm)
         rw [ec, show w (k+1) = a from ite_eq_left rfl]
-        exact (tr a).mp (ha old)
+        balance [tr]
       · have lt : fm_code nat_sym p < k := by omega
         rw [←agree _ (Nat.succ_lt_succ lt)]
         exact (tr _).mp ((witness_true_m _ p).mp (good p lt) old)
     · exact ⟨v, h0, fun p hp => good p (by have neq : fm_code nat_sym p ≠ k := fun e => has ⟨p, e⟩; omega)⟩
 
-private noncomputable def At_d (Y : Nat → Bool) (k : Nat) (θ : Sentence σ) := ∀ v : Nat → Nat,
+private noncomputable defₛ At_d (Y : Nat → Bool) (k) (θ : Sentence σ) := ∀ v : Nat → Nat,
     (∀ i < k, (v 0).testBit i=true ↔ Y i=true) →
     (∀ p : Body_m, fm_code nat_sym p < k → (wit_m p).TrueIn (std_l v)) → θ.TrueIn (std_l v)
 

@@ -6,7 +6,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-noncomputable def Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : Af_rule N where
+noncomputable defₛ Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : Af_rule N where
   arity := r.arity
   parameters := r.parameters
   carrier := j r.carrier
@@ -17,9 +17,9 @@ noncomputable def Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : 
   queries := r.queries
 
 theoremₛ Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
-    (j : M.Domain → N.Domain) (inj : Function.Injective j)
+    (j) (inj : Function.Injective j)
     (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    (r : Af_rule M) (s : M.Domain) : r.reject_d s ↔ (r.image_m j).reject_d (j s) := by
+    (r) (s : M.Domain) : r.reject_d s ↔ (r.image_m j).reject_d (j s) := by
   have mem {a b} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have read x y : Rd_entry_d x y s ↔ Rd_entry_d (j x) (j y) (j s) := by
     transferₛ via j
@@ -32,7 +32,7 @@ theoremₛ Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
     exact ⟨j ∘ a,fun i => mem.mpr (h i),(guard a).mp g,
       fun q hq => (read (a q.1) (a q.2)).mp (values q hq)⟩
   · rintro ⟨b,h,g,values⟩
-    obtain ⟨a,ha⟩ := Classical.axiomOfChoice (fun i => (full r.carrier (b i)).mp (h i))
+    obtainₛ a from Classical.axiomOfChoice (fun i => (full r.carrier (b i)).mp (h i))
     have eq : j ∘ a = b := funext fun i => (ha i).2
     subst b
     exact ⟨a,fun i => (ha i).1,(guard a).mpr g,fun q hq => (read (a q.1) (a q.2)).mpr (values q hq)⟩
@@ -52,6 +52,6 @@ theoremₛ af_forbidden_spec_image_l (ext ent j inj full)
   · rintro ⟨hs,r,hr,bad⟩
     obtain ⟨w,hw,rfl⟩ := (full L s).mp hs
     obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hr
-    exact mem.mpr ((spec w).mpr ⟨hw,t,ht,(t.reject_image_l ext ent j inj full w).mpr bad⟩)
+    exact mem.mpr ((spec w).mpr ⟨hw,t,ht,(fillₛ t.reject_image_l via [w]).mpr bad⟩)
 
 end YesMetaZFC.SetTheory.Descriptive

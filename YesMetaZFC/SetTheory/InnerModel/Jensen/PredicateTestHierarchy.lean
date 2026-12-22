@@ -29,10 +29,10 @@ theoremₛ Ra_tm_graph_d.unique_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     (fn : M.IsSetFunctionFromTo I G X X) (a : Ra_tm_graph_d k X G F) (b : Ra_tm_graph_d k X G H) : F = H := by
   apply ra_graph_eq_l Z a.1 b.1
   intro q x y qx qy
-  obtain_dep ⟨_,_,_,eq⟩ := ra_tm_at_total_l Z tr cl fn q (a.1.input_mem_of_pairMember qx)
-  exact (eq x (a.2 q x qx)).symm.trans (eq y (b.2 q y qy))
+  obtain_dep ⟨_,_,_,eq⟩ := ra_tm_at_total_l Z tr cl fn q (by chaseₛ [a.1])
+  balance [eq, a.2, b.2]
 
-theoremₛ Ra_grade_d.unique_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+theoremₛ Ra_grade_d.unique_l (hw : M.IsOmega ω) (tr cl)
     (a : Ra_grade_d k ω A X L n G H) (b : Ra_grade_d k ω A X L n S T) : G = S ∧ H = T := by
   have finish {n G H S T} (a : Ra_grade_d k ω A X L n G H) (b : Ra_grade_d k ω A X L n S T)
       (eq : G = S) : G = S ∧ H = T := by
@@ -50,7 +50,7 @@ theoremₛ Ra_grade_d.unique_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl 
     obtain_dep ⟨r,s,prev,p⟩ := u.prev_l hw ij
     obtain_dep ⟨r',s',prev',p'⟩ := v.prev_l hw ij
     obtain ⟨rfl,rfl⟩ := ih r s r' s' prev prev'
-    exact finish u v (p.unique_l Z p')
+    balance [finish, p.unique_l]
 
 variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
   (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
@@ -69,19 +69,19 @@ theoremₛ ra_grade_exists_l :
       Idf_rel_d(ω,X,R,E,g) ∧ Idf_rel_d(ω,X,R,E,h)⟫ using I
     exact ⟨D,read⟩
   · intro e empty
-    obtain_dep ⟨G,flag,dg⟩ := ra_sw_flag_l Z oa lev og ord hs hw space
-    obtain_dep ⟨H,eval,dh⟩ := ra_tm_graph_l Z hw tr cl hs space flag.1 dg
-    exact ⟨G,H,ra_grade_zero_l Z (hw.empty_mem_l Z.1 empty) empty flag eval,dg,dh⟩
+    obtain_dep ⟨G,flag,dg⟩ := fillₛ ra_sw_flag_l via []
+    obtain_dep ⟨H,eval,dh⟩ := fillₛ ra_tm_graph_l via [flag.1]
+    exact ⟨G,H,(fillₛ ra_grade_zero_l via [hw.empty_mem_l Z.1 empty]),dg,dh⟩
   · rintro i iw ⟨S,T,g,_,dt⟩ j ij
     obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
     obtain rfl := ij'.eq Z.1 ij
-    obtain_dep ⟨G,jump,dg⟩ := ra_jump_l Z hw oa lev og ord hs space g.functions_l.2 dt
-    obtain_dep ⟨H,eval,dh⟩ := ra_tm_graph_l Z hw tr cl hs space jump.1 dg
+    obtain_dep ⟨G,jump,dg⟩ := fillₛ ra_jump_l via [g.functions_l.2]
+    obtain_dep ⟨H,eval,dh⟩ := fillₛ ra_tm_graph_l via [jump.1]
     exact ⟨G,H,g.next_l Z ij jw jump eval,dg,dh⟩
 
 theoremₛ Ra_grade_d.defines_l (g : Ra_grade_d k ω A X L n G H) :
     Idf_rel_d I ω X R E G ∧ Idf_rel_d I ω X R E H := by
-  obtain_dep ⟨S,T,h,ds,dt⟩ := ra_grade_exists_l Z hw oa lev og ord hs space n g.unfold_l.1
+  obtain_dep ⟨S,T,h,ds,dt⟩ := fillₛ ra_grade_exists_l via [g.unfold_l.1]
   obtain ⟨rfl,rfl⟩ := g.unique_l Z hw (ja_value_trans_l K lev) (ja_value_closed_l K oa lev).1 h
   exact ⟨ds,dt⟩
 

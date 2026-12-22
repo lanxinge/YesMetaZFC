@@ -65,8 +65,8 @@ theoremₛ Oc_quad_d.square_l (Z) {ω t X η P a b c d z}
       KP.ordinal_mem_transitive_of_subset_l k (ow.mem hu) ((ow.mem ht).mem hc) sub (ow.mem ht).transitive hc
     ⟨one ha (oc_pair_left_bound_l I Z hw ha hb p), one hb (oc_pair_right_bound_l I Z hw ha hb p)⟩
   obtain_dep ⟨x, y, p, q, r⟩ := h
-  have yw := oc_pair_natural_l I Z hw hc hd p
-  have xw := oc_pair_natural_l I Z hw hb yw q
+  haveₛ yw := oc_pair_natural_l via []
+  haveₛ xw := oc_pair_natural_l via [q]
   obtain_dep ⟨at', xt⟩ := below ha xw hz r
   obtain_dep ⟨bt, yt⟩ := below hb yw xt q
   obtain_dep ⟨ct, dt⟩ := below hc hd yt p

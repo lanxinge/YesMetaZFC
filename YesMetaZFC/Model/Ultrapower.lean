@@ -77,12 +77,12 @@ theoremₛ principal_witness_m (i) : Witness_m ℳ (Filter.point_l i) := by
   exact ⟨fun _ => a, (Filter.point_mem_l i _).mpr ha⟩
 
 /-- 在主超滤的指定点求值；商运算直接下降为实际数据函数。 -/
-noncomputable def evaluation_m (i : I) (s : σ.SortSymbol)
+noncomputable defₛ evaluation_m (i) (s : σ.SortSymbol)
     (a : (structure_m ℳ (Filter.point_l i)).Carrier s) : ℳ.Carrier s :=
   Quotient.liftOn a (fun f => f i) (fun _ _ h => h rfl)
 
 /-- 主超幂与原结构的显式同构；其逆不是从满射证明选择出来的。 -/
-noncomputable def principal_iso_m (i : I) : Str_iso ℳ (structure_m ℳ (Filter.point_l i)) where
+noncomputable defₛ principal_iso_m (i) : Str_iso ℳ (structure_m ℳ (Filter.point_l i)) where
   toStr_emb := diagonal_m ℳ (Filter.point_l i) (Filter.point_proper_l i)
   inverse := evaluation_m ℳ i
   left_inv _ _ := rfl

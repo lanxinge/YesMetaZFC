@@ -40,13 +40,13 @@ theoremₛ two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsO
   refine ⟨ha, ne ha, fun Y hYN hY r hr => ?_⟩
   obtain_dep ⟨F, hFN, hF⟩ := (hZ Y).mp hYN
   obtain_dep ⟨D, hDN, hD⟩ := fillₛ selem_step_dec_l via [qval_name_l hF]
-  obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA r).mp hr.1
+  obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr.1
   have hrr := (rel_force_truth_l O hZF hU hs hs hT).mp
-    ⟨p, hp, ((two_step_le_l h hx hx hxp hxp).mp (L.refl x hx)).2⟩
+    ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
   obtain_dep ⟨j, f, u, hjf, hf, hu, _, hjv⟩ := two_step_common_l O hZF hU h L hA hT
     hx hm.1 hxp hvq hp hq hs ht hr.1 hrr hr.2.2
-  obtain_dep ⟨y, k, e, w, hyD, hyN, hke, he, hkj, hky⟩ := two_step_master_meet_l O hZF hU h L
-    (qval_name_l hT) hm hDN (step_dec_dense_l L (KP.mem_irrefl_d (ZF.modelsKP hZF) C) hD) hjv hjf hf
+  obtain_dep ⟨y, k, e, w, hyD, hyN, hke, he, hkj, hky⟩ := fillₛ two_step_master_meet_l via
+    [hZF, qval_name_l hT, step_dec_dense_l L (KP.mem_irrefl_d (ZF.modelsKP hZF) C) hD]
   have hyC := hD.1 y hyD
   obtain_dep ⟨l, s', hyl, hsW, hlb, _⟩ := (h.conditions y).mp hyC
   have hkl := (two_step_le_l h hkj.1 hyC hke hyl).mp hky
@@ -54,13 +54,13 @@ theoremₛ two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsO
   have hit : Step_hits_d M B R z F y := by
     rcases (hD.2 y hyC).mp hyD with hh | hn
     · exact hh
-    · obtain_dep ⟨y', hy', hh⟩ := two_step_hits_possible_l O hZF hU h L hyC hyl hl hA hT hF hY
+    · obtain_dep ⟨y', hy', hh⟩ := fillₛ two_step_hits_possible_l via [h, hyl, hY]
       exact (hn y' hy' hh).elim
   obtain_dep ⟨l', s'', hyl', hmem⟩ := hit
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hyl hyl'
   obtain_dep ⟨a', hs'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B s' from ⟨W, hsW, h.closed⟩)
   have ha'Y := (qval_mem_forcing_l O hZF hU hs' hF).mp ⟨l, hl, hmem⟩
-  have hsN := (selem_kpair_coords_l I hZF hω (ZF.h_transitive_l I hZF hH) hJ hSub hElem hyN hyl).2
+  have hsN := (fillₛ selem_kpair_coords_l via [hZF, ZF.h_transitive_l I hZF hH]).2
   have ha'Z := (hZ a').mpr ⟨s', hsN, hs'⟩
   have hk := (two_step_mem_l h hke).mp hkj.1
   obtain_dep ⟨v', hw⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B w from ⟨W, hk.1, h.closed⟩)
@@ -113,7 +113,7 @@ theoremₛ two_step_master_second_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz 
   let ρP : Env M 9 := ((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push W).push C).push S
   let ρM : Env M 17 := (((((((ρP.push ω).push χ).push H).push c).push J).push d).push N).push K
   let ρ : Env M 21 := (((ρM.push v).push q).push t).push μ
-  let es : Fin 4 → Term 21 := Fin.cases (.bound 1) (Fin.cases .newest (Fin.cases (.bound 15) (fun _ => .bound 16)))
+  let es : Fin 4 → Term 21 := [.bound 1, .newest, .bound 15, .bound 16].get
   let model : Formula 1 21 := .conj (Formula.isOmega (.bound 11))
     (.conj (Formula.isRegularCardinal kpair_convention_l (.bound 10)) (.conj (.mem (.bound 11) (.bound 10))
     (.conj (h_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9))
@@ -131,8 +131,8 @@ theoremₛ two_step_master_second_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz 
       (ng_name_m (.bound 20) (.bound 5) .newest)))))
   let α : Formula 1 21 := .conj (cond_order_m (.bound 20) (.bound 19) (.bound 18)) (.conj model step)
   let β : Formula 1 21 := force_at_m mstr_body_m es (.bound 20) (.bound 19) (.bound 18) (.bound 2)
-  have hes : ∀ i, (es i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-  have hα : α.FreeClosed := by simp -implicitDefEqProofs [α, model, step, Definitional.Formula.FreeClosed]
+  have hes : ∀ i, (es i).freeSupport = [] := by rowₛ
+  have hα : α.FreeClosed := by closedₛ [α, model, step]
   have hβ : β.FreeClosed := by balance [force_at_closed_l, Eq.refl, mstr_body_closed_l]
   have raw (X : SetTheory.Structure.{u}) (hX : X.Models ZFC) (η : Env X 21) : Formula.satisfies η α ↔
       let J := kpair_interpretation_l X hX.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hX)))
@@ -157,8 +157,7 @@ theoremₛ two_step_master_second_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz 
   have result (X : SetTheory.Structure.{u}) (hX : Extensional X) (η : Env X 21) : Formula.satisfies η β ↔
       Forces_d X (η.bound 20) (η.bound 19) (η.bound 18) mstr_body_m
         (mstr_env_l (η.bound 16) (η.bound 15) (η.bound 0) (η.bound 1)) (η.bound 2) :=
-    (force_at_sat_l _ η es _ _ _ _).trans (forces_env_l hX _ mstr_body_closed_l _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) _)
+    (force_at_sat_l _ η es _ _ _ _).trans (forces_env_l hX _ mstr_body_closed_l _ _ (by rowₛ) _)
   apply (result M hZFC.1 ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) α β hα hβ
     (fun X hX e he η hp => ?_) hZFC ρ ((raw M hZFC ρ).mpr

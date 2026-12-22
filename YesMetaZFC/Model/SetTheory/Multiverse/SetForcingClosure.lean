@@ -36,7 +36,7 @@ theoremₛ mv_set_iso_l (Z : M.native_l.Models ZF) (O : Cond_order_d M.native_l 
     obtain_dep ⟨t, tx, ty⟩ := b
     obtain_dep ⟨eq, mem⟩ := v.atoms s t y y' sy ty
     exact ⟨eq.trans (qval_eq_l O Z g sx tx), mem.trans (qval_mem_forcing_l O Z g sx tx)⟩
-  obtain_dep ⟨j, hj⟩ := Classical.axiomOfChoice total
+  obtainₛ j from Classical.axiomOfChoice total
   refine ⟨j, fun x y => (atoms (hj x) (hj y)).2.symm, fun {x y} => (atoms (hj x) (hj y)).1.mp,
     fun y => ?_, fun a => a.elim⟩
   obtain_dep ⟨t, ty⟩ := v.onto y
@@ -58,9 +58,9 @@ theoremₛ mv_transitive_extension_l (Z : H.Models ZF) {W : Mv_code_m (kp_pair_l
   let U := fun p : W.native_l.Domain => H.mem p.val G
   obtain_dep ⟨sub, gen⟩ := (src.generic_code_l J Z.1 tr (ZF.modelsKP T) D L o G).mp hg
   obtain_dep ⟨A, q, C, S, Q⟩ := bg_quotient_l Z src tr T O hg
-  obtain_dep ⟨t, ht⟩ := zf_name_exists_l (B := D) T
+  obtainₛ t from zf_name_exists_l (B := D) T
   obtain_dep ⟨a, ha, _⟩ := Q.function.2.1 t.val ((Q.names t).mpr ht)
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let ρ : Env H 1 := ⟨fun _ => S, fun _ => S⟩
   have rd x y : φ.denote ρ x y ↔ Rd_entry_d x y S := by
     simp only [φ, schema_eval, rd_entry0_sat_l Z.1]
@@ -79,8 +79,8 @@ theoremₛ mv_transitive_extension_l (Z : H.Models ZF) {W : Mv_code_m (kp_pair_l
   · intro s t x y sx ty
     obtain_dep ⟨a, sa⟩ := name_value_l (R := L) (z := o) (U := U) s.property
     obtain_dep ⟨b, tb⟩ := name_value_l (R := L) (z := o) (U := U) t.property
-    have eq := Q.kernel _ _ _ _ _ _ sa tb sx ty
-    have mem := Q.member _ _ _ _ _ _ sa tb sx ty
+    haveₛ eq := Q.kernel .. sa tb sx ty
+    haveₛ mem := Q.member .. sa tb sx ty
     refine ⟨(show x = y ↔ x.val = y.val from ⟨congrArg Subtype.val, Subtype.ext⟩).trans
       (eq.trans (qval_eq_l O T gen sa tb).symm), ?_⟩
     exact (edges x.val y.val).trans ((and_iff_right x.property).trans ((and_iff_right y.property).trans
@@ -108,8 +108,8 @@ theoremₛ gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
   have i : Function.Injective (Subtype.val : K.native_l.Domain → V.model.Domain) :=
     fun _ _ h => Subtype.ext h
   have full := smem_full_l J sm tr
-  obtainₛ w, hw := ⟪ωₛ[K.native_l]⟫
-  have om := image_omega_kp_l Subtype.val i full Z KP₀ hw
+  letₛ w := ⟪ωₛ[K.native_l]⟫
+  haveₛ om := image_omega_kp_l via [Z]
   have ew : w.val = V.omega := om.eq_l V.zf.1 V.natural
   obtain_dep ⟨A,ha⟩ := dense_family_l Z D R z
   have sa : V.model.MemberSubset A.val K.carrier := fun y hy => tr _ A.property y hy
@@ -132,7 +132,7 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let B := gh_sg_m hw
   obtain_dep ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l cM
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   obtain_dep ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V Z sat count
   obtain ⟨d,rfl⟩ := eo D
@@ -155,16 +155,16 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨H,Q,hQ⟩ := gh_set_inside_l V (ZFC.dc_l V.pair_l Z hω) K (ZFC.models_zf_l KZ) Kc tr sm
     ord ((em _ _).mpr hp) (fun h => hn (congrArg e h))
   obtain_dep ⟨j,jm,_,jo,_⟩ := mv_set_iso_l (ZFC.models_zf_l KZ) ord hQ
-  have QZ := gh_mem_models_l j jo jm (preserves_zfc_l ord KZ hQ.1)
+  haveₛ QZ := gh_mem_models_l via [preserves_zfc_l ord KZ hQ.1]
   have Qc := gh_enum_of_inj_l Q.native_l.nonempty
     (Subtype.val : Q.native_l.Domain → V.model.Domain) (fun _ _ h => Subtype.ext h) count
   obtain_dep ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw Q.native_l Qc
   have NZ := gh_zfc_wf_l SG_set.mem_wf N (gh_mem_models_l k ko km QZ)
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat
-  have Ns := gh_mem_sat_l k ki ko km (GhTruth.observer_saturated_l V Z ns Q)
-  obtain_dep ⟨f,hf⟩ := Qc
+  haveₛ Ns := gh_mem_sat_l via [GhTruth.observer_saturated_l V Z ns Q]
+  obtainₛ f from Qc
   have Nc : ∃ f : Nat → N.native_l.Domain, Function.Surjective f := ⟨k ∘ f,ko.comp hf⟩
-  obtain_dep ⟨G,hG⟩ := SG_set.separation M.carrier
+  obtainₛ G from SG_set.separation M.carrier
     (fun x => ∃ t : K.native_l.Domain, V.model.mem t.val H ∧ (e t).val = x)
   have keeps (x : K.native_l.Domain) : V.model.mem x.val H ↔ B.model.mem (e x).val G := by
     refine ⟨fun h => (hG _).mpr ⟨(e x).property,x,h,rfl⟩,fun h => ?_⟩
@@ -177,8 +177,8 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       obtain ⟨t,rfl⟩ := eo x
       obtain_dep ⟨hd,ne⟩ := g.proper t ((keeps t).mpr hx)
       exact ⟨(em _ _).mp hd,fun eq => ne (ei eq)⟩
-    · obtain_dep ⟨t,ht⟩ := g.inhabited
-      exact ⟨e t,(keeps t).mp ht⟩
+    · obtainₛ t from g.inhabited
+      balance via []
     · intro x y hx hy xy
       obtain ⟨p,rfl⟩ := eo x
       obtain ⟨q,rfl⟩ := eo y
@@ -221,7 +221,7 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let v (t : A) : C := ⟨e t.val,(name t.val).mp t.property⟩
   have vo : Function.Surjective v := by
     intro s
-    obtain_dep ⟨t,ht⟩ := eo s.val
+    obtainₛ t from eo s.val
     have h : Name_d K.native_l d t := (name t).mpr (ht.symm ▸ s.property)
     exact ⟨⟨t,h⟩,Subtype.ext ht⟩
   obtain_dep ⟨F,_,hF⟩ := gh_sg_rel_l hw M.carrier N.carrier (fun t x =>
@@ -234,12 +234,12 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (gh_coded_ssy_l V ns Q (ZF.modelsKP (ZFC.models_zf_l QZ)) S).symm.trans (gh_mem_ssy_l k ko km S)⟩
   · intro t
     obtain ⟨s,rfl⟩ := vo t
-    obtain_dep ⟨a,ha⟩ := hq.total s
-    exact ⟨k a,push s a ha⟩
+    obtainₛ a from hq.total s
+    balance via []
   · intro x
     obtain ⟨a,rfl⟩ := ko x
-    obtain_dep ⟨s,hs⟩ := hq.onto a
-    exact ⟨v s,push s a hs⟩
+    obtainₛ s from hq.onto a
+    balance via []
   · intro s t x y sx ty
     obtain_dep ⟨a,i,sa,xi,ai⟩ := ((hF _ _).mp sx).2.2
     obtain_dep ⟨b,j,tb,yj,bj⟩ := ((hF _ _).mp ty).2.2
@@ -251,7 +251,7 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     subst t
     subst x
     subst y
-    have law := hq.atoms a b i j ai bj
+    haveₛ law := hq.atoms .. ai bj
     exact ⟨ki.eq_iff.trans (law.1.trans (accept fun p => (atom p a.val b.val).1)),
       (km i j).symm.trans (law.2.trans (accept fun p => (atom p a.val b.val).2))⟩
 

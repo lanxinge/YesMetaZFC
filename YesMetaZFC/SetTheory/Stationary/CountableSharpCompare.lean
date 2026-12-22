@@ -34,7 +34,7 @@ theoremₛ sh12_comparison_height_l {ω m W P R ξ}
     obtain_dep ⟨αm,above,reg,strong⟩ := (points α).mp αD
     obtain ⟨ξa,θa⟩ := along α reg.isCardinal.1 βa
     obtain_dep ⟨V',rV'⟩ := ZF.v_exists_l I Z reg.isCardinal.1
-    have sub := ZF.v_mono_l I Z rV rV' (reg.isCardinal.1.transitive.memberSubset θa)
+    haveₛ sub := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset θa]
     exact_pack ⟨α,V',ξa,αm,above,reg,strong,rV',sub P (h P (by simp)),sub R (h R (by simp))⟩
   rcases meas.1.1.wellOrder.linear.compare θ θm ξ ξm with eq | lt | gt
   · exact done ξm (fun _ _ h => ⟨h,Z.1.eq_of_same_members _ _ eq ▸ h⟩)
@@ -53,7 +53,7 @@ theoremₛ sh12_rank_budget_l {ω η L ρ m W α U P R σ A}
     (pU : M.mem P U) (r₀ : M.mem R U) (prod : Fp_product_d Z ω η P R)
     (name : Rp_name_d Z ω η P σ) (ba : Baire_d I ω A) :
     ∃ ν S, Sh12_budget_d Z ω η L ρ m W P R σ A α ν S := by
-  obtain_dep ⟨c,C,src,th⟩ := zc_inaccessible_l zC hw wα reg strong rU
+  obtain_dep ⟨c,C,src,th⟩ := fillₛ zc_inaccessible_l via []
   have wU := ZF.v_ordinal_mem_l I Z rU wα
   have aU := ZF.v_function_space_mem_l I Z rU reg.isLimitOrdinal wU (fun _ h => h) ba.2
   have σU := name.rank_mem_l Z src rU reg.isLimitOrdinal (ZFC.models_zf_l (th.native_l I Z hw)) wU pU prod
@@ -66,7 +66,7 @@ theoremₛ sh12_rank_budget_l {ω η L ρ m W α U P R σ A}
   obtain_dep ⟨ν',hν',_,nn,sn⟩ := ZF.common_cardinal_l I Z reg.isCardinal.1 wα hν ss
   have comp {X a b : M.Domain} (h : M.CardinalLessOrEqual I X a) (k : M.CardinalLessOrEqual I a b) :
       M.CardinalLessOrEqual I X b := by
-    obtain_dep ⟨f,hf⟩ := h
+    obtainₛ f from h
     balance [ZF.exists_compositionInjection Z] via [k]
   have sub := ZF.v_mono_l I Z rU rW (meas.1.1.transitive.memberSubset αm)
   exact ⟨ν',S,⟨hw,fn,woodin,inc,lim,bound,below,rW,meas,prod,name,sub _ pU,sub _ r₀,ba,wα,αm,reg,hν',
@@ -98,18 +98,18 @@ theoremₛ sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀}
   dsimp only
   intro σ rname
   have eg a := (gval_check_map_l O Z g gb e ec a (e a)).mpr rfl
-  have ωE := image_omega_kp_l e ei ef Z kp hw
+  haveₛ ωE := image_omega_kp_l via [Z]
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
-  obtain_dep ⟨regE,strongE⟩ := small_inaccessible_l zC hw wα small μa reg strong O g gb e ei ef ec
+  obtain_dep ⟨regE,strongE⟩ := fillₛ small_inaccessible_l via []
   have αE := em.mpr αm
   have wE := em.mpr wα
   have μm := meas.1.1.transitive α αm μ μa
-  have mE := (cr_small_measure_l zC hw O μm small meas g e ei ef eg).1
+  have mE := (fillₛ cr_small_measure_l via []).1
   obtain_dep ⟨U,rU⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
   obtain_dep ⟨W,rW⟩ := ZF.v_exists_l J ZE mE.1.1
   have old := image_rank_member_l Z ZE e ei ef (acc.inv αm) rank rU
   have fnE : E.IsSetFunctionFromTo J (e η) (e ω) (e L) := image_function_l e ei ef fn
-  have product' := product.ground_image_l Z ZE e ei ef hw ωE fn
+  haveₛ product' := product.ground_image_l via []
   obtain_dep ⟨A,reals⟩ := baire_exists_l J ZE ωE
   have rho : E.IsLimitOrdinal (e ρ) :=
     (image_limit_kp_iff_l e ei ef (ZF.modelsKP Z) kp).mp lim
@@ -126,9 +126,9 @@ theoremₛ sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀}
     obtain_dep ⟨i,a,ia',_,rfl⟩ := (image_entries_l e ef fn.1.1 i a).mp ia
     have w := woodin i a ia'
     obtain_dep ⟨_,V',_,_,_,_,rv,_⟩ := w
-    have sub := ZF.v_mono_l I Z rank₀ rv (low i a ia')
+    haveₛ sub := ZF.v_mono_l via [Z, low i a ia']
     have am := meas.1.1.transitive ρ below a (bound i a ia')
-    exact cr_small_woodin_l zC hw (woodin i a ia') rv (acc.inv am) (sub _ q₀) (sub _ t₀) (sub _ z₀) O g gb e ei ef ec
+    exact fillₛ cr_small_woodin_l via [woodin i a ia', acc.inv am, sub _ q₀, sub _ t₀, sub _ z₀]
   obtain_dep ⟨ν,S,budget⟩ := sh12_rank_budget_l CE ωE fnE woodinE incE rho boundE (em.mpr below)
     mE rW αE wE regE strongE rU (old P pV) (old R rV) product' rname reals
   exact_pack ⟨W,A,ν,S,by balance [image_rank_acc_l] ,budget⟩
@@ -175,7 +175,7 @@ theoremₛ Sh12_budget_d.compare_l (CM : M.Models ZFC) (CN : N.Models ZFC)
   obtain_dep ⟨J,C,t,c,d,long,law⟩ := b.sharp_l CM acc
   obtain_dep ⟨J',C',t',c',d',long',law'⟩ := b'.sharp_l CN acc'
   have task := t.image_mem_iff_l Z Z' e ei ef b.reals b'.reals t'
-  obtain_dep ⟨point,trace⟩ := d.compare_l Z Z' e ef d' task top
+  obtain_dep ⟨point,trace⟩ := fillₛ d.compare_l via []
   exact_pack ⟨J,J',C,C',t,t',c,c',long,long',d,d',law,law',fun r =>
     ⟨(task r).symm,(c.read_l Z b.regular r).trans ((point r).trans (c'.read_l Z' b'.regular (e r)).symm)⟩,trace⟩
 

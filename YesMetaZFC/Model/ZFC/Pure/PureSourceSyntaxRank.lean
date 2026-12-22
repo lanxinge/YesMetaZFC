@@ -12,9 +12,9 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def Value (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
+noncomputable defₛ Value (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
   node 𝒩 row.tag row.fields
-noncomputable def Natural (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : Prop :=
+noncomputable defₛ Natural (𝒩 : Structure.{0,0,0,x} signature) (row) : Prop :=
   ∀ value ∈ row.fields, mem 𝒩 value (w 𝒩)
 
 theoremₛ value_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

@@ -17,7 +17,7 @@ set_predicate Rel_pull_d[M] / rel_pull_m (C F D E) in M :=
 
 
 theoremₛ rel_pull_exists_l (hZF : M.Models ZF) (C F D : M.Domain) : ∃ E, Rel_pull_d M C F D E := by
-  obtainₛ E, hE := ⟪p ∈ C | ∃ y, entry_sat_l(p, y, F) ∧ y ∈ D⟫
+  letₛ E := ⟪p ∈ C | ∃ y, entry_sat_l(p, y, F) ∧ y ∈ D⟫
   exact ⟨E, fun p hp => ((hE p).mp hp).1, fun p hp => (hE p).trans (and_iff_right hp)⟩
 
 theoremₛ smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
@@ -57,14 +57,14 @@ theoremₛ selem_rel_pull_l (hZF) {ω χ H c T d N S C F D}
   let ρ₀ : Env L 1 := ⟨fun _ => ⟨C, hS.subset C hC⟩, fun _ => ⟨C, hS.subset C hC⟩⟩
   let ρ : Env L 3 := (ρ₀.push ⟨F, hS.subset F hF⟩).push ⟨D, hS.subset D hD⟩
   let η : Env Q 3 := ((⟨fun _ => ⟨C, hC⟩, fun _ => ⟨C, hC⟩⟩ : Env Q 1).push ⟨F, hF⟩).push ⟨D, hD⟩
-  let φ : UnarySchema 3 := { code := closedₛ rel_pull_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ set! (E D F C) ⟪⌜rel_pull_m⌝ₚ(C, F, D, E)⟫ }
   have htr := ZF.h_transitive_l I hZF hH
   have hφ (E : L.Domain) : φ.denote ρ E ↔ Rel_pull_d M C F D E.val := by
     apply (UnarySchema.read_open _ _ ρ E).trans
     exact (rel_pull_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _).trans (smem_rel_pull_l I hS.source hT htr _ _ _ E)
-  obtain ⟨E, hE⟩ := rel_pull_exists_l hZF C F D
+  obtainₛ E from rel_pull_exists_l hZF C F D
   have hEH := ZF.h_subsets_l I hZF hχ hH (hS.subset C hC) E hE.1
-  obtain ⟨E', hE'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  obtainₛ E' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
     ⟨⟨E, hEH⟩, (hφ _).mpr hE⟩
   exact ⟨E'.val, E'.property, (hφ _).mp hE'⟩
 

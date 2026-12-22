@@ -16,28 +16,26 @@ noncomputable def gn_body_m : Formula 1 5 := gset_m (.bound 4) (.bound 3) (.boun
 
 theoremₛ gn_body_closed_l : gn_body_m.FreeClosed := by balance [gset_m_freeClosed, Eq.refl]
 
-noncomputable def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
+noncomputable defₛ Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
   ∃ A S v D, Check_d M b Q A ∧ Check_d M b T S ∧ Check_d M b w v ∧ Check_d M b 𝒟 D ∧
     Forces_d M B R z gn_body_m ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩ p
 
-noncomputable def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
+noncomputable defₛ gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
   force_at_m gn_body_m (Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A))))) B R z p
 
-@[simp] theoremₛ gn_force_closed_l {n} (B R z p A S v D τ : Term n)
+@[simp] theoremₛ gn_force_closed_l {n} (B R z p A S v D τ)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (hA : A.freeSupport = []) (hS : S.freeSupport = [])
     (hv : v.freeSupport = []) (hD : D.freeSupport = []) (hτ : τ.freeSupport = []) :
     (gn_force_m B R z p A S v D τ).FreeClosed :=
-  force_at_closed_l _ _ _ _ _ _ gn_body_closed_l
-    (Fin.cases hτ (Fin.cases hD (Fin.cases hv (Fin.cases hS (fun _ => hA))))) hB hR hz hp
+  force_at_closed_l _ _ _ _ _ _ gn_body_closed_l (by rowₛ) hB hR hz hp
 
 theoremₛ gn_force_sat_l (hE : Extensional M) .. (ρ : Env M n) (B R z p A S v D τ) :
     Formula.satisfies ρ (gn_force_m B R z p A S v D τ) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) gn_body_m
         ⟨Fin.cases (τ.eval ρ) (Fin.cases (D.eval ρ) (Fin.cases (v.eval ρ)
           (Fin.cases (S.eval ρ) (fun _ => A.eval ρ)))), fun _ => τ.eval ρ⟩ (p.eval ρ) :=
-  (force_at_sat_l gn_body_m ρ _ B R z p).trans (forces_env_l hE gn_body_m gn_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) _)
+  (force_at_sat_l gn_body_m ρ _ B R z p).trans (forces_env_l hE gn_body_m gn_body_closed_l _ _ (by rowₛ) _)
 
 set_predicate existing Gn_d / gn_m (B R z b Q T w 𝒟 τ p) in M :=
   ⟪name_sat_l(B, τ) ∧ ∃ A S v D, check_sat_l(b, Q, A) ∧ check_sat_l(b, T, S) ∧
@@ -63,7 +61,7 @@ theoremₛ Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSet
     | free _ => exact value
     | bound i => exact Fin.cases value (Fin.cases (checks 𝒟 D hD)
         (Fin.cases (checks w v hv) (Fin.cases (checks T S hS) (fun _ => checks Q A hA)))) i
-  have truth := (forcing_truth_l O hZF generic gn_body_m gn_body_closed_l ρ η values).mp ⟨p,hp,forced⟩
+  have truth := (fillₛ forcing_truth_l via [gn_body_closed_l, values]).mp ⟨p,hp,forced⟩
   exact ((gset_sat_l (extension_ext_l O hZF generic) η _ _ _ _ _).mp truth).ground_l
     hZF (extension_ext_l O hZF generic) j inj full power
 
@@ -91,9 +89,9 @@ theoremₛ gn_of_value_l .. (generic) (hb : G b)
       (image_gset_l hZF (extension_ext_l O hZF generic) j inj full small (fun y =>
         ⟨fun hy => ((full Q y).mp (bound y hy)).elim fun q hq => ⟨q,hq.2.symm ▸ hy,hq.2⟩,
           fun ⟨q,hq,eq⟩ => eq ▸ hq⟩))
-  obtain_dep ⟨q,hq,forced⟩ := (forcing_truth_l O hZF generic gn_body_m gn_body_closed_l ρ η values).mpr truth
+  obtain_dep ⟨q,hq,forced⟩ := (fillₛ forcing_truth_l via [gn_body_closed_l, values]).mpr truth
   obtain_dep ⟨p,hp,pq,pb⟩ := generic.directed q b hq hb
-  have lower := (formula_eval_l O hZF generic gn_body_m gn_body_closed_l ρ η values).1.1
+  have lower := (fillₛ formula_eval_l via [gn_body_closed_l, values]).1.1
   exact_pack ⟨p,hp,pb,qval_name_l value,A,S,v,D,hA,hS,hv,hD,
     lower q p (generic.proper q hq).1 ⟨(generic.proper p hp).1,(generic.proper p hp).2,pq⟩ forced⟩
 

@@ -31,7 +31,7 @@ theoremₛ Co_generic_root_d.early_cover_l {ω Ω z p} {j} {G}
   have succ : M.SuccessorOf (t 1) (t 10) := check.2.1
   obtain ⟨i₀,ii,rfl⟩ := (jf S.k.val i).mp (eq.symm ▸ iκ)
   have iα : E.mem (j i₀) (j (t 1)) := (image_member_l j ji jf).mpr ((succ i₀).mpr (.inl (tk.symm ▸ ii)))
-  have pref := root.prefixes q gq S pq t arc _ iα
+  haveₛ pref := root.prefixes via []
   let tr := image_transitive_l j jf S.transitive
   have into (k : Fin 19) : E.mem (j (t k)) (j S.D) := (image_member_l j ji jf).mpr (dS ▸ own k)
   obtain_dep ⟨g,inj⟩ := S.count
@@ -65,10 +65,10 @@ theoremₛ Co_generic_root_d.early_cover_sequence_l .. {j} {G}
     (P root) :
     ∃ S, Fn0_d (j Ω) C S ∧ ∀ i v, Rd_entry_d i v S → Cl_early_row_d (j ω) Q F H i v := by
   let K := ZF.modelsKP Z
-  let ρ : Env E 5 := ⟨Fin.cases (j ω) (Fin.cases Q (Fin.cases F (Fin.cases H (fun _ => g)))),fun _ => C⟩
-  let φ : BinarySchema 5 := {code := closedₛ cl_early_number_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
+  let ρ := envₛ[j ω, Q, F, H, g]
+  let φ : BinarySchema 5 := {code := closedₛ set! (n i ω Q F H g) ⟪⌜cl_early_number_m⌝ₚ(ω, Q, F, H, g, i, n)⟫}
   have read i n : φ.denote ρ i n ↔ Cl_early_number_d (j ω) Q F H g i n := readₛ cl_early_number_sat_l K ((ρ.push i).push n) ..
-  have wC := ZF.h_ordinal_l I Z lim layer wμ
+  haveₛ wC := ZF.h_ordinal_l via []
   obtain_dep ⟨r,fn,spec⟩ := ZF.ordinal_uniformize_l Z φ ρ lim.1 (D := j Ω) (fun i iΩ => by
     obtain_dep ⟨D,tr,⟨f,ff⟩,charts,arrows,filters⟩ := root.early_cover_l W Z ji jf P iΩ
     have dC := (layer D).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ h => h) wμ ⟨f,ff⟩)
@@ -77,24 +77,24 @@ theoremₛ Co_generic_root_d.early_cover_sequence_l .. {j} {G}
     have fC := ZF.h_subsets_l I Z lim layer LC f (fun p hp => (prod p).mpr ((fn0_of_function_l K ff.1).1 p hp))
     obtain_dep ⟨p,pair⟩ := (I).total D f
     have pC := ZF.h_kpair_limit_l Z hw lim wμ layer dC fC pair
-    obtain_dep ⟨n,_,pn⟩ := num.1.2.2 p pC
+    chaseₛ [num] at p as ⟨n,_,pn⟩
     exact ⟨n,(read i n).mpr ⟨p,pn,D,f,pair,tr,(co_inj0_iff_l K).mpr ff,charts,
       (fun l f li h => arrows l li f (it_map0_iff_l.mp h)),filters⟩⟩)
-    (fun i n _ h => ((read i n).mp h).elim fun _ z => num.1.output_mem_of_pairMember z.1)
+    (fun i n _ h => ((read i n).mp h).elim fun _ z => by chaseₛ)
   obtainₛ (point) S, ff, edge := ⟪i ∈ (j Ω) ↦ p ∈ C | Cl_early_lookup_d(r, g, i, p)⟫ using I
   case value =>
     intro i ii
-    obtain_dep ⟨n,_,in'⟩ := fn.2.1 i ii
+    chaseₛ [fn] at i as ⟨n,_,in'⟩
     obtain_dep ⟨p,pn,_⟩ := (read i n).mp (spec i n in')
-    refine ⟨p, num.1.input_mem_of_pairMember pn, ⟨n,in',pn⟩, ?_⟩
+    refine ⟨p, by chaseₛ, ⟨n,in',pn⟩, ?_⟩
     intro b ib
     obtain_dep ⟨m,im,bm⟩ := ib
-    exact num.2 p b n pn ((fn0_function_l K fn).1.2 i n m in' im |>.symm ▸ bm)
+    balance [num.2]
   refine ⟨S,fn0_of_function_l K ff,?_⟩
   intro i p ip
   obtain_dep ⟨n,in',pn⟩ := ((edge i p).mp ip).2
   obtain_dep ⟨q,qn,row⟩ := (read i n).mp (spec i n in')
-  exact (num.2 q p n qn pn) ▸ row
+  chaseₛ
 
 private set_predicate Cl_early_member_d / cl_early_member_m (S i x) in E :=
   ⟪∃ p D f, rd_entry0_sat_l(i,p,S) ∧ kpair0_sat_l(p,D,f) ∧ x ∈ D⟫
@@ -128,13 +128,13 @@ theoremₛ cl_early_cover_union_l {ω Ω U Q F H S}
     obtain_dep ⟨C,g,tag',trans,_⟩ := rows i p ip
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E tag tag'
     exact (cover y).mpr ⟨i,p,B,f,ip,tag,trans x xB y yx⟩
-  let φ : BinarySchema 1 := {code := closedₛ cl_early_member_m (.bound 2) .newest (.bound 1)}
+  let φ : BinarySchema 1 := {code := closedₛ set! (i x S) ⟪⌜cl_early_member_m⌝ₚ(S, i, x)⟫}
   have sat x i : φ.denote ρ x i ↔ Cl_early_member_d S i x := readₛ cl_early_member_sat_l Z.1 ((ρ.push x).push i) ..
   obtain_dep ⟨r,fn,represent⟩ := ZF.ordinal_uniformize_l Z φ ρ hΩ.1 (D := D)
     (fun x xD => ((cover x).mp xD).imp fun i h => (sat x i).mpr h)
     (fun x i _ h => by
       obtain_dep ⟨p,B,f,ip,_,_⟩ := (sat x i).mp h
-      exact (seq.bound_l ip).1)
+      chaseₛ)
   obtain_dep ⟨L,g,prod,pack⟩ := co_ad_task_index_l Z K (ZF.separates_l Z) id (fun _ _ e => e)
     (fun _ _ => ⟨fun h => ⟨_,h,rfl⟩,fun ⟨x,h,eq⟩ => eq ▸ h⟩) hw hw hΩ
   have pairL := (oc_grid_read_l Z.1 (KP.exists_pair K)).mp prod
@@ -151,7 +151,7 @@ theoremₛ cl_early_cover_union_l {ω Ω U Q F H S}
     obtain_dep ⟨p,B,f,ip,tag,xB⟩ := (sat x i).mp (represent x i xi)
     obtain_dep ⟨n,_,xn⟩ := (full ip tag).1.2.2 x xB
     obtain_dep ⟨b,pair⟩ := (I).total i n
-    exact ⟨b,⟨i,n,p,B,f,xi,ip,tag,xn,pair⟩⟩
+    balance via []
   case unique =>
     intro x _ a b xa xb
     obtain_dep ⟨i,n,p,B,f,xi,ip,tag,xn,an⟩ := xa
@@ -171,7 +171,7 @@ theoremₛ cl_early_cover_union_l {ω Ω U Q F H S}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E an bm
     obtain rfl := (fn0_function_l K seq).1.2 i p q ip jq
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E tag tag'
-    exact (full ip tag).2 x y n xn ym⟩
+    balance [full]⟩
   refine ⟨D,tr,ZF.exists_compositionInjection Z I ai pack,?_⟩
   intro i ii
   obtain_dep ⟨p,_,ip⟩ := seq.2.1 i ii
@@ -192,7 +192,7 @@ theoremₛ Co_generic_root_d.early_tables_small_l .. (ji jf)
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨g₀,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   obtain_dep ⟨S,fn,read⟩ := root.early_cover_sequence_l W Z ji jf hw lim wμ layer num P
-  obtain_dep ⟨D,tr,size,rows⟩ := cl_early_cover_union_l Z hw hΩ fn read
+  obtain_dep ⟨D,tr,size,rows⟩ := fillₛ cl_early_cover_union_l via []
   have dC := (layer D).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ h => h) Ωμ size)
   have kC := ZF.h_ordinal_l I Z lim layer Ωμ
   obtainₛ L, prod := ⟪(j Ω) × (j Ω)⟫ using I
@@ -216,8 +216,8 @@ theoremₛ Co_generic_root_d.early_tables_small_l .. (ji jf)
   have yC := (layer Y).mpr (ZF.hmem_of_subset_l I Z lim trY (fun _ h => h) Ωμ yS)
   obtainₛ p, prodU := ⟪D × Y⟫ using I
   have pC := ZF.h_product_limit_l Z hw lim wμ layer dC yC prodU
-  have src := image_smem_l j ji jf (ZF.modelsKP W) K P.src
-  have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
+  haveₛ src := image_smem_l via [P.src]
+  haveₛ map := cone.elementary .. zu root.history.first src.1
   have rootD := (rows (j z) ((d.model_domain (j z)).mpr ⟨j P.c,root.history.first⟩)).1 (j P.c) root.history.first
   have xD := tr (j P.D) (src.1.1.mem_l E tr rootD).1
   have uC := ZF.h_subsets_l I Z lim layer pC u (fun s hs => by

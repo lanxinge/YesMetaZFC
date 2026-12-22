@@ -50,18 +50,18 @@ theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
     obtainₛ B, split := ⟪r ∈ P | Td_fiber_index_d(D, e, s, r)⟫
     have idx r : M.mem r B ↔ Td_fiber_index_d D e s r := by
       exact (split r).trans
-        ⟨And.right,fun h => h.elim fun k hk => ⟨code.1.output_mem_of_pairMember hk.2.2,h⟩⟩
+        ⟨And.right,fun h => h.elim fun k hk => ⟨by chaseₛ,h⟩⟩
     have value {h a v q i : M.Domain} (hh : M.mem h D) (sh : M.MemberSubset s h)
         (ha : Rd_entry_d h a F) (nv : Rd_entry_d n v s) (vi : KPair_d M v q i) :
         M.IsSetFunction I a ∧ (∃ x, Rd_entry_d i x a) ∧ ∀ x, Rd_entry_d i x a → M.mem x θ := by
       obtain_dep ⟨fh,path⟩ := bad.path h hh
       have nu : Rd_entry_d n v h := nv.elim fun w hw => ⟨w,hw.1,sh w hw.2⟩
       have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
-      obtain_dep ⟨q',_,i',iw,vi'⟩ := (alphabet v).mp (fh.output_mem_of_pairMember nu)
+      obtain_dep ⟨q',_,i',iw,vi'⟩ := (alphabet v).mp (by chaseₛ)
       have iw' := (kpair_injective_l M vi' vi).2 ▸ iw
-      obtain_dep ⟨f,B',U,H,Q',G',tree,_,trace,hist,root,cut⟩ := p.marked_run_l Z CM work empty fh path
+      obtain_dep ⟨f,B',U,H,Q',G',tree,_,trace,hist,root,cut⟩ := fillₛ p.marked_run_l via []
       have ib := (trace.closure i).mpr ⟨n,v,q,i,nu,vi,tree.diagram.order.refl i iw'⟩
-      obtain_dep ⟨desc,bound⟩ := d.read ha fh path trace cut hist.diagram
+      obtain_dep ⟨desc,bound⟩ := fillₛ d.read via [hist.diagram]
       obtain_dep ⟨A,g⟩ := desc.1
       let fn := fn0_function_l kp g
       exact ⟨fn.1,(fn.2.2 i ib).imp fun x hx => hx.2,bound i⟩
@@ -69,8 +69,8 @@ theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
     case total =>
       intro r hr
       obtain_dep ⟨h,hh,sh,hr'⟩ := (idx r).mp hr
-      obtain_dep ⟨a,_,ha⟩ := d.function.2.2 h hh
-      obtain_dep ⟨v,hv,nv⟩ := fs.2.2 n nl.predecessor_mem
+      chaseₛ [d.function] at h as ⟨a,_,ha⟩
+      chaseₛ [fs, nl.predecessor_mem] at n as ⟨v,hv,nv⟩
       have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
       obtain_dep ⟨q,_,i,_,vi⟩ := (alphabet v).mp hv
       balance via [(value hh sh ha nv vi).2.1]
@@ -90,8 +90,7 @@ theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
     refine ⟨B,f,idx,fn0_of_function_l kp fn,fun r x => (rows r x).trans ?_⟩
     refine ⟨fun h => h.2,fun h => ⟨?_,h⟩⟩
     balance via [h, idx]
-  let χ : BinarySchema 5 := { code := closedₛ (td_seed_row_m
-    (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let χ : BinarySchema 5 := { code := closedₛ set! (w s θ F e D Y) ⟪⌜td_seed_row_m⌝ₚ(Y, D, e, F, θ, s, w)⟫ }
   let ξ : Env M 5 := ⟨fun i => [θ,F,e,D,μ.Y].get i,fun _ => θ⟩
   have sat s w : χ.denote ξ s w ↔ Td_seed_row_d μ.Y D e F θ s w := readₛ td_seed_row_sat_l Z Z ..
   obtain_dep ⟨A₀,J,fn,rows⟩ := ZFC.collect_choice_l I CM χ ξ S (by
@@ -123,12 +122,12 @@ theoremₛ Td_seed_table_d.support_l
     ∃ U H, Td_seed_alphabet_d Z ω J γ W U H := by
   let kp := ZF.modelsKP Z
   have wW := ZF.v_ordinal_mem_l I Z rank wη
-  have pW := v_power_mem_l I rank lim wW power
+  haveₛ pW := v_power_mem_l via []
   have γW := ZF.v_ordinal_mem_l I Z rank γη
   obtainₛ K, pk := ⟪P × γ⟫ using I
-  have kW := ZF.v_product_mem_l I Z rank lim pW γW pk
+  haveₛ kW := ZF.v_product_mem_l via [pk]
   obtainₛ V, pV := ⟪𝒫(K)⟫
-  have vW := v_power_mem_l I rank lim kW pV
+  haveₛ vW := v_power_mem_l via [kW]
   obtainₛ U, sep := ⟪x ∈ V | Td_seed_support_d(J, γ, x)⟫
   have read x : M.mem x U ↔ Td_seed_support_d J γ x := by
     refine (sep x).trans ⟨And.right,?_⟩
@@ -143,7 +142,7 @@ theoremₛ Td_seed_table_d.support_l
     exact (pk q).mpr ⟨r,bp r hr,y,hy,pr⟩
   have uW := v_subset_mem_l I rank vW (fun x hx => ((sep x).mp hx).1)
   obtain_dep ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw U
-  have hW := ZF.v_fseq_mem_l I Z rank lim hw wW uW space
+  haveₛ hW := ZF.v_fseq_mem_l via [rank, space]
   refine ⟨U,H,⟨uW,hW,space,read,?_⟩⟩
   intro s w B f sw pair
   obtainₛ A₀, space := ⟪B ⟶ γ⟫ using I
@@ -171,15 +170,15 @@ theoremₛ Td_seed_table_d.rank_tests_l (CM)
     obtain_dep ⟨s,w,B,f,sw,pair,fn⟩ := (letters.read u).mp hu
     obtain_dep ⟨_,_,B₀,f₀,_,_,pair₀,fiber⟩ := seeds.read s w sw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair₀
-    exact ⟨B,fun x hx => ((fiber.1 x).mp hx).elim fun h hh => code.1.output_mem_of_pairMember hh.2.2,fn⟩)
+    exact ⟨B,fun x hx => ((fiber.1 x).mp hx).elim fun h hh => by chaseₛ,fn⟩)
   obtain_dep ⟨c,cc⟩ := ZF.fseq_bound_l I Z hw inf uν letters.words
   intro T tree no
   obtain_dep ⟨E,edges⟩ := tree_edges_l I Z ω T
   obtain_dep ⟨α,R,oα,fn,onto,rank⟩ := wr_exists_l I Z
-    (tree_wf_dc_l I Z hw (ZFC.dc_l I CM hw) letters.words tree edges no)
+    (fillₛ tree_wf_dc_l via [ZFC.dc_l I CM hw, letters.words])
   obtain_dep ⟨u,uu⟩ := ZFC.surjection_bound_l I CM fn onto
   obtainₛ t, tt := ⟪T ↪ H⟫ using I via tree.1
-  obtainₛ v, vv := ⟪t ∘ u⟫ via uu, tt
+  obtainₛ v, vv := ⟪t ∘ u⟫
   have αη := (har.2 α oα).mpr (ZF.exists_compositionInjection Z I vv cc)
   have αW := ZF.v_ordinal_mem_l I Z budget.rank αη
   have tW := v_subset_mem_l I budget.rank letters.words_mem tree.1
@@ -187,10 +186,10 @@ theoremₛ Td_seed_table_d.rank_tests_l (CM)
   have rW := v_relation_mem_l I budget.rank lim bW (F := R) (fun p hp => by
     obtain_dep ⟨s,x,sx⟩ := fn.1.1 p hp
     have entry : Rd_entry_d s x R := ⟨p,sx,hp⟩
-    exact ⟨s,tB s (fn.input_mem_of_pairMember entry),x,aB x (fn.output_mem_of_pairMember entry),sx⟩)
+    exact ⟨s,tB s (by chaseₛ),x,aB x (by chaseₛ),sx⟩)
   have dec s t a b (sa : Rd_entry_d s a R) (tb : Rd_entry_d t b R) (edge : Tb_step_d ω U s t) : M.mem b a := by
-    have sT := fn.input_mem_of_pairMember sa
-    have tT := fn.input_mem_of_pairMember tb
+    chaseₛ as sT : M.mem s T
+    chaseₛ as tT : M.mem t T
     exact ((rank.2.2 s a sa).2 b).mpr ⟨t,b,tT,(edges.2 s t).mpr
       ⟨sT,tT,by balance [Iff.mp, tb_step_l, letters.words, tree.1]⟩,tb,.inl rfl⟩
   have fn' := fn0_of_function_l kp fn
@@ -206,13 +205,13 @@ theoremₛ Td_seed_alphabet_d.image_mem_l
     (BB' : Rd_entry_d B B' g) (γβ : Rd_entry_d γ β g) (UU' : Rd_entry_d U U' g)
     (xV : M.mem x V) (fn : Fn0_d B' β x) : M.mem x U' := by
   obtain_dep ⟨A,aW,space,sub⟩ := letters.fibers s w B f sw pair
-  obtain_dep ⟨A',_,aa⟩ := map.1.1.2.2 A aW
-  let φ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest)
-  let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases γ (fun _ => B)),fun _ => A⟩
-  let η : Env M 3 := ⟨Fin.cases A' (Fin.cases β (fun _ => B')),fun _ => A'⟩
+  chaseₛ [map.1] at A as ⟨A',_,aa⟩
+  let φ := set! (F y B A) ⟪F ∈ y ↔ ⌜fn0_m⌝ₚ(A, B, F)⟫
+  let ρ := envₛ[A, γ, B]
+  let η := envₛ[A', β, B']
   have transport := map.forall_delta_l Z hw tr tv source target φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
-    (.iff (.mem ..) (fn0_delta_l ..)) ρ η (Fin.cases aa (Fin.cases γβ (fun _ => BB')))
+    (by closedₛ)
+    (.iff (.mem ..) (fn0_delta_l ..)) ρ η (by rowₛ)
   simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at transport
   have ff := (transport.mp (fun y _ => (space y).trans ⟨by balance [fn0_of_function_l] ,
     by balance [fn0_function_l]⟩) x xV).mpr fn
@@ -241,7 +240,7 @@ theoremₛ Td_seed_table_d.capture_l (CM)
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   obtain_dep ⟨n,l,B,φ,nl,fs,wφ,fiber⟩ := seeds.read s w sw
   let fn := fn0_function_l kp fs
-  obtain_dep ⟨u,uY,nu⟩ := fn.2.2 n nl.predecessor_mem
+  chaseₛ [fn, nl.predecessor_mem] at n as ⟨u,uY,nu⟩
   have lift {x : M.Domain} (sx : M.MemberSubset s x) : Rd_entry_d n u x :=
     nu.elim fun v nv => ⟨v,nv.1,sx v nv.2⟩
   have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
@@ -249,9 +248,9 @@ theoremₛ Td_seed_table_d.capture_l (CM)
   obtain_dep ⟨_,X₁,A₁,π₁,z₁,W₁,α₁,first,_,iz,row⟩ := hist.at_l Z iw
   obtain_dep ⟨_,_,S₁,_,_,_,_,_,m₁,_,work₁,_,_,_,_⟩ := row
   obtain_dep ⟨_, _, oz, _, _, R, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
-  obtain_dep ⟨g,hg⟩ := hist.diagram.map_l Z (hist.diagram.order.root_l Z empty i iw)
-  have e₁ := hist.diagram.elementary o i g z W R z₁ W₁ S₁ hg oz iz mW.1 m₁.1
-  obtain_dep ⟨β,βW,γβ⟩ := e₁.1.1.2.2 γ γW
+  obtainₛ g from hist.diagram.map_l Z (hist.diagram.order.root_l Z empty i iw)
+  haveₛ e₁ := hist.diagram.elementary via [mW.1, m₁.1]
+  chaseₛ [e₁.1] at γ as ⟨β,βW,γβ⟩
   have tr := work₁.source.transitive
   have oβ := e₁.ordinal_l Z hw work₀.source.transitive tr mW m₁ γβ bound.ordinal
   have values {r x : M.Domain} (rx : Rd_entry_d r x φ) : M.mem x β := by
@@ -259,19 +258,18 @@ theoremₛ Td_seed_table_d.capture_l (CM)
     obtain rfl := fn.1.2 n v u nv nu
     have ix : Rd_entry_d i x b := (kpair_injective_l M vj ui).2 ▸ jx
     obtain_dep ⟨fk,path⟩ := bad.path k kD
-    obtain_dep ⟨f,B₀,U,H₀,Q₀,G₀,_,_,trace,other,base,otherCut⟩ := p.marked_run_l Z CM work empty fk path
+    obtain_dep ⟨f,B₀,U,H₀,Q₀,G₀,_,_,trace,other,base,otherCut⟩ := fillₛ p.marked_run_l via []
     obtain_dep ⟨_,j,v,uj,jv,same,_⟩ := Td_mark_work_d.agree_l Z lf cut otherCut (lift sh) (lift sk)
     have iv := (kpair_injective_l M uj ui).2 ▸ jv
-    obtain_dep ⟨g',b',hg',γb',_,xb'⟩ := bound.read kb ix fk path trace otherCut other base
+    obtain_dep ⟨g',b',hg',γb',_,xb'⟩ := fillₛ bound.read via [ix]
     have gg := hist.diagram.map_unique_l Z ((same.maps o i g' iv).mpr hg') hg
     subst g'
     exact (e₁.1.1.1.2 γ b' β γb' γβ) ▸ xb'
-  have closed := (hist.continuum_l Z CM tree empty root closed₀ power card
-    i X₁ A₁ π₁ z₁ W₁ α₁ iw first).1
+  have closed := (fillₛ hist.continuum_l via []).1
   have small : M.MemberSubset B P := fun r hr => by
     obtain_dep ⟨k,_,_,kr⟩ := (fiber.1 r).mp hr
-    exact code.1.output_mem_of_pairMember kr
-  obtainₛ b, bi := ⟪B ↪ P⟫ using I via small
+    chaseₛ
+  obtainₛ b, bi := ⟪B ↪ P⟫ using I
   obtain_dep ⟨j,ji⟩ := card.2.symm Z I
   have size := ZF.exists_compositionInjection Z I bi ji.1
   have keys : M.MemberSubset B W₁ := fun r hr =>
@@ -286,7 +284,7 @@ theoremₛ Td_seed_table_d.capture_l (CM)
   have keys₀ : M.MemberSubset B W := fun r hr => closed₀.real_l Z work₀.source mW power ⟨j,ji.1⟩ (reals r hr)
   have bW₀ := closed₀.small_set_l Z hw work₀.source.omega_mem tr₀ mW work₀.source.theory size keys₀
   have BB := ec_real_family_fixed_l Z work₀.source closed₀ mW m₁ tr e₁ power ⟨j,ji.1⟩ bW₀ reals
-  obtain_dep ⟨Y₁,_,YY₁⟩ := e₁.1.1.2.2 Y letters.carrier
+  chaseₛ [e₁.1, letters.carrier] at Y as ⟨Y₁,_,YY₁⟩
   have fY := letters.image_mem_l Z hw work₀.source.transitive tr mW m₁ e₁ sw wφ BB γβ YY₁ fW φβ
   exact_pack ⟨n,l,B,φ,u,a,i,X₁,A₁,π₁,z₁,W₁,α₁,g,β,nl,fs,wφ,fiber,nu,ui,first,iz,hg,γβ,oβ,βW,bW,fW,φβ,Y₁,YY₁,fY⟩
 
@@ -311,20 +309,20 @@ theoremₛ Td_seed_fiber_d.transport_l (CM)
     iu.elim fun v h => ⟨v,h.1,st v h.2⟩
   have hω := source.omega
   have hx := source.transitive
-  have BU := sc_function_domain_mem_l Z hω hx mx source.theory φU fn
+  haveₛ BU := sc_function_domain_mem_l via [source.theory]
   have reals r (hr : M.mem r B) : M.MemberSubset r ω := by
     obtain_dep ⟨k,_,_,kr⟩ := (early.1 r).mp hr
-    exact (power r).mp (code.1.output_mem_of_pairMember kr)
-  have BB := ec_real_family_fixed_l Z source closed mx my hy map power size BU reals
+    exact (power r).mp (by chaseₛ)
+  haveₛ BB := ec_real_family_fixed_l via []
   have small : M.MemberSubset B' B := fun r hr => by
     obtain_dep ⟨k,kD,sk,kr⟩ := (late.1 r).mp hr
     exact (early.1 r).mpr ⟨k,kD,fun x hx => sk x (sub x hx),kr⟩
-  obtain_dep ⟨f,fU,φf⟩ := map.1.1.2.2 φ φU
-  obtain_dep ⟨β',bU,bβ⟩ := map.1.1.2.2 β βU
+  chaseₛ [map.1] at φ as ⟨f,fU,φf⟩
+  chaseₛ [map.1] at β as ⟨β',bU,bβ⟩
   refine_pack ⟨BB,small,f,β',fU,bU,φf,bβ,(map.function_l Z hω hx hy mx my BB bβ φf).mp fn,?_⟩
   intro r x rx
   have rB := small r (late.2.1.bound_l rx).1
-  obtain_dep ⟨y,_,ry⟩ := fn.2.1 r rB
+  chaseₛ [fn] at r as ⟨y,_,ry⟩
   obtain_dep ⟨k,l,v₀,b₀,j₀,kD,sk,kr,kl,mv₀,vj₀,jx⟩ := (late.2.2 r x).mp rx
   obtain_dep ⟨k',l',u₀,a₀,i₀,_,rk,kr',kl',nu₀,ui₀,iy⟩ := (early.2.2 r y).mp ry
   obtain rfl := code.2 k k' r kr kr'
@@ -334,14 +332,14 @@ theoremₛ Td_seed_fiber_d.transport_l (CM)
   have vu := fk.1.2 m v₀ v (push sk mv₀) (push sk mv)
   have uu := fk.1.2 n u₀ u (push sk₀ nu₀) (push sk₀ nu)
   have ij₀ := (kpair_injective_l M (vu ▸ vj₀) vj).2
-  have ix : Rd_entry_d i y l := by chaseₛ
+  chaseₛ as ix : Rd_entry_d i y l
   have jx' : Rd_entry_d j x l := ij₀ ▸ jx
-  obtain_dep ⟨a₁,B₀,V₀,H₀,Q₀,G₀,_,_,trace,hist,root,other⟩ := p.marked_run_l Z CM work empty fk path
+  obtain_dep ⟨a₁,B₀,V₀,H₀,Q₀,G₀,_,_,trace,hist,root,other⟩ := fillₛ p.marked_run_l via []
   obtain_dep ⟨_,j',w,vj',jv,same,_⟩ := Td_mark_work_d.agree_l Z lf cut other (push incl mv) (push sk mv)
   have jw : M.mem j (w 6) := (kpair_injective_l M vj' vj).2 ▸ jv
-  have desc := (d.read kl fk path trace other hist.diagram).1
+  have desc := (fillₛ d.read via [hist.diagram]).1
   obtain_dep ⟨y',yy',xy'⟩ := desc.2.2 i j g y x ij ((same.maps i j g jw).mp hg) ix jx'
-  have rr := ec_subset_omega_fixed_l Z hω hx hy mx my map source.omega_mem (hx B BU r rB) (reals r rB)
+  haveₛ rr := ec_subset_omega_fixed_l via [source.omega_mem, hx B BU r rB, reals r rB]
   exact ⟨y',(map.entry_l Z hω hx hy mx my rr yy' φf).mp ry,xy'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

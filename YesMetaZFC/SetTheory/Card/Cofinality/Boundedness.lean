@@ -100,7 +100,7 @@ private theoremₛ exists_leastFamilyBoundFunction
     intro input hInput
     obtain_dep ⟨set, hInputSet⟩ := (hFamily.2.2 input).mp hInput
     letₛ candidates := ⟪candidate ∈ κ | ordUpperBound(set, candidate)⟫ with hCandidates
-    obtain_dep ⟨someBound, hSomeBound, hSomeUpper⟩ := (hEachBounded input hInput set hInputSet).exists_bound
+    obtain_dep ⟨someBound, hSomeBound, hSomeUpper⟩ := (fillₛ hEachBounded via []).exists_bound
     obtain_dep ⟨least, hLeastCand, hLeast⟩ := hκ.least_eq_l hZF.1
       (fun c hc => ((hCandidates c).mp hc).1) ⟨someBound, (hCandidates someBound).mpr ⟨hSomeBound, hSomeUpper⟩⟩
     obtain_dep ⟨hLeastκ, hLeastUpper⟩ := (hCandidates least).mp hLeastCand
@@ -117,21 +117,20 @@ private theoremₛ exists_leastFamilyBoundFunction
     · exact hEq
     · exact (hOther.2.2 least hLO ⟨set, hInputSet, hLeastUpper⟩).elim
     · exact (hNoEarlier other hOL hOther.2.1).elim
-  exact ⟨bounds, hbounds, ebounds⟩
+  balance via []
 
-private theorem limit_of_cofinality {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ cf : ℳ.Domain} (hCof : ℳ.IsCofinality 𝕀 cf κ) :
+private theoremₛ limit_of_cofinality ..
+    {𝒞} (𝕀)
+    {κ cf} (hCof : ℳ.IsCofinality 𝕀 cf κ) :
     ℳ.IsLimitOrdinal κ :=
   let ⟨_, hs⟩ := hCof.hasCofinalSequence; hs.isLimitOrdinal
 
-private theorem false_of_cofinalRange {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    (hZF : ℳ.Models SetTheory.ZF)
-    {κ cf μ f R : ℳ.Domain} (hCof : ℳ.IsCofinality 𝕀 cf κ) (hμ : ℳ.IsCardinal 𝕀 μ)
+private theoremₛ false_of_cofinalRange ..
+    {𝒞} (𝕀 hZF)
+    {κ cf μ f R} (hCof) (hμ : ℳ.IsCardinal 𝕀 μ)
     (hμcf : ℳ.mem μ cf) (hFn : ℳ.IsSetFunctionFromTo 𝕀 f μ κ)
     (hRange : ℳ.IsRangeOf 𝕀 R f) (hSub : ℳ.IsCofinalSubset R κ) : False := by
-  rcases hCof.eq_or_mem_of_cofinalFunctionRange hZF 𝕀 hμ hFn hRange hSub with hEq | hcfμ
+  rcases (fillₛ hCof.eq_or_mem_of_cofinalFunctionRange via []) with hEq | hcfμ
   · exact hCof.isCardinal.1.wellOrder.linear.irrefl μ hμcf (hEq ▸ hμcf)
   · balance [hCof.isCardinal.1.wellOrder.linear.irrefl, hCof.isCardinal.1.transitive]
 
@@ -142,13 +141,13 @@ private theorem upper_lt_of_lt {ℳ : Structure.{u}} {a b s : ℳ.Domain} (hb : 
 
 /-- 极限序数的任意子集或者有界，或者是共尾子集。 -/
 theoremₛ bounded_or_cofinalSubset
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    .. (hZF)
     {set α} (hα : ℳ.IsLimitOrdinal α) (hSubset : ℳ.MemberSubset set α) :
     ℳ.IsBoundedSubsetOfOrdinal set α ∨
       ℳ.IsCofinalSubset set α := by
   classical
   by_cases hBounded : ℳ.IsBoundedSubsetOfOrdinal set α
-  · exact Or.inl hBounded
+  · balance [Or.inl]
   · refine Or.inr ⟨hα, hSubset, fun value => ⟨fun hValue => ?_, ?_⟩⟩
     · apply Classical.byContradiction
       intro hNoLarger
@@ -158,7 +157,7 @@ theoremₛ bounded_or_cofinalSubset
       rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hα.1.mem hMemberα) (hα.1.mem hValue) with
         hSame | hMemberValue | hValueMember
       · exact Or.inl hSame
-      · exact Or.inr hMemberValue
+      · balance [Or.inr]
       · exact (hNoLarger ⟨member, hMember, hValueMember⟩).elim
     · balance [hα.1.transitive, hSubset] via []
 namespace IsCofinality
@@ -185,7 +184,7 @@ theoremₛ bounded_of_cardinality_mem
   have hRange : ℳ.IsRangeOf 𝕀 set function := fun output =>
     ⟨fun hOutput => let ⟨input, _, hPair⟩ := hBijection.2 output hOutput; ⟨input, hPair⟩,
       by balance [hBijection.1.1.output_mem_of_pairMember] via []⟩
-  exact false_of_cofinalRange 𝕀 hZF hCofinality hCardinality.1 hμcf hFunctionToκ hRange hCofinalSet
+  balance [false_of_cofinalRange, hCardinality.1]
 /-- 引理 3.9(ii)：定义域严格小于 `cf(κ)` 的函数，其值域在 `κ` 中有界。 -/
 theoremₛ range_bounded_of_domain_mem
     .. (hZF)
@@ -198,7 +197,7 @@ theoremₛ range_bounded_of_domain_mem
   obtain_dep ⟨cardinalToLength, hCardinalToLength⟩ := hν.2
   have hLengthSubsetcf : ℳ.MemberSubset length cf := hCofinality.isCardinal.1.transitive length hLengthCf
   letₛ lengthToCf := ⟪length ↪ cf⟫ using 𝕀 via hLengthSubsetcf with hLengthToCf
-  letₛ cardinalToCf := ⟪lengthToCf ∘ cardinalToLength⟫ via hCardinalToLength.1.1, hLengthToCf.1
+  letₛ cardinalToCf := ⟪lengthToCf ∘ cardinalToLength⟫
   have hCardinalToCf : ℳ.IsSetInjectionFromTo 𝕀 cardinalToCf ν cf := ⟨hcardinalToCf, fun a₁ a₂ c h₁ h₂ => by
     chaseₛ⟩
   have hνcf : ℳ.mem ν cf := by
@@ -207,12 +206,11 @@ theoremₛ range_bounded_of_domain_mem
     · exact (hCofinality.isCardinal.2 length hLengthCf (hν.2.symm hZF 𝕀)).elim
     · exact hνcf
   have hRangeSubset : ℳ.MemberSubset range κ := fun output hOutput => by
-    obtain_dep ⟨input, hPair⟩ := (hRange output).mp hOutput
-    balance [hFunction.output_mem_of_pairMember]
+    balance via [(hRange output).mp hOutput]
   apply Classical.byContradiction
   intro hNotBounded
   have hCofinalRange : ℳ.IsCofinalSubset range κ :=
-    (bounded_or_cofinalSubset hZF (limit_of_cofinality 𝕀 hCofinality) hRangeSubset).resolve_left hNotBounded
+    (fillₛ bounded_or_cofinalSubset via [limit_of_cofinality 𝕀 hCofinality]).resolve_left hNotBounded
   letₛ composition := ⟪function ∘ cardinalToLength⟫ via hCardinalToLength.1.1, hFunction with hComp, eComp
   have hCompositionRange : ℳ.IsRangeOf 𝕀 range composition := fun output =>
     ⟨fun hOutput => by
@@ -221,7 +219,7 @@ theoremₛ range_bounded_of_domain_mem
     fun ⟨_, hIO⟩ => by
       obtain_dep ⟨_, middle, _, hMO⟩ := (eComp _ output).mp hIO
       exact (hRange output).mpr ⟨middle, hMO⟩⟩
-  exact false_of_cofinalRange 𝕀 hZF hCofinality hν.1 hνcf hComp hCompositionRange hCofinalRange
+  balance [false_of_cofinalRange, hν.1]
 /--
 少于 `cf(κ)` 个有界子集的并仍有界。
 集合族、逐点最小上界函数、两个值域及最终并集都由模型内部集合编码。
@@ -235,19 +233,19 @@ theoremₛ familyUnion_bounded_of_length_mem
     ℳ.IsBoundedSubsetOfOrdinal union κ := by
   have hκLimit := limit_of_cofinality 𝕀 hCofinality
   obtain_dep ⟨bounds, hBounds, hBoundsValue⟩ :=
-    exists_leastFamilyBoundFunction hZF 𝕀 hκLimit.1 hFamily hEachBounded
+    (fillₛ exists_leastFamilyBoundFunction via [hκLimit.1])
   letₛ boundRange := ⟪ranₛ(bounds)⟫ with hBoundRange
   obtain_dep ⟨commonBound, hCommonBound, hCommonUpper⟩ :=
-    (range_bounded_of_domain_mem hZF 𝕀 hCofinality hLengthCf hBounds hBoundRange).exists_bound
+    (fillₛ range_bounded_of_domain_mem via []).exists_bound
   have hUnionSubset : ℳ.MemberSubset union κ := fun value hValue => by
     obtain_dep ⟨set, hSetRange, hValueSet⟩ := (hUnion value).mp hValue
     obtain_dep ⟨index, hIndexSet⟩ := (hFamilyRange set).mp hSetRange
-    exact (hEachBounded index ((hFamily.2.2 index).mpr ⟨set, hIndexSet⟩) set hIndexSet).subset value hValueSet
+    exact (fillₛ hEachBounded via [(hFamily.2.2 index).mpr ⟨set, hIndexSet⟩]).subset value hValueSet
   refine ⟨hκLimit.1, hUnionSubset, commonBound, hCommonBound, fun value hValue => ?_⟩
   obtain_dep ⟨set, hSetRange, hValueSet⟩ := (hUnion value).mp hValue
   obtain_dep ⟨index, hIndexSet⟩ := (hFamilyRange set).mp hSetRange
   have hIndex : ℳ.mem index length := (hFamily.2.2 index).mpr ⟨set, hIndexSet⟩
-  obtain_dep ⟨selectedBound, hSelectedBound, hIndexBound⟩ := hBounds.2.2 index hIndex
+  chaseₛ [hBounds] at index as ⟨selectedBound, hSelectedBound, hIndexBound⟩
   have hSelectedData := ((hBoundsValue index selectedBound).mp hIndexBound).2
   obtain_dep ⟨selectedSet, hIndexSelectedSet, hSelectedUpper⟩ := hSelectedData.2.1
   obtain rfl := hFamily.2.1.2 index selectedSet set hIndexSelectedSet hIndexSet
@@ -255,7 +253,7 @@ theoremₛ familyUnion_bounded_of_length_mem
   rcases hSelectedUpper value hValueSet with rfl | hValueSelected
   · exact hSelectedCommon
   · rcases hSelectedCommon with rfl | hSelectedCommon
-    · exact Or.inr hValueSelected
+    · balance [Or.inr]
     · exact Or.inr <| (hκLimit.1.mem hCommonBound).transitive selectedBound hSelectedCommon value hValueSelected
 /-- 引理 3.9(iii)：模型内部有限序列族的有界子集之并仍有界。 -/
 theoremₛ finiteFamilyUnion_bounded

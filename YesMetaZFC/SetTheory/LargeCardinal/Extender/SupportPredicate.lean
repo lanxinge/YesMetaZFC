@@ -48,12 +48,11 @@ theoremₛ Ew_raw_d.cut_test_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
   have sub := tr x (all x (by simp))
   let ps : Fin 4 → M.Domain := Fin.cases p (Fin.cases q (Fin.cases r (fun _ => s)))
   let η (x y U E : M.Domain) : Env M 4 := ⟨Fin.cases x (Fin.cases y (Fin.cases U (fun _ => E))),fun _ => X⟩
-  have val : ∀ i, Rd_entry_d (ps i) ((η x y U E).bound i) J :=
-    Fin.cases px (Fin.cases qy (Fin.cases ru (fun _ => se)))
+  have val : ∀ i, Rd_entry_d (ps i) ((η x y U E).bound i) J := by rowₛ
   have small := raw.agree_l Z hw ob lx dx base col val
-    (φ := Formula.subset .newest (.bound 2)) (.atom ..) (by simp -implicitDefEqProofs)
+    (φ := Formula.subset .newest (.bound 2)) (.atom ..) (by closedₛ)
   have check := raw.agree_l Z hw ob lx dx base col val
-    (φ := ra_cut_m (.bound 3) .newest (.bound 1)) (ra_cut_delta_l ..) (by simp -implicitDefEqProofs)
+    (φ := ra_cut_m (.bound 3) .newest (.bound 1)) (ra_cut_delta_l ..) (by closedₛ)
   refine (Ew_big_d.and_l Z base hw small check).mono_l fun e fe both u v pu qv => ?_
   have env : Ew_env_d d ζ ps e (η u v T D) :=
     Fin.cases pu (Fin.cases qv (Fin.cases (rt e fe) (fun _ => sd e fe)))

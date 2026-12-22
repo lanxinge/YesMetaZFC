@@ -12,7 +12,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 universe x
 
-noncomputable def code {depth : Nat} (output left right : Project.Term depth) : Project.Formula 1 depth :=
+noncomputable defₛ code {depth} (output left right : Project.Term depth) : Project.Formula 1 depth :=
   .existsE <| .existsE <|
     .conj (Project.Formula.isSingleton (.bound 1) left.weaken.weaken)
       (.conj (Project.Formula.isUnorderedPair (.bound 0) left.weaken.weaken right.weaken.weaken)
@@ -30,7 +30,7 @@ noncomputable def convention : Project.OrderedPairConvention where
 /-- Project 编码公式与纯语言编码在同一模型对象上逐值一致。 -/
 theoremₛ code_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {depth : Nat} (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) depth)
-    (output left right : Project.Term depth) :
+    (output left right) :
     Project.Formula.satisfies env (code output left right) ↔
       PureKuratowski.Code ℳ (output.eval env) (left.eval env) (right.eval env) := by
   simp only [code, Project.Formula.isSingleton, Project.Formula.isUnorderedPair,
@@ -44,7 +44,7 @@ theoremₛ code_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models
   rfl
 
 /-- 编码实现的四个字段均为已有纯 ZFC 定理，不引入新的模型合同。 -/
-noncomputable def interpretation {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
+noncomputable defₛ interpretation .. (hℳ) :
     convention.Interpretation (Project.FirstOrderSemantics.reduct ℳ) where
   Codes := PureKuratowski.Code ℳ
   realizes := code_correct hℳ

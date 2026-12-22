@@ -120,7 +120,7 @@ theoremₛ sg_trace0_read_l {k} {U D t n l m F R r} (tr fU)
   · rintro ⟨l', nl', fn, nr, ⟨z,a,ze,za,b,op,no⟩, rows⟩
     have eq := Structure.SuccessorOf.eq k.1 nl' nl
     subst l'
-    refine ⟨nl,fn0_of_function_l k fn,nr,⟨z,fn.input_mem_of_pairMember za,a,fn.output_mem_of_pairMember za,
+    refine ⟨nl,fn0_of_function_l k fn,nr,⟨z,by chaseₛ,a,by chaseₛ,
       b,op.row_mem_l tr fU,ze,za,op,no⟩,fun i hi => ?_⟩
     chaseₛ
 
@@ -172,7 +172,7 @@ theoremₛ sg_bset0_read_l {k} {U D t n l m F V j g r} (tr fU nl) : Sg_bset0_d k
     ⟨a',b',hd,hn',hor⟩,⟨p',q',he,he',hf⟩,both⟩
   have hr : M.mem h m := by
     obtain_dep ⟨_, _, fn, nh, _⟩ := trace
-    exact fn.output_mem_of_pairMember nh
+    chaseₛ
   obtain_dep ⟨o, ho, hh⟩ := hor
   exact ⟨h,hr,a,ha.row_mem_l tr fU,b,hb.row_mem_l tr fU,c,hc.row_mem_l tr fU,d,hh.row_mem_l tr fU,e,hf.row_mem_l tr fU,
     trace,⟨v,w,z,hv,hw,hz,ha⟩,⟨p,q,hn,hq,hb⟩,⟨v',w',z',hv',hw',hz',hc⟩,⟨a',b',hd,hn',o,ho,hh⟩,⟨p',q',he,he',hf⟩,both⟩

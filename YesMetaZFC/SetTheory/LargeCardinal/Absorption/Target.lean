@@ -62,15 +62,14 @@ private theoremₛ ab_rel_decode_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (lr_rel_decode_l I source.1 source.2 trans φ hφ ρ η .newest (fun i => .bound i.succ) rfl hw)
 
 /-- 辅助：原结构与背景结构间的成员关系对应。 -/
-private theoremₛ ab_sub_member_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {a b : (smdl_structure_l I (R := R) source.1.2.1).Domain} :
+private theoremₛ ab_sub_member_l .. (I)
+    {c X R} (source trans)
+    {a b} :
     M.mem a.val b.val ↔ (smdl_structure_l I (R := R) source.1.2.1).mem a b :=
   image_member_l (M := smdl_structure_l I (R := R) source.1.2.1) (N := M)
     Subtype.val (fun _ _ => Subtype.ext) (smem_full_l I source trans)
 
-theoremₛ ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ ab_kernel_read_l .. (I) (source trans)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (ω A P U n C T : (smdl_structure_l I (R := R) source.1.2.1).Domain) :
     Ab_kernel_d X ω.val A.val P.val U.val n.val C.val T.val ↔
@@ -119,7 +118,7 @@ set_predicate Ab_frame_native_d / ab_frame_m (ω cY Y v:14) in M using I satisfi
 @[simp] theoremₛ ab_frame_closed_l .. (ω cY Y : Term d) (v : Fin 14 → Term d)
     (hω) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (ab_frame_m ω cY Y v).FreeClosed :=
-  ab_frame_m_freeClosed ω cY Y v hω hcY hY hv
+  by balance [ab_frame_m_freeClosed]
 
 theoremₛ ab_frame_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω cY Y v) :
     Formula.satisfies ρ (ab_frame_m ω cY Y v) ↔
@@ -164,8 +163,7 @@ theoremₛ ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpret
     Ab_block_d X ω.val A.val m.val d.val ↔ Fp_at_d (kp_pair_l native) ω A m d := by
   let ρ : Env (smdl_structure_l I (R := R) source.1.2.1) 4 :=
     ⟨Surface.sp_cons ω (Surface.sp_cons A (Surface.sp_cons m (Surface.sp_cons d Fin.elim0))), fun _ => ω⟩
-  exact (ab_rel_decode_l _ ab_fp_at0_closed_l I source trans ρ
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))).trans
+  exact (ab_rel_decode_l _ ab_fp_at0_closed_l I source trans ρ (by rowₛ)).trans
     (fp_at_sat_l (kp_pair_l native) native.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
@@ -190,7 +188,7 @@ set_predicate Ab_task_native_d / ab_task_m (ω v:14 D m d) in M using I satisfie
     (hω) (hv : ∀ i, (v i).freeSupport = [])
     (hD : D.freeSupport = []) (hm hd) :
     (ab_task_m ω v D m d).FreeClosed :=
-  ab_task_m_freeClosed ω v D m d hω hv hD hm hd
+  by balance [ab_task_m_freeClosed]
 
 theoremₛ ab_task_sat_l (hE : Extensional M) .. (ρ : Env M k)
     (ω v D m d) :
@@ -217,17 +215,17 @@ private theoremₛ Ab_frame_d.with_kernel_l {Ω cY Y} {v}
   obtain_dep ⟨hw, seq, prod, st⟩ :=
     (ab_kernel_read_l J h.model h.transitive native ⟨Ω, hω⟩ ⟨v 4, hA⟩ ⟨v 5, hP⟩ ⟨v 6, hU⟩
       ⟨v 7, hn⟩ ⟨v 8, hC⟩ ⟨v 9, hT⟩).mp h.kernel
-  exact k native hw seq prod st
+  balance [k]
 
 /-- 每个帧的全部出生稠密任务都有实际背景 ω 满枚举。 -/
-theoremₛ Ab_frame_d.tasks_l {Ω cY Y} {v}
-    (h : Ab_frame_d J Ω cY Y v) (hΩ : M.IsOmega Ω) :
+theoremₛ Ab_frame_d.tasks_l ..
+    (h hΩ) :
     ∃ E e, M.mem E (v 1) ∧
       (∀ D, M.mem D E ↔ M.mem D (v 1) ∧ Dense_set_d M (v 5) (v 6) (v 5) D) ∧
       M.IsSetFunctionFromTo J e Ω E ∧ M.IsSetSurjectiveOnto J e Ω E := by
   refine h.with_kernel_l hZF hΩ fun native {_ _ hP hU _ _ _} _ _ prod _ => ?_
   obtain_dep ⟨E, family, e, fn, onto⟩ :=
-    h.model.dense_enumeration_l hZF h.transitive native h.count ⟨v 5, hP⟩ ⟨v 6, hU⟩ (prod.order_l native)
+    (fillₛ h.model.dense_enumeration_l via [h.transitive, native, h.count, prod.order_l native])
   refine_pack ⟨E.val, e, E.property, fun D => ?_, fn, onto⟩
   have dense_code (D₀) := h.model.dense_code_l J hZF.1 h.transitive (ZF.modelsKP native) ⟨v 5, hP⟩ ⟨v 6, hU⟩ ⟨v 5, hP⟩ D₀
   have mem (hD) := ab_sub_member_l J h.model h.transitive (a := ⟨D, hD⟩) (b := E)

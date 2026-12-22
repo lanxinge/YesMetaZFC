@@ -24,7 +24,7 @@ theoremₛ Dmap_d.small_range_l {P R z Q S w F κ} (h : Dmap_d P R z Q S w F)
     balance [fn.output_mem_of_pairMember] via [(image x).mp hx]
   have onto : M.IsSetSurjectiveOnto I F P E := fun x hx => (image x).mp hx
   have mapped : M.IsSetFunctionFromTo I F P E := ⟨fn.1,fn.2.1,fun p hp => by
-    obtain_dep ⟨x,_,px⟩ := fn.2.2 p hp
+    chaseₛ [fn] at p as ⟨x,_,px⟩
     exact ⟨x,(image x).mpr ⟨p,hp,px⟩,px⟩⟩
   refine ⟨E,image,sub,by balance [ZF.ordinal_image_bound_l] ,?_⟩
   intro q hq nz

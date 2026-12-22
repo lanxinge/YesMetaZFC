@@ -104,8 +104,8 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain ⟨q, hq, rfl⟩ := (full D p).mp hmem
       obtain_dep ⟨a, ha, b, hb, hqab, hab⟩ := ((hD q).mp hq).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l E hp (image_kpair_l e full hqab)
-      exact ⟨mem.mpr ha, mem.mpr hb, mem.mpr hab⟩
-    · chaseₛ
+      balance [mem.mpr]
+    · balance via []
   have product X Y : ∃ P, E.IsCartesianProduct (kpair_interpretation_l E ext pair) (e P) (e X) (e Y) := by
     letₛ P := ⟪X ×ₖ Y⟫
     refine ⟨P, fun p => ⟨fun hp => ?_, fun ⟨i, hi, x, hx, c⟩ => ?_⟩⟩
@@ -114,7 +114,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨e i, mem.mpr hi, e x, mem.mpr hx, image_kpair_l e full c⟩
     · obtain ⟨j, hj, rfl⟩ := (full X i).mp hi
       obtain ⟨a, ha, rfl⟩ := (full Y x).mp hx
-      obtain_dep ⟨q, hq⟩ := (kpI kp).total j a
+      obtainₛ q from (kpI kp).total j a
       exact (full P p).mpr ⟨q, (hP q).mpr ⟨j, hj, a, ha, hq⟩, kpair_unique_l E ext (image_kpair_l e full hq) c⟩
   obtain_dep ⟨P,prod⟩ := product ν A
   obtain_dep ⟨P',H,ep,hP'⟩ := il_weak_ground_power_l kp sep power wf O gen hb P
@@ -137,10 +137,10 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨p,c⟩ := I.total x i
       exact ⟨p,c,(code p).mpr ⟨x,hx,i,hi,c,h⟩⟩
   refine ⟨ν,G,oJ,⟨?_,?_,?_⟩,?_⟩
-  · chaseₛ
-  · chaseₛ
-  · chaseₛ
-  · chaseₛ
+  · balance via []
+  · balance via []
+  · balance via []
+  · balance via []
 
 /-- 真实商泛型中的代表下降关系外部良基；下降秩来自同一实际扩张。 -/
 theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -167,7 +167,7 @@ theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M
     | h i ih =>
       intro f fi
       refine .intro f fun g gf => ?_
-      obtain_dep ⟨j,_,gj⟩ := rank.2.1 (e g.val) (inC g)
+      chaseₛ [rank] at (e g.val) as ⟨j,_,gj⟩
       have sgf := (read g.val f.val).mpr ⟨g.property,f.property,gf⟩
       balance [ih j, down, e, g.val, f.val]
   refine ⟨fun f => ?_⟩

@@ -35,7 +35,7 @@ theoremₛ Spred_s1map_d.name_value_l (vv : Rd_entry_d v v' j)
   have all : ∀ i, Rd_entry_d (η.bound i).val (ξ.bound i).val j := by rowₛ
   exact (read η).symm.trans ((emb.source φ cf pr η ξ all).trans (read ξ))
 
-theoremₛ Rnm_hull_d.preimage_l (ss : Rd_entry_d s t j)
+theoremₛ Rnm_hull_d.preimage_l (ss)
     (im : ∀ x, M.mem x Y → ∃ y, M.mem y H ∧ Rd_entry_d x y j)
     (pre : ∀ w, M.mem w V → ∃ v, M.mem v U ∧ Rd_entry_d v w j)
     (hull : Rnm_hull_d k Y B t V H) : Rnm_hull_d k Y B s U Y := by
@@ -48,6 +48,6 @@ theoremₛ Rnm_hull_d.preimage_l (ss : Rd_entry_d s t j)
   intro z zy val
   obtain_dep ⟨u,uy,zu⟩ := emb.inject.1.2.2 z zy
   have eq := name.2 u uy ((emb.name_value_l Z tr hs vw ss zu).mp val)
-  exact emb.inject.2 z x y (eq ▸ zu) xy
+  balance [emb.inject.2]
 
 end YesMetaZFC.SetTheory.InnerModel

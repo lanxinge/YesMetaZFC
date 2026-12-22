@@ -21,12 +21,12 @@ set_predicate Tg_restart_link_check_d / tg_restart_link0_m (m n A B C D G H x) b
 theoremₛ tg_restart_link0_closed_l : tg_restart_link0_m.FreeClosed := tg_restart_link0_m_freeClosed
 
 -- v 依次保存原边所送的树、长度、实数图、标签图和恢复图；w 是同一新存档的完整记录。
-noncomputable def Tg_restart_link_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain)
+noncomputable defₛ Tg_restart_link_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain)
     (v : Fin 5 → M.Domain) (w : Fin 54 → M.Domain) : Prop :=
   v 0 = w 19 ∧ ∃ x, Rr_truth_d I X R tg_restart_link0_m
     (fun i => [w 22,v 1,w 40,v 2,w 41,v 3,w 42,v 4,x].get i)
 
-theoremₛ Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation M)
+theoremₛ Tg_restart_link_d.of_native_l (I)
     {X R} (nx : ∃ x, M.mem x X) (hE : Extensional (smdl_structure_l I (R := R) nx))
     (v : Fin 5 → (smdl_structure_l I (R := R) nx).Domain)
     (w : Fin 54 → (smdl_structure_l I (R := R) nx).Domain)
@@ -50,7 +50,7 @@ theoremₛ Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation 
         (w 42).val,(v 4).val,x.val].get i) :=
     funext (by rowₛ)
   exact ⟨congrArg Subtype.val name,x.val,Eq.mp (congrArg (Rr_truth_d I X R tg_restart_link0_m) values)
-    ((rr_truth_native_l I nx tg_restart_link0_m tg_restart_link0_closed_l ρ.bound).mpr truth)⟩
+    ((fillₛ rr_truth_native_l .. tg_restart_link0_closed_l ρ.bound).mpr truth)⟩
 
 /-- 恢复图的实际末点回收任意外层配对，因此精确追加方程可读到整个所属模型。 -/
 theoremₛ tg_recovered_graph_l (hE : Extensional M) {C} (ct : M.TransitiveSet C)
@@ -145,14 +145,12 @@ theoremₛ Tg_restart_link_d.image_l {ω c X R d Y S j} {v} {w}
     a 0 = b 1 ∧ M.SuccessorOf (b 0) (a 1) ∧ M.MemberSubset (a 2) (b 2) ∧ M.MemberSubset (a 3) (b 3) ∧
     ∃ x, Rd_entry_d (a 1) x (b 4) ∧ ∀ p, M.mem p (b 4) ↔ M.mem p (a 4) ∨ KPair_d M p (a 1) x := by
   obtain_dep ⟨name,x,truth⟩ := link
-  obtain_dep ⟨y,_,hy⟩ := map.1.1.2.2 x (truth.elim fun bound _ => bound 8)
+  chaseₛ [map.1, (truth.elim fun bound _ => bound 8)] at x as ⟨y,_,hy⟩
   have moved : Rr_truth_d I Y S tg_restart_link0_m
       (fun i => [b 0,a 1,b 2,a 2,b 3,a 3,b 4,a 4,y].get i) :=
     truth.map_l I hZF hw model target.1 map tg_restart_link0_closed_l
-      (Fin.cases (iw 0) (Fin.cases (iv 1) (Fin.cases (iw 2) (Fin.cases (iv 2)
-        (Fin.cases (iw 3) (Fin.cases (iv 3) (Fin.cases (iw 4) (Fin.cases (iv 4)
-          (Fin.cases hy (fun i => Fin.elim0 i))))))))))
-  obtain_dep ⟨succ,real,labels,entry,graph⟩ := tg_restart_mem_l I hZF.1 target yt _ moved
+      (by rowₛ [iw 0, iv 1, iw 2, iv 2, iw 3, iv 3, iw 4, iv 4])
+  obtain_dep ⟨succ,real,labels,entry,graph⟩ := fillₛ tg_restart_mem_l via [hZF.1]
   exact_pack ⟨map.1.1.1.2 (w 19) (a 0) (b 1) (name ▸ iv 0) (iw 1),succ,real,labels,y,entry,graph⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -180,7 +178,7 @@ end
     (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
     (tg_restart_link_m X R v w).FreeClosed := by
-  simp -implicitDefEqProofs [hX, hR, hv, hw]
+  closedₛ [hX, hR, hv, hw]
 
 theoremₛ tg_restart_link_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ : Env M d) (X R v w) :

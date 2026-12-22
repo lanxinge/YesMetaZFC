@@ -42,7 +42,7 @@ include hw hd bad g agree
 
 theoremₛ full_regular_l (wk : M.mem ω κ) : K.IsRegularCardinal J a := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o,ho := ⟪ωₛ[K]⟫ via W
+  letₛ o := ⟪ωₛ[K]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ov : K.mem o v := Eq.mpr (congrArg (fun w => M.mem w κ) eq) wk
   have card := (g.toDj_lift_d.regular_l Z hw g.square agree).isCardinal
@@ -50,14 +50,14 @@ theoremₛ full_regular_l (wk : M.mem ω κ) : K.IsRegularCardinal J a := by
   exact ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) ho iv (g.full_l C hw hd.1 bad.ordinal agree).1
 
 theoremₛ long_floor_l {r α} (wk) (m : Dj_frame_d k κ E δ F r)
-    (oa : M.IsOrdinal α) (d : Dj_long_desc_d k ω κ r δ α) : M.mem η α := by
-  have reg := g.full_regular_l C hw hd bad agree wk
+    (oa) (d : Dj_long_desc_d k ω κ r δ α) : M.mem η α := by
+  haveₛ reg := g.full_regular_l via []
   have hh := (g.full_l C hw hd.1 bad.ordinal agree).2.2.1
   obtain_dep ⟨T,Y,chain⟩ := d
   obtain_dep ⟨n,u,nu,miss⟩ := m.escape_l Z hw g.targetTrans chain
   obtain ⟨cu,fn⟩ := chain.2.2.1 n u nu
   have im := dj_core_inner_l Z ω
-  obtainₛ o,ho := ⟪ωₛ[K]⟫ via W
+  letₛ o := ⟪ωₛ[K]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have we := g.height.transitive κ g.above ω wk
   have oe : K.mem o a := Eq.mpr (congrArg (fun w => M.mem w η) eq) we
@@ -67,7 +67,7 @@ theoremₛ long_floor_l {r α} (wk) (m : Dj_frame_d k κ E δ F r)
   intro ne
   have sub : M.MemberSubset α E := by
     rcases KP.ordinal_trichotomy_l k oa g.height with same | lt | gt
-    · exact same.symm ▸ small
+    · balance [same.symm]
     · exact g.sourceTrans α (small α lt)
     · exact (ne gt).elim
   exact miss (ZFC.h_function_l (dj_core_zfc_l C hw) ho reg oe hh (D := v) g.critical
@@ -79,7 +79,7 @@ theoremₛ long_l (no : ¬ Im_measurable_d Z) :
       M.IsOrdinal α ∧ M.mem η α ∧ Dj_long_desc_d k ω κ r δ α ∧
       ∀ b, M.mem b α → ¬ Dj_long_desc_d k ω κ r δ b := by
   have wk := g.limit.1.transitive μ g.lower ω wm
-  have reg := g.full_regular_l C hw hd bad agree wk
+  haveₛ reg := g.full_regular_l via []
   have hh := (g.full_l C hw hd.1 bad.ordinal agree).2.2.1
   obtain_dep ⟨r,res,m⟩ := g.elementary.region_l C hw reg.isLimitOrdinal
     (g.height.transitive κ g.above ω wk) hh g.targetTrans g.critical g.limit g.move

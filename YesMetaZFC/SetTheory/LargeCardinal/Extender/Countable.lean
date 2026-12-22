@@ -44,14 +44,14 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
     (h : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) :
     M.CardinalLessOrEqual I C ω := by
   have small {B D} (sub : M.MemberSubset B D) (hd : M.CardinalLessOrEqual I D ω) : M.CardinalLessOrEqual I B ω := by
-    obtainₛ f, hf := ⟪B ↪ D⟫ using I via sub
+    obtainₛ f, hf := ⟪B ↪ D⟫ using I
     balance [ZF.exists_compositionInjection] via [hd]
   obtain_dep ⟨V, hv, cv⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, hf, _⟩ := (h.indices a).mp ha
     exact (hv a).mpr ⟨n, hn, by balance [fn0_function_l]⟩) cv
   obtainₛ H, hh := ⟪J × X⟫ using I
-  have ch := ZF.countable_product_l I hZF hω cj cx hh
+  haveₛ ch := ZF.countable_product_l via []
   obtain_dep ⟨D, hz⟩ := h.codes
   have models := h.components
   obtainₛ (via [ec_project_unique_l hZF ff]) V, vs, P, pf, ps :=
@@ -79,14 +79,14 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
     exact fun v E _ he => he.elim fun _ ha => ha.elim fun _ hf => hf.elim fun _ hr =>
       hr.elim fun _ hb => hb.elim fun _ hu => (limit.projection.bound_l hu.2.2.2.2).2
   have onto E (he : M.mem E C) : ∃ v, M.mem v B ∧ Rd_entry_d v E f := by
-    obtain_dep ⟨u, hu⟩ := (limit.range E).mp he
+    obtainₛ u from (limit.range E).mp he
     obtain_dep ⟨a, D, hp, atD⟩ := (h.nodes u).mp (limit.projection.bound_l hu).1
     have ha := (h.projection.bound_l ((h.index u a D hp).mpr (limit.projection.bound_l hu).1)).2
-    obtain_dep ⟨r, _, har⟩ := pf.2.2 a ha
+    chaseₛ [pf] at a as ⟨r, _, har⟩
     obtain_dep ⟨c, n, K, U, G, D', V, hac, _, _, _, _, hg, mp⟩ := proj a r har
     have hd := (ep_at_read_l hz hac mp.code.1).mp atD
     obtain_dep ⟨g, hgr⟩ := (mp.map.range D).mp hd
-    have hgX := ((hg g).mp (mp.map.projection.input_mem_of_pairMember hgr)).1
+    have hgX := ((hg g).mp (by chaseₛ [mp.map.projection])).1
     obtain_dep ⟨v, hv⟩ := (I).total a g
     have vv : ∃ a f r B u, KPair_d M v a f ∧ Rd_entry_d a r P ∧ Rd_entry_d f B r ∧ KPair_d M u a B ∧ Rd_entry_d u E q := ⟨a, g, r, D, u, hv, har, hgr, hp, hu⟩
     have vb := (legal v).mpr ⟨(hh v).mpr ⟨a, ha, g, hgX, hv⟩, E, vv⟩
@@ -94,7 +94,7 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
   exact ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) (small (fun v hv => ((legal v).mp hv).1) ch) fs onto
 
 theoremₛ It_ultra_d.countable_l {ω κ L F c d j X R Y S} (hω ff cx cl)
-    (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (edge : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) : M.CardinalLessOrEqual I Y ω := by
+    (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (edge : It_ultra_d I ω κ L F c d j) : M.CardinalLessOrEqual I Y ω := by
   obtain_dep ⟨X', R', Y', S', J, O, Z, A, p, T, V, q, b, C, W, _, e,
     mx', my', sys, limit, _, _, bij, _⟩ := edge
   obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx'.1 mx

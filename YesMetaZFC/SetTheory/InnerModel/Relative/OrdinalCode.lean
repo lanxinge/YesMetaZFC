@@ -58,23 +58,23 @@ private theoremₛ la_relation_code_l .. (oa hr)
     obtain_dep ⟨i, j, pair⟩ := rel.1 p pr
     balance via [rel.2 i j ⟨p, pair, pr⟩, prod]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let η : Env M 2 := ⟨Fin.cases R (fun _ => g), fun _ => R⟩
+  let η := envₛ[R, g]
   have sat i : φ.toUnarySchema.denote η i ↔ ∃ p, M.mem p R ∧ Rd_entry_d i p g := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨C, cs, cut⟩ := la_separation_l S K tr φ η (Fin.cases hr (fun _ => la_of_l_l Z tr gl))
+  obtain_dep ⟨C, cs, cut⟩ := la_separation_l S K tr φ η (by rowₛ [la_of_l_l Z tr gl])
     (la_ordinal_l S K tr ob)
   refine ⟨b, C, ob, fun i hi => ((cut i).mp hi).1, cs, fun B tb cb => ?_⟩
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    code := closedₛ set! (y z R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => g), fun _ => C⟩
+  let ρ := envₛ[C, g]
   have test p : ψ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i C ∧ Rd_entry_d i p g := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨Q, qb, read⟩ := la_separation_l B K tb ψ ρ (Fin.cases cb (fun _ => la_of_l_l Z tb gl))
+  obtain_dep ⟨Q, qb, read⟩ := la_separation_l B K tb ψ ρ (by rowₛ [la_of_l_l Z tb gl])
     (la_of_l_l Z tb pl)
   have eq : Q = R := by
     apply Z.1.eq_of_same_members
@@ -107,7 +107,7 @@ theoremₛ la_ordinal_code_l (base : Nₛ.Models ZFC) {T} (ht : La_d S T) (tt : 
       obtain_dep ⟨u, v, pair⟩ := rel.1 p₀ hp
       exact ⟨e u, e v, image_kpair_l e full pair⟩
     · obtain ⟨u, v, rfl, rfl, uv⟩ := KP.kp_edge_reflect_l l k e ei full rel.1 ij
-      exact ⟨(rel.2 u v uv).1, (rel.2 u v uv).2⟩
+      balance [rel.2]
   have oa := (KP.kp_ord_image_l l k e ei full).mp ca.1
   obtain_dep ⟨b, C, ob, cb, cs, recover⟩ := la_relation_code_l Z tr oa R.property rel'
   exact ⟨b, C, ob, cb, cs, fun B tb h => la_collapse_l Z tb

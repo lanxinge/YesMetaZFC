@@ -21,11 +21,11 @@ theoremₛ Rr_layer_d.trace_l {Γ Y S H k D A a t}
   constructor
   · intro hs
     obtain_dep ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
-      (layer.transitive A (layer.injection.1.input_mem_of_pairMember ha) s hs)
+      (layer.transitive A (by chaseₛ [layer.injection.1]) s hs)
     chaseₛ [ht, layer.predecessors]
   · rintro ⟨_, x, hsx, hxa⟩
     obtain_dep ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
-    exact layer.injection.2 r s x hrx ((ht.2 s x).mp hsx).2 ▸ hr
+    balance [layer.injection.2]
 
 /-- 原关系中的实际测度给出共同低层上的相对超滤。 -/
 theoremₛ Rr_layer_d.measure_l (hZF : M.Models ZF)
@@ -38,10 +38,10 @@ theoremₛ Rr_layer_d.measure_l (hZF : M.Models ZF)
     ∃ t P U, M.IsRestrictionOf I t k D ∧ Rt_source_d I Y S D t P ∧
       Rel_ultra_d D P U ∧ Sf_ultra_d Γ D U ∧
       ∀ A, M.mem A U ↔ ∃ B, M.mem B Y ∧ M.PairMember I B u.val S ∧ Rt_trace_d I D t S B A := by
-  obtainₛ t, ht := ⟪k ↾ D⟫ using I
+  letₛ t := ⟪k ↾ D⟫ using I
   have ft := ht.isSetFunctionFromTo layer.injection.1
-    (layer.transitive D (layer.injection.1.input_mem_of_pairMember hDd))
-  obtain ⟨P, hP⟩ := rt_source_exists_l I hZF Y S D t
+    (layer.transitive D (by chaseₛ [layer.injection.1]))
+  obtainₛ P from rt_source_exists_l I hZF Y S D t
   obtain ⟨U, spec⟩ := rt_measure_exists_l I hZF Y S D t u.val
   have ultra := rt_ultra_l I hZF ⟨H, layer.member⟩ hN d u ft
     (fun s x hsx => (layer.predecessors D d.val hDd x).mpr
@@ -49,7 +49,7 @@ theoremₛ Rr_layer_d.measure_l (hZF : M.Models ZF)
     (fun x _ hx => by
       chaseₛ [layer.predecessors, ht]) power hP measure spec
   have measurable A (hA : M.mem A Γ) (sub : M.MemberSubset A D) : M.mem A P := by
-    obtain_dep ⟨a, ha, hAa⟩ := layer.injection.1.2.2 A hA
+    chaseₛ [layer.injection] at A as ⟨a, ha, hAa⟩
     exact (hP A).mpr ⟨a, ha, layer.trace_l I hAa ht sub⟩
   exact_pack ⟨t, P, U, ht, hP, ultra, ⟨ultra.base, ultra.proper,
     fun A B ha hb sub hab => ultra.upward A B ha (measurable B hb sub) hab,

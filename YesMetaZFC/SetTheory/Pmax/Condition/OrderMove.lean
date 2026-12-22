@@ -37,16 +37,16 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
   have active {i} (il : M.mem i l) := a.order.ordinal.transitive l lα i il
   have fixed {i b D V} (il : M.mem i l) (ib : Rd_entry_d i b N) (sm : Smdl_d I b D V) :
       M.mem D X ∧ Rd_entry_d D D e ∧ (∀ x, M.mem x D → Rd_entry_d x x e) ∧ Rd_entry_d b b e := by
-    have bX := (rd_entry_transitive_l xt (map.1.1.input_mem_of_pairMember nn) ib).2
+    have bX := (rd_entry_transitive_l xt (by chaseₛ) ib).2
     have coords := sm.1.mem_l M xt bX
     obtain_dep ⟨A,_,W,_,c',_⟩ := chart i (active il) b (nB.bound_l ib).2 ib
     obtain_dep ⟨tr,sm'⟩ := (co_member0_iff_l K).mp c'
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I sm sm'.1
     obtain_dep ⟨f,fX,fi⟩ := count i b D V il ib sm
-    obtain_dep ⟨aa,point,_⟩ := map.countable_fixed_l Z hw xt yt mx my wX coords.1 tr fX fi
+    obtain_dep ⟨aa,point,_⟩ := fillₛ map.countable_fixed_l via [coords.1]
     have rel : M.IsSetRelationOn I V D := ⟨sm.2.2.1,fun x y xy =>
       let h := (sm'.2 x y).mp xy; ⟨h.1,h.2.1⟩⟩
-    have ww := map.fixed_relation_l Z hw xt yt mx my aa point coords.2 rel
+    haveₛ ww := map.fixed_relation_l via [coords.2]
     exact ⟨coords.1,aa,point,map.fixed_pair_l Z hw xt yt mx my bX sm.1 aa ww⟩
   have filterFix {i U} (il : M.mem i l) (iu : Rd_entry_d i U H) : Rd_entry_d U U e := by
     obtain_dep ⟨k,sk⟩ := shape i U iu
@@ -58,13 +58,13 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
     have eq := (uf.function_l K).2 i u U iu' iu
     subst U
     exact map.fixed_subset_l Z hw xt yt mx my aa point
-      (rd_entry_transitive_l xt (map.1.1.input_mem_of_pairMember hh) iu').2 gen.2.1
+      (rd_entry_transitive_l xt (by chaseₛ) iu').2 gen.2.1
   intro i il
   refine ⟨?_,fun b D V ib sm => (fixed il ib sm).2.2.1⟩
   refine ⟨?_,?_,?_⟩
   · obtain_dep ⟨b,D,V,ib,sm⟩ := a.model_l Z (active il)
     have ib' := (map.entry_l Z hw xt yt mx my (index i il) (fixed il ib sm).2.2.2 nn).mp ib
-    exact fun c => ⟨fun ic => (a.model_function.2 i b c ib ic) ▸ ib',fun ic => (models.2 i b c ib' ic) ▸ ib⟩
+    chaseₛ
   · intro k ki f
     have kl := ki.elim (fun eq => eq.symm ▸ il) ((a.order.ordinal.mem lα).transitive i il k)
     have order : Rd_entry_d k i T := ki.elim (fun eq => eq.symm ▸ a.order.refl i (active il)) (lin k i (active il))
@@ -73,12 +73,12 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
     obtain_dep ⟨b',D',V',ib,sm'⟩ := a.model_l Z (active il)
     obtain_dep ⟨_,t,point,_⟩ := fixed kl kb sm
     obtain_dep ⟨dx,_,point',_⟩ := fixed il ib sm'
-    have fn := (a.elementary k i g b D V b' D' V' kg kb ib sm sm').1.1
+    have fn := (fillₛ a.elementary via []).1.1
     have gX : M.mem g X := by
       obtain_dep ⟨p,_,pg⟩ := kg
-      exact (rd_entry_transitive_l xt (map.1.1.input_mem_of_pairMember gg) pg).2
+      exact (rd_entry_transitive_l xt (by chaseₛ) pg).2
     have fix := map.fixed_function_l Z hw xt yt mx my t point dx gX (fn0_of_function_l K fn)
-      (fun x y xy => point' y (fn.output_mem_of_pairMember xy))
+      (fun x y xy => point' y (by chaseₛ))
     have kg' := (co_map_move_l Z hw xt yt mx my map gg (index k kl) (index i il) fix).mp kg
     exact ⟨fun h => a.map_unique_l Z kg h ▸ kg',fun h => by
       obtain_dep ⟨p,tag,pg⟩ := kg'
@@ -90,14 +90,13 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
       exact (map.entry_l Z hw xt yt mx my (index i il) (filterFix il iu) hh).mp iu
     · intro iu
       let φ := rd_entry0_m (.bound (2 : Fin 3)) .newest (.bound 1)
-      let η : Env M 2 := ⟨Fin.cases H' (fun _ => i),fun _ => i⟩
       have back := map.exists_delta_l Z hw xt yt mx my φ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-        (rd_entry0_delta_l ..) envₛ[H, i] η (Fin.cases hh (fun _ => index i il))
-      have uY := (rd_entry_transitive_l yt (map.1.1.output_mem_of_pairMember hh) iu).2
+        (rd_entry0_delta_l ..) envₛ[H, i] envₛ[H', i] (by rowₛ)
+      have uY := (rd_entry_transitive_l yt (by chaseₛ) iu).2
       obtain_dep ⟨v,_,iv⟩ := back.mpr ⟨U,uY,(rd_entry0_sat_l Z.1 ..).mpr iu⟩
       have iv₀ : Rd_entry_d i v H := (rd_entry0_sat_l Z.1 ..).mp iv
       have iv' := (map.entry_l Z hw xt yt mx my (index i il) (filterFix il iv₀) hh).mp iv₀
-      exact filters.2 i v U iv' iu ▸ iv₀
+      balance [filters.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_OrderPrefixFixed
@@ -143,7 +142,7 @@ theoremₛ co_strength_root_fixed_l {ω Ω z p d Y S b W V e}
   have zz := em.natural_l Z hw ty trW sy sw wY z zω
   obtain_dep ⟨C,cQ,h,hQ,cover⟩ := count
   have fn := fn0_function_l kp cover.2.2.1
-  have inj : M.IsSetInjectionFromTo I h C ω := by chaseₛ [cover.2.2, fn]
+  chaseₛ [cover.2.2, fn] as inj : M.IsSetInjectionFromTo I h C ω
   obtain_dep ⟨cc,fix,h',h'W,hi⟩ := em.countable_fixed_l Z hw ty trW sy sw wY cQ cover.1 hQ inj
   have insideRoot := Rt_tuple_d.members_l P.code cover.1 cover.2.1
   have dC : M.mem P.D C := insideRoot 0
@@ -151,19 +150,18 @@ theoremₛ co_strength_root_fixed_l {ω Ω z p d Y S b W V e}
   have aC : M.mem P.a.val C := insideRoot 2
   have κC := cover.1 P.D dC P.k.val P.k.property
   have r₀Q := (P.src.1.1.mem_l M ty c₀Y).2
-  obtain_dep ⟨c',_,ce⟩ := em.1.1.2.2 P.c c₀Y
-  obtain_dep ⟨R',_,re⟩ := em.1.1.2.2 P.R r₀Q
+  chaseₛ [em.1] at P.c as ⟨c',_,ce⟩
+  chaseₛ [em.1] at P.R as ⟨R',_,re⟩
   let ρ : Env M 3 := ⟨fun i => [P.c,P.D,P.R].get i,fun _ => P.c⟩
   let η : Env M 3 := ⟨fun i => [c',P.D,R'].get i,fun _ => c'⟩
   have chart := (co_member0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)).mp
     ((smap_delta_l I Z hw ty trW sy sw em (co_member0_m (.bound 0) (.bound 1) (.bound 2))
-      (co_member0_m_freeClosed _ _ _ rfl rfl rfl) (co_member0_delta_l ..) ρ η
-      (Fin.cases ce (Fin.cases (fix _ dC) (Fin.cases re (fun i => Fin.elim0 i))))).mp
+      (co_member0_m_freeClosed _ _ _ rfl rfl rfl) (co_member0_delta_l ..) ρ η (by rowₛ)).mp
       ((co_member0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr
         ((co_member0_iff_l kp).mpr ⟨P.transitive,P.src⟩)))
   have cfix : Rd_entry_d P.c P.c e :=
     (smem_unique_l I Z.1 ((co_member0_iff_l kp).mp chart).2 P.src).1 ▸ ce
-  exact_pack ⟨zz,fix _ κC,fix _ iC,cfix,fix _ aC,C,em.1.1.output_mem_of_pairMember cc,h',h'W,
+  exact_pack ⟨zz,fix _ κC,fix _ iC,cfix,fix _ aC,C,by chaseₛ,h',h'W,
     cover.1,cover.2.1,fn0_of_function_l kp hi.1,fun a _ b _ n _ an bn => hi.2 a b n an bn⟩
 
 /-- 任意两次严格加强之间运输第一份完整有界检查。
@@ -187,21 +185,21 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
           Il_input_successors_d Z ω α N G z Q.k.val Q.J.val H ∧ Il_input_limits_d Z α N G ∧
           Rd_entry_d l b N ∧ It_map_d G z l e) := by
   obtain_dep ⟨α,T,N,G,H,i,d,Y,S,j,J',_,_,B,hα,diag,lin,zc,steps,limits,id,trY,sy,zj,jQ,yQ,ab,jJ,low,aQ,_,_,rows,_,_,
-    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,checked⟩ := co_strength_normalized_inside_l CM hw empty P Q row pq
+    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,checked⟩ := fillₛ co_strength_normalized_inside_l via []
   obtain_dep ⟨β,T₁,Q₁,G₁,H₁,l,b,W,V,e,K,βl,upper,line,zb,stp,lim,lb,trW,sw,ze,_,wR,par,ideal,high⟩ := qr.2
-  have em := upper.elementary z l e Q.c Q.D Q.R b W V ze zb lb Q.src.1 sw.1
+  haveₛ em := upper.elementary via [Q.src.1, sw.1]
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have ⟨zQ,cQ⟩ := rd_entry_transitive_l Q.transitive nQ zc
-  obtain_dep ⟨zz,kfix,jfix,cfix,afix,countW⟩ := co_strength_root_fixed_l CM hw empty P Q.transitive Q.src wQ pq.1 cQ trW sw em
+  obtain_dep ⟨zz,kfix,jfix,cfix,afix,countW⟩ := fillₛ co_strength_root_fixed_l via [Q.transitive, Q.src, pq.1]
   have dQ := (rd_entry_transitive_l Q.transitive nQ id).2
   have sQ := (sy.1.1.mem_l M Q.transitive dQ).2
-  have jm := diag.elementary z i j P.c P.D P.R d Y S zj zc id P.src.1 sy.1
-  have j'Q := Q.transitive Y yQ J' (jm.1.1.output_mem_of_pairMember jJ)
+  haveₛ jm := diag.elementary via [P.src.1, sy.1]
+  have j'Q := Q.transitive Y yQ J' (by chaseₛ)
   let u : Fin 19 → {x : M.Domain // M.mem x Q.D} := fun b =>
     [⟨B,bQ⟩,⟨α,aQ⟩,⟨T,tQ⟩,⟨N,nQ⟩,⟨G,gQ⟩,⟨H,hQ⟩,⟨z,zQ⟩,
-      ⟨P.k.val,em.1.1.input_mem_of_pairMember kfix⟩,⟨P.J.val,em.1.1.input_mem_of_pairMember jfix⟩,⟨P.c,cQ⟩,
+      ⟨P.k.val,by chaseₛ⟩,⟨P.J.val,by chaseₛ⟩,⟨P.c,cQ⟩,
       ⟨i,Q.transitive α aQ i hα.predecessor_mem⟩,⟨d,dQ⟩,⟨Y,yQ⟩,⟨S,sQ⟩,⟨j,jQ⟩,⟨J',j'Q⟩,
-      ⟨P.a.val,em.1.1.input_mem_of_pairMember afix⟩,Q.a,Q.J].get b
+      ⟨P.a.val,by chaseₛ⟩,Q.a,Q.J].get b
   let v : Fin 19 → M.Domain := fun b => (u b).val
   have cert : Co_strength_check0_d v :=
     ⟨checked,hα,zc,id,(co_member0_iff_l kp).mpr ⟨trY,sy⟩,it_map0_iff_l.mpr zj,jJ,ab,low⟩
@@ -223,13 +221,13 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
   obtain_dep ⟨C,cW,h',h'W,cover⟩ := countW
   have counted : Kh_counted_in_d R.D ω p :=
     ⟨C,wsub _ cW,h',wsub _ h'W,cover⟩
-  refine_pack ⟨w,fun n => wsub _ (em.1.1.output_mem_of_pairMember (img n)),counted,checked',
+  refine_pack ⟨w,fun n => wsub _ (by chaseₛ),counted,checked',
     em.1.1.1.2 _ _ _ (img 6) zz,em.1.1.1.2 _ _ _ (img 7) kfix,
     em.1.1.1.2 _ _ _ (img 8) jfix,em.1.1.1.2 _ _ _ (img 9) cfix,
     em.1.1.1.2 _ _ _ (img 16) afix,em.1.1.1.2 _ _ _ (img 17) par,trace,?_⟩
   intro wf
-  have kq := co_strength_last_height_l Z hw P Q diag zc id trY sy zj jJ low
-  have kr := co_strength_last_height_l Z hw Q R upper zb lb trW sw ze ideal high
+  haveₛ kq := co_strength_last_height_l via [jJ]
+  haveₛ kr := co_strength_last_height_l via [high]
   obtain_dep ⟨ei,counts,small⟩ := fillₛ co_strength_end_index_l via [pq.1]
   have fixed k (ki : M.mem k i) : Rd_entry_d k k e := by
     obtain_dep ⟨s,sQ,si⟩ := small k ki

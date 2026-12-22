@@ -51,13 +51,13 @@ theoremₛ il_input_rows_countable_l {ω α T Q G z c X R κ J H}
       have kα := diag.order.ordinal.transitive j jα k jk
       obtain_dep ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα
       obtain_dep ⟨p,zp⟩ := diag.map_l Z (il_root_edge_l C diag.order linear hz empty kα)
-      have mp := diag.elementary z k p c X R b D W zp root kb src mid
-      obtain_dep ⟨κ',_,κp⟩ := mp.1.1.2.2 κ κX
-      obtain_dep ⟨J',_,Jp⟩ := mp.1.1.2.2 J JX
+      haveₛ mp := diag.elementary via []
+      chaseₛ [mp.1] at κ as ⟨κ',_,κp⟩
+      chaseₛ [mp.1] at J as ⟨J',_,Jp⟩
       obtain_dep ⟨f,kf⟩ := diag.map_l Z (linear k j jα jk)
       obtain_dep ⟨U,_,h⟩ := steps.2 j k jα step
       obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,power,_,bij,_,_⟩ :=
-        h p κ' J' b D W a B V f zp κp Jp kb mid ja dst kf
+        (fillₛ h .. zp κp Jp kb mid ja dst kf)
       have localKP := mp.native_models_l Z hw src mid kX
       obtain_dep ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
       exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)

@@ -35,26 +35,24 @@ theoremₛ Es_family_d.direct_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
     (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
     (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F) :
     Ew_source_d k ω d ζ V F := by
-  have src := ja_generated_source_l Z hw ob lv (map.inject.1.input_mem_of_pairMember dz)
-  refine ⟨ne,fam.measures_l Z map hw src dz seq,fam.compatible_l Z hw ob lv map dz,?_⟩
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
+  refine ⟨ne,(fillₛ fam.measures_l via []),fam.compatible_l Z hw ob lv map dz,?_⟩
   intro a U P au pu
   obtain_dep ⟨_,_,_,_,_,read⟩ := (fam.2.2 a U).mp au
   balance [map.inject.1.input_mem_of_pairMember] via [(read P).mp pu]
 
-theoremₛ Es_family_d.supports_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
-    (lv : InnerModel.Ja_value_d A b V) (ne : ∃ x, M.mem x d) (agree : Ra_agree_d d V X)
-    (cx : Rd_closed_d X) (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
-    (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F) :
+theoremₛ Es_family_d.supports_l (hw ob lv ne) (agree : Ra_agree_d d V X)
+    (cx : Rd_closed_d X) (map dz seq fam) :
     Ew_source_d k ω d ζ X F := by
-  have powers := agree.powers_l Z hw ob lv cx
-  have seed := fam.direct_l Z hw ob lv ne map dz seq
+  haveₛ powers := agree.powers_l via []
+  haveₛ seed := fam.direct_l via []
   exact ⟨ne,seed.measures.transfer_l powers,seed.coherent.transfer_l Z powers,
     fun au pu => agree.sub _ (seed.inside au pu)⟩
 
-def Ew_forces_d (d ζ n a P : M.Domain) (φ : M.Domain → Prop) : Prop :=
+defₛ Ew_forces_d (d ζ n a P : M.Domain) (φ : M.Domain → Prop) : Prop :=
   ∀ e, Fn0_d ζ d e → ∀ t, Cp0_d n ζ d a e t → M.mem t P → φ e
 
-def Ew_big_d (ω d ζ F : M.Domain) (φ : M.Domain → Prop) : Prop :=
+defₛ Ew_big_d (ω d ζ F : M.Domain) (φ) : Prop :=
   ∃ n a U P, M.mem n ω ∧ Co_inj0_d n ζ a ∧ Rd_entry_d a U F ∧ M.mem P U ∧
     Ew_forces_d d ζ n a P φ
 
@@ -67,7 +65,7 @@ theoremₛ Ew_big_d.mono_l (h : Ew_big_d ω d ζ F φ)
 
 include Z in
 /-- 每份单射支撑上的指定元组都能延拓为完整赋值。 -/
-theoremₛ ew_extend_l (ne : ∃ x, M.mem x d) (inj : Co_inj0_d n ζ a) (fn : Fn0_d n d t) :
+theoremₛ ew_extend_l (ne) (inj : Co_inj0_d n ζ a) (fn : Fn0_d n d t) :
     ∃ e, Fn0_d ζ d e ∧ Cp0_d n ζ d a e t := by
   obtain_dep ⟨u,ud⟩ := ne
   obtainₛ e,fe,read := ⟪i ∈ ζ ↦ x ∈ d | (∃ r ∈ n, rd_entry0_sat_l(r,i,a) ∧ rd_entry0_sat_l(r,x,t)) ∨
@@ -81,19 +79,19 @@ theoremₛ ew_extend_l (ne : ∃ x, M.mem x d) (inj : Co_inj0_d n ζ a) (fn : Fn
     · exact ⟨u,.inr ⟨used,rfl⟩⟩
   case bound =>
     rintro i x _ (⟨r,_,_,rx⟩ | ⟨_,rfl⟩)
-    · exact (fn.bound_l rx).2
+    · chaseₛ
     · exact ud
   case unique =>
     rintro i _ x y (⟨r,rn,ri,rx⟩ | ⟨out,rfl⟩) (⟨s,sn,si,sy⟩ | ⟨no,rfl⟩)
     · obtain rfl := ((co_inj0_iff_l k).mp inj).2 r s i ri si
-      exact (fn0_function_l k fn).1.2 r x y rx sy
+      chaseₛ
     · exact (no ⟨r,rn,ri⟩).elim
     · exact (out ⟨s,sn,si⟩).elim
     · rfl
   refine ⟨e,fn0_of_function_l k fe,fn,fun r rn => ?_⟩
   obtain_dep ⟨i,iz,ri⟩ := inj.1.2.1 r rn
   obtain_dep ⟨x,xd,rx⟩ := fn.2.1 r rn
-  exact ⟨i,iz,x,xd,ri,(read i x).mpr ⟨iz,.inl ⟨r,rn,ri,rx⟩⟩,rx⟩
+  balance via []
 
 variable (base : Ew_source_d k ω d ζ X F)
 include base
@@ -118,7 +116,7 @@ theoremₛ Ew_forces_d.pull_l (mw : M.mem m ω) (nw : M.mem n ω)
   refine ⟨Q,eq.mpr pu,?_⟩
   intro e he t ct tq
   obtain_dep ⟨_,v,vp,step⟩ := (read t).mp tq
-  exact h e he v (Cp0_d.assoc_l b₀.1 fg proj he ct step) vp
+  balance [h, Cp0_d.assoc_l, b₀.1]
 
 variable (hw : M.IsOmega ω)
 include hw
@@ -137,8 +135,8 @@ theoremₛ Ew_big_d.and_l (u : Ew_big_d ω d ζ F φ) (v : Ew_big_d ω d ζ F ψ
   obtain_dep ⟨n,r,V,Q,nw,tag,rv,qv,g⟩ := v
   obtain_dep ⟨l,c,lw,key,ac,rc⟩ := eg_joint_l Z hw mw nw inj.1 tag.1
   obtain_dep ⟨W,cw⟩ := base.measures.total l c lw key.1
-  obtain_dep ⟨A,aw,left⟩ := h.pull_l Z base mw lw inj key ac au cw pu
-  obtain_dep ⟨B,bw,right⟩ := g.pull_l Z base nw lw tag key rc rv cw qv
+  obtain_dep ⟨A,aw,left⟩ := fillₛ h.pull_l via []
+  obtain_dep ⟨B,bw,right⟩ := fillₛ g.pull_l via []
   obtain_dep ⟨_,_,_,_,_,ultra⟩ := base.measures.measure c W cw
   obtain_dep ⟨T,tw,ta,tb⟩ := ultra.base.meet A B aw bw
   exact ⟨l,c,W,T,lw,key,cw,tw,fun e he t ct h =>

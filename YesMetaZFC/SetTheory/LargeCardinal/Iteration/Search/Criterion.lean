@@ -35,7 +35,7 @@ theoremₛ It_rel_diagram_d.tail_l (k : M.Models KP)
     (diag : It_rel_diagram_d (kp_pair_l k) α T O G) (sub : M.MemberSubset J α) : Itb_tail_d (kp_pair_l k) α T J O G :=
   ⟨diag.order,sub,diag.links_l,fun {_ _} _ _ => (diag.edge_l k _ _).symm⟩
 
-theoremₛ Itb_tail_d.system_l (k : M.Models KP) (d : Itb_tail_d (kp_pair_l k) α T J O G)
+theoremₛ Itb_tail_d.system_l (k) (d : Itb_tail_d (kp_pair_l k) α T J O G)
     (cut : Itb_cut_d T J B U K) (ord : Di_order_d U K) :
     ∃ X π F r, It_system_d U K O G X π F r :=
   d.links.system_l k ord (fun i h => d.sub i (cut.sub_l _ h)) fun i j =>
@@ -54,17 +54,17 @@ include k rows tab
 theoremₛ Itb_match_d.answer_l (match' : Itb_match_d α T J O G A Y P Q L H B) :
     Itb_answer_d α T A p E R Y P Q L H B := by
   obtain_dep ⟨branch,U,K,X,π,F,r,q,C,S,V,f,cut,sys,cf,lim,seg⟩ := match'
-  have test := sys.tests_l rows cut.sub_l (cut.linear_l branch) tab
+  haveₛ test := sys.tests_l via [cut.sub_l, cut.linear_l branch]
   obtain_dep ⟨D,g,part⟩ := seg.preimage_l k lim test
-  exact ⟨X,D,g,(sys.trace_iff_l rows cut branch).mpr cf,part⟩
+  exact ⟨X,D,g,(fillₛ sys.trace_iff_l via []).mpr cf,part⟩
 
 theoremₛ Itb_answer_d.match_l (diag : Itb_tail_d (kp_pair_l k) α T J O G) (ty : M.TransitiveSet Y)
     (ans : Itb_answer_d α T A p E R Y P Q L H B) : Itb_match_d α T J O G A Y P Q L H B := by
   obtain_dep ⟨X',D,g,trace,part⟩ := ans
   obtain_dep ⟨U,K,cut,order⟩ := itb_cut_l k diag.tree trace.branch J
   obtain_dep ⟨X,π,F,r,sys⟩ := diag.system_l k cut order
-  obtain rfl := sys.trace_domain_l rows cut k.1 trace
-  have test := sys.tests_l rows cut.sub_l (cut.linear_l trace.branch) tab
+  obtain rfl := fillₛ sys.trace_domain_l via [k.1]
+  haveₛ test := sys.tests_l via [cut.sub_l, cut.linear_l trace.branch]
   obtain_dep ⟨q,C,S,lim,_⟩ := di_canonical_limit_l k sys.system
   obtain_dep ⟨V,f,seg⟩ := part.quotient_l k lim test ty
   exact ⟨trace.branch,U,K,X,π,F,r,q,C,S,V,f,cut,sys,
@@ -78,6 +78,6 @@ theoremₛ Itb_match_d.exact_l (match' : Itb_match_d α T J O G A Y P Q A H B) :
   obtain_dep ⟨_,U,K,X,π,F,r,q,C,S,V,f,cut,sys,_,lim,seg⟩ := match'
   have cv := seg.total_l lim (sys.subrows_l rows cut.sub_l)
   obtain rfl := k.1.eq_of_same_members C V fun x => ⟨cv x,seg.sub x⟩
-  exact ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg.iso.well_founded_l k,seg⟩
+  balance [seg.iso.well_founded_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

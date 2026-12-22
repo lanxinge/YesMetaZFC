@@ -11,7 +11,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-noncomputable def graph_l (m n p : num_l ℳ) : Prop :=
+noncomputable defₛ graph_l (m n p : num_l ℳ) : Prop :=
   (lt_l m n ∧ add_l (mul_l n n) m = p) ∨
     (¬lt_l m n ∧ add_l (add_l (mul_l m m) m) n = p)
 
@@ -21,7 +21,7 @@ theoremₛ of_lt_m {m n p : num_l ℳ} (h : lt_l m n) :
 theoremₛ of_not_lt_m {m n p : num_l ℳ} (h : ¬lt_l m n) :
     graph_l m n p ↔ add_l (add_l (mul_l m m) m) n = p := by simp [graph_l, h]
 
-theoremₛ total_m (m n : num_l ℳ) : ∃ p, graph_l m n p := by
+theoremₛ total_m (m n) : ∃ p, graph_l m n p := by
   classical
   by_cases h : lt_l m n
   · exact ⟨_, Or.inl ⟨h, rfl⟩⟩

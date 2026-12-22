@@ -37,13 +37,13 @@ theoremₛ ja_dj_p1_exists_l (Z : M.Models ZF) {ω A B α C c R}
   obtain_dep ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
   have fail := pr.2.1
   obtain_dep ⟨D, no, hD⟩ := fail
-  obtain_dep ⟨p, fin, ord, hp⟩ := ja_s1_one_param_l Z hw oa hC hs same sub hD
+  obtain_dep ⟨p, fin, ord, hp⟩ := fillₛ ja_s1_one_param_l via []
   obtain_dep ⟨pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := hp
   have emp := Structure.IsSequenceOfLength.empty I he
   have fe : M.IsSetFunctionFromTo I e e ρ := ⟨emp.2.1, emp.2.2, fun j hj => (he j hj).elim⟩
   have witness : Dj_p1_candidate_d k ω c C ρ p := ⟨pC, fin, ord, D, no, a, n, F, r, i, iw, e, ew, e, ha, fe, spec⟩
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  obtainₛ Q, hQ := ⟪q ∈ C | Dj_p1_candidate_d(ω, c, C, ρ, q)⟫
+  letₛ Q := ⟪q ∈ C | Dj_p1_candidate_d(ω, c, C, ρ, q)⟫
   have mem q : M.mem q Q ↔ Dj_p1_candidate_d k ω c C ρ q :=
     (hQ q).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
   obtain_dep ⟨p₁, pQ, least⟩ := op_least_l Z I hw od ⟨p, (mem p).mpr witness⟩ (fun q hq => by
@@ -81,7 +81,7 @@ theoremₛ Dj_p1_d.master_l (Z) {ω A α c C ρ p}
     (hw oa hC) (sub : M.MemberSubset ρ C)
     (h) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q ∧ ¬ M.mem Q C := by
-  obtain_dep ⟨Q, hQ⟩ := ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
+  obtainₛ Q from ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
   obtain_dep ⟨pC, _, _, D, no, a, n, F, r, i, iw, b, bw, s, ha, hs, spec⟩ := h.2.1
   balance [no, hQ.subset_mem_l]
@@ -115,7 +115,7 @@ theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :
   obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
   have hX' := ja_value_congr_l (ZF.models_kpi_l Z) oa hX
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
-  obtain_dep ⟨Q, hQ, no⟩ := hp.master_l Z hw oa hX' sub
+  obtain_dep ⟨Q, hQ, no⟩ := fillₛ hp.master_l via []
   obtain_dep ⟨β, B, d, S, hR⟩ := ra_r1_exists_l Z hw oa hX' sub hp.1 hQ
   balance via []
 
@@ -130,14 +130,14 @@ theoremₛ Dj_stage_d.acceptable_reduct_l (Z) {ω D X U a}
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨α,c,A,R,ρ,p,β,B,Q,d,S,oα,hA,model,hp,red,no⟩ := h.reduct_l Z hw
   have same x (hx : M.mem x X) := ((ra_cut_iff_l.mp model.1 x).trans (and_iff_right hx)).symm
-  have hA' := ja_value_congr_l K oa hX same
+  haveₛ hA' := ja_value_congr_l via []
   have eq : a = α := by
     rcases KP.ordinal_trichotomy_l k oa oα with eq | lt | lt
     · exact eq
     · exact (KP.mem_irrefl_d k X (ja_value_mem_l K lt hA' hA)).elim
     · exact (KP.mem_irrefl_d k X (ja_value_mem_l K lt hA hA')).elim
   subst α
-  have accA := acc.congr_l Z oa hX same
+  haveₛ accA := acc.congr_l via []
   exact ⟨c,A,R,ρ,p,β,B,Q,d,S,hA,model,hp,red,no,
     red.column_amen_l Z hw oa hA model.2 hp.1 accA hp.2.1.1⟩
 
@@ -153,23 +153,23 @@ theoremₛ Dj_p1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
   let I := kp_pair_l k
   obtain_dep ⟨_, fin, ord, W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, spec⟩ := hp.2.1
   have nt : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
-  obtain ⟨be,ce,de⟩ := h.height_of_missing_l Z hw oa hC hs tr rel nt hp.1.1 low no ha iw ew fn spec
+  obtain ⟨be,ce,de⟩ := fillₛ h.height_of_missing_l via [hp.1.1]
   subst B
   subst D
   have pp : Rd_entry_d p p j := by
-    obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := h.parameter_preimage_l Z hw oa hC hs tr nt fin ord
+    obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := fillₛ h.parameter_preimage_l via []
     rcases le with rfl | lt
     · exact up
     obtain ⟨dc, sr⟩ := spred_unique_l I Z.1 hS hs
     subst d
     subst S
-    have q : Dj_p1_candidate_d k ω c C ρ u := ⟨h.range.1.1.input_mem_of_pairMember up, fu, ou,
+    have q : Dj_p1_candidate_d k ω c C ρ u := ⟨by chaseₛ [h.range.1.1] , fu, ou,
       W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, fun x => (spec x).trans
         (and_congr_right fun xr => (read (low x xr) ha iw ew (fn.mono_target_l I low)).symm)⟩
     rcases hp.2.2 u q with eq | gt
     · exact eq.symm ▸ up
     · exact (lt.asymm_l k ord gt).elim
-  exact ⟨be, rfl, rfl, h.self_sound_l Z hw oa hC hs nt pp⟩
+  exact ⟨be, rfl, rfl, (fillₛ h.self_sound_l via [])⟩
 
 /-- 纯层直接由 Mitchell 的第一标准参数生成，无需另给投影或壳。 -/
 theoremₛ ja_dj_empty_sound_l (Z) {ω A α c C R}
@@ -177,10 +177,10 @@ theoremₛ ja_dj_empty_sound_l (Z) {ω A α c C R}
     ∃ ρ p j, Dj_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
-  obtain_dep ⟨H, B, D, j, b, h⟩ := ra_c1_exists_l Z hw oa hC hs hp.1.1.transitive sub hp.2.1.1
+  obtain_dep ⟨H, B, D, j, b, h⟩ := fillₛ ra_c1_exists_l via [hp.1.1.transitive, hp.2.1.1]
   have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
     ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
   obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := hp.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) h
-  exact ⟨ρ, p, j, hp, h, fix⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

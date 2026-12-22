@@ -37,7 +37,7 @@ theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ 
       ∃ β₂ T₂ J₂ G₂ E₂ H₂ d j N R' K₀ L F κ' U' D' u' η' C' W,
         It_pnice_d hZF ω c₀ β₂ T₂ J₂ G₂ E₂ H₂ ∧ It_extension_d β α ξ T₁ J₁ G₁ E₁ β₂ T₂ J₂ G₂ E₂ ∧
         Rd_entry_d β d J₂ ∧ It_map_d G₂ ξ β j ∧ Smem_d I d N R' ∧ Ic_model_d hZF ω L K₀ N R' ∧
-        It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (p 5) L F c d j ∧ Wd_crit_d I X j (p 5) κ' ∧
+        It_ultra_d I ω (p 5) L F c d j ∧ Wd_crit_d I X j (p 5) κ' ∧
         (∃ q, Rd_entry_d α q E₂ ∧ It_payload_d q (p 5) L F) ∧
         M.IsLimitOrdinal L ∧ M.mem (v 15).val L ∧ M.MemberSubset L κ' ∧
         (∀ i ν, Rd_entry_d i ν H₂ → M.mem ν κ' ∨ ν = κ') ∧
@@ -54,7 +54,7 @@ theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ 
         ∃ π₂, It_map_d G₂ o β π₂ ∧ Rd_entry_d Cᵣ C' π₂ ∧ Tg_anchor_d I γ Z₀ N R' π₂ ∧
           Tg_past_update_d hZF ω X (p 5) α X R μ K η C L W N κ' j J J₂
             (fun i => ((tg_round_env_d ρ v).bound i).val) := by
-  obtain_dep ⟨ag, az, ar, af⟩ := anchor.read_l (ZF.modelsKP hZF) owner.source.transitive mx
+  obtain_dep ⟨ag, az, ar, af⟩ := fillₛ anchor.read_l .. owner.source.transitive mx
   obtain_dep ⟨v, valid⟩ := tg_successor_read_l ρ seed ((context.kernel_mem_l owner.source.transitive owner.source.code (context.read_l hZF owner.source).1.transitive nc).renew_l ρ seed)
   let ε := tg_round_env_d ρ v
   obtain_dep ⟨β, T₁, J₁, G₁, E₁, c₁, id, padded, pad, hc₁, nextNode, edge₁, identity, empty⟩ := tree.pad_l hZF succ
@@ -62,11 +62,11 @@ theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ 
   subst c₁
   have oldNode := pad.2.2.1 ξ c hc
   have oldRoot := (pad.2.2.2.1 o ξ π succ.predecessor_mem).mpr root
-  have embed := padded.tree.diagram.elementary ξ α id c X R c X R edge₁ oldNode nextNode mx.1 mx.1
+  haveₛ embed := padded.tree.diagram.elementary via [mx.1, mx.1]
   have fixed x (hx : M.mem x X) : Rd_entry_d x x id := by
     chaseₛ
   obtain ⟨π₁, root₁⟩ := padded.tree.diagram.map_l hZF (padded.tree.diagram.order.root_l hZF ho α pad.1.predecessor_mem)
-  have iRoot₁ := padded.tree.diagram.comp o ξ α π id π₁ oldRoot edge₁ root₁ Cᵣ C C iRoot (fixed C context.member)
+  haveₛ iRoot₁ := padded.tree.diagram.comp via [fixed C context.member]
   have anchor₁ := Tg_anchor_d.of_mem_l hZF mx owner.source.transitive ag az ar
     (fun x hx => padded.tree.diagram.comp o ξ α π id π₁ oldRoot edge₁ root₁ x x x (af x hx)
       (fixed x (owner.source.transitive Z₀ az x hx)))
@@ -78,7 +78,7 @@ theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ 
       hV rank hV rank hζ hVC hζδ hκV hw above valid
   obtain ⟨π₂, root₂⟩ := result.tree.diagram.map_l hZF (result.tree.diagram.order.root_l hZF ho β ext.1.predecessor_mem)
   have oldRoot₂ := (ext.2.2.2.1 o ξ π ((padded.tree.diagram.model_domain ξ).mpr ⟨c, oldNode⟩)).mpr oldRoot
-  have iRoot₂ := result.tree.diagram.comp o ξ β π j π₂ oldRoot₂ edge root₂ Cᵣ C C' iRoot iC
+  haveₛ iRoot₂ := result.tree.diagram.comp via []
   have data := (Formula.satisfies_conj_iff ..).mp valid |>.2
   simp only [tg_witness0_m, tg_round_m] at data
   have hκτ : M.mem (p 5) (v 15).val := data.2.1
@@ -87,9 +87,9 @@ theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ 
   have hκL := limit.1.transitive (v 15).val bound (p 5) hκτ
   have copy := fixedV
   obtain_dep ⟨V₀, hV₀, rank₀, _, _, pointwise⟩ := copy
-  have hgL := ordinal_down_l (ZF.modelsKP hZF) (ar.ordinal_l az) limit.1 lower hκL
+  haveₛ hgL := ordinal_down_l via [ZF.modelsKP hZF, ar.ordinal_l az, limit.1]
   have hgW := common.ordinal_subset_l hZF owner.source.transitive hW γ hgL
-  obtain_dep ⟨hzW, rzW⟩ := common.rank_l hZF owner.source.transitive hW limit hgW az ar
+  obtain_dep ⟨hzW, rzW⟩ := fillₛ common.rank_l via [hZF, owner.source.transitive]
   have sz := (rank₀.compare_l hZF owner.source.transitive hV₀ az ar lower).1
   have anchor₂ := Tg_anchor_d.of_mem_l hZF mn ready.source.transitive
     (ready.source.transitive W level.member γ hgW) (ready.source.transitive W level.member Z₀ hzW)

@@ -16,7 +16,7 @@ theoremₛ dj_const_class_unique_l (Z : M.Models ZF) {D X U G p C x B E}
     (hb : Dj_const_class_d D p x B) (he : Dj_const_class_d D p x E) : B = E := by
   obtain_dep ⟨f, hf, fv⟩ := hb
   obtain_dep ⟨g, hg, gv⟩ := he
-  exact (rp_kernel_l (kp_pair_l (ZF.modelsKP Z)) Z.1 hU h hf hg).mpr
+  exact (fillₛ rp_kernel_l .. Z.1 hU h hf hg).mpr
     ⟨D, hU.top, fun i hi => ⟨x, hx, fv i hi, gv i hi⟩⟩
 
 theoremₛ dj_const_graph_l (Z) ..
@@ -37,11 +37,11 @@ theoremₛ dj_const_graph_l (Z) ..
   obtain_dep ⟨hx, f, hf, fv⟩ := (spec x B).mp hx
   obtain_dep ⟨hy, g, hg, gv⟩ := (spec y B).mp hy
   obtain_dep ⟨A, hA, same⟩ := (rp_kernel_l (kp_pair_l k) Z.1 hU.base h hf hg).mp rfl
-  obtain_dep ⟨i, hi⟩ := hU.proper A hA
+  obtainₛ i from hU.proper A hA
   obtain_dep ⟨v, hv, hif, hig⟩ := same i hi
   have hiD := hU.base.bounds A hA i hi
-  have fnf := h.functions f (h.projection.input_mem_of_pairMember hf)
-  have fng := h.functions g (h.projection.input_mem_of_pairMember hg)
+  have fnf := h.functions f (by chaseₛ [h.projection])
+  have fng := h.functions g (by chaseₛ [h.projection])
   balance [Eq.trans, fnf.2.2, fv, fng.2.2, gv]
 
 /-- 任意闭有界公式沿同一个实际常值图保持并反映。 -/
@@ -63,14 +63,14 @@ theoremₛ dj_const_delta_l (Z) {U a X D R c G p C T j}
   let f : Fin n → M.Domain := fun i => Classical.choose (ex i)
   have link i : Rd_entry_d (f i) (η.bound i).val p := (Classical.choose_spec (ex i)).1
   have value i t (ht : M.mem t D) : Rd_entry_d t (ξ.bound i) (f i) := (Classical.choose_spec (ex i)).2 t ht
-  have fn i := h.map.functions (f i) (h.map.projection.input_mem_of_pairMember (link i))
+  have fn i := h.map.functions (f i) (by chaseₛ [h.map.projection])
   have atpoint i (hi : M.mem i D) : Dj_point_d f φ i ↔ Formula.satisfies ξ φ :=
     (dj_point_env_l fn hi ξ.bound (fun j => value j i hi) φ).trans (Formula.closed_env_l φ hc rfl)
   have large : Dj_holds_d U f φ ↔ Formula.satisfies ξ φ := by
     constructor
     · rintro ⟨B, hB, read⟩
-      obtain_dep ⟨i, hi⟩ := hU.proper B hB
-      exact (atpoint i (hU.base.bounds B hB i hi)).mp (read i hi)
+      obtainₛ i from hU.proper B hB
+      balance [atpoint, hU.base.bounds, read]
     · exact fun h => ⟨D, hU.base.top, fun i hi => (atpoint i hi).mpr h⟩
   exact absol.trans (large.symm.trans (dj_los_delta_l Z oa hX hD hU hG h hr hd hc f η link).symm)
 

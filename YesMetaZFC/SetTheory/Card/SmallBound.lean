@@ -32,9 +32,9 @@ theoremₛ common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
     · exact he.symm ▸ hd
     · balance [hκ.transitive]
     · exact (hν.1.2 d hdν (hν.2.symm hZF I)).elim
-  obtain ⟨F, hF⟩ := hν.2.symm hZF I
+  obtainₛ F from hν.2.symm hZF I
   have bound {x} (hx : M.MemberSubset x d) : M.CardinalLessOrEqual I x ν := by
-    obtainₛ G, hG := ⟪x ↪ d⟫ using I via hx
+    letₛ G := ⟪x ↪ d⟫ using I via hx
     balance [exists_compositionInjection, hF.1]
   exact ⟨ν, hνκ, ⟨hν.1, bound hωd⟩, bound (fun x hx => hcd x (hac x hx)), bound (fun x hx => hcd x (hbc x hx))⟩
 
@@ -42,14 +42,14 @@ theoremₛ common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
 theoremₛ small_subset_bounded_l (hZF) {κ cf Y μ}
     (hcf : M.IsCofinality I cf κ) (hY : M.MemberSubset Y κ)
     (hμ : M.mem μ cf) (hy : M.CardinalLessOrEqual I Y μ) : M.IsBoundedSubsetOfOrdinal Y κ := by
-  obtain ⟨G, hG⟩ := hy
-  obtain ⟨Q, hQ⟩ := hcf.hasCofinalSequence
-  obtain ⟨a, ha⟩ := hQ.isLimitOrdinal.2.1
+  obtainₛ G from hy
+  obtainₛ Q from hcf.hasCofinalSequence
+  obtainₛ a from hQ.isLimitOrdinal.2.1
   obtain_dep ⟨F, hF, hf⟩ := injection_retract_l I hZF hG hY ha
-  obtainₛ D, hD := ⟪ranₛ(F)⟫
+  letₛ D := ⟪ranₛ(F)⟫
   obtain_dep ⟨b, hb, hDb⟩ := (hcf.range_bounded_of_domain_mem hZF I hμ hF hD).exists_bound
   refine ⟨hQ.isLimitOrdinal.1, hY, b, hb, fun y hy => ?_⟩
-  obtain_dep ⟨i, _, hiy⟩ := hG.1.2.2 y hy
+  chaseₛ [hG] at y as ⟨i, _, hiy⟩
   exact hDb y ((hD y).mpr ⟨i, hf y i hiy⟩)
 
 end YesMetaZFC.SetTheory.ZF

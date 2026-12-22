@@ -31,19 +31,19 @@ private theoremₛ ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ} (hw : M.Is
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨e, he, heω⟩ := hw.1.1
-  obtain_dep ⟨u, hu⟩ := h.1.2.1
+  obtainₛ u from h.1.2.1
   have emp := Structure.IsSequenceOfLength.empty I he
   have fe : M.IsSetFunctionFromTo I e e X := ⟨emp.2.1, emp.2.2, fun i hi => (he i hi).elim⟩
   obtain_dep ⟨f, hf, ff⟩ := senv_fill_exists_l I Z fe hu
   obtain_dep ⟨a, n, F, r, b, eq⟩ := sb_eq_formula_l I Z hw heω heω
   have hF := b.1.2.1
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   refine ⟨a, n, F, r, e, e, u, e, b.sigma1_l I, heω, fe, hu, heω, fun x => ⟨?_, And.left⟩⟩
   intro hx
   obtain_dep ⟨g, hg, gg⟩ := senv_update_exists_l I Z ff heω (sub x hx)
   have p := (hg.2 e x).mpr (.inl ⟨rfl, rfl⟩)
-  have t := (sb_at_eq_l I Z hF hH eq hE ((hE g).mpr gg) p p).mpr rfl
+  have t := (fillₛ sb_at_eq_l via [hF, (hE g).mpr gg]).mpr rfl
   exact ⟨hx, by balance [Iff.mpr, ssk_wit_decode_l, Z.1, satisfies_decode_l, h.1, b.1]⟩
 
 /-- 第一投影是原载体的序数截面内最小的 Σ₁ 分离失败点，允许等于截面的高度。 -/

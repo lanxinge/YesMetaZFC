@@ -20,7 +20,7 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev value (ℳ : Structure.{0,0,0,x} S) (function input : Obj ℳ) : Obj ℳ :=
   ℳ.funcInterp .application (.cons function (.cons input .nil))
 
-noncomputable def MinimumDifference (ℳ : Structure.{0,0,0,x} S)
+noncomputable defₛ MinimumDifference (ℳ : Structure.{0,0,0,x} S)
     (relation carrier first second output : Obj ℳ) : Prop :=
   Mem ℳ output carrier ∧ value ℳ first output ≠ value ℳ second output ∧
     ∀ earlier, Mem ℳ earlier carrier ∧ Edge ℳ relation earlier output →
@@ -28,12 +28,11 @@ noncomputable def MinimumDifference (ℳ : Structure.{0,0,0,x} S)
 
 noncomputable def specification : Formula S [] [s,s,s,s,s] :=
   Nonlogical.BasicSetTheory.minimum_difference_spec
-    (.fvar (.there .here)) (.fvar (.there (.there .here)))
-    (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here)))))
-    (.fvar .here)
+    vₘ[.there .here] vₘ[.there (.there .here)]
+    vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))]
+    vₘ[.here]
 
-theoremₛ specification_correct (ℳ : Structure.{0,0,0,x} S)
-    (relation carrier first second output : Obj ℳ) :
+theoremₛ specification_correct (ℳ relation carrier first second output) :
     specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) ↔
       MinimumDifference ℳ relation carrier first second output := Iff.rfl
 
@@ -47,7 +46,7 @@ theoremₛ specification_eval {ℳ : Structure.{0,0,0,x} S} {bound free : SortCo
   rfl
 
 noncomputable def linearCondition : Formula S [] [s,s,s,s,s] :=
-  Nonlogical.BasicSetTheory.is_linear_order_formula (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  Nonlogical.BasicSetTheory.is_linear_order_formula vₘ[.there .here] vₘ[.there (.there .here)]
 
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort] :=
   openFormula PureSequenceStage.interpretation (.conj linearCondition specification)
@@ -63,8 +62,7 @@ theoremₛ body_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
     body.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) ↔
       (PureSequenceStage.expansion hℳ).relation .isLinearOrder (.cons relation (.cons carrier .nil)) ∧
         MinimumDifference (PureSequenceStage.expansion hℳ).model relation carrier first second output := by
-  exact (openFormula_correct (PureSequenceStage.expansion hℳ) (PureSequenceStage.realizes hℳ)
-    (.conj linearCondition specification)
+  exact (fillₛ openFormula_correct .. (PureSequenceStage.realizes hℳ) (.conj linearCondition specification)
     (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))).trans
       (and_congr Iff.rfl (specification_correct (PureSequenceStage.expansion hℳ).model relation carrier first second output))
 
@@ -161,8 +159,8 @@ theoremₛ difference_exists .. (hℳ)
 
 noncomputable def differenceCondition : Formula S [] [s,s,s] :=
   .neg (.equal
-    (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
-    (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here)))
+    (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here])
+    (Nonlogical.BasicSetTheory.function_application_term vₘ[.there (.there .here)] vₘ[.here]))
 
 /-- 差异点集由裸 ZFC 的分离公理产生。 -/
 theoremₛ difference_set_exists {ℳ} (hℳ carrier first second) :
@@ -171,8 +169,8 @@ theoremₛ difference_set_exists {ℳ} (hℳ carrier first second) :
   obtain_dep ⟨subset, hSubset⟩ := PureSeparation.exists_subset hℳ
     (openFormula PureSequenceStage.interpretation differenceCondition) (.cons first (.cons second .nil)) carrier
   refine ⟨subset, fun input => (hSubset input).trans (and_congr Iff.rfl ?_)⟩
-  exact openFormula_correct (PureSequenceStage.expansion hℳ) (PureSequenceStage.realizes hℳ)
-    differenceCondition (.cons input (.cons first (.cons second .nil)))
+  exact fillₛ openFormula_correct ..
+    (PureSequenceStage.realizes hℳ) differenceCondition (.cons input (.cons first (.cons second .nil)))
 
 /-- 原良序与不同映射 guard 足以推出最小差异点存在。 -/
 theoremₛ exists_of_guard {ℳ : Structure.{0,0,0,x} ℒ} (hℳ)
@@ -208,8 +206,8 @@ theoremₛ exists_of_guard {ℳ : Structure.{0,0,0,x} ℒ} (hℳ)
   have hOutputCondition := (hSubset output).mp hOutput.1
   refine ⟨output, hOutputCondition.1, hOutputCondition.2, ?_⟩
   intro earlier hEarlier
-  by_cases hEqual : value (PureSequenceStage.expansion hℳ).model first earlier =
-      value (PureSequenceStage.expansion hℳ).model second earlier
+  by_cases hEqual : (fillₛ value .. first earlier) =
+      (fillₛ value .. second earlier)
   · exact hEqual
   · have hEarlierSubset := (hSubset earlier).mpr ⟨hEarlier.1, hEqual⟩
     by_cases hSame : output = earlier
@@ -228,7 +226,7 @@ theoremₛ agrees {ℳ} (hℳ)
   obtain_dep ⟨witness, hWitness⟩ := exists_of_guard hℳ hOrder hFirst hSecond hNe
   have hLinear := ((PureSequenceStage.round_one_definition_correct hℳ .isWellOrder
     (.cons relation (.cons carrier .nil))).mp hOrder).1
-  exact (PureRelationFunctions.totalized_agrees body (.cons relation (.cons carrier (.cons first (.cons second .nil))))
+  exact (fillₛ PureRelationFunctions.totalized_agrees ..
     ⟨witness, (body_correct hℳ relation carrier first second witness).mpr ⟨hLinear, hWitness⟩⟩ output).trans
       ((body_correct hℳ relation carrier first second output).trans
         (Iff.trans ⟨And.right, fun h => ⟨hLinear, h⟩⟩ (specification_correct (PureSequenceStage.expansion hℳ).model relation carrier first second output).symm))

@@ -42,7 +42,7 @@ theoremₛ boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨input, hi, ht⟩ := ht
   have hn := member_natural h𝒩 he.1 hi
   obtain_dep ⟨named, hNamed, hGraph⟩ := PureSourceNumeralSyntax.total h𝒩 hn
-  have hExt := numeralValues_prepend hv hn hNamed hGraph
+  haveₛ hExt := numeralValues_prepend via []
   have hVar := variable_evaluation h𝒩 (env.pushFree input) _ hExt .here hn hGraph
   have hLimit := weaken_evaluation he input named
   have hBody : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) (Formula.openBoundTop (σ := signature) SetSort.set inner)) := by
@@ -58,9 +58,9 @@ theoremₛ boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       | there entry => balance [weaken_evaluation, hbs]
     · intro entry
       balance [weaken_evaluation, hfs]
-  let opened : SetOpenFormula (SetSort.set :: target) := (.fvar .here ∈ₘ boundTerm.weakenFree SetSort.set) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner
+  let opened : SetOpenFormula (SetSort.set :: target) := (vₘ[.here] ∈ₘ boundTerm.weakenFree SetSort.set) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner
   have hGuard : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values)
-      (.fvar .here ∈ₘ boundTerm.weakenFree SetSort.set)) :=
+      (vₘ[.here] ∈ₘ boundTerm.weakenFree SetSort.set)) :=
     (atomic_reflection h𝒩 (env.pushFree input) _ hExt true hVar hLimit).1 (by
       change mem 𝒩 input ((boundTerm.weakenFree SetSort.set).eval (env.pushFree input))
       simpa only [Term.eval_weakenFree] using hi)
@@ -68,9 +68,9 @@ theoremₛ boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     values_modus_ponens (values := ObjectCodeInstantiation.prepend named values) h𝒩 _ _ hExt hBody
       (reflection_rule h𝒩 _ hExt (boolean_rule_derives .conj true true _ _) hGuard)
   have hExists := exists_values h𝒩 opened values hv hn hNamed hGraph hp
-  have hOpened : opened = Formula.openBoundTop (σ := signature) SetSort.set ((.bvar .here ∈ₘ boundTerm.weakenBound SetSort.set) ∧ₘ inner) := by
-    change (.fvar .here ∈ₘ boundTerm.weakenFree SetSort.set) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner =
-      (.fvar .here ∈ₘ Term.openBoundTop (σ := signature) SetSort.set (boundTerm.weakenBound SetSort.set)) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner
+  have hOpened : opened = Formula.openBoundTop (σ := signature) SetSort.set ((bₘ[.here] ∈ₘ boundTerm.weakenBound SetSort.set) ∧ₘ inner) := by
+    change (vₘ[.here] ∈ₘ boundTerm.weakenFree SetSort.set) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner =
+      (vₘ[.here] ∈ₘ Term.openBoundTop (σ := signature) SetSort.set (boundTerm.weakenBound SetSort.set)) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner
     rw [Term.openBoundTop_weakenBound]
   rw [hOpened, Formula.existsFreeTop_openBoundTop] at hExists
   exact hExists

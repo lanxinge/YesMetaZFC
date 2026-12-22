@@ -31,7 +31,7 @@ theoremₛ rd_bounded_enclosed_l (hKP) {C U A} (hC hU) (hu : M.TransitiveSet U) 
 
 theoremₛ rd_transitive_enclosed_l (hKP) .. (hC hU hu) : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem U T := by
   obtain_dep ⟨T, htC, ht, _, hUT⟩ := rd_bounded_enclosed_l hKP hC hU hu hU (fun _ h => h)
-  exact ⟨T, htC, ht, hUT⟩
+  balance via []
 
 theoremₛ rd_finite_enclosed_l (hKP) .. (hC hU hu) (L : List M.Domain)
     (hL : ∀ A ∈ L, ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem A T) :
@@ -67,7 +67,7 @@ theoremₛ rd_relation_enclosed_l (hKP) {C U R} (hC hU hu) (hR : M.mem R C)
   obtain_dep ⟨B, hBC, hb, _, hp⟩ := rd_kpair_bound_l hKP hC hU hu
   obtain_dep ⟨T, hTC, ht, _, hRT⟩ := rd_bounded_enclosed_l hKP hC hBC hb hR (by
     intro p hpR; obtain_dep ⟨a, b, ha, hb, hq⟩ := hr p hpR; exact hp a b p ha hb hq)
-  exact ⟨T, hTC, ht, hRT⟩
+  balance via []
 
 theoremₛ rd_triples_enclosed_l (hKP) {C U P} (hC hU hu) (hP : M.mem P C)
     (hp : ∀ p, M.mem p P → ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_triple_d p a b c) :
@@ -78,7 +78,7 @@ theoremₛ rd_triples_enclosed_l (hKP) {C U P} (hC hU hu) (hP : M.mem P C)
     intro p hpP
     obtain_dep ⟨a, b, c, ha, hb, hc, q, hq, hp⟩ := hp p hpP
     balance [pair', ua, pair])
-  exact ⟨T, hTC, ht, hPT⟩
+  balance via []
 
 theoremₛ rd_union_enclosed_l (hKP) {C A B V} (hC)
     (hc : M.TransitiveSet C) (hA : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem A T)
@@ -94,6 +94,6 @@ theoremₛ rd_union_enclosed_l (hKP) {C A B V} (hC)
     (fun h => Or.inl (hx x h y hyx)) (fun h => Or.inr (hy x h y hyx)))
   obtain_dep ⟨T, hTC, ht, _, hVT⟩ := rd_bounded_enclosed_l hKP hC hUC ht hWC (fun x hxV =>
     (hu x).mpr (((hv x).mp hxV).elim (fun h => Or.inl (hx A hAX x h)) (fun h => Or.inr (hy B hBY x h))))
-  exact ⟨T, hTC, ht, hVT⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -54,7 +54,7 @@ set_predicate Mc_arity_d / mc_arity_m (j n) in M using I :=
 /-- 对每项直接分离正色子集，不选择真值或颜色。 -/
 theoremₛ mc_color_exists_l (hZF : M.Models ZF) (ω κ c X B u S j : M.Domain) :
     ∃ D, Mc_color_d I ω κ c X B u S j D := by
-  obtainₛ D, hD := ⟪s ∈ S | Mc_at_d(ω, κ, c, X, B, u, j, s)⟫ using I
+  letₛ D := ⟪s ∈ S | Mc_at_d(ω, κ, c, X, B, u, j, s)⟫ using I
   exact ⟨D, hD⟩
 
 theoremₛ Mc_color_d.unique_l (hE : Extensional M) {ω κ c X B u S j D E}
@@ -72,7 +72,7 @@ theoremₛ mc_join_unique_l (hZF) {n m k X s p q r}
       (hpq : Fs_tail_d I n m q p) (hpr : Fs_tail_d I n m r p)
       i x (hix : M.PairMember I i x q) : M.PairMember I i x r := by
     rcases (ZF.ordinalAddition_mem_iff hZF I hm hk).mp (hq.input_mem_of_pairMember hix) with hi | ⟨j, hj, hij⟩
-    · exact ((hsr.2 i x).mp ((hsq.2 i x).mpr ⟨hi, hix⟩)).2
+    · balance [hsr.2, hsq.2]
     · have hjx := (hpq.2 j x).mpr ⟨hj, i, hij, hix⟩
       obtain_dep ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
       obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
@@ -97,8 +97,8 @@ theoremₛ mc_truth_decode_l (hZF) {ω c X B u n a p s m k q f}
     have he := mc_join_unique_l I hZF hmo hadd hq' hq hs' hs ht' ht
     subst q'
     have he := senv_fill_unique_l I hZF.1 hf' hf
-    exact he ▸ truth
-  · exact fun truth => ⟨m, k, q, f, hm, hp, hk, hadd, hq, hs, ht, hf, truth⟩
+    balance [he]
+  · balance via []
 
 /-- 合法输入与基集参数实际产生完整赋值，一次构造同时适用于全部内部公式码。 -/
 theoremₛ mc_truth_env_l (hZF) {ω κ c X B u n m p s}
@@ -138,19 +138,19 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 /-- 全公式池与任意内部有限参数池直接生成族；只用 ZF 的唯一值收集。 -/
 theoremₛ mc_family_exists_l {ω} (hω : M.IsOmega ω) (κ c X B u : M.Domain) :
     ∃ C Q S P T J A F, Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F := by
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω B
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtainₛ P, hP := ⟪𝒫(S)⟫
+  obtainₛ C from scode_exists_l I hZF hω
+  obtainₛ Q from ZF.fseq_space_exists_l I hZF hω B
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω κ
+  letₛ P := ⟪𝒫(S)⟫
   letₛ J := ⟪(C × ω as T) × Q⟫ using I
   have task j (hj : M.mem j J) : ∃ a n p,
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
     obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
     balance via [(hT t).mp ht]
   let I₀ := I
-  obtainₛ (point via [task, Mc_task_d.unique_l I]) A, hA, eA := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
-  obtainₛ F, hF, eF := ⟪j ∈ J ↦ D ∈ P | Mc_color_d(ω, κ, c, X, B, u, S, j, D)⟫ using I₀
-  case total => exact fun j _ => mc_color_exists_l I hZF ω κ c X B u S j
+  letₛ (point via [task, Mc_task_d.unique_l I]) A := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
+  letₛ F := ⟪j ∈ J ↦ D ∈ P | Mc_color_d(ω, κ, c, X, B, u, S, j, D)⟫ using I₀
+  case total => balance [mc_color_exists_l]
   case unique => exact fun j _ D E hd he => hd.unique_l I hZF.1 he
   case bound => exact fun j D _ hD => (hP D).mpr (fun s hs => ((hD s).mp hs).1)
   exact_pack ⟨C, Q, S, P, T, J, A, F, hC, hQ, hS, hP, hT, hJ,
@@ -163,8 +163,8 @@ theoremₛ Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
     (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (ha : M.mem a C) (hn : M.mem n ω) (hp : M.mem p Q) :
     ∃ j, M.mem j J ∧ Mc_task_d I j a n p ∧ Rd_entry_d j n A := by
-  obtain_dep ⟨t, ht⟩ := (I).total a n
-  obtain_dep ⟨j, hj⟩ := (I).total t p
+  obtainₛ t from (I).total a n
+  obtainₛ j from (I).total t p
   have hd := (h.domain j).mpr ⟨t, (h.labels t).mpr ⟨a, ha, n, hn, ht⟩, p, hp, hj⟩
   exact ⟨j, hd, ⟨t, ht, hj⟩, (h.arity_spec j n).mpr ⟨hd, a, p, t, ht, hj⟩⟩
 
@@ -175,7 +175,7 @@ theoremₛ Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
   obtain_dep ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
   obtain_dep ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
   obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I ⟨t, htm, hjq⟩
-  exact ⟨hb, hm, hq⟩
+  balance via []
 
 /-- 给定实际解码与该元数输入，颜色成员关系恰好是拼接后的原公式真值。 -/
 theoremₛ Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
@@ -196,9 +196,9 @@ theoremₛ Mc_family_d.bound_l {ω κ c X B u C Q S P T J A F μ}
     (hω h)
     (hμ : M.IsInfiniteCardinal I ω μ) (hB : M.CardinalLessOrEqual I B μ) :
     M.CardinalLessOrEqual I J μ := by
-  obtain_dep ⟨f, hf⟩ := scode_countable_l I hZF hω h.codes
-  obtain_dep ⟨g, hg⟩ := hμ.2
-  have hC := ZF.exists_compositionInjection hZF I hf hg
+  obtainₛ f from scode_countable_l I hZF hω h.codes
+  obtainₛ g from hμ.2
+  haveₛ hC := ZF.exists_compositionInjection via []
   have hT := ZF.infinite_product_l I hZF hω hμ hC hμ.2 h.labels
   balance [ZF.infinite_product_l, ZF.fseq_bound_l, h.params, h.domain]
 

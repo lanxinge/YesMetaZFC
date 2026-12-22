@@ -16,9 +16,7 @@ theoremₛ nmap_comp_l (hZF : M.Models ZF)
     {x s t} (hs : Nmap_d M F x s) (ht : Nmap_d M G s t) : Nmap_d M H x t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push H
   let φ : UnarySchema 3 := {
-    code := closedₛ .forallE (.forallE (.imp
-      (.conj (nmap_m (.bound 5) (.bound 2) (.bound 1)) (nmap_m (.bound 4) (.bound 1) .newest))
-      (nmap_m (.bound 3) (.bound 2) .newest))) }
+    code := closedₛ set! (x y z u) ⟪∀ v t, ⌜nmap_m⌝ₚ(u, x, v) ∧ ⌜nmap_m⌝ₚ(z, v, t) → ⌜nmap_m⌝ₚ(y, x, t)⟫ }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Nmap_d M F x s ∧ Nmap_d M G s t → Nmap_d M H x t := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, nmap_sat_l M hZF.1]
@@ -27,7 +25,7 @@ theoremₛ nmap_comp_l (hZF : M.Models ZF)
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have hall := entry_ind_l hI φ ρ (fun x ih => (hφ x).mpr (by
     rintro s t ⟨hs, ht⟩
-    obtain ⟨u, hu⟩ := nmap_exists_l M hZF H x
+    obtainₛ u from nmap_exists_l M hZF H x
     have he : t = u := hZF.1.eq_of_same_members t u (fun v => by
       constructor
       · intro hv

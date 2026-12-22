@@ -31,7 +31,7 @@ theoremₛ cl_club_complement_ideal_l (K : M.Models KP) {κ J C A}
     apply Classical.byContradiction
     intro nJ
     let ψ : Delta0BinarySchema 1 := {
-      code := closedₛ cl_club_gap_m (.bound 2) (.bound 1) .newest
+      code := closedₛ set! (t i C) ⟪⌜cl_club_gap_m⌝ₚ(C, i, t)⟫
       delta0 := deltaₛ cl_club_gap_delta_l .. }
     let η : Env M 1 := ⟨fun _ => C,fun _ => C⟩
     have sat i t : ψ.toBinarySchema.denote η i t ↔ Cl_club_gap_d C i t := readₛ cl_club_gap_sat_l ..
@@ -64,7 +64,7 @@ theoremₛ cl_club_complement_ideal_l (K : M.Models KP) {κ J C A}
       · exact ij
       · exact (((sat i t).mp (value i t it)).2 j ji jC tj).elim
     balance [pos.2, base.2.2.1, small]
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   have zk := lim.1.empty_mem_of_nonempty K lim.2.1 hz
   obtain_dep ⟨j,jκ,zj⟩ := lim.2.2 z zk
   obtain_dep ⟨D,dJ,d⟩ := base.2.2.2 B j bJ (small j jκ)
@@ -94,7 +94,7 @@ theoremₛ cl_ultra_row_club_l {c W R X U} (src : Smem_d I c W R) (tr : M.Transi
   have mem (a b : N.Domain) := smem_member_l I src.1 src.2 a b
   have cn := (oc_club_transfer_l e ei full κ L).mp club
   obtainₛ A, ac := ⟪z ∈ κ | z ∉ L⟫
-  have aJ := (mem A J).mp (cl_club_complement_ideal_l K lim base small normal cn ac)
+  have aJ := (mem A J).mp (fillₛ cl_club_complement_ideal_l via [ac])
   have acomp i : M.mem i A.val ↔ M.mem i κ.val ∧ ¬ M.mem i C := by
     constructor
     · intro hi

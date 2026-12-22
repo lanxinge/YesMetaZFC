@@ -53,7 +53,7 @@ variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private noncomputable def ab_projection_m (right : Bool) : BinarySchema 3 where
+private noncomputable defₛ ab_projection_m (right : Bool) : BinarySchema 3 where
   code := closedₛ[by cases right <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,kpair0_m]] Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
       (if right then kpair0_m (.bound 1) .newest (.bound 2) else kpair0_m (.bound 1) (.bound 2) .newest)))
@@ -61,7 +61,7 @@ private noncomputable def ab_projection_m (right : Bool) : BinarySchema 3 where
 include Z in
 private theoremₛ ab_projection_l {ω L U Q} (q : Fn0_d ω U Q)
     (owned : ∀ u, M.mem u U → ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M u s t)
-    (right : Bool) :
+    (right) :
     ∃ H, Fn0_d ω L H ∧ ∀ i b, Rd_entry_d i b H ↔
       ∃ u c, Rd_entry_d i u Q ∧ M.mem c L ∧ (if right then KPair_d M u c b else KPair_d M u b c) := by
   let ρ : Env M 3 := ⟨fun i => [Q,U,L].get i,fun _ => U⟩
@@ -73,7 +73,7 @@ private theoremₛ ab_projection_l {ω L U Q} (q : Fn0_d ω U Q)
     all_goals rfl
   obtain_dep ⟨H,h,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I (ab_projection_m right) ρ
     (source := ω) (target := L) (fun i iω => by
-      obtain_dep ⟨u,uU,iu⟩ := q.2.1 i iω
+      chaseₛ [q] at i as ⟨u,uU,iu⟩
       obtain_dep ⟨s,sL,t,tL,pair⟩ := owned u uU
       cases right
       · exact ⟨s,(sat i s).mpr ⟨u,uU,t,tL,iu,pair⟩⟩
@@ -109,7 +109,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
     rintro ⟨s,sL,t,tL,tag,h⟩
     exact_pack ⟨(box u).mpr ⟨s,sL,t,tL,tag⟩,s,sL,t,tL,tag,h⟩
   let ψ : Delta0BinarySchema 2 := {
-    code := closedₛ ab_step0_m (.bound 2) (.bound 3) .newest (.bound 1)
+    code := closedₛ set! (u v ω L) ⟪⌜ab_step0_m⌝ₚ(ω, L, u, v)⟫
     delta0 := deltaₛ ab_step0_delta_l .. }
   obtain_dep ⟨R,edge⟩ := rw_rel_exists_l K ψ envₛ[ω, L] U
   have rel v u : Rd_entry_d v u R ↔ M.mem v U ∧ M.mem u U ∧ Ab_step0_d ω L u v :=
@@ -141,7 +141,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
     have sLen := aw_path_length_l Z.1 sep hw (hw.isOrdinal K) sFn sNext
     have tLen := aw_path_length_l Z.1 sep hw (hw.isOrdinal K) tFn tNext
     have atNode i (iw : M.mem i ω) : ∃ s t, Rd_entry_d i s S ∧ Rd_entry_d i t T ∧ Ab_word0_d ω P J one B s t := by
-      obtain_dep ⟨u,uU,iu⟩ := q.2.1 i iw
+      chaseₛ [q] at i as ⟨u,uU,iu⟩
       obtain_dep ⟨s,sL,t,tL,tag,pass⟩ := (node u).mp uU
       exact ⟨s,t,(sRead i s).mpr ⟨u,t,iu,tL,tag⟩,(tRead i t).mpr ⟨u,s,iu,sL,tag⟩,pass⟩
     have avoid : Af_avoid_d B f := by
@@ -160,7 +160,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
     intro i j a b ij ib ja
     obtain_dep ⟨p,tag⟩ := (I).total a b
     have pP := (prod p).mpr ⟨a,(gg.bound_l ja).2,b,(gg.bound_l ib).2,tag⟩
-    obtain_dep ⟨k,kω,pk⟩ := coding.2.2 p pP
+    chaseₛ [coding] at p as ⟨k,kω,pk⟩
     have addr : Ab_address0_d P J a b k := ⟨p,pP,tag,pk⟩
     obtain_dep ⟨m,mω,jm,km⟩ : ∃ m, M.mem m ω ∧ M.mem j m ∧ M.mem k m := by
       rcases (hw.isOrdinal K).compare_eq_l Z.1 (gg.bound_l ja).1 kω with same | jk | kj
@@ -173,11 +173,11 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
     obtain_dep ⟨s,t,ms,mt,pass⟩ := atNode m mω
     obtain_dep ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
     obtain_dep ⟨l,lω,tF⟩ := word t (tFn.bound_l mt).2
-    obtain_dep ⟨v,vω,kv⟩ := sF.2.1 k ((sLen m s ms).1 n nω sF k km)
+    chaseₛ [sF, ((sLen m s ms).1 n nω sF k km)] at k as ⟨v,vω,kv⟩
     have jt := (tLen m t mt).1 l lω tF j jm
     have it := ((hw.isOrdinal K).mem lω).transitive j jt i ij.predecessor_mem
-    obtain_dep ⟨a',_,ja'⟩ := tF.2.1 j jt
-    obtain_dep ⟨b',_,ib'⟩ := tF.2.1 i it
+    chaseₛ [tF] at j as ⟨a',_,ja'⟩
+    chaseₛ [tF] at i as ⟨b',_,ib'⟩
     have inUnion {x y} (h : Rd_entry_d x y t) : Rd_entry_d x y g := by
       obtain_dep ⟨p,tag,hp⟩ := h
       exact ⟨p,tag,(gs p).mpr ⟨m,t,mt,hp⟩⟩
@@ -190,13 +190,13 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
   obtainₛ id, ident := ⟪idₛ(ω)⟫ using I
   have small := ZF.countable_fseq_l I Z hw ⟨id,ident.1⟩ words
   have uV : M.MemberSubset U V := fun u h => ((cut u).mp h).1
-  obtainₛ i, idx := ⟪U ↪ V⟫ using I via uV
+  obtainₛ i, idx := ⟪U ↪ V⟫ using I
   obtain_dep ⟨j,jdx⟩ := ZF.countable_product_l I Z hw small small box
-  have size := ZF.exists_compositionInjection Z I idx jdx
+  haveₛ size := ZF.exists_compositionInjection via []
   obtain_dep ⟨δ,F,ord,small,fn,rank⟩ := wr_countable_l I Z hw wf size
   exact ⟨U,δ,F,⟨node,ord,fn0_of_function_l K fn,fun u v a b ua vb step =>
-    ((rank.2.2 u a ua).2 b).mpr ⟨v,b,fn.input_mem_of_pairMember vb,
-      (rel v u).mpr ⟨fn.input_mem_of_pairMember vb,fn.input_mem_of_pairMember ua,step⟩,vb,.inl rfl⟩⟩,small⟩
+    ((rank.2.2 u a ua).2 b).mpr ⟨v,b,by chaseₛ,
+      (rel v u).mpr ⟨by chaseₛ,by chaseₛ,step⟩,vb,.inl rfl⟩⟩,small⟩
 
 /-- 固定一个通过检验的实数。任意实际序数的保序编号迫使该序数严格低于共同秩界。 -/
 theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
@@ -251,7 +251,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
       ∃ s' t' n' m' v r', M.mem n' ω ∧ M.mem m' ω ∧ M.SuccessorOf m' m ∧
         Fn0_d n' ω s' ∧ Fn0_d m' ω t' ∧ M.MemberSubset s' f ∧ Good t' ∧ Rd_entry_d m a t' ∧
         KPair_d M v s' t' ∧ Rd_entry_d v r' F ∧ M.mem r' r := by
-    obtain_dep ⟨b,bω,nb⟩ := ff.2.1 n nω
+    chaseₛ [ff] at n as ⟨b,bω,nb⟩
     obtain_dep ⟨s',n',n'ω,_,sF',ss',readS⟩ := extend nω sF bω
     obtain_dep ⟨t',m',m'ω,ms,tF',tt',readT⟩ := extend mω tF aw
     have sf' : M.MemberSubset s' f := by
@@ -276,7 +276,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
     have sL' := (words s').mpr ⟨n',n'ω,fn0_function_l K sF'⟩
     have tL' := (words t').mpr ⟨m',m'ω,fn0_function_l K tF'⟩
     have vU := (rank.node v).mpr ⟨s',sL',t',tL',pair,pass sf' good⟩
-    obtain_dep ⟨r',_,vr⟩ := rank.function.2.1 v vU
+    chaseₛ [rank.function] at v as ⟨r',_,vr⟩
     exact_pack ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',good,(readT m a).mpr (.inr ⟨rfl,rfl⟩),pair,vr,
       rank.decrease u v r r' ur vr ⟨s,sL,t,tL,s',sL',t',tL',tag,pair,ss',tt'⟩⟩
   have lower (x : M.Domain) : M.mem x β → ∀ s t n m i a u r,
@@ -287,14 +287,14 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
     | h x ih =>
       intro xβ s t n m i a u r nω mω mi sF tF sf gt xa ia tag ur y yx
       have yβ := ord.transitive x xβ y yx
-      obtain_dep ⟨b,bω,yb⟩ := num.2.1 y yβ
+      chaseₛ [num] at y as ⟨b,bω,yb⟩
       have last j c (mj : M.SuccessorOf m j) (jc : Rd_entry_d j c t) :
           ∃ k, Ab_address0_d P J b c k ∧ Rd_entry_d k one f := by
         have eq := pred (ow.mem mω) mi mj
         subst j
         chaseₛ
       obtain_dep ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ :=
-        push nω mω sF tF sf gt bω tag ur last
+        (fillₛ push via [])
       balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2, ih]
   obtain_dep ⟨z,zero,zω⟩ := hw.1.1
   have zF := fn0_of_function_l K (ds_empty_fun_l I (X := ω) zero)
@@ -302,10 +302,10 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
   have sf : M.MemberSubset z f := fun p hp => (zero p hp).elim
   have gt : Good z := fun _ _ _ _ _ ib _ => (zero _ (zF.bound_l ib).1).elim
   obtain_dep ⟨u,tag⟩ := (I).total z z
-  obtain_dep ⟨r,rδ,ur⟩ := rank.function.2.1 u ((rank.node u).mpr ⟨z,zL,z,zL,tag,pass sf gt⟩)
+  chaseₛ [rank.function, ((rank.node u).mpr ⟨z,zL,z,zL,tag,pass sf gt⟩)] at u as ⟨r,rδ,ur⟩
   have sub : M.MemberSubset β r := by
     intro x xβ
-    obtain_dep ⟨a,aω,xa⟩ := num.2.1 x xβ
+    chaseₛ [num] at x as ⟨a,aω,xa⟩
     obtain_dep ⟨s,t,n,m,v,b,nω,mω,ms,sF,tF,sf,gt,za,pair,vb,br⟩ :=
       push zω zω zF zF sf gt aω tag ur (fun i _ si _ => (zero i si.predecessor_mem).elim)
     balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, lower]
@@ -336,15 +336,14 @@ theoremₛ Ab_rank_d.image_l {ω L P J one B U δ F} (h : Ab_rank_d ω L P J one
   have fn := fn0_of_function_l K' (image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e ei ef (fn0_function_l K h.function))
   refine ⟨fun u => ⟨?_,?_⟩,(image_ordinal_kp_iff_l e ei ef K K').mp h.ordinal,fn,?_⟩
   · intro hu
-    obtain ⟨v,vU,rfl⟩ := (ef U u).mp hu
-    balance [Iff.mp, node, h.node]
+    balance [Iff.mp, node, h.node] via [(ef U u).mp hu]
   · rintro ⟨s,sL,t,tL,tag,check⟩
     obtain ⟨s₀,_,rfl⟩ := (ef L s).mp sL
     obtain ⟨t₀,_,rfl⟩ := (ef L t).mp tL
     obtain_dep ⟨v,st⟩ := (kp_pair_l K).total s₀ t₀
     have eq := kpair_unique_l M Z.1 (image_kpair_l e ef st) tag
     have vU := (h.node v).mpr ((node v).mpr ⟨e s₀,sL,e t₀,tL,eq.symm ▸ tag,check⟩)
-    exact eq ▸ mem.mpr vU
+    balance [eq]
   · intro u v a b ua vb uv
     obtain ⟨s,_,rfl⟩ := (ef U u).mp (fn.bound_l ua).1
     obtain ⟨t,_,rfl⟩ := (ef U v).mp (fn.bound_l vb).1
@@ -364,8 +363,8 @@ theoremₛ ab_outer_bound_l {ω L P J one B} (hw : N.IsOmega ω) (ow : M.IsOmega
       ∀ f β h, Fn0_d (e ω) (e ω) f → Af_avoid_d (e B) f → M.IsOrdinal β → Fn0_d β (e ω) h →
         (∀ x y a b, M.mem y x → Rd_entry_d y a h → Rd_entry_d x b h →
           ∃ k, Ab_address0_d (e P) (e J) a b k ∧ Rd_entry_d k (e one) f) → M.mem β (e δ) := by
-  obtain_dep ⟨U,δ,F,rank,small⟩ := ab_rank_exists_l W hw dc words prod coding forbidden no
-  have words' := image_fseq_l W Z e ei ef hw ow words
+  obtain_dep ⟨U,δ,F,rank,small⟩ := fillₛ ab_rank_exists_l via []
+  haveₛ words' := image_fseq_l via []
   have coding' := image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e ei ef coding
   exact ⟨δ,rank.ordinal,small,fun f β h ff ok ord num order =>
     (rank.image_l W Z e ei ef).bounds_l Z ow wf words' coding' ff ok ord num order⟩

@@ -38,18 +38,17 @@ theoremₛ Ra_binary_d.align_l (a : Ra_binary_d W P n D) (b : Ra_binary_d W P m 
   have nw := a.index_l Z t
   have mw := b.index_l Z t
   rcases (t.omega.isOrdinal k).compare_eq_l Z.1 nw mw with rfl | nm | mn
-  · exact ⟨n,nw,a,b⟩
+  · balance via []
   · exact ⟨m,mw,a.lift_l Z t mw nm,b⟩
   · exact ⟨n,nw,a,b.lift_l Z t nw mn⟩
 
 include h
 
-theoremₛ Ra_binary_d.table_l (a : Ra_binary_d W P n D) : Good D := by
+theoremₛ Ra_binary_d.table_l (a) : Good D := by
   obtain_dep ⟨F,nf,p,pw,run⟩ := a
   have d := t.tables_l Z
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (.conj (kpair0_m .newest (.bound 2) (.bound 1)) (ra_pos_m (.bound 3) (.bound 4) (.bound 5) .newest))
+    code := closedₛ set! (y x X H p) ⟪∃ w ∈ X, ⌜kpair0_m⌝ₚ(w, x, y) ∧ ⌜ra_pos_m⌝ₚ(X, H, p, w)⟫
     delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (ra_pos_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => p)),fun _ => W⟩
   have sat x y : φ.denote ρ x y ↔ ∃ q, M.mem q W ∧ KPair_d M q x y ∧ Ra_pos_d W F p q := by
@@ -67,7 +66,7 @@ theoremₛ Ra_binary_d.table_l (a : Ra_binary_d W P n D) : Good D := by
   refine ⟨B,(h B).mpr ⟨by',n,F,nf,p,pw,?_⟩,val⟩
   intro q qw x y xy
   obtain ⟨xw,yw⟩ := xy.mem_l M (t.base_l Z).trans qw
-  exact (run qw xy).trans (val x xw y yw).symm
+  balance [run]
 
 theoremₛ Ra_finite_tables_d.algebra_l : Rj_algebra_d ω W (fun r => M.mem r G) := by
   have base := t.base_l Z

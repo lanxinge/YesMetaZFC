@@ -63,11 +63,11 @@ theoremₛ eg_table_exists_l (o : Bool) (mw : M.mem m ω) (nw : M.mem n ω) (lw 
   obtain_dep ⟨G,Gv,hG⟩ := power lw
   obtain_dep ⟨T,tv,truth⟩ := eg_truth_exists_l Z o ob lv dv cv (natural _ mw) (natural _ nw)
     (natural _ lw) Dv Ev rv sv fv gv Gv
-  exact ⟨T,tv,D,Dv,hD,E,Ev,hE,G,Gv,hG,truth⟩
+  balance via []
 
 include cv left right
 
-theoremₛ eg_check_exists_l (o : Bool) :
+theoremₛ eg_check_exists_l (o) :
     ∃ c T, M.mem T V ∧ Eg_check_d o ω V d χ C m a f n b g c T := by
   obtain_dep ⟨l,c,lw,inj,ac,bc⟩ := eg_joint_l Z hw left.1 right.1 left.2.1.1 right.2.1.1
   obtain_dep ⟨r,fr,ca⟩ := ac.map_l Z left.2.1.1 inj
@@ -81,7 +81,7 @@ theoremₛ eg_check_exists_l (o : Bool) :
   have sv := pos right.1 fs
   obtain_dep ⟨T,tv,table⟩ := eg_table_exists_l Z hw ob lv dv o left.1 right.1 lw rv sv
     left.2.2.1 right.2.2.1 cv
-  exact ⟨c,T,tv,l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,table⟩
+  balance via []
 
 
 variable (src : Eg_source_d ω d X) (emb : Ra_delta_map_d k X Y j)
@@ -90,13 +90,13 @@ variable (src : Eg_source_d ω d X) (emb : Ra_delta_map_d k X Y j)
     (ax : Ee_value_d j a f x) (by' : Ee_value_d j b g y)
 include src emb image vx cd trace cl ax by'
 
-theoremₛ Eg_check_d.read_l {o : Bool} (tv : M.mem T V)
+theoremₛ Eg_check_d.read_l {o} (tv : M.mem T V)
     (check : Eg_check_d o ω V d χ C m a f n b g c T) :
     Eg_hit_d F c T ↔ if o then x = y else M.mem x y := by
   obtain_dep ⟨l,lw,inj,r,_,s,_,fr,fs,ca,cb,D,Dv,hD,E,Ev,hE,G,Gv,hG,truth⟩ := check
-  have sp := hD.space_l Z hw ob lv dv left.1 Dv
-  have sq := hE.space_l Z hw ob lv dv right.1 Ev
-  have sc := hG.space_l Z hw ob lv dv lw Gv
+  haveₛ sp := hD.space_l via [left.1]
+  haveₛ sq := hE.space_l via [right.1]
+  haveₛ sc := hG.space_l via []
   have wide : Co_inj0_d l L c := (co_inj0_iff_l k).mpr
     ⟨fn0_function_l k (inj.1.mono_target_l cl),((co_inj0_iff_l k).mp inj).2⟩
   have ar : Eg_arity_d d l T := fun u h => (sc u).mp (truth.1 u h)
@@ -108,7 +108,7 @@ theoremₛ Eg_check_d.read_l {o : Bool} (tv : M.mem T V)
   exact Iff.trans ⟨fun ⟨_,u,te,ce⟩ => emb.inject.1.1.2 T u U te tu ▸ ce,fun h => ⟨ar,U,tu,h⟩⟩ read
 
 /-- 压低支撑后的判定不再使用 j。可取任意一份合格的共同支撑。 -/
-theoremₛ Eg_name_d.compare_l (o : Bool) (piece : Eg_piece_d ω χ F V R) :
+theoremₛ Eg_name_d.compare_l (o) (piece : Eg_piece_d ω χ F V R) :
     (if o then x = y else M.mem x y) ↔
       ∃ c, ∃ T, M.mem T V ∧ Eg_check_d o ω V d χ C m a f n b g c T ∧ Rd_entry_d c T R := by
   have read {c T} (tv : M.mem T V) (check : Eg_check_d o ω V d χ C m a f n b g c T) :
@@ -119,8 +119,8 @@ theoremₛ Eg_name_d.compare_l (o : Bool) (piece : Eg_piece_d ω χ F V R) :
   constructor
   · intro holds
     obtain_dep ⟨c,T,tv,check⟩ := eg_check_exists_l Z hw ob lv dv cv left right o
-    exact ⟨c,T,tv,check,(read tv check).mpr holds⟩
+    balance via []
   · rintro ⟨c,T,tv,check,hit⟩
-    exact (read tv check).mp hit
+    balance [read]
 
 end YesMetaZFC.SetTheory.LargeCardinal

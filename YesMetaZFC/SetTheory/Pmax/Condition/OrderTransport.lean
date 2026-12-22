@@ -25,15 +25,15 @@ theoremₛ co_strength_row_collapse_l {ω α T Q G z c X R i d B V l e Y S}
   have iα := (diag.order.bound i l il).1
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα iα
   obtain ⟨f,if₀⟩ := diag.map_l Z il
-  have pmap := diag.elementary z i p c X R d B V zp zc id src.1 row
-  have fmap := diag.elementary i l f d B V e Y S if₀ id le row dst.1
+  haveₛ pmap := diag.elementary via [src.1]
+  haveₛ fmap := diag.elementary via [dst.1]
   have ext := pmap.extensional_l Z hw src.1 row (rf_ext_mem_l I Z.1 tr src)
   have wfY : Wf_rel_d Y S := fun C _ ne => by
     obtain_dep ⟨a,ha,min⟩ := KP.mem_minimal_exists_d kp ne
     exact ⟨a,ha,fun b hb ba => min b hb ((dst.2 b a).mp ba).2.2⟩
   have wf := wf_of_map_l Z wfY (fn0_of_function_l kp fmap.1.1)
     (fun a b x y ab ax by₀ => (fmap.relation_l I Z hw row dst.1 ax by₀).mp ab)
-  obtain_dep ⟨A,h,j,a,W,trans,_,bij,sA,hmap,_,inv,jmap⟩ := wc_smaps_l Z hw row wf ext
+  obtain_dep ⟨A,h,j,a,W,trans,_,bij,sA,hmap,_,inv,jmap⟩ := fillₛ wc_smaps_l via []
   obtain_dep ⟨g,gmap,comp⟩ := it_comp_elementary_l Z jmap fmap
   exact_pack ⟨A,a,W,h,f,g,trans,sA,if₀,bij,hmap,gmap,
     ⟨fmap.1.1.1.1,fun x y => ⟨fun xy => by
@@ -55,10 +55,8 @@ theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L
     root.power_mem root.ideal_mem root.limit root.theory root.uniform root.power root.bounded
     root.ideal root.normal trY dst step trW last tail fixed comp
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj
-      (Formula.existsMem (.bound 2) (fn0_m (.bound 4) .newest (.bound 1)))
-      (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 1) .newest (.bound 5))
-        (rd_entry0_m (.bound 4) (.bound 2) .newest))))
+    code := closedₛ set! (y x z R v) ⟪∃ w ∈ x, (∃ r ∈ x, ⌜fn0_m⌝ₚ(z, r, w)) ∧ ∃ r ∈ v,
+      ⌜rd_entry0_m⌝ₚ(w, r, R) ∧ ⌜rd_entry0_m⌝ₚ(z, y, r)⟫
     delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (fn0_delta_l ..))
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨fun i => [D,κ,r,W].get i,fun _ => W⟩
@@ -68,8 +66,7 @@ theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       fn0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
-    (Fin.cases dE (Fin.cases (trE D dE κ root.kappa_mem) (Fin.cases rE (Fin.cases wE (fun i => Fin.elim0 i))))) wE
+  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ (by rowₛ [trE D dE κ root.kappa_mem]) wE
   refine ⟨C,cE,fun y => ⟨?_,?_⟩⟩
   · intro cy
     balance via [(read y).mp ((cut y).mp cy).2, range]
@@ -114,7 +111,7 @@ theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
     (last tail trE srcE kE sep cE) (range : M.IsRangeOf I C s) :
     M.mem Y E ∧ M.mem s E ∧ ∃ B h, M.mem B E ∧ M.mem h E ∧
       Rd_fun_d .mem C C C B ∧ Wc_iso_d C B Y h ∧ ∀ x y, Rd_entry_d y x h ↔ Rd_entry_d x y s := by
-  have close := il_kp_rudimentary_l Z srcE trE kE
+  haveₛ close := il_kp_rudimentary_l via []
   obtain_dep ⟨B,rel⟩ := rd_fun_exists_l kp .mem C C C
   have bE := close .mem C C C cE cE cE B rel
   have edge x y : Rd_entry_d x y B ↔ M.mem x C ∧ M.mem y C ∧ M.mem x y := by
@@ -123,15 +120,15 @@ theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
       obtain_dep ⟨v,w,vC,wC,vw,pvw⟩ := (rel p).mp pB
       chaseₛ
     · rintro ⟨xC,yC,xy⟩
-      obtain_dep ⟨p,hp⟩ := (I).total x y
+      obtainₛ p from (I).total x y
       exact ⟨p,hp,(rel p).mpr ⟨x,y,xC,yC,xy,hp⟩⟩
   have fn : M.IsSetFunctionFromTo I s Y C :=
     ⟨tail.1.1.1,tail.1.1.2.1,fun x hx => by
-      obtain_dep ⟨y,_,xy⟩ := tail.1.1.2.2 x hx
+      chaseₛ [tail.1] at x as ⟨y,_,xy⟩
       exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩
   have bij : M.IsSetBijectionFromTo I s Y C :=
-    ⟨⟨fn,tail.1.2⟩,fun y hy => ((range y).mp hy).imp fun x xy => ⟨fn.input_mem_of_pairMember xy,xy⟩⟩
-  obtainₛ f, fb, inv := ⟪invₛ(s)⟫ via bij
+    ⟨⟨fn,tail.1.2⟩,fun y hy => ((range y).mp hy).imp fun x xy => ⟨by chaseₛ,xy⟩⟩
+  obtainₛ f, fb, inv := ⟪invₛ(s)⟫
   have iso : Wc_iso_d C B Y f :=
     ⟨trY,fn0_of_function_l kp fb.1.1,fb.2,fun x _ y _ v _ => fb.1.2 x y v,
       fun x xC y yC a _ b _ xa yb => (edge x y).trans
@@ -141,16 +138,14 @@ theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
   obtain_dep ⟨P,pairs⟩ := rd_fun_exists_l kp .prod Y C C
   have pE := close .prod Y C C yE cE cE P pairs
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (rd_entry0_m .newest (.bound 1) (.bound 5))))
+    code := closedₛ set! (p y z R) ⟪∃ v ∈ y, ∃ w ∈ z, ⌜kpair0_m⌝ₚ(p, v, w) ∧ ⌜rd_entry0_m⌝ₚ(w, v, R)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let ρ : Env M 3 := ⟨fun i => [Y,C,f].get i,fun _ => f⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ x, M.mem x Y ∧ ∃ y, M.mem y C ∧ KPair_d M p x y ∧ Rd_entry_d y x f := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,gE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
-    (Fin.cases yE (Fin.cases cE (Fin.cases fE (fun i => Fin.elim0 i)))) pE
+  obtain_dep ⟨g,gE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ (by rowₛ) pE
   have eq : g = s := Z.1.eq_of_same_members g s fun p => by
     constructor
     · intro pg
@@ -160,8 +155,8 @@ theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
     · intro ps
       obtain_dep ⟨x,y,pxy⟩ := fn.1.1 p ps
       have xy : Rd_entry_d x y s := ⟨p,pxy,ps⟩
-      have xY := fn.input_mem_of_pairMember xy
-      have yC := fn.output_mem_of_pairMember xy
+      chaseₛ as xY : M.mem x Y
+      chaseₛ as yC : M.mem y C
       exact (cut p).mpr ⟨(pairs p).mpr ⟨x,y,xY,yC,pxy⟩,
         (sat p).mpr ⟨x,xY,y,yC,pxy,(inv y x).mpr xy⟩⟩
   exact_pack ⟨yE,eq ▸ gE,B,f,bE,fE,rel,iso,fun x y => inv y x⟩
@@ -189,31 +184,31 @@ theoremₛ co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ}
     · rintro ⟨xA,xΘ⟩
       obtain_dep ⟨u,ux⟩ := (before x).mp xA
       have uκ := (map.member_l I Z hw root.model last ux κΘ).mpr xΘ
-      exact (map.1.1.1.2 u u x (low u uκ) ux) ▸ uκ
+      chaseₛ
   let N := smdl_structure_l I (R := R) root.model.1.2.1
   let U := smdl_structure_l I (R := V) last.1.2.1
   have kW := map.native_models_l Z hw root.model.1 last.1 root.kp
   have reflect {f F} (fF : Rd_entry_d f F r) : Sfun_d D κ f ↔ Sfun_d W Θ F := by
     let c : N.Domain := ⟨κ,root.kappa_mem⟩
-    let f₀ : N.Domain := ⟨f,map.1.1.input_mem_of_pairMember fF⟩
-    let d : U.Domain := ⟨Θ,map.1.1.output_mem_of_pairMember κΘ⟩
-    let F₀ : U.Domain := ⟨F,map.1.1.output_mem_of_pairMember fF⟩
-    let ρ : Env N 2 := ⟨Fin.cases c (fun _ => f₀),fun _ => f₀⟩
-    let η : Env U 2 := ⟨Fin.cases d (fun _ => F₀),fun _ => F₀⟩
-    let φ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))
+    let f₀ : N.Domain := ⟨f,by chaseₛ⟩
+    let d : U.Domain := ⟨Θ,by chaseₛ⟩
+    let F₀ : U.Domain := ⟨F,by chaseₛ⟩
+    let ρ := envₛ[c, f₀]
+    let η := envₛ[d, F₀]
+    let φ := set! (A F) ⟪∃ B, ⌜fn0_m⌝ₚ(A, B, F)⟫
     have read₀ : Formula.satisfies ρ φ ↔ ∃ C, Fn0_d c C f₀ := by
       simp only [schema_read, φ,Formula.satisfies_exists_iff,fn0_sat_l root.kp.1]
       rfl
     have read₁ : Formula.satisfies η φ ↔ ∃ C, Fn0_d d C F₀ := by
       simp only [schema_read, φ,Formula.satisfies_exists_iff,fn0_sat_l kW.1]
       rfl
-    have first := (rf_fun_native_l I root.model.1.2.1 root.kp.1 c f₀).symm.trans
+    have first := (fillₛ rf_fun_native_l .. root.kp.1 c f₀).symm.trans
       (rf_fun_mem_l I Z.1 root.transitive root.model root.kappa_mem)
-    have second := (rf_fun_native_l I last.1.2.1 kW.1 d F₀).symm.trans
+    have second := (fillₛ rf_fun_native_l .. kW.1 d F₀).symm.trans
       (rf_fun_mem_l I Z.1 trW last d.property)
     exact first.symm.trans (read₀.symm.trans
       ((smap_source_l I Z hw root.model.1 last.1 map φ (fn0_m_freeClosed _ _ _ rfl rfl rfl)
-        ρ η (Fin.cases κΘ (fun _ => fF))).trans (read₁.trans second)))
+        ρ η (by rowₛ)).trans (read₁.trans second)))
   have values := co_succ_terminal_range_l Z hw root.transitive root.model root.kp root.kappa_mem
     root.power_mem root.ideal_mem root.limit root.theory root.uniform root.power root.bounded
     root.ideal root.normal trY dst step trW last tail fixed comp
@@ -222,7 +217,7 @@ theoremₛ co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ}
     exact ⟨F,(before F).mpr ⟨f,fF⟩,(reflect fF).mp ff,fy⟩
   · rintro ⟨F,FA,ff,fy⟩
     obtain_dep ⟨f,fF⟩ := (before F).mp FA
-    exact ⟨f,F,(reflect fF).mpr ff,fF,fy⟩
+    balance via []
 
 /-- 原图的极限满覆盖精确决定该行到同一末模型的值域。 -/
 theoremₛ co_strength_limit_image_l {ω α T Q G i l a Y S b W V s}
@@ -232,13 +227,13 @@ theoremₛ co_strength_limit_image_l {ω α T Q G i l a Y S b W V s}
     (ia : Rd_entry_d i a Q) (row : Smdl_d I a Y S)
     (lb : Rd_entry_d l b Q) (last : Smdl_d I b W V) (is : It_map_d G i l s) :
     ∀ y, (∃ v, Rd_entry_d v y s) ↔ ∃ j, M.mem j i ∧ ∃ f x, It_map_d G j l f ∧ Rd_entry_d x y f := by
-  have tail := diag.elementary i l s a Y S b W V is ia lb row last
+  haveₛ tail := diag.elementary via []
   intro y
   constructor
   · rintro ⟨v,vy⟩
-    obtain_dep ⟨j,ji,g,x,jg,xv⟩ := limits i a Y S hi lim ia row v (tail.1.1.input_mem_of_pairMember vy)
+    obtain_dep ⟨j,ji,g,x,jg,xv⟩ := limits i a Y S hi lim ia row v (by chaseₛ)
     obtain_dep ⟨f,jf⟩ := diag.map_l Z (diag.order.trans j i l (diag.map_bound_l Z jg) (diag.map_bound_l Z is))
-    exact_pack ⟨j,ji,f,x,jf,by balance [diag.comp]⟩
+    balance [diag.comp]
   · rintro ⟨j,ji,f,x,jf,xy⟩
     obtain_dep ⟨g,jg⟩ := diag.map_l Z (linear j i hi ji)
     obtain_dep ⟨d,X,R,jd,source⟩ := diag.model_l Z (diag.order.ordinal.transitive i hi j ji)
@@ -254,7 +249,7 @@ theoremₛ co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L}
     (fE : M.mem F E) (dom : M.IsDomainOf I i F)
     (read : ∀ j D, Rd_entry_d j D F → ∀ f, It_map_d G j l f → M.IsRangeOf I D f) :
     ∃ C, M.mem C E ∧ M.IsRangeOf I C s ∧ M.mem Y E ∧ M.mem s E := by
-  have close := il_kp_rudimentary_l Z srcE trE kE
+  haveₛ close := il_kp_rudimentary_l via []
   obtain_dep ⟨B,ran⟩ := rd_fun_exists_l kp .range F F F
   have bE := close .range F F F fE fE fE B ran
   obtainₛ C, un := ⟪⋃B⟫
@@ -275,8 +270,8 @@ theoremₛ co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L}
       obtain_dep ⟨D,jD⟩ := (dom j).mp ji
       exact (un y).mpr ⟨D,(ran D).mpr ⟨j,jD⟩,(read j D jD f jf y).mpr ⟨x,xy⟩⟩
   obtain_dep ⟨yE,sE,_⟩ := co_strength_range_collapse_l Z hw trY row last
-    (diag.elementary i l s a Y S b W V is ia lb row.1 last.1) trE srcE kE sep cE range
-  exact ⟨C,cE,range,yE,sE⟩
+    (fillₛ diag.elementary via [row.1, last.1]) trE srcE kE sep cE range
+  balance via []
 
 /-- 完整原史的根坐标由一个内部可数传递支撑固定。将原史送入后一次迭代的末模型，
     从有界检验恢复真实后继与极限，再串接两次理想迹。 -/
@@ -298,7 +293,7 @@ theoremₛ co_checked_strength_move_l {ω D c R E d S f W J K J₁ b X R₀ p : 
     exact (show ∃ y, Rd_entry_d (v i) y f from ⟨y,h⟩))
   obtain_dep ⟨g,gD,hg⟩ := inj
   have wD : M.mem ω D := wω ▸ inside 1
-  obtain_dep ⟨bb,fix,h,hE,hh⟩ := map.countable_fixed_l Z hw trD trE src dst wD (inside 28) support gD hg
+  obtain_dep ⟨bb,fix,h,hE,hh⟩ := fillₛ map.countable_fixed_l via [inside 28]
   have pin {i : Fin 29} {j : Fin 9} (eq : v i = co_fixed_slots_l v j) : w i = v i :=
     map.1.1.1.2 _ _ _ (img i) (fix _ (eq.symm ▸ pins j))
   have ew : w 1 = ω := (pin (j := 0) rfl).trans wω
@@ -331,7 +326,7 @@ theoremₛ co_checked_strength_move_l {ω D c R E d S f W J K J₁ b X R₀ p : 
   have trace : Co_ns_trace0_d (w 24) (w 21) J₁ :=
     ⟨fun a ha => let h := low'.1 a ha; ⟨h.1,(high.1 a h.2).2⟩,
       fun a ay aJ => low'.2 a ay (high.2 a (trE _ yE _ ay) aJ)⟩
-  refine_pack ⟨⟨v 28,sub _ (map.1.1.output_mem_of_pairMember bb),h,sub _ hE,support,pB,
+  refine_pack ⟨⟨v 28,sub _ (by chaseₛ),h,sub _ hE,support,pB,
     fn0_of_function_l kp hh.1,fun x _ y _ n _ xn yn => hh.2 x y n xn yn⟩,
     w 23,img 23,w 4,w 5,w 6,w 7,w 11,w 18,w 20,w 21,w 22,w 24,succ,ew ▸ diag,lin,ez ▸ zr',?_,limits,
     last,trY,y,ez ▸ it_map0_iff_l.mp edge,jW,sub _ yE,ea ▸ eb ▸ par,eJ ▸ jJ',trace⟩

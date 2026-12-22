@@ -48,7 +48,7 @@ theoremₛ pg_slice_sat_l (hKP) .. (ρ T V Y) :
 noncomputable def pg_op_s : S1_binary 1 where
   -- 先取 R=ran(F)、V=⋃R，再从 T 中分离满足一步语法规则的码。
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (rd_graph_m .range (.bound 4) (.bound 4) (.bound 4) (.bound 1))
         (.conj (rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest) (pg_slice_m (.bound 5) .newest (.bound 3)))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_graph_delta_l ..) (.conj (rd_graph_delta_l ..) (pg_slice_delta_l ..)))) }
@@ -67,7 +67,7 @@ theoremₛ pg_op_sat_l (hKP) (T F Y : M.Domain) :
 theoremₛ pg_op_total_l (hKP T F) : ∃ Y, pg_op_s.schema.denote (rd_seed_env_l T) F Y := by
   obtain_dep ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   obtain_dep ⟨V, hv⟩ := rd_fun_exists_l hKP .union R R R
-  let φ : Delta0UnarySchema 2 := { code := closedₛ pg_gen_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ pg_gen_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (c V T) ⟪⌜pg_gen_m⌝ₚ(T, V, c)⟫, delta0 := deltaₛ pg_gen_delta_l .. }
   let ρ := (rd_seed_env_l T).push V
   obtain_dep ⟨Y, hy⟩ := KP.separation_exists_d hKP φ ρ T
   exact ⟨Y, (pg_op_sat_l hKP T F Y).mpr ⟨R, V, hr, hv,
@@ -81,7 +81,7 @@ theoremₛ pg_op_unique_l (hKP) (T F Y Z : M.Domain)
   have he := rd_fun_unique_l hKP.1 hv hw; subst W
   exact hKP.1.eq_of_same_members Y Z (fun c => (hy c).trans (hz c).symm)
 
-noncomputable def Pg_level_d (T n Y : M.Domain) : Prop := Rc_value_d pg_op_s (rd_seed_env_l T) n Y
+noncomputable defₛ Pg_level_d (T n Y : M.Domain) : Prop := Rc_value_d pg_op_s (rd_seed_env_l T) n Y
 set_predicate Pg_level_syntax_d / pg_level_m (T h Y) in M satisfies pg_level_anchor_read_l :=
   ⟪binary_pred_anchor_l[(rc_value_s pg_op_s).schema] (constₛ(1,T), h, Y, T)⟫
 theoremₛ pg_level_sat_l (hE : Extensional M) .. (ρ) (T h Y : Term n) :
@@ -90,7 +90,7 @@ theoremₛ pg_level_sat_l (hE : Extensional M) .. (ρ) (T h Y : Term n) :
   apply Iff.trans ?_ (rc_value_sat_l hE pg_op_s (rd_seed_env_l (T.eval ρ)) (h.eval ρ) (Y.eval ρ))
   rfl
 
-theoremₛ pg_level_exists_l (hM : M.Models KPi) (T n : M.Domain) : ∃ Y, Pg_level_d T n Y := by
+theoremₛ pg_level_exists_l (hM : M.Models KPi) (T n) : ∃ Y, Pg_level_d T n Y := by
   balance [rc_value_exists_l, pg_op_total_l, (KPi.models_iff_l.mp hM).1, pg_op_unique_l]
 theoremₛ pg_level_unique_l (hM) {T n Y Z : M.Domain} (hy : Pg_level_d T n Y) (hz : Pg_level_d T n Z) : Y = Z := by
   balance [rc_value_unique_l, pg_op_unique_l, (KPi.models_iff_l.mp hM).1]
@@ -127,7 +127,7 @@ theoremₛ ps_step_mono_l {T U F G h c} (ht : M.MemberSubset T U) (hf : M.Member
 theoremₛ ps_extend_l (hM : M.Models KPi) {A T F h c : M.Domain}
     (hf : Ps_cert_d F A) (hn : KP.N0_d h) (hs : Ps_step_d T F h c) : Ps_rank_d h c := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total h c
+  obtainₛ p from (kp_pair_l hKP).total h c
   obtainₛ G, hg := ⟪F ∪ {p}⟫
   obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c]
   have ai := hu A (hU A (by simp))

@@ -81,14 +81,14 @@ theoremₛ Ra_chain_d.rows_l (ne : ∃ z, M.mem z θ) (bounded : ∀ p, M.mem p 
       exact ⟨z,zt,fun iz => used ((read i z ik zt).mp iz).1⟩
   · intro x xt
     obtain_dep ⟨p,pb,i,ik,y,yt,iy,xy⟩ := t.cofinal x xt
-    exact ⟨i,ik,(read i x ik xt).mpr (t.seen_l Z o pb ik yt iy xy)⟩
+    balance [t.seen_l]
 
 /-- 一旦 p 的输出超过 a，所有尚未普遍达到 a 的输入都能在 p 以前核验。
 v 是 p 的一个严格值域界，故在局部公式中可用 v 代替外部的 θ。 -/
-theoremₛ Ra_chain_d.local_l (pb : M.mem p B)
+theoremₛ Ra_chain_d.local_l (pb)
     (hist : ∀ q, M.mem q D ↔ M.mem q B ∧ M.MemberSubset q p)
     (vt : M.mem v θ) (bd : ∀ i y, M.mem i κ → M.mem y θ → Rd_entry_d i y p → M.mem y v)
-    (high : Ra_reach_d κ θ p a) (ik : M.mem i κ) (miss : ¬ Ra_seen_d κ θ B i a)
+    (high : Ra_reach_d κ θ p a) (ik) (miss : ¬ Ra_seen_d κ θ B i a)
     (sub : M.MemberSubset z a) : Ra_seen_d κ θ B i z ↔ Ra_seen_d κ v D i z := by
   have has q (qd : M.mem q D) : Ra_has_d θ q i ↔ Ra_has_d v q i := by
     refine ⟨fun h => h.imp fun y e => ⟨bd i y ik e.1 (ra_graph_mono_l ((hist q).mp qd).2 e.2),e.2⟩,

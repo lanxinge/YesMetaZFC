@@ -34,12 +34,12 @@ theoremₛ fr_order_l {n p q x y}
     exact ⟨fun i s is => by
       obtain_dep ⟨hi,is⟩ := (yq.2 i s).mp is
       obtain_dep ⟨t,it,st⟩ := h i s is
-      exact ⟨t,(xp.2 i t).mpr ⟨hi,it⟩,st⟩,fun i s _ is => h i s is⟩
+      balance [xp.2] ,fun i s _ is => h i s is⟩
   · rintro ⟨front,tail⟩ i s is
     by_cases hi : M.mem i n
     · obtain_dep ⟨t,it,st⟩ := front i s ((yq.2 i s).mpr ⟨hi,is⟩)
-      exact ⟨t,((xp.2 i t).mp it).2,st⟩
-    · exact tail i s hi is
+      balance [xp.2]
+    · balance [tail]
 
 theoremₛ fr_join_tail_l {n p q x}
     (hx : M.IsDomainOf I n x) (j : Ft_join_d n x p q) :
@@ -59,7 +59,7 @@ private theoremₛ fr_tail_move_l {n p q r s x y}
       (h₂ : ∀ i u, ¬ M.mem i n → (Entry_d M i u d ↔ Entry_d M i u c))
       (h : Fr_tail_d n a c) : Fr_tail_d n b d := fun i u hi hu => by
     obtain_dep ⟨v,hv,uv⟩ := h i u hi ((h₂ i u hi).mp hu)
-    exact ⟨v,(h₁ i v hi).mp hv,uv⟩
+    balance via []
   exact ⟨move e (fun i u hi => (f i u hi).symm),
     move (fun i u hi => (e i u hi).symm) f⟩
 
@@ -145,17 +145,17 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
   have unique p v w (hv : Fr_step_d Z o n C F d p v) (hw' : Fr_step_d Z o n C F d p w) : v = w := by
     rcases hv with ⟨ep,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩ <;>
       rcases hw' with ⟨ep',ew⟩ | ⟨x',y',q',s',r',hx',cut',ys',xy',wr',j'⟩
-    · exact ev.trans ew.symm
+    · balance [ev.trans]
     · exact (active hx' cut' ep).elim
     · exact (active hx cut ep').elim
     · have eq := entry_ext_l M Z.1 cut.1 cut'.1 fun i t => (cut.2 i t).trans (cut'.2 i t).symm
       subst x'
-      have e := map.functional x y y' xy xy'
+      haveₛ e := map.functional .. xy xy'
       subst y'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ys ys'
       exact (I).unique vr ((j.unique_l Z.1 j').symm ▸ wr')
   letₛ g := ⟪p ∈ P ↦ v ∈ U | fr_step_sat_l(o, n, C, F, d, p, v)⟫ using I with fn, graph
-  case bound => exact fun p v hp hv => (total p hp).elim fun w h => unique p w v h.2 hv ▸ h.1
+  case bound => balance via []
   have proper {p v} (pv : Entry_d M p v g) : M.mem p P ∧ M.mem v U :=
     ⟨fn.input_mem_of_pairMember pv,fn.output_mem_of_pairMember pv⟩
   have moveOrder {a b x y q r s t p p' v w : M.Domain}
@@ -236,7 +236,7 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
         (tail : Fr_tail_d n t p) : Entry_d M u p R :=
       (ord u p hu hp).mpr ((fr_order_l Z (joinPrefix le.1 ju) cx).mpr
         ⟨((first.order x₁ x).mp xl).2.2,tailJoin le.1 ju tail⟩)
-    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,lower pp' cut' le' tx'⟩
+    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,(fillₛ lower via [])⟩
   have dense v (hv : Below_d M U V U v d) :
       ∃ p w, Entry_d M p w g ∧ Entry_d M w v V := by
     obtain_dep ⟨q,hq,r,hr,vr⟩ := (joint.pair v).mp hv.1

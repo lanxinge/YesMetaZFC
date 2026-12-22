@@ -23,8 +23,8 @@ theoremₛ s1_graph_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) 
       fun ⟨y, hy, hp⟩ => ⟨x, y, (ident x x).mpr rfl, hy, hp⟩⟩
   obtain ⟨F, hf⟩ := s1_image_l hKP ψ ρ X (by
     intro x hx
-    obtain ⟨y, hy⟩ := ht x hx
-    obtain ⟨p, hp⟩ := (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total x y
+    obtainₛ y from ht x hx
+    obtainₛ p from (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total x y
     exact ⟨p, (sat x p).mpr ⟨y, hy, hp⟩⟩) (by
       intro x hx p q hp hq
       obtain_dep ⟨y, hy, hp⟩ := (sat x p).mp hp

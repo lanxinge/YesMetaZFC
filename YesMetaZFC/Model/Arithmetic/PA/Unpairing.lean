@@ -10,7 +10,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-noncomputable def left_l (z m : num_l ℳ) : Prop := ∃ n, Arithmetic.Pairing.graph_l m n z
+noncomputable defₛ left_l (z m : num_l ℳ) : Prop := ∃ n, Arithmetic.Pairing.graph_l m n z
 noncomputable def right_l (z n : num_l ℳ) : Prop := ∃ m, Arithmetic.Pairing.graph_l m n z
 
 theoremₛ left_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
@@ -26,7 +26,7 @@ theoremₛ right_sat_m .. (η s t) :
     Term.eval_weakenBound, Term.eval]
   rfl
 
-theoremₛ total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m) (z : num_l ℳ) :
+theoremₛ total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m) (z) :
     ∃ m n, Arithmetic.Pairing.graph_l m n z ∧ left_l z m ∧ right_l z n := by
   balance via [Pairing.surjective_m hD z]
 

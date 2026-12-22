@@ -34,18 +34,18 @@ theoremₛ row_pr_total_l {k ω δ F G b β D V γ P T F' G' N A E X Q q α B R 
   have hA := hc.isSetFunctionFromTo
   have inc : Cc_increasing_d I A := by
     intro i k ξ ζ hik hi hk
-    rcases hc.isNondecreasing.2 i (hA.input_mem_of_pairMember hi) k (hA.input_mem_of_pairMember hk) hik ξ ζ hi hk with he | hlt
-    · exact he ▸ (fun _ h => h)
-    · exact (hc.1.1.mem (hA.output_mem_of_pairMember hk)).transitive.memberSubset hlt
+    rcases hc.isNondecreasing.2 i (by chaseₛ) k (by chaseₛ) hik ξ ζ hi hk with he | hlt
+    · balance [he]
+    · exact (hc.1.1.mem (by chaseₛ)).transitive.memberSubset hlt
   have idx i ξ (hi : Entry_d M i ξ A) : M.MemberSubset ξ β :=
     fun z hz => hγβ z (hc.1.1.transitive ξ (hA.output_mem_of_pairMember hi) z hz)
   have low := row_pr_bound_l hZF hω h hD hV hA inc idx hQ hv hs hB hR hτ hx₀ hγ₀ hR₀ hxτ hαγ hpp₀ h₀
   have hγδ := h.conditions.1.transitive.memberSubset ((h.conditions.2.2 γ).mpr ⟨P, hP⟩)
-  have part := row_system_restrict_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) h hc.1.1 hγδ hF hG
-  have l := h.links α γ B R P T hB hR hP hT (hc.1.1.transitive.memberSubset hα)
-  have v := h.links γ β P T D V hP hT hD hV hγβ
-  have hpq := hpp₀.comp_l (hpre j x₀ γ₀ p₀ τ hx₀ hγ₀ hxτ) hαγ
-  obtain_dep ⟨J, W, _, hw, edge⟩ := row_pr_tail_l hZF hω h hc hQ (hQ.input_mem_of_pairMember hx₀) hv hs
+  haveₛ part := row_system_restrict_l via [h, hc.1.1]
+  haveₛ l := h.links via [hc.1.1.transitive.memberSubset hα]
+  haveₛ v := h.links via []
+  have hpq := hpp₀.comp_l (fillₛ hpre via []) hαγ
+  obtain_dep ⟨J, W, _, hw, edge⟩ := fillₛ row_pr_tail_l via [hQ.input_mem_of_pairMember hx₀]
   have hw' : Row_fusion_d I γ F' J W := ⟨hw.function, hw.domain, hw.subset, hw.cofinal, fun ξ r hr => by
     obtain_dep ⟨B, hB, hrB⟩ := hw.conditions ξ r hr
     exact ⟨B, (hF.2 ξ B).mpr ⟨hw.subset ξ ((hw.domain ξ).mpr ⟨r, hr⟩), hB⟩, hrB⟩, hw.coherent⟩
@@ -93,14 +93,14 @@ theoremₛ row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
     (hpre : ∀ i x ξ r σ, Entry_d M i x Q → Entry_d M i ξ A → KPair_d M x r σ → M.IsRestrictionOf I r q ξ) :
     Mstr_d M D V D N q := by
   have s := h.stages β D V hD hV
-  have link := h.links γ β P T D V hP hT hD hV hγβ
+  haveₛ link := h.links via []
   have hqD := link.mem q hq
   have nz {r} (hr : M.mem r D) : r ≠ D := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hr)
   refine ⟨hqD, nz hqD, fun U hUN hUD r hr => ?_⟩
   obtain_dep ⟨i, hi, hiU⟩ := he U hUN hUD
   obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
-  obtain_dep ⟨x, _, hx⟩ := hQ.2.2 i hi
-  obtain_dep ⟨y, _, hy⟩ := hQ.2.2 j hjω
+  chaseₛ [hQ] at i as ⟨x, _, hx⟩
+  chaseₛ [hQ] at j as ⟨y, _, hy⟩
   obtain_dep ⟨j', α, B, R, ξ, C, S, U', hj', hiα, hjξ, hB, hR, hC, hSS, hiU', hmove⟩ := hs i j x y hj hx hy
   have hej := hZF.1.eq_of_same_members j' j (fun z => (hj' z).trans (hj z).symm)
   subst j'
@@ -110,7 +110,7 @@ theoremₛ row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
   have hα := hc.value_mem hi hiα
   have hαξ : M.MemberSubset α ξ := by
     rcases hc.isNondecreasing.2 i hi j hjω hj.predecessor_mem α ξ hiα hjξ with he | hlt
-    · exact he ▸ (fun _ h => h)
+    · balance [he]
     · exact (hc.1.1.mem (hc.value_mem hjω hjξ)).transitive.memberSubset hlt
   obtain_dep ⟨hpq, lower⟩ := row_pr_total_l hZF hω h hD hV hP hT hγβ hF hG hl hc hQ hv hs hq hpre hbound
     hα hB hR hσ hy hjξ hSS hyσ hαξ hpp' hLow
@@ -129,13 +129,13 @@ theoremₛ row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
   haveₛ hρζ := mem_force_left_l via [a.order, (regular_mem_l a.order σ ζ).1 p c hσK.1 hcp hσζ]
   have huU := check_mem_reflect_l a.order hZF a.base huρ hζ ⟨hcp.1, hcp.2.1, a.top c hcp.1⟩ hρζ
   -- 同一决定前缀分别拼入原加强与融合；最大下界性质把后者的尾部比较传给前者。
-  obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α c r
-  obtain_dep ⟨w', hw'⟩ := row_splice_exists_l M hZF α c q
+  obtainₛ w from row_splice_exists_l M hZF α c r
+  obtainₛ w' from row_splice_exists_l M hZF α c q
   obtain_dep ⟨hwD, hwr, hwc⟩ := k.splice r v c w hr.1 hvr hcv.1 hcv.2.2 hw
-  have hw'D := (k.splice q p c w' hqD hpq hcp.1 hcp.2.2 hw').1
+  have hw'D := (fillₛ k.splice via [hcp.1, hcp.2.2]).1
   haveₛ hww' := k.splice_glb via [hcp.1, hcp.2.2, s.order.trans w r q hwD hr.1 hqD hwr hr.2.2]
   exact_pack ⟨u, huU, huN, w, ⟨hwD, nz hwD, hwr⟩,
-    s.order.trans w w' u hwD hw'D huD hww' (lower u v' ρ c hDec hcp w' hw')⟩
+    (fillₛ s.order.trans via [lower u v' ρ c hDec hcp w' hw'])⟩
 
 end
 
@@ -160,7 +160,7 @@ theoremₛ row_pr_master_fusion_l {ω δ F G b β D V γ P T F' G' N A E X Q}
     ∃ q, M.mem q P ∧ Mstr_d M D V D N q ∧
       ∀ i x ξ r σ, Entry_d M i x Q → Entry_d M i ξ A → KPair_d M x r σ → M.IsRestrictionOf I r q ξ := by
   have hγδ := h.conditions.1.transitive.memberSubset ((h.conditions.2.2 γ).mpr ⟨P, hP⟩)
-  obtain_dep ⟨q, hq, hpre⟩ := row_pr_fuse_l hZFC hω h hγδ hF hG hS hl hc hQ hv hs
+  obtain_dep ⟨q, hq, hpre⟩ := fillₛ row_pr_fuse_l via []
   exact ⟨q, hq, by balance [row_pr_master_l hZF] , hpre⟩
 
 end

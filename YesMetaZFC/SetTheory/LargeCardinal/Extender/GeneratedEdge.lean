@@ -57,8 +57,8 @@ theoremₛ It_ultra_d.edge_l (source : Ep_source_d I ω d K X R) (owner : Ep_sou
   have crit := ultra.critical_l Z source family owner agree loc dl mx my db
   have bound := ultra.support_l Z source family coherent atoms normal ord.1 ord.2 mx my db
   exact ⟨source.generated_source_l Z,ultra.transitive_l Z my.1,map,ord.2,dl,⟨b,crit,bound⟩,
-    ultra.hull_l CM source mx my family coherent atoms normal ord.2 crit,
-    ultra.trace_l CM source mx my family coherent atoms normal ord.1 ord.2⟩
+    (fillₛ ultra.hull_l via [ord.2]),
+    (fillₛ ultra.trace_l via [ord.1, ord.2])⟩
 
 section
 variable (Z₀ : M.Models ZF)

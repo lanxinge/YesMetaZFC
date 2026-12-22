@@ -55,7 +55,7 @@ theoremₛ long_bound_l {R} (no : ¬ Im_measurable_d Z)
   obtain_dep ⟨W₀,ww⟩ := keep₂ W₁ ((a₂ W₁).mpr (.inr rfl))
   obtain_dep ⟨b,ba⟩ := keep₁ α ((a₁ α).mpr (.inr rfl))
   obtainₛ s, fs := ⟪f ↾ E⟫ using I
-  obtain ⟨low,mid⟩ := q.pull_chain_l C hw hd bad g h jr fs ww tt rr ba fn chain
+  obtain ⟨low,mid⟩ := fillₛ q.pull_chain_l via []
   have m := h.toLr_map_d
   have eq := (dj_ordinal_preimage_l Z hw m ba oa).resolve_right
     (fun lt => first b lt ⟨W₀,T₀,low⟩)

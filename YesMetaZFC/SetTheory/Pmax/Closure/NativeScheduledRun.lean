@@ -45,7 +45,7 @@ theoremₛ cl_native_run_critical_l (k : M.Models KP) {ω κ z E S F T Qs Gs H A
     have gi : M.IsSetInjectionFromTo I g κ ω := ⟨fn0_function_l k gg.1,fun a b n an bn => by
       obtain_dep ⟨u,au,un⟩ := (gg.entry_l hh' fn).mp an
       obtain_dep ⟨v,bv,vn⟩ := (gg.entry_l hh' fn).mp bn
-      exact inj au (ff.2 u v n un vn ▸ bv)⟩
+      balance [inj]⟩
     exact KP.mem_irrefl_d k κ ((ht.2 κ ht.1).mpr ⟨g,gi⟩)
   exact ⟨sup,cl_tape_critical_club_l k lim tape hh h.strict sup
     (fun i r s v u w ir slots => keep i r s ir v u w slots)⟩
@@ -67,7 +67,7 @@ theoremₛ cl_native_tape_critical_l (k) ..
     (ht.1.transitive ω wκ) (fun _ h => h) tape
   obtain_dep ⟨sup,C,range,club⟩ := cl_native_run_critical_l k hw ht tape run
     (fun i r s ir v u w slots => (keep i r s ir v u w slots).1)
-  exact_pack ⟨T,Qs,Gs,H,As,L,U,C,run,keep,sup,range,club⟩
+  balance via []
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM

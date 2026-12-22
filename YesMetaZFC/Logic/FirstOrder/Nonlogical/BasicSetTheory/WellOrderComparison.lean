@@ -24,13 +24,13 @@ noncomputable def well_order_comparison_base_theory : SetTheory :=
 
 /-! ## 严格初始段 -/
 
-noncomputable def strict_initial_segment_member_condition {bound free : SetContext}
+noncomputable defₛ strict_initial_segment_member_condition {bound free}
     (point relation element : SetTerm bound free) : SetFormula bound free :=
   ⟨element, point⟩ₘ ∈ₘ relation
 
-noncomputable def strict_initial_segment_spec {bound free : SetContext}
+noncomputable defₛ strict_initial_segment_spec {bound free}
     (point relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ carrier.weakenFree SetSort.set) ∧ₘ
       strict_initial_segment_member_condition
@@ -38,16 +38,16 @@ noncomputable def strict_initial_segment_spec {bound free : SetContext}
         (relation.weakenFree SetSort.set)
         element)
 
-noncomputable def strict_initial_segment_exists {bound free : SetContext}
-    (point relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ strict_initial_segment_exists ..
+    (point relation carrier) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (strict_initial_segment_spec
     (point.weakenFree SetSort.set)
     (relation.weakenFree SetSort.set)
     (carrier.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-noncomputable def strict_initial_segment_predicate {free : SetContext}
+noncomputable defₛ strict_initial_segment_predicate {free}
     (point relation carrier : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -76,13 +76,13 @@ noncomputable def initial_segment_definition_instance {bound free : SetContext}
 noncomputable def initial_segment_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (initial_segment_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 关系限制 -/
@@ -99,12 +99,12 @@ noncomputable def relation_restriction_definition_instance {bound free : SetCont
 noncomputable def relation_restriction_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (relation_restriction_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 最大序同构规格 -/
 
-noncomputable def corresponding_initial_segments_condition {bound free : SetContext}
+noncomputable defₛ corresponding_initial_segments_condition {bound free}
     (sourceRelation sourceCarrier targetRelation targetCarrier pair : SetTerm bound free) :
     SetFormula bound free :=
   is_order_isomorphic_formula
@@ -115,12 +115,11 @@ noncomputable def corresponding_initial_segments_condition {bound free : SetCont
       segₘ((pair)₁ₘ, targetRelation, targetCarrier)))
     (segₘ((pair)₁ₘ, targetRelation, targetCarrier))
 
-noncomputable def maximal_order_isomorphism_spec {bound free : SetContext}
-    (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
-      SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ maximal_order_isomorphism_spec ..
+    (sourceRelation sourceCarrier targetRelation targetCarrier candidate) : SetFormula bound free :=
   is_well_order_formula sourceRelation sourceCarrier ∧ₘ
     (is_well_order_formula targetRelation targetCarrier ∧ₘ
-      let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
+      let pair : SetTerm bound (SetSort.set :: free) := vₘ[.here]
       membership_specification candidate
         ((pair ∈ₘ (sourceCarrier.weakenFree SetSort.set ×ₘ
             targetCarrier.weakenFree SetSort.set)) ∧ₘ

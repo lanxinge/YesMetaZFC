@@ -69,9 +69,9 @@ private theoremₛ fc_rank_bound_l (s : List M.Domain)
     refine ⟨m,mw,?_⟩
     intro y hy
     rcases List.mem_cons.mp hy with rfl | ys
-    · exact ⟨i,im,xi⟩
+    · balance via []
     · obtain_dep ⟨l,lj,yl⟩ := old _ ys
-      exact ⟨l,jm _ lj,yl⟩
+      balance via []
 
 theoremₛ fc_rank_l {n} (φ : BinarySchema n) (ρ : Env M n) (P : M.Domain → M.Domain → Prop)
     (hφ : ∀ x D, φ.denote ρ x D ↔ P x D) (finite : Fc_compact_d M P)

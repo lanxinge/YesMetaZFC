@@ -34,7 +34,7 @@ theoremₛ h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.
     (fun xt => .inl (hT.1 x xt y hy)) (fun xu => .inr (hU.1 x xu y hy)))
   have size := ZF.infinite_union_two_l I hZF hω inf (ZF.exists_compositionInjection hZF I hf hj)
     (ZF.exists_compositionInjection hZF I hg hk) hu
-  obtainₛ S, hS := ⟪z ∈ A | z ∈ W⟫
+  letₛ S := ⟪z ∈ A | z ∈ W⟫
   refine ⟨S, (hS s).mpr ⟨hsA,(hu s).mpr (.inl hT.2.1)⟩,
     (hS t).mpr ⟨htA,(hu t).mpr (.inr hU.2.1)⟩, ?_,
     (hH S).mpr (ZF.hmem_of_subset_l I hZF lim trW (fun a ha => ((hS a).mp ha).2) νχ size)⟩
@@ -58,7 +58,7 @@ theoremₛ h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
 theoremₛ h_eq_witness_l {B R z p s t} (hB hs ht hsH htH) (h : Eq_force_d M B R z p s t) :
     ∃ F, M.mem F H ∧ Bisim_d M B R z F ∧ Rel_d M F p s t := by
   obtain_dep ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
-  let φ : BinarySchema 4 := { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ set! (t s p z R B) ⟪⌜eq_force_m⌝ₚ(B, R, z, p, s, t)⟫ }
   obtain_dep ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ envₛ[z, R, B] B S
   have hf p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p s t := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
@@ -108,7 +108,7 @@ theoremₛ smem_name_l (B t : (L).Domain) : Name_d L B t ↔ Name_d M B.val t.va
   · rintro ⟨S, ht, hS⟩
     exact ⟨S.val, (smem_member_l I hM hT t S).mp ht, (smem_supp_l I hM hT htr B S).mp hS⟩
   · intro ht
-    obtain_dep ⟨S, htS, _, hS, hSH⟩ := h_support_l hZFC hω hχ hωχ hH ht ht t.property t.property
+    obtain_dep ⟨S, htS, _, hS, hSH⟩ := fillₛ h_support_l via [t.property, t.property]
     let S' : (L).Domain := ⟨S, hSH⟩
     exact ⟨S', (smem_member_l I hM hT t S').mpr htS, (smem_supp_l I hM hT htr B S').mpr hS⟩
 
@@ -119,7 +119,7 @@ theoremₛ smem_eq_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val
     exact ⟨(smem_member_l I hM hT p B).mp hp, F.val, (smem_bisim_l I hM hT htr B R z F).mp hF,
       (smem_rel_l I hM hT htr F p s t).mp hst⟩
   · intro h
-    obtain_dep ⟨F, hFH, hF, hst⟩ := h_eq_witness_l hZFC hω hχ hωχ hH B.property hs ht s.property t.property h
+    obtain_dep ⟨F, hFH, hF, hst⟩ := fillₛ h_eq_witness_l via [B.property, s.property, t.property]
     let F' : (L).Domain := ⟨F, hFH⟩
     exact ⟨(smem_member_l I hM hT p B).mpr h.1, F', (smem_bisim_l I hM hT htr B R z F').mpr hF,
       (smem_rel_l I hM hT htr F' p s t).mpr hst⟩

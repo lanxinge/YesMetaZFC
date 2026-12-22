@@ -46,12 +46,12 @@ theoremₛ bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β}
     ∃ γ, M.mem γ δ ∧ M.mem β γ ∧
       ∃ W, V_d I γ W ∧ M.mem a W ∧ Bh_budget_window_d I ω β V D W := by
   let hKP := ZF.modelsKP hZF
-  obtain_dep ⟨K, hK⟩ := ZF.v_exists_l I hZF (hδ.1.mem hβ)
-  obtainₛ U, hU := ⟪𝒫(K)⟫
-  obtain_dep ⟨E, hE⟩ := sp_inter_exists_l hKP D K
-  obtain_dep ⟨A, hA⟩ := bh_badset_exists_l I hZF ω β K U E
-  have hUV := v_power_mem_l I hV hδ (ZF.v_mem_l I hZF hK hV hβ) hU
-  have hAV := hA.rank_l I hZF hδ hV hUV
+  obtainₛ K from ZF.v_exists_l I hZF (hδ.1.mem hβ)
+  letₛ U := ⟪𝒫(K)⟫
+  obtainₛ E from sp_inter_exists_l hKP D K
+  obtainₛ A from bh_badset_exists_l I hZF ω β K U E
+  haveₛ hUV := v_power_mem_l via [ZF.v_mem_l I hZF hK hV hβ]
+  haveₛ hAV := hA.rank_l via []
   -- 若原坏壳平稳，先取同一塔中的实际共同加强，再给其秩留出窗口。
   have caseSplit : ∃ b c, M.mem b V ∧ M.mem c V ∧ ∀ S, Fs_stationary_d I ω U S A →
       M.mem b D ∧ Ct_cond_d I ω V b ∧ Ct_cond_d I ω V c ∧
@@ -79,7 +79,7 @@ theoremₛ bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β}
     · obtain_dep ⟨γ, hγ, hβγ⟩ := hδ.2.2 β hβ
       exact ⟨γ, hγ, hβγ, (hδ.1.mem hγ).transitive β hβγ ξ gt⟩
   obtain_dep ⟨γ, hγ, hβγ, hξγ⟩ := above
-  obtain_dep ⟨W, hW⟩ := ZF.v_exists_l I hZF (hδ.1.mem hγ)
+  obtainₛ W from ZF.v_exists_l I hZF (hδ.1.mem hγ)
   refine_pack ⟨γ, hγ, hβγ, W, hW, membership a (fun x hx => TG x (JT x (ab x hx))) hW hξγ, ?_⟩
   intro K' U' E' A' S hK' hU' hE' hA' hS
   have eK := ZF.v_unique_l I hZF hK hK'
@@ -99,7 +99,7 @@ theoremₛ bh_budget_exists_l (hZFC : M.Models ZFC) ..
     ∃ f, M.IsSetFunctionFromTo I f δ δ ∧ ∀ β γ, M.PairMember I β γ f →
       M.mem β γ ∧ ∃ W, V_d I γ W ∧ M.mem a W ∧ Bh_budget_window_d I ω β V D W := by
   let hZF := ZFC.models_zf_l hZFC
-  let ρ : Env M 4 := ⟨Fin.cases a (Fin.cases D (Fin.cases V (fun _ => ω))), fun _ => a⟩
+  let ρ := envₛ[a, D, V, ω]
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (.mem (.bound 1) .newest)
       (.existsE (.conj (v_m 𝒞 (.bound 1) .newest)
@@ -111,7 +111,7 @@ theoremₛ bh_budget_exists_l (hZFC : M.Models ZFC) ..
       Formula.satisfies_exists_iff, v_sat_l I hZF.1, bh_budget_window_sat_l I hZF.1]
     rfl
   have total β (hβ : M.mem β δ) : ∃ γ, M.mem γ δ ∧ φ.denote ρ β γ := by
-    obtain_dep ⟨γ, hγ, h⟩ := bh_budget_above_l I hZF hω hδ hV ha predense hβ
+    obtain_dep ⟨γ, hγ, h⟩ := fillₛ bh_budget_above_l via []
     exact ⟨γ,hγ,(read β γ).mpr h⟩
   obtain_dep ⟨f, hf, spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
   exact ⟨f, hf, fun β γ h => (read β γ).mp (spec β γ h)⟩
@@ -149,7 +149,7 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff, v_sat_l I hZF.1,
       bh_budget_window_sat_l I hZF.1]
     rfl
-  let ρ : Env M 4 := ⟨Fin.cases F (Fin.cases a (Fin.cases V (fun _ => ω))), fun _ => a⟩
+  let ρ := envₛ[F, a, V, ω]
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (.mem (.bound 1) .newest) (.existsE
       (.conj (v_m 𝒞 (.bound 1) .newest) (.conj (.mem (.bound 4) .newest)
@@ -164,17 +164,17 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
   have total β (hβ : M.mem β δ) : ∃ γ, M.mem γ δ ∧ φ.denote ρ β γ := by
     obtain_dep ⟨g,hg,choose⟩ := ZFC.uniformize_formula_l I hZFC ψ (θ β) (X := ω) (Y := δ) (by
       intro n hn
-      obtain_dep ⟨D,_,edge⟩ := hF.2.2 n hn
-      obtain_dep ⟨ξ,hξ,win⟩ := bh_budget_above_l I hZF hω lim hV ha (tasks n D edge) hβ
-      exact ⟨ξ,hξ,(single β n ξ).mpr ⟨D,edge,win⟩⟩)
-    obtainₛ R, hR := ⟪ranₛ(g)⟫
+      chaseₛ [hF] at n as ⟨D,_,edge⟩
+      obtain_dep ⟨ξ,hξ,win⟩ := fillₛ bh_budget_above_l via [tasks n D edge, hβ]
+      balance via [])
+    letₛ R := ⟪ranₛ(g)⟫
     obtain_dep ⟨η,hη,bound⟩ :=
-      (Structure.IsCofinality.range_bounded_of_domain_mem hZF I hδ hωδ hg hR).exists_bound
+      (fillₛ Structure.IsCofinality.range_bounded_of_domain_mem via [hδ]).exists_bound
     obtain_dep ⟨γ,hγ,hηγ⟩ := lim.2.2 η hη
-    obtain_dep ⟨W,hW⟩ := ZF.v_exists_l I hZF (lim.1.mem hγ)
+    obtainₛ W from ZF.v_exists_l I hZF (lim.1.mem hγ)
     have window n (hn : M.mem n ω) : M.mem β γ ∧ M.mem a W ∧
         ∀ D, M.PairMember I n D F → Bh_budget_window_d I ω β V D W := by
-      obtain_dep ⟨ξ,_,edge⟩ := hg.2.2 n hn
+      chaseₛ [hg] at n as ⟨ξ,_,edge⟩
       obtain_dep ⟨D,hD,hβξ,T,hT,haT,win⟩ := (single β n ξ).mp (choose n ξ edge)
       have hξγ : M.mem ξ γ := by
         rcases bound ξ ((hR ξ).mpr ⟨n,edge⟩) with he | hξη
@@ -189,7 +189,7 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
       exact ⟨b,c,into b hb,into c hc,rest⟩
     obtain_dep ⟨n,_,hn⟩ := hω.1.1
     exact ⟨γ,hγ,(common β γ).mpr ⟨(window n hn).1,W,hW,(window n hn).2.1,
-      fun n D edge => (window n (hF.input_mem_of_pairMember edge)).2.2 D edge⟩⟩
+      fun n D edge => (window n (by chaseₛ)).2.2 D edge⟩⟩
   obtain_dep ⟨f,hf,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
   exact ⟨f,hf,fun β γ h => (common β γ).mp (spec β γ h)⟩
 

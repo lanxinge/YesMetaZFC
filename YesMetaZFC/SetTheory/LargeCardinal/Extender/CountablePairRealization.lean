@@ -54,14 +54,14 @@ theoremₛ Ew_low_rows_d.realize_l (ne : ∃ x, M.mem x d) (dc : Dc_d I ω)
       obtain_dep ⟨u,eu,au⟩ := hit i a E ia ie
       exact ⟨u,part eu,au⟩) (by
       intro i a f x ia ifi ix
-      obtain_dep ⟨_,_,y,_,_,_,⟨v,fv,ay⟩,xy⟩ := rows.row i a f x ia ifi ix
+      obtain_dep ⟨_,_,y,_,_,_,⟨v,fv,ay⟩,xy⟩ := fillₛ rows.row via []
       exact ⟨y,⟨v,part fv,ay⟩,xy⟩)
   refine ⟨j',e,low,fe,meet e fe all,fun x xt => ?_⟩
   obtain_dep ⟨i,iw,ix⟩ := rows.cover _ xt
   obtain_dep ⟨a,_,ia⟩ := fa.2.1 i iw
   obtain_dep ⟨f,_,ifi⟩ := fb.2.1 i iw
-  obtain_dep ⟨p,n,y,pe,tag,name,val,xy⟩ := rows.row i a f x ia ifi ix
-  obtain_dep ⟨t,z,at',tz,xz⟩ := eq i a f x n ia ifi ix name.2.1.1
-  exact ⟨p,y,z,pe,⟨n,a,f,tag,name,val⟩,xy,(Ew_value_d.read_l tag).mpr ⟨t,at',tz⟩,xz⟩
+  obtain_dep ⟨p,n,y,pe,tag,name,val,xy⟩ := fillₛ rows.row via []
+  obtain_dep ⟨t,z,at',tz,xz⟩ := fillₛ eq via [name.2.1.1]
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

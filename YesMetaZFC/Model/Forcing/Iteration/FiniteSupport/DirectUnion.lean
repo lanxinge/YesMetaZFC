@@ -22,7 +22,7 @@ theoremₛ row_lim_bounded_l (hZF : M.Models ZF) {δ F H e ω σ p}
   obtain_dep ⟨D, hD, hd⟩ := hp.2.1
   obtain_dep ⟨α, hα, hDα⟩ := ZF.finite_union_bound_l I hZF hω h.conditions.1 hσ hne hd
     (fun i hi => (hD i).mp hi |>.elim fun s hs => hp.1.domain i s hs)
-  obtain ⟨B, hB⟩ := (h.conditions.2.2 α).mp hα
+  obtainₛ B from (h.conditions.2.2 α).mp hα
   have hpp : M.IsRestrictionOf I p p α := ⟨hp.1.graph, fun i s =>
     ⟨fun hs => ⟨hDα i ((hD i).mpr ⟨s, hs⟩), hs⟩, And.right⟩⟩
   exact ⟨α, B, hB, row_lim_prefix_l I hZF.1 hp hB hpp⟩
@@ -41,14 +41,14 @@ theoremₛ row_limit_union_l (hZF) {δ F H e ω σ D V}
     constructor
     · exact fun hp => row_lim_bounded_l hZF h hω hl.sup hne ((hl.conditions p).mp hp)
     · rintro ⟨α, B, hB, hp⟩
-      obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
+      obtainₛ R from (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
       exact (link α B R hB hR).mem p hp
   refine ⟨mem, fun p q => ⟨fun hpq => ?_, ?_⟩⟩
   · obtain_dep ⟨α, B, hB, hp⟩ := (mem p).mp ((hl.relation p q).mp hpq).1
     obtain_dep ⟨β, C, hC, hq⟩ := (mem q).mp ((hl.relation p q).mp hpq).2.1
     have hα := (h.conditions.2.2 α).mpr ⟨B, hB⟩
     have hβ := (h.conditions.2.2 β).mpr ⟨C, hC⟩
-    obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp hα
+    obtainₛ R from (h.relations.2.2 α).mp hα
     obtain ⟨S, hT⟩ := (h.relations.2.2 β).mp hβ
     have in_stage γ Q T (hQ : Entry_d M γ Q F) (hT : Entry_d M γ T H)
         (hp : M.mem p Q) (hq : M.mem q Q) : ∃ α B R,

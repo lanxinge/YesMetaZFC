@@ -66,10 +66,10 @@ theoremₛ Ew_station_d.upper_l :
     obtain_dep ⟨x,xd⟩ := base.nonempty
     exact empty x xd
   have dd := ((ext.restriction.2 _ _).mp station.index).2
-  have dst := ja_generated_source_l Z hw oa ly (ext.map.inject.1.output_mem_of_pairMember dd)
+  haveₛ dst := ja_generated_source_l via [ext.map.inject.1.output_mem_of_pairMember dd]
   have dx := ext.agree.sub _ ext.agree.index
   obtain_dep ⟨β',ob,lx⟩ := ext.level
-  have src := ja_generated_source_l Z hw ob lx dx
+  haveₛ src := ja_generated_source_l via []
   have old := station.family.direct_l Z hw station.limit.1 station.level ne
     station.early_map station.early_index seq
   have small := station.family.supports_l Z hw station.limit.1 station.level ne

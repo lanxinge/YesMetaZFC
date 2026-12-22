@@ -34,7 +34,7 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     (value : Qval_d M Q T w H τ D) :
     Generic_d (extension_l M hZF Q T w H) D (j V) (j d) (Qgeneric_d j G) := by
   let E := extension_l M hZF Q T w H
-  have hE := preserves_zf_l O hZF small
+  haveₛ hE := preserves_zf_l via []
   have hcQ := (small.proper c hc).1
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hE.1
   have accepted {x} (hx : G x) : E.mem (j x) D := by
@@ -46,8 +46,8 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     exact fun eq => nz (inj eq)
   refine ⟨?_,?_,?_,?_,?_⟩
   · rintro x ⟨b,hb,rfl⟩
-    exact ⟨accepted hb,positive (accepted hb)⟩
-  · obtain_dep ⟨x,hx⟩ := big.inhabited
+    balance via []
+  · obtainₛ x from big.inhabited
     exact ⟨j x,x,hx,rfl⟩
   · rintro x y ⟨b,hb,rfl⟩ hy xy
     obtain_dep ⟨a,ha,_,rfl,_⟩ := (quotient y).mp hy
@@ -61,7 +61,7 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     obtain_dep ⟨t,check,nt,_⟩ := zf_check_l M hZF hcQ x
     let ρ := stage_env_l M τ ν σ t
     let η := stage_env_l E D (j V) F (j x)
-    let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+    let φ := set! (s F D Q) ⟪⌜stage_dense_m⌝ₚ(Q, D, F, s)⟫
     have closed : φ.FreeClosed := by balance [stage_dense_m_freeClosed, Eq.refl]
     have values : Env_val_d hZF ρ η := by
       intro a
@@ -71,7 +71,7 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     have hd : Stage_dense_d E D (j V) F (j x) := by
       intro y hy
       balance via [dense y ⟨hy.1, positive hy.1, hy.2⟩]
-    obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF small φ closed ρ η values).mpr
+    obtain_dep ⟨p,hp,force⟩ := (fillₛ forcing_truth_l via [closed, values]).mpr
       ((stage_dense_sat_l E hE.1 η _ _ _ _).mpr hd)
     -- 同时保持密度证书、检查名字的基条件以及忠实区间的顶。
     obtain_dep ⟨r,hr,ru⟩ := hitU
@@ -98,10 +98,10 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     have lift := quotient_dense_l hZF O family order source empty interval target hom fn adj hcQ name relation nσ check
       qc ab minimal meet.1 bounds.2 bounds.1 (big.proper x hx).1 lower
     obtain_dep ⟨Z,gZ,q',a',b',x',t',qc',ha',qa',minimal',ab',hx',Zb',Zx',check',force'⟩ :=
-      generic_pick_l hZF big (qhit_defined_l hZF Q T w c A J L V σ) gX lift
-    have gb' := big.upward Z b' gZ (hom.function.output_mem_of_pairMember ab') Zb'
+      (fillₛ generic_pick_l via [qhit_defined_l hZF Q T w c A J L V σ])
+    haveₛ gb' := big.upward via [hom.function.output_mem_of_pairMember ab']
     have hq' := (ropen_condition_hit_l hZF O qc'.1 qc'.2.1 qa' minimal' small).mp ((read a' b' ab').mp gb')
-    have gx' := big.upward Z x' gZ hx' Zx'
+    haveₛ gx' := big.upward via [gZ]
     exact ⟨j x',⟨x',gx',rfl⟩,(qval_mem_forcing_l O hZF small (checks x' t' check') vσ).mp ⟨q',hq',force'⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

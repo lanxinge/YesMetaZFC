@@ -15,12 +15,12 @@ attribute [local implicit_reducible] PureProjectEmbedding.reduct _root_.YesMetaZ
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def Witness (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ Witness (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set) : Prop :=
   ∃ trace, mem 𝒩 trace (powerset 𝒩 (w 𝒩)) ∧ mem 𝒩 root trace ∧ Closed step trace
 
 /-- 相同根值的轨迹对应只依赖自然数行上的局部对应。 -/
 theoremₛ witness_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set)
+    (step root)
     (hStep : ∀ row, mem 𝒩 row (w 𝒩) → ∀ trace,
       step.body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       step.body.satisfies (templateEnv (.cons row (.cons trace .nil)) :
@@ -29,7 +29,7 @@ theoremₛ witness_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have h := trace_agrees h𝒩 step
     (templateEnv (.cons root .nil) : Env 𝒩 [] [.set])
     (templateEnv (.cons root .nil) : Env (PureSourceNumerals.canonical h𝒩) [] [.set])
-    (.fvar .here) rfl (fun trace _ row _ hRow => hStep row hRow trace)
+    vₘ[.here] rfl (fun trace _ row _ hRow => hStep row hRow trace)
   simpa only [condition_satisfies] using! h
 
 theoremₛ union_exists (h𝒩)

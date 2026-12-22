@@ -37,7 +37,7 @@ theoremₛ Dj_long_desc_d.limit_l (r : Dj_region_map_d k ω κ X δ Y j) (oa : M
   intro last
   have upper y (ya : M.mem y α) : M.MemberSubset y b := by
     rcases oa.compare_eq_l Z.1 ya ba with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact (oa.mem ba).transitive y lt
     · exact (last ⟨y,ya,gt⟩).elim
   have same {i m n} (mi : M.SuccessorOf m i) (ni : M.SuccessorOf n i) :=
@@ -47,7 +47,7 @@ theoremₛ Dj_long_desc_d.limit_l (r : Dj_region_map_d k ω κ X δ Y j) (oa : M
   case bound =>
     intro i l iw li
     obtain_dep ⟨u,ui,uw⟩ := hw.1.2 i iw
-    exact same ui li ▸ uw
+    balance [same]
   obtainₛ U,un,up := ⟪F ∘ σ⟫ via shift,(fn0_function_l k fn)
   obtainₛ S,sn,sp := ⟪T ∘ σ⟫ via shift,(fn0_function_l k tn)
   have pair {G H} (eq : ∀ n x, Rd_entry_d n x H ↔
@@ -67,7 +67,7 @@ theoremₛ Dj_long_desc_d.limit_l (r : Dj_region_map_d k ω κ X δ Y j) (oa : M
   obtain_dep ⟨g,_,mg⟩ := fn.2.1 m mw
   obtain_dep ⟨η,yd,my⟩ := tn.2.1 m mw
   have zm := (next z m).mpr ⟨zw,mz⟩
-  have low := (less z m f g ξ η mz zf mg zx my).down_l Z r.toDj_frame_d xd yd fa
+  have low := (fillₛ less via []).down_l Z r.toDj_frame_d xd yd fa
     (β := α) ⟨κ,δ,r.move,xd,fa.2.1⟩ upper
   exact first b ba (tail.clip_l C hw r.toDj_frame_d zero ((up z g).mpr ⟨zw,m,zm,mg⟩)
     ((sp z η).mpr ⟨zw,m,zm,my⟩) (oa.mem ba) low r.limit.1)

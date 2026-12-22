@@ -15,12 +15,12 @@ theoremₛ cl_native_chart_count_l (k : W.Models KP) {ω κ z E α T Qs Gs H As 
     (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
     {t c Y R} (tc : Rd_entry_d t c Q) (sm : Smdl_d (kp_pair_l k) c Y R) :
     W.CardinalLessOrEqual (kp_pair_l k) Y ω := by
-  have d := h.diagram i Q G iq ig
+  haveₛ d := h.diagram via []
   obtain_dep ⟨δ,a,F,N,J,X,rows,_,_,charts⟩ := h.stage t ((d.model_domain t).mpr ⟨c,tc⟩)
   obtain_dep ⟨b,V,S,iv,tb,src⟩ := charts i Q iq
   have eq := d.model_function.2 t b c tb tc
   subst b
-  have eq := (smdl_unique_l (kp_pair_l k) src.1 sm).1
+  have eq := (fillₛ smdl_unique_l .. src.1 sm).1
   subst V
   obtain_dep ⟨f,fi⟩ := rows.2
   obtain_dep ⟨_,_,_,_,_,_,_,_,covered⟩ := rows.1
@@ -61,7 +61,7 @@ theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Doma
   obtain_dep ⟨Q,oq⟩ := (h.models.2 o).mp ow
   obtain_dep ⟨G,og⟩ := (h.arrows.2 o).mp ow
   have ord := (h.diagram o Q G oq og).order
-  have ord' := cl_linear_order_image_l K k e ei full ord h.linear
+  haveₛ ord' := cl_linear_order_image_l via [h.linear]
   obtain_dep ⟨A,j,grid,index⟩ := co_ad_nat_index_l Z k sep e ei full hw nw
   have pair := (oc_grid_read_l k.1 (KP.exists_pair k)).mp grid
   have domain {Q G t s f : W.Domain} (iq : Rd_entry_d o Q Qs) (ig : Rd_entry_d o G Gs)
@@ -77,7 +77,7 @@ theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Doma
     obtain ⟨c₀,tc₀,rfl⟩ := val tc
     obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp ((h.models.2 i).mpr ⟨Q,iq⟩)
     obtain_dep ⟨Y,S,src⟩ := (h.diagram i Q G iq ig).models t c₀ tc₀
-    obtain_dep ⟨ey,es⟩ := smdl_unique_l J (image_smdl_l e ei full k K src) sm
+    obtain_dep ⟨ey,es⟩ := smdl_unique_l J (fillₛ image_smdl_l via []) sm
     exact_pack ⟨c₀,Y,S,tc₀,src,rfl,ey,es⟩
   have restr {f g X : W.Domain} (same : ∀ a b, Rd_entry_d a b f ↔ W.mem a X ∧ Rd_entry_d a b g) :
       ∀ a b, Rd_entry_d a b (e f) ↔ M.mem a (e X) ∧ Rd_entry_d a b (e g) := by
@@ -99,12 +99,11 @@ theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Doma
     refine_balance [cl_diagram_image_l K]
     intro t s f c X R b Y S tf tc sb sm sn
     obtain_dep ⟨A,sa⟩ := space iq₀ ig₀ tc sm
-    obtain_dep ⟨B,sb'⟩ := space iq₀ ig₀ sb sn
-    balance [cl_smap_image_l, d.elementary]
+    balance [cl_smap_image_l, d.elementary] via [space iq₀ ig₀ sb sn]
   · intro t ht
     obtain ⟨t,ht₀,rfl⟩ := (full α t).mp ht
     obtain_dep ⟨δ,a,F,N,J₀,X,rows,tδ,ta,charts⟩ := h.stage t ht₀
-    have table := (cl_countable_rows_iff_l CM wf nw roots).mp (cl_countable_rows_image_l K k e ei full rows)
+    have table := (cl_countable_rows_iff_l CM wf nw roots).mp (fillₛ cl_countable_rows_image_l via [])
     refine_pack ⟨e δ,e a,e F,e N,e J₀,e X,table,(rd t δ H).mp tδ,(rd t a As).mp ta,?_⟩
     intro i Q iq
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
@@ -117,18 +116,18 @@ theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Doma
     obtain ⟨G',lg₀,rfl⟩ := val lg
     obtain_dep ⟨t,s,f,tf₀,rfl,rfl,rfl⟩ := arrow tf
     obtain ⟨g,tg₀,rfl⟩ := along tg
-    obtain_dep ⟨j,tj,read⟩ := h.common i l Q G Q' G' iq₀ ig₀ lq₀ lg₀ t s f g tf₀ tg₀
+    obtain_dep ⟨j,tj,read⟩ := fillₛ h.common .. iq₀ ig₀ lq₀ lg₀ t s f g tf₀ tg₀
     refine ⟨e j,ar.mp tj,?_⟩
     intro c X R b Y S tc tb sx sy
     obtain_dep ⟨c,X,R,tc₀,sm,rfl,rfl,rfl⟩ := chart iq₀ tc sx
     obtain_dep ⟨b,Y,S,tb₀,sn,rfl,rfl,rfl⟩ := chart lq₀ tb sy
-    exact ⟨restr (read c X R b Y S tc₀ tb₀ sm sn).1,restr (read c X R b Y S tc₀ tb₀ sm sn).2⟩
+    exact ⟨restr (fillₛ read via []).1,restr (fillₛ read via []).2⟩
   · intro i Q t s j c X R b Y S iq tj tc sb sx sy
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
     obtain_dep ⟨t,s,j,tj₀,rfl,rfl,rfl⟩ := arrow tj
     obtain_dep ⟨c,X,R,tc₀,sm,rfl,rfl,rfl⟩ := chart iq₀ tc sx
     obtain_dep ⟨b,Y,S,sb₀,sn,rfl,rfl,rfl⟩ := chart iq₀ sb sy
-    exact (rd X Y j).mp (h.carrier i Q t s j c X R b Y S iq₀ tj₀ tc₀ sb₀ sm sn)
+    exact (rd X Y j).mp (fillₛ h.carrier .. iq₀ tj₀ tc₀ sb₀ sm sn)
   · intro i G t s g δ β ig tg tδ sβ
     obtain_dep ⟨i,G,ig₀,rfl,rfl⟩ := pull ig
     obtain_dep ⟨t,s,g,tg₀,rfl,rfl,rfl⟩ := arrow tg
@@ -159,10 +158,10 @@ theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Doma
     exact congrArg e (h.diagonal t f tf₀ x y xy₀)
   · intro t δ tδ
     obtain_dep ⟨t,δ,tδ₀,rfl,rfl⟩ := pull tδ
-    exact upper (e δ) (mem.mpr (h.small t δ tδ₀))
+    balance [upper, e, mem.mpr, h.small]
   · intro t s δ β ts tδ sβ
     obtain_dep ⟨t,δ,tδ₀,rfl,rfl⟩ := pull tδ
     obtain_dep ⟨s,β,sβ₀,rfl,rfl⟩ := pull sβ
-    exact mem.mpr (h.strict t s δ β (mem.mp ts) tδ₀ sβ₀)
+    balance [mem.mpr, h.strict, mem.mp]
 
 end YesMetaZFC.SetTheory.Pmax

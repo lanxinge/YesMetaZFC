@@ -24,7 +24,7 @@ theoremₛ Mc_map_d.canonical_l (hM : M.Models KPi) {X B F a y}
   intro a ih
   apply (sat a).mpr
   intro y hy
-  obtain ⟨v, hv⟩ := mc_value_exists_l hM X a
+  obtainₛ v from mc_value_exists_l hM X a
   have eq : y = v := by
     apply hE.eq_of_same_members; intro z
     rw [mc_value_equation_l hM hv z]
@@ -33,9 +33,9 @@ theoremₛ Mc_map_d.canonical_l (hM : M.Models KPi) {X B F a y}
       obtain ⟨b, hbf⟩ := h.onto z (hb y (h.function.bound_l hy).2 z hz)
       chaseₛ [h]
     · rintro ⟨b, hba, hbx, hval⟩
-      obtain_dep ⟨w, _, hbf⟩ := h.function.2.1 b hbx
+      chaseₛ [h.function] at b as ⟨w, _, hbf⟩
       have eq := mc_value_unique_l hM hval ((sat b).mp (ih b hba) w hbf)
-      exact eq.symm ▸ (h.member b a w y hbf hy).mp hba
+      balance [eq.symm, h.member]
   subst v
   exact hv
 
@@ -45,11 +45,11 @@ theoremₛ mc_map_unique_l (hM) {X B D F G}
   have entry a y : Rd_entry_d a y F ↔ Rd_entry_d a y G := by
     constructor
     · intro hy
-      obtain_dep ⟨z, _, hz⟩ := g.function.2.1 a (h.function.bound_l hy).1
+      chaseₛ [g.function, (h.function.bound_l hy).1] at a as ⟨z, _, hz⟩
       have eq := mc_value_unique_l hM (h.canonical_l hM hb hy) (g.canonical_l hM hd hz)
       subst z; exact hz
     · intro hy
-      obtain_dep ⟨z, _, hz⟩ := h.function.2.1 a (g.function.bound_l hy).1
+      chaseₛ [h.function, (g.function.bound_l hy).1] at a as ⟨z, _, hz⟩
       have eq := mc_value_unique_l hM (g.canonical_l hM hd hy) (h.canonical_l hM hb hz)
       subst z; exact hz
   refine ⟨hKP.1.eq_of_same_members B D (fun y => ?_),

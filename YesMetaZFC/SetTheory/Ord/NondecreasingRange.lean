@@ -42,7 +42,7 @@ theoremₛ range_l (Z : M.Models ZF) (ran : M.IsRangeOf I C f) (rank : Or_subset
     obtain_dep ⟨ir,x,j,ix,xj,ij⟩ := (read i).mp ib
     obtain_dep ⟨y,yc,yx,yi⟩ := (rank.2.2 x j xj i).mp ij
     obtain_dep ⟨l,ly⟩ := (ran y).mp yc
-    have li := s.reflect_l I k ly ix yx
+    haveₛ li := s.reflect_l via []
     rcases first l ((read l).mpr ⟨o.transitive i ir l li,y,i,ly,yi,li⟩) with eq | il
     · exact KP.mem_irrefl_d k i (eq.symm ▸ li)
     · exact KP.mem_irrefl_d k i ((o.mem ir).transitive l li i il)

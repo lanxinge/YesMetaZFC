@@ -37,37 +37,35 @@ include h ij si sj
 theoremₛ entry_image_l {x y u x' y' u'}
     (xx : Rd_entry_d x x' f) (yy : Rd_entry_d y y' f) (uu : Rd_entry_d u u' f) :
     Rd_entry_d x y u ↔ Rd_entry_d x' y' u' := by
-  let ρ (x y u : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => u)), fun _ => u⟩
+  let ρ (x y u : M.Domain) := envₛ[x, y, u]
   let p := rd_entry0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have read x y u : Formula.satisfies (ρ x y u) p ↔ Rd_entry_d x y u := rd_entry0_sat_l Z.1 ..
   exact (read x y u).symm.trans ((h.delta_l Z ij si sj (p := p) (rd_entry0_delta_l ..)
-    (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u')
-    (Fin.cases xx (Fin.cases yy (fun _ => uu)))).trans (read x' y' u'))
+    (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u') (by rowₛ)).trans (read x' y' u'))
 
 theoremₛ fn_image_l ..
     (xx yy uu) :
     Fn0_d x y u ↔ Fn0_d x' y' u' := by
-  let ρ (x y u : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => u)), fun _ => u⟩
+  let ρ (x y u : M.Domain) := envₛ[x, y, u]
   let p := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have read x y u : Formula.satisfies (ρ x y u) p ↔ Fn0_d x y u := fn0_sat_l Z.1 ..
   exact (read x y u).symm.trans ((h.delta_l Z ij si sj (p := p) (fn0_delta_l ..)
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u')
-    (Fin.cases xx (Fin.cases yy (fun _ => uu)))).trans (read x' y' u'))
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u') (by rowₛ)).trans (read x' y' u'))
 
 theoremₛ fixed_tuple_l .. (hw hn fs) : Rd_entry_d s s f := by
   have st := (h.stages i a Y N c R si).1
   have na := hw.subset_limitOrdinal k st.limit_l n hn
   have nn := h.fixed_l Z ij si.1 na
-  have ab := h.critical i j f a b ij si.1 sj.1
-  obtain_dep ⟨t, _, st'⟩ := (h.arrow_function_l ij si sj).2.2 s (st.tuple_mem_l Z hw hn fs)
+  haveₛ ab := h.critical .. ij si.1 sj.1
+  chaseₛ [(h.arrow_function_l ij si sj), (st.tuple_mem_l Z hw hn fs)] at s as ⟨t, _, st'⟩
   have ft := (h.fn_image_l Z ij si sj nn ab st').mp fs
   suffices s = t from this.symm ▸ st'
   apply fs.ext_l Z.1 ft
   intro l ln
-  obtain_dep ⟨x, xa, lx⟩ := fs.2.1 l ln
+  chaseₛ [fs] at l as ⟨x, xa, lx⟩
   have ll := h.fixed_l Z ij si.1 (st.ordinal.transitive n na l ln)
   have xx := h.fixed_l Z ij si.1 xa
-  exact ⟨x, lx, (h.entry_image_l Z ij si sj ll xx st').mp lx⟩
+  balance [h.entry_image_l]
 
 /-- 空间表的像仍列出目标临界点上该内部长度的全部函数。 -/
 theoremₛ tuple_space_l {ω n P P'} (hw hn)
@@ -80,17 +78,17 @@ theoremₛ tuple_space_l {ω n P P'} (hw hn)
     (fun _ t => ja_value_trans_l (ZF.models_kpi_l Z) lev _ st.index _ (hw.subset_limitOrdinal k st.limit_l _ t))
     st.index (fun _ t => ja_finite_space_l Z hw ob lev st.index t) hn space
   have fn := h.arrow_function_l ij si sj
-  obtain_dep ⟨m', _, mm⟩ := fn.2.2 m my
-  obtain_dep ⟨H', _, hh⟩ := fn.2.2 H hy
-  obtain_dep ⟨J', _, jj⟩ := fn.2.2 J jy
+  chaseₛ [fn] at m as ⟨m', _, mm⟩
+  chaseₛ [fn] at H as ⟨H', _, hh⟩
+  chaseₛ [fn] at J as ⟨J', _, jj⟩
   have nn := h.fixed_l Z ij si.1 (hw.subset_limitOrdinal k st.limit_l n hn)
-  have ab := h.critical i j f a b ij si.1 sj.1
+  haveₛ ab := h.critical .. ij si.1 sj.1
   let ρ (x p l u v : M.Domain) : Env M 6 := ⟨fun t => [x,n,p,l,u,v].get t, fun _ => x⟩
   let φ := ra_fs_cert_m (.bound 0 : Term 6) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
   have read x p l u v : Formula.satisfies (ρ x p l u v) φ ↔ Ra_fs_cert_d x n p l u v :=
     ra_fs_cert_sat_l Z.1 ..
   have test := h.delta_l Z ij si sj (p := φ) (ra_fs_cert_delta_l ..)
-    (by simp -implicitDefEqProofs [φ]) (ρ a P m H J) (ρ b P' m' H' J') (by rowₛ)
+    (by closedₛ) (ρ a P m H J) (ρ b P' m' H' J') (by rowₛ)
   exact ((read b P' m' H' J').mp (test.mp ((read a P m H J).mpr cert))).space_l Z hw
 
 /-- 迹先限制在阶段载体上，再限制在纤维集上，与直接取迹相同。 -/
@@ -108,9 +106,9 @@ theoremₛ cut_image_l {H J H' J'} (hh : Rd_entry_d H H' f) (jj : Rd_entry_d J J
     rw [ra_cut_iff_l, ra_cut_iff_l]
     exact forall_congr' fun x => iff_congr Iff.rfl (and_congr_right fun hx =>
       (((ra_cut_iff_l.mp q) x).trans (and_iff_right (tr H hy x hx))).symm)
-  exact (restrict tt (g.inject.1.output_mem_of_pairMember hh) dst.1).mpr
+  exact (restrict tt (by chaseₛ) dst.1).mpr
     (((g.s0_l I).cut_l I k src.2 dst.2 ty tt hh jj).mp
-      ((restrict ty (g.inject.1.input_mem_of_pairMember hh) src.1).mp cut))
+      ((restrict ty (by chaseₛ) src.1).mp cut))
 
 theoremₛ last_table_l {n P P' E E' H H' J J' B B'}
     (na : M.mem n a) (pp) (ee : Rd_entry_d E E' f)
@@ -120,12 +118,10 @@ theoremₛ last_table_l {n P P' E E' H H' J J' B B'}
   let φ := ra_last_table_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have read x p r u v w : Formula.satisfies (ρ x p r u v w) φ ↔ Ra_last_table_d x n p r u v w :=
     ra_last_table_sat_l Z.1 ..
-  have ab := h.critical i j f a b ij si.1 sj.1
+  haveₛ ab := h.critical .. ij si.1 sj.1
   have nn := h.fixed_l Z ij si.1 na
   have test := h.delta_l Z ij si sj (p := φ) (ra_last_table_delta_l ..)
-    (by simp -implicitDefEqProofs [φ]) (ρ a P E H J B) (ρ b P' E' H' J' B')
-    (Fin.cases ab (Fin.cases nn (Fin.cases pp (Fin.cases ee (Fin.cases hh
-      (Fin.cases jj (Fin.cases bb (fun t => t.elim0))))))))
+    (by closedₛ) (ρ a P E H J B) (ρ b P' E' H' J' B') (by rowₛ)
   balance [Iff.mp, read, (test.mp ((read a P E H J B).mpr tab))]
 
 /-- 在实际后继处追加源临界点，恰好检验旧截面是否属于测度。 -/
@@ -136,17 +132,16 @@ theoremₛ last_seed_l {ω n P E E' H J B s t}
   have st := (h.stages i a Y N c R si).1
   obtain_dep ⟨_, _, lev⟩ := st.level
   obtain_dep ⟨A, ah, sub, row, mark⟩ := tab.2 s sp
-  obtain_dep ⟨A', _, aa⟩ := (h.arrow_function_l ij si sj).2.2 A (ja_value_trans_l (ZF.models_kpi_l Z) lev H hy A ah)
+  chaseₛ [(h.arrow_function_l ij si sj), (ja_value_trans_l (ZF.models_kpi_l Z) lev H hy A ah)] at A as ⟨A', _, aa⟩
   have seed := next.seed_l Z st aa sub
   have nn := h.fixed_l Z ij si.1 (hw.subset_limitOrdinal k st.limit_l n hn)
-  have ss := h.fixed_tuple_l Z ij si sj hw hn fs
-  have ab := h.critical i j f a b ij si.1 sj.1
+  haveₛ ss := h.fixed_tuple_l via []
+  haveₛ ab := h.critical .. ij si.1 sj.1
   let ρ (x u r : M.Domain) : Env M 5 := ⟨fun l => [x,u,r,n,s].get l, fun _ => x⟩
   let φ := ra_last_row_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   have read x u r : Formula.satisfies (ρ x u r) φ ↔ Ra_last_row_d x u r n s := ra_last_row_sat_l Z.1 ..
   have test := h.delta_l Z ij si sj (p := φ) (ra_last_row_delta_l ..)
-    (by simp -implicitDefEqProofs [φ]) (ρ a A E) (ρ b A' E')
-    (Fin.cases ab (Fin.cases aa (Fin.cases ee (Fin.cases nn (Fin.cases ss (fun l => l.elim0))))))
+    (by closedₛ) (ρ a A E) (ρ b A' E') (by rowₛ)
   have atSeed := (read b A' E').mp (test.mp ((read a A E).mpr row)) a (dj_succ_stage_l Z st next).2.1
   refine Iff.symm <| mark.trans (((ra_cut_iff_l.mp cut A).trans (and_iff_right ah)).trans
     (seed.trans (atSeed.trans ?_)))

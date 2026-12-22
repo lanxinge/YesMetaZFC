@@ -28,7 +28,7 @@ theoremₛ wfc_order_l {ω X}
     code := closedₛ wfc_sub_m (.bound 1) .newest
     delta0 := deltaₛ .atom .. }
   let η : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  obtain_dep ⟨R, hR⟩ := rw_rel_exists_l kp ψ η B
+  obtainₛ R from rw_rel_exists_l kp ψ η B
   have order p q : Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p :=
     (hR.entry_l kp).trans (and_congr_right fun _ => and_congr_right fun _ =>
       readₛ wfc_sub_sat_l ((η.push p).push q) ..)
@@ -57,7 +57,7 @@ theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
       ∀ i, M.mem i m → ¬ M.mem i n → Rd_entry_d i x q := by
   let ρ : Env M 3 := ⟨fun i => [n, p, x].get i, fun _ => x⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ wfc_fill_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (y i n p x) ⟪⌜wfc_fill_m⌝ₚ(n, p, x, i, y)⟫
     delta0 := deltaₛ wfc_fill_delta_l .. }
   have read i y : (S1_binary.of_delta0 φ).schema.denote ρ i y ↔
       Rd_entry_d i y p ∨ (¬ M.mem i n ∧ y = x) := by
@@ -68,13 +68,13 @@ theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
       classical
       by_cases hi : M.mem i n
       · chaseₛ
-      · exact ⟨x, (read i x).mpr (.inr ⟨hi, rfl⟩)⟩)
+      · balance via [])
     (fun i _ y z iy iz => by
       rcases (read i y).mp iy with a | ⟨hn, ey⟩ <;> rcases (read i z).mp iz with b | ⟨hn', ez⟩
-      · exact (fn0_function_l kp fn).1.2 i y z a b
+      · chaseₛ
       · exact (hn' (fn.bound_l a).1).elim
       · exact (hn (fn.bound_l b).1).elim
-      · exact ey.trans ez.symm)
+      · balance [ey.trans])
     (fun i _ y h => ((read i y).mp h).elim (fun h => (fn.bound_l h).2) (fun h => h.2.symm ▸ xX))
   refine ⟨q, g, fun a ha => ?_, fun i hm hn => (edge i x).mpr ⟨hm, (read i x).mpr (.inr ⟨hn, rfl⟩)⟩⟩
   obtain_dep ⟨i, hi, y, _, pair⟩ := fn.1 a ha
@@ -107,7 +107,7 @@ private theoremₛ wfc_extend_input_l (inh : ∃ x, M.mem x X) {i p}
       · exact fun a ha => (s a).mpr (.inl ((hw.members_areOrdinals kp i hi).transitive n lt a ha))
       · exact (h gt).elim
     obtain_dep ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn) nj xX
-    exact ⟨q,wfc_below_l kp order hp ((space q).mpr ⟨j,hj,fn0_function_l kp f⟩) pq,x,fill i s.predecessor_mem h⟩
+    exact ⟨q,(fillₛ wfc_below_l via [(space q).mpr ⟨j,hj,fn0_function_l kp f⟩]),x,fill i s.predecessor_mem h⟩
 
 private theoremₛ wfc_extend_output_l {x p} (hx : M.mem x X) (hp) :
     ∃ q, Below_d M B R B q p ∧ ∃ i, Rd_entry_d i x q := by
@@ -115,14 +115,14 @@ private theoremₛ wfc_extend_output_l {x p} (hx : M.mem x X) (hp) :
   obtain_dep ⟨j,s,hj⟩ := hw.1.2 n hn
   obtain_dep ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn)
     (fun i hi => (s i).mpr (.inl hi)) hx
-  exact ⟨q,wfc_below_l kp order hp ((space q).mpr ⟨j,hj,fn0_function_l kp f⟩) pq,
+  exact ⟨q,(fillₛ wfc_below_l via [(space q).mpr ⟨j,hj,fn0_function_l kp f⟩]),
     n,fill n s.predecessor_mem (KP.mem_irrefl_d kp n)⟩
 
 /-- 两类稠密集由原有限条件和实际分离形成。 -/
 theoremₛ wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (inh) :
     (∀ i, M.mem i ω → ∃ p, G p ∧ ∃ x, Rd_entry_d i x p) ∧
     ∀ x, M.mem x X → ∃ p, G p ∧ ∃ i, Rd_entry_d i x p := by
-  obtain_dep ⟨p, hp⟩ := g.inhabited
+  obtainₛ p from g.inhabited
   have pick {P : M.Domain → Prop} (D : M.Domain) (hD : ∀ q, M.mem q D ↔ M.mem q B ∧ P q)
       (dense : ∀ q, Below_d M B R B q p → ∃ r, Below_d M B R B r q ∧ P r) : ∃ q, G q ∧ P q := by
     obtain_dep ⟨q, hq, hqD⟩ := g.meets p hp D fun q hq =>
@@ -177,7 +177,7 @@ theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext) (wf : Wel
           subst j
           exact (fn0_function_l kp fr).1.2 i x z (fill i s.predecessor_mem (KP.mem_irrefl_d kp i)) jz ▸ iy
   obtain_dep ⟨p,pp,read⟩ := pull n hn f (fun j hj => fn.2.1 (e j) (mem.mpr hj))
-  exact ⟨p,pp,(image_fn0_weak_l kp ext e ei full pp).ext_l ext fn (fun a ha => by
+  exact ⟨p,pp,(fillₛ image_fn0_weak_l via []).ext_l ext fn (fun a ha => by
     chaseₛ)⟩
 
 /-- 有限初段条件的规范像包含目标中的全部有限序列。沿旧 ω 的外部基础逐个取回前缀，
@@ -190,7 +190,7 @@ theoremₛ image_fseq_weak_l {ω X B : M.Domain} {N : Structure.{v}} (ext)
   refine fun f => ⟨fun hf => ?_, fun ⟨n, nw, fn⟩ => ?_⟩
   · obtain ⟨p,hp,rfl⟩ := (full B f).mp hf
     obtain_dep ⟨n,nw,fn⟩ := (hspace p).mp hp
-    exact ⟨e n,mem.mpr nw,image_fn0_weak_l kp ext e ei full (fn0_of_function_l kp fn)⟩
+    exact ⟨e n,mem.mpr nw,(fillₛ image_fn0_weak_l via [fn0_of_function_l kp fn])⟩
   · obtain ⟨i,iw,rfl⟩ := (full ω n).mp nw
     obtain_dep ⟨p,pp,eq⟩ := fillₛ image_finite_function_weak_pull_l via [iw, fn]
     exact (full B f).mpr ⟨p,(hspace p).mpr ⟨i,iw,fn0_function_l kp pp⟩,eq⟩

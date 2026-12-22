@@ -32,10 +32,9 @@ set_predicate Di_classes_d / di_classes_m (A T q) in M :=
 /-- 共同后继的见证由带标号载体界定。规范直极限只使用 KP 的实际关系和商图。 -/
 theoremₛ di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
     (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S ∧ Di_classes_d A T q := by
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => T),fun _ => A⟩
+  let ρ := envₛ[A, T]
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (rd_entry0_m (.bound 1) .newest (.bound 4)))
+    code := closedₛ set! (u x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ⌜rd_entry0_m⌝ₚ(u, y, R)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   obtain_dep ⟨E,he⟩ := rw_rel_exists_l K φ ρ A
   have eq_at x y : φ.toBinarySchema.denote ρ x y ↔ Di_eq_d T x y := by
@@ -78,7 +77,7 @@ theoremₛ di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
       have bu := h.index.bound_l ui
       exact_pack ⟨x,(hq.function.bound_l xb).1,y,(hq.function.bound_l yd).1,xb,yd,i,bu.2,u,bu.1,v,
         (h.index.bound_l vi).1,ui,vi,xu,yv,uv⟩
-  obtain_dep ⟨S,hS⟩ := rw_rel_exists_l K ψ η C
+  obtainₛ S from rw_rel_exists_l K ψ η C
   have hs (B D : M.Domain) := hS.entry_l K (x := B) (y := D)
   refine ⟨q, C, S, ⟨hq.function, hq.range, kernel, fun x y B D hx hy => ?_,
     fun B D hBD => ⟨((hs B D).mp hBD).1, ((hs B D).mp hBD).2.1⟩, ?_⟩, classes⟩
@@ -93,7 +92,7 @@ theoremₛ di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
 theoremₛ di_limit_exists_kp_l (K) ..
     (h) : ∃ q C S, Di_limit_d A p T R q C S := by
   obtain_dep ⟨q, C, S, hq, _⟩ := di_canonical_limit_l K h
-  exact ⟨q, C, S, hq⟩
+  balance via []
 
 /-- 等价和关系的逐点一致性唯一确定整个规范商。 -/
 theoremₛ di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S' : M.Domain}
@@ -103,7 +102,7 @@ theoremₛ di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C'
     (rel : ∀ x y, Di_rel_d p T R x y ↔ Di_rel_d p' T' R' x y) : q = q' ∧ C = C' ∧ S = S' := by
   let I := kp_pair_l k
   have qeq := h.projection.ext_l k.1 h'.projection fun x hx => by
-    obtain_dep ⟨B, _, xb⟩ := h.projection.2.1 x hx
+    chaseₛ [h.projection] at x as ⟨B, _, xb⟩
     have test := ((c x B).mp xb).2
     exact ⟨B, xb, (c' x B).mpr ⟨hx, fun y => (test y).trans (and_congr_right fun _ => eq x y)⟩⟩
   subst q'
@@ -141,7 +140,7 @@ theoremₛ di_stage_l (hZF) {J L A p T R q C S}
       (∀ x y z, Rd_entry_d x z j → Rd_entry_d y z j → x = y) ∧
       ∀ x y u v, Rd_entry_d x u j → Rd_entry_d y v j → (Rd_entry_d u v S ↔ Rd_entry_d x y R) := by
   obtainₛ B, spec := ⟪x ∈ A | Rd_entry_d(x, i, p)⟫
-  obtainₛ j, hj := ⟪q ↾ B⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  letₛ j := ⟪q ↾ B⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have fn := hj.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hq.projection)
     (fun x hx => ((spec x).mp hx).1)
   have idx x u (hx : Rd_entry_d x u j) := ((spec x).mp ((hj.2 x u).mp hx).1).2
@@ -168,7 +167,7 @@ theoremₛ di_factor_l (hZF) {J L A p T R q C S Y f}
   apply qt_descend_l hZF hq.projection (fun B hB => (hq.range B).mp hB) hf
   intro x y B u v hx hy hxu hyv
   obtain_dep ⟨z, hxz, hyz⟩ := (hq.kernel x y B B hx hy).mp rfl
-  obtain_dep ⟨w, _, hzw⟩ := hf.2.1 z (h.bound x z hxz).2
+  chaseₛ [hf, (h.bound x z hxz).2] at z as ⟨w, _, hzw⟩
   balance [Eq.trans, hc, (hc y z v w hyz hyv hzw).symm]
 
 /-- 相容的关系保持映射族在极限上唯一分解为关系保持映射。 -/
@@ -182,8 +181,8 @@ theoremₛ di_factor_rel_l (hZF) {J L A p T R q C S Y V f}
   obtain_dep ⟨g, hg, law, unique⟩ := di_factor_l hZF h hq hf hc
   refine ⟨g, hg, law, ?_, unique⟩
   intro B D u v hBD hBu hDv
-  obtain_dep ⟨x, hx⟩ := (hq.range B).mp (hg.bound_l hBu).1
-  obtain_dep ⟨y, hy⟩ := (hq.range D).mp (hg.bound_l hDv).1
+  obtainₛ x from (hq.range B).mp (hg.bound_l hBu).1
+  obtainₛ y from (hq.range D).mp (hg.bound_l hDv).1
   obtain_dep ⟨i, a, b, ha, hb, hxa, hyb, hab⟩ := (hq.relation x y B D hx hy).mp hBD
   chaseₛ [h.bound]
 
@@ -192,9 +191,9 @@ theoremₛ di_model_exists_kp_l (K) {J L A p T R}
     (h) (hne : ∃ x, M.mem x A) :
     ∃ c q C S, Di_limit_d A p T R q C S ∧ Smdl_d (kp_pair_l K) c C S := by
   obtain_dep ⟨q, C, S, hq⟩ := di_limit_exists_kp_l K h
-  obtain_dep ⟨a, ha⟩ := hne
-  obtain_dep ⟨B, hB, _⟩ := hq.projection.2.1 a ha
-  obtain_dep ⟨c, hc⟩ := (kp_pair_l K).total C S
+  obtainₛ a from hne
+  chaseₛ [hq.projection] at a as ⟨B, hB, _⟩
+  obtainₛ c from (kp_pair_l K).total C S
   exact_pack ⟨c, q, C, S, hq, hc, ⟨B, hB⟩, hq.graph, hq.bounded⟩
 
 theoremₛ di_model_exists_l (Z : M.Models ZF) {J L A p T R}
@@ -307,12 +306,12 @@ theoremₛ di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S}
         fun hxy => ((hP x y).mp hxy).2.2⟩)).mpr
   apply wf_of_no_desc_l hZF hDC
   intro f hf hd
-  obtain_dep ⟨v, hv⟩ := cp0_exists_l (ZF.modelsKP hZF) hf h.index
+  obtainₛ v from cp0_exists_l (ZF.modelsKP hZF) hf h.index
   obtain_dep ⟨k, _, hk⟩ := hs v hv.1
   have bound n x (hnx : Rd_entry_d n x f) : ∃ y, Rd_entry_d y k p ∧ Rd_entry_d x y T := by
-    obtain_dep ⟨i, _, hxi⟩ := h.index.2.1 x (hf.bound_l hnx).2
+    chaseₛ [h.index] at x as ⟨i, _, hxi⟩
     balance [h.total, (hk n i ((hv.value_l hf h.index hnx).mpr hxi))]
-  obtainₛ B, hB := ⟪x ∈ A | Rd_entry_d(x, k, p)⟫
+  letₛ B := ⟪x ∈ A | Rd_entry_d(x, k, p)⟫
   have wb : Wf_rel_d B R := fun Y hY hn => hw k Y (fun x hx => ((hB x).mp (hY x hx)).1)
     (fun x hx => ((hB x).mp (hY x hx)).2) hn
   obtainₛ (via [hf.2.1, bound, hB, h.index.bound_l]) g, hg, spec :=
@@ -322,7 +321,7 @@ theoremₛ di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S}
     obtain_dep ⟨hyB, x, hnx, hxy⟩ := hy
     obtain_dep ⟨hzB, x', hnx', hxz⟩ := hz
     have e := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n x' x hnx' hnx
-    exact h.unique x y z k ((hB y).mp hyB).2 ((hB z).mp hzB).2 hxy (e ▸ hxz)
+    balance [h.unique]
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m y z hnm hny hmz
   obtain_dep ⟨hyB, x, hnx, hxy⟩ := ((spec n y).mp hny).2
@@ -339,7 +338,7 @@ theoremₛ di_cone_wf_l (hZF) {J L A p T R q C S Y V f}
       Rd_entry_d x u f → Rd_entry_d y v f → Rd_entry_d x y R → Rd_entry_d u v V) :
     ∃ g, Fn0_d C Y g ∧ (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
       Wf_rel_d C S := by
-  obtain_dep ⟨g, hg, law, rel, _⟩ := di_factor_rel_l hZF h hq hf hc hr
+  obtain_dep ⟨g, hg, law, rel, _⟩ := fillₛ di_factor_rel_l via []
   exact ⟨g, hg, law, by balance [wf_of_map_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -380,9 +379,9 @@ private theoremₛ di_wf_of_no_refinement_l (hZF : M.Models ZF) {ω J O A p T S 
     obtain_dep ⟨v, hvE⟩ := (hq.range E).mp (hY E hEY)
     obtain_dep ⟨i, w, z, hwi, hzi, hvw, huz, hwz⟩ := (hq.relation v u E D hvE huD).mp hED
     obtain_dep ⟨a, hwa, step⟩ := lift u w ⟨i, z, hwi, hzi, huz, hwz⟩
-    have hva := h.comp v w a hvw hwa
-    obtain_dep ⟨F, _, haF⟩ := hq.projection.2.1 a (h.bound v a hva).2
-    have eq := hq.commute_l h hva hvE haF
+    haveₛ hva := h.comp via []
+    chaseₛ [hq.projection, (h.bound v a hva).2] at a as ⟨F, _, haF⟩
+    haveₛ eq := hq.commute_l via []
     have haB := (spec a).mpr ⟨(h.bound v a hva).2, F, eq ▸ hEY, haF⟩
     exact ⟨a, haB, (hp u a).mpr ⟨hu, haB, step⟩⟩
   obtain_dep ⟨D, hDY⟩ := hne
@@ -395,14 +394,14 @@ theoremₛ di_wf_of_no_step_l (hZF) ..
     (hDC h hq)
     (hn : ∀ f, Fn0_d ω A f → ¬ (∀ i j u v, M.SuccessorOf j i →
       Rd_entry_d i u f → Rd_entry_d j v f → Di_step_d p T S u v)) : Wf_rel_d C R := by
-  let ψ : BinarySchema 3 := { code := closedₛ di_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 3 := ⟨Fin.cases S (Fin.cases T (fun _ => p)),fun _ => p⟩
+  let ψ : BinarySchema 3 := { code := closedₛ set! (v u S T p) ⟪⌜di_step_m⌝ₚ(p, T, S, u, v)⟫ }
+  let ρ := envₛ[S, T, p]
   have sat u v : ψ.denote ρ u v ↔ Di_step_d p T S u v :=
     readₛ di_step_sat_l hZF.1 ((ρ.push u).push v) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   refine di_wf_of_no_refinement_l hZF hDC h hq ψ ρ (fun u v step => ?_) fun f ff step => ?_
   · have step' := step
     obtain_dep ⟨i,w,hvi,_,_,_⟩ := step'
-    exact ⟨v,h.identity v (h.index.bound_l hvi).1,(sat u v).mpr step⟩
+    chaseₛ [h]
   · exact hn f ff (fun i j u v hij iu jv => (sat u v).mp (step i j u v hij iu jv))
 
 set_predicate Di_up_d / di_up_m (p T S u v) in M :=
@@ -418,13 +417,13 @@ theoremₛ di_strict_desc_l (hZF) ..
   apply Classical.byContradiction
   intro no
   apply bad
-  let ψ : BinarySchema 3 := { code := closedₛ di_up_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 3 := ⟨Fin.cases S (Fin.cases T (fun _ => p)),fun _ => p⟩
+  let ψ : BinarySchema 3 := { code := closedₛ set! (v u S T p) ⟪⌜di_up_m⌝ₚ(p, T, S, u, v)⟫ }
+  let ρ := envₛ[S, T, p]
   have sat u v : ψ.denote ρ u v ↔ Di_up_d p T S u v :=
     readₛ di_up_sat_l hZF.1 ((ρ.push u).push v) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   refine di_wf_of_no_refinement_l hZF hDC h hq ψ ρ (fun u v step => ?_) fun f ff step => ?_
   · obtain_dep ⟨j,w,hvj,hwj,huw,hvw⟩ := step
-    obtain_dep ⟨i,hi,hui⟩ := h.index.2.1 u (h.bound u w huw).1
+    chaseₛ [h.index, (h.bound u w huw).1] at u as ⟨i,hi,hui⟩
     obtain_dep ⟨k,_,jk,ik⟩ := later i j hi (h.index.bound_l hvj).2
     obtain_dep ⟨a,hak,hva⟩ := h.total v j k hvj jk
     obtain_dep ⟨b,hbk,hwb⟩ := h.total w j k hwj jk
@@ -465,10 +464,9 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     rw [ht a b]
     constructor
     · rintro ⟨_, _, i', j', z, hai', hbj', haz, hbz, hij⟩
-      exact ⟨fp.1.2 a i' i hai' hai ▸ fp.1.2 b j' j hbj' hbj ▸ hij,
-        (fe.1.2 a z x haz hax).symm.trans (fe.1.2 b z y hbz hby)⟩
+      chaseₛ
     · rintro ⟨hij, eq⟩
-      exact_pack ⟨(hp.bound_l hai).1, (hp.bound_l hbj).1, i, j, x, hai, hbj, hax, eq.symm ▸ hby, hij⟩
+      chaseₛ
   obtainₛ R, _rel, hr := ⟪a, b ∈ A |
     ∃ i x y, Rd_entry_d(a, i, p) ∧ Rd_entry_d(b, i, p) ∧ Rd_entry_d(a, x, e) ∧ Rd_entry_d(b, y, e) ∧ Rd_entry_d(x, y, V)⟫ using I
   have rs a b i j x y (hai : Rd_entry_d a i p) (hbj : Rd_entry_d b j p)
@@ -477,47 +475,46 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     rw [hr a b]
     constructor
     · rintro ⟨_, _, k, u, v, hak, hbk, hau, hbv, huv⟩
-      exact ⟨(fp.1.2 a k i hak hai).symm.trans (fp.1.2 b k j hbk hbj),
-        fe.1.2 a u x hau hax ▸ fe.1.2 b v y hbv hby ▸ huv⟩
+      chaseₛ
     · rintro ⟨eq, hxy⟩
-      exact_pack ⟨(hp.bound_l hai).1, (hp.bound_l hbj).1, i, x, y, hai, eq.symm ▸ hbj, hax, hby, hxy⟩
+      chaseₛ
   have tb a b (hab : Rd_entry_d a b T) : M.mem a A ∧ M.mem b A :=
     ⟨((ht a b).mp hab).1, ((ht a b).mp hab).2.1⟩
   refine ⟨T, R, ⟨ho, hp, tb, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ts, rs⟩
   · intro a b i j hai hbj hab
     chaseₛ
   · intro a ha
-    obtain_dep ⟨i, hi, hai⟩ := hp.2.1 a ha
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
-    exact (ts a a i i x x hai hai hax hax).mpr ⟨ho.refl i hi, rfl⟩
+    chaseₛ [hp] at a as ⟨i, hi, hai⟩
+    chaseₛ [he] at a as ⟨x, _, hax⟩
+    exact (fillₛ ts via []).mpr ⟨ho.refl i hi, rfl⟩
   · intro a b c hab hbc
-    obtain_dep ⟨i, _, hai⟩ := hp.2.1 a (tb a b hab).1
-    obtain_dep ⟨j, _, hbj⟩ := hp.2.1 b (tb a b hab).2
-    obtain_dep ⟨k, _, hck⟩ := hp.2.1 c (tb b c hbc).2
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (tb a b hab).1
-    obtain_dep ⟨y, _, hby⟩ := he.2.1 b (tb a b hab).2
-    obtain_dep ⟨z, _, hcz⟩ := he.2.1 c (tb b c hbc).2
+    chaseₛ [hp] at a as ⟨i, _, hai⟩
+    chaseₛ [hp] at b as ⟨j, _, hbj⟩
+    chaseₛ [hp] at c as ⟨k, _, hck⟩
+    chaseₛ [he] at a as ⟨x, _, hax⟩
+    chaseₛ [he] at b as ⟨y, _, hby⟩
+    chaseₛ [he] at c as ⟨z, _, hcz⟩
     obtain_dep ⟨hij, exy⟩ := (ts a b i j x y hai hbj hax hby).mp hab
     obtain_dep ⟨hjk, eyz⟩ := (ts b c j k y z hbj hck hby hcz).mp hbc
-    exact (ts a c i k x z hai hck hax hcz).mpr ⟨ho.trans i j k hij hjk, exy.trans eyz⟩
+    balance [ho.trans, exy.trans]
   · intro a i j hai hij
     chaseₛ
   · intro a b c j hbj hcj hab hac
-    chaseₛ
+    balance via []
   · intro a b c i hai hbi hac hbc
-    chaseₛ
+    balance via []
   · intro a b hab
     balance via [((hr a b).mp hab).2.2]
   · intro a b i c d j hai hbi hcj hdj hac hbd
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (hp.bound_l hai).1
-    obtain_dep ⟨y, _, hby⟩ := he.2.1 b (hp.bound_l hbi).1
-    obtain_dep ⟨z, _, hcz⟩ := he.2.1 c (hp.bound_l hcj).1
-    obtain_dep ⟨w, _, hdw⟩ := he.2.1 d (hp.bound_l hdj).1
+    chaseₛ [he] at a as ⟨x, _, hax⟩
+    chaseₛ [he] at b as ⟨y, _, hby⟩
+    chaseₛ [he] at c as ⟨z, _, hcz⟩
+    chaseₛ [he] at d as ⟨w, _, hdw⟩
     have ex := ((ts a c i j x z hai hcj hax hcz).mp hac).2
     have ey := ((ts b d i j y w hbi hdj hby hdw).mp hbd).2
-    have h₁ : Rd_entry_d a b R ↔ Rd_entry_d x y V := by chaseₛ
-    have h₂ : Rd_entry_d c d R ↔ Rd_entry_d z w V := by chaseₛ
-    exact h₁.trans (by rw [ex, ey]; exact h₂.symm)
+    have h₁ : Rd_entry_d a b R ↔ Rd_entry_d x y V := by balance via []
+    have h₂ : Rd_entry_d c d R ↔ Rd_entry_d z w V := by balance via []
+    balance [h₁.trans]
 
 /-- 一个覆盖目标的单射相容锥已经实现了直接极限。 -/
 theoremₛ di_cone_limit_l {J L A p T R e Y V}
@@ -535,20 +532,20 @@ theoremₛ di_cone_limit_l {J L A p T R e Y V}
   · constructor
     · intro eq
       obtain_dep ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (he.bound_l hax).1 (he.bound_l hby).1
-      obtain_dep ⟨z, _, huz⟩ := he.2.1 u (h.bound a u hau).2
-      obtain_dep ⟨w, _, hvw⟩ := he.2.1 v (h.bound b v hbv).2
+      chaseₛ [he, (h.bound a u hau).2] at u as ⟨z, _, huz⟩
+      chaseₛ [he, (h.bound b v hbv).2] at v as ⟨w, _, hvw⟩
       have same := (val a u x z hau hax huz).symm.trans (eq.trans (val b v y w hbv hby hvw))
       have huv := (step u v i i z w hui hvi huz hvw).mpr ⟨h.order.refl i (h.index.bound_l hui).2, same⟩
-      have uv := h.unique u u v i hui hvi (h.identity u (h.bound a u hau).2) huv
+      haveₛ uv := h.unique .. hui hvi (h.identity u (h.bound a u hau).2) huv
       exact ⟨u, hau, uv.symm ▸ hbv⟩
     · rintro ⟨u, hau, hbu⟩
-      obtain_dep ⟨z, _, huz⟩ := he.2.1 u (h.bound a u hau).2
+      chaseₛ [he, (h.bound a u hau).2] at u as ⟨z, _, huz⟩
       balance [Eq.trans, val, (val b u y z hbu hby huz).symm]
   · constructor
     · intro hxy
       obtain_dep ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (he.bound_l hax).1 (he.bound_l hby).1
-      obtain_dep ⟨z, _, huz⟩ := he.2.1 u (h.bound a u hau).2
-      obtain_dep ⟨w, _, hvw⟩ := he.2.1 v (h.bound b v hbv).2
+      chaseₛ [he, (h.bound a u hau).2] at u as ⟨z, _, huz⟩
+      chaseₛ [he, (h.bound b v hbv).2] at v as ⟨w, _, hvw⟩
       exact_pack ⟨i, u, v, hui, hvi, hau, hbv, (rel u v i i z w hui hvi huz hvw).mpr
         ⟨rfl, val a u x z hau hax huz ▸ val b v y w hbv hby hvw ▸ hxy⟩⟩
     · rintro ⟨i, u, v, hui, hvi, hau, hbv, huv⟩
@@ -614,7 +611,7 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
   obtain_dep ⟨q, C, S, hq⟩ := di_limit_exists_l hZF h
   obtain_dep ⟨g, hg, law, wf⟩ := di_cone_wf_l hZF h hq (fn0_of_function_l (ZF.modelsKP hZF) he) hw
     (fun a b x y hab hax hby => by
-      chaseₛ)
+      balance via [])
     (fun a b i x y hai hbi hax hby hab => ((rs a b i i x y hai hbi hax hby).mp hab).2)
   have wa : Wf_rel_d A R := wf_of_map_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) he) (by
     intro a b x y hab hax hby
@@ -625,16 +622,16 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
     e,by balance [fn0_of_function_l] ,read,ts,rs,law⟩
   · rintro ⟨B, hBx⟩
     obtain_dep ⟨a, haB⟩ := (hq.range B).mp (hg.bound_l hBx).1
-    obtain_dep ⟨i, hi, hai⟩ := hp.2.2 a (hq.projection.bound_l haB).1
+    chaseₛ [hp, (hq.projection.bound_l haB).1] at a as ⟨i, hi, hai⟩
     chaseₛ
   · rintro ⟨i, hi, hx⟩
-    chaseₛ [hq.projection.2, hp]
+    balance via [hq.projection.2, hp]
 
 /-- 全部内部子集组成的系统是可数定向判据的实际实例，无需另给分量或映射。 -/
 theoremₛ di_power_limit_l (hZF) (ω X : M.Domain) :
     ∃ J L A p T R q C S, M.IsPowerSetOf J X ∧ Di_system_d J L A p T R ∧
       Di_sigma_d ω J L ∧ Di_wf_d A p R ∧ Di_limit_d A p T R q C S ∧ Wf_rel_d C S := by
-  obtainₛ J, hJ := ⟪𝒫(X)⟫
+  letₛ J := ⟪𝒫(X)⟫
   obtain_dep ⟨V, hw, _⟩ := wf_membership_l hZF X
   have hx := (hJ X).mpr (fun _ => id)
   obtain_dep ⟨L, A, p, T, R, q, C, S, _, hs, hwA, hq, hwC, _, hl, _⟩ := di_union_l hZF
@@ -666,7 +663,7 @@ theoremₛ di_stage_exists_l (hZF : M.Models ZF) {J L A p T R i x}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ X, spec := ⟪y ∈ A | Rd_entry_d(y, i, p)⟫
   obtainₛ S, hr, read := ⟪x, y ∈ X | Rd_entry_d(x, y, R)⟫ using I
-  obtain_dep ⟨c, hc⟩ := I.total X S
+  obtainₛ c from I.total X S
   exact_pack ⟨c, X, S, ⟨hc, ⟨x, (spec x).mpr ⟨(h.index.bound_l hx).1, hx⟩⟩, hr⟩, spec,
     read⟩
 
@@ -685,7 +682,7 @@ theoremₛ di_projection_l (hZF) {J L A p T R q C V i c X S}
   have eq := hZF.1.eq_of_same_members Y X (fun x => (hy x).trans (stage.2.1 x).symm)
   subst Y
   refine ⟨e, ⟨by balance [fn0_function_l] , inj⟩, spec, fun x y u v hx hy => ?_⟩
-  chaseₛ [stage.2]
+  balance via [stage.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -727,24 +724,23 @@ theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
     Di_row_d (kp_pair_l (ZF.modelsKP hZF)) ω A p R C V K F n q r := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hq := fn0_function_l (ZF.modelsKP hZF) limit.projection
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF C V K F hF.2.1.1
+  obtainₛ H from seval_exists_l I hZF C V K F hF.2.1.1
   let ρ := (((((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push p).push R).push C).push V).push K).push F).push n).push q
   let φ : UnarySchema 10 := {
-    code := closedₛ di_row_m (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (r q n F K V C R p A ω) ⟪⌜di_row_m⌝ₚ(ω, A, p, R, C, V, K, F, n, q, r)⟫ }
   have sat t : φ.denote ρ t ↔ Di_row_d I ω A p R C V K F n q t := readₛ di_row_sat_l I hZF.1 ..
   refine_balance [Iff.mp, sat, sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro i c X S E stage hE f g hf hg hfg
-  obtain_dep ⟨D, hD⟩ := seval_exists_l I hZF X S E F hF.2.1.1
+  obtainₛ D from seval_exists_l I hZF X S E F hF.2.1.1
   have ff := (hE f).mp hf
   have point k (hk : M.mem k ω) : ∃ x y, M.PairMember I k x f ∧ M.PairMember I x y q ∧ M.PairMember I k y g := by
-    obtain_dep ⟨x, hx, hkx⟩ := ff.2.2 k hk
-    obtain_dep ⟨y, _, hxy⟩ := hq.2.2 x (((stage.2.1 x).mp hx).1)
+    chaseₛ [ff] at k as ⟨x, hx, hkx⟩
+    chaseₛ [hq, (((stage.2.1 x).mp hx).1)] at x as ⟨y, _, hxy⟩
     exact ⟨x, y, hkx, hxy, by balance [hfg]⟩
-  have label x k (hkx : M.PairMember I k x f) := ((stage.2.1 x).mp (ff.output_mem_of_pairMember hkx)).2
-  obtain_dep ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
+  have label x k (hkx : M.PairMember I k x f) := ((stage.2.1 x).mp (by chaseₛ)).2
+  obtainₛ o from (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩ |
     ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩
   · obtain_dep ⟨x, u, hax, hxu, hau⟩ := point a ha
@@ -754,20 +750,20 @@ theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
       exact read.trans ((h.rel_at_l (label x a hax) (label y b hby)
         (h.identity x (h.index.bound_l (label x a hax)).1) (h.identity y (h.index.bound_l (label y b hby)).1)).symm.trans
           (limit.relation x y u v hxu hyv).symm)
-    exact (ssat_rel_l I hZF hF hD ho hs hE hf hax hby).trans
-      (rel.trans (ssat_rel_l I hZF hF hH ho hs hK hg hau hbv).symm)
+    exact (fillₛ ssat_rel_l via [hD]).trans
+      (rel.trans (fillₛ ssat_rel_l via [hH]).symm)
   · obtain_dep ⟨x, u, hax, hxu, hau⟩ := point a ha
     obtain_dep ⟨y, v, hby, hyv, hbv⟩ := point b hb
     have eq := ((limit.kernel x y u v hxu hyv).trans (h.eq_at_l (label x a hax) (label y b hby))).symm
-    exact (ssat_eq_l I hZF hF hD ho hs hE hf hax hby).trans
-      (eq.trans (ssat_eq_l I hZF hF hH ho hs hK hg hau hbv).symm)
-  · exact (ssat_nor_l I hZF hF hD ho hs hf).trans ((not_congr (or_congr
+    exact (fillₛ ssat_eq_l via [hD]).trans
+      (eq.trans (fillₛ ssat_eq_l via [hH]).symm)
+  · exact (fillₛ ssat_nor_l via [hD]).trans ((not_congr (or_congr
       ((sat a).mp (ih a ha) i c X S E stage hE f g hf hg hfg)
-      ((sat b).mp (ih b hb) i c X S E stage hE f g hf hg hfg))).trans (ssat_nor_l I hZF hF hH ho hs hg).symm)
+      ((sat b).mp (ih b hb) i c X S E stage hE f g hf hg hfg))).trans (fillₛ ssat_nor_l via [hH]).symm)
   · rw [ssat_exists_l I hZF hF hD ho hs hf, ssat_exists_l I hZF hF hH ho hs hg]
     constructor
     · rintro ⟨x, f', hx, hu, truth⟩
-      obtain_dep ⟨y, hy, hxy⟩ := hq.2.2 x (((stage.2.1 x).mp hx).1)
+      chaseₛ [hq, (((stage.2.1 x).mp hx).1)] at x as ⟨y, hy, hxy⟩
       obtain_dep ⟨g', hv, hgv⟩ := senv_update_exists_l I hZF ((hK g).mp hg) ha hy
       exact ⟨y, g', hy, hv, ((sat b).mp (ih b hb) i c X S E stage hE f' g'
         ((hE f').mpr (hu.function_l I ff ha hx)) ((hK g').mpr hgv)
@@ -775,22 +771,22 @@ theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
     · rintro ⟨y, g', hy, hv, truth⟩
       -- 新见证在某一分量有代表；共同后继同时容纳它和原赋值的整个分量。
       obtain_dep ⟨v, hvy⟩ := (limit.range y).mp hy
-      obtain_dep ⟨j, hj, hvj⟩ := h.index.2.1 v (limit.projection.bound_l hvy).1
-      obtain_dep ⟨x, hx⟩ := stage.1.2.1
+      chaseₛ [h.index] at v as ⟨j, hj, hvj⟩
+      obtainₛ x from stage.1.2.1
       have hxi := ((stage.2.1 x).mp hx).2
       obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j (h.index.bound_l hxi).2 hj
       obtain_dep ⟨w, hwk, hvw⟩ := h.total v j k hvj hjk
       obtain_dep ⟨d, Y, W, next⟩ := di_stage_exists_l hZF h hwk
       obtain_dep ⟨e, he, es⟩ := elementary i k c X S d Y W stage next hik
       obtain_dep ⟨f₁, hf₁, assign⟩ := smap_assign_exists_l I hZF he.1.1 ff
-      obtainₛ E₁, hE₁ := ⟪ω ⟶ Y⟫ using I
-      obtain ⟨H₁, hH₁⟩ := seval_exists_l I hZF Y W E₁ F hF.2.1.1
+      letₛ E₁ := ⟪ω ⟶ Y⟫ using I
+      obtainₛ H₁ from seval_exists_l I hZF Y W E₁ F hF.2.1.1
       have hwy : Rd_entry_d w y q := by
-        obtain_dep ⟨z, _, hwz⟩ := limit.projection.2.1 w (h.bound v w hvw).2
+        chaseₛ [limit.projection, (h.bound v w hvw).2] at w as ⟨z, _, hwz⟩
         exact (limit.commute_l h hvw hvy hwz).symm ▸ hwz
       have projected : Smap_assign_d I ω q f₁ g := by
         intro t ht u z htu huz
-        obtain_dep ⟨x, hx, htx⟩ := ff.2.2 t ht
+        chaseₛ [ff] at t as ⟨x, hx, htx⟩
         obtain_dep ⟨u', _, hxu⟩ := he.1.1.2.2 x hx
         have eq := hf₁.1.2 t u' u (assign t ht x u' htx hxu) htu
         subst u'
@@ -802,7 +798,7 @@ theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
       have body := ((sat b).mp (ih b hb) k d Y W E₁ next hE₁ f₂ g' ((hE₁ f₂).mpr hf₂)
         ((hK g').mpr (hv.function_l I ((hK g).mp hg) ha hy)) (projected.update_l I hq.1 hwy update hv)).mpr truth
       have future := (ssat_exists_l I hZF hF hH₁ ho hs ((hE₁ f₁).mpr hf₁)).mpr ⟨w, f₂, hwY, update, body⟩
-      exact (ssat_exists_l I hZF hF hD ho hs hf).mp
+      exact (fillₛ ssat_exists_l via [hD]).mp
         ((he.ssat_l I hZF.1 stage.1 next.1 hF hr hE hE₁ hf ((hE₁ f₁).mpr hf₁) assign).mpr future)
 
 /-- 每个分量的规范投影都是完整内部初等嵌入。 -/
@@ -813,14 +809,14 @@ theoremₛ di_elementary_limit_l (hZF) {ω J L A p T R q C V i c X S d}
     ∃ e, Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X C e ∧
       ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ Rd_entry_d x y q := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨e, he, spec, _⟩ := di_projection_l hZF h limit stage
-  obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ K, hK := ⟪ω ⟶ C⟫ using I
+  obtain_dep ⟨e, he, spec, _⟩ := fillₛ di_projection_l via []
+  obtainₛ Z from scode_exists_l I hZF hω
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ K := ⟪ω ⟶ C⟫ using I
   refine ⟨e, ⟨he, Z, hZ, fun a f g ha hf hg hfg => ?_⟩, spec⟩
   obtain_dep ⟨n, F, r, hc⟩ := (hZ a).mp ha
   have assign : Smap_assign_d I ω q f g := fun i hi x y hx hy => hfg i hi x y hx
-    ((spec x y).mpr ⟨hf.output_mem_of_pairMember hx, hy⟩)
+    ((spec x y).mpr ⟨by chaseₛ, hy⟩)
   exact (satisfies_decode_l I hZF.1 stage.1 hc hE).trans
     ((di_row_l hZF h limit elementary hK hc.2.1 hc.2.2 i c X S E stage hE f g ((hE f).mpr hf) ((hK g).mpr hg) assign).trans
       (satisfies_decode_l I hZF.1 model hc hK).symm)
@@ -846,17 +842,16 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
   have push {x i j B} (hxi : Rd_entry_d x i p) (hij : Rd_entry_d i j L) (hxB : Rd_entry_d x B q) :
       ∃ y, Rd_entry_d y j p ∧ Rd_entry_d y B q := by
     obtain_dep ⟨y, hyj, hxy⟩ := h.total x i j hxi hij
-    obtain_dep ⟨E, _, hyE⟩ := limit.projection.2.1 y (h.bound x y hxy).2
+    chaseₛ [limit.projection, (h.bound x y hxy).2] at y as ⟨E, _, hyE⟩
     exact ⟨y, hyj, (limit.commute_l h hxy hxB hyE).symm ▸ hyE⟩
   obtain_dep ⟨z, _, hzω⟩ := hω.1.1
-  obtain_dep ⟨B₀, hB₀, _⟩ := hf.2.1 z hzω
-  obtain ⟨x₀, hx₀⟩ := (limit.range B₀).mp hB₀
-  obtain_dep ⟨i₀, hi₀, hx₀i⟩ := h.index.2.1 x₀ (limit.projection.bound_l hx₀).1
-  let ρ : Env M 6 := ⟨Fin.cases J (Fin.cases p (Fin.cases q (Fin.cases f (Fin.cases L (fun _ => i₀))))), fun _ => f⟩
+  chaseₛ [hf] at z as ⟨B₀, hB₀, _⟩
+  obtainₛ x₀ from (limit.range B₀).mp hB₀
+  chaseₛ [h.index, (limit.projection.bound_l hx₀).1] at x₀ as ⟨i₀, hi₀, hx₀i⟩
+  let ρ := envₛ[J, p, q, f, L, i₀]
   let φ : UnarySchema 6 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry_m (.bound 7) .newest (.bound 6)) (Formula.forallMem (.bound 1)
-      (.forallE (.imp (rd_entry_m (.bound 1) .newest (.bound 7)) (.existsE
-        (.conj (rd_entry_m .newest (.bound 3) (.bound 6)) (rd_entry_m .newest (.bound 1) (.bound 7)))))))) }
+    code := closedₛ set! (x y z u v w a) ⟪∃ r ∈ y, ⌜rd_entry_m⌝ₚ(a, r, w) ∧ ∀ s ∈ x, ∀ t,
+      ⌜rd_entry_m⌝ₚ(s, t, v) → ∃ b, ⌜rd_entry_m⌝ₚ(b, r, z) ∧ ⌜rd_entry_m⌝ₚ(b, t, u)⟫ }
   have sat n : φ.denote ρ n ↔ ∃ i, M.mem i J ∧ Rd_entry_d i₀ i L ∧
       ∀ j, M.mem j n → ∀ B, Rd_entry_d j B f → ∃ x, Rd_entry_d x i p ∧ Rd_entry_d x B q := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -867,9 +862,9 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
     · exact fun e he => (sat e).mpr ⟨i₀, hi₀, h.order.refl i₀ hi₀, fun j hj => (he j hj).elim⟩
     · intro n hn ih m hs
       obtain_dep ⟨i, hi, h₀i, bound⟩ := (sat n).mp ih
-      obtain_dep ⟨B, hB, hnB⟩ := hf.2.1 n hn
+      chaseₛ [hf] at n as ⟨B, hB, hnB⟩
       obtain_dep ⟨x, hxB⟩ := (limit.range B).mp hB
-      obtain_dep ⟨j, hj, hxj⟩ := h.index.2.1 x (limit.projection.bound_l hxB).1
+      chaseₛ [h.index, (limit.projection.bound_l hxB).1] at x as ⟨j, hj, hxj⟩
       obtain_dep ⟨k, hk, hik, hjk⟩ := h.order.directed i j hi hj
       refine (sat m).mpr ⟨k, hk, by balance [h.order.trans] , fun a ha E haE => ?_⟩
       rcases (hs a).mp ha with ha | ha
@@ -886,7 +881,7 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
     intro j hj
     classical
     by_cases hjb : M.mem j b
-    · obtain_dep ⟨B, _, hjB⟩ := hf.2.1 j hj
+    · chaseₛ [hf] at j as ⟨B, _, hjB⟩
       obtain_dep ⟨x, hxi, hxB⟩ := bound j hjb B hjB
       exact ⟨x, ⟨(stage.2.1 x).mpr ⟨(h.index.bound_l hxi).1, hxi⟩, Or.inl ⟨hjb, B, hjB, hxB⟩⟩⟩
     · exact ⟨w, ⟨hwX, Or.inr ⟨hjb, rfl⟩⟩⟩
@@ -903,7 +898,7 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
     · rfl
   refine_pack ⟨i, c, X, S, a, stage, by balance [fn0_of_function_l] , fun j y B hj hy hjB => ?_⟩
   rcases (((select j y).mp hy).2).2 with ⟨_, E, hjE, hyE⟩ | ⟨hn, _⟩
-  · exact hf.2.2 j (hω.transitive (ZF.modelsKP hZF) b hb j hj) E (hf.bound_l hjE).2 B (hf.bound_l hjB).2 hjE hjB ▸ hyE
+  · balance [hf.2.2]
   · exact (hn hj).elim
 
 end YesMetaZFC.SetTheory.Internal
@@ -924,16 +919,15 @@ theoremₛ smdl_pull_l {X Y f} (hX : ∃ x, M.mem x X)
       ∀ x y u v, Rd_entry_d x u f → Rd_entry_d y v f → (Rd_entry_d x y S ↔ Rd_entry_d u v R) := by
   let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push R
   let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.conj (rd_entry_m (.bound 3) (.bound 1) (.bound 5))
-      (.conj (rd_entry_m (.bound 2) .newest (.bound 5)) (rd_entry_m (.bound 1) .newest (.bound 4))))) }
+    code := closedₛ set! (w x z u) ⟪∃ v y, ⌜rd_entry_m⌝ₚ(x, v, u) ∧ ⌜rd_entry_m⌝ₚ(w, y, u) ∧
+      ⌜rd_entry_m⌝ₚ(v, y, z)⟫ }
   have sat x y : φ.denote ρ x y ↔ ∃ u v, Rd_entry_d x u f ∧ Rd_entry_d y v f ∧ Rd_entry_d u v R := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
   obtain_dep ⟨c, S, hm, spec⟩ := smdl_exists_l I hZF φ ρ hX
   refine ⟨c, S, hm, fun x y u v hx hy => ((spec x y).trans
     (and_congr_right fun _ => and_congr_right fun _ => sat x y)).trans ?_⟩
-  exact ⟨fun ⟨_, _, a, b, ha, hb, hr⟩ => hf.1.2 x a u ha hx ▸ hf.1.2 y b v hb hy ▸ hr,
-    fun hr => ⟨hf.input_mem_of_pairMember hx, hf.input_mem_of_pairMember hy, u, v, hx, hy, hr⟩⟩
+  chaseₛ
 
 theoremₛ di_relation_change_l {J L A p T R q C V c W}
     (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V) (hm : Smdl_d I c C W) :
@@ -948,28 +942,28 @@ theoremₛ di_relation_change_l {J L A p T R q C V c W}
     · rintro ⟨_, _, _, E', H', _, _, he', hh', hr⟩
       exact (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 x E' E he' he ▸
         (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 y H' H hh' hh ▸ hr
-    · exact fun hr => ⟨(h.index.bound_l hx).1, (h.index.bound_l hy).1, i, E, H, hx, hy, he, hh, hr⟩
+    · balance [h.index.bound_l]
   have system : Di_system_d J L A p T S := { h with
     locality := fun x y hxy => by
       obtain_dep ⟨_, _, ht⟩ := (spec x y).mp hxy
       balance via [ht]
     relation := fun x y i u v k hx hy hu hv hxu hyv => by
-      obtain_dep ⟨E, _, he⟩ := limit.projection.2.1 x (h.index.bound_l hx).1
-      obtain_dep ⟨H, _, hh⟩ := limit.projection.2.1 y (h.index.bound_l hy).1
-      obtain_dep ⟨E', _, he'⟩ := limit.projection.2.1 u (h.index.bound_l hu).1
-      obtain_dep ⟨H', _, hh'⟩ := limit.projection.2.1 v (h.index.bound_l hv).1
-      have eqE := limit.commute_l h hxu he he'
-      have eqH := limit.commute_l h hyv hh hh'
+      chaseₛ [limit.projection, (h.index.bound_l hx).1] at x as ⟨E, _, he⟩
+      chaseₛ [limit.projection, (h.index.bound_l hy).1] at y as ⟨H, _, hh⟩
+      chaseₛ [limit.projection, (h.index.bound_l hu).1] at u as ⟨E', _, he'⟩
+      chaseₛ [limit.projection, (h.index.bound_l hv).1] at v as ⟨H', _, hh'⟩
+      haveₛ eqE := limit.commute_l via [he]
+      haveₛ eqH := limit.commute_l via [hh]
       subst E' H'
-      exact (read x y i E H hx hy he hh).trans (read u v k E H hu hv he' hh').symm }
+      balance [read] }
   refine ⟨S, system, ⟨limit.projection, limit.range, limit.kernel, ?_, ?_, hm.2.2.1⟩, read⟩
   · intro x y E H he hh
     obtain_dep ⟨i, u, v, hu, hv, hxu, hyv⟩ := h.common_l (limit.projection.bound_l he).1 (limit.projection.bound_l hh).1
-    obtain_dep ⟨E', _, he'⟩ := limit.projection.2.1 u (h.index.bound_l hu).1
-    obtain_dep ⟨H', _, hh'⟩ := limit.projection.2.1 v (h.index.bound_l hv).1
-    have eqE := limit.commute_l h hxu he he'
-    have eqH := limit.commute_l h hyv hh hh'
-    exact eqE ▸ eqH ▸ (read u v i E' H' hu hv he' hh').symm.trans (system.rel_at_l hu hv hxu hyv).symm
+    chaseₛ [limit.projection, (h.index.bound_l hu).1] at u as ⟨E', _, he'⟩
+    chaseₛ [limit.projection, (h.index.bound_l hv).1] at v as ⟨H', _, hh'⟩
+    haveₛ eqE := limit.commute_l via [he]
+    haveₛ eqH := limit.commute_l via [hh]
+    balance [eqE, read, system.rel_at_l]
   · intro E H hEH
     balance [hm.2.2.2]
 

@@ -24,7 +24,7 @@ theoremₛ cartesian_graph (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ)
   ((PureCompletedStage.realizes hℳ).function .cartesianProduct (.cons a (.cons b .nil)) _).mpr rfl
 
 theoremₛ cartesian_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
-    (cartesian_product_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
+    (cartesian_product_spec vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (power 𝒩 (power 𝒩 (binUnion 𝒩 a b))) ∧
         ∃ left right, Mem 𝒩 left a ∧ Mem 𝒩 right b ∧ element = opair 𝒩 left right := by
@@ -33,7 +33,7 @@ theoremₛ cartesian_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩
   rfl
 
 theoremₛ mapping_collection_semantics (𝒩 a b output) :
-    (mapping_collection_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
+    (mapping_collection_spec vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (power 𝒩 (prod 𝒩 a b)) ∧
         𝒩.relInterp .isMapping (.cons element (.cons a (.cons b .nil))) := by
@@ -42,7 +42,7 @@ theoremₛ mapping_collection_semantics (𝒩 a b output) :
   rfl
 
 theoremₛ identity_semantics (𝒩 a output) :
-    (identity_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+    (identity_spec vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (prod 𝒩 a a) ∧
         ∃ input, Mem 𝒩 input a ∧ element = opair 𝒩 input input := by
@@ -51,7 +51,7 @@ theoremₛ identity_semantics (𝒩 a output) :
   rfl
 
 theoremₛ restriction_semantics (𝒩 a b output) :
-    (restriction_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
+    (restriction_spec vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element a ∧
         ∃ input value, Mem 𝒩 input b ∧ element = opair 𝒩 input value := by
@@ -65,9 +65,9 @@ theoremₛ cartesian_product (hℳ) :
   intro output b a
   apply ((PureCompletedStage.realizes hℳ).function .cartesianProduct (.cons a (.cons b .nil)) output).symm.trans
   apply (PureMappingSpecifications.cartesian_spec output a b _ _ _ (binary_union_value hℳ a b)
-    (power_value hℳ (binUnion (E hℳ).model a b))
-    (power_value hℳ (power (E hℳ).model (binUnion (E hℳ).model a b)))).trans
-  apply Iff.trans ?_ (cartesian_semantics (E hℳ).model a b output).symm
+    (power_value hℳ (fillₛ binUnion .. a b))
+    (power_value hℳ (power (E hℳ).model (fillₛ binUnion .. a b)))).trans
+  apply Iff.trans ?_ (fillₛ cartesian_semantics .. a b output).symm
   apply forall_congr'
   intro element
   apply iff_congr Iff.rfl
@@ -84,8 +84,8 @@ theoremₛ mapping_collection (hℳ) :
   intro output b a
   apply ((PureCompletedStage.realizes hℳ).function .mappingCollection (.cons a (.cons b .nil)) output).symm.trans
   apply (PureMappingSpecifications.mappingCollection_spec output a b _ _ (cartesian_graph hℳ a b)
-    (power_value hℳ (prod (E hℳ).model a b))).trans
-  apply Iff.trans ?_ (mapping_collection_semantics (E hℳ).model a b output).symm
+    (power_value hℳ (fillₛ prod .. a b))).trans
+  apply Iff.trans ?_ (fillₛ mapping_collection_semantics .. a b output).symm
   exact forall_congr' (fun element => iff_congr Iff.rfl
     (and_congr Iff.rfl (mapping_predicate hℳ element a b).symm))
 
@@ -95,7 +95,7 @@ theoremₛ identity (hℳ) :
   intro output a
   apply ((PureCompletedStage.realizes hℳ).function .identity (.cons a .nil) output).symm.trans
   apply (PureMappingOperations.identity_spec output a _ (cartesian_graph hℳ a a)).trans
-  apply Iff.trans ?_ (identity_semantics (E hℳ).model a output).symm
+  apply Iff.trans ?_ (fillₛ identity_semantics .. a output).symm
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun input => and_congr Iff.rfl (ordered_value hℳ input input element).symm))))
 
@@ -106,7 +106,7 @@ theoremₛ restriction (hℳ) :
   intro _ _
   apply ((PureCompletedStage.realizes hℳ).function .restriction (.cons function (.cons subset .nil)) output).symm.trans
   apply (PureMappingOperations.restriction_correct output function subset).trans
-  apply Iff.trans ?_ (restriction_semantics (E hℳ).model function subset output).symm
+  apply Iff.trans ?_ (fillₛ restriction_semantics .. function subset output).symm
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun input => exists_congr (fun value =>
       and_congr Iff.rfl (ordered_value hℳ input value element).symm)))))

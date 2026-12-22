@@ -60,8 +60,8 @@ theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
     row.power_mem row.ideal_mem row.power row.ideal row.normal raw
   obtain_dep ⟨f₀,fD,ff,_⟩ := il_const_member_l Z row.model row.transitive row.kp row.kappa_mem row.kappa_mem row.kappa_mem
   obtain_dep ⟨F,o,π,B,T,rep,model⟩ := rp_family_model_l I Z ultra.base fD ff R
-  obtain_dep ⟨e,elem,rows⟩ := rs_constant_embedding_l Z hw row.transitive row.model row.theory row.uniform
-    row.kappa_mem row.power ultra rep model
+  obtain_dep ⟨e,elem,rows⟩ := fillₛ rs_constant_embedding_l via
+    [row.transitive, row.model, row.theory, row.uniform, row.kappa_mem, row.power]
   have pool f : M.mem f F ↔ Sfun_d D κ f := by
     refine (rep f).trans ⟨fun ⟨fd,h⟩ => sc_function_domain_l
       (row.theory.algebra_l I kp row.transitive row.model) fd h,
@@ -76,16 +76,16 @@ theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
   case value =>
     intro b bB
     obtain_dep ⟨f,fb⟩ := (model.map.range b).mp bB
-    have fF := model.map.projection.input_mem_of_pairMember fb
+    chaseₛ [model.map.projection] as fF : M.mem f F
     have sf := (pool f).mp fF
     obtain_dep ⟨y,_,fy⟩ := total f sf.1 sf
     refine ⟨y, fy.2.1, ⟨f,fF,fb,fy⟩, ?_⟩
     intro y' by₀
     obtain_dep ⟨g,_,gb,gy⟩ := by₀
-    exact (cmp fy gy).1.mpr ((kernel fb gb).mp rfl)
+    balance [cmp]
   have leg {f b y} (fb : Rd_entry_d f b π) (fy : Co_succ_eval0_d D Y κ j f y) : Rd_entry_d b y ν :=
-    (read b y).mpr ⟨model.map.projection.output_mem_of_pairMember fb,
-      ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,fy⟩⟩
+    (read b y).mpr ⟨by chaseₛ [model.map.projection] ,
+      ⟨f,by chaseₛ [model.map.projection] ,fb,fy⟩⟩
   have get {b y} (by₀ : Rd_entry_d b y ν) : ∃ f, Rd_entry_d f b π ∧ Co_succ_eval0_d D Y κ j f y := by
     balance via [((read b y).mp by₀).2]
   have bij : M.IsSetBijectionFromTo I ν B Y := by
@@ -93,10 +93,10 @@ theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
     · intro b v y by₀ vy
       obtain_dep ⟨f,fb,fy⟩ := get by₀
       obtain_dep ⟨g,gv,gy⟩ := get vy
-      exact (kernel fb gv).mpr ((cmp fy gy).1.mp rfl)
+      balance [kernel]
     · intro y yY
       obtain_dep ⟨f,_,fy⟩ := onto y yY
-      obtain_dep ⟨b,bB,fb⟩ := model.map.projection.2.2 f ((pool f).mpr fy.1)
+      chaseₛ [model.map.projection, ((pool f).mpr fy.1)] at f as ⟨b,bB,fb⟩
       exact ⟨b,bB,leg fb fy⟩
   have iso := smap_of_iso_l I Z hw model.code dst.1 bij (fun b v x y bx vy => by
     chaseₛ [model])
@@ -130,19 +130,19 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
   obtain_dep ⟨h,th,coord⟩ := co_ult_id_class_l Z hw row.transitive row.model row.kp row.kappa_mem row.theory
     row.limit row.power ultra norm null row.bounded arc
   obtain_dep ⟨ft,bd,onto,pool,hu,trace,family,model,map,rows⟩ := arc
-  obtain_dep ⟨u,uY,hu₀⟩ := iso.1.1.2.2 h (model.map.projection.output_mem_of_pairMember th)
+  chaseₛ [iso.1, (model.map.projection.output_mem_of_pairMember th)] at h as ⟨u,uY,hu₀⟩
   have move {b v x y} (bx : Rd_entry_d b x ν) (vy : Rd_entry_d v y ν) :
       Rd_entry_d b v T ↔ M.mem x y :=
     (iso.relation_l I Z hw model.code dst.1 bx vy).trans
       ⟨fun h => ((dst.2 x y).mp h).2.2,fun h => (dst.2 x y).mpr
-        ⟨iso.1.1.output_mem_of_pairMember bx,iso.1.1.output_mem_of_pairMember vy,h⟩⟩
+        ⟨by chaseₛ,by chaseₛ,h⟩⟩
   have seed : Rd_entry_d h κ ν := by
     have eq : u = κ := Z.1.eq_of_same_members u κ fun x => ⟨fun xu => by
       obtain_dep ⟨b,_,bx⟩ := bij.2 x (trY u uY x xu)
       obtain_dep ⟨a,aκ,ab⟩ := (coord.below b).mp ((move bx hu₀).mpr xu)
       exact jm.1.1.1.2 a a x (fix a aκ) ((comp.2 a x).mpr ⟨b,ab,bx⟩) ▸ aκ,fun xκ => by
       obtain_dep ⟨b,xb,bx⟩ := (comp.2 x x).mp (fix x xκ)
-      exact (move bx hu₀).mp ((coord.below b).mpr ⟨x,xκ,xb⟩)⟩
+      balance [move, coord.below]⟩
     exact eq ▸ hu₀
   let K : (smdl_structure_l I (R := R) row.model.1.2.1).Domain := ⟨κ,row.kappa_mem⟩
   have ext := rf_ext_mem_l I Z.1 row.transitive row.model
@@ -150,30 +150,30 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
     (rf_fun_mem_l I Z.1 row.transitive row.model row.kappa_mem).symm
   have rep {f} (ff : Sfun_d D κ f) : ∃ g, M.mem g F ∧ Rc_graph_d I D R t f g := by
     let f₀ : (smdl_structure_l I (R := R) row.model.1.2.1).Domain := ⟨f,ff.1⟩
-    obtain_dep ⟨C,fC⟩ := (rf_fun_native_l I row.model.1.2.1 row.kp.1 K f₀).mp (source.mp ff)
-    obtain_dep ⟨g,fg,eval⟩ := smdl_function_l Z row.model.1.2.1 row.kp.1 K C f₀ fC ft bd
-    have graph := (rc_graph_native_l I row.model.1.2.1 row.kp.1 ft fg f₀).mpr eval
+    obtain_dep ⟨C,fC⟩ := (fillₛ rf_fun_native_l .. row.kp.1 K f₀).mp (source.mp ff)
+    obtain_dep ⟨g,fg,eval⟩ := fillₛ smdl_function_l via [row.kp.1, fC]
+    have graph := (fillₛ rc_graph_native_l .. row.kp.1 ft fg f₀).mpr eval
     exact ⟨g,(family g).mpr ⟨fg,f,source.mp ff,graph⟩,graph⟩
   have evaluate {f g b x} (ff : Rf_fun_d I D R κ f) (fg : Rc_graph_d I D R t f g) (gb : Rd_entry_d g b π)
       (bx : Rd_entry_d b x ν) : Co_succ_eval0_d D Y κ j f x := by
-    obtain_dep ⟨v,vB,fv⟩ := map.1.1.2.2 f (ff.mem_l I)
+    chaseₛ [map.1, (ff.mem_l I)] at f as ⟨v,vB,fv⟩
     obtain_dep ⟨g',_,con,gv⟩ := ((rows f v).mp fv).2
-    obtain_dep ⟨Q,qY,vQ⟩ := iso.1.1.2.2 v vB
+    chaseₛ [iso.1] at v as ⟨Q,qY,vQ⟩
     have qx := rc_application_l Z hw row.model.1 ext row.theory K row.uniform ft bd pool hu family model dst.1 iso
       ff fg con th gb gv seed bx vQ
-    exact_pack ⟨source.mpr ff,iso.1.1.output_mem_of_pairMember bx,Q,qY,(comp.2 f Q).mpr ⟨v,fv,vQ⟩,
+    exact_pack ⟨source.mpr ff,by chaseₛ,Q,qY,(comp.2 f Q).mpr ⟨v,fv,vQ⟩,
       (rf_val_mem_l I Z.1 trY dst qY).mp qx⟩
   have unique {f x y} (fx : Co_succ_eval0_d D Y κ j f x) (fy : Co_succ_eval0_d D Y κ j f y) : x = y := by
     obtain_dep ⟨⟨_,C,cD,fn⟩,_,Q,_,fQ,kx⟩ := fx
     obtain_dep ⟨_,_,Q',_,fQ',ky⟩ := fy
-    obtain_dep ⟨W,_,cW⟩ := jm.1.1.2.2 C cD
+    chaseₛ [jm.1] at C as ⟨W,_,cW⟩
     have funQ := (jm.function_l Z hw row.transitive trY row.model dst κκ' cW fQ).mp fn
     exact (fn0_function_l kp funQ).1.2 κ x y kx ((jm.1.1.1.2 f Q' Q fQ' fQ) ▸ ky)
   have repr {f x} (fx : Co_succ_eval0_d D Y κ j f x) :
       ∃ g b, Rc_graph_d I D R t f g ∧ Rd_entry_d g b π ∧ Rd_entry_d b x ν := by
     obtain_dep ⟨g,gF,fg⟩ := rep fx.1
-    obtain_dep ⟨b,bB,gb⟩ := model.map.projection.2.2 g gF
-    obtain_dep ⟨y,_,by₀⟩ := iso.1.1.2.2 b bB
+    chaseₛ [model.map.projection] at g as ⟨b,bB,gb⟩
+    chaseₛ [iso.1] at b as ⟨y,_,by₀⟩
     exact ⟨g,b,fg,gb,(unique (evaluate (source.mp fx.1) fg gb by₀) fx) ▸ by₀⟩
   have pull (P Q : M.Domain → Prop)
       (same : ∀ s i, Rd_entry_d s i t → (P s ↔ Q i)) :
@@ -190,14 +190,14 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
       have iκ := ultra.base.bounds C ch i ic
       obtain_dep ⟨s,si⟩ := onto i ((row.model.2 i κ).mpr
         ⟨row.transitive κ row.kappa_mem i iκ,row.kappa_mem,iκ⟩)
-      exact (same s i si).mp (ps s ((val h cD si).mpr ic))
+      balance [same]
     · rintro ⟨C,ch,pr⟩
       obtain_dep ⟨V,h⟩ := rt_trace_exists_l I Z E t R C
       have vu := (trace V).mpr ⟨C,ch,h⟩
       have cD := ((row.power C).mp (ultra.admissible C ch)).1
       refine ⟨V,vu,fun s sv => ?_⟩
-      obtain_dep ⟨i,_,si⟩ := ft.2.1 s (hu.base.bounds V vu s sv)
-      exact (same s i si).mpr (pr i ((val h cD si).mp sv))
+      chaseₛ [ft, (hu.base.bounds V vu s sv)] at s as ⟨i,_,si⟩
+      balance [same]
   have entry {f g s i v} (fg : Rc_graph_d I D R t f g) (ff : Sfun_d D κ f) (si : Rd_entry_d s i t) :
       Rd_entry_d s v g ↔ Rd_entry_d i v f :=
     (fg s i v si).trans (rf_val_mem_l I Z.1 row.transitive row.model ff.1)
@@ -206,12 +206,12 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
   · intro x xY
     obtain_dep ⟨b,bB,bx⟩ := bij.2 x xY
     obtain_dep ⟨g,gb⟩ := (model.map.range b).mp bB
-    obtain_dep ⟨_,f,ff,fg⟩ := (family g).mp (model.map.projection.input_mem_of_pairMember gb)
-    exact ⟨f,ff.mem_l I,evaluate ff fg gb bx⟩
+    obtain_dep ⟨_,f,ff,fg⟩ := (family g).mp (by chaseₛ [model.map.projection])
+    balance [ff.mem_l]
   · intro f _ g _ x _ y _ fx gy
     obtain_dep ⟨g₀,b,fg,gb,bx⟩ := repr fx
     obtain_dep ⟨g₁,v,gg,gv,vy⟩ := repr gy
-    have eq : x = y ↔ b = v := by chaseₛ
+    chaseₛ as eq : x = y ↔ b = v
     refine ⟨eq.trans ((rp_kernel_l I Z.1 hu.base model.map gb gv).trans ?_),
       (move bx vy).symm.trans ((model.relation g₀ g₁ b v gb gv).trans ?_)⟩
     · apply pull
@@ -224,13 +224,13 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
         and_congr (entry fg fx.1 si) (and_congr (entry gg gy.1 si) Iff.rfl)
   · intro x xD f _ y _ ff fx xy
     obtain_dep ⟨g,gF,fg⟩ := rep ff
-    obtain_dep ⟨b,bB,gb⟩ := model.map.projection.2.2 g gF
+    chaseₛ [model.map.projection] at g as ⟨b,bB,gb⟩
     obtain_dep ⟨v,ev⟩ := (comp.2 x y).mp xy
     obtain_dep ⟨_,g',_,con,gv⟩ := (rows x v).mp ev.1
     have eq : b = v := (rp_kernel_l I Z.1 hu.base model.map gb gv).mpr ⟨E,hu.base.top,fun s se => by
-      obtain_dep ⟨i,_,si⟩ := ft.2.1 s se
+      chaseₛ [ft] at s as ⟨i,_,si⟩
       have iκ := ((row.model.2 i κ).mp (bd s i si)).2.2
       exact ⟨x,xD,(entry fg ff si).mpr (fx i iκ),con s se⟩⟩
-    exact evaluate (source.mp ff) fg gb (eq.symm ▸ ev.2)
+    balance [evaluate]
 
 end YesMetaZFC.SetTheory.Pmax

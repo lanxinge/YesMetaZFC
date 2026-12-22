@@ -18,7 +18,7 @@ theoremₛ Mc_iso_d.source_ext_l (k : M.Models KP) {H X F} (h : Mc_iso_d H X F)
     obtain_dep ⟨p, pz⟩ := h.onto z hz
     exact (h.member p a z x pz ax).symm.trans
       ((same p (h.function.bound_l pz).1).trans (h.member p b z y pz by')))
-  exact h.injective a b x ax (eq.symm ▸ by')
+  balance [h.injective]
 
 theoremₛ Mc_map_d.image_l (k) (l : N.Models KP) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)

@@ -14,12 +14,12 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 原子的目标形状；关系符号编号来自当前类型安全内核。 -/
-noncomputable def atom (tag : Nat) (children : List Tree) : Tree :=
+noncomputable defₛ atom (tag : Nat) (children : List Tree) : Tree :=
   if tag = 2 then .node 2 (leaf RelationSymbol.membership.ctorIdx :: children)
   else if tag = 11 then .node 2 (leaf RelationSymbol.subset.ctorIdx :: children)
   else .node tag children
 
-noncomputable def run (input : Tree) : Option Tree :=
+noncomputable defₛ run (input : Tree) : Option Tree :=
   match input with
   | .node k xs =>
     match k with
@@ -36,36 +36,36 @@ noncomputable def run (input : Tree) : Option Tree :=
     | _ => none
 termination_by structural input
 
-noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable defₛ node {n} (tag) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
 
-noncomputable def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
+noncomputable defₛ rawNode {n} (tag) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
 
-noncomputable def atomExpr {n : Nat} (tag : Nat) (fields : Expr n) : Expr n :=
+noncomputable defₛ atomExpr {n} (tag) (fields : Expr n) : Expr n :=
   if tag = 2 then rawNode 2 (.succ (.pair (.literal 1) (.pair (node RelationSymbol.membership.ctorIdx []) fields)))
   else if tag = 11 then rawNode 2 (.succ (.pair (.literal 1) (.pair (node RelationSymbol.subset.ctorIdx []) fields)))
   else rawNode tag fields
 
-@[simp] theoremₛ atom_value (tag : Nat) (children : List Tree) :
+@[simp] theoremₛ atom_value (tag children) :
     treeValue (atom tag children) = (atomExpr tag (.var (0 : Fin 1))).eval
       (fun _ => listValue (children.map treeValue)) := by
   by_cases h2 : tag = 2
   · simp [atom, atomExpr, h2, rawNode, node, Expr.eval, listValue, nodeValue, leaf]
   · by_cases h11 : tag = 11 <;> simp [atom, atomExpr, h2, h11, rawNode, node, Expr.eval, listValue, nodeValue, leaf]
 
-noncomputable def constantRule (tag : Nat) : Rule where
+noncomputable defₛ constantRule (tag) : Rule where
   arity := 0
   head := node 0 [node tag [] , node tag []]
 
-noncomputable def atomRule (tag : Nat) : Rule where
+noncomputable defₛ atomRule (tag) : Rule where
   arity := 1
   head := node 0 [rawNode tag (.var 0), atomExpr tag (.var 0)]
 
-noncomputable def unaryRule (tag : Nat) : Rule where
+noncomputable defₛ unaryRule (tag) : Rule where
   arity := 2
   head := node 0 [node tag [.var 0] , node tag [.var 1]]
   premises := [node 0 [.var 0, .var 1]]
 
-noncomputable def binaryRule (tag : Nat) : Rule where
+noncomputable defₛ binaryRule (tag) : Rule where
   arity := 4
   head := node 0 [node tag [.var 0, .var 1] , node tag [.var 2, .var 3]]
   premises := [node 0 [.var 0, .var 2] , node 0 [.var 1, .var 3]]
@@ -91,7 +91,7 @@ theoremₛ accept_rule (rule h) (values : Fin rule.arity → Nat)
       rw [List.isEmpty_iff.mp hg]
       exact nofun) hPremises
 
-noncomputable def condition {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [input, output])
 
 @[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
@@ -101,9 +101,9 @@ noncomputable def condition {bound free : SetContext} (input output : SetTerm bo
   simp [condition]
 
 noncomputable def template : FormulaTemplate.Binary where
-  body := condition (.fvar .here) (.fvar (.there .here))
+  body := condition vₘ[.here] vₘ[.there .here]
 
-@[simp] theoremₛ template_apply {bound free} (input output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (input output) :
     template input output = condition input output := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]

@@ -11,7 +11,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 
 theoremₛ membership_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (left right : SetTerm bound free) :
-    (Formula.rel RelationSymbol.membership (.cons left (.cons right .nil))).satisfies env ↔ mem 𝒩 (left.eval env) (right.eval env) := Iff.rfl
+    (Formula.rel RelationSymbol.membership 𝒂ₘ(left, right)).satisfies env ↔ mem 𝒩 (left.eval env) (right.eval env) := Iff.rfl
 
 theoremₛ signed_satisfies .. (env)
     (truth : SetFormula bound free) (code : SetTerm bound free) :
@@ -39,7 +39,7 @@ theoremₛ forallNatural_satisfies .. (env body) :
 /-- 对任意有限自由上下文统一关闭并重新开放，不按元数重复全称消去。 -/
 theoremₛ source_complete {free} (body : SetOpenFormula free)
     (h : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory →
-      ∀ env : Env 𝒩 [] free, body.satisfies env) : Derives intrinsic_zfc_theory [] body := by
+      ∀ env : Env 𝒩 [] free, body.satisfies env) : ⊢ₘ[intrinsic_zfc_theory] body := by
   apply Metatheory.Derives.forall_close_open
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

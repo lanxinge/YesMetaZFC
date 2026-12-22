@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def L_d (x : M.Domain) : Prop := ∃ a Y, J_d a Y ∧ M.mem x Y
+noncomputable defₛ L_d (x : M.Domain) : Prop := ∃ a Y, J_d a Y ∧ M.mem x Y
 
 variable (hKP : M.Models KP) in
 set_predicate L0_fields_d / l0_m (T x) in M using hKP, hKP.1 satisfies l0_read_l :=
@@ -29,7 +29,7 @@ theoremₛ l0_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (T x) :
   exact ⟨fun ⟨a, ha, Y, hY, ho, hx, h⟩ => ⟨a, Y, ha, hY, ho, hx, h⟩,
     fun ⟨a, Y, ha, hY, ho, hx, h⟩ => ⟨a, ha, Y, hY, ho, hx, h⟩⟩
 
-theoremₛ l_witness_l (hE : Extensional M) (x : M.Domain) : L_d x ↔ ∃ T, L0_d T x := by
+theoremₛ l_witness_l (hE : Extensional M) (x) : L_d x ↔ ∃ T, L0_d T x := by
   constructor
   · rintro ⟨a, Y, ha, hx⟩
     obtain_dep ⟨T, A, F, hf, hA, hF⟩ := (rc_value_sat_l hE jh_op_s (jh_env_l a) a Y).mp ha.2
@@ -78,7 +78,7 @@ theoremₛ l_bound_witness_l (hM) (B : M.Domain) :
 theoremₛ l_bound_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) :
     ∃ a Y, J_d a Y ∧ M.MemberSubset X Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨B, hB⟩ := KP.s1_collection_l hKP l_s (jh_env_l X) X
+  obtainₛ B from KP.s1_collection_l hKP l_s (jh_env_l X) X
     (fun x h => ⟨x, (l_s_sat_l hKP _ x x).mpr (hx x h)⟩)
   obtain_dep ⟨a, Y, ha, hb⟩ := l_bound_witness_l hM B
   refine ⟨a, Y, ha, fun x hx => ?_⟩

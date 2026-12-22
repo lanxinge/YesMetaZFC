@@ -52,7 +52,7 @@ theoremₛ co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H'}
     fun h => by
       have hi := (a'.filter_index i U h).1
       exact ((same i hi).filter U).mpr h⟩)
-  exact ⟨eT,eQ,eG,eH⟩
+  balance via []
 
 /-- 共同前缀逐行相同，较短的末行若是真初段便会使另一条历史的末高度严格增加。
     因而长度、模型表、箭头表、滤子表及两个指定末箭头全部相同。 -/

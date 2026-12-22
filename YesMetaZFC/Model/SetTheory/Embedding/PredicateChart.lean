@@ -57,6 +57,6 @@ theoremₛ Sft_copy_d.read_l (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I�
   obtain_dep ⟨c,_,R,_,d,_,S,_,left,right,_,_,_,_,_,_,_,_,check⟩ := h
   have src := (spred0_iff_l K).mp left
   have dst := (spred0_iff_l K).mp right
-  exact ⟨c,R,d,S,src,dst,check.read_l Z hw prod ops codes src.1 dst.1⟩
+  exact ⟨c,R,d,S,src,dst,(fillₛ check.read_l via [src.1, dst.1])⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -14,9 +14,9 @@ set_option autoImplicit false
 theoremₛ minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : OpenFormula signature_m (.num :: Δ)) :
-    Derives T Γ (.imp (φ.existsFreeTop sort_m.num)
+    Γ ⊢ₘ[T] (.imp (φ.existsFreeTop sort_m.num)
       ((Logic.Arithmetic.Minimum.candidate_m φ
-        (lt_m (.fvar .here) (.fvar (.there .here)))).existsFreeTop sort_m.num)) := by
+        (lt_m vₘ[.here] vₘ[.there .here])).existsFreeTop sort_m.num)) := by
   apply Derives.theory_weaken hZ₂
   apply Completeness.derives_m
   intro ℳ hℳ η
@@ -27,7 +27,7 @@ theoremₛ minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m
 theoremₛ bound_m {T : Theory signature_m} (hZ₂)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
-    Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
+    Γ ⊢ₘ[T] ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
       (Logic.Arithmetic.FiniteRange.bound_m φ lt_m)).instantiateFreeTop n) := by
   apply Derives.theory_weaken hZ₂
   apply Completeness.derives_m

@@ -21,11 +21,11 @@ theoremₛ partial_image_l (Z : M.Models ZF) {A B R κ} (ok : M.IsOrdinal κ)
   obtainₛ D,read := ⟪x ∈ A | ∃ y ∈ B, ⟨x,y⟩[_] ∈ R⟫ using I
   obtainₛ (point) f,fn,edge := ⟪x ∈ D ↦ y ∈ B | y ∈ B ∧ ⟨x,y⟩[_] ∈ R⟫ using I
   case unique =>
-    chaseₛ
+    balance via []
   obtainₛ _,inc := ⟪D ↪ A⟫ using I via (fun x h => ((read x).mp h).1)
   obtain_dep ⟨_,inj⟩ := small
   apply ordinal_image_bound_l I Z ok (exists_compositionInjection Z I inc inj) fn
   intro y yb
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.ZF

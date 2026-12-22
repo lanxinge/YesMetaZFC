@@ -20,8 +20,8 @@ theoremₛ cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC :
     {p} (hp : M.mem p B) (hz : p ≠ z) :
     Forces_d M B R z (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) p := by
   let hZF := ZFC.models_zf_l hZFC
-  let χ : Formula 1 3 := cohen_m (.bound 2) (.bound 0) (.bound 1)
-  let ψ : Formula 1 2 := ccc_exists_m (.bound 0) (.bound 1)
+  let χ := set! (Q D κ) ⟪⌜cohen_m⌝ₚ(κ, Q, D)⟫
+  let ψ := set! (B R) ⟪⌜ccc_exists_m⌝ₚ(B, R)⟫
   let j : Fin 2 → Term 3 := fun i => .bound i.castSucc
   let φ : Formula 1 3 := .imp χ (ψ.bind j)
   have hχ : χ.FreeClosed := cohen_m_freeClosed _ _ _ rfl rfl rfl
@@ -41,12 +41,11 @@ theoremₛ cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC :
     intro v
     cases v with
     | free _ => exact hκ
-    | bound i => exact Fin.cases h.1.1 (Fin.cases h.1.2.1 (fun _ => hκ)) i
+    | bound i => revert i; rowₛ [h.1.1, h.1.2.1]
   have hc := forces_mp_l hZF.1 (forces_regular_l O hZF χ ρ hn).1
     (forces_regular_l O hZF (ψ.bind j) ρ hn) hp hz
     (forces_valid_l O hZFC φ hφ valid ρ (fun i => hn (.bound i)) hp hz) (h.2.2.1 p hp hz)
-  exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A T)
-    (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p).mp ((forces_bind_l hZF.1 ψ j ρ p).mp hc)
+  exact (forces_env_l hZF.1 ψ hψ _ (ord_env_l M A T) (by rowₛ) p).mp ((forces_bind_l hZF.1 ψ j ρ p).mp hc)
 
 /-- 现有 Cohen 原公式规则满足真实 CCC 名称后继规格。 -/
 theoremₛ cohen_rule_ccc_l (hZFC) (ρ : Env M 1) :
@@ -56,7 +55,7 @@ theoremₛ cohen_rule_ccc_l (hZFC) (ρ : Env M 1) :
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro δ F H e D V hs _ hc
   obtain_dep ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D V).mp hc
-  have hStage := hs.stages α B R hB hR
+  haveₛ hStage := hs.stages via []
   obtain_dep ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hStage.base (ρ.bound 0)
   have he := hu k hk
   have hkn : Name_d M B k := he.symm ▸ hkn
@@ -73,8 +72,8 @@ theoremₛ cohen_iteration_ccc_l (hZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal 
         (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
+  letₛ e := ⟪∅[M]⟫
   obtain_dep ⟨F, H, h, hc⟩ := fillₛ row_iteration_ccc_exists_l via [cohen_rule_l hZF hω false ρ, cohen_rule_ccc_l hZFC ρ]
   balance via []
 

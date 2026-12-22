@@ -18,11 +18,7 @@ theoremₛ finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
     (hne : ∃ i, M.mem i D) : ∃ m, M.mem m D ∧ ∀ i, M.mem i D → M.mem i m ∨ i = m := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
   let φ : UnarySchema 1 := {
-    code := closedₛ .imp (Formula.subset .newest (.bound 1))
-      (.disj (.forallE (.neg (.mem .newest (.bound 1))))
-        (.existsE (.conj (.mem .newest (.bound 1))
-          (Formula.forallMem (.bound 1) (.disj (.mem .newest (.bound 1))
-            (Formula.extensionalEq .newest (.bound 1))))))) }
+    code := closedₛ set! (x y) ⟪x ⊆ y → (∀ z, z ∉ x) ∨ ∃ z, z ∈ x ∧ ∀ u ∈ x, u ∈ z ∨ u = z⟫ }
   have hφ X : φ.denote ρ X ↔ M.MemberSubset X α →
       (∀ i, ¬ M.mem i X) ∨ ∃ m, M.mem m X ∧ ∀ i, M.mem i X → M.mem i m ∨ i = m := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
@@ -60,7 +56,7 @@ theoremₛ finite_union_bound_l (hZF) {ω δ σ D} (hω)
     obtain_dep ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
     exact ⟨α, hα, fun i hi => (hmax i hi).elim
       (fun him => (hδ.mem hα).transitive m hmα i him) (fun he => he ▸ hmα)⟩
-  · obtain ⟨α, hα⟩ := hne
+  · obtainₛ α from hne
     exact ⟨α, hα, fun i hi => False.elim (he ⟨i, hi⟩)⟩
 
 /-- 内部有限的自然数集严格界于同一个自然数。 -/

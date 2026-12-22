@@ -57,8 +57,8 @@ theoremₛ ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsR
       (N).mem (ft_class_l Z order generic s) W ∧ (N).mem B W ∧ (N).mem F W ∧
       (N).TransitiveSet B ∧ Mc_iso_d (ft_class_l Z order generic s) B F := by
   have limit := regular.isLimitOrdinal
-  obtain_dep ⟨rankW, transW, nw, modelW⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hT
+  obtain_dep ⟨rankW, transW, nw, modelW⟩ := fillₛ ft_inacc_rank_model_l via []
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := fillₛ ft_generic_support_l via []
   obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   obtain_dep ⟨t, imageT⟩ := ft_image_total_l Z order generic T
   have htW : (N).mem t W := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) imageT hW).mpr hT
@@ -66,7 +66,7 @@ theoremₛ ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsR
     intro p hp
     obtain_dep ⟨x, hx, image⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed p).mp hp
     exact (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) image imageT).mpr hx
-  have hsW := v_subset_mem_l NI rankW htW subset
+  haveₛ hsW := v_subset_mem_l via []
   let K := rt_model_l W nw
   let S : K.Domain := ⟨ft_class_l Z order generic s, hsW⟩
   have ext : Mc_ext_d (M := K) S := by
@@ -78,7 +78,7 @@ theoremₛ ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsR
   have transB' : (N).TransitiveSet B.val := fun x hx y hy =>
     transB ⟨x, transW B.val B.property x hx⟩ hx
       ⟨y, by balance [transW, B.val, B.property]⟩ hy
-  have iso' := gc_iso_up_l NZ.1 transW nw S B F iso
+  haveₛ iso' := gc_iso_up_l via [NZ.1, iso]
   exact_pack ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
 
 /-- 同一实际图给出全体地面副本，并穷尽每个副本的全部前驱。 -/
@@ -90,7 +90,7 @@ theoremₛ ft_ground_transitive_cover_l (above regular strong)
     (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
   obtain_dep ⟨s,B,F,seed,_,hB,hF,trans,iso⟩ :=
-    ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
+    (fillₛ ft_ground_transitive_collapse_l via [])
   exact_pack ⟨B, F, hB, hF, trans, by balance [ft_seed_iso_copy_l, Ft_carrier_d.refines_l]⟩
 
 /-- 每个地面 x∈Vm 都有目标秩模型内的真实副本及穷尽全部前驱的同一图。 -/
@@ -108,7 +108,7 @@ theoremₛ ft_ground_cover_l (above regular strong)
   obtain_dep ⟨B, F, hBW, hFW, _, total, _, predecessors⟩ :=
     (fillₛ ft_ground_transitive_cover_l via [ZF.v_mem_l I Z rankT rank hβ, v_transitive_l I rankT])
   obtain_dep ⟨q, hqB, copy⟩ := total x hxT
-  have transW := (ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW).2.1
+  have transW := (fillₛ ft_inacc_rank_model_l via []).2.1
   exact_pack ⟨F, q, hFW, transW B hBW q hqB, copy, predecessors⟩
 
 end YesMetaZFC.SetTheory.Stationary

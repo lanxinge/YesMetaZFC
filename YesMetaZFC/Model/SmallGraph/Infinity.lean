@@ -42,10 +42,10 @@ noncomputable def omega_graph : WF_graph.{u} where
 namespace SG_set
 
 noncomputable def omega : SG_set.{u} := mk omega_graph
-noncomputable def omega_piece (a : List PUnit.{u+1}) : SG_set.{u} := mk (omega_graph.at_node (some a))
+noncomputable defₛ omega_piece (a : List PUnit.{u+1}) : SG_set.{u} := mk (omega_graph.at_node (some a))
 
 /-- 有限节点的成员恰好是更短的节点所表示的集合。 -/
-theoremₛ omega_piece_mem (a : List PUnit.{u+1}) (z : SG_set.{u}) :
+theoremₛ omega_piece_mem (a) (z : SG_set.{u}) :
     z ∈ omega_piece a ↔ ∃ b, b.length < a.length ∧ z = omega_piece b := by
   refine (mem_mk (omega_graph.at_node (some a)) z).trans ?_
   constructor

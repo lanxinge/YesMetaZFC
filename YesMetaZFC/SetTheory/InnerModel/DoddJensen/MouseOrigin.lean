@@ -52,7 +52,7 @@ theoremₛ comp_l {d B W g r} (h : Dj_origin_d k ω b Y V ρ q s)
   obtain ⟨rfl, rfl⟩ := spred_unique_l I Z.1 sy sy'
   obtain_dep ⟨j, hj, read⟩ := spred_s1_comp_l I Z hf hg
   have move {x y z} (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z g) :=
-    (read x z).mpr ⟨hf.inject.1.input_mem_of_pairMember xy, y, xy, yz⟩
+    (read x z).mpr ⟨by chaseₛ, y, xy, yz⟩
   exact ⟨a, X, U, p, j, code, st, ux, gen, ⟨c, R, l, T, sx, sb, hj⟩, move ab bd, move pq qr,
     fun i hi => move (fixed i hi) (fix i hi)⟩
 
@@ -70,22 +70,22 @@ theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
   have seeds y : M.mem y T ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y f := by
     refine (seed y).trans ⟨?_, ?_⟩
     · rintro (hi | rfl)
-      · exact ⟨y, (ins y).mpr (.inl hi), fix y hi⟩
+      · balance via []
       · exact ⟨p, (ins p).mpr (.inr rfl), pq⟩
     · rintro ⟨x, xd, xy⟩
       rcases (ins x).mp xd with hi | rfl
       · exact .inl (hf.inject.1.1.2 x x y (fix x hi) xy ▸ hi)
       · exact .inr (hf.inject.1.1.2 _ y _ xy pq)
-  obtain_dep ⟨H', hh, image⟩ := old.image_l Z hw oa lx od ly og ord ob order sx sy hf seeds
+  obtain_dep ⟨H', hh, image⟩ := fillₛ old.image_l via [hf]
   obtain rfl := hull.unique_l k hh
   have g := hf.s0_l I
   obtain_dep ⟨C, F, range, iso, inv⟩ := g.range_collapse_l Z sx sy
   have eq : C = H := Z.1.eq_of_same_members _ _ fun y => (range y).trans
-    ((exists_congr fun _ => ⟨fun h => ⟨hf.inject.1.input_mem_of_pairMember h, h⟩, And.right⟩).trans (image y).symm)
+    ((exists_congr fun _ => ⟨fun h => ⟨by chaseₛ, h⟩, And.right⟩).trans (image y).symm)
   subst C
   refine ⟨a, X, U, F, code, ja_value_trans_l K lx, iso.function, iso.onto, iso.member, (inv a b).mpr ab, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨y, _, xy⟩ := hf.inject.1.2.2 x (ux x hx)
+    chaseₛ [hf.inject] at x as ⟨y, _, xy⟩
     exact ⟨y, (g.pred_l k sx sy xy).mp hx, (inv x y).mpr xy⟩
   · rintro ⟨y, hy, yx⟩
     exact (g.pred_l k sx sy ((inv x y).mp yx)).mpr hy
@@ -93,7 +93,7 @@ theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
 theoremₛ unique_l (hw dst h) (g : Dj_origin_d k ω b Y V ρ q t) : s = t := by
   have bounds : M.MemberSubset ρ Y ∧ M.mem q Y := by
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, _, _, _, j⟩, _, pq, fix⟩ := h
-    exact ⟨fun i hi => j.inject.1.output_mem_of_pairMember (fix i hi), j.inject.1.output_mem_of_pairMember pq⟩
+    exact ⟨fun i hi => by chaseₛ, by chaseₛ⟩
   obtain_dep ⟨a, oa, ly⟩ := dst.level
   obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly bounds.1 bounds.2
   exact (h.collapse_l Z hw dst ob order seed hull).unique_l K (g.collapse_l Z hw dst ob order seed hull)

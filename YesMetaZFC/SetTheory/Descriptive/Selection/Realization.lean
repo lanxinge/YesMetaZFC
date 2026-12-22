@@ -33,7 +33,7 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
   obtain_dep ⟨d,dd⟩ := yes
   obtain_dep ⟨g,inj⟩ := sm
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I Z inj (fun _ t => t) dd
-  let φ : UnarySchema 2 := {code := closedₛ dpc_hit_m (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ set! (q d p) ⟪⌜dpc_hit_m⌝ₚ(p, d, q)⟫}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
   have sat p d q : φ.denote ((ρ.push p).push d) q ↔ Dpc_hit_d p d q := readₛ dpc_hit_sat_l ..
   obtain_dep ⟨f,fn,zero,step⟩ := dc.parameter_l I Z hw φ ρ fe pu (by
@@ -43,7 +43,7 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
   have inc := ZF.cc_increasing_of_successor_l I Z hw fn (by
     intro i j q r ij iq jr
     obtain_dep ⟨a,_,ia⟩ := fe.2.2 i (fn.input_mem_of_pairMember iq)
-    exact ((sat q a r).mp (step i j q r ij iq jr a ia)).1)
+    exact ((sat q a r).mp (fillₛ step via [])).1)
   obtainₛ G,ran := ⟪ranₛ(f)⟫ via fn
   obtainₛ S,un := ⟪⋃G⟫
   have below {i q} (iq : Rd_entry_d i q f) : M.MemberSubset q S :=
@@ -65,7 +65,7 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
     rcases (hw.isOrdinal k).compare_eq_l Z.1 (fn.input_mem_of_pairMember iq)
         (fn.input_mem_of_pairMember jr) with eq | ij | ji
     · subst j
-      exact vq.2 _ xq _ (fn.1.2 _ _ _ jr iq ▸ yr)
+      balance [vq.2]
     · exact vr.2 _ (inc _ _ _ _ ij iq jr _ xq) _ yr
     · exact vq.2 _ xq _ (inc _ _ _ _ ji jr iq _ yr)
   · intro a ad
@@ -73,16 +73,16 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
     obtain_dep ⟨j,ij,jw⟩ := hw.1.2 _ iw
     obtain_dep ⟨q,_,iq⟩ := fn.2.2 _ iw
     obtain_dep ⟨r,_,jr⟩ := fn.2.2 _ jw
-    obtain_dep ⟨x,xr,xa⟩ := ((sat q a r).mp (step _ _ _ _ ij iq jr a (back _ _ ai))).2
-    exact ⟨x,below jr _ xr,xa⟩
+    obtain_dep ⟨x,xr,xa⟩ := ((sat q a r).mp (fillₛ step via [back _ _ ai])).2
+    balance via []
 
 theoremₛ Dpc_kernel_d.points_l (un : M.IsUnionOf X U) (x : M.Domain) :
     M.mem x X ↔ ∃ S, Dpc_select_d A R D S ∧ M.mem x S := by
   constructor
   · intro h
     obtain_dep ⟨p,pu,xp⟩ := (un x).mp h
-    obtain_dep ⟨S,ok,sub⟩ := hist.realize_l Z hw dc sm pool pu
-    exact ⟨S,ok,sub _ xp⟩
+    obtain_dep ⟨S,ok,sub⟩ := fillₛ hist.realize_l via []
+    balance via []
   · rintro ⟨S,ok,xs⟩
     obtain_dep ⟨o,op,empty⟩ := pool.1
     obtain_dep ⟨p,pp,ps,_,xp⟩ := ok.extend_l pool op (fun _ h => (empty _ h h).elim) xs

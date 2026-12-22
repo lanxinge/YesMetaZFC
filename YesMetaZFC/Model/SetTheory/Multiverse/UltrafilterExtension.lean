@@ -27,7 +27,7 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
   let S := ZFC.models_zf_l Z
   let K := ZF.modelsKP S
   let I := kp_pair_l K
-  obtainₛ P, hP := ⟪𝒫(D)⟫
+  letₛ P := ⟪𝒫(D)⟫
   obtain_dep ⟨α,e,ord,ef,eo⟩ := ZFC.ordinal_enum_l Z I P
   let ρ : Env M 3 := ⟨fun i => [D,F,e].get i,fun _ => D⟩
   let ψ : BinarySchema 3 := {
@@ -36,16 +36,15 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
   have restricted {s t i : M.Domain} (hs : M.IsTransfiniteSequence I s)
       (hi : M.IsOrdinal i) (r : M.IsRestrictionOf I t s i)
       (sub : ∀ j, M.mem j i → ∃ x, M.PairMember I j x s) : M.IsSequenceOfLength I t i := by
-    obtain_dep ⟨a,ha⟩ := hs
+    obtainₛ a from hs
     refine ⟨hi,⟨r.1,fun j x y jx jy => ha.2.1.2 j x y ((r.2 j x).mp jx).2 ((r.2 j y).mp jy).2⟩,?_⟩
     exact fun j => ⟨fun hj => (sub j hj).imp fun x jx => (r.2 j x).mpr ⟨hj,jx⟩,
       fun ⟨x,jx⟩ => ((r.2 j x).mp jx).1⟩
   have union {γ s : M.Domain} (hs : M.IsRecursiveSequence I (ψ.denote ρ) s γ) :
       ∃ G, Uf_upper_d I D F s G ∧ ∀ x, M.mem x G ↔
         M.mem x F ∨ ∃ i H, M.PairMember I i H s ∧ M.mem x H := by
-    obtainₛ R, hR := ⟪ranₛ(s)⟫ via hs.1.2
-    obtainₛ B, hB := ⟪⋃R⟫
-    obtainₛ G, hG := ⟪F ∪ B⟫
+    letₛ R := ⟪ranₛ(s)⟫ via hs.1.2
+    letₛ G := ⟪F ∪ (⋃R as B)⟫
     have entry x : M.mem x G ↔ M.mem x F ∨ ∃ i H, M.PairMember I i H s ∧ M.mem x H :=
       (hG x).trans (or_congr Iff.rfl ((hB x).trans
         ⟨fun ⟨H,hH,h⟩ => ((hR H).mp hH).elim fun i p => ⟨i,H,p,h⟩,
@@ -84,7 +83,7 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
         rcases hs.1.1.wellOrder.linear.compare i ((hs.1.2.2 i).mpr ⟨A,ia⟩)
           j ((hs.1.2.2 j).mpr ⟨B,jb⟩) with eq | lt | lt
         · have ij := Z.1.eq_of_same_members i j eq
-          exact use hB bG (hs.1.2.1.2 j A B (ij ▸ ia) jb ▸ xA) yB
+          balance [hs.1.2.1.2]
         · balance [use, (keep jb ia lt x xA)]
         · balance [use, (keep ia jb lt y yB)]
     have filt : IsFilter_d (ℳ := M) D G := by
@@ -107,7 +106,7 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
       exact ⟨H,(read _ _).mpr ⟨hH,fun j Y hj jy _ => (same j Y hj jy).symm ▸ xH⟩⟩
     · obtain_dep ⟨H,hH,_⟩ := union hs
       exact ⟨H,(read _ _).mpr ⟨hH,fun j Y hj jy near => (h ((same j Y hj jy) ▸ near)).elim⟩⟩
-  obtain_dep ⟨s,hs⟩ := ZFC.transfinite_dependent_choice_l I Z hw ord ψ ρ step
+  obtainₛ s from ZFC.transfinite_dependent_choice_l I Z hw ord ψ ρ step
   obtain_dep ⟨U,hU,_⟩ := union hs
   refine ⟨U,⟨hU.1,hU.2.1,?_⟩,hU.2.2.1⟩
   intro G hG pG uG X xG
@@ -140,7 +139,7 @@ theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
     · intro A B aF bF
       obtain_dep ⟨aω,n,hn,ta⟩ := (read A).mp aF
       obtain_dep ⟨_,m,hm,tb⟩ := (read B).mp bF
-      obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
+      letₛ C := ⟪z ∈ A | z ∈ B⟫
       let O := hw.isOrdinal K
       have tail : Uf_tail_d ω C := by
         rcases O.wellOrder.linear.compare n hn m hm with eq | lt | lt
@@ -155,14 +154,14 @@ theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
     obtain_dep ⟨_,n,hn,t⟩ := (read A).mp aF
     obtain_dep ⟨k,s,hk⟩ := hw.1.2 n hn
     exact ⟨k,t k hk s.predecessor_mem⟩
-  exact ⟨F,base,proper,read⟩
+  balance via []
 
 /-- ω 上所有含尾段的集合有一个共同的内部超滤子扩张。 -/
 theoremₛ uf_omega_l (Z) .. (hw) :
     ∃ U, Maximal_d (ℳ := M) ω U ∧
       ∀ A, M.MemberSubset A ω → (∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A) → M.mem A U := by
   obtain_dep ⟨_,base,proper,read⟩ := uf_tail_filter_l (ZFC.models_zf_l Z) hw
-  obtain_dep ⟨U,hU,h⟩ := uf_extend_l Z hw base proper
+  obtain_dep ⟨U,hU,h⟩ := fillₛ uf_extend_l via []
   exact ⟨U,hU,fun A sub t => h A ((read A).mpr ⟨sub,t⟩)⟩
 
 end YesMetaZFC.SetTheory.FilterZF

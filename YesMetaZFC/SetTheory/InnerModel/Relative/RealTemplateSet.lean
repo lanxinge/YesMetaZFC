@@ -102,7 +102,7 @@ theoremₛ rt_query_exact_l {ω B A X c o r j a n p b s f}
     have es := rs_code_unique_l z ba (fn0_function_l kp fs) (fn0_function_l kp ft) pack code
     subst s'
     exact rt_assign_unique_l z fill fill' ▸ truth
-  · exact fun h => ⟨j,a,n,p,b,s,f,read,task,nw,payload,bB,fs,pack,fill,h⟩
+  · balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 end _merged_0_RealTemplateQuery
@@ -134,7 +134,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
     参数变动只改变规范载荷；真实量词域通过满成员包含读取。 -/
 theoremₛ rt_query_set_l {ω B K A} (ba : Baire_d I ω B) (tc : Tc_d B K)
     (hA : La_d K A) : ∃ D, La_d K D ∧ M.MemberSubset D B ∧ Rt_codes_d I ω B A D := by
-  let z := ZFC.models_zf_l CM
+  let z := Z
   let hK := ZF.models_kpi_l z
   let N := la_model_l K hK
   let zN := la_model_zf_l K z tc.1
@@ -150,7 +150,7 @@ theoremₛ rt_query_set_l {ω B K A} (ba : Baire_d I ω B) (tc : Tc_d B K)
   have hwN : N.IsOmega ωN := la_omega_l K z tc.1 ba.1
   have baN : Baire_d J ωN BN := ⟨hwN,fun f => (ba.2 f.val).trans (la_function_l K z tc.1 ωN ωN f).symm⟩
   obtain_dep ⟨α,X,layer,contains⟩ := la_finite_bound_l K hK (Fin.cases A (fun _ : Fin 1 => B))
-    (Fin.cases hA (fun _ : Fin 1 => BN.property))
+    (by rowₛ [BN.property])
   let XN : N.Domain := ⟨X,la_layer_l K hK layer⟩
   have aX : N.mem AN XN := contains 0
   have bX : N.mem BN XN := contains 1
@@ -194,7 +194,7 @@ theoremₛ rt_query_set_l {ω B K A} (ba : Baire_d I ω B) (tc : Tc_d B K)
     obtain_dep ⟨ff,rows⟩ := fill.read_l zN hwN bX empty ss
     have result := (truth vN f (fun i => trN BN bX _ (vB i)) ff rows).trans
       (rt_truth_image_l zN.1 z.1 e ei ef φ AN BN vN)
-    have packM := pack.image_l zN z e ei ef baN fs
+    haveₛ packM := pack.image_l via [ei, fs]
     have bB₀ : M.mem (e b) B := bB
     have num {l : Nat} {x : N.Domain} (hx : Num_d l x) := image_num_l e ei ef zN.1 z.1 hx
     have en := image_entry_iff_l e ei ef (KP.exists_pair kpN) z.1

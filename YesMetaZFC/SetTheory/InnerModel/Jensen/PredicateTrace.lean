@@ -38,16 +38,16 @@ theoremₛ ja_value_of_prior_l (K) {A B a X} (hX : Ja_value_d A a X)
     (prior : ∀ i, M.mem i a → ∀ U W, Ja_value_d A i U → Ja_step_d A U W →
       Ja_value_d B i U ∧ Ja_step_d B U W) : Ja_value_d B a X := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain ⟨Y,hY⟩ := ja_value_exists_l K B a
+  obtainₛ Y from ja_value_exists_l K B a
   have eq : X = Y := k.1.eq_of_same_members X Y fun t => by
     rw [ja_value_equation_l K hX t, ja_value_equation_l K hY t]
     constructor
     · rintro ⟨i,hi,U,hU,W,hW,ht⟩
       have ⟨hu,hw⟩ := prior i hi U W hU hW
-      exact ⟨i,hi,U,hu,W,hw,ht⟩
+      balance via []
     · rintro ⟨i,hi,U,hU,W,hW,ht⟩
-      obtain ⟨V,hV⟩ := ja_value_exists_l K A i
-      obtain ⟨Z,hZ⟩ := ja_step_exists_l K A V
+      obtainₛ V from ja_value_exists_l K A i
+      obtainₛ Z from ja_step_exists_l K A V
       obtain ⟨hv,hz⟩ := prior i hi V Z hV hZ
       obtain rfl := ja_value_unique_l K hU hv
       exact ⟨i,hi,U,hV,Z,hZ,ja_step_unique_l K hW hz ▸ ht⟩
@@ -58,10 +58,9 @@ theoremₛ ja_value_congr_l (K) {A B a Y}
     (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y)
     (hab : ∀ t, M.mem t Y → (M.mem t A ↔ M.mem t B)) : Ja_value_d B a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
-  let ρ : Env M 3 := ⟨Fin.cases a (Fin.cases B (fun _ => A)), fun _ => a⟩
+  let ρ := envₛ[a, B, A]
   let φ : UnarySchema 3 := {
-    code := closedₛ .imp (Formula.subset .newest (.bound 1))
-      (.forallE (.imp (ja_value_m (.bound 4) (.bound 1) .newest) (ja_value_m (.bound 3) (.bound 1) .newest))) }
+    code := closedₛ set! (x y z u) ⟪x ⊆ y → ∀ v, ⌜ja_value_m⌝ₚ(u, x, v) → ⌜ja_value_m⌝ₚ(z, x, v)⟫ }
   have hφ b : φ.denote ρ b ↔ (M.MemberSubset b a → ∀ X, Ja_value_d A b X → Ja_value_d B b X) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_subset_iff, ja_value_sat_l]; rfl
@@ -87,7 +86,7 @@ theoremₛ ja_next_trace_l (K) {A X Y}
     (hy) : ∃ B, M.mem B Y ∧ Ra_cut_d A X B := by
   obtain ⟨B, hb⟩ := ra_cut_exists_l (KPi.models_iff_l.mp K).1 A X
   have h := ja_step_spec_l K hy
-  exact ⟨B, h.1.2 X h.2.2 B hb, hb⟩
+  balance [h.1.2, h.2.2]
 
 private theoremₛ ja_step_empty_l (K) {A X Y}
     (ha : ∀ t, ¬ M.mem t A) (hy) : Jh_step_d X Y := by
@@ -109,8 +108,7 @@ theoremₛ ja_empty_l (K) {A a Y}
     (ha hy) : Jh_value_d a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp
-    (ja_value_m (.bound 2) (.bound 1) .newest) (jh_value_m (.bound 1) .newest)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (a y) ⟪∀ Y, ⌜ja_value_m⌝ₚ(y, a, Y) → ⌜jh_value_m⌝ₚ(a, Y)⟫ }
   have sat b : φ.denote ρ b ↔ ∀ X, Ja_value_d A b X → Jh_value_d b X := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ja_value_sat_l, jh_value_sat_l]; rfl
@@ -137,8 +135,7 @@ theoremₛ ja_value_ordinals_l (K) {A a Y}
     (oa hy) : M.MemberSubset a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE (.imp
-    (ja_value_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest))) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (a y) ⟪⌜KP.ord0_m⌝ₚ(a) → ∀ z, ⌜ja_value_m⌝ₚ(y, a, z) → a ⊆ z⟫ }
   have hφ b : φ.denote ρ b ↔ (M.IsOrdinal b → ∀ X, Ja_value_d A b X → M.MemberSubset b X) := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_forall_iff,
       KP.ord0_sat_l h, Formula.satisfies_subset_iff, ja_value_sat_l]; rfl
@@ -163,7 +160,7 @@ theoremₛ ja_value_ordinals_l (K) {A a Y}
   have hcZ : M.mem c Z := by
     rcases KP.ordinal_trichotomy_l h oc od with e | hcD | hDc
     · exact e.symm ▸ hd
-    · exact spec.2.1 c ((ords c).mp hcD).1
+    · balance [spec.2.1]
     · exact (KP.mem_irrefl_d h D (sub D hDc)).elim
   exact (ja_value_equation_l K hv c).mpr ⟨c, hc, X, hx, Z, hz, hcZ⟩
 

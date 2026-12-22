@@ -12,14 +12,14 @@ open Logic.Arithmetic.NatPairing Logic.Arithmetic.Recursive.Oracle
 set_option autoImplicit false
 local_alias "σ" => Logic.Arithmetic.signature_m
 
-private noncomputable def signed_bit_m (p : code_m) (Y : Nat → Bool) (i : Nat) : Types.Unary_m :=
-  let φ := StdBit.bit_m p (numeral_m i) (.fvar .here)
+private noncomputable defₛ signed_bit_m (p : code_m) (Y : Nat → Bool) (i : Nat) : Types.Unary_m :=
+  let φ := StdBit.bit_m p (numeral_m i) vₘ[.here]
   if Y i then φ else .neg φ
 
 private theoremₛ signed_sat_m {B : Structure.{0,0,0,0} σ} (hb : Theory.Models B Logic.Arithmetic.PA.theory_m)
-    (p : code_m) (hp : ∀ i, eval_l p i = 2^i) (Y : Nat → Bool) (i : Nat) (a : num_l B) :
+    (p) (hp : ∀ i, eval_l p i = 2^i) (Y i) (a : num_l B) :
     (signed_bit_m p Y i).satisfies (Env.empty.pushFree a) ↔ (StdBit.bit_d a i ↔ Y i = true) := by
-  have bit := StdBit.bit_sat_m hb p hp ((Env.empty (M := B)).pushFree a) (numeral_m i) (.fvar .here) i (Numeral.eval_m _ i)
+  have bit := StdBit.bit_sat_m hb p hp ((Env.empty (M := B)).pushFree a) (numeral_m i) vₘ[.here] i (Numeral.eval_m _ i)
   cases e : Y i <;> simp [signed_bit_m, e, Formula.satisfies, bit] <;> rfl
 
 theoremₛ true_model_contains_m (X : Nat → Bool) :
@@ -35,7 +35,7 @@ theoremₛ true_model_contains_m (X : Nat → Bool) :
     obtain_dep ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
     refine ⟨Numeral.value_l v, fun i hi => (signed_sat_m pa_models_m p (congrFun hp) Y i _).mpr ?_⟩
     exact (StdBit.numeral_bit_m pa_models_m v i).trans (digits i hi)
-  obtain_dep ⟨B, enum, truth, a, ha⟩ := Types.realize_m standard_m P finite
+  obtain_dep ⟨B, enum, truth, a, ha⟩ := fillₛ Types.realize_m via []
   have hb : Theory.Models B Logic.Arithmetic.PA.theory_m := fun φ h => (truth φ).mpr (pa_models_m φ h)
   have bits (i : Nat) : StdBit.bit_d a i ↔ Y i = true := (signed_sat_m hb p (congrFun hp) Y i a).mp (ha _ ⟨i, rfl⟩)
   have nstd : ∃ b : num_l B, ¬Numeral.Std_d b := ⟨a, marked_nonstd_m hb bits⟩

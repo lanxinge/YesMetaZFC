@@ -74,18 +74,18 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
   · intro i x A B c R s
     rcases bound s with hi | rfl
     · balance [h.stages, read]
-    · chaseₛ
+    · balance via []
   · intro i x A B c R zero s
     rcases bound s with hi | rfl
     · balance [h.root, read]
     · rcases step with ⟨j, _, _, _, _, _, _, hs, _⟩ | ⟨lim, _⟩
       · exact (zero j hs.predecessor_mem).elim
-      · obtain_dep ⟨j, hj⟩ := lim.2.1
+      · obtainₛ j from lim.2.1
         exact (zero j hj).elim
   · intro i j x A B c R y A' B' c' R' ij si sj
     rcases bound sj with hj | rfl
     · obtain_dep ⟨f, jf, next⟩ := fillₛ h.successor .. ij (read (oa.transitive j hj i ij.predecessor_mem) si) (read hj sj)
-      exact ⟨f, before i j f jf, next⟩
+      balance via []
     · obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := tip sj
       rcases step with ⟨j, w, C, E, t, T, f, sj, atj, next, jf⟩ | ⟨lim, _⟩
       · have eq : i = j := by
@@ -101,11 +101,11 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
         have ec := h.diagram.model_function.2 i c t si'.2.2.1 atj.2.2.1
         subst c
         have eA := (smdl_unique_l I ((smdl0_iff_l k).mp si'.2.2.2) ((smdl0_iff_l k).mp atj.2.2.2)).1
-        chaseₛ
+        balance via []
       · exact (it_successor_not_limit_l Z.1 (oa.mem ij.predecessor_mem) ij lim).elim
   · intro j x A B c R lim s
     rcases bound s with hj | rfl
-    · obtain_dep ⟨T, C, F, J, H, C₀, pr, next, ls⟩ := h.limit j x A B c R lim (read hj s)
+    · obtain_dep ⟨T, C, F, J, H, C₀, pr, next, ls⟩ := fillₛ h.limit via [read hj s]
       obtain_dep ⟨T', C', F', J', H', pr'⟩ := dj_prefix_exists_l Z j l q g a u
       obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := pr.unique_l k (pref.factor_l k pr' (oa.transitive j hj))
       exact ⟨T, C, F, J, H, C₀, pr', next, fun i f => (ls i f).trans (and_congr_right fun hi =>
@@ -115,7 +115,7 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
       · exact (it_successor_not_limit_l Z.1 (oa.mem hs.predecessor_mem) hs lim).elim
       · refine ⟨L, Q, G, K, U, P, pref, next, fun i f => ⟨fun ip => ?_, fun ⟨hi, hf⟩ => ?_⟩⟩
         · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, proj, _, _⟩ := next
-          exact ⟨(proj.2.2.1 i).mpr ⟨f, ip⟩, legs i f ip⟩
+          balance [proj.2.2.1]
         · rcases (gs i j f).mp hf with old | ⟨_, ⟨eq, _⟩ | ip⟩
           · exact (no (h.diagram.order.bound i j (h.diagram.map_bound_l old)).2).elim
           · exact (no (eq ▸ hi)).elim
@@ -130,7 +130,7 @@ theoremₛ dj_history_successor_l (Z)
       Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) β l q g k := by
   obtain_dep ⟨src, J, model⟩ := h.stages ξ a A B c R s
   obtain_dep ⟨β, l, q, g, k, P, d, S, j, hβ, chart, st, dst, last, qs, ks, gs⟩ :=
-    dj_diagram_successor_l Z (h.elementary_l Z) hs s.1 s.2.2.1 model src next
+    (fillₛ dj_diagram_successor_l via [h.elementary_l Z, s.1, s.2.2.1])
   obtain_dep ⟨u, out⟩ := dj_history_append_l Z h hβ chart st dst qs ks gs
     (.inl ⟨ξ, a, A, B, c, R, e, hs, s, next, last⟩)
   balance via []

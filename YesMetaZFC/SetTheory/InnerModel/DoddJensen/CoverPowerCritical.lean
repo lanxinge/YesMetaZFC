@@ -33,14 +33,14 @@ theoremₛ factor_l :
       (∀ x y z, Rd_entry_d x y i → Rd_entry_d x z j → Rd_entry_d y z p) ∧
       (∀ x, M.mem x κ → Rd_entry_d x x i ∧ Rd_entry_d x x p) ∧ Rd_entry_d κ κ p ∧
       M.CardinalLessOrEqual I Y μ := by
-  obtain ⟨next, _, hh, _⟩ := g.full_l C hw od ot agree
+  obtain ⟨next, _, hh, _⟩ := fillₛ g.full_l via []
   obtainₛ o, wo := ⟪ωₛ[K]⟫ via W
   have im := dj_core_inner_l Z ω
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have ov : K.mem o v := Eq.mpr (congrArg (fun z => M.mem z κ) eq) wk
   have cv := (g.toDj_lift_d.regular_l Z hw g.square agree).isCardinal
   have inf : K.IsInfiniteCardinal J o v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive o ov)⟩
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
   have wt := g.height.transitive κ g.above ω wk
   have small {G} (sp : ∀ f, M.mem f G ↔ Dj_core_d k ω f ∧ Fn0_d κ E f) : M.MemberSubset G E :=
     fun f fg => ((dj_power_source_l C hw reg wt hh (v := v) g.critical pow sp).2 f |>.mp fg).1
@@ -59,7 +59,7 @@ theoremₛ factor_l :
   have ke := g.sourceTrans κ g.critical
   obtain_dep ⟨_, _, _, _, _, _, map⟩ := up.elementary
   have low x (xk : M.mem x κ) : ∃ y, Rd_entry_d x y i ∧ Rd_entry_d y x p := by
-    obtain_dep ⟨y, _, xy⟩ := map.1.1.2.2 x (ke x xk)
+    chaseₛ [map.1, (ke x xk)] at x as ⟨y, _, xy⟩
     exact ⟨y, xy, comp x y x xy (g.fixed x xk)⟩
   obtain_dep ⟨z, zk⟩ := s.seed_l Z hw m g.move g.upper r gb g.limit.1 ke
   obtain ⟨eqz, fix⟩ := s.fixed_l Z up.trans g.limit.1.transitive
@@ -81,16 +81,16 @@ theoremₛ local_critical_l (hd : M.IsHartogsNumber I δ μ) :
       M.mem κ b ∧ M.mem b δ ∧ Rd_entry_d κ b i ∧
       (∀ x, M.mem x κ → Rd_entry_d x x i) ∧ Ed_trace_d I i κ R V := by
   obtain_dep ⟨Y, i, G, q, p, up, _, _, s, comp, fix, kk, size⟩ :=
-    g.factor_l C hw od ot agree wk pow ultra cut
+    (fillₛ g.factor_l via [])
   obtain_dep ⟨_, _, _, _, src, dst, map⟩ := up.elementary
-  obtain_dep ⟨b, by', kb⟩ := map.1.1.2.2 κ g.critical
+  chaseₛ [map.1, g.critical] at κ as ⟨b, by', kb⟩
   have ob := map.ordinal_l Z hw g.sourceTrans up.trans src dst kb g.limit.1
   have lt := (s.member kk (comp κ b δ kb g.move)).mpr g.upper
   obtainₛ _, inj := ⟪b ↪ Y⟫ using I via (up.trans b by')
   obtain_dep ⟨r, ym⟩ := size
   have bd := (hd.2 b ob).mpr (ZF.exists_compositionInjection Z I inj ym)
   refine ⟨Y, i, b, up, ⟨r, ym⟩, ob, lt, bd, kb, fun x xk => (fix x xk).1, ?_⟩
-  obtain ⟨_, _, hh, _⟩ := g.full_l C hw od ot agree
+  obtain ⟨_, _, hh, _⟩ := fillₛ g.full_l via []
   have lim := (KP.kp_limit_image_l l k Subtype.val (dj_core_inner_l Z ω).inj
     (dj_core_inner_l Z ω).full (a := a)).mpr ((g.toLr_map_d.limit_l Z hw g.image).mpr
       (by obtain_dep ⟨_, _, _, _, lim, _⟩ := g.slice; exact lim))
@@ -100,11 +100,11 @@ theoremₛ local_critical_l (hd : M.IsHartogsNumber I δ μ) :
     obtain ⟨xr, xu⟩ := cut.1 x xv
     obtain ⟨xk, cx⟩ := (pow x).mp xr
     have xe : M.mem x E := ZF.h_subsets_l J W lim hh (B := v) g.critical ⟨x, cx⟩ (fun y hy => xk y.val hy)
-    obtain_dep ⟨y, _, xy⟩ := map.1.1.2.2 x xe
+    chaseₛ [map.1] at x as ⟨y, _, xy⟩
     obtain_dep ⟨_, z, xz, kz⟩ := (g.filter x).mp xu
     exact ⟨xr, y, xy, (s.member kk (comp x y z xy xz)).mpr kz⟩
   · rintro ⟨xr, y, xy, ky⟩
-    have xe := map.1.1.input_mem_of_pairMember xy
+    chaseₛ as xe : M.mem x E
     obtain_dep ⟨z, xz⟩ := g.toLr_map_d.value_l (g.subLevel x (g.subPart x xe))
     exact cut.2 x xr ((g.filter x).mpr ⟨((pow x).mp xr).1, z, xz, (s.member kk (comp x y z xy xz)).mp ky⟩)
 

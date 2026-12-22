@@ -28,7 +28,7 @@ private theoremₛ rnm_answer_formula_l {d} (t a b : Fin d) :
     ∃ φ : Formula 1 d, φ.FreeClosed ∧ ∀ η : Env N₀ d,
       Formula.satisfies η φ ↔ Rnm_answer_d E (η.bound t).val (η.bound a).val (η.bound b).val := by
   let tag := rd_triple0_m .newest (.bound t.succ) (.bound a.succ) (.bound b.succ)
-  have ct : tag.FreeClosed := by simp -implicitDefEqProofs [tag]
+  have ct : tag.FreeClosed := by closedₛ [tag]
   have dt : tag.IsDelta0 := rd_triple0_delta_l ..
   refine ⟨.existsE (.conj (.mem .newest .newest) (pr_base_m tag)),⟨⟨rfl,rfl⟩,pr_base_closed_l _ ct⟩,?_⟩
   intro η
@@ -63,7 +63,7 @@ theoremₛ Rnm_diagram_d.quotient_l :
   refine ⟨⟨closedₛ[cd] (a.conj b.neg)⟩,⟨closedₛ[cg] g⟩,σ,?_,?_,?_⟩
   · intro w
     simp only [schema_read,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,yes,bad]
-    apply (diag.domain_l cu ux iu zero ju one w.property).trans
+    apply (fillₛ diag.domain_l via [w.property]).trans
     exact ⟨fun ⟨y,yx,h⟩ => ⟨⟨y,yx⟩,h⟩,fun ⟨y,h⟩ => ⟨y.val,y.property,h⟩⟩
   · intro y
     obtain_dep ⟨w,wu,h⟩ := gen y.val y.property
@@ -76,7 +76,7 @@ theoremₛ Rnm_diagram_d.quotient_l :
 
 theoremₛ Rnm_diagram_d.subset_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (du : M.MemberSubset D U)
     (defW : Ra_def_subset_d I ω c X D W) : Ra_def_subset_d I ω e U D W := by
-  obtain ⟨d,g,σ,read⟩ := diag.quotient_l Z tu dst cu ux hs gen
+  obtain ⟨d,g,σ,read⟩ := fillₛ diag.quotient_l via []
   obtainₛ J,rel,code := ⟪u,x ∈ X | Rnm_name_d(X,B,p,u,x)⟫ using I
   have same (w : N₀.Domain) (y : N₁.Domain) :
       M.PairMember I w.val y.val J ↔ Rnm_name_d k X B p w.val y.val :=
@@ -87,7 +87,7 @@ theoremₛ Rnm_diagram_d.subset_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (
       fun _ _ _ _ a b => read.edge ((same _ _).mp a) ((same _ _).mp b)⟩
   obtain_dep ⟨u,uu⟩ := dst.1.2.1
   obtain_dep ⟨i,iu,zero⟩ := cu.numeral_l k uu 0
-  let φ : Formula 1 4 := kpair0_m .newest (.bound 2) (.bound 1)
+  let φ := set! (p y x _) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   have cf : (pr_base_m φ).FreeClosed := pr_base_closed_l _ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)
   let ψ : BinarySchema 2 := ⟨closedₛ[cf] (pr_base_m φ)⟩
   let η : Env N₀ 2 := ⟨fun _ => ⟨i,iu⟩,fun _ => ⟨i,iu⟩⟩

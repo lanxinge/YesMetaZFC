@@ -48,7 +48,7 @@ theoremₛ Ra_generated_d.enumeration_l (rv : M.mem r V) (gen : Ra_generated_d k
     obtain_dep ⟨i,id',wi⟩ := inj.1.2.2 w (tr D du w wd)
     have ix := vx _ ((ht i).mp (lb.1.transitive _ db _ id')).1
     obtain_dep ⟨s,sx,sh,pack⟩ := (read i y ix yx).mpr ⟨w,dx _ wd,wi,nm.1⟩
-    obtain_dep ⟨z,iz⟩ := has i y s sx sh pack
+    obtain_dep ⟨z,iz⟩ := fillₛ has via []
     obtain_dep ⟨t,tt,th,choose⟩ := actual i z iz
     have zx := (choose.local_l tx tt).2.1
     obtain_dep ⟨u,_,ui,val⟩ := (read i z ix zx).mp ⟨t,tt,th,choose⟩
@@ -59,10 +59,10 @@ theoremₛ Ra_generated_d.enumeration_l (rv : M.mem r V) (gen : Ra_generated_d k
     obtain_dep ⟨y,yb,xy⟩ := lb.2.2 x xb
     obtain_dep ⟨i,id',iy⟩ := cover y (vx _ ((ht y).mp yb).1)
     exact ⟨i,id',y,yb,iy,xy⟩
-  obtain_dep ⟨L,chain,union⟩ := ja_witness_chain_l Z cut.ordinal lx cp proj fn un
+  obtain_dep ⟨L,chain,union⟩ := fillₛ ja_witness_chain_l via [cut.ordinal]
   refine ⟨L,chain,fun y yx => ?_⟩
   obtain_dep ⟨i,id',w,tag,wg⟩ := cover y yx
   obtain_dep ⟨h,hl,wh⟩ := (union w).mp wg
-  exact ⟨h,hl,i,id',w,tag,wh⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

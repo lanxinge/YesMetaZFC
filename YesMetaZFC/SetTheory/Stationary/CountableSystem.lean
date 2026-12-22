@@ -40,9 +40,9 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   have reps x : E.mem x A' ↔ ∃ r : Ft_rep_m I G₀, Fe_bounded_d hZF V r ∧ e r.graph = x := by
     constructor
     · intro hx
-      balance via [fe_allowed_rep_l hZF hE.1 e inj full hH allowed hx]
+      balance via [(fillₛ fe_allowed_rep_l via [hE.1])]
     · rintro ⟨r,hr,rfl⟩
-      exact (fe_allowed_read_l hZF.1 hE.1 e inj full hH allowed r.graph).mpr
+      exact (fillₛ fe_allowed_read_l via [hZF.1, hE.1, r.graph]).mpr
         ⟨hr.1,r.condition,r.generic,hr.2⟩
   have into : E.MemberSubset A' A := by
     intro x hx
@@ -52,18 +52,18 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   have image y : E.mem y B ↔ ∃ x, Rd_entry_d x y q' := by
     constructor
     · intro hy
-      obtain_dep ⟨r,hr,ha,edge⟩ := (fe_stage_read_l hZF hE.1 e inj full quot stage y).mp hy
+      obtain_dep ⟨r,hr,ha,edge⟩ := (fillₛ fe_stage_read_l via [hE.1, y]).mp hy
       let s : Ft_rep_m I G₀ := ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨ha,r.generic⟩⟩
       exact ⟨e r.graph,(rel.2 _ _).mpr ⟨(reps _).mpr ⟨s,hr,rfl⟩,edge⟩⟩
     · rintro ⟨x,hx⟩
       obtain_dep ⟨hxA,edge⟩ := (rel.2 _ _).mp hx
       obtain ⟨r,hr,rfl⟩ := (reps x).mp hxA
-      exact (fe_stage_read_l hZF hE.1 e inj full quot stage y).mpr
+      exact (fillₛ fe_stage_read_l via [hE.1, y]).mpr
         ⟨ct_factor_rep_l hZF r,hr,r.generic.1,edge⟩
   have fn : Fn0_d A' B q' := by
     have fq := fn0_function_l (ZF.modelsKP hE) quot.function
     refine fn0_of_function_l (ZF.modelsKP hE) ⟨⟨rel.1,fun x y z hy hz => ?_⟩,fun x => ?_,fun x hx => ?_⟩
-    · exact fq.1.2 x y z ((rel.2 x y).mp hy).2 ((rel.2 x z).mp hz).2
+    · balance [fq.1.2]
     · chaseₛ
     · chaseₛ
   obtainₛ L', relation, edge := ⟪x, y ∈ B | Rd_entry_d(x, y, L)⟫ using J
@@ -78,10 +78,10 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
     have highEq := quot.equality rt st x y hr hs ((rel.2 _ _).mp rx).2 ((rel.2 _ _).mp sy).2
     apply highEq.trans
     let k := ct_factor_l hZF lowOrder low highOrder high
-    have mon := ct_factor_injective_l hZF lowOrder low highOrder high hω rank carrier upper
+    haveₛ mon := ct_factor_injective_l via []
     exact (ft_class_eq_l hZF highOrder high rt st).symm.trans
-      ((show k (ft_class_l hZF lowOrder low r) = k (ft_class_l hZF lowOrder low s) ↔
-          ft_class_l hZF lowOrder low r = ft_class_l hZF lowOrder low s from ⟨fun h => mon h,congrArg k⟩).trans
+      ((show k (fillₛ ft_class_l via [r]) = k (fillₛ ft_class_l via [s]) ↔
+          (fillₛ ft_class_l via [r]) = (fillₛ ft_class_l via [s]) from ⟨fun h => mon h,congrArg k⟩).trans
         (ft_class_eq_l hZF lowOrder low r s))
   · intro r s x y hr hs rx sy
     rw [lr,and_iff_right (fn.bound_l rx).2,and_iff_right (fn.bound_l sy).2]
@@ -151,8 +151,8 @@ theoremₛ sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q} {G}
   obtain_dep ⟨p,hp,gp⟩ := lowGeneric.inhabited
   have limitm := (measurable.regular_l 𝕀 Z₀).isLimitOrdinal
   have hpV := (ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)) p ((small p).mp hp).1.1
-  obtain_dep ⟨z, hzV⟩ : ∃ z, M.mem z V := by chaseₛ
-  have algebra := sc_v_algebra_l hZFC limitm rank
+  obtain_dep ⟨z, hzV⟩ : ∃ z, M.mem z V := by balance via []
+  haveₛ algebra := sc_v_algebra_l via [rank]
   obtain_dep ⟨s,hsV,pair⟩ := algebra.pair z z hzV hzV
   obtainₛ g, fn, _ := ⟪p ↦ z⟫ using 𝕀 via ((pair z).mpr (Or.inl rfl))
   obtain_dep ⟨T,hTV,product⟩ := algebra.product p s hpV hsV
@@ -160,8 +160,8 @@ theoremₛ sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q} {G}
   obtainₛ Wₚ, up := ⟪⋃p⟫
   let r : Ft_rep_m 𝕀 G := ⟨p,Wₚ,up,g,fn.1,fn.2.1,gp⟩
   have bounded : Fe_bounded_d Z₀ V r := ⟨hgV,(fn0_of_function_l (ZF.modelsKP Z₀) fn).mono_target_l (v_transitive_l 𝕀 rank s hsV)⟩
-  obtain_dep ⟨x,_,ex⟩ := quot.function.2.1 (e g) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)
-  exact ⟨x,(fe_stage_read_l Z₀ hE.1 e inj full quot stage x).mpr ⟨r,bounded,hp,ex⟩⟩
+  chaseₛ [quot.function, ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)] at (e g) as ⟨x,_,ex⟩
+  exact ⟨x,(fillₛ fe_stage_read_l via [hE.1, quot, x]).mpr ⟨r,bounded,hp,ex⟩⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableSystem

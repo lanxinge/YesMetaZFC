@@ -23,13 +23,13 @@ def empty {σ : AtomSignature.{u}} : Theory σ :=
   fun _ => False
 
 /-- 单句理论。 -/
-def singleton {σ : AtomSignature.{u}} (sentence : Sentence σ) :
+defₛ singleton {σ : AtomSignature.{u}} (sentence : Sentence σ) :
     Theory σ :=
   fun candidate => candidate = sentence
 
 /-- 向理论加入一个句子。 -/
-def insert {σ : AtomSignature.{u}}
-    (sentence : Sentence σ) (theory : Theory σ) : Theory σ :=
+defₛ insert ..
+    (sentence) (theory : Theory σ) : Theory σ :=
   fun candidate => candidate = sentence ∨ theory candidate
 
 end Theory

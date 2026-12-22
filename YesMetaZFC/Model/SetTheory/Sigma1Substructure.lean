@@ -34,12 +34,12 @@ theoremₛ S1_sub_d.extensional_l (hE : Extensional M) .. (h)
   intro a ha b hb same
   let N := rt_model_l X h.nonempty
   let V := rt_model_l U h.target_nonempty_l
-  let φ : Delta0UnarySchema 2 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 2), delta0 := deltaₛ .atom _ _ _ }
-  let ρ : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨b, hb⟩), fun _ => ⟨a, ha⟩⟩
-  let η : Env V 2 := ⟨Fin.cases ⟨a, h.subset a ha⟩ (fun _ => ⟨b, h.subset b hb⟩), fun _ => ⟨a, h.subset a ha⟩⟩
+  let φ : Delta0UnarySchema 2 := { code := closedₛ set! (_ y z) ⟪y = z⟫, delta0 := deltaₛ .atom _ _ _ }
+  let ρ := envₛ[N | a, b]
+  let η : Env V 2 := envₛ[⟨a, h.subset a ha⟩, ⟨b, h.subset b hb⟩]
   have left : ∃ x, φ.toUnarySchema.denote ρ x :=
     ⟨⟨a, ha⟩, fun z => same z.val z.property⟩
-  obtain ⟨x, hx⟩ := (h.witness _ _ φ ρ η (fun i => by cases i using Fin.cases <;> rfl)).mp left
+  obtainₛ x from (h.witness _ _ φ ρ η (fun i => by cases i using Fin.cases <;> rfl)).mp left
   have eq : η.bound 0 = η.bound 1 := by
     simp only [schema_read, φ, Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE hu h.target_nonempty_l)] at hx
     exact hx
@@ -57,7 +57,7 @@ theoremₛ Mc_map_d.total_pull_l {X U B F} (s : S1_sub_d X U) (h : Mc_map_d X B 
   have ex := (s.witness s.nonempty s.target_nonempty_l φ ρ ζ (fun _ => rfl)).mpr (ht ζ)
   let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
   exact (Definitional.ClosedFormula.denote_iff p η).mpr
-    ((h.formula_l s.nonempty hB p.erase p.closed ρ η he).mp
+    ((fillₛ h.formula_l .. p.closed ρ η he).mp
       ((Definitional.ClosedFormula.denote_iff p ρ).mp ex))
 
 end YesMetaZFC.SetTheory

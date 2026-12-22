@@ -54,28 +54,27 @@ theoremₛ Dj_core_d.graph_l (ca cb)
   · obtain_dep ⟨y, yb, val⟩ := total x xa
     obtain_dep ⟨p, pair⟩ := I.total x y
     exact ⟨y, yb, p, pair, (read p).mpr ⟨x, xa, y, yb, pair, val⟩⟩
-  · exact fun x xa y yb z zb xy xz => single x xa y z yb zb (sound x y xy) (sound x z xz)
+  · balance via []
 
 theoremₛ Dj_core_d.comp_l (ca cb) (ct : Dj_core_d k ω T)
     (cf : Dj_core_d k ω f) (cg : Dj_core_d k ω g) (ff : Fn0_d A B f) (fg : Fn0_d B T g) :
     ∃ h, Dj_core_d k ω h ∧ Cp0_d A B T f g h := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (rd_entry0_m .newest (.bound 1) (.bound 5)))
+    code := closedₛ set! (y x z u v) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases f (fun _ => g)), fun _ => g⟩
   have read i w : φ.denote ρ i w ↔ ∃ v, M.mem v B ∧ Rd_entry_d i v f ∧ Rd_entry_d v w g := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨h, ch, fn, sel⟩ := ca.graph_l Z hw ct φ ρ (Fin.cases cb (Fin.cases cf (fun _ => cg))) (by
+  obtain_dep ⟨h, ch, fn, sel⟩ := ca.graph_l Z hw ct φ ρ (by rowₛ) (by
     intro i hi
     obtain_dep ⟨v, vb, iv⟩ := ff.2.1 i hi
     obtain_dep ⟨w, wt, vw⟩ := fg.2.1 v vb
-    exact ⟨w, wt, (read i w).mpr ⟨v, vb, iv, vw⟩⟩) (by
+    balance via []) (by
     intro i _ x y _ _ hx hy
     obtain_dep ⟨u, _, iu, ux⟩ := (read i x).mp hx
     obtain_dep ⟨v, _, iv, vy⟩ := (read i y).mp hy
-    exact (fn0_function_l k fg).1.2 v x y ((fn0_function_l k ff).1.2 i u v iu iv ▸ ux) vy)
+    chaseₛ)
   refine ⟨h, ch, fn, fun i hi => ?_⟩
   obtain_dep ⟨w, wt, iw⟩ := fn.2.1 i hi
   balance via [(read i w).mp (sel i w iw)]

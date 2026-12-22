@@ -74,17 +74,17 @@ open scoped Symbols
 noncomputable abbrev syntax_formula_code_set_term {bound free : SetContext} :
     SetTerm bound free :=
   Term.embedClosed bound free
-    (related_formula_set_term related_nonlogical_symbol_set_term)
+    (related_formula_set_term NonlogicalSymₘ)
 
 /-- 当前结构语法核的项码承载集合。 -/
 noncomputable abbrev syntax_term_code_set_term {bound free : SetContext} :
     SetTerm bound free :=
   Term.embedClosed bound free
-    (related_term_set_term related_nonlogical_symbol_set_term)
+    (related_term_set_term NonlogicalSymₘ)
 
 /-! ## 上下文提升快路径 -/
 
-noncomputable def term_weaken_free_two {bound free : SetContext}
+noncomputable defₛ term_weaken_free_two {bound free}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
@@ -92,8 +92,8 @@ noncomputable def term_weaken_free_two {bound free : SetContext}
     (@Term.weakenFree signature bound free
       SetSort.set SetSort.set term)
 
-noncomputable def term_weaken_free_three {bound free : SetContext}
-    (term : SetTerm bound free) :
+noncomputable defₛ term_weaken_free_three ..
+    (term) :
     SetTerm bound ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
     (SetSort.set :: SetSort.set :: free) SetSort.set SetSort.set
@@ -104,40 +104,40 @@ noncomputable def term_weaken_free_three {bound free : SetContext}
 
 /-! ## 项码递归方程 -/
 
-noncomputable def term_code_free_variable_condition {bound free : SetContext}
+noncomputable defₛ term_code_free_variable_condition {bound free}
     (code : SetTerm bound free) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((index ∈ₘ ωₘ) ∧ₘ (codeOne ≐ₘ free_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def term_code_bound_variable_condition {bound free : SetContext}
+noncomputable defₛ term_code_bound_variable_condition {bound free}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((index ∈ₘ depthOne) ∧ₘ (codeOne ≐ₘ bound_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def term_code_constant_condition {bound free : SetContext}
-    (code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ term_code_constant_condition ..
+    (code) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let symbol : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let symbol : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((symbol ∈ₘ ωₘ) ∧ₘ (codeOne ≐ₘ const_codeₘ(symbol)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def term_code_application_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ term_code_application_condition ..
+    (depth code) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let codeThree := term_weaken_free_three code
   let arity : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let symbol : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let arguments : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ (symbol ∈ₘ ωₘ)) ∧ₘ
     (term_list_code_atₘ(depthThree, arity, arguments) ∧ₘ
       (codeThree ≐ₘ app_codeₘ(arity, symbol, arguments))))
@@ -146,8 +146,8 @@ noncomputable def term_code_application_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在给定 de Bruijn 深度下的项码一步条件。 -/
-noncomputable def term_code_at_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ term_code_at_condition ..
+    (depth code) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (term_code_free_variable_condition code ∨ₘ
       (term_code_bound_variable_condition depth code ∨ₘ
@@ -161,20 +161,20 @@ noncomputable def term_code_at_definition_instance {bound free : SetContext}
 
 /-! ## 参数列码递归方程 -/
 
-noncomputable def term_list_code_cons_condition {bound free : SetContext}
+noncomputable defₛ term_list_code_cons_condition {bound free}
     (depth length code : SetTerm bound free) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let lengthThree := term_weaken_free_three length
   let codeThree := term_weaken_free_three code
   let previousLength : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar .here
+    vₘ[.here]
   let head : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let tail : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   (((previousLength ∈ₘ ωₘ) ∧ₘ
       (lengthThree ≐ₘ Sₘ(previousLength))) ∧ₘ
     ((term_code_atₘ(depthThree, head) ∧ₘ
@@ -185,8 +185,8 @@ noncomputable def term_list_code_cons_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在给定深度和长度下的参数列码一步条件。 -/
-noncomputable def term_list_code_at_condition {bound free : SetContext}
-    (depth length code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ term_list_code_at_condition ..
+    (depth length code) : SetFormula bound free :=
   (((depth ∈ₘ ωₘ) ∧ₘ (length ∈ₘ ωₘ)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (((length ≐ₘ numₘ(0)) ∧ₘ (code ≐ₘ code_nilₘ)) ∨ₘ
       term_list_code_cons_condition depth length code)
@@ -199,14 +199,14 @@ noncomputable def term_list_code_at_definition_instance {bound free : SetContext
 
 /-! ## 公式码递归方程 -/
 
-noncomputable def formula_code_binary_atomic_condition {bound free : SetContext}
-    (tag : StructuralCodeTag) (depth code : SetTerm bound free) :
+noncomputable defₛ formula_code_binary_atomic_condition ..
+    (tag depth code) :
     SetFormula bound free :=
   let depthTwo := term_weaken_free_two depth
   let codeTwo := term_weaken_free_two code
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   let target :=
     structural_node_code_term tag [left, right]
   ((term_code_atₘ(depthTwo, left) ∧ₘ
@@ -215,18 +215,18 @@ noncomputable def formula_code_binary_atomic_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def formula_code_predicate_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ formula_code_predicate_condition ..
+    (depth code) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let codeThree := term_weaken_free_three code
   let arity : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let symbol : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let arguments : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ (symbol ∈ₘ ωₘ)) ∧ₘ
     (term_list_code_atₘ(depthThree, arity, arguments) ∧ₘ
       (codeThree ≐ₘ pred_codeₘ(arity, symbol, arguments))))
@@ -234,40 +234,40 @@ noncomputable def formula_code_predicate_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def formula_code_negation_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ formula_code_negation_condition ..
+    (depth code) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let body : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let body : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (formula_code_atₘ(depthOne, body) ∧ₘ
     (codeOne ≐ₘ neg_codeₘ(body)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def formula_code_implication_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ formula_code_implication_condition ..
+    (depth code) : SetFormula bound free :=
   let depthTwo := term_weaken_free_two depth
   let codeTwo := term_weaken_free_two code
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   ((formula_code_atₘ(depthTwo, left) ∧ₘ
       formula_code_atₘ(depthTwo, right)) ∧ₘ
     (codeTwo ≐ₘ imp_codeₘ(left, right)))
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def formula_code_universal_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ formula_code_universal_condition ..
+    (depth code) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let body : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let body : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (formula_code_atₘ(Sₘ(depthOne), body) ∧ₘ
     (codeOne ≐ₘ all_codeₘ(body)))
     |>.existsFreeTop SetSort.set
 
 /-- 在给定 de Bruijn 深度下的公式码一步条件。 -/
-noncomputable def formula_code_at_condition {bound free : SetContext}
-    (depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ formula_code_at_condition ..
+    (depth code) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (formula_code_binary_atomic_condition .equality depth code ∨ₘ
       (formula_code_binary_atomic_condition .membership depth code ∨ₘ
@@ -324,20 +324,20 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
 noncomputable def structural_syntax_definition_axiom : SetSentence :=
   let termPart := Metatheory.Formula.forall_close
     (term_code_at_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
   let listPart := Metatheory.Formula.forall_close
     (term_list_code_at_definition_instance
-      (.fvar (.there (.there .here)) : SetOpenTerm
+      (vₘ[.there (.there .here)] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) : SetOpenTerm
+      (vₘ[.there .here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm
+      (vₘ[.here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set]))
   let formulaPart := Metatheory.Formula.forall_close
     (formula_code_at_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
   (termPart ∧ₘ listPart) ∧ₘ formulaPart
 
 /-- 新形式语言编码理论只增加三条互递归结构方程。 -/

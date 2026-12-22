@@ -23,7 +23,7 @@ private theoremₛ templateEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {paramete
     cases entry <;> rfl
 
 noncomputable def emptyFallback {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
-  applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.fvar .here) .nil)
+  applyTemplate (PureFunctionDefinitions.graph .emptySet) 𝒂ₘ(vₘ[.here])
 
 theoremₛ emptyFallback_correct ..
     (args output) :
@@ -67,7 +67,7 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | rightProjection : Primitive .rightProjection
   | application : Primitive .application
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph {symbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .orderedPair => orderedPairGraph
@@ -155,7 +155,7 @@ theoremₛ right_spec ..
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∃ left, PureKuratowski.Code ℳ pair left output := by
   obtain_dep ⟨left, right, hCode⟩ := hPair
-  exact (totalized_agrees rightBody (.cons pair .nil)
+  exact (fillₛ totalized_agrees ..
     ⟨right, (right_correct right pair).mpr ⟨left, hCode⟩⟩ output).trans (right_correct output pair)
 
 /-- 函数及定义域成员条件下，总化求值图精确表达原函数图成员关系。 -/
@@ -166,6 +166,6 @@ theoremₛ application_spec .. {function input}
       PureKuratowski.PairMember ℳ input output function := by
   obtain_dep ⟨value, hValue⟩ := hDomain
   rw [application_value hFunction hValue]
-  exact ⟨fun h => h ▸ hValue, fun h => hFunction.2 input output value h hValue⟩
+  balance [hFunction.2]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRelationFunctions

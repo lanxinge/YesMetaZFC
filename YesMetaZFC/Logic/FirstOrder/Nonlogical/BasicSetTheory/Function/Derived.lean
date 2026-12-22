@@ -44,7 +44,7 @@ theoremₛ is_equivalence_relation_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := equivalence_relation_theory) (Γ := Γ)
     (is_equivalence_relation_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
     (.cons relation .nil)
     (by exact Or.inl rfl)
   simpa only [subst_free, is_equivalence_relation_definition_instance,
@@ -61,7 +61,7 @@ theoremₛ is_function_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := function_predicate_theory) (Γ := Γ)
     (is_function_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
     (.cons function .nil)
     (by exact Or.inl rfl)
   simpa only [subst_free, is_function_definition_instance,
@@ -77,11 +77,11 @@ theoremₛ is_mapping_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := mapping_predicate_theory) (Γ := Γ)
     (is_mapping_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons target (.cons source (.cons function .nil)))
     (by exact Or.inl rfl)
@@ -95,11 +95,11 @@ theoremₛ function_application_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := function_application_theory) (Γ := Γ)
     (function_application_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons value (.cons argument (.cons function .nil)))
     (by exact Or.inl rfl)

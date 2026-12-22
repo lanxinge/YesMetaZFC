@@ -47,7 +47,7 @@ theoremₛ fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha :
     (iso : Mc_iso_d (ft_class_l Z order generic s) B F)
     (copy : Ft_copy_d hZFC order generic F a q) (trace : Ft_seed_d I X t) :
     Fg_trace_d (M := N) F q (ft_class_l Z order generic t) := by
-  obtain_dep ⟨total,_,pred⟩ := ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB iso
+  obtain_dep ⟨total,_,pred⟩ := fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]
   intro v
   constructor
   · intro hv
@@ -56,8 +56,7 @@ theoremₛ fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha :
     have hz := transT a ha z za
     obtain_dep ⟨y,_,xy⟩ := total x (transT z hz x xz)
     obtain_dep ⟨w,_,zw⟩ := total z hz
-    exact ⟨y,w,by balance [xy.entry_l] ,
-      (pred z w zw y).mpr ⟨x,xz,xy⟩,(pred a q copy w).mpr ⟨z,za,zw⟩⟩
+    balance [xy.entry_l]
   · rintro ⟨y,z,vy,yz,zq⟩
     obtain_dep ⟨b,ba,bz⟩ := (pred a q copy z).mp zq
     obtain_dep ⟨x,xb,r,image,ry⟩ := (pred b z bz y).mp yz
@@ -74,16 +73,16 @@ theoremₛ fg_selected_generic_l {T a} (transT ha) (condition : M.mem a P) {s} {
     obtain_dep ⟨z,za,xz⟩ := (union x).mp hx
     balance [transT z, transT]
   obtain_dep ⟨t,_,_,trace⟩ := ft_seed_rep_l I Z s.generic s.union (fun x hx => seed.1 x (sub x hx))
-  have read := fg_trace_seed_l hZFC hω rank carrier order generic transT ha union seed transB iso copy trace
+  haveₛ read := fg_trace_seed_l .. hω rank carrier order generic transT ha union seed transB iso copy trace
   obtain_dep ⟨r,image,rq⟩ := copy
   constructor
   · rintro ⟨r',t',edge,ht,member⟩
-    have er := iso.injective r' r q edge rq
+    haveₛ er := iso.injective .. edge rq
     have et := NZ.1.eq_of_same_members t' (ft_class_l Z order generic t) (fun v => (ht v).trans (read v).symm)
-    exact (ft_seed_generic_l Z order generic condition union trace image).mp (er ▸ et ▸ member)
+    exact (fillₛ ft_seed_generic_l .. condition union trace image).mp (er ▸ et ▸ member)
   · intro hG
     exact ⟨r,ft_class_l Z order generic t,rq,read,
-      (ft_seed_generic_l Z order generic condition union trace image).mpr hG⟩
+      (fillₛ ft_seed_generic_l .. condition union trace image).mpr hG⟩
 
 /-- 在一个地面集合的副本上实际分离泛型迹；所有成员仍用同一坍塌图读取。 -/
 theoremₛ ft_generic_separation_l {T D : M.Domain} (transT)
@@ -94,7 +93,7 @@ theoremₛ ft_generic_separation_l {T D : M.Domain} (transT)
       ∀ p, (N).mem p g ↔ ∃ a, M.mem a D ∧ G a ∧ Ft_copy_d hZFC order generic F a p := by
   have modelZF : (N).Models ZF := NZ
   obtainₛ g, read := ⟪p ∈ d | Fg_selected_d(F, p)⟫ via modelZF
-  have pred := (ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB iso).2.2
+  have pred := (fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]).2.2
   refine ⟨g,fun p hp => ((read p).mp hp).1,fun p => ?_⟩
   constructor
   · intro hp

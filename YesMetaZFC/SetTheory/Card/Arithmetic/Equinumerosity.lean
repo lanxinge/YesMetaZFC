@@ -18,11 +18,11 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 在两个不交分量上分别使用给定函数图的值关系。 -/
-noncomputable def disjointUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable defₛ disjointUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
   code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2))) (.conj (.mem (.bound 1) (.bound 5))
       (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)))
 /-- 分别映射两个坐标的笛卡尔积值关系。 -/
-noncomputable def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ cartesianProductValue (𝒞) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 6)) <|
@@ -31,7 +31,7 @@ noncomputable def cartesianProductValue (𝒞 : OrderedPairConvention) : BinaryS
 把序数笛卡尔积中的 `(left, right)` 映到序数乘法的第 `right` 块中偏移 `left`
 的位置。
 -/
-noncomputable def ordinalMultiplicationValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable defₛ ordinalMultiplicationValue (𝒞) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <|
     .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 5) (.bound 1)) (Formula.isOrdinalAddition 𝒞 (.bound 3) (.bound 0) (.bound 2))
@@ -44,19 +44,19 @@ noncomputable def successorAbsorptionValue : BinarySchema 3 where
       .conj (.neg <| Formula.extensionalEq (.bound 1) (.bound 2)) <|
         .conj (.neg <| .mem (.bound 1) (.bound 3)) (Formula.extensionalEq (.bound 0) (.bound 1))
 /-- 交换坐标后分别应用给定双射的笛卡尔积值关系。 -/
-noncomputable def swappedCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ swappedCartesianProductValue (𝒞) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 6)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 7)) (𝒞.code (.bound 4) (.bound 1) (.bound 0))
 /-- 把 `((a, b), c)` 重括号为 `(a, (b, c))`。 -/
-noncomputable def associateCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable defₛ associateCartesianProductValue (𝒞) : BinarySchema 0 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 1) (.bound 4) (.bound 3)) <|
     .conj (𝒞.code (.bound 6) (.bound 1) (.bound 2)) <|
     .conj (𝒞.code (.bound 0) (.bound 3) (.bound 2)) (𝒞.code (.bound 5) (.bound 4) (.bound 0))
 /-- 把左结合的二元标签编码重括号为右结合编码。 -/
-noncomputable def associateTaggedUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable defₛ associateTaggedUnionValue (𝒞) : BinarySchema 2 where
   code := closedₛ .disj (.existsE <| .existsE <|
       .conj (𝒞.code (.bound 3) (.bound 4) (.bound 1)) <|
       .conj (𝒞.code (.bound 1) (.bound 4) (.bound 0)) (𝒞.code (.bound 2) (.bound 4) (.bound 0))) <|
@@ -180,7 +180,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 两个分量上的单射可逐段拼成两个不交并之间的单射。 -/
-private theorem exists_unionOfTwo_injection
+private theoremₛ exists_unionOfTwo_injection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {source target sourceLeft sourceRight targetLeft targetRight
@@ -200,29 +200,29 @@ private theorem exists_unionOfTwo_injection
   case value =>
     intro input hInput
     rcases (hSourceUnion input).mp hInput with hL | hR
-    · obtain_dep ⟨output, _, hPair⟩ := hLeft.1.2.2 input hL
+    · chaseₛ [hLeft] at input as ⟨output, _, hPair⟩
       refine ⟨output, (hTargetUnion output).mpr <| Or.inl <| hLeft.1.output_mem_of_pairMember hPair,
         Or.inl ⟨hL, hPair⟩, ?_⟩
       rintro second (hSecond | hSecond)
-      · exact hLeft.1.1.2 input output second hPair hSecond.2
+      · balance [hLeft.1.1.2, hSecond.2]
       · exact False.elim <| hSourceDisjoint input ⟨hL, hSecond.1⟩
-    · obtain_dep ⟨output, _, hPair⟩ := hRight.1.2.2 input hR
+    · chaseₛ [hRight] at input as ⟨output, _, hPair⟩
       refine ⟨output, (hTargetUnion output).mpr <| Or.inr <| hRight.1.output_mem_of_pairMember hPair,
         Or.inr ⟨hR, hPair⟩, ?_⟩
       rintro second (hSecond | hSecond)
       · exact False.elim <| hSourceDisjoint input ⟨hSecond.1, hR⟩
-      · exact hRight.1.1.2 input output second hPair hSecond.2
+      · balance [hRight.1.1.2, hSecond.2]
   refine ⟨f, fn, ?_⟩
   intro first second output hFirst hSecond
   obtain_dep ⟨_, hF⟩ := (law first output).mp hFirst
   obtain_dep ⟨_, hS⟩ := (law second output).mp hSecond
   rcases hF with hFL | hFR <;> rcases hS with hSL | hSR
-  · exact hLeft.2 first second output hFL.2 hSL.2
+  · balance [hLeft.2, hFL.2, hSL.2]
   · exact False.elim <| hTargetDisjoint output
       ⟨hLeft.1.output_mem_of_pairMember hFL.2, hRight.1.output_mem_of_pairMember hSR.2⟩
   · exact False.elim <| hTargetDisjoint output
       ⟨hLeft.1.output_mem_of_pairMember hSL.2, hRight.1.output_mem_of_pairMember hFR.2⟩
-  · exact hRight.2 first second output hFR.2 hSR.2
+  · balance [hRight.2, hFR.2, hSR.2]
 
 /--
 两个分量上的双射可逐段拼成两个不交并之间的双射。
@@ -282,8 +282,7 @@ theoremₛ equinumerous_unionToTaggedUnion
     ℳ.Equinumerous 𝕀 source target := by
   obtain_dep ⟨_, _, hTargetLeftCopy, hTargetRightCopy, hTargetDisjoint, hTargetUnion⟩ := hTarget
   obtain ⟨_, hLeftFunction⟩ := hLeft.trans hZF 𝕀 <| equinumerous_cartesianRow hZF 𝕀 hTargetLeftCopy
-  obtain ⟨_, hRightFunction⟩ := hRight.trans hZF 𝕀 <| equinumerous_cartesianRow hZF 𝕀 hTargetRightCopy
-  balance [equinumerous_unionOfTwo]
+  balance [equinumerous_unionOfTwo] via [hRight.trans hZF 𝕀 <| equinumerous_cartesianRow hZF 𝕀 hTargetRightCopy]
 /-- 两个坐标上的单射逐点诱导笛卡尔积之间的单射。 -/
 theoremₛ exists_cartesianProductInjection
     .. (hZF)
@@ -304,11 +303,11 @@ theoremₛ exists_cartesianProductInjection
   case value =>
     intro input hInput
     obtain_dep ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
-    obtain_dep ⟨c, _, hfa⟩ := hLeft.1.2.2 a ha
-    obtain_dep ⟨d, _, hgb⟩ := hRight.1.2.2 b hb
+    chaseₛ [hLeft] at a as ⟨c, _, hfa⟩
+    chaseₛ [hRight] at b as ⟨d, _, hgb⟩
     obtain_dep ⟨output, hcd⟩ := 𝕀.total c d
     refine ⟨output, (hTargetProduct output).mpr
-      ⟨c, hLeft.1.output_mem_of_pairMember hfa, d, hRight.1.output_mem_of_pairMember hgb, hcd⟩,
+      ⟨c, by chaseₛ, d, by chaseₛ, hcd⟩,
       ⟨a, b, c, d, hab, hfa, hgb, hcd⟩, ?_⟩
     rintro output' ⟨a', b', c', d', hab', hfa', hgb', hcd'⟩
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hab hab'
@@ -338,8 +337,8 @@ theoremₛ equinumerous_cartesianProduct
   obtain ⟨invLeft, hInvLeft⟩ := exists_inverseBijection hZF 𝕀 hLeft
   obtain ⟨invRight, hInvRight⟩ := exists_inverseBijection hZF 𝕀 hRight
   exact equinumerous_of_cardinalLessOrEqual hZF 𝕀
-    (exists_cartesianProductInjection hZF 𝕀 hSourceProduct hTargetProduct hLeft.1 hRight.1)
-    (exists_cartesianProductInjection hZF 𝕀 hTargetProduct hSourceProduct hInvLeft.1 hInvRight.1)
+    (fillₛ exists_cartesianProductInjection via [hLeft.1, hRight.1])
+    (fillₛ exists_cartesianProductInjection via [hInvLeft.1, hInvRight.1])
 /--
 序数乘法的递归值与对应笛卡尔积等势。
 函数图由序数乘法块及块内加法余项的对象语言关系收集，因而得到真正的模型内部双射。
@@ -368,7 +367,7 @@ theoremₛ equinumerous_cartesianProduct_ordinalMultiplication
     rintro output' ⟨a', b', block', hab', hBlock', hOutput'⟩
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hab hab'
     obtain rfl := hBlockUniq block' hBlock'
-    exact (hOutputUniq output' hOutput').symm
+    balance [hOutputUniq]
   refine ⟨f, ⟨fn, ?_⟩, ?_⟩
   · intro first second output hFirst hSecond
     obtain_dep ⟨hFirstIn, a, b, block, hab, hBlock, hOut⟩ := (law first output).mp hFirst
@@ -418,17 +417,17 @@ theoremₛ equinumerous_successor_of_omegaSubset
         · obtain_dep ⟨shifted, hShifted, hShiftedOm⟩ := hω.1.2 input hOm
           refine ⟨shifted, hOmegaSubset shifted hShiftedOm, Or.inr <| Or.inl ⟨hOm, hShifted⟩, ?_⟩
           rintro output' (⟨hEq, _⟩ | ⟨_, hS'⟩ | ⟨_, hNotOm, _⟩)
-          · exact absurd hEq hSet
-          · exact Structure.SuccessorOf.eq hZF.1 hShifted hS'
-          · exact absurd hOm hNotOm
+          · balance [absurd]
+          · balance [Structure.SuccessorOf.eq, hZF.1]
+          · balance [absurd]
         · have hInSet : ℳ.mem input set := by
             rcases (hSuccessor input).mp hInput with h | h
             · exact h
             · exact absurd (hZF.1.eq_of_same_members input set h) hSet
           refine ⟨input, hInSet, Or.inr <| Or.inr ⟨hSet, hOm, rfl⟩, ?_⟩
           rintro output' (⟨hEq, _⟩ | ⟨hInOm, _⟩ | ⟨_, _, rfl⟩)
-          · exact absurd hEq hSet
-          · exact absurd hInOm hOm
+          · balance [absurd]
+          · balance [absurd]
           · rfl
     refine ⟨f, fn, ?_⟩
     have succ_not_zero {x y} (hx : ℳ.mem x ω) (hy : ℳ.SuccessorOf y x) : y ≠ zero := fun h =>
@@ -443,13 +442,13 @@ theoremₛ equinumerous_successor_of_omegaSubset
       rcases hS with ⟨rfl, hEq⟩ | ⟨hS, hSS⟩ | ⟨_, hS, rfl⟩
     · rfl
     · exact absurd rfl (succ_not_zero hS hSS)
-    · exact absurd hZeroOmega hS
+    · balance [absurd]
     · exact absurd hEq (succ_not_zero hF hFS)
     · balance [Structure.SuccessorOf.predecessor_eq hZF.1, hω.members_areOrdinals, ZF.modelsKP,
         hF, hFS, hSS]
-    · exact absurd (succ_mem_omega hF hFS) hS
+    · balance [absurd, succ_mem_omega]
     · exact absurd (hEq ▸ hZeroOmega) hF
-    · exact absurd (succ_mem_omega hS hSS) hF
+    · balance [absurd, succ_mem_omega]
     · rfl
   have hSetToSuccessor : ℳ.CardinalLessOrEqual 𝕀 set successor :=
     exists_inclusionInjection hZF 𝕀 fun value hValue => (hSuccessor value).mpr <| Or.inl hValue
@@ -473,20 +472,18 @@ theoremₛ equinumerous_productOverTaggedUnion
     hRightUnion
   letₛ sourceLeft := ⟪left × rightLeftCopy⟫ using 𝕀
   letₛ sourceRight := ⟪left × rightRightCopy⟫ using 𝕀
-  have hSourceUnion := hSource.union_right hsourceLeft hsourceRight hRightUnion
+  haveₛ hSourceUnion := hSource.union_right via []
   have hSourceDisjoint := hsourceLeft.disjoint_right hsourceRight hRightDisjoint
   obtain ⟨_, hLeftIdentity⟩ := Structure.Equinumerous.refl hZF 𝕀 left
   obtain ⟨_, hRightLeftFunction⟩ := (equinumerous_cartesianRow hZF 𝕀 hRightLeftCopy).symm hZF 𝕀
   obtain ⟨_, hRightRightFunction⟩ := (equinumerous_cartesianRow hZF 𝕀 hRightRightCopy).symm hZF 𝕀
   balance [equinumerous_unionToTaggedUnion, equinumerous_cartesianProduct]
 /-- 交换坐标后分别应用两个单射，诱导笛卡尔积之间的单射。 -/
-private theorem exists_swappedCartesianProductInjection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target sourceLeft sourceRight targetLeft targetRight
-      leftFunction rightFunction : ℳ.Domain}
-    (hSourceProduct : ℳ.IsCartesianProduct 𝕀 source sourceLeft sourceRight)
-    (hTargetProduct : ℳ.IsCartesianProduct 𝕀 target targetLeft targetRight)
+private theoremₛ exists_swappedCartesianProductInjection
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target sourceLeft sourceRight targetLeft targetRight leftFunction rightFunction}
+    (hSourceProduct hTargetProduct)
     (hLeft : ℳ.IsSetInjectionFromTo 𝕀 leftFunction sourceLeft targetRight)
     (hRight : ℳ.IsSetInjectionFromTo 𝕀 rightFunction sourceRight targetLeft) :
     ℳ.CardinalLessOrEqual 𝕀 source target := by
@@ -497,11 +494,11 @@ private theorem exists_swappedCartesianProductInjection
   case value =>
     intro input hInput
     obtain_dep ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
-    obtain_dep ⟨d, _, hfa⟩ := hLeft.1.2.2 a ha
-    obtain_dep ⟨c, _, hgb⟩ := hRight.1.2.2 b hb
+    chaseₛ [hLeft] at a as ⟨d, _, hfa⟩
+    chaseₛ [hRight] at b as ⟨c, _, hgb⟩
     obtain_dep ⟨output, hcd⟩ := 𝕀.total c d
     refine ⟨output, (hTargetProduct output).mpr
-      ⟨c, hRight.1.output_mem_of_pairMember hgb, d, hLeft.1.output_mem_of_pairMember hfa, hcd⟩,
+      ⟨c, by chaseₛ, d, by chaseₛ, hcd⟩,
       ⟨a, b, c, d, hab, hfa, hgb, hcd⟩, ?_⟩
     rintro output' ⟨a', b', c', d', hab', hfa', hgb', hcd'⟩
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hab hab'
@@ -531,8 +528,8 @@ theoremₛ equinumerous_swappedCartesianProduct
   obtain ⟨invLeft, hInvLeft⟩ := exists_inverseBijection hZF 𝕀 hLeft
   obtain ⟨invRight, hInvRight⟩ := exists_inverseBijection hZF 𝕀 hRight
   exact equinumerous_of_cardinalLessOrEqual hZF 𝕀
-    (exists_swappedCartesianProductInjection hZF 𝕀 hSourceProduct hTargetProduct hLeft.1 hRight.1)
-    (exists_swappedCartesianProductInjection hZF 𝕀 hTargetProduct hSourceProduct hInvRight.1 hInvLeft.1)
+    (fillₛ exists_swappedCartesianProductInjection via [hLeft.1, hRight.1])
+    (fillₛ exists_swappedCartesianProductInjection via [hInvRight.1, hInvLeft.1])
 /--
 定义域与值域分别等势时，相应的函数集等势。
 -/
@@ -547,11 +544,11 @@ theoremₛ equinumerous_functionSpace
     ℳ.Equinumerous 𝕀 sourceSpace targetSpace := by
   obtain ⟨_, hDomainMap⟩ := hDomain
   obtain ⟨_, hBaseMap⟩ := hBase
-  obtain ⟨_, hForward⟩ := exists_functionSpaceTransportInjection hZF 𝕀 hSourceSpace hTargetSpace hDomainMap hBaseMap.1
+  obtain ⟨_, hForward⟩ := fillₛ exists_functionSpaceTransportInjection via [hBaseMap.1]
   obtain ⟨_, hInverseDomainMap⟩ := exists_inverseBijection hZF 𝕀 hDomainMap
   obtain ⟨_, hInverseBaseMap⟩ := exists_inverseBijection hZF 𝕀 hBaseMap
   obtain ⟨_, hReverse⟩ :=
-    exists_functionSpaceTransportInjection hZF 𝕀 hTargetSpace hSourceSpace hInverseDomainMap hInverseBaseMap.1
+    (fillₛ exists_functionSpaceTransportInjection via [hInverseBaseMap.1])
   balance [equinumerous_of_injections]
 /-- 笛卡尔积的重括号双射及其实际逐项条目。 -/
 theoremₛ exists_associatedCartesianProduct_l
@@ -594,7 +591,7 @@ theoremₛ exists_associatedCartesianProduct_l
     obtain_dep ⟨l,ab⟩ := 𝕀.total a b
     obtain_dep ⟨p,lc⟩ := 𝕀.total l c
     have hp := (src p).mpr ⟨l,(left l).mpr ⟨a,ha,b,hb,ab⟩,c,hc,lc⟩
-    exact ⟨p,hp,(law ..).mpr ⟨hp,a,b,c,l,r,ab,lc,bc,ar⟩⟩
+    balance via []
 
 /-- 笛卡尔积满足标准重括号等势。 -/
 theoremₛ equinumerous_associatedCartesianProduct
@@ -606,7 +603,7 @@ theoremₛ equinumerous_associatedCartesianProduct
     (hRightProduct : ℳ.IsCartesianProduct 𝕀 rightProduct middle right)
     (hTarget : ℳ.IsCartesianProduct 𝕀 target left rightProduct) :
     ℳ.Equinumerous 𝕀 source target := by
-  balance via [exists_associatedCartesianProduct_l hZF 𝕀 hLeftProduct hSource hRightProduct hTarget]
+  balance via [(fillₛ exists_associatedCartesianProduct_l via [])]
 
 /-- 带标签不交并满足标准重括号等势。 -/
 theoremₛ equinumerous_associatedTaggedUnion

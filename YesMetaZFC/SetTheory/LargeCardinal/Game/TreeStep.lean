@@ -29,7 +29,7 @@ theoremₛ Tg_game_d.control_context_l
         [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, A, F, L, G, J, σ, H].get i
       Rt_tuple_d v r ∧ ∃ nc : Nonempty {x // M.mem x C}, ∃ ρ : Env (rt_model_l C nc) 19,
         (∀ i, (ρ.bound i).val = v i) ∧ Formula.satisfies ρ tg_control0_m := by
-  obtain_dep ⟨H, r, tuple, _, valid⟩ := game.control_l hZFC woodin root win
+  obtain_dep ⟨H, r, tuple, _, valid⟩ := fillₛ game.control_l via []
   let φ : Formula 1 1 := rt_record_m tg_control0_m .newest
   have hc : φ.FreeClosed := rt_record_closed_l _ _ tg_control0_closed_l rfl
   obtain_dep ⟨θ, X, R, c, K, η, C, regular, rank, model, source, context, hr, reflect⟩ :=
@@ -37,13 +37,12 @@ theoremₛ Tg_game_d.control_context_l
   have reflected := (reflect ⟨1, φ, hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0, fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
   have record : Rt_record_in_d tg_control0_m C r := by
-    apply (rt_record_in0_sat_l tg_control0_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env _ 2)).mp
+    apply (rt_record_in0_sat_l tg_control0_m envₛ[C, r]).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr, ?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)
       rfl (fun _ => rfl)) (ρ := ((⟨Fin.elim0, fun _ => p.ω⟩ : Env M 0).push r).push C)
-      (η := ⟨Fin.cases C (fun _ => r), fun _ => C⟩)
-      (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp reflected
+      (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω, (context.omega_l source.source.code)⟩⟩
   obtain_dep ⟨_, v, code, valid⟩ := (rt_record_in_read_l hZF.1 tg_control0_m tg_control0_closed_l
     (context.read_l hZF source.source).1.transitive nc).mp record
@@ -92,7 +91,7 @@ theoremₛ Tg_game_d.root_l {p} {A F L G J B W O Z g σ}
             Tg_anchor_d I (ε.bound 5).val (ε.bound 14).val X R π ∧
             ∃ ℓ, Formula.satisfies (tg_issued_start_env_d ρ ε a h ℓ (ρ.bound 2)) tg_issued0_m := by
   obtain_dep ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, _, nc, ρ, eqρ, valid⟩ :=
-    game.control_context_l hZFC woodin root win
+    (fillₛ game.control_context_l via [])
   have fs := (context.read_l hZF source.source).1
   let Q := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
@@ -171,8 +170,8 @@ theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
       ∃ v u, Tg_run_d hZF p.ω c p.e C γ V p.A v u ∧ u 19 = p.e ∧ Rd_entry_d p.S (u 7) (v 16) := by
   obtain_dep ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, nc, ρ, valid, eqρ,
     a, h, _, _, _, _, ε, seed, hw, _, _, hS, _, _, _, _, _, _, _, _, _, limit, letters,
-    α, T, Q, G, π, ha, tree, hc, self, iC, anchor, ℓ, issued⟩ := game.root_l hZFC woodin root win
-  obtain_dep ⟨_, hZ, rankZ, _⟩ := anchor.read_l (ZF.modelsKP hZF) source.source.transitive code
+    α, T, Q, G, π, ha, tree, hc, self, iC, anchor, ℓ, issued⟩ := fillₛ game.root_l via []
+  obtain_dep ⟨_, hZ, rankZ, _⟩ := fillₛ anchor.read_l via [source.source.transitive]
   let ι := tg_issued_start_env_d ρ ε a h ℓ (ρ.bound 2)
   have fs := (context.read_l hZF source.source).1
   let X₀ := smdl_structure_l I (R := R) code.1.2.1
@@ -182,15 +181,15 @@ theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
       (code.2 p.ω C).mpr ⟨source.source.omega_mem, context.member, (context.omega_l source.source.code)⟩⟩⟩
   have inside := source.source.transitive C context.member
   let ι₀ := code.native_env_d I C₀ inside nd nc ι
-  obtain_dep ⟨r₀, record', values⟩ := rf_record_save_l I code.1.2.1
+  obtain_dep ⟨r₀, record', values⟩ := fillₛ rf_record_save_l ..
     (smem_ext_l I code.1 code.2 source.source.transitive hZF.1) tg_issued0_m tg_issued0_closed_l C₀
-      (code.slice_transitive_l I C₀ fs.transitive) (code.slice_pair_l I C₀ inside fs.pair) nd ι₀
-      ((code.native_formula_l I C₀ inside nd nc tg_issued0_m ι).mp issued)
+    (code.slice_transitive_l I C₀ fs.transitive) (code.slice_pair_l I C₀ inside fs.pair) nd ι₀
+    ((code.native_formula_l I C₀ inside nd nc tg_issued0_m ι).mp issued)
   let r' := r₀.val
   have zero : (ι.bound 19).val = p.e := eqρ 1
   have high : (ι.bound 24).val = (ε.bound 5).val := rfl
   have memS : M.mem p.S X := hS ▸ source.source.transitive C context.member _ (ε.bound 3).property
-  have rootMap := tree.tree.diagram.elementary p.e p.e π c X R c X R self hc hc code.1 code.1
+  haveₛ rootMap := tree.tree.diagram.elementary via [code.1, code.1]
   have image : Rd_entry_d p.S p.S π := by chaseₛ [tree.tree.diagram]
   have image : Rd_entry_d p.S (ι.bound 7).val π := (eqρ 7).symm ▸ image
   -- 原所属短扩展器已经断言 ω∈κ；零轮不预先实施一条树边。

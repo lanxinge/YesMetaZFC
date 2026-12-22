@@ -78,11 +78,10 @@ theoremₛ Rdg_assign_d.evaluate_l (h : Rdg_assign_d ω U Q E D B R s) :
   obtain_dep ⟨c,wc,cz⟩ := (comp.entry_l h.1 tab.1).mp wz
   obtain_dep ⟨m,tm,mr⟩ := (comp.entry_l h.1 tab.1).mp tr
   refine (rdg_record_iff_l k hw cx eu).mpr fun i iw test => (tab.read_l k iw ax by' cz mr).mp ?_
-  exact h.2 i iw u (h.1.bound_l ua).1 v (h.1.bound_l vb).1 w (h.1.bound_l wc).1 t (h.1.bound_l tm).1
-    a (h.1.bound_l ua).2 b (h.1.bound_l vb).2 c (h.1.bound_l wc).2 m (h.1.bound_l tm).2 ua vb wc tm test
+  balance [h.2, h.1.bound_l]
 
 theoremₛ Rdg_table_d.labels_l (dc : Dc_d I ω) (small : M.CardinalLessOrEqual I U ω)
-    (fin : Ra_fin_map_d k U Q X P g) (card : Ra_cards_d U X g)
+    (fin card)
     (cover : ∀ u x, Rd_entry_d u x g → ∃ a, Rd_entry_d a x f) :
     ∃ s, Rdg_assign_d ω U Q E D B R s ∧ Cp0_d U D X s f g := by
   obtainₛ T,add := ⟪U ∪ D⟫
@@ -98,6 +97,6 @@ theoremₛ Rdg_table_d.labels_l (dc : Dc_d I ω) (small : M.CardinalLessOrEqual 
     obtain_dep ⟨a,ad,ua⟩ := fs.2.1 u hu
     obtain_dep ⟨_,_,x,ux,ax⟩ := (read u a).mp (pick u a ua)
     exact ⟨a,ad,x,(tab.1.bound_l ax).2,ua,ax,ux⟩
-  exact ⟨s,tab.assign_l Z hw cx eu fs comp fin card,comp⟩
+  exact ⟨s,(fillₛ tab.assign_l via []),comp⟩
 
 end YesMetaZFC.SetTheory.InnerModel

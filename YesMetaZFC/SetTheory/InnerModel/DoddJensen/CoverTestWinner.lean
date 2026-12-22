@@ -71,7 +71,7 @@ theoremₛ choose_l {p x : V} (hit : p.two_d x (fun q y => Ra_answer_d X y (Ra_w
       have mem := edge v y iv' iy
       rw [wz,gx] at mem
       exact ((ans q y iq iy v).mp (mem.mpr zx)).2
-    have win := ok.win_l Z cmp rows
+    haveₛ win := ok.win_l via []
     rwa [fp,wz] at win
   intro z
   refine ⟨fun zx => ⟨t.iso.transitive _ x.inside_l _ zx,sound z zx⟩,?_⟩
@@ -84,15 +84,15 @@ theoremₛ minimum_l {p q y} (pq : Rd_entry_d p q t.g) (yu : M.mem y t.U)
     (win : Ra_win_d t.U P T q y) : ∃ x, Rd_entry_d x y t.g := by
   obtain_dep ⟨s,f,fw,fy⟩ := t.onto_l Z yu
   obtain_dep ⟨a,aw,aq,con⟩ := t.constant_l Z s pq
-  let u : Dj_val_m s := ⟨a,q,aw,aq⟩
-  let v : Dj_val_m s := ⟨f,y,fw,fy⟩
+  let u : V := ⟨a,q,aw,aq⟩
+  let v : V := ⟨f,y,fw,fy⟩
   obtain_dep ⟨i,iv,hit⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) (ok u v)
   obtain_dep ⟨z,zx,iz⟩ := v.row_l iv
   have good := (hit p z (con i iv) iz).mpr win.1
   obtain_dep ⟨x,xx,best⟩ := (ra_win_iff_l Z wo).mpr ⟨z,zx,good⟩
   obtain_dep ⟨w,wu,xw⟩ := t.map.inject.1.2.2 x xx
   obtain_dep ⟨l,lw,lv,cx⟩ := t.constant_l Z s xw
-  let d : Dj_val_m s := ⟨l,w,lw,lv⟩
+  let d : V := ⟨l,w,lw,lv⟩
   have always : u.two_d d (Ra_win_d X O H) := by
     refine (s.win.principal_l Z s.coord).mono_l ?_
     intro j jv a b ja jb
@@ -101,6 +101,6 @@ theoremₛ minimum_l {p q y} (pq : Rd_entry_d p q t.g) (yu : M.mem y t.U)
     exact pa ▸ xb ▸ best
   have bw := ok.win_l Z cmp always
   have eq : w = y := bw.unique_l k wt wu yu win
-  exact ⟨x,eq ▸ xw⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_positive_d

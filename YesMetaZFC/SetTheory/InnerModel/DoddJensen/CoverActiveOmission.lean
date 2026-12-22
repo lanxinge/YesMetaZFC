@@ -52,7 +52,7 @@ theoremₛ successor_l (lev : Ja_value_d F r.b r.R) (cut : Ra_cut_d F r.R r.D)
   exact r.detect_l Z u (ra_cut_unique_l Z.1 u.cut cut) read
 
 theoremₛ tail_step_l (f : ∀ x, M.mem x F ↔ Dj_eventual_d l r.c r.β x)
-    (step : Ja_step_d F r.R Y₀) : M.mem h.mark.x Y₀ := by
+    (step) : M.mem h.mark.x Y₀ := by
   obtain ⟨lev,cut⟩ := (r.level_l Z).trace_l Z f
   have meet A B (af : M.mem A F) (bf : M.mem B F) : ∃ i, M.mem i A ∧ M.mem i B := by
     obtain_dep ⟨_,i,il,tail⟩ := (f A).mp af

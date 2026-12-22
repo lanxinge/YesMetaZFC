@@ -59,9 +59,9 @@ private theoremₛ ra_def_row_l {ω c X R a n F r b s u i l E H T x}
 
 /-- 当载体和结构关系是层的成员时，该层能在任意给定子域上作内部公式分离。 -/
 theoremₛ Ra_def_subset_d.mem_l {ω A α C c X R D U}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α C)
+    (hw) (oa : M.IsOrdinal α) (lev : Ja_value_d A α C)
     (xc : M.mem X C) (rc : M.mem R C) (dc : M.mem D C) (dx : M.MemberSubset D X)
-    (model : Smdl_d J c X R) (h : Ra_def_subset_d J ω c X D U) : M.mem U C := by
+    (model) (h : Ra_def_subset_d J ω c X D U) : M.mem U C := by
   obtain_dep ⟨a,n,F,r,b,s,u,i,ha,bw,hs,hu,hi,spec⟩ := h
   obtain_dep ⟨l,lw,bound⟩ := sbound_exists_l J Z hw ha.2.1
   obtain_dep ⟨E,ec,space⟩ := fillₛ ja_finite_space_l via [xc,lw]
@@ -76,12 +76,11 @@ theoremₛ Ra_def_subset_d.mem_l {ω A α C c X R D U}
   have sc := rd_finite_seq_mem_l Z hw cl.1 xc bw
     (hs.mono_target_l J (tr X xc))
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ Formula.existsMem (.bound 1) (fw_env_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
-      (.bound 4) (.bound 3) (.bound 1) .newest)
+    code := closedₛ set! (x y i s n u A b) ⟪∃ t ∈ y, ⌜fw_env_m⌝ₚ(b, A, u, n, s, i, x, t)⟫
     delta0 := deltaₛ .existsMem _ (fw_env_delta_l ..) }
   let ρ : Env M 7 := ⟨fun j => [T,i,s,b,u,X,l].get j, fun _ => C⟩
   have par : ∀ j, M.mem (ρ.bound j) C := Fin.cases tc <| Fin.cases (nt i hi) <| Fin.cases sc <|
-    Fin.cases (nt b bw) <| Fin.cases (tr X xc u hu) <| Fin.cases xc (Fin.cases (nt l lw) (fun j => j.elim0))
+    Fin.cases (nt b bw) <| Fin.cases (tr X xc u hu) <| by rowₛ
   obtain_dep ⟨V,vc,read⟩ := ja_separation_l Z oa lev dc φ ρ par
   have same : V = U := Z.1.eq_of_same_members V U fun x => by
     rw [read x,spec x]
@@ -95,7 +94,7 @@ theoremₛ Ra_def_subset_d.mem_l {ω A α C c X R D U}
 theoremₛ Ra_def_subset_d.step_l {ω A α c X Y B R D U}
     (hw oa) (lx : Ja_value_d A α X) (step : Ja_step_d A X Y)
     (pred : Spred_d J c X B R) (cut : Ra_cut_d A X B)
-    (dy : M.mem D Y) (dx : M.MemberSubset D X) (h : Ra_def_subset_d J ω c X D U) :
+    (dy : M.mem D Y) (dx h) :
     M.mem U Y := by
   obtain_dep ⟨β,ob,ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨V,lv⟩ := ja_value_exists_l K A β

@@ -45,7 +45,7 @@ theoremₛ adjoin_exists_d (hKP : ℳ.Models KP) {A F B P}
     obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
     obtain_dep ⟨q, hq, h₁⟩ := ((k t).mp ht).2
     obtain_dep ⟨v, hv, hvr, hvq⟩ := hF.2.2.2 r q hr hq
-    obtainₛ w, hw := ⟪z ∈ v | z ∈ B⟫
+    letₛ w := ⟪z ∈ v | z ∈ B⟫
     exact ⟨w, (k w).mpr ⟨fun x hx => hB x ((hw x).mp hx).2,
       v, hv, fun x hx hb => (hw x).mpr ⟨hx, hb⟩⟩,
       fun x hx => h x (hvr x ((hw x).mp hx).1) ((hw x).mp hx).2,
@@ -65,7 +65,7 @@ theoremₛ adjoin_proper_d {A F B C G}
   apply hF.2.2.1 s C hs
   · intro x hx
     exact (hC x).mpr ⟨hF.1 s hs x hx, fun hb => h₁ ⟨x, k x hx hb⟩⟩
-  · exact fun x hx => ((hC x).mp hx).1
+  · balance via []
 
 /-- 给定载体的幂集已存在时，KP 足以从极大性推出二择。 -/
 theoremₛ maximal_decides_d (hKP) {A F B C P}
@@ -88,7 +88,7 @@ theoremₛ maximal_of_decides_d (hKP) ..
   rcases k B C (hG.1 B hb) hc with h₁ | h₁
   · exact h₁
   · obtain_dep ⟨r, hr, hrB, hrC⟩ := hG.2.2.2 B C hb (hFG C h₁)
-    obtain ⟨x, hx⟩ := hp r hr
+    obtainₛ x from hp r hr
     exact False.elim (((hc x).mp (hrC x hx)).2 (hrB x hx))
 
 end YesMetaZFC.SetTheory.FilterZF

@@ -39,7 +39,7 @@ theoremₛ Td_query_catalog_d.reply_l
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have request : Tg_query_request_d hZF ω τ k e A :=
     ⟨limit,hk,C,V,base,constants,(tt_constants_finite_l hZF hw he limit base constants).2,hAV⟩
-  obtain_dep ⟨key,row,keyCode,entry,packet⟩ := table.get_l hZFC hδ hwδ hX hτδ request
+  obtain_dep ⟨key,row,keyCode,entry,packet⟩ := fillₛ table.get_l via []
   obtain_dep ⟨d',q',n',m',C',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,rowCode,codes,tail,
     base',constants',_,pool,_,_,pq,bq,hq',_⟩ := packet
   have actual : Td_arity_d I k d q n m :=
@@ -53,6 +53,6 @@ theoremₛ Td_query_catalog_d.reply_l
   have ep := type.pool.unique_l hZF.1 I pool
   subst D'
   exact_pack ⟨request,Du,pn,pm,pp,pb,ph,⟨key,row,t,v,keyCode,entry,rowCode,codes,tail⟩,pq,bq,hq',
-    low.demand_reply_members_l hZF hδ.1 rank model type record height tree alphabet chosen pair pq bq hq'⟩
+    (fillₛ low.demand_reply_members_l via [hδ.1])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -48,19 +48,19 @@ theoremₛ st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K}
   have HK := measure.ultra.1.1 H hH
   have hh i := enum.output_mem_of_pairMember (eh i)
   have hb i := enum.output_mem_of_pairMember (eb i)
-  have incH k l kl := step.2 _ (enum.input_mem_of_pairMember (eh k)) _ (enum.input_mem_of_pairMember (eh l))
+  have incH k l kl := step.2 _ (by chaseₛ) _ (by chaseₛ)
     (oi k l kl) _ _ (eh k) (eh l)
-  have incB k l kl := step.2 _ (enum.input_mem_of_pairMember (eb k)) _ (enum.input_mem_of_pairMember (eb l))
+  have incB k l kl := step.2 _ (by chaseₛ) _ (by chaseₛ)
     (oj k l kl) _ _ (eb k) (eb l)
   have xr : M.mem x (b 0) := by
     have jκ := enum.input_mem_of_pairMember (eb 0)
     rcases ord.wellOrder.linear.compare β hβ (j 0) jκ with eq | lt | gt
     · have same := enum.1.2 β cβ (b 0) cut ((z.1.eq_of_same_members β (j 0) eq).symm ▸ eb 0)
-      exact same ▸ below
+      balance [same]
     · have cb := step.2 _ hβ _ jκ lt _ _ cut (eb 0)
       exact (ord.mem (HK _ (hb 0))).transitive cβ cb x below
     · exact (nj 0 gt).elim
-  obtain_dep ⟨a,ha,early,incA,hA,ab⟩ := ti_earlier_tuple_l z ord lim hβ enum step i j h b hi oi nj eh eb
+  obtain_dep ⟨a,ha,early,incA,hA,ab⟩ := fillₛ ti_earlier_tuple_l via []
   let pv := Pr_values_l h p u
   let px : ∀ i, M.mem (pv i) X := fun i =>
     (pr_env_l I (R := R) src.1.2.1 h p u (fun j => sub _ (HK _ (hh j))) (fun j => base _ (hp j)) ux).bound i |>.property
@@ -125,10 +125,10 @@ private theoremₛ bs_order_l (z : M.Models ZF) {κ H e i j x y} (ord : M.IsOrdi
   · have same := enum.1.2 j x y (z.1.eq_of_same_members i j eq ▸ ix) jy
     exact (KP.mem_irrefl_d (ZF.modelsKP z) y (same ▸ xy)).elim
   · exact lt
-  · exact (KP.mem_irrefl_d (ZF.modelsKP z) y ((ord.mem (sub _ (enum.output_mem_of_pairMember jy))).transitive
+  · exact (KP.mem_irrefl_d (ZF.modelsKP z) y ((ord.mem (sub _ (by chaseₛ))).transitive
       x xy y (step.2 _ jκ _ iκ gt _ _ jy ix))).elim
 
-private noncomputable def bs_slots_l {r n m : Nat} : Fin (r+n+m) → Fin (n+(r+m+1)) :=
+private noncomputable defₛ bs_slots_l {r n m} : Fin (r+n+m) → Fin (n+(r+m+1)) :=
   Fin.addCases (Fin.addCases (fun i => (i.castAdd m).castSucc.natAdd n) (fun i => i.castAdd (r+m+1)))
     (fun i => (i.natAdd r).castSucc.natAdd n)
 
@@ -177,9 +177,9 @@ theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
     exact (early v.val).mpr ⟨i,(bs_order_l z ord HK enum.1.1 step iv cut).mpr (hlt v (by simpa using vb)),iv⟩
   | cons v t =>
     let b := v :: t
-    obtain_dep ⟨i,hi⟩ := wt_collect_l (fun j : Fin h.length =>
+    obtainₛ i from wt_collect_l (fun j : Fin h.length =>
       enumAt (h.get j) (List.mem_append_left _ (List.get_mem h j)))
-    obtain_dep ⟨j,hj⟩ := wt_collect_l (fun j : Fin b.length =>
+    obtainₛ j from wt_collect_l (fun j : Fin b.length =>
       enumAt (b.get j) (List.mem_append_right _ (List.get_mem b j)))
     have hb := List.pairwise_append.mp inc
     have indexH q := (bs_order_l z ord HK enum.1.1 step (hi q).2 cut).mpr (hlt (h.get q) (List.get_mem h q))
@@ -227,7 +227,7 @@ theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
     obtain_dep ⟨a,ae,va⟩ := st_sh30_l z hw ord lim hβ src tr sub base weak measure hH ind enum.1.1 step cut
       i j A V Q indexH incH indexB incB (fun l => (hi l).2) (fun l => (hj l).2) (fun l => (r.get l).property) q below vq
     let a₀ (l : Fin b.length) : {x // M.mem x κ} := ⟨a l,(ae l).elim fun ξ hξ => HK _
-      (enum.1.1.output_mem_of_pairMember hξ.2)⟩
+      (by chaseₛ)⟩
     let g₀ : Fin (h.length+b.length+r.length) → {x // M.mem x B} ⊕ {x // M.mem x κ} :=
       Fin.addCases (Fin.addCases (fun l => Sum.inr (h.get l)) (fun l => Sum.inr (a₀ l))) (fun l => Sum.inl (r.get l))
     let g := g₀ ∘ Fin.cast len
@@ -272,7 +272,7 @@ theoremₛ Bq_image_d.sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L : M.D
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨s,eq⟩ := std
   have old : Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x :=
-    (show Wt_value_d I K bp_seed_l (bq_term_class_l I K s) x from eq.symm ▸ value)
+    (show (fillₛ Wt_value_d .. (bq_term_class_l I K s) x) from eq.symm ▸ value)
   obtain_dep ⟨t,support,v⟩ := fillₛ bp_sh30_l via [s.property]
   let t₀ : Bq_term_m I ω B κ T L := ⟨t,support⟩
   exact ⟨t₀,(wt_value_eq_l I z.1 weak.graph.1 bp_seed_l (bq_term_class_l I K t₀) q v value).mpr rfl⟩

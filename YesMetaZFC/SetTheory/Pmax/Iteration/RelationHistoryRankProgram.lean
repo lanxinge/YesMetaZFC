@@ -44,7 +44,7 @@ theoremₛ il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have total := il_rank_total_l (D := D) (R := R) (E := I) (S := J) ext sep K.total ord zw dw iw prodω
   constructor
   · rintro ⟨root,rk⟩
-    obtain ⟨F,hF⟩ := total.mp rk
+    obtainₛ F from total.mp rk
     have eq : (fun i : Fin 23 => (e i.castSucc).val) =
         Fin.lastCases (e (Fin.last 22).castSucc).val (fun i => (e i.castSucc.castSucc).val) := by
       funext i
@@ -56,7 +56,7 @@ theoremₛ il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
       rw [eq]
       exact (il_bad_query_l K dw).mpr root
     obtain ⟨T,truth⟩ := nr_truth_table_l ext sep grid il_bad_query_m
-    obtain ⟨c,hc⟩ := nr_trace_exists_l ext sep K.total ord zw grid il_bad_query_m truth
+    obtainₛ c from nr_trace_exists_l ext sep K.total ord zw grid il_bad_query_m truth
     let rankColumn : Nr_column M := ⟨ρ,ω,F⟩
     obtain_dep ⟨f,ff,dom,edge,store,extra,ok⟩ := nr_program_pack_l ext sep K.total ord zw ow ne ew ref ωA
       prodA prodω grid hd rows keys il_bad_query_m t l T c depth tw [rankColumn]
@@ -79,6 +79,6 @@ theoremₛ il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨F,ffr,rankRead⟩ := nr_function_column_l ext sep K.total ew ref ff ρkeys prodω
     have checks := (il_rank_rules_l ext ωA (rows 1 hd) grid dw ff ffr ow dom edge
       (fun x hx a => (rankRead x hx a).symm)).mp (fun r hr => all r (List.mem_append_right _ hr))
-    exact ⟨(readRoot e p ep).mp root,total.mpr ⟨F,ffr,checks⟩⟩
+    balance [total.mpr]
 
 end YesMetaZFC.SetTheory.Pmax

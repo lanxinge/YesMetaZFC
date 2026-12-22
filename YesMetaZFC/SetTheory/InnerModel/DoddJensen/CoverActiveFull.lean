@@ -38,7 +38,7 @@ theoremₛ full_l : r.R = W := by
       obtain_dep ⟨i,ij,_⟩ := cj.2 ω (r.omega_l Z)
       obtain ⟨ie,ih⟩ := (both i).mp ij
       exact ⟨i,ea _ ie,hb _ ih⟩
-    have xd := r.successor_l Z lr dr meet step (r.club_read_l Z reg filter D)
+    haveₛ xd := r.successor_l via [r.club_read_l Z reg filter D]
     have xw := (ja_value_equation_l K lw h.mark.x).mpr ⟨r.b,lt,r.R,lr,D,step,xd⟩
     have sub i ix := ((h.mark.read i).mp ix).1
     have bd := h.mark.bound.imp (fun a i ix => a i (sub i ix)) (fun a i ix => a i (sub i ix))
@@ -49,10 +49,10 @@ theoremₛ full_l : r.R = W := by
 theoremₛ self_l (mf : Rd_entry_d m F P) (low : M.mem m n ∨ m = n) :
     ∃ G, Rd_entry_d m G P ∧ Ra_comm_d r.e G F := by
   have bt := r.height_l Z rfl
-  have rw := r.full_l Z club cut
+  haveₛ rw := r.full_l via []
   have reg : M.IsRegularCardinal I r.β := bt.symm ▸ h.regular
   have filter : Oc_club_filter_d r.β L := bt.symm ▸ club
-  have cr := r.club_read_l Z reg filter Y
+  haveₛ cr := r.club_read_l via [Y]
   have read : Dj_tail_read_d θ r.c r.β V Y :=
     ⟨fun _ _ xv => cr.meet (cut.1 _ xv).2,fun x xy ev => cut.2 x (h.gap.inside x xy) (cr.accept xy ev)⟩
   have active : Nonempty (Ra_measured_m k ω r.β V r.R Y P) := by
@@ -61,7 +61,7 @@ theoremₛ self_l (mf : Rd_entry_d m F P) (low : M.mem m n ∨ m = n) :
   obtain ⟨u⟩ := active
   have vr := (r.trace_l Z (fun x xv => ((filter x).mp (cut.1 _ xv).2).1)
     (F := V) ⟨fun _ _ xv => read.meet xv,fun _ xr => read.accept ((ja_step_spec_l K u.step).2.1 _ xr)⟩).2
-  exact r.pull_l Z u (ra_cut_unique_l Z.1 u.cut vr) read mf low
+  exact fillₛ r.pull_l via [ra_cut_unique_l Z.1 u.cut vr]
 
 /-- 任一同级闭集沿逆坍塌的逐点像仍是同级闭集。 -/
 theoremₛ image_l (cl : Ra_mclosed_d W P n C)
@@ -72,7 +72,7 @@ theoremₛ image_l (cl : Ra_mclosed_d W P n C)
   refine ⟨?_,?_,?_⟩
   · intro y ya
     obtain_dep ⟨_,_,xy⟩ := (im _).mp ya
-    exact map.inject.1.output_mem_of_pairMember xy
+    chaseₛ [map.inject]
   · intro o a b c aa ba ca y val
     obtain_dep ⟨s,sc,sa⟩ := (im a).mp aa
     obtain_dep ⟨t,tc,tb⟩ := (im b).mp ba

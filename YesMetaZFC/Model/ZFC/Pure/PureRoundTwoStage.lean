@@ -17,7 +17,7 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable defₛ functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .finiteSequenceFlatten => PureSequenceFlatten.graph
@@ -39,11 +39,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     cases args with | cons family tail =>
     cases tail
     balance [PureSequenceFlatten.functional]
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ symbol)
     (hGraph : interpretation.function symbol = PureConcatenationStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureConcatenationStage.expansion hℳ).function symbol args := by
@@ -62,7 +62,7 @@ theoremₛ flatten_specification (hℳ) {family}
     ((PureSequenceFlatten.agrees hℳ hFamily output).trans (transfer hℳ _ rfl _))
 
 theoremₛ flatten_definition (hℳ) (family output : Carrier ℳ) :
-    (FormalSystem.finite_sequence_flatten_definition_instance (.fvar (.there .here)) (.fvar .here)).satisfies
+    (FormalSystem.finite_sequence_flatten_definition_instance vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons family .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   intro hGuard
   have hOld := (transfer hℳ PureSequenceFlatten.guard rfl (.cons output (.cons family .nil))).mpr hGuard

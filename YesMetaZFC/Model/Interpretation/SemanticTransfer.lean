@@ -21,7 +21,7 @@ structure Reduction (S : Theory σ) (T : Theory τ) where
   models : ∀ ℳ, Theory.Models ℳ S → Theory.Models (model ℳ) T
 
 /-- 指定闭句在约化前后真值一致。 -/
-noncomputable def Reduction.Agrees (reduction : Reduction S T) (source : Sentence σ) (target : Sentence τ) : Prop :=
+noncomputable defₛ Reduction.Agrees (reduction : Reduction S T) (source : Sentence σ) (target : Sentence τ) : Prop :=
   ∀ ℳ, Theory.Models ℳ S → (target.TrueIn (reduction.model ℳ) ↔ source.TrueIn ℳ)
 
 theoremₛ consistent_of_expands [DecidableEq τ.SortSymbol]
@@ -35,7 +35,7 @@ theoremₛ consistent_of_expands [DecidableEq τ.SortSymbol]
 
 /-- 句子级真值对应经通用强完备性给出所需方向的推导反射。 -/
 theoremₛ Reduction.reflect [DecidableEq σ.SortSymbol]
-    (reduction : Reduction S T) (schedule : Completeness.Henkin.Schedule σ)
+    (reduction) (schedule : Completeness.Henkin.Schedule σ)
     {source} {target} (hAgrees : reduction.Agrees source target)
     (hDerives : Derives T [] target) : Derives S [] source := by
   apply Completeness.strong_completeness schedule
@@ -56,7 +56,7 @@ theoremₛ independent [DecidableEq σ.SortSymbol] [DecidableEq τ.SortSymbol]
       (¬ Derives S [] source) ∧ (¬ Derives S [] (.neg source)))
     (hConsistent) :
     (¬ Derives T [] target) ∧ (¬ Derives T [] (.neg target)) := by
-  obtain ⟨hPositive, hNegative⟩ := hIndependent (consistent_of_expands targetSchedule hExpansion hConsistent)
+  obtain ⟨hPositive, hNegative⟩ := hIndependent (fillₛ consistent_of_expands via [targetSchedule])
   exact ⟨fun h => hPositive (reduction.reflect sourceSchedule hAgrees h),
     fun h => hNegative (reduction.reflect sourceSchedule (reduction.agrees_neg hAgrees) h)⟩
 

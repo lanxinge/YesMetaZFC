@@ -23,7 +23,7 @@ include Z in
 theoremₛ dpc_kernel_l (P D : M.Domain) : ∃ U α B F, Dpc_kernel_d P D U α B F := by
   obtainₛ B,pow := ⟪𝒫(P)⟫
   obtain_dep ⟨α,bound⟩ := ZF.exists_hartogsNumber Z I B
-  let φ : BinarySchema 2 := {code := closedₛ dpc_step_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ set! (U F P D) ⟪⌜dpc_step_m⌝ₚ(P, D, F, U)⟫}
   let ρ : Env M 2 := ⟨fun i => [P,D].get i,fun _ => D⟩
   have sat F U : φ.denote ρ F U ↔ Dpc_step_d P D F U := readₛ dpc_step_sat_l (hE := Z.1) ..
   obtain_dep ⟨F,rec'⟩ := ZF.recursiveSequence_exists Z I ρ φ (by
@@ -36,8 +36,8 @@ theoremₛ dpc_kernel_l (P D : M.Domain) : ∃ U α B F, Dpc_kernel_d P D U α B
       M.mem p U ↔ M.mem p P ∧ ∀ j, M.mem j i → ∀ V, Rd_entry_d j V F → Dpc_next_d D V p := by
     obtain_dep ⟨H,res,val⟩ := rec'.2 i (dom iu) U iu
     refine (((sat H U).mp val) p).trans (and_congr_right fun _ => ⟨?_,?_⟩)
-    · exact fun h j ji V jv => h j V ((res.2 j V).mpr ⟨ji,jv⟩)
-    · exact fun h j V e => h j ((res.2 j V).mp e).1 V ((res.2 j V).mp e).2
+    · balance [res.2]
+    · balance [res.2]
   have sub {i U} (iu : Rd_entry_d i U F) : M.MemberSubset U P := fun p h => ((rule iu p).mp h).1
   have inB {i U} (iu : Rd_entry_d i U F) := (pow U).mpr (sub iu)
   have fn : M.IsSetFunctionFromTo I F α B :=

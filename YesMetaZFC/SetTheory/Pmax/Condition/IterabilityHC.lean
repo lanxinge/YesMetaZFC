@@ -74,14 +74,14 @@ theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,id.1⟩ hΩ
   let lim := reg.isLimitOrdinal
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
-  have wH := ZF.h_ordinal_l I Z lim hH wΩ
-  obtain_dep ⟨LH,CH⟩ := co_iter_syntax_hc_l CM hw reg wΩ hH pair ops codes
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
+  haveₛ wH := ZF.h_ordinal_l via [Z]
+  obtain_dep ⟨LH,CH⟩ := fillₛ co_iter_syntax_hc_l via []
   have xH := (hH X).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ h => h) wΩ count)
   have rH := ZFC.h_relation_l CM hw reg wΩ hH xH xH (R := R) (fun t ht => by
     obtain_dep ⟨x,y,xy⟩ := src.1.2.2.1 t ht
     obtain_dep ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨t,xy,ht⟩
-    exact ⟨x,hx,y,hy,xy⟩)
+    balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH src.1.1 xH rH
   have zH := ZF.h_transitive_l I Z hH ω wH z (hw.1.1.elim fun a ⟨ha,aw⟩ =>
     (Z.1.eq_of_same_members _ _ fun x => iff_of_false (ha x) (zero x)) ▸ aw)

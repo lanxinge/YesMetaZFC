@@ -50,7 +50,7 @@ theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp
       obtain_dep ⟨v, w, hvB, _, hpair⟩ := (hq p).mp e.2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp
-      exact ⟨hv, hw, hvw, (hb.1 _ hvB).2⟩
+      balance [hb.1]
     · rintro ⟨hz, hx, hzx, hza⟩
       exact ⟨(hr p).mpr ⟨z, x, hz, hx, hzx, hp⟩, (hq p).mpr ⟨z, x, hb.2 z hz hza, hx, hp⟩⟩
   have fiber {x : M.Domain} (hx : M.mem x U) (z : M.Domain) :
@@ -59,7 +59,7 @@ theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
     · rintro ⟨p, hp, hs⟩
       exact ((pr hp).mp hs).2.2
     · rintro ⟨hz, ha⟩
-      obtain ⟨p, hp⟩ := (kp_pair_l h).total z x
+      obtainₛ p from (kp_pair_l h).total z x
       exact ⟨p, hp, (pr hp).mpr ⟨hu x hx z hz, hx, hz, ha⟩⟩
   obtain_dep ⟨P, hPC, hp⟩ := hc.1.exists_l h .fibers hSC hU hSC
   exact ⟨P, hPC, fun y => (hp y).trans (exists_congr fun x => and_congr_right fun hx =>

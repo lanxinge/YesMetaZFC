@@ -41,14 +41,14 @@ theoremₛ co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOm
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
     (qC : M.mem Q.val C) (cs : Check_d M b.val κ s.val) (ct : Ng_name_d M Q.val C t.val) :
     Forces_d _ Q R z co_prepared_rep_m ⟨Fin.cases s (fun _ => t),fun _ => Q⟩ b := by
-  obtain_dep ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
+  obtainₛ a from ng_name_exists_l M Z Q.val H
   let ρ : Env M 12 := ⟨fun i => [ω,κ,χ,H,C,Q.val,R.val,z.val,b.val,a,s.val,t.val].get i,fun _ => a⟩
   let u : Fin 12 → Term 12 := .bound
   let f : Fin 3 → Term 12 := Fin.cases (.bound 9) (Fin.cases (.bound 10) (fun _ => .bound 11))
   let α := co_rep_force_data_m u
   let φ := lr_rel_m co_prepared_rep_m (.bound 0) (fun i => .bound i.succ)
   have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_rep_closed_l]
-  have ns := check_name_l M (check_range_l M Z) bQ cs
+  haveₛ ns := check_name_l via [check_range_l M Z]
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (η : Env N 12)
       (O : Cond_order_d N (η.bound 5) (η.bound 6) (η.bound 7)) (premise : Formula.satisfies η α)
       {G : N.Domain → Prop} (g : Generic_d N (η.bound 5) (η.bound 6) (η.bound 7) G) (bg : G (η.bound 8))
@@ -72,7 +72,7 @@ theoremₛ co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOm
     let C : {x : E.Domain // E.mem x Y} := ⟨ξ.bound 2,(get _).mpr ⟨η.bound 11,tH,hx 2⟩⟩
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨k⟩
     let L := rt_model_l Y ny
-    let ζ : Env L 2 := ⟨Fin.cases k (fun _ => C),fun _ => k⟩
+    let ζ : Env L 2 := envₛ[k, C]
     have trY := ng_transitive_l O ZN g tr get
     have kC := ZF.h_ordinal_l J ZE reg'.isLimitOrdinal layer kE
     obtainₛ id, ii := ⟪idₛ(ξ.bound 1)⟫ using J
@@ -150,7 +150,7 @@ theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw
       Formula.satisfies (⟨Fin.cases w (fun _ => D),fun _ => w⟩ : Env E 2) co_prepared_rep_m := by
   intro L E w D wv tD
   let V := smdl_structure_l I (R := S) dst.1.2.1
-  have kv := mh_h_kp_l CM hw lim wθ hH dst
+  haveₛ kv := mh_h_kp_l via []
   obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
@@ -162,49 +162,47 @@ theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw
   have bQ := (g.proper b bg).1
   have bj : V.mem (j b) (j Q) := by
     let env : Env L 2 := ⟨fun i => [b,Q].get i,fun _ => b⟩
-    let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
+    let φ := set! (x y) ⟪x ∈ y⟫
     have h : Formula.satisfies env φ := by balance [Iff.mpr, Formula.satisfies_mem_iff]
     exact (Formula.satisfies_mem_iff (image_env_l j env) (.bound 0) (.bound 1)).mp
-      ((elem φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) env).mp h)
+      ((elem φ (by closedₛ) env).mp h)
   have b'Q := (smem_member_l I dst.1 dst.2 (j b) (j Q)).mp bj
   have bn : (j b).val ≠ (j z).val := fun h => (g.proper b bg).2
     (Pe_d.injective_l kp.1 kv.1 elem (Subtype.ext h))
   obtain_dep ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
   let ρ : Env L 3 := ⟨fun i => [b,k,s].get i,fun _ => b⟩
-  let ψ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
+  let ψ := set! (b x t) ⟪⌜check_m⌝ₚ(b, x, t)⟫
   have got : Formula.satisfies (image_env_l j ρ) ψ := by transferₛ from cs via elem
   have cv : Check_d V (j b) (j k) (j s) := by balance [Iff.mp, check_sat_l, kv.1, image_env_l]
   have cm := image_check_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I dst (ZF.h_transitive_l I Z hH)) kv Z.1 cv
   let η : Env L 3 := ⟨fun i => [Q,a,t].get i,fun _ => Q⟩
-  let ψ' : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
+  let ψ' := set! (B N t) ⟪⌜ng_name_m⌝ₚ(B, N, t)⟫
   have got' : Formula.satisfies (image_env_l j η) ψ' := by transferₛ from canon via elem
   have nv : Ng_name_d V (j Q) (j a) (j t) := by balance [Iff.mp, ng_name_sat_l, kv.1, image_env_l]
-  have nm := co_slice_ng_image_l CM hw lim wθ hH dst nv
+  haveₛ nm := co_slice_ng_image_l via []
   have forced := co_prepared_rep_force_l CM hw lim wθ hH dst reg wχ kχ hC
     (Q := j Q) (R := j R) (z := j z) (b := j b) (s := j s) (t := j t)
     (by simpa only [hq,hr,hz] using O') b'Q bn (by simpa only [hq] using qC)
     (by simpa only [hk] using cm) (by simpa only [ha] using nm)
   let δ : Env L 6 := ⟨fun i => [Q,R,z,b,s,t].get i,fun _ => Q⟩
-  let v : Fin 2 → Term 6 := Fin.cases (.bound 4) (fun _ => .bound 5)
+  let v : Fin 2 → Term 6 := [.bound 4, .bound 5].get
   let Φ := force_at_m co_prepared_rep_m v (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have Φc : Φ.FreeClosed := force_at_closed_l _ _ _ _ _ _ co_prepared_rep_closed_l
-    (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
+  have Φc : Φ.FreeClosed := force_at_closed_l _ _ _ _ _ _ co_prepared_rep_closed_l (by rowₛ) rfl rfl rfl rfl
   have sat := (force_at_anchor_sat_l kv.1 co_prepared_rep_m co_prepared_rep_closed_l
     (image_env_l j δ) v (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 0)).mpr
-    ((forces_env_l kv.1 co_prepared_rep_m co_prepared_rep_closed_l _ _ (Fin.cases rfl (fun _ => rfl)) (j b)).mp forced)
+    ((forces_env_l kv.1 co_prepared_rep_m co_prepared_rep_closed_l _ _ (by rowₛ) (j b)).mp forced)
   have pull := (force_at_anchor_sat_l kp.1 co_prepared_rep_m co_prepared_rep_closed_l
     δ v (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 0)).mp ((elem Φ Φc δ).mpr sat)
-  let ξ : Env L 2 := ⟨Fin.cases s (fun _ => t),fun _ => s⟩
-  let ζ : Env E 2 := ⟨Fin.cases w (fun _ => D),fun _ => w⟩
+  let ξ := envₛ[s, t]
+  let ζ := envₛ[w, D]
   have sw : Val_d L Q G s w.val := wv.symm ▸ check_ground_val_l L kp sep wf bQ bg cs
   have vals : ∀ τ : Term 2, Val_d L Q G (τ.eval ξ) (τ.eval ζ).val := by
     intro τ
     cases τ with
     | bound i => exact Fin.cases sw (fun _ => tD) i
     | free _ => exact sw
-  have forceL := (forces_env_l kp.1 co_prepared_rep_m co_prepared_rep_closed_l _ ξ
-    (Fin.cases rfl (fun _ => rfl)) b).mp pull
+  have forceL := (forces_env_l kp.1 co_prepared_rep_m co_prepared_rep_closed_l _ ξ (by rowₛ) b).mp pull
   exact (val_formula_eval_l O kp sep g wf (ground_setlike_l L) ⟨s,ns⟩
     co_prepared_rep_m co_prepared_rep_closed_l ξ ζ vals).2.mp ⟨b,bg,forceL⟩
 

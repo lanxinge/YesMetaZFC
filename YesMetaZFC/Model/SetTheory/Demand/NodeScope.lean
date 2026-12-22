@@ -44,7 +44,7 @@ theoremₛ td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀}
     obtain_dep ⟨m,G,add,eq⟩ := sfm_eq_l I hZF hω base hb hb
     obtain_dep ⟨l,H,u,neg,read⟩ := sfm_neg_l I hZF hω add.program add.root
     refine (sat z).mpr ⟨l,H,u,add.comp I neg,fun X R E f x hE hf hx => ?_⟩
-    exact (read X R E f hf).trans ((not_congr (eq X R E f x x hE hf hx hx)).trans
+    exact (read X R E f hf).trans ((not_congr (fillₛ eq via [R])).trans
       (iff_of_false (fun h => h rfl) (fun ⟨i,hi,_⟩ => hz i hi)))
   · intro k hk ih l succ
     obtain_dep ⟨m,G,u,prog,all⟩ := (sat k).mp ih
@@ -57,9 +57,9 @@ theoremₛ td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀}
     obtain_dep ⟨m₁,G₁,add,eq⟩ := sfm_eq_l I hZF hω prog.program hb hk
     obtain_dep ⟨m₂,G₂,v,disj,both⟩ := sfm_or_l I hZF hω add.program (add.span u prog.root) add.root
     refine (sat l).mpr ⟨m₂,G₂,v,(prog.comp I add).comp I disj,fun X R E f x hE hf hx => ?_⟩
-    obtain_dep ⟨y,_,hy⟩ := ((hE f).mp hf).2.2 k hk
+    chaseₛ [((hE f).mp hf)] at k as ⟨y,_,hy⟩
     have old := (add.sat_l I hZF prog.program prog.root X R E f).symm.trans (all X R E f x hE hf hx)
-    refine (both X R E f hf).trans ((or_congr old (eq X R E f x y hE hf hx hy)).trans ⟨?_,?_⟩)
+    refine (both X R E f hf).trans ((or_congr old (fillₛ eq via [R])).trans ⟨?_,?_⟩)
     · rintro (⟨i,hi,hiA,hx⟩ | eq)
       · exact ⟨i,(succ i).mpr (Or.inl hi),hiA,hx⟩
       · exact ⟨k,succ.predecessor_mem,hkA,eq.symm ▸ hy⟩
@@ -83,12 +83,12 @@ theoremₛ td_group_build_l (hZF) {ω A n b p n₀ F₀}
   obtain_dep ⟨m,G,u,all,quant⟩ := sfm_all_l I hZF hω iff.program hp iff.root
   refine ⟨m,G,u,((prog.comp I add).comp I iff).comp I all,fun c X R E f g model trans hE hf hg => ?_⟩
   have fn := (hE f).mp hf
-  have hG := fn.output_mem_of_pairMember hg
+  chaseₛ as hG : M.mem g X
   have body x f₁ (hx : M.mem x X) (update : Senv_update_d I f p x f₁) :
       Ssat_d I X R E G₂ m₂ u₂ f₁ ↔ (M.mem x g ↔ ∃ i, M.mem i n ∧ M.mem i A ∧ M.PairMember I i x f) := by
     have hf₁ := (hE f₁).mpr (update.function_l I fn hp hx)
     have px := (update.2 p x).mpr (Or.inl ⟨rfl,rfl⟩)
-    have agree := Senv_update_d.agree_l I update (KP.mem_irrefl_d (ZF.modelsKP hZF) p)
+    haveₛ agree := Senv_update_d.agree_l via [KP.mem_irrefl_d (ZF.modelsKP hZF) p]
     have bg := (agree b g hbp).mp hg
     have old := (add.sat_l I hZF prog.program prog.root X R E f₁).symm.trans (any X R E f₁ x hE hf₁ px)
     have member : M.PairMember I x g R ↔ M.mem x g := (model.2 x g).trans
@@ -96,14 +96,13 @@ theoremₛ td_group_build_l (hZF) {ω A n b p n₀ F₀}
     have entries : (∃ i, M.mem i n ∧ M.mem i A ∧ M.PairMember I i x f₁) ↔
         ∃ i, M.mem i n ∧ M.mem i A ∧ M.PairMember I i x f :=
       exists_congr fun i => and_congr_right fun hi => and_congr_right fun _ => (agree i x (np i hi)).symm
-    exact (both X R E f₁ hf₁).trans (iff_congr ((rel X R E f₁ x g hE hf₁ px bg).trans member) (old.trans entries))
+    exact (both X R E f₁ hf₁).trans (iff_congr ((fillₛ rel via [R]).trans member) (old.trans entries))
   refine (quant X R E f hE hf).trans ⟨?_,?_⟩
   · intro all x
     by_cases hx : M.mem x X
-    · obtain_dep ⟨f₁,update,_⟩ := senv_update_exists_l I hZF fn hp hx
-      balance [Iff.mp, body, all]
+    · balance via [senv_update_exists_l I hZF fn hp hx]
     · exact iff_of_false (fun h => hx (trans g hG x h))
-        (fun ⟨_,_,_,h⟩ => hx (fn.output_mem_of_pairMember h))
+        (fun ⟨_,_,_,h⟩ => hx (by chaseₛ))
   · exact fun all x f₁ hx update => (body x f₁ hx update).mpr (all x)
 
 end YesMetaZFC.SetTheory.Internal
@@ -132,13 +131,13 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
   have up {i} (hi : M.mem i b) : M.mem i p := (bp i).mpr (Or.inl hi)
   have uq {i} (hi : M.mem i b) : M.mem i q := (pq i).mpr (Or.inl (up hi))
   have lq : M.MemberSubset l q := fun i hi => uq (lb i hi)
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   have empty : Sfm_d I ω z z := ⟨num_mem_l hZF.1 hω (show Num_d 0 z from hz),
     Structure.IsSequenceOfLength.empty I hz,fun _ _ h => h.elim fun t ht => (hz t ht.2).elim⟩
   obtain_dep ⟨m₁,G₁,u₁,one,read₁⟩ := td_group_build_l I hZF (A := A) hω hl hb hq
     ((pq b).mpr (Or.inl bp.predecessor_mem)) lq empty
   obtain_dep ⟨m₂,G₂,u₂,two,read₂⟩ := td_group_build_l I hZF (A := B) hω hl hp hq pq.predecessor_mem lq one.program
-  let φ : Formula 1 5 := tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (k S s t g) ⟪⌜tg_node_m⌝ₚ(k, S, s, t, g)⟫
   have closed : φ.FreeClosed := by balance [tg_node_m_freeClosed, Eq.refl]
   let v : Fin 5 → M.Domain := fun i => [σ 1,e,σ 0,b,p].get i
   have hv : ∀ i, M.mem (v i) q := Fin.cases (uq (hσ 1))
@@ -154,15 +153,15 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
   obtain_dep ⟨a,code⟩ := (I).total G u
   have form : Sformula_d I ω a m G u := ⟨code,ex₁.program,ex₁.root⟩
   refine_pack ⟨a,m,G,u,form,fun c X R f S s k model trans ff fS fs fk => ?_⟩
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   have hf := (hE f).mpr ff
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨S,ff.output_mem_of_pairMember fS⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨S,by chaseₛ⟩⟩
   have body g h (hg : M.mem g X) (hh : M.mem h X) f₁ f₂
       (ug : Senv_update_d I f b g f₁) (uh : Senv_update_d I f₁ p h f₂) :
       Ssat_d I X R E G₅ m₅ u₅ f₂ ↔
         Td_group_d I A l f g ∧ Td_group_d I B l f h ∧ Tg_node_d I k S s g h := by
-    have ff₁ := ug.function_l I ff hb hg
-    have ff₂ := uh.function_l I ff₁ hp hh
+    haveₛ ff₁ := ug.function_l via []
+    haveₛ ff₂ := uh.function_l via []
     have hf₂ := (hE f₂).mpr ff₂
     have agree₁ := ug.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) b)
     have agree₂ := uh.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) p)
@@ -174,9 +173,9 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
       forall_congr' fun x => iff_congr Iff.rfl (exists_congr fun i => and_congr_right fun hi =>
         and_congr_right fun _ => (same i x (lb i hi)).symm)
     have firstRead := (prior.sat_l I hZF one.program one.root X R E f₂).symm.trans
-      ((read₁ c X R E f₂ g model trans hE hf₂ bg).trans (groups A g))
+      ((fillₛ read₁ via []).trans (groups A g))
     have secondRead := (compile.sat_l I hZF two.program two.root X R E f₂).symm.trans
-      ((read₂ c X R E f₂ h model trans hE hf₂ ph).trans (groups B h))
+      ((fillₛ read₂ via []).trans (groups B h))
     let ρ := { envₛ[(rt_model_l X nx) | k, S, s, g, h] with free := fun _ => ⟨g,hg⟩ }
     let η : Env (smdl_structure_l I (R := R) model.1.2.1) 5 := ⟨ρ.bound,ρ.free⟩
     have values : ∀ i, Rd_entry_d (v i) (η.bound i).val f₂ := Fin.cases ((same (σ 1) k (hσ 1)).mp fk)
@@ -189,8 +188,7 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
       ((both X R E f₂ hf₂).trans (and_congr secondRead nodeRead)))
   refine (satisfies_decode_l I hZF.1 model.1 form hE).trans ((first X R E f hf).trans ⟨?_,?_⟩)
   · rintro ⟨g,f₁,hg,ug,valid⟩
-    obtain_dep ⟨h,f₂,hh,uh,truth⟩ := (second X R E f₁ ((hE f₁).mpr (ug.function_l I ff hb hg))).mp valid
-    exact ⟨g,h,hg,hh,by balance [Iff.mp, body]⟩
+    balance via [(second X R E f₁ ((hE f₁).mpr (ug.function_l I ff hb hg))).mp valid]
   · rintro ⟨g,h,hg,hh,truth⟩
     obtain_dep ⟨f₁,ug,ff₁⟩ := senv_update_exists_l I hZF ff hb hg
     obtain_dep ⟨f₂,uh,_⟩ := senv_update_exists_l I hZF ff₁ hp hh
@@ -247,9 +245,9 @@ theoremₛ tt_demand_node_query_l {ω e n l U D s k} (hω : M.IsOmega ω)
   obtainₛ E, even := ⟪i ∈ l | i ≠ e ∧ Gm_even_d(ω, i)⟫ using I
   obtain_dep ⟨N,C,names,sequences,product⟩ := pool
   obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hω hn 2
-  let a : Fin 2 → M.Domain := Fin.cases s (fun _ => k)
-  have ha : ∀ i, M.mem (a i) U := Fin.cases hs (fun _ => hk)
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
+  let a : Fin 2 → M.Domain := [s, k].get
+  have ha : ∀ i, M.mem (a i) U := by rowₛ
+  obtainₛ v from Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
   obtain_dep ⟨J,column,original,params⟩ := columns U N names v
     (fun i => (names (v i)).mpr (Or.inr (Or.inr ⟨a i,ha i,hv i⟩)))
   have ord := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
@@ -258,20 +256,20 @@ theoremₛ tt_demand_node_query_l {ω e n l U D s k} (hω : M.IsOmega ω)
     (hω.transitive (ZF.modelsKP hZF) n hn l hl) hb he (fun i hi => nb i (ln i hi)) σ bound
   obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hω form
   obtain_dep ⟨q,cq⟩ := (I).total z J
-  have hz := sc_num_natural_l I hZF hω code
+  haveₛ hz := sc_num_natural_l via []
   have hq := (product q).mpr ⟨z,hz,J,(sequences J).mpr ⟨b,hb,column⟩,cq⟩
   refine ⟨q,hq,fun c X R r δ T S model trans type rS => ?_⟩
   obtain_dep ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
     (fn0_of_function_l (ZF.modelsKP hZF) column)
   obtain_dep ⟨f₁,fill,ff₁⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value i j x (hj : Rd_entry_d i j J) (hx : Tn_value_d n r δ j x) : Rd_entry_d i x f₁ :=
-    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (column.input_mem_of_pairMember hj),
-      Or.inl ⟨column.input_mem_of_pairMember hj,(assign.2 i x).mpr ⟨j,hj,hx⟩⟩⟩
+    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (by chaseₛ),
+      Or.inl ⟨by chaseₛ,(assign.2 i x).mpr ⟨j,hj,hx⟩⟩⟩
   have vars i x (hx : Rd_entry_d i x r) : Rd_entry_d i x f₁ :=
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have same i x (hi : M.mem i n) : Rd_entry_d i x r ↔ Rd_entry_d i x f₁ := by
     refine ⟨vars i x,fun hx => ?_⟩
-    chaseₛ [type.tuple.2, ff₁.1]
+    balance via [type.tuple.2, ff₁.1]
   have constants i : Rd_entry_d (σ i) (a i) f₁ := value (σ i) (v i) (a i) (params i) (Or.inr (Or.inr (hv i)))
   have groups g h : (Td_group_d I O l f₁ g ∧ Td_group_d I E l f₁ h) ↔ Td_groups_d I ω e l r g h := by
     have first g : Td_group_d I O l f₁ g ↔
@@ -330,12 +328,12 @@ variable {M : Structure.{u}}
 
 
 theoremₛ td_node_query0_closed_l : td_node_query0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_node_query0_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_node_query0_m]
 
-noncomputable def td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 d :=
+noncomputable defₛ td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 d :=
   td_node_query0_m.bind (fun i => [ω,e,n,l,U,D,s,k,q].get i)
 
-@[simp] theoremₛ td_node_query_m_freeClosed {d} (ω e n l U D s k q : Term d)
+@[simp] theoremₛ td_node_query_m_freeClosed .. (ω e n l U D s k q)
     (hω : ω.freeSupport = []) (he : e.freeSupport = []) (hn : n.freeSupport = [])
     (hl : l.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = [])
     (hs : s.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
@@ -392,7 +390,7 @@ theoremₛ td_tuple_append_l {q q' X r p} (oq : M.IsOrdinal q)
   obtain_dep ⟨r',seq,graph⟩ := Structure.IsSequenceOfLength.exists_append hKP I
     ⟨oq,fr.1,fr.2.1⟩ (KP.successor_isOrdinal hKP oq succ) succ
   have bound i x (hx : Rd_entry_d i x r') : M.mem x X :=
-    ((graph i x).mp hx).elim (fun h => fr.output_mem_of_pairMember h) (fun h => h.2.symm ▸ hp)
+    ((graph i x).mp hx).elim (fun h => by chaseₛ) (fun h => h.2.symm ▸ hp)
   exact ⟨r',fn0_of_function_l hKP
     ⟨seq.2.1,seq.2.2,fun i hi => ((seq.2.2 i).mp hi).imp fun x hx => ⟨bound i x hx,hx⟩⟩,graph⟩
 
@@ -448,21 +446,19 @@ theoremₛ td_record_append_l {ω e k X S a b p α d q r₀}
   have groups' : Td_groups_d I ω e q r a b := by
     constructor
     · intro v
-      exact (groups.1 v).trans ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i v hi).mpr point⟩,
-        fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i v hi).mp point⟩⟩
+      balance [groups.1]
     · intro v
-      exact (groups.2 v).trans ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i v hi).mpr point⟩,
-        fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i v hi).mp point⟩⟩
+      balance [groups.2]
   have pending : Rd_entry_d q p r := (g₂ q p).mpr (Or.inl ((g₁ q p).mpr (Or.inr ⟨rfl,rfl⟩)))
   refine ⟨h,m,r,?_,same⟩
   refine_pack ⟨add,sq,sh,sm,hm,fr,eqMem,(same e S eqMem).mpr root,pending,
     (g₂ h α).mpr (Or.inr ⟨rfl,rfl⟩),groups',fun v => ⟨?_,?_⟩⟩
   · rintro (ha | hb | eq)
     · obtain_dep ⟨i,hi,ne,point⟩ := (groups'.cover_l v).mp (Or.inl ha)
-      exact ⟨i,(sh i).mpr (Or.inl hi),ne,point⟩
+      chaseₛ
     · obtain_dep ⟨i,hi,ne,point⟩ := (groups'.cover_l v).mp (Or.inr hb)
-      exact ⟨i,(sh i).mpr (Or.inl hi),ne,point⟩
-    · exact ⟨q,sh.predecessor_mem,ne,eq.symm ▸ pending⟩
+      chaseₛ
+    · balance [eq.symm]
   · rintro ⟨i,hi,ine,point⟩
     rcases (sh i).mp hi with hi | eq
     · exact ((groups'.cover_l v).mpr ⟨i,hi,ine,point⟩).elim Or.inl (fun h => Or.inr (Or.inl h))
@@ -556,7 +552,7 @@ theoremₛ td_renew_l {ω e k X S a b p α d q n r}
   have oq := hw.members_areOrdinals hKP q hq
   have eqMem := oq.empty_mem_of_nonempty hKP ⟨d,sq.predecessor_mem⟩ empty
   obtain ⟨r₀,data⟩ := res0_exists_l hKP r q X
-  have cut := res0_restriction_l hKP fn data
+  haveₛ cut := res0_restriction_l via []
   have fr₀ := fn0_of_function_l hKP (cut.isSetFunctionFromTo (fn0_function_l hKP fn)
     (fun i hi => (sn i).mpr (Or.inl hi)))
   have same i x (hi : M.mem i q) : Rd_entry_d i x r₀ ↔ Rd_entry_d i x r :=
@@ -564,11 +560,9 @@ theoremₛ td_renew_l {ω e k X S a b p α d q n r}
   have groups₀ : Td_groups_d I ω e q r₀ a b := by
     constructor
     · intro x
-      exact (groups.1 x).trans ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mpr point⟩,
-        fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mp point⟩⟩
+      balance [groups.1]
     · intro x
-      exact (groups.2 x).trans ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mpr point⟩,
-        fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mp point⟩⟩
+      balance [groups.2]
   obtain_dep ⟨h,m,r',record,kept⟩ := td_record_append_l hKP hw empty hq add sq fr₀
     ((same e S eqMem).mpr root) groups₀ hp (fn.bound_l height).2
   have eh := record.pending_end.eq hKP.1 sn
@@ -615,7 +609,7 @@ theoremₛ Td_node_query_d.scope_l {ω e n l U D V W s k q}
     (query : Td_node_query_d I ω e n l U D s k q) :
     Td_node_query_d I ω e n l V W s k q := by
   refine ⟨small.mono_l I large sub q query.1,fun c X R r δ T S model trans type rS => ?_⟩
-  obtain_dep ⟨a,localType,same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨a,localType,same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q query.1).symm.trans (query.2 c X R r δ a S model trans localType rS)
 
 end YesMetaZFC.SetTheory.Internal

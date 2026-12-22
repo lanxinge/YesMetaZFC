@@ -11,7 +11,7 @@ variable {M : Structure.{u}}
 
 section
 private theoremₛ bh_power_closed_l : (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
-  simp -implicitDefEqProofs [Formula.isPowerSet, Definitional.Formula.FreeClosed]
+  closedₛ [Formula.isPowerSet]
 
 attribute [local simp] wd_pure_closed_l bh_power_closed_l wd_budget_m_freeClosed
 
@@ -57,7 +57,7 @@ end
 
 private theoremₛ bh_budget_source_closed_l : bh_budget_source_m.FreeClosed := bh_budget_source_m_freeClosed
 
-private noncomputable def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
+private noncomputable defₛ Bh_budget_native_d (_hZF : M.Models ZF) {X}
     (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF)
     (A : M.Domain) (z t ω : (rt_model_l X nn).Domain) : Prop :=
   let 𝒩 := rt_model_l X nn
@@ -77,8 +77,7 @@ private noncomputable def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
 set_option maxHeartbeats 700000 in
 private theoremₛ bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R}
     (hX : M.TransitiveSet X) (h : Spred_d (kp_pair_l (ZF.modelsKP hZF)) d X A R)
-    (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF)
-    (z t ω : (rt_model_l X nn).Domain) :
+    (nn native z t ω) :
     Formula.satisfies
       (⟨Fin.cases ω (Fin.cases t (fun _ => z)),fun _ => ω⟩ :
         Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) h.1.2.1) 3) bh_budget_source_m ↔
@@ -118,13 +117,13 @@ private theoremₛ bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J
   let tr := v_transitive_l I rank
   let cover : M.MemberSubset X X := fun _ h => h
   intro n hn β γ K W U E B S edge kRank wRank power inter bad stat
-  obtain_dep ⟨D,_,hD⟩ := fn.2.2 n.val hn
+  chaseₛ [fn, hn] at n.val as ⟨D,_,hD⟩
   have row b : Wd_budget_d A t n.val b ↔ M.mem b X ∧ M.mem b D := by
     refine (family n.val b hn).trans (and_congr_right fun _ => ?_)
     constructor
     · rintro ⟨E,hE,hb⟩
-      exact (fn.1.2 n.val E D hE hD) ▸ hb
-    · exact fun hb => ⟨D,hD,hb⟩
+      chaseₛ
+    · balance via []
   have pair := (graph β.val γ.val).mp edge
   have βδ := hf.input_mem_of_pairMember pair
   have γδ := hf.output_mem_of_pairMember pair
@@ -217,9 +216,9 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
     obtain_dep ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
     have ωκ := ed_critical_omega_l I hZF hω strong₀.embedding (v_transitive_l I hX)
       strong₀.transitive strong₀.critical
-    obtain_dep ⟨e, eκ⟩ : ∃ e, M.mem e κ := by chaseₛ
+    obtain_dep ⟨e, eκ⟩ : ∃ e, M.mem e κ := by balance via []
     have eδ := hδ.1.transitive κ hκ e eκ
-    obtain_dep ⟨v,_,hev⟩ := hf.2.2 e eδ
+    chaseₛ [hf] at e as ⟨v,_,hev⟩
     obtain_dep ⟨_,W,hW,haW,_⟩ := spec e v hev
     exact ZF.v_mono_l I hZF hW hK (strong₀.critical.ordinal.transitive v (closed e v eκ hev)) a haW
   refine_pack ⟨κ,γ,A,hκ,edge.1,γδ,aκ,fun ν hν => ?_⟩
@@ -250,7 +249,7 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
   let wx : (rt_model_l X nx).Domain := ⟨ω,hωX⟩
   let wy : (rt_model_l N ny).Domain := ⟨ω,h.omega_mem⟩
   let zx : (rt_model_l X nx).Domain := ⟨z,hzX⟩
-  let zy : (rt_model_l N ny).Domain := ⟨z,ji.1.1.output_mem_of_pairMember jz⟩
+  let zy : (rt_model_l N ny).Domain := ⟨z,by chaseₛ⟩
   let tx' : (rt_model_l X nx).Domain := ⟨t,htX⟩
   let ty : (rt_model_l N ny).Domain := ⟨t,h.cover t htV⟩
   have source := bh_budget_native_source_l hZFC hω hωX hzX htX hX hδ graph
@@ -271,8 +270,8 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
     refine (tag n b (tx ω hωX n hn)).trans (and_congr_right fun _ => ?_)
     constructor
     · rintro ⟨E,hE,hb⟩
-      exact (fn.1.2 n E D hE hD) ▸ hb
-    · exact fun hb => ⟨D,hD,hb⟩
+      chaseₛ
+    · balance via []
   have lim := rL.isLimitOrdinal
   have hκV := ZF.v_ordinal_mem_l I hZF rank κL
   have hKV := ZF.v_mem_l I hZF hK rank κL

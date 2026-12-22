@@ -67,7 +67,7 @@ theoremₛ dj_index_normal_l (Z) {D X U} (it : Dj_iterable_d (ZF.modelsKP Z) D X
     case unique =>
       intro i hi a b ia ib
       obtain_dep ⟨_, _, eq⟩ := total i (lim.1.mem hi)
-      exact (eq a ia).trans (eq b ib).symm
+      balance [eq]
     have read a : M.mem a C ↔ ∃ i, M.mem i j ∧ Dj_index_value_d k D X U i a :=
       hc a
     refine ⟨C, read, fun x => (h.index_limit_l Z lim jb x).trans ⟨?_, ?_⟩⟩

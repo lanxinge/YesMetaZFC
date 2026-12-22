@@ -52,14 +52,13 @@ theoremₛ Ew_raw_d.record_l (pa : Rd_entry_d p a J) (qb : Rd_entry_d q b J)
       Ew_value_d d ζ r e z → Ew_value_d d ζ s e t → Ra_record_d X P Y Q a b c h x y z t) := by
   let ps : Fin 4 → M.Domain := Fin.cases p (Fin.cases q (Fin.cases r (fun _ => s)))
   let η (x y z t : M.Domain) : Env M 4 := ⟨Fin.cases x (Fin.cases y (Fin.cases z (fun _ => t))),fun _ => X⟩
-  have val : ∀ i, Rd_entry_d (ps i) ((η a b c h).bound i) J :=
-    Fin.cases pa (Fin.cases qb (Fin.cases rc (fun _ => sh)))
+  have val : ∀ i, Rd_entry_d (ps i) ((η a b c h).bound i) J := by rowₛ
   have agree {φ : Formula 1 4} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :=
     raw.agree_l Z hw ob lx dx base col val hd hc
-  have eq := agree (φ := Formula.extensionalEq .newest (.bound 1)) (.atom ..) (by simp -implicitDefEqProofs)
+  have eq := agree (φ := Formula.extensionalEq .newest (.bound 1)) (.atom ..) (by closedₛ)
   have mem := agree (φ := .mem .newest (.bound 1)) (.mem ..) ⟨rfl,rfl⟩
   have tr := agree (φ := Formula.isTransitive .newest) (Formula.isTransitive_delta0 _)
-    (by simp -implicitDefEqProofs)
+    (by closedₛ)
   let op (o : Rd_sym) := rd_graph_m o (.newest : Term 4) (.bound 1) (.bound 2) (.bound 3)
   have rud := base.finite_l Z hw rd_menu_l
     (φ := fun o e => ∀ ρ : Env M 4, Ew_env_d d ζ ps e ρ →
@@ -69,7 +68,7 @@ theoremₛ Ew_raw_d.record_l (pa : Rd_entry_d p a J) (qb : Rd_entry_d q b J)
   have card : Ew_big_d ω d ζ F (fun e => Ra_card_d a Y →
       ∀ x, Ew_value_d d ζ p e x → Ra_card_d x X) := by
     by_cases trueCard : Ra_card_d a Y
-    · exact (raw.cardinal_test_l Z hw ob lx dx base col acc pa trueCard).mono_l fun _ _ h _ => h
+    · exact (fillₛ raw.cardinal_test_l via []).mono_l fun _ _ h _ => h
     · exact base.all_l Z hw fun _ _ h => (trueCard h).elim
   have basic := (Ew_big_d.and_l Z base hw eq mem).and_l Z base hw tr
   have tests := (cut.and_l Z base hw card).and_l Z base hw rud

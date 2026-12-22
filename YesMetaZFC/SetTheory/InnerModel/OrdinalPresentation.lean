@@ -33,7 +33,7 @@ theoremₛ wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → 
 
 theoremₛ wc_recover_l (W : N.Models ZF) (Z : M.Models ZF) (e : N.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
-    {a R : N.Domain} {T f} (h : Wc_map_d (e a) (e R) T f) : ∃ x, e x = T := by
+    {a R} {T f} (h : Wc_map_d (e a) (e R) T f) : ∃ x, e x = T := by
   have wf := image_wf_reflect_l e full (h.well_founded_l (ZF.modelsKP Z))
   obtain_dep ⟨B,g,iso⟩ := wc_map_exists_l W (A := a) (R := R) wf
   exact ⟨B,Wc_map_d.unique_l Z (wc_image_l W.1 Z.1 e ei full iso) h⟩

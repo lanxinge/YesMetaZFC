@@ -21,7 +21,7 @@ theoremₛ two_step_represent_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
   have hsm := mem_force_left_l O hZF hv hsN ⟨W, h.root, h.closed⟩
     (eq_force_symm_l hZF hsN hv (he p hm)) hm
-  obtain ⟨x, hx⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p s
+  obtainₛ x from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p s
   exact_pack ⟨s, x, hs, hx, (two_step_mem_l h hx).mpr ⟨hs, hp, hsm⟩, he p hm⟩
 
 /-- 有界存在式直接产生实际二步条件及正文力迫，第一条件不作加强。 -/
@@ -31,9 +31,9 @@ theoremₛ two_step_witness_l (O) (hZFC : M.Models ZFC) {n}
     {p} (hp)
     (hex : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p) :
     ∃ s x, M.mem s W ∧ KPair_d M x p s ∧ M.mem x C ∧ Forces_d M B R z φ.code.erase (ρ.push s) p := by
-  obtain_dep ⟨s, hs, hMax⟩ := name_pool_maximum_l O hZFC φ ρ i hρ hW
+  obtain_dep ⟨s, hs, hMax⟩ := fillₛ name_pool_maximum_l via [φ]
   obtain ⟨hm, hφ⟩ := (hMax p hp.1 hp.2.1).mp hex
-  obtain ⟨x, hx⟩ := (kpair_interpretation_l M hZFC.1
+  obtainₛ x from (kpair_interpretation_l M hZFC.1
     (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))).total p s
   exact_pack ⟨s, x, hs, hx, (two_step_mem_l h hx).mpr ⟨hs, hp, hm⟩, hφ⟩
 
@@ -47,8 +47,8 @@ theoremₛ two_step_lower_name_l (O hZF h hW)
   obtain_dep ⟨a, y, ha, hyp, hy, he⟩ := fillₛ two_step_represent_l via [below_trans_l O h.base hp hq]
   have haN : Name_d M B a := ⟨W, ha, h.closed⟩
   let ρ := ord_env_l M s T
-  let φ : UnarySchema 2 := { code := closedₛ rel_at_m .newest (.bound 1) (.bound 2) }
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hsN (fun _ => hT)
+  let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪⌜rel_at_m⌝ₚ(x, y, z)⟫ }
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ
   have hφ := (forces_name_congr_l O hZF φ ρ hρ hv haN hp.1 hp.2.1
     (eq_force_symm_l hZF haN hv he)).mp
       ((force_rel_at_l M hZF.1 (ρ.push v) p .newest (.bound 1) (.bound 2)).mpr hr)

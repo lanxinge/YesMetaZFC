@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ sext_code_l {ω} (hω : M.IsOmega ω) : ∃ n F k,
     Sfm_d I ω n F ∧ M.mem k n ∧ ∀ X R E f, (∃ x, M.mem x X) →
       M.IsFunctionSpace I E ω X → M.mem f E → (Ssat_d I X R E F n k f ↔ Wc_ext_d X R) := by
-  let φ : Formula 1 2 := Formula.extensionalEq (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪x = y⟫
   obtain_dep ⟨_, n, F, k, v, prog, hv, sem⟩ := source_compile_l I hZF hω φ (by simp [φ])
   have hi i := num_mem_l hZF.1 hω (hv i)
   have ne : v 0 ≠ v 1 := fun h => by
@@ -27,7 +27,7 @@ theoremₛ sext_code_l {ω} (hω : M.IsOmega ω) : ∃ n F k,
   have matrix X R E f (hX : ∃ x, M.mem x X) (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E)
       x y (hx : M.mem x X) (hy : M.mem y X) (hfx : Rd_entry_d (v 0) x f) (hfy : Rd_entry_d (v 1) y f) :
       Ssat_d I X R E H l r f ↔ ((∀ z, M.mem z X → (Rd_entry_d z x R ↔ Rd_entry_d z y R)) → x = y) := by
-    let ρ : Env (smdl_structure_l I (R := R) hX) 2 := ⟨Fin.cases ⟨x, hx⟩ (fun _ => ⟨y, hy⟩), fun _ => ⟨x, hx⟩⟩
+    let ρ := envₛ[(smdl_structure_l I (R := R) hX) | x, y]
     have hp i : M.PairMember I (v i) (ρ.bound i).val f := by
       refine Fin.cases hfx (fun j => ?_) i
       have e : j = 0 := Fin.ext (by omega)
@@ -62,9 +62,9 @@ theoremₛ Smap_d.extensional_l {ω c d X R Y S j} (hω)
     (he : Wc_ext_d X R) : Wc_ext_d Y S := by
   obtain_dep ⟨n, F, k, hp, hk, spec⟩ := sext_code_l hZF hω
   obtain_dep ⟨E, hE, f, hf⟩ := senv_space_l I hZF ω hc.2.1
-  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
+  letₛ K := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 ((hE f).mp hf)
   exact (spec Y S K g hd.2.1 hK ((hK g).mpr hg)).mp
-    ((h.ssat_l I hZF.1 hc hd hp hk hE hK hf ((hK g).mpr hg) hfg).mp ((spec X R E f hc.2.1 hE hf).mpr he))
+    ((fillₛ h.ssat_l via [hZF.1, (hK g).mpr hg]).mp ((spec X R E f hc.2.1 hE hf).mpr he))
 
 end YesMetaZFC.SetTheory.Internal

@@ -27,8 +27,7 @@ theoremₛ Dj_restr_d.function_l (k) .. (h)
 theoremₛ Dj_restr_d.domain_l (k) {T D R E} (h)
     (ht : M.IsDomainOf (kp_pair_l k) E T) (sub : M.MemberSubset D E) : M.IsDomainOf (kp_pair_l k) D R := by
   intro x
-  exact ⟨fun hx => ((ht x).mp (sub x hx)).imp fun y hy => (h.2 x y).mpr ⟨hx, hy⟩,
-    fun ⟨y, hy⟩ => ((h.2 x y).mp hy).1⟩
+  balance [h.2]
 
 set_predicate Dj_prefix_d / dj_prefix_m (β L Q G K U l q g a u) in M :=
   ⟪(∀ p ∈ l, ∃ i j, kpair_sat_l(p, i, j)) ∧
@@ -39,13 +38,13 @@ theoremₛ dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨l, hl⟩ := rw_rel_exists_l k φ ⟨fun _ => L, fun _ => L⟩ β
-  obtainₛ q, hq := ⟪Q ↾ β⟫ using I
-  obtainₛ g, hg := ⟪G ↾ l⟫ using I
-  obtainₛ a, ha := ⟪K ↾ β⟫ using I
-  obtainₛ u, hu := ⟪U ↾ β⟫ using I
+  obtainₛ l from rw_rel_exists_l k φ ⟨fun _ => L, fun _ => L⟩ β
+  letₛ q := ⟪Q ↾ β⟫ using I
+  letₛ g := ⟪G ↾ l⟫ using I
+  letₛ a := ⟪K ↾ β⟫ using I
+  letₛ u := ⟪U ↾ β⟫ using I
   refine ⟨l, q, g, a, u, ?_, ?_, hq, hg, ha, hu⟩
   · intro p hp
     balance via [hl]
@@ -67,7 +66,7 @@ theoremₛ Dj_prefix_d.map_l (k) {β L Q G K U l q g a u i j f}
   · rintro ⟨r, ij, rf⟩
     have ⟨hr, rG⟩ := (p.2.2.2.1.2 r f).mp rf
     have ⟨hi, hj, _⟩ := (p.2.1 i j).mp ⟨r, ij, hr⟩
-    exact ⟨hi, hj, r, ij, rG⟩
+    balance via []
   · rintro ⟨hi, hj, r, ij, rf⟩
     obtain_dep ⟨s, sj, hs⟩ := (p.2.1 i j).mpr ⟨hi, hj, r, ij, (hg r).mpr ⟨f, rf⟩⟩
     exact ⟨r, ij, (p.2.2.2.1.2 r f).mpr ⟨kpair_unique_l M k.1 sj ij ▸ hs, rf⟩⟩
@@ -109,7 +108,7 @@ theoremₛ Dj_prefix_d.rel_diagram_l (k) {α β L Q G K U l q g a u}
     · rcases linear i j hi hj with f | g
       · exact f
       · rcases h.order.forward j i g with rfl | ji
-        · exact (KP.mem_irrefl_d k _ ij).elim
+        · balance via []
         · exact (KP.mem_irrefl_d k _ ((h.order.ordinal.mem hi).transitive j ji i ij)).elim
   obtain_dep ⟨l₀, order, lin, _⟩ := it_linear_order_l k ob
   have eq : l₀ = l := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) k.1 order.relation p.1 fun i j =>
@@ -124,7 +123,7 @@ theoremₛ Dj_prefix_d.rel_diagram_l (k) {α β L Q G K U l q g a u}
   · intro i j f c X R d Y S hf ic jd mx my
     balance [h.relation, ((maps i j f).mp hf).2.2, oldQ]
   · exact fun i f hf => h.identity i f ((maps i i f).mp hf).2.2
-  · chaseₛ [h]
+  · balance via [h]
   · intro i j hi hj
     exact (linear i j (sub i hi) (sub j hj)).imp (fun h => (p.2.1 i j).mpr ⟨hi, hj, h⟩)
       (fun h => (p.2.1 j i).mpr ⟨hj, hi, h⟩)

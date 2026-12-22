@@ -29,13 +29,12 @@ theoremₛ cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a 
   subst B b S
   have read k (kd : M.mem k δ) f : It_map_d G k δ f ↔ It_map_d G' k δ f := by
     obtain_dep ⟨p,kp⟩ := u.leg_l Z dα (.inr kd)
-    obtain_dep ⟨q,kq⟩ := v.leg_l Z dβ (.inr kd)
-    chaseₛ
+    balance via [v.leg_l Z dβ (.inr kd)]
   have self f : It_map_d G δ δ f ↔ It_map_d G' δ δ f := by
     obtain_dep ⟨p,dp⟩ := u.leg_l Z dα (.inl rfl)
     obtain_dep ⟨q,dq⟩ := v.leg_l Z dβ (.inl rfl)
-    have pm := (u.diagram.elementary δ δ p a A R a A R dp da da sa.1 sa.1).1.1
-    have qm := (v.diagram.elementary δ δ q a A R a A R dq db db sb.1 sb.1).1.1
+    have pm := (fillₛ u.diagram.elementary via [sa.1, sa.1]).1.1
+    have qm := (fillₛ v.diagram.elementary via [sb.1, sb.1]).1.1
     have eq := (fn0_of_function_l K pm).ext_l Z.1 (fn0_of_function_l K qm) (by
       intro x xa
       chaseₛ [u.diagram, v.diagram])
@@ -45,7 +44,7 @@ theoremₛ cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a 
     fun dx => v.diagram.model_function.2 δ a x db dx ▸ da⟩,?_,?_⟩
   · intro i hi f
     rcases hi with eq | lt
-    · exact eq.symm ▸ self f
+    · balance [eq.symm]
     · balance [read]
   · intro F
     have absent {α T Q G H} (h : Co_trans_history_d Z ω z c κ J α T Q G H) (df : Rd_entry_d δ F H) : False := by
@@ -65,7 +64,7 @@ theoremₛ cl_history_limit_tables_eq_l ..
     rcases (dα i).mp hi with lt | he
     · balance [same]
     · exact (Z.1.eq_of_same_members i δ he).symm ▸ atδ)
-  exact_pack ⟨rfl,eqt,eqq,eqg,eqh,eqd,eqA,eqR⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PrefixCompare
@@ -92,7 +91,7 @@ private theoremₛ cl_old_eval_l {j x x' y y' f f' : M.Domain} (truth : Cl_delta
 private theoremₛ cl_old_pair_fixed_l {X V j p a b} (truth)
     (fn : M.IsSetFunctionFromTo I j X V) (hp : M.mem p X) (pair : KPair_d M p a b)
     (aa : Rd_entry_d a a j) (bb : Rd_entry_d b b j) : Rd_entry_d p p j := by
-  obtain_dep ⟨q,_,pq⟩ := fn.2.2 p hp
+  chaseₛ [fn] at p as ⟨q,_,pq⟩
   have pair' : KPair_d M q a b := by transferₛ from pair via truth
   exact kpair_unique_l M Z.1 pair' pair ▸ pq
 
@@ -101,17 +100,15 @@ private theoremₛ cl_old_graph_fixed_l {X V j A B f} (truth fn) (hf : M.mem f X
     (src : ∀ x, M.mem x A → Rd_entry_d x x j) (dst : ∀ y, M.mem y B → Rd_entry_d y y j)
     (shape : ∀ p, M.mem p f → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) :
     Rd_entry_d f f j := by
-  obtain_dep ⟨g,_,fg⟩ := fn.2.2 f hf
-  let φ : Formula 1 3 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
-    (Formula.existsMem (.bound 4) (kpair0_m (.bound 2) (.bound 1) .newest)))
-  let ρ (s : M.Domain) : Env M 3 := ⟨Fin.cases s (Fin.cases A (fun _ => B)),fun _ => A⟩
+  chaseₛ [fn] at f as ⟨g,_,fg⟩
+  let φ := set! (u v z) ⟪∀ p ∈ u, ∃ x ∈ v, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫
+  let ρ (s : M.Domain) := envₛ[s, A, B]
   have sat s : Formula.satisfies (ρ s) φ ↔ ∀ p, M.mem p s →
       ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y := by
     simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
     rfl
-  have bound := (sat g).mp ((truth φ (by simp -implicitDefEqProofs [φ])
-    (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ f) (ρ g)
-    (Fin.cases fg (Fin.cases aa (fun _ => bb)))).mp ((sat f).mpr shape))
+  have bound := (sat g).mp ((truth φ (by closedₛ)
+    (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ f) (ρ g) (by rowₛ)).mp ((sat f).mpr shape))
   have eq := Z.1.eq_of_same_members g f fun p => by
     constructor
     · intro hp
@@ -127,16 +124,16 @@ private theoremₛ cl_old_graph_fixed_l {X V j A B f} (truth fn) (hf : M.mem f X
 private theoremₛ cl_old_subset_fixed_l {X V j A B} (truth fn) (a : Rd_entry_d A A j) (bx : M.mem B X)
     (point : ∀ x, M.mem x A → Rd_entry_d x x j) (h : M.MemberSubset B A) :
     Rd_entry_d B B j := by
-  obtain_dep ⟨C,_,bc⟩ := fn.2.2 B bx
-  let ρ (s : M.Domain) : Env M 2 := ⟨Fin.cases s (fun _ => A),fun _ => A⟩
-  let φ : Formula 1 2 := Formula.subset .newest (.bound 1)
+  chaseₛ [fn] at B as ⟨C,_,bc⟩
+  let ρ (s : M.Domain) := envₛ[s, A]
+  let φ := set! (x y) ⟪x ⊆ y⟫
   have sub := (Formula.satisfies_subset_iff (ρ C) .newest (.bound 1)).mp
-    ((truth φ (by simp -implicitDefEqProofs [φ]) (.atom ..) (ρ B) (ρ C) (Fin.cases bc (fun _ => a))).mp
+    ((truth φ (by closedₛ) (.atom ..) (ρ B) (ρ C) (by rowₛ)).mp
       ((Formula.satisfies_subset_iff (ρ B) .newest (.bound 1)).mpr h))
   have member x (xa : M.mem x A) : M.mem x B ↔ M.mem x C := by
-    let η (s : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => s),fun _ => x⟩
+    let η (s : M.Domain) := envₛ[x, s]
     exact truth (.mem .newest (.bound 1)) (by simp [Definitional.Formula.FreeClosed]) (.mem ..)
-      (η B) (η C) (Fin.cases (point x xa) (fun _ => bc))
+      (η B) (η C) (by rowₛ)
   have eq := Z.1.eq_of_same_members C B fun x =>
     ⟨fun xc => (member x (sub x xc)).mpr xc,fun xb => (member x (h x xb)).mp xb⟩
   exact eq ▸ bc
@@ -163,15 +160,15 @@ theoremₛ cl_history_coordinates_fixed_l {ω z c κ J α δ T Q G H A W X V j}
     have ss := cl_old_graph_fixed_l Z truth fn (into S sW) bb bb point point (fun p hp => by
       obtain_dep ⟨x,y,tag⟩ := sm.2.2.1 p hp
       obtain_dep ⟨hx,hy⟩ := sm.2.2.2 x y ⟨p,tag,hp⟩
-      exact ⟨x,hx,y,hy,tag⟩)
+      balance via [])
     exact ⟨cl_old_pair_fixed_l Z truth fn (into q qW) sm.1 bb ss,bb,point⟩
   · intro s t f td st edge
     have sd := st.elim (fun eq => eq.symm ▸ td) (ord.transitive t td s)
     obtain_dep ⟨q,B,S,sq,src⟩ := hist.diagram.model_l Z ((len s).mpr (.inl sd))
     obtain_dep ⟨q',B',S',tq,dst⟩ := hist.diagram.model_l Z ((len t).mpr (.inl td))
-    have ff := (hist.diagram.elementary s t f q B S q' B' S' edge sq tq src dst).1.1
+    have ff := (fillₛ hist.diagram.elementary via []).1.1
     obtain_dep ⟨bb,pt⟩ := fixed s q B S sd sq src
-    obtain_dep ⟨bb',pt'⟩ := fixed t q' B' S' td tq dst
+    obtain_dep ⟨bb',pt'⟩ := fillₛ fixed via [td]
     obtain_dep ⟨p,_,pf⟩ := edge
     have fW := (rd_entry_transitive_l trW ownG pf).2
     exact cl_old_graph_fixed_l Z truth fn (into f fW) bb bb' pt pt' (fun p hp => by
@@ -208,7 +205,7 @@ theoremₛ cl_history_prefix_image_l {ω z c κ J α β δ ε T Q G H T' Q' G' H
   · intro q
     obtain_dep ⟨q₀,_,_,tq,_,_⟩ := old.rows t oldt
     have tq' := (cl_old_eval_l Z truth (fix t td) (model t q₀ td tq) qq).mp tq
-    chaseₛ [old.diagram, new.diagram]
+    balance via [old.diagram, new.diagram]
   · intro s st f
     have sd := st.elim (fun e => e.symm ▸ td) (δord.transitive t td s)
     obtain_dep ⟨g,sg⟩ := old.leg_l Z oldt st
@@ -216,8 +213,7 @@ theoremₛ cl_history_prefix_image_l {ω z c κ J α β δ ε T Q G H T' Q' G' H
     let η : Env M 4 := ⟨fun i => [G',s,t,g].get i,fun _ => s⟩
     let φ := it_map0_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
     have moved := truth φ (it_map0_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (it_map0_delta_l ..)
-      ρ η (Fin.cases gg (Fin.cases (fix s sd) (Fin.cases (fix t td)
-        (Fin.cases (arrows s t g td st sg) (fun i => i.elim0)))))
+      ρ η (by rowₛ [fix s sd, fix t td, arrows s t g td st sg])
     have sg' := it_map0_iff_l.mp ((it_map0_sat_l Z.1 η ..).mp
       (moved.mp ((it_map0_sat_l Z.1 ρ ..).mpr (it_map0_iff_l.mpr sg))))
     exact ⟨fun h => old.diagram.map_unique_l Z sg h ▸ sg',
@@ -228,7 +224,7 @@ theoremₛ cl_history_prefix_image_l {ω z c κ J α β δ ε T Q G H T' Q' G' H
     refine ⟨forward U,fun h => ?_⟩
     obtain_dep ⟨_,s,st⟩ := new.filter_index t U h
     obtain_dep ⟨B,tB,_⟩ := old.steps.2 t s oldt st
-    exact new.steps.1.2 t B U (forward B tB) h ▸ tB
+    balance [new.steps.1.2]
 
 variable (CM : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l CM
@@ -254,14 +250,14 @@ theoremₛ Cl_limit_row_table_d.archive_coordinates_fixed_l
       (∀ s t f, M.mem t δ → (s = t ∨ M.mem s t) → It_map_d (v 4) s t f → Rd_entry_d f f j) ∧
       ∀ t A, M.mem t δ → Rd_entry_d t A (v 5) → Rd_entry_d A A j := by
   obtain_dep ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,fixed⟩ :=
-    h.archive_carriers_fixed_l CM wf hw zero ef u sub norm avoid rel pool model iso read il iy ij lw lj
+    (fillₛ h.archive_carriers_fixed_l via [])
   obtain_dep ⟨d,S,Q,work,_⟩ := h.theory l W J₀ lw lj
   have lω := (h.models.2 l).mpr ⟨W,lw⟩
   have into : M.MemberSubset W X := fun x hx => (h.union x).mpr ⟨l,lω,W,lw,hx⟩
   have own := Rt_tuple_d.members_l tuple work.transitive rW
   have truth : Cl_delta_truth_d j := h.common_delta_l CM hw u rel pool model raw iso read
   obtain ⟨_,r₀⟩ := root.row_l Z₀ wf hw
-  obtain_dep ⟨hist,succ,_,_,_,_,_,_,_,eval⟩ := cl_limit_record_read_l Z₀ hw root r₀ cert
+  obtain_dep ⟨hist,succ,_,_,_,_,_,_,_,eval⟩ := fillₛ cl_limit_record_read_l via [r₀]
   exact_pack ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,cl_history_coordinates_fixed_l Z₀ hist succ eval
     work.transitive into (own 3) (own 4) (own 5) fn truth fixed⟩
 
@@ -282,9 +278,9 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
       It_map_d (w 4) δ β g ∧ ∀ x y, Rd_entry_d x y g ↔ M.mem x Y ∧ Rd_entry_d x y j := by
   let K₀ := ZF.modelsKP Z₀
   obtain_dep ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,charts,arrows,filters⟩ :=
-    h.archive_coordinates_fixed_l CM wf hw zero ef u sub norm avoid rel pool model raw iso fn read il iy ij lw lj
+    (fillₛ h.archive_coordinates_fixed_l via [])
   obtain_dep ⟨_,basis⟩ := root.row_l Z₀ wf hw
-  obtain_dep ⟨old,succ,last,tr,sm,_,_,_,_,eval⟩ := cl_limit_record_read_l Z₀ hw root basis cert
+  obtain_dep ⟨old,succ,last,tr,sm,_,_,_,_,eval⟩ := fillₛ cl_limit_record_read_l via [basis]
   obtain_dep ⟨d,S,Q,work,_⟩ := h.theory l W J₀ lw lj
   have own := Rt_tuple_d.members_l tuple work.transitive rW
   have lω := (h.models.2 l).mpr ⟨W,lw⟩
@@ -299,7 +295,7 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
     let η : Env M 4 := ⟨fun i => [w 4,s',t',g'].get i,fun _ => s'⟩
     let φ := it_map0_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
     have moved := truth φ (it_map0_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (it_map0_delta_l ..)
-      ρ η (Fin.cases (img 4) (Fin.cases ss (Fin.cases tt (Fin.cases gg (fun i => i.elim0)))))
+      ρ η (by rowₛ [img 4])
     exact it_map0_iff_l.symm.trans ((it_map0_sat_l Z₀.1 ρ ..).symm.trans
       (moved.trans ((it_map0_sat_l Z₀.1 η ..).trans it_map0_iff_l)))
   let ρ : Env M 19 := ⟨v,fun _ => v 0⟩
@@ -313,7 +309,7 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
   have zd := ((succ z).mp memz).resolve_right (fun e => by
     obtain_dep ⟨t,td⟩ := work.limit.2.1
     balance [zero, Iff.mpr, e])
-  obtain_dep ⟨cc,_,rootFix⟩ := charts z root.c root.D root.R zd old.first root.src.1
+  obtain_dep ⟨cc,_,rootFix⟩ := fillₛ charts .. zd old.first root.src.1
   have zEq : w 6 = z := fn.1.2 z _ _ (cert.2.1 ▸ img 6) (fix z zd)
   have rootCoords : v 7 = root.k.val ∧ v 8 = root.J.val ∧ v 9 = root.c ∧ v 16 = root.a.val := by
     obtain_dep ⟨_,_,_,_,_,D,S,code,chart,height⟩ := cert
@@ -342,7 +338,7 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
     rw [zEq,kEq,jEq] at check
     exact check
   have first : Rd_entry_d z root.c (w 3) := zEq ▸ cEq ▸ moved.2.2.1
-  have new := co_history_eval_transitive_l Z₀ hw first basis newEval
+  haveₛ new := co_history_eval_transitive_l via [basis, newEval]
   have next : M.SuccessorOf (w 1) β := dEq ▸ moved.2.1
   have newβ := next.predecessor_mem
   have calcδ := new.diagram.order.ordinal.transitive β newβ δ δβ
@@ -350,7 +346,7 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
     ((new.diagram.order.ordinal.mem newβ).transitive δ δβ) truth (img 3) (img 4) (img 5) fix
     (fun t q td tq => by
       obtain_dep ⟨A,S,_,sm⟩ := old.model_l Z₀ tq
-      exact (charts t q A S td tq sm.1).1) arrows filters
+      balance [charts]) arrows filters
   obtain_dep ⟨d,A,S,dd,tr',mem'⟩ := new.rows δ calcδ
   obtain_dep ⟨eqA,eqd,eqS,atδ⟩ := fillₛ cl_history_limit_stage_l via [work.limit, new, succ.predecessor_mem]
   obtain_dep ⟨g,edge⟩ := new.leg_l Z₀ newβ (.inr δβ)
@@ -360,20 +356,20 @@ theoremₛ Cl_limit_row_table_d.archive_tail_l
   have gY : M.IsSetFunctionFromTo I₀ g Y (w 12) := vy ▸ eqA.symm ▸ gf
   have yW := vy ▸ own 12
   have compare x (xy : M.mem x Y) : ∃ y, Rd_entry_d x y j ∧ Rd_entry_d x y g := by
-    obtain_dep ⟨y,_,xyj⟩ := fn.2.2 x (into x (work.transitive Y yW x xy))
+    chaseₛ [fn, (into x (work.transitive Y yW x xy))] at x as ⟨y,_,xyj⟩
     obtain_dep ⟨s,sd,f,t,sf,tx⟩ := old.limits δ (v 11) (v 12) (v 13) succ.predecessor_mem work.limit
       last sm.1 x (vy.symm ▸ xy)
     have sα := (succ s).mpr (.inl sd)
     obtain_dep ⟨q,Q',S',sq,sc⟩ := old.diagram.model_l Z₀ sα
-    have aa := (old.diagram.elementary s δ f q Q' S' (v 11) (v 12) (v 13) sf sq last sc sm.1).1.1
-    have tt := (charts s q Q' S' sd sq sc).2.2 t (aa.input_mem_of_pairMember tx)
+    have aa := (fillₛ old.diagram.elementary via [sm.1]).1.1
+    have tt := (fillₛ charts via []).2.2 t (aa.input_mem_of_pairMember tx)
     obtain_dep ⟨f',_,ff'⟩ := fn.2.2 f (into f (by
       obtain_dep ⟨q,_,qf⟩ := sf
       exact (rd_entry_transitive_l work.transitive (own 4) qf).2))
     have nf := (mapped s δ s β f f' (fix s sd) jδ ff').mp sf
     have nfy := (cl_old_eval_l Z₀ truth tt xyj ff').mp tx
     have nf₀ := (atδ.arrows s (.inr sd) f).mp sf
-    obtain_dep ⟨y',_,gg⟩ := gY.2.2 x xy
+    chaseₛ [gY] at x as ⟨y',_,gg⟩
     have eq := (new.diagram.elementary s β f' q Q' S' (w 11) (w 12) (w 13) nf
       (((same s sd).model q).mp sq) tip sc ms.2.1).1.1.1.2 t y' y
       (new.diagram.comp s δ β f g f' nf₀ edge nf t x y' tx gg) nfy

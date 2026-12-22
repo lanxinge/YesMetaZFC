@@ -37,7 +37,7 @@ theoremₛ pc_cover_l (hM : M.Models KPi) (L : List M.Domain) :
   exact ⟨T, ht, fun x hx => ht U hU x (hu x hx).2⟩
 
 theoremₛ pc_triple_exists_l (hKP : M.Models KP) (a b c : M.Domain) : ∃ r, Rd_triple_d r a b c := by
-  obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total b c
+  obtainₛ q from (kp_pair_l hKP).total b c
   balance via [(kp_pair_l hKP).total a q]
 
 theoremₛ pc_height_bound_l (hM L) (hn : ∀ x ∈ L, KP.N0_d x) :
@@ -52,7 +52,7 @@ theoremₛ pc_height_bound_l (hM L) (hn : ∀ x ∈ L, KP.N0_d x) :
     have on := KPi.n0_ordinal_l hM ho
     rcases KP.ordinal_trichotomy_l hKP oa on with he | he | he
     · subst a
-      obtainₛ s, hs := ⟪succₛ(n)⟫
+      letₛ s := ⟪succₛ(n)⟫
       exact ⟨s, KP.n0_succ_l hKP.1 ho hs, fun x hx => ((List.mem_cons.mp hx).elim
         (fun h => h.symm ▸ hs.predecessor_mem) (fun h => (hs x).mpr (Or.inl (hL x h))))⟩
     · exact ⟨n, ho, fun x hx => (List.mem_cons.mp hx).elim (fun h => h.symm ▸ he) (hL x)⟩
@@ -63,10 +63,10 @@ theoremₛ pc_height_bound_l (hM L) (hn : ∀ x ∈ L, KP.N0_d x) :
 theoremₛ pc_leaf_exists_l (hM) {a x} (ha : M.IsOrdinal a) (hx : Jh_value_d a x) :
     ∃ c T, Pc_leaf_d T c a ∧ Pc_eval_d c x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtainₛ e, he := ⟪∅[M]⟫
-  obtain_dep ⟨c, hc⟩ := (kp_pair_l hKP).total e a
-  obtain_dep ⟨r, hr⟩ := pc_triple_exists_l hKP e c x
-  obtainₛ F, hF := ⟪{r, r}⟫
+  letₛ e := ⟪∅[M]⟫
+  obtainₛ c from (kp_pair_l hKP).total e a
+  obtainₛ r from pc_triple_exists_l hKP e c x
+  letₛ F := ⟪{r, r}⟫
   obtain_dep ⟨W, hw⟩ := (pc_jh_value_l a x).mpr hx
   obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [a, e, c, x, W, F]
   have cert : Pc_cert_d F T := by
@@ -86,13 +86,13 @@ theoremₛ pc_apply_exists_l (hM) (k : Rd_sym) {a b d u v w x : M.Domain}
   obtain_dep ⟨n, hn, hN⟩ := pc_height_bound_l hM [i, j, l] (by
     intro t ht; simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (hF.at_l ha).2.2.2.1
-    · exact (hG.at_l hb).2.2.2.1
-    · exact (hH.at_l hd).2.2.2.1)
-  obtain_dep ⟨tag, htag⟩ := num_exists_l hKP (pc_tag_l k)
-  obtain_dep ⟨p, hp⟩ := pc_triple_exists_l hKP a b d
-  obtain_dep ⟨c, hc⟩ := (kp_pair_l hKP).total tag p
-  obtain_dep ⟨r, hr⟩ := pc_triple_exists_l hKP n c x
+    · balance [hF.at_l]
+    · balance [hG.at_l]
+    · balance [hH.at_l])
+  obtainₛ tag from num_exists_l hKP (pc_tag_l k)
+  obtainₛ p from pc_triple_exists_l hKP a b d
+  obtainₛ c from (kp_pair_l hKP).total tag p
+  obtainₛ r from pc_triple_exists_l hKP n c x
   letₛ K := ⟪((F ∪ G as E) ∪ H as D) ∪ {r}⟫ with hk
   have fi : M.MemberSubset F K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inl hs)))))
   have gi : M.MemberSubset G K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inr hs)))))
@@ -129,7 +129,7 @@ theoremₛ pc_leaf_value_l (hM) {T c a x} (hc : Pc_leaf_d T c a)
 
 theoremₛ pc_node_value_l (hM) {T k c a b d u v w x} (hc : Pc_node_d (M := M) k T c a b d)
     (ha : Pc_eval_d a u) (hb hd) (hx : Rd_fun_d k u v w x) : Pc_eval_d c x := by
-  obtain_dep ⟨e, _, he, hx⟩ := pc_apply_exists_l hM k ha hb hd hx
+  obtain_dep ⟨e, _, he, hx⟩ := fillₛ pc_apply_exists_l via []
   exact pc_node_unique_l (KPi.models_iff_l.mp hM).1.1 he hc ▸ hx
 
 end YesMetaZFC.SetTheory.InnerModel

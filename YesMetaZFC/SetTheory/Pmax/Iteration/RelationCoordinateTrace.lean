@@ -30,12 +30,12 @@ theoremₛ il_trace_recode_l {X R Y S π D E t u b P V H H'}
     exact fun x h => ((tr x).mp h).1
   have incl : M.MemberSubset W Q := fun B BW => (new B).mpr (by
     obtain_dep ⟨b,bH,tr⟩ := (trace' B).mp BW
-    exact ⟨b,inY b bH,tr⟩)
+    balance via [])
   have pull {a c A B} (ac : Rd_entry_d a c π) (tr : Rt_trace_d I E t R a A) (tr' : Rt_trace_d I D u S c B) :
       Pull_d E b B A := by
     have v {s d} (sd : Rd_entry_d s d b) : M.mem s A ↔ M.mem d B := by
-      obtain_dep ⟨x,_,sx⟩ := ft.2.1 s (fb.bound_l sd).1
-      obtain_dep ⟨y,_,dy⟩ := fu.2.1 d (fb.bound_l sd).2
+      chaseₛ [ft] at s as ⟨x,_,sx⟩
+      chaseₛ [fu] at d as ⟨y,_,dy⟩
       exact (tr.value_l I (fn0_function_l kp ft) sx).trans
         ((mem x a y c (chart s x d y sx sd dy) ac).trans (tr'.value_l I (fn0_function_l kp fu) dy).symm)
     intro s
@@ -44,7 +44,7 @@ theoremₛ il_trace_recode_l {X R Y S π D E t u b P V H H'}
     chaseₛ
   have images A (AP : M.mem A P) : ∃ B, M.mem B Q ∧ Pull_d E b B A := by
     obtain_dep ⟨a,aX,tr⟩ := (src A).mp AP
-    obtain_dep ⟨c,cY,ac⟩ := pi.1.1.2.2 a aX
+    chaseₛ [pi] at a as ⟨c,cY,ac⟩
     obtain_dep ⟨B,tr'⟩ := rt_trace_exists_l I Z D u S c
     exact ⟨B,(new B).mpr ⟨c,cY,tr'⟩,pull ac tr tr'⟩
   have preimages B (BQ : M.mem B Q) : ∃ A, M.mem A P ∧ Pull_d E b B A := by
@@ -60,10 +60,10 @@ theoremₛ il_trace_recode_l {X R Y S π D E t u b P V H H'}
       obtain_dep ⟨A',tr⟩ := rt_trace_exists_l I Z E t R a
       have pr := pull ac tr tr'
       have eq := Z.1.eq_of_same_members A' A (fun s => (pr s).trans (pb s).symm)
-      exact eq ▸ (trace A').mpr ⟨a,(paired a c ac).mpr cH,tr⟩
+      balance [eq]
     · intro AV
       obtain_dep ⟨a,aH,tr⟩ := (trace A).mp AV
-      obtain_dep ⟨c,_,ac⟩ := pi.1.1.2.2 a (inX a aH)
+      chaseₛ [pi] at a as ⟨c,_,ac⟩
       obtain_dep ⟨B',tr'⟩ := rt_trace_exists_l I Z D u S c
       have pr := pull ac tr tr'
       have BW := (trace' B').mpr ⟨c,(paired a c ac).mp aH,tr'⟩

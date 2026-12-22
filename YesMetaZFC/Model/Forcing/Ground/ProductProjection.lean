@@ -36,7 +36,7 @@ theoremₛ Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
     obtain_dep ⟨q,qp,qD⟩ := h.2 p.val (member.mpr hp) (fun eq => nz (inj eq))
     obtain_dep ⟨r,_,eq⟩ := (full B q).mp qp.1
     subst q
-    exact ⟨r,(below r p).mpr qp,member.mp qD⟩
+    balance [member.mp]
   · intro h
     constructor
     · intro p hp
@@ -47,7 +47,7 @@ theoremₛ Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
       obtain_dep ⟨q,hq,eq⟩ := (full B p).mp hp
       subst p
       obtain_dep ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
-      exact ⟨r.val,(below r q).mp rq,member.mpr rD⟩
+      balance [member.mpr]
 
 theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     Gset_d B.val T.val z.val X H ↔ M.MemberSubset H B.val ∧
@@ -66,32 +66,32 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
       obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp hq.1
       subst q
       obtain_dep ⟨s,sp,sD⟩ := h q₀ ((below q₀ p).mpr hq)
-      exact ⟨s.val,(below s q₀).mp sp,member.mpr sD⟩
+      balance [member.mpr]
     · intro h q hq
       obtain_dep ⟨s,sq,sD⟩ := h q.val ((below q p).mp hq)
       obtain_dep ⟨s₀,_,eq⟩ := (full B s).mp sq.1
       subst s
-      exact ⟨s₀,(below s₀ q).mpr sq,member.mp sD⟩
+      balance [member.mp]
   constructor
   · intro h
     refine_pack ⟨fun q hq => (h.proper q hq).1,?_,?_,?_,?_,?_⟩
     · intro p hp
       exact ⟨member.mp (h.proper p.val hp).1,fun eq => (h.proper p.val hp).2 (congrArg Subtype.val eq)⟩
-    · obtain_dep ⟨p,hp⟩ := h.inhabited
+    · obtainₛ p from h.inhabited
       obtain_dep ⟨q,_,eq⟩ := (full B p).mp (h.proper p hp).1
-      exact ⟨q,eq.symm ▸ hp⟩
+      balance via []
     · intro p q hp hq pq
-      exact h.upward p.val q.val hp (member.mpr hq) ((edge p q T).mp pq)
+      balance [h.upward]
     · intro p q hp hq
-      obtain_dep ⟨s,hs,sp,sq⟩ := h.directed p.val q.val hp hq
+      obtain_dep ⟨s,hs,sp,sq⟩ := fillₛ h.directed .. hp hq
       obtain_dep ⟨r,_,eq⟩ := (full B s).mp (h.proper s hs).1
       subst s
-      exact ⟨r,hs,(edge r p T).mpr sp,(edge r q T).mpr sq⟩
+      balance via []
     · intro p hp D hd
       obtain_dep ⟨q,hq,qD⟩ := h.meets p.val hp D.val D.property ((density D p).mp hd)
       obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp (h.proper q hq).1
       subst q
-      exact ⟨q₀,hq,member.mp qD⟩
+      balance [member.mp]
   · rintro ⟨sub,generic⟩
     have lift p (hp : M.mem p H) : ∃ q : (N).Domain, M.mem q.val H ∧ q.val = p := by
       obtain_dep ⟨q,_,eq⟩ := (full B p).mp (sub p hp)
@@ -110,7 +110,7 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain ⟨q₀,hq,rfl⟩ := lift q hq
       obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p₀ q₀ hp hq
-      exact ⟨r.val,hr,(edge r p₀ T).mp rp,(edge r q₀ T).mp rq⟩
+      balance via []
     · intro p hp D hD hd
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       let D₀ : (N).Domain := ⟨D,hD⟩
@@ -182,10 +182,9 @@ theoremₛ Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Doma
     ∃ E', Df_family_d X' P'.val T'.val E' ∧ M.PairMember I E.val E' j := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let N' := smdl_structure_l I (R := R') target.1.2.1
-  obtain_dep ⟨E',hE',eE⟩ := map.1.1.2.2 E.val E.property
+  chaseₛ [map.1, E.property] at E.val as ⟨E',hE',eE⟩
   let E₀ : N'.Domain := ⟨E',hE'⟩
-  let φ : Formula 1 3 := .forallE (.iff (.mem .newest (.bound 3))
-    (dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest))
+  let φ := set! (x R z) ⟪∀ D, D ∈ z ↔ ⌜dense_set_m⌝ₚ(x, R, x, D)⟫
   let ρ : Env N 3 := ⟨fun i => [P,T,E].get i,fun _ => P⟩
   let η : Env N' 3 := ⟨fun i => [P',T',E₀].get i,fun _ => P'⟩
   have sourceRead : Formula.satisfies ρ φ ↔ ∀ D, N.mem D E ↔ Dense_set_d N P T P D := by
@@ -195,8 +194,7 @@ theoremₛ Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Doma
     simp only [schema_read, φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l N' native'.1]
     rfl
   have moved := smap_source_l I hZF hΩ source.1 target.1 map φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,dense_set_m_freeClosed]) ρ η
-    (Fin.cases pP (Fin.cases tT (Fin.cases eE (fun i => Fin.elim0 i))))
+    (by closedₛ [φ, dense_set_m_freeClosed]) ρ η (by rowₛ)
   exact ⟨E',(df_family_read_l I hZF.1 target yt native' P' T' E₀).mpr
     (targetRead.mp (moved.mp (sourceRead.mpr ((df_family_read_l I hZF.1 source xt native P T E).mp h)))),eE⟩
 
@@ -222,22 +220,22 @@ theoremₛ Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
   · intro p hp
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     exact ⟨mem.mpr (g.proper a ha).1,fun eq => (g.proper a ha).2 (inj eq)⟩
-  · obtain_dep ⟨a,ha⟩ := g.inhabited
-    exact ⟨e a,mem.mpr ha⟩
+  · obtainₛ a from g.inhabited
+    balance [mem.mpr]
   · intro p q hp hq pq
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full B q).mp hq
-    exact mem.mpr (g.upward a b ha hb ((entry a b R).mpr pq))
+    balance [mem.mpr, g.upward, entry]
   · intro p q hp hq
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full H q).mp hq
     obtain_dep ⟨c,hc,ca,cb⟩ := g.directed a b ha hb
-    exact ⟨e c,mem.mpr hc,(entry c a R).mp ca,(entry c b R).mp cb⟩
+    balance [mem.mpr]
   · intro p hp D hD dense
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨E,hE,rfl⟩ := (full X D).mp hD
     obtain_dep ⟨b,hb,bE⟩ := g.meets a ha E hE ((image_dense_set_l hM hN e inj full).mp dense)
-    exact ⟨e b,mem.mpr hb,mem.mpr bE⟩
+    balance [mem.mpr]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -251,7 +249,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Fp_filter_project_d (C T H K : M.Domain) : Prop := ∀ q, M.mem q K ↔
+noncomputable defₛ Fp_filter_project_d (C T H K : M.Domain) : Prop := ∀ q, M.mem q K ↔
   M.mem q C ∧ ∃ p, M.mem p H ∧ Entry_d M p q T
 
 /-- 投影由条件域内的有界分离确定；此矩阵可直接沿反坍塌反射。 -/
@@ -274,7 +272,7 @@ theoremₛ fp_filter_project_sat_l (hE : Extensional M) .. (ρ : Env M n) (C T H
     exact ⟨fun q hq => ((h q).mp hq).1,fun q hq => ⟨fun hk => ((h q).mp hk).2,
       fun hit => (h q).mpr ⟨hq,hit⟩⟩⟩
 
-theoremₛ fp_filter_project_l (hKP : M.Models KP) (C T H : M.Domain) : ∃ K, Fp_filter_project_d C T H K := by
+theoremₛ fp_filter_project_l (hKP : M.Models KP) (C T H) : ∃ K, Fp_filter_project_d C T H K := by
   obtainₛ K, sep := ⟪q ∈ C | ∃ y ∈ H, rd_entry0_sat_l(y, q, T)⟫ via₀ hKP
   exact ⟨K,sep⟩
 
@@ -326,7 +324,7 @@ theoremₛ Smem_d.project_filter_read_l
     exact ⟨mem.mp hq,p₀,hp,((product.order p₀ q).mp ((entry p₀ q T).mpr pq)).2.2⟩
   · rintro ⟨hq,p,hp,le⟩
     exact ⟨mem.mpr hq,p.val,hp,(entry p q T).mp ((product.order p q).mpr
-      ⟨mem.mp (sub p.val hp),((stage.product_read_l native product hn).1 q).mp hq |>.1,le⟩)⟩
+      ⟨mem.mp (sub p.val hp),((fillₛ stage.product_read_l via []).1 q).mp hq |>.1,le⟩)⟩
 
 theoremₛ Smem_d.product_project_l
     {ω A n C S P T W} {H}
@@ -337,7 +335,7 @@ theoremₛ Smem_d.product_project_l
     (generic : Gset_d P.val T.val P.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
   obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
-  have small := product.project_generic_l native hw hn fa stage g
+  haveₛ small := product.project_generic_l via [fa, stage, g]
   obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have same : (fun q => M.mem q.val K) = Fp_project_d (kp_pair_l (ZF.modelsKP native)) C (fun p => M.mem p.val H) :=
@@ -355,11 +353,11 @@ theoremₛ Smem_d.prefix_project_l
     (generic : Gset_d D.val V.val D.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
   obtain_dep ⟨hD,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) D V D H).mp generic
-  have gp := small.project_generic_l native large sub g
+  haveₛ gp := small.project_generic_l via [g]
   have hP : M.MemberSubset H P.val := by
     intro p hp
     let p₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain := ⟨p,trans D.val D.property p (hD p hp)⟩
-    have pp := ((large.product_read_l native product hm).1 p₀).mp
+    have pp := ((fillₛ large.product_read_l via []).1 p₀).mp
       ((source.2 p D.val).mpr ⟨p₀.property,D.property,hD p hp⟩)
     exact ((source.2 p P.val).mp pp.1).2.2
   obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H

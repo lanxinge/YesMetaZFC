@@ -54,7 +54,7 @@ theoremₛ oc_shelah_blend_union_l (Z : M.Models ZF) {ω χ α b T F C W}
     obtain ⟨γ,γb,bγ,acc,acc'⟩ := oc_common_acc_l I Z hw wχ cf wf.1.1 w'.1.1 wf.2 w'.2 βb
     have γw := wf.1.2 γ γb acc
     obtain ⟨γt,ne,E,ge,sub⟩ := entries γ γw
-    exact ⟨γ,w'.1.2 γ γb acc',γt,ne,E,ge,by balance [mono]⟩
+    balance [w'.1.2]
 
 
 /-- 若例外点以下的一个 club 上已经得到同一集合的各初段，例外值就是该初段。 -/

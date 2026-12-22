@@ -67,7 +67,7 @@ theoremₛ ja_endpoint_l {b} (ob : M.IsOrdinal b) (ly : Ja_value_d U b Y)
   · exact (inside (tw i iw d gt)).elim
 
 theoremₛ ra_measured_l (hw : M.IsOmega ω) (ww : M.mem ω W)
-    (od : M.IsOrdinal d) (dw : M.MemberSubset d W)
+    (od dw)
     (meet : ∀ A B, M.mem A U → M.mem B U → ∃ i, M.mem i A ∧ M.mem i B)
     (oa : M.IsOrdinal a) (lev : Ja_value_d U a W) (step : Ja_step_d U W Y) :
     ∃ P, Nonempty (Ra_measured_m k ω d U W Y P) := by
@@ -76,12 +76,12 @@ theoremₛ ra_measured_l (hw : M.IsOmega ω) (ww : M.mem ω W)
   obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨T,ly⟩ := ja_value_exists_l K U b
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lev ly)
-  have dy := ja_endpoint_l Z ob ly (ja_step_spec_l K step).2.2 (ja_value_trans_l K lw) od dw
+  haveₛ dy := ja_endpoint_l via [(ja_step_spec_l K step).2.2, ja_value_trans_l K lw]
   obtain_dep ⟨γ,L,oγ,order⟩ := ja_order_rep_l Z oa lw
   obtain_dep ⟨c,R,hs⟩ := spred_exists_l I Z ⟨ω,ww⟩ (fun x xv => (cut.1 x xv).1)
   obtain_dep ⟨z,zero,zw⟩ := hw.1.1
   obtainₛ E,space := ⟪ω ⟶ W⟫ using I
-  obtain_dep ⟨G,H,grade,_⟩ := ra_grade_exists_l Z hw oa lw oγ order hs space z zw
+  obtain_dep ⟨G,H,grade,_⟩ := fillₛ ra_grade_exists_l via []
   obtain_dep ⟨P,ops⟩ := ra_finite_ops_l Z ω d U W Y L H
   exact ⟨P,⟨a,b,V,γ,L,c,R,z,G,H,hw,ww,od,dw,meet,oa,lw,step,cut,ob,ly,dy,oγ,order,hs,zero,grade,ops⟩⟩
 
@@ -105,9 +105,9 @@ theoremₛ order_l : M.mem t.L Y := by
 
 theoremₛ bound_l (nf : Rd_entry_d n F P) : Fn0_d W W F := (t.ops.bound_l nf).2.2
 
-theoremₛ mem_l (nf : Rd_entry_d n F P) : M.mem F Y := (t.ops.bound_l nf).2.1
+theoremₛ mem_l (nf) : M.mem F Y := (t.ops.bound_l nf).2.1
 
-theoremₛ enclosed_l (nf : Rd_entry_d n F P) : Rd_enclosed_d Y F :=
+theoremₛ enclosed_l (nf) : Rd_enclosed_d Y F :=
   (t.tables_l Z).graph_l k (t.mem_l Z nf) (t.bound_l Z nf)
 
 theoremₛ eval_l (nw : M.mem n ω) : Rd_entry_d n t.H P :=

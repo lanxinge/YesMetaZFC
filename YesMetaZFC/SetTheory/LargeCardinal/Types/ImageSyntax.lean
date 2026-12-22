@@ -26,13 +26,13 @@ local_alias "I" => kp_pair_l hKP
 
 theoremₛ ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s) :
     Formula.satisfies ρ (ti_image_m ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u') ↔
-    V_d I (δ.eval ρ) (X.eval ρ) ∧ Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) ∧
+    V_d I (δ.eval ρ) (X.eval ρ) ∧ Ep_source_d I (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) ∧
     M.mem (L.eval ρ) (δ.eval ρ) ∧ M.mem (κ.eval ρ) (L.eval ρ) ∧ M.mem (τ.eval ρ) (L.eval ρ) ∧
     It_local_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) ∧
     Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ) ∧
-    Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) ∧
+    Ex_strength_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) ∧
     Smem_d I (c.eval ρ) (X.eval ρ) (R.eval ρ) ∧ Smem_d I (d.eval ρ) (Y.eval ρ) (T.eval ρ) ∧
-    It_ultra_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (c.eval ρ) (d.eval ρ) (j.eval ρ) ∧
+    It_ultra_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (c.eval ρ) (d.eval ρ) (j.eval ρ) ∧
     Wd_crit_d I (X.eval ρ) (j.eval ρ) (κ.eval ρ) (κ'.eval ρ) ∧
     M.MemberSubset (L.eval ρ) (κ'.eval ρ) ∧ M.IsLimitOrdinal (κ'.eval ρ) ∧
     Rd_entry_d (U.eval ρ) (U'.eval ρ) (j.eval ρ) ∧ Rd_entry_d (D.eval ρ) (D'.eval ρ) (j.eval ρ) ∧

@@ -35,7 +35,7 @@ theoremₛ fc_countable_prefix_l (ah : M.MemberSubset A H) (size : M.CardinalLes
     exact ⟨i,(seq.2.2 i).mpr ⟨B,ib⟩,(sat x i).mpr ⟨B,ib,xb⟩⟩)
   obtain_dep ⟨f,fn,read⟩ := Ideal.fn0_to_interp_l I Z fg
   obtainₛ P,ran := ⟪ranₛ(f)⟫ via fn
-  have pw := ZF.range_size_l I Z (hw.isOrdinal k) size fn ran
+  haveₛ pw := ZF.range_size_l via [hw.isOrdinal k]
   have sub : M.MemberSubset P θ := fun x h => ((ran x).mp h).elim fun _ a => fn.output_mem_of_pairMember a
   have bd := (Structure.bounded_or_cofinalSubset Z lt sub).resolve_right
     (fun co => unc ((ZF.cf_omega_countable_l I Z hw).mpr ⟨P,co,pw⟩))
@@ -50,7 +50,7 @@ theoremₛ fc_internal_limit_l
     (inc : ∀ ⦃i j B D⦄, M.mem i j → M.PairMember I i B R → M.PairMember I j D R → M.MemberSubset B D)
     (inside : ∀ ⦃i B⦄, M.PairMember I i B R → M.mem B H) : Fc_internal_d I ω H := by
   intro A ah size
-  obtain_dep ⟨i,it,bound⟩ := fc_countable_prefix_l I Z hw lt unc seq seen ah size
+  obtain_dep ⟨i,it,bound⟩ := fillₛ fc_countable_prefix_l via []
   obtain_dep ⟨B,ib⟩ := (seq.2.2 i).mp it
   refine ⟨B,inside ib,?_,fun y yb => (seen y).mpr ⟨i,B,ib,yb⟩⟩
   intro x xa

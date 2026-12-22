@@ -27,10 +27,10 @@ theoremₛ Ra_measured_m.section_l (xw : M.mem x W) (zd : M.mem z d) :
   obtain_dep ⟨p,pw,xz⟩ := (t.base_l Z).closed.pair_l k xw (t.tall z zd)
   balance via [(t.bound_l Z nf).2.1 p pw]
 
-private theoremₛ Ra_measured_m.positive_set_l (xw : M.mem x W) :
+private theoremₛ Ra_measured_m.positive_set_l (xw) :
     ∃ A, M.mem A Y ∧ ∀ z, M.mem z A ↔ M.mem z d ∧ Ra_pos_d W F x z := by
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_pos_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => x)),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F x i := readₛ ra_pos_sat_l Z.1 ..
@@ -38,10 +38,10 @@ private theoremₛ Ra_measured_m.positive_set_l (xw : M.mem x W) :
     (Fin.cases (t.inside_l Z) (Fin.cases (t.mem_l Z nf) (fun _ => (ja_step_spec_l K t.step).2.1 x xw)))
   exact ⟨A,ay,fun i => (cut i).trans (and_congr Iff.rfl (sat i))⟩
 
-private theoremₛ Ra_measured_m.fiber_set_l (xw : M.mem x W) (yw : M.mem y W) :
+private theoremₛ Ra_measured_m.fiber_set_l (xw) (yw : M.mem y W) :
     ∃ A, M.mem A Y ∧ ∀ z, M.mem z A ↔ M.mem z d ∧ Ra_section_d W F x z y := by
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ ra_section_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4)
+    code := closedₛ set! (i W F x y) ⟪⌜ra_section_m⌝ₚ(W, F, x, i, y)⟫
     delta0 := deltaₛ ra_section_delta_l .. }
   let ρ : Env M 4 := ⟨Fin.cases W (Fin.cases F (Fin.cases x (fun _ => y))),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_section_d W F x i y := readₛ ra_section_sat_l Z.1 ..
@@ -84,14 +84,14 @@ theoremₛ quant_l (q : Ra_qgraph_d d U W F G) (ans : Dj_late_answer_d false l c
       refine ⟨ax.symm ▸ xw,ax,A,read.accept at' ⟨fun z za => ((test z).mp za).1,i,il,?_⟩,test⟩
       intro j jl ji
       obtain_dep ⟨w,wd,jw⟩ := col.2.1 j jl
-      exact ⟨w,(test w).mpr ⟨wd,(yes jl ji jw).2⟩,jw⟩
+      balance via []
   exact eq ▸ xu
 
 theoremₛ return_l (ol : M.IsOrdinal l)
     (inc : ∀ ⦃i j z w⦄, M.mem i j → Rd_entry_d i z c → Rd_entry_d j w c → M.mem z w)
     (cof : ∀ a, M.mem a d → ∃ j z, M.mem j l ∧ Rd_entry_d j z c ∧ M.mem a z)
     (g : Ra_rgraph_d d U W F G) (ans : Dj_late_answer_d true l c W F x y) : Rd_entry_d x y G := by
-  obtain_dep ⟨u,_,xu⟩ := g.1.2.1 x xw
+  chaseₛ [g.1, xw] at x as ⟨u,_,xu⟩
   obtain_dep ⟨i,il,tail⟩ := ans
   have eq : u = y := by
     apply Z.1.eq_of_same_members
@@ -102,7 +102,7 @@ theoremₛ return_l (ol : M.IsOrdinal l)
       have both : ∃ j z, M.mem j l ∧ ¬ M.mem j i ∧ ¬ M.mem j m ∧ Rd_entry_d j z c ∧ M.mem z A := by
         rcases ol.compare_eq_l Z.1 il ml with rfl | lt | gt
         · obtain_dep ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
-          exact ⟨j,z,jl,ji,ji,jz,za⟩
+          balance via []
         · obtain_dep ⟨j,z,jl,jm,jz,za⟩ := read.meet au ml
           exact ⟨j,z,jl,fun ji => jm ((ol.mem ml).transitive _ lt _ ji),jm,jz,za⟩
         · obtain_dep ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
@@ -110,7 +110,7 @@ theoremₛ return_l (ol : M.IsOrdinal l)
       obtain_dep ⟨j,z,jl,ji,jm,jz,za⟩ := both
       have az : M.mem a z := by
         rcases ol.compare_eq_l Z.1 ml jl with rfl | lt | gt
-        · exact (fn0_function_l k col).1.2 _ _ _ mv jz ▸ av
+        · chaseₛ
         · exact (t.ordinal.mem (col.bound_l jz).2).transitive v (inc lt mv jz) a av
         · exact (jm gt).elim
       have hit := (tail jl ji jz ((test z).mp za).2).resolve_right fun h => h.1 az
@@ -122,13 +122,13 @@ theoremₛ return_l (ol : M.IsOrdinal l)
         have hit := (tail jl ji jz v).resolve_right (fun f => f.2 a ay)
         obtain rfl := ((hit.2 a).mp ay).elim id id
         exact ⟨hit.1,v⟩
-      obtain_dep ⟨z,zd,iz⟩ := col.2.1 i il
+      chaseₛ [col] at i as ⟨z,zd,iz⟩
       have ad := t.ordinal.transitive z zd a (yes il (KP.mem_irrefl_d k i) iz).1
       obtain_dep ⟨A,at',test⟩ := t.fiber_set_l Z nf xw (t.tall _ ad)
       refine ⟨t.tall _ ad,ad,A,read.accept at' ⟨fun z za => ((test z).mp za).1,i,il,?_⟩,test⟩
       intro j jl ji
-      obtain_dep ⟨w,wd,jw⟩ := col.2.1 j jl
-      exact ⟨w,(test w).mpr ⟨wd,(yes jl ji jw).2⟩,jw⟩
+      chaseₛ [col] at j as ⟨w,wd,jw⟩
+      balance via []
   exact eq ▸ xu
 
 end Dj_late_answer_d

@@ -78,7 +78,7 @@ structure Co_prepared_q_d (ω Ω A z X p₀ archive x : M.Domain) (v : Fin 29 �
         (Kh_truth_d A' (Kh_counted_in_d D' ω) φ v ↔ Kh_truth_d A (Hmem_d I Ω) φ v)
 
 /-- 同一实际 T 的条件性质，随其三元组编码交付。 -/
-noncomputable def Co_prepared_q_d.condition_l {ω Ω A z X p₀ s x p : M.Domain} {v : Fin 29 → M.Domain}
+noncomputable defₛ Co_prepared_q_d.condition_l {ω Ω A z X p₀ s x p} {v}
     (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v)
     (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p) : Co_pmax_condition_d Z ω Ω z p where
   D := q.D
@@ -104,8 +104,8 @@ noncomputable def Co_prepared_q_d.condition_l {ω Ω A z X p₀ s x p : M.Domain
   parameter := q.parameter.elim fun m h => ⟨⟨x,m⟩,h⟩
   code := code
 
-theoremₛ Co_prepared_q_d.archive_read_l {ω Ω A z X p₀ s x} {v}
-    (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) : (∀ i, M.mem (v i) q.D) ∧ Co_c1_cert0_d kp v := by
+theoremₛ Co_prepared_q_d.archive_read_l ..
+    (q) : (∀ i, M.mem (v i) q.D) ∧ Co_c1_cert0_d kp v := by
   obtain_dep ⟨s,u,_,coords,_,cert⟩ := q.history
   let E := smdl_structure_l I (R := q.R) q.src.1.2.1
   let ρ : Env E 29 := ⟨u,fun _ => s⟩
@@ -116,9 +116,9 @@ theoremₛ Co_prepared_q_d.archive_read_l {ω Ω A z X p₀ s x} {v}
   exact ⟨fun i => coords i ▸ (u i).property,(funext coords) ▸ ex⟩
 
 /-- 原档案携带末行及指定末箭头，原三元组在 T 中遗传可数。 -/
-theoremₛ Co_prepared_q_d.lt_at_l {ω Ω A z X p₀ s x p} {v}
+theoremₛ Co_prepared_q_d.lt_at_l ..
     (q) (P : Co_pmax_condition_d Z ω Ω z p₀)
-    (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p)
+    (code)
     (hz : v 8 = z) (hc : v 25 = P.c) (hk : v 9 = P.k.val) (hJ : v 10 = P.J.val) (ha : v 26 = P.a.val) :
     Kh_counted_in_d q.D ω p₀ ∧ Co_strength_at_d Z P (q.condition_l CM code) (v 23) := by
   obtain_dep ⟨inside,ambient⟩ := q.archive_read_l CM
@@ -185,8 +185,8 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have wσ := cf.isCardinal.1.transitive Ω Ωσ ω wΩ
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  have wg₀ := mh_collapse_weak_ground_l CM hw reg.isLimitOrdinal wχ strongχ hC dst₀ s.src₀ s.trD s.map₀
-  have wg₁ := mh_collapse_weak_ground_l CM hw lim wθ strongθ hK dst₁ s.src₁ s.trN s.map₁
+  haveₛ wg₀ := mh_collapse_weak_ground_l via [reg.isLimitOrdinal, s.src₀, s.trD, s.map₀]
+  haveₛ wg₁ := mh_collapse_weak_ground_l via [s.src₁, s.trN, s.map₁]
   have cMap := (s.inv₁ C s.D).mpr s.cut_entry
   have data := co_preparation_history_l CM
     (H := K) (C := C) (K := s.D) (N := s.N) (f := s.l) (j := s.j)
@@ -212,7 +212,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   let J₁ := f J'
   have qsize : M.CardinalLessOrEqual I h.q' η := h.size_order.elim fun a sa => ⟨a,sa.1⟩
   obtain_dep ⟨_,_,_,_,_,_,_,lg,rk,⟨sm,regularTheory⟩,_,⟨C',cD',real⟩,project,hpowers⟩ :=
-    large hK strongθ cf ησ Ωσ qsize h.q_image_big h.t_image_big h.height_image_big
+    (fillₛ large via [h.q_image_big, h.t_image_big, h.height_image_big])
   let ke : E.Models KP := ⟨sm.1,fun σ hs => sm.2 _ (.kp_axiom σ hs)⟩
   have ⟨_,eqk,eqJ,eqc,eqr⟩ := h.init
   have src : Smem_d I (h.v 25) X R := eqc.symm ▸ orig.model
@@ -232,11 +232,11 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have w_eq : w.val = ω := (fix ⟨h.v 1,h.inside 1⟩).trans h.omega
   have v_eq : v.val = h.v 18 := fix ⟨h.v 18,h.inside 18⟩
   have p_eq : p.val = h.v 27 := fix ⟨h.v 27,h.inside 27⟩
-  have ma₁ : Formula.satisfies (⟨Fin.cases w (fun _ => v),fun _ => w⟩ : Env E 2) co_prepared_ma_m :=
-    (Formula.closed_env_l _ co_prepared_ma_closed_l (funext (Fin.cases rfl (fun _ => rfl)))).mp (ma h.concrete).2
+  have ma₁ : Formula.satisfies envₛ[w, v] co_prepared_ma_m :=
+    (Formula.closed_env_l _ co_prepared_ma_closed_l (by rowₛ)).mp (ma h.concrete).2
   obtain_dep ⟨_,_,pr,_,_,_,ideal,points,normal⟩ := prec hη h.concrete h.budget
   have infΩ : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,id,idf.1⟩
-  have regΩ := ZFC.hartogs_regular_l I CM hw infΩ hΩ
+  haveₛ regΩ := ZFC.hartogs_regular_l via []
   have kLim : M.IsLimitOrdinal v.val := v_eq.symm ▸
     (s.map₀.limit_l Z hw s.trD (ZF.h_transitive_l I Z hC) s.src₀ dst₀ h.height_image).mpr regΩ.isLimitOrdinal
   let ρv : Env E 1 := ⟨fun _ => v,fun _ => v⟩
@@ -248,12 +248,12 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     let y : E.Domain := ⟨i,trD _ v.property _ hi⟩
     (smem_member_l I gD.1 gD.2 y J₁).mp (bd y ((smem_member_l I gD.1 gD.2 y v).mpr hi))
   obtain_dep ⟨V,Vpow,_,_⟩ := hpowers
-  let ρ : Env _ 2 := ⟨Fin.cases V (fun _ => e ⟨h.v 18,h.inside 18⟩),fun _ => V⟩
+  let ρ := envₛ[V, e ⟨h.v 18,h.inside 18⟩]
   have powD := (Formula.satisfies_isPowerSet_iff (image_env_l f ρ) (.bound 0) (.bound 1)).mp
     ((readback.2.1 _ ρ).mp ((Formula.satisfies_isPowerSet_iff ρ (.bound 0) (.bound 1)).mpr Vpow))
   have common := eval.2.2.2.2.2.2.2.1
   obtain_dep ⟨P₂,pow₂,_⟩ := common V
-  let τ : Env _ 2 := ⟨Fin.cases P₂ (fun _ => V),fun _ => P₂⟩
+  let τ := envₛ[P₂, V]
   have double := (Formula.satisfies_isPowerSet_iff (image_env_l f τ) (.bound 0) (.bound 1)).mp
     ((readback.2.1 _ τ).mp ((Formula.satisfies_isPowerSet_iff τ (.bound 0) (.bound 1)).mpr pow₂))
   have circle := co_regular_circle_l ke kLim'.1 sm ⟨f V,f P₂,powD,double⟩ regularTheory
@@ -275,13 +275,13 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
       theory.2.2 _ v.property kLim.1,powsource,ideal,normal⟩
   obtain_dep ⟨iter,run⟩ := lift hK strongθ cf ησ Ωσ qsize h.q_image_big h.t_image_big h.height_image_big
     hη h.concrete h.budget h.tall z zero
-  obtain_dep ⟨Tp,tp,tt⟩ := s.tree_function.2.2 Tpos posW
+  chaseₛ [s.tree_function] at Tpos as ⟨Tp,tp,tt⟩
   have collapse T T' (tt : Rd_entry_d T T' s.J) :=
     let hT := s.projections T T' tt
     And.intro hT.2.1 hT.2.2.1
   obtain ⟨trp,p₁⟩ := collapse _ _ tt
   have qN := s.map₁.1.1.input_mem_of_pairMember ((s.inv₁ Q s.Q').mpr s.alphabet_entry)
-  obtain_dep ⟨A₀,aD,read⟩ := project s.Q' Tp s.F' (incl _ qN) (incl _ tp) s.words trp
+  obtain_dep ⟨A₀,aD,read⟩ := fillₛ project .. (incl _ qN) (incl _ tp) s.words trp
   have exactA y := (read y).1.trans ((and_congr_right fun _ => (p₁ y).trans (base y).symm).trans and_comm)
   obtain_dep ⟨P',pN,_,pair⟩ := s.alphabet
   let aD₀ : E.Domain := ⟨h.archive,keep _ h.archive_mem⟩
@@ -316,7 +316,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     parameter_image := p_eq.symm ▸ par, trace := trace, A₀ := A₀, A_mem := aD, A_trace := exactA,
     stages := ?_ },keep,oldTrace⟩
   intro α T Q₁ G H i bound diag lin zd steps limits iα
-  obtain_dep ⟨Q₂,G₂,U₁,F₁,history,well⟩ := run α T Q₁ G H bound diag lin zd steps limits
+  obtain_dep ⟨Q₂,G₂,U₁,F₁,history,well⟩ := fillₛ run via [diag, steps]
   obtain_dep ⟨c',Y,E,iY,row⟩ := history.1.model_l Z iα
   obtain_dep ⟨B₀,B₁,N',D',a',R',d',S',j',k',_,bD',trace₀,trace₁,_,trD',_,_,dst,_,map,_,leg,bk,_,truth⟩ :=
     kc_prepared_iteration_stage_l Z hw wf dc hΩ wΩ ba diag lin zero zd gD trD gN trN dN history iY row

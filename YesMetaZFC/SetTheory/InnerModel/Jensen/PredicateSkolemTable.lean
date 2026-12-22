@@ -89,8 +89,8 @@ theoremₛ ra_sw_table_l (Z) ..
       ∀ q x, Rd_entry_d q x G ↔ Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q x := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I Z hw C
-  obtainₛ P, hP := ⟪ω × S⟫ using I
+  obtainₛ S from ZF.fseq_space_exists_l I Z hw C
+  letₛ P := ⟪ω × S⟫ using I
   have bound {q x} (h : Ra_sw_eval_d k ω A C L q x) : M.mem q P ∧ M.mem x C := by
     obtain_dep ⟨t, v, a, i, s, b, u, e, ht, hl, hs, xC, _⟩ := h
     exact ⟨(hP q).mpr ⟨t, hl.natural_l Z hw, v, (hS v).mpr ⟨e, hs.2.1, hs.2.2.2.1⟩, ht⟩, xC⟩
@@ -116,20 +116,20 @@ theoremₛ ra_sw_table_value_l (Z) {ω A C L G H x} (hw)
     have fs' : M.IsSetFunctionFromTo I s b H := ⟨fs.1, fs.2.1, fun j hj => by
       obtain_dep ⟨w, _, p, hp, hs⟩ := fs.2.2 j hj
       exact ⟨w, fv.output_mem_of_pairMember ⟨p, hp, sub p hs⟩, p, hp, hs⟩⟩
-    exact ⟨u, fv.output_mem_of_pairMember bu, a, n, F, r, ha, i, iw, b, bw, s, fs', xC, hx⟩
+    exact ⟨u, by chaseₛ, a, n, F, r, ha, i, iw, b, bw, s, fs', xC, hx⟩
   · rintro ⟨u, hu, a, n, F, r, ha, i, iw, b, bw, s, fs, xC, hx⟩
     have ord {j} (hj : M.mem j ω) := hw.members_areOrdinals k j hj
-    obtain_dep ⟨z, hz⟩ := sc_num_exists_l I Z hw ha.1
+    obtainₛ z from sc_num_exists_l I Z hw ha.1
     have zw := sc_num_natural_l I Z hw hz
-    obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I Z (ord zw) (ord iw)
+    obtainₛ t from oc_pair_exists_l I Z (ord zw) (ord iw)
     obtain_dep ⟨e, he, ew⟩ := hw.1.2 b bw
     obtain_dep ⟨v, fv, app⟩ := Combinatorics.tr_append_l I k (ord bw) he fs hu
-    obtain_dep ⟨q, hq⟩ := I.total t v
+    obtainₛ q from I.total t v
     have args : Ra_sw_args_d k ω C v s b u e := ⟨bw, ew, he, fv.mono_target_l I hH, fs.mono_target_l I hH,
       (fun p hp => by
         obtain_dep ⟨j, w, hj⟩ := fs.1.1 p hp
         obtain_dep ⟨p', hj', hv⟩ := (app j w).mpr (Or.inl ⟨p, hj, hp⟩)
-        exact I.unique hj' hj ▸ hv), (app b u).mpr (Or.inr ⟨rfl, rfl⟩)⟩
+        balance [I.unique]), (app b u).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     exact ⟨e, v, t, q, ew, fv, by balance [oc_pair_natural_l] , hq,
       (read q x).mpr ⟨t, v, a, i, s, b, u, e, hq, ⟨iw, z, n, F, r, ht, hz, ha⟩, args, xC, hx⟩⟩
 

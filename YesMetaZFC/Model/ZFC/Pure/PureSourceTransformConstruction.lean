@@ -15,13 +15,13 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def Graph (kind : Nat) (mode depth parameter input output : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ Graph (kind : Nat) (mode depth parameter input output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (node 𝒩 kind [mode, depth, parameter, input, output])
 
-noncomputable def Lookup (table index output : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ Lookup (table index output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (node 𝒩 0 [table, index, output])
 
-theoremₛ graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind : Nat)
+theoremₛ graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind)
     {mode depth parameter input output : 𝒩.Carrier .set}
     (hm : mem 𝒩 mode (w 𝒩)) (hd : mem 𝒩 depth (w 𝒩)) (hp : mem 𝒩 parameter (w 𝒩))
     (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩)) :
@@ -39,7 +39,7 @@ theoremₛ satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     node_eval, List.map_cons, List.map_nil]
   rfl
 
-noncomputable def variableCode (𝒩 : Structure.{0,0,0,x} signature) (free : Bool) (index : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable defₛ variableCode (𝒩 : Structure.{0,0,0,x} signature) (free : Bool) (index) : 𝒩.Carrier .set :=
   node 𝒩 (if free then 1 else 0) [suc 𝒩 (pair 𝒩 index (fieldsCode 𝒩 []))]
 
 private theoremₛ intro_rule (h𝒩)
@@ -78,7 +78,7 @@ theoremₛ lookup_list (h𝒩)
         (by intro guard hg; cases hg) (by
           intro premise hp
           obtain rfl := List.mem_singleton.mp hp
-          simpa [ObjectSyntaxTransform.lookupTail, expr_node, exprValue, Lookup] using! ih hTail index hIndexTail)
+          simpa [ObjectSyntaxTransform.lookupTail, expr_node, exprValue, Lookup] using! (fillₛ ih via []))
       simpa [ObjectSyntaxTransform.lookupTail, expr_node, exprValue, Lookup, fieldsCode] using! h
 
 theoremₛ bound_identity (h𝒩)

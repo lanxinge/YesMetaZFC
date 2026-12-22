@@ -15,8 +15,7 @@ theoremₛ co_code_range_count_l {κ A G} (ord : M.IsOrdinal κ)
     (ran : M.IsRangeOf (kp_pair_l K) A G) (fn : Fn0_d κ A G) :
     M.CardinalLessOrEqual (kp_pair_l K) A κ := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
-      (Formula.forallMem .newest (.neg (rd_entry0_m .newest (.bound 2) (.bound 3))))
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ∀ u ∈ x, ¬ ⌜rd_entry0_m⌝ₚ(u, y, R)⟫
     delta0 := deltaₛ .conj (rd_entry0_delta_l ..) (.forallMem _ (.neg (rd_entry0_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
@@ -75,8 +74,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
       ∀ i, M.mem i κ → ∀ n, M.mem n ω → ∃ D, M.mem D A ∧ Co_code_task0_d V B Y Z P i n D := by
   let I := kp_pair_l K
   let φ : Delta0BinarySchema 9 := {
-    code := closedₛ co_code_index_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-      (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
+    code := closedₛ set! (D j κ ω X C V B Y Z P) ⟪⌜co_code_index_task_m⌝ₚ(κ, ω, X, C, V, B, Y, Z, P, j, D)⟫
     delta0 := deltaₛ co_code_index_task_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 9 := ⟨fun a => [κ,ω,X,C,V,B,Y,Z,P].get a,fun _ => P⟩
@@ -91,7 +89,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     classical
     by_cases h : Co_code_key0_d κ ω X C j
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj⟩ := h
-      obtain_dep ⟨D,task,_⟩ := co_code_task_l K O wf hw wκ pow fn rows iκ nw
+      obtain_dep ⟨D,task,_⟩ := fillₛ co_code_task_l via [O, iκ]
       exact ⟨D,(read j D).mpr (.inl ⟨p,pX,i,iκ,n,nw,tag,pj,task⟩)⟩
     · exact ⟨P,(read j P).mpr (.inr ⟨h,rfl⟩)⟩
   have single j (_ : M.mem j κ) D E (a : ψ.schema.denote ρ j D) (b : ψ.schema.denote ρ j E) : D = E := by
@@ -101,7 +99,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
       exact (g ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := g
       exact (h ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
-    · exact de.trans ee.symm
+    · balance [de.trans]
   obtain_dep ⟨D,collect⟩ := KP.s1_collection_l K ψ ρ κ total
   obtain_dep ⟨G,fg,graph⟩ := s1_function_l K ψ ρ κ D total single (by
     intro j jκ E je
@@ -116,15 +114,14 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     obtain_dep ⟨j,jE⟩ := (range E).mp hE
     rcases (read j E).mp (values j E jE) with h | ⟨_,eq⟩
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,t⟩ := h
-      obtain_dep ⟨F,hF,dense⟩ := co_code_task_l K O wf hw wκ pow fn rows iκ nw
-      chaseₛ
+      balance via [co_code_task_l K O wf hw wκ pow fn rows iκ nw]
     · subst E
       exact ⟨fun p hp => ⟨hp,fun e => KP.mem_irrefl_d K P (e ▸ hp)⟩,
         fun p hp ne => ⟨p,⟨hp,ne,O.order.refl p hp⟩,hp⟩⟩
   · intro i iκ n nw
     obtain_dep ⟨p,pX,tag⟩ := grid.2 i iκ n (wκ n nw)
-    obtain_dep ⟨j,jκ,pj⟩ := idx.1.2.2 p pX
-    obtain_dep ⟨E,eA,jE⟩ := fA.2.1 j jκ
+    chaseₛ [idx] at p as ⟨j,jκ,pj⟩
+    chaseₛ [fA] at j as ⟨E,eA,jE⟩
     refine ⟨E,eA,?_⟩
     rcases (read j E).mp (values j E jE) with h | ⟨no,_⟩
     · chaseₛ
@@ -180,14 +177,14 @@ theoremₛ co_code_filter_real_l {ω κ B V Y Z P R A H}
     · have eq := (fn0_function_l K fn).1.2 i t z it iz
       have sV := (pow s).mpr (fun r rs => wκ r (c.1 r rs))
       have FV := (pow F).mpr (fun a aF => (c.2.2.1 a aF).1)
-      exact ⟨m,(read m).mpr ⟨c.1 m ms,p,pH,s,sV,F,FV,tag,ms⟩,nm,eq ▸ mt⟩
+      balance [c.1]
   · intro cof
     apply Classical.byContradiction
     intro no
     obtain_dep ⟨n,_,nw⟩ := hw.1.1
     obtain_dep ⟨p,s,F,pH,tag,c,h⟩ := hit i iκ n nw
     rcases h with ⟨_,iF⟩ | ⟨iB,_⟩
-    · obtain_dep ⟨L,hL⟩ := kp_finite_list_l K wf hw c.2.1
+    · obtainₛ L from kp_finite_list_l K wf hw c.2.1
       obtain_dep ⟨b,bw,bound⟩ := kp_list_omega_bound_l K hw L
       obtain_dep ⟨m,my,bm,mz⟩ := cof b bw
       obtain_dep ⟨mw,q,qH,t,_,J,_,qtag,mt⟩ := (read m).mp my
@@ -215,7 +212,7 @@ theoremₛ co_ad_ma_code_l (sep : Sep_schema_d M) (wf)
     ∃ y, Co_code_real_d ω B Z y := by
   obtain_dep ⟨P,R,O⟩ := co_code_poset_l K sep (B := B) (Y := Y) (Z := Z) hw wκ pow
   have ccc := co_code_ccc_l K O sep wf hw wκ pow
-  obtain_dep ⟨A,count,dense,tasks⟩ := co_code_tasks_l K O wf hw wκ ord pow fn rows grid idx
+  obtain_dep ⟨A,count,dense,tasks⟩ := fillₛ co_code_tasks_l via []
   obtain_dep ⟨H,fil,meet⟩ := ma P R A O.inhabited O.order ccc count dense
   balance [co_code_filter_real_l]
 

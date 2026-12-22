@@ -1,175 +1,28 @@
+import YesMetaZFC.Tactic.Chase.Prove
 import YesMetaZFC.Tactic.Transfer
 import YesMetaZFC.Tactic.Balance
 
-/-! # 交换图的点层证明 -/
+/-! # 交换图、有限行与因子分解的战术入口
+
+`chaseₛ` 仅用于真正涉及映射规律或交换图的目标；一般收尾请用 `balance`。
+有限行或有限行相等目标请用 `rowₛ`。显式 `as` 将结论或像点留在当前分支。
+-/
 namespace YesMetaZFC.Tactic.Chase
 open Lean Meta Elab Tactic
-
-private def localFacts : TacticM Flow.Pool := do
-  let book := catalog.getState (← getEnv)
-  if (← getLCtx).any fun d => book.slot.contains (nm d.type) ||
-      d.type.isAppOf fn0 || d.type.isAppOf Transfer.smemN then
-    return (← Transfer.Ctx.build #[]).pool
-  Flow.localIndex (deferColumns := true)
-
-/-- 对尚未绑定的参数保留空位，不能把一条候选规则的失败说成反例。 -/
-private def invisible (l : LocalContext) (e : Expr) : Bool :=
-  e.hasLooseBVars || (e.hasFVar && (e.find? fun x => x.isFVar && !l.contains x.fvarId!).isSome)
-
-private def renderGap (l : LocalContext) (t : Expr) : MessageData := Id.run do
-  if !invisible l t then return m!"{t}"
-  let mut msg := m!"{nm t}"
-  for a in t.getAppArgs do
-    msg := msg ++ (if invisible l a then m!" _" else if a.isApp then m!" ({a})" else m!" {a}")
-  return msg
-
-private def diagnostic (s : DB) (t : Expr) : MetaM MessageData := do
-  let mut msg := m!"尚未证得 {t}\n{s.stat.report}"
-  if s.stat.ticks >= s.cfg.maxSteps then msg := msg ++ m!"，达到 chase.maxSteps"
-  if s.stat.opened >= s.cfg.maxPoints && !(s.urgent.isEmpty && s.ready.isEmpty &&
-      s.wait.isEmpty && s.delayed.isEmpty) then msg := msg ++ m!"，达到 chase.maxPoints"
-  if s.stat.clipped > 0 then msg := msg ++ m!"，达到 chase.maxDepth"
-  let l ← getLCtx
-  if let some r := s.missing then
-    msg := msg ++ m!"\n候选前提未匹配 {renderGap l r}"
-  let facts := s.arrows
-  let mut printed := 0
-  let pat ← queryOf t
-  for f in facts do
-    if invisible l f.t then continue
-    let a := f.t.getAppArgs
-    for h in pat.needs do
-      unless isEdge h && a[3]! == h.appArg! do continue
-      let x := h.appFn!.appFn!.appArg!
-      if x.hasLooseBVars then continue
-      let m := mkApp3 (mkConst member f.t.getAppFn.constLevels!) a[0]! x a[4]!
-      unless s.known.contains (s.uf.key m) do
-        msg := msg ++ m!"\n沿 {a[3]!} 取像还需要 {m}"
-    if printed < 4 then
-      msg := msg ++ m!"\n可用函数 {a[3]!} ∶ {a[4]!} → {a[5]!}"
-      printed := printed+1
-  if facts.size > printed then msg := msg ++ m!"\n另有 {facts.size - printed} 条函数证据"
-  return msg
-
-/-- 长存在前缀用已有 pack 构造器按块验证。模板只编译一次，
-后续连接只替换对象与证据，且所有临时局部变量都已抽象。 -/
-private def packed (t : Expr) : TacticM Plan := do
-  let r ← queryOf t
-  if r.arity < 4 then return r
-  let mut args := #[]
-  let mut locals := #[]
-  let mut ctx ← getLCtx
-  let mut body := t
-  for _ in [:r.arity] do
-    if !body.isAppOfArity ``Exists 2 then return r
-    let n ← mkFreshUserName `w
-    let id ← mkFreshFVarId
-    ctx := ctx.mkLocalDecl id n body.appFn!.appArg!
-    locals := locals.push (mkFVar id)
-    args := args.push (mkIdent n : Term)
-    body := norm (body.appArg!.beta #[mkFVar id])
-  let vals := locals
-  for a in r.needs do
-    let n ← mkFreshUserName `p
-    let id ← mkFreshFVarId
-    ctx := ctx.mkLocalDecl id n (a.instantiateRev vals)
-    locals := locals.push (mkFVar id)
-    args := args.push (mkIdent n : Term)
-  let v ← observing? <| withoutRecover <| withLCtx ctx (← getLocalInstances) do
-    let e ← elabTermEnsuringType (← `(pack⟨$args,*⟩)) t
-    let e ← instantiateMVars e
-    if e.hasExprMVar || e.hasSorry then failure
-    pure (e.abstract locals)
-  if let some e := v then
-    trace[chase.detail] "分块打包 {r.arity} 个见证"
-    return {r with proof := e}
-  return r
-
-/-- 避免长目标在每个消去分支下重复移位。 -/
-private def shared (t e : Expr) : MetaM Expr := do
-  if !e.isAppOfArity ``Exists.elim 5 || !t.hasFVar then return e
-  if !e.appArg!.getLambdaBody.isAppOf ``Exists.elim then return e
-  withLetDecl `T (mkSort .zero) t fun x =>
-    mkLetFVars #[x] (e.replace fun v => if v == t then some x else none)
-
-def leaf (t : Expr) (xs : Array Flow.Fact) (again : Expr → TacticM Expr) : TacticM Expr := do
-  let p ← if t.isAppOf ``Eq then do pure (← Transfer.Ctx.build #[]).pool else localFacts
-  let t := p.key t
-  let init : DB := {target := t, cfg := ← config}
-  let (_,s) ← (do
-    initializeDB p xs
-    if !(← get).owners.isEmpty then activate {pool := p} : Engine Unit).run init
-  if let some h := s.known.find? (s.uf.key (normAtom t)) then
-    return ← s.uf.move h.row.t (normAtom t) h.row.e
-  if let some (_,a,b) := t.eq? then
-    if let some h ← s.uf.eq? a b then return h
-    if let some ext ← s.extFor? p t then
-      let u ← inferType ext
-      if u.isForall then
-        let before ← saveState
-        try
-          let e ← again u.bindingDomain!
-          return mkApp ext e
-        catch ex =>
-          before.restore
-          if ex.isRuntime || ex.isInterrupt then throw ex
-          trace[chase.detail] "逐点比较未闭合 {ex.toMessageData}"
-  let query ← packed t
-  let go (motive : Option Expr) : TacticM Expr := do
-    let (result,s) ← (do
-      listen #[query]
-      solve : Engine (Option Expr)).run {s with motive}
-    trace[chase] "{s.stat.report}"
-    if let some e := result then
-      if let some u := motive then return ← mkLetFVars #[u] e
-      return ← if s.stat.opened >= 3 then shared t e else pure e
-    throwError (← diagnostic s t)
-  if query.arity >= 8 then
-    return ← withLetDecl `T (mkSort .zero) t fun u => go (some u)
-  go none
-
-/-- 两个方向独立引入前提，避免见证和由局部等式导出的等价类跨分支。 -/
-partial def prove (raw : Expr) (xs : Array Flow.Fact) : TacticM Expr := do
-  let t ← unfoldMarked raw
-  if let some (p,ext) ← finGoal? t then
-    let h ← proveRow p xs
-    return ← if ext then mkFunExt h else pure h
-  if t.isForall then
-    return ← withLocalDecl t.bindingName! t.binderInfo t.bindingDomain! fun x => do
-      mkLambdaFVars #[x] (← prove (t.bindingBody!.instantiate1 x) xs)
-  if let some (a,b) := t.iff? then
-    let l ← prove (← mkArrow a b) xs
-    let r ← prove (← mkArrow b a) xs
-    return mkApp4 (mkConst ``Iff.intro) a b l r
-  if t.isAppOfArity ``And 2 then
-    let a := t.appFn!.appArg!
-    let b := t.appArg!
-    return mkApp4 (mkConst ``And.intro) a b (← prove a xs) (← prove b xs)
-  leaf t xs (fun a => prove a xs)
-
-def run (ts : Array Term) : TacticM Unit := withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless ← isProp t do throwError "追图的目标应为命题"
-  let e ← withNewMCtxDepth do
-    let facts ← ts.mapM Transfer.readFact
-    instantiateMVars (← prove t facts)
-  if e.hasExprMVar || e.hasSorry then throwError "证明仍含未定的项"
-  unless ← g.checkedAssign e do throwError "见证超出当前分支"
-  replaceMainGoal []
 
 initialize factorTag : LabelExtension ← registerLabelAttr `chase_factor "用配平器反向实例化的映射定理"
 
 /-- 只让配平器确定上层定理的槽位，剩余交换图各在自己的上下文中求解。 -/
-def combine (ts hints : Array Term) : TacticM Unit := do
-  if ts.isEmpty then return ← run hints
+def combine (ts hints : Array Term) (extra : NameSet := {}) : TacticM Bool := do
+  if ts.isEmpty then return ← run hints extra
   evalTactic (← `(tactic| refine_balance [$ts,*]))
   let rest ← getUnsolvedGoals
   for g in rest do
     if ← g.isAssigned then continue
     setGoals [g]
-    run hints
+    discard <| run hints extra
   setGoals []
+  return true
 
 private def replay (initial : Tactic.SavedState) (g : MVarId) : TacticM Unit := do
   let pr ← instantiateMVars (mkMVar g)
@@ -179,9 +32,11 @@ private def replay (initial : Tactic.SavedState) (g : MVarId) : TacticM Unit := 
     withOptions (pp.explicit.set · true) do
       TryThis.addExactSuggestion (← getRef) pr (checkState? := some initial)
 
-def dispatch (ts : Array Term) (suggest := false) : TacticM Unit := withMainContext do
+def dispatch (ts : Array Term) (suggest := false) (allowAny := false) : TacticM Unit := withMainContext do
   let initial ← Tactic.saveState
   let g ← getMainGoal
+  let target ← instantiateMVars (← g.getType)
+  let isFin ← if allowAny then pure false else Option.isSome <$> finGoal? target
   let attrs := factorTag.getState (← getEnv)
   let mut lemmas := #[]
   let mut facts := #[]
@@ -192,8 +47,14 @@ def dispatch (ts : Array Term) (suggest := false) : TacticM Unit := withMainCont
           lemmas := lemmas.push t
           continue
     facts := facts.push t
+  let extra : NameSet := attrs.foldl (·.insert ·) {}
   try
-    combine lemmas facts
+    let used ← combine lemmas facts extra
+    if !allowAny then
+      if isFin then
+        throwErrorAt (← getRef) "有限行目标请用 rowₛ"
+      else if !used then
+        throwErrorAt (← getRef) "该目标未用到映射规律，请用 balance"
     if suggest then replay initial g
   catch e =>
     initial.restore
@@ -203,13 +64,63 @@ syntax (name := chaseTac) "chaseₛ" (" [" term,* "]")? : tactic
 syntax (name := rowTac) "rowₛ" (" [" term,* "]")? : tactic
 syntax (name := chaseQuery) "chaseₛ?" (" [" term,* "]")? : tactic
 elab_rules : tactic
-  | `(tactic| rowₛ $[[$ts:term,*]]?) => do
+  | `(tactic| rowₛ $[[$ts:term,*]]?) => withMainContext do
     unless (← finGoal? (← getMainTarget)).isSome do throwError "rowₛ 需要有限行或有限行相等目标"
-    dispatch (ts.map (·.getElems) |>.getD #[])
+    dispatch (ts.map (·.getElems) |>.getD #[]) false true
   | `(tactic| chaseₛ $[[$ts:term,*]]?) => dispatch (ts.map (·.getElems) |>.getD #[])
   | `(tactic| chaseₛ? $[[$ts:term,*]]?) => dispatch (ts.map (·.getElems) |>.getD #[]) true
 
-elab &"balance" "[" ts:term,* "]" &"via" "chaseₛ" "[" hs:term,* "]" : tactic =>
-  combine ts.getElems hs.getElems
+open Lean.Parser.Tactic (rcasesPatMed)
+
+/-- 把一个图上结论交给后续证明。命名保留命题，模式按局部存在消去解构。 -/
+syntax (name := chaseFact) "chaseₛ" (" [" term,* "]")? &" as " rcasesPatMed " : " term : tactic
+macro_rules
+  | `(tactic| chaseₛ $[[$xs:term,*]]? as $p:rcasesPatMed : $t:term) =>
+    `(tactic| obtain_dep $p:rcasesPatMed := (show $t from by chaseₛ $[[$xs,*]]?))
+
+/-- 只从给定函数的真实全定义性取值。单值性、普通关系或任意同名集合都不够。 -/
+private def totalFor (h : Flow.Fact) : Option Expr := do
+  let t := Flow.front h.type
+  let left := mkProj ``And 0
+  let right := mkProj ``And 1
+  if t.isAppOfArity fn0 4 then return left (right h.proof)
+  let e ← if t.isAppOfArity funN 6 then some h.proof
+    else if t.isAppOfArity injN 6 then some (left h.proof)
+    else if t.isAppOfArity bijN 6 then some (left (left h.proof))
+    else none
+  return right (right e)
+
+private def memberFor (h : Flow.Fact) (need : Expr) (facts : Array Flow.Fact) : TacticM Expr := do
+  for u in facts do
+    if ← isDefEqGuarded u.type need then return u.proof
+  let local? := (← getLCtx).findDeclRev? fun d =>
+    if !d.isImplementationDetail && Flow.front d.type == need then some d.toExpr else none
+  if let some v := local? then return v
+  let c : Transfer.Ctx := {pool := ← Flow.localIndex (deferColumns := true)}
+  if let some v ← c.proof? need then return v
+  return (← proveGoal need (facts.push h)).1
+
+/-- 用已有成员证据直接取像，缺少时才沿提示和上下文追图。 -/
+private def nameImage (f x : Term) (hs : Array Term) : TacticM Expr := do
+  let h ← Transfer.readFact f
+  let some get := totalFor h | throwErrorAt f "首项需要从指定定义域到陪域的函数、单射、双射或 Fn0_d 证据"
+  let ty ← whnf (← inferType get)
+  let a ← elabTermEnsuringType x ty.bindingDomain!
+  let a ← instantiateMVars a
+  let q := mkApp get a
+  let need := (← whnf (← inferType q)).bindingDomain!
+  let facts ← hs.mapM Transfer.readFact
+  let v ← memberFor h need facts
+  let e ← instantiateMVars (mkApp q v)
+  if e.hasExprMVar || e.hasSorry then throwErrorAt x "取像的点或证据未确定"
+  return e
+
+syntax (name := chaseAt) "chaseₛ" " [" term,+ "]" " at " term:max &" as " rcasesPatMed : tactic
+elab_rules : tactic
+  | `(tactic| chaseₛ [$xs:term,*] at $x:term as $p:rcasesPatMed) => withMainContext do
+    let ts := xs.getElems
+    let e ← withNewMCtxDepth <| nameImage ts[0]! x (ts.extract 1 ts.size)
+    let v ← Term.exprToSyntax e
+    evalTactic (← `(tactic| obtain_dep $p:rcasesPatMed := $v))
 
 end YesMetaZFC.Tactic.Chase

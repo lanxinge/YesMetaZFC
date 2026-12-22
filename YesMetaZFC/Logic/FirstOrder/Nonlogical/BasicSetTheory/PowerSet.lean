@@ -16,17 +16,17 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `power` 正好由 `source` 的所有子集组成。 -/
-noncomputable def power_set_spec {bound free : SetContext}
+noncomputable defₛ power_set_spec {bound free}
     (source power : SetTerm bound free) : SetFormula bound free :=
   let subset : SetFormula bound (SetSort.set :: free) :=
-    let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+    let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
     element ⊆ₘ source.weakenFree SetSort.set
   membership_specification power subset
 
 /-- 对固定集合断言一个幂集存在。 -/
-noncomputable def power_set_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let power : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ power_set_exists ..
+    (source) : SetFormula bound free :=
+  let power : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (power_set_spec (source.weakenFree SetSort.set) power)
     |>.existsFreeTop SetSort.set
 
@@ -127,7 +127,7 @@ theoremₛ power_set_eq_iff_spec
       FirstOrder.Derives.assumption List.mem_cons_self
     let body : Formula signature [SetSort.set] free :=
       power_set_spec
-        (source.weakenBound SetSort.set) (.bvar .here)
+        (source.weakenBound SetSort.set) bₘ[.here]
     have hCongruence := Metatheory.Derives.equality_iff_of_equality
       (T := power_set_operator_theory)
       (Γ := (candidate ≐ₘ power) :: Γ) body hEquality
@@ -173,7 +173,7 @@ theoremₛ power_set_term_congr_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] 𝒫ₘ(left) ≐ₘ 𝒫ₘ(right) := by
   let termContext : SetTerm [SetSort.set] free :=
-    𝒫ₘ((.bvar .here : SetTerm [SetSort.set] free))
+    𝒫ₘ((bₘ[.here] : SetTerm [SetSort.set] free))
   simpa [termContext] using!
     (Metatheory.Derives.term_context_congr_of_equality
       (T := T) (Γ := Γ) termContext hEquality)

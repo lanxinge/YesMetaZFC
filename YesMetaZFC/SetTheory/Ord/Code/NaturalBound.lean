@@ -30,12 +30,12 @@ private theoremₛ oc_pair_lt_of_less_l (hZF : M.Models ZF) {ω a b x y c d m n}
     ((hr.2.2 p q).mpr ⟨px, qx, a, b, x, y, m, n, hp, hq, hm, hn, lt⟩)
 
 /-- 较小对角点的代码严格低于具有较大任一坐标的点。 -/
-theoremₛ oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d}
-    (hw : M.IsOmega ω) (hi : M.mem i ω) (ha : M.mem a ω) (hb : M.mem b ω)
+theoremₛ oc_pair_diagonal_lt_l (hZF) {ω i a b c d}
+    (hw) (hi : M.mem i ω) (ha hb)
     (less : M.mem i a ∨ M.mem i b) (left : Oc_pair_d I i i c) (right : Oc_pair_d I a b d) :
     M.mem c d := by
   have ow := hw.isOrdinal (ZF.modelsKP hZF)
-  obtain_dep ⟨m, hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 ow ha hb
+  obtainₛ m from Structure.IsOrdinalMaximum.exists_of_mem hZF.1 ow ha hb
   have om := ow.mem (hm.mem ha hb)
   have im : M.mem i m := less.elim
     (fun ia => hm.left_mem_or_eq.elim (fun am => om.transitive a am i ia) (· ▸ ia))
@@ -48,15 +48,15 @@ theoremₛ oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j}
     (left : Oc_pair_d I a b i) (right : Oc_pair_d I c b j) : M.mem i j := by
   have ow := hw.isOrdinal (ZF.modelsKP Z)
   have aw := ow.transitive c cw a ac
-  obtain_dep ⟨m, hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw bw
-  obtain_dep ⟨n, hn⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow cw bw
+  obtainₛ m from Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw bw
+  obtainₛ n from Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow cw bw
   have order : M.mem m n ∨ (m = n ∧ (M.mem a c ∨ (a = c ∧ M.mem b b))) := by
     have an : M.mem a n := hn.left_mem_or_eq.elim
       (fun cn => (ow.mem (hn.mem cw bw)).transitive c cn a ac) (· ▸ ac)
     rcases hm with ⟨e, _⟩ | ⟨e, _⟩
     · exact .inl (e.symm ▸ an)
     · exact hn.right_mem_or_eq.imp (fun h => e.symm ▸ h) (fun eq => ⟨e.trans eq, .inl ac⟩)
-  exact oc_pair_lt_of_less_l I Z hw aw bw cw bw hm hn order left right
+  balance [oc_pair_lt_of_less_l]
 
 /-- 内部自然数配对的第一坐标不超过代码；归纳性质由实际公式分离。 -/
 theoremₛ oc_pair_left_bound_l (hZF) {ω a b c}
@@ -76,10 +76,10 @@ theoremₛ oc_pair_left_bound_l (hZF) {ω a b c}
       have sub := ih n hn d nd
       have dz := oc_pair_diagonal_lt_l I hZF hw hn hm hy (.inl sm.predecessor_mem) nd code
       have oz := (oc_pair_types_l I hZF code).2.2
-      have nz := ordinal_down_l kp on oz sub dz
+      haveₛ nz := ordinal_down_l via []
       intro x hx
       exact ((sm x).mp hx).elim (oz.transitive n nz x) fun eq => (hZF.1.eq_of_same_members x n eq).symm ▸ nz
-  exact all a ha b hb c pair
+  balance [all]
 
 /-- 每个低于第二坐标的自然数通过其对角点的代码严格低于配对代码。 -/
 theoremₛ oc_pair_right_bound_l (hZF) ..

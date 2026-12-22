@@ -39,10 +39,10 @@ private theoremₛ ja_enough_l (κ : M.Domain) (it : M.mem i θ) :
   have ot := reg.isCardinal.1
   obtain_dep ⟨X,lx⟩ := ja_value_exists_l K A i
   obtain_dep ⟨μ,mt,inf,im,_⟩ := ZF.common_cardinal_l I Z ot wt it it
-  obtain_dep ⟨_,small⟩ := ja_cardinal_bound_l Z hw inf (ot.mem it) lx im
+  obtain_dep ⟨_,small⟩ := fillₛ ja_cardinal_bound_l via [ot.mem it]
   obtain_dep ⟨d,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω (ot.mem it)
   have od := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) (ot.mem it) mul
-  have ht := ja_height_l Z hw (ot.mem it) mul lx
+  haveₛ ht := ja_height_l via [ot.mem it]
   have dt : M.mem d θ := by
     have no (sub : M.MemberSubset θ d) : False := by
       obtainₛ _,inc := ⟪θ ↪ X⟫ using I via fun x h => ((ht x).mp (sub x h)).1
@@ -56,7 +56,7 @@ private theoremₛ ja_enough_l (κ : M.Domain) (it : M.mem i θ) :
     by_cases h : Ra_number_d κ Y i
     · obtain_dep ⟨f,fy,inj⟩ := h
       obtain_dep ⟨r,rt,R,lr,fr⟩ := (ja_limit_l K reg.isLimitOrdinal ly f).mp fy
-      exact ⟨r,rt,R,lr,fun _ => ⟨f,fr,inj⟩⟩
+      balance via []
     · exact ⟨i,it,X,lx,fun yes => (h yes).elim⟩
   obtain_dep ⟨r,rt,R,lr,inc⟩ := choose
   have both : ∃ b, M.mem b θ ∧ M.MemberSubset d b ∧ M.MemberSubset r b := by
@@ -80,7 +80,7 @@ theoremₛ ja_number_club_l (kt : M.mem κ θ) :
   have ot := reg.isCardinal.1
   obtain_dep ⟨F,fn,choice⟩ := zf_least_in_ordinal_l Z φ e (X := θ) ot (fun i it =>
     (ja_enough_l Z hw wt reg ly κ it).imp fun b a => ⟨a.1,(sat i b).mpr a.2⟩)
-  obtain_dep ⟨D,club,closed⟩ := oc_fn_club_l I Z hw wt reg fn
+  obtain_dep ⟨D,club,closed⟩ := fillₛ oc_fn_club_l via []
   obtain_dep ⟨E,tail,above⟩ := oc_tail_club_l k reg.isLimitOrdinal kt
   obtain_dep ⟨Γ,cg,both⟩ := oc_inter_club_l I Z hw wt reg club tail
   refine ⟨Γ,cg,?_⟩
@@ -96,7 +96,7 @@ theoremₛ ja_number_club_l (kt : M.mem κ θ) :
     obtain_dep ⟨i,ig,T,lt,xt⟩ := (ja_limit_l K lim lx x).mp xx
     obtain_dep ⟨b,bg,U,_,lu,_,bd,_⟩ := pick i ig
     obtain rfl := ja_value_unique_l K lt lu
-    exact lim.1.transitive b bg x (bd x xt ox)
+    balance [lim.1.transitive, bd]
   · intro i ig
     obtain_dep ⟨b,bg,_,T,_,lt,_,read⟩ := pick i ig
     exact ⟨fun h => h.imp fun f a => ⟨ja_value_mono_l K (ot.transitive γ gt) lx ly f a.1,a.2⟩,
@@ -104,7 +104,7 @@ theoremₛ ja_number_club_l (kt : M.mem κ θ) :
 
 /-- 一个已经在顶层中出现的编号，在闭点处同时给出所有局部编号，
 以及首个增加 κ 子集的宏后继。 -/
-theoremₛ ja_first_power_club_l (kt : M.mem κ θ) :
+theoremₛ ja_first_power_club_l (kt) :
     ∃ Γ, Oc_club_d θ Γ ∧ ∀ γ, M.mem γ Γ → Ra_number_d κ Y γ →
       M.mem κ γ ∧ M.IsLimitOrdinal γ ∧ ∃ X, Ja_value_d A γ X ∧ Ra_height_d γ X ∧
         Ra_local_size_d κ γ X ∧ ∃ c U W, M.mem c θ ∧ Ra_first_power_d A γ X κ c U W := by
@@ -124,7 +124,7 @@ theoremₛ ja_first_power_club_l (kt : M.mem κ θ) :
     have iy := ja_value_trans_l K ly γ gy i ig
     obtain_dep ⟨g,hy,r⟩ := ja_restrict_injection_l Z reg.isCardinal.1 ly fy iy ky inj (lim.1.transitive i ig)
     exact ⟨g,hy,(co_inj0_iff_l k).mpr r⟩
-  · obtain_dep ⟨r,ry,fn,onto,_⟩ := ja_retract_l Z reg.isCardinal.1 ly ky gy lim.2.1 fy inj
-    exact ja_first_collapse_l Z hw lim.1 lx lim ht kg reg.isCardinal.1 ly gt ry fn onto
+  · obtain_dep ⟨r,ry,fn,onto,_⟩ := fillₛ ja_retract_l via [reg.isCardinal.1, lim.2.1]
+    balance [ja_first_collapse_l, lim.1, reg.isCardinal.1]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -28,7 +28,7 @@ local_alias "I" => kp_pair_l k
 
 /-- 任一测试只要在当前层外截出一个新集合，就可从含有参数域和谓词支撑的序数初段生成整层。 -/
 theoremₛ Ra_test_d.generated_l {s v W} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X O)
+    (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (og) (ord : Ra_order_value_d A γ X O)
     (hs : Spred_d I c X A R) (orig : Ra_grade_d k ω A X O n G H)
     (os : M.IsOrdinal s) (ws : M.MemberSubset ω s) (sx : M.MemberSubset s X)
     (is' : M.MemberSubset i s) (rel : M.IsSetRelationOn I A i) (ax : M.mem A X)
@@ -48,13 +48,13 @@ theoremₛ Ra_test_d.generated_l {s v W} (hw : M.IsOmega ω)
   obtain_dep ⟨q,bb,qp⟩ := bij.2 p hull.2.2.1
   obtain_dep ⟨δ,P,od,order⟩ := ja_order_rep_l Z ob lb
   obtainₛ E,space := ⟪ω ⟶ B⟫ using I
-  obtain_dep ⟨S,T,grade,_⟩ := ra_grade_exists_l Z hw ob lb od order sb space n orig.unfold_l.1
+  obtain_dep ⟨S,T,grade,_⟩ := fillₛ ra_grade_exists_l via [orig.unfold_l.1]
   have ⟨op,ev⟩ := f.grade_l Z hw ob lb oa lx od order og ord sb hs bij grade orig closed
   have m := f.s0_l I
   have tb := ja_value_trans_l K lb
   have cb := (ja_value_closed_l K ob lb).1
   -- 保持的是低序数上的逐点测试，不把 W 自身作为参数。
-  have vb := m.inject.1.input_mem_of_pairMember (fix v vs)
+  chaseₛ as vb : M.mem v B
   have test : Ra_test_d B T v W :=
     ⟨q,bb,fun x => (read x).trans (and_congr_right fun xv =>
       (m.pos_l k sb hs tb tx cb grade.functions_l.2 orig.functions_l.2 ev qp
@@ -75,13 +75,12 @@ theoremₛ Ra_test_d.generated_l {s v W} (hw : M.IsOmega ω)
 
 
 /-- 式 (2.3)。s 恰为 u+1，参数 q 为原测试项码的坍塌像。 -/
-theoremₛ Ra_degree_d.generated_l (hw : M.IsOmega ω)
-    (lev : Ja_value_d A η L) (ht : Ra_height_d η L) (ie : M.mem i η) (rel : M.IsSetRelationOn I A i)
-    (gap : Ra_first_gap_d A η L α X Y) (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X O)
-    (hs : Spred_d I c X A R) (d : Ra_degree_d k ω A X O η L n G H) :
+theoremₛ Ra_degree_d.generated_l (hw)
+    (lev : Ja_value_d A η L) (ht : Ra_height_d η L) (ie : M.mem i η) (rel)
+    (gap : Ra_first_gap_d A η L α X Y) (og ord hs) (d : Ra_degree_d k ω A X O η L n G H) :
     ∃ u s q, M.mem i u ∧ M.mem ω u ∧ M.mem u η ∧ M.IsLimitOrdinal u ∧
       M.SuccessorOf s u ∧ Ra_thull_d X G s A q X := by
-  obtain_dep ⟨v,W,ve,_,wx,_,p,px,read⟩ := d.witness_l Z hw gap og ord hs
+  obtain_dep ⟨v,W,ve,_,wx,_,p,px,read⟩ := fillₛ d.witness_l via []
   have lim := ht.limit_l K lev ⟨i,ie⟩
   obtain_dep ⟨w,we,lw,iw,vw⟩ := ja_inner_limit_pair_l Z lim lev ht ie ve
   obtain_dep ⟨u,ue,lu,wu⟩ := ja_inner_limit_l Z lim lev ht we
@@ -100,6 +99,6 @@ theoremₛ Ra_degree_d.generated_l (hw : M.IsOmega ω)
   have ws := os.transitive ω ((us ω).mpr (.inl ωu))
   obtain_dep ⟨q,gen⟩ := Ra_test_d.generated_l Z hw gap.ordinal gap.level og ord hs d.1 os ws sx is' rel ax
     ((us v).mpr (.inl vu)) (show Ra_test_d X H v W from ⟨p,px,read⟩) wx
-  exact ⟨u,s,q,iu,ωu,ue,lu,us,gen⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

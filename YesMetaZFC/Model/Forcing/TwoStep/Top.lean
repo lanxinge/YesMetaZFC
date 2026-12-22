@@ -34,7 +34,7 @@ theoremₛ forced_top_l {t p} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name
     intro v
     cases v with
     | free _ => exact hT
-    | bound i => exact Fin.cases hs (Fin.cases ht (Fin.cases hA (fun _ => hT))) i
+    | bound i => revert i; rowₛ
   have h := (forces_all_l hZF.1 _ _ p).mp hf s hs
   have h := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ hn).1
     (forces_regular_l O hZF _ _ hn) hp hz h ((forces_mem_l hZF.1 _ _ _ p).mpr hsm)
@@ -51,10 +51,10 @@ theoremₛ two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT)
     intro v
     cases v with
     | free _ => exact hT
-    | bound i => exact Fin.cases htN (Fin.cases hA (fun _ => hT)) i
+    | bound i => revert i; rowₛ
   have top {p} (hp : Below_d M B R z p b) := forced_top_l O hZF hA hT htN hp.1 hp.2.1
     ((forces_regular_l O hZF _ _ hn).1 b p h.base hp hf)
-  obtain ⟨x, hx⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total b t
+  obtainₛ x from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total b t
   have hxC := (two_step_mem_l h hx).mpr ⟨ht, below_refl_l O h.base hb, (top (below_refl_l O h.base hb)).1⟩
   refine ⟨x, hx, hxC, fun y hy => ?_⟩
   obtain_dep ⟨p, s, hyps, hs, hp, hm⟩ := (h.conditions y).mp hy
@@ -67,7 +67,7 @@ theoremₛ two_step_pointed_l .. (hA hT) (ht : Name_d M B t)
     (hf) :
     ∃ W C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ Name_pool_d M B A t W ∧
       ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
-  obtain ⟨W, hW⟩ := name_pool_exists_l M hZF hA ht
+  obtainₛ W from name_pool_exists_l M hZF hA ht
   obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
   exact_pack ⟨W, C, S, h, L, hW, by balance [two_step_top_l, hW.right]⟩
 

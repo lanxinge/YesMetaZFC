@@ -54,14 +54,14 @@ theoremₛ er_cross_push_l {N T D E t t₀ t₁ P Q U V}
   have sub : N₀.MemberSubset A' d := fun x hx => ((cut x).mp hx).1
   have trA : Rt_trace_d I D t₀ T A'.val A := fun s => (trace s).trans
     (and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
-      ((cut ⟨x, fd.output_mem_of_pairMember hsx⟩).trans (and_iff_right (domain s x hsx))).symm)
+      ((cut ⟨x, by chaseₛ⟩).trans (and_iff_right (domain s x hsx))).symm)
   obtain_dep ⟨B', pull, measure⟩ := coherent m n r a b u v A' hm hn fr fa comp hav hbu
     (fun x hx => (ds x).mp (sub x hx))
   have sub' : N₀.MemberSubset B' e := fun x hx => (es x).mpr ((pull x).mp hx).1
   obtain_dep ⟨B, trB⟩ := rt_trace_exists_l I hZF E t₁ T B'.val
   have hB := (target B).mpr ⟨B'.val, B'.property, trB⟩
-  have readA := rt_measure_read_l I nx hN.1 d u A' fd onto₀ sub trA bounded₀ su
-  have readB := rt_measure_read_l I nx hN.1 e v B' fe onto₁ sub' trB bounded₁ sv
+  haveₛ readA := rt_measure_read_l via [hN.1, fd]
+  haveₛ readB := rt_measure_read_l via [hN.1, fe]
   refine ⟨B, hB, ?_, readB.trans (measure.trans readA.symm)⟩
   intro s
   by_cases hs : M.mem s E
@@ -148,11 +148,10 @@ theoremₛ It_local_d.raw_projection_l {ω c X R c' Y S q Γ H k N T z L m n r a
   have hp : N₀.mem p U := ownerClosed B.val p.val B.property p.property hB
     (fun x hx hxp => (product ⟨x, hx⟩).mpr (fp.1 ⟨x, hx⟩ hxp))
   have ext : Rf_ext_d J Y S := by balance [hq.extensional_l hZ]
-  have collect := (sc_collection_iff_l J hZ hω mx model
-    (ex.native_l J mx.2.1) (ext.native_l J model.2.1) hq).mp collection
+  have collect := (fillₛ sc_collection_iff_l via [hZ, ex.native_l J mx.2.1, ext.native_l J model.2.1]).mp collection
   have ey := ext.native_l J model.2.1
-  let d' : (smdl_structure_l J (R := S) model.2.1).Domain := ⟨d₀, fk.1.output_mem_of_pairMember hdd⟩
-  let e' : (smdl_structure_l J (R := S) model.2.1).Domain := ⟨e₀, fk.1.output_mem_of_pairMember hee⟩
+  let d' : (smdl_structure_l J (R := S) model.2.1).Domain := ⟨d₀, by chaseₛ⟩
+  let e' : (smdl_structure_l J (R := S) model.2.1).Domain := ⟨e₀, by chaseₛ⟩
   obtain_dep ⟨t, ft, graph, p', _, fp', comm⟩ := rr_cross_projection_l hZ nx model.2.1 hN.1 ey U d e p
     trans carrier fk pred hp fp dc ec rt₀ rt₁ d' e' hdd hee
   have push := er_cross_push_l hZ nx hN w ξ ℓ f m' n' r' a' b' u v d e p hm' hn' fr' fa factor' hav hbu
@@ -166,11 +165,11 @@ theoremₛ It_local_d.raw_projection_l {ω c X R c' Y S q Γ H k N T z L m n r a
   obtain_dep ⟨μ₁, ε₁, small₁⟩ := (small e₀ e'.property ((image e₀).mpr ⟨e.val, (carrier e.val).mpr ⟨e.property, he⟩, hee⟩)).index_l J model.2.1 e'
   have g₀ := (rc_family_native_l J model.2.1 ey d' ft₀).mp family₀
   have g₁ := (rc_family_native_l J model.2.1 ey e' ft₁).mp family₁
-  obtain_dep ⟨K, j, fK, graphK, embed, lift⟩ := rc_projection_embedding_l hZFC hω ex mx theory model hq
-    d' e' p' (collect model.2.1 d' μ₀ ε₀ small₀) (collect model.2.1 e' μ₁ ε₁ small₁) fp' ft₀ ft₁ domain₀ domain₁ comm sourceP sourceQ ultra₀ ultra₁ push g₀ g₁ quotient₀ quotient₁
-  obtain_dep ⟨j₀, sj₀, constants₀⟩ := rc_constant_embedding_l hZ hω model ext (theory.map_l J hZ hω mx model hq)
+  obtain_dep ⟨K, j, fK, graphK, embed, lift⟩ := fillₛ rc_projection_embedding_l via
+    [collect model.2.1 d' μ₀ ε₀ small₀, collect model.2.1 e' μ₁ ε₁ small₁]
+  obtain_dep ⟨j₀, sj₀, constants₀⟩ := rc_constant_embedding_l hZ hω model ext (fillₛ theory.map_l via [hZ])
     d' (collect model.2.1 d' μ₀ ε₀ small₀) ft₀ domain₀ sourceP ultra₀ g₀ quotient₀
-  obtain_dep ⟨j₁, sj₁, constants₁⟩ := rc_constant_embedding_l hZ hω model ext (theory.map_l J hZ hω mx model hq)
+  obtain_dep ⟨j₁, sj₁, constants₁⟩ := rc_constant_embedding_l hZ hω model ext (fillₛ theory.map_l via [hZ])
     e' (collect model.2.1 e' μ₁ ε₁ small₁) ft₁ domain₁ sourceQ ultra₁ g₁ quotient₁
   exact_pack ⟨r', p, fr', factor', hp, fp, projection, t, K, j, ft, graph, push, fK, graphK, embed, lift,
     j₀, j₁, sj₀, sj₁, constants₀, constants₁,
@@ -195,7 +194,7 @@ private theoremₛ er_factor_identity_l {n L a q}
     (inj : ∀ i j x, Rd_entry_d i x a → Rd_entry_d j x a → i = j)
     (factor : Cp0_d n n L q a a) : ∀ i j, Rd_entry_d i j q ↔ M.mem i n ∧ i = j := by
   have fixed i j (hij : Rd_entry_d i j q) : i = j := by
-    obtain_dep ⟨x, _, hjx⟩ := fa.2.1 j (fq.bound_l hij).2
+    chaseₛ [fa] at j as ⟨x, _, hjx⟩
     balance [inj, ((factor.value_l fq fa hij).mpr hjx)]
   chaseₛ
 
@@ -247,8 +246,8 @@ theoremₛ er_projection_composition_l
   obtain_dep ⟨s, comp⟩ := cp0_exists_l hN fq₀₁ fq₁₂
   have eq : s = q₀₂ := by balance [Cp0_d.assoc_l, ec_factor_unique_l, hN.1, comp.1]
   subst s
-  have native := cp0_projection_comp_l fq₀₁ fq₁₂ comp space fr₀₁ fr₁₂ fr₀₂ r₀₁s r₁₂s r₀₂s
-  have actual := smdl_graph_composition_l I nx d₀ d₁ d₂ r₀₁ r₁₂ r₀₂ dc₀ dc₁ dc₂ ft₀₂ g₀₁ g₁₂ g₀₂ native
+  haveₛ native := cp0_projection_comp_l via []
+  haveₛ actual := smdl_graph_composition_l via []
   exact ⟨actual, by balance [rs_projection_comp_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -328,21 +327,21 @@ theoremₛ It_local_d.code_map_l {ω c X R c' Y S q Γ H k N T z L a b o₀ o₁
     ⟨m, m'.val, hm, fa, hmm, fna, ga⟩ ⟨n, n'.val, hn, fb, hnn, fnb, gb⟩
     ⟨m', n', r', fa', fb', fr', factor', ds, es, fp, ps⟩ dc ec ft graph
   have any B C (hBC : Rd_entry_d B C j) g (hg : M.mem g B) : ∃ h, M.mem h C ∧ Cp0_d E D Y t g h := by
-    have gp := quotient₀.map.member_l Kp hZF.1 ultra₀.base (embed.1.1.input_mem_of_pairMember hBC) hg
-    obtain_dep ⟨h, hh, hgh⟩ := fK.2.2 g (quotient₀.map.projection.input_mem_of_pairMember gp)
-    obtain_dep ⟨C', _, hp⟩ := quotient₁.map.projection.2.2 h hh
+    have gp := quotient₀.map.member_l Kp hZF.1 ultra₀.base (by chaseₛ) hg
+    chaseₛ [fK, (quotient₀.map.projection.input_mem_of_pairMember gp)] at g as ⟨h, hh, hgh⟩
+    chaseₛ [quotient₁.map.projection] at h as ⟨C', _, hp⟩
     have eq := embed.1.1.1.2 B C' C (lift g h B C' hgh gp hp) hBC
     exact ⟨h, eq ▸ quotient₁.map.representative_l Kp ultra₁.base hp, ((graphK g h).mp hgh).2.2⟩
   refine_pack ⟨j, C₀, W₀, C₁, W₁, quotient₀.code, quotient₁.code, embed, ?_, D, E, t, coord, any⟩
   intro B C
   constructor
   · intro hBC
-    have hB := embed.1.1.input_mem_of_pairMember hBC
+    chaseₛ as hB : M.mem B C₀
     obtain_dep ⟨g, gp⟩ := (quotient₀.map.range B).mp hB
     have hg := quotient₀.map.representative_l Kp ultra₀.base gp
     obtain_dep ⟨h, hh, comp⟩ := any B C hBC g hg
-    exact_pack ⟨hB, embed.1.1.output_mem_of_pairMember hBC, D, E, t, g, h, coord,
-      quotient₀.map.functions g (quotient₀.map.projection.input_mem_of_pairMember gp), hg, hh, comp⟩
+    exact_pack ⟨hB, by chaseₛ, D, E, t, g, h, coord,
+      quotient₀.map.functions g (by chaseₛ [quotient₀.map.projection]), hg, hh, comp⟩
   · rintro ⟨hB, hC, D', E', t', g, h, coord', _, hg, hh, comp⟩
     obtain_dep ⟨eqD, eqE, eqt⟩ := coord'.unique_l hZF numbers hN.1 ξ ℓ
       (fun x hx => ((length x).mp hx).1) inj coord
@@ -352,7 +351,7 @@ theoremₛ It_local_d.code_map_l {ω c X R c' Y S q Γ H k N T z L a b o₀ o₁
     have gp := quotient₀.map.member_l Kp hZF.1 ultra₀.base hB hg
     have hp := quotient₁.map.member_l Kp hZF.1 ultra₁.base hC hh
     exact lift g h B C ((graphK g h).mpr
-      ⟨quotient₀.map.projection.input_mem_of_pairMember gp, quotient₁.map.projection.input_mem_of_pairMember hp, comp⟩) gp hp
+      ⟨by chaseₛ [quotient₀.map.projection] , by chaseₛ [quotient₁.map.projection] , comp⟩) gp hp
 
 section Reflexivity
 variable (hZ : M.Models ZF)
@@ -382,11 +381,11 @@ theoremₛ Er_code_d.arrow_refl_l {ω c X R c' Y S q Γ H k N T z L a o C W B}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair quotient.code.1
   obtain_dep ⟨g, gp⟩ := (quotient.map.range B).mp hB
   have hg := quotient.map.representative_l J ultra.base gp
-  have fg := quotient.map.functions g (quotient.map.projection.input_mem_of_pairMember gp)
+  have fg := quotient.map.functions g (by chaseₛ [quotient.map.projection])
   obtain_dep ⟨t, coord, id⟩ := Er_coord_d.refl_l hZ nx hN ξ ℓ m b d
     ⟨n, m.val, hn, fa, hnm, fn, ga⟩ fb ds dc
   refine_pack ⟨D, D, t, g, g, coord, fg, hg, hg, fg, fun s hs => ?_⟩
-  obtain_dep ⟨x, hx, hsx⟩ := fg.2.1 s hs
+  chaseₛ [fg] at s as ⟨x, hx, hsx⟩
   exact_pack ⟨s, hs, x, hx, (id s s).mpr ⟨hs, rfl⟩, hsx, hsx⟩
 
 end Reflexivity
@@ -435,7 +434,7 @@ theoremₛ Er_graph_d.label_l (h)
   have hub := (h.index u b B hu).mpr (h.projection.bound_l hua).1
   have eq := h.projection.2.2 u (h.projection.bound_l hua).1 b (h.projection.bound_l hub).2
     a (h.projection.bound_l hua).2 hub hua
-  exact ⟨B, eq ▸ hu, eq ▸ hat⟩
+  balance via []
 
 theoremₛ Er_graph_d.arrow_l (h)
     {u v a b B C} (hu : KPair_d M u a B) (hv : KPair_d M v b C) :
@@ -529,8 +528,8 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
     fun a o hao => ((codes a o).mp hao).2, by balance [fn0_of_function_l] , node, index, arrows, relations, ?_⟩
   intro a b hab
   obtain_dep ⟨ha, hb, r, edge⟩ := (os a b).mp hab
-  obtain_dep ⟨o₀, _, hao⟩ := table.2.1 a ha
-  obtain_dep ⟨o₁, _, hbo⟩ := table.2.1 b hb
+  chaseₛ [table] at a as ⟨o₀, _, hao⟩
+  chaseₛ [table] at b as ⟨o₁, _, hbo⟩
   obtain_dep ⟨_, _, _, inj⟩ := (indices b).mp hb
   obtain_dep ⟨j, C₀, W₀, C₁, W₁, first, last, embed, spec, any⟩ :=
     (fillₛ loc.code_map_l via [((codes a o₀).mp hao).2, ((codes b o₁).mp hbo).2])
@@ -577,7 +576,7 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
       numbers finite powers products carrier ownerClosed fk image pred closed small hξ
   obtain_dep ⟨Q, table⟩ := h.codes
   have node a B (hat : Ep_at_d Z a B) : ∃ u, M.mem u A ∧ KPair_d M u a B ∧ Rd_entry_d u a p := by
-    obtain_dep ⟨u, hu⟩ := (Kp).total a B
+    obtainₛ u from (Kp).total a B
     have huA := (h.nodes u).mpr ⟨a, B, hu, hat⟩
     exact ⟨u, huA, hu, (h.index u a B hu).mpr huA⟩
   have bounds u v (huv : Rd_entry_d u v V) : M.mem u A ∧ M.mem v A :=
@@ -623,11 +622,11 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
   · intro u a b hua hab
     obtain_dep ⟨B, hu, hat⟩ := h.label_l hua
     obtain_dep ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, hao, hbo, m₀, m₁, fj, _, spec, _⟩ := maps a b hab
-    obtain_dep ⟨C, hC, hBC⟩ := fj.1.2.2 B ((ep_at_read_l table hao m₀.1).mp hat)
+    chaseₛ [fj, ((ep_at_read_l table hao m₀.1).mp hat)] at B as ⟨C, hC, hBC⟩
     obtain_dep ⟨v, hvA, hv, hvb⟩ := node b C ⟨o₁, C₁, W₁, hbo, m₁.1, hC⟩
-    exact ⟨v, hvb, (h.arrow_l hu hv).mpr ⟨(h.projection.bound_l hua).1, hvA, hab, ((spec B C).mp hBC).2.2⟩⟩
+    balance [h.arrow_l, h.projection.bound_l]
   · intro u v x b hvb hxb huv hux
-    obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u (bounds u v huv).1
+    chaseₛ [h.projection] at u as ⟨a, _, hua⟩
     obtain_dep ⟨B, hu, huB⟩ := h.label_l hua
     obtain_dep ⟨C, hv, hvC⟩ := h.label_l hvb
     obtain_dep ⟨D, hx, hxD⟩ := h.label_l hxb
@@ -639,7 +638,7 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
       ((spec B D).mpr ⟨hB, hD, ((h.arrow_l hu hx).mp hux).2.2.2⟩)
     exact kpair_unique_l M hZF.1 (eq ▸ hv) hx
   · intro u v x a hua hva hux hvx
-    obtain_dep ⟨b, _, hxb⟩ := h.projection.2.1 x (bounds u x hux).2
+    chaseₛ [h.projection] at x as ⟨b, _, hxb⟩
     obtain_dep ⟨B, hu, huB⟩ := h.label_l hua
     obtain_dep ⟨C, hv, hvC⟩ := h.label_l hva
     obtain_dep ⟨D, hx, hxD⟩ := h.label_l hxb
@@ -650,7 +649,7 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
     have eq := fj.2 B C D ((spec B D).mpr ⟨hB, hD, ((h.arrow_l hu hx).mp hux).2.2.2⟩)
       ((spec C D).mpr ⟨hC, hD, ((h.arrow_l hv hx).mp hvx).2.2.2⟩)
     exact kpair_unique_l M hZF.1 (eq ▸ hu) hv
-  · chaseₛ [h.relations, h.index]
+  · balance via [h.relations, h.index]
   · intro u v a x y b hua hva hxb hyb hux hvy
     obtain_dep ⟨B, hu, huB⟩ := h.label_l hua
     obtain_dep ⟨C, hv, hvC⟩ := h.label_l hva
@@ -667,8 +666,7 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
     have new : Rd_entry_d x y W ↔ Rd_entry_d D E W₁ := (h.relation_l hx hy).trans
       ⟨fun hh => (ep_rel_read_l table hbo m₁.1).mp hh.2.2, fun hh =>
         ⟨(h.projection.bound_l hxb).1, (h.projection.bound_l hyb).1, (ep_rel_read_l table hbo m₁.1).mpr hh⟩⟩
-    exact old.trans ((rel B C D E ((spec B D).mpr ⟨hB, hD, ((h.arrow_l hu hx).mp hux).2.2.2⟩)
-      ((spec C E).mpr ⟨hC, hE, ((h.arrow_l hv hy).mp hvy).2.2.2⟩)).trans new.symm)
+    balance [old.trans, h.arrow_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -707,8 +705,7 @@ theoremₛ Er_graph_d.elementary_l (hω : M.IsOmega ω)
     obtain_dep ⟨D, hpy, hbt⟩ := h.label_l (((stage₁.2.1 y).mp hyQ).2)
     have hBD := (spec B D).mpr ⟨(ep_at_read_l table hao m₀.1).mp hat,
       (ep_at_read_l table hbo m₁.1).mp hbt, ((h.arrow_l hpx hpy).mp hxy).2.2.2⟩
-    exact (ws x y).mpr ⟨hxX, D, (vs x D).mpr ⟨hxX, B, (es x B).mpr ⟨hxX, hpx⟩, hBD⟩,
-      (us D y).mpr ⟨hyQ, hpy⟩⟩
+    balance via []
 
 /-- 每个原商分量到同一原关系极限的完整初等嵌入及精确代表方程。 -/
 theoremₛ Er_graph_d.stage_l (hω h)
@@ -717,12 +714,12 @@ theoremₛ Er_graph_d.stage_l (hω h)
     (had : Rd_entry_d a d Z) (stage : Smdl_d I d D R) :
     ∃ j, Smap_d I ω d o D C j ∧
       ∀ B E, Rd_entry_d B E j ↔ M.mem B D ∧ ∃ u, KPair_d M u a B ∧ Rd_entry_d u E r := by
-  obtain_dep ⟨B, hB⟩ := stage.2.1
-  obtain_dep ⟨u, hu⟩ := (I).total a B
+  obtainₛ B from stage.2.1
+  obtainₛ u from (I).total a B
   have huA := (h.nodes u).mpr ⟨a, B, hu, d, D, R, had, stage.1, hB⟩
   obtain_dep ⟨d', D', R', localStage⟩ := di_stage_exists_l hZF diagram ((h.index u a B hu).mpr huA)
   obtain_dep ⟨_, e, _, he, _, es⟩ := ep_tag_l hZF hω h.codes h.nodes h.index h.label_l h.relation_l localStage had stage
-  obtain_dep ⟨v, hv, vs⟩ := di_elementary_limit_l hZF hω diagram limit (h.elementary_l hZF hω) localStage model
+  obtain_dep ⟨v, hv, vs⟩ := fillₛ di_elementary_limit_l via [h.elementary_l hZF hω]
   obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF he hv
   refine ⟨j, hj, fun B E => (js B E).trans (and_congr_right fun hB => ?_)⟩
   apply exists_congr
@@ -730,7 +727,7 @@ theoremₛ Er_graph_d.stage_l (hω h)
   refine ⟨fun ⟨hBu, huE⟩ => ⟨((es B u).mp hBu).2, ((vs u E).mp huE).2⟩, fun ⟨hu, huE⟩ => ?_⟩
   have huA := (h.nodes u).mpr ⟨a, B, hu, d, D, R, had, stage.1, hB⟩
   have huD := (localStage.2.1 u).mpr ⟨huA, (h.index u a B hu).mpr huA⟩
-  exact ⟨(es B u).mpr ⟨huD, hu⟩, (vs u E).mpr ⟨huD, huE⟩⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

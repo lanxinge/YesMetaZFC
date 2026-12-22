@@ -42,12 +42,12 @@ theoremₛ dj_tracks_l (t : Dj_collapse_m k R η L a X N r Ξ)
   exact all s ⟨f,x,(w.pool _).mpr ⟨fn,fa⟩,fx⟩ ⟨g,y,(w.pool _).mpr ⟨gn,ga⟩,gy⟩ hit
 
 /-- 固定两端参数就得到常值图的交换律。 -/
-theoremₛ Dj_tracks_d.constant_l (t : Dj_collapse_m k R η L a X N r Ξ) (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
+theoremₛ Dj_tracks_d.constant_l (t : Dj_collapse_m k R η L a X N r Ξ) (tr)
     (src : M.IsSetFunctionFromTo I G X X) (fn : M.IsSetFunctionFromTo I S t.U t.U) : Ra_comm_d t.g G S := by
   intro p q u v pq pu qv
   obtain_dep ⟨s,_⟩ := t.onto_l Z (fn.output_mem_of_pairMember qv)
   obtain_dep ⟨f,fw,fo,first⟩ := t.constant_l Z s pq
-  have ux := src.output_mem_of_pairMember pu
+  chaseₛ as ux : M.mem u X
   obtain_dep ⟨z,_,uz⟩ := t.map.inject.1.2.2 u ux
   obtain_dep ⟨g,gw,go,last⟩ := t.constant_l Z s uz
   let x : Dj_val_m s := ⟨f,q,fw,fo⟩

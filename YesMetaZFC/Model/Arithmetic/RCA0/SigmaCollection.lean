@@ -20,7 +20,7 @@ theoremₛ positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m 
   intro η K hit
   have hO := Internal.qf_m h
   obtain_dep ⟨θ, hθ, e⟩ := approximate_m.{u} hφ
-  let p := ex_lt_m (.fvar .here) θ
+  let p := ex_lt_m vₘ[.here] θ
   have eq (i q : D) : p.satisfies ((η.pushBound i).pushFree q) ↔
       ∃ y : D, Z2.lt_l y q ∧ θ.satisfies (((η.pushBound i).pushBound y).pushFree q) :=
     Internal.ex_m _ _ _
@@ -37,12 +37,12 @@ theoremₛ positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m 
   exact ⟨y, PA.le_trans_m hO yq le, (e L h _).1 q hy⟩
 
 /-- 正存在片段的收集由带参数归纳直接推出。 -/
-theoremₛ derives_m (hφ) : Derives ParamInd.theory_m [] (collect_m φ) :=
+theoremₛ derives_m (hφ) : ⊢ₘ[ParamInd.theory_m] (collect_m φ) :=
   FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
     (fun _ h => positive_m h hφ)
 
 /-- RCA₀ 的 BΣ⁰₁ 模式，允许任意长的有限数存在前缀。 -/
-theoremₛ rca_derives_m (hφ : Sigma1_m φ) : Derives Logic.Arithmetic.RCA0.theory_m [] (collect_m φ) :=
+theoremₛ rca_derives_m (hφ : Sigma1_m φ) : ⊢ₘ[Logic.Arithmetic.RCA0.theory_m] (collect_m φ) :=
   (derives_m (sigma_positive_m hφ)).theory_weaken ParamInd.rca_extends_m
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Collection

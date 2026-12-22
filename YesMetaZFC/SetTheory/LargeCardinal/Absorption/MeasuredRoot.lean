@@ -33,10 +33,10 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
       Rd_entry_d a b π ∧ Rd_entry_d X Y π ∧ Rd_entry_d T W π ∧ M.mem X P ∧ Vr_d P k.val X ∧
       M.TransitiveSet X ∧ M.CardinalLessOrEqual I X ω ∧ Smap_d I ω a b X Y j ∧
       M.IsRestrictionOf I j π X ∧ Rd_entry_d ω ω j ∧ (∀ i, ∃ x, Rd_entry_d x (v i) j) := by
-  obtain_dep ⟨b,W,low,cert⟩ := zc_inaccessible_l hZFC hw wκ reg strong rank
+  obtain_dep ⟨b,W,low,cert⟩ := fillₛ zc_inaccessible_l via []
   let z : Fin 6 → M.Domain := fun i => [ω,κ,U,Y,b,W].get i
   let s : Fin (6+n) → M.Domain := Fin.addCases z v
-  letₛ id := ⟪idₛ(ω)⟫ using I with hid
+  letₛ id := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨B,finite,params₀⟩ := ZF.finite_params_l I Z hw s
   letₛ A := ⟪ω ∪ B⟫ with union
   have count := ZF.countable_union_two_l I Z hw ⟨id,hid.1⟩
@@ -66,21 +66,21 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   have ww' : Rd_entry_d ω₀ ω π := ww
   have ωω : Rd_entry_d ω ω π :=
     (hull.map.fixed_preimage_l Z hw hull.transitive hull.model hull.target ww' hull.fixed) ▸ ww'
-  have hω := hull.map.1.1.input_mem_of_pairMember ωω
+  chaseₛ as hω : M.mem ω P
   obtain_dep ⟨source,trans⟩ := hull.map.smem_preimage_l Z hw hull.transitive vt hull.model hull.target ab xy tw low
     (v_transitive_l I rank)
   obtain_dep ⟨j,ret,cut⟩ := hull.restrict_l Z hw hω source.1 low.1 xy tw
-  have hX := hull.map.1.1.input_mem_of_pairMember xy
+  chaseₛ as hX : M.mem X P
   have hXX := hull.transitive X hX
-  obtain_dep ⟨f,hf⟩ := hull.count
-  letₛ g := ⟪X ↪ P⟫ using I via hXX with hg
-  obtain_dep ⟨e,he⟩ := ZF.exists_compositionInjection Z I hg hf
+  obtainₛ f from hull.count
+  letₛ g := ⟪X ↪ P⟫ using I via hXX
+  obtainₛ e from ZF.exists_compositionInjection Z I hg hf
   have lowcert := cert.pull_l Z hw source.1 ret
   have wX := (hull.map.member_l I Z hw hull.model hull.target ωω xy).mpr (ZF.v_ordinal_mem_l I Z rank wκ)
   have jω := (cut.2 ω ω).mpr ⟨wX,ωω⟩
   let N := smdl_structure_l I (R := R) hull.model.1.2.1
-  let k₀ : N.Domain := ⟨k,hull.map.1.1.input_mem_of_pairMember kk⟩
-  let u₀ : N.Domain := ⟨u,hull.map.1.1.input_mem_of_pairMember uu⟩
+  let k₀ : N.Domain := ⟨k,by chaseₛ⟩
+  let u₀ : N.Domain := ⟨u,by chaseₛ⟩
   have κV : M.mem κ V := map.1.1.output_mem_of_pairMember kk
   have UV : M.mem U V := map.1.1.output_mem_of_pairMember uu
   let nv : Nonempty {x // M.mem x V} := ⟨⟨κ,κV⟩⟩
@@ -94,12 +94,12 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
     (ZF.v_ordinal_height_l Z rankV reg.isCardinal.1 κV) rank
   have vr := (map.hierarchy_l Z hw pt vt high top kk xy).mpr
     ⟨F₀,F₁,hF₀,hF₁,fun x _ => vrV x⟩
-  have sc := (sc_v_theory_l hZFC regular.isLimitOrdinal rankV ω S top).pull_l I Z hw high.1 top.1 map
-  have coll := (sc_v_collection_l hZFC regular rankV ω S top).pull_l I Z hw high.1 top.1 pext topExt map
+  have sc := (fillₛ sc_v_theory_l via [regular.isLimitOrdinal, ω]).pull_l I Z hw high.1 top.1 map
+  have coll := (fillₛ sc_v_collection_l via [ω, top]).pull_l I Z hw high.1 top.1 pext topExt map
   have power := (sc_power_iff_l Z hw pt vt high top map).mpr
-    (sc_v_power_l (ZF.modelsKP Z) regular.isLimitOrdinal rankV)
+    (fillₛ sc_v_power_l .. regular.isLimitOrdinal rankV)
   have params i : ∃ x, Rd_entry_d x (v i) j := by
-    obtain_dep ⟨x,hx⟩ := hull.params (Fin.natAdd 6 i)
+    obtainₛ x from hull.params (Fin.natAdd 6 i)
     have e : Rd_entry_d x (v i) π := by simpa only [s,Fin.addCases_right] using hx
     exact ⟨x,(cut.2 x (v i)).mpr
       ⟨(hull.map.member_l I Z hw hull.model hull.target e xy).mpr (inside i),e⟩⟩

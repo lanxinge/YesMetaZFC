@@ -37,7 +37,7 @@ private theoremₛ Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
   · refine ⟨fun A au x xa => st.ultra.base.bounds A.val au x.val xa, st.ultra.base.top,
       fun A B au ab bd => st.ultra.upward A.val B.val au (sy bd) (sub bd) (sub ab), ?_⟩
     intro A B au bu
-    obtain_dep ⟨C, cu, ca, cb⟩ := st.ultra.base.meet A.val B.val au bu
+    obtain_dep ⟨C, cu, ca, cb⟩ := fillₛ st.ultra.base.meet .. au bu
     exact ⟨⟨C, u.property.transitive_l Z cu⟩, cu, fun x hx => ca x.val hx, fun x hx => cb x.val hx⟩
   · intro A au
     obtain_dep ⟨x, xa⟩ := st.ultra.proper A.val au
@@ -74,7 +74,7 @@ theoremₛ Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h) :
   obtainₛ w, wh := ⟪ωₛ[N]⟫
   have eq := KP.kp_omega_image_eq_l l k e ei (ja_full_l Z F) wh hw
   obtain_dep ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 2)
-    (Fin.cases κ (fun _ => U)) (Fin.cases h.1 (fun _ => h.2.1))
+    (Fin.cases κ (fun _ => U)) (by rowₛ [h.1, h.2.1])
   have st := h.2.2 a X oa lx (hit 0) (hit 1)
   have non : Ed_nonprincipal_d u := by
     intro x s sing su

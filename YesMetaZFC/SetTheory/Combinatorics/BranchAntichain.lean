@@ -31,10 +31,10 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
-  have node {s u} (h : M.PairMember I s u J) := (hT u).mp (hJ.output_mem_of_pairMember h)
+  have node {s u} (h : M.PairMember I s u J) := (hT u).mp (by chaseₛ)
   have endpoint b (hb : M.mem b B) : ∃ U, M.mem U T ∧ Tr_path_end_d I S J b U := by
     have bf := (hB b).mp hb
-    obtainₛ C, hC := ⟪t ∈ T | Tr_path_node_d(S, J, b, t)⟫ using I
+    letₛ C := ⟪t ∈ T | Tr_path_node_d(S, J, b, t)⟫ using I
     have mem t : M.mem t C ↔ Tr_path_node_d I S J b t := by
       exact (hC t).trans ⟨And.right, fun ⟨s, hs, hsb, h⟩ =>
         ⟨hJ.output_mem_of_pairMember h, ⟨s, hs, hsb, h⟩⟩⟩
@@ -49,8 +49,8 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
       rcases o.compare_eq_l z.1 hn hm with e | h | h
       · subst m
         exact Or.inl (mono s t u v hsu htv (ds_prefix_mono_l I sf tf.1 sr tr (fun _ h => h)))
-      · exact Or.inl (mono s t u v hsu htv (ds_prefix_mono_l I sf tf.1 sr tr ((o.mem hm).transitive n h)))
-      · exact Or.inr (mono t s v u htv hsu (ds_prefix_mono_l I tf sf.1 tr sr ((o.mem hn).transitive m h)))
+      · exact Or.inl (fillₛ mono via [ds_prefix_mono_l I sf tf.1 sr tr ((o.mem hm).transitive n h)])
+      · exact Or.inr (fillₛ mono via [ds_prefix_mono_l I tf sf.1 tr sr ((o.mem hn).transitive m h)])
     obtainₛ (point) g, hg, hspec := ⟪n ∈ ω ↦ t ∈ C | Tr_path_at_d(D, J, b, n, t)⟫ using I
     case value =>
       intro n hn
@@ -115,7 +115,7 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
       (hAT U (hG.output_mem_of_pairMember hc)) (((h b U).mp hb).2)
       (((h c U).mp hc).2) (fun _ h => h)
   · intro U hU
-    chaseₛ
+    balance via []
 
 /-- 二元分叉的极限反链有连续统大小，较小的链覆盖无法用尽其节点。 -/
 theoremₛ tr_binary_fresh_l (Z) {ω P κ D E S B T J U μ Q H} (hω hP hκ) (hs : Sp_s_d I ω P κ)
@@ -124,13 +124,13 @@ theoremₛ tr_binary_fresh_l (Z) {ω P κ D E S B T J U μ Q H} (hω hP hκ) (hs
     (hc : ∀ i C, M.PairMember I i C H → Tr_chain_d C)
     (cover : ∀ s, M.mem s U → ∃ i, Tr_index_d I H s i) : ∃ s, M.mem s T ∧ ¬ M.mem s U := by
   let z := ZFC.models_zf_l Z
-  obtain ⟨A, hA, hAT, eq⟩ := tr_branch_antichain_l I Z hω hP hκ hs hS hB hT hJ mono inc
+  obtain ⟨A, hA, hAT, eq⟩ := fillₛ tr_branch_antichain_l via []
   obtain ⟨a, b, hab, h⟩ := ds_two_l Z.1 hD
   have hPA := (ZF.equinumerous_powerSet_functionSpace z I hP h hab hB).trans z I eq
   have hsize : ¬ M.CardinalLessOrEqual I A μ := fun ⟨g, hg⟩ => by
-    obtain ⟨f, hf⟩ := hPA
+    obtainₛ f from hPA
     balance [small, ZF.exists_compositionInjection, hf.1]
-  obtain ⟨s, hs, hu⟩ := tr_fresh_l I z hμ hH hA hsize hc cover
-  exact ⟨s, hAT s hs, hu⟩
+  obtain ⟨s, hs, hu⟩ := fillₛ tr_fresh_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Combinatorics

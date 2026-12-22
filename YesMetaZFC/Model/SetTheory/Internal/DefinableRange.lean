@@ -19,7 +19,7 @@ set_predicate Idf_pres_d / idf_pres_m (ω X R E B f Q) in M using I,e :=
     (∀ y ∈ B, ∃ s ∈ X, st_entry(s,y,f)) ∧ Idf_rel_d(ω,X,R,E,Q) ∧
     ∀ s t u v, st_entry(s,u,f) → st_entry(t,v,f) → (st_entry(s,t,Q) ↔ u ∈ v)⟫
 
-def Idf_cut_d (X f : M.Domain) (H : M.Domain → M.Domain → Prop) (p y : M.Domain) : Prop :=
+defₛ Idf_cut_d (X f : M.Domain) (H : M.Domain → M.Domain → Prop) (p y : M.Domain) : Prop :=
   ∀ x, M.mem x y ↔ ∃ s, M.mem s X ∧ M.PairMember I s x f ∧ H p s
 
 variable {I} {b : Idf_base_m I} {D H : M.Domain → M.Domain → Prop}
@@ -34,10 +34,10 @@ theoremₛ test.use_l {d} (h : b.test D) (i j : Fin d) :
 
 end Idf_base_m
 
-private def Idf_equal_d (X : M.Domain) (D : M.Domain → M.Domain → Prop) (s t : M.Domain) : Prop :=
+private defₛ Idf_equal_d (X) (D : M.Domain → M.Domain → Prop) (s t : M.Domain) : Prop :=
   ∀ u, M.mem u X → (D u s ↔ D u t)
 
-private def Idf_edge_d (X : M.Domain) (D H : M.Domain → M.Domain → Prop) (p q : M.Domain) : Prop :=
+private defₛ Idf_edge_d (X) (D H : M.Domain → M.Domain → Prop) (p q : M.Domain) : Prop :=
   ∃ s, M.mem s X ∧ H q s ∧ ∀ r, M.mem r X → (D r s ↔
     ∃ t, M.mem t X ∧ H p t ∧ Idf_equal_d X D r t)
 
@@ -59,9 +59,9 @@ include tr fn onto edge
 private theoremₛ idf_equal_l {s t u v} (su : M.PairMember I s u f) (tv : M.PairMember I t v f) :
     Idf_equal_d b.X D s t ↔ u = v := by
   refine ⟨fun eq => Z.1.eq_of_same_members u v fun x => ⟨fun xu => ?_,fun xv => ?_⟩,?_⟩
-  · obtain_dep ⟨r,rx,ru⟩ := onto x (tr u (fn.output_mem_of_pairMember su) x xu)
+  · obtain_dep ⟨r,rx,ru⟩ := onto x (tr u (by chaseₛ) x xu)
     exact (edge ru tv).mp ((eq r rx).mp ((edge ru su).mpr xu))
-  · obtain_dep ⟨r,rx,rv⟩ := onto x (tr v (fn.output_mem_of_pairMember tv) x xv)
+  · obtain_dep ⟨r,rx,rv⟩ := onto x (tr v (by chaseₛ) x xv)
     exact (edge rv su).mp ((eq r rx).mpr ((edge rv tv).mpr xv))
   · rintro rfl r rx
     chaseₛ
@@ -74,33 +74,33 @@ private theoremₛ idf_edge_l {p q u v} (pu : Idf_cut_d I b.X f H p u) (qv : Idf
     rw [pu x]
     constructor
     · rintro ⟨t,tx,pt,rt⟩
-      obtain_dep ⟨y,_,ty⟩ := fn.2.2 t tx
+      chaseₛ [fn] at t as ⟨y,_,ty⟩
       obtain rfl := (idf_equal_l Z tr fn onto edge rx ty).mp rt
-      exact ⟨t,tx,ty,pt⟩
+      balance via []
     · rintro ⟨t,tx,ty,pt⟩
       exact ⟨t,tx,pt,(idf_equal_l Z tr fn onto edge rx ty).mpr rfl⟩
   constructor
   · rintro ⟨s,sx,qs,same⟩
-    obtain_dep ⟨y,yb,sy⟩ := fn.2.2 s sx
+    chaseₛ [fn] at s as ⟨y,yb,sy⟩
     have eq : y = u := by
       apply Z.1.eq_of_same_members
       intro x
       have read r (rx : M.PairMember I r x f) :=
-        ((edge rx sy).symm.trans (same r (fn.input_mem_of_pairMember rx))).trans (value r x rx)
+        ((edge rx sy).symm.trans (same r (by chaseₛ))).trans (value r x rx)
       constructor
       · intro xy
         obtain_dep ⟨r,_,rx⟩ := onto x (tr y yb x xy)
-        exact (read r rx).mp xy
+        balance [read]
       · intro xu
         obtain_dep ⟨r,_,rx,_⟩ := (pu x).mp xu
-        exact (read r rx).mpr xu
-    exact ⟨s,sx,eq ▸ sy,qs⟩
+        balance [read]
+    balance via []
   · rintro ⟨s,sx,su,qs⟩
     refine ⟨s,sx,qs,fun r rx => ?_⟩
     chaseₛ
 
 /-- 在地模型内同时分离全部截面，取实际值域，并编出下一次可以调用的程序。 -/
-theoremₛ idf_range_l (d : b.test D) (h : b.test H) :
+theoremₛ idf_range_l (d h) :
     ∃ C g Q, Idf_pres_d I b.ω b.X b.R b.E C g Q ∧
       ∀ p y, M.PairMember I p y g → Idf_cut_d I b.X f H p y := by
   obtain_dep ⟨L,_,_,hl⟩ := Idf_base_m.defines.relation_l Z (P := H) h
@@ -119,15 +119,15 @@ theoremₛ idf_range_l (d : b.test D) (h : b.test H) :
     intro x
     refine (val x).trans ⟨fun ⟨_,s,sx,sy,ps⟩ => ⟨s,sx,sy,(hl p s px sx).mp ps⟩,?_⟩
     rintro ⟨s,sx,sy,ps⟩
-    exact ⟨fn.output_mem_of_pairMember sy,s,sx,sy,(hl p s px sx).mpr ps⟩
+    exact ⟨by chaseₛ,s,sx,sy,(hl p s px sx).mpr ps⟩
   obtainₛ C,ran := ⟪ranₛ(g)⟫ via Z, gn
   refine ⟨C,g,Q,⟨⟨gn.1,gn.2.1,?_⟩,?_,defQ,?_⟩,cut⟩
   · intro p px
-    obtain_dep ⟨y,_,py⟩ := gn.2.2 p px
+    chaseₛ [gn] at p as ⟨y,_,py⟩
     exact ⟨y,(ran y).mpr ⟨p,py⟩,py⟩
   · intro y yc
     obtain_dep ⟨p,py⟩ := (ran y).mp yc
-    exact ⟨p,gn.input_mem_of_pairMember py,py⟩
+    balance via []
   · intro p q u v pu qv
     exact (hq p q (gn.input_mem_of_pairMember pu) (gn.input_mem_of_pairMember qv)).trans
       (idf_edge_l Z tr fn onto edge (cut p u pu) (cut q v qv))

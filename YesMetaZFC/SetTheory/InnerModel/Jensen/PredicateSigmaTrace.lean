@@ -30,12 +30,11 @@ include hw hs pr hc spec
 private theoremₛ rth_index_query_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X) (wx : M.MemberSubset ω X) :
     ∃ t, M.mem t X ∧ Rth_query_d k ω c X t (fun i u =>
       ∃ x p f, KPair_d M u p f ∧ Rd_entry_d x i f ∧ Φ x p) := by
-  let test : Formula 1 5 := .conj (kpair0_m (.bound 4) (.bound 1) (.bound 2))
-    (rd_entry0_m .newest (.bound 3) (.bound 2))
+  let test : Formula 1 5 := set! (x u z y p) ⟪⌜kpair0_m⌝ₚ(p, u, z) ∧ ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
   have d : test.IsDelta0 := .conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)
-  have ct : test.FreeClosed := by constructor <;> simp -implicitDefEqProofs
+  have ct : test.FreeClosed := by constructor <;> closedₛ
   let arg : Fin 2 → Term 5 := Fin.cases .newest (fun _ => .bound 1)
-  have ca j : (arg j).freeSupport = [] := Fin.cases rfl (fun _ => rfl) j
+  have ca j : (arg j).freeSupport = [] := by revert j; rowₛ
   obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l _ ct) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg ca φ).mpr hc)
   refine rth_query_l Z hw tr cl wx hs (φ := .existsE (.existsE (.existsE ψ)))
@@ -55,7 +54,7 @@ private theoremₛ rth_index_query_l (tr : M.TransitiveSet X) (cl : Rd_closed_d 
   constructor
   · rintro ⟨f,p,x,h⟩
     have ⟨⟨code,edge⟩,yes⟩ := (row f p x).mp h
-    exact ⟨_,_,_,code,edge,yes⟩
+    balance via []
   · rintro ⟨x,p,f,code,edge,yes⟩
     obtain ⟨px,fx⟩ := code.mem_l M tr (η.bound 1).property
     exact ⟨⟨f,fx⟩,⟨p,px⟩,⟨x,(rd_entry_transitive_l tr fx edge).1⟩,(row ..).mpr ⟨⟨code,edge⟩,yes⟩⟩
@@ -63,12 +62,12 @@ private theoremₛ rth_index_query_l (tr : M.TransitiveSet X) (cl : Rd_closed_d 
 theoremₛ Rth_base_d.trace_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν U)
     (ht : Ra_height_d ν U) (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
     (ux : M.MemberSubset U X) (old : ∀ W, M.mem W X → M.MemberSubset W κ → M.mem W U)
-    (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (tr cl)
     (base : Rth_base_d k ω c X θ D) (full : Rth_full_d X D κ)
     (px : M.mem p X) (defH : ∀ x, M.mem x U → (M.mem x H ↔ Φ x p)) : Ra_closed_d H U := by
   have ku := ((ht κ).mp kn).1
   have kx := ux _ ku
-  have wu := ja_nat_subset_l Z hw lu ku
+  haveₛ wu := ja_nat_subset_l via []
   obtain_dep ⟨t,tx,query⟩ := rth_index_query_l Z hw hs pr hc spec tr cl (fun x h => ux _ (wu x h))
   refine ⟨(ja_value_closed_l K lim.1 lu).1,?_⟩
   intro a au W cut
@@ -93,7 +92,7 @@ theoremₛ Rth_base_d.trace_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν 
     exact ⟨i,(read i).mpr ⟨ik,x,xi,(defH x (ja_value_trans_l K lu a au x xa)).mp xh⟩,xi⟩
   · rintro ⟨i,ie,xi⟩
     obtain_dep ⟨_,y,yi,yes⟩ := (read i).mp ie
-    have xa := fn.1.input_mem_of_pairMember xi
+    chaseₛ as xa : M.mem x a
     exact ⟨xa,(defH _ (ja_value_trans_l K lu a au x xa)).mpr ((fn.2 y x i yi xi) ▸ yes)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

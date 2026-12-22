@@ -26,13 +26,13 @@ theoremₛ Rw_rel_d.congr_l {r s : M.Domain → M.Domain → Prop} {X S : M.Doma
   (h p).trans (exists_congr fun x => and_congr_right fun _ => exists_congr fun y =>
     and_congr_right fun _ => and_congr_right fun _ => he x y)
 
-noncomputable def rw_slice_s {n} (φ : Delta0BinarySchema n) : Delta0UnarySchema (n + 1) where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+noncomputable defₛ rw_slice_s {n} (φ : Delta0BinarySchema n) : Delta0UnarySchema (n + 1) where
+  code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 1) .newest)))
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.bind_l _)))
 
-theoremₛ rw_slice_sat_l (hE : Extensional M) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X p : M.Domain) :
+theoremₛ rw_slice_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (X p : M.Domain) :
     (rw_slice_s φ).toUnarySchema.denote (ρ.push X) p ↔
       ∃ x, M.mem x X ∧ ∃ y, M.mem y X ∧ KPair_d M p x y ∧ φ.toBinarySchema.denote ρ x y := by
   simp only [schema_read, rw_slice_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -44,7 +44,7 @@ theoremₛ rw_rel_exists_l (hKP : M.Models KP) .. (φ ρ X) :
   obtain_dep ⟨S, hs⟩ := KP.separation_exists_d hKP (rw_slice_s φ) (ρ.push X) P
   refine ⟨S, fun p => ?_⟩
   rw [hs p, rw_slice_sat_l hKP.1]
-  exact ⟨And.right, fun h => ⟨h.elim (fun x hx => hx.2.elim (fun y hy => (hp p).mpr ⟨x, hx.1, y, hy.1, hy.2.1⟩)), h⟩⟩
+  balance via []
 
 /-- 给定分离模式，在一个实际乘积上形成任意闭二元模式的关系图。 -/
 theoremₛ rw_rel_sep_l (K : M.Models KP) (sep : Sep_schema_d M) .. (φ : BinarySchema n) (ρ X) :
@@ -68,7 +68,7 @@ theoremₛ Rw_rel_d.entry_l (hKP) {r} {X S x y} (hs : Rw_rel_d r X S) :
     obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hs p).mp hpS
     chaseₛ
   · rintro ⟨hx, hy, h⟩
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total x y
+    obtainₛ p from (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hs p).mpr ⟨x, hx, y, hy, hp, h⟩⟩
 
 theoremₛ Rw_rel_d.unique_l (hE) .. {X S T}
@@ -84,7 +84,7 @@ theoremₛ Rw_rel_d.wellorder_l (hKP) ..
   refine ⟨⟨?_, ⟨fun x hx h => hi x hx ((entry x x).mp h).2.2, ?_⟩, ?_⟩, ?_⟩
   · intro p hp
     balance via [(hs p).mp hp]
-  · chaseₛ
+  · balance via []
   · intro x hx y hy
     exact (hc x hx y hy).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl))) (fun h =>
       h.elim (fun h => Or.inr (Or.inl ((entry x y).mpr ⟨hx, hy, h⟩))) (fun h => Or.inr (Or.inr ((entry y x).mpr ⟨hy, hx, h⟩))))

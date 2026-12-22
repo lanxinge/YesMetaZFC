@@ -33,7 +33,7 @@ theoremₛ subsingleton_l (uv : Rd_entry_d u v j) (one : ∀ x y, M.mem x u → 
       fun w => ⟨fun h => .inl (one w x h xu),fun h => (h.elim id id).symm ▸ xu⟩
     have pair' := (f.rud_l _ k sx sy tx ty .pair xz xz xz uv).mp pair
     have eq : y = z := ((pair' y).mp yv).elim id id
-    exact ⟨x,xu,eq.symm ▸ xz⟩
+    balance [eq.symm]
   · have diff : Rd_fun_d .diff u u u u := fun w =>
       iff_of_false (fun h => ne ⟨w,h⟩) (fun h => h.2 h.1)
     have diff' := (f.rud_l _ k sx sy tx ty .diff uv uv uv uv).mp diff
@@ -44,17 +44,17 @@ theoremₛ quad_l {a b x y a' b' x' y'} (qr : Rd_entry_d q r j)
     (aa : Rd_entry_d a a' j) (bb : Rd_entry_d b b' j) (xx : Rd_entry_d x x' j) (yy : Rd_entry_d y y' j)
     (quad : Rd_quad_d q a b x y) : Rd_quad_d r a' b' x' y' := by
   obtain_dep ⟨p,xy,t,bp,at'⟩ := quad
-  have tX := (at'.mem_l M tx (f.inject.1.input_mem_of_pairMember qr)).2
-  obtain_dep ⟨t',_,tt⟩ := f.inject.1.2.2 t tX
-  obtain_dep ⟨p',_,pp⟩ := f.inject.1.2.2 p (bp.mem_l M tx tX).2
+  have tX := (at'.mem_l M tx (by chaseₛ)).2
+  chaseₛ [f.inject] at t as ⟨t',_,tt⟩
+  chaseₛ [f.inject, (bp.mem_l M tx tX).2] at p as ⟨p',_,pp⟩
   exact ⟨p',(f.kpair_l k sx sy tx ty xx yy pp).mp xy,t',
     (f.kpair_l k sx sy tx ty bb pp tt).mp bp,(f.kpair_l k sx sy tx ty aa tt qr).mp at'⟩
 
-theoremₛ quad_preimage_l {a b x y} (qr : Rd_entry_d q r j) (quad : Rd_quad_d r a b x y) :
+theoremₛ quad_preimage_l {a b x y} (qr) (quad : Rd_quad_d r a b x y) :
     ∃ a' b' x' y', Rd_entry_d a' a j ∧ Rd_entry_d b' b j ∧ Rd_entry_d x' x j ∧
       Rd_entry_d y' y j ∧ Rd_quad_d q a' b' x' y' := by
   obtain_dep ⟨p,xy,t,bp,at'⟩ := quad
-  obtain_dep ⟨a',t',aa,tt,h⟩ := f.kpair_preimage_l k sx sy tx ty qr at'
+  obtain_dep ⟨a',t',aa,tt,h⟩ := fillₛ f.kpair_preimage_l via []
   obtain_dep ⟨b',p',bb,pp,g⟩ := f.kpair_preimage_l k sx sy tx ty tt bp
   balance via [f.kpair_preimage_l k sx sy tx ty pp xy]
 
@@ -88,7 +88,7 @@ theoremₛ Spred_s1map_d.sw_flag_l {α β γ δ L P G H}
     rw [m.subsingleton_l k sx sy tx ty uw one y,h.2 r v rv y]
     constructor
     · rintro ⟨yy,a,_,b,_,i,_,s,_,p,py⟩
-      obtain_dep ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := m.quad_preimage_l k sx sy tx ty qr p
+      obtain_dep ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := fillₛ m.quad_preimage_l via []
       obtain_dep ⟨x,xy,px⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy aa bb ii ss).2 y yy py
       exact ⟨x,(g.decode_l tx t qu x).mpr ⟨m.inject.1.input_mem_of_pairMember xy,px⟩,xy⟩
     · rintro ⟨x,xu,xy⟩

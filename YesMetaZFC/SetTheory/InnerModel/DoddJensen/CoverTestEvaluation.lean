@@ -16,7 +16,7 @@ local_alias "Src" => smdl_structure_l I (R := E) src.1.2.1
 local_alias "Dst" => smdl_structure_l I (R := Q) dst.1.2.1
 variable {G H S T : M.Domain}
 
-def Dj_positive_d {l : M.Models KP} (t : Dj_collapse_m l R η L a X N r Ξ) (H T : M.Domain) : Prop :=
+defₛ Dj_positive_d {l} (t : Dj_collapse_m l R η L a X N r Ξ) (H T : M.Domain) : Prop :=
   ∀ ⦃s : Dj_site_m t⦄ (p x : Dj_val_m s),
     p.two_d x (fun b v => Ra_pos_d X H b v ↔ Ra_pos_d t.U T p.val x.val)
 
@@ -63,7 +63,7 @@ theoremₛ evaluator_l : Dj_tracks_d η X Ξ r t.F t.B H T := by
     obtain_dep ⟨u,_,iu⟩ := x.row_l iv
     obtain_dep ⟨v,_,iv'⟩ := z.row_l iv
     obtain_dep ⟨w,_,iw⟩ := y.row_l iv
-    have cv := fromGraph.entry_l Z (t.base_l Z) fn ((pair _ _ _ ic id' iu).mpr ab) (run _ _ _ id' iu iv')
+    have cv := fromGraph.entry_l Z (t.base_l Z) fn ((pair _ _ _ ic id' iu).mpr ab) (fillₛ run via [])
     have same := (eq _ _ iv' iw).mp (fromGraph.1.1.2 c v w cv (call c w ic iw))
     exact same ▸ toGraph.entry_l Z (law.target_l Z) sn ab eval
   · obtain_dep ⟨i,⟨iv,call⟩,pair,eq⟩ := s.win.realize_l Z whole (s.win.inter_l Z (q.is_pair_l Z) (q.eq_l Z y))
@@ -77,7 +77,7 @@ theoremₛ evaluator_l : Dj_tracks_d η X Ξ r t.F t.B H T := by
     obtain_dep ⟨v,_,qv⟩ := toGraph.1.2.2 q.val q.inside_l
     rcases toGraph.2 _ _ qv with ⟨a,_,b,_,ab,_⟩ | no
     · exact (good ⟨a,b,ab⟩).elim
-    · exact (no.2.symm.trans same) ▸ qv
+    · balance [no.2.symm.trans]
 
 end Dj_tracks_d
 end YesMetaZFC.SetTheory.InnerModel

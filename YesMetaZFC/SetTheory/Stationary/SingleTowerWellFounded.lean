@@ -51,7 +51,7 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
       Ct_fetch_d (M := N) (ft_class_l Z order generic s) f (ft_class_l Z order generic r) := by
   let A := Ct_carrier_d.refines_l I carrier
   let N := ft_structure_l Z order generic
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank A order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   let J := kp_pair_l (ZF.modelsKP ZN)
   dsimp only
   intro f fi
@@ -61,13 +61,12 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
   let ρ : Env N 3 := ⟨Fin.cases f (Fin.cases a (fun _ => U)),fun _ => f⟩
   let ψ : Formula 1 3 := .conj (Formula.isFunction kpair_convention_l (.bound 0))
     (.conj (Formula.isDomain kpair_convention_l (.bound 1) (.bound 0)) (Formula.isUnion (.bound 2) (.bound 1)))
-  have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed]
+  have closed : ψ.FreeClosed := by closedₛ
   have ground : Formula.satisfies σ ψ := by
     simp only [ψ,Formula.satisfies_conj_iff,Formula.satisfies_isFunction_iff I Z.1,
       Formula.satisfies_isDomain_iff I,Formula.satisfies_isUnion_iff]
     exact ⟨r.function,r.domain,r.union⟩
-  have move := (ft_project_elementary_l zC hw rank A order generic ψ closed σ ρ
-    (Fin.cases fi (Fin.cases ia (fun _ => iU)))).mpr ground
+  have move := (ft_project_elementary_l zC hw rank A order generic ψ closed σ ρ (by rowₛ)).mpr ground
   have spec : N.IsSetFunction J f ∧ (∀ i, N.mem i a ↔ ∃ y, Rd_entry_d i y f) ∧ N.IsUnionOf U a := by
     simp only [ψ,Formula.satisfies_conj_iff,Formula.satisfies_isFunction_iff J ZN.1,
       Formula.satisfies_isDomain_iff J,Formula.satisfies_isUnion_iff] at move
@@ -88,7 +87,7 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
       obtain_dep ⟨x,_,ix⟩ := exactS.mp hs
       exact exactT.mpr ⟨x,by balance [Iff.mp _ hU, ft_image_member_l] ,ix⟩
   obtain_dep ⟨p,pr,constant⟩ := ft_const_on_rep_l Z r.generic r.union r.graph
-  have pf := (ft_image_eq_l Z order generic ne (show Ft_image_d Z order generic r.graph _ from ⟨p,constant,rfl⟩) fi).mpr rfl
+  have pf := (fillₛ ft_image_eq_l .. ne (show Ft_image_d Z order generic r.graph _ from ⟨p,constant,rfl⟩) fi).mpr rfl
   let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   let e : Env N 3 := ⟨Fin.cases (ft_class_l Z order generic t) (Fin.cases (ft_class_l Z order generic r)
     (fun _ => ft_class_l Z order generic p)),fun _ => f⟩
@@ -138,10 +137,10 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
   let CE := preserves_zfc_l O zC generic
   let ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
-  have ωE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+  haveₛ ωE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   apply wf_of_no_desc_l ZE (ZFC.dc_l J CE ωE)
   intro f ff desc
-  let ρ : Env E 2 := ⟨Fin.cases f (fun _ => q),fun _ => q⟩
+  let ρ := envₛ[f, q]
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,b,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,b,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
@@ -153,7 +152,7 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     chaseₛ [quot])
   have fgW : E.IsSetFunctionFromTo J g (e ω) (e W) := fg.mono_target_l J (fun x hx => by
     obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp hx
-    exact (image_member_l e ei ef).mpr hr.1)
+    balance [image_member_l, hr.1])
   have dom (r : Ft_rep_m I G) : E.IsDomainOf J (e r.condition) (e r.graph) := by
     intro x
     constructor
@@ -174,7 +173,7 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     rfl
   obtain_dep ⟨d,fd,domains⟩ := ZFC.uniformize_formula_l J CE ψ η (X := e ω) (Y := e P) (by
     intro i hi
-    obtain_dep ⟨k,hk,ik⟩ := fg.2.2 i hi
+    chaseₛ [fg] at i as ⟨k,hk,ik⟩
     obtain ⟨r,hr,rfl⟩ := (quot.representatives k).mp hk
     exact ⟨e r.condition,(image_member_l e ei ef).mpr (generic.proper _ r.generic).1,
       (read i _).mpr ⟨e r.graph,ik,dom r⟩⟩)
@@ -186,7 +185,7 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
   subst w
   let N := ft_structure_l Z order generic
   let refines := Ct_carrier_d.refines_l I carrier
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank refines order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   let Iₙ := kp_pair_l (ZF.modelsKP ZN)
   obtain_dep ⟨s,_,seed,_,_,_,_⟩ := fillₛ ct_generic_seed_l via [regular.isLimitOrdinal, ZF.v_mem_l I Z rK rank hκ]
   obtain_dep ⟨u,iu,ωN,old⟩ := fillₛ ct_generic_omega_l via [regular.isLimitOrdinal, ZF.v_ordinal_mem_l I Z rank wδ]
@@ -203,20 +202,20 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
         N.IsSetFunction Iₙ h ∧ Ct_fetch_d (M := N) S h (ft_class_l Z order generic r) ∧
         N.mem (ft_class_l Z order generic r) Y := by
     have neω := (image_member_l e ei ef).mpr hn
-    obtain_dep ⟨k,hk,nk⟩ := fg.2.2 (e n) neω
+    chaseₛ [fg] at (e n) as ⟨k,hk,nk⟩
     obtain ⟨r,hr,rfl⟩ := (quot.representatives k).mp hk
     obtain_dep ⟨b,nb,kb⟩ := (sat _ _).mp (chosen _ _ nk)
-    obtain_dep ⟨p,_,np⟩ := fd.2.2 (e n) neω
+    chaseₛ [fd] at (e n) as ⟨p,_,np⟩
     obtain_dep ⟨k,nk',pdom⟩ := (read _ _).mp (domains _ _ np)
     have eq := fg.1.2 (e n) k (e r.graph) nk' nk
     subst k
     have eq := ZE.1.eq_of_same_members p (e r.condition) fun x => (pdom x).trans (dom r x).symm
     subst p
-    have bounded := bound n r.condition np
+    haveₛ bounded := bound .. np
     obtain_dep ⟨h,ih⟩ := ft_image_total_l Z order generic r.graph
     obtain_dep ⟨func,fetch⟩ := ct_seed_fetch_l zC hw rank carrier order generic s seed rK r bounded h ih
     obtain_dep ⟨y,iy,mem⟩ := ft_representative_member_l Z order generic r (fn0_function_l (ZF.modelsKP Z) hr.2)
-    have eq := (ft_image_eq_l Z order generic ne iy iY).mpr rfl
+    have eq := (fillₛ ft_image_eq_l .. ne iy iY).mpr rfl
     exact_pack ⟨r,b,h,hr,nb,kb,((Fspec.2 n r.graph i h hn hr.1 in₀ ih).mpr nk),func,fetch,eq ▸ mem⟩
   let χ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,h,⌜(.bound 2 : Term 4)⌝ₛ) ∧

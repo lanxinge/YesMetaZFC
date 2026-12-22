@@ -58,11 +58,11 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   let tr := ja_value_trans_l K h.level
   let trC := ja_value_trans_l K hC
   let cl₀ := (ja_value_closed_l K ob₀ h₀).1
-  have ωρ₀ := ra_limit_omega_l Z hw lim₀
+  haveₛ ωρ₀ := ra_limit_omega_l via []
   have low₀ a (ha : M.mem a ρ₀) := ((ht₀ a).mp ha).1
   have nat₀ a (ha : M.mem a ω) := low₀ a (ωρ₀ a ha)
   have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
-  obtain_dep ⟨v,N,E,q,X,c',S',g,quot,value⟩ := h.support_quotient_l Z hw oa hC hs hρ og hL seed hull
+  obtain_dep ⟨v,N,E,q,X,c',S',g,quot,value⟩ := fillₛ h.support_quotient_l via []
   obtain_dep ⟨N₀,E₀,q₀,X₀,S₀,j₀,g₀,pull⟩ := quot.pullback_quotient_l Z hw ob₀ h₀ ht₀ lim₀ h.height tr s₀ h.model f
   obtain_dep ⟨D,wf,edge⟩ := pull.wf_l Z quot
   have image {P P'} (pp : Rd_entry_d P P' j) (pf : Finite_d I ω P) (pr : M.MemberSubset P ρ₀) :=
@@ -75,18 +75,18 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     have yes := ((quot.names P').mp (quot.classes.function.bound_l pu').1).2.2.2
     have both := quot.pullback_query_l Z hw ob₀ h₀ ht₀ lim₀ h.height tr s₀ h.model f pp pp pf pf pr pr .eq true
     have pn := (pull.names P).mpr ⟨f.inject.1.input_mem_of_pairMember pp,pf,pr,both.mpr yes⟩
-    obtain_dep ⟨U,_,pu⟩ := pull.classes.function.2.1 P pn
+    chaseₛ [pull.classes.function] at P as ⟨U,_,pu⟩
     exact ⟨U,U',(pull.commute pu).mpr ⟨P',(pull.image P P').mpr ⟨pn,pp⟩,pu'⟩,ux⟩
   have witness {n} {φ : Formula 1 (n+1)} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) (η : Env Nᵣ n)
       (names : ∀ i, ∃ P P', Finite_d I ω P ∧ M.MemberSubset P ρ₀ ∧ Rd_entry_d P P' j ∧
         Ra_nv_val_d k A C L p P' (η.bound i).val) (ex : ∃ z, Formula.satisfies (η.push z) φ) :
       ∃ z, (∃ U U', Rd_entry_d U U' g₀ ∧ Rd_entry_d U' z.val g) ∧ Formula.satisfies (η.push z) φ := by
-    obtain_dep ⟨P,P',z,pf,pr,pp,val,hz⟩ := h.pullback_family_l Z hw oa hC hs og hL pc ob₀ h₀ ht₀ lim₀ s₀ f hφ cφ η names ex
+    obtain_dep ⟨P,P',z,pf,pr,pp,val,hz⟩ := fillₛ h.pullback_family_l via []
     exact ⟨z,back pp pf pr val,hz⟩
   have pIn : ∃ U U', Rd_entry_d U U' g₀ ∧ Rd_entry_d U' p g := by
     obtain_dep ⟨e,empty,ew⟩ := hw.1.1
     have ee := f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ e ew
-    have fin := ZF.finite_empty_l I Z hw empty
+    haveₛ fin := ZF.finite_empty_l via [I]
     let ψ := Formula.extensionalEq (.bound 0 : Term 3) (.bound 2)
     let φ := pr_base_m ψ
     have dψ : ψ.IsDelta0 := .atom ..
@@ -104,18 +104,18 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   have rep (U : M.Domain) (uX : M.mem U X₀) : ∃ P P' U' x, Finite_d I ω P ∧ M.MemberSubset P ρ₀ ∧
       Rd_entry_d P P' j ∧ Rd_entry_d U U' g₀ ∧ Rd_entry_d U' x g ∧ Ra_nv_val_d k A C L p P' x := by
     obtain_dep ⟨P,pu⟩ := (pull.classes.range U).mp uX
-    obtain_dep ⟨U',u'X,uu⟩ := pull.classMap.1.2.2 U uX
+    chaseₛ [pull.classMap] at U as ⟨U',u'X,uu⟩
     obtain_dep ⟨P',pp₀,pu'⟩ := (pull.commute pu).mp uu
     obtain_dep ⟨pn,pp⟩ := (pull.image P P').mp pp₀
     obtain_dep ⟨_,pf,pr,_⟩ := (pull.names P).mp pn
     obtain_dep ⟨pf',pr'⟩ := image pp pf pr
-    obtain_dep ⟨x,_,ux⟩ := quot.values.1.1.2.2 U' u'X
+    chaseₛ [quot.values] at U' as ⟨x,_,ux⟩
     exact ⟨P,P',U',x,pf,pr,pp,uu,ux,(value (f.inject.1.output_mem_of_pairMember pp) pf' pr').mp ⟨U',pu',ux⟩⟩
   have same {U V U' V' x y} (uu : Rd_entry_d U U' g₀) (vv : Rd_entry_d V V' g₀)
       (ux : Rd_entry_d U' x g) (vy : Rd_entry_d V' y g) : U = V ↔ x = y := by
     constructor
-    · chaseₛ [pull.classMap.1.1, quot.values.1.1.1]
-    · chaseₛ [quot.values.1, pull.classMap]
+    · balance via [pull.classMap.1.1, quot.values.1.1.1]
+    · balance via [quot.values.1, pull.classMap]
   have mem {U V U' V' x y} (uu : Rd_entry_d U U' g₀) (vv : Rd_entry_d V V' g₀)
       (ux : Rd_entry_d U' x g) (vy : Rd_entry_d V' y g) : Rd_entry_d U V D ↔ M.mem x y := by
     have law := (pull.atoms uu vv).trans (quot.atoms ux vy)
@@ -138,8 +138,8 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
       intro nz
       exact diff (iff_of_false (fun h => nz (trC x (hx.mem_l trC) z h)) (fun h => nz (trC y (hy.mem_l trC) z h)))
     -- 对称差见证是有限名字联合查询的一个实例。
-    let η : Env Nᵣ 2 := ⟨Fin.cases ⟨x,hx.mem_l trC⟩ (fun _ => ⟨y,hy.mem_l trC⟩),fun _ => ⟨p,pc⟩⟩
-    let φ : Formula 1 3 := .neg (.iff (pr_mem_m .newest (.bound 1)) (pr_mem_m .newest (.bound 2)))
+    let η := envₛ[Nᵣ | ⟨x,hx.mem_l trC⟩, ⟨y,hy.mem_l trC⟩]
+    let φ := set! (x y z) ⟪¬ (⌜pr_mem_m⌝ₚ(x, y) ↔ ⌜pr_mem_m⌝ₚ(x, z))⟫
     have hφ : Pr_sigma1_d φ := .bounded (.neg (.iff (.member ..) (.member ..)))
     have cp : φ.FreeClosed := ⟨pr_mem_closed_l _ _ rfl rfl,pr_mem_closed_l _ _ rfl rfl⟩
     have test (w : Nᵣ.Domain) : Formula.satisfies (η.push w) φ ↔ ¬ (M.mem w.val x ↔ M.mem w.val y) := by
@@ -152,7 +152,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   obtain_dep ⟨Y,F,trY,_,bij,read⟩ := wc_iso_l k (ZF.separates_l Z) wf ext
   have membership U V x y (ux : Rd_entry_d U x F) (vy : Rd_entry_d V y F) :=
     (edge U V).symm.trans (read U V x y ux vy)
-  obtainₛ F', inv, iv := ⟪invₛ(F)⟫ via bij
+  obtainₛ F', inv, iv := ⟪invₛ(F)⟫
   obtainₛ J, jF, jr := ⟪g₀ ∘ F'⟫ via inv.1.1, pull.classMap.1
   obtain_dep ⟨j',jf,graph⟩ := ZF.exists_compositionFunction Z I jF quot.values.1.1
   have lift {y x} (yx : Rd_entry_d y x j') : ∃ U U', Rd_entry_d U y F ∧ Rd_entry_d U U' g₀ ∧ Rd_entry_d U' x g := by
@@ -189,7 +189,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     obtain_dep ⟨y,_,uy⟩ := bij.1.1.2.2 U (pull.classMap.1.input_mem_of_pairMember uu)
     exact ⟨z,⟨y,entry uy uu uz⟩,sat⟩
   let emb : Spred_s1_emb_d I Y A' C A j' := ⟨e,R',c,R,hs',hs,sound⟩
-  obtain_dep ⟨b,ob,hY⟩ := spred_sigma1_condensation_l I Z hw trY oa hC emb
+  obtain_dep ⟨b,ob,hY⟩ := fillₛ spred_sigma1_condensation_l via [emb]
   obtain_dep ⟨_,G,_,collapse,inv⟩ := (sound.s0_l I).range_collapse_l Z hs' hs
   -- 两层之间的图把有限支撑本身也送进逆坍塌的像。
   have support P P' (pp : Rd_entry_d P P' j) (pf : Finite_d I ω P) (pr : M.MemberSubset P ρ₀) :
@@ -231,15 +231,15 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
       ⟨⟨x,h.initial _ (f.inject.1.output_mem_of_pairMember ax)⟩,(sat _).mpr ((spec x).mpr rfl)⟩
     obtain_dep ⟨u,su⟩ := (Formula.satisfies_exists_iff ..).mp (exist.mpr s)
     obtain_dep ⟨z,zC,uz⟩ := ji.1.2.2 u.val u.property
-    have hsx := sound.source φ (pr_mem_closed_l _ _ rfl rfl) (.bounded (.member ..)) (σ.push u) (τ.push ⟨z,zC⟩) (Fin.cases uz (fun _ => qp))
+    have hsx := sound.source φ (pr_mem_closed_l _ _ rfl rfl) (.bounded (.member ..)) (σ.push u) (τ.push ⟨z,zC⟩) (by rowₛ [uz, qp])
     have e := (spec z).mp ((sat _).mp (hsx.mp su))
     have ux := e ▸ uz
     exact ⟨(image pp pf pr).2 x ((spec x).mpr rfl),u.val,ux⟩
   -- 一个源序数的原像恰好由较小源序数的原像组成。
   have extend a x (ar : M.mem a ρ₀) (ax : Rd_entry_d a x j) : M.mem x ρ ∧ Rd_entry_d a x j' := by
     let σ : Env M 3 := ⟨fun i => [ρ₀,j,j'].get i,fun _ => ρ₀⟩
-    let χ : UnarySchema 3 := {code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
-      (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))))}
+    let χ : UnarySchema 3 := {code := closedₛ set! (x v z u) ⟪x ∈ v → ∀ y, ⌜rd_entry0_m⌝ₚ(x, y, z) →
+      ⌜rd_entry0_m⌝ₚ(x, y, u)⟫}
     have sat a : χ.denote σ a ↔ M.mem a ρ₀ → ∀ x, Rd_entry_d a x j → Rd_entry_d a x j' := by
       simp only [χ,schema_read,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,rd_entry0_sat_l Z.1]
       rfl
@@ -248,7 +248,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
       apply (sat a).mpr
       intro ar x ax
       obtain_dep ⟨xr,u,ux⟩ := ords a x ar ax
-      have uY := ji.1.input_mem_of_pairMember ux
+      chaseₛ as uY : M.mem u Y
       have eq := Z.1.eq_of_same_members u a (fun y => by
         constructor
         · intro yu
@@ -257,7 +257,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
           obtain_dep ⟨P,P',pf,pr,pp,val⟩ := named yz
           obtain_dep ⟨b,ba,bz⟩ := h.pullback_ordinal_l Z hw oa hC hs og hL pc ob₀ h₀ lim₀ low₀ s₀ f pp pf pr ax xr zx val
           have bz' := (sat b).mp (ih b ba) (lim₀.1.transitive a ar b ba) z bz
-          exact ji.2 b y z bz' yz ▸ ba
+          balance [ji.2]
         · intro ya
           have yr := lim₀.1.transitive a ar y ya
           obtain_dep ⟨z,_,yz⟩ := f.inject.1.2.2 y (low₀ y yr)
@@ -274,7 +274,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   have sequence {s m} (mw : M.mem m ω) (fn : M.IsSetFunctionFromTo I s m ρ₀) :
       ∃ s', Rd_entry_d s s' j ∧ Rd_entry_d s s' j' ∧ M.IsSetFunctionFromTo I s' m ρ := by
     obtain_dep ⟨U,P,uB,pB,pf,pr,code⟩ := ja_is_exists_l Z hw ob₀ h₀ lim₀ nat₀ low₀ mw fn
-    have sB := rd_finite_seq_mem_l Z hw cl₀ (nat₀ m mw) mw (fn.mono_target_l I low₀)
+    haveₛ sB := rd_finite_seq_mem_l via [nat₀ m mw, fn.mono_target_l I low₀]
     obtain_dep ⟨U',u'B,uu⟩ := f.inject.1.2.2 U uB
     obtain_dep ⟨P',_,pp⟩ := f.inject.1.2.2 P pB
     obtain_dep ⟨s',s'B,ss⟩ := f.inject.1.2.2 s sB
@@ -282,10 +282,10 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     have mm := f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ m mw
     have code' := (Ra_is_d.image_l k s₀ h.model f tr₀ tr uu mm ss pp).mp code
     have ff := code'.sequence_l Z hw lim (image pp pf pr).2
-    obtain_dep ⟨W,g,_,gs,code₀⟩ := code'.pullback_l Z hw hs' hs sound trY trC (nat m mw) p₁ (h.initial _ u'B) (h.initial _ s'B)
+    obtain_dep ⟨W,g,_,gs,code₀⟩ := fillₛ code'.pullback_l via [nat m mw, h.initial _ u'B, h.initial _ s'B]
     have copy {j y} (jy : Rd_entry_d j y s) : Rd_entry_d j y g := by
       have jw := (hw.isOrdinal k).transitive m mw j (fn.input_mem_of_pairMember jy)
-      have yr := fn.output_mem_of_pairMember jy
+      chaseₛ as yr : M.mem y ρ₀
       obtain_dep ⟨y',_,yy⟩ := f.inject.1.2.2 y (low₀ y yr)
       have jj := f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ j jw
       have jj' := nat j jw
@@ -294,7 +294,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     have fg := fn0_function_l k code₀.2.1
     have eq : g = s := fg.1.1.eq_of_pairMember_iff Z.1 fn.1.1 fun j y => ⟨fun jy => by
       obtain_dep ⟨x,_,jx⟩ := fn.2.2 j (fg.input_mem_of_pairMember jy)
-      exact fg.1.2 j x y (copy jx) jy ▸ jx,copy⟩
+      balance [fg.1.2] ,copy⟩
     exact ⟨s',ss,eq ▸ gs,ff⟩
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have natV x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
@@ -347,10 +347,10 @@ theoremₛ Ra_r1_d.pullback_projectum_l (Z)
   let K := ZF.models_kpi_l Z
   let cl₀ := (ja_value_closed_l K ob₀ h₀).1
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,Y,_,_,_,_,trY,_,_,A',e,R',g,b,s',hg,par,ob,hY,ba,_,ord,_,_,_,_,
-    master,bounded,upper⟩ := h.pullback_collapse_l Z hw oa hC hs hρ og hL seed hull ob₀ h₀ ht₀ lim₀ s₀ f
+    master,bounded,upper⟩ := fillₛ h.pullback_collapse_l via []
   obtain_dep ⟨low,extend,mark⟩ := base.agrees_on_initial_l Z hw ob₀ ob h₀ hY a₀ s' hs (hg.s0_l I)
-    (ja_value_trans_l K hC) (fun a x oa ax => (ord a x ((ht₀ a).mpr ⟨base.inject.1.input_mem_of_pairMember ax,oa⟩) ax).2)
-  have inc : M.MemberSubset B₀ Y := by chaseₛ
+    (ja_value_trans_l K hC) (fun a x oa ax => (ord a x ((ht₀ a).mpr ⟨by chaseₛ,oa⟩) ax).2)
+  chaseₛ as inc : M.MemberSubset B₀ Y
   have restriction x (hx : M.mem x B₀) y : Rd_entry_d x y g ↔ Rd_entry_d x y j := by
     refine ⟨fun xy => ?_,extend x y⟩
     chaseₛ

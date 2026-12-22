@@ -17,7 +17,7 @@ set_predicate Oc_filtration_d / oc_filtration_m (κ X F) in M using I :=
       Formula.satisfies_orderedPairMem_iff(j,B,F) → A ⊆ B) ∧
     (∀ i A, Formula.satisfies_isLimitOrdinal_iff(i) → Formula.satisfies_orderedPairMem_iff(i,A,F) →
       ∀ x, x ∈ A ↔ ∃ j ∈ i, ∃ B, Formula.satisfies_orderedPairMem_iff(j,B,F) ∧ x ∈ B) ∧
-    ∀ x ∈ X, ∃ i, ∃ A, Formula.satisfies_orderedPairMem_iff(i,A,F) ∧ x ∈ A⟫
+    ∀ x ∈ X, ∃ i A, Formula.satisfies_orderedPairMem_iff(i,A,F) ∧ x ∈ A⟫
 
 private set_predicate Oc_filtration_at_d / oc_filtration_at_m (F x i) in M using I :=
   ⟪∃ A, Formula.satisfies_orderedPairMem_iff(i,A,F) ∧ x ∈ A⟫
@@ -36,14 +36,14 @@ theoremₛ oc_filtration_bound_l (Z : M.Models ZF) {κ X F Y μ}
     obtain ⟨i,A,ia,xa⟩ := fil.2.2.2.2.2 x (yx x xy)
     exact ⟨i,(fil.2.1 i).mpr ⟨A,ia⟩,(sat x i).mpr ⟨A,ia,xa⟩⟩)
   obtain ⟨g',g'f,g'r⟩ := fn0_to_interp_l I Z gf
-  obtainₛ q, qf, qr := ⟪g' ∘ f⟫ via fb.1.1, g'f
+  obtainₛ q, qf, qr := ⟪g' ∘ f⟫
   obtainₛ R, rr := ⟪ranₛ(q)⟫
   obtain ⟨j,jk,bound⟩ := (reg.range_bounded_of_domain_mem Z I dk qf rr).exists_bound
   obtain ⟨i,ik,ji⟩ := reg.isLimitOrdinal.2.2 j jk
   obtain ⟨A,ia⟩ := (fil.2.1 i).mp ik
   refine ⟨i,A,ik,ia,fun x xy => ?_⟩
   obtain ⟨l,ld,lx⟩ := fb.2 x xy
-  obtain ⟨m,_,xm⟩ := g'f.2.2 x xy
+  chaseₛ [g'f] at x as ⟨m,_,xm⟩
   have mr := (rr m).mpr ⟨l,(qr l m).mpr ⟨ld,x,lx,xm⟩⟩
   have mi := (bound m mr).elim (fun e => e.symm ▸ ji) ((ko.mem ik).transitive j ji m)
   balance [fil.2.2.2.1] via [(sat x m).mp (gr x m ((g'r x m).mp xm)).2.2]
@@ -88,7 +88,7 @@ theoremₛ oc_filtration_agree_l (Z) {ω κ X Y F G}
       exact step kk ku kb (fun x xb => ff.2.2.2.1 j k A' U jk' ja ku x (bA' x xb)) tB'
     · obtain ⟨V,jv⟩ := (gg.2.1 j).mp jk
       exact step jk ja jv bA' (fun x xt => gg.2.2.2.1 k j B' V kj kb jv x (tB' x xt)))
-  obtain ⟨C,club,view⟩ := oc_fn_club_l I Z hw wk reg jf
+  obtain ⟨C,club,view⟩ := fillₛ oc_fn_club_l via []
   refine ⟨C,club,fun i A B ic ia ib x => ?_⟩
   obtain ⟨ik,lim,closed⟩ := (view i).mp ic
   have cross {j U V} (ji : M.mem j i) (ju : M.PairMember I j U F) (jv : M.PairMember I j V G) :
@@ -98,7 +98,7 @@ theoremₛ oc_filtration_agree_l (Z) {ω κ X Y F G}
     have eu := ff.1.2 j U U' ju ju'
     have ev := gg.1.2 j V V' jv jv'
     subst U' V'
-    chaseₛ [ff.2.2.2, gg.2.2.2]
-  chaseₛ [gg.2.2.2.2, ff.2, ff.2.2.2.2, gg.2]
+    balance via [ff.2.2.2, gg.2.2.2]
+  balance via [gg.2.2.2.2, ff.2, ff.2.2.2.2, gg.2]
 
 end YesMetaZFC.SetTheory.Ideal

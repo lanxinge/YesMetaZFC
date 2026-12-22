@@ -33,22 +33,22 @@ theoremₛ co_bad_budget_select_l {η F₀ F₂}
     (inc₂ : ∀ a b, M.PairMember I a b F₂ → M.mem a b) :
     ∃ F₃, M.IsSetFunctionFromTo I F₃ η η ∧
       ∀ δ ζ, M.PairMember I δ ζ F₃ → Co_bad_budget_d I F₀ F₂ δ ζ := by
-  let ρ : Env M 2 := ⟨Fin.cases F₀ (fun _ => F₂),fun _ => F₀⟩
-  let φ : BinarySchema 2 := {code := closedₛ co_bad_budget_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let ρ := envₛ[F₀, F₂]
+  let φ : BinarySchema 2 := {code := closedₛ set! (ζ δ z u) ⟪⌜co_bad_budget_m⌝ₚ(z, u, δ, ζ)⟫}
   have read δ ζ : φ.denote ρ δ ζ ↔ Co_bad_budget_d I F₀ F₂ δ ζ :=
     readₛ co_bad_budget_sat_l I Z.1 ((ρ.push δ).push ζ) (.bound 2) (.bound 3) (.bound 1) .newest
   obtain_dep ⟨F₃,fn,spec⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun δ hδ => by
     obtain_dep ⟨θ,δθ,θη,rθ,sθ⟩ := above δ hδ
     obtain_dep ⟨γ,θγ,γη,rγ,sγ⟩ := above θ θη
-    obtain_dep ⟨y,yη,γy⟩ := f₂.2.2 γ γη
-    obtain_dep ⟨t,tη,yt⟩ := f₀.2.2 y yη
+    chaseₛ [f₂] at γ as ⟨y,yη,γy⟩
+    chaseₛ [f₀] at y as ⟨t,tη,yt⟩
     obtain_dep ⟨ζ,tζ,ζη,rζ,sζ⟩ := above t tη
     exact ⟨ζ,ζη,(read δ ζ).mpr ⟨rζ,sζ,θ,γ,y,t,δθ,θγ,inc₂ γ y γy,inc₀ y t yt,tζ,
       rθ,sθ,rγ,sγ,γy,yt⟩⟩)
   exact ⟨F₃,fn,fun δ ζ h => (read δ ζ).mp (spec δ ζ h)⟩
 
 /-- 原首段的力迫反例在同一个地面预算内给出投影和原阵列对应行的平稳交。 -/
-noncomputable def Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation M)
+noncomputable defₛ Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation M)
     (ω κ b k A y Vθ Vγ Vt B R C S L Q : M.Domain) : Prop :=
   ∀ n W α p w, M.mem n ω → M.PairMember I₀ n W A → Check_d M b ω w →
     Name_d M B α → M.mem p B →
@@ -105,8 +105,8 @@ private theoremₛ co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ V
   have topP : ∀ q, M.mem q P → Entry_d M q b J := top_eq ebP ▸ tP
   intro n W α p w nω nW cw nα pB neg
   obtain_dep ⟨μ,s,ν,σ,r,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,forceD,exactProj,stat⟩ :=
-    co_lcoll_bad_proj_ground_l CM hw hκ κδ δθ θγ rθ sθ rγ sγ vθ vγ early middle empty cw check nα pB neg
-  let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
+    (fillₛ co_lcoll_bad_proj_ground_l via [])
+  let φ := set! (κ S) ⟪⌜oc_stationary_m⌝ₚ(κ, S)⟫
   let ρs : Env M 2 := ⟨Surface.sp_cons c (fun _ => σ),fun _ => C⟩
   let ρs' : Env M 2 := ⟨Fin.cases c (fun _ => σ),fun _ => C⟩
   have stat' : Forces_d M C S C φ ρs' r :=
@@ -114,9 +114,9 @@ private theoremₛ co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ V
       ρs ρs' (fun _ => rfl) r).mp stat
   have statη := lcoll_force_stat_up_l CM hw hκ (ordη.transitive.memberSubset γη) rγ.isCardinal.1 middle whole
     O OP empty bC topP check rp.1 rp.2.1 nice stat'
-  obtain_dep ⟨q,β,τ,Bᵧ,Rᵧ,βy,βτ,coly,qy,qr,hit⟩ := second n W r σ nω nW rp.1 σV nice statη
+  obtain_dep ⟨q,β,τ,Bᵧ,Rᵧ,βy,βτ,coly,qy,qr,hit⟩ := fillₛ second via [rp.1]
   obtain_dep ⟨Bₜ,Rₜ,colt⟩ := lcoll_on_exists_l Z ω κ t
-  obtain ⟨τV,nt⟩ := first n W β τ Bₜ Rₜ nω nW βy βτ colt
+  obtain ⟨τV,nt⟩ := fillₛ first via [βτ, colt]
   have σL := lcoll_on_sub_nice_l K inL.1 nice
   have τL := lcoll_on_sub_nice_l K (lcoll_on_sub_l K (ordζ.transitive.memberSubset tζ) colt bounded).1 nt
   have qL := (lcoll_on_sub_l K (ordζ.transitive.memberSubset yζ) coly bounded).1 q qy
@@ -135,7 +135,7 @@ private theoremₛ co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ V
       (co_bad_proj_env_l c μ s ν σ) ρp (fun _ => rfl) r).mpr exactProj
 
 /-- 给定首段与第三类预算值，固定一组对所有力迫反例通用的中段偏序。 -/
-noncomputable def Co_lcoll_bad_budget_window_d (I₀ : kpair_convention_l.Interpretation M)
+noncomputable defₛ Co_lcoll_bad_budget_window_d (I₀)
     (ω κ A b c δ ζ : M.Domain) : Prop :=
   ∃ θ γ y t Vθ Vγ Vt C S L Q,
     M.mem δ θ ∧ M.mem θ γ ∧ M.mem γ y ∧ M.mem y t ∧ M.mem t ζ ∧
@@ -181,8 +181,8 @@ theoremₛ co_lcoll_bad_budget_l {ω κ η V P J b c A}
   obtain_dep ⟨F₃,f₃,spec₃⟩ := co_bad_budget_select_l CM
     (fun a aη => by
       obtain_dep ⟨d,ad,dη,_,r,s⟩ := woodin_inaccessible_above_l I CM hw wd aη
-      exact ⟨d,ad,dη,r,s⟩)
-    f₀ f₂ (fun a b h => (spec₀ a (f₀.input_mem_of_pairMember h) b h).2.1)
+      balance via [])
+    f₀ f₂ (fun a b h => (spec₀ a (by chaseₛ) b h).2.1)
     (fun a b h => (spec₂ a b h).1)
   refine_pack ⟨F₀,F₂,F₃,f₀,f₂,f₃,?_,?_⟩
   · intro δ κδ δη rδ sδ closed B R early n W nω nW
@@ -193,19 +193,19 @@ theoremₛ co_lcoll_bad_budget_l {ω κ η V P J b c A}
     have wδ := rδ.isCardinal.1.transitive κ κδ ω wκ
     obtain_dep ⟨α,fam,nα,nice,read⟩ := ns_predense_at_closed_inacc_l CM hw wδ
       wη hκ κδ κη δη rδ sδ rη sη rank vδ whole early O Oδ empty (e ▸ b₀B) (eq ▸ top') check array f₀
-      (fun ξ y h => spec₀ ξ (f₀.input_mem_of_pairMember h) y h)
+      (fun ξ y h => spec₀ ξ (by chaseₛ) y h)
       (fun ξ y hx h => closed ξ y hx (.inl h)) f₂ spec₂
       (fun ξ y hx h => closed ξ y hx (.inr h)) nω nW
     have names {β τ} (βδ : M.mem β δ) (h : Rd_entry_d β τ W) : M.mem τ Vδ := by
       obtain_dep ⟨ξ,ξδ,βξ⟩ := rδ.isLimitOrdinal.2.2 β βδ
       have ξη := rη.isCardinal.1.transitive δ δη ξ ξδ
-      obtain_dep ⟨t,_,edge⟩ := f₀.2.2 ξ ξη
+      chaseₛ [f₀] at ξ as ⟨t,_,edge⟩
       have tδ := closed ξ t ξδ (.inl edge)
       obtain_dep ⟨Vt,vt⟩ := ZF.v_exists_l I Z (rδ.isCardinal.1.mem tδ)
       obtain_dep ⟨C,S,col⟩ := lcoll_on_exists_l Z ω κ t
       have bound := (spec₀ ξ ξη t edge).2.2 n W β τ nω nW βξ h Vt C S vt col
       exact ZF.v_mono_l I Z vt vδ (rδ.isCardinal.1.transitive.memberSubset tδ) τ bound.1
-    have VδV := ZF.v_mem_l I Z vδ rank δη
+    haveₛ VδV := ZF.v_mem_l via [Z]
     obtainₛ U, restrict := ⟪W ↾ δ⟫ using I
     have UV := v_relation_mem_l I rank rη.isLimitOrdinal VδV (F := U) (fun p hp => by
       obtain_dep ⟨ξ,τ,pair⟩ := restrict.1 p hp
@@ -233,7 +233,7 @@ theoremₛ co_lcoll_bad_budget_l {ω κ η V P J b c A}
   obtain_dep ⟨L,Q,bounded⟩ := lcoll_on_exists_l Z ω κ ζ
   refine_pack ⟨θ,γ,y,t,Vθ,Vγ,Vt,C,S,L,Q,δθ,θγ,γy,yt,tζ,vθ,vγ,vt,rθ,sθ,rζ,sζ,middle,bounded,?_⟩
   intro B R early
-  have first := (spec₀ y (f₀.input_mem_of_pairMember yF₀) t yF₀).2.2
+  have first := (spec₀ y (by chaseₛ) t yF₀).2.2
   have second := (spec₂ γ y γF₂).2.2
   exact co_lcoll_bad_budget_hit_l CM hw hκ κδ δθ θγ γy yt tζ ζη oη rθ sθ vθ rγ sγ vγ
     early middle bounded whole empty check

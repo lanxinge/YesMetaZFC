@@ -42,13 +42,13 @@ theoremₛ identify_l {i a T N c R b H W d S f A q}
     (onto : ∀ y, M.mem y A → ∃ x, Rd_entry_d x y q) :
     T = A ∧ a = b ∧ ∀ x, M.mem x T → Rd_entry_d x x q := by
   obtain_dep ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
-  obtain ⟨rfl, rfl, rfl⟩ := h.root z d₀ X₀ U₀ d' S' zero root
-  have ta := h.trans_image_l Z root ti zi ya tr
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
+  haveₛ ta := h.trans_image_l via []
   obtain_dep ⟨st, C, src⟩ := s.stages i a T N c R si
   obtain_dep ⟨_, P, dst⟩ := h.stages i b H W d S ti
   obtain_dep ⟨_, _, lt⟩ := st.level
   have rec' := (dj_copy_check_iff_l Z s h).mp rec.1
-  have m := rec'.stages i q c T C R d H P S iq si.2.2.1 ti.2.2.1 src.2 dst.2
+  haveₛ m := rec'.stages .. iq si.2.2.1 ti.2.2.1 src.2 dst.2
   have bound := rec.range_bounded_l Z s h hz zero yx tr
     (fun x y xy => ((inc x y).mp xy).2 ▸ ((inc x y).mp xy).1) i f A q zi ya iq
   have col : Mc_map_d T A q :=

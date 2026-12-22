@@ -69,19 +69,19 @@ theoremₛ Spred_s0map_d.box_minimum_l (Z) {B β Y P a b c R d S j u}
   let I := kp_pair_l k
   have tx := ja_value_trans_l K lx
   have ty := ja_value_trans_l K ly
-  have wx := f.inject.1.input_mem_of_pairMember wv
+  chaseₛ as wx : M.mem w X
   obtain_dep ⟨T, _, U, _, wt, lo, hi, tU, _⟩ := f.order_segment_l Z oa lx ob ly op ol oq ord sx sy wx
   obtain_dep ⟨C, cx, tc, tc'⟩ := ja_transitive_enclosure_l Z lx (f.inject.1.input_mem_of_pairMember tU)
-  obtain_dep ⟨D, _, cd⟩ := f.inject.1.2.2 C cx
+  chaseₛ [f.inject] at C as ⟨D, _, cd⟩
   have td := (f.transitive_l I k sx sy tx ty cd).mp tc
   have ud := (f.mem_l k sx sy tU cd).mp tc'
   obtain_dep ⟨E, cut⟩ := ra_cut_exists_l k A C
-  obtain_dep ⟨H, _, eh⟩ := f.inject.1.2.2 E ((ja_value_closed_l K oa lx).2 C cx E cut)
+  chaseₛ [f.inject, ((ja_value_closed_l K oa lx).2 C cx E cut)] at E as ⟨H, _, eh⟩
   have cut' := (f.cut_l I k sx sy tx ty cd eh).mp cut
   let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_box_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (w A t) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
-  let η (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+  let η (a b : M.Domain) := envₛ[a, b]
   have src z (zt : M.mem z T) : ψ.denote (η E t) z ↔ Ra_box_d A t z :=
     (show ψ.denote (η E t) z ↔ Ra_box_d E t z from readₛ ra_box_sat_l k ..).trans
       (ra_box_local_l (fun a az => tc a (tc z (tc T tc' z zt) a az)) cut).symm
@@ -89,7 +89,7 @@ theoremₛ Spred_s0map_d.box_minimum_l (Z) {B β Y P a b c R d S j u}
     (show ψ.denote (η H u) z ↔ Ra_box_d H u z from readₛ ra_box_sat_l k ..).trans
       (ra_box_local_l (fun a az => td a (td z (td U ud z zu) a az)) cut').symm
   obtain ⟨good, first⟩ := f.minimum_l Z oa lx ob ly op ol oq ord sx sy ψ (η E t) (η H u)
-    (Fin.cases eh (fun _ => tu)) wv ((src w wt).mpr val)
+    (by rowₛ) wv ((src w wt).mpr val)
     (fun z zx zw h => least z zx zw ((src z ((lo.2 z w wt).mp zw).1).mp h))
   have vu := (f.mem_l k sx sy wv tU).mp wt
   exact ⟨(dst v vu).mp good,
@@ -97,17 +97,14 @@ theoremₛ Spred_s0map_d.box_minimum_l (Z) {B β Y P a b c R d S j u}
 
 theoremₛ Spred_s0map_d.box_l (Z) {B β Y P a b c R d S j u}
     (hw) (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
-    (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y) (oq : M.IsOrdinal β) (ord : Ra_order_value_d B β Y P)
-    (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
-    (tu : Rd_entry_d t u j) :
+    (ob ly oq ord sx sy f tu) :
     ∃ v, (∃ w, Rd_entry_d w v j) ∧ M.mem v Y ∧ Ra_box_d B u v ∧
       ∀ z, M.mem z Y → Rd_entry_d z v P → ¬ Ra_box_d B u z := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨α, L, op, ol⟩ := ja_order_rep_l Z oa lx
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ ra_box_m (.bound 2) .newest (.bound 1)
+    code := closedₛ set! (t w A) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => t⟩
   have read w : φ.denote ρ w t ↔ Ra_box_d A t w := readₛ ra_box_sat_l k ..

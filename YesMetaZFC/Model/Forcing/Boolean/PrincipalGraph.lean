@@ -45,6 +45,6 @@ theoremₛ rpr_graph_l {B R z C K} (O) (cone : Ropen_d B R z C)
   case total => exact fun p hp => ropen_condition_l hZF O (cone.1 p hp).1 (cone.1 p hp).2
   case unique => exact fun _ _ _ _ ha hb => ha.unique_l hZF hb
   case bound => exact fun p A hp hA => (family A).mpr ⟨hA.1,hA.2.2 C cone hp⟩
-  exact ⟨F,fn,graph⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

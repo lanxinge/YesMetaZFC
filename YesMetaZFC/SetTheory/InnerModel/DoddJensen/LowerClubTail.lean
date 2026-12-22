@@ -43,7 +43,7 @@ private theoremₛ dj_lower_cut_or_top_l {r V κ F b B W}
       fun x => (cut x).trans (and_congr_right (read x))⟩
   · refine .inr ⟨ob, lb, cb, ib, fun a ha => ?_⟩
     rcases KP.ordinal_trichotomy_l k ha.1 ob with rfl | ab | ba
-    · exact fun _ h => h
+    · balance via []
     · balance [ob.transitive]
     · exact (ext ⟨a, ha, ba⟩).elim
 
@@ -79,7 +79,7 @@ theoremₛ dj_lower_rank_or_tail_l {ω r V} (hw : M.IsOmega ω) (rank : V_d J r 
     apply Classical.or_iff_not_imp_left.mpr
     intro miss
     have top := (dj_lower_cut_or_top_l z rank rk ob lb cb ib read).resolve_left miss
-    obtain_dep ⟨_, eq⟩ := (top.cardinal_l C hw wk reg club).2.symm z J
+    obtain_dep ⟨_, eq⟩ := (fillₛ top.cardinal_l via []).2.symm z J
     refine ⟨κ, F, b, B, W, rk, wk, reg, club, top, fun δ P kd rd cp => ?_⟩
     have down := rd.isCardinal.1.transitive κ kd
     obtain_dep ⟨Y, U, move, iy, cy, a, oa, ly⟩ :=

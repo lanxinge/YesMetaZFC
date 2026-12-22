@@ -35,26 +35,26 @@ theoremₛ dj_lim_index_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P K}
     obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp ((kd i).mpr ⟨b, ib⟩)
     obtain_dep ⟨X, W, st⟩ := h.models i c ic
     exact ⟨c, X, W, ic, st, (indices i b c X W ib ic st).2, by balance [cone.projection]⟩
-  obtain_dep ⟨i, hi⟩ := ne
+  obtainₛ i from ne
   obtain_dep ⟨b, ib⟩ := (kd i).mp hi
   obtain_dep ⟨f, fi⟩ := (cone.domain i).mp hi
   obtain_dep ⟨_, _, _, _, _, hb, inj, _⟩ := proj ib fi
-  obtain_dep ⟨d, hd, bd⟩ := inj.1.2.2 b hb
+  chaseₛ [inj] at b as ⟨d, hd, bd⟩
   have agree : ∀ j e g, Rd_entry_d j e K → Rd_entry_d j g P → Rd_entry_d e d g := by
     intro j e g je jg
     have hj := (kd j).mpr ⟨e, je⟩
     obtain_dep ⟨_, _, _, _, _, he, hjg, _⟩ := proj je jg
-    obtain_dep ⟨v, _, ev⟩ := hjg.1.2.2 e he
+    chaseₛ [hjg] at e as ⟨v, _, ev⟩
     rcases linear i j hi hj with ij | ji
     · obtain_dep ⟨r, rij, rr⟩ := ij
       obtain_dep ⟨t, rt⟩ := (h.map_domain r).mp rr
       have move : It_map_d G i j t := ⟨r, rij, rt⟩
-      have bv := cone.commute i j t f g move fi jg b e v (compat i j t b e move ib je) ev
-      exact inj.1.1.2 b v d bv bd ▸ ev
+      haveₛ bv := cone.commute .. move fi jg b e v (compat i j t b e move ib je) ev
+      balance [inj.1.1.2]
     · obtain_dep ⟨r, rji, rr⟩ := ji
       obtain_dep ⟨t, rt⟩ := (h.map_domain r).mp rr
       have move : It_map_d G j i t := ⟨r, rji, rt⟩
-      exact cone.commute j i t g f move jg fi e b d (compat j i t e b move je ib) bd
+      balance [cone.commute]
   have localTest {n} (y : Fin n → M.Domain) (hy : ∀ r, M.mem (y r) Y) :
       ∃ B, M.IsOrdinal B ∧ ∃ x : Fin n → M.Domain,
         (∀ r, M.mem (x r) B ↔ M.mem (y r) d) ∧
@@ -77,19 +77,19 @@ theoremₛ dj_lim_index_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P K}
   · intro x hx y hy
     have hxY := iso.transitive d hd x hx
     have hyY := iso.transitive x hxY y hy
-    obtain_dep ⟨B, ob, t, atB, rel, _⟩ := localTest (Fin.cases x (fun _ : Fin 1 => y)) (Fin.cases hxY (fun _ => hyY))
+    obtain_dep ⟨B, ob, t, atB, rel, _⟩ := localTest (Fin.cases x (fun _ : Fin 1 => y)) (by rowₛ)
     exact (atB 1).mp (ob.transitive (t 0) ((atB 0).mpr hx) (t 1) ((rel 1 0).mpr hy))
   · intro x hx y hy z hz
     have hxY := iso.transitive d hd x hx
     have hyY := iso.transitive x hxY y hy
     have hzY := iso.transitive y hyY z hz
     let ξ : Fin 3 → M.Domain := Fin.cases x (Fin.cases y (fun _ => z))
-    have inY (r : Fin 3) : M.mem (ξ r) Y := Fin.cases hxY (Fin.cases hyY (fun _ => hzY)) r
+    have inY (r : Fin 3) : M.mem (ξ r) Y := by revert r; rowₛ
     obtain_dep ⟨B, ob, t, atB, rel, _⟩ := localTest ξ inY
     exact (rel 2 0).mp ((ob.mem ((atB 0).mpr hx)).transitive (t 1) ((rel 1 0).mpr hy) (t 2) ((rel 2 1).mpr hz))
   · intro x hx y hy
     obtain_dep ⟨B, ob, t, atB, rel, eq⟩ := localTest (Fin.cases x (fun _ : Fin 1 => y))
-      (Fin.cases (iso.transitive d hd x hx) (fun _ => iso.transitive d hd y hy))
+      (by rowₛ [iso.transitive d hd x hx, iso.transitive d hd y hy])
     exact (ob.wellOrder.linear.compare (t 0) ((atB 0).mpr hx) (t 1) ((atB 1).mpr hy)).imp
       (fun e => eq 0 1 (Z.1.eq_of_same_members _ _ e)) (Or.imp (rel 0 1).mp (rel 1 0).mp)
 

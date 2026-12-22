@@ -63,19 +63,18 @@ theoremₛ em_family_relative_l {ω κ c X R L F}
     have space : Ep_space_d κ n.val D.val := fun s => ⟨fun hs =>
       (rt_fn_l source.transitive ne hZF.1 ..).mp ((hd ⟨s, source.transitive D.val D.property s hs⟩).mp hs),
       fun hs => (hd ⟨s, finite hκ hn hs⟩).mpr ((rt_fn_l source.transitive ne hZF.1 ..).mpr hs)⟩
-    obtain_dep ⟨Q, hQ, subsets⟩ := powers n.val D.val hn D.property space
+    obtain_dep ⟨Q, hQ, subsets⟩ := fillₛ powers via [hn, D.property]
     exact_pack ⟨n.val, D.val, hn, (rt_fn_l source.transitive ne hZF.1 ..).mp ha, space,
       sf_maximal_relative_l hZF hω source.transitive model theory ne D ⟨U, au.2⟩ ⟨Q, hQ⟩ subsets hU⟩
 
-theoremₛ It_local_d.measures_l {ω κ X R L F} (hω : M.IsOmega ω) (source : Fs_read_d ω X)
-    (code : ∃ c, Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ It_local_d.measures_l {ω κ X R L F} (hω source code theory)
     (locality : It_local_d I ω X R κ L F) : Em_source_d ω κ L X F := by
   obtain_dep ⟨c,model⟩ := code
   have powers n D (hn : M.mem n ω) (hd : M.mem D X) (sp : Ep_space_d κ n D) :=
     locality.finite_power_l hZF source.transitive model hω theory hn hd sp
   obtain_dep ⟨_,hκ,hL,hF,loc⟩ := (it_local_mem_l I ⟨c,model⟩).mp locality
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff] at loc
-  exact em_family_relative_l hZF hω source model theory powers hκ hL hF loc.1.2.2.2.2.2.2.1
+  balance [em_family_relative_l, loc.1.2.2.2.2.2.2.1]
 
 theoremₛ ec_coherent_relative_l .. (source hκ hL hF) (coherent : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))),
@@ -204,7 +203,7 @@ theoremₛ en_normal_relative_l .. (source hκ hL hF) (normal : Formula.satisfie
     (fun s hs x y hfx hiy => regressive s.val hs x.val y.val
       ((rt_entry_l source.transitive ne hZF.1 ..).mp hfx) ((rt_entry_l source.transitive ne hZF.1 ..).mp hiy))
   have successor : M.SuccessorOf m.val n := by
-    let ρ : Env N 2 := ⟨Fin.cases m (fun _ => n'), fun _ => m⟩
+    let ρ := envₛ[m, n']
     transferₛ from succ via source.transitive
   refine_pack ⟨m.val, b.val, V.val, β.val, B.val, hm, successor, (rt_fn_l source.transitive ne hZF.1 ..).mp fb,
     fun x hx => sub ⟨x, source.transitive a au.1 x hx⟩ hx, (rt_entry_l source.transitive ne hZF.1 ..).mp last,
@@ -241,7 +240,7 @@ theoremₛ It_local_d.bounded_model_l {ω κ X S L F Q R a U}
     ∃ n D G d p C T, M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧
       M.mem G X ∧ M.mem d X ∧ M.mem p X ∧ M.mem C X ∧ M.mem T X ∧
       (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D Q f) ∧ Rp_model_d I D Q U R d G p C T := by
-  obtain_dep ⟨n, D, hn, hna, space, ultra⟩ := (locality.measures_l hZF hω source code theory).measure a U ha
+  obtain_dep ⟨n, D, hn, hna, space, ultra⟩ := (fillₛ locality.measures_l via []).measure a U ha
   obtain_dep ⟨_, hκ, _, hF, _⟩ := locality
   obtain_dep ⟨D₀, hD₀, ds⟩ := source.spaces κ n hκ hn
   have eq := hZF.1.eq_of_same_members D₀ D (fun s => (ds s).trans (space s).symm)

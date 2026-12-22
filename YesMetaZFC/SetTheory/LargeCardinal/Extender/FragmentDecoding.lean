@@ -45,17 +45,17 @@ theoremₛ Eg_piece_d.decode_l (hw : M.IsOmega ω) (ou : M.IsOrdinal i)
       (tu : M.mem T U) (check : Eg_check_d false ω U d χ C m q f n a g c T) :
       Rd_entry_d c T R ↔ M.mem y x := by
     have first : Eg_name_d ω U d χ C m q f := ⟨mw,inj,fu,fn⟩
-    have fy := proj q y (inj.1.mono_target_l cd) all
+    haveₛ fy := proj via [inj.1.mono_target_l cd]
     have ok : Eg_hit_d F c T ↔ M.mem y x :=
       check.read_l Z hw ou lu du cu first name src emb crit.image ux cd trace cl fy val tu
     obtain_dep ⟨l,lw,cc,_⟩ := check
     exact (piece.entry_l k lw cc (uw _ tu)).trans ok
   constructor
   · rintro ⟨q,_,inj,all,c,_,T,tu,check,hit⟩
-    exact (test inj all tu check).mp hit
+    balance [test]
   · intro yx
     obtain_dep ⟨z,zero,step⟩ := one
-    obtainₛ q,hq,at' := ⟪m ↦ y ∈ χ⟫ using I via yc
+    obtainₛ q,hq,at' := ⟪m ↦ y ∈ χ⟫ using I
     have single i (hi : M.mem i m) : i = z :=
       ((step i).mp hi).elim (fun h => (zero _ h).elim) (Z.1.eq_of_same_members i z)
     have inj : Co_inj0_d m χ q :=
@@ -63,7 +63,7 @@ theoremₛ Eg_piece_d.decode_l (hw : M.IsOmega ω) (ou : M.IsOrdinal i)
     have all i (h : M.mem i m) := (at' i y).mpr ⟨h,rfl⟩
     have first : Eg_name_d ω U d χ C m q f := ⟨mw,inj,fu,fn⟩
     obtain_dep ⟨c,T,tu,check⟩ := eg_check_exists_l Z hw ou lu du cu first name false
-    have hit := (test inj all tu check).mpr yx
+    have hit := (fillₛ test via []).mpr yx
     have ch' : M.mem c H := by
       obtain_dep ⟨l,lw,cc,_⟩ := check
       exact low lw cc

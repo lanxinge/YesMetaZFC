@@ -28,7 +28,7 @@ theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp
   have ok := oγ.mem hk
-  have oα := KP.successor_isOrdinal kp oγ ender
+  haveₛ oα := KP.successor_isOrdinal via []
   obtain_dep ⟨δ,addδ,_⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I ok oγ hk
   have oδ : M.IsOrdinal δ := by
     obtain_dep ⟨_,h,_⟩ := addδ
@@ -48,7 +48,7 @@ theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ
   case unique =>
     intro u hu i j hi hj
     obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique Z I k (oβ.mem hu)
-    exact (unique i hi).trans (unique j hj).symm
+    balance [unique]
   have fn := fn0_of_function_l kp hF
   have order u v i j (ui : Rd_entry_d u i F) (vj : Rd_entry_d v j F) :
       M.mem u v ↔ M.mem i j :=
@@ -63,13 +63,13 @@ theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ
     balance [ZF.ordinalAddition_left_eq_or_mem, oβ.mem] via [(val u j).mp uj]
   · intro j hj later
     rcases later with rfl | h
-    · exact ⟨z,(fn.bound_l root).1,root⟩
+    · chaseₛ
     · obtain_dep ⟨u,hu,_⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I ok (oα.mem hj) h
       have ou : M.IsOrdinal u := by
         obtain_dep ⟨_,H,_⟩ := hu
         exact H.1.1
       have uβ := (ZF.ordinalAddition_values_mem_iff Z I ok ou oβ hu addβ).mp hj
-      exact ⟨u,uβ,(val _ _).mpr ⟨uβ,hu⟩⟩
+      balance via []
   · intro u v j uj vj
     exact ZF.ordinalAddition_right_injective Z I ok (oβ.mem (fn.bound_l uj).1) (oβ.mem (fn.bound_l vj).1)
       ((val _ _).mp uj).2 ((val _ _).mp vj).2
@@ -102,7 +102,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theoremₛ il_tail_value_l {A B F u i j : M.Domain} (fn : Fn0_d A B F)
     (ui : Rd_entry_d u i F) (uj : Rd_entry_d u j F) : i = j :=
-  fn.2.2 u (fn.bound_l ui).1 i (fn.bound_l ui).2 j (fn.bound_l uj).2 ui uj
+  by balance [fn.2.2]
 
 private set_predicate Il_tail_pull_d / il_tail_pull_m (F H u x) in M :=
   ⟪∃ i, rd_entry0_sat_l(u,i,F) ∧ rd_entry0_sat_l(i,x,H)⟫
@@ -111,23 +111,23 @@ private set_predicate Il_tail_pull_d / il_tail_pull_m (F H u x) in M :=
 theoremₛ il_tail_pull_l {A B F H} (fn) (hH : M.IsSetFunction I H) :
     ∃ G, M.IsSetFunction I G ∧ ∀ u x, Rd_entry_d u x G ↔
       ∃ i, Rd_entry_d u i F ∧ Rd_entry_d i x H := by
-  obtain_dep ⟨R,hR⟩ := rd_fun_exists_l kp .range H H H
+  obtainₛ R from rd_fun_exists_l kp .range H H H
   let ρ : Env M 3 := ⟨fun i => [F,H,R].get i,fun _ => R⟩
   let δ : UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 3) (il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ set! (u F H y) ⟪∃ x ∈ y, ⌜il_tail_pull_m⌝ₚ(F, H, u, x)⟫ }
   have atD u : δ.denote ρ u ↔ ∃ x, M.mem x R ∧ Il_tail_pull_d F H u x := by
     simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,il_tail_pull_sat_l Z.1]
     rfl
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z δ ρ A
+  obtainₛ D from ZF.separation_exists_d Z δ ρ A
   have range u x (h : Il_tail_pull_d F H u x) : M.mem x R :=
     (hR x).mpr (h.elim fun i h => ⟨i,h.2⟩)
   obtainₛ G, hG, rows := ⟪u ∈ D ↦ x ∈ R | Il_tail_pull_d(F, H, u, x)⟫ using I
-  case total => exact fun u hu => ((atD u).mp ((hD u).mp hu).2).imp (fun x hx => hx.2)
+  case total => balance via []
   case unique =>
     intro u _ x y hx hy
     obtain_dep ⟨i,ui,ix⟩ := hx
     obtain_dep ⟨j,uj,jy⟩ := hy
-    exact hH.2 i x y ix ((il_tail_value_l fn ui uj).symm ▸ jy)
+    balance [hH.2]
   refine ⟨G,hG.1,fun u x => (rows u x).trans ?_⟩
   exact ⟨And.right,fun h => ⟨(hD u).mpr
     ⟨h.elim (fun i h => (fn.bound_l h.1).1),(atD u).mpr ⟨x,range u x h,h⟩⟩,h⟩⟩
@@ -148,8 +148,8 @@ private theoremₛ il_tail_edges_l {α T k z β F U}
     intro p hp
     obtain_dep ⟨u,v,c⟩ := newOrder.relation p hp
     obtain_dep ⟨hu,hv,_⟩ := (new u v).mp ⟨p,c,hp⟩
-    obtain_dep ⟨i,_,ui⟩ := tail.graph.2.1 u hu
-    obtain_dep ⟨j,_,vj⟩ := tail.graph.2.1 v hv
+    chaseₛ [tail.graph] at u as ⟨i,_,ui⟩
+    chaseₛ [tail.graph] at v as ⟨j,_,vj⟩
     obtain_dep ⟨q,d⟩ := (I).total i j
     refine ⟨q, ?_, ⟨u,v,i,j,c,ui,vj,d⟩, ?_⟩
     · have ij : Rd_entry_d i j T := by
@@ -177,7 +177,7 @@ theoremₛ il_tail_diagram_l {ω α T Q G k z β F}
       ∀ u v i j f, Rd_entry_d u i F → Rd_entry_d v j F → (It_map_d G' u v f ↔ It_map_d G i j f) := by
   obtain_dep ⟨U,order,line,_⟩ := it_linear_order_l kp tail.ordinal
   obtain_dep ⟨Q',qf,qread⟩ := il_tail_pull_l Z tail.graph diag.model_function
-  obtain_dep ⟨E,ef,eread⟩ := il_tail_edges_l Z tail diag.order linear order line
+  obtain_dep ⟨E,ef,eread⟩ := fillₛ il_tail_edges_l via [diag.order]
   obtain_dep ⟨G',gf,gread⟩ := il_tail_pull_l Z ef diag.map_function
   have qAt u i c (ui : Rd_entry_d u i F) : Rd_entry_d u c Q' ↔ Rd_entry_d i c Q :=
     (qread u c).trans ⟨fun ⟨j,uj,jc⟩ => (il_tail_value_l tail.graph uj ui) ▸ jc,fun h => ⟨i,ui,h⟩⟩
@@ -187,7 +187,7 @@ theoremₛ il_tail_diagram_l {ω α T Q G k z β F}
       obtain_dep ⟨q,pq,qf⟩ := (gread p f).mp pf
       obtain_dep ⟨_,a,b,i,j,h,ai,bj,d⟩ := (eread p q).mp pq
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c h
-      exact_pack ⟨i,j,ai,bj,q,d,qf⟩
+      balance via []
     · rintro ⟨i,j,ui,vj,q,d,qf⟩
       obtain_dep ⟨p,c⟩ := (I).total u v
       have hu := (tail.graph.bound_l ui).1
@@ -208,15 +208,15 @@ theoremₛ il_tail_diagram_l {ω α T Q G k z β F}
     fun u v hv uv => (line u v).mpr ⟨tail.ordinal.transitive v hv u uv,hv,.inr uv⟩,qAt,gAt⟩
   · intro u
     refine ⟨fun hu => ?_,fun ⟨c,uc⟩ => ?_⟩
-    · obtain_dep ⟨i,iα,ui⟩ := tail.graph.2.1 u hu
+    · chaseₛ [tail.graph] at u as ⟨i,iα,ui⟩
       exact ((diag.model_domain i).mp iα).imp fun c h => (qAt u i c ui).mpr h
     · obtain_dep ⟨_,ui,_⟩ := (qread u c).mp uc
-      exact (tail.graph.bound_l ui).1
+      balance [tail.graph.bound_l]
+  · balance via [diag]
   · chaseₛ [diag]
-  · chaseₛ [diag]
-  · chaseₛ [diag]
-  · chaseₛ [diag]
-  · chaseₛ [diag]
+  · balance via [diag]
+  · balance via [diag]
+  · balance via [diag]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryTail

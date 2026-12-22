@@ -25,8 +25,7 @@ theoremₛ rdg_test_cut_l (tr : M.TransitiveSet T) (ap : Ra_cut_d A T P)
   have card : M.mem x C ↔ M.mem x D := ⟨cd.2 x xt,fun h => (cd.1 x h).2⟩
   simp only [Rdg_test_d,pred,card]
 
-theoremₛ rdg_table_cut_l (tr : M.TransitiveSet T)
-    (ap : Ra_cut_d A T P) (cd : Ra_cut_d C T Q) (sub : M.MemberSubset T X) (fn : Fn0_d D T f) :
+theoremₛ rdg_table_cut_l (tr ap) (cd : Ra_cut_d C T Q) (sub : M.MemberSubset T X) (fn : Fn0_d D T f) :
     Rdg_table_d ω D B R X f A C ↔ Rdg_table_d ω D B R T f P Q := by
   have law i a b c h : Rdg_eval_d X f A C i a b c h ↔ Rdg_eval_d T f P Q i a b c h := by
     constructor

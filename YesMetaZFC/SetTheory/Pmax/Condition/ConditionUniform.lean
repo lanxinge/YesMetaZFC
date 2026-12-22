@@ -25,7 +25,7 @@ theoremₛ co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) 
       exact ⟨p,tag,(spec p).mpr ⟨x,xA,y,(sat x y).mpr h,tag⟩⟩
   refine ⟨F,⟨?_,fun x hx => (total x hx).imp fun y h => ⟨h.1,(read x y).mpr ⟨hx,h.2⟩⟩,
     fun x hx y _ z _ xy xz => unique x hx y z ((read x y).mp xy).2 ((read x z).mp xz).2⟩,read⟩
-  chaseₛ
+  balance via []
 
 /-- 在给定序数枚举中取每个非空纤维的最小指标。全图由有界公式构造。 -/
 theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}
@@ -64,8 +64,8 @@ theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}
     obtain_dep ⟨xz,j,jν,jz,mj⟩ := (read x z).mp hz
     rcases ord.wellOrder.linear.compare i iν j jν with eq | ij | ji
     · exact bij.1.1.1.2 j y z ((K.1.eq_of_same_members i j eq) ▸ iy) jz
-    · exact (mj i ij y (bij.1.1.output_mem_of_pairMember iy) iy xy).elim
-    · exact (mi j ji z (bij.1.1.output_mem_of_pairMember jz) jz xz).elim)
+    · exact (mj i ij y (by chaseₛ) iy xy).elim
+    · exact (mi j ji z (by chaseₛ) jz xz).elim)
   refine ⟨F,fn,fun p pF => ?_⟩
   obtain_dep ⟨x,_,y,_,tag⟩ := fn.1 p pF
   obtain_dep ⟨q,tag',qR⟩ := ((read x y).mp ((spec x y).mp ⟨p,tag,pF⟩).2).1
@@ -84,8 +84,7 @@ theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
   obtain_dep ⟨s,os,sa⟩ := KP.ordinal_successor_l K (hk.1.mem aκ)
   obtain_dep ⟨f,ff⟩ := (hk.2 a (hk.1.mem aκ)).mp aκ
   let δ : Delta0BinarySchema 4 := {
-    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
-      (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (KP.succ0_m (.bound 1) .newest)))
+    code := closedₛ set! (s x z u R w) ⟪x = z ∧ s = u ∨ ∃ r ∈ w, ⌜rd_entry0_m⌝ₚ(x, r, R) ∧ ⌜KP.succ0_m⌝ₚ(s, r)⟫
     delta0 := deltaₛ .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..) (KP.succ0_delta_l ..))) }
   let ρ : Env M 4 := ⟨fun i => [a,z,f,ω].get i,fun _ => z⟩
   have read x y : δ.toBinarySchema.denote ρ x y ↔ (x = a ∧ y = z) ∨
@@ -98,9 +97,9 @@ theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
   obtain_dep ⟨g,gf,spec⟩ := co_bounded_graph_l K δ ρ (A := s) (B := ω) (by
     intro x xs
     rcases (sa x).mp xs with xa | eq
-    · obtain_dep ⟨n,nω,xn⟩ := ff.1.2.2 x xa
+    · chaseₛ [ff] at x as ⟨n,nω,xn⟩
       obtain_dep ⟨m,mn,mω⟩ := hw.1.2 n nω
-      exact ⟨m,mω,(read x m).mpr (.inr ⟨n,nω,xn,mn⟩)⟩
+      balance via []
     · exact ⟨z,zω,(read x z).mpr (.inl ⟨K.1.eq_of_same_members x a eq,rfl⟩)⟩) (by
     intro x _ y b hy hb
     rcases (read x y).mp hy with ⟨xa,rfl⟩ | ⟨n,_,xn,yn⟩ <;>
@@ -108,21 +107,21 @@ theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
     · rfl
     · exact (no x m xm xa).elim
     · exact (no x n xn xa').elim
-    · exact yn.eq K.1 ((ff.1.1.2 x m n xm xn) ▸ bm))
+    · balance [yn.eq])
   refine ⟨s,(hk.2 s os).mpr ⟨g,fn0_function_l K gf,fun x y b xb yb => ?_⟩,sa.predecessor_mem⟩
   rcases (read x b).mp ((spec x b).mp xb).2 with ⟨xa,bz⟩ | ⟨n,nω,xn,bn⟩ <;>
     rcases (read y b).mp ((spec y b).mp yb).2 with ⟨ya,bz'⟩ | ⟨m,_,ym,bm⟩
-  · exact xa.trans ya.symm
+  · balance [xa.trans]
   · exact (zero m (bz ▸ bm.predecessor_mem)).elim
   · exact (zero n (bz' ▸ bn.predecessor_mem)).elim
   · have ob := (hw.isOrdinal K).mem nω
-    exact ff.2 x y m ((bn.predecessor_eq K.1 ob bm) ▸ xn) ym
+    balance [ff.2, bn.predecessor_eq, K.1]
 
 /-- 将条件的类树分支用于其序数子集，得到原统一化模式。 -/
 theoremₛ co_branch_uniform_l (K) {κ} (lim : M.IsLimitOrdinal κ)
     (branch : Mb_branch_schema_d M κ) : Sc_uniform_schema_d M κ := by
   intro n φ ρ A sub total
-  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
+  let ψ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let η : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   have read x y : ψ.toBinarySchema.denote η x y ↔ x = y :=
     readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..

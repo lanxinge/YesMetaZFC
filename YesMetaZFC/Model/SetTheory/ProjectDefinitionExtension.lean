@@ -36,7 +36,7 @@ noncomputable def inclusion_l (arity : R → Nat) : Automation.RelationalTransla
   sort := id
   function f := nomatch f
   relation
-    | .membership => .rel (.inl .membership) (.cons (.fvar .here) (.cons (.fvar (.there .here)) .nil))
+    | .membership => .rel (.inl .membership) 𝒂ₘ(vₘ[.here] , vₘ[.there .here])
 
 attribute [local implicit_reducible] inclusion_l
 
@@ -128,7 +128,7 @@ private theoremₛ definition_true_l (D : Definitions arity)
   change (expand_l D M).relInterp (.inr r) ((free_arguments_l _).eval (templateEnv v)) ↔
     (lift_open_l (arity := arity) (template_l (D r))).satisfies (templateEnv v)
   rw [free_arguments_eval_l]
-  exact (lift_open_correct_l (expand_l D M) (template_l (D r)) v).symm
+  exact (fillₛ lift_open_correct_l .. (template_l (D r)) v).symm
 
 theoremₛ lift_true_l (D M)
     (s : Project.Sentence) : (lift_l arity s).TrueIn (expand_l D M) ↔ (fo_sentence s).TrueIn M := by

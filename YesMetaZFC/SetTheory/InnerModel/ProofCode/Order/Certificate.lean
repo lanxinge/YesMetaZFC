@@ -24,7 +24,7 @@ noncomputable def Po_step_d (T : M.Domain) (R : M.Domain → M.Domain → Prop) 
 
 noncomputable def po_node_s (k : Rd_sym) : Delta0BinarySchema 3 where
   -- 参数为 (高度,历史,集合界)；六个局部变量依次是左右两棵树的三个子码。
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
+  code := closedₛ Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
     Formula.existsMem (.bound 7) <| Formula.existsMem (.bound 8) <| Formula.existsMem (.bound 9) <|
       .conj (pc_node_m k (.bound 10) (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
         .conj (pc_node_m k (.bound 10) (.bound 6) (.bound 2) (.bound 1) .newest) <|
@@ -119,9 +119,9 @@ theoremₛ Po_cert_d.at_l {F T h c x} (hf : Po_cert_d F T) (hx : Pc_at_d F h c x
   obtain_dep ⟨r, hr, hx⟩ := hx
   obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hx
-  exact ⟨hn, hd, hy, ho, hs⟩
+  balance via []
 
-noncomputable def Po_rank_d (h c x : M.Domain) : Prop := ∃ T F, Po_cert_d F T ∧ Pc_at_d F h c x
+noncomputable defₛ Po_rank_d (h c x : M.Domain) : Prop := ∃ T F, Po_cert_d F T ∧ Pc_at_d F h c x
 
 noncomputable def po_rank_s : S1_binary 1 where
   matrix := {
@@ -129,7 +129,7 @@ noncomputable def po_rank_s : S1_binary 1 where
       (pc_at_m .newest (.bound 4) (.bound 3) (.bound 2)))
     delta0 := deltaₛ .existsMem _ (.conj (po_cert_delta_l ..) (pc_at_delta_l ..)) }
 
-theoremₛ po_rank_sat_l (hKP) (ρ : Env M 1) (c x : M.Domain) :
+theoremₛ po_rank_sat_l (hKP) (ρ : Env M 1) (c x) :
     po_rank_s.schema.denote ρ c x ↔ Po_rank_d (ρ.bound 0) c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, po_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, po_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -143,7 +143,7 @@ theoremₛ po_rank_formula_l (hKP) {n} (ρ) (h c x : Term n) :
     Formula.satisfies ρ (po_rank_m h c x) ↔ Po_rank_d (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
   rw [po_rank_m, binary_pred_sat_l, po_rank_sat_l hKP]
 
-noncomputable def Po_lt_d (c x : M.Domain) : Prop := ∃ h, Po_rank_d h c x
+noncomputable defₛ Po_lt_d (c x) : Prop := ∃ h, Po_rank_d h c x
 
 noncomputable def po_lt_s : S1_binary 0 where
   matrix := {

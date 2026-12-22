@@ -45,17 +45,17 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
       (fun e => (Z.1.eq_of_same_members x n e).symm ▸ nv)) hv
   have tags a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
     obtain_dep ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
-    obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))
+    chaseₛ [quot.projection.function, ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))] at t as ⟨x,_,tx⟩
     balance [di_stage_exists_l] via [(row a x).mpr ⟨ha,t,ht,tx⟩]
   obtain_dep ⟨d₀,A,R₀,s₀⟩ := tags n hn
   obtain_dep ⟨d₁,A',R₁,s₁⟩ := tags m hm
   obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
     iter n m d₀ A R₀ d₁ A' R₁ ms s₀ s₁
   have tailIn : ∃ x, M.mem x W := by
-    chaseₛ
+    balance via []
   obtain_dep ⟨dW,cW⟩ := (I).total W R
   have mW : Smem_d I dW W R := ⟨⟨cW,tailIn,limit.graph,limit.bounded⟩,mem⟩
-  obtain_dep ⟨l,el,ls⟩ := di_elementary_limit_l Z hw sys limit elem s₀ mW.1
+  obtain_dep ⟨l,el,ls⟩ := fillₛ di_elementary_limit_l via [s₀, mW.1]
   obtain_dep ⟨b,bb,eb,comm⟩ := nm_stage_iso_l Z hw sys limit s₀ mx.1 ij
     (fun x y v w xv yw => ((mx.2 x y).trans
       ((and_iff_right (ij.1.input_mem_of_pairMember xv)).trans
@@ -66,7 +66,7 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
   obtain_dep ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
   obtain_dep rfl := ((fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
     (fun x hx => by
-      obtain_dep ⟨v,_,xv⟩ := eb₂.1.1.2.2 x hx
+      chaseₛ [eb₂.1] at x as ⟨v,_,xv⟩
       obtain_dep ⟨_,z,xz,zv⟩ := (bs x v).mp xv
       exact ⟨v,xv,comm x z v xz ((ls z v).mp zv).2⟩)).symm
   obtain_dep ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
@@ -134,12 +134,12 @@ theoremₛ nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁
     Nm_tail_next_d Z ω κ ℓ U d₀ Y c X R d Y₁ π k μ := by
   obtain_dep ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
     succ,hm,s₀,s₁,bh,bh',m₂,t₂,ej₂,kD,uU,normal,arr⟩ :=
-    nm_first_next_l Z hw lim xκ src₀ t₀ dst ty first chart
+    (fillₛ nm_first_next_l via [])
   obtain_dep rfl := first.1.1.1.2 κ D k₁ kD κk
   obtain_dep rfl := first.1.1.1.2 U u μ₁ uU Uu
-  have ord := first.ordinal_l Z hw t₀ ty src₀ dst κk oκ
+  haveₛ ord := first.ordinal_l via [dst, κk]
   obtain_dep ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ :=
-    nm_tail_copy_l Z hw tx ty t₂ src dst m₂ ret ej₂ kk uu ord th cl normal
+    (fillₛ nm_tail_copy_l via [])
   exact_pack ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,
     frame,succ,hm,s₀,s₁,bh,bh',arr,m₂,t₂,ej₂,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read⟩
 

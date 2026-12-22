@@ -16,13 +16,13 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Proje
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable defₛ schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Project.BinarySchema parameters.length where
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: setSort :: parameters)
     (d := parameters.length + 2) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
-theoremₛ schema_correct (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters)
+theoremₛ schema_correct (hℳ : Theory.Models ℳ theory) ..
+    (body) (args : Values ℳ.Carrier parameters)
     (input output default : Carrier ℳ) :
     (schema body).denote (parameterEnv args default) input output ↔ body.satisfies (templateEnv (.cons output (.cons input args))) := by
   change ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (schema body).code (((parameterEnv args default).push input).push output).bound ↔ _

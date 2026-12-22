@@ -57,7 +57,7 @@ theoremₛ dr_parameters_l {ω B S x} (hw : M.IsOmega ω)
     (functions : ∀ y, M.mem y B → Fn0_d ω ω y) (tc : Tc_d B S) (hx : La_d S x) :
     ∃ n s p q, M.mem n ω ∧ Fn0_d n B s ∧ KPair_d M p B s ∧
       M.IsOrdinal q ∧ Ob_eval_d I q p x := by
-  have base := hp_function_family_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) functions
+  haveₛ base := hp_function_family_l via [hw.isOrdinal (ZF.modelsKP hZF)]
   have defined := ha_oa_l (la_hereditary_l hZF (ha_tc_closed_l hZF base tc) hx)
   obtain_dep ⟨n,s,p,hn,seq,pair,code⟩ := (op_statement_l hZF hw).mp defined
   balance [ob_code_l, fn0_of_function_l, od_eval_ordinal_l] via [(ob_code_l I hZF).mp code]
@@ -79,7 +79,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 variable (J : kpair_convention_l.Interpretation M) in
 set_predicate Fr_read_d / fr_read_m (ω B n r s) in M using J :=
-  ⟪Fn0_d(n, B, s) ∧ (∀ i, ∀ x, Formula.satisfies_orderedPairMem_iff(i, x, s) → ∀ j, ∀ v,
+  ⟪Fn0_d(n, B, s) ∧ (∀ i x, Formula.satisfies_orderedPairMem_iff(i, x, s) → ∀ j v,
     (Formula.satisfies_orderedPairMem_iff(j, v, x) ↔ j ∈ ω ∧ (∃ k, oc_pair_sat_l(i, j, k) ∧
     Formula.satisfies_orderedPairMem_iff(k, v, r))))⟫
 
@@ -90,13 +90,13 @@ theoremₛ fr_read_unique_l (hKP : M.Models KP) {ω B n r s t}
   have ft := fn0_function_l hKP right.1
   have sub {s t} (a : Fr_read_d (kp_pair_l hKP) ω B n r s) (b : Fr_read_d (kp_pair_l hKP) ω B n r t)
       i x (ix : M.PairMember (kp_pair_l hKP) i x s) : M.PairMember (kp_pair_l hKP) i x t := by
-    obtain_dep ⟨y,hy,iy⟩ := b.1.2.1 i (a.1.bound_l ix).1
+    chaseₛ [b.1, (a.1.bound_l ix).1] at i as ⟨y,hy,iy⟩
     have fx := fn0_function_l hKP (functions x (a.1.bound_l ix).2)
     have fy := fn0_function_l hKP (functions y hy)
     have eq : x = y := fx.1.1.eq_of_pairMember_iff hKP.1 fy.1.1
       (fun j v => (a.2 i x ix j v).trans (b.2 i y iy j v).symm)
     exact eq.symm ▸ iy
-  exact fs.1.1.eq_of_pairMember_iff hKP.1 ft.1.1 (fun i x => ⟨sub left right i x,sub right left i x⟩)
+  balance [fs.1.1.eq_of_pairMember_iff]
 
 include hZF
 
@@ -131,8 +131,8 @@ theoremₛ fr_encode_l {ω B n s} (hw : M.IsOmega ω) (hn : M.mem n ω)
     classical
     by_cases h : active k
     · obtain_dep ⟨i,hi,j,hj,code⟩ := h
-      obtain_dep ⟨x,hx,ix⟩ := seq.2.1 i hi
-      obtain_dep ⟨v,_,jv⟩ := (functions x hx).2.1 j hj
+      chaseₛ [seq] at i as ⟨x,hx,ix⟩
+      chaseₛ [(functions x hx)] at j as ⟨v,_,jv⟩
       exact ⟨v,(Or.inl ⟨i,hi,j,hj,x,ix,code,jv⟩)⟩
     · exact ⟨z,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
@@ -147,7 +147,7 @@ theoremₛ fr_encode_l {ω B n s} (hw : M.IsOmega ω) (hn : M.mem n ω)
   case bound =>
     intro k v _ hv
     rcases hv with ⟨_,_,j,_,x,ix,_,jv⟩ | ⟨_,rfl⟩
-    · exact ((functions x (seq.bound_l ix).2).bound_l jv).2
+    · chaseₛ
     · exact hz
   refine ⟨r,by balance [fn0_of_function_l] ,seq,fun i x ix j v => ?_⟩
   have hi := (seq.bound_l ix).1
@@ -168,13 +168,13 @@ theoremₛ lr_real_parameter_l {ω B S x} (space : Baire_d I ω B)
     (tc : Tc_d B S) (hx : La_d S x) :
     ∃ a p q, M.mem a B ∧ Bc_binary_d ω a ∧ KPair_d M p B a ∧ M.IsOrdinal q ∧ Ob_eval_d I q p x := by
   have functions y (hy : M.mem y B) := fn0_of_function_l (ZF.modelsKP hZF) ((space.2 y).mp hy)
-  obtain_dep ⟨n,s,p,q,hn,seq,pair,_,value⟩ := dr_parameters_l hZF space.1 functions tc hx
-  obtain_dep ⟨a,real,read⟩ := fr_encode_l hZF space.1 hn functions seq
+  obtain_dep ⟨n,s,p,q,hn,seq,pair,_,value⟩ := fillₛ dr_parameters_l via [space.1]
+  obtain_dep ⟨a,real,read⟩ := fillₛ fr_encode_l via [space.1]
   obtain_dep ⟨a₀,binary,decoded⟩ := bc_encode_l hZF space.1 real
-  obtain_dep ⟨b,pair'⟩ := (kp_pair_l (ZF.modelsKP hZF)).total B a₀
+  obtain_dep ⟨b,pair'⟩ := I.total B a₀
   obtain_dep ⟨base,bitParam⟩ := ob_pair_components_l hZF b (ob_parameter_l hZF b) pair'
   have param : Ob_d b a := by balance [ob_trans_l, bc_read_ob_l, space.1]
-  let φ : UnarySchema 4 := { code := closedₛ fr_read_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ set! (s ω B n r) ⟪⌜fr_read_m⌝ₚ(ω, B, n, r, s)⟫ }
   let ρ : Env M 4 := ⟨fun i => [ω,B,n,a].get i,fun _ => a⟩
   have hs : Ob_d b s := ob_closed_l hZF b φ ρ
     (Fin.cases (ob_ordinal_l hZF b (space.1.isOrdinal (ZF.modelsKP hZF)))
@@ -185,7 +185,7 @@ theoremₛ lr_real_parameter_l {ω B S x} (space : Baire_d I ω B)
       exact (fr_read_sat_l I hZF.1 (ρ.push t) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans
         ⟨fun h => fr_read_unique_l (ZF.modelsKP hZF) functions h read,fun eq => eq.symm ▸ read⟩)
   have old : Ob_d p x := (ob_code_l I hZF).mpr ⟨q,value⟩
-  obtain_dep ⟨c,code⟩ := (ob_code_l I hZF).mp (ob_trans_l hZF (ob_pair_l hZF b base hs pair) old)
+  obtain_dep ⟨c,code⟩ := (ob_code_l I hZF).mp (ob_trans_l hZF (fillₛ ob_pair_l via []) old)
   exact_pack ⟨a₀,b,c,(space.2 a₀).mpr (fn0_function_l (ZF.modelsKP hZF) binary.1),binary,pair',
     code.elim (fun _ h => od_eval_ordinal_l I hZF h.1),code⟩
 
@@ -202,7 +202,7 @@ theoremₛ la_real_self_l .. (hw tc)
   have full (a : D.Domain) y : M.mem y a.val ↔ ∃ b : D.Domain, D.mem b a ∧ b.val = y :=
     ⟨fun h => ⟨⟨y,la_transitive_l S (ZF.models_kpi_l hZF) tc.1 a.property h⟩,h,rfl⟩,
       fun ⟨_,h,eq⟩ => eq ▸ h⟩
-  obtain_dep ⟨w,b,ew,eq,space⟩ := la_reals_l S hZF hw tc reals
+  obtain_dep ⟨w,b,ew,eq,space⟩ := fillₛ la_reals_l via []
   have nativeTc : Tc_d b s := by
     refine ⟨fun a ha y hy => tc.1 a.val ha y.val hy,?_,?_⟩
     · change M.mem b.val S
@@ -228,9 +228,9 @@ theoremₛ lr_internal_parameter_l {ω B S} (seed : Lr_seed_d hZF ω B S)
   obtain_dep ⟨w,b,s,ew,eq,_,native,self⟩ := la_real_self_l hZF seed.1.1 seed.2
     (fun x _ => (Iff.intro (fn0_function_l (ZF.modelsKP hZF)) (fn0_of_function_l (ZF.modelsKP hZF))).trans (seed.1.2 x).symm)
   obtain_dep ⟨a,p,q,real,binary,pair,ordinal,code⟩ := lr_real_parameter_l hD native.1 native.2 (self x)
-  let ρ : Env (la_model_l S (ZF.models_kpi_l hZF)) 2 := ⟨Fin.cases w (fun _ => a),fun _ => w⟩
+  let ρ := envₛ[w, a]
   have raw := (bc_binary_sat_l hZF.1 _ _ _).mp
-    ((la_model_delta_l S (ZF.models_kpi_l hZF) seed.2.1 (bc_binary_delta_l (.bound 0) (.bound 1)) ρ).mp
+    ((fillₛ la_model_delta_l .. seed.2.1 (bc_binary_delta_l (.bound 0) (.bound 1)) ρ).mp
       ((bc_binary_sat_l hD.1 ρ (.bound 0) (.bound 1)).mpr binary))
   change Bc_binary_d w.val a.val at raw
   exact_pack ⟨b,a,p,q,eq,real,ew ▸ raw,pair,ordinal,code⟩
@@ -289,7 +289,7 @@ theoremₛ lr_payoff_presentation_l {ω B S} (seed : Lr_seed_d hZF ω B S)
       fun ⟨_,h,e⟩ => e ▸ h⟩
   let δ : Env D 1 := ⟨fun _ => q,fun _ => q⟩
   have oq₀ := (KP.ord0_sat_l (ZF.modelsKP hD) δ (.bound 0)).mpr ordinal
-  have oq₁ := (la_model_delta_l S (ZF.models_kpi_l hZF) seed.2.1 (KP.ord0_delta_l (.bound 0)) δ).mp oq₀
+  have oq₁ := (fillₛ la_model_delta_l .. seed.2.1 (KP.ord0_delta_l (.bound 0)) δ).mp oq₀
   have oq := (KP.ord0_sat_l (ZF.modelsKP hZF)
     (image_env_l (M := D) (N := M) Subtype.val δ) (.bound 0)).mp oq₁
   have haB : M.mem a.val B := eq ▸ (show M.mem a.val b.val from real)
@@ -305,11 +305,10 @@ theoremₛ lr_payoff_presentation_l {ω B S} (seed : Lr_seed_d hZF ω B S)
       ⟨b,hb⟩ lr_payoff_m lr_payoff_closed_l closed ρ params
     have out := st_image_l (M := D) (N := M) Subtype.val inj full U lr_payoff_m lr_payoff_closed_l ρ.bound
     have result := (lr_payoff_sat_l hD (y := y') pair code).symm.trans (reflect.trans out)
-    have values : (fun i => (ρ.bound i).val) = (fun i => [B,a.val,q.val,y].get i) :=
-      funext (Fin.cases eq (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+    have values : (fun i => (ρ.bound i).val) = (fun i => [B,a.val,q.val,y].get i) := by rowₛ
     rw [values] at result
     exact result
-  exact ⟨fun h => ⟨sub y h,(point (sub y h)).mp h⟩,fun h => (point h.1).mpr h.2⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -339,7 +338,7 @@ theoremₛ jp_member_delta_l {d} (φ : Formula 1 4) (U B a q y : Term d) : (jp_m
     (hq : q.freeSupport = []) (hy : y.freeSupport = []) : (jp_member_m φ U B a q y).FreeClosed := by
   balance [jp_member_m_freeClosed]
 
-noncomputable def Jp_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (S B a c A : M.Domain) : Prop :=
+noncomputable defₛ Jp_d (J : kpair_convention_l.Interpretation M) (φ) (S B a c A : M.Domain) : Prop :=
   ∃ γ q U, Oc_pair_d J γ q c ∧ Ja_d S γ U ∧ M.mem B U ∧ M.mem a U ∧ M.mem q U ∧
     ∀ y, M.mem y A ↔ M.mem y B ∧ St_d U φ (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases y Fin.elim0))))
 
@@ -351,7 +350,7 @@ set_predicate existing Jp_d / jp_m (S B a c A) in M using J, hKP, hKP.1, φ, hc 
 @[simp] theoremₛ jp_closed_l .. (φ hc) (S B a c A : Term d)
     (hS : S.freeSupport = []) (hB ha)
     (hc' : c.freeSupport = []) (hA : A.freeSupport = []) : (jp_m φ S B a c A).FreeClosed := by
-  simp -implicitDefEqProofs [jp_m,Definitional.Formula.FreeClosed,hS,hB,ha,hc',hA,hc]
+  closedₛ [jp_m, hS, hB, ha, hc', hA, hc]
 
 theoremₛ Jp_d.ordinal_l {φ S B a c A} (h : Jp_d I φ S B a c A) : M.IsOrdinal c := by
   obtain_dep ⟨_,_,_,code,_⟩ := h
@@ -373,9 +372,8 @@ theoremₛ jp_presentation_l {ω B S} (seed : Lr_seed_d hZF ω B S)
   obtain_dep ⟨c,code⟩ := oc_pair_exists_l I hZF layer.1 ordinal
   refine_pack ⟨a,c,real,binary,γ,q,U,code,layer,base,param,index,fun y => ?_⟩
   have params : (fun i : Fin 4 => [B,a,q,y].get i) =
-      Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases y Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  exact (members y).trans (and_congr_right fun _ => iff_of_eq (congrArg (St_d U lr_payoff_m) params))
+      Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases y Fin.elim0))) := by rowₛ
+  balance [members]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -391,10 +389,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def ja_cert_m {d} (S D H W : Term d) : Formula 1 d := rc_cert_m ja_op_s (fun _ => S) D H W
+noncomputable defₛ ja_cert_m {d} (S D H W : Term d) : Formula 1 d := rc_cert_m ja_op_s (fun _ => S) D H W
 derive_free_closed ja_cert_m
 
-theoremₛ ja_cert_delta_l {d} (S D H W : Term d) : (ja_cert_m S D H W).IsDelta0 := rc_cert_delta_l ..
+theoremₛ ja_cert_delta_l .. (S D H W) : (ja_cert_m S D H W).IsDelta0 := rc_cert_delta_l ..
 
 theoremₛ ja_cert_sat_l (hE : Extensional M) .. (ρ : Env M d) (S D H W) :
     Formula.satisfies ρ (ja_cert_m S D H W) ↔
@@ -420,7 +418,7 @@ set_predicate Jp_value_d / jp_value_m (B a q Y A) in M using φ, hc :=
 @[simp] theoremₛ jp_value_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (B a q Y A : Term d)
     (hb : B.freeSupport = []) (ha : a.freeSupport = []) (hq : q.freeSupport = [])
     (hy : Y.freeSupport = []) (hA : A.freeSupport = []) : (jp_value_m φ B a q Y A).FreeClosed := by
-  simp -implicitDefEqProofs [jp_value_m,Definitional.Formula.FreeClosed,hb,ha,hq,hy,hA,hc]
+  closedₛ [jp_value_m, hb, ha, hq, hy, hA, hc]
 
 theoremₛ jp_value_delta_l .. (φ B a q Y A) : (jp_value_m φ B a q Y A).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (jp_member_delta_l ..)))
@@ -459,7 +457,7 @@ theoremₛ ja_initial_certificate_l (hM : M.Models KPi) (S t : M.Domain) :
     ∃ D H W, Rc_cert_d ja_op_s (ja_env_l S) D H W ∧ M.mem t D := by
   obtain_dep ⟨Y,value⟩ := ja_value_exists_l S hM t
   obtain_dep ⟨W,D,H,cert,ht,_⟩ := (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ja_op_s (ja_env_l S) t Y).mp value
-  exact ⟨D,H,W,cert,ht⟩
+  balance via []
 
 theoremₛ jp_local_iff_l {φ} {S B a c A t X η K D H W}
     (square : Oc_square_d t X η K) (cert : Rc_cert_d ja_op_s (ja_env_l S) D H W)
@@ -471,7 +469,7 @@ theoremₛ jp_local_iff_l {φ} {S B a c A t X η K D H W}
     obtain_dep ⟨γ',hγ,q',hq,pair'⟩ := square.2.1.1 p hp
     obtain ⟨eγ,eq⟩ := kpair_injective_l M pair' pair
     subst γ' q'
-    obtain_dep ⟨Z,hZ,γZ⟩ := cert.function.2.1 γ (cert.hereditary t ht γ hγ)
+    chaseₛ [cert.function, (cert.hereditary t ht γ hγ)] at γ as ⟨Z,hZ,γZ⟩
     have value : Ja_value_d S γ Z := (rc_value_sat_l hZF.1 ..).mpr (cert.value_l γZ)
     have same := ja_value_unique_l S (ZF.models_kpi_l hZF) value layer.2
     subst Z
@@ -497,21 +495,20 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Jp_bad_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4)
+noncomputable defₛ Jp_bad_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4)
     (ω S B T a c : M.Domain) : Prop := ∃ A, Jp_d J φ S B a c A ∧ ¬ Det_d J ω B T A
 
 variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
 set_predicate existing Jp_bad_d / jp_bad_m (ω S B T a c) in M using J, hKP, hKP.1, φ, hc :=
   ⟪∃ A, jp_sat_l(S, B, a, c, A) ∧ ¬ det_sat_l(ω, B, T, A)⟫
 
-@[simp] theoremₛ jp_bad_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ω S B T a c : Term d)
+@[simp] theoremₛ jp_bad_closed_l {d} (φ) (hc : φ.FreeClosed) (ω S B T a c : Term d)
     (hw : ω.freeSupport = []) (hs : S.freeSupport = []) (hb : B.freeSupport = [])
     (ht : T.freeSupport = []) (ha : a.freeSupport = []) (hc' : c.freeSupport = []) :
     (jp_bad_m φ ω S B T a c).FreeClosed := by
   simp -implicitDefEqProofs [jp_bad_m,Definitional.Formula.FreeClosed,hw,hs,hb,ht,ha,hc',hc]
 
-noncomputable def Jp_min_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4)
-    (ω S B T a c : M.Domain) : Prop := Jp_bad_d J φ ω S B T a c ∧
+noncomputable defₛ Jp_min_d (J φ ω S B T a c) : Prop := Jp_bad_d J φ ω S B T a c ∧
       ∀ d, M.mem d c → ¬ Jp_bad_d J φ ω S B T a d
 
 variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
@@ -529,7 +526,7 @@ theoremₛ jp_min_l {φ} (hc) {ω S B T a c}
   let ψ : UnarySchema 5 := {
     code := closedₛ[jp_bad_closed_l φ hc _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] jp_bad_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
   have sat d : ψ.denote ρ d ↔ Jp_bad_d I φ ω S B T a d := readₛ jp_bad_sat_l I (ZF.modelsKP hZF) φ hc ..
-  obtain_dep ⟨d,_,yes,least⟩ := ZF.ordinal_min_l hZF ψ ρ ordinal ((sat c).mpr bad)
+  obtain_dep ⟨d,_,yes,least⟩ := fillₛ ZF.ordinal_min_l via [(sat c).mpr bad]
   exact ⟨d,(sat d).mp yes,fun e he h => least e he ((sat e).mpr h)⟩
 
 theoremₛ Jp_min_d.unique_l {φ ω S B T a c d}
@@ -595,7 +592,7 @@ theoremₛ jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Doma
     intro d _
     classical
     by_cases h : ∃ A, Jp_d I φ S B a d A
-    · obtain_dep ⟨A,hA⟩ := h
+    · obtainₛ A from h
       exact ⟨A,(Or.inl hA)⟩
     · exact ⟨e,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
@@ -609,7 +606,7 @@ theoremₛ jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Doma
     intro d A _ hA
     apply (power A).mpr
     rcases hA with ⟨_,_,_,_,_,_,_,_,members⟩ | ⟨_,rfl⟩
-    · exact fun y hy => ((members y).mp hy).1
+    · balance via []
     · exact fun y hy => (empty y hy).elim
   refine_pack ⟨P,F,power,by balance [fn0_of_function_l] ,
     fun d hd A hA => (edges d A).mpr ⟨hd,(Or.inl hA)⟩,?_⟩
@@ -632,7 +629,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Jm_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (B a c : M.Domain) : Prop :=
+noncomputable defₛ Jm_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (B a c : M.Domain) : Prop :=
   M.mem a B ∧ ∃ ω S T, Baire_d J ω B ∧ Tc_d B S ∧ Fseq_space_d J ω ω T ∧ Jp_min_d J φ ω S B T a c
 
 variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
@@ -643,7 +640,7 @@ set_predicate existing Jm_d / jm_m (B a c) bound in M using J, hKP, hKP.1, φ, h
 theoremₛ jm_closed_l {φ} (hc : φ.FreeClosed) : (jm_m φ).FreeClosed :=
   jm_m_freeClosed φ hc
 
-theoremₛ jm_sat_l (φ : Formula 1 4) (hc) (ρ : Env M 3) :
+theoremₛ jm_sat_l (φ hc) (ρ : Env M 3) :
     Formula.satisfies ρ (jm_m φ) ↔ Jm_d I φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) := by
   balance [jm_read_l, ZF.modelsKP]
 
@@ -661,13 +658,13 @@ theoremₛ Jm_d.unique_l {φ B a c d} (left : Jm_d I φ B a c) (right : Jm_d I �
   subst V
   balance [least.unique_l]
 
-noncomputable def Dm_min_d (φ : Formula 1 4) (B a c : M.Domain) : Prop :=
+noncomputable defₛ Dm_min_d (φ B a c) : Prop :=
   ∃ S, ∃ tc : Tc_d B S,
     let D := la_model_l S (ZF.models_kpi_l hZF)
     let hD := la_model_zf_l S hZF tc.1
     ∃ b x q : D.Domain, b.val = B ∧ x.val = a ∧ q.val = c ∧ Jm_d (kp_pair_l (ZF.modelsKP hD)) φ b x q
 
-noncomputable def dm_min_m (φ : Formula 1 4) : Formula 1 3 := .existsE
+noncomputable defₛ dm_min_m (φ) : Formula 1 3 := .existsE
   (.conj (tc_m (.bound 1) .newest) (.conj (la_m .newest (.bound 2))
     (.conj (la_m .newest (.bound 3)) (la_rel_m (jm_m φ) .newest (fun i => .bound i.succ)))))
 
@@ -689,15 +686,14 @@ theoremₛ dm_min_sat_l (φ hc ρ) :
     let η : Env D 3 := ⟨fun i => [b,a,c].get i,fun _ => b⟩
     refine_pack ⟨S,tc,b,a,c,rfl,rfl,rfl,(jm_sat_l hD φ hc η).mp ?_⟩
     exact (la_rel_sat_l (ZF.models_kpi_l hZF) S tc.1 (jm_m φ) (jm_closed_l hc) η (ρ.push S) .newest
-      (fun i => .bound i.succ) rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp truth
+      (fun i => .bound i.succ) rfl (by rowₛ)).mp truth
   · rintro ⟨S,tc,b,a,c,eb,ea,ec,least⟩
     let D := la_model_l S (ZF.models_kpi_l hZF)
     have hD : D.Models ZF := la_model_zf_l S hZF tc.1
     let η : Env D 3 := ⟨fun i => [b,a,c].get i,fun _ => b⟩
     exact ⟨S,tc,(show La_d S (ρ.bound 1) from ea ▸ a.property),(show La_d S (ρ.bound 2) from ec ▸ c.property),
       (la_rel_sat_l (ZF.models_kpi_l hZF) S tc.1 (jm_m φ) (jm_closed_l hc) η (ρ.push S) .newest
-        (fun i => .bound i.succ) rfl
-        (Fin.cases eb.symm (Fin.cases ea.symm (Fin.cases ec.symm (fun i => Fin.elim0 i))))).mpr
+        (fun i => .bound i.succ) rfl (by rowₛ)).mpr
         ((jm_sat_l hD φ hc η).mpr least)⟩
 
 /-- 固定实际种子后，原外层公式准确读取该派生模型中的同一个代码参数。 -/
@@ -721,7 +717,7 @@ theoremₛ Dm_min_d.ordinal_l {φ B a c} (h : Dm_min_d hZF φ B a c) : M.IsOrdin
   let ρ : Env (la_model_l S (ZF.models_kpi_l hZF)) 1 := ⟨fun _ => q,fun _ => q⟩
   have native := (KP.ord0_sat_l (ZF.modelsKP hD) ρ .newest).mpr (least.ordinal_l hD)
   have raw := (KP.ord0_sat_l (ZF.modelsKP hZF) _ .newest).mp
-    ((la_model_delta_l S (ZF.models_kpi_l hZF) tc.1 (KP.ord0_delta_l .newest) ρ).mp native)
+    ((fillₛ la_model_delta_l .. tc.1 (KP.ord0_delta_l .newest) ρ).mp native)
   exact eq ▸ raw
 
 theoremₛ Dm_min_d.real_l {φ B a c} (h : Dm_min_d hZF φ B a c) : M.mem a B := by

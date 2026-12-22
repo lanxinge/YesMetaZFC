@@ -42,7 +42,7 @@ set_predicate Sp_capture_d / sp_capture_m (κ A Y) in M :=
   ⟪∃ B b, B ∈ A ∧ B ∈ Y ∧ (∀ x, x ∈ b ↔ x ∈ Y ∧ x ∈ κ) ∧ b ∈ B⟫
 
 /-- 固定核心 `W = V_{κ+ω}`。 -/
-noncomputable def Sp_core_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω κ W : M.Domain) : Prop :=
+noncomputable defₛ Sp_core_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω κ W : M.Domain) : Prop :=
   ∃ ℓ, M.IsOrdinalAddition I ℓ κ ω ∧ V_d I ℓ W
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) in
@@ -58,7 +58,7 @@ set_predicate Sp_hull_ext_d / sp_hull_ext_m (ω κ c W R A X Y) in M using I :=
     (sp_hull_ext_m (𝒞 := 𝒞) ω κ c W R A X Y).FreeClosed := by balance [sp_hull_ext_m_freeClosed]
 
 /-- 核心 `W = V_{κ+ω}` 上的半适当性：俱乐部多含 `A` 的可数壳均可保 `κ`-迹扩张捕获 `A`。 -/
-noncomputable def Sp_semiproper_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω κ A : M.Domain) : Prop :=
+noncomputable defₛ Sp_semiproper_d .. (I) (ω κ A : M.Domain) : Prop :=
   ∀ ℓ W c R, M.IsOrdinalAddition I ℓ κ ω → V_d I ℓ W → Smem_d I c W R → M.mem A W →
     ∃ C, Cc_club_d I ω W C ∧ ∀ X, M.mem X C → M.mem A X → ∃ Y, Sp_hull_ext_d I ω κ c W R A X Y
 
@@ -76,7 +76,7 @@ theoremₛ sp_core_exists_l (hZFC : M.Models ZFC) {ω κ}
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   have hκℓ : M.mem κ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr
     (Or.inr ⟨e, heω, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
-  obtain_dep ⟨W, hW⟩ := ZF.v_exists_l I hZF hLim.1
+  obtainₛ W from ZF.v_exists_l I hZF hLim.1
   obtain_dep ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF ⟨κ, ZF.v_ordinal_mem_l I hZF hW hκℓ⟩
   exact_pack ⟨ℓ, W, c, R, hAdd, hLim, hκℓ, hW, hm, hr⟩
 
@@ -93,7 +93,7 @@ private theoremₛ sp_v_two_step_kpair_l (hZF : M.Models ZF) {I : kpair_conventi
     ((hpt z).mp hz).elim (fun e => e ▸ ht₁V₁) (fun e => e ▸ ht₂V₁)⟩
 
 /-- 若 `A ⊆ 𝒫(κ)`，则 `A` 必落入核心 `W = V_{κ+ω}`。 -/
-theoremₛ sp_pow_sub_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W A}
+theoremₛ sp_pow_sub_core_mem_l (hZF) {ω κ ℓ W A}
     (hω hκ)
     (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) ℓ κ ω)
     (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ W)
@@ -103,9 +103,9 @@ theoremₛ sp_pow_sub_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W A}
   obtain_dep ⟨n₀, hn₀, hn₀ω⟩ := hω.1.1
   obtain_dep ⟨n₁, hn₁, hn₁ω⟩ := hω.1.2 n₀ hn₀ω
   obtain_dep ⟨n₂, hn₂, hn₂ω⟩ := hω.1.2 n₁ hn₁ω
-  obtain ⟨s₀, hs₀⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₀ hn₀ω)
-  obtain ⟨s₁, hs₁⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₁ hn₁ω)
-  obtain ⟨s₂, hs₂⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₂ hn₂ω)
+  obtainₛ s₀ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₀ hn₀ω)
+  obtainₛ s₁ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₁ hn₁ω)
+  obtainₛ s₂ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₂ hn₂ω)
   have hs₀κ : s₀ = κ := (ZF.ordinalAddition_zero_iff hZF I hn₀).mp hs₀.1
   subst hs₀κ
   have h01 : M.mem s₀ s₁ := (ZF.ordinalAddition_mem_iff hZF I (hω.members_areOrdinals hKP n₁ hn₁ω) hs₁.1).mpr
@@ -117,9 +117,9 @@ theoremₛ sp_pow_sub_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W A}
   have hLim := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hκ).limit_value (hω.isLimitOrdinal hKP) hAdd
   have h1ℓ := hLim.1.transitive s₂ h2ℓ s₁ h12
   have h0ℓ := hLim.1.transitive s₁ h1ℓ s₀ h01
-  obtain ⟨V₀, hV₀⟩ := ZF.v_exists_l I hZF (hLim.1.mem h0ℓ)
-  obtain ⟨V₁, hV₁⟩ := ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
-  obtain ⟨V₂, hV₂⟩ := ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
+  obtainₛ V₀ from ZF.v_exists_l I hZF (hLim.1.mem h0ℓ)
+  obtainₛ V₁ from ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
+  obtainₛ V₂ from ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
   have hAV₂ : M.mem A V₂ := (ZF.v_unfold_l I hZF hV₂ A).mpr ⟨s₁, V₁, h12, hV₁, fun B hBA =>
     (ZF.v_unfold_l I hZF hV₁ B).mpr ⟨s₀, V₀, h01, hV₀, fun x hxB =>
       ZF.v_ordinal_mem_l I hZF hV₀ (hA B hBA x hxB)⟩⟩
@@ -143,7 +143,7 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
       obtain_dep ⟨σ, hσ, _⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP e heω)
       have hσκ : σ = κ := (ZF.ordinalAddition_zero_iff hZF I he).mp hσ
       subst hσκ
-      obtain ⟨Vκ, hVκ⟩ := ZF.v_exists_l I hZF hκ
+      obtainₛ Vκ from ZF.v_exists_l I hZF hκ
       have hσℓ : M.mem σ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨e, heω, hσ⟩)
       exact_pack ⟨e, σ, Vκ, heω, hσ, hσℓ, hVκ, by balance [ZF.v_mono_l, hκ.transitive.memberSubset]⟩
     · balance via []
@@ -188,14 +188,14 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
     (fun k hk ih j hjk => (hφ j).mpr (by
       obtain_dep ⟨m₁, σ₁, V₁, hm₁, hAdd₁, hσ₁ℓ, hV₁, hy₁, hAll₁⟩ := (hφ k).mp ih
       by_cases hkn : M.mem k n
-      · obtain_dep ⟨x, hxW, hkx⟩ := hs.2.2 k hkn
+      · chaseₛ [hs] at k as ⟨x, hxW, hkx⟩
         obtain_dep ⟨m₂, σ₂, V₂, hm₂, hAdd₂, hσ₂ℓ, hV₂, hx₂⟩ := in_step x hxW
-        obtain_dep ⟨m, σ, V, hm, hAdd', hσℓ, hV, h1V, h2V⟩ := step_max m₁ m₂ σ₁ σ₂ V₁ V₂ hm₁ hm₂ hAdd₁ hAdd₂ hσ₁ℓ hσ₂ℓ hV₁ hV₂
+        obtain_dep ⟨m, σ, V, hm, hAdd', hσℓ, hV, h1V, h2V⟩ := fillₛ step_max .. hm₁ hm₂ hAdd₁ hAdd₂ hσ₁ℓ hσ₂ℓ hV₁ hV₂
         refine_pack ⟨m, σ, V, hm, hAdd', hσℓ, hV, h1V y hy₁, fun i hij hin => ?_⟩
         rcases (hjk i).mp hij with hik | hiEq
-        · chaseₛ
+        · balance via []
         · have hiEq' : i = k := hZF.1.eq_of_same_members i k hiEq
-          chaseₛ
+          balance via []
       · refine_pack ⟨m₁, σ₁, V₁, hm₁, hAdd₁, hσ₁ℓ, hV₁, hy₁, fun i hij hin => ?_⟩
         rcases (hjk i).mp hij with hik | hiEq
         · balance [hAll₁]
@@ -217,13 +217,13 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
   have h3ℓ := hLim.1.transitive σ₄ h4ℓ σ₃ h34
   have h2ℓ := hLim.1.transitive σ₃ h3ℓ σ₂ h23
   have h1ℓ := hLim.1.transitive σ₂ h2ℓ σ₁ h12
-  obtain ⟨V₁, hV₁⟩ := ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
-  obtain ⟨V₂, hV₂⟩ := ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
-  obtain ⟨V₃, hV₃⟩ := ZF.v_exists_l I hZF (hLim.1.mem h3ℓ)
-  obtain ⟨V₄, hV₄⟩ := ZF.v_exists_l I hZF (hLim.1.mem h4ℓ)
+  obtainₛ V₁ from ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
+  obtainₛ V₂ from ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
+  obtainₛ V₃ from ZF.v_exists_l I hZF (hLim.1.mem h3ℓ)
+  obtainₛ V₄ from ZF.v_exists_l I hZF (hLim.1.mem h4ℓ)
   have hVσW : M.mem Vσ W := ZF.v_mono_l I hZF hV₁ hW (hLim.1.transitive.memberSubset h1ℓ) Vσ (ZF.v_mem_l I hZF hVσ hV₁ h01)
   have hsFnV : M.IsSetFunctionFromTo I s n Vσ := ⟨hs.1, hs.2.1, fun i hi => by
-    chaseₛ⟩
+    balance via []⟩
   have hκσ : M.MemberSubset κ σ := by
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     rcases KP.ordinal_trichotomy_l hKP (hω.members_areOrdinals hKP m hmω) (hω.members_areOrdinals hKP e heω) with
@@ -236,7 +236,7 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
   have hsV₄ : M.mem s V₄ := (ZF.v_unfold_l I hZF hV₄ s).mpr ⟨σ₃, V₃, h34, hV₃, fun p hp => by
     obtain_dep ⟨i, x, hC⟩ := hs.1.1 p hp
     have hi := hs.input_mem_of_pairMember ⟨p, hC, hp⟩
-    obtain_dep ⟨x', hx'σ, hix⟩ := hsFnV.2.2 i hi
+    chaseₛ [hsFnV] at i as ⟨x', hx'σ, hix⟩
     have hxEq : x' = x := hs.1.2 i x' x hix ⟨p, hC, hp⟩
     subst x'
     have hiVσ : M.mem i Vσ := ZF.v_ordinal_mem_l I hZF hVσ (hκσ i (hωκ i ((hω.isOrdinal hKP).transitive n hn i hi)))
@@ -256,10 +256,10 @@ theoremₛ sp_core_rel_mem_l (hZF) {ω κ ℓ W F}
   obtain_dep ⟨n₁, hn₁, hn₁ω⟩ := hω.1.2 n₀ hn₀ω
   obtain_dep ⟨n₂, hn₂, hn₂ω⟩ := hω.1.2 n₁ hn₁ω
   obtain_dep ⟨n₃, hn₃, hn₃ω⟩ := hω.1.2 n₂ hn₂ω
-  obtain ⟨s₀, hs₀⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₀ hn₀ω)
-  obtain ⟨s₁, hs₁⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₁ hn₁ω)
-  obtain ⟨s₂, hs₂⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₂ hn₂ω)
-  obtain ⟨s₃, hs₃⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₃ hn₃ω)
+  obtainₛ s₀ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₀ hn₀ω)
+  obtainₛ s₁ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₁ hn₁ω)
+  obtainₛ s₂ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₂ hn₂ω)
+  obtainₛ s₃ from ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP n₃ hn₃ω)
   have hs₀κ : s₀ = κ := (ZF.ordinalAddition_zero_iff hZF I hn₀).mp hs₀.1
   subst hs₀κ
   have hLim := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hκ).limit_value (hω.isLimitOrdinal hKP) hAdd
@@ -273,10 +273,10 @@ theoremₛ sp_core_rel_mem_l (hZF) {ω κ ℓ W F}
   have h2ℓ := hLim.1.transitive s₃ h3ℓ s₂ h23
   have h1ℓ := hLim.1.transitive s₂ h2ℓ s₁ h12
   have h0ℓ := hLim.1.transitive s₁ h1ℓ s₀ h01
-  obtain ⟨V₀, hV₀⟩ := ZF.v_exists_l I hZF (hLim.1.mem h0ℓ)
-  obtain ⟨V₁, hV₁⟩ := ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
-  obtain ⟨V₂, hV₂⟩ := ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
-  obtain ⟨V₃, hV₃⟩ := ZF.v_exists_l I hZF (hLim.1.mem h3ℓ)
+  obtainₛ V₀ from ZF.v_exists_l I hZF (hLim.1.mem h0ℓ)
+  obtainₛ V₁ from ZF.v_exists_l I hZF (hLim.1.mem h1ℓ)
+  obtainₛ V₂ from ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
+  obtainₛ V₃ from ZF.v_exists_l I hZF (hLim.1.mem h3ℓ)
   have hFV₃ : M.mem F V₃ := (ZF.v_unfold_l I hZF hV₃ F).mpr ⟨s₂, V₂, h23, hV₂, fun p hp => by
     balance [sp_v_two_step_kpair_l, ZF.v_ordinal_mem_l] via [hF]⟩
   balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
@@ -305,9 +305,9 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
     obtain_dep ⟨e, heH, heEmp⟩ := hEmp
     have heCnt : M.CardinalLessOrEqual I e ω := ZF.exists_inclusionInjection hZF I fun z hz => (heEmp z hz).elim
     obtain_dep ⟨s₁, hs₁H, hs₁⟩ := hIns e a heH ha heCnt
-    have hs₁Cnt := ZF.countable_insert_l I hZF hω heCnt hs₁
+    haveₛ hs₁Cnt := ZF.countable_insert_l via [heCnt]
     obtain_dep ⟨s₂, hs₂H, hs₂⟩ := hIns s₁ b hs₁H hb hs₁Cnt
-    have hs₂Cnt := ZF.countable_insert_l I hZF hω hs₁Cnt hs₂
+    haveₛ hs₂Cnt := ZF.countable_insert_l via [hs₁Cnt]
     obtain_dep ⟨p₀, hp₀H, hp₀⟩ := hIns e s₁ heH hs₁H heCnt
     have hp₀Cnt := ZF.countable_insert_l I hZF hω heCnt hp₀
     obtain_dep ⟨p, hpH, hp⟩ := hIns p₀ s₂ hp₀H hs₂H hp₀Cnt
@@ -335,7 +335,7 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
       let φ₀ : UnarySchema 0 := { code := closedₛ .forallE (.neg (.mem .newest (.bound 1))) }
       let ρ₀L : Env L 0 := ⟨Fin.elim0, fun _ => ⟨e₁, he₁H⟩⟩
       let ρ₀Q : Env Q 0 := ⟨Fin.elim0, fun _ => ⟨ω, hωX⟩⟩
-      obtain_dep ⟨r, hr⟩ := selem_witness_l I hZF hω hS he φ₀ ρ₀L ρ₀Q (fun i => Fin.elim0 i)
+      obtainₛ r from selem_witness_l I hZF hω hS he φ₀ ρ₀L ρ₀Q (fun i => Fin.elim0 i)
         ⟨⟨e₁, he₁H⟩, fun z hz => he₁ z.val ((smem_member_l I hM.1 hM.2 z _).mp hz)⟩
       have hrEmp : ∀ z, ¬ M.mem z r.val := fun z hz =>
         hr ⟨z, hH r.val (hS.subset r.val r.property) z hz⟩
@@ -346,15 +346,15 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
       refine (hφ m).mpr ?_
       obtain_dep ⟨r, hrX, hrRestr⟩ := (hφ k).mp ih
       by_cases hkn : M.mem k n
-      · obtain_dep ⟨y, hyX, hky⟩ := hs.2.2 k hkn
+      · chaseₛ [hs] at k as ⟨y, hyX, hky⟩
         have hkX := hωSub k hk
         obtain_dep ⟨p, hpH, hpKP⟩ := kpair_in_H (hS.subset k hkX) (hS.subset y hyX)
         have hrCnt : M.CardinalLessOrEqual I r ω := by
           obtainₛ F_dom, hF_dom, hF_spec := ⟪q ∈ r ↦ i ∈ k | ∃ x, KPair_d(q, i, x)⟫ using I
-          case total => exact fun q hq => let ⟨i, x, hC⟩ := hrRestr.1 q hq; ⟨i, x, hC⟩
+          case total => balance [hrRestr.1]
           case unique =>
             intro q _ i₁ i₂ ⟨_, h1⟩ ⟨_, h2⟩
-            exact (kpair_injective_l M h1 h2).1
+            chaseₛ
           case bound =>
             intro q i hq ⟨x, hKP⟩
             obtain_dep ⟨i', x', hC'⟩ := hrRestr.1 q hq
@@ -363,7 +363,7 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
           have hSub_r : M.MemberSubset r s := fun q hq => by
             obtain_dep ⟨i, x, hC⟩ := hrRestr.1 q hq
             obtain_dep ⟨q', hC', hqs⟩ := ((hrRestr.2 i x).mp ⟨q, hC, hq⟩).2
-            exact (I.unique hC hC') ▸ hqs
+            balance [I.unique]
           have hInj_rk : M.IsSetInjectionFromTo I F_dom r k := ⟨hF_dom, fun q₁ q₂ i h1 h2 => by
             have hq₁ := hF_dom.input_mem_of_pairMember h1
             have hq₂ := hF_dom.input_mem_of_pairMember h2
@@ -378,8 +378,7 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
           ⟨k, hS.subset k hkX⟩).push ⟨y, hS.subset y hyX⟩
         let ρQ : Env Q 3 := ((⟨fun _ => ⟨r, hrX⟩, fun _ => ⟨r, hrX⟩⟩ : Env Q 1).push ⟨k, hkX⟩).push ⟨y, hyX⟩
         let ψ : UnarySchema 3 := {
-          code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.disj (.mem .newest (.bound 4))
-            (kpair_m .newest (.bound 3) (.bound 2)))) }
+          code := closedₛ set! (x b a u) ⟪∀ p, p ∈ x ↔ p ∈ u ∨ ⌜kpair_m⌝ₚ(p, a, b)⟫ }
         have hψ (z : L.Domain) : ψ.denote ρL z ↔ ∀ v, M.mem v H →
             (M.mem v z.val ↔ M.mem v r ∨ KPair_d M v k y) := by
           simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
@@ -396,14 +395,14 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
             exact (smem_member_l I hM.1 hM.2 v' z).trans ((h v'.val v'.property).trans (or_congr
               (smem_member_l I hM.1 hM.2 v' ⟨r, hS.subset r hrX⟩).symm
               (smem_kpair_l I hM.1 hM.2 hH v' ⟨k, hS.subset k hkX⟩ ⟨y, hS.subset y hyX⟩).symm))
-        obtain_dep ⟨z, hz⟩ := selem_witness_l I hZF hω hS he ψ ρL ρQ (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+        obtainₛ z from selem_witness_l I hZF hω hS he ψ ρL ρQ (by rowₛ)
           ⟨⟨r', hr'H⟩, (hψ ⟨r', hr'H⟩).mpr fun v _ => (hr'Spec v).trans (or_congr_right
             ⟨fun e => e ▸ hpKP, fun h => kpair_unique_l M hZF.1 h hpKP⟩)⟩
         have hzSpec := (hψ ⟨z.val, hS.subset z.val z.property⟩).mp hz
         refine ⟨z.val, z.property, ⟨fun q hq => ?_, fun i x => ?_⟩⟩
         · rcases (hzSpec q (hH z.val (hS.subset z.val z.property) q hq)).mp hq with hqr | hqKP
           · balance [hrRestr.1]
-          · exact ⟨k, y, hqKP⟩
+          · balance via []
         · constructor
           · rintro ⟨q, hqKP, hqz⟩
             rcases (hzSpec q (hH z.val (hS.subset z.val z.property) q hqz)).mp hqz with hqr | hqKP'
@@ -424,17 +423,17 @@ theoremₛ selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.Is
         exact ⟨fun h => let ⟨hik, his⟩ := (hrRestr.2 i x).mp h; ⟨(hmk i).mpr (Or.inl hik), his⟩,
           fun ⟨him, hix⟩ => by
             rcases (hmk i).mp him with hik | hiEq
-            · exact (hrRestr.2 i x).mpr ⟨hik, hix⟩
+            · balance [hrRestr.2]
             · exact False.elim (hkn ((hZF.1.eq_of_same_members i k hiEq) ▸ hs.input_mem_of_pairMember hix))⟩
   obtain_dep ⟨r, hrX, hrRestr⟩ := hall n hn
   have hrEq : r = s := hZF.1.eq_of_same_members r s fun q => ⟨fun hqr => by
     obtain_dep ⟨i, x, hC⟩ := hrRestr.1 q hqr
     obtain_dep ⟨q', hC', hqs⟩ := ((hrRestr.2 i x).mp ⟨q, hC, hqr⟩).2
-    exact (I.unique hC hC') ▸ hqs, fun hqs => by
+    balance [I.unique], fun hqs => by
     obtain_dep ⟨i, x, hC⟩ := hs.1.1 q hqs
     have hi := hs.input_mem_of_pairMember ⟨q, hC, hqs⟩
     obtain_dep ⟨q', hC', hqr⟩ := (hrRestr.2 i x).mpr ⟨hi, ⟨q, hC, hqs⟩⟩
-    exact (I.unique hC' hC) ▸ hqr⟩
+    balance [I.unique]⟩
   exact hrEq ▸ hrX
 
 /-- 初等子模型含小传递载体参数时，其与该载体的交仍在其中构成全内部初等子模型。 -/
@@ -452,7 +451,7 @@ theoremₛ selem_restrict_l (hZF) {ω c₁ H₁ R₁ c₂ H₂ R₂ d₁ N S₁ 
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   obtain_dep ⟨d₂, S₂, hSub₂⟩ := smdl_substructure_l I hZF hM₂.1 (fun x hx => ((hN₂ x).mp hx).2) hN₂_ne
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtainₛ C from scode_exists_l I hZF hω
   letₛ E₁ := ⟪ω ⟶ H₁⟫ using I
   letₛ E₂ := ⟪ω ⟶ H₂⟫ using I
   letₛ D₁ := ⟪ω ⟶ N⟫ using I
@@ -461,11 +460,11 @@ theoremₛ selem_restrict_l (hZF) {ω c₁ H₁ R₁ c₂ H₂ R₂ d₁ N S₁ 
   refine ⟨d₂, S₂, hSub₂, (selem_decode_l I hZF.1 hSub₂ hC).mpr fun a f ha hf => ?_⟩
   obtain_dep ⟨n, F, r, code, hF, hr⟩ := (hC a).mp ha
   obtain_dep ⟨b, m, G, T, hb, bound, state⟩ := sr_compile_l I hZF hω hF
-  obtain_dep ⟨u, _, hru⟩ := state.map.2.2 r hr
-  obtain_dep ⟨a', ha'⟩ := I.total G u
-  have ha'C : M.mem a' C := (hC a').mpr ⟨m, G, u, ha', state.program, state.map.output_mem_of_pairMember hru⟩
+  chaseₛ [state.map] at r as ⟨u, _, hru⟩
+  obtainₛ a' from I.total G u
+  have ha'C : M.mem a' C := (hC a').mpr ⟨m, G, u, ha', state.program, by chaseₛ [state.map]⟩
   have hfN : M.IsSetFunctionFromTo I f ω N := hf.mono_target_l I fun x hx => ((hN₂ x).mp hx).1
-  obtain_dep ⟨g, hgUp, hgFn⟩ := senv_update_exists_l I hZF hfN hb hH₂_N
+  obtain_dep ⟨g, hgUp, hgFn⟩ := fillₛ senv_update_exists_l via [hfN]
   have hAgree : Senv_agree_d I b f g := by
     intro i v hi
     have hne : i ≠ b := fun h => KP.mem_irrefl_d hKP b (h ▸ hi)
@@ -475,21 +474,19 @@ theoremₛ selem_restrict_l (hZF) {ω c₁ H₁ R₁ c₂ H₂ R₂ d₁ N S₁ 
   have ctxN : Sr_context_d I ω N₂ S₂ N S₁ H₂ D₂ D₁ := by
     refine ⟨fun x hx => ((hN₂ x).mp hx).1, fun x y hx₂ hy₂ => ?_, fun x hxN => ?_, hD₂, hD₁⟩
     · have hxH := ((hN₂ x).mp hx₂).2
-      chaseₛ [hSub₂, hSub₁]
-    · exact (hSub₁.relation x H₂).trans ⟨fun ⟨_, _, h⟩ =>
-        (hN₂ x).mpr ⟨hxN, ((hM₁.2 x H₂).mp h).2.2⟩,
-        fun hx₂ => ⟨hxN, hH₂_N, (hM₁.2 x H₂).mpr ⟨hSub₁.subset x hxN, hH₂_mem, ((hN₂ x).mp hx₂).2⟩⟩⟩
+      balance via [hSub₂, hSub₁]
+    · balance [hSub₁.relation]
   have hRowH := state.correct_l I hZF hF bound ctxH hr hru (f := f) (g := g)
     ((hE₂ f).mpr (hf.mono_target_l I (fun x hx => ((hN₂ x).mp hx).2)))
     ((hE₁ g).mpr (hgFn.mono_target_l I hSub₁.subset)) hgb hAgree
   have hRowN := state.correct_l I hZF hF bound ctxN hr hru (f := f) (g := g)
     ((hD₂ f).mpr hf) ((hD₁ g).mpr hgFn) hgb hAgree
   have hSatF₂ := satisfies_decode_l I hZF.1 hSub₂.source ⟨code, hF, hr⟩ hE₂ (f := f)
-  have hSatG₁ := satisfies_decode_l I hZF.1 hSub₁.source ⟨ha', state.program, state.map.output_mem_of_pairMember hru⟩ hE₁ (f := g)
-  have hSatG₁' := satisfies_decode_l I hZF.1 hSub₁.target ⟨ha', state.program, state.map.output_mem_of_pairMember hru⟩ hD₁ (f := g)
+  have hSatG₁ := satisfies_decode_l I hZF.1 hSub₁.source ⟨ha', state.program, by chaseₛ [state.map]⟩ hE₁ (f := g)
+  have hSatG₁' := satisfies_decode_l I hZF.1 hSub₁.target ⟨ha', state.program, by chaseₛ [state.map]⟩ hD₁ (f := g)
   have hSatF₂' := satisfies_decode_l I hZF.1 hSub₂.target ⟨code, hF, hr⟩ hD₂ (f := f)
   have hElem := (selem_decode_l I hZF.1 hSub₁ hC).mp he₁ a' g ha'C hgFn
-  exact hSatF₂.trans (hRowH.trans (hSatG₁.symm.trans (hElem.trans (hSatG₁'.trans (hRowN.symm.trans hSatF₂'.symm)))))
+  balance [hSatF₂.trans]
 
 /-- 在核心 `W = V_{κ+ω}` 中的 `Y₀ ≺ W`，凡落入 `Y₀ ∩ κ` 的序数均整段包含于 `Y₀`。 -/
 theoremₛ selem_core_ordinal_subset_l (hZF) {ω κ ℓ cW W RW d₀ Y₀ S₀ α}
@@ -505,7 +502,7 @@ theoremₛ selem_core_ordinal_subset_l (hZF) {ω κ ℓ cW W RW d₀ Y₀ S₀ �
   have hκOrd := (hκ.isCardinal hZF I).1
   have hWtr := v_transitive_l I hW
   have hωκ : M.mem ω κ := (hκ.2 ω (hω.isOrdinal hKP)).mpr (ZF.exists_identityBijection hZF I ω |>.imp fun _ h => h.1)
-  obtain_dep ⟨F, hF⟩ := (hκ.2 α (hκOrd.mem hακ)).mp hακ
+  obtainₛ F from (hκ.2 α (hκOrd.mem hακ)).mp hακ
   have hFW : M.mem F W := sp_core_rel_mem_l hZF hω hκOrd hAdd hW fun p hp => by
     obtain_dep ⟨ξ, n, hC⟩ := hF.1.1.1 p hp
     exact ⟨ξ, n, hκOrd.transitive α hακ ξ (hF.1.input_mem_of_pairMember ⟨p, hC, hp⟩),
@@ -526,7 +523,7 @@ theoremₛ selem_core_ordinal_subset_l (hZF) {ω κ ℓ cW W RW d₀ Y₀ S₀ �
       · exact ⟨σ₁, V₁, hσ₁, hV₁, ha₁, ZF.v_mono_l I hZF hV₂ hV₁ ((hLim.1.mem hσ₁).transitive.memberSubset h21) b.val hb₂⟩
     obtain_dep ⟨σ₀, V₀, hσ₀, hV₀, ha₀, hb₀⟩ := hMax
     obtain_dep ⟨σ₃, hσ₃, h03⟩ := hLim.2.2 σ₀ hσ₀
-    obtain ⟨V₃, hV₃⟩ := ZF.v_exists_l I hZF (hLim.1.mem hσ₃)
+    obtainₛ V₃ from ZF.v_exists_l I hZF (hLim.1.mem hσ₃)
     have hpW := ZF.v_mono_l I hZF hV₃ hW (hLim.1.transitive.memberSubset hσ₃) p
       ((ZF.v_unfold_l I hZF hV₃ p).mpr ⟨σ₀, V₀, h03, hV₀, fun z hz => ((hp z).mp hz).elim (fun e => e ▸ ha₀) (fun e => e ▸ hb₀)⟩)
     exact ⟨⟨p, hpW⟩, (smem_pair_l I hM.1 hM.2 hWtr ⟨p, hpW⟩ a b).mpr hp⟩
@@ -538,12 +535,12 @@ theoremₛ selem_core_ordinal_subset_l (hZF) {ω κ ℓ cW W RW d₀ Y₀ S₀ �
     apply (UnarySchema.read_open _ _ ρL f).trans
     exact (Formula.satisfies_isInjectionFromTo_iff JL hEL _ _ _ _).trans
       (smem_injection_l I hM.1 hM.2 hWtr hZF.1 (KP.exists_pair hKP) hPL f _ _)
-  obtain_dep ⟨f, hf⟩ := selem_witness_l I hZF hω hS he φ ρL ρQ (Fin.cases rfl (fun _ => rfl))
+  obtainₛ f from selem_witness_l I hZF hω hS he φ ρL ρQ (by rowₛ)
     ⟨⟨F, hFW⟩, (hφ ⟨F, hFW⟩).mpr hF⟩
   have hfInj := (hφ ⟨f.val, hS.subset f.val f.property⟩).mp hf
   have hωSub := selem_omega_subset_l I hM.2 hWtr hZF hω hS he hωY
   intro ξ hξ
-  obtain_dep ⟨n, hn, hξn⟩ := hfInj.1.2.2 ξ hξ
+  chaseₛ [hfInj] at ξ as ⟨n, hn, hξn⟩
   obtain_dep ⟨ξ', hξ'Y, hξ'n⟩ := selem_entry_witness_l I hM.2 hWtr hZF hω hS he f.property (hωSub n hn) ⟨ξ, hξn⟩
   exact hfInj.2 ξ' ξ n hξ'n hξn ▸ hξ'Y
 
@@ -636,14 +633,14 @@ private theoremₛ sp_fseq_ext_eq_l (hE) ..
   · obtain_dep ⟨j, x, hC⟩ := h₁.1.1 p hp
     have hj := h₁.input_mem_of_pairMember ⟨p, hC, hp⟩
     obtain_dep ⟨q, hqC, hqs₂⟩ := hAgree j hj x ⟨p, hC, hp⟩
-    exact (I.unique hC hqC) ▸ hqs₂
+    balance [I.unique]
   · obtain_dep ⟨j, x, hC⟩ := h₂.1.1 p hp
     have hj := h₂.input_mem_of_pairMember ⟨p, hC, hp⟩
-    obtain_dep ⟨y, _, hjy⟩ := h₁.2.2 j hj
+    chaseₛ [h₁] at j as ⟨y, _, hjy⟩
     have hyx : y = x := h₂.1.2 j y x (hAgree j hj y hjy) ⟨p, hC, hp⟩
     subst y
     obtain_dep ⟨q, hqC, hqs₁⟩ := hjy
-    exact (I.unique hC hqC) ▸ hqs₁
+    balance [I.unique]
 
 private theoremₛ sp_curry_val_total_l (hZFC : M.Models ZFC) {ω W H u S_H T₀ D₀ K_prev p w}
     (_hω : M.IsOmega ω)
@@ -664,9 +661,9 @@ private theoremₛ sp_curry_val_total_l (hZFC : M.Models ZFC) {ω W H u S_H T₀
       with hsFn, hsSpec
     case value =>
       intro j hj
-      obtain_dep ⟨a, _, hja⟩ := hG.1.2.2 j hj
+      chaseₛ [hG.1] at j as ⟨a, _, hja⟩
       obtain_dep ⟨g, hqg, hgFn⟩ := hG.2 j hj
-      obtain_dep ⟨x, hxH, hax⟩ := hgFn.2.2 a (hG.1.output_mem_of_pairMember hja)
+      chaseₛ [hgFn, (hG.1.output_mem_of_pairMember hja)] at a as ⟨x, hxH, hax⟩
       refine ⟨x, ?_, ⟨a, g, hja, hqg, hax⟩, ?_⟩
       · obtain_dep ⟨g', hqg', hg'Fn⟩ := hG.2 j (hG.1.input_mem_of_pairMember hja)
         have hgg' := hFFn.1.2 j g g' hqg hqg'
@@ -682,12 +679,12 @@ private theoremₛ sp_curry_val_total_l (hZFC : M.Models ZFC) {ω W H u S_H T₀
         rw [hg₁g'] at hax hax₂
         balance [hg'Fn.1.2]
     have hArg : Sp_curry_arg_d I n F_seq w s := fun j hj => by
-      obtain_dep ⟨x, _, hjx⟩ := hsFn.2.2 j hj
+      chaseₛ [hsFn] at j as ⟨x, _, hjx⟩
       balance via [((hsSpec j x).mp hjx).2]
     have hsS : M.mem s S_H := (hS s).mpr ⟨n, hn, hsFn⟩
     obtain_dep ⟨q, hqCode⟩ := I.total t s
     have hqD : M.mem q D₀ := (hD q).mpr ⟨t, ht, s, hsS, hqCode⟩
-    obtain_dep ⟨v, hvH, hqv⟩ := hK.2.2 q hqD
+    chaseₛ [hK] at q as ⟨v, hvH, hqv⟩
     exact_pack ⟨v, hvH, t, F_seq, n, hpCode, hn, hFFn, Or.inl ⟨hG, s, q, hsFn, hArg, hqCode, hqv⟩⟩
   · exact_pack ⟨u, hu, t, F_seq, n, hpCode, hn, hFFn, Or.inr ⟨hG, rfl⟩⟩
 
@@ -723,7 +720,7 @@ private theoremₛ sp_curry_val_unique_l (hE) ..
     balance [hK.1.2]
   · exact (hnG₂ hG₁).elim
   · exact (hnG₁ hG₂).elim
-  · exact hv₁.trans hv₂.symm
+  · balance [hv₁.trans]
 
 section
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -756,14 +753,14 @@ private theoremₛ sp_curry_step_exists_l (hZFC) {ω χ H u S_H T₀ D₀ W K_pr
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (hωχ : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
     (hS hD hu) (hWH : M.mem W H)
-    (hK : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) K_prev D₀ H) :
+    (hK) :
     ∃ K_next, Sp_curry_step_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω W H u D₀ K_prev K_next := by
   let hZF := ZFC.models_zf_l hZFC
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   let ρK : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push W).push H).push u).push D₀).push K_prev
   let φK : BinarySchema 6 := {
-    code := closedₛ[by simp -implicitDefEqProofs] sp_curry_graph_m kpair_convention_l
+    code := closedₛ sp_curry_graph_m kpair_convention_l
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1) .newest }
   have hφK p G : φK.denote ρK p G ↔
       M.IsSetFunctionFromTo I G W H ∧
@@ -776,7 +773,7 @@ private theoremₛ sp_curry_step_exists_l (hZFC) {ω χ H u S_H T₀ D₀ W K_pr
     intro p hpD
     obtainₛ G, hGFn, hGSpec := ⟪w ∈ W ↦ v ∈ H | Sp_curry_val_d(ω, W, H, u, K_prev, p, w, v)⟫ using I
     case total => exact fun w _ => (sp_curry_val_total_l hZFC hω hS hD hu hK hpD).imp fun v hv => hv.2
-    case unique => exact fun w _ v₁ v₂ h1 h2 => sp_curry_val_unique_l hZF.1 I hK h1 h2
+    case unique => balance [sp_curry_val_unique_l, hZF.1]
     case bound =>
       intro w v _ h
       obtain_dep ⟨v', hv'H, hv'Spec⟩ := sp_curry_val_total_l hZFC hω hS hD hu hK hpD (w := w)
@@ -818,7 +815,7 @@ end
   balance [sp_inf_val_m_freeClosed]
 
 /-- `Sp_pack_wit_d`：保存用于构造全层 currying 司寇伦包 `Sp_pack_d` 的所有内部证物与编码。 -/
-noncomputable def Sp_pack_wit_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+noncomputable defₛ Sp_pack_wit_d .. (I)
     (ω H cH κ _ℓ W S_H T_inf K_inf : M.Domain) : Prop :=
   ∃ e₀ n₁ n₂ n₃ n₄ n₅ Vseq u C T₀ D₀ B_sp K_chain P₀,
     (∀ z, ¬ M.mem z e₀) ∧ M.mem e₀ ω ∧
@@ -859,7 +856,7 @@ structure Sp_pack_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   wit : Sp_pack_wit_d I ω H cH κ ℓ W S_H T_inf K_inf
 
 private theoremₛ sp_omega_six_ne_l (hKP : M.Models KP)
-    {ω n₀ n₁ n₂ n₃ n₄ n₅} (hω : M.IsOmega ω)
+    {ω n₀ n₁ n₂ n₃ n₄ n₅} (hω)
     (h2ω : M.mem n₂ ω) (h3ω : M.mem n₃ ω) (h4ω : M.mem n₄ ω) (h5ω : M.mem n₅ ω)
     (s1 : M.SuccessorOf n₁ n₀) (s2 : M.SuccessorOf n₂ n₁) (s3 : M.SuccessorOf n₃ n₂)
     (s4 : M.SuccessorOf n₄ n₃) (s5 : M.SuccessorOf n₅ n₄) :
@@ -919,17 +916,17 @@ theoremₛ Sp_pack_d.closed_props_l
   obtain_dep ⟨a₀, l₀, F₀, k₀, _, ha₀, _, _⟩ := source_compile_l I hZF hPack.omega (.falsum : Formula 1 0)
     (by simp only [Definitional.Formula.FreeClosed])
   have ha₀C : M.mem a₀ C := (hSsk₀.codes a₀).mpr ⟨l₀, F₀, k₀, ha₀⟩
-  obtain ⟨t₀, ht₀⟩ := I.total a₀ e₀
+  obtainₛ t₀ from I.total a₀ e₀
   have ht₀T : M.mem t₀ T₀ := (hSsk₀.labels t₀).mpr ⟨a₀, ha₀C, e₀, he₀ω, ht₀⟩
   have key_mem (k v : M.Domain) (hkω : M.mem k ω) (hv : ∀ r l p, I.Codes r t₀ k → I.Codes l e₀ r →
       I.Codes p l e₀ → M.PairMember I p v K_inf) : M.mem v X := by
-    obtain_dep ⟨r, hr⟩ := I.total t₀ k
-    obtain_dep ⟨l, hl⟩ := I.total e₀ r
-    obtain_dep ⟨p, hp⟩ := I.total l e₀
+    obtainₛ r from I.total t₀ k
+    obtainₛ l from I.total e₀ r
+    obtainₛ p from I.total l e₀
     have hlT : M.mem l T_inf := (hTinf l).mpr ⟨e₀, he₀ω, r, (hP₀ r).mpr ⟨t₀, ht₀T, k, hkω, hr⟩, hl⟩
     exact hClosed v ⟨e₀, e₀, l, p, he₀ω, hEmptyFn, hlT, hp, hv r l p hr hl hp⟩
   obtain ⟨⟨_, _, _, _, h05⟩, ⟨_, _, _, h15⟩, ⟨_, _, h25⟩, ⟨_, h35⟩, h45⟩ :=
-    sp_omega_six_ne_l hKP hPack.omega hn₂ω hn₃ω hn₄ω hn₅ω hn₁ hn₂ hn₃ hn₄ hn₅
+    (fillₛ sp_omega_six_ne_l via [hPack.omega])
   have eval_const (k v : M.Domain) (hkω : M.mem k ω) (hCase : ∀ r l p, I.Codes r t₀ k →
       I.Codes l e₀ r → I.Codes p l e₀ → Sp_inf_val_d I T₀ S_H e₀ n₁ n₂ n₃ n₄ ω κ W Vseq K_chain p v) :
       M.mem v X :=
@@ -948,12 +945,12 @@ theoremₛ Sp_pack_d.closed_props_l
       ⟨h05.symm, h15.symm, h25.symm, h35.symm, h45.symm, rfl⟩))))⟩
   have hFcK₀ : Fc_closed_d I ω T₀ K₀ X := by
     intro x ⟨n, s, t, q, hn, hs, htT, hq, hqx⟩
-    obtain_dep ⟨r, hr⟩ := I.total t e₀
-    obtain_dep ⟨l, hl⟩ := I.total e₀ r
-    obtain_dep ⟨p, hp⟩ := I.total l s
+    obtainₛ r from I.total t e₀
+    obtainₛ l from I.total e₀ r
+    obtainₛ p from I.total l s
     have hsS : M.mem s S_H := (hPack.space s).mpr ⟨n, hn, hs.mono_target_l I hSub⟩
     have hlT : M.mem l T_inf := (hTinf l).mpr ⟨e₀, he₀ω, r, (hP₀ r).mpr ⟨t, htT, e₀, he₀ω, hr⟩, hl⟩
-    have hpx := (hKinf e₀ t e₀ r l s p x he₀ω htT he₀ω hsS hr hl hp).mpr
+    have hpx := (fillₛ hKinf via [x]).mpr
       ⟨e₀, t, e₀, r, l, s, htT, hsS, hr, hl, hp, Or.inl ⟨rfl, K₀, q, hK₀Chain, hq, hqx⟩⟩
     exact hClosed x ⟨n, s, l, p, hn, hs, hlT, hp, hpx⟩
   obtain_dep ⟨dX, SX, hSubX, heX⟩ := selem_of_skolem_l I hZF hPack.omega hPack.hmem.1 hSsk₀.codes hSub
@@ -962,9 +959,9 @@ theoremₛ Sp_pack_d.closed_props_l
 
 /-- 在满足半适当包条件的正则 `H(χ)` 上构造完整 `Sp_pack_d`。 -/
 theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal Ic χ) (hωχ : M.mem ω χ) (hH : H_d Ic χ H)
+    (hω hχ hωχ hH)
     (hM : Smem_d Ic cH H RH) (hκ : M.IsHartogsNumber Ic κ ω)
-    (hAdd : M.IsOrdinalAddition Ic ℓ κ ω) (hW : V_d Ic ℓ W) (hWH : M.mem W H) :
+    (hAdd : M.IsOrdinalAddition Ic ℓ κ ω) (hW : V_d Ic ℓ W) (hWH) :
     ∃ S_H T_inf D_inf K_inf, Sp_pack_d Ic ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf := by
   let hZF := Z
   let hKP := ZF.modelsKP hZF
@@ -996,7 +993,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
     intro m hm
     obtain_dep ⟨σ, hσAdd, hUniq⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP m hm)
     have hσℓ : M.mem σ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨m, hm, hσAdd⟩)
-    obtain_dep ⟨Vm, hVm⟩ := ZF.v_exists_l I hZF (hLim.1.mem hσℓ)
+    obtainₛ Vm from ZF.v_exists_l I hZF (hLim.1.mem hσℓ)
     refine ⟨Vm, by balance [hHtr, ZF.v_mem_l], ⟨σ, hσAdd, hVm⟩, fun V₂ h2 => ?_⟩
     obtain_dep ⟨σ₂, hσ₂, hV₂⟩ := h2
     have hσEq := (hUniq σ hσAdd).trans (hUniq σ₂ hσ₂).symm
@@ -1008,7 +1005,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
   letₛ B_sp := ⟪D₀ ⟶ H⟫ using I
   let ρC : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push W).push H).push u).push D₀
   let φC : UnarySchema 7 := {
-    code := closedₛ[by simp -implicitDefEqProofs] sp_curry_step_m kpair_convention_l
+    code := closedₛ sp_curry_step_m kpair_convention_l
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest }
   have hφC i K_p K_n : φC.denote ((ρC.push i).push K_p) K_n ↔ Sp_curry_step_d I ω W H u D₀ K_p K_n := by
     simp only [schema_eval, φC, ρC, sp_curry_step_sat_l I hZF.1,
@@ -1040,10 +1037,10 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
     obtain_dep ⟨t, htT, k, hkω, hrtk⟩ := (hP₀ r).mp hrP
     by_cases h0 : k = e₀
     · subst h0
-      obtain_dep ⟨Km, hKmB, hmKm⟩ := hChainFn.2.2 m hmω
+      chaseₛ [hChainFn] at m as ⟨Km, hKmB, hmKm⟩
       obtain_dep ⟨q, hqts⟩ := I.total t s
       have hqD₀ : M.mem q D₀ := (hSsk₀.domain q).mpr ⟨t, htT, s, hsS, hqts⟩
-      obtain_dep ⟨z, _, hqz⟩ := ((hB_sp Km).mp hKmB).2.2 q hqD₀
+      chaseₛ [((hB_sp Km).mp hKmB)] at q as ⟨z, _, hqz⟩
       exact ⟨z, ⟨m, t, k, r, l, s, htT, hsS, hrtk, hlmr, hpls,
         Or.inl ⟨rfl, Km, q, hmKm, hqts, hqz⟩⟩⟩
     · by_cases h1 : k = n₁
@@ -1058,7 +1055,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
   case unique =>
     intro p hp z₁ z₂ h1 h2
     obtain ⟨⟨h01, h02, h03, h04, _⟩, ⟨h12, h13, h14, _⟩, ⟨h23, h24, _⟩, ⟨h34, _⟩, _⟩ :=
-      sp_omega_six_ne_l hKP hω hn₂ω hn₃ω hn₄ω hn₅ω hn₁ hn₂ hn₃ hn₄ hn₅
+      (fillₛ sp_omega_six_ne_l via [])
     obtain_dep ⟨l, hlT, _, _, _⟩ := (hD_inf p).mp hp
     obtain_dep ⟨m, hmω, _, _, _⟩ := (hT_inf l).mp hlT
     obtain_dep ⟨m₁, t₁, k₁, r₁, l₁, s₁, ht₁, _, hr₁, hl₁, hp₁, hb₁⟩ := h1
@@ -1072,7 +1069,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
       subst Km₂
       have hqEq := I.unique hq₁ hq₂
       subst q₂
-      exact ((hB_sp Km₁).mp (hChainFn.output_mem_of_pairMember hKm₁)).1.2 q₁ z₁ z₂ hz₁ hz₂
+      exact ((hB_sp Km₁).mp (by chaseₛ)).1.2 q₁ z₁ z₂ hz₁ hz₂
     all_goals try exact hz₁.trans hz₂.symm
     all_goals exact False.elim (by
       first
@@ -1093,7 +1090,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
     intro p z hp h
     obtain_dep ⟨m, t, k, r, l, s, _, _, _, _, _, hb⟩ := h
     rcases hb with ⟨_, Km, q, hKm, _, hqz⟩ | ⟨_, hz⟩ | ⟨_, hz⟩ | ⟨_, hz⟩ | ⟨_, hz⟩ | ⟨_, _, _, _, _, hz⟩
-    · exact ((hB_sp Km).mp (hChainFn.output_mem_of_pairMember hKm)).output_mem_of_pairMember hqz
+    · exact ((hB_sp Km).mp (by chaseₛ)).output_mem_of_pairMember hqz
     · rw [hz]; exact hHtr ω hωH e₀ he₀ω
     · rw [hz]; exact hωH
     · rw [hz]; exact hκH

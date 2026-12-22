@@ -112,7 +112,7 @@ local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 theoremₛ Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
+    (owner : Ep_source_d I ω μ K X R) (source : Ep_source_d I ω μ' K' Y S)
     (numbers : Rr_layer_d I ω B T w z) (rootExt : Rf_ext_d I B T)
     (mb : Smdl_d I r B T) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (j : Smap_d I ω r c B X π) (k : Smap_d I ω r d B Y σ)
@@ -171,8 +171,7 @@ theoremₛ Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W}
       (ht.symm ▸ labels) first₀ last ((tg_round_event_sat_l J ext ..).mp traced) pair hχ
   have coords (i : Fin 10) : ((Definitional.Env.substitute ρ f).bound i).val =
       p ([16,15,24,14,13,12,6,5,4,3].get i) := by
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+    revert i; rowₛ
   exact_pack ⟨ε, seed, fun i => (congrArg Subtype.val (oldEq i)).trans ((same i).trans (coords i)),
     congrArg Subtype.val typeEq, arity, newEq, ht ▸ sub, boundEq⟩
 
@@ -259,8 +258,8 @@ theoremₛ Tg_context_d.continue_tree_l {ω X η C Y η₀ C₀ μ μ₀ K K₀ 
   have hζC := fs.transitive _ (ι.bound 5).property ζ hζδ
   have hVC' := ((context.rank_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code).rank_l hZF owner.source.transitive context.member (context.limit_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code) hζC hV rank).1
   obtain_dep ⟨B, R₀, wᵣ, Kᵣ, zᵣ, mb, rootSource, numbers⟩ := (tree.tree.sources o c₀ (tree.tree.root o ho)).objects
-  have j := tree.tree.diagram.elementary o k π₀ c₀ B R₀ d Y S root₀ (tree.tree.root o ho) hd mb my.1
-  have k' := tree.tree.diagram.elementary o ξ π c₀ B R₀ c X R root (tree.tree.root o ho) hc mb mx.1
+  haveₛ j := tree.tree.diagram.elementary via [tree.tree.root o ho, my.1]
+  haveₛ k' := tree.tree.diagram.elementary via [tree.tree.root o ho, mx.1]
   obtain_dep ⟨ρ, seed, oldEq, typeEq, arity, newEq, labelSub, boundEq⟩ := prior.continue_seed_l hZF nc₀ ρ₀ nc ι context source.source owner.source
     numbers rootSource.ext mb my mx j k' iRoot₀ iRoot
     hV' rank' hV rank hζ hωV hκV hVC' hw₀ old hw issued ne trace χ hχ
@@ -343,7 +342,7 @@ theoremₛ Tg_past_events_d.continue_tree_l {ω X R μ K η C c₀ α ξ T Q G E
     context.control_card_l hZF source.source nc _ state.control hw
   have δlimit := card.limit_l (ZF.modelsKP hZF) source.source.transitive (source.source.algebra_l (ZF.modelsKP hZF)).pair
   obtain_dep ⟨k, Y, S, μ₀, K₀, η₀, C₀, ℓ, V, q, d, row, node, model, sy, saved, member, rank, bound⟩ :=
-    past.select_l hZF links index
+    (fillₛ past.select_l via [])
   let nc₀ : Nonempty {x // M.mem x C₀} := ⟨⟨ω, saved.context.omega_l ⟨d, model⟩⟩⟩
   obtain_dep ⟨ρ₀, code, round, hw₀, hκV, hU, hD, hu⟩ := saved.membership_l I hZF.1 model
     (sy.source.transitive C₀ saved.context.member) nc₀
@@ -364,7 +363,7 @@ theoremₛ Tg_past_events_d.continue_tree_l {ω X R μ K η C c₀ α ξ T Q G E
   have limitOld := saved.limit_l I (ZF.modelsKP hZF) sy.source.transitive model
   have rankOld := saved.rank_l I (ZF.modelsKP hZF) sy.source.transitive model
   have memOld := saved.member_l I model
-  have hℓκ := ordinal_down_l (ZF.modelsKP hZF) limitOld.1 κlimit.1 bound below
+  haveₛ hℓκ := ordinal_down_l via [ZF.modelsKP hZF, limitOld.1, κlimit.1]
   have hℓδ := δlimit.1.transitive (ι.bound 24).val state.bound ℓ hℓκ
   let χ : (rt_model_l C nc).Domain := ⟨b, fs.transitive _ (ι.bound 24).property b below⟩
   have hχ : M.mem χ.val (ι.bound 5).val := δlimit.1.transitive _ state.bound b below
@@ -404,12 +403,12 @@ theoremₛ Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L 
     (below : M.mem b (ι.bound 24).val) (bounds : ∀ i ν, Rd_entry_d i ν L → M.mem ν b ∨ ν = b) :
     Tg_tree_step_d hZF ω X R η c₀ α ξ T Q G E c o Cᵣ γ Z H nc ι := by
   classical
-  obtain_dep ⟨_, hZ, rankZ, _⟩ := anchor.read_l (ZF.modelsKP hZF) source.source.transitive mx
+  obtain_dep ⟨_, hZ, rankZ, _⟩ := fillₛ anchor.read_l .. source.source.transitive mx
   by_cases empty : ι.bound 23 = ι.bound 1
   · have fs := (context.read_l hZF source.source).1
     let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
     have ext := rt_model_ext_l hZF.1 fs.transitive nc
-    obtain_dep ⟨ε, seed, head, _, hb, digitZero, _, graph, move, _, _, _, matched⟩ := tg_issued_reset_l J ext ι issued empty
+    obtain_dep ⟨ε, seed, head, _, hb, digitZero, _, graph, move, _, _, _, matched⟩ := fillₛ tg_issued_reset_l via [J]
     have state := (tg_issued_sat_l J ext ι).mp issued
     have eκ : (ε.bound 5).val = (ι.bound 24).val := congrArg Subtype.val (move.unique_l state.move).2.2.1
     have hwε : (ε.bound 0).val = ω := (congrArg Subtype.val (head 0)).trans hw
@@ -609,10 +608,10 @@ set_predicate Tg_run_next_d / tg_run_next_fields_m (ω c₀ v:18 u:46 w:18 t:46)
     tg_saved_branch_sat_l(Y, R, ω, V, q, S, n, s, u[23] , g) ∧
     Tg_odd_d(ω, v[13] , v[7] , v[6] , k, G, u[1] , u[23] , u[22] , u[7] , S, n, s, g))⟫
 
-noncomputable def tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) : Formula 1 d :=
+noncomputable defₛ tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) : Formula 1 d :=
   tg_run_next_fields_m ω c₀ v u w t
 
-@[simp] theoremₛ tg_run_next_closed_l {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d)
+@[simp] theoremₛ tg_run_next_closed_l .. (ω c₀ v w u t)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw' : ∀ i, (w i).freeSupport = [])
     (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed := by
@@ -708,7 +707,7 @@ theoremₛ Tg_run_next_d.keep_l {ω c o C γ Z A : M.Domain} {v w : Fin 64 → M
     fun a => Fin.lastCases past (fun i => keep i) a, ?_⟩
   intro i hi
   have old := (e'.2.1 i (v 7)).mpr (Or.inl ((e.2.1 i (v 7)).mpr (Or.inl hi)))
-  exact g.tree.tree.diagram.order.trans i (v 7) (w 7) old (g.tree.tree.diagram.map_bound_l hZF even)
+  balance [g.tree.tree.diagram.order.trans, g.tree.tree.diagram.map_bound_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -767,7 +766,7 @@ theoremₛ Tg_sequence_d.frames_l ..
   refine ⟨h.function,?_,fun _ _ _ _ _ _ hs ht ps pt => h.merge_l hZF hw hs ht ps pt⟩
   intro i s hs
   obtain_dep ⟨_,_,v,code,_⟩ := h.rows i s hs
-  have read := h.read_l hZF hs code
+  haveₛ read := h.read_l via []
   obtain_dep ⟨m,succ,hm⟩ := hw.1.2 (v 7) read.1.finite
   have finite : M.mem (v 6) ω := succ.eq hZF.1 read.1.successor ▸ hm
   exact_pack ⟨v,code,read.1.tree.tree,finite,read.2,read.1.tree.function,read.1.tree.levels,read.1.past.sequence.2.1⟩
@@ -813,7 +812,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Tg_run_name_d (S s : M.Domain) : Prop := ∃ v : Fin 64 → M.Domain,
+noncomputable defₛ Tg_run_name_d (S s : M.Domain) : Prop := ∃ v : Fin 64 → M.Domain,
   Rt_tuple_d v s ∧ Rd_entry_d S (v 25) (v 16)
 
 set_predicate existing Tg_run_name_d / tg_run_name0_m (S s) bound in M :=
@@ -821,8 +820,8 @@ set_predicate existing Tg_run_name_d / tg_run_name0_m (S s) bound in M :=
 
 theoremₛ tg_run_name0_closed_l : tg_run_name0_m.FreeClosed := tg_run_name0_m_freeClosed
 
-noncomputable def tg_run_name_m {d} (S s : Term d) : Formula 1 d := tg_run_name0_m.bind (Fin.cases S (fun _ => s))
-@[simp] theoremₛ tg_run_name_closed_l {d} (S s : Term d) (hS : S.freeSupport = []) (hs : s.freeSupport = []) :
+noncomputable defₛ tg_run_name_m {d} (S s : Term d) : Formula 1 d := tg_run_name0_m.bind (Fin.cases S (fun _ => s))
+@[simp] theoremₛ tg_run_name_closed_l {d} (S s) (hS : S.freeSupport = []) (hs : s.freeSupport = []) :
     (tg_run_name_m S s).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hS (fun _ => hs)) _).mpr tg_run_name0_closed_l
 
@@ -961,7 +960,7 @@ theoremₛ Tg_sequence_d.odd_tail_l {ω c o C γ Z A D f B b} {U}
     Tg_odd_cofinal_d ω b (U 5) ∧ Tg_odd_tail_d ω (U 5) (U 0) (U 2) B b := by
   have hw := tree.tree.omega
   obtain_dep ⟨e, empty, he⟩ := hw.1.1
-  obtain_dep ⟨s, _, first⟩ := h.function.2.1 e he
+  chaseₛ [h.function] at e as ⟨s, _, first⟩
   obtain_dep ⟨_, _, v, code, _⟩ := h.rows e s first
   have finite := ((h.frames_l hZF hw).read_l hZF v first code).finite
   exact branch.odd_segment_l hZF.1 tree.tree.diagram.order even_branch ne finite

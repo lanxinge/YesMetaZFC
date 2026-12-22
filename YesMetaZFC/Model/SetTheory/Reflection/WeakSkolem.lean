@@ -30,7 +30,7 @@ theoremₛ wsk_value_total_l {ω c X u a i s} (hu : M.mem u X) :
     ∃ x, M.mem x X ∧ Wsk_value_d I ω c X u a i s x := by
   classical
   by_cases h : ∃ x, Wsk_unique_d I ω c X u a i s x
-  · obtain_dep ⟨x, hx⟩ := h
+  · obtainₛ x from h
     exact ⟨x, hx.1, Or.inl hx⟩
   · exact ⟨u, hu, Or.inr ⟨h, rfl⟩⟩
 
@@ -39,7 +39,7 @@ theoremₛ wsk_value_unique_l {ω c X u a i s x y}
     (hy : Wsk_value_d I ω c X u a i s y) : x = y := by
   rcases hx with hx | ⟨hx, rfl⟩
   · rcases hy with hy | ⟨hy, rfl⟩
-    · exact (hx.2.2 y hy.1 hy.2.1).symm
+    · balance [hx.2.2, hy.1, hy.2.1]
     · exact False.elim (hy ⟨x, hx⟩)
   · rcases hy with hy | ⟨_, rfl⟩
     · exact False.elim (hx ⟨y, hy⟩)
@@ -59,7 +59,7 @@ theoremₛ wsk_choice_decode_l {ω c X u a i t s p x}
     obtain ⟨rfl, rfl⟩ := I.injective hr hp
     obtain ⟨rfl, rfl⟩ := I.injective hv ht
     exact h
-  · exact fun h => ⟨a, i, t, s, ht, hp, h⟩
+  · balance via []
 
 theoremₛ wsk_choice_unique_l {ω c X u p x y}
     (hx : Wsk_choice_d I ω c X u p x) (hy : Wsk_choice_d I ω c X u p y) : x = y := by
@@ -79,8 +79,8 @@ structure Wsk_d (ω c X u C S T D K : M.Domain) : Prop where
 /-- 唯一值收集只用 ZF；不调用原选择公理的任意见证统一化。 -/
 theoremₛ wsk_exists_l (hZF : M.Models ZF) {ω X u} (hω : M.IsOmega ω)
     (c : M.Domain) (hu) : ∃ C S T D K, Wsk_d I ω c X u C S T D K := by
-  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
+  obtainₛ C from scode_exists_l I hZF hω
+  obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
   letₛ (via [wsk_choice_unique_l I]) K := ⟪p ∈ ((C × ω as T) × S as D) ↦ x ∈ X |
     Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
   case total =>

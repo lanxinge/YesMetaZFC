@@ -32,15 +32,15 @@ theoremₛ cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q}
   obtain_dep ⟨g,bg⟩ := a.leg_l Z jα (.inr bj)
   obtain_dep ⟨t,jt⟩ := a.leg_l Z lα (.inr jl)
   obtain_dep ⟨d',Y',S',jd,tr,md⟩ := a.rows j jα
-  have jtm := a.diagram.elementary j l t d' Y' S' d Y S jt jd ld md.1 dst.1
+  haveₛ jtm := a.diagram.elementary via [md.1, dst.1]
   obtain_dep ⟨v,_,vh⟩ : ∃ v, Rd_entry_d u v g ∧ Rd_entry_d v h t := by chaseₛ [a.diagram]
   obtain_dep ⟨_,p,zp,kν⟩ := (reads j ν).mp jν
   have νl : Rd_entry_d ν l t := by chaseₛ [a.diagram, a.first, root.model.1]
   have vf := (jtm.function_l Z hw tr trY md dst νl νl vh).mpr hf
   have ην := inc.2 i iα j jα ij η ν iη jν
-  obtain_dep ⟨x,xν,ηx⟩ := vf.2.1 η ην
-  have ηη := keep j l t ν η jt jν ην
-  have xx := keep j l t ν x jt jν xν
+  chaseₛ [vf] at η as ⟨x,xν,ηx⟩
+  haveₛ ηη := keep via [ην]
+  haveₛ xx := keep via [xν]
   exact ⟨x,xν,(jtm.entry_l Z hw tr trY md dst ηη xx vh).mp ηx⟩
 
 end YesMetaZFC.SetTheory.Pmax

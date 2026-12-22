@@ -15,11 +15,11 @@ set_predicate Nh_formula_d / nh_m (B R z b p Q T w 𝒟 τ K S e C L V d F) in M
   ⟪cond_order_sat_l(B, R, z) ∧ cond_order_sat_l(Q, T, w) ∧ b ∈ B ∧ p ∈ B ∧
     (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ entry_sat_l(p, b, R) ∧
     Formula.satisfies_isPowerSet_iff(𝒟, Q) ∧ gn_sat_l(B, R, z, b, Q, T, w, 𝒟, τ, p) ∧ (∀ U, U ∈ K ↔
-    ropen_sat_l(Q, T, w, U)) ∧ (∀ q, ¬ q ∈ e) ∧ (∀ U, ∀ W, entry_sat_l(U, W, S) ↔ (U ∈ K ∧ W ∈ K ∧ U ⊆ W)) ∧
+    ropen_sat_l(Q, T, w, U)) ∧ (∀ q, ¬ q ∈ e) ∧ (∀ U W, entry_sat_l(U, W, S) ↔ (U ∈ K ∧ W ∈ K ∧ U ⊆ W)) ∧
     BooleanZF.cba_sat_l(K, S, e) ∧ ropen_sat_l(B, R, z, C) ∧ p ∈ C ∧ (∀ U, ropen_sat_l(B, R, z, U) → p ∈ U →
     C ⊆ U) ∧ (∀ X, X ∈ L ↔ (ropen_sat_l(B, R, z, X) ∧ X ⊆ C)) ∧ (∀ q, ¬ q ∈ d) ∧
     (∀ X ∈ L, ∀ Y ∈ L, entry_sat_l(X, Y, V) ↔ X ⊆ Y) ∧ BooleanZF.cba_sat_l(L, V, d) ∧
-    Formula.satisfies_isFunctionFromTo_iff(F, K, L) ∧ (∀ U, ∀ X, entry_sat_l(U, X, F) →
+    Formula.satisfies_isFunctionFromTo_iff(F, K, L) ∧ (∀ U X, entry_sat_l(U, X, F) →
     ∃ W, bv_hit_sat_l(B, R, z, b, τ, U, W) ∧ (∀ q, q ∈ X ↔ (q ∈ W ∧ q ∈ C)))⟫
 
 theoremₛ nh_sat_l {n} (ρ : Env M n) (B R z b p Q T w 𝒟 τ K S e C L V d F : Term n) :
@@ -66,7 +66,7 @@ theoremₛ Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
   have hb := generic.upward p b hp h.base h.below
   obtain_dep ⟨Y,value⟩ := name_value_l (R := R) (z := z) (U := G) h.name.1
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l h.big hZF generic hb
-  have small := h.name.value_l hZF h.big h.power generic hp value j inj full checks
+  haveₛ small := h.name.value_l via [hZF, h.big, h.power]
   refine ⟨_,small,?_,fun U X ux => ?_⟩
   · intro q
     constructor
@@ -76,9 +76,9 @@ theoremₛ Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
     · rintro ⟨a,check,hit⟩
       balance [Iff.mp _ hit, qval_mem_forcing_l, h.big, (checks q a check)]
   · obtain_dep ⟨W,truth,inter⟩ := h.graph U X ux
-    have hits := ropen_hit_inter_l (truth.regular_l hZF h.big h.base h.name.1) h.cone inter generic
+    haveₛ hits := ropen_hit_inter_l via [truth.regular_l hZF h.big h.base h.name.1, h.cone]
     apply hits.trans ((and_iff_left ⟨p,hp,h.point⟩).trans ?_)
-    exact (truth.value_l hZF h.big generic hb value j full checks).trans
+    exact (fillₛ truth.value_l via [h.big]).trans
       (exists_congr fun q => and_comm)
 
 theoremₛ Nh_d.meet_values_l (h)
@@ -111,7 +111,7 @@ theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d 
     ropen_hit_inter_l ((h.localFamily X).mp hx).1 ((h.localFamily Y).mp hy).1
       (h.meet_values_l hZF hx hy meet) generic
   refine ⟨⟨h.function,?_,?_,?_⟩,?_⟩
-  · obtain_dep ⟨X,hx,ex⟩ := h.function.2.2 e h.source.bot_mem
+  · chaseₛ [h.function, h.source.bot_mem] at e as ⟨X,hx,ex⟩
     have xd := (test hx h.target.bot_mem).mpr (by
       intro G generic hp hit
       obtain_dep ⟨H,_,_,read⟩ := h.read_l hZF generic hp
@@ -124,8 +124,8 @@ theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d 
         (∃ q, G q ∧ M.mem q Z) ↔ (∃ q, G q ∧ M.mem q X) ∧ ∃ q, G q ∧ M.mem q Y := by
       obtain_dep ⟨H,small,_,read⟩ := h.read_l hZF generic hp
       have inter := ropen_meet_values_l hZF h.family h.order h.source.toBoolean_d (inp ax) (inp ay) meet
-      exact (read D Z dz).trans ((ropen_hit_inter_l ((h.family A).mp (inp ax))
-        ((h.family A₂).mp (inp ay)) inter small).trans (and_congr (read A X ax).symm (read A₂ Y ay).symm))
+      exact (read D Z dz).trans ((fillₛ ropen_hit_inter_l via
+        [(h.family A).mp (inp ax), (h.family A₂).mp (inp ay)]).trans (and_congr (read A X ax).symm (read A₂ Y ay).symm))
     refine ⟨out dz,fun W hw => ⟨fun wz => ⟨?_,?_⟩,?_⟩⟩
     · exact (test hw (out ax)).mpr (fun G generic hp hit =>
         ((semantic G generic hp).mp ((test hw (out dz)).mp wz G generic hp hit)).1)
@@ -144,7 +144,7 @@ theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d 
     · intro wy Z meet
       apply (test meet.1 h.target.bot_mem).mpr
       intro G generic hp hit
-      obtain_dep ⟨hitW,hitX⟩ := (hitMeet hw (out ax) meet generic).mp hit
+      obtain_dep ⟨hitW,hitX⟩ := (fillₛ hitMeet via [out ax]).mp hit
       exact ((semantic G generic hp).mp ((test hw (out ny)).mp wy G generic hp hitW) hitX).elim
     · intro all
       obtain_dep ⟨Z,meet⟩ := h.target.meet W X hw (out ax)
@@ -153,7 +153,7 @@ theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d 
       apply (semantic G generic hp).mpr
       intro hitX
       obtain_dep ⟨q,_,qd⟩ := (test meet.1 h.target.bot_mem).mp (all Z meet) G generic hp
-        ((hitMeet hw (out ax) meet generic).mpr ⟨hitW,hitX⟩)
+        ((fillₛ hitMeet via [out ax]).mpr ⟨hitW,hitX⟩)
       balance [h.localEmpty]
   · intro D A X sub sup ax
     constructor
@@ -168,7 +168,7 @@ theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d 
       intro G generic hp hitX
       obtain_dep ⟨H,small,_,read⟩ := h.read_l hZF generic hp
       obtain_dep ⟨U,hu,hitU⟩ := (ropen_hit_sup_l hZF h.small h.family h.order small h.source.order sub sup).mp ((read A X ax).mp hitX)
-      obtain_dep ⟨Y,hy,uy⟩ := h.function.2.2 U (sub U hu)
+      chaseₛ [h.function] at U as ⟨Y,hy,uy⟩
       exact (test hy hz).mp (upper U Y hu uy) G generic hp ((read U Y uy).mpr hitU)
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -213,9 +213,9 @@ theoremₛ gn_value_complete_l {B R z b Q T w τ : M.Domain} (O : Cond_order_d M
       BooleanZF.Cbh_d I K S e L V d F := by
   obtainₛ 𝒟, power := ⟪𝒫(Q)⟫
   obtain_dep ⟨p,hp,pb,name⟩ := gn_of_value_l hZF (𝒟 := 𝒟) O generic hb value j inj full checks small bound
-  obtain_dep ⟨K,S,e,C,L,V,d,F,data⟩ := nh_exists_l hZF O smallOrder (generic.proper b hb).1
-    (generic.proper p hp).1 (generic.proper p hp).2 pb power name
-  exact_pack ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,data,data.complete_l hZF⟩
+  obtain_dep ⟨K,S,e,C,L,V,d,F,data⟩ := fillₛ nh_exists_l via
+    [(generic.proper b hb).1, (generic.proper p hp).1, (generic.proper p hp).2]
+  balance [data.complete_l]
 
 theoremₛ gn_complete_kernel_l {B R z b p Q T w 𝒟 τ} (O)
     (small : Cond_order_d M Q T w) (hb : M.mem b B) (hp : M.mem p B) (hz : p ≠ z)
@@ -229,7 +229,7 @@ theoremₛ gn_complete_kernel_l {B R z b p Q T w 𝒟 τ} (O)
       (∀ a, M.mem a K → (Entry_d M a d F ↔ Entry_d M a k S)) ∧
       (∀ a b x y, Entry_d M a x J → Entry_d M b y J → (Entry_d M x y V ↔ Entry_d M a b S)) ∧
       ∀ a y, Entry_d M a y F → ∃ c, Entry_d M c y J := by
-  obtain_dep ⟨K,S,e,C,L,V,d,F,data⟩ := nh_exists_l hZF O small hb hp hz pb power name
+  obtain_dep ⟨K,S,e,C,L,V,d,F,data⟩ := fillₛ nh_exists_l via []
   have complete := data.complete_l hZF
   obtain_dep ⟨N,k,u,A,J,kernel,sup,zero,neg,carrier,cut,algebra,reduced,inj,principal,reflects,range⟩ :=
     complete.kernel_l I hZF data.source data.target.toBoolean_d

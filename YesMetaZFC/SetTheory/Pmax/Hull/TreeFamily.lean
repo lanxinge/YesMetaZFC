@@ -56,8 +56,8 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
     exact Fin.cases wH (Fin.cases pH (Fin.cases qH (Fin.cases cH (fun i => Fin.elim0 i)))) i
   letₛ E := ⟪((S ∪ W as S₀) ∪ (L ∪ U_t as S₁) as S₂) ∪ D⟫ with es
   have small : M.CardinalLessOrEqual I E ω := ZF.countable_union_two_l I Z hw
-    (ZF.countable_union_two_l I Z hw (ZF.countable_union_two_l I Z hw smallS smallW hS₀)
-      (ZF.countable_union_two_l I Z hw (ZF.countable_fseq_l I Z hw ⟨i,ii.1⟩ ls) smallU hS₁) hS₂)
+    (ZF.countable_union_two_l I Z hw (fillₛ ZF.countable_union_two_l via [Z])
+      (fillₛ ZF.countable_union_two_l via [Z, ZF.countable_fseq_l I Z hw ⟨i,ii.1⟩ ls]) hS₂)
     (ZF.finite_countable_l I Z hw df) es
   have eH : M.MemberSubset E H := fun x hx => ((es x).mp hx).elim
     (fun h => ((hS₂ x).mp h).elim (fun h => ((hS₀ x).mp h).elim (seed x) (family x))
@@ -85,11 +85,11 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
     · exact fun x hx => (eq x).mp hx
     · exact inf.1.1.transitive.memberSubset lt
     · obtain_dep ⟨o,ofn⟩ := pμ
-      obtainₛ a, af := ⟪f ∘ G⟫ via bj.1, ff
+      obtainₛ a, af := ⟪f ∘ G⟫
       exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I af ofn)).elim
   have task i p (ip : Rd_entry_d i p G) :
       ∃ T x, KPair_d M p T x ∧ Fn0_d ω ω x ∧ Td_measured_projection_d ω P Q T U_t x := by
-    obtain_dep ⟨T,tW,x,xA,px,h⟩ := ((sep p).mp (bj.1.1.output_mem_of_pairMember ip)).2
+    obtain_dep ⟨T,tW,x,xA,px,h⟩ := ((sep p).mp (by chaseₛ)).2
     exact ⟨T,x,px,fn0_of_function_l kp ((reals.2 x).mp xA),repr T tW x h⟩
   obtain_dep ⟨_,_,Y,_,_,_,good,capture⟩ := mh_task_hull_l CM hw reg wχ hH model base (dB 0) (dB 1) (dB 2) (dB 3)
     ls lB uB pair words pool inf μσ νσ smallC card.1 τμ bj.1.1 task
@@ -112,7 +112,7 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
     exact ⟨t,tY,tT,(ds_restrict_iff_l I (fn0_function_l kp ft) f.1).mpr tv⟩
   refine ⟨v,f,⟨fx.1,fun i a => ⟨?_,?_⟩⟩,cap'⟩
   · intro ia
-    obtain_dep ⟨u,_,iu⟩ := fb.2.1 i (fx.1.input_mem_of_pairMember ia)
+    chaseₛ [fb] at i as ⟨u,_,iu⟩
     obtain_dep ⟨z,az⟩ := (I).total a u
     exact ⟨z,u,(zip i z).mpr ⟨a,u,ia,iu,az⟩,az⟩
   · rintro ⟨z,u,iz,az⟩

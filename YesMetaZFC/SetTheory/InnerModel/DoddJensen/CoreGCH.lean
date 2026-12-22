@@ -19,11 +19,11 @@ local_alias "W" => dj_core_zf_l Z hw
 local_alias "I" => kp_pair_l (ZF.modelsKP W)
 
 theoremₛ dj_core_definable_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
-    Im_class_d (N := dj_core_model_l Z ω) Z Subtype.val :=
+    Im_class_d (N := D) Z Subtype.val :=
   ⟨(dj_core_inner_l Z ω).ord, ω, dj_core_class_l Z hw⟩
 
 /-- K 中每个遗传大小不超过 μ 的集合族都可以用 μ⁺ 编号。 -/
-theoremₛ dj_core_count_l (no : ¬ Im_measurable_d Z) {w μ κ P : D.Domain}
+theoremₛ dj_core_count_l (no : ¬ Im_measurable_d Z) {w μ κ P}
     (wo : D.IsOmega w) (inf : D.IsInfiniteCardinal I w μ) (hk : D.IsHartogsNumber I κ μ)
     (small : ∀ x, D.mem x P → Hmem_d I κ x) : D.CardinalLessOrEqual I P κ := by
   have all (x : D.Domain) (xp : D.mem x P) := And.intro (small x xp) (dj_core_internal_l Z hw wo x)

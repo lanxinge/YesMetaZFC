@@ -53,8 +53,8 @@ theoremₛ Rc_graph_d.unique_l (hE : Extensional M) {Y S D t f g g'}
     (h : Rc_graph_d I Y S t f g) (h' : Rc_graph_d I Y S t f g') : g = g' := by
   apply fg.ext_l hE fg'
   intro s hs
-  obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s hs
-  obtain_dep ⟨y, _, hsy⟩ := fg.2.1 s hs
+  chaseₛ [ft] at s as ⟨x, _, hsx⟩
+  chaseₛ [fg] at s as ⟨y, _, hsy⟩
   exact ⟨y, hsy, by balance [Iff.mpr, h', Iff.mp, h]⟩
 
 variable (hZF : M.Models ZF)
@@ -71,10 +71,10 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     ∃ f ∈ Y, ∃ g ∈ G, Rd_entry_d(i, f, a) ∧ Rc_graph_d(Y, S, t, f, g) ∧ Rd_entry_d(g, B, p)⟫ using Kp
   case total =>
     intro i hi
-    obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
+    chaseₛ [ha] at i as ⟨f, hf, hif⟩
     have ff := repr i f hi hif
     obtain_dep ⟨B, fn⟩ := (rf_fun_native_l Kp ny ext d ⟨f, hf⟩).mp ff
-    obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF ny ext d B ⟨f, hf⟩ fn ft domain
+    obtain_dep ⟨g, fg, decode⟩ := fillₛ smdl_function_l via []
     have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
     have hg := (family g).mpr ⟨fg, f, ff, gr⟩
     balance via [hp.2.2]
@@ -84,11 +84,11 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     obtain_dep ⟨f', _, g', hg', hif', gr', hgc⟩ := hc
     have eq := ha.1.2 i f' f hif' hif
     have eg := gr.unique_l Kp hZF.1 ft ((family g).mp hg).1 ((family g').mp hg').1 (eq ▸ gr')
-    exact hp.1.2 g b c hgb (eg.symm ▸ hgc)
+    balance [hp.1.2]
   case bound =>
     chaseₛ
   refine ⟨v, fv, fun i hi => ?_⟩
-  obtain_dep ⟨B, _, hiB⟩ := fv.2.2 i hi
+  chaseₛ [fv] at i as ⟨B, _, hiB⟩
   obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2
   exact_pack ⟨f, g, B, hif, repr i f hi hif, gr, hgB, hiB⟩
 
@@ -119,8 +119,8 @@ theoremₛ Rc_graph_d.code_unique_l {X R t d f f' g}
   obtain_dep ⟨B', hf'⟩ := (rf_fun_native_l I nx en D F').mp ff'
   apply congrArg Subtype.val (hf.ext_l en hf' ?_)
   intro x hx
-  obtain_dep ⟨y, _, hxy⟩ := hf.2.1 x hx
-  obtain_dep ⟨s, hs⟩ := onto x.val hx
+  chaseₛ [hf] at x as ⟨y, _, hxy⟩
+  obtainₛ s from onto x.val hx
   exact ⟨y, hxy, (rf_val_native_l I nx en x y F').mp ((graph' s x.val y.val hs).mp
     ((graph s x.val y.val hs).mpr ((rf_val_native_l I nx en x y F).mpr hxy)))⟩
 
@@ -146,19 +146,19 @@ theoremₛ rc_copy_family_l {ω c a X R Y S π D E d e t u G H}
   have ey := ey₀.native_l Kp my.2.1
   have make g (hg : M.mem g G) : ∃ h, M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
     obtain_dep ⟨_, f, ff, graph⟩ := (source g).mp hg
-    obtain_dep ⟨f', hf', hff⟩ := map.1.1.2.2 f (ff.mem_l Kp)
+    chaseₛ [map.1, (ff.mem_l Kp)] at f as ⟨f', hf', hff⟩
     have fn := ff.map_l Kp hZF hω mx my map hd hff
-    let e₀ : (smdl_structure_l Kp (R := S) my.2.1).Domain := ⟨e, map.1.1.output_mem_of_pairMember hd⟩
+    let e₀ : (smdl_structure_l Kp (R := S) my.2.1).Domain := ⟨e, by chaseₛ⟩
     let F : (smdl_structure_l Kp (R := S) my.2.1).Domain := ⟨f', hf'⟩
     obtain_dep ⟨B, fb⟩ := (rf_fun_native_l Kp my.2.1 ey e₀ F).mp fn
-    obtain_dep ⟨h, fh, decode⟩ := smdl_function_l hZF my.2.1 ey e₀ B F fb fu domain
+    obtain_dep ⟨h, fh, decode⟩ := fillₛ smdl_function_l via [fb]
     have graph' := (rc_graph_native_l Kp my.2.1 ey fu fh F).mpr decode
     exact_pack ⟨h, (target h).mpr ⟨fh, f', fn, graph'⟩, f, f', ff, graph, hff, graph'⟩
   have unique g h k (hh : M.mem h H) (hk : M.mem k H)
       (a : Rc_copy_d Kp X R d t Y S u π g h) (b : Rc_copy_d Kp X R d t Y S u π g k) : h = k := by
     obtain_dep ⟨f, f', ff, graph, hff, graph'⟩ := a
     obtain_dep ⟨v, v', fv, code, hvv, code'⟩ := b
-    have eq := graph.code_unique_l Kp mx.2.1 ext onto ff fv code
+    haveₛ eq := graph.code_unique_l via [mx.2.1, code]
     subst v
     have eq := map.1.1.1.2 f v' f' hvv hff
     subst v'
@@ -166,8 +166,8 @@ theoremₛ rc_copy_family_l {ω c a X R Y S π D E d e t u G H}
   let I₀ := Kp
   obtainₛ K, fn, spec := ⟪g ∈ G ↦ h ∈ H | h ∈ H ∧ Rc_copy_d(X, R, d, t, Y, S, u, π, g, h)⟫ using I₀
   case unique =>
-    chaseₛ
-  exact ⟨K, fn, spec⟩
+    balance via []
+  balance via []
 
 /-- 源结构同构时，实际代表复制满到整个目标代表族，逆图读取同一对函数码。 -/
 theoremₛ rc_copy_family_iso_l ..
@@ -181,8 +181,8 @@ theoremₛ rc_copy_family_iso_l ..
     (source target) :
     ∃ K, M.IsSetBijectionFromTo Kp K G H ∧ ∀ g h, Rd_entry_d g h K ↔
       M.mem g G ∧ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
-  obtain_dep ⟨K,Kf,ks⟩ := rc_copy_family_l hZF hw mx my map ext de fu ot du source target
-  obtainₛ π', inverse, ip := ⟪invₛ(π)⟫ via bij
+  obtain_dep ⟨K,Kf,ks⟩ := fillₛ rc_copy_family_l via []
+  obtainₛ π', inverse, ip := ⟪invₛ(π)⟫
   have rev := smap_of_iso_l Kp hZF hw my mx inverse (fun a b x y ax by₀ =>
     (map.relation_l Kp hZF hw mx my ((ip a x).mp ax) ((ip b y).mp by₀)).symm)
   have ext' := map.extensional_l hZF hw mx my ext
@@ -220,21 +220,19 @@ theoremₛ Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g}
   have ex := ext.native_l I mx.2.1
   have ext' : Rf_ext_d I Y S := map.extensional_l hZF hω mx my ext
   have ey := ext'.native_l I my.2.1
-  let d₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨d, map.1.1.input_mem_of_pairMember hd⟩
-  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨e, map.1.1.output_mem_of_pairMember hd⟩
-  let f₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨f, map.1.1.input_mem_of_pairMember hff⟩
-  let f₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', map.1.1.output_mem_of_pairMember hff⟩
-  let φ : Formula 1 2 := Formula.forallMem (.bound 1) (rd_entry0_m .newest .newest (.bound 1))
-  let η : Env (smdl_structure_l I (R := S) my.2.1) 2 := ⟨Fin.cases f₁ (fun _ => d₁), fun _ => d₁⟩
-  have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) envₛ[f₀, d₀] η
-    (Fin.cases hff (fun _ => hd))
+  let d₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨d, by chaseₛ⟩
+  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨e, by chaseₛ⟩
+  let f₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨f, by chaseₛ⟩
+  let f₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', by chaseₛ⟩
+  let φ := set! (R y) ⟪∀ z ∈ y, ⌜rd_entry0_m⌝ₚ(z, z, R)⟫
+  have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) envₛ[f₀, d₀] envₛ[f₁, d₁] (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at tr
   have diagonal := tr.mp (fun x hx => by
     obtain_dep ⟨s, hsx⟩ := onto x.val hx
     exact (rf_val_native_l I mx.2.1 ex x x f₀).mp ((graph s x.val x.val hsx).mp hsx))
   apply fg.ext_l hZF.1 fu
   intro s hs
-  obtain_dep ⟨x, hx, hsx⟩ := fu.2.1 s hs
+  chaseₛ [fu] at s as ⟨x, hx, hsx⟩
   exact ⟨x, (graph' s x x hsx).mpr ((rf_val_native_l I my.2.1 ey ⟨x, hx⟩ ⟨x, hx⟩ f₁).mpr
     (diagonal ⟨x, hx⟩ (domain s x hsx))), hsx⟩
 
@@ -277,39 +275,35 @@ theoremₛ rc_copy_pull_l
   have ey := ext'.native_l I my.2.1
   let F₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨F, fF.mem_l I⟩
   let H₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨H, fH.mem_l I⟩
-  let r₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨r, map.1.1.input_mem_of_pairMember hr⟩
+  let r₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨r, by chaseₛ⟩
   let d₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨d, fF.1⟩
   let e₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨e, fH.1⟩
-  let F₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨F', map.1.1.output_mem_of_pairMember hFF⟩
-  let H₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H', map.1.1.output_mem_of_pairMember hHH⟩
-  let r₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨r', map.1.1.output_mem_of_pairMember hr⟩
-  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨d', map.1.1.output_mem_of_pairMember hd⟩
-  let e₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨e', map.1.1.output_mem_of_pairMember he⟩
-  let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 5 :=
-    ⟨Fin.cases H₀ (Fin.cases F₀ (Fin.cases r₀ (Fin.cases e₀ (fun _ => d₀)))), fun _ => r₀⟩
-  let η : Env (smdl_structure_l I (R := S) my.2.1) 5 :=
-    ⟨Fin.cases H₁ (Fin.cases F₁ (Fin.cases r₁ (Fin.cases e₁ (fun _ => d₁)))), fun _ => r₁⟩
+  let F₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨F', by chaseₛ⟩
+  let H₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H', by chaseₛ⟩
+  let r₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨r', by chaseₛ⟩
+  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨d', by chaseₛ⟩
+  let e₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨e', by chaseₛ⟩
+  let ρ := envₛ[H₀, F₀, r₀, e₀, d₀]
+  let η := envₛ[H₁, F₁, r₁, e₁, d₁]
   -- 全称方程 H(s) = F(s ∘ r) 只以两个定义域和三个函数图为参数。
-  let φ : Formula 1 5 := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 5) (.forallE
-    (.imp (cg_m (.bound 5) (.bound 2) (.bound 1))
-      (.iff (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))))))
+  let φ := set! (x z r u v) ⟪∀ w ∈ u, ∀ s ∈ v, ∀ y, ⌜cg_m⌝ₚ(r, w, s) → (⌜rd_entry0_m⌝ₚ(w, y, x) ↔
+    ⌜rd_entry0_m⌝ₚ(s, y, z))⟫
   have moved := smap_source_l I hZF hω mx my map φ
-    (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed]) ρ η
-    (Fin.cases hHH (Fin.cases hFF (Fin.cases hr (Fin.cases he (fun _ => hd)))))
+    (by closedₛ [φ, Formula.forallMem]) ρ η (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_iff_iff, cg_sat_l ex, cg_sat_l ey, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at moved
   have next := moved.mp (fun x hx y hy z comp => by
     obtain_dep ⟨s, hsx⟩ := ontoE x.val hx
     obtain_dep ⟨q, hqy⟩ := ontoD y.val hy
-    have hsq := (read s q x.val y.val hsx hqy).mpr ((rf_comp_native_l I mx.2.1 ex r₀ x y).mpr comp)
+    have hsq := (fillₛ read via []).mpr ((rf_comp_native_l I mx.2.1 ex r₀ x y).mpr comp)
     exact (rf_val_native_l I mx.2.1 ex x z H₀).symm.trans ((gh s x.val z.val hsx).symm.trans
       ((pull.value_l ft fg hsq).trans ((gf q y.val z.val hqy).trans (rf_val_native_l I mx.2.1 ex y z F₀)))))
   -- 在目标有限幂中任取 s，故此步同时覆盖并非原坐标像的新点。
   refine ⟨fh', fun s hs => ?_⟩
-  obtain_dep ⟨q, hq, hsq⟩ := ft'.2.1 s hs
-  obtain_dep ⟨x, hx, hsx⟩ := fv'.2.1 s hs
-  obtain_dep ⟨y, hy, hqy⟩ := fu'.2.1 q hq
-  obtain_dep ⟨z, hz, hqz⟩ := fg'.2.1 q hq
+  chaseₛ [ft'] at s as ⟨q, hq, hsq⟩
+  chaseₛ [fv'] at s as ⟨x, hx, hsx⟩
+  chaseₛ [fu'] at q as ⟨y, hy, hqy⟩
+  chaseₛ [fg'] at q as ⟨z, hz, hqz⟩
   let x₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨x, hx⟩
   let y₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨y, hy⟩
   let z₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨z, hz⟩

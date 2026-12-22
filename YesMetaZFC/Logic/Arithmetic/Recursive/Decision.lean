@@ -9,9 +9,9 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-private noncomputable def Next_d (p : Nat → Bool) (j i : Nat) : Prop := j = i+1 ∧ p i = false
+private noncomputable defₛ Next_d (p : Nat → Bool) (j i : Nat) : Prop := j = i+1 ∧ p i = false
 
-private theoremₛ acc_m (p : Nat → Bool) (i n : Nat) (h : p (i+n) = true) : Acc (Next_d p) i := by
+private theoremₛ acc_m (p) (i n : Nat) (h : p (i+n) = true) : Acc (Next_d p) i := by
   induction n generalizing i with
   | zero =>
     refine .intro _ ?_
@@ -27,13 +27,13 @@ noncomputable local instance (p : Nat → Bool) : WellFoundedRelation {i // Acc 
   rel := InvImage (Next_d p) Subtype.val
   wf := ⟨fun i => InvImage.accessible Subtype.val i.property⟩
 
-private noncomputable def seek_l (p : Nat → Bool) (i : {i // Acc (Next_d p) i}) : {j // p j = true} :=
+private noncomputable defₛ seek_l (p) (i : {i // Acc (Next_d p) i}) : {j // p j = true} :=
   if h : p i.val then ⟨i.val, h⟩ else
     seek_l p ⟨i.val+1, i.property.inv ⟨rfl, Bool.eq_false_iff.mpr h⟩⟩
 termination_by i
 decreasing_by exact ⟨rfl, Bool.eq_false_iff.mpr h⟩
 
-private noncomputable def witness_l (p : Nat → Bool) (h : ∃ j, p j = true) : {j // p j = true} :=
+private noncomputable defₛ witness_l (p) (h : ∃ j, p j = true) : {j // p j = true} :=
   seek_l p ⟨0, by obtain ⟨n, hn⟩ := h; exact acc_m p 0 n (by simpa using hn)⟩
 
 /-- 同一特征函数在图可枚举意义下可计算，恰当且仅当该集合正反均可枚举。 -/

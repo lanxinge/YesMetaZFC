@@ -31,7 +31,7 @@ theoremₛ oc_step_op_l (hE : Extensional M) (ρ : Env M 1) :
     (oc_step_s (𝒞 := 𝒞)).denote ρ = Oc_step_d I (ρ.bound 0) :=
   funext fun H => funext fun c => propext (by
     simp only [schema_read, oc_step_s]
-    exact oc_step_sat_l I hE ((ρ.push H).push c) (.bound 2) (.bound 1) .newest)
+    balance [oc_step_sat_l])
 
 section
 variable (hE : Extensional M)
@@ -49,7 +49,7 @@ theoremₛ oc_read_unique_l (hE) {F H a b x y}
   obtain_dep ⟨m, j, hm, ht, _, hy, hx, _⟩ := g
   have eq := hn.eq hE hm; subst m
   have eq := hs.predecessor_eq hE hi ht; subst j
-  exact ⟨hh.2 i b y hb hy, hf.2 i a x ha hx⟩
+  balance [hh.2, hf.2]
 
 theoremₛ oc_step_total_l (hZF : M.Models ZF) .. (hf) :
     M.IsClassFunctionOnTransfiniteSequences I (Oc_step_d I F) := by
@@ -60,7 +60,7 @@ theoremₛ oc_step_total_l (hZF : M.Models ZF) .. (hf) :
   · obtain_dep ⟨b, a, hba⟩ := hr
     have ho := hba
     obtain_dep ⟨_, _, _, _, _, _, _, hb, ha⟩ := ho
-    obtain_dep ⟨c, hc⟩ := oc_pair_exists_l I hZF hb ha
+    obtainₛ c from oc_pair_exists_l I hZF hb ha
     refine ⟨c, Or.inl ⟨b, a, hba, hc⟩, fun d hd => ?_⟩
     rcases hd with ⟨y, x, hyx, hd⟩ | ⟨hn, _⟩
     · obtain ⟨rfl, rfl⟩ := oc_read_unique_l I hZF.1 hf hh hba hyx
@@ -70,7 +70,7 @@ theoremₛ oc_step_total_l (hZF : M.Models ZF) .. (hf) :
     exact ⟨e, Or.inr ⟨hr, he⟩, fun _ hc => hc.elim (fun ⟨_, _, h, _⟩ => (hr ⟨_, _, h⟩).elim)
       (fun h => hZF.1.eq_of_empty_l h.2 he)⟩
 
-private theoremₛ oc_fold_step_total_l (hZF : M.Models ZF) {F} (hf : M.IsSetFunction I F) :
+private theoremₛ oc_fold_step_total_l (hZF) .. (hf) :
     M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
   (oc_step_op_l I hZF.1 (oc_env_l F)).symm ▸ oc_step_total_l I hZF hf
 
@@ -104,13 +104,13 @@ theoremₛ oc_fold_succ_l (hZF) {F n s c a} (hf)
     (hs : M.SuccessorOf s n) (ha : M.IsOrdinal a) (hna : M.PairMember I n a F)
     (h : Oc_fold_d I F s c) : ∃ b, Oc_fold_d I F n b ∧ Oc_pair_d I b a c := by
   obtain_dep ⟨H, hh, hc⟩ := h
-  obtain_dep ⟨b, hb⟩ := (hh.1.2.2 n).mp hs.predecessor_mem
+  obtainₛ b from (hh.1.2.2 n).mp hs.predecessor_mem
   have hbn : Oc_fold_d I F n b := hh.recursionValue_of_pairMember hs.predecessor_mem hb
   have hr : Oc_read_d I F H b a := ⟨s, n, hh.1.2.2, hs, hh.1.1.mem hs.predecessor_mem,
     hb, hna, oc_fold_ordinal_l I hZF hbn, ha⟩
   rcases hc with ⟨b', a', hr', hbc⟩ | hc
   · obtain ⟨rfl, rfl⟩ := oc_read_unique_l I hZF.1 hf hh.1.2.1 hr hr'
-    exact ⟨b, hbn, hbc⟩
+    balance via []
   · exact (hc.1 ⟨b, a, hr⟩).elim
 
 end YesMetaZFC.SetTheory
@@ -147,16 +147,16 @@ theoremₛ oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
   · intro n _ ih s hs F G c hf hg hc hd
     obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
     obtain_dep ⟨b, hb, hgb⟩ := hg.2 n hs.predecessor_mem
-    obtain_dep ⟨u, hu, huc⟩ := oc_fold_succ_l I hZF hf.1 hs ha hfa hc
-    obtain_dep ⟨v, hv, hvc⟩ := oc_fold_succ_l I hZF hg.1 hs hb hgb hd
+    obtain_dep ⟨u, hu, huc⟩ := fillₛ oc_fold_succ_l via [hf.1]
+    obtain_dep ⟨v, hv, hvc⟩ := fillₛ oc_fold_succ_l via [hg.1]
     obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF huc hvc
     have sub : M.MemberSubset n s := fun i hi => (hs i).mpr (Or.inl hi)
     have same := ih F G u (hf.mono_l I sub) (hg.mono_l I sub) hu hv
     intro i hi z
     rcases (hs i).mp hi with hin | he
-    · exact same i hin z
+    · balance [same]
     · obtain_dep rfl := (hZF.1.eq_of_same_members i n he).symm
-      exact ⟨fun hz => (hf.1.2 n z a hz hfa).symm ▸ hgb, fun hz => (hg.1.2 n z a hz hgb).symm ▸ hfa⟩
+      balance [hf.1.2, hg.1.2]
 
 theoremₛ oc_fold_natural_l (hZF) .. (hω) :
     ∀ n, M.mem n ω → ∀ F c, Oc_prefix_d I n F →
@@ -169,7 +169,7 @@ theoremₛ oc_fold_natural_l (hZF) .. (hω) :
   · balance [hω.empty_mem_l, hZF.1, oc_fold_zero_l]
   · intro n _ ih s hs F c hf hv hc
     obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
-    obtain_dep ⟨b, hb, hbc⟩ := oc_fold_succ_l I hZF hf.1 hs ha hfa hc
+    obtain_dep ⟨b, hb, hbc⟩ := fillₛ oc_fold_succ_l via [hf.1]
     have sub : M.MemberSubset n s := fun i hi => (hs i).mpr (Or.inl hi)
     exact oc_pair_natural_l I hZF hω (ih F b (hf.mono_l I sub) (fun i hi => hv i (sub i hi)) hb)
       (hv n hs.predecessor_mem a hfa) hbc

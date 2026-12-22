@@ -21,17 +21,17 @@ theoremₛ Dj_small_truth_d.restrict_l (truth : Dj_small_truth_d k ω X E) :
     ∃ f, M.IsRestrictionOf I f q X ∧ Smap_d I ω c d X Y f := by
   obtain_dep ⟨P,L,G,A,J,T,_,_,g,prod,ops,codes,tr,inj,wa,la,ga,m,chart,ae,je,et,re,ge⟩ := truth
   obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 a m
-  obtain_dep ⟨_,fix,_⟩ := map.countable_fixed_l Z hw te th src dst (te A ae ω wa) ae tr ge inj
-  obtain_dep ⟨K,_,jk⟩ := map.1.1.2.2 J je
-  obtain_dep ⟨U,_,tu⟩ := map.1.1.2.2 T et
-  obtain_dep ⟨D,_,rd'⟩ := map.1.1.2.2 R re
+  obtain_dep ⟨_,fix,_⟩ := fillₛ map.countable_fixed_l via [te A ae ω wa]
+  chaseₛ [map.1] at J as ⟨K,_,jk⟩
+  chaseₛ [map.1] at T as ⟨U,_,tu⟩
+  chaseₛ [map.1] at R as ⟨D,_,rd'⟩
   have delta {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed) :=
     smap_delta_l I Z hw te th src dst map φ cp dp
-  let ρ (x t : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => t),fun _ => x⟩
+  let ρ (x t : M.Domain) := envₛ[x, t]
   let φ := rd_graph_m .mem (.newest : Term 2) .newest .newest (.bound 1)
   have read x t : Formula.satisfies (ρ x t) φ ↔ Rd_fun_d .mem x x x t := rd_graph_sat_l k ..
   have mv := delta (φ := φ) (rd_graph_delta_l ..) (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)
-    (ρ X R) (ρ Y D) (Fin.cases xy (fun _ => rd'))
+    (ρ X R) (ρ Y D) (by rowₛ)
   have eq := rd_fun_unique_l Z.1 ((read Y D).mp (mv.mp ((read X R).mpr (dj_membership_l Z m))))
     (dj_membership_l Z b)
   subst D

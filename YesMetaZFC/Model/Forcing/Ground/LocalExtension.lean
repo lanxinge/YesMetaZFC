@@ -76,10 +76,10 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
   have eg := _eg
   have f := smem_full_l I s tr
   have fi : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ h => Subtype.ext h
-  have OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f O
+  haveₛ OM := image_cond_order_l via [ZF.modelsKP ZN, Z.1, fi, f, O]
   let ZE := preserves_zf_l OM Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
-  have gN := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f
+  haveₛ gN := g.ground_pull_l via [ZF.modelsKP ZN, Z.1, fi]
   obtain_dep ⟨s',tr',ZN',H,code,p,read,onto,ep,hits,g',_⟩ := Smem_d.extension_source_l Z s tr ZN O g e ei ef eg
   let N' := smdl_structure_l J (R := e R) s'.1.2.1
   let U : N'.Domain → Prop := fun a => E.mem a.val H
@@ -87,7 +87,7 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
   have O' := em_order_l ZN.1 ZN'.1 p ep O
   have code' : Gset_d (p Q).val (p T).val (p z).val (e X) H := by simpa only [read] using code
   obtain_dep ⟨A,q,C,S,cert⟩ := bg_quotient_l ZE s' tr' ZN' O' code'
-  obtain_dep ⟨Y,F,Yt,_,bij,k,ki,kY,kf,keep⟩ := bg_quot_collapse_l ZE s' tr' ZN' O' code' cert
+  obtain_dep ⟨Y,F,Yt,_,bij,k,ki,kY,kf,keep⟩ := fillₛ bg_quot_collapse_l via [O', cert]
   obtainₛ V, vfn, edges := ⟪F ∘ q⟫ via (fn0_function_l (ZF.modelsKP ZE) cert.function), bij.1.1
   have accepted a (ha : (G ∘ Subtype.val) a) : U (p a) := (hits a).mpr ha
   let l : L.Domain → L'.Domain := em_lift_l ZN.1 ZN'.1 p ep accepted
@@ -103,7 +103,7 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
     exact ⟨x,qval_unique_l (values ax) ty⟩
   have lm (x y : L.Domain) : L.mem x y ↔ L'.mem (l x) (l y) := by
     exact em_lift_elementary_l ZN ZN' p ep accepted O gN g' (.mem (.bound 1) .newest)
-      (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) envₛ[y, x]
+      (by closedₛ) envₛ[y, x]
   have js (a : L.Domain) y : E.mem y (k (l a)) ↔ ∃ b, L.mem b a ∧ k (l b) = y := by
     rw [kf]
     constructor
@@ -126,10 +126,10 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
       have na := (em_name_l ZN.1 ZN'.1 p ep).mpr (pa.symm ▸ (cert.names a').mp tA)
       obtain_dep ⟨y,ay⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) na
       have out := bij.1.1.1.2 d (k (l y)) x (keep (p a) _ d (values ay) (pa.symm ▸ td)) dx
-      exact ⟨a,y,at₀,ay,out⟩
+      balance via []
     · rintro ⟨a,y,rfl,ay,yx⟩
       have nt := (cert.names (p a)).mpr (qval_name_l (values ay))
-      obtain_dep ⟨d,_,td⟩ := cert.function.2.1 (p a).val nt
+      chaseₛ [cert.function] at (p a).val as ⟨d,_,td⟩
       exact (edges _ _).mpr ⟨read a ▸ nt,d,read a ▸ td,yx ▸ keep (p a) _ d (values ay) td⟩
   -- 两张实际求值表的反例名字可以在背景扩张中取极小元。
   obtainₛ S, readS := ⟪a ∈ X | Name_d(⌜Q.val⌝ₛ, a)⟫
@@ -142,7 +142,7 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
   obtain_dep ⟨d,checks,_,_⟩ := check_map_l OM Z g gb
   have eq : d = e := funext fun a => (gval_check_map_l OM Z g gb d checks a (e a)).mp (eg a)
   subst d
-  obtain_dep ⟨W,_,wv⟩ := support_values_l Z OM g (g.proper b gb).1 supp e checks
+  obtain_dep ⟨W,_,wv⟩ := fillₛ support_values_l via [g, (g.proper b gb).1]
   obtainₛ K, bad := ⟪t ∈ (e X) | Lg_bad_d(V, W, t)⟫
   have next {a : (N).Domain} {y : L.Domain} {x : E.Domain}
       (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) (ax : Qval_d M Q.val T.val z.val G a.val x)
@@ -188,7 +188,7 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
     constructor
     · intro hx
       obtain_dep ⟨d,_,dx⟩ := bij.2 x hx
-      obtain_dep ⟨t,tq⟩ := cert.onto d (bij.1.1.input_mem_of_pairMember dx)
+      obtain_dep ⟨t,tq⟩ := cert.onto d (by chaseₛ)
       let t' : N'.Domain := ⟨t,cert.inside t (cert.function.bound_l tq).1⟩
       obtain_dep ⟨y,ty⟩ := name_value_l (R := p T) (z := p z) (U := U)
         ((cert.names t').mp (cert.function.bound_l tq).1)

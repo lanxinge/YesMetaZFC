@@ -33,28 +33,28 @@ theoremₛ nv_split_level_l (Z : M.Models ZFC) {ω κ T X i A S f}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X |>.push T |>.push i |>.push f
   have sat s j : φ.denote ρ s j ↔ Nv_split_at_d I ω X T i f s j := readₛ nv_split_at_sat_l I h.1 ..
   obtain ⟨g, gf, gg⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := S) (Y := κ) (fun s ss => by
-    obtain ⟨B, ba, sb⟩ := ff.2.2 s ss
+    chaseₛ [ff] at s as ⟨B, ba, sb⟩
     obtain ⟨j, L, C, D, ij, jl, cl, dl, ne, cb, db, xc, xd⟩ :=
-      nv_seed_split_l I h hw m xi ia ba (hits s B sb)
+      (fillₛ nv_seed_split_l via [hits s B sb])
     exact ⟨j, (m.sequence.2.2 j).mpr ⟨L, jl⟩, (sat s j).mpr
       ⟨ij, L, B, C, D, jl, sb, cl, dl, ne, ⟨cb, xc⟩, ⟨db, xd⟩⟩⟩)
-  obtain ⟨j, jk, gj⟩ := ZF.ord_range_bound_l I h reg wk sw gf
+  obtain ⟨j, jk, gj⟩ := fillₛ ZF.ord_range_bound_l via []
   have ik := (m.sequence.2.2 i).mpr ⟨A, ia⟩
   obtain ⟨k, kk, ik', jk'⟩ : ∃ k, M.mem k κ ∧ M.mem i k ∧ M.mem j k := by
     rcases ko.compare_eq_l h.1 ik jk with eq | ij | ji
-    · chaseₛ [reg.isLimitOrdinal.2]
+    · balance via [reg.isLimitOrdinal.2]
     · obtain ⟨k, kk, jk'⟩ := reg.isLimitOrdinal.2.2 j jk
       exact ⟨k, kk, (ko.mem kk).transitive j jk' i ij, jk'⟩
     · obtain ⟨k, kk, ik'⟩ := reg.isLimitOrdinal.2.2 i ik
       exact ⟨k, kk, ik', (ko.mem kk).transitive i ik' j ji⟩
   obtain ⟨L, kl⟩ := (m.sequence.2.2 k).mp kk
   refine ⟨k, L, ik', kl, fun s B sb => ?_⟩
-  obtain ⟨a, aj, sa⟩ := gj.2.2 s (ff.input_mem_of_pairMember sb)
+  chaseₛ [gj] at s as ⟨a, aj, sa⟩
   obtain ⟨_, A', B', C, D, aa, sb', ca, da, ne, c, d⟩ := (sat s a).mp (gg s a sa)
   have ab := ff.1.2 s B' B sb' sb
   have ak := (ko.mem kk).transitive j jk' a aj
-  obtain ⟨E, el, ec, xe⟩ := nv_hit_refine_l I h hw m xi ak aa kl ca c.2
-  obtain ⟨F, fl, fd, xf⟩ := nv_hit_refine_l I h hw m xi ak aa kl da d.2
+  obtain ⟨E, el, ec, xe⟩ := fillₛ nv_hit_refine_l via [c.2]
+  obtain ⟨F, fl, fd, xf⟩ := fillₛ nv_hit_refine_l via [d.2]
   refine ⟨E, F, el, fl, ?_, ⟨fe_subset_trans_l I h hw ec (ab ▸ c.1), xe⟩,
     ⟨fe_subset_trans_l I h hw fd (ab ▸ d.1), xf⟩⟩
   intro eq

@@ -26,7 +26,7 @@ theoremₛ bg_next_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
     · exact e ▸ hb.predecessor_mem
     · exact (h ⟨j, hj, h₁⟩).elim
     · exact (hb j).mpr (Or.inl h₂)
-  let φ : UnarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest)}
+  let φ : UnarySchema 2 := {code := closedₛ set! (x y z) ⟪x ∈ z ∧ y ∈ x⟫}
   let ρ := (⟨fun _ => S, fun _ => S⟩ : Env M 1).push i
   have sat j : φ.denote ρ j ↔ M.mem j S ∧ M.mem i j := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
@@ -44,7 +44,7 @@ theoremₛ bg_next_function_l (h : M.Models ZF) {ω S} (hw)
   obtainₛ (point) f, hf, read := ⟪i ∈ ω ↦ j ∈ ω | Bg_next_d(S, i, j)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨j, hj⟩ := bg_next_l I h hw sw si i hi
+    obtainₛ j from fillₛ bg_next_l via []
     refine ⟨j, sw j hj.1, hj, ?_⟩
     intro k hk
     obtain ⟨hj, ij, jm⟩ := hj

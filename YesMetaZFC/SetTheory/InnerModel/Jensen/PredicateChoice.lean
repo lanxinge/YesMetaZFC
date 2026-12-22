@@ -22,23 +22,23 @@ theoremₛ ja_bounded_order_l (Z : M.Models ZF) {A a X E} (oa : M.IsOrdinal a)
   have tx := ja_value_trans_l K hX
   obtain_dep ⟨c, U, hU, S, oc, ⟨p, hp, tag⟩, hEU⟩ := ja_order_cover_l Z oa hX hE
   have hu := ra_order_coherence_l K oc ⟨p, hp, tag⟩
-  obtain_dep ⟨T, hTX, tt, hpT, _⟩ := ra_order_history_in_l K cl tx hU oc hp tag
+  obtain_dep ⟨T, hTX, tt, hpT, _⟩ := fillₛ ra_order_history_in_l via []
   have sBound : ∃ T, M.mem T X ∧ M.TransitiveSet T ∧ M.mem S T :=
     ⟨T, hTX, tt, (po_pair_bound_l tt hpT tag).2⟩
   have EU := hu.1 E hEU
   let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y S := by
     simp only [schema_eval, φ, rd_entry0_sat_l k.1]; rfl
-  obtain_dep ⟨Q, hQ⟩ := rw_rel_exists_l k φ ρ E
+  obtainₛ Q from rw_rel_exists_l k φ ρ E
   have hq := hQ.congr_l sat
   obtain_dep ⟨Z₀, hZ₀, _, hQZ₀⟩ := rw_rel_enclosed_l k cl.1 tx φ ρ (fun _ => sBound)
     (ja_transitive_enclosure_l Z hX hE) hQ
   refine ⟨Q, tx Z₀ hZ₀ Q hQZ₀, hq.wellorder_l k ?_ ?_ ?_ ?_⟩
   · exact fun x hx => hu.2.1.linear.2.1.1 x (EU x hx)
-  · exact fun x hx y hy z hz => hu.2.1.linear.2.1.2 x (EU x hx) y (EU y hy) z (EU z hz)
+  · balance [hu.2.1.linear.2.1.2]
   · exact fun x hx y hy => (hu.2.1.linear.2.2 x (EU x hx) y (EU y hy)).imp_left (k.1.eq_of_same_members x y)
   · intro D hD nonempty
     obtain_dep ⟨x, hx, hm⟩ := hu.2.1.least D (fun y hy => EU y (hD y hy)) nonempty
@@ -81,8 +81,8 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
   · intro p hp
     balance via [row p hp]
   · intro i hi
-    obtain_dep ⟨v, hv⟩ := rw_fiber_min_exists_l k φ ρ wo (total i hi)
-    exact ⟨v, hv.1, (read i v).mpr ⟨hi, hv⟩⟩
+    obtainₛ v from rw_fiber_min_exists_l k φ ρ wo (total i hi)
+    balance [hv.1]
   · exact fun i _ v _ w _ hv hw => rw_fiber_min_unique_l k wo ((read i v).mp hv).2 ((read i w).mp hw).2
 
 /-- 有界见证池给出层内统一函数，参数只需属于原层。 -/
@@ -90,7 +90,7 @@ theoremₛ ja_uniform_l (Z) .. (oa hX hD hE)
     {n} (φ ρ hρ total) :
     ∃ f, M.mem f X ∧ Fn0_d D E f ∧ ∀ i v, Rd_entry_d i v f → φ.toBinarySchema.denote ρ v i := by
   obtain_dep ⟨R, hR, wo⟩ := ja_bounded_order_l Z oa hX hE
-  obtain_dep ⟨f, hf, fn, read⟩ := ja_bounded_choice_l Z oa hX hD hE hR wo φ ρ hρ total
+  obtain_dep ⟨f, hf, fn, read⟩ := fillₛ ja_bounded_choice_l via []
   exact ⟨f, hf, fn, fun i v h => ((read i v).mp h).2.2.1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

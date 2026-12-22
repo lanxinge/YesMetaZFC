@@ -346,7 +346,8 @@ theory_context (hZF : M.Models ZF)       -- 生成 k、I
 
 ### 3.8 与其他战术的分工
 
-- `balance`：已知目标、组合若干引理的通用收尾。`chaseₛ` 不取代它，只取代"映射与点"的记账。
+- `balance`：已知目标、组合若干引理的通用收尾。追图引擎（`Chase/Prove.lean`）已下沉为 `balance` 的点层后端：仅在 `balance` 配平失败时自动回退，成功路径零额外开销。`balance via` 内部探测不触发回退，避免搜索期误展开语义。
+- `chaseₛ`：仅用于实际消费了映射证据或映射规律的交换图、复合、因子分解与外延目标；非映射目标会报错并提示改用 `balance`，有限行目标请用 `rowₛ`。已标为 `chase_factor` 的定理可直接写成 `chaseₛ [smap_factor_l, law]`。
 - `transferₛ`：公式沿映射搬运。`chaseₛ` 的箭头库为 `transferₛ along [g, f]` 提供路径（W1.3）：沿多根箭头搬运时，`transferₛ` 向箭头库要每根箭头的初等性证据，以及它们的复合。
 - `obtainₛ ⟪g ∘ f⟫`：构造复合图。构造出的规格 `spec` 在 `chaseₛ [spec]` 中自动成为复合方程。
 

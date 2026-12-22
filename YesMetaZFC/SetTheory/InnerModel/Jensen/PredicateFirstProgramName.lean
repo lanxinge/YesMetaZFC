@@ -95,15 +95,15 @@ private theoremₛ pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z}
     have dC := (ja_value_closed_l K oa hC).2 T tC D (ra_cut_iff_l.mpr (fun y =>
       ((ra_cut_iff_l.mp cut) y).trans (and_congr_right fun hy => (same y (tr T tC y hy)).symm)))
     let a : Fin 8 → {y // M.mem y C} := fun j => [v 0,v 1,v 2,v 3,⟨z,zC⟩,⟨T,tC⟩,⟨W,wC⟩,⟨D,dC⟩].get j
-    have va : f a = v := funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => j.elim0))))
+    have va : f a = v := by rowₛ
     obtain_dep ⟨b, hr⟩ := (run a).mpr (va.symm ▸ hv)
     exact ⟨a, b, (desc a b).mpr ⟨cut, code.congr_l Z (fun y hy =>
       (((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)).symm), va.symm ▸ data⟩, hr⟩
 
-theoremₛ ra_limit_omega_l (Z : M.Models ZF) {ω ρ} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
+theoremₛ ra_limit_omega_l (Z) {ω ρ} (hw) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
   let k := ZF.modelsKP Z
   rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with eq | lt | gt
-  · exact eq ▸ fun _ h => h
+  · balance [eq]
   · exact lim.1.transitive ω lt
   · obtain_dep ⟨n,_,ns⟩ := hw.exists_predecessor_of_mem_of_nonempty Z gt lim.2.1
     obtain_dep ⟨b,br,nb⟩ := lim.2.2 n ns.predecessor_mem
@@ -115,7 +115,7 @@ theoremₛ Ra_sw_hull_d.ordinal_name_l (Z) {ω A B' α c C S ρ p β B T γ L H 
     (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
     (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
-    (bc : M.MemberSubset B C) (lim : M.IsLimitOrdinal ρ)
+    (bc : M.MemberSubset B C) (lim)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
     (seed : ∀ y, M.mem y T ↔ M.mem y ρ ∨ y = p)
     (hull : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) (xH : M.mem x H) :
@@ -131,7 +131,7 @@ theoremₛ Ra_sw_hull_d.ordinal_name_l (Z) {ω A B' α c C S ρ p β B T γ L H 
   have nat y (yw : M.mem y ω) := ((height y).mp (nt y yw)).1
   obtain_dep ⟨n, F, E, i, V, nw, fB, eB, fn, er, fv, ix, rows⟩ :=
     hull.program_l Z hw og hL cl (fun y hy => ((height y).mp hy).1) nat seed xH
-  have iw := hw.transitive k n nw i (fv.input_mem_of_pairMember ix)
+  have iw := hw.transitive k n nw i (by chaseₛ)
   let v : Fin 4 → {y // M.mem y B} := fun j => [⟨n,nat n nw⟩,⟨F,fB⟩,⟨E,eB⟩,⟨i,nat i iw⟩].get j
   obtain_dep ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
   have zB := rd_tuple_mem_l k cl data (fun j => (v j).property)
@@ -157,7 +157,7 @@ theoremₛ Ra_sw_hull_d.ordinal_def_l (Z) {ω A B' α c C S ρ p β B T γ L H x
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
   have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
   have sub : M.MemberSubset ρ C := fun y hy => bc y ((height y).mp hy).1
-  obtain_dep ⟨P, pB, fin, small, defn⟩ := hull.ordinal_name_l Z hw oa hC hs same ob hB height bc lim og hL seed xH
+  obtain_dep ⟨P, pB, fin, small, defn⟩ := fillₛ hull.ordinal_name_l via []
   have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x, fun ⟨b, br, xb⟩ => lim.1.transitive b br x xb⟩
   obtain_dep ⟨u, ur, bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
   obtain_dep ⟨m, mw, le⟩ := fin
@@ -196,9 +196,9 @@ theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ 
   have pc := hull.2.1.1 p ph
   have xc := hull.2.1.1 x xH
   have sub : M.MemberSubset ρ C := fun y hy => h.initial y ((h.height y).mp hy).1
-  have lim := ja_pr1_limit_l Z hw oa hC sub hρ
+  haveₛ lim := ja_pr1_limit_l via []
   obtain_dep ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,uniq⟩ :=
-    hull.ordinal_def_l Z hw oa hC hs same h.index.1 h.level h.height h.initial lim og hL seed xH
+    (fillₛ hull.ordinal_def_l via [hs, h.index.1, h.level, h.height, h.initial, hL, xH])
   have w (y : {t // M.mem t C}) := uniq y.val y.property
   have aC := ja_sformula_mem_l Z hw oa hC pc ha.1
   have vC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 pc ew (fv.mono_target_l I sub)
@@ -207,7 +207,7 @@ theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ 
   have sk := ja_skw_l Z hw oa hC hs same η ha iw
   obtain_dep ⟨y, sat, _⟩ := sk.2 ⟨⟨x, xc⟩, (w ⟨x, xc⟩).mpr rfl⟩
   have eq := (w y).mp (sk.1 y sat)
-  have val := (pr_skw_read_l Z oa hC og hL hs same (η.push y)).mp sat
+  have val := (fillₛ pr_skw_read_l via [η.push y]).mp sat
   exact ⟨a, l, F, r, i, e, V, ha, iw, ew, fv, eq ▸ val⟩
 
 /-- 整个规范壳上的三种原子关系由实际第一主码的对角记录读回。 -/

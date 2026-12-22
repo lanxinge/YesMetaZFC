@@ -46,7 +46,7 @@ theoremₛ basis_l (inf : M.IsInfiniteCardinal I ω κ)
   have leg := (r.leg_l Z).base_l Z ux
   have fn := (leg.1.inject_l Z).1
   obtainₛ B,ran := ⟪ranₛ(r.f)⟫ via fn
-  have size := ZF.range_size_l I Z inf.1.1 small fn ran
+  haveₛ size := ZF.range_size_l via [Z, inf.1.1]
   have root := (r.history.stages _ _ _ _ _ _ r.root).1
   have wb : M.MemberSubset ω B := fun z zw => (ran z).mpr
     ⟨z,leg.2.2.2 z (hw.subset_limitOrdinal k root.limit_l z zw)⟩
@@ -71,9 +71,9 @@ theoremₛ basis_l (inf : M.IsInfiniteCardinal I ω κ)
       have act := move.action_l Z st leg.2.1 hw wb r.column gap code
       obtain_dep ⟨u,t,ut,ux',im⟩ := act.pull xp av
       have low z (zd : M.mem z d) := move.2.2.1 z ((ran z).mpr ⟨z,leg.2.2.2 z zd⟩)
-      have ud := back g (move.base_l Z st leg.2.1) low (r.fixed_tail_l C hw wt reg gap move) u x ux' xd
-      exact ⟨t,put ud ut,im⟩)
+      haveₛ ud := back via [move.base_l Z st leg.2.1, r.fixed_tail_l C hw wt reg gap move]
+      balance via [])
   obtain_dep ⟨_,x,xd,xq⟩ := (v q).mp qr
-  exact ⟨x,(read x).mpr ⟨q,qw,(code x q).mp xq⟩,xd⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_high_run_m

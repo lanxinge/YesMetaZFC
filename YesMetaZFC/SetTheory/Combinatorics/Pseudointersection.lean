@@ -24,11 +24,11 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
   let ρ : Env M 1 := ⟨fun _ => C, fun _ => C⟩
   have inω {i x} (h : Pi_point_d I C i x) : M.mem x ω := by
     obtain ⟨_, A, hiA, hx⟩ := h
-    exact (hP A).mp (hC.output_mem_of_pairMember hiA) x hx
+    exact (hP A).mp (by chaseₛ) x hx
   obtainₛ (via [inω]) f, hf, spec := ⟪i ∈ ω ↦ x ∈ ω | Pi_min_d(C, i, x)⟫ using I
   case total =>
     intro i hi
-    obtain ⟨A, hA, hiA⟩ := hC.2.2 i hi
+    chaseₛ [hC] at i as ⟨A, hA, hiA⟩
     obtain ⟨j, hj, hjω⟩ := hω.1.2 i hi
     have hex : ∃ x, Pi_point_d I C i x := Classical.byContradiction fun h =>
       hinf i A hiA ((fe_fin_iff_bound_l I Z hω ((hP A).mp hA)).mpr ⟨j, hjω, fun x hx => by
@@ -36,7 +36,7 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
         · exact e.symm ▸ hj.predecessor_mem
         · exact (hj x).mpr (Or.inl e)
         · exact (h ⟨x, e, A, hiA, hx⟩).elim⟩)
-    obtain ⟨x, hx⟩ := hex
+    obtainₛ x from hex
     let ψ : UnarySchema 2 := {code := closedₛ (pi_point_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
     have r y : ψ.denote (ρ.push i) y ↔ Pi_point_d I C i y := readₛ pi_point_sat_l I _ _ _ _
     obtain ⟨y, _, hy, hmin⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (o.mem (inω hx)) ((r x).mpr hx)
@@ -48,14 +48,14 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
     exact (o.compare_eq_l Z.1 (inω hx) (inω hy)).elim id
       (fun h => (h.elim (fun h => hym x h hx) (fun h => hxm y h hy)).elim)
   obtainₛ X, ran := ⟪ranₛ(f)⟫
-  have hX : M.MemberSubset X ω := fun x hx => ((ran x).mp hx).elim (fun _ h => hf.output_mem_of_pairMember h)
+  have hX : M.MemberSubset X ω := fun x hx => ((ran x).mp hx).elim (fun _ h => by chaseₛ)
   have point {i x} (h : M.PairMember I i x f) := (((spec i x).mp h).2).1
   refine ⟨X, hX, ?_, fun n A hnA => ?_⟩
   · intro h
     obtain ⟨n, hn, bound⟩ := (fe_fin_iff_bound_l I Z hω hX).mp h
-    obtain ⟨x, hx, hnx⟩ := hf.2.2 n hn
+    chaseₛ [hf] at n as ⟨x, hx, hnx⟩
     exact o.wellOrder.linear.irrefl x hx ((o.mem hx).transitive n (point hnx).1 x (bound x ((ran x).mpr ⟨n, hnx⟩)))
-  · have hn := hC.input_mem_of_pairMember hnA
+  · chaseₛ as hn : M.mem n ω
     obtain ⟨k, hk, bound⟩ := fe_prefix_bound_l I Z hω hn hf
     refine (fe_subset_tail_l I Z hω hX).mpr ⟨k, hk, fun x hx h => ?_⟩
     obtain ⟨i, hix⟩ := (ran x).mp hx

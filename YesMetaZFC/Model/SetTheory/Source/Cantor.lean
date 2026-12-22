@@ -18,13 +18,10 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     (hf : M.IsSetInjectionFromTo I f A B) (hg : M.IsSetInjectionFromTo I g B A) :
     ∃ k, M.mem k X ∧ M.IsSetBijectionFromTo I k A B := by
   let closed (C : M.Domain) := M.IsCantorBernsteinClosed I f g A B C
-  let ρ : Env M 4 := ⟨Fin.cases g (Fin.cases f (Fin.cases B (fun _ => A))), fun _ => A⟩
+  let ρ := envₛ[g, f, B, A]
   let φ : UnarySchema 4 := {
-    code := closedₛ .conj (Formula.forallMem (.bound 4) (.imp
-      (.neg (Formula.existsMem (.bound 4) (rd_entry0_m .newest (.bound 1) (.bound 3)))) (.mem .newest (.bound 1))))
-      (Formula.forallMem .newest (Formula.forallMem (.bound 4) (Formula.forallMem (.bound 6)
-        (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
-          (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 3))))))) }
+    code := closedₛ set! (x s z u v) ⟪(∀ w ∈ v, ¬ (∃ r ∈ u, ⌜rd_entry0_m⌝ₚ(r, w, s)) → w ∈ x) ∧
+      ∀ w ∈ x, ∀ r ∈ u, ∀ y ∈ v, ⌜rd_entry0_m⌝ₚ(w, r, z) → ⌜rd_entry0_m⌝ₚ(r, y, s) → y ∈ x⟫ }
   have delta : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
     simp only [schema_read, φ]
     exact .conj (.forallMem _ (.imp (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.mem ..)))
@@ -38,11 +35,11 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
       fun h => ⟨h.1, fun a ha b _ x _ hab hbx => h.2 a b x ha hab hbx⟩⟩
   let ne : Nonempty {a // M.mem a X} := ⟨⟨A, hA⟩⟩
   let N := rt_model_l X ne
-  have params : ∀ i, M.mem (ρ.bound i) X := Fin.cases hgX (Fin.cases hfX (Fin.cases hB (fun _ => hA)))
+  have params : ∀ i, M.mem (ρ.bound i) X := by rowₛ
   let η : Env N 4 := ⟨fun i => ⟨ρ.bound i, params i⟩, fun _ => ⟨A, hA⟩⟩
   let e : Fin 5 → Fin 6 := Fin.cases 0 (fun i => i.succ.succ)
   let ψ : UnarySchema 4 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .forallE (.imp (φ.code.erase.rename e) (.mem (.bound 1) .newest)) }
+    code := closedₛ .forallE (.imp (φ.code.erase.rename e) (.mem (.bound 1) .newest)) }
   have point (a D : N.Domain) : Formula.satisfies ((η.push a).push D) (φ.code.erase.rename e) ↔ closed D.val := by
     apply (Formula.satisfies_rename ..).trans
     refine Iff.trans ?_ ((UnarySchema.denote_iff φ ρ D.val).symm.trans (cs D.val))
@@ -60,14 +57,13 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
   have cc : closed C := by
     refine ⟨fun a ha no => (members a).mpr ⟨ha, fun D _ hd => hd.1 a ha no⟩, ?_⟩
     intro a b x ha hab hbx
-    exact (members x).mpr ⟨hg.1.output_mem_of_pairMember hbx,
+    exact (members x).mpr ⟨by chaseₛ,
       fun D hd closed => closed.2 a b x (((members a).mp ha).2 D hd closed) hab hbx⟩
   -- 最小闭集还满足 C = 无反向原像的点 ∪ (g ∘ f)''C；只需源内这个具体候选集。
   let θ : UnarySchema 4 := {
-    code := closedₛ .disj (.neg (Formula.existsMem (.bound 3) (rd_entry0_m .newest (.bound 1) (.bound 2))))
-      (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
-        (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m .newest (.bound 2) (.bound 3))))) }
-  let ξ : Env M 4 := ⟨Fin.cases g (Fin.cases f (Fin.cases B (fun _ => C))), fun _ => A⟩
+    code := closedₛ set! (y w z u v) ⟪¬ (∃ x ∈ u, ⌜rd_entry0_m⌝ₚ(x, y, w)) ∨ ∃ x ∈ v, ∃ r ∈ u,
+      ⌜rd_entry0_m⌝ₚ(x, r, z) ∧ ⌜rd_entry0_m⌝ₚ(r, y, w)⟫ }
+  let ξ := envₛ[g, f, B, C]
   have ts x : θ.denote ξ x ↔ (¬ ∃ b, M.mem b B ∧ Rd_entry_d b x g) ∨
       ∃ a, M.mem a C ∧ ∃ b, M.mem b B ∧ Rd_entry_d a b f ∧ Rd_entry_d b x g := by
     simp only [θ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_neg_iff,
@@ -76,15 +72,15 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     (by
       simp only [schema_read, θ]
       exact .disj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
-    ξ (Fin.cases hgX (Fin.cases hfX (Fin.cases hB (fun _ => hC)))) hA
+    ξ (by rowₛ) hA
   have dc x (hx : M.mem x D) : M.mem x C := by
     obtain_dep ⟨ha, h⟩ := (ds x).mp hx
     exact ((ts x).mp h).elim (cc.1 x ha) (fun ⟨a, ha, b, _, hab, hbx⟩ => cc.2 a b x ha hab hbx)
   have dd : closed D := by
     refine ⟨fun x hx no => (ds x).mpr ⟨hx, (ts x).mpr (Or.inl no)⟩, ?_⟩
     intro a b x ha hab hbx
-    exact (ds x).mpr ⟨hg.1.output_mem_of_pairMember hbx,
-      (ts x).mpr (Or.inr ⟨a, dc a ha, b, hf.1.output_mem_of_pairMember hab, hab, hbx⟩)⟩
+    exact (ds x).mpr ⟨by chaseₛ,
+      (ts x).mpr (Or.inr ⟨a, dc a ha, b, by chaseₛ, hab, hbx⟩)⟩
   let value a b := M.IsCantorBernsteinValue I f g C a b
   have unique a b d (hb : value a b) (hd : value a d) : b = d := by
     rcases hb with ⟨hc, hb⟩ | ⟨hc, hb⟩ <;> rcases hd with ⟨hc', hd⟩ | ⟨hc', hd⟩
@@ -93,9 +89,8 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     · exact (hc hc').elim
     · balance [hg.2]
   let χ : BinarySchema 3 := {
-    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
-      (.conj (.neg (.mem (.bound 1) (.bound 2))) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
-  let ζ : Env M 3 := ⟨Fin.cases C (Fin.cases f (fun _ => g)), fun _ => C⟩
+    code := closedₛ set! (y x z u v) ⟪x ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, u) ∨ x ∉ z ∧ ⌜rd_entry0_m⌝ₚ(y, x, v)⟫ }
+  let ζ := envₛ[C, f, g]
   have vs a b : χ.denote ζ a b ↔ value a b := by
     simp only [χ, schema_eval, value, Structure.IsCantorBernsteinValue,
       Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -104,10 +99,10 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     (by
       simp only [schema_read, χ]
       exact .disj (.conj (.mem ..) (rd_entry0_delta_l ..)) (.conj (.neg (.mem ..)) (rd_entry0_delta_l ..)))
-    ζ (Fin.cases hC (Fin.cases hfX (fun _ => hgX))) hA hB (fun a ha => by
+    ζ (by rowₛ) hA hB (fun a ha => by
       classical
       by_cases hc : M.mem a C
-      · obtain_dep ⟨b, hb, hab⟩ := hf.1.2.2 a ha
+      · chaseₛ [hf] at a as ⟨b, hb, hab⟩
         exact ⟨b, hb, (vs a b).mpr (Or.inl ⟨hc, hab⟩)⟩
       · have pre : ∃ b, M.mem b B ∧ Rd_entry_d b a g := Classical.byContradiction (fun no => hc (cc.1 a ha no))
         obtain_dep ⟨b, hb, hba⟩ := pre
@@ -123,7 +118,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     · exact (hc (cc.2 d b a hc' hdb hba)).elim
     · balance [hg.1.1.2]
   · intro b hb
-    obtain_dep ⟨a, ha, hba⟩ := hg.1.2.2 b hb
+    chaseₛ [hg] at b as ⟨a, ha, hba⟩
     classical
     by_cases hc : M.mem a C
     · obtain_dep ⟨_, h⟩ := (ds a).mp (((members a).mp hc).2 D hD dd)

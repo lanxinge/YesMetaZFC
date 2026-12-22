@@ -30,7 +30,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
   let E := la_model_l S K
-  have tr := co_parameter_seed_transitive_l count.1 aκ xκ seed
+  haveₛ tr := co_parameter_seed_transitive_l via [count.1]
   let H := la_model_kpi_wf_l S K tr wfL
   let k := (KPi.models_iff_l.mp H).1
   let a₀ : E.Domain := ⟨S,la_seed_l S K⟩
@@ -48,7 +48,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
     · intro h
       obtain ⟨c,hc,rfl⟩ := (ef (d b) y).mp h
       obtain ⟨v,hv,rfl⟩ := (df b c).mp hc
-      exact ⟨v,hv,rfl⟩
+      balance via []
     · rintro ⟨c,hc,rfl⟩
       exact (ef ..).mpr ⟨d c,hc,rfl⟩
   obtain_dep ⟨w,ow,_⟩ := KPi.exists_omega_l H
@@ -79,14 +79,13 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       ∃ F G, Fn0_d α F G ∧ Rd_fun_d .range G G G F ∧ Co_ad_family0_d w F ∧
         (∀ i j y, Rd_entry_d i y G → Rd_entry_d j y G → i = j) ∧
         ∀ i y, Rd_entry_d i y G ↔ E.mem i α ∧ Rc_value_d co_ad_step_s ρ i y := by
-    obtain_dep ⟨D,G,fn,values⟩ := rc_ord_prefix_l H co_ad_step_s ρ single earlier
-    have rows := co_ad_prefix_rows_l H ow bRows oa fn single values
+    obtain_dep ⟨D,G,fn,values⟩ := fillₛ rc_ord_prefix_l via [H, earlier]
+    haveₛ rows := co_ad_prefix_rows_l via [values]
     obtain_dep ⟨F,ran⟩ := rd_fun_exists_l k .range G G G
     have fnF : Fn0_d α F G := fn0_of_function_l k ⟨(fn0_function_l k fn).1,(fn0_function_l k fn).2.1,fun i hi => by
-      obtain_dep ⟨y,_,iy⟩ := fn.2.1 i hi
+      chaseₛ [fn] at i as ⟨y,_,iy⟩
       exact ⟨y,(ran y).mpr ⟨i,iy⟩,iy⟩⟩
-    obtain_dep ⟨inj,fam⟩ := co_ad_rows_range_l k ow rows (fn0_function_l k fnF).1 ran
-    balance via []
+    balance via [co_ad_rows_range_l k ow rows (fn0_function_l k fnF).1 ran]
   have total α : E.mem α η → ∃ y, Rc_value_d co_ad_step_s ρ α y := by
     induction α using wfE.induction with
     | h α ih =>
@@ -94,12 +93,12 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       have oa := oη.mem hα
       obtain_dep ⟨F,G,fn,ran,fam,inj,values⟩ := assemble oa (fun i hi => ih i hi (oη.transitive α hα i hi))
       suffices next : ∃ r, co_ad_step_s.schema.denote ρ G r by
-        obtain_dep ⟨r,hr⟩ := next
+        obtainₛ r from next
         exact ⟨r,by balance [rc_ord_append_l]⟩
       classical
       by_cases aw : E.mem α w
       · obtain_dep ⟨_,_,_,_,_,baseFn,_,_⟩ := base
-        obtain_dep ⟨r,_,ar⟩ := baseFn.2.1 α aw
+        chaseₛ [baseFn] at α as ⟨r,_,ar⟩
         exact ⟨r,(co_ad_step_sat_l k ..).mpr ⟨α,F,hα,oa,fn,ran,.inl ⟨aw,ar⟩⟩⟩
       · have αω : ¬ L.mem α.val ω := by
           rw [←ew]
@@ -125,7 +124,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
           by transferₛ from ran via d reading rd_graph_sat_l
         have famL : Co_ad_family0_d ω F.val := by
           transferₛ from fam via d using [kp.1] reading co_ad_family0_sat_l
-        obtain_dep ⟨F',c,ran',hF',hc,count',inf⟩ := co_ad_count_prefix_l K tr hw count hα wa G.property seqL injL
+        obtain_dep ⟨F',c,ran',hF',hc,count',inf⟩ := fillₛ co_ad_count_prefix_l via [count, hα, G.property]
         have FE : F' = F.val := rd_fun_unique_l kp.1 (k := .range) (x := G.val) (y := G.val) (z := G.val) ran' ranL
         subst F'
         obtain_dep ⟨R,t,r,orel,tag,_,t₀,r₀,et,_,least⟩ :=
@@ -147,15 +146,14 @@ open Definitional.Project InnerModel Relative Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {L : Structure.{v}}
 
-noncomputable def co_ad_rc_m {n} (S s ω κ B i r : Term n) : Formula 1 n :=
+noncomputable defₛ co_ad_rc_m {n} (S s ω κ B i r : Term n) : Formula 1 n :=
   binary_pred_m (rc_value_s co_ad_step_s).schema (fun j => [S,s,ω,κ,B].get j) i r
 
-@[simp] theoremₛ co_ad_rc_m_freeClosed {n} (S s ω κ B i r : Term n)
+@[simp] theoremₛ co_ad_rc_m_freeClosed .. (S s ω κ B i r)
     (hS : S.freeSupport = []) (hs : s.freeSupport = []) (hω : ω.freeSupport = [])
     (hκ : κ.freeSupport = []) (hB : B.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (co_ad_rc_m S s ω κ B i r).FreeClosed := by
-  exact binary_pred_closed_l _ _ _ _
-    (Fin.cases hS (Fin.cases hs (Fin.cases hω (Fin.cases hκ (Fin.cases hB (fun j => Fin.elim0 j)))))) hi hr
+  exact binary_pred_closed_l _ _ _ _ (by rowₛ) hi hr
 
 theoremₛ co_ad_rc_sat_l (K : M.Models KP) .. (ρ : Env M n) (S s ω κ B i r) :
     Formula.satisfies ρ (co_ad_rc_m S s ω κ B i r) ↔
@@ -163,8 +161,7 @@ theoremₛ co_ad_rc_sat_l (K : M.Models KP) .. (ρ : Env M n) (S s ω κ B i r) 
         (i.eval ρ) (r.eval ρ) := by
   rw [co_ad_rc_m,binary_pred_anchor_l (t := ω)]
   have bound : (fun j : Fin 5 => ([S,s,ω,κ,B].get j).eval ρ) =
-      fun j => [S.eval ρ,s.eval ρ,ω.eval ρ,κ.eval ρ,B.eval ρ].get j :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))
+      fun j => [S.eval ρ,s.eval ρ,ω.eval ρ,κ.eval ρ,B.eval ρ].get j := by rowₛ
   rw [bound]
   exact rc_value_sat_l K.1 ..
 
@@ -182,11 +179,11 @@ private theoremₛ co_ad_value_image_l {k : L.Models KP} {l : M.Models KP}
     Rc_value_d co_ad_step_s (co_ad_step_env_l (e S) (e s) (e ω) (e κ) (e B)) (e i) (e y) := by
   let ψ := rc_value_s co_ad_step_s
   let ρ := co_ad_step_env_l S s ω κ B
-  obtain_dep ⟨W,hW⟩ := (ψ.sat_l ρ i y).mp ((rc_value_sat_l k.1 ..).mpr h)
+  obtainₛ W from (ψ.sat_l ρ i y).mp ((rc_value_sat_l k.1 ..).mpr h)
   have env : image_env_l e ρ = co_ad_step_env_l (e S) (e s) (e ω) (e κ) (e B) := by
     apply (Env.mk.injEq ..).mpr
     refine ⟨funext ?_,rfl⟩
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))
+    rowₛ
   apply (rc_value_sat_l l.1 ..).mp
   apply (ψ.sat_l _ _ _).mpr
   refine ⟨e W,(UnarySchema.denote_iff ψ.matrix.toUnarySchema _ _).mpr ?_⟩
@@ -210,7 +207,7 @@ private theoremₛ co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
 theoremₛ co_ad_norm_image_l (k l e ei ef)
     {ω κ a x G} (h : Co_ad_norm_d ω κ a x G) : Co_ad_norm_d (e ω) (e κ) (e a) (e x) (e G) := by
   obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := h
-  obtain ⟨s₀,o₀⟩ := co_seed_order_image_l e ei ef k.1 l.1 seed order
+  obtain ⟨s₀,o₀⟩ := fillₛ co_seed_order_image_l via [k.1, l.1]
   obtain_dep ⟨f,h⟩ := co_ad_graph_image_l k l e ei ef fn fun i y iy =>
     read i (fn.bound_l iy).1 y (fn.bound_l iy).2 iy
   exact_pack ⟨e S,e O,e s,e B,e F,s₀,o₀,image_kpair_l e ef tag,by balance [co_ad_base_image_l] ,f,h⟩
@@ -225,7 +222,7 @@ theoremₛ co_ad_norm_rows_l (Z : M.Models ZF) (k) (wf : WellFounded L.mem)
   obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := norm
   obtain_dep ⟨D,o,wo⟩ := co_seed_order_l k ord seed
   have eq := co_seed_order_unique_l k.1 o order
-  have bRows := co_ad_base_rows_l Z k e ei ef hw mw base
+  haveₛ bRows := co_ad_base_rows_l via []
   have bfun : L.IsSetFunction (kp_pair_l k) B := by
     obtain_dep ⟨_,_,_,_,_,f,_,_⟩ := base
     exact (fn0_function_l k f).1
@@ -234,7 +231,7 @@ theoremₛ co_ad_norm_rows_l (Z : M.Models ZF) (k) (wf : WellFounded L.mem)
   refine ⟨F,fn,co_ad_prefix_rows_l K hw bRows ord fn single (fun i y => ⟨?_,?_⟩)⟩
   · chaseₛ
   · rintro ⟨iκ,h⟩
-    obtain_dep ⟨z,zF,iz⟩ := fn.2.1 i iκ
+    chaseₛ [fn] at i as ⟨z,zF,iz⟩
     have e := rc_value_unique_l K co_ad_step_s _ single (read i iκ z zF iz) h
     exact e ▸ iz
 
@@ -246,7 +243,7 @@ theoremₛ co_ad_norm_exists_l (Z) (wf : WellFounded M.mem) (K : L.Models KPi)
     ∃ G, La_d S G ∧ Co_ad_norm_d ω κ a x G := by
   let E := la_model_l S K
   let l := (KPi.models_iff_l.mp K).1
-  have tr := co_parameter_seed_transitive_l count.1 aκ xκ seed
+  haveₛ tr := co_parameter_seed_transitive_l via [count.1]
   let k := la_model_kp_l S K tr
   let d : E.Domain → L.Domain := Subtype.val
   have di : Function.Injective d := fun _ _ eq => Subtype.ext eq

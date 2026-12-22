@@ -42,7 +42,7 @@ theoremₛ Dj_pass_d.end_l {r a b} (pass : Dj_pass_d k Λ κ L U δ V j r a b) :
 theoremₛ Dj_pass_d.code_l .. (pass) :
     ∃ c, Rd_triple_d r a b c := by
   obtain_dep ⟨c, _, _, _, _, _, _, _, _, _, _, _, code, _⟩ := pass
-  exact ⟨c, code⟩
+  balance via []
 
 structure Dj_log_d (k : M.Models KP) (Λ ω κ L U δ V j H : M.Domain) : Prop where
   single : ∀ {i r s}, Rd_entry_d i r H → Rd_entry_d i s H → r = s
@@ -65,7 +65,7 @@ theoremₛ dj_log_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   obtain_dep ⟨F, run⟩ := ZFC.transfinite_dependent_choice_l I C hw (hw.isOrdinal k) φ ρ (by
     intro i S _ hist
     by_cases last : ∃ s, M.IsSuccessorLengthSequenceWithLast I S s
-    · obtain_dep ⟨s, hs⟩ := last
+    · obtainₛ s from last
       have ent : ∃ x, Rd_entry_d x s S := by
         balance via [hs]
       obtain_dep ⟨x, xs⟩ := ent
@@ -88,6 +88,6 @@ theoremₛ dj_log_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   have last : M.IsSuccessorLengthSequenceWithLast I R r :=
     ⟨i, (hw.isOrdinal k).mem ((run.1.2.2 i).mpr ⟨r, ir⟩), l, il,
       run.1.restriction ((run.1.2.2 l).mpr ⟨s, ls⟩) res, (res.2 i r).mpr ⟨il.predecessor_mem, ir⟩⟩
-  exact (eq r a b c last hr).trans (code.unique_l hs).1
+  balance [code.unique_l]
 
 end YesMetaZFC.SetTheory.InnerModel

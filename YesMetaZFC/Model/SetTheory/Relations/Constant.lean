@@ -16,11 +16,11 @@ variable {M : Structure.{u}}
 theoremₛ sc_constant_raw_l (ext : Extensional M) (ρ : Env M 0)
     (algebra : Formula.satisfies ρ sc_algebra_m) (d x : M.Domain) :
     ∃ B f, Fn0_d d B f ∧ ∀ s, M.mem s d → Rd_entry_d s x f := by
-  obtain_dep ⟨B, hB⟩ := algebra.1.1 x x
+  obtainₛ B from algebra.1.1 x x
   have singleton := (pair0_sat_l ext (((ρ.push x).push x).push B) .newest (.bound 2) (.bound 1)).mp hB
   have bx : M.mem x B := (singleton x).mpr (Or.inl rfl)
   have unique y (hy : M.mem y B) : y = x := ((singleton y).mp hy).elim id id
-  obtain_dep ⟨f, hf⟩ := algebra.1.2.2.1 d B
+  obtainₛ f from algebra.1.2.2.1 d B
   change Formula.satisfies (((ρ.push d).push B).push f) (ri_image_m .prod (.bound 2) (.bound 1) .newest) at hf
   simp only [ri_image_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, ri_value_sat_l ext, ri_guard_sat_l ext,
@@ -51,12 +51,12 @@ theoremₛ sc_identity_raw_l {ω c Y S}
     Definitional.Term.eval_weaken] at prod
   change (∀ p, N.mem p P → ∃ x, N.mem x d ∧ ∃ y, N.mem y d ∧ KPair_d N p x y) ∧
     (∀ x, N.mem x d → ∀ y, N.mem y d → True → ∃ p, N.mem p P ∧ KPair_d N p x y) at prod
-  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (kpair0_m (.bound 1) .newest .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (p y) ⟪∃ z ∈ y, ⌜kpair0_m⌝ₚ(p, z, z)⟫ }
   let η : Env N 1 := ⟨fun _ => d, fun _ => d⟩
   have read p : φ.denote η p ↔ ∃ x, N.mem x d ∧ KPair_d N p x x := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l en]; rfl
   obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
-  obtain_dep ⟨f, hf, sep⟩ := sc_separate_raw_l I hZF hω model theory model identity φ η P
+  obtain_dep ⟨f, hf, sep⟩ := fillₛ sc_separate_raw_l via [φ, η, P]
   let F : N.Domain := ⟨f, hf⟩
   have members p : N.mem p F ↔ ∃ x, N.mem x d ∧ KPair_d N p x x := by
     refine ⟨fun hp => (read p).mp ((sep p).mp hp).2, fun ⟨x, hx, pair⟩ => ?_⟩
@@ -73,6 +73,6 @@ theoremₛ sc_identity_raw_l {ω c Y S}
     fun x hx => (graph x x).mpr ⟨hx, rfl⟩⟩
   · intro p hp
     balance via [members]
-  · exact fun x _ y _ z _ hxy hxz => ((graph x y).mp hxy).2.symm.trans ((graph x z).mp hxz).2
+  · balance via []
 
 end YesMetaZFC.SetTheory.Internal

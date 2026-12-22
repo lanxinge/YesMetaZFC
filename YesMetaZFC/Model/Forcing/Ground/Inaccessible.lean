@@ -94,7 +94,7 @@ theoremₛ small_check_power_l {B R z b β} (O : Cond_order_d M B R z)
   intro x hx
   obtain_dep ⟨q,hq,qx⟩ := surj hx
   have ha := (image_member_l e ei ef).mpr hq
-  exact ⟨e q,ha,(law _ _).mpr ⟨ha,(reads hq).mpr qx⟩⟩
+  balance via []
 
 /-- 小偏序保持不可达性，大小界直接施加于偏序，无须指定顶元或移植到坍塌序。 -/
 theoremₛ small_inaccessible_l {ω δ μ B R z b} (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -118,8 +118,8 @@ theoremₛ small_inaccessible_l {ω δ μ B R z b} (hw : M.IsOmega ω) (above : 
   have cn := ZF.exists_compositionInjection Z I ii ji
   have bn := ZF.exists_compositionInjection Z I fi hi
   obtain_dep ⟨ξ,ξδ,k,ki⟩ := ZF.strong_power_bound_l I Z strong νδ (ZF.infinite_product_l I Z hw inf cn bn prod) kp
-  obtain_dep ⟨t,ht⟩ := ys
-  obtain_dep ⟨v,hv⟩ := ZF.exists_compositionInjection ZE J ht (image_injection_l e ei ef ki)
+  obtainₛ t from ys
+  obtainₛ v from ZF.exists_compositionInjection ZE J ht (image_injection_l e ei ef ki)
   have ξe := (image_member_l e ei ef).mpr ξδ
   obtainₛ w, hw := ⟪(e ξ) ↪ (e δ)⟫ using J via (regE.isCardinal.1.transitive.memberSubset ξe)
   refine ⟨ZF.exists_compositionInjection ZE J hv hw,fun eq => ?_⟩

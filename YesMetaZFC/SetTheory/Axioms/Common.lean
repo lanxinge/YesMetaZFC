@@ -43,22 +43,22 @@ def choice : Definitional.Project.Sentence :=
       ∀ member ∈ family, ∃ selected, ((selected ∈ choice ∧ selected ∈ member) ∧ (∀ other, (other ∈ choice ∧ other ∈ member) → other = selected))⟫
 namespace Schema
 /-- 分离模式在参数上下文中的核心公式。 -/
-def separationCore {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) :
+defₛ separationCore {parameterCount} (schema : Definitional.Project.UnarySchema parameterCount) :
     Definitional.Project.Formula 1 parameterCount :=
   .forallE <| .existsE <| .forallE <|
     .iff (.mem (.bound 0) (.bound 1)) <|
       .conj (.mem (.bound 0) (.bound 2)) (schema.code.erase.rename BoundEmbedding.unaryUnderTwo)
 /-- 分离核心的自由闭合证书。 -/
-theorem separation_core_closed {n : Nat} (schema : Definitional.Project.UnarySchema n) :
+theoremₛ separation_core_closed {n} (schema : Definitional.Project.UnarySchema n) :
     (separationCore schema).FreeClosed :=
   ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
     (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩⟩
 /-- 分离模式实例。 -/
-def separation {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) :
+defₛ separation .. (schema) :
     Definitional.Project.Sentence :=
   Definitional.Project.Sentence.forallClosure (separationCore schema) (separation_core_closed schema)
 /-- 收集模式在参数上下文中的核心公式。 -/
-def collectionCore {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
+defₛ collectionCore {parameterCount} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Formula 1 parameterCount :=
   .forallE <|
     .imp (Definitional.Project.Formula.forallMem (.bound 0) <| .existsE <|
@@ -67,34 +67,34 @@ def collectionCore {parameterCount : Nat} (schema : Definitional.Project.BinaryS
           Definitional.Project.Formula.existsMem (.bound 1) <|
             schema.code.erase.rename BoundEmbedding.binaryUnderTwo)
 /-- 收集核心的自由闭合证书。 -/
-theorem collection_core_closed {n : Nat} (schema : Definitional.Project.BinarySchema n) :
+theoremₛ collection_core_closed {n} (schema : Definitional.Project.BinarySchema n) :
     (collectionCore schema).FreeClosed :=
   ⟨⟨⟨rfl, rfl⟩, (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩,
     ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
       (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩⟩⟩
 /-- 收集模式实例；闭合证书由公式结构直接给出。 -/
-def collection {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
+defₛ collection {parameterCount} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Sentence :=
   Definitional.Project.Sentence.forallClosure (collectionCore schema) (collection_core_closed schema)
 namespace ReplacementEmbedding
 /-- 替换模式唯一性前件中的第一个输出。 -/
-def firstOutput {parameterCount : Nat} :
+defₛ firstOutput {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 1 <| Fin.cases 2 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 /-- 替换模式唯一性前件中的第二个输出。 -/
-def secondOutput {parameterCount : Nat} :
+defₛ secondOutput {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 0 <| Fin.cases 2 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 /-- 替换模式像集定义中的输入/输出位置。 -/
-def imageBody {parameterCount : Nat} :
+defₛ imageBody {parameterCount} :
     Fin (parameterCount + 2) → Fin (parameterCount + 4) :=
   Fin.cases 1 <| Fin.cases 0 fun parameter =>
     ⟨parameter.val + 4, by omega⟩
 end ReplacementEmbedding
 /-- Jech 风格替换模式在参数上下文中的核心公式。 -/
-def replacementCore {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
+defₛ replacementCore {parameterCount} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Formula 1 parameterCount :=
   .imp (.forallE <| .forallE <| .forallE <|
       .imp (.conj (schema.code.erase.rename ReplacementEmbedding.firstOutput) (schema.code.erase.rename ReplacementEmbedding.secondOutput))
@@ -103,7 +103,7 @@ def replacementCore {parameterCount : Nat} (schema : Definitional.Project.Binary
         Definitional.Project.Formula.existsMem (.bound 2) <|
           schema.code.erase.rename ReplacementEmbedding.imageBody)
 /-- Jech 风格替换模式实例。 -/
-def replacement {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
+defₛ replacement {parameterCount} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Sentence :=
   Definitional.Project.Sentence.forallClosure (replacementCore schema) <| by
     simp [Definitional.Formula.FreeClosed, replacementCore,

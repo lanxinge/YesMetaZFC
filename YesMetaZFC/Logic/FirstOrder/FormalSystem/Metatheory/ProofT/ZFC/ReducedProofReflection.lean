@@ -15,27 +15,27 @@ set_option autoImplicit false
 attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 
-noncomputable def proofMatrix (φ : SetSentence) : SetOpenFormula [.set] :=
+noncomputable defₛ proofMatrix (φ : SetSentence) : SetOpenFormula [.set] :=
   Formula.openBoundTop (σ := signature) (free := []) SetSort.set
     ((NaturalProofPresentation.graph ReducedProofPresentation.presentation.graph).condition
-      (.bvar .here) ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set))
+      bₘ[.here] ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set))
 
 /-- 原始检查器正文；这里只去掉外层自然数 guard，检查器本身不变。 -/
-noncomputable def verificationMatrix (φ : SetSentence) : SetOpenFormula [.set] :=
+noncomputable defₛ verificationMatrix (φ) : SetOpenFormula [.set] :=
   Formula.openBoundTop (σ := signature) (free := []) SetSort.set
     (ReducedProofPresentation.presentation.graph.condition
-      (.bvar .here) ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set))
+      bₘ[.here] ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set))
 
 private theoremₛ naturalMatrix_split (graph : Delta0ProofGraph) (conclusion : SetTerm [.set] []) :
-    Formula.openBoundTop SetSort.set ((NaturalProofPresentation.graph graph).condition (.bvar .here) conclusion) =
+    Formula.openBoundTop SetSort.set ((NaturalProofPresentation.graph graph).condition bₘ[.here] conclusion) =
       .conj InternalNumeralReflection.naturalBody
-        (Formula.openBoundTop SetSort.set (graph.condition (.bvar .here) conclusion)) := by
+        (Formula.openBoundTop SetSort.set (graph.condition bₘ[.here] conclusion)) := by
   change Formula.openBoundTop (σ := signature) (free := []) SetSort.set
-    (NaturalProofPresentation.template graph (.bvar .here : SetTerm [.set] []) conclusion) = _
+    (NaturalProofPresentation.template graph (bₘ[.here] : SetTerm [.set] []) conclusion) = _
   rw [NaturalProofPresentation.template_apply]
   rfl
 
-theoremₛ proofMatrix_split (φ : SetSentence) :
+theoremₛ proofMatrix_split (φ) :
     proofMatrix φ = .conj InternalNumeralReflection.naturalBody (verificationMatrix φ) := by
   balance [naturalMatrix_split]
 
@@ -52,7 +52,7 @@ theoremₛ proofMatrix_satisfies {𝒩 : Structure.{0,0,0,x} signature}
   have h := Formula.satisfies_abstractFreeTop (Env.empty : Env 𝒩 [] []) input (proofMatrix φ)
   rw [show (proofMatrix φ).abstractFreeTop =
     (NaturalProofPresentation.graph ReducedProofPresentation.presentation.graph).condition
-      (.bvar .here) ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set) from
+      bₘ[.here] ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set) from
         by unfold proofMatrix; exact Formula.abstractFreeTop_openBoundTop (σ := signature) (free := []) SetSort.set _] at h
   have hEnv : (Env.empty.pushFree input : Env 𝒩 [] [.set]) = templateEnv (.cons input .nil) := by
     rw [Env.mk.injEq]
@@ -65,7 +65,7 @@ theoremₛ proofMatrix_satisfies {𝒩 : Structure.{0,0,0,x} signature}
   rw [hEnv] at h
   apply h.symm.trans
   rw [NaturalRosserSemantics.binary_satisfies, Term.eval_weakenBound]
-  exact NaturalRosserSemantics.natural_graph_satisfies ReducedProofPresentation.presentation.graph input _
+  balance [NaturalRosserSemantics.natural_graph_satisfies]
 
 /-- 条件性装配：参数是实际矩阵在内部数码实例上的正反射。 -/
 theoremₛ introspection_of_matrix_reflection (φ)
@@ -74,15 +74,15 @@ theoremₛ introspection_of_matrix_reflection (φ)
         (proofMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) →
         ∃ named proof, mem 𝒩 named (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input named ∧
           mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof (PureSourceInstantiation.formula 𝒩 (fun _ => named) (proofMatrix φ))) :
-    Derives intrinsic_zfc_theory [] (Formula.imp (provable φ) (provable (provable φ))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (Formula.imp (provable φ) (provable (provable φ))) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   change (provable φ).TrueIn 𝒩 → (provable (provable φ)).TrueIn 𝒩
   intro hProvable
   obtain_dep ⟨input, hInput, hProof⟩ := (provable_satisfies φ).mp hProvable
   obtain_dep ⟨named, proof, hNamed, hGraph, hp, hDerives⟩ :=
-    hReflection 𝒩 h𝒩 input hInput ((proofMatrix_satisfies φ input).mpr ⟨hInput, hProof⟩)
-  have h := InternalNumeralProof.exists_introduction h𝒩 (proofMatrix φ) hInput hNamed hGraph hp hDerives
+    (fillₛ hReflection via [(proofMatrix_satisfies φ input).mpr ⟨hInput, hProof⟩])
+  haveₛ h := InternalNumeralProof.exists_introduction via []
   rw [proofMatrix_exists] at h
   exact (provable_satisfies (provable φ)).mpr h
 
@@ -103,11 +103,11 @@ theoremₛ introspection_of_verification_reflection (φ)
         (verificationMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) →
         ∃ named, mem 𝒩 named (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input named ∧
           ProvableCode 𝒩 (PureSourceInstantiation.formula 𝒩 (fun _ => named) (verificationMatrix φ))) :
-    Derives intrinsic_zfc_theory [] (.imp (provable φ) (provable (provable φ))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (provable φ) (provable (provable φ))) := by
   apply introspection_of_matrix_reflection φ
   intro 𝒩 h𝒩 input hInput hMatrix
   rw [proofMatrix_split, Formula.satisfies] at hMatrix
-  obtain_dep ⟨named, hNamed, hGraph, hVerification⟩ := hReflection 𝒩 h𝒩 input hInput hMatrix.2
-  balance via [matrix_of_verification h𝒩 φ hInput hNamed hGraph hVerification]
+  obtain_dep ⟨named, hNamed, hGraph, hVerification⟩ := fillₛ hReflection via [hMatrix.2]
+  balance via [(fillₛ matrix_of_verification via [])]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

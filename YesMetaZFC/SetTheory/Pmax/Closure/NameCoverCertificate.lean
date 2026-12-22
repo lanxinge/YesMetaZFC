@@ -66,7 +66,7 @@ theoremₛ cl_name_pick0_iff_l (Z : M.Models ZF) {ω Ω z B V U p}
     subst D J a
     have ec := (smem_unique_l I Z.1 ((co_member0_iff_l K).mp chart).2 P.src).1
     have eκ := cl_upper_height_unique_l Z height (cl_condition_height_l Z P)
-    exact ⟨X,b,ec ▸ eκ ▸ cert⟩
+    balance via []
   · rintro ⟨X,b,cert⟩
     exact_pack ⟨P.D,P.c,P.R,P.k.val,P.J.val,P.a.val,X,b,P.code,
       (co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩,cl_condition_height_l Z P,cert⟩

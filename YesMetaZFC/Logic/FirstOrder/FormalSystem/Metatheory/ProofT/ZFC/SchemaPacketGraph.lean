@@ -13,10 +13,10 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectCodeBounds
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def link {bound free : SetContext} (tag : Nat) (input count body : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ link {bound free} (tag : Nat) (input count body : SetTerm bound free) : SetFormula bound free :=
   input ≐ₘ (pattern tag).term count body
 
-@[simp] theoremₛ link_substituteMapped {sb sf tb tf : SetContext} (tag : Nat)
+@[simp] theoremₛ link_substituteMapped {sb sf tb tf : SetContext} (tag)
     (input count body : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature sf tb tf) :
     (link tag input count body).substituteMapped bs fs = link tag
@@ -24,12 +24,12 @@ noncomputable def link {bound free : SetContext} (tag : Nat) (input count body :
   simp [link, Formula.substituteMapped]
 
 theoremₛ link_positive (tag input count body : Nat) (h : input = (pattern tag).eval count body) :
-    Derives intrinsic_zfc_theory [] (link tag (numₘ(input)) (numₘ(count)) (numₘ(body) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (link tag (numₘ(input)) (numₘ(count)) (numₘ(body) : Code)) := by
   rw [h]
   exact Metatheory.Derives.equality_symm ((pattern tag).evaluate intrinsic_zfc_certificate_core count body)
 
 theoremₛ link_negative (tag input count body) (h : input ≠ (pattern tag).eval count body) :
-    Derives intrinsic_zfc_theory [] (¬ₘ link tag (numₘ(input)) (numₘ(count)) (numₘ(body) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ link tag (numₘ(input)) (numₘ(count)) (numₘ(body) : Code)) := by
   apply FirstOrder.Derives.neg_intro
   exact FirstOrder.Derives.neg_elim
     (Metatheory.Derives.equality_trans (FirstOrder.Derives.assumption List.mem_cons_self)
@@ -58,12 +58,12 @@ set_option autoImplicit false
 
 noncomputable def entries : List (Nat × SchemaTemplate.Kind) := [(8, .separation), (9, .collection)]
 
-noncomputable def runBranch (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) : Option Tree := do
+noncomputable defₛ runBranch (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) : Option Tree := do
   let input ← NatPacket.decode packet
   let (count, body) ← SchemaEnvelope.decode tag input
   SchemaKernelJoin.run kind count body
 
-theoremₛ branch_spec (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) (output : Tree) :
+theoremₛ branch_spec (tag kind packet) (output : Tree) :
     runBranch tag kind packet = some output ↔ ∃ count body,
       NatPacket.decode packet = some (.node tag [leaf count, body]) ∧
       SchemaKernelJoin.run kind count body = some output := by
@@ -72,12 +72,12 @@ theoremₛ branch_spec (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) (
     obtain_dep ⟨input, hPacket, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨⟨count, body⟩, hEnvelope, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
     rw [(SchemaEnvelope.decode_eq_some_iff tag count input body).mp hEnvelope] at hPacket
-    exact ⟨count, body, hPacket, hOutput⟩
+    balance via []
   · rintro ⟨count, body, hPacket, hOutput⟩
     simp [runBranch, hPacket, SchemaEnvelope.decode, leaf, hOutput]
 
 /-- 两个模式标签互斥；替换不被加入现有的 ZFC 公理表。 -/
-noncomputable def run (packet : Nat) : Option Tree :=
+noncomputable defₛ run (packet) : Option Tree :=
   (runBranch 8 .separation packet).orElse (fun _ => runBranch 9 .collection packet)
 
 theoremₛ run_of_branch (entry : Nat × SchemaTemplate.Kind) (hEntry : entry ∈ entries)
@@ -107,10 +107,10 @@ theoremₛ run_spec (packet output) : run packet = some output ↔
   · balance [run_of_branch] via []
 
 /-- 原树、参数数目和正文是仅有的三个外层见证。 -/
-noncomputable def witnesses (tag count : Nat) (body : Tree) : Fin 3 → Nat := fun i =>
+noncomputable defₛ witnesses (tag count : Nat) (body : Tree) : Fin 3 → Nat := fun i =>
   [treeValue (.node tag [leaf count, body]), count, treeValue body][i]
 
-theoremₛ witnesses_bound (tag count : Nat) (body : Tree) (i : Fin 3) :
+theoremₛ witnesses_bound (tag count body) (i : Fin 3) :
     witnesses tag count body i < tableBoundValue (NatPacket.encode (.node tag [leaf count, body])) + 1 := by
   have hRaw := ObjectRawTreeBounds.packet_bound (.node tag [leaf count, body])
   have hCount := SchemaEnvelope.count_le tag count body
@@ -134,17 +134,15 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectArithmeticTerm
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def checks {bound free : SetContext} (tag : Nat) (kind : SchemaTemplate.Kind)
+noncomputable defₛ checks {bound free} (tag : Nat) (kind : SchemaTemplate.Kind)
     (env : Fin 3 → SetTerm bound free) (packet output : SetTerm bound free) : List (SetFormula bound free) :=
   [ObjectPacket.condition packet (env 0), SchemaEnvelope.link tag (env 0) (env 1) (env 2),
     SchemaKernelJoin.condition kind (env 1) (env 2) output]
 
-noncomputable def matrix {bound free : SetContext} (tag : Nat) (kind : SchemaTemplate.Kind)
-    (env : Fin 3 → SetTerm bound free) (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ matrix .. (tag kind env packet output) : SetFormula bound free :=
   allOf (checks tag kind env packet output)
 
-theoremₛ matrix_delta0 {bound free} (tag : Nat) (kind : SchemaTemplate.Kind)
-    (env : Fin 3 → SetTerm bound free) (packet output : SetTerm bound free) :
+theoremₛ matrix_delta0 .. (tag kind env packet output) :
     Formula.IsDelta0 set_levy_bound (matrix tag kind env packet output) := by
   apply allOf_delta0
   intro φ hφ
@@ -162,12 +160,12 @@ theoremₛ matrix_delta0 {bound free} (tag : Nat) (kind : SchemaTemplate.Kind)
         (packet.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [matrix, checks, ObjectPacket.condition]
 
-noncomputable def boundedTemplate (tag : Nat) (kind : SchemaTemplate.Kind) : FormulaTemplate.Ternary where
-  body := quantify 3 (.fvar .here)
+noncomputable defₛ boundedTemplate (tag kind) : FormulaTemplate.Ternary where
+  body := quantify 3 vₘ[.here]
     (matrix tag kind (fun i => .bvar (project_bound_variable i))
-      (.fvar (.there .here)) (.fvar (.there (.there .here))))
+      vₘ[.there .here] vₘ[.there (.there .here)])
 
-noncomputable def bounded {bound free : SetContext} (tag : Nat) (kind : SchemaTemplate.Kind)
+noncomputable defₛ bounded {bound free} (tag kind)
     (limit packet output : SetTerm bound free) : SetFormula bound free :=
   boundedTemplate tag kind limit packet output
 
@@ -186,13 +184,12 @@ noncomputable def bounded {bound free : SetContext} (tag : Nat) (kind : SchemaTe
       | here => rfl
       | there v => cases v
 
-noncomputable def limitTerm {bound free : SetContext} (packet : SetTerm bound free) : SetTerm bound free := Sₘ(tableBound packet)
+noncomputable defₛ limitTerm .. (packet) : SetTerm bound free := Sₘ(tableBound packet)
 
-noncomputable def branch {bound free : SetContext} (tag : Nat) (kind : SchemaTemplate.Kind)
-    (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ branch .. (tag kind packet output) : SetFormula bound free :=
   bounded tag kind (limitTerm packet) packet output
 
-noncomputable def condition {bound free : SetContext} (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition .. (packet output) : SetFormula bound free :=
   anyOf (entries.map (fun entry => branch entry.1 entry.2 packet output))
 
 @[simp] theoremₛ condition_substituteMapped {sb sf tb tf} (packet output bs fs) :
@@ -202,7 +199,7 @@ noncomputable def condition {bound free : SetContext} (packet output : SetTerm b
     Term.substituteMapped, Arguments.substituteMapped]
 
 noncomputable def template : FormulaTemplate.Binary where
-  body := condition (.fvar .here) (.fvar (.there .here))
+  body := condition vₘ[.here] vₘ[.there .here]
 
 @[simp] theoremₛ template_apply {bound free} (packet output) :
     template packet output = condition packet output := by

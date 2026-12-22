@@ -37,14 +37,14 @@ theoremₛ fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
     rcases hdb with ⟨haS, ⟨hd, hb⟩ | ⟨hd, hb⟩⟩ | ⟨haS, hb⟩
     · rcases (hY c).mp hcY with hc | hc
       · exact False.elim (neq haS (hd.trans hc.symm))
-      · exact hb.trans hc.symm
+      · balance [hb.trans]
     · rcases (hY c).mp hcY with hc | hc
-      · exact hb.trans hc.symm
+      · balance [hb.trans]
       · exact False.elim (neq haS (hd.trans hc.symm))
     · classical
       have hdc : d = c := Classical.byContradiction (fun hn => haS ((hs a).mpr ⟨haX, d, c, had, hac, hn⟩))
       exact hb.trans hdc
-  obtain_dep ⟨r, hr, hrs, hrq⟩ := ZF.fn_union_l I hZF hω hsn hqf agree
+  obtain_dep ⟨r, hr, hrs, hrq⟩ := fillₛ ZF.fn_union_l via []
   have hrB := (hB r).mpr hr
   exact_pack ⟨F, s, hF, hps, r,
     ⟨hrB, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hrB),
@@ -80,8 +80,8 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 theoremₛ cohen_presentation_od_l {κ B R} (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) :
     Od_d B ∧ Od_d R := by
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (cohen_m (.bound 2) (.bound 1) .newest) }
-  let ψ : UnarySchema 1 := { code := closedₛ .existsE (cohen_m (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (Q κ) ⟪∃ D, ⌜cohen_m⌝ₚ(κ, Q, D)⟫ }
+  let ψ : UnarySchema 1 := { code := closedₛ set! (D κ) ⟪∃ Q, ⌜cohen_m⌝ₚ(κ, Q, D)⟫ }
   have hφ X : φ.denote ρ X ↔ X = B := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, cohen_sat_l I hZF.1]
     exact ⟨fun ⟨T, ht⟩ => (cohen_spec_unique_l I hZF.1 ht h).1, fun he => he.symm ▸ ⟨R, h⟩⟩
@@ -100,7 +100,7 @@ theoremₛ cohen_od_recovery_l .. {U}
         (∀ x, x ∈ X → (extension_l M hZF B R B U).IsOrdinal x) →
         ∃ Y, Od_d Y ∧ e Y = X := by
   let O := cohen_cond_order_l hZF h
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   balance [whom_od_ordinal_subset_l, cohen_whom_l] via [cohen_presentation_od_l hZF hκ h]
 

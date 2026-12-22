@@ -23,11 +23,11 @@ theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
         Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z β b p w →
         ∃ s H, M.SuccessorOf s δ ∧ M.mem s β ∧ Rd_entry_d s H (w 5) ∧ M.mem A H ∧
           It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨_,U,_,aU,sub,u,norm,avoid⟩ := h.seed_l CM hw iy iL ay pos
+  obtain_dep ⟨_,U,_,aU,sub,u,norm,avoid⟩ := fillₛ h.seed_l via []
   obtain_dep ⟨_,R,G,c,P,C,T,k,b,B,β,_,D,V,e,_,rel,pool,model,raw,_,ob,_,small,iso,be⟩ :=
-    h.simultaneous_successor_l CM wf hw zero hΩ ef sub u norm avoid
+    (fillₛ h.simultaneous_successor_l via [])
   obtain_dep ⟨j,a',F',N',J',_,next,inj,read,_,_,_,aa,_,_,_,_,archives,_⟩ :=
-    h.next_table_l CM wf hw zero ef u sub norm avoid rel pool model raw iso be small
+    (fillₛ h.next_table_l via [])
   have iw := (h.models.2 i).mpr ⟨Y,iy⟩
   obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
   obtain_dep ⟨W,lW⟩ := (h.models.2 l).mp lw
@@ -74,8 +74,8 @@ theoremₛ Cl_limit_row_table_d.seeded_real_l ..
         Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z β b p w →
         ∃ s H, M.SuccessorOf s δ ∧ M.mem s β ∧ Rd_entry_d s H (w 5) ∧ M.mem A H ∧
           It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨β,b,F',N',J',V,small,next,archives,seed⟩ := h.seeded_next_l CM wf hw zero hΩ ef iy iL ay pos
-  obtain_dep ⟨g,d,f₀,f₁,r,D,T,k,inj,tag,index,bin,iso⟩ := next.real_code_l CM wf hw zero hΩ small ef ed archives
-  exact_pack ⟨β,b,F',N',J',V,g,d,f₀,f₁,r,D,T,k,small,next,inj,tag,index,bin,iso,seed⟩
+  obtain_dep ⟨β,b,F',N',J',V,small,next,archives,seed⟩ := fillₛ h.seeded_next_l via []
+  obtain_dep ⟨g,d,f₀,f₁,r,D,T,k,inj,tag,index,bin,iso⟩ := fillₛ next.real_code_l via []
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

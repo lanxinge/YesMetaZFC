@@ -20,9 +20,8 @@ theoremₛ Po_arg_d.bound_l {T c x} {i} (hx : Po_arg_d i T c x) : M.mem x T := b
 theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
     (hn : KP.N0_d n) (hy : Pg_level_d T n Y) (c : M.Domain) : M.mem c Y ↔ M.mem c T ∧ Ps_rank_d n c := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.n0_m .newest) (.forallE
-    (.imp (pg_level_m (.bound 2) (.bound 1) .newest) (.forallE
-      (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (ps_rank_m (.bound 2) .newest)))))) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x T) ⟪⌜KP.n0_m⌝ₚ(x) → ∀ Y, ⌜pg_level_m⌝ₚ(T, x, Y) →
+    ∀ c, c ∈ Y ↔ c ∈ T ∧ ⌜ps_rank_m⌝ₚ(x, c)⟫ }
   have hφ h : φ.denote (rd_seed_env_l T) h ↔ KP.N0_d h → ∀ Y, Pg_level_d T h Y →
       ∀ c, M.mem c Y ↔ M.mem c T ∧ Ps_rank_d h c := by
     simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
@@ -51,7 +50,7 @@ theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
     apply (hY c).mpr
     refine ⟨hcT, ?_⟩
     rcases ps_rank_unfold_l hc with ⟨U, a, ⟨e, _, he, hp⟩, ha⟩ | ⟨U, k, a, b, d, hc, ha, hb, hd⟩
-    · have bound := po_pair_bound_l ht hcT hp
+    · haveₛ bound := po_pair_bound_l via []
       exact Or.inl ⟨a, bound.2, ⟨e, bound.1, he, hp⟩, ha⟩
     · obtain_dep ⟨hc, hf⟩ := po_node_fields_l ht hcT hc
       exact Or.inr ⟨k, a, (hf 0).bound_l, b, (hf 1).bound_l, d, (hf 2).bound_l,
@@ -102,9 +101,9 @@ set_predicate Pg_wit_d / pg_wit_m (T h Y W) in M :=
 theoremₛ pg_wit_value_l (hE : Extensional M) (T n Y : M.Domain) : (∃ W, Pg_wit_d T n Y W) ↔ Pg_level_d T n Y :=
   ((rc_value_s pg_op_s).sat_l (rd_seed_env_l T) n Y).symm.trans (rc_value_sat_l hE pg_op_s (rd_seed_env_l T) n Y)
 
-noncomputable def Pg_bit_d (b : Bool) (P : Prop) : Prop := match b with | false => P | true => ¬ P
-noncomputable def pg_bit_m {n} (b : Bool) (φ : Formula 1 n) : Formula 1 n := match b with | false => φ | true => .neg φ
-@[simp] theoremₛ pg_bit_closed_l {n} (b : Bool) (φ : Formula 1 n) (hc : φ.FreeClosed) : (pg_bit_m b φ).FreeClosed := by
+noncomputable defₛ Pg_bit_d (b : Bool) (P : Prop) : Prop := match b with | false => P | true => ¬ P
+noncomputable defₛ pg_bit_m {n} (b) (φ : Formula 1 n) : Formula 1 n := match b with | false => φ | true => .neg φ
+@[simp] theoremₛ pg_bit_closed_l .. (b φ) (hc : φ.FreeClosed) : (pg_bit_m b φ).FreeClosed := by
   cases b
   · exact hc
   · simpa only [pg_bit_m, Definitional.Formula.FreeClosed] using hc
@@ -120,10 +119,10 @@ theoremₛ pg_bit_congr_l {P Q} (b) (h : P ↔ Q) : Pg_bit_d b P ↔ Pg_bit_d b 
   · exact h
   · exact ⟨fun hn hq => hn (h.mpr hq), fun hn hp => hn (h.mp hp)⟩
 
-noncomputable def Pg_dec_d (b : Bool) (T v : M.Domain) : Prop := ∃ a n c R Y,
+noncomputable defₛ Pg_dec_d (b) (T v : M.Domain) : Prop := ∃ a n c R Y,
   Rd_triple_d v a n c ∧ M.IsOrdinal a ∧ KP.N0_d n ∧ Rd_closure_d a R ∧ Pg_level_d T n Y ∧
     Pg_bit_d b (M.mem c R ∧ M.mem c Y)
-noncomputable def pg_dec_s (b : Bool) : Delta0BinarySchema 1 where
+noncomputable defₛ pg_dec_s (b) : Delta0BinarySchema 1 where
   code := closedₛ[by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
     Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
@@ -137,7 +136,7 @@ noncomputable def pg_dec_s (b : Bool) : Delta0BinarySchema 1 where
       (.conj (rd_closure_s.matrix.delta0.bind_l _) (.conj ((rc_value_s pg_op_s).matrix.delta0.bind_l _)
         (pg_bit_delta_l _ _ (.conj (.mem _ _) (.mem _ _))))))))))))))
 
-theoremₛ pg_dec_sat_l (hKP : M.Models KP) (b) (ρ : Env M 1) (v : M.Domain) :
+theoremₛ pg_dec_sat_l (hKP : M.Models KP) (b) (ρ : Env M 1) (v) :
     (∃ K, (pg_dec_s b).toBinarySchema.denote ρ v K) ↔ Pg_dec_d b (ρ.bound 0) v := by
   simp only [schema_read, pg_dec_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, KP.ord0_sat_l hKP, KP.n0_sat_l hKP.1, po_matrix_env_l rd_closure_s (jh_env_l v),

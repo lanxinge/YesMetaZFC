@@ -58,10 +58,10 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
-noncomputable def Stable (p : BV_graph.{u, u} B → B) : Prop :=
+noncomputable defₛ Stable (p : BV_graph.{u, u} B → B) : Prop :=
   ∀ G H, 𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (p G)) (p H)
 
-theoremₛ stable_agree {p : BV_graph.{u, u} B → B} (hp : Stable 𝔹 p) G H :
+theoremₛ stable_agree {p} (hp : Stable 𝔹 p) G H :
     𝔹.Agree (bv_eq 𝔹 G H) (p G) (p H) := by
   refine ⟨hp G H, ?_⟩
   rw [eq_symm]; exact hp H G
@@ -94,11 +94,11 @@ theoremₛ stable_sup .. (P) (h : ∀ i, Stable 𝔹 (P i)) :
   fun G H => (𝔹.agree_iSup (fun i => stable_agree 𝔹 (h i) G H)).1
 end
 
-noncomputable def pair (G H : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable defₛ pair (G H : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun i : PUnit.{u+1} ⊕ PUnit.{u+1} => i.elim (fun _ => G) (fun _ => H))
     (fun _ => 𝔹.top)
 
-theoremₛ pair_mem (G H K : BV_graph.{u, u} B) :
+theoremₛ pair_mem (G H K) :
     bv_mem 𝔹 K (pair 𝔹 G H) = 𝔹.join (bv_eq 𝔹 K G) (bv_eq 𝔹 K H) := by
   rw [pair, sum_mem]
   simp only [BA_alg.top_meet]
@@ -110,7 +110,7 @@ theoremₛ pair_mem (G H K : BV_graph.{u, u} B) :
     exact ⟨𝔹.le_iSup v (.inl .unit), 𝔹.le_iSup v (.inr .unit)⟩
 
 /-- 有界全称量词只需检查带权根成员。 -/
-theoremₛ bounded_all (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) (c : B) :
+theoremₛ bounded_all (G) p (hp) (c : B) :
     𝔹.le c (𝔹.iInf (fun H => 𝔹.imp (bv_mem 𝔹 H G) (p H))) ↔
       ∀ a : G.Child G.root, 𝔹.le (𝔹.meet c (G.val a G.root)) (p (G.at_node a)) := by
   rw [𝔹.le_iInf_iff]
@@ -125,11 +125,11 @@ theoremₛ bounded_all (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) (c : B) :
     rw [← 𝔹.meet_assoc, 𝔹.meet_comm, eq_symm 𝔹 H (G.at_node a)]
     exact 𝔹.le_trans (𝔹.meet_mono (𝔹.le_refl _) (h a)) (hp (G.at_node a) H)
 
-noncomputable def sep (G : BV_graph.{u, u} B) (p : BV_graph.{u, u} B → B) : BV_graph.{u, u} B :=
+noncomputable defₛ sep (G p) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun a : G.Child G.root => G.at_node a)
     (fun a => 𝔹.meet (G.val a G.root) (p (G.at_node a)))
 
-theoremₛ sep_mem (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) H :
+theoremₛ sep_mem (G) p (hp) H :
     bv_mem 𝔹 H (sep 𝔹 G p) = 𝔹.meet (bv_mem 𝔹 H G) (p H) := by
   rw [sep, sum_mem, 𝔹.meet_comm (bv_mem 𝔹 H G), bv_mem, 𝔹.meet_iSup]
   apply congrArg 𝔹.iSup
@@ -137,7 +137,7 @@ theoremₛ sep_mem (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) H :
   rw [𝔹.meet_assoc, 𝔹.meet_comm (p (G.at_node a)), 𝔹.meet_left_comm (p H),
     𝔹.meet_comm (p H), 𝔹.agree_cut (stable_agree 𝔹 hp H (G.at_node a))]
 
-noncomputable def subset (G H : BV_graph.{u, u} B) : B :=
+noncomputable defₛ subset (G H) : B :=
   𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G) (bv_mem 𝔹 K H))
 
 theoremₛ subset_use (G H K) :
@@ -159,14 +159,14 @@ theoremₛ subset_left (G H K) :
   exact 𝔹.le_trans (𝔹.le_meet (𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)) he)
     (subset_use 𝔹 G K J)
 
-noncomputable def subname (G : BV_graph.{u, u} B) (w : G.Child G.root → B) : BV_graph.{u, u} B :=
+noncomputable defₛ subname (G) (w : G.Child G.root → B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun a : G.Child G.root => G.at_node a)
     (fun a => 𝔹.meet (G.val a G.root) (w a))
 
-noncomputable def power (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable defₛ power (G) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (subname 𝔹 G) (fun _ => 𝔹.top)
 
-theoremₛ subname_subset (G : BV_graph.{u, u} B) w : subset 𝔹 (subname 𝔹 G w) G = 𝔹.top := by
+theoremₛ subname_subset (G) w : subset 𝔹 (subname 𝔹 G w) G = 𝔹.top := by
   apply (𝔹.top_le_iff _).mp
   apply (𝔹.le_iInf_iff _ _).mpr
   intro H
@@ -195,10 +195,10 @@ theoremₛ power_mem (G H) : bv_mem 𝔹 H (power 𝔹 G) = subset 𝔹 H G := b
     exact 𝔹.le_trans he (𝔹.le_iSup (fun w => bv_eq 𝔹 H (subname 𝔹 G w))
       (fun a => p (G.at_node a)))
 
-noncomputable def union (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable defₛ union (G) : BV_graph.{u, u} B :=
   mix 𝔹 (fun a : G.Child G.root => G.at_node a) (fun a => G.val a G.root)
 
-theoremₛ bounded_sup (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) :
+theoremₛ bounded_sup (G) p (hp) :
     𝔹.iSup (fun H => 𝔹.meet (bv_mem 𝔹 H G) (p H)) =
       𝔹.iSup (fun a : G.Child G.root => 𝔹.meet (G.val a G.root) (p (G.at_node a))) := by
   apply 𝔹.le_antisymm

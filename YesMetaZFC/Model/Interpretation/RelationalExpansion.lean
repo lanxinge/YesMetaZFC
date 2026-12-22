@@ -13,20 +13,20 @@ universe x
 variable {σ τ : Signature.{0, 0, 0}}
 
 /-- 函数图对任意对象参数都有且仅有一个输出。 -/
-noncomputable def Functional (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) : Prop :=
+noncomputable defₛ Functional (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) : Prop :=
   ∀ symbol (args : Values (fun sort => M.Carrier (I.sort sort)) (σ.funcDomain symbol)),
     ∃ output, (I.function symbol).satisfies (templateEnv (.cons output (mapValues I args))) ∧
       ∀ other, (I.function symbol).satisfies (templateEnv (.cons other (mapValues I args))) → other = output
 
 /-- 从已证明存在唯一的图取其模型解释；不需要额外源模型参数。 -/
-noncomputable def expansion {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+noncomputable defₛ expansion {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (h : Functional I M) : Expansion I M where
   function symbol args := Classical.choose (h symbol args)
   relation symbol args := (I.relation symbol).satisfies (templateEnv (mapValues I args))
 
 /-- 上述实际构造实现全部函数和关系的定义图。 -/
-theoremₛ expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (h : Functional I M) : Realizes (expansion h) where
+theoremₛ expansion_realizes ..
+    (h) : Realizes (expansion h) where
   function symbol args output := by
     obtain ⟨hExists, hUnique⟩ := Classical.choose_spec (h symbol args)
     constructor
@@ -36,7 +36,7 @@ theoremₛ expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0
   relation _ _ := Iff.rfl
 
 /-- 理论逐句翻译后的像，不把模型实现条件混入源理论。 -/
-noncomputable def theory (I : Interpretation σ τ) (T : Theory σ) : Theory τ :=
+noncomputable defₛ theory (I) (T : Theory σ) : Theory τ :=
   fun target => ∃ source, T source ∧ target = sentence I source
 
 /-- 全部翻译公理为真当且仅当源扩张满足原理论。 -/
@@ -45,7 +45,7 @@ theoremₛ models_iff ..
     Theory.Models M (theory I T) ↔ Theory.Models (expansion h).model T := by
   constructor
   · intro hModels source hSource
-    exact (sentence_correct (expansion h) (expansion_realizes h) source).mp
+    exact (fillₛ sentence_correct .. (expansion_realizes h) source).mp
       (hModels _ ⟨source, hSource, rfl⟩)
   · intro hModels target hTarget
     obtain ⟨source, hSource, rfl⟩ := hTarget

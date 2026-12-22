@@ -15,10 +15,10 @@ theoremₛ h_fseq_l (hZFC : M.Models ZFC) {ω χ H A} (hω : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨μ, hμ, hAμ⟩ := ZF.hmem_size_l I hZF ((hH A).mp hA)
   obtain_dep ⟨ν, hν, hn, hμν, _⟩ := ZF.common_cardinal_l I hZF hχ.isCardinal.1 hωχ hμ hμ
-  obtain ⟨f, hf⟩ := hAμ
-  obtain ⟨g, hg⟩ := hμν
+  obtainₛ f from hAμ
+  obtainₛ g from hμν
   have hAν := ZF.exists_compositionInjection hZF I hf hg
-  obtain ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω A
+  obtainₛ K from ZF.fseq_space_exists_l I hZF hω A
   refine ⟨K, h_small_closed_l I hZFC hω hχ hωχ hH ?_ hν (ZF.fseq_bound_l I hZF hω hn hAν hK), hK⟩
   intro f hf
   obtain_dep ⟨n, hn, hfn⟩ := (hK f).mp hf

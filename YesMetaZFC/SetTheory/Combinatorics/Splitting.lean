@@ -39,21 +39,21 @@ theoremₛ sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw
     ⟨⟨⟨collapse.1, collapse.2.1, fun x xx => ((collapse.2.1 x).mp xx).imp fun i xi =>
       ⟨(range i).mpr ⟨x, xi⟩, xi⟩⟩, collapse.isSetInjective Z I hr⟩,
       fun i ia => ((range i).mp ia).imp fun x xi => ⟨(collapse.2.1 x).mpr ⟨i, xi⟩, xi⟩⟩
-  obtainₛ f, ff, inv := ⟪invₛ(g)⟫ via gg
+  obtainₛ f, ff, inv := ⟪invₛ(g)⟫
   have inc i j x y (ij : M.mem i j) (ix : M.PairMember I i x f) (jy : M.PairMember I j y f) : M.mem x y :=
     ((read x y).mp ((collapse.relation_iff_mem Z I hr ((inv i x).mp ix) ((inv j y).mp jy)).mpr ij)).2.2
   have eq : a = ω := by
     rcases KP.ordinal_trichotomy_l K ao o with eq | aw | wa
     · exact eq
     · exact (xi ⟨a, aw, g, gg.1⟩).elim
-    · obtain ⟨x, xx, wx⟩ := ff.1.1.2.2 ω wa
+    · chaseₛ [ff] at ω as ⟨x, xx, wx⟩
       obtainₛ f', hh := ⟪f ↾ ω⟫ using I
       have hf := hh.isSetFunctionFromTo ff.1.1 (ao.transitive ω wa)
       have inj : M.IsSetInjectionFromTo I f' ω x := ⟨⟨hf.1, hf.2.1, fun n nw =>
         (hf.2.2 n nw).imp fun y ny => ⟨inc n ω y x nw ((hh.2 n y).mp ny.2).2 wx, ny.2⟩⟩,
         fun n m y ny my => ff.1.2 n m y ((hh.2 n y).mp ny).2 ((hh.2 m y).mp my).2⟩
       exact (ZF.omega_not_le_finite_l I Z hw x (xw x xx) ⟨f', inj⟩).elim
-  exact ⟨f, eq ▸ ff, inc⟩
+  balance via []
 
 /-- 内部无限的自然数子集与 ω 等势。 -/
 theoremₛ sp_infinite_omega_l (Z) .. (hw xw xi) : M.Equinumerous I ω X :=
@@ -76,11 +76,11 @@ private theoremₛ sp_row_l (Z) {ω P a} (hP : M.IsCartesianProduct I P ω ω) (
 /-- 任意内部无限自然数集都能被一个内部自然数子集分裂。 -/
 theoremₛ sp_split_exists_l (Z) {ω X} (hω) (hX : M.MemberSubset X ω)
     (hi : ¬ Finite_d I ω X) : ∃ A, M.MemberSubset A ω ∧ Sp_split_d I ω X A := by
-  obtainₛ P, hP := ⟪ω × ω⟫ using I
+  letₛ P := ⟪ω × ω⟫ using I
   have le : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
-  obtain ⟨d, hd⟩ := ZF.countable_product_l I Z hω le le hP
-  obtain ⟨f, hf⟩ := sp_infinite_omega_l I Z hω hX hi
-  obtainₛ g, hg, comp := ⟪f ∘ d⟫ via hd.1, hf.1.1
+  obtainₛ d from ZF.countable_product_l I Z hω le le hP
+  obtainₛ f from sp_infinite_omega_l I Z hω hX hi
+  obtainₛ g, hg, comp := ⟪f ∘ d⟫
   have ig : M.IsSetInjective I g := by
     intro p q x hp hq
     chaseₛ
@@ -89,14 +89,14 @@ theoremₛ sp_split_exists_l (Z) {ω X} (hω) (hX : M.MemberSubset X ω)
   have range c (hc : M.mem c ω) : ∃ T, M.MemberSubset T X ∧ ¬ Finite_d I ω T ∧
       ∀ x, M.mem x T ↔ ∃ p i, I.Codes p c i ∧ M.mem i ω ∧ M.PairMember I p x g := by
     obtain ⟨e, he, row⟩ := sp_row_l I Z hP hc
-    obtainₛ r, hr, map := ⟪g ∘ e⟫ via he.1, hg
-    obtainₛ T, hT := ⟪ranₛ(r)⟫
+    obtainₛ r, hr, map := ⟪g ∘ e⟫
+    letₛ T := ⟪ranₛ(r)⟫
     have rT x : M.mem x T ↔ ∃ p i, I.Codes p c i ∧ M.mem i ω ∧ M.PairMember I p x g := by
       refine (hT x).trans ⟨fun ⟨i, hi⟩ => ?_, fun ⟨p, i, hp, hi, hx⟩ => ?_⟩
       · obtain ⟨hiω, p, hp, hx⟩ := (map i x).mp hi
-        exact ⟨p, i, row i p hp, hiω, hx⟩
-      · obtain ⟨q, _, hq⟩ := he.1.2.2 i hi
-        exact ⟨i, (map i x).mpr ⟨hi, p, I.unique (row i q hq) hp ▸ hq, hx⟩⟩
+        balance via []
+      · chaseₛ [he] at i as ⟨q, _, hq⟩
+        balance [I.unique]
     have rt : M.IsSetFunctionFromTo I r ω T := ⟨hr.1, hr.2.1, fun i hi =>
       (hr.2.2 i hi).imp fun x hx => ⟨(hT x).mpr ⟨i, hx.2⟩, hx.2⟩⟩
     have ri : M.IsSetInjective I r := by
@@ -104,7 +104,7 @@ theoremₛ sp_split_exists_l (Z) {ω X} (hω) (hX : M.MemberSubset X ω)
       obtain ⟨_, p, hp, hpx⟩ := (map i x).mp hx
       obtain ⟨_, q, hq, hqx⟩ := (map j x).mp hy
       exact he.2 i j p hp (ig p q x hpx hqx ▸ hq)
-    exact ⟨T, fun x hx => ((hT x).mp hx).elim (fun _ h => hr.output_mem_of_pairMember h),
+    exact ⟨T, fun x hx => ((hT x).mp hx).elim (fun _ h => by chaseₛ),
       fun ⟨n, hn, j, hj⟩ => ZF.omega_not_le_finite_l I Z hω n hn
         (ZF.exists_compositionInjection Z I ⟨rt, ri⟩ hj), rT⟩
   obtain ⟨A, hA, hnA, ar⟩ := range a haω
@@ -137,19 +137,19 @@ theoremₛ sp_s_exists_l (Z : M.Models ZFC) {ω P} (hω) (hP : M.IsPowerSetOf P 
   have hmin a ha (h : Sp_size_d I ω P a) : False := hm a ha ((read a).mpr h)
   obtain ⟨F, hF, hs, hle⟩ := (read κ).mp h
   have hc : M.IsCardinal I κ := ⟨hκ, fun a ha e => by
-    obtain ⟨j, hj⟩ := e.symm z I
-    obtain ⟨i, hi⟩ := hle
+    obtainₛ j from e.symm z I
+    obtainₛ i from hle
     exact hmin a ha ⟨F, hF, hs, ZF.exists_compositionInjection z I hi hj.1⟩⟩
   refine ⟨κ, hc, ⟨⟨F, hF, hs, hle⟩, hmin⟩, ?_⟩
-  obtain ⟨a, ha⟩ := ZFC.cardinal_rep_l I Z F
+  obtainₛ a from ZFC.cardinal_rep_l I Z F
   have e := ha.2.symm z I
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP z) hκ ha.1.1 with rfl | h | h
-  · obtain ⟨i, hi⟩ := ha.2
+  · obtainₛ i from ha.2
     obtainₛ j, hj := ⟪F ↪ P⟫ using I via hF
     balance [ZF.exists_compositionInjection, hi.1]
-  · obtain ⟨i, hi⟩ := ha.2
+  · obtainₛ i from ha.2
     obtainₛ j, hj := ⟪κ ↪ a⟫ using I via (ha.1.1.transitive κ h)
-    obtainₛ k, hk := ⟪F ↪ P⟫ using I via hF
+    letₛ k := ⟪F ↪ P⟫ using I via hF
     obtainₛ l, hl := ⟪i ∘ j⟫ via hj, hi.1
     balance [ZF.exists_compositionInjection]
   · exact (hmin a h ⟨F, hF, hs, e.imp fun _ h => h.1⟩).elim
@@ -173,13 +173,13 @@ private set_predicate Sp_preimages_d / sp_preimages_m (f F B) in M using I :=
 private theoremₛ sp_image_l (Z : M.Models ZF) {ω X f Y} (hf : M.IsSetInjectionFromTo I f ω X)
     (hY : M.MemberSubset Y ω) : ∃ T, M.Equinumerous I Y T ∧
       ∀ x, M.mem x T ↔ ∃ i, M.mem i Y ∧ M.PairMember I i x f := by
-  obtainₛ g, hg := ⟪f ↾ Y⟫ using I
+  letₛ g := ⟪f ↾ Y⟫ using I
   have gf := hg.isSetFunctionFromTo hf.1 hY
-  obtainₛ T, hT := ⟪ranₛ(g)⟫
+  letₛ T := ⟪ranₛ(g)⟫
   have tf : M.IsSetFunctionFromTo I g Y T := ⟨gf.1, gf.2.1, fun x hx =>
     (gf.2.2 x hx).imp fun y hy => ⟨(hT y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   exact ⟨T, ⟨g, ⟨tf, fun x y z hx hy => hf.2 x y z ((hg.2 x z).mp hx).2 ((hg.2 y z).mp hy).2⟩,
-    fun y hy => ((hT y).mp hy).imp fun x hx => ⟨gf.input_mem_of_pairMember hx, hx⟩⟩,
+    fun y hy => ((hT y).mp hy).imp fun x hx => ⟨by chaseₛ, hx⟩⟩,
     fun x => (hT x).trans (exists_congr fun i => hg.2 i x)⟩
 
 /-- 小于分裂数的族在任意给定无限集内都留下共同未分裂集。 -/
@@ -189,7 +189,7 @@ theoremₛ sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω)
     (hX hi) :
     ∃ Y, M.MemberSubset Y X ∧ ¬ Finite_d I ω Y ∧ ∀ A, M.mem A F → ¬ Sp_split_d I ω Y A := by
   let K := ZF.modelsKP Z
-  obtain ⟨f, hf⟩ := sp_infinite_omega_l I Z hω hX hi
+  obtainₛ f from sp_infinite_omega_l I Z hω hX hi
   let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push F
   obtainₛ G, read := ⟪B ∈ P | Sp_preimages_d(f, F, B)⟫ using I
   let ψ : BinarySchema 1 := {code := closedₛ (sp_preimage_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
@@ -197,9 +197,9 @@ theoremₛ sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω)
   have sat A B : ψ.denote η A B ↔ Sp_preimage_d I f A B := readₛ sp_preimage_sat_l I _ _ _ _
   obtain ⟨g, hg, hgr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := F) (target := G) (by
     intro A _
-    obtainₛ B, hB := ⟪i ∈ ω | ∃ x ∈ A, ⟨i, x⟩[_] ∈ f⟫ using I
+    letₛ B := ⟪i ∈ ω | ∃ x ∈ A, ⟨i, x⟩[_] ∈ f⟫ using I
     exact ⟨B, (sat A B).mpr (fun i => (hB i).trans ⟨fun h => h.2,
-      fun ⟨x, hx, h⟩ => ⟨hf.1.1.input_mem_of_pairMember h, ⟨x, hx, h⟩⟩⟩)⟩) (by
+      fun ⟨x, hx, h⟩ => ⟨by chaseₛ, ⟨x, hx, h⟩⟩⟩)⟩) (by
     intro A _ B D hB hD
     exact Z.1.eq_of_same_members B D (fun i => (((sat A B).mp hB) i).trans (((sat A D).mp hD) i).symm)) (by
     intro A B hA hB
@@ -207,35 +207,35 @@ theoremₛ sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω)
       balance [hf.1.1.input_mem_of_pairMember] via [(((sat A B).mp hB) i).mp hi]), A, hA, (sat A B).mp hB⟩)
   have sur : M.IsSetSurjectiveOnto I g F G := fun B hB => by
     obtain ⟨_, A, hA, h⟩ := (read B).mp hB
-    exact ⟨A, hA, (hgr A B).mpr ⟨hA, (sat A B).mpr h⟩⟩
+    balance via []
   obtain ⟨U, hU, hu, hems⟩ := sp_small_unsplit_l I hs ha (fun B h => ((read B).mp h).1)
-    (ZF.ordinal_image_bound_l I Z (hκ.mem ha) hsmall hg sur)
+    (fillₛ ZF.ordinal_image_bound_l via [hκ.mem ha])
   obtain ⟨Y, e, hy⟩ := sp_image_l I Z hf.1 hU
-  refine ⟨Y, fun y hy' => ((hy y).mp hy').elim (fun _ h => hf.1.1.output_mem_of_pairMember h.2),
+  refine ⟨Y, fun y hy' => ((hy y).mp hy').elim (fun _ h => by chaseₛ),
     fun ⟨n, hn, d, hd⟩ => ?_, ?_⟩
-  · obtain ⟨j, hj⟩ := e
+  · obtainₛ j from e
     exact hu ⟨n, hn, ZF.exists_compositionInjection Z I hj.1 hd⟩
   · intro A hA hsplit
-    obtain ⟨B, hB, hAB⟩ := hg.2.2 A hA
+    chaseₛ [hg] at A as ⟨B, hB, hAB⟩
     have pre := (sat A B).mp ((hgr A B).mp hAB).2
     have eq i y (h : M.PairMember I i y f) : M.mem i B ↔ M.mem y A := by
       refine (pre i).trans ⟨fun ⟨x, hx, hx'⟩ => hf.1.1.1.2 i x y hx' h ▸ hx,
         fun hA => ⟨y, hA, h⟩⟩
     have image K' (hK : Finite_d I ω K') : ∃ T, Finite_d I ω T ∧ ∀ i y,
         M.mem i K' → M.PairMember I i y f → M.mem y T := by
-      obtainₛ D, hD := ⟪z ∈ K' | z ∈ ω⟫
+      letₛ D := ⟪z ∈ K' | z ∈ ω⟫
       obtain ⟨T, h, tr⟩ := sp_image_l I Z hf.1 (fun x hx => ((hD x).mp hx).2)
       obtain ⟨n, hn, d, hd⟩ := ZF.finite_subset_l I Z hK (fun x hx => ((hD x).mp hx).1)
-      obtain ⟨j, hj⟩ := h.symm Z I
+      obtainₛ j from h.symm Z I
       exact ⟨T, ⟨n, hn, ZF.exists_compositionInjection Z I hj.1 hd⟩, fun i y hi h =>
-        (tr y).mpr ⟨i, (hD i).mpr ⟨hi, hf.1.1.input_mem_of_pairMember h⟩, h⟩⟩
+        (tr y).mpr ⟨i, (hD i).mpr ⟨hi, by chaseₛ⟩, h⟩⟩
     classical
     by_cases h : Fe_orth_d I ω U B
     · obtain ⟨D, hD, hd⟩ := h
       obtain ⟨T, hT, ht⟩ := image D hD
       exact hsplit.1 ⟨T, hT, fun y hY hA => by
         obtain ⟨i, hi, h⟩ := (hy y).mp hY
-        exact ht i y (hd i hi ((eq i y h).mpr hA)) h⟩
+        balance [ht]⟩
     · have h' : Fe_subset_d I ω U B := Classical.byContradiction (fun h' => hems B hB ⟨h, h'⟩)
       obtain ⟨D, hD, hd⟩ := h'
       obtain ⟨T, hT, ht⟩ := image D hD

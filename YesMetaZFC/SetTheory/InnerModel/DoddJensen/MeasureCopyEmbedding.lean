@@ -65,15 +65,15 @@ theoremₛ dj_collapse_copy_l (Z) {C₀ R₀ Y F₀ C R X F p}
     refine (cq.entry_l cJ.1 iso.function).trans ⟨?_,?_⟩
     · rintro ⟨v,xv,vy⟩
       obtain_dep ⟨u,xu,uv⟩ := (cJ.entry_l fnE fnp).mp xv
-      exact ⟨u,v,(readE x u).mp xu,uv,vy⟩
+      balance via []
     · rintro ⟨u,v,ux,uv,vy⟩
-      exact ⟨v,(cJ.entry_l fnE fnp).mpr ⟨u,(readE x u).mpr ux,uv⟩,vy⟩
+      balance [cJ.entry_l]
   refine ⟨q,⟨fn0_function_l k cq.1,?_⟩,route⟩
   intro x y z xz yz
   obtain_dep ⟨u,v,ux,uv,vz⟩ := (route x z).mp xz
   obtain_dep ⟨s,t,sy,st,tz⟩ := (route y z).mp yz
   have eu := copy.2 u s t ((iso.bijection_l k).1.2 v t z vz tz ▸ uv) st
-  exact (fn0_function_l k iso₀.function).1.2 s _ _ (eu ▸ ux) sy
+  chaseₛ
 
 /-- 复制嵌入保持后继临界序数，并与两边的规范常值图交换。 -/
 theoremₛ Dj_succ_d.copy_l (Z)
@@ -100,21 +100,21 @@ theoremₛ Dj_succ_d.copy_l (Z)
   obtain_dep ⟨r,G,c₁,p,C,T,F,raw,iso,pred,fn,crit,const⟩ := next
   have m₀ := (rp_model0_iff_l k).mp raw₀.2.2.2
   have m := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨hQ,injQ,qrep,_⟩ := raw₀.copy_l Z raw oa hY tx h₀.ultra h.ultra sy sx g dd
-  obtain_dep ⟨q,inj,route⟩ := dj_collapse_copy_l Z iso₀ iso injQ
+  obtain_dep ⟨hQ,injQ,qrep,_⟩ := fillₛ raw₀.copy_l via [h₀.ultra, h.ultra]
+  obtain_dep ⟨q,inj,route⟩ := fillₛ dj_collapse_copy_l via []
   have code : Dj_succ_copy_d d Y B Y' D X U X' j q := by
     refine ⟨p₀,F₀,p,F,⟨r₀,c₀,G₀,C₀,T₀,raw₀,iso₀⟩,⟨r,c₁,G,C,T,raw,iso⟩,inj.1.1.1,fun x y => ?_⟩
     refine (route x y).trans ⟨?_,?_⟩
     · rintro ⟨u,v,ux,uv,vy⟩
       balance via [qrep]
     · rintro ⟨f,g,⟨u,fu,ux⟩,fg,v,gv,vy⟩
-      exact ⟨u,v,ux,(qrep u v).mpr ⟨f,g,fu,fg,gv⟩,vy⟩
+      balance via []
   have copies {f f' x y} (rep : Dj_real_rep_d p₀ F₀ f x) (ff : Rd_entry_d f f' j) (xy : Rd_entry_d x y q) :
       Dj_real_rep_d p F f' y := by
     obtain_dep ⟨s,fs,hsx⟩ := rep
-    have fG := m₀.map.projection.input_mem_of_pairMember fs
-    obtain_dep ⟨v,_,fv⟩ := m.map.projection.2.2 f' (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)
-    obtain_dep ⟨z,_,vz⟩ := iso.function.2.1 v (m.map.projection.output_mem_of_pairMember fv)
+    chaseₛ [m₀.map.projection] as fG : M.mem f G₀
+    chaseₛ [m.map.projection, (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)] at f' as ⟨v,_,fv⟩
+    chaseₛ [iso.function] at v as ⟨z,_,vz⟩
     have sz := (route x z).mpr ⟨s,v,hsx,(qrep s v).mpr ⟨f,f',fs,ff,fv⟩,vz⟩
     have eq := inj.1.1.2 x z y sz xy
     exact ⟨v,fv,eq ▸ vz⟩
@@ -122,18 +122,17 @@ theoremₛ Dj_succ_d.copy_l (Z)
   have square : Dj_copy_square_d j i₀ i q := by
     intro x y z w xy xz yw
     obtain_dep ⟨s,⟨f,fs,point⟩,sz⟩ := ((const₀ x z).mp xz).2
-    have fG := m₀.map.projection.input_mem_of_pairMember fs
-    obtain_dep ⟨f',_,ff⟩ := g.inject.1.2.2 f ((raw₀.2.2.1 f).mp fG).1
-    obtain_dep ⟨v,_,fv⟩ := m.map.projection.2.2 f' (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)
-    obtain_dep ⟨t,_,vt⟩ := iso.function.2.1 v (m.map.projection.output_mem_of_pairMember fv)
+    chaseₛ [m₀.map.projection] as fG : M.mem f G₀
+    chaseₛ [g.inject, ((raw₀.2.2.1 f).mp fG).1] at f as ⟨f',_,ff⟩
+    chaseₛ [m.map.projection, (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)] at f' as ⟨v,_,fv⟩
+    chaseₛ [iso.function] at v as ⟨t,_,vt⟩
     let ρ (d x f : M.Domain) : Env M 3 := ⟨fun j => [d,x,f].get j,fun _ => d⟩
-    let φ : Formula 1 3 := Formula.forallMem .newest (rd_entry0_m .newest (.bound 2) (.bound 3))
+    let φ : Formula 1 3 := set! (z y R) ⟪∀ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     have read d x f : Formula.satisfies (ρ d x f) φ ↔ ∀ u, M.mem u d → Rd_entry_d u x f := by
       simp only [φ,Formula.satisfies_forallMem_iff,rd_entry0_sat_l k.1]
       rfl
     have test := g.base_l I k sy.2 sx.2 ty tx (p := φ) (.forallMem _ (rd_entry0_delta_l ..))
-      ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩ (ρ d x f) (ρ D y f')
-      (Fin.cases dd (Fin.cases xy (Fin.cases ff (fun j => j.elim0))))
+      ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩ (ρ d x f) (ρ D y f') (by rowₛ)
     have point' := (read D y f').mp (test.mp ((read d x f).mpr point))
     have yt := (const y t).mpr ⟨g.inject.1.output_mem_of_pairMember xy,v,⟨f',fv,point'⟩,vt⟩
     chaseₛ
@@ -146,29 +145,29 @@ theoremₛ Dj_succ_d.copy_l (Z)
     let f' j := Classical.choose (ex' j)
     have ff j := (Classical.choose_spec (ex' j)).2
     exact (dj_realized_los_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1 m₀ raw₀.2.1 iso₀ dp cp f ρ (fun j => (data j).2)).trans
-      ((dj_holds_copy_l Z oa hY tx h₀.ultra h.ultra sy sx g dd ff φ dp cp).trans
+      ((fillₛ dj_holds_copy_l via [h₀.ultra, h.ultra]).trans
         (dj_realized_los_l Z ob hX h.index h.ultra raw.2.2.1 m raw.2.1 iso dp cp f' η (fun j => copies (data j).2 (ff j) (rep j))).symm)
   refine ⟨q,⟨inj,?_⟩,by balance [square] ,square,code⟩
   intro n φ cφ dφ ρ η rep
   -- 两边的常值界及其谓词迹也是同一复制图上的参数。
   obtain_dep ⟨L,l,lY,tl,_,_,tl',ll,inside⟩ := dj_real_cofinal_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1
     m₀ raw₀.2.1 iso₀ (fun j => (ρ.bound j).val) (fun j => (ρ.bound j).property)
-  obtain_dep ⟨L',l'X,lL⟩ := g.inject.1.2.2 L lY
-  obtain_dep ⟨l',_,lL'⟩ := (fn0_function_l k fn).2.2 L' l'X
+  chaseₛ [g.inject] at L as ⟨L',l'X,lL⟩
+  chaseₛ [(fn0_function_l k fn)] at L' as ⟨l',_,lL'⟩
   have ql := square L L' l l' lL ((const₀ L l).mpr ⟨lY,ll⟩) lL'
   have inside' u : M.mem (η.bound u).val l' := by
-    let ξ : Env M 2 := ⟨Fin.cases (ρ.bound u).val (fun _ => l),fun _ => l⟩
-    let θ : Env M 2 := ⟨Fin.cases (η.bound u).val (fun _ => l'),fun _ => l'⟩
-    let p : Formula 1 2 := .mem (.bound 0) (.bound 1)
+    let ξ := envₛ[(ρ.bound u).val, l]
+    let θ := envₛ[(η.bound u).val, l']
+    let p := set! (x y) ⟪x ∈ y⟫
     have cp : p.FreeClosed := ⟨rfl,rfl⟩
-    have test := pure (φ := p) (.mem ..) cp ξ θ (Fin.cases (rep u) (fun _ => ql))
+    have test := pure (φ := p) (.mem ..) cp ξ θ (by rowₛ [rep u])
     exact (Formula.satisfies_mem_iff θ ..).mp (test.mp ((Formula.satisfies_mem_iff ξ ..).mpr (inside u)))
   have tl'' : M.TransitiveSet l' :=
     (pure (Formula.isTransitive_delta0 (.newest : Term 1)) (Formula.isTransitive_freeClosed _ rfl)
       ⟨fun _ => l,fun _ => l⟩ ⟨fun _ => l',fun _ => l'⟩ (fun _ => ql)).mp tl'
-  obtain_dep ⟨J,hJ⟩ := ra_cut_exists_l k B L
+  obtainₛ J from ra_cut_exists_l k B L
   have jY := (ja_value_closed_l K oa hY).2 L lY J hJ
-  obtain_dep ⟨J',j'X,jJ⟩ := g.inject.1.2.2 J jY
+  chaseₛ [g.inject] at J as ⟨J',j'X,jJ⟩
   have trace {B P X L J : M.Domain} (tx : M.TransitiveSet X) (lX : M.mem L X) (cut : Ra_cut_d B X P) :
       Ra_cut_d B L J ↔ Ra_cut_d P L J := by
     rw [ra_cut_iff_l,ra_cut_iff_l]
@@ -176,8 +175,8 @@ theoremₛ Dj_succ_d.copy_l (Z)
       (((ra_cut_iff_l.mp cut) x).trans (and_iff_right (tx L lX x hx))).symm)
   have hJ' := (trace tx l'X sx.1).mpr
     ((g.cut_l I k sy.2 sx.2 ty tx lL jJ).mp ((trace ty lY sy.1).mp hJ))
-  obtain_dep ⟨v,_,jv⟩ := (fn0_function_l k fn₀).2.2 J jY
-  obtain_dep ⟨v',_,jv'⟩ := (fn0_function_l k fn).2.2 J' j'X
+  chaseₛ [(fn0_function_l k fn₀)] at J as ⟨v,_,jv⟩
+  chaseₛ [(fn0_function_l k fn)] at J' as ⟨v',_,jv'⟩
   have qv := square J J' v v' jJ jv jv'
   obtain_dep ⟨ψ,dψ,cψ,read⟩ := pr_trace_delta_l I dφ cφ (m := n+1) Fin.succ .newest rfl
   let ρ' : Env M (n+1) := ⟨Fin.cases v (fun u => (ρ.bound u).val),fun _ => v⟩
@@ -209,7 +208,7 @@ theoremₛ Dj_stage_d.copy_successor_l (Z)
   obtain_dep ⟨r₀,G₀,c₀,p₀,C₀,T₀,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
   have wf : Wf_rel_d C₀ T₀ := by
     obtain_dep ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
-    obtain_dep ⟨q,inj,_,mem⟩ := raw₀.copy_l Z raw oa hY tx h₀.ultra h.ultra sy sx g dd
+    obtain_dep ⟨q,inj,_,mem⟩ := fillₛ raw₀.copy_l via [h₀.ultra, h.ultra]
     exact wf_of_map_l Z (iso.well_founded_l k) (fn0_of_function_l k inj.1)
       (fun x y u v xy xu yv => (mem x y u v xu yv).mp xy)
   obtain_dep ⟨δ,Y',B',i₀,next₀,stage₀,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
@@ -222,7 +221,7 @@ theoremₛ Dj_stage_d.copy_successor_l (Z)
   have stage := (dj_succ_stage_l Z h next).1
   obtain_dep ⟨e',V',sy'⟩ := spred_exists_l I Z ⟨δ,stage₀.index⟩ sub₀
   obtain_dep ⟨c',R',sx'⟩ := spred_exists_l I Z ⟨Δ,stage.index⟩ sub
-  obtain_dep ⟨q,arrow,crit,square,code⟩ := next₀.copy_l Z h₀ h next sy sx sy' sx' g dd
+  obtain_dep ⟨q,arrow,crit,square,code⟩ := fillₛ next₀.copy_l via []
   exact ⟨δ,Y',B',i₀,e',V',c',R',q,next₀,stage₀,⟨⟨fun x hx => ⟨sub₀ x hx,hx⟩,fun _ _ hx => hx⟩,sy'⟩,
     ⟨⟨fun x hx => ⟨sub x hx,hx⟩,fun _ _ hx => hx⟩,sx'⟩,arrow,crit,square,code⟩
 

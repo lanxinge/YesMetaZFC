@@ -33,7 +33,7 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hS : Fseq_space_d I ω X S) : Fseq_space_d J (e ω) (e X) (e S) := by
   have lift : ∀ n, N.mem n (e ω) → ∀ f, N.IsSetFunctionFromTo J f n (e X) → N.mem f (e S) := by
     apply hw.induction (fun n => ∀ f, N.IsSetFunctionFromTo J f n (e X) → N.mem f (e S))
-    · obtainₛ D, hD := ⟪n ∈ (e ω) | ∀ f, f :[_] n ⟶ ⌜e X⌝ₛ → f ∈ ⌜e S⌝ₛ⟫ using J
+    · letₛ D := ⟪n ∈ (e ω) | ∀ f, f :[_] n ⟶ ⌜e X⌝ₛ → f ∈ ⌜e S⌝ₛ⟫ using J
       exact ⟨D, hD⟩
     · intro n hn f hf
       obtain_dep ⟨a, ha, haω⟩ := hω.1.1
@@ -47,17 +47,17 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
         exact hn i (hf.input_mem_of_pairMember ⟨y, hp, hy⟩)
       have hEq : e a = f := hN.1.eq_of_same_members _ _ (fun y => iff_of_false
         (fun hy => (he a y).mp hy |>.elim fun c hc => ha c hc.1) (hEmpty y))
-      exact (he S f).mpr ⟨a, haS, hEq⟩
+      balance via []
     · intro m hm ih n hn f hf
       obtain ⟨a, haω, rfl⟩ := (he ω m).mp hm
-      obtainₛ g, hg := ⟪f ↾ (e a)⟫ using J
+      letₛ g := ⟪f ↾ (e a)⟫ using J
       have hgf := hg.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
       obtain_dep ⟨s, hsS, hsg⟩ := (he S g).mp (ih g hgf)
       obtain_dep ⟨k, hkω, hsk⟩ := (hS s).mp hsS
       have hsk' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hsk
       have hka : k = a := hi (hsk'.2.1.eq hN.1 (hsg.symm ▸ hgf.2.1))
       subst k
-      obtain_dep ⟨y, hy, hfy⟩ := hf.2.2 (e a) hn.predecessor_mem
+      chaseₛ [hf, hn.predecessor_mem] at (e a) as ⟨y, hy, hfy⟩
       obtain ⟨x, hx, rfl⟩ := (he X y).mp hy
       obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 a haω
       obtain_dep ⟨t, ht, hts⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
@@ -65,10 +65,10 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
         ((hω.isOrdinal kpM).mem hbω) hb
       have htX : M.IsSetFunctionFromTo I t b X := by
         refine ⟨ht.2.1, ht.2.2, fun i hi => ?_⟩
-        obtain_dep ⟨v, hv⟩ := (ht.2.2 i).mp hi
+        obtainₛ v from (ht.2.2 i).mp hi
         refine ⟨v, ?_, hv⟩
         rcases (hts i v).mp hv with hv | ⟨_, rfl⟩
-        · exact hsk.output_mem_of_pairMember hv
+        · chaseₛ
         · exact hx
       have ht' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he htX
       have hEq : e t = f := by
@@ -162,7 +162,7 @@ theoremₛ image_sop_l {k c i j} : Sop_d J k (e c) (e i) (e j) ↔ Sop_d I k c i
     obtain_dep ⟨a, o, ho, ha, hc⟩ := h
     exact ⟨e a, e o, image_num_l e hi he hM.1 hN.1 ho, image_kpair_l e he ha, image_kpair_l e he hc⟩
   refine ⟨fun h => ?_, forward⟩
-  obtain_dep ⟨d, hd⟩ := sop_exists_l I hM k i j
+  obtainₛ d from sop_exists_l I hM k i j
   obtain_dep ⟨a, o, ho, ha, hc⟩ := h
   obtain_dep ⟨b, p, hp, hb, hd'⟩ := forward hd
   have hop := num_unique_l hN.1 ho hp
@@ -216,8 +216,8 @@ theoremₛ image_scode_kp_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω C} (h
     (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hP
   have hQ' := image_product_l (hEM := kpM.1) (hPM := KP.exists_pair kpM)
     (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hQ
-  obtain_dep ⟨S, hS⟩ := KP.fseq_space_exists_l kpM power hω Q
-  have hS' := image_fseq_kp_l kpM hN e hi he hω hw hS
+  obtainₛ S from KP.fseq_space_exists_l kpM power hω Q
+  haveₛ hS' := image_fseq_kp_l via [hS]
   have graph {n F} (hF : Sfm_d I ω n F) : M.IsSetFunctionFromTo I F n Q := by
     refine ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => ?_⟩
     obtain_dep ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
@@ -240,7 +240,7 @@ theoremₛ image_scode_kp_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω C} (h
     have hmn := hG'.2.1.eq hN.1 hFn.2.1
     subst n
     obtain ⟨j, hj, rfl⟩ := (he m k).mp hk
-    obtain_dep ⟨b, hb⟩ := (I).total G j
+    obtainₛ b from (I).total G j
     have hba := kpair_unique_l N hN.1 (image_kpair_l e he hb) ha
     exact (he C a).mpr ⟨b, (hC b).mpr ⟨m, G, j, hb,
       by balance [Iff.mp, image_sfm_kp_l] , hj⟩, hba⟩
@@ -284,7 +284,7 @@ theoremₛ ground_prefix_l {ω A k} {f} (hw : M.IsOmega ω) (hw' : N.IsOmega (e 
   obtain_dep ⟨n, _, fn⟩ := (space s₀).mp hs₀
   have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fn
   have eq := hi (fn'.2.1.eq hN.1 fs.2.1); subst n
-  exact ⟨s₀, fn, cut⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -303,14 +303,14 @@ theoremₛ image_end_l {ω X F t h a} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω
     (space : Fseq_space_d I ω X F) (ht : M.mem t F) (hh : M.mem h F) :
     Fseq_end_d I ω t h a ↔ Fseq_end_d J (e ω) (e t) (e h) (e a) := by
   transferₛ via e using
-    [(image_fseq_l hM hN e hi he hw hw' space),
+    [(fillₛ image_fseq_l via [space]),
      ((image_member_l e hi he).mpr ht), ((image_member_l e hi he).mpr hh)]
     reading ds_end_bound_sat_l
 
 theoremₛ image_admit_l {ω X F L h a} (hw hw' space) (legal : M.MemberSubset L F) (hh) :
     Cg_admit_d hM ω L h a ↔ Cg_admit_d hN (e ω) (e L) (e h) (e a) := by
   let ρ : Env M 5 := ⟨fun i => [ω, X, L, h, a].get i, fun _ => ω⟩
-  have space' := image_fseq_l hM hN e hi he hw hw' space
+  haveₛ space' := image_fseq_l via [space]
   have legal' : N.MemberSubset (e L) (e F) := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := (he L y).mp hy
@@ -405,7 +405,7 @@ theoremₛ image_even_l {ω n} (hw) :
     obtain_dep ⟨s, hs, _⟩ := ZF.ordinalAddition_existsUnique hM I k₀ (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀)
     obtain_dep ⟨t, _, unique⟩ := ZF.ordinalAddition_existsUnique hN J (e k₀)
       ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀))
-    have eq := hi ((unique (e s) (image_nat_add_l hM hN e hi he hw hk₀ hs)).trans (unique (e n) sum).symm)
+    have eq := hi ((unique (e s) (fillₛ image_nat_add_l via [])).trans (unique (e n) sum).symm)
     exact ⟨k₀, hk₀, eq ▸ hs⟩
 
 theoremₛ image_nat_mul_l {ω a b x} (hw) (ha : M.mem a ω) (hb)
@@ -449,7 +449,7 @@ include hi he
 
 theoremₛ image_fseq_recode_l {f X Y n p q} (ff : M.IsSetFunctionFromTo I f X Y)
     (fp : M.IsSetFunctionFromTo I p n X) (h : Fseq_recode_d I f p q) : Fseq_recode_d J (e f) (e p) (e q) := by
-  have fq := h.function_l I hM ff fp
+  haveₛ fq := h.function_l via []
   have fq' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fq
   refine ⟨fq'.1.1, fun i y => ?_⟩
   constructor
@@ -479,7 +479,7 @@ theoremₛ image_tree_pullback_l {ω X Y f F T S} (ff)
     obtain ⟨s, hs, rfl⟩ := (he T r).mp hr
     obtain_dep ⟨n, _, fq⟩ := (space q).mp hq
     obtain_dep ⟨t, _, qt⟩ := ZF.fseq_compose_l I hM ff fq
-    have eq := hi ((image_fseq_recode_l hM hN e hi he ff fq qt).unique_l J hN.1 pr)
+    have eq := hi ((fillₛ image_fseq_recode_l via []).unique_l J hN.1 pr)
     subst t
     exact (image_member_l e hi he).mpr ((pull q).mpr ⟨hq, s, hs, qt⟩)
 
@@ -509,12 +509,12 @@ theoremₛ image_follows_l {b} {ω K σ f} (rel : M.IsSetRelation I f) :
   · intro follows i hin own h cut a value
     exact (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 h a σ).mpr
       (follows (e i) ((image_member_l e hi he).mpr hin) ((turn i).mpr own) (e h)
-        (image_restriction_l hM hN e hi he rel cut) (e a)
+        (fillₛ image_restriction_l via []) (e a)
         ((image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i a f).mp value))
   · intro follows i hin own h cut a value
     obtain ⟨k, hk, rfl⟩ := (he ω i).mp hin
     obtainₛ g, cut' := ⟪f ↾ k⟫ using I
-    have eq := cut.eq hN.1 (image_restriction_l hM hN e hi he rel cut')
+    have eq := cut.eq hN.1 (fillₛ image_restriction_l via [])
     subst h
     obtain_dep ⟨l, z, lz, eq, rfl⟩ := (image_entries_l e he rel (e k) a).mp value
     have eq := hi eq; subst l
@@ -601,7 +601,7 @@ theoremₛ image_retract_l {ω A F R π}
     Tr_retract_d J (e ω) (e A) (e F) (e R) (e π) := by
   have ff := fn0_function_l (ZF.modelsKP hM) retract.function
   have fn := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he ff
-  have finite := image_fseq_l hM hN e hi he hw hw' space
+  haveₛ finite := image_fseq_l via []
   have entries := image_entries_l e he ff.1.1
   have entry := image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have typed n s : Fn0_d n A s ↔ Fn0_d (e n) (e A) (e s) := by
@@ -626,20 +626,20 @@ theoremₛ image_retract_l {ω A F R π}
     obtain_dep ⟨_,_,ft⟩ := (finite (e t₀)).mp ((image_member_l e hi he).mpr htF)
     have ending := endt
     obtain_dep ⟨_,_,ending⟩ := ending
-    obtain ⟨a₀,ha₀,rfl⟩ := (he A a).mp (ft.output_mem_of_pairMember ending.last_value)
+    obtain ⟨a₀,ha₀,rfl⟩ := (he A a).mp (by chaseₛ [ending.last_value])
     have et := (image_end_l hM hN e hi he hw hw' space htF
       (tree.1 r₀ (retract.function.bound_l sr₀).2)).mpr endt
     obtain_dep ⟨n,hn,fs⟩ := (space s₀).mp (retract.function.bound_l sr₀).1
-    obtain_dep ⟨m,u₀,hm,fu,eu⟩ := ZF.fseq_end_exists_l I hM hw hn fs ha₀
+    obtain_dep ⟨m,u₀,hm,fu,eu⟩ := fillₛ ZF.fseq_end_exists_l via []
     have eu' := (image_end_l hM hN e hi he hw hw' space ((space u₀).mpr ⟨m,hm,fu⟩)
       (retract.function.bound_l sr₀).1).mp eu
     have eq := fseq_end_rebuild_l J hN.1 eu' endu
-    exact eq ▸ (entry u₀ t₀ π).mp (retract.lift s₀ r₀ t₀ a₀ u₀ sr₀ ht₀ et eu)
+    exact eq ▸ (entry u₀ t₀ π).mp (fillₛ retract.lift .. sr₀ ht₀ et eu)
 
 theoremₛ image_first_l {ω A F one T W}
     (hw hw' space)
     (fill : Tr_first_d hM F one T W) : Tr_first_d hN (e F) (e one) (e T) (e W) := by
-  transferₛ from fill via e using [(image_fseq_l hM hN e hi he hw hw' space)] reading tr_first_bound_sat_l
+  transferₛ from fill via e using [(fillₛ image_fseq_l via [])] reading tr_first_bound_sat_l
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -696,7 +696,7 @@ theoremₛ image_tree_shift_l {ω X z F T S} (hw : M.IsOmega ω) (hw' : N.IsOmeg
     obtain ⟨q, hq, rfl⟩ := (he F t).mp ht
     apply (image_member_l e hi he).mpr
     refine (shift q).mpr ⟨hq, ?_⟩
-    rcases cons_cases_l I hM hw space hz hq with eq | ⟨a, s, _, hs, cs⟩
+    rcases (fillₛ cons_cases_l via []) with eq | ⟨a, s, _, hs, cs⟩
     · exact Or.inl eq
     · rcases tail with eq | ⟨b, r, hr, cr⟩
       · exact (cons_ne_empty_l I hz cs (hi eq)).elim
@@ -706,7 +706,7 @@ theoremₛ image_tree_shift_l {ω X z F T S} (hw : M.IsOmega ω) (hw' : N.IsOmeg
         have eq := (cons_injective_l J hN hw' hz' ((image_member_l e hi he).mpr hn) ((image_member_l e hi he).mpr hm)
           (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fs)
           (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he ft)
-          (image_cons_l hM hN e hi he fs.1.1 cs) cr).2
+          (fillₛ image_cons_l via [fs.1.1]) cr).2
         exact Or.inr ⟨a, s, (hi eq).symm ▸ ht, cs⟩
 
 end YesMetaZFC.Model.Forcing.Internal

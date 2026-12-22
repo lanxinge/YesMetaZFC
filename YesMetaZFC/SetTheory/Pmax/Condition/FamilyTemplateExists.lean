@@ -13,8 +13,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 读取原模板在指定参数列上的正投影。各次读取使用同一规范载荷。 -/
-noncomputable def Kq_value_d (J : kpair_convention_l.Interpretation M) (ω Q F T : M.Domain)
-    {n : Nat} (v : Fin n → M.Domain) : Prop :=
+noncomputable defₛ Kq_value_d (J : kpair_convention_l.Interpretation M) (ω Q F T : M.Domain)
+    {n} (v : Fin n → M.Domain) : Prop :=
   ∃ s b, Wt_seq_d J v s ∧ Rs_pack_d J ω s b ∧ Tp_projection_d J ω ω Q F T b
 
 theoremₛ kq_value_iff_l (z : M.Models ZF) {n : Nat} {ω Q F T s b : M.Domain} {v : Fin n → M.Domain}
@@ -22,7 +22,7 @@ theoremₛ kq_value_iff_l (z : M.Models ZF) {n : Nat} {ω Q F T s b : M.Domain} 
     Tp_projection_d (kp_pair_l (ZF.modelsKP z)) ω ω Q F T b ↔ Kq_value_d (kp_pair_l (ZF.modelsKP z)) ω Q F T v := by
   refine ⟨fun h => ⟨s,b,ws,pack,h⟩,?_⟩
   rintro ⟨t,c,wt,pc,h⟩
-  have et := wt.unique_l (kp_pair_l (ZF.modelsKP z)) z.1 ws
+  haveₛ et := wt.unique_l .. z.1 ws
   subst t
   exact (rs_pack_unique_l z pc pack) ▸ h
 
@@ -52,7 +52,7 @@ theoremₛ kq_normalized_tree_l {ω Ω Λ A T}
   · intro E ZE e ei ef B ba v r raw
     let KE := ZF.modelsKP ZE
     let J := kp_pair_l KE
-    obtain_dep ⟨s,b,ws,bB,pack,ev⟩ := eval E ZE e ei ef ba v r raw
+    obtain_dep ⟨s,b,ws,bB,pack,ev⟩ := fillₛ eval via []
     have pull' := pull.image_l Z ZE e ei ef hw ba.1 map d.words
     have p := pull'.projection_l ZE (pf_map_image_l Z ZE e ei ef map) ba.1
       (image_fseq_l Z ZE e ei ef hw ba.1 d.real_words) (image_fseq_l Z ZE e ei ef hw ba.1 d.words)

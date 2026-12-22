@@ -25,7 +25,7 @@ private noncomputable abbrev weaken_set_three {bound free : SetContext}
     SetTerm bound ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   term_weaken_free_three term
 
-private noncomputable def weaken_set_four {bound free : SetContext}
+private noncomputable defₛ weaken_set_four {bound free}
     (term : SetTerm bound free) :
     SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
@@ -33,22 +33,22 @@ private noncomputable def weaken_set_four {bound free : SetContext}
     (SetSort.set :: SetSort.set :: SetSort.set :: free)
     SetSort.set SetSort.set (weaken_set_three term)
 
-private noncomputable def weaken_set_five {bound free : SetContext}
-    (term : SetTerm bound free) :
+private noncomputable defₛ weaken_set_five ..
+    (term) :
     SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
     (SetSort.set :: SetSort.set :: SetSort.set :: SetSort.set :: free)
     SetSort.set SetSort.set (weaken_set_four term)
 
-private noncomputable def exists_set_four {bound free : SetContext}
+private noncomputable defₛ exists_set_four {bound free}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
 
-private noncomputable def exists_set_five {bound free : SetContext}
+private noncomputable defₛ exists_set_five {bound free}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
@@ -72,43 +72,43 @@ noncomputable abbrev predicate_interpretation_key_term {bound free : SetContext}
 
 /-! ## 相对结构语法 -/
 
-noncomputable def related_term_code_free_condition {bound free : SetContext}
+noncomputable defₛ related_term_code_free_condition {bound free}
     (code : SetTerm bound free) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((index ∈ₘ ωₘ) ∧ₘ (codeOne ≐ₘ free_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_code_bound_condition {bound free : SetContext}
+noncomputable defₛ related_term_code_bound_condition {bound free}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((index ∈ₘ depthOne) ∧ₘ (codeOne ≐ₘ bound_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_code_constant_condition {bound free : SetContext}
+noncomputable defₛ related_term_code_constant_condition {bound free}
     (symbols code : SetTerm bound free) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((((constant_interpretation_key_term index) ∈ₘ symbolsOne) ∧ₘ
       (codeOne ≐ₘ const_codeₘ(index))))
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_code_application_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_term_code_application_condition ..
+    (symbols depth code) : SetFormula bound free :=
   let symbolsThree := weaken_set_three symbols
   let depthThree := weaken_set_three depth
   let codeThree := weaken_set_three code
   let arity : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let symbol : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let arguments : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ
       (function_interpretation_key_term arity symbol ∈ₘ symbolsThree)) ∧ₘ
     (related_term_list_code_atₘ(symbolsThree, depthThree, arity, arguments) ∧ₘ
@@ -117,8 +117,8 @@ noncomputable def related_term_code_application_condition {bound free : SetConte
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_code_at_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_term_code_at_condition ..
+    (symbols depth code) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (related_term_code_free_condition code ∨ₘ
       (related_term_code_bound_condition depth code ∨ₘ
@@ -130,19 +130,19 @@ noncomputable def related_term_code_at_definition_instance {bound free : SetCont
   related_term_code_atₘ(symbols, depth, code) ↔ₘ
     related_term_code_at_condition symbols depth code
 
-noncomputable def related_term_list_code_cons_condition {bound free : SetContext}
+noncomputable defₛ related_term_list_code_cons_condition {bound free}
     (symbols depth length code : SetTerm bound free) : SetFormula bound free :=
   let symbolsThree := weaken_set_three symbols
   let depthThree := weaken_set_three depth
   let lengthThree := weaken_set_three length
   let codeThree := weaken_set_three code
   let previousLength : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   let head : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar (.there .here)
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.there .here]
   let tail : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   (((previousLength ∈ₘ ωₘ) ∧ₘ
       (lengthThree ≐ₘ Sₘ(previousLength))) ∧ₘ
     ((related_term_code_atₘ(symbolsThree, depthThree, head) ∧ₘ
@@ -152,8 +152,8 @@ noncomputable def related_term_list_code_cons_condition {bound free : SetContext
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_list_code_at_condition {bound free : SetContext}
-    (symbols depth length code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_term_list_code_at_condition ..
+    (symbols depth length code) : SetFormula bound free :=
   (((depth ∈ₘ ωₘ) ∧ₘ (length ∈ₘ ωₘ)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (((length ≐ₘ numₘ(0)) ∧ₘ (code ≐ₘ code_nilₘ)) ∨ₘ
       related_term_list_code_cons_condition symbols depth length code)
@@ -163,34 +163,34 @@ noncomputable def related_term_list_code_at_definition_instance {bound free : Se
   related_term_list_code_atₘ(symbols, depth, length, code) ↔ₘ
     related_term_list_code_at_condition symbols depth length code
 
-noncomputable def related_formula_binary_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free)
+noncomputable defₛ related_formula_binary_condition ..
+    (symbols depth code)
     (tag : StructuralCodeTag) : SetFormula bound free :=
   let symbolsTwo := weaken_set_two symbols
   let depthTwo := weaken_set_two depth
   let codeTwo := weaken_set_two code
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   ((related_term_code_atₘ(symbolsTwo, depthTwo, left) ∧ₘ
       related_term_code_atₘ(symbolsTwo, depthTwo, right)) ∧ₘ
     (codeTwo ≐ₘ structural_node_code_term tag [left, right]))
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_predicate_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_predicate_condition ..
+    (symbols depth code) : SetFormula bound free :=
   let symbolsThree := weaken_set_three symbols
   let depthThree := weaken_set_three depth
   let codeThree := weaken_set_three code
   let arity : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let symbol : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let arguments : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ
       (predicate_interpretation_key_term arity symbol ∈ₘ symbolsThree)) ∧ₘ
     (related_term_list_code_atₘ(symbolsThree, depthThree, arity, arguments) ∧ₘ
@@ -199,42 +199,42 @@ noncomputable def related_formula_predicate_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_negation_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_negation_condition ..
+    (symbols depth code) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let body : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let body : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (related_formula_code_atₘ(symbolsOne, depthOne, body) ∧ₘ
     (codeOne ≐ₘ neg_codeₘ(body)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_implication_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_implication_condition ..
+    (symbols depth code) : SetFormula bound free :=
   let symbolsTwo := weaken_set_two symbols
   let depthTwo := weaken_set_two depth
   let codeTwo := weaken_set_two code
   let left : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   ((related_formula_code_atₘ(symbolsTwo, depthTwo, left) ∧ₘ
       related_formula_code_atₘ(symbolsTwo, depthTwo, right)) ∧ₘ
     (codeTwo ≐ₘ imp_codeₘ(left, right)))
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_universal_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_universal_condition ..
+    (symbols depth code) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let body : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let body : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (related_formula_code_atₘ(symbolsOne, Sₘ(depthOne), body) ∧ₘ
     (codeOne ≐ₘ all_codeₘ(body)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_code_at_condition {bound free : SetContext}
-    (symbols depth code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_code_at_condition ..
+    (symbols depth code) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (related_formula_binary_condition symbols depth code .equality ∨ₘ
       (related_formula_binary_condition symbols depth code .membership ∨ₘ
@@ -248,44 +248,44 @@ noncomputable def related_formula_code_at_definition_instance {bound free : SetC
   related_formula_code_atₘ(symbols, depth, code) ↔ₘ
     related_formula_code_at_condition symbols depth code
 
-noncomputable def related_term_code_condition {bound free : SetContext}
-    (symbols code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_term_code_condition ..
+    (symbols code) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let depth : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let depth : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   related_term_code_atₘ(symbolsOne, depth, codeOne)
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_list_code_condition {bound free : SetContext}
-    (symbols length code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_term_list_code_condition ..
+    (symbols length code) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let lengthOne := length.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let depth : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let depth : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   related_term_list_code_atₘ(symbolsOne, depth, lengthOne, codeOne)
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_formula_code_condition {bound free : SetContext}
-    (symbols code : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_code_condition ..
+    (symbols code) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
-  let depth : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let depth : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   related_formula_code_atₘ(symbolsOne, depth, codeOne)
     |>.existsFreeTop SetSort.set
 
-noncomputable def related_term_set_spec {bound free : SetContext}
+noncomputable defₛ related_term_set_spec {bound free}
     (symbols candidate : SetTerm bound free) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let candidateOne := candidate.weakenFree SetSort.set
-  let code : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let code : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((code ∈ₘ candidateOne) ↔ₘ related_term_code_condition symbolsOne code)
     |>.forallFreeTop SetSort.set
 
-noncomputable def related_formula_set_spec {bound free : SetContext}
-    (symbols candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ related_formula_set_spec ..
+    (symbols candidate) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let candidateOne := candidate.weakenFree SetSort.set
-  let code : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let code : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((code ∈ₘ candidateOne) ↔ₘ related_formula_code_condition symbolsOne code)
     |>.forallFreeTop SetSort.set
 
@@ -301,8 +301,8 @@ noncomputable def related_term_set_definition_instance {bound free : SetContext}
 noncomputable def related_term_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (related_term_set_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 noncomputable def related_formula_set_definition_instance {bound free : SetContext}
     (symbols candidate : SetTerm bound free) : SetFormula bound free :=
@@ -313,8 +313,8 @@ noncomputable def related_formula_set_definition_instance {bound free : SetConte
 noncomputable def related_formula_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (related_formula_set_definition_instance
-      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+      (vₘ[.there .here] : SetOpenTerm [SetSort.set, SetSort.set])
+      (vₘ[.here] : SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-! ## 结构语义替换自然性 -/
 
@@ -374,33 +374,33 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
 noncomputable def related_term_code_at_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (related_term_code_at_definition_instance
-      (.fvar (.there (.there .here)) : SetOpenTerm
+      (vₘ[.there (.there .here)] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) : SetOpenTerm
+      (vₘ[.there .here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm
+      (vₘ[.here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set]))
 
 noncomputable def related_term_list_code_at_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (related_term_list_code_at_definition_instance
-      (.fvar (.there (.there (.there .here))) : SetOpenTerm
+      (vₘ[.there (.there (.there .here))] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) : SetOpenTerm
+      (vₘ[.there (.there .here)] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) : SetOpenTerm
+      (vₘ[.there .here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm
+      (vₘ[.here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 noncomputable def related_formula_code_at_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (related_formula_code_at_definition_instance
-      (.fvar (.there (.there .here)) : SetOpenTerm
+      (vₘ[.there (.there .here)] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) : SetOpenTerm
+      (vₘ[.there .here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here : SetOpenTerm
+      (vₘ[.here] : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set]))
 
 noncomputable def related_syntax_definition_axiom : SetSentence :=
@@ -412,24 +412,24 @@ noncomputable def related_syntax_definition_axiom : SetSentence :=
 
 /-! ## 结构 -/
 
-noncomputable def structure_constant_condition {bound free : SetContext}
+noncomputable defₛ structure_constant_condition {bound free}
     (carrier interpretation symbols : SetTerm bound free) : SetFormula bound free :=
   let carrierOne := carrier.weakenFree SetSort.set
   let interpretationOne := interpretation.weakenFree SetSort.set
   let symbolsOne := symbols.weakenFree SetSort.set
-  let symbol : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let symbol : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (((symbol ∈ₘ ωₘ) ∧ₘ
       (constant_interpretation_key_term symbol ∈ₘ symbolsOne)) ⟶ₘ
     ((interpretationOne ·ₘ constant_interpretation_key_term symbol) ∈ₘ carrierOne))
     |>.forallFreeTop SetSort.set
 
-noncomputable def structure_function_condition {bound free : SetContext}
-    (interpretation symbols : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ structure_function_condition ..
+    (interpretation symbols) : SetFormula bound free :=
   let interpretationTwo := weaken_set_two interpretation
   let symbolsTwo := weaken_set_two symbols
   let arity : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let symbol : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let symbol : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ
       (function_interpretation_key_term arity symbol ∈ₘ symbolsTwo)) ⟶ₘ
     is_function_formula
@@ -437,13 +437,13 @@ noncomputable def structure_function_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-noncomputable def structure_predicate_condition {bound free : SetContext}
-    (interpretation symbols : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ structure_predicate_condition ..
+    (interpretation symbols) : SetFormula bound free :=
   let interpretationTwo := weaken_set_two interpretation
   let symbolsTwo := weaken_set_two symbols
   let arity : SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
-  let symbol : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := .fvar .here
+    vₘ[.there .here]
+  let symbol : SetTerm bound ([SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   (((arity ∈ₘ ωₘ) ∧ₘ
       (predicate_interpretation_key_term arity symbol ∈ₘ symbolsTwo)) ⟶ₘ
     is_relation_formula
@@ -451,8 +451,8 @@ noncomputable def structure_predicate_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
     |>.forallFreeTop SetSort.set
 
-noncomputable def structure_condition {bound free : SetContext}
-    (carrier interpretation symbols : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ structure_condition ..
+    (carrier interpretation symbols) : SetFormula bound free :=
   (carrier ≠ₘ ∅ₘ) ∧ₘ
     ((symbols ⊆ₘ NonlogicalSymₘ) ∧ₘ
       (is_function_formula interpretation ∧ₘ
@@ -464,11 +464,11 @@ noncomputable def structure_condition {bound free : SetContext}
 noncomputable def structure_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there .here))
+       vₘ[.there (.there .here)]
      let interpretation : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there .here)
+       vₘ[.there .here]
      let symbols : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar .here
+       vₘ[.here]
      structureₘ(carrier, interpretation, symbols) ↔ₘ
        structure_condition carrier interpretation symbols)
 
@@ -478,33 +478,33 @@ noncomputable abbrev assignment_space_term {bound free : SetContext}
     (carrier : SetTerm bound free) : SetTerm bound free :=
   Mapₘ(ωₘ, carrier)
 
-noncomputable def term_value_variable_condition {bound free : SetContext}
+noncomputable defₛ term_value_variable_condition {bound free}
     (assignment term value : SetTerm bound free) : SetFormula bound free :=
   let assignmentOne := assignment.weakenFree SetSort.set
   let termOne := term.weakenFree SetSort.set
   let valueOne := value.weakenFree SetSort.set
-  let index : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let index : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (((index ∈ₘ ωₘ) ∧ₘ
       ((termOne ≐ₘ free_var_codeₘ(index)) ∨ₘ
         (termOne ≐ₘ bound_var_codeₘ(index)))) ∧ₘ
     (valueOne ≐ₘ (assignmentOne ·ₘ termOne)))
     |>.existsFreeTop SetSort.set
 
-noncomputable def term_value_constant_condition {bound free : SetContext}
-    (interpretation symbols term value : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ term_value_constant_condition ..
+    (interpretation symbols term value) : SetFormula bound free :=
   let interpretationOne := interpretation.weakenFree SetSort.set
   let symbolsOne := symbols.weakenFree SetSort.set
   let termOne := term.weakenFree SetSort.set
   let valueOne := value.weakenFree SetSort.set
-  let symbol : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let symbol : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let body := (((constant_interpretation_key_term symbol ∈ₘ symbolsOne) ∧ₘ
       (termOne ≐ₘ const_codeₘ(symbol))) ∧ₘ
     (valueOne ≐ₘ
       (interpretationOne ·ₘ constant_interpretation_key_term symbol)))
   body.existsFreeTop SetSort.set
 
-noncomputable def term_value_application_condition {bound free : SetContext}
-    (carrier interpretation symbols assignment term value : SetTerm bound free) :
+noncomputable defₛ term_value_application_condition ..
+    (carrier interpretation symbols assignment term value) :
     SetFormula bound free :=
   let carrierFour := weaken_set_four carrier
   let interpretationFour := weaken_set_four interpretation
@@ -514,15 +514,15 @@ noncomputable def term_value_application_condition {bound free : SetContext}
   let valueFour := weaken_set_four value
   let arity : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there (.there .here)))
+    vₘ[.there (.there (.there .here))]
   let symbol : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let arguments : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let values : SetTerm bound
-      ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) := .fvar .here
+      ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) := vₘ[.here]
   let body := (((((arity ∈ₘ ωₘ) ∧ₘ
       (function_interpretation_key_term arity symbol ∈ₘ symbolsFour)) ∧ₘ
       related_term_list_code_condition symbolsFour arity arguments) ∧ₘ
@@ -534,8 +534,8 @@ noncomputable def term_value_application_condition {bound free : SetContext}
           values))))
   exists_set_four body
 
-noncomputable def term_value_condition {bound free : SetContext}
-    (carrier interpretation symbols assignment term value : SetTerm bound free) :
+noncomputable defₛ term_value_condition ..
+    (carrier interpretation symbols assignment term value) :
     SetFormula bound free :=
   ((structureₘ(carrier, interpretation, symbols) ∧ₘ
       (assignment ∈ₘ assignment_space_term carrier)) ∧ₘ
@@ -544,7 +544,7 @@ noncomputable def term_value_condition {bound free : SetContext}
         (term_value_constant_condition interpretation symbols term value ∨ₘ
           term_value_application_condition carrier interpretation symbols assignment term value))))
 
-noncomputable def term_list_value_condition {bound free : SetContext}
+noncomputable defₛ term_list_value_condition {bound free}
     (carrier interpretation symbols assignment length arguments values : SetTerm bound free) :
     SetFormula bound free :=
   let carrierFive := weaken_set_five carrier
@@ -556,19 +556,19 @@ noncomputable def term_list_value_condition {bound free : SetContext}
   let valuesFive := weaken_set_five values
   let previousLength : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there (.there (.there .here))))
+    vₘ[.there (.there (.there (.there .here)))]
   let head : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there (.there .here)))
+    vₘ[.there (.there (.there .here))]
   let tail : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there (.there .here))
+    vₘ[.there (.there .here)]
   let headValue : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar (.there .here)
+    vₘ[.there .here]
   let tailValues : SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
-    .fvar .here
+    vₘ[.here]
   let consCase :=
     ((((previousLength ∈ₘ ωₘ) ∧ₘ
         (lengthFive ≐ₘ Sₘ(previousLength))) ∧ₘ
@@ -586,22 +586,22 @@ noncomputable def term_value_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there (.there (.there .here)))))
+       vₘ[.there (.there (.there (.there (.there .here))))]
      let interpretation : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there (.there .here))))
+       vₘ[.there (.there (.there (.there .here)))]
      let symbols : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there .here)))
+       vₘ[.there (.there (.there .here))]
      let assignment : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there (.there .here))
+       vₘ[.there (.there .here)]
      let term : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar (.there .here)
+       vₘ[.there .here]
      let value : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
-       .fvar .here
+       vₘ[.here]
      term_valueₘ(carrier, interpretation, symbols, assignment, term, value) ↔ₘ
        term_value_condition carrier interpretation symbols assignment term value)
 
@@ -610,28 +610,28 @@ noncomputable def term_list_value_definition_axiom : SetSentence :=
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
           SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there (.there (.there (.there .here))))))
+       vₘ[.there (.there (.there (.there (.there (.there .here)))))]
      let interpretation : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
           SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there (.there (.there .here)))))
+       vₘ[.there (.there (.there (.there (.there .here))))]
      let symbols : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
           SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there (.there .here))))
+       vₘ[.there (.there (.there (.there .here)))]
      let assignment : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
           SetSort.set, SetSort.set] :=
-       .fvar (.there (.there (.there .here)))
+       vₘ[.there (.there (.there .here))]
      let length : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
-          SetSort.set, SetSort.set] := .fvar (.there (.there .here))
+          SetSort.set, SetSort.set] := vₘ[.there (.there .here)]
      let arguments : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
-          SetSort.set, SetSort.set] := .fvar (.there .here)
+          SetSort.set, SetSort.set] := vₘ[.there .here]
      let values : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set,
-          SetSort.set, SetSort.set] := .fvar .here
+          SetSort.set, SetSort.set] := vₘ[.here]
      term_list_valueₘ(carrier, interpretation, symbols, assignment,
        length, arguments, values) ↔ₘ
        term_list_value_condition carrier interpretation symbols assignment

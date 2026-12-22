@@ -23,11 +23,11 @@ theoremₛ co_decision_rename_sat_l (A : M.Domain) (P : M.Domain → Prop)
   induction φ generalizing m with
   | falsum | equal | member | holds => rfl
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih jh => exact and_congr (ih t v) (jh t v)
+  | conj _ _ ih jh => balance [and_congr, ih, jh]
   | existsE ψ ih =>
     exact exists_congr fun a => and_congr_right fun _ =>
       (ih _ _).trans (by rw [show (fun i => Fin.cases a v (Fin.cases 0 (fun k => (t k).succ) i)) =
-        Fin.cases a (fun k => v (t k)) from funext (Fin.cases rfl (fun _ => rfl))])
+        Fin.cases a (fun k => v (t k)) from by rowₛ])
 
 private noncomputable def co_name_height_slots_l : Fin 3 → Term 7 := fun j => [Term.bound 3,Term.bound 2,Term.bound 1].get j
 
@@ -36,7 +36,7 @@ private noncomputable def co_name_height_body_l : Formula 1 7 :=
     (.conj (cl_upper_height_m (.bound 3) (.bound 4) .newest) (.mem (.bound 5) .newest))
 
 private theoremₛ co_name_height_closed_l : co_name_height_body_l.FreeClosed :=
-  ⟨rt_tuple0_closed_l _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))) rfl,
+  ⟨rt_tuple0_closed_l _ _ (by rowₛ) rfl,
     cl_upper_height_m_freeClosed _ _ _ rfl rfl rfl,rfl,rfl⟩
 
 private noncomputable def co_name_height_form_l : Kh_form_m 3 :=
@@ -60,8 +60,7 @@ private theoremₛ co_name_height_sat_l {P} (A ω α q : M.Domain)
     let ρ : Env M 7 := ⟨v,fun _ => ω⟩
     have own : ∀ i, P (v i) :=
       (by rowₛ)
-    have ev : (fun i => (co_name_height_slots_l i).eval ρ) = (fun i : Fin 3 => [D,J,a].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+    have ev : (fun i => (co_name_height_slots_l i).eval ρ) = (fun i : Fin 3 => [D,J,a].get i) := by rowₛ
     have tuple := rt_tuple0_sat_l Z.1 ρ co_name_height_slots_l (.bound 6)
     rw [ev] at tuple
     exact (kh_delta0_truth_l Z.1 A tr co_name_height_body_l co_name_height_closed_l
@@ -150,7 +149,7 @@ theoremₛ co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q}
     (carrier : ∀ r, Rd_entry_d r p R → Nonempty (Co_pmax_condition_d Z ω Ω z r)) :
     ∃ r, Kh_counted_in_d X ω r ∧ r ≠ p ∧ Rd_entry_d r p R ∧
       (Rd_entry_d r α V ∨ Rd_entry_d r α W) ∧ ∃ D : Co_pmax_condition_d Z ω Ω z r, M.mem α D.k.val := by
-  obtain_dep ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  obtain_dep ⟨wh,fh,gh⟩ := fillₛ co_name_stage_index_l via []
   have tr : M.TransitiveSet H := ZF.h_transitive_l I Z hH
   have trH : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y :=
     fun x hx y hy => (hH y).mp (tr x ((hH x).mpr hx) y hy)

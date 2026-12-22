@@ -26,7 +26,7 @@ theoremₛ Dj_core_d.sep_l {A} (a : Dj_core_d k ω A)
   have sat (x : D.Domain) : φ.toUnarySchema.denote η x ↔ φ.toUnarySchema.denote ρ x.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     exact (delta0_image_l e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) φ.delta0 (η.push x)).trans
-      (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
+      (Formula.closed_env_l _ φ.code.closed (by rowₛ))
   obtainₛ Y, sep := ⟪x ∈ t | sat(x)⟫ via₀ l
   have read (x : D.Domain) : M.mem x.val Y.val ↔ M.mem x.val A ∧ φ.toUnarySchema.denote ρ x.val :=
     sep x

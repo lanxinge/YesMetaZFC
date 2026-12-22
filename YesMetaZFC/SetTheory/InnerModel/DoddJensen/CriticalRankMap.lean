@@ -24,16 +24,16 @@ theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (co : Ra_cofinal_d
     (ir : Dj_rank_inside_d κ R) (is' : Dj_rank_inside_d δ S)
     (sl : ∀ B, M.mem B X → Dj_rank_outside_d κ R B)
     (tl : ∀ B, M.mem B Y → Dj_rank_outside_d δ S B) : Rd_entry_d R S j := by
-  obtain_dep ⟨A, ay, ra⟩ := (p.inject_l Z).1.2.2 R rx
+  chaseₛ [(p.inject_l Z)] at R as ⟨A, ay, ra⟩
   let φ := dj_rank_inside_m (.newest : Term 2) (.bound 1)
-  let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
+  let ρ (a b : M.Domain) := envₛ[M | a, b]
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Dj_rank_inside_d a b := dj_rank_inside_sat_l Z.1 ..
-  have first := p.delta_l Z (p := φ) (dj_rank_inside_delta_l ..) (by simp -implicitDefEqProofs [φ])
-    (ρ κ R) (ρ δ A) (Fin.cases p.move (fun _ => ra))
+  have first := p.delta_l Z (p := φ) (dj_rank_inside_delta_l ..) (by closedₛ)
+    (ρ κ R) (ρ δ A) (by rowₛ [p.move])
   have sub := ((sat δ A).mp (first.mp ((sat κ R).mpr ir))).sub_l (tl A ay)
   obtain_dep ⟨_, _, _, _, src, dst, m⟩ := p.graph
   obtain_dep ⟨_, _, lx⟩ := p.level
-  have fin := m.fin_map_l k src dst (ja_value_trans_l K lx) p.trans
+  haveₛ fin := m.fin_map_l via [ja_value_trans_l K lx, p.trans]
   obtain_dep ⟨B, C, bc, _, tr, has⟩ := fin.cover_l Z p.level co [S] (by
     intro x hx
     exact (List.mem_singleton.mp hx).symm ▸ sy) ⟨S, sy⟩
@@ -41,9 +41,9 @@ theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (co : Ra_cofinal_d
   let ψ := dj_rank_outside_m (.newest : Term 3) (.bound 1) (.bound 2)
   let η (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have read a b c : Formula.satisfies (η a b c) ψ ↔ Dj_rank_outside_d a b c := dj_rank_outside_sat_l Z.1 ..
-  have second := p.delta_l Z (p := ψ) (dj_rank_outside_delta_l ..) (by simp -implicitDefEqProofs [ψ])
-    (η κ R B) (η δ A C) (Fin.cases p.move (Fin.cases ra (fun _ => bc)))
-  have all := (read δ A C).mp (second.mp ((read κ R B).mpr (sl B (m.inject.1.input_mem_of_pairMember bc))))
+  have second := p.delta_l Z (p := ψ) (dj_rank_outside_delta_l ..) (by closedₛ)
+    (η κ R B) (η δ A C) (by rowₛ [p.move])
+  have all := (read δ A C).mp (second.mp ((read κ R B).mpr (sl B (by chaseₛ))))
   have other := is'.sub_l (S := A) (fun T ht i hi f hf => all T (sc T ht) i hi f (sc f hf))
   exact Z.1.eq_of_same_members A S (fun x => ⟨sub x, other x⟩) ▸ ra
 
@@ -61,15 +61,15 @@ theoremₛ dj_inaccessible_mem_l {d t H L} (wd : M.mem ω d.val) (reg : D.IsRegu
     (strong : D.IsStrongLimitCardinal J d) (next : D.IsHartogsNumber J t d)
     (hh : H_d J t H) (vl : V_d J d L) : M.mem L.val H.val := by
   have im := dj_core_inner_l z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l (ZF.modelsKP z) Subtype.val im.inj im.full ho hw
+  letₛ o := ⟪ωₛ[D]⟫ via W
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, ZF.modelsKP z, im.inj, im.full]
   have wo : D.mem o d := Eq.mpr (congrArg (fun x => M.mem x d.val) eq) wd
   have cm := dj_core_zfc_l C hw
-  obtain_dep ⟨_, bij⟩ := ZFC.inaccessible_enumeration_l J cm ho wo reg strong vl
+  obtain_dep ⟨_, bij⟩ := fillₛ ZFC.inaccessible_enumeration_l via []
   obtain_dep ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
   have inf : D.IsInfiniteCardinal J o d := ⟨reg.isCardinal, ZF.exists_inclusionInjection W J
     (reg.isCardinal.1.transitive o wo)⟩
-  have lim := (ZFC.hartogs_regular_l J cm ho inf next).isLimitOrdinal
+  have lim := (fillₛ ZFC.hartogs_regular_l via []).isLimitOrdinal
   have dt := (next.2 d reg.isCardinal.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   exact (hh L).mpr (ZF.hmem_of_subset_l J W lim (v_transitive_l J vl) (fun _ h => h) dt ⟨_, inv.1⟩)
 

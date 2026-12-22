@@ -44,11 +44,11 @@ theoremₛ full_l :
   have eh : H = ⟨E, g.smallPart⟩ := Subtype.ext he
   have fg : G = ⟨F, g.largePart⟩ := Subtype.ext gf
   subst u r H G
-  exact ⟨nr, next, hh, hg⟩
+  balance via []
 
 theoremₛ no_low_descent_l {α} (ae : M.mem α η) : ¬ Dj_descent_d k ω κ U α := by
   rintro ⟨Y, down, core⟩
-  obtain ⟨_, _, he, _⟩ := g.full_l C hw od ot agree
+  obtain ⟨_, _, he, _⟩ := fillₛ g.full_l via []
   obtain_dep ⟨_, _, _, _, lim, _, _⟩ := g.slice
   have im := dj_core_inner_l Z ω
   have le := (g.toLr_map_d.limit_l Z hw g.image).mpr lim
@@ -57,7 +57,7 @@ theoremₛ no_low_descent_l {α} (ae : M.mem α η) : ¬ Dj_descent_d k ω κ U 
   obtain_dep ⟨β, ab⟩ := m.value_l (g.trans η (m.src_l g.image) α ae)
   let b : K.Domain := ⟨α, dj_core_ordinal_l Z α (g.height.mem ae)⟩
   obtainₛ o, wo := ⟪ωₛ[K]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have we : M.mem ω η := ordinal_down_l k (hw.isOrdinal k) g.height (hw.subset_limitOrdinal k g.limit) g.above
   have oe : K.mem o a := Eq.mpr (congrArg (fun z => M.mem z η) eq) we
   obtainₛ R, prod := ⟪(v : K.Domain) ×ₖ b⟫ via l
@@ -78,11 +78,11 @@ theoremₛ descent_floor_l {r} (wk : M.mem ω κ) (orr : M.IsOrdinal r.val)
   rcases KP.ordinal_trichotomy_l k g.height orr with eq | lt | gt
   · obtainₛ o, wo := ⟪ωₛ[K]⟫ via W
     have im := dj_core_inner_l Z ω
-    have eo := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+    haveₛ eo := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
     have ov : K.mem o v := Eq.mpr (congrArg (fun z => M.mem z κ) eo) wk
     have cv := cf.isCardinal
     have inf : K.IsInfiniteCardinal J o v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive o ov)⟩
-    have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf (g.full_l C hw od ot agree).1
+    haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, (g.full_l C hw od ot agree).1]
     have er : a = r := Subtype.ext eq
     have va := cf.eq (er ▸ reg)
     have ve : v = a := va.trans er.symm

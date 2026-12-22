@@ -21,7 +21,7 @@ private theoremₛ cc_compose_tables_l (z : M.Models ZF) {B Q D C T L}
     obtain_dep ⟨b', hb, q', hq, code⟩ := (prod d).mp hd
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
-    exact ⟨hb, hq, hφ⟩
+    balance via []
   · rintro ⟨hb, hq, hφ⟩
     obtain_dep ⟨d, pair⟩ := I.total b q
     exact ⟨d, pair, (sep d).mpr ⟨(prod d).mpr ⟨b, hb, q, hq, pair⟩, b, q, pair, hφ⟩⟩
@@ -57,7 +57,7 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
   obtain_dep ⟨A₁,hA₁,flt⟩ := (ct_subset_tables_l Z pa (fun _ hp => hp) T t j₁ j₁g).1 H₁ hB
   have filter p : E.mem (e p) H ↔ M.mem p B ∧ ∃ q, (M.mem q s.conditions ∧ G q) ∧ Rd_entry_d p q A₁ :=
     (trace p).trans (flt p)
-  obtain_dep ⟨p,hp⟩ := g.inhabited
+  obtainₛ p from g.inhabited
   obtain_dep ⟨l₀,lc,lf,li⟩ := check_map_l O Z g hp
   have same : l₀ = l := funext fun v => (gval_check_map_l O Z g hp l₀ lc v (l v)).mp (ground v)
   subst l₀
@@ -69,7 +69,7 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
   obtain_dep ⟨F₀,_,read₀⟩ := (ct_subset_tables_l Z p₀ (fun _ hp => hp) O g l ground).1 y subY
   obtainₛ A₂, p₂ := ⟪B₀ × s.conditions⟫ using (I)
   obtain ⟨F₁,composed⟩ := cc_compose_tables_l Z (C := C) (T := F₀) (L := A₁) p₂
-  obtain_dep ⟨q,hq⟩ := t.inhabited
+  obtainₛ q from t.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l T Z t hq
   have jg d := (gval_check_map_l T Z t hq j jc d (j d)).mpr rfl
   obtain_dep ⟨v,hv,read₁⟩ := (ct_subset_tables_l Z p₂ (fun _ h => h) T t j jg).2 F₁
@@ -105,7 +105,7 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
     refine ⟨fun t ht => (pairs₁ t).mp (hv t ht),?_,?_⟩
     · intro a ha
       obtain ⟨a₀,ha₀,rfl⟩ := (jf ω a).mp ha
-      obtain_dep ⟨b,hb,ab⟩ := fy.2.1 (l a₀) ((image_member_l l li lf).mpr ha₀)
+      chaseₛ [fy, ((image_member_l l li lf).mpr ha₀)] at (l a₀) as ⟨b,hb,ab⟩
       obtain ⟨b₀,hb₀,rfl⟩ := (lf ω b).mp hb
       exact ⟨j b₀,(image_member_l j ji jf).mpr hb₀,(edge a₀ b₀).mpr ab⟩
     · intro a ha b hb c hc ab ac
@@ -114,7 +114,7 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
       obtain ⟨c₀,hc₀,rfl⟩ := (jf ω c).mp hc
       have mem {p : M.Domain} : M.mem p ω → V₀.mem (l p) (l ω) := (image_member_l l li lf).mpr
       exact congrArg j (li (fy.2.2 _ (mem ha₀) _ (mem hb₀) _ (mem hc₀) ((edge a₀ b₀).mp ab) ((edge a₀ c₀).mp ac)))
-  exact_pack ⟨s,j,v,jg,fm,edge⟩
+  balance via []
 
 /-- 有限前缀滤子属于某个低塔扩张时，原前缀的实数由实际低塔名字逐条边重现。 -/
 theoremₛ cc_prefix_real_l (h)
@@ -126,7 +126,7 @@ theoremₛ cc_prefix_real_l (h)
     ∃ s : Cr_stage_m Z ω η, ∃ σ,
       Fn_value_d Z k s.conditions s.relation s.conditions ω σ (fun p => M.mem p s.conditions ∧ G p) x := by
   obtain_dep ⟨l,y,_,ground,fy,yr⟩ := real
-  obtain_dep ⟨s,j,v,jg,fm,edge⟩ := cc_prefix_value_l hZFC h z e inj full stage pow generic low l ground fy
+  obtain_dep ⟨s,j,v,jg,fm,edge⟩ := fillₛ cc_prefix_value_l via []
   obtain_dep ⟨σ,_,value⟩ := value_name_l v
   exact_pack ⟨s,σ,j,v,value,jg,fm,fun a b => (yr a b).trans
     (exists_congr fun i => exists_congr fun j => and_congr_right fun _ => and_congr_right fun _ => (edge i j).symm)⟩
@@ -155,7 +155,7 @@ theoremₛ cr_common_prefix_mem_l (h)
   obtain ⟨eq,rfl⟩ := kpair_injective_l E pair pair'
   obtain rfl := inj eq
   obtain ⟨rfl,rfl,rfl⟩ := stage.unique_l Z stage'
-  obtain_dep ⟨s,σ,l,y,_,ground,fn,read⟩ := cc_prefix_real_l hZFC h z e inj full stage pow g low (j ∘ e) real
+  obtain_dep ⟨s,σ,l,y,_,ground,fn,read⟩ := fillₛ cc_prefix_real_l via []
   obtain_dep ⟨v,hv,fv,vr⟩ := cr_rank_stage_real_l hZFC h z e inj full lim inc quot ib rank nb model td rel nd modelD
     s l ground fn
   have tr := vr.background_image_l j jf (fun p hp => by
@@ -165,8 +165,8 @@ theoremₛ cr_common_prefix_mem_l (h)
     obtain ⟨q,hq,rfl⟩ := (jf v p).mp hp
     obtain_dep ⟨a,_,b,_,pair⟩ := fv.1 q hq
     exact ⟨j a,j b,image_kpair_l j jf pair⟩
-  have eq := read.unique_l zF tr xrel vrel
-  exact (jf A x).mpr ⟨v,(readA v).mpr ⟨hv,fv⟩,eq.symm⟩
+  haveₛ eq := read.unique_l via [tr]
+  balance [jf]
 
 /-- 在同一个共同泛型并 H 上，实际对称实数集与低塔实数并逐图相等。 -/
 theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
@@ -195,18 +195,18 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
             ∃ y, N.mem y A_H ∧ Fn_read_d (j ∘ e) k y x) ∧
           ∀ y, N.mem y A_H → Fn0_d (k ω) (k ω) y ∧ ∃ x, F.mem x (j A) ∧ Fn_read_d (j ∘ e) k y x := by
   let F := extension_l E z S V S g
-  obtain_dep ⟨j,ji,jf,gnd,H,sub,full,union,restrict,accept⟩ := cc_union_generic_l hZFC h z ei ef hits inc product poset gen
+  obtain_dep ⟨j,ji,jf,gnd,H,sub,full,union,restrict,accept⟩ := fillₛ cc_union_generic_l via []
   let G₀ : M.Domain → Prop := fun p => F.mem (j (e p)) H
   let N := extension_l M Z B T B G₀
   have zF := preserves_zf_l poset.order z gen
   have zN := preserves_zf_l (product.order_l Z) Z full
-  obtain ⟨p₀,hp₀⟩ := full.inhabited
+  obtainₛ p₀ from full.inhabited
   obtain_dep ⟨k₀,kc,kf,ki⟩ := check_map_l (product.order_l Z) Z full hp₀
   have ground a := (gval_check_map_l (product.order_l Z) Z full hp₀ k₀ kc a (k₀ a)).mpr rfl
   obtain_dep ⟨A_H,vH,real⟩ := name.value_l Z h.omega h.heights product full
   have above : M.mem ω m := by
     obtain_dep ⟨o,_,ho⟩ := h.omega.1.1
-    obtain_dep ⟨δ,_,d⟩ := h.heights.2.2 o ho
+    chaseₛ [h.heights] at o as ⟨δ,_,d⟩
     obtain_dep ⟨w,_,hw,wd,_,_,_,_⟩ := h.woodin o δ d
     have eq := hw.eq_l Z.1 h.omega
     exact lim.1.transitive ρ h.below ω ((v_ordinal_l I h.boundRank).transitive δ (h.bound o δ d) ω (eq ▸ wd))
@@ -223,7 +223,7 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
     apply propext
     constructor
     · rintro ⟨hc,hp⟩
-      exact em.mp ((restrict _ _ _ _ _ _ gq pair stage _ (em.mpr ((image_member_l e ei ef).mpr hc))).mp hp)
+      exact em.mp ((fillₛ restrict via [stage, em.mpr ((image_member_l e ei ef).mpr hc)]).mp hp)
     · intro hp
       have ty := (gJ.proper (e p) hp).1
       exact ⟨(image_member_l e ei ef).mp ty,by balance [Iff.mpr, restrict, em.mpr]⟩
@@ -239,7 +239,7 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
     subst n₀ H₁
     obtain_dep ⟨ec,er,eb⟩ := stage'.unique_l Z stage
     subst C' R₀ b₀
-    have same := front gp pair stage
+    haveₛ same := front via []
     have readPrefix := cc_prefix_value_l hZFC h z e ei ef stage pow gen₀ low
     rw [← same] at readPrefix
     obtain_dep ⟨s,l,r,base',fr,edge⟩ := readPrefix k base fy
@@ -267,10 +267,10 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
     obtain ⟨v,hv,rfl⟩ := (jf A x).mp hx
     obtain_dep ⟨hvD,fn⟩ := (readA v).mp hv
     obtain_dep ⟨a,copy⟩ := (rel.right v).mp hvD
-    have low := cr_rank_real_forward_l hZFC h z e ei ef lim above quot ib (v_transitive_l _ rank) td rel copy fn
-    obtain_dep ⟨q,J,n,C,R₀,b,τ,gq,pair,hn,stage,named⟩ := cc_capture_generic_l hZFC h z ei ef hits inc product poset gen fn low
+    haveₛ low := cr_rank_real_forward_l via [v_transitive_l _ rank]
+    obtain_dep ⟨q,J,n,C,R₀,b,τ,gq,pair,hn,stage,named⟩ := fillₛ cc_capture_generic_l via []
     have same p : E.mem (e p) J ↔ M.mem p C ∧ G₀ p := (Iff.of_eq (congrFun (front gq pair stage) p)).symm
-    obtain_dep ⟨large,hlarge⟩ := stage.stage.named_real_l Z product h.omega hn h.heights full same e named
+    obtainₛ large from stage.stage.named_real_l Z product h.omega hn h.heights full same e named
     obtain_dep ⟨k,y,vy,kg,_,read⟩ := large
     have eq : k = k₀ := funext fun a => (kg a).unique_l (product.order_l Z) Z full (ground a)
     subst k
@@ -279,8 +279,8 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
   · rintro ⟨fx,y,hy,read⟩
     obtain_dep ⟨_,v,hv,vread⟩ := upper y hy
     obtain ⟨u,hu,rfl⟩ := (jf A v).mp hv
-    have eq := read.unique_l (ZF.modelsKP zF) vread (fn0_function_l (ZF.modelsKP zF) fx).1.1
-      (fn0_function_l (ZF.modelsKP zF) (realF ((readA u).mp hu).2)).1.1
+    haveₛ eq := read.unique_l via
+      [(fn0_function_l (ZF.modelsKP zF) fx).1.1, (fn0_function_l (ZF.modelsKP zF) (realF ((readA u).mp hu).2)).1.1]
     exact eq.symm ▸ hv
 
 end YesMetaZFC.SetTheory.Stationary

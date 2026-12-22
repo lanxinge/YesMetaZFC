@@ -58,7 +58,7 @@ private theoremₛ st_schema_app_l (z : M.Models ZF) {ω c X R u C S T D K : M.D
     have pad := st_pad_self_l u₀ (ρ.bound : Fin n → N.Domain)
     have vx := (code.unique_l I z hw source.1 u₀ x ρ.bound ρ.free seq).mpr (pad.symm ▸ read)
     obtain_dep ⟨p,lp⟩ := I.total l.val s
-    obtain_dep ⟨k,hk⟩ := num_exists_l kp n
+    obtainₛ k from num_exists_l kp n
     have hs := (weak.params s).mpr ⟨k,num_mem_l z.1 hw hk,seq.function_l I kp hk (fun j => (ρ.bound j).property)⟩
     have hp := (weak.domain p).mpr ⟨l.val,l.property,s,hs,lp⟩
     exact_pack ⟨⟨n,φ,ηc,l,a,i,li,code⟩,fun j => (ρ.bound j).val,s,p,values,seq,lp,
@@ -89,7 +89,7 @@ theoremₛ bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   let F := Wt_term_m ({x // M.mem x B} ⊕ {x // M.mem x κ}) (St_label_m I ω T)
   let τ := (ρ.push r).push w
   let V (v : F) (y : N.Domain) := Wt_eval_d I K bp_seed_l (St_realize_m I v) y.val
-  obtain_dep ⟨q,b,x,hb,hx,bqx,least⟩ := ja_real_least_l native space cover φ ρ yes
+  obtain_dep ⟨q,b,x,hb,hx,bqx,least⟩ := fillₛ ja_real_least_l via []
   let empty : Fin 0 → F := Fin.elim0
   let ψ₀ : UnarySchema 0 := { code := closedₛ Formula.isOmega .newest }
   have uniq y : ψ₀.denote (⟨Fin.elim0,ρ.free⟩ : Env N 0) y ↔ y = w := by
@@ -116,7 +116,7 @@ theoremₛ bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   let rt : F := .gen (.inl ⟨b.val,hb⟩)
   let υ : Env N 4 := ⟨Fin.cases w (Fin.cases r (Fin.cases b (fun _ => q))),ρ.free⟩
   let ts : Fin 4 → F := Fin.cases wt (Fin.cases bt (Fin.cases rt (fun _ => qt)))
-  let χ : UnarySchema 4 := { code := closedₛ ja_real_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let χ : UnarySchema 4 := { code := closedₛ set! (x ω B b q) ⟪⌜ja_real_value_m⌝ₚ(ω, B, b, q, x)⟫ }
   have xu y : χ.denote υ y ↔ y = x := by
     apply (UnarySchema.read_open _ _ υ y).trans
     exact (ja_real_value_sat_l (kp_pair_l (ZF.modelsKP native)) native.1 (υ.push y) ..).trans
@@ -155,7 +155,7 @@ theoremₛ bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
   let F := Wt_term_m ({y // M.mem y B} ⊕ {y // M.mem y κ}) (St_label_m I ω T)
   let at₀ : F := .gen (.inl ⟨x,xB⟩)
   let η : Env N 1 := ⟨fun _ => a,ρ.free⟩
-  let χ : UnarySchema 1 := {code := closedₛ pair0_m .newest (.bound 1) (.bound 1)}
+  let χ : UnarySchema 1 := {code := closedₛ set! (p y) ⟪⌜pair0_m⌝ₚ(p, y, y)⟫}
   have one (b : N.Domain) : N.mem b U ↔ b = a := (single b.val).trans
     ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
   obtain_dep ⟨l,uv⟩ := st_schema_app_l z hw source weak bp_seed_l χ (fun _ => at₀) η U (fun _ => rfl)
@@ -206,10 +206,10 @@ theoremₛ bq_witness_elementary_l
     | inl a => exact hBX _ a.property
     | inr a => exact hκX _ a.property
   have total (a : Γ.Domain) : ∃ x, V a x := by
-    obtain_dep ⟨x,hx,ax⟩ := wt_value_total_l I (ZF.modelsKP z) hw weak bp_seed_l seeds (v a)
+    obtain_dep ⟨x,hx,ax⟩ := fillₛ wt_value_total_l via [ZF.modelsKP z, v a]
     exact ⟨⟨x,hx⟩,ax⟩
   have mem {a b : Γ.Domain} {x y : N.Domain} (ax : V a x) (by₀ : V b y) : Γ.mem a b ↔ N.mem x y := by
-    refine (bq_member_value_l z hw ord source.1 hκX hBX weak ext family bp ind sub a b).trans ⟨?_,?_⟩
+    refine (fillₛ bq_member_value_l .. a b).trans ⟨?_,?_⟩
     · rintro ⟨x',y',av,bv,edge⟩
       have ex := wt_value_unique_l I z.1 weak.graph.1 bp_seed_l (v a) av ax
       have ey := wt_value_unique_l I z.1 weak.graph.1 bp_seed_l (v b) bv by₀
@@ -220,7 +220,7 @@ theoremₛ bq_witness_elementary_l
     obtain_dep ⟨t,rep⟩ := wt_collect_l (fun i => Quotient.exists_rep (ρ.bound i))
     have values i : Wt_eval_d I K bp_seed_l (St_realize_m I (t i).val) (τ.bound i).val :=
       show V (Quotient.mk _ (t i)) (τ.bound i) from (rep i).symm ▸ par i
-    obtain_dep ⟨x,hx,s,sx⟩ := witness φ τ t values yes
+    obtain_dep ⟨x,hx,s,sx⟩ := fillₛ witness via []
     exact ⟨Quotient.mk _ s,x,sx,hx⟩
   have elem {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env Γ n) (τ : Env N n)
       (par : ∀ i, V (ρ.bound i) (τ.bound i)) : Formula.satisfies ρ φ ↔ Formula.satisfies τ φ := by
@@ -229,12 +229,12 @@ theoremₛ bq_witness_elementary_l
   · intro a b same
     obtain_dep ⟨x,xv⟩ := total a
     obtain_dep ⟨y,yv⟩ := total b
-    let ρ : Env Γ 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
-    let τ : Env N 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
+    let ρ := envₛ[a, b]
+    let τ := envₛ[x, y]
     let φ := Formula.extensionalEq (.bound 0 : Term 2) (.bound 1)
     have yes : Formula.satisfies ρ φ := (Formula.satisfies_atom_extensionalEq_iff ρ ..).mpr same
     have xy : x = y := (Formula.satisfies_extensionalEq_iff_eq native.1 τ (.bound 0) (.bound 1)).mp
-      ((elem φ (by decide) ρ τ (Fin.cases xv (fun _ => yv))).mp yes)
+      ((elem φ (by decide) ρ τ (by rowₛ)).mp yes)
     exact bq_realize_injective_l z hw ord source.1 hκX hBX weak ext family bp ind sub
       ((wt_value_eq_l I z.1 weak.graph.1 bp_seed_l (v a) (v b) xv yv).mpr (congrArg Subtype.val xy))
   · intro φ hφ

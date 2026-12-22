@@ -37,7 +37,7 @@ theoremₛ It_active_d.return_collapse_l
   have kp := ZF.modelsKP Z
   have src := owner.read_source_l Z
   obtain_dep ⟨loc,agree,K₀,J,O,Z₀,A,q,T₀,T₂,r,N₀,T',source,system,limit,model,ji,constants⟩ :=
-    active.system_l Z owner parent mx my payload
+    (fillₛ active.system_l via [])
   obtain_dep ⟨rfl,rfl⟩ := (smdl_unique_l I model mn).imp Eq.symm Eq.symm
   have family := (loc.measures_l Z hw src ⟨c,mx⟩ owner.theory).transfer_l agree
   have coherent := (loc.coherent_l Z src ⟨c,mx⟩).transfer_l Z agree
@@ -47,7 +47,7 @@ theoremₛ It_active_d.return_collapse_l
     (sc_ordinal_small_l Z hw owner.transitive mx owner.theory loc.2.1 ord.1)
   have normal := (loc.normal_l Z src ⟨c,mx⟩).transfer_l Z ow source
     (fun n D A hn hD sub h => (agree n D A hn hD sub).mpr h)
-  have wf := it_wf_of_smap_l hZFC hw mn mv ret
+  haveₛ wf := it_wf_of_smap_l via []
   have ext : Wc_ext_d Y S := rf_ext_mem_l I Z.1 parent.transitive my
   obtain_dep ⟨N₁,f,g,a,T₁,nt,wc,bj,m,ef,_,inv,eg⟩ :=
     wc_smaps_l Z hw mn wf (ji.extensional_l Z hw my.1 mn ext)
@@ -58,7 +58,7 @@ theoremₛ It_active_d.return_collapse_l
     · chaseₛ
     · rintro ⟨v,xv,vy⟩
       obtain_dep ⟨u,vu,uy⟩ := (back.2 v y).mp vy
-      exact bj.1.2 x u v xv ((inv u v).mp vu) ▸ uy
+      balance [bj.1.2]
   exact_pack ⟨K₀,source,family,coherent,atoms,normal,ord.1,ord.2,a,N₁,T₁,i,τ,f,m,nt,
     ⟨Y,S,N₁,T₁,J,O,Z₀,A,q,T₀,T₂,r,b,N,T,j,f,my,m,system,limit,mn,wc,bj,ef,ji,constants,ip,comp₁⟩,
     ef,bj,tp,comp₁,back',comp₁.assoc_l back' square⟩
@@ -85,13 +85,13 @@ theoremₛ It_active_d.measured_raw_return_l
     ∃ k₁ u₁ : (smdl_structure_l I (R := S₁) m₁.1.2.1).Domain,
       Rd_entry_d k₁.val κ₀ τ₁ ∧ Rd_entry_d u₁.val m₀ τ₁ ∧ Vr_d P₁ k₁.val N₁ ∧ Nm_measure_d k₁ u₁ := by
   obtain_dep ⟨K₀,source,family,coherent,atoms,normal,ordκ,ordL,a,N₁,T₁,i,τ,f,ml,lt,ultra,ef,bj,rl,cf,cr,comp⟩ :=
-    active.return_collapse_l hZFC owner parent mx my payload mn mv ret square
+    (fillₛ active.return_collapse_l via [])
   have hw := owner.omega
   have ut := v_transitive_l I rankU
   have wP := pt Y yP ω parent.omega_mem
-  have wU := map.1.1.output_mem_of_pairMember (map.omega_l I Z hw pt ut mp mt wP)
-  have wα := ZF.v_ordinal_height_l Z rankU (hw.isOrdinal (ZF.modelsKP Z)) wU
-  obtain_dep ⟨K₁,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
+  chaseₛ as wU : M.mem ω U
+  haveₛ wα := ZF.v_ordinal_height_l via [Z, hw.isOrdinal (ZF.modelsKP Z)]
+  obtain_dep ⟨K₁,R₁,full⟩ := fillₛ ic_regular_model_l via []
   obtain_dep ⟨e₁,mt₁⟩ := full.source.code
   obtain_dep ⟨_,rfl⟩ := smem_unique_l I Z.1 mt₁ mt
   obtain_dep ⟨K₂,high⟩ := fillₛ full.source.pull_l via [Z, pt Y yP κ source.cardinal_mem, source.below]
@@ -139,7 +139,7 @@ theoremₛ It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E}
         ∃ N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
   have collapse i b A B (ib : Rd_entry_d i b Q) (mb : Smdl_d I b A B) :
       ∃ f N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
-    obtain_dep ⟨N,f,g,d,W,m,nt,wc,bj,ef,_,_,_⟩ := copy.node_collapse_l hZFC tree mx mv map rank lim ho i b A B ib mb
+    obtain_dep ⟨N,f,g,d,W,m,nt,wc,bj,ef,_,_,_⟩ := fillₛ copy.node_collapse_l via []
     have fn := fn0_of_function_l (ZF.modelsKP Z) bj.1.1
     exact_pack ⟨f,N,d,W,⟨nt,fn,bj.2,fun x _ y _ z _ => bj.1.2 x y z,
       fun x _ y _ z _ w _ => wc.member_l fn bj.1.2⟩,m,ef⟩
@@ -159,7 +159,7 @@ theoremₛ It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E}
   refine ⟨C,fc.1,fc.2.1,fun i f b A B iF ib mb => ?_⟩
   obtain_dep ⟨g,N,d,W,iso,m,el⟩ := collapse i b A B ib mb
   obtain_dep rfl := unique i g f ⟨b,A,B,N,ib,mb.1,iso⟩ ((cs i f).mp iF).2
-  exact_pack ⟨N,d,W,iso,m,el⟩
+  balance via []
 
 /-- 从同一张原树坍塌表读取活动边的三行。所属模型的幂集来自其根
 初等图传来的 ZFC，活动证书及常值方块保留原边和原扩展器。 -/
@@ -190,14 +190,14 @@ theoremₛ It_tree_d.collapse_activity_l
   obtain_dep ⟨Y',d',S',cy,my',fy⟩ := table k π d Y S px pc my
   obtain_dep ⟨N',b',U',cn,mn',fn⟩ := table η ν b N U nx nc mn
   have hξ := (tree.diagram.model_domain ξ).mpr ⟨c,oc⟩
-  obtain_dep ⟨f,hf⟩ := tree.diagram.map_l Z (tree.diagram.order.root_l Z ho ξ hξ)
-  have emb := tree.diagram.elementary o ξ f a A B c X R hf (tree.root o ho) oc root.model mx
+  obtainₛ f from tree.diagram.map_l Z (tree.diagram.order.root_l Z ho ξ hξ)
+  haveₛ emb := tree.diagram.elementary via [tree.root o ho, root.model]
   have zX := root.map_l Z tree.omega mx emb
   have zX' := zX.map_l Z tree.omega mx'.1 fx
   have power := zX'.power_l Z tree.omega cx.transitive mx'
   obtain_dep ⟨κ,L,F,κ',L',F',i,p',K,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩ :=
     active.collapse_l Z (tree.sources ξ c oc) (tree.sources k d pc) mx my mn mx' my' mn' cx cy cn fx fy fn
       (ZF.modelsKP (ZFC.models_zf_l (zX.native_l I Z tree.omega))) power
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

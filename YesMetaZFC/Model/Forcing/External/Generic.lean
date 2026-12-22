@@ -21,9 +21,9 @@ structure PO_filter where
 namespace PO_filter
 variable {R}
 
-noncomputable def Meets_l (G : PO_filter R) (D : P → Prop) : Prop := ∃ p, G.mem p ∧ D p
+noncomputable defₛ Meets_l (G : PO_filter R) (D : P → Prop) : Prop := ∃ p, G.mem p ∧ D p
 
-noncomputable def Generic_l (G : PO_filter R) (𝒟 : (P → Prop) → Prop) : Prop :=
+noncomputable defₛ Generic_l (G) (𝒟 : (P → Prop) → Prop) : Prop :=
   ∀ D, 𝒟 D → R.Dense_l D → G.Meets_l D
 
 noncomputable def principal_l (p : P) : PO_filter R where
@@ -39,7 +39,7 @@ theoremₛ descending_le_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n))
   | @step n _ ih => balance [R.le_trans, h]
 
 /-- 递降链的向上闭包；共同加强由两下标的最大值显式给出。 -/
-noncomputable def sequence_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n)) : PO_filter R where
+noncomputable defₛ sequence_l (s h) : PO_filter R where
   mem p := ∃ n, R.le (s n) p
   inhabited := ⟨s 0, 0, R.le_refl _⟩
   upward := fun ⟨n, h⟩ k => ⟨n, R.le_trans h k⟩

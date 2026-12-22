@@ -24,16 +24,16 @@ theoremₛ hit_body_closed_l : hit_body_m.FreeClosed := by
   simp only [hit_body_m,Definitional.Formula.FreeClosed]
   exact ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩⟩
 
-noncomputable def hit_force_m {n} (B R z p a τ : Term n) : Formula 1 n :=
+noncomputable defₛ hit_force_m {n} (B R z p a τ : Term n) : Formula 1 n :=
   force_at_m hit_body_m (Fin.cases τ (fun _ => a)) B R z p
 
-@[simp] theoremₛ hit_force_closed_l {n} (B R z p a τ : Term n)
+@[simp] theoremₛ hit_force_closed_l .. (B R z p a τ)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (ha : a.freeSupport = []) (hτ : τ.freeSupport = []) :
     (hit_force_m B R z p a τ).FreeClosed :=
   force_at_closed_l _ _ _ _ _ _ hit_body_closed_l (Fin.cases hτ (fun _ => ha)) hB hR hz hp
 
-noncomputable def Hit_d (B R z b τ U p : M.Domain) : Prop := ∃ a, Check_d M b U a ∧
+noncomputable defₛ Hit_d (B R z b τ U p : M.Domain) : Prop := ∃ a, Check_d M b U a ∧
   Forces_d M B R z hit_body_m ⟨Fin.cases τ (fun _ => a),fun _ => τ⟩ p
 
 theoremₛ hit_force_sat_l (hE : Extensional M) .. (ρ : Env M n) (B R z p a τ) :
@@ -41,7 +41,7 @@ theoremₛ hit_force_sat_l (hE : Extensional M) .. (ρ : Env M n) (B R z p a τ)
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) hit_body_m
         ⟨Fin.cases (τ.eval ρ) (fun _ => a.eval ρ), fun _ => τ.eval ρ⟩ (p.eval ρ) :=
   (force_at_sat_l hit_body_m ρ _ B R z p).trans
-    (forces_env_l hE hit_body_m hit_body_closed_l _ _ (Fin.cases rfl (fun _ => rfl)) _)
+    (forces_env_l hE hit_body_m hit_body_closed_l _ _ (by rowₛ) _)
 
 set_predicate existing Hit_d / hit_m (B R z b τ U p) in M :=
   ⟪∃ a, check_sat_l(b, U, a) ∧ hit_force_sat_l(B, R, z, p, a, τ)⟫
@@ -55,12 +55,12 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include hZF
 
-theoremₛ bv_hit_exists_l (B R z b τ U : M.Domain) : ∃ V, Bv_hit_d B R z b τ U V := by
+theoremₛ bv_hit_exists_l (B R z b τ U) : ∃ V, Bv_hit_d B R z b τ U V := by
   obtainₛ V, values := ⟪p ∈ B | p ≠ z ∧ hit_sat_l(B, R, z, b, τ, U, p)⟫
   exact ⟨V, values⟩
 
 theoremₛ Bv_hit_d.read_l {B R z b τ U V a} (value : Bv_hit_d B R z b τ U V)
-    (check : Check_d M b U a) (p : M.Domain) : M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
+    (check : Check_d M b U a) (p) : M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
       Forces_d M B R z hit_body_m ⟨Fin.cases τ (fun _ => a),fun _ => τ⟩ p := by
   apply (value p).trans
   refine and_congr_right fun _ => and_congr_right fun _ => ?_
@@ -70,11 +70,11 @@ theoremₛ Bv_hit_d.read_l {B R z b τ U V a} (value : Bv_hit_d B R z b τ U V)
 theoremₛ Bv_hit_d.regular_l .. (value)
     (O : Cond_order_d M B R z) (hb : M.mem b B) (name : Name_d M B τ) : Ropen_d B R z V := by
   obtain_dep ⟨a,check,na,_⟩ := zf_check_l M hZF hb U
-  let ρ : Env M 2 := ⟨Fin.cases τ (fun _ => a),fun _ => τ⟩
+  let ρ := envₛ[τ, a]
   have names : ∀ t : Term 2, Name_d M B (t.eval ρ) := by
     intro t; cases t with
     | free _ => exact name
-    | bound i => exact Fin.cases name (fun _ => na) i
+    | bound i => revert i; rowₛ
   have regular := forces_regular_l O hZF hit_body_m ρ names
   have read := value.read_l hZF check
   refine ⟨fun p hp => ⟨((read p).mp hp).1,((read p).mp hp).2.1⟩,?_,?_⟩
@@ -91,17 +91,17 @@ theoremₛ Bv_hit_d.value_l {B R z b τ U V : M.Domain} (value O) {G : M.Domain 
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a)) :
     (∃ p, G p ∧ M.mem p V) ↔ ∃ q, M.mem q U ∧ (extension_l M hZF B R z G).mem (j q) H := by
   obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 U
-  let ρ : Env M 2 := ⟨Fin.cases τ (fun _ => a),fun _ => τ⟩
-  let η : Env (extension_l M hZF B R z G) 2 := ⟨Fin.cases H (fun _ => j U),fun _ => H⟩
+  let ρ := envₛ[τ, a]
+  let η := envₛ[H, j U]
   have values : Env_val_d hZF ρ η := by
     intro t; cases t with
     | free _ => exact valueH
-    | bound i => exact Fin.cases valueH (fun _ => checks U a check) i
+    | bound i => revert i; rowₛ [checks U a check]
   apply Iff.trans (exists_congr fun p => and_congr_right fun hp =>
     (value.read_l hZF check p).trans ⟨fun h => h.2.2,fun h => ⟨(generic.proper p hp).1,(generic.proper p hp).2,h⟩⟩)
-  apply (forcing_truth_l O hZF generic hit_body_m hit_body_closed_l ρ η values).trans
+  apply (fillₛ forcing_truth_l via [hit_body_closed_l, values]).trans
   change (∃ x, (extension_l M hZF B R z G).mem x (j U) ∧ (extension_l M hZF B R z G).mem x H) ↔ _
-  chaseₛ
+  balance via []
 
 theoremₛ bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P B ∧
     M.IsSetFunctionFromTo I F K P ∧ ∀ U V, Entry_d M U V F ↔ M.mem U K ∧ Bv_hit_d B R z b τ U V := by
@@ -112,7 +112,7 @@ theoremₛ bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P 
     refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  exact ⟨P,F,hP,fn,values⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_HitValue
@@ -164,7 +164,7 @@ theoremₛ nh_exists_l {B R z b p Q T w 𝒟 τ} (O : Cond_order_d M B R z)
   obtain_dep ⟨P,projection,project⟩ := interval.project_l I hZF large.toBoolean_d
   obtain_dep ⟨_,F₀,_,fn₀,graph₀⟩ := bv_hit_graph_l hZF B R z b τ K
   have fn₀ : M.IsSetFunctionFromTo I F₀ K J := ⟨fn₀.1,fn₀.2.1,fun U hU => by
-    obtain_dep ⟨W,_,uw⟩ := fn₀.2.2 U hU
+    chaseₛ [fn₀] at U as ⟨W,_,uw⟩
     exact ⟨W,(largeFamily W).mpr (((graph₀ U W).mp uw).2.regular_l hZF O hb name.1),uw⟩⟩
   obtainₛ F, fn, compose := ⟪P ∘ F₀⟫ via fn₀, projection.function
   have localFamily X : M.mem X L ↔ Ropen_d B R z X ∧ M.MemberSubset X C := by
@@ -174,12 +174,11 @@ theoremₛ nh_exists_l {B R z b p Q T w 𝒟 τ} (O : Cond_order_d M B R z)
   refine_pack ⟨K,S,e,C,L,V,d,F,⟨O,small,hb,⟨hp,hz⟩,pb,power,name,family,empty,order,source,cone,point,minimal,
     localFamily,largeEmpty,?_,target,fn,?_⟩⟩
   · intro X Y hx hy
-    exact (largeOrder X Y).trans (and_iff_right ((interval.carrier X).mp hx).1 |>.trans
-      (and_iff_right ((interval.carrier Y).mp hy).1))
+    balance [largeOrder]
   · intro U X ux
     obtain_dep ⟨_,W,uw,wx⟩ := (compose U X).mp ux
     exact ⟨W,((graph₀ U W).mp uw).2,ropen_meet_values_l hZF largeFamily largeOrder large.toBoolean_d
-      (fn₀.output_mem_of_pairMember uw) interval.bound ((project W X).mp wx).2⟩
+      (by chaseₛ) interval.bound ((project W X).mp wx).2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_NameHomData

@@ -25,7 +25,7 @@ theoremₛ cl_chain_finite_row_l (K₀ : M.Models KP) {α T X} (oa : M.IsOrdinal
     ∃ i D, M.mem i α ∧ Rd_entry_d i D T ∧ ∀ a, a ∈ v → M.mem a D := by
   induction v with
   | nil =>
-    obtain_dep ⟨i,hi⟩ := ne
+    obtainₛ i from ne
     obtain_dep ⟨D,id⟩ := (dom i).mp hi
     exact ⟨i,D,hi,id,fun a no => (List.not_mem_nil no).elim⟩
   | cons x xs ih =>
@@ -47,7 +47,7 @@ theoremₛ cl_kp_cover_chain_l .. (oa ne)
       (smdl_structure_l I (R := R) src.1.2.1).Models KP ∧ Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) :
     Cl_kp_cover_d Z X := by
   intro v h
-  obtain_dep ⟨i,D,hi,id,read⟩ := cl_chain_finite_row_l K oa ne fn dom union nested v h
+  obtain_dep ⟨i,D,hi,id,read⟩ := fillₛ cl_chain_finite_row_l via [dom]
   obtain_dep ⟨c,R,tr,src,k,sep⟩ := model i D id
   exact_pack ⟨D,c,R,fun x hx => (union x).mpr ⟨i,hi,D,id,hx⟩,read,tr,src,k,sep⟩
 
@@ -75,8 +75,8 @@ theoremₛ cl_canonical_unique_l {X κ β p f g : M.Domain}
     (hf : Fn0_d κ X f) (hg : Fn0_d κ X g) (cf : Cl_canonical_d β p f) (cg : Cl_canonical_d β p g) : f = g := by
   apply hf.ext_l Z.1 hg
   intro i iκ
-  obtain_dep ⟨x,_,ix⟩ := hf.2.1 i iκ
-  obtain_dep ⟨y,_,iy⟩ := hg.2.1 i iκ
+  chaseₛ [hf] at i as ⟨x,_,ix⟩
+  chaseₛ [hg] at i as ⟨y,_,iy⟩
   obtain_dep ⟨A,R,F,a⟩ := cf i x ix
   obtain_dep ⟨B,S,G,b⟩ := cg i y iy
   exact ⟨x,ix,(cl_slice_unique_l K (ZF.separates_l Z) a b).symm ▸ iy⟩
@@ -91,12 +91,12 @@ theoremₛ cl_canonical_less_l {X κ U R β γ p f g n}
   obtain_dep ⟨A,aU,read⟩ := tail n nκ
   refine ⟨A,aU,fun i ia => ?_⟩
   have iκ := base.bounds A aU i ia
-  obtain_dep ⟨x,xX,ix⟩ := hf.2.1 i iκ
-  obtain_dep ⟨y,yX,iy⟩ := hg.2.1 i iκ
+  chaseₛ [hf] at i as ⟨x,xX,ix⟩
+  chaseₛ [hg] at i as ⟨y,yX,iy⟩
   obtain_dep ⟨S,T,F,s⟩ := cf i x ix
   obtain_dep ⟨B,V,G,t⟩ := cg i y iy
   have bB := t.carrier_l.mpr ⟨bγ,n,read i ia,nb⟩
-  obtain_dep ⟨v,vy,bv⟩ := t.2.2.2.function.2.1 β bB
+  chaseₛ [t.2.2.2.function] at β as ⟨v,vy,bv⟩
   have e := cl_slice_point_l K (ZF.separates_l Z) o s t bv
   exact_pack ⟨x,xX,y,yX,ix,iy,(cl_mem_graph_l K rel).mpr ⟨xX,yX,e.symm ▸ vy⟩⟩
 
@@ -117,14 +117,14 @@ theoremₛ cl_canonical_predecessor_l {X κ U R γ p h g}
       obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := below i ic
       exact ⟨x,y,ix,cg i y iy,((cl_mem_graph_l K rel).mp xy).2.2⟩)
   obtain_dep ⟨n,nκ,B,bU,bc,hit⟩ := normal C r cU (sub r rD) rf reg
-  obtain_dep ⟨β,bγ,nb⟩ := pf.2.1 n nκ
+  chaseₛ [pf] at n as ⟨β,bγ,nb⟩
   have bD := tr γ (own γ (by simp)) β bγ
   obtain_dep ⟨f,fD,fn,read⟩ := cl_canonical_inside_l Z src tr k sep (own κ (by simp)) bD (own p (by simp)) (o.mem bγ)
   refine_pack ⟨β,f,bγ,sub f fD,fn.mono_target_l sub,fun i θ q => ((read i θ).mp q).2,B,bU,?_⟩
   intro i ib
   have iκ := base.bounds B bU i ib
-  obtain_dep ⟨x,xX,ix⟩ := hf.2.1 i iκ
-  obtain_dep ⟨y,_,iy⟩ := fn.2.1 i iκ
+  chaseₛ [hf] at i as ⟨x,xX,ix⟩
+  chaseₛ [fn] at i as ⟨y,_,iy⟩
   obtain_dep ⟨A,T,F,s⟩ := ((read i y).mp iy).2
   obtain_dep ⟨D,V,θ,G,u,bx⟩ := wit i n x β (hit i ib) ix nb
   exact ⟨x,xX,ix,cl_slice_point_l K (ZF.separates_l Z) o s u bx ▸ iy⟩

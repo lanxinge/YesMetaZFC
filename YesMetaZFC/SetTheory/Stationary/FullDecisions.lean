@@ -38,8 +38,7 @@ private theoremₛ fsp_decision_array_l {P R b τ δ μ} (O : Cond_order_d M P R
   have nz p (hp : M.mem p P) : p ≠ P := fun h => KP.mem_irrefl_d (ZF.modelsKP Z) P (h ▸ hp)
   obtainₛ J, pow := ⟪𝒫(P)⟫
   let ρ : Env M 5 := ⟨fun i => [μ,τ,b,R,P].get i,fun _ => P⟩
-  let φ : BinarySchema 5 := {code := closedₛ (fsp_dec_row_m (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 5 := {code := closedₛ set! (D n μ τ b R P) ⟪⌜fsp_dec_row_m⌝ₚ(P, R, b, τ, μ, n, D)⟫}
   have sat n D : φ.denote ρ n D ↔ Fsp_dec_row_d P R b τ μ n D := readₛ fsp_dec_row_sat_l Z.1 ..
   obtain_dep ⟨A,af,ar⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := δ) (Y := J) (by
     intro n _
@@ -59,7 +58,7 @@ private theoremₛ fsp_decision_array_l {P R b τ δ μ} (O : Cond_order_d M P R
       exact ⟨s,sS,r,below_trans_l O hp rq qp,rs⟩
     · exact ⟨P,(pow P).mpr (fun _ h => h),(sat n P).mpr ⟨fun no => (h no).elim,fun _ => rfl⟩⟩)
   have row n D (edge : Rd_entry_d n D A) := (sat n D).mp (ar n D edge)
-  exact ⟨J,A,af,row⟩
+  balance via []
 
 private theoremₛ fsp_dec_truth_l (z : M.Models ZF) {P R b τ : M.Domain} (O)
     {G : M.Domain → Prop} (g : Generic_d M P R P G) (gb : G b)
@@ -71,14 +70,14 @@ private theoremₛ fsp_dec_truth_l (z : M.Models ZF) {P R b τ : M.Domain} (O)
       (∀ p, G p → Neg_d M P R P (Fsp_yes_d P R b τ n) p → ¬ E.mem (e n) y) := by
   let E := extension_l M z P R P G
   obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 n
-  let body : Formula 1 2 := .mem (.bound 1) .newest
+  let body := set! (x y) ⟪y ∈ x⟫
   have closed : body.FreeClosed := ⟨rfl,rfl⟩
-  let ν : Env M 2 := ⟨Fin.cases τ (fun _ => t),fun _ => τ⟩
-  let ξ : Env E 2 := ⟨Fin.cases y (fun _ => e n),fun _ => y⟩
+  let ν := envₛ[τ, t]
+  let ξ := envₛ[y, e n]
   have vals : Env_val_d z ν ξ := by
     intro v
     cases v with
-    | bound i => exact Fin.cases val (fun _ => checks n t ct) i
+    | bound i => revert i; rowₛ [val, checks n t ct]
     | free _ => exact val
   have code p : Forces_d M P R P body ν p ↔ Fsp_yes_d P R b τ n p := by
     refine (code_mem_l M z.1 P R P (.bound 1) .newest ν p).trans ⟨fun hp => ⟨t,ct,hp⟩,?_⟩
@@ -126,26 +125,26 @@ theoremₛ ft_bounded_decisions_l {ω δ V P R μ} (hw : M.IsOmega ω)
   have kV := ZF.v_mem_l I Z rK rank κδ
   have nk {n} (h : M.mem n μ) : M.mem n K := ZF.v_ordinal_mem_l I Z rK ((v_ordinal_l I rK).transitive μ μκ n h)
   have meets n D (h : M.mem n μ) (edge : Rd_entry_d n D A) : ∃ p, M.mem p D ∧ G p := by
-    let σ : Env M 2 := ⟨Fin.cases D (fun _ => R),fun _ => R⟩
-    let ψ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
+    let σ := envₛ[D, R]
+    let ψ : UnarySchema 2 := {code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
     have ds q : ψ.denote σ q ↔ ∃ p, M.mem p D ∧ Entry_d M q p R := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
       rfl
     obtain_dep ⟨q,gq,p,hp,qp⟩ := generic_pick_l Z g ⟨2,ψ,σ,ds⟩ gb (by
       intro r hr
       obtain_dep ⟨p,hp,s,hs,sp⟩ := ((row n D edge).1 h).2.2 r hr.1
-      exact ⟨s,hs,p,hp,sp⟩)
+      balance via [])
     exact ⟨p,hp,g.upward q p gq (((row n D edge).1 h).1.1 p hp).1 qp⟩
   obtainₛ L, rel, edge := ⟪n, p ∈ K | Fsp_read_d(P, R, b, τ, μ, A, n, p)⟫ using I
   have lV := v_relation_mem_l I rank lim kV (F := L) (fun p hp => by
     obtain_dep ⟨a,b,pair⟩ := rel.1 p hp
     obtain_dep ⟨ha,hb⟩ := rel.2 a b ⟨p,pair,hp⟩
-    exact ⟨a,ha,b,hb,pair⟩)
+    balance via [])
   refine ⟨L,K,lV,kV,fun n h => ?_⟩
-  obtain_dep ⟨yes,no⟩ := fsp_dec_truth_l Z O g gb checks val n
+  obtain_dep ⟨yes,no⟩ := fillₛ fsp_dec_truth_l via [Z, n]
   constructor
   · intro hn
-    obtain_dep ⟨D,_,nd⟩ := af.2.2 n (lim.1.transitive μ μδ n h)
+    chaseₛ [af, (lim.1.transitive μ μδ n h)] at n as ⟨D,_,nd⟩
     obtain_dep ⟨p,pD,gp⟩ := meets n D h nd
     obtain_dep ⟨q,gq,qc,qp⟩ := g.directed c p gc gp
     have hq := g.proper q gq

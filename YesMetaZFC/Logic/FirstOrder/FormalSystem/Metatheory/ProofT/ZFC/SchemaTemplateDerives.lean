@@ -77,7 +77,7 @@ theoremₛ negative (kind inputs output)
       (¬ₘ condition (numₘ(kind.tag)) (fun i => numₘ(inputs i)) (numₘ(output) : Code)) := by
   apply ObjectTreeTemplate.graph_negative intrinsic_zfc_certificate_core
   intro entry hEntry hTag
-  rw [shape_of_tag kind entry hEntry hTag]
+  rw [(fillₛ shape_of_tag via [])]
   balance [kind.shape.negative intrinsic_zfc_certificate_core]
 
 theoremₛ positive_at_tree (kind) (inputs : Fin 3 → Tree) (output : Tree)
@@ -93,7 +93,7 @@ theoremₛ negative_at_tree (kind inputs output)
       (¬ₘ condition (numₘ(kind.tag)) (fun i => tree (inputs i)) (tree output)) := by
   apply ObjectTreeTemplate.graph_negative intrinsic_zfc_certificate_core
   intro entry hEntry hTag
-  rw [shape_of_tag kind entry hEntry hTag]
+  rw [(fillₛ shape_of_tag via [])]
   balance [kind.shape.negative_at_tree intrinsic_zfc_certificate_core]
 
 /-- 未知模板标签在任意闭项槽位上被拒绝，不需要槽位可解析。 -/

@@ -38,7 +38,7 @@ theoremₛ node_iff (localCheck : Nat → Bool) (code : Nat) :
     refine ⟨by simpa [rowCheck] using hl, shape, hs, v, he, fun i hi => ?_⟩
     exact hp _ (List.mem_map.mpr ⟨i, hi, rfl⟩)
   · rintro ⟨hl, shape, hs, v, rfl, hc⟩
-    exact node_intro localCheck shape hs v hl hc
+    balance [node_intro]
 
 theoremₛ root_iff (localCheck) (code conclusion : Nat) :
     checked localCheck code conclusion = true ↔
@@ -59,7 +59,7 @@ theoremₛ root_iff (localCheck) (code conclusion : Nat) :
       using hp _ List.mem_cons_self
   · rintro ⟨shape, hShape, values, hCode, hConclusion, hZero, hNode⟩
     rw [hCode, hConclusion]
-    exact root_intro localCheck shape hShape values hZero (hCode ▸ hNode)
+    exact fillₛ root_intro .. hShape values hZero (hCode ▸ hNode)
 
 /-- 根连接同时检查闭上下文与结论码，不接受仅有形状正确的开证明。 -/
 theoremₛ checked_of_node (localCheck code conclusion)

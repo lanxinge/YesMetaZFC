@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Tg_saved_high_d (Y R ω V q γ : M.Domain) : Prop :=
+noncomputable defₛ Tg_saved_high_d (Y R ω V q γ : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ M.MemberSubset γ (v 15)
 
 set_predicate existing Tg_saved_high_d / tg_saved_high0_m (Y R ω V q γ) bound in M :=
@@ -19,10 +19,10 @@ set_predicate existing Tg_saved_high_d / tg_saved_high0_m (Y R ω V q γ) bound 
 
 theoremₛ tg_saved_high0_closed_l : tg_saved_high0_m.FreeClosed := tg_saved_high0_m_freeClosed
 
-noncomputable def tg_saved_high_m {d} (Y R ω V q γ : Term d) : Formula 1 d :=
+noncomputable defₛ tg_saved_high_m {d} (Y R ω V q γ : Term d) : Formula 1 d :=
   tg_saved_high0_m.bind (fun i => [Y,R,ω,V,q,γ].get i)
 
-@[simp] theoremₛ tg_saved_high_closed_l {d} (Y R ω V q γ : Term d)
+@[simp] theoremₛ tg_saved_high_closed_l {d} (Y R ω V q γ)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hω : ω.freeSupport = []) (hV : V.freeSupport = []) (hq : q.freeSupport = []) (hγ : γ.freeSupport = []) : (tg_saved_high_m Y R ω V q γ).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hY (Fin.cases hR (Fin.cases hω (Fin.cases hV (Fin.cases hq (Fin.cases hγ (fun i => Fin.elim0 i))))))) _).mpr tg_saved_high0_closed_l
 
@@ -46,7 +46,7 @@ theoremₛ Tg_past_roots_d.extend_l {ω H G G' o Cᵣ γ Z} (roots : Tg_past_roo
     (keep : ∀ i π, It_map_d G o i π → It_map_d G' o i π) : Tg_past_roots_d I ω H G' o Cᵣ γ Z := by
   intro m i Y R μ K η C L V q row
   obtain_dep ⟨⟨π, edge, image, anchor⟩, high⟩ := roots m i Y R μ K η C L V q row
-  exact ⟨⟨π, keep i π edge, image, anchor⟩, high⟩
+  balance via []
 
 variable (hZF : M.Models ZF)
 
@@ -71,6 +71,6 @@ theoremₛ Tg_past_roots_d.push_l {ω n H n' H' X b G o Cᵣ γ Z i Y R μ K η 
     have ei : i₀ = i := congrFun eq 0; have eY : Y₀ = Y := congrFun eq 1
     have eR : R₀ = R := congrFun eq 2
     have eC : C₀ = C := congrFun eq 6; have eV : V₀ = V := congrFun eq 8; have eq' : q₀ = q := congrFun eq 9
-    chaseₛ
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -54,7 +54,7 @@ theoremₛ sub_m (hf hg) : primitive_l (fun x => f x - g x) := by
     | zero => rfl
     | succ n ih =>
       simp only [run_l, snd_pair_l, ih]
-      exact (Nat.sub_succ' a n).symm
+      balance [Nat.sub_succ']
   simpa only [e] using fold_m id_m step hf hg
 
 theoremₛ mul_m (hf hg) : primitive_l (fun x => f x * g x) := by
@@ -92,7 +92,7 @@ theoremₛ pow_two_m (hf) : primitive_l (fun x => 2 ^ f x) := by
 end primitive_l
 
 /-- 从第一个元素起嵌套配对。读取时只由验证器检查用到的前缀。 -/
-noncomputable def pack_l (f : Nat → Nat) : Nat → Nat
+noncomputable defₛ pack_l (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n+1 => pair_l (f 0) (pack_l (fun j => f (j+1)) n)
 
@@ -101,18 +101,18 @@ theoremₛ pack_congr_m {f g} {n} (h : ∀ i < n, f i = g i) : pack_l f n = pack
   | zero => rfl
   | succ n ih => rw [pack_l,pack_l,h 0 (Nat.zero_lt_succ _),ih (fun i hi => h _ (Nat.succ_lt_succ hi))]
 
-private noncomputable def drop_l (a : Nat) : Nat → Nat
+private noncomputable defₛ drop_l (a) : Nat → Nat
   | 0 => a
   | n+1 => snd_l (drop_l a n)
 
-noncomputable def entry_l (a n : Nat) : Nat := fst_l (drop_l a n)
+noncomputable defₛ entry_l (a n : Nat) : Nat := fst_l (drop_l a n)
 
 private theoremₛ drop_pair_l (a t n : Nat) : drop_l (pair_l a t) (n+1) = drop_l t n := by
   induction n with
   | zero => simp [drop_l]
   | succ n ih => exact congrArg snd_l ih
 
-theoremₛ entry_pack_l (f : Nat → Nat) {i n} (h : i < n) : entry_l (pack_l f n) i = f i := by
+theoremₛ entry_pack_l (f) {i n} (h : i < n) : entry_l (pack_l f n) i = f i := by
   induction n generalizing f i with
   | zero => omega
   | succ n ih =>
@@ -207,7 +207,7 @@ theoremₛ primitive_l.bit_m {a i} (ha) (hi : primitive_l i) :
     primitive_l (fun x => (run_l id g (a x) (i x))%2))
 
 /-- 有界全称验证。乘积等于 1 当且仅当每一项都接受。 -/
-noncomputable def all_l (F : Nat → Nat) (a : Nat) : Nat → Nat
+noncomputable defₛ all_l (F : Nat → Nat) (a) : Nat → Nat
   | 0 => 1
   | n+1 => all_l F a n * F (pair_l a n)
 
@@ -215,7 +215,7 @@ theoremₛ mul_eq_one_l {a b} : a*b = 1 ↔ a=1 ∧ b=1 := by
   exact ⟨fun h => ⟨Nat.eq_one_of_mul_eq_one_right h, Nat.eq_one_of_mul_eq_one_left h⟩,
     fun ⟨ha,hb⟩ => by simp [ha,hb]⟩
 
-theoremₛ all_iff_l (F : Nat → Nat) (a n) :
+theoremₛ all_iff_l (F a n) :
     all_l F a n = 1 ↔ ∀ j < n, F (pair_l a j) = 1 := by
   induction n with
   | zero => simp [all_l]

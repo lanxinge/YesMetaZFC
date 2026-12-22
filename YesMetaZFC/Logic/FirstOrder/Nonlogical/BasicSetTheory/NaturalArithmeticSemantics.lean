@@ -11,20 +11,20 @@ set_option autoImplicit false
 universe x
 noncomputable abbrev Obj (ℳ : Structure.{0, 0, 0, x} signature) := ℳ.Carrier SetSort.set
 
-noncomputable def Mem (ℳ : Structure.{0, 0, 0, x} signature) (element set : Obj ℳ) : Prop :=
+noncomputable defₛ Mem (ℳ : Structure.{0, 0, 0, x} signature) (element set : Obj ℳ) : Prop :=
   ℳ.relInterp .membership (.cons element (.cons set .nil))
-noncomputable def Apply (ℳ : Structure.{0, 0, 0, x} signature) (graph input : Obj ℳ) : Obj ℳ :=
+noncomputable defₛ Apply (ℳ) (graph input : Obj ℳ) : Obj ℳ :=
   ℳ.funcInterp .application (.cons graph (.cons input .nil))
-noncomputable def Succ (ℳ : Structure.{0, 0, 0, x} signature) (input : Obj ℳ) : Obj ℳ :=
+noncomputable defₛ Succ (ℳ input) : Obj ℳ :=
   ℳ.funcInterp .successor (.cons input .nil)
-noncomputable def Empty (ℳ : Structure.{0, 0, 0, x} signature) : Obj ℳ := ℳ.funcInterp .emptySet .nil
-noncomputable def Pair (ℳ : Structure.{0, 0, 0, x} signature) (left right : Obj ℳ) : Obj ℳ :=
+noncomputable defₛ Empty (ℳ) : Obj ℳ := ℳ.funcInterp .emptySet .nil
+noncomputable defₛ Pair (ℳ) (left right : Obj ℳ) : Obj ℳ :=
   ℳ.funcInterp .orderedPair (.cons left (.cons right .nil))
-noncomputable def Domain (ℳ : Structure.{0, 0, 0, x} signature) (graph : Obj ℳ) : Obj ℳ :=
+noncomputable defₛ Domain (ℳ graph) : Obj ℳ :=
   ℳ.funcInterp .domain (.cons graph .nil)
 
 /-- 已到零时保持零；当前值为后继时，下一值取其前驱。 -/
-noncomputable def DifferenceStep (ℳ : Structure.{0, 0, 0, x} signature) (graph index : Obj ℳ) : Prop :=
+noncomputable defₛ DifferenceStep (ℳ) (graph index : Obj ℳ) : Prop :=
   (Apply ℳ graph index = Empty ℳ ∧ Apply ℳ graph (Succ ℳ index) = Empty ℳ) ∨
     ∃ previous, Apply ℳ graph index = Succ ℳ previous ∧ Apply ℳ graph (Succ ℳ index) = previous
 
@@ -38,7 +38,7 @@ theoremₛ difference_step_correct {ℳ : Structure.{0, 0, 0, x} signature} {bou
   rfl
 
 /-- 序列存储索引和值；递归器的输入存储当前值和索引。 -/
-noncomputable def RecursionStep (ℳ : Structure.{0, 0, 0, x} signature)
+noncomputable defₛ RecursionStep (ℳ)
     (source seed recursion sequence : Obj ℳ) : Prop :=
   Mem ℳ (Pair ℳ (Empty ℳ) seed) sequence ∧
     ∀ index, (Mem ℳ index (Domain ℳ sequence) ∧ Mem ℳ (Succ ℳ index) (Domain ℳ sequence)) →

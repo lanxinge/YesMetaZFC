@@ -32,7 +32,7 @@ theoremₛ ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C 
   subst C S
   exact ⟨rfl, rfl, rfl, ng_name_unique_l M hE hμ hν, kpair_unique_l M hE ha hd⟩
 
-noncomputable def Ng_index_op_d (k : Bool) (B R b ω X w μ u a t : M.Domain) : Prop :=
+noncomputable defₛ Ng_index_op_d (k : Bool) (B R b ω X w μ u a t : M.Domain) : Prop :=
   if k then Ng_select_op_d I (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b ω X u a t
   else Ng_dense_op_d (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b X a t
 
@@ -59,15 +59,15 @@ set_predicate Ng_index_op_check_d / ng_index_op_m (B R b ω X w μ u a t) in M
   ⟪if k then ng_select_anchor_sat_l(rowₛ[u,μ,w], B, R, B, b, ω, X, u, a, t)
     else ng_dense_anchor_sat_l(rowₛ[u,μ,w], B, R, B, b, X, a, t, u)⟫
 
-theoremₛ ng_index_op_sat_l (hE) {n} (k : Bool) (ρ : Env M n)
+theoremₛ ng_index_op_sat_l (hE) {n} (k) (ρ : Env M n)
     (B R b ω X w μ u a t : Term n) :
     Formula.satisfies ρ (ng_index_op_m k B R b ω X w μ u a t) ↔
       Ng_index_op_d I k (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (X.eval ρ)
         (w.eval ρ) (μ.eval ρ) (u.eval ρ) (a.eval ρ) (t.eval ρ) := by
   rw [ng_index_op_read_l I hE k]
   cases k <;> simp only [Ng_index_op_check_d, Ng_index_op_d, Bool.false_eq_true, ↓reduceIte]
-  · exact ng_dense_env_l hE _ _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) ..
-  · exact ng_select_env_l I hE _ _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) ..
+  · exact ng_dense_env_l hE _ _ _ (by rowₛ) ..
+  · exact ng_select_env_l I hE _ _ _ (by rowₛ) ..
 
 set_predicate Ng_index_exists_d / ng_index_exists_m (ω δ F G X p) in M using I :=
   ⟪∃ i B R μ a, ng_index_sat_l(ω, δ, F, G, X, p, i, B, R, μ, a)⟫

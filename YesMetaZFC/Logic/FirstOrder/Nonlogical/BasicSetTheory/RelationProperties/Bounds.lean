@@ -136,11 +136,11 @@ theoremₛ is_relation_subset_double_union_square
 /-! ## 关系平方见证 -/
 
 /-- 双重并集及其平方作为关系界的结构化存在公式。 -/
-noncomputable def relation_square_witnesses {bound free : SetContext}
+noncomputable defₛ relation_square_witnesses {bound free}
     (relation : SetTerm bound free) : SetFormula bound free :=
-  let double : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let double : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let square : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   let double' := double.weakenFree SetSort.set
   let relation' :=
     (relation.weakenFree SetSort.set).weakenFree SetSort.set
@@ -317,10 +317,10 @@ theoremₛ is_ordered_pair_implies_union_reverse_eq_union
           (Γ := Δ) pair)
   have hPairUnion : Δ ⊢ₘ[relation_plane_theory]
       (⋃ₘ pair) ≐ₘ (⋃ₘ represented) :=
-    union_term_congr_of_equality pair represented hRepresentation
+    (fillₛ union_term_congr_of_equality .. hRepresentation)
   have hReverseUnion : Δ ⊢ₘ[relation_plane_theory]
       (⋃ₘ reverse) ≐ₘ (⋃ₘ swapped) :=
-    union_term_congr_of_equality reverse swapped hReverseEquality
+    (fillₛ union_term_congr_of_equality .. hReverseEquality)
   have hRepresentedUnion : Δ ⊢ₘ[relation_plane_theory]
       (⋃ₘ represented) ≐ₘ coordinates := by
     simpa [represented, coordinates, left, right] using

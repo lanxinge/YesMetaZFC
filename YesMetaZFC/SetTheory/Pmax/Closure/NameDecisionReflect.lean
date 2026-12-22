@@ -56,17 +56,17 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
       (Kh_truth_d A' (Kh_counted_in_d X ω) φ v ↔ Kh_truth_d A (Hmem_d I Ω) φ v)) :
     Kh_counted_in_d X ω ω ∧ Kh_counted_in_d X ω f ∧ Kh_counted_in_d X ω g := by
   obtain_dep ⟨L,J,prod,square⟩ := kc_natural_square_l Z hw
-  have wH := ZF.h_ordinal_l I Z lim hH wΩ
+  haveₛ wH := ZF.h_ordinal_l via []
   have trans : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y := fun x xH y yx =>
     (hH y).mp (ZF.h_transitive_l I Z hH x ((hH x).mpr xH) y yx)
   have nat : Omega0_d ω := (omega0_iff_l (ZF.models_kpi_l Z) hw).mpr rfl
   have cert : Co_name_index_d ω f g L J :=
     ⟨nat,square,index.fst,index.snd,fun k kw i iw j jw ki kj =>
       (square.codes_l Z i j k).mp ⟨((index.read k i j).mp ⟨ki,kj⟩).2.2,kw⟩⟩
-  have lH := ZF.h_product_limit_l Z hw lim wΩ hH wH wH prod
-  have jH := kq_function_hmem_l Z hw lim wΩ hH lH wH (fn0_function_l K square.2.2.2.1)
-  have fH := kq_function_hmem_l Z hw lim wΩ hH wH wH (fn0_function_l K index.fst)
-  have gH := kq_function_hmem_l Z hw lim wΩ hH wH wH (fn0_function_l K index.snd)
+  haveₛ lH := ZF.h_product_limit_l via [wΩ, hH, prod]
+  haveₛ jH := kq_function_hmem_l via [fn0_function_l K square.2.2.2.1]
+  haveₛ fH := kq_function_hmem_l via [fn0_function_l K index.fst]
+  haveₛ gH := kq_function_hmem_l via [fn0_function_l K index.snd]
   have read {P : M.Domain → Prop} (tr : ∀ x, P x → ∀ y, M.mem y x → P y)
       (B w f g L J : M.Domain) (pw : P w) (pf : P f) (pg : P g) (pl : P L) (pj : P J) :
       Kh_truth_d B P co_name_index_core_l (Fin.cases J (Fin.cases L (Fin.cases g (Fin.cases f (Fin.cases w Fin.elim0))))) ↔
@@ -86,19 +86,19 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
   have weq := (omega0_iff_l (ZF.models_kpi_l Z) hw).mp nat'
   subst w
   have same k (kw : M.mem k ω) : ∃ i j, Rd_entry_d k i f' ∧ Rd_entry_d k i f ∧ Rd_entry_d k j g' ∧ Rd_entry_d k j g := by
-    obtain_dep ⟨i,iw,ki⟩ := ff.2.1 k kw
-    obtain_dep ⟨j,jw,kj⟩ := fg.2.1 k kw
-    have code := ((square'.codes_l Z i j k).mpr (rule k kw i iw j jw ki kj)).1
+    chaseₛ [ff] at k as ⟨i,iw,ki⟩
+    chaseₛ [fg] at k as ⟨j,jw,kj⟩
+    have code := ((square'.codes_l Z i j k).mpr (fillₛ rule via [])).1
     have v := (index.read k i j).mpr ⟨iw,jw,code⟩
     exact_pack ⟨i,j,ki,v.1,kj,v.2⟩
   have ef : f' = f := ff.ext_l Z.1 index.fst fun k kw => by
     balance via [same k kw]
   have eg : g' = g := fg.ext_l Z.1 index.snd fun k kw => by
     balance via [same k kw]
-  exact ⟨pw,ef ▸ pf,eg ▸ pg⟩
+  balance via []
 
 /-- 决定的读取只使用同一 HC 内的坍塌证书。 -/
-noncomputable def Co_name_stage_bit_d (P : M.Domain → Prop) (A ω z f g p α i : M.Domain) : Prop :=
+noncomputable defₛ Co_name_stage_bit_d (P) (A ω z f g p α i : M.Domain) : Prop :=
   ∃ b, P b ∧ M.mem b A ∧ ∃ r, P r ∧ ∃ x, P x ∧ ∃ D, P D ∧ ∃ T, P T ∧ ∃ F, P F ∧
     KPair_d M r α i ∧ KPair_d M x p r ∧ Kc_iso_d ω z f g b D T F x
 
@@ -116,7 +116,7 @@ noncomputable def co_name_stage_form_l : Kh_form_m 7 :=
     (Kh_form_m.of_formula_l co_name_label_body_l co_name_label_closed_l)))))))
 
 theoremₛ co_name_stage_bit_truth_l (ext : Extensional M) {P}
-    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (A ω z f g p α i : M.Domain)
+    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (A ω z f g p α i)
     (own : ∀ a : Fin 7, P (([ω,z,f,g,p,α,i] : List M.Domain).get a)) :
     Kh_truth_d A P co_name_stage_form_l (fun j => [ω,z,f,g,p,α,i].get j) ↔
       Co_name_stage_bit_d P A ω z f g p α i := by
@@ -148,9 +148,9 @@ theoremₛ co_name_ground_label_l {ω Ω H A B z f g p α i}
   · rintro ⟨b,_,bA,r,hr,x,hx,D,hD,T,hT,F,hF,body⟩
     exact_pack ⟨b,bA,r,(hH r).mpr hr,x,(hH x).mpr hx,D,(hH D).mpr hD,T,(hH T).mpr hT,F,(hH F).mpr hF,body⟩
   · rintro ⟨b,bA,r,hr,x,hx,D,hD,T,hT,F,hF,body⟩
-    have wH := ZF.h_ordinal_l I Z lim hH wΩ
+    haveₛ wH := ZF.h_ordinal_l via []
     have fb := (baire.2 b).mp (sub b bA)
-    have hb := (hH b).mp (kq_function_hmem_l Z hw lim wΩ hH wH wH fb)
+    have hb := (hH b).mp (fillₛ kq_function_hmem_l via [])
     exact_pack ⟨b,hb,bA,r,(hH r).mp hr,x,(hH x).mp hx,D,(hH D).mp hD,T,(hH T).mp hT,F,(hH F).mp hF,body⟩
 
 /-- 准备后的任一可数迭代行逐个读回带自然数标签的真实关系码。 -/
@@ -162,7 +162,7 @@ theoremₛ co_name_stage_label_l {ω Ω X H A A' B z f g}
     ∀ p α i, Kh_counted_in_d X ω p → Kh_counted_in_d X ω α → M.mem i ω →
       (Co_name_stage_bit_d (Kh_counted_in_d X ω) A' ω z f g p α i ↔
         ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α i) := by
-  obtain_dep ⟨ww,wf,wg⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  obtain_dep ⟨ww,wf,wg⟩ := fillₛ co_name_stage_index_l via []
   have wz := ww.transitive_l zw
   have hc {x : M.Domain} (h : Kh_counted_in_d X ω x) : Hmem_d I Ω x := by
     obtain_dep ⟨T,_,a,_,cover⟩ := h
@@ -171,9 +171,7 @@ theoremₛ co_name_stage_label_l {ω Ω X H A A' B z f g}
     fun x xx y yx => (hH y).mp (ZF.h_transitive_l I Z hH x ((hH x).mpr xx) y yx)
   intro p α i pp pa iw
   let v : Fin 7 → M.Domain := fun j => [ω,z,f,g,p,α,i].get j
-  have pv : ∀ j, Kh_counted_in_d X ω (v j) :=
-    Fin.cases ww (Fin.cases wz (Fin.cases wf (Fin.cases wg
-      (Fin.cases pp (Fin.cases pa (Fin.cases (ww.transitive_l iw) (fun j => Fin.elim0 j)))))))
+  have pv : ∀ j, Kh_counted_in_d X ω (v j) := by rowₛ [ww, wz, wf, wg, pp, pa, ww.transitive_l iw]
   exact (co_name_stage_bit_truth_l Z.1 kh_counted_trans_l A' ω z f g p α i pv).symm.trans
     ((elem 7 co_name_stage_form_l v pv).trans
       ((co_name_stage_bit_truth_l Z.1 tr A ω z f g p α i (fun j => hc (pv j))).trans
@@ -252,7 +250,7 @@ private noncomputable def co_name_chain_schema_l : UnarySchema 8 := {
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) rfl rfl] Formula.existsMem (.bound 2) (.conj (KP.succ0_m .newest (.bound 1))
     (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) co_name_chain_bit_m))) }
 
-private noncomputable def co_name_chain_env_l {ω z f g o A C κ D c S : M.Domain}
+private noncomputable defₛ co_name_chain_env_l {ω z f g o A C κ D c S}
     (sm : Smem_d I c D S)
     (wD : M.mem ω D) (zD : M.mem z D) (fD : M.mem f D) (gD : M.mem g D)
     (oD : M.mem o D) (aD : M.mem A D) (cD : M.mem C D) (kD : M.mem κ D) :
@@ -261,10 +259,10 @@ private noncomputable def co_name_chain_env_l {ω z f g o A C κ D c S : M.Domai
     fun _ => ⟨ω,wD⟩⟩
 
 private theoremₛ co_name_chain_schema_read_l {ω z f g o A C κ D c S}
-    (sm : Smem_d I c D S) (tr : M.TransitiveSet D)
+    (sm) (tr : M.TransitiveSet D)
     (wH : Kh_counted_in_d D ω ω) (zH : Kh_counted_in_d D ω z) (fH : Kh_counted_in_d D ω f)
     (gH : Kh_counted_in_d D ω g) (oH : Kh_counted_in_d D ω o)
-    (aD : M.mem A D) (cD : M.mem C D) (kD : M.mem κ D) :
+    (aD cD kD) :
     let L := smdl_structure_l I (R := S) sm.1.2.1
     let ρ := co_name_chain_env_l Z sm (wH.mem_l tr) (zH.mem_l tr) (fH.mem_l tr)
       (gH.mem_l tr) (oH.mem_l tr) aD cD kD
@@ -325,7 +323,7 @@ theoremₛ co_name_chain_bits_l {ω z f g o A C κ D c S}
   let ρ := co_name_chain_env_l Z sm (wH.mem_l tr) (zH.mem_l tr) (fH.mem_l tr)
     (gH.mem_l tr) (oH.mem_l tr) aD cD kD
   have read := co_name_chain_schema_read_l Z sm tr wH zH fH gH oH aD cD kD
-  obtain_dep ⟨E,hE⟩ := sep co_name_chain_schema_l ρ ⟨κ,kD⟩
+  obtainₛ E from sep co_name_chain_schema_l ρ ⟨κ,kD⟩
   refine ⟨E.val,E.property,fun α => ⟨?_,?_⟩⟩
   · intro h
     let i : L.Domain := ⟨α,tr E.val E.property α h⟩
@@ -400,8 +398,7 @@ theoremₛ co_name_chain_bits_move_l {ω z f g o D D' c S c' S' j A A' C C' κ �
   let η := co_name_chain_env_l Z sm' (wH'.mem_l tr') (zH'.mem_l tr') (fH'.mem_l tr') (gH'.mem_l tr')
     (oH'.mem_l tr') (output aa) (output cc) (output kk)
   have pair i : Rd_entry_d ((ρ.push ⟨E,input ee⟩).bound i).val ((η.push ⟨E',output ee⟩).bound i).val j :=
-    Fin.cases ee (Fin.cases cc (Fin.cases kk (Fin.cases (fix oH) (Fin.cases (fix gH) (Fin.cases (fix fH)
-      (Fin.cases (fix zH) (Fin.cases aa (Fin.cases (fix wH) (fun t => t.elim0))))))))) i
+    by revert i; rowₛ
   have move := smap_source_l I Z hw sm.1 sm'.1 map co_name_bits_formula_l co_name_bits_closed_l
     (ρ.push ⟨E,input ee⟩) (η.push ⟨E',output ee⟩) pair
   exact (co_name_bits_formula_read_l Z sm tr wH zH fH gH oH (input aa) (input cc) (input kk) (input ee)).symm.trans

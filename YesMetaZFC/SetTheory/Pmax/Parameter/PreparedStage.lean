@@ -40,7 +40,7 @@ theoremₛ kc_hc_small_stage_l {ω ν X a R Y e U l j D₀ D₁ A A₁ B C C' L 
   have big := kc_hc_stage_l Z hw wf dc ba subA trX trY src dst iterate theory rank wX lX jX cc
     prod fn table realsX (fun _ _ => Iff.rfl) charts φ v (fun i => (counted (v i)).mp (hv i))
   have ambient : Kh_counted_d ω = Hmem_d I ν := funext fun x => propext (kc_cover_hmem_l Z (x := x) hν wν)
-  exact small.trans (big.trans (Iff.of_eq (congrArg (fun P => Kh_truth_d A P φ v) ambient)))
+  balance [small.trans, big.trans, Iff.of_eq]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_HCSmallStage
@@ -91,13 +91,13 @@ theoremₛ ka_iteration_trace_l
   have source x : M.mem x B ↔ M.mem x A₀ ∧ M.mem x D :=
     (certificate x).1.trans ((and_congr_right fun _ => (base x).symm).trans and_comm)
   obtain_dep ⟨N',D',c',R',d',S',j,k,trN',trD',dN',srcN',srcD',jm,km,dj,leg,compare⟩ :=
-    il_lifted_stage_l Z hw small linear hz zd srcD trD srcN trN lift ib row wf
-  have ww := jm.omega_l I Z hw trN trN' srcN srcN' wN
-  obtain_dep ⟨P',_,pp⟩ := jm.1.1.2.2 P pN
-  obtain_dep ⟨L',_,ll⟩ := jm.1.1.2.2 L lN
-  obtain_dep ⟨T₁',_,pos⟩ := jm.1.1.2.2 T₁ posN
-  obtain_dep ⟨T₂',_,neg⟩ := jm.1.1.2.2 T₂ negN
-  obtain_dep ⟨B',bD',bk⟩ := km.1.1.2.2 B bD
+    (fillₛ il_lifted_stage_l via [])
+  haveₛ ww := jm.omega_l via []
+  chaseₛ [jm.1] at P as ⟨P',_,pp⟩
+  chaseₛ [jm.1] at L as ⟨L',_,ll⟩
+  chaseₛ [jm.1] at T₁ as ⟨T₁',_,pos⟩
+  chaseₛ [jm.1] at T₂ as ⟨T₂',_,neg⟩
+  chaseₛ [km.1] at B as ⟨B',bD',bk⟩
   have bj := (compare B bD B').mp bk
   obtain_dep ⟨U',fp'⟩ := ZF.fseq_space_exists_l I Z hw P'
   obtain_dep ⟨W',fl'⟩ := ZF.fseq_space_exists_l I Z hw L'
@@ -176,21 +176,21 @@ theoremₛ kc_prepared_iteration_stage_l
       Rd_entry_d B₀ B₁ k ∧ (∀ x, M.mem x D → ∀ y, Rd_entry_d x y k ↔ Rd_entry_d x y j) ∧
       ∀ n (φ : Kh_form_m n) (v : Fin n → M.Domain), (∀ i, Kh_counted_in_d D' ω (v i)) →
         (Kh_truth_d B₁ (Kh_counted_in_d D' ω) φ v ↔ Kh_truth_d A (Hmem_d I ν) φ v) := by
-  obtain_dep ⟨Tp,tp,rp⟩ := on.2.2 Tpos posW
-  obtain_dep ⟨Tm,tm,rm⟩ := on.2.2 Tneg negW
+  chaseₛ [on] at Tpos as ⟨Tp,tp,rp⟩
+  chaseₛ [on] at Tneg as ⟨Tm,tm,rm⟩
   obtain_dep ⟨treep,readP⟩ := collapse Tpos Tp rp
   obtain_dep ⟨treem,readN⟩ := collapse Tneg Tm rm
   have disjoint x (hx : Tp_projection_d I ω ω Q₀ F₀ Tpos x) : ¬ Tp_projection_d I ω ω Q₀ F₀ Tneg x :=
     (compl x (fn0_of_function_l kp (hx.elim fun _ p => p.2.2.1))).mp hx
-  obtain_dep ⟨D₀,β,R₀,d₀,b₀,r₀,rank⟩ := ranks Tpos Tneg Tp Tm rp rm disjoint
+  obtain_dep ⟨D₀,β,R₀,d₀,b₀,r₀,rank⟩ := fillₛ ranks .. rp rm disjoint
   have cover x (hx : M.IsSetFunctionFromTo I x ω ω) :
       Tp_projection_d I ω ω Q₁ F₁ Tp x ∨ Tp_projection_d I ω ω Q₁ F₁ Tm x := by
     by_cases hn : Tp_projection_d I ω ω Q₀ F₀ Tneg x
     · exact .inr ((readN x).mpr hn)
     · exact .inl ((readP x).mpr ((compl x (fn0_of_function_l kp hx)).mpr hn))
   have qN := incl _ q₁
-  have pos := projection Q₁ Tp F₁ qN (incl _ tp) f₁ treep
-  obtain_dep ⟨_,_,neg⟩ := projection Q₁ Tm F₁ qN (incl _ tm) f₁ treem
+  haveₛ pos := projection via [incl _ tp]
+  obtain_dep ⟨_,_,neg⟩ := fillₛ projection via [incl _ tm]
   obtain_dep ⟨B₀,N',D',c',R',d',S',j,k,_,_,_,_,_,_,B₁,bD,trace₀,trN',trD',dN',srcN',srcD',jm,km,dj,
     leg,compare,_,_,_,_,_,_,bk,_,_,read⟩ := ka_iteration_trace_l Z hw small linear hz zd srcD trD srcN trN lift ib row wf
       wN qN qN (incl _ tp) (incl _ tm) f₁ f₁ ⟨D₀,β,R₀,incl _ d₀,incl _ b₀,incl _ r₀,rank⟩ cover shared
@@ -199,11 +199,11 @@ theoremₛ kc_prepared_iteration_stage_l
     ⟨theory.1,fun s hs => theory.2 _ (.kp_axiom _ hs)⟩
   have charts := kq_captured_charts_l Z hw trN trN' srcN srcN' jm kpN incl dN wN q₁ qq h₁ pair inverse f₀ f₁
     cut on templates collapse ranks shared projection
-  obtain_dep ⟨C',_,cc⟩ := jm.1.1.2.2 C (trN D dN C cD)
+  chaseₛ [jm.1] at C as ⟨C',_,cc⟩
   have subA : M.MemberSubset A B := fun x h =>
     (ba.2 x).mpr (((base x).mp h).elim fun _ p => p.2.2.1)
   have trace₁ x := (read x).2.2
-  exact_pack ⟨B₀,B₁,N',D',c',R',d',S',j,k,bD,km.1.1.output_mem_of_pairMember bk,trace₀,trace₁,
+  exact_pack ⟨B₀,B₁,N',D',c',R',d',S',j,k,bD,by chaseₛ,trace₀,trace₁,
     trN',trD',dN',srcN',srcD',jm,km,dj,leg,bk,compare,fun n φ v hv =>
       kc_hc_small_stage_l Z hw well dc hν wν ba subA trN trN' trD' srcN srcN' jm theory rankSat
         wN lN jN closed dj cc prod fn table (fun x hx => (reals x).trans (and_iff_right hx))

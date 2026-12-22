@@ -51,7 +51,7 @@ theoremₛ add_le (hℳ) ..
     (ha hb hc) (h : Le b c) : Le (add hℳ a b) (add hℳ a c) := by
   rcases h with rfl | h
   · exact Or.inl rfl
-  · exact Or.inr (add_lt hℳ ha hb hc h)
+  · balance [Or.inr, add_lt]
 
 theoremₛ mul_comm (hℳ) ..
     (ha hb) :
@@ -89,7 +89,7 @@ theoremₛ square_value (hℳ) ..
     power hℳ a (PureGodelPairing.two hℳ) = mul hℳ a a := by
   have hz := zero_mem hℳ
   have ho := succ_mem hℳ hz
-  have hSeed := ordinal_zero_value hℳ .exponentiation ha (arithmetic_correct hℳ .exponentiation ha hz)
+  haveₛ hSeed := ordinal_zero_value .. ha (arithmetic_correct hℳ .exponentiation ha hz)
   have hOne := ordinal_step_value hℳ .exponentiation ha hz
     (arithmetic_correct hℳ .exponentiation ha hz) (arithmetic_correct hℳ .exponentiation ha ho)
   change power hℳ a (zero hℳ) = succ hℳ (zero hℳ) at hSeed

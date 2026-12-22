@@ -15,9 +15,9 @@ structure FiniteAxiomBasis (T : SetTheory) where
   complete : ∀ {φ}, T φ → Derives (fun ψ => ψ ∈ axioms) [] φ
 
 namespace FiniteAxiomBasis
-noncomputable def theory {T : SetTheory} (basis : FiniteAxiomBasis T) : SetTheory := fun φ => φ ∈ basis.axioms
+noncomputable defₛ theory {T} (basis : FiniteAxiomBasis T) : SetTheory := fun φ => φ ∈ basis.axioms
 
-noncomputable def singleton (φ : SetSentence) : FiniteAxiomBasis (Theory.singleton φ) where
+noncomputable defₛ singleton (φ : SetSentence) : FiniteAxiomBasis (Theory.singleton φ) where
   axioms := [φ]
   sound _ h := by
     cases h with
@@ -27,7 +27,7 @@ noncomputable def singleton (φ : SetSentence) : FiniteAxiomBasis (Theory.single
     cases h
     exact FirstOrder.Derives.theory_axiom (.head _)
 
-noncomputable def union {T U : SetTheory} (left : FiniteAxiomBasis T) (right : FiniteAxiomBasis U) :
+noncomputable defₛ union {T U} (left : FiniteAxiomBasis T) (right : FiniteAxiomBasis U) :
     FiniteAxiomBasis (Theory.union T U) where
   axioms := left.axioms ++ right.axioms
   sound φ h := by
@@ -50,18 +50,18 @@ noncomputable def union {T U : SetTheory} (left : FiniteAxiomBasis T) (right : F
     · exact (left.complete h).theory_weaken (fun h => List.mem_append_left _ h)
     · exact (right.complete h).theory_weaken (fun h => List.mem_append_right _ h)
 
-noncomputable def insert (φ : SetSentence) {T : SetTheory} (basis : FiniteAxiomBasis T) :
+noncomputable defₛ insert (φ) .. (basis) :
     FiniteAxiomBasis (Theory.insert φ T) := union (singleton φ) basis
 
-noncomputable def congr {T U : SetTheory} (basis : FiniteAxiomBasis T) (h : ∀ φ, T φ ↔ U φ) :
+noncomputable defₛ congr {T U} (basis) (h : ∀ φ, T φ ↔ U φ) :
     FiniteAxiomBasis U where
   axioms := basis.axioms
   sound φ hφ := (h φ).mp (basis.sound φ hφ)
   complete hφ := basis.complete ((h _).mpr hφ)
 
-theoremₛ derives_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
+theoremₛ derives_iff {T : SetTheory} (basis)
     {free : SetContext} {Γ : Context signature free} {φ : SetOpenFormula free} :
-    Derives basis.theory Γ φ ↔ Derives T Γ φ :=
+    Γ ⊢ₘ[basis.theory] φ ↔ Γ ⊢ₘ[T] φ :=
   ⟨fun h => h.theory_weaken (basis.sound _), fun h => FirstOrder.Derives.theory_cut basis.complete h⟩
 
 private noncomputable instance : BEq SetSentence where
@@ -72,7 +72,7 @@ private noncomputable instance : LawfulBEq SetSentence where
   rfl := by intro φ; exact decide_eq_true rfl
 
 /-- 理论并产生的重复公理只保留一次；结构相等是可计算的，不使用经典选择判定。 -/
-noncomputable def compact {T : SetTheory} (basis : FiniteAxiomBasis T) : FiniteAxiomBasis T where
+noncomputable defₛ compact .. (basis) : FiniteAxiomBasis T where
   axioms := basis.axioms.eraseDups
   sound φ h := basis.sound φ (List.mem_eraseDups.mp h)
   complete h := (basis.complete h).theory_weaken (fun h => List.mem_eraseDups.mpr h)

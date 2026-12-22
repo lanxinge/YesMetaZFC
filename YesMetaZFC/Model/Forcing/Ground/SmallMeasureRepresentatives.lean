@@ -43,7 +43,7 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     intro w hw
     obtain_dep ⟨a,v,av⟩ := ff.1.1 w hw
     have row : Rd_entry_d a v f := ⟨w,av,hw⟩
-    exact (pE w).mpr ⟨a,ff.input_mem_of_pairMember row,v,ff.output_mem_of_pairMember row,av⟩)
+    exact (pE w).mpr ⟨a,by chaseₛ,v,by chaseₛ,av⟩)
   have hit p (hp : G p) a v (r : Sm_value_d b t p a v) : Rd_entry_d (e a) (e v) f := by
     obtain_dep ⟨s,pair,h⟩ := r
     exact ⟨e s,image_kpair_l e ef pair,(trace s).mpr ⟨p,hp,h⟩⟩
@@ -57,8 +57,7 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     apply Classical.byContradiction
     intro none
     let ρ : Env M 4 := ⟨fun i => [U,Q,t,b].get i,fun _ => b⟩
-    let φ : BinarySchema 4 := {code := closedₛ (sm_cover_row_m (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest)}
+    let φ : BinarySchema 4 := {code := closedₛ set! (A p U Q t b) ⟪⌜sm_cover_row_m⌝ₚ(b, t, Q, U, p, A)⟫}
     have spec p A : φ.denote ρ p A ↔ Sm_cover_row_d b t Q U p A := readₛ sm_cover_row_sat_l Z.1 ..
     obtainₛ P, power := ⟪𝒫(D)⟫
     obtain_dep ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := B) (Y := U) (fun p _ => by
@@ -70,11 +69,11 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
           ((val a).mpr ⟨((comp a).mp ha).1,h⟩)))⟩)
     obtain_dep ⟨C,cU,inter⟩ := sm_inter_l Z ultra.1.2.1 complete hμ size hF
     obtain_dep ⟨a,ac⟩ := ultra.2.1 C cU
-    obtain_dep ⟨v,vq,av⟩ := ff.2.2 (e a) ((image_member_l e ei ef).mpr (ultra.1.1 C cU a ac))
+    chaseₛ [ff, ((image_member_l e ei ef).mpr (ultra.1.1 C cU a ac))] at (e a) as ⟨v,vq,av⟩
     obtain ⟨v₀,vQ,rfl⟩ := (ef Q v).mp vq
     obtain_dep ⟨p,hp,row⟩ := accept a v₀ av
     have pb := (gen.proper p hp).1
-    obtain_dep ⟨A,_,pA⟩ := hF.2.2 p pb
+    chaseₛ [hF] at p as ⟨A,_,pA⟩
     exact ((spec p A).mp (law p A pA)).elim (fun h => none ⟨p,hp,h⟩)
       (fun avoid => avoid a (inter p pb A pA a ac) ⟨v₀,vQ,row⟩)
   obtain_dep ⟨p,hp,A,aU,all⟩ := large

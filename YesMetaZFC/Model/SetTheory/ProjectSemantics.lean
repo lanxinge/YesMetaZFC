@@ -21,15 +21,14 @@ noncomputable def reduct (ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ) : S
 
 attribute [local implicit_reducible] reduct
 
-noncomputable def projectEnv {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
+noncomputable defₛ projectEnv {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
     (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) [])
     (free : FreeVarId → Carrier ℳ) : SetTheory.Env (reduct ℳ) depth where
   bound entry := env.boundVal (fo_bound_variable entry)
   free := free
 
-theoremₛ projectEnv_push {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
-    (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) [])
-    (free : FreeVarId → Carrier ℳ) (value : Carrier ℳ) :
+theoremₛ projectEnv_push ..
+    (env free) (value : Carrier ℳ) :
     projectEnv (env.pushBound value) free = (projectEnv env free).push value := by
   rw [SetTheory.Env.mk.injEq]
   constructor
@@ -78,7 +77,7 @@ theoremₛ formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
               Definitional.Term.eval (projectEnv env free) (args 1) at h
             change ∀ value, (reduct ℳ).mem value (Definitional.Term.eval (projectEnv env free) (args 0)) ↔
               (reduct ℳ).mem value (Definitional.Term.eval (projectEnv env free) (args 1))
-            exact h ▸ (fun _ => Iff.rfl)
+            balance [h]
           · exact hExt.eq_of_same_members _ _
       | subset =>
           simp only [fo_formula, fo_mem, Logic.FirstOrder.Formula.satisfies, Arguments.eval,
@@ -92,7 +91,7 @@ theoremₛ formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
   | conj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
-      exact and_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [and_congr, ihLeft, ihRight]
   | disj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]

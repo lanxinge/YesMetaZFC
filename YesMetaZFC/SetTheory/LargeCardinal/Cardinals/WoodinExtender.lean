@@ -21,7 +21,7 @@ theoremₛ ed_countable_l {ω κ D U} (hωκ : M.mem ω κ)
     (hp : FilterZF.Proper_d (ℳ := M) U) (hc : Ed_complete_d κ D U) : FilterZF.Cc_d ω D U := by
   intro F hF
   obtain_dep ⟨E, hEU, he⟩ := hc ω hωκ F hF
-  obtain_dep ⟨v, hv⟩ := hp E hEU
+  obtainₛ v from hp E hEU
   exact ⟨v, ((he v).mp hv).1, fun n B hn hnB => ((he v).mp hv).2 n hn B (hF.bound_l hnB).2 hnB⟩
 
 set_predicate Ew_down_d / ew_down_m (R a n v) in M :=
@@ -54,8 +54,8 @@ theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
   intro a ha hd
   have member n B (hn : M.mem n ω) (hB : ∀ v, M.mem v B ↔ M.mem v D ∧ Ew_down_d R a n v) : M.mem B U := by
     obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn
-    obtain_dep ⟨f, _, hnf⟩ := ha.2.1 n hn
-    obtain_dep ⟨g, _, hmg⟩ := ha.2.1 m hmω
+    chaseₛ [ha] at n as ⟨f, _, hnf⟩
+    chaseₛ [ha] at m as ⟨g, _, hmg⟩
     obtain_dep ⟨E, hEV, he⟩ := ((hP g f).mp (hd n m f g hm hnf hmg)).2.2
     apply hU.2.2.1 E B (hVU E hEV) _ (fun v hv => (hB v |>.mp hv).1)
     intro v hv
@@ -65,20 +65,20 @@ theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
   obtainₛ H, hH, spec := ⟪n ∈ ω ↦ B ∈ U | ∀ v, v ∈ B ↔ v ∈ D ∧ Ew_down_d(R, a, n, v)⟫ using I
   case total =>
     intro n _
-    let χ : UnarySchema 3 := { code := closedₛ ew_down_m (.bound 3) (.bound 2) (.bound 1) .newest }
-    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases n (Fin.cases a (fun _ => R)), fun _ => D⟩ D
+    let χ : UnarySchema 3 := { code := closedₛ set! (v n a R) ⟪⌜ew_down_m⌝ₚ(R, a, n, v)⟫ }
+    obtainₛ B from ZF.separation_exists_d hZF χ { envₛ[n, a, R] with free := fun _ => D } D
     exact ⟨B, fun v => (hB v).trans (and_congr_right fun _ => readₛ ew_down_sat_l hZF.1 _ _ _ _ _)⟩
   case unique =>
     exact fun n _ B E hB hE => hZF.1.eq_of_same_members B E
       fun v => (hB v).trans (hE v).symm
   obtain_dep ⟨v, hvD, meet⟩ := hc H (fn0_of_function_l (ZF.modelsKP hZF) hH)
   have down n (hn : M.mem n ω) : Ew_down_d R a n v := by
-    chaseₛ [hH.2]
+    balance via [hH.2]
   obtainₛ (point) b, hb, hb' := ⟪n ∈ ω ↦ x ∈ X | ∃ f, Rd_entry_d(n, f, a) ∧ Rd_entry_d(v, x, f)⟫ using I
   case value =>
     intro n hn
-    obtain_dep ⟨f, hfG, hnf⟩ := ha.2.1 n hn
-    obtain_dep ⟨x, _, hvx⟩ := (h.map.functions f hfG).2.1 v hvD
+    chaseₛ [ha] at n as ⟨f, hfG, hnf⟩
+    chaseₛ [(h.map.functions f hfG)] at v as ⟨x, _, hvx⟩
     refine ⟨x, (h.map.functions f (ha.bound_l hnf).2 |>.bound_l hvx).2, ⟨f, hnf, hvx⟩, ?_⟩
     intro y hy
     chaseₛ [h.map]
@@ -112,27 +112,27 @@ theoremₛ woodin_components_l (hZF : M.Models ZF) {δ} (hd : Woodin_d I δ) :
         ∀ H f, Ef_levels_d ω κ H → Es_fiber_d I ω L F H f →
           ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   obtain_dep ⟨ω, X, hω, hωδ, hr, _, hV, hd⟩ := hd
-  obtain_dep ⟨D, hD⟩ := hr.2.1
+  obtainₛ D from hr.2.1
   refine ⟨ω, X, hω, hV, fun A hA => ?_⟩
   obtain_dep ⟨κ, hκ, hk⟩ := hd A hA
   obtain_dep ⟨N₀, B₀, j₀, W₀, k₀, h₀⟩ := hk ω hωδ
   have hc₀ := h₀.2.2.2.2.2.2.1
-  have hωκ := ed_critical_omega_l I hZF hω h₀.2.2.2.2.2.1 (v_transitive_l I hV) h₀.1 hc₀
+  haveₛ hωκ := ed_critical_omega_l via [h₀.2.2.2.2.2.1, v_transitive_l I hV, h₀.1]
   refine ⟨κ, hκ, hc₀.ordinal, hωκ, fun L hL hωL => ?_⟩
   obtain_dep ⟨R, hRX, hR⟩ := v_relation_cover_l I hV hD.1 (ZF.v_ordinal_mem_l I hZF hV hL)
-  obtainₛ Q, hQ := ⟪𝒫(R)⟫
+  letₛ Q := ⟪𝒫(R)⟫
   have bound {n a} (hn : M.MemberSubset n L) (ha : Fn0_d n L a) : M.mem a R :=
     hR a fun p hp => (ha.1 p hp).elim fun i hi => hi.2.elim fun b hb => ⟨i, hn i hi.1, b, hb⟩
   obtain_dep ⟨ν, N, B, j, W, k, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk,
     hQN⟩ := wd_cover_embedding_l I hZF hV hD.1 hk hL (v_power_mem_l I hV hD.1 hRX hQ)
-  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω L
+  obtainₛ S from ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω L
   have hSN : M.mem S N := hN Q hQN S ((hQ S).mpr fun a ha => by
     obtain_dep ⟨n, hn, hna⟩ := (hS a).mp ha
     exact bound (fun i hi => hωL i (hω.transitive (ZF.modelsKP hZF) n hn i hi)) (fn0_of_function_l (ZF.modelsKP hZF) hna))
-  obtainₛ G, hG := ⟪ω ⟶ L⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  letₛ G := ⟪ω ⟶ L⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have hGN : M.mem G N := hN Q hQN G ((hQ G).mpr fun f hf =>
     bound hωL (fn0_of_function_l (ZF.modelsKP hZF) ((hG f).mp hf)))
-  obtain_dep ⟨F, hF⟩ := es_family_exists_l I hZF hω hS j κ
+  obtainₛ F from es_family_exists_l I hZF hω hS j κ
   refine_pack ⟨ν, N, B, j, W, k, S, F, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk, hS, hSN, hF,
     ?_,
     es_coherent_l I hZF hω hV hD.1 hj hN hc (hc.ordinal_image.transitive L hLk) (hN S hSN) hF,
@@ -142,8 +142,8 @@ theoremₛ woodin_components_l (hZF : M.Models ZF) {δ} (hd : Woodin_d I δ) :
   obtain_dep ⟨n, D, hn, hD, hd, hu, hc⟩ := es_family_ultra_l I hZF hω hV hD.1 hj hN hc
     (hc.ordinal_image.transitive L hLk) hS (hN S hSN) hF ha
   refine_pack ⟨n, D, hn, hD, hd, hu, hc, fun Q R hQ => ?_⟩
-  obtainₛ B, hB := ⟪D ⟶ Q⟫ using (kp_pair_l (ZF.modelsKP hZF))
-  obtain_dep ⟨x, hx⟩ := hQ
+  letₛ B := ⟪D ⟶ Q⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  obtainₛ x from hQ
   obtainₛ f, hf, _ := ⟪D ↦ x⟫ using (kp_pair_l (ZF.modelsKP hZF)) via hx
   obtain_dep ⟨G, c, p, C, T, hG, hm⟩ := rp_family_model_l I hZF hu.1.base_l ((hB f).mpr hf)
     (fn0_of_function_l (ZF.modelsKP hZF) hf) R
@@ -222,7 +222,7 @@ theoremₛ woodin_short_l (hZF : M.Models ZF) {δ}
   have hsub := hc.ordinal_image.transitive L hLk
   have hpre := es_pre_l hZF hω hV hδ hj hw.1 hc hLo hκL hsub hS (hw.1 S hSN) hF
   have short : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F := ⟨hpre, fun H f hH hf => (complete H f hH hf).imp fun _ hh => hh.2⟩
-  obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
+  obtainₛ K from ZF.fseq_space_exists_l I hZF hω κ
   obtain_dep ⟨E, he⟩ := ex_operator_exists_l hZF K S F
   exact_pack ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he,
     ex_derived_l hZF hω hV hδ hj hw.1 hc hsub hS (hw.1 S hSN) hF hK he⟩

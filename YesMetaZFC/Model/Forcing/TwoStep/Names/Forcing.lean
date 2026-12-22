@@ -17,10 +17,9 @@ theoremₛ curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) {x t p} (hx : Name_d M C x) (ht : Curry_d M B C x t)
     (hp : M.mem p B) (hz : p ≠ z) :
     Forces_d M B R z (name_m (.bound 1) .newest) ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push t) p := by
-  let φ : Formula 1 2 := name_m (.bound 1) .newest
-  let α : Formula 1 12 := .conj
-    (two_step_m (.bound 9) (.bound 8) (.bound 7) (.bound 5) (.bound 11) (.bound 4) (.bound 3) (.bound 2) (.bound 1))
-    (.conj (name_m (.bound 2) .newest) (curry_m (.bound 9) (.bound 2) .newest (.bound 10)))
+  let φ := set! (t B) ⟪⌜name_m⌝ₚ(B, t)⟫
+  let α := set! (x S y W T b _ z R B t A) ⟪⌜two_step_m⌝ₚ(B, R, z, b, A, T, W, y, S) ∧
+    ⌜name_m⌝ₚ(y, x) ∧ ⌜curry_m⌝ₚ(B, y, x, t)⟫
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
     exact ⟨by balance [two_step_m_freeClosed, Eq.refl] ,

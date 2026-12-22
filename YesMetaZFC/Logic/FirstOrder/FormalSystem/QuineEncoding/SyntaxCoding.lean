@@ -169,7 +169,7 @@ theoremₛ arguments_code_injective {bound free}
   fun _ _ => arguments_code_eq
 
 /-- 内在公式到宿主 Quine 结构码的总编码。 -/
-noncomputable def formula_code {bound free : SetContext} :
+noncomputable defₛ formula_code {bound free} :
     SetFormula bound free → FormulaCode
   | .falsum => .falsum
   | .truth => .truth

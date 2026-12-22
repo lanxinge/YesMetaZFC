@@ -28,31 +28,31 @@ theoremₛ small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega �
     intro a haA
     obtain_dep ⟨ξ, hξ, haξ⟩ := ha a haA
     exact ⟨ξ, hξ, (hφ a ξ).mpr haξ⟩)
-  obtainₛ R, hR := ⟪ranₛ(F)⟫
+  letₛ R := ⟪ranₛ(F)⟫
   have hFR : M.IsSetFunctionFromTo I F A R := ⟨hF.1, hF.2.1, fun a ha => by
-    obtain_dep ⟨ξ, _, hξ⟩ := hF.2.2 a ha
+    chaseₛ [hF] at a as ⟨ξ, _, hξ⟩
     exact ⟨ξ, (hR ξ).mpr ⟨a, hξ⟩, hξ⟩⟩
   have hRμ := ZF.ordinal_image_bound_l I hZF (hκ.isCardinal.1.mem hμ) hA hFR
-    (fun ξ hξ => (hR ξ).mp hξ |>.elim fun a ha => ⟨a, hF.input_mem_of_pairMember ha, ha⟩)
+    (fun ξ hξ => (hR ξ).mp hξ |>.elim fun a ha => ⟨a, by chaseₛ, ha⟩)
   have hRκ : M.MemberSubset R κ := fun ξ hξ => (hR ξ).mp hξ |>.elim fun a ha => hF.output_mem_of_pairMember ha
-  obtain_dep ⟨γ, hγ, hRγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hRκ hμ hRμ).exists_bound
+  obtain_dep ⟨γ, hγ, hRγ⟩ := (fillₛ ZF.small_subset_bounded_l via [hκ]).exists_bound
   obtain_dep ⟨ν, hνκ, hν, hμν, hγν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμ hγ
-  obtain ⟨G, hG⟩ := hA
-  obtain ⟨J, hJ⟩ := hμν
-  have hAν := ZF.exists_compositionInjection hZF I hG hJ
-  obtainₛ W, hW := ⟪ν × ν⟫ using I
-  obtain ⟨K, hK⟩ := union_bound_l I hZFC hAν hU (fun a haA => by
-    obtain_dep ⟨ξ, _, haξ⟩ := hF.2.2 a haA
+  obtainₛ G from hA
+  obtainₛ J from hμν
+  haveₛ hAν := ZF.exists_compositionInjection via []
+  letₛ W := ⟪ν × ν⟫ using I
+  obtainₛ K from union_bound_l I hZFC hAν hU (fun a haA => by
+    chaseₛ [hF] at a as ⟨ξ, _, haξ⟩
     have hξγ : M.MemberSubset ξ γ := by
       rcases hRγ ξ ((hR ξ).mpr ⟨a, haξ⟩) with he | hξγ
       · exact he ▸ (fun _ h => h)
       · exact (hκ.isCardinal.1.mem hγ).transitive.memberSubset hξγ
-    obtain ⟨P, hP⟩ := (hφ a ξ).mp (hf a ξ haξ)
-    obtainₛ Q, hQ := ⟪ξ ↪ γ⟫ using I via hξγ
-    obtain ⟨D, hD⟩ := hγν
+    obtainₛ P from (hφ a ξ).mp (hf a ξ haξ)
+    obtainₛ Q, hQ := ⟪ξ ↪ γ⟫ using I
+    obtainₛ D from hγν
     obtainₛ E, hE := ⟪Q ∘ P⟫ via hP, hQ
     balance [ZF.exists_compositionInjection]) hW
-  obtain ⟨L, hL⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
+  obtainₛ L from ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
   exact ⟨ν, hνκ, ZF.exists_compositionInjection hZF I hK hL⟩

@@ -21,7 +21,7 @@ theoremₛ bh_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
           ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
             Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
   obtain_dep ⟨κ,K,U,hκ,meas,rankK,haK,pow,reflect⟩ :=
-    bh_woodin_common_reflect_l hZFC hω hd rank ha fn tasks
+    (fillₛ bh_woodin_common_reflect_l via [])
   obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
   letₛ Q := ⟪U × (T ⟶ U as B)⟫ using I
   let ρ := envₛ[A, T, U, K, κ, ω]
@@ -45,11 +45,11 @@ theoremₛ bh_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
     rfl
   obtain_dep ⟨H,hH,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Q) (by
     intro n hn
-    obtain_dep ⟨D,_,hD⟩ := fn.2.2 n hn
+    chaseₛ [fn] at n as ⟨D,_,hD⟩
     obtain_dep ⟨E,C,S,F,hE,hC,hS,hF,avoid,_⟩ := reflect n D hD
     have eq := Z₀.1.eq_of_same_members S T (fun x => (hS x).trans (fs x).symm)
     subst S
-    obtain_dep ⟨p,hp⟩ := (kp_pair_l (ZF.modelsKP Z₀)).total E F
+    obtainₛ p from (kp_pair_l (ZF.modelsKP Z₀)).total E F
     have he := (pow E).mpr (fun x hx => ((hE x).mp hx).1)
     exact ⟨p,(hQ p).mpr ⟨E,he,F,(hB F).mpr hF,hp⟩,
       (read n p).mpr ⟨D,E,F,hD,hp,hE,hF,fun Z hZ => avoid Z ((hC Z).mpr hZ)⟩⟩)

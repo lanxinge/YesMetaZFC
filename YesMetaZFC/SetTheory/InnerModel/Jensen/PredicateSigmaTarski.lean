@@ -79,7 +79,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
     | iff dp ep ih jh => simpa only [Formula.satisfies_iff_iff] using iff_congr (ih cp.1 ρ η eq) (jh cp.2 ρ η eq)
     | @all n s p dp ih =>
       have cs : s.freeSupport = [] := by simpa only [Definitional.Term.freeSupport_weaken] using cp.1.1.2
-      have st := term ρ η eq s cs
+      haveₛ st := term via []
       rw [pr_all_sat_l I k ht, pr_all_sat_l I k hs]
       constructor
       · intro h y hy
@@ -94,15 +94,15 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
         obtain ⟨vs, nv⟩ := (read v).mp hv
         exact nv ((ih cp.2 (ρ.push x) (η.push v) (Fin.cases xv eq)).mp (h x (st.symm ▸ xv.symm ▸ vs)))
       · intro h x hx
-        exact (ih cp.2 (ρ.push x) (η.push (into x)) (Fin.cases rfl eq)).mpr (h (into x) (st ▸ hx))
+        exact (ih cp.2 (ρ.push x) (η.push (into x)) (by rowₛ)).mpr (h (into x) (st ▸ hx))
     | @some n s p dp ih =>
       have cs : s.freeSupport = [] := by simpa only [Definitional.Term.freeSupport_weaken] using cp.1.1.2
-      have st := term ρ η eq s cs
+      haveₛ st := term via []
       simp only [pr_some_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, pr_mem_sat_l I k ht,
         pr_mem_sat_l I k hs, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
       constructor
       · rintro ⟨x, hx, sat⟩
-        exact ⟨into x, st ▸ hx, (ih cp.2 (ρ.push x) (η.push (into x)) (Fin.cases rfl eq)).mp sat⟩
+        exact ⟨into x, st ▸ hx, (ih cp.2 (ρ.push x) (η.push (into x)) (by rowₛ)).mp sat⟩
       · intro ex
         let q : Formula 1 (n+1) := .conj (pr_mem_m .newest s.weaken) p
         have read y : Formula.satisfies (η.push y) q ↔ M.mem y.val (s.eval η).val ∧ Formula.satisfies (η.push y) p := by
@@ -121,7 +121,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
       rw [Formula.satisfies_exists_iff, Formula.satisfies_exists_iff]
       constructor
       · rintro ⟨x, hx⟩
-        exact ⟨into x, (ih cp (ρ.push x) (η.push (into x)) (Fin.cases rfl eq)).mp hx⟩
+        exact ⟨into x, (ih cp (ρ.push x) (η.push (into x)) (by rowₛ)).mp hx⟩
       · intro h
         obtain_dep ⟨x, y, xy, hy⟩ := pull hp cp ρ η eq h
         exact ⟨x, (ih cp (ρ.push x) (η.push y) (Fin.cases xy eq)).mpr hy⟩
@@ -144,22 +144,22 @@ theoremₛ spred_s1map_of_witness_l (Z : M.Models ZF) {ω c X A R d Y B S j}
   have subD x (hx : M.mem x D) := ((range x).mp hx).elim fun _ => f.1.output_mem_of_pairMember
   have neD : ∃ x, M.mem x D := by
     obtain ⟨a,aX⟩ := sx.1.2.1
-    obtain_dep ⟨x,_,ax⟩ := f.1.2.2 a aX
+    chaseₛ [f] at a as ⟨x,_,ax⟩
     exact ⟨x,(range x).mpr ⟨a,ax⟩⟩
   obtain_dep ⟨e,T,sub⟩ := smdl_substructure_l I Z sy.1 subD neD
   obtain_dep ⟨E,se,_⟩ := spred_sub_l I k sy sub
   have onto : M.IsSetBijectionFromTo I j X D :=
     ⟨⟨⟨f.1.1,f.1.2.1,fun a ha => (f.1.2.2 a ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx.2⟩,hx.2⟩⟩,f.2⟩,
-      fun x hx => ((range x).mp hx).imp fun a ax => ⟨f.1.input_mem_of_pairMember ax,ax⟩⟩
+      fun x hx => ((range x).mp hx).imp fun a ax => ⟨by chaseₛ,ax⟩⟩
   have iso := smap_of_iso_l I Z hw sx.1 sub.target onto (fun a b x y ax by' =>
     (atoms a b x y ax by').trans ((sub.relation x y).trans
-      ((and_iff_right (onto.1.1.output_mem_of_pairMember ax)).trans (and_iff_right (onto.1.1.output_mem_of_pairMember by')))).symm)
+      ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))).symm)
   have elem := spred_s1sub_of_witness_l k sy sub (fun hp cp η inside ex =>
     (witness hp cp η (fun i => (range _).mp (inside i)) ex).imp fun x hx => ⟨(range x.val).mpr hx.1,hx.2⟩)
   refine ⟨f,fun p cp hp ρ η same => ?_⟩
   obtain ⟨x,xD⟩ := neD
   let ξ : Env (smdl_structure_l I (R := T) se.1.2.1) _ :=
-    ⟨fun i => ⟨(η.bound i).val,onto.1.1.output_mem_of_pairMember (same i)⟩,fun _ => ⟨x,xD⟩⟩
+    ⟨fun i => ⟨(η.bound i).val,by chaseₛ⟩,fun _ => ⟨x,xD⟩⟩
   exact (smap_source_l I Z hw sx.1 se.1 iso p cp ρ ξ same).trans
     ((elem.source p cp hp ⟨η.bound,η.free⟩ ⟨ξ.bound,ξ.free⟩ (fun _ => rfl)).symm)
 

@@ -29,12 +29,12 @@ private theoremₛ Dj_succ_d.size_le_l (Z : M.Models ZFC) {D X U b Y V j}
   obtain_dep ⟨R,G,c,p,C,T,F,raw,iso,_,_,_,_⟩ := s
   have m := ((rp_model0_iff_l k).mp raw.2.2.2).map
   obtainₛ a, fn, graph := ⟪F ∘ p⟫ via m.projection, (fn0_function_l k iso.function)
-  obtain_dep ⟨q,hq⟩ := ZFC.surjection_bound_l I Z fn (fun y hy => by
+  obtainₛ q from ZFC.surjection_bound_l I Z fn (fun y hy => by
     obtain_dep ⟨x,_,xy⟩ := iso.onto y hy
     have xC := (iso.function.bound_l xy).1
     obtain_dep ⟨u,ux⟩ := (m.range x).mp xC
     chaseₛ [m.projection])
-  obtainₛ r, hr := ⟪G ↪ X⟫ using I via (fun u hu => ((raw.2.2.1 u).mp hu).1)
+  letₛ r := ⟪G ↪ X⟫ using I via (fun u hu => ((raw.2.2.1 u).mp hu).1)
   balance [ZF.exists_compositionInjection]
 
 variable (k : M.Models KP) in
@@ -55,7 +55,7 @@ private theoremₛ Dj_history_d.limit_small_l (Z)
   have hj := (h.index_domain j).mpr ⟨b,sj.1⟩
   have sub := h.diagram.order.ordinal.transitive j hj
   let τ : Env M 2 := ⟨fun i => [G,j].get i,fun _ => j⟩
-  let φ : BinarySchema 2 := { code := closedₛ dj_range_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (T i G j) ⟪⌜dj_range_m⌝ₚ(G, j, i, T)⟫ }
   have sat i T : φ.denote τ i T ↔ Dj_range_d k G j i T := readₛ dj_range_sat_l k (hExt := z.1) ..
   obtain_dep ⟨_,f,fn,read⟩ := ZFC.collect_choice_l I Z φ τ j (fun i hi => by
     obtain_dep ⟨g,ig⟩ := h.map_l (sub i hi) hj (.inr hi)
@@ -67,7 +67,7 @@ private theoremₛ Dj_history_d.limit_small_l (Z)
   have fp : M.IsSetFunctionFromTo I f j P := ⟨fn.1,fn.2.1,fun i hi => (fn.2.2 i hi).imp
     fun T ht => ⟨(rP T).mpr ⟨i,ht.2⟩,ht.2⟩⟩
   have sizeP := ZFC.surjection_bound_l I Z fp (fun T hT => ((rP T).mp hT).imp
-    fun i it => ⟨fp.input_mem_of_pairMember it,it⟩)
+    fun i it => ⟨by chaseₛ,it⟩)
   obtainₛ A, uA := ⟪⋃P⟫
   obtain_dep ⟨ν,νκ,sizeA⟩ := ZFC.regular_small_union_l I Z hw wκ reg jκ sizeP uA (fun T hT => by
     obtain_dep ⟨i,it⟩ := (rP T).mp hT
@@ -78,22 +78,22 @@ private theoremₛ Dj_history_d.limit_small_l (Z)
     have fg := h.arrow_function_l ig si sj
     have gt : M.IsSetFunctionFromTo I g B T := ⟨fg.1,fg.2.1,fun x hx => (fg.2.2 x hx).imp
       fun y hy => ⟨(rT y).mpr ⟨x,hy.2⟩,hy.2⟩⟩
-    obtain_dep ⟨v,hv⟩ := ZFC.surjection_bound_l I Z gt (fun y hy => ((rT y).mp hy).imp
-      fun x xy => ⟨gt.input_mem_of_pairMember xy,xy⟩)
+    obtainₛ v from ZFC.surjection_bound_l I Z gt (fun y hy => ((rT y).mp hy).imp
+      fun x xy => ⟨by chaseₛ,xy⟩)
     obtain_dep ⟨w,hw'⟩ := sizeB
     exact ⟨μ,μκ,ZF.exists_compositionInjection z I hv hw'⟩)
   obtain_dep ⟨l,q,g,a,u,H,pref,access,_,legs⟩ := h.limit_access_l z hj lim sj
-  obtain_dep ⟨i,hi⟩ := lim.2.1
+  obtainₛ i from lim.2.1
   obtain_dep ⟨e,ie⟩ := h.map_l (sub i hi) hj (.inr hi)
   obtain_dep ⟨d,B,V',c',S,si⟩ := h.at_l (sub i hi)
-  obtain_dep ⟨_,T,src⟩ := h.stages i d B V' c' S si
+  obtain_dep ⟨_,T,src⟩ := fillₛ h.stages .. si
   let s : Dj_lim_node_m I q H := ⟨i,c',B,T,S,e,
     (pref.2.2.1.2 i c').mpr ⟨hi,si.2.2.1⟩,(legs i e).mpr ⟨hi,ie⟩,src.2⟩
   have cover : M.MemberSubset Y A := by
     intro y hy
     obtain_dep ⟨t,_,x,_,_,_,xy⟩ := access.lift s y hy
     have ⟨ht,tj⟩ := (legs t.index t.map).mp t.map_in
-    obtain_dep ⟨B',bp,tb⟩ := fp.2.2 t.index ht
+    chaseₛ [fp] at t.index as ⟨B',bp,tb⟩
     obtain_dep ⟨g,tg,rB⟩ := (sat t.index B').mp (read t.index B' tb)
     exact (uA y).mpr ⟨B',bp,(rB y).mpr ⟨x,h.map_unique_l tj tg ▸ xy⟩⟩
   obtainₛ v, hv := ⟪Y ↪ A⟫ using I via cover
@@ -125,10 +125,10 @@ theoremₛ Dj_history_d.small_stage_l (Z)
   intro jκ d B S jd sm
   obtain_dep ⟨b,N,_,sj,_,_⟩ := h.measured_l jd ((smdl0_iff_l k).mp sm)
   rcases js_ordinal_cases_l z.1 (reg.isCardinal.1.mem jκ) with zero | ⟨t,tj,sc⟩ | lim
-  · exact ⟨μ,μκ,(h.root j b B N d S zero sj).2.1.symm ▸ size⟩
+  · exact ⟨μ,μκ,(fillₛ h.root via []).2.1.symm ▸ size⟩
   · have hj := (h.index_domain j).mpr ⟨b,sj.1⟩
     obtain_dep ⟨e,A,U',d',S',st⟩ := h.at_l (h.diagram.order.ordinal.transitive j hj t tj)
-    obtain_dep ⟨g,_,next⟩ := h.successor t j e A U' d' S' b B N d S sc st sj
+    obtain_dep ⟨g,_,next⟩ := fillₛ h.successor via []
     obtain_dep ⟨ν,νκ,v,hv⟩ := (sat t).mp (ih t tj) (reg.isCardinal.1.transitive j jκ t tj) d' A S' st.2.2.1 st.2.2.2
     obtain_dep ⟨f,hf⟩ := next.size_le_l Z
     exact ⟨ν,νκ,ZF.exists_compositionInjection z I hf hv⟩
@@ -155,21 +155,21 @@ theoremₛ Dj_iterable_d.cardinal_fixed_l (Z) {ω κ D X U μ}
     obtain_dep ⟨Y,N,c,R,si⟩ := h.at_index_l ia
     obtain_dep ⟨v, vk, inf, iv, mv⟩ := ZF.common_cardinal_l I z oκ wκ hi μκ
     obtain_dep ⟨r, next⟩ := ZF.exists_hartogsNumber z I v
-    have reg := ZFC.hartogs_regular_l I Z hw inf next
+    haveₛ reg := ZFC.hartogs_regular_l via [inf]
     have wr := (next.2 ω (hw.isOrdinal k)).mpr inf.2
     have ir := (next.2 i (oκ.mem hi)).mpr iv
     have mr := (next.2 μ (oκ.mem μκ)).mpr mv
-    obtain_dep ⟨ν, nr, f, hf⟩ := h.small_stage_l Z hw wr reg mr size ir si
+    obtain_dep ⟨ν, nr, f, hf⟩ := fillₛ h.small_stage_l via []
     have νκ : M.mem ν κ := by
       rcases KP.ordinal_trichotomy_l k next.1 oκ with eq | lt | gt
       · exact eq ▸ nr
-      · exact oκ.transitive r lt ν nr
+      · balance [oκ.transitive]
       · exact (ZF.cardinal_not_le_member_l I z card vk ((next.2 κ oκ).mp gt)).elim
     have ys := (h.stages i a Y N c R si).1
     obtain_dep ⟨_,_,hY⟩ := ys.level
     have trans := ja_value_trans_l (ZF.models_kpi_l z) hY
     have no : ¬ M.MemberSubset κ a := fun hs => by
-      obtainₛ g, hg := ⟪κ ↪ Y⟫ using I via (fun x hx => trans a ys.index x (hs x hx))
+      letₛ g := ⟪κ ↪ Y⟫ using I via (fun x hx => trans a ys.index x (hs x hx))
       balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, card]
     rcases KP.ordinal_trichotomy_l k ys.ordinal oκ with e | lt | gt
     · subst a

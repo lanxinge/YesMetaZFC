@@ -60,7 +60,7 @@ theoremₛ Ra_tm_has_d.mono_l (sub : M.MemberSubset T U) (h : Ra_tm_has_d T p x 
 
 variable {k : M.Models KP}
 
-theoremₛ Ra_tm_line_d.mono_l (sub : M.MemberSubset T U) (h : Ra_tm_line_d k X G T p x y) :
+theoremₛ Ra_tm_line_d.mono_l (sub) (h : Ra_tm_line_d k X G T p x y) :
     Ra_tm_line_d k X G U p x y := by
   rcases h with base | ⟨a,ax,b,bx,body⟩
   · exact .inl base
@@ -89,7 +89,7 @@ theoremₛ Ra_tm_run_d.union_l (cl : Rd_closed_d X) (tx : M.mem T X) (ux : M.mem
   · exact (hu p px x xx y yx ⟨w,h,row⟩).mono_l uv
 
 /-- 只要子项记录已经齐备，即可把本行附在记录中。 -/
-theoremₛ Ra_tm_run_d.append_l (cl : Rd_closed_d X) (tx : M.mem T X) (run : Ra_tm_run_d k X G T)
+theoremₛ Ra_tm_run_d.append_l (cl tx) (run : Ra_tm_run_d k X G T)
     (px : M.mem p X) (xx : M.mem x X) (yx : M.mem y X)
     (line : Ra_tm_line_d k X G T p x y) : Ra_tm_d k X G p x y := by
   let I := kp_pair_l k

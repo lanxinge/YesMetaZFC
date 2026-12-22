@@ -18,14 +18,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
+    (owner : Ep_source_d I ω κ K X R) (source : Ep_source_d I ω μ K' Y S)
     (branches : Sc_branch_d ω Y) (hierarchy : Sc_hierarchy_d Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
     (small : Sh_source_d (ZF.modelsKP hZF) ω Y) (inside : M.MemberSubset X Y) (agree : Ea_agree_d ω κ X Y)
     (owner_branches : Sc_branch_d ω X)
     (loc : It_local_d I ω X R κ L F) : ∃ β U Q' G' E' b j p N V K₀,
       It_tree_d hZF ω c₀ β U Q' G' E' ∧ It_extension_d α ξ k T Q G E β U Q' G' E' ∧
-      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F d b j ∧
-      It_payload_d p κ L F ∧ Rd_entry_d ξ p E' ∧ Smem_d I b N V ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K₀ N V ∧
+      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d I ω κ L F d b j ∧
+      It_payload_d p κ L F ∧ Rd_entry_d ξ p E' ∧ Smem_d I b N V ∧ Ep_source_d I ω ω K₀ N V ∧
       Sc_branch_d ω N ∧ Sc_hierarchy_d N ∧ Sc_power_d N ∧ Sc_cover_d N ∧ Sh_source_d (ZF.modelsKP hZF) ω N := by
   obtain_dep ⟨_, source⟩ := agree.subset_l.alphabet_l hZF owner source (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1
   obtain_dep ⟨N, V, a, b, j, K₀, _, ultra, code, target, _, ready, nb, nh, np, nc, ns⟩ :=
@@ -38,8 +38,8 @@ theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
   obtain_dep ⟨p, payload, active⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
     source my loc agree family coherent
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
-    it_apply_l hZF active tree hα hc hd (it_source_mem_l hZF target ready)
-  chaseₛ
+    (fillₛ it_apply_l via [it_source_mem_l hZF target ready])
+  balance via []
 
 /-! ## 内部所属扩展器的两侧实际后继保持子集一致性
 
@@ -48,20 +48,16 @@ theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
 这些有界子集还返回原所属模型，直接提供下一步小模型编码所需的搬运方向。
 -/
 
-theoremₛ it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
-    (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
-    (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
-    (branches : Sc_branch_d ω Y) (hierarchy : Sc_hierarchy_d Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
-    (small : Sh_source_d (ZF.modelsKP hZF) ω Y) (inside : M.MemberSubset X Y) (agree : Ea_agree_d ω κ X Y)
+theoremₛ it_local_apply_agree_l ..
+    (tree hα hc hd mx my owner source branches hierarchy power cover small) (inside agree)
     (ob : Sc_branch_d ω X) (oh : Sc_hierarchy_d X) (op : Sc_power_d X) (oc : Sc_cover_d X)
-    (os : Sh_source_d (ZF.modelsKP hZF) ω X) (loc : It_local_d I ω X R κ L F) :
+    (os : Sh_source_d (ZF.modelsKP hZF) ω X) (loc) :
     ∃ β U Q' G' E' b j b' j' N V N' V' K₀ K₁,
       It_tree_d hZF ω c₀ β U Q' G' E' ∧ It_extension_d α ξ k T Q G E β U Q' G' E' ∧
-      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F d b j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c b' j' ∧
+      Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d I ω κ L F d b j ∧ It_ultra_d I ω κ L F c b' j' ∧
       Smem_d I b N V ∧ Smem_d I b' N' V' ∧ M.mem L N ∧ M.mem L N' ∧ Ea_agree_d ω L N N' ∧
       Ea_subset_d ω L N X ∧
-      Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K₀ N V ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K₁ N' V' ∧
+      Ep_source_d I ω L K₀ N V ∧ Ep_source_d I ω L K₁ N' V' ∧
       Sc_branch_d ω N ∧ Sc_branch_d ω N' ∧ Sc_hierarchy_d N ∧ Sc_hierarchy_d N' ∧
       Sc_power_d N ∧ Sc_power_d N' ∧ Sc_cover_d N ∧ Sc_cover_d N' ∧
       Sh_source_d (ZF.modelsKP hZF) ω N ∧ Sh_source_d (ZF.modelsKP hZF) ω N' := by
@@ -79,7 +75,7 @@ theoremₛ it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K
   obtain_dep ⟨_, _, active⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
     source my loc agree family coherent
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, _, _⟩ :=
-    it_apply_l hZF active tree hα hc hd (it_source_mem_l hZF target omega_source)
-  chaseₛ
+    (fillₛ it_apply_l via [it_source_mem_l hZF target omega_source])
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -44,7 +44,7 @@ theoremₛ GCH_d.below_l (hw : M.IsOmega ω) (hg : GCH_d I) (card : M.IsCardinal
     · exact lt
     · exact (ZF.cardinal_not_le_member_l I Z card qk ((next.2 κ card.1).mp gt)).elim
   obtain_dep ⟨_, inj⟩ := sq
-  obtain_dep ⟨_, g⟩ := ZF.power_injection_l I Z power pow inj
+  obtain_dep ⟨_, g⟩ := fillₛ ZF.power_injection_l via []
   exact ⟨t, tk, ZF.exists_compositionInjection Z I g bij.1⟩
 
 theoremₛ GCH_d.limit_l (hw hg card)

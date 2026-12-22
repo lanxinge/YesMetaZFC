@@ -20,7 +20,7 @@ theoremₛ Ra_grade_d.axis_l (left : Bool) :
       Ra_tm_d k X G p w (if left then x else y) := by
   let φ := kpair0_m (.bound 2 : Term 3) (if left then .bound 1 else .newest)
     (if left then .newest else .bound 1)
-  have cl : φ.FreeClosed := by cases left <;> simp -implicitDefEqProofs [φ]
+  have cl : φ.FreeClosed := by cases left <;> closedₛ
   have hd : φ.IsDelta0 := kpair0_delta_l ..
   have tr := ja_value_trans_l K lev
   let D (w z : M.Domain) := ∃ u, M.mem u X ∧ KPair_d M w (if left then z else u) (if left then u else z)
@@ -48,22 +48,22 @@ theoremₛ Ra_grade_d.axis_l (left : Bool) :
   · exact run wx xx ⟨y,yx,pair⟩
 
 /-- 两个独立输入上的项可同级代入一个二元有界公式。 -/
-theoremₛ Ra_grade_d.binary_l (px : M.mem p X) (qx : M.mem q X) {φ : Formula 1 2}
+theoremₛ Ra_grade_d.binary_l (px : M.mem p X) (qx : M.mem q X) {φ}
     (hd : φ.IsDelta0) (cl : φ.FreeClosed) :
     ∃ r, M.mem r X ∧ ∀ ⦃i j w x y⦄, KPair_d M w i j → Ra_tm_d k X G p i x → Ra_tm_d k X G q j y →
       (Ra_pos_d X H r w ↔ Formula.satisfies (⟨Fin.cases x (fun _ => y),fun _ => w⟩ : Env M 2) φ) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨l,lx,left⟩ := g.axis_l Z hw oa lev amen well hs true
-  obtain_dep ⟨d,dx,right⟩ := g.axis_l Z hw oa lev amen well hs false
+  obtain_dep ⟨l,lx,left⟩ := fillₛ g.axis_l via [true]
+  obtain_dep ⟨d,dx,right⟩ := fillₛ g.axis_l via [false]
   obtain_dep ⟨a,ax,ap⟩ := t.comp_l k lx px
   obtain_dep ⟨b,bx,bq⟩ := t.comp_l k dx qx
   let h : Fin 2 → M.Domain := Fin.cases a (fun _ => b)
-  obtain_dep ⟨r,rx,read⟩ := g.truth_l Z hw oa lev amen well hs h (Fin.cases ax (fun _ => bx)) hd cl
+  obtain_dep ⟨r,rx,read⟩ := g.truth_l Z hw oa lev amen well hs h (by rowₛ) hd cl
   refine ⟨r,rx,?_⟩
   intro i j w x y pair ix jy
   have inX := (ix.mem_l t.trans).2.1
   have jnX := (jy.mem_l t.trans).2.1
   have wx := t.closed .opair i j i inX jnX inX w (rd_opair_value_l Z.1 pair)
-  exact read w wx _ (Fin.cases (ap (left wx pair) ix) (fun _ => bq (right wx pair) jy))
+  exact read w wx _ (by rowₛ [ap (left wx pair) ix, bq (right wx pair) jy])
 
 end YesMetaZFC.SetTheory.InnerModel

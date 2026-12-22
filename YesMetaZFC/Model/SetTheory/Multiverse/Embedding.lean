@@ -17,15 +17,15 @@ variable (B : Mv_bg_m.{u})
 noncomputable abbrev local_pair_l {M : B.world_m} (z : M.zfc_d B.omega) :=
   kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (B.models_l z)))
 
-noncomputable def ultrapower_d (M N : B.world_m) (z : M.zfc_d B.omega) (D U : M.native_l.Domain)
+noncomputable defₛ ultrapower_d (M N : B.world_m) (z : M.zfc_d B.omega) (D U : M.native_l.Domain)
     (q : B.model.Domain) : Prop :=
   let J := B.local_pair_l z
   FilterZF.Maximal_d (ℳ := M.native_l) D U ∧
     Mv_quotient_d N q (fun f : Nu_rep_m J D => f.graph.val) (Nu_eq_d J U) (Nu_mem_d J U)
 
 /-- 指定元素的超幂像由它的常值函数类读出。 -/
-noncomputable def constant_image_d {M N : B.world_m} (z : M.zfc_d B.omega) (D a : M.native_l.Domain)
-    (q : B.model.Domain) (b : N.native_l.Domain) : Prop :=
+noncomputable defₛ constant_image_d {M N : B.world_m} (z) (D a : M.native_l.Domain)
+    (q) (b : N.native_l.Domain) : Prop :=
   let J := B.local_pair_l z
   ∃ f : Nu_rep_m J D, Nu_const_d J a f ∧ B.model.PairMember B.pair_l f.graph.val b.val q
 
@@ -38,7 +38,7 @@ noncomputable def embedding_d (M K : B.world_m) (φ a j : B.model.Domain) : Prop
       (B.model.PairMember B.pair_l x y j ↔ M.holds_d B.omega φ a [x, y, a])
 
 /-- 先前嵌入的目标经给定同构识别为 M，且其参数先经嵌入再经同构正好成为 a。 -/
-noncomputable def predecessor_d (C : B.model.Domain → Prop) (M : B.world_m) (φ a : B.model.Domain) : Prop :=
+noncomputable defₛ predecessor_d (C : B.model.Domain → Prop) (M) (φ a : B.model.Domain) : Prop :=
   ∃ (P K : B.world_m) (b j i y : B.model.Domain), C P.code ∧ B.embedding_d P K φ b j ∧ K.iso_map_d M i ∧
     B.model.PairMember B.pair_l b y j ∧ B.model.PairMember B.pair_l y a i
 

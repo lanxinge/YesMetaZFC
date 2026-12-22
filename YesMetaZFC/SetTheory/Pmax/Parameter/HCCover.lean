@@ -8,15 +8,15 @@ open Definitional.Project InnerModel Internal
 universe u v
 variable {M : Structure.{u}}
 
-noncomputable def Kh_cover_closed_d (X ω D : M.Domain) : Prop :=
+noncomputable defₛ Kh_cover_closed_d (X ω D : M.Domain) : Prop :=
   ∀ T, M.mem T X → ∀ h, M.mem h X → ∀ x, M.mem x X →
     Kc_cover_d ω T h x → M.mem T D ∧ M.mem h D
 
-noncomputable def kh_cover_closed_m {n} (w D : Term n) : Formula 1 n :=
+noncomputable defₛ kh_cover_closed_m {n} (w D : Term n) : Formula 1 n :=
   .forallE (.forallE (.forallE (.imp (kc_cover_m w.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
     (.conj (.mem (.bound 2) D.weaken.weaken.weaken) (.mem (.bound 1) D.weaken.weaken.weaken)))))
 
-theoremₛ kh_cover_closed_syntax_l {n} (w D : Term n) (hw : w.freeSupport = []) (hD : D.freeSupport = []) :
+theoremₛ kh_cover_closed_syntax_l {n} (w D) (hw : w.freeSupport = []) (hD : D.freeSupport = []) :
     (kh_cover_closed_m w D).FreeClosed := by
   have lift (a : Term n) (ha : a.freeSupport = []) : a.weaken.weaken.weaken.freeSupport = [] := by
     simpa only [Definitional.Term.freeSupport_weaken] using ha
@@ -47,7 +47,7 @@ theoremₛ kh_cover_closed_model_l {X a R} (src : Smem_d I a X R) (tr)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (w D) :
     Formula.satisfies ρ (kh_cover_closed_m w D) ↔ Kh_cover_closed_d X (w.eval ρ).val (D.eval ρ).val := by
   let ne : Nonempty {a : M.Domain // M.mem a X} := by
-    obtain_dep ⟨a,ha⟩ := src.1.2.1
+    obtainₛ a from src.1.2.1
     exact ⟨⟨a,ha⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound,ρ.free⟩
   rw [← smem_formula_l I src ne _ η]
@@ -57,7 +57,7 @@ theoremₛ kh_cover_closed_model_l {X a R} (src : Smem_d I a X R) (tr)
 theoremₛ kh_cover_members_l {ω χ D T h x} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
     (wχ : M.mem ω χ) (hD : H_d I χ D) (cover : Kc_cover_d ω T h x) : M.mem T D ∧ M.mem h D := by
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
-  have inj : M.IsSetInjective I h := by chaseₛ [cover.2.2, fn]
+  chaseₛ [cover.2.2, fn] as inj : M.IsSetInjective I h
   have tD := (hD T).mpr (ZF.hmem_of_subset_l I Z lim cover.1 (fun _ h => h) wχ ⟨h,fn,inj⟩)
   exact ⟨tD,by balance [kq_function_hmem_l, ZF.h_ordinal_l]⟩
 
@@ -83,8 +83,8 @@ theoremₛ Kh_counted_in_d.fixed_l {ω X a R Y d S j x} (hw)
   obtain_dep ⟨T,tX,h,hX,cover⟩ := hc
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
   have inj : M.IsSetInjectionFromTo I h T ω := ⟨fn,fun a b i ai bi =>
-    cover.2.2.2 a (fn.input_mem_of_pairMember ai) b (fn.input_mem_of_pairMember bi) i
-      (fn.output_mem_of_pairMember ai) ai bi⟩
+    cover.2.2.2 a (by chaseₛ) b (by chaseₛ) i
+      (by chaseₛ) ai bi⟩
   obtain_dep ⟨_,fix,_⟩ := map.countable_fixed_l Z hw trX trY src dst wX tX cover.1 hX inj
   exact fix x cover.2.1
 
@@ -111,7 +111,7 @@ theoremₛ kh_cover_closed_move_l {ω X a R Y d S j D E} (hw trX trY src dst map
   let f := map.1.1
   let ρ := envₛ[L | ω, D]
   let σ := envₛ[N | ω, E]
-  let φ : Formula 1 2 := kh_cover_closed_m (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪⌜kh_cover_closed_m⌝ₚ(x, y)⟫
   have closed : φ.FreeClosed := kh_cover_closed_syntax_l _ _ rfl rfl
   exact (kh_cover_closed_model_l Z src trX ρ (.bound 0) (.bound 1)).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map φ closed ρ σ (Fin.cases ww fun _ => de)).trans
@@ -122,9 +122,9 @@ theoremₛ kh_small_counted_l {ω X a R Y e U j D₀ D₁ x}
     (hw trX trY src) (dst : Smem_d I e Y U) (iterate : Smap_d I ω a e X Y j)
     (wX) (dj : Rd_entry_d D₀ D₁ j) (closed : Kh_cover_closed_d X ω D₀) :
     Kh_counted_in_d D₁ ω x ↔ Kh_counted_in_d Y ω x := by
-  have wj := iterate.omega_l I Z hw trX trY src dst wX
+  haveₛ wj := iterate.omega_l via []
   have target := (kh_cover_closed_move_l Z hw trX trY src dst iterate wj dj).mp closed
-  have dY := iterate.1.1.output_mem_of_pairMember dj
+  chaseₛ as dY : M.mem D₁ Y
   constructor
   · rintro ⟨T,tD,h,hD,c⟩
     exact ⟨T,trY D₁ dY T tD,h,trY D₁ dY h hD,c⟩

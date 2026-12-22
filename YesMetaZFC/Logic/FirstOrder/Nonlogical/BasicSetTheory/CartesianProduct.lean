@@ -31,11 +31,11 @@ noncomputable abbrev cartesian_product_bound_term {bound free : SetContext}
   𝒫ₘ(power_set_binary_union_term left right)
 
 /-- `element` 是 `left` 与 `right` 中元素组成的规范有序对。 -/
-noncomputable def cartesian_product_member_condition {bound free : SetContext}
+noncomputable defₛ cartesian_product_member_condition {bound free}
     (left right element : SetTerm bound free) : SetFormula bound free :=
-  let leftCoordinate : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let leftCoordinate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let rightCoordinate : SetTerm bound
-      (SetSort.set :: SetSort.set :: free) := .fvar .here
+      (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   (((leftCoordinate.weakenFree SetSort.set ∈ₘ
         (left.weakenFree SetSort.set).weakenFree SetSort.set) ∧ₘ
       ((rightCoordinate ∈ₘ
@@ -46,9 +46,9 @@ noncomputable def cartesian_product_member_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- `product` 恰由母集中满足坐标条件的元素组成。 -/
-noncomputable def cartesian_product_spec {bound free : SetContext}
+noncomputable defₛ cartesian_product_spec {bound free}
     (left right product : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification product
     ((element ∈ₘ cartesian_product_bound_term
         (left.weakenFree SetSort.set)
@@ -58,9 +58,9 @@ noncomputable def cartesian_product_spec {bound free : SetContext}
         (right.weakenFree SetSort.set) element)
 
 /-- 对固定两个集合断言满足笛卡尔积规格的结果存在。 -/
-noncomputable def cartesian_product_exists {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let product : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ cartesian_product_exists ..
+    (left right) : SetFormula bound free :=
+  let product : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (cartesian_product_spec
       (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set) product)
@@ -69,7 +69,7 @@ noncomputable def cartesian_product_exists {bound free : SetContext}
 /-! ## 参数化分离实例与理论 -/
 
 /-- 以 `left`、`right` 为参数的笛卡尔积筛选谓词。 -/
-noncomputable def cartesian_product_predicate {free : SetContext}
+noncomputable defₛ cartesian_product_predicate {free}
     (left right : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -102,11 +102,11 @@ noncomputable def cartesian_product_definition_instance {bound free : SetContext
 noncomputable def cartesian_product_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (cartesian_product_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 在笛卡尔积存在理论上加入二元函数符号。 -/
@@ -164,7 +164,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
 /-- 笛卡尔积规格与任意新 free 参数槽的 weakening 严格交换。 -/
 @[simp] theoremₛ cartesian_product_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (left right product : SetTerm bound free) :
+    (left right product) :
     (cartesian_product_spec left right product).weakenFree introduced =
       cartesian_product_spec
         (left.weakenFree introduced)
@@ -201,7 +201,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
 
 /-- 参数化笛卡尔积谓词在规范 fresh 元素处恢复成员条件。 -/
 @[simp] theoremₛ cartesian_product_predicate_atNewest
-    {free} (left right : SetOpenTerm free) :
+    {free} (left right) :
     (cartesian_product_predicate left right).atNewest =
       cartesian_product_member_condition
         (left.weakenFree SetSort.set)
@@ -343,11 +343,11 @@ theoremₛ cartesian_product_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := cartesian_product_operator_theory) (Γ := Γ)
     (cartesian_product_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons candidate (.cons right (.cons left .nil)))
     (by exact Or.inl rfl)
@@ -375,7 +375,7 @@ theoremₛ cartesian_product_unique
       cartesian_product_spec left right first ⟶ₘ
         cartesian_product_spec left right second ⟶ₘ
           (first ≐ₘ second) := by
-  let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let element : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let condition : SetOpenFormula (SetSort.set :: free) :=
     (element ∈ₘ cartesian_product_bound_term
       (left.weakenFree SetSort.set)

@@ -59,7 +59,7 @@ theoremₛ il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     apply Classical.byContradiction
     intro ne
     obtain_dep ⟨p,c⟩ := pair x y
-    obtain_dep ⟨i,_,pi⟩ := fg.2.1 p ((square p).mpr ⟨x,dw x xD,y,dw y yD,c⟩)
+    chaseₛ [fg] at p as ⟨i,_,pi⟩
     obtain_dep ⟨iD,h⟩ := check x y p i xD yD ne c pi
     exact h.elim (fun ⟨ix,iy⟩ => iy ((same i iD).mp ix)) (fun ⟨iy,ix⟩ => ix ((same i iD).mpr iy))
 
@@ -121,8 +121,8 @@ theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
       (cp : KPair_d M p j x) (cq : KPair_d M q j y) (rb : Nr_tag_value_d A k f dt j b)
       (r₁ : Nr_tag_value_d A k f rt p d₁) (r₂ : Nr_tag_value_d A k f rt q d₂) :
       (b = one ∧ ¬ (d₁ = one ↔ d₂ = one)) ↔ M.mem j D ∧ Il_diff_d R x y j := by
-    rw [nr_bit_eq_l ext ref ff dom jw rb,
-      nr_edge_eq_l ext ref ff grid edge jw xw cp r₁,nr_edge_eq_l ext ref ff grid edge jw yw cq r₂]
+    rw [(fillₛ nr_bit_eq_l via []),
+      (fillₛ nr_edge_eq_l via [edge, cp]),(fillₛ nr_edge_eq_l via [edge, cq])]
     apply and_congr_right
     intro _
     refine ⟨fun no => ?_,fun diff eq => ?_⟩
@@ -141,9 +141,9 @@ theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
     obtain_dep ⟨s,cs⟩ := pair j y
     have qX := (grid.square_l q).mpr ⟨j,jw,x,xw,cq⟩
     have sX := (grid.square_l s).mpr ⟨j,jw,y,yw,cs⟩
-    obtain_dep ⟨b,i,ci,ib⟩ := nr_tag_value_exists_l pair iw ref ff (keyD j · jw)
-    obtain_dep ⟨e,l,cl,le⟩ := nr_tag_value_exists_l pair iw ref ff (keyR q · qX)
-    obtain_dep ⟨g,n,cn,ng⟩ := nr_tag_value_exists_l pair iw ref ff (keyR s · sX)
+    obtain_dep ⟨b,i,ci,ib⟩ := fillₛ nr_tag_value_exists_l via [(keyD j · jw)]
+    obtain_dep ⟨e,l,cl,le⟩ := fillₛ nr_tag_value_exists_l via [(keyR q · qX)]
+    obtain_dep ⟨g,n,cn,ng⟩ := fillₛ nr_tag_value_exists_l via [(keyR s · sX)]
     have rb : Nr_tag_value_d A k f dt j b := ⟨i,ci,ib⟩
     have re : Nr_tag_value_d A k f rt q e := ⟨l,cl,le⟩
     have rg : Nr_tag_value_d A k f rt s g := ⟨n,cn,ng⟩
@@ -153,8 +153,7 @@ theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
     let w : Fin 10 → M.Domain := fun m => (vals.get m).val
     exact (not_congr rule).mp ok ⟨w,fun m => (vals.get m).property,
       (guard w).mpr ⟨xw,yw,ne,cp,cq,cs,rfl,fun h => no ((check xw yw jw cq cs rb re rg).mp h)⟩,
-      fun m => Fin.cases ((dom x xw).mpr xD) (Fin.cases ((dom y yw).mpr yD) (Fin.cases ((col p pX j).mpr pj)
-        (Fin.cases rb (Fin.cases re (Fin.cases rg (fun m => Fin.elim0 m)))))) m⟩
+      by rowₛ [(dom x xw).mpr xD, (dom y yw).mpr yD, (col p pX j).mpr pj]⟩
   · apply (not_congr rule).mpr
     rintro ⟨w,_,h,read⟩
     obtain_dep ⟨xw,yw,ne,cp,cq,cs,yes,no⟩ := (guard w).mp h

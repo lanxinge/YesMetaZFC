@@ -28,7 +28,7 @@ theoremₛ sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s}
     (hω : M.IsOmega ω) (hi : M.mem i ω) (hn : M.mem n ω)
     (h₀ : M.mem c₀ X) (h₁ : M.mem c₁ X) (hs : M.IsSetFunctionFromTo I s n X) :
     ∃ t, Sc_code_d I ω X c₀ c₁ i s t := by
-  obtainₛ p, hp, constant := ⟪i ↦ c₀⟫ using I via h₀
+  obtainₛ p, hp, constant := ⟪i ↦ c₀⟫ using I
   obtain_dep ⟨j, q, hj, hq, j', i', ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
   have eq := ending.source.2.2.2.eq hZF.1 hq.2.1
   subst j'
@@ -126,9 +126,9 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
     · exact ⟨c₁, (Or.inl ⟨one, rfl⟩)⟩
     · by_cases code : ∃ i s, Sc_code_d I ω X c₀ c₁ i s t
       · obtain_dep ⟨i, s, code⟩ := code
-        obtain_dep ⟨p, hp⟩ := I.total i s
+        obtainₛ p from I.total i s
         have source := code.source_l I hS
-        obtain_dep ⟨x, _, edge⟩ := hK.2.2 p ((hD p).mpr ⟨i, source.1, s, source.2, hp⟩)
+        chaseₛ [hK, ((hD p).mpr ⟨i, source.1, s, source.2, hp⟩)] at p as ⟨x, _, edge⟩
         exact ⟨x, (Or.inr (Or.inl ⟨i, s, p, code, hp, edge⟩))⟩
       · exact ⟨c₀, (Or.inr (Or.inr ⟨one, code, rfl⟩))⟩
   case unique =>
@@ -153,9 +153,9 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
     intro t x _ hx
     rcases hx with ⟨_, rfl⟩ | ⟨_, _, p, _, _, edge⟩ | ⟨_, _, rfl⟩
     · exact h₁
-    · exact hK.output_mem_of_pairMember edge
+    · chaseₛ
     · exact h₀
-  exact ⟨G, hG, graph⟩
+  balance via []
 
 /-- 将真实可数规则族压成单一标量函数；不增加任何闭包或选择假设。 -/
 theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I G S X ∧
@@ -166,11 +166,11 @@ theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I 
     ⟨(Structure.IsSequenceOfLength.empty I hz).2.1,
       (Structure.IsSequenceOfLength.empty I hz).2.2, fun i hi => (hz i hi).elim⟩
   have hzS := (hS z).mpr ⟨z, hzω, empty X⟩
-  obtain_dep ⟨p, hp⟩ := I.total z z
-  obtain_dep ⟨c₀, h₀, _⟩ := hK.2.2 p ((hD p).mpr ⟨z, hzω, z, hzS, hp⟩)
+  obtainₛ p from I.total z z
+  chaseₛ [hK, ((hD p).mpr ⟨z, hzω, z, hzS, hp⟩)] at p as ⟨c₀, h₀, _⟩
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
   · obtain_dep ⟨c₁, h₁, ne⟩ := two
-    obtain_dep ⟨G, hG, graph⟩ := sc_function_exists_l I hZF hω hS hD hK hz h₀ h₁ ne.symm
+    obtain_dep ⟨G, hG, graph⟩ := fillₛ sc_function_exists_l via [ne.symm]
     refine ⟨G, hG, fun a sub closed => ?_⟩
     have noone : ¬ Fseq_end_d I ω z z c₀ := by
       rintro ⟨n, m, end'⟩
@@ -180,7 +180,7 @@ theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I 
       exact (code.nonempty_l I).elim (fun p hp => hz p hp)
     have h₀a : M.mem c₀ a := closed z z c₀ hzω (empty a)
       ((graph z c₀).mpr ⟨hzS, Or.inr (Or.inr ⟨noone, nocode, rfl⟩)⟩)
-    obtain_dep ⟨m, t, hm, ht, one⟩ := ZF.fseq_end_exists_l I hZF hω hzω (empty a) h₀a
+    obtain_dep ⟨m, t, hm, ht, one⟩ := fillₛ ZF.fseq_end_exists_l via [empty a]
     have up {F n} (fn : M.IsSetFunctionFromTo I F n a) : M.IsSetFunctionFromTo I F n X :=
       ⟨fn.1, fn.2.1, fun i hi => (fn.2.2 i hi).imp (fun x hx => ⟨sub x hx.1, hx.2⟩)⟩
     have h₁a : M.mem c₁ a := closed m t c₁ hm ht
@@ -196,7 +196,7 @@ theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I 
     refine ⟨G, hG, fun a _ closed => ?_⟩
     have h₀a := closed z z c₀ hzω (empty a) ((graph z c₀).mpr ⟨hzS, rfl⟩)
     rintro x ⟨_, _, _, q, _, _, _, _, edge⟩
-    exact (one x (hK.output_mem_of_pairMember edge)).symm ▸ h₀a
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_ScalarClosure

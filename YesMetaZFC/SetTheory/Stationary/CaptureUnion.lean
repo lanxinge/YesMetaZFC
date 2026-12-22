@@ -43,9 +43,9 @@ theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω
   have count := ZFC.cc_union_countable_l I hZFC hω fnA cc (by
     intro X hX
     obtain ⟨i,edge⟩ := (range X).mp hX
-    exact (rows i X edge).2)
+    balance [rows])
   obtain_dep ⟨o,_,ho⟩ := hω.1.1
-  obtain_dep ⟨X₀,_,first⟩ := fn.2.2 o ho
+  chaseₛ [fn] at o as ⟨X₀,_,first⟩
   obtain_dep ⟨c,R,d,S,model,_,_⟩ := (rows o X₀ first).1
   have stages : ∀ X, M.mem X A → ∃ d S, Ssub_d I c d H R X S ∧ Selem_d I ω c d := by
     intro X hX
@@ -56,10 +56,10 @@ theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω
   have directed : ∀ X W, M.mem X A → M.mem W A →
       ∃ T, M.mem T A ∧ M.MemberSubset X T ∧ M.MemberSubset W T := by
     intro X W hX hW
-    obtain ⟨i,hi⟩ := (range X).mp hX
-    obtain ⟨j,hj⟩ := (range W).mp hW
-    rcases (hω.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (fn.input_mem_of_pairMember hi)
-      j (fn.input_mem_of_pairMember hj) with eq | ij | ji
+    obtainₛ i from (range X).mp hX
+    obtainₛ j from (range W).mp hW
+    rcases (hω.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (by chaseₛ)
+      j (by chaseₛ) with eq | ij | ji
     · have eq := Z.1.eq_of_same_members i j eq
       subst j
       obtain rfl := fn.1.2 i X W hi hj

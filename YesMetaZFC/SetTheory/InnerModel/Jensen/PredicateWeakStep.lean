@@ -39,11 +39,11 @@ include Z oa lx og ord
 
 theoremₛ Ra_small_d.weak_step_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kx : M.mem κ X)
     (s : Ra_small_d k κ X B) : ∃ D, Ra_small_d k κ X D ∧ Ra_weak_step_d A X L B D := by
-  obtain_dep ⟨R,r,step⟩ := s.step_l Z oa lx kx hw lim
-  obtain_dep ⟨E,e,small⟩ := s.members_l Z oa lx og ord kx
-  obtain_dep ⟨V,v,box⟩ := s.boxes_l Z oa lx og ord kx hw
-  obtain_dep ⟨T,u,t⟩ := e.union_l Z oa lx kx hw lim v
-  obtain_dep ⟨D,q,d⟩ := r.union_l Z oa lx kx hw lim t
+  obtain_dep ⟨R,r,step⟩ := fillₛ s.step_l via []
+  obtain_dep ⟨E,e,small⟩ := fillₛ s.members_l via []
+  obtain_dep ⟨V,v,box⟩ := fillₛ s.boxes_l via []
+  obtain_dep ⟨T,u,t⟩ := fillₛ e.union_l via [v]
+  obtain_dep ⟨D,q,d⟩ := fillₛ r.union_l via [t]
   have rd y ry := (q y).mpr (.inl ((step y).mpr ry))
   refine ⟨D,d,fun y h => rd y (.inl h),fun y h => rd y (.inr (.inl h)),?_⟩
   rintro x xb y (cut | pick | b)
@@ -51,7 +51,7 @@ theoremₛ Ra_small_d.weak_step_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ
   · exact (q y).mpr (.inr ((u y).mpr (.inl ((small y).mpr ⟨x,xb,pick⟩))))
   · exact (q y).mpr (.inr ((u y).mpr (.inr ((box y).mpr ⟨x,xb,b⟩))))
 
-theoremₛ Ra_weak_step_d.condensation_l (hw : M.IsOmega ω) (hx : M.MemberSubset H X)
+theoremₛ Ra_weak_step_d.condensation_l (hw) (hx : M.MemberSubset H X)
     (h : Ra_weak_step_d A X L H H) : Ra_weak_d A H := by
   have wo := (ra_order_coherence_l K og ord).2.1
   have tr := ja_value_trans_l K lx

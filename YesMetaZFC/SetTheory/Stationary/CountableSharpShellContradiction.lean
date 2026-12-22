@@ -75,28 +75,28 @@ theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
     Gset_d.ground_global_l Z (preserves_zf_l O Z g).1 i ii ifull OQ
       (fun D hd => sub D (v_subset_mem_l I rankχ qV (fun q hq => (hd.1 q hq).1))) filter
   obtain_dep ⟨τ,_,ty⟩ := value_name_l Y
-  have lowK := ZF.v_mono_l I Z rankχ rankκ (reg.isCardinal.1.transitive.memberSubset χκ)
+  haveₛ lowK := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset χκ]
   have qK := lowK _ qV
   have tK := lowK _ tV
-  obtain_dep ⟨μ,hμ,qsize⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ qK
-  obtain_dep ⟨β,βκ,_,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ pK
+  obtain_dep ⟨μ,hμ,qsize⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rankκ, qK]
+  obtain_dep ⟨β,βκ,_,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rankκ, pK]
   obtainₛ a, incl := ⟪β ↪ κ⟫ using I via (reg.isCardinal.1.transitive.memberSubset βκ)
-  have psize := ZF.exists_compositionInjection Z I size incl
+  haveₛ psize := ZF.exists_compositionInjection via [Z]
   obtain_dep ⟨c,hc,k,ki,kf,kc,l,li,lf,base,n,s,hn,hs,top⟩ :=
     cr_shell_top_l CM hw height empty row ⟨reg.isCardinal,wκ⟩ p O OQ psize hμ qsize
       g gb i ii ifull ic ty within small
   have low j d (jd : Rd_entry_d j d η) : M.MemberSubset κ d := by
-    have oj := height.input_mem_of_pairMember jd
+    chaseₛ as oj : M.mem j ω
     by_cases e : j = o
     · subst j
       have eq := height.1.2 o κ d row jd
-      exact eq ▸ fun _ h => h
+      balance [eq]
     · have oj' := (hw.isOrdinal (ZF.modelsKP Z)).mem oj
       have ne : ∃ x, M.mem x j := by
         apply Classical.byContradiction
         intro hn
         exact e (Z.1.eq_of_same_members _ _ (fun a => ⟨fun ha => (hn ⟨a,ha⟩).elim,fun ha => (empty a ha).elim⟩))
-      have jo := oj'.empty_mem_of_nonempty (ZF.modelsKP Z) ne empty
+      haveₛ jo := oj'.empty_mem_of_nonempty via [ZF.modelsKP Z]
       exact ((lim.1.mem (bound j d jd)).transitive.memberSubset (seq.increasing o j κ d jo row jd))
   have inc i j a b (s : M.SuccessorOf j i) (ia : Rd_entry_d i a η) (jb : Rd_entry_d j b η) :=
     seq.increasing i j a b s.predecessor_mem ia jb
@@ -209,7 +209,7 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
   have χm := meas.1.1.transitive κ κm χ χκ
   have acχ := acc.inv χm
   have acχ' := (image_acc_iff_l π pf).mp (χeq.symm ▸ (image_acc_iff_l i ifull).mpr acχ)
-  have ord := image_ordinal_l i ii ifull Z.1 (internal_foundation_l O Z g) regχ.isCardinal.1
+  haveₛ ord := image_ordinal_l via [Z.1, internal_foundation_l O Z g, regχ.isCardinal.1]
   obtain ⟨U₀,rU₀⟩ := ZF.v_exists_l J ZE ord
   have rU₁ : V_d J (π χ') U₀ := χeq.symm ▸ rU₀
   have up := image_rank_member_l ZN ZE π pi pf acχ' uRank rU₁
@@ -239,7 +239,7 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
   have sm : Supp_d M Q S₀ := (image_supp_l (ZF.modelsKP Z) ZE.1 i ii ifull).mpr (by
     simpa only [qeq,seq'] using (image_supp_l (ZF.modelsKP ZN) ZE.1 π pi pf).mp supp')
   obtain_dep ⟨τS',R₀,V₀,F₀,edges,ev,edge⟩ := v'
-  obtain_dep ⟨edges',ev'⟩ := nv_eval_image_l ZN ZE π pi pf edges ev
+  obtain_dep ⟨edges',ev'⟩ := fillₛ nv_eval_image_l via []
   have edge' := (image_entry_iff_l π pi pf (KP.exists_pair (ZF.modelsKP ZN)) ZE.1 _ _ _).mp edge
   have vF : Nv_value_d (π h') (i S₀) (i τ) (π x') :=
     ⟨by simpa only [seq',τeq] using (image_member_l π pi pf).mpr τS',
@@ -293,17 +293,11 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
     have cl : φ.FreeClosed := by balance [lr_rel_closed_l, cr_query_force_closed_l, Eq.refl]
     have a₂ := (delta0_image_l i ii ifull (lr_rel_delta_l ..) ρ).mpr
       ((Formula.closed_env_l φ cl eq).mp a₁)
-    exact (lr_rel_decode_l I src.1 src.2 tr _ (cr_query_force_closed_l s) η ρ _ _ rfl
-      (fun j => Fin.cases rfl (Fin.cases rfl (Fin.cases wval.symm (Fin.cases aval.symm
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j)).mp a₂
+    exact (lr_rel_decode_l I src.1 src.2 tr _ (cr_query_force_closed_l s) η ρ _ _ rfl (by rowₛ)).mp a₂
   rcases sign with ⟨h,neg⟩ | ⟨h,pos⟩
-  · have yes : E.mem (π x') (π D') := known true (native true _ h (fun j => Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j))))))) j))
+  · have yes : E.mem (π x') (π D') := known true (native true _ h (by rowₛ))
     exact neg ((@image_member_l N E π pi pf x' D').mp yes)
-  · have no : ¬ E.mem (π x') (π D') := known false (native false _ h (fun j => Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j))))))) j))
+  · have no : ¬ E.mem (π x') (π D') := known false (native false _ h (by rowₛ))
     exact no ((@image_member_l N E π pi pf x' D').mpr pos)
 
 end YesMetaZFC.SetTheory.Stationary

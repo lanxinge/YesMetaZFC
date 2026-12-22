@@ -59,7 +59,7 @@ theoremₛ co_code_mem_l {v : Fin 3 → M.Domain} {r : M.Domain}
     (state : Co_state_d 𝕀 ω η T H v) (tuple : Rt_tuple_d v r) : M.mem r H := by
   obtain_dep ⟨hn,elementary,count,hw,_,_,ha,_⟩ := state
   have sub := elementary.subset_l 𝕀
-  have hX := ZFC.h_small_closed_l 𝕀 hZFC hω regular above hH sub above count
+  haveₛ hX := ZFC.h_small_closed_l via []
   have hnH := ZF.h_transitive_l 𝕀 Z₀ hH ω (sub _ hw) _ hn
   obtain_dep ⟨q,pair,t,tail,last⟩ := tuple
   exact ZFC.h_kpair_l hZFC hω regular above hH pair hnH
@@ -83,15 +83,15 @@ theoremₛ co_sequence_l
   obtain_dep ⟨E,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ ρ' (X := Q) (Y := Q) (by
     intro r hr
     obtain_dep ⟨v,tuple,state⟩ := (code r).mp hr
-    obtain_dep ⟨w,state',link⟩ := co_advance_l hZFC hω regular above hH fn table data increasing state
+    obtain_dep ⟨w,state',link⟩ := fillₛ co_advance_l via [state]
     obtain_dep ⟨s,tuple'⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) w
-    exact ⟨s,(code s).mpr ⟨w,tuple',state'⟩,(edge r s).mpr ⟨v,w,tuple,tuple',link⟩⟩)
+    balance via [])
   obtain ⟨r₀,tuple₀⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) v₀
   obtain_dep ⟨g,graph,zero,next⟩ := ZFC.iterate_l 𝕀 Z₀ hω step ((code r₀).mpr ⟨v₀,tuple₀,initial⟩)
   refine_pack ⟨Q,g,r₀,tuple₀,⟨graph,fun _ _ hr => (code _).mp (graph.output_mem_of_pairMember hr),?_,?_⟩,
     zero (v₀ 0) empty⟩
   · intro i j r s v w succ hr hs vr ws
-    obtain_dep ⟨v',w',vr',ws',link⟩ := (edge r s).mp (total r s (next i j r s succ hr hs))
+    obtain_dep ⟨v',w',vr',ws',link⟩ := (edge r s).mp (total r s (fillₛ next via []))
     obtain rfl := rt_tuple_inj_l vr' vr
     obtain rfl := rt_tuple_inj_l ws' ws
     exact link
@@ -139,14 +139,14 @@ theoremₛ Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
       exact ⟨w,ws,by balance [run.first]⟩
     · intro j hj ih k succ s hs
-      obtain_dep ⟨r,_,hr⟩ := run.function.2.2 j hj
+      chaseₛ [run.function] at j as ⟨r,_,hr⟩
       obtain_dep ⟨v,vr,index⟩ := ih r hr
       obtain_dep ⟨w,ws,_⟩ := run.state k s hs
-      have step := (run.link j k r s v w succ hr hs vr ws).1
+      have step := (fillₛ run.link via []).1
       change M.SuccessorOf (w 0) (v 0) at step
       rw [index] at step
       exact ⟨w,ws,step.eq hZF.1 succ⟩
-  obtain_dep ⟨w,wr,index⟩ := index i (run.function.input_mem_of_pairMember hr) r hr
+  obtain_dep ⟨w,wr,index⟩ := index i (by chaseₛ [run.function]) r hr
   exact rt_tuple_inj_l wr vr ▸ index
 
 private set_predicate Co_keep_d / co_keep_m (v:3 w:3) in M :=
@@ -155,7 +155,7 @@ private set_predicate Co_keep_d / co_keep_m (v:3 w:3) in M :=
 
 @[simp] private theoremₛ co_keep_closed_l {n} (v w : Fin 3 → Term n)
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (co_keep_m v w).FreeClosed := by
-  simp -implicitDefEqProofs [co_keep_m,Definitional.Formula.FreeClosed,hv,hw]
+  closedₛ [co_keep_m, hv, hw]
 
 theoremₛ Co_run_d.keep_l (hZF) {ω η T H g Q : M.Domain}
     (hω run) {i j r s : M.Domain}
@@ -182,8 +182,8 @@ theoremₛ Co_run_d.keep_l (hZF) {ω η T H g Q : M.Domain}
       φ.denote ρ r s := by
     obtain_dep ⟨v,vr,_⟩ := run.state i r hr
     obtain_dep ⟨w,ws,_⟩ := run.state j s hs
-    balance via [run.link i j r s v w succ hr hs vr ws, sat]
-  obtain_dep ⟨v',w',vr',ws',keep⟩ := (sat r s).mp (ZF.rel_chain_l I hZF φ ρ hω run.function trans step i j r s ij hr hs)
+    balance via [(fillₛ run.link via []), sat]
+  obtain_dep ⟨v',w',vr',ws',keep⟩ := (sat r s).mp (fillₛ ZF.rel_chain_l via [run.function, step])
   obtain rfl := rt_tuple_inj_l vr' vr
   obtain rfl := rt_tuple_inj_l ws' ws
   exact keep
@@ -218,7 +218,7 @@ theoremₛ Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q}
       exact (run.keep_l J Z hω ij hr hs vr ws).1)
   refine_pack ⟨A,Y,union,fun X => (range X).trans ?_,elem,count⟩
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨i,r,v,hr,vr,rfl⟩
     exact ⟨i,(entry i (v 1)).mpr ⟨r,hr,v,vr,rfl⟩⟩
 
@@ -232,14 +232,14 @@ theoremₛ Co_run_d.protect_l (hZF) {ω η T H g Q A Y}
   refine ⟨into,fun x hx => ⟨fun hY => ?_,into x⟩⟩
   obtain_dep ⟨X,hX,hxX⟩ := (union x).mp hY
   obtain_dep ⟨j,s,w,hs,ws,rfl⟩ := (read X).mp hX
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (run.function.input_mem_of_pairMember hr)
-    j (run.function.input_mem_of_pairMember hs) with eq | ij | ji
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (by chaseₛ [run.function])
+    j (by chaseₛ [run.function]) with eq | ij | ji
   · have eq := hZF.1.eq_of_same_members i j eq
     subst j
     obtain rfl := run.function.1.2 i r s hr hs
     exact rt_tuple_inj_l ws vr ▸ hxX
-  · exact ((run.keep_l I hZF hω ij hr hs vr ws).2.2 x hx).mp hxX
-  · exact (run.keep_l I hZF hω ji hs hr ws vr).1 x hxX
+  · exact ((fillₛ run.keep_l via []).2.2 x hx).mp hxX
+  · exact (fillₛ run.keep_l via []).1 x hxX
 
 /-- 整段冻结同时排除后来新增的旧塔任务，并保持其见证的全部支撑迹。 -/
 theoremₛ Co_run_d.capture_l (hZF) ..
@@ -247,18 +247,18 @@ theoremₛ Co_run_d.capture_l (hZF) ..
     {L i δ V D} (fn : M.IsSetFunctionFromTo I η ω L) (eδ : M.PairMember I i δ η)
     (rank : V_d I δ V) (hD : M.mem D Y) (subD : M.MemberSubset D V) (dense : Ct_predense_d I ω V D) :
     Ch_capture_d D Y := by
-  have hi := fn.input_mem_of_pairMember eδ
+  chaseₛ as hi : M.mem i ω
   obtain_dep ⟨j,succ,hj⟩ := hω.1.2 i hi
-  obtain_dep ⟨r,_,hr⟩ := run.function.2.2 i hi
-  obtain_dep ⟨s,_,hs⟩ := run.function.2.2 j hj
+  chaseₛ [run.function] at i as ⟨r,_,hr⟩
+  chaseₛ [run.function] at j as ⟨s,_,hs⟩
   obtain_dep ⟨v,vr,_⟩ := run.state i r hr
   obtain_dep ⟨w,ws,_⟩ := run.state j s hs
-  obtain_dep ⟨_,_,_,_,δ',V',eδ',rank',power,capture⟩ := run.link i j r s v w succ hr hs vr ws
+  obtain_dep ⟨_,_,_,_,δ',V',eδ',rank',power,capture⟩ := fillₛ run.link via []
   change M.PairMember I (v 0) δ' η at eδ'
   rw [run.index_l I hZF hω hr vr] at eδ'
   obtain rfl := fn.1.2 i δ' δ eδ' eδ
   obtain rfl := ZF.v_unique_l I hZF rank' rank
-  obtain_dep ⟨into,trace⟩ := run.protect_l I hZF hω union read hs ws
+  obtain_dep ⟨into,trace⟩ := fillₛ run.protect_l via [hs]
   obtain_dep ⟨b,hbD,hbX,t,ht,hit⟩ := capture D ((trace D ((power D).mpr subD)).mp hD) subD dense
   have vt := v_transitive_l I rank
   have low : ∀ z, M.mem z b → ∀ x, M.mem x z → M.mem x (w 2) := fun z hz x hx =>

@@ -58,7 +58,7 @@ theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
   obtain_dep ⟨a, d, oa, od, ad, lc, ly, cut⟩ := init
   obtain_dep ⟨u, ou, lu⟩ := st.level
   have ou' := (rt_ordinal_iff_l tr ne k u).mp ou
-  have lu' := lu.image_l e ei full
+  haveₛ lu' := lu.image_l via []
   have eq : d = u.val := by
     rcases KP.ordinal_trichotomy_l k od ou' with eq | lt | gt
     · exact eq
@@ -73,7 +73,7 @@ theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
   let v : N.Domain := ⟨a, ab⟩
   obtain_dep ⟨c, h⟩ := ja_value_exists_l L V v
   obtain_dep ⟨p, g⟩ := ra_cut_exists_l l V c
-  have lev := h.image_l e ei full
+  haveₛ lev := h.image_l via []
   have ce : c.val = C := ja_value_unique_l K lev lc
   have pc : Ra_cut_d V.val c.val p.val := g.image_l e ei full
   have pe : p.val = P := ra_cut_unique_l Z.1 pc (ce.symm ▸ cut)

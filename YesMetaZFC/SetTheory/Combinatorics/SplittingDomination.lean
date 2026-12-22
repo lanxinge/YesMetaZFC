@@ -20,8 +20,8 @@ private set_predicate Ev_split_color_d / ev_split_color_m (ω h A) in M using I 
 private theoremₛ ev_split_color_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.IsSetFunctionFromTo I h ω ω) :
     ∃ A, Ev_split_color_d I ω h A := by
   let z := ZFC.models_zf_l Z
-  obtain ⟨a, ha⟩ := ev_boundaries_l I Z hw hh
-  obtainₛ A, hA := ⟪x ∈ ω | Ev_color_at_d(ω, a, x)⟫ using I
+  obtainₛ a from ev_boundaries_l I Z hw hh
+  letₛ A := ⟪x ∈ ω | Ev_color_at_d(ω, a, x)⟫ using I
   exact ⟨A, a, ha, hA⟩
 
 /-- 支配 next_X 的函数所定的每个充分靠右的区间都遇到 X。 -/
@@ -36,16 +36,16 @@ private theoremₛ ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw)
   obtain ⟨k₀, k₀w, dominates⟩ := dom
   have interval n (nw : M.mem n ω) (kn : Ev_ord_le_d k₀ n) : ∃ x, M.mem x X ∧ M.mem n x ∧ Ev_block_at_d I a x n := by
     obtain ⟨j, nj, jw⟩ := hw.1.2 n nw
-    obtain ⟨u, uw, nu⟩ := ha.1.2.2 n nw
-    obtain ⟨v, vw, jv⟩ := ha.1.2.2 j jw
+    chaseₛ [ha.1] at n as ⟨u, uw, nu⟩
+    chaseₛ [ha.1] at j as ⟨v, vw, jv⟩
     have nu' := ev_boundaries_cofinal_l I h hw ha n u nu
     have notu : ¬ M.mem u k₀ := by
       intro uk
       have nk := ev_ord_le_lt_l (o.mem k₀w) nu' uk
       exact kn.elim (fun kn => KP.mem_irrefl_d K k₀ ((o.mem k₀w).transitive n nk k₀ kn))
         (fun e => KP.mem_irrefl_d K k₀ (e.symm ▸ nk))
-    obtain ⟨x, _, ux⟩ := next.2.2 u uw
-    obtain ⟨b, _, ub⟩ := hf.2.2 u uw
+    chaseₛ [next] at u as ⟨x, _, ux⟩
+    chaseₛ [hf] at u as ⟨b, _, ub⟩
     have hit := (nt u x).mp ux
     have bv := ha.2.2.2 n j u v nj nu jv u b (Or.inr rfl) ub
     exact ⟨x, hit.1, ev_ord_le_lt_l (o.mem (xw x hit.1)) nu' hit.2.1, j, u, v, nj, nu, jv,
@@ -75,7 +75,7 @@ private theoremₛ ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw)
     · exact ⟨⟨y, yy, ky, by balance [Iff.mpr, pick, gm_even_successor_l]⟩,
       x, xx, kx, fun hx => even ((pick xx bx).mp hx)⟩
   have avoidF {F} (hf : Finite_d I ω F) : ∃ k, M.mem k ω ∧ ∀ x, M.mem x ω → M.mem k x → ¬ M.mem x F := by
-    obtainₛ D, hD := ⟪z ∈ F | z ∈ ω⟫
+    letₛ D := ⟪z ∈ F | z ∈ ω⟫
     obtain ⟨k, kw, bound⟩ := (fe_fin_iff_bound_l I h hw (fun x hx => ((hD x).mp hx).2)).mp
       (ZF.finite_subset_l I h hf (fun x hx => ((hD x).mp hx).1))
     exact ⟨k, kw, fun x xw kx xf => KP.mem_irrefl_d K k ((o.mem kw).transitive x
@@ -100,20 +100,20 @@ theoremₛ ev_s_le_d_l (Z) {ω P N s d} (hw)
   have sat f A : φ.denote ρ f A ↔ Ev_split_color_d I ω f A := readₛ ev_split_color_sat_l I h.1 ..
   obtain ⟨_, g, hg, read⟩ := ZFC.collect_choice_l I Z φ ρ D (fun f hf =>
     (ev_split_color_l I Z hw ((hN f).mp (dom.1 f hf))).imp fun A ha => (sat f A).mpr ha)
-  obtainₛ S, hS := ⟪ranₛ(g)⟫
+  letₛ S := ⟪ranₛ(g)⟫
   have gs : M.IsSetFunctionFromTo I g D S := ⟨hg.1, hg.2.1, fun f hf =>
     (hg.2.2 f hf).imp fun A ha => ⟨(hS A).mpr ⟨f, ha.2⟩, ha.2⟩⟩
   have size := ZF.ordinal_image_bound_l I h dc.1 ds gs (fun A ha =>
-    ((hS A).mp ha).imp fun f fa => ⟨hg.input_mem_of_pairMember fa, fa⟩)
+    ((hS A).mp ha).imp fun f fa => ⟨by chaseₛ, fa⟩)
   have Ssplit : Sp_size_d I ω P d := by
     refine ⟨S, fun A ha => (hP A).mpr (by
       obtain ⟨f, fa⟩ := (hS A).mp ha
       obtain ⟨_, _, hc⟩ := (sat f A).mp (read f A fa)
-      exact fun x hx => ((hc x).mp hx).1), ?_, size⟩
+      balance via []), ?_, size⟩
     intro X xw xi
     obtain ⟨t, tf, next⟩ := bg_next_function_l I h hw xw xi
     obtain ⟨f, fd, tf'⟩ := dom.2 t ((hN t).mpr tf)
-    obtain ⟨A, ha, fa⟩ := gs.2.2 f fd
+    chaseₛ [gs] at f as ⟨A, ha, fa⟩
     exact ⟨A, ha, ev_color_splits_l I h hw ((sat f A).mp (read f A fa)) ((hN f).mp (dom.1 f fd)) xw tf next tf'⟩
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP h) sc.1 dc.1 with e | sd | ds
   · exact ZF.exists_inclusionInjection h I (e ▸ fun _ h => h)

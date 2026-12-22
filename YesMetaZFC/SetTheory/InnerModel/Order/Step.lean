@@ -13,16 +13,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_append_d (V R S x y : M.Domain) : Prop :=
+noncomputable defₛ Rw_append_d (V R S x y : M.Domain) : Prop :=
   (M.mem x V ∧ (¬ M.mem y V ∨ Rd_entry_d x y R)) ∨ (¬ M.mem x V ∧ ¬ M.mem y V ∧ Rd_entry_d x y S)
 noncomputable def rw_append_s : Delta0BinarySchema 3 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (.conj (.mem (.bound 1) (.bound 2))
+  code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2))
     (.disj (.neg (.mem .newest (.bound 2))) (rd_entry0_m (.bound 1) .newest (.bound 3))))
     (.conj (.neg (.mem (.bound 1) (.bound 2)))
       (.conj (.neg (.mem .newest (.bound 2))) (rd_entry0_m (.bound 1) .newest (.bound 4))))
   delta0 := deltaₛ .disj (.conj (.mem _ _) (.disj (.neg (.mem _ _)) (rd_entry0_delta_l ..)))
     (.conj (.neg (.mem _ _)) (.conj (.neg (.mem _ _)) (rd_entry0_delta_l ..)))
-theoremₛ rw_append_sat_l (hE : Extensional M) (ρ : Env M 3) (x y : M.Domain) :
+theoremₛ rw_append_sat_l (hE : Extensional M) (ρ : Env M 3) (x y) :
     rw_append_s.toBinarySchema.denote ρ x y ↔ Rw_append_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) x y := by
   simp only [schema_eval, rw_append_s, Rw_append_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE]; rfl
@@ -45,7 +45,7 @@ theoremₛ rw_append_old_l {V R S x y} (hy : M.mem y V) : Rw_append_d V R S x y 
 theoremₛ rw_append_exists_l (hKP : M.Models KP) (V R Y S : M.Domain) :
     ∃ W T, M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V R S) W T := by
   obtainₛ W, hw := ⟪V ∪ Y⟫
-  let ρ : Env M 3 := ⟨Fin.cases V (Fin.cases R (fun _ => S)), fun _ => V⟩
+  let ρ := envₛ[V, R, S]
   obtain_dep ⟨T, ht⟩ := rw_rel_exists_l hKP rw_append_s ρ W
   exact ⟨W, T, hw, fun p => (ht p).trans (exists_congr fun x => and_congr_right fun _ =>
     exists_congr fun y => and_congr_right fun _ => and_congr_right fun _ => rw_append_sat_l hKP.1 ρ x y)⟩
@@ -118,10 +118,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Rw_add_d (k : Rd_sym) (U R P V S W T : M.Domain) : Prop := ∃ Y Q,
+noncomputable defₛ Rw_add_d (k : Rd_sym) (U R P V S W T : M.Domain) : Prop := ∃ Y Q,
   Rw_image_d k U P Y ∧ Rw_rel_d (Rw_cmp_d k U R P) Y Q ∧ M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V S Q) W T
 
-theoremₛ rw_add_exists_l (hKP : M.Models KP) (k : Rd_sym) {U R P V S : M.Domain} (hp : Rw_domain_d U P) :
+theoremₛ rw_add_exists_l (hKP : M.Models KP) (k) {U R P V S : M.Domain} (hp : Rw_domain_d U P) :
     ∃ W T, Rw_add_d k U R P V S W T := by
   obtain_dep ⟨Y, hy⟩ := rw_image_exists_l hKP k hp
   obtain_dep ⟨Q, hq⟩ := rw_image_rel_exists_l hKP k U R P Y
@@ -135,7 +135,7 @@ theoremₛ rw_add_unique_l (hE : Extensional M) {k U R P V S W T W' T'}
   have he := hE.eq_of_same_members Y Y' (fun x => (hy x).trans (hy' x).symm); subst Y'
   have he := hq.unique_l hE hq'; subst Q'
   have he := hE.eq_of_same_members W W' (fun x => (hw x).trans (hw' x).symm); subst W'
-  exact ⟨rfl, ht.unique_l hE ht'⟩
+  balance [ht.unique_l]
 
 theoremₛ rw_add_mem_l .. (h) (x : M.Domain) :
     M.mem x W ↔ M.mem x V ∨ ∃ p, M.mem p P ∧ Rw_fun_d k U p x := by
@@ -145,7 +145,7 @@ theoremₛ rw_add_mem_l .. (h) (x : M.Domain) :
 theoremₛ rw_add_bound_l (hKP) .. (h) :
     ∀ x y, Rd_entry_d x y T → M.mem x W ∧ M.mem y W := by
   obtain_dep ⟨_, _, _, _, _, ht⟩ := h
-  exact fun x y h => ⟨((ht.entry_l hKP).mp h).1, ((ht.entry_l hKP).mp h).2.1⟩
+  balance [ht.entry_l]
 
 theoremₛ rw_add_correct_l (hKP) ..
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp)
@@ -154,11 +154,11 @@ theoremₛ rw_add_correct_l (hKP) ..
   obtain_dep ⟨Y, Q, hy, hq, hw, ht⟩ := h
   exact ⟨by balance [rw_append_wellorder_l, rw_image_wellorder_l] , rw_append_end_l hKP hw ht⟩
 
-noncomputable def Rw_fold_d (L : List Rd_sym) (U R P V S W T : M.Domain) : Prop := match L with
+noncomputable defₛ Rw_fold_d (L : List Rd_sym) (U R P V S W T) : Prop := match L with
   | [] => W = V ∧ T = S
   | k :: L => ∃ A Q, Rw_add_d k U R P V S A Q ∧ Rw_fold_d L U R P A Q W T
 
-theoremₛ rw_fold_exists_l (hKP) (L : List Rd_sym) {U R P} (hp) (V S : M.Domain) :
+theoremₛ rw_fold_exists_l (hKP L) {U R P} (hp V S) :
     ∃ W T, Rw_fold_d L U R P V S W T := by
   induction L generalizing V S with
   | nil => exact ⟨V, S, rfl, rfl⟩
@@ -190,7 +190,7 @@ theoremₛ rw_fold_mem_l {L U R P V S W T} (h x) :
       · exact Or.inr ⟨k, List.mem_cons_self .., hx⟩
       · exact Or.inr ⟨j, List.mem_cons_of_mem _ hj, hx⟩
     · rintro (hx | ⟨j, hj, hx⟩)
-      · exact Or.inl (Or.inl hx)
+      · balance [Or.inl]
       · rcases List.mem_cons.mp hj with rfl | hj
         · exact Or.inl (Or.inr hx)
         · exact Or.inr ⟨j, hj, hx⟩
@@ -203,11 +203,11 @@ theoremₛ rw_fold_correct_l (hKP) {L U R P V S W T}
   | nil => obtain ⟨rfl, rfl⟩ := h; exact ⟨hs, rw_end_refl_l hb⟩
   | cons k L ih =>
     obtain_dep ⟨A, Q, ha, h⟩ := h
-    have hA := rw_add_correct_l hKP hr hp hs ha
+    haveₛ hA := rw_add_correct_l via []
     obtain_dep ⟨hw, he⟩ := ih hA.1 (rw_add_bound_l hKP ha) h
     exact ⟨hw, rw_end_trans_l hA.2 he⟩
 
-noncomputable def Rw_step_d (U R V S : M.Domain) : Prop := ∃ P, Rw_domain_d U P ∧ Rw_fold_d rd_menu_l U R P U R V S
+noncomputable defₛ Rw_step_d (U R V S) : Prop := ∃ P, Rw_domain_d U P ∧ Rw_fold_d rd_menu_l U R P U R V S
 
 theoremₛ rw_fold_bounded_l {L} {U R P V S W T}
     (hb : Rw_bound_d V S) (h) : Rw_bound_d W T := by
@@ -216,7 +216,7 @@ theoremₛ rw_fold_bounded_l {L} {U R P V S W T}
   | cons k L ih =>
     obtain_dep ⟨A, Q, ⟨Y, Z, _, _, _, hq⟩, hf⟩ := h
     exact ih hq.bounded_l hf
-theoremₛ rw_step_exists_l (hKP) (U R : M.Domain) : ∃ V S, Rw_step_d U R V S := by
+theoremₛ rw_step_exists_l (hKP U R) : ∃ V S, Rw_step_d U R V S := by
   obtain_dep ⟨P, hp⟩ := rd_triples_exists_l hKP U U U
   obtain_dep ⟨V, S, hs⟩ := rw_fold_exists_l hKP rd_menu_l (R := R) hp U R
   exact ⟨V, S, P, hp, hs⟩
@@ -235,7 +235,7 @@ theoremₛ rw_step_carrier_l (hKP) {U R V S} (h) : Rd_step_d U V := by
   constructor
   · balance via []
   · rintro ⟨k, a, b, c, ha, hb, hc, hx⟩
-    obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total b c
+    obtainₛ q from (kp_pair_l hKP).total b c
     obtain_dep ⟨p, hp'⟩ := (kp_pair_l hKP).total a q
     have ht : Rd_triple_d p a b c := ⟨q, hq, hp'⟩
     exact_pack ⟨k, rd_menu_mem_l k, p, (hp p).mpr ⟨a, ha, b, hb, c, hc, ht⟩, a, ha, b, hb, c, hc, ht, hx⟩

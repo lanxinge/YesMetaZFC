@@ -29,7 +29,7 @@ theoremₛ Dj_iterate_d.readable_iff_l (lim : M.IsLimitOrdinal d) (ed : M.Member
   obtain_dep ⟨T,rank⟩ := ZF.v_exists_l I Z lim.1
   have small {u x} (ue : M.mem u η) (low : Ra_bounded_d u x) : M.mem x T := by
     obtainₛ Q,sq := ⟪u ×ₖ u⟫
-    have ut := ZF.v_ordinal_mem_l I Z rank (ed u ue)
+    haveₛ ut := ZF.v_ordinal_mem_l via [ed u ue]
     exact ((ra_bounded_iff_l sq).mp low).elim (v_subset_mem_l I rank ut)
       (v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim ut ut sq))
   have eq {u x} (ue : M.mem u η) (low : Ra_bounded_d u x) :=
@@ -78,8 +78,8 @@ theoremₛ Dj_mouse_hull_d.raw_wf_l {R a T N Ξ D E} (m : Dj_family_d k R η B a
   obtain_dep ⟨L,dom⟩ := dj_table_domain_exists_l Z η B Y
   obtainₛ r,cut := ⟪j ↾ L⟫ using I
   obtain_dep ⟨H,F,big⟩ := dj_gap_raw_l Z η Y Y r
-  have wf := g.prepared.mouse_wf_l C hw wm reg h ((h.limit_l Z hw g.image).mpr lim)
-    g.span.front g.first g.image sp nv move.station move.above run dom cut big
+  haveₛ wf := g.prepared.mouse_wf_l via
+    [h, (h.limit_l Z hw g.image).mpr lim, g.span.front, g.first, g.image, move.station, move.above]
   exact m.restrict_wf_l Z run.stage_l.level ty sub dom cut raw big wf
 
 theoremₛ Dj_mouse_hull_d.ordinary_l (low : M.MemberSubset η b) (known : Dj_readable_d η X B) :

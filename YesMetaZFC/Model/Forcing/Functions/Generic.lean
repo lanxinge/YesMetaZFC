@@ -41,17 +41,17 @@ theoremₛ generic_function_l {X Y b} (hb : U b)
     ∃ F : (E).Domain, (E).IsSetFunctionFromTo (kpair_interpretation_l E hEN hPN) F (e X) (e Y) ∧
       ∀ x y, Entry_d E x y F ↔ ∃ p, U p ∧ ∃ a c, Entry_d M a c p ∧ e a = x ∧ e c = y := by
   let J := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ P, hP := ⟪X × Y⟫ using J
+  letₛ P := ⟪X × Y⟫ using J
   obtain_dep ⟨S, hS, hs⟩ := check_image_l hZF (hU.proper b hb).1 P
   let φ : BinarySchema 1 := {
-    code := closedₛ .existsE (.conj (check_m (.bound 3) .newest (.bound 2)) (.mem .newest (.bound 1))) }
+    code := closedₛ set! (y t b) ⟪∃ x, ⌜check_m⌝ₚ(b, x, t) ∧ x ∈ y⟫ }
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   have hφ s p : φ.denote ρ s p ↔ ∃ a, Check_d M b a s ∧ M.mem a p := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, Formula.satisfies_mem_iff]
     rfl
   obtain_dep ⟨t, ht, _, hte⟩ := name_comp_l M hZF φ ρ B S hs
-  obtain_dep ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) ht
+  obtainₛ F from name_value_l (R := R) (z := z) (U := U) ht
   have hm (x : (E).Domain) : (E).mem x F ↔ ∃ p, U p ∧ ∃ a, M.mem a p ∧ e a = x := by
     constructor
     · intro hx

@@ -75,7 +75,7 @@ theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T�
     balance via [code, num_mem_l z.1]
   have fC : M.mem f C₀ := (flat.codes f).mpr (by
     obtain_dep ⟨l,G,k,_,hf,_,_,_⟩ := code
-    exact ⟨l,G,k,hf⟩)
+    balance via [])
   have ext := smem_ext_l I source.1 source.2 tr z.1
   have read (y : N.Domain) :
       St_pred_d (N := N₀) φ (fun _ => u) ps y ↔ Wt_eval_d I K a (St_realize_m I t) y.val := by
@@ -169,7 +169,7 @@ private theoremₛ st_value_app_l {ω c X R u C S T D K : M.Domain}
       (p : Fin n → N.Domain) (x : N.Domain),
       (∀ i, Wt_eval_d I K seed (St_realize_m I (t i)) (p i).val) →
       St_value_d φ (fun _ => d) p d x → Wt_eval_d I K seed (St_realize_m I (.app l n t)) x.val := by
-  obtain_dep ⟨⟨d,ψ,fc,l,raw⟩,arity,same⟩ := st_label_exists_l I z hw weak φ closed
+  obtain_dep ⟨⟨d,ψ,fc,l,raw⟩,arity,same⟩ := fillₛ st_label_exists_l via []
   change d = n at arity
   subst d
   change HEq ψ φ at same
@@ -178,8 +178,8 @@ private theoremₛ st_value_app_l {ω c X R u C S T D K : M.Domain}
   refine ⟨⟨n,φ,fc,l,a,i,li,code⟩,?_⟩
   intro seed t p x values value
   obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I (ZF.modelsKP z) (fun j => (p j).val)
-  obtain_dep ⟨k,hk⟩ := num_exists_l (ZF.modelsKP z) n
-  obtain_dep ⟨q,lq⟩ := (kp_pair_l (ZF.modelsKP z)).total l.val s
+  obtainₛ k from num_exists_l (ZF.modelsKP z) n
+  obtain_dep ⟨q,lq⟩ := I.total l.val s
   have hs := (weak.params s).mpr ⟨k,num_mem_l z.1 hw hk,seq.function_l I (ZF.modelsKP z) hk
     (fun j => (p j).property)⟩
   have hq := (weak.domain q).mpr ⟨l.val,l.property,s,hs,lq⟩
@@ -249,7 +249,7 @@ private theoremₛ st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : 
     ⟨fun ⟨y,hy⟩ => ⟨⟨y,hy.1⟩,(unique ⟨y,hy.1⟩).mp hy⟩,fun ⟨y,hy⟩ => ⟨y.val,(unique y).mpr hy⟩⟩
   intro y
   have same : y.val = B ↔ y = u := ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
-  exact or_congr (unique y) (and_congr (not_congr eu) same)
+  balance [or_congr, unique, and_congr, not_congr]
 
 /-- 一个固定的平坦公式算子在两侧可使用同一个嵌套项。标签与默认值节点在
     给定序数赋值前选定，随后所有参数图都按同一项计算。 -/
@@ -263,7 +263,7 @@ theoremₛ st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Na
       Wt_eval_d I K ρ (St_realize_m I (.app t (m+1) (Fin.lastCases (.app d 0 Fin.elim0) fun j => .gen (b j)))) x := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let u : N.Domain := ⟨B,weak.point⟩
-  obtain_dep ⟨φ,fc,read⟩ := st_wsk_template_l z hw source tr weak.point form hi nm kr
+  obtain_dep ⟨φ,fc,read⟩ := fillₛ st_wsk_template_l via [weak.point, form, nm]
   obtain_dep ⟨d,dval⟩ := st_value_app_l z hw source.1 weak (G := G) (φ := (.falsum : Formula 0 1)) True.intro
   obtain_dep ⟨t,tval⟩ := st_value_app_l z hw source.1 weak (G := G) fc
   refine ⟨d,t,?_⟩
@@ -278,7 +278,7 @@ theoremₛ st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Na
   · simpa only [w,Fin.lastCases_last] using v₀
   · simp only [Fin.lastCases_castSucc,St_realize_m,Wt_eval_d]
     change (w j.castSucc).val = ρ (b j)
-    exact congrArg Subtype.val (Fin.lastCases_castSucc (motive := fun _ => N.Domain) (last := u) (cast := p) j)
+    balance [congrArg, Fin.lastCases_castSucc]
 
 /-- 若实际参数长度和公式根行是标准数，则同一值已有标准项代表。
     反编译读取原真值表；新项的显式种子仍全部来自 B 与 L。 -/
@@ -292,10 +292,10 @@ theoremₛ bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F}
   let seed : G → M.Domain := bp_seed_l
   obtain_dep ⟨ht,a,i,l,s,la,ts,vx⟩ := (flat.values t x).mp tx
   obtain_dep ⟨l',hl,s',hs,ts'⟩ := (flat.domain t).mp ht
-  obtain_dep ⟨hl',hs'⟩ := (kp_pair_l (ZF.modelsKP z)).injective ts ts'
+  obtain_dep ⟨hl',hs'⟩ := I.injective ts ts'
   subst l' s'
   obtain_dep ⟨a',ha,i',hi,la'⟩ := (flat.labels l).mp hl
-  obtain_dep ⟨ha',hi'⟩ := (kp_pair_l (ZF.modelsKP z)).injective la la'
+  obtain_dep ⟨ha',hi'⟩ := I.injective la la'
   subst a' i'
   obtain_dep ⟨n,hn,fs⟩ := (flat.params s).mp hs
   obtain_dep ⟨m,nm⟩ := standard n hn
@@ -314,7 +314,7 @@ theoremₛ bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F}
   have eq : seed ∘ b = p := funext (fun j => (vb j).1)
   let args : Fin (m+1) → Wt_term_m G (St_label_m I ω T) := Fin.lastCases (.app d 0 Fin.elim0) (fun j => .gen (b j))
   refine ⟨⟨.app l' (m+1) args,?_⟩,v seed b (fun j => (vb j).1.symm ▸ flat.subset _ (hp j))
-    (flat.graph.output_mem_of_pairMember tx) (eq.symm ▸ seq) vx⟩
+    (by chaseₛ [flat.graph]) (eq.symm ▸ seq) vx⟩
   intro a ha
   obtain_dep ⟨l,hl,al⟩ := List.mem_flatten.mp (show a ∈ (List.ofFn fun i => (args i).ord_support).flatten from ha)
   obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hl

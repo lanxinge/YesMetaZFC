@@ -16,10 +16,10 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def Graph (𝒩 : Structure.{0,0,0,x} signature) (input output : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ Graph (𝒩 : Structure.{0,0,0,x} signature) (input output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectNumeralSyntax.rules) (node 𝒩 0 [input, output])
 
-noncomputable def next (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable defₛ next (𝒩 : Structure.{0,0,0,x} signature) (output) : 𝒩.Carrier .set :=
   node 𝒩 2 [numeral 𝒩 ObjectNumeralSyntax.successorSymbol, output]
 
 theoremₛ satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
@@ -97,7 +97,7 @@ theoremₛ cases_graph (h𝒩)
     exact Or.inr ⟨values 0, values 1, hNatural 0, hNatural 1, hParts.1, hParts.2,
       trace, hTrace, hPrevious, hClosed⟩
 
-theoremₛ successor_ne_zero (h𝒩) (input : 𝒩.Carrier .set) :
+theoremₛ successor_ne_zero (h𝒩 input) :
     suc 𝒩 input ≠ z 𝒩 := by
   intro h
   exact empty_spec h𝒩 input (h ▸ (successor_spec h𝒩 input input).mpr (Or.inr rfl))
@@ -122,9 +122,9 @@ theoremₛ successor_iff (h𝒩)
     rcases cases_graph h𝒩 ((omega_closed h𝒩).2 input hInput) hOutput h with h | h
     · exact False.elim (successor_ne_zero h𝒩 input h.1)
     · obtain_dep ⟨predecessor, previous, _, hp, hInputEq, hOutputEq, hPrevious⟩ := h
-      have hEq := successor_injective h𝒩 hInput hInputEq
+      haveₛ hEq := successor_injective via [hInputEq]
       subst predecessor
-      exact ⟨previous, hp, hPrevious, hOutputEq⟩
+      balance via []
   · rintro ⟨previous, hp, hPrevious, rfl⟩
     balance [successor]
 
@@ -134,11 +134,11 @@ theoremₛ agrees (h𝒩)
   let env : Env 𝒩 [] [.set,.set] := templateEnv (.cons input (.cons output .nil))
   let other : Env (canonical h𝒩) [] [.set,.set] := templateEnv (.cons input (.cons output .nil))
   have h := condition_agrees h𝒩 ObjectNumeralSyntax.rules env other
-    (IntrinsicQuotation.node 0 [.fvar .here, .fvar (.there .here)]) (by
+    (IntrinsicQuotation.node 0 [vₘ[.here] , vₘ[.there .here]]) (by
       simp only [node_eval, List.map_cons, List.map_nil, Term.eval]
       change node 𝒩 0 [input, output] = node (canonical h𝒩) 0 [input, output]
       exact node_agrees h𝒩 0 (by simp [hInput, hOutput]))
-  exact (satisfies env (.fvar .here) (.fvar (.there .here))).symm.trans
-    (h.trans (satisfies other (.fvar .here) (.fvar (.there .here))))
+  exact (satisfies env vₘ[.here] vₘ[.there .here]).symm.trans
+    (h.trans (satisfies other vₘ[.here] vₘ[.there .here]))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceNumeralSyntax

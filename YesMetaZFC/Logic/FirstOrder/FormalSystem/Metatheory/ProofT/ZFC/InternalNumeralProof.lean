@@ -37,8 +37,8 @@ theoremₛ exists_introduction (h𝒩 body) {input named proof : 𝒩.Carrier .s
   obtain_dep ⟨result, hResult, hDerives⟩ := ReducedProofLogicalConstruction.exists_introduction h𝒩
     hBody hNamed (formula_natural h𝒩 (fun _ => hNamed) body)
     ((syntax_satisfies _).mpr (original_wellFormed h𝒩 body.abstractFreeTop))
-    ((syntax_satisfies _).mpr (PureSourceNumeralSyntax.graph_closedTerm h𝒩 hInput hNamed hGraph))
-    ((syntax_satisfies _).mpr (instance_wellFormed h𝒩 body hInput hNamed hGraph))
+    ((syntax_satisfies _).mpr (fillₛ PureSourceNumeralSyntax.graph_closedTerm via []))
+    ((syntax_satisfies _).mpr (fillₛ instance_wellFormed via [body]))
     (unary_point h𝒩 body hNamed) hProof hDerives
   refine ⟨result, hResult, (codeProof_quotation _ _).mp ?_⟩
   rw [← original_quote]

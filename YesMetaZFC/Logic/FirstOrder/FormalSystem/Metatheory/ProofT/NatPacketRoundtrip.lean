@@ -3,9 +3,9 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacket
 /-! # 版本一自然数传输格式的往返定理 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket
 
-noncomputable def packBytes (bytes : List Nat) : Nat := bytes.foldr (fun byte rest => byte + 256 * rest) 1
+noncomputable defₛ packBytes (bytes : List Nat) : Nat := bytes.foldr (fun byte rest => byte + 256 * rest) 1
 
-theoremₛ packBytes_pos (bytes : List Nat) : 0 < packBytes bytes := by
+theoremₛ packBytes_pos (bytes) : 0 < packBytes bytes := by
   induction bytes with
   | nil => decide
   | cons byte tail ih => simp only [packBytes, List.foldr_cons] at *; omega

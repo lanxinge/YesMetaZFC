@@ -61,14 +61,14 @@ include e
 theoremₛ fn_l (ve : M.mem v η) (fn : Fn0_d v W f) (fu : Rd_entry_d f u g) : Fn0_d v W u := by
   transferₛ from fn via e.delta using [e.low v ve,e.carrier,fu,fn0_delta_l] reading fn0_sat_l
 
-theoremₛ row_l {i} (ie : M.mem i η) (fu : Rd_entry_d f u g)
+theoremₛ row_l {i} (ie : M.mem i η) (fu)
     (xy : Rd_entry_d x y g) : Rd_entry_d i x f ↔ Rd_entry_d i y u := by
   transferₛ via e.delta using [e.low i ie,xy,fu,rd_entry0_delta_l] reading rd_entry0_sat_l
 
-theoremₛ point_l {i} (ie : M.mem i η) (fn : Fn0_d v W f) (un : Fn0_d v W u)
-    (fu : Rd_entry_d f u g) (ix : Rd_entry_d i x f) (iy : Rd_entry_d i y u) : Rd_entry_d x y g := by
-  obtain_dep ⟨z,_,xz⟩ := e.inject.1.2.2 x (e.sub x (fn.bound_l ix).2)
-  exact (fn0_function_l k un).1.2 i z y ((e.row_l Z ie fu xz).mp ix) iy ▸ xz
+theoremₛ point_l .. (ie fn) (un : Fn0_d v W u)
+    (fu) (ix : Rd_entry_d i x f) (iy : Rd_entry_d i y u) : Rd_entry_d x y g := by
+  chaseₛ [e.inject, (e.sub x (fn.bound_l ix).2)] at x as ⟨z,_,xz⟩
+  balance [fn0_function_l, e.row_l]
 
 /-- 正向已经足以证明商上作用单值，反向的单射性随后由 Łoś 给出。 -/
 theoremₛ test_l (oe : M.IsOrdinal η) {p q s t : Rep}
@@ -83,7 +83,7 @@ theoremₛ test_l (oe : M.IsOrdinal η) {p q s t : Rep}
   obtain_dep ⟨y,_,xy⟩ := e.inject.1.2.2 x (e.sub x (p.graph.bound_l ix).2)
   exact ⟨y,y,(e.row_l Z ie ps xy).mp ix,(e.row_l Z le qt' xy).mp lx,rfl⟩
 
-theoremₛ quotient_l (t : Dj_collapse_m k R η L a W N j Ξ) :
+theoremₛ quotient_l (t) :
     ∃ b, Dj_shift_quot_d η W Ξ j t.F t.B t.U g b := by
   let U := t.U
   let F := t.F
@@ -97,7 +97,7 @@ theoremₛ quotient_l (t : Dj_collapse_m k R η L a W N j Ξ) :
   · intro p pb
     obtain_dep ⟨x,y,tag⟩ := rel.1 p pb
     obtain ⟨xu,yu⟩ := rel.2 x y ⟨p,tag,pb⟩
-    exact ⟨x,xu,y,yu,tag⟩
+    balance via []
   · intro x xu
     obtain_dep ⟨s,f,fw,fx⟩ := t.onto_l Z xu
     obtain ⟨fn,fa⟩ := (s.win.pool f).mp fw

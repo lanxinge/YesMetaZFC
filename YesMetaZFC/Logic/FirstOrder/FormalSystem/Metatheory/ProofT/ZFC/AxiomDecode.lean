@@ -9,13 +9,13 @@ set_option autoImplicit false
 
 namespace ProjectDecode
 /-- schema 项只允许作用域内的束缚变量；自由变量不满足 schema 的闭性要求。 -/
-noncomputable def term (depth : Nat) : Tree → Option (Project.Term depth)
+noncomputable defₛ term (depth : Nat) : Tree → Option (Project.Term depth)
   | .node 0 [indexTree] => do
       let index ← scalar indexTree
       if h : index < depth then some (.bound ⟨index, h⟩) else none
   | _ => none
 
-noncomputable def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 1 depth) :=
+noncomputable defₛ formula (depth) (tree : Tree) : Option (Project.Formula 1 depth) :=
   match tree with
   | .node 0 xs => do
     let [] := xs | none
@@ -56,11 +56,11 @@ noncomputable def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 
   | _ => none
 termination_by structural tree
 
-noncomputable def unarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.UnarySchema parameterCount) := do
+noncomputable defₛ unarySchema (parameterCount : Nat) (tree) : Option (Project.UnarySchema parameterCount) := do
   let body ← formula (parameterCount + 1) tree
   if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 
-noncomputable def binarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.BinarySchema parameterCount) := do
+noncomputable defₛ binarySchema (parameterCount tree) : Option (Project.BinarySchema parameterCount) := do
   let body ← formula (parameterCount + 2) tree
   if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 end ProjectDecode

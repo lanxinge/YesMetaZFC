@@ -40,7 +40,7 @@ theoremₛ term_embedBoundClosed (node) (values : Nat → α)
   exact term_mapped node values values VariableSubstitution.empty VariableSubstitution.freeId
     (by intro sort entry; cases entry) (fun _ => rfl) input
 
-private theoremₛ boundLift_id_code (node : Nat → List α → α) (values : Nat → α) (bound free : SetContext) :
+private theoremₛ boundLift_id_code (node values) (bound free : SetContext) :
     ∀ depth {sort} (entry : Variable (ProofT.SyntaxTransform.extend bound depth) sort),
       term node values (ProofT.SyntaxTransform.boundLift
         (VariableSubstitution.boundId : VariableSubstitution signature bound bound free) depth entry) =
@@ -63,11 +63,11 @@ theoremₛ formula_mapped_of_depth (node source target)
   | .falsum | .truth => rfl
   | .rel symbol args =>
     exact congrArg (fun fields => node 2 (node symbol.ctorIdx [] :: fields))
-      (arguments_mapped node source target _ _ (hb depth) (hf depth) args)
+      (fillₛ arguments_mapped .. (hb depth) (hf depth) args)
   | .equal left right =>
     exact congr (congrArg (fun a b => node 3 [a, b])
-        (term_mapped node source target _ _ (hb depth) (hf depth) left))
-      (term_mapped node source target _ _ (hb depth) (hf depth) right)
+        (fillₛ term_mapped .. (hb depth) (hf depth) left))
+      (fillₛ term_mapped .. (hb depth) (hf depth) right)
   | .neg body =>
     exact congrArg (fun code => node 4 [code])
       (formula_mapped_of_depth node source target b f hb hf depth body)

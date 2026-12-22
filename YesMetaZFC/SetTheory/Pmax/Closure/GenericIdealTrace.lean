@@ -45,7 +45,7 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
                   Cl_hsmall_d P.kpD P.k a ∧ ∃ T Q F H u Y,
                     Co_generic_root_d W ZE j G A P T Q F H u Y ∧ Rd_entry_d (j a.val) x u := by
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,value⟩ :=
-    co_pmax_name_run_value_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_name_run_value_lr_l via [])
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
@@ -90,21 +90,21 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
       (root : Co_generic_root_d W ZE j G A P T Q F H u Y)
       (bx : Rd_entry_d b x u) (by' : Rd_entry_d b y u) : x = y := by
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
-    have src := image_smem_l j ji jf (ZF.modelsKP W) (ZF.modelsKP ZE) P.src
+    haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
     exact (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.1.2 b x y bx by'
   have trace {p} (gp : G p) (P : Co_pmax_condition_d W w k z₀ p) {T Q F H u Y}
       (root : Co_generic_root_d W ZE j G A P T Q F H u Y) :
       ∃ J, Rd_entry_d (j P.J.val) J u ∧ Co_ns_trace0_d J Y NS := by
     obtain_dep ⟨J,ju,forward,_⟩ := club P root
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,_,cone,_,zu,_⟩ := root.terminal
-    have src := image_smem_l j ji jf (ZF.modelsKP W) (ZF.modelsKP ZE) P.src
+    haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
     have jY := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.output_mem_of_pairMember ju
     refine ⟨J,ju,co_ns_trace0_iff_l.mpr (fun V => ⟨fun vJ => ⟨tr J jY V vJ,(ns V).mpr (forward V vJ)⟩,?_⟩)⟩
     rintro ⟨vY,vNS⟩
     obtain_dep ⟨sub,C,cClub,apart⟩ := (ns V).mp vNS
     obtain_dep ⟨q,b,gq,Q,_,T₁,Q₁,F₁,H₁,u₁,Y₁,hq,bc⟩ := values C cClub.1.1
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone₁,_,zu₁,_⟩ := hq.terminal
-    have src₁ := image_smem_l j ji jf (ZF.modelsKP W) (ZF.modelsKP ZE) Q.src
+    haveₛ src₁ := image_smem_l via [ZF.modelsKP ZE, Q.src]
     have cY := (cone₁.elementary _ _ _ _ _ zu₁ hq.history.first src₁.1).1.1.output_mem_of_pairMember bc
     -- 两条根历史在同一个严格加强处合并。闭无界见证随第二个末载体进入该行。
     obtain_dep ⟨r,gr,S,pr,qr⟩ := root.directed p q gp gq P Q
@@ -122,7 +122,7 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
     · intro vNS
       obtain_dep ⟨p,_,gp,P,_,T,Q,F,H,u,Y,root,bv⟩ := values V ((ns V).mp vNS).1
       obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
-      have src := image_smem_l j ji jf (ZF.modelsKP W) (ZF.modelsKP ZE) P.src
+      haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
       have vY := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.output_mem_of_pairMember bv
       obtain_dep ⟨J,ju,h⟩ := trace gp P root
       exact_pack ⟨p,gp,P,T,Q,F,H,u,Y,J,root,ju,(co_ns_trace0_iff_l.mp h V).mpr ⟨vY,vNS⟩⟩
@@ -130,14 +130,14 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
       obtain_dep ⟨L,l,forward,_⟩ := club P root
       exact (ns V).mpr (forward V ((unique P root ju l) ▸ vJ))
   · let I' := kp_pair_l (ZF.modelsKP ZE)
-    obtain ⟨μ,hμ⟩ := ZF.exists_hartogsNumber ZE I' (j k)
+    obtainₛ μ from ZF.exists_hartogsNumber ZE I' (j k)
     refine ⟨μ,hμ,fun x hx => ?_⟩
     obtain_dep ⟨T,δ,tc,δμ,f,inj⟩ := hx
-    obtain_dep ⟨g,hg⟩ := (hμ.2 δ (hμ.1.mem δμ)).mp δμ
+    obtainₛ g from (hμ.2 δ (hμ.1.mem δμ)).mp δμ
     have small : Cl_hsmall_d (ZF.modelsKP ZE) (j k) x :=
       ⟨T,tc,ZF.exists_compositionInjection ZE I' inj hg⟩
     have empty (t : E.Domain) : ¬ E.mem t (j z₀) := fun h => ((jf z₀ t).mp h).elim (fun a ha => zeroN a ha.1)
-    obtain_dep ⟨b,L,η,C,D,R,r,V,f,sub,sq,read,iso,rx,tc⟩ := cl_hsmall_encode_l ZE ow ok empty small
+    obtain_dep ⟨b,L,η,C,D,R,r,V,f,sub,sq,read,iso,rx,tc⟩ := fillₛ cl_hsmall_encode_l via []
     obtain_dep ⟨p,b₀,gp,P,bD,T,Q,F,H,u,Y,root,bu⟩ := values b sub
     balance via [root.hsmall_value_l W ZE j ji jf nw ow zeroN P bD bu sq read iso rx tc]
 

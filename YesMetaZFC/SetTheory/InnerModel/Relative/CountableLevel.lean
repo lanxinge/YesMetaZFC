@@ -16,8 +16,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
     (unique : ∀ y, ψ.schema.denote (ja_env_l S) α y → D = y) : M.CardinalLessOrEqual I D ω := by
   obtain_dep ⟨t,cert⟩ := (S1_binary.sat_l ψ (ja_env_l S) α D).mp lev
   let v : Fin 4 → M.Domain := fun i => [t,D,α,S].get i
-  have slots : ((((ja_env_l S).push α).push D).push t).bound = v :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))
+  have slots : ((((ja_env_l S).push α).push D).push t).bound = v := by rowₛ
   have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.code.erase :=
     (Formula.closed_env_l _ ψ.matrix.code.closed slots).mp
       ((UnarySchema.denote_iff ψ.matrix.toUnarySchema _ t).mp cert)
@@ -32,8 +31,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
           (fun h => .inr (oα.transitive x h y hy)))
       · exact (hU y).mpr (.inl hy)
     · exact (hU y).mpr (.inr hy)
-  have cnt := ZF.countable_insert_l I Z hw
-    (ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca hU) hP) add'
+  haveₛ cnt := ZF.countable_insert_l via [Z, ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca hU) hP]
   obtain_dep ⟨F,_,fv⟩ := ZF.finite_params_l I Z hw v
   obtainₛ p, pair := ⟪{A, F}⟫
   obtain_dep ⟨ν,V,rank,pV⟩ := ZF.v_cover_l I Z p
@@ -45,7 +43,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
     (tr A aV) v vV
   have hα : w 2 = α := fixed 2 ((add' α).mpr (.inr rfl))
   have hS : w 3 = S := fixed 3 ((add' S).mpr (.inl ((hP S).mpr (.inr rfl))))
-  have mat := (compare ψ.matrix.code.erase ψ.matrix.code.closed ψ.matrix.delta0).mpr old
+  have mat := (fillₛ compare .. ψ.matrix.code.closed ψ.matrix.delta0).mpr old
   have env : w = ((((ja_env_l S).push α).push (w 1)).push (w 0)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases hα (Fin.cases hS (fun j => Fin.elim0 j)))) i
@@ -54,7 +52,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
       ((Formula.closed_env_l _ ψ.matrix.code.closed env).mp mat)⟩
   have eq := unique (w 1) stage
   have sub : M.MemberSubset D B := trB D (eq.symm ▸ inside 1)
-  obtainₛ f, ff := ⟪D ↪ B⟫ using I via sub
+  obtainₛ f, ff := ⟪D ↪ B⟫ using I
   balance [ZF.exists_compositionInjection Z] via [small]
 
 /-- 传递种子和层号逐点固定。只搬运决定相对层的有界递归证书，输出的唯一性

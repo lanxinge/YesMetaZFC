@@ -17,10 +17,10 @@ theoremₛ Spred_s0map_d.pred_l (k : M.Models KP) {c X A R d Y B S j a b}
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (ab : Rd_entry_d a b j) :
     M.mem a A ↔ M.mem b B := by
   let I := kp_pair_l k
-  let x : {u // M.mem u X} := ⟨a,f.inject.1.input_mem_of_pairMember ab⟩
-  let y : {u // M.mem u Y} := ⟨b,f.inject.1.output_mem_of_pairMember ab⟩
+  let x : {u // M.mem u X} := ⟨a,by chaseₛ⟩
+  let y : {u // M.mem u Y} := ⟨b,by chaseₛ⟩
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => y,fun _ => y⟩
-  let p : Formula 1 1 := .mem .newest .newest
+  let p := class! ⟪x | x ∈ x⟫
   have h := f.source p ⟨rfl,rfl⟩ (.predicate _) envₛ[x] η (fun _ => ab)
   simp only [p,Formula.satisfies_mem_iff] at h
   exact (spred_read_l I k sx a a).1.symm.trans (h.trans (spred_read_l I k sy b b).1)
@@ -29,14 +29,14 @@ theoremₛ Spred_s0map_d.mem_l (k) {c X A R d Y B S j a b x y}
     (sx sy f)
     (ax : Rd_entry_d a x j) (by' : Rd_entry_d b y j) : M.mem a b ↔ M.mem x y := by
   let I := kp_pair_l k
-  let a' : {u // M.mem u X} := ⟨a,f.inject.1.input_mem_of_pairMember ax⟩
-  let b' : {u // M.mem u X} := ⟨b,f.inject.1.input_mem_of_pairMember by'⟩
-  let x' : {u // M.mem u Y} := ⟨x,f.inject.1.output_mem_of_pairMember ax⟩
-  let y' : {u // M.mem u Y} := ⟨y,f.inject.1.output_mem_of_pairMember by'⟩
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 := ⟨Fin.cases a' (fun _ => b'),fun _ => a'⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 := ⟨Fin.cases x' (fun _ => y'),fun _ => x'⟩
+  let a' : {u // M.mem u X} := ⟨a,by chaseₛ⟩
+  let b' : {u // M.mem u X} := ⟨b,by chaseₛ⟩
+  let x' : {u // M.mem u Y} := ⟨x,by chaseₛ⟩
+  let y' : {u // M.mem u Y} := ⟨y,by chaseₛ⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | a', b']
+  let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | x', y']
   exact (pr_mem_sat_l I k sx ρ (.bound 0) (.bound 1)).symm.trans ((f.source _
-    (pr_mem_closed_l _ _ rfl rfl) (.member ..) ρ η (Fin.cases ax (fun _ => by'))).trans
+    (pr_mem_closed_l _ _ rfl rfl) (.member ..) ρ η (by rowₛ)).trans
       (pr_mem_sat_l I k sy η (.bound 0) (.bound 1)))
 
 theoremₛ Spred_s0map_d.kpair_l (k) {c X A R d Y B S j a b p a' b' p'}
@@ -60,11 +60,11 @@ theoremₛ Spred_s0map_d.kpair_preimage_l (k) {c X A R d Y B S j p p' a b}
   obtain_dep ⟨t,tp,bt⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
   have law := f.base_l _ k sx sy tx ty dφ cφ (ρ p) (ρ p') (fun _ => pp)
   obtain_dep ⟨s₀,s₀p,x,xs,t₀,t₀p,y,yt,pair⟩ := (read p).mp (law.mpr ((read p').mpr ⟨s,sp,a,as,t,tp,b,bt,ab⟩))
-  have mem := pair.mem_l M tx (f.inject.1.input_mem_of_pairMember pp)
-  obtain_dep ⟨x',_,xx⟩ := f.inject.1.2.2 x mem.1
-  obtain_dep ⟨y',_,yy⟩ := f.inject.1.2.2 y mem.2
+  have mem := pair.mem_l M tx (by chaseₛ)
+  chaseₛ [f.inject] at x as ⟨x',_,xx⟩
+  chaseₛ [f.inject] at y as ⟨y',_,yy⟩
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ((f.kpair_l k sx sy tx ty xx yy pp).mp pair) ab
-  exact ⟨x,y,xx,yy,pair⟩
+  balance via []
 
 theoremₛ Spred_s0map_d.ordinal_l (k) {c X A R d Y B S j a b}
     (sx sy f tx ty ab) : M.IsOrdinal a ↔ M.IsOrdinal b := by transferₛ via f
@@ -85,11 +85,11 @@ theoremₛ Spred_s0map_d.range_collapse_l (Z : M.Models ZF) {c X A R d Y B S j}
   obtainₛ D, ran := ⟪ranₛ(j)⟫ via f.inject.1
   have bij : M.IsSetBijectionFromTo I j X D :=
     ⟨⟨⟨f.inject.1.1,f.inject.1.2.1,fun x hx => (f.inject.1.2.2 x hx).imp fun y hy => ⟨(ran y).mpr ⟨x,hy.2⟩,hy.2⟩⟩,
-      f.inject.2⟩,fun y hy => ((ran y).mp hy).imp fun x xy => ⟨f.inject.1.input_mem_of_pairMember xy,xy⟩⟩
-  obtainₛ F, inv, graph := ⟪invₛ(j)⟫ via bij
+      f.inject.2⟩,fun y hy => ((ran y).mp hy).imp fun x xy => ⟨by chaseₛ,xy⟩⟩
+  obtainₛ F, inv, graph := ⟪invₛ(j)⟫
   refine ⟨D,F,ran,⟨⟨fn0_of_function_l k inv.1.1,fun y hy => (inv.2 y hy).imp fun _ => And.right,?_⟩,inv.1.2⟩,
     fun x y => graph y x⟩
-  exact fun a b x y ax by' => (f.mem_l k sx sy ((graph a x).mp ax) ((graph b y).mp by')).symm
+  balance [f.mem_l]
 
 /-- 固定的原生公式在变量赋值沿实际 Σ₁ 图取像后保持真值。 -/
 theoremₛ Spred_s1map_d.native_truth_l (Z)

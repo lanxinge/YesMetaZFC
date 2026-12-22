@@ -70,7 +70,7 @@ end
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hE : E.freeSupport = []) (hP : P.freeSupport = []) (hQ : Q.freeSupport = []) :
     (tg_tables_m ω e δ E P Q).FreeClosed := by
-  simp -implicitDefEqProofs [tg_tables_m, Definitional.Formula.FreeClosed, hw, he, hd, hE, hP, hQ]
+  closedₛ [tg_tables_m, hw, he, hd, hE, hP, hQ]
 
 theoremₛ Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p} {X}
     (setup : Tg_setup_d hZFC p X) {d} (ρ : Env M d) (ω e δ E P Q)
@@ -142,10 +142,10 @@ set_predicate Tg_rules_fields_d / tg_rules_fields_m (p:12 X F L J) in M
 
 end
 
-noncomputable def tg_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
+noncomputable defₛ tg_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
   tg_rules_fields_m p.values_l X F L J
 
-@[simp] theoremₛ tg_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
+@[simp] theoremₛ tg_rules_closed_l .. (p X F L J)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hF : F.freeSupport = [])
     (hL : L.freeSupport = []) (hJ : J.freeSupport = []) : (tg_rules_m p X F L J).FreeClosed := by
   simp -implicitDefEqProofs [tg_rules_m, p.values_closed_l hp, hX, hF, hL, hJ]

@@ -45,7 +45,7 @@ theoremₛ dj_lower_generated_l {ω x} (hw)
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l l) z a
   obtain_dep ⟨γ, cg, f, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) base T
   have og := (KP.kp_ord_image_l l k e ei full).mp cg.1
-  have out := KP.kp_bijection_image_l l k e ei full bij
+  haveₛ out := KP.kp_bijection_image_l via [k, ei]
   have tr := (tc.image_l (ZF.models_kpi_l z) (ZF.models_kpi_l Z) e ei full).1
   obtain_dep ⟨d, Y, W, m, _, sub⟩ := dj_lower_enum_mouse_l Z hw it f.property og tr out
   obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d Y W

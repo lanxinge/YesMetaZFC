@@ -57,13 +57,13 @@ theoremₛ Ra_grade_d.s1_l {a m F r b E} (ha : Ss1_formula_d I ω a m F r)
     ∃ p, M.mem p X ∧ ∀ s, M.mem s E → (Ra_pos_d X H p s ↔ Ssat_d I X R E F m r s) := by
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨u,ux⟩ := t.nonempty
-  have ax := ja_sformula_mem_l Z hw oa lev ux ha.1
+  haveₛ ax := ja_sformula_mem_l via [ha.1]
   have bx := ja_nat_subset_l Z hw lev ux b bw
   obtain_dep ⟨id,ix,var⟩ := t.var_l k
   obtain_dep ⟨d,dx,pad⟩ := t.prefix_l k bx ix
   obtain_dep ⟨h,hx,code⟩ := t.prefix_l k ax dx
   obtain_dep ⟨v,vx,pack⟩ := t.prefix_l k ux hx
-  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev closed well hs
+  obtain_dep ⟨j,jx,ask⟩ := fillₛ g.native_l via []
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k vx jx
   refine ⟨p,px,fun s se => ?_⟩
   have sn := (space s).mp se
@@ -84,9 +84,9 @@ theoremₛ Ra_grade_d.s1_l {a m F r b E} (ha : Ss1_formula_d I ω a m F r)
     intro i z ib
     refine (upd.agree_l I (KP.mem_irrefl_d k b) i z ib).symm.trans ((fill.2 i z).trans ?_)
     exact ⟨fun h => h.2.elim And.right (fun v => (v.1 ib).elim),fun iz => ⟨sub i ib,.inl ⟨ib,iz⟩⟩⟩
-  exact ⟨fun ⟨x,xx,h⟩ => (read x xx).mp h,fun h => ⟨u,ux,(read u ux).mpr h⟩⟩
+  balance via []
 
-theoremₛ Ra_grade_d.nor_l (px : M.mem p X) (qx : M.mem q X) :
+theoremₛ Ra_grade_d.nor_l (px qx) :
     ∃ r, M.mem r X ∧ ∀ x, M.mem x X → (Ra_pos_d X H r x ↔ ¬ (Ra_pos_d X H p x ∨ Ra_pos_d X H q x)) := by
   have t := ja_base_l K oa lev hs.1.2.1
   let φ := ra_empty_pair_m (.bound 1 : Term 2)

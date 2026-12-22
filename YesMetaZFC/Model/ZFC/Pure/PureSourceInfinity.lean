@@ -23,7 +23,7 @@ theoremₛ inductive_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         mem 𝒩 (suc 𝒩 element) source := by
   have hProof := Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_infinity
     (infinity_inductive_set_definition_instance_derives (Γ := [])
-      (.fvar .here : SetOpenTerm [.set]))
+      (vₘ[.here] : SetOpenTerm [.set]))
   have h := hProof.sound h𝒩 (templateEnv (.cons source .nil))
     (by intro formula hMember; cases hMember)
   simp only [is_inductive_set_definition_instance, is_inductive_set_condition,
@@ -51,7 +51,7 @@ theoremₛ inductive_project (h𝒩 source) :
 theoremₛ omega_closed (h𝒩) :
     mem 𝒩 (z 𝒩) (w 𝒩) ∧
       ∀ element, mem 𝒩 element (w 𝒩) → mem 𝒩 (suc 𝒩 element) (w 𝒩) := by
-  have hProof : Derives intrinsic_zfc_theory [] (infinity_condition (ωₘ : SetTerm [] [])) :=
+  have hProof : ⊢ₘ[intrinsic_zfc_theory] (infinity_condition (ωₘ : SetTerm [] [])) :=
     Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_infinity
       infinity_omega_inductive_condition_derives
   have h := hProof.semantically_entails 𝒩 h𝒩
@@ -70,11 +70,11 @@ theoremₛ omega_project (h𝒩) :
   have hAxiom : inductive_core_definition_axiom.TrueIn 𝒩 :=
     h𝒩 _ (intrinsic_zfc_arithmetic_support.contains_infinity (Or.inr (Or.inl rfl)))
   have hCore := (forall_close_iff (inductive_core_definition_instance
-    (.fvar (.there .here) : SetOpenTerm [.set, .set]) (.fvar .here))).mp hAxiom
+    (vₘ[.there .here] : SetOpenTerm [.set, .set]) vₘ[.here])).mp hAxiom
     (templateEnv (.cons (w 𝒩) (.cons (w 𝒩) .nil)))
   change (𝒩.relInterp .isInductiveSet (.cons (w 𝒩) .nil) →
     (w 𝒩 = 𝒩.funcInterp .inductiveCore (.cons (w 𝒩) .nil) ↔
-      (inductive_core_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+      (inductive_core_spec vₘ[.there .here] vₘ[.here]).satisfies
         (templateEnv (.cons (w 𝒩) (.cons (w 𝒩) .nil)) : Env 𝒩 [] [.set,.set]))) at hCore
   have hMembers := (PureFinalInfinity.core_semantics 𝒩 (w 𝒩) (w 𝒩)).mp
     ((hCore hOmega.1).mp hOmega.2.symm)

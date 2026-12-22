@@ -20,7 +20,7 @@ local_alias "NZ" => ZFC.models_zf_l (nu_models_zfc_l hZFC hU)
 local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_models_zfc_l hZFC hU)))
 
 /-- 副本的全前驱方程，特别允许源对象为 Vκ 的任意子集。 -/
-noncomputable def Nu_copy_d (A : M.Domain) (q : (N).Domain) : Prop := ∀ v,
+noncomputable defₛ Nu_copy_d (A : M.Domain) (q : (N).Domain) : Prop := ∀ v,
   (N).mem v q ↔ ∃ x, M.mem x A ∧ Nu_image_d I hU.1 x v
 
 theoremₛ Nu_copy_d.unique_l {A} {q r}
@@ -38,7 +38,7 @@ theoremₛ Nu_copy_d.source_unique_l {A B} {q}
       obtain_dep ⟨y, hy, jy⟩ := (copy v).mp hv
       exact (nu_image_eq_l I hU.1 hU.2.1 jy image).mp rfl ▸ hy
     · exact fun hx => (copy v).mpr ⟨x, hx, image⟩
-  exact (read h).symm.trans (read k)
+  balance [read]
 
 theoremₛ Nu_copy_d.subset_l {A B} {q r}
     (h) (k : Nu_copy_d hZFC hU B r) :
@@ -53,7 +53,7 @@ theoremₛ Nu_copy_d.subset_l {A B} {q r}
     exact (k v).mpr ⟨x, sub x hx, image⟩
 
 /-- 每个实际代表都有真实的地面子集迹；只用分离与常值原子比较。 -/
-theoremₛ nu_trace_l (X : M.Domain) (q : (N).Domain) : ∃ A, M.MemberSubset A X ∧
+theoremₛ nu_trace_l (X : M.Domain) (q) : ∃ A, M.MemberSubset A X ∧
     ∀ x v, M.mem x X → Nu_image_d I hU.1 x v → ((N).mem v q ↔ M.mem x A) := by
   refine Quotient.inductionOn q (fun f => ?_)
   obtainₛ A, read := ⟪x ∈ X | ∃ E ∈ U, ∀ ξ ∈ E, ∃ y, rd_entry0_sat_l(ξ, y, ⌜f.graph⌝ₛ) ∧ x ∈ y⟫
@@ -79,10 +79,10 @@ include hω hωκ hκ hn complete normal rank
 theoremₛ nu_rank_subset_copy_l {A} (sub : M.MemberSubset A V) :
     ∃ q : (N).Domain, Nu_copy_d hZFC hU A q := by
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I Z hκ hU hn complete, ω, U, hω, hωκ, hU, hn, complete⟩
-  obtain_dep ⟨b, hb⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ
-    (measurable.regular_l I Z) (measurable.strong_limit_l I hZFC) rank
-  obtainₛ e, he := ⟪invₛ(b)⟫ via hb
+    ⟨(fillₛ ed_cardinal_l via [I, Z]), ω, U, hω, hωκ, hU, hn, complete⟩
+  obtainₛ b from fillₛ ZFC.inaccessible_enumeration_l via
+    [measurable.regular_l I Z, measurable.strong_limit_l I hZFC]
+  letₛ e := ⟪invₛ(b)⟫ via hb
   balance [nu_seed_exists_l Z, he.1]
 
 /-- Vκ 的种子已经传递，因为每个低秩常值像均无额外前驱。 -/
@@ -101,7 +101,7 @@ theoremₛ nu_rank_power_l : ∃ P B Q, M.IsPowerSetOf P V ∧ Nu_copy_d hZFC hU
     (∀ q, (N).mem q Q → ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q) ∧
     (∀ A q, M.mem A P → Nu_copy_d hZFC hU A q → (N).mem q Q) := by
   obtainₛ P, power := ⟪𝒫(V)⟫
-  obtain_dep ⟨B, copy, trans⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
+  obtain_dep ⟨B, copy, trans⟩ := fillₛ nu_rank_transitive_copy_l via []
   obtainₛ Q, target := ⟪𝒫(B)⟫ via NZ
   have bound {A : M.Domain} {q : (N).Domain} (sub : M.MemberSubset A V)
       (hc : Nu_copy_d hZFC hU A q) : (N).mem q Q := (target q).mpr (fun v hv => by
@@ -127,7 +127,7 @@ theoremₛ nu_rank_copy_image_l {x} (hx : M.mem x V) {q}
     (copy : Nu_copy_d hZFC hU x q) : Nu_image_d I hU.1 x q := by
   obtain_dep ⟨p, image⟩ := nu_image_total_l I hU.1 Z x
   have hc : Nu_copy_d hZFC hU x p := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image
-  exact hc.unique_l hZFC hU copy ▸ image
+  balance [hc.unique_l]
 
 omit normal in
 /-- 两个任意低秩子集的成员关系也精确保持，而不只保持各自的前驱枚举。 -/
@@ -138,7 +138,7 @@ theoremₛ nu_rank_copy_member_l {A C} (sub : M.MemberSubset C V)
   · intro h
     obtain_dep ⟨x, hx, image⟩ := (rc q).mp h
     have xc : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank (sub x hx) image
-    exact (qa.source_unique_l hZFC hU xc).symm ▸ hx
+    balance [qa.source_unique_l]
   · intro h
     exact (rc q).mpr ⟨A, h, by balance [nu_rank_copy_image_l, sub]⟩
 

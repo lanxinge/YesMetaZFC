@@ -33,7 +33,7 @@ theoremₛ co_condition_coords_image_l {ω Ω z p}
     have outside := (rt_tuple0_sat_l Z.1 (image_env_l e ρ) t (.bound 3)).mp
       ((delta0_image_l e ei ef (rt_tuple0_delta_l t (.bound 3)) ρ).mp inside)
     have cols : (fun i : Fin 3 => e ((t i).eval ρ)) = (fun i : Fin 3 => [e P.D,e P.J.val,e P.a.val].get i) :=
-      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+      by rowₛ
     change Rt_tuple_d (fun i : Fin 3 => e ((t i).eval ρ)) (e p) at outside
     exact cols ▸ outside
   have eq := rt_tuple_inj_l code P'.code
@@ -41,7 +41,7 @@ theoremₛ co_condition_coords_image_l {ω Ω z p}
   have j : e P.J.val = P'.J.val := congrFun eq 1
   have a : e P.a.val = P'.a.val := congrFun eq 2
   have src := image_smem_l e ei ef L K P.src
-  obtain_dep ⟨c,r⟩ := smem_unique_l (kp_pair_l K) Z.1 (d ▸ src) P'.src
+  obtain_dep ⟨c,r⟩ := fillₛ smem_unique_l .. Z.1 (d ▸ src) P'.src
   have height : Cl_upper_height_d (e P.D) (e ω) (e P.k.val) := by
     transferₛ from (cl_condition_height_l W P) via e using [co_height_delta_l]
   exact_pack ⟨d,c,r,cl_upper_height_unique_l Z (d ▸ height) (cl_condition_height_l Z P'),j,a⟩
@@ -78,8 +78,7 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
   · rintro ⟨counted,hist⟩
     refine ⟨count.mpr (qD.symm ▸ counted),?_⟩
     have zero' a (az : M.mem a (e z)) : False := by
-      obtain_dep ⟨b,bz,_⟩ := (ef z a).mp az
-      balance [zero]
+      balance [zero] via [(ef z a).mp az]
     obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q' ⟨counted,hist⟩
     obtain_dep ⟨D,qd,inside,cert,hz,hk,hJ,hc,ha,_,_⟩ := archive
     have columns := rt_tuple_inj_l qd Q'.code
@@ -114,7 +113,7 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     rw [eB] at trace
     have wf' : WellFounded N.mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
     obtain_dep ⟨_,row⟩ := P.row_l W wf' hw
-    have h := co_history_eval_transitive_l W hw init row ch
+    haveₛ h := co_history_eval_transitive_l via []
     obtain_dep ⟨tr,dst⟩ := (co_member0_iff_l L).mp mdl
     exact_pack ⟨w 1,w 2,w 3,w 4,w 5,w 10,w 11,w 12,w 13,w 14,w 15,last,h.diagram,h.linear,init,
       h.steps,h.limits,tip,tr,dst,it_map0_iff_l.mp leg,own 14,own 12,ab,ju,trace⟩

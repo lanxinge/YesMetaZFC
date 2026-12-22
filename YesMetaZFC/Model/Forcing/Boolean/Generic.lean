@@ -17,7 +17,7 @@ noncomputable def BF_meets_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (D : Pos_l �
   ∃ p, U.mem p.1 ∧ D p
 
 /-- 非零条件滤子的布尔向上闭包，构造不选取任何条件。 -/
-noncomputable def boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive_order_l 𝔹).toPO_pre) :
+noncomputable defₛ boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive_order_l 𝔹).toPO_pre) :
     Filter_l 𝔹 where
   mem b := ∃ p, G.mem p ∧ 𝔹.le p.1 b
   top_mem := G.inhabited.elim fun p h => ⟨p, h, 𝔹.le_top _⟩
@@ -27,8 +27,7 @@ noncomputable def boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive_or
     obtain_dep ⟨r, hr, rp, rq⟩ := G.directed hp hq
     exact ⟨r, hr, 𝔹.le_meet (𝔹.le_trans rp h) (𝔹.le_trans rq k)⟩
 
-theoremₛ boolean_filter_proper_l (𝔹 : BA_alg B)
-    (G : PO_filter (positive_order_l 𝔹).toPO_pre) : (boolean_filter_l 𝔹 G).Proper_l :=
+theoremₛ boolean_filter_proper_l (𝔹 G) : (boolean_filter_l 𝔹 G).Proper_l :=
   fun ⟨p, _, h⟩ => p.2 (𝔹.le_antisymm h (𝔹.bot_le _))
 
 /-- 可数稠密族的滤子再作极大扩张，原先遇到的每个稠密集仍有同一见证。 -/
@@ -36,7 +35,7 @@ theoremₛ generic_ultrafilter_countable_l (𝔹)
     (D : Nat → Pos_l 𝔹 → Prop) (h : ∀ n, (positive_order_l 𝔹).toPO_pre.Dense_l (D n))
     (p : Pos_l 𝔹) : ∃ U : Filter_l 𝔹,
       U.Maximal_l ∧ U.mem p.1 ∧ ∀ n, BF_meets_l U (D n) := by
-  obtain_dep ⟨G, hp, hG⟩ := generic_countable_l (positive_order_l 𝔹).toPO_pre D h p
+  obtain_dep ⟨G, hp, hG⟩ := fillₛ generic_countable_l .. h p
   obtain_dep ⟨U, hU, k⟩ := (boolean_filter_l 𝔹 G).tarski_extension_l
     (boolean_filter_proper_l 𝔹 G)
   refine ⟨U, hU, k _ ⟨p, hp, 𝔹.le_refl _⟩, fun n => ?_⟩
@@ -44,10 +43,10 @@ theoremₛ generic_ultrafilter_countable_l (𝔹)
   exact ⟨q, k _ ⟨q, hq, 𝔹.le_refl _⟩, hd⟩
 
 /-- 条件要么否定整族析取，要么已经蕴含其中一项。 -/
-noncomputable def sup_dense_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) (p : Pos_l 𝔹.toBA_alg) : Prop :=
+noncomputable defₛ sup_dense_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) (p : Pos_l 𝔹.toBA_alg) : Prop :=
   𝔹.le p.1 (𝔹.neg (𝔹.iSup f)) ∨ ∃ i, 𝔹.le p.1 (f i)
 
-theoremₛ sup_dense_lower_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) :
+theoremₛ sup_dense_lower_l (𝔹) {ι : Sort v} (f) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Lower_l (sup_dense_l 𝔹 f) :=
   fun h k => k.elim (fun l => Or.inl (𝔹.le_trans h l))
     (fun ⟨i, l⟩ => Or.inr ⟨i, 𝔹.le_trans h l⟩)
@@ -115,7 +114,7 @@ theoremₛ join_mem_iff_l {𝔹 : BA_alg B} (U h a b) :
 theoremₛ iff_mem_iff_l {𝔹 : BA_alg B} (U h a b) :
     U.mem (𝔹.iff a b) ↔ (U.mem a ↔ U.mem b) := by
   rw [BA_alg.iff, meet_mem_iff_l, imp_mem_iff_l U h, imp_mem_iff_l U h]
-  exact ⟨fun k => ⟨k.1, k.2⟩, fun k => ⟨k.mp, k.mpr⟩⟩
+  balance via []
 
 /-- 每阶段满足有限方阵，避免另选二维下标的编码或枚举。 -/
 theoremₛ generic_ultrafilter_grid_l (𝔹) (D : Nat → Nat → Pos_l 𝔹 → Prop)

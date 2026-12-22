@@ -38,51 +38,51 @@ theoremₛ it_model_mem_l {c X R} (model : Smdl_d I c X R)
     exact ⟨x, bound.1, y, bound.2, pair⟩)
   exact ⟨ZFC.h_kpair_l hZFC hω hχ hωχ hZ model.1 hx hr, hx, hr⟩
 
-theoremₛ It_diagram_d.h_mem_l {α T Q G} (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+theoremₛ It_diagram_d.h_mem_l {α T Q G} (diagram : It_diagram_d I ω α T Q G)
     (hα : M.mem α Z) (models : ∀ i c, Rd_entry_d i c Q → ∃ X R,
       Smdl_d I c X R ∧ M.TransitiveSet X ∧ M.CardinalLessOrEqual I X ω) : M.mem T Z ∧ M.mem Q Z ∧ M.mem G Z := by
   have zt := ZF.h_transitive_l I hZF hZ
   have model {i c} (hc : Rd_entry_d i c Q) : ∃ X R, Smdl_d I c X R ∧ M.mem c Z ∧ M.mem X Z := by
     obtain_dep ⟨X, R, mx, trans, count⟩ := models i c hc
-    have owned := it_model_mem_l hZFC hω hχ hωχ hZ mx trans count
+    haveₛ owned := it_model_mem_l via []
     exact ⟨X, R, mx, owned.1, owned.2.1⟩
   have ht := ZFC.h_relation_l hZFC hω hχ hωχ hZ hα hα (R := T) (by
     intro p hp
     obtain_dep ⟨i, j, pair⟩ := diagram.order.relation p hp
     have ij := diagram.order.bound i j ⟨p, pair, hp⟩
-    exact ⟨i, ij.1, j, ij.2, pair⟩)
+    balance [ij.1, ij.2])
   have hq := ZFC.h_function_l hZFC hω hχ hωχ hZ hα (F := Q) ⟨diagram.model_function, diagram.model_domain, fun i hi => by
-    chaseₛ [diagram]⟩
+    balance via [diagram]⟩
   refine ⟨ht, hq, ZFC.h_function_l hZFC hω hχ hωχ hZ ht ⟨diagram.map_function, diagram.map_domain, ?_⟩⟩
   intro r hr
-  obtain_dep ⟨f, hf⟩ := (diagram.map_domain r).mp hr
+  obtainₛ f from (diagram.map_domain r).mp hr
   obtain_dep ⟨i, j, pair⟩ := diagram.order.relation r hr
   have ij := diagram.order.bound i j ⟨r, pair, hr⟩
-  obtain_dep ⟨c, hc⟩ := (diagram.model_domain i).mp ij.1
-  obtain_dep ⟨d, hd⟩ := (diagram.model_domain j).mp ij.2
+  obtainₛ c from (diagram.model_domain i).mp ij.1
+  obtainₛ d from (diagram.model_domain j).mp ij.2
   obtain_dep ⟨X, R, mx, _, hx⟩ := model hc
   obtain_dep ⟨Y, W, my, _, hy⟩ := model hd
-  have ff := (diagram.elementary i j f c X R d Y W ⟨r, pair, hf⟩ hc hd mx my).1.1
+  have ff := (fillₛ diagram.elementary .. ⟨r, pair, hf⟩ hc hd mx my).1.1
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hZ hx
     ⟨ff.1, ff.2.1, fun x hx' => (ff.2.2 x hx').imp fun y hy' => ⟨zt Y hy y hy'.1, hy'.2⟩⟩, hf⟩
 
-theoremₛ Wi_state_d.mem_l {α T Q G a A S P s} (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P)
+theoremₛ Wi_state_d.mem_l {α T Q G a A S P s} (state : Wi_state_d I ω α T Q G a A S P)
     (hα) (hA : M.mem A Z) (pack : Rd_quad_d s T Q G P) : M.mem s Z := by
   have zt := ZF.h_transitive_l I hZF hZ
   have models i c (hc : Rd_entry_d i c Q) : ∃ X R,
       Smdl_d I c X R ∧ M.TransitiveSet X ∧ M.CardinalLessOrEqual I X ω := by
     obtain_dep ⟨X, R, _, mx, source⟩ := state.sources i c hc
     exact ⟨X, R, mx.1, source.transitive, state.count i c X R hc mx.1.1⟩
-  obtain_dep ⟨ht, hq, hg⟩ := state.diagram.h_mem_l hZFC hω hχ hωχ hZ hα models
+  obtain_dep ⟨ht, hq, hg⟩ := fillₛ state.diagram.h_mem_l via [hZ]
   have hp := ZFC.h_function_l hZFC hω hχ hωχ hZ hα (F := P) ⟨state.returns.function, state.returns.domain, fun i hi => by
-    obtain_dep ⟨f, hf⟩ := (state.returns.domain i).mp hi
-    obtain_dep ⟨c, hc⟩ := (state.diagram.model_domain i).mp hi
+    obtainₛ f from (state.returns.domain i).mp hi
+    obtainₛ c from (state.diagram.model_domain i).mp hi
     obtain_dep ⟨X, R, mx, trans, count⟩ := models i c hc
-    have owned := it_model_mem_l hZFC hω hχ hωχ hZ mx trans count
+    haveₛ owned := it_model_mem_l via []
     have ff := (state.returns.elementary i f c X R hf hc mx).1.1
     exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hZ owned.2.1
       ⟨ff.1, ff.2.1, fun x hx => (ff.2.2 x hx).imp fun y hy => ⟨zt A hA y hy.1, hy.2⟩⟩, hf⟩⟩
-  exact rd_quad_mem_h_l hZFC hω hχ hωχ hZ pack ht hq hg hp
+  balance [rd_quad_mem_h_l]
 
 /-- 任意实际 nice ω 树都在同一包络中，合法走法没有额外大小限制。 -/
 theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
@@ -91,7 +91,7 @@ theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
   have zt := ZF.h_transitive_l I hZF hZ
   have actual i d (hd : Rd_entry_d i d Q) : ∃ Y W K, Smem_d I d Y W ∧ Ep_source_d I ω ω K Y W := by
     obtain_dep ⟨j,succ,hj⟩ := hω.1.2 i ((nice.tree.diagram.model_domain i).mpr ⟨d,hd⟩)
-    obtain_dep ⟨p,hp⟩ := (nice.tree.move_domain i).mpr ⟨j,hj,succ⟩
+    obtainₛ p from (nice.tree.move_domain i).mpr ⟨j,hj,succ⟩
     obtain_dep ⟨κ,ρ,F,pay⟩ := nice.active i p hp
     obtain_dep ⟨a,Y,W,ha,my,yt,_,_⟩ := nice.exactness i p κ ρ F hp pay
     have eq := nice.tree.diagram.model_function.2 i a d ha hd
@@ -102,14 +102,14 @@ theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
       Smdl_d I d Y W ∧ M.TransitiveSet Y ∧ M.CardinalLessOrEqual I Y ω := by
     obtain_dep ⟨Y, W, _, my, source⟩ := actual i d hd
     exact ⟨Y, W, my.1, source.transitive, counts i d Y W hd my.1.1⟩
-  obtain_dep ⟨ht, hq, hg⟩ := nice.tree.diagram.h_mem_l hZFC hω hχ hωχ hZ hωZ models
+  obtain_dep ⟨ht, hq, hg⟩ := fillₛ nice.tree.diagram.h_mem_l via [hZ]
   have step i (hi : M.mem i ω) : ∃ p ρ, Rd_entry_d i p E ∧ Rd_entry_d i ρ L ∧ M.mem p Z ∧ M.mem ρ Z := by
     obtain_dep ⟨j, sj, hj⟩ := hω.1.2 i hi
     obtain_dep ⟨_,d,_,_,_,p,κ,ρ,F,Y,W,_,_,_,hd,_,_,_,hp,pay,my,yt,_,active,_,_,hρ⟩ := nice.step_l hZF hj sj
-    have loc := active.local_mem_l hZF hω yt my pay
+    haveₛ loc := active.local_mem_l via []
     obtain_dep ⟨Y', W', _, my', source⟩ := actual i d hd
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I my'.1 my.1
-    have hy := (it_model_mem_l hZFC hω hχ hωχ hZ my.1 source.transitive (counts i d Y' W' hd my.1.1)).2.1
+    have hy := (fillₛ it_model_mem_l via [my.1, source.transitive, counts i d Y' W' hd my.1.1]).2.1
     obtain_dep ⟨q, pq, qf⟩ := pay
     have hκ := zt _ hy _ loc.2.1
     have hρZ := zt _ hy _ loc.2.2.1
@@ -136,7 +136,7 @@ theoremₛ Wi_answer_d.mem_l {a A S o s₀ α H t B s} (hωZ hA) (ho : ∀ x, ¬
       exact branch.subset
     · exact fun x hx => (ho x (eq ▸ hx)).elim
   exact ⟨ZF.h_subsets_l I hZF hχ.isLimitOrdinal hZ hωZ B sub,
-    state.mem_l hZFC hω hχ hωχ hZ (next β hβ) hA pack⟩
+    (fillₛ state.mem_l via [next β hβ])⟩
 
 end
 
@@ -162,7 +162,7 @@ theoremₛ Wi_selector_d.answer_l {ω a A S o s₀ Z Ψ r u α H t B s}
     (h : Wi_selector_d hZF ω a A S o s₀ Z Ψ) (hr : Rd_triple_d r α H t) (hu : KPair_d M u B s)
     (edge : Rd_entry_d r u Ψ) (available : ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v) :
     Wi_answer_d hZF ω a A S o s₀ α H t B s := by
-  obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := h.selects r u edge available
+  obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := fillₛ h.selects via []
   obtain ⟨rfl, rfl, rfl⟩ := request.unique_l hr
   chaseₛ
 
@@ -188,7 +188,7 @@ theoremₛ Wi_selector_tree_d.answer_l {ω a A S o s₀ Z Ψ r u α H t B s}
     (h : Wi_selector_tree_d hZF ω a A S o s₀ Z Ψ) (hr hu edge)
     (available : ∃ v, M.mem v Z ∧ Wi_request_tree_d hZF ω a A S o s₀ r v) :
     Wi_answer_tree_d hZF ω a A S o s₀ α H t B s := by
-  obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := h.selects r u edge available
+  obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := fillₛ h.selects via []
   obtain ⟨rfl, rfl, rfl⟩ := request.unique_l hr
   chaseₛ
 
@@ -209,13 +209,13 @@ theoremₛ wi_selector_tree_exists_of_formula_l
   obtain_dep ⟨Ψ, hf, selects⟩ := ZFC.uniformize_formula_l I hZFC φ η
     (X := Z) (Y := Z) (fun r _ => by
       by_cases good : ∃ v, M.mem v Z ∧ Wi_request_tree_d hZF ω a A S o s₀ r v
-      · chaseₛ
-      · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
+      · balance via []
+      · balance via [])
   refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
-    · exact ⟨B, s, pu⟩
-    · exact ⟨o, s₀, eq.symm ▸ pair⟩
+    · balance via []
+    · balance [eq.symm]
   · intro r u edge available
     exact ((sat r u).mp (selects r u edge)).elim id
       (fun hh => (hh.2 available).elim)
@@ -232,21 +232,21 @@ theoremₛ wi_selector_exists_l (hZFC) {ω a A S o s₀ Z u₀}
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   let η : Env M 8 := (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push A).push S).push o).push s₀).push Z).push u₀
-  let φ : BinarySchema 8 := { code := closedₛ (wi_select_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let φ : BinarySchema 8 := { code := closedₛ set! (u r z Z v o S A a ω) ⟪
+    ⌜wi_select_m⌝ₚ(ω, a, A, S, o, v, Z, z, r, u)⟫ }
   have sat r u : φ.denote η r u ↔ Wi_request_d hZF ω a A S o s₀ r u ∨
       (u = u₀ ∧ ¬ ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v) :=
     readₛ wi_select_read_l hZF ((η.push r).push u) ..
   obtain_dep ⟨Ψ, hf, selects⟩ := ZFC.uniformize_formula_l I hZFC φ η (X := Z) (Y := Z) (fun r _ => by
     by_cases good : ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v
     · obtain_dep ⟨u, hu, answer⟩ := good
-      exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
-    · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
+      balance via []
+    · balance via [])
   refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
-    · exact ⟨B, s, pu⟩
-    · exact ⟨o, s₀, eq.symm ▸ pair⟩
+    · balance via []
+    · balance [eq.symm]
   · intro r u edge available
     exact ((sat r u).mp (selects r u edge)).elim id (fun hh => (hh.2 available).elim)
 
@@ -267,7 +267,7 @@ theoremₛ Wi_input_d.unique_l (hKP : M.Models KP) {o F α t v} (ho : M.IsOrdina
   rcases h with ⟨ξ, hξ, ht⟩ | ⟨no, ht⟩
   · rcases g with ⟨η, hη, hv⟩ | ⟨no, _⟩
     · have eq := Structure.SuccessorOf.predecessor_eq hKP.1 (ho.mem hξ.predecessor_mem) hξ hη
-      exact hf.2 ξ t v ht (eq.symm ▸ hv)
+      balance [hf.2]
     · exact (no ξ hξ).elim
   · exact g.elim (fun ⟨ξ, hξ, _⟩ => (no ξ hξ).elim) (fun hh => ht.trans hh.2.symm)
 
@@ -277,13 +277,13 @@ set_predicate Wi_drive_native_d / wi_drive_m (o Ψ F H s) in M
   ⟪∃ α t r u B, Formula.satisfies_isDomain_iff(α, H) ∧
     Wi_input_d(o, F, α, t) ∧ Rd_triple_d(r, α, H, t) ∧ Rd_entry_d(r, u, Ψ) ∧ kpair0_sat_l(u, B, s)⟫
 
-noncomputable def Wi_drive_d (o Ψ F H s : M.Domain) : Prop := ∃ α t r u B,
+noncomputable defₛ Wi_drive_d (o Ψ F H s : M.Domain) : Prop := ∃ α t r u B,
   (∀ i, M.mem i α ↔ ∃ v, Rd_entry_d i v H) ∧ Wi_input_d o F α t ∧ Rd_triple_d r α H t ∧
     Rd_entry_d r u Ψ ∧ KPair_d M u B s
 
 noncomputable def wi_drive_schema : BinarySchema 3 where
   code := closedₛ wi_drive_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-theoremₛ wi_drive_sat_l (hKP) (η : Env M 3) (H s : M.Domain) :
+theoremₛ wi_drive_sat_l (hKP) (η : Env M 3) (H s) :
     wi_drive_schema.denote η H s ↔ Wi_drive_d (η.bound 2) (η.bound 1) (η.bound 0) H s :=
   wi_drive_read_l hKP ((η.push H).push s) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
@@ -325,23 +325,23 @@ theoremₛ wi_run_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ F}
   have total H (seq : M.IsSequenceInBelow I H Ω Z) : ∃ s, Wi_drive_d o Ψ F H s := by
     obtain_dep ⟨_, α, hα, seq⟩ := seq
     have hαZ := zt Ω hΩZ α hα
-    have hh := ZFC.h_function_l hZFC hω hχ hωχ hZ hαZ seq.2
+    haveₛ hh := ZFC.h_function_l via [seq.2]
     have input : ∃ t, M.mem t Z ∧ Wi_input_d o F α t := by
       by_cases succ : ∃ ξ, M.SuccessorOf α ξ
-      · obtain ⟨ξ, hξ⟩ := succ
-        obtain_dep ⟨t, ht, edge⟩ := moves.2.1 ξ (hΩ.transitive α hα ξ hξ.predecessor_mem)
+      · obtainₛ ξ from succ
+        chaseₛ [moves, (hΩ.transitive α hα ξ hξ.predecessor_mem)] at ξ as ⟨t, ht, edge⟩
         exact ⟨t, ht, Or.inl ⟨ξ, hξ, edge⟩⟩
       · exact ⟨o, hoZ, Or.inr ⟨fun ξ hξ => succ ⟨ξ, hξ⟩, rfl⟩⟩
     obtain_dep ⟨t, ht, input⟩ := input
     obtain_dep ⟨p, pp⟩ := I.total H t
     obtain_dep ⟨r, pr⟩ := I.total α p
     have hr := ZFC.h_kpair_l hZFC hω hχ hωχ hZ pr hαZ (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp hh ht)
-    obtain_dep ⟨u, _, edge⟩ := select.function.2.1 r hr
+    chaseₛ [select.function] at r as ⟨u, _, edge⟩
     obtain_dep ⟨B, s, pair⟩ := select.values r u edge
     exact_pack ⟨s, α, t, r, u, B, seq.2.2.1, input, ⟨p, pp, pr⟩, edge, pair⟩
   have functional : M.IsClassFunctionOnSequencesInBelow I (wi_drive_schema.denote η) Ω Z := by
     intro H seq
-    obtain_dep ⟨s, hs⟩ := total H seq
+    obtainₛ s from total H seq
     refine ⟨s, (sat H s).mpr hs, fun v hv => ?_⟩
     obtain_dep ⟨_, α, _, seq⟩ := seq
     exact ((sat H v).mp hv).unique_l (ZF.modelsKP hZF) ⟨seq.1, seq.2.1, seq.2.2.1⟩ ff.1 pf.1 hs
@@ -349,7 +349,7 @@ theoremₛ wi_run_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ F}
     intro H s _ hs
     obtain_dep ⟨_, _, r, u, _, _, _, _, edge, pair⟩ := (sat H s).mp hs
     exact (pair.mem_l M zt (select.function.bound_l edge).2).2
-  obtain_dep ⟨H, run, unique⟩ := ZF.recursiveSequenceIn_existsUnique hZF I η wi_drive_schema hΩ functional into
+  obtain_dep ⟨H, run, unique⟩ := fillₛ ZF.recursiveSequenceIn_existsUnique via [into]
   have convert K : M.IsRecursiveSequenceIn I (wi_drive_schema.denote η) K Ω Z ↔ Wi_run_d hZF o Ψ F Ω Z K := by
     refine and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun hi => forall_congr' fun s => imp_congr_right fun edge => ?_
     exact exists_congr fun J => and_congr_right fun _ => sat J s
@@ -388,11 +388,11 @@ theoremₛ Wi_run_d.restrict_moves_l {o Ψ F Ω Z R α H F'} (run : Wi_run_d hZF
   exact input.elim (fun ⟨ξ, next, ht⟩ => Or.inl ⟨ξ, next, (rf.2 ξ t).mpr
     ⟨part.1.1.transitive i hi ξ next.predecessor_mem, ht⟩⟩) Or.inr
 
-noncomputable def wi_run_m {d} (o Ψ F α Z H : Term d) : Formula 1 d :=
+noncomputable defₛ wi_run_m {d} (o Ψ F α Z H : Term d) : Formula 1 d :=
   Formula.isRecursiveSequenceIn kpair_convention_l wi_drive_schema
     (Definitional.TermVector.ofFn (Fin.cases F (Fin.cases Ψ (fun _ => o)))) H α Z
 
-@[simp] theoremₛ wi_run_closed_l {d} (o Ψ F α Z H : Term d) (ho : o.freeSupport = []) (hp : Ψ.freeSupport = [])
+@[simp] theoremₛ wi_run_closed_l .. (o Ψ F α Z H) (ho : o.freeSupport = []) (hp : Ψ.freeSupport = [])
     (hf : F.freeSupport = []) (hα : α.freeSupport = []) (hz : Z.freeSupport = []) (hh : H.freeSupport = []) :
     (wi_run_m o Ψ F α Z H).FreeClosed := by
   have he : (Definitional.TermVector.ofFn (Fin.cases F (Fin.cases Ψ (fun _ : Fin 1 => o)))).FreeClosed := by
@@ -402,7 +402,7 @@ noncomputable def wi_run_m {d} (o Ψ F α Z H : Term d) : Formula 1 d :=
     | succ i => cases i using Fin.cases with
       | zero => exact hp
       | succ i => rw [Definitional.TermVector.get_ofFn]; exact ho
-  exact Formula.isRecursiveSequenceIn_freeClosed kpair_convention_l wi_drive_schema _ _ _ _ he hh hα hz
+  balance [Formula.isRecursiveSequenceIn_freeClosed]
 
 theoremₛ wi_run_sat_l .. (η : Env M d) (o Ψ F α Z H) :
     Formula.satisfies η (wi_run_m o Ψ F α Z H) ↔
@@ -410,7 +410,7 @@ theoremₛ wi_run_sat_l .. (η : Env M d) (o Ψ F α Z H) :
   rw [wi_run_m, Formula.satisfies_isRecursiveSequenceIn_iff I hZF.1]
   refine and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun hi =>
     forall_congr' fun s => imp_congr_right fun hs => exists_congr fun J => and_congr_right fun _ => ?_
-  exact wi_drive_sat_l (ZF.modelsKP hZF) _ J s
+  balance [wi_drive_sat_l, ZF.modelsKP]
 
 end
 
@@ -454,11 +454,8 @@ theoremₛ Wi_public_d.unique_l {o Ψ Z F B C}
   have eq := kpair_unique_l M hZF.1 qr pr
   chaseₛ
 
-theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
-    (hωχ : M.mem ω χ) (hZ : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ Z)
-    (hΩ : M.IsOrdinal Ω) (hΩZ : M.mem Ω Z) (hoZ : M.mem o Z)
-    (select : Wi_selector_d (ZFC.models_zf_l hZFC) ω a A S o s₀ Z Ψ) :
+theoremₛ wi_strategy_exists_l (hZFC) ..
+    (hω hχ hωχ hZ hΩ hΩZ hoZ select) :
     ∃ D Γ, Wi_strategy_d (ZFC.models_zf_l hZFC) o Ψ Ω Z D Γ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -467,17 +464,17 @@ theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ �
   have domain F : M.mem F D ↔ Wi_position_d Ω Z F := by
     refine (ds F).trans ⟨And.right, fun hh => ⟨?_, hh⟩⟩
     obtain_dep ⟨α, _, hα, _, ff⟩ := hh
-    exact ZFC.h_function_l hZFC hω hχ hωχ hZ (zt Ω hΩZ α hα) (fn0_function_l (ZF.modelsKP hZF) ff)
+    exact fillₛ ZFC.h_function_l via [zt Ω hΩZ α hα, fn0_function_l (ZF.modelsKP hZF) ff]
   have total F (hf : M.mem F D) : ∃ B, Wi_public_d hZF o Ψ Z F B := by
     obtain_dep ⟨α, ξ, hα, succ, ff⟩ := (domain F).mp hf
     have hαZ := zt Ω hΩZ α hα
-    obtain_dep ⟨H, run, _⟩ := wi_run_exists_l hZFC hω hχ hωχ hZ (hΩ.mem hα) hαZ hoZ select ff
-    have hh := ZFC.h_function_l hZFC hω hχ hωχ hZ hαZ run.1.2
-    obtain_dep ⟨t, ht, move⟩ := ff.2.1 ξ succ.predecessor_mem
+    obtain_dep ⟨H, run, _⟩ := fillₛ wi_run_exists_l via [hΩ.mem hα]
+    haveₛ hh := ZFC.h_function_l via [run.1.2]
+    chaseₛ [ff, succ.predecessor_mem] at ξ as ⟨t, ht, move⟩
     obtain_dep ⟨p, pp⟩ := I.total H t
     obtain_dep ⟨r, pr⟩ := I.total α p
     have hr := ZFC.h_kpair_l hZFC hω hχ hωχ hZ pr hαZ (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp hh ht)
-    obtain_dep ⟨u, _, edge⟩ := select.function.2.1 r hr
+    chaseₛ [select.function] at r as ⟨u, _, edge⟩
     obtain_dep ⟨B, s, pair⟩ := select.values r u edge
     exact_pack ⟨B, α, ξ, H, t, r, u, s, succ, ff, run, move, ⟨p, pp, pr⟩, edge, pair⟩
   letₛ Γ := ⟪F ∈ D ↦ B ∈ Z | Wi_public_d(o, Ψ, Z, F, B)⟫ using I with fn, gs
@@ -485,7 +482,7 @@ theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ �
   case bound =>
     intro F B _ hb
     obtain_dep ⟨_, _, _, _, r, u, _, _, _, _, _, _, edge, pair⟩ := hb
-    exact (pair.mem_l M zt (select.function.bound_l edge).2).1
+    balance [pair.mem_l, select.function.bound_l]
   exact ⟨D, Γ, domain, fn0_of_function_l (ZF.modelsKP hZF) fn, gs⟩
 
 end
@@ -499,16 +496,16 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Wi_legal_d (ω Ω F R : M.Domain) : Prop := ∀ i j s T Q G P c t,
+noncomputable defₛ Wi_legal_d (ω Ω F R : M.Domain) : Prop := ∀ i j s T Q G P c t,
   M.mem j Ω → M.SuccessorOf j i → Rd_entry_d i s R → Rd_quad_d s T Q G P → Rd_entry_d i c Q → Rd_entry_d i t F →
     ∃ U Q' G' E L, Wi_tree_d t U Q' G' E L ∧ It_nice_d hZF ω c ω U Q' G' E L
 
-noncomputable def Wi_reply_d (ω a A S o s₀ Ψ F R i s : M.Domain) : Prop := ∃ H t r u B,
+noncomputable defₛ Wi_reply_d (ω a A S o s₀ Ψ F R i s : M.Domain) : Prop := ∃ H t r u B,
   M.IsRestrictionOf I H R i ∧ Wi_input_d o F i t ∧ Rd_triple_d r i H t ∧ Rd_entry_d r u Ψ ∧
     KPair_d M u B s ∧ Wi_answer_d hZF ω a A S o s₀ i H t B s
 
 /-! 强应答记录与旧回复接口平行，保留同一完整树证书。 -/
-noncomputable def Wi_reply_tree_d (ω a A S o s₀ Ψ F R i s : M.Domain) : Prop := ∃ H t r u B,
+noncomputable defₛ Wi_reply_tree_d (ω a A S o s₀ Ψ F R i s) : Prop := ∃ H t r u B,
   M.IsRestrictionOf I H R i ∧ Wi_input_d o F i t ∧ Rd_triple_d r i H t ∧ Rd_entry_d r u Ψ ∧
     KPair_d M u B s ∧ Wi_answer_tree_d hZF ω a A S o s₀ i H t B s
 
@@ -523,12 +520,12 @@ local_alias "hZF'" => ZFC.models_zf_l hZFC
 local_alias "I'" => kp_pair_l (ZF.modelsKP hZF')
 
 theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀ P₀}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I' χ) (hωχ : M.mem ω χ) (hZ : H_d I' χ Z)
-    (hωZ : M.mem ω Z) (hA : M.mem A Z) (hΩ : M.IsOrdinal Ω)
+    (hω hχ hωχ hZ)
+    (hωZ : M.mem ω Z) (hA : M.mem A Z) (hΩ)
     (count : ∀ i, M.mem i Ω → M.CardinalLessOrEqual I' i ω)
     (ho : ∀ x, ¬ M.mem x o) (hα₀ : M.SuccessorOf α₀ o) (pack₀ : Rd_quad_d s₀ T₀ Q₀ G₀ P₀)
     (root : Wi_state_d (kp_pair_l (ZF.modelsKP hZF')) ω α₀ T₀ Q₀ G₀ a A S P₀) (rank : V_d I' θ A) (ma : Smem_d I' a A S)
-    (select : Wi_selector_d hZF' ω a A S o s₀ Z Ψ) (run : Wi_run_d hZF' o Ψ F Ω Z R)
+    (select) (run : Wi_run_d hZF' o Ψ F Ω Z R)
     (legal : Wi_legal_d hZF' ω Ω F R) :
     Wi_history_d hZF' ω a A S Ω Z R ∧ ∀ i s, Rd_entry_d i s R → Wi_reply_d hZF' ω a A S o s₀ Ψ F R i s := by
   have answer {i H s} (hi : M.mem i Ω) (rh : M.IsRestrictionOf I' H R i)
@@ -547,11 +544,11 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
           rcases input with ⟨η, next, ht⟩ | ⟨no, _⟩
           · exact (Structure.SuccessorOf.predecessor_eq hZF'.1 hξ succ next).symm ▸ ht
           · exact (no ξ succ).elim
-        obtain_dep ⟨v, _, hv⟩ := hist.function.2.1 ξ succ.predecessor_mem
+        chaseₛ [hist.function, succ.predecessor_mem] at ξ as ⟨v, _, hv⟩
         obtain_dep ⟨β, T, Q, G, P, hβ, pack, state⟩ := hist.rows ξ v hv
         have eq := Structure.SuccessorOf.eq hZF'.1 hβ succ
         subst β
-        obtain_dep ⟨c, hc⟩ := (state.diagram.model_domain ξ).mp succ.predecessor_mem
+        obtainₛ c from (state.diagram.model_domain ξ).mp succ.predecessor_mem
         obtain_dep ⟨U, Q', G', E, L, pt, nice⟩ := legal ξ i v T Q G P c t hi succ ((rh.2 ξ v).mp hv).2 pack hc move
         exact wi_answer_successor_l hZFC hist succ ⟨v, hv, pack⟩ hc pt nice rank ma
       · balance via [wi_answer_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)]
@@ -561,7 +558,7 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
         (or_congr Iff.rfl ⟨hZF'.1.eq_of_same_members x i, fun eq => eq ▸ fun _ => Iff.rfl⟩))
       exact (hZ β).mpr (ZF.hmem_of_subset_l I' hZF' hχ.isLimitOrdinal
         (KP.successor_isOrdinal (ZF.modelsKP hZF') (hΩ.mem hi) hb).transitive (fun _ h => h) hωχ cn)
-    obtain_dep ⟨hC, hv⟩ := av.mem_l hZFC hω hχ hωχ hZ hωZ hA ho next
+    obtain_dep ⟨hC, hv⟩ := fillₛ av.mem_l via []
     obtain_dep ⟨w, pw⟩ := (I').total C v
     have hw := ZFC.h_kpair_l hZFC hω hχ hωχ hZ pw hC hv
     exact_pack ⟨H, t, r, u, B, rh, input, request, edge, pair,
@@ -589,10 +586,10 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
         subst V Q'' G'' P''
         exact past i T Q G P ⟨s, (rj.2 i s).mpr ⟨hij, ((rh.2 i s).mp hs).2⟩, ps⟩
   have self : M.IsRestrictionOf I' R R Ω := ⟨run.1.2.1.1,
-    fun i s => ⟨fun hs => ⟨run.1.2.input_mem_of_pairMember hs, hs⟩, And.right⟩⟩
+    fun i s => ⟨fun hs => ⟨by chaseₛ [run.1.2] , hs⟩, And.right⟩⟩
   have history := all R self
   refine ⟨history, fun i s hs => ?_⟩
-  have hi := run.1.2.input_mem_of_pairMember hs
+  chaseₛ as hi : M.mem i Ω
   obtain_dep ⟨H, rh, drive⟩ := run.2 i hi s hs
   exact answer hi rh (history.restrict_l hZF' (hΩ.transitive i hi) rh) drive
 
@@ -603,15 +600,15 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Wi_play_d (ω a A S F R α ξ B : M.Domain) : Prop := ∃ H t s β T Q G P,
+noncomputable defₛ Wi_play_d (ω a A S F R α ξ B : M.Domain) : Prop := ∃ H t s β T Q G P,
   M.IsRestrictionOf I H R α ∧ Rd_entry_d ξ t F ∧ Rd_entry_d α s R ∧ Rd_quad_d s T Q G P ∧
-    M.SuccessorOf β α ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧ Wi_success_d hZF ω α t B Q G
+    M.SuccessorOf β α ∧ Wi_state_d I ω β T Q G a A S P ∧ Wi_success_d hZF ω α t B Q G
 
 /-! 强返回层的公开 play 证书。它保留同一局面的树枝运输与良基极限，
 并可严格投影回旧公式层。 -/
-noncomputable def Wi_play_tree_d (ω a A S F R α ξ B : M.Domain) : Prop := ∃ H t s β T Q G P,
+noncomputable defₛ Wi_play_tree_d (ω a A S F R α ξ B) : Prop := ∃ H t s β T Q G P,
   M.IsRestrictionOf I H R α ∧ Rd_entry_d ξ t F ∧ Rd_entry_d α s R ∧ Rd_quad_d s T Q G P ∧
-    M.SuccessorOf β α ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
+    M.SuccessorOf β α ∧ Wi_state_d I ω β T Q G a A S P ∧
     Wi_success_tree_d hZF ω α t B Q G
 
 theoremₛ Wi_play_tree_d.to_play_d {ω a A S F R α ξ B}
@@ -629,10 +626,10 @@ private theoremₛ wi_play_step_l {ω a A S o Ψ Ω Λ Z D Γ F R α ξ F' B}
     (win_step : ∀ {s}, Rd_entry_d α s R → ∃ J t' r' u' C β T Q G P,
       M.IsRestrictionOf I J R α ∧ Wi_input_d o F α t' ∧ Rd_triple_d r' α J t' ∧
       Rd_entry_d r' u' Ψ ∧ KPair_d M u' C s ∧ M.SuccessorOf β α ∧ Rd_quad_d s T Q G P ∧
-      Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
+      Wi_state_d I ω β T Q G a A S P ∧
       ((α = o ∧ C = o) ∨ Succ t' C Q G ∨ M.IsLimitOrdinal α)) :
     ∃ H t s β T Q G P, M.IsRestrictionOf I H R α ∧ Rd_entry_d ξ t F ∧ Rd_entry_d α s R ∧
-      Rd_quad_d s T Q G P ∧ M.SuccessorOf β α ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
+      Rd_quad_d s T Q G P ∧ M.SuccessorOf β α ∧ Wi_state_d I ω β T Q G a A S P ∧
       Succ t B Q G := by
   obtain_dep ⟨β, η, H, t, r, u, v, hβ, ff, play, ht, pack, edge, pair⟩ := ((strategy.2.2 F' B).mp chosen).2
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
@@ -645,11 +642,11 @@ private theoremₛ wi_play_step_l {ω a A S o Ψ Ω Λ Z D Γ F R α ξ F' B}
   have eq := (run.restrict_moves_l hZF hα rk rf).unique_l hZF (fn0_function_l (ZF.modelsKP hZF) ff).1 hΨ play
   have rh : M.IsRestrictionOf I H R α := eq ▸ rk
   have move := ((rf.2 ξ t).mp ht).2
-  obtain_dep ⟨s, _, hs⟩ := run.1.2.2.2 α hα
+  chaseₛ [run.1.2] at α as ⟨s, _, hs⟩
   obtain_dep ⟨J, t', r', u', C, β, T, Q, G, P, rj, input, pack', edge', pair', hb, ps, state, cases⟩ := win_step hs
   have eq := rj.eq hZF.1 rh
   subst J
-  have eq := input.unique_l (ZF.modelsKP hZF) play.1.1 (fn0_function_l (ZF.modelsKP hZF) moves).1 (Or.inl ⟨ξ, succ, move⟩)
+  haveₛ eq := input.unique_l .. play.1.1 (fn0_function_l (ZF.modelsKP hZF) moves).1 (Or.inl ⟨ξ, succ, move⟩)
   subst t'
   obtain_dep ⟨p, pp, pr⟩ := pack
   obtain_dep ⟨q, pq, qr⟩ := pack'
@@ -671,11 +668,9 @@ private theoremₛ wi_play_step_l {ω a A S o Ψ Ω Λ Z D Γ F R α ξ F' B}
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hZF.1.eq_of_same_members j ξ eq ▸ hξj)).elim
 
 theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
-    (strategy : Wi_strategy_d hZF o Ψ Ω Z D Γ) (hΨ : M.IsSetFunction I Ψ)
-    (ho : ∀ x, ¬ M.mem x o) (moves : Fn0_d Λ Z F) (run : Wi_run_d hZF o Ψ F Λ Z R)
+    (strategy hΨ ho moves run)
     (wins : ∀ i s, Rd_entry_d i s R → Wi_reply_d hZF ω a A S o s₀ Ψ F R i s)
-    (hα : M.mem α Λ) (succ : M.SuccessorOf α ξ) (rf : M.IsRestrictionOf I F' F α)
-    (chosen : Rd_entry_d F' B Γ) : Wi_play_d hZF ω a A S F R α ξ B :=
+    (hα succ rf chosen) : Wi_play_d hZF ω a A S F R α ξ B :=
   wi_play_step_l hZF (Succ := fun t B Q G => Wi_success_d hZF ω α t B Q G)
     strategy hΨ ho moves run hα succ rf chosen fun {s} hs => by
       obtain_dep ⟨J, t', r', u', C, rj, input, pack', edge', pair', β, T, Q, G, P, hb, ps, state, _, cases⟩ := wins α s hs
@@ -709,7 +704,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 /-- 公开枝策略及其对全部对手走法的获胜证书；模型和返回列由内部重放构造。 -/
 noncomputable def Wi_winning_d (ω c Ω Z D Γ : M.Domain) : Prop := ∃ a A S o s₀ Ψ α₀ T₀ Q₀ G₀ P₀,
   (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf α₀ o ∧ Rd_quad_d s₀ T₀ Q₀ G₀ P₀ ∧
-  Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α₀ T₀ Q₀ G₀ a A S P₀ ∧ Rd_entry_d o c Q₀ ∧ Wi_strategy_d hZF o Ψ Ω Z D Γ ∧
+  Wi_state_d I ω α₀ T₀ Q₀ G₀ a A S P₀ ∧ Rd_entry_d o c Q₀ ∧ Wi_strategy_d hZF o Ψ Ω Z D Γ ∧
   (∀ t d X R T Q G E L, Wi_tree_d t T Q G E L → It_nice_d hZF ω d ω T Q G E L →
     Smem_d I d X R → M.TransitiveSet X → M.CardinalLessOrEqual I X ω → M.mem t Z) ∧
   ∀ β, (β = Ω ∨ M.mem β Ω) → ∀ F, Fn0_d β Z F → ∃ R, Wi_run_d hZF o Ψ F β Z R ∧
@@ -733,7 +728,7 @@ theoremₛ it_nice_weakly_iterable_l {ω c X R K θ a A S π}
   have hω := source.omega
   obtain_dep ⟨o, α₀, T₀, Q₀, G₀, P₀, ho, hα₀, root, hc, _⟩ := wi_root_l hZF source mx count ma embed
   obtain ⟨s₀, pack₀⟩ := rd_quad_exists_l (ZF.modelsKP hZF) T₀ Q₀ G₀ P₀
-  obtain ⟨Ω, hΩ⟩ := ZF.exists_hartogsNumber hZF I ω
+  obtainₛ Ω from ZF.exists_hartogsNumber hZF I ω
   obtain_dep ⟨p, pp⟩ := rd_quad_exists_l (ZF.modelsKP hZF) s₀ A Ω ω
   obtain_dep ⟨χ, Z, hχ, hωχ, hZ, hp⟩ := ZFC.h_cover_l I hZFC hω p
   have zt := ZF.h_transitive_l I hZF hZ
@@ -744,23 +739,23 @@ theoremₛ it_nice_weakly_iterable_l {ω c X R K θ a A S π}
   obtain ⟨u₀, pair⟩ := (I).total o s₀
   obtain ⟨Ψ, select⟩ := wi_selector_exists_l hZFC (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pair hoZ hs₀) pair
     (ω := ω) (a := a) (A := A) (S := S)
-  obtain_dep ⟨D, Γ, strategy⟩ := wi_strategy_exists_l hZFC hω hχ hωχ hZ hΩ.1 hΩZ hoZ select
+  obtain_dep ⟨D, Γ, strategy⟩ := fillₛ wi_strategy_exists_l via [hΩ.1]
   refine_pack ⟨Ω, Z, D, Γ, hΩ, a, A, S, o, s₀, Ψ, α₀, T₀, Q₀, G₀, P₀,
     ho, hα₀, pack₀, root, hc, strategy, ?_, ?_⟩
   · intro t d Y W T Q G E L pack nice my _ cy
-    exact pack.mem_l hZFC hω hχ hωχ hZ hωZ nice my cy
+    balance [pack.mem_l]
   · intro β within F moves
     have hb : M.IsOrdinal β := within.elim (fun eq => eq.symm ▸ hΩ.1) hΩ.1.mem
     have hbZ : M.mem β Z := within.elim (fun eq => eq.symm ▸ hΩZ) (zt Ω hΩZ β)
     have sub : M.MemberSubset β Ω := within.elim (fun eq _ hi => eq ▸ hi) (fun hi => hΩ.1.transitive β hi)
-    obtain_dep ⟨H, run, unique⟩ := wi_run_exists_l hZFC hω hχ hωχ hZ hb hbZ hoZ select moves
+    obtain_dep ⟨H, run, unique⟩ := fillₛ wi_run_exists_l via []
     refine ⟨H, run, unique, fun legal => ?_⟩
     obtain_dep ⟨history, replies⟩ := wi_run_wins_l hZFC hω hχ hωχ hZ hωZ hA hb
       (fun i hi => (hΩ.2 i (hΩ.1.mem (sub i hi))).mp (sub i hi)) ho hα₀ pack₀ root rank ma select run legal
     refine ⟨history, replies, fun α ξ F' hα succ rf => ?_⟩
     have fn := fn0_of_function_l (ZF.modelsKP hZF)
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
-    obtain_dep ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
+    chaseₛ [strategy.2.1, ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)] at F' as ⟨B, _, chosen⟩
     exact ⟨B, chosen, (fillₛ strategy.play_l via [(fn0_function_l (ZF.modelsKP hZF) select.function).1])⟩
 
 end

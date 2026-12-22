@@ -39,7 +39,7 @@ private theoremₛ ja_found_window_l (at' : M.mem a θ) :
     ∃ R, M.mem R X ∧ ∀ i z, M.mem i κ → M.mem z a → (Rd_entry_d i z R ↔ Ra_found_d A D f H i z) := by
   have tr := ja_value_trans_l K lx
   obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A a
-  have yx := ja_value_mem_l K at' ly lx
+  haveₛ yx := ja_value_mem_l via [K]
   obtain_dep ⟨G,gx,hist⟩ := ra_history_local_l Z (lim.1.mem at') ly yx tr (ja_value_closed_l K lim.1 lx)
   obtain_dep ⟨B,bx,prod⟩ := ja_prod_l k cl.1 dx yx
   obtain_dep ⟨S,cut⟩ := ra_cut_exists_l k H B
@@ -51,14 +51,11 @@ private theoremₛ ja_found_window_l (at' : M.mem a θ) :
   have ax := ((ht a).mp at').1
   obtain_dep ⟨Q,qx,box⟩ := ja_prod_l k cl.1 kx ax
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ ra_found_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) .newest
+    code := closedₛ set! (p κ a D f Y G S) ⟪⌜ra_found_cell_m⌝ₚ(κ, a, D, f, Y, G, S, p)⟫
     delta0 := deltaₛ ra_found_cell_delta_l .. }
   let ρ : Env M 7 := ⟨fun j => [κ,a,D,f,Y,G,S].get j,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_found_cell_d κ a D f Y G S p := readₛ ra_found_cell_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z lim.1 lx qx φ ρ
-    (Fin.cases kx (Fin.cases ax (Fin.cases dx (Fin.cases fx (Fin.cases yx
-      (Fin.cases gx (Fin.cases sx (fun j => j.elim0))))))))
+  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z lim.1 lx qx φ ρ (by rowₛ)
   have ty := ja_value_trans_l K ly
   have actual := (ra_history_sound_l Z hist).2
   refine ⟨R,rx,fun i z ik za => ?_⟩
@@ -88,10 +85,10 @@ theoremₛ ja_missing_projection_l (fn : M.IsSetInjectionFromTo I f D κ)
     constructor
     · intro xw
       obtain_dep ⟨i,ik,xi⟩ := fn.1.2.2 x ((read x).mp xw).1
-      exact ⟨i,(img i).mpr ⟨ik,x,xw,xi⟩,xi⟩
+      balance via []
     · rintro ⟨i,ie,xi⟩
       obtain_dep ⟨_,y,yw,yi⟩ := (img i).mp ie
-      exact (fn.2 x y i xi yi).symm ▸ yw
+      chaseₛ
   obtainₛ P,rel,cell := ⟪i,z ∈ θ | Ra_found_d(A,D,f,H,i,z)⟫ using I
   have it := lim.1.transitive κ kt
   apply ja_missing_rows_l Z lim.1 lx ht lim kt (fun i ie => ((img i).mp ie).1) no (P := P)
@@ -105,7 +102,7 @@ theoremₛ ja_missing_projection_l (fn : M.IsSetInjectionFromTo I f D κ)
     · rintro ⟨z,zt,iz⟩
       obtain_dep ⟨_,_,Y,ly,x,xd,xi,v,vy,xv⟩ := (cell i z).mp iz
       have vx := ja_value_trans_l K lx _ (ja_value_mem_l K zt ly lx) v vy
-      exact (img i).mpr ⟨ik,x,(read x).mpr ⟨xd,v,vx,xv⟩,xi⟩
+      balance via []
   · intro i y z ik zt yz iy
     obtain_dep ⟨_,_,Y,ly,x,xd,xi,v,vy,xv⟩ := (cell i y).mp iy
     obtain_dep ⟨T,lt⟩ := ja_value_exists_l K A z

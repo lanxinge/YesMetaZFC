@@ -16,9 +16,9 @@ theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
     (xy : Rd_entry_d X Y π) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (src : Smem_d I c X R₀) (dst : Smem_d I d Y S₀) :
     ∃ j, Smap_d I ω c d X Y j ∧ ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
-  obtain_dep ⟨f,left,fread⟩ := rr_layer_mem_l I Z pa bt (map.1.1.input_mem_of_pairMember xy) xt
-  obtain_dep ⟨g,right,gread⟩ := rr_layer_mem_l I Z pb ut (map.1.1.output_mem_of_pairMember xy) yt
-  obtain_dep ⟨j,fn,jread⟩ := map.layer_map_l Z hw pa.1 pb.1 left right xy
+  obtain_dep ⟨f,left,fread⟩ := rr_layer_mem_l I Z pa bt (by chaseₛ) xt
+  obtain_dep ⟨g,right,gread⟩ := rr_layer_mem_l I Z pb ut (by chaseₛ) yt
+  obtain_dep ⟨j,fn,jread⟩ := fillₛ map.layer_map_l via [pa.1, pb.1]
   have graph x y : Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
     rw [jread]
     refine and_congr_right fun hx => ⟨?_,?_⟩
@@ -39,15 +39,15 @@ theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
   obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩
   rw [satisfies_decode_l I Z.1 src.1 form space, satisfies_decode_l I Z.1 dst.1 form space']
-  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
+  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := fillₛ sfm_decompile_l via []
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val h := by
     balance via [hh.2.2 (v i) (vw i)]
-  obtain_dep ⟨x,hx⟩ := Classical.axiomOfChoice vals
+  obtainₛ x from Classical.axiomOfChoice vals
   have images i : ∃ y : {y // M.mem y Y}, Rd_entry_d (x i).val y.val j := by
     balance via [fn.1.2.2 (x i).val (x i).property]
-  obtain_dep ⟨y,hy⟩ := Classical.axiomOfChoice images
-  obtain ⟨x₀,hx₀⟩ := src.1.2.1
-  obtain ⟨y₀,hy₀⟩ := dst.1.2.1
+  obtainₛ y from Classical.axiomOfChoice images
+  obtainₛ x₀ from src.1.2.1
+  obtainₛ y₀ from dst.1.2.1
   let α : Env (rt_model_l X nx) m := ⟨x,fun _ => ⟨x₀,hx₀⟩⟩
   let β : Env (rt_model_l Y ny) m := ⟨y,fun _ => ⟨y₀,hy₀⟩⟩
   have mid := smap_peer_l Z hw pa.1 pa.1 pb.1 idmap map left right

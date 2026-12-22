@@ -19,7 +19,7 @@ include Z hw oa lev hs space
 theoremₛ ra_chart_family_l : Rj_family_d (Ra_chart_d I ω X R E) := by
   refine ⟨fun _ h => h.1,?_⟩
   intro B h φ hd cl T spec
-  obtain_dep ⟨C,hc,inc,all⟩ := h.extend_l Z oa lev hs space hw φ cl hd spec
+  obtain_dep ⟨C,hc,inc,all⟩ := fillₛ h.extend_l via []
   refine ⟨C,hc,inc,?_⟩
   intro x y z v xb yb zb vb hv
   obtain_dep ⟨w,wc,read⟩ := all xb yb zb
@@ -31,7 +31,7 @@ theoremₛ ra_chart_family_l : Rj_family_d (Ra_chart_d I ω X R E) := by
     只要 P 已可命名，所有微层的名字表都可继续容纳 P。 -/
 theoremₛ Ra_chart_d.cover_l {B P} (h : Ra_chart_d I ω X R E B) (xb : M.mem X B)
     (pb : M.mem P B) (step : Ja_step_d P X Y) (xy : M.mem x Y) : Ra_named_d I ω X R E x := by
-  have family := ra_chart_family_l Z hw oa lev hs space
+  haveₛ family := ra_chart_family_l via []
   let C : M.Domain → Prop := fun D => Ra_chart_d I ω X R E D ∧ M.mem P D
   have keep : Rj_family_d C := by
     refine ⟨fun _ cd => family.trans cd.1,?_⟩
@@ -47,9 +47,9 @@ theoremₛ Ra_chart_d.cover_l {B P} (h : Ra_chart_d I ω X R E B) (xb : M.mem X 
     ⟨B,⟨h,pb⟩,xb⟩ (fun T _ ct st _ => ⟨T,P,ct,st,ct.2,fun _ _ => Iff.rfl⟩) sep step xy
   exact ⟨D,cd.1,xd⟩
 
-theoremₛ ra_named_step_l (step : Ja_step_d U X Y) (xy : M.mem x Y) :
+theoremₛ ra_named_step_l (step : Ja_step_d U X Y) (xy) :
     Ra_named_d I ω X R E x := by
-  obtain_dep ⟨B,h,xb,ub⟩ := ra_named_base_l Z hw oa lev hs space
-  exact h.cover_l Z hw oa lev hs space xb ub step xy
+  obtain_dep ⟨B,h,xb,ub⟩ := fillₛ ra_named_base_l via []
+  balance [h.cover_l]
 
 end YesMetaZFC.SetTheory.InnerModel

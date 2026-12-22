@@ -29,6 +29,6 @@ theoremₛ ft_eval_function_l (hZF : M.Models ZF) {G : M.Domain → Prop} {r : F
     code := closedₛ ft_eval_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read z x : φ.denote envₛ[r.graph, r.support] z x ↔ Ft_eval_d I r z x := readₛ ft_eval_sat_l I ..
   obtainₛ (via [r.eval_unique_l I hZF.1]) f, hf, graph := ⟪z ∈ q ↦ x ∈ B | read(z, x)⟫ using I
-  exact ⟨f, hf, graph⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

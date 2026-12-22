@@ -39,8 +39,8 @@ private theoremₛ ed_diff_l (ff : Ed_filter_d I π a D U) (cl : Rd_closed_d V)
     ed_filter_member_l I map.inject.1.1 ff qd qt]
   exact im a
 
-theoremₛ Ed_filter_d.source_l (cl : Rd_closed_d V) (dd : Rd_entry_d D D' π)
-    (ad : M.mem a D') (ff : Ed_filter_d I π a D U) : Sf_ultra_d V D U := by
+theoremₛ Ed_filter_d.source_l (cl) (dd : Rd_entry_d D D' π)
+    (ad : M.mem a D') (ff) : Sf_ultra_d V D U := by
   have dv := map.inject.1.input_mem_of_pairMember dd
   have small t (h : M.mem t U) := ((ff t).mp h).1
   have inside t (h : M.mem t U) : M.mem t V := by
@@ -85,7 +85,7 @@ theoremₛ Es_family_d.filter_l (sp : Ep_space_d d n D) (fn : Fn0_d n ζ a)
   exact Z.1.eq_of_same_members E D (fun x => (h x).trans (sp x).symm) ▸ cut
 
 omit map in
-theoremₛ Es_family_d.trace_l (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F)
+theoremₛ Es_family_d.trace_l (seq : Fseq_space_d I ω ζ S) (fam)
     (V : M.Domain) : Eg_trace_d ω d ζ V π F := by
   intro n nw a inj x _
   obtain_dep ⟨D,space⟩ := ZF.exists_functionSpace Z I n d

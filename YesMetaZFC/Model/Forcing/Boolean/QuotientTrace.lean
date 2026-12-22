@@ -61,7 +61,7 @@ theoremₛ quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a}
     (dense) :
     ∃ p Y b, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ ∧ Y ≠ d ∧ Entry_d M Y b P ∧
       (∃ q, H q ∧ M.mem q b) ∧ Entry_d M Y X V := by
-  obtain_dep ⟨D,image,sub,sup⟩ := ropen_dense_sup_l hZF family order fn graph (projection.input_mem_of_pairMember xa) dense
+  obtain_dep ⟨D,image,sub,sup⟩ := fillₛ ropen_dense_sup_l via [projection.input_mem_of_pairMember xa]
   obtainₛ F, members := ⟪b ∈ A | ∃ Y ∈ D, entry_sat_l(Y, b, P)⟫
   have imageP b : M.mem b F ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
     exact (members b).trans ⟨And.right,fun ⟨Y,hY,Yb⟩ => ⟨projection.output_mem_of_pairMember Yb,Y,hY,Yb⟩⟩

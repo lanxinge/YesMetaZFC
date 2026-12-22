@@ -25,7 +25,7 @@ theoremₛ checked_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ProvableCode 𝒩 (formula 𝒩 values (ObjectCheckedTrace.step rules localCondition row trace)) := by
   rw [ObjectCheckedTrace.step_apply]
   exact values_modus_ponens (values := values) h𝒩 _ _ hv
-    (InternalPositiveFormula.unary_terms localCondition hLocal env values hv hr hQuery)
+    (fillₛ InternalPositiveFormula.unary_terms .. hLocal env values hv hr hQuery)
     (reflection_rule h𝒩 values hv (boolean_rule_derives .conj true true _ _) hLinks)
 
 /-- 当前 verifier 的单行装配已不接收局部查询反射假设。 -/

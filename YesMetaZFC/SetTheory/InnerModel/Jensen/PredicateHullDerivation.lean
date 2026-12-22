@@ -73,7 +73,7 @@ private theoremₛ ra_hrows_l (ec)
   obtain_dep ⟨n, s, t, q, nw, fs, tw, tag, qy⟩ := (ra_sw_table_value_l Z hw read dc).mpr
     ((ra_hquery_l Z hw tr cl nt dc).mp val)
   exact .inr ⟨i, q, yi, n, s, t, nw, fs.mono_target_l I de, tw, tag, qy,
-    fun _ z iz => lo z (fs.output_mem_of_pairMember iz)⟩
+    fun _ z iz => lo z (by chaseₛ)⟩
 
 include read in
 private theoremₛ ra_hproof_build_l (fe ec) (xe : M.mem x E)
@@ -102,7 +102,7 @@ theoremₛ Ra_sw_hull_d.proof_l {a} (oa : M.IsOrdinal a) (order : Ra_order_value
   obtain_dep ⟨D, G, _, _, _, table, _, fn, zero, step, un, hull⟩ := h.chain_l Z hw oa order
   constructor
   · intro hx
-    obtain_dep ⟨E, f, fe, eh, xe, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw fn zero step un x hx
+    obtain_dep ⟨E, f, fe, eh, xe, ff, rows⟩ := fillₛ ZF.fc_chain_proof_l via []
     exact ra_hproof_build_l Z hw tr cl nt table fe (fun i hi => hull.2.1 i (eh i hi)) xe ff rows
   · rintro ⟨E, _, f, _, ec, xe, ff, rows⟩
     exact ZF.fc_rows_sound_l I Z hw (fn0_function_l k ff) (ra_hrows_l Z hw tr cl nt table ec rows)
@@ -116,10 +116,9 @@ theoremₛ Ra_sw_hull_d.inside_l {a F b B}
     (tc : M.TransitiveSet C) (cc : Rd_closed_d C) (wc : M.MemberSubset ω C) : M.mem H B := by
   let ρ : Env M 5 := ⟨Fin.cases ω (Fin.cases A (Fin.cases C (Fin.cases L (fun _ => T)))), fun _ => B⟩
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ ra_hproof_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (x ω A C L T) ⟪⌜ra_hproof_m⌝ₚ(ω, A, C, L, T, x)⟫
     delta0 := deltaₛ ra_hproof_delta_l .. }
-  have par : ∀ i, M.mem (ρ.bound i) B :=
-    Fin.cases wb (Fin.cases ab (Fin.cases cb (Fin.cases lb' (fun _ => tb))))
+  have par : ∀ i, M.mem (ρ.bound i) B := by rowₛ
   obtain_dep ⟨Y, yb, sep⟩ := ja_separation_l Z ob lb cb φ ρ par
   have eq : Y = H := Z.1.eq_of_same_members _ _ fun x => (sep x).trans
     ((and_congr_right fun _ => readₛ ra_hproof_sat_l k ..).trans

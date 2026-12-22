@@ -53,7 +53,7 @@ theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
   have limit := regularK.isLimitOrdinal
   have sizeX := smallX
   obtain_dep ⟨α,hα,j,ji⟩ := smallX
-  obtainₛ k, ki := ⟪Z ↪ X⟫ using I via zx
+  obtainₛ k, ki := ⟪Z ↪ X⟫ using I
   have smallZ : Fsp_small_d I κ Z := ⟨α,hα,ZF.exists_compositionInjection Z₀ I ki ji⟩
   have closedX := ch_skolem_closed_l hZFC hω regular above hH model sub elem hwX
     hLX hGX (by
@@ -70,7 +70,7 @@ theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
   have hkZ := (trace κ).mpr ⟨hκX,(power κ).mpr (ZF.v_ordinal_subset_l I Z₀ rank)⟩
   have heZ := (trace E).mpr ⟨hEX,(power E).mpr subE⟩
   haveₛ closed := mh_trace_closed_l via [fn0_of_function_l (ZF.modelsKP Z₀) fn]
-  have extension := good Z zElem smallZ hkZ heZ closed
+  haveₛ extension := good via []
   obtain_dep ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
     fun x hx hu => zw x ((trace x).mpr ⟨hx,hu⟩)
@@ -164,10 +164,10 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
       (small : Fsp_small_d I κ X) (base : Ch_keep_d K X₀ X) :
       ∃ Y, Bh_elem_d I ω H Y ∧ Fsp_small_d I κ Y ∧ Ch_keep_d K X Y ∧
         ∀ n e, Rd_entry_d j n s → M.mem n X → Rd_entry_d n e E → Ch_capture_d e Y := by
-    obtain_dep ⟨n,nκ,jn⟩ := sf.2.2 j jk
+    chaseₛ [sf] at j as ⟨n,nκ,jn⟩
     by_cases hn : M.mem n X
-    · obtain_dep ⟨e,_,ne⟩ := ef.2.2 n nκ
-      obtain_dep ⟨f,_,nf⟩ := ff.2.2 n nκ
+    · chaseₛ [ef] at n as ⟨e,_,ne⟩
+      chaseₛ [ff] at n as ⟨f,_,nf⟩
       obtain_dep ⟨fn,se,good⟩ := table n e f ne nf
       obtain_dep ⟨c,R,d,T',model,sub,elem⟩ := ex
       have inX i := base.1 _ (inside i)
@@ -252,7 +252,7 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
         · intro hx
           obtain_dep ⟨l,V,lv,xv⟩ := (memY x).mp hx
           exact (comparable kw lv).elim (fun h => (h.2 a aK aW x xa).mp xv) (fun h => h.1 x xv)
-        · exact fun hx => (memY x).mpr ⟨k,W,kw,hx⟩
+        · balance via []
       refine ⟨Y,(read f Y).mpr ⟨i,r.1.2.2,⟨c,R,e,B,model,sub,elem⟩,law.2.1.trans_l (keep j X jx),?_,
         fun k W kw => ⟨keep k W kw,fun h => (not_succ lim h).elim⟩,fun _ x hx => (memY x).mp hx⟩⟩
       intro iκ
@@ -260,7 +260,7 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
         obtain_dep ⟨W,kw⟩ := (r.1.2.2 k).mp ki
         exact ⟨W,(range W).mpr ⟨k,kw⟩,kw⟩⟩
       have smallA := ZF.ordinal_image_bound_l I Z lim.1 (ZF.exists_inclusionInjection Z I (source := i) (fun _ h => h))
-        fA (fun W hW => ((range W).mp hW).imp fun k kw => ⟨fA.input_mem_of_pairMember kw,kw⟩)
+        fA (fun W hW => ((range W).mp hW).imp fun k kw => ⟨by chaseₛ,kw⟩)
       exact ZFC.small_union_l I zC hw regκ wκ iκ smallA union (by
         intro W hW
         obtain_dep ⟨k,kw⟩ := (range W).mp hW
@@ -272,7 +272,7 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
   refine ⟨Y,law.1,law.2.1,fun n e hn ne => ?_⟩
   obtain_dep ⟨i,X,ix,hnX⟩ := law.2.2.2.2 limκ n hn
   have ⟨iκ,ix'⟩ := (cut.2 i X).mp ix
-  have nκ := ef.input_mem_of_pairMember ne
+  chaseₛ as nκ : M.mem n κ
   obtain_dep ⟨j,jκ,ij,jn⟩ := visits n i nκ iκ
   have below {x} (hx : M.mem x κ) : M.mem x θ := (sθ x).mpr (.inl hx)
   obtain_dep ⟨W,jw⟩ := (r.1.2.2 j).mp (below jκ)
@@ -280,15 +280,15 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
   obtain_dep ⟨l,lκ,jl⟩ := limκ.2.2 j jκ
   have kl : M.MemberSubset k l := fun x hx => ((nk x).mp hx).elim
     (fun xj => (limκ.1.mem lκ).transitive j jl x xj) (fun eq => (Z.1.eq_of_same_members x j eq).symm ▸ jl)
-  have kκ := ordinal_down_l kp ok limκ.1 kl lκ
+  haveₛ kκ := ordinal_down_l via [limκ.1]
   obtain_dep ⟨V,kv⟩ := (r.1.2.2 k).mp (below kκ)
   obtain_dep ⟨_,seg,spec⟩ := row r kv
   have nW := (earlier r ij ix' jw).1 n hnX
   obtain_dep ⟨b,be,bV,q,qb,hit⟩ := (spec.2.2.2.1 j W ((seg.2 j W).mpr ⟨nk.predecessor_mem,jw⟩)).2 nk n e jn nW ne
-  obtain_dep ⟨h,_,nh⟩ := ff.2.2 n nκ
+  chaseₛ [ff] at n as ⟨h,_,nh⟩
   have bK := (table n e h ne nh).2.1 b be
   obtain_dep ⟨c,R,d,T',model,sub,elem⟩ := spec.1
-  obtain_dep ⟨B,bB,ub⟩ := mh_union_l zC hw regχ wχ hered model sub elem bV
+  obtain_dep ⟨B,bB,ub⟩ := fillₛ mh_union_l via []
   have keep := earlier r kκ kv ky
   exact_pack ⟨b,be,keep.1 b bV,q,qb,fun x hx => keep.1 x (hit.1 x hx),hit.2.1,fun z hz x hx hY =>
     hit.2.2 z hz x hx ((keep.2 B (ft_support_mem_l I Z rank bK ub) bB x ((ub x).mpr ⟨z,hz,hx⟩)).mp hY)⟩

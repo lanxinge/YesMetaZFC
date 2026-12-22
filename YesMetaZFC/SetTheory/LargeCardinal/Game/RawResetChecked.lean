@@ -103,7 +103,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
     _,_,_,_,payload,_,
     θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,next,extension,node,pad,identity,noMove,root₁,same,
     θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
-    request.reset_factory_l hZFC root tree hm qn mn qr empty
+    (fillₛ request.reset_factory_l via [])
   have hw : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have empty' : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
     ((eq 23).trans (empty.trans (eq 1).symm)))
@@ -170,7 +170,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   have rankC := (rr_rank_native_l I mp.2.1 hP ⟨η₂,current.height⟩ Cp).mp ((rr_rank_truth_l I).mpr current.rank)
   have limitC : Pn.IsLimitOrdinal ⟨η₂,current.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => (⟨η₂,current.height⟩ : Pn.Domain))).mp current.limit)
+      (by closedₛ) (fun _ : Fin 1 => (⟨η₂,current.height⟩ : Pn.Domain))).mp current.limit)
   have tableReply := tg_reply_table_l targetZF omega rankC limitC fp nd ε₂ finiteL reply
     rq bq hq members.1 members.2.1 members.2.2
   let answer : Env (rt_model_l Cp nd) 22 :=
@@ -188,7 +188,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
               (Fin.cases (sameReply 10).symm (Fin.cases (sameReply 11).symm (Fin.cases (sameReply 12).symm
                 (Fin.cases (sameReply 13).symm (Fin.cases (sameReply 14).symm
                   (Fin.cases (sameReply 15).symm (fun i => Fin.elim0 i)))))))))))))))))))))) i
-  have answerTruth := (Formula.closed_env_l tg_reply0_m tg_reply0_closed_l aligned).mp tableReply
+  have answerTruth := (fillₛ Formula.closed_env_l .. tg_reply0_closed_l aligned).mp tableReply
   have requestTruth : Formula.satisfies
       envₛ[(rt_model_l Cp nd) | ι₂.bound 0, ε₂.bound 4, ι₂.bound 26, ι₂.bound 1, ι₂.bound 1] tg_query_request0_m :=
     (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l rfl).mp key
@@ -215,7 +215,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
     (fun x hx y => square x y hx) rootComp trace (ι₂.bound 20).property (fun _ _ hx => hx)
   -- 恒等填充不改变支撑；真实活动只追加本轮保存的 L。
   have levels₁ := extension.levels_pad_l noMove levels
-  obtain_dep ⟨Λ₂,lf₂,levels₂,entries⟩ := next.levels_extend_l hZF succ lf levels₁ tree₂ extension₂ move₂ payload
+  obtain_dep ⟨Λ₂,lf₂,levels₂,entries⟩ := fillₛ next.levels_extend_l via []
   let frame : Tg_raw_archive_frame_d M.Domain := ⟨o,θ,Q₂,G₂,Λ₂⟩
   let row : Tg_raw_archive_row_d M.Domain := ⟨m,d,N,R,w,η,C,L.val,W.val,r₁,q₁⟩
   have rowLink : row.link_d frame := ⟨succ.predecessor_mem,extension₂.2.2.1 m d node,

@@ -19,7 +19,7 @@ theoremₛ Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) (hi : M.mem i n) :
     ∃ f, M.mem f X ∧ Ep_coord_d κ D i f := by
   obtain_dep ⟨c, code⟩ := source.code
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (y R x) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
   have sat s x : φ.denote ρ s x ↔ Rd_entry_d i x s := readₛ rd_entry0_sat_l hZF.1 ..
   obtain_dep ⟨f, hfX, hf, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory
@@ -28,13 +28,13 @@ theoremₛ Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i}
       exact rd_entry0_delta_l ..) ρ
     (fun _ => source.transitive ω source.omega_mem i (source.omega.transitive (ZF.modelsKP hZF) n hn i hi))
     (source.space_mem_l hZF hn hD) source.cardinal_mem (fun s hs => by
-      obtain_dep ⟨x, hx, hix⟩ := ((hD s).mp hs).2.1 i hi
-      exact ⟨x, hx, (sat s x).mpr hix⟩)
+      chaseₛ [((hD s).mp hs)] at i as ⟨x, hx, hix⟩
+      balance via [])
   have entry s x (hsx : Rd_entry_d s x f) := (sat s x).mp (select s x hsx)
   refine ⟨f, hfX, hf,
     fun s x => ⟨fun h => ⟨(hf.bound_l h).1, entry s x h⟩, ?_⟩⟩
   rintro ⟨hs, hix⟩
-  obtain_dep ⟨y, _, hsy⟩ := hf.2.1 s hs
+  chaseₛ [hf] at s as ⟨y, _, hsy⟩
   exact (fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hs)).1.2 i y x (entry s y hsy) hix ▸ hsy
 
 theoremₛ Ep_coord_d.pull_l {κ X m n D E r i j f g}
@@ -54,7 +54,7 @@ theoremₛ ep_coordinate_atoms_l (hZF) {ω κ K X R L F n D a U i j α β f g}
     (Rp_eq_d X U f g ↔ α = β) ∧ (Rp_rel_d (kp_pair_l (ZF.modelsKP hZF)) X U R f g ↔ M.mem α β) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, code⟩ := source.code
-  have ultra := family.at_l hZF.1 haU ha hD
+  haveₛ ultra := family.at_l via [hZF.1]
   have part (b : Bool) : (∃ A, M.mem A U ∧ ∀ s, M.mem s A → Rp_atom_d I b X R f g s) ↔
       if b then α = β else M.mem α β := by
     let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases i (fun _ => j)), fun _ => κ⟩
@@ -71,8 +71,8 @@ theoremₛ ep_coordinate_atoms_l (hZF) {ω κ K X R L F n D a U i j α β f g}
     have eB := hZF.1.eq_of_same_members B' B fun s => (bs' s).trans ((and_congr (hD s).symm Iff.rfl).trans (read s).symm)
     subst B'
     have point s (hs : M.mem s D) : Rp_atom_d I b X R f g s ↔ Ea_test_d b κ i j s := by
-      obtain_dep ⟨x, hx, hsx⟩ := hf.1.2.1 s hs
-      obtain_dep ⟨y, hy, hsy⟩ := hg.1.2.1 s hs
+      chaseₛ [hf.1] at s as ⟨x, hx, hsx⟩
+      chaseₛ [hg.1] at s as ⟨y, hy, hsy⟩
       have hix := ((hf.2 s x).mp hsx).2
       have hjy := ((hg.2 s y).mp hsy).2
       rw [ea_test_read_l b ((hD s).mp hs) hix hjy]
@@ -84,12 +84,12 @@ theoremₛ ep_coordinate_atoms_l (hZF) {ω κ K X R L F n D a U i j α β f g}
         have ey := (fn0_function_l (ZF.modelsKP hZF) hg.1).1.2 s y' y hsy' hsy
         subst x' y'
         cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢
-        · exact ((code.2 x y).mp h).2.2
+        · balance [code.2]
         · exact h
       · intro h
         refine_pack ⟨x, hxX, y, hyX, hsx, hsy, ?_⟩
         cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢
-        · exact (code.2 x y).mpr ⟨hxX, hyX, h⟩
+        · balance [code.2]
         · exact h
     apply Iff.trans ?_ value
     exact ⟨fun ⟨A, hAU, hA⟩ => ultra.upward A B hAU hBX (fun s hs => ((read s).mp hs).1)
@@ -115,19 +115,19 @@ set_predicate Ep_seed_d / ep_seed_m (κ L q α E) in M :=
 variable (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q C W : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ ep_seed_exists_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ ep_seed_exists_l (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
     (h : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     {α} (hα : M.mem α L) : ∃ E, M.mem E C ∧ Ep_seed_d κ L q α E := by
   obtain_dep ⟨n, ⟨z, hz, hzn⟩, hn⟩ := source.omega.exists_ordinalOne_mem
-  obtainₛ a, ha, spec := ⟪n ↦ α⟫ using I via hα
+  obtainₛ a, ha, spec := ⟪n ↦ α⟫ using I
   have single i (hi : M.mem i n) : i = z := ((hzn i).mp hi).elim
     (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
   have haJ := (h.indices a).mpr ⟨n, hn, by balance [fn0_of_function_l] ,
     fun i j x hi hj => (single i (ha.input_mem_of_pairMember hi)).trans (single j (ha.input_mem_of_pairMember hj)).symm⟩
   obtain_dep ⟨D, _, hD⟩ := source.space_l hZF hn
   obtain_dep ⟨f, hfX, hf⟩ := source.coordinate_l hZF hn hD hzn.predecessor_mem
-  obtain_dep ⟨E, hEC, value⟩ := ep_repr_exists_l hZF family h limit haJ (fn0_of_function_l (ZF.modelsKP hZF) ha)
-    hD hfX (hf.1.mono_target_l (source.transitive κ source.cardinal_mem))
+  obtain_dep ⟨E, hEC, value⟩ := fillₛ ep_repr_exists_l via
+    [fn0_of_function_l (ZF.modelsKP hZF) ha, hf.1.mono_target_l (source.transitive κ source.cardinal_mem)]
   exact_pack ⟨E, hEC, n, a, z, D, f, by balance [fn0_of_function_l] ,
     (spec z α).mpr ⟨hzn.predecessor_mem, rfl⟩, hD, hf, value⟩
 
@@ -140,12 +140,12 @@ theoremₛ ep_seed_move_l (source family h limit)
   obtain_dep ⟨_, hbJ, r, n', m, hn, hm, hr, hb, hra⟩ := (h.order_spec a b).mp hab
   have en := hra.1.domain_eq_l hZF.1 ha
   subst n'
-  obtain_dep ⟨j, hjm, hij⟩ := hr.2.1 i (ha.bound_l hi).1
+  chaseₛ [hr] at i as ⟨j, hjm, hij⟩
   obtain_dep ⟨D', _, hD'⟩ := source.space_l hZF hm
   obtain_dep ⟨g, hgX, hg⟩ := source.coordinate_l hZF hm hD' hjm
   obtain_dep ⟨H, _, hv⟩ := fillₛ ep_repr_exists_l via [hg.1.mono_target_l (source.transitive κ source.cardinal_mem)]
   haveₛ eq := ep_repr_pull_l via [Ep_coord_d.pull_l (source.transitive κ source.cardinal_mem) hD hD' hr hij hf hg]
-  exact_pack ⟨m, D', j, g, hm, hb, (hra.value_l hr hb hij).mp hi, hD', hgX, hg, eq.symm ▸ hv⟩
+  balance [hra.value_l, eq.symm]
 
 theoremₛ ep_seed_atoms_l (source family)
     (atoms : Ea_atoms_d ω κ L F) (h limit) {α β E H}
@@ -154,8 +154,8 @@ theoremₛ ep_seed_atoms_l (source family)
   obtain_dep ⟨n, a, i, D, f, ha, hi, hD, hf, he⟩ := he
   obtain_dep ⟨m, b, j, D', g, hb, hj, hD', hg, hh⟩ := hh
   obtain_dep ⟨v, _, hav, hbv⟩ := h.order.directed a b (he.index_l hZF h limit) (hh.index_l hZF h limit)
-  obtain_dep ⟨l, Q, i', f', hl, hv, hi', hQ, _, hf', he'⟩ := ep_seed_move_l hZF source family h limit ha hi hD hf he hav
-  obtain_dep ⟨l', Q', j', g', _, hv', hj', hQ', _, hg', hh'⟩ := ep_seed_move_l hZF source family h limit hb hj hD' hg hh hbv
+  obtain_dep ⟨l, Q, i', f', hl, hv, hi', hQ, _, hf', he'⟩ := fillₛ ep_seed_move_l via [h, he]
+  obtain_dep ⟨l', Q', j', g', _, hv', hj', hQ', _, hg', hh'⟩ := fillₛ ep_seed_move_l via [h, hh]
   have el := hv'.domain_eq_l hZF.1 hv
   subst l'
   have eQ := hZF.1.eq_of_same_members Q' Q fun s => (hQ' s).trans (hQ s).symm
@@ -163,7 +163,7 @@ theoremₛ ep_seed_atoms_l (source family)
   obtain_dep ⟨U, hvU⟩ := family.total l v hl hv
   have left := ep_repr_atoms_l hZF family h limit hvU he' hh'
   have right := ep_coordinate_atoms_l hZF source family atoms hl hv hQ hvU hi' hj' hf' hg'
-  exact ⟨left.1.trans right.1, left.2.trans right.2⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -180,7 +180,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hκ : M.TransitiveSet κ)
+    (source : Ep_source_d I ω κ K X R) (hκ : M.TransitiveSet κ)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (normal : En_source_d ω κ L X F) (h : Ep_system_d I ω κ L X R F J O Z A p T S)
     (limit : Di_limit_d A p T S q C W) (seed : Ep_seed_d κ L q α E) (hHE : Rd_entry_d H E W) :
@@ -191,9 +191,9 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
   have hvb := (h.index v b B hv).mpr (limit.projection.bound_l hvH).1
   obtain_dep ⟨c, hcJ, hac, hbc⟩ := h.order.directed a b (value₀.index_l hZF h limit) (h.projection.bound_l hvb).2
   obtain_dep ⟨n, D, i, f, hn, hc, hi, hD, hfX, hf, value⟩ :=
-    ep_seed_move_l hZF source family h limit ha hi₀ hD₀ hf₀ value₀ hac
+    (fillₛ ep_seed_move_l via [])
   obtain_dep ⟨w, hwc, hvw⟩ := h.diagram.total v b c hvb hbc
-  obtain_dep ⟨H₀, _, hwH₀⟩ := limit.projection.2.1 w (h.diagram.bound v w hvw).2
+  chaseₛ [limit.projection, (h.diagram.bound v w hvw).2] at w as ⟨H₀, _, hwH₀⟩
   have hwH : Rd_entry_d w H q := (limit.commute_l h.diagram hvw hvH hwH₀).symm ▸ hwH₀
   obtain_dep ⟨B', hw, hat⟩ := h.toEp_graph_d.label_l hwc
   obtain_dep ⟨_, hz⟩ := h.codes
@@ -206,8 +206,8 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
   have eD := hZF.1.eq_of_same_members D' D (fun s => (hD' s).trans (hD s).symm)
   subst D'
   obtain_dep ⟨g, hgB⟩ := (md.map.range B').mp hBQ
-  have hg := (hG g).mp (md.map.projection.input_mem_of_pairMember hgB)
-  have ultra := family.at_l hZF.1 hcU hc hD
+  have hg := (hG g).mp (by chaseₛ [md.map.projection])
+  haveₛ ultra := family.at_l via [hZF.1]
   have old : Ep_repr_d q c g H := ⟨w, B', hw, md.map.representative_l I ultra.base hgB, hwH⟩
   obtain_dep ⟨z, _, hzω⟩ := source.omega.1.1
   obtain ⟨o₀, code⟩ := source.code
@@ -239,12 +239,11 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
       exact ex ▸ ey ▸ ((code.2 x' y').mp hxy).2.2)
   obtain_dep ⟨D₁, hD₁X, hD₁⟩ := source.space_l hZF hm
   let ρ : Env M 4 := ⟨Fin.cases g' (Fin.cases B₀ (Fin.cases κ (fun _ => n))), fun _ => n⟩
-  let φ : UnarySchema 4 := { code := closedₛ en_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ set! (s f D κ n) ⟪⌜en_graph_m⌝ₚ(n, κ, D, f, s)⟫ }
   obtain_dep ⟨B₂, hB₂X, bs₂⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory
     φ (by
       simp only [schema_read, φ]
-      exact en_graph_delta_l ..) ρ (Fin.cases hg'X (Fin.cases hB₀X
-      (Fin.cases source.cardinal_mem (fun _ => source.transitive ω source.omega_mem n hn)))) hD₁X
+      exact en_graph_delta_l ..) ρ (by rowₛ [source.cardinal_mem, source.transitive ω source.omega_mem n hn]) hD₁X
   have read s : M.mem s B₂ ↔ M.mem s D₁ ∧ En_graph_d n κ B₀ g' s :=
     (bs₂ s).trans (and_congr_right fun _ => readₛ en_graph_sat_l hZF.1 ..)
   have hB₂V := (family.at_l hZF.1 hbV hb hD₁).upward B₁ B₂ hB₁V hB₂X
@@ -256,15 +255,15 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
   have hdJ := (h.indices d).mpr ⟨l, hl, hd', hd.2⟩
   have sub i x (hix : Rd_entry_d i x c) : Rd_entry_d i x b := hix.elim fun p hp => ⟨p, hp.1, hcb p hp.2⟩
   obtain_dep ⟨r₀, hr₀, hrc⟩ := ec_factor_l hZF hc hd (fun i x hix => by
-    obtain_dep ⟨j, _, hij⟩ := hr₁.2.1 i (hb.bound_l (sub i x hix)).1
-    exact ⟨j, by balance [Iff.mp, hrb.value_l, sub]⟩)
+    chaseₛ [hr₁] at i as ⟨j, _, hij⟩
+    balance [Iff.mp, hrb.value_l])
   have same i j k (hij : Rd_entry_d i j r₀) (hik : Rd_entry_d i k r₁) : j = k := by
-    obtain_dep ⟨x, _, hix⟩ := hc.2.1 i (hr₀.bound_l hij).1
+    chaseₛ [hc] at i as ⟨x, _, hix⟩
     exact hd.2 j k x ((hrc.value_l hr₀ hd' hij).mp hix) ((hrb.value_l hr₁ hd' hik).mp (sub i x hix))
   obtain_dep ⟨D₂, _, hD₂⟩ := source.space_l hZF hl
   obtain_dep ⟨g₂, _, _, pull, repr₂⟩ := ep_repr_reindex_l hZF source family h limit hn hl hr₀ hdJ hd' hrc hD hD₂
     hg'X (hg'.mono_target_l (source.transitive κ source.cardinal_mem)) repr
-  obtain_dep ⟨j, hj, hnj⟩ := hr₁.2.1 n hmn.predecessor_mem
+  chaseₛ [hr₁] at n as ⟨j, hj, hnj⟩
   obtain_dep ⟨f₂, hf₂X, hf₂⟩ := source.coordinate_l hZF hl hD₂ hj
   obtain_dep ⟨E₂, _, value₂⟩ := fillₛ ep_repr_exists_l via [hf₂.1.mono_target_l (source.transitive κ source.cardinal_mem)]
   obtain ⟨U₂, hdU⟩ := family.total l d hl hd'
@@ -278,10 +277,10 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
     have hvFn := (hD v).mp hvD
     have comp : Cp0_d n l κ r₀ s v := by
       refine ⟨hvFn, fun i hi => ?_⟩
-      obtain_dep ⟨k, hk, hik⟩ := hr₀.2.1 i hi
-      obtain_dep ⟨k', _, hik'⟩ := hr₁.2.1 i ((hmn i).mpr (Or.inl hi))
-      have ek := same i k k' hik hik'
-      obtain_dep ⟨y, hy, hiy⟩ := hvFn.2.1 i hi
+      chaseₛ [hr₀] at i as ⟨k, hk, hik⟩
+      chaseₛ [hr₁] at i as ⟨k', _, hik'⟩
+      haveₛ ek := same via []
+      chaseₛ [hvFn] at i as ⟨y, hy, hiy⟩
       exact_pack ⟨k, hk, y, hy, hik, (hst.value_l hr₁ hs (ek.symm ▸ hik')).mp
         (hiy.elim fun p hp => ⟨p, hp.1, hvt p hp.2⟩), hiy⟩
     exact ⟨x, source.transitive κ source.cardinal_mem x hx, by balance [Iff.mpr, pull.2.2] ,
@@ -303,7 +302,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hκ : M.TransitiveSet κ) (hL : M.TransitiveSet L)
+    (source : Ep_source_d I ω κ K X R) (hκ : M.TransitiveSet κ) (hL : M.TransitiveSet L)
      (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) :
@@ -327,13 +326,13 @@ theoremₛ ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W}
     fun α β E hα hβ => (ep_seed_atoms_l hZF source family atoms system limit
       ((read α E).mp hα) ((read β E).mp hβ)).1.mp rfl⟩,
     fun E hE => ((range E).mp hE).imp fun α h => ⟨fi.input_mem_of_pairMember h, h⟩⟩
-  obtainₛ r, fr, inverse := ⟪invₛ(i)⟫ via bij
+  obtainₛ r, fr, inverse := ⟪invₛ(i)⟫
   have decode E α : Rd_entry_d E α r ↔ Ep_seed_d κ L q α E := (inverse E α).trans (read α E)
   have sub E (hE : M.mem E B) : M.mem E C := by
     balance [fi.output_mem_of_pairMember] via [(range E).mp hE]
   have down E H (hE : M.mem E B) (edge : Rd_entry_d H E W) : M.mem H B := by
-    obtain ⟨α, hα⟩ := (range E).mp hE
-    obtain_dep ⟨β, _, seed⟩ := ep_seed_down_l hZF source hκ family coherent normal system limit ((read α E).mp hα) edge
+    obtainₛ α from (range E).mp hE
+    obtain_dep ⟨β, _, seed⟩ := fillₛ ep_seed_down_l via [(read α E).mp hα]
     exact (range H).mpr ⟨β, (read β H).mpr seed⟩
   refine_pack ⟨B, r, sub, ⟨hL, by balance [fn0_of_function_l, fr.1.1] ,
     fun α hα => (fr.2 α hα).imp fun _ h => h, ?_⟩, fr, decode, down⟩
@@ -341,7 +340,7 @@ theoremₛ ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W}
   constructor
   · intro hβα
     obtain_dep ⟨H, _, hHβ⟩ := fr.2 β hβ
-    exact ⟨H, fr.1.1.input_mem_of_pairMember hHβ,
+    exact ⟨H, by chaseₛ,
       (ep_seed_atoms_l hZF source family atoms system limit ((decode H β).mp hHβ) ((decode E α).mp hEα)).2.mpr hβα, hHβ⟩
   · rintro ⟨H, _, edge, hHβ⟩
     exact (ep_seed_atoms_l hZF source family atoms system limit ((decode H β).mp hHβ) ((decode E α).mp hEα)).2.mp edge
@@ -367,7 +366,7 @@ theoremₛ ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S
     (collapse : Wc_graph_d C W e) (he : Fn0_d C N e) :
     M.MemberSubset L N ∧ ∀ α E, Ep_seed_d κ L q α E → Rd_entry_d E α e := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨B, r, sub, map, _, read, down⟩ := ep_seed_segment_l hZF source hκ hL family coherent atoms normal h limit
+  obtain_dep ⟨B, r, sub, map, _, read, down⟩ := fillₛ ep_seed_segment_l via []
   obtainₛ s, restriction := ⟪e ↾ B⟫ using I
   have fs := restriction.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) he) sub
   have graph : Wc_graph_d B W s := by
@@ -380,12 +379,12 @@ theoremₛ ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S
   have fixed : ∀ α E, Ep_seed_d κ L q α E → Rd_entry_d E α e := by
     intro α E seed
     have hEα := (read E α).mpr seed
-    obtain_dep ⟨β, _, hEβ⟩ := fs.2.2 E (map.function.bound_l hEα).1
+    chaseₛ [fs, (map.function.bound_l hEα).1] at E as ⟨β, _, hEβ⟩
     have eq := wc_value_unique_l hZF.1 (ZF.separates_l hZF) (map.well_founded_l (ZF.modelsKP hZF))
       ⟨s, graph, hEβ⟩ ⟨r, map.graph_l, hEα⟩
     exact eq ▸ ((restriction.2 E β).mp hEβ).2
   exact ⟨fun α hα => by
-    obtain_dep ⟨E, _, hs⟩ := ep_seed_exists_l hZF source family h limit hα
-    exact (he.bound_l (fixed α E hs)).2, fixed⟩
+    obtain_dep ⟨E, _, hs⟩ := fillₛ ep_seed_exists_l via []
+    chaseₛ, fixed⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

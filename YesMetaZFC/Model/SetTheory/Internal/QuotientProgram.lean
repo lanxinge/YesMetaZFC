@@ -22,7 +22,7 @@ set_predicate Sbuild_formula_d / sbuild_m (ω n F m G u) in M using I satisfies 
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = [])
     (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
     (sbuild_m (𝒞 := 𝒞) ω n F m G u).FreeClosed := by
-  simp -implicitDefEqProofs [sbuild_m,Definitional.Formula.FreeClosed,hw,hn,hF,hm,hG,hu]
+  closedₛ [sbuild_m, hw, hn, hF, hm, hG, hu]
 
 theoremₛ sbuild_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω n F m G u) :
     Formula.satisfies ρ (sbuild_m (𝒞 := 𝒞) ω n F m G u) ↔
@@ -52,10 +52,10 @@ theoremₛ Sq_match_d.update_l (rel : Sq_match_d I b J f g) {u v}
     · exact (ne rfl).elim
   · rcases (ug.2 j q).mp jq with ⟨eq,_⟩ | ⟨_,jg⟩
     · exact (ne eq).elim
-    · exact rel j jb y q jf jg
+    · balance [rel]
 
-theoremₛ Sq_keep_d.update_l (keep : Sq_keep_d I b s h g) {v}
-    (ib : M.mem i b) (ug : Senv_update_d I g i p v) : Sq_keep_d I b s h v := by
+theoremₛ Sq_keep_d.update_l (keep : Sq_keep_d I b s h g) ..
+    (ib : M.mem i b) (ug) : Sq_keep_d I b s h v := by
   intro j js jb y jy
   exact (ug.2 j y).mpr (.inr ⟨fun eq => jb (eq.symm ▸ ib),keep j js jb y jy⟩)
 

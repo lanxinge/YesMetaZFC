@@ -60,9 +60,9 @@ theoremₛ no_closed_delta0_equivalent
 noncomputable def matrix {bound free : SortContext ℒ}
     (omega positive negative : Term ℒ bound free setSort) : Formula ℒ bound free :=
   .neg (levyBound.boundedExists omega
-    (.conj (levyBound.membership (.bvar .here) (positive.weakenBound setSort))
-      (levyBound.boundedForall (.bvar .here)
-        (.neg (levyBound.membership (.bvar .here)
+    (.conj (levyBound.membership bₘ[.here] (positive.weakenBound setSort))
+      (levyBound.boundedForall bₘ[.here]
+        (.neg (levyBound.membership bₘ[.here]
           ((negative.weakenBound setSort).weakenBound setSort))))))
 
 theoremₛ matrix_delta0 {bound free}
@@ -82,7 +82,7 @@ theoremₛ matrix_satisfies .. (env : Env ℳ bound free)
 /-- 固定结论的原完整证明图之实际纯翻译；本定义未声称 Δ₀。 -/
 noncomputable def proofCondition (formula : SetSentence) : Formula ℒ [] [setSort] :=
   openFormula PureCompletedStage.interpretation
-    (ReducedProofPresentation.presentation.graph.condition (.fvar .here : SetOpenTerm [.set])
+    (ReducedProofPresentation.presentation.graph.condition (vₘ[.here] : SetOpenTerm [.set])
       ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set))
 
 theoremₛ proofCondition_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
@@ -99,13 +99,13 @@ theoremₛ proofCondition_correct (hℳ : Theory.Models ℳ theory) (formula : S
   simpa only [PureNaturalRosserAgreement.Proof, hQuote] using!
     NaturalRosserSemantics.binary_satisfies ReducedProofPresentation.presentation.graph.condition
       (templateEnv (.cons code .nil) : Env (E hℳ).model [] [.set])
-      (.fvar .here) ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set)
+      vₘ[.here] ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set)
 
 /-- 输出集合恰好收集给定母集中的实际证明码；两个自由槽为输出、母集。 -/
 noncomputable def proofSetGraph (formula : SetSentence) : Formula ℒ [] [setSort,setSort] :=
-  .forallE setSort (.iff (levyBound.membership (.bvar .here) (.fvar .here))
-    (.conj (levyBound.membership (.bvar .here) (.fvar (.there .here)))
-      (applyTemplate (proofCondition formula) (.cons (.bvar .here) .nil))))
+  .forallE setSort (.iff (levyBound.membership bₘ[.here] vₘ[.here])
+    (.conj (levyBound.membership bₘ[.here] vₘ[.there .here])
+      (applyTemplate (proofCondition formula) (.cons bₘ[.here] .nil))))
 
 theoremₛ proofSetGraph_correct (hℳ formula)
     (output ambient : Carrier ℳ) :
@@ -118,11 +118,11 @@ theoremₛ proofSetGraph_correct (hℳ formula)
 
 /-- 三个参数为内部 ω、该句子的证明码集、其否定的证明码集；定义正文不计入 Δ₀ 矩阵。 -/
 noncomputable def parameters (formula : SetSentence) : Formula ℒ [] [setSort,setSort,setSort] :=
-  .conj (applyTemplate (PureCompletedStage.interpretation.function .omega) (.cons (.fvar .here) .nil))
+  .conj (applyTemplate (PureCompletedStage.interpretation.function .omega) (.cons vₘ[.here] .nil))
     (.conj (applyTemplate (proofSetGraph formula)
-      (.cons (.fvar (.there .here)) (.cons (.fvar .here) .nil)))
+      𝒂ₘ(vₘ[.there .here] , vₘ[.here]))
       (applyTemplate (proofSetGraph (.neg formula))
-        (.cons (.fvar (.there (.there .here))) (.cons (.fvar .here) .nil))))
+        𝒂ₘ(vₘ[.there (.there .here)] , vₘ[.here])))
 
 theoremₛ parameters_correct (hℳ formula)
     (omega positive negative : Carrier ℳ) :
@@ -169,7 +169,7 @@ theoremₛ parameters_unique (hℳ formula)
 theoremₛ matrix_correct (hℳ formula omega positive negative)
     (hParameters : (parameters formula).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))))) :
-    (matrix (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (matrix vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil)))) ↔
         ¬ (ReducedRosser.presentation.predicate_of formula).TrueIn (E hℳ).model := by
   obtain ⟨rfl, hPositive, hNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hParameters
@@ -197,15 +197,15 @@ theoremₛ sentence_iff_matrix (hℳ omega positive negative)
     (hParameters : (parameters ReducedRosser.sentence).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))))) :
     PureRosser.sentence.TrueIn ℳ ↔
-      (matrix (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+      (matrix vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
         (templateEnv (.cons omega (.cons positive (.cons negative .nil)))) := by
   have hComparison := PureRosser.translate_truth_iff hℳ
     (ReducedRosser.presentation.predicate_of ReducedRosser.sentence)
   exact (PureRosser.fixed_point_truth hℳ).trans
-    ((not_congr hComparison).trans (matrix_correct hℳ ReducedRosser.sentence _ _ _ hParameters).symm)
+    ((not_congr hComparison).trans (fillₛ matrix_correct via []).symm)
 
 noncomputable def matrixBody : Formula ℒ [] [setSort,setSort,setSort] :=
-  matrix (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  matrix vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 /-- 参数定义和存在量词显式保留在矩阵外；整个闭句未分类为 Δ₀。 -/
 noncomputable def representation (formula : SetSentence) : Sentence ℒ :=
@@ -231,7 +231,7 @@ theoremₛ representation_satisfies (formula) :
         cases rest with
         | cons negative rest =>
           cases rest
-          exact ⟨omega, positive, negative, hParameters, hMatrix⟩
+          balance via []
   · balance via []
 
 theoremₛ representation_correct (hℳ) :

@@ -23,24 +23,23 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_clip_d.value_l (clip : Dj_clip_d v c f p) {x y} (fn : Fn0_d v W f)
     (xy : Rd_entry_d x y f) (yc : M.mem y c) : Rd_entry_d x y p :=
-  clip.2 x (fn.bound_l xy).1 y yc xy
+  by balance [clip.2]
 
 include Z in
 theoremₛ dj_clip_graph_l (layer : Ra_level_d V T) (ct : M.mem c T) (ne : ∃ x, M.mem x c)
-    (vt : M.mem v T) (ft : M.mem f T) (fn : Fn0_d v W f) :
+    (vt : M.mem v T) (ft : M.mem f T) (fn) :
     ∃ p, M.mem p T ∧ Dj_clip_d v c f p := by
   obtain_dep ⟨a,oa,lev⟩ := layer
   obtain_dep ⟨z,zc⟩ := ne
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ Formula.forallMem (.bound 2) (.imp
-      (rd_entry0_m (.bound 1) .newest (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))
+    code := closedₛ set! (x u z R) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = u⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
-  let ρ : Env M 2 := ⟨Fin.cases c (fun _ => f),fun _ => c⟩
+  let ρ := envₛ[c, f]
   have sat i x : φ.denote ρ x i ↔ ∀ y, M.mem y c → Rd_entry_d i y f → y = x := by
     simp only [φ,schema_read,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  obtain_dep ⟨q,qt,h,read⟩ := ja_uniform_l Z oa lev vt ct φ ρ (Fin.cases ct (fun _ => ft)) (by
+  obtain_dep ⟨q,qt,h,read⟩ := ja_uniform_l Z oa lev vt ct φ ρ (by rowₛ) (by
     intro i iv
     obtain_dep ⟨x,_,ix⟩ := fn.2.1 i iv
     by_cases xc : M.mem x c
@@ -55,7 +54,7 @@ theoremₛ dj_clip_graph_l (layer : Ra_level_d V T) (ct : M.mem c T) (ne : ∃ x
 /-- 不要求旧阶段是极限站，也不要求代表的原值域有任何层内上界。 -/
 theoremₛ Dj_iterate_d.clip_l (early : Dj_iterate_d k d X U i c A P)
     (last : Dj_iterate_d k d X U j b T V) (ij : M.mem i j)
-    (vc : M.mem v c) (ft : M.mem f T) (fn : Fn0_d v W f) :
+    (vc : M.mem v c) (ft fn) :
     ∃ p, M.mem p A ∧ Dj_clip_d v c f p := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,h,si,sj,_⟩ := early.arrow_l Z ij last
   have cb := h.index_lt_l Z ij si.1 sj.1
@@ -69,11 +68,11 @@ theoremₛ Dj_iterate_d.clip_l (early : Dj_iterate_d k d X U i c A P)
   intro z zp
   obtain_dep ⟨l,lv,y,yc,pair⟩ := clip.1.1 z zp
   have lc := lim.1.transitive v vc l lv
-  exact ZF.v_kpair_mem_l Z lim vh (ZF.v_ordinal_mem_l I Z vh lc) (ZF.v_ordinal_mem_l I Z vh yc) pair
+  balance [ZF.v_kpair_mem_l, ZF.v_ordinal_mem_l]
 
 include Z in
-theoremₛ Dj_clip_d.bound_l (st : Dj_stage_d c A P) (vc : M.mem v c)
-    (pa : M.mem p A) (clip : Dj_clip_d v c f p) (fn : Fn0_d v W f) :
+theoremₛ Dj_clip_d.bound_l (st : Dj_stage_d c A P) (vc)
+    (pa : M.mem p A) (clip fn) :
     ∃ u, M.mem u c ∧ ∀ i y, Rd_entry_d i y f → M.mem y c → M.mem y u := by
   obtain_dep ⟨u,uc,read⟩ := st.bounded_l Z vc pa clip.1
   exact ⟨u,uc,fun i y iy yc => read i y (clip.value_l fn iy yc)⟩

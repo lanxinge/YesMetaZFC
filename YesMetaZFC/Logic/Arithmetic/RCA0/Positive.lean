@@ -13,10 +13,10 @@ local_alias "N" => Z2.sort_m.num
 variable {Γ Δ A B : SortContext τ}
 
 private theoremₛ le_binder_m (s t : Term τ Γ Δ N) : Z2.le_m s t =
-    .existsE N (.equal (Z2.add_m (s.weakenBound N) (.bvar .here)) (t.weakenBound N)) := by
+    .existsE N (.equal (Z2.add_m (s.weakenBound N) bₘ[.here]) (t.weakenBound N)) := by
   unfold Z2.le_m Formula.existsFreeTop
   apply congrArg (Formula.existsE (σ := τ) (bound := Γ) (free := Δ) N)
-  change (Formula.equal (Z2.add_m (s.weakenFree N) (.fvar .here)) (t.weakenFree N)).substituteMapped
+  change (Formula.equal (Z2.add_m (s.weakenFree N) vₘ[.here]) (t.weakenFree N)).substituteMapped
     (VariableSubstitution.abstractBound (σ := τ) (bound := Γ) (free := Δ) N)
     (VariableSubstitution.abstractFreeTop (σ := τ) (bound := Γ) (free := Δ) (sort := N)) = _
   simp only [Formula.substituteMapped, Z2.add_m, Term.substituteMapped, Arguments.substituteMapped,

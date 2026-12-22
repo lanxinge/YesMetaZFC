@@ -16,14 +16,14 @@ theoremₛ ct_name_accept_l (z : M.Models ZF) {A Q b τ P}
       M.mem d A ∧ M.mem c Q ∧ ∃ t, Check_d M b d t ∧ Entry_d M t c τ := by
   let i := kp_pair_l (ZF.modelsKP z)
   let v : Term 3 := .newest
-  obtainₛ F, hF := ⟪v ∈ P | ∃ d c t, KPair_d(v, d, c) ∧ Check_d(b, d, t) ∧ entry_sat_l(t, c, τ)⟫
+  letₛ F := ⟪v ∈ P | ∃ d c t, KPair_d(v, d, c) ∧ Check_d(b, d, t) ∧ entry_sat_l(t, c, τ)⟫
   refine ⟨F,fun _ hv => ((hF _).mp hv).1,fun d c => ⟨?_,?_⟩⟩
   · rintro ⟨v,pair,hv⟩
     obtain_dep ⟨d',hd,c',hc,pair'⟩ := (prod v).mp ((hF v).mp hv).1
     obtain_dep ⟨r,s,t,pair₀,ct,tc⟩ := ((hF v).mp hv).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair₀
-    exact ⟨hd,hc,t,ct,tc⟩
+    balance via []
   · rintro ⟨hd,hc,t,ct,tc⟩
     obtain_dep ⟨v,pair⟩ := i.total d c
     exact ⟨v,pair,(hF v).mpr ⟨(prod v).mpr ⟨d,hd,c,hc,pair⟩,⟨d,c,t,pair,ct,tc⟩⟩⟩
@@ -34,8 +34,7 @@ theoremₛ ct_accept_name_l (z) {B Q b F} (hb : M.mem b Q) :
       M.mem c Q ∧ ∃ d, M.mem d B ∧ Check_d M b d t ∧ Rd_entry_d d c F := by
   obtain_dep ⟨S,source,names⟩ := check_image_l z hb B
   let ρ : Env M 2 := ⟨fun i => [b,F].get i,fun _ => b⟩
-  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
-    (check_m (.bound 3) .newest (.bound 2)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
+  let φ : BinarySchema 2 := { code := closedₛ set! (y t b R) ⟪∃ x, ⌜check_m⌝ₚ(b, x, t) ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have read t c : φ.denote ρ t c ↔ ∃ d, Check_d M b d t ∧ Rd_entry_d d c F := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       check_sat_l M z.1,rd_entry0_sat_l z.1]
@@ -50,9 +49,9 @@ theoremₛ ct_accept_name_l (z) {B Q b F} (hb : M.mem b Q) :
       obtain_dep ⟨d,hd,check⟩ := (source t).mp ht
       obtain_dep ⟨d',check',accept⟩ := (read t c).mp code
       have eq := check_injective_l M z.1 (check_ind_l M z) (KP.exists_pair (ZF.modelsKP z)) b d d' t check check'
-      exact ⟨hc,d,hd,check,eq.symm ▸ accept⟩
+      balance [eq.symm]
     · rintro ⟨hc,d,hd,check,accept⟩
-      exact ⟨(source t).mpr ⟨d,hd,check⟩,hc,(read t c).mpr ⟨d,check,accept⟩⟩
+      balance via []
 
 /-- 在统一的地面表界内，解释全部且恰好解释此低塔扩张中的旧集合子集。 -/
 theoremₛ ct_subset_tables_l (z) {B K Q R o P}
@@ -67,7 +66,7 @@ theoremₛ ct_subset_tables_l (z) {B K Q R o P}
     ∀ F : M.Domain, ∃ y : (extension_l M z Q R o G).Domain, (extension_l M z Q R o G).MemberSubset y (j B) ∧
       ∀ d, (extension_l M z Q R o G).mem (j d) y ↔ M.mem d B ∧ ∃ p, G p ∧ Rd_entry_d d p F := by
   let V := extension_l M z Q R o G
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   have hbQ := (g.proper b hb).1
   obtain_dep ⟨l,lc,lf,li⟩ := check_map_l O z g hb
   have eq : l = j := funext fun a => (gval_check_map_l O z g hb l lc a (j a)).mp (ground a)
@@ -103,7 +102,7 @@ theoremₛ ct_subset_tables_l (z) {B K Q R o P}
     · rintro ⟨hd,t,p,ct,edge,hp⟩
       obtain_dep ⟨_,d',_,ct',accept⟩ := (read t p).mp edge
       have eq := check_injective_l M z.1 (check_ind_l M z) (KP.exists_pair (ZF.modelsKP z)) b d d' t ct ct'
-      exact ⟨hd,p,hp,eq.symm ▸ accept⟩
+      balance [eq.symm]
     · rintro ⟨hd,p,hp,dp⟩
       obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z hbQ d
       exact_pack ⟨hd,t,p,ct,(read t p).mpr ⟨(g.proper p hp).1,d,hd,ct,dp⟩,hp⟩

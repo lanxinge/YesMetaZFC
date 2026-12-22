@@ -29,7 +29,7 @@ theoremₛ mh_rank_evaluation_l {ω χ c d H R X S κ U ρ V μ j}
       M.MemberSubset X Y ∧ M.MemberSubset Y H ∧
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
   obtain_dep ⟨J, C, E, family, _, table, values, hEU, common⟩ :=
-    nm_rank_source_fibers_l hZFC hω hωκ hκ hU nonprincipal complete hρ rank hμ smallX
+    (fillₛ nm_rank_source_fibers_l via [])
   refine ⟨E, hEU, fun α hαE => ?_⟩
   obtain ⟨hα, same⟩ := (common α).mp hαE
   obtain_dep ⟨Y, eval⟩ := mh_eval_exists_l hZF κ H X α
@@ -64,10 +64,10 @@ theoremₛ mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j}
       (∀ ξ, M.mem ξ X → M.mem ξ κ → M.mem ξ α) ∧
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I hZF hκ hU nonprincipal complete, ω, U, hω, hωκ, hU, nonprincipal, complete⟩
+    ⟨(fillₛ ed_cardinal_l via [I, hZF]), ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   obtain_dep ⟨β, hβ, bound⟩ := mh_trace_bound_l hZF (measurable.regular_l I hZF) hμ smallX
   obtain_dep ⟨E, hEU, evaluations⟩ := fillₛ mh_rank_evaluation_l via []
-  obtain_dep ⟨α, hαE, hβα⟩ := nm_large_unbounded_l hZF hκ hU nonprincipal complete hEU β hβ
+  obtain_dep ⟨α, hαE, hβα⟩ := fillₛ nm_large_unbounded_l via [hZF, hU, hβ]
   have hα := hU.1.1 E hEU α hαE
   obtain_dep ⟨Y, eval, subXY, subYH, low⟩ := evaluations α hαE
   exact_pack ⟨α, Y, hα, by balance [eval.point_l] , eval, subXY, subYH,
@@ -86,7 +86,7 @@ theoremₛ mh_rank_extension_l ..
   obtain_dep ⟨α, Y, hακ, hαY, eval, subXY, _, smallY, growth, low⟩ :=
     (fillₛ mh_rank_growth_l via [])
   obtain_dep ⟨d', S', modelY, elemY⟩ :=
-    mh_eval_elementary_l hZFC hω hχ hωχ hH model sub elem hκX hακ eval
+    (fillₛ mh_eval_elementary_l via [])
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

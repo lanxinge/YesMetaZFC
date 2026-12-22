@@ -8,7 +8,7 @@ import YesMetaZFC.Tactic.Core
 namespace YesMetaZFC.Logic.Arithmetic.NatPairing
 set_option autoImplicit false
 
-noncomputable def pair_l (m n : Nat) : Nat := if m < n then n * n + m else m * m + m + n
+noncomputable defₛ pair_l (m n : Nat) : Nat := if m < n then n * n + m else m * m + m + n
 
 theoremₛ pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
   have h := Nat.le_mul_self (n := a)
@@ -16,11 +16,11 @@ theoremₛ pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
   unfold pair_l
   split <;> omega
 
-noncomputable def unpair_l (n : Nat) : Nat × Nat :=
+noncomputable defₛ unpair_l (n) : Nat × Nat :=
   let s := n.sqrt
   if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)
 
-theoremₛ pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
+theoremₛ pair_unpair_l (n) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
   have h₀ := Nat.sqrt_le n
   have h₁ := Nat.lt_succ_sqrt n
   have h₂ : (n.sqrt + 1) * (n.sqrt + 1) = n.sqrt * n.sqrt + n.sqrt + n.sqrt + 1 := by
@@ -42,11 +42,11 @@ theoremₛ unpair_pair_l (a b) : unpair_l (pair_l a b) = (a, b) := by
     · apply Nat.le_of_not_gt
       intro h
       have e := Nat.succ_le_of_lt h
-      exact (Nat.not_lt_of_ge (Nat.le_trans (Nat.mul_le_mul e e) (Nat.sqrt_le n))) hi
+      balance [Nat.not_lt_of_ge, Nat.le_trans, Nat.mul_le_mul, Nat.sqrt_le]
     · apply Nat.le_of_not_gt
       intro h
       have e := Nat.succ_le_of_lt h
-      exact (Nat.not_lt_of_ge (Nat.le_trans (Nat.mul_le_mul e e) lo)) (Nat.lt_succ_sqrt n)
+      balance [Nat.not_lt_of_ge, Nat.le_trans, Nat.mul_le_mul, Nat.lt_succ_sqrt]
   by_cases h : a < b
   · have hi : b*b+a < (b+1)*(b+1) := by
       simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]; omega

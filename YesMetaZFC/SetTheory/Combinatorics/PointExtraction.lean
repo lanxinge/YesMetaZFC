@@ -35,7 +35,7 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
   have meet e : Fe_meet_d ω V e ↔ ¬ Fe_orth_d I ω V e := by
-    obtainₛ A, hA := ⟪z ∈ V | z ∈ e⟫
+    letₛ A := ⟪z ∈ V | z ∈ e⟫
     rw [fe_orth_iff_inter_l I z hA, fe_fin_iff_bound_l I z hω (fun x hx => hV x ((hA x).mp hx).1)]
     exact ⟨fun h ⟨b, hb, hsub⟩ => (h b hb).elim fun x ⟨hx, he, hn⟩ =>
       hn (hsub x ((hA x).mpr ⟨hx, he⟩)), fun h b hb => by
@@ -46,13 +46,13 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
         exact Classical.byContradiction (fun hxb => hn ⟨x, hv, he, hxb⟩)⟩⟩
   obtainₛ H, hh := ⟪e ∈ E | Fe_meet_d(ω, V, e)⟫
   by_cases fin : Finite_d I ω H
-  · obtainₛ U, hU := ⟪⋃H⟫
-    obtainₛ Q, hQ := ⟪z ∈ V | z ∉ U⟫
+  · letₛ U := ⟪⋃H⟫
+    letₛ Q := ⟪z ∈ V | z ∉ U⟫
     refine ⟨Q, fun x hx => ((hQ x).mp hx).1, fun b hb => ?_, fun e he => ?_⟩
     · obtain ⟨x, hx, hn, h⟩ := pos H (fun e he => ((hh e).mp he).1) fin b hb
       exact ⟨x, (hQ x).mpr ⟨hx, fun hu => ((hU x).mp hu).elim fun e ⟨he, hxe⟩ => h e he hxe⟩, hn⟩
     · by_cases h : M.mem e H
-      · obtainₛ O, hO := ⟪∅[M]⟫
+      · letₛ O := ⟪∅[M]⟫
         exact ⟨O, ZF.finite_empty_l I z hω hO,
           fun x hx he => (((hQ x).mp hx).2 ((hU x).mpr ⟨e, h, he⟩)).elim⟩
       · obtain ⟨F, hF, h⟩ := Classical.byContradiction (fun nh => h ((hh e).mpr ⟨he, (meet e).mpr nh⟩))
@@ -60,7 +60,7 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
   · obtain ⟨μ, hμ, eq⟩ := ZFC.cardinal_rep_l I Z H
     have sub : M.MemberSubset ω μ := by
       rcases KP.ordinal_trichotomy_l K o hμ.1 with rfl | h | h
-      · exact fun _ h => h
+      · balance via []
       · exact hμ.1.transitive ω h
       · obtain ⟨G, hg⟩ := eq.symm z I
         exact (fin ⟨μ, h, G, hg.1⟩).elim
@@ -72,7 +72,7 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
     have sat i A : ψ.denote η i A ↔ Fe_row_d I F V i A := readₛ fe_row_sat_l I _ _ _ _ _
     obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := P) (by
       intro i hi
-      obtain ⟨e, _, he⟩ := hf.1.2.2 i hi
+      chaseₛ [hf] at i as ⟨e, _, he⟩
       obtainₛ A, hA := ⟪z ∈ V | z ∈ e⟫
       exact ⟨A, (hP A).mpr (fun x hx => hV x ((hA x).mp hx).1), (sat i A).mpr ⟨e, he, hA⟩⟩)
     obtainₛ D, dd := ⟪T ∈ P | Fe_one_d(V, T)⟫
@@ -85,7 +85,7 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
     have choose i A (hiA : M.PairMember I i A C) b (hb : M.mem b ω) :
         ∃ T, M.mem T D ∧ M.MemberSubset T A ∧ ∀ x, M.mem x T → ¬ M.mem x b := by
       obtain ⟨e, he, hA⟩ := (sat i A).mp (hc i A hiA)
-      obtain ⟨x, hx, he, hn⟩ := ((hh e).mp (hf.1.output_mem_of_pairMember he)).2 b hb
+      obtain ⟨x, hx, he, hn⟩ := ((hh e).mp (by chaseₛ)).2 b hb
       obtainₛ T, hT := ⟪{x}⟫
       exact ⟨T, (dd T).mpr ⟨(hP T).mpr (fun y hy => ((hT y).mp hy).symm ▸ hV x hx), x, hx, hT⟩,
         fun y hy => ((hT y).mp hy).symm ▸ (hA x).mpr ⟨hx, he⟩,
@@ -95,21 +95,21 @@ theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOm
       have row i A (hiA : M.PairMember I i A C) (hn : ¬ M.PairMember I i e F) : Fe_orth_d I ω A e := by
         obtain ⟨f, hf', hass⟩ := (sat i A).mp (hc i A hiA)
         have hfe : f ≠ e := fun h => hn (h ▸ hf')
-        obtain ⟨U, hU, h⟩ := ad.2 f ((hh f).mp (hf.1.output_mem_of_pairMember hf')).1 e he hfe
+        obtain ⟨U, hU, h⟩ := ad.2 f ((hh f).mp (by chaseₛ)).1 e he hfe
         exact ⟨U, hU, fun x hx => h x ((hass x).mp hx).2⟩
       by_cases hit : ∃ j, M.PairMember I j e F
-      · obtain ⟨j, hj⟩ := hit
-        obtain ⟨n, hnj, hn⟩ := hω.1.2 j (hf.1.input_mem_of_pairMember hj)
+      · obtainₛ j from hit
+        obtain ⟨n, hnj, hn⟩ := hω.1.2 j (by chaseₛ)
         exact ⟨n, hn, fun i A hini hiA => row i A hiA (fun h => hini (hf.2 j i e hj h ▸ hnj.predecessor_mem))⟩
       · exact ⟨O, hOω, fun i A _ hiA => row i A hiA (fun h => hit ⟨i, h⟩)⟩
-    obtain ⟨Q, _, hu, hl, ho⟩ := fe_diag_select_l I Z hω hP hN hC hb hκ ha hE size choose late
+    obtain ⟨Q, _, hu, hl, ho⟩ := fillₛ fe_diag_select_l via []
     exact ⟨Q, fun x hx => by
       obtain ⟨T, hT, hxT⟩ := hu x hx
       obtain ⟨_, y, hy, h⟩ := (dd T).mp hT
       exact ((h x).mp hxT).symm ▸ hy,
       fun b hb => by
         obtain ⟨T, _, ht, x, hx, hn⟩ := hl b hb
-        exact ⟨x, ht x hx, hn⟩, ho⟩
+        balance via [] , ho⟩
 
 
 /-- 用有限集理想的正性直接调用逐点抽取。 -/
@@ -173,7 +173,7 @@ theoremₛ fe_pos_diag_extract_l (Z) {ω P N Y E κ a J} (hω hP hN) (hY : M.IsS
   have sat i Q : φ.denote ρ i Q ↔ Fe_pos_row_d I ω Y E i Q := readₛ fe_pos_row_sat_l I z.1 ..
   obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := P) (by
     intro i hi
-    obtain ⟨A, pA, hiA⟩ := hY.2.2 i hi
+    chaseₛ [hY] at i as ⟨A, pA, hiA⟩
     have hA := (hP A).mp pA
     obtain ⟨Q, sub, cof, orth⟩ := fe_ideal_positive_orth_l I Z hω hP hN hb hκ ha hE ad hA hJ (pos i A hiA)
     exact ⟨Q, (hP Q).mpr (fun x hx => hA x (sub x hx)), (sat i Q).mpr ⟨A, hiA, sub, cof, orth⟩⟩)
@@ -188,17 +188,17 @@ theoremₛ fe_pos_diag_extract_l (Z) {ω P N Y E κ a J} (hω hP hN) (hY : M.IsS
   have read i T : ψ.denote η i T ↔ Fe_inter_row_d I Y R i T := readₛ fe_inter_row_sat_l I ..
   obtain ⟨S, hS, hs⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := P) (by
     intro i hi
-    obtain ⟨A, pA, hiA⟩ := hY.2.2 i hi
-    obtainₛ T, hT := ⟪z ∈ A | z ∈ R⟫
+    chaseₛ [hY] at i as ⟨A, pA, hiA⟩
+    letₛ T := ⟪z ∈ A | z ∈ R⟫
     exact ⟨T, (hP T).mpr (fun x hx => (hP A).mp pA x ((hT x).mp hx).1), (read i T).mpr ⟨A, hiA, hT⟩⟩)
   have inter i T (hiT : M.PairMember I i T S) := (read i T).mp (hs i T hiT)
   have inf i T (hiT : M.PairMember I i T S) (hT : Finite_d I ω T) : False := by
     obtain ⟨A, hiA, ht⟩ := inter i T hiT
-    obtain ⟨Q, hQ, hiQ⟩ := hC.2.2 i (hS.input_mem_of_pairMember hiT)
+    chaseₛ [hC] at i as ⟨Q, hQ, hiQ⟩
     obtain ⟨A', hiA', hsub, cof, _⟩ := row i Q hiQ
     have sub : M.MemberSubset Q A := hY.1.2 i A' A hiA' hiA ▸ hsub
     obtain ⟨F, hF, h⟩ := retain i Q hiQ
-    obtainₛ U, hU := ⟪T ∪ F⟫
+    letₛ U := ⟪T ∪ F⟫
     have hqu x (hx : M.mem x Q) := (hU x).mpr ((h x hx).imp_left (fun h => (ht x).mpr ⟨sub x hx, h⟩))
     have fin := ZF.finite_subset_l I z (ZF.finite_union_l I z hω hT hF hU) hqu
     obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I z hω ((hP Q).mp hQ)).mp fin
@@ -210,17 +210,17 @@ theoremₛ fe_pos_diag_extract_l (Z) {ω P N Y E κ a J} (hω hP hN) (hY : M.IsS
     obtain ⟨V, hv, hV⟩ := inter j A' hjA'
     exact fun x hx => (hU x).mpr (((hV x).mp hx).imp_left (dec i j U V hij hu hv x))
   obtain ⟨Q, hQ, hfin, q⟩ := fe_pseudointersection_l I z hω hP hS inf de
-  obtainₛ X, hX := ⟪z ∈ Q | z ∈ R⟫
+  letₛ X := ⟪z ∈ Q | z ∈ R⟫
   refine ⟨X, fun x hx => hQ x ((hX x).mp hx).1, ?_, fun i A hiA => ?_, fun e he => ?_⟩
   · intro fin
     obtain ⟨o, _, ho⟩ := hω.1.1
-    obtain ⟨T, _, hoT⟩ := hS.2.2 o ho
+    chaseₛ [hS] at o as ⟨T, _, hoT⟩
     obtain ⟨_, _, ht⟩ := inter o T hoT
     obtain ⟨F, hF, h⟩ := q o T hoT
     obtainₛ U, hU := ⟪X ∪ F⟫
-    exact hfin (ZF.finite_subset_l I z (ZF.finite_union_l I z hω fin hF hU) (fun x hx =>
+    exact hfin (ZF.finite_subset_l I z (fillₛ ZF.finite_union_l via []) (fun x hx =>
       (hU x).mpr ((h x hx).imp_left (fun ht' => (hX x).mpr ⟨hx, ((ht x).mp ht').2⟩))))
-  · obtain ⟨T, _, hiT⟩ := hS.2.2 i (hY.input_mem_of_pairMember hiA)
+  · chaseₛ [hS] at i as ⟨T, _, hiT⟩
     obtain ⟨A', hiA', ht⟩ := inter i T hiT
     obtain ⟨F, hF, h⟩ := q i T hiT
     exact ⟨F, hF, fun x hx => (h x ((hX x).mp hx).1).imp_left

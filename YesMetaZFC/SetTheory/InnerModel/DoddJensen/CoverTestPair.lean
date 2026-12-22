@@ -22,7 +22,7 @@ local_alias "Dst" => smdl_structure_l I (R := Q) dst.1.2.1
 variable {G S : M.Domain}
 
 /-- 在同一支撑上能逐点施行操作 G。 -/
-def Dj_callable_d {l : M.Models KP} (t : Dj_collapse_m l R η L a X N r Ξ) (G : M.Domain) : Prop :=
+defₛ Dj_callable_d {l} (t : Dj_collapse_m l R η L a X N r Ξ) (G : M.Domain) : Prop :=
   ∀ {s : Dj_site_m t} (x : Dj_val_m s), ∃ y : Dj_val_m s, ∀ i, M.mem i s.v →
     ∀ u v, x.at_d i u → y.at_d i v → Rd_entry_d u v G
 
@@ -33,7 +33,7 @@ theoremₛ Dj_target_m.call_l {ω Y} {h : Dj_test_m k ω R η L a X Y N r} (t : 
   obtain_dep ⟨y,out⟩ := x.calc_l Z px
   refine ⟨y,?_⟩
   intro i iv u v iu iv'
-  obtain_dep ⟨w,_,uw⟩ := fn.2.2 u (x.mem_l iu)
+  chaseₛ [fn, (x.mem_l iu)] at u as ⟨w,_,uw⟩
   have b := h.base_l Z
   have eq := (read u w uw).unique_l Z b.trans b.closed h.grade.functions_l.1 (out i iv u v iu iv')
   exact eq ▸ uw
@@ -51,7 +51,7 @@ include law
 /-- 若目标在某个坐标上的实参有 Σ₁ 见证，可以在该坐标选出一个代表。 -/
 theoremₛ Dj_pred_los_d.witness_l {n} (u : Fin n → Dj_val_m s)
     (σ : Env Dst n) (args : ∀ i, (u i).val = (σ.bound i).val)
-    {φ : Formula 1 (n+1)} (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
+    {φ} (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
     (yes : ∃ y, Formula.satisfies (σ.push y) φ) :
     ∃ y : Dj_val_m s, Formula.satisfies (σ.push ⟨y.val,y.inside_l⟩) φ := by
   let f i := (u i).fn
@@ -77,12 +77,12 @@ variable (x y : Dj_val_m s)
 
 theoremₛ pack_l : ∃ p : Dj_val_m s, KPair_d M p.val x.val y.val ∧ p.three_d x y (KPair_d M) := by
   let φ := kpair0_m (.newest : Term 3) (.bound 1) (.bound 2)
-  let σ : Env Dst 2 := ⟨Fin.cases ⟨x.val,x.inside_l⟩ (fun _ => ⟨y.val,y.inside_l⟩),fun _ => ⟨x.val,x.inside_l⟩⟩
+  let σ : Env Dst 2 := envₛ[⟨x.val,x.inside_l⟩, ⟨y.val,y.inside_l⟩]
   have read (w : Dst.Domain) : Formula.satisfies (σ.push w) (pr_base_m φ) ↔ KPair_d M w.val x.val y.val :=
     (pr_base_sat_l I k dst t.iso.transitive _ φ (kpair0_delta_l ..)).trans
       (kpair0_sat_l Z.1 _ .newest (.bound 1) (.bound 2))
   obtain_dep ⟨v,vu,tag⟩ := (law.closed_l Z).1.pair_l k x.inside_l y.inside_l
-  obtain_dep ⟨p,hp⟩ := law.witness_l Z (Fin.cases x (fun _ => y)) σ (Fin.cases rfl (fun _ => rfl))
+  obtainₛ p from law.witness_l Z (Fin.cases x (fun _ => y)) σ (by rowₛ)
     (φ := pr_base_m φ) (.bounded (.pure (kpair0_delta_l ..)))
     (pr_base_closed_l φ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)) ⟨⟨v,vu⟩,(read _).mpr tag⟩
   have pair := (read ⟨p.val,p.inside_l⟩).mp hp
@@ -104,10 +104,10 @@ theoremₛ unpack_l {a b} (pair : KPair_d M x.val a b) :
   obtain ⟨au,bu⟩ := pair.mem_l M t.iso.transitive x.inside_l
   have pr : Pr_sigma1_d (pr_base_m φ) := .bounded (.pure (kpair0_delta_l ..))
   have cl := pr_base_closed_l φ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)
-  obtain_dep ⟨u,hu⟩ := law.witness_l Z (fun _ => x) σ (fun _ => rfl) (.existsE pr) cl
+  obtainₛ u from law.witness_l Z (fun _ => x) σ (fun _ => rfl) (.existsE pr) cl
     ⟨⟨a,au⟩,(Formula.satisfies_exists_iff ..).mpr ⟨⟨b,bu⟩,(read _ _).mpr pair⟩⟩
-  obtain_dep ⟨v,hv⟩ := law.witness_l Z (Fin.cases u (fun _ => x)) (σ.push ⟨u.val,u.inside_l⟩)
-    (Fin.cases rfl (fun _ => rfl)) pr cl ((Formula.satisfies_exists_iff ..).mp hu)
+  obtainₛ v from law.witness_l Z (Fin.cases u (fun _ => x)) (σ.push ⟨u.val,u.inside_l⟩)
+    (by rowₛ) pr cl ((Formula.satisfies_exists_iff ..).mp hu)
   exact ⟨u,v,kpair_injective_l M ((read ⟨u.val,u.inside_l⟩ ⟨v.val,v.inside_l⟩).mp hv) pair⟩
 
 end Dj_val_m

@@ -26,7 +26,7 @@ theoremₛ Dj_history_d.fixed_power_l (Z : M.Models ZF)
   obtain_dep ⟨_, _, hA⟩ := st.level
   obtain_dep ⟨_, _, hB⟩ := en.level
   have move := (h.elementary_l Z).arrows i j f c A C R d B E S ij si.2.2.1 sj.2.2.1 src.2 dst.2
-  obtain_dep ⟨P', hP', pp⟩ := move.inject.1.2.2 P hP
+  chaseₛ [move.inject] at P as ⟨P', hP', pp⟩
   have tx := ja_value_trans_l Kp hA
   have ty := ja_value_trans_l Kp hB
   have rr := h.fixed_l Z ij si.1 ra
@@ -40,8 +40,8 @@ theoremₛ Dj_history_d.fixed_power_l (Z : M.Models ZF)
     (fun y hy => st.ordinal.transitive r ra y (sub y hy))
   have eq : P' = P := Z.1.eq_of_same_members P' P fun x => by
     rw [eq' x, pow x]
-    exact ⟨fun ⟨hx, sx⟩ => ⟨(same x sx).mpr hx, sx⟩, fun ⟨hx, sx⟩ => ⟨(same x sx).mp hx, sx⟩⟩
-  exact ⟨eq ▸ pp, fun x => eq ▸ eq' x⟩
+    balance via []
+  balance via []
 
 theoremₛ Dj_iterate_d.subsets_l (Z) {D X U i a Y W C}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y W) (sub : M.MemberSubset C D) :
@@ -56,7 +56,7 @@ theoremₛ Dj_iterate_d.subsets_l (Z) {D X U i a Y W C}
   have zi : z = i ∨ M.mem z i :=
     (oa.compare_eq_l Z.1 hz hi).elim Or.inl (fun t => t.elim Or.inr (fun h => (zero i h).elim))
   obtain_dep ⟨b, A, B, d, S, sz⟩ := h.at_l hz
-  obtain ⟨rfl, rfl, rfl⟩ := h.root z b A B d S zero sz
+  obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   balance [h.subsets_l]
 
 /-- 对两个可迭代源层，共同临界点界以下的子集在源层中已经按包含关系可比。 -/

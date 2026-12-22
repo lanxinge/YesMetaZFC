@@ -35,7 +35,7 @@ structure Ev_cof_stage_d (ω N e Seed F i p B g : M.Domain) : Prop where
   visit : ∀ f, M.PairMember I i f e → Ev_mod_le_d I ω p f g
 
 theoremₛ ev_cof_code_l (p B g : M.Domain) : ∃ r, Ev_cof_row_d I r p B g := by
-  obtain ⟨u, hu⟩ := I.total B g
+  obtainₛ u from I.total B g
   balance via [I.total p u]
 
 theoremₛ ev_cof_row_eq_l {r p B g q L f} (a : Ev_cof_row_d I r p B g) (b : Ev_cof_row_d I r q L f) :
@@ -89,7 +89,7 @@ theoremₛ ev_cof_filter_union_l (h) .. (init : IsFilter_d ω Seed)
   have one T (tp : M.mem T p) : ∃ q, IsFilter_d ω q ∧ Proper_d q ∧ Ev_free_d I ω q ∧ M.MemberSubset q p ∧ M.mem T q := by
     rcases (read T).mp tp with ts | ⟨i, q, B, g, row, tq⟩
     · exact ⟨Seed, init, proper, free, fun T ht => (read T).mpr (Or.inl ht), ts⟩
-    · have data := ev_cof_read_l I h seq row
+    · haveₛ data := ev_cof_read_l via []
       exact ⟨q, data.filter, data.proper, data.free, fun T ht => (read T).mpr (Or.inr ⟨i, q, B, g, row, ht⟩), tq⟩
   have both X Y (xp : M.mem X p) (yp : M.mem Y p) : ∃ q, IsFilter_d ω q ∧ M.MemberSubset q p ∧ M.mem X q ∧ M.mem Y q := by
     rcases (read X).mp xp with xs | ⟨i, q, B, g, a, xq⟩ <;> rcases (read Y).mp yp with ys | ⟨j, q', B', g', b, yq⟩
@@ -116,7 +116,7 @@ theoremₛ ev_cof_filter_union_l (h) .. (init : IsFilter_d ω Seed)
     balance [sub, hq.2.2.1]
   · intro X Y xp yp
     obtain ⟨q, hq, sub, hx, hy⟩ := both X Y xp yp
-    exact (hq.2.2.2 X Y hx hy).imp fun T ⟨ht, rest⟩ => ⟨sub T ht, rest⟩
+    balance [hq.2.2.2]
   · intro T tp
     obtain ⟨_, _, hq, _, _, ht⟩ := one T tp
     balance [hq]

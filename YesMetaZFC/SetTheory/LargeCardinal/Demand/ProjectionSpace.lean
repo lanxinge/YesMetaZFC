@@ -43,7 +43,7 @@ theoremₛ td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b}
     exact_pack ⟨l,t,nl,hl,ht,joined.1,
       Tg_join_d.subset_l joined join f₀.1 f₁.1 f₂.1
         (hw.transitive (ZF.modelsKP hZF) l hl) (sub rs) (sub ru) (sub rv)⟩
-  balance via [cofinal.branch_l hZF hw space tree]
+  balance via [(fillₛ cofinal.branch_l via [])]
 
 /-! 给定共尾节点列及第一坐标满射时，直接得到 demanding projection。
 
@@ -54,7 +54,7 @@ theoremₛ Td_projection_d.of_cofinal_branch_l
     (h : Tg_cofinal_branch_d hZF ω X S q) (hw fa onto fb space tree)
     (join : Tg_join_d I ω x a b q) :
     Td_projection_d hZF ω U₁ U₂ Y F S x := by
-  balance via [h.branch_l hZF hw space tree]
+  balance via [(fillₛ h.branch_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -76,7 +76,7 @@ theoremₛ Dg_counter_d.projection_l
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (win : Cg_win_d I true ω V H J B W τ) : Td_projection_d hZF ω U₁ U₂ Y F S x := by
   obtain_dep ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
-  obtain_dep ⟨b,fb,_,nodes⟩ := game.weave_run_l hZF hw ef hf legal values
+  obtain_dep ⟨b,fb,_,nodes⟩ := fillₛ game.weave_run_l via []
   refine_balance [td_projection_of_nodes_l]
   intro n hn
   obtain_dep ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
@@ -93,9 +93,9 @@ theoremₛ Dg_counter_d.first_wins_l
     (space : Fseq_space_d K ω Y F) (tree)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : ∃ τ, Cg_win_d K false ω V H J B W τ := by
   obtain_dep ⟨o,_,ho⟩ := hw.1.1
-  obtain_dep ⟨z,hz,_⟩ := ef.2.1 o ho
+  chaseₛ [ef] at o as ⟨z,hz,_⟩
   rcases game.determined_l hZFC hw ((game.alphabet z).mpr (Or.inl hz)) with ⟨τ,win⟩ | won
-  · exact (outside (game.projection_l hZ hw fx ef onto space tree win)).elim
+  · exact (outside (fillₛ game.projection_l via [])).elim
   · exact won
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -120,7 +120,7 @@ theoremₛ td_negative_game_l {ω} (hw : M.IsOmega ω) (X U₁ U₂ S : M.Domain
   obtainₛ B, runs := ⟪ω ⟶ X⟫ using I
   obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
   obtain_dep ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
-  exact_pack ⟨F,J,B,W,finite,runs,turns,payoff⟩
+  balance via []
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
@@ -132,7 +132,7 @@ theoremₛ td_outside_first_win_l {ω X U₁ U₂ Y F S x e}
     (onto : M.IsSetSurjectiveOnto K e ω U₁) (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : Dg_first_win_d hZ ω U₁ U₂ S x := by
   obtain_dep ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
-  balance via [game.first_wins_l hZFC hw fx ef onto space tree outside]
+  balance via [(fillₛ game.first_wins_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -172,7 +172,7 @@ theoremₛ Dg_counter_d.second_control_l
     (hw : M.IsOmega ω) (hz : M.mem z U₁)
     (outside : ¬ Dg_first_win_d hZF ω U₁ U₂ S x) :
     ∃ τ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
-  obtain ⟨τ,win⟩ := game.second_wins_l hZFC hw hz outside
+  obtain ⟨τ,win⟩ := fillₛ game.second_wins_l via []
   balance via [game.control_l hZF hw win]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -199,6 +199,6 @@ theoremₛ Td_projection_d.space_l {ω U V Y F Z G S x}
     obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
     have sub := (ds_restrict_iff_l I fs (fn0_function_l (ZF.modelsKP hZF) fq).1).mp rest
     exact_pack ⟨m,s,sm.predecessor_mem,hm,branch s ((old s).mpr ⟨m,hm,fs⟩) sub,⟨fs.1,fs.2.1⟩,sub⟩
-  balance via [cofinal.branch_l hZF hw space tree]
+  balance via [(fillₛ cofinal.branch_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

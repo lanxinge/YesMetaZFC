@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 
-noncomputable def Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable defₛ Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     (X R w C c e a b h Y S w' C' c' e' a' b' h' j z z' : M.Domain) : Prop :=
   (∀ n t κ u, Tg_trace_d I X R w C c e a n h t κ u →
     ∃ n' t' κ' u', M.PairMember I n n' j ∧ M.PairMember I t t' j ∧
@@ -30,7 +30,7 @@ noncomputable def Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.I
         Tg_play_d I Y S C' c' b' H s'
 
 /-- 一份旧档案的新共同图同时解释三个事件坐标与保存短前缀。 -/
-noncomputable def Tg_archive_trace_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable defₛ Tg_archive_trace_d .. (I)
     (X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' : M.Domain) : Prop :=
   ∀ Z T A π L l φ U V Γ g,
     Ic_agree_d I Z T A π X R B σ L l φ U V Γ g → Rd_entry_d l κ R →
@@ -61,7 +61,7 @@ theoremₛ Tg_trace_image_d.archive_l (hKP : M.Models KP)
     s',(square (v 40) s s' is).mpr is',keep_play H hH keepH⟩
 
 /-- 整列的严格界由实际复制行及统一历史界给出，再逐行调用同一次原边搬运。 -/
-theoremₛ Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ Tg_archive_trace_d.columns_l (I) (hE : Extensional M)
     (Ω γ Bγ Cᵣ : M.Domain)
     {d X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j z z' u U β}
     (f : Tg_archive_frame_d M.Domain) (mx : Smdl_d I d X R)
@@ -89,7 +89,7 @@ theoremₛ Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M
   let vn : N.Domain := ⟨V,same.common.right_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX ln vn).mp same.common.right_rank
   have ord : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => l) :=
-    (rr_truth_native_l I mx.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I mx.2.1 (KP.ord0_m .newest) (by closedₛ)
       (fun _ : Fin 1 => ln)).mpr ((KP.ord0_sat_l hX _ .newest).mpr (v_ordinal_l (kp_pair_l hX) rank))
   have height : Ic_height_d I f.H f.Q X R σ f.n s.i l :=
     ⟨ord,s.X,s.A,s.π,z₀,Z₀,α₀,B,u,U,β,s.c,d,s.R,s.L,φ,s.U,V,Γ,g,
@@ -98,7 +98,7 @@ theoremₛ Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M
     rcases bound.upper s.i l hi height with lt | eq
     · exact (entry l κ.val).mpr
         (trans ⟨χ,bound.ordinal.1 0⟩ ((entry χ κ.val).mp below) ln ((entry l χ).mp lt))
-    · exact eq.symm ▸ below
+    · balance [eq.symm]
   obtain_dep ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
   exact_pack ⟨s,code,model,saved,numbers,roots,l',φ,V',Γ,g',next,
     by balance [carry]⟩
@@ -129,14 +129,14 @@ theoremₛ Tg_context_d.trace_image_l
   have ey : Rf_ext_d I Y S := fun x hx y hy same =>
     congrArg Subtype.val (hY.1.eq_of_same_members (⟨x,hx⟩ : N.Domain) ⟨y,hy⟩
       (fun v => same v.val v.property))
-  have digits := (numbers.omega_map_l I hZF hΩ mx my map ext ey numbers').2
+  have digits := (fillₛ numbers.omega_map_l via []).2
   refine ⟨?_,?_⟩
   · intro n t κ u trace
     have members := trace.elim fun m _ => m
-    obtain_dep ⟨n',hn,in₀⟩ := map.1.1.2.2 n (members 5)
-    obtain_dep ⟨t',ht,it⟩ := map.1.1.2.2 t (members 7)
-    obtain_dep ⟨κ',hκ,iκ⟩ := map.1.1.2.2 κ (members 8)
-    obtain_dep ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 9)
+    chaseₛ [map.1, (members 5)] at n as ⟨n',hn,in₀⟩
+    chaseₛ [map.1, (members 7)] at t as ⟨t',ht,it⟩
+    chaseₛ [map.1, (members 8)] at κ as ⟨κ',hκ,iκ⟩
+    chaseₛ [map.1, (members 9)] at u as ⟨u',hu,iu⟩
     have moved := trace.map_l I hZF hΩ mx my map iw iC ic ie ia in₀ ih it iκ iu
     have index m (mn : Rd_entry_d m n z) : Rd_entry_d m n' z' := by
       chaseₛ [numbers'.injection.1.2, numbers.injection.1, map.1.1.1]
@@ -145,7 +145,7 @@ theoremₛ Tg_context_d.trace_image_l
     exact moved.native_mono_l I my.2.1 hY.1 ω D fs.transitive nc J c e a h h'
       ⟨n',hn⟩ ⟨t',ht⟩ ⟨κ',hκ⟩ ⟨u',hu⟩ (fun x hx => keep x.val x.property hx)
   · intro s play
-    obtain_dep ⟨s',_,is⟩ := map.1.1.2.2 s (play.elim fun m _ => m 4)
+    chaseₛ [map.1, (play.elim fun m _ => m 4)] at s as ⟨s',_,is⟩
     have moved := play.map_l I hZF hΩ mx my map iC ic ib ih is
     refine ⟨s',is,fun H hH keep => ?_⟩
     let h' : (rt_model_l D nc).Domain := ⟨⟨H,(my.2.2.2 H C' hH).1⟩,hH⟩

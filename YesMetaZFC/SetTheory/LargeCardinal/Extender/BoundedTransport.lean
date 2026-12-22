@@ -19,40 +19,33 @@ theoremₛ Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G 
     (hB : Rd_entry_d B B' σ) (hJ : Rd_entry_d J J' σ) (hP : Rd_entry_d P P' σ)
     (hG : Rd_entry_d G G' σ) (hA : Rd_entry_d A A' σ) (pool : Eb_pool_d ω κ L X B J K P G A) :
     Eb_pool_d ω κ' L' Y B' J' K' P' G' A' := by
-  have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
+  haveₛ ωσ := hσ.omega_l via []
   have out {a b} (h : Rd_entry_d a b σ) : M.mem b Y := hσ.1.1.output_mem_of_pairMember h
   refine_pack ⟨out hJ, out hP, out hG, out hA, ?_, ?_, ?_⟩
   · balance [hσ.power_l hZF, pool.subsets]
-  · let φ : Formula 1 4 := .iff (.mem .newest (.bound 1))
-      (Formula.forallMem .newest (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
-        (kpair0_m (.bound 2) (.bound 1) .newest))))
+  · let φ := set! (v w z u) ⟪v ∈ w ↔ ∀ p ∈ v, ∃ x ∈ z, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
     have tr := hσ.forall_delta_l hZF hω hX hY hm hn φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+      (by closedₛ)
       (.iff (.mem ..) (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))
-      ⟨Fin.cases G (Fin.cases K (fun _ => B)), fun _ => B⟩
-      ⟨Fin.cases G' (Fin.cases K' (fun _ => B')), fun _ => B'⟩ (Fin.cases hG (Fin.cases hK (fun _ => hB)))
+      { envₛ[G, K, B] with free := fun _ => B }
+      { envₛ[G', K', B'] with free := fun _ => B' } (by rowₛ)
     simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
     have read := tr.mp (fun f hf => (pool.graphs f).trans ⟨And.right, fun hs => ⟨hf, hs⟩⟩)
     exact fun f => ⟨fun hf => ⟨hY G' (out hG) f hf, by balance [Iff.mp, read, hY, out]⟩,
       fun ⟨hf, hs⟩ => (read f hf).mpr hs⟩
   · -- 有界的生成条款把目标中每个合法支撑与函数配成节点。
-    let φ : Formula 1 9 := .conj
-      (Formula.forallMem .newest (eb_node_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-        (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest))
-      (Formula.forallMem (.bound 3) (Formula.forallMem (.bound 3) (Formula.forallMem (.bound 10)
-        (Formula.forallMem (.bound 4) (.imp
-          (.conj (fn0_m (.bound 1) (.bound 10) (.bound 3))
-            (.conj (eb_space_m (.bound 11) (.bound 9) (.bound 1) .newest) (fn0_m .newest (.bound 8) (.bound 2))))
-          (Formula.existsMem (.bound 4) (kpair0_m .newest (.bound 4) (.bound 3))))))))
+    let φ := set! (x P G J B K a κ ω) ⟪(∀ r ∈ x, ⌜eb_node_m⌝ₚ(ω, κ, a, K, B, J, G, P, r)) ∧ ∀ r ∈ J,
+      ∀ s ∈ G, ∀ t ∈ ω, ∀ d ∈ P, ⌜fn0_m⌝ₚ(t, a, r) ∧ ⌜eb_space_m⌝ₚ(κ, K, t, d) ∧ ⌜fn0_m⌝ₚ(d, B, s) →
+      ∃ p ∈ x, ⌜kpair0_m⌝ₚ(p, r, s)⟫
     have tr := smap_delta_l I hZF hω hX hY hm hn hσ φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+      (by closedₛ)
       (.conj (.forallMem _ (eb_node_delta_l ..)) (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
         (.imp (.conj (fn0_delta_l ..) (.conj (eb_space_delta_l ..) (fn0_delta_l ..)))
           (.existsMem _ (kpair0_delta_l ..))))))))
-      ⟨Fin.cases A (Fin.cases P (Fin.cases G (Fin.cases J (Fin.cases B (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω)))))))), fun _ => ω⟩
-      ⟨Fin.cases A' (Fin.cases P' (Fin.cases G' (Fin.cases J' (Fin.cases B' (Fin.cases K' (Fin.cases L' (Fin.cases κ' (fun _ => ω)))))))), fun _ => ω⟩
-      (Fin.cases hA (Fin.cases hP (Fin.cases hG (Fin.cases hJ (Fin.cases hB (Fin.cases hK (Fin.cases hL (Fin.cases hκ (fun _ => ωσ)))))))))
+      { envₛ[A, P, G, J, B, K, L, κ, ω] with free := fun _ => ω }
+      { envₛ[A', P', G', J', B', K', L', κ', ω] with free := fun _ => ω }
+      (by rowₛ)
     simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_existsMem_iff, eb_node_sat_l hZF.1, eb_space_sat_l hZF.1, fn0_sat_l hZF.1, kpair0_sat_l hZF.1] at tr
     have read := tr.mp ⟨fun u hu => (pool.nodes u).mp hu, fun a ha f hf n hn D hd h => by
@@ -71,41 +64,36 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
     (hQ : Rd_entry_d Q Q' σ) (hZ : Rd_entry_d Z Z' σ) (he : Rd_entry_d e e' σ)
     (collapse : Eb_collapse_d ω κ L K X B F A Q Z e) : Eb_collapse_d ω κ' L' K' Y B' F' A' Q' Z' e' := by
   obtain_dep ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse
-  obtain_dep ⟨J', _, hJ⟩ := hσ.1.1.2.2 J pool.indices
-  obtain_dep ⟨P', _, hP⟩ := hσ.1.1.2.2 P pool.powers
-  obtain_dep ⟨G', _, hG⟩ := hσ.1.1.2.2 G pool.functions
-  obtain_dep ⟨U', hU', hUU⟩ := hσ.1.1.2.2 U hU
-  obtain_dep ⟨V', hV', hVV⟩ := hσ.1.1.2.2 V hV
-  have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
+  chaseₛ [hσ.1, pool.indices] at J as ⟨J', _, hJ⟩
+  chaseₛ [hσ.1, pool.powers] at P as ⟨P', _, hP⟩
+  chaseₛ [hσ.1, pool.functions] at G as ⟨G', _, hG⟩
+  chaseₛ [hσ.1] at U as ⟨U', hU', hUU⟩
+  chaseₛ [hσ.1] at V as ⟨V', hV', hVV⟩
+  haveₛ ωσ := hσ.omega_l via []
   have pool' := pool.map_l hZF hω hX hY hm hn hσ hωX hκ hL hK hB hJ hP hG hA
   have indices' := ep_indices_map_l hZF hω hX hY hm hn hσ theory hωX hL hJ indices
   have shape' : ∀ p, M.mem p Q' → ∃ u, M.mem u A' ∧ ∃ v, M.mem v A' ∧ KPair_d M p u v := by
-    let φ : Formula 1 2 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
-      (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)))
+    let φ := set! (z u) ⟪∀ p ∈ z, ∃ x ∈ u, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
     have tr := smap_delta_l I hZF hω hX hY hm hn hσ φ
-      (by simp -implicitDefEqProofs [φ])
+      (by closedₛ)
       (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
-      ⟨Fin.cases Q (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q' (fun _ => A'), fun _ => A'⟩ (Fin.cases hQ (fun _ => hA))
+      ⟨Fin.cases Q (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q' (fun _ => A'), fun _ => A'⟩ (by rowₛ)
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
     balance [tr.mp]
   have wc' : Wc_map_d A' Q' Z' e' := by
     transferₛ from wc via hσ
-  refine_pack ⟨J', P', G', U', V', pool', indices', hU', hV', hσ.1.1.output_mem_of_pairMember hQ,
+  refine_pack ⟨J', P', G', U', V', pool', indices', hU', hV', by chaseₛ,
     hσ.1.1.output_mem_of_pairMember he, ?_, ?_, shape', ?_, wc', ?_⟩
   · change Rd_fun_d .range F' F' F' U'
     transferₛ from (show Rd_fun_d .range F F F U from range) via hσ using [rd_graph_closed_l] reading rd_graph_sat_l
   · transferₛ from membership via hσ using [rd_graph_closed_l] reading rd_graph_sat_l
-  · let φ : Formula 1 12 := Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
-      (.iff (rd_entry0_m (.bound 1) .newest (.bound 2))
-        (eb_link_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
-          (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest)))
+  · let φ := set! (x y G F v V K J B L κ ω) ⟪∀ r ∈ y, ∀ s ∈ y, ⌜rd_entry0_m⌝ₚ(r, s, x) ↔
+    ⌜eb_link_m⌝ₚ(ω, κ, L, B, J, K, V, v, F, G, r, s)⟫
     have tr := smap_delta_l I hZF hω hX hY hm hn hσ φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+      (by closedₛ)
       (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (eb_link_delta_l ..))))
-      ⟨Fin.cases Q (Fin.cases A (Fin.cases G (Fin.cases F (Fin.cases V (Fin.cases U
-        (Fin.cases K (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases κ (fun _ => ω))))))))))), fun _ => ω⟩
-      ⟨Fin.cases Q' (Fin.cases A' (Fin.cases G' (Fin.cases F' (Fin.cases V' (Fin.cases U'
-        (Fin.cases K' (Fin.cases J' (Fin.cases B' (Fin.cases L' (Fin.cases κ' (fun _ => ω))))))))))), fun _ => ω⟩
+      { envₛ[Q, A, G, F, V, U, K, J, B, L, κ, ω] with free := fun _ => ω }
+      { envₛ[Q', A', G', F', V', U', K', J', B', L', κ', ω] with free := fun _ => ω }
       (by rowₛ)
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
       rd_entry0_sat_l hZF.1, eb_link_sat_l hZF.1] at tr
@@ -117,18 +105,14 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨ha, hb, (read a ha b hb).mp ⟨p, pair, hp⟩⟩
   · -- 重复代表也完整反映成员关系；此条款随原求值图一起传输。
-    let φ : Formula 1 4 := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4)
-      (Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4)
-        (.imp (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
-          (.imp (rd_entry0_m (.bound 2) .newest (.bound 4))
-            (.iff (rd_entry0_m (.bound 3) (.bound 2) (.bound 6)) (.mem (.bound 1) .newest)))))))
+    let φ := set! (v y z u) ⟪∀ x ∈ u, ∀ w ∈ u, ∀ r ∈ y, ∀ s ∈ y, ⌜rd_entry0_m⌝ₚ(x, r, v) →
+      ⌜rd_entry0_m⌝ₚ(w, s, v) → (⌜rd_entry0_m⌝ₚ(x, w, z) ↔ r ∈ s)⟫
     have tr := smap_delta_l I hZF hω hX hY hm hn hσ φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+      (by closedₛ)
       (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
         (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.iff (rd_entry0_delta_l ..) (.mem ..))))))))
-      ⟨Fin.cases e (Fin.cases Z (Fin.cases Q (fun _ => A))), fun _ => A⟩
-      ⟨Fin.cases e' (Fin.cases Z' (Fin.cases Q' (fun _ => A'))), fun _ => A'⟩
-      (Fin.cases he (Fin.cases hZ (Fin.cases hQ (fun _ => hA))))
+      { envₛ[e, Z, Q, A] with free := fun _ => A }
+      { envₛ[e', Z', Q', A'] with free := fun _ => A' } (by rowₛ)
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
     have read := tr.mp (fun u _ v _ x _ y _ => member u v x y)

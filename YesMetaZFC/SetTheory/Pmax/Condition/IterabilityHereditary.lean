@@ -26,7 +26,7 @@ theoremₛ il_input_prefix_l {ω α β T Q G z c κ J H}
       (∀ i j f, It_map_d G' i j f ↔ M.mem j β ∧ It_map_d G i j f) ∧
       (∀ i h, Rd_entry_d i h H' ↔ M.mem i β ∧ Rd_entry_d i h H) := by
   obtain_dep ⟨T',order,inc,tt⟩ := il_order_prefix_l Z diag.order ord sub
-  obtain_dep ⟨Q',G',pre,_,_,qq,gg⟩ := il_diagram_prefix_l Z diag sub order inc tt
+  obtain_dep ⟨Q',G',pre,_,_,qq,gg⟩ := fillₛ il_diagram_prefix_l via []
   obtainₛ H', hh := ⟪H ↾ β⟫ using I
   have hf : M.IsSetFunction I H' := ⟨hh.1,fun i a b ia ib => steps.1.2 i a b ((hh.2 i a).mp ia).2 ((hh.2 i b).mp ib).2⟩
   refine_pack ⟨T',Q',G',H',pre,fun i j jβ ij => (tt i j).mpr ⟨linear i j (sub j jβ) ij,jβ⟩,
@@ -38,7 +38,7 @@ theoremₛ il_input_prefix_l {ω α β T Q G z c κ J H}
         ((qq j d).mp jd).2 dst ((gg k j f).mp kf).2⟩
   · intro i b X R iβ li ib dst x hx
     obtain_dep ⟨j,ji,f,y,jf,yx⟩ := limits i b X R (sub i iβ) li ((qq i b).mp ib).2 dst x hx
-    exact_pack ⟨j,ji,f,y,(gg j i f).mpr ⟨iβ,jf⟩,yx⟩
+    balance via []
 
 /-- 一个实际失败档案只记录可数前缀的原图与末行上的实际下降列。 -/
 noncomputable def Co_short_bad_d (ω Ω z c κ J : M.Domain) : Prop :=
@@ -92,7 +92,7 @@ theoremₛ co_short_bad_iff_l {ω Ω z c κ J} (wf : WellFounded M.mem) (hw : M.
     have sub : M.MemberSubset β α := fun j hj => ((sk j).mp hj).elim (diag.order.ordinal.transitive k kα j)
       (fun eq => (Z₀.1.eq_of_same_members j k eq).symm ▸ kα)
     have zβ : M.mem z β := oβ.empty_mem_of_nonempty K₀ ⟨k,sk.predecessor_mem⟩ empty
-    obtain_dep ⟨T',Q',G',H',pre,lin',root',steps',limits',qq,_,_⟩ := il_input_prefix_l Z₀ diag lin root steps limits oβ sub zβ
+    obtain_dep ⟨T',Q',G',H',pre,lin',root',steps',limits',qq,_,_⟩ := fillₛ il_input_prefix_l via [steps]
     exact short ⟨β,T',Q',G',H',k,d,X,R,g,bΩ,sk,pre,lin',root',steps',limits',
       (qq k d).mpr ⟨sk.predecessor_mem,kd⟩,src,desc⟩
 
@@ -132,14 +132,14 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
   have size := il_input_rows_countable_l CM hw diag lin zα zero root src κX JX kx steps limits sizeα sizeX
   obtain_dep ⟨E,N,rows⟩ := il_history_numeric_rows_l CM (z := z) hw diag size
   let recode := rows.toIl_recode_rows_d
-  obtain_dep ⟨K,arrows⟩ := il_history_recode_arrows_l CM hw diag recode
+  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
   have new := il_recode_diagram_l Z hw diag recode arrows
   obtain_dep ⟨m,A,V,q,d,Y,W,σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root
   subst m
   obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A V
-  obtain_dep ⟨ed,fix⟩ := (rows.bounds z q c X R d Y W σ base.archive root src base.code base.new_model).1 rfl
+  obtain_dep ⟨ed,fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
   subst d
   obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
   have limits' := il_recode_limits_l Z diag recode arrows limits
@@ -164,7 +164,7 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
   have TH := ZFC.h_relation_l CM hw reg wΩ hc αH αH (R := T) (fun p hp => by
     obtain_dep ⟨j,k,jk⟩ := diag.order.relation p hp
     obtain_dep ⟨hj,hk⟩ := diag.order.bound j k ⟨p,jk,hp⟩
-    exact ⟨j,hj,k,hk,jk⟩)
+    balance via [])
   have NH := ZFC.h_function_l CM hw reg wΩ hc αH (F := N) ⟨new.model_function,new.model_domain,fun j hj => by
     obtain_dep ⟨d,Y,S,jd,m⟩ := new.model_l Z hj
     exact ⟨d,ZFC.h_kpair_l CM hw reg wΩ hc m.1 (cap jd m) (relCode m (cap jd m)),jd⟩⟩
@@ -174,8 +174,8 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
     obtain_dep ⟨g,pg⟩ := (new.map_domain p).mp hp
     obtain_dep ⟨a,U,V,ja,ma⟩ := new.model_l Z hj
     obtain_dep ⟨b,Y,W,kb,mb⟩ := new.model_l Z hk
-    have f := new.elementary j k g a U V b Y W ⟨p,jk,pg⟩ ja kb ma mb
-    exact ⟨g,rel (cap ja ma) (cap kb mb) f.1.1,pg⟩⟩
+    haveₛ f := new.elementary .. ⟨p,jk,pg⟩ ja kb ma mb
+    chaseₛ⟩
   obtainₛ D, dr := ⟪j ∈ α | ∃ u, rd_entry0_sat_l(j, u, H')⟫
   have dom : M.IsDomainOf I D H' := fun j => (dr j).trans (⟨And.right,fun ⟨u,ju⟩ => ⟨(hread j u ju).1,u,ju⟩⟩)
   have DH := ZF.h_subsets_l I Z reg.isLimitOrdinal hc αH D (fun j hj => ((dr j).mp hj).1)

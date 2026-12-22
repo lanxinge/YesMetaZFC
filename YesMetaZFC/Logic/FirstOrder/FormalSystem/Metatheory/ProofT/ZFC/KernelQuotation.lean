@@ -45,7 +45,7 @@ theoremₛ project_formula_code {n} (input : Project.Formula 1 n) (h : input.Fre
     exact read_m (hl h.1) (read_m (hr h.2) rfl)
 
 theoremₛ positive (input output : Tree) (h : ObjectProjectQuotation.run input = some output) :
-    Derives intrinsic_zfc_theory [] (ObjectProjectQuotation.condition
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectProjectQuotation.condition
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) :=
   ObjectProjectQuotation.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
@@ -56,13 +56,13 @@ theoremₛ positive (input output : Tree) (h : ObjectProjectQuotation.run input 
 
 theoremₛ negative (input) (output : Nat)
     (h : (ObjectProjectQuotation.run input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ ObjectProjectQuotation.condition
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ ObjectProjectQuotation.condition
       (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   ObjectProjectQuotation.negative intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport input output h
 
 theoremₛ sentence_positive (sentence : Project.Sentence) :
-    Derives intrinsic_zfc_theory [] (ObjectProjectQuotation.condition
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectProjectQuotation.condition
       (IntrinsicQuotation.tree (ProjectEncode.formula sentence.formula))
       (IntrinsicQuotation.quote (project_sentence sentence))) :=
   ObjectProjectQuotation.positive_at_tree intrinsic_zfc_certificate_core

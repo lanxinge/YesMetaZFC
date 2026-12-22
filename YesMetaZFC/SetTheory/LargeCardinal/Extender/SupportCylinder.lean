@@ -35,22 +35,22 @@ theoremₛ Ew_source_d.cylinder_l (cl : Rd_closed_d X) (nw : M.mem n ω)
     obtain_dep ⟨U,au⟩ := base.measures.total n a nw inj.1
     obtain_dep ⟨Q,qx,diff⟩ := cl.exists_l k .diff dx tx dx
     rcases (base.measures.at_l Z.1 au inj.1 sp).decides T Q tx sub qx diff with yes | no
-    · exact ⟨U,au,yes⟩
+    · balance via []
     · have miss : Ew_big_d ω d ζ F (fun e => ∃ t, Cp0_d n ζ d a e t ∧ ¬ M.mem t T) :=
         ⟨n,a,U,Q,nw,inj,au,no,fun _ _ t c h => ⟨t,c,((diff t).mp h).2⟩⟩
       obtain_dep ⟨_,_,all,t,c,neg⟩ := large.compatible_l Z base hw miss
       exact (neg (all t c)).elim
 
-theoremₛ Eg_check_d.raw_l {o : Bool} (cl : Rd_closed_d X) (ob : M.IsOrdinal β)
+theoremₛ Eg_check_d.raw_l {o} (cl) (ob : M.IsOrdinal β)
     (lv : InnerModel.Ja_value_d A β V) (dv : M.mem d V) (vx : M.MemberSubset V X)
     (left : Eg_name_d ω V d ζ C m a f) (right : Eg_name_d ω V d ζ C n b g)
     (p₀ : Rd_triple_d p m a f) (q₀ : Rd_triple_d q n b g) (tv : M.mem T V)
     (check : Eg_check_d o ω V d ζ C m a f n b g c T) :
     Eg_hit_d F c T ↔ Ew_cmp_d o ω d ζ F p q := by
   obtain_dep ⟨l,lw,inj,r,_,s,_,fr,fs,ca,cb,D,dv',hD,E,ev,hE,G,gv,hG,truth⟩ := check
-  have sp := hD.space_l Z hw ob lv dv left.1 dv'
-  have sq := hE.space_l Z hw ob lv dv right.1 ev
-  have sc := hG.space_l Z hw ob lv dv lw gv
+  haveₛ sp := hD.space_l via [left.1]
+  haveₛ sq := hE.space_l via [right.1]
+  haveₛ sc := hG.space_l via []
   have fn := left.2.2.2.at_l Z.1 sp
   have gn := right.2.2.2.at_l Z.1 sq
   rw [base.cylinder_l Z hw cl lw inj (vx _ gv) sc (vx _ tv) truth.1,ew_cmp_iff_l]
@@ -63,13 +63,13 @@ theoremₛ Eg_check_d.raw_l {o : Bool} (cl : Rd_closed_d X) (ob : M.IsOrdinal β
     obtain_dep ⟨v',cv,vy⟩ := (Ew_value_d.read_l q₀).mp qy
     obtain rfl := cp0_unique_l Z.1 ca.1 fe (Cp0_d.assoc_l inj.1 fr ca fe ct ru) cu
     obtain rfl := cp0_unique_l Z.1 cb.1 fe (Cp0_d.assoc_l inj.1 fs cb fe ct sv) cv
-    exact (truth.read_l k sp sq sc fn gn ct.1 fr fs ru sv ux vy).mp (h t ct)
+    balance [truth.read_l, ct.1]
   · refine fun yes => yes.mono_l fun e fe h t ct => ?_
     obtain_dep ⟨u,ru⟩ := cp0_exists_l k fr ct.1
     obtain_dep ⟨v,sv⟩ := cp0_exists_l k fs ct.1
     obtain_dep ⟨x,_,ux⟩ := fn.2.1 u ((sp u).mpr ru.1)
     obtain_dep ⟨y,_,vy⟩ := gn.2.1 v ((sq v).mpr sv.1)
-    exact (truth.read_l k sp sq sc fn gn ct.1 fr fs ru sv ux vy).mpr
+    exact (fillₛ truth.read_l via [k, ct.1]).mpr
       (h x y ((Ew_value_d.read_l p₀).mpr ⟨u,Cp0_d.assoc_l inj.1 fr ca fe ct ru,ux⟩)
         ((Ew_value_d.read_l q₀).mpr ⟨v,Cp0_d.assoc_l inj.1 fs cb fe ct sv,vy⟩))
 

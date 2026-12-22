@@ -37,21 +37,20 @@ theoremₛ Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
   obtain_dep ⟨xD,bD,sub,family,read⟩ := cl_name_cover0_iff_l.mp cert
   obtain_dep ⟨_,_,_,_,d,S,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,tailfix⟩ := root.terminal
   have src := image_smem_l j ji jf k K P.src
-  have fm := cone.elementary _ _ _ _ _ zu root.history.first src.1
-  obtain_dep ⟨X',_,edge⟩ := fm.1.1.2.2 (j X) (mem.mpr xD)
-  obtain_dep ⟨b',_,readB⟩ := fm.1.1.2.2 (j b) (mem.mpr bD)
+  haveₛ fm := cone.elementary .. zu root.history.first src.1
+  chaseₛ [fm.1] at (j X) as ⟨X',_,edge⟩
+  chaseₛ [fm.1] at (j b) as ⟨b',_,readB⟩
   have absorb := root.absorb_family_l W ZE j ji jf wf hw ow zero ord gen P edge
     (fun r h => (family r h).2) (by
       intro s U₀ v av r X₀ xt rx _
       obtain_dep ⟨X₁,b₁,xt₁,_,qualify,_⟩ := read s ((ord.carrier s).mpr ⟨U₀⟩) v av
       obtain_dep ⟨_,row⟩ := P.row_l W wf hw
       obtain_dep ⟨_,_,_,_,h,last,tip,_,s₀,zv,_,_⟩ := cl_chain_archive_read_l W hw P U₀ row av
-      have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zv h.first tip P.src.1 s₀.1
+      haveₛ em := h.diagram.elementary via [h.first, P.src.1, s₀.1]
       chaseₛ [ord.carrier])
   have sub₀ : E.MemberSubset (j b) (j P.k.val) := by
     intro x xb
-    obtain ⟨a,ab,rfl⟩ := (jf b x).mp xb
-    balance [mem.mpr, sub]
+    balance via [(jf b x).mp xb]
   have sub' := (fm.subset_l ZE ow (image_transitive_l j jf P.transitive) tr src sm readB ku).mp sub₀
   refine_pack ⟨X',b',edge,absorb,readB,sub',fun y τy => ?_⟩
   have bit (α : E.Domain) (αk : E.mem α (j Ω)) : E.mem α b' ↔ E.mem α y := by
@@ -67,30 +66,30 @@ theoremₛ Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
     obtain_dep ⟨_,height,_,_,old,last,tip,tr₀,sm₀,zv,κv,_⟩ := cl_chain_archive_read_l W hw P U₀ row av
     obtain ⟨w₀,bits⟩ := cl_name_marker_bits0_iff_l.mp test
     obtain_dep ⟨s,sX,sH,yes,no⟩ := bits a (height.symm ▸ mem.mp ai)
-    have same := root.prefixes r gr U₀ sr v av (j U₀.k.val) (mem.mpr last.predecessor_mem)
+    haveₛ same := root.prefixes via [mem.mpr last.predecessor_mem]
     have atR := (same.model _).mp ((rd ..).mp tip)
     have forward := old.diagram.order.forward _ _ (old.diagram.map_bound_l W zv)
     have zR := (same.arrows _ (forward.imp (congrArg j) mem.mpr) _).mp ((co_history_leg_iff_l W ZE j ji jf).mp zv)
     obtain_dep ⟨h,ih⟩ := (cone.domain _).mp rk
-    have smR := image_smem_l j ji jf k K sm₀
-    have mR := root.history.diagram.elementary _ _ _ _ _ _ _ _ _ zR root.history.first atR src.1 smR.1
-    have hm := cone.elementary _ _ _ _ _ ih atR smR.1
+    haveₛ smR := image_smem_l via []
+    haveₛ mR := root.history.diagram.elementary via [root.history.first, src.1, smR.1]
+    haveₛ hm := cone.elementary .. ih atR smR.1
     have factor {c c₁ : M.Domain} {c₂ : E.Domain}
         (c₀ : Rd_entry_d c c₁ (v 14)) (c₁u : Rd_entry_d (j c) c₂ u) :
         Rd_entry_d (j c₁) c₂ h := by
       have cc := (rd ..).mp c₀
-      obtain_dep ⟨t,_,ct⟩ := hm.1.1.2.2 (j c₁) (mR.1.1.output_mem_of_pairMember cc)
+      chaseₛ [hm.1, (mR.1.1.output_mem_of_pairMember cc)] at (j c₁) as ⟨t,_,ct⟩
       exact (fm.1.1.1.2 _ _ _ (cone.commute _ _ _ _ _ zR zu ih _ _ _ cc ct) c₁u) ▸ ct
     -- 末腿固定这一位及其行内可数的决定条件。
     have aa := tailfix _ _ _ _ _ zR ((rd ..).mp κv) ai ih
     have inBit : E.mem (j a) b' ↔ M.mem a b₀ :=
       (Smap_d.member_l I ZE ow smR sm hm aa (factor bt readB)).symm.trans mem
     have hc := (kh_counted_image_l W.1 ZE.1 j ji jf).mp sH
-    have fixed := hc.fixed_l ZE ow (image_transitive_l j jf tr₀) tr smR sm hm (mem.mpr w₀)
+    haveₛ fixed := hc.fixed_l via [image_transitive_l j jf tr₀, mem.mpr w₀]
     have inX := (Smap_d.member_l I ZE ow smR sm hm fixed (factor xt edge)).mp (mem.mpr sX)
     obtain_dep ⟨s',eq,gs'⟩ := absorb (j s) inX
     have gs : G s := ji eq ▸ gs'
-    have eval := tables.value G gen y (j a) a τy (gv a) ak
+    haveₛ eval := tables.value via [gv a]
     refine ⟨fun h => eval.1.mpr ⟨s,gs,yes (inBit.mp h)⟩,?_⟩
     intro hy
     apply Classical.byContradiction
@@ -126,7 +125,7 @@ theoremₛ co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z}
             ∃ q b, G q ∧ ∃ P : Co_pmax_condition_d W w k z₀ q, (N).mem b P.D ∧
               ∃ T Q F H u Y, Co_generic_root_d W ZE j G A P T Q F H u Y ∧ Rd_entry_d (j b) y u := by
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,outer,history⟩ :=
-    co_pmax_history_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_history_lr_l via [])
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
@@ -143,7 +142,7 @@ theoremₛ co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z}
   refine_pack ⟨ZE,j,A,ji,jf,gv,ow,ok,reg,roots,fun y yk => ?_⟩
   obtain_dep ⟨τ,name,τy⟩ := value_name_l y
   obtain_dep ⟨V,U,D,tables,read,dense⟩ :=
-    co_pmax_name_cover_dense_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc ew ek ez ord outer name
+    (fillₛ co_pmax_name_cover_dense_lr_l via [])
   obtain_dep ⟨p,gp⟩ := gen.inhabited
   let ψ : UnarySchema 1 := {code := .mem 0 1}
   let ρ : Env N 1 := ⟨fun _ => D,fun _ => D⟩
@@ -154,7 +153,7 @@ theoremₛ co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z}
   obtain_dep ⟨X,b,cert⟩ := (cl_name_pick0_iff_l W P).mp pick
   obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots q gq P
   obtain_dep ⟨_,b',_,_,readB,_,value⟩ :=
-    root.name_cover_value_l W gen ZE j ji jf gv wfN nw ow zeroN ord tables P cert
+    (fillₛ root.name_cover_value_l via [])
   have eq := (value y τy).2 yk
   exact_pack ⟨q,b,gq,P,(cl_name_cover0_iff_l.mp cert).2.1,T,Q,F,H,u,Y,root,eq ▸ readB⟩
 

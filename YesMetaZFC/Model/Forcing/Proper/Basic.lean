@@ -36,9 +36,9 @@ theoremₛ ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
     refine ⟨fun x hx => ?_, ZFC.cc_union_countable_l I hZFC hω hf hu (fun A hA => ((hC A).mp hA).2.1),
       fun p hp hz => ⟨hp, hz, fun D hDN hd r hr => ?_⟩⟩
     · obtain_dep ⟨i, A, hi, hxA⟩ := (hu x).mp hx
-      exact ((hC A).mp (hf.output_mem_of_pairMember hi)).1 x hxA
+      chaseₛ
     · obtain_dep ⟨i, A, hi, hDA⟩ := (hu D).mp hDN
-      obtain_dep ⟨s, hsD, hsA, hrs⟩ := (((hC A).mp (hf.output_mem_of_pairMember hi)).2.2 p hp hz).2.2 D hDA hd r hr
+      obtain_dep ⟨s, hsD, hsA, hrs⟩ := (((hC A).mp (by chaseₛ)).2.2 p hp hz).2.2 D hDA hd r hr
       exact ⟨s, hsD, (hu s).mpr ⟨i, A, hi, hsA⟩, hrs⟩
 
 /-- properness 自动取得含给定可数种子的可数集合及给定条件的主加强。 -/

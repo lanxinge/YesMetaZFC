@@ -16,17 +16,17 @@ universe u
 noncomputable def hsub_body_m : Formula 1 4 := hsub_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
 @[simp] theoremₛ hsub_body_closed_l : hsub_body_m.FreeClosed := by balance [hsub_m_freeClosed, Eq.refl]
 
-noncomputable def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
+noncomputable defₛ hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
   (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push v).push ν).push μ
 
-noncomputable def hsub_force_m {n} (B R q w v ν μ : Term n) : Formula 1 n :=
+noncomputable defₛ hsub_force_m {n} (B R q w v ν μ : Term n) : Formula 1 n :=
   force_at_m hsub_body_m (Fin.cases μ (Fin.cases ν (Fin.cases v (fun _ => w)))) B R B q
 
-@[simp] theoremₛ hsub_force_closed_l {n} (B R q w v ν μ : Term n)
+@[simp] theoremₛ hsub_force_closed_l {n} (B R q w v ν μ)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hq : q.freeSupport = [])
     (hw : w.freeSupport = []) (hv : v.freeSupport = []) (hν : ν.freeSupport = []) (hμ : μ.freeSupport = []) :
     (hsub_force_m B R q w v ν μ).FreeClosed :=
-  fillₛ force_at_closed_l .. hsub_body_closed_l (Fin.cases hμ (Fin.cases hν (Fin.cases hv (fun _ => hw)))) hB hR hB hq
+  fillₛ force_at_closed_l .. hsub_body_closed_l (by rowₛ) hB hR hB hq
 
 theoremₛ hsub_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R q w v ν μ) : Formula.satisfies ρ (hsub_force_m B R q w v ν μ) ↔

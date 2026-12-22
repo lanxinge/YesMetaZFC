@@ -26,7 +26,7 @@ set_predicate Dj_mouse1_d / dj_mouse1_m (ω D X U) in M using k :=
 theoremₛ Dj_gen1_d.parameter_mem_l {k} {ω D X U ρ p}
     (h : Dj_gen1_d k ω D X U ρ p) : M.mem p X := by
   obtain_dep ⟨A,β,L,T,_,_,_,s,H⟩ := h.2.2.2
-  exact H.2.1.1 p (H.1 p ((s p).mpr (.inr rfl)))
+  balance [H.2.1.1, H.1]
 
 /-- 低于测度临界点的参数壳坍塌为实际可迭代的 Σ₁ 生成鼠模型。 -/
 theoremₛ Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p}
@@ -66,9 +66,9 @@ theoremₛ Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p}
     · exact (KP.mem_irrefl_d k d (sub d gt)).elim
   have sy : Dj_stage_model_d I Y V e V S :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨sp.2.1 x hx,hx⟩,And.right⟩,sp⟩
-  have iter := it.pullback_l Z src stage sy sx g dd
+  haveₛ iter := it.pullback_l via []
   obtain_dep ⟨F,iso,inv,_⟩ := core.collapse
-  obtain ⟨finite,ord',_⟩ := iso.ordinal_parameter_l Z hw ty ((inv p u).mp up) fin ord
+  obtain ⟨finite,ord',_⟩ := fillₛ iso.ordinal_parameter_l via [(inv p u).mp up]
   have hull : Dj_gen1_d k ω d Y V ρ u := ⟨lt,finite,ord',V,β,L,T,sy.1,oβ,order,seed,gen⟩
   exact ⟨d,Y,V,j,ρ,u,e,S,sρ,⟨dj_stage0_iff_l.mpr src,iter,sp.2.1,ρ,u,hull⟩,hull,sy,f,dd,up,fix⟩
 

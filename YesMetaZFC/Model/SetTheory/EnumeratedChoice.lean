@@ -24,7 +24,7 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
   let η := ρ.push e
   let σ : Fin (n+2) → Term (n+8) := Fin.cases .newest (Fin.cases (.bound 3)
     (fun i => (.bound i : Term n).weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken))
-  have closedσ (i) : (σ i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
+  have closedσ (i) : (σ i).freeSupport = [] := by revert i; rowₛ
   let ψ : BinarySchema (n+1) := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,closedσ]] .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
       .conj (𝒞.code (.bound 6) (.bound 4) (.bound 3)) <|
@@ -55,12 +55,12 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
   obtain_dep ⟨G,fg,zero,chain⟩ := dc S R s₀ ((prod s₀).mpr ⟨o,ho,p₀,hp₀,pair₀⟩) (by
     intro s hs
     obtain_dep ⟨i,hi,p,hp,pair⟩ := (prod s).mp hs
-    obtain_dep ⟨a,ha,ia⟩ := fe.2.2 i hi
+    chaseₛ [fe] at i as ⟨a,ha,ia⟩
     obtain_dep ⟨q,hq,pq⟩ := total p a hp ha
     obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
     obtain_dep ⟨t,paired⟩ := I.total j q
     have ht := (prod t).mpr ⟨j,hj,q,hq,paired⟩
-    exact ⟨t,ht,(edges s t).mpr ⟨hs,ht,i,p,j,q,a,pair,paired,succ,ia,pq⟩⟩)
+    balance via [])
   let χ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
   have test i : χ.denote envₛ[G] i ↔ ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by
@@ -75,9 +75,9 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
       have bo := hZF.1.eq_of_same_members b o (fun x => iff_of_false (eb x) (empty x))
       chaseₛ
     · intro i hi ih j succ t jt
-      obtain_dep ⟨s,_,is⟩ := fg.2.2 i hi
+      chaseₛ [fg] at i as ⟨s,_,is⟩
       obtain_dep ⟨p,sp⟩ := ih s is
-      obtain_dep ⟨_,_,i',p',j',q,a,sp',tq,succ',_⟩ := (edges s t).mp (chain i j s t succ is jt)
+      obtain_dep ⟨_,_,i',p',j',q,a,sp',tq,succ',_⟩ := (edges s t).mp (fillₛ chain via [])
       have eq := (I.injective sp sp').1
       subst i'
       exact ⟨q,succ'.eq hZF.1 succ ▸ tq⟩
@@ -86,11 +86,11 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
   have point i p (ip : M.PairMember I i p f) : ∃ s, M.PairMember I i s G ∧ I.Codes s i p := by
     chaseₛ
   refine ⟨f,ff,?_,?_⟩
-  · chaseₛ
+  · balance via []
   · intro i j p q succ ip jq a ia
     obtain_dep ⟨s,is,sp⟩ := point i p ip
     obtain_dep ⟨t,jt,tq⟩ := point j q jq
-    obtain_dep ⟨_,_,i',p',j',q',a',sp',tq',_,ia',pq⟩ := (edges s t).mp (chain i j s t succ is jt)
+    obtain_dep ⟨_,_,i',p',j',q',a',sp',tq',_,ia',pq⟩ := (edges s t).mp (fillₛ chain via [])
     obtain_dep ⟨eqi,eqp⟩ := I.injective sp' sp
     obtain_dep ⟨eqj,eqq⟩ := I.injective tq' tq
     subst i' p' j' q'

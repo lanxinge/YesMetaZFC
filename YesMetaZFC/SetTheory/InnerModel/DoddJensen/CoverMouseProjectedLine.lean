@@ -19,7 +19,7 @@ section
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 
-private theoremₛ Dj_mouse_sync_m.projected_image_l {E : List M.Domain} {c₀}
+private theoremₛ Dj_mouse_sync_m.projected_image_l {E} {c₀}
     (hw : M.IsOmega ω) (nw : M.mem n ω) (q : Dj_mouse_sync_m k ω η τ S T s n n B p [projected] E)
     (cc : Rd_entry_d c₀ c q.σ) (seq : Dj_projected_seq_d k ω s n c) (fn : Fn0_d ω η c)
     (ff : Fn0_d ω τ f) (read : ∀ ⦃i a b⦄, Rd_entry_d i a c → Rd_entry_d a b p → Rd_entry_d i b f) :
@@ -34,7 +34,7 @@ private theoremₛ Dj_mouse_sync_m.projected_image_l {E : List M.Domain} {c₀}
   let ρ : Env N 4 := ⟨fun i => [o,t,u,v].get i,fun _ => o⟩
   let ξ : Env M 4 := ⟨fun i => [ω,s,n,c].get i,fun _ => ω⟩
   have eq := m.sat_l Z hw (show projected ∈ [projected] from List.mem_singleton.mpr rfl) ρ ξ
-    (Fin.cases (m.omega_l Z hw) (Fin.cases q.seed (Fin.cases q.step (Fin.cases cc fun i => i.elim0))))
+    (by rowₛ [m.omega_l Z hw, q.seed, q.step, cc])
   have back : Dj_projected_seq_d l o t u v := (dj_projected_seq_sat_l l l.1 ρ .newest (.bound 1) (.bound 2)
     (.bound 3)).mp (eq.mpr ((dj_projected_seq_sat_l k Z.1 ξ .newest (.bound 1) (.bound 2) (.bound 3)).mpr seq))
   obtain_dep ⟨d,X,U,b,A,J,D,a,C,move,col,aa,cat,enum⟩ := back.image_l Z m.trans m.ne_l l hw
@@ -52,7 +52,7 @@ private theoremₛ Dj_mouse_sync_m.projected_image_l {E : List M.Domain} {c₀}
   obtain_dep ⟨y',xy',yw⟩ := q.commute xw
   obtain rfl := m.unique_l xy' xy
   have hit := read iy yw
-  exact ⟨z,x,low,w,(ff.bound_l hit).2,g,iz,order,xw,hit⟩
+  chaseₛ
 
 end
 

@@ -32,7 +32,7 @@ theoremₛ dj_preimage_rows_l {L} (fn : Fn0_d ω L F)
     intro y h₁
     obtain_dep ⟨g,ig,yg⟩ := h₁
     obtain rfl := (fn0_function_l k fn).1.2 _ _ _ if' ig
-    exact m.inj_l gf yg
+    chaseₛ
   exact ⟨G,fn0_of_function_l k gn,fun i g ig => ((read i g).mp ig).2⟩
 
 theoremₛ Dj_compatible_d.pull_l
@@ -69,14 +69,14 @@ theoremₛ Dj_term_lt_d.fixed_l (fix : ∀ i, M.mem i ν → Rd_entry_d i i s)
   let φ := rd_entry0_m (.newest : Term 3) (.bound 1) (.bound 2)
   let ρ (t : M.Domain) : Env M 3 := ⟨Fin.cases ξ (Fin.cases η (fun _ => t)),fun _ => ξ⟩
   have sat t : Formula.satisfies (ρ t) φ ↔ Rd_entry_d ξ η t := rd_entry0_sat_l Z.1 ..
-  have law := right.delta (p := φ) (rd_entry0_delta_l ..) (by simp -implicitDefEqProofs [φ])
-    (ρ R) (ρ S) (Fin.cases (fix ξ xn) (Fin.cases (fix η yn) (fun _ => rs)))
+  have law := right.delta (p := φ) (rd_entry0_delta_l ..) (by closedₛ)
+    (ρ R) (ρ S) (by rowₛ)
   exact (dj_apply_iff_l fn gn ix iy M.mem).mp
     (less ξ xn η yn ((sat R).mp (law.mpr ((sat S).mpr xy))))
 
 /-- 一旦局部支撑低于 ν，就能在上方函数的真实值中取极小元。 -/
 theoremₛ Dj_compatible_d.exclude_l {b}
-    (fix : ∀ i, M.mem i ν → Rd_entry_d i i s) (nd : M.MemberSubset ν δ)
+    (fix) (nd : M.MemberSubset ν δ)
     (inside : ∀ x, Dj_built_d k ω α S x → M.mem x B) (bn : M.MemberSubset b ν) :
     ¬ Dj_local_desc_d k ω κ r α S b := by
   rintro ⟨G,T,⟨tn,⟨L,gn⟩,rows,less⟩,built⟩
@@ -99,7 +99,7 @@ theoremₛ Dj_compatible_d.exclude_l {b}
   obtain_dep ⟨l,step,lw⟩ := hw.1.2 i iw
   obtain_dep ⟨y,g,v,q,yw,lg,lv,gq,vy⟩ := values l lw
   have lt := (h.compare_l Z hw m left right kn ab gq fp (row lg gq) (row if' fp)
-    (nd v (bn v (tn.bound_l lv).2)) (nd u (bn u ub))).mp (less i l f g u v step if' lg iu lv)
-  exact min y yw (lt.fixed_l Z right fix (row lg gq) (row if' fp) vy ux)
+    (nd v (bn v (tn.bound_l lv).2)) (nd u (bn u ub))).mp (fillₛ less via [])
+  balance [min, lt.fixed_l, row]
 
 end YesMetaZFC.SetTheory.InnerModel

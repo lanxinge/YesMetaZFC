@@ -22,7 +22,7 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
   case value =>
     intro c hc
     obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
-    obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+    obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
     refine ⟨q, (k.conditions q).mpr ⟨c, hc, ⟨p, s, hcp, hq⟩⟩, ⟨p, s, hcp, hq⟩, ?_⟩
     intro r hr
     obtain_dep ⟨p', s', hp', hr⟩ := hr
@@ -36,13 +36,13 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
       (hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1) hpq hp'q
     balance [kpair_unique_l, hZF.1]
   refine ⟨F, ⟨⟨hF, inj⟩, fun q hq => ?_⟩, edge, fun c d p q hcp hdq => ?_⟩
-  · chaseₛ [k.conditions, edge]
+  · balance via [k.conditions, edge]
   · constructor
     · intro hpq
       obtain_dep ⟨a, b, ha, hb, hap, hbq, hab⟩ := (k.relation p q).mp hpq
       have hac := inj a c p ((edge a p).mpr ⟨ha, hap⟩) hcp
       have hbd := inj b d q ((edge b q).mpr ⟨hb, hbq⟩) hdq
-      exact hac ▸ hbd ▸ hab
+      balance [hac]
     · intro hcd
       obtain ⟨hc, hcp⟩ := (edge c p).mp hcp
       balance via [(edge d q).mp hdq, k.relation]
@@ -53,11 +53,11 @@ theoremₛ row_repr_order_l (hZF) ..
   obtain_dep ⟨F, hF, _, he⟩ := row_repr_map_l hZF h hrow k
   have fn := hF.1.1
   refine ⟨fun c hc => ?_, fun c d a hc hd ha hcd hda => ?_, fun c _ hc => ?_⟩
-  · obtain_dep ⟨p, hp, hcp⟩ := fn.2.2 c hc
+  · chaseₛ [fn] at c as ⟨p, hp, hcp⟩
     exact (he c c p p hcp hcp).mp (L.refl p hp)
-  · obtain_dep ⟨p, hp, hcp⟩ := fn.2.2 c hc
-    obtain_dep ⟨q, hq, hdq⟩ := fn.2.2 d hd
-    obtain_dep ⟨r, hr, har⟩ := fn.2.2 a ha
+  · chaseₛ [fn] at c as ⟨p, hp, hcp⟩
+    chaseₛ [fn] at d as ⟨q, hq, hdq⟩
+    chaseₛ [fn] at a as ⟨r, hr, har⟩
     exact (he c a p r hcp har).mp (fillₛ L.trans via [(he c d p q hcp hdq).mpr hcd, (he d a q r hdq har).mpr hda])
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((h.relation c C).mp hc).2.1).elim
 

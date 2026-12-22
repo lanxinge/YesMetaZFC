@@ -49,7 +49,7 @@ theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
       have mem := rd_entry_transitive_l tr Q.property hB
       let m' : U.Domain := ⟨m,mem.1⟩
       let B' : U.Domain := ⟨B,mem.2⟩
-      obtain_dep ⟨E,_,nE⟩ := fq.2.2 n' hn
+      chaseₛ [fq, hn] at n' as ⟨E,_,nE⟩
       have eL := ih E.val ((rt_entry_l tr nn Z.1 n' E Q).mp nE)
       haveₛ law := step .. ((rt_successor_l tr nn Z.1 m' n').mpr nm) nE ((rt_entry_l tr nn Z.1 m' B' Q).mpr hB)
       intro x hx

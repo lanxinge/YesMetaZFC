@@ -25,7 +25,7 @@ theoremₛ dj_club_top_or_measurable_l {D X V}
     (∃ b B W, Dj_club_top_d k κ F b B W) ∨
     (N.Models ZFC ∧ (∀ a, M.IsOrdinal a → ∃ x : N.Domain, x.val = a) ∧
       ∃ d : N.Domain, d.val = κ ∧ Measurable_d (kp_pair_l (ZF.modelsKP (ja_model_zf_l z F))) d) := by
-  rcases dj_club_height_l Z hw wk reg club it with top | ⟨W, h⟩
+  rcases (fillₛ dj_club_height_l via []) with top | ⟨W, h⟩
   · exact .inl top
   · exact .inr ⟨ja_model_zfc_l z F, fun a oa => ⟨⟨a, ja_member_ordinal_l z F oa⟩, rfl⟩,
       ⟨κ, h.1⟩, rfl, (h.total_l z).measurable_l z hw wk⟩

@@ -31,17 +31,16 @@ theoremₛ rr_cross_capture_l {N T Γ Y S H k}
       (smdl_structure_l I (R := T) nx).mem f U ∧ M.PairMember I f.val f'.val k ∧ Fn0_d d a f := by
   let N₀ := smdl_structure_l I (R := T) nx
   let Y₀ := smdl_structure_l I (R := S) ny
-  have hdU : N₀.mem d U := ((carrier d.val).mp (fk.1.input_mem_of_pairMember hd)).2
-  have haU : N₀.mem a U := ((carrier a.val).mp (fk.1.input_mem_of_pairMember ha)).2
-  obtain_dep ⟨P, hP, hpP⟩ := fk.1.2.2 p.val ((carrier p.val).mpr ⟨p.property, hp⟩)
+  have hdU : N₀.mem d U := ((carrier d.val).mp (by chaseₛ)).2
+  have haU : N₀.mem a U := ((carrier a.val).mp (by chaseₛ)).2
+  chaseₛ [fk, ((carrier p.val).mpr ⟨p.property, hp⟩)] at p.val as ⟨P, hP, hpP⟩
   let p' : Y₀.Domain := ⟨P, hP⟩
   let nu : Nonempty {x : N₀.Domain // N₀.mem x U} := ⟨⟨d, hdU⟩⟩
-  let ρ : Env (rt_model_l U nu) 3 :=
-    ⟨Fin.cases ⟨p, hp⟩ (Fin.cases ⟨a, haU⟩ (fun _ => ⟨d, hdU⟩)), fun _ => ⟨d, hdU⟩⟩
-  let η : Env Y₀ 3 := ⟨Fin.cases p' (Fin.cases a' (fun _ => d')), fun _ => d'⟩
+  let ρ := envₛ[(rt_model_l U nu) | p, a, d]
+  let η := envₛ[p', a', d']
   have moved := (rr_native_delta_l I nx ny U trans nu carrier fk pred
-    (sh_product_m .newest (.bound 2) (.bound 1)) (by simp -implicitDefEqProofs)
-    (sh_product_delta_l ..) ρ η (Fin.cases hpP (Fin.cases ha (fun _ => hd)))).mp
+    (sh_product_m .newest (.bound 2) (.bound 1)) (by closedₛ)
+    (sh_product_delta_l ..) ρ η (by rowₛ)).mp
       ((sh_product_sat_l hN ..).mpr product)
   simp only [sh_product_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, kpair0_sat_l ey] at moved
@@ -54,11 +53,9 @@ theoremₛ rr_cross_capture_l {N T Γ Y S H k}
     (closed P f'.val hP f'.property hpH (fun z hz edge => sub ⟨z, hz⟩ edge))
   let f : N₀.Domain := ⟨F, ((carrier F).mp hF).1⟩
   have hfU : N₀.mem f U := ((carrier F).mp hF).2
-  let σ : Env (rt_model_l U nu) 3 :=
-    ⟨Fin.cases ⟨f, hfU⟩ (Fin.cases ⟨a, haU⟩ (fun _ => ⟨d, hdU⟩)), fun _ => ⟨d, hdU⟩⟩
-  let τ : Env Y₀ 3 := ⟨Fin.cases f' (Fin.cases a' (fun _ => d')), fun _ => d'⟩
+  let σ := envₛ[(rt_model_l U nu) | f, a, d]
   have read := rr_native_delta_l I nx ny U trans nu carrier fk pred (fn0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fn0_delta_l ..) σ τ (Fin.cases hFf (Fin.cases ha (fun _ => hd)))
+    (by simp -implicitDefEqProofs) (fn0_delta_l ..) σ envₛ[f', a', d'] (by rowₛ)
   exact ⟨f, hfU, hFf, (fn0_sat_l hN.1 ..).mp (read.mpr ((fn0_sat_l ey ..).mpr fn))⟩
 
 
@@ -76,7 +73,7 @@ theoremₛ rr_cross_closed_l {N T Γ Y S H k b}
   let N₀ := smdl_structure_l I (R := T) nx
   intro E P hE hP hEB sub
   obtain_dep ⟨x, hx, hxE⟩ := (pred β.val b hβb E).mp hEB
-  have hxΓ := fk.1.input_mem_of_pairMember hxE
+  chaseₛ as hxΓ : M.mem x Γ
   have hEH := (image E).mpr ⟨x, hxΓ, hxE⟩
   obtain_dep ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
   have sub' a (haN : M.mem a N) (haz : M.PairMember I a z T) : M.PairMember I a x T := by

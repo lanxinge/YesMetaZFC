@@ -55,7 +55,7 @@ private theoremₛ oc_succ_mem_sub (Z : M.Models ZF) {m n i} (on : M.IsOrdinal n
   · exact Z.1.eq_of_same_members i n eq ▸ fun _ h => h
 
 private theoremₛ oc_mem_succ_of_not_lt (Z : M.Models ZF) {ω m n x} (ow : M.IsOrdinal ω)
-    (hm : M.SuccessorOf m n) (hx : M.mem x ω) (hn : M.mem n ω) (hnl : ¬ M.mem n x) : M.mem x m := by
+    (hm) (hx : M.mem x ω) (hn : M.mem n ω) (hnl : ¬ M.mem n x) : M.mem x m := by
   rcases ow.compare_eq_l Z.1 hx hn with rfl | h | h
   · exact hm.predecessor_mem
   · exact (hm x).mpr (.inl h)
@@ -66,12 +66,12 @@ theoremₛ Oc_square_d.entry_l {t X η P a b c} (h : Oc_square_d t X η P)
     (ha : M.mem a t) (hb : M.mem b t) : Oc_sq_entry_d X P a b c ↔ Oc_pair_d I a b c := by
   refine ⟨fun e => ((h.codes_l Z a b c).mpr e).1, fun e => ?_⟩
   obtain_dep ⟨p, hp, tag⟩ := h.2.1.2 a ha b hb
-  obtain_dep ⟨d, _, pd⟩ := h.2.2.2.1.2.1 p hp
+  chaseₛ [h.2.2.2.1] at p as ⟨d, _, pd⟩
   have eq := oc_pair_unique_l I Z ((h.codes_l Z a b d).mpr ⟨p, hp, tag, pd⟩).1 e
   exact ⟨p, hp, tag, eq ▸ pd⟩
 
 /-- 自然数方块证书组成真正的原折叠历史，因而读回原编码。 -/
-theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw : M.IsOmega ω)
+theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw)
     (h : Oc_nat_seq_d t X η P H s c) :
     Oc_seq_d I ω s c ∧ M.mem c ω := by
   let k := ZF.modelsKP Z
@@ -86,7 +86,7 @@ theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw : M.IsOmega ω)
   have nw := hω.transitive t tw n hnt
   have recu : M.IsRecursiveSequence I (Oc_step_d I s) H m := by
     refine ⟨⟨mn, fromH.1, fromH.2.1⟩, fun i hi b hb => ?_⟩
-    letₛ G := ⟪H ↾ i⟫ using I with hG
+    letₛ G := ⟪H ↾ i⟫ using I
     refine ⟨G, hG, ?_⟩
     rcases omega_cases_eq_l k hw he (hω.transitive t tw i (ot.transitive m hmt i hi)) with ie | ⟨j, hj, si⟩
     · subst i
@@ -101,22 +101,22 @@ theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw : M.IsOmega ω)
         (hG.2 j b').mpr ⟨si.predecessor_mem, prev⟩, as, ot.mem hb', ot.mem ha⟩,
         (sq.entry_l Z hb' ha).mp code⟩
   have ns : M.IsOrdinalValuedSequence I s n := ⟨⟨sn, fromS.1, fromS.2.1⟩,
-    fun _ _ a ha => ot.mem (fromS.output_mem_of_pairMember ha)⟩
+    fun _ _ a ha => ot.mem (by chaseₛ)⟩
   have ccode := (sq.entry_l Z hnt hbt).mp cb
   exact ⟨⟨n, b, nw, ns, recu.recursionValue_of_pairMember sm.predecessor_mem bH, ccode⟩,
-    oc_pair_natural_l I Z hw nw (hω.transitive t tw b hbt) ccode⟩
+    (fillₛ oc_pair_natural_l via [hω.transitive t tw b hbt])⟩
 
 /-- 一个内部有限自然数列的全部值有共同的自然数界。 -/
-theoremₛ oc_range_nat_bound_l {ω n s} (hw) (hn : M.mem n ω)
+theoremₛ oc_range_nat_bound_l {ω n s} (hw hn)
     (hf : M.IsSetFunctionFromTo I s n ω) :
     ∃ t, M.mem t ω ∧ ∀ i a, M.PairMember I i a s → M.mem a t := by
   letₛ R := ⟪ranₛ(s)⟫ using I with hr
   have f : M.IsSetFunctionFromTo I s n R := ⟨hf.1, hf.2.1, fun i hi => by
-    obtain_dep ⟨a, _, ha⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨a, _, ha⟩
     exact ⟨a, (hr a).mpr ⟨i, ha⟩, ha⟩⟩
   have fin : Finite_d I ω R := ZF.finite_image_l I Z hw
     ⟨n, hn, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ f
-    (fun a ha => ((hr a).mp ha).imp (fun i h => ⟨f.input_mem_of_pairMember h, h⟩))
+    (fun a ha => ((hr a).mp ha).imp (fun i h => ⟨by chaseₛ, h⟩))
   obtain_dep ⟨t, tw, inc⟩ := ZF.finite_nat_bound_l I Z hw fin
     (fun a ha => ((hr a).mp ha).elim (fun _ => hf.output_mem_of_pairMember))
   exact ⟨t, tw, fun i a h => inc a ((hr a).mpr ⟨i, h⟩)⟩
@@ -134,7 +134,7 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
     obtain_dep ⟨b, bH⟩ := (hist.1.2.2 i).mp hi
     exact ⟨b, oc_fold_natural_l I Z hw i (ow.transitive m mw i hi) s b
       ((oc_seq_prefix_l I seq).mono_l I (oc_succ_mem_sub Z (ow.mem hn) hm hi))
-      (fun _ _ _ h => hf.output_mem_of_pairMember h) (hist.recursionValue_of_pairMember hi bH), bH⟩⟩
+      (fun _ _ _ h => by chaseₛ) (hist.recursionValue_of_pairMember hi bH), bH⟩⟩
   obtain_dep ⟨v, vw, hv⟩ := oc_range_nat_bound_l Z hw hn hf
   obtain_dep ⟨w, ww, hwH⟩ := oc_range_nat_bound_l Z hw mw hfH
   obtain_dep ⟨a, hmax⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow vw ww
@@ -158,10 +158,10 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
   letₛ X := ⟪t × t⟫ using I with prod
   obtain_dep ⟨η, P, sq⟩ := oc_square_exists_l Z ot prod
   obtain_dep ⟨e, he, ew⟩ := hw.1.1
-  have em := oc_mem_succ_of_not_lt Z ow hm ew hn (he n)
-  obtain_dep ⟨z, _, ez⟩ := hfH.2.2 e em
+  haveₛ em := oc_mem_succ_of_not_lt via [he n]
+  chaseₛ [hfH] at e as ⟨z, _, ez⟩
   have eq := Z.1.eq_of_empty_l (oc_fold_zero_l I he (hist.recursionValue_of_pairMember em ez)) he; subst z
-  obtain_dep ⟨l, _, nl⟩ := hfH.2.2 n hm.predecessor_mem
+  chaseₛ [hfH, hm.predecessor_mem] at n as ⟨l, _, nl⟩
   have eq := oc_fold_unique_l I Z hf.1 (hist.recursionValue_of_pairMember hm.predecessor_mem nl) hb; subst l
   refine ⟨t, X, η, P, H, tw, tn, sq, n, nt, m, mt, hm, fromT hf vT, fromT hfH wT,
     ⟨e, em, he, ez⟩, ?_, b, wT n b nl, nl, (sq.entry_l Z nt (wT n b nl)).mpr bc⟩
@@ -170,9 +170,9 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
   have jm := oc_mem_succ_of_not_lt Z ow hm jw hn fun h => ((sj n).mp h).elim
     (fun hni => KP.mem_irrefl_d k n ((ow.mem hn).transitive i hi n hni))
     (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members n i eq ▸ hi))
-  obtain_dep ⟨a, aw, ia⟩ := hf.2.2 i hi
-  obtain_dep ⟨u, _, iu⟩ := hfH.2.2 i ((hm i).mpr (.inl hi))
-  obtain_dep ⟨v, _, jv⟩ := hfH.2.2 j jm
+  chaseₛ [hf] at i as ⟨a, aw, ia⟩
+  chaseₛ [hfH, ((hm i).mpr (.inl hi))] at i as ⟨u, _, iu⟩
+  chaseₛ [hfH] at j as ⟨v, _, jv⟩
   obtain_dep ⟨u', hu', code⟩ := oc_fold_succ_l I Z hf.1 sj (ow.mem aw) ia
     (hist.recursionValue_of_pairMember jm jv)
   have eq := oc_fold_unique_l I Z hf.1 hu' (hist.recursionValue_of_pairMember ((hm i).mpr (.inl hi)) iu); subst u'

@@ -23,9 +23,9 @@ theoremₛ ssy_join_m {X Y} (hx : ssy_d A X) (hy : ssy_d A Y) :
   obtain_dep ⟨q,hq⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.div_two_m
   obtain_dep ⟨r,hr⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.mod_two_m
   let φ : OpenFormula signature_m [s,s,s] := .existsE s (.conj
-    (G q (.fvar .here) (.bvar .here))
-    (.disj (.conj (G r (.fvar .here) zero_m) (StdBit.bit_m p (.bvar .here) (.fvar (.there .here))))
-      (.conj (.neg (G r (.fvar .here) zero_m)) (StdBit.bit_m p (.bvar .here) (.fvar (.there (.there .here)))))))
+    (G q vₘ[.here] bₘ[.here])
+    (.disj (.conj (G r vₘ[.here] zero_m) (StdBit.bit_m p bₘ[.here] vₘ[.there .here]))
+      (.conj (.neg (G r vₘ[.here] zero_m)) (StdBit.bit_m p bₘ[.here] vₘ[.there (.there .here)]))))
   let ρ := (Env.empty.pushFree b).pushFree a
   obtain_dep ⟨w,hw⟩ := StdBit.std_trace_m h non φ ρ
   refine ⟨w,fun i => (hw i).trans ?_⟩
@@ -57,17 +57,17 @@ private theoremₛ word_code_m : primitive_l (fun z => bits_code_l (path_l (snd_
 
 -- 自由槽依次为前缀长度、候选路径、层数上界及树码。
 private noncomputable def prefix_m (p c : code_m) : OpenFormula signature_m [s,s,s,s] :=
-  let same : Formula signature_m [s,s] [s,s,s,s] := .forallE s (.imp (lt_m (.bvar .here) (.fvar .here))
-    (.iff (StdBit.bit_m p (.bvar .here) (.bvar (.there .here)))
-      (StdBit.bit_m p (.bvar .here) (.fvar (.there .here)))))
+  let same : Formula signature_m [s,s] [s,s,s,s] := .forallE s (.imp (lt_m bₘ[.here] vₘ[.here])
+    (.iff (StdBit.bit_m p bₘ[.here] bₘ[.there .here])
+      (StdBit.bit_m p bₘ[.here] vₘ[.there .here])))
   let member : Formula signature_m [s,s] [s,s,s,s] := .existsE s (.conj
-    (Logic.Arithmetic.Pairing.graph_m (.fvar .here) (.bvar (.there .here)) (.bvar .here))
-    (.existsE s (.conj (G c (.bvar (.there .here)) (.bvar .here))
-      (StdBit.bit_m p (.bvar .here) (.fvar (.there (.there (.there .here))))))))
-  .imp (le_m (.fvar .here) (.fvar (.there (.there .here))))
-    (.existsE s (.conj (G p (.fvar .here) (.bvar .here))
-      (.existsE s (.conj (lt_m (.bvar .here) (.bvar (.there .here)))
-        (.conj same member)))))
+    (Logic.Arithmetic.Pairing.graph_m vₘ[.here] bₘ[.there .here] bₘ[.here])
+    (.existsE s (.conj (G c bₘ[.there .here] bₘ[.here])
+      (StdBit.bit_m p bₘ[.here] vₘ[.there (.there (.there .here))]))))
+  .imp (le_m vₘ[.here] vₘ[.there (.there .here)])
+    (.existsE s (.conj (G p vₘ[.here] bₘ[.here])
+      (.existsE s (.conj (lt_m bₘ[.here] bₘ[.there .here])
+        (same ∧ₘ member)))))
 
 include h non in
 theoremₛ ssy_path_m {T} (ht : ssy_d A T)

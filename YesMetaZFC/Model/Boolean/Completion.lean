@@ -14,7 +14,7 @@ namespace BA_alg
 variable {B : Type u} (𝔹 : BA_alg B)
 
 /-- 下上切割闭包。 -/
-noncomputable def cut_l (S : B → Prop) (a : B) : Prop :=
+noncomputable defₛ cut_l (S : B → Prop) (a : B) : Prop :=
   ∀ b, (∀ c, S c → 𝔹.le c b) → 𝔹.le a b
 
 theoremₛ subset_cut_l {S} {a} (h : S a) : 𝔹.cut_l S a :=
@@ -50,11 +50,11 @@ noncomputable def ideal_l : Ideal_l 𝔹 where
   join_mem := fun h k => I.closed _ (fun c hc =>
     (𝔹.join_le_iff _ _ c).mpr ⟨hc _ h, hc _ k⟩)
 
-noncomputable def principal_l (a : B) : 𝔹.Cut_l where
+noncomputable defₛ principal_l (a) : 𝔹.Cut_l where
   mem b := 𝔹.le b a
   closed _ h := h a (fun _ k => k)
 
-noncomputable def closure_l (S : B → Prop) : 𝔹.Cut_l where
+noncomputable defₛ closure_l (S) : 𝔹.Cut_l where
   mem := 𝔹.cut_l S
   closed _ h b hb := h b (fun _ k => k b hb)
 
@@ -155,7 +155,7 @@ theoremₛ principal_join_l (a b) :
   rfl
 
 /-- 原代数中已经存在的上确界在完备化中保持。 -/
-theoremₛ principal_sup_l (S : B → Prop) (a)
+theoremₛ principal_sup_l (S a)
     (h : ∀ b, 𝔹.le a b ↔ ∀ c, S c → 𝔹.le c b) :
     closure_l (𝔹 := 𝔹) S = principal_l a := by
   apply ext_l

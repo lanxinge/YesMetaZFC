@@ -29,7 +29,7 @@ include quot iso
 omit quot in
 theoremₛ Fe_collapse_d.target_l {p x} (h : Fe_collapse_d hZF order generic e V q f p x) : E.mem x U := by
   obtain_dep ⟨_,_,hx⟩ := h
-  exact (iso.function.bound_l hx).2
+  chaseₛ [iso]
 
 omit quot iso in
 theoremₛ Fe_collapse_d.source_l {ω}
@@ -46,10 +46,10 @@ theoremₛ Fe_collapse_d.equality_l {p r x y}
   obtain_dep ⟨D,rD,Dy⟩ := k
   constructor
   · intro eq
-    have bd := (pB.equality_l hZF order generic quot rD).mp eq
+    have bd := (fillₛ pB.equality_l via [rD]).mp eq
     chaseₛ [iso]
   · intro eq
-    exact (pB.equality_l hZF order generic quot rD).mpr
+    exact (fillₛ pB.equality_l via [rD]).mpr
       (iso.injective B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1 y
         (iso.function.bound_l Dy).2 (eq ▸ Bx) Dy)
 
@@ -57,7 +57,7 @@ theoremₛ Fe_collapse_d.member_l {p r x y}
     (h k) : (N).mem p r ↔ E.mem x y := by
   obtain_dep ⟨B,pB,Bx⟩ := h
   obtain_dep ⟨D,rD,Dy⟩ := k
-  exact (pB.member_l hZF order generic quot rD).trans
+  exact (fillₛ pB.member_l via [rD]).trans
     (iso.member B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1
       x (iso.function.bound_l Bx).2 y (iso.function.bound_l Dy).2 Bx Dy)
 
@@ -66,7 +66,7 @@ theoremₛ fe_collapse_backward_l ..
     {jV} (image) {x} (hx : E.mem x U) :
     ∃ p, (N).mem p jV ∧ Fe_collapse_d hZF order generic e V q f p x := by
   obtain_dep ⟨B,hB,Bx⟩ := iso.onto x hx
-  balance via [fe_corresponds_backward_l hZF order generic quot carrier image hB]
+  balance via [(fillₛ fe_corresponds_backward_l via [])]
 
 /-- 坍塌后仍精确穷尽每个对象的全部前驱；这里只需要地面的 ZF。 -/
 theoremₛ Fe_collapse_d.predecessors_l ..
@@ -75,7 +75,7 @@ theoremₛ Fe_collapse_d.predecessors_l ..
     E.mem y x ↔ ∃ r, (N).mem r p ∧ Fe_collapse_d hZF order generic e V q f r y := by
   constructor
   · intro yx
-    obtain_dep ⟨r,_,ry⟩ := fillₛ fe_collapse_backward_l via [iso.transitive x (h.target_l hZF order generic iso) y yx]
+    obtain_dep ⟨r,_,ry⟩ := fillₛ fe_collapse_backward_l via [iso.transitive x (fillₛ h.target_l via []) y yx]
     exact ⟨r,by balance [Iff.mpr, ry.member_l] ,ry⟩
   · rintro ⟨r,rp,ry⟩
     balance [Iff.mp, ry.member_l]
@@ -104,7 +104,7 @@ include hω above regular strong rank carrier order generic quot iso
 
 theoremₛ fe_collapse_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ x, E.mem x U ∧ Fe_collapse_d Z order generic e V q f p x := by
-  obtain_dep ⟨B,hB,pB⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image hp
+  obtain_dep ⟨B,hB,pB⟩ := fillₛ fe_corresponds_forward_l via []
   balance via [iso.function.2.1 B hB]
 
 /-- 任意原公式在两个实际秩模型之间双向保持；量词没有省略任何元素。 -/
@@ -118,33 +118,33 @@ theoremₛ fe_collapse_truth_l .. (image)
     fun p x => Fe_collapse_d Z order generic e V q f p.val x.val
   apply pc_formula_l H ?_ ?_ ?_ φ closed ρ η images
   · intro p
-    obtain_dep ⟨x,hx,px⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image p.property
+    obtain_dep ⟨x,hx,px⟩ := fillₛ fe_collapse_forward_l via [p.property]
     exact ⟨⟨x,hx⟩,px⟩
   · intro x
-    obtain_dep ⟨p,hp,px⟩ := fe_collapse_backward_l Z order generic quot iso carrier image x.property
+    obtain_dep ⟨p,hp,px⟩ := fillₛ fe_collapse_backward_l via [quot, x.property]
     exact ⟨⟨p,hp⟩,px⟩
   · intro p r x y px ry
-    exact px.member_l Z order generic quot iso ry
+    exact fillₛ px.member_l via [ry]
 
 /-- 目标集合的实际诱导模型满足源秩模型的全部理论。 -/
 theoremₛ fe_collapse_models_l .. (image nV) {T} (model : (rt_model_l (M := N) jV nV).Models T) :
     ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models T := by
-  obtain_dep ⟨p,hp⟩ := nV.elim (fun p => show ∃ p, (N).mem p jV from ⟨p.val,p.property⟩)
-  obtain_dep ⟨x,hx,_⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hp
+  obtainₛ p from nV.elim (fun p => show ∃ p, (N).mem p jV from ⟨p.val,p.property⟩)
+  obtain_dep ⟨x,hx,_⟩ := fillₛ fe_collapse_forward_l via []
   let nU : Nonempty {x // E.mem x U} := ⟨⟨x,hx⟩⟩
   let H : (rt_model_l (M := N) jV nV).Domain → (rt_model_l (M := E) U nU).Domain → Prop :=
     fun p x => Fe_collapse_d Z order generic e V q f p.val x.val
   refine ⟨nU,pc_models_l H ?_ ?_ ?_ ?_ model⟩
   · intro p
-    obtain_dep ⟨y,hy,py⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image p.property
+    obtain_dep ⟨y,hy,py⟩ := fillₛ fe_collapse_forward_l via [p.property]
     exact ⟨⟨y,hy⟩,py⟩
   · intro y
-    obtain_dep ⟨r,hr,ry⟩ := fe_collapse_backward_l Z order generic quot iso carrier image y.property
+    obtain_dep ⟨r,hr,ry⟩ := fillₛ fe_collapse_backward_l via [quot, y.property]
     exact ⟨⟨r,hr⟩,ry⟩
   · intro a b x y ax by'
     exact ax.member_l Z order generic quot iso by'
   · intro a x y ax ay
-    exact Subtype.ext ((ax.equality_l Z order generic quot iso ay).mp rfl)
+    exact Subtype.ext ((fillₛ ax.equality_l via [ay]).mp rfl)
 
 omit above regular strong quot iso in
 /-- 将原始商的秩片段实际坍塌到塔扩张中，得到传递 ZFC 模型。 -/
@@ -157,11 +157,11 @@ theoremₛ fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardi
       ∃ A q C L U f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f ∧
         ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models ZFC := by
   obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,_wf,fn,graph,range,trans⟩ :=
-    fe_extension_collapse_l hZFC hω rank carrier order generic above regular strong cofinal O
-  obtain_dep ⟨k,hk⟩ := ft_image_total_l Z order generic m
-  obtain_dep ⟨B,hB⟩ := ft_image_total_l Z order generic V
-  obtain_dep ⟨_,transB,nB,modelB⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hB
-  have ext := fe_quotient_extensional_l hZFC hω above regular strong rank carrier order generic quot hB transB
+    (fillₛ fe_extension_collapse_l via [])
+  obtainₛ k from ft_image_total_l Z order generic m
+  obtainₛ B from ft_image_total_l Z order generic V
+  obtain_dep ⟨_,transB,nB,modelB⟩ := fillₛ ft_inacc_rank_model_l via []
+  haveₛ ext := fe_quotient_extensional_l via []
   have hE := ZFC.models_zf_l (preserves_zfc_l O hZFC generic)
   have map : Wc_map_d C L U f := ⟨trans,fn,fun x hx => ((range x).mp hx).imp fun a ha =>
     ⟨(fn.bound_l ha).1,ha⟩,fun a _ x _ ax y _ => (graph.2 a x ax).2.2 y⟩

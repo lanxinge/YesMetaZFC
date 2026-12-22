@@ -27,14 +27,14 @@ theoremₛ ft_support_refine_l (hZFC : M.Models ZFC) {ω δ V X a}
     ∃ b Y, Ft_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨haV, Z, S, hz, stationary⟩ := ha
-  have hZV := ft_support_mem_l I hZF hV haV hz
+  haveₛ hZV := ft_support_mem_l via []
   obtain_dep ⟨W, hWV, hZW, hXW⟩ := v_joint_bound_l I hV hZV hX
   obtainₛ Y, hy := ⟪Z ∪ X⟫
   have hYV := v_subset_mem_l I hV hWV (fun x hx => ((hy x).mp hx).elim (hZW x) (hXW x))
   have hZY : M.MemberSubset Z Y := fun x hx => (hy x).mpr (.inl hx)
   have hXY : M.MemberSubset X Y := fun x hx => (hy x).mpr (.inr hx)
   obtain_dep ⟨T, Q, b, power, lift, positive⟩ := fs_lift_exists_l I hZFC hω stationary hZY
-  have hQV := v_power_mem_l I hV hδ hYV power
+  haveₛ hQV := v_power_mem_l via []
   have hbV := v_subset_mem_l I hV hQV (fun z hz => ((lift z).mp hz).1)
   have hbY := positive.union_l I hZF hω
   exact_pack ⟨b, Y, ⟨hbV, Y, T, hbY, positive⟩,
@@ -73,9 +73,8 @@ theoremₛ ft_generic_support_l (hZFC) {ω δ V P R X}
     (hω hδ hV carrier order)
     {G} (generic : Generic_d M P R P G) (hX) :
     ∃ b Y, G b ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
-  obtain_dep ⟨D, read, dense⟩ := ft_support_dense_l hZFC hω hδ hV carrier order hX
-  obtain ⟨a, ha⟩ := generic.inhabited
-  obtain_dep ⟨b, hb, hbD⟩ := generic.meets a ha D (dense a)
-  balance via [read]
+  obtain_dep ⟨D, read, dense⟩ := fillₛ ft_support_dense_l via []
+  obtainₛ a from generic.inhabited
+  balance [via] via [generic.meets a ha D (dense a)]
 
 end YesMetaZFC.SetTheory.Stationary

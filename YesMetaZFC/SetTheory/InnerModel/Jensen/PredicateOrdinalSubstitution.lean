@@ -40,7 +40,7 @@ theoremₛ rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r}
     · balance [ins]
     · balance [ins, ow.transitive]
     · balance [ins, ow.transitive]⟩
-  have fC := rd_finite_seq_mem_l Z hw cl (nt n hF.1) hF.1 fn
+  haveₛ fC := rd_finite_seq_mem_l via [nt n hF.1, hF.1]
   balance [cl, nt, ow.transitive, hF.1, ha.2.2, rd_opair_value_l, Z.1, ha.1]
 
 /-- 合法的原内部有限公式码本身属于每个非空相对层。 -/
@@ -113,9 +113,9 @@ theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC hu ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
   have aC := ja_sformula_mem_l Z hw oa hC hu ha.1
-  obtain_dep ⟨v, hv⟩ := pc_triple_exists_l k i s u
+  obtainₛ v from pc_triple_exists_l k i s u
   have vC := cl.1 .triple i s u iC ss hu v (rd_triple_value_l Z.1 hv)
-  obtain_dep ⟨z, hz⟩ := I.total a v
+  obtainₛ z from I.total a v
   have zC := cl.1 .opair a v a aC vC aC z (rd_opair_value_l Z.1 hz)
   obtain_dep ⟨p, pC, fin, ord, T, tC, V, v'C, name⟩ := ra_si_name_cover_l Z hw oa hC zC
   have cert := name.congr_l Z (fun y hy => same y (tr T tC y hy))

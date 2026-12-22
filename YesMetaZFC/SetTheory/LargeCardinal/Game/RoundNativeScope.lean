@@ -182,7 +182,7 @@ theoremₛ Tg_low_d.read_l (hZF) {ω e δ S ν} (hδ)
   have oν := least.2.1.1
   have below (α : M.Domain) (hα : M.IsOrdinal α) (sub : M.MemberSubset α θ) : M.mem α ν := by
     balance [ordinal_down_l, ZF.modelsKP, least.1]
-  obtain_dep ⟨Y, hY⟩ := ZF.v_exists_l I hZF oν
+  obtainₛ Y from ZF.v_exists_l I hZF oν
   exact ⟨below δ hδ (fun x hx => (max x).mpr (Or.inl hx)), Y, hY,
     (ZF.rk_mem_l I hZF rank hY).mpr (below ρ (rank.ordinal I) (fun x hx => (max x).mpr (Or.inr hx)))⟩
 
@@ -215,9 +215,9 @@ theoremₛ tg_setup_l {ω δ A S X} (hω) (hδ : M.IsLimitOrdinal δ)
   obtain_dep ⟨a, ha, haω⟩ := hω.1.2 e heω
   obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 a haω
   obtain_dep ⟨c, hc, _⟩ := hω.1.2 b hbω
-  obtain_dep ⟨D, E, elastic, eBound⟩ := ee_catalog_l hZFC hω hδ hwδ hX
+  obtain_dep ⟨D, E, elastic, eBound⟩ := fillₛ ee_catalog_l via []
   obtain_dep ⟨H, P, hH, programs, pBound⟩ := tg_program_catalog_l hZFC hω
-  obtain_dep ⟨Q, queries, qBound⟩ := tg_query_catalog_l hZFC hω he hδ hwδ hX
+  obtain_dep ⟨Q, queries, qBound⟩ := fillₛ tg_query_catalog_l via []
   exact_pack ⟨⟨ω, e, a, b, c, δ, A, S, ν, E, P, Q⟩, rfl, rfl, rfl, rfl,
     hω, he, ha, hb, hc, hδ, hwδ, hX, hA, ⟨D, elastic⟩, ⟨H, hH, programs, pBound⟩, queries, eBound, qBound, low⟩
 
@@ -639,18 +639,18 @@ theoremₛ it_support_cofinal_l (hE) {N R} (nx : ∃ x, M.mem x N)
     Tg_raw_cofinal_d I w.val N R L.val := by
   let Nn := smdl_structure_l I (R := R) nx
   let φ : Formula 1 2 := Formula.isCofinality kpair_convention_l (.bound 0) (.bound 1)
-  let v : Fin 2 → Nn.Domain := Fin.cases L (fun _ : Fin 1 => L)
+  let v : Fin 2 → Nn.Domain := [L, L].get
   let vs : Fin 2 → M.Domain := Fin.cases L.val (fun _ : Fin 1 => L.val)
   let ρ : Env Nn 2 := ⟨v,fun _ => v 0⟩
-  obtain_dep ⟨above,regular,_⟩ := sc_v_inaccessible_up_l hN height rank card
+  obtain_dep ⟨above,regular,_⟩ := fillₛ sc_v_inaccessible_up_l via []
   refine ⟨L.val,(tgr_entry_l I hE w.val L.val R).mpr above,?_⟩
   have sat : Formula.satisfies ρ φ := by
     balance [Iff.mpr _ regular, Formula.satisfies_isCofinality_iff, hN.1]
   have truth : Rr_truth_d I N R φ (fun i => (v i).val) :=
-    (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mpr sat
+    (rr_truth_native_l I nx φ (by closedₛ) v).mpr sat
   have values : (fun i => (v i).val) = vs := by
     rowₛ
-  exact Eq.mp (congrArg (Rr_truth_d I N R φ) values) truth
+  balance [Eq.mp, congrArg, Rr_truth_d]
 
 /-- 共尾度的原对象码直接读取；此方向只需外延性和配对解释。 -/
 theoremₛ Tg_raw_cofinal_d.native_l (hE) {X R} (nx : ∃ x, M.mem x X)
@@ -665,13 +665,13 @@ theoremₛ Tg_raw_cofinal_d.native_l (hE) {X R} (nx : ∃ x, M.mem x X)
   let φ : Formula 1 2 := Formula.isCofinality kpair_convention_l (.bound 0) (.bound 1)
   obtain_dep ⟨ν,above,truth⟩ := h
   let νn : Xn.Domain := ⟨ν,truth.1 0⟩
-  let v : Fin 2 → Xn.Domain := Fin.cases νn (fun _ : Fin 1 => L)
+  let v : Fin 2 → Xn.Domain := [νn, L].get
   let vs : Fin 2 → M.Domain := Fin.cases ν (fun _ : Fin 1 => L.val)
   let ρ : Env Xn 2 := ⟨v,fun _ => v 0⟩
   have values : (fun i => (v i).val) = vs := by
     rowₛ
   have read : Formula.satisfies ρ φ :=
-    (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mp
+    (rr_truth_native_l I nx φ (by closedₛ) v).mp
       (Eq.mpr (congrArg (Rr_truth_d I X R φ) values) truth)
   exact ⟨νn,by balance [Iff.mp, Formula.satisfies_isCofinality_iff] ,
     (tgr_entry_l I hE w.val ν R).mp above⟩
@@ -753,11 +753,11 @@ noncomputable def tg_witness0_m : Formula 1 54 := tg_round_m
 
 /-- 一轮状态同时保存原树、元组和节点事实，避免搬运实现时遗失这些联系。 -/
 @[simp] theoremₛ tg_seed0_closed_l : tg_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_seed0_m, tg_seed_m, Definitional.Formula.FreeClosed]
+  closedₛ [tg_seed0_m, tg_seed_m]
 @[simp] theoremₛ tg_successor0_closed_l : tg_successor0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_successor0_m, tg_successor_m, tg_round_m, Definitional.Formula.FreeClosed]
+  closedₛ [tg_successor0_m, tg_successor_m, tg_round_m]
 @[simp] theoremₛ tg_witness0_closed_l : tg_witness0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_witness0_m, tg_round_m, Definitional.Formula.FreeClosed]
+  closedₛ [tg_witness0_m, tg_round_m]
 set_predicate Tg_round_record_fields_d / tg_round_record_fields_m (v:54) in M
     using tg_seed0_closed_l, tg_witness0_closed_l :=
   ⟪Formula.satisfies_bind_closed_l[⟨tg_seed0_m,tg_seed0_closed_l⟩] (v[16] ,selectₛ(v, fun i : Fin 38 => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) ∧
@@ -803,7 +803,7 @@ theoremₛ tg_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
   have limit := inacc.limit_l (ZF.modelsKP hZF) source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair
   obtain_dep ⟨W, rank⟩ := ZF.v_exists_l I hZF limit.1
   have hwL := ordinal_down_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) limit.1 source.below hκL
-  have hVW := tt_constants_rank_l hZF rank limit hτL lang.rank lang.constants
+  haveₛ hVW := tt_constants_rank_l via [lang.rank, lang.constants]
   have hQW := lang.pool.rank_mem_l (ZF.modelsKP hZF) hω rank limit (ZF.v_ordinal_mem_l I hZF rank hwL) real.finite hVW
   have hs i := hω.transitive (ZF.modelsKP hZF) _ prog.length _ (prog.slots i)
   have seen : M.mem p.root w ∧ M.mem p.bound w ∧ M.mem p.height w := by
@@ -848,10 +848,9 @@ theoremₛ tg_round_members_l {ω η C α B} (hω : M.IsOmega ω)
   obtain_dep ⟨domain, hκ, base, constants, _⟩ := language
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 21)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hκ)
-  have hκα := ZF.v_ordinal_height_l hZF rank hκ.1 member
+  haveₛ hκα := ZF.v_ordinal_height_l via [hκ.1]
   obtain_dep ⟨A, rA⟩ := ZF.v_exists_l I hZF hκ.1
-  have hA := ZF.v_mem_l I hZF rA rankC
-    (ZF.v_ordinal_height_l hZF rankC hκ.1 (ρ.bound 21).property)
+  haveₛ hA := ZF.v_mem_l via [ZF.v_ordinal_height_l hZF rankC hκ.1 (ρ.bound 21).property]
   have base : Vr_d C (ρ.bound 21).val (ρ.bound 30).val :=
     (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp base
   have eq := vr_agree_l hZF fs.transitive (ρ.bound 30).property rA (fs.transitive A hA) base
@@ -859,8 +858,7 @@ theoremₛ tg_round_members_l {ω η C α B} (hω : M.IsOmega ω)
   have constants := (tt_constants0_sat_l hZF.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l ..) _).mp constants)
   have hU : M.mem (ρ.bound 31).val B := tt_constants_rank_l hZF rank limit hκα full constants
-  have hwB : M.mem ω B := v_subset_mem_l I rank member
-    (hω.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
+  have hwB : M.mem ω B := fillₛ v_subset_mem_l via [hω.subset_limitOrdinal (ZF.modelsKP hZF) hκ]
   simp only [tt_realized_m, Formula.satisfies_bind, tt_realized0_m,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at realized
   obtain_dep ⟨_, hn, _, _, _, pool, truth⟩ := realized
@@ -869,7 +867,7 @@ theoremₛ tg_round_members_l {ω η C α B} (hω : M.IsOmega ω)
     (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp pool
   have actual : Tt_pool_d I ω (ρ.bound 24).val (ρ.bound 31).val (ρ.bound 33).val :=
     ⟨A₀, E, names, seq, product⟩
-  have hP := actual.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU
+  haveₛ hP := actual.rank_mem_l via []
   simp only [ee_domain_pack_m, Formula.satisfies_bind, ee_domain_pack0_m,
     Formula.satisfies_conj_iff] at domain
   obtain_dep ⟨A₁, E₁, _, _, names₁, seq₁, product₁⟩ :=
@@ -889,7 +887,7 @@ theoremₛ tg_round_members_l {ω η C α B} (hω : M.IsOmega ω)
   have ht : M.mem (ρ.bound 41).val B := v_relation_mem_l I rank limit hwB (fun p hp => by
     obtain_dep ⟨i,hi,v,hv,pair⟩ := labels.1 p hp
     exact ⟨i,by balance [hω.transitive, ZF.modelsKP] ,v,hv,pair⟩)
-  have hD := small.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hl hU
+  haveₛ hD := small.rank_mem_l via []
   simp only [tt_truth_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at truth
   have sub : M.MemberSubset (ρ.bound 34).val (ρ.bound 33).val := fun x hx =>

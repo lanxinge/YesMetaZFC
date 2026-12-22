@@ -59,8 +59,8 @@ theoremₛ Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c 
   obtain_dep ⟨l', u, hlu, hu, hsfn⟩ := eval
   have el := hu.1.domain_eq_l hKP.1 hc
   subst l'
-  obtain_dep ⟨r, hr⟩ := cp0_exists_l hKP hq hsfn.1
-  obtain_dep ⟨t, ht⟩ := cp0_exists_l hKP hp hsfn.1
+  obtainₛ r from cp0_exists_l hKP hq hsfn.1
+  obtainₛ t from cp0_exists_l hKP hp hsfn.1
   obtain_dep ⟨x, _, y, _, hsx, hsy, hxy⟩ := point s hs
   have ev : Ec_eval_d ω κ L H K c s := ⟨l, u, hlu, hu, hsfn⟩
   exact_pack ⟨r, t, x, y, by balance [ec_eval_comp_l] , by balance [ec_eval_comp_l] ,
@@ -139,17 +139,17 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models (h.at_l (hH.bound_l hiu).2 hu)
     obtain_dep ⟨n, hn, ha, _, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
     exact ⟨(funcs f hf).1, n, hn, ha, (funcs f hf).2⟩
-  let choose : BinarySchema 1 := { code := closedₛ .existsE (ee_rep_m (.bound 3) (.bound 2) .newest (.bound 1)) }
+  let choose : BinarySchema 1 := { code := closedₛ set! (f i H) ⟪∃ a, ⌜ee_rep_m⌝ₚ(H, i, a, f)⟫ }
   have cs i f : choose.denote ⟨fun _ => H, fun _ => H⟩ i f ↔ ∃ a, Ee_rep_d H i a f := by
     simp only [choose, schema_eval, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
   obtain_dep ⟨G, hG, gs⟩ := dc_uniformize_formula_l hZF choose ⟨fun _ => H, fun _ => H⟩ hω hDC (X := X) (fun i hi => by
-    obtain_dep ⟨u, huA, hiu⟩ := hH.2.1 i hi
+    chaseₛ [hH] at i as ⟨u, huA, hiu⟩
     obtain_dep ⟨a, B, hu, hat⟩ := (h.nodes u).mp huA
     obtain_dep ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models hat
     obtain_dep ⟨_, _, _, ⟨f, hf⟩, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
     exact ⟨f, (funcs f hf).1, (cs i f).mpr ⟨a, u, B, hiu, hu, hf⟩⟩)
   have rows i (hi : M.mem i ω) : ∃ a f, Ee_row_d H G i a f := by
-    obtain_dep ⟨f, _, hif⟩ := hG.2.1 i hi
+    chaseₛ [hG] at i as ⟨f, _, hif⟩
     balance via [(cs i f).mp (gs i f hif)]
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
   obtainₛ (via [hω.1.2, hH.2.1, h.projection.2.1]) N, hn, nn := ⟪i ∈ ω ↦ a ∈ J |
@@ -163,14 +163,14 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
     exact (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 u a b hua (eu ▸ hvb)
   case bound => exact fun i a _ ha => ha.elim fun _ hh => hh.elim fun _ ht => (h.projection.bound_l ht.2.2).2
-  obtain ⟨L₀, hL₀⟩ := ZF.fseq_space_exists_l I hZF hω L
-  obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
+  obtainₛ L₀ from ZF.fseq_space_exists_l I hZF hω L
+  obtainₛ K from ZF.fseq_space_exists_l I hZF hω κ
   have hN := fn0_of_function_l (ZF.modelsKP hZF) hn
   have hNL := hN.mono_target_l (fun a ha => (hL₀ a).mpr (((h.indices a).mp ha).elim
     fun n hh => ⟨n, hh.1, by balance [fn0_function_l, hh.2.1]⟩))
   let η := ((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push X).push R).push H).push G).push N
   let test : BinarySchema 7 := {
-    code := closedₛ ee_test_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (s i A G H R X L κ) ⟪⌜ee_test_m⌝ₚ(κ, L, X, R, H, G, A, i, s)⟫ }
   have tests i s : test.denote η i s ↔ Ee_test_d I κ L X R H G N i s := readₛ ee_test_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   -- 分离并收集精确真值集 B(i)，由公共后继分量的关系证书证明 B(i) 属于对应测度。
   obtain_dep ⟨P, _, B, hb, bs⟩ := ZF.fiber_function_l I hZF test η ω K
@@ -183,12 +183,12 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
     have ev := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v' v hmv' hmv
     subst v'
-    obtain_dep ⟨c', w, hvc', hwc, huw, hvw⟩ := step i m u v hmi hiu hmv
+    obtain_dep ⟨c', w, hvc', hwc, huw, hvw⟩ := fillₛ step via []
     have ec := (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 v c' c hvc' hvc
     subst c'
     obtain_dep ⟨E₀, U', hcU', hE₀, constraint⟩ := ee_common_edge_l hZF (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) system hv hu hg hf hvc hwc
       (system.diagram.identity v (hH.bound_l hmv).2) huw hvw
-    have eu := hF.function c U' U hcU' hcU
+    haveₛ eu := hF.function .. hcU' hcU
     subst U'
     obtain_dep ⟨n, D, hnω, hnc, hD, hU⟩ := hF.measure c U hcU
     apply hU.1.2.2.1 E₀ E hE₀
@@ -206,12 +206,12 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨_, u, C₀, hiu, hu, _⟩ := row
     have hi := (hH.bound_l hiu).1
     obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
-    obtain_dep ⟨v, _, hmv⟩ := hH.2.1 m hmω
-    obtain_dep ⟨c, w, hvc, hwc, huw, _⟩ := step i m u v hmi hiu hmv
+    chaseₛ [hH] at m as ⟨v, _, hmv⟩
+    obtain_dep ⟨c, w, hvc, hwc, huw, _⟩ := fillₛ step via []
     have hic := (nn i c).mpr ⟨hi, ⟨m, v, hmi, hmv, hvc⟩⟩
     obtain_dep ⟨D, hw, _⟩ := h.label_l hwc
     obtain_dep ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
-    obtain_dep ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
+    chaseₛ [hr, (hra.1.bound_l hjx).1] at j as ⟨k, _, hjk⟩
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
   obtainₛ (point) Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
     ∃ a f r, Ee_row_d(H, G, i, a, f) ∧ Ec_eval_d(ω, κ, L, e, t, a, r) ∧ Rd_entry_d(r, x, f)⟫ using I
@@ -220,7 +220,7 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨a, f, row⟩ := rows i hi
     obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
     obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
-    obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
+    chaseₛ [hf, ((hD r).mpr (ec_eval_type_l hZF.1 ha er))] at r as ⟨x, _, hrx⟩
     refine ⟨x, (hf.bound_l hrx).2, ⟨a, f, r, row, er, hrx⟩, ?_⟩
     intro y hy
     obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
@@ -231,8 +231,8 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy
   have hi := hy.input_mem_of_pairMember hix
-  obtain_dep ⟨c, _, hic⟩ := hn.2.2 i hi
-  obtain_dep ⟨E, _, hiE⟩ := hb.2.2 i hi
+  chaseₛ [hn] at i as ⟨c, _, hic⟩
+  chaseₛ [hb] at i as ⟨E, _, hiE⟩
   obtain_dep ⟨s, hs, es⟩ := meet i c E hic hiE
   obtain_dep ⟨m', a, b, f, g, c', hmi', ra, rb, hic', hit⟩ := ((sets i E hiE s).mp hs).2
   have ec := hn.1.2 i c' c hic' hic
@@ -244,6 +244,6 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     (fn0_of_function_l (ZF.modelsKP hZF) he.1) ht hs' es
   have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, ⟨a, f, u, ra, ea, hux⟩⟩) hix
   have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, ⟨b, g, r, rb, eb, hry⟩⟩) hmy
-  exact ex ▸ ey ▸ hr
+  balance [ex]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -63,20 +63,20 @@ theoremₛ dj_compare_l (Z) {D X U E Y W a} (oa : M.IsOrdinal a)
   obtain_dep ⟨Y', W', d, S, su⟩ := r.at_index_l ee
   obtain_dep ⟨_, _, _, _, _, _, _, _, sx, _⟩ := p.limit_access_l Z sα.predecessor_mem lim st
   obtain_dep ⟨_, _, _, _, _, _, _, _, sy, _⟩ := r.limit_access_l Z sβ.predecessor_mem lim su
-  have hx := (p.stages δ δ X' U' c R st).1
-  have hy := (r.stages δ δ Y' W' d S su).1
+  have hx := (fillₛ p.stages .. st).1
+  have hy := (fillₛ r.stages .. su).1
   have agree A (ax : M.mem A X') (ay : M.mem A Y') : M.mem A U' ↔ M.mem A W' := by
     classical
     by_cases sub : M.MemberSubset A δ
-    · obtain_dep ⟨i, hi, tx⟩ := p.limit_measure_tail_l Z lim st ax sub
-      obtain_dep ⟨j, hj, ty⟩ := r.limit_measure_tail_l Z lim su ay sub
+    · obtain_dep ⟨i, hi, tx⟩ := fillₛ p.limit_measure_tail_l via []
+      obtain_dep ⟨j, hj, ty⟩ := fillₛ r.limit_measure_tail_l via []
       have later : ∃ t, M.mem t δ ∧ M.mem i t ∧ M.mem j t ∧ Rd_entry_d t t K ∧ Rd_entry_d t t b := by
         rcases lim.1.compare_eq_l Z.1 hi hj with rfl | ij | ji
-        · exact (cofinal i hi).imp fun t ⟨ht, it, p, r⟩ => ⟨ht, it, it, p, r⟩
+        · balance via []
         · exact (cofinal j hj).imp fun t ⟨ht, jt, p, r⟩ => ⟨ht, (lim.1.mem ht).transitive j jt i ij, jt, p, r⟩
         · exact (cofinal i hi).imp fun t ⟨ht, it, p, r⟩ => ⟨ht, it, (lim.1.mem ht).transitive i it j ji, p, r⟩
       obtain_dep ⟨t, ht, it, jt, kt, bt⟩ := later
-      exact (tx t t ht (.inr it) kt).trans (ty t t ht (.inr jt) bt).symm
+      balance [tx]
     · exact iff_of_false (fun h => sub (hx.ultra.base.bounds A h)) (fun h => sub (hy.ultra.base.bounds A h))
   exact ⟨δ, X', U', Y', W', aδ, lim,
     ⟨α, L, Q, G, K, V, c, R, sα, (dj_history0_iff_l k).mpr p, st⟩,

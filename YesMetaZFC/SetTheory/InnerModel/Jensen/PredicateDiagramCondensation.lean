@@ -43,7 +43,7 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   obtain_dep ⟨z,zv,code⟩ := cv.pair_l k vv wv
   refine ⟨z,zv,?_⟩
   intro U h nu zu
-  obtain ⟨vu,wu⟩ := h.pair_l Z hw dst tv zu code
+  obtain ⟨vu,wu⟩ := fillₛ h.pair_l via []
   obtain_dep ⟨H,hull⟩ := rnm_hull_l Z Y B s U
   have uy : M.MemberSubset U Y := fun x a => sub _ (h.1 x a)
   have uh := hull.seed_l h.2.2.1 uy
@@ -53,7 +53,7 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   have ph := (hull _).mpr ⟨py,w,wu,np⟩
   have vh := (hull _).mpr ⟨vy,v,vu,nv'⟩
   have low := diag.pull_l Z hw tv cv sub dst h hull
-  obtain_dep ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs high nh ph
+  obtain_dep ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,_,alt,src,emb⟩ := fillₛ cond.collapse_l via []
   obtain_dep ⟨T,tz',tv'⟩ := bij.2 V vh
   have vt := (inv _ _).mp tv'
   have m := emb.s0_l I
@@ -72,7 +72,7 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   · have tx := ja_value_trans_l K lx _ zx T tz'
     exact .inl ⟨tx,emb.collect_l Z hw oa lx tz src zx cx tx (tz _ tz') pt hs bij pr cf η (fun _ => sh) law⟩
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
-  have aa := rw_fixed_l K tn nh tz iso inv A an
+  haveₛ aa := rw_fixed_l via [K]
   obtain_dep ⟨t,_,ts⟩ := bij.2 s sh
   have pre x (xu : M.mem x U) : ∃ y, M.mem y T ∧ Rd_entry_d y x j := by
     obtain_dep ⟨y,_,yx⟩ := bij.2 x (uh _ xu)
@@ -85,10 +85,9 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
     obtain_dep ⟨y,yy,xy⟩ := emb.inject.1.2.2 x (sub _ xv)
     let x₀ : N₀.Domain := ⟨x,sub _ xv⟩
     let y₀ : N₀.Domain := ⟨y,yy⟩
-    have pair : ∀ i, Rd_entry_d ((η.push x₀).bound i).val ((η.push y₀).bound i).val j :=
-      Fin.cases xy (fun _ => ts)
+    have pair : ∀ i, Rd_entry_d ((η.push x₀).bound i).val ((η.push y₀).bound i).val j := by rowₛ
     exact (law x xv y₀ xy).trans ((emb.source φ cf pr _ _ pair).symm.trans
       ((read (η.push x₀)).trans ((and_iff_right xv).symm.trans (diag x).symm)))
-  exact ⟨fun xp => (inside (pt _ xp)).mp xp,fun xE => (inside (dst.2.1 _ xE)).mpr xE⟩
+  balance [dst.2.1]
 
 end YesMetaZFC.SetTheory.InnerModel

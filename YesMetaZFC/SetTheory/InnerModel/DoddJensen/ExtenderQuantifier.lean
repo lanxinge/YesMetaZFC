@@ -58,15 +58,14 @@ theoremₛ exists_l (t : Term n) (ct : t.freeSupport = []) {χ}
     obtain_dep ⟨ζ, a, b, zd, xa, yb⟩ := s.joint xd y.index
     obtain_dep ⟨f, hf, val, read⟩ := s.args_l Z (ρ := ρ) zd xd xa hg rep
     obtain_dep ⟨r, rg, _, rv⟩ := s.reindex_l Z zd y.index yb y.member yv
-    obtain_dep ⟨i, ⟨l, il, miss⟩, test⟩ := s.realize_l Z (s.pull_l Z (s.sub _ zd) xa no) (step ζ zd f hf ρ val r rg v rv)
+    obtain_dep ⟨i, ⟨l, il, miss⟩, test⟩ := s.realize_l Z (s.pull_l Z (s.sub _ zd) xa no) (fillₛ step via [])
     have ik := (xa.1.bound_l il).1
     obtain_dep ⟨w, _, iw⟩ := (s.functions _ rg).2.1 i ik
-    obtain_dep ⟨e, he⟩ := dj_point_coords_l (fun u => s.functions _ (hf u)) ik
+    obtainₛ e from dj_point_coords_l (fun u => s.functions _ (hf u)) ik
     have sat' := (test (Fin.cases w e) (Fin.cases iw he)).mpr ((body ρ v).mpr ⟨vt, sat⟩)
     let η : Env M n := ⟨e, fun _ => l⟩
     have closed : ψ.FreeClosed := ⟨⟨rfl, (Definitional.Term.freeSupport_weaken _).trans ct⟩, c⟩
-    have vw := (body η w).mp ((Formula.closed_env_l _ closed
-      (funext (Fin.cases rfl (fun _ => rfl)))).mp sat')
+    have vw := (body η w).mp ((Formula.closed_env_l _ closed (by rowₛ)).mp sat')
     exact miss ⟨e, fun u => (read i l il u _).mp (he u), (Formula.satisfies_existsMem_iff ..).mpr ⟨w, vw⟩⟩
   · obtain_dep ⟨r, rg, sel⟩ := choice.select g hg t ct d c
     let y : Dj_term_m G δ := ⟨r, ξ, rg, xd⟩

@@ -21,7 +21,7 @@ private theoremₛ relation_l (m : Smem_d I c X R) : Rd_entry_d R R g := by
   have xb := (s.inject_l Z).1.input_mem_of_pairMember xx
   have val := dj_membership_l Z m
   have rb := s.closed_l Z .mem X X X xb xb xb R val
-  obtain_dep ⟨S, _, rs⟩ := (s.inject_l Z).1.2.2 R rb
+  chaseₛ [(s.inject_l Z)] at R as ⟨S, _, rs⟩
   obtain_dep ⟨_, _, _, _, src, dst, f⟩ := s.graph
   have out := (f.rud_l I k src dst s.trans s.trans .mem xx xx xx rs).mp val
   exact rd_fun_unique_l Z.1 out val ▸ rs
@@ -34,9 +34,9 @@ theoremₛ internal_l {A} (hw : M.IsOmega ω) (tr : M.TransitiveSet A) (wa : M.m
     (jb : M.mem J B) (tb : M.mem T B) (h : Sft_truth_d k ω X R L C J T) :
     ∃ f, M.IsRestrictionOf I f g X ∧ Smap_d I ω c c X X f := by
   have inj := s.inject_l Z
-  have xb := inj.1.input_mem_of_pairMember xx
-  obtain_dep ⟨J', _, jj⟩ := inj.1.2.2 J jb
-  obtain_dep ⟨T', _, tt⟩ := inj.1.2.2 T tb
+  chaseₛ as xb : M.mem X B
+  chaseₛ [inj] at J as ⟨J', _, jj⟩
+  chaseₛ [inj] at T as ⟨T', _, tt⟩
   exact sft_restriction_l Z (fun {_} {_} dp cp => s.delta_l Z dp cp) hw inj s.trans tr wa fix
     m.1 m.1 prod ops codes la ca xx (s.relation_l Z xx m) jj tt h
 

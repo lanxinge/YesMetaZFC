@@ -49,9 +49,9 @@ theoremₛ Eg_hull_d.tables_l (dc : Dc_d I ω) (cf : ¬ M.IsCofinality I ω b)
       Ew_tables_d ω V X A W Y Q π D B R S f D' B' R' S' f' ∧
       ∀ u y, Rd_entry_d u y g → ∃ a, Rd_entry_d a y f' := by
   obtain_dep ⟨wv,D,f,D',f',dv,fx,fn,dd,ff,cover⟩ :=
-    hull.bounded_names_l Z hw ld lb lv ht db num cut map dz ty dc cf rv gen small fg
+    (fillₛ hull.bounded_names_l via [])
   have inc := ja_value_mono_l K cut.above lv cut.level
-  obtain_dep ⟨B,R,S,bv,rr,sv,data⟩ := cut.diagram_l Z hw ld lb lv ht db num acc wv dv fx fn
+  obtain_dep ⟨B,R,S,bv,rr,sv,data⟩ := fillₛ cut.diagram_l via []
   obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B (inc _ bv)
   obtain_dep ⟨R',_,move⟩ := map.inject.1.2.2 R (inc _ rr)
   obtain_dep ⟨S',_,ss⟩ := map.inject.1.2.2 S (inc _ sv)

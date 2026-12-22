@@ -53,12 +53,12 @@ theoremₛ Dj_prepared_d.mouse_sync_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (re
     (et : Rd_entry_d η τ p) (st : Rd_entry_d S T p) (nv : Rd_entry_d n ν p)
     (Φ : List Lr_formula) (E : List M.Domain) :
     Nonempty (Dj_mouse_sync_m k ω η τ S T s n ν B p Φ E) := by
-  let a : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩
-  let b : Lr_formula := ⟨4,dj_first_m .newest (.bound 1) (.bound 2) (.bound 3),by simp -implicitDefEqProofs⟩
+  let a : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by closedₛ⟩
+  let b : Lr_formula := ⟨4,dj_first_m .newest (.bound 1) (.bound 2) (.bound 3),by closedₛ⟩
   obtain_dep ⟨Q,basis⟩ := dj_basis_exists_l C hw lim.1
   let F := [η,S,s,n,Q]
   obtain_dep ⟨A,σ,u,j,P,m,_,ub,inv,all,comp,task⟩ :=
-    prep.sync_l C hw wm reg top (a :: b :: Φ) (F ++ E)
+    (fillₛ prep.sync_l via [a :: b :: Φ, F ++ E])
   have key x (hx : x ∈ F) := all x (List.mem_append_left _ hx)
   obtain_dep ⟨θ,te⟩ := key η (by simp [F])
   obtain_dep ⟨R,rs⟩ := key S (by simp [F])

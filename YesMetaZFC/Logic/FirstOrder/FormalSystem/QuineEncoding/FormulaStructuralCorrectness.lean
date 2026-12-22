@@ -26,7 +26,7 @@ private theoremₛ fsc_node_substFree
     (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)) :
     (structural_node_code_term tag fields).substituteFree τ =
       structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-  structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  fillₛ structural_node_code_term_substituteMapped .. tag fields
 
 private theoremₛ formula_code_binary_atomic_condition_intro
     (tag)
@@ -163,7 +163,7 @@ private theoremₛ formula_code_at_of_negation
         formula_code_atₘ(depth, body)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(depth, neg_codeₘ(body)) := by
-  have hBodyCode := formula_code_at_code_mem_of_derives depth body hBody
+  haveₛ hBodyCode := formula_code_at_code_mem_of_derives via []
   have hCode :=
     structural_node_code_mem_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) StructuralCodeTag.negation [body]
@@ -196,8 +196,8 @@ private theoremₛ formula_code_at_of_implication
         formula_code_atₘ(depth, right)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(depth, imp_codeₘ(left, right)) := by
-  have hLeftCode := formula_code_at_code_mem_of_derives depth left hLeft
-  have hRightCode := formula_code_at_code_mem_of_derives depth right hRight
+  haveₛ hLeftCode := formula_code_at_code_mem_of_derives .. hLeft
+  haveₛ hRightCode := formula_code_at_code_mem_of_derives .. hRight
   have hCode :=
     structural_node_code_mem_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) StructuralCodeTag.implication
@@ -277,8 +277,8 @@ private theoremₛ formula_code_at_of_equality
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(
         depth, structural_node_code_term .equality [left, right]) := by
-  have hLeftCode := term_code_at_code_mem_of_derives depth left hLeft
-  have hRightCode := term_code_at_code_mem_of_derives depth right hRight
+  haveₛ hLeftCode := term_code_at_code_mem_of_derives .. hLeft
+  haveₛ hRightCode := term_code_at_code_mem_of_derives .. hRight
   have hCode :=
     structural_node_code_mem_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) .equality [left, right] (by
@@ -385,8 +385,7 @@ theoremₛ quote_relation_formula_code_at_of_depth
                         mem_codeₘ(
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
-                    rw [quote_relation_membership_eq
-                      relation arguments hKind]
+                    rw [(fillₛ quote_relation_membership_eq via [arguments])]
                     balance [quote_membership_arguments_cons_eq]
                   rw [hQuote]
                   exact hResult
@@ -452,7 +451,7 @@ theoremₛ quote_relation_formula_code_at_of_depth
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))
-      rw [quote_relation_predicate_eq relation arguments hKind]
+      rw [(fillₛ quote_relation_predicate_eq via [arguments])]
       exact hResult
 
 /-- 类型化 Hilbert 公式在不小于其 bound 上下文长度的任意外部深度下都满足公式码递归谓词。 -/

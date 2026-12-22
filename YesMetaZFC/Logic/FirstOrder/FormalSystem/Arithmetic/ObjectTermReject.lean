@@ -23,9 +23,9 @@ theoremₛ application_shape (input : Tree) (symbol fields : Nat)
   obtain ⟨tag, children⟩ := input
   rw [treeValue_node] at h
   obtain ⟨rfl, hs⟩ := godel_pair_value_eq_iff.mp (Nat.succ.inj h)
-  obtain ⟨x, xs, rfl, hx, he⟩ := forest_cons_shape children _ _ hs
+  obtain ⟨x, xs, rfl, hx, he⟩ := fillₛ forest_cons_shape .. hs
   obtain rfl := treeValue_injective hx
-  exact ⟨xs, rfl, he⟩
+  balance via []
 
 /-- 若当前字段已读出，失败必然出在余下字段。 -/
 private theoremₛ read_none {α β : Type} {o : Option α} {a : α} {k : α → Option β}
@@ -45,10 +45,10 @@ private theoremₛ variable_matched (isFree : Bool) (bound free : SetContext) (i
   subst indexTree
   cases isFree with
   | false =>
-    obtain ⟨entry, hEntry⟩ := SyntaxDecode.variable_exists bound (values 2) (by rw [h.1]; exact hGuard)
+    obtain ⟨entry, hEntry⟩ := fillₛ SyntaxDecode.variable_exists .. (by rw [h.1]; exact hGuard)
     cases read_none hEntry hBad
   | true =>
-    obtain ⟨entry, hEntry⟩ := SyntaxDecode.variable_exists free (values 2) (by rw [h.2.1]; exact hGuard)
+    obtain ⟨entry, hEntry⟩ := fillₛ SyntaxDecode.variable_exists .. (by rw [h.2.1]; exact hGuard)
     cases read_none hEntry hBad
 
 mutual
@@ -59,15 +59,15 @@ theoremₛ term_reject (bound free input hBad) :
   rw [rulesFor_zero] at hRule
   simp only [termRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with (rfl | rfl) | hRule
-  · exact False.elim (variable_matched false bound free input values hHead (hGuards _ List.mem_cons_self) hBad)
-  · exact False.elim (variable_matched true bound free input values hHead (hGuards _ List.mem_cons_self) hBad)
+  · exact False.elim (fillₛ variable_matched via [hHead, hGuards _ List.mem_cons_self])
+  · exact False.elim (fillₛ variable_matched via [hHead, hGuards _ List.mem_cons_self])
   · obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
     dsimp only [applicationRule] at values hHead ⊢
     have h := ((nodeValue_eq_iff 0 0 [bound.length, free.length, treeValue input]
       [values 0, values 1, godel_pair_value 2
         (godel_pair_value 1 (godel_pair_value (treeValue (leaf symbol.ctorIdx)) (values 2)) + 1) + 1]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    obtain ⟨children, rfl, hFields⟩ := application_shape input symbol.ctorIdx (values 2) h.2.2
+    obtain ⟨children, rfl, hFields⟩ := fillₛ application_shape .. h.2.2
     refine ⟨_, List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])
     rw [← h.1, ← h.2.1, ← hFields]

@@ -67,7 +67,7 @@ theoremₛ td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_rou
     rw [slots]
     exact compiled
   have below' : M.mem (η.bound 3) (ρ.bound 0) := same 2 ▸ below
-  obtain_dep ⟨B,V,base,_,constants⟩ := tt_constants_exists_l hZF oldRank oldLimit below'
+  obtain_dep ⟨B,V,base,_,constants⟩ := fillₛ tt_constants_exists_l via []
   obtain_dep ⟨D,pool⟩ := tt_pool_exists_l I hZF omega (η.bound 4) V
   have oldLimit' : M.IsLimitOrdinal (η.bound 2) := (same 2).symm ▸ oldLimit
   exact_pack ⟨B,V,D,base,constants,pool,
@@ -93,11 +93,11 @@ theoremₛ Td_continue_d.max_l
     M.mem pm u := by
   obtain_dep ⟨_,v',w',ℓ',j',κ',u',τ',T,d',q',l',m',B',V',W',request',move',answer',pair',
     _,arity',_,rankOld',constantsOld',poolOld',exceeds⟩ := rule
-  have ev := request'.unique_l hZF oc fh request
+  haveₛ ev := request'.unique_l via [request]
   subst v'
   obtain_dep ⟨el,ej,ek,eu⟩ := move'.unique_l move
   subst ℓ' j' κ' u'
-  have ew := answer'.unique_l hZF oc fh answer
+  haveₛ ew := answer'.unique_l via [answer]
   subst w'
   obtain_dep ⟨et,eT⟩ := kpair_injective_l M pair' pair
   subst τ' T
@@ -147,8 +147,8 @@ theoremₛ td_return_recovery_l
       (∀ x, M.mem x b' ↔ M.mem x b ∨ KPair_d M x j z') := by
   obtain_dep ⟨below,_,code,query,member⟩ := subtype
   obtain_dep ⟨included,ν,hν,witness⟩ :=
-    (query.read_l hZF hw prog rank model oldType oldLimit currentLimit below hn currentRank constants pool).mp member
-  have rootS := pending.root_l hZF hw empty
+    (fillₛ query.read_l via []).mp member
+  haveₛ rootS := pending.root_l via []
   obtain_dep ⟨_,z₁,pair₁,letter⟩ := pending
   have ez := (kpair_injective_l M pair₁ pair).2
   have chosen : M.mem z U₁ := ez ▸ (alphabet.1 z₁).mpr letter
@@ -158,7 +158,7 @@ theoremₛ td_return_recovery_l
     td_two_graph_recovery_l hZF empty next record.height_end last included nodeQuery maxQuery
       rankHeight treeHeight rootS ⟨fr.1,fr.2.1⟩ record.root record.height fa fb alphabet disjoint chosen pair record.values
       nodeMember maxMember witness
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -197,7 +197,7 @@ theoremₛ td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_r
   rcases (constants _).mp letters with ha | eq
   · exact ZF.v_mono_l I hZF base rank
       (fun x hx => limit.1.transitive _ below x hx) _ ha
-  · exact eq.symm ▸ ZF.v_ordinal_mem_l I hZF rank below
+  · exact eq.symm ▸ (fillₛ ZF.v_ordinal_mem_l via [])
 
 theoremₛ td_round_recover_l (ρ round)
     {n k s U D u pn pm}

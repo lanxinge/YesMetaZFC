@@ -28,13 +28,13 @@ private theoremₛ ra_idf_has_l (T p x y : Fin d) :
     (ra_tm_has_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ra_tm_has_delta_l ..)
     (fun ρ => ra_tm_has_sat_l Z.1 ρ (.bound T) (.bound p) (.bound x) (.bound y))
 
-private theoremₛ ra_idf_op_l (n : Nat) (p i j : Fin d) :
+private theoremₛ ra_idf_op_l (n : Nat) (p i j) :
     b.defines (fun v => Sop_d I n (v p) (v i) (v j)) :=
   ra_idf_delta_l Z tr hs (sop0_m n (.bound p) (.bound i) (.bound j))
-    (by simp -implicitDefEqProofs) (sop0_delta_l ..)
+    (by closedₛ) (sop0_delta_l ..)
     (fun ρ => sop0_sat_l k n ρ (.bound p) (.bound i) (.bound j))
 
-private theoremₛ ra_idf_var_l (p : Fin d) :
+private theoremₛ ra_idf_var_l (p) :
     b.defines (fun v => Ra_tm_var_d k b.X (v p)) := by
   have head : b.defines (fun v : Fin (d+2) → M.Domain => Ra_tm_head_d k (v p.succ.succ) (v 1) (v 0)) :=
     ra_idf_delta_l Z tr hs (ra_tm_head_m (.bound p.succ.succ) (.bound 1) .newest)
@@ -42,7 +42,7 @@ private theoremₛ ra_idf_var_l (p : Fin d) :
       (fun ρ => ra_tm_head_sat_l k ρ (.bound p.succ.succ) (.bound 1) .newest)
   exact ((head.ex_l Z).ex_l Z).neg_l Z
 
-private theoremₛ ra_idf_union_l (x y : Fin d) :
+private theoremₛ ra_idf_union_l (x y) :
     b.defines (fun v => Rd_fun_d .union (v x) (v x) (v x) (v y)) :=
   ra_idf_delta_l Z tr hs (rd_graph_m .union (.bound x) (.bound x) (.bound x) (.bound y))
     (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl) (rd_graph_delta_l ..)
@@ -51,7 +51,7 @@ private theoremₛ ra_idf_union_l (x y : Fin d) :
 variable (read : b.reads (fun x y => M.PairMember I x y G))
 include read
 
-private theoremₛ ra_idf_line_l (T p x y : Fin d) :
+private theoremₛ ra_idf_line_l (T p x y) :
     b.defines (fun v => Ra_tm_line_d k b.X G (v T) (v p) (v x) (v y)) := by
   have base := (ra_idf_var_l Z (b := b) tr hs p).and_l Z (ra_idf_eq_l Z tr hs y x)
   -- 先压入左右子项 a,b。
@@ -73,7 +73,7 @@ private theoremₛ ra_idf_line_l (T p x y : Fin d) :
   have body := const.or_l Z (both.or_l Z (comp.or_l Z (call.or_l Z un)))
   exact base.or_l Z ((body.ex_l Z).ex_l Z)
 
-theoremₛ ra_idf_tm_l (p x y : Fin d) :
+theoremₛ ra_idf_tm_l (p x y) :
     b.defines (fun v => Ra_tm_d k b.X G (v p) (v x) (v y)) := by
   have line := ra_idf_line_l Z tr hs read (3 : Fin (d+4)) 2 1 0
   have row := ra_idf_has_l Z (b := b) tr hs (3 : Fin (d+4)) 2 1 0
@@ -88,7 +88,7 @@ theoremₛ ra_tm_graph_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_c
     (hs : Spred_d I c X A R) (space : M.IsFunctionSpace I E ω X)
     (fn : M.IsSetFunctionFromTo I G X X) (defG : Idf_rel_d I ω X R E G) :
     ∃ H, Ra_tm_graph_d k X G H ∧ Idf_rel_d I ω X R E H := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space defG
+  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := fillₛ Idf_rel_d.unpack_l via []
   have pair := ra_idf_kpair_l Z (b := b) tr hs (2 : Fin 4) 1 0
   have app := ra_idf_tm_l Z tr hs read (1 : Fin 4) 0 3
   have copy := (((pair.ex_l Z).ex_l Z).neg_l Z).and_l Z (ra_idf_eq_l Z tr hs 0 1)
@@ -96,7 +96,7 @@ theoremₛ ra_tm_graph_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_c
   have all := ra_tm_at_total_l Z tr cl fn
   obtain_dep ⟨H,defH,hf,row⟩ := ra_idf_function_l Z test
     (fun q qx => (all q qx).imp (fun _ h => ⟨h.1,h.2.1⟩)) (by
-      chaseₛ)
-  exact ⟨H,⟨hf,row⟩,defH⟩
+      balance via [])
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

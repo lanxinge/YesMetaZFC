@@ -48,14 +48,14 @@ theoremₛ il_height_collapse_l {ω D c R}
     fun t ht => (empty t ht).elim⟩
   have pB := (space p).mpr ⟨p,pw,fn0_function_l (ZF.modelsKP W) pp⟩
   have O := image_cond_order_l (ZF.modelsKP W) Z.1 a ai af ord
-  obtain_dep ⟨G,_,gg,g⟩ := co_seed_generic_l Z hw dc tr src (ZF.modelsKP W) small B.property T.property O (am.mpr pB)
+  obtain_dep ⟨G,_,gg,g⟩ := fillₛ co_seed_generic_l via [ZF.modelsKP W, B.property, T.property, am.mpr pB]
   let U := fun p : N.Domain => M.mem p.val G
   let E := extension_l N W B T B U
   let V : E.Models ZFC := preserves_zfc_l ord native g
   let Z' := ZFC.models_zf_l V
   let K' := ZF.modelsKP Z'
-  obtain_dep ⟨Y,e,trY,ran,ei,ef,fixed,onto⟩ := bg_extension_l Z src tr W ord gg
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨Y,e,trY,ran,ei,ef,fixed,onto⟩ := fillₛ bg_extension_l via []
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j,jv,jf,ji,jord⟩ := check_map_ordinals_l ord W g hb
   have fix x : e (j x) = x.val := fixed x (j x) ((gval_check_map_l ord W g hb j jv x (j x)).mpr rfl)
   have wo : E.IsOmega (j w) := by balance [image_omega_kp_l]

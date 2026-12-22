@@ -40,7 +40,7 @@ theoremₛ row_system_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair
 theoremₛ row_system_empty_l (M : SetTheory.Structure.{u}) (hKP : M.Models KP) : ∃ e,
     Row_system_d (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)) e e e e := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have hs := Structure.IsSequenceOfLength.empty I he
   have noE i s (hh : Entry_d M i s e) : False := hh.elim fun v hv => he v hv.2
   exact_pack ⟨e, hs, hs, he, fun α B _ hB _ => False.elim (noE α B hB),

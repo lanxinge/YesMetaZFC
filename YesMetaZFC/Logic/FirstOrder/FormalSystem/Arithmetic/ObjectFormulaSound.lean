@@ -187,7 +187,7 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
   · balance [quantifier_sound, (Or.inr rfl), hPremises, List.mem_cons_self]
 
 /-- 三个入口从同一条布尔检查结果恢复类型信息。 -/
-private theorem checked_meaning {n : Nat} (h : check rules rank n = true) : Meaning n :=
+private theoremₛ checked_meaning {n} (h : check rules rank n = true) : Meaning n :=
   fillₛ check_sound via [descending, fun r hr v _ => rule_sound r hr v]
 
 /-- 接受任意自然数即保证当前 AST 的良构性，包括排序和两个变量上下文。 -/
@@ -217,7 +217,7 @@ theoremₛ checked_decode (bound free input) :
   · rintro ⟨formula, h⟩
     obtain_dep ⟨tree, hTree, hFormula⟩ := Option.bind_eq_some_iff.mp h
     refine ⟨formula, ?_⟩
-    rw [SyntaxDecode.formula_encode_of_decode bound free tree formula hFormula]
+    rw [(fillₛ SyntaxDecode.formula_encode_of_decode via [])]
     balance [treeValue_of_decode]
 
 

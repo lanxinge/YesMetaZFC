@@ -19,27 +19,27 @@ theoremₛ le_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.le_m s t) 
   unfold Arithmetic.le_m Arithmetic.le_body_m Z2.le_m
   rw [formula_exists_m]
   change Formula.existsFreeTop («σ» := Z2.signature_m) (bound := context_m Γ) (free := context_m Δ) N₂
-    (.equal (Z2.add_m (term_m (s.weakenFree N)) (.fvar .here)) (term_m (t.weakenFree N))) = _
+    (.equal (Z2.add_m (term_m (s.weakenFree N)) vₘ[.here]) (term_m (t.weakenFree N))) = _
   rw [term_wk_m, term_wk_m]
 
 theoremₛ lt_image_m (s t) : formula_m (Arithmetic.lt_m s t) = Z2.lt_m (term_m s) (term_m t) := by
   balance [le_image_m]
 
-noncomputable def all_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
-  .forallE N (.imp (Arithmetic.lt_m (.bvar .here) (t.weakenBound N)) φ)
+noncomputable defₛ all_lt_m (t) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
+  .forallE N (.imp (Arithmetic.lt_m bₘ[.here] (t.weakenBound N)) φ)
 
-noncomputable def ex_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
-  .existsE N (.conj (Arithmetic.lt_m (.bvar .here) (t.weakenBound N)) φ)
+noncomputable defₛ ex_lt_m (t φ) : Formula σ Γ Δ :=
+  .existsE N (.conj (Arithmetic.lt_m bₘ[.here] (t.weakenBound N)) φ)
 
-theoremₛ all_image_m (t) (φ : Formula σ (N :: Γ) Δ) :
+theoremₛ all_image_m (t φ) :
     formula_m (all_lt_m t φ) = RCA0.all_lt_m (term_m t) (formula_m φ) := by
-  change Formula.forallE («σ» := Z2.signature_m) (bound := context_m Γ) (free := context_m Δ) N₂ (.imp (formula_m (Arithmetic.lt_m (.bvar .here) (t.weakenBound N))) (formula_m φ)) = _
+  change Formula.forallE («σ» := Z2.signature_m) (bound := context_m Γ) (free := context_m Δ) N₂ (.imp (formula_m (Arithmetic.lt_m bₘ[.here] (t.weakenBound N))) (formula_m φ)) = _
   rw [lt_image_m, term_weaken_bound_m]
   rfl
 
 theoremₛ ex_image_m (t φ) :
     formula_m (ex_lt_m t φ) = RCA0.ex_lt_m (term_m t) (formula_m φ) := by
-  change Formula.existsE («σ» := Z2.signature_m) (bound := context_m Γ) (free := context_m Δ) N₂ (.conj (formula_m (Arithmetic.lt_m (.bvar .here) (t.weakenBound N))) (formula_m φ)) = _
+  change Formula.existsE («σ» := Z2.signature_m) (bound := context_m Γ) (free := context_m Δ) N₂ (.conj (formula_m (Arithmetic.lt_m bₘ[.here] (t.weakenBound N))) (formula_m φ)) = _
   rw [lt_image_m, term_weaken_bound_m]
   rfl
 

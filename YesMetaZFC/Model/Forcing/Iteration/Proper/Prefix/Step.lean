@@ -25,12 +25,12 @@ theoremₛ row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
     (hNew : Row_cut_lower_d I β E S b D N σ q γ T q') :
     Row_cut_lower_d I α B R b D N τ p γ T q' := by
   have hq := hσK.1
-  have all := row_link_comp_l hZF L hαβ k l
+  haveₛ all := row_link_comp_l via []
   have hpre := hpq.comp_l hqq' hαβ
   intro r a v c hc hcp w t hw htr
   have hc' := hc
   obtain_dep ⟨hr, _, _, _, hrv, _, hτv⟩ := hc'
-  have hwF := (all.splice q' p c w hq' hpre hcp.1 hcp.2.2 hw).1
+  have hwF := (fillₛ all.splice via [hcp.1, hcp.2.2]).1
   obtain_dep ⟨t', ht', ht'r⟩ := j.restrict r hr
   have htF : M.mem t F := (htr.eq hZF.1 ht'r).symm ▸ ht'
   obtain_dep ⟨x, hx, hxw⟩ := l.restrict w hwF
@@ -38,7 +38,7 @@ theoremₛ row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
   have hcRow := h.rows c hcp.1
   have hxsp := row_splice_cut_l hZF.1 hαβ hcRow.graph hcRow.domain hxw.1 hqq'.2 hxw.2 hw
   have hxy := hOld r a v c hc hcp x y hxsp (hyt.comp_l htr hβγ)
-  obtain_dep ⟨_, hxq, hxc⟩ := k.splice q p c x hq hpq hcp.1 hcp.2.2 hxsp
+  obtain_dep ⟨_, hxq, hxc⟩ := fillₛ k.splice via [hcp.1, hcp.2.2]
   refine_balance [l.tail]
   intro d hdx
   have hdq : Below_d M E S E d q := ⟨hdx.1, hdx.2.1, by balance [h'.order.trans, hdx.1, hdx.2.2]⟩
@@ -60,10 +60,10 @@ theoremₛ row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
     ⟨hed.1, hed.2.1, h'.top e hed.1⟩
     ((rel_force_congr_l h'.order hZF (hn hν) hσ hτE (hn hsu) hvE hed.1 hed.2.1 hσu hτv').mp hστ')
   obtain_dep ⟨s', hs', hs's⟩ := j.restrict s hs
-  have hs't := j.mono s r s' t hs hr hs's htr hsr
+  haveₛ hs't := j.mono via [htr]
   refine ⟨e, hed, fun z hz => ?_⟩
-  have hz' := row_splice_overwrite_l hαβ hcRow hw hz
-  have hzF := (l.splice q' q e z hq' hqq' hed.1 heq.2.2 hz').1
-  exact L.trans z s' t hzF hs' htF (hNew s a' u e he heq z s' hz' hs's) hs't
+  haveₛ hz' := row_splice_overwrite_l via []
+  have hzF := (fillₛ l.splice via [hed.1, heq.2.2]).1
+  exact fillₛ L.trans via [hNew s a' u e he heq z s' hz' hs's]
 
 end YesMetaZFC.Model.Forcing.Internal

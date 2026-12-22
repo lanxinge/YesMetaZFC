@@ -44,9 +44,9 @@ theoremₛ curry_value_l (h : Two_step_d M B R z b A T W C S) (hA : Qval_d M B R
       Curry_val_d M hZF B R z C U Q D H x v ∧
       ∀ w, Curry_val_d M hZF B R z C U Q D H x w → w = v := by
   obtain_dep ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h x
-  obtain_dep ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := U) htN
-  obtain_dep ⟨v, hv⟩ := name_value_l (R := D) (z := Q) (U := H)
-    (curry_second_name_l O hZF hU h hx ht hA ha)
+  obtainₛ a from name_value_l (R := R) (z := z) (U := U) htN
+  obtainₛ v from name_value_l (R := D) (z := Q) (U := H)
+    (fillₛ curry_second_name_l via [])
   have hval : Curry_val_d M hZF B R z C U Q D H x v := ⟨t, a, ht, ha, hv⟩
   exact ⟨v, hval, fun w hw => curry_value_unique_l hZF hw hval⟩
 
@@ -77,7 +77,7 @@ theoremₛ two_step_valuation_l (h hA) :
   have total (x : {x // Name_d M C x}) : ∃ v : (N).Domain,
       Curry_val_d M hZF B R z C U Q D H x.1 v := by
     balance via [curry_value_l O hZF hU h hA x.2]
-  obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice total
+  obtainₛ e from Classical.axiomOfChoice total
   refine ⟨e, he, fun x w => (curry_value_mem_l O hZF hU L hH h (he x)).trans ?_⟩
   constructor
   · rintro ⟨a, c, hac, hc, ha⟩

@@ -29,10 +29,10 @@ theoremₛ omega_prefix_bound_l {ω E ℓ} (hw : M.IsOmega ω)
     fun n hn => (ff.2.2 n hn).imp fun v hv => ⟨(hR v).mpr ⟨n, hv.2⟩, hv.2⟩⟩
   have finite : Finite_d I ω R := ⟨m, hm, ordinal_image_bound_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
     (exists_inclusionInjection hZF I (source := m) (fun _ h => h)) fr
-    fun v hv => ((hR v).mp hv).imp fun n hn => ⟨ff.input_mem_of_pairMember hn, hn⟩⟩
-  obtain_dep ⟨v, _, lv⟩ := ff.2.2 ℓ succ.predecessor_mem
+    fun v hv => ((hR v).mp hv).imp fun n hn => ⟨by chaseₛ, hn⟩⟩
+  chaseₛ [ff, succ.predecessor_mem] at ℓ as ⟨v, _, lv⟩
   obtain_dep ⟨a, ha, max⟩ := finite_max_l I hZF hw (hw.isOrdinal (ZF.modelsKP hZF)) finite
-    (fun v hv => ((hR v).mp hv).elim fun _ h => ff.output_mem_of_pairMember h) ⟨v, (hR v).mpr ⟨ℓ, lv⟩⟩
+    (fun v hv => ((hR v).mp hv).elim fun _ h => by chaseₛ) ⟨v, (hR v).mpr ⟨ℓ, lv⟩⟩
   have haω := ((hR a).mp ha).elim fun _ h => ff.output_mem_of_pairMember h
   obtain_dep ⟨B, next, hB⟩ := hw.1.2 a haω
   refine ⟨B, hB, fun n v hn nv => ?_⟩
@@ -54,10 +54,10 @@ theoremₛ omega_first_crossing_l {ω E i} (hw)
     intro no
     apply omega_not_le_finite_l I hZF hw i hi
     refine ⟨E, ⟨f.1.1, f.1.2.1, fun n hn => ?_⟩, f.2⟩
-    obtain_dep ⟨v, _, nv⟩ := f.1.2.2 n hn
+    chaseₛ [f] at n as ⟨v, _, nv⟩
     exact ⟨v, Classical.byContradiction fun hv => no ⟨n, v, hn, nv, hv⟩, nv⟩
   let ρ : Env M 3 := ⟨fun j => [ω, E, i].get j, fun _ => ω⟩
-  let φ : UnarySchema 3 := { code := closedₛ fc_cross_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ set! (n ω E i) ⟪⌜fc_cross_m⌝ₚ(ω, E, i, n)⟫ }
   have sat n : φ.denote ρ n ↔ Fc_cross_d ω E i n := readₛ fc_cross_sat_l hZF.1 ..
   obtain_dep ⟨n, v, hn, nv, hv⟩ := hit
   obtain_dep ⟨m, _, hm, first⟩ := ordinal_min_l hZF φ ρ

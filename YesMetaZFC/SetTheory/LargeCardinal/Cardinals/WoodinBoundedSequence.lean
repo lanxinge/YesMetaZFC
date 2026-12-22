@@ -34,7 +34,7 @@ theoremₛ wd_bounded_sequence_l (Z : M.Models ZF) {ω a Λ}
   obtain_dep ⟨κ,hκ,aκ,wκ⟩ := cof a ha
   obtain_dep ⟨A,fn,start,step⟩ := ZFC.iterate_l I Z hw hf ((read κ).mpr ⟨hκ,wκ⟩)
   obtain_dep ⟨o,ho,_⟩ := hw.1.1
-  have val i y (e : M.PairMember I i y A) := (read y).mp (fn.output_mem_of_pairMember e)
+  have val i y (e : M.PairMember I i y A) := (read y).mp (by chaseₛ)
   let rel : BinarySchema 0 := { code := .mem 1 0 }
   have inc := ZF.rel_chain_l I Z rel ρ hw fn
     (fun x y z _ _ hz xy yz => (hΛ.mem ((read z).mp hz).1).transitive y yz x xy)

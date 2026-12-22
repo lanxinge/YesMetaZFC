@@ -21,7 +21,7 @@ theoremₛ Il_numeric_rows_d.carrier_l {ω α T Q G z E N c X R C}
   subst b
   obtain_dep ⟨ey,es⟩ := smdl_unique_l I row.new_model dst
   subst Y' S'
-  obtain_dep ⟨atRoot,small⟩ := rows.bounds i p a A V d Y S π row.archive row.old_entry row.old_model row.code dst
+  obtain_dep ⟨atRoot,small⟩ := fillₛ rows.bounds .. row.archive row.old_entry row.old_model row.code dst
   by_cases eq : i = z
   · have ec := diag.model_function.2 z a c (eq ▸ row.old_entry) root
     chaseₛ
@@ -53,14 +53,14 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
   have size := il_input_rows_countable_l ZC hw diag linear zα empty root src κX JX kx steps limits sizeα sizeX
   obtain_dep ⟨E,N,rows⟩ := il_history_numeric_rows_l ZC (z := z) hw diag size
   let recode := rows.toIl_recode_rows_d
-  obtain_dep ⟨K,arrows⟩ := il_history_recode_arrows_l ZC hw diag recode
+  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
   have new := il_recode_diagram_l Z hw diag recode arrows
   obtain_dep ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root
   subst m
   obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A' R'
-  have id := (rows.bounds z q c X R e X' R'' σ base.archive root src base.code base.new_model).1 rfl
+  have id := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
   obtain_dep ⟨e',fix⟩ := id
   subst e
   obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
@@ -71,7 +71,7 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
   have TV := v_relation_mem_l I rank lim aV (fun p hp => by
     obtain_dep ⟨k,l,code⟩ := diag.order.relation p hp
     have h := diag.order.bound k l ⟨p,code,hp⟩
-    exact ⟨k,h.1,l,h.2,code⟩)
+    balance [h.1, h.2])
   have NV := rows.model_rank_l Z diag root lim rank wV aV cV
   obtain_dep ⟨F,FV,cut⟩ := v_relation_cover_l I rank lim CV
   obtain_dep ⟨A,AV,ta,fa⟩ := v_joint_bound_l I rank TV FV
@@ -83,15 +83,15 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,pair,rt⟩
     obtain_dep ⟨a,P,R,ia,mi⟩ := new.model_l Z iα
     obtain_dep ⟨b,Q',S,jb,mj⟩ := new.model_l Z jα
-    have e := new.elementary i j l a P R b Q' S ⟨r,pair,rl⟩ ia jb mi mj
+    haveₛ e := new.elementary .. ⟨r,pair,rl⟩ ia jb mi mj
     have lF := cut l fun q hq => by
       obtain_dep ⟨x,y,xy⟩ := e.1.1.1.1 q hq
       have xy' : Rd_entry_d x y l := ⟨q,xy,hq⟩
-      exact ⟨x,cap ia mi x (e.1.1.input_mem_of_pairMember xy'),y,
-        cap jb mj y (e.1.1.output_mem_of_pairMember xy'),xy⟩
+      exact ⟨x,cap ia mi x (by chaseₛ),y,
+        cap jb mj y (by chaseₛ),xy⟩
     exact ⟨r,ta r rt,l,fa l lF,code⟩)
   obtainₛ P, pow := ⟪𝒫(C)⟫
-  obtain_dep ⟨L,LV,αL,pL⟩ := v_joint_bound_l I rank aV (v_power_mem_l I rank lim CV pow)
+  obtain_dep ⟨L,LV,αL,pL⟩ := v_joint_bound_l I rank aV (fillₛ v_power_mem_l via [])
   have HV := v_relation_mem_l I rank lim LV (fun p hp => by
     obtain_dep ⟨i,u,code⟩ := steps'.1.1 p hp
     obtain_dep ⟨iα,k,q,e,π,g,s,kq,qcode,ig,read⟩ := hread i u ⟨p,code,hp⟩
@@ -103,9 +103,9 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
     subst π
     have uP := (pow u).mpr (fun x hx => by
       obtain_dep ⟨y,_,yx⟩ := (read x).mp hx
-      exact cap node.new_entry node.new_model x (node.bij.1.1.output_mem_of_pairMember yx))
+      exact cap node.new_entry node.new_model x (by chaseₛ [node.bij.1.1]))
     exact ⟨i,αL i iα,u,pL u uP,code⟩)
-  exact_pack ⟨E,N,K,H',C,rows,arrows,new,root',steps',limits',TV,NV,KV,HV,CV,fun _ _ _ _ => cap⟩
+  balance via []
 
 /-- 旧坏窗口使用同一数值历史，并将指定的下降列沿末行同构搬运。 -/
 theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
@@ -127,7 +127,7 @@ theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
   subst m
   obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A' R'
-  obtain_dep ⟨e',fix⟩ := (rows.bounds z q c X R e X' R'' σ base.archive root src base.code base.new_model).1 rfl
+  obtain_dep ⟨e',fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
   subst e
   have iα := (diag.order.bound z i (diag.map_bound_l Z ij)).2
   obtain_dep ⟨m,A',R',p,d',Y',S',π,row⟩ := recode.node_l Z diag iα
@@ -135,11 +135,11 @@ theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
   subst m
   obtain_dep ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
   subst A' R'
-  have old := diag.elementary z i j c X R d Y S ij root id src dst
-  obtain_dep ⟨b',bY,bb⟩ := row.bij.1.1.2.2 b (old.1.1.output_mem_of_pairMember ab)
+  haveₛ old := diag.elementary via []
+  chaseₛ [row.bij] at b as ⟨b',bY,bb⟩
   obtain_dep ⟨j',ij'⟩ := arrows.image_edge_l Z diag.map_domain ij
-  have jtest := arrows.read z i j q p c d' σ π j' ij base.archive row.archive base.code row.code ij'
-  have ab' := (jtest.2 a b').mpr ⟨a,b,fix a (old.1.1.input_mem_of_pairMember ab),ab,bb⟩
+  haveₛ jtest := arrows.read via [base.archive, row.archive, base.code, row.code]
+  have ab' := (jtest.2 a b').mpr ⟨a,b,fix a (by chaseₛ),ab,bb⟩
   obtainₛ f', fn, read := ⟪π ∘ f⟫ via (fn0_function_l kp bad.1), row.bij.1.1
   have descent : Il_descent0_d ω Y' S' b' f' := by
     refine ⟨fn0_of_function_l kp fn,?_,?_⟩
@@ -156,7 +156,7 @@ theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
     obtain_dep ⟨n,x,px⟩ := fn.1.1 p hp
     have entry : Rd_entry_d n x f' := ⟨p,px,hp⟩
     exact ⟨n,ww n (fn.input_mem_of_pairMember entry),x,
-      cw x (cap i d' Y' S' row.new_entry row.new_model x (fn.output_mem_of_pairMember entry)),px⟩)
+      cw x (cap i d' Y' S' row.new_entry row.new_model x (by chaseₛ)),px⟩)
   exact_pack ⟨N,K,H',d',Y',S',j',b',f',new,root',steps',limits',row.new_entry,row.new_model,ij',ab',descent,
     TV,NV,KV,HV,by balance [v_transitive_l, cap, row.new_entry, row.new_model] ,fV⟩
 

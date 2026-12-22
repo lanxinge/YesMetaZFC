@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.control_card_l {ω X R μ K η C}
-    (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+    (context : Tg_context_d I ω X R η C) (source : Ep_source_d I ω μ K X R)
     (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 19)
     (valid : Formula.satisfies ρ tg_control0_m) (hw : (ρ.bound 0).val = ω) :
     Sc_inaccessible_d ω X (ρ.bound 5).val := by

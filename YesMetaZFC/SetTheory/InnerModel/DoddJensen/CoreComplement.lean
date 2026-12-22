@@ -29,7 +29,7 @@ theoremₛ Dj_small_d.complements_l {d} {T}
   have size := dj_small_core_l Z hw (a := a) (d := d) sm
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have im := dj_core_inner_l Z ω
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   obtainₛ P, pow := ⟪𝒫(d)⟫ via W
@@ -44,7 +44,7 @@ theoremₛ Dj_small_d.complements_l {d} {T}
   obtainₛ B, ran := ⟪ranₛ(f)⟫ via W, fn
   obtainₛ S, un := ⟪a ∪ B⟫ via l
   have bsize := ZF.range_size_l J W card.1 size fn ran
-  have small := ZF.infinite_union_two_l J W wo inf size bsize un
+  haveₛ small := ZF.infinite_union_two_l via [W, size]
   refine ⟨S.val, dj_core_small_l Z hw (a := S) (d := d) small, fun x xt =>
     (un ⟨x, sm.1.transitive_l Z xt⟩).mpr (.inl xt), ?_⟩
   intro x xt y diff
@@ -70,7 +70,7 @@ theoremₛ Dj_stage_d.power_small_l .. {T P}
   obtain ⟨xd, xy⟩ := pow x xp
   obtain_dep ⟨y, yy, diff⟩ := (ja_value_closed_l K oa ly).1.exists_l k .diff s.index xy s.index
   rcases s.ultra.decides x y xy xd yy diff with pos | neg
-  · exact ts x (vt x pos)
+  · balance [ts]
   · refine comp y (vt y neg) x fun i => ⟨fun ix => ⟨xd i ix, fun iy => ((diff i).mp iy).2 ix⟩, ?_⟩
     exact fun h => Classical.byContradiction fun no => h.2 ((diff i).mpr ⟨h.1, no⟩)
 

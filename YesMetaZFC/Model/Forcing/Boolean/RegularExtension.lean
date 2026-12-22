@@ -58,8 +58,8 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
     ⟨q,q,(graph q q).mpr ⟨cone.2.1 p q (generic.proper p hp).1 hq pC,hq.2.1,rfl⟩,O.refl q hq.1⟩
   have left := inc.dense_ground_l hZF OC O
     (fun q r s qr qs => ((graph q r).mp qr).2.2.trans ((graph q s).mp qs).2.2.symm) generic hp dense
-  obtain_dep ⟨J,fn,principal⟩ := rpr_graph_l hZF O cone family
-  have OL := cond_order_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) target
+  obtain_dep ⟨J,fn,principal⟩ := fillₛ rpr_graph_l via []
+  haveₛ OL := cond_order_l .. target
   have map : Dmap_d C R z L V d J := by
     refine_pack ⟨fun q hq _ => (fn.2.2 q hq).imp fun X hX => hX.2,?_,fn.1.2,?_,?_,?_⟩
     · intro q X qX
@@ -76,7 +76,7 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
         apply Classical.byContradiction
         intro no
         exact hZ.2.1 (hZF.1.eq_of_same_members Z d (fun t => ⟨fun ht => (no ⟨t,ht⟩).elim,fun ht => (empty t ht).elim⟩))
-      obtain_dep ⟨t,ht⟩ := nonempty
+      obtainₛ t from nonempty
       have tx := (order Z X hZ.1 (fn.output_mem_of_pairMember qX)).mp hZ.2.2 t ht
       have ty := (order Z Y hZ.1 (fn.output_mem_of_pairMember rY)).mp ZY t ht
       have ht' := ((family Z).mp hZ.1).1.1 t ht
@@ -93,7 +93,7 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
         exact nz (hZF.1.eq_of_same_members X d (fun q => ⟨fun hq => (no ⟨q,hq⟩).elim,fun hq => (empty q hq).elim⟩))
       obtain_dep ⟨q,qx⟩ := nonempty
       have qc := ((family X).mp hx).2 q qx
-      obtain_dep ⟨Y,hy,qY⟩ := fn.2.2 q qc
+      chaseₛ [fn] at q as ⟨Y,hy,qY⟩
       exact ⟨q,Y,qY,(order Y X hy hx).mpr (((principal q Y).mp qY).2.2.2 X ((family X).mp hx).1 qx)⟩
   have large := ropen_local_generic_l hZF O family order empty cone generic ⟨p,hp,pC⟩
   have same : Pull_generic_d M F G = Pull_generic_d M J (fun X => M.mem X L ∧ ∃ q, G q ∧ M.mem q X) := by
@@ -103,7 +103,7 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
     · rintro ⟨r,qr,hr⟩
       obtain_dep ⟨hq,_,eq⟩ := (graph q r).mp qr
       subst r
-      obtain_dep ⟨X,hx,qX⟩ := fn.2.2 q hq
+      chaseₛ [fn] at q as ⟨X,hx,qX⟩
       exact_pack ⟨X,qX,hx,q,hr,((principal q X).mp qX).2.2.1⟩
     · rintro ⟨X,qX,_,hitX⟩
       obtain_dep ⟨hq,pr⟩ := (principal q X).mp qX

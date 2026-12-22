@@ -48,7 +48,7 @@ theoremₛ nr_tree_l {ω X Q T A F₀ A₀ de df} (hw : M.IsOmega ω)
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
   obtain_dep ⟨n,hn,fq'⟩ := (space q').mp hq'
   obtain_dep ⟨x',h',t',z',s',u',v',w',cols'⟩ := letters.columns_l hZF fq'
-  obtain_dep ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF letters fq'
+  obtain_dep ⟨_,_,fs',_,_,_⟩ := fillₛ cols'.functions_l via []
   obtain_dep ⟨xx,ss,uu,vv,ww⟩ := cols'.mono_l hZF cols sub
   obtain_dep ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF fe fs'
   obtain_dep ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF ff fs'

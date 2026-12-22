@@ -34,9 +34,9 @@ theoremₛ Co_row_d.image_l {ω c X R κ J P d Y S f}
     (hw : M.IsOmega ω) (src)
     (trans : M.TransitiveSet Y) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y f) :
     ∃ a B C, Rd_entry_d κ a f ∧ Rd_entry_d J B f ∧ Rd_entry_d P C f ∧ Co_row_d Z ω d Y S a B C := by
-  obtain_dep ⟨a,aY,ka⟩ := map.1.1.2.2 κ src.kappa_mem
-  obtain_dep ⟨B,BY,jb⟩ := map.1.1.2.2 J src.ideal_mem
-  obtain_dep ⟨C,CY,pc⟩ := map.1.1.2.2 P src.power_mem
+  chaseₛ [map.1, src.kappa_mem] at κ as ⟨a,aY,ka⟩
+  chaseₛ [map.1, src.ideal_mem] at J as ⟨B,BY,jb⟩
+  chaseₛ [map.1, src.power_mem] at P as ⟨C,CY,pc⟩
   have kp := map.native_models_l Z hw src.model.1 dst.1 src.kp
   have bound : Id_bounded_d a B := by
     transferₛ from src.bounded via map using [src]

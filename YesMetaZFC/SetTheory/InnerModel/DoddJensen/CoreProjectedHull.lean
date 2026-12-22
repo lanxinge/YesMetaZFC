@@ -26,7 +26,7 @@ theoremₛ Dj_projected_d.elementary_l {a c r}
     ∃ b R, Ssub_d I d b V S Y R ∧ Selem_d I ω d b := by
   obtain_dep ⟨te,th,_,_,_,_,left,right,map⟩ := h
   obtain_dep ⟨u,T,mid,up⟩ := code.elementary
-  obtain_dep ⟨g,res,low⟩ := truth.restrict_l Z hw te th left right map au src mid
+  obtain_dep ⟨g,res,low⟩ := fillₛ truth.restrict_l via []
   obtain_dep ⟨m,elem,comp⟩ := smap_comp_l I Z low up
   apply elem.range_l I Z hw src.1 model.1
   intro z
@@ -35,7 +35,7 @@ theoremₛ Dj_projected_d.elementary_l {a c r}
   · rintro ⟨zx,x,y,zx',yx⟩
     have xu := code.inverse.1.1.input_mem_of_pairMember ((code.entry_l Z).mpr ⟨zx,zx'⟩)
     have ya := (map.member_l I Z hw left right yx au).mpr xu
-    exact ⟨y,(comp y z).mpr ⟨ya,x,(res.2 y x).mpr ⟨ya,yx⟩,(code.entry_l Z).mpr ⟨zx,zx'⟩⟩⟩
+    balance [res.2, code.entry_l]
   · rintro ⟨y,yz⟩
     obtain_dep ⟨_,x,yx,xz⟩ := (comp y z).mp yz
     obtain ⟨zx,cx⟩ := (code.entry_l Z).mp xz
@@ -49,8 +49,7 @@ theoremₛ dj_projected_fix_l (tv : M.TransitiveSet ν)
   obtain_dep ⟨x,zx⟩ := mc_value_exists_l L X z
   exact (mc_fixed_transitive_l L tv sub yv zx).symm ▸ zx
 
-theoremₛ Dj_projected_d.base_l (tv : M.TransitiveSet ν)
-    (sub : M.MemberSubset ν X) (vx : M.mem ν X)
+theoremₛ Dj_projected_d.base_l (tv sub) (vx : M.mem ν X)
     (kn : Rd_entry_d κ ν q) (fix : ∀ u, M.mem u κ → Rd_entry_d u u q) :
     M.mem ν Y ∧ M.MemberSubset κ Y ∧ ∀ z, M.mem z Y → M.mem z ν → M.mem z κ := by
   obtain_dep ⟨te,_,_,_,_,_,src,dst,map⟩ := h
@@ -65,12 +64,11 @@ theoremₛ Dj_projected_d.base_l (tv : M.TransitiveSet ν)
   obtain_dep ⟨_,a,y,za,ya⟩ := (p z).mp zy
   obtain rfl := mc_value_unique_l L (dj_projected_fix_l Z tv sub zn) za
   have yk := (map.member_l I Z hw src dst ya kn).mpr zn
-  exact map.1.1.1.2 y y z (fix y yk) ya ▸ yk
+  balance [map.1.1.1.2]
 
 omit h in
-theoremₛ Dj_projected_d.relation_l (tv : M.TransitiveSet V) (model : Smem_d I d V S)
-    (code : Dj_hull_code_d k ω X V d U f j) (vn : M.TransitiveSet ν)
-    (sub : M.MemberSubset ν X) (vx : M.mem ν X)
+theoremₛ Dj_projected_d.relation_l (tv : M.TransitiveSet V) (model code) (vn : M.TransitiveSet ν)
+    (sub vx)
     (zy : M.mem z Y) (rel : M.IsSetRelationOn I z ν) : ∃ x, Rd_entry_d x z q := by
   obtain_dep ⟨zx,u,x,zu,xu⟩ := (p z).mp zy
   have uz := (code.entry_l Z).mpr ⟨zx,zu⟩
@@ -80,9 +78,8 @@ theoremₛ Dj_projected_d.relation_l (tv : M.TransitiveSet V) (model : Smem_d I 
   obtain_dep ⟨b,nb⟩ := mc_value_exists_l L X ν
   have eq := mc_fixed_subset_l L vn sub (fun _ h => h) nb
   subst b
-  have zz := map.relation_preimage_l Z hw code.trans tv src model
-    ((code.entry_l Z).mpr ⟨vx,nb⟩) point uz rel
-  exact ⟨x,zz ▸ xu⟩
+  haveₛ zz := map.relation_preimage_l via [code.trans, (code.entry_l Z).mpr ⟨vx,nb⟩]
+  balance via []
 
 omit p in
 theoremₛ Dj_embedding_d.matrix_l (kn : Rd_entry_d κ ν q)
@@ -100,9 +97,8 @@ theoremₛ Dj_embedding_d.matrix_l (kn : Rd_entry_d κ ν q)
     obtain_dep ⟨i,l,_,_,tag,ix,ly⟩ := map.kpair_preimage_l Z hw te th src dst uv pair
     have ik := (map.member_l I Z hw src dst ix kn).mpr xn
     have lk := (map.member_l I Z hw src dst ly kn).mpr yn
-    have uu := map.fixed_pair_l Z hw te th src dst (map.1.1.input_mem_of_pairMember uv) tag
-      (fix i ik) (fix l lk)
-    exact ⟨map.1.1.1.2 _ _ _ uv uu ▸ vs,i,ik,l,lk,tag⟩
+    haveₛ uu := map.fixed_pair_l via [map.1.1.input_mem_of_pairMember uv, fix i ik, fix l lk]
+    chaseₛ
   · rintro ⟨us,x,xk,y,yk,tag⟩
     obtain_dep ⟨v,pair,vr⟩ := (map.entry_l Z hw te th src dst (fix x xk) (fix y yk) rs).mpr
       ⟨u,tag,us⟩

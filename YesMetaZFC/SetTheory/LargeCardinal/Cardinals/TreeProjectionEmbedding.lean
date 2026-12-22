@@ -20,7 +20,7 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
   obtain_dep ⟨q,fq,branch,proj⟩ := p
   have nat := map.natural_l Z hw tx ty src dst wX
   obtainₛ f, cut := ⟪j ↾ A⟫ using I
-  have typed := cut.isSetFunctionFromTo map.1.1 (tx A (map.1.1.input_mem_of_pairMember aa))
+  have typed := cut.isSetFunctionFromTo map.1.1 (tx A (by chaseₛ))
   have into {u v} (uv : Rd_entry_d u v f) : M.mem v A' := by
     obtain_dep ⟨ha,h⟩ := (cut.2 u v).mp uv
     exact (map.member_l I Z hw src dst h aa).mp ha
@@ -31,7 +31,7 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
   · refine_balance [Iff.mpr, tree_branch_l]
     intro n hn
     obtain_dep ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
-    obtain_dep ⟨t,_,st⟩ := map.1.1.2.2 s (tx T (map.1.1.input_mem_of_pairMember tt) s hs)
+    chaseₛ [map.1, (tx T (map.1.1.input_mem_of_pairMember tt) s hs)] at s as ⟨t,_,st⟩
     have small := hw.transitive (ZF.modelsKP Z) n hn
     have fs := rs.isSetFunctionFromTo fq small
     have ft := fn0_function_l (ZF.modelsKP Z) ((map.function_l Z hw tx ty src dst (nat n hn) aa st).mp
@@ -40,9 +40,9 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
     intro p hp
     obtain_dep ⟨i,v,code⟩ := ft.1.1 p hp
     have iv : Rd_entry_d i v t := ⟨p,code,hp⟩
-    have hi := ft.input_mem_of_pairMember iv
-    obtain_dep ⟨u,hu,iu⟩ := fs.2.2 i hi
-    obtain_dep ⟨v',_,uv'⟩ := fn.2.2 u hu
+    chaseₛ as hi : M.mem i n
+    chaseₛ [fs] at i as ⟨u,hu,iu⟩
+    chaseₛ [fn] at u as ⟨v',_,uv'⟩
     have iv' := (map.entry_l Z hw tx ty src dst (nat i (small i hi)) ((cut.2 u v').mp uv').2 st).mp iu
     have eq := ft.1.2 i v' v iv' iv
     obtain_dep ⟨p',code',hp'⟩ := (rec.2 i v).mpr ⟨u,((rs.2 i u).mp iu).2,eq ▸ uv'⟩
@@ -50,18 +50,18 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
   · intro i a
     have push {a} (ia : Rd_entry_d i a x) : ∃ v b, Rd_entry_d i v q' ∧ KPair_d M v a b := by
       obtain_dep ⟨u,b,iu,pair⟩ := (proj.2 i a).mp ia
-      have ua := fq.output_mem_of_pairMember iu
-      have uX := tx A (map.1.1.input_mem_of_pairMember aa) u ua
+      chaseₛ as ua : M.mem u A
+      have uX := tx A (by chaseₛ) u ua
       have bX : M.mem b X := by
         obtain_dep ⟨_,t,_,tb,ht⟩ := pair
         exact tx t (tx u uX t ((ht t).mpr (.inr rfl))) b ((tb b).mpr (.inr rfl))
-      obtain_dep ⟨b',_,bb⟩ := map.1.1.2.2 b bX
-      obtain_dep ⟨v,_,uv⟩ := fn.2.2 u ua
+      chaseₛ [map.1] at b as ⟨b',_,bb⟩
+      chaseₛ [fn] at u as ⟨v,_,uv⟩
       exact ⟨v,b',(rec.2 i v).mpr ⟨u,iu,uv⟩,
-        (map.kpair_l Z hw tx ty src dst ((cut.2 u v).mp uv).2 (nat a (proj.1.output_mem_of_pairMember ia)) bb).mp pair⟩
+        (map.kpair_l Z hw tx ty src dst ((cut.2 u v).mp uv).2 (nat a (by chaseₛ [proj.1])) bb).mp pair⟩
     refine ⟨push,?_⟩
     rintro ⟨v,b,iv,pair⟩
-    obtain_dep ⟨a',_,ia'⟩ := proj.1.2.2 i (fq'.input_mem_of_pairMember iv)
+    chaseₛ [proj.1] at i as ⟨a',_,ia'⟩
     obtain_dep ⟨v',b',iv',pair'⟩ := push ia'
     have eq := fq'.1.2 i v' v iv' iv
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
@@ -120,18 +120,18 @@ theoremₛ Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}
   let K := kp_pair_l (ZF.modelsKP ZL)
   let J := kp_pair_l (ZF.modelsKP ZN)
   have wX : M.mem ω X := weq ▸ w.property
-  have wj := map.omega_l I Z hw tx ty src dst wX
+  haveₛ wj := map.omega_l via []
   have w' : (e w).val = ω := map.1.1.1.2 ω _ ω (weq ▸ read w) wj
   have nat := map.natural_l Z hw tx ty src dst wX
   have fx' := fn0_function_l (ZF.modelsKP Z) fx
   have xj := map.fixed_function_l Z hw tx ty src dst wj nat wX x.property fx
-    (fun _ _ h => nat _ (fx'.output_mem_of_pairMember h))
+    (fun _ _ h => nat _ (by chaseₛ))
   have ex := map.1.1.1.2 x.val _ _ (read x) xj
   have right := (chart.map_l ZL ZN el).external_l Z dst ty C' (w'.symm ▸ hw)
   have left := chart.external_l Z src tx C (weq.symm ▸ hw)
   have elem : Tp_projection_d K w w A F T x ↔ Tp_projection_d J (e w) (e w) (e A) (e F) (e T) (e x) := by
     transferₛ via el
   have h₀ := left.2 x (weq.symm ▸ fx)
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

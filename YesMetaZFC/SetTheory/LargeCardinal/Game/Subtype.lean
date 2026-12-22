@@ -44,7 +44,7 @@ noncomputable def tg_reply_compare0_m : Formula 1 54 := tg_reply_compare0_fields
   tg_reply_compare0_fields_m_freeClosed _ (fun _ => rfl)
 
 /-- 四个基底坐标相同，就能在完整回答中同时核验根、界和高度三条查询。 -/
-theoremₛ tg_reply_compare_l {ρ : Env M 54} {ψ : Env M 7}
+theoremₛ tg_reply_compare_l {ρ} {ψ}
     (compare : Formula.satisfies ρ tg_reply_compare0_m) (base : Formula.satisfies ψ tg_reply_base0_m)
     (h₀ : ψ.bound 0 = ρ.bound 16) (h₁ : ψ.bound 1 = ρ.bound 17)
     (h₂ : ψ.bound 2 = ρ.bound 23) (h₃ : ψ.bound 3 = ρ.bound 24) :
@@ -82,8 +82,8 @@ theoremₛ tg_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Dom
   intro r b h base
   have hw := (tt_constants_finite_l hZF hω language.finite language.limit language.rank language.constants).1
   obtain_dep ⟨root, bound, height⟩ := base.scope_l I (ZF.modelsKP hZF) real.pool hw
-  obtain_dep ⟨S, _, rS⟩ := real.tuple.2.1 (p 17) language.root_slot
-  obtain_dep ⟨α, _, rα⟩ := real.tuple.2.1 (p 23) language.last_slot
+  chaseₛ [real.tuple, language.root_slot] at (p 17) as ⟨S, _, rS⟩
+  chaseₛ [real.tuple, language.last_slot] at (p 23) as ⟨α, _, rα⟩
   have trans := v_transitive_l I rank
   exact ⟨(root.2 _ _ _ _ _ _ S model trans real rS).mpr
       ((language.root.2 _ _ _ _ _ _ S model trans real rS).mp hr),
@@ -206,10 +206,10 @@ private theoremₛ tg_rel_body_l {n d} (φ : {p : Formula 1 (n+1) // p.FreeClose
   rr_truth_sat_l I ρ φ.val φ.property X R v
 
 private theoremₛ tg_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
-  simp -implicitDefEqProofs
+  closedₛ
 
 private theoremₛ tg_finite_closed_l : (fs_read_m (.bound 1) (.newest : Term 2)).FreeClosed := by
-  simp -implicitDefEqProofs
+  closedₛ
 
 attribute [local simp] tg_context_closed_l tg_limit_closed_l tg_finite_closed_l
 
@@ -225,7 +225,7 @@ end
 @[simp] theoremₛ tg_context_data_closed_l {d} (ω X R η C : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hη : η.freeSupport = []) (hC : C.freeSupport = []) : (tg_context_data_m ω X R η C).FreeClosed := by
-  simp -implicitDefEqProofs [hw, hX, hR, hη, hC]
+  closedₛ [hw, hX, hR, hη, hC]
 
 theoremₛ tg_context_data_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env M d) (ω X R η C) :
     Formula.satisfies ρ (tg_context_data_m ω X R η C) ↔
@@ -248,7 +248,7 @@ theoremₛ finite_l (nx) (ext : Extensional (smdl_structure_l I (R := R) nx)) :
   let v : Fin 2 → N.Domain := fun i => ⟨(Fin.cases C (fun _ => ω) : Fin 2 → M.Domain) i,
     Fin.cases h.member (fun _ => h.omega_mem) i⟩
   exact (fs_read_sat_l ext (⟨v, fun _ => v 0⟩ : Env N 2) (.bound 1) .newest).mp
-    ((rr_truth_native_l I nx _ (by simp -implicitDefEqProofs) v).mp h.finite)
+    ((rr_truth_native_l I nx _ (by closedₛ) v).mp h.finite)
 
 theoremₛ kernel_l (nx)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -258,7 +258,7 @@ theoremₛ kernel_l (nx)
   let v : Fin 2 → N.Domain := fun i => ⟨(Fin.cases C (fun _ => ω) : Fin 2 → M.Domain) i,
     Fin.cases h.member (fun _ => h.omega_mem) i⟩
   have valid := (rr_truth_native_l I nx (fs_read_m (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) v).mp h.finite
+    (by closedₛ) v).mp h.finite
   simp only [fs_read_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff] at valid
   balance [tg_kernel_relation_l, valid.1, h.kernel]
 
@@ -269,17 +269,17 @@ theoremₛ omega_l (code : ∃ c, Smem_d I c X R) : M.mem ω C := by
   have edge : M.PairMember I ω C R := by
     simp only [fs_read_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
     exact valid.2.1
-  exact ((model.2 ω C).mp edge).2.2
+  balance [model.2]
 
 theoremₛ rank_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code) : Vr_d X η C := by
   obtain_dep ⟨c, model⟩ := code
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, h.omega_mem⟩⟩
   let ρ : Env (rt_model_l X nx) 2 :=
     ⟨fun i => ⟨(Fin.cases C (fun _ => η) : Fin 2 → M.Domain) i,
-      Fin.cases h.member (fun _ => h.height) i⟩, fun _ => ⟨ω, h.omega_mem⟩⟩
+      by revert i; rowₛ [h.member, h.height]⟩, fun _ => ⟨ω, h.omega_mem⟩⟩
   obtain_dep ⟨m, valid⟩ := h.rank
   have truth := (smem_formula_l I model nx _ ρ).mpr
-    ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
+    ((Formula.closed_env_l _ (by closedₛ)
       (funext fun i => Subtype.ext rfl)).mp valid)
   balance [Iff.mp, vr_sat_l]
 
@@ -289,7 +289,7 @@ theoremₛ limit_l (hKP trans code) : M.IsLimitOrdinal η := by
   let a : (rt_model_l X nx).Domain := ⟨η, h.height⟩
   obtain_dep ⟨m, valid⟩ := h.limit
   have truth := (smem_formula_l I model nx _ (⟨fun _ => a, fun _ => a⟩ : Env (rt_model_l X nx) 1)).mpr
-    ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
+    ((Formula.closed_env_l _ (by closedₛ)
       (funext fun i => Subtype.ext rfl)).mp valid)
   balance [Iff.mp, rt_limit_l, ((Formula.satisfies_isLimitOrdinal_iff ..).mp truth)]
 
@@ -308,12 +308,12 @@ theoremₛ of_mem_l (hKP) {c} (trans) (model : Smem_d I c X R)
     (finite : Fs_read_d ω C)
     (kernel : Formula.satisfies ((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push C) tg_context_m) :
     Tg_context_d I ω X R η C := by
-  obtain_dep ⟨hr,hl,hf⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
+  obtain_dep ⟨hr,hl,hf⟩ := fillₛ ir_context_data_l via []
   refine ⟨hr,hl,hf,?_⟩
   exact (rr_truth_mem_l I trans model tg_context_m tg_context_delta_l (fun _ => C)).mpr
     ⟨fun _ => hC, (Formula.closed_env_l tg_context_m tg_context_closed_l
       (ρ := ((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push C))
-      (η := ⟨fun _ => C, fun _ => C⟩) (funext (Fin.cases rfl (fun i => Fin.elim0 i)))).mp kernel⟩
+      (η := ⟨fun _ => C, fun _ => C⟩) (by rowₛ)).mp kernel⟩
 
 end Tg_context_d
 
@@ -322,7 +322,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已有真实源的字面读取；原关系上下文本身没有源闭性前提。 -/
 theoremₛ Tg_context_d.read_l {ω κ K X R η C} (h : Tg_context_d I ω X R η C)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) :
+    (source : Ep_source_d I ω κ K X R) :
     Fs_read_d ω C ∧ Formula.satisfies
       (⟨Fin.elim0, fun _ => ⟨ω, h.omega_l source.code⟩⟩ :
         Env (rt_model_l C ⟨⟨ω, h.omega_l source.code⟩⟩) 0) tg_kernel_m := by
@@ -335,12 +335,12 @@ theoremₛ Tg_context_d.map_l {Ω ω ω' X R c Y S d j η C} (h)
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (hj : Smap_d I Ω c d X Y j) (hw : Rd_entry_d ω ω' j) :
     ∃ η' C', Rd_entry_d η η' j ∧ Rd_entry_d C C' j ∧ Tg_context_d I ω' Y S η' C' := by
-  obtain_dep ⟨η', _, hη⟩ := hj.1.1.2.2 η h.height
-  obtain_dep ⟨C', _, hC⟩ := hj.1.1.2.2 C h.member
+  chaseₛ [hj.1, h.height] at η as ⟨η', _, hη⟩
+  chaseₛ [hj.1, h.member] at C as ⟨C', _, hC⟩
   exact_pack ⟨η', C', hη, hC,
-    h.rank.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hη)),
-    h.limit.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (fun _ => hη),
-    h.finite.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hw)),
+    h.rank.map_l I hZF hΩ mx my hj (by closedₛ) (by rowₛ),
+    h.limit.map_l I hZF hΩ mx my hj (by closedₛ) (fun _ => hη),
+    h.finite.map_l I hZF hΩ mx my hj (by closedₛ) (by rowₛ),
     h.kernel.map_l I hZF hΩ mx my hj tg_context_closed_l (fun _ => hC)⟩
 
 /-- 原后继规则覆盖当前结构的全部新参数。 -/
@@ -454,7 +454,7 @@ private theoremₛ tg_language_scope_l (hKP : M.Models KP) {ω η C L U}
     (vr_sat_l hKP fs.transitive nc ρ (.bound 1) (.bound 3)).mp base
   have full : V_d J (ρ.bound 1).val (ρ.bound 3).val := base.absolute_l hKP fs.transitive
     (ρ.bound 3).property (fun A B ha sub => v_subset_mem_l J rankC (A := A) (B := B) ha sub)
-  have below := KP.v_ordinal_height_l hKP rank limκ.1 member
+  haveₛ below := KP.v_ordinal_height_l via [limκ.1]
   have hB := (KP.v_compare_l hKP full rank (limit.1.transitive _ below)).2 below
   have hwU : M.mem ω U := v_subset_mem_l J rank member (hω.subset_limitOrdinal hKP limκ)
   have constants := (tt_constants0_sat_l hKP.1 ..).mp
@@ -489,7 +489,7 @@ private theoremₛ tg_language_scope_l (hKP : M.Models KP) {ω η C L U}
     (Fin.cases member (Fin.cases (ut ω hwU _ hn) (Fin.cases hB (Fin.cases hU (Fin.cases hPool
       (Fin.cases (ut _ hPool _ hg) (Fin.cases (ut _ hPool _ hh)
         (Fin.cases (ut _ hPool _ hi) (Fin.cases (ut _ hPool _ he) (fun i => Fin.elim0 i))))))))))
-  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hKP rank limit member hB full
+  obtain_dep ⟨F,hF,cert⟩ := fillₛ KP.v_history_inside_l via []
   exact_pack ⟨limκ,hn,all,⟨_,F,hB,hF,fun x _ => cert x⟩,A,E,hA,hE,names,seq,product⟩
 
 variable (hZF : M.Models ZF)
@@ -537,11 +537,11 @@ theoremₛ Ic_common_d.language_native_l
     (rr_rank_native_l I my.2.1 hY _ _).mp ((rr_rank_truth_l I).mpr cy.rank)
   have limit : Xn.IsLimitOrdinal (⟨L,common.left_rank.1⟩ : Xn.Domain) :=
     (Formula.satisfies_isLimitOrdinal_iff ..).mp ((rr_truth_native_l I mx.2.1
-      (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+      (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => (⟨L,common.left_rank.1⟩ : Xn.Domain))).mp common.limit)
   have limitD : Yn.IsLimitOrdinal (⟨η',cy.height⟩ : Yn.Domain) :=
     (Formula.satisfies_isLimitOrdinal_iff ..).mp ((rr_truth_native_l I my.2.1
-      (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+      (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => (⟨η',cy.height⟩ : Yn.Domain))).mp cy.limit)
   have omega : Xn.IsOmega wn := source.omega_l I (ZF.modelsKP hZF) hΩ hX.1
   have omega' : Yn.IsOmega wn' := target.omega_l I (ZF.modelsKP hZF) hΩ hY.1
@@ -550,13 +550,13 @@ theoremₛ Ic_common_d.language_native_l
     tg_language_scope_l hX omega rc fs nc ρ ru limit hwN hk valid
   have hwU : Xn.mem wn Un := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem a Un) hwN) (low 0)
   have ey := right.extensional_l hZF hΩ mb my ext
-  have digits := common.layer_image_l (ZF.modelsKP hZF) mx.2.1 ey source target ut hwU
+  haveₛ digits := common.layer_image_l .. ey source target ut hwU
   let nu : Nonempty {x : Xn.Domain // Xn.mem x Un} := ⟨⟨wn,hwU⟩⟩
   let nd : Nonempty {y : Yn.Domain // Yn.mem y Dn} := ⟨⟨wn',ft.omega_mem⟩⟩
   have values (a : Xn.Domain) (ha : Xn.mem a Un) :
       ∃ y : (rt_model_l Dn nd).Domain, Rd_entry_d a.val y.val.val t := by
     have haΓ := (common.carrier a.val).mpr ⟨a.property,ha⟩
-    obtain_dep ⟨y,hy,ay⟩ := common.injection.1.2.2 a.val haΓ
+    chaseₛ [common.injection] at a.val as ⟨y,hy,ay⟩
     exact ⟨⟨⟨y,hy⟩,inside y ((common.image y).mpr ⟨a.val,haΓ,ay⟩)⟩,ay⟩
   obtain_dep ⟨v,points⟩ := Classical.axiomOfChoice (fun i => values (ρ.bound i).val (low i))
   let θ : Env (rt_model_l Dn nd) 10 := ⟨v,fun _ => ⟨wn',ft.omega_mem⟩⟩
@@ -572,16 +572,15 @@ theoremₛ Ic_common_d.language_native_l
       Formula.satisfies a φ ↔ Formula.satisfies b φ := by
     let aU : Env (rt_model_l Un nu) n := ⟨fun i => ⟨a.bound i,ha i⟩,fun _ => ⟨wn,hwU⟩⟩
     exact (Formula.closed_env_l φ closed (ρ := a) (η := image_env_l Subtype.val aU) rfl).trans
-      (rr_native_delta_l I mx.2.1 my.2.1 Un ut nu common.carrier common.injection common.pred
-        φ closed delta aU b ab)
+      (fillₛ rr_native_delta_l .. ut nu common.carrier common.injection common.pred φ closed delta aU b ab)
   have limκ' : Yn.IsLimitOrdinal (θ.bound 1).val := by transferₛ from limκ via move
   have names' : Tn_names_d (θ.bound 2).val (θ.bound 4).val A'.val := by transferₛ from names via move
   let ap : Env Xn 3 := ⟨Fin.cases (ρ.bound 5).val (Fin.cases E (fun _ => wn)),fun _ => wn⟩
   let bp : Env Yn 3 := ⟨Fin.cases (θ.bound 5).val (Fin.cases E'.val (fun _ => wn')),fun _ => wn'⟩
   have product' : Yn.IsCartesianProduct (kp_pair_l hY) (θ.bound 5).val wn' E'.val :=
     (sh_product_sat_l hY bp .newest (.bound 2) (.bound 1)).mp
-      ((move (sh_product_m .newest (.bound 2) (.bound 1)) (by simp -implicitDefEqProofs)
-        (sh_product_delta_l ..) ap bp (Fin.cases (low 5) (Fin.cases hE (fun _ => hwU)))
+      ((move (sh_product_m .newest (.bound 2) (.bound 1)) (by closedₛ)
+        (sh_product_delta_l ..) ap bp (by rowₛ [low 5, hE, hwU])
           (Fin.cases (points 5) (Fin.cases EE (fun _ => digits.1)))).mp
             ((sh_product_sat_l hX ap .newest (.bound 2) (.bound 1)).mpr product))
   -- 反向有限列不预设属于共同层：先用实际乘积界，再由目标子集闭性回收。
@@ -589,22 +588,21 @@ theoremₛ Ic_common_d.language_native_l
     intro f'
     constructor
     · intro hf'
-      obtain_dep ⟨f,hf,ff⟩ := (common.pred E.val E'.val.val EE f'.val).mp hf'
+      obtain_dep ⟨f,hf,ff⟩ := (fillₛ common.pred .. EE f'.val).mp hf'
       let fn : Xn.Domain := ⟨f,(mx.2.2.2 f E.val hf).1⟩
       obtain_dep ⟨n,hn,fnf⟩ := (seq fn).mp hf
       obtain_dep ⟨n',nn⟩ := values n (ut wn hwU n hn)
       have hn' : Yn.mem n'.val wn' := (common.pred w w' digits.1 n'.val.val).mpr ⟨n.val,hn,nn⟩
       exact ⟨n'.val,hn',fn0_function_l hY
-        (rr_native_function_l I mx.2.1 my.2.1 hX.1 hY.1 Un ut common.carrier common.injection
-          common.pred n A fn n'.val A'.val f' nn AA ff (fn0_of_function_l hX fnf)).1⟩
+        (fillₛ rr_native_function_l .. hX.1 hY.1 Un ut common.carrier common.injection common.pred n A fn n'.val A'.val
+          f' nn AA ff (fn0_of_function_l hX fnf)).1⟩
     · rintro ⟨n',hn',fnf⟩
       obtain_dep ⟨n,hn,nn⟩ := (common.pred w w' digits.1 n'.val).mp hn'
       let n₀ : Xn.Domain := ⟨n,(mx.2.2.2 n w hn).1⟩
       obtain_dep ⟨P,hP,prod⟩ := KP.v_product_exists_l hX ru limit (ut wn hwU n₀ hn) hA
-      obtain_dep ⟨f,_,ff,fn⟩ := rr_cross_capture_l I mx.2.1 my.2.1 hX hY.1 Un n₀ A P ut
-        common.carrier common.injection common.image common.pred common.right_closed hP prod
-        n' A'.val f' nn AA (fn0_of_function_l hY fnf)
-      exact (common.pred E.val E'.val.val EE f'.val).mpr
+      obtain_dep ⟨f,_,ff,fn⟩ := fillₛ rr_cross_capture_l .. hY.1 Un n₀ A P ut common.carrier common.injection
+        common.image common.pred common.right_closed hP prod n' A'.val f' nn AA (fn0_of_function_l hY fnf)
+      exact (fillₛ common.pred .. EE f'.val).mpr
         ⟨f.val,(seq f).mpr ⟨n₀,hn,fn0_function_l hX fn⟩,ff⟩
   -- 原秩历史经同一图完整搬运，再在目标反射层中取得其实际历史。
   have rawRank := rr_native_rank_value_l I mx.2.1 my.2.1 hY.1 Un (ρ.bound 1).val (ρ.bound 3).val
@@ -613,7 +611,7 @@ theoremₛ Ic_common_d.language_native_l
       ((vr_sat_l hX ut ⟨⟨(ρ.bound 1).val,low 1⟩⟩ _ (.bound 1) .newest).mpr rank)
   have fullRank : V_d (kp_pair_l hY) (θ.bound 1).val (θ.bound 3).val :=
     (rr_rank_native_l I my.2.1 hY _ _).mp rawRank
-  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hY rd limitD (θ.bound 1).property (θ.bound 3).property fullRank
+  obtain_dep ⟨F,hF,cert⟩ := fillₛ KP.v_history_inside_l via [rd, (θ.bound 1).property, (θ.bound 3).property]
   have rankD : Vr_d Dn (θ.bound 1).val (θ.bound 3).val :=
     ⟨_,F,(θ.bound 3).property,hF,fun x _ => cert x⟩
   have parts := valid
@@ -659,7 +657,7 @@ local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 /-- 原常量域、完整查询域及其名字列都属于包含 κ 的极限秩段。 -/
 theoremₛ Tg_context_d.language_rank_l {κ K R L W}
-    (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+    (context : Tg_context_d I ω X R η C) (source : Ep_source_d I ω κ K X R)
     (hW : M.mem W X) (rank : Vr_d X L W) (hL : M.IsLimitOrdinal L)
     (hwW : M.mem ω W) (hkW : M.mem (p 1) W)
     (hw : p 0 = ω) (language : Formula.satisfies ρ ee_language0_m) :
@@ -703,7 +701,7 @@ theoremₛ Tg_context_d.language_rank_l {κ K R L W}
 
 theoremₛ Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L W}
     (context : Tg_context_d I ω X S η C) (target : Tg_context_d I ω Y T η' D)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X S) (next : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y T)
+    (source : Ep_source_d I ω κ K X S) (next : Ep_source_d I ω κ' K' Y T)
     (numbers : Rr_layer_d I ω B R w z) (rootExt : Rf_ext_d I B R)
     (mb : Smdl_d I r B R) (mx : Smem_d I x X S) (my : Smem_d I y Y T)
     (j : Smap_d I ω r x B X π) (k : Smap_d I ω r y B Y σ)
@@ -796,7 +794,7 @@ local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 theoremₛ Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L W}
     (context : Tg_context_d I ω X S η C) (target : Tg_context_d I ω Y T η' D)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X S) (next : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y T)
+    (source : Ep_source_d I ω κ K X S) (next : Ep_source_d I ω κ' K' Y T)
     (numbers : Rr_layer_d I ω B R w z) (rootExt : Rf_ext_d I B R)
     (mb : Smdl_d I r B R) (mx : Smem_d I x X S) (my : Smem_d I y Y T)
     (j : Smap_d I ω r x B X π) (k : Smap_d I ω r y B Y σ)
@@ -863,7 +861,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.reply_domain_l {ω X R μ K η C Y S μ' K' η' D L W}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
+    (owner : Ep_source_d I ω μ K X R) (source : Ep_source_d I ω μ' K' Y S)
     (hW : M.mem W X) (rank : Vr_d X L W) (hW' : M.mem W Y) (rank' : Vr_d Y L W)
     (limit : M.IsLimitOrdinal L)
     (nc : Nonempty {x // M.mem x C}) (nd : Nonempty {x // M.mem x D})
@@ -965,7 +963,7 @@ theoremₛ tg_pool_raw_image_l {M : Structure.{u}} (I : kpair_convention_l.Inter
     Tt_pool_d (kp_pair_l (ZF.modelsKP hy)) (σ.bound 0) (σ.bound 2) (σ.bound 3) (σ.bound 4) := by
   let X := smdl_structure_l I (R := R) nx
   let Y := smdl_structure_l I (R := S) ny
-  have members i : X.mem (ρ.bound i) B := ((carrier _).mp (ft.1.input_mem_of_pairMember (points i))).2
+  have members i : X.mem (ρ.bound i) B := ((carrier _).mp (by chaseₛ)).2
   let nb : Nonempty {x : X.Domain // X.mem x B} := ⟨⟨ρ.bound 0,members 0⟩⟩
   let ε : Env (rt_model_l B nb) 5 := ⟨fun i => ⟨ρ.bound i,members i⟩, fun _ => ⟨ρ.bound 0,members 0⟩⟩
   let ε₀ : Env X 5 := image_env_l Subtype.val ε
@@ -975,7 +973,7 @@ theoremₛ tg_pool_raw_image_l {M : Structure.{u}} (I : kpair_convention_l.Inter
     (.bound 2) (.bound 3) (.bound 4) hw rank limit hwV hn hU).mpr pool
   have moved := (rr_native_delta_l I nx ny B trans nb carrier ft pred
     (tt_pool0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (by simp -implicitDefEqProofs) (tt_pool0_delta_l ..) ε σ points).mp source
+    (by closedₛ) (tt_pool0_delta_l ..) ε σ points).mp source
   balance [Iff.mp _ moved, tt_pool0_rank_l, (mem 0 1 hwV), (mem 2 0 hn), (mem 3 1 hU)]
 
 section Domain
@@ -1014,15 +1012,15 @@ theoremₛ tg_reply_domain_raw_l (hx : (X).Models ZF) (hy : (Y).Models ZF)
   have ru := (rr_rank_native_l I nx (ZF.modelsKP hx) a u).mp common.left_rank
   have rv := (rr_rank_native_l I ny (ZF.modelsKP hy) b v).mp common.right_rank
   have ha : (X).IsLimitOrdinal a := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => a)).mp common.limit)
-  have haB : (X).mem a B := ((carrier L).mp (ft.1.input_mem_of_pairMember iL)).2
+  have haB : (X).mem a B := ((carrier L).mp (by chaseₛ)).2
   let nb : Nonempty {x : (X).Domain // (X).mem x B} := ⟨⟨a,haB⟩⟩
   let α : Env (rt_model_l B nb) 1 := ⟨fun _ => ⟨a,haB⟩,fun _ => ⟨a,haB⟩⟩
   let β : Env Y 1 := ⟨fun _ => b,fun _ => b⟩
   have hb : (Y).IsLimitOrdinal b := (KP.limit0_sat_l (ZF.modelsKP hy) β .newest).mp
     ((rr_native_delta_l I nx ny B trans nb carrier ft pred (KP.limit0_m .newest)
-      (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) α β (fun _ => iL)).mp
+      (by closedₛ) (KP.limit0_delta_l _) α β (fun _ => iL)).mp
         ((KP.limit0_sat_l (ZF.modelsKP hx) _ .newest).mpr ha))
   have ut := v_transitive_l J ru
   have hτu : (X).mem τ u := KP.v_ordinal_subset_l (ZF.modelsKP hx) ru τ hτL
@@ -1031,8 +1029,8 @@ theoremₛ tg_reply_domain_raw_l (hx : (X).Models ZF) (hy : (Y).Models ZF)
   have cut (x : (X).Domain) (y : (Y).Domain) (h : (X).mem x u) (xy : Rd_entry_d x.val y.val t) :
       Rd_entry_d x.val y.val k := (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨x.property,h⟩,xy⟩
   have ττ := cut τ τ' hτu iτ
-  obtain_dep ⟨A₁,hA₁,aA⟩ := common.injection.1.2.2 A.val ((common.carrier A.val).mpr ⟨A.property,hAu⟩)
-  obtain_dep ⟨C₁,hC₁,cC⟩ := common.injection.1.2.2 C.val ((common.carrier C.val).mpr ⟨C.property,hCu⟩)
+  chaseₛ [common.injection, ((common.carrier A.val).mpr ⟨A.property,hAu⟩)] at A.val as ⟨A₁,hA₁,aA⟩
+  chaseₛ [common.injection, ((common.carrier C.val).mpr ⟨C.property,hCu⟩)] at C.val as ⟨C₁,hC₁,cC⟩
   let A₁n : (Y).Domain := ⟨A₁,hA₁⟩
   let C₁n : (Y).Domain := ⟨C₁,hC₁⟩
   let nu : Nonempty {x : (X).Domain // (X).mem x u} := ⟨⟨τ,hτu⟩⟩
@@ -1049,7 +1047,7 @@ theoremₛ tg_reply_domain_raw_l (hx : (X).Models ZF) (hy : (Y).Models ZF)
   have points : ∀ i, Rd_entry_d (ε.bound i).val.val (ζ.bound i).val k :=
     Fin.cases ττ (Fin.cases aA (Fin.cases cC (fun i => Fin.elim0 i)))
   have moved := (rr_native_delta_l I nx ny u ut nu common.carrier common.injection common.pred
-    (tt_constants0_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (tt_constants0_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ)
     (tt_constants0_delta_l ..) ε ζ points).mp
       ((tt_constants0_sat_l hx.1 ε₀ (.bound 0) (.bound 1) (.bound 2)).mpr constants)
   have cons := (tt_constants0_sat_l hy.1 ζ (.bound 0) (.bound 1) (.bound 2)).mp moved
@@ -1084,7 +1082,7 @@ noncomputable def tg_subtype0_m : Formula 1 17 := ts_subtype_m
     (Fin.cases (.bound 14) (Fin.cases (.bound 15) (fun _ => .bound 16)))))))
 
 theoremₛ tg_subtype0_closed_l : tg_subtype0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_subtype0_m, Fin.forall_fin_succ]
+  closedₛ [tg_subtype0_m, Fin.forall_fin_succ]
 
 noncomputable def Tg_subtype_in_d (ω n κ τ m U w b z u : M.Domain) (σ : Fin 7 → M.Domain) (C : M.Domain) : Prop :=
   let p : Fin 17 → M.Domain := fun i => [ω, n, κ, τ, m, U, w, b, z, u, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
@@ -1095,7 +1093,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.subtype_l {ω μ K X R η C n κ τ m U w b z u} {σ}
-    (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+    (context : Tg_context_d I ω X R η C) (source : Ep_source_d I ω μ K X R)
     (hU : M.mem U C) (hu : M.mem u C) (hb : M.mem b ω)
     (subtype : Ts_subtype_d ω n κ τ m U w b σ z u) : Tg_subtype_in_d ω n κ τ m U w b z u σ C := by
   have fs := (context.read_l hZF source).1

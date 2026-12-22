@@ -43,20 +43,20 @@ theoremₛ fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) 
       obtain ⟨C, hc, ca, ca'⟩ : ∃ C, M.mem C S ∧ M.MemberSubset C A ∧ M.MemberSubset C A' :=
         (hS A ha A' ha').elim (fun sub => ⟨A, ha, fun _ h => h, sub⟩) (fun sub => ⟨A', ha', sub, fun _ h => h⟩)
       obtain ⟨V, hv, hV⟩ := hJ.2.2.2 B B' hb hb'
-      obtainₛ U, hU := ⟪z ∈ E | z ∈ T⟫
+      letₛ U := ⟪z ∈ E | z ∈ T⟫
       exact ⟨U, (read U).mpr ⟨fun x hx => he x ((hU x).mp hx).1, C, hc, V, hv, fun x hx hnv =>
         (hU x).mpr ⟨ce x (ca x hx) (fun h => hnv ((hV x).mpr (Or.inl h))),
           ct x (ca' x hx) (fun h => hnv ((hV x).mpr (Or.inr h)))⟩⟩,
         fun x hx => ((hU x).mp hx).1, fun x hx => ((hU x).mp hx).2⟩
-  obtain ⟨U, hu, sub⟩ := uf_extend_l Z hw filt proper
+  obtain ⟨U, hu, sub⟩ := fillₛ uf_extend_l via []
   refine ⟨U, hu, sub D hd, fun T ht => sub T ((read T).mpr
     ⟨fun x hx => hD x ((pos T ht).1 x hx), T, ht, O, ho, fun _ hx _ => hx⟩), ?_⟩
   intro B hb hbu
-  obtainₛ C, hC := ⟪z ∈ D | z ∉ B⟫
+  letₛ C := ⟪z ∈ D | z ∉ B⟫
   have hcf := (read C).mpr ⟨fun x hx => hD x ((hC x).mp hx).1, A, ha, B, hb,
     fun x hx hnx => (hC x).mpr ⟨(pos A ha).1 x hx, hnx⟩⟩
   obtain ⟨E, heu, eb, ec⟩ := hu.1.2.2.2 B C hbu (sub C hcf)
-  obtain ⟨x, hx⟩ := hu.2.1 E heu
+  obtainₛ x from hu.2.1 E heu
   exact ((hC x).mp (ec x hx)).2 (eb x hx)
 
 end YesMetaZFC.SetTheory.FilterZF

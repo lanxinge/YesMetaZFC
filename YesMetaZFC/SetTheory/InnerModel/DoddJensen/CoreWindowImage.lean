@@ -37,8 +37,8 @@ private theoremₛ dj_window_layers_l : Dj_basis_layers_d p z b u := by
   let ρ : Env N 3 := ⟨Fin.cases z (Fin.cases b (fun _ => u)),fun _ => z⟩
   let η : Env D 3 := ⟨Fin.cases o (Fin.cases t (fun _ => P)),fun _ => o⟩
   have eq := map.inner_sat_l e im.inj im.full W Z (o := o) hw w.trans src w.model m.ne_l
-    (dj_basis_layers_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) w.layers
-    ρ η (Fin.cases (m.omega_l Z hw) (Fin.cases at' (fun _ => sp)))
+    (dj_basis_layers_m .newest (.bound 1) (.bound 2)) (by closedₛ) w.layers
+    ρ η (by rowₛ [m.omega_l Z hw])
   exact (dj_basis_layers_sat_l p ρ .newest (.bound 1) (.bound 2)).mp
     (eq.mpr ((dj_basis_layers_sat_l l η .newest (.bound 1) (.bound 2)).mpr
       (w.basis.pool_l (dj_core_zfc_l C hw) ho w.height.1)))
@@ -50,8 +50,8 @@ private theoremₛ dj_window_built_l {x y} (xy : Rd_entry_d x y j) (yf : M.mem y
   let ρ : Env N 4 := ⟨Fin.cases z (Fin.cases b (Fin.cases u (fun _ => r))),fun _ => z⟩
   let η : Env D 4 := ⟨Fin.cases o (Fin.cases t (Fin.cases P (fun _ => q))),fun _ => o⟩
   have eq := map.inner_sat_l e im.inj im.full W Z (o := o) hw w.trans src w.model m.ne_l
-    (dj_built_m .newest (.bound 1) (.bound 2) (.bound 3)) (by simp -implicitDefEqProofs)
-    w.bounds ρ η (Fin.cases (m.omega_l Z hw) (Fin.cases at' (Fin.cases sp (fun _ => xy))))
+    (dj_built_m .newest (.bound 1) (.bound 2) (.bound 3)) (by closedₛ)
+    w.bounds ρ η (by rowₛ [m.omega_l Z hw])
   exact (dj_built_sat_l p ρ .newest (.bound 1) (.bound 2) (.bound 3)).mp
     (eq.mpr ((dj_built_sat_l l η .newest (.bound 1) (.bound 2) (.bound 3)).mpr (w.rows q yf)))
 
@@ -59,7 +59,7 @@ theoremₛ Dj_window_model_d.image_l :
     Dj_front_d k ω a S ∧ M.MemberSubset S P.val ∧
     (∀ x, Dj_built_d k ω a S x → M.mem x B) ∧
     ∀ x y, Rd_entry_d x y j → M.mem y F.val → Dj_core_d k ω x ∧ Dj_built_d k ω a S x := by
-  have pool := dj_window_layers_l C hw w src map m at' sp
+  haveₛ pool := dj_window_layers_l via []
   have basis := w.basis.absolute_l Z hw
   have lt := (KP.kp_limit_image_l l k e im.inj im.full).mp w.height
   have lim := (m.limit_l Z hw at').mpr lt
@@ -71,12 +71,12 @@ theoremₛ Dj_window_model_d.image_l :
     obtain_dep ⟨v,eq,_⟩ := pool.recover_l C hw m basis sp lim ia qa f as' tc lv
     exact m.trans Y (eq ▸ v.property) x xy
   intro x y xy yf
-  obtain_dep ⟨i,ia,q,qa,A,T,Y,f,as',tc,lv,xv⟩ := dj_window_built_l C hw w src map m at' sp xy yf
+  obtain_dep ⟨i,ia,q,qa,A,T,Y,f,as',tc,lv,xv⟩ := fillₛ dj_window_built_l via []
   have fr := pool.front_image_l C hw m basis sp lim ia f as'
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := rt_model_full_l m.trans m.ne_l
-  have trace := tc.image_l m.native (ZF.models_kpi_l Z) Subtype.val ei full
-  have level := Relative.ja_value_image_l Subtype.val ei full lv
+  haveₛ trace := tc.image_l via [m.native, ZF.models_kpi_l Z, ei]
+  haveₛ level := Relative.ja_value_image_l via [lv]
   obtain_dep ⟨r,U,slice,seed⟩ := fr.core_l C hw (lim.1.mem ia)
   refine ⟨⟨r,U,slice,Dj_mouse_construct_d.mono_l Z seed
     ⟨T.val,trace,q.val,Y.val,⟨lim.1.mem qa,level⟩,xv⟩⟩,i.val,ia,q.val,qa,A.val,T.val,Y.val,fr,

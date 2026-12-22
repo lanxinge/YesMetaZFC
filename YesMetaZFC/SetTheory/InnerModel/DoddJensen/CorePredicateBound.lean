@@ -21,7 +21,7 @@ theoremₛ ja_predicate_bound_l (lev : Ja_value_d A θ Y) :
     M.mem x Y ↔ Hmem_d I θ x ∧ Ja_member_d A x := by
   have inf : M.IsInfiniteCardinal I ω θ :=
     ⟨ct,ZF.exists_inclusionInjection Z I (ct.1.transitive ω wt)⟩
-  have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw) inf
+  haveₛ lim := ZF.infiniteCardinal_isLimitOrdinal via [Z, ZF.omega_cardinal_l I Z hw]
   constructor
   · intro xy
     obtain_dep ⟨b,bt,B,lb,xb⟩ := (ja_limit_l K lim lev x).mp xy
@@ -38,22 +38,21 @@ theoremₛ ja_predicate_bound_l (lev : Ja_value_d A θ Y) :
     obtain rfl := ja_value_unique_l K lb image
     exact ⟨(hh x).mp (tr T.val T.property x xb),θ,Y,ct.1,lev,xy⟩
   rintro ⟨hx,build⟩
-  let φ : Lr_formula := ⟨2,ja_member_m .newest (.bound 1),by simp -implicitDefEqProofs⟩
+  let φ : Lr_formula := ⟨2,ja_member_m .newest (.bound 1),by closedₛ⟩
   obtain_dep ⟨μ,B,j,mt,m,⟨_,inj⟩,aa,xx⟩ := dj_parameter_pair_l C hw wt ct ha hx [φ]
   let N := rt_model_l B m.ne_l
   let l := (KPi.models_iff_l.mp m.native).1
   let a : N.Domain := ⟨A,m.src_l aa⟩
   let u : N.Domain := ⟨x,m.src_l xx⟩
-  let ρ : Env N 2 := ⟨Fin.cases a (fun _ => u),fun _ => a⟩
-  let η : Env M 2 := ⟨Fin.cases A (fun _ => x),fun _ => A⟩
-  have eq := m.sat_l Z hw (show φ ∈ [φ] from List.mem_cons_self ..) ρ η
-    (Fin.cases aa (fun _ => xx))
+  let ρ := envₛ[a, u]
+  let η := envₛ[A, x]
+  have eq := m.sat_l Z hw (show φ ∈ [φ] from List.mem_cons_self ..) ρ η (by rowₛ)
   have local' : Ja_member_d a u := (ja_member_sat_l l ρ .newest (.bound 1)).mp
     (eq.mpr ((ja_member_sat_l k η .newest (.bound 1)).mpr build))
   obtain_dep ⟨b,X,ob,lb,ux⟩ := local'
   have ord := (rt_ordinal_iff_l m.trans m.ne_l k b).mp ob
   obtainₛ _,inc := ⟪b.val ↪ B⟫ using I via (m.trans _ b.property)
-  have sm := ZF.exists_compositionInjection Z I inc inj
+  haveₛ sm := ZF.exists_compositionInjection via [Z]
   have bt : M.mem b.val θ := by
     rcases KP.ordinal_trichotomy_l k ord ct.1 with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I Z ct mt (eq ▸ sm)).elim

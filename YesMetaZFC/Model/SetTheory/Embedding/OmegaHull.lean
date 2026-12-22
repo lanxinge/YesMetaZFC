@@ -32,7 +32,7 @@ theoremₛ selem_omega_hull_l (cm : M.IsCardinal I μ) (wm : M.mem ω μ)
   have reg := ZFC.hartogs_regular_l I C hw ⟨ZF.omega_cardinal_l I Z hw,self⟩ ht
   have sub : M.MemberSubset θ μ := by
     rcases KP.ordinal_trichotomy_l k ht.1 cm.1 with rfl | lt | gt
-    · exact fun _ h => h
+    · balance via []
     · exact cm.1.transitive θ lt
     · exact (ZF.cardinal_not_le_member_l I Z cm wm ((ht.2 μ cm.1).mp gt)).elim
   obtainₛ F,space := ⟪ω ⟶ μ⟫ using I
@@ -43,7 +43,7 @@ theoremₛ selem_omega_hull_l (cm : M.IsCardinal I μ) (wm : M.mem ω μ)
     lines ax am g.graph (ZF.exists_compositionInjection Z I ri inc) reg wt sub
   obtain_dep ⟨d,Q,hs,elem⟩ := selem_of_skolem_l I Z hw model g.codes hx
     (g.point_mem_l I Z hw model cl) (g.closed_l I hx cl)
-  exact ⟨H,d,Q,hs,elem,ah,hm,closed⟩
+  balance via []
 
 theoremₛ selem_power_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPowerSetOf P ν)
     (ap : M.CardinalLessOrEqual I A P) :

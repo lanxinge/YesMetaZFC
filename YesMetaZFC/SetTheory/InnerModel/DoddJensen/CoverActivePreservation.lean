@@ -39,7 +39,7 @@ private theoremₛ sample_l {ret} (mf : Rd_entry_d m F P) (mf' : Rd_entry_d m F'
 variable (st : Dj_stage_d θ T V) (yt : M.MemberSubset Y T) (st' : Dj_stage_d θ Y' U)
 include st yt st'
 
-theoremₛ preserve_l (mf : Rd_entry_d m F P) (low : M.mem m h.n ∨ m = h.n) :
+theoremₛ preserve_l (mf) (low : M.mem m h.n ∨ m = h.n) :
     ∃ G, Rd_entry_d m G P' ∧ Match m F G := by
   let t := h.toRa_measured_m
   let p := h.target
@@ -68,13 +68,13 @@ theoremₛ preserve_l (mf : Rd_entry_d m F P) (low : M.mem m h.n ∨ m = h.n) :
   · exact ⟨u.H,u.eval_l Z iw,h.evaluator_l Z u eq i⟩
   · obtain_dep ⟨G,ig,defG⟩ := u.identity_l Z iw
     obtain ⟨comm,tr⟩ := p.identity_l Z id ⟨u.bound_l Z ig,defG⟩
-    exact ⟨G,ig,comm,fun _ => tr⟩
+    balance via []
   · obtain_dep ⟨G,ig,defG⟩ := u.coord_l Z iw true
     obtain ⟨comm,tr⟩ := p.coordinate_l Z left defG
-    exact ⟨G,ig,comm,fun _ => tr⟩
+    balance via []
   · obtain_dep ⟨G,ig,defG⟩ := u.coord_l Z iw false
     obtain ⟨comm,tr⟩ := p.coordinate_l Z right defG
-    exact ⟨G,ig,comm,fun _ => tr⟩
+    balance via []
   · obtain ⟨ia,good⟩ := (read i A).mp a
     obtain_dep ⟨A',ia',same⟩ := good le
     have fn := t.bound_l Z ia
@@ -82,12 +82,11 @@ theoremₛ preserve_l (mf : Rd_entry_d m F P) (low : M.mem m h.n ∨ m = h.n) :
     have at₂ := u.mem_l Z ia'
     rcases op with q | ret | ⟨B,_,bb,op⟩
     · obtain_dep ⟨G,ig,q'⟩ := u.quant_l Z ia'
-      exact ⟨G,ig,r.sample_l C u eq pos pos' ia ia' same q.1 q'.1
-        (q.sample_l Z st wt (yt _ at') fn b.trans) (q'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.trans)⟩
+      exact ⟨G,ig,(fillₛ r.sample_l via
+        [q.1, q'.1, q.sample_l Z st wt (yt _ at') fn b.trans, q'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.trans])⟩
     · obtain_dep ⟨G,ig,r'⟩ := u.return_l Z ia'
-      exact ⟨G,ig,r.sample_l C u eq pos pos' ia ia' same ret.1 r'.1
-        (ret.sample_l Z st wt (yt _ at') fn b.closed h.tall)
-        (r'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.closed u.tall)⟩
+      exact ⟨G,ig,(fillₛ r.sample_l via [ret.1, r'.1, ret.sample_l Z st wt (yt _ at') fn b.closed h.tall,
+        r'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.closed u.tall])⟩
     · obtain ⟨ib,right⟩ := (read i B).mp bb
       obtain_dep ⟨B',ib',second⟩ := right le
       rcases op with zip | comp

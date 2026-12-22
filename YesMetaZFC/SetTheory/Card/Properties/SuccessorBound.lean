@@ -16,7 +16,7 @@ variable {ω a μ δ γ : M.Domain}
 theoremₛ Structure.IsHartogsNumber.le_card_l (Z : M.Models ZF) (n : M.IsHartogsNumber I δ μ)
     (card : M.IsCardinal I γ) (lt : M.mem μ γ) : M.MemberSubset δ γ := by
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) n.1 card.1 with eq | lo | hi
-  · exact eq ▸ fun _ h => h
+  · balance [eq]
   · exact card.1.transitive δ lo
   · exact (ZF.cardinal_not_le_member_l I Z card lt ((n.2 γ card.1).mp hi)).elim
 
@@ -28,7 +28,7 @@ theoremₛ Structure.IsLimitCardinal.hartogs_mem_l (Z) (lim : M.IsLimitCardinal 
 
 /-- 极限基数 γ 以下的不可数正则后继无界。 -/
 theoremₛ ZFC.limit_successor_l (C : M.Models ZFC) (hw : M.IsOmega ω)
-    (lim : M.IsLimitCardinal I γ) (wg : M.mem ω γ) (ag : M.mem a γ) :
+    (lim) (wg : M.mem ω γ) (ag : M.mem a γ) :
     ∃ μ δ, M.IsInfiniteCardinal I ω μ ∧ M.IsHartogsNumber I δ μ ∧
       M.mem δ γ ∧ M.mem ω δ ∧ M.IsRegularCardinal I δ ∧ M.mem a δ := by
   let Z := models_zf_l C

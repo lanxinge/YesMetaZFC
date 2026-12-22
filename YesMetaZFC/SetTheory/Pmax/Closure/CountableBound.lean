@@ -24,7 +24,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
   classical
   obtain_dep ⟨e,inj⟩ := count
   let φ : Delta0BinarySchema 4 := {
-    code := closedₛ cl_countable_eval_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (y n X e f ω) ⟪⌜cl_countable_eval_m⌝ₚ(X, e, f, ω, n, y)⟫
     delta0 := deltaₛ cl_countable_eval_delta_l .. }
   let ρ : Env M 4 := ⟨fun i => [X,e,f,ω].get i,fun _ => ω⟩
   have sat n y : φ.toBinarySchema.denote ρ n y ↔
@@ -37,10 +37,10 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
     (fun n _ y z hy hz => by
       rcases (sat n y).mp hy with ⟨x,xX,xn,xy⟩ | ⟨hy,eqy⟩ <;>
         rcases (sat n z).mp hz with ⟨v,vX,vn,vz⟩ | ⟨hz,eqz⟩
-      · exact (fn0_function_l K fn).1.2 x y z xy (inj.2 x v n xn vn ▸ vz)
+      · chaseₛ
       · exact (hz x xX xn).elim
       · exact (hy v vX vn).elim
-      · exact eqy.trans eqz.symm)
+      · balance [eqy.trans])
   obtain_dep ⟨b,bκ,cap⟩ := bound gg
   refine ⟨b,bκ,fun x y xy => ?_⟩
   chaseₛ
@@ -78,7 +78,7 @@ theoremₛ cl_countable_bound_l (K)
   obtainₛ B, box := ⟪∀ x ∈ α, ∃ g ∈ B, cl_count_inj_sat_l(κ, ω, F, x, g)⟫
   case total =>
     intro x xa
-    obtain_dep ⟨a,aκ,xa⟩ := fn.2.1 x xa
+    chaseₛ [fn] at x as ⟨a,aκ,xa⟩
     obtain_dep ⟨g,inj⟩ := (height.2 a (olim.1.mem aκ)).mp aκ
     exact ⟨g,⟨a,aκ,xa,(co_inj0_iff_l K).mpr inj⟩⟩
   obtainₛ W, ww := ⟪α ×ₖ B⟫
@@ -93,12 +93,12 @@ theoremₛ cl_countable_bound_l (K)
       exact ⟨q,tag,(cut q).mpr ⟨(ww q).mpr ⟨x,ha,g,hb,tag⟩,⟨x,ha,g,hb,tag,h⟩⟩⟩
   obtain_dep ⟨ν,e,ord,bj⟩ := choice B
   obtain_dep ⟨G,gf,sub⟩ := co_ordinal_bounded_choice_l K ord bj (R := R) (A := α) (fun x hx => by
-    chaseₛ)
+    balance via [])
   have inj {x a g} (xa : Rd_entry_d x a F) (xg : Rd_entry_d x g G) :
       M.IsSetInjectionFromTo (kp_pair_l K) g a ω := by
     obtain_dep ⟨a',_,xa',h⟩ := ((good x g).mp (by
       obtain_dep ⟨r,tag,hr⟩ := xg
-      exact ⟨r,tag,sub r hr⟩)).2.2
+      chaseₛ)).2.2
     exact (fn0_function_l K fn).1.2 x a' a xa' xa ▸ (co_inj0_iff_l K).mp h
   apply Classical.byContradiction
   intro no
@@ -127,7 +127,7 @@ theoremₛ cl_countable_bound_l (K)
       obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total n y
       exact ⟨q,tag,(cutL q).mpr ⟨(dd q).mpr ⟨n,nw,y,yκ,tag⟩,
         ⟨n,nw,x,xa,a,aw,b,bw,t,tP,g,gB,y,yκ,tag,tg,tn,xf,xg,yg⟩⟩⟩
-  let id : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
+  let id : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let ε : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have idread x y : id.toBinarySchema.denote ε x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain_dep ⟨I,idfn,idtab⟩ := co_bounded_graph_l K id ε (A := ω) (B := ω)
@@ -138,12 +138,12 @@ theoremₛ cl_countable_bound_l (K)
   apply KP.mem_irrefl_d K κ ((height.2 κ height.1).mpr (co_relation_image_bound_l K oω ωω (R := L) ?_ ?_))
   · intro y yκ
     obtain_dep ⟨x,a,xa,xf,ya⟩ := cover y yκ
-    obtain_dep ⟨g,gB,xg⟩ := gf.2.1 x xa
-    obtain_dep ⟨b,bw,yb⟩ := (inj xf xg).1.2.2 y ya
-    obtain_dep ⟨d,dw,xd⟩ := fi.1.2.2 x xa
+    chaseₛ [gf] at x as ⟨g,gB,xg⟩
+    chaseₛ [(inj xf xg)] at y as ⟨b,bw,yb⟩
+    chaseₛ [fi] at x as ⟨d,dw,xd⟩
     obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total d b
     have tP := (prod t).mpr ⟨d,dw,b,bw,tag⟩
-    obtain_dep ⟨n,nw,tn⟩ := pair.1.2.2 t tP
+    chaseₛ [pair] at t as ⟨n,nw,tn⟩
     exact ⟨n,nw,(rr n y).mpr ⟨nw,yκ,x,xa,d,dw,b,bw,t,tP,g,gB,tag,tn,xd,xg,yb⟩⟩
   · chaseₛ
 
@@ -158,7 +158,7 @@ theoremₛ cl_countable_bound_inside_l {L : Structure.{u}} (Z : M.Models ZF)
     (aκ : L.mem α κ) (fn : Fn0_d α κ F) :
     ∃ β, L.mem β κ ∧ ∀ x a, Rd_entry_d x a F → L.mem a β := by
   obtain_dep ⟨P,J,grid,pair⟩ := co_ad_nat_index_l Z K sep e ei full hw mw
-  exact cl_countable_bound_l K choice (hw.isOrdinal K) (co_hartogs_omega_limit_l K hw height) height
-    ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) pair aκ fn
+  exact fillₛ cl_countable_bound_l via
+    [hw.isOrdinal K, co_hartogs_omega_limit_l K hw height, (oc_grid_read_l K.1 (KP.exists_pair K)).mp grid]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -26,9 +26,9 @@ theoremₛ left_projection_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := left_projection_operator_theory) (Γ := Γ)
     (left_projection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons pair .nil))
     (by exact Or.inl rfl)
@@ -43,9 +43,9 @@ theoremₛ right_projection_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := right_projection_operator_theory) (Γ := Γ)
     (right_projection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons pair .nil))
     (by exact Or.inl rfl)
@@ -60,9 +60,9 @@ theoremₛ ordered_pair_reverse_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := ordered_pair_reverse_operator_theory) (Γ := Γ)
     (ordered_pair_reverse_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons pair .nil))
     (by exact Or.inl rfl)

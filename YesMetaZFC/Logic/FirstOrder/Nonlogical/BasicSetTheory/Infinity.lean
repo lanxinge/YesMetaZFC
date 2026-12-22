@@ -19,20 +19,20 @@ open scoped Symbols
 
 /-! ## 无穷公理与归纳集 -/
 
-noncomputable def infinity_condition {bound free : SetContext}
+noncomputable defₛ infinity_condition {bound free}
     (set : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (∅ₘ ∈ₘ set) ∧ₘ
     ((element ∈ₘ set.weakenFree SetSort.set ⟶ₘ
       (Sₘ(element) ∈ₘ set.weakenFree SetSort.set)).forallFreeTop SetSort.set)
 
 noncomputable def infinity_axiom : SetSentence :=
   let free := [SetSort.set]
-  let set : SetOpenTerm free := .fvar .here
+  let set : SetOpenTerm free := vₘ[.here]
   (infinity_condition set).existsFreeTop SetSort.set
 
-noncomputable def is_inductive_set_condition {bound free : SetContext}
-    (set : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ is_inductive_set_condition ..
+    (set) : SetFormula bound free :=
   infinity_condition set
 
 noncomputable def is_inductive_set_definition_instance {bound free : SetContext}
@@ -42,31 +42,31 @@ noncomputable def is_inductive_set_definition_instance {bound free : SetContext}
 noncomputable def is_inductive_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_inductive_set_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-! ## 归纳核 -/
 
-noncomputable def inductive_core_member_condition {bound free : SetContext}
+noncomputable defₛ inductive_core_member_condition {bound free}
     (source element : SetTerm bound free) : SetFormula bound free :=
-  let inductiveSet : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let inductiveSet : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (element ∈ₘ source) ∧ₘ
     ((is_inductive_set_formula inductiveSet ⟶ₘ
       (element.weakenFree SetSort.set ∈ₘ inductiveSet)).forallFreeTop SetSort.set)
 
-noncomputable def inductive_core_spec {bound free : SetContext}
+noncomputable defₛ inductive_core_spec {bound free}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (inductive_core_member_condition
       (source.weakenFree SetSort.set) element)
 
-noncomputable def inductive_core_separation_exists {bound free : SetContext}
-    (source : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ inductive_core_separation_exists ..
+    (source) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (inductive_core_spec
     (source.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
-noncomputable def inductive_core_predicate {free : SetContext}
+noncomputable defₛ inductive_core_predicate {free}
     (source : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -83,27 +83,27 @@ noncomputable def inductive_core_definition_instance {bound free : SetContext}
 
 noncomputable def inductive_core_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
-  let source : SetOpenTerm free := .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+  let source : SetOpenTerm free := vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (inductive_core_definition_instance source candidate)
 
 /-! ## 常元 `ω` -/
 
-noncomputable def least_inductive_member_condition {bound free : SetContext}
-    (element : SetTerm bound free) : SetFormula bound free :=
-  let inductiveSet : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ least_inductive_member_condition ..
+    (element) : SetFormula bound free :=
+  let inductiveSet : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((is_inductive_set_formula inductiveSet ⟶ₘ
       (element.weakenFree SetSort.set ∈ₘ inductiveSet)).forallFreeTop SetSort.set)
 
-noncomputable def least_inductive_spec {bound free : SetContext}
-    (candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ least_inductive_spec ..
+    (candidate) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (least_inductive_member_condition element)
 
-noncomputable def omega_spec {bound free : SetContext}
-    (candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ omega_spec ..
+    (candidate) : SetFormula bound free :=
   is_inductive_set_formula candidate ∧ₘ
     (coreₘ(candidate) ≐ₘ candidate)
 
@@ -114,7 +114,7 @@ noncomputable def omega_definition_instance {bound free : SetContext}
 noncomputable def omega_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (omega_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-! ## 理论组合 -/
 
@@ -172,7 +172,7 @@ theoremₛ infinity_inductive_set_definition_instance_derives
     Γ ⊢ₘ[infinity_theory]
       is_inductive_set_definition_instance set := by
   let body : SetOpenFormula [SetSort.set] :=
-    is_inductive_set_definition_instance (.fvar .here)
+    is_inductive_set_definition_instance vₘ[.here]
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons set .nil)
     (by simpa [is_inductive_set_definition_axiom, body] using
@@ -187,7 +187,7 @@ theoremₛ infinity_omega_definition_instance_derives
     Γ ⊢ₘ[infinity_theory]
       omega_definition_instance candidate := by
   let body : SetOpenFormula [SetSort.set] :=
-    omega_definition_instance (.fvar .here)
+    omega_definition_instance vₘ[.here]
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons candidate .nil)
     (by simpa [omega_definition_axiom, body] using

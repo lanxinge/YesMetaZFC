@@ -37,7 +37,7 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
         (arr_ext_spec_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ∧
       ∀ n U B, Rd_entry_d n U A → M.mem B U →
         (∃ W, Rd_entry_d n W F ∧ M.mem B W) ∨ (∀ x, M.mem x B → ¬ M.mem x S) := by
-  obtainₛ C, hC := ⟪z ∈ κ | z ∉ S⟫
+  letₛ C := ⟪z ∈ κ | z ∉ S⟫
   have Cκ : M.MemberSubset C κ := fun x hx => ((hC x).mp hx).1
   have fields {n A} (hn : M.mem n ω) (ha : Co_part_row_d n F C A) :
       M.mem C A ∧ (∀ B, M.mem B A → M.MemberSubset B κ) ∧ Ns_predense_fam_d κ A := by
@@ -47,10 +47,10 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
       ((spec B).mp hB).elim (fun h => (part.2.1 B h).1.1) (fun e => e.symm ▸ Cκ)
     refine ⟨(spec C).mpr (.inr rfl),sub,sub,?_⟩
     intro T Tκ t
-    obtainₛ D, hD := ⟪z ∈ T | z ∈ S⟫
+    letₛ D := ⟪z ∈ T | z ∈ S⟫
     have dκ : M.MemberSubset D κ := fun x hx => Tκ x ((hD x).mp hx).1
     by_cases dn : M.mem D J
-    · obtainₛ V, hV := ⟪z ∈ T | z ∈ C⟫
+    · letₛ V := ⟪z ∈ T | z ∈ C⟫
       have vp : Id_pos_d κ J V := ⟨fun x hx => Tκ x ((hV x).mp hx).1,fun vj => by
         obtain_dep ⟨U,uj,hu⟩ := ideal.1.2.2.2 D V dn vj
         apply ((ns_pos_iff_stationary_l ns T).mpr t).2 (ideal.1.2.2.1 U T uj ?_)
@@ -67,7 +67,7 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
   case value =>
     intro n hn
     obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
-    obtain_dep ⟨A,hA⟩ := KP.exists_insert K W C
+    letₛ A := ⟪W ∪ {C}⟫
     refine ⟨A, (hU A).mpr fun B hB => (power B).mpr ((fields hn ⟨W,nW,hA⟩).2.1 B hB), ⟨W,nW,hA⟩, ?_⟩
     intro B b
     obtain_dep ⟨V,nV,bV⟩ := b
@@ -77,14 +77,14 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
   obtainₛ D, prod := ⟪η × P⟫ using I
   obtainₛ Q, pQ := ⟪𝒫(D)⟫
   let σ : Env M 2 := (⟨fun _ => η,fun _ => η⟩ : Env M 1).push A
-  let ψ : BinarySchema 2 := {code := closedₛ co_part_enum_m (.bound 1) (.bound 2) (.bound 3) .newest}
+  let ψ : BinarySchema 2 := {code := closedₛ set! (f n A η) ⟪⌜co_part_enum_m⌝ₚ(n, A, η, f)⟫}
   have re n f : ψ.denote σ n f ↔ Co_part_enum_d I n A η f := readₛ co_part_enum_sat_l I Z.1 ((σ.push n).push f) ..
   obtain_dep ⟨L,lf,lc⟩ := ZFC.uniformize_formula_l I CM ψ σ (X := ω) (Y := Q) (fun n hn => by
-    obtain_dep ⟨U,_,nu⟩ := af.2.2 n hn
+    chaseₛ [af] at n as ⟨U,_,nu⟩
     obtain_dep ⟨cU,uκ,_⟩ := fields hn (arow nu)
     obtainₛ g, gi := ⟪U ↪ P⟫ using I via (fun B hB => (power B).mpr (uκ B hB))
     obtain_dep ⟨h,hi⟩ := size
-    obtainₛ j, ji := ⟪h ∘ g⟫ via gi, hi
+    obtainₛ j, ji := ⟪h ∘ g⟫
     obtain_dep ⟨f,ff,fe⟩ := ZF.injection_retract_l I Z ji (fun _ h => h) cU
     have onto : M.IsSetSurjectiveOnto I f η U := fun B hB => by
       chaseₛ
@@ -144,7 +144,7 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
   have wκE : E.mem (e ω) (e κ) := (image_member_l e ei ef).mpr wκ
   obtainₛ j, jj := ⟪idₛ(e ω)⟫ using IE
   have kr := ZFC.hartogs_regular_l IE CE wE ⟨ZF.omega_cardinal_l IE ZE wE,j,jj.1⟩ kE
-  have id := ns_is_ideal_l IE ZE wE wκE kr ns
+  haveₛ id := ns_is_ideal_l via [kr]
   obtainₛ P, pow := ⟪𝒫(e κ)⟫
   obtain_dep ⟨i,ii⟩ := power P pow
   obtain_dep ⟨T,U,sat,exactRow⟩ := co_partition_predense_rows_l CE id ns seq pow ⟨i,ii.1⟩
@@ -158,14 +158,13 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
   obtain_dep ⟨z,ez,zω⟩ := hw.1.1
   have bz := Z.1.eq_of_same_members b z (fun x => iff_of_false (empty x) (ez x))
   have bη : M.mem b η := bz.symm ▸ reg.isCardinal.1.transitive ω wη z zω
-  let φ : Formula 1 5 := arr_ext_spec_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (x y z u v) ⟪⌜arr_ext_spec_m⌝ₚ(x, y, z, u, v)⟫
   have closed : φ.FreeClosed := by balance [arr_ext_spec_m_freeClosed, Eq.refl]
   let ρ := arr_env5_d w k a t u (fun _ => B)
   let σ := arr_env5_d (e ω) (e κ) (e η) T U (fun _ => T)
   have sat' : Formula.satisfies σ φ :=
     (Formula.closed_env_l φ closed (funext (by rowₛ))).mp sat
-  have read : ∀ i, Qval_d M B R B G (ρ.bound i) (σ.bound i) := Fin.cases (ev ω w cw)
-    (Fin.cases (ev κ k ck) (Fin.cases (ev η a ca) (Fin.cases vt (fun _ => vu))))
+  have read : ∀ i, Qval_d M B R B G (ρ.bound i) (σ.bound i) := by rowₛ [ev ω w cw, ev κ k ck, ev η a ca]
   obtain_dep ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ σ read).mpr sat'
   have pp := g.proper p pg
   obtain_dep ⟨A,array,actual⟩ := ns_nice_array_from_ext_l CM hw wκ wη hκ κη reg strong rank col O

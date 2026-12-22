@@ -122,7 +122,7 @@ theoremₛ Tg_raw_request_d.prepare_l
   intro right ground hN Nn Cn
   have hn := ZFC.models_zf_l ground
   have fsN := request.context.finite_l mn.2.1 hN.1
-  obtain_dep ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,entry⟩ := request.select_l (ZF.modelsKP hZF) hN.1 ne
+  obtain_dep ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,entry⟩ := fillₛ request.select_l .. hN.1 ne
   obtain_dep ⟨mx,saved,⟨zx,nx⟩,name,baseOld,cofinal,l,V,Γ,g,common,upper,roots,view⟩ :=
     entry.read_l I tuple
   have left := tree.diagram.elementary o row.i row.p c₀ X₀ R₀ row.c row.X row.R
@@ -176,10 +176,9 @@ theoremₛ Tg_raw_request_d.prepare_l
     (fun x hx => scope ⟨x,(mn.2.2.2 x V hx).1⟩ hx) nc ε hw hτ language
   obtain_dep ⟨Δ,b,carrier,fk,image,pred,graph⟩ := common.reverse_native_l hZF mx hX
   have coords (i : Fin 10) : (ε.bound i).val.val = vs ([16,15,24,14,13,12,6,5,4,3].get i) := by
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))) i
+    revert i; rowₛ
   have huΓ := (common.carrier (vs 11)).mpr ⟨(ρ.bound 11).val.property,hu⟩
-  obtain_dep ⟨u',hu',iu⟩ := common.injection.1.2.2 (vs 11) huΓ
+  chaseₛ [common.injection] at (vs 11) as ⟨u',hu',iu⟩
   let u : (rt_model_l Cn nd).Domain := ⟨⟨u',hu'⟩,scope ⟨u',hu'⟩ ((common.image u').mpr ⟨vs 11,huΓ,iu⟩)⟩
   have move (i : Fin 10) (h : Rd_entry_d (vs ([16,15,24,14,13,12,6,5,4,3].get i)) (vs 11) row.R) :
       Rd_entry_d (θ.bound i).val.val u' S := (common.pred (vs 11) u' iu _).mpr ⟨_,h,coords i ▸ points i⟩
@@ -217,7 +216,7 @@ theoremₛ Tg_raw_request_d.prepare_l
   have rankγ := (rr_rank_native_l I mx.2.1 hX γs Vγs).mp sourceSlice.rank
   have limitγ : Xn.IsLimitOrdinal γs := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => γs)).mp sourceSlice.limit)
+      (by closedₛ) (fun _ : Fin 1 => γs)).mp sourceSlice.limit)
   have lower := sourceLower vs code
   have γL : Xn.mem γs Ln := ordinal_down_l hX limitγ.1 (v_ordinal_l (kp_pair_l hX) ru)
     (fun x hx => lower x.val hx) τL
@@ -235,7 +234,7 @@ theoremₛ Tg_raw_request_d.prepare_l
   have lowAll := tg_reply_base_scope_l hX (nx.omega_l I (ZF.modelsKP hZF) tree.omega hX.1)
     fsX nc ε₀ rankγ limitγ hwX
       (Eq.mp (congrArg (fun a => Xn.mem (ρ.bound 24).val a) hwX) parts.finite) low parts.reply
-  have reverseRoots := sourceSlice.inverse_square_l I hZF.1 roots common.injection graph
+  haveₛ reverseRoots := sourceSlice.inverse_square_l via [hZF.1, common.injection]
   obtain_dep ⟨ε₁,backPoints,reply⟩ := targetSlice.back_l hZF sourceSlice reverseRoots tree.omega root.model mn mx
     right left fsN.transitive fsX.transitive nd nc tg_reply_base0_m tg_reply_base0_closed_l ε₀ lowAll parts.reply
   have replyPoints i : Rd_entry_d (ε₀.bound i).val.val (ε₁.bound i).val.val g :=
@@ -250,11 +249,11 @@ theoremₛ Tg_raw_request_d.prepare_l
     (common.pred _ _ iu _).mpr ⟨_,parts.height,replyPoints 6⟩
   have replyEmpty (x : Nn.Domain) (hx₀ : Nn.mem x (ε₁.bound 1).val) : False := by
     obtain_dep ⟨y,hy,yx⟩ := (common.pred _ _ (replyPoints 1) x.val).mp hx₀
-    exact parts.empty ⟨y,((common.carrier y).mp (common.injection.1.input_mem_of_pairMember yx)).1⟩ hy
+    exact parts.empty ⟨y,((common.carrier y).mp (by chaseₛ [common.injection.1])).1⟩ hy
   -- 同一原事件进入继续核，历史界就是当前请求保存的 χ。
   have limitC : Nn.IsLimitOrdinal ηn := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ηn)).mp request.context.limit)
+      (by closedₛ) (fun _ : Fin 1 => ηn)).mp request.context.limit)
   obtain ⟨κδ,regular⟩ := tg_issued_control_l hN rc limitC fsN nd ι issued
   have χδ : Nn.mem χn (ι.bound 5).val := by balance [regular.isCardinal.1.transitive]
   obtain_dep ⟨ν,seed,result,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ := request.context.continue_native_l hZF
@@ -289,7 +288,7 @@ theoremₛ Tg_raw_request_d.prepare_l
     intro B hB _
     let Bn : Xn.Domain := ⟨B,hB⟩
     obtain_dep ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l sourceGround (kp_pair_l hX) Bn
-    obtain_dep ⟨h,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hx (kp_pair_l hX) ord fn onto
+    obtain_dep ⟨h,inj,_⟩ := fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [fn]
     apply (rf_small_native_l I mx.2.1 Bn).mpr
     simp only [sc_small_m,Formula.satisfies_exists_iff]
     exact ⟨μ,h,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩

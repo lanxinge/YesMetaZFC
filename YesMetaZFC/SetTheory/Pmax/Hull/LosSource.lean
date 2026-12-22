@@ -20,14 +20,14 @@ theoremₛ mh_h_coded_theory_l {ω θ H c R} (hw : M.IsOmega ω)
     Sc_theory_d I ω H R := by
   let kp := ZF.modelsKP Z
   have tr := ZF.h_transitive_l I Z hH
-  have closed := il_kp_rudimentary_l Z src tr (mh_h_kp_l CM hw lim wθ hH src)
+  have closed := il_kp_rudimentary_l Z src tr (fillₛ mh_h_kp_l via [])
   refine ⟨fun E F n r i f A _ _ _ _ _ aH => ?_,(sc_algebra_mem_l I kp src tr).mpr ?_⟩
   · obtain_dep ⟨B,sep⟩ := ssep_exists_l I Z H R E F n r i f A
     have bH := ZF.h_subsets_l I Z lim hH aH B (fun x hx => ((sep x).mp hx).1)
     exact ⟨B,bH,by balance [Iff.mpr, ssep_relation_l]⟩
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro a b aH bH
-    obtainₛ p, hp := ⟪{a, b}⟫
+    letₛ p := ⟪{a, b}⟫
     exact ⟨p,closed .pair a b a aH bH aH p hp,hp⟩
   · intro a aH
     obtainₛ p, hp := ⟪⋃a⟫
@@ -64,12 +64,12 @@ theoremₛ mh_h_coded_uniform_l {ω θ cf κ H c R} (hw)
   have size := ZF.exists_inclusionInjection Z I sub
   obtainₛ B, ran := ⟪ranₛ(g)⟫
   have fb : M.IsSetFunctionFromTo I g A B := ⟨fn.1,fn.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
+    chaseₛ [fn] at x as ⟨y,_,xy⟩
     exact ⟨y,(ran y).mpr ⟨x,xy⟩,xy⟩⟩
   have bκ := ZF.ordinal_image_bound_l I Z (lim.1.mem kθ) size fb
-    (fun y hy => ((ran y).mp hy).imp fun x hx => ⟨fn.input_mem_of_pairMember hx,hx⟩)
+    (fun y hy => ((ran y).mp hy).imp fun x hx => ⟨by chaseₛ,hx⟩)
   have bH := mh_cofinal_hmem_l CM hw hc wθ kθ kc hH
-    (fun y hy => ((ran y).mp hy).elim fun x hx => fn.output_mem_of_pairMember hx) bκ
+    (fun y hy => ((ran y).mp hy).elim fun x hx => by chaseₛ) bκ
   obtainₛ P, prod := ⟪A × B⟫ using I
   have pH := ZF.h_product_limit_l Z hw lim wθ hH aH bH prod
   have f₀ := fn0_of_function_l (ZF.modelsKP Z) fb
@@ -81,9 +81,9 @@ theoremₛ mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J} (hw hc w�
     (tr : M.TransitiveSet X) (map : Smap_d I ω d c X H J) (kk : Rd_entry_d κ' κ J) :
     Sc_uniform_d I ω X S κ' := by
   have trH := ZF.h_transitive_l I Z hH
-  have kX := map.1.1.input_mem_of_pairMember kk
-  have kH := map.1.1.output_mem_of_pairMember kk
-  have ground := (sc_uniform_mem_l I Z.1 trH dst kH).mp (mh_h_coded_uniform_l CM hw hc wθ kθ kc hH dst)
+  chaseₛ as kX : M.mem κ' X
+  chaseₛ as kH : M.mem κ H
+  have ground := (sc_uniform_mem_l I Z.1 trH dst kH).mp (fillₛ mh_h_coded_uniform_l via [])
   apply (sc_uniform_mem_l I Z.1 tr src kX).mpr
   intro E F n r i j f A hE hF hr hi hj hij hf aX sub total
   obtain_dep ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
@@ -106,19 +106,19 @@ theoremₛ mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J} (hw hc w�
   have sa := (upd.2 s A).mpr (.inl ⟨rfl,rfl⟩)
   have agree := upd.agree_l I (ir s)
   have htotal := (scollect_agree_l I Z hF hb hr hi hj hE hf fe agree (tr A aX) (fun _ h => h)).mp total
-  obtain_dep ⟨B,bH,ab⟩ := map.1.1.2.2 A aX
+  chaseₛ [map.1] at A as ⟨B,bH,ab⟩
   have bk := (map.subset_l Z hw tr trH src dst ab kk).mp sub
   obtain_dep ⟨g,gg,fg⟩ := smap_assign_exists_l I Z map.1.1 ff
-  obtainₛ K, hK := ⟪ω ⟶ H⟫ using I
+  letₛ K := ⟪ω ⟶ H⟫ using I
   have ge := (hK g).mpr gg
   have sb := fg s hs A B sa ab
-  have move₀ := map.ssat_l I Z.1 src.1 dst.1 b₀.program b₀.root hE hK fe ge fg
-  have move₁ := map.ssat_l I Z.1 src.1 dst.1 b₁.program b₁.root hE hK fe ge fg
-  have total' := (h₀ H R K c g B trH dst hK ge sb).mp
-    (move₀.mp ((h₀ X S E d f' A tr src hE fe sa).mpr htotal))
+  haveₛ move₀ := map.ssat_l via [Z.1, src.1, dst.1, b₀.program, b₀.root]
+  haveₛ move₁ := map.ssat_l via [Z.1, src.1, dst.1, b₁.program, b₁.root]
+  have total' := (fillₛ h₀ via [hK]).mp
+    (move₀.mp ((fillₛ h₀ via [hE]).mpr htotal))
   obtain_dep ⟨W,V,wH,vH,fn,read⟩ := ground K F n r i j g B hK hF hr hi hj hij ge bH bk total'
-  obtain_dep ⟨U,T,uX,tX,fun₀,truth⟩ := (h₁ X S E d f' A tr src hE fe sa).mp
-    (move₁.mpr ((h₁ H R K c g B trH dst hK ge sb).mpr ⟨W,V,wH,vH,fn,read⟩))
+  obtain_dep ⟨U,T,uX,tX,fun₀,truth⟩ := (fillₛ h₁ via [hE]).mp
+    (move₁.mpr ((fillₛ h₁ via [hK]).mpr ⟨W,V,wH,vH,fn,read⟩))
   exact_pack ⟨U,T,uX,tX,fun₀,fun x y xy =>
     (sbin_agree_l I Z hF hb hr hi hj hE hf fe agree
       (tr A aX x (fun₀.bound_l xy).1) (tr T tX y (fun₀.bound_l xy).2)).mpr (truth x y xy)⟩

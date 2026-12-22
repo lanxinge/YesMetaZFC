@@ -37,7 +37,7 @@ theoremₛ Dj_reduce_card_d.graph_l {a f Q} (ob : M.IsOrdinal β)
     intro z zf
     obtain_dep ⟨i, r, tag⟩ := fn.1.1 z zf
     have ir : Rd_entry_d i r f := ⟨z, tag, zf⟩
-    exact (sq z).mpr ⟨i, xb _ (fn.input_mem_of_pairMember ir), r, yb _ (fn.output_mem_of_pairMember ir), tag⟩
+    exact (sq z).mpr ⟨i, xb _ (by chaseₛ), r, yb _ (by chaseₛ), tag⟩
   have sub := ob.transitive a ab
   exact bad.elim (fun inj => pair inj.1 (fun _ h => h) sub)
     (fun cof => pair (fn0_function_l k cof.1) sub (fun _ h => h))
@@ -66,9 +66,9 @@ theoremₛ dj_compress_pull_l
     Dj_compress_d k S D := by
   let a : N.Domain := ⟨S, h.src_l sp⟩
   let b : N.Domain := ⟨D, h.src_l db⟩
-  let ρ : Env N 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
-  let ξ : Env M 2 := ⟨Fin.cases P (fun _ => β), fun _ => P⟩
-  have eq := h.sat_l Z hw mem ρ ξ (Fin.cases sp (fun _ => db))
+  let ρ := envₛ[a, b]
+  let ξ := envₛ[P, β]
+  have eq := h.sat_l Z hw mem ρ ξ (by rowₛ)
   have p : Dj_compress_d l a b := (dj_compress_sat_l l ρ .newest (.bound 1)).mp
     (eq.mpr ((dj_compress_sat_l k ξ .newest (.bound 1)).mpr low))
   obtain_dep ⟨s, ss, E, Y, V, f, code, be, fy, i, ib, bad⟩ := p
@@ -89,14 +89,14 @@ theoremₛ Dj_first_d.lower_regular_l
     (tc : Rd_triple_d t D X U) (mouse : Dj_mouse1_d k ω D X U) : Dj_lower_regular_d k β := by
   refine ⟨(h.limit_l Z hw db).mp (mouse.2.1.stage_l Z).limit_l, ?_⟩
   intro a ab f low inj
-  have bad := dj_compress_l Z hw mouse.2.1 lim basis bt ab low inj
-  obtain_dep ⟨s, ss, E, Y, V, g, sc, de, gy, i, id', fi⟩ := dj_compress_pull_l Z hw h mem sp db bad
+  haveₛ bad := dj_compress_l via [mouse.2.1]
+  obtain_dep ⟨s, ss, E, Y, V, g, sc, de, gy, i, id', fi⟩ := fillₛ dj_compress_pull_l via []
   have st := mouse.2.1.stage_l Z
   obtainₛ Q, sq := ⟪D ×ₖ D⟫
   have sub := fi.graph_l Z st.ordinal id' sq
   have gx := (first.2.2.1 s ss).height_l.relation_l Z sc tc de sq sub gy
   rcases fi with inj | ⟨fn, cof⟩
-  · exact st.no_injection_l Z id' gx inj
+  · balance [st.no_injection_l]
   obtain_dep ⟨z, zd, bound⟩ := st.bounded_l Z id' gx fn
   obtain_dep ⟨x, _, y, yd, xy, zy⟩ := cof z zd
   exact KP.mem_irrefl_d k z ((st.ordinal.mem zd).transitive y (bound x y xy) z zy)

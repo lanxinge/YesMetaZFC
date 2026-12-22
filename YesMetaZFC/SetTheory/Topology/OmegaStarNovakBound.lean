@@ -31,7 +31,7 @@ private theoremₛ os_dense_refine_l (Z) {ω P S τ A U} (hw space aw ai)
     ∃ B, M.MemberSubset B A ∧ ¬ Finite_d I ω B ∧ ∀ p, M.mem p S → M.mem B p → M.mem p U := by
   let h := ZFC.models_zf_l Z
   have open' := (space.opens U).mp uo
-  obtain ⟨p, pu, ap⟩ := dense A ((space.power A).mpr aw) (os_basic_nonempty_l I Z hw space aw ai)
+  obtain ⟨p, pu, ap⟩ := dense A ((space.power A).mpr aw) (fillₛ os_basic_nonempty_l via [])
   have ps := open'.1 p pu
   obtain ⟨C, cp, cq, inside⟩ := open'.2 p pu
   obtainₛ B, bb := ⟪z ∈ A | z ∈ C⟫
@@ -91,11 +91,11 @@ theoremₛ os_novak_omega1_l (Z) {ω κ P S τ} (hw)
       have fn : M.IsSetFunctionFromTo I H i R :=
         ⟨hs.1.2.1, hs.1.2.2, fun j hi => ((hs.1.2.2 j).mp hi).imp fun A ja => ⟨(rr A).mpr ⟨j, ja⟩, ja⟩⟩
       have count := ZF.ordinal_image_bound_l I h (hw.isOrdinal K) (ZF.cardinal_succ_bound_l I h sc ik)
-        fn (fun A ar => ((rr A).mp ar).imp fun j ja => ⟨fn.input_mem_of_pairMember ja, ja⟩)
-      obtain ⟨p, pf, _, rp, free, _⟩ := fi_almost_chain_filter_l I h hw rs chain
-      obtain ⟨A, aw, ai, lower⟩ := fi_countable_pseudointersection_l I h hw space.power pf free rp count
-      obtain ⟨U, ud, iu⟩ := ee.2.2 i ik
-      obtain ⟨B, ba, bi, inside⟩ := os_dense_refine_l I Z hw space aw ai (opens U ud).1 (opens U ud).2
+        fn (fun A ar => ((rr A).mp ar).imp fun j ja => ⟨by chaseₛ, ja⟩)
+      obtain ⟨p, pf, _, rp, free, _⟩ := fillₛ fi_almost_chain_filter_l via []
+      obtain ⟨A, aw, ai, lower⟩ := fillₛ fi_countable_pseudointersection_l via [space.power]
+      chaseₛ [ee] at i as ⟨U, ud, iu⟩
+      obtain ⟨B, ba, bi, inside⟩ := fillₛ os_dense_refine_l via [(opens U ud).1, (opens U ud).2]
       refine ⟨B, (sat H B).mpr ⟨fun x hx => aw x (ba x hx), bi, ?_, ?_⟩⟩
       · intro j T jt
         obtainₛ O, emp := ⟪∅[M]⟫
@@ -103,13 +103,13 @@ theoremₛ os_novak_omega1_l (Z) {ω κ P S τ} (hw)
           (lower T ((rr T).mpr ⟨j, jt⟩))
       · intro j V jd jv
         have eq := jd.eq h.1 hs.1.2.2
-        exact (ee.1.2 i U V iu (eq ▸ jv)) ▸ inside)
+        chaseₛ)
     obtainₛ R, rr := ⟪ranₛ(F)⟫ via seq.1.2
     obtain ⟨rs, chain⟩ := history seq rr
-    obtain ⟨p, hp, free, inc⟩ := fi_almost_chain_ultrafilter_l I Z hw rs chain
+    obtain ⟨p, hp, free, inc⟩ := fillₛ fi_almost_chain_ultrafilter_l via []
     have ps := (space.points p).mpr ⟨hp, free⟩
     refine ⟨p, ps, fun U ud => ?_⟩
-    obtain ⟨i, ik, ui⟩ := ji.1.2.2 U ud
+    chaseₛ [ji] at U as ⟨i, ik, ui⟩
     obtain ⟨B, ib⟩ := (seq.1.2.2 i).mp ik
     obtain ⟨H, hr, data⟩ := row seq i B ib
     exact data.2.2.2 i U (hr.isDomainOf seq.1.2.2 (ko.transitive i ik))

@@ -31,7 +31,7 @@ private theoremₛ rnm_link_delta_l {d} (o : Bool) (x a p : Term d) (v : Fin 8 �
   · exact .conj (rd_triple0_delta_l ..) (.atom ..)
   · exact .conj (kpair0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.conj (.atom ..) (se_quad_delta_l ..)))
 
-def Rnm_job_d (l : M.Models KP) (ω c X B s : M.Domain) (o : Bool) (a p x : M.Domain) : Prop :=
+defₛ Rnm_job_d (l : M.Models KP) (ω c X B s : M.Domain) (o) (a p x : M.Domain) : Prop :=
   ∃ v : Fin 8 → M.Domain, (∀ i, M.mem (v i) X) ∧ Rnm_link_d o x a p v ∧
     Rnm_value_d l X B s (v 3) (v 7) ∧ Ra_mc_row_d l ω c X (v 5) (v 6) (v 0)
 
@@ -45,7 +45,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hw oa lx hs cl
 
-private theoremₛ rnm_job_formula_l (o : Bool) :
+private theoremₛ rnm_job_formula_l (o) :
     ∃ φ : Formula 1 4, Pr_sigma1_d φ ∧ φ.FreeClosed ∧ ∀ η : Env N₀ 4,
       Formula.satisfies η φ ↔ Rnm_job_d k ω c X B (η.bound 1).val o
         (η.bound 2).val (η.bound 3).val (η.bound 0).val := by
@@ -74,8 +74,7 @@ private theoremₛ rnm_job_formula_l (o : Bool) :
     refine (test σ).trans (and_congr ?_ ((both σ).trans (and_congr ?_ ?_)))
     · have eq j : (slot j).eval σ = v j := rt_push_new_l η v j
       rw [pr_base_sat_l I k hs tr _ _ dl]
-      simp only [link,rnm_link_sat_l Z.1 o,pr_eval_l,eq]
-      rfl
+      exact readₛ rnm_link_sat_l Z.1 ..
     · exact (Formula.satisfies_bind_closed_l ⟨φ,cφ⟩ σ .newest f).trans (val _)
     · exact (Formula.satisfies_bind_closed_l ⟨ψ,cψ⟩ σ .newest g).trans (row _)
   rw [rt_exists_sat_l]
@@ -86,22 +85,22 @@ theoremₛ Ra_pr1_d.jobs_l (proj : Ra_pr1_d k ω c X σ)
     (lb : M.IsLimitOrdinal β) (ly : Ja_value_d V β Y) (ht : Ra_height_d σ Y)
     (yx : M.MemberSubset Y X)
     (power : ∀ r, M.mem r σ → ∀ W, M.mem W X → M.MemberSubset W r → M.mem W Y)
-    (sx : M.mem s X) (ax : M.mem a X) (px : M.mem p X) (o : Bool) :
+    (sx : M.mem s X) (ax : M.mem a X) (px : M.mem p X) (o) :
     ∃ H, Ra_closed_d H Y ∧ ∀ x, M.mem x H ↔ M.mem x Y ∧ Rnm_job_d k ω c X B s o a p x := by
   let η : Env N₀ 3 := ⟨fun i => [⟨s,sx⟩,⟨a,ax⟩,⟨p,px⟩].get i,fun _ => ⟨p,px⟩⟩
-  obtain ⟨φ,pr,cf,read⟩ := rnm_job_formula_l Z hw oa lx hs cl o
+  obtain ⟨φ,pr,cf,read⟩ := fillₛ rnm_job_formula_l via [o]
   obtain_dep ⟨u,n,F,r,i,b,v,ha,iw,bw,fn,query⟩ :=
     pr_s1_query_l Z hw hs (ja_value_trans_l K lx) (fun _ h => h) px pr cf η (fun j => (η.bound j).property)
   obtainₛ H,cut := ⟪x ∈ Y | Ssk_wit_d(ω,c,X,p,u,i,v,x)⟫ using I
   have defH : Ra_s1_subset_d I ω c X Y H := ⟨u,n,F,r,b,v,p,i,ha,bw,fn,px,iw,cut⟩
-  refine ⟨H,proj.trace_l Z hw oa lx hs cl lb ly ht yx power defH,?_⟩
+  refine ⟨H,(fillₛ proj.trace_l via []),?_⟩
   intro x
   refine (cut x).trans (and_congr_right fun xy => ?_)
   let z : N₀.Domain := ⟨x,yx _ xy⟩
   exact (query z).trans (read (η.push z))
 
 omit hw oa lx hs cl in
-theoremₛ Rnm_name_d.table_l {l : M.Models KP} (tr : M.TransitiveSet X)
+theoremₛ Rnm_name_d.table_l {l} (tr : M.TransitiveSet X)
     (qx : M.mem q X) (name : Rnm_name_d l X B s w q)
     (xx : M.mem x X) (tag : Rd_triple_d x b w z) :
     Rnm_job_d l ω c X B s false a p x ↔ Ra_mc_row_d l ω c X b q z := by
@@ -121,9 +120,8 @@ theoremₛ Rnm_name_d.table_l {l : M.Models KP} (tr : M.TransitiveSet X)
     exact ⟨_,fun i => (v i).property,⟨tag,rfl⟩,name.1,yes⟩
 
 omit hw oa lx hs cl in
-theoremₛ Rnm_name_d.matrix_l {l : M.Models KP} (tr : M.TransitiveSet X) (cx : Rd_closed_d X)
-    (ax : M.mem a X) (px : M.mem p X) (qx : M.mem q X) (name : Rnm_name_d l X B s w q)
-    (xx : M.mem x X) (pair : KPair_d M x z v) (tag : Rd_triple_d v b w T) :
+theoremₛ Rnm_name_d.matrix_l {l} (tr) (cx : Rd_closed_d X)
+    (ax px qx name xx) (pair : KPair_d M x z v) (tag : Rd_triple_d v b w T) :
     Rnm_job_d l ω c X B s true a p x ↔
       ∃ u, Rd_quad_d u p b q T ∧ Ra_mc_row_d l ω c X a u z := by
   constructor
@@ -139,7 +137,7 @@ theoremₛ Rnm_name_d.matrix_l {l : M.Models KP} (tr : M.TransitiveSet X) (cx : 
     have ⟨r,wt,br⟩ := tag
     obtain ⟨bx,rx⟩ := br.mem_l M tr vx
     obtain ⟨wx,tx⟩ := wt.mem_l M tr rx
-    have ux := pack.closed_l l cx px bx qx tx
+    haveₛ ux := pack.closed_l via []
     let f : Fin 8 → {i // M.mem i X} := fun i =>
       [⟨z,zx⟩,⟨v,vx⟩,⟨b,bx⟩,⟨w,wx⟩,⟨T,tx⟩,⟨a,ax⟩,⟨u,ux⟩,⟨q,qx⟩].get i
     exact ⟨_,fun i => (f i).property,⟨pair,tag,rfl,se_quad_l.mpr pack⟩,name.1,row⟩

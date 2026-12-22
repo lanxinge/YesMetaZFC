@@ -17,7 +17,7 @@ universe u v w x
 namespace Formula
 
 /-- 闭句在结构中为真。 -/
-noncomputable def TrueIn {σ : Signature.{u, v, w}}
+noncomputable defₛ TrueIn {σ}
     (M : Structure.{u, v, w, x} σ) (sentence : Sentence σ) : Prop :=
   satisfies (Env.empty (M := M)) sentence
 
@@ -26,21 +26,21 @@ end Formula
 namespace Theory
 
 /-- 结构满足理论中的全部闭句。 -/
-noncomputable def Models {σ : Signature.{u, v, w}}
+noncomputable defₛ Models {σ}
     (M : Structure.{u, v, w, x} σ) (T : Theory σ) : Prop :=
   ∀ sentence, T sentence → sentence.TrueIn M
 
 /-- 固定模型 universe 的闭句语义蕴涵。 -/
-noncomputable def SemanticallyEntails {σ : Signature.{u, v, w}}
-    (T : Theory σ) (sentence : Sentence σ) : Prop :=
+noncomputable defₛ SemanticallyEntails ..
+    (T) (sentence : Sentence σ) : Prop :=
   ∀ M : Structure.{u, v, w, x} σ,
     Models M T → sentence.TrueIn M
 
 scoped infix:50 " ⊨ₛ " => SemanticallyEntails
 
 /-- 每个结构都满足空理论。 -/
-theoremₛ models_empty {σ}
-    (M : Structure.{u, v, w, x} σ) :
+theoremₛ models_empty ..
+    (M) :
     Models M (empty : Theory σ) := by
   intro sentence hSentence
   cases hSentence

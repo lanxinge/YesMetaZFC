@@ -53,7 +53,7 @@ theoremₛ Co_prepared_q_d.name_run_scheduled_image_l {ω Ω A z X p₀ u x U : 
   have n₀w : W.mem n₀ Q.w := mem.mp (by simpa only [e,Q.omega_eq] using nω)
   obtain_dep ⟨q,pair⟩ := (kp_pair_l k).total i n₀
   have qL := mem.mp ((prod q.val).mpr ⟨i.val,mem.mpr iκ,n₀.val,nω,image_kpair_l e full pair⟩)
-  obtain_dep ⟨B,_,qB⟩ := sched.2.1 q qL
+  chaseₛ [sched] at q as ⟨B,_,qB⟩
   obtain_dep ⟨_,C₀,_,_,_,club,_,hit⟩ := Q.name_run_club_l CM hw ew run
   obtain_dep ⟨C₁,club₁,read⟩ := cl_name_tail_club_l k lim club iκ
   obtain_dep ⟨C₂,club₂,sub⟩ := cl_inter_club_l k sep Q.omega wκ lim
@@ -72,7 +72,7 @@ theoremₛ Co_prepared_q_d.name_run_scheduled_image_l {ω Ω A z X p₀ u x U : 
   obtain_dep ⟨ed,ej,ea,ek⟩ := cl_name_coords_identify_l Z R shape
   have task : Cl_name_tape_request_d Q.w (ρ.bound 8) F β i p U₀ :=
     ⟨n₀,n₀w,q,B,a,pair,qB,βB,(columns i p a).mpr ⟨ip,ia⟩,nU₀⟩
-  have witnessed := hit β r s a' D' J' b η βC βr tag (ew ▸ coords) i p U₀ iβ task
+  haveₛ witnessed := hit .. βC βr tag (ew ▸ coords) i p U₀ iβ task
   have trD : M.TransitiveSet (e D') := by simpa only [e,ed] using R.transitive
   have seed := (cl_name_hit_image_l K k e ei full trD).mp witnessed
   change U₀.val = U at eU

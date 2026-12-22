@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Fp_coord_d (X P G i K : M.Domain) : Prop := ∀ a, M.mem a K ↔ M.mem a X ∧
+noncomputable defₛ Fp_coord_d (X P G i K : M.Domain) : Prop := ∀ a, M.mem a K ↔ M.mem a X ∧
   (∃ q, M.mem q P ∧ Rd_entry_d i a q) ∧
   ∃ p b, M.mem p G ∧ Rd_entry_d i b p ∧ M.MemberSubset a b
 
@@ -33,11 +33,11 @@ variable (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 坐标滤子同时集合化；唯一成员方程使所有有限限制共用同一列。 -/
-theoremₛ fp_coords_l (X P G : M.Domain) {n} (on : M.IsOrdinal n) :
+theoremₛ fp_coords_l (X P G) {n} (on : M.IsOrdinal n) :
     ∃ F, M.IsSequenceOfLength I F n ∧
       ∀ i K, Rd_entry_d i K F ↔ M.mem i n ∧ Fp_coord_d X P G i K := by
   let ρ : Env M 3 := ⟨fun k => [X,P,G].get k,fun _ => X⟩
-  let φ : BinarySchema 3 := { code := closedₛ fp_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ set! (K i X P G) ⟪⌜fp_coord_m⌝ₚ(X, P, G, i, K)⟫ }
   have read i K : φ.denote ρ i K ↔ Fp_coord_d X P G i K := readₛ fp_coord_sat_l hM.1 ..
   have total i : ∃ K, φ.denote ρ i K := by
     obtainₛ K, members := ⟪a ∈ X | (∃ q ∈ P, rd_entry0_sat_l(i, a, q)) ∧
@@ -94,7 +94,7 @@ theoremₛ Smem_d.product_coordinates_l
   have coords i K : Rd_entry_d i K f ↔ M.mem i n.val ∧ Fp_coord_d X P.val G i K :=
     (cut.2 i K).trans ((and_congr_right fun _ => rows i K).trans
       ⟨fun ⟨hi,_,spec⟩ => ⟨hi,spec⟩,fun ⟨hi,spec⟩ => ⟨hi,small i hi,spec⟩⟩)
-  obtain_dep ⟨K,projection,gK⟩ := Smem_d.product_project_l hM source trans native hw hn fa product stage generic
+  obtain_dep ⟨K,projection,gK⟩ := fillₛ Smem_d.product_project_l via []
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have frozen q (gq : M.mem q G) : Fp_ready_d I n.val f q := by
     intro i a hi ia
@@ -103,7 +103,7 @@ theoremₛ Smem_d.product_coordinates_l
       ⟨(endpoints (trans P.val P.property q (sub q gq)) ia).2,
         ⟨q,sub q gq,ia⟩,q,a,gq,ia,fun _ h => h⟩⟩
   have accepts (q : N.Domain) (hq : N.mem q C) : M.mem q.val G ↔ Fp_ready_d I n.val f q.val := by
-    have qP := ((stage.product_read_l native product hn).1 q).mp hq |>.1
+    have qP := ((fillₛ stage.product_read_l via []).1 q).mp hq |>.1
     constructor
     · balance [frozen]
     · intro ready
@@ -123,7 +123,7 @@ theoremₛ Smem_d.product_coordinates_l
     have qc := ((projection q).mp hq).1
     let q₀ : N.Domain := ⟨q,trans C.val C.property q qc⟩
     obtain_dep ⟨hc,p,gp,pq⟩ := (read q₀).mp hq
-    have qP := ((stage.product_read_l native product hn).1 q₀).mp hc |>.1
+    have qP := ((fillₛ stage.product_read_l via []).1 q₀).mp hc |>.1
     have gq := g.upward p q₀ gp qP ((product.order p q₀).mpr ⟨(g.proper p gp).1,qP,pq⟩)
     exact ⟨qc,(accepts q₀ hc).mp gq⟩
   · rintro ⟨qc,ready⟩

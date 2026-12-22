@@ -61,11 +61,11 @@ theoremₛ Td_retag_d.image_l {ω A S U V e o T U' V'}
   · intro xy
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l j full r.map.1.1.1.1 x y).mp xy
     have data := (r.decode a b).mp ab
-    exact ⟨member.mpr data.1,tag data.2⟩
+    balance via []
   · rintro ⟨hx,xy⟩
     obtain_dep ⟨a,ha,eq⟩ := (full r.Y' x).mp hx
     subst x
-    obtain_dep ⟨b,_,ab⟩ := r.map.1.1.2.2 a ha
+    chaseₛ [r.map] at a as ⟨b,_,ab⟩
     have eq := (td_tag_unique_l hN.1 (tag ((r.decode a b).mp ab).2) xy).mp rfl
     exact eq ▸ (entry a b r.f).mp ab
 
@@ -92,8 +92,7 @@ theoremₛ Td_retag_d.native_map_l {Ω c d X R Y S j : M.Domain}
     (frame : Td_retag_d hX (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9))
     (points : ∀ i, Rd_entry_d (v i).val (w i).val j) :
     Nonempty (Td_retag_d hY (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) (w 7) (w 8) (w 9)) := by
-  let φ : Formula 1 10 := td_retag_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+  let φ := set! (ω A S U V e o T c d) ⟪⌜td_retag_m⌝ₚ(ω, A, S, U, V, e, o, T, c, d)⟫
   let ρ := (⟨v,fun _ => v 0⟩ : Env _ 10)
   let η := (⟨w,fun _ => w 0⟩ : Env _ 10)
   exact (td_retag_sat_l hY η ..).mp
@@ -134,7 +133,7 @@ theoremₛ Td_projection_d.input_l {ω X A U V P Y F S x}
   obtain_dep ⟨y',u,v,t,z,iy',_,_,_,zy,iz⟩ := join.2 i (fx.bound_l iy).1
   obtain_dep ⟨r,hr,s,_,zr⟩ := (triple z).mp (fq.bound_l iz).2
   have eq := ((I).injective zy zr).1
-  exact (fn0_function_l (ZF.modelsKP hZF) fx).1.2 i r y (eq ▸ iy') iy ▸ hr
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -154,7 +153,7 @@ theoremₛ Td_retag_d.projection_l {ω A S U V e o T U' V' X x}
   obtain_dep ⟨b,fb,right,_⟩ := tag_graph_decode_l hZF r.right fd
   obtain_dep ⟨_,_,t,_,_,_,join⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) input)
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
-  have recode := td_tag_join_l hZF r.map.1.1 r.decode input fa fb fq left right join joined
+  haveₛ recode := td_tag_join_l via [r.map.1.1, r.decode]
   exact_pack ⟨t,a,b,fa,cover onto,fb,join.typed_l hZF input fa fb r.pair r.triple,
     by balance [Iff.mp, r.branch_l, fn0_function_l, ZF.modelsKP] ,join⟩
 
@@ -187,7 +186,7 @@ theoremₛ Td_fixed_gp_d.untag_l {Ω c X R z f C} {μ} (hΩ : M.IsOmega Ω)
   refine_pack ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,?_⟩
   intro b wf
   obtain_dep ⟨d,N,W,P,j,S',Y,F,U₀,V₀,target,nt,cone,leg,image,space,closed,letters,projection,_,fixedA,pointA,low⟩ := branches b wf
-  have map := cone.elementary z j c X R leg (tree.root z empty) source.1
+  haveₛ map := cone.elementary .. leg (tree.root z empty) source.1
   have native' := map.native_models_l hZF hΩ source.1 target.1 native
   obtain_dep ⟨images,points⟩ := Classical.axiomOfChoice (fun i : Fin 10 => map.1.1.2.2 (v i).val (v i).property)
   let w : Fin 10 → (smdl_structure_l I (R := W) target.1.2.1).Domain := fun i => ⟨images i,(points i).1⟩
@@ -217,7 +216,7 @@ theoremₛ Td_fixed_gp_d.untag_l {Ω c X R z f C} {μ} (hΩ : M.IsOmega Ω)
   have sp : Fseq_space_d I Ω r'.Y' r'.F' := by simpa only [eq0] using! r'.space'
   have tr : Tree_d r'.F' S' := by simpa only [eqT] using r'.tree_l hZF
   have copied : Td_projection_d hZF (w 0).val (w 8).val (w 9).val r'.Y' r'.F' (w 7).val f := by
-    have p := projection.space_l hZF hΩ space sp tr
+    haveₛ p := projection.space_l via [sp]
     simpa only [eq0,eqT,eqU,eqV] using p
   have p := r'.projection_l hZF (eq0.symm ▸ hΩ) (by simpa only [eq0] using ff) copied
   exact_pack ⟨d,N,W,P,j,(w 2).val,r'.Y,r'.F,(w 3).val,(w 4).val,

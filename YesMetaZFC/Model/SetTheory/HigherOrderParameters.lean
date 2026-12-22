@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在内部集合 A 上，外部谓词有带有限对象参数的一阶定义。 -/
-noncomputable def Pred_def_on_d (A : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable defₛ Pred_def_on_d (A : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∃ n, ∃ φ : UnarySchema n, ∃ ρ : Env M n,
     ∀ x, M.mem x A → (φ.denote ρ x ↔ P x)
 
@@ -23,7 +23,7 @@ theoremₛ pred_def_on_iff_trace_l (sep : Sep_schema_d M) {A} {P} :
     Pred_def_on_d A P ↔ ∃ B, ∀ x, M.mem x B ↔ M.mem x A ∧ P x := by
   constructor
   · rintro ⟨n, φ, ρ, h⟩
-    obtain ⟨B, hB⟩ := sep φ ρ A
+    obtainₛ B from sep φ ρ A
     exact ⟨B, fun x => (hB x).trans (and_congr_right (h x))⟩
   · rintro ⟨B, h⟩
     let φ : UnarySchema 1 := { code := .mem 0 1 }
@@ -31,7 +31,7 @@ theoremₛ pred_def_on_iff_trace_l (sep : Sep_schema_d M) {A} {P} :
     exact (h x).trans ⟨And.right, fun hp => ⟨hx, hp⟩⟩
 
 /-- 在内部定义域 A 上，外部函数的逐点等式有一阶定义。 -/
-noncomputable def Fn_def_on_d (A : M.Domain) (f : {x // M.mem x A} → M.Domain) : Prop :=
+noncomputable defₛ Fn_def_on_d (A) (f : {x // M.mem x A} → M.Domain) : Prop :=
   ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
     ∀ x (hx : M.mem x A) y, (φ.denote ρ x y ↔ y = f ⟨x, hx⟩)
 
@@ -43,7 +43,7 @@ theoremₛ fn_def_on_iff_graph_l (Z : M.Models ZF)
   constructor
   · rintro ⟨n, φ, ρ, h⟩
     have total x (hx : M.mem x A) : ∃ y, φ.denote ρ x y := ⟨f ⟨x, hx⟩, (h x hx (f ⟨x, hx⟩)).mpr rfl⟩
-    obtain ⟨B, hB⟩ := ZF.collection_exists_d Z φ ρ A total
+    obtainₛ B from ZF.collection_exists_d Z φ ρ A total
     have image x (hx : M.mem x A) : M.mem (f ⟨x, hx⟩) B := by
       obtain_dep ⟨y, hy, hy'⟩ := hB x hx
       exact ((h x hx y).mp hy') ▸ hy
@@ -54,7 +54,7 @@ theoremₛ fn_def_on_iff_graph_l (Z : M.Models ZF)
       ⟨fun ⟨hx, hy⟩ => ⟨hx, (h x hx y).mp hy⟩, fun ⟨hx, hy⟩ => ⟨hx, (h x hx y).mpr hy⟩⟩⟩
   · rintro ⟨B, F, _, read⟩
     let φ : BinarySchema 1 := {
-      code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
+      code := closedₛ set! (y x R) ⟪⟨x, y⟩[𝒞] ∈ R⟫ }
     let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
     refine ⟨1, φ, ρ, fun x hx y => ?_⟩
     have pred : φ.denote ρ x y ↔ M.PairMember I x y F :=
@@ -87,7 +87,7 @@ theoremₛ zfc_no_pred_trace_l :
       ¬ (∃ B, ∀ x, M.mem x B ↔ M.mem x ω ∧ P x) ∧ ¬ Pred_def_on_d ω P := by
   obtain_dep ⟨M, Z, _, e, onto⟩ := countable_ground_l
   have ZF₀ := ZFC.models_zf_l Z
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain ⟨P, no⟩ := enumerated_no_pred_trace_l (ZF.modelsKP ZF₀) hω e onto
   exact_pack ⟨M, Z, ω, hω, P, no, fun h => no ((pred_def_on_iff_trace_l (ZF.separates_l ZF₀)).mp h)⟩
 

@@ -32,8 +32,8 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
     h.generator_range_l Z hw ij si sj x
   obtain_dep ⟨r₂,C',η,L₂,T₂,H₂,F₂,_,qr₂,_,_,cut₂,oη,ord₂,seed₂,hull₂,_,iso₂,inv₂⟩ :=
     k'.generator_range_l Z hw uv su sv y
-  have eq₁ := iso₁.injective r₁ r p ((inv₁ p r₁).mpr pr₁) ((inv₁ p r).mpr pr)
-  have eq₂ := iso₂.injective r₂ r q ((inv₂ q r₂).mpr qr₂) ((inv₂ q r).mpr qr)
+  haveₛ eq₁ := iso₁.injective .. ((inv₁ p r₁).mpr pr₁) ((inv₁ p r).mpr pr)
+  haveₛ eq₂ := iso₂.injective .. ((inv₂ q r₂).mpr qr₂) ((inv₂ q r).mpr qr)
   subst r₁ r₂
   have cc : C = C' := Z.1.eq_of_same_members _ _ fun z =>
     ((ra_cut_iff_l.mp cut₁) z).trans ((and_congr_right fun hz => agree z hz).trans ((ra_cut_iff_l.mp cut₂) z).symm)
@@ -41,8 +41,8 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
   have γη : γ = η := by
     rcases KP.ordinal_trichotomy_l k oγ oη with e | lt | gt
     · exact e
-    · exact (KP.mem_irrefl_d k N (ra_order_mem_l Kp oη lt ord₁ ord₂)).elim
-    · exact (KP.mem_irrefl_d k N (ra_order_mem_l Kp oγ gt ord₂ ord₁)).elim
+    · exact (KP.mem_irrefl_d k N (fillₛ ra_order_mem_l via [])).elim
+    · exact (KP.mem_irrefl_d k N (fillₛ ra_order_mem_l via [])).elim
   subst η
   obtain rfl := (ra_order_value_unique_l Kp ord₁ ord₂).2
   have t : T₁ = T₂ := Z.1.eq_of_same_members _ _ fun z => (seed₁ z).trans (seed₂ z).symm
@@ -61,7 +61,7 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
       exact (h.measure_iff_l ij si sj ((inv₁ z w).mp zw)).trans
         ((agree w (hull₁.2.1.1 w (iso₁.function.bound_l zw).1)).trans
         (k'.measure_iff_l uv su sv ((inv₂ z w).mp zw)).symm)
-    exact ⟨fun hz => (measure (subU z hz)).mp hz,fun hz => (measure (subW z hz)).mpr hz⟩
-  exact ⟨read.1.2 δ a b aδ bδ,rfl,eq,by balance [read.1.2, Iff.mpr, inv₁, inv₂]⟩
+    balance via []
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

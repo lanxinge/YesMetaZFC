@@ -153,10 +153,10 @@ theoremₛ jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg} (hw : M.IsOmega
   obtain_dep ⟨m,t,z,s,p,v,w,e,g,f,_,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
   obtain_dep ⟨_,_,fs,_,_,_⟩ := cols.functions_l hZF letters fq
-  have fe := se.function_l I hZF dS fs
+  haveₛ fe := se.function_l via []
   obtain_dep ⟨n,hn,fq'⟩ := (space q').mp hq'
   obtain_dep ⟨t',z',s',p',v',w',cols'⟩ := letters.columns_l hZF fq'
-  obtain_dep ⟨_,_,fs',fp',_,_⟩ := cols'.functions_l hZF letters fq'
+  obtain_dep ⟨_,_,fs',fp',_,_⟩ := fillₛ cols'.functions_l via []
   obtain_dep ⟨_,_,ss,pp,vv,ww⟩ := cols'.mono_l hZF cols sub
   obtain_dep ⟨e',fe',se'⟩ := ZF.fseq_compose_l I hZF dS fs'
   obtain_dep ⟨e'',fe'',pe'⟩ := ZF.fseq_compose_l I hZF dG fp'

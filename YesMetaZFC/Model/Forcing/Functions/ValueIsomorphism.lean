@@ -58,8 +58,7 @@ theoremₛ fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} 
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
-  exact forces_env_l hE fn_body_m fn_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _
+  exact forces_env_l hE fn_body_m fn_body_closed_l _ _ (by rowₛ) _
 
 /-- 函数力迫证书在每个接受其条件的泛型中成为实际集合函数。 -/
 theoremₛ fn_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
@@ -75,7 +74,7 @@ theoremₛ fn_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     | free _ => exact hw
     | bound i => exact Fin.cases hf (Fin.cases ht (fun _ => hw)) i
   exact (Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l O hZF hU) _ _ _ _).mp
-    ((forcing_truth_l O hZF hU fn_body_m fn_body_closed_l _ _ hv).mp ⟨b, hb, h.2.2.2⟩)
+    ((fillₛ forcing_truth_l via [fn_body_closed_l]).mp ⟨b, hb, h.2.2.2⟩)
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -123,8 +122,7 @@ theoremₛ inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
-  exact forces_env_l hE inj_body_m inj_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _
+  exact forces_env_l hE inj_body_m inj_body_closed_l _ _ (by rowₛ) _
 
 /-- 单射力迫证书在每个接受其条件的泛型中成为实际集合单射。 -/
 theoremₛ inj_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
@@ -140,7 +138,7 @@ theoremₛ inj_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     | free _ => exact hw
     | bound i => exact Fin.cases hf (Fin.cases ht (fun _ => hw)) i
   exact (Formula.satisfies_isInjectionFromTo_iff _ (extension_ext_l O hZF hU) _ _ _ _).mp
-    ((forcing_truth_l O hZF hU inj_body_m inj_body_closed_l _ _ hv).mp ⟨b, hb, h.2.2.2⟩)
+    ((fillₛ forcing_truth_l via [inj_body_closed_l]).mp ⟨b, hb, h.2.2.2⟩)
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -246,12 +244,11 @@ theoremₛ fn_name_index_l {b c T w f μ p s} (h : Fn_name_d M B R z b T w f)
   have ha := check_name_l M (check_range_l M hZF) hc hia
   have hfc' : Rel_force_d M B R z f q s v := by balance [Iff.mp _ hfc, force_entry_l, hZF.1]
   have hfr := (rel_force_regular_l O hZF h.2.2.1 hs hv).1 q r hqp.1 hrq hfc'
-  let φ : UnarySchema 2 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (t x F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫ }
   -- 先转成原 entry 公式，再沿名称相等运输。
   have hφ : Forces_d M B R z φ.code.erase ((ord_env_l M s f).push v) r :=
     (force_entry_l hZF.1 ((ord_env_l M s f).push v) r (.bound 1) .newest (.bound 2)).mpr hfr
-  have hφ' := (forces_name_congr_l O hZF φ (ord_env_l M s f)
-    (Fin.cases hs (fun _ => h.2.2.1)) hv ha hrq.1 hrq.2.1 hca).mp hφ
+  have hφ' := (forces_name_congr_l O hZF φ (ord_env_l M s f) (by rowₛ [h.2.2.1]) hv ha hrq.1 hrq.2.1 hca).mp hφ
   have hfa : Rel_force_d M B R z f r s a :=
     (force_entry_l hZF.1 ((ord_env_l M s f).push a) r (.bound 1) .newest (.bound 2)).mp hφ'
   exact_pack ⟨r, i, below_trans_l O hp.1 hrq hqp, hi, a, hia, hfa⟩
@@ -267,14 +264,13 @@ theoremₛ inj_name_check_l {b c T μ w f} (h : Inj_name_d M B R z b T w f)
     intro a
     cases a with
     | free _ => exact hvN
-    | bound i => exact Fin.cases h.2.2.1 (Fin.cases h.1 (fun _ => hvN)) i
+    | bound i => revert i; rowₛ [h.2.2.1, h.1]
   have he : ∀ a : Term 3, Eq_force_d M B R z b (a.eval (fn_env_l T w f)) (a.eval (fn_env_l T v f)) := by
     intro a
     cases a with
     | free _ => exact hwv
     | bound i =>
-      exact Fin.cases (eq_force_refl_l O hZF hb h.2.2.1)
-        (Fin.cases (eq_force_refl_l O hZF hb h.1) (fun _ => hwv)) i
+      revert i; rowₛ [eq_force_refl_l O hZF hb h.2.2.1, eq_force_refl_l O hZF hb h.1]
   exact_pack ⟨v, hv, h.1, hvN, h.2.2.1,
     by balance [Iff.mp, forces_congr_below_l, below_refl_l, h.2.2.2]⟩
 
@@ -328,7 +324,7 @@ theoremₛ fn_name_of_value_l {D A b τ} (hb j) (ground : ∀ a, Gval_d N B R z 
     intro t
     cases t with
     | free _ => exact checks A w cw
-    | bound i => exact Fin.cases value (Fin.cases (checks D t ct) (fun _ => checks A w cw)) i
+    | bound i => revert i; rowₛ [checks D t ct, checks A w cw]
   have truth : Formula.satisfies (fn_env_l (j D) (j A) y) fn_body_m := by
     balance [Iff.mpr, Formula.satisfies_isFunctionFromTo_iff, extension_ext_l, fn0_function_l,
       ZF.modelsKP]
@@ -340,9 +336,9 @@ theoremₛ fn_code_of_value_l (k : N.Domain → M.Domain) .. {x}
     (j ground)
     {y} (fn) (read : Fn_read_d k j y x) :
     Fn_code_d k B R z D A G x := by
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
+  obtainₛ b from generic.inhabited
   obtain_dep ⟨τ,_,value⟩ := value_name_l y
-  obtain_dep ⟨p,t,w,hp,ct,cw,typed⟩ := fn_name_of_value_l hN O generic hb j ground value fn
+  obtain_dep ⟨p,t,w,hp,ct,cw,typed⟩ := fillₛ fn_name_of_value_l via []
   obtain_dep ⟨j₀,checks,_,_⟩ := check_map_l O hN generic hb
   have eq : j₀ = j := funext fun a => (gval_check_map_l O hN generic hb j₀ checks a (j a)).mp (ground a)
   subst j₀
@@ -359,8 +355,8 @@ theoremₛ Fn_code_d.value_l (k) {D A} {x}
   obtain_dep ⟨b,p,t,w,τ,hb,hp,ct,cw,fn,read⟩ := code
   obtain_dep ⟨j,checks,_,inj⟩ := check_map_l O hN generic hb
   obtain_dep ⟨y,value⟩ := name_value_l (R := R) (z := z) (U := G) fn.2.2.1
-  have hE := preserves_zf_l O hN generic
-  have function := fn_name_val_l O hN generic fn hp (checks D t ct) (checks A w cw) value
+  haveₛ hE := preserves_zf_l via []
+  haveₛ function := fn_name_val_l via [checks D t ct, checks A w cw]
   refine_pack ⟨j,inj,fun a => (gval_check_map_l O hN generic hb j checks a (j a)).mpr rfl,
     y,fn0_of_function_l (ZF.modelsKP hE) function,?_⟩
   intro i c
@@ -397,7 +393,7 @@ theoremₛ rn_exists_l {B R b ω} (hb : M.mem b B) : ∃ r, Rn_d J B R b ω r :=
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l hZF hb D
   let ρ : Env M 3 := ⟨fun i => [B,R,t].get i,fun _ => t⟩
   let φ : BinarySchema 3 := {
-    code := closedₛ[fn_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl] fn_name_m (.bound 2) (.bound 3) (.bound 2) .newest (.bound 4) (.bound 4) (.bound 1) }
+    code := closedₛ[fn_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl] set! (b f z R v) ⟪⌜fn_name_m⌝ₚ(z, R, z, b, v, v, f)⟫ }
   obtain_dep ⟨r,nr,_,entries⟩ := name_comp_l M hZF φ ρ B W (fun s hs => pool.name_l hZF hb hs)
   exact_pack ⟨r,D,t,W,product,check,pool,nr,fun s p => (entries s p).trans
     (and_congr_right fun _ => and_congr_right fun _ => readₛ fn_name_sat_l hZF.1 ((ρ.push s).push p) ..)⟩
@@ -431,10 +427,10 @@ theoremₛ Rn_data_d.value_l {B R b ω D t W r} (h : Rn_data_d J B R b ω D t W 
       intro v
       cases v with
       | free _ => exact jt
-      | bound i => exact Fin.cases sx (Fin.cases jt (fun _ => jt)) i
+      | bound i => revert i; rowₛ
     have truth : Formula.satisfies (fn_env_l (j ω) (j ω) x) fn_body_m :=
       (Formula.satisfies_isFunctionFromTo_iff _ hE.1 _ _ _ _).mpr fn
-    obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF g fn_body_m fn_body_closed_l _ _ env).mpr truth
+    obtain_dep ⟨p,hp,force⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l]).mpr truth
     exact (qval_mem_l O hZF g rz).mpr ⟨s,p,(h.entries s p).mpr
       ⟨hs,(g.proper p hp).1,qval_name_l jt,qval_name_l jt,qval_name_l sx,force⟩,hp,sx⟩
 
@@ -490,12 +486,12 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v
 variable {N : Structure.{u}} {M : Structure.{v}}
 
-noncomputable def Fn_value_d (hN : N.Models ZF) (k : N.Domain → M.Domain) (B R z ω τ : N.Domain) (G : N.Domain → Prop) (x : M.Domain) : Prop :=
+noncomputable defₛ Fn_value_d (hN : N.Models ZF) (k : N.Domain → M.Domain) (B R z ω τ : N.Domain) (G : N.Domain → Prop) (x : M.Domain) : Prop :=
   let E := extension_l N hN B R z G
   ∃ j : N.Domain → E.Domain, ∃ y : E.Domain, Qval_d N B R z G τ y ∧
     (∀ a, Gval_d N B R z G a (j a)) ∧ Fn0_d (j ω) (j ω) y ∧ Fn_read_d k j y x
 
-theoremₛ Fn_value_d.code_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z ω τ : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
+theoremₛ Fn_value_d.code_l (hN) {k : N.Domain → M.Domain} {B R z ω τ : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
     (O : Cond_order_d N B R z) (generic : Generic_d N B R z G) (h : Fn_value_d hN k B R z ω τ G x) :
     Fn_code_d k B R z ω ω G x := by
   obtain_dep ⟨j,y,_,ground,fn,read⟩ := h
@@ -542,7 +538,7 @@ theoremₛ Fn_value_d.elementary_l (hM : M.Models ZF) (hN : N.Models ZF)
   let f : E.Domain → F.Domain := em_lift_l hM.1 hN.1 e elem accepted
   have ef : Pe_d f := em_lift_elementary_l hM hN e elem accepted O g h
   obtain_dep ⟨j,y,value,base,fy,read⟩ := named
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j₀,checked,jf,ji⟩ := check_map_l O hM g hb
   have same : j₀ = j := funext fun a =>
     ((gval_check_map_l O hM g hb j₀ checked a (j₀ a)).mpr rfl).unique_l O hM g (base a)
@@ -551,13 +547,13 @@ theoremₛ Fn_value_d.elementary_l (hM : M.Models ZF) (hN : N.Models ZF)
   have ground a := (gval_check_map_l O' hN h (accepted b hb) t checks a (t a)).mpr rfl
   have commute a : f (j a) = t (e a) := by
     obtain_dep ⟨p,s,hp,cs,vs⟩ := base a
-    exact (show Gval_d N (e B) (e R) (e z) H (e a) (f (j a)) from
+    exact (show (fillₛ Gval_d .. (e a) (f (j a))) from
       ⟨e p,e s,accepted p hp,(em_check_l hM.1 hN.1 e elem).mp cs,by balance [em_lift_value_l]⟩).unique_l O' hN h (ground (e a))
   have real : Fn0_d (t (e ω)) (t (e ω)) (f y) := by
     let ρ : Env E 3 := ⟨fun i => [j ω,j ω,y].get i,fun _ => y⟩
     let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
     have moved := (fn0_sat_l hF.1 (image_env_l f ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((ef φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((fn0_sat_l hE.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr fy))
+      ((ef φ (by closedₛ) ρ).mp ((fn0_sat_l hE.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr fy))
     change Fn0_d (f (j ω)) (f (j ω)) (f y) at moved
     simpa only [commute] using moved
   have edge a b : Entry_d E (j a) (j b) y ↔ Entry_d F (t (e a)) (t (e b)) (f y) := by
@@ -597,6 +593,6 @@ theoremₛ Fn_value_d.iso_l (hM : M.Models ZF) (hN : N.Models ZF)
   have elem : Pe_d e := fun φ _ ρ => formula_image_l e onto mem φ ρ
   exact named.elementary_l hM hN e elem (fun a ha => by
     obtain ⟨b,rfl⟩ := onto a
-    exact ⟨b,(mem b ω).mpr ha,rfl⟩) O g h accepted (fun a _ => fixed a)
+    balance via []) O g h accepted (fun a _ => fixed a)
 
 end YesMetaZFC.Model.Forcing.Internal

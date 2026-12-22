@@ -24,7 +24,7 @@ theoremₛ common_l {n} (v : Fin n → M.Domain) (vt : ∀ i, M.mem (v i) T) :
     exact ⟨ξ, xd, Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | succ n ih =>
     obtain_dep ⟨ξ, xd, f, fg, read⟩ := ih (fun i => v i.succ) (fun i => vt i.succ)
-    obtain_dep ⟨y, hy⟩ := s.onto_l Z (vt 0)
+    obtainₛ y from s.onto_l Z (vt 0)
     obtain_dep ⟨ζ, p, q, zd, xp, yq⟩ := s.joint xd y.index
     obtain_dep ⟨g, gg, val, _⟩ := s.args_l Z (ρ := ⟨fun i => v i.succ, fun _ => ξ⟩) zd xd xp fg read
     obtain_dep ⟨h, hg, _, rep⟩ := s.reindex_l Z zd y.index yq y.member hy
@@ -48,7 +48,7 @@ include pres pool choice
 theoremₛ total_l {n} (φ : Delta0UnarySchema n)
     (total : ∀ ρ : Env M n, (∀ i, M.mem (ρ.bound i) L) → ∃ x, M.mem x L ∧ φ.denote ρ x)
     (η : Env M n) (inside : ∀ i, M.mem (η.bound i) T) : ∃ x, M.mem x T ∧ φ.denote η x := by
-  obtain_dep ⟨ξ, xd, f, fg, val⟩ := s.common_l Z η.bound inside
+  obtain_dep ⟨ξ, xd, f, fg, val⟩ := fillₛ s.common_l via [Z]
   obtain ⟨base, level, cd, cw, _, ran⟩ := pres.base_l Z
   obtain_dep ⟨g, gg, all⟩ := base.select_l Z level cd cw ran pool f fg
     pool.1.1 (fun _ h => h) φ
@@ -72,11 +72,11 @@ theoremₛ rud_l : Rd_closed_d T := by
   have read (ρ : Env M 3) y : φ.denote ρ y ↔ Rd_fun_d r (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) y := by
     simp only [schema_read, φ, rd_graph_sat_l k]
     rfl
-  let η : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => c⟩
+  let η := envₛ[a, b, c]
   obtain_dep ⟨y, yt, val⟩ := s.total_l Z pres pool choice φ (by
     intro ρ low
     obtain_dep ⟨y, yl, ry⟩ := (base.closed_l Z).exists_l k r (low 0) (low 1) (low 2)
-    exact ⟨y, yl, (read ρ y).mpr ry⟩) η (Fin.cases at' (Fin.cases bt (fun _ => ct)))
+    balance via []) η (by rowₛ)
   exact rd_fun_unique_l Z.1 ((read η y).mp val) f ▸ yt
 
 end Dj_extension_d

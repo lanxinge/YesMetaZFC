@@ -53,7 +53,7 @@ theoremₛ bcr_exists_l (hZF) .. (hω : M.IsOmega ω)
   obtainₛ D, hd := ⟪T ↪ A⟫ using I via ht.tree.1
   obtain_dep ⟨β, H, hb, count, hh, hr⟩ := wr_countable_l I hZF hω ht.wf (ZF.exists_compositionInjection hZF I hd he)
   obtain_dep ⟨z, hz, hzT⟩ := ht.root
-  obtain_dep ⟨α, hα, hza⟩ := hh.2.2 z hzT
+  chaseₛ [hh] at z as ⟨α, hα, hza⟩
   obtainₛ V, hv := ⟪α ↪ β⟫ using I via (hb.transitive.memberSubset hα)
   obtain_dep ⟨W, hw⟩ := count
   exact_pack ⟨α, hb.mem hα, ZF.exists_compositionInjection hZF I hv hw, H, z, ⟨T, R, N, F, hp, ht, hr⟩, hz, hza⟩
@@ -91,10 +91,10 @@ set_predicate Bh_build_d / bh_build_m (ω A B F K) in M using I :=
   ⟪K ⊆ B ∧ (∃ β V, Formula.satisfies_orderedPairMem_iff(β, V, F)) ∧ (open_sat_l(A, B, K) ∨ (∃ H, Bu_d(ω, H,
     K) ∧ (∀ i C, Formula.satisfies_orderedPairMem_iff(i, C, H) → Bh_prev_d(B, F, C))))⟫
 
-noncomputable def Bh_step_d (ω A B F S : M.Domain) : Prop := ∀ K, M.mem K S ↔ Bh_build_d I ω A B F K
+noncomputable defₛ Bh_step_d (ω A B F S : M.Domain) : Prop := ∀ K, M.mem K S ↔ Bh_build_d I ω A B F K
 noncomputable def bh_op_s : BinarySchema 3 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
   (bh_build_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)) }
-noncomputable def bh_env_l (ω A B : M.Domain) : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B
+noncomputable defₛ bh_env_l (ω A B) : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B
 theoremₛ bh_op_l (hE : Extensional M) (ρ : Env M 3) :
     (bh_op_s (𝒞 := 𝒞)).denote ρ = Bh_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) := by
   funext F S
@@ -102,10 +102,10 @@ theoremₛ bh_op_l (hE : Extensional M) (ρ : Env M 3) :
   simp only [bh_op_s, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, bh_build_sat_l I hE]; rfl
 
-noncomputable def Bh_d (ω A B α S : M.Domain) : Prop := M.IsRecursionValue I (Bh_step_d I ω A B) α S
-noncomputable def bh_m {d} (ω A B α S : Term d) : Formula 1 d := Formula.isRecursionValue 𝒞 (bh_op_s (𝒞 := 𝒞))
+noncomputable defₛ Bh_d (ω A B α S : M.Domain) : Prop := M.IsRecursionValue I (Bh_step_d I ω A B) α S
+noncomputable defₛ bh_m {d} (ω A B α S : Term d) : Formula 1 d := Formula.isRecursionValue 𝒞 (bh_op_s (𝒞 := 𝒞))
   (Definitional.TermVector.ofFn (Fin.cases B (Fin.cases A (fun _ => ω)))) α S
-@[simp] theoremₛ bh_closed_l {d} (ω A B α S : Term d) (hω : ω.freeSupport = []) (hA : A.freeSupport = [])
+@[simp] theoremₛ bh_closed_l {d} (ω A B α S) (hω : ω.freeSupport = []) (hA : A.freeSupport = [])
     (hB : B.freeSupport = []) (hα : α.freeSupport = []) (hS : S.freeSupport = []) : (bh_m (𝒞 := 𝒞) ω A B α S).FreeClosed := by
   have he : (Definitional.TermVector.ofFn (Fin.cases B (Fin.cases A (fun _ : Fin 1 => ω)))).FreeClosed := by
     intro i
@@ -120,7 +120,7 @@ theoremₛ bh_sat_l (hE) .. (ρ : Env M d) (ω A B α S) :
       Bh_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (α.eval ρ) (S.eval ρ) := by
   rw [bh_m, Formula.satisfies_isRecursionValue_iff I hE, bh_op_l I hE]; rfl
 
-theoremₛ bh_class_l (hZF : M.Models ZF) (ω A B : M.Domain) : M.IsClassFunctionOnTransfiniteSequences I (Bh_step_d I ω A B) := by
+theoremₛ bh_class_l (hZF : M.Models ZF) (ω A B) : M.IsClassFunctionOnTransfiniteSequences I (Bh_step_d I ω A B) := by
   intro F _
   letₛ S := ⟪K ∈ (𝒫(B) as P) | Bh_build_d(ω, A, B, F, K)⟫ using I with hs
   have step : Bh_step_d I ω A B F S := by
@@ -131,7 +131,7 @@ theoremₛ bh_exists_l (hZF) {ω A B α} (hα : M.IsOrdinal α) : ∃ S, Bh_d I 
   have hc := bh_class_l I hZF ω A B
   have op : (bh_op_s (𝒞 := 𝒞)).denote (bh_env_l ω A B) = Bh_step_d I ω A B := bh_op_l I hZF.1 _
   rw [← op] at hc
-  obtain_dep ⟨S, hs⟩ := ZF.recursionValue_exists hZF I (bh_env_l ω A B) bh_op_s hc hα
+  obtain_dep ⟨S, hs⟩ := fillₛ ZF.recursionValue_exists via []
   exact ⟨S, by simpa only [Bh_d, op] using hs⟩
 theoremₛ bh_unique_l (hZF) {ω A B α S T} (h : Bh_d I ω A B α S) (k : Bh_d I ω A B α T) : S = T := by
   have hc := bh_class_l I hZF ω A B
@@ -155,7 +155,7 @@ theoremₛ bsig_subset_l {ω A B α K} (h) : M.MemberSubset K B := by
 theoremₛ bsig_unfold_l (hZF) {ω A B α K} (hα) :
     Bsig_d I ω A B α K ↔ M.MemberSubset K B ∧ (∃ β, M.mem β α) ∧
       (Open_d A B K ∨ ∃ H, Bu_d I ω H K ∧ ∀ i C, M.PairMember I i C H → ∃ β, M.mem β α ∧ Bpi_d I ω A B β C) := by
-  obtain_dep ⟨S, hS⟩ := bh_exists_l I hZF (ω := ω) (A := A) (B := B) hα
+  obtainₛ S from bh_exists_l I hZF (ω := ω) (A := A) (B := B) hα
   have eqv : Bsig_d I ω A B α K ↔ M.mem K S :=
     ⟨fun ⟨V, hv, hk⟩ => bh_unique_l I hZF hv hS ▸ hk, fun hk => ⟨S, hS, hk⟩⟩
   obtain_dep ⟨F, hf, hs⟩ := hS
@@ -168,7 +168,7 @@ theoremₛ bsig_unfold_l (hZF) {ω A B α K} (hα) :
       obtain_dep ⟨W, hw⟩ := (hf.1.2.2 β).mp hb
       exact_pack ⟨β, W, L, hw, bh_unique_l I hZF hv (hf.recursionValue_of_pairMember hb hw) ▸ hl, hc⟩
   refine eqv.trans ((hs K).trans (and_congr_right fun _ => and_congr ?_ ?_))
-  · chaseₛ [hf.1.2]
+  · balance via [hf.1.2]
   · exact or_congr Iff.rfl (exists_congr fun H => and_congr_right fun _ =>
       forall_congr' fun i => forall_congr' fun C => imp_congr_right fun _ => prev C)
 
@@ -183,7 +183,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ bsig_nonempty_l {ω A B α K} (h : Bsig_d I ω A B α K) : ∃ β, M.mem β α := by
   obtain_dep ⟨S, ⟨F, hf, hs⟩, hk⟩ := h
   obtain_dep ⟨β, V, hv⟩ := ((hs K).mp hk).2.1
-  exact ⟨β, (hf.1.2.2 β).mpr ⟨V, hv⟩⟩
+  balance [hf.1.2.2]
 theoremₛ bpi_subset_l {ω A B α K} (h : Bpi_d I ω A B α K) : M.MemberSubset K B :=
   h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1
 theoremₛ bsig_open_l (hZF : M.Models ZF) {ω A B α K} (hα : M.IsOrdinal α)
@@ -225,8 +225,8 @@ theoremₛ bpi_bsig_l (hZF) {ω A B α β K} (hne : ∃ i, M.mem i ω)
   have hu : Bu_d I ω H K := by
     refine ⟨hh.1, fun i C hc => ((eh i C).mp hc).1, fun x => ⟨?_, ?_⟩⟩
     · intro hx
-      obtain_dep ⟨i, hi⟩ := hne
-      exact ⟨i, K, (eh i K).mpr ⟨hi, rfl⟩, hx⟩
+      obtainₛ i from hne
+      balance via []
     · rintro ⟨i, C, hc, hx⟩
       exact ((eh i C).mp hc).2 ▸ hx
   exact bsig_union_l I hZF hβ ⟨α, hab⟩ hu (fun i C hc => ⟨α, hab, ((eh i C).mp hc).2 ▸ h⟩)
@@ -250,7 +250,7 @@ theoremₛ bsig_one_l (hZF) {ω A B o K} (ho : M.IsOrdinalOne o) :
         obtain_dep ⟨β, hb, L, hl, _⟩ := hh i C hc
         rcases (hs β).mp hb with hb | hb
         · balance [hz]
-        · obtain ⟨γ, hγ⟩ := bsig_nonempty_l I hl
+        · obtainₛ γ from bsig_nonempty_l I hl
           exact hz γ (hZF.1.eq_of_same_members β z hb ▸ hγ)
       balance [ds_open_empty_l]
   · exact bsig_open_l I hZF hα ⟨z, hs.predecessor_mem⟩
@@ -309,7 +309,7 @@ theoremₛ bn_neg_l (hZF) {ω A S B T R N F a b K L} (ht)
   obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF ht.wf N F x
   have no : ¬ ∃ s, M.PairMember I a s F := fun ⟨s, hs⟩ => (ht.leaf a s hs).2.2.1 hn
   refine (bn_mem_l I hZF ht.wf hk hv).trans (and_congr_right fun hx => ?_)
-  exact (bsem_neg_l I hv (ht.neg_sub a hn) hn no hb hba hu).trans
+  exact (fillₛ bsem_neg_l via [ht.neg_sub a hn]).trans
     (not_congr ((bn_mem_l I hZF ht.wf hl hv).trans ⟨And.right, fun h => ⟨hx, h⟩⟩)).symm
 
 /-- 把子节点的解释函数按一个已有的自然数单射重新索引。 -/
@@ -327,7 +327,7 @@ theoremₛ bn_union_family_l (hZF) {ω A S B T R N F a K P G}
     refine (eh i C).trans ⟨fun h => h.2.2, ?_⟩
     intro h
     obtain_dep ⟨b, hb, hba, hbi, hbC⟩ := h
-    exact_pack ⟨(hW i).mpr (Or.inl (he.1.output_mem_of_pairMember hbi)), (hW C).mpr (Or.inr (hg.output_mem_of_pairMember hbC)), b, hb, hba, hbi, hbC⟩
+    exact_pack ⟨(hW i).mpr (Or.inl (by chaseₛ)), (hW C).mpr (Or.inr (by chaseₛ)), b, hb, hba, hbi, hbC⟩
   refine ⟨H, ⟨⟨hh.1, ?_⟩, ?_, ?_⟩, fun i C h => (pair i C).mp h |>.elim fun b h => ⟨b, h.1, h.2.1, h.2.2.2⟩⟩
   · chaseₛ
   · chaseₛ
@@ -337,8 +337,8 @@ theoremₛ bn_union_family_l (hZF) {ω A S B T R N F a K P G}
     · intro hx
       obtain_dep ⟨hxB, hav⟩ := (bn_mem_l I hZF ht.wf hk hv).mp hx
       obtain_dep ⟨b, hb, hba, hbV⟩ := (bsem_union_l I hv ha hn hf).mp hav
-      obtain_dep ⟨C, _, hbC⟩ := hg.2.2 b hb
-      obtain_dep ⟨i, _, hbi⟩ := he.1.2.2 b hb
+      chaseₛ [hg] at b as ⟨C, _, hbC⟩
+      chaseₛ [he] at b as ⟨i, _, hbi⟩
       exact ⟨i, C, (pair i C).mpr ⟨b, hb, hba, hbi, hbC⟩, (bn_mem_l I hZF ht.wf (eg b C hbC) hv).mpr ⟨hxB, hbV⟩⟩
     · rintro ⟨i, C, hc, hx⟩
       obtain_dep ⟨b, hb, hba, _, hbC⟩ := (pair i C).mp hc
@@ -365,7 +365,7 @@ theoremₛ bcode_level_l (hZF : M.Models ZF) {ω X A S B c K} (hω : M.IsOmega �
   obtain_dep ⟨T, R, N, F, pack, ht⟩ := hcode
   obtain_dep ⟨E, he⟩ := hc
   obtainₛ D, hd := ⟪T ↪ A⟫ using I via ht.tree.1
-  have count := ZF.exists_compositionInjection hZF I hd he
+  haveₛ count := ZF.exists_compositionInjection via []
   obtain_dep ⟨κ, L, H, hk, hkω, hl, hh, gap⟩ := wr_gap_l I hZF hω ht.wf count
   obtain_dep ⟨P, G, hp, hg, eg⟩ := bn_graph_l I hZF B T R N F
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push S).push B).push H).push G
@@ -381,24 +381,24 @@ theoremₛ bcode_level_l (hZF : M.Models ZF) {ω X A S B c K} (hω : M.IsOmega �
   have all := wf_rel_ind_l hZF ht.wf φ ρ (fun a ha ih => (ep a).mpr (by
     intro α C haα haC
     have hα := hk.mem (hh.output_mem_of_pairMember haα)
-    obtain_dep ⟨δ, hδκ, haδ⟩ := hl.2.2 a ha
+    chaseₛ [hl] at a as ⟨δ, hδκ, haδ⟩
     obtain ⟨hδα, below⟩ := gap a δ α haδ haα
     have hδ := hk.mem hδκ
     have hC := eg a C haC
     -- 叶解释为开闭柱集，在任意正层同时属于 Σ 与 Π。
     by_cases leaf : ∃ s, M.PairMember I a s F
-    · obtain_dep ⟨s, hs⟩ := leaf
-      have cyl := bn_leaf_l I hZF ht hs hC
-      obtain_dep ⟨ho, hc⟩ := ds_cyl_clopen_l I hZF hω hB hS (ht.leaf a s hs).2.1 cyl
+    · obtainₛ s from leaf
+      haveₛ cyl := bn_leaf_l via []
+      obtain_dep ⟨ho, hc⟩ := fillₛ ds_cyl_clopen_l via [(ht.leaf a s hs).2.1]
       exact ⟨bsig_open_l I hZF hα ⟨δ, hδα⟩ ho,
         bpi_closed_l I hZF hα ⟨δ, hδα⟩ ⟨ho.1, hc⟩⟩
     · by_cases neg : M.mem a N
       -- 补节点交换两种极性，再沿序数包含升层。
       · obtain_dep ⟨b, hb, hba, unique⟩ := ht.neg a neg
-        obtain_dep ⟨γ, _, hbγ⟩ := hh.2.2 b hb
-        obtain_dep ⟨V, hvP, hbV⟩ := hg.2.2 b hb
+        chaseₛ [hh] at b as ⟨γ, _, hbγ⟩
+        chaseₛ [hg] at b as ⟨V, hvP, hbV⟩
         obtain_dep ⟨sig, pi⟩ := (ep b).mp (ih b hb hba) γ V hbγ hbV
-        have cm := bn_neg_l I hZF ht neg hb hba unique hC (eg b V hbV)
+        haveₛ cm := bn_neg_l via [eg b V hbV]
         have sub := (hp V).mp hvP
         have hγα := hα.transitive δ hδα γ (below b γ hb hba hbγ)
         exact ⟨bsig_mono_l I hZF hα (hα.transitive.memberSubset hγα) ((bsig_compl_l I hZF.1 sub cm).mpr pi),
@@ -414,20 +414,20 @@ theoremₛ bcode_level_l (hZF : M.Models ZF) {ω X A S B c K} (hω : M.IsOmega �
             intro x hx
             obtain_dep ⟨i, V, hi, _⟩ := (hu.2.2 x).mp hx
             obtain_dep ⟨b, hb, hba, _⟩ := eu i V hi
-            obtain_dep ⟨γ, _, hbγ⟩ := hh.2.2 b hb
+            chaseₛ [hh] at b as ⟨γ, _, hbγ⟩
             exact ne ⟨γ, by balance [below]⟩
           exact ⟨bsig_open_l I hZF hα ⟨δ, hδα⟩ (ds_open_empty_l empty),
             bpi_closed_l I hZF hα ⟨δ, hδα⟩ ⟨fun x hx => (empty x hx).elim, B,
               fun x => ⟨fun hx => ⟨hx, empty x⟩, And.left⟩, by balance [ds_open_whole_l]⟩⟩))
   obtain_dep ⟨z, hz, hzT⟩ := ht.root
-  obtain_dep ⟨α, hακ, hza⟩ := hh.2.2 z hzT
-  obtain_dep ⟨C, _, hzC⟩ := hg.2.2 z hzT
+  chaseₛ [hh] at z as ⟨α, hακ, hza⟩
+  chaseₛ [hg] at z as ⟨C, _, hzC⟩
   have eqK : C = K := by
     apply hZF.1.eq_of_same_members C K
     intro x
     obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF ht.wf N F x
     exact (bn_mem_l I hZF ht.wf (eg z C hzC) hv).trans
-      ((and_congr_right fun _ => (bsat_root_l I hZF pack ht hv hz).symm).trans (hden x).symm)
+      ((and_congr_right fun _ => (fillₛ bsat_root_l via []).symm).trans (hden x).symm)
   obtainₛ J, hj := ⟪α ↪ κ⟫ using I via (hk.transitive.memberSubset hακ)
   obtain_dep ⟨Q, hq⟩ := hkω
   exact ⟨α, hk.mem hακ, ZF.exists_compositionInjection hZF I hj hq, eqK ▸ (ep z).mp (all z hzT) α C hza hzC⟩
@@ -472,10 +472,10 @@ theoremₛ bsr_min_l (hZF : M.Models ZF) {ω S B K β} (hb : Blev_d I ω S B β 
     have hα := blev_ordinal_l I level
     have hγo := blev_ordinal_l I hγ
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hα hγo with e | e | e
-    · exact (e ▸ fun _ h => h)
+    · balance [e]
     · exact hγo.transitive.memberSubset e
     · rcases least γ ((ec γ).mpr ⟨hδ.transitive α haδ γ e, hγ⟩) with he | he
-      · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (he ▸ e)).elim
+      · balance via []
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (hα.transitive γ e α he)).elim
   exact ⟨α, ⟨level, low⟩, low β hb⟩
 
@@ -485,9 +485,9 @@ theoremₛ bsr_exists_l (hZF) {ω X A S B K} (hω : M.IsOmega ω)
     ∃ α, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ Bsr_d I ω S B K α ∧
       ∀ β, Bsr_d I ω S B K β → β = α := by
   obtain_dep ⟨c, ht, hd⟩ := hK
-  obtain_dep ⟨β, _, ⟨E, he⟩, hb, _⟩ := bcode_level_l I hZF hω hB hS hc ht hd
+  obtain_dep ⟨β, _, ⟨E, he⟩, hb, _⟩ := fillₛ bcode_level_l via []
   obtain_dep ⟨α, ha, sub⟩ := bsr_min_l I hZF (Or.inl hb)
-  obtainₛ D, hd := ⟪α ↪ β⟫ using I via sub
+  obtainₛ D, hd := ⟪α ↪ β⟫ using I
   exact ⟨α, blev_ordinal_l I ha.1, ZF.exists_compositionInjection hZF I hd he, ha, fun β h => bsr_unique_l I hZF.1 h ha⟩
 
 theoremₛ blev_compl_l (hE) {ω S B α K L} (sub : M.MemberSubset K B) (hc : Cm_d B K L) :
@@ -532,7 +532,7 @@ theoremₛ open_closed_union_l (hZF : M.Models ZF) {ω X S B K} (hω : M.IsOmega
   have pair i C : M.PairMember I i C H ↔ ∃ s, M.mem s S ∧ M.PairMember I s i E ∧ Bcover_d B K s ∧ Cyl_d B s C := by
     refine (eh i C).trans ⟨fun h => h.2.2, ?_⟩
     rintro ⟨s, hs, hi, hk, hC⟩
-    exact_pack ⟨(hW i).mpr (Or.inl (he.1.output_mem_of_pairMember hi)),
+    exact_pack ⟨(hW i).mpr (Or.inl (by chaseₛ)),
       (hW C).mpr (Or.inr ((hP C).mpr (fun x hx => ((hC x).mp hx).1))), s, hs, hi, hk, hC⟩
   refine ⟨H, ⟨⟨hh.1, ?_⟩, ?_, ?_⟩, ?_⟩
   · intro i C D hc hd
@@ -545,15 +545,15 @@ theoremₛ open_closed_union_l (hZF : M.Models ZF) {ω X S B K} (hω : M.IsOmega
     constructor
     · intro hx
       obtain_dep ⟨s, hs, sub, cover⟩ := ho.2 x hx
-      obtain_dep ⟨C, hC⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
-      obtain_dep ⟨i, _, hi⟩ := he.1.2.2 s hs
+      obtainₛ C from cyl_exists_l (ZF.modelsKP hZF) B s
+      chaseₛ [he] at s as ⟨i, _, hi⟩
       exact ⟨i, C, (pair i C).mpr ⟨s, hs, hi, cover, hC⟩, (hC x).mpr ⟨ho.1 x hx, sub⟩⟩
     · rintro ⟨i, C, hi, hx⟩
       obtain_dep ⟨s, _, _, cover, hC⟩ := (pair i C).mp hi
       exact cover x ((hC x).mp hx).1 ((hC x).mp hx).2
   · intro i C hi
     obtain_dep ⟨s, hs, _, _, hC⟩ := (pair i C).mp hi
-    balance via [ds_cyl_clopen_l I hZF hω hB hS hs hC]
+    balance via [(fillₛ ds_cyl_clopen_l via [])]
 
 /-- 正序数大于一时的标准递归方程；包括内部极限序数。 -/
 theoremₛ bsig_standard_l (hZF) {ω X S B o α K} (hω hB hS hc) (ho : M.IsOrdinalOne o) (hα : M.IsOrdinal α) (hoα : M.mem o α) :
@@ -562,7 +562,7 @@ theoremₛ bsig_standard_l (hZF) {ω X S B o α K} (hω hB hS hc) (ho : M.IsOrdi
   constructor
   · intro h
     obtain ⟨_, _, hopen | h⟩ := (bsig_unfold_l I hZF hα).mp h
-    · obtain_dep ⟨H, hu, eh⟩ := open_closed_union_l I hZF hω hB hS hc hopen
+    · obtain_dep ⟨H, hu, eh⟩ := fillₛ open_closed_union_l via []
       exact ⟨H, hu, fun i C hi => ⟨o, hoα, by balance [Iff.mpr, bpi_one_l, eh]⟩⟩
     · exact h
   · exact fun ⟨H, hu, eh⟩ => bsig_union_l I hZF hα ⟨o, hoα⟩ hu eh
@@ -578,7 +578,7 @@ theoremₛ bsig_two_l (hZF) {ω X S B o t K} (hω hB hS hc) (ho : M.IsOrdinalOne
       rcases (hs β).mp hb with hb | hb
       · exact (hz β hb).elim
       · obtain_dep ⟨L, hl, _⟩ := hpi
-        obtain ⟨γ, hγ⟩ := bsig_nonempty_l I hl
+        obtainₛ γ from bsig_nonempty_l I hl
         exact (hz γ (hZF.1.eq_of_same_members β z hb ▸ hγ)).elim
     · exact (bpi_one_l I hZF ho).mp (hZF.1.eq_of_same_members β o hb ▸ hpi)
   · exact fun h => ⟨o, ht.predecessor_mem, (bpi_one_l I hZF ho).mpr h⟩
@@ -607,7 +607,7 @@ theoremₛ bu_trace_l (hZF : M.Models ZF) {ω X H K L} (hu : Bu_d I ω H K) (ht 
     obtain_dep ⟨V, hi, hv⟩ := (pair i C).mp hc
     obtain_dep ⟨U, hj, hW⟩ := (pair i D).mp hd
     exact tr_unique_l hZF.1 hv (hu.1.2 i U V hj hi ▸ hW)
-  · chaseₛ [hu.2]
+  · balance via [hu.2]
   · intro x
     constructor
     · intro hx
@@ -668,7 +668,7 @@ theoremₛ bsr_relative_exists_l (hZF) {ω D A S B X K} (hω : M.IsOmega ω)
       ⟨fun h => (hcC x).mpr ⟨hX x hx, h⟩, fun h => ((hcC x).mp h).2⟩)
   obtain_dep ⟨β, _, ⟨E, he⟩, hb, _⟩ := bsr_exists_l I hZF hω hB hS hc ⟨c, code, hcC⟩
   obtain_dep ⟨α, ha, sub⟩ := bsr_trace_l I hZF hX tr hb
-  obtainₛ D, hd := ⟪α ↪ β⟫ using I via sub
+  obtainₛ D, hd := ⟪α ↪ β⟫ using I
   exact ⟨α, blev_ordinal_l I ha.1, ZF.exists_compositionInjection hZF I hd he, ha, fun β h => bsr_unique_l I hZF.1 h ha⟩
 
 end YesMetaZFC.SetTheory.Descriptive

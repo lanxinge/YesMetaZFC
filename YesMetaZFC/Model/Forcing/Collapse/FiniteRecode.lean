@@ -31,7 +31,7 @@ theoremₛ fseq_recode_generic_l {ω X Y A B R S f} {U} {g}
     ∃ V : M.Domain → Prop, ∃ h, Generic_d M A R A V ∧ N.IsSetFunctionFromTo J h (e ω) (e X) ∧
       N.IsSetSurjectiveOnto J h (e ω) (e X) ∧
       ∀ p, V p → ∀ i x, Entry_d M i x p → Entry_d N (e i) (e x) h := by
-  obtain_dep ⟨F, bij, graph, sub⟩ := ZF.fseq_recode_l I hM hw sa sb hf
+  obtain_dep ⟨F, bij, graph, sub⟩ := fillₛ ZF.fseq_recode_l via []
   obtain_dep ⟨T, _, edges, L, embedding⟩ := order_transport_l hM O bij
   have orders x y (hx : M.mem x B) (hy : M.mem y B) : Entry_d M x y T ↔ Entry_d M x y S := by
     obtain_dep ⟨p, hp, px⟩ := bij.2 x hx
@@ -55,7 +55,7 @@ theoremₛ fseq_recode_generic_l {ω X Y A B R S f} {U} {g}
     exact ⟨i, hiω, (values i (e a)).mpr ⟨hiω, e b, ib, edge ba⟩⟩
   · rintro p ⟨q, pq, hq⟩ i x ix
     obtain_dep ⟨n, hn, fp⟩ := (sa p).mp ((graph p q).mp pq).1
-    obtain_dep ⟨y, _, xy⟩ := hf.1.1.2.2 x (fp.output_mem_of_pairMember ix)
+    chaseₛ [hf, (fp.output_mem_of_pairMember ix)] at x as ⟨y, _, xy⟩
     have iy := ((graph p q).mp pq).2.2 i y |>.mpr ⟨x, ix, xy⟩
     exact (values (e i) (e x)).mpr ⟨(image_member_l e hi he).mpr
       (hw.transitive (ZF.modelsKP hM) n hn i (fp.input_mem_of_pairMember ix)), e y, origin q hq i y iy, edge ((back y x).mpr xy)⟩

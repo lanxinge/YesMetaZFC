@@ -16,31 +16,31 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 
-noncomputable def arithmetic (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right : 𝒩.Carrier .set) :=
+noncomputable defₛ arithmetic (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right : 𝒩.Carrier .set) :=
   match operation with
   | .addition => sum 𝒩 left right
   | .multiplication => product 𝒩 left right
   | .exponentiation => power 𝒩 left right
 
-noncomputable def seed (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (right : 𝒩.Carrier .set) :=
+noncomputable defₛ seed (𝒩 : Structure.{0,0,0,x} signature) (operation right) :=
   match operation with
   | .addition => right
   | .multiplication => z 𝒩
   | .exponentiation => suc 𝒩 (z 𝒩)
 
-noncomputable def step (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right current : 𝒩.Carrier .set) :=
+noncomputable defₛ step (𝒩 : Structure.{0,0,0,x} signature) (operation) (left right current : 𝒩.Carrier .set) :=
   match operation with
   | .addition => suc 𝒩 current
   | .multiplication => sum 𝒩 current right
   | .exponentiation => product 𝒩 current left
 
-noncomputable def Iteration (𝒩 : Structure.{0,0,0,x} signature) (length initial : 𝒩.Carrier .set)
+noncomputable defₛ Iteration (𝒩 : Structure.{0,0,0,x} signature) (length initial : 𝒩.Carrier .set)
     (next : 𝒩.Carrier .set → 𝒩.Carrier .set) (sequence output : 𝒩.Carrier .set) : Prop :=
   Mapping 𝒩 sequence (suc 𝒩 length) (w 𝒩) ∧ value 𝒩 sequence (z 𝒩) = initial ∧
     (∀ input, mem 𝒩 input length → value 𝒩 sequence (suc 𝒩 input) = next (value 𝒩 sequence input)) ∧
       value 𝒩 sequence length = output
 
-theoremₛ specification_semantics (operation : Operation) (left right output : 𝒩.Carrier .set) :
+theoremₛ specification_semantics (operation left right output) :
     (PureArithmeticRecurrence.specification operation).satisfies
       (templateEnv (.cons output (.cons left (.cons right .nil))) : Env 𝒩 [] [.set,.set,.set]) ↔
     mem 𝒩 output (w 𝒩) ∧ ∃ sequence,
@@ -63,20 +63,20 @@ theoremₛ specification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (oper
   cases operation with
   | addition =>
     have h := (intrinsic_zfc_arithmetic_support.addition_definition_instance_derives
-      (Γ := []) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-      (.fvar .here : SetOpenTerm [.set,.set,.set])).sound h𝒩
+      (Γ := []) vₘ[.there .here] vₘ[.there (.there .here)]
+      (vₘ[.here] : SetOpenTerm [.set,.set,.set])).sound h𝒩
         (templateEnv (.cons (sum 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
     exact (h ⟨hLeft,hRight⟩).mp rfl
   | multiplication =>
     have h := (intrinsic_zfc_arithmetic_support.multiplication_definition_instance_derives
-      (Γ := []) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-      (.fvar .here : SetOpenTerm [.set,.set,.set])).sound h𝒩
+      (Γ := []) vₘ[.there .here] vₘ[.there (.there .here)]
+      (vₘ[.here] : SetOpenTerm [.set,.set,.set])).sound h𝒩
         (templateEnv (.cons (product 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
     exact (h ⟨hLeft,hRight⟩).mp rfl
   | exponentiation =>
     have h := (intrinsic_zfc_arithmetic_support.exponentiation_definition_instance_derives
-      (Γ := []) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-      (.fvar .here : SetOpenTerm [.set,.set,.set])).sound h𝒩
+      (Γ := []) vₘ[.there .here] vₘ[.there (.there .here)]
+      (vₘ[.here] : SetOpenTerm [.set,.set,.set])).sound h𝒩
         (templateEnv (.cons (power 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
     exact (h ⟨hLeft,hRight⟩).mp rfl
 
@@ -96,7 +96,7 @@ theoremₛ iteration_project (h𝒩)
     (hLength : mem 𝒩 length (w 𝒩)) (hIteration : Iteration 𝒩 length initial next sequence output) :
     PureArithmeticRecurrence.Iteration (PureZFCModels.reduct_models h𝒩) length initial next sequence output := by
   let hℳ := PureZFCModels.reduct_models h𝒩
-  have hNatural : PureModel.membership (PureProjectEmbedding.reduct 𝒩) length (PureNaturalInduction.omega hℳ) :=
+  have hNatural : (fillₛ PureModel.membership .. length (PureNaturalInduction.omega hℳ)) :=
     omega_value h𝒩 ▸ hLength
   have hMapping := mapping_project h𝒩 hIteration.1
   rw [successor_value h𝒩, omega_value h𝒩] at hMapping
@@ -110,7 +110,7 @@ theoremₛ iteration_project (h𝒩)
     exact hZero
   · intro input hInput
     have hStep := hIteration.2.2.1 input hInput
-    rw [successor_value h𝒩 input, hValue _ (PureArithmeticSpecifications.successor_mem_successor hℳ hNatural hInput),
+    rw [successor_value h𝒩 input, hValue _ (fillₛ PureArithmeticSpecifications.successor_mem_successor via []),
       hValue _ ((PureNaturalInduction.succ_spec hℳ length input).mpr (Or.inl hInput))] at hStep
     exact hStep
   · exact (hValue _ ((PureNaturalInduction.succ_spec hℳ length length).mpr (Or.inr rfl))).symm.trans hIteration.2.2.2
@@ -129,7 +129,7 @@ theoremₛ iteration_change_step (h𝒩)
     (PureNaturalInduction.application_member (PureZFCModels.reduct_models h𝒩) hIteration.1 hIn) hGraph
   have hNatural : mem 𝒩 (PureNaturalInduction.value (PureZFCModels.reduct_models h𝒩) sequence input) (w 𝒩) := by
     rw [omega_value h𝒩, hEqual]; exact hCurrent
-  exact (hIteration.2.2.1 input hInput).trans (hStep _ hNatural)
+  balance [hIteration.2.2.1]
 
 /-- 同步有限递推后，算术对应只依赖其自然数后继步的对应。 -/
 theoremₛ arithmetic_agrees_of_step (h𝒩 operation)
@@ -147,7 +147,7 @@ theoremₛ arithmetic_agrees_of_step (h𝒩 operation)
     · exact hLeft
     · exact hLeft
     · exact hRight
-  have hFirstPure := iteration_change_step h𝒩 (iteration_project h𝒩 hLength hFirst) hStep
+  haveₛ hFirstPure := iteration_change_step via [iteration_project h𝒩 hLength hFirst]
   have hSecondPure := iteration_project hCanonical (omega_agrees h𝒩 ▸ hLength) hSecond
   have hSeed : seed 𝒩 operation right = seed (canonical h𝒩) operation right := by
     cases operation
@@ -156,8 +156,7 @@ theoremₛ arithmetic_agrees_of_step (h𝒩 operation)
     · exact (successor_agrees h𝒩 (z 𝒩)).trans
         (congrArg (suc (canonical h𝒩)) (empty_agrees h𝒩))
   rw [hSeed] at hFirstPure
-  exact (PureArithmeticRecurrence.iteration_unique (PureZFCModels.reduct_models h𝒩)
-    (omega_value h𝒩 ▸ hLength) hFirstPure hSecondPure).2
+  exact (fillₛ PureArithmeticRecurrence.iteration_unique .. (omega_value h𝒩 ▸ hLength) hFirstPure hSecondPure).2
 
 theoremₛ addition_agrees (h𝒩)
     .. (hLeft hRight) :

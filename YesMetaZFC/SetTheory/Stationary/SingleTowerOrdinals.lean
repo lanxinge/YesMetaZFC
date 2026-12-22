@@ -32,14 +32,14 @@ theoremₛ ct_ordinal_dominates_l
     (N).IsOrdinal r ∧ (E).IsOrdinal (π r) ∧ (E).MemberSubset (e α) (π r) := by
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z generic
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
   let k := ZF.modelsKP ZE
   let s := ZF.modelsKP ZN
   have abs (p : (N).Domain) : (N).IsOrdinal p ↔ (E).IsOrdinal (π p) :=
     image_ordinal_kp_iff_l π pi pf s k
   have old (a : M.Domain) (oa : M.IsOrdinal a) (p : (N).Domain)
       (ip : Ft_image_d Z order generic a p) : (N).IsOrdinal p := by
-    let φ : Formula 1 1 := KP.ord0_m .newest
+    let φ := class! ⟪x | ⌜KP.ord0_m⌝ₚ(x)⟫
     let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
     let σ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
     exact (KP.ord0_sat_l s σ .newest).mp
@@ -52,10 +52,10 @@ theoremₛ ct_ordinal_dominates_l
   obtain_dep ⟨u,iu⟩ := ft_image_total_l Z order generic β
   obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,hu,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic u u
   obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
-  have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
+  haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
     balance via [((carrier a).mp (generic.proper a ha).1).1]
-  have βW := (ft_image_member_l Z order generic ne iu image).mp hu
+  have βW := (fillₛ ft_image_member_l .. ne iu image).mp hu
   obtain_dep ⟨dV,D,S,un,_⟩ := ((carrier d).mp (generic.proper d gd).1).1
   have dW := ZF.v_mono_l I Z rank rW (reg.isCardinal.1.transitive.memberSubset dθ) d dV
   obtain_dep ⟨H,h,readH⟩ := ct_constant_table_l zC order generic e ZE ei ef reg.isLimitOrdinal rW βW dW gd un qu is
@@ -66,8 +66,7 @@ theoremₛ ct_ordinal_dominates_l
     exact_pack ⟨b,p,hb,rfl,ip,(copies p).unique_l zC order generic e ZE
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun r hr => (fw r hr).imp fun _ hy => hy.2,bk,py⟩⟩
   have oVal {a y : (E).Domain} (ay : Rd_entry_d a y H) : (E).IsOrdinal y := by
-    obtain_dep ⟨b,p,hb,_,ip,rfl⟩ := trace a y ay
-    balance [Iff.mp, abs, old, oβ.mem]
+    balance [Iff.mp, abs, old, oβ.mem] via [trace a y ay]
   have mono {a b v w : (E).Domain} (av : Rd_entry_d a v H) (bw : Rd_entry_d b w H) (ab : (E).mem a b) :
       (E).mem v w := by
     obtain_dep ⟨c,p,_,rfl,ip,rfl⟩ := trace a v av
@@ -86,7 +85,7 @@ theoremₛ ct_ordinal_dominates_l
     apply no
     intro c cb
     have hc := (oE β oβ).transitive b hb c cb
-    obtain_dep ⟨v,_,cv⟩ := h.2.1 c hc
+    chaseₛ [h] at c as ⟨v,_,cv⟩
     have cv' : (E).MemberSubset c v := by
       by_cases hcv : (E).MemberSubset c v
       · exact hcv
@@ -94,11 +93,11 @@ theoremₛ ct_ordinal_dominates_l
     exact (ordinal_subset_cases_l k ((oE β oβ).mem hc) (oVal cv) cv').elim
       (fun h => h.symm ▸ mono cv bw cb)
       (fun h => (oVal bw).transitive v (mono cv bw cb) c h)
-  obtain_dep ⟨y,_,ay⟩ := h.2.1 (e α) ((image_member_l e ei ef).mpr su.predecessor_mem)
+  chaseₛ [h, ((image_member_l e ei ef).mpr su.predecessor_mem)] at (e α) as ⟨y,_,ay⟩
   obtain_dep ⟨b,p,_,eb,ip,py⟩ := trace (e α) y ay
   have be := ei eb
   subst b
-  have pr := (ft_image_eq_l Z order generic ne ip ir).mpr rfl
+  have pr := (fillₛ ft_image_eq_l .. ne ip ir).mpr rfl
   have h := old α oα r ir
   exact ⟨h,(abs r).mp h,(pr ▸ py).symm ▸ bound (e α) y ay⟩
 
@@ -117,7 +116,7 @@ theoremₛ ct_ordinals_l
   obtain_dep ⟨h,hr,bound⟩ := fillₛ ct_ordinal_dominates_l via []
   have xeq := eq.symm.trans ex
   rcases ordinal_subset_cases_l (ZF.modelsKP ZE) (xeq.symm ▸ ox) hr bound with same | below
-  · exact ⟨r,h,same.symm.trans xeq⟩
+  · balance [same.symm.trans]
   · obtain_dep ⟨p,pr,px⟩ := (pf r x).mp (xeq ▸ below)
     exact ⟨p,h.mem pr,px⟩
 
@@ -144,28 +143,28 @@ theoremₛ ct_rank_height_bound_l
   have ck a t (at₀ : Check_d M b a t) : Qval_d M P R P G t (e a) := by
     have eq := ((gval_check_map_l O Z generic gb k₀ checks a (k₀ a)).mpr rfl).unique_l O Z generic (ground a)
     exact eq ▸ checks a t at₀
-  obtainₛ j, jinj := ⟪P ↪ W⟫ using I via sub
+  obtainₛ j, jinj := ⟪P ↪ W⟫ using I
   obtain_dep ⟨h,hinj⟩ := smallW
   have eReg := small_regular_l O zC generic hw wκ μκ (ZF.exists_compositionInjection Z I jinj hinj)
     gb e ei ef ck regκ
   have hE := image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair k) e ei ef hinj
   obtain_dep ⟨jW,image⟩ := ft_image_total_l Z order generic W
   obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
-  have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
+  haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
   have sA : (E).MemberSubset A (e W) := fun x hx => by
     obtain ⟨r,hr,rfl⟩ := (qu.representatives x).mp hx
-    exact (image_member_l e ei ef).mpr hr.1
+    balance [image_member_l, hr.1]
   obtainₛ v, vi := ⟪A ↪ (e W)⟫ using J via sA
   obtain_dep ⟨j',ji⟩ := ZFC.surjection_bound_l J CE (fn0_function_l k qu.function)
     (fun x hx => ((qu.range x).mp hx).imp fun a ax => ⟨(qu.function.bound_l ax).1,ax⟩)
   obtain_dep ⟨f',fi⟩ := ZFC.surjection_bound_l J CE (fn0_function_l k is.function) is.onto
-  obtainₛ l', li' := ⟪v ∘ j' ∘ f'⟫ via fi, ji, vi
+  obtainₛ l', li' := ⟪v ∘ j' ∘ f'⟫
   obtain_dep ⟨m,mi⟩ := ZF.exists_compositionInjection ZE J li' hE
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
     balance via [((carrier a).mp (generic.proper a ha).1).1]
   refine ⟨eReg,fun α αθ p ip => ?_⟩
   obtain_dep ⟨_,ord,_⟩ := fillₛ ct_ordinal_dominates_l via [reg.isCardinal.1.mem αθ]
-  have pW := (ft_image_member_l Z order generic ne ip image).mpr (ZF.v_ordinal_mem_l I Z rW αθ)
+  have pW := (fillₛ ft_image_member_l .. ne ip image).mpr (ZF.v_ordinal_mem_l I Z rW αθ)
   obtain_dep ⟨v,vU,pv⟩ := fw p pW
   have eq := (copies p).unique_l zC order generic e ZE
     ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun r hr => (fw r hr).imp fun _ h => h.2,bk,pv⟩

@@ -26,24 +26,24 @@ theoremₛ fseq_lift_l (hZF : M.Models ZF) {ω X Y F n s} (hω : M.IsOmega ω)
     exact ⟨D, hD⟩
   · intro e he s hs
     exact ⟨s, ⟨hs.1, hs.2.1, fun i hi => (he i hi).elim⟩,
-      fun i _ _ hi _ => (he i (hs.input_mem_of_pairMember hi)).elim⟩
+      fun i _ _ hi _ => (he i (by chaseₛ)).elim⟩
   · intro m hm ih n hn s hs
-    obtainₛ r, hr := ⟪s ↾ m⟫ using I
+    letₛ r := ⟪s ↾ m⟫ using I
     have hrY := hr.isSetFunctionFromTo hs (fun i hi => (hn i).mpr (Or.inl hi))
     obtain_dep ⟨t, ht, hc⟩ := ih r hrY
-    obtain_dep ⟨y, hy, hsy⟩ := hs.2.2 m hn.predecessor_mem
+    chaseₛ [hs, hn.predecessor_mem] at m as ⟨y, hy, hsy⟩
     obtain_dep ⟨x, hx, hxy⟩ := hF y hy
     obtain_dep ⟨v, hv, hvt⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
       (modelsKP hZF) I ⟨(hω.isOrdinal (ZF.modelsKP hZF)).mem hm, ht.1, ht.2.1⟩
       (KP.successor_isOrdinal (modelsKP hZF) ((hω.isOrdinal (ZF.modelsKP hZF)).mem hm) hn) hn
     refine ⟨v, ⟨hv.2.1, hv.2.2, fun i hi => ?_⟩, fun i a b ha hb => ?_⟩
-    · obtain ⟨a, ha⟩ := (hv.2.2 i).mp hi
+    · obtainₛ a from (hv.2.2 i).mp hi
       refine ⟨a, ?_, ha⟩
       rcases (hvt i a).mp ha with ha | ⟨_, rfl⟩
-      · exact ht.output_mem_of_pairMember ha
+      · chaseₛ
       · exact hx
     · rcases (hvt i a).mp ha with ha | ⟨rfl, rfl⟩
-      · exact hc i a b ha ((hr.2 i b).mpr ⟨ht.input_mem_of_pairMember ha, hb⟩)
-      · exact hs.1.2 _ y b hsy hb ▸ hxy
+      · balance [hc]
+      · balance [hs.1.2]
 
 end YesMetaZFC.SetTheory.ZF

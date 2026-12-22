@@ -30,8 +30,8 @@ theoremₛ nmap_mem_push_l {x y s t p q} (hx : Name_d M P x) (hy : Name_d M P y)
   obtain_dep ⟨v, hv, hvq⟩ := hred p₁ q₁ hp₁q hp₁.2.2
   have ha'b := (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht a' b').mpr
     ⟨a, b, hab, haa, hbb⟩
-  haveₛ hvb := L.trans .. hv.1 (h.domain p₁ q₁ hp₁q).2.2.1 (h.domain b b' hbb).2.2.1 hvq (h.mono p₁ b q₁ b' hp₁q hbb hp₁b)
-  have he' := nmap_eq_push_l O L hZF h hx (name_entry_l M hy hab).1 hs haa hp₁q he
+  haveₛ hvb := L.trans .. hv.1 (h.domain p₁ q₁ hp₁q).2.2.1 (h.domain b b' hbb).2.2.1 hvq (fillₛ h.mono via [])
+  haveₛ he' := nmap_eq_push_l via [(name_entry_l M hy hab).1]
   exact_pack ⟨v, a', b', hv, ha'b, hvb, eq_force_lower_l L hZF (name hs) (name haa) q₁ v
     (h.domain p₁ q₁ hp₁q).2.2.1 ⟨hv.1, hv.2.1, hvq⟩ he'⟩
 
@@ -47,7 +47,7 @@ theoremₛ nmap_mem_pull_l {x y s t p q} (hx hy hs ht) (hp : M.mem p P)
   obtain_dep ⟨p₀, hp₀, hred₀⟩ := reg_reduce_below_l O L h hb.1 hb.2.1 hrv hbv
   obtain_dep ⟨p₁, hp₁, hp₁d, hred₁⟩ := red_refine_l O L h hb.1 hp₀.1 hp₀.2.1 hred₀ hd₀d hbd
   exact_pack ⟨p₁, c₀, d₀, below_trans_l O hrp.1 hp₁ hp₀, hc₀d, hp₁d,
-    nmap_eq_pull_l O L hZF h hx (name_entry_l M hy hc₀d).1 hs hc₀c hp₁.1 hred₁ he⟩
+    (fillₛ nmap_eq_pull_l via [(name_entry_l M hy hc₀d).1, hp₁.1])⟩
 
 theoremₛ nmap_mem_force_l .. (hx hy hs ht hpq) :
     Mem_force_d M P R z p x y ↔ Mem_force_d M Q S w q s t :=

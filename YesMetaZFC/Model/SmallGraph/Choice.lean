@@ -134,7 +134,7 @@ theoremₛ choice (x)
   · constructor
     · obtain ⟨i, hi⟩ := (hf a).mp ha
       exact (hc _).mpr ⟨i, congrArg g (Subtype.ext hi)⟩
-    · exact hg ⟨a, ha⟩
+    · balance [hg]
   · rintro d ⟨hdc, hda⟩
     obtain ⟨i, rfl⟩ := (hc d).mp hdc
     have h : f i = a := by

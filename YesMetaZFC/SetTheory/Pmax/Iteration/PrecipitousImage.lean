@@ -41,7 +41,7 @@ private theoremₛ il_partition_image_l {k j p}
     refine ⟨(pos s).mpr hs,?_,?_,?_⟩
     · intro A aw
       obtain ⟨a,aw',rfl⟩ := (full w A).mp aw
-      exact (and_congr (pos a) sub).mpr (parts a aw')
+      balance [and_congr]
     · rintro A aw B bw ⟨C,hc,ca,cb⟩
       obtain ⟨a,aw',rfl⟩ := (full w A).mp aw
       obtain ⟨b,bw',rfl⟩ := (full w B).mp bw
@@ -73,7 +73,7 @@ private theoremₛ il_entry_pull_l {D} {x y} (h : Entry_d K x y (e D)) :
     ∃ a b, Entry_d L a b D ∧ e a = x ∧ e b = y := by
   obtain_dep ⟨p,pr,pD⟩ := h
   obtain ⟨q,qD,rfl⟩ := (full D p).mp pD
-  balance via [il_kpair_pull_l src ext e ei full pr]
+  balance via [(fillₛ il_kpair_pull_l via [])]
 
 omit pair in
 private theoremₛ il_successor_image_l {a b} : L.SuccessorOf a b ↔ K.SuccessorOf (e a) (e b) := by
@@ -87,7 +87,7 @@ private theoremₛ il_omega_graph_image_l (w F : L.Domain) :
     refine ⟨?_,?_,fun n A B na nb => ei (one (e n) (e A) (e B) ((entry n A F).mp na) ((entry n B F).mp nb))⟩
     · intro p hp
       obtain_dep ⟨n,A,nw,pair⟩ := rows (e p) ((image_member_l e ei full).mpr hp)
-      obtain_dep ⟨n',A',pp,rfl,rfl⟩ := il_kpair_pull_l src ext e ei full pair
+      obtain_dep ⟨n',A',pp,rfl,rfl⟩ := fillₛ il_kpair_pull_l via []
       exact ⟨n',A',(image_member_l e ei full).mp nw,pp⟩
     · intro n nw
       obtain_dep ⟨A,na⟩ := total (e n) ((image_member_l e ei full).mpr nw)
@@ -119,11 +119,11 @@ private theoremₛ il_part_seq_image_l {w k j p} (pow s F) :
     refine_pack ⟨pos.mp hs,a,b,c,?_,?_⟩
     · intro n A nw na
       balance [Iff.mp, il_partition_image_l,
-        (part (e n) (e A) ((image_member_l e ei full).mpr nw) ((entry n A F).mp na))]
+        (fillₛ part .. ((image_member_l e ei full).mpr nw) ((entry n A F).mp na))]
     · intro n m A B x nw sn na mb xb
-      obtain_dep ⟨y,ya,xy⟩ := refine' (e n) (e m) (e A) (e B) (e x)
-        ((image_member_l e ei full).mpr nw) ((il_successor_image_l src ext e ei full).mp sn)
-        ((entry n A F).mp na) ((entry m B F).mp mb) ((image_member_l e ei full).mpr xb)
+      obtain_dep ⟨y,ya,xy⟩ := fillₛ refine' .. ((image_member_l e ei full).mpr nw)
+        ((il_successor_image_l src ext e ei full).mp sn) ((entry n A F).mp na) ((entry m B F).mp mb)
+        ((image_member_l e ei full).mpr xb)
       obtain ⟨y',ya',rfl⟩ := (full A y).mp ya
       exact ⟨y',ya',(image_subset_iff_l e ei full).mp xy⟩
   · rintro ⟨hs,rows,total,one,part,refine'⟩
@@ -149,14 +149,14 @@ private theoremₛ il_part_branch_image_l {w F B} (ne : ∃ n, L.mem n w) :
     obtain_dep ⟨a,b,c⟩ := graph.mp ⟨rows,total,one⟩
     refine_pack ⟨a,b,c,?_,?_,?_⟩
     · intro n W A nw nW nA
-      exact (image_member_l e ei full).mp (sel (e n) (e W) (e A) ((image_member_l e ei full).mpr nw)
-        ((entry n W F).mp nW) ((entry n A B).mp nA))
+      exact (image_member_l e ei full).mp (fillₛ sel ..
+        ((image_member_l e ei full).mpr nw) ((entry n W F).mp nW) ((entry n A B).mp nA))
     · intro n m A C nw sn nA mC
-      exact (image_subset_iff_l e ei full).mp (inc (e n) (e m) (e A) (e C) ((image_member_l e ei full).mpr nw)
+      exact (image_subset_iff_l e ei full).mp (fillₛ inc .. ((image_member_l e ei full).mpr nw)
         ((il_successor_image_l src ext e ei full).mp sn) ((entry n A B).mp nA) ((entry m C B).mp mC))
     · obtain_dep ⟨n,nw⟩ := ne
       obtain_dep ⟨A,nA⟩ := b n nw
-      obtain ⟨y,_,rfl⟩ := (full A x).mp (meet (e n) (e A) ((image_member_l e ei full).mpr nw) ((entry n A B).mp nA))
+      obtain ⟨y,_,rfl⟩ := (full A x).mp (fillₛ meet .. ((image_member_l e ei full).mpr nw) ((entry n A B).mp nA))
       exact ⟨y,fun i C iw iC => (image_member_l e ei full).mp
         (meet (e i) (e C) ((image_member_l e ei full).mpr iw) ((entry i C B).mp iC))⟩
   · rintro ⟨rows,total,one,sel,inc,x,meet⟩
@@ -194,13 +194,13 @@ theoremₛ il_precipitous_image_l {w k j p} {d}
       · intro p hp
         obtain_dep ⟨i,W,iw,pw⟩ := h.2.1 p hp
         exact ⟨i,iw,W,bound i W iw ⟨p,pw,hp⟩,pw⟩
-      · chaseₛ [h.2.2]
+      · balance via [h.2.2]
     obtain ⟨f,rfl⟩ := sequences F fn
-    obtain_dep ⟨b,hb⟩ := small s f ((il_part_seq_image_l src pair ext e ei full pow s f).mp h)
-    exact ⟨e b,(branch f b).mpr hb⟩
+    obtainₛ b from small s f ((il_part_seq_image_l src pair ext e ei full pow s f).mp h)
+    balance via []
   · intro large s f h
     have H := (il_part_seq_image_l src pair ext e ei full pow s f).mpr h
-    obtain_dep ⟨B,hB⟩ := large (e s) (e f) H
+    obtainₛ B from large (e s) (e f) H
     have fn : Fn0_d (e w) d B := by
       have bound i A (iw : K.mem i (e w)) (iA : Rd_entry_d i A B) : K.mem A d := by
         obtain_dep ⟨W,iW⟩ := H.2.2.1 i iw
@@ -210,7 +210,7 @@ theoremₛ il_precipitous_image_l {w k j p} {d}
       · intro p hp
         obtain_dep ⟨i,A,iw,pa⟩ := hB.1 p hp
         exact ⟨i,iw,A,bound i A iw ⟨p,pa,hp⟩,pa⟩
-      · chaseₛ [hB.2]
-    chaseₛ
+      · balance via [hB.2]
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax

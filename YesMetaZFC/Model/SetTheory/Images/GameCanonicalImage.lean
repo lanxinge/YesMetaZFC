@@ -21,7 +21,7 @@ theoremₛ det_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (target : Baire_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e B)) :
     Det_d (kp_pair_l (ZF.modelsKP hM)) ω B T A ↔
       Det_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e B) (e T) (e A) := by
-  obtain_dep ⟨E,V,number,_,parity⟩ := gs_setup_l (kp_pair_l (ZF.modelsKP hM)) hM space.1 finite
+  obtain_dep ⟨E,V,number,_,parity⟩ := fillₛ gs_setup_l via [space.1]
   have index := number.function
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩
   have base := (gs_base_iff_l hM space).mpr ⟨finite,index,parity⟩
@@ -73,12 +73,12 @@ theoremₛ det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.
     (parity' : Gs_parity_d (e ω) V')
     (det : Det_d (kp_pair_l (ZF.modelsKP hM)) ω B T A) :
     Gs_det_d (e ω) (e B) T' E' V' (e A) := by
-  obtain_dep ⟨E,V,number,_,parity⟩ := gs_setup_l (kp_pair_l (ZF.modelsKP hM)) hM space.1 finite
-  have actual := image_fseq_l hM hN e ei ef space.1 hw finite
+  obtain_dep ⟨E,V,number,_,parity⟩ := fillₛ gs_setup_l via [space.1]
+  haveₛ actual := image_fseq_l via [space.1]
   have eqT : e T = T' := hN.1.eq_of_same_members _ _ (fun s => (actual s).trans (finite' s).symm)
-  have copied := number.image_l hM hN e ei ef space.1
+  haveₛ copied := number.image_l via [space.1]
   rw [eqT] at copied
-  have eqE := copied.unique_l (kp_pair_l (ZF.modelsKP hN)) hN.1 number'
+  haveₛ eqE := copied.unique_l .. hN.1 number'
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩
   have base := (gs_base_iff_l hM space).mpr ⟨finite,number.function,parity⟩
   have rawBase : Gs_base_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by

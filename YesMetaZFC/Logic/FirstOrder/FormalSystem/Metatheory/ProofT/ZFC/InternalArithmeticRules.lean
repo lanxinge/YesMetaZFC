@@ -78,9 +78,9 @@ theoremₛ evaluationAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     (hAgree : ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
       binaryValue 𝒩 operation left right = binaryValue (canonical h𝒩) operation left right)
     {right : 𝒩.Carrier .set} (hr : mem 𝒩 right (w 𝒩)) :
-    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation (.fvar .here)).satisfies
+    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation vₘ[.here]).satisfies
       (templateEnv (.cons right .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation (.fvar .here)).satisfies
+    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation vₘ[.here]).satisfies
       (templateEnv (.cons right .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [evaluationAll_satisfies, evaluationAll_satisfies]
   apply forall_congr'; intro left
@@ -96,7 +96,7 @@ theoremₛ evaluationAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   apply forall_congr'; intro result
   apply imp_congr_right; intro ho
   change (PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result → _) ↔
-    (PureSourceNumeralSyntax.Graph (canonical h𝒩) (binaryValue (canonical h𝒩) operation left right) result → _)
+    ((fillₛ PureSourceNumeralSyntax.Graph .. (binaryValue (canonical h𝒩) operation left right) result) → _)
   rw [← hAgree left right hl hr]
   apply imp_congr (PureSourceNumeralSyntax.agrees h𝒩 (hClosed left right hl hr) ho)
   unfold evaluationCode
@@ -123,7 +123,7 @@ theoremₛ evaluation_induction (h𝒩 operation hClosed hAgree)
     (ho) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result) :
     ProvableCode 𝒩 (evaluationCode 𝒩 operation first second result) := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation (.fvar .here)) .nil
+    (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation vₘ[.here]) .nil
     (fun _ h => evaluationAll_agrees h𝒩 operation hClosed hAgree h) (by
       apply (evaluationAll_satisfies _ _ _).mpr
       intro left hl first hf hFirst second hs hSecond result ho hResult
@@ -156,9 +156,9 @@ noncomputable abbrev ArithmeticOperation := PureSourceArithmetic.Operation
 
 noncomputable def operationTerm (operation : ArithmeticOperation) : BinaryTerm :=
   match operation with
-  | .addition => natural_addition_term (.fvar .here) (.fvar (.there .here))
-  | .multiplication => natural_multiplication_term (.fvar .here) (.fvar (.there .here))
-  | .exponentiation => natural_exponentiation_term (.fvar .here) (.fvar (.there .here))
+  | .addition => natural_addition_term vₘ[.here] vₘ[.there .here]
+  | .multiplication => natural_multiplication_term vₘ[.here] vₘ[.there .here]
+  | .exponentiation => natural_exponentiation_term vₘ[.here] vₘ[.there .here]
 
 theoremₛ operation_value (operation : ArithmeticOperation) (left right : 𝒩.Carrier .set) :
     binaryValue 𝒩 (operationTerm operation) left right = PureSourceArithmetic.arithmetic 𝒩 operation left right := by
@@ -166,12 +166,12 @@ theoremₛ operation_value (operation : ArithmeticOperation) (left right : 𝒩.
 
 noncomputable def seedTerm (operation : ArithmeticOperation) : SetOpenTerm [.set] :=
   match operation with
-  | .addition => .fvar .here
+  | .addition => vₘ[.here]
   | .multiplication => ∅ₘ
   | .exponentiation => Sₘ(∅ₘ)
 
 noncomputable def zeroEvaluationBody (operation : ArithmeticOperation) : SetOpenFormula [.set] :=
-  ObjectNumeralEvaluation.termAt (operationTerm operation) (.fvar .here) ∅ₘ ≐ₘ seedTerm operation
+  ObjectNumeralEvaluation.termAt (operationTerm operation) vₘ[.here] ∅ₘ ≐ₘ seedTerm operation
 
 theoremₛ zero_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
     (.imp naturalBody (zeroEvaluationBody operation)) := by
@@ -184,20 +184,20 @@ noncomputable def previousEvaluationBody (operation : ArithmeticOperation) : Set
   (ObjectNumeralEvaluation.body (operationTerm operation)).weakenFree SetSort.set
 
 noncomputable def stepEvaluationBody (operation : ArithmeticOperation) : SetOpenFormula [.set,.set,.set,.set] :=
-  let previous : SetOpenTerm [.set,.set,.set,.set] := .fvar (.there .here)
-  let left : SetOpenTerm [.set,.set,.set,.set] := .fvar (.there (.there .here))
-  let output : SetOpenTerm [.set,.set,.set,.set] := .fvar .here
+  let previous : SetOpenTerm [.set,.set,.set,.set] := vₘ[.there .here]
+  let left : SetOpenTerm [.set,.set,.set,.set] := vₘ[.there (.there .here)]
+  let output : SetOpenTerm [.set,.set,.set,.set] := vₘ[.here]
   match operation with
   | .addition => Sₘ(previous) ≐ₘ output
   | .multiplication => natural_addition_term previous left ≐ₘ output
   | .exponentiation => natural_multiplication_term previous left ≐ₘ output
 
 noncomputable def nextEvaluationBody (operation : ArithmeticOperation) : SetOpenFormula [.set,.set,.set,.set] :=
-  ObjectNumeralEvaluation.termAt (operationTerm operation) (.fvar (.there (.there .here)))
-    Sₘ(.fvar (.there (.there (.there .here)))) ≐ₘ (.fvar .here)
+  ObjectNumeralEvaluation.termAt (operationTerm operation) vₘ[.there (.there .here)]
+    Sₘ(vₘ[.there (.there (.there .here))]) ≐ₘ vₘ[.here]
 
-noncomputable def evaluationLeftNatural : SetOpenFormula [.set,.set,.set,.set] := (.fvar (.there (.there .here))) ∈ₘ ωₘ
-noncomputable def evaluationRightNatural : SetOpenFormula [.set,.set,.set,.set] := (.fvar (.there (.there (.there .here)))) ∈ₘ ωₘ
+noncomputable def evaluationLeftNatural : SetOpenFormula [.set,.set,.set,.set] := vₘ[.there (.there .here)] ∈ₘ ωₘ
+noncomputable def evaluationRightNatural : SetOpenFormula [.set,.set,.set,.set] := vₘ[.there (.there (.there .here))] ∈ₘ ωₘ
 
 theoremₛ successor_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
     (.imp evaluationLeftNatural (.imp evaluationRightNatural
@@ -227,9 +227,9 @@ theoremₛ evaluation_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     (hStep : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend result (evaluationValues first second previous)) (stepEvaluationBody operation))) :
     ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first (PureSourceNumeralSyntax.next 𝒩 second) result) := by
   let values := ObjectCodeInstantiation.prepend result (evaluationValues first second previous)
-  have hv := numeralValues_prepend
-    (evaluation_numeralValues hl hr (PureSourceArithmetic.specification h𝒩 operation hl hr).1 hf hs hp hFirst hSecond hPrevious)
-    (PureSourceArithmetic.specification h𝒩 operation hl ((omega_closed h𝒩).2 right hr)).1 ho hResult
+  haveₛ hv := numeralValues_prepend via [
+    evaluation_numeralValues hl hr (PureSourceArithmetic.specification h𝒩 operation hl hr).1 hf hs hp hFirst hSecond hPrevious,
+    (PureSourceArithmetic.specification h𝒩 operation hl ((omega_closed h𝒩).2 right hr)).1]
   have hLeft : ProvableCode 𝒩 (formula 𝒩 values evaluationLeftNatural) := by balance [natural]
   have hRight : ProvableCode 𝒩 (formula 𝒩 values evaluationRightNatural) := by balance [natural]
   have hPrev : ProvableCode 𝒩 (formula 𝒩 values (previousEvaluationBody operation)) := by

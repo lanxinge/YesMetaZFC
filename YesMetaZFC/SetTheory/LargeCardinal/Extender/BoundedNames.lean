@@ -53,13 +53,13 @@ variable (map : Ra_delta_map_d k X Y j) (dz : Rd_entry_d d ζ j) (ty : M.Transit
     (hull : Eg_hull_d ω X j d ζ Y)
 include map dz ty hull
 
-theoremₛ Eg_hull_d.bounded_names_l (dc : Dc_d I ω) (cf : ¬ M.IsCofinality I ω b)
+theoremₛ Eg_hull_d.bounded_names_l (dc) (cf : ¬ M.IsCofinality I ω b)
     (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
-    (small : M.CardinalLessOrEqual I U ω) (fg : Fn0_d U Y g) :
+    (small) (fg : Fn0_d U Y g) :
     M.mem ω V ∧ ∃ D f D' f', M.mem D V ∧ M.mem f X ∧ Fn0_d D X f ∧
       Rd_entry_d D D' j ∧ Rd_entry_d f f' j ∧
       ∀ u y, Rd_entry_d u y g → ∃ a, Rd_entry_d a y f' := by
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via []
   have dx := agree.sub _ agree.index
   have src := ja_generated_source_l Z hw cut.ordinal cut.level dx
   have wv : M.mem ω V := by
@@ -67,12 +67,11 @@ theoremₛ Eg_hull_d.bounded_names_l (dc : Dc_d I ω) (cf : ¬ M.IsCofinality I 
     · exact agree.index
     · exact ja_value_trans_l K lv _ agree.index _ wd
     · exact (KP.mem_irrefl_d k d (hw.subset_limitOrdinal k ld d dw)).elim
-  obtain_dep ⟨E,ex,size,rows⟩ := hull.coefficients_l Z hw dc small fg
-  obtain_dep ⟨h,hx,fh,enum⟩ := gen.countable_bound_l Z hw ld lb lv ht db num cut rv cf ex size
+  obtain_dep ⟨E,ex,size,rows⟩ := fillₛ hull.coefficients_l via []
+  obtain_dep ⟨h,hx,fh,enum⟩ := fillₛ gen.countable_bound_l via []
   obtain_dep ⟨S,sv,space⟩ := ja_fseq_space_l Z hw lb lv wv agree.index
   obtain_dep ⟨D,dv,prod⟩ := ja_prod_l k (ja_value_closed_l K lb.1 lv).1 agree.index sv
-  obtain_dep ⟨T,f,tx,fx,fn,values⟩ := ja_values_l Z cut.ordinal cut.level dx (agree.sub _ sv)
-    hx fh (agree.sub _ dv) prod
+  obtain_dep ⟨T,f,tx,fx,fn,values⟩ := fillₛ ja_values_l via [cut.ordinal, cut.level, agree.sub _ sv, agree.sub _ dv]
   obtain_dep ⟨D',_,dd⟩ := map.inject.1.2.2 D (agree.sub _ dv)
   obtain_dep ⟨S',_,ss⟩ := map.inject.1.2.2 S (agree.sub _ sv)
   obtain_dep ⟨T',_,tt⟩ := map.inject.1.2.2 T tx

@@ -26,7 +26,7 @@ theoremₛ ZF.add_below_cofinality_l (cf : M.IsCofinality I δ γ) (ag : M.mem a
   have no (gy : M.MemberSubset γ y) : False := by
     obtain_dep ⟨f,iso⟩ := ot_addition_tail_l Z I (lim.1.mem ag) (od.mem td) add
     obtain_dep ⟨r,pre⟩ := ev_preimage_l I Z iso.inject.1 γ
-    obtain_dep ⟨rt,g,_,cof⟩ := iso.prefix_l I Z lim ag gy pre
+    obtain_dep ⟨rt,g,_,cof⟩ := fillₛ iso.prefix_l via []
     rcases cf.minimal ⟨g,cof⟩ with eq | lt
     · exact KP.mem_irrefl_d k t (rt t (eq ▸ td))
     · exact KP.mem_irrefl_d k δ (od.transitive t td δ (rt _ lt))
@@ -61,18 +61,18 @@ private theoremₛ Cf_at_d.injective_l (od : M.IsOrdinal δ) (ne : ∃ x, M.mem 
   obtain rfl := (mi i bi).trans (mi i' bi').symm
   exact I.unique pi qi
 
-private theoremₛ Cf_at_d.bounds_l {u} (od : M.IsOrdinal δ) (ip : I.Codes p i u)
-    (h : Cf_at_d I δ F R p y) :
+private theoremₛ Cf_at_d.bounds_l {u} (od) (ip : I.Codes p i u)
+    (h) :
     M.mem i y ∧ ∀ γ, M.IsCofinality I δ γ → M.mem i γ → M.mem y γ := by
   obtain_dep ⟨x,_,a,b,j,_,_,t,px,oa,ab,jd,bx,_,_,td,jt,_,by'⟩ := h
   obtain rfl := (I.injective ip px).1
-  have ob := ZF.ordinalMultiplication_isOrdinal Z I od oa ab
+  haveₛ ob := ZF.ordinalMultiplication_isOrdinal via []
   refine ⟨(ZF.ordinalAddition_values_mem_iff Z I ob (od.mem jd) (od.mem td) bx by').mpr jt,?_⟩
   intro γ cf ig
   obtain_dep ⟨_,seq⟩ := cf.hasCofinalSequence
   have bg := (ZF.ordinalAddition_left_eq_or_mem Z I (od.mem jd) bx).elim (fun e => e.symm ▸ ig)
     (seq.isLimitOrdinal.1.transitive i ig b)
-  exact ZF.add_below_cofinality_l I Z cf bg td by'
+  balance [ZF.add_below_cofinality_l]
 
 /-- 固定一份编号，所有共尾度为 δ 的截止点同时有效。 -/
 theoremₛ ZF.cf_delay_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω δ)
@@ -85,7 +85,7 @@ theoremₛ ZF.cf_delay_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω δ
   have ne := (ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw) inf).2.1
   obtainₛ U,sq := ⟪δ × δ⟫ using I
   have self : M.CardinalLessOrEqual I δ δ := ZF.exists_inclusionInjection Z I (fun _ h => h)
-  obtain_dep ⟨F,code⟩ := ZF.infinite_product_l I Z hw inf self self sq
+  obtain_dep ⟨F,code⟩ := fillₛ ZF.infinite_product_l via []
   obtain_dep ⟨R,fn,recur⟩ := ZF.ord_repeat_l I Z hw inf
   have total p (hp : M.mem p P) : ∃ y, M.mem y ν ∧ Cf_at_d I δ F R p y := by
     obtain_dep ⟨i,hin,u,ud,pi⟩ := (prod p).mp hp
@@ -116,7 +116,7 @@ theoremₛ ZF.cf_delay_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω δ
     · exact eq
     · exact (hy.2.2 x lt hx.2.1).elim
     · exact (hx.2.2 y gt hy.2.1).elim
-  case bound => exact fun _ _ _ h => h.1
+  case bound => balance via []
   have at' p y (py : M.PairMember I p y f) := ((read p y).mp py).2.2.1
   exact ⟨f,⟨ff,fun p q y py qy => (at' p y py).injective_l I Z od ne code fn.1 (at' q y qy)⟩,
     fun p _ _ y pi py => (at' p y py).bounds_l I Z od pi⟩

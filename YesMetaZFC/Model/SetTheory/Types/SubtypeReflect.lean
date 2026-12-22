@@ -34,19 +34,19 @@ theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d
       Rd_entry_d (a.eval η).val (c.eval η).val (F.eval η).val := by
     transferₛ from h via hX
   obtain_dep ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
-  have h₀ := entry _ _ _ _ h₀
-  have h₁ := entry _ _ _ _ h₁
-  have h₂ := entry _ _ _ _ h₂
-  have h₃ := entry _ _ _ _ h₃
-  have h₄ := entry _ _ _ _ h₄
-  have h₅ := entry _ _ _ _ h₅
-  have h₆ := entry _ _ _ _ h₆
+  haveₛ h₀ := entry .. h₀
+  haveₛ h₁ := entry .. h₁
+  haveₛ h₂ := entry .. h₂
+  haveₛ h₃ := entry .. h₃
+  haveₛ h₄ := entry .. h₄
+  haveₛ h₅ := entry .. h₅
+  haveₛ h₆ := entry .. h₆
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at h₀ h₁ h₂ h₃ h₄ h₅ h₆
   simp only [Definitional.Term.eval_weaken] at old
   refine_pack ⟨constants, A.val, C.val, _, names, fn, ?_,
     (by rowₛ), values, pair⟩
   intro i hi
-  have own := entry _ _ _ _ (old ⟨i, hX (n.eval ρ).val (n.eval ρ).property i hi⟩ hi)
+  haveₛ own := entry .. (old ⟨i, hX (n.eval ρ).val (n.eval ρ).property i hi⟩ hi)
   change Rd_entry_d i i C.val at own
   exact own
 
@@ -60,10 +60,10 @@ theoremₛ ts_subtype_source_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ)
   have subset := (rt_model_delta_l hX nx (φ := Formula.subset n m) (.atom ..) ρ).mp sub
   have sub : M.MemberSubset (n.eval ρ).val (m.eval ρ).val := by
     simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using (Formula.satisfies_subset_iff _ n m).mp subset
-  have code := ts_query_source_l hKP hX nx _ _ _ _ _ _ _ _ _ _ _ _ query
+  haveₛ code := ts_query_source_l via [query]
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at code
   simp only [Definitional.Term.eval_weaken (ℳ := N), Definitional.Term.eval_newest (ℳ := N)] at mem
-  exact ⟨ht, sub, q.val, code, mem⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 

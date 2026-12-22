@@ -39,7 +39,7 @@ local_alias "o" => (⟨ω,dj_core_ordinal_l Z ω (hw.isOrdinal k)⟩ : D.Domain)
 variable (no : ¬ Im_measurable_d Z)
 include hw no
 
-theoremₛ dj_regular_high_l {a : D.Domain} (sing : M.IsSingularCardinal I μ)
+theoremₛ dj_regular_high_l {a} (sing : M.IsSingularCardinal I μ)
     (le : M.MemberSubset μ a.val) (reg : D.IsRegularCardinal J a)
     (cf : M.IsCofinality I ν a.val) : M.mem μ ν := by
   have wm := dj_singular_uncountable_l Z hw sing
@@ -52,7 +52,7 @@ theoremₛ dj_regular_high_l {a : D.Domain} (sing : M.IsSingularCardinal I μ)
   have co := seq.range_isCofinalSubset Z.1 ran
   have sz := ZF.range_size_l I Z rr.isCardinal.1
     (ZF.exists_inclusionInjection Z I (rr.isCardinal.1.transitive ν nr)) seq.isSetFunctionFromTo ran
-  have cov := dj_regular_cover_l C hw wr rr no co.1.1 co.2.1 sz
+  haveₛ cov := dj_regular_cover_l via [co.1.1, co.2.1]
   obtain_dep ⟨Y,cy,xy,ya,_,yr⟩ := cov.shrink_l Z hw a.property co.2.1
   have big : ¬ M.CardinalLessOrEqual I μ Y := by
     rintro ⟨_,f⟩
@@ -85,14 +85,14 @@ theoremₛ dj_core_singular_l {a} (sing : M.IsSingularCardinal I a.val) :
   · exact lt
 
 /-- 用背景后继作参数，可直接在 K 内调用 Hartogs 数的运算接口。 -/
-theoremₛ dj_singular_successor_l {a t : D.Domain} (sing : M.IsSingularCardinal I a.val)
+theoremₛ dj_singular_successor_l {a t} (sing : M.IsSingularCardinal I a.val)
     (next : M.IsHartogsNumber I t.val a.val) : D.IsHartogsNumber J t a := by
   have im := dj_core_inner_l Z ω
   have ca := KP.kp_cardinal_reflect_l l k e im.inj im.full (a := a) sing.1
   have wm : D.mem o a := show M.mem ω a.val from dj_singular_uncountable_l Z hw sing
   have inf : D.IsInfiniteCardinal J o a := ⟨ca,ZF.exists_inclusionInjection W J (ca.1.transitive o wm)⟩
   obtain_dep ⟨b,nb⟩ := ZF.exists_hartogsNumber W J a
-  have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) (dj_core_omega_l Z hw) inf nb
+  haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, dj_core_omega_l Z hw]
   have ot := (KP.kp_ord_image_l l k e im.inj im.full (a := t)).mpr next.1
   rcases KP.ordinal_trichotomy_l l nb.1 ot with eq | lt | gt
   · exact eq ▸ nb

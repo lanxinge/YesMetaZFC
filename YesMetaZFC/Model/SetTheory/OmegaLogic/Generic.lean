@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
+noncomputable defₛ Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
   ∀ {B R z : M.Domain} (O : Cond_order_d M B R z)
     {G} (g : Generic_d M B R z G) {b} (_gb : G b),
     let E := extension_l M Z B R z G
@@ -21,7 +21,7 @@ noncomputable def Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
     ∀ j : M.Domain → E.Domain, (∀ x t, Check_d M b x t → Qval_d M B R z G t (j x)) →
       ∀ α, M.IsOrdinal α → Ol_rank_d J (j ω) (j α) (j T) → Ol_sentence_d J (j ω) (j α) (j a)
 
-theoremₛ ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
+theoremₛ ol_valid_generic_l (Z) (d : Nat → M.Domain) (onto : Function.Surjective d)
     {ω T a} (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a) :
     Ol_generic_d Z ω T a := by
   intro B R z O G g b gb E J j check α ord rank
@@ -72,7 +72,7 @@ theoremₛ ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : F
       apply Classical.byContradiction
       intro none
       exact hX.2.1 (Z.1.eq_of_same_members X e (fun x => iff_of_false (fun hx => none ⟨x, hx⟩) (empty x)))
-    obtain ⟨t, ht⟩ := ne
+    obtainₛ t from ne
     obtain_dep ⟨q, hq, qX⟩ := ropen_condition_refine_l Z O hp.1 hp.2 minimal xs.1 xs.2 ht
     obtain_dep ⟨U, hU, uq⟩ := internal_generic_l O d onto hq.1 hq.2.1
     have up := hU.upward q p uq hp.1 hq.2.2

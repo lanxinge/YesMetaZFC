@@ -132,7 +132,7 @@ end Env
 
 mutual
 
-noncomputable def Term.eval {σ : Signature.{u, v, w}}
+noncomputable defₛ Term.eval {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
     {sort : σ.SortSymbol} → Term σ bound free sort → M.Carrier sort
@@ -141,9 +141,9 @@ noncomputable def Term.eval {σ : Signature.{u, v, w}}
   | _, .app function arguments =>
       M.funcInterp function (Arguments.eval env arguments)
 
-noncomputable def Arguments.eval {σ : Signature.{u, v, w}}
+noncomputable defₛ Arguments.eval {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
-    {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
+    {bound free : Context.{u, v, w, i} σ} (env) :
     {sorts : List σ.SortSymbol} → Arguments σ bound free sorts →
       FirstOrder.Values M.Carrier sorts
   | _, .nil => .nil
@@ -155,9 +155,9 @@ end
 namespace Formula
 
 /-- `L_{κ,κ}` 的类型化 Tarski 满足关系。 -/
-noncomputable def satisfies {κ : Kappa.{i}} {σ : Signature.{u, v, w}}
-    {M : FirstOrder.Structure.{u, v, w, x} σ}
-    {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
+noncomputable defₛ satisfies {κ} {σ}
+    {M}
+    {bound free} (env) :
     Formula κ σ bound free → Prop
   | .falsum => False
   | .truth => True

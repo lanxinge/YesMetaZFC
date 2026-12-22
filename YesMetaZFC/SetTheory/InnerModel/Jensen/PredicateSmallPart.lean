@@ -21,8 +21,8 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
-theoremₛ ra_part_l (Z : M.Models ZF) (κ B : M.Domain) : ∃ H, Ra_part_d (ZF.modelsKP Z) κ B H := by
-  let I := kp_pair_l (ZF.modelsKP Z)
+theoremₛ ra_part_l (Z : M.Models ZF) (κ B : M.Domain) : ∃ H, Ra_part_d k κ B H := by
+  let I := kp_pair_l k
   obtainₛ H, sep := ⟪x ∈ B |
     ∃ y ∈ B, Trans(y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(y, κ) ∧ x ⊆ y⟫ using I
   exact ⟨H, sep⟩
@@ -130,13 +130,13 @@ theoremₛ collect_l (next : M.IsHartogsNumber I θ κ) (tb : M.mem θ B)
   have yk := ZFC.infinite_union_l I C hw inf sk un (fun T ts => (family T ts).2)
   refine ⟨Y, (p Y).mpr ⟨yb, Y, yb, ty, yk, fun _ q => q⟩, ?_⟩
   intro x hx
-  obtain_dep ⟨T, _, xt⟩ := fn.2.1 x hx
+  chaseₛ [fn] at x as ⟨T, _, xt⟩
   exact ((test T x).mp (sel x T xt)).2.2.imp fun y hy => ⟨(un y).mpr ⟨T, (ran T).mpr ⟨x, xt⟩, hy.1⟩, hy.2⟩
 
 /-- 成员逐个有小容器且本身大小有界时，收集可合成同一个小容器。 -/
 theoremₛ family_l (next tb xb sm) (sub : M.MemberSubset X H) : M.mem X H := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) .newest
+    code := closedₛ set! (y x) ⟪x = y⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
   have eq x y : φ.toBinarySchema.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..

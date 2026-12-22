@@ -21,8 +21,8 @@ theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.D
     ∃ H, Il_input_successors_d Z ω (v 0) (v 4) (v 5) z κ J H := by
   have diag := lift.1
   obtainₛ A, a := ⟪i ∈ (v 0) | ∃ k, Formula.satisfies_isSuccessor_iff(i, k)⟫
-  let η : Env M 2 := ⟨Fin.cases V (fun _ => v 7),fun _ => z⟩
-  let φ : BinarySchema 2 := {code := closedₛ il_lift_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let η := envₛ[V, v 7]
+  let φ : BinarySchema 2 := {code := closedₛ set! (L i V F) ⟪⌜il_lift_filter_m⌝ₚ(V, F, i, L)⟫}
   have sat i L : φ.denote η i L ↔ Il_lift_filter_d V (v 7) i L := readₛ il_lift_filter_sat_l (hE := Z.1) ..
   have total i (hi : M.mem i A) : ∃ L, φ.denote η i L := by
     obtain_dep ⟨iV,k,ik⟩ := (a i).mp hi
@@ -51,7 +51,7 @@ theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.D
   obtain_dep ⟨eY,eT⟩ := smdl_unique_l I (old.arrow_l Z).1 my
   subst B R C S
   obtain_dep ⟨r,N,U,zr,src⟩ := diag.model_l Z (diag.order.bound z k (diag.map_bound_l Z zp)).1
-  have em := diag.elementary z k p r N U a X W zp zr ka src mx
+  haveₛ em := diag.elementary .. zp zr ka src mx
   chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

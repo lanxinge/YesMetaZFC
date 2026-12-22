@@ -63,6 +63,6 @@ theoremₛ tc_realize_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     tt_constants0_sat_l hZF.1, tt_pool_sat_l I (ZF.modelsKP hZF), ts_subtype_sat_l (ZF.modelsKP hZF),
     Formula.satisfies_exists_iff, ts_at_sat_l hZF, Definitional.Term.eval_weaken]
   rintro ⟨hw, ⟨a, program⟩, rank, model, type, hk, ht, hm, base, constants, pool, bound, _, q, query, hq⟩
-  exact ((query.read_l hZF hw program rank model type hk ht bound hm base constants pool).mp hq).2
+  exact ((fillₛ query.read_l via []).mp hq).2
 
 end YesMetaZFC.SetTheory.LargeCardinal

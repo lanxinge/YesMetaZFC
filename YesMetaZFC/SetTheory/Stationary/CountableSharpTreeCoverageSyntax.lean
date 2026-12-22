@@ -185,7 +185,7 @@ theoremₛ cr_tree_cover_forces_l (CM ρ data)
       have data₀ := (cr_tree_input_sat_l ZN (cr_tree_root_closed_l true) η₀).mpr d
       obtain_dep ⟨_,j,ground,_,_,cover,_⟩ := cr_tree_input_extension_l CN η₀ data₀ g
       have checks i : Check_d N (η.bound 62) (η₀.bound (cr_cover_args_l i)) ((cr_cover_name_l i).eval η) :=
-        Fin.cases c₀ (Fin.cases c₁ (Fin.cases c₂ (Fin.cases c₃ (Fin.cases c₄ (fun i => Fin.elim0 i))))) i
+        by revert i; rowₛ
       have eq i := (ground (η₀.bound (cr_cover_args_l i))).unique_l O ZN g
         ⟨_,_,gb,checks i,values i⟩
       let ξ' := (⟨fun i => j (η₀.bound (cr_cover_args_l i)),fun _ => j (η₀.bound 0)⟩ : Env _ 5)
@@ -205,7 +205,7 @@ theoremₛ cr_tree_force_cover_l (CM ρ data) :
       (ρ.bound 55) (ρ.bound 58) (ρ.bound 60) (ρ.bound 61) := by
   intro b hb ne
   let Z := ZFC.models_zf_l CM
-  obtain ⟨τ,hτ⟩ := Classical.axiomOfChoice (fun i : Fin 5 =>
+  obtainₛ τ from Classical.axiomOfChoice (fun i : Fin 5 =>
     (zf_check_l M Z hb (ρ.bound (cr_cover_args_l i))).imp fun _ h => h.1)
   have f : Forces_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) cr_tree_total_m ⟨τ,ρ.free⟩ b := by
     balance [cr_tree_cover_forces_l]

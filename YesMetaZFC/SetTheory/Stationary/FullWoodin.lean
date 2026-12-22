@@ -35,14 +35,14 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
           (∀ D, M.mem D V → ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y) ∧
           (∀ μ, M.mem μ δ → ∀ y, E.MemberSubset y (e μ) → E.mem y U) ∧
           ∃ A q C L f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f := by
-  have cofinal := ft_jonsson_woodin_l ZC hw woodin
+  haveₛ cofinal := ft_jonsson_woodin_l via []
   have ⟨w,_,ho,above,regular,strong,_,_⟩ := woodin
   have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   let O := ft_order_l Z carrier order
   let E := extension_l M Z P R P G
   obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
-    fe_extension_model_l ZC hw rank carrier order g above regular strong cofinal O
+    (fillₛ fe_extension_model_l via [])
   have hE := preserves_zf_l O Z g
   have height := fe_p_height_cofinal_l ZC hw rank carrier order g hE e inj full quot iso above regular strong cofinal
   have cover : E.MemberSubset (e V) U := by
@@ -52,15 +52,15 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
   have traces D (hD : M.mem D V) : ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y :=
     fe_inacc_bounded_generic_l ZC hw rank carrier order g hE e inj full quot iso above regular strong hD
   have subsets μ (μδ : M.mem μ δ) y (hy : E.MemberSubset y (e μ)) : E.mem y U := by
-    obtain_dep ⟨D,K,dV,kV,read⟩ := ft_bounded_decisions_l ZC hw woodin rank carrier order g μδ e ground y
+    obtain_dep ⟨D,K,dV,kV,read⟩ := fillₛ ft_bounded_decisions_l via [μδ, y]
     obtain_dep ⟨H,hU,hH⟩ := traces K kV
     let N := rt_model_l U nU
     let ZN := ZFC.models_zf_l model
     let m : N.Domain := ⟨e μ,cover _ ((full V _).mpr ⟨μ,ZF.v_ordinal_mem_l I Z rank μδ,rfl⟩)⟩
     let l : N.Domain := ⟨e D,cover _ ((full V _).mpr ⟨D,dV,rfl⟩)⟩
     let h : N.Domain := ⟨H,hU⟩
-    let ρ : Env N 2 := ⟨Fin.cases h (fun _ => l),fun _ => m⟩
-    let φ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
+    let ρ := envₛ[h, l]
+    let φ : UnarySchema 2 := {code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
     have sat x : φ.denote ρ x ↔ ∃ p, N.mem p h ∧ Rd_entry_d x p l := by
       simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ZN.1]
       rfl
@@ -99,7 +99,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
     obtain ⟨α,αδ⟩ := lim.2.1
     refine ⟨KP.ordinal_of_transitive_l (ZF.modelsKP hE) trans (fun x hx => ((height x).mpr hx).2),
       ⟨e α,(full δ _).mpr ⟨α,αδ,rfl⟩⟩,fun x hx => ?_⟩
-    chaseₛ [lim.2]
+    balance via [lim.2]
   have rU := rt_rank_of_ordinal_subsets_l hE iso.transitive nU model δE height (by
     intro a y ha oa sub
     obtain ⟨μ,μδ,rfl⟩ := (full δ a).mp ((height a).mp ⟨ha,oa⟩)

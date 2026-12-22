@@ -20,14 +20,14 @@ theoremₛ ja_predicate_trace_l (Z : M.Models ZF) {U a X D f}
   obtain_dep ⟨V, hV, hv⟩ := cl.1.exists_l k .range hf hf hf
   obtain_dep ⟨W, hw⟩ := ra_cut_exists_l k U V
   have hW := cl.2 V hV W hw
-  let ρ : Env M 2 := ⟨Fin.cases W (fun _ => f), fun _ => D⟩
+  let ρ := envₛ[W, f]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat i : φ.toUnarySchema.denote ρ i ↔ ∃ y, M.mem y W ∧ Rd_entry_d i y f := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨B, hB, hb⟩ := ja_separation_l Z oa hX hD φ ρ (Fin.cases hW (fun _ => hf))
+  obtain_dep ⟨B, hB, hb⟩ := ja_separation_l Z oa hX hD φ ρ (by rowₛ)
   exact ⟨B, hB, fun i => (hb i).trans (and_congr_right fun _ => (sat i).trans
     ⟨fun ⟨y, hy, hiy⟩ => ⟨y, (hw.1 y hy).2, hiy⟩,
       fun ⟨y, hy, hiy⟩ => ⟨y, hw.2 y ((hv y).mpr ⟨i, hiy⟩) hy, hiy⟩⟩)⟩
@@ -52,18 +52,18 @@ theoremₛ dj_mark_class_rep_l (Z) {D X U G p C f B} (hU)
     Dj_mark_class_d U p B ↔ Dj_mark_rep_d U f := by
   refine ⟨?_, fun hf => ⟨f, hp, hf⟩⟩
   rintro ⟨g, hg, hmark⟩
-  have he := (rp_kernel_l (kp_pair_l (ZF.modelsKP Z)) Z.1 hU h hg hp).mp rfl
+  have he := (fillₛ rp_kernel_l .. Z.1 hU h hg hp).mp rfl
   balance [dj_mark_eq_l, h.functions, h.projection.input_mem_of_pairMember]
 
 theoremₛ dj_mark_const_l (Z) {D X U G p C x B}
     (hU : Sf_ultra_d X D U) (h)
     (hx : M.mem x X) (hb : Dj_const_class_d D p x B) : Dj_mark_class_d U p B ↔ M.mem x U := by
   obtain_dep ⟨f, hf, val⟩ := hb
-  have fn := h.functions f (h.projection.input_mem_of_pairMember hf)
+  have fn := h.functions f (by chaseₛ [h.projection])
   rw [dj_mark_class_rep_l Z hU.base h hf]
   constructor
   · rintro ⟨A, hA, mark⟩
-    obtain_dep ⟨i, hi⟩ := hU.proper A hA
+    obtainₛ i from hU.proper A hA
     chaseₛ
   · exact fun h => ⟨D, hU.base.top, fun i hi => ⟨x, h, val i hi⟩⟩
 
@@ -71,7 +71,7 @@ set_predicate Dj_lift_pred_d / dj_lift_pred_m (U p C P) in M :=
   ⟪∀ B, B ∈ P ↔ B ∈ C ∧ Dj_mark_class_d(U, p, B)⟫
 
 theoremₛ dj_lift_pred_exists_l (Z) (U p C : M.Domain) : ∃ P, Dj_lift_pred_d U p C P := by
-  obtainₛ P, hP := ⟪B ∈ C | Dj_mark_class_d(U, p, B)⟫
+  letₛ P := ⟪B ∈ C | Dj_mark_class_d(U, p, B)⟫
   exact ⟨P, hP⟩
 
 set_predicate Dj_collapse_pred_d / dj_collapse_pred_m (U p F Y V) in M :=
@@ -79,7 +79,7 @@ set_predicate Dj_collapse_pred_d / dj_collapse_pred_m (U p F Y V) in M :=
 
 theoremₛ dj_collapse_pred_exists_l (Z) (U p F Y : M.Domain) :
     ∃ V, Dj_collapse_pred_d U p F Y V := by
-  obtainₛ V, hV := ⟪y ∈ Y | ∃ q, rd_entry0_sat_l(q, y, F) ∧ Dj_mark_class_d(U, p, q)⟫
+  letₛ V := ⟪y ∈ Y | ∃ q, rd_entry0_sat_l(q, y, F) ∧ Dj_mark_class_d(U, p, q)⟫
   exact ⟨V, hV⟩
 
 theoremₛ dj_collapse_mark_l {U p F Y V C T q y}
@@ -88,6 +88,6 @@ theoremₛ dj_collapse_mark_l {U p F Y V C T q y}
   have hy := (hF.function.bound_l hq).2
   refine ⟨fun h => ?_, fun h => (mark y).mpr ⟨hy, q, hq, h⟩⟩
   obtain_dep ⟨_, r, hr, hm⟩ := (mark y).mp h
-  exact hF.injective r (hF.function.bound_l hr).1 q (hF.function.bound_l hq).1 y hy hr hq ▸ hm
+  chaseₛ [hF]
 
 end YesMetaZFC.SetTheory.InnerModel

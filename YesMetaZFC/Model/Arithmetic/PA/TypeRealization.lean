@@ -14,10 +14,10 @@ local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "N" => Logic.Arithmetic.sort_m.num
 noncomputable abbrev Unary_m := OpenFormula σ [N]
 
-private noncomputable def named_m (p : Unary_m) : Sentence (fin_l 1) :=
+private noncomputable defₛ named_m (p : Unary_m) : Sentence (fin_l 1) :=
   (base_l.fm p).instantiateFreeTop (const_tm (0 : Fin 1))
 
-private theoremₛ named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p : Unary_m) :
+private theoremₛ named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p) :
     (named_m p).TrueIn B ↔ p.satisfies ((Env.empty (M := base_l.red B)).pushFree (const_val B (0 : Fin 1))) := by
   rw [Formula.TrueIn, named_m, Formula.satisfies_instantiateFreeTop]
   let a : num_l (base_l.red B) := const_val B (0 : Fin 1)
@@ -65,10 +65,10 @@ theoremₛ finite_instances_m (p : Nat → Unary_m) (hit : ∀ k, ∃ a : num_l 
   obtain_dep ⟨a, ha⟩ := hit k
   exact ⟨a, fun θ ht => by obtain ⟨i, hi, rfl⟩ := hk θ ht; exact ha i hi⟩
 
-private noncomputable def base_d (θ : Sentence (fin_l 1)) : Prop :=
+private noncomputable defₛ base_d (θ : Sentence (fin_l 1)) : Prop :=
   ∃ φ : Sentence σ, φ.TrueIn M ∧ base_l.fm φ = θ
 
-private noncomputable def theory_d (θ : Sentence (fin_l 1)) : Prop := base_d M θ ∨ ∃ p, P p ∧ named_m p = θ
+private noncomputable defₛ theory_d (θ) : Prop := base_d M θ ∨ ∃ p, P p ∧ named_m p = θ
 
 /-- 从有限公理支撑中分离有限多个类型要求，保留原语言真句。 -/
 private theoremₛ requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, theory_d M P θ) :
@@ -94,7 +94,7 @@ theoremₛ realize_m (hf : Finite_d M P) :
   have con : Derives.Consistent (theory_d M P) (free := []) [] := by
     intro bad
     obtain ⟨s⟩ := Derives.finiteTheorySupport bad
-    obtain_dep ⟨q, hq, cover⟩ := requests_m M P s.sentences s.subset
+    obtain_dep ⟨q, hq, cover⟩ := fillₛ requests_m .. s.subset
     obtain_dep ⟨a, hit⟩ := hf q hq
     let L := base_expand_l M (fun _ : Fin 1 => a)
     have model : Theory.Models L (fun θ => θ ∈ s.sentences) := by

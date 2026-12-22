@@ -9,7 +9,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalAddition
 /-- 由基数和的见证及其两个加数代表元，把和的代表元正则化为带标签不交并。 -/
-private theorem equinumerous_taggedUnion_of_cardinals
+private theoremₛ equinumerous_taggedUnion_of_cardinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sum a b A B S T t₁ t₂ : ℳ.Domain}
@@ -24,9 +24,9 @@ private theorem equinumerous_taggedUnion_of_cardinals
   exact hS.2.symm hZF 𝕀 |>.trans hZF 𝕀 (hU.2.trans hZF 𝕀 hUT)
 
 /-- 固定两个输入基数时，基数加法的结果唯一。 -/
-theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second left right : ℳ.Domain} (hFirst : ℳ.IsCardinalAddition 𝕀 first left right) (hSecond : ℳ.IsCardinalAddition 𝕀 second left right) :
+theoremₛ eq .. (hZF)
+    {𝒞} (𝕀)
+    {first second left right} (hFirst : ℳ.IsCardinalAddition 𝕀 first left right) (hSecond : ℳ.IsCardinalAddition 𝕀 second left right) :
     first = second := by
   obtain_dep ⟨firstLeft, firstRight, firstUnion, hFirstLeft, hFirstRight, hFirstDisjoint,
     hFirstUnion, hFirstCardinal⟩ := hFirst

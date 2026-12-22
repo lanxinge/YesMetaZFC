@@ -18,7 +18,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Td_letter_d (side : Bool) (S z : M.Domain) : Prop :=
+noncomputable defₛ Td_letter_d (side : Bool) (S z : M.Domain) : Prop :=
   ∃ q i p x a b t, M.mem q S ∧ Rd_entry_d i p q ∧
     KPair_d M p x t ∧ KPair_d M t a b ∧ z = (if side then b else a)
 
@@ -27,7 +27,7 @@ set_predicate Td_letter_check_d / td_letter_m (S z) in M using side satisfies td
   ⟪∃ q ∈ S, ∃ i p x a b t, rd_entry0_sat_l(i, p, q) ∧ kpair0_sat_l(p, x, t) ∧
     kpair0_sat_l(t, a, b) ∧ Formula.satisfies_extensionalEq_iff_eq(z, (if side then b else a))⟫
 
-theoremₛ td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S z : Term d) :
+theoremₛ td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side) (S z : Term d) :
     Formula.satisfies ρ (td_letter_m side S z) ↔ Td_letter_d side (S.eval ρ) (z.eval ρ) := by
   simp (disch := assumption) only [td_letter_read_l (side := side), Td_letter_check_d, Td_letter_d]
   balance via []
@@ -38,7 +38,7 @@ theoremₛ Td_letter_d.mem_l {side} {S z X}
   have hqX := trans S hS q hq
   have hpX := (rd_entry_transitive_l trans hqX hi).2
   have htX := (hp.mem_l M trans hpX).2
-  have pair := ht.mem_l M trans htX
+  haveₛ pair := ht.mem_l via []
   cases side with
   | false => exact eq.symm ▸ pair.1
   | true => exact eq.symm ▸ pair.2
@@ -66,7 +66,7 @@ theoremₛ td_letter_source_l .. (trans)
       exact_pack ⟨q.val,i.val,p.val,x.val,a.val,b.val,t.val,hq,hi,hp,ht,congrArg Subtype.val eq⟩
     · rintro ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩
       have hqX := trans _ (S.eval ρ).property q hq
-      have bounds := rd_entry_transitive_l trans hqX hi
+      haveₛ bounds := rd_entry_transitive_l via []
       have pBounds := hp.mem_l M trans bounds.2
       have tBounds := ht.mem_l M trans pBounds.2
       exact_pack ⟨⟨q,hqX⟩,hq,⟨i,bounds.1⟩,⟨p,bounds.2⟩,⟨x,pBounds.1⟩,
@@ -83,15 +83,13 @@ theoremₛ Td_alphabet_d.ext_l (hE)
   constructor
   · apply hE.eq_of_same_members
     intro z
-    exact ⟨fun hz => (h'.1 z).mpr ((h.1 z).mp hz),
-      fun hz => (h.1 z).mpr ((h'.1 z).mp hz)⟩
+    balance [h'.1, h.1]
   · apply hE.eq_of_same_members
     intro z
-    exact ⟨fun hz => (h'.2 z).mpr ((h.2 z).mp hz),
-      fun hz => (h.2 z).mpr ((h'.2 z).mp hz)⟩
+    balance [h'.2, h.2]
 
 /-- 两个最小辅助字母载体由同一树的传递闭包内实际分离。 -/
-theoremₛ td_alphabet_exists_l (hZF : M.Models ZF) (S : M.Domain) : ∃ A B, Td_alphabet_d S A B := by
+theoremₛ td_alphabet_exists_l (hZF : M.Models ZF) (S) : ∃ A B, Td_alphabet_d S A B := by
   obtain_dep ⟨T,trans,hST,_⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF S
   have build (side : Bool) : ∃ A, ∀ z, M.mem z A ↔ Td_letter_d side S z := by
     obtainₛ A, ha := ⟪z ∈ T | td_letter_sat_l[side] (S, z)⟫
@@ -149,8 +147,7 @@ theoremₛ Td_alphabet_d.source_l
   have letter (side : Bool) (z : N.Domain) :
       Td_letter_d (M := N) side ⟨S, hS⟩ z ↔
         Td_letter_d (M := M) side S z.val := by
-    let ρ : Env N 2 :=
-      ⟨Fin.cases z (fun _ => ⟨S, hS⟩), fun _ => ⟨S, hS⟩⟩
+    let ρ := envₛ[z, ⟨S, hS⟩]
     have hρ1 : ρ.bound (1 : Fin 2) = ⟨S, hS⟩ := by rfl
     have hρ0 : ρ.bound (0 : Fin 2) = z := by rfl
     have hletter := (td_letter_sat_l extN ρ side (.bound 1) (.bound 0)).symm.trans
@@ -162,10 +159,10 @@ theoremₛ Td_alphabet_d.source_l
   constructor
   · intro z
     change M.mem z.val A ↔ Td_letter_d (M := N) false ⟨S, hS⟩ z
-    exact (alphabet.1 z.val).trans (letter false z).symm
+    balance [alphabet.1]
   · intro z
     change M.mem z.val B ↔ Td_letter_d (M := N) true ⟨S, hS⟩ z
-    exact (alphabet.2 z.val).trans (letter true z).symm
+    balance [alphabet.2]
 
 theoremₛ Td_alphabet_d.carrier_mem_l
     (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF)
@@ -174,7 +171,7 @@ theoremₛ Td_alphabet_d.carrier_mem_l
     (transT : M.TransitiveSet T) (hST : M.mem S T)
     (alphabet) :
     M.mem A V ∧ M.mem B V := by
-  obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hT
+  obtainₛ P from v_power_exists_l I (ZF.modelsKP hZF) hV hT
   have hPm : M.mem P V := by balance [v_power_mem_l]
   have subA : M.MemberSubset A T := by
     intro z hz
@@ -194,7 +191,7 @@ theoremₛ Td_alphabet_d.carrier_mem_rank_l
     .. (hV hδ) (hS : M.mem S V)
     (alphabet) :
     M.mem A V ∧ M.mem B V := by
-  obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hS
+  obtainₛ P from v_power_exists_l I (ZF.modelsKP hZF) hV hS
   have hPV : M.mem P V := by balance [v_power_mem_l]
   have hSP : M.mem S P := (hP S).mpr (fun _ hx => hx)
   obtain_dep ⟨β, W, hβ, hW, hPW⟩ := (ZF.v_unfold_l I hZF hV P).mp hPV
@@ -254,7 +251,7 @@ theoremₛ td_tree_of_l (I)
   · intro q hq
     obtain_dep ⟨n,hn,fn⟩ := (space q).mp (tree.1 q hq)
     refine ⟨n,hn,⟨fn.1,fn.2.1⟩,fun i p ip => ?_⟩
-    obtain_dep ⟨x,hx,t,ht,hp⟩ := (triple p).mp (fn.output_mem_of_pairMember ip)
+    obtain_dep ⟨x,hx,t,ht,hp⟩ := (triple p).mp (by chaseₛ)
     balance via [(pair t).mp ht]
   · intro q t n hq hn graph sub
     obtain_dep ⟨m,hm,fn⟩ := (space q).mp (tree.1 q hq)
@@ -390,24 +387,23 @@ theoremₛ tt_demand_pending_query_l {ω A e n j U D k} (hω)
   obtain_dep ⟨N,C,names,sequences,product⟩ := pool
   obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hω hn 3
   let a : Fin 3 → M.Domain := fun i => [ω,A,k].get i
-  have ha : ∀ i, M.mem (a i) U := Fin.cases hωU (Fin.cases hAU (Fin.cases hk (fun i => Fin.elim0 i)))
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
+  have ha : ∀ i, M.mem (a i) U := by rowₛ
+  obtainₛ v from Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
   obtain_dep ⟨J,column,original,params⟩ := columns U N names v
     (fun i => (names (v i)).mpr (Or.inr (Or.inr ⟨a i,ha i,hv i⟩)))
   obtainₛ z₀, empty := ⟪∅[M]⟫
   have base : Sfm_d I ω z₀ z₀ := ⟨num_mem_l hZF.1 hω (show Num_d 0 z₀ from empty),
     Structure.IsSequenceOfLength.empty I empty,fun _ _ h => h.elim fun p hp => (empty p hp.2).elim⟩
-  let φ : Formula 1 5 := td_pending_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ := set! (ω A k S p) ⟪⌜td_pending_m⌝ₚ(ω, A, k, S, p)⟫
   have closed : φ.FreeClosed := by balance [td_pending_m_freeClosed, Eq.refl]
   let slots : Fin 5 → M.Domain := fun i => [σ 0,σ 1,σ 2,e,j].get i
-  have bounded : ∀ i, M.mem (slots i) b := Fin.cases (bound 0) (Fin.cases (bound 1)
-    (Fin.cases (bound 2) (Fin.cases (nb e he) (Fin.cases (nb j hj) (fun i => Fin.elim0 i)))))
+  have bounded : ∀ i, M.mem (slots i) b := by rowₛ [bound 0, bound 1, bound 2, nb e he, nb j hj]
   obtain_dep ⟨m,G,u,build,compile⟩ := fillₛ source_compile_core_l via [source_core_closed_l φ closed]
   obtain_dep ⟨f,formCode⟩ := (I).total G u
   have form : Sformula_d I ω f m G u := ⟨formCode,build.program,build.root⟩
   obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hω form
   obtain_dep ⟨q,cq⟩ := (I).total z J
-  have hz := sc_num_natural_l I hZF hω code
+  haveₛ hz := sc_num_natural_l via []
   have hq := (product q).mpr ⟨z,hz,J,(sequences J).mpr ⟨b,hb,column⟩,cq⟩
   refine ⟨q,hq,fun ν X c R r δ T S p rank model type rS rp => ?_⟩
   have trans := v_transitive_l I rank
@@ -415,12 +411,12 @@ theoremₛ tt_demand_pending_query_l {ω A e n j U D k} (hω)
     type.tuple type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) column)
   obtain_dep ⟨f₁,fill,ff₁⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value i j x (hj : Rd_entry_d i j J) (hx : Tn_value_d n r δ j x) : Rd_entry_d i x f₁ :=
-    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (column.input_mem_of_pairMember hj),
-      Or.inl ⟨column.input_mem_of_pairMember hj,(assign.2 i x).mpr ⟨j,hj,hx⟩⟩⟩
+    (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (by chaseₛ),
+      Or.inl ⟨by chaseₛ,(assign.2 i x).mpr ⟨j,hj,hx⟩⟩⟩
   have vars i x (hx : Rd_entry_d i x r) : Rd_entry_d i x f₁ :=
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have constants i : Rd_entry_d (σ i) (a i) f₁ := value (σ i) (v i) (a i) (params i) (Or.inr (Or.inr (hv i)))
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   have hf₁ := (hE f₁).mpr ff₁
   let nx : Nonempty {x // M.mem x X} := ⟨⟨S,(type.tuple.bound_l rS).2⟩⟩
   let ρ : Env (rt_model_l X nx) 5 := ⟨fun i =>
@@ -454,7 +450,7 @@ theoremₛ tt_demand_pending_realize_l
   obtain_dep ⟨q,query⟩ := tt_demand_pending_query_l hZF hω hn he hj pool hωU hAU hk
   have full : Td_pending_d I ω A k S p :=
     ⟨by balance [td_tree_of_l] ,z,pending,(alphabet.1 z).mp chosen⟩
-  exact_pack ⟨D,T,q,actual,query,by balance [Iff.mpr, query.2]⟩
+  balance [Iff.mpr, query.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -469,12 +465,12 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 theoremₛ td_pending_query0_closed_l : td_pending_query0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_pending_query0_m,Definitional.Formula.FreeClosed]
+  closedₛ [td_pending_query0_m]
 
-noncomputable def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula 1 d :=
+noncomputable defₛ td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula 1 d :=
   td_pending_query0_m.bind (fun i => [ω,A,e,n,j,U,D,k,q].get i)
 
-@[simp] theoremₛ td_pending_query_m_freeClosed {d} (ω A e n j U D k q : Term d)
+@[simp] theoremₛ td_pending_query_m_freeClosed .. (ω A e n j U D k q)
     (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (he : e.freeSupport = [])
     (hn : n.freeSupport = []) (hj : j.freeSupport = []) (hU : U.freeSupport = [])
     (hD : D.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
@@ -508,7 +504,7 @@ theoremₛ Td_pending_query_d.scope_l {ω A e n j U D k q V W}
     (sub : M.MemberSubset U V) (query : Td_pending_query_d I ω A e n j U D k q) :
     Td_pending_query_d I ω A e n j V W k q := by
   refine ⟨small.mono_l I large sub q query.1, fun ν X c R r δ T S p rank model type rS rp => ?_⟩
-  obtain_dep ⟨t, restricted, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨t, restricted, same⟩ := fillₛ type.constants_restrict_l via []
   exact (same q query.1).symm.trans (query.2 ν X c R r δ t S p rank model restricted rS rp)
 
 end YesMetaZFC.SetTheory.Internal
@@ -547,12 +543,11 @@ theoremₛ td_reply_read_l
       Td_pending_d I ω A k S p ∧ Tg_bound_d I δ S β ∧ Tg_height_d β ν ∧ M.mem β α ∧
       M.IsSetBijectionFromTo I π m m ∧
       (∀ i t x, Rd_entry_d t i π → M.mem i n → (Rd_entry_d i x r ↔ Rd_entry_d t x s)) := by
-  obtain_dep ⟨_,ν,hν,witness⟩ := (ts_subtype_realized_l hZF hw prog hY model type
-    hκ hτ subtype.1 hm hB oldConstants hC constants pool sub).mp subtype
+  obtain_dep ⟨_,ν,hν,witness⟩ := (fillₛ ts_subtype_realized_l via [subtype.1]).mp subtype
   obtain_dep ⟨X,d,H,s,f,g,π,hX,lower,actual,ff,_,graph,orig,bij,perm⟩ := witness
-  obtain_dep ⟨S,_,root⟩ := actual.tuple.2.1 e he
-  obtain_dep ⟨p,_,pending⟩ := actual.tuple.2.1 j hj
-  obtain_dep ⟨β,_,last⟩ := actual.tuple.2.1 l hl
+  chaseₛ [actual.tuple] at e as ⟨S,_,root⟩
+  chaseₛ [actual.tuple] at j as ⟨p,_,pending⟩
+  chaseₛ [actual.tuple] at l as ⟨β,_,last⟩
   have hp := (pendingQuery.2 ν X d H s δ w S p hX lower actual root pending).mp qp
   have hb := (boundQuery.2 ν X d H s δ w S β hX lower actual root last).mp qb
   have hh := (heightQuery.2 ν X d H s δ w β hX lower actual last).mp qh
@@ -566,14 +561,14 @@ theoremₛ td_reply_read_l
       (fun eq => (eq β).mp βν)
   refine_pack ⟨ν,X,d,H,s,S,p,β,π,hν,hX,lower,actual,root,pending,last,hp,hb,hh,lt,bij,?_⟩
   intro i t x ti hi
-  have ht := bij.1.1.input_mem_of_pairMember ti
+  chaseₛ as ht : M.mem t m
   constructor
   · intro ix
     have fx := (orig i x hi).mp ix
-    exact (graph t x).mp ((perm t ht x (ff.output_mem_of_pairMember fx)).mpr
-      ⟨i,bij.1.1.output_mem_of_pairMember ti,ti,fx⟩)
+    exact (graph t x).mp ((perm t ht x (by chaseₛ)).mpr
+      ⟨i,by chaseₛ,ti,fx⟩)
   · intro tx
     obtain_dep ⟨i',_,ti',fx⟩ := (perm t ht x (actual.tuple.bound_l tx).2).mp ((graph t x).mpr tx)
-    exact (orig i x hi).mpr (bij.1.1.1.2 t i' i ti' ti ▸ fx)
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

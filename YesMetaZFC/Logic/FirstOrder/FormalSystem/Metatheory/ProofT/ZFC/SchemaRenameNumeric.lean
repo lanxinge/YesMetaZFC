@@ -7,10 +7,10 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def numberRow (relation : Nat) (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat) : Nat :=
+noncomputable defₛ numberRow (relation : Nat) (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat) : Nat :=
   nodeValue relation [listValue table, cutoff, treeValue input, output]
 
-theoremₛ term_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat)
+theoremₛ term_number_reject (table cutoff input output)
     (hBad : (SchemaRename.term (lifted cutoff table) input).map treeValue ≠ some output) :
     Rejection rules (numberRow 3 table cutoff input output) := by
   refine_balance [Rejection.of_tagged heads_tagged]
@@ -42,8 +42,8 @@ private theoremₛ binary_result (tag : Nat) (atomic : Bool) (table) (left right
   obtain ⟨rightOut, hRight, rfl⟩ := Option.map_eq_some_iff.mp hb
   refine Option.map_eq_some_iff.mpr ⟨.node tag [leftOut, rightOut] , ?_, rfl⟩
   cases atomic
-  · exact binary_success tag table left right leftOut rightOut hTag hLeft hRight
-  · exact atom_success tag table left right leftOut rightOut hTag hLeft hRight
+  · exact fillₛ binary_success .. hTag hLeft hRight
+  · exact fillₛ atom_success .. hTag hLeft hRight
 
 private theoremₛ unary_result (tag) (binder : Bool) (table cutoff)
     (body : Tree) (out : Nat)
@@ -89,7 +89,7 @@ private theoremₛ binary_number_matched (tag atomic table cutoff input output) 
       List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue (if atomic then 3 else 2) [values 0, values 1, values 2, values 4])
     rw [← h.1, ← h.2.1, ← hLeft]
-    exact rejectChild left (values 4) (by simp; omega) hLeftRun
+    exact fillₛ rejectChild .. (by simp; omega) hLeftRun
 
 private theoremₛ unary_number_matched (tag binder table cutoff input output) (values : Fin 4 → Nat)
     (hTag)
@@ -107,7 +107,7 @@ private theoremₛ unary_number_matched (tag binder table cutoff input output) (
     apply hBad
     rw [h.2.2.2]
     balance [unary_result]
-  have hReject := ih (if binder then cutoff + 1 else cutoff) body (values 3) (by simp; omega) hFail
+  haveₛ hReject := ih .. (by simp; omega) hFail
   refine ⟨SchemaObjectGraph.node (n := 4) 2
     [.var 0, if binder then .succ (.var 1) else .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
   cases binder
@@ -180,7 +180,7 @@ theoremₛ run_number_reject (target : Nat) (table input output)
 
 theoremₛ negative_number (target table input output)
     (h : (SchemaRename.run target table input).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target)) (numₘ(listValue table))
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
     (node_evaluate intrinsic_zfc_certificate_core 5 [target, listValue table, treeValue input, output]))

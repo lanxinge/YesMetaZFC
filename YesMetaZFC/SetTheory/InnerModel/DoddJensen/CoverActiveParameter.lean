@@ -37,8 +37,8 @@ theoremₛ Ra_section_graph_d.unique_l (fn : Fn0_d W W F) (ff : Fn0_d v W f) (gg
     (l : Ra_section_graph_d W F v x f) (r : Ra_section_graph_d W F v x g) : f = g := by
   apply ff.ext_l Z.1 gg
   intro i iv
-  obtain_dep ⟨y,yw,iy⟩ := ff.2.1 i iv
-  obtain_dep ⟨z,zw,iz⟩ := gg.2.1 i iv
+  chaseₛ [ff] at i as ⟨y,yw,iy⟩
+  chaseₛ [gg] at i as ⟨z,zw,iz⟩
   obtain_dep ⟨_,_,pair,edge⟩ := l i iv y yw iy
   exact ⟨y,iy,(Ra_section_d.read_l k fn pair edge).mp (r i iv z zw iz) ▸ iz⟩
 

@@ -58,9 +58,9 @@ theoremₛ Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' b
       carrier ownerClosed fk image pred closed hξ length loc
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair quotient.code.1
   -- 第一张常值代表沿实际边复合；其定义域由函数性唯一识别。
-  obtain_dep ⟨D₁, D₂, t₀, f', _, hfQ, pull⟩ := h.lift_l hZF.1 pv py hvy hfB₀
+  obtain_dep ⟨D₁, D₂, t₀, f', _, hfQ, pull⟩ := fillₛ h.lift_l via [hZF.1]
   have fp := quotient.map.member_l I hZF.1 ultra.base hQC hfQ
-  have ff := quotient.map.functions f' (quotient.map.projection.input_mem_of_pairMember fp)
+  have ff := quotient.map.functions f' (by chaseₛ [quotient.map.projection])
   have eq := pull.1.domain_eq_l hZF.1 ff
   subst D₂
   -- 任一输入的复合见证都落在原常值代表的真实定义域。
@@ -70,18 +70,18 @@ theoremₛ Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' b
     have hv₀ := (ff₀.bound_l hvy).1
     have value := constant v hv₀
     chaseₛ
-  let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d₀, fk.1.output_mem_of_pairMember hdd⟩
-  let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, fk.1.output_mem_of_pairMember hab⟩
+  let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d₀, by chaseₛ⟩
+  let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, by chaseₛ⟩
   have domain s x (hsx : Rd_entry_d s x t) := (pred d.val d₀ hdd x).mpr
     ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
   have codes := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1) d' ft).mp family
   obtain_dep ⟨g, hg, gp, bound, _⟩ := rc_bounded_representative_l hZF hω model ext theory d' ft domain
-    ultra.base ultra.proper codes quotient ⟨b'.property, f', quotient.map.projection.input_mem_of_pairMember fp, fc, fp⟩ relation
+    ultra.base ultra.proper codes quotient ⟨b'.property, f', by chaseₛ [quotient.map.projection] , fc, fp⟩ relation
   obtain_dep ⟨P₀, hP₀, product⟩ := products m d ((numbers.image m.val).mpr ⟨n, hn, hnm⟩) ds
   obtain_dep ⟨f, F, hf, ff, fF, graph, comp⟩ := (rr_cross_functions_l hZF nx model.2.1 hN
     (ext.native_l I model.2.1) U d a P₀ finite.transitive carrier fk image pred closed hP₀ product d' b' hdd hab dc rt codes g).mp ⟨hg, bound⟩
-  obtain_dep ⟨E', _, hxE⟩ := limit.projection.2.1 x (h.projection.bound_l hxα).1
-  have eq := limit.commute_l diagram hux huE hxE
+  chaseₛ [limit.projection, (h.projection.bound_l hxα).1] at x as ⟨E', _, hxE⟩
+  haveₛ eq := limit.commute_l via []
   exact_pack ⟨α, m, α', d, f, D, F, g, (h.projection.bound_l hxα).2, ⟨n, m.val, hn, fα, hnm, fn, ga⟩,
     (numbers.image m.val).mpr ⟨n, hn, hnm⟩, fa, ds, hf, ff, dc, fF, graph, comp,
     x, P, px, quotient.map.representative_l I ultra.base gp, eq.symm ▸ hxE⟩
@@ -111,8 +111,8 @@ theoremₛ Er_graph_d.bound_mem_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V 
   obtain_dep ⟨D₃, D₄, t₀, f', _, hfQ, pull₀⟩ := h.lift_l hZF.1 pv py hvy hfB₀
   have gp := quotient.map.member_l I hZF.1 ultra.base hPC hgP
   have fp := quotient.map.member_l I hZF.1 ultra.base hQC hfQ
-  have fg := quotient.map.functions g' (quotient.map.projection.input_mem_of_pairMember gp)
-  have ff := quotient.map.functions f' (quotient.map.projection.input_mem_of_pairMember fp)
+  have fg := quotient.map.functions g' (by chaseₛ [quotient.map.projection])
+  have ff := quotient.map.functions f' (by chaseₛ [quotient.map.projection])
   have eq := pull.1.domain_eq_l hZF.1 fg
   subst D₂
   have eq := pull₀.1.domain_eq_l hZF.1 ff
@@ -127,7 +127,7 @@ theoremₛ Er_graph_d.bound_mem_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V 
     obtain_dep ⟨v, _, y', hy', _, hvy, hzy'⟩ := pull.2 z (fg.bound_l hzy).1
     exact fg.2.2 z (fg.bound_l hzy).1 y' hy' y (fg.bound_l hzy).2 hzy' hzy ▸ bound v y' hvy
   have relation := (quotient.relation g' f' P Q gp fp).mpr ⟨D, ultra.base.top, fun z hz => by
-    obtain_dep ⟨y, hy, hzy⟩ := fg.2.1 z hz
+    chaseₛ [fg] at z as ⟨y, hy, hzy⟩
     exact ⟨y, hy, b, hb, hzy, fc z hz, bounded z y hzy⟩⟩
   exact (limit.relation u v E H₀ huE hvH).mpr ⟨β, x, y, hxβ, hyβ, hux, hvy,
     (h.relation_l px py).mpr ⟨(h.projection.bound_l hxβ).1, (h.projection.bound_l hyβ).1,
@@ -173,7 +173,7 @@ theoremₛ Er_graph_d.bounded_value_l {ω c' Y S Γ H k N T z L J O Z A p V W r 
       Cp0_d D Γ Y F k g ∧ Ep_repr_d r α g E ∧
       ∀ s y, Rd_entry_d s y g → Rd_entry_d y b S := by
   obtain_dep ⟨_, table⟩ := h.codes
-  obtain_dep ⟨o, _, hαo⟩ := table.2.1 α hα
+  chaseₛ [table] at α as ⟨o, _, hαo⟩
   obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
   obtain_dep ⟨n, m', β, d₀, _, hn, fα, hnm, fβ, ga, fb, space₀, _, _,
     D, _, t, y, _, U₀, G, s, C₀, W₀, dc, _, _, rt, ft, hdd, _, _, ultra, _, family, quotient⟩ :=
@@ -187,37 +187,37 @@ theoremₛ Er_graph_d.bounded_value_l {ω c' Y S Γ H k N T z L J O Z A p V W r 
   subst m'
   have eq := hN.1.eq_of_same_members d₀ d (fun x => (space₀ x).trans (space x).symm)
   subst d₀
-  have haU := ((carrier a.val).mp (fk.1.input_mem_of_pairMember hab)).2
+  have haU := ((carrier a.val).mp (by chaseₛ)).2
   obtain_dep ⟨D', B, F, dc', bc, fF, graph⟩ := smdl_graph_l hZF nx hN.1 d a f fn
   have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
   have fF := fF.mono_target_l (fun v hv => (carrier v).mpr ⟨((bc v).mp hv).1,
     finite.transitive a haU ⟨v, ((bc v).mp hv).1⟩ ((bc v).mp hv).2⟩)
-  let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨y, fk.1.output_mem_of_pairMember hdd⟩
-  let a' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, fk.1.output_mem_of_pairMember hab⟩
+  let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨y, by chaseₛ⟩
+  let a' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, by chaseₛ⟩
   have codes := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1) d' ft).mp family
-  obtain_dep ⟨v, hv, hfv⟩ := fk.1.2.2 f.val ((carrier f.val).mpr ⟨f.property, hf⟩)
+  chaseₛ [fk, ((carrier f.val).mpr ⟨f.property, hf⟩)] at f.val as ⟨v, hv, hfv⟩
   let f' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨v, hv⟩
   have moved := rr_native_function_l I nx model.2.1 hN.1 (ext.native_l I model.2.1) U finite.transitive
     carrier fk pred d a f d' a' f' hdd hab hfv fn
   have domain s x (hsx : Rd_entry_d s x t) := (pred d.val y hdd x).mpr
     ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
-  obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF model.2.1 (ext.native_l I model.2.1) d' a' f' moved.1 ft domain
+  obtain_dep ⟨g, fg, decode⟩ := fillₛ smdl_function_l via [ext.native_l I model.2.1, moved.1]
   have hg := (codes g).mpr ⟨fg, a', f', moved.1, decode⟩
   have comp : Cp0_d D Γ Y F k g := ⟨fg, fun s hs => by
-    obtain_dep ⟨v, hv, hsv⟩ := fF.2.1 s hs
-    obtain_dep ⟨y, hy, hvy⟩ := fk.1.2.2 v hv
-    obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s hs
+    chaseₛ [fF] at s as ⟨v, hv, hsv⟩
+    chaseₛ [fk] at v as ⟨y, hy, hvy⟩
+    chaseₛ [ft] at s as ⟨x, hx, hsx⟩
     let s' : (smdl_structure_l I (R := T) nx).Domain := ⟨s, ((dc s).mp hs).1⟩
     let v' : (smdl_structure_l I (R := T) nx).Domain := ⟨v, ((carrier v).mp hv).1⟩
     exact ⟨v, hv, y, hy, hsv, hvy, (decode s ⟨x, hx⟩ ⟨y, hy⟩ hsx).mpr
       ((moved.2 s' v' ⟨x, hx⟩ ⟨y, hy⟩ ((rt.2 s x).mp hsx).2 hvy).mp ((graph s' v').mp hsv))⟩⟩
   have bound s y (hsy : Rd_entry_d s y g) : Rd_entry_d y b S := by
-    obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s (fg.bound_l hsy).1
+    chaseₛ [ft] at s as ⟨x, hx, hsx⟩
     exact (moved.1.bound_l ((decode s ⟨x, hx⟩ ⟨y, (fg.bound_l hsy).2⟩ hsx).mp hsy)).2
-  obtain_dep ⟨B₀, hB₀, gp⟩ := quotient.map.projection.2.2 g hg
+  chaseₛ [quotient.map.projection] at g as ⟨B₀, hB₀, gp⟩
   obtain_dep ⟨u, pair⟩ := (I).total α B₀
-  obtain_dep ⟨E, _, huE⟩ := limit.projection.2.1 u ((h.nodes u).mpr ⟨α, B₀, pair, o, C₀, W₀, hαo, quotient.code.1, hB₀⟩)
+  chaseₛ [limit.projection, ((h.nodes u).mpr ⟨α, B₀, pair, o, C₀, W₀, hαo, quotient.code.1, hB₀⟩)] at u as ⟨E, _, huE⟩
   exact_pack ⟨D, F, g, E, dc, fF, graph, comp, ⟨u, B₀, pair, quotient.map.representative_l I ultra.base gp, huE⟩, bound⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -279,7 +279,7 @@ theoremₛ Er_eval_d.read_l {ω L N T z Γ Y k r α E w}
   have ea : a₀ = a.val := congrArg (fun x : N₀.Domain => x.val) ea
   have ef : f₀ = f.val := congrArg (fun x : N₀.Domain => x.val) ef
   subst a₀ f₀
-  have eq := ca'.input_unique_l hZF numbers ca
+  haveₛ eq := ca'.input_unique_l via [ca]
   subst α'
   let d' : N₀.Domain := ⟨d₀, fn'.elim (fun hd _ => hd)⟩
   obtain_dep ⟨B, fb⟩ := (rf_fun_native_l Kp _ ext d' f).mp fn'
@@ -317,14 +317,14 @@ theoremₛ Er_eval_d.function_l {ω L N T w z Γ Y S k r α D t y b' f' E}
     (hdy : Rd_entry_d d.val y k) (hbb : Rd_entry_d b.val b' k) (hff : Rd_entry_d f.val f' k)
     (value) :
     Rf_fun_d Kp Y S y f' ∧ ∃ g, Rc_graph_d Kp Y S t f' g ∧ Ep_repr_d r α g E := by
-  let d₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨y, fk.1.output_mem_of_pairMember hdy⟩
-  let b₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨b', fk.1.output_mem_of_pairMember hbb⟩
-  let f₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨f', fk.1.output_mem_of_pairMember hff⟩
+  let d₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨y, by chaseₛ⟩
+  let b₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨b', by chaseₛ⟩
+  let f₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨f', by chaseₛ⟩
   have ext : Rf_ext_d Kp Y S := fun x hx y hy same => congrArg Subtype.val
     (ey.eq_of_same_members ⟨x, hx⟩ ⟨y, hy⟩ (fun v => same v.val v.property))
   haveₛ moved := rr_native_function_l .. en ey U trans carrier fk pred d b f d₁ b₁ f₁ hdy hbb hff ff
   have fn := (rf_fun_native_l Kp ny ey d₁ f₁).mpr ⟨b₁, moved.1⟩
-  obtain_dep ⟨D₀, F₀, g, dc₀, _, graph, comp, rep⟩ := value.read_l hZF numbers en u a f d b ca ff pair
+  obtain_dep ⟨D₀, F₀, g, dc₀, _, graph, comp, rep⟩ := fillₛ value.read_l via []
   have eq := hZF.1.eq_of_same_members D₀ D (fun s => (dc₀ s).trans (dc s).symm)
   subst D₀
   refine ⟨fn, g, ?_, rep⟩

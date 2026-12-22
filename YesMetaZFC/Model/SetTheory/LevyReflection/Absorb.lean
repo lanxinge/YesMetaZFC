@@ -29,7 +29,7 @@ include C hw wm reg tr ax small fn tm
 private theoremₛ fc_absorb_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfLength I R i)
     (rows : ∀ ⦃j B⦄, M.PairMember I j B R → M.MemberSubset B X ∧ Fc_below_d I ω μ B) :
     ∃ Y, Fc_absorb_step_d I ω μ X A T F R Y := by
-  obtain_dep ⟨_,U,_,_,ux,um,seen⟩ := ZFC.fc_small_prefix_l I C hw wm reg im seq rows
+  obtain_dep ⟨_,U,_,_,ux,um,seen⟩ := fillₛ ZFC.fc_small_prefix_l via []
   obtainₛ B,cut := ⟪x ∈ U | Fc_below_d(ω,μ,x)⟫ using I
   obtainₛ V,un := ⟪⋃ B⟫
   have bu : M.MemberSubset B U := fun x h => ((cut x).mp h).1

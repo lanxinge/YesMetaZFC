@@ -88,7 +88,7 @@ theoremₛ exists_unique_power
           ℳ.IsPrimePower 𝕀 ω one other prime exponent →
             other = power := by
   obtain_dep ⟨power, hPower, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
-    (hPrime.prime_isOrdinal hZF hω) (hω.members_areOrdinals (ZF.modelsKP hZF) exponent hExponent)
+    (hPrime.prime_isOrdinal hZF hω) (fillₛ hω.members_areOrdinals via [ZF.modelsKP hZF])
   exact ⟨power, ⟨hPrime, hExponent, hPower⟩, fun other hOther => hUnique other hOther.power_spec⟩
 /-- 固定素数和指数时，素数幂的模型内部值唯一。 -/
 theoremₛ power_unique

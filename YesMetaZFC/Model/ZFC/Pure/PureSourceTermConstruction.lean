@@ -14,17 +14,17 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def Supports (rules : List ObjectHorn.Rule) : Prop :=
+noncomputable defₛ Supports (rules : List ObjectHorn.Rule) : Prop :=
   ∀ rule ∈ ObjectTermSyntax.termRules ++ ObjectTermSyntax.argumentRules, rule ∈ rules
 
-noncomputable def TermGraph (rules : List ObjectHorn.Rule) (bound free input : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ TermGraph (rules) (bound free input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step rules) (node 𝒩 0 [bound, free, input])
 
-noncomputable def ArgumentsGraph (rules : List ObjectHorn.Rule) (bound free count input : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ ArgumentsGraph (rules) (bound free count input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step rules) (node 𝒩 1 [bound, free, count, input])
 
 theoremₛ term_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (rules : List ObjectHorn.Rule) (b f input : SetTerm bound free) :
+    (rules) (b f input : SetTerm bound free) :
     (ObjectHorn.condition rules (IntrinsicQuotation.node 0 [b, f, input])).satisfies env ↔
       TermGraph rules (b.eval env) (f.eval env) (input.eval env) := by
   simp only [ObjectHorn.condition, ObjectTrace.condition_satisfies, node_eval, List.map_cons, List.map_nil]
@@ -38,7 +38,7 @@ theoremₛ term_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   let other : Env (PureSourceNumerals.canonical h𝒩) [] [.set,.set,.set] :=
     templateEnv (.cons bound (.cons free (.cons input .nil)))
   have h := PureSourceHorn.condition_agrees h𝒩 rules env other
-    (IntrinsicQuotation.node 0 [.fvar .here, .fvar (.there .here), .fvar (.there (.there .here))]) (by
+    (IntrinsicQuotation.node 0 [vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)]]) (by
       simp only [node_eval, List.map_cons, List.map_nil, Term.eval]
       change node 𝒩 0 [bound, free, input] = node (PureSourceNumerals.canonical h𝒩) 0 [bound, free, input]
       exact node_agrees h𝒩 0 (by simp [hBound, hFree, hInput]))

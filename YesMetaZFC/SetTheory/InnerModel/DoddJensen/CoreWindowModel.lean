@@ -46,8 +46,8 @@ theoremₛ dj_window_model_l {v} (wv : M.mem ω v.val) (cv : D.IsCardinal J v)
   obtain_dep ⟨P,basis⟩ := dj_basis_exists_l (dj_core_zfc_l C hw) ho next.1
   obtainₛ A,pair := ⟪{t,P}⟫ via W
   obtainₛ U,add := ⟪A ∪ {F}⟫ via W
-  let q : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩
-  let r : Lr_formula := ⟨4,dj_built_m .newest (.bound 1) (.bound 2) (.bound 3),by simp -implicitDefEqProofs⟩
+  let q : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by closedₛ⟩
+  let r : Lr_formula := ⟨4,dj_built_m .newest (.bound 1) (.bound 2) (.bound 3),by closedₛ⟩
   obtain_dep ⟨V,d,L,m,uv,tv,closed,mdl,_,refl⟩ := dj_hull_layer_l C hw U [q,r]
   have av x hx := tv U uv x ((add x).mpr (.inl hx))
   have fv := tv U uv F ((add F).mpr (.inr rfl))

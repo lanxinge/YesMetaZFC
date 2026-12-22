@@ -64,13 +64,13 @@ theoremₛ syntaxAt_satisfies (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 
 theoremₛ syntaxAt_agrees (h𝒩)
     {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) :
-    (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons input .nil) : Env (canonical h𝒩) [] [.set]) := by
-  rw [syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) (.fvar .here) hi,
+  rw [syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) vₘ[.here] hi,
     syntaxAt_satisfies (PureZFCModels.models (PureZFCModels.reduct_models h𝒩))
-      (templateEnv (.cons input .nil) : Env (canonical h𝒩) [] [.set]) (.fvar .here) (omega_agrees h𝒩 ▸ hi)]
+      (templateEnv (.cons input .nil) : Env (canonical h𝒩) [] [.set]) vₘ[.here] (omega_agrees h𝒩 ▸ hi)]
   unfold SyntaxAt
   apply forall_congr'; intro row
   have hn : Natural 𝒩 row ↔ Natural (canonical h𝒩) row := by
@@ -95,9 +95,9 @@ theoremₛ syntax_step (h𝒩)
     (hLower : ∀ previous, mem 𝒩 previous input → SyntaxAt 𝒩 previous) : SyntaxAt 𝒩 input := by
   intro row hr he hg
   obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
-    rule_cases h𝒩 ObjectFormulaSyntax.rules (value_natural h𝒩 hr) hg
-  obtain_dep ⟨head, hHeadNat, hValue, hChildren⟩ := rule_ranked h𝒩 rule hRule values hv
-  have hRank := (rank_unique h𝒩 hHeadNat hr (hValue.trans hHead.symm)).trans he
+    (fillₛ rule_cases via [value_natural h𝒩 hr])
+  obtain_dep ⟨head, hHeadNat, hValue, hChildren⟩ := fillₛ rule_ranked via []
+  have hRank := (fillₛ rank_unique via [hValue.trans hHead.symm]).trans he
   rw [hHead]
   refine_balance [horn_rule_values, ObjectFormulaSyntax.head_variables]
   intro premise hp
@@ -109,13 +109,13 @@ theoremₛ syntax_step (h𝒩)
 theoremₛ syntax_at_positive (h𝒩)
     .. (hi) : SyntaxAt 𝒩 input := by
   let property : SetOpenFormula [.set] :=
-    ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)
+    ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph vₘ[.here]
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) →
       property.satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
     refine_balance [PureSourceInduction.strong_induction]
     · exact fun _ hi => syntaxAt_agrees h𝒩 hi
     · intro input hi hLower
-      apply (syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) (.fvar .here) hi).mpr
+      apply (syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) vₘ[.here] hi).mpr
       apply syntax_step h𝒩
       intro previous hp
       balance [Iff.mp, syntaxAt_satisfies, member_natural, hLower]
@@ -126,8 +126,8 @@ theoremₛ syntax_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectFormulaSyntax.rules) root) :
     HornProv 𝒩 ObjectFormulaSyntax.rules root := by
-  obtain_dep ⟨rule, hRule, values, hv, hHead, _, _⟩ := rule_cases h𝒩 ObjectFormulaSyntax.rules hr hg
-  obtain_dep ⟨head, hn, he, _⟩ := rule_ranked h𝒩 rule hRule values hv
+  obtain_dep ⟨rule, hRule, values, hv, hHead, _, _⟩ := fillₛ rule_cases via []
+  obtain_dep ⟨head, hn, he, _⟩ := fillₛ rule_ranked via []
   have hRoot : root = Value 𝒩 head := hHead.trans he.symm
   rw [hRoot] at hg ⊢
   balance [syntax_at_positive, input_natural, Eq.refl]
@@ -140,7 +140,7 @@ theoremₛ syntax_term_positive (h𝒩)
   (horn_term_transfer h𝒩 env values hv ObjectFormulaSyntax.rules root hr).mpr
     (syntax_positive h𝒩 hr.1 ((horn_satisfies env ObjectFormulaSyntax.rules root).mp hg))
 
-theoremₛ syntax_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ syntax_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectFormulaSyntax.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

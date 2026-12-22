@@ -32,7 +32,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 第一步的滤子和后继箭头来自原档案，起点的临界点和理想已精确还原。 -/
-noncomputable def Cl_first_step_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
+noncomputable defₛ Cl_first_step_d {W R} (ne : ∃ x, M.mem x W)
     (w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain) (e ω c X S κ J : M.Domain) : Prop :=
   let N := smdl_structure_l I (R := R) ne
   ∃ j : N.Domain, N.mem j (w 10) ∧ N.SuccessorOf j (w 6) ∧
@@ -61,13 +61,13 @@ theoremₛ Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M
   have fp := fn0_function_l kp (cl_archive_arrow_l kp checked.1 first root ic cm rp).1
   obtain_dep ⟨cd,ad,td⟩ := scope.chart i c A T hi ic cm
   obtain_dep ⟨dd,yd,vd⟩ := scope.chart j d C V hj jd dm
-  have pd := scope.arrow (w 6) i (w 9) X S c A T p start hi first root ic cm rp
-  have fd := scope.arrow i j c A T d C V f hi hj ic cm jd dm af
+  haveₛ pd := scope.arrow .. start hi first root ic cm rp
+  haveₛ fd := scope.arrow .. hi hj ic cm jd dm af
   have of_member (x : N.Domain) (hx : N.mem x A) : M.mem x.val D :=
     scope.subset i c A T x hi ic cm (cm.2.1 x hx)
-  have kd := of_member k (fp.output_mem_of_pairMember pk)
-  have id := of_member J (fp.output_mem_of_pairMember pJ)
-  have ud := scope.subset i c A T U hi ic cm generic.2.1
+  have kd := of_member k (by chaseₛ)
+  have id := of_member J (by chaseₛ)
+  haveₛ ud := scope.subset .. hi ic cm generic.2.1
   have qd := of_member q qA
   let v : Fin 12 → N.Domain := fun l => [c,A,T,d,C,V,p,f,k,J,U,q].get l
   have h₀ : Cl_archive_step0_d v := ⟨cm,dm,generic,eval⟩
@@ -119,12 +119,12 @@ theoremₛ Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P} {ne}
       Cl_archive_step_d w (w 6) j v ∧ (∀ l, Rd_entry_d (v l).val (a l) e) ∧
         Il_succ_d I ω c X S κ J (a 10) (a 3) (a 4) (a 5) (a 7) := by
   have first : Rd_entry_d (w 6) (w 9) (w 3) := cert.2.2.1
-  obtain_dep ⟨d,A',V',de,ae,ve,_,sm,_⟩ := scope.chart_read_l Z kp start first chart
+  obtain_dep ⟨d,A',V',de,ae,ve,_,sm,_⟩ := fillₛ scope.chart_read_l via []
   let f := fn0_function_l K scope.iso.function
   have ec := f.1.2 (w 9).val d c de ce
   obtain_dep ⟨xa,vr⟩ := smdl_unique_l I (ec ▸ sm).1 root.model.1
   subst A' V'
-  obtain_dep ⟨v,a,step,edges,check⟩ := scope.step_read_l Z kp cert start chart start hj succ
+  obtain_dep ⟨v,a,step,edges,check⟩ := fillₛ scope.step_read_l via []
   have cv := (fn0_function_l kp cert.1.1.2.1).1.2 (w 6) (v 0) (w 9) step.src first
   have vchart : Co_member0_d (w 9) (v 1) (v 2) := cv ▸ step.check.1
   obtain_dep ⟨xv,rv⟩ := kpair_injective_l _ ((co_member0_iff_l kp).mp vchart).2.1.1
@@ -138,8 +138,8 @@ theoremₛ Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P} {ne}
   have aj := ((idr J (a 9)).mp
     ((cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso je (edges 9) (edges 6)).mp step.ideal)).2.symm
   have old : Smap_d I ω c (a 0) X (a 1) (a 6) := ac.symm ▸ ax.symm ▸ idn
-  have next := scope.succ_l Z kp hw root step edges check ke je old
-  exact ⟨v,a,step,edges,ac ▸ ax ▸ ar ▸ ak ▸ aj ▸ next⟩
+  haveₛ next := scope.succ_l via []
+  balance via []
 
 /-- 共同高度是极限序数，故原档案确有严格早于末端的第一步。 -/
 theoremₛ Cl_prefix_scope_d.first_l {ω W R B D Y e c X S κ J P} {ne}

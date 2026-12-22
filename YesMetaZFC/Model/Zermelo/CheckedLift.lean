@@ -78,17 +78,17 @@ noncomputable def cp_decoder : AxiomDecoder cp_axioms :=
 noncomputable def cp_codec : AxiomCodec cp_decoder :=
   AxiomCodec.insert Nonlogical.BasicSetTheory.subset_definition_axiom cp_source_codec
 
-noncomputable def cp_checked (s : Project.Sentence) (p : Nat) : Bool :=
+noncomputable defₛ cp_checked (s : Project.Sentence) (p : Nat) : Bool :=
   ProofTreeCode.checked cp_decoder p (project_sentence s)
 
 /-- 捕获全部实际通过检查的标准证明码，不增加任何理论公理。 -/
-noncomputable def cp_proofs (s : Project.Sentence) : V.{u} := cp_set (cp_checked s)
+noncomputable defₛ cp_proofs (s) : V.{u} := cp_set (cp_checked s)
 
-theoremₛ cp_proofs_sound (s : Project.Sentence) (p : Nat) (h : V.nat.{u} p ∈ cp_proofs s) :
-    Derives cp_theory [] (project_sentence s) :=
+theoremₛ cp_proofs_sound (s p) (h : V.nat.{u} p ∈ cp_proofs s) :
+    ⊢ₘ[cp_theory] (project_sentence s) :=
   ProofTreeCode.checked_sound cp_decoder ((cp_set_mem (cp_checked s) p).mp h)
 
-theoremₛ cp_proofs_complete (s) (h : Derives cp_theory [] (project_sentence s)) :
+theoremₛ cp_proofs_complete (s) (h : ⊢ₘ[cp_theory] (project_sentence s)) :
     ∃ p, V.nat.{u} p ∈ cp_proofs s := by
   obtain_dep ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
   exact ⟨p, (cp_set_mem (cp_checked s) p).mpr hp⟩
@@ -98,12 +98,12 @@ theoremₛ cp_proofs_lift (s) :
     V.eq (gl_lift (cp_proofs.{u} s)) (cp_proofs s) := by balance [cp_set_lift]
 
 /-- 原模式的一项实际参数由标准证明检查器给出。 -/
-noncomputable def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo_bound_context n) []) :
+noncomputable defₛ cp_params {n} (s) (ρ : Env.{u} (Project.fo_bound_context n) []) :
     Env.{u} (Project.fo_bound_context (n+1)) [] := ρ.pushBound (cp_proofs s)
 
 /-- 高层重新捕获证明集以后，原关系正文的真值仍与低层对应。 -/
-theoremₛ cp_matrix_lift {n} (s) (φ : Project.BinarySchema (n+1)) (r : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (x y : V.{u}) :
+theoremₛ cp_matrix_lift .. (s) (φ : Project.BinarySchema (n+1)) (r : V.{u})
+    (ρ) (x y : V.{u}) :
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (gl_lift r)
       (((cp_params s (gl_env ρ)).pushBound (gl_lift x)).pushBound (gl_lift y)) ↔
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r

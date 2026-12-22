@@ -15,20 +15,20 @@ set_option autoImplicit false
 
 /-- 闭推导沿唯一的空重命名进入自由上下文，再加入局部假设。 -/
 private theorem lift_closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    {φ : SetSentence} (h : Derives T [] φ) :
-    Derives T Γ (φ.renameFree (VariableRenaming.empty : VariableRenaming [] free)) :=
+    {φ : SetSentence} (h : ⊢ₘ[T] φ) :
+    Γ ⊢ₘ[T] (φ.renameFree (VariableRenaming.empty : VariableRenaming [] free)) :=
   .of_provable (FirstOrder.Derives.free_renaming (ρ := VariableRenaming.empty) h)
 
 theoremₛ Expr.evaluate_open {T : SetTheory} (C : CertificateCore T)
     {free : SetContext} {Γ : Context signature free}
     {n : Nat} (expr : Expr n) (env : Fin n → Nat) :
-    Derives T Γ (expr.term (fun i => numₘ(env i)) ≐ₘ numₘ(expr.eval env)) := by
+    Γ ⊢ₘ[T] (expr.term (fun i => numₘ(env i)) ≐ₘ numₘ(expr.eval env)) := by
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using
     lift_closed (Γ := Γ) (expr.evaluate C env)
 
 theoremₛ allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (formulas : List (SetOpenFormula free))
-    (h : ∀ φ, φ ∈ formulas → Derives T Γ φ) : Derives T Γ (allOf formulas) := by
+    (h : ∀ φ, φ ∈ formulas → Γ ⊢ₘ[T] φ) : Γ ⊢ₘ[T] (allOf formulas) := by
   induction formulas with
   | nil => exact .truth_intro
   | cons head tail ih =>
@@ -37,35 +37,35 @@ theoremₛ allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signatu
 
 theoremₛ allOf_elim {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
-    (h : Derives T Γ (allOf formulas)) (hφ : φ ∈ formulas) : Derives T Γ φ := by
+    (h : Γ ⊢ₘ[T] (allOf formulas)) (hφ : φ ∈ formulas) : Γ ⊢ₘ[T] φ := by
   induction hφ with
   | head _ => exact h.conj_elim_left
   | tail _ _ ih => exact ih h.conj_elim_right
 
 theoremₛ anyOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
-    (hφ) (h : Derives T Γ φ) : Derives T Γ (anyOf formulas) := by
+    (hφ) (h : Γ ⊢ₘ[T] φ) : Γ ⊢ₘ[T] (anyOf formulas) := by
   induction hφ with
   | head _ => exact .disj_intro_left h
   | tail _ _ ih => exact .disj_intro_right ih
 
 theoremₛ anyOf_negative {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (formulas)
-    (h : ∀ φ, φ ∈ formulas → Derives T Γ (¬ₘ φ)) : Derives T Γ (¬ₘ anyOf formulas) := by
+    (h : ∀ φ, φ ∈ formulas → Γ ⊢ₘ[T] (¬ₘ φ)) : Γ ⊢ₘ[T] (¬ₘ anyOf formulas) := by
   induction formulas with
-  | nil => exact .neg_intro (FirstOrder.Derives.assumption List.mem_cons_self)
+  | nil => derive_prop
   | cons head tail ih =>
     exact IntrinsicSchema.disj_neg (h head List.mem_cons_self)
       (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
-noncomputable def numeralSubstitution {n : Nat} {free : SetContext} (values : Fin n → Nat) :
+noncomputable defₛ numeralSubstitution {n : Nat} {free : SetContext} (values : Fin n → Nat) :
     VariableSubstitution signature (project_bound_context n) [] free :=
   fun {sort} entry => by
     cases sort
     exact numₘ(values (project_bound_index entry))
 
-@[simp] theoremₛ numeralSubstitution_variable {n} {free}
-    (values : Fin n → Nat) (index : Fin n) :
+@[simp] theoremₛ numeralSubstitution_variable .. {free}
+    (values) (index : Fin n) :
     @numeralSubstitution n free values (sort := SetSort.set) (project_bound_variable index) =
       numₘ(values index) := by simp [numeralSubstitution]
 
@@ -85,10 +85,10 @@ theoremₛ quantify_positive {T : SetTheory} {sourceFree free : SetContext}
     {Γ : Context signature free} (n : Nat) (bound : SetOpenTerm sourceFree)
     (body : SetFormula (project_bound_context n) sourceFree)
     (fs : VariableSubstitution signature sourceFree [] free) (values)
-    (hBound : ∀ i, Derives T Γ
+    (hBound : ∀ i, Γ ⊢ₘ[T]
       ((numₘ(values i)) ∈ₘ bound.substituteMapped VariableSubstitution.empty fs))
-    (hBody : Derives T Γ (body.substituteMapped (numeralSubstitution values) fs)) :
-    Derives T Γ ((quantify n bound body).substituteMapped VariableSubstitution.empty fs) := by
+    (hBody : Γ ⊢ₘ[T] (body.substituteMapped (numeralSubstitution values) fs)) :
+    Γ ⊢ₘ[T] ((quantify n bound body).substituteMapped VariableSubstitution.empty fs) := by
   induction n with
   | zero => simpa only [quantify, numeralSubstitution_zero] using hBody
   | succ n ih =>
@@ -96,7 +96,7 @@ theoremₛ quantify_positive {T : SetTheory} {sourceFree free : SetContext}
     let inner := body.substituteMapped
       (VariableSubstitution.liftBound SetSort.set (numeralSubstitution (fun i => values i.succ)))
       (VariableSubstitution.weakenBound SetSort.set fs)
-    have hInstance : Derives T Γ (inner.instantiateTop (numₘ(values 0))) := by
+    have hInstance : Γ ⊢ₘ[T] (inner.instantiateTop (numₘ(values 0))) := by
       simp only [inner, Formula.substituteMapped_liftBound_instantiateTop]
       rw [← numeralSubstitution_cons]
       exact hBody
@@ -110,8 +110,8 @@ theoremₛ quantify_negative {T} (C : FiniteCore T)
     (n bound body fs) (limit : Nat)
     (hBound : bound.substituteMapped VariableSubstitution.empty fs = numₘ(limit))
     (hBody : ∀ values : Fin n → Nat, (∀ i, values i < limit) →
-      Derives T Γ (¬ₘ body.substituteMapped (numeralSubstitution values) fs)) :
-    Derives T Γ (¬ₘ (quantify n bound body).substituteMapped VariableSubstitution.empty fs) := by
+      Γ ⊢ₘ[T] (¬ₘ body.substituteMapped (numeralSubstitution values) fs)) :
+    Γ ⊢ₘ[T] (¬ₘ (quantify n bound body).substituteMapped VariableSubstitution.empty fs) := by
   induction n with
   | zero =>
     simpa only [quantify, numeralSubstitution_zero] using
@@ -136,8 +136,8 @@ theoremₛ Rule.positive_matrix {T : SetTheory}
     {free : SetContext} {Γ : Context signature free}
     (rule : Rule) (root : Nat) (trace : SetOpenTerm free) (values : Fin rule.arity → Nat)
     (hBound : ∀ i, values i ≤ root)
-    (hMatrix : Derives T Γ (rule.matrix (fun i => numₘ(values i)) (numₘ(root)) trace)) :
-    Derives T Γ (rule.template (numₘ(root)) trace) := by
+    (hMatrix : Γ ⊢ₘ[T] (rule.matrix (fun i => numₘ(values i)) (numₘ(root)) trace)) :
+    Γ ⊢ₘ[T] (rule.template (numₘ(root)) trace) := by
   unfold Rule.template FormulaTemplate.apply_two FormulaTemplate.instantiate
   apply quantify_positive (values := values)
   · intro i
@@ -151,8 +151,8 @@ theoremₛ Rule.negative_matrix {T} (C : FiniteCore T)
     {free} {Γ}
     (rule root trace)
     (hMatrix : ∀ values : Fin rule.arity → Nat, (∀ i, values i ≤ root) →
-      Derives T Γ (¬ₘ rule.matrix (fun i => numₘ(values i)) (numₘ(root)) trace)) :
-    Derives T Γ (¬ₘ rule.template (numₘ(root)) trace) := by
+      Γ ⊢ₘ[T] (¬ₘ rule.matrix (fun i => numₘ(values i)) (numₘ(root)) trace)) :
+    Γ ⊢ₘ[T] (¬ₘ rule.template (numₘ(root)) trace) := by
   unfold Rule.template FormulaTemplate.apply_two FormulaTemplate.instantiate
   apply quantify_negative C (limit := root + 1)
   · rfl
@@ -162,13 +162,13 @@ theoremₛ Rule.negative_matrix {T} (C : FiniteCore T)
 
 private theoremₛ numeral_ne_open {T : SetTheory} (C : NumeralArithmetic T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : left ≠ right) :
-    Derives T Γ (¬ₘ ((numₘ(left)) ≐ₘ numₘ(right))) := by
+    Γ ⊢ₘ[T] (¬ₘ ((numₘ(left)) ≐ₘ numₘ(right))) := by
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using
     lift_closed (Γ := Γ) (C.numeral_ne h)
 
 private theoremₛ numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : ¬ left < right) :
-    Derives T Γ (¬ₘ ((numₘ(left)) ∈ₘ numₘ(right))) := by
+    Γ ⊢ₘ[T] (¬ₘ ((numₘ(left)) ∈ₘ numₘ(right))) := by
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped,
     Arguments.renameMapped] using lift_closed (Γ := Γ)
       (numeral_not_mem_of_not_lt A.contains_empty_set A.contains_membership_irreflexive
@@ -178,7 +178,7 @@ private theoremₛ numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T
 private theorem guard_iff {T : SetTheory} (C : CertificateCore T)
     {free : SetContext} {Γ : Context signature free} {n : Nat}
     (g : Expr n × Expr n) (v : Fin n → Nat) :
-    Derives T Γ ((g.1.term (fun i => numₘ(v i)) ∈ₘ g.2.term (fun i => numₘ(v i))) ↔ₘ
+    Γ ⊢ₘ[T] ((g.1.term (fun i => numₘ(v i)) ∈ₘ g.2.term (fun i => numₘ(v i))) ↔ₘ
       (numₘ(g.1.eval v) ∈ₘ numₘ(g.2.eval v))) :=
   Metatheory.Derives.iff_trans
     (membership_left_iff_of_equality _ _ _ (g.1.evaluate_open C v))
@@ -191,8 +191,8 @@ theoremₛ Rule.positive .. (C : CertificateCore T)
     (hBound) (hHead : root = rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises →
-      Derives T Γ (numₘ(premise.eval values) ∈ₘ trace)) :
-    Derives T Γ (rule.template (numₘ(root)) trace) := by
+      Γ ⊢ₘ[T] (numₘ(premise.eval values) ∈ₘ trace)) :
+    Γ ⊢ₘ[T] (rule.template (numₘ(root)) trace) := by
   apply rule.positive_matrix hSuccessor root trace values hBound
   refine .conj_intro ?_ (.conj_intro (allOf_intro _ ?_) (allOf_intro _ ?_))
   · rw [hHead]
@@ -213,8 +213,8 @@ theoremₛ Rule.negative .. (C : CertificateCore T) (A)
     (hReject : ∀ values : Fin rule.arity → Nat, (∀ i, values i ≤ root) →
       root = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
-      ∃ premise, premise ∈ rule.premises ∧ Derives T Γ (¬ₘ (numₘ(premise.eval values) ∈ₘ trace))) :
-    Derives T Γ (¬ₘ rule.template (numₘ(root)) trace) := by
+      ∃ premise, premise ∈ rule.premises ∧ Γ ⊢ₘ[T] (¬ₘ (numₘ(premise.eval values) ∈ₘ trace))) :
+    Γ ⊢ₘ[T] (¬ₘ rule.template (numₘ(root)) trace) := by
   apply rule.negative_matrix C.toFiniteCore root trace
   intro values hValues
   apply FirstOrder.Derives.neg_intro

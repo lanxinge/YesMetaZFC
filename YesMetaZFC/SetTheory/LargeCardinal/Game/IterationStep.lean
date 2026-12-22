@@ -91,7 +91,7 @@ theoremₛ Tg_answer_step_d.input_l
       M.PairMember I a (ε.bound (i.castAdd 27)).val.val q' :=
     Eq.mpr (congrArg (fun b => M.PairMember I a b q') (same i)) (roots (i.castAdd 27) a ha)
   -- 原状态中的同一个背景前缀沿原边保持，再从实际下一请求读取延伸前缀。
-  have prefix₀ := transfer k L s₀ hL (index'.omega.transitive (ZF.modelsKP hZF) k index'.finite) prior
+  haveₛ prefix₀ := transfer .. hL (index'.omega.transitive (ZF.modelsKP hZF) k index'.finite) prior
   obtain_dep ⟨L₁,t₁,carrier,bijection,restriction⟩ :=
     (basis.anchor_l I).alphabet_l hZF function hL (rootValues 6 L alphabet)
   obtain ⟨s₁,prefix₁⟩ := context.prefix_l hZF target.2.1 (ext.native_l I target.2.1) nc ε issued'
@@ -122,7 +122,7 @@ theoremₛ Tg_answer_step_d.input_l
     exact Eq.mpr (congrArg (fun b => M.PairMember I (v (i.castAdd 27)) b j) (same i)) (points (i.castAdd 27))
   · intro e
     have eq := congrArg (fun a => a.val.val) (even ((parity u i).mpr e))
-    exact injective y₀ x a.val.val (Eq.mp (congrArg (fun a => M.PairMember I y₀ a q') eq) played) point
+    balance [injective]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

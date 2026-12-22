@@ -41,11 +41,11 @@ theoremₛ ordinal_l (oa : M.IsOrdinal x) : Dj_ult_d P x := by
   obtain_dep ⟨s,os,next⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨X,Y,j,p,sx⟩ := u.cover (dj_core_ordinal_l Z s os)
   have m := u.localMap p
-  obtain_dep ⟨t,ty,st⟩ := m.graph.2.1 s sx
+  chaseₛ [m.graph] at s as ⟨t,ty,st⟩
   exact ⟨X,Y,j,p,m.target t ty x (m.above_l Z st os x next.predecessor_mem)⟩
 
 omit hw in
-theoremₛ endpoints_l (xy : Dj_jump_d P x y) : Dj_core_d k ω x ∧ Dj_ult_d P y := by
+theoremₛ endpoints_l (xy) : Dj_core_d k ω x ∧ Dj_ult_d P y := by
   obtain_dep ⟨X,Y,j,p,h⟩ := xy
   have bounds := (u.localMap p).graph.bound_l h
   exact ⟨(u.source p).transitive_l Z bounds.1,X,Y,j,p,bounds.2⟩
@@ -72,7 +72,7 @@ theoremₛ cofinal_l :
   · intro b
     obtain_dep ⟨X, Y, j, part, by'⟩ := b.property
     obtain_dep ⟨T, U, q, high, xt⟩ := u.cover (u.source part)
-    have xy := u.value part high xt
+    haveₛ xy := u.value via []
     exact ⟨⟨X, u.source part⟩, ⟨Y, T, U, q, high, ((u.localMap high).graph.bound_l xy).2⟩,
       ⟨T, U, q, high, xy⟩, by'⟩
   · intro n φ dp cp ρ σ par

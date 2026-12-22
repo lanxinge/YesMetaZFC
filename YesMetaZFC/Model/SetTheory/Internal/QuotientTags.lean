@@ -23,7 +23,7 @@ theoremₛ Iq_read_d.tag_l (r : Nat) (p i : Fin n) :
   let body : Formula 1 (n+1) := .conj (num0_m r .newest)
     (kpair0_m (.bound p.succ) .newest (.bound i.succ))
   have closed : body.FreeClosed := by
-    simp -implicitDefEqProofs [body,Definitional.Formula.FreeClosed]
+    closedₛ [body]
   have delta : body.IsDelta0 := .conj (num0_delta_l ..) (kpair0_delta_l ..)
   apply read.define_l (.existsE (pr_base_m body)) (pr_base_closed_l _ closed)
   intro η
@@ -39,7 +39,7 @@ theoremₛ Iq_read_d.quad_l (p i j a b : Fin n) :
     Def (fun y : Fin n → U.Domain => Rd_quad_d (y p).val (y i).val (y j).val (y a).val (y b).val) := by
   let body : Formula 1 (n+1) := .conj (kpair0_m .newest (.bound a.succ) (.bound b.succ))
     (rd_triple0_m (.bound p.succ) (.bound i.succ) (.bound j.succ) .newest)
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body,Definitional.Formula.FreeClosed]
+  have closed : body.FreeClosed := by closedₛ [body]
   have delta : body.IsDelta0 := .conj (kpair0_delta_l ..) (rd_triple0_delta_l ..)
   apply read.define_l (.existsE (pr_base_m body)) (pr_base_closed_l _ closed)
   intro η

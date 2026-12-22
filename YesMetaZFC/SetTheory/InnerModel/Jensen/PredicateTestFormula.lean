@@ -47,7 +47,7 @@ theoremₛ Ra_grade_d.exists_l (g : Ra_grade_d k ω A X L n G H)
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨u,ux⟩ := t.nonempty
   have ix := ja_nat_subset_l Z hw lev ux i ((hw.isOrdinal k).transitive b bw i ib)
-  obtain_dep ⟨d,dx,upd⟩ := g.update_l Z hw oa lev closed well hs
+  obtain_dep ⟨d,dx,upd⟩ := fillₛ g.update_l via []
   obtain_dep ⟨v,vx,var⟩ := t.var_l k
   obtain_dep ⟨a,ax,tag⟩ := t.prefix_l k ix vx
   obtain_dep ⟨l,lx,comp⟩ := t.comp_l k ax dx
@@ -65,7 +65,7 @@ theoremₛ Ra_grade_d.exists_l (g : Ra_grade_d k ω A X L n G H)
   constructor
   · rintro ⟨z,zx,w,pair,hit⟩
     obtain_dep ⟨h,update,_⟩ := senv_update_exists_l I Z fn ib zx
-    exact ⟨z,h,zx,update,(read z w h zx pair update).mp hit⟩
+    balance via []
   · rintro ⟨z,h,zx,update,hit⟩
     obtain_dep ⟨w,pair⟩ := I.total z f
     exact ⟨z,zx,w,pair,(read z w h zx pair update).mpr hit⟩
@@ -90,7 +90,7 @@ private theoremₛ ra_computed_nor_l (row : Rd_entry_d r w F) (op : Sop_d I 2 w 
   rw [nor f fx,← left,← right,hp f fe,hq f fe,ssat_nor_l I Z form eval row op fe]
 
 include bound in
-private theoremₛ ra_computed_exists_l (row : Rd_entry_d r w F) (op : Sop_d I 3 w i j)
+private theoremₛ ra_computed_exists_l (row) (op : Sop_d I 3 w i j)
     (a : Ra_computed_d k ω A X L R E F m j) : Ra_computed_d k ω A X L R E F m r := by
   obtain_dep ⟨n,G,H,g,p,px,hp⟩ := a
   obtain_dep ⟨l,nl,lw⟩ := hw.1.2 n g.unfold_l.1
@@ -99,7 +99,7 @@ private theoremₛ ra_computed_exists_l (row : Rd_entry_d r w F) (op : Sop_d I 3
   have t := ja_base_l K oa lev hs.1.2.1
   obtain ⟨rfl,rfl⟩ := g.unique_l Z hw t.trans t.closed prev
   have ib := (bound.operands_l I row op).1
-  obtain_dep ⟨q,qx,hq⟩ := g.exists_l Z hw oa lev closed well hs bw space jump s.unfold_l.2.1 ib px
+  obtain_dep ⟨q,qx,hq⟩ := fillₛ g.exists_l via [s.unfold_l.2.1]
   refine ⟨l,S,T,s,q,qx,fun f fe => ?_⟩
   rw [hq f fe,ssat_exists_l I Z form eval row op fe]
   exact exists_congr fun z => exists_congr fun u => and_congr_right fun zx =>
@@ -122,12 +122,12 @@ private theoremₛ ra_computed_atom_l (rm : M.mem r m)
     ⟨⟨tag,form,rm⟩,B,roots,(single r).mpr (.inl rfl)⟩
   obtain_dep ⟨e,_,ew⟩ := hw.1.1
   obtain_dep ⟨G,H,h⟩ := ra_grade_total_l Z (ja_value_trans_l K lev) closed.1 well hw A e ew
-  exact ⟨e,G,H,h,h.s1_l Z hw oa lev closed well hs (form'.sigma1_l I) bw bound space⟩
+  exact ⟨e,G,H,h,(fillₛ h.s1_l via [form'.sigma1_l I])⟩
 
 omit eval in
 include bound in
 /-- 任一内部根行在有限赋值空间上都有一个统一的测试项。所选等级属于背景模型的 ω。 -/
-theoremₛ ra_computed_l (rm : M.mem r m) : Ra_computed_d k ω A X L R E F m r := by
+theoremₛ ra_computed_l (rm) : Ra_computed_d k ω A X L R E F m r := by
   obtain_dep ⟨V,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
   apply (form.2.1.1.mem rm).inductionWithin (Ra_computed_d k ω A X L R E F m)
   · obtainₛ B,bad := ⟪i ∈ r | ¬ Ra_computed_d(ω,A,X,L,R,E,F,m,i)⟫ using I
@@ -138,7 +138,7 @@ theoremₛ ra_computed_l (rm : M.mem r m) : Ra_computed_d k ω A X L R E F m r :
   rcases form.2.2 s u row with ⟨i,j,op,_,_⟩ | ⟨i,j,op,_,_⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,_,hj⟩
   · exact ra_computed_atom_l Z hw oa lev closed well hs bw space form bound sm (.inl ⟨i,j,u,row,op⟩)
   · exact ra_computed_atom_l Z hw oa lev closed well hs bw space form bound sm (.inr ⟨i,j,u,row,op⟩)
-  · exact ra_computed_nor_l Z hw oa lev closed well hs bw space form ev row op (ih i hi) (ih j hj)
-  · exact ra_computed_exists_l Z hw oa lev closed well hs bw space form bound ev row op (ih j hj)
+  · balance [ra_computed_nor_l, ih]
+  · balance [ra_computed_exists_l, ih]
 
 end YesMetaZFC.SetTheory.InnerModel

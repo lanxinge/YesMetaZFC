@@ -68,17 +68,16 @@ theoremₛ numbered_l (tt : M.TransitiveSet T) (tx : M.mem T X) (fx : M.mem f X)
   have qx := cl .prod κ κ κ kx kx kx Q (fun p => (sq p).trans
     ⟨fun ⟨i, ik, j, jk, tag⟩ => ⟨i, j, ik, jk, tag⟩, fun ⟨i, j, ik, jk, tag⟩ => ⟨i, ik, j, jk, tag⟩⟩)
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ dj_internal_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (p T S f) ⟪⌜dj_internal_pair_m⌝ₚ(T, S, f, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
-  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ envₛ[T, S, f]
-    (Fin.cases tx (Fin.cases sx (Fin.cases fx (fun i => i.elim0))))
+  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ envₛ[T, S, f] (by rowₛ)
   have read p : M.mem p R ↔ M.mem p Q ∧ Dj_internal_pair_d T S f p :=
     (sep p).trans (and_congr_right fun _ => readₛ dj_internal_pair_sat_l Z.1 ..)
   have cr := br.old R rx (.inr (fun p pr => ((read p).mp pr).1))
   refine dj_core_iso_l Z hw (g := g) br.stage.ordinal sk cs cr ⟨tt, fg, ?_, ?_, ?_⟩
   · chaseₛ
-  · exact fun i _ j _ x _ ix jx => inj.1.1.2 x i j ((inv i x).mp ix) ((inv j x).mp jx)
+  · chaseₛ
   · intro i is' j js x xt y yt ix jy
     constructor
     · rintro ⟨p, pair, pr⟩
@@ -92,8 +91,8 @@ theoremₛ numbered_l (tt : M.TransitiveSet T) (tx : M.mem T X) (fx : M.mem f X)
 theoremₛ generated_l {b r p} (ob : M.IsOrdinal b) (lt : Ja_value_d U b T)
     (tx) (kt : M.mem κ T) (low : ∀ i, M.mem i r → M.mem i κ ∨ i = κ)
     (gen : Ra_generated_d k ω U T r p) : Dj_small_d k ω κ T := by
-  obtain_dep ⟨_, fx, inj⟩ := gen.number_l Z hw br.stage.limit_l kt ob lt br.ordinal br.level tx low
-  exact br.numbered_l Z hw sq (ja_value_trans_l K lt) tx fx inj
+  obtain_dep ⟨_, fx, inj⟩ := fillₛ gen.number_l via [br.stage.limit_l, br.ordinal, br.level]
+  exact fillₛ br.numbered_l via [ja_value_trans_l K lt]
 
 end Dj_break_d
 

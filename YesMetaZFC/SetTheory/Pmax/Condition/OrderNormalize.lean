@@ -27,7 +27,7 @@ theoremₛ co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j}
     have coded : ∃ a D V, Rd_entry_d i a Q ∧ M.TransitiveSet D ∧ Smem_d I a D V := by
       rcases endpt with rfl | rfl
       · exact ⟨_,_,_,zc,root.transitive,root.model⟩
-      · exact ⟨_,_,_,ld,trW,last⟩
+      · balance via []
     obtain_dep ⟨a,D,U,ia,tr,sm⟩ := coded
     have eq := diag.model_function.2 i a b ia ib
     subst a
@@ -36,7 +36,7 @@ theoremₛ co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j}
   obtain_dep ⟨E,N,rows,stage,fixed⟩ := il_history_transitive_rows_l CM hw diag endRow (fun i b Y S iα ib old => by
     obtain_dep ⟨A,a,U,h,_,_,tr,sm,_,bij,map,_,_⟩ := co_strength_row_collapse_l Z hw diag linear zero zc
       root.transitive root.model ib old ld last (co_stage_last_l Z.1 diag.order hα linear iα)
-    exact_pack ⟨a,A,U,h,tr,sm,bij,map⟩)
+    balance via [])
   have endpoint {i b Y S} (endpt : i = z ∨ i = l) (ib : Rd_entry_d i b Q) (old : Smdl_d I b Y S) :
       ∃ p π, Rd_entry_d i p E ∧ KPair_d M p b π ∧ Rd_entry_d i b N ∧
         ∀ x, M.mem x Y → Rd_entry_d x x π := by
@@ -45,13 +45,13 @@ theoremₛ co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j}
     exact_pack ⟨p,π,ip,pc,(rows.read_model i b).mpr ⟨p,π,ip,pc⟩,id⟩
   obtain_dep ⟨p,π,zp,pc,zc',idπ⟩ := endpoint (.inl rfl) zc root.model.1
   obtain_dep ⟨q,σ,lq,qd,ld',idσ⟩ := endpoint (.inr rfl) ld last.1
-  obtain_dep ⟨K,arrows⟩ := il_history_recode_arrows_l CM hw diag rows
+  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
   have new := il_recode_diagram_l Z hw diag rows arrows
   -- 两端换码逐点固定，原箭头的每个值仍是新箭头的值。同域函数外延性给出图相等。
   obtain_dep ⟨u,zu⟩ := arrows.image_edge_l Z diag.map_domain zj
-  have copy := arrows.read z l j p q c d π σ u zj zp lq pc qd zu
-  have old := (diag.elementary z l j c X R d W V zj zc ld root.model.1 last.1).1.1
-  have recoded := (new.elementary z l u c X R d W V zu zc' ld' root.model.1 last.1).1.1
+  haveₛ copy := arrows.read via []
+  have old := (fillₛ diag.elementary via [root.model.1, last.1]).1.1
+  have recoded := (fillₛ new.elementary via [root.model.1, last.1]).1.1
   have eu : u = j := (fn0_of_function_l kp recoded).ext_l Z.1 (fn0_of_function_l kp old) fun x hx =>
     (old.2.2 x hx).imp fun y hy => ⟨(copy.2 x y).mpr ⟨x,y,idπ x hx,hy.2,idσ y hy.1⟩,hy.2⟩
   obtain_dep ⟨H',_,succ,filterRead⟩ := il_recode_successors_l CM hw diag rows arrows zc root.model.1 root.model.1 zp pc
@@ -84,9 +84,9 @@ theoremₛ co_strength_normalized_inside_l {ω Ω z p q P₀}
       (∀ h k f, It_map_d K h k f → M.mem f Q.D) ∧
       M.mem B Q.D ∧ Co_history_eval0_d B α T N K H z P.k.val P.J.val := by
   obtain_dep ⟨α,T,B,G,H,i,d,Y,S,j,J',hα,diag,linear,zc,steps,limits,id,trY,last,zj,jQ,yQ,ab,jJ,trace⟩ := pq.2
-  have height := co_strength_last_height_l Z hw P Q diag zc id trY last zj jJ trace
+  haveₛ height := co_strength_last_height_l via [jJ]
   obtain_dep ⟨N,K,H',new,zc',id',zj',stage,succ,lim,shape⟩ :=
-    co_strength_normalize_l CM hw diag hα linear zero zc row steps limits id trY last zj
+    (fillₛ co_strength_normalize_l via [])
   obtain_dep ⟨aQ,A,AQ,reads,keep,filters⟩ := co_strength_history_data_inside_l Z hw new hα linear zero zc' row
     stage succ lim id' trY last zj' height Q.transitive Q.src Q.kpD Q.circle.core yQ jQ
   obtain_dep ⟨F,fQ,fn,dom,joint⟩ := co_strength_joint_rows_l Z hw new hα linear stage id' last Q.transitive
@@ -102,6 +102,6 @@ theoremₛ co_strength_normalized_inside_l {ω Ω z p q P₀}
   -- 整张箭头表已在传递的加强模型内，逐项归属直接从表中读出。
   have owned : ∀ h k f, It_map_d K h k f → M.mem f Q.D := fun _ _ _ ⟨_,_,pf⟩ =>
     (rd_entry_transitive_l Q.transitive kQ pf).2
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

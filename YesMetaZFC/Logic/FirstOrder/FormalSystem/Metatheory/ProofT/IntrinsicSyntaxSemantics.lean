@@ -62,8 +62,8 @@ theoremₛ related_term_code_at_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set] :=
     related_term_code_at_definition_instance
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -84,9 +84,9 @@ theoremₛ related_term_list_code_at_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
     related_term_list_code_at_definition_instance
-      (.fvar (.there (.there (.there .here))))
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there (.there .here))]
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -126,8 +126,8 @@ theoremₛ related_formula_code_at_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set, SetSort.set] :=
     related_formula_code_at_definition_instance
-      (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -180,7 +180,7 @@ theoremₛ related_formula_set_definition_instance_derives
   let body : SetOpenFormula
       [SetSort.set, SetSort.set] :=
     related_formula_set_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by

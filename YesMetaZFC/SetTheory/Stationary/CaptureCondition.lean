@@ -39,13 +39,13 @@ theoremₛ sh14_condition_l {ω η L o δ V ρ K m W}
     obtain_dep ⟨q,hq,pair'⟩ := (sc_v_algebra_l hZFC limitρ rankρ).kpair_l hiK hεK
     exact kpair_unique_l M Z₀.1 pair' pair ▸ hq)
   have cover i ε V' (edge : Rd_entry_d i ε η) (rank' : V_d 𝕀 ε V') : M.MemberSubset V' U := by
-    have hV'K := ZF.v_mem_l 𝕀 Z₀ rank' rankρ (bound i ε edge)
+    haveₛ hV'K := ZF.v_mem_l via [Z₀, bound i ε edge]
     exact fun x hx => (power x).mpr (v_transitive_l 𝕀 rankρ x (v_transitive_l 𝕀 rankρ V' hV'K x hx))
-  obtain_dep ⟨S,a,stationary,read,below⟩ := sh14_stationary_l hZFC hω fn woodin increasing empty eδ rank hη cover
-  have hKW := ZF.v_mem_l 𝕀 Z₀ rankρ rankm hρm
-  have hUW := v_power_mem_l 𝕀 rankm limitm hKW power
+  obtain_dep ⟨S,a,stationary,read,below⟩ := fillₛ sh14_stationary_l via []
+  haveₛ hKW := ZF.v_mem_l via [Z₀]
+  haveₛ hUW := v_power_mem_l via []
   obtainₛ P, powU := ⟪𝒫(U)⟫
-  have hPW := v_power_mem_l 𝕀 rankm limitm hUW powU
+  haveₛ hPW := v_power_mem_l via [hUW]
   have lift {T c} (stat : Cs_stationary_d 𝕀 ω U T c) : Ct_cond_d 𝕀 ω W c :=
     ⟨⟨v_subset_mem_l 𝕀 rankm hPW (fun X hX => (powU X).mpr (stat.1.2.1 X hX)),
       U,T,stat.1.union_l 𝕀 Z₀ hω,stat.1⟩,stat.2⟩

@@ -24,14 +24,14 @@ private theoremₛ min_members_l {t s} (w : M.MembershipWellOrder t) (sub : M.Me
 
 private theoremₛ min_above_l (S : Sep0_schema_d M) .. (w)
     (s : M.Domain) (a : Elt t) : Min_d mem_lt_l (fun x => mem_lt_l a x ∧ M.mem x.val s) := by
-  obtainₛ d, hd := ⟪x ∈ t | ⌜a.val⌝ₛ ∈ x ∧ x ∈ s⟫ via₀ S
+  letₛ d := ⟪x ∈ t | ⌜a.val⌝ₛ ∈ x ∧ x ∈ s⟫ via₀ S
   apply min_members_l w (fun x hx => ((hd x).mp hx).1)
   exact fun x => (hd x.val).trans (and_iff_right x.property)
 
 private theoremₛ min_stop_l (S) .. (w s) (b : Elt t) : Min_d mem_lt_l
       (fun a => ∀ x : Elt t, mem_lt_l a x → mem_lt_l x b → ¬ M.mem x.val s) := by
   -- b 的成员还须落在给定载体 t 中，因 t 可以是任意内部隶属良序。
-  obtainₛ d, hd := ⟪a ∈ t | ∀ x ∈ ⌜b.val⌝ₛ, x ∈ t → a ∈ x → x ∉ s⟫ via₀ S
+  letₛ d := ⟪a ∈ t | ∀ x ∈ ⌜b.val⌝ₛ, x ∈ t → a ∈ x → x ∉ s⟫ via₀ S
   apply min_members_l w (fun x hx => ((hd x).mp hx).1)
   intro a
   rw [hd, and_iff_right a.property]
@@ -68,7 +68,7 @@ theoremₛ std_spill_of_sep_l (K) {ω : M.Domain} (hw hn) {P : M.Domain → Prop
     (sep : ∃ s, ∀ a, M.mem a s ↔ M.mem a ω ∧ P a) :
     Cof_d mem_lt_l (fun a : Elt ω => Std_d a.val) (fun a => P a.val) ↔
       Coi_d mem_lt_l (fun a : Elt ω => Std_d a.val) (fun a => P a.val) := by
-  obtain ⟨s, hs⟩ := sep
+  obtainₛ s from sep
   have e : (fun a : Elt ω => M.mem a.val s) = fun a => P a.val :=
     funext fun a => propext ((hs a.val).trans (and_iff_right a.property))
   simpa only [e] using std_spill_iff_l K hw hn s

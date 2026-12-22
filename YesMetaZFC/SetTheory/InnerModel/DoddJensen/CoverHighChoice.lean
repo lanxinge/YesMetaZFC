@@ -51,8 +51,7 @@ include Z in
 /-- 对不等的两个输出，在对称差中选取一员。相等时任何值都合格。 -/
 theoremₛ distinguish_l : Dj_distinguish_d D := by
   intro f g fd gd
-  let φ : Formula 1 3 := .imp (.iff (.mem .newest (.bound 1)) (.mem .newest (.bound 2)))
-    (Formula.extensionalEq (.bound 1) (.bound 2))
+  let φ : Formula 1 3 := set! (x y z) ⟪(x ∈ y ↔ x ∈ z) → y = z⟫
   have hd : φ.IsDelta0 := .imp (.iff (.mem ..) (.mem ..)) (.atom ..)
   have cl : φ.FreeClosed := ⟨⟨⟨rfl,rfl⟩,rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩
   have spec (ρ : Env M 3) : Formula.satisfies ρ φ ↔
@@ -61,7 +60,7 @@ theoremₛ distinguish_l : Dj_distinguish_d D := by
       Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
   let args : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
-  have all : ∀ i, M.mem (args i) D := Fin.cases fd (fun _ => gd)
+  have all : ∀ i, M.mem (args i) D := by rowₛ
   obtain_dep ⟨W,l,_,ld,read,pick⟩ := pick args all hd cl
   refine ⟨l,ld,?_⟩
   intro i x y z ix iy iz
@@ -69,7 +68,7 @@ theoremₛ distinguish_l : Dj_distinguish_d D := by
   have yx := ((rows g gd).bound_l iy).2
   let e : Fin 2 → M.Domain := Fin.cases x (fun _ => y)
   let ρ : Env M 2 := ⟨e,fun _ => i⟩
-  have xy : ∀ j, Rd_entry_d i (e j) (args j) := Fin.cases ix (fun _ => iy)
+  have xy : ∀ j, Rd_entry_d i (e j) (args j) := by rowₛ
   have wi : M.mem i W := by
     refine (read i).mpr ⟨iv,e,xy,?_⟩
     by_cases eq : x = y

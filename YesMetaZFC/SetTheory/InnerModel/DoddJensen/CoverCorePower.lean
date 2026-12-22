@@ -21,7 +21,7 @@ open FilterZF
 
 /-- 代表函数须在 K 中，等价类和商关系由背景构造。 -/
 def Dj_core_power_d (l : M.Models KP) (ω κ X U R c G p B S : M.Domain) : Prop :=
-  (∀ f, M.mem f G ↔ Dj_core_d l ω f ∧ Fn0_d κ X f) ∧ Rp_model_d (kp_pair_l l) κ X U R c G p B S
+  (∀ f, M.mem f G ↔ Dj_core_d l ω f ∧ Fn0_d κ X f) ∧ Rp_model_d J κ X U R c G p B S
 
 theoremₛ dj_function_space_l (ck : Dj_core_d k ω κ) (cx : Dj_core_d k ω X) :
     ∃ G, Dj_core_d k ω G ∧ ∀ f, M.mem f G ↔ Dj_core_d k ω f ∧ Fn0_d κ X f := by
@@ -53,11 +53,11 @@ theoremₛ dj_core_field_l {P} (ck) (pow : Dj_power_d k ω κ P) : Field_d κ P 
     (pow T).mpr ⟨sub, ct⟩
   refine ⟨fun x xp => ((pow x).mp xp).1, form κ ck (fun _ h => h), ?_, ?_⟩
   · intro x xp
-    let φ : Delta0UnarySchema 1 := {code := closedₛ .neg (.mem .newest (.bound 1)), delta0 := deltaₛ .neg (.mem ..)}
+    let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∉ y⟫, delta0 := deltaₛ .neg (.mem ..)}
     obtain_dep ⟨T, ct, cut⟩ := ck.sep_l Z hw φ ⟨fun _ => x, fun _ => x⟩ (fun _ => ((pow x).mp xp).2)
     exact ⟨T, form T ct (fun i it => ((cut i).mp it).1), fun i => cut i⟩
   · intro x y xp yp
-    let φ : Delta0UnarySchema 1 := {code := closedₛ .mem .newest (.bound 1), delta0 := deltaₛ .mem ..}
+    let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
     obtain_dep ⟨T, ct, cut⟩ := ((pow x).mp xp).2.sep_l Z hw φ ⟨fun _ => y, fun _ => y⟩ (fun _ => ((pow y).mp yp).2)
     exact ⟨T, form T ct (fun i it => ((pow x).mp xp).1 i ((cut i).mp it).1), fun i => cut i⟩
 

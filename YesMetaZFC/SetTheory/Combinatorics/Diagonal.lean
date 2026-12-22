@@ -65,9 +65,9 @@ private theoremₛ fe_cut_row_l (Z) {ω C e} (hω) :
 theoremₛ fe_prefix_bound_l (Z) {ω n f} (hω)
     (hn : M.mem n ω) (hf : M.IsSetFunctionFromTo I f ω ω) :
     ∃ k, M.mem k ω ∧ ∀ i j, M.mem i n → M.PairMember I i j f → M.mem j k := by
-  obtainₛ D, hD := ⟪j ∈ ω | ∃ i ∈ n, ⟨i, j⟩[_] ∈ f⟫ using I
+  letₛ D := ⟪j ∈ ω | ∃ i ∈ n, ⟨i, j⟩[_] ∈ f⟫ using I
   have hd j : M.mem j D ↔ ∃ i, M.mem i n ∧ M.PairMember I i j f := by
-    exact (hD j).trans ⟨And.right, fun ⟨i, hi, h⟩ => ⟨hf.output_mem_of_pairMember h, ⟨i, hi, h⟩⟩⟩
+    exact (hD j).trans ⟨And.right, fun ⟨i, hi, h⟩ => ⟨by chaseₛ, ⟨i, hi, h⟩⟩⟩
   let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   have sat i j : (RelationSchema.setCoded 𝒞).denote η i j ↔ M.PairMember I i j f :=
     BinarySchema.denote_setCoded_iff I η i j
@@ -75,7 +75,7 @@ theoremₛ fe_prefix_bound_l (Z) {ω n f} (hω)
     (⟨n, hn, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ : Finite_d I ω n)
     (RelationSchema.setCoded 𝒞) η (fun i hi => by
       obtain ⟨j, _, hij⟩ := hf.2.2 i (hω.transitive (ZF.modelsKP Z) n hn i hi)
-      exact ⟨j, (sat i j).mpr hij⟩) (fun i _ j k hj hk => hf.1.2 i j k ((sat i j).mp hj) ((sat i k).mp hk))
+      balance [hf.1.2]) (fun i _ j k hj hk => hf.1.2 i j k ((sat i j).mp hj) ((sat i k).mp hk))
     (fun j => (hd j).trans (exists_congr fun i => and_congr_right fun _ => (sat i j).symm))
   obtain ⟨k, hk, h⟩ := (fe_fin_iff_bound_l I Z hω (fun x hx => ((hD x).mp hx).1)).mp hfin
   exact ⟨k, hk, fun i j hi hj => h j ((hd j).mpr ⟨i, hi, hj⟩)⟩
@@ -104,8 +104,8 @@ private theoremₛ fe_diag_cut_l (Z) {ω N C E κ a} (hω)
         (hf' : Cut_row_d I ω C e f) (hg' : Cut_row_d I ω C e g) {i k} (hik : M.PairMember I i k f) :
         M.PairMember I i k g := by
       have hi := hf.input_mem_of_pairMember hik
-      obtain ⟨l, hl, hil⟩ := hg.2.2 i hi
-      have eq := fe_cut_unique_l I Z hω (hf.output_mem_of_pairMember hik) hl (hf' i hi k hik) (hg' i hi l hil)
+      chaseₛ [hg] at i as ⟨l, hl, hil⟩
+      have eq := fe_cut_unique_l I Z hω (by chaseₛ) hl (hf' i hi k hik) (hg' i hi l hil)
       exact eq.symm ▸ hil
     chaseₛ
   have onto f (hm : M.mem f F) : ∃ e, M.mem e E ∧ M.PairMember I e f G := by
@@ -120,8 +120,8 @@ private theoremₛ fe_cut_trace_l (Z) {ω P C e i A} (hω)
     (hP : M.IsPowerSetOf P ω) (hC : M.IsSetFunctionFromTo I C ω P)
     (hiA : M.PairMember I i A C) (h : Fe_orth_d I ω A e) :
     ∃ k, M.mem k ω ∧ Cut_hit_d I C e i k := by
-  obtainₛ T, hT := ⟪z ∈ A | z ∈ e⟫
-  have ht : M.MemberSubset T ω := fun x hx => (hP A).mp (hC.output_mem_of_pairMember hiA) x ((hT x).mp hx).1
+  letₛ T := ⟪z ∈ A | z ∈ e⟫
+  have ht : M.MemberSubset T ω := fun x hx => (hP A).mp (by chaseₛ) x ((hT x).mp hx).1
   obtain ⟨k, hk, hTk⟩ := (fe_fin_iff_bound_l I Z hω ht).mp ((fe_orth_iff_inter_l I Z hT).mp h)
   exact ⟨k, hk, fun B hiB x hx he => hTk x ((hT x).mpr ⟨hC.1.2 i B A hiB hiA ▸ hx, he⟩)⟩
 
@@ -134,10 +134,10 @@ theoremₛ fe_diag_bound_l (Z) {ω P N C E κ a} (hω hP hN hC hb hκ ha hE) :
   refine ⟨g, hg, fun e he => ?_⟩
   obtain ⟨f, hf, row, n, hn, dom⟩ := cut e he
   refine ⟨n, hn, fun i A k hi hiA hik h x hx he => ?_⟩
-  have hiω := hC.input_mem_of_pairMember hiA
-  obtain ⟨j, _, hij⟩ := ((hN f).mp hf).2.2 i hiω
-  have hxj := (row i hiω j hij).1 (fe_cut_trace_l I Z hω hP hC hiA h) A hiA x hx he
-  exact (dom i hiω hi j k hij hik).elim
+  chaseₛ as hiω : M.mem i ω
+  chaseₛ [((hN f).mp hf)] at i as ⟨j, _, hij⟩
+  have hxj := (row i hiω j hij).1 (fillₛ fe_cut_trace_l via []) A hiA x hx he
+  exact (fillₛ dom via []).elim
     (fun hjk => ((hω.members_areOrdinals (ZF.modelsKP Z) k ((hN g).mp hg |>.output_mem_of_pairMember hik)).transitive j hjk x hxj))
     (fun h => h ▸ hxj)
 
@@ -153,9 +153,9 @@ theoremₛ fe_diag_union_l (Z) {ω P N C E κ a} (hω hP hN hC hb hκ ha hE)
   obtainₛ R, hr := ⟪x ∈ ω | Fe_trim_d(ω, C, g, x)⟫ using I
   refine ⟨g, R, hg, hr, ?_, ?_⟩
   · intro i A hiA
-    have hi := hC.input_mem_of_pairMember hiA
-    have hA := (hP A).mp (hC.output_mem_of_pairMember hiA)
-    obtain ⟨k, hk, hik⟩ := gf.2.2 i hi
+    chaseₛ as hi : M.mem i ω
+    have hA := (hP A).mp (by chaseₛ)
+    chaseₛ [gf] at i as ⟨k, hk, hik⟩
     exact (fe_subset_tail_l I Z hω hA).mpr ⟨k, hk, fun x hx hk => (hr x).mpr
       ⟨hA x hx, i, hi, A, k, hiA, hik, hx, hk⟩⟩
   · intro e he
@@ -164,13 +164,13 @@ theoremₛ fe_diag_union_l (Z) {ω P N C E κ a} (hω hP hN hC hb hκ ha hE)
     obtain ⟨k, hk, hprefix⟩ := fe_prefix_bound_l I Z hω hn ff
     refine ⟨k, ⟨k, hk, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩, fun x hx hxe => ?_⟩
     obtain ⟨_, i, hi, A, b, hiA, hib, hxA, hxb⟩ := (hr x).mp hx
-    obtain ⟨j, _, hij⟩ := ff.2.2 i hi
-    have hxj := (row i hi j hij).1 (fe_cut_trace_l I Z hω hP hC hiA (h e he i A hiA)) A hiA x hxA hxe
+    chaseₛ [ff] at i as ⟨j, _, hij⟩
+    have hxj := (row i hi j hij).1 (fillₛ fe_cut_trace_l via [h e he i A hiA]) A hiA x hxA hxe
     classical
     by_cases hin : M.mem i n
     · exact (hω.members_areOrdinals (ZF.modelsKP Z) k hk).transitive j (hprefix i j hin hij) x hxj
-    · exact (hxb ((hd i hi hin j b hij hib).elim
-        (fun hjb => (hω.members_areOrdinals (ZF.modelsKP Z) b (gf.output_mem_of_pairMember hib)).transitive j hjb x hxj)
+    · exact (hxb ((fillₛ hd via []).elim
+        (fun hjb => (hω.members_areOrdinals (ZF.modelsKP Z) b (by chaseₛ)).transitive j hjb x hxj)
         (fun h => h ▸ hxj))).elim
 
 end YesMetaZFC.SetTheory.Combinatorics

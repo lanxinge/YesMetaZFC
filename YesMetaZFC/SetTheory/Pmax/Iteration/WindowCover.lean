@@ -33,12 +33,12 @@ theoremₛ il_window_cover_large_l {ω θ K c R κ η J} (hw : M.IsOmega ω) (li
     ∃ χ D P : L.Domain, Il_window_cover_d kL ⟨ω,ZF.h_ordinal_l I Z lim hK wθ⟩ ⟨κ,κK⟩ ⟨η,ηK⟩ ⟨J,JK⟩ χ D P := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z hK
-  have wK := ZF.h_ordinal_l I Z lim hK wθ
+  haveₛ wK := ZF.h_ordinal_l via [Z]
   obtainₛ P, pow := ⟪𝒫(κ)⟫
   have pK := mh_power_hmem_l Z lim strong hK κK pow
   let a : Fin 4 → M.Domain := Fin.cases κ (Fin.cases η (Fin.cases J (fun _ => P)))
-  have aK : ∀ i, M.mem (a i) K := Fin.cases κK (Fin.cases ηK (Fin.cases JK (fun _ => pK)))
-  obtain_dep ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := mh_regular_cover_l CM hw lim wθ strong hK src a aK
+  have aK : ∀ i, M.mem (a i) K := by rowₛ
+  obtain_dep ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := fillₛ mh_regular_cover_l via []
   have kχ := below 0 oκ
   have ηχ := below 1 oη
   have χK := ZF.h_ordinal_l I Z lim hK χθ
@@ -55,7 +55,7 @@ theoremₛ il_window_cover_large_l {ω θ K c R κ η J} (hw : M.IsOmega ω) (li
   let d : L.Domain := ⟨D,dK⟩
   let nK : Nonempty {x // M.mem x K} := ⟨w⟩
   let ρ : Env (rt_model_l K nK) 1 := ⟨fun _ => x,fun _ => x⟩
-  let ζ : Env (rt_model_l K nK) 2 := ⟨Fin.cases x (fun _ => d),fun _ => x⟩
+  let ζ := envₛ[(rt_model_l K nK) | x, d]
   have nativeReg := (Formula.satisfies_isRegularCardinal_iff (kp_pair_l kL) kL.1 ⟨ρ.bound,ρ.free⟩ .newest).mp
     ((smem_formula_l I src nK _ ρ).mp ((mh_h_regular_absolute_l Z hw lim wθ hK nK x).mpr reg))
   have nativeH := (h_sat_l (kp_pair_l kL) kL.1 ⟨ζ.bound,ζ.free⟩ (.bound 0) (.bound 1)).mp

@@ -166,7 +166,7 @@ private set_predicate Cr_hull_trees_d / cr_hull_trees_m (w H Y F T S) in M using
 end
 
 /-- 泛型化保留原秩层、同一个可数初等坍塌及在地面构造的共同小泛型滤子。 -/
-noncomputable def Cr_generic_source_d {ω : M.Domain} (hw : M.IsOmega ω) (c W P Q H Y F T S η ζ : M.Domain) : Prop :=
+noncomputable defₛ Cr_generic_source_d {ω} (hw : M.IsOmega ω) (c W P Q H Y F T S η ζ : M.Domain) : Prop :=
     (∀ x, Tp_projection_d I ω ω Y F T x → ¬ Tp_projection_d I ω ω Y F S x) ∧
     ∃ α R, V_d I α W ∧ M.IsLimitOrdinal α ∧ Smem_d I c W R ∧
     ∃ X d E j, M.TransitiveSet X ∧ M.CardinalLessOrEqual I X ω ∧
@@ -198,7 +198,7 @@ noncomputable def Cr_generic_source_d {ω : M.Domain} (hw : M.IsOmega ω) (c W P
     小坍缩的滤子在地面用这个源的实际可数枚举生成，供后续全部实数任务共用。 -/
 theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
     (rank : Cr_rank_cover_d CM κ W c R ω P Q H Y F T S)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (hζ : M.mem ζ W)
+    (hw) (lim : M.IsLimitOrdinal κ) (hζ : M.mem ζ W)
     (wd : Woodin_d I ζ) (wη : M.mem ω η) (ηζ : M.mem η ζ)
     (space : Fseq_space_d I ω ζ P)
     (order : ∀ p q, Entry_d M p q Q ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
@@ -222,7 +222,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
   have cert := rank.theory.pull_l Z hw src.1 map
   let N := smdl_structure_l I (R := E) src.1.2.1
   have total (i : Fin 10) : ∃ a : N.Domain, Rd_entry_d a.val (s i) j := by
-    obtain_dep ⟨x,hx,edge⟩ := collapse.function.2.1 (s i) (seed (s i) ((read (s i)).mpr ⟨i,rfl⟩))
+    chaseₛ [collapse.function, (seed (s i) ((read (s i)).mpr ⟨i,rfl⟩))] at (s i) as ⟨x,hx,edge⟩
     exact ⟨⟨x,hx⟩,(inverse _ _).mpr edge⟩
   obtain_dep ⟨a,read_a⟩ := Classical.axiomOfChoice total
   have ZN := ZFC.models_zf_l (cert.native_l I Z hw)
@@ -232,7 +232,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
   have wo := image_omega_kp_l Subtype.val ni nf ZN (ZF.modelsKP Z) hu
   have eq : u.val = ω := wo.eq_l Z.1 hw
   have wX := eq ▸ u.property
-  have wj := map.omega_l I Z hw tX tr src rank.source wX
+  haveₛ wj := map.omega_l via [Z, rank.source]
   have w_eq := map.1.2 (a 0).val ω ω (read_a 0) wj
   have hwN : N.IsOmega (a 0) := (ni (eq.trans w_eq.symm)) ▸ hu
   let K := smdl_structure_l I (R := R) rank.source.1.2.1
@@ -249,8 +249,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
   let ρ : Env N 7 := ⟨fun i => [a 1,a 2,a 0,a 4,a 5,a 6,a 7].get i,fun _ => a 0⟩
   let ξ : Env K 7 := ⟨fun i => [p,q,w,y,f,t,z].get i,fun _ => w⟩
   have edges : ∀ i, Rd_entry_d (ρ.bound i).val (ξ.bound i).val j :=
-    Fin.cases (read_a 1) (Fin.cases (read_a 2) (Fin.cases (read_a 0) (Fin.cases (read_a 4)
-      (Fin.cases (read_a 5) (Fin.cases (read_a 6) (Fin.cases (read_a 7) (fun i => Fin.elim0 i)))))))
+    by rowₛ [read_a 1, read_a 2, read_a 0, read_a 4, read_a 5, read_a 6, read_a 7]
   have tr₀ := smap_source_l I Z hw src.1 rank.source.1 map cr_force_cover_m cr_force_cover_closed_l ρ ξ edges
   have sat := (cr_force_cover_sat_l ZK.1 ξ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr rank.cover
@@ -334,7 +333,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
     pairN,wordsN,posN,negN,cover,ON,?_,?_⟩
   · intro G g
     let ZG := preserves_zf_l ON ZN g
-    obtain_dep ⟨p,hp⟩ := g.inhabited
+    obtainₛ p from g.inhabited
     obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l ON ZN g hp
     have kv x := (gval_check_map_l ON ZN g hp k kc x (k x)).mpr rfl
     have wG := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZG) hwN

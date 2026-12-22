@@ -23,7 +23,7 @@ theoremₛ cc_closed_sat_l {n} (ρ : Env M n) (F N : Term n) :
   simp only [cc_closed_m, Cc_closed_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨fun h x Y hx => h x hx Y, fun h x hx Y => h x Y hx⟩
+  balance via []
 
 set_predicate Cc_step_d / cc_step_m[𝒞] (F A C) in M using I :=
   ⟪∀ y, y ∈ C ↔ y ∈ A ∨ ∃ x Y, x ∈ A ∧ Formula.satisfies_orderedPairMem_iff(x, Y, F) ∧ y ∈ Y⟫
@@ -41,26 +41,25 @@ theoremₛ cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalL
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := {
-    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (.existsE
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (.mem (.bound 1) .newest))) }
+    code := closedₛ set! (z x R) ⟪z = x ∨ ∃ y, ⟨x, y⟩[𝒞] ∈ R ∧ z ∈ y⟫ }
   have hφ x y : φ.denote ρ x y ↔ y = x ∨ ∃ Y, M.PairMember I x Y F ∧ M.mem y Y := by
     simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
     rfl
   refine_balance [countable_cover_l]
   · intro x hx D hD
-    obtain_dep ⟨Y, _, hxy⟩ := hF.2.2 x (hA x hx)
-    obtainₛ T, hT := ⟪Y ∪ {x}⟫
-    obtain_dep ⟨f, hf⟩ := ZF.countable_insert_l I hZF hω (hval x Y hxy) hT
+    chaseₛ [hF] at x as ⟨Y, _, hxy⟩
+    letₛ T := ⟪Y ∪ {x}⟫
+    obtainₛ f from ZF.countable_insert_l I hZF hω (hval x Y hxy) hT
     obtainₛ g, hg := ⟪D ↪ T⟫ using I via (fun y hy => by
       rcases (hφ x y).mp ((hD y).mp hy).2 with he | ⟨Z, hxz, hyz⟩
-      · exact (hT y).mpr (Or.inr he)
-      · exact (hT y).mpr (Or.inl (hF.1.2 x Z Y hxz hxy ▸ hyz)))
+      · balance [hT]
+      · chaseₛ)
     balance [ZF.exists_compositionInjection]
   · intro y hy
     rcases (hC y).mp hy with hy | ⟨x, Y, hx, hxy, hyY⟩
     · exact ⟨y, hy, (hφ y y).mpr (Or.inl rfl)⟩
-    · exact ⟨x, hx, (hφ x y).mpr (Or.inr ⟨Y, hxy, hyY⟩)⟩
+    · balance via []
 
 /-- 内部可数多值函数的可数闭包真实存在；种子与闭包都是原模型中的集合。 -/
 theoremₛ cc_hull_l .. (hA ha) : ∃ N,
@@ -70,13 +69,13 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
   let φ : BinarySchema 1 := { code := closedₛ cc_step_m 𝒞 (.bound 2) (.bound 1) .newest }
   have hφ C D : φ.denote ρ C D ↔ Cc_step_d I F C D := readₛ cc_step_sat_l I _ _ _ _
   have total C (hCP : M.mem C P) : ∃ D, φ.denote ρ C D := by
-    obtainₛ D, hD := ⟪y ∈ X | y ∈ C ∨ ∃ x Y, x ∈ C ∧ ⟨x, Y⟩[_] ∈ F ∧ y ∈ Y⟫ using I
+    letₛ D := ⟪y ∈ X | y ∈ C ∨ ∃ x Y, x ∈ C ∧ ⟨x, Y⟩[_] ∈ F ∧ y ∈ Y⟫ using I
     refine ⟨D, (hφ C D).mpr fun y => (hD y).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
-    exact h.elim ((hP C).mp hCP y) (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hy)
+    exact h.elim ((hP C).mp hCP y) (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (by chaseₛ) y hy)
   obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
     (fun C _ D E hD hE => hZF.1.eq_of_same_members D E (fun y => ((hφ C D).mp hD y).trans ((hφ C E).mp hE y).symm))
     (fun C D hC hD => (hP D).mpr (fun y hy => ((hφ C D).mp hD y).mp hy |>.elim ((hP C).mp hC y)
-      (fun ⟨x, Y, _, hxy, hyY⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hyY)))
+      (fun ⟨x, Y, _, hxy, hyY⟩ => (hP Y).mp (by chaseₛ) y hyY)))
   obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
   have step {i j C D} (hji : M.SuccessorOf j i) (hi : M.PairMember I i C Q) (hj : M.PairMember I j D Q) : Cc_step_d I F C D :=
     (hφ C D).mp ((hg C D).mp (hs i j C D hji hi hj)).2
@@ -87,28 +86,28 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
       exact ⟨D, hD⟩
     · chaseₛ
     · intro i hi ih j hji D hj
-      obtain_dep ⟨C, hC, hiC⟩ := hQ.2.2 i hi
+      chaseₛ [hQ] at i as ⟨C, hC, hiC⟩
       exact cc_step_countable_l I hZFC hω hF hval ((hP C).mp hC) (ih C hiC) (step hji hiC hj)
   letₛ N := ⟪⋃(ranₛ(Q) as Y)⟫
   have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
-    obtain_dep ⟨C, _, hC⟩ := hQ.2.2 i hi
+    chaseₛ [hQ] at i as ⟨C, _, hC⟩
     exact ⟨C, (hY C).mpr ⟨i, hC⟩, hC⟩⟩
   have hy : M.CardinalLessOrEqual I Y ω := surjection_bound_l I hZFC hQY (fun C hC => by
-    obtain_dep ⟨i, hi⟩ := (hY C).mp hC
-    exact ⟨i, hQ.input_mem_of_pairMember hi, hi⟩)
+    obtainₛ i from (hY C).mp hC
+    chaseₛ)
   obtain_dep ⟨e, he, _⟩ := hω.1.1
   refine ⟨N, fun x hx => (hN x).mpr ⟨A, (hY A).mpr ⟨e, hz e he⟩, hx⟩, ?_,
     countable_union_l I hZFC hω hy hN (fun C hC => ?_), ?_⟩
   · intro x hx
     obtain_dep ⟨C, hC, hxC⟩ := (hN x).mp hx
-    obtain_dep ⟨i, hi⟩ := (hY C).mp hC
-    exact (hP C).mp (hQ.output_mem_of_pairMember hi) x hxC
+    obtainₛ i from (hY C).mp hC
+    exact (hP C).mp (by chaseₛ) x hxC
   · balance [count, hQ.input_mem_of_pairMember] via [(hY C).mp hC]
   · intro x C hx hxC y hyC
     obtain_dep ⟨D, hD, hxD⟩ := (hN x).mp hx
-    obtain_dep ⟨i, hi⟩ := (hY D).mp hD
-    obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-    obtain_dep ⟨E, _, hjE⟩ := hQ.2.2 j hj
+    obtainₛ i from (hY D).mp hD
+    obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i (by chaseₛ)
+    chaseₛ [hQ] at j as ⟨E, _, hjE⟩
     exact (hN y).mpr ⟨E, (hY E).mpr ⟨j, hjE⟩, (step hji hi hjE y).mpr (Or.inr ⟨x, C, hxD, hxC, hyC⟩)⟩
 
 end ZFC

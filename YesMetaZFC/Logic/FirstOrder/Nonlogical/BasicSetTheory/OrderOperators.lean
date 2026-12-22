@@ -17,33 +17,33 @@ open scoped Symbols
 
 /-! ## 关系像 -/
 
-noncomputable def relation_image_member_condition {bound free : SetContext}
+noncomputable defₛ relation_image_member_condition {bound free}
     (relation source element : SetTerm bound free) : SetFormula bound free :=
-  let preimage : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let preimage : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((preimage ∈ₘ source.weakenFree SetSort.set) ∧ₘ
       (⟨preimage, element.weakenFree SetSort.set⟩ₘ ∈ₘ
         relation.weakenFree SetSort.set))
     |>.existsFreeTop SetSort.set
 
-noncomputable def relation_image_separation_spec {bound free : SetContext}
+noncomputable defₛ relation_image_separation_spec {bound free}
     (relation source target candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ target.weakenFree SetSort.set) ∧ₘ
       relation_image_member_condition
         (relation.weakenFree SetSort.set)
         (source.weakenFree SetSort.set) element)
 
-noncomputable def relation_image_separation_exists {bound free : SetContext}
-    (relation source target : SetTerm bound free) : SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ relation_image_separation_exists ..
+    (relation source target) : SetFormula bound free :=
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (relation_image_separation_spec
     (relation.weakenFree SetSort.set)
     (source.weakenFree SetSort.set)
     (target.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-noncomputable def relation_image_separation_predicate {free : SetContext}
+noncomputable defₛ relation_image_separation_predicate {free}
     (relation source target : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -57,18 +57,18 @@ noncomputable def relation_image_separation_predicate {free : SetContext}
 noncomputable def relation_image_separation_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (relation_image_separation_exists
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 映像与限制 -/
 
-noncomputable def image_spec {bound free : SetContext}
+noncomputable defₛ image_spec {bound free}
     (function subset target candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ target.weakenFree SetSort.set) ∧ₘ
       relation_image_member_condition
@@ -86,31 +86,31 @@ noncomputable def image_definition_instance {bound free : SetContext}
 noncomputable def image_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (image_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def restriction_member_condition {bound free : SetContext}
-    (subset element : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ restriction_member_condition ..
+    (subset element) : SetFormula bound free :=
   let left : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let subset' := subset.weakenFree SetSort.set |>.weakenFree SetSort.set
   let element' := element.weakenFree SetSort.set |>.weakenFree SetSort.set
   (((left ∈ₘ subset') ∧ₘ (element' ≐ₘ ⟨left, right⟩ₘ))
       |>.existsFreeTop SetSort.set)
     |>.existsFreeTop SetSort.set
 
-noncomputable def restriction_spec {bound free : SetContext}
-    (function subset candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ restriction_spec ..
+    (function subset candidate) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     ((element ∈ₘ function.weakenFree SetSort.set) ∧ₘ
       restriction_member_condition
@@ -127,22 +127,22 @@ noncomputable def restriction_definition_instance {bound free : SetContext}
 noncomputable def restriction_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (restriction_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 极值 -/
 
-noncomputable def minimum_spec {bound free : SetContext}
+noncomputable defₛ minimum_spec {bound free}
     (relation subset candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let candidate' := candidate.weakenFree SetSort.set
   let subset' := subset.weakenFree SetSort.set
   let relation' := relation.weakenFree SetSort.set
@@ -163,13 +163,13 @@ noncomputable def minimum_linear_order_definition_instance {bound free : SetCont
 noncomputable def minimum_linear_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (minimum_linear_order_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 noncomputable def minimum_natural_order_definition_instance {bound free : SetContext}
@@ -182,18 +182,18 @@ noncomputable def minimum_natural_order_definition_instance {bound free : SetCon
 noncomputable def minimum_natural_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (minimum_natural_order_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
-noncomputable def maximum_spec {bound free : SetContext}
+noncomputable defₛ maximum_spec {bound free}
     (relation subset candidate : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let candidate' := candidate.weakenFree SetSort.set
   let subset' := subset.weakenFree SetSort.set
   let relation' := relation.weakenFree SetSort.set
@@ -214,13 +214,13 @@ noncomputable def maximum_natural_order_definition_instance {bound free : SetCon
 noncomputable def maximum_natural_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (maximum_natural_order_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 理论组合与嵌入 -/

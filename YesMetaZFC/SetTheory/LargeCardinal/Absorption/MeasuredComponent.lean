@@ -47,7 +47,7 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     system lim wc (fn0_of_function_l (ZF.modelsKP Z) bij.1.1)).2
   have value := ep_tuple_value_l hZFC source family coherent system lim model nt mn he fixed
     ha₁ hm hn h₁ hr hcomp ds hD hg fg (fun x y xy => ((gs x y).mp xy).2)
-  have hB : M.mem B X := (hj.1.1.input_mem_of_pairMember BB)
+  have hB : M.mem B X := (by chaseₛ)
   obtain_dep ⟨f,_,hf,fc,hfB⟩ := ep_value_constant_l Z source family system lim constants comp
     hm ha₁ h₁ ds hB BB
   obtain ⟨U₁,haU⟩ := family.total l a₁ hm h₁
@@ -68,9 +68,9 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     constructor
     · rintro ⟨B₀,hB₀,rel⟩
       refine ultra₁.upward B₀ Z₀ hB₀ ?_ (fun s hs => ((pull s).mp hs).1 |> (ds s).mpr) ?_
-      · let φ : UnarySchema 2 := { code := closedₛ nm_seed_pull_m (.bound 1) (.bound 2) .newest }
+      · let φ : UnarySchema 2 := { code := closedₛ set! (s B g) ⟪⌜nm_seed_pull_m⌝ₚ(B, g, s)⟫ }
         obtain_dep ⟨Z₁,hZ₁,tr₀⟩ := sc_separate_source_l I Z source.omega source.transitive mx source.theory φ
-          (deltaₛ nm_seed_pull_delta_l ..) envₛ[B, g] (Fin.cases hB (fun _ => hg)) (source.space_mem_l Z hm ds)
+          (deltaₛ nm_seed_pull_delta_l ..) envₛ[B, g] (by rowₛ) (source.space_mem_l Z hm ds)
         have tr s : M.mem s Z₁ ↔ M.mem s D₁ ∧ Nm_seed_pull_d B g s :=
           (tr₀ s).trans (and_congr_right fun _ => readₛ nm_seed_pull_sat_l Z.1 ..)
         have eq := Z.1.eq_of_same_members Z₀ Z₁ fun s => (pull s).trans
@@ -83,18 +83,18 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
         obtain_dep ⟨x,_,y,_,sx,sy,xy⟩ := rel s hs
         have h := ultra₁.base.bounds B₀ hB₀ s hs
         have eq := (fn0_function_l (ZF.modelsKP Z) hf).1.2 s y B sy (fc s h)
-        exact (spec s x h sx).mpr (eq ▸ ((mx.2 x y).mp xy).2.2)
+        balance [spec]
     · intro hZ
       refine ⟨Z₀,hZ,fun s hs => ?_⟩
       have sd := ultra₁.base.bounds Z₀ hZ s hs
-      obtain_dep ⟨x,hx,sx⟩ := fg.2.1 s sd
+      chaseₛ [fg] at s as ⟨x,hx,sx⟩
       have hxX := source.transitive D (source.space_mem_l Z hn hD) x hx
       have bx := (spec s x sd sx).mp hs
       exact_pack ⟨x,hxX,B,hB,sx,fc s sd,(mx.2 x B).mpr ⟨hxX,hB,bx⟩⟩
   exact large.symm.trans (mraw.symm.trans (raw.symm.trans
     ((he.relation_l I Z source.omega model mn.1 Ga HB).trans
       ((mn.2 a B').trans ⟨fun h => h.2.2,fun h =>
-        ⟨he.1.1.output_mem_of_pairMember Ga,he.1.1.output_mem_of_pairMember HB,h⟩⟩))))
+        ⟨by chaseₛ,by chaseₛ,h⟩⟩))))
 
 
 /-- 沿已经选定的低层返回枝读取高层种子。临界点的有限幂子集已经属于
@@ -115,17 +115,17 @@ theoremₛ It_ultra_d.seed_return_l
   have eq {B B'} (sub : M.MemberSubset B D) (BB : Rd_entry_d B B' j) :=
     fillₛ ultra.seed_measure_l via [hn, ha, hD, hu, sub, BB]
   have dx := source.space_mem_l Z hn hD
-  obtain_dep ⟨D₀,_,dd⟩ := hj.1.1.2.2 D dx
+  chaseₛ [hj.1] at D as ⟨D₀,_,dd⟩
   have aD := (eq (fun _ h => h) dd).mp (family.at_l Z.1 hu ha hD).base.top
-  obtain_dep ⟨D',_,δ⟩ := ret.1.1.2.2 D₀ (hj.1.1.output_mem_of_pairMember dd)
+  chaseₛ [ret.1] at D₀ as ⟨D',_,δ⟩
   obtain_dep ⟨a',_,aa⟩ := ret.1.1.2.2 a
-    (ultra.transitive_l Z mn.1 D₀ (hj.1.1.output_mem_of_pairMember dd) a aD)
+    (ultra.transitive_l Z mn.1 D₀ (by chaseₛ) a aD)
   refine_pack ⟨D',a',((cut.2 D D').mp ((comp.2 D D').mpr ⟨D₀,dd,δ⟩)).2,aa,
     (ret.member_l I Z source.omega mn my aa δ).mp aD,?_⟩
   intro B B' hb sub BB
-  have bx := rank.subset_mem_l pt xP dx hb sub
-  obtain_dep ⟨B₀,b₀,jb⟩ := hj.1.1.2.2 B bx
-  obtain_dep ⟨B₁,_,β⟩ := ret.1.1.2.2 B₀ b₀
+  haveₛ bx := rank.subset_mem_l via []
+  chaseₛ [hj.1] at B as ⟨B₀,b₀,jb⟩
+  chaseₛ [ret.1] at B₀ as ⟨B₁,_,β⟩
   have bb := ((cut.2 B B₁).mp ((comp.2 B B₁).mpr ⟨B₀,jb,β⟩)).2
   have same := map.1.1.1.2 B B₁ B' bb BB
   exact (eq sub jb).trans (same ▸ ret.member_l I Z source.omega mn my aa β)
@@ -155,7 +155,7 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
     ∃ e, Smap_d I ω b d C Y e ∧
       ∀ f F B x, Rd_entry_d f F π → Rd_entry_d f B p → Rd_entry_d a x F → Rd_entry_d B x e := by
   have kp := ZF.modelsKP Z
-  have dY := map.1.1.output_mem_of_pairMember dd
+  chaseₛ as dY : M.mem D' Y
   have aY := yt D' dY a ha
   haveₛ th := theory.map_l .. Z hw mx.1 my.1 map
         cy := Sc_collection_d.map_l .. Z hw collect mx.1 my.1 (smem_ext_l I mx.1 mx.2 xt Z.1)
@@ -180,7 +180,7 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
     have bd := (map.subset_l Z hw xt yt mx my bb dd).mp ((field B).mp bP).2
     exact (seed B B' bP bb).trans ((hv B').trans
       ⟨And.right,fun h => ⟨(hQ B').mpr ⟨map.1.1.output_mem_of_pairMember bb,bd⟩,h⟩⟩).symm
-  obtain_dep ⟨H,hH⟩ := rp_family_exists_l kp D' Y Y
+  obtainₛ H from rp_family_exists_l kp D' Y Y
   have constant x (hx : M.mem x Y) : ∃ f, M.mem f H ∧ Rs_const_d D' x f := by
     obtain_dep ⟨f,B,hf,hB,ff,fs⟩ := sc_constant_l Z hw yt my th dY hx
     exact ⟨f,(hH f).mpr ⟨hf,ff.mono_target_l (yt B hB)⟩,fun s hs => (fs s x).mpr ⟨hs,rfl⟩⟩
@@ -192,9 +192,9 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
   have aA : M.mem a A := (as a).mpr (.inl rfl)
   have aV := (hv A).mpr ⟨(hQ A).mpr ⟨aY',fun s hs => ((as s).mp hs).elim (fun h => h ▸ ha) (fun h => h ▸ ha)⟩,aA⟩
   have value {f B x} (fr : Rd_entry_d f B r) (ax : Rd_entry_d a x f) : Rd_entry_d x B i := by
-    have hx : M.mem x Y := by chaseₛ [mod.map]
+    chaseₛ [mod.map] as hx : M.mem x Y
     obtain_dep ⟨g,hg,gx⟩ := constant x hx
-    obtain_dep ⟨B',_,gr⟩ := mod.map.projection.2.2 g hg
+    chaseₛ [mod.map.projection] at g as ⟨B',_,gr⟩
     have eq := (rp_kernel_l I Z.1 v.base mod.map fr gr).mpr ⟨A,aV,fun s hs => by
       have es := ((as s).mp hs).elim id id
       subst s
@@ -209,7 +209,7 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
   obtain_dep ⟨e,elem,comp⟩ := smap_comp_l I Z ej ek
   refine ⟨e,elem,fun f F B x ff fB ax => ?_⟩
   have fK := (ks f F).mpr ⟨source.map.projection.input_mem_of_pairMember fB,ff⟩
-  obtain_dep ⟨B',_,fr⟩ := mod.map.projection.2.2 F (hK.output_mem_of_pairMember fK)
+  chaseₛ [mod.map.projection] at F as ⟨B',_,fr⟩
   exact (comp B x).mpr ⟨source.map.projection.output_mem_of_pairMember fB,B',lift f F B B' fK fB fr,
     (inv B' x).mpr (value fr ax)⟩
 

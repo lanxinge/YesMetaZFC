@@ -32,7 +32,7 @@ theoremₛ Smap_d.inner_rel_l (ne : Nonempty {x // M.mem x B}) {n}
   have b := image_smem_l e ei ef l k dst
   let D := smdl_structure_l I (R := e S) b.1.2.1
   obtain_dep ⟨z,zv⟩ := b.1.2.1
-  let σ : Env D n := ⟨fun i => ⟨e (η.bound i),map.1.1.output_mem_of_pairMember (p i)⟩,
+  let σ : Env D n := ⟨fun i => ⟨e (η.bound i),by chaseₛ⟩,
     fun _ => ⟨z,zv⟩⟩
   have sat := (smem_formula_l I src ne φ ρ).trans
     (smap_source_l I Z hw src.1 b.1 map φ hc ⟨ρ.bound,ρ.free⟩ σ p)
@@ -43,7 +43,7 @@ theoremₛ Smap_d.inner_rel_l (ne : Nonempty {x // M.mem x B}) {n}
 theoremₛ Smap_d.inner_sat_l .. (ne φ hc) (ref : Lr_reflect_d φ V) (ρ η p) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ :=
   (map.inner_rel_l e ei ef W Z hw tv src dst ne φ hc ρ η p).trans
-    (ref η (fun i => (image_member_l e ei ef).mp (map.1.1.output_mem_of_pairMember (p i)))).symm
+    (ref η (fun i => (image_member_l e ei ef).mp (by chaseₛ))).symm
 
 /-- 与外部的小模型定理共用同一个逆坍塌接口。基础理论只需在目标的
 实际隶属结构中成立，坍塌载体的成员归纳由背景 ZF 提供。 -/

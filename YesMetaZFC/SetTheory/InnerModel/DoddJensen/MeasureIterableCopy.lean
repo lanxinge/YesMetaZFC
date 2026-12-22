@@ -29,7 +29,7 @@ theoremₛ Dj_iterable_d.pullback_l (Z : M.Models ZF)
   have h := ht.prefix_l oa (fun i hi => (hβ i).mpr (.inl hi)) p
   have eq := dj_copy_order_l k (h.elementary_l Z) (h₀.elementary_l Z)
   subst l
-  obtain_dep ⟨J,rec⟩ := dj_copy_record_exists_l Z h₀ h sx sy mx my f ab
+  obtain_dep ⟨J,rec⟩ := fillₛ dj_copy_record_exists_l via []
   balance [h₀.copy_no_stop_l, ((dj_copy_check_iff_l Z h₀ h).mp rec.1), hβ.predecessor_mem]
 
 /-- 第一归约的向下延拓保留原归约，同时给出实际可迭代的单测度源层。 -/
@@ -56,10 +56,10 @@ theoremₛ Dj_iterable_d.downward_extension_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨D',Y,A',e,R',g,b,u,src,ob,hY,incl,s',hg,dd,up,proj,gen,red,read,trace⟩ :=
-    stage.downward_extension_l Z hw oa hC sc hρ pC h ob₀ h₀ ht₀ lim₀ s₀ f a₀ base amen
+    (fillₛ stage.downward_extension_l via [])
   have model : Dj_stage_model_d I Y A' e A' R' :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨s'.2.1 x hx,hx⟩,And.right⟩,s'⟩
-  have iter := it.pullback_l Z src stage model sc (hg.s0_l I) dd
+  haveₛ iter := it.pullback_l via [hg.s0_l I]
   exact ⟨D',Y,A',e,R',g,b,u,src,iter,ob,hY,incl,s',hg,dd,up,proj,gen,red,read,trace⟩
 
 end YesMetaZFC.SetTheory.InnerModel

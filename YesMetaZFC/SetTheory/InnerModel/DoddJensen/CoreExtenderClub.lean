@@ -45,7 +45,7 @@ private theoremₛ joint_club_l :
     ∃ D, Oc_club_d θ D ∧ ∀ α, M.mem α D → Dj_directed_d κ α j := by
   let φ : BinarySchema 3 := ⟨closedₛ dj_join_coords_m (.bound 3) (.bound 4)
     (.bound 2) (.bound 1) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => j),fun _ => κ⟩
+  let ρ := envₛ[κ, j]
   have read i x y : φ.denote (ρ.push i) x y ↔ Dj_join_coords_d κ j i x y :=
     readₛ dj_join_coords_sat_l Z.1 ..
   obtain_dep ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
@@ -61,7 +61,7 @@ private theoremₛ fiber_club_l (mt : M.mem μ θ) (size : M.CardinalLessOrEqual
   obtain_dep ⟨f,num⟩ := size
   let φ : BinarySchema 4 := ⟨closedₛ dj_choose_image_m (.bound 3) (.bound 4) (.bound 5)
     (.bound 2) (.bound 1) .newest⟩
-  let ρ : Env M 3 := ⟨Fin.cases θ (Fin.cases f (fun _ => j)),fun _ => θ⟩
+  let ρ := envₛ[θ, f, j]
   have read a i y : φ.denote (ρ.push a) i y ↔ Dj_choose_image_d θ f j a i y :=
     readₛ dj_choose_image_sat_l Z.1 ..
   obtain_dep ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
@@ -70,7 +70,7 @@ private theoremₛ fiber_club_l (mt : M.mem μ θ) (size : M.CardinalLessOrEqual
     · obtain_dep ⟨R,S,ra,rs,y,yt,iy⟩ := hit
       refine ⟨y,yt,(read a i y).mpr (fun P Q pa pq _ => ?_)⟩
       obtain rfl := num.2 R P a ra pa
-      exact r.inject.1.1.2 R S Q rs pq ▸ iy
+      balance [r.inject.1.1.2]
     · exact ⟨μ,mt,(read a i μ).mpr fun R S ra rs ex => (hit ⟨R,S,ra,rs,ex⟩).elim⟩)
   obtain_dep ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal mt
   obtain_dep ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
@@ -89,7 +89,7 @@ theoremₛ club_l (mt size) (wf : Dj_long_wf_d k ω κ j θ) :
   have full : Dj_long_d k ω κ X θ Y j θ :=
     ⟨⟨r,fun _ h => h,⟨μ,mt⟩,r.directed_l C hw⟩,wf⟩
   obtain_dep ⟨D,cd,joint⟩ := r.joint_club_l C hw wt reg
-  obtain_dep ⟨E,ce,closed⟩ := r.fiber_club_l C hw wt reg mt size
+  obtain_dep ⟨E,ce,closed⟩ := fillₛ r.fiber_club_l via []
   obtain_dep ⟨H,ch,inter⟩ := oc_inter_club_l I Z hw wt reg cd ce
   refine ⟨⟨full,reg.isCardinal.1,fun _ _ _ _ _ h => h⟩,H,ch,fun α ah => ?_⟩
   obtain ⟨ad,ae⟩ := (inter α).mp ah

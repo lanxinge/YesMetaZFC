@@ -148,10 +148,10 @@ theoremₛ Dmap_d.completion_l {P R z Q S w F} (h : Dmap_d P R z Q S w F)
     refine ⟨⟨fn,fun U W X ux wx => ?_⟩,fun X hx => ?_⟩
     · have hu := fn.input_mem_of_pairMember ux
       have hw := fn.input_mem_of_pairMember wx
-      have xx := sourceAlgebra.order.refl X (fn.output_mem_of_pairMember ux)
+      have xx := sourceAlgebra.order.refl X (by chaseₛ)
       exact targetAlgebra.order.antisymm U W hu hw ((reflect U W X X ux wx).mp xx) ((reflect W U X X wx ux).mp xx)
     · obtain_dep ⟨U,hu,pull⟩ := h.ropen_image_l hZF L ((source X).mp hx)
-      exact ⟨U,(target U).mpr hu,(graph U X).mpr ⟨(target U).mpr hu,pull⟩⟩
+      balance via []
   exact_pack ⟨A,T,e,C,V,d,G,source,sourceOrder,sourceAlgebra,target,targetOrder,targetAlgebra,bij,
     targetAlgebra.order_iso_l I sourceAlgebra.toBoolean_d bij reflect,graph⟩
 

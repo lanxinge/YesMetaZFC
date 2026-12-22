@@ -32,15 +32,15 @@ theoremₛ wd_rows_exists_l (hZF : M.Models ZF) {δ X t F}
     exact ⟨(KPair_d.mem_l M hqb (v_transitive_l I rank)
       (KPair_d.mem_l M hpq (v_transitive_l I rank) hpX).2).2,D,edge,hc⟩
   · rintro ⟨hb,D,edge,hD⟩
-    obtain ⟨q,hq⟩ := I.total n b
-    obtain ⟨p,hp⟩ := I.total t q
+    obtainₛ q from I.total n b
+    obtainₛ p from I.total t q
     exact ⟨p,q,(read p).mpr ⟨wd_pair_mem_l hZF rank limit ht (wd_pair_mem_l hZF rank limit hn hb hq) hp,
       q,n,b,D,hp,hq,edge,hD⟩,hp,hq⟩
 
-noncomputable def wd_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
+noncomputable defₛ wd_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
   spred_core_l (source_core_l φ)
 
-theoremₛ wd_pure_closed_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) :
+theoremₛ wd_pure_closed_l .. (φ) (hφ : φ.FreeClosed) :
     (wd_pure_m φ).FreeClosed := spred_core_closed_l _ (source_core_closed_l _ hφ)
 
 theoremₛ wd_pure_sat_l (hZF) {X A c R}
@@ -64,20 +64,16 @@ theoremₛ wd_row_image_l (hZF) {ω X A N B i t n K K' E E'}
     ∀ y, M.mem y E' ↔ M.mem y K' ∧ Wd_budget_d B t n y := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨_,_,_,_,hx,hy,j⟩ := emb
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨t,j.1.1.input_mem_of_pairMember it⟩⟩
-  let ny : Nonempty {x // M.mem x N} := ⟨⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨t,by chaseₛ⟩⟩
+  let ny : Nonempty {x // M.mem x N} := ⟨⟨t,by chaseₛ⟩⟩
   let φ : Formula 1 4 := .forallE (.iff (wd_pure_m (.mem .newest (.bound 1)))
     (.conj (wd_pure_m (.mem .newest (.bound 2))) (wd_budget_m (.bound 4) (.bound 3) .newest)))
   have closed : φ.FreeClosed := ⟨wd_pure_closed_l _ ⟨rfl,rfl⟩,wd_pure_closed_l _ ⟨rfl,rfl⟩,
     wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
-  let ρ : Env (rt_model_l X nx) 4 := ⟨Fin.cases ⟨E,j.1.1.input_mem_of_pairMember ie⟩
-    (Fin.cases ⟨K,j.1.1.input_mem_of_pairMember ik⟩ (Fin.cases ⟨n,j.1.1.input_mem_of_pairMember in₀⟩ (fun _ => ⟨t,j.1.1.input_mem_of_pairMember it⟩))),
-      fun _ => ⟨t,j.1.1.input_mem_of_pairMember it⟩⟩
-  let η : Env (rt_model_l N ny) 4 := ⟨Fin.cases ⟨E',j.1.1.output_mem_of_pairMember ie⟩
-    (Fin.cases ⟨K',j.1.1.output_mem_of_pairMember ik⟩ (Fin.cases ⟨n,j.1.1.output_mem_of_pairMember in₀⟩ (fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩))),
-      fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
+  let ρ := { envₛ[(rt_model_l X nx) | E, K, n, t] with free := fun _ => ⟨t,j.1.1.input_mem_of_pairMember it⟩ }
+  let η := { envₛ[(rt_model_l N ny) | E', K', n, t] with free := fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩ }
   have tr := smap_source_l I hZF hω hx.1 hy.1 j φ closed
-    ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (Fin.cases ie (Fin.cases ik (Fin.cases in₀ (fun _ => it))))
+    ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_conj_iff,
     wd_budget_sat_l hZF hX hx, wd_budget_sat_l hZF hN hy, wd_pure_sat_l hZF hx nx, wd_pure_sat_l hZF hy ny,
     Formula.satisfies_mem_iff] at tr
@@ -85,19 +81,19 @@ theoremₛ wd_row_image_l (hZF) {ω X A N B i t n K K' E E'}
   intro y
   constructor
   · intro hy
-    exact (target ⟨y,hN E' (j.1.1.output_mem_of_pairMember ie) y hy⟩).mp hy
+    exact (target ⟨y,hN E' (by chaseₛ) y hy⟩).mp hy
   · rintro ⟨hK,hB⟩
-    exact (target ⟨y,hN K' (j.1.1.output_mem_of_pairMember ik) y hK⟩).mpr ⟨hK,hB⟩
+    exact (target ⟨y,hN K' (by chaseₛ) y hK⟩).mpr ⟨hK,hB⟩
 
 theoremₛ wd_row_read_l (hZF) {A F X z t n b}
     (other : ∀ p, (¬ ∃ q, KPair_d M p z q) → (M.mem p A ↔ M.mem p X ∧ M.mem p F))
     (hF : M.MemberSubset F X) (hne : t ≠ z) :
     Wd_budget_d A t n b ↔ Wd_budget_d F t n b := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨q,hq⟩ := I.total n b
-  obtain ⟨p,hp⟩ := I.total t q
+  obtainₛ q from I.total n b
+  obtainₛ p from I.total t q
   have ne : ¬ ∃ q, KPair_d M p z q := fun ⟨_,h⟩ => hne (kpair_injective_l M hp h).1
   have read := wd_budget_code_l hZF.1 hp hq
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

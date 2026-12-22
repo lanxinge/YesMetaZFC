@@ -39,15 +39,13 @@ private theoremₛ itb_data_l (proj : Fn0_d A α p) :
     delta0 := deltaₛ itb_link_delta_l .. }
   let ρ : Env M 13 := ⟨fun i => [A,W,α,T,p,E,R,Y,V,P,Q,L,H].get i,fun _ => T⟩
   have link s t : φ.denote ρ s t ↔ Itb_link_d A W α T p E R Y V P Q L H s t := readₛ itb_link_sat_l (hE := k.1) ..
-  obtain_dep ⟨J,jn,rel⟩ := rt_delta_rel_l k tr ne l cn cn φ ρ
-    (Fin.cases an (Fin.cases wn (Fin.cases al (Fin.cases tn (Fin.cases pn (Fin.cases en 
-      (Fin.cases rn (Fin.cases yn (Fin.cases vn (Fin.cases pa (Fin.cases qn (Fin.cases ln (Fin.cases hn (fun i => i.elim0))))))))))))))
+  obtain_dep ⟨J,jn,rel⟩ := rt_delta_rel_l k tr ne l cn cn φ ρ (by rowₛ)
   let ψ : Delta0BinarySchema 4 := {
-    code := closedₛ itb_high_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (i s A V α p) ⟪⌜itb_high_m⌝ₚ(A, V, α, p, s, i)⟫
     delta0 := deltaₛ itb_high_delta_l .. }
   let η : Env M 4 := ⟨fun i => [A,V,α,p].get i,fun _ => A⟩
   have high s i : ψ.denote η s i ↔ Itb_high_d A V α p s i := readₛ itb_high_sat_l (hE := k.1) ..
-  obtain_dep ⟨D₀,dn,hit⟩ := rt_requests_l k tr ne l cn al ψ η (Fin.cases an (Fin.cases vn (Fin.cases al (Fin.cases pn (fun i => i.elim0)))))
+  obtain_dep ⟨D₀,dn,hit⟩ := rt_requests_l k tr ne l cn al ψ η (by rowₛ)
   obtain_dep ⟨D,dm,req⟩ := rt_graph_requests_l k tr ne l an wn yn cn prod dn
   refine ⟨C,J,D,cn,jn,dm,fun f => ⟨?_,?_⟩⟩
   · rintro ⟨⟨sub,cl⟩,all⟩
@@ -70,7 +68,7 @@ private theoremₛ itb_data_l (proj : Fn0_d A α p) :
     intro i ia
     obtain_dep ⟨s,sf,ok⟩ := (hit f sub).mp meet i ia
     obtain_dep ⟨x,_,a,av,j,_,tag,xj,le⟩ := (high s i).mp ok
-    exact ⟨x,a,j,⟨s,tag,sf⟩,av,xj,le⟩
+    balance via []
   · intro marks
     have sub : M.MemberSubset f C := fun t h => (prod t).mpr (marks.labels.1 t h)
     refine ⟨⟨sub,?_⟩,(req f sub).mpr ⟨(hit f sub).mpr ?_,
@@ -83,7 +81,7 @@ private theoremₛ itb_data_l (proj : Fn0_d A α p) :
       obtain ⟨xa,ja⟩ := proj.bound_l xj
       exact ⟨s,sf,(high s i).mpr ⟨x,xa,a,av,j,ja,tag,xj,le⟩⟩
 
-theoremₛ itb_possible_l (proj : Fn0_d A α p) (solve : Lr_choices_d N) :
+theoremₛ itb_possible_l (proj) (solve : Lr_choices_d N) :
     ∃ G, M.mem G N ∧ ∀ x a, Rd_entry_d x a G ↔
       ∃ f, Itb_marks_d α T A p E R Y P Q L H V W f ∧ Rd_entry_d x a f := by
   obtain_dep ⟨C,J,D,cn,jn,dn,law⟩ := itb_data_l k tr ne l an wn al tn pn en rn yn vn pa qn ln hn proj

@@ -16,7 +16,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 private theoremₛ gf_push_l {n} (σ : Env N n) (y : N.Domain) :
-    (σ.push y).bound = Fin.cases y σ.bound := funext (Fin.cases rfl (fun _ => rfl))
+    (σ.push y).bound = Fin.cases y σ.bound := by rowₛ
 
 namespace Gf_map_d
 variable (map : Gf_map_d (M := M) (N := N) r)
@@ -59,7 +59,7 @@ theoremₛ reflect_l .. (φ : Formula 1 n) (cl : φ.FreeClosed) {X A} (xa)
     constructor
     · rintro ⟨y, hy⟩
       obtain_dep ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.existsE φ) cl) y
-      have both := map.pair_l (.existsE φ) cl xa yb sub low high σ par
+      haveₛ both := map.pair_l via []
       rw [Lr_env_d, Lr_env_d] at both
       have step := ih yb (σ.push y) (Fin.cases by' (fun i => ab _ (par i))) cl
         (fun q hq => high q (List.mem_cons_of_mem _ hq))
@@ -79,12 +79,12 @@ theoremₛ reflect_l .. (φ : Formula 1 n) (cl : φ.FreeClosed) {X A} (xa)
       exact step.mp (all y)
     · intro all y
       obtain_dep ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.forallE φ) cl) y
-      have both := map.pair_l (.forallE φ) cl xa yb sub low high σ par
+      haveₛ both := map.pair_l via []
       rw [Lr_env_d, Lr_env_d] at both
       have step := ih yb (σ.push y) (Fin.cases by' (fun i => ab _ (par i))) cl
         (fun q hq => high q (List.mem_cons_of_mem _ hq))
       rw [gf_push_l] at step
-      exact step.mpr (both.mp all y by')
+      balance [step.mpr, both.mp]
 
 /-- 从 ZF 模型出发的隶属共尾 Δ₀ 初等映射保持全部一阶公式。 -/
 theoremₛ elementary_l .. (φ cl)

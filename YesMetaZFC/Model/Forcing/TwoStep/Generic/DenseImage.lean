@@ -11,14 +11,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-noncomputable def Proj_below_d (C S D x p : M.Domain) : Prop :=
+noncomputable defₛ Proj_below_d (C S D x p : M.Domain) : Prop :=
   ∃ y s, M.mem y C ∧ M.mem y D ∧ KPair_d M y p s ∧ Entry_d M y x S
 
-theoremₛ proj_below_defined_l (hE : Extensional M) (C S D x : M.Domain) :
+theoremₛ proj_below_defined_l (hE : Extensional M) (C S D x) :
     Defined_d M (Proj_below_d M C S D x) := by
-  let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE
-    (.conj (.mem (.bound 1) (.bound 6)) (.conj (.mem (.bound 1) (.bound 4))
-      (.conj (kpair_m (.bound 1) (.bound 2) .newest) (entry_m (.bound 1) (.bound 3) (.bound 5)))))) }
+  let φ : UnarySchema 4 := { code := closedₛ set! (a t z F v) ⟪∃ w b, w ∈ v ∧ w ∈ z ∧
+    ⌜kpair_m⌝ₚ(w, a, b) ∧ ⌜entry_m⌝ₚ(w, t, F)⟫ }
   refine ⟨4, φ, envₛ[x, D, S, C], fun p => ?_⟩
   simp only [schema_eval, φ, Proj_below_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, kpair_sat_l M hE, entry_sat_l M hE]
@@ -33,7 +32,7 @@ theoremₛ two_step_projection_dense_l (h : Two_step_d M B R z b A T W C S) (L :
     (hd : Dense_d M C S C (fun y => M.mem y D) x) :
     Dense_d M B R z (Proj_below_d M C S D x) p := by
   intro q hq
-  obtain_dep ⟨y, hyq, hyx⟩ := two_step_lift_l O hZF h L hT hx hxp hq
+  obtain_dep ⟨y, hyq, hyx⟩ := fillₛ two_step_lift_l via []
   obtain_dep ⟨v, hvy, hvD⟩ := hd y hyx
   obtain_dep ⟨r, t, hvr, _, _, _⟩ := (h.conditions v).mp hvy.1
   have hrq := ((two_step_le_l h hvy.1 hyx.1 hvr hyq).mp hvy.2.2).1
@@ -48,19 +47,17 @@ theoremₛ two_step_image_l (h D) :
     ∃ F : (E).Domain, ∀ a : (E).Domain, a ∈ F ↔
       ∃ x p s, M.mem x C ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s a := by
   let ρ : Env M 2 := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push D
-  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 4))
-    (.conj (.mem .newest (.bound 3)) (kpair_m .newest (.bound 1) (.bound 2)))) }
+  let φ : BinarySchema 2 := { code := closedₛ set! (a b z u) ⟪∃ p, p ∈ u ∧ p ∈ z ∧ ⌜kpair_m⌝ₚ(p, a, b)⟫ }
   have hφ s p : φ.denote ρ s p ↔ ∃ x, M.mem x C ∧ M.mem x D ∧ KPair_d M x p s := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1]
     rfl
   obtain_dep ⟨f, hf, _, hfE⟩ := name_comp_l M hZF φ ρ B W (fun s hs => ⟨W, hs, h.closed⟩)
-  obtain_dep ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) hf
+  obtainₛ F from name_value_l (R := R) (z := z) (U := U) hf
   refine ⟨F, fun a => ?_⟩
   constructor
   · intro ha
-    obtain_dep ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hF).mp ha
-    chaseₛ
+    balance via [(qval_mem_l O hZF hU hF).mp ha]
   · rintro ⟨x, p, s, hxC, hxD, hp, hxp, hs⟩
     exact (qval_mem_l O hZF hU hF).mpr ⟨s, p,
       (hfE s p).mpr ⟨((two_step_mem_l h hxp).mp hxC).1, (hU.proper p hp).1,
@@ -75,17 +72,17 @@ theoremₛ two_step_image_dense_l (h L)
     (hd) : Stage_dense_d E Q J F a := by
   have hb := hU.upward p b hp h.base ((two_step_mem_l h hxp).mp hx).2.1.2.2
   rintro v ⟨hv, hva⟩
-  obtain_dep ⟨y, q, t, hy, hq, hyq, ht⟩ := (two_step_fiber_l O hZF hU h hb hA v).mp hv
+  obtain_dep ⟨y, q, t, hy, hq, hyq, ht⟩ := (fillₛ two_step_fiber_l via [v]).mp hv
   obtain_dep ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
   have hr' := hU.proper r hr
-  obtain_dep ⟨d, hdU, hdr, hts⟩ := rel_force_below_l O hZF hU hr ht hs hT hva
+  obtain_dep ⟨d, hdU, hdr, hts⟩ := fillₛ rel_force_below_l via [hr, hva]
   have hdq := below_trans_l O (hU.proper q hq).1 hdr ⟨hr'.1, hr'.2, hrq⟩
   have hdp := below_trans_l O (hU.proper p hp).1 hdr ⟨hr'.1, hr'.2, hrp⟩
   obtain_dep ⟨w, hwd, hwy⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hy hyq hdq
   have hwx : Below_d M C S C w x := ⟨hwy.1, hwy.2.1, (two_step_le_l h hwy.1 hx hwd hxp).mpr ⟨hdp, hts⟩⟩
   have hdw := dense_lower_l L (fun y => M.mem y D) x w hx hwx hd
   obtain_dep ⟨k, hk, u, c, huC, huD, huk, huw⟩ := generic_pick_l hZF hU
-    (proj_below_defined_l M hZF.1 C S D w) hdU (two_step_projection_dense_l O hZF h L (qval_name_l hT) hwy.1 hwd hdw)
+    (proj_below_defined_l M hZF.1 C S D w) hdU (fillₛ two_step_projection_dense_l via [qval_name_l hT, hwy.1])
   obtain_dep ⟨hcW, _, hcm⟩ := (two_step_mem_l h huk).mp huC
   obtain_dep ⟨e, hce⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B c from ⟨W, hcW, h.closed⟩)
   have heQ := (qval_mem_forcing_l O hZF hU hce hA).mp ⟨k, hk, hcm⟩

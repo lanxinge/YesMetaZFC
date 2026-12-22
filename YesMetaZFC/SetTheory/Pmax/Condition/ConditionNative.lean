@@ -18,9 +18,9 @@ private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
       ∀ A, ∃ ν f, E.IsOrdinal ν ∧ E.IsSetBijectionFromTo (kp_pair_l kD) f ν A) :
     Sc_algebra_d D := by
   let E := smdl_structure_l I (R := R) src.1.2.1
-  have close := il_kp_rudimentary_l Z src tr kD
+  haveₛ close := il_kp_rudimentary_l via []
   have op k a b (aD : M.mem a D) (bD : M.mem b D) : ∃ d, M.mem d D ∧ Rd_fun_d k a b a d := by
-    obtain_dep ⟨d,hd⟩ := rd_fun_exists_l kp k a b a
+    obtainₛ d from rd_fun_exists_l kp k a b a
     exact ⟨d,by balance [close] ,hd⟩
   refine ⟨fun a b => op .pair a b,fun a aD => op .union a a aD aD,?_,?_,fun a b => op .fibers a b⟩
   · intro a b aD bD
@@ -66,7 +66,7 @@ theoremₛ Co_pmax_condition_d.row_l {ω Ω z p} (P : Co_pmax_condition_d Z ω �
     (wf hw) :
     ∃ B, Co_row_d Z ω P.c P.D P.R P.k.val P.J.val B := by
   let E := smdl_structure_l I (R := P.R) P.src.1.2.1
-  have lim := co_hartogs_omega_limit_l P.kpD P.omega P.height
+  haveₛ lim := co_hartogs_omega_limit_l .. P.omega P.height
   have lim₀ : M.IsLimitOrdinal P.k.val := by transferₛ from lim via P.src
   obtain_dep ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
   obtain_dep ⟨B,C,pow,_⟩ := P.circle.double_power
@@ -91,7 +91,7 @@ theoremₛ Co_pmax_condition_d.row_l {ω Ω z p} (P : Co_pmax_condition_d Z ω �
 /-- 直接在实际 Pmax 条件的传递载体内运行调度。条件的理想与临界点就是调度的原参数。 -/
 theoremₛ Co_pmax_condition_d.ulam_l ..
     (P hw) :
-    let W := smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := P.R) P.src.1.2.1
+    let W := smdl_structure_l (kp_pair_l kp) (R := P.R) P.src.1.2.1
     ∃ L B F : W.Domain, W.IsCartesianProduct (kp_pair_l P.kpD) L P.k P.w ∧
       W.IsPowerSetOf B P.k ∧ Fn0_d L B F ∧
       (∀ q S, Rd_entry_d q S F → Id_pos_d P.k P.J S ∧ Oc_stationary_d P.k S) ∧

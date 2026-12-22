@@ -24,22 +24,22 @@ theoremₛ eg_unary_injection_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d
     (dv : M.mem d V) (Dv : M.mem D V) (iv : M.mem i V) (inn : M.mem i n) (sp : Ep_space_d d n D) :
     ∃ g, M.mem g V ∧ M.IsSetInjectionFromTo I g d D := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1)
+    code := closedₛ set! (y R x) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => V⟩
   have sat y x : φ.denote η y x ↔ Rd_entry_d i x y := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨g,gv,fn,read⟩ := ja_uniform_l Z ob lv dv Dv φ η (fun _ => iv) (by
     intro x xd
-    obtainₛ t,h,r := ⟪n ↦ x ∈ d⟫ using I via xd
+    obtainₛ t,h,r := ⟪n ↦ x ∈ d⟫ using I
     exact ⟨t,(sp t).mpr (fn0_of_function_l k h),(sat t x).mpr ((r i x).mpr ⟨inn,rfl⟩)⟩)
   refine ⟨g,gv,fn0_function_l k fn,fun x y t xt yt => ?_⟩
   have unique := (fn0_function_l k ((sp t).mp (fn.bound_l xt).2)).1.2
-  exact unique i x y ((sat _ _).mp (read x t xt)) ((sat _ _).mp (read y t yt))
+  balance [unique]
 
 include Z in
 /-- 在同一份测试上，所有合法的一元支撑都无法回答。 -/
 theoremₛ Eg_domain_d.missing_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
-    (lv : InnerModel.Ja_value_d A b V) (ht : Ra_height_d b V)
+    (lv) (ht : Ra_height_d b V)
     (db : M.mem d b) (num : Ra_local_size_d d b V) (vx : M.MemberSubset V X)
     (wv : M.mem W V) (h : Eg_domain_d ω d X H W) :
     ∃ n D x y, Num_d 1 n ∧ Ep_space_d d n D ∧ M.mem x X ∧ M.mem y X ∧
@@ -53,7 +53,7 @@ theoremₛ Eg_domain_d.missing_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
   obtain_dep ⟨g,gv,inj⟩ := eg_unary_injection_l Z lb.1 lv dv Dv
     (ja_nat_subset_l Z hw lv dv _ iw) add.predecessor_mem sp
   obtain_dep ⟨T,f,tv,tr,wt,fv,num'⟩ := ja_container_l Z hw lb lv ht db num wv
-  obtain_dep ⟨p,pv,code⟩ := ja_comp_inj_l Z lb.1 lv tv dv Dv fv gv num' inj
+  obtain_dep ⟨p,pv,code⟩ := fillₛ ja_comp_inj_l via [lb.1]
   obtain_dep ⟨x,xv,xd,out⟩ := ja_diagonal_l Z lb.1 lv tv Dv pv code
   obtain_dep ⟨y,yv,diff⟩ := (ja_value_closed_l K lb.1 lv).1.exists_l k .diff Dv xv Dv
   refine ⟨n,D,x,y,⟨i,zero,add⟩,sp,vx _ xv,vx _ yv,xd,diff,?_⟩
@@ -67,9 +67,7 @@ set_predicate Eg_total_d / eg_total_m (ω d X H) in M using l,l.1 :=
       (Eg_yes_d(X,H,a,x) ↔ ¬ Eg_yes_d(X,H,a,y))⟫
 
 include Z in
-theoremₛ Eg_domain_d.total_iff_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
-    (lv : InnerModel.Ja_value_d A b V) (ht : Ra_height_d b V)
-    (db : M.mem d b) (num : Ra_local_size_d d b V) (agree : Ra_agree_d d V X)
+theoremₛ Eg_domain_d.total_iff_l (hw lb lv ht db num) (agree : Ra_agree_d d V X)
     (cx : Rd_closed_d X) (lr : M.IsLimitOrdinal ρ) (rb : M.MemberSubset ρ b)
     (lw : InnerModel.Ja_value_d A ρ W) (h : Eg_domain_d ω d X H W) :
     Eg_total_d ω d X H ↔ ρ = b := by
@@ -78,7 +76,7 @@ theoremₛ Eg_domain_d.total_iff_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
     rcases KP.ordinal_trichotomy_l k lr.1 lb.1 with eq | lt | gt
     · exact eq
     · have wv := ja_value_mem_l K lt lw lv
-      obtain_dep ⟨n,D,x,y,one,sp,xx,_,xd,diff,no⟩ := h.missing_l Z hw lb lv ht db num agree.sub wv
+      obtain_dep ⟨n,D,x,y,one,sp,xx,_,xd,diff,no⟩ := fillₛ h.missing_l via [agree.sub]
       have nw := num_mem_l Z.1 hw one
       have nx := agree.sub _ (ja_nat_subset_l Z hw lv agree.index _ nw)
       have on' := hw.members_areOrdinals k n nw

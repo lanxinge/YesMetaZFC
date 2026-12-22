@@ -21,8 +21,8 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ od_order_element_l (cx : Od_d X) (cr : Od_d R)
     (wo : M.IsSetCodedWellOrder I R X) (xx : M.mem x X) : Od_d x := by
-  obtain_dep ⟨q,hq⟩ := (od_code_range_l I Z).mp cx
-  obtain_dep ⟨r,hr⟩ := (od_code_range_l I Z).mp cr
+  obtainₛ q from (od_code_range_l I Z).mp cx
+  obtainₛ r from (od_code_range_l I Z).mp cr
   obtain_dep ⟨a,type,_⟩ := ZF.wellOrderType_existsUnique Z I wo
   have oa := type.isOrdinal Z I wo
   obtain_dep ⟨f,col,ran⟩ := type

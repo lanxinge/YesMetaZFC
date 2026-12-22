@@ -17,17 +17,17 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ tg_image_read_l {ω μ K Z R η C}
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K Z R) (context : Tg_context_d I ω Z R η C)
+    (owner : Ep_source_d I ω μ K Z R) (context : Tg_context_d I ω Z R η C)
     (nc : Nonempty {x // M.mem x C}) {k} (ρ : Env (rt_model_l C nc) k)
     (o κ δ l n U D u τ Q w b z r q h : Term k) (σ : Fin 7 → Term k) (hw : (o.eval ρ).val = ω)
     (hδ : M.IsLimitOrdinal (δ.eval ρ).val) (regular : Sc_regular_d Z (δ.eval ρ).val)
     (valid : Formula.satisfies ρ (tg_image_m o κ δ l n U D u τ Q w b z r q h σ)) :
     ∃ X K₀ R₀ L F c d Y T j κ' U' D' u',
-      M.mem X Z ∧ Vr_d Z (δ.eval ρ).val X ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (κ.eval ρ).val K₀ X R₀ ∧
+      M.mem X Z ∧ Vr_d Z (δ.eval ρ).val X ∧ Ep_source_d I ω (κ.eval ρ).val K₀ X R₀ ∧
       M.mem L (δ.eval ρ).val ∧ M.mem (κ.eval ρ).val L ∧ M.mem (τ.eval ρ).val L ∧
       (∃ W, M.mem W Z ∧ M.mem W C ∧ Vr_d Z L W ∧ M.mem (Q.eval ρ).val W) ∧
-      It_local_d I ω X R₀ (κ.eval ρ).val L F ∧ Sc_inaccessible_d ω X L ∧ Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω (κ.eval ρ).val L X F ∧
-      Smem_d I c X R₀ ∧ Smem_d I d Y T ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (κ.eval ρ).val L F c d j ∧
+      It_local_d I ω X R₀ (κ.eval ρ).val L F ∧ Sc_inaccessible_d ω X L ∧ Ex_strength_d I ω (κ.eval ρ).val L X F ∧
+      Smem_d I c X R₀ ∧ Smem_d I d Y T ∧ It_ultra_d I ω (κ.eval ρ).val L F c d j ∧
       Wd_crit_d I X j (κ.eval ρ).val κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d (U.eval ρ).val U' j ∧ Rd_entry_d (D.eval ρ).val D' j ∧ Rd_entry_d (u.eval ρ).val u' j ∧
       Tg_reply_d I ω (l.eval ρ).val (n.eval ρ).val κ' (τ.eval ρ).val U' D' (Q.eval ρ).val u' (w.eval ρ).val
@@ -52,7 +52,7 @@ theoremₛ tg_image_read_l {ω μ K Z R η C}
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at rankW hQW
   have hWZ := owner.transitive C context.member W.val W.property
   have fullW := Vr_d.of_rank_l owner.transitive context.member (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code) W.property rankW
-  have reply := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ reply
+  haveₛ reply := tg_reply_source_l via [ZF.modelsKP hZF, fs.transitive, fs.pair, reply]
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at reply
   exact_pack ⟨X.val, K₀, R₀.val, L.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,
     hXZ, full, source, hLδ, hκL, hτL, ⟨W.val, hWZ, W.property, fullW, hQW⟩,
@@ -93,7 +93,7 @@ theoremₛ Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V
     ∃ β T' J' G' E' H' d' j N R' K₀ L F κ' U' D' u' η' C' W,
       It_pnice_d hZF ω c₀ β T' J' G' E' H' ∧ It_extension_d α ξ k T J G E β T' J' G' E' ∧
       Rd_entry_d α d' J' ∧ It_map_d G' k α j ∧ Smem_d I d' N R' ∧ Ic_model_d hZF ω L K₀ N R' ∧
-      It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (v κ) L F d d' j ∧ Wd_crit_d I Y j (v κ) κ' ∧
+      It_ultra_d I ω (v κ) L F d d' j ∧ Wd_crit_d I Y j (v κ) κ' ∧
       (∃ p, Rd_entry_d ξ p E' ∧ It_payload_d p (v κ) L F) ∧
       M.IsLimitOrdinal L ∧ M.mem (v τ) L ∧ M.MemberSubset L κ' ∧
       (∀ i μ, Rd_entry_d i μ H' → M.mem μ κ' ∨ μ = κ') ∧
@@ -118,7 +118,7 @@ theoremₛ Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V
       (fun i μ hm => hL.1.transitive (v τ) hτL μ (above i μ hm))
   have same {x y} (hx : M.mem x V) (entry : Rd_entry_d x y f) : Rd_entry_d x y j := same₀ x y hx entry
   obtain_dep ⟨W₀, hW₀, hWC, rankW₀, hQW₀⟩ := queryRank
-  have eW := rankW₀.unique_l hZF owner.source.transitive hW₀ hW common
+  haveₛ eW := rankW₀.unique_l via [hZF, owner.source.transitive, hW]
   subst W₀
   have eq := (ultra.elementary_l hZF my.1 mn.1).1.1.1.2 (v κ) κ₀ κ' critical.image (same hκV crit.image)
   subst κ₀
@@ -190,11 +190,11 @@ theoremₛ Tg_context_d.round_regular_l {μ K R}
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at limit
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 21)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit.2.1)
-  exact ⟨hδ, regδ, hκ⟩
+  balance via []
 
 /-- 共同极限层自动回收原常量域、dcp 查询域和完整类型。 -/
 theoremₛ Tg_context_d.round_members_l {μ K R L W}
-    (context) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+    (context) (owner : Ep_source_d I ω μ K X R)
     (hW : M.mem W X) (rank : Vr_d X L W) (hL : M.IsLimitOrdinal L) (hκW : M.mem (p 21) W)
     (hw valid) :
     M.mem (p 31) W ∧ M.mem (p 32) W ∧ M.mem (p 34) W := by
@@ -256,8 +256,7 @@ theoremₛ Tg_context_d.round_scope_l {μ K R}
   -- 同一回答的原支撑 L 位于 δ 以下，故其 V_L 同时属于反射层和完整模型。
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
-  let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)
-    (Fin.cases (.bound 50) (Fin.cases (.bound 51) (Fin.cases (.bound 52) (fun _ => .bound 53))))))
+  let s : Fin 7 → Term 54 := [.bound 47, .bound 48, .bound 49, .bound 50, .bound 51, .bound 52, .bound 53].get
   obtain_dep ⟨A, _, _, L, _, _, _, _, _, _, _, _, _, _, hA, cut, _, hLδ, hκL, _,
       ⟨W, hW, hWC, rank, _⟩, _, inacc, _⟩ :=
     tg_image_read_l hZFC owner.source context nc ρ
@@ -281,12 +280,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def tg_round_env_d (ρ : Env M 38) (v : Fin 16 → M.Domain) : Env M 54 :=
+noncomputable defₛ tg_round_env_d (ρ : Env M 38) (v : Fin 16 → M.Domain) : Env M 54 :=
   ρ.push (v 15) |>.push (v 14) |>.push (v 13) |>.push (v 12) |>.push (v 11) |>.push (v 10)
     |>.push (v 9) |>.push (v 8) |>.push (v 7) |>.push (v 6) |>.push (v 5) |>.push (v 4)
     |>.push (v 3) |>.push (v 2) |>.push (v 1) |>.push (v 0)
 
-theoremₛ tg_successor_read_l (ρ : Env M 38) (seed : Formula.satisfies ρ tg_seed0_m)
+theoremₛ tg_successor_read_l (ρ) (seed : Formula.satisfies ρ tg_seed0_m)
     (valid : Formula.satisfies ρ tg_successor0_m) :
     ∃ v : Fin 16 → M.Domain, Formula.satisfies (tg_round_env_d ρ v) tg_round0_m := by
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
@@ -316,7 +315,7 @@ theoremₛ Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ
     ∃ β T' J' G' E' H' d' j N R' K₀ L F κ' U' D' u' η' C' W,
         It_pnice_d hZF ω c₀ β T' J' G' E' H' ∧ It_extension_d α ξ k T J G E β T' J' G' E' ∧
         Rd_entry_d α d' J' ∧ It_map_d G' k α j ∧ Smem_d I d' N R' ∧ Ic_model_d hZF ω L K₀ N R' ∧
-        It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (p 21) L F d d' j ∧ Wd_crit_d I Y j (p 21) κ' ∧
+        It_ultra_d I ω (p 21) L F d d' j ∧ Wd_crit_d I Y j (p 21) κ' ∧
         (∃ q, Rd_entry_d ξ q E' ∧ It_payload_d q (p 21) L F) ∧
         M.IsLimitOrdinal L ∧ M.mem (p 15) L ∧ M.MemberSubset L κ' ∧
         (∀ i μ, Rd_entry_d i μ H' → M.mem μ κ' ∨ μ = κ') ∧
@@ -341,12 +340,9 @@ theoremₛ Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ
   have data := ((tg_round0_sat_l _).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   obtain_dep ⟨hχτ, _, hτδ, _, _, _, _, _, _, _, _, _, _, hb, hz, hs₀, hs₁, hs₂, hs₃, hs₄, hs₅, hs₆, image⟩ := data
-  let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)
-    (Fin.cases (.bound 50) (Fin.cases (.bound 51) (Fin.cases (.bound 52) (fun _ => .bound 53))))))
+  let s : Fin 7 → Term 54 := [.bound 47, .bound 48, .bound 49, .bound 50, .bound 51, .bound 52, .bound 53].get
   have slots : (fun i => (Definitional.Term.eval ρ (s i)).val) = σ := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have finite : ∀ i, M.mem (Definitional.Term.eval ρ (s i)).val ω := by
     intro i
     exact Fin.cases (hw ▸ hs₀) (Fin.cases (hw ▸ hs₁) (Fin.cases (hw ▸ hs₂)

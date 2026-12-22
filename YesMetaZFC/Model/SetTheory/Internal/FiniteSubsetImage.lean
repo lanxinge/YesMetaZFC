@@ -22,9 +22,7 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
   have cod := image_pair_l e full hD
   have one : e o ≠ e z := fun eq => hz z (ei eq ▸ (ho z).mpr rfl)
   let ρ : Env N 3 := ⟨fun i => [e z, e o, B].get i, fun _ => B⟩
-  let φ : BinarySchema 3 := { code := closedₛ (.disj
-    (.conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 3)))
-    (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 2)))) }
+  let φ : BinarySchema 3 := { code := closedₛ set! (y x z u v) ⟪x ∈ v ∧ y = u ∨ x ∉ v ∧ y = z⟫ }
   have val a b : φ.denote ρ a b ↔ b = if N.mem a B then e o else e z := by
     have read : φ.denote ρ a b ↔ (N.mem a B ∧ b = e o) ∨ (¬ N.mem a B ∧ b = e z) := by
       simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
@@ -37,12 +35,12 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
     (fun a _ b c ab ac => ((val a b).mp ab).trans ((val a c).mp ac).symm)
     (fun a b _ ab => (val a b).mp ab ▸ by
       by_cases ha : N.mem a B <;> simp only [ha, ite_true, ite_false]
-      · exact (cod _).mpr (.inr rfl)
-      · exact (cod _).mpr (.inl rfl))
+      · balance [cod]
+      · balance [cod])
   obtain_dep ⟨m, g, _, _, em, eg⟩ := fillₛ image_finite_function_pull_l via [(image_member_l e ei full).mpr hn, hf]
   have eq : m = n := ei em
   subst m
-  obtainₛ A, hA := ⟪a ∈ n | rd_entry0_sat_l(a, o, g)⟫ via₀ k
+  letₛ A := ⟪a ∈ n | rd_entry0_sat_l(a, o, g)⟫ via₀ k
   have entry a : Rd_entry_d a o g ↔ N.PairMember (kp_pair_l l) (e a) (e o) f :=
     eg ▸ image_entry_iff_l e ei full (KP.exists_pair k) W.1 a o g
   have read' a : M.mem a A ↔ N.mem (e a) B := by
@@ -55,9 +53,9 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
   refine ⟨A, fun a ha => ((hA a).mp ha).1, W.1.eq_of_same_members _ _ (fun y => ?_)⟩
   refine (full A y).trans ⟨?_, ?_⟩
   · rintro ⟨a, ha, rfl⟩
-    exact (read' a).mp ha
+    balance [read']
   · intro hy
     obtain_dep ⟨a, _, rfl⟩ := (full n y).mp (sub y hy)
-    exact ⟨a, (read' a).mpr hy, rfl⟩
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

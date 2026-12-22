@@ -64,7 +64,7 @@ theoremₛ oc_reindex_club_l (C : M.Models ZFC) (hw wk)
   let k := ZF.modelsKP Z
   let J := kp_pair_l k
   let φ : BinarySchema 2 := {code := closedₛ oc_tail_row_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest}
-  let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => α), fun _ => κ⟩
+  let ρ := envₛ[κ, α]
   have sat a E : φ.denote ρ a E ↔ Oc_tail_row_d J κ α a E := readₛ oc_tail_row_sat_l J Z.1 ..
   obtain_dep ⟨_, F, fn, pick⟩ := ZFC.collect_choice_l J C φ ρ κ (fun a ak =>
     (oc_tail_row_l Z hw wk reg step ak).imp fun E ce => (sat a E).mpr ce)

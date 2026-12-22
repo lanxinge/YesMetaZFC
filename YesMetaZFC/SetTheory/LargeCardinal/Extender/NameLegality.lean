@@ -40,15 +40,14 @@ include read tx wx dx iw id'
 theoremₛ eg_tuple_formula_l :
     ∃ φ : UnarySchema (l₀+2), ∀ (p : N.Domain) (s : M.Domain), M.mem s X → name p s →
       (φ.denote ((σ.push i₁).push i₀) p ↔ Eg_tuple_d ω d s) := by
-  let body : Formula 1 3 := eg_tuple_m (.bound 1) (.bound 2) .newest
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  let body := set! (s ω d) ⟪⌜eg_tuple_m⌝ₚ(ω, d, s)⟫
+  have closed : body.FreeClosed := by closedₛ [body]
   obtain_dep ⟨q,cq,holds⟩ := read.truth_l (pr_base_m body) (pr_base_closed_l _ closed)
   refine ⟨⟨closedₛ[cq] q⟩,fun p s sx ps => ?_⟩
-  let v : Fin 3 → N.Domain := Fin.cases p (Fin.cases i₀ (fun _ => i₁))
+  let v : Fin 3 → N.Domain := [p, i₀, i₁].get
   let η : Env U 3 := ⟨fun i => [⟨s,sx⟩,⟨ω,wx⟩,⟨d,dx⟩].get i,fun _ => ⟨s,sx⟩⟩
   simp only [schema_read]
-  refine (holds v η
-    (Fin.cases ps (Fin.cases iw (Fin.cases id' (fun i => i.elim0))))).trans ?_
+  refine (holds v η (by rowₛ)).trans ?_
   apply (pr_base_sat_l I k dst tx η body (eg_tuple_delta_l ..)).trans
   exact eg_tuple_sat_l Z.1 ..
 
@@ -56,15 +55,14 @@ theoremₛ eg_valid_formula_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (h
     ∃ φ : BinarySchema (l₀+2), ∀ (p t : N.Domain) (a x : M.Domain),
       M.mem a X → M.mem x X → name p a → name t x →
       (φ.denote ((σ.push i₁).push i₀) p t ↔ Eg_valid_d ω d β a x) := by
-  let body : Formula 1 5 := eg_valid_at_m (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1)
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  let body := set! (ξ x a ω d) ⟪⌜eg_valid_at_m⌝ₚ(ω, d, ξ, a, x)⟫
+  have closed : body.FreeClosed := by closedₛ [body]
   obtain_dep ⟨q,cq,holds⟩ := read.truth_l (.existsE (pr_base_m body)) (pr_base_closed_l _ closed)
   refine ⟨⟨closedₛ[cq] q⟩,fun p t a x ax xx pa tX => ?_⟩
-  let v : Fin 4 → N.Domain := Fin.cases t (Fin.cases p (Fin.cases i₀ (fun _ => i₁)))
+  let v : Fin 4 → N.Domain := [t, p, i₀, i₁].get
   let η : Env U 4 := ⟨fun i => [⟨x,xx⟩,⟨a,ax⟩,⟨ω,wx⟩,⟨d,dx⟩].get i,fun _ => ⟨x,xx⟩⟩
   simp only [schema_read]
-  refine (holds v η
-    (Fin.cases tX (Fin.cases pa (Fin.cases iw (Fin.cases id' (fun i => i.elim0)))))).trans ?_
+  refine (holds v η (by rowₛ)).trans ?_
   have test (u : U.Domain) : Formula.satisfies (η.push u) (pr_base_m body) ↔
       Eg_valid_at_d ω d u.val a x := by
     apply (pr_base_sat_l I k dst tx _ body (eg_valid_at_delta_l ..)).trans
@@ -74,7 +72,7 @@ theoremₛ eg_valid_formula_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (h
   · rintro ⟨u,ou,n,nw,inj,ar⟩
     exact ⟨n,nw,eg_support_mono_l k inj (lim.1.transitive u.val ((ht _).mpr ⟨u.property,ou⟩)),ar⟩
   · rintro ⟨n,nw,inj,ar⟩
-    obtain_dep ⟨u,ub,small⟩ := eg_support_bound_l Z hw lim nw inj
+    obtain_dep ⟨u,ub,small⟩ := fillₛ eg_support_bound_l via []
     exact ⟨⟨u,((ht u).mp ub).1⟩,lim.1.mem ub,n,nw,small,ar⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

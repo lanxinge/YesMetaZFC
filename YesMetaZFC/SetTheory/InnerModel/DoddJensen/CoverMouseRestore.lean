@@ -32,7 +32,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 有限参数逐点搬运，原生成段不动。 -/
-theoremₛ Dj_mouse_at_d.origin_l (hw : M.IsOmega ω) (short : Dj_short_d k ω η s)
+theoremₛ Dj_mouse_at_d.origin_l (hw) (short : Dj_short_d k ω η s)
     (pos : Dj_mouse_at_d k s i b Y V) :
     ∃ γ ρ q, M.SuccessorOf ρ γ ∧ M.mem ρ b ∧ M.mem q Y ∧ Finite_d I ω q ∧
       (∀ x, M.mem x q → M.IsOrdinal x) ∧ Dj_origin_d k ω b Y V ρ q s := by
@@ -46,11 +46,11 @@ theoremₛ Dj_mouse_at_d.origin_l (hw : M.IsOmega ω) (short : Dj_short_d k ω �
   have hz := oz.empty_mem_of_nonempty k ⟨i,hi⟩ zero
   obtain_dep ⟨c,R,root⟩ := h.root_at_l ⟨i,hi⟩ zero
   obtain_dep ⟨f,leg⟩ := h.map_l hz hi ((oz.compare_eq_l Z.1 hz hi).imp_right fun t => t.resolve_right (zero i))
-  obtain_dep ⟨q,_,_,_,_,_,_,rr,pq,fin,ord,_⟩ := h.generator_range_l Z hw leg root tip gen
+  obtain_dep ⟨q,_,_,_,_,_,_,rr,pq,fin,ord,_⟩ := fillₛ h.generator_range_l via []
   have src := h.trace_model_l Z m.2.2.1 root
   have dst := h.trace_model_l Z m.2.2.1 tip
   have emb := (h.elementary_l Z).arrows z i f c X U R d Y V S leg root.2.2.1 tip.2.2.1 src.2 dst.2
-  have db := h.critical _ _ _ _ _ leg root.1 tip.1
+  haveₛ db := h.critical .. leg root.1 tip.1
   have st := m.2.1.stage_l Z
   exact ⟨γ,ρ,q,step,(h.mem_iff_l leg rr db).mp gen.1,emb.inject.1.output_mem_of_pairMember pq,fin,ord,
     D,X,U,p,f,tag,st,m.2.2.1,gen,⟨c,R,d,S,src.2,dst.2,emb⟩,db,pq,
@@ -62,8 +62,8 @@ variable (l : N.Models KPi)
 local_alias "p" => (KPi.models_iff_l.mp l).1
 include tr
 
-theoremₛ Dj_restore_d.root_l {o : N.Domain} (hw : M.IsOmega o.val) (rules : Dj_restore_d p o)
-    (short : Dj_short_d k o.val η s) (pos : Dj_mouse_at_d k s i b Y V)
+theoremₛ Dj_restore_d.root_l {o} (hw : M.IsOmega o.val) (rules : Dj_restore_d p o)
+    (short : Dj_short_d k o.val η s) (pos)
     (yb : M.mem Y B) (vb : M.mem V B) : M.mem s B := by
   obtain ⟨it,sub⟩ := pos.stage_l Z short.mouse_l
   have st := it.stage_l Z

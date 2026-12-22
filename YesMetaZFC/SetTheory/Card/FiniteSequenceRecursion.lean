@@ -25,7 +25,7 @@ theoremₛ fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X 
   obtain_dep ⟨i, x, hc⟩ := hF.1.1 p hp
   have hi : M.PairMember I i x F := ⟨p, hc, hp⟩
   exact (hD p).mpr ⟨i, by balance [hω.transitive, ZF.modelsKP, hF.input_mem_of_pairMember] ,
-    x, hF.output_mem_of_pairMember hi, hc⟩
+    x, by chaseₛ, hc⟩
 
 theoremₛ fseq_step_exists_l (hZF) (κ X S Q J H : M.Domain) :
     ∃ K, Fseq_step_d I κ X S Q J H K := by
@@ -41,10 +41,10 @@ theoremₛ fseq_recursion_l (hZF) .. (hω κ X S Q J) :
   have hc : M.IsClassFunctionOnTransfiniteSequences I ((fseq_step_s (𝒞 := 𝒞)).denote (fseq_env_l κ X S Q J)) := by
     rw [ho]
     intro P _
-    obtain ⟨K, hK⟩ := fseq_step_exists_l I hZF κ X S Q J P
+    obtainₛ K from fseq_step_exists_l I hZF κ X S Q J P
     exact ⟨K, hK, fun L hL => hL.1.eq_of_pairMember_iff hZF.1 hK.1
       (fun F z => (hL.2 F z).trans (hK.2 F z).symm)⟩
-  obtain ⟨H, hH⟩ := recursiveSequence_exists hZF I (fseq_env_l κ X S Q J) (fseq_step_s (𝒞 := 𝒞)) hc (hω.isOrdinal (ZF.modelsKP hZF))
+  obtainₛ H from recursiveSequence_exists hZF I (fseq_env_l κ X S Q J) (fseq_step_s (𝒞 := 𝒞)) hc (hω.isOrdinal (ZF.modelsKP hZF))
   exact ⟨H, by simpa only [ho] using hH⟩
 
 end ZF

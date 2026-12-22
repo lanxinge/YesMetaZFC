@@ -65,12 +65,12 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
     (proj : Ra_pr1_d k ω c Y σ) (st : M.mem σ θ) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ ∃ γ, M.mem γ β ∧ Rwc_bad_d k ω A X N κ W ν γ := by
   obtain ⟨hs,cl,defW,p,py,cond⟩ := model
-  have cut := stage.cut_l Z hw lim lu ht big ba
-  rcases cond.lower_l Z hw lim lu ht kn num big cut hs cl nu kn' py proj with club | ns
+  haveₛ cut := stage.cut_l via []
+  rcases (fillₛ cond.lower_l via []) with club | ns
   · exact .inl club
   have ⟨ob,ly,height,_,old⟩ := stage
   have sy := ((height σ).mp st).1
-  have card := proj.card_l Z hw ob ly hs cl sy
+  haveₛ card := proj.card_l via []
   obtain_dep ⟨μ,mn,_,_,lm,_⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim (fun i h => ((ht _).mp h).1) kn num
   have wn := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lm.1
     (ra_limit_omega_l Z hw lm) lim.1.transitive mn
@@ -98,9 +98,8 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
   · have vu := Ra_layer_d.mono_l Z hw (show Ra_layer_d A σ V from ⟨γ,lg.1,lv,hv⟩)
       ⟨ν,lim.1,lu,ht⟩ (fun _ h => eq.symm ▸ h)
     obtain rfl := Z.1.eq_of_same_members V U fun x => ⟨vu x,uv x⟩
-    exact .inl (def'.club_l Z hw lim lu ht kn num dst ce wu)
-  · obtain_dep ⟨q,qv,cap⟩ := diag.cond_l Z hw big.ordinal big.level ob ly hs cl proj lg lv hv vy
-      tn an py cond od ord sz gen first dst
+    exact .inl (fillₛ def'.club_l via [])
+  · obtain_dep ⟨q,qv,cap⟩ := fillₛ diag.cond_l via [big.ordinal, big.level]
     exact .inr ⟨γ,gb,V,σ,E,e,S,⟨lg.1,lv,hv,lt,fun r h T tx tr =>
       power r h T (old r ((height _).mpr ⟨sub _ ((hv _).mp h).1,proj.1.mem h⟩) _ tx tr) tr⟩,
       ⟨dst,ce,def',q,qv,cap⟩,.inl lg⟩

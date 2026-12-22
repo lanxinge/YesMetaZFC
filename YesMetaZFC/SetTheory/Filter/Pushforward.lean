@@ -33,17 +33,17 @@ theoremₛ fi_push_l (h) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
   obtainₛ V, push := ⟪T ∈ 𝒫(E) | ∃ B ∈ U, Fe_pull_d(f, T, B)⟫ using I
   refine ⟨V, push, ⟨fun T ht => ((push T).mp ht).1, ?_, ?_, ?_⟩, ?_⟩
   · exact (push E).mpr ⟨fun _ h => h, D, hu.2.1, fun x => ⟨fun hx => fn.2.2 x hx,
-      fun ⟨y, _, xy⟩ => fn.input_mem_of_pairMember xy⟩⟩
+      fun ⟨y, _, xy⟩ => by chaseₛ⟩⟩
   · intro T C ht tc ce
     obtain ⟨_, B, bu, pre⟩ := (push T).mp ht
-    obtain ⟨A, hA⟩ := fe_pull_exists_l I h fn C
+    obtainₛ A from fe_pull_exists_l I h fn C
     have ad : M.MemberSubset A D := fun x hx => ((hA x).mp hx).elim fun y ⟨_, xy⟩ => fn.input_mem_of_pairMember xy
     exact (push C).mpr ⟨ce, A, hu.2.2.1 B A bu (fun x hx => (hA x).mpr
       (((pre x).mp hx).imp fun y ⟨hy, xy⟩ => ⟨tc y hy, xy⟩)) ad, hA⟩
   · intro T C ht hc
     obtain ⟨_, A, au, ta⟩ := (push T).mp ht
     obtain ⟨_, B, bu, cb⟩ := (push C).mp hc
-    obtainₛ W, hW := ⟪z ∈ T | z ∈ C⟫
+    letₛ W := ⟪z ∈ T | z ∈ C⟫
     obtainₛ D', hD := ⟪z ∈ A | z ∈ B⟫
     have pre : Fe_pull_d I f W D' := by
       intro x
@@ -58,7 +58,7 @@ theoremₛ fi_push_l (h) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
       fun y hy => ((hW y).mp hy).1, fun y hy => ((hW y).mp hy).2⟩
   · intro T ht
     obtain ⟨_, B, bu, pre⟩ := (push T).mp ht
-    obtain ⟨x, hx⟩ := proper B bu
+    obtainₛ x from proper B bu
     exact ((pre x).mp hx).imp fun y hy => hy.1
 
 /-- 超滤子的推前仍为超滤子，由目标集互补对的原像二择得到。 -/
@@ -66,20 +66,20 @@ theoremₛ fi_push_ultra_l (h) {D E f U} (fn)
     (hu : Maximal_d D U) : ∃ V, Fi_push_d I E f U V ∧ Maximal_d E V := by
   let K := ZF.modelsKP h
   obtain ⟨V, push, filt, proper⟩ := fi_push_l I h fn hu.1 hu.2.1
-  obtainₛ P, hP := ⟪𝒫(D)⟫
+  letₛ P := ⟪𝒫(D)⟫
   refine ⟨V, push, maximal_of_decides_d K filt proper fun T C te hC => ?_⟩
-  obtain ⟨B, hB⟩ := fe_pull_exists_l I h fn T
-  obtainₛ A, hA := ⟪z ∈ D | z ∉ B⟫
+  obtainₛ B from fe_pull_exists_l I h fn T
+  letₛ A := ⟪z ∈ D | z ∉ B⟫
   have bd : M.MemberSubset B D := fun x hx => ((hB x).mp hx).elim fun y ⟨_, xy⟩ => fn.input_mem_of_pairMember xy
   rcases maximal_decides_d K hP hu bd hA with bu | au
   · exact Or.inl ((push T).mpr ⟨te, B, bu, hB⟩)
   · refine Or.inr ((push C).mpr ⟨fun x hx => ((hC x).mp hx).1, A, au, fun x => ?_⟩)
     constructor
     · intro hx
-      obtain ⟨y, ye, xy⟩ := fn.2.2 x ((hA x).mp hx).1
+      chaseₛ [fn] at x as ⟨y, ye, xy⟩
       exact ⟨y, (hC y).mpr ⟨ye, fun yt => ((hA x).mp hx).2 ((hB x).mpr ⟨y, yt, xy⟩)⟩, xy⟩
     · rintro ⟨y, yc, xy⟩
-      exact (hA x).mpr ⟨fn.input_mem_of_pairMember xy, fun xb => by
+      exact (hA x).mpr ⟨by chaseₛ, fun xb => by
         obtain ⟨z, zt, xz⟩ := (hB x).mp xb
         exact ((hC y).mp yc).2 (fn.1.2 x z y xz xy ▸ zt)⟩
 
@@ -99,9 +99,9 @@ theoremₛ fi_finite_pull_l (h) {ω D E f T} (hw : M.IsOmega ω)
       ((ha x).mp hx).elim fun y hy => hO y hy.1))
   · intro S a T _ ih add
     refine (sat T).mpr (fun A ha => ?_)
-    obtain ⟨B, hB⟩ := fe_pull_exists_l I h fn S
-    obtainₛ Z, hZ := ⟪{a}⟫
-    obtain ⟨C, hC⟩ := fe_pull_exists_l I h fn Z
+    obtainₛ B from fe_pull_exists_l I h fn S
+    letₛ Z := ⟪{a}⟫
+    obtainₛ C from fe_pull_exists_l I h fn Z
     have cf : Fi_fiber_d I f a C := fun x => (hC x).trans ⟨fun ⟨y, hy, xy⟩ => ((hZ y).mp hy) ▸ xy,
       fun xa => ⟨a, (hZ a).mpr rfl, xa⟩⟩
     refine ZF.finite_union_l I h hw ((sat S).mp ih B hB) (fib a C cf) (fun x => (ha x).trans ⟨?_, ?_⟩)
@@ -109,7 +109,7 @@ theoremₛ fi_finite_pull_l (h) {ω D E f T} (hw : M.IsOmega ω)
       exact ((add y).mp yt).elim (fun ys => Or.inl ((hB x).mpr ⟨y, ys, xy⟩)) (fun e => Or.inr ((cf x).mpr (e ▸ xy)))
     · rintro (xb | xc)
       · obtain ⟨y, ys, xy⟩ := (hB x).mp xb
-        exact ⟨y, (add y).mpr (Or.inl ys), xy⟩
+        balance via []
       · exact ⟨a, (add a).mpr (Or.inr rfl), (cf x).mp xc⟩
 
 theoremₛ fi_push_free_l (h) {ω E f U V T} (hw)

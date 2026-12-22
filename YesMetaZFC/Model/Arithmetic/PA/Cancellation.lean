@@ -15,13 +15,13 @@ variable (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m)
 include hO
 
 private noncomputable def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
-  .fvar .here
+  vₘ[.here]
 
 private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
-  .fvar (.there .here)
+  vₘ[.there .here]
 
 private noncomputable def v₂ {Δ : SortContext signature_m} :
-    Term signature_m [] (.num :: .num :: .num :: Δ) .num := .fvar (.there (.there .here))
+    Term signature_m [] (.num :: .num :: .num :: Δ) .num := vₘ[.there (.there .here)]
 
 theoremₛ add_right_cancel_m {m n} (p : num_l ℳ)
     (h : add_l m p = add_l n p) : m = n :=

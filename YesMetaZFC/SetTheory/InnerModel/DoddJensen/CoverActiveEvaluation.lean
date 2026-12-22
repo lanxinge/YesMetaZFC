@@ -31,7 +31,7 @@ theoremₛ map_l (eq : A = h.predicate) (s : Spred_d I c h.target.U A R) :
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 s dst
   exact emb
 
-theoremₛ truth_l (mn : M.mem m h.n) (eq : A = h.predicate) (s : Spred_d I c h.target.U A R) :
+theoremₛ truth_l (mn : M.mem m h.n) (eq s) :
     Dj_pred_los_d h.target h.model s := by
   subst A
   rcases h.reps with ⟨zero,_⟩ | ⟨_,_,_,_,_,dst,los⟩
@@ -39,7 +39,7 @@ theoremₛ truth_l (mn : M.mem m h.n) (eq : A = h.predicate) (s : Spred_d I c h.
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 s dst
   exact los
 
-private theoremₛ call_of_l (mn : M.mem m h.n)
+private theoremₛ call_of_l (mn)
     (op : ∀ ⦃l⦄, M.SuccessorOf h.n l → ∀ f, Ra_calc_d W P l f →
       ∃ g, Ra_calc_d W P l g ∧ ∀ i, M.mem i W → Rd_entry_d (f i) (g i) F) :
     Dj_callable_d h.target F := by
@@ -57,17 +57,17 @@ private theoremₛ call_of_l (mn : M.mem m h.n)
   have eq := (fn0_function_l k fn).1.2 i _ _ (row i iv) iq
   exact read ip ▸ eq ▸ apply i (a.inside_l Z iv)
 
-theoremₛ call_l (mn : M.mem m h.n) (mf : Rd_entry_d m F P) : Dj_callable_d h.target F := by
+theoremₛ call_l (mn) (mf : Rd_entry_d m F P) : Dj_callable_d h.target F := by
   refine h.call_of_l Z mn ?_
   intro l step f cf
   have lf : Rd_entry_d l F P := by
     rcases (step m).mp mn with ml | eq
     · have lw := (h.omega.isOrdinal k).transitive h.n h.degree.1 l step.predecessor_mem
-      exact h.ops.lift_l mf lw ml
+      balance [h.ops.lift_l]
     · exact Z.1.eq_of_same_members m l eq ▸ mf
   exact cf.map_l Z h.toRa_measured_m lf
 
-private theoremₛ native_l (mn : M.mem m h.n) : Dj_callable_d h.target h.G := by
+private theoremₛ native_l (mn) : Dj_callable_d h.target h.G := by
   let t := h.toRa_measured_m
   have b := t.base_l Z
   obtain_dep ⟨p,pw,read⟩ := ra_call_program_l k b h.base.functions_l.1

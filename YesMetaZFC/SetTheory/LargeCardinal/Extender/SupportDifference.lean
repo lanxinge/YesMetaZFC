@@ -40,7 +40,7 @@ theoremₛ Ew_node_d.left_l (np : Ew_node_d ω d ζ X p)
   exact hit.1 z x pz rx ▸ hit.2 z y pz qy
 
 theoremₛ Ew_sub_d.predecessor_l (sub : Ew_sub_d ω d ζ F p q)
-    (base : Ew_source_d k ω d ζ X F) (hw : M.IsOmega ω) (np : Ew_node_d ω d ζ X p)
+    (base hw np)
     (h : Ew_cmp_d false ω d ζ F r p) : Ew_cmp_d false ω d ζ F r q := by
   apply (ew_cmp_iff_l false).mpr
   refine (Ew_big_d.and_l Z base hw sub ((ew_cmp_iff_l false).mp h)).mono_l ?_
@@ -52,14 +52,14 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
 
-theoremₛ ew_sub_iff_l (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d ζ X q) :
+theoremₛ ew_sub_iff_l (np) (nq : Ew_node_d ω d ζ X q) :
     Ew_sub_d ω d ζ F p q ↔ ∀ r, Ew_node_d ω d ζ X r →
       Ew_cmp_d false ω d ζ F r p → Ew_cmp_d false ω d ζ F r q := by
   refine ⟨fun h _ _ => h.predecessor_l Z base hw np,fun imp => ?_⟩
   let ps : Fin 2 → M.Domain := Fin.cases p (fun _ => q)
-  have nodes : ∀ i, Ew_node_d ω d ζ X (ps i) := Fin.cases np (fun _ => nq)
-  let φ : Formula 1 3 := .conj (.mem .newest (.bound 1)) (.neg (.mem .newest (.bound 2)))
-  let η (x y : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
+  have nodes : ∀ i, Ew_node_d ω d ζ X (ps i) := by rowₛ
+  let φ := set! (x y z) ⟪x ∈ y ∧ x ∉ z⟫
+  let η (x y : M.Domain) := envₛ[x, y]
   have env {e x y} (px : Ew_value_d d ζ p e x) (qy : Ew_value_d d ζ q e y) :
       Ew_env_d d ζ ps e (η x y) := Fin.cases px (fun _ => qy)
   have read (x y z : M.Domain) :
@@ -84,7 +84,7 @@ theoremₛ ew_sub_iff_l (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d ζ X q
     obtain_dep ⟨z,_,rz,_⟩ := nr.value_l k fe
     exact (((read x y z).mp (sat _ ((env px qy).push_l rz))).2 (mem z y rz qy)).elim
 
-theoremₛ ew_ext_l (np : Ew_node_d ω d ζ X p) (nq : Ew_node_d ω d ζ X q)
+theoremₛ ew_ext_l (np nq)
     (same : ∀ r, Ew_node_d ω d ζ X r →
       (Ew_cmp_d false ω d ζ F r p ↔ Ew_cmp_d false ω d ζ F r q)) : Ew_cmp_d true ω d ζ F p q := by
   have a := (ew_sub_iff_l Z hw ob lx dx base np nq).mpr fun r nr => (same r nr).mp

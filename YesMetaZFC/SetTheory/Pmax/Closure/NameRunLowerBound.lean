@@ -44,7 +44,7 @@ theoremₛ Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Doma
       Cl_saved_archive_d Q.D ω z Q.k.val b.val Q.J.val p.val ∧
       ∃ x, Co_parameter_witness_d k Q.w Q.k b x := by
     obtain_dep ⟨_,_,_,H,d,Y,S,_,j,α,T,N,G,J,b',_,_,len,h,tip,tr,sm,_,_,_,_,zj,kj,aj,pb,⟨_,jJ,trace⟩,_⟩ :=
-      Q.name_run_native_endpoint_l CM wf hw zero hΩ ew ez ez run cs es columns prod sched stat view ip R
+      (fillₛ Q.name_run_native_endpoint_l via [R])
     have eb : b' = b.val := Z.1.eq_of_same_members _ _ fun y => (pb y).trans (params y).symm
     have src : Smem_d I d.val Y.val S.val := by balance [image_smem_l]
     have ab : Rd_entry_d R.a.val b.val j.val := eb ▸ aj
@@ -75,14 +75,14 @@ theoremₛ Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Doma
         ⟨bounded,len,init,tip,(co_member0_iff_l K).mpr ⟨tr,src⟩,arrow,jJ,ab,trace⟩
       exact ⟨v,fun i => (values i).property,⟨check,ez,rfl,rfl,kj,R.D,R.R,R.code,
         (co_member0_iff_l K).mpr ⟨R.transitive,R.src⟩,cl_condition_height_l Z R⟩,rfl⟩
-    · have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zj h.first tip R.src.1 src.1
+    · haveₛ em := h.diagram.elementary via [h.first, R.src.1, src.1]
       obtain_dep ⟨x,xp⟩ := R.parameter
       have wR : M.mem ω R.D := Eq.mp (congrArg (fun t => M.mem t R.D) R.omega_eq) R.w.property
       have eω : (⟨ω,wR⟩ : W[R.src,R.R].Domain) = R.w := Subtype.ext R.omega_eq.symm
-      have eκ : (⟨R.k.val,em.1.1.input_mem_of_pairMember kj⟩ : W[R.src,R.R].Domain) = R.k := Subtype.ext rfl
-      have eα : (⟨R.a.val,em.1.1.input_mem_of_pairMember ab⟩ : W[R.src,R.R].Domain) = R.a := Subtype.ext rfl
+      have eκ : (⟨R.k.val,by chaseₛ⟩ : W[R.src,R.R].Domain) = R.k := Subtype.ext rfl
+      have eα : (⟨R.a.val,by chaseₛ⟩ : W[R.src,R.R].Domain) = R.a := Subtype.ext rfl
       have par : Co_parameter_witness_d R.kpD ⟨ω,wR⟩
-          ⟨R.k.val,em.1.1.input_mem_of_pairMember kj⟩ ⟨R.a.val,em.1.1.input_mem_of_pairMember ab⟩ x := by
+          ⟨R.k.val,by chaseₛ⟩ ⟨R.a.val,by chaseₛ⟩ x := by
         rwa [eω,eκ,eα]
       obtain_dep ⟨xD,up⟩ := co_parameter_stage_l Z hw wR x.property R.transitive tr Q.transitive R.src src Q.src
         R.kpD k em kj ab Y.property par
@@ -90,7 +90,7 @@ theoremₛ Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Doma
       have ew' : w = Q.w := Subtype.ext Q.omega_eq.symm
       have height : W.IsHartogsNumber (kp_pair_l k) Q.k w := ew'.symm ▸ Q.height
       have out : Co_parameter_witness_d k w Q.k b ⟨x.val,xD⟩ := up height
-      exact ⟨⟨x.val,xD⟩,ew' ▸ out⟩
+      balance via []
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   obtain_dep ⟨i,ik⟩ := lim.2.1
   obtain_dep ⟨p,ip⟩ := (cs.2.2 i).mp ik

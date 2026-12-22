@@ -72,7 +72,7 @@ theoremₛ co_matrix_sat_l (ext : Extensional M) .. (φ) (ρ : Env M d)
   | falsum => exact Formula.satisfies_falsum_iff _
   | equal => balance [Formula.satisfies_extensionalEq_iff_eq]
   | member | ns | real => balance [Formula.satisfies_mem_iff]
-  | neg _ ih => exact (Formula.satisfies_neg_iff _ _).trans (not_congr (ih ..))
+  | neg _ ih => balance [Formula.satisfies_neg_iff, not_congr, ih]
   | conj _ _ ih kh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ..) (kh ..))
   | @existsMem n i φ ih =>
     refine (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => ?_)
@@ -92,7 +92,7 @@ theoremₛ co_matrix_trace_l {D J A J' A'} (tr : M.TransitiveSet D)
   | ns i => balance [ns, vD]
   | real i => balance [real, vD]
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih kh => exact and_congr (ih v vD) (kh v vD)
+  | conj _ _ ih kh => balance [and_congr, ih, kh]
   | existsMem i _ ih =>
     exact exists_congr fun x => and_congr_right fun hx =>
       ih (Fin.cases x v) (Fin.cases (tr _ (vD i) _ hx) vD)

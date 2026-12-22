@@ -26,7 +26,7 @@ end
 @[simp] theoremₛ tg_program_packet_closed_l {d} (ω n r : Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_program_packet_m ω n r).FreeClosed := by
-  simp -implicitDefEqProofs [hw, hn, hr]
+  closedₛ [hw, hn, hr]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -35,7 +35,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ tg_program_packet_exists_l {ω H n} (hω : M.IsOmega ω) (hH : V_d I ω H) (hn : M.mem n ω) :
     ∃ r, M.mem r H ∧ Tg_program_packet_d hZF ω n r := by
   obtain_dep ⟨b, σ, a, z, prog⟩ := ts_program_l hZF hω hn
-  have algebra := sc_v_algebra_l hZFC (hω.isLimitOrdinal (ZF.modelsKP hZF)) hH
+  haveₛ algebra := sc_v_algebra_l via [hω.isLimitOrdinal (ZF.modelsKP hZF)]
   have bound j := ZF.v_ordinal_mem_l I hZF hH (hω.transitive (ZF.modelsKP hZF) b prog.length (σ j) (prog.slots j))
   obtain_dep ⟨p, hp, cp⟩ := sc_quad_l algebra (bound 0) (bound 1) (bound 2) (bound 3)
   obtain_dep ⟨q', hq', cq'⟩ := algebra.kpair_l (bound 5) (bound 6)
@@ -53,13 +53,13 @@ noncomputable def Tg_program_catalog_d (ω H Γ : M.Domain) : Prop := Fn0_d ω H
 
 theoremₛ tg_program_catalog_l .. (hω) :
     ∃ H Γ, V_d I ω H ∧ Tg_program_catalog_d hZFC ω H Γ ∧ M.MemberSubset Γ H := by
-  obtain_dep ⟨H, hH⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
+  obtainₛ H from ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : BinarySchema 1 := { code := closedₛ tg_program_packet_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ set! (r n ω) ⟪⌜tg_program_packet_m⌝ₚ(ω, n, r)⟫ }
   have sat n r : φ.denote ρ n r ↔ Tg_program_packet_d hZF ω n r := readₛ tg_program_packet_sat_l hZF ..
   obtain_dep ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := H) (fun n hn => by
     obtain_dep ⟨r, hr, packet⟩ := tg_program_packet_exists_l hZFC hω hH hn
-    exact ⟨r, hr, (sat n r).mpr packet⟩)
+    balance via [])
   refine ⟨H, Γ, hH, ⟨by balance [fn0_of_function_l] , fun n r hr => (sat n r).mp (all n r hr)⟩, ?_⟩
   intro p hp
   obtain_dep ⟨n, r, pair⟩ := fn.1.1 p hp
@@ -95,12 +95,12 @@ set_predicate Tg_reply_language_native_d / tg_reply_language0_m (ω e l n κ B U
 
 end
 
-noncomputable def tg_reply_language_m {d} (ω e l n κ B U D r b h : Term d) : Formula 1 d :=
+noncomputable defₛ tg_reply_language_m {d} (ω e l n κ B U D r b h : Term d) : Formula 1 d :=
   tg_reply_language0_m.bind (fun i => [ω, e, l, n, κ, B, U, D, r, b, h].get i)
 
 @[simp] theoremₛ tg_reply_language0_closed_l : tg_reply_language0_m.FreeClosed := tg_reply_language0_m_freeClosed
 
-@[simp] theoremₛ tg_reply_language_m_freeClosed {d} (ω e l n κ B U D r b h : Term d)
+@[simp] theoremₛ tg_reply_language_m_freeClosed .. (ω e l n κ B U D r b h)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hk : κ.freeSupport = []) (hB : B.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = [])
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
@@ -171,7 +171,7 @@ theoremₛ tg_query_packet_exists_l (hZFC : M.Models ZFC) {ω e δ X κ k s t}
   have hen := (hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive l last.predecessor_mem e hel
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
   obtain_dep ⟨r, m, b, h, a, base⟩ := tg_query_base_l hZF hω he hn last.predecessor_mem hel
-  have nat := tt_constants_finite_l hZF hω finite limit rank constants
+  haveₛ nat := tt_constants_finite_l via [finite]
   obtain_dep ⟨root, max, bound, height, node⟩ := base.scope_l I (ZF.modelsKP hZF) pool nat.1 hs ht nat.2
   let q : Tg_reply_queries_d M := ⟨r, b, h⟩
   have language : Tg_reply_language_d hZF ω e l n κ B U D q :=
@@ -179,11 +179,10 @@ theoremₛ tg_query_packet_exists_l (hZFC : M.Models ZFC) {ω e δ X κ k s t}
   have algebra := sc_v_algebra_l hZFC hδ hX
   have trans := v_transitive_l I hX
   have hB := ZF.v_mem_l I hZF language.rank hX hk
-  have hU := tt_constants_rank_l hZF hX hδ hk language.rank language.constants
+  haveₛ hU := tt_constants_rank_l via [language.rank, language.constants]
   have hD := language.pool.rank_mem_l (ZF.modelsKP hZF) hω hX hδ (ZF.v_ordinal_mem_l I hZF hX hwδ) hn hU
   have hwX := ZF.v_ordinal_mem_l I hZF hX hwδ
-  obtain_dep ⟨hr, hm, hb, hh, ha⟩ := base.rank_l hZF hω hX hδ hwX hn
-    (trans U hU s hs) (trans U hU t ht) (trans ω hwX k finite)
+  obtain_dep ⟨hr, hm, hb, hh, ha⟩ := fillₛ base.rank_l via [trans U hU s hs, trans U hU t ht, trans ω hwX k finite]
   obtain_dep ⟨v, hv, cv⟩ := algebra.kpair_l hh ha
   obtain_dep ⟨p, hp, cp⟩ := sc_quad_l algebra hr hm hb hv
   obtain_dep ⟨c, hc, cc⟩ := sc_quad_l algebra hB hU hD hp
@@ -243,9 +242,9 @@ theoremₛ tg_query_catalog_l {ω e δ X} (hω : M.IsOmega ω) (he : ∀ x, ¬ M
   obtain_dep ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := X) (fun x _ => by
     by_cases key : Tg_query_key_d hZF ω δ x
     · obtain_dep ⟨κ, k, s, t, code, hk, request⟩ := key
-      obtain_dep ⟨c, hc, packet⟩ := tg_query_packet_exists_l hZFC hω he hδ hwδ hX hk request
-      exact ⟨c, hc, (sat x c).mpr (Or.inl ⟨κ, k, s, t, code, hk, request, packet⟩)⟩
-    · exact ⟨e, heX, (sat x e).mpr (Or.inr ⟨key, rfl⟩)⟩)
+      obtain_dep ⟨c, hc, packet⟩ := fillₛ tg_query_packet_exists_l via []
+      balance via []
+    · balance via [])
   refine ⟨Γ, ⟨by balance [fn0_of_function_l] , fun κ k s t x c code hk request entry => ?_⟩, ?_⟩
   · rcases (sat x c).mp (all x c entry) with ⟨κ', k', s', t', code', _, _, packet⟩ | invalid
     · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := code'.unique_l code
@@ -267,7 +266,7 @@ theoremₛ Tg_query_catalog_d.get_l {ω e δ X Γ κ k s t} (table : Tg_query_ca
   have hU := tt_constants_rank_l hZF hX hδ hk rank constants
   obtain_dep ⟨x, hx, code⟩ := sc_quad_l (sc_v_algebra_l hZFC hδ hX) (ZF.v_ordinal_mem_l I hZF hX hk)
     (trans ω (ZF.v_ordinal_mem_l I hZF hX hwδ) k finite) (trans U hU s hs) (trans U hU t ht)
-  obtain_dep ⟨c, _, entry⟩ := table.1.2.1 x hx
+  chaseₛ [table.1] at x as ⟨c, _, entry⟩
   exact ⟨x, c, code, entry, table.2 κ k s t x c code hk ⟨limit, finite, B, U, rank, constants, hs, ht⟩ entry⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -292,7 +291,7 @@ theoremₛ Tg_aux_data_d.unique_l {a ℓ t κ u ℓ' t' κ' u' : M.Domain}
   obtain_dep ⟨b, head, tail⟩ := h
   obtain_dep ⟨b', head', tail'⟩ := h'
   obtain ⟨rfl, rfl, rfl⟩ := head.unique_l head'
-  exact ⟨rfl, rfl, kpair_injective_l M tail tail'⟩
+  chaseₛ
 
 noncomputable def Tg_ee_data_d (Γ κ n B U D : M.Domain) (q : Ee_queries_d M) : Prop :=
   ∃ x c p, KPair_d M x κ n ∧ Rd_entry_d x c Γ ∧ Rd_quad_d c B U D p ∧
@@ -351,13 +350,12 @@ theoremₛ Tg_program_data_d.unique_l {I : kpair_convention_l.Interpretation M} 
   subst c'
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := row.unique_l row'
   obtain_dep ⟨a, b, c, d⟩ := first.unique_l first'
-  obtain_dep ⟨e, f, g⟩ := last.unique_l last'
-  chaseₛ
+  balance via [last.unique_l last']
 
 @[simp] theoremₛ tg_program_data_closed_l {d} (Γ n b z : Term d) (σ : Fin 7 → Term d)
     (hΓ : Γ.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
     (hσ : ∀ j, (σ j).freeSupport = []) : (tg_program_data_m Γ n b z σ).FreeClosed := by
-  simp -implicitDefEqProofs [tg_program_data_m, Definitional.Formula.FreeClosed, hΓ, hn, hb, hz, hσ]
+  closedₛ [tg_program_data_m, hΓ, hn, hb, hz, hσ]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -385,9 +383,9 @@ theoremₛ Ee_catalog_d.read_l {ω δ X P Γ κ n B U D} {q}
 theoremₛ Ee_catalog_d.get_l .. (table hk hn hκ) :
     ∃ B U D, ∃ q : Ee_queries_d M, Tg_ee_data_d Γ κ n B U D q ∧ Ee_language_d hZF ω κ n B U D q := by
   obtain_dep ⟨x, key⟩ := (I).total κ n
-  obtain_dep ⟨c, _, entry⟩ := table.2.1.2.1 x ((table.1 x).mpr ⟨κ, hk, n, hn, key⟩)
+  chaseₛ [table.2.1, ((table.1 x).mpr ⟨κ, hk, n, hn, key⟩)] at x as ⟨c, _, entry⟩
   obtain_dep ⟨B, U, D, g, h, i, e, p, row, codes, language⟩ := table.2.2 κ n x c hk hn hκ key entry
-  exact_pack ⟨B, U, D, ⟨g, h, i, e⟩, ⟨x, c, p, key, entry, row, codes⟩, language⟩
+  balance via []
 
 theoremₛ Tg_query_catalog_d.read_l {ω e δ X Γ κ k s t B U D r m b h q}
     (table : Tg_query_catalog_d hZFC ω e δ X Γ) (hk)
@@ -418,8 +416,8 @@ theoremₛ Tg_program_catalog_d.read_l {ω H Γ n b z : M.Domain} {σ : Fin 7 �
 
 theoremₛ Tg_program_catalog_d.get_l {ω H Γ n} (table hn) : ∃ b z, ∃ σ : Fin 7 → M.Domain, ∃ a,
       Tg_program_data_d Γ n b z σ ∧ Ts_program_d hZF ω n b σ a z := by
-  obtain_dep ⟨c, _, entry⟩ := table.1.2.1 n hn
+  chaseₛ [table.1] at n as ⟨c, _, entry⟩
   obtain_dep ⟨b, z, p, q, s₀, s₁, s₂, s₃, s₄, s₅, s₆, a, row, first, last, prog⟩ := table.2 n c entry
-  exact_pack ⟨b, z, _, a, ⟨c, p, q, entry, row, first, last⟩, prog⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

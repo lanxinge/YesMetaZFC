@@ -53,8 +53,8 @@ theoremₛ ra_order_coherence_l (K : M.Models KPi) {A a U R}
     · subst d
       obtain ⟨rfl, rfl⟩ := ra_order_value_unique_l K hb hb'
       obtain ⟨rfl, rfl⟩ := ra_order_step_unique_l k hs hs'
-      exact Or.inl (rw_end_refl_l (bound W T h))
-    · have p := prev d hd B' Q' hb'
+      balance [Or.inl, rw_end_refl_l, bound]
+    · haveₛ p := prev via [hd]
       exact Or.inl (rw_end_trans_l (p.2.2 c hcd B Q W T hb hs)
         (ra_order_step_correct_l k p.2.1 hs').2.2.2)
     · have p := prev c hc B Q hb
@@ -102,8 +102,8 @@ theoremₛ ra_order_successor_l (K) {A a b U R V S}
       subst c
       obtain ⟨rfl, rfl⟩ := ra_order_value_unique_l K hX h
       obtain ⟨rfl, rfl⟩ := ra_order_step_unique_l k hB step
-      exact rw_end_refl_l (fun _ _ => next.2.2.1.entry_l)
-  obtain ⟨rfl, rfl⟩ := rw_join_top_l k.1 hu hr bound ((read W T).mpr ⟨a, hs.predecessor_mem, U, R, h, step⟩) top
+      balance [rw_end_refl_l, next.2.2.1.entry_l]
+  obtain ⟨rfl, rfl⟩ := fillₛ rw_join_top_l via [k.1, (read W T).mpr ⟨a, hs.predecessor_mem, U, R, h, step⟩]
   exact step
 
 theoremₛ ra_order_limit_l (K) ..

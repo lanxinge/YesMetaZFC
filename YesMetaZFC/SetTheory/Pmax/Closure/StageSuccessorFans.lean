@@ -37,8 +37,7 @@ theoremₛ cl_successor_fans_kp_l
           It_embedding_d I ω α Q G (v 0) Y (v 2) (v 3) ∧
           ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
   let φ : BinarySchema 7 := {
-    code := closedₛ cl_last_fan_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ set! (r i ω α v w N S k) ⟪⌜cl_last_fan_row_m⌝ₚ(ω, α, v, w, N, S, k, i, r)⟫ }
   let ρ : Env M 7 := ⟨fun i => [ω,α,Qs,Gs,N',S,k].get i,fun _ => k⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G f, ∃ v : Fin 4 → M.Domain,
       Rd_entry_d i Q Qs ∧ Rd_entry_d i G Gs ∧ Rd_entry_d i (v 1) N' ∧ Rd_entry_d i f S ∧ Rt_tuple_d v r ∧

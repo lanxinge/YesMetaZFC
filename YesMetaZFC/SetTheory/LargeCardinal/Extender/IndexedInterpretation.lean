@@ -39,7 +39,7 @@ theoremₛ Eg_piece_d.inside_l (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
     (piece : Eg_piece_d ω χ F V R) : M.MemberSubset R W := by
   intro p pr
   obtain_dep ⟨n,nw,a,inj,x,xv,tag,_⟩ := (piece p).mp pr
-  have aw := eg_support_mem_l Z hw ht cw nw inj (hw.subset_limitOrdinal k lc)
+  haveₛ aw := eg_support_mem_l via [hw.subset_limitOrdinal k lc]
   exact cw .opair a x a aw (vw _ xv) aw p (rd_opair_value_l Z.1 tag)
 
 variable (hw : M.IsOmega ω) (oy : M.IsOrdinal α) (ly : InnerModel.Ja_value_d A α Y)
@@ -59,11 +59,11 @@ theoremₛ Eg_hull_d.raw_cut_l (ld : InnerModel.Ja_value_d A d C) (ce : Rd_entry
   have oc := ob.mem cb
   have wc := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) oc.transitive dc
-  have lb := card.limit_l Z hw oy ly (ob.transitive χ cb ω wc)
-  have base := ja_generated_source_l Z hw ob lx crit.source
+  haveₛ lb := card.limit_l via [ob.transitive χ cb ω wc]
+  haveₛ base := ja_generated_source_l via [crit.source]
   have co := span.cofinal_l Z hw base emb crit.image
-  have ay := emb.acceptable_l Z fin co lb lx oy ly acc
-  have cd := bound.below_l Z hw base emb crit cb
+  haveₛ ay := emb.acceptable_l via []
+  haveₛ cd := bound.below_l via []
   have big := emb.card_l Z base.transitive co crit.image
     (crit.card_l Z emb ob lx (fun _ h => h) crit.source)
   have le := (emb.initial_acceptable_l Z fin ob lx acc crit.ordinal ld crit.image ce).2.1
@@ -76,7 +76,7 @@ theoremₛ Eg_hull_d.raw_cut_l (ld : InnerModel.Ja_value_d A d C) (ce : Rd_entry
     · exact (card.2.2 χ cb (size β bt)).elim
   subst θ
   obtain rfl := ja_value_unique_l K lx lu
-  exact ⟨ay,cd,le,td,lb,ht,read⟩
+  balance via []
 
 /-- 原活动结构在高度 χ 的压扁层及其低片段上有一个九参数一阶解释。 -/
 theoremₛ Eg_hull_d.squash_l (trace : Eg_trace_d ω d β X j F) :
@@ -102,10 +102,10 @@ theoremₛ Eg_hull_d.squash_l (trace : Eg_trace_d ω d β X j F) :
   obtain_dep ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
   obtain_dep ⟨ay,cd,le,bd,lim,hx,sel⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound ld ce
   obtain_dep ⟨cc,same,_,b,V,db,bc,bcard,size,lb,lv,hv,agree,_,stars⟩ :=
-    span.indexed_fragments_l Z hw oy ly ay lx cb card small emb crit dc high bound trace
+    (fillₛ span.indexed_fragments_l via [])
   obtain_dep ⟨r,W,_,lr,lw,ht⟩ := cc.level_l Z hw ob lx wc
   have layer : Ra_layer_d A χ W := ⟨r,lr.1,lw,ht⟩
-  have vw := Ra_layer_d.mem_l Z (show Ra_layer_d A b V from ⟨b,lb.1,lv,hv⟩) layer bc
+  haveₛ vw := Ra_layer_d.mem_l via [show Ra_layer_d A b V from ⟨b,lb.1,lv,hv⟩]
   have tw := ja_value_trans_l K lw
   have cw := (ja_value_closed_l K lr.1 lw).1
   have cv := ja_value_mem_l K db ld lv
@@ -114,7 +114,7 @@ theoremₛ Eg_hull_d.squash_l (trace : Eg_trace_d ω d β X j F) :
   let N := smdl_structure_l I (R := U) hs.1.2.1
   let ρ : Env N 4 := ⟨fun i => [⟨ω,((ht ω).mp wc).1⟩,⟨V,vw⟩,⟨d,((ht d).mp dc).1⟩,⟨C,tw _ vw _ cv⟩].get i,
     fun _ => ⟨V,vw⟩⟩
-  have base := ja_generated_source_l Z hw ob lx crit.source
+  haveₛ base := ja_generated_source_l via [crit.source]
   obtain_dep ⟨Q,cut⟩ := ra_cut_exists_l k A X
   obtain_dep ⟨c,S,dst⟩ := spred_exists_l I Z ⟨d,crit.source⟩
     (show M.MemberSubset Q X from fun x h => (cut.1 x h).1)

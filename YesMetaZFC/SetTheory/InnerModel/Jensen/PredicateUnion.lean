@@ -31,7 +31,7 @@ theoremₛ ja_member_bound_l (Z : M.Models ZF) {F A}
   obtain_dep ⟨D, rows⟩ := ZF.collection_exists_d Z φ ρ A (by
     intro x hx
     obtain_dep ⟨a, Y, oa, lev, xy⟩ := all x hx
-    exact ⟨a, (sat x a).mpr ⟨oa, Y, lev, xy⟩⟩)
+    balance via [])
   obtainₛ J, ord := ⟪a ∈ D | Ord(a)⟫
   obtainₛ b, un := ⟪⋃J⟫
   have ob := Structure.IsOrdinal.of_union k un fun a ha => ((ord a).mp ha).2

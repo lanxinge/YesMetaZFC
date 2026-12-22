@@ -14,14 +14,14 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 noncomputable abbrev Lr_family := List (Σ n, UnarySchema n)
 
-noncomputable def Lr_step_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∀ q ∈ Φ, Lr_bound_d q.2 X Y
+noncomputable defₛ Lr_step_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∀ q ∈ Φ, Lr_bound_d q.2 X Y
 
-noncomputable def lr_step_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
+noncomputable defₛ lr_step_m {d} (Φ) (X Y : Term d) : Formula 1 d :=
   match Φ with
   | [] => .truth
   | q :: Φ => .conj (lr_bound_m q.2 X Y) (lr_step_m Φ X Y)
 
-@[simp] theoremₛ lr_step_closed_l {d} (Φ : Lr_family) (X Y : Term d)
+@[simp] theoremₛ lr_step_closed_l {d} (Φ X Y)
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) : (lr_step_m Φ X Y).FreeClosed := by
   induction Φ with
   | nil => simp only [lr_step_m, Definitional.Formula.FreeClosed]
@@ -44,26 +44,26 @@ theoremₛ Lr_step_d.mono_l {Φ X Y A B} (h : @Lr_step_d M Φ X Y)
 
 include I in
 theoremₛ ZF.lr_step_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
-    (Φ) (X : M.Domain) : ∃ Y, Lr_step_d Φ X Y := by
+    (Φ X) : ∃ Y, Lr_step_d Φ X Y := by
   induction Φ with
   | nil => exact ⟨X, fun q hq => (List.not_mem_nil hq).elim⟩
   | cons q Φ ih =>
-    obtain ⟨Y, hY⟩ := lr_bound_exists_l I hZF hω X q.2
-    obtain ⟨Z, hZ⟩ := ih
-    obtainₛ W, hW := ⟪Y ∪ Z⟫
+    obtainₛ Y from lr_bound_exists_l I hZF hω X q.2
+    obtainₛ Z from ih
+    letₛ W := ⟪Y ∪ Z⟫
     exact ⟨W, fun r hr => (List.mem_cons.mp hr).elim
       (fun he => he ▸ hY.mono_l (fun _ h => h) (fun x hx => (hW x).mpr (Or.inl hx)))
       (fun hr => (hZ r hr).mono_l (fun _ h => h) (fun x hx => (hW x).mpr (Or.inr hx)))⟩
 
-noncomputable def lr_cover_s (Φ : Lr_family) : UnarySchema 1 := {
+noncomputable defₛ lr_cover_s (Φ) : UnarySchema 1 := {
   code := closedₛ .conj (.mem (.bound 1) .newest) (lr_step_m Φ (.bound 1) .newest) }
 
-theoremₛ lr_cover_sat_l (Φ) (ρ : Env M 1) (Y : M.Domain) :
+theoremₛ lr_cover_sat_l (Φ) (ρ : Env M 1) (Y) :
     (lr_cover_s Φ).denote ρ Y ↔ M.mem (ρ.bound 0) Y ∧ Lr_step_d Φ (ρ.bound 0) Y := by
   simp only [lr_cover_s, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, lr_step_sat_l]
   rfl
 
-noncomputable def Lr_next_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∃ α S,
+noncomputable defₛ Lr_next_d (Φ X Y) : Prop := ∃ α S,
   V_min_d I (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ α S ∧ V_d I α Y
 
 noncomputable def lr_next_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
@@ -92,7 +92,7 @@ theoremₛ lr_next_sat_l (hE : Extensional M) {d} (Φ ρ X Y) :
 
 theoremₛ ZF.lr_next_exists_l (hZF) .. (hω Φ) (X : M.Domain) : ∃ Y, Lr_next_d I Φ X Y := by
   obtain ⟨W, hw⟩ := lr_step_exists_l I hZF hω Φ X
-  obtainₛ Z, hZ := ⟪W ∪ {X}⟫
+  letₛ Z := ⟪W ∪ {X}⟫
   have hz := (lr_cover_sat_l Φ (⟨fun _ => X, fun _ => X⟩ : Env M 1) Z).mpr
     ⟨(hZ X).mpr (Or.inr rfl), hw.mono_l (fun _ h => h) (fun x hx => (hZ x).mpr (Or.inl hx))⟩
   balance via [v_min_exists_l I hZF (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ ⟨Z, hz⟩]

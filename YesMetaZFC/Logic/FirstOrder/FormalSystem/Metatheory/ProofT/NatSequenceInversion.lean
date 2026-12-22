@@ -45,7 +45,7 @@ theoremₛ list_snoc_induction
         simpa using hNil
     | cons item reverseList ih =>
         simpa [List.reverse_cons] using
-          hSnoc reverseList.reverse item ih
+          (fillₛ hSnoc .. item ih)
   simpa using hReverse list.reverse
 
 /-! ## 地面递归步 -/
@@ -130,7 +130,7 @@ theoremₛ falsum_of_numeral_equality
     {left right : Nat}
     (hNe)
     (hEquality : Γ ⊢ₘ[T] numₘ(left) ≐ₘ numₘ(right)) :
-    Γ ⊢ₘ[T] Formula.falsum := by balance [FirstOrder.Derives.neg_elim, numeral_ne_context]
+    Γ ⊢ₘ[T] ⊥ₘ := by balance [FirstOrder.Derives.neg_elim, numeral_ne_context]
 
 /-! ## 有限前缀反演 -/
 
@@ -168,7 +168,7 @@ theoremₛ nat_sequence_step_value_elim
 /-- 外层编码是把每一项先编码为自然数，再从零折叠配对后继。
 沿列表末尾反演时只需排除非空轨迹的零末码，并能从末码恢复前码和末项。
 自然数项和整行证明只在这两个局部推导上有别。 -/
-theorem sequence_code_prefix_l {T : SetTheory} (C : CertificateCore T)
+theoremₛ sequence_code_prefix_l {T : SetTheory} (C)
     {free : SetContext} {Γ : Context signature free}
     (sequence trace : SetOpenTerm free) {α : Type} (encode : α → Nat) (value : α → SetOpenTerm free)
     (xs : List α) (length : Nat)
@@ -195,7 +195,7 @@ theorem sequence_code_prefix_l {T : SetTheory} (C : CertificateCore T)
       have bad := falsum_of_numeral_equality C (Nat.succ_ne_zero _) (FirstOrder.Derives.eq_trans last zero)
       exact ⟨bad.falsum_elim, fun _ _ => bad.falsum_elim⟩
     | succ k =>
-      have pair := back k (Nat.lt_succ_self _) _ a last
+      haveₛ pair := back via [Nat.lt_succ_self _]
       have pre := ih k (fun i hi => stop i (Nat.lt_succ_of_lt hi))
         (fun i hi => back i (Nat.lt_succ_of_lt hi)) pair.conj_elim_left
       constructor
@@ -288,9 +288,9 @@ theoremₛ nat_sequence_code_replay_of_data
 
 /-- 序列空间给出函数性，末码的后继给出长度的有限界。
 只枚举一次定义域；每个分支都保留原来的轨迹存在式和码等式。 -/
-theorem sequence_length_cases_l {T : SetTheory} (C : CertificateCore T)
+theoremₛ sequence_length_cases_l {T : SetTheory} (C)
     (S : FiniteSequenceSpaceSupport T) {free : SetContext} {Γ : Context signature free}
-    (A sequence code : SetOpenTerm free) (bound : Nat)
+    (A sequence code : SetOpenTerm free) (bound)
     {trace conclusion : SetOpenFormula free}
     (nonempty : Γ ⊢ₘ[T] A ≠ₘ ∅ₘ) (member : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(A))
     (size : Γ ⊢ₘ[T] sequence_domain_code_bound sequence code)
@@ -299,10 +299,10 @@ theorem sequence_length_cases_l {T : SetTheory} (C : CertificateCore T)
       (Δ ⊢ₘ[T] trace) → (Δ ⊢ₘ[T] is_function_formula sequence) →
       (Δ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(n)) → (Δ ⊢ₘ[T] code ≐ₘ numₘ(bound)) →
       Δ ⊢ₘ[T] conclusion) : Γ ⊢ₘ[T] conclusion := by
-  have finite := finite_sequence_member_condition_implies_finite_sequence S A sequence
-    (sequence_space_member_implies_member_condition S A sequence nonempty member)
+  haveₛ finite := finite_sequence_member_condition_implies_finite_sequence via
+    [sequence_space_member_implies_member_condition S A sequence nonempty member]
   have fn := finite.conj_elim_left
-  have up := successor_term_congr_of_equality code (numₘ(bound)) eq
+  haveₛ up := successor_term_congr_of_equality .. eq
   have dom := FirstOrder.Derives.iff_elim_left
     (membership_right_iff_of_equality (domₘ(sequence)) _ _ up) size
   apply C.member_elim (bound + 1) (domₘ(sequence)) conclusion dom
@@ -325,7 +325,7 @@ theoremₛ nat_sequence_code_condition_unique_of_code_equality
       code ≐ₘ numₘ(nat_sequence_code_value tokens)) :
     Γ ⊢ₘ[T] sequence ≐ₘ nat_sequence_graph_term tokens := by
   let bound := nat_sequence_code_value tokens
-  have parts := nat_sequence_code_condition_parts sequence code hCondition
+  haveₛ parts := nat_sequence_code_condition_parts via []
   have nonempty := FirstOrder.Derives.imp_elim
     (FirstOrder.Derives.theory_weaken S.toArithmeticSupport.contains_empty_set
       (member_implies_set_nonempty code ωₘ)) parts.code_omega

@@ -38,7 +38,7 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     have entry := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) name s b).mpr
       ⟨rfl,p,hp.2,check⟩
     exact (two_step_mem_l step out).mpr ⟨(supp_entry_l M step.closed step.root entry).1,
-      below hp.1,check_mem_force_l O hZF hb check name hp.1 (top q hp.1) hp.2⟩
+      below hp.1,(fillₛ check_mem_force_l via [hp.1, top q hp.1, hp.2])⟩
   obtainₛ F, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q p s, KPair_d(v, q, p) ∧ Check_d(b, p, s) ∧ KPair_d(t, q, s)⟫ using I
   case total =>
     intro v hv
@@ -55,7 +55,7 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     subst s'
     balance [kpair_unique_l, hZF.1]
   case bound =>
-    chaseₛ
+    balance via []
   have domain v t (vt : Entry_d M v t F) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩
@@ -84,14 +84,14 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     have na := check_name_l M (check_range_l M hZF) hb check
     obtain_dep ⟨v,out⟩ := (I).total r p
     have hv := (product.pair v).mpr ⟨r,rq.1,p,hp,out⟩
-    obtain_dep ⟨t',ht',vt⟩ := fn.2.2 v hv
+    chaseₛ [fn] at v as ⟨t',ht',vt⟩
     obtain_dep ⟨_,r',p',a',out',check',pair'⟩ := (graph v t').mp vt
     obtain_dep ⟨rr,pp⟩ := kpair_injective_l M out out'
     subst r' p'
     have aa := check_unique_l M hZF.1 (check_ind_l M hZF) b p a a' check check'
     subst a'
     have nv := check_name_l M (check_range_l M hZF) hb relation
-    have refl := check_rel_force_l O hZF hb relation check check (below rq.1) (L.refl p hp)
+    haveₛ refl := check_rel_force_l via [below rq.1, L.refl p hp]
     have rel := (rel_force_congr_l O hZF nv na na na ns rq.1 rq.2.1
       (eq_force_refl_l O hZF rq.1 na) (eq_force_symm_l hZF ns na eq)).mp refl
     exact ⟨v,t',vt,(two_step_le_l step ht' ht pair' pair).mpr ⟨rq,rel⟩⟩
@@ -110,7 +110,7 @@ open SetTheory
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-noncomputable def Prod_generic_d {Q T q : M.Domain} {H : M.Domain → Prop}
+noncomputable defₛ Prod_generic_d {Q T q} {H}
     (C : M.Domain) (j : M.Domain → (extension_l M hZF Q T q H).Domain)
     (G : (extension_l M hZF Q T q H).Domain → Prop) (c : M.Domain) : Prop :=
   M.mem c C ∧ ∃ a b, KPair_d M c a b ∧ H a ∧ G (j b)
@@ -146,9 +146,9 @@ theoremₛ Prod_d.extension_values_l {Q T P U C R b}
   obtain_dep ⟨ν,relation,nν,_⟩ := zf_check_l M hZF hbQ U
   have pre := check_preord_force_l O hZF hbQ name relation ⟨L.refl,L.trans⟩
     (below_refl_l O hbQ (small.proper b hb).2)
-  obtain_dep ⟨W,D,E,_,step,OD⟩ := two_step_l O hZF na nν hbQ pre
+  obtain_dep ⟨W,D,E,_,step,OD⟩ := fillₛ two_step_l via []
   have compose := (two_step_compose_l O hZF small step OD hb (checks P A name) (checks U ν relation) ((generic_order_l order G).mpr generic)).1
-  obtain_dep ⟨F,_,graph,map⟩ := product.step_map_l hZF O L hbQ top name relation step OD
+  obtain_dep ⟨F,_,graph,map⟩ := fillₛ product.step_map_l via []
   have same : Pull_generic_d M F (Compose_generic_d M Q T Q D H G) = Prod_generic_d hZF C j G := by
     funext v
     apply propext
@@ -166,9 +166,9 @@ theoremₛ Prod_d.extension_values_l {Q T P U C R b}
       subst q' p'
       exact_pack ⟨t,vt,(map.domain v t vt).2.1,q,s,j p,out,hq,checks p s check,hp⟩
   have reg := map.regular_l OD
-  obtain_dep ⟨d,hd⟩ := compose.inhabited
+  obtainₛ d from compose.inhabited
   have hit := reg.dense_hit_l hZF OD compose hd (fun q hq => map.dense q hq.1 hq.2.1)
-  have productGeneric := reg_generic_l OP OD hZF reg compose hit
+  haveₛ productGeneric := reg_generic_l via []
   obtain_dep ⟨e,ev,em,ei,eo,eg⟩ := reg.dense_ground_values_l hZF OP OD map.functional compose hd
     (fun q hq => map.dense q hq.1 hq.2.1)
   obtain_dep ⟨f,values,mem,inj,onto⟩ := fillₛ two_step_iso_l via [checks P A name, checks U ν relation]
@@ -188,7 +188,7 @@ theoremₛ Prod_d.extension_l ..
         (Internal.extension_l (Internal.extension_l M hZF Q T Q H) (preserves_zf_l O hZF small) (j P) J (j P) G)
         (Gval_d M C R C (Prod_generic_d hZF C j G))
         (fun x => Gval_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G (j x)) := by
-  obtain_dep ⟨g,_,_,_,_,f,fm,fi,fo,fg,_⟩ := product.extension_values_l hZF O L OP top small hb j checks order K generic
+  obtain_dep ⟨g,_,_,_,_,f,fm,fi,fo,fg,_⟩ := fillₛ product.extension_values_l via []
   exact_pack ⟨g,f,fm,fi,fo,fg⟩
 
 end YesMetaZFC.Model.Forcing.Internal

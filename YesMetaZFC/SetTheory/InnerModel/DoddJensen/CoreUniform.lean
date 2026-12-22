@@ -37,7 +37,7 @@ theoremₛ Dj_core_d.uniform_l (cx : Dj_core_d k ω X) (cy : Dj_core_d k ω Y)
     apply flip.trans
     rw [BinarySchema.denote_iff,BinarySchema.denote_iff]
     exact (delta0_image_l e im.inj im.full φ.delta0 ((η.push v).push i)).trans
-      (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+      (Formula.closed_env_l _ φ.code.closed (by rowₛ))
   obtain_dep ⟨f,fn,pick⟩ := ZFC.uniformize_formula_l J (dj_core_zfc_l C hw) ψ η (X := A) (Y := B) (by
     intro i ia
     obtain_dep ⟨v,vy,sat⟩ := total i.val ia

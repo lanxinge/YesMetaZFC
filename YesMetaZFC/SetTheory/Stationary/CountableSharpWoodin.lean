@@ -35,14 +35,14 @@ theoremₛ cr_small_woodin_l {ω δ X Q T z b}
       · exact qX
       · exact tX
       · exact zX)
-  obtain_dep ⟨μ,μδ,size⟩ := ZFC.inaccessible_member_small_l CM hw wδ reg strong rank qX
-  obtain_dep ⟨regE,strongE⟩ := small_inaccessible_l CM hw wδ size μδ reg strong O g gb e ei ef ec
-  have ωE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
+  obtain_dep ⟨μ,μδ,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rank, qX]
+  obtain_dep ⟨regE,strongE⟩ := fillₛ small_inaccessible_l via []
+  haveₛ ωE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have std : Omega_std_d (e ω) := by
     intro y hy
     obtain ⟨x,xω,rfl⟩ := (ef ω y).mp hy
-    obtain_dep ⟨n,hn⟩ := std_of_acc_l (ZF.modelsKP Z) hw ((ad.inv wδ).inv xω) xω
+    obtainₛ n from std_of_acc_l (ZF.modelsKP Z) hw ((ad.inv wδ).inv xω) xω
     exact ⟨n,image_num_l e ei ef Z.1 ZE.1 hn⟩
   obtain_dep ⟨X',rX⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
   refine_pack ⟨e ω,X',ωE,em.mpr wδ,regE,strongE,rX,fun A sa => ?_⟩

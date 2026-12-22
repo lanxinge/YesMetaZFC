@@ -50,13 +50,13 @@ theoremₛ reduce_l (proj : Dj_projectable_d κ X A G) (xp) :
   obtain_dep ⟨fp, _, pp, _⟩ := xp
   exact proj p x.fn (s.inject.1.input_mem_of_pairMember pp) fp x.member
 
-theoremₛ joint_project_l (proj : Dj_projectable_d κ X A G) : Dj_joint_d κ δ j A G := by
+theoremₛ joint_project_l (proj) : Dj_joint_d κ δ j A G := by
   intro a b ad bd
   obtain_dep ⟨u,p,q,ud,ap,bq⟩ := s.joint ad bd
   have lift {p t} (h : Dj_proj_d κ j u t p) : Dj_relabel_d κ A G p := by
     obtain_dep ⟨fp,_,pp,_⟩ := h
     exact fun f => proj p f (s.inject.1.input_mem_of_pairMember pp) fp
-  exact ⟨u,p,q,ud,ap,bq,lift ap,lift bq⟩
+  balance via []
 
 theoremₛ ext_l (joint : Dj_joint_d κ δ j A G) (dist : Dj_distinguish_d G)
     (same : ∀ z : Dj_term_m G δ, z.test x κ j M.mem ↔ z.test y κ j M.mem) : x.test y κ j Eq := by
@@ -78,8 +78,7 @@ theoremₛ ext_l (joint : Dj_joint_d κ δ j A G) (dist : Dj_distinguish_d G)
   obtain_dep ⟨u, _, iu⟩ := cf.1.2.1 i ik
   obtain_dep ⟨v, _, iv⟩ := cg.1.2.1 i ik
   obtain_dep ⟨w, _, iw⟩ := cr.1.2.1 i ik
-  exact (test u v iu iv).mp (witness i u v w iu iv iw
-    ((ix w u iw iu).trans ((same z).trans (iy w v iw iv).symm)))
+  exact (test u v iu iv).mp (fillₛ witness via [(ix w u iw iu).trans ((same z).trans (iy w v iw iv).symm)])
 
 end Dj_ext_d
 

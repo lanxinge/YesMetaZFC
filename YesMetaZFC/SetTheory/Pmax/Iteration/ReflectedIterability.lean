@@ -17,7 +17,7 @@ set_predicate Il_native_ideal_d / il_native_ideal_m (ω κ J) in M using hE :=
     Id_ideal_d(κ,J) ∧ Id_nonprincipal_d(κ,J) ∧ Id_precipitous_d(ω,κ,J)⟫
 
 /-- 分割判据和理想性质在同一原根内解释，自然数和临界点是指定的根成员。 -/
-noncomputable def il_root_ideal_m {n} (N R ω κ J : Term n) : Formula 1 n :=
+noncomputable defₛ il_root_ideal_m {n} (N R ω κ J : Term n) : Formula 1 n :=
   rr_truth_m (𝒞 := kpair_convention_l)
     (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)) N R
     (Fin.cases ω (Fin.cases κ (fun _ => J)))
@@ -26,10 +26,10 @@ private theoremₛ il_native_ideal_closed_l :
     (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)).FreeClosed :=
   il_native_ideal_m_freeClosed _ _ _ rfl rfl rfl
 
-@[simp] theoremₛ il_root_ideal_m_freeClosed {n} (N R ω κ J : Term n)
+@[simp] theoremₛ il_root_ideal_m_freeClosed .. (N R ω κ J)
     (hN : N.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hk : κ.freeSupport = []) (hj : J.freeSupport = []) : (il_root_ideal_m N R ω κ J).FreeClosed :=
-  rr_truth_closed_l _ il_native_ideal_closed_l N R _ hN hR (Fin.cases hw (Fin.cases hk (fun _ => hj)))
+  rr_truth_closed_l _ il_native_ideal_closed_l N R _ hN hR (by rowₛ)
 
 variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z

@@ -23,13 +23,13 @@ structure SetPredicate (free : SetContext) where
 namespace SetPredicate
 
 /-- 谓词参数整体进入一个新的 free 槽。 -/
-noncomputable def weakenFree {free : SetContext}
+noncomputable defₛ weakenFree {free}
     (predicate : SetPredicate free) :
     SetPredicate (SetSort.set :: free) where
   body := predicate.body.weakenFree SetSort.set
 
 /-- 对谓词的全部外部参数执行一次类型化替换。 -/
-noncomputable def substituteFree {sourceFree targetFree : SetContext}
+noncomputable defₛ substituteFree {sourceFree targetFree : SetContext}
     (substitution :
       VariableSubstitution signature sourceFree [] targetFree)
     (predicate : SetPredicate sourceFree) :
@@ -38,58 +38,57 @@ noncomputable def substituteFree {sourceFree targetFree : SetContext}
     (VariableSubstitution.embedBoundClosed [SetSort.set] substitution)
 
 /-- 在规范新元素处打开谓词的元素 binder。 -/
-noncomputable def atNewest {free : SetContext}
-  (predicate : SetPredicate free) :
+noncomputable defₛ atNewest {free}
+  (predicate) :
     SetOpenFormula (SetSort.set :: free) :=
   (predicate.body.weakenFree SetSort.set).instantiateTop
     (FreshVariable.newest
       (σ := signature) (free := free) SetSort.set)
 
 /-- 母集成员条件与分离谓词的合取。 -/
-noncomputable def separation_condition {free : SetContext}
-    (predicate : SetPredicate free) (source : SetOpenTerm free) :
+noncomputable defₛ separation_condition {free}
+    (predicate) (source : SetOpenTerm free) :
     SetOpenFormula (SetSort.set :: free) :=
   let element := FreshVariable.newest
     (σ := signature) (free := free) SetSort.set
   (element ∈ₘ source.weakenFree SetSort.set) ∧ₘ predicate.atNewest
 
 /-- `target` 恰由 `source` 中满足谓词的元素组成。 -/
-noncomputable def separation_spec {free : SetContext}
-    (predicate : SetPredicate free)
+noncomputable defₛ separation_spec {free}
+    (predicate)
     (source target : SetOpenTerm free) : SetOpenFormula free :=
   membership_specification target
     (predicate.separation_condition source)
 
 /-- 对固定母集断言一个分离结果存在。 -/
-noncomputable def separation_exists {free : SetContext}
-    (predicate : SetPredicate free)
-    (source : SetOpenTerm free) : SetOpenFormula free :=
+noncomputable defₛ separation_exists {free}
+    (predicate source) : SetOpenFormula free :=
   let target := FreshVariable.newest
     (σ := signature) (free := free) SetSort.set
   ((predicate.weakenFree).separation_spec
       (source.weakenFree SetSort.set) target).existsFreeTop SetSort.set
 
 /-- 分离 schema 在关闭母集前的开放实例。 -/
-noncomputable def separation_open_axiom {free : SetContext}
-    (predicate : SetPredicate free) : SetOpenFormula free :=
+noncomputable defₛ separation_open_axiom {free}
+    (predicate) : SetOpenFormula free :=
   let source := FreshVariable.newest
     (σ := signature) (free := free) SetSort.set
   ((predicate.weakenFree).separation_exists source).forallFreeTop SetSort.set
 
 /-- 关闭母集及谓词全部参数后的分离公理实例。 -/
-noncomputable def separation_axiom {free : SetContext}
-    (predicate : SetPredicate free) : SetSentence :=
+noncomputable defₛ separation_axiom {free}
+    (predicate) : SetSentence :=
   Metatheory.Formula.forall_close predicate.separation_open_axiom
 
 /-- 在外延理论上加入一个类型化分离公理实例。 -/
-noncomputable def separation_theory {free : SetContext}
-    (predicate : SetPredicate free) : SetTheory :=
+noncomputable defₛ separation_theory {free}
+    (predicate) : SetTheory :=
   Theory.insert predicate.separation_axiom extensionality_theory
 
 /-- 已打开母集量词的分离公理可在任意母集项处实例化。 -/
 theoremₛ separation_exists_of_open_axiom
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (predicate : SetPredicate free) (source : SetOpenTerm free)
+    (predicate source)
     (hAxiom : Γ ⊢ₘ[T] predicate.separation_open_axiom) :
     Γ ⊢ₘ[T] predicate.separation_exists source := by
   have hInstance := FirstOrder.Derives.forall_elim source hAxiom

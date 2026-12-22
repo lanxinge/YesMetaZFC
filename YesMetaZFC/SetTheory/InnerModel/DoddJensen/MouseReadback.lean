@@ -43,8 +43,8 @@ theoremₛ Dj_result_d.origin_l {ω θ Y V ρ q T L H a s d X U}
   obtain rfl := Z.1.eq_of_same_members T T' (fun i => (seed i).trans (ins i).symm)
   obtain rfl := hull.unique_l k old
   obtain ⟨ob, lb, _⟩ := core.level
-  obtain_dep ⟨p, e, S, ν, O, J, src, m, pq, add, on', o, gen⟩ := core.generated_l Z hw oα ly model
-  obtain_dep ⟨D, stage, dt⟩ := st.pullback_l Z dst ob lb src m
+  obtain_dep ⟨p, e, S, ν, O, J, src, m, pq, add, on', o, gen⟩ := fillₛ core.generated_l via []
+  obtain_dep ⟨D, stage, dt⟩ := fillₛ st.pullback_l via [m]
   obtain_dep ⟨g, iso, inv, test⟩ := core.collapse
   obtain_dep ⟨t, tag⟩ := pc_triple_exists_l k D B A
   have new : Dj_result_d θ V H t := ⟨D, B, A, g, tag, ja_value_trans_l K lb, iso.function,
@@ -52,7 +52,7 @@ theoremₛ Dj_result_d.origin_l {ω θ Y V ρ q T L H a s d X U}
   obtain rfl := result.unique_l K new
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code tag
   have sx : Dj_stage_model_d I X U e U S := ⟨⟨fun x hx => ⟨src.2.1 x hx, hx⟩, fun _ _ hx => hx⟩, src⟩
-  have iter := it.pullback_l Z stage st sx dst (m.s0_l I) dt
+  haveₛ iter := it.pullback_l via [m.s0_l I]
   obtain ⟨fp, op, _⟩ := iso.ordinal_parameter_l Z hw (ja_value_trans_l K lb) ((inv q p).mp pq) fin ord
   have h : Dj_gen1_d k ω d X U ρ p := ⟨rd, fp, op, U, ν, O, J, sx.1, on', o, add, gen⟩
   exact ⟨⟨d, X, U, code, dj_stage0_iff_l.mpr stage, iter, src.2.1, ρ, p, h⟩, d, X, U, p, j,

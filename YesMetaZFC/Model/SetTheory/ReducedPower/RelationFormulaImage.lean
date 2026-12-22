@@ -34,23 +34,23 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
   have hωw i := num_mem_l hZF.1 hω (hw i)
   have inj : Function.Injective w := fun i k h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hw i) (h.symm ▸ hw k))
   obtainₛ H, codes := ⟪a ∈ Y | rf_fun_sat_l(Y, S, ⌜d.val⌝ₛ, a)⟫ using I
-  obtain ⟨B₀, hB₀⟩ := model.code.2.1
-  obtain ⟨g₀, hg₀⟩ := (model.map.range B₀).mp hB₀
-  obtain_dep ⟨_, f₀, ff₀, _⟩ := (family g₀).mp (model.map.projection.input_mem_of_pairMember hg₀)
-  obtainₛ E₀, hE₀ := ⟪ω ⟶ H⟫ using I
+  obtainₛ B₀ from model.code.2.1
+  obtainₛ g₀ from (model.map.range B₀).mp hB₀
+  obtain_dep ⟨_, f₀, ff₀, _⟩ := (family g₀).mp (by chaseₛ [model.map.projection])
+  letₛ E₀ := ⟪ω ⟶ H⟫ using I
   obtain_dep ⟨a, ha₀, params⟩ := senv_params_l I hZF hE₀ ⟨f₀, (codes f₀).mpr ⟨ff₀.mem_l I, ff₀⟩⟩
     w f inj hωw (fun i => (codes (f i)).mpr ⟨(hf i).mem_l I, hf i⟩)
   have fa₀ := (hE₀ a).mp ha₀
   have fa : M.IsSetFunctionFromTo I a ω Y := ⟨fa₀.1, fa₀.2.1, fun i hi =>
     (fa₀.2.2 i hi).imp fun f hf => ⟨((codes f).mp hf.1).1, hf.2⟩⟩
-  have repr : Pe_repr_d I ω d.val Y S a := fun _ f _ h => ((codes f).mp (fa₀.output_mem_of_pairMember h)).2
-  obtain_dep ⟨v, hv, eval⟩ := rc_eval_exists_l hZF source.2.1 en d ft domain family model.map.projection fa repr
+  have repr : Pe_repr_d I ω d.val Y S a := fun _ f _ h => ((codes f).mp (by chaseₛ)).2
+  obtain_dep ⟨v, hv, eval⟩ := fillₛ rc_eval_exists_l via [en, model.map.projection]
   obtain_dep ⟨v', hv', transport⟩ := smap_assign_exists_l I hZF hj.1.1 hv
-  obtainₛ E', hE' := ⟪ω ⟶ V⟫ using I
+  letₛ E' := ⟪ω ⟶ V⟫ using I
   have out i : Rd_entry_d (w i) (ρ.bound i).val v' := by
     obtain_dep ⟨f', g', B, hif, _, gr, gp, hiB⟩ := eval (w i) (hωw i)
     have ef := fa.1.2 (w i) f' (f i) hif (params i)
-    have eg := gr.unique_l I hZF.1 ft (model.map.functions g' (model.map.projection.input_mem_of_pairMember gp))
+    have eg := gr.unique_l I hZF.1 ft (model.map.functions g' (by chaseₛ [model.map.projection]))
       (model.map.functions (g i) (hg i)) (ef.symm ▸ decode i)
     obtain_dep ⟨B', hgB, hBj⟩ := values i
     have eB := model.map.projection.1.2 (g i) B B' (eg ▸ gp) hgB
@@ -59,8 +59,8 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
     (compile V W target.2.1 E' hE' v' ((hE' v').mpr hv') ρ out)
   obtain_dep ⟨Z, hZ, elementary⟩ := hj.2
   have hz := (hZ z).mpr ⟨l, F, r, prog⟩
-  have mapped := elementary z v v' hz hv hv' transport
-  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
+  haveₛ mapped := elementary via []
+  letₛ E := ⟪ω ⟶ Y⟫ using I
   have ha := (hE a).mpr fa
   haveₛ los := rc_satisfies_l via []
   have point e (he : M.mem e E) s x (hsx : Rd_entry_d s x t) (assign : Pe_assign_d I ω d.val Y S a e x)
@@ -73,8 +73,8 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
   refine (mapped.trans decoded).symm.trans (los.trans ⟨?_, ?_⟩)
   · rintro ⟨A, hA, holds⟩
     refine ⟨A, hA, fun s hs η hη => ?_⟩
-    obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds A hA s hs)
-    chaseₛ
+    chaseₛ [ft, (hU.base.bounds A hA s hs)] at s as ⟨x, _, hsx⟩
+    balance via []
   · rintro ⟨A, hA, holds⟩
     refine ⟨A, hA, fun s x hs hsx => ?_⟩
     obtain_dep ⟨e, he, assign⟩ := pe_value_exists_l I hZF ext hE ha (fun _ h => h)
@@ -87,14 +87,14 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
       | zero => exact fun _ _ => ⟨Fin.elim0, fun i => Fin.elim0 i⟩
       | succ k ih =>
         intro v total
-        obtain_dep ⟨y, hy⟩ := total 0
-        obtain_dep ⟨b, hb⟩ := ih (fun i => v i.succ) (fun i => total i.succ)
+        obtainₛ y from total 0
+        obtainₛ b from ih (fun i => v i.succ) (fun i => total i.succ)
         exact ⟨Fin.cases y b, Fin.cases hy hb⟩
     obtain_dep ⟨b, hwb⟩ := pick w (fun i => (((hE e).mp he).2.2 (w i) (hωw i)).imp fun _ h => h.2)
     let η : Env (smdl_structure_l I (R := S) source.2.1) n :=
       ⟨fun i => ⟨b i, ((hE e).mp he).output_mem_of_pairMember (hwb i)⟩, fun _ => d⟩
     have hη i : Rd_entry_d s (η.bound i).val (g i) := (decode i s x (η.bound i).val hsx).mpr
       ((assign.value_l I ext fa.1 ((hE e).mp he).1 (hωw i) (params i)).mp (hwb i))
-    exact ⟨e, he, assign, by balance [Iff.mpr, point, holds]⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

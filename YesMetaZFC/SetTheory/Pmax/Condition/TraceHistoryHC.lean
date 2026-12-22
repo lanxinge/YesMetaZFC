@@ -25,7 +25,7 @@ theoremₛ Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R
     (last : Rd_entry_d i d N) (tr : M.TransitiveSet Y) (src : Smem_d I d Y R) (leg : It_map_d G z i j) :
     ∃ B, M.mem B Y ∧ Rd_entry_d q.A₀ B j ∧ (∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t Y) := by
   obtain_dep ⟨D, c, S, k, B, trD, dst, _, ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩, bD, ab, trace,
-    _⟩ := q.stages α T N G H i bound diag lin root steps lim ((diag.model_domain i).mpr ⟨d,last⟩)
+    _⟩ := fillₛ q.stages via [(diag.model_domain i).mpr ⟨d,last⟩]
   have ea := diag.model_function.2 i a d ia last
   subst a
   obtain_dep ⟨eU,eL⟩ := smdl_unique_l I model src.1
@@ -117,8 +117,7 @@ theoremₛ co_trace_hc_truth_l {A} {P}
   have guard (v : Fin 29 → M.Domain) (h : ∀ i, P (v i)) :
       Kh_truth_d A P (Kh_form_m.of_formula_l co_tr_guard_m co_tr_guard_closed_l) (η v).bound ↔
         Co_c1_cert0_d K v ∧ ∀ i : Fin 8, v (co_trace_slots_l i) = a (i.castAdd 1) := by
-    refine (kh_delta0_truth_l K.1 A tr co_tr_guard_m co_tr_guard_closed_l co_tr_guard_delta_l
-      (η v).bound (env v h) (own 0)).trans ?_
+    refine (fillₛ kh_delta0_truth_l via [K.1, A, co_tr_guard_closed_l, co_tr_guard_delta_l, env v h, own 0]).trans ?_
     refine (Formula.satisfies_conj_iff ..).trans (and_congr ?_ ?_)
     · have slots : (fun i => (η v).bound (co_tr_slot_l i)) = v := funext (arg v)
       exact (co_c1_cert0_sat_l K _ _).trans (Iff.of_eq (congrArg (Co_c1_cert0_d K) slots))
@@ -159,7 +158,7 @@ theoremₛ co_trace_hc_truth_l {A} {P}
       have ty : M.mem t (v 21) := by
         obtain_dep ⟨_,_,_,model,_⟩ := cert.2
         exact ((co_member0_iff_l K).mp model).1 B by₀ t tb
-      exact ⟨((read B).mp yes t ty).mp tb,ty⟩
+      balance via []
     · rintro ⟨B,by₀,entry,yes⟩
       have hB := tr _ (h 21) B by₀
       exact ⟨B,hB,(value B hB).mpr ⟨by₀,entry⟩,(read B).mpr fun t ty =>
@@ -186,7 +185,7 @@ theoremₛ Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C}
     let a : Fin 9 → M.Domain := fun i => [ω,P,L,C,z,q.k.val,q.J.val,q.c,q.A₀].get i
     (∀ i, Hmem_d J Ω (a i)) → Kh_truth_d A (Hmem_d J Ω) co_trace_hc_m a := by
   intro a own
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
+  obtainₛ H from ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr x (hx : Hmem_d J Ω x) y (hy : M.mem y x) : Hmem_d J Ω y :=
     (hH y).mp (ZF.h_transitive_l J Z hH x ((hH x).mpr hx) y hy)
   apply (co_trace_hc_truth_l (ZF.modelsKP Z) tr a own).mpr
@@ -225,7 +224,7 @@ theoremₛ Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀}
   let K := ZF.modelsKP Z
   obtainₛ e, ee := ⟪idₛ(ω)⟫ using J
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ee.1⟩
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
+  obtainₛ H from ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr t (ht : Hmem_d J Ω t) y (hy : M.mem y t) :
       Hmem_d J Ω y := (hH y).mp (ZF.h_transitive_l J Z hH t ((hH t).mpr ht) y hy)
   obtain_dep ⟨inside,cert⟩ := q.archive_read_l CM
@@ -233,9 +232,7 @@ theoremₛ Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀}
   have eP := Z.1.eq_of_same_members (v 17) P fun u => (q.program.1 u).trans (prod u).symm
   have eL := Z.1.eq_of_same_members (v 2) L fun u => ((eP ▸ q.program.2.1) u).trans (ops u).symm
   have eC := scode_unique_l J Z.1 q.program.2.2 codes
-  exact (co_trace_hc_truth_l K tr a own).mp truth v size cert
-    (Fin.cases q.archive_omega (Fin.cases eP (Fin.cases eL (Fin.cases eC
-      (Fin.cases hz (Fin.cases hk (Fin.cases hJ (Fin.cases hc fun i => i.elim0))))))))
+  exact (co_trace_hc_truth_l K tr a own).mp truth v size cert (by rowₛ [q.archive_omega])
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_TraceHistoryHC

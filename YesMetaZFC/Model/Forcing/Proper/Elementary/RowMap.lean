@@ -28,7 +28,7 @@ theoremₛ row_map_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C D F : T
     Formula.satisfies ρ (row_map_m α t C D F) ↔
       Row_map_d M (α.eval ρ) (t.eval ρ) (C.eval ρ) (D.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [row_map_read_l (M := M), Row_map_check_d, Row_map_d]
-  exact ⟨fun h => ⟨h.1, fun c q hc hq => h.2 c hc q hq⟩, fun h => ⟨h.1, fun c hc q hq => h.2 c q hc hq⟩⟩
+  balance via []
 
 theoremₛ Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) c q :
     Entry_d M c q F ↔ M.mem c C ∧ M.mem q D ∧ Row_code_d M α t c q := by
@@ -71,7 +71,7 @@ theoremₛ smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
       exact ⟨c', q', (smem_member_l I hM hJ c' C).mpr hc, (smem_member_l I hM hJ q' D).mpr hq,
         by balance [Iff.mpr, smem_kpair_l]⟩
     · exact (smem_entry_l I hM hJ hH c q F).trans
-        ((hf c.val q.val ((smem_member_l I hM hJ c C).mp hc) ((smem_member_l I hM hJ q D).mp hq)).trans
+        ((fillₛ hf .. ((smem_member_l I hM hJ c C).mp hc) ((smem_member_l I hM hJ q D).mp hq)).trans
           (smem_row_code_l I hM hJ hH α t c q).symm)
 
 theoremₛ selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (hω : M.IsOmega ω)
@@ -86,8 +86,8 @@ theoremₛ selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} 
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   have htr := ZF.h_transitive_l I hZF hH
-  obtainₛ P, hP := ⟪C × D⟫ using I
-  have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hSub.subset C hC) (hSub.subset D hD) hP
+  letₛ P := ⟪C × D⟫ using I
+  haveₛ hPH := ZFC.h_product_l via [hSub.subset C hC, hSub.subset D hD]
   have hFH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hPH F (fun v hv => (hP v).mpr (by
     balance via [hF.1]))
   let L := smdl_structure_l I (R := J) hSub.source.2.1
@@ -95,13 +95,12 @@ theoremₛ selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} 
   let ρ₀ : Env L 1 := ⟨fun _ => ⟨α, hSub.subset α hα⟩, fun _ => ⟨α, hSub.subset α hα⟩⟩
   let ρ : Env L 4 := ((ρ₀.push ⟨t, hSub.subset t ht⟩).push ⟨C, hSub.subset C hC⟩).push ⟨D, hSub.subset D hD⟩
   let η : Env Q 4 := (((⟨fun _ => ⟨α, hα⟩, fun _ => ⟨α, hα⟩⟩ : Env Q 1).push ⟨t, ht⟩).push ⟨C, hC⟩).push ⟨D, hD⟩
-  let φ : UnarySchema 4 := { code := closedₛ row_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ set! (F D C t α) ⟪⌜row_map_m⌝ₚ(α, t, C, D, F)⟫ }
   have hφ (F : L.Domain) : φ.denote ρ F ↔ Row_map_d M α t C D F.val := by
     apply (UnarySchema.read_open _ _ ρ F).trans
     exact (row_map_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _).trans
       (smem_row_map_l I hSub.source hJ htr _ _ _ _ F)
-  obtain_dep ⟨F', hF'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
+  obtainₛ F' from selem_witness_l I hZF hω hSub hElem φ ρ η (by rowₛ) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
   exact (row_map_unique_l hZF.1 ((hφ _).mp hF') hF) ▸ F'.property
 
 end YesMetaZFC.Model.Forcing.Internal

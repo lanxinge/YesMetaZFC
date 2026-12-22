@@ -42,7 +42,7 @@ theoremₛ tree_rule_accept (tag children) (tail : Nat)
     (fun i : Fin 7 => [tag, forestCode children, tail, output, children.length, mid, payload][i])
     (list_bounds [tag, forestCode children, tail, output, children.length, mid, payload] root (by
       simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-      exact ⟨hTag, hChildren, hTail, hOut, hCount, hMid, hPayload⟩)) nofun
+      balance via [])) nofun
     (List.forall_mem_cons.mpr ⟨hForest, List.forall_mem_cons.mpr
       ⟨token_accept children.length mid, List.forall_mem_singleton.mpr (token_accept tag payload)⟩⟩)
   rw [tree_code, tree_node]
@@ -71,7 +71,7 @@ theoremₛ forest_cons_accept (head rest tail)
     (fun i : Fin 6 => [treeValue head, forestCode rest, rest.length, tail, output, mid][i])
     (list_bounds [treeValue head, forestCode rest, rest.length, tail, output, mid] root (by
       simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-      exact ⟨hHeadCode, hRestCode, hCount, hTail, hOut, hMid⟩)) nofun
+      balance via [])) nofun
     (List.forall_mem_cons.mpr ⟨hRest, List.forall_mem_singleton.mpr hHead⟩)
   rw [forest_cons]
   exact h
@@ -156,13 +156,13 @@ theorem reject_prefix (code : Nat) :
           intro x hx ht
           exact h (by rw [← hx, decode_treeValue, Option.map_some, ht])
 
-theoremₛ tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail ≠ output) :
+theoremₛ tree_reject (input) (tail output : Nat) (hBad : tree input tail ≠ output) :
     Rejection rules (nodeValue 3 [treeValue input, tail, output]) := by
   apply (reject_prefix _).1
   intro x hx
   rwa [treeValue_injective hx]
 
-theoremₛ forest_reject (input : List Tree) (count tail output : Nat)
+theoremₛ forest_reject (input) (count tail output : Nat)
     (hBad : ¬ (count = input.length ∧ forest input tail = output)) :
     Rejection rules (nodeValue 4 [forestCode input, count, tail, output]) := by
   apply (reject_prefix _).2

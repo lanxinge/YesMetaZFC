@@ -18,12 +18,12 @@ noncomputable abbrev setSort := _root_.YesMetaZFC.SetTheory.SetSort.set
 noncomputable abbrev theory : Theory ℒ := fo_theory _root_.YesMetaZFC.SetTheory.ZFC
 noncomputable abbrev Carrier (M : Structure.{0, 0, 0, x} ℒ) := M.Carrier setSort
 
-noncomputable def membership (M : Structure.{0, 0, 0, x} ℒ) (left right : Carrier M) : Prop :=
+noncomputable defₛ membership (M : Structure.{0, 0, 0, x} ℒ) (left right : Carrier M) : Prop :=
   M.relInterp _root_.YesMetaZFC.SetTheory.RelationSymbol.membership (.cons left (.cons right .nil))
 
 variable {M : Structure.{0, 0, 0, x} ℒ}
 
-theoremₛ extensionality (hM : Theory.Models M theory) (left right : Carrier M)
+theoremₛ extensionality (hM : Theory.Models M theory) (left right)
     (h : ∀ element, membership M element left ↔ membership M element right) : left = right :=
   (FirstOrderSemantics.extensional_iff_l.mp
     (hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .extensionality, rfl⟩)).eq_of_same_members left right h
@@ -132,7 +132,7 @@ theoremₛ successor (hM input) :
     · exact Or.inr ((hSingle element).mp (h ▸ hElement))
   · intro h
     rcases h with h | h
-    · exact ⟨input, (hFamily input).mpr (Or.inl rfl), h⟩
+    · balance via []
     · exact ⟨single, (hFamily single).mpr (Or.inr rfl), (hSingle element).mpr h⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureModel

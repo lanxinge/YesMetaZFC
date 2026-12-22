@@ -57,8 +57,8 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     refine (dd p).trans ⟨fun hp => hp.2, fun hp => ⟨?_, hp⟩⟩
     obtain ⟨i, X, B, pp, f, fi, xb⟩ := hp
     obtain ⟨A, ia, E, er, fe, _⟩ := (sat i f).mp (fr i f fi)
-    exact (rr p).mpr ⟨i, ff.input_mem_of_pairMember fi, X, (hP X).mpr
-      ((er X).mp (fe.1.input_mem_of_pairMember xb)).1.1, pp⟩
+    exact (rr p).mpr ⟨i, by chaseₛ, X, (hP X).mpr
+      ((er X).mp (by chaseₛ)).1.1, pp⟩
   let χ : BinarySchema 4 := {code := closedₛ (nv_piece_row_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ξ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push P |>.push ν |>.push F
@@ -66,7 +66,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
   obtain ⟨_, J, jf, jr⟩ := ZFC.collect_choice_l I Z χ ξ D (fun p pd => by
     obtain ⟨i, X, B, pp, f, fi, xb⟩ := (assigned p).mp pd
     obtain ⟨A, ia, E, er, fe, hit⟩ := (sat i f).mp (fr i f fi)
-    have xi := ((er X).mp (fe.1.input_mem_of_pairMember xb)).1
+    have xi := ((er X).mp (by chaseₛ)).1
     obtain ⟨V, vi, vx, vb⟩ := nv_hit_inter_l I h xi (hit X B xb)
     obtain ⟨g, gf, sets, ad⟩ := fe_binary_ad_l I h hw hP vi size
     exact ⟨g, (view p g).mpr ⟨i, X, B, ⟨pp, f, fi, xb⟩, gf, fun a Y ay =>
@@ -80,13 +80,13 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     obtain_dep ⟨i', X', B, ⟨pp', f, fi, xb⟩, gf, sets, ad⟩ := (view p g).mp (jr p g pg)
     obtain ⟨rfl, rfl⟩ := I.injective pp pp'
     obtain ⟨A, ia, E, _, fe, _⟩ := (sat i f).mp (fr i f fi)
-    exact ⟨p, g, X, B, f, A, E, pp, pg, ay, fi, xb, ia, fe, gf.input_mem_of_pairMember ay,
+    exact ⟨p, g, X, B, f, A, E, pp, pg, ay, fi, xb, ia, fe, by chaseₛ,
       (sets a Y ay).1, (sets a Y ay).2.2, fun b V bv => ad a b Y V ay bv⟩
   refine ⟨J, fun i a Y piece => ?_, fun X xi => ?_, fun i a b Y V y v ne => ?_⟩
   · chaseₛ
-  · obtain ⟨i, A, g, ia, gi, gh⟩ := nv_level_rich_l I Z hw reg wk hP mat xi
+  · obtain ⟨i, A, g, ia, gi, gh⟩ := fillₛ nv_level_rich_l via []
     have ik := (mat.sequence.2.2 i).mpr ⟨A, ia⟩
-    obtain ⟨f, _, fi⟩ := ff.2.2 i ik
+    chaseₛ [ff] at i as ⟨f, _, fi⟩
     obtain ⟨A', ia', E, er, fe, _⟩ := (sat i f).mp (fr i f fi)
     have eq := mat.sequence.2.1.2 i A' A ia' ia
     subst A'
@@ -96,7 +96,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     obtain ⟨i', X', _, ⟨pp', _, _, _⟩, kf, sets, _⟩ := (view p k).mp (jr p k pk)
     obtain ⟨rfl, rfl⟩ := I.injective pp pp'
     exact ⟨i, fun a av => by
-      obtain ⟨Y, _, ay⟩ := kf.2.2 a av
+      chaseₛ [kf] at a as ⟨Y, _, ay⟩
       exact ⟨Y, ⟨X, p, k, pp, pk, ay⟩, (sets a Y ay).2.1⟩⟩
   · obtain ⟨p, g, X, B, f, A, E, pp, pg, ay, fi, xb, ia, fe, _, yi, yb, ad⟩ := read y
     obtain ⟨q, k, X', B', f', A', E', qq, qk, bv, fi', x'b', ia', fe', _, vi, vb, _⟩ := read v
@@ -111,7 +111,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
       subst X'
       have eq := I.unique pp qq
       chaseₛ
-    · have orth := (mat.level i A ia).1.2 B (fe.1.output_mem_of_pairMember xb) B' (fe'.1.output_mem_of_pairMember x'b') eq
+    · have orth := (mat.level i A ia).1.2 B (by chaseₛ) B' (by chaseₛ) eq
       obtain ⟨G, fin, o⟩ := orth
       exact ⟨G, fin, fun x xy xv => o x (yb x xy) (vb x xv)⟩
 

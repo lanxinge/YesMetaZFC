@@ -15,7 +15,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 
 noncomputable def numeralGraph_m : FormulaTemplate.Binary where
-  body := ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m (.fvar .here) (.fvar (.there .here))
+  body := ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m vₘ[.here] vₘ[.there .here]
 
 @[simp] theoremₛ numeralGraph_apply_m {bound free} (input output : SetTerm bound free) :
     numeralGraph_m input output = ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m input output := by
@@ -23,26 +23,26 @@ noncomputable def numeralGraph_m : FormulaTemplate.Binary where
     Term.substituteMapped, VariableSubstitution.cons]
 
 theoremₛ numeral_positive_m (n : Nat) :
-    Derives intrinsic_zfc_theory [] (numeralGraph_m (numₘ(n)) (numₘ(numeralCode_m n) : SetTerm [] [])) := by
+    ⊢ₘ[intrinsic_zfc_theory] (numeralGraph_m (numₘ(n)) (numₘ(numeralCode_m n) : SetTerm [] [])) := by
   rw [numeralGraph_apply_m]
   exact ObjectExpressionIteration.positive_m ReducedRosser.diagonalSupport.certificate
     ReducedRosser.diagonalSupport.sequences ReducedRosser.diagonalSupport.power
     ReducedRosser.diagonalSupport.infinity zeroCode_m numeralStep_m numeralStep_variable_m n
 
 theoremₛ numeral_negative_m (n k : Nat) (h : numeralCode_m n ≠ k) :
-    Derives intrinsic_zfc_theory [] (.neg (numeralGraph_m (numₘ(n)) (numₘ(k) : SetTerm [] []))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (.neg (numeralGraph_m (numₘ(n)) (numₘ(k) : SetTerm [] []))) := by
   rw [numeralGraph_apply_m]
   exact ObjectExpressionIteration.negative_m ReducedRosser.diagonalSupport.certificate
     ReducedRosser.diagonalSupport.sequences.toArithmeticSupport zeroCode_m numeralStep_m numeralStep_variable_m n k h
 
 noncomputable def outputExpr_m : Expr 2 := .node (.literal 10) [.node (.literal 5) [.var 1, .var 0]]
 
-noncomputable def condition_m {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition_m .. (input output) : SetFormula bound free :=
   .existsE SetSort.set (.conj
     (ObjectMinimumSemantics.minimum_m ReducedRosser.diagonalSupport.core.code_domain numeralGraph_m
-      (input.weakenBound SetSort.set) (.bvar .here))
+      (input.weakenBound SetSort.set) bₘ[.here])
     (.equal (output.weakenBound SetSort.set)
-      (outputExpr_m.term (fun i : Fin 2 => [input.weakenBound SetSort.set, .bvar .here][i]))))
+      (outputExpr_m.term (fun i : Fin 2 => [input.weakenBound SetSort.set, bₘ[.here]][i]))))
 
 @[simp] theoremₛ condition_substituteMapped_m {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
@@ -58,7 +58,7 @@ noncomputable def condition_m {bound free : SetContext} (input output : SetTerm 
   · rfl
 
 noncomputable def graph_m : FormulaTemplate.Binary where
-  body := condition_m (.fvar .here) (.fvar (.there .here))
+  body := condition_m vₘ[.here] vₘ[.there .here]
 
 @[simp] theoremₛ graph_apply_m {bound free} (input output) :
     graph_m input output = condition_m input output := by
@@ -87,18 +87,18 @@ theoremₛ source_satisfies_m {𝒩}
       output.eval env = ObjectMinimumSemantics.number_m 𝒩 (diagonalValue_m n) := by
   rw [graph_apply_m]
   change (∃ a, (ObjectMinimumSemantics.minimum_m ReducedRosser.diagonalSupport.core.code_domain numeralGraph_m
-      (input.weakenBound SetSort.set) (.bvar .here)).satisfies (env.pushBound a) ∧
+      (input.weakenBound SetSort.set) bₘ[.here]).satisfies (env.pushBound a) ∧
     (output.weakenBound SetSort.set).eval (env.pushBound a) =
-      (outputExpr_m.term (fun i : Fin 2 => [input.weakenBound SetSort.set, .bvar .here][i])).eval (env.pushBound a)) ↔ _
+      (outputExpr_m.term (fun i : Fin 2 => [input.weakenBound SetSort.set, bₘ[.here]][i])).eval (env.pushBound a)) ↔ _
   have hm (a : 𝒩.Carrier SetSort.set) := ObjectMinimumSemantics.satisfies_m
     ReducedRosser.diagonalSupport numeralGraph_m numeralCode_m numeral_positive_m numeral_negative_m
-    h𝒩 (env.pushBound a) (input.weakenBound SetSort.set) (.bvar .here) n
+    h𝒩 (env.pushBound a) (input.weakenBound SetSort.set) bₘ[.here] n
     ((Term.eval_weakenBound env a input).trans hi)
   simp only [hm, Term.eval_weakenBound]
   change (∃ a, a = ObjectMinimumSemantics.number_m 𝒩 (numeralCode_m n) ∧ _) ↔ _
   rw [exists_eq_left]
   have he := expression_value_m h𝒩 (env.pushBound (ObjectMinimumSemantics.number_m 𝒩 (numeralCode_m n)))
-    outputExpr_m (fun i : Fin 2 => [input.weakenBound SetSort.set, .bvar .here][i])
+    outputExpr_m (fun i : Fin 2 => [input.weakenBound SetSort.set, bₘ[.here]][i])
     (fun i : Fin 2 => [n, numeralCode_m n][i]) (by
       intro i
       have hi' : i = 0 ∨ i = 1 := by omega
@@ -111,19 +111,19 @@ theoremₛ source_satisfies_m {𝒩}
 noncomputable def pureGraph_m : OpenFormula ℒ (pureContext_m [SetSort.set, SetSort.set]) :=
   translate_m graph_m.body
 
-noncomputable def apply_m {bound free : SortContext ℒ}
+noncomputable defₛ apply_m {bound free}
     (input output : Term ℒ bound free PureModel.setSort) : Formula ℒ bound free :=
   applyTemplate pureGraph_m (.cons input (.cons output .nil))
 
 theoremₛ satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
     {bound free : SortContext ℒ} (env : Env ℳ bound free)
-    (input output : Term ℒ bound free PureModel.setSort) (n)
+    (input output n)
     (hi : input.eval env = number_m hℳ n) :
     (apply_m input output).satisfies env ↔ output.eval env = number_m hℳ (diagonalValue_m n) := by
   rw [apply_m, applyTemplate_satisfies, pureGraph_m, translate_satisfies_m hℳ]
   let e := sourceEnv_m hℳ (parameters := [SetSort.set, SetSort.set]) (templateEnv (.cons (input.eval env) (.cons (output.eval env) .nil)))
   have h := source_satisfies_m (PureZFCModels.models hℳ) e
-    (.fvar .here) (.fvar (.there .here)) n hi
+    vₘ[.here] vₘ[.there .here] n hi
   rw [graph_apply_m] at h
   exact h
 

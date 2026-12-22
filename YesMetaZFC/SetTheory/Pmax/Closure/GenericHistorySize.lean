@@ -38,7 +38,7 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
   have legs {i f} (edge : Rd_entry_d i f L) {s} (sf : E.mem s f) : ∃ x, E.mem x D ∧ ∃ y, E.mem y Y ∧ KPair_d E s x y := by
     have iΩ := (cone.domain i).mpr ⟨f,edge⟩
     obtain_dep ⟨c,X,S,ic,_,src⟩ := root.history.rows i iΩ
-    have map := cone.elementary i f c X S edge ic src.1
+    haveₛ map := cone.elementary via [src.1]
     obtain_dep ⟨x,hx,y,hy,tag⟩ := (fn0_of_function_l K map.1.1).1 s sf
     exact ⟨x,chart iΩ ic src.1 x hx,y,hy,tag⟩
   obtainₛ U, pU := ⟪D × Y⟫ using I
@@ -50,7 +50,7 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
   obtainₛ f₀, idΩ := ⟪idₛ(j Ω)⟫ using I
   have rl := ZF.ordinal_image_bound_l I Z hΩ.1 ⟨f₀,idΩ.1⟩ lf (fun f fr => by
     obtain_dep ⟨i,edge⟩ := (ran f).mp fr
-    exact ⟨i,(cone.domain i).mpr ⟨f,edge⟩,edge⟩)
+    chaseₛ)
   have rC := ZF.h_subsets_family_limit_l Z hw lim wμ layer uC' Ωμ rl (fun f fr => by
     obtain_dep ⟨i,edge⟩ := (ran f).mp fr
     exact fun s hs => (pU s).mpr (legs edge hs))
@@ -67,7 +67,7 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
   have Ωβ := succ.predecessor_mem
   let a := hist.diagram
   obtain_dep ⟨e,oe⟩ := a.map_l Z (a.order.refl (j Ω) Ωβ)
-  have em := a.elementary _ _ _ _ _ _ _ _ _ oe tip tip sm.1 sm.1
+  haveₛ em := a.elementary via [sm.1, sm.1]
   have ec := ZF.h_subsets_l I Z lim layer yyC e (fun p hp => (pYY p).mpr ((fn0_of_function_l K em.1.1).1 p hp))
   have insert {B x} (bC : E.mem B C) (xC : E.mem x C) :
       ∃ A, E.mem A C ∧ ∀ y, E.mem y A ↔ E.mem y B ∨ y = x := by
@@ -107,8 +107,7 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
     · rcases split i hi with iΩ | rfl
       · exact .inl ((jn f).mpr (.inr ((ran f).mpr ⟨i,(into i f iΩ).mp fi⟩)))
       · exact .inr (a.map_unique_l Z fi oe))
-  exact_pack ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku,
-    Fin.cases βC (by rowₛ)⟩
+  exact_pack ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku, by rowₛ⟩
 
 omit W in
 theoremₛ cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim)
@@ -118,7 +117,7 @@ theoremₛ cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim)
   | zero => exact code.symm ▸ mem 0
   | succ n ih =>
     obtain_dep ⟨q,pair,tail⟩ := code
-    exact ZF.h_kpair_limit_l Z hw lim wμ layer (mem 0) (ih tail (fun i => mem i.succ)) pair
+    balance [ZF.h_kpair_limit_l, mem, ih]
 
 /-- (E6) 的实际有界档案。真实 NS 作为外部比较参数，档案只携带它在末行上的迹。 -/
 theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
@@ -133,17 +132,16 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
   obtain_dep ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku,cols⟩ :=
     root.terminal_tables_small_l W Z ji jf ow hΩ lim Ωμ layer num P
   obtain ⟨B₀,row₀⟩ := P.row_l W wf hw
-  have row := cl_root_row_image_l W Z j ji jf hw ow row₀
-  have trC := ZF.h_transitive_l I Z layer
-  have kC := ZF.h_ordinal_l I Z lim layer Ωμ
+  haveₛ row := cl_root_row_image_l via []
+  haveₛ trC := ZF.h_transitive_l via []
+  haveₛ kC := ZF.h_ordinal_l via []
   obtainₛ e, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (ow.isOrdinal K)).mpr ⟨e,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have zero x (xz : E.mem x (j z)) : False := ((jf z x).mp xz).elim fun a h => empty a h.1
   let s : Fin 3 → E.Domain := fun i => [Q',F',H].get i
   obtain_dep ⟨b,tag⟩ := rt_tuple_exists_l K s
-  have bc := cl_h_tuple_limit_l Z ow lim wμ layer tag
-    (Fin.cases (cols 2) (Fin.cases (cols 3) (Fin.cases (cols 4) fun i => Fin.elim0 i)))
+  have bc := cl_h_tuple_limit_l Z ow lim wμ layer tag (by rowₛ [cols 2, cols 3, cols 4])
   obtain_dep ⟨B,ν,tc,νμ,small⟩ := (layer b).mp bc
   have Bc := (layer B).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) νμ small)
   have charts := Rt_tuple_d.members_l tag tc.1 tc.2.1
@@ -173,8 +171,7 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
     refine Fin.cases (lift _ zB) (Fin.cases (lift _ (tc.1 _ xB _ row.kappa_mem))
       (Fin.cases (lift _ (tc.1 _ xB _ row.ideal_mem)) (Fin.cases (lift _ cB) (Fin.cases kC ?_))))
     refine Fin.cases (cols 5) (Fin.cases (cols 6) (Fin.cases (cols 7) (Fin.cases (cols 9) ?_)))
-    exact Fin.cases (rd_entry_transitive_l trC (cols 9) jJ).2
-      (Fin.cases (lift _ (tc.1 _ xB _ aX)) (Fin.cases (rd_entry_transitive_l trC (cols 9) root.parameter).2 (fun i => Fin.elim0 i)))
+    rowₛ [(rd_entry_transitive_l trC (cols 9) jJ).2, lift _ (tc.1 _ xB _ aX), (rd_entry_transitive_l trC (cols 9) root.parameter).2]
   exact_pack ⟨r,by balance [cl_h_tuple_limit_l] ,v,pack,cert,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,ku⟩
 
 end YesMetaZFC.SetTheory.Pmax

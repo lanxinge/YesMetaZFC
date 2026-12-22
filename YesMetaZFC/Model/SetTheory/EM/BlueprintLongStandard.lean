@@ -11,15 +11,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 noncomputable def bl_tag_d (o p x : M.Domain) : M.Domain ⊕ M.Domain → Prop :=
   Sum.elim (KPair_d M x o) (KPair_d M x p)
 
-noncomputable def bl_args_l {B α : M.Domain} (b : List {x // M.mem x α})
+noncomputable defₛ bl_args_l {B α} (b : List {x // M.mem x α})
     (r : List {x // M.mem x B}) : Fin (b.length + r.length + 1) → M.Domain ⊕ M.Domain :=
   Fin.lastCases (.inl B) (fun i => Sum.map Subtype.val Subtype.val (wt_parameter_gen_l b r i))
 
-noncomputable def bl_term_m {ω T : M.Domain} {n : Nat} (t : Wt_term_m (Fin n) (St_label_m I ω T)) :
+noncomputable defₛ bl_term_m {ω T} {n} (t : Wt_term_m (Fin n) (St_label_m I ω T)) :
     Formula 0 (n+1+1) :=
   st_term_m I t (fun i => .bound i.castSucc.castSucc) (.bound (Fin.last n).castSucc) (.bound (Fin.last (n+1)))
 
-noncomputable def Bl_code_d {ω B α T : M.Domain} (o p l w : M.Domain) (s : Bp_term_m I ω B α T) : Prop :=
+noncomputable defₛ Bl_code_d {ω B α T} (o p l w : M.Domain) (s : Bp_term_m I ω B α T) : Prop :=
   ∃ (b : List {x // M.mem x α}) (r : List {x // M.mem x B})
       (t : Wt_term_m (Fin (b.length + r.length)) (St_label_m I ω T))
       (v : Fin (b.length + r.length + 1) → M.Domain),
@@ -32,9 +32,9 @@ theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (weak : Wsk_d I ω c X B C S T D K)
     (abc : Ep_alphabet_d α B₀ A o p) (bb : M.mem B B₀) (sub : M.MemberSubset B B₀)
     (words : Fseq_space_d I ω A W) (dom : M.IsCartesianProduct I F T W)
-    (s : Bp_term_m I ω B α T) :
+    (s) :
     ∃ a l w, M.mem a F ∧ KPair_d M a l w ∧ Bl_code_d z o p l w s := by
-  let J := kp_pair_l (ZF.modelsKP z)
+  let J := I
   obtain_dep ⟨b,r,_,cover,_,t,_,es,_⟩ := wt_common_parameters_l z.1 oa s s
   have bs a : a ∈ b ↔ a ∈ s.ord_support := (cover a).trans or_self_iff
   obtain_dep ⟨l,ar,lf⟩ := st_label_exists_l I z hw weak (bl_term_m z t)
@@ -45,7 +45,7 @@ theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
   change HEq φ (bl_term_m z t) at lf
   cases lf
   obtain_dep ⟨a₀,i₀,li,lc⟩ := hL
-  obtain ⟨v,hv⟩ := wt_collect_l (fun i : Fin (b.length + r.length + 1) => show
+  obtainₛ v from wt_collect_l (fun i : Fin (b.length + r.length + 1) => show
       ∃ x, M.mem x A ∧ bl_tag_d o p x (bl_args_l b r i) from by
     refine Fin.lastCases ?_ (fun j => ?_) i
     · obtain_dep ⟨x,ox⟩ := J.total o B
@@ -63,7 +63,7 @@ theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
         exact ⟨x,(abc.read x).mpr (Or.inl ⟨_,sub _ (r.get j).property,ox⟩),
           by simpa [wt_parameter_gen_l,bl_tag_d] using (show KPair_d M x o (r.get j).val from ox)⟩)
   obtain_dep ⟨w,ws⟩ := wt_seq_exists_l I (ZF.modelsKP z) v
-  obtain_dep ⟨n,hn⟩ := num_exists_l (ZF.modelsKP z) (b.length + r.length + 1)
+  obtainₛ n from num_exists_l (ZF.modelsKP z) (b.length + r.length + 1)
   have wW := (words w).mpr ⟨n,num_mem_l z.1 hw hn,ws.function_l I (ZF.modelsKP z) hn (fun i => (hv i).1)⟩
   obtain_dep ⟨a,la⟩ := J.total L.val w
   exact_pack ⟨a,L.val,w,(dom a).mpr ⟨L.val,L.property,w,wW,la⟩,la,
@@ -171,7 +171,7 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
           exact Or.inl ((into.symm.trans eq) ▸ to)
   have seq : Wt_seq_d I (fun j => (v₀ j).val) w' := by
     refine ⟨rel,fun n y => (inst n y).trans ⟨?_,?_⟩⟩
-    · chaseₛ [word.entries, letter]
+    · balance via [word.entries, letter]
     · rintro ⟨j,nj,jy⟩
       exact ⟨d j,(word.entries n _).mpr ⟨j,nj,rfl⟩,(letter j y).mpr jy⟩
   let y : N.Domain := ⟨x,hx⟩
@@ -197,7 +197,7 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
     exact read.trans (by rw [es,ey])
   have val : Wt_eval_d I K e (St_realize_m I t) y.val := by
     rcases got with got | ⟨bad,_⟩
-    · exact (sat y).mp got.1
+    · balance [got.1]
     · obtain_dep ⟨x,hx,ev⟩ := wt_eval_total_l I (ZF.modelsKP z) hw weak e ex (St_realize_m I t)
       exact (bad ⟨⟨x,hx⟩,(sat ⟨x,hx⟩).mpr ev,fun a ha => Subtype.ext
         (wt_eval_unique_l I z.1 weak.graph.1 e _ ((sat a).mp ha) ev)⟩).elim

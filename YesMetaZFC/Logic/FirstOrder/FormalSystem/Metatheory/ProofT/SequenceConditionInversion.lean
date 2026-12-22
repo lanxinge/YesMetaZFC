@@ -183,7 +183,7 @@ theoremₛ nat_sequence_code_trace_parts_of_assumption
         (nat_sequence_code_trace_condition
           (sequence.weakenBound SetSort.set)
           (code.weakenBound SetSort.set)
-          (.bvar .here))) :
+          bₘ[.here])) :
     NatSequenceTraceParts (T := T) Γ sequence code := by
   -- 一次打开整个合取。在步进量词内部保留先扩自由变量、再扩绑定变量的次序。
   simp [Formula.openBoundTop, nat_sequence_code_trace_condition, sequence_trace_code_bound,
@@ -220,7 +220,7 @@ theoremₛ nat_sequence_code_trace_elim
     nat_sequence_code_trace_condition
       (sequence.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   let opened : SetOpenFormula (SetSort.set :: free) :=
     Formula.openBoundTop (σ := signature) SetSort.set body
   have hExistential : Γ ⊢ₘ[T] opened.existsFreeTop SetSort.set := by
@@ -243,7 +243,7 @@ theoremₛ nat_sequence_value_code_bound_at
     Γ ⊢ₘ[T] (sequence ·ₘ index) ∈ₘ code := by
   have hValue := bounded_forall_elim
     (domₘ(sequence))
-    ((sequence.weakenBound SetSort.set ·ₘ (.bvar .here)) ∈ₘ
+    ((sequence.weakenBound SetSort.set ·ₘ bₘ[.here]) ∈ₘ
       code.weakenBound SetSort.set)
     index hBound hIndex
   simpa [nat_sequence_value_code_bound,
@@ -261,7 +261,7 @@ theoremₛ sequence_trace_code_bound_at
     Γ ⊢ₘ[T] (trace ·ₘ index) ∈ₘ Sₘ(code) := by
   have hValue := bounded_forall_elim
     (domₘ(trace))
-    ((trace.weakenBound SetSort.set ·ₘ (.bvar .here)) ∈ₘ
+    ((trace.weakenBound SetSort.set ·ₘ bₘ[.here]) ∈ₘ
       Sₘ(code.weakenBound SetSort.set))
     index hBound hIndex
   simpa [sequence_trace_code_bound,
@@ -287,7 +287,7 @@ theoremₛ nat_sequence_code_step_condition_at
     (nat_sequence_code_step_condition
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
-      (.bvar .here))
+      bₘ[.here])
     index hStep hIndex
   simpa [nat_sequence_code_step_condition] using! hValue
 
@@ -308,7 +308,7 @@ theoremₛ proof_sequence_code_row_condition_at
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here))
+      bₘ[.here])
     index hPointwise hIndex
   simpa [proof_sequence_code_pointwise_condition] using! hValue
 
@@ -362,7 +362,7 @@ theoremₛ proof_sequence_code_row_parts_of_assumption
             (sequence.weakenBound SetSort.set)
             (trace.weakenBound SetSort.set)
             (index.weakenBound SetSort.set)
-            (.bvar .here)))) :
+            bₘ[.here]))) :
     ProofSequenceRowParts (T := T) Γ sequence trace code index := by
   rw [bounded_exists_body_openBoundTop] at hBody
   refine ⟨hBody.conj_elim_left, ?_⟩
@@ -386,7 +386,7 @@ theoremₛ proof_sequence_code_row_elim
       (sequence.weakenBound SetSort.set)
       (trace.weakenBound SetSort.set)
       (index.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   apply bounded_exists_elim code body conclusion
     (by simpa [body, proof_sequence_code_row_condition] using! hRow)
   have hBody : proof_sequence_row_context Γ sequence trace code index ⊢ₘ[T]
@@ -459,7 +459,7 @@ theoremₛ proof_sequence_code_trace_parts_of_assumption
           (proof_sequence_code_trace_body
             (sequence.weakenBound SetSort.set)
             (code.weakenBound SetSort.set)
-            (.bvar .here)))) :
+            bₘ[.here]))) :
     ProofSequenceTraceParts (T := T) Γ sequence code := by
   rw [bounded_exists_body_openBoundTop] at hOpened
   have body : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
@@ -489,7 +489,7 @@ theoremₛ proof_sequence_code_trace_elim
     proof_sequence_code_trace_body
       (sequence.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
-      (.bvar .here)
+      bₘ[.here]
   refine_balance [bounded_exists_elim (seq_spaceₘ(ωₘ)) body]
   have hOpened : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set

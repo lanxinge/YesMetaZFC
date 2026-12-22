@@ -34,7 +34,7 @@ include hw reg wc hh tn wn emb yy pp step vv sub
 theoremₛ Ew_tables_d.reflect_l (tx : M.TransitiveSet X)
     (tables : Ew_tables_d ω V X A T₀ Y Q σ D B R S f D' B' R' S' f')
     (pair : Rdg_small_d k ω N₀ e U B₀ U' B₁ T δ p₀)
-    {φ : Formula 1 1} (hc : φ.FreeClosed) (good : Rh_holds_d W e φ)
+    {φ} (hc : φ.FreeClosed) (good : Rh_holds_d W e φ)
     (first : Spred_emb_d I ω U B₀ Y' P' j₀) (mark : Rd_entry_d δ ζ j₀)
     (second : Ra_fin_map_d k U' B₁ Y Q g) (card : Ra_cards_d U' Y g)
     (common : ∀ x, M.mem x T → ∃ y, M.mem y T₀ ∧ Rd_entry_d x y j₀ ∧ Rd_entry_d x y g)
@@ -51,10 +51,9 @@ theoremₛ Ew_tables_d.reflect_l (tx : M.TransitiveSet X)
     have un := (pair.code.members_l pair.transitive).2.2.1
     obtainₛ v,inc := ⟪U' ↪ N₀⟫ using I via (pair.transitive U' un)
     exact ZF.exists_compositionInjection Z I inc inj
-  obtain_dep ⟨E,s,copy,_⟩ := tables.second.copy_l Z hw (ZFC.dc_l I C hw) small second card cover sub common
-  obtain_dep ⟨G,gw,check⟩ := pair.witness_l C hw reg wc hh
-    (map.inject.1.output_mem_of_pairMember yy) (map.inject.1.output_mem_of_pairMember tables.domain)
-    first mark copy
+  obtain_dep ⟨E,s,copy,_⟩ := fillₛ tables.second.copy_l via [Z, hw, ZFC.dc_l I C hw]
+  obtain_dep ⟨G,gw,check⟩ := fillₛ pair.witness_l via
+    [map.inject.1.output_mem_of_pairMember yy, map.inject.1.output_mem_of_pairMember tables.domain]
   obtain_dep ⟨N',z,X',A',U₁,B₂,T₁,δ',p',h,E',s',left,ok,up,point,hit⟩ :=
     check.reflect_l Z hw tn tw wn emb yy pp step tables.domain tables.pairs tables.relation tables.values
       vv hc good gw

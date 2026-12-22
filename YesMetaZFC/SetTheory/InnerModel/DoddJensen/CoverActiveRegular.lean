@@ -22,7 +22,7 @@ structure Dj_regular_lift_d {k : M.Models KP} (F : M.Domain)
   trace : Ra_cut_d F h.target.U h.predicate
   shape : Rd_entry_d θ θ h.target.g ∨ (Ra_height_d θ W ∧ Ra_height_d θ h.target.U)
 
-theoremₛ Dj_active_lift_m.sub_l (K : M.Models KPi) {l : M.Models KP}
+theoremₛ Dj_active_lift_m.sub_l (K : M.Models KPi) {l}
     (h : Dj_active_lift_m l ω η B j θ V W Y P) : M.MemberSubset h.Ξ Y := by
   rcases h.reps with ⟨_,eq⟩ | ⟨_,_,stock,_⟩
   · exact eq.symm ▸ (ja_step_spec_l K h.step).2.1
@@ -45,8 +45,8 @@ theoremₛ Dj_mouse_hull_d.regular_lift_l :
   obtain_dep ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
   obtain_dep ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
   obtain ⟨it,_⟩ := move.station.stage_l Z g.first.1.mouse_l
-  obtain_dep ⟨T,V,run,it',cut,_⟩ := it.regular_iterate_l C hw rt wt nt small club
-  obtain_dep ⟨a,W,Y,P,gap,⟨h⟩⟩ := g.active_lift_l C hw wm reg move run
+  obtain_dep ⟨T,V,run,it',cut,_⟩ := fillₛ it.regular_iterate_l via []
+  obtain_dep ⟨a,W,Y,P,gap,⟨h⟩⟩ := fillₛ g.active_lift_l via []
   have m := g.toLr_map_d
   obtain_dep ⟨_,_,_,N,_,_,_,_,inj,_⟩ := g.graph
   have delta : Ra_delta_map_d k B N j := ⟨inj.1,fun {_ φ} a b => m.delta_l Z hw φ b a⟩
@@ -58,6 +58,6 @@ theoremₛ Dj_mouse_hull_d.regular_lift_l :
   obtain_dep ⟨E,ce,fix⟩ := h.target.fixed_club_l C hw wt rt run nt small sub h.tall et tt coords
   obtain ⟨trace,shape⟩ := h.lift.club_l C hw wt rt club run.stage_l cut h.cut inc
     (rt.isCardinal.1.transitive η et) ce fix h.tall sub
-  exact ⟨θ,F,T,V,a,W,Y,P,tt,run,it',cut,gap,h,rt,wt,et,club,⟨E,ce,fix⟩,trace,shape⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

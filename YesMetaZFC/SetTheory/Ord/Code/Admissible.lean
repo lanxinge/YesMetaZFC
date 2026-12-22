@@ -64,7 +64,7 @@ theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
   have g := (oc_grid_read_l K.1 (KP.exists_pair K)).mpr hX
   let ρ : Env L 1 := ⟨fun _ => t, fun _ => t⟩
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ oc_less_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (y x z) ⟪⌜oc_less_m⌝ₚ(z, x, y)⟫
     delta0 := deltaₛ oc_less_delta_l .. }
   obtain_dep ⟨R, rel⟩ := rw_rel_exists_l K φ ρ X
   let τ : Env L 2 := ⟨fun i => [t, X].get i, fun _ => t⟩
@@ -99,8 +99,7 @@ theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
       · exact .inr (.inr ((read b a bX aX).mpr ba))
     · intro A AX ⟨a, aA⟩
       have sub v (vA : M.mem v (e A)) : M.mem v (e X) := by
-        obtain_dep ⟨x, xA, rfl⟩ := (ef A v).mp vA
-        balance [mem.mpr, AX]
+        balance via [(ef A v).mp vA]
       obtain_dep ⟨v, vA, min⟩ := wo.least (e A) sub ⟨e a, mem.mpr aA⟩
       obtain_dep ⟨x, xA, rfl⟩ := (ef A v).mp vA
       exact ⟨x, xA, fun b bA => (min (e b) (mem.mpr bA)).imp

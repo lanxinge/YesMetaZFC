@@ -39,14 +39,14 @@ private theoremₛ kq_zip_chart_l {ω Q N d h x f w}
       exact ⟨q,(zip k q).mpr ⟨a,b,ka,kb,qab⟩,(chart q a b i (typed ka kb qab) qab h).1⟩
   refine_pack ⟨p,fn0_of_function_l K fp,rp,rec,(fn0_function_l K ff).1.1,fun k b => ⟨?_,?_⟩⟩
   · intro kb
-    obtain_dep ⟨a,aw,ka⟩ := fx.2.1 k (ff.bound_l kb).1
+    chaseₛ [fx] at k as ⟨a,aw,ka⟩
     obtain_dep ⟨q,qab⟩ := (I).total a b
     obtain_dep ⟨i,_,h⟩ := np_total_l I digits aw (ff.bound_l kb).2
     exact ⟨q,(zip k q).mpr ⟨a,b,ka,kb,qab⟩,(chart q a b i (typed ka kb qab) qab h).2⟩
   · rintro ⟨q,kq,qb⟩
     obtain_dep ⟨a,b',ka,kb,qab⟩ := (zip k q).mp kq
     obtain_dep ⟨i,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
-    exact fh.1.2 q b' b (chart q a b' i (fw.bound_l kq).2 qab h).2 qb ▸ kb
+    balance [fh.1.2]
 
 private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S₁ T N d h x}
     (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I Q ω ω) (digits)
@@ -68,13 +68,13 @@ private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S�
       ((p₁.branch_l I Z hw fd words reals (fn0_function_l K fw) rec).trans (kq_avoid_branch_l nodes₁ sub₁)))
   refine (tp_zip_branch_l Z prod fx).trans ⟨?_,?_⟩
   · rintro ⟨f,w,ff,fw,zip,br⟩
-    obtain_dep ⟨p,fp,rp,rec,col⟩ := kq_zip_chart_l Z digits fw fx ff zip fd fh chart
-    exact_pack ⟨f,p,ff,fp,rp,(check fw rec col).mp br⟩
+    obtain_dep ⟨p,fp,rp,rec,col⟩ := fillₛ kq_zip_chart_l via []
+    balance via []
   · rintro ⟨f,p,ff,fp,rp,hf,hp⟩
     obtain_dep ⟨w,fw,zip⟩ := td_zip_exists_l Z prod fx ff
-    obtain_dep ⟨q,fq,rq,rec,col⟩ := kq_zip_chart_l Z digits fw fx ff zip fd fh chart
+    obtain_dep ⟨q,fq,rq,rec,col⟩ := fillₛ kq_zip_chart_l via []
     have eq := rp_unique_l I Z.1 rq rp
-    chaseₛ
+    balance via []
 
 /-- 两组实际禁止词分别检查证书与逐点配对的列。二者同在一棵投影树中，
     并且在保留旧有限词的外模型中仍给出同一个判据。 -/
@@ -103,7 +103,7 @@ theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) 
   let J := kp_pair_l KE
   have mem {a b : M.Domain} := image_member_l e ei ef (a := a) (b := b)
   have en := image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1
-  have ds := kq_digits_image_l Z ZE e ei ef digits
+  haveₛ ds := kq_digits_image_l via []
   have qE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef prod
   have fd' := image_function_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef fd
   have fh' := image_function_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef fh
@@ -119,10 +119,10 @@ theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) 
       (en q₀ b₀ h).mp (rh q₀ a₀ b₀ hq code).2⟩
   have meet' s : E.mem s (e T) ↔ E.mem s (e S₀) ∧ E.mem s (e S₁) := by
     constructor
-    · chaseₛ
-    · chaseₛ
-  exact kq_checked_projection_l ZE hw' qE ds (image_fseq_l Z ZE e ei ef hw hw' words)
-    (image_fseq_l Z ZE e ei ef hw hw' reals) fd' fh' chart
+    · balance via []
+    · balance via []
+  exact kq_checked_projection_l ZE hw' qE ds (fillₛ image_fseq_l via [words])
+    (fillₛ image_fseq_l via [reals]) fd' fh' chart
     ((image_subset_iff_l e ei ef).mpr sub₀) ((image_subset_iff_l e ei ef).mpr sub₁)
     (af_tree_image_l Z.1 ZE.1 (I).total e ei ef n₀ e₀).1 (af_tree_image_l Z.1 ZE.1 (I).total e ei ef n₁ e₁).1
     (image_tree_pullback_l Z ZE e ei ef fh words p₀) (image_tree_pullback_l Z ZE e ei ef fd words p₁) meet' fx
@@ -253,17 +253,17 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
     · intro h a b aD bD q code
       obtain_dep ⟨i,iw,s⟩ := kq_sample_exists_l (V := e c.V) (H := e c.H) (a := a) p'.zw
       chaseₛ
-    · exact fun h a b aD bD q code i d s id => (h a b aD bD q code).trans (query s id).symm
+    · balance via []
   have from_edge {R f : E.Domain} (er : Nr_bits_read_d (e c.V) (e c.H) f p'.one (p'.X 1) p'.rt R)
       {a b q : E.Domain} (aw : E.mem a (e ω)) (bw : E.mem b (e ω)) (code : KPair_d E q a b) :
       Rd_entry_d a b R ↔ Nr_tag_value_d (e c.V) (e c.H) f p'.rt q p'.one := by
     have qX := (p'.grid.step 0 q).mpr ⟨a,aw,b,p'.grid.start.symm ▸ bw,code⟩
     refine ⟨fun ⟨q',c,h⟩ => (er q qX).mpr (kpair_unique_l E ZE.1 c code ▸ h),
       fun h => ⟨q,code,(er q qX).mp h⟩⟩
-  refine (proj E ZE e ei ef hω x fx).trans ⟨?_,?_⟩
+  refine (fillₛ proj via []).trans ⟨?_,?_⟩
   · rintro ⟨f,y,ff,fy,fp,a₀,a₁⟩
     obtain_dep ⟨pass,db,root⟩ := (check₀ ff).mp a₀
-    obtain_dep ⟨D,R,dw,db',er,ev⟩ := p'.read_l ZE ff pass w' wr'
+    obtain_dep ⟨D,R,dw,db',er,ev⟩ := fillₛ p'.read_l via []
     have eq : D = e c.D := ZE.1.eq_of_same_members _ _ fun a => ⟨fun h =>
       (db a (dw a h)).mp ((db' a (dw a h)).mpr h),fun h => (db' a (sub a h)).mp ((db a (sub a h)).mpr h)⟩
     have value := (ψread dw).mp (ev.mp root)
@@ -276,7 +276,7 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
     obtain_dep ⟨R,_,read⟩ := kq_number_graph_l ZE (V := e c.V) (H := e c.H) (D := e c.D) t v
     have truth' := (c.truth_l Z ZE e ei ef hw hω v fv (fun a b ha hb =>
       (read a b).trans (and_iff_right ha |>.trans (and_iff_right hb))) φ closed bounded free).mpr truth
-    obtain_dep ⟨f,ff,pass,root,db,er⟩ := p'.cert_l ZE hω w' rowX' wr' ((ψread sub).mpr truth')
+    obtain_dep ⟨f,ff,pass,root,db,er⟩ := fillₛ p'.cert_l via [(ψread sub).mpr truth']
     obtain_dep ⟨y,fy,fp⟩ := rp_exists_l J ZE digits' (fn0_function_l KE fx) (fn0_function_l KE ff)
     refine_pack ⟨f,y,ff,fn0_of_function_l KE fy,fp,(check₀ ff).mpr ⟨pass,db,root⟩,
       (check₁ ff (fn0_of_function_l KE fy) fp).mpr ?_⟩

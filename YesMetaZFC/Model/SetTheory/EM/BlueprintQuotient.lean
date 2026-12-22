@@ -17,12 +17,12 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 noncomputable abbrev Bq_term_m (ω B κ T L : M.Domain) :=
   {t : Wt_term_m ({x // M.mem x B} ⊕ {x // M.mem x κ}) (St_label_m I ω T) // Bp_supported_d I L t}
 
-noncomputable def bq_term_class_l {ω B κ T L : M.Domain} (K : M.Domain) (t : Bq_term_m I ω B κ T L) :
+noncomputable defₛ bq_term_class_l {ω B κ T L} (K : M.Domain) (t : Bq_term_m I ω B κ T L) :
     Wt_carrier_l I (T := T) K (bp_seed_l (B := B) (κ := κ)) :=
   wt_class_l I K bp_seed_l (St_realize_m I t.val)
 
 /-- 精确标准项像保留可接受标准代表的存在性，不选择它。 -/
-noncomputable def Bq_image_d {ω B κ T L : M.Domain} (K : M.Domain)
+noncomputable defₛ Bq_image_d {ω B κ T L : M.Domain} (K)
     (q : Wt_carrier_l I (T := T) K (bp_seed_l (B := B) (κ := κ))) : Prop :=
   ∃ t : Bq_term_m I ω B κ T L, bq_term_class_l I K t = q
 
@@ -71,8 +71,8 @@ include hω hκ hM hκX hBX hK ext family blueprint ind sub
 /-- 原蓝图等号与既有真实项商的类相等一致；此处只证明，不重定义原子。 -/
 theoremₛ bq_class_eq_l (s t : Bq_term_m I ω B κ T L) :
     Bp_atom_d I ω B κ T D false s.val t.val ↔ bq_term_class_l I K s = bq_term_class_l I K t := by
-  obtain_dep ⟨x, _, hx⟩ := bq_total_l hZF hω hκX hBX hK s
-  obtain_dep ⟨y, _, hy⟩ := bq_total_l hZF hω hκX hBX hK t
+  obtain_dep ⟨x, _, hx⟩ := fillₛ bq_total_l via [s]
+  obtain_dep ⟨y, _, hy⟩ := fillₛ bq_total_l via [t]
   have atom := bp_eq_iff_l hZF hω hκ hM hκX hBX hK.point hK ext family blueprint ind s.val t.val
     (fun ξ hξ => sub ξ.val (s.property ξ hξ)) (fun ξ hξ => sub ξ.val (t.property ξ hξ)) hx hy
   exact atom.trans (wt_value_eq_l I hZF.1 hK.graph.1 bp_seed_l
@@ -105,7 +105,7 @@ theoremₛ bq_realize_injective_l : Function.Injective
         ((bq_class_eq_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub s t).mpr h)
 
 /-- 像中的成员证书由商消去获得，映射本身仍可计算。 -/
-noncomputable def bq_image_l (q : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
+noncomputable defₛ bq_image_l (q : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
     Bq_image_m I ω B κ T L K :=
   ⟨bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q, by
     induction q using Quotient.inductionOn with
@@ -125,15 +125,15 @@ theoremₛ bq_class_mem_l (s t) :
     Bp_atom_d I ω B κ T D true s.val t.val ↔ ∃ x y,
       Wt_value_d I K bp_seed_l (bq_term_class_l I K s) x ∧
       Wt_value_d I K bp_seed_l (bq_term_class_l I K t) y ∧ M.PairMember I x y R := by
-  obtain_dep ⟨x, _, hx⟩ := bq_total_l hZF hω hκX hBX hK s
-  obtain_dep ⟨y, _, hy⟩ := bq_total_l hZF hω hκX hBX hK t
+  obtain_dep ⟨x, _, hx⟩ := fillₛ bq_total_l via [s]
+  obtain_dep ⟨y, _, hy⟩ := fillₛ bq_total_l via [t]
   have atom := bp_mem_iff_l hZF hω hκ hM hκX hBX hK.point hK ext family blueprint ind s.val t.val
     (fun ξ hξ => sub ξ.val (s.property ξ hξ)) (fun ξ hξ => sub ξ.val (t.property ξ hξ)) hx hy
   refine atom.trans ⟨fun h => ⟨x, y, hx, hy, h⟩, ?_⟩
   rintro ⟨a, b, ha, hb, hab⟩
   have ex := wt_eval_unique_l I hZF.1 hK.graph.1 bp_seed_l (St_realize_m I s.val) ha hx
   have ey := wt_eval_unique_l I hZF.1 hK.graph.1 bp_seed_l (St_realize_m I t.val) hb hy
-  exact ex ▸ ey ▸ hab
+  balance [ex]
 
 theoremₛ bq_mem_congr_l (s t s' t' : Bq_term_m I ω B κ T L)
     (hs : Bp_atom_d I ω B κ T D false s.val s'.val)
@@ -144,12 +144,12 @@ theoremₛ bq_mem_congr_l (s t s' t' : Bq_term_m I ω B κ T L)
   rw [mem s t, mem s' t', (eq s s').mp hs, (eq t t').mp ht]
 
 /-- 字面蓝图成员关系经已证相容性下降到商；不以真实取值重定义关系。 -/
-noncomputable def bq_member_d (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) : Prop :=
+noncomputable defₛ bq_member_d (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) : Prop :=
   Quotient.liftOn₂ q r (fun s t => Bp_atom_d I ω B κ T D true s.val t.val)
     (fun s t s' t' hs ht => propext
       (bq_mem_congr_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub s t s' t' hs ht))
 
-theoremₛ bq_member_value_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
+theoremₛ bq_member_value_l (q r) :
     bq_member_d hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q r ↔ ∃ x y,
       Wt_value_d I K bp_seed_l (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q) x ∧
       Wt_value_d I K bp_seed_l (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub r) y ∧
@@ -188,7 +188,7 @@ theoremₛ bq_external_wf_l
       _root_.WellFounded (bq_image_structure_l hZF hω hK (R := R) (B := B) (κ := κ) (L := L)).mem := by
   have hn : Nonempty (Wt_term_m ({x // M.mem x B} ⊕ {x // M.mem x κ}) {l // M.mem l T}) :=
     (bq_term_nonempty_l I hZF hω hK (B := B) (κ := κ) (L := L)).elim (fun t => ⟨St_realize_m I t.val⟩)
-  have actual := wt_external_wf_l I (ZF.modelsKP hZF) hω hK bp_seed_l (bq_seed_bound_l hκX hBX) hn hw
+  haveₛ actual := wt_external_wf_l via [ZF.modelsKP hZF, bq_seed_bound_l hκX hBX]
   constructor
   · apply Subrelation.wf (fun {a b} hab =>
       (bq_member_value_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub a b).mp hab)

@@ -32,7 +32,7 @@ theoremₛ no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
   have hbB := (hU.proper b hb).1
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push t
   let φ : BinarySchema 5 := {
-    code := closedₛ dec_check_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (p a t b z R B) ⟪⌜dec_check_m⌝ₚ(B, R, z, b, t, a, p)⟫ }
   have hφ n p : φ.denote ρ n p ↔ Dec_check_d M B R z b t n p :=
     readₛ dec_check_sat_l M hZF.1 ((ρ.push n).push p) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   have hd n (_ : M.mem n ω) p (_ : M.mem p B) (_ : p ≠ z) : Dense_d M B R z (φ.denote ρ n) p := by
@@ -50,18 +50,17 @@ theoremₛ no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
       (fun hm => Or.inl ((regular_mem_l O s t).1 p q hp hq hm))
       (fun hm => Or.inr (neg_lower_l O _ p q hp hq hm))⟩
   let ψ : UnarySchema 6 := {
-    code := closedₛ .forallE (.imp (.mem .newest (.bound 2))
-      (dec_check_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1))) }
+    code := closedₛ set! (p y t b z R B) ⟪∀ a, a ∈ y → ⌜dec_check_m⌝ₚ(B, R, z, b, t, a, p)⟫ }
   have hψ p : ψ.denote (ρ.push ω) p ↔ ∀ n, M.mem n ω → Dec_check_d M B R z b t n p := by
     simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, dec_check_sat_l M hZF.1]
     rfl
-  obtain ⟨p₀, hp₀⟩ := hU.inhabited
+  obtainₛ p₀ from hU.inhabited
   obtain_dep ⟨p, hp, hdec⟩ := generic_pick_l hZF hU ⟨6, ψ, ρ.push ω, hψ⟩ hp₀ (by
     intro q hq
     obtain_dep ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
     exact ⟨r, hr, fun n hn => (hφ n r).mp (hd n hn)⟩)
-  obtainₛ a, ha := ⟪n ∈ ω | ∃ s, Check_d(b, n, s) ∧ Mem_force_d(B, R, z, p, s, t)⟫
+  letₛ a := ⟪n ∈ ω | ∃ s, Check_d(b, n, s) ∧ Mem_force_d(B, R, z, p, s, t)⟫
   obtain_dep ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
   obtain ⟨y, hsy⟩ := name_value_l (R := R) (z := z) (U := U) hsn
   have heq : y = x := by

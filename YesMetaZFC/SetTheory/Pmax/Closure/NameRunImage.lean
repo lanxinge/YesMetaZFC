@@ -95,8 +95,7 @@ theoremₛ cl_name_truth_image_l {D c R}
   let ρ : Env L 8 := ⟨fun i => [ω,A,z,f,g,p,b,t].get i,fun _ => p⟩
   let v : Fin 7 → Term 8 := fun i => [Term.bound 0,.bound 2,.bound 3,.bound 4,.bound 5,.bound 6,.bound 7].get i
   have ev : (fun j => ((v j).eval ρ).val) = (fun j : Fin 7 => [ω.val,z.val,f.val,g.val,p.val,b.val,t.val].get j) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun i => i.elim0))))))))
+    by rowₛ
   have read := co_name_stage_form_l.native_sat_l Z src tr ρ v (.bound 0) (.bound 1)
   rw [ev] at read
   exact (cl_name_bit_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)

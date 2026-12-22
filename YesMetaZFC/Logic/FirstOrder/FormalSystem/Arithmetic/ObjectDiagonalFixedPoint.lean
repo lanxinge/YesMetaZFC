@@ -12,15 +12,15 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 set_option maxRecDepth 4096
 
-noncomputable def diagonalBody (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
+noncomputable defₛ diagonalBody (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free}
     (input : SetTerm bound free) : SetFormula (SetSort.set :: bound) free :=
-  relation D (parameters := []) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ P (.bvar .here)
+  relation D (parameters := []) (input.weakenBound SetSort.set) bₘ[.here] ∧ₘ P bₘ[.here]
 
-noncomputable def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
-    (input : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ diagonalCondition (D P) ..
+    (input) : SetFormula bound free :=
   .existsE SetSort.set (diagonalBody D P input)
 
-@[simp] theoremₛ diagonalCondition_substituteMapped (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
+@[simp] theoremₛ diagonalCondition_substituteMapped (D P)
     {sb sf tb tf : SetContext} (input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (diagonalCondition D P input).substituteMapped bs fs =
@@ -28,21 +28,21 @@ noncomputable def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.
   simp [diagonalCondition, diagonalBody, Formula.substituteMapped,
     Term.substituteMapped, VariableSubstitution.liftBound]
 
-noncomputable def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : FormulaTemplate.Unary where
-  body := diagonalCondition D P (.fvar .here)
+noncomputable defₛ diagonalTemplate (D P) : FormulaTemplate.Unary where
+  body := diagonalCondition D P vₘ[.here]
 
 @[simp] theoremₛ diagonalTemplate_apply (D P)
-    {bound free} (input : SetTerm bound free) :
+    {bound free} (input) :
     diagonalTemplate D P input = diagonalCondition D P input := by
   simp [diagonalTemplate, FormulaTemplate.apply_one, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
 /-- 完全确定的实际句子；不以抽象固定点契约或选择公理代替构造。 -/
-noncomputable def fixedPoint (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable defₛ fixedPoint (D P) : SetSentence :=
   instantiate (diagonalTemplate D P).body (code (diagonalTemplate D P).body)
 
 /-- 对闭项应用一元模板，相当于实例化唯一的自由槽。 -/
-theorem apply_unary_m (P : FormulaTemplate.Unary) (t : Code) :
+theoremₛ apply_unary_m (P) (t : Code) :
     P t = P.body.instantiateFreeTop t := by
   unfold FormulaTemplate.apply_one FormulaTemplate.instantiate
   simp only [Formula.instantiateFreeTop, Formula.substitute, Substitution.instantiateFreeTop]
@@ -61,10 +61,10 @@ theoremₛ fixedPoint_shape (D P) :
 
 /-- 对任意固定一元对象公式，给出当前 quotation 下的具体固定点及普通推导。 -/
 theoremₛ fixedPoint_spec {T} (S : Support T) (P) :
-    Derives T [] (fixedPoint S.core.code_domain P ↔ₘ
+    ⊢ₘ[T] (fixedPoint S.core.code_domain P ↔ₘ
       P (IntrinsicQuotation.quote (fixedPoint S.core.code_domain P))) := by
   let A := (diagonalTemplate S.core.code_domain P).body
-  have h := exists_at_quote_m S A (Γ := []) (P (.bvar .here))
+  have h := exists_at_quote_m S A (Γ := []) (P bₘ[.here])
     _ (IntrinsicQuotation.quote_evaluate S.certificate (fixedPoint S.core.code_domain P))
   rw [FormulaTemplate.apply_one_instantiateTop_bvar] at h
   change Derives T [] (diagonalCondition S.core.code_domain P (numₘ(code A)) ↔ₘ _) at h

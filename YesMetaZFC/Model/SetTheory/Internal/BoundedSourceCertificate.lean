@@ -39,7 +39,7 @@ private theoremₛ sb_check_top_l :
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest,sb_at0_read_l tr fu]
   exact ⟨fun ⟨i,_,h⟩ => ⟨i,h⟩,fun ⟨i,h⟩ => ⟨i,(sb_at_vars_mem_l tr fu h).1,h⟩⟩
 
-private theoremₛ sb_check_neg_l {p : Sb_src d}
+private theoremₛ sb_check_neg_l {p}
     (g : Sb_check_d U.weaken F.weaken (fun ρ : Env M (n+1) =>
       Sb_code_d I (F.weaken.eval ρ) p (fun j => (v j).weaken.eval ρ) (ρ.bound 0))) :
     Sb_check_d U F (fun ρ : Env M n => ∃ i, Sb_at_d I 2 (F.eval ρ) (r.eval ρ) i i ∧
@@ -60,7 +60,7 @@ include cv in
 theoremₛ sb_code_check_l (p : Sb_src d) : Sb_check_d U F (fun ρ : Env M n =>
     Sb_code_d I (F.eval ρ) p (fun j => (v j).eval ρ) (r.eval ρ)) := by
   induction p generalizing n with
-  | top => exact sb_check_top_l k U F r cu cf cr
+  | top => balance [sb_check_top_l]
   | eq i j =>
     refine ⟨sb_at0_m 1 U F r (v i) (v j),
       sb_at0_m_freeClosed 1 _ _ _ _ _ cu cf cr (cv _) (cv _),sb_at0_delta_l ..,?_⟩
@@ -107,8 +107,7 @@ theoremₛ sb_code_check_l (p : Sb_src d) : Sb_check_d U F (fun ρ : Env M n =>
     let fresh : Fin d → Formula 1 (n+2) := fun j => .neg (Formula.extensionalEq (w j) a)
     have cfresh : (rb_conj_m fresh).FreeClosed :=
       (rb_conj_closed_l _).mpr fun j => (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨w0 j,rfl⟩
-    obtain_dep ⟨φ,hφ,dφ,read⟩ := ih U.weaken.weaken F.weaken.weaken .newest (Fin.cases a w) u0 f0 rfl
-      (Fin.cases rfl w0)
+    obtain_dep ⟨φ,hφ,dφ,read⟩ := ih U.weaken.weaken F.weaken.weaken .newest (Fin.cases a w) u0 f0 rfl (by rowₛ)
     let test := sb_bex0_m U.weaken.weaken F.weaken.weaken r.weaken.weaken a (w i) .newest
     have closed : test.FreeClosed := sb_bex0_m_freeClosed _ _ _ _ _ _ u0 f0 (by simpa using cr) rfl (w0 i) rfl
     refine ⟨Formula.existsMem U (Formula.existsMem U.weaken (.conj (rb_conj_m fresh) (.conj test φ))),

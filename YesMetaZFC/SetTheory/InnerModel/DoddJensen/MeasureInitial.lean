@@ -19,7 +19,7 @@ theoremₛ dj_initial_of_cut_l (Z : M.Models ZF) {F a b X U Y V}
     (hx : Ja_value_d F a X) (hy : Ja_value_d F b Y)
     (cutX : Ra_cut_d F X U) (cutY : Ra_cut_d F Y V) : Dj_initial_d X U Y V := by
   let K := ZF.models_kpi_l Z
-  have sub := ja_value_mono_l K le hx hy
+  haveₛ sub := ja_value_mono_l via []
   have same x (xx : M.mem x X) : M.mem x F ↔ M.mem x V :=
     ⟨cutY.2 x (sub x xx), fun h => (cutY.1 x h).2⟩
   have cut : Ra_cut_d V X U :=
@@ -108,15 +108,15 @@ theoremₛ dj_initial_embedding_l (Z) {D X W Y U c A R d B S}
       fun h => sx.1.2 x xx (cut.2 x xx (sy.1.1 x h).2)⟩
   have incl : Ra_fin_map_d k X A Y B j := by
     refine ⟨⟨fn0_function_l k (fn.mono_target_l sub), ?_⟩, ?_, ?_, ?_, ?_⟩
-    · chaseₛ
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
+    · balance via []
     · intro x y u v xu yv h
       obtain ⟨xx, rfl⟩ := (entries x u).mp xu
       obtain ⟨_, rfl⟩ := (entries y v).mp yv
       exact ra_cut_iff_l.mpr fun p =>
         ((ra_cut_iff_l.mp h) p).trans (and_congr_right fun px => agree p (tx x xx p px))
-    · chaseₛ
+    · balance via []
   have lev : Ra_level_d A X := ⟨a, oa, ja_value_trace_l K oa (ja_value_trace_l K oa hx cut) sx.1⟩
   exact ⟨j, incl.s0_l Z lev (lev.closed_l (ZF.models_kpi_l Z)) ty sx.2 sy.2, entries, (entries D D).mpr ⟨dX, rfl⟩⟩
 
@@ -126,7 +126,7 @@ theoremₛ Dj_iterable_d.initial_l (Z) ..
   have sy := it.stage_l Z
   obtain_dep ⟨a, b, oa, ob, le, hx, hy, cut⟩ := init
   have sub := ja_value_mono_l (ZF.models_kpi_l Z) le hx hy
-  have sx := sy.restrict_l Z oa hx sub dX cut
+  haveₛ sx := sy.restrict_l via []
   obtain_dep ⟨c, A, R, src⟩ := dj_stage_model_exists_l Z sx
   obtain_dep ⟨d, B, S, dst⟩ := dj_stage_model_exists_l Z sy
   obtain_dep ⟨j, f, _, dd⟩ := dj_initial_embedding_l Z ⟨a, b, oa, ob, le, hx, hy, cut⟩ dX src dst

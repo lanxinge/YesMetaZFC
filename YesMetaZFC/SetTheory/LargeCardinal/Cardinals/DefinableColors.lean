@@ -15,7 +15,7 @@ theoremₛ mh_defined_colors_l (z : M.Models ZF) {J S P} (power : M.IsPowerSetOf
   let a : Fin (n+2) → Term (n+1+2+1) := Fin.cases .newest (Fin.cases (.bound 2) (fun i => .bound i.succ.succ.succ.succ))
   let ψ : BinarySchema (n+1) := {
     code := closedₛ[⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,(Definitional.Formula.freeClosed_bind_iff_of_closed a
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) _).mpr φ.code.closed⟩⟩] .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (φ.code.erase.bind a))) }
+      (by rowₛ) _).mpr φ.code.closed⟩⟩] .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (φ.code.erase.bind a))) }
   have read j C : ψ.denote (σ.push S) j C ↔ ∀ s, M.mem s C ↔ M.mem s S ∧ φ.denote σ j s := by
     simp only [ψ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
@@ -24,7 +24,7 @@ theoremₛ mh_defined_colors_l (z : M.Models ZF) {J S P} (power : M.IsPowerSetOf
     have tr : Formula.satisfies ((((σ.push S).push j).push C).push s) (φ.code.erase.bind a) ↔
         Formula.satisfies ((σ.push j).push s) φ.code.erase :=
       (Formula.satisfies_bind (((σ.push S).push j).push C |>.push s) a φ.code.erase).trans
-        (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+        (Formula.closed_env_l φ.code.erase φ.code.closed (by rowₛ))
     exact iff_congr Iff.rfl (and_congr Iff.rfl tr)
   obtainₛ (point) F, ff, spec := ⟪j ∈ J ↦ C ∈ P | read(j, C)⟫ using I
   case value =>

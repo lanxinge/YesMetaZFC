@@ -44,8 +44,8 @@ theoremₛ power_total (hℳ input) :
 
 /-- 有限层级是从空集开始的幂集迭代；其图不使用待解释的层级符号。 -/
 noncomputable def hierarchyGraph : Formula ℒ [] [setSort] :=
-  .existsE setSort <| .conj (applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.bvar .here) .nil))
-    (applyTemplate (PureOmegaIteration.graph powerStep) (.cons (.fvar .here) (.cons (.bvar .here) .nil)))
+  .existsE setSort <| .conj (applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons bₘ[.here] .nil))
+    (applyTemplate (PureOmegaIteration.graph powerStep) 𝒂ₘ(vₘ[.here] , bₘ[.here]))
 
 theoremₛ hierarchy_correct (hℳ) (sequence : Carrier ℳ) :
     hierarchyGraph.satisfies (templateEnv (.cons sequence .nil)) ↔

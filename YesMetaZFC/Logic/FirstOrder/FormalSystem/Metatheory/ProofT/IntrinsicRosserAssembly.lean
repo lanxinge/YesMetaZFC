@@ -32,16 +32,16 @@ private theoremₛ neg_apply_two_eq_subst_left
     (hNegation : Γ ⊢ₘ[T] ¬ₘ template source fixed) :
     Γ ⊢ₘ[T] ¬ₘ template target fixed := by
   let body : SetFormula [SetSort.set] free :=
-    ¬ₘ template (.bvar .here) (fixed.weakenBound SetSort.set)
+    ¬ₘ template bₘ[.here] (fixed.weakenBound SetSort.set)
   have hSourceShape :
       Formula.instantiateTop source
-          (template (.bvar .here)
+          (template bₘ[.here]
             (fixed.weakenBound SetSort.set)) =
         template source fixed :=
     FormulaTemplate.apply_two_instantiateTop_bvar template fixed source
   have hTargetShape :
       Formula.instantiateTop target
-          (template (.bvar .here)
+          (template bₘ[.here]
             (fixed.weakenBound SetSort.set)) =
         template target fixed :=
     FormulaTemplate.apply_two_instantiateTop_bvar template fixed target
@@ -67,7 +67,7 @@ theoremₛ rosser_no_smaller
     (hNoSmaller : ∀ index, index < bound →
       Γ ⊢ₘ[T] ¬ₘ G.condition (numₘ(index)) right) :
     Γ ⊢ₘ[T] G.no_smaller (numₘ(bound)) right := by
-  let point : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let point : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let body : SetOpenFormula (SetSort.set :: free) :=
     (point ∈ₘ (numₘ(bound) : SetOpenTerm (SetSort.set :: free))) ⟶ₘ
       ¬ₘ G.condition point (right.weakenFree SetSort.set)
@@ -127,10 +127,10 @@ private theoremₛ comparison_body_openBoundTop
     (C G)
     (left right : QuineEncoding.Code) :
     Formula.openBoundTop (σ := signature) SetSort.set
-        (C.code_domain.condition (.bvar .here) ∧ₘ
-          (G.condition (.bvar .here)
+        (C.code_domain.condition bₘ[.here] ∧ₘ
+          (G.condition bₘ[.here]
               ((left : SetOpenTerm []).weakenBound SetSort.set) ∧ₘ
-            G.no_smaller (.bvar .here)
+            G.no_smaller bₘ[.here]
               ((right : SetOpenTerm []).weakenBound SetSort.set))) =
       (C.code_domain.condition
           (FreshVariable.newest (σ := signature)
@@ -165,13 +165,13 @@ theoremₛ rosser_comparison_positive
         (C.code_domain.condition (numₘ(number))))
     (proofCode : Nat)
     (left right)
-    (hCondition : Derives T []
+    (hCondition : ⊢ₘ[T]
       (G.condition (numₘ(proofCode)) left))
     (hNoSmaller : ∀ code, code < proofCode →
-      Derives T [] (¬ₘ G.condition (numₘ(code)) right)) :
-    Derives T [] (G.comparison C.code_domain left right) := by
+      ⊢ₘ[T] (¬ₘ G.condition (numₘ(code)) right)) :
+    ⊢ₘ[T] (G.comparison C.code_domain left right) := by
   have hDomain := hNumeral proofCode
-  have hBounded := rosser_no_smaller C G proofCode right hNoSmaller
+  haveₛ hBounded := rosser_no_smaller via [C]
   apply FirstOrder.Derives.exists_intro (numₘ(proofCode))
   rw [Formula.instantiateTop_conj,
     FormulaTemplate.apply_one_instantiateTop_bvar,
@@ -184,17 +184,17 @@ theoremₛ rosser_comparison_positive
 theoremₛ rosser_comparison_negative
     {T}
     (C G proofCode left right)
-    (hCondition : Derives T []
+    (hCondition : ⊢ₘ[T]
       (G.condition (numₘ(proofCode)) right))
     (hNoSmaller : ∀ code, code ≤ proofCode →
-      Derives T [] (¬ₘ G.condition (numₘ(code)) left)) :
-    Derives T [] (¬ₘ G.comparison C.code_domain left right) := by
+      ⊢ₘ[T] (¬ₘ G.condition (numₘ(code)) left)) :
+    ⊢ₘ[T] (¬ₘ G.comparison C.code_domain left right) := by
   apply FirstOrder.Derives.neg_intro
   let rawBody : SetFormula [SetSort.set] [] :=
-    C.code_domain.condition (.bvar .here) ∧ₘ
-      (G.condition (.bvar .here)
+    C.code_domain.condition bₘ[.here] ∧ₘ
+      (G.condition bₘ[.here]
           ((left : SetOpenTerm []).weakenBound SetSort.set) ∧ₘ
-        G.no_smaller (.bvar .here)
+        G.no_smaller bₘ[.here]
           ((right : SetOpenTerm []).weakenBound SetSort.set))
   let opened : SetOpenFormula [SetSort.set] :=
     Formula.openBoundTop (σ := signature) SetSort.set rawBody
@@ -278,7 +278,7 @@ theoremₛ rosser_comparison_negative
           ((right : SetOpenTerm []).weakenFree SetSort.set) :=
       FirstOrder.Derives.context_weaken_cons hBounded
     let body : SetFormula [SetSort.set] [SetSort.set] :=
-      ¬ₘ G.condition (.bvar .here)
+      ¬ₘ G.condition bₘ[.here]
         (((right : SetOpenTerm []).weakenFree SetSort.set).weakenBound
           SetSort.set)
     have hNegationAt : Δ ⊢ₘ[T]
@@ -289,7 +289,7 @@ theoremₛ rosser_comparison_negative
       have hShape :
           Formula.instantiateTop
               (numₘ(proofCode) : SetOpenTerm [SetSort.set])
-              (G.condition (.bvar .here)
+              (G.condition bₘ[.here]
                 (((right : SetOpenTerm []).weakenFree SetSort.set).weakenBound
                   SetSort.set)) =
             G.condition (numₘ(proofCode))

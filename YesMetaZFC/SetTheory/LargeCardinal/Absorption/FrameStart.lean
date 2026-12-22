@@ -126,7 +126,7 @@ theoremₛ ag_absorb_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
               ∀ g, M.IsSetRelation I g → (Fn_read_d Subtype.val k y g ↔ g = x) := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   obtain_dep ⟨P,U,C,T,m,d,product,stage,ho,seq,succ,hm,fd,dense,hit,ready,_,generic,p,s,Γ,z,accepted,map,read,_,_,_,absorb⟩ :=
-    ag_absorb_start_l hZFC hΩ certificate source xt count targetRank target embed hw empty woodin rank letters inh fa first
+    (fillₛ ag_absorb_start_l via [])
   obtain_dep ⟨f,_,returned⟩ := absorb x fx
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,
       e,elem,values,eo,_,product',_,_,_,n,C',T',F',K,H',succ',hn,_,seq',_,_,_,_,
@@ -174,7 +174,7 @@ theoremₛ ab_frame_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
   have eqω : ω.val = Ω := hw₀.eq_l hZF.1 hΩ
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨δ,first⟩ := (sequence.domain o).mp ho
-  have wd := sequence.woodin o δ first
+  haveₛ wd := sequence.woodin via []
   obtain_dep ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
   have ew := hw'.eq_l native.1 hw
   have letters := ZF.v_ordinal_mem_l J native rank (ew ▸ above)

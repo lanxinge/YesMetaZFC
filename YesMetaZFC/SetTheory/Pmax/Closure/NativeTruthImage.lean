@@ -25,8 +25,8 @@ theoremₛ cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain �
     exact_pack ⟨e n,e F,e r,image_kpair_l e full code,pg.mp program,mem.mpr root⟩
   · rintro ⟨n,F,r,code,program,root⟩
     obtain ⟨m,mw,rfl⟩ := (full ω n).mp program.1
-    have fn := sfm_letter_function_l L nw program (move hP) (move letters)
-    obtain ⟨G,_,rfl⟩ := image_finite_function_weak_pull_l K L.1 wf e ei full hw mw (fn0_of_function_l L fn)
+    haveₛ fn := sfm_letter_function_l via [move hP, move letters]
+    obtain ⟨G,_,rfl⟩ := fillₛ image_finite_function_weak_pull_l via [L.1, fn0_of_function_l L fn]
     obtain ⟨s,sm,rfl⟩ := (full m r).mp root
     obtain ⟨b,bc⟩ := (kp_pair_l K).total G s
     have eq : e b = a := kpair_unique_l M L.1 (image_kpair_l e full bc) code
@@ -50,11 +50,11 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) L.1
   have j' := image_injection_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full map.1
   obtain_dep ⟨C,codes,_⟩ := map.2
-  have codes' := cl_scode_image_l K L e ei full wf' hw nw codes
+  haveₛ codes' := cl_scode_image_l via []
   obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
   obtainₛ D', spaceD' := ⟪(e ω) ⟶ (e Y)⟫ using J
-  have left' := image_smdl_l e ei full K L left
-  have right' := image_smdl_l e ei full K L right
+  haveₛ left' := image_smdl_l via [left]
+  haveₛ right' := image_smdl_l via [right]
   refine ⟨j',e C,codes',fun a f g ha hf hg assign => ?_⟩
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
   obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
@@ -65,8 +65,8 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   have bω := hw.transitive K b bw
   have bω' := nw.transitive L (e b) bw'
   obtainₛ s', cut := ⟪f ↾ (e b)⟫ using J
-  obtain_dep ⟨s,fs,eS⟩ := image_finite_function_weak_pull_l K L.1 wf' e ei full hw bw
-    (fn0_of_function_l L (cut.isSetFunctionFromTo hf bω'))
+  obtain_dep ⟨s,fs,eS⟩ := fillₛ image_finite_function_weak_pull_l via
+    [L.1, fn0_of_function_l L (cut.isSetFunctionFromTo hf bω')]
   obtain ⟨x,xX⟩ := left.2.1
   obtain_dep ⟨p,fp,sp,_⟩ := wfc_fill_l K fs bω xX
   obtain ⟨q,co⟩ := cp0_exists_l K fp (fn0_of_function_l K map.1.1)
@@ -75,7 +75,7 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   have hp' := (space' (e p)).mpr (fn0_function_l L (image_fn0_weak_l K L.1 e ei full fp))
   have hq' := (spaceD' (e q)).mpr (fn0_function_l L (image_fn0_weak_l K L.1 e ei full co.1))
   have agree i (ib : W.mem i b) : ∃ x, Rd_entry_d (e i) (e x) f ∧ Rd_entry_d i x p := by
-    obtain_dep ⟨x,_,ix⟩ := fs.2.1 i ib
+    chaseₛ [fs] at i as ⟨x,_,ix⟩
     have ix' := ((cut.2 (e i) (e x)).mp (eS ▸ (entry i x s).mp ix)).2
     obtain_dep ⟨z,tag,zs⟩ := ix
     exact ⟨x,ix',z,tag,sp z zs⟩
@@ -90,7 +90,7 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
     intro i y hi
     obtain ⟨k,kb,rfl⟩ := (full b i).mp hi
     obtain_dep ⟨a,ka,kp⟩ := agree k kb
-    obtain_dep ⟨x,xX,ax⟩ := map.1.1.2.2 a (fp.bound_l kp).2
+    chaseₛ [map.1] at a as ⟨x,xX,ax⟩
     have kx := assign (e k) (bω' (e k) hi) (e a) (e x) ka ((entry a x j).mp ax)
     have kq := (entry k x q).mp ((co.entry_l fp (fn0_of_function_l K map.1.1)).mpr ⟨a,kp,ax⟩)
     exact ⟨fun ky => hg.1.2 (e k) (e x) y kx ky ▸ kq,

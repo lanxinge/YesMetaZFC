@@ -43,7 +43,7 @@ theoremₛ sc_sound .. (φ a c) (h : V.sub a c)
     ((sc_test φ).1 = true → sc_sat φ a ρ → sc_sat φ c ρ) ∧
     ((sc_test φ).2 = true → sc_sat φ c ρ → sc_sat φ a ρ) := by
   induction φ with
-  | falsum | truth => exact ⟨fun _ => id, fun _ => id⟩
+  | falsum | truth => balance via []
   | equal t s =>
     exact ⟨fun _ => (sc_fixed (.equal t s) a c ρ).mp,
       fun _ => (sc_fixed (.equal t s) a c ρ).mpr⟩
@@ -133,7 +133,7 @@ theoremₛ sc_mp_down .. (φ ψ a c ρ h) (k : (sc_test φ).2 = true)
   q ((sc_sound φ a c h ρ).2 k p)
 
 /-- 保留旧范围并容纳它的全部子集；不要求旧范围本身具有传递性。 -/
-noncomputable def sc_next (a : V.{u}) : V.{u} := V.union (V.pair a (V.power a))
+noncomputable defₛ sc_next (a) : V.{u} := V.union (V.pair a (V.power a))
 
 theoremₛ sc_bounds (a) : V.sub a (sc_next a) ∧ V.sub (V.power a) (sc_next a) :=
   ⟨fun _x hx => (V.union_mem _ _).mpr (nn_in ⟨a,
@@ -168,7 +168,7 @@ theoremₛ sc_subst {b f b' f'} (φ)
           (sat_mem t t' τ).symm.trans
             (sat_weaken (s := SetSort.set) (.rel .membership (.cons t (.cons t' .nil))) τ d).symm))
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
   | imp _ _ ih ik => balance [imp_congr, ih, ik]
   | iff _ _ ih ik => balance [st_iff_congr, ih, ik]

@@ -24,15 +24,13 @@ theoremₛ decide_l {ξ f g P} (xd : M.mem ξ δ) (fg : M.mem f a.G) (gg : M.mem
   obtain ⟨gf, cg⟩ := ((t.pool_l Z a).2 g).mp gg
   have cd := ((t.present_l Z a).base_l Z).2.2.1
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
-        (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m (.bound 1) .newest (.bound 6)))))
+    code := closedₛ set! (x r z u v) ⟪∃ w ∈ r, ∃ y ∈ r, ⌜rd_entry0_m⌝ₚ(x, w, z) ∧
+      ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨Fin.cases a.D (Fin.cases f (Fin.cases g (fun _ => P))), fun _ => δ⟩
   obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
-  obtain_dep ⟨T, ct, sep⟩ := ja_separation_l Z oa lev t.host.1 φ ρ
-    (Fin.cases cd (Fin.cases cf (Fin.cases cg (fun _ => cp))))
+  obtain_dep ⟨T, ct, sep⟩ := ja_separation_l Z oa lev t.host.1 φ ρ (by rowₛ)
   apply (t.root.frame_l Z).dichotomy_l Z xd (t.power T (fun i hi => ((sep i).mp hi).1) ct)
   intro i
   refine (sep i).trans (and_congr_right fun _ => ?_)
@@ -73,9 +71,9 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
     obtain_dep ⟨i, ⟨d, id', miss⟩, left, right⟩ := s.realize_l Z (s.pull_l Z yd xp no)
       (s.inter_l Z (l.at_l yd f'g h'g f'u h'z) (r.at_l yd h'g g'g h'z g'v))
     have ik := (xp.1.bound_l id').1
-    obtain_dep ⟨x, xa, ix⟩ := pf.1.2.1 i ik
-    obtain_dep ⟨y, ya, iy⟩ := pg.1.2.1 i ik
-    obtain_dep ⟨w, wa, iw⟩ := (s.functions _ h'g).2.1 i ik
+    chaseₛ [pf.1] at i as ⟨x, xa, ix⟩
+    chaseₛ [pg.1] at i as ⟨y, ya, iy⟩
+    chaseₛ [(s.functions _ h'g)] at i as ⟨w, wa, iw⟩
     exact miss ⟨x, y, (pf.value_l xp.1 ff id').mp ix, (pg.value_l xp.1 gf id').mp iy,
       (src x (sub x xa) y (sub y ya)).mpr ⟨w, sub w wa, (left x w ix iw).mpr uz, (right w y iw iy).mpr zv⟩⟩
   · obtain_dep ⟨h, hg, pick⟩ := t.select_l Z cr cs mins fg gg
@@ -83,9 +81,9 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
     refine (s.inter_l Z (l.at_l xd fg hg fu hz) (r.at_l xd hg gg hz gv)).mono_l ?_
     intro i hit x y ix iy
     refine iff_of_false (fun xy => ?_) uv
-    obtain_dep ⟨w, _, iw⟩ := (s.functions _ hg).2.1 i (ff.bound_l ix).1
+    chaseₛ [(s.functions _ hg)] at i as ⟨w, _, iw⟩
     have mid := (src x (sub _ (ff.bound_l ix).2) y (sub _ (gf.bound_l iy).2)).mp xy
-    obtain ⟨xw, wy⟩ := pick i x y w ix iy iw mid
+    obtain ⟨xw, wy⟩ := fillₛ pick via []
     exact uv ((dst u ud v vd).mpr ⟨z, zd, (hit.1 x w ix iw).mp xw, (hit.2 w y iw iy).mp wy⟩)
 
 end Dj_tower_d

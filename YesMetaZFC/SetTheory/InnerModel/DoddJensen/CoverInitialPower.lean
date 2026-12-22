@@ -55,7 +55,7 @@ theoremₛ below_power_l (no : ¬ Im_measurable_d Z)
     ∀ Q, M.IsCartesianProduct I Q a.val a.val → Dj_agree_d k ω a.val Q A := by
   have im := dj_core_inner_l Z ω
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wv' : D.mem w v := Eq.mpr (congrArg (fun x => M.mem x v.val) eq) wv
   obtain_dep ⟨q, qv, inf, aq, _⟩ := ZF.common_cardinal_l J W ov wv' av av
   have qd : D.mem q d := hd.1.transitive κ h.upper q.val (vk q qv)

@@ -10,18 +10,18 @@ namespace YesMetaZFC.Logic.Arithmetic
 open FirstOrder
 set_option autoImplicit false
 
-noncomputable def le_body_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+noncomputable defₛ le_body_m {Γ Δ} (s t : Term signature_m Γ Δ .num) :
     Formula signature_m Γ (.num :: Δ) :=
-  .equal (add_m (s.weakenFree sort_m.num) (.fvar .here)) (t.weakenFree sort_m.num)
+  .equal (add_m (s.weakenFree sort_m.num) vₘ[.here]) (t.weakenFree sort_m.num)
 
-noncomputable def le_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+noncomputable defₛ le_m .. (s t) :
     Formula signature_m Γ Δ := (le_body_m s t).existsFreeTop sort_m.num
 
-noncomputable def lt_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+noncomputable defₛ lt_m .. (s t) :
     Formula signature_m Γ Δ := le_m (succ_m s) t
 
 theoremₛ le_rename_m {Γ Δ Θ : SortContext signature_m}
-    (ρ : VariableRenaming Δ Θ) (s t : Term signature_m Γ Δ .num) :
+    (ρ : VariableRenaming Δ Θ) (s t) :
     (le_m s t).renameFree ρ = le_m (s.renameFree ρ) (t.renameFree ρ) := by
   change ((le_body_m s t).existsFreeTop sort_m.num).renameMapped VariableRenaming.id ρ = _
   rw [Formula.renameMapped_existsFreeTop]
@@ -37,8 +37,8 @@ theoremₛ le_weaken_m .. (s t) :
 
 theoremₛ le_intro_m {T} {Δ}
     {Γ} {s t}
-    (u : Term signature_m [] Δ .num) (h : Derives T Γ (.equal (add_m s u) t)) :
-    Derives T Γ (le_m s t) := by
+    (u : Term signature_m [] Δ .num) (h : Γ ⊢ₘ[T] (.equal (add_m s u) t)) :
+    Γ ⊢ₘ[T] (le_m s t) := by
   apply Derives.exists_intro u
   simp only [Formula.instantiateTop_abstractFreeTop,
     le_body_m, Formula.instantiateFreeTop_equal, add_m, Term.instantiateFreeTop_app,
@@ -48,13 +48,13 @@ theoremₛ le_intro_m {T} {Δ}
 
 theoremₛ le_elim_m {T : Theory signature_m} {Δ : SortContext signature_m}
     {Γ : Context signature_m Δ} {s t : Term signature_m [] Δ .num}
-    {φ : Formula signature_m [] Δ} (h : Derives T Γ (le_m s t))
+    {φ : Formula signature_m [] Δ} (h : Γ ⊢ₘ[T] (le_m s t))
     (h₁ : Derives T (le_body_m s t :: FreshVariable.extendContext sort_m.num Γ)
-      (φ.weakenFree sort_m.num)) : Derives T Γ φ :=
+      (φ.weakenFree sort_m.num)) : Γ ⊢ₘ[T] φ :=
   Derives.exists_elim h h₁
 
 theoremₛ le_add_m {T} {Δ}
     {Γ} (s t : Term signature_m [] Δ .num) :
-    Derives T Γ (le_m s (add_m s t)) := le_intro_m t (Derives.eq_refl _)
+    Γ ⊢ₘ[T] (le_m s (add_m s t)) := le_intro_m t (Derives.eq_refl _)
 
 end YesMetaZFC.Logic.Arithmetic

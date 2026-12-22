@@ -29,7 +29,7 @@ theoremₛ Cl_name_rows_d.later_l {ω Ω z D κ C E i x} (h : Cl_name_rows_d Z �
     rcases lim.1.wellOrder.linear.compare i ik x xk with eq | ix | xi
     · obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
       have e := Z.1.eq_of_same_members i x eq
-      exact ⟨j,jk,ij,e ▸ ij⟩
+      balance via []
     · obtain_dep ⟨j,jk,xj⟩ := lim.2.2 x xk
       exact ⟨j,jk,(lim.1.mem jk).transitive x xj i ix,xj⟩
     · obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
@@ -91,7 +91,7 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
     exact_pack ⟨ph,D,J,b,ν,T,ew ▸ coords,high,ew ▸ en,(ord.relation.2 _ _ ((order p p ph ph).mp self)).1⟩
   have stage {i p : W.Domain} (ip : Rd_entry_d i p C) :
       ∃ a, Rd_entry_d i a E ∧ Cl_name_read_d F i p a := by
-    chaseₛ [es.2, cs.2, col]
+    balance via [es.2, cs.2, col]
   have coords {i p a : W.Domain} (entry : Cl_name_read_d F i p a)
       (P : Co_pmax_condition_d Z₀ ω Ω z p.val) :
       M.mem i.val P.k.val ∧ ∃ T, Cl_name_enum_d ω P.D P.k.val P.J.val T a.val := by
@@ -138,7 +138,6 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
     obtain_dep ⟨_,T,en⟩ := coords ((col i p a).mpr ⟨ip',ei eq ▸ ia'⟩) P
     let fn := fn0_function_l K en.1
     refine ⟨fn.1,fn.2.1,fun b => ?_⟩
-    exact ⟨fun ⟨n,_,nb⟩ => (en.range_l b).mp ⟨n,nb⟩,
-      fun hb => by obtain_dep ⟨n,nb⟩ := (en.range_l b).mpr hb; exact ⟨n,fn.input_mem_of_pairMember nb,nb⟩⟩
+    balance [en.range_l]
 
 end YesMetaZFC.SetTheory.Pmax

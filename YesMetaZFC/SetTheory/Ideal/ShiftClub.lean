@@ -39,12 +39,12 @@ theoremₛ acc_l (ac : M.mem a C) (bc : M.mem b C) (s : Ot_shift_d I κ a b f)
     rcases oj.compare_eq_l Z.1 yj bj with eq | lt | gt
     · obtain_dep ⟨x,xi,ax,xc⟩ := h.2 a ai
       obtain_dep ⟨z,_,xz⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
-      exact ⟨z,(s.order_l I xz ij).mp xi,eq.symm ▸ (s.order_l I (s.move_l I) xz).mp ax,(tr _ _ xz).mp xc⟩
-    · exact ⟨b,bj,lt,bc⟩
+      balance [s.order_l, eq.symm, s.move_l]
+    · balance via []
     · obtain_dep ⟨x,xy⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) y yj) gt
       obtain_dep ⟨t,ti,xt,tc⟩ := h.2 x ((s.order_l I xy ij).mpr yj)
       obtain_dep ⟨z,_,tz⟩ := fn.2.2 t (ok.transitive i (fn.input_mem_of_pairMember ij) t ti)
-      exact ⟨z,(s.order_l I tz ij).mp ti,(s.order_l I xy tz).mp xt,(tr _ _ tz).mp tc⟩
+      balance [s.order_l]
   · intro h
     refine ⟨⟨a,ai,ac⟩,fun x xi => ?_⟩
     obtain_dep ⟨y,_,xy⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
@@ -52,12 +52,12 @@ theoremₛ acc_l (ac : M.mem a C) (bc : M.mem b C) (s : Ot_shift_d I κ a b f)
     rcases oj.compare_eq_l Z.1 yj bj with eq | lt | gt
     · obtain_dep ⟨z,zj,bz,zc⟩ := h.2 b bj
       obtain_dep ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj) bz
-      exact ⟨t,(s.order_l I tz ij).mpr zj,(s.order_l I xy tz).mpr (eq.symm ▸ bz),(tr _ _ tz).mpr zc⟩
-    · exact ⟨a,ai,(s.order_l I xy (s.move_l I)).mpr lt,ac⟩
+      balance [s.order_l, eq.symm]
+    · balance [s.order_l, s.move_l]
     · obtain_dep ⟨z,zj,yz,zc⟩ := h.2 y yj
       obtain_dep ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj)
         ((oj.mem zj).transitive y yz b gt)
-      exact ⟨t,(s.order_l I tz ij).mpr zj,(s.order_l I xy tz).mpr yz,(tr _ _ tz).mpr zc⟩
+      balance [s.order_l]
 
 omit ok in
 theoremₛ derivative_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ) :
@@ -69,19 +69,18 @@ theoremₛ derivative_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegula
   · intro i ik acc
     refine (read i).mpr ⟨ik,acc.1.imp fun _ h => h.imp_right (sub _),fun x xi => ?_⟩
     obtain_dep ⟨y,yi,xy,yd⟩ := acc.2 x xi
-    exact ⟨y,yi,xy,sub y yd⟩
+    balance via []
   · intro x xk
     obtain_dep ⟨i,ik,xi,acc,_⟩ := oc_common_acc_l I Z hw wk reg c.1.1.1 c.1.1.1 c.1.2 c.1.2 xk
-    exact ⟨i,(read i).mpr ⟨ik,acc⟩,xi⟩
+    balance via []
   · intro a ad b bd f s i j ij
     have fn := s.map_l I
-    have ik := fn.input_mem_of_pairMember ij
+    chaseₛ as ik : M.mem i κ
     rcases ok.compare_eq_l Z.1 ik ((read a).mp ad).1 with eq | lt | gt
     · have jb := fn.1.2 a j b (eq ▸ ij) (s.move_l I)
-      exact iff_of_true (eq.symm ▸ ad) (jb.symm ▸ bd)
-    · exact fn.1.2 _ _ _ ij (s.fix_l I lt) ▸ Iff.rfl
-    · exact (read i).trans ((and_congr (iff_of_true ik (fn.output_mem_of_pairMember ij))
-        (c.acc_l I Z ok (sub a ad) (sub b bd) s ij gt)).trans (read j).symm)
+      balance [iff_of_true]
+    · balance [fn.1.2, s.fix_l]
+    · balance [c.acc_l]
 
 end Oc_shift_d
 

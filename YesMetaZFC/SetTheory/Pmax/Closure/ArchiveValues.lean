@@ -42,21 +42,21 @@ theoremₛ cl_collapse_section_l {W R D Y e D₀ A f} (ne init iso)
   have sub : M.MemberSubset D₀ D := fun x hx =>
     init.2 a.val ad x ((carrier x).mp hx).1 ((carrier x).mp hx).2
   have keep x y (xy : Rd_entry_d x y f) : Rd_entry_d x y e := by
-    obtain_dep ⟨u,_,xu⟩ := iso.function.2.1 x (sub x (old.function.bound_l xy).1)
+    chaseₛ [iso.function, (sub x (old.function.bound_l xy).1)] at x as ⟨u,_,xu⟩
     have eq := cl_initial_rank_l K (ZF.separates_l Z) sub (fun b hb c hc cb =>
       initial.2 b hb c (init.1 c hc) cb) (fun _ _ _ _ => Iff.rfl) old iso xy xu
     exact eq.symm ▸ xu
-  obtain_dep ⟨a',_,aa⟩ := iso.function.2.1 a.val ad
+  chaseₛ [iso.function] at a.val as ⟨a',_,aa⟩
   have eq : a' = A := Z.1.eq_of_same_members a' A (fun y => by
-    refine (cl_collapse_members_l Z ne init iso aa y).trans ⟨?_,?_⟩
+    refine (fillₛ cl_collapse_members_l via [y]).trans ⟨?_,?_⟩
     · rintro ⟨x,xa,xy⟩
-      obtain_dep ⟨v,vA,xv⟩ := old.function.2.1 x.val ((carrier x.val).mpr ⟨x.property,xa⟩)
-      exact (fn0_function_l K iso.function).1.2 x.val v y (keep x.val v xv) xy ▸ vA
+      chaseₛ [old.function, ((carrier x.val).mpr ⟨x.property,xa⟩)] at x.val as ⟨v,vA,xv⟩
+      chaseₛ [iso]
     · intro yA
       obtain_dep ⟨x,xd,xy⟩ := old.onto y yA
       obtain_dep ⟨xW,xa⟩ := (carrier x).mp xd
       exact ⟨⟨x,xW⟩,xa,keep x y xy⟩)
-  exact ⟨eq ▸ aa,keep⟩
+  balance via []
 
 /-- 原图上的有序对求值和同一坍塌中的实际求值完全对应。 -/
 theoremₛ cl_collapse_entry_l {W R D Y e : M.Domain} (ne)
@@ -71,8 +71,7 @@ theoremₛ cl_collapse_entry_l {W R D Y e : M.Domain} (ne)
   let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   exact (rd_entry0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((cl_initial_collapse_delta_l Z ne ⟨x.val,(iso.function.bound_l xa).1⟩ init iso φ
-      (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (rd_entry0_delta_l ..) ρ η
-      (Fin.cases xa (Fin.cases yb (Fin.cases fg (fun i => i.elim0))))).trans
+      (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (rd_entry0_delta_l ..) ρ η (by rowₛ)).trans
       (rd_entry0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)))
 
 /-- 严格前段的阶段序数与先前共同临界初段的精确序型一致。 -/
@@ -88,15 +87,14 @@ theoremₛ Cl_prefix_scope_d.length_read_l {W R B D Y e β f : M.Domain} {ne : �
       ∀ i, M.mem i β ↔ ∃ t : (smdl_structure_l I (R := R) ne).Domain,
         (smdl_structure_l I (R := R) ne).mem t (w 10) ∧ Rd_entry_d t.val i e := by
   let N := smdl_structure_l I (R := R) ne
-  obtain_dep ⟨be,_⟩ := cl_collapse_section_l Z ne scope.initial scope.iso initial old (w 10) scope.height_mem below
+  obtain_dep ⟨be,_⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
   obtain_dep ⟨α,_,ae⟩ := scope.iso.function.2.1 _ scope.length_mem
-  let ρ : Env N 2 := ⟨Fin.cases (w 10) (fun _ => w 1),fun _ => w 10⟩
-  let η : Env M 2 := ⟨Fin.cases β (fun _ => α),fun _ => β⟩
-  let φ : Formula 1 2 := KP.limit0_m (.bound 0)
-  let ψ : Formula 1 2 := KP.succ0_m (.bound 1) (.bound 0)
+  let ρ := envₛ[w 10, w 1]
+  let η := envₛ[β, α]
+  let φ := set! (a _) ⟪⌜KP.limit0_m⌝ₚ(a)⟫
+  let ψ := set! (x s) ⟪⌜KP.succ0_m⌝ₚ(s, x)⟫
   have move (χ : Formula 1 2) (cl : χ.FreeClosed) (δ : χ.IsDelta0) :=
-    cl_initial_collapse_delta_l Z ne ⟨(w 10).val,scope.height_mem⟩ scope.initial scope.iso χ cl δ ρ η
-      (Fin.cases be (fun _ => ae))
+    cl_initial_collapse_delta_l Z ne ⟨(w 10).val,scope.height_mem⟩ scope.initial scope.iso χ cl δ ρ η (by rowₛ)
   have bLim := (KP.limit0_sat_l K η (.bound 0)).mp
     ((move φ (KP.limit0_m_freeClosed _ rfl) (KP.limit0_delta_l ..)).mp ((KP.limit0_sat_l kp ρ (.bound 0)).mpr lim))
   have succ := (KP.succ0_sat_l K.1 η (.bound 1) (.bound 0)).mp
@@ -116,10 +114,9 @@ theoremₛ Cl_prefix_scope_d.chart_read_l .. {ne}
       ∀ x, M.mem x A ↔ ∃ a : (smdl_structure_l I (R := R) ne).Domain,
         (smdl_structure_l I (R := R) ne).mem a X ∧ Rd_entry_d a.val x e := by
   let N := smdl_structure_l I (R := R) ne
-  obtain_dep ⟨cd,xd,sd⟩ := scope.chart i c X S hi ic chart
+  obtain_dep ⟨cd,xd,sd⟩ := fillₛ scope.chart via []
   let v : Fin 3 → N.Domain := fun i => [c,X,S].get i
-  obtain_dep ⟨a,edges,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v
-    (Fin.cases cd (Fin.cases xd (Fin.cases sd (fun i => i.elim0))))
+  obtain_dep ⟨a,edges,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v (by rowₛ)
   let φ := co_member0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have src := (co_member0_sat_l kp.1 (⟨v,fun _ => v 0⟩ : Env N 3) (.bound 0) (.bound 1) (.bound 2)).mpr chart
   have dst : Co_member0_d (a 0) (a 1) (a 2) := by transferₛ from src via move
@@ -141,14 +138,13 @@ theoremₛ Cl_prefix_scope_d.arrow_read_l {W R B D V e A C} {ne}
       ∀ x y : (smdl_structure_l I (R := R) ne).Domain, ∀ a b,
         Rd_entry_d x.val a e → Rd_entry_d y.val b e → (Rd_entry_d x y f ↔ Rd_entry_d a b g) := by
   let N := smdl_structure_l I (R := R) ne
-  have fd := scope.arrow i j c X S d Y T f hi hj ic src jd dst leg
-  obtain_dep ⟨g,_,fg⟩ := scope.iso.function.2.1 f.val fd
+  haveₛ fd := scope.arrow via []
+  chaseₛ [scope.iso.function] at f.val as ⟨g,_,fg⟩
   let ρ : Env N 3 := ⟨fun i => [X,Y,f].get i,fun _ => X⟩
   let η : Env M 3 := ⟨fun i => [A,C,g].get i,fun _ => A⟩
   let φ := fn0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have read := cl_initial_collapse_delta_l Z ne ⟨f.val,fd⟩ scope.initial scope.iso φ
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..) ρ η
-    (Fin.cases xa (Fin.cases yc (Fin.cases fg (fun i => i.elim0))))
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..) ρ η (by rowₛ)
   have fs := (cl_archive_arrow_l kp cert.1 ic src jd dst leg).1
   have fn := fn0_function_l K ((fn0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)).mp
     (read.mp ((fn0_sat_l kp.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr fs)))
@@ -162,7 +158,7 @@ theoremₛ Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b} {ne}
     (hi ic src) (leg : It_map0_d (w 4) i i f)
     (xa fg) :
     Smap_d I ω b b A A g ∧ ∀ x y, Rd_entry_d x y g ↔ M.mem x A ∧ x = y := by
-  obtain_dep ⟨h,fh,hf,read⟩ := scope.arrow_read_l Z kp cert hi hi ic src ic src leg xa xa
+  obtain_dep ⟨h,fh,hf,read⟩ := fillₛ scope.arrow_read_l via []
   have eq := (fn0_function_l K scope.iso.function).1.2 f.val h g fh fg
   subst h
   obtain_dep ⟨ia,_,_,_,sub⟩ := cl_archive_chart_l kp cert.1 ic src
@@ -174,6 +170,6 @@ theoremₛ Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b} {ne}
   have same : g = k := (fn0_of_function_l K hf).ext_l Z.1 (fn0_of_function_l K iden.1.1) (by
     intro x xA
     chaseₛ)
-  exact same.symm ▸ ⟨iden,row⟩
+  balance [same.symm]
 
 end YesMetaZFC.SetTheory.Pmax

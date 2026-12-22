@@ -47,7 +47,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
               ∀ q r, Rd_entry_d q r t' ↔ ∃ i b : {a // M.mem a X},
                 Rd_entry_d i.val b.val t ∧ q = (e i).val ∧ r = (e b).val := by
   obtain_dep ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X₀,_,sharp,jb,normal,club,ΩΩ,succ,θγ,Ωγ,p,sum,ll,θℓ,γη,ℓη,short,ℓΩ,windows,small,initial,⟨C,cC,Cread⟩,_⟩ :=
-    cl_real_next_l CM hw (wf.apply ω) hΩ real single tc meas
+    (fillₛ cl_real_next_l via [wf.apply ω])
   have blueprint := short
   obtain_dep ⟨X,L,t,d,R',J',lev,tr,cut,sz,lt,ti,ts,src,bp,ind,nx,modelX⟩ := short
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
@@ -55,25 +55,25 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨reg.isCardinal,
     ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩
-  have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
-  have oη := normal.1.1.2 ℓ (jb.1.1.input_mem_of_pairMember ℓη) η ℓη
+  have oγ := normal.1.1.2 θ (by chaseₛ) γ θγ
+  have oη := normal.1.1.2 ℓ (by chaseₛ) η ℓη
   have ΩX := ((cut Ω).mp (oη.transitive γ γη Ω Ωγ)).1
   have γX := ((cut γ).mp γη).1
   have xsz := sz Ω inf ℓΩ
   obtain_dep ⟨hU,s,f,g,native,diag,fr,gr,⟨c,ic,next⟩,os,seed,subsets,of,og,H,ht,hr,hm⟩ :=
-    cl_ns_raw_functions_l CM hw hΩ reg wΩ cC oγ p ns pos order gen
+    (fillₛ cl_ns_raw_functions_l via [])
   have charts : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f := by
     obtain_dep ⟨d,R₀,e,H₀,_,src,_,smallB,win⟩ := windows
-    obtain_dep ⟨V,vv,chart⟩ := win ℓ (jb.1.1.input_mem_of_pairMember ℓη) ll
+    obtain_dep ⟨V,vv,chart⟩ := win ℓ (by chaseₛ) ll
     obtain_dep ⟨b,P,g,θb,pp,bj,gm⟩ := chart θ θℓ γ θγ
-    have raw := cl_ns_em_window_l CM hU hw reg wΩ meas.1.1 (jb.1.1.input_mem_of_pairMember ΩΩ)
+    have raw := cl_ns_em_window_l CM hU hw reg wΩ meas.1.1 (by chaseₛ)
       jb normal small Cread diag fr win src smallB ((std_omega_acc_iff_l K hw).mp (wf.apply ω)) sum
-      (jb.1.1.input_mem_of_pairMember ℓη) θℓ succ ⟨os,seed⟩ ns pos order gen
+      (by chaseₛ) θℓ succ ⟨os,seed⟩ ns pos order gen
     exact_pack ⟨X₀,d,R₀,e,H₀,V,b,P,g,src,θb,vv,pp,bj,gm,raw⟩
   let N := nu_pred_structure_l I hU Z
   let nZ := ZFC.models_zf_l native
-  obtain_dep ⟨_,ft,fl,fm⟩ := cl_ns_em_cut_l CM hU ((std_omega_acc_iff_l K hw).mp (wf.apply ω))
-    (jb.1.1.input_mem_of_pairMember ℓη) charts
+  obtain_dep ⟨_,ft,fl,fm⟩ := fillₛ cl_ns_em_cut_l via
+    [(std_omega_acc_iff_l K hw).mp (wf.apply ω), jb.1.1.input_mem_of_pairMember ℓη]
   have eqfg := cl_cut_eq_l nZ.1 wf of.transitive og.transitive fl hr ft
     (fun x hx => (ht x hx).imp fun _ h => h.2) fm hm
   obtain_dep ⟨T,tT,e,ei,eo,em,recover⟩ := cl_ns_transitive_cover_l CM hU subsets tr xsz (InvImage.wf Subtype.val wf)
@@ -83,7 +83,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     constructor
     · intro hq
       have qT := tT _ (e ⟨a,ha⟩).property _ hq
-      obtain_dep ⟨x,hx⟩ := eo ⟨q,qT⟩
+      obtainₛ x from eo ⟨q,qT⟩
       have h : M.mem x.val a := (em x ⟨a,ha⟩).mp ((congrArg Subtype.val hx).symm ▸ hq)
       exact ⟨x.val,h,(congrArg Subtype.val hx).symm⟩
     · rintro ⟨x,hx,rfl⟩
@@ -103,7 +103,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       (fun q => (image a ha oa q).trans ⟨fun ⟨x,hx,eq⟩ => ⟨x,hx,hx,eq⟩,fun ⟨x,_,hx,eq⟩ => ⟨x,hx,eq⟩⟩)
       cut (fun x hx => ⟨_,hx,rfl⟩) total (by
         rintro x y q r ⟨hx,rfl⟩ ⟨hy,rfl⟩
-        exact em ⟨x,tr a ha x hx⟩ ⟨y,tr a ha y hy⟩) mem
+        balance [em]) mem
   have eqΩ := index ΩX hΩ.1 _ os (Nu_pred_image_d I hU) seed (fun x _ => nu_pred_image_total_l I hU Z x)
     (fun _ _ _ _ h k => nu_pred_image_member_l I hU h k)
   have eqγ := index γX oγ _ og H hr (fun x hx => (ht x hx).imp fun _ h => h.2) hm
@@ -117,9 +117,9 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     intro b bγ bL Ωb
     obtain_dep ⟨i,_,ib⟩ := lt.2 b bL
     have ij := ((ts.2 i b).mp ib).2
-    have iκ := jb.1.1.input_mem_of_pairMember ij
-    have Ωκ := jb.1.1.input_mem_of_pairMember ΩΩ
-    have θκ := jb.1.1.input_mem_of_pairMember θγ
+    chaseₛ as iκ : M.mem i κ
+    chaseₛ as Ωκ : M.mem Ω κ
+    chaseₛ as θκ : M.mem θ κ
     have oκ := meas.1.1
     have iθ : M.mem i θ := by
       rcases (oκ.mem iκ).trichotomy Z.1 (oκ.mem θκ) (KP.difference_exists_d K) (KP.intersection_exists_d K i θ) with eq | lt | gt
@@ -164,11 +164,11 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     have h : b.val = a := (congrArg Subtype.val eab).symm
     exact h ▸ hb
   have oκ := meas.1.1
-  have ℓκ := jb.1.1.input_mem_of_pairMember ℓη
-  have ηκ := jb.1.1.output_mem_of_pairMember ℓη
+  chaseₛ as ℓκ : M.mem ℓ κ
+  chaseₛ as ηκ : M.mem η K₀
   have ℓX : M.MemberSubset ℓ X := by
     have lower := nm_no_drop_l I Z oκ jb.1.1 (fun i j x y ij ix jy => normal.1.2 i
-      (jb.1.1.input_mem_of_pairMember ix) j (jb.1.1.input_mem_of_pairMember jy) ij x y ix jy) ℓ η ℓη
+      (by chaseₛ) j (jb.1.1.input_mem_of_pairMember jy) ij x y ix jy) ℓ η ℓη
     have le : M.MemberSubset ℓ η := by
       rcases (oκ.mem ℓκ).trichotomy Z.1 oη (KP.difference_exists_d K) (KP.intersection_exists_d K ℓ η) with eq | lt | gt
       · exact fun x hx => (eq x).mp hx
@@ -181,14 +181,14 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   let nT : Nonempty {a // N.mem a T} := ⟨e ⟨Ω,ΩX⟩⟩
   let kx := ZF.modelsKP (ZFC.models_zf_l modelX)
   have pairX (i b : {a // M.mem a X}) : ∃ p : {a // M.mem a X}, KPair_d M p.val i.val b.val := by
-    obtain_dep ⟨p,hp⟩ := (kp_pair_l kx).total i b
+    obtainₛ p from (kp_pair_l kx).total i b
     refine ⟨p, ?_⟩
     transferₛ from hp via tr reading kpair0_sat_l
   have pairMove (p i b : {a // M.mem a X}) : KPair_d M p.val i.val b.val ↔
       KPair_d N (e p).val (e i).val (e b).val := by
-    let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases p (Fin.cases i fun _ => b),fun _ => p⟩
+    let ρ := envₛ[(rt_model_l X nx) | p, i, b]
     let σ : Env (rt_model_l T nT) 3 := ⟨fun k => e (ρ.bound k),fun _ => e p⟩
-    let φ : Formula 1 3 := kpair0_m .newest (.bound 1) (.bound 2)
+    let φ := set! (p x y) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     have delta := kpair0_delta_l (.newest : Term 3) (.bound 1) (.bound 2)
     have dl := (rt_model_delta_l tr nx (φ := φ) delta ρ).trans (kpair0_sat_l Z.1 _ .newest (.bound 1) (.bound 2))
     have dr := (rt_model_delta_l tT nT (φ := φ) delta σ).trans (kpair0_sat_l nZ.1 _ .newest (.bound 1) (.bound 2))
@@ -207,9 +207,9 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       let j : {a // M.mem a X} := ⟨a,(entries abt).1⟩
       let k : {a // M.mem a X} := ⟨b,(entries abt).2⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l N pair ((pairMove i j k).mp ab)
-      exact ⟨j,k,abt,rfl,rfl⟩
+      balance via []
     · rintro ⟨i,b,⟨p,pair,pt⟩,rfl,rfl⟩
-      obtain_dep ⟨q,hq⟩ := pairX i b
+      obtainₛ q from pairX i b
       have eq := kpair_unique_l M Z.1 hq pair
       exact ⟨(e q).val,(pairMove q i b).mp hq,(tread _).mpr ⟨q,eq.symm ▸ pt,rfl⟩⟩
   obtain ⟨ℓ',ℓread⟩ := recover ℓ
@@ -230,14 +230,14 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       refine ⟨?_,?_⟩
       · intro hq
         obtain ⟨i,hi,rfl⟩ := (ℓread q).mp hq
-        obtain_dep ⟨b,_,ib⟩ := lt.1.1.2.2 i.val hi
+        chaseₛ [lt] at i.val as ⟨b,_,ib⟩
         exact ⟨_,(actual _ _).mpr ⟨i,⟨b,(entries ib).2⟩,ib,rfl,rfl⟩⟩
       · rintro ⟨r,qr⟩
         obtain_dep ⟨i,_,ir,iq,_⟩ := (actual q r).mp qr
         exact (ℓread q).mpr ⟨i,lt.1.1.input_mem_of_pairMember ir,iq⟩
     · intro q hq
       obtain ⟨i,hi,rfl⟩ := (ℓread q).mp hq
-      obtain_dep ⟨b,hb,ib⟩ := lt.1.1.2.2 i.val hi
+      chaseₛ [lt] at i.val as ⟨b,hb,ib⟩
       let p : {a // M.mem a X} := ⟨b,(entries ib).2⟩
       exact ⟨(e p).val,(Lread _).mpr ⟨p,hb,rfl⟩,(actual _ _).mpr ⟨i,p,ib,rfl,rfl⟩⟩
     · intro q r v qv rv

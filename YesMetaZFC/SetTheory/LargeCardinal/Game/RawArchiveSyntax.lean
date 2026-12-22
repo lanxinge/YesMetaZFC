@@ -12,10 +12,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Tg_raw_archive_row_d.from_values_d {α : Type u} (v : Fin 11 → α) : Tg_raw_archive_row_d α :=
+noncomputable defₛ Tg_raw_archive_row_d.from_values_d {α : Type u} (v : Fin 11 → α) : Tg_raw_archive_row_d α :=
   ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,v 8,v 9,v 10⟩
 
-@[simp] theoremₛ Tg_raw_archive_row_d.values_from_l {α : Type u} (v : Fin 11 → α) :
+@[simp] theoremₛ Tg_raw_archive_row_d.values_from_l .. (v) :
     (Tg_raw_archive_row_d.from_values_d v).values_d = v := by rowₛ
 
 theoremₛ Tg_raw_archive_row_d.from_values_l {α : Type u} (s : Tg_raw_archive_row_d α) :
@@ -32,9 +32,9 @@ set_predicate existing Tg_raw_saved_view_d / tg_raw_saved_view0_m (X R w U q g N
 
 theoremₛ tg_raw_saved_view0_closed_l : tg_raw_saved_view0_m.FreeClosed := tg_raw_saved_view0_m_freeClosed
 
-noncomputable def tg_raw_saved_view_m {d} (r : Fin 17 → Term d) : Formula 1 d := tg_raw_saved_view0_m.bind r
+noncomputable defₛ tg_raw_saved_view_m {d} (r : Fin 17 → Term d) : Formula 1 d := tg_raw_saved_view0_m.bind r
 
-@[simp] theoremₛ tg_raw_saved_view_closed_l {d} (r : Fin 17 → Term d)
+@[simp] theoremₛ tg_raw_saved_view_closed_l .. (r)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_saved_view_m r).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ hr _).mpr tg_raw_saved_view0_closed_l
 
@@ -64,7 +64,7 @@ end
 
 @[simp] theoremₛ tg_raw_archive_entry_closed_l {d} (r : Fin 21 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_entry_m r).FreeClosed := by
-  simp -implicitDefEqProofs [hr]
+  closedₛ [hr]
 
 theoremₛ tg_raw_archive_entry_sat_l (hKP : M.Models KP) .. (ρ r) :
     Formula.satisfies ρ (tg_raw_archive_entry_m r) ↔
@@ -92,7 +92,7 @@ end
 
 @[simp] theoremₛ tg_raw_archive_links_closed_l {d} (r : Fin 6 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_links_m r).FreeClosed := by
-  simp -implicitDefEqProofs [hr]
+  closedₛ [hr]
 
 theoremₛ tg_raw_archive_links_sat_l (I) (hE : Extensional M)
     .. (ρ r) : Formula.satisfies ρ (tg_raw_archive_links_m r) ↔
@@ -120,7 +120,7 @@ end
 
 @[simp] theoremₛ tg_raw_archive_views_closed_l {d} (r : Fin 20 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_views_m r).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_archive_views_m,Definitional.Formula.FreeClosed,hr]
+  closedₛ [tg_raw_archive_views_m, hr]
 
 theoremₛ tg_raw_archive_views_sat_l (hKP) .. (ρ r) :
     Formula.satisfies ρ (tg_raw_archive_views_m r) ↔

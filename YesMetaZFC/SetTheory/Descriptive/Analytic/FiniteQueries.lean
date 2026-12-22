@@ -7,19 +7,18 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Af_reject_d {n m} (U : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (n+m))
+noncomputable defₛ Af_reject_d {n m} (U : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (n+m))
     (q : List (Fin n × Fin n)) (f : M.Domain) : Prop :=
   ∃ v : Fin n → M.Domain, (∀ i, M.mem (v i) U) ∧
     Formula.satisfies ⟨Fin.addCases v a,fun _ => U⟩ φ ∧
     ∀ r ∈ q, Rd_entry_d (v r.1) (v r.2) f
 
-private noncomputable def af_reads_m {n d} (v : Fin n → Term d) (f : Term d) :
+private noncomputable defₛ af_reads_m {n d} (v : Fin n → Term d) (f : Term d) :
     List (Fin n × Fin n) → Formula 1 d
   | [] => .truth
   | r :: rs => .conj (rd_entry0_m (v r.1) (v r.2) f) (af_reads_m v f rs)
 
-private theoremₛ af_reads_delta_l {n d} (v : Fin n → Term d) (f : Term d)
-    (q : List (Fin n × Fin n)) : (af_reads_m v f q).IsDelta0 := by
+private theoremₛ af_reads_delta_l {n d} (v f q) : (af_reads_m v f q).IsDelta0 := by
   induction q with
   | nil => exact .truth
   | cons _ _ ih => exact .conj (rd_entry0_delta_l ..) ih
@@ -62,7 +61,7 @@ private theoremₛ af_reject_prefix_l (ext) (sep : Sep0_schema_d M)
       · obtain_dep ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
         have low : M.MemberSubset l (v r.1) := by
           rcases ord.compare_eq_l ext rw lw with eq | h | h
-          · exact (eq.symm ▸ fun _ h => h)
+          · balance [eq.symm]
           · exact (rl h).elim
           · exact (ord.mem rw).transitive l h
         exact ⟨k,kw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ sk.predecessor_mem)
@@ -78,8 +77,7 @@ private theoremₛ af_reject_prefix_l (ext) (sep : Sep0_schema_d M)
 /-- 把一条实际有界守卫及其有限查读分离成禁止词。
     守卫可以核对由先前读取值决定的坐标。所有读取都在当前词内才拒绝。 -/
 theoremₛ af_rule_forbidden_l (ext sep)
-    {n m} {ω L U} (hw ord space)
-    (a : Fin m → M.Domain) (φ : Formula 1 (n+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
+    .. {ω L U} (hw ord space a φ) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
     (q) :
     ∃ B, (∀ s, M.mem s B ↔ M.mem s L ∧ Af_reject_d U a φ q s) ∧
       ∀ f, Fn0_d ω ω f → (Af_avoid_d B f ↔ ¬ Af_reject_d U a φ q f) := by
@@ -172,8 +170,8 @@ theoremₛ af_rules_forbidden_exact_l (ext sep)
   | cons r rs ih =>
     obtain_dep ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
       r.args r.guard r.closed r.bounded r.queries
-    obtain_dep ⟨C,hC⟩ := ih
-    obtainₛ T, hT := ⟪s ∈ L | s ∈ B ∨ s ∈ C⟫ via₀ sep
+    obtainₛ C from ih
+    letₛ T := ⟪s ∈ L | s ∈ B ∨ s ∈ C⟫ via₀ sep
     have row s : M.mem s T ↔ M.mem s B ∨ M.mem s C := by
       exact (hT s).trans ⟨And.right,fun h => ⟨h.elim (fun hb => ((hB s).mp hb).1) (fun hc => ((hC s).mp hc).1),h⟩⟩
     refine ⟨T,fun s => (row s).trans ?_⟩

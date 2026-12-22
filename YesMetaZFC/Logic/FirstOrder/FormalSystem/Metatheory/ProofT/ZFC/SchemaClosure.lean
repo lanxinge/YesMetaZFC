@@ -15,7 +15,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def close (count : Nat) (input : Tree) : Tree := ObjectUnaryIteration.tree 9 count input
+noncomputable defₛ close (count : Nat) (input : Tree) : Tree := ObjectUnaryIteration.tree 9 count input
 
 theoremₛ encode_forallClosure (n : Nat) (body : Project.Formula 1 n) :
     close n (ProjectEncode.formula body) = ProjectEncode.formula (Project.Formula.forallClosure n body) := by
@@ -25,14 +25,14 @@ theoremₛ encode_forallClosure (n : Nat) (body : Project.Formula 1 n) :
     rw [Project.Formula.forallClosure, Definitional.Formula.forallClosure, ← ih]
     exact (ObjectUnaryIteration.tree_succ_right 9 n _).symm
 
-noncomputable def condition {bound free : SetContext} (count input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (count input output : SetTerm bound free) : SetFormula bound free :=
   ObjectUnaryIteration.condition (numₘ(9)) count input output
 
-theoremₛ condition_delta0 {bound free} (count input output : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (count input output) :
     Formula.IsDelta0 set_levy_bound (condition count input output) := ObjectUnaryIteration.condition_delta0 _ _ _ _
 
 noncomputable def template : FormulaTemplate.Ternary where
-  body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  body := condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 theoremₛ template_apply .. (count input output) :
     template count input output = condition count input output := by
@@ -44,7 +44,7 @@ theoremₛ template_apply .. (count input output) :
 theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _
 
 theoremₛ positive (count input output : Nat) (h : ObjectUnaryIteration.value 9 count input = output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectUnaryIteration.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate
@@ -53,12 +53,12 @@ theoremₛ positive (count input output : Nat) (h : ObjectUnaryIteration.value 9
     intrinsic_zfc_arithmetic_support.contains_infinity 9 count input output h
 
 theoremₛ negative (count input output) (h : ObjectUnaryIteration.value 9 count input ≠ output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectUnaryIteration.negative intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport 9 count input output h
 
 theoremₛ positive_at_tree (count) (input output : Tree) (h : close count input = output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(count)) (tree input) (tree output)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(count)) (tree input) (tree output)) :=
   ObjectUnaryIteration.positive_at_tree intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate
@@ -67,14 +67,14 @@ theoremₛ positive_at_tree (count) (input output : Tree) (h : close count input
     intrinsic_zfc_arithmetic_support.contains_infinity 9 count input output h
 
 theoremₛ negative_at_tree (count input output) (h : close count input ≠ output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(count)) (tree input) (tree output)) :=
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(count)) (tree input) (tree output)) :=
   ObjectUnaryIteration.negative_at_tree intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport 9 count input output h
 
-noncomputable def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
+noncomputable defₛ run (kind : SchemaTemplate.Kind) (n) (input : Tree) : Option Tree :=
   (SchemaTemplate.run kind n input).map (close n)
 
-theoremₛ run_isSome (kind : SchemaTemplate.Kind) (n input) :
+theoremₛ run_isSome (kind n input) :
     (run kind n input).isSome = SchemaBody.check (kind.sourceDepth n) input := by
   simp only [run, Option.isSome_map, SchemaTemplate.run_isSome]
 

@@ -10,10 +10,10 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def unequalAt {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable defₛ unequalAt {bound free} (graph : ProofT.Delta0ProofGraph)
     (left right : SetTerm bound free) : SetFormula bound free :=
-  let first : SetTerm bound (.set :: .set :: free) := .fvar (.there .here)
-  let second : SetTerm bound (.set :: .set :: free) := .fvar .here
+  let first : SetTerm bound (.set :: .set :: free) := vₘ[.there .here]
+  let second : SetTerm bound (.set :: .set :: free) := vₘ[.here]
   let l := (left.weakenFree SetSort.set).weakenFree SetSort.set
   let r := (right.weakenFree SetSort.set).weakenFree SetSort.set
   (((first ∈ₘ ωₘ) ∧ₘ ((second ∈ₘ ωₘ) ∧ₘ
@@ -21,9 +21,8 @@ noncomputable def unequalAt {bound free : SetContext} (graph : ProofT.Delta0Proo
       (NaturalProofPresentation.graph graph).provability (ProofT.IntrinsicQuotation.node 4
         [ProofT.IntrinsicQuotation.node 3 [first, second]])).forallFreeTop SetSort.set |>.forallFreeTop SetSort.set
 
-noncomputable def unequalAll {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
-    (left : SetTerm bound free) : SetFormula bound free :=
-  (((.fvar .here : SetTerm bound (.set :: free)) ∈ₘ ωₘ) ⟶ₘ
-    unequalAt graph (left.weakenFree SetSort.set) (.fvar .here)).forallFreeTop SetSort.set
+noncomputable defₛ unequalAll .. (graph left) : SetFormula bound free :=
+  (((vₘ[.here] : SetTerm bound (.set :: free)) ∈ₘ ωₘ) ⟶ₘ
+    unequalAt graph (left.weakenFree SetSort.set) vₘ[.here]).forallFreeTop SetSort.set
 
 end YesMetaZFC.Automation.ObjectNumeralComparison

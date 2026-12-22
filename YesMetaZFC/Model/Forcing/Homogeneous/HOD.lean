@@ -62,7 +62,7 @@ theoremₛ whom_consistent_l (hH : Whom_d M B R z) .. (φ hφ v) (h : Gforce_d M
     (fun i => aut_check_l hZF hF hps (hρ i) (hξ i)) hps).mp hf
   have hrφ := (forces_regular_l O hZF φ ξ hξn).1 s r hs hrs hfn
   exact (forces_neg_l hZF.1 φ η q).mp hn r ⟨hrs.1, hrs.2.1, hrq⟩
-    ((check_forces_bases_l O hZF φ hφ v ξ η hs hq hξ hη hrs hrq).mp hrφ)
+    ((fillₛ check_forces_bases_l via []).mp hrφ)
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -128,8 +128,8 @@ theoremₛ gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
   have hval := qenv_val_l (R := R) (z := z) (U := U) hZF ρ hn
   have heq i : (qenv_l hZF ρ hn).bound i = η.bound i :=
     (qval_unique_l (hv (v i) (ρ.bound i) (hρ i)) (hval (.bound i))).symm.trans (hη i)
-  have hsat := (lr_env_congr_l φ hφ (qenv_l hZF ρ hn) η heq).mpr ht
-  obtain_dep ⟨p, hp, hf⟩ := (forcing_truth_l O hZF hU φ hφ ρ (qenv_l hZF ρ hn) hval).mpr hsat
+  have hsat := (fillₛ lr_env_congr_l via []).mpr ht
+  obtain_dep ⟨p, hp, hf⟩ := (fillₛ forcing_truth_l via []).mpr hsat
   obtain_dep ⟨q, hq, hqp, hqb⟩ := hU.directed p b hp hb
   have hq' := hU.proper q hq
   exact gforce_change_base_l O hZF φ hφ v ρ hbB hρ ⟨hq'.1, hq'.2, hqb⟩
@@ -177,8 +177,7 @@ theoremₛ whom_definable_subset_l (hH : Whom_d M B R z) {A D}
       (Fin.cases .newest (fun i => .bound ⟨i.val+4, by omega⟩)) }
   have hψ a : ψ.denote δ a ↔ Gforce_d M B R z φ.code.erase (ρ.push a).bound := by
     let f : Fin (n+1) → Term (n+4) := Fin.cases .newest (fun i => .bound ⟨i.val+4, by omega⟩)
-    have hf : (fun i => (f i).eval (δ.push a)) = (ρ.push a).bound :=
-      funext (Fin.cases rfl (fun _ => rfl))
+    have hf : (fun i => (f i).eval (δ.push a)) = (ρ.push a).bound := by rowₛ
     apply (UnarySchema.read_open _ _ δ a).trans
     exact (gforce_sat_l hZF.1 φ.code.erase φ.code.closed (δ.push a) (.bound 3) (.bound 2) (.bound 1) f).trans
       (by change Gforce_d M B R z φ.code.erase _ ↔ _; rw [hf])
@@ -190,7 +189,7 @@ theoremₛ whom_definable_subset_l (hH : Whom_d M B R z) {A D}
     (Fin.cases hD (Fin.cases hz (Fin.cases hR (Fin.cases hB hρ)))) defn
   have truth a : ψ.denote δ a ↔ e a ∈ X := (hψ a).trans
     ((whom_ground_truth_l O hZF hU hb e hv hH φ.code.erase φ.code.closed (ρ.push a).bound (η.push (e a))
-      (Fin.cases rfl hη)).trans ((UnarySchema.denote_iff φ η (e a)).symm.trans (hφ (e a))))
+      (by rowₛ)).trans ((UnarySchema.denote_iff φ η (e a)).symm.trans (hφ (e a))))
   refine ⟨Y, hY, (extension_ext_l O hZF hU).eq_of_same_members (e Y) X (fun y => ?_)⟩
   constructor
   · intro h
@@ -201,7 +200,7 @@ theoremₛ whom_definable_subset_l (hH : Whom_d M B R z) {A D}
     exact (he Y (e a)).mpr ⟨a, (hy a).mpr ⟨ha, (truth a).mpr h⟩, rfl⟩
 
 /-- 唯一定义某集合的正文，转为定义该集合成员的正文。 -/
-noncomputable def od_member_s {n} (φ : UnarySchema n) : UnarySchema n := {
+noncomputable defₛ od_member_s .. (φ) : UnarySchema n := {
   code := closedₛ .existsE (.conj (pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest)
     (.mem (.bound 1) .newest)) }
 
@@ -212,7 +211,7 @@ theoremₛ od_member_sat_l {N : SetTheory.Structure.{u}} {n} (φ) (η : Env N n)
   simp only [od_member_s, schema_read, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff, pred_sat_l, Formula.satisfies_mem_iff]
   change (∃ y, φ.denote η y ∧ N.mem x y) ↔ N.mem x X
-  exact ⟨fun ⟨y, hy, hx⟩ => (h y).mp hy ▸ hx, fun hx => ⟨X, (h X).mpr rfl, hx⟩⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -237,9 +236,9 @@ include O hU hb hv he hi
 theoremₛ ordinal_set_ground_bound_l (X : (E).Domain) (hX : ∀ x, x ∈ X → (E).IsOrdinal x) :
     ∃ α, M.IsOrdinal α ∧ (E).MemberSubset X (e α) := by
   let hE := preserves_zf_l O hZF hU
-  obtainₛ T, hT := ⟪⋃X⟫
+  letₛ T := ⟪⋃X⟫
   have hTo := Structure.IsOrdinal.of_union (ZF.modelsKP hE) hT hX
-  obtainₛ D, hD := ⟪succₛ(T)⟫
+  letₛ D := ⟪succₛ(T)⟫
   have hDo := KP.successor_isOrdinal (ZF.modelsKP hE) hTo hD
   obtain_dep ⟨α, hα, hαD⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hDo
   refine ⟨α, hα, fun x hx => ?_⟩
@@ -271,7 +270,7 @@ theoremₛ whom_ob_ordinal_subset_l (hH) ..
     (hB hR hz)
     {X} (hX : Ob_d (e A) X) (hOrd : ∀ x, x ∈ X → (E).IsOrdinal x) :
     ∃ Y, Ob_d A Y ∧ e Y = X := by
-  balance [whom_ob_old_subset_l, ob_ordinal_l] via [ordinal_set_ground_bound_l O hZF hU hb e hv he hi X hOrd]
+  balance [whom_ob_old_subset_l, ob_ordinal_l] via [(fillₛ ordinal_set_ground_bound_l via [])]
 
 /-- 无参数版本：OD 弱齐性力迫不增加 OD 序数子集，且原像仍是地模型中的 OD 集。 -/
 theoremₛ whom_od_ordinal_subset_l (hH)
@@ -279,7 +278,7 @@ theoremₛ whom_od_ordinal_subset_l (hH)
     .. (hX : Od_d X) (hOrd) :
     ∃ Y, Od_d Y ∧ e Y = X := by
   let hE := preserves_zf_l O hZF hU
-  obtainₛ A, hA := ⟪∅[M]⟫
+  letₛ A := ⟪∅[M]⟫
   obtain_dep ⟨Y, hY, hYX⟩ := whom_ob_ordinal_subset_l O hZF hU hb e hv he hi hH
     (ob_of_od_l hZF A hB) (ob_of_od_l hZF A hR) (ob_of_od_l hZF A hz) (ob_of_od_l hE (e A) hX) hOrd
   exact ⟨Y, (ob_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hY, hYX⟩
@@ -311,19 +310,19 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
   let hE := preserves_zf_l O hZF hU
   -- 先把整个遗传容器的隶属关系呈现在有界序数码上。
   obtain_dep ⟨κ, C, S, T, F, hκ, hCκ, hS, hoC, hoS, fn, hg, hx⟩ := hb_presentation_l hE hx
-  obtain_dep ⟨α, hα, hακ⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hκ
+  obtain_dep ⟨α, hα, hακ⟩ := fillₛ no_new_ordinals_l via [(hU.proper b hb).1]
   subst κ
   -- 载体是旧序数的可定义子集；关系是旧笛卡尔积的可定义子集。
   obtain_dep ⟨C₀, hoC₀, eqC⟩ := fillₛ whom_ob_old_subset_l via [ob_ordinal_l hZF A hα]
   subst C
-  obtainₛ P, hP := ⟪α × α⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  letₛ P := ⟪α × α⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have hp := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hP
   have hs : (E).MemberSubset S (e P) := by
     intro p hpS
     obtain_dep ⟨a, b, ha, hb, hab⟩ := hS p hpS
     exact (hp p).mpr ⟨a, hCκ a ha, b, hCκ b hb, hab⟩
-  obtain_dep ⟨S₀, hoS₀, eqS⟩ := whom_ob_old_subset_l O hZF hU hb e hv he hi hH hB hR hz
-    (ob_product_l hZF A (ob_ordinal_l hZF A hα) (ob_ordinal_l hZF A hα) hP) hoS hs
+  obtain_dep ⟨S₀, hoS₀, eqS⟩ := fillₛ whom_ob_old_subset_l via
+    [ob_product_l hZF A (ob_ordinal_l hZF A hα) (ob_ordinal_l hZF A hα) hP]
   subst S
   -- 对同一旧关系在两模型内坍塌，以目标模型中的唯一性识别原对象。
   exact collapse_hb_recover_l e hi he hZF hE hoC₀ hoS₀ (fun a ha => ob_ordinal_l hZF A
@@ -332,7 +331,7 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
 /-- 无参数比较：完整力迫呈现为 OD 时，HOD 的包含方向从扩张指向地模型。 -/
 theoremₛ whom_hod_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
     {x} (hx : Hod_d x) : ∃ y, Hod_d y ∧ e y = x := by
-  obtainₛ A, hA := ⟪∅[M]⟫
+  letₛ A := ⟪∅[M]⟫
   obtain_dep ⟨y, hy, hyx⟩ := fillₛ whom_hb_l via
     [ob_of_od_l hZF A hB, ob_of_od_l hZF A hR, ob_of_od_l hZF A hz, hb_of_hod_l (preserves_zf_l O hZF hU) (e A) hx]
   exact ⟨y, (hb_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hy, hyx⟩
@@ -345,7 +344,7 @@ theoremₛ whom_hb_comparison_l (hH) {A}
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (E).Domain, Hb_d (e A) x → ∃ y, Hb_d A y ∧ e y = x := by
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   exact ⟨e, hi, he, ho, fun _ hx => whom_hb_l O hZF hU hb e hv he hi hH hB hR hz hx⟩
 
@@ -356,7 +355,7 @@ theoremₛ whom_hod_comparison_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z) 
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (E).Domain, Hod_d x → ∃ y, Hod_d y ∧ e y = x := by
-  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtainₛ b from hU.inhabited
   obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   exact ⟨e, hi, he, ho, fun _ hx => whom_hod_l O hZF hU hb e hv he hi hH hB hR hz hx⟩
 

@@ -34,7 +34,7 @@ theoremₛ cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
   let k := ZF.models_kpi_l Z
   have oγ := hΩ.1.mem γΩ
   have smallγ := (hΩ.2 γ oγ).mp γΩ
-  have tr := ja_transitive_l S k trS lev
+  haveₛ tr := ja_transitive_l via []
   let N := rt_model_l Y ny
   let nZ := ZFC.models_zf_l native
   let nK := ZF.modelsKP nZ
@@ -69,7 +69,7 @@ theoremₛ cl_root_critical_club_l {ω Ω z c X R κ J P m}
   obtain_dep ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
   obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,id.1⟩⟩
-  have reg := ZFC.hartogs_regular_l I CM hw inf hΩ
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ
   obtain_dep ⟨w,_,hw₀,wm,_⟩ := meas.2
   have eq := hw₀.eq_l Z.1 hw
@@ -80,7 +80,7 @@ theoremₛ cl_root_critical_club_l {ω Ω z c X R κ J P m}
     · exact meas.1.1.transitive Ω h
     · exact (ZF.cardinal_not_le_member_l I Z (meas.regular_l I Z).isCardinal ωm ((hΩ.2 m meas.1.1).mp h)).elim
   obtain_dep ⟨Δ,_,C,j,_,_,long,sharp,_,_,jb,norm,club,_,_,_,_,_,_,_,_,_,_,_,levels⟩ :=
-    cl_real_collapse_l CM hw (wf.apply ω) (rc_read_binary_l Z code) single tc meas reg ωΩ Ωm
+    (fillₛ cl_real_collapse_l via [wf.apply ω, rc_read_binary_l Z code])
   have xS := tc.1 B tc.2.1 x ((single x).mpr rfl)
   refine_pack ⟨x,B,S,Δ,C,j,code,single,tc,long,sharp,jb,norm,club,?_⟩
   intro γ hγ

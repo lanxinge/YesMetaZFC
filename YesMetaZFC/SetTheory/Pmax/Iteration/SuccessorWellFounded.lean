@@ -44,14 +44,14 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
   have rep := (rc_family_native_l I src.2.1 kp.1 d ft).mp family
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kp.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => eq z.val z.property))
-  obtainₛ P, hP := ⟪d ×ₖ η⟫
-  obtain_dep ⟨V,hV⟩ := power P
-  obtain_dep ⟨C,hC⟩ := rp_family_exists_l kp d η V
+  letₛ P := ⟪d ×ₖ η⟫
+  obtainₛ V from power P
+  obtainₛ C from rp_family_exists_l kp d η V
   have spec f : N.mem f C ↔ Fn0_d d η f := by
     refine (hC f).trans ⟨And.right,fun h => ⟨(hV f).mpr ?_,h⟩⟩
     exact fun t ht => (hP t).mpr (h.1 t ht)
   let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := Formula.IsDelta0.mem ..}
-  obtain_dep ⟨S,hS⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => η⟩ η
+  obtainₛ S from rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => η⟩ η
   have well : Wf_rel_d η S := by
     classical
     intro Y _ hY
@@ -62,7 +62,7 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
         by_cases h : ∃ z, N.mem z Y ∧ N.mem z x
         · balance [ih] via [h]
         · exact ⟨x,hx,fun z hz zx => h ⟨z,hz,zx⟩⟩
-    obtain_dep ⟨x,hx⟩ := hY
+    obtainₛ x from hY
     obtain_dep ⟨a,ha,m⟩ := minimal x hx
     exact ⟨a,ha,fun z hz za => m z hz ((hS.entry_l kp).mp za).2.2⟩
   have rank := id_weak_precipitous_rel_wf_l kp sep power enum wf wω ideal prec O pos order gen bH well
@@ -75,17 +75,17 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
   let link (f : {f // N.mem f C}) (y : W) :=
     ∃ g, Rd_entry_d g y.val p ∧ Rc_graph_d I X R t f.val.val g
   have cover (y : W) : ∃ f, link f y := by
-    obtain_dep ⟨g,_,gy,_,f,ff,code⟩ := rc_bounded_representative_l Z hw src ext th d ft dom
-      ultra.base ultra.proper rep model ((rows η.val β).mp ηβ) y.property
+    obtain_dep ⟨g,_,gy,_,f,ff,code⟩ := fillₛ rc_bounded_representative_l via
+      [ultra.base, ultra.proper, rep, (rows η.val β).mp ηβ, y.property]
     exact ⟨⟨f,(spec f).mpr ff⟩,g,gy,code⟩
   have descend (f e : {f // N.mem f C}) (y z : W) (fl : link f y) (el : link e z) (yz : v y z) : r f e := by
     obtain_dep ⟨g,gy,gcode⟩ := fl
     obtain_dep ⟨h,hz,hcode⟩ := el
-    have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gy)
-    have hf := model.map.functions h (model.map.projection.input_mem_of_pairMember hz)
+    have gf := model.map.functions g (by chaseₛ [model.map.projection])
+    have hf := model.map.functions h (by chaseₛ [model.map.projection])
     have evg := (rc_graph_native_l I src.2.1 kp.1 ft gf f.val).mp gcode
     have evh := (rc_graph_native_l I src.2.1 kp.1 ft hf e.val).mp hcode
-    obtain_dep ⟨V,hV,point⟩ := (model.relation g h y.val z.val gy hz).mp yz
+    obtain_dep ⟨V,hV,point⟩ := (fillₛ model.relation .. gy hz).mp yz
     obtain_dep ⟨b,bH,btrace⟩ := (trace V).mp hV
     let a : N.Domain := ⟨b,hX b bH⟩
     refine ⟨a,bH,fun x xa => ?_⟩
@@ -104,8 +104,7 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
     | intro f _ ih =>
       intro y fy
       refine .intro y fun z zy => ?_
-      obtain_dep ⟨e,ez⟩ := cover z
-      balance [ih e, descend]
+      balance via [cover z]
   refine ⟨fun y => ?_⟩
   balance [transfer, r_wf.apply] via [cover y]
 
@@ -159,14 +158,14 @@ theoremₛ il_succ_external_wf_l {ω c X R κ J H a B T j}
         exact eq ▸ ih y' hy
     exact fun x hx => desc ⟨x.val,hx⟩
   refine ⟨fun x => ?_⟩
-  obtain_dep ⟨a,a',aa,xa⟩ := h.constant_container_l Z hw src dst k kp x.property
-  let y : (L₀).Domain := ⟨a,map.1.1.input_mem_of_pairMember aa⟩
+  obtain_dep ⟨a,a',aa,xa⟩ := fillₛ h.constant_container_l via [x.property]
+  let y : (L₀).Domain := ⟨a,by chaseₛ⟩
   obtain_dep ⟨B,yB,tr⟩ := trans y
-  obtain_dep ⟨b,hb,Bb⟩ := map.1.1.2.2 B.val B.property
+  chaseₛ [map.1, B.property] at B.val as ⟨b,hb,Bb⟩
   let v : (K₀).Domain := ⟨b,hb⟩
   have tr' : (K₀).TransitiveSet v := by transferₛ from tr via map
   have a'b := (map.relation_l I Z hw src dst aa Bb).mp yB
   exact acc tr' (il_succ_window_wf_l Z src dst h hw k hj kp th sep power wf wω ideal prec en Bb)
-    x (tr' ⟨a',map.1.1.output_mem_of_pairMember aa⟩ a'b x xa)
+    x (tr' ⟨a',by chaseₛ⟩ a'b x xa)
 
 end YesMetaZFC.SetTheory.Pmax

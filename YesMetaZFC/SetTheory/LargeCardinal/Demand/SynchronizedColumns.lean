@@ -25,22 +25,22 @@ private theoremₛ td_sync_columns_l {ω A H Y w x q h k d e c b}
     Td_sync_columns_d Z ω A w x h k := by
   have read {n p v a u l} (np : Rd_entry_d n p w) (pv : KPair_d M p a v) (vl : KPair_d M v u l) :
       Rd_entry_d n a x ∧ Rd_entry_d n u h ∧ Rd_entry_d n l k := by
-    have row := rw p a v (fw.output_mem_of_pairMember np) pv
+    have row := rw p a v (by chaseₛ) pv
     have nv := (eq.2 n v).mpr ⟨p,np,row.2⟩
-    have col := rq v u l (fq.output_mem_of_pairMember nv) vl
+    have col := rq v u l (by chaseₛ) vl
     exact ⟨(dx.2 n a).mpr ⟨p,np,row.1⟩,(ch.2 n u).mpr ⟨v,nv,col.1⟩,(bk.2 n l).mpr ⟨v,nv,col.2⟩⟩
   refine ⟨fx,fh,fk,fun n a u l => ⟨?_,?_⟩⟩
   · rintro ⟨p,v,np,pv,vl⟩
     balance [read]
   · rintro ⟨na,nu,nl⟩
-    obtain_dep ⟨p,py,np⟩ := fw.2.2 n (fx.input_mem_of_pairMember na)
+    chaseₛ [fw] at n as ⟨p,py,np⟩
     obtain_dep ⟨a',_,v,vH,pv⟩ := (letters p).mp py
     obtain_dep ⟨u',_,l',_,vl⟩ := (aux v).mp vH
     obtain_dep ⟨na',nu',nl'⟩ := read np pv vl
     obtain rfl := fx.1.2 n a a' na na'
     obtain rfl := fh.1.2 n u u' nu nu'
     obtain rfl := fk.1.2 n l l' nl nl'
-    exact ⟨p,v,np,pv,vl⟩
+    balance via []
 
 /-- 从实际同步图取三列，所有读取都由原配对图唯一决定。 -/
 theoremₛ Td_sync_tree_d.split_l {ω H Y F T w}
@@ -53,7 +53,7 @@ theoremₛ Td_sync_tree_d.split_l {ω H Y F T w}
   obtain_dep ⟨q,fq,eq⟩ := ZF.fseq_compose_l I Z fe fw
   obtain_dep ⟨h,fh,ch⟩ := ZF.fseq_compose_l I Z fc fq
   obtain_dep ⟨k,fk,bk⟩ := ZF.fseq_compose_l I Z fb fq
-  exact ⟨x,h,k,td_sync_columns_l Z t.aux t.alphabet fw fx fq fh fk rw rq dx eq ch bk⟩
+  exact ⟨x,h,k,(fillₛ td_sync_columns_l via [t.aux, t.alphabet])⟩
 
 /-- 逆向把同长的三列配成一张实际图。 -/
 theoremₛ Td_sync_tree_d.join_l {ω H Y F T x h k}
@@ -66,25 +66,25 @@ theoremₛ Td_sync_tree_d.join_l {ω H Y F T x h k}
   have fn {D E F} (h : M.IsSetFunctionFromTo I F D E) := fn0_of_function_l (ZF.modelsKP Z) h
   obtain_dep ⟨q,fq,ch,bk⟩ := cl_pair_word_l Z t.aux fc fb rq (fn fh) (fn fk)
   obtain_dep ⟨w,fw,dx,eq⟩ := cl_pair_word_l Z t.alphabet fd fe rw (fn fx) (fn fq)
-  exact ⟨w,fw,td_sync_columns_l Z t.aux t.alphabet fw fx fq fh fk rw rq dx eq ch bk⟩
+  exact ⟨w,fw,(fillₛ td_sync_columns_l via [t.aux, t.alphabet])⟩
 
 /-- 任何同步整枝的第二列都是原标记历史树的整枝。 -/
 theoremₛ Td_sync_columns_d.mark_branch_l {ω A F L B T w x h k ζ τ J N E}
     (c : Td_sync_columns_d Z ω A w x h k) (t : Td_mark_tree_d Z ω F L A B T)
     (hw : M.IsOmega ω) (path : Td_sync_word_d Z ω L ζ τ J N E w) : Branch_d B T h := by
   have row {n u} (nu : Rd_entry_d n u h) : ∃ a l, Td_sync_at_d w n a u l := by
-    have nw := c.mark.input_mem_of_pairMember nu
-    obtain_dep ⟨a,_,na⟩ := c.real.2.2 n nw
-    obtain_dep ⟨l,_,nl⟩ := c.number.2.2 n nw
+    chaseₛ [c.mark] as nw : M.mem n ω
+    chaseₛ [c.real] at n as ⟨a,_,na⟩
+    chaseₛ [c.number] at n as ⟨l,_,nl⟩
     exact ⟨a,l,(c.rows n a u l).mpr ⟨na,nu,nl⟩⟩
   refine (t.branch_iff_l Z hw c.mark).mpr ⟨?_,?_⟩
   · intro n u nu
     obtain_dep ⟨a,l,h⟩ := row nu
-    exact (path.1 n a u l h).1
+    balance [path.1]
   · intro n m u v nm nu mv
     obtain_dep ⟨a,k,h⟩ := row nu
     obtain_dep ⟨b,l,g⟩ := row mv
-    exact (path.2 n m a b u v k l nm h g).1
+    balance [path.2]
 
 /-- 同步查询使用的实词，恰是第一列在 n+1 上的限制。 -/
 theoremₛ Td_sync_columns_d.real_iff_l {ω A w x h k n y m}
@@ -106,9 +106,9 @@ theoremₛ Td_sync_columns_d.real_iff_l {ω A w x h k n y m}
       (cut.isSetFunctionFromTo c.real (hw.transitive (ZF.modelsKP Z) m mw)),?_⟩
     intro j a ja
     have jx := ((cut.2 j a).mp ja).2
-    have jw := c.real.input_mem_of_pairMember jx
-    obtain_dep ⟨u,_,ju⟩ := c.mark.2.2 j jw
-    obtain_dep ⟨l,_,jl⟩ := c.number.2.2 j jw
+    chaseₛ [c.real] as jw : M.mem j ω
+    chaseₛ [c.mark] at j as ⟨u,_,ju⟩
+    chaseₛ [c.number] at j as ⟨l,_,jl⟩
     exact ⟨u,l,(c.rows j a u l).mpr ⟨jx,ju,jl⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

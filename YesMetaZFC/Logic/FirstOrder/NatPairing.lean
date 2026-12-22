@@ -14,16 +14,16 @@ namespace FirstOrder
 namespace NatPairing
 
 /-- 正自然数上的二进制配对。 -/
-noncomputable def pair (left right : Nat) : Nat :=
+noncomputable defₛ pair (left right : Nat) : Nat :=
   2 ^ left * (2 * right + 1)
 
 /-- 配对值始终为正。 -/
-theoremₛ pair_pos (left right : Nat) :
+theoremₛ pair_pos (left right) :
     0 < pair left right := by
   exact Nat.mul_pos (Nat.two_pow_pos left) (by omega)
 
 /-- 读取正自然数中的二因子重数；零不属于配对函数像，约定投影为零。 -/
-noncomputable def first (value : Nat) : Nat :=
+noncomputable defₛ first (value : Nat) : Nat :=
   if hZero : value = 0 then
     0
   else if value % 2 = 0 then
@@ -35,7 +35,7 @@ decreasing_by
   exact Nat.div_lt_self (Nat.pos_of_ne_zero hZero) (by decide)
 
 /-- 奇数分支没有二因子。 -/
-theoremₛ first_odd (value : Nat) :
+theoremₛ first_odd (value) :
     first (2 * value + 1) = 0 := by
   rw [first]
   simp
@@ -49,7 +49,7 @@ theoremₛ first_two_mul (value) (hValue : value ≠ 0) :
   simp [hTwice]
 
 /-- 在去掉全部二因子后读取奇数部分。 -/
-noncomputable def second (value : Nat) : Nat :=
+noncomputable defₛ second (value) : Nat :=
   (value / 2 ^ first value - 1) / 2
 
 /-- 左投影恢复配对的第一个分量。 -/

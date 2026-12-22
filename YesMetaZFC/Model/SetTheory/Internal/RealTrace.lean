@@ -38,10 +38,10 @@ theoremₛ smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensiona
   let N := smdl_structure_l I (R := R) model.1.2.1
   transferₛ via model
 
-noncomputable def Rb_reals_d (P ω B : M.Domain) : Prop :=
+noncomputable defₛ Rb_reals_d (P ω B : M.Domain) : Prop :=
   ∀ x, M.mem x B ↔ M.mem x P ∧ Fn0_d ω ω x
 
-theoremₛ rb_reals_l (hZF : M.Models ZF) (P ω : M.Domain) : ∃ B, Rb_reals_d P ω B := by
+theoremₛ rb_reals_l (hZF : M.Models ZF) (P ω) : ∃ B, Rb_reals_d P ω B := by
   obtainₛ B, sep := ⟪x ∈ P | Fn0_d(ω, ω, x)⟫
   exact ⟨B, sep⟩
 

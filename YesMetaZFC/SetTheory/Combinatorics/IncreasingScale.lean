@@ -30,14 +30,14 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
     obtainₛ e, ee := ⟪idₛ(ω)⟫ using I
     exact unb ⟨e,(hN e).mpr ee.1.1,fun f hf => (empty ⟨f,hf⟩).elim⟩)
   obtain ⟨S,ss,back⟩ := ZF.injection_retract_l I h ui (fun _ => id) hp
-  have wk := ev_b_gt_omega_l I h hw hN kc hb
+  haveₛ wk := ev_b_gt_omega_l via []
   let φ : BinarySchema 3 := {code := closedₛ (ev_scale_next_m (𝒞 := 𝒞)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 3 := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push N |>.push S
   have sat r g : φ.denote ρ r g ↔ Ev_scale_next_d I ω N S r g := readₛ ev_scale_next_sat_l I h.1 ..
   obtain ⟨F,seq⟩ := ZFC.transfinite_dependent_choice_l I Z hw kc φ ρ (by
     intro i R ik rs
-    obtain ⟨p,ph,ip⟩ := ss.2.2 i ik
+    chaseₛ [ss] at i as ⟨p,ph,ip⟩
     have rf : M.IsSetFunctionFromTo I R i N := ⟨rs.1.2.1,rs.1.2.2,fun j hj =>
       ((rs.1.2.2 j).mp hj).imp (fun f jf => ⟨(rs.2 j hj f jf).elim fun r hf => ((sat r f).mp hf.2).1,jf⟩)⟩
     obtainₛ A, a := ⟪ranₛ(R)⟫
@@ -45,7 +45,7 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
       (rf.2.2 j hj).imp fun f jf => ⟨(a f).mpr ⟨j,jf.2⟩,jf.2⟩⟩
     have size := ZF.ordinal_image_bound_l I h (kc.mem ik)
       (ZF.exists_inclusionInjection h I (fun _ => id)) ar (fun f fa =>
-        ((a f).mp fa).imp fun j jf => ⟨rf.input_mem_of_pairMember jf,jf⟩)
+        ((a f).mp fa).imp fun j jf => ⟨by chaseₛ,jf⟩)
     obtain ⟨ℓ,lk,inf,_,il⟩ := ZF.common_cardinal_l I h kc wk wk ik
     letₛ B := ⟪A ∪ ({p} as V)⟫ with b
     have bs : M.CardinalLessOrEqual I B ℓ := by
@@ -54,7 +54,7 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
       exact ZF.infinite_insert_l I h hw inf (ZF.exists_compositionInjection h I fi gi)
         (fun x => (b x).trans (or_congr_right (hV x)))
     have bn : M.MemberSubset B N := fun f hf => ((b f).mp hf).elim
-      (fun fa => ((a f).mp fa).elim fun _ jf => rf.output_mem_of_pairMember jf)
+      (fun fa => ((a f).mp fa).elim fun _ jf => by chaseₛ)
       (fun fv => ((hV f).mp fv).symm ▸ hN' p ph)
     obtain ⟨g,gn,upper⟩ := ev_small_bound_l I hb lk bn bs
     obtain ⟨q,qf,qinc,major⟩ := ev_major_l I Z hw ((hN g).mp gn)
@@ -72,19 +72,19 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
       ⟨(seq.2 j hj f jf).elim fun r hf => ((sat r f).mp hf.2).1,jf⟩⟩
   have read j g (jg : M.PairMember I j g F) :
       ∃ R, M.IsRestrictionOf I R F j ∧ Ev_scale_next_d I ω N S R g := by
-    obtain ⟨R,rr,rg⟩ := seq.2 j (ff.input_mem_of_pairMember jg) g jg
+    obtain ⟨R,rr,rg⟩ := seq.2 j (by chaseₛ) g jg
     exact ⟨R,rr,(sat R g).mp rg⟩
   refine ⟨F,ff,fun i f fi => (read i f fi).elim fun _ h => h.2.2.1,?_,?_⟩
   · intro i j f g ij fi jg
     obtain ⟨R,rr,r⟩ := read j g jg
-    exact r.2.2.1 i f ((rr.2 i f).mpr ⟨ij,fi⟩)
+    balance [r.2.2.1]
   · intro g gn
     apply Classical.byContradiction
     intro no
     apply unb
     refine ⟨g,gn,fun p ph => ?_⟩
-    obtain ⟨j,jk,pj⟩ := ui.1.2.2 p ph
-    obtain ⟨q,qn,jq⟩ := ff.2.2 j jk
+    chaseₛ [ui] at p as ⟨j,jk,pj⟩
+    chaseₛ [ff] at j as ⟨q,qn,jq⟩
     have qg : Ev_le_d I ω q g := Classical.byContradiction fun qg => no ⟨j,q,jq,qg⟩
     obtain ⟨R,rr,r⟩ := read j q jq
     have pq := r.2.2.2 j p (fun i => ⟨fun ij => (ff.2.2 i (kc.transitive j jk i ij)).imp
@@ -115,25 +115,25 @@ theoremₛ ev_scale_on_l (Z) {ω N κ F R h₀} (hw hN) (ff : M.IsSetFunctionFro
     exact nk (fun j jr => (wo.compare_eq_l h.1 iw (rw j jr)).elim
       (fun e => e ▸ ki.predecessor_mem) (fun a => a.elim
         (fun ij => (no ⟨j,jr,(sat i j).mpr ij⟩).elim) (fun ji => (ki j).mpr (Or.inl ji)))))
-  obtainₛ g, gf, gr := ⟪h₀ ∘ T⟫ via tf, hf
+  obtainₛ g, gf, gr := ⟪h₀ ∘ T⟫
   obtain ⟨ξ,f,ξf,ng⟩ := unb g ((hN g).mpr gf)
-  have fω := (hN f).mp (ff.output_mem_of_pairMember ξf)
+  have fω := (hN f).mp (by chaseₛ)
   refine ⟨ξ,f,ξf,fun k kw => ?_⟩
   apply Classical.byContradiction
   intro no
   apply ng
   refine ⟨k,kw,fun n nw nk a b na nb => ?_⟩
   obtain ⟨_,j,nj,jb⟩ := (gr n b).mp nb
-  have jr := tf.output_mem_of_pairMember nj
+  chaseₛ as jr : M.mem j R
   have jw := rw j jr
   have nj' := (sat n j).mp (tr n j nj)
   have jnk : ¬ M.mem j k := fun h => nk ((wo.mem kw).transitive j h n nj')
-  obtain ⟨c,cw,jc⟩ := fω.2.2 j jw
+  chaseₛ [fω] at j as ⟨c,cw,jc⟩
   have cb : M.mem c b ∨ c = b :=
-    (wo.compare_eq_l h.1 cw (hf.output_mem_of_pairMember jb)).elim Or.inr
+    (wo.compare_eq_l h.1 cw (by chaseₛ)).elim Or.inr
       (fun z => Or.inl (z.resolve_right (fun bc => no ⟨j,b,c,jr,jnk,jb,jc,bc⟩)))
   have ac := inc ξ f ξf n j a c nj' na jc
-  exact Or.inl (cb.elim ((wo.mem (hf.output_mem_of_pairMember jb)).transitive c · a ac) (fun e => e ▸ ac))
+  exact Or.inl (cb.elim ((wo.mem (by chaseₛ)).transitive c · a ac) (fun e => e ▸ ac))
 
 end YesMetaZFC.SetTheory.Combinatorics
 

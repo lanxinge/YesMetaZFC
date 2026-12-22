@@ -66,19 +66,18 @@ theoremₛ fe_countable_trace_l {η W} (hη : M.mem η m) (limit : M.IsLimitOrdi
       E.MemberSubset H (e Q) ∧
       (∀ a b, E.mem a H → E.mem b (e Q) → Entry_d E a b (e S) → E.mem b H) ∧
       (∀ a b, E.mem a H → E.mem b H → ∃ c, E.mem c H ∧ Entry_d E c a (e S) ∧ Entry_d E c b (e S)) := by
-  obtain_dep ⟨Q,S,small,read,valid,_⟩ := ct_rank_exists_l hZFC hω limit rankW
-  have hW := ZF.v_mem_l I Z rankW rank hη
+  obtain_dep ⟨Q,S,small,read,valid,_⟩ := fillₛ ct_rank_exists_l via []
+  haveₛ hW := ZF.v_mem_l via [Z]
   have hQ := v_subset_mem_l I rank hW (fun a ha => ((small a).mp ha).1.1)
   have WV := ZF.v_mono_l I Z rankW rank (measurable.1.1.transitive η hη)
   obtain_dep ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
   have entries := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
-  have fj := measurable_fully_jonsson_l hZFC hω measurable
+  haveₛ fj := measurable_fully_jonsson_l via []
   refine_pack ⟨Q,S,small,read,valid,
     by balance [fe_ground_cover_l, fj.2.1, fj.2.2.1, fj.2.2.2.1] ,
     H,hH,trace,?_,?_,?_⟩
   · intro y hy
-    obtain_dep ⟨a,ha,_,rfl⟩ := (trace y).mp hy
-    balance [Iff.mpr, image_member_l]
+    balance via [(trace y).mp hy]
   · intro x y hx hy xy
     obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
     obtain ⟨b,hb,rfl⟩ := (full Q y).mp hy
@@ -90,7 +89,6 @@ theoremₛ fe_countable_trace_l {η W} (hη : M.mem η m) (limit : M.IsLimitOrdi
     obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
     obtain_dep ⟨b,hb,gb,rfl⟩ := (trace y).mp hy
     obtain_dep ⟨c,hc,gc,ca,cb⟩ := ct_restriction_common_l Z hω limit rankW small carrier WV order generic ha hb ga gb
-    exact ⟨e c,(trace (e c)).mpr ⟨c,hc,gc,rfl⟩,
-      (entries c a S).mp ((read c a).mpr ⟨hc,ha,ca⟩),(entries c b S).mp ((read c b).mpr ⟨hc,hb,cb⟩)⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Stationary

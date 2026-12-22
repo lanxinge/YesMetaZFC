@@ -35,21 +35,21 @@ theoremₛ Ra_power_cut_d.cardinal_l (hw : M.IsOmega ω)
   obtain_dep ⟨p,px,code⟩ := ja_comp_inj_l Z cut.ordinal cut.level bx (inc _ ((ht i).mp ib).1) dx fx
     (inc _ gv) ((co_inj0_iff_l k).mp inj) ((co_inj0_iff_l k).mp small)
   obtain_dep ⟨h,hx,fn,onto,_⟩ := ja_retract_l Z cut.ordinal cut.level dx bx ⟨d,db⟩ px code
-  exact cut.no_collapse_l Z hw lb.1 lv lb ht db hx fn onto
+  balance [cut.no_collapse_l, lb.1]
 
-theoremₛ Ra_image_union_d.image_l (lv : Ja_value_d A b V) (map : Ra_delta_map_d k V X j)
+theoremₛ Ra_image_union_d.image_l (lv) (map : Ra_delta_map_d k V X j)
     (low : Ra_image_union_d j V W) (xy : Rd_entry_d x y j) : M.mem y W := by
   obtain_dep ⟨U,uv,_,xu⟩ := ja_transitive_enclosure_l Z lv (map.inject.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨T,_,ut⟩ := map.inject.1.2.2 U uv
+  chaseₛ [map.inject] at U as ⟨T,_,ut⟩
   have yt : M.mem y T := by
     transferₛ from xu via map.delta using [xy,ut] reading Formula.satisfies_mem_iff
   exact (low y).mpr ⟨U,uv,T,ut,yt⟩
 
 variable {ζ : M.Domain}
 
-theoremₛ Ra_image_union_d.local_size_l (lv : Ja_value_d A b V) (ht : Ra_height_d b V)
-    (small : Ra_local_size_d d b V) (map : Ra_delta_map_d k V X j)
-    (dz : Rd_entry_d d ζ j) (sup : Ra_image_union_d j b ρ) (low : Ra_image_union_d j V W)
+theoremₛ Ra_image_union_d.local_size_l (lv ht)
+    (small : Ra_local_size_d d b V) (map)
+    (dz : Rd_entry_d d ζ j) (sup : Ra_image_union_d j b ρ) (low)
     (or' : M.IsOrdinal ρ) (lw : Ja_value_d B ρ W) : Ra_local_size_d ζ ρ W := by
   intro y yr
   obtain_dep ⟨i,ib,t,it,yt⟩ := (sup y).mp yr

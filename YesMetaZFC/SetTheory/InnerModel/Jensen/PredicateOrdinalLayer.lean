@@ -47,7 +47,7 @@ theoremₛ ja_layer_pair_l (lim : M.IsLimitOrdinal a) (lx : Ja_value_d A a X)
     sub x ((tag x).mpr (.inl rfl)),sub y ((tag y).mpr (.inr rfl))⟩
 
 include Z in
-theoremₛ Ra_layer_d.mem_l (lo : Ra_layer_d A ξ X) (hi : Ra_layer_d A θ Y)
+theoremₛ Ra_layer_d.mem_l (lo hi)
     (it : M.mem ξ θ) : M.mem X Y := by
   obtain_dep ⟨a,oa,lx,hx⟩ := lo
   obtain_dep ⟨b,ob,ly,hy⟩ := hi

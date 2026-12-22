@@ -20,9 +20,9 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def state (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) : Carrier ℳ :=
+noncomputable defₛ state (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment))
-theoremₛ state_graph (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) :
+theoremₛ state_graph (hℳ carrier interpretation symbols assignment) :
     (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons (state hℳ carrier interpretation symbols assignment) (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment))).1
 theoremₛ state_unique (hℳ carrier interpretation symbols assignment) {other : Carrier ℳ}
@@ -42,13 +42,13 @@ theoremₛ equation (hℳ) (kind : Kind) (carrier interpretation symbols assignm
   · balance via []
 
 noncomputable def termQuerySource : Formula S [] [s,s,s] :=
-  membership_formula (PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.fvar .here)
+  membership_formula (PureSyntaxOperator.tupleTerm .term empty_set_term vₘ[.there .here] vₘ[.there (.there .here)]) vₘ[.here]
 noncomputable def termQuery : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation termQuerySource
 
 theoremₛ term_query_correct (hℳ) (candidate code result : Carrier ℳ) :
     termQuery.satisfies (templateEnv (.cons candidate (.cons code (.cons result .nil)))) ↔ membership ℳ (tuple hℳ .term (zero hℳ) code result) candidate := by
   apply (openFormula_correct (E hℳ) (PureValueOperator.realizes hℳ) termQuerySource (.cons candidate (.cons code (.cons result .nil)))).trans
-  change membership ℳ ((PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
+  change membership ℳ ((PureSyntaxOperator.tupleTerm .term empty_set_term vₘ[.there .here] vₘ[.there (.there .here)]).eval
     (templateEnv (.cons candidate (.cons code (.cons result .nil))) : Env (E hℳ).model [] [s,s,s])) candidate ↔ _
   rw [tuple_eval hℳ]
   change membership ℳ (tuple hℳ .term ((E hℳ).function .emptySet .nil) code result) candidate ↔ _
@@ -56,8 +56,8 @@ theoremₛ term_query_correct (hℳ) (candidate code result : Carrier ℳ) :
 
 noncomputable def termGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
-    (applyTemplate termQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))
+    (applyTemplate (PureLeastFixedPoint.graph body) 𝒂ₘ(bₘ[.here] , vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))]))
+    (applyTemplate termQuery 𝒂ₘ(bₘ[.here] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))]))
 
 theoremₛ term_graph_correct (hℳ carrier interpretation symbols assignment code result) :
     termGraph.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))))) ↔ membership ℳ (tuple hℳ .term (zero hℳ) code result) (state hℳ carrier interpretation symbols assignment) := by
@@ -66,28 +66,28 @@ theoremₛ term_graph_correct (hℳ carrier interpretation symbols assignment co
   · rintro ⟨candidate,hCandidate,hMember⟩
     have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := by balance [Iff.mp, applyTemplate_satisfies]
     have hMember' : termQuery.satisfies (templateEnv (.cons candidate (.cons code (.cons result .nil)))) := (applyTemplate_satisfies _ _ _).mp hMember
-    exact state_unique hℳ carrier interpretation symbols assignment hCandidate' ▸ (term_query_correct hℳ candidate code result).mp hMember'
+    exact (fillₛ state_unique via []) ▸ (term_query_correct hℳ candidate code result).mp hMember'
   · intro h
     refine ⟨state hℳ carrier interpretation symbols assignment,?_,?_⟩
     · balance [Iff.mpr, applyTemplate_satisfies, state_graph]
     · balance [Iff.mpr, applyTemplate_satisfies, term_query_correct]
 
 noncomputable def listQuerySource : Formula S [] [s,s,s,s] :=
-  membership_formula (PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here)
+  membership_formula (PureSyntaxOperator.tupleTerm .termList vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]) vₘ[.here]
 noncomputable def listQuery : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation listQuerySource
 
 theoremₛ list_query_correct (hℳ candidate length code result) :
     listQuery.satisfies (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil))))) ↔ membership ℳ (tuple hℳ .termList length code result) candidate := by
   apply (openFormula_correct (E hℳ) (PureValueOperator.realizes hℳ) listQuerySource (.cons candidate (.cons length (.cons code (.cons result .nil))))).trans
-  change membership ℳ ((PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))).eval
+  change membership ℳ ((PureSyntaxOperator.tupleTerm .termList vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]).eval
     (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil)))) : Env (E hℳ).model [] [s,s,s,s])) candidate ↔ _
   rw [tuple_eval hℳ]
   rfl
 
 noncomputable def listGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
-    (applyTemplate listQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))
+    (applyTemplate (PureLeastFixedPoint.graph body) 𝒂ₘ(bₘ[.here] , vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)] , vₘ[.there (.there (.there .here))]))
+    (applyTemplate listQuery 𝒂ₘ(bₘ[.here] , vₘ[.there (.there (.there (.there .here)))] , vₘ[.there (.there (.there (.there (.there .here))))] , vₘ[.there (.there (.there (.there (.there (.there .here)))))]))
 
 theoremₛ list_graph_correct (hℳ carrier interpretation symbols assignment length code result) :
     listGraph.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))))) ↔ membership ℳ (tuple hℳ .termList length code result) (state hℳ carrier interpretation symbols assignment) := by
@@ -96,7 +96,7 @@ theoremₛ list_graph_correct (hℳ carrier interpretation symbols assignment le
   · rintro ⟨candidate,hCandidate,hMember⟩
     have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := by balance [Iff.mp, applyTemplate_satisfies]
     have hMember' : listQuery.satisfies (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil))))) := (applyTemplate_satisfies _ _ _).mp hMember
-    exact state_unique hℳ carrier interpretation symbols assignment hCandidate' ▸ (list_query_correct hℳ candidate length code result).mp hMember'
+    exact (fillₛ state_unique via []) ▸ (list_query_correct hℳ candidate length code result).mp hMember'
   · intro h
     refine ⟨state hℳ carrier interpretation symbols assignment,?_,?_⟩
     · balance [Iff.mpr, applyTemplate_satisfies, state_graph]

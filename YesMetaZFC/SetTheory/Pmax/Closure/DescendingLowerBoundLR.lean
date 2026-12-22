@@ -24,9 +24,9 @@ theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
   have bb := (baire.2 b).mpr bf
   have kpI := ZF.models_kpi_l Z
   have hk : La_d K₀ K₀ := la_seed_l K₀ kpI
-  have bLa := la_transitive_l K₀ kpI tc.1 hk (tc.1 B₀ tc.2.1 b bb)
+  haveₛ bLa := la_transitive_l via [tc.1, tc.1 B₀ tc.2.1 b bb]
   have BLa := la_transitive_l K₀ kpI tc.1 hk tc.2.1
-  let φ : Delta0UnarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
+  let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
   obtain_dep ⟨A,la,cut⟩ := la_separation_l K₀ kpI tc.1 φ ρ (fun _ => bLa) BLa
   have read x : M.mem x A ↔ M.mem x B₀ ∧ x = b := by
@@ -53,7 +53,7 @@ theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
     have eq := ((len i).mp hi).elim (fun iz => (zero i iz).elim) (Z.1.eq_of_same_members i z)
     exact .inr (eq.symm ▸ hΩ.1.transitive ω wΩ z zw)
   obtain_dep ⟨Y,c,R,g,A',tr,src,map,leg,_,_,trace,truth⟩ :=
-    Q.stages α T Q₁ G H z bound diag lin root steps limits len.predecessor_mem
+    (fillₛ Q.stages via [len.predecessor_mem])
   have sentence : Kh_truth_d A (Hmem_d I Ω) (.existsE (.holds (0 : Fin 1))) Fin.elim0 :=
     ⟨b,bH,bA⟩
   obtain_dep ⟨b',inside,bb'⟩ := (truth 0 (.existsE (.holds (0 : Fin 1))) Fin.elim0 (fun i => Fin.elim0 i)).mpr sentence
@@ -76,7 +76,7 @@ theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
         have eb := ((gr b w).mp bw).2
         exact ea ▸ eb ▸ (Q.src.2 a b).trans ⟨fun h => h.2.2,fun h => ⟨ha,hb,h⟩⟩⟩
   have bD : M.mem b Q.D := (iso.unique_l Z trivial) ▸ bY
-  exact ⟨q,Q.condition_l CM code,bD,lt⟩
+  balance via []
 
 /-- 在已有 LR 准备定理的同一大基数背景下，任意实际严格下降链都有实际下界。 -/
 theoremₛ cl_descending_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E}
@@ -90,9 +90,9 @@ theoremₛ cl_descending_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E}
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨p,ip⟩ := (dom i).mp iw
   obtain ⟨P⟩ := cl_chain_condition_roots_l CM hw dom step i p ip
-  obtain_dep ⟨q,Q,bQ,_⟩ := co_prepared_contains_binary_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc P bin
+  obtain_dep ⟨q,Q,bQ,_⟩ := fillₛ co_prepared_contains_binary_l via [P]
   obtain_dep ⟨q',Q',_,_,lower⟩ := read q Q bQ
-  exact ⟨q',Q',lower⟩
+  balance via []
 
 variable (ext : Extensional M) in
 private set_predicate Cl_first_condition_d / cl_first_condition_m (E i) in M using ext :=
@@ -133,7 +133,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
       induction k using wf.induction with
       | h k ih =>
         by_cases h : ∃ s, M.mem s k ∧ Rd_entry_d s q E
-        · chaseₛ
+        · balance via []
         · exact ⟨k,kq,fun s sk sq => h ⟨s,sk,sq⟩⟩
     obtain_dep ⟨t,tq,min⟩ := first j jq
     have tw := (dom t).mpr ⟨q,tq⟩
@@ -155,7 +155,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
     exact ⟨p,(rng p).mpr ⟨i,ip⟩,ip⟩⟩
   have fw : M.IsSetFunctionFromTo I F ω ω := ⟨ff.1,ff.2.1,fun i iw => by
     chaseₛ⟩
-  obtainₛ D, df, comp := ⟪E ∘ F⟫ via fw, ef
+  obtainₛ D, df, comp := ⟪E ∘ F⟫
   have step {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p D) (jq : Rd_entry_d j q D) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q := by
     obtain_dep ⟨iw,k,ik,kp⟩ := (comp i p).mp ip
@@ -164,7 +164,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
     obtain ⟨P⟩ := roots k p kp
     obtain ⟨Q⟩ := roots t q tq
     rcases desc kt kp tq P Q with eq | lt
-    · obtain_dep ⟨s,ts,min⟩ := ((read t).mp (ff.output_mem_of_pairMember jt)).2
+    · obtain_dep ⟨s,ts,min⟩ := ((read t).mp (by chaseₛ)).2
       have es := chain.2 t q s tq ts
       exact (min k kt (es ▸ eq ▸ kp)).elim
     · exact ⟨P,Q,lt⟩
@@ -174,8 +174,8 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
   obtain_dep ⟨Y,rg,un⟩ := ord.isLimit.2.2
   obtain_dep ⟨j,jY,ij⟩ := (un i).mp ((dom i).mpr ⟨p,ip⟩)
   obtain_dep ⟨k,kj⟩ := (rg j).mp jY
-  obtain_dep ⟨r,jr⟩ := (dom j).mp (fw.output_mem_of_pairMember kj)
-  have kr := (comp k r).mpr ⟨fw.input_mem_of_pairMember kj,j,kj,jr⟩
+  obtain_dep ⟨r,jr⟩ := (dom j).mp (by chaseₛ)
+  have kr := (comp k r).mpr ⟨by chaseₛ,j,kj,jr⟩
   obtain ⟨R⟩ := roots j r jr
   rcases desc ij ip jr P R with eq | lt
   · subst r

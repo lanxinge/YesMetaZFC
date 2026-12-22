@@ -33,10 +33,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ td_max_program_l {ω e} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
     ∃ z, Td_max_program_d I ω e z := by
-  obtain_dep ⟨z,_,_,program⟩ := tt_program_l hZF hw (sv_max_m .newest) (by simp -implicitDefEqProofs)
+  obtain_dep ⟨z,_,_,program⟩ := tt_program_l hZF hw (sv_max_m .newest) (by closedₛ)
   refine ⟨z,program.natural,fun ν X c R f α rank model fn value => ?_⟩
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨α,fn.output_mem_of_pairMember value⟩⟩
-  let a : (rt_model_l X nx).Domain := ⟨α,fn.output_mem_of_pairMember value⟩
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨α,by chaseₛ⟩⟩
+  let a : (rt_model_l X nx).Domain := ⟨α,by chaseₛ⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => a,fun _ => a⟩
   let η : Env (smdl_structure_l I (R := R) model.1.2.1) 1 := ⟨ρ.bound,ρ.free⟩
   have read := (program.read c X R f model.1 η fn (fun i x hx => by
@@ -68,8 +68,8 @@ theoremₛ Td_max_program_d.query_l {ω e z l n U D p}
       (fn0_of_function_l (ZF.modelsKP hZF) column)
   obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value : Rd_entry_d e α f := (fill.2 e α).mpr
-    ⟨hw.transitive (ZF.modelsKP hZF) b hb e (column.input_mem_of_pairMember entry),
-      Or.inl ⟨column.input_mem_of_pairMember entry,(assign.2 e α).mpr ⟨l,entry,Or.inl last⟩⟩⟩
+    ⟨hw.transitive (ZF.modelsKP hZF) b hb e (by chaseₛ),
+      Or.inl ⟨by chaseₛ,(assign.2 e α).mpr ⟨l,entry,Or.inl last⟩⟩⟩
   exact (type.truth p).trans ((and_iff_right hp).trans
     ((tt_query_decode_l I (ZF.modelsKP hZF) pair hz hb column.2.1 assign fill).trans
       (program.2 ν X c R f α rank model ff value)))
@@ -100,10 +100,9 @@ theoremₛ td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P 
   obtain_dep ⟨C,pair,entry⟩ := code
   have hp := ((carrier _).mp (ft.1.input_mem_of_pairMember (points 3))).2
   have hC := (pair.mem_l _ trans hp).2
-  obtain_dep ⟨c,hc,Cc⟩ := ft.1.2.2 C.val ((carrier _).mpr ⟨C.property,hC⟩)
+  chaseₛ [ft, ((carrier _).mpr ⟨C.property,hC⟩)] at C.val as ⟨c,hc,Cc⟩
   let C' : (smdl_structure_l J (R := S) ny).Domain := ⟨c,hc⟩
-  let φ : Formula 1 5 := .conj (kpair0_m (.bound 4) (.bound 3) .newest)
-    (rd_entry0_m (.bound 1) (.bound 2) .newest)
+  let φ := set! (x z y u p) ⟪⌜kpair0_m⌝ₚ(p, u, x) ∧ ⌜rd_entry0_m⌝ₚ(z, y, x)⟫
   have matrix : Formula.satisfies (ρ.push C) φ := by
     simp only [φ,Formula.satisfies_conj_iff,kpair0_sat_l hN.1,rd_entry0_sat_l hN.1]
     exact ⟨pair,entry⟩
@@ -111,7 +110,7 @@ theoremₛ td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P 
     (fun x hx => ((carrier x).mp hx).1)
     (fun x y hx hy hxy => (carrier y).mpr ⟨hy,
       trans ⟨x,((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 ⟨y,hy⟩ hxy⟩)
-    ft pred φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
+    ft pred φ (by closedₛ)
     (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) (ρ.push C) (η.push C')
     (Fin.cases Cc points)).mp matrix
   simp only [φ,Formula.satisfies_conj_iff,kpair0_sat_l hP.1,rd_entry0_sat_l hP.1] at moved
@@ -275,7 +274,7 @@ theoremₛ td_continue_input_l
   obtain_dep ⟨is,ik,zn,pc,his,hik,nodeProgram,nodeCode,nodeCanonical⟩ :=
     td_node_query_program_l hZF rules.omega type.finite current.2.2.1.predecessor_mem
       heq type.pool hs naturals.2
-  obtain_dep ⟨S,_,root⟩ := type.tuple.2.1 (ι.bound 1) ((current.2.2.1 _).mpr (Or.inl heq))
+  chaseₛ [type.tuple, ((current.2.2.1 _).mpr (Or.inl heq))] at (ι.bound 1) as ⟨S,_,root⟩
   have canonicalMember := (nodeCanonical.2 c Y R r _ _ S modelY (v_transitive_l I rankY) type root).mpr
     ((nodeQuery.2 c Y R r _ _ S modelY (v_transitive_l I rankY) type root).mp nodeMember)
   obtain_dep ⟨zm,qm,maxProgram,maxCode,maxCanonical⟩ := td_max_query_program_l hZF
@@ -303,10 +302,7 @@ theoremₛ td_continue_input_l
       rowₛ
     · simp only [ee_language_m,Formula.satisfies_bind]
       apply (Formula.closed_env_l ee_language0_m ee_language0_closed_l (ρ := θ) (η := _) ?_).mp language
-      funext i
-      exact Fin.cases sameω (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (fun j => Fin.elim0 j)))))))))) i
+      rowₛ
     · exact exceeds
   let ψ : Env M 12 := ⟨fun i =>
     [ι.bound 25,ι.bound 28,ι.bound 0,ι.bound 24,ι.bound 27,B,U,E,g₀,g₁,g₂,g₃].get i,ι.free⟩
@@ -314,25 +310,14 @@ theoremₛ td_continue_input_l
     rw [tg_candidate_parts_l]
     refine ⟨?_,?_⟩
     · exact (Formula.closed_env_l ee_language0_m ee_language0_closed_l (by
-        funext i
-        exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-            (fun j => Fin.elim0 j)))))))))) i)).mp
+        rowₛ)).mp
           ((Formula.satisfies_bind ..).mp savedLanguage)
     · exact (tg_elastic_sat_l I hZF.1 ..).mpr ⟨v,drop,elasticCurrent⟩
   refine_pack ⟨ρ,seed,?_,rfl,nextArity,?_,rfl,step,earlier,s,pn,pm,nodeQuery,maxQuery,nodeMember,maxMember,
     is,ik,zn,pc,heq,current.2.2.1.predecessor_mem,his,hik,nodeProgram,nodeCode,canonicalMember,
     zm,qm,maxProgram,maxCode,canonicalMax,ψ,candidate,?_,sameEE.2.1,sameEE.2.2.1,hs,played⟩
-  · intro i
-    exact Fin.cases sameω.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (fun j => Fin.elim0 j)))))))))) i
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))))) i
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases nextArity.symm (fun j => Fin.elim0 j))))) i
+  · rowₛ
+  · rowₛ
+  · rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

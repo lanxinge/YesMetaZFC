@@ -22,15 +22,15 @@ variable {ω μ K₀ Z R₀ η C : M.Domain} (nc : Nonempty {x // M.mem x C}) {s
   (o κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s)
 local_alias "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
 
-theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀)
+theoremₛ ti_image_read_l (owner : Ep_source_d I ω μ K₀ Z R₀)
     (hC : M.mem C Z) (rankC : Vr_d Z η C) (fs : Fs_read_d ω C)
     (hw : v o = ω) (hδ : M.IsLimitOrdinal (v δ)) (regular : Sc_regular_d Z (v δ))
     (valid : Formula.satisfies ρ (ti_image_m o κ δ τ U D u X K R L F c d Y T j κ' U' D' u')) :
-    M.mem (v X) Z ∧ Vr_d Z (v δ) (v X) ∧ ∃ K₁, Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (v κ) K₁ (v X) (v R) ∧
+    M.mem (v X) Z ∧ Vr_d Z (v δ) (v X) ∧ ∃ K₁, Ep_source_d I ω (v κ) K₁ (v X) (v R) ∧
       M.mem (v L) (v δ) ∧ M.mem (v κ) (v L) ∧ M.mem (v τ) (v L) ∧
       It_local_d I ω (v X) (v R) (v κ) (v L) (v F) ∧ Sc_inaccessible_d ω (v X) (v L) ∧
-      Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω (v κ) (v L) (v X) (v F) ∧ Smem_d I (v c) (v X) (v R) ∧
-      Smem_d I (v d) (v Y) (v T) ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (v κ) (v L) (v F) (v c) (v d) (v j) ∧
+      Ex_strength_d I ω (v κ) (v L) (v X) (v F) ∧ Smem_d I (v c) (v X) (v R) ∧
+      Smem_d I (v d) (v Y) (v T) ∧ It_ultra_d I ω (v κ) (v L) (v F) (v c) (v d) (v j) ∧
       Wd_crit_d I (v X) (v j) (v κ) (v κ') ∧ M.MemberSubset (v L) (v κ') ∧ M.IsLimitOrdinal (v κ') ∧
       Rd_entry_d (v U) (v U') (v j) ∧ Rd_entry_d (v D) (v D') (v j) ∧ Rd_entry_d (v u) (v u') (v j) := by
   let N := rt_model_l C nc
@@ -47,7 +47,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω
   have mx := smem c X R mx
   have my := smem d Y T my
   have hXZ := owner.transitive C hC (v X) (X.eval ρ).property
-  have full := Vr_d.of_rank_l owner.transitive hC rankC (X.eval ρ).property rank
+  haveₛ full := Vr_d.of_rank_l via [owner.transitive, (X.eval ρ).property]
   have trans := full.transitive_l owner.transitive hXZ
   have quality : Formula.satisfies (image_env_l (N := M) Subtype.val ρ) (ex_quality_m o κ L X F) := by
     transferₛ from quality via fs.transitive
@@ -105,13 +105,13 @@ theoremₛ ti_woodin_regular_l (hKP : M.Models KP) {w η C}
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
   obtain_dep ⟨a, _, _, below, regular, strong, _⟩ :=
     (woodin_sat_l J ext ρ δ).mp valid
-  let θ : Env (rt_model_l C nc) 2 := ⟨Fin.cases (δ.eval ρ) (fun _ => a), fun _ => a⟩
+  let θ := envₛ[δ.eval ρ, a]
   have card : Formula.satisfies θ (sc_inaccessible_m (.bound 1) .newest) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_isRegularCardinal_iff J ext, Formula.satisfies_isStrongLimitCardinal_iff J ext]
     exact ⟨below, regular, strong⟩
-  exact (sc_v_inaccessible_up_l hKP limit rank
-    ((sc_inaccessible_sat_l hKP.1 fs.transitive fs.pair nc θ (.bound 1) .newest).mp card)).2.1
+  exact (fillₛ sc_v_inaccessible_up_l via
+    [(sc_inaccessible_sat_l hKP.1 fs.transitive fs.pair nc θ (.bound 1) .newest).mp card]).2.1
 
 theoremₛ ti_image_absolute_l {ω η C}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
@@ -146,7 +146,7 @@ theoremₛ ti_image_absolute_l {ω η C}
   have relative := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp relative
   have hδη := ZF.v_ordinal_height_l hZF rankC regular.isCardinal.1 (δ.eval ρ).property
   obtain_dep ⟨A, rankA⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
-  have hAC := ZF.v_mem_l I hZF rankA rankC hδη
+  haveₛ hAC := ZF.v_mem_l via [hZF]
   have eq := vr_agree_l hZF fs.transitive (X.eval ρ).property rankA (fs.transitive A hAC) relative
   have rank : V_d I (v δ) (v X) := by
     change V_d I (δ.eval ρ).val (X.eval ρ).val
@@ -230,7 +230,7 @@ theoremₛ tc_image_absolute_l {ω η C}
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a n) (t 2) (t 1)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product
-  have subtype := ts_subtype_source_l (ZF.modelsKP hZF) fs.transitive nc _ _ _ _ _ _ _ _ _ _ _ _ subtype
+  haveₛ subtype := ts_subtype_source_l via [ZF.modelsKP hZF, fs.transitive, subtype]
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at subtype
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at high
   apply (tc_image_sat_l (ZF.modelsKP hZF) _ o κ δ n U D u τ m w b z χ σ).mpr

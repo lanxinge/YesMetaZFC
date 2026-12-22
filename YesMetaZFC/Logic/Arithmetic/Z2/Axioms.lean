@@ -16,16 +16,16 @@ noncomputable def number_m (k : Robinson.base_m) : Sentence signature_m :=
 
 noncomputable def extensionality_m : Sentence signature_m :=
   .forallE .set (.forallE .set
-    (.imp (.forallE .num (.iff (mem_m (.bvar .here) (.bvar (.there (.there .here))))
-      (mem_m (.bvar .here) (.bvar (.there .here)))))
-      (.equal (.bvar (.there .here)) (.bvar .here))))
+    (.imp (.forallE .num (.iff (mem_m bₘ[.here] bₘ[.there (.there .here)])
+      (mem_m bₘ[.here] bₘ[.there .here])))
+      (.equal bₘ[.there .here] bₘ[.here])))
 
 noncomputable def set_induction_m : Sentence signature_m :=
-  (induction_m (mem_m (.fvar .here) (.fvar (.there .here)))).forallFreeTop sort_m.set
+  (induction_m (mem_m vₘ[.here] vₘ[.there .here])).forallFreeTop sort_m.set
 
-noncomputable def comprehension_m {Δ : SortContext signature_m}
+noncomputable defₛ comprehension_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
-  ((Formula.iff (mem_m (.fvar .here) (.fvar (.there .here))) (insert_m φ)).forallFreeTop
+  ((Formula.iff (mem_m vₘ[.here] vₘ[.there .here]) (insert_m φ)).forallFreeTop
     sort_m.num).existsFreeTop sort_m.set
 
 /-- 全公式归纳不另列为公理；它是以下模式的推论。 -/
@@ -38,9 +38,9 @@ inductive axiom_m : Sentence signature_m → Prop where
 
 noncomputable def theory_m : Theory signature_m := axiom_m
 
-theoremₛ comprehension_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
-    {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
-    (φ : Formula signature_m [] (.num :: Δ)) : Derives T Γ (comprehension_m φ) :=
+theoremₛ comprehension_derives_m {T} (hZ₂ : Theory.Extends T theory_m)
+    {Δ} {Γ}
+    (φ) : Γ ⊢ₘ[T] (comprehension_m φ) :=
   Derives.of_provable (Metatheory.Derives.forall_close_open _
     (Derives.theory_axiom (hZ₂ (axiom_m.comprehension φ))))
 

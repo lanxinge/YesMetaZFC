@@ -43,7 +43,7 @@ theoremₛ raw_node (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (payload : SetTerm bound free) :
     membership ℳ ((structural_raw_node_code_term tag payload).eval env) (omega hℳ) := by
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
-    (.cons ((E hℳ).function .godelPairing (.cons ((finite_numeral_term (structural_code_tag tag)).eval env) (.cons (payload.eval env) .nil))) .nil)) _
+    (.cons ((E hℳ).function .godelPairing (.cons (numₘ(structural_code_tag tag).eval env) (.cons (payload.eval env) .nil))) .nil)) _
   rw [PureSyntaxOperator.succ_eq hℳ]
   balance [succ_mem, pairing]
 

@@ -22,13 +22,13 @@ theoremₛ Ra_tclosed_d.skolem_l : Ra_sw_closed_d k ω A X L U := by
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨e,empty,ew⟩ := hw.1.1
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨F,T,base,_⟩ := ra_grade_exists_l Z hw oa lev og ord hs space e ew
+  obtain_dep ⟨F,T,base,_⟩ := fillₛ ra_grade_exists_l via []
   have closed := cl.lower_l Z hw t base g (fun x xe => (empty x xe).elim)
   have flag := base.zero_l empty
   have rud := cl.2.1
   refine ⟨cl.1,?_⟩
   intro u uu a m P r ha j jw b bw f fn x xx val
-  have au := rd_sformula_mem_l Z hw rud wu ha.1
+  haveₛ au := rd_sformula_mem_l via [ha.1]
   have fu := rd_finite_seq_mem_l Z hw rud uu bw fn
   obtain_dep ⟨p,pu,jf⟩ := rud.pair_l k (wu j jw) fu
   obtain_dep ⟨v,vu,ap⟩ := rud.pair_l k au pu
@@ -38,7 +38,7 @@ theoremₛ Ra_tclosed_d.skolem_l : Ra_sw_closed_d k ω A X L U := by
   have wo := (ra_order_coherence_l K og ord).2.1
   have single := ans.success_l (fun _ _ _ _ h l => h.unique_l l wo) xx val
   have ou := closed.2.2 q qu o qo
-  exact rud .union o o o ou ou ou x (ra_unwrap_l single)
+  balance [rud, ra_unwrap_l]
 
 /-- 逆坍塌逐点固定传递种子 s，固定关系 A，且坍塌层仍使用同一谓词。 -/
 theoremₛ Ra_tclosed_d.collapse_l (ts : M.TransitiveSet s) (su : M.MemberSubset s U)
@@ -46,16 +46,16 @@ theoremₛ Ra_tclosed_d.collapse_l (ts : M.TransitiveSet s) (su : M.MemberSubset
     ∃ b B j, M.IsOrdinal b ∧ Ja_value_d A b B ∧ M.MemberSubset b α ∧
       Spred_s1_emb_d I B A X A j ∧ M.IsSetBijectionFromTo I j B U ∧
       (∀ x, M.mem x s → Rd_entry_d x x j) ∧ Rd_entry_d A A j := by
-  have sw := cl.skolem_l Z hw oa lev og ord hs g wu
+  haveₛ sw := cl.skolem_l via []
   obtain_dep ⟨d,S,sub⟩ := smdl_substructure_l I Z hs.1 cl.1 ⟨A,au⟩
   have elem := sw.elementary_l Z hw oa lev og ord hs (fun _ _ => Iff.rfl) au sub
-  obtain_dep ⟨B,D,F,j,b,ob,lb,ba,iso,emb,bij,inv,pred⟩ := ra_sigma1_hull_collapse_l Z hw oa lev hs sub elem
+  obtain_dep ⟨B,D,F,j,b,ob,lb,ba,iso,emb,bij,inv,pred⟩ := fillₛ ra_sigma1_hull_collapse_l via []
   have tb := ja_value_trans_l K lb
   have tx := ja_value_trans_l K lev
   have rb := (ja_value_closed_l K ob lb).1
   have fixed x (xs : M.mem x s) : Rd_entry_d x x j := by
-    obtain_dep ⟨y,_,xy⟩ := iso.function.2.1 x (su x xs)
-    have eq := mc_fixed_transitive_l K ts su xs (iso.toMc_map_d.canonical_l K tb xy)
+    chaseₛ [iso.function] at x as ⟨y,_,xy⟩
+    haveₛ eq := mc_fixed_transitive_l via [K, iso.toMc_map_d.canonical_l K tb xy]
     exact (inv x x).mpr (eq.symm ▸ xy)
   obtain_dep ⟨e,Q,c',R',dst,src,h⟩ := emb
   have f := h.s0_l I

@@ -26,7 +26,7 @@ theoremₛ Gset_d.extension_generic_l {B R z} {D H}
   have em {a b : N.Domain} : E.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have ke := image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP hN)) hM
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP hN)) hE.1
-  have order := image_cond_order_l (ZF.modelsKP hN) hE.1 e ei ef O
+  haveₛ order := image_cond_order_l via [ZF.modelsKP hN, hE.1]
   let G := Em_generic_d e (fun p => M.mem (k p) H)
   have proper p (hp : G p) : E.mem p (e B) ∧ p ≠ e z := by
     obtain ⟨a,ha,rfl⟩ := hp
@@ -34,23 +34,23 @@ theoremₛ Gset_d.extension_generic_l {B R z} {D H}
   have directed p q (hp : G p) (hq : G q) : ∃ r, G r ∧ Entry_d E r p (e R) ∧ Entry_d E r q (e R) := by
     obtain ⟨a,ha,rfl⟩ := hp
     obtain ⟨b,hb,rfl⟩ := hq
-    obtain_dep ⟨r,hr,ra,rb⟩ := filter.directed (k a) (k b) ha hb
+    obtain_dep ⟨r,hr,ra,rb⟩ := fillₛ filter.directed .. ha hb
     obtain ⟨s,_,rfl⟩ := (kf B r).mp (filter.proper r hr).1
     exact ⟨e s,⟨s,hr,rfl⟩,(ee s a R).mp ((ke s a R).mpr ra),(ee s b R).mp ((ke s b R).mpr rb)⟩
   refine ⟨proper,?_,?_,directed,?_⟩
-  · obtain ⟨a,ha⟩ := filter.inhabited
+  · obtainₛ a from filter.inhabited
     obtain ⟨p,_,rfl⟩ := (kf B a).mp (filter.proper a ha).1
     exact ⟨e p,p,ha,rfl⟩
   · rintro p q ⟨a,ha,rfl⟩ hq pq
     obtain ⟨b,hb,rfl⟩ := (ef B q).mp hq
     exact ⟨b,filter.upward (k a) (k b) ha (km.mpr hb) ((ke a b R).mp ((ee a b R).mpr pq)),rfl⟩
   · intro p hp C dense
-    obtain_dep ⟨D,global,read⟩ := dense_globalize_l hE order (proper p hp).1 dense
+    obtain_dep ⟨D,global,read⟩ := fillₛ dense_globalize_l via [(proper p hp).1]
     obtain_dep ⟨q,hq,qD⟩ := hits D global
     have qG : G (e q) := ⟨q,hq,rfl⟩
     rcases ((read (e q)).mp qD).2.2 with no | hit
     · obtain_dep ⟨r,hr,rq,rp⟩ := directed (e q) p qG hp
       exact (no ⟨r,⟨(proper r hr).1,(proper r hr).2,rq⟩,rp⟩).elim
-    · exact ⟨e q,qG,hit.2⟩
+    · balance [hit.2]
 
 end YesMetaZFC.Model.Forcing.Internal

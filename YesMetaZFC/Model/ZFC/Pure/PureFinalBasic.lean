@@ -24,7 +24,7 @@ noncomputable abbrev F (hℳ : Theory.Models ℳ theory) := (E hℳ).function
 
 /-! 任意源结构中的规格语义。 -/
 theoremₛ empty_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
-    (empty_set_spec (.fvar .here)).satisfies (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
+    (empty_set_spec vₘ[.here]).satisfies (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, ¬ Mem 𝒩 element a := by
   simp only [empty_set_spec, membership_specification, empty_condition,
     Formula.satisfies_forallFreeTop, Formula.satisfies, not_true_eq_false]
@@ -32,7 +32,7 @@ theoremₛ empty_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
   simp only [iff_false]
 
 theoremₛ pair_semantics (𝒩) (a b c : 𝒩.Carrier s) :
-    (pair_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
+    (pair_spec vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element c ↔ element = a ∨ element = b := by
   simp only [pair_spec, membership_specification, pair_member_condition,
@@ -40,7 +40,7 @@ theoremₛ pair_semantics (𝒩) (a b c : 𝒩.Carrier s) :
   rfl
 
 theoremₛ union_semantics (𝒩 a b) :
-    (union_spec (.fvar (.there .here)) (.fvar .here)).satisfies
+    (union_spec vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element b ↔ ∃ member, Mem 𝒩 member a ∧ Mem 𝒩 element member := by
   simp only [union_spec, membership_specification, union_witness_condition,
@@ -48,14 +48,14 @@ theoremₛ union_semantics (𝒩 a b) :
   rfl
 
 theoremₛ subset_semantics (𝒩 a b) :
-    (subset_condition (.fvar (.there .here)) (.fvar .here)).satisfies
+    (subset_condition vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element a → Mem 𝒩 element b := by
   simp only [subset_condition, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
 theoremₛ extensionality_semantics (𝒩 a b) :
-    (extensionality_instance (.fvar (.there .here)) (.fvar .here)).satisfies
+    (extensionality_instance vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ((∀ element, Mem 𝒩 element a ↔ Mem 𝒩 element b) → a = b) := by
   simp only [extensionality_instance, agreement_to_equality, membership_agreement,
@@ -108,11 +108,11 @@ theoremₛ extensionality_axiom (hℳ) :
     Nonlogical.BasicSetTheory.extensionality_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
-  exact (extensionality_semantics (E hℳ).model a b).mpr (PureModel.extensionality hℳ a b)
+  exact (fillₛ extensionality_semantics .. a b).mpr (PureModel.extensionality hℳ a b)
 
 theoremₛ empty_set (hℳ) :
     empty_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried (body := empty_set_definition_instance (.fvar .here : SetOpenTerm [SetSort.set]))
+  apply close_of_curried (body := empty_set_definition_instance (vₘ[.here] : SetOpenTerm [SetSort.set]))
   intro a
   exact (empty_value hℳ a).trans (empty_semantics (E hℳ).model a).symm
 
@@ -120,13 +120,13 @@ theoremₛ pairing (hℳ) :
     pair_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro c b a
-  exact (pair_value hℳ a b c).trans (pair_semantics (E hℳ).model a b c).symm
+  balance [pair_value, pair_semantics, E]
 
 theoremₛ subset (hℳ) :
     subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
-  exact (subset_value hℳ a b).trans (subset_semantics (E hℳ).model a b).symm
+  exact (subset_value hℳ a b).trans (fillₛ subset_semantics .. a b).symm
 
 theoremₛ singleton (hℳ) :
     singleton_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -153,8 +153,8 @@ theoremₛ binary_union (hℳ) :
     · exact ⟨b, (hPair b).mpr (Or.inr rfl), h⟩
   · rintro ⟨member, hMember, hElement⟩
     rcases (hPair member).mp hMember with rfl | rfl
-    · exact Or.inl hElement
-    · exact Or.inr hElement
+    · balance [Or.inl]
+    · balance [Or.inr]
 
 theoremₛ successor (hℳ) :
     successor_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -185,7 +185,7 @@ theoremₛ power_value (hℳ a) :
     (((PureCompletedStage.realizes hℳ).function .powerSet (.cons a .nil) _).mpr rfl)
 
 theoremₛ pair_exists_semantics (𝒩 a b) :
-    (pair_exists (.fvar (.there .here)) (.fvar .here)).satisfies
+    (pair_exists vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔ element = a ∨ element = b := by
   simp only [pair_exists, pair_spec, membership_specification, pair_member_condition,
@@ -193,7 +193,7 @@ theoremₛ pair_exists_semantics (𝒩 a b) :
   rfl
 
 theoremₛ union_exists_semantics (𝒩 a) :
-    (union_exists (.fvar .here)).satisfies
+    (union_exists vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔ ∃ member, Mem 𝒩 member a ∧ Mem 𝒩 element member := by
   simp only [union_exists, union_spec, membership_specification, union_witness_condition,
@@ -201,7 +201,7 @@ theoremₛ union_exists_semantics (𝒩 a) :
   rfl
 
 theoremₛ union_definition_semantics (𝒩 a) :
-    (union_definition_instance (.fvar .here)).satisfies
+    (union_definition_instance vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element (𝒩.funcInterp .union (.cons a .nil)) ↔
         ∃ member, Mem 𝒩 member a ∧ Mem 𝒩 element member := by
@@ -210,7 +210,7 @@ theoremₛ union_definition_semantics (𝒩 a) :
   rfl
 
 theoremₛ power_exists_semantics (𝒩 a) :
-    (power_set_exists (.fvar .here)).satisfies
+    (power_set_exists vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔
         𝒩.relInterp .subset (.cons element (.cons a .nil)) := by
@@ -219,7 +219,7 @@ theoremₛ power_exists_semantics (𝒩 a) :
   rfl
 
 theoremₛ power_definition_semantics (𝒩 a) :
-    (power_set_definition_instance (.fvar .here)).satisfies
+    (power_set_definition_instance vₘ[.here]).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element (𝒩.funcInterp .powerSet (.cons a .nil)) ↔
         𝒩.relInterp .subset (.cons element (.cons a .nil)) := by

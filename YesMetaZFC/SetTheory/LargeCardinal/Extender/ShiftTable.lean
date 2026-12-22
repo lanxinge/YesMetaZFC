@@ -34,11 +34,11 @@ theoremₛ Ew_true_d.table_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     ∃ n a P T, M.mem n ω ∧ Co_inj0_d n ζ a ∧ M.mem P X ∧ Eg_hit_d F a P ∧ M.mem T X ∧
       ∃ f : Fin l → M.Domain, (∀ i, Ew_covers_d (ps i) a ∧ Ew_rep_d d ζ X (ps i) n a (f i)) ∧
         Ew_table_d T P f φ := by
-  have src := ja_generated_source_l Z hw ob lx dx
+  haveₛ src := ja_generated_source_l via []
   obtain_dep ⟨m,b,U,Q,mw,key,bu,qu,all⟩ := yes
-  obtain_dep ⟨n,a,nw,tag,ba,cov⟩ := ew_joint_l Z hw ps nodes mw key
+  obtain_dep ⟨n,a,nw,tag,ba,cov⟩ := fillₛ ew_joint_l via []
   obtain_dep ⟨V,av⟩ := base.measures.total n a nw tag.1
-  obtain_dep ⟨P,pv,hit⟩ := Ew_forces_d.pull_l Z base mw nw key tag ba bu av qu all
+  obtain_dep ⟨P,pv,hit⟩ := fillₛ Ew_forces_d.pull_l via []
   obtain_dep ⟨f,rep⟩ := Classical.axiomOfChoice fun i => (nodes i).represent_l Z hw src dx nw tag (cov i)
   obtain_dep ⟨D,_,sp⟩ := src.space n nw
   obtain_dep ⟨B,bx,tb,_⟩ := ja_transitive_enclosure_l Z lx dx
@@ -56,7 +56,7 @@ theoremₛ Ew_true_d.table_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
   exact ⟨v,vt,fun i => (val i).2,hit e fe t ct tp _ fun i => (rep i).2.2 e fe t ct _ (val i).2⟩
 
 theoremₛ Ew_table_d.image_l (map : Ra_delta_map_d k X Y π)
-    (tt : Rd_entry_d T T' π) (pp : Rd_entry_d P P' π) {f g : Fin l → M.Domain}
+    (tt : Rd_entry_d T T' π) (pp : Rd_entry_d P P' π) {f g}
     (fg : ∀ i, Rd_entry_d (f i) (g i) π) (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (tab : Ew_table_d T P f φ) : Ew_table_d T' P' g φ := by
   obtain ⟨ψ,read⟩ := rv_function_eval_l Z.1 φ.weaken (hd.bind_l (fun i => .bound i.succ))

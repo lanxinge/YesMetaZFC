@@ -25,9 +25,9 @@ theoremₛ rd_insert_enclosed_l (hKP : M.Models KP) {C F p G} (hC : Rd_closed_d 
     (hF : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem F T)
     (hp : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem p T) (hg) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem G T := by
-  obtainₛ P, hP := ⟪{p, p}⟫
+  letₛ P := ⟪{p, p}⟫
   have hPe := rd_fun_enclosed_l hKP hC hp hp hp (k := .pair) hP
-  obtainₛ Z, hZ := ⟪{F, P}⟫
+  letₛ Z := ⟪{F, P}⟫
   have hZe := rd_fun_enclosed_l hKP hC hF hPe hF (k := .pair) hZ
   apply rd_fun_enclosed_l hKP hC hZe hZe hZe (k := .union)
   intro x; apply (hg x).trans
@@ -45,15 +45,15 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
     (hTC : M.mem T C) (hop : Si_cert_d C φ ρ F y) : Si_cert_d C (rc_value_s φ) ρ A y := by
   have hA : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem A B := ⟨T, hTC, h.trans, h.domain⟩
   have hF : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem F B := ⟨T, hTC, h.trans, h.graph⟩
-  obtain ⟨p, hp⟩ := (kp_pair_l hKP).total A y
+  obtainₛ p from (kp_pair_l hKP).total A y
   have hP := rd_fun_enclosed_l hKP hC hA hop.enclosed_l hA (rd_opair_value_l hKP.1 hp)
   have hpC : M.mem p C := hP.elim fun B h => hc B h.1 p h.2.2
   obtain_dep ⟨G, _, hg⟩ := rd_insert_closed_l hKP hC (hc T hTC F h.graph) hpC
-  have hG := rd_insert_enclosed_l hKP hC hF hP hg
+  haveₛ hG := rd_insert_enclosed_l via []
   obtain_dep ⟨S, hSC, hs⟩ := rd_insert_closed_l hKP hC (hc T hTC A h.domain) (hc T hTC A h.domain)
   have st : M.TransitiveSet S := fun a ha b hb => (hs b).mpr (Or.inl (((hs a).mp ha).elim
     (fun ha => h.hereditary a ha b hb) (fun he => he ▸ hb)))
-  have hS := rd_transitive_enclosed_l hKP hC hSC st
+  haveₛ hS := rd_transitive_enclosed_l via []
   obtain_dep ⟨W, hWC, hwt, hyW, hw⟩ := hop
   obtain_dep ⟨B, hBC, hb, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [T, W] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -66,7 +66,7 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
     · intro q hq
       rcases (hg q).mp hq with hq | rfl
       · obtain_dep ⟨a, ha, z, hz, hq⟩ := h.function.1 q hq
-        exact ⟨a, (hs a).mpr (Or.inl ha), z, tb z hz, hq⟩
+        balance via []
       · exact ⟨A, (hs A).mpr (Or.inr rfl), y, hyB, hp⟩
     · intro a ha
       rcases (hs a).mp ha with ha | he
@@ -77,11 +77,11 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
       · balance [h.function.2.2, (h.function.bound_l hz).1, (h.function.bound_l hz).2, (h.function.bound_l hv).2]
       · exact (KP.mem_irrefl_d hKP A (hv.1 ▸ (h.function.bound_l hz).1)).elim
       · exact (KP.mem_irrefl_d hKP A (hz.1 ▸ (h.function.bound_l hv).1)).elim
-      · exact hz.2.trans hv.2.symm
+      · balance [hz.2.trans]
   obtain_dep ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
     intro a ha z haz
     rcases (hs a).mp ha with ha | he
-    · have hazF : Rd_entry_d a z F := by chaseₛ [h]
+    · chaseₛ [h] as hazF : Rd_entry_d a z F
       obtain_dep ⟨R, hRT, hr, hrφ⟩ := h.step a ha
       obtain_dep ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
       have old := res0_restriction_l hKP h.function hr
@@ -95,6 +95,6 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
       subst z
       refine_pack ⟨F, tb F h.graph, W, hL W (by simp), ⟨(fn0_function_l hKP h.function).1.1, fun b v => ?_⟩, hw⟩
       chaseₛ [h])
-  exact hd.in_value_l hKP.1 hDC ((hs A).mpr (Or.inr rfl)) ((entry A y).mpr (Or.inr ⟨rfl, rfl⟩))
+  balance [hd.in_value_l]
 
 end YesMetaZFC.SetTheory.InnerModel

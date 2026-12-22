@@ -92,7 +92,7 @@ theoremₛ ordinal_l :
   case total =>
     intro b bb
     obtain ⟨bt,edge⟩ := (cut b).mp bb
-    exact h.id_onto_l Z m q ve mv fx fn id vt bt edge
+    balance [h.id_onto_l]
   case unique =>
     rintro b _ i j ⟨hi,ib⟩ ⟨hj,jb⟩
     have irr : ¬ Rd_entry_d b b S := fun e => KP.mem_irrefl_d k i ((ord hi hi ib ib).mp e)
@@ -114,7 +114,7 @@ theoremₛ ordinal_l :
     exact (q.equal (x := x) (y := x) ((read _ _).mp bi).2.2 ((read _ _).mp di).2.2).mpr
       ((m.ext_iff_l Z x x).mpr fun _ => Iff.rfl)
   · intro b _ d _ i hi j hj bi dj
-    exact ord hi hj ((read b i).mp bi).2.2 ((read d j).mp dj).2.2
+    balance [ord]
 
 end Dj_gap_principal_d
 end YesMetaZFC.SetTheory.InnerModel

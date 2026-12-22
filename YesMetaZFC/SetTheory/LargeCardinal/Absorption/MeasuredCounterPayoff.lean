@@ -19,7 +19,7 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
     w,A₁,μ,o₁,ξ,p,Q,G,wΩ,px,binary,fn,zero,initial,K',o',empty',first',image,
     T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,z,test,γ,ℓ,height,limOrd,γℓ,
     y,yi,ey,eyp,seed,finite,data,number,no,i,p₀,F,r,s,v,izero,ip,ps,vr,
-    ev₀,ev₁,_,ev₃,ev₄,ev₅,ev₆,C,V',W',finish⟩ := nm_counterexample_run_l hZFC hw seq' bound' meas bad
+    ev₀,ev₁,_,ev₃,ev₄,ev₅,ev₆,C,V',W',finish⟩ := fillₛ nm_counterexample_run_l via [seq']
   have eo : o' = o := Z.1.eq_of_empty_l empty' empty
   have imageK : Rd_entry_d ξ.val K j := by chaseₛ
   obtain_dep ⟨H,R₁,R₂,c,N,R,J,σ,A₀,Q₀,G₀,H₀,η,_,_,lim,_,_,ret,rootLeg,
@@ -111,7 +111,7 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
   have genτ : Gset_d (τ.bound 2).val (τ.bound 3).val (τ.bound 2).val N₂ H₀ :=
     (congrArg Subtype.val eq).symm ▸ (congrArg Subtype.val eg).symm ▸ eq₂.symm ▸ eg₂.symm ▸ gen₂
   exact nm_payoff_close_l hZFC (H₀ := H₀) hw test.transitive
-    (fun t => test.map.1.1.input_mem_of_pairMember (yi t)) ey height γℓ high limOrd.1
+    (fun t => by chaseₛ [test.map.1.1]) ey height γℓ high limOrd.1
     seed finite data number no mN₂ tN₂ cert₂ τ ((congrArg Subtype.val ew).trans ew₂) ep
     clock₂ safe fτ prodτ name binary₂ zero₂ first₂ genτ
     (fun t => by rw [ew, ea, eg]; exact same t)

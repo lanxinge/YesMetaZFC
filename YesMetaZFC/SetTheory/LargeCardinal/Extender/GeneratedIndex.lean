@@ -44,13 +44,13 @@ theoremₛ Eg_hull_d.index_l :
       Ra_agree_d χ W Y ∧ M.MemberSubset W E ∧ ∀ x, M.mem x W ↔ Ra_hered_d χ E x := by
   have base := ja_generated_source_l Z hw lim.1 lx crit.source
   have co := span.cofinal_l Z hw base emb crit.image
-  have cy := span.cardinal_l Z hw base emb crit ty high ol cl bound
-  have cd := bound.below_l Z hw base emb crit cl
+  haveₛ cy := span.cardinal_l via []
+  haveₛ cd := bound.below_l via []
   have dx := crit.card_l Z emb lim.1 lx (fun _ h => h) crit.source
   have big := emb.card_l Z base.transitive co crit.image dx
   obtain_dep ⟨_,D,E,B,ld,hd,de,he,_,⟨η,oy,ly⟩,fin,le⟩ :=
     crit.critical_level_l Z hw emb ty co lim.1 lx
-  have ay := emb.acceptable_l Z fin co lim lx oy ly acc
+  haveₛ ay := emb.acceptable_l via []
   obtain_dep ⟨θ,W,ct,td,card,small,lt,lw,ht,agree,we,read⟩ :=
     big.hereditary_cut_l Z hw (high.limit_l cy.2.1 dc) oy ly ay cd le
       (ty E (emb.inject.1.output_mem_of_pairMember de))

@@ -25,12 +25,12 @@ variable (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   (cr : Dj_core_d k ω R) (rel : M.IsSetRelationOn I R i)
 include hw inf lift gap cr rel
 
-def Dj_level_lift_d (l : M.Models KP) (R η X j : M.Domain) : Prop :=
+defₛ Dj_level_lift_d (l : M.Models KP) (R η X j : M.Domain) : Prop :=
   ∃ U g, Ra_level_d R U ∧ Spred_s1_emb_d (kp_pair_l l) X R U R g ∧ Ra_cofinal_d U g ∧
     ∀ x, M.mem x η → ∀ y, Rd_entry_d x y j ↔ Rd_entry_d x y g
 
 /-- 同一结构码上，低有限幂的 Σ₁ 表全部可搬运，但已有一个一元定义超出这部分表。 -/
-def Dj_gap_tables_d (l : M.Models KP) (ω i R η L X Y : M.Domain) : Prop :=
+defₛ Dj_gap_tables_d (l) (ω i R η L X Y : M.Domain) : Prop :=
   ∃ c S ρ p, Spred_d (kp_pair_l l) c X R S ∧ Ra_p1_d l ω c X ρ p ∧ M.MemberSubset η ρ ∧
   (∃ u W, M.mem i u ∧ M.mem ω u ∧ M.mem u η ∧ M.IsLimitOrdinal u ∧ M.mem W Y ∧
     M.MemberSubset W u ∧ ¬ M.mem W L ∧ ¬ M.mem W X ∧
@@ -67,7 +67,7 @@ private theoremₛ Dj_lift_d.gap_image_l {r D E} (res : M.IsRestrictionOf I r j 
     (fun x xi => fix x (lift.limit.1.transitive i gap.support x xi)) rel
   subst P
   obtain ⟨target,emb⟩ := map.level_l Z rp m.ordinal m.level iso.transitive co hw
-  exact ⟨U,g,target,emb,co,agree⟩
+  balance via []
 
 omit inf cr in
 /-- 两条链已排除下降反证。常值像的坍塌给出真正的共尾 Σ₁ 提升。 -/
@@ -75,9 +75,9 @@ theoremₛ Dj_lift_d.predicate_lift_l (wm : M.mem ω μ) (reg : M.IsRegularCardi
     (prep : Dj_prepared_d k ω μ B j) : Dj_level_lift_d k R η X j := by
   obtain_dep ⟨r,res,m⟩ := gap.restrict_l Z hw lift.toLr_map_d
   obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η X X r
-  have wf := prep.well_founded_l C hw wm reg lift.toLr_map_d lift.image gap.fixed gap.move
-    gap.source gap.gap res (ja_step_spec_l K gap.gap.step).2.1 raw
-  exact lift.gap_image_l C hw gap rel res m raw wf
+  haveₛ wf := prep.well_founded_l via
+    [lift.toLr_map_d, lift.image, gap.fixed, gap.move, gap.source, gap.gap, (ja_step_spec_l K gap.gap.step).2.1]
+  balance [lift.gap_image_l]
 
 /-- 若原始代表关系良基，取商、坍塌、恢复目标层并反推出 j[η] 的小覆盖。 -/
 theoremₛ Dj_lift_d.gap_descent_l {u s p} (ue : M.mem u η) (us : M.SuccessorOf s u)
@@ -90,7 +90,7 @@ theoremₛ Dj_lift_d.gap_descent_l {u s p} (ue : M.mem u η) (us : M.SuccessorOf
     intro none
     exact bad (wf_of_no_desc_l Z (ZFC.dc_l I C hw) fun f fn desc => none ⟨r,D,E,f,res,raw,fn,desc⟩)
   intro wf
-  obtain_dep ⟨U,g,target,emb,_,agree⟩ := lift.gap_image_l C hw gap rel res m raw wf
+  obtain_dep ⟨U,g,target,emb,_,agree⟩ := fillₛ lift.gap_image_l via []
   exact lift.large ((lift.small u ue).generated_l C hw inf lift.height ue us cr
     m.ordinal m.level gen target emb agree)
 
@@ -106,7 +106,7 @@ theoremₛ Dj_lift_d.gap_alternative_l :
   have ie := lift.height.transitive κ lift.above i gap.support
   obtain_dep ⟨c,S,ρ,p,hs,hp,cases'⟩ := gap.gap.projection_l Z hw gap.source gap.height ie rel
   rcases cases' with ⟨_,u,s,_,_,_,_,_,ue,_,us,_,_,_,gen,_⟩ | high
-  · obtain_dep ⟨r,D,E,w,res,raw,fn,desc⟩ := lift.gap_descent_l C hw inf gap cr rel ue us gen
+  · obtain_dep ⟨r,D,E,w,res,raw,fn,desc⟩ := fillₛ lift.gap_descent_l via []
     obtain_dep ⟨O,pts,small⟩ := raw.points_l Z hw fn
     have bad := dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩
     have j₀ := lift.toLr_map_d
@@ -126,13 +126,12 @@ theoremₛ Dj_lift_d.gap_alternative_l :
 
 /-- 预留的早期壳排除了下降链，故第一投影至少为 η。
 在首个遗漏的宏后继中，另可取得超出正 Σ₁ 截面的新一元定义。 -/
-theoremₛ Dj_lift_d.predicate_tables_l (wm : M.mem ω μ) (reg : M.IsRegularCardinal I μ)
-    (prep : Dj_prepared_d k ω μ B j) : Dj_gap_tables_d k ω i R η L X Y := by
-  rcases lift.gap_alternative_l C hw inf gap cr rel with low | high
+theoremₛ Dj_lift_d.predicate_tables_l (wm reg prep) : Dj_gap_tables_d k ω i R η L X Y := by
+  rcases (fillₛ lift.gap_alternative_l via []) with low | high
   · obtain_dep ⟨r,w,O,res,chain,_⟩ := low
     obtain_dep ⟨D,E,raw,fn,desc,_⟩ := dj_gap_bad_iff_l.mp chain
-    have wf := prep.well_founded_l C hw wm reg lift.toLr_map_d lift.image gap.fixed gap.move
-      gap.source gap.gap res (ja_step_spec_l K gap.gap.step).2.1 raw
+    haveₛ wf := prep.well_founded_l via
+      [lift.toLr_map_d, lift.image, gap.fixed, gap.move, gap.source, gap.gap, (ja_step_spec_l K gap.gap.step).2.1]
     exact (wf_no_desc_l Z hw wf fn desc).elim
   · -- 对给定的内部公式逐次取表，避免引入一张全真值表。
     obtain_dep ⟨c,S,ρ,p,hs,hp,er,_⟩ := high
@@ -160,7 +159,7 @@ theoremₛ Dj_lift_d.predicate_tables_l (wm : M.mem ω μ) (reg : M.IsRegularCar
     exact ⟨T,keep dl (fun _ h => h) (.inr ⟨c,S,ρ,hs,hp.1,er,defT⟩),read⟩
 
 /-- 纸面的 n=m+1>1 情形。内部下标从零起算，保留前一级的真实操作与求值表。 -/
-def Dj_high_test_d (l : M.Models KP) (ω i R η L X : M.Domain) : Prop :=
+defₛ Dj_high_test_d (l) (ω i R η L X : M.Domain) : Prop :=
   ∃ c E γ O n G H m S T, Spred_d (kp_pair_l l) c X R E ∧ M.IsOrdinal γ ∧
     Ra_order_value_d R γ X O ∧ Ra_degree_d l ω R X O η L n G H ∧
     M.SuccessorOf n m ∧ Ra_grade_d l ω R X O m S T ∧ Ra_jump_d l X O T G ∧

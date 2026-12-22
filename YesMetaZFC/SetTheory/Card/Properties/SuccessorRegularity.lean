@@ -20,10 +20,10 @@ theoremₛ hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega �
   have hZF := models_zf_l hZFC
   have hw := ZF.omega_cardinal_l I hZF hω
   have hk := hκ.isCardinal hZF I
-  obtainₛ J, hJ := ⟪idₛ(μ)⟫ using I
+  letₛ J := ⟪idₛ(μ)⟫ using I
   have hμκ := (hκ.2 μ hμ.1.1).mpr ⟨J, hJ.1⟩
-  obtainₛ K, hK := ⟪μ ↪ κ⟫ using I via (hk.1.transitive.memberSubset hμκ)
-  obtain ⟨W, hW⟩ := hμ.2
+  letₛ K := ⟪μ ↪ κ⟫ using I via (hk.1.transitive.memberSubset hμκ)
+  obtainₛ W from hμ.2
   have hlim := ZF.infiniteCardinal_isLimitOrdinal hZF I hω hw
     ⟨hk, ZF.exists_compositionInjection hZF I hW hK⟩
   refine ⟨hk, hlim.hasCofinalOrdinalSequence_self hZF I, fun δ ⟨F, hF⟩ => ?_⟩
@@ -36,15 +36,15 @@ theoremₛ hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega �
     obtain_dep ⟨A, hA, hU⟩ := hF.isLimit.2.2
     have hf := hF.isSetFunctionFromTo
     have hfA : M.IsSetFunctionFromTo I F δ A := ⟨hf.1, hf.2.1, fun i hi => by
-      obtain_dep ⟨α, _, hiα⟩ := hf.2.2 i hi
+      chaseₛ [hf] at i as ⟨α, _, hiα⟩
       exact ⟨α, (hA α).mpr ⟨i, hiα⟩, hiα⟩⟩
     have hAμ := ZF.ordinal_image_bound_l I hZF hμ.1.1 ((hκ.2 δ hδ).mp hδκ) hfA
-      (fun α hα => (hA α).mp hα |>.elim fun i hi => ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
-    obtainₛ P, hP := ⟪μ × μ⟫ using I
-    obtain ⟨G, hG⟩ := union_bound_l I hZFC hAμ hU (fun α hα => by
-      obtain ⟨i, hi⟩ := (hA α).mp hα
+      (fun α hα => (hA α).mp hα |>.elim fun i hi => ⟨i, by chaseₛ, hi⟩)
+    letₛ P := ⟪μ × μ⟫ using I
+    obtainₛ G from union_bound_l I hZFC hAμ hU (fun α hα => by
+      obtainₛ i from (hA α).mp hα
       balance [Iff.mp, hκ.2, hk.1.mem, hf.output_mem_of_pairMember]) hP
-    obtain ⟨H, hH⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
+    obtainₛ H from ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hμ.1, J, hJ⟩ hP (ZF.infiniteCardinal_selfMultiplication hZF I hω hw hμ)
     balance [ZF.exists_compositionInjection]
 

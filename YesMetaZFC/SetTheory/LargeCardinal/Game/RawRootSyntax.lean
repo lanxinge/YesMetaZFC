@@ -43,7 +43,7 @@ end
 
 @[simp] theoremₛ tg_root_slice_closed_l {d} (p : Fin 12 → Term d)
     (hp : ∀ i, (p i).freeSupport = []) : (tg_root_slice_m p).FreeClosed := by
-  simp -implicitDefEqProofs [hp]
+  closedₛ [hp]
 
 theoremₛ tg_root_slice_sat_l (I : kpair_convention_l.Interpretation M) (hE)
     .. (ρ p) :
@@ -53,8 +53,7 @@ theoremₛ tg_root_slice_sat_l (I : kpair_convention_l.Interpretation M) (hE)
         ((p 9).eval ρ) ((p 10).eval ρ) ((p 11).eval ρ) := by
   rw [tg_root_slice_read_l I hE]
   unfold Tg_root_slice_native_d
-  have row (a : M.Domain) : Surface.sp_cons a (Fin.elim0 : Fin 0 → M.Domain) = fun _ => a :=
-    funext (Fin.cases rfl (fun i => i.elim0))
+  have row (a : M.Domain) : Surface.sp_cons a (Fin.elim0 : Fin 0 → M.Domain) = fun _ => a := by rowₛ
   simp only [row]
   exact ⟨fun ⟨⟨a,b⟩,c,d,e,f,g,h⟩ => ⟨a,b,c,d,e,f,g,h⟩,
     fun h => ⟨⟨h.context,h.rank⟩,h.limit,h.injection,h.image,h.predecessors,h.endpoint,h.root⟩⟩
@@ -74,7 +73,7 @@ set_predicate Tg_raw_saved_base_native_d / tg_raw_saved_base_m (p:12) in M using
 end
 
 @[simp] theoremₛ tg_raw_saved_base_closed_l .. (p hp) : (tg_raw_saved_base_m p).FreeClosed := by
-  simp -implicitDefEqProofs [tg_raw_saved_base_m,Definitional.Formula.FreeClosed,hp]
+  closedₛ [tg_raw_saved_base_m, hp]
 
 theoremₛ tg_raw_saved_base_sat_l (I hE)
     .. (ρ p) :
@@ -103,7 +102,7 @@ end
 @[simp] theoremₛ tg_raw_cofinal_closed_l {d} (w X R L : Term d)
     (hw : w.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hL : L.freeSupport = []) :
     (tg_raw_cofinal_m w X R L).FreeClosed := by
-  simp -implicitDefEqProofs [hw, hX, hR, hL]
+  closedₛ [hw, hX, hR, hL]
 
 theoremₛ tg_raw_cofinal_sat_l (I hE)
     .. (ρ w X R L) :
@@ -112,6 +111,6 @@ theoremₛ tg_raw_cofinal_sat_l (I hE)
   simp only [tg_raw_cofinal_read_l I hE, Tg_raw_cofinal_native_d, Tg_raw_cofinal_d]
   refine exists_congr (fun ν => and_congr_right (fun _ => ?_))
   apply iff_of_eq; congr 1
-  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

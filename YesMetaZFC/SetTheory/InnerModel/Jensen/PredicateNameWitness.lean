@@ -32,10 +32,9 @@ private theoremₛ rnm_index_l (tr : M.TransitiveSet X) :
         KPair_d M (η.bound 0).val i y ∧ Rd_entry_d w i (η.bound 2).val ∧
           Rnm_value_d k X B (η.bound 1).val w y := by
   obtain ⟨φ,pr,hc,read⟩ := rnm_value_formula_l Z hs tr
-  let g : Formula 1 6 := .conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-    (rd_entry0_m .newest (.bound 2) (.bound 5))
+  let g : Formula 1 6 := set! (x y z p _ R) ⟪⌜kpair0_m⌝ₚ(p, z, y) ∧ ⌜rd_entry0_m⌝ₚ(x, z, R)⟫
   have dg : g.IsDelta0 := .conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)
-  have cg : g.FreeClosed := by constructor <;> simp -implicitDefEqProofs
+  have cg : g.FreeClosed := by constructor <;> closedₛ
   let arg : Fin 3 → Term 6 := fun j => .bound (([0,1,4] : List (Fin 6)).get j)
   obtain ⟨ψ,hψ,cψ,test⟩ := pr_s1_guard_l (.pure dg) (pr_base_closed_l g cg) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr hc)
@@ -66,7 +65,7 @@ theoremₛ rnm_packets_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_valu
         ∃ w, M.mem w X ∧ Rd_entry_d w i f ∧ Rnm_value_d k X B p w y) := by
   have tr := ja_value_trans_l K lx
   obtain ⟨ψ,hψ,cψ,read⟩ := rnm_index_l Z hs tr
-  let η : Env N₀ 2 := ⟨Fin.cases ⟨p,px⟩ (fun _ => ⟨f,fx⟩),fun _ => ⟨p,px⟩⟩
+  let η := envₛ[N₀ | p, f]
   obtain_dep ⟨a,n,F,r,j,b,s,ha,jw,bw,fn,test⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) px hψ cψ η (fun j => (η.bound j).property)
   have sx := rd_finite_seq_mem_l Z hw cl.1 px bw fn
@@ -81,7 +80,7 @@ theoremₛ rnm_packets_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_valu
     obtain rfl := I.unique pair tag
     obtain_dep ⟨_,_,_,_,w,wx,other,wi,val⟩ := sat.mp ⟨t,tx,v,code,vh⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag other
-    exact ⟨w,wx,wi,val⟩
+    balance via []
   · rintro ⟨w,wx,wi,val⟩
     obtain_dep ⟨t,tx,v,code,vh⟩ := sat.mpr ⟨i,ix,y,yx,w,wx,tag,wi,val⟩
     exact ⟨v,cl.1 .opair q t q qx tx qx v (rd_opair_value_l Z.1 code),vh,q,qx,t,tx,code,tag⟩

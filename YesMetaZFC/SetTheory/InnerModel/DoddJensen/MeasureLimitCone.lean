@@ -62,14 +62,13 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
   have stage i c X W (ic : Rd_entry_d i c Q) (sm : Smdl_d I c X W) :
       ∃ f, It_project_d r i f ∧ M.IsSetInjectionFromTo I f X Y ∧
         ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y := by
-    obtain_dep ⟨f, inj, graph⟩ := dj_lim_project_l Z sys lim iso hq ic sm
+    obtain_dep ⟨f, inj, graph⟩ := fillₛ dj_lim_project_l via []
     refine ⟨f, ⟨inj.1.1.1, fun x y => (graph x y).trans ?_⟩, inj, graph⟩
     refine ⟨fun hx => (rep i x y).mp hx.2, fun denote => ⟨?_, (rep i x y).mpr denote⟩⟩
     obtain_dep ⟨u, ux, uy⟩ := denote
     exact (ep_at_read_l hq ic sm.1).mp (sys.tags.at_l ((rread u y).mp uy).1 ux)
   have total i (hi : M.mem i α) : ∃ f, It_project_d r i f := by
-    obtain_dep ⟨c, X, W, ic, sm⟩ := model i hi
-    balance via [stage i c X W ic sm]
+    balance [via] via [model i hi]
   obtain_dep ⟨P, pf, pd, ps⟩ := it_projects_l Z total
   have read i f c X W (fi : Rd_entry_d i f P) (ic : Rd_entry_d i c Q) (sm : Smdl_d I c X W) :
       M.IsSetInjectionFromTo I f X Y ∧ (∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y) := by
@@ -81,10 +80,10 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
     obtain_dep ⟨c, X, W, ic, sx⟩ := model i hi
     obtain_dep ⟨d, X', W', jd, sy⟩ := model j hj
     obtain ⟨hu, spec⟩ := read i u c X W iu ic sx
-    obtain ⟨hv, next⟩ := read j v d X' W' jv jd sy
-    have inj := (h.relation i j f c X W d X' W' hf ic jd sx sy).1
-    obtain_dep ⟨z', _, xz'⟩ := hu.1.2.2 x (inj.1.input_mem_of_pairMember xy)
-    have hy := inj.1.output_mem_of_pairMember xy
+    obtain ⟨hv, next⟩ := fillₛ read via [sy]
+    have inj := (fillₛ h.relation via []).1
+    chaseₛ [hu] at x as ⟨z', _, xz'⟩
+    chaseₛ as hy : M.mem y X'
     have lift := dj_lim_rep_comp_l k sys lim hj hf xy ⟨d, X', W', jd, sy.1, hy⟩ ((spec x z').mp xz').2
     have eq := hv.1.1.2 y z' z ((next y z').mpr ⟨hy, lift⟩) yz
     exact eq ▸ xz'
@@ -96,7 +95,7 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
     exact ⟨i, f, x, fi, (((ps i f).mp fi).2.2 x y).mpr ((rep i x y).mp ⟨u, b, ux, ub, by'⟩)⟩
   · intro i f fi
     have pr := ((ps i f).mp fi).2
-    exact ⟨pr.1, fun x y => (pr.2 x y).trans (rep i x y).symm⟩
+    balance [pr.1, pr.2]
 
 theoremₛ dj_limit_realize_l (Z) {α L Q G A p H R q C S E c}
     (h sys lim)

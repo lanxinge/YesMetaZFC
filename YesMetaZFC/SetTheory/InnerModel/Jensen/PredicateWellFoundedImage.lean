@@ -44,8 +44,7 @@ theoremₛ Ra_delta_map_d.well_founded_l (tr : M.TransitiveSet V) (ne : Nonempty
 theoremₛ Ra_power_cut_d.well_founded_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     (lb : M.IsLimitOrdinal b) (lv : Ja_value_d A b V) (ht : Ra_height_d b V)
     (db : M.mem d b) (num : Ra_local_size_d d b V) (cut : Ra_power_cut_d A b V d β X)
-    (vx : M.mem V X) (map : Ra_delta_map_d k V W j)
-    (de : Rd_entry_d D E j) (rs : Rd_entry_d R S j) (wf : Wf_rel_d D R) : Wf_rel_d E S := by
+    (vx : M.mem V X) (map de rs wf) : Wf_rel_d E S := by
   have ne : Nonempty {x // M.mem x V} := ⟨⟨d,((ht d).mp db).1⟩⟩
   have l := ZFCMinus.models_kp_l (cut.model_l Z hw ld lb lv ht db num vx ne)
   exact map.well_founded_l Z (ja_value_trans_l K lv) ne l

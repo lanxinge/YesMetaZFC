@@ -62,14 +62,13 @@ private theoremₛ co_succ_count_inside_l {c E L ω X Y κ j H R e}
     (wE : M.mem ω E) (xE : M.mem X E) (yE : M.mem Y E) (kE : M.mem κ E) (jE : M.mem j E)
     (eE : M.mem e E) (size : M.IsSetInjectionFromTo I e X ω) (step : Co_succ_graph0_d X R Y κ H j) :
     ∃ f, M.mem f E ∧ M.IsSetInjectionFromTo I f Y ω := by
-  obtain_dep ⟨P,hP⟩ := rd_fun_exists_l K₀ .prod X Y Y
+  obtainₛ P from rd_fun_exists_l K₀ .prod X Y Y
   have pE := il_kp_rudimentary_l Z src tr K .prod X Y Y xE yE yE P hP
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ co_succ_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ set! (p X Y κ j) ⟪⌜co_succ_count0_m⌝ₚ(p, X, Y, κ, j)⟫
     delta0 := deltaₛ co_succ_count0_delta_l .. }
   let ρ : Env M 4 := ⟨fun i => [X,Y,κ,j].get i,fun _ => X⟩
-  obtain_dep ⟨D,dE,cut⟩ := il_delta_separate_l Z src tr K φ ρ
-    (Fin.cases xE (Fin.cases yE (Fin.cases kE (Fin.cases jE (fun i => Fin.elim0 i))))) pE
+  obtain_dep ⟨D,dE,cut⟩ := il_delta_separate_l Z src tr K φ ρ (by rowₛ) pE
   have pair p : M.mem p D ↔ Co_succ_count0_d p X Y κ j := by
     have sat : φ.toUnarySchema.denote ρ p ↔ Co_succ_count0_d p X Y κ j := readₛ co_succ_count0_sat_l Z.1 ..
     exact (cut p).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
@@ -89,7 +88,7 @@ private theoremₛ co_succ_count_inside_l {c E L ω X Y κ j H R e}
   have fz := (read f z).mp fz
   have eq v (fv : Co_succ_eval0_d X Y κ j f v) :=
     (step.2.2.2.1 f fy.1.1 f fv.1.1 y fy.2.1 v fv.2.1 fy fv).1
-  exact (eq z fz).mpr ((eq y fy).mp rfl)
+  balance [eq]
 
 /-- 极限计数使用同一模型内收集的旧计数图。先逐阶段选图，再把阶段编号与行内编号配对。 -/
 theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
@@ -107,33 +106,31 @@ theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
     (prior : ∀ k a X S, M.mem k i → Rd_entry_d k a N → Smdl_d I a X S →
       ∃ f, M.mem f E ∧ M.IsSetInjectionFromTo I f X ω) :
     ∃ f, M.mem f E ∧ M.IsSetInjectionFromTo I f Y ν := by
-  have close := il_kp_rudimentary_l Z src tr K
+  haveₛ close := il_kp_rudimentary_l via []
   have charts {k a X S} (kα : M.mem k α) (ka : Rd_entry_d k a N) (old : Smdl_d I a X S) :
       M.mem X B ∧ M.mem S B ∧ M.MemberSubset X B := by
     obtain_dep ⟨D,dB,V,vB,m,sub⟩ := members k kα a (nBound.bound_l ka).2 ka
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old ((co_member0_iff_l K₀).mp m).2.1
     exact ⟨dB,vB,sub⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ co_row_inj0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (e i B N ω) ⟪⌜co_row_inj0_m⌝ₚ(B, N, ω, i, e)⟫
     delta0 := deltaₛ co_row_inj0_delta_l .. }
   let ρ : Env M 3 := ⟨fun j => [B,N,ω].get j,fun _ => B⟩
   have sat k e : φ.toBinarySchema.denote ρ k e ↔ Co_row_inj0_d B N ω k e := readₛ co_row_inj0_sat_l Z.1 ..
-  obtain_dep ⟨V,VE,hs⟩ := il_delta_collect_l Z src tr K φ ρ
-    (Fin.cases bE (Fin.cases nE (Fin.cases wE (fun x => Fin.elim0 x)))) iE (by
+  obtain_dep ⟨V,VE,hs⟩ := il_delta_collect_l Z src tr K φ ρ (by rowₛ) iE (by
     intro k ki
     have h := diag.order.ordinal.transitive i iα k ki
     obtain_dep ⟨a,X,S,ka,sm⟩ := diag.model_l Z h
     obtain_dep ⟨xB,sB,_⟩ := charts h ka sm
     obtain_dep ⟨e,eE,count⟩ := prior k a X S ki ka sm
     exact ⟨e,eE,(sat k e).mpr ⟨a,(nBound.bound_l ka).2,X,xB,S,sB,ka,sm.1,(co_inj0_iff_l K₀).mpr count⟩⟩)
-  obtain_dep ⟨P,hP⟩ := rd_fun_exists_l K₀ .prod i V V
+  obtainₛ P from rd_fun_exists_l K₀ .prod i V V
   have pE := close .prod i V V iE VE VE P hP
   let ψ : Delta0UnarySchema 5 := {
-    code := closedₛ co_row_pick0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ set! (p i V B N ω) ⟪⌜co_row_pick0_m⌝ₚ(p, i, V, B, N, ω)⟫
     delta0 := deltaₛ co_row_pick0_delta_l .. }
   let η : Env M 5 := ⟨fun j => [i,V,B,N,ω].get j,fun _ => B⟩
-  obtain_dep ⟨Q,qE,cut⟩ := il_delta_separate_l Z src tr K ψ η
-    (Fin.cases iE (Fin.cases VE (Fin.cases bE (Fin.cases nE (Fin.cases wE (fun j => Fin.elim0 j)))))) pE
+  obtain_dep ⟨Q,qE,cut⟩ := il_delta_separate_l Z src tr K ψ η (by rowₛ) pE
   have q p : M.mem p Q ↔ Co_row_pick0_d p i V B N ω := by
     have h : ψ.toUnarySchema.denote η p ↔ Co_row_pick0_d p i V B N ω := readₛ co_row_pick0_sat_l Z.1 ..
     exact (cut p).trans ((and_congr_right fun _ => h).trans ⟨And.right,fun t => by
@@ -153,11 +150,10 @@ theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
     subst a'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M h sm.1
     exact (co_inj0_iff_l K₀).mp k₀
-  obtain_dep ⟨A,hA⟩ := rd_fun_exists_l K₀ .prod U Y Y
+  obtainₛ A from rd_fun_exists_l K₀ .prod U Y Y
   have aE := close .prod U Y Y uE yE yE A hA
   let χ : Delta0UnarySchema 9 := {
-    code := closedₛ co_limit_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+    code := closedₛ set! (p Y i ν U B V G g H) ⟪⌜co_limit_count0_m⌝ₚ(p, Y, i, ν, U, B, V, G, g, H)⟫
     delta0 := deltaₛ co_limit_count0_delta_l .. }
   let ξ : Env M 9 := ⟨fun j => [Y,i,ν,U,B,V,G,g,H].get j,fun _ => B⟩
   obtain_dep ⟨F,fE,cut'⟩ := il_delta_separate_l Z src tr K χ ξ
@@ -175,10 +171,10 @@ theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
   · obtain_dep ⟨k,ki,t,x,kt,xy⟩ := lim i d Y R iα ht id dst.1 y yY
     have h := diag.order.ordinal.transitive i iα k ki
     obtain_dep ⟨a,X,S,ka,sm⟩ := diag.model_l Z h
-    have xX := (diag.elementary k i t a X S d Y R kt ka id sm dst.1).1.1.input_mem_of_pairMember xy
-    obtain_dep ⟨e,eV,ke⟩ := hf.2.1 k ki
-    obtain_dep ⟨b,bw,xb⟩ := (read ka sm ke).1.2.2 x xX
-    obtain_dep ⟨a',aw,ka'⟩ := small.1.2.2 k ki
+    have xX := (fillₛ diag.elementary via [dst.1]).1.1.input_mem_of_pairMember xy
+    chaseₛ [hf] at k as ⟨e,eV,ke⟩
+    chaseₛ [(read ka sm ke)] at x as ⟨b,bw,xb⟩
+    chaseₛ [small] at k as ⟨a',aw,ka'⟩
     obtain_dep ⟨n,nn⟩ := (I).total a' b
     obtain_dep ⟨p,tag⟩ := (I).total n y
     have nU := (prod n).mpr ⟨a',aw,b,wν b bw,nn⟩
@@ -199,7 +195,7 @@ theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
     obtain_dep ⟨a',X,S,ka',sm⟩ := diag.model_l Z (diag.order.ordinal.transitive i iα k ki)
     have xx := (read ka' sm ke).2 x x' b xb xb'
     subst x'
-    exact (diag.elementary k i t a' X S d Y R (it_map0_iff_l.mp kt) ka' id sm dst.1).1.1.1.2 x y z xy xz
+    exact (fillₛ diag.elementary via [it_map0_iff_l.mp kt, dst.1]).1.1.1.2 x y z xy xz
 
 /-- 完整历史档案在同一个传递模型内时，任何可数阶段的行都在该模型内可数。 -/
 theoremₛ co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀ R₀ e Θ}

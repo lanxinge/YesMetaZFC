@@ -46,12 +46,12 @@ theoremₛ Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
       exact ⟨w,ws,by balance [run.first]⟩
     · intro j hj ih k succ s hs
-      obtain_dep ⟨r,_,hr⟩ := run.function.2.2 j hj
+      chaseₛ [run.function] at j as ⟨r,_,hr⟩
       obtain_dep ⟨v,vr,d⟩ := ih r hr
       obtain_dep ⟨w,ws,_⟩ := run.state k s hs
       have eq := d.eq hZF.1 succ
-      exact ⟨w,ws,eq ▸ (run.link j k r s v w succ hr hs vr ws).1⟩
-  obtain_dep ⟨w,ws,d⟩ := depths i (run.function.input_mem_of_pairMember hi) r hi
+      exact ⟨w,ws,eq ▸ (fillₛ run.link via []).1⟩
+  obtain_dep ⟨w,ws,d⟩ := depths i (by chaseₛ [run.function]) r hi
   exact rt_tuple_inj_l ws rv ▸ d
 
 /-- 旧壳、保护集及旧表嵌入新阶段，且旧保护范围内的交迹完全相同。 -/
@@ -64,7 +64,7 @@ private set_predicate Cs_keep_d / cs_keep_m (ω v:4 w:4) in M using I :=
 @[simp] private theoremₛ cs_keep_closed_l {n} (ω : Term n) (v w : Fin 4 → Term n)
     (hw : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hz : ∀ i, (w i).freeSupport = []) :
     (cs_keep_m (𝒞 := 𝒞) ω v w).FreeClosed := by
-  simp -implicitDefEqProofs [cs_keep_m,Definitional.Formula.FreeClosed,hw,hv,hz]
+  closedₛ [cs_keep_m, hw, hv, hz]
 
 theoremₛ Cs_run_d.keep_l (hZF) {ω V H F g Q : M.Domain}
     (hω run) {i j r s : M.Domain}
@@ -96,10 +96,10 @@ theoremₛ Cs_run_d.keep_l (hZF) {ω V H F g Q : M.Domain}
       (hs : M.PairMember I b s g) : φ.denote ρ r s := by
     obtain_dep ⟨v,rv,_⟩ := run.state a r hr
     obtain_dep ⟨w,sw,_⟩ := run.state b s hs
-    obtain_dep ⟨d,X,A,t,⟨_,_,append⟩,_⟩ := run.link a b r s v w succ hr hs rv sw
+    obtain_dep ⟨d,X,A,t,⟨_,_,append⟩,_⟩ := fillₛ run.link via []
     exact (sat r s).mpr ⟨v,w,rv,sw,fun x hx => (d x).mpr (Or.inl hx),X,A,t,
       fun _ _ _ _ pair hi hj => Cq_append_d.old_l I (ZF.modelsKP hZF) append hi hj pair⟩
-  obtain_dep ⟨v',w',rv',sw',keep⟩ := (sat r s).mp (ZF.rel_chain_l I hZF φ ρ hω run.function trans step i j r s ij hr hs)
+  obtain_dep ⟨v',w',rv',sw',keep⟩ := (sat r s).mp (fillₛ ZF.rel_chain_l via [run.function, step])
   have ev := rt_tuple_inj_l rv' rv
   have ew := rt_tuple_inj_l sw' sw
   subst v' w'
@@ -114,30 +114,30 @@ theoremₛ Cs_run_d.hit_l (hZF) ..
     ∃ (e n j s t : M.Domain) (u w : Fin 4 → M.Domain), M.mem e ω ∧ Oc_pair_d I i e n ∧
       M.SuccessorOf j n ∧ M.PairMember I n s g ∧ M.PairMember I j t g ∧
       Rt_tuple_d u s ∧ Rt_tuple_d w t ∧ Cs_done_d D (w 1) (w 2) := by
-  have hi := run.function.input_mem_of_pairMember hr
-  have dep := run.depth_l I hZF hω hr rv
+  chaseₛ [run.function] as hi : M.mem i ω
+  haveₛ dep := run.depth_l via []
   obtain_dep ⟨v',rv',state⟩ := run.state i r hr
   have eq := rt_tuple_inj_l rv' rv
   subst v'
   obtain_dep ⟨e,p,he,pair,value⟩ := state.2.2.2.2.2.2.2 i dep D inside
   obtain_dep ⟨n,j,code,succ,hj,ij⟩ := cq_service_l I hZF hω hi he
   have hn := hω.transitive (ZF.modelsKP hZF) j hj n succ.predecessor_mem
-  obtain_dep ⟨s,_,hs⟩ := run.function.2.2 n hn
-  obtain_dep ⟨t,_,ht⟩ := run.function.2.2 j hj
+  chaseₛ [run.function] at n as ⟨s,_,hs⟩
+  chaseₛ [run.function] at j as ⟨t,_,ht⟩
   obtain_dep ⟨u,su,us⟩ := run.state n s hs
   obtain_dep ⟨w,tw,_⟩ := run.state j t ht
   have val : M.PairMember I p D (u 3) := by
     rcases (succ i).mp ij with before | same
-    · have keep := run.keep_l I hZF hω before hr hs rv su
+    · haveₛ keep := run.keep_l via [hr, hs]
       balance [Iff.mpr, keep.2.2.2.2, dep.predecessor_mem]
     · have en := hZF.1.eq_of_same_members i n same
       subst n
       have er := run.function.1.2 i r s hr hs
       subst s
       exact rt_tuple_inj_l rv su ▸ value
-  obtain_dep ⟨z,_,pick,done⟩ := (run.link n j s t u w succ hs ht su tw).2.2.2.2.2
+  obtain_dep ⟨z,_,pick,done⟩ := (fillₛ run.link via []).2.2.2.2.2
   obtain_dep ⟨_,_,fn⟩ := us.2.2.2.2.2.2.1.2
-  have eq := Cq_pick_d.hit_l I pick fn.1 hi he code (run.depth_l I hZF hω hs su) pair val
+  haveₛ eq := Cq_pick_d.hit_l via [pick, fn.1, run.depth_l I hZF hω hs su, pair, val]
   subst z
   exact_pack ⟨e,n,j,s,t,u,w,he,code,succ,hs,ht,su,tw,done sub dense⟩
 
@@ -183,16 +183,16 @@ theoremₛ Cs_run_d.protect_l (hZF) {ω V H F g Q A U}
   refine ⟨into,fun x hx => ⟨fun hxU => ?_,into x⟩⟩
   obtain_dep ⟨Y,hY,hxY⟩ := (union x).mp hxU
   obtain_dep ⟨j,s,w,hs,sw,rfl⟩ := (read Y).mp hY
-  have hi := run.function.input_mem_of_pairMember hr
-  have hj := run.function.input_mem_of_pairMember hs
+  chaseₛ [run.function] as hi : M.mem i ω
+  chaseₛ [run.function] as hj : M.mem j ω
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi j hj with eq | ij | ji
   · have e := hZF.1.eq_of_same_members i j eq
     subst j
     have e := run.function.1.2 i r s hr hs
     subst s
     exact rt_tuple_inj_l sw rv ▸ hxY
-  · exact ((run.keep_l I hZF hω ij hr hs rv sw).2.2.2.1 x hx).mp hxY
-  · exact (run.keep_l I hZF hω ji hs hr sw rv).2.1 x hxY
+  · exact ((fillₛ run.keep_l via []).2.2.2.1 x hx).mp hxY
+  · exact (fillₛ run.keep_l via []).2.1 x hxY
 
 /-- 保护范围包括整个捕获支撑，所以原见证在最终并壳上仍给同一精确迹。 -/
 theoremₛ Cs_run_d.done_union_l (hZF) {ω V H F g Q A U B a}
@@ -203,7 +203,7 @@ theoremₛ Cs_run_d.done_union_l (hZF) {ω V H F g Q A U B a}
     {i r D} {v}
     (hr rv) (done : Cs_done_d D (v 1) (v 2)) :
     Cs_done_d D U a := by
-  obtain_dep ⟨sub,trace⟩ := run.protect_l I hZF hω union read hr rv
+  obtain_dep ⟨sub,trace⟩ := fillₛ run.protect_l via []
   have into : M.MemberSubset (v 2) a :=
     fun x hx => (unionₐ x).mpr ⟨v 2,(readₐ (v 2)).mpr ⟨i,r,v,hr,rv,rfl⟩,hx⟩
   obtain_dep ⟨b,hD,hX,ha,bound,t,ht,hit⟩ := done

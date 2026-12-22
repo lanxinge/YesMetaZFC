@@ -21,8 +21,7 @@ theoremₛ fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => i, fun _ => i⟩ : Env M 1).push j
   let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-      (.disj (kpair_m (.bound 1) (.bound 5) (.bound 3)) (kpair_m (.bound 1) (.bound 4) (.bound 3))))) }
+    code := closedₛ set! (p x z u) ⟪∃ v w, ⌜kpair_m⌝ₚ(p, v, w) ∧ (⌜kpair_m⌝ₚ(v, u, x) ∨ ⌜kpair_m⌝ₚ(v, z, x))⟫ }
   have hφ n s : φ.denote ρ n s ↔ ∃ a c, KPair_d M s a c ∧ (KPair_d M a i n ∨ KPair_d M a j n) := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, kpair_sat_l M hZF.1]
@@ -44,8 +43,8 @@ theoremₛ fn_input_l {B R ω X Y} {U}
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
     (hY : ∃ y, M.mem y Y) {a} (ha : M.mem a X) : ∃ p, U p ∧ ∃ y, Entry_d M a y p := by
   classical
-  obtain ⟨p₀, hp₀⟩ := hU.inhabited
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
+  obtainₛ p₀ from hU.inhabited
+  let φ : UnarySchema 1 := { code := closedₛ set! (F x) ⟪∃ t, ⌜entry_m⌝ₚ(x, t, F)⟫ }
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have hφ p : φ.denote ρ p ↔ ∃ y, Entry_d M a y p := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
@@ -54,7 +53,7 @@ theoremₛ fn_input_l {B R ω X Y} {U}
   intro p hp
   by_cases hn : ∃ y, Entry_d M a y p
   · exact ⟨p, below_refl_l O hp.1 hp.2.1, hn⟩
-  · obtain_dep ⟨y, hy⟩ := hY
+  · obtainₛ y from hY
     obtain_dep ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l _ hZF hω ((hB p).mp hp.1) ha hy hn
     exact ⟨q, subset_below_l hZF hR hp.1 ((hB q).mpr hq) hqp, y, haq⟩
 
@@ -75,14 +74,14 @@ theoremₛ rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o
     {i j} (hi : M.mem i κ) (hj : M.mem j κ) (hne : i ≠ j) : ∃ p, U p ∧ Split_d M ω i j o l p := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push j).push o).push l
-  let φ : UnarySchema 5 := { code := closedₛ split_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨p₀, hp₀⟩ := hU.inhabited
+  let φ : UnarySchema 5 := { code := closedₛ set! (p l o j i ω) ⟪⌜split_m⌝ₚ(ω, i, j, o, l, p)⟫ }
+  obtainₛ p₀ from hU.inhabited
   apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ split_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
   obtain_dep ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i j
-  obtain_dep ⟨a, ha⟩ := (I).total i n
-  obtain_dep ⟨c, hc⟩ := (I).total j n
+  obtainₛ a from (I).total i n
+  obtainₛ c from (I).total j n
   obtain_dep ⟨q, d, hd, hq, hqF, haq⟩ := ZF.pfn_insert_l I hZF hpF.1
     ((hP a).mpr ⟨i, hi, n, hn, ha⟩) ((hY o).mpr (Or.inl rfl)) (hnew a (Or.inl ha))
   have hqN : Fn_d I ω P Y q := ⟨hqF, ZF.finite_insert_l I hZF hω hpF.2 hq⟩
@@ -108,13 +107,13 @@ theoremₛ row_diagonal_l (hP hY hB hR)
   classical
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push A).push o).push l
-  let φ : UnarySchema 5 := { code := closedₛ diagonal_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨p₀, hp₀⟩ := hU.inhabited
+  let φ : UnarySchema 5 := { code := closedₛ set! (p l o A i ω) ⟪⌜diagonal_m⌝ₚ(ω, i, A, o, l, p)⟫ }
+  obtainₛ p₀ from hU.inhabited
   apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ diagonal_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
   obtain_dep ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i i
-  obtain_dep ⟨a, ha⟩ := (I).total i n
+  obtainₛ a from (I).total i n
   have extend v (hv : M.mem v Y) : ∃ q, Below_d M B R B q p ∧ Entry_d M a v q := by
     obtain_dep ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l I hZF hω hpF
       ((hP a).mpr ⟨i, hi, n, hn, ha⟩) hv (hnew a (Or.inl ha))

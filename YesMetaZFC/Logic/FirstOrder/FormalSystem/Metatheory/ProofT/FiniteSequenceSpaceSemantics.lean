@@ -68,7 +68,7 @@ theoremₛ intrinsic_finite_sequence_space_definition_instance_derives
       finite_sequence_space_definition_instance source candidate := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     finite_sequence_space_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[finite_sequence_space_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -91,7 +91,7 @@ theoremₛ intrinsic_nonempty_finite_sequence_space_definition_instance_derives
       nonempty_finite_sequence_space_definition_instance source candidate := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     nonempty_finite_sequence_space_definition_instance
-      (.fvar (.there .here)) (.fvar .here)
+      vₘ[.there .here] vₘ[.here]
   have hClosed :
       ([] : Context signature []) ⊢ₘ[nonempty_finite_sequence_space_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -212,7 +212,7 @@ theoremₛ finite_sequence_member_condition_implies_finite_sequence
     (hCondition : Γ ⊢ₘ[T]
       finite_sequence_member_condition source sequence) :
     Γ ⊢ₘ[T] finite_sequence_condition sequence := by
-  let length : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let length : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let body : SetOpenFormula (SetSort.set :: free) :=
     (length ∈ₘ ωₘ) ∧ₘ
       is_mapping_formula
@@ -352,7 +352,7 @@ theoremₛ sequence_space_member_application_mem
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source))
     (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
     Γ ⊢ₘ[T] (sequence ·ₘ index) ∈ₘ source := by
-  let length : SetOpenTerm (SetSort.set :: free) := .fvar .here
+  let length : SetOpenTerm (SetSort.set :: free) := vₘ[.here]
   let body : SetOpenFormula (SetSort.set :: free) :=
     (length ∈ₘ ωₘ) ∧ₘ
       is_mapping_formula

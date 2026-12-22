@@ -147,7 +147,7 @@ theoremₛ Td_rules_d.digit_l {p} {X F L G J σ R i n h v}
     (Or.inr ⟨rfl, even⟩)
   obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
   exact_pack ⟨t, j, m, endt, hj, hm, succ, next, fn, control.step i h v t hi hh hvX fh endt (Or.inl ⟨turn, legal⟩),
-    tg_division_cycle_l hZF oc div rules.three next succ rules.empty, i, div, ei ▸ d.last_value⟩
+    (fillₛ tg_division_cycle_l via [rules.three, rules.empty]), i, div, ei ▸ d.last_value⟩
 
 theoremₛ Td_rules_d.digit_strategy_l ..
     (rules control hi hn hh fh div) (odd : ¬ Gm_even_d I p.ω n) :
@@ -158,9 +158,9 @@ theoremₛ Td_rules_d.digit_strategy_l ..
   have ne₁ : p.b ≠ p.a := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) p.a (eq ▸ rules.two.predecessor_mem)
   have turn : ¬ M.mem i J := fun h => ((rules.owner.read_l hZF (rules.omega.isOrdinal (ZF.modelsKP hZF))
     oc ⟨p.b, rules.three.predecessor_mem⟩ hi hn div).mp h).elim ne₁ (fun h => odd h.2)
-  obtain_dep ⟨v, hvX, value⟩ := control.strategy.2.1 h ((control.legal h).mp ((control.positions h).mp hh).1).1
+  chaseₛ [control.strategy, ((control.legal h).mp ((control.positions h).mp hh).1).1] at h as ⟨v, hvX, value⟩
   obtain_dep ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) hvX
-  have position := control.step i h v t hi hh hvX fh endt (Or.inr ⟨turn, value⟩)
+  haveₛ position := control.step .. hi hh hvX fh endt (Or.inr ⟨turn, value⟩)
   have check := ((rules.checks t).mp (control.legal.current_l ((control.positions t).mp position).1)).2
   have step := (td_step_read_l hZF (rules.omega.members_areOrdinals (ZF.modelsKP hZF) i hi)
     oc ⟨p.b, rules.three.predecessor_mem⟩ hn div).mp (check.end_l hZF fh endt)
@@ -171,7 +171,7 @@ theoremₛ Td_rules_d.digit_strategy_l ..
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
   obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
   exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, by balance [fn0_of_function_l] , position,
-    tg_division_cycle_l hZF oc div rules.three next succ rules.empty, i, div, ei ▸ d.last_value⟩
+    (fillₛ tg_division_cycle_l via [rules.three, rules.empty]), i, div, ei ▸ d.last_value⟩
 
 theoremₛ td_digit_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
@@ -211,10 +211,10 @@ set_predicate Td_geometry_fields_d / td_geometry_fields_m (p:12 X) in M using hZ
 
 end
 
-noncomputable def td_geometry_m {d} (p : Tg_params_d (Term d)) (X : Term d) : Formula 1 d :=
+noncomputable defₛ td_geometry_m {d} (p : Tg_params_d (Term d)) (X : Term d) : Formula 1 d :=
   td_geometry_fields_m p.values_l X
 
-@[simp] theoremₛ td_geometry_closed_l {d} (p : Tg_params_d (Term d)) (X : Term d)
+@[simp] theoremₛ td_geometry_closed_l .. (p X)
     (hp : p.closed_l) (hX : X.freeSupport = []) : (td_geometry_m p X).FreeClosed := by
   balance [td_geometry_fields_m_freeClosed, p.values_closed_l]
 

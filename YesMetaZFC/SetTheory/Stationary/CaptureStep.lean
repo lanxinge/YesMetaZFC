@@ -31,7 +31,7 @@ end
 @[simp] theoremₛ cp_data_closed_l {n} (ω δ D a : Term n) (v : Fin 15 → Term n)
     (hw : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hd : D.freeSupport = []) (ha : a.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (cp_data_m (𝒞 := 𝒞) ω δ D a v).FreeClosed := by
-  simp -implicitDefEqProofs [cp_data_m,Definitional.Formula.FreeClosed,hw,hδ,hd,ha,hv]
+  closedₛ [cp_data_m, hw, hδ, hd, ha, hv]
 
 section
 variable (hKP : M.Models KP)
@@ -52,12 +52,10 @@ theoremₛ cp_reply_exists_l (hZFC : M.Models ZFC) {ω δ V D a} (hω : M.IsOmeg
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨κ,K,U,E,C,T,F,hκ,measurable,rankK,haK,power,inter,bad,space,fn,avoid,_⟩ :=
-    bh_woodin_reflect_l hZFC hω hd rank ha predense
+    (fillₛ bh_woodin_reflect_l via [])
   obtain_dep ⟨c,R,model,relation⟩ := smdl_membership_l J Z ⟨K,(power K).mpr (fun _ h => h)⟩
   obtain_dep ⟨u,C₀,S₀,T₀,D₀,G,skolem⟩ := ssk_exists_l J hZFC hω c model.2.1
-  let v : Fin 15 → M.Domain := Fin.cases κ (Fin.cases K (Fin.cases U (Fin.cases E (Fin.cases C
-    (Fin.cases T (Fin.cases F (Fin.cases c (Fin.cases R (Fin.cases u (Fin.cases C₀
-      (Fin.cases S₀ (Fin.cases T₀ (Fin.cases D₀ (fun _ => G))))))))))))))
+  let v : Fin 15 → M.Domain := [κ, K, U, E, C, T, F, c, R, u, C₀, S₀, T₀, D₀, G].get
   obtain_dep ⟨r,finite,read⟩ := ZF.finite_params_l J Z hω v
   exact_pack ⟨r,ZF.finite_countable_l J Z hω finite,v,fun i => (read (v i)).mpr ⟨i,rfl⟩,
     hκ,(measurable.regular_l J Z).isLimitOrdinal,rankK,haK,power,inter,bad,space,fn,avoid,
@@ -85,7 +83,7 @@ theoremₛ cp_selector_exists_l (hZFC) .. (hω hd rank) :
       exact_pack ⟨D,a,(power D).mp hD,ha,pair,dense⟩
     · rintro ⟨D,a,hD,ha,pair,dense⟩
       exact (sep p).mpr ⟨(product p).mpr ⟨D,(power D).mpr hD,a,ha,pair⟩,⟨D,a,pair,dense⟩⟩
-  let η : Env M 2 := ⟨Fin.cases δ (fun _ => ω),fun _ => δ⟩
+  let η := envₛ[δ, ω]
   let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
     (cp_reply_m (𝒞 := kpair_convention_l) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)))) }
   have reply p r : ψ.denote η p r ↔ ∃ D a, KPair_d M p D a ∧ Cp_reply_d J ω δ D a r := by
@@ -93,8 +91,8 @@ theoremₛ cp_selector_exists_l (hZFC) .. (hω hd rank) :
       kpair0_sat_l Z.1,cp_reply_sat_l J (ZF.modelsKP Z)]; rfl
   obtain_dep ⟨B,F,fn,select⟩ := ZFC.collect_choice_l J hZFC ψ η A (fun p hp => by
     obtain_dep ⟨D,a,_,ha,pair,dense⟩ := (member p).mp hp
-    obtain_dep ⟨r,hr⟩ := cp_reply_exists_l hZFC hω hd rank ha dense
-    exact ⟨r,(reply p r).mpr ⟨D,a,pair,hr⟩⟩)
+    obtainₛ r from fillₛ cp_reply_exists_l via []
+    balance via [])
   refine_pack ⟨A,B,F,fn,fun D a p hD ha dense pair => (member p).mpr ⟨D,a,hD,ha,pair,dense⟩,?_⟩
   chaseₛ
 
@@ -127,17 +125,17 @@ theoremₛ cp_protect_l {δ V a b} (limit : M.IsLimitOrdinal δ) (rank : V_d I �
     (ha : M.mem a V) (hb : M.mem b V) (haX : M.mem a X) (hbX : M.mem b X) :
     ∃ P, M.mem P X ∧ M.mem P V ∧ M.MemberSubset a P ∧ M.mem b P ∧
       ∀ z, M.mem z b → M.MemberSubset z P := by
-  have algebra := sc_v_algebra_l hZFC limit rank
+  haveₛ algebra := sc_v_algebra_l via []
   obtain_dep ⟨A,hAX,insert⟩ := mh_insert_l hZFC hω regular above hH model sub elem haX hbX
   obtain_dep ⟨A',hAV,insert'⟩ := algebra.insert_l ha hb
   have eqA := Z₀.1.eq_of_same_members A' A (fun x => (insert' x).trans (insert x).symm)
   have hAV : M.mem A V := eqA ▸ hAV
-  obtain_dep ⟨U,hUX,union⟩ := mh_union_l hZFC hω regular above hH model sub elem hbX
-  have hUV := ft_support_rank_l I Z₀ rank hb union
+  obtain_dep ⟨U,hUX,union⟩ := fillₛ mh_union_l via [above, sub, hbX]
+  haveₛ hUV := ft_support_rank_l via [Z₀]
   obtain_dep ⟨Q,hQX,pair⟩ := mh_pair_l hZFC hω regular above hH model sub elem hAX hUX
   obtain_dep ⟨Q',hQV,pair'⟩ := algebra.pair A U hAV hUV
   have eqQ := Z₀.1.eq_of_same_members Q' Q (fun x => (pair' x).trans (pair x).symm)
-  obtain_dep ⟨P,hPX,join⟩ := mh_union_l hZFC hω regular above hH model sub elem hQX
+  obtain_dep ⟨P,hPX,join⟩ := fillₛ mh_union_l via [above, sub, hQX]
   have hPV := ft_support_rank_l I Z₀ rank (eqQ ▸ hQV) join
   have intoA : M.MemberSubset A P := fun x hx => (join x).mpr ⟨A,(pair A).mpr (Or.inl rfl),hx⟩
   have intoU : M.MemberSubset U P := fun x hx => (join x).mpr ⟨U,(pair U).mpr (Or.inr rfl),hx⟩
@@ -160,7 +158,7 @@ theoremₛ cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
   have zx : M.MemberSubset Z X := fun x hx => ((trace x).mp hx).1
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
   obtain_dep ⟨j,ji⟩ := smallX
-  obtainₛ k, ki := ⟪Z ↪ X⟫ using I via zx
+  obtainₛ k, ki := ⟪Z ↪ X⟫ using I
   have smallZ := ZF.exists_compositionInjection Z₀ I ki ji
   have closedX := ch_skolem_closed_l hZFC hω regular above hH model sub elem hwX
     hLX hGX (by
@@ -226,7 +224,7 @@ theoremₛ cp_selector_step_l {δ V A B F D a}
       M.CardinalLessOrEqual I Y ω ∧ Ch_capture_d D Y ∧
       ∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X) := by
   obtain_dep ⟨p,hpX,pair⟩ := mh_kpair_l hZFC hω regular above hH model sub elem hDX haX
-  obtain_dep ⟨r,_,edge⟩ := fn.2.2 p (ready D a p hDV haV predense pair)
+  chaseₛ [fn] at p as ⟨r,_,edge⟩
   have hrX := mh_function_value_mem_l Z₀ hω (ZF.h_transitive_l I Z₀ hH) model sub elem hFX hpX
     (fn0_of_function_l (ZF.modelsKP Z₀) fn) edge
   obtain_dep ⟨count,v,members,data⟩ := select D a p r pair edge

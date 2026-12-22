@@ -62,14 +62,14 @@ theoremₛ fn_empty_l {ω X Y e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
 theoremₛ pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.mem y Y)
     (hn : ¬ ∃ z, M.PairMember I x z p) : ∃ q a, I.Codes a x y ∧
       (∀ v, M.mem v q ↔ M.mem v p ∨ v = a) ∧ Pfn_d I X Y q ∧ M.PairMember I x y q := by
-  obtain_dep ⟨a, ha⟩ := I.total x y
-  obtainₛ q, hq := ⟪p ∪ {a}⟫
+  obtainₛ a from I.total x y
+  letₛ q := ⟪p ∪ {a}⟫
   have he i j : M.PairMember I i j q ↔ M.PairMember I i j p ∨ (i = x ∧ j = y) := by
     constructor
     · rintro ⟨v, hv, hvq⟩
       rcases (hq v).mp hvq with hvp | rfl
       · exact Or.inl ⟨v, hv, hvp⟩
-      · exact Or.inr (I.injective hv ha)
+      · balance [Or.inr, I.injective]
     · rintro (⟨v, hv, hvp⟩ | ⟨rfl, rfl⟩)
       · exact ⟨v, hv, (hq v).mpr (Or.inl hvp)⟩
       · exact ⟨a, ha, (hq a).mpr (Or.inr rfl)⟩
@@ -77,13 +77,13 @@ theoremₛ pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : 
   · intro v hv
     rcases (hq v).mp hv with hv | rfl
     · balance [hp.1.1]
-    · exact ⟨x, y, ha⟩
+    · balance via []
   · intro i j k hj hk
     rcases (he i j).mp hj with hj | ⟨hix, hjy⟩ <;> rcases (he i k).mp hk with hk | ⟨hix', hky⟩
     · balance [hp.1.2]
     · exact False.elim (hn ⟨j, hix' ▸ hj⟩)
     · exact False.elim (hn ⟨k, hix ▸ hk⟩)
-    · exact hjy.trans hky.symm
+    · balance [hjy.trans]
   · intro i j hij
     rcases (he i j).mp hij with hij | ⟨rfl, rfl⟩
     · balance [hp.2]
@@ -97,7 +97,7 @@ theoremₛ fn_insert_l .. (hω) (hp : Fn_d I ω X Y p)
 
 theoremₛ fn_union_l {ω X Y p q} (hω) (hp : Fn_d I ω X Y p) (hq : Fn_d I ω X Y q)
     (ha : Agree_d I p q) : ∃ r, Fn_d I ω X Y r ∧ M.MemberSubset p r ∧ M.MemberSubset q r := by
-  obtainₛ r, hr := ⟪p ∪ q⟫
+  letₛ r := ⟪p ∪ q⟫
   have he x y : M.PairMember I x y r ↔ M.PairMember I x y p ∨ M.PairMember I x y q := by
     constructor
     · rintro ⟨v, hv, hvr⟩
@@ -136,7 +136,7 @@ theoremₛ finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS 
     intro h
     exact hn ⟨i, hi, fun s hs hφ => h ⟨s, hs, hφ⟩⟩
   obtain_dep ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
-  have hi : M.IsSetInjectionFromTo I f ω S := by chaseₛ
+  chaseₛ as hi : M.IsSetInjectionFromTo I f ω S
   balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection] via [hS]
 
 end ZFC

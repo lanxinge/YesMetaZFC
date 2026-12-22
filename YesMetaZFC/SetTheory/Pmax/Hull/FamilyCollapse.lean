@@ -150,7 +150,7 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
     obtain ⟨i,rfl⟩ := (es x).mp hx
     exact Fin.cases kH (Fin.cases (trH K kH A aK) (Fin.cases (trH K kH χ χK) (Fin.cases pH (fun i => Fin.elim0 i)))) i
   have sH : M.MemberSubset S' H := fun x hx => ((ins x).mp hx).elim (seed x) (eH x)
-  have small := ZF.countable_union_two_l I Z hw smallS (ZF.finite_countable_l I Z hw e) ins
+  haveₛ small := ZF.countable_union_two_l via [Z, ZF.finite_countable_l I Z hw e]
   obtain_dep ⟨B,cB,RB,Y,cY,RY,bs,be,bc,ys,ye,yμ,wB,CB,qB,sB,WB,by₀,trace,cap⟩ :=
     mh_tree_family_hull_l CM hw reg wΘ hH outer wH pH (trH K kH Q qK) cH sH small
       (fun x hx => trH K kH x (family x hx)) smallW uH smallU pair words reals pool repr inf μσ νσ smallA smallC
@@ -160,22 +160,22 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
       (base 0) cK wC wB bc
   have wf : M.MemberSubset W X' := fun T h => (y T).mpr ⟨by₀ T (WB T h), family T h⟩
   have fn := fn0_function_l kp gi.function
-  obtain_dep ⟨Q',_,qq⟩ := fn.2.2 Q ((y Q).mpr ⟨by₀ Q qB,qK⟩)
-  obtain_dep ⟨A',_,aa⟩ := fn.2.2 A ((y A).mpr ⟨by₀ A (base 1),aK⟩)
-  obtain_dep ⟨χ',_,dd⟩ := fn.2.2 χ ((y χ).mpr ⟨by₀ χ (base 2),χK⟩)
+  chaseₛ [fn] at Q as ⟨Q',_,qq⟩
+  chaseₛ [fn, ((y A).mpr ⟨by₀ A (base 1),aK⟩)] at A as ⟨A',_,aa⟩
+  chaseₛ [fn, ((y χ).mpr ⟨by₀ χ (base 2),χK⟩)] at χ as ⟨χ',_,dd⟩
   have cl := (inv C D).mpr cd
   have al := (inv A A').mpr aa
   have χl := (inv χ χ').mpr dd
   have lim' := (l₀.limit_l Z hw trN trK src₁ high χl).mpr χlim
   have hD := mh_hereditary_collapse_l Z hw lim wθ hK hC high src₁ l₀ χl cl
-  have kpD := mh_collapse_kp_l CM hw χlim wχ hC low src₀ trD j₀
-  have kpN := mh_collapse_kp_l CM hw lim wθ hK high src₁ trN l₀
+  haveₛ kpD := mh_collapse_kp_l via [j₀]
+  haveₛ kpN := mh_collapse_kp_l via [l₀]
   have repD : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₀) src₀.1.2.1) := by
     balance [mh_collapse_sigma1_replacement_l]
   have repN : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₁) src₁.1.2.1) := by
     balance [mh_collapse_sigma1_replacement_l]
-  have thD : Sc_theory_d I ω D R₀ := (mh_h_coded_theory_l CM hw χlim wχ hC low).pull_l I Z hw src₀.1 low.1 j₀
-  have thN : Sc_theory_d I ω N R₁ := (mh_h_coded_theory_l CM hw lim wθ hK high).pull_l I Z hw src₁.1 high.1 l₀
+  have thD : Sc_theory_d I ω D R₀ := (fillₛ mh_h_coded_theory_l via [low]).pull_l I Z hw src₀.1 low.1 j₀
+  have thN : Sc_theory_d I ω N R₁ := (fillₛ mh_h_coded_theory_l via [lim]).pull_l I Z hw src₁.1 high.1 l₀
   let L := smdl_structure_l I (R := R₀) src₀.1.2.1
   let M₀ := smdl_structure_l I (R := R₁) src₁.1.2.1
   have firstUncountable κ cfχ cfθ (hk : M.IsHartogsNumber I κ ω) (ks : M.mem κ S) (kχ : M.mem κ χ)
@@ -189,7 +189,7 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
         (∀ u, M.mem u N → M.IsSetFunctionFromTo I u κ' D → M.mem u D) := by
     have kC := ZF.h_ordinal_l I Z χlim hC kχ
     have kB := sB κ ((ins κ).mpr (.inl ks))
-    obtain_dep ⟨k',_,kf⟩ := fi.function.2.1 κ ((x κ).mpr ⟨kB,kC⟩)
+    chaseₛ [fi.function] at κ as ⟨k',_,kf⟩
     obtain_dep ⟨q,hq,hf⟩ := kf
     have kf : Rd_entry_d κ k' f := ⟨q,hq,hf⟩
     have kg : Rd_entry_d κ k' g := ⟨q,hq,sub q hf⟩
@@ -198,21 +198,21 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
     have kθ := lim.1.transitive χ χθ κ kχ
     have down : ∃ (w k : L.Domain), w.val = ω ∧ k.val = k' ∧ L.IsOmega w ∧
         L.IsHartogsNumber (kp_pair_l kpD) k w ∧ Mb_branch_schema_d L k := by
-      obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw χlim wχ hC hk low src₀ j₀ wj kj kpD
+      obtain_dep ⟨w,h⟩ := fillₛ mb_collapse_hartogs_l via [j₀]
       exact_pack ⟨_,_,rfl,rfl,w,h,by balance [mb_collapse_branch_l]⟩
     have up : ∃ (w k : M₀.Domain), w.val = ω ∧ k.val = k' ∧ M₀.IsOmega w ∧
         M₀.IsHartogsNumber (kp_pair_l kpN) k w ∧ Mb_branch_schema_d M₀ k := by
-      obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw lim wθ hK hk high src₁ l₀ wl kl kpN
+      obtain_dep ⟨w,h⟩ := fillₛ mb_collapse_hartogs_l via [l₀]
       exact_pack ⟨_,_,rfl,rfl,w,h,by balance [mb_collapse_branch_l]⟩
-    have uD := mh_collapse_coded_uniform_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj
-    have uN := mh_collapse_coded_uniform_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl
+    haveₛ uD := mh_collapse_coded_uniform_l via [cχ]
+    haveₛ uN := mh_collapse_coded_uniform_l via [cθ]
     exact_pack ⟨k',kf,kg,down,up,uD,uN,by balance [mh_collapse_functions_l]⟩
   have subsets := mh_hereditary_subsets_l Z hw χlim hC high trK src₁ trN l₀ cl
   have smallPower A A' (aa : Rd_entry_d A A' f) (ground : ∃ P, M.mem P C ∧ M.IsPowerSetOf P A) :
       ∃ P, M.mem P D ∧ FilterZF.Source_d D A' P ∧ FilterZF.Source_d N A' P := by
     obtain_dep ⟨Q,qC,pow⟩ := ground
     have aj := (inv₀ A A').mpr aa
-    have aD := j₀.1.1.input_mem_of_pairMember aj
+    chaseₛ as aD : M.mem A' D
     obtain_dep ⟨P,pD,_,read⟩ := mh_given_power_collapse_l Z hw low (ZF.h_transitive_l I Z hC) src₀ trD j₀ aj qC pow
     exact ⟨P,pD,read,fun x => (read x).trans ⟨fun ⟨xd,sub⟩ => ⟨DN x xd,sub⟩,
       fun ⟨xn,sub⟩ => ⟨by balance [subsets] ,sub⟩⟩⟩
@@ -241,11 +241,11 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
     have fK := kq_function_hmem_l Z hw lim wθ hK lK wK fn₀
     have owns x (hx : M.mem x S) (xK : M.mem x K) : M.mem x X' :=
       (y x).mpr ⟨by₀ x (sB x ((ins x).mpr (.inl hx))),xK⟩
-    obtain_dep ⟨L',lN,ll⟩ := fn.2.2 L (owns L lS lK)
-    obtain_dep ⟨F',fN,ff⟩ := fn.2.2 F (owns F fS fK)
+    chaseₛ [fn] at L as ⟨L',lN,ll⟩
+    chaseₛ [fn] at F as ⟨F',fN,ff⟩
     have ll' := (inv L L').mpr ll
     have ff' := (inv F F').mpr ff
-    obtain ⟨rfl,rfl⟩ := kq_pair_preimage_l Z hw trN trK src₁ high l₀ kpN (mh_h_kp_l CM hw lim wθ hK high)
+    obtain ⟨rfl,rfl⟩ := kq_pair_preimage_l Z hw trN trK src₁ high l₀ kpN (fillₛ mh_h_kp_l via [lim])
       (l₀.1.1.input_mem_of_pairMember wl) ll' ff' prod fn₀
     exact ⟨lN,fN,ll',ff'⟩
   have alphabet : ∃ P', M.mem P' N ∧ Rd_entry_d P P' g ∧ M.IsCartesianProduct I Q' ω P' := by
@@ -257,7 +257,7 @@ theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S 
       exact (KPair_d.mem_l M rp tc.1 (tc.1 Q tc.2.1 r rq)).2) νθ νsize)
     obtain_dep ⟨P',pN,pp⟩ := fn.2.2 P ((y P).mpr ⟨by₀ P (base 3),pK⟩)
     exact ⟨P',pN,pp,(mh_product_collapse_l Z hw src₁ high trN trK l₀ kpN
-      (mh_h_kp_l CM hw lim wθ hK high) ((inv Q Q').mpr qq) wl ((inv P P').mpr pp)).mpr pair⟩
+      (fillₛ mh_h_kp_l via [lim]) ((inv Q Q').mpr qq) wl ((inv P P').mpr pp)).mpr pair⟩
   have height Ω A₀ J₀ E T (hΩ : M.IsHartogsNumber I Ω ω) (tW : M.mem T W)
       (nseq : Fseq_space_d I ω ω A₀) (ncount : M.CardinalLessOrEqual I A₀ ω) (np : Npair_d I ω J₀)
       (ext : ∀ x, M.mem x E ↔ Tp_projection_d I ω ω Q F T x) (no : ¬ An_d I ω A₀ A J₀ E) :
@@ -304,7 +304,7 @@ theoremₛ mh_tree_family_hmem_l {ω θ K Q F W}
     (hw lim) (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ)
     (hK qK words trees) : M.mem F K ∧ M.mem W K := by
   let kp := ZF.modelsKP Z
-  have wK := ZF.h_ordinal_l I Z lim hK wθ
+  haveₛ wK := ZF.h_ordinal_l via [Z]
   obtainₛ P, prod := ⟪ω × Q⟫ using I
   have pK := ZF.h_product_limit_l Z hw lim wθ hK wK qK prod
   obtainₛ A, pow := ⟪𝒫(P)⟫

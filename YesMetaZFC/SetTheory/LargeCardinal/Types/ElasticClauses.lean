@@ -13,12 +13,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Ee_largest_program_d (ω z : M.Domain) : Prop := M.mem z ω ∧
+noncomputable defₛ Ee_largest_program_d (ω z : M.Domain) : Prop := M.mem z ω ∧
   ∀ n U D p, Tt_pool_d I ω n U D → Tt_code_d n U z p (Fin.elim0 : Fin 0 → M.Domain) →
     M.mem p D ∧ ∀ μ Y c R s δ t, V_d I μ Y → Smem_d I c Y R →
       Tt_realized_d I ω c Y R n s δ U D t → (M.mem p t ↔ ∃ ν, M.SuccessorOf μ ν)
 
-noncomputable def Ee_inacc_program_d (ω z : M.Domain) : Prop := M.mem z ω ∧
+noncomputable defₛ Ee_inacc_program_d (ω z) : Prop := M.mem z ω ∧
   ∀ n U D kw p, Tt_pool_d I ω n U D → M.mem ω U → KPair_d M kw ω ω →
     Tt_code_d n U z p (Fin.cases n (fun _ => kw) : Fin 2 → M.Domain) →
     M.mem p D ∧ ∀ c Y R s δ t, Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
@@ -27,10 +27,10 @@ noncomputable def Ee_inacc_program_d (ω z : M.Domain) : Prop := M.mem z ω ∧
 /-- 最大序数的程序只带 ω 和自然数码，所有参数域随后统一代入。 -/
 theoremₛ ee_largest_program_l {ω} (hω : M.IsOmega ω) :
     ∃ z, Ee_largest_program_d hZF ω z := by
-  let φ : Formula 1 0 := .existsE (sv_max_m .newest)
+  let φ := set! ⟪∃ x, ⌜sv_max_m⌝ₚ(x)⟫
   obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sv_max_m_freeClosed .newest rfl)
   refine ⟨z, program.natural, fun n U D p pool code => ?_⟩
-  obtain_dep ⟨hp, read⟩ := program.query_l hZF hω pool code
+  obtain_dep ⟨hp, read⟩ := fillₛ program.query_l via []
   refine ⟨hp, fun μ Y c R s δ t hY model type => ?_⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨δ, type.point⟩⟩
   let ρ : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨δ, type.point⟩⟩
@@ -41,13 +41,13 @@ theoremₛ ee_largest_program_l {ω} (hω : M.IsOmega ω) :
   · rintro ⟨ν, greatest⟩
     exact ⟨ν.val, by balance [sv_max_successor_l]⟩
   · rintro ⟨ν, succ⟩
-    obtain_dep ⟨A, hA⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
+    obtainₛ A from ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
     exact ⟨⟨ν, ZF.v_ordinal_mem_l I hZF hY succ.predecessor_mem⟩,
       (sv_max_rank_l I hZF hA hY succ type.point _).mpr rfl⟩
 /-- 不可达性的原程序同样先于任何 κ 型域取定。 -/
 theoremₛ ee_inacc_program_l .. (hω) :
     ∃ z, Ee_inacc_program_d hZF ω z := by
-  let φ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
+  let φ := set! (κ ω) ⟪⌜sc_inaccessible_m⌝ₚ(ω, κ)⟫
   obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
   refine ⟨z, program.natural, fun n U D kw p pool hw pair code => ?_⟩
   obtain_dep ⟨hp, read⟩ := program.query_l hZF hω pool code
@@ -76,10 +76,10 @@ theoremₛ ee_inaccessible_query_l .. (hω pool)
         Tt_realized_d I ω c Y R n s δ U D t → (M.mem p t ↔ Sc_inaccessible_d ω Y δ) := by
   obtain_dep ⟨z, program⟩ := ee_inacc_program_l hZF hω
   obtain_dep ⟨kw, pair⟩ := (I).total ω ω
-  obtain_dep ⟨e, he⟩ := num_exists_l (ZF.modelsKP hZF) 0
-  obtain_dep ⟨i, hi⟩ := num_exists_l (ZF.modelsKP hZF) 1
+  obtainₛ e from num_exists_l (ZF.modelsKP hZF) 0
+  obtainₛ i from num_exists_l (ZF.modelsKP hZF) 1
   obtain_dep ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.1 (Fin.cases e (fun _ => i) : Fin 2 → M.Domain)
-    (Fin.cases n (fun _ => kw)) (Fin.cases he (Fin.cases hi (fun j => Fin.elim0 j)))
+    (Fin.cases n (fun _ => kw)) (by rowₛ)
     (Fin.cases (Or.inr (Or.inl rfl)) (fun _ => Or.inr (Or.inr ⟨ω, hw, pair⟩)))
   exact_pack ⟨p, z, kw, program, pair, code, hp, (program.2 n U D kw p pool hw pair code).2⟩
 

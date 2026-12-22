@@ -42,8 +42,8 @@ theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f
   obtainₛ (point) g, hg, graph := ⟪z ∈ A ↦ α ∈ m | ∃ x, Rd_entry_d(z, x, f) ∧ Rk_d(x, α)⟫ using I
   case value =>
     intro z hz
-    obtain_dep ⟨x, _, hzx⟩ := fn.2.1 z hz
-    obtain ⟨α, hα⟩ := ZF.rk_exists_l I hZF x
+    chaseₛ [fn] at z as ⟨x, _, hzx⟩
+    obtainₛ α from ZF.rk_exists_l I hZF x
     refine ⟨α, ?_, ⟨x, hzx, hα⟩, ?_⟩
     · balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2]
     · intro β hβ
@@ -56,7 +56,7 @@ theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f
 /-- 精确秩图规格本身恢复同定义域的实际 m 值函数性。 -/
 theoremₛ Ft_rank_graph_d.function_l {m V A f g} (rank fn) (graph : Ft_rank_graph_d I A f g) : Fn0_d A m g := by
   obtain_dep ⟨h, hh, graphh⟩ := ft_rank_graph_exists_l hZF rank fn
-  exact graphh.unique_l I hZF.1 graph ▸ hh
+  balance [graphh.unique_l]
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -83,7 +83,7 @@ theoremₛ Ft_rank_next_d.unique_l (hE : Extensional M) {V P f g h}
 theoremₛ Ft_rank_next_d.graph_l (hE) {V P A f g}
     (next : Ft_rank_next_d I V P f g) (hA : M.mem A P) (fn : Fn0_d A V f) : Ft_rank_graph_d I A f g := by
   rcases next with ⟨B, _, fnB, graph⟩ | ⟨bad, _⟩
-  · exact fnB.domain_eq_l hE fn ▸ graph
+  · balance [fnB.domain_eq_l]
   · exact (bad ⟨A, hA, fn⟩).elim
 
 end YesMetaZFC.SetTheory.Stationary
@@ -102,7 +102,7 @@ theoremₛ ft_rank_graph_mem_l {ω m V P A f} (hω : M.IsOmega ω) (above : M.me
     ∃ g, M.mem g V ∧ Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
   obtain_dep ⟨g, hg, graph⟩ := ft_rank_graph_exists_l Z rank fn
   have hAV := ((carrier A).mp hAP).1
-  obtain_dep ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hAV
+  obtain_dep ⟨μ, hμ, small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
   have fnV := hg.mono_target_l (ZF.v_ordinal_subset_l I Z rank)
   balance via [ZF.v_small_function_l Z regular hμ small hAV rank (fn0_function_l (ZF.modelsKP Z) fnV)]
 
@@ -115,7 +115,7 @@ theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :
   have total f : ∃ g, Ft_rank_next_d I V P f g ∧ M.mem g V := by
     by_cases good : Ft_rank_source_d V P f
     · obtain_dep ⟨A, hA, fn⟩ := good
-      obtain_dep ⟨g, hgv, _, graph⟩ := ft_rank_graph_mem_l hZFC hω above regular strong rank carrier hA fn
+      obtain_dep ⟨g, hgv, _, graph⟩ := fillₛ ft_rank_graph_mem_l via []
       exact ⟨g, (.inl ⟨A, hA, fn, graph⟩), hgv⟩
     · exact ⟨o, (.inr ⟨good, empty⟩), hoV⟩
   have unique f g h (hg : Ft_rank_next_d I V P f g) (hh : Ft_rank_next_d I V P f h) : g = h :=
@@ -124,7 +124,7 @@ theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :
   case bound =>
     intro f g _ hg
     obtain_dep ⟨h, hh, hhv⟩ := total f
-    exact unique f h g hh hg ▸ hhv
+    balance [unique]
   exact ⟨T, by balance [fn0_of_function_l] ,
     graph⟩
 
@@ -154,7 +154,7 @@ theoremₛ ft_rank_graph_los_l {r s} (same : s.condition = r.condition)
   let φ : Formula 1 2 := rk_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
   have closed : φ.FreeClosed := rk_m_freeClosed _ _ rfl rfl
   let ψ := source_core_l φ
-  let reps : Fin 2 → Ft_rep_m I G := Fin.cases r (Fin.cases s Fin.elim0)
+  let reps : Fin 2 → Ft_rep_m I G := [r, s].get
   let η : Env (N) 2 := ⟨fun i => ft_class_l Z order generic (reps i), fun _ => ft_class_l Z order generic r⟩
   have cover : Ft_cover_d Z r.condition reps := by
     refine Fin.cases (ft_le_refl_l r.union) (Fin.cases ?_ (fun i => Fin.elim0 i))
@@ -167,12 +167,11 @@ theoremₛ ft_rank_graph_los_l {r s} (same : s.condition = r.condition)
     obtain ⟨α, hzα⟩ := (s.domain z).mp (same.symm ▸ hz)
     obtain_dep ⟨_, y, hzy, rk⟩ := (graph.2 z α).mp hzα
     have hrk : Rk_d I x α := r.function.2 z y x hzy hzx ▸ rk
-    let values : Fin 2 → M.Domain := Fin.cases x (Fin.cases α Fin.elim0)
+    let values : Fin 2 → M.Domain := [x, α].get
     let ρ : Env M 2 := ⟨values, fun _ => m⟩
     have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, rk_sat_l, Z.1]
     refine ⟨values, ?_, (source_core_sat_l φ ρ).mpr truth⟩
-    exact Fin.cases ((r.eval_at_l I Z.1 hz).mpr hzx)
-      (Fin.cases ((s.eval_at_l I Z.1 (same.symm ▸ hz)).mpr hzα) (fun i => Fin.elim0 i))
+    rowₛ [(r.eval_at_l I Z.1 hz).mpr hzx, (s.eval_at_l I Z.1 (same.symm ▸ hz)).mpr hzα]
   have moved := (ft_los_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic ψ
     (source_core_closed_l φ closed) reps η (fun _ => rfl) m).mpr holds
   balance [Iff.mp, rk_sat_l, NZ.1, ((source_core_sat_l φ η).mp moved)]
@@ -184,7 +183,7 @@ theoremₛ ft_rank_table_rep_l {T} (table : Fn0_d V V T)
     ∃ s : Ft_rep_m I G, s.condition = r.condition ∧ s.support = r.support ∧
       M.mem s.graph V ∧ Rd_entry_d r.graph s.graph T ∧ Fn0_d s.condition m s.graph ∧
       Rk_d NI (ft_class_l Z order generic r) (ft_class_l Z order generic s) := by
-  obtain_dep ⟨g, hgV, edge⟩ := table.2.1 r.graph hrV
+  chaseₛ [table] at r.graph as ⟨g, hgV, edge⟩
   have graph := (((read r.graph g).mp edge).2).graph_l I Z.1
     (generic.proper r.condition r.generic).1 fn
   have fg := graph.function_l Z rank fn

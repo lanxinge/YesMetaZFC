@@ -30,13 +30,13 @@ noncomputable def univSet {α : Type u} : α → Prop := fun _ => True
 noncomputable def emptySet {α : Type u} : α → Prop := fun _ => False
 
 /-- 两个子集的交。 -/
-noncomputable def Inter {α : Type u} (s t : α → Prop) : α → Prop := fun x => s x ∧ t x
+noncomputable defₛ Inter {α : Type u} (s t : α → Prop) : α → Prop := fun x => s x ∧ t x
 
 /-- 子集包含关系。 -/
-noncomputable def Subset {α : Type u} (s t : α → Prop) : Prop := ∀ ⦃x⦄, s x → t x
+noncomputable defₛ Subset .. (s t) : Prop := ∀ ⦃x⦄, s x → t x
 
 /-- 子集补集。 -/
-noncomputable def Complement {α : Type u} (s : α → Prop) : α → Prop := fun x => ¬ s x
+noncomputable defₛ Complement .. (s) : α → Prop := fun x => ¬ s x
 
 end Filter
 
@@ -49,7 +49,7 @@ structure Filter (α : Type u) where
   inter_mem : ∀ ⦃s t : α → Prop⦄, sets s → sets t → sets (Filter.Inter s t)
 
 /-- 滤子不包含空集时称为真滤子。 -/
-noncomputable def Filter.Proper {α : Type u} (F : Filter α) : Prop := ¬ F.sets Filter.emptySet
+noncomputable defₛ Filter.Proper {α : Type u} (F : Filter α) : Prop := ¬ F.sets Filter.emptySet
 
 namespace Filter
 
@@ -70,10 +70,10 @@ noncomputable instance {α : Type u} : Membership (α → Prop) (Filter α) :=
   ⟨fun F s => F.sets s⟩
 
 /-- 若谓词的真值集属于滤子，则称该谓词最终成立。 -/
-noncomputable def Eventually {α : Type u} (F : Filter α) (p : α → Prop) : Prop := F.sets p
+noncomputable defₛ Eventually .. (F) (p : α → Prop) : Prop := F.sets p
 
 /-- 若谓词的补集不属于滤子，则称该谓词频繁成立。 -/
-noncomputable def Frequently {α : Type u} (F : Filter α) (p : α → Prop) : Prop :=
+noncomputable defₛ Frequently .. (F p) : Prop :=
   ¬ F.sets (Complement p)
 
 /-- 最终成立的谓词在逐点蕴含下保持。 -/
@@ -99,7 +99,7 @@ noncomputable def principal {α : Type u} (base : α → Prop) : Filter α where
     exact ⟨hs hx, ht hx⟩
 
 /-- 像滤子：目标子集属于像滤子，当且仅当其原像属于原滤子。 -/
-noncomputable def map {α : Type u} {β : Type v} (f : α → β) (F : Filter α) : Filter β where
+noncomputable defₛ map {α : Type u} {β : Type v} (f : α → β) (F) : Filter β where
   sets := fun s => F.sets (fun x => s (f x))
   univ_mem := F.univ_mem
   upward := by
@@ -118,7 +118,7 @@ theoremₛ map_proper_of_proper_l {α : Type u} {β : Type v} {f : α → β} {F
   exact hF h
 
 /-- 拉回滤子：若 `s` 包含某个目标大集的原像，则 `s` 属于拉回滤子。 -/
-noncomputable def comap {α : Type u} {β : Type v} (f : α → β) (G : Filter β) : Filter α where
+noncomputable defₛ comap .. (f) (G : Filter β) : Filter α where
   sets := fun s => ∃ t, G.sets t ∧ Subset (fun x => t (f x)) s
   univ_mem := by
     refine ⟨univSet, G.univ_mem, ?_⟩
@@ -149,7 +149,7 @@ theoremₛ comap_proper_of_surjective_l {α : Type u} {β : Type v} {f : α → 
   exact hsub hy
 
 /-- `f` 从 `F` 到 `G` 收敛，按目标大集的原像直接定义。 -/
-noncomputable def Tendsto {α : Type u} {β : Type v} (f : α → β) (F : Filter α) (G : Filter β) : Prop :=
+noncomputable defₛ Tendsto .. (f F G) : Prop :=
   ∀ s, G.sets s → F.sets (fun x => s (f x))
 
 /-- `f` 收敛到 `G`，当且仅当 `f` 的像滤子包含 `G` 的每个大集。 -/
@@ -235,7 +235,7 @@ theoremₛ base_mem_generated_l {α : Type u} {base : Filter.SetFamily α}
     exact hx.1
 
 /-- 若滤子包含基中的每个子集，则也包含基中任意有限个子集的交。 -/
-theoremₛ finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F : Filter α)
+theoremₛ finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F)
     (hbase : ∀ s, base s → F.sets s) (xs)
     (hxs : ∀ s, s ∈ xs → base s) : F.sets (finiteInter xs) := by
   induction xs with
@@ -272,11 +272,11 @@ theoremₛ not_complement_mem_of_proper_l .. {F}
   exact hx.2 hx.1
 
 /-- 两个滤子对应子集族之间的包含关系。 -/
-noncomputable def Extends {α : Type u} (F G : Filter α) : Prop :=
+noncomputable defₛ Extends {α : Type u} (F G : Filter α) : Prop :=
   ∀ s, F.sets s → G.sets s
 
 /-- 在真滤子中极大：任何包含它的真滤子也包含于它。 -/
-noncomputable def IsMaximalProper {α : Type u} (F : Filter α) : Prop :=
+noncomputable defₛ IsMaximalProper .. (F) : Prop :=
   Proper F ∧ ∀ G, Extends F G → Proper G → ∀ s, G.sets s → F.sets s
 
 /-- 超滤定义为极大真滤子；构造性接口保留其自然的双重否定补集判定。 -/
@@ -324,7 +324,7 @@ theoremₛ ultrafilter_double_neg_mem_or_complement_l {α : Type u} {F : Filter 
     refine ⟨univSet, F.univ_mem, ?_⟩
     intro x hx
     exact hx.2
-  exact hNo (Or.inl (hF.2 G hFG hGProper s hsG))
+  balance [hNo, Or.inl, hF.2]
 
 /-- 经典逻辑中的完整二择性质；经典性仅用于命题证明，不生成选择数据。 -/
 theoremₛ ultrafilter_decides_l .. {F} (hF : IsUltrafilter F)

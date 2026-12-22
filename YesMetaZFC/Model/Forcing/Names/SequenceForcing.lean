@@ -27,10 +27,10 @@ set_predicate Nseq_d / nseq_m (B b f t) in M :=
 theoremₛ nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f n X)
     (hs : ∀ i s, Entry_d M i s f → Name_d M B s) : ∃ t, Nseq_d M B b f t := by
-  obtainₛ T, hT := ⟪i ∈ n ↦ q | Nseq_pair_d(B, b, f, i, q)⟫
+  letₛ T := ⟪i ∈ n ↦ q | Nseq_pair_d(B, b, f, i, q)⟫
   case total =>
     intro i hi
-    obtain_dep ⟨s, _, his⟩ := hf.2.2 i hi
+    chaseₛ [hf] at i as ⟨s, _, his⟩
     obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
     balance via [nkpair_l M hZF B c s]
   case unique =>
@@ -44,16 +44,15 @@ theoremₛ nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
   have ht q : M.mem q T ↔ ∃ i, Nseq_pair_d M B b f i q := by
     rw [hT q]
     constructor
-    · exact fun ⟨i, _, hi⟩ => ⟨i, hi⟩
+    · balance via []
     · rintro ⟨i, hi⟩
       obtain_dep ⟨s, c, his, hc, hq⟩ := hi
       exact ⟨i, hf.input_mem_of_pairMember his, ⟨s, c, his, hc, hq⟩⟩
   have hn q (hq : M.mem q T) : Name_d M B q := by
-    obtain_dep ⟨i, s, c, his, hc, hq⟩ := (ht q).mp hq
-    balance [nkpair_name_l, check_name_l, check_range_l, hs]
+    balance [nkpair_name_l, check_name_l, check_range_l, hs] via [(ht q).mp hq]
   obtain_dep ⟨t, htn⟩ := ng_name_exists_l M hZF B T
   refine ⟨t, htn.1, fun q p => (htn.2 q p).trans ?_⟩
-  exact ⟨fun h => ⟨h.2.2, (ht q).mp h.1⟩, fun h => ⟨(ht q).mpr h.2, hn q ((ht q).mpr h.2), h.1⟩⟩
+  balance via []
 
 theoremₛ nseq_unique_l (hE : Extensional M) {B b f s t}
     (hs : Nseq_d M B b f s) (ht : Nseq_d M B b f t) : s = t := by
@@ -82,21 +81,21 @@ theoremₛ nseq_value_l {b f t} {v : (E).Domain} (hb ht)
         (nkpair_components_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hb (name_entry_l M ht.1 hqr).1 hq).2
       exact_pack ⟨i, s, ys, his, hy, by balance [nkpair_val_l, he]⟩
     · rintro ⟨i, s, y, his, hy, hp⟩
-      obtain_dep ⟨r, hr⟩ := hU.inhabited
+      obtainₛ r from hU.inhabited
       obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
-      obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B c s
+      obtainₛ q from nkpair_l M hZF B c s
       have hqr := (ht.2 q r).mpr ⟨(hU.proper r hr).1, i, s, c, his, hc, hq⟩
-      obtain_dep ⟨p', hp'⟩ := name_value_l (R := R) (z := z) (U := U) (name_entry_l M ht.1 hqr).1
-      have hEq := kpair_unique_l E (extension_ext_l O hZF hU) (nkpair_val_l O hZF hU hq (he i c hc) hy hp') hp
-      exact ⟨q, r, hqr, hr, hEq ▸ hp'⟩
+      obtainₛ p' from name_value_l (R := R) (z := z) (U := U) (name_entry_l M ht.1 hqr).1
+      have hEq := kpair_unique_l E (extension_ext_l O hZF hU) (fillₛ nkpair_val_l via [he i c hc]) hp
+      balance via []
   refine ⟨fun p hp => (members p).mp hp |>.elim fun i h => h.elim fun _ h => h.elim fun y h => ⟨e i, y, h.2.2⟩, fun x y => ?_⟩
   constructor
   · rintro ⟨p, hp, hpv⟩
     obtain_dep ⟨i, s, y', his, hy, hp'⟩ := (members p).mp hpv
     obtain_dep ⟨hx, heq⟩ := kpair_injective_l E hp' hp
-    exact ⟨i, s, his, hx, heq ▸ hy⟩
+    balance via []
   · rintro ⟨i, s, his, rfl, hy⟩
-    obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e i) y
+    obtainₛ p from (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e i) y
     exact ⟨p, hp, (members p).mpr ⟨i, s, y, his, hy, hp⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -117,12 +116,10 @@ theoremₛ nseq_entry_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b 
     Rel_force_d M B R z t p c s := by
   let ρ₀ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let ρ : Env M 10 := (((((ρ₀.push f).push t).push i).push s).push c).push p
-  let φ : Formula 1 3 := entry_m (.bound 1) .newest (.bound 2)
+  let φ := set! (t x F) ⟪⌜entry_m⌝ₚ(x, t, F)⟫
   let e : Fin 3 → Term 10 := Fin.cases (.bound 2) (Fin.cases (.bound 1) (fun _ => .bound 4))
-  let α : Formula 1 10 := .conj (.mem (.bound 6) (.bound 9))
-    (.conj (below_m (.bound 9) (.bound 8) (.bound 7) .newest (.bound 6))
-      (.conj (nseq_m (.bound 9) (.bound 6) (.bound 5) (.bound 4))
-        (.conj (check_m (.bound 6) (.bound 3) (.bound 1)) (entry_m (.bound 3) (.bound 2) (.bound 5)))))
+  let α := set! (q y u x v w a z R B) ⟪a ∈ B ∧ ⌜below_m⌝ₚ(B, R, z, q, a) ∧ ⌜nseq_m⌝ₚ(B, a, w, v) ∧
+    ⌜check_m⌝ₚ(a, x, y) ∧ ⌜entry_m⌝ₚ(x, u, w)⟫
   have raw (N : SetTheory.Structure.{u}) (hE : Extensional N) (η : Env N 10) : Formula.satisfies η α ↔
       N.mem (η.bound 6) (η.bound 9) ∧ Below_d N (η.bound 9) (η.bound 8) (η.bound 7) (η.bound 0) (η.bound 6) ∧
       Nseq_d N (η.bound 9) (η.bound 6) (η.bound 5) (η.bound 4) ∧
@@ -131,10 +128,10 @@ theoremₛ nseq_entry_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b 
       nseq_sat_l N hE, check_sat_l N hE, entry_sat_l N hE]
     rfl
   have hh := forces_of_generics_l φ (entry_m_freeClosed _ _ _ rfl rfl rfl) α
-    (by simp -implicitDefEqProofs [α, Definitional.Formula.FreeClosed]) e (.bound 9) (.bound 8) (.bound 7) .newest
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl rfl
+    (by closedₛ) e (.bound 9) (.bound 8) (.bound 7) .newest
+    (by rowₛ) rfl rfl rfl rfl
     (fun N hN η L _ _ _ ha U hU hpU ξ hξ => ?_) hZF ρ O
-      (Fin.cases hs (Fin.cases (check_name_l M (check_range_l M hZF) hb hic) (fun _ => ht.1))) hp.1 hp.2.1
+      (by rowₛ [check_name_l M (check_range_l M hZF) hb hic, ht.1]) hp.1 hp.2.1
       ((raw M hZF.1 ρ).mpr ⟨hb, hp, ht, hic, his⟩)
   · exact (force_entry_l hZF.1 (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M 3)
       p (.bound 1) .newest (.bound 2)).mp hh

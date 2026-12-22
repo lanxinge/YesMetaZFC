@@ -56,11 +56,10 @@ theoremₛ ra_tm_function_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     exact ⟨y,yx,add yx un,fun _ h => rd_fun_unique_l Z.1 un (read h)⟩
   | _ + 5 => omega
 
-theoremₛ Ra_tm_d.unique_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (fn : M.IsSetFunctionFromTo I G X X) (h : Ra_tm_d k X G p x y) (g : Ra_tm_d k X G p x z) : y = z := by
+theoremₛ Ra_tm_d.unique_l (tr cl fn) (h : Ra_tm_d k X G p x y) (g : Ra_tm_d k X G p x z) : y = z := by
   obtain ⟨px,xx,_⟩ := h.mem_l tr
   obtain_dep ⟨_,_,_,eq⟩ := ra_tm_function_l Z tr cl fn p px x xx
-  exact (eq y h).symm.trans (eq z g)
+  balance [eq]
 
 variable (l : M.Models KP) in
 /-- 用一个序对传入程序及其实参。非序对输入保留原值。 -/
@@ -73,14 +72,13 @@ set_predicate Ra_tm_graph_d / ra_tm_graph_m (X G H) in M using l,l.1,(kp_pair_l 
   ⟪Formula.satisfies_isFunctionFromTo_iff(H,X,X) ∧
     ∀ q y, rd_entry0_sat_l(q,y,H) → Ra_tm_at_d(X,G,q,y)⟫
 
-theoremₛ Ra_tm_at_d.read_l {l : M.Models KP} {q} (h : Ra_tm_at_d l X G q y)
+theoremₛ Ra_tm_at_d.read_l {l} {q} (h : Ra_tm_at_d l X G q y)
     (px : M.mem p X) (xx : M.mem x X) (pair : KPair_d M q p x) : Ra_tm_d l X G p x y := by
   rcases h with ⟨_,_,_,_,r,val⟩ | bad
   · chaseₛ
   · exact (bad.1 ⟨p,px,x,xx,pair⟩).elim
 
-theoremₛ ra_tm_at_total_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (fn : M.IsSetFunctionFromTo I G X X) (q : M.Domain) (qx : M.mem q X) :
+theoremₛ ra_tm_at_total_l (tr cl fn) (q : M.Domain) (qx : M.mem q X) :
     ∃ y, M.mem y X ∧ Ra_tm_at_d k X G q y ∧ ∀ z, Ra_tm_at_d k X G q z → y = z := by
   by_cases good : ∃ p, M.mem p X ∧ ∃ x, M.mem x X ∧ KPair_d M q p x
   · obtain_dep ⟨p,px,x,xx,pair⟩ := good

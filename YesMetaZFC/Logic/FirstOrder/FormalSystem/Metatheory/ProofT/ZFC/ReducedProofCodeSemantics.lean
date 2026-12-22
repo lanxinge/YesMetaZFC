@@ -15,12 +15,12 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def CodeProof (𝒩 : Structure.{0,0,0,x} signature) (code conclusion : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ CodeProof (𝒩 : Structure.{0,0,0,x} signature) (code conclusion : 𝒩.Carrier .set) : Prop :=
   ReducedProofPresentation.presentation.graph.condition.body.satisfies
     (templateEnv (.cons code (.cons conclusion .nil)))
 
 /-- 原证明关系加内部自然数 guard 的存在投影。 -/
-noncomputable def ProvableCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion : 𝒩.Carrier .set) : Prop :=
+noncomputable defₛ ProvableCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion) : Prop :=
   ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof conclusion
 
 theoremₛ provableCode_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
@@ -31,7 +31,7 @@ theoremₛ provableCode_satisfies {bound free : SetContext} (env : Env 𝒩 boun
   exact exists_congr (fun proof => NaturalRosserSemantics.natural_graph_satisfies
     ReducedProofPresentation.presentation.graph proof (conclusion.eval env))
 
-theoremₛ codeProof_trace (code conclusion : 𝒩.Carrier .set) :
+theoremₛ codeProof_trace (code conclusion) :
     CodeProof 𝒩 code conclusion ↔
       Witness (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition)
         (node 𝒩 1 [code, conclusion]) := by
@@ -40,7 +40,7 @@ theoremₛ codeProof_trace (code conclusion : 𝒩.Carrier .set) :
   have h := ObjectTrace.condition_satisfies
     (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition)
     (templateEnv (.cons code (.cons conclusion .nil)) : Env 𝒩 [] [.set,.set])
-    omega_term (IntrinsicQuotation.node 1 [.fvar .here, .fvar (.there .here)])
+    omega_term (IntrinsicQuotation.node 1 [vₘ[.here] , vₘ[.there .here]])
   simpa only [node_eval, List.map_cons, List.map_nil] using! h
 
 theoremₛ codeProof_quotation (code) (formula : SetSentence) :

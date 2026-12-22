@@ -11,12 +11,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def od_unique_s {n} (φ : BinarySchema n) : BinarySchema n where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj φ.code.erase (.forallE (.imp
+noncomputable defₛ od_unique_s {n} (φ : BinarySchema n) : BinarySchema n where
+  code := closedₛ .conj φ.code.erase (.forallE (.imp
     (binary_pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) .newest)
     (Formula.extensionalEq .newest (.bound 1))))
 
-theoremₛ od_unique_sat_l (hE : Extensional M) {n} (φ : BinarySchema n) (ρ : Env M n) (a x : M.Domain) :
+theoremₛ od_unique_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (a x : M.Domain) :
     (od_unique_s φ).denote ρ a x ↔ φ.denote ρ a x ∧ ∀ y, φ.denote ρ a y → y = x := by
   simp only [od_unique_s, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, binary_pred_sat_l, Formula.satisfies_extensionalEq_iff_eq hE]
@@ -31,7 +31,7 @@ set_predicate Od_graph_d / od_graph_m (e:assign[n] V F) in M using I, φ :=
     (he : ∀ i, (e i).freeSupport = []) (hV : V.freeSupport = []) (hF : F.freeSupport = []) :
     (od_graph_m φ e V F).FreeClosed := by balance [od_graph_m_freeClosed]
 
-noncomputable def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
+noncomputable defₛ od_graph_s .. (φ) : UnarySchema (n+1) := {
   code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest)
     (od_graph_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest (.bound 1))) }
 
@@ -47,7 +47,7 @@ theoremₛ od_graph_exists_l (hZF : M.Models ZF) (I)
     .. (φ ρ) (hρ : ∀ i, M.IsOrdinal (ρ.bound i))
     {A x} (hx : ∀ y, φ.denote ρ A y ↔ y = x) :
     ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
-  obtainₛ P, hP := ⟪{A, x}⟫
+  letₛ P := ⟪{A, x}⟫
   obtain_dep ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
   have ht := v_transitive_l I hv
   let ψ := od_unique_s φ

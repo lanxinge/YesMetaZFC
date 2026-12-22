@@ -79,7 +79,7 @@ theoremₛ Itb_match_d.return_root_l (names : It_tag_d J O A p t) (ans : Itb_mat
     exact eq.symm ▸ (po_pair_bound_l tn (rd_entry_transitive_l tn on ic).2 sm.1).1
   obtain_dep ⟨U,un,prod⟩ := ja_prod_l k cl vn yn
   let φ : Delta0UnarySchema 5 := {
-    code := closedₛ itp_selected_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    code := closedₛ set! (w A V Y i R) ⟪⌜itp_selected_m⌝ₚ(A, V, Y, i, R, w)⟫
     delta0 := deltaₛ itp_selected_delta_l .. }
   let ρ : Env M 5 := ⟨fun j => [A,V,Y,i,G'].get j,fun _ => V⟩
   have sat w : φ.denote ρ w ↔ Itp_selected_d A V Y i G' w := readₛ itp_selected_sat_l (hE := Z.1) ..
@@ -102,6 +102,6 @@ theoremₛ Itb_match_d.return_root_l (names : It_tag_d J O A p t) (ans : Itb_mat
       obtain_dep ⟨x,xv,y,_,u,_,key,ux,uy⟩ := (sat w).mp ok
       obtain_dep ⟨w',key',wg⟩ := (test xv ux y).mp uy
       exact I.unique key' key ▸ wg
-  exact ⟨g,eq.symm ▸ gn',emb,ab,all⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

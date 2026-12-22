@@ -25,27 +25,27 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ea_rank_cover_l {ω L K X R K' Y S V}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K' Y S)
+    (source : Ep_source_d I ω L K X R) (target : Ep_source_d I ω L K' Y S)
     (limit : M.IsLimitOrdinal L) (hωL : M.mem ω L) (sizes : Sc_rank_size_d I X L)
     (forward : ∀ ν, M.mem ν L → Ea_subset_d ω ν X Y) (hV : M.mem V X) (rank : Vr_d X L V) :
     ∀ x, M.mem x V → ∃ μ W f, M.mem μ L ∧ M.mem W X ∧ M.mem W Y ∧ M.mem f X ∧ M.mem f Y ∧
       M.TransitiveSet W ∧ M.mem x W ∧ M.IsSetBijectionFromTo I f μ W := by
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   intro x hx
-  obtain_dep ⟨β, W, hβ, hW, hw, hxW⟩ := sc_rank_limit_l hZF source.omega source.transitive hc source.theory hV rank limit hx
+  obtain_dep ⟨β, W, hβ, hW, hw, hxW⟩ := fillₛ sc_rank_limit_l via [source.omega, source.transitive, source.theory]
   obtain_dep ⟨W₀, μ, f, hW₀, hw₀, hμ, hf, bf⟩ := sizes.lower β hβ
-  have eq := hw.unique_l hZF source.transitive hW hW₀ hw₀
+  haveₛ eq := hw.unique_l via [source.transitive, hw₀]
   subst W₀
   have ht := hw.transitive_l source.transitive hW
-  obtain_dep ⟨T, hT, bound, iso⟩ := ep_transitive_code_l hZF source ht hf bf
+  obtain_dep ⟨T, hT, bound, iso⟩ := fillₛ ep_transitive_code_l via []
   obtain_dep ⟨ν, hν, μν, ων⟩ := er_joint_l limit.1 hμ hωL
   have νL := limit.1.transitive ν hν
   obtain ⟨K₀, sx⟩ := source.rebase_l (source.transitive L source.cardinal_mem ν hν) ων (source.cardinal_small.mono_mem_l I hc (source.transitive L source.cardinal_mem ν hν) νL)
   obtain ⟨K₁, sy⟩ := target.rebase_l (target.transitive L target.cardinal_mem ν hν) ων (target.cardinal_small.mono_mem_l I hd (target.transitive L target.cardinal_mem ν hν) νL)
   obtain_dep ⟨hWY, hfY⟩ := (forward ν hν).collapse_l hZF sx sy (target.transitive L target.cardinal_mem μ hμ)
     ((sy.cardinal_small_l (ZF.modelsKP hZF)).mono_l μν) hT (fun p hp => by
-      chaseₛ) iso
+      balance via []) iso
   balance via []
 
 /-- 只需一个源的实际小秩层枚举，两侧逐层有限幂一致性便识别整个支撑秩段。 -/
@@ -54,20 +54,20 @@ theoremₛ ea_rank_agree_l {ω L K X R K' Y S V W}
     (agree : ∀ ν, M.mem ν L → Ea_agree_d ω ν X Y)
     (hV rank) (hW : M.mem W Y) (rank' : Vr_d Y L W) : V = W := by
   have cover := ea_rank_cover_l hZF source target limit hωL sizes (fun ν hν => (agree ν hν).subset_l) hV rank
-  obtain_dep ⟨c, hc⟩ := source.code
-  obtain_dep ⟨d, hd⟩ := target.code
+  obtainₛ c from source.code
+  obtainₛ d from target.code
   have inside : M.MemberSubset V Y := by
     intro x hx
     balance [target.transitive] via [cover x hx]
   refine_balance [vr_cross_l, source.transitive, target.transitive]
   intro A hA t ht sub
   obtain_dep ⟨μ, B, f, hμ, hB, hBY, hf, hfY, trans, hAB, bf⟩ := cover A hA
-  obtainₛ g, bg, inverse := ⟪invₛ(f)⟫ via bf
+  obtainₛ g, bg, inverse := ⟪invₛ(f)⟫
   have gf := fn0_of_function_l (ZF.modelsKP hZF) bg.1.1
-  have hg := sc_inverse_mem_l hZF source.omega source.transitive hc source.theory
-    (source.transitive L source.cardinal_mem μ hμ) hB hf gf inverse
-  have hgY := sc_inverse_mem_l hZF target.omega target.transitive hd target.theory
-    (target.transitive L target.cardinal_mem μ hμ) hBY hfY gf inverse
+  haveₛ hg := sc_inverse_mem_l via
+    [source.omega, source.transitive, source.theory, source.transitive L source.cardinal_mem μ hμ]
+  haveₛ hgY := sc_inverse_mem_l via
+    [target.omega, target.transitive, target.theory, target.transitive L target.cardinal_mem μ hμ]
   obtain_dep ⟨ν, hν, μν, ων⟩ := er_joint_l limit.1 hμ hωL
   have νL := limit.1.transitive ν hν
   obtain ⟨K₀, sx⟩ := source.rebase_l (source.transitive L source.cardinal_mem ν hν) ων (source.cardinal_small.mono_mem_l I hc (source.transitive L source.cardinal_mem ν hν) νL)
@@ -90,12 +90,12 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theoremₛ er_enumeration_l {ω L K X R W}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (power : Sc_power_d X)
+    (source : Ep_source_d I ω L K X R) (power : Sc_power_d X)
     (limit : M.IsLimitOrdinal L) (hW : M.mem W X) (rank : Vr_d X L W)
     (lower : ∀ β, M.mem β L → ∃ U μ f, M.mem U X ∧ Vr_d X β U ∧ M.mem μ L ∧
       M.mem f X ∧ M.IsSetBijectionFromTo I f μ U) :
     ∃ e, M.mem e X ∧ M.IsSetBijectionFromTo I e L W := by
-  obtain_dep ⟨c, hc⟩ := source.code
+  obtainₛ c from source.code
   obtain_dep ⟨B, G, hB, hG, cert⟩ := rank
   have rank : Vr_d X L W := ⟨B, G, hB, hG, cert⟩
   have gf := (cert W hW).2.1
@@ -108,8 +108,7 @@ private theoremₛ er_enumeration_l {ω L K X R W}
   obtain_dep ⟨C, hC, subsets⟩ := power Q hQ
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases G (fun _ => L)), fun _ => L⟩
   let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (Formula.existsMem (.bound 5) (sh_bijection_m (.bound 2) .newest (.bound 1)))) }
+    code := closedₛ set! (f x z R v) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, R) ∧ ∃ A ∈ v, ⌜sh_bijection_m⌝ₚ(f, A, w)⟫ }
   have read β f : φ.denote ρ β f ↔ ∃ U, M.mem U W ∧ Rd_entry_d β U G ∧
       ∃ μ, M.mem μ L ∧ M.IsSetBijectionFromTo I f μ U := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -118,8 +117,8 @@ private theoremₛ er_enumeration_l {ω L K X R W}
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (sh_bijection_delta_l ..))))
-    ρ (Fin.cases hW (Fin.cases hG (fun _ => source.cardinal_mem))) source.cardinal_mem hC (fun β hβ => by
-      obtain_dep ⟨U, hU, hu⟩ := gf.2.1 β hβ
+    ρ (by rowₛ [source.cardinal_mem]) source.cardinal_mem hC (fun β hβ => by
+      chaseₛ [gf] at β as ⟨U, hU, hu⟩
       obtain_dep ⟨U', μ, f, hU', rank', hμ, hfx, bij⟩ := lower β hβ
       have eq := rank'.unique_l hZF source.transitive hU' (source.transitive B hB U hU) (stage β U hβ hu)
       subst U'
@@ -131,8 +130,8 @@ private theoremₛ er_enumeration_l {ω L K X R W}
         (read β f).mpr ⟨U, uw, hu, μ, hμ, bij⟩⟩)
   have covered x (hx : M.mem x W) : ∃ β m f, M.mem β L ∧ M.mem m L ∧ M.mem f C ∧
       Rd_entry_d β f H ∧ Rd_entry_d m x f := by
-    obtain_dep ⟨β, U, hβ, hU, hu, hxU⟩ := sc_rank_limit_l hZF source.omega source.transitive hc source.theory hW rank limit hx
-    obtain_dep ⟨f, hfc, hβf⟩ := hf.2.1 β hβ
+    obtain_dep ⟨β, U, hβ, hU, hu, hxU⟩ := fillₛ sc_rank_limit_l via [source.omega, source.transitive, source.theory]
+    chaseₛ [hf] at β as ⟨f, hfc, hβf⟩
     obtain_dep ⟨U', hU', hg, μ, hμ, bij⟩ := (read β f).mp (select β f hβf)
     have eq := hu.unique_l hZF source.transitive hU (source.transitive W hW U' hU') (stage β U' hβ hg)
     subst U'
@@ -146,13 +145,9 @@ private theoremₛ er_enumeration_l {ω L K X R W}
   let η : Env M 7 := ⟨Fin.cases L (Fin.cases C (Fin.cases K (Fin.cases H
     (Fin.cases z (Fin.cases o (fun _ => q)))))), fun _ => L⟩
   let ψ : BinarySchema 7 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
-      (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 7)
-      (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 9))
-        (.conj (rd_entry0_m (.bound 10) (.bound 3) .newest)
-          (.conj (rd_entry0_m (.bound 11) (.bound 2) .newest)
-            (.conj (rd_entry0_m (.bound 2) (.bound 5) (.bound 1))
-              (rd_entry0_m .newest (.bound 4) (.bound 12))))))))) }
+    code := closedₛ set! (y x z u v w a b c) ⟪∃ r ∈ z, ∃ s ∈ z, ∃ t ∈ u, ∃ d ∈ v,
+      ⌜rd_entry0_m⌝ₚ(r, t, w) ∧ ⌜rd_entry0_m⌝ₚ(a, r, d) ∧ ⌜rd_entry0_m⌝ₚ(b, s, d) ∧
+      ⌜rd_entry0_m⌝ₚ(s, x, t) ∧ ⌜rd_entry0_m⌝ₚ(d, y, c)⟫ }
   have decode x i : ψ.denote η x i ↔ ∃ β, M.mem β L ∧ ∃ m, M.mem m L ∧
       ∃ f, M.mem f C ∧ ∃ s, M.mem s K ∧ Rd_entry_d β f H ∧ Rd_entry_d z β s ∧
         Rd_entry_d o m s ∧ Rd_entry_d m x f ∧ Rd_entry_d s i q := by
@@ -185,9 +180,8 @@ private theoremₛ er_enumeration_l {ω L K X R W}
     subst m'
     have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 β f' f hβf' hβf
     subst f'
-    obtain_dep ⟨_, _, _, _, _, bij⟩ := (read β f).mp (select β f hβf)
-    balance [bij.1.1.1.2 m]
-  let equal : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
+    balance via [(read β f).mp (select β f hβf)]
+  let equal : BinarySchema 0 := { code := closedₛ set! (y x) ⟪x = y⟫ }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => L⟩
   have eqs a b : equal.denote ε a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain_dep ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory equal (by
@@ -200,7 +194,7 @@ private theoremₛ er_enumeration_l {ω L K X R W}
       ((eqs a x).mp (is a x ha)).trans ((eqs b x).mp (is b x hb)).symm⟩ inj
 
 theoremₛ ea_rank_size_l {ω L K X R Y W}
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (power) (hierarchy : Sc_hierarchy_d X)
+    (target : Ep_source_d I ω L K X R) (power) (hierarchy : Sc_hierarchy_d X)
     (hY : M.TransitiveSet Y) (limit) (hWX : M.mem W X) (hWY : M.mem W Y)
     (rank) (rank' : Vr_d Y L W) (sizes : Sc_rank_size_d I Y L) : Sc_rank_size_d I X L := by
   have lower β (hβ : M.mem β L) : ∃ U μ f, M.mem U X ∧ Vr_d X β U ∧ M.mem μ L ∧
@@ -208,13 +202,13 @@ theoremₛ ea_rank_size_l {ω L K X R Y W}
     obtain_dep ⟨U, μ, f, hU, hu, hμ, hf, bij⟩ := sizes.lower β hβ
     obtain_dep ⟨V, hV, hv⟩ := hierarchy β (target.transitive L target.cardinal_mem β hβ) (limit.1.mem hβ)
     have βW := rank.ordinal_subset_l hZF target.transitive hWX β hβ
-    obtain_dep ⟨hUW, huW⟩ := rank'.rank_l hZF hY hWY limit βW hU hu
-    obtain_dep ⟨hVW, hvW⟩ := rank.rank_l hZF target.transitive hWX limit βW hV hv
-    have eq := huW.unique_l hZF (rank.transitive_l target.transitive hWX) hUW hVW hvW
+    obtain_dep ⟨hUW, huW⟩ := fillₛ rank'.rank_l via []
+    obtain_dep ⟨hVW, hvW⟩ := fillₛ rank.rank_l via [target.transitive]
+    haveₛ eq := huW.unique_l via [rank.transitive_l target.transitive hWX, hvW]
     subst V
-    have hfW := rank'.relation_mem_l hY hWY limit
-      (rank.ordinal_subset_l hZF target.transitive hWX μ hμ) hUW hf (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1).1
+    haveₛ hfW := rank'.relation_mem_l via
+      [rank.ordinal_subset_l hZF target.transitive hWX μ hμ, (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1).1]
     exact_pack ⟨U, μ, f, hV, hv, hμ, target.transitive W hWX f hfW, bij⟩
-  balance via [er_enumeration_l hZF target power limit hWX rank lower]
+  balance via [(fillₛ er_enumeration_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

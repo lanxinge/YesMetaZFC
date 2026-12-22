@@ -30,13 +30,12 @@ theoremₛ fg_table_exists_l {m V T A} (limit : M.IsLimitOrdinal m)
   case value =>
     intro x hx
     obtain_dep ⟨f, ff, ef⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
-    have fv := v_relation_mem_l I rank limit (v_power_mem_l I rank limit hT power)
-      (fn0_of_function_l (ZF.modelsKP hZF) ff).1
+    haveₛ fv := v_relation_mem_l via [v_power_mem_l I rank limit hT power, (fn0_of_function_l (ZF.modelsKP hZF) ff).1]
     refine ⟨f, fv, ⟨ff, ef⟩, ?_⟩
     intro g hg
     obtain_dep ⟨fg, eg⟩ := hg
-    exact ff.1.1.eq_of_pairMember_iff hZF.1 fg.1.1 fun z y => (ef z y).trans (eg z y).symm
-  exact ⟨K,fn,read⟩
+    chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -59,11 +58,11 @@ theoremₛ fg_code_bounded_l {T A x f} (hT : M.mem T V)
     (power : M.IsPowerSetOf A T) (code : Fg_code_d Z A x f) :
     ∃ r : Ft_rep_m I G, r.graph = f ∧ Fe_bounded_d Z V r ∧
       Ft_image_d Z order generic x (ft_class_l Z order generic r) := by
-  have hA := ft_power_generic_l hZFC hω limit rank carrier order generic hT power
+  haveₛ hA := ft_power_generic_l via []
   let r : Ft_rep_m I G := ⟨A,T,ft_power_union_l power,f,code.1.1,code.1.2.1,hA⟩
-  have hAV := v_power_mem_l I rank limit hT power
+  haveₛ hAV := v_power_mem_l via []
   have fn := fn0_of_function_l (ZF.modelsKP Z) code.1
-  exact_pack ⟨r,rfl,⟨v_relation_mem_l I rank limit hAV fn.1,
+  exact_pack ⟨r,rfl,⟨(fillₛ v_relation_mem_l via [fn.1]),
     fn.mono_target_l (v_transitive_l I rank A hAV)⟩,r,
     (fun z hz => (code.2 z x).mpr ⟨hz,rfl⟩),rfl⟩
 
@@ -81,12 +80,12 @@ theoremₛ fe_ground_image_map_l .. (hT) (trans : M.TransitiveSet T) :
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full T V K).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   have fnA : Fn0_d (e T) A (e K) := fnE.retarget_l (fun {x} {y} xy => by
     obtain_dep ⟨z,f,zf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
-    obtain_dep ⟨r,eq,bounded,_⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read z f).mp zf).2
+    obtain_dep ⟨r,eq,bounded,_⟩ := fillₛ fg_code_bounded_l via [((read z f).mp zf).2]
     exact (quot.representatives _).mpr ⟨r,bounded,congrArg e eq⟩)
   obtain_dep ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
   refine ⟨H,comp.1,fun x hx B xB => ?_⟩
-  obtain_dep ⟨f,_,xf⟩ := fn.2.2 x hx
-  obtain_dep ⟨r,eq,bounded,image⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read x f).mp xf).2
+  chaseₛ [fn] at x as ⟨f,_,xf⟩
+  obtain_dep ⟨r,eq,bounded,image⟩ := fillₛ fg_code_bounded_l via [((read x f).mp xf).2]
   have xfE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 x f K).mp xf
   exact_pack ⟨_,image,r,bounded,rfl,eq.symm ▸ (comp.value_l fnA quot.function xfE).mp xB⟩
 

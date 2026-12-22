@@ -58,7 +58,7 @@ theoremₛ dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V 
   have result : Dj_limit_succ_d α L Q G K b₁ Y₁ V₁ P₁ :=
     ⟨A,p,H,R,q,c,C,S,E,F₁,raw,iso,mark,proj,ne',crit⟩
   obtain ⟨rfl,rfl,rfl,rfl⟩ := result.unique_l Z old
-  obtain_dep ⟨f,inj,route⟩ := dj_collapse_copy_l Z iso₀ iso ginj
+  obtain_dep ⟨f,inj,route⟩ := fillₛ dj_collapse_copy_l via []
   have entry x y : Rd_entry_d x y f ↔ Dj_lim_copy_entry_d P₀ J P₁ x y := by
     constructor
     · intro xy
@@ -73,7 +73,7 @@ theoremₛ dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V 
       obtain_dep ⟨u,B,ua,ub,bx⟩ := ((proj₀.2.2.2 i p ip).2 a x).mp ax
       obtain_dep ⟨v,D,vb,vd,dy⟩ := ((proj.2.2.2 i q iq).2 b y).mp by'
       exact (route x y).mpr ⟨B,D,bx,(gread B D).mpr ⟨i,a,b,h,u,v,ih,ab,ua,vb,ub,vd⟩,dy⟩
-  obtain_dep ⟨j,hj⟩ := ne
+  obtainₛ j from ne
   obtain_dep ⟨a,ja⟩ := (s.index_domain j).mp hj
   obtain_dep ⟨b,jb⟩ := (t.index_domain j).mp hj
   obtain_dep ⟨h,jh⟩ := (copy.domain j).mp hj
@@ -96,17 +96,17 @@ theoremₛ dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V 
   obtain_dep ⟨q,iq⟩ := (cone.domain i).mp hi
   let left : Dj_lim_node_m I Q₀ P₀ := ⟨i,c,X,A,R,p,ic,ip,sx⟩
   let right : Dj_lim_node_m I Q P₁ := ⟨i,e,T,B,S,q,ie,iq,sy⟩
-  have move := copy.stages i h c X A R e T B S ih ic ie sx sy
+  haveₛ move := copy.stages .. ih ic ie sx sy
   have out r := move.inject.1.2.2 (x r) (hx r).1
   let y r := Classical.choose (out r)
   have hy r := Classical.choose_spec (out r)
-  obtain_dep ⟨a,ha⟩ := sm.2.1
-  obtain_dep ⟨b,hb⟩ := smt.2.1
+  obtainₛ a from sm.2.1
+  obtainₛ b from smt.2.1
   let ξ : left.env_m n := ⟨fun r => ⟨x r,(hx r).1⟩,fun _ => ⟨a,ha⟩⟩
   let θ : right.env_m n := ⟨fun r => ⟨y r,(hy r).1⟩,fun _ => ⟨b,hb⟩⟩
   have xp r := ((proj₀.2.2.2 i p ip).2 (x r) (ρ.bound r).val).mpr (hx r).2
   have yq r : Rd_entry_d (y r) (η.bound r).val q := by
-    obtain_dep ⟨z,_,yz⟩ := (cone.projection i q e T S iq ie smt).1.1.2.2 (y r) (hy r).1
+    chaseₛ [(cone.projection i q e T S iq ie smt).1, (hy r).1] at (y r) as ⟨z,_,yz⟩
     have eq := inj.1.1.2 (ρ.bound r).val z (η.bound r).val
       ((entry (ρ.bound r).val z).mpr ⟨i,h,p,q,x r,y r,ih,ip,iq,(hy r).2,xp r,yz⟩) (rep r)
     exact eq ▸ yz

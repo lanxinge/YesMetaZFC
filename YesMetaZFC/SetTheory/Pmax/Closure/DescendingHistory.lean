@@ -26,12 +26,12 @@ theoremₛ cl_strength_parameter_trace_l {ω Ω z p q}
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q) (pq : Co_pmax_lt_d Z P Q) :
     ∀ x, M.mem x P.k.val → (M.mem x P.a.val ↔ M.mem x Q.a.val) := by
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P Q pq
+  obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
   obtain_dep ⟨_,_,_,_,h,last,tip,tr,src,zj,_,aj⟩ := cl_chain_archive_read_l Z hw P Q root av
   have zα := (h.diagram.model_domain z).mpr ⟨P.c,h.first⟩
   obtain_dep ⟨e,ze⟩ := h.leg_l Z zα (.inl rfl)
-  have em := h.diagram.elementary z z e P.c P.D P.R P.c P.D P.R ze h.first h.first P.src.1 P.src.1
-  obtain_dep ⟨k,_,ke⟩ := em.1.1.2.2 P.k.val P.k.property
+  haveₛ em := h.diagram.elementary .. ze h.first h.first P.src.1 P.src.1
+  chaseₛ [em.1, P.k.property] at P.k.val as ⟨k,_,ke⟩
   have kp := (h.diagram.identity z e ze P.k.val k ke).symm ▸ ke
   haveₛ jm := h.diagram.elementary via [h.first, P.src.1, src.1]
   have fix := co_history_tail_fixed_l Z wf hw zero h.diagram h.linear h.steps h.limits
@@ -70,7 +70,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
   obtainₛ δ, un := ⟪⋃C⟫
   have height {i q} (iq : Rd_entry_d i q E) (R : Co_pmax_condition_d Z ω Ω z q) : Rd_entry_d q R.k.val F := by
     obtain_dep ⟨U,pu⟩ := upper i q iq
-    obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P U pu
+    obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
     exact (fr q R.k.val).mpr ⟨(rng q).mpr ⟨i,iq⟩,v,av,(cl_chain_archive_read_l Z hw P R root av).2.1⟩
   have read x : M.mem x δ ↔ ∃ i q, Rd_entry_d i q E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem x R.k.val := by
     constructor
@@ -112,7 +112,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
       obtain_dep ⟨i,iq⟩ := (rng q).mp qa
       obtain_dep ⟨R,_⟩ := upper i q iq
       exact ⟨R.k.val,high iq R,height iq R⟩⟩
-    obtainₛ D, df, dr := ⟪F ∘ E⟫ via ea, fa
+    obtainₛ D, df, dr := ⟪F ∘ E⟫
     have stages {i k} (ik : Rd_entry_d i k D) :
         ∃ q, Rd_entry_d i q E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z q, k = R.k.val := by
       obtain_dep ⟨_,q,iq,qk⟩ := (dr i k).mp ik
@@ -131,11 +131,11 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
       fun ⟨k,kB,xk⟩ => by
         obtain_dep ⟨i,ik⟩ := (br k).mp kB
         obtain_dep ⟨q,iq,R,rfl⟩ := stages ik
-        exact ⟨i,q,iq,R,xk⟩⟩
+        balance via []⟩
     rcases oδ.trichotomy Z.1 hΩ.1 (KP.difference_exists_d K) (KP.intersection_exists_d K δ Ω) with e | l | h
     · have eq := Z.1.eq_of_same_members δ Ω e
       have cofinal : M.IsCofinalOrdinalSequence I D ω Ω := eq ▸
-        (show M.IsCofinalOrdinalSequence I D ω δ from ⟨lim,inc,⟨oδ,ord,B,br,un'⟩,fun _ _ _ h => df.output_mem_of_pairMember h⟩)
+        (show M.IsCofinalOrdinalSequence I D ω δ from ⟨lim,inc,⟨oδ,ord,B,br,un'⟩,fun _ _ _ h => by chaseₛ⟩)
       obtainₛ id, hi := ⟪idₛ(ω)⟫ using I
       have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,hi.1⟩
       have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,hi.1⟩ hΩ
@@ -155,7 +155,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
   have rows q (qa : M.mem q A) : ∃ α T Q G H, Cl_prefix_row_d Z ω z P.c P.k.val P.J.val δ Q₀ G₀ H₀ q α T Q G H := by
     obtain_dep ⟨i,iq⟩ := (rng q).mp qa
     obtain_dep ⟨R,pr⟩ := upper i q iq
-    obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P R pr
+    obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
     exact_pack ⟨v 1,v 2,v 3,v 4,v 5,row iq R av⟩
   have choose {q a T Q G H} (s : Cl_prefix_row_d Z ω z P.c P.k.val P.J.val δ Q₀ G₀ H₀ q a T Q G H) :
       ∃ i, Rd_entry_d i q E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z q, Co_pmax_lt_d Z P R ∧
@@ -163,7 +163,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
     obtain_dep ⟨qa,_,_,_⟩ := (qr q Q).mp s.row
     obtain_dep ⟨i,iq⟩ := (rng q).mp qa
     obtain_dep ⟨R,pr⟩ := upper i q iq
-    obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P R pr
+    obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
     have t := row iq R av
     have eq := qf.2 q Q (v 3) s.row t.row
     have len := Z.1.eq_of_same_members a (v 1) fun k =>
@@ -174,7 +174,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
     (fun x xd => by
       obtain_dep ⟨i,q,iq,R,xk⟩ := (read x).mp xd
       obtain_dep ⟨U,pu⟩ := upper i q iq
-      obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P U pu
+      obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
       obtain_dep ⟨_,_,_,_,_,last,_,_,_,zj,kj,_⟩ := cl_chain_archive_read_l Z hw P R root av
       exact_pack ⟨R.k.val,q,v 1,v 2,v 3,v 4,v 5,v 14,row iq R av,last,xk,zj,kj⟩)
     (by
@@ -185,19 +185,19 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
       · have eq := chain.2 i q r iq ((Z.1.eq_of_same_members i j ij).symm ▸ jr)
         subst r
         rw [qf.2 q Q N s.row t.row,gf.2 q G F s.map t.map,hf.2 q H L s.filter t.filter]
-        exact ⟨fun _ => Iff.rfl,fun _ _ _ => Iff.rfl,fun _ => Iff.rfl⟩
+        balance via []
       · simpa only [av₃,av₄,av₅,bw₃,bw₄,bw₅] using
           cl_chain_archive_prefix_l CM wf hw zero P R S root pr (desc ij iq jr R S) av aw k (av₁ ▸ ka)
       · have h := cl_chain_archive_prefix_l CM wf hw zero P S R root ps (desc ji jr iq S R) aw av k (bw₁ ▸ kb)
         rw [av₃,av₄,av₅,bw₃,bw₄,bw₅]
         exact ⟨fun _ => (h.model _).symm,fun _ lk _ => (h.arrows _ lk _).symm,fun _ => (h.filter _).symm⟩)
-  have jm := hist.diagram.elementary z δ j P.c P.D P.R d Y S zj hist.first tip root.model.1 src.1
-  obtain_dep ⟨a,aY,ja⟩ := jm.1.1.2.2 P.a.val P.a.property
+  haveₛ jm := hist.diagram.elementary via [hist.first, root.model.1, src.1]
+  chaseₛ [jm.1, P.a.property] at P.a.val as ⟨a,aY,ja⟩
   have tail {i q} (iq : Rd_entry_d i q E) (R : Co_pmax_condition_d Z ω Ω z q) :
       ∃ b B V e, Rd_entry_d R.k.val b Q ∧ M.TransitiveSet B ∧ Smem_d I b B V ∧
         It_map_d G R.k.val δ e ∧ Rd_entry_d R.a.val a e ∧ ∀ x, M.mem x R.k.val → Rd_entry_d x x e := by
     obtain_dep ⟨U,pu⟩ := upper i q iq
-    obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P U pu
+    obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
     obtain_dep ⟨_,_,_,_,_,ha,hb,tb,sb,zv,kv,pa⟩ := cl_chain_archive_read_l Z hw P R root av
     have pre := keep (row iq R av) R.k.val ha.predecessor_mem
     have hq := (pre.model (v 11)).mp hb
@@ -205,10 +205,10 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
       ((row iq R av).history.diagram.map_bound_l Z zv)
     have zg := (pre.arrows z zk (v 14)).mp zv
     obtain_dep ⟨e,re⟩ := hist.leg_l Z last.predecessor_mem (.inr (high iq R))
-    have em := hist.diagram.elementary R.k.val δ e (v 11) (v 12) (v 13) d Y S re hq tip sb.1 src.1
+    haveₛ em := hist.diagram.elementary via [sb.1, src.1]
     haveₛ rm := hist.diagram.elementary via [hist.first, root.model.1, sb.1]
-    obtain_dep ⟨a',_,ea⟩ := em.1.1.2.2 R.a.val (rm.1.1.output_mem_of_pairMember pa)
-    have eq := jm.1.1.1.2 _ _ _ (hist.diagram.comp z R.k.val δ (v 14) e j zg re zj _ _ _ pa ea) ja
+    chaseₛ [em.1] at R.a.val as ⟨a',_,ea⟩
+    have eq := jm.1.1.1.2 _ _ _ (fillₛ hist.diagram.comp .. zg re zj _ _ _ pa ea) ja
     exact_pack ⟨v 11,v 12,v 13,e,hq,tb,sb,re,eq ▸ ea,
       co_history_tail_fixed_l Z wf hw zero hist.diagram hist.linear hist.steps hist.limits
         (fun _ _ h => hist.model_l Z h) root hist.first hq sb tb zg kv δ last.predecessor_mem (.inr (high iq R)) e re⟩
@@ -223,17 +223,17 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
       have ka := hist.diagram.order.ordinal.transitive δ last.predecessor_mem R.k.val (high iq R)
       obtain_dep ⟨c,C,U,sc,_,src₀⟩ := hist.rows s sa
       obtain_dep ⟨f,sf⟩ := hist.leg_l Z ka (.inr sk)
-      have gm := hist.diagram.elementary s δ g c C U d Y S sg sc tip src₀.1 src.1
-      have fm := hist.diagram.elementary s R.k.val f c C U b B V sf sc kb src₀.1 sm.1
-      have em := hist.diagram.elementary R.k.val δ e b B V d Y S ke kb tip sm.1 src.1
-      obtain_dep ⟨v,vB,uv⟩ := fm.1.1.2.2 u (gm.1.1.input_mem_of_pairMember ux)
+      haveₛ gm := hist.diagram.elementary via [src₀.1, src.1]
+      haveₛ fm := hist.diagram.elementary via [src₀.1, sm.1]
+      haveₛ em := hist.diagram.elementary via [sm.1, src.1]
+      obtain_dep ⟨v,vB,uv⟩ := fm.1.1.2.2 u (by chaseₛ)
       obtain_dep ⟨y,_,vy⟩ := em.1.1.2.2 v vB
-      have eq := gm.1.1.1.2 _ _ _ (hist.diagram.comp s R.k.val δ f e g sf ke sg _ _ _ uv vy) ux
+      have eq := gm.1.1.1.2 _ _ _ (fillₛ hist.diagram.comp .. sf ke sg _ _ _ uv vy) ux
       have va := (Smap_d.member_l I Z hw sm src em (eq ▸ vy) ea).mpr xa
       exact ⟨i,q,iq,R,(em.1.1.1.2 _ _ _ (fix v (cl_condition_parameter_subset_l Z R v va)) (eq ▸ vy)) ▸ va⟩
     · rintro ⟨i,q,iq,R,xa⟩
       obtain_dep ⟨b,B,V,e,kb,_,sm,ke,ea,fix⟩ := tail iq R
-      have em := hist.diagram.elementary R.k.val δ e b B V d Y S ke kb tip sm.1 src.1
+      haveₛ em := hist.diagram.elementary via [sm.1, src.1]
       exact (Smap_d.member_l I Z hw sm src em (fix x (cl_condition_parameter_subset_l Z R x xa)) ea).mp xa
   refine_pack ⟨δ,α,T,Q,G,H,d,Y,S,j,a,lim,below,last,hist,tip,tr,src,zj,kj,ja,param,read,fun i q iq v av => ?_⟩
   obtain_dep ⟨R,_⟩ := upper i q iq
@@ -251,7 +251,7 @@ theoremₛ cl_chain_tail_l {ω z E n} (wf hw zero) (nw : M.mem n ω) (ef : M.IsS
   have sr i j : φ.toBinarySchema.denote ρ i j ↔ M.SuccessorOf j i := readₛ KP.succ0_sat_l Z.1 ..
   obtain_dep ⟨S,sf,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := ω) (fun i iw => by
     obtain_dep ⟨j,h,jw⟩ := hw.1.2 i iw
-    exact ⟨j,jw,(sr i j).mpr h⟩) (fun i _ j k hj hk => ((sr i j).mp hj).eq Z.1 ((sr i k).mp hk))
+    balance [Z.1]) (fun i _ j k hj hk => ((sr i j).mp hj).eq Z.1 ((sr i k).mp hk))
   obtain_dep ⟨a,an,aw⟩ := hw.1.2 n nw
   obtain_dep ⟨H,hf,za,step⟩ := kp_iterate_l K (ZF.separates_l Z) hw zero aw sf
   let F := fn0_function_l K hf
@@ -265,25 +265,25 @@ theoremₛ cl_chain_tail_l {ω z E n} (wf hw zero) (nw : M.mem n ω) (ef : M.IsS
       intro jw i ij x y ix jy
       rcases SetTheory.Internal.omega_cases_l K hw jw with e | ⟨k,kw,sk⟩
       · exact (e i ij).elim
-      · obtain_dep ⟨u,_,ku⟩ := hf.2.1 k kw
+      · chaseₛ [hf] at k as ⟨u,_,ku⟩
         have uy := lift sk ku jy
         rcases (sk i).mp ij with ik | eq
-        · exact (o.mem (F.output_mem_of_pairMember jy)).transitive u uy x
+        · exact (o.mem (by chaseₛ)).transitive u uy x
             (ih k sk.predecessor_mem kw i ik x u ix ku)
         · exact (F.1.2 k u x ku ((Z.1.eq_of_same_members i k eq) ▸ ix)) ▸ uy
   have inc : M.IsIncreasingOrdinalSequence I H ω := ⟨⟨⟨o,F.1,F.2.1⟩,fun _ _ _ h =>
-    o.mem (F.output_mem_of_pairMember h)⟩,fun i _ j jw ij x y ix jy => mono j jw i ij x y ix jy⟩
-  have zw := F.input_mem_of_pairMember za
+    o.mem (by chaseₛ)⟩,fun i _ j jw ij x y ix jy => mono j jw i ij x y ix jy⟩
+  chaseₛ as zw : M.mem z ω
   have after i j (ij : Rd_entry_d i j H) : M.mem n j := by
-    rcases o.wellOrder.linear.compare z zw i (F.input_mem_of_pairMember ij) with eq | zi | iz
+    rcases o.wellOrder.linear.compare z zw i (by chaseₛ) with eq | zi | iz
     · exact (F.1.2 z a j za ((Z.1.eq_of_same_members z i eq).symm ▸ ij)) ▸ an.predecessor_mem
-    · exact (o.mem (F.output_mem_of_pairMember ij)).transitive a
-        (inc.2 z zw i (F.input_mem_of_pairMember ij) zi a j za ij) n an.predecessor_mem
+    · exact (o.mem (by chaseₛ)).transitive a
+        (inc.2 z zw i (by chaseₛ) zi a j za ij) n an.predecessor_mem
     · exact (zero i iz).elim
   have cofinal i (iw : M.mem i ω) : ∃ k j, Rd_entry_d k j H ∧ M.mem i j := by
-    obtain_dep ⟨j,_,ij⟩ := hf.2.1 i iw
+    chaseₛ [hf] at i as ⟨j,_,ij⟩
     obtain_dep ⟨k,s,kw⟩ := hw.1.2 i iw
-    obtain_dep ⟨l,lw,kl⟩ := hf.2.1 k kw
+    chaseₛ [hf] at k as ⟨l,lw,kl⟩
     have jl := lift s ij kl
     refine ⟨k,l,kl,?_⟩
     rcases o.wellOrder.linear.compare i iw j (F.output_mem_of_pairMember ij) with eq | lt | gt
@@ -294,9 +294,9 @@ theoremₛ cl_chain_tail_l {ω z E n} (wf hw zero) (nw : M.mem n ω) (ef : M.IsS
   have et : M.IsSetFunctionFromTo I E ω A := ⟨ef,ed,fun i iw => by
     obtain_dep ⟨q,iq⟩ := (ed i).mp iw
     exact ⟨q,(rng q).mpr ⟨i,iq⟩,iq⟩⟩
-  obtainₛ D, df, dr := ⟪E ∘ H⟫ via F, et
+  obtainₛ D, df, dr := ⟪E ∘ H⟫
   exact_pack ⟨H,D,F,inc,df.1,df.2.1,after,cofinal,fun i q => (dr i q).trans
-    ⟨And.right,fun ⟨j,ij,jq⟩ => ⟨F.input_mem_of_pairMember ij,j,ij,jq⟩⟩⟩
+    ⟨And.right,fun ⟨j,ij,jq⟩ => ⟨by chaseₛ,j,ij,jq⟩⟩⟩
 
 /-- 两个旧条件使用它们的共同严格尾段。末高度与末参数分别由同一个并确定，
     故较早条件的实际极限档案属于较晚条件的末行，原加强的理想迹也保留。 -/
@@ -342,8 +342,8 @@ theoremₛ cl_descending_archive_l {ω Ω z p q E i₀ i₁}
           obtain ⟨Q⟩ := conditions kq
           balance [co_pmax_lt_trans_l, (ih k sk.predecessor_mem ik ir kq R Q), (adjacent sk kq js Q S)]
         · exact adjacent ((Z.1.eq_of_same_members i k eq).symm ▸ sk) ir js R S
-  have pq := edge i₁ ij ip jq P Q
-  obtain_dep ⟨F,D,ft,inc,df,dd,after,cofinal,dr⟩ := cl_chain_tail_l CM wf hw zero ((dom i₁).mpr ⟨q,jq⟩) chain dom
+  haveₛ pq := edge via [P, Q]
+  obtain_dep ⟨F,D,ft,inc,df,dd,after,cofinal,dr⟩ := fillₛ cl_chain_tail_l via [(dom i₁).mpr ⟨q,jq⟩]
   have upper i r (ir : Rd_entry_d i r D) : ∃ R : Co_pmax_condition_d Z ω Ω z r, Co_pmax_lt_d Z Q R := by
     obtain_dep ⟨j,if₀,jr⟩ := (dr i r).mp ir
     obtain ⟨R⟩ := conditions jr
@@ -366,13 +366,13 @@ theoremₛ cl_descending_archive_l {ω Ω z p q E i₀ i₁}
   have later {i r} (ir : Rd_entry_d i r E) (R : Co_pmax_condition_d Z ω Ω z r) :
       ∃ k s, Rd_entry_d k s D ∧ ∃ S : Co_pmax_condition_d Z ω Ω z s, Co_pmax_lt_d Z R S := by
     obtain_dep ⟨k,l,kl,il⟩ := cofinal i ((dom i).mpr ⟨r,ir⟩)
-    have lw := ft.output_mem_of_pairMember kl
+    chaseₛ as lw : M.mem l ω
     obtain_dep ⟨s,ls⟩ := (dom l).mp lw
     obtain ⟨S⟩ := conditions ls
     exact ⟨k,s,(dr k s).mpr ⟨l,kl,ls⟩,S,by balance [edge]⟩
   have fullδ x : M.mem x δ ↔ ∃ i r, Rd_entry_d i r E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z r, M.mem x R.k.val := by
     exact (pδ x).trans ⟨fun ⟨i,r,ir,R,xk⟩ => by
-      chaseₛ,fun ⟨i,r,ir,R,xk⟩ => by
+      balance via [] ,fun ⟨i,r,ir,R,xk⟩ => by
         obtain_dep ⟨k,s,ks,S,rs⟩ := later ir R
         exact ⟨k,s,ks,S,(cl_condition_height_l Z S).2.2.1.transitive _ (co_strength_height_strict_l Z R S rs) x xk⟩⟩
   have fulla x : M.mem x a ↔ ∃ i r, Rd_entry_d i r E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z r, M.mem x R.a.val := by
@@ -380,8 +380,8 @@ theoremₛ cl_descending_archive_l {ω Ω z p q E i₀ i₁}
       obtain_dep ⟨l,_,lr⟩ := (dr i r).mp ir
       exact ⟨l,r,lr,R,xa⟩,fun ⟨i,r,ir,R,xa⟩ => by
         obtain_dep ⟨k,s,ks,S,rs⟩ := later ir R
-        exact ⟨k,s,ks,S,(cl_strength_parameter_trace_l CM wf hw zero R S rs x (cl_condition_parameter_subset_l Z R x xa)).mp xa⟩⟩
-  have inside := cl_history_archive_end_l CM wf hw zero P Q pq hist next ha en bn ty tw sy sw zj zf kj kf aj af
+        exact ⟨k,s,ks,S,(fillₛ cl_strength_parameter_trace_l via [cl_condition_parameter_subset_l Z R x xa]).mp xa⟩⟩
+  haveₛ inside := cl_history_archive_end_l via []
   exact_pack ⟨δ,a,α,T,N,G,H,e,Y,V,j,β,T',N',G',H',b,W,U,f,
     lim,bound,ha,hb,hist,next,en,ty,sy,zj,bn,tw,sw,zf,kj,kf,aj,af,fullδ,fulla,inside⟩
 

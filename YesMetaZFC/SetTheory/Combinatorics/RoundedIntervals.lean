@@ -41,11 +41,11 @@ private theoremₛ ev_round_l (h : M.Models ZF) {ω} (hw : M.IsOmega ω) (tag : 
     · exact (yes.elim no' (fun emp => emp j nj.predecessor_mem)).elim
     · exact (yes'.elim no (fun emp => emp k nk.predecessor_mem)).elim
     · exact Structure.SuccessorOf.predecessor_eq h.1 (o.mem kw) nk nj
-  case bound => exact fun n k _ hk => hk.1
+  case bound => balance via []
   refine ⟨r, rf, fun k B hB => ?_, rr⟩
   classical
   by_cases ne : ∃ n, M.mem n B
-  · obtain ⟨n, hn⟩ := ne
+  · obtainₛ n from ne
     have kw := rf.output_mem_of_pairMember ((hB n).mp hn)
     obtain ⟨j, jk, jw⟩ := hw.1.2 k kw
     obtain ⟨l, lj, lw⟩ := hw.1.2 j jw
@@ -68,38 +68,38 @@ theoremₛ ev_finite_to_one_comp_l (h) {ω f g p} (hw)
     (read : ∀ x y, M.PairMember I x y p ↔ M.mem x ω ∧ ∃ j, M.PairMember I x j f ∧ M.PairMember I j y g) :
     Fi_finite_to_one_d I ω p := by
   intro y A ha
-  obtainₛ Y, hY := ⟪{y}⟫
-  obtain ⟨B, hB⟩ := fe_pull_exists_l I h gf Y
+  letₛ Y := ⟪{y}⟫
+  obtainₛ B from fe_pull_exists_l I h gf Y
   have by' : Fi_fiber_d I g y B := fun j => (hB j).trans ⟨fun ⟨x, hy, jx⟩ => (hY x).mp hy ▸ jx,
     fun jy => ⟨y, (hY y).mpr rfl, jy⟩⟩
   have pull : Fe_pull_d I f B A := fun x => (ha x).trans ((read x y).trans ⟨
     fun ⟨_, j, xj, jy⟩ => ⟨j, (by' j).mpr jy, xj⟩, fun ⟨j, hj, xj⟩ =>
-      ⟨ff.input_mem_of_pairMember xj, j, xj, (by' j).mp hj⟩⟩)
+      ⟨by chaseₛ, j, xj, (by' j).mp hj⟩⟩)
   balance [fi_finite_pull_l, gfo]
 
 /-- 分别合并 (0,1),(2,3),… 与 (1,2),(3,4),…，保留未合并的第零块。 -/
 theoremₛ ev_adjacent_rounds_l (Z : M.Models ZFC) {ω h} (hw)
     (hf : M.IsSetFunctionFromTo I h ω ω) : ∃ p q, Ev_adjacent_rounds_d I ω h p q := by
   let z := ZFC.models_zf_l Z
-  obtain ⟨a, ha⟩ := ev_boundaries_l I Z hw hf
+  obtainₛ a from ev_boundaries_l I Z hw hf
   obtain ⟨b, bf, finite, block⟩ := ev_block_index_l I z hw ha
   obtain ⟨zero, hz, zw⟩ := hw.1.1
   obtain ⟨one, zo, _⟩ := hw.1.2 zero zw
   have no (h : ∀ x, ¬ M.mem x one) : False := h zero zo.predecessor_mem
   obtain ⟨r, rf, fr, rr⟩ := ev_round_l I z hw zero
   obtain ⟨s, sf, fs, ss⟩ := ev_round_l I z hw one
-  obtainₛ p, pf, pr := ⟪r ∘ b⟫ via bf, rf
-  obtainₛ q, qf, qr := ⟪s ∘ b⟫ via bf, sf
+  obtainₛ p, pf, pr := ⟪r ∘ b⟫
+  obtainₛ q, qf, qr := ⟪s ∘ b⟫
   refine ⟨p, q, pf, by balance [ev_finite_to_one_comp_l] ,
     qf, by balance [ev_finite_to_one_comp_l] , ?_⟩
   intro x y v yw xy xv yv
-  obtain ⟨n, nw, xn⟩ := bf.2.2 x (hf.input_mem_of_pairMember xv)
-  obtain ⟨m, mw, ym⟩ := bf.2.2 y yw
+  chaseₛ [bf] at x as ⟨n, nw, xn⟩
+  chaseₛ [bf] at y as ⟨m, mw, ym⟩
   have bx := (block x n).mp xn
   have by' := (block y m).mp ym
   rcases ev_block_window_l I z hw ha xy xv yv bx.2 by'.2 with eq | nm
   · subst m
-    obtain ⟨k, _, nk⟩ := rf.2.2 n nw
+    chaseₛ [rf] at n as ⟨k, _, nk⟩
     exact Or.inl ⟨k, (pr x k).mpr ⟨bx.1, n, xn, nk⟩, (pr y k).mpr ⟨yw, n, ym, nk⟩⟩
   · classical
     by_cases even : Gm_even_d I ω n

@@ -51,7 +51,7 @@ noncomputable def replace : PredicateExpansion.Replacements S s := fun state sym
   | .isRelatedFormulaCodeAt,.cons _symbols (.cons depth (.cons code .nil)) => membership_formula (tupleTerm .formula depth ∅ₘ code) state
   | symbol,args => .rel symbol args
 
-noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
+noncomputable defₛ relations (hℳ) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
   | .isRelatedTermCodeAt, args => membership ℳ (match args with
     | .cons _symbols (.cons depth (.cons code .nil)) =>
@@ -93,47 +93,47 @@ theoremₛ replace_correct (hℳ) ..
         rw [zero_eq hℳ]
         rfl
 
-noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s] :=
-  let symbols : Term S [] [s,s,s,s] s := .fvar (.there (.there (.there .here)))
-  let depth : Term S [] [s,s,s,s] s := .fvar .here
-  let length : Term S [] [s,s,s,s] s := .fvar (.there .here)
-  let code : Term S [] [s,s,s,s] s := .fvar (.there (.there .here))
+noncomputable defₛ condition (kind) : Formula S [] [s,s,s,s] :=
+  let symbols : Term S [] [s,s,s,s] s := vₘ[.there (.there (.there .here))]
+  let depth : Term S [] [s,s,s,s] s := vₘ[.here]
+  let length : Term S [] [s,s,s,s] s := vₘ[.there .here]
+  let code : Term S [] [s,s,s,s] s := vₘ[.there (.there .here)]
   match kind with
   | .term => .conj (.equal length ∅ₘ) (FormalSystem.related_term_code_at_condition symbols depth code)
   | .termList => FormalSystem.related_term_list_code_at_condition symbols depth length code
   | .formula => .conj (.equal length ∅ₘ) (FormalSystem.related_formula_code_at_condition symbols depth code)
 
-noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) (kind : Kind) (symbols depth length code : Carrier ℳ) : Prop :=
+noncomputable defₛ Condition (hℳ state kind) (symbols depth length code : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons depth (.cons length (.cons code (.cons symbols .nil))))) (condition kind)
 
 theoremₛ condition_positive (kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
 
 theoremₛ condition_mono (hℳ) {first second}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
-    (kind) (symbols depth length code : Carrier ℳ) :
+    (kind symbols depth length code) :
     Condition hℳ first kind symbols depth length code → Condition hℳ second kind symbols depth length code := by
   refine_balance [positive_m, relations, condition_positive]
   · rfl
   · exact ⟨fun _ => hSubset _, fun _ => hSubset _, fun _ => hSubset _⟩
 
-noncomputable def branch (kind : Kind) : Formula S [] [s,s,s] :=
-  let symbols : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there (.there (.there (.there .here)))))
-  let code : Term S [] [s,s,s,s,s,s] s := .fvar .here
-  let length : Term S [] [s,s,s,s,s,s] s := .fvar (.there .here)
-  let depth : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there .here))
-  let output : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there (.there .here)))
-  let state : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there (.there (.there .here))))
+noncomputable defₛ branch (kind) : Formula S [] [s,s,s] :=
+  let symbols : Term S [] [s,s,s,s,s,s] s := vₘ[.there (.there (.there (.there (.there .here))))]
+  let code : Term S [] [s,s,s,s,s,s] s := vₘ[.here]
+  let length : Term S [] [s,s,s,s,s,s] s := vₘ[.there .here]
+  let depth : Term S [] [s,s,s,s,s,s] s := vₘ[.there (.there .here)]
+  let output : Term S [] [s,s,s,s,s,s] s := vₘ[.there (.there (.there .here))]
+  let state : Term S [] [s,s,s,s,s,s] s := vₘ[.there (.there (.there (.there .here)))]
   let original := applyTemplate (condition kind) (.cons depth (.cons length (.cons code (.cons symbols .nil))))
-  (Formula.conj (.equal output (tupleTerm kind depth length code)) (PredicateExpansion.expand replace state original)).existsFreeTop s |>.existsFreeTop s |>.existsFreeTop s
+  ((.equal output (tupleTerm kind depth length code)) ∧ₘ (PredicateExpansion.expand replace state original)).existsFreeTop s |>.existsFreeTop s |>.existsFreeTop s
 
 noncomputable def step : Formula S [] [s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRoundTwoStage.interpretation step
 
-noncomputable def Step (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ) : Prop :=
+noncomputable defₛ Step (hℳ) (symbols state output : Carrier ℳ) : Prop :=
   ∃ kind depth length code, output = tuple hℳ kind depth length code ∧ Condition hℳ state kind symbols depth length code
 
 
-theoremₛ branch_correct (hℳ kind) (symbols state output : Carrier ℳ) :
+theoremₛ branch_correct (hℳ kind symbols state output) :
     (branch kind).satisfies (templateEnv (.cons output (.cons state (.cons symbols .nil))) : Env (E hℳ).model [] [s,s,s]) ↔
       ∃ depth length code, output = tuple hℳ kind depth length code ∧ Condition hℳ state kind symbols depth length code := by
   simp only [branch,Formula.satisfies_existsFreeTop,Formula.satisfies]
@@ -141,7 +141,7 @@ theoremₛ branch_correct (hℳ kind) (symbols state output : Carrier ℳ) :
   apply exists_congr; intro length
   apply exists_congr; intro code
   apply and_congr
-  · change output = (tupleTerm kind (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).eval
+  · change output = (tupleTerm kind vₘ[.there (.there .here)] vₘ[.there .here] vₘ[.here]).eval
       ((((templateEnv (.cons output (.cons state (.cons symbols .nil))) : Env (E hℳ).model [] [s,s,s]).pushFree depth).pushFree length).pushFree code) ↔ _
     rw [tuple_eval hℳ]
     rfl
@@ -163,7 +163,7 @@ theoremₛ body_correct (hℳ symbols state output) :
     cases kind
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr h)
+    · balance [Or.inr]
 
 theoremₛ body_mono (hℳ) (symbols first second : Carrier ℳ)
     (hSubset output) :
@@ -192,7 +192,7 @@ theoremₛ condition_bounded (hℳ) {state} (kind) {symbols depth length code}
 theoremₛ body_bounded (hℳ symbols state output)
     (hOutput : PureLeastFixedPoint.Holds body (.cons symbols .nil) state output) : membership ℳ output (ambient hℳ) := by
   obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
-  have h := condition_bounded hℳ kind hCondition
+  haveₛ h := condition_bounded via []
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 
 theoremₛ dependencies_covered : formulaCovered PureRoundTwoStage.functionCovered PureRoundTwoStage.relationCovered step = true := rfl

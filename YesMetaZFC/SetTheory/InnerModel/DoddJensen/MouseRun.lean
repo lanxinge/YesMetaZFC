@@ -47,14 +47,14 @@ theoremₛ Dj_basis_d.recover_l {ω θ A b Y V γ ρ q} (hw)
     (gb : M.mem γ b) (step : M.SuccessorOf ρ γ) (rt : M.mem ρ θ) (qy : M.mem q Y)
     (fin : Finite_d I ω q) (ord : ∀ x, M.mem x q → M.IsOrdinal x) :
     Dj_recover_d k ω A b Y V ρ q := by
-  obtain_dep ⟨s, ⟨D, X, U, code, m⟩, orig⟩ := Dj_origin_d.exists_l Z hw it sub gb step qy fin ord
+  obtain_dep ⟨s, ⟨D, X, U, code, m⟩, orig⟩ := fillₛ Dj_origin_d.exists_l via []
   have st := it.stage_l Z
   obtain_dep ⟨a, oa, ly⟩ := st.level
   have sa : M.mem s A ∧ M.MemberSubset ρ Y := by
     obtain_dep ⟨_, _, _, p, _, c, _, _, g, ⟨_, _, _, _, _, _, f⟩, _, _, fix⟩ := orig
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code c
     exact ⟨(h s).mpr ⟨D, X, U, γ, ρ, p, code, m, rt, step, g⟩,
-      fun i hi => f.inject.1.output_mem_of_pairMember (fix i hi)⟩
+      fun i hi => by chaseₛ⟩
   obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly sa.2 qy
   exact ⟨s, sa.1, H, ⟨β, L, T, ob, order, seed, hull.1, hull.2.1, by balance [hull.run_l]⟩,
     by balance [orig.collapse_l]⟩
@@ -92,7 +92,7 @@ theoremₛ Dj_hull_d.read_l {w Y V ρ q H} (hw)
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
   obtain_dep ⟨β, L, T, ob, ord, seed, th, cl, run⟩ := h
-  have order := ord.image_l e ei full
+  haveₛ order := ord.image_l via []
   have ins := rt_insert_l tr ne (T := T) (ρ := ρ) (q := q) seed
   have hull := rt_sw_hull_l Z tr ne l (w := w) hw th cl run
   exact ⟨β.val, L.val, T.val, (rt_ordinal_iff_l tr ne k β).mp ob, order, ins, hull⟩
@@ -122,7 +122,7 @@ theoremₛ Dj_recover_d.read_l {w A b Y V ρ q} {s} (hw)
   obtain_dep ⟨t, ta, H, gen, res⟩ := h
   obtain_dep ⟨β, L, T, ob, ord, seed, hull⟩ := gen.read_l Z tr ne l hw
   have eq := (rt_dj_result_l Z tr ne l res).unique_l (ZF.models_kpi_l Z)
-    (orig.collapse_l Z hw st ob ord seed hull)
+    (fillₛ orig.collapse_l via [])
   exact eq ▸ (show M.mem t.val A.val from ta)
 
 end

@@ -25,12 +25,12 @@ theoremₛ smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g}
     (ic : ∀ i, Rd_entry_d (ρ.bound i).val (a i) f) (id : ∀ i, Rd_entry_d (η.bound i).val (a' i) g) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let α : Env (smdl_structure_l I (R := R) mb.2.1) (n+1) :=
-    ⟨Fin.cases ⟨C₀, j.1.1.input_mem_of_pairMember iC⟩ (fun i => ⟨v i, j.1.1.input_mem_of_pairMember (ij i)⟩),
-      fun _ => ⟨C₀, j.1.1.input_mem_of_pairMember iC⟩⟩
+    ⟨Fin.cases ⟨C₀, by chaseₛ⟩ (fun i => ⟨v i, by chaseₛ⟩),
+      fun _ => ⟨C₀, by chaseₛ⟩⟩
   let β : Env (smdl_structure_l I (R := S) mx.2.1) (n+1) :=
-    ⟨Fin.cases ⟨H, left.member⟩ (fun i => ⟨a i, j.1.1.output_mem_of_pairMember (ij i)⟩), fun _ => ⟨H, left.member⟩⟩
+    ⟨Fin.cases ⟨H, left.member⟩ (fun i => ⟨a i, by chaseₛ⟩), fun _ => ⟨H, left.member⟩⟩
   let γ : Env (smdl_structure_l I (R := T) my.2.1) (n+1) :=
-    ⟨Fin.cases ⟨K, right.member⟩ (fun i => ⟨a' i, k.1.1.output_mem_of_pairMember (ik i)⟩), fun _ => ⟨K, right.member⟩⟩
+    ⟨Fin.cases ⟨K, right.member⟩ (fun i => ⟨a' i, by chaseₛ⟩), fun _ => ⟨K, right.member⟩⟩
   let Φ : Formula 1 (n+1) := lr_rel_m φ .newest (fun i => .bound i.succ)
   have closed : Φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have jφ := smap_source_l I hZF hω mb mx j Φ closed α β (Fin.cases iC ij)
@@ -51,17 +51,17 @@ theoremₛ smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D}
     {n} (φ hc ρ η)
     (same : ∀ i, (ρ.bound i).val = (η.bound i).val) (low : ∀ i, (ρ.bound i).val = ω ∨ M.mem (ρ.bound i).val ω) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  have jn := numbers.omega_image_mem_l I hZF hω ext mb mx xt j
-  have kn := numbers.omega_image_mem_l I hZF hω ext mb my yt k
+  haveₛ jn := numbers.omega_image_mem_l via [j]
+  haveₛ kn := numbers.omega_image_mem_l via [k]
   have values i : ∃ a, Rd_entry_d a (ρ.bound i).val π ∧ Rd_entry_d a (η.bound i).val σ := by
     rcases low i with eq | hi
     · have eq' := (same i).symm.trans eq
       exact ⟨w, eq.symm ▸ jn.1, eq'.symm ▸ kn.1⟩
-    · obtain_dep ⟨a, _, hna⟩ := numbers.injection.1.2.2 (ρ.bound i).val hi
+    · chaseₛ [numbers.injection] at (ρ.bound i).val as ⟨a, _, hna⟩
       exact ⟨a, jn.2 _ _ hna, (same i) ▸ kn.2 _ _ hna⟩
   obtain_dep ⟨v, images⟩ := Classical.axiomOfChoice values
-  obtain_dep ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
-  obtain_dep ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
+  obtain_dep ⟨f, left, cf⟩ := fillₛ rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
+  obtain_dep ⟨g, right, dg⟩ := fillₛ rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
   exact smap_peer_l hZF hω mb mx.1 my.1 j k left right iC iD nc nd φ hc ρ η v
     (fun i => (ρ.bound i).val) (fun i => (η.bound i).val)
     (fun i => (images i).1) (fun i => (images i).2)
@@ -78,17 +78,17 @@ theoremₛ Smap_d.layer_map_l {ω b B R u U S π C V H K f g}
     ∃ a b, Rd_entry_d(x, a, f) ∧ Rd_entry_d(a, b, π) ∧ Rd_entry_d(y, b, g)⟫ using I
   case total =>
     intro x hx
-    obtain_dep ⟨a, ha, hxa⟩ := left.injection.1.2.2 x hx
-    obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a ha
+    chaseₛ [left.injection] at x as ⟨a, ha, hxa⟩
+    chaseₛ [hj.1] at a as ⟨b, _, hab⟩
     have hb := (hj.relation_l I hZF hω mb mu hab hHK).mp ((left.image a).mpr ⟨x, hx, hxa⟩)
     balance via [right.image]
   case unique =>
-    chaseₛ [left.injection.1.1, hj.1.1.1, right.injection]
+    balance via [left.injection.1.1, hj.1.1.1, right.injection]
   case bound =>
     exact fun x y _ hy =>
       hy.elim fun a ha => ha.elim fun b hb => right.injection.1.input_mem_of_pairMember hb.2.2
   refine ⟨t, ⟨fn, ?_⟩, spec⟩
-  chaseₛ [right.injection.1.1, hj.1, left.injection]
+  balance via [right.injection.1.1, hj.1, left.injection]
 
 /-- 原关系边把完整低层记录传到下一实际低层；两侧高模型都无需传递。 -/
 theoremₛ Smap_d.relative_image_l {ω b B R u U S π C V H K f g}
@@ -102,13 +102,13 @@ theoremₛ Smap_d.relative_image_l {ω b B R u U S π C V H K f g}
   have values (i : Fin n) : ∃ t : (smdl_structure_l I (R := R) mb.2.1).Domain ×
       (smdl_structure_l I (R := S) mu.2.1).Domain × (rt_model_l V nv).Domain,
       Rd_entry_d (ρ.bound i).val t.1.val f ∧ Rd_entry_d t.1.val t.2.1.val π ∧ Rd_entry_d t.2.2.val t.2.1.val g := by
-    obtain_dep ⟨x, hx, hix⟩ := left.injection.1.2.2 (ρ.bound i).val (ρ.bound i).property
-    obtain_dep ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
+    chaseₛ [left.injection, (ρ.bound i).property] at (ρ.bound i).val as ⟨x, hx, hix⟩
+    chaseₛ [hj.1] at x as ⟨y, hy, hxy⟩
     have inK : Rd_entry_d y K S := (hj.relation_l I hZF hω mb mu hxy hHK).mp
       ((left.image x).mpr ⟨(ρ.bound i).val, (ρ.bound i).property, hix⟩)
     obtain_dep ⟨z, hz, hzy⟩ := (right.image y).mp inK
     exact ⟨(⟨x, hx⟩, ⟨y, hy⟩, ⟨z, hz⟩), hix, hxy, hzy⟩
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice values
+  obtainₛ v from Classical.axiomOfChoice values
   have inhabited := nv
   obtain ⟨z⟩ := inhabited
   let η : Env (rt_model_l V nv) n := ⟨fun i => (v i).2.2, fun _ => z⟩

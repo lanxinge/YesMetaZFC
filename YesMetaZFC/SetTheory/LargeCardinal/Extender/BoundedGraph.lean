@@ -14,14 +14,14 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b g D Q E H}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (family : Em_source_d ω κ L X F)
+    (source : Ep_source_d I ω κ K X R₀) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hB : M.MemberSubset B X) (measures : ∀ a U, Rd_entry_d a U F → M.mem U V)
     (relation : ∀ x y, M.mem x B → M.mem y B → (Rd_entry_d x y R' ↔ Rd_entry_d x y R))
     (ff : Fn0_d D B f) (gg : Fn0_d Q B g) (fv : Ep_repr_d q a f E) (gv : Ep_repr_d q b g H) :
     Eb_edge_d ω κ L B J K V R' F a f b g ↔ Rd_entry_d E H W := by
-  obtain_dep ⟨hfX, m, hm, ha, D', hd, hf⟩ := fv.source_l hZF family system limit
-  obtain_dep ⟨hgX, n, hn, hb, Q', hq, hg⟩ := gv.source_l hZF family system limit
+  obtain_dep ⟨hfX, m, hm, ha, D', hd, hf⟩ := fillₛ fv.source_l via []
+  obtain_dep ⟨hgX, n, hn, hb, Q', hq, hg⟩ := fillₛ gv.source_l via []
   have ed := hf.domain_eq_l hZF.1 ff
   have eq := hg.domain_eq_l hZF.1 gg
   subst D' Q'
@@ -31,9 +31,9 @@ theoremₛ eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b 
     have en := hcb.1.domain_eq_l hZF.1 hb
     subst m' n'
     obtain_dep ⟨Y, _, hy⟩ := source.space_l hZF hl
-    obtain_dep ⟨f', _, _, pf, fv'⟩ := ep_repr_reindex_l hZF source family system limit hm hl hr hcJ hc hca hd hy hfX hf fv
-    obtain_dep ⟨g', _, _, pg, gv'⟩ := ep_repr_reindex_l hZF source family system limit hn hl ht hcJ hc hcb hq hy hgX hg gv
-    have ultra := family.at_l hZF.1 hcU hc hy
+    obtain_dep ⟨f', _, _, pf, fv'⟩ := fillₛ ep_repr_reindex_l via [system, hca]
+    obtain_dep ⟨g', _, _, pg, gv'⟩ := fillₛ ep_repr_reindex_l via [system, hcb]
+    haveₛ ultra := family.at_l via [hZF.1]
     apply (ep_repr_atoms_l hZF family system limit hcU fv' gv').2.mpr
     refine ⟨P, hPU, fun s hs => ?_⟩
     obtain_dep ⟨u, _, v, _, x, hx, y, hyB, ru, tv, ux, vy, xy⟩ := point s hs
@@ -45,7 +45,7 @@ theoremₛ eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b 
     obtain_dep ⟨v, B₁, hv, hgB, hvH⟩ := gv
     obtain_dep ⟨c, w, z, hwc, hzc, huw, hvz, hwz⟩ := (limit.relation u v E H huE hvH).mp edge
     obtain_dep ⟨P, U, hcU, hPU, m', n', l, r, t, f', g', hr, ht, hc, hca, hcb, pf, pg, point⟩ :=
-      ee_common_edge_l hZF family system hu hv hfB hgB hwc hzc huw hvz hwz
+      (fillₛ ee_common_edge_l via [])
     have em := hca.1.domain_eq_l hZF.1 ha
     have en := hcb.1.domain_eq_l hZF.1 hb
     subst m' n'
@@ -58,7 +58,7 @@ theoremₛ eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b 
     have tk := ((source.finite_l (ZF.modelsKP hZF)) t).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF)
       (ht.mono_target_l fun i hi => source.below i (source.omega.transitive (ZF.modelsKP hZF) l hl i hi))⟩
     obtain_dep ⟨Y, _, hy⟩ := source.space_l hZF hl
-    have ultra := family.at_l hZF.1 hcU hc hy
+    haveₛ ultra := family.at_l via [hZF.1]
     refine_pack ⟨c, hcJ, U, measures c U hcU, hcU, P, hPU, m, hm, n, hn, l, hl, r, rk, t, tk, hr, ht, hc, hca, hcb, fun s hs => ?_⟩
     have sf := (hy s).mp (ultra.base.bounds P hPU s hs)
     obtain_dep ⟨u, ru⟩ := cp0_exists_l (ZF.modelsKP hZF) hr sf
@@ -86,7 +86,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (pool : Eb_pool_d ω κ L X B J K P G A)
+    (source : Ep_source_d I ω κ K X R₀) (pool : Eb_pool_d ω κ L X B J K P G A)
     (hL : M.mem L X) (hB : M.mem B X) (hF : M.mem F X) (hR : M.mem R X) : ∃ V Q,
       M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧ M.IsSetRelationOn I Q A ∧
       ∀ u v, Rd_entry_d u v Q ↔ M.mem u A ∧ M.mem v A ∧ Eb_link_d ω κ L B J K V R F G u v := by
@@ -95,13 +95,11 @@ theoremₛ Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R}
   let ρ : Env M 10 := ⟨Fin.cases G (Fin.cases F (Fin.cases R (Fin.cases V (Fin.cases K
     (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases κ (fun _ => ω))))))))), fun _ => ω⟩
   let φ : BinarySchema 10 := {
-    code := closedₛ eb_link_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (v u G F R V K J B L κ ω) ⟪⌜eb_link_m⌝ₚ(ω, κ, L, B, J, K, V, R, F, G, u, v)⟫ }
   obtain_dep ⟨Q, hQ, graph, spec⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory φ (by
     simp only [schema_read, φ]
     exact eb_link_delta_l ..) ρ
-    (Fin.cases pool.functions (Fin.cases hF (Fin.cases hR (Fin.cases hV (Fin.cases source.finite.mem_l
-      (Fin.cases pool.indices (Fin.cases hB (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))) pool.carrier pool.carrier
+    (by rowₛ [pool.functions, source.finite.mem_l, pool.indices, source.cardinal_mem, source.omega_mem]) pool.carrier pool.carrier
   exact_pack ⟨V, Q, hV, hQ, range, ⟨graph, fun u v h => ⟨((spec u v).mp h).1, ((spec u v).mp h).2.1⟩⟩,
     fun u v => (spec u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ eb_link_sat_l hZF.1 ..)⟩
 
@@ -117,15 +115,15 @@ theoremₛ eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D}
   case total =>
     intro u hu
     obtain_dep ⟨a, ha, f, hf, pair, n, hn, Y, _, hna, space, fn⟩ := nodes u hu
-    obtain_dep ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit ha hna
-      ((eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mp space) hf (fn.mono_target_l hB)
-    exact ⟨E, ⟨a, f, pair, value⟩⟩
+    obtain_dep ⟨E, _, value⟩ := fillₛ ep_repr_exists_l via
+      [(eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mp space, fn.mono_target_l hB]
+    balance via []
   case unique =>
     intro u _ E H he hh
     obtain_dep ⟨a, f, pair, fv⟩ := he
     obtain_dep ⟨b, g, pair', gv⟩ := hh
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
-    obtain_dep ⟨_, n, hn, ha, Y, hy, fn⟩ := fv.source_l hZF family system limit
+    obtain_dep ⟨_, n, hn, ha, Y, hy, fn⟩ := fillₛ fv.source_l via []
     obtain_dep ⟨U, haU⟩ := family.total n a hn ha
     exact (ep_repr_atoms_l hZF family system limit haU fv gv).1.mpr (rp_eq_refl_l (family.at_l hZF.1 haU ha hy).base fn)
   exact ⟨e, by balance [fn0_of_function_l] , spec⟩
@@ -162,7 +160,7 @@ theoremₛ Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R'
       (link.trans (eb_edge_iff_l hZF source family system limit hB
         (fun a U h => (range U).mpr ⟨a, h⟩) relation ff gg fv gv)))
   · intro n a Y f E hn ha hna space hf fn value
-    obtain_dep ⟨u, hu⟩ := (I).total a f
+    obtainₛ u from (I).total a f
     have hd := pool.node_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn ha hna space (source.space_mem_l hZF hn space) hf fn hu
     exact ⟨u, hd, (values u E).mpr ⟨hd, a, f, hu, value⟩⟩
 

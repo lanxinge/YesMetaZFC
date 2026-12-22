@@ -71,8 +71,7 @@ theoremₛ Co_prepared_q_d.name_run_l
       (fun j => [Q.w.val,z,f,g,p.val,b.val,tag.val].get j) at moved
     rw [Q.omega_eq] at moved
     have own : ∀ j : Fin 7, Kh_counted_in_d Q.D ω ([ω,z,f,g,p.val,b.val,tag.val].get j) :=
-      Fin.cases wh (Fin.cases (wh.transitive_l zw) (Fin.cases fh (Fin.cases gh (Fin.cases ph
-        (Fin.cases bh (Fin.cases (wh.transitive_l tagw) (fun j => j.elim0)))))))
+      by rowₛ [wh.transitive_l zw, wh.transitive_l tagw]
     exact moved.trans ((co_name_stage_bit_truth_l Z.1 (fun _ h _ m => h.transitive_l m)
       Q.A₀ ω z f g p.val b.val tag.val own).trans (label p.val b.val tag.val ph bh tagw))
   have order {p b : W.Domain} (ph : Kh_counted_in_d Q.D ω p.val) (bh : Kh_counted_in_d Q.D ω b.val) :
@@ -173,7 +172,7 @@ theoremₛ Co_prepared_q_d.name_run_l
           Cl_name_hit_d ω z δ P.D P.J.val P.a.val P.k.val q b) :
       ∃ r : W.Domain, cl_name_run_schema_l.denote ρ F r := by
     let p₁ : W.Domain := ⟨p,pH.mem_l Q.transitive⟩
-    obtain_dep ⟨a,T,aH,tH,en⟩ := Q.name_positive_enum_l CM wf hw zero hΩ hH P pH
+    obtain_dep ⟨a,T,aH,tH,en⟩ := fillₛ Q.name_positive_enum_l via [P]
     let a₁ : W.Domain := ⟨a,aH.mem_l Q.transitive⟩
     let T₁ : W.Domain := ⟨T,tH.mem_l Q.transitive⟩
     obtain_dep ⟨D,J,b,ν,ed,ej,eb,ev,shape⟩ := coords p₁ P
@@ -189,7 +188,7 @@ theoremₛ Co_prepared_q_d.name_run_l
     · exact fun h => ei (first h)
     · intro i q a io
       obtain_dep ⟨_,qh,_,_⟩ := row io
-      have l := lower i.val q.val (columns io).1
+      haveₛ l := lower .. (columns io).1
       exact ⟨fun h => l.1 (congrArg e h),(order pH qh).mpr l.2⟩
     · intro i iβ succ
       exact (decision pH (small (Q.height.1.transitive β βk i iβ))).mpr
@@ -249,7 +248,7 @@ theoremₛ Co_prepared_q_d.name_run_l
     obtain_dep ⟨q,qH,ne,qp,dec,Q',hi⟩ := next p.val i.val ph (mem.mpr ik) self
     have sb := (image_successor_iff_l k K.1 e ei full).mp succ
     have olim : M.IsLimitOrdinal Q'.k.val := by
-      have kn := co_hartogs_omega_limit_l Q'.kpD Q'.omega Q'.height
+      haveₛ kn := co_hartogs_omega_limit_l .. Q'.omega Q'.height
       transferₛ from kn via Q'.src
     obtain_dep ⟨j,jk,ij⟩ := olim.2.2 i.val hi
     have sub : M.MemberSubset β.val j := fun t h => ((sb t).mp h).elim
@@ -274,7 +273,7 @@ theoremₛ Co_prepared_q_d.name_run_l
         obtain ⟨R₀⟩ := (ord.carrier a).mp (ord.relation.2 _ _ pa).2
         have pq := ((ord.edges p.val q P Q').mp qp).resolve_left (Ne.symm ne)
         have ap := ((ord.edges a p.val R₀ P).mp pa).resolve_left ane
-        have aq := co_pmax_lt_trans_l CM wf hw zero R₀ P Q' ap pq
+        haveₛ aq := co_pmax_lt_trans_l via []
         have distinct : q ≠ a := by
           intro h
           have tag : Rt_tuple_d (fun j : Fin 3 => [Q'.D,Q'.J.val,Q'.a.val].get j) a := h ▸ Q'.code
@@ -285,7 +284,7 @@ theoremₛ Co_prepared_q_d.name_run_l
         exact ⟨distinct,(ord.edges a q R₀ Q').mpr (.inr aq)⟩
       · have e' := Z.1.eq_of_same_members j i.val eq
         have ap := cf.2 i.val a p.val (e' ▸ ja) ((rd i p C).mp ip)
-        exact ⟨ap.symm ▸ ne,ap.symm ▸ qp⟩
+        balance [ap.symm]
     · intro j _ bj
       have eq := sb.predecessor_eq Z.1 (ob.mem sb.predecessor_mem) bj
       exact eq ▸ dec
@@ -300,13 +299,13 @@ theoremₛ Co_prepared_q_d.name_run_l
         (fun p a => (codes p a).2.2) lb (mem.mpr βk) cH cf cd desc ef enums disjoint
     refine finish q Q' qH high ?_ ?_ ?_ (fun _ => ⟨δ,δκ,sup,hit⟩)
     · intro eq
-      obtain_dep ⟨i,hi⟩ := lb.2.1
+      obtainₛ i from lb.2.1
       have ez : β.val = z := congrArg Subtype.val eq
       exact (zero i (ez ▸ hi)).elim
     · intro i p ip
       obtain_dep ⟨j,p',jp,rfl,rfl⟩ := pull ip
       obtain_dep ⟨P,_,_⟩ := rowAt jp
-      have lt := (lower j.val p'.val ip P).1
+      have lt := (fillₛ lower via [P]).1
       refine ⟨fun h => ?_,(ord.edges p'.val q P Q').mpr (.inr lt)⟩
       have tag : Rt_tuple_d (fun j : Fin 3 => [Q'.D,Q'.J.val,Q'.a.val].get j) p'.val := h ▸ Q'.code
       have d : Q'.D = P.D := congrFun (rt_tuple_inj_l tag P.code) 0

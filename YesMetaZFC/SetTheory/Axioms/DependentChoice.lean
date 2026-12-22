@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.Kuratowski
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 
-noncomputable def dc_chain_m (𝒞 : OrderedPairConvention) {d} (ω X R a g : Term d) : Formula 1 d :=
+noncomputable defₛ dc_chain_m (𝒞 : OrderedPairConvention) {d} (ω X R a g : Term d) : Formula 1 d :=
   .conj (Formula.isFunctionFromTo 𝒞 g ω X) (.conj
     (.forallE (.imp (.forallE (.neg (.mem .newest (.bound 1))))
       (Formula.orderedPairMem 𝒞 .newest a.weaken g.weaken)))
@@ -19,7 +19,7 @@ noncomputable def dc_chain_m (𝒞 : OrderedPairConvention) {d} (ω X R a g : Te
           (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken.weaken.weaken)))))))))
 derive_free_closed dc_chain_m
 
-noncomputable def dc_m (𝒞 : OrderedPairConvention) {d} (ω : Term d) : Formula 1 d :=
+noncomputable defₛ dc_m (𝒞) .. (ω) : Formula 1 d :=
   .forallE (.forallE (.forallE (.imp (.mem .newest (.bound 2))
     (.imp (.forallE (.imp (.mem .newest (.bound 3)) (.existsE (.conj
       (.mem .newest (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))))))
@@ -28,7 +28,7 @@ derive_free_closed dc_m
 
 noncomputable def Axioms.dc_axiom : Sentence := Sentence.ofFormula
   (.forallE (.imp (Formula.isOmega .newest) (dc_m kpair_convention_l .newest)))
-  (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+  (by closedₛ)
 
 namespace ZFDC
 inductive Axiom : Theory where

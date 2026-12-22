@@ -80,7 +80,7 @@ theoremₛ oc_double_exists_l (Z : M.Models ZF) {ω U a} (hw : M.IsOmega ω)
     subst l'
     have bU := (fg.bound_l nb).2
     letₛ q := ⟪succₛ((succₛ(b) as p))⟫
-    have pU := oc_succ_in_lim_l k lim bU hp
+    haveₛ pU := oc_succ_in_lim_l via []
     have qU := oc_succ_in_lim_l k lim pU hq
     obtain_dep ⟨s, ls, _⟩ := hw.1.2 l l'w
     obtain_dep ⟨F', ff', rf⟩ := Combinatorics.tr_append_l I k (ow.mem l'w) ls (fn0_function_l k ff) xU
@@ -92,13 +92,11 @@ theoremₛ oc_double_exists_l (Z : M.Models ZF) {ω U a} (hw : M.IsOmega ω)
       ⟨e, (ls e).mpr (.inl el), v, vU, ee, bv, (rf e v).mpr (.inl ev), (rg e v).mpr (.inl ev')⟩, fun i il => ?_⟩
     rcases (nl i).mp il with in' | ei
     · obtain_dep ⟨j, jl, ij, x, xU, y, yU, u, uU, v, vU, w, wU, ix, jy, iu, jw, xy, uv, vw⟩ := step i in'
-      exact ⟨j, (ls j).mpr (.inl jl), ij, x, xU, y, yU, u, uU, v, vU, w, wU,
-        (rf i x).mpr (.inl ix), (rf j y).mpr (.inl jy), (rg i u).mpr (.inl iu), (rg j w).mpr (.inl jw), xy, uv, vw⟩
+      balance via []
     · have e := Z.1.eq_of_same_members i n ei
       subst i
-      exact ⟨l, ls.predecessor_mem, nl, c, lim.1.transitive x xU c ca.predecessor_mem, x, xU, b, bU, p, pU, q, qU,
-        (rf n c).mpr (.inl nc), af, (rg n b).mpr (.inl nb), qg, ca, hp, hq⟩
-  · exact base (.inr e)
+      balance [lim.1]
+  · balance [base]
 
 private theoremₛ oc_two_limit_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {ω two a : M.Domain} (hw) (ht : M.IsOrdinalTwo two) (lim : M.IsLimitOrdinal a) :
@@ -116,10 +114,10 @@ private theoremₛ oc_two_limit_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.I
   have eq := (ZF.ordinalAddition_zero_iff Z I ne).mp add
   subst b
   obtain_dep ⟨x, tx, _⟩ := ZF.ordinalMultiplication_existsUnique Z I two ow
-  have eq := ZF.ordinalMultiplication_two_omega Z I hw ht tx
+  haveₛ eq := ZF.ordinalMultiplication_two_omega via []
   subst x
   obtain_dep ⟨y, ty, _⟩ := ZF.ordinalMultiplication_existsUnique Z I two lim.1
-  exact (ZF.ordinalMultiplication_assoc Z I (ht.isOrdinal k) ow oβ tx mul ty mul) ▸ ty
+  exact (fillₛ ZF.ordinalMultiplication_assoc via [ht.isOrdinal k]) ▸ ty
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (e : Extensional M) in
 private set_predicate Oc_double_at_d / oc_double_at_m (U l F G two i) in M using I, e :=
@@ -193,7 +191,7 @@ theoremₛ Oc_tag_d.value_unique_l (Z) .. (I)
   subst y
   have ht : M.IsOrdinalTwo t := nt
   obtain_dep ⟨z, _, uniq⟩ := ZF.ordinalAddition_existsUnique Z I x ((ht.isOrdinal k).mem et)
-  exact (uniq b xb).trans (uniq c yc).symm
+  balance [uniq]
 
 section
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
@@ -217,7 +215,7 @@ theoremₛ Oc_tag_d.lt_l (tag : Oc_tag_d I 1 a b) : M.mem a b := by
 
 /-- 左乘二再加标记不越过任何原来在上方的极限序数。 -/
 theoremₛ Oc_tag_d.below_l {i} (tag : Oc_tag_d I i a b)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) : M.mem b γ := by
+    (hw) (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) : M.mem b γ := by
   obtain_dep ⟨_,t,e,x,nt,_,et,tx,xb⟩ := tag
   have ht : M.IsOrdinalTwo t := nt
   exact (ZF.ordinalMultiplication_mem_iff Z I (ht.isOrdinal (ZF.modelsKP Z)) lim.1

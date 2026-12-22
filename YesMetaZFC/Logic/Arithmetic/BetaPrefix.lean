@@ -18,21 +18,21 @@ noncomputable def prefix_m (φ : OpenFormula σ (s :: s :: Δ))
     OpenFormula σ (s :: s :: s :: Δ) :=
   -- 以下两层正文槽位为 i,M,b,j,n,c,原参数。
   let A : OpenFormula σ (s :: s :: s :: s :: s :: s :: Δ) :=
-    .imp (L (.fvar .here) (.fvar (.there (.there (.there .here)))))
-      (D (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar .here) (.fvar (.there .here)))
+    .imp (L vₘ[.here] vₘ[.there (.there (.there .here))])
+      (D vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.here] vₘ[.there .here])
   let B : OpenFormula σ (s :: s :: s :: s :: s :: s :: Δ) :=
-    .imp (L (.fvar .here) (.fvar (.there (.there (.there (.there .here))))))
-      (.imp (E (.fvar (.there (.there (.there .here)))) (.fvar .here))
-        (V (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar .here) (.fvar (.there .here))))
+    .imp (L vₘ[.here] vₘ[.there (.there (.there (.there .here)))])
+      (.imp (E vₘ[.there (.there (.there .here))] vₘ[.here])
+        (V vₘ[.there (.there (.there (.there (.there .here))))] vₘ[.here] vₘ[.there .here]))
   -- 读取正文槽位为 a,i,M,b,j,n,c,原参数；五次插入保持 a、i 及原参数。
   let C : OpenFormula σ (s :: s :: s :: s :: s :: s :: s :: Δ) :=
-    .imp (L (.fvar (.there .here)) (.fvar (.there (.there (.there (.there .here))))))
+    .imp (L vₘ[.there .here] vₘ[.there (.there (.there (.there .here)))])
       (.imp (FiniteRange.insert_m (FiniteRange.insert_m (FiniteRange.insert_m
         (FiniteRange.insert_m (FiniteRange.insert_m φ)))))
-        (R (.fvar (.there (.there (.there .here))))
-          (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
-          (.fvar (.there .here)) (.fvar .here)))
+        (R vₘ[.there (.there (.there .here))]
+          vₘ[.there (.there (.there (.there (.there (.there .here)))))]
+          vₘ[.there .here] vₘ[.here]))
   ((Formula.conj (A.forallFreeTop s)
-    (.conj (B.forallFreeTop s) ((C.forallFreeTop s).forallFreeTop s))).existsFreeTop s).existsFreeTop s
+    ((B.forallFreeTop s) ∧ₘ ((C.forallFreeTop s).forallFreeTop s))).existsFreeTop s).existsFreeTop s
 
 end YesMetaZFC.Logic.Arithmetic.Beta

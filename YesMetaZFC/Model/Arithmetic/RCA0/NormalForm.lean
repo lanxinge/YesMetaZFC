@@ -26,7 +26,7 @@ private theoremₛ lift_sat_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) (�
     cases v with
     | here => rfl
     | there v => cases v with | here => rfl | there v => cases v
-  · exact fun v => same v
+  · balance via []
 
 /-- 收集闭句所量化的参数、初段与见证都取自给定模型。 -/
 theoremₛ collect_iff_m (φ) : (collect_m φ).TrueIn L ↔ ∀ (η : Env L [] Δ) (K : D),
@@ -47,7 +47,7 @@ theoremₛ collect_iff_m (φ) : (collect_m φ).TrueIn L ↔ ∀ (η : Env L [] �
   let η : Env L [] Δ := ⟨ν.boundVal, fun i => ν.freeVal (.there i)⟩
   have e : η.pushFree (ν.freeVal (Variable.here (s := N))) = ν := by
     apply Env.ext
-    · exact fun _ => rfl
+    · balance via []
     · intro s i; cases i <;> rfl
   rw [← e]
   balance [Iff.mpr, eval, h]
@@ -105,10 +105,10 @@ theoremₛ uniform_m (h) {Γ Δ : SortContext τ}
     ∃ b : D, ∀ i : D, Z2.lt_l i K → ∃ w : D, Z2.lt_l w b ∧ p.satisfies ((η.pushBound i).pushFree w) := by
   obtain_dep ⟨Θ, ν, b, f, eb, ef⟩ := slots_m η
   let sb : VariableSubstitution τ (N::Γ) [N,N] Θ := fun v => match v with
-    | .here => .bvar (.there .here)
+    | .here => bₘ[.there .here]
     | .there v => .fvar (b v)
   let sf : VariableSubstitution τ (N::Δ) [N,N] Θ := fun v => match v with
-    | .here => .bvar .here
+    | .here => bₘ[.here]
     | .there v => .fvar (f v)
   let q := p.substituteMapped sb sf
   have eq (i w : D) : q.satisfies ((ν.pushBound i).pushBound w) ↔ p.satisfies ((η.pushBound i).pushFree w) := by
@@ -176,7 +176,7 @@ theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
     · obtain_dep ⟨i, hi⟩ := (eq L hL η).2 b; exact ⟨i, fun w hw => Or.inr (hi w hw)⟩
   | ex _ ih =>
     obtain_dep ⟨p, hp, ep⟩ := ih
-    refine ⟨ex_lt_m (.fvar .here) p, .ex _ hp, ?_⟩
+    refine ⟨ex_lt_m vₘ[.here] p, .ex _ hp, ?_⟩
     intro L hL η
     have hO := Internal.qf_m hL
     constructor
@@ -189,7 +189,7 @@ theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
       exact ⟨b, fun w hw => (Internal.ex_m _ _ _).mpr ⟨x, PA.le_trans_m hO xb hw, hi w (PA.le_trans_m hO ib hw)⟩⟩
   | all t _ ih =>
     obtain_dep ⟨p, hp, ep⟩ := ih
-    refine ⟨all_lt_m (t.weakenFree N) (ex_lt_m (.fvar .here) (p.abstractFreeTop.weakenFree N)),
+    refine ⟨all_lt_m (t.weakenFree N) (ex_lt_m vₘ[.here] (p.abstractFreeTop.weakenFree N)),
       .all _ (.ex _ hp.abstract_m.weaken_m), ?_⟩
     intro L hL η
     have hO := Internal.qf_m hL
@@ -205,7 +205,7 @@ theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
       have hit (i : Z2.num_l L) (hi : Z2.lt_l i (t.eval η)) : ∃ w, p.satisfies ((η.pushBound i).pushFree w) := by
         obtain_dep ⟨w, hw⟩ := (ep L hL (η.pushBound i)).2 ((Internal.all_m _ _ _).mp h i hi)
         exact ⟨w, hw w (PA.le_refl_m (Fragment.robinson_m hO) _)⟩
-      obtain_dep ⟨b, hb⟩ := Collection.uniform_m hL p hp η (t.eval η) hit
+      obtain_dep ⟨b, hb⟩ := fillₛ Collection.uniform_m via []
       refine ⟨b, fun w hw => (Internal.all_m _ _ _).mpr (fun i hi => ?_)⟩
       obtain_dep ⟨u, ub, hu⟩ := hb i (by rwa [Term.eval_weakenFree] at hi)
       exact (Internal.ex_m _ _ _).mpr ⟨u, PA.le_trans_m hO ub hw, (eval w i u).mpr hu⟩

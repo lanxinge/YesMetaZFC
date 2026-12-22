@@ -60,7 +60,7 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
   have clB := (ja_value_closed_l K (oa.mem ltβ) hB).1
   have low x (hx : M.mem x ρ) := ((ht x).mp hx).1
   have nat x (hx : M.mem x ω) := low x (ωρ x hx)
-  obtain_dep ⟨E,eY,hE⟩ := ja_en_local_l Z hw oa hY ωY ow
+  obtain_dep ⟨E,eY,hE⟩ := fillₛ ja_en_local_l via []
   have natCode {i n y} (iw : M.mem i ω) (nw : M.mem n ω) :
       Ra_tc_nat_d B E i n y ↔ M.mem y ω ∧ Oc_pair_d I i n y := by
     constructor
@@ -96,15 +96,12 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
     obtain_dep ⟨l,lw,F,fB,cert⟩ := (tail xr nw).mpr a
     exact ⟨l,lw,F,fB,cert,(natCode one nw).mpr code⟩
   let φ : Delta0UnarySchema 7 := {
-    code := closedₛ (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (ra_tc_rel_m (.bound 6) (.bound 7) (.bound 5) (.bound 4) (.bound 8) (.bound 9) (.bound 1) .newest))))
+    code := closedₛ set! (p u θ ω B E z o) ⟪∃ x ∈ u, ∃ y ∈ θ, ⌜kpair0_m⌝ₚ(p, x, y) ∧
+      ⌜ra_tc_rel_m⌝ₚ(B, E, ω, θ, z, o, x, y)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ra_tc_rel_delta_l ..))) }
   let η : Env M 7 := ⟨fun j => [ρ,θ,ω,B,E,z,o].get j,fun _ => ρ⟩
   -- 只在实际有序对域分离，读回精确的三种坐标关系。
-  have params : ∀ i, M.mem (η.bound i) Y :=
-    Fin.cases rY (Fin.cases θY (Fin.cases ωY (Fin.cases bY (Fin.cases eY
-      (Fin.cases (tr ω ωY z zw) (Fin.cases (tr ω ωY o one) (fun j => j.elim0)))))))
+  have params : ∀ i, M.mem (η.bound i) Y := by rowₛ [tr ω ωY z zw, tr ω ωY o one]
   have sat q : φ.toUnarySchema.denote η q ↔ ∃ x, M.mem x ρ ∧ ∃ y, M.mem y θ ∧ KPair_d M q x y ∧ P x y := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,ra_tc_rel_sat_l k]
     exact exists_congr fun x => and_congr_right fun xr => exists_congr fun y =>
@@ -122,11 +119,11 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
     rcases (ZF.ordinalAddition_mem_iff Z I ow add).mp xr with old | ⟨n,nw,an⟩
     · by_cases xw : M.mem x ω
       · obtain_dep ⟨y,code⟩ := oc_pair_exists_l I Z (ow.mem zw) (ow.mem xw)
-        have yw := oc_pair_natural_l I Z hw zw xw code
+        haveₛ yw := oc_pair_natural_l via [code]
         exact ⟨y,ωθ y yw,(entry x y).mpr ⟨xr,ωθ y yw,.inr (.inl ⟨xw,yw,code⟩)⟩⟩
       · exact ⟨x,old,(entry x x).mpr ⟨xr,old,.inl ⟨old,xw,rfl⟩⟩⟩
     · obtain_dep ⟨y,code⟩ := oc_pair_exists_l I Z (ow.mem one) (ow.mem nw)
-      have yw := oc_pair_natural_l I Z hw one nw code
+      haveₛ yw := oc_pair_natural_l via [code]
       exact ⟨y,ωθ y yw,(entry x y).mpr ⟨xr,ωθ y yw,.inr (.inr ⟨n,nw,an,yw,code⟩)⟩⟩
   have disjoint {x n : M.Domain} (xθ : M.mem x θ) (nw : M.mem n ω) (a : M.IsOrdinalAddition I x θ n) : False :=
     (ZF.ordinalAddition_left_eq_or_mem Z I (ow.mem nw) a).elim
@@ -155,7 +152,7 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
       · exact (distinct (oc_pair_injective_l I Z h' h).1).elim
       · have eq := (oc_pair_injective_l I Z h h').2
         obtain_dep ⟨t,_,unique⟩ := ZF.ordinalAddition_existsUnique Z I θ (ow.mem nw)
-        exact (unique x an).trans (unique x' (eq.symm ▸ am)).symm
+        balance [unique]
   have rel : M.IsSetRelation I F := fun q hq =>
     ((hX q).mp ((hF q).mp hq).1).elim fun x ⟨_,y,_,kq⟩ => ⟨x,y,kq⟩
   exact ⟨F,fY,⟨⟨⟨rel,fun x y z xy xz => fn ((entry x y).mp xy).2.2 ((entry x z).mp xz).2.2⟩,
@@ -185,7 +182,7 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
     have ev : φ.denote η r ↔ Ra_sq_into_d k Y r := readₛ ra_sq_into_sat_l k ..
     exact ev.trans ⟨fun h ry lo => by
       balance via [h],fun h ry lo => by
-      chaseₛ⟩
+      balance via []⟩
   apply (sat ρ).mp (ZF.mem_ind_l M Z I φ η ?_ ρ) rY lim
   intro r ih
   apply (sat r).mpr
@@ -213,9 +210,9 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
           obtain_dep ⟨p,kp⟩ := I.total t t
           have ir := er.symm ▸ oc_pair_natural_l I Z hw tw tw code
           have ip := (g.rows.entry_l k i p).mpr ⟨ir,t,t,kp,code⟩
-          obtain_dep ⟨a,at',c,_,kp'⟩ := (hX p).mp (tf.1.output_mem_of_pairMember ip)
+          obtain_dep ⟨a,at',c,_,kp'⟩ := (hX p).mp (by chaseₛ)
           exact (KP.mem_irrefl_d k t ((kpair_injective_l M kp' kp).1 ▸ at')).elim
-        · balance via [ja_tail_into_l Z hw oa hY bl ry bs]
+        · balance via [(fillₛ ja_tail_into_l via [])]
       · have sy := tr r ry s sr
         obtain_dep ⟨U,H,uY,hY',hU,hH⟩ := (sat s).mp (ih s sr) sy ls
         have box p (hp : M.mem p X) : M.mem p U := by
@@ -223,15 +220,15 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
           exact (hU p).mpr ⟨a,ls.1.transitive t ts a at',c,ls.1.transitive t ts c ct,kp⟩
         obtain_dep ⟨f,fY,hf⟩ := ja_comp_inj_l Z oa hY ry uY sy g.inside hY'
           ⟨tf.1.mono_target_l I box,tf.2⟩ hH
-        exact ⟨s,f,sr,ls,fY,hf⟩
+        balance via []
       · exact (KP.mem_irrefl_d k r (sub r rs)).elim
     obtain_dep ⟨θ,f,θr,lθ,fY,hf⟩ := shrink
     have θY := tr r ry θ θr
     obtain_dep ⟨U,H,uY,hY',hU,hH⟩ := (sat θ).mp (ih θ θr) θY lθ
     obtain_dep ⟨V,vY,hV⟩ := ja_prod_l k cl ry ry
-    obtain_dep ⟨L,lY,hl⟩ := ja_square_map_l Z oa hY ry θY vY uY fY hf hV hU
+    obtain_dep ⟨L,lY,hl⟩ := fillₛ ja_square_map_l via []
     obtain_dep ⟨J,jY,hJ⟩ := ja_comp_inj_l Z oa hY vY uY ry lY hY' hl
       ⟨hH.1.mono_target_l I (lr.1.transitive θ θr),hH.2⟩
-    exact ⟨V,J,vY,jY,hV,hJ⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

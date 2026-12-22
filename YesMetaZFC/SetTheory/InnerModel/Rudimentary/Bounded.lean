@@ -47,7 +47,7 @@ set_predicate Ri_guard_d / ri_guard_m (a b) in M using hE :=
 
 @[simp] theoremₛ ri_guard_closed_l {n} (k : Ri_sym) (a b : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (ri_guard_m k a b).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [ri_guard_m, Definitional.Formula.FreeClosed, ha, hb]
+  cases k <;> closedₛ [ri_guard_m, ha, hb]
 
 theoremₛ ri_guard_delta_l .. (k a b) : (ri_guard_m k a b).IsDelta0 := by
   cases k <;> first | exact ri_valid_delta_l _ | exact .mem _ _ | exact .truth
@@ -83,7 +83,7 @@ noncomputable def ri_value_m {n} : Ri_sym → Term n → Term n → Term n → T
 @[simp] theoremₛ ri_value_closed_l .. (k) (x a b w : Term n)
     (hx : x.freeSupport = []) (ha hb) (hw : w.freeSupport = []) :
     (ri_value_m k x a b w).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [ri_value_m, hx, ha, hb, hw]
+  cases k <;> closedₛ [ri_value_m, hx, ha, hb, hw]
 
 theoremₛ ri_value_delta_l .. (k x a b w) : (ri_value_m k x a b w).IsDelta0 := by
   cases k

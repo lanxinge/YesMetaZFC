@@ -36,17 +36,17 @@ theoremₛ cr_real_sharp_exists_l {ω A α D} (ba : Baire_d I ω A)
     have read := cr_sharp_read_l Z hw above reg tc lev src club ind task bp
     exact ⟨fun ⟨B,x,ba',code,h⟩ => by
       have eq := baire_unique_l I Z.1 ba' ba
-      exact ⟨x,code,(read x).mp (eq ▸ h)⟩,
+      balance via [] ,
       fun ⟨x,code,h⟩ => ⟨A,x,ba,code,(read x).mpr h⟩⟩
   have bA b x (h : Rc_read_d I ω b x) : M.mem b A :=
     (ba.2 b).mpr (fn0_function_l (ZF.modelsKP Z) (rc_read_binary_l Z h))
   refine_pack ⟨J,C,task,fun b hb => ((sep b).mp hb).1,?_,?_⟩
   · intro x hx
-    obtain_dep ⟨T,tc,small⟩ := cr_task_tc_countable_l CM hw ba task hx
+    obtain_dep ⟨T,tc,small⟩ := fillₛ cr_task_tc_countable_l via []
     obtain_dep ⟨b,read⟩ := rc_read_exists_l Z hw tc.1 tc.2.1 small
-    exact ⟨b,bA b x read,read⟩
+    balance via []
   · intro b
-    exact (sep b).trans ⟨And.right,fun h => ⟨((actual b).mp h).elim (fun x hx => bA b x hx.1),h⟩⟩
+    balance [sep]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableSharpWire
@@ -91,7 +91,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   let ZL := preserves_zf_l O ZN g
   let J := kp_pair_l (ZF.modelsKP ZL)
   obtain_dep ⟨_,j,_,_,ji,jf,jg,_⟩ := bg_extension_l Z src tr ZN O coded
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨k,check,kf,ki⟩ := check_map_l O ZN g hb
   have kg x := (gval_check_map_l O ZN g hb k check x (k x)).mpr rfl
   have jw : j (k w) = ω := (jg w _ (kg w)).trans wω
@@ -101,7 +101,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
     exact (Formula.satisfies_isOmega_iff (⟨ρ.bound,ρ.free⟩ : Env N 1) .newest).mp
       ((smem_formula_l I src nB (Formula.isOmega .newest) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l tr nB Z.1 w (wω.symm ▸ hw))))
-  have wL := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZL) wN
+  haveₛ wL := image_omega_kp_l via [ZF.modelsKP ZL]
   obtain ⟨A₀,b₀⟩ := baire_exists_l J ZL wL
   obtain_dep ⟨C,code⟩ := scode_exists_l J ZL wL
   obtain_dep ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀
@@ -111,7 +111,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   have dom {r : M.Domain} (h : M.mem r D) : M.mem r J₁ := ((bp r).mp h).1
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I src tr
-  have OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
+  haveₛ OM := image_cond_order_l via [ZF.modelsKP ZN, Z.1, nf]
   have ba' : Baire_d I (j (k w)) A := jw.symm ▸ ba
   have task'' : Cr_task_domain_d I (j (k w)) A J₁ := jw.symm ▸ task'
   have valid r := task.image_mem_iff_l ZL Z j ji jf b₀ ba' task'' r
@@ -126,7 +126,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
     have env : Env_val_d ZN ρ η := by
       intro t
       cases t with
-      | bound i => exact Fin.cases (check _ _ cu) (Fin.cases (check _ _ cv) (fun _ => τr)) i
+      | bound i => revert i; rowₛ [check _ _ cu, check _ _ cv]
       | free _ => balance [check]
     have sat : Formula.satisfies η (cr_query_m s) :=
       (cr_query_sat_l ZL s η).mpr ⟨A₀,J₀,b₀,task,hr,sq⟩
@@ -144,9 +144,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
     let row : Fin 7 → M.Domain := Fin.cases q.val (Fin.cases t.val (Fin.cases w.val (Fin.cases a.val
       (Fin.cases b.val (Fin.cases τ.val (fun _ => p.val))))))
     have root : Lr_env_d B (fun _ => B) (cr_query_force_m s) row := by
-      have eq : (fun i => (arg i).eval ξ') = row := funext (fun i => Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))) i)
+      have eq : (fun i => (arg i).eval ξ') = row := funext (fun i => by revert i; rowₛ)
       exact eq ▸ rel
     have subH : M.MemberSubset H q.val := fun x hx => (coded.proper x hx).1
     have value := (nv_value_image_l ZN Z O g Subtype.val ni nf j jf supp τS

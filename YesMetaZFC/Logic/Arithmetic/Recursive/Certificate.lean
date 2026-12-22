@@ -10,10 +10,10 @@ noncomputable def Ce_d (P : Nat → Prop) : Prop :=
   ∃ v : Nat → Nat, primitive_l v ∧ ∀ x, P x ↔ ∃ t, v (pair_l x t) = 1
 
 /-- 函数图可枚举。输入和输出采用宿主的自然数配对。 -/
-noncomputable def Rec_d (f : Nat → Nat) : Prop := Ce_d (fun x => f (fst_l x) = snd_l x)
+noncomputable defₛ Rec_d (f : Nat → Nat) : Prop := Ce_d (fun x => f (fst_l x) = snd_l x)
 
 /-- 无界搜索只运行一个原始递归检查器，任意接受编号的首分量即输出。 -/
-noncomputable def Search_d (f : Nat → Nat) : Prop :=
+noncomputable defₛ Search_d (f) : Prop :=
   ∃ c : code_m, ∀ x y, f x = y ↔ ∃ t, eval_l c (pair_l x t) = 1 ∧ fst_l t = y
 
 namespace Ce_d
@@ -117,7 +117,7 @@ theoremₛ fold_m (hf hg) : Rec_d (fun x => run_l f g (fst_l x) (snd_l x)) := by
   · rintro ⟨t, ⟨h₀, hs⟩, ht⟩
     have h (i : Nat) : i ≤ k → run_l f g x i = entry_l t i := by
       induction i with
-      | zero => exact fun _ => h₀
+      | zero => balance via []
       | succ i ih =>
         intro hi
         rw [run_l, ih (Nat.le_of_succ_le hi)]

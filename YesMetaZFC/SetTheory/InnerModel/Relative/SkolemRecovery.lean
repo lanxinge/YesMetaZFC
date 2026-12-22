@@ -28,7 +28,7 @@ theoremₛ la_sw_hull_l {ω A β C L T H} (hw : M.IsOmega ω) (ob : M.IsOrdinal 
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := la_full_l S K₀ tr
   obtain_dep ⟨w, hw₀, _⟩ := KPi.exists_omega_l K₁
-  have ew := KP.kp_omega_image_eq_l l k e ei full hw₀ hw
+  haveₛ ew := KP.kp_omega_image_eq_l via [k, ei]
   let A₀ : Nₛ.Domain := ⟨A, hA⟩
   let β₀ : Nₛ.Domain := ⟨β, la_ordinal_l S K₀ tr ob⟩
   let T₀ : Nₛ.Domain := ⟨T, hT⟩
@@ -40,7 +40,7 @@ theoremₛ la_sw_hull_l {ω A β C L T H} (hw : M.IsOmega ω) (ob : M.IsOrdinal 
     change M.mem x.val (e C₀)
     rw [eqC]
     exact h.2.1.1 x.val (h.1 x.val hx)
-  obtain_dep ⟨H₀, hH₀⟩ := ra_sw_hull_order_l W hw₀ ob₀ ord₀ sub
+  obtainₛ H₀ from ra_sw_hull_order_l W hw₀ ob₀ ord₀ sub
   have out := hH₀.transitive_image_l W Z e ei full hw₀ (ew.symm ▸ hw) ob₀ ord₀
   have out' : Ra_sw_hull_d k ω A C L T H₀.val := by
     simpa only [ew, eqC, eqL] using out

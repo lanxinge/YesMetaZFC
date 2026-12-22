@@ -77,7 +77,7 @@ theoremₛ rq_project_iff_push_l {n m P X Y U V t}
     · rintro ⟨sub,E,eV,pull⟩
       obtain_dep ⟨E',read,meas⟩ := project D sub
       have same := Z.1.eq_of_same_members E E' fun a => (pull a).trans (((inverse sub).mp read) a).symm
-      exact meas.mpr (same ▸ eV)
+      balance [meas.mpr]
   · intro push
     refine ⟨X,Y,fun a => (short a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun a => (long a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,fun D sub => ?_⟩
@@ -93,7 +93,7 @@ theoremₛ rq_prefix_push_l {n m P X Y U V}
     ∃ t, Fn0_d Y X t ∧ Ed_push_d Y X V t U ∧
       ∀ a b, Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,law⟩ := rq_prefix_map_l Z nm short long
+  obtain_dep ⟨t,ft,law⟩ := fillₛ rq_prefix_map_l via []
   exact ⟨t,ft,(rq_project_iff_push_l Z short long u law).mp
     ⟨X,Y,fun a => (short a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun a => (long a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,project⟩,law⟩
@@ -116,7 +116,7 @@ theoremₛ Td_coherent_tower_d.ordinal_prefix_l
   have ey := Z.1.eq_of_same_members Y' Y fun f => (ys f).trans
     ⟨fun hf => (long f).mpr (fn0_function_l kp hf),fun hf => fn0_of_function_l kp ((long f).mp hf)⟩
   subst X' Y'
-  obtain_dep ⟨t,ft,push,law⟩ := rq_prefix_push_l Z nm short long u project
+  obtain_dep ⟨t,ft,push,law⟩ := fillₛ rq_prefix_push_l via []
   balance via [a.project_l Z b u v push ft]
 
 end YesMetaZFC.SetTheory.LargeCardinal

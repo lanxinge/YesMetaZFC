@@ -39,7 +39,7 @@ theoremₛ middle_l {x y u v} (xu : Rd_entry_d x u b.p) (yv : Rd_entry_d y v b.p
     Dj_middle_d L R S x y ↔ Dj_middle_d b.D P' Q' u v := by
   constructor
   · rintro ⟨w, wl, xw, wy⟩
-    obtain_dep ⟨z, zd, wz⟩ := ((t.base_l Z b).inject_l Z).1.2.2 w wl
+    chaseₛ [((t.base_l Z b).inject_l Z)] at w as ⟨z, zd, wz⟩
     exact ⟨z, zd, (l' x w u z xu wz).mp xw, (r' w y z v wz yv).mp wy⟩
   · rintro ⟨z, zd, uz, zv⟩
     balance via [t.reflect_l Z ab l r hl hr xu yv xu zd uz zv]
@@ -61,7 +61,7 @@ theoremₛ minima_l : Dj_minima_d k Λ b.D b.A P' Q' := by
   obtainₛ A, read := ⟪w ∈ L | rd_entry0_sat_l(x, w, R) ∧ rd_entry0_sat_l(w, y, S)⟫ via₀ k
   obtain_dep ⟨w, wa, least⟩ := wo.least A (fun z za => ((read z).mp za).1) (old.imp fun z => (read z).mpr)
   obtain ⟨wl, xw, wy⟩ := (read w).mp wa
-  obtain_dep ⟨z, _, wz⟩ := (p.inject_l Z).1.2.2 w wl
+  chaseₛ [(p.inject_l Z)] at w as ⟨z, _, wz⟩
   refine ⟨z, (ran z).mpr ⟨w, wz⟩, (l' x w u z xu wz).mp xw, (r' w y z v wz yv).mp wy, ?_⟩
   intro z' zd lt uz zv
   obtain_dep ⟨D, E, de, first, last⟩ := p.predecessors_l Z om lm on' ln oa lb ob lo wz

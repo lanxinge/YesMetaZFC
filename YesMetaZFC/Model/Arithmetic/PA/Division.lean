@@ -13,7 +13,7 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-noncomputable def graph_l (n d q r : num_l ℳ) : Prop := add_l (mul_l q d) r = n ∧ lt_l r d
+noncomputable defₛ graph_l (n d q r : num_l ℳ) : Prop := add_l (mul_l q d) r = n ∧ lt_l r d
 
 theoremₛ graph_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
     (n d q r : Term signature_m Γ Δ .num) :
@@ -31,12 +31,12 @@ theoremₛ domain_sat_m .. (η n d) :
   rfl
 
 theoremₛ exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    (n d : num_l ℳ) (hd : d ≠ zero_l ℳ) : ∃ q r, graph_l n d q r := by
+    (n d) (hd : d ≠ zero_l ℳ) : ∃ q r, graph_l n d q r := by
   have hQ := q_models_m hPA
   have hd₁ := zero_lt_m (PA.qf_models_m hPA) hd
   let φ : Formula signature_m [] [.num, .num] := .existsE .num (.existsE .num
-    (Logic.Arithmetic.Division.graph_m (.fvar .here) (.fvar (.there .here))
-      (.bvar (.there .here)) (.bvar .here)))
+    (Logic.Arithmetic.Division.graph_m vₘ[.here] vₘ[.there .here]
+      bₘ[.there .here] bₘ[.here]))
   have hφ (n : num_l ℳ) : φ.satisfies ((Env.empty.pushFree d).pushFree n) ↔
       ∃ q r, graph_l n d q r := by
     simp only [φ, Formula.satisfies, graph_sat_m]

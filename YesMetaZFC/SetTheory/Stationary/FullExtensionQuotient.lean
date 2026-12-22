@@ -39,7 +39,7 @@ theoremₛ fe_quotient_relation_l (z : E.Models ZF) (q C B : E.Domain) :
         Rd_entry_d x D q ∧ Rd_entry_d y F q ∧ Rd_entry_d x y B := by
   obtainₛ L, rel, law := ⟪D, F ∈ C |
     ∃ x y, Rd_entry_d(x, D, q) ∧ Rd_entry_d(y, F, q) ∧ Rd_entry_d(x, y, B)⟫ using (kp_pair_l (ZF.modelsKP z))
-  exact ⟨L,rel,law⟩
+  balance via []
 
 omit order generic in
 theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
@@ -57,10 +57,10 @@ theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
   have reps x : E.mem x A ↔ ∃ r : Ft_rep_m I G, Fe_bounded_d hZF V r ∧ e r.graph = x := by
     constructor
     · intro hx
-      obtain_dep ⟨r,hr,fr,eq⟩ := fe_allowed_rep_l hZF hE.1 e inj full hH allowed hx
-      exact ⟨r,⟨hr,fr⟩,eq⟩
+      obtain_dep ⟨r,hr,fr,eq⟩ := fillₛ fe_allowed_rep_l via [hE.1]
+      balance via []
     · rintro ⟨r,hr,rfl⟩
-      exact (fe_allowed_read_l hZF.1 hE.1 e inj full hH allowed r.graph).mpr
+      exact (fillₛ fe_allowed_read_l via [hZF.1, hE.1, r.graph]).mpr
         ⟨hr.1,r.condition,r.generic,hr.2⟩
   have eqread (r s : Ft_rep_m I G) (hr : Fe_bounded_d hZF V r) (hs : Fe_bounded_d hZF V s) :
       Rd_entry_d (e r.graph) (e s.graph) S ↔ Ft_eq_d I r s := by
@@ -114,11 +114,11 @@ theoremₛ fe_extension_quotient_l (O : Cond_order_d M P R P)
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ a, Gval_d M P R P G a (e a)) ∧
       ∃ A q C L, Fe_quotient_d hZF (G := G) e V A q C L := by
-  obtain_dep ⟨b,hb⟩ := generic.inhabited
-  obtain_dep ⟨e,checks,full,inj⟩ := check_map_l O hZF generic hb
+  obtainₛ b from generic.inhabited
+  obtain_dep ⟨e,checks,full,inj⟩ := fillₛ check_map_l via []
   have ground a := (gval_check_map_l O hZF generic hb e checks a (e a)).mpr rfl
   obtain_dep ⟨H,hH,_⟩ := generic.value_set_l hZF O e ground
-  have hE := preserves_zf_l O hZF generic
+  haveₛ hE := preserves_zf_l via []
   exact ⟨e, inj, full, ground, by balance [fe_quotient_exists_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

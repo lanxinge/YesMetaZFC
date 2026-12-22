@@ -34,8 +34,8 @@ include hw diag maps target qy tr gen fix
 theoremₛ Itp_last_d.agree_l (left : Itp_last_d T J O G A Y P Q H B i V D g)
     (right : Itp_last_d T J O G A Y P Q H' B' i V D g')
     (mark : Rd_entry_d a b g) (mark' : Rd_entry_d a b g') : g = g' := by
-  have f := left.elementary_l k diag maps qy
-  have f' := right.elementary_l k diag maps qy
+  haveₛ f := left.elementary_l via [diag]
+  haveₛ f' := right.elementary_l via [diag]
   have low := left.fixed_l k diag maps tr (fun {_ _} _ jj => fix jj)
   have low' := right.fixed_l k diag maps tr (fun {_ _} _ jj => fix jj)
   refine (gen.rigidity_l Z hw target gen f f' ?_).2.2
@@ -46,10 +46,8 @@ theoremₛ Itp_last_d.agree_l (left : Itp_last_d T J O G A Y P Q H B i V D g)
   intro x
   apply and_congr_right
   rintro (xe | rfl)
-  · exact ⟨fun xy => u.inject.1.1.2 _ _ _ (low x xe) xy ▸ low' x xe,
-      fun xy => v.inject.1.1.2 _ _ _ (low' x xe) xy ▸ low x xe⟩
-  · exact ⟨fun ay => u.inject.1.1.2 _ _ _ mark ay ▸ mark',
-      fun ay => v.inject.1.1.2 _ _ _ mark' ay ▸ mark⟩
+  · chaseₛ
+  · chaseₛ
 
 theoremₛ Itb_match_d.common_l (rows : It_rows_d J O G A p h t)
     (ij : M.mem i J) (src : Itp_node_d O P i V D) (av : M.mem a V) (by' : M.mem b Y)
@@ -61,7 +59,7 @@ theoremₛ Itb_match_d.common_l (rows : It_rows_d J O G A p h t)
   refine ⟨g,left.elementary_l k diag maps qy,ab,?_⟩
   intro B' other
   obtain_dep ⟨ib,g',right,ab'⟩ := other.start_l k rows ij src av by' tag mark
-  obtain rfl := left.agree_l Z hw diag maps target qy tr gen fix right ab ab'
-  exact ⟨ib,right⟩
+  obtain rfl := fillₛ left.agree_l via [right]
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

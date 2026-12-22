@@ -25,7 +25,7 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
     (.conj (dj_mouse_construct_m .newest (.bound 3)) (dj_mouse_lt_m (.bound 2) .newest (.bound 1))))⟩
   let φ : UnarySchema 2 := ⟨closedₛ (.conj (dj_mouse_code_m (.bound 1) .newest)
     (dj_mouse_construct_m .newest (.bound 2)))⟩
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => x), fun _ => x⟩
+  let ρ := envₛ[ω, x]
   have sat s : φ.denote ρ s ↔ Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, dj_mouse_code_sat_l k, dj_mouse_construct_sat_l k]
     rfl
@@ -39,7 +39,7 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
   have params : ∀ i, M.mem (ρ.bound i) V := Fin.cases
     (inside ω ((hA ω).mpr (.inl ((hB ω).mpr (.inl rfl)))))
     (fun _ => inside x ((hA x).mpr (.inl ((hB x).mpr (.inr rfl)))))
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d z φ ρ V
+  obtainₛ C from ZF.separation_exists_d z φ ρ V
   have read s : M.mem s C ↔ M.mem s V ∧ Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x :=
     (hC s).trans (and_congr Iff.rfl (sat s))
   obtain_dep ⟨R, order, rel⟩ := dj_mouse_wellorder_l Z hw (fun s hs => ((read s).mp hs).2.1)
@@ -71,7 +71,7 @@ theoremₛ Im_d.dj_construct_l (h : Im_d (M := M) (N := N) e) (W : N.Models ZF) 
   have full := h.full
   constructor
   · rintro ⟨T, tc, a, Y, ⟨oa, lev⟩, hx⟩
-    have out := Relative.ja_value_image_l e ei full lev
+    haveₛ out := Relative.ja_value_image_l via []
     exact ⟨e T, tc.image_l L K e ei full, e a, e Y, ⟨(KP.kp_ord_image_l l k e ei full).mp oa, out⟩, h.mem_l.mpr hx⟩
   · rintro ⟨T, tc, a, Y, ⟨oa, lev⟩, hx⟩
     obtain_dep ⟨T₀, tc₀⟩ := ZF.tc_exists_l (kp_pair_l l) W s

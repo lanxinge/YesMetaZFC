@@ -13,7 +13,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Si_cert_d {n} (C : M.Domain) (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
+noncomputable defₛ Si_cert_d {n} (C : M.Domain) (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
   ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) B
 
 theoremₛ Si_cert_d.sound_l {n} {C : M.Domain} {φ : S1_binary n} {ρ : Env M n} {x y}
@@ -23,7 +23,7 @@ theoremₛ Si_cert_d.enclosed_l ..
     (h) : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B :=
   h.imp fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
 
-theoremₛ si_delta_l {n} {C x y} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ si_delta_l .. {C x y} (φ : Delta0BinarySchema n) (ρ)
     (hy : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B) (h : φ.toBinarySchema.denote ρ x y) :
     Si_cert_d C (S1_binary.of_delta0 φ) ρ x y := by
   obtain_dep ⟨B, hBC, hb, hy⟩ := hy
@@ -57,7 +57,7 @@ theoremₛ si_pair_l (hKP) {C : M.Domain} (hC) {n}
 
 theoremₛ si_image_l (hKP) {C B X Y} (hC)
     (hBC : M.mem B C) (hb : M.TransitiveSet B) (hY : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Y T)
-    {n} (φ : S1_binary n) (ρ)
+    {n} (φ ρ)
     (h : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w)
     (g : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w) :
     Si_cert_d C φ.image ρ X Y := by

@@ -38,7 +38,7 @@ theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
     Tp_projection_d I ω ω Y F T x := by
   obtain_dep ⟨_,_,_,_,_,M₂,_,P₂,A₂,_,a₂,S₂,_,_,_,_,_,tr₂,cone₂,hA,vA,ma₂,_,lift,_,_,factor⟩ := limit.2
   have bo := (cone.domain o).mpr ⟨f,leg⟩
-  obtain_dep ⟨g,hg⟩ := (cone₂.domain o).mp bo
+  obtainₛ g from (cone₂.domain o).mp bo
   obtain_dep ⟨_,_,c₀,R₀,l,src₀,cut,ml⟩ := lift g hg
   obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 src₀ dst
   obtain_dep ⟨k,mk,comm⟩ := factor a N V P f g cone leg hg
@@ -51,16 +51,16 @@ theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
   obtain_dep ⟨v,ev,rv⟩ := ml.project_l I Z hw dst.1 ma₂.1
   -- 两条根腿把同一个原参数送到共同秩段中的同一个对象。
   have sq t : Rd_entry_d (j t).val (v (u t)).val k :=
-    comm t.val (j t).val (u t).val (v (u t)).val (read t) (ru t) ((cut.2 _ _).mp (rv (u t))).2
+    (fillₛ comm .. (read t) (ru t) ((cut.2 _ _).mp (rv (u t))).2)
   have wX : M.mem ω X := wval ▸ w.property
   have eqW : (u w).val = ω := map.1.1.1.2 ω _ ω (wval ▸ ru w) (map.omega_l I Z hw tx tW src dst wX)
-  have eqN : (j w).val = ω := root.1.1.1.2 ω _ ω (wval ▸ read w) (root.omega_l I Z hw tx tr src mdl wX)
+  have eqN : (j w).val = ω := root.1.1.1.2 ω _ ω (wval ▸ read w) (fillₛ root.omega_l via [Z])
   -- 极限秩层容纳 ω 上的全部二元关系，故可在地面根图上使用旧实数的投影绝对性。
   have fn := fn0_function_l (ZF.modelsKP Z) fx
   have xW := v_relation_mem_l I rank lim (eqW ▸ (u w).property) (F := x) (fun p hp => by
     obtain_dep ⟨i,n,c⟩ := fn.1.1 p hp
     have e : Rd_entry_d i n x := ⟨p,c,hp⟩
-    exact ⟨i,fn.input_mem_of_pairMember e,n,fn.output_mem_of_pairMember e,c⟩)
+    exact ⟨i,by chaseₛ,n,by chaseₛ,c⟩)
   let x₀ : {t // M.mem t W} := ⟨x,xW⟩
   have base := chart.map_l (ZFC.models_zf_l C) (ZFC.models_zf_l CW) eu
   have large := base.real_image_l Z hw dst ma₂ tW tA CW ml ev rv (x := x₀) eqW fx
@@ -74,7 +74,7 @@ theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
   simpa only [ey,es,et] using back
 
 /-- 投影证据只包含实际同步枝及其标记所选的完备塔。 -/
-noncomputable def Cr_sync_thread_d (Z₀ : M.Models ZF) (ω o Y F D x A₀ F₀ M₀ U₀ : M.Domain)
+noncomputable defₛ Cr_sync_thread_d (Z₀ : M.Models ZF) (ω o Y F D x A₀ F₀ M₀ U₀ : M.Domain)
     (μ : Td_mark_context_m M) : Prop :=
   ∃ w h k, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z₀)) w ω Y ∧ Branch_d F D w ∧
     Td_sync_columns_d Z₀ ω μ.Y w x h k ∧ Td_thread_complete_d Z₀ ω o μ.Y A₀ F₀ h M₀ U₀
@@ -95,21 +95,21 @@ theoremₛ cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν 
     Tp_projection_d I ω ω Y F U x := by
   obtain_dep ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
   have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((sync.branch_iff_l Z hw fw).mp path)
-  obtain_dep ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := pool.marked_run_l Z CM work empty cols.mark mark
-  obtain_dep ⟨K,J,tests⟩ := sync.tests_l Z CM tables hw pool objects
-    (show Td_sync_path_d Z ω Y₀ F₀ D (L 0) (L 1) (L 2) (L 3) B x h₀ f μ from ⟨w₀,k,fw,path,cols,trace⟩)
+  obtain_dep ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := fillₛ pool.marked_run_l via [cols.mark]
+  obtain_dep ⟨K,J,tests⟩ := fillₛ sync.tests_l via
+    [show Td_sync_path_d Z ω Y₀ F₀ D (L 0) (L 1) (L 2) (L 3) B x h₀ f μ from ⟨w₀,k,fw,path,cols,trace⟩]
   have good : It_wf_branch_d Z ω ω (L 0) Q' G' B :=
     Classical.byContradiction (fun no => classify h₀ threads ((bad.bad cols.mark mark trace cut hist.diagram).mpr no))
-  have limit := hist.branch_limit_l Z tree empty first good
+  haveₛ limit := hist.branch_limit_l via []
   obtain_dep ⟨a,N,R₀,P,_,_,_,_,_,_,_,_,_,mdl,nt,cone,_⟩ := limit.2
   obtain_dep ⟨n,_,nw⟩ := hw.1.1
   obtain_dep ⟨b,bb,_⟩ := limit.1.1.cofinal n nw
   have ob := limit.1.1.down o b (tree.diagram.order.root_l Z empty b (limit.1.1.subset b bb)) bb
   obtain_dep ⟨e,leg⟩ := (cone.domain o).mp ob
-  have root := cone.elementary o e d X E leg (tree.root o empty) src.1
+  haveₛ root := cone.elementary .. leg (tree.root o empty) src.1
   obtain_dep ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
   have cn := (cert.map_l Z hw mdl.1 root).native_l I Z hw
-  have eq : (j w).val = ω := by chaseₛ
+  chaseₛ as eq : (j w).val = ω
   have chart' := chart.map_l (ZFC.models_zf_l (cert.native_l I Z hw)) (ZFC.models_zf_l cn) elem
   have space : Fseq_space_d I ω (j y).val (j s).val := by
     simpa only [eq] using (chart'.external_l Z mdl nt cn (eq.symm ▸ hw)).1
@@ -148,8 +148,7 @@ theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   let ξ : Env N 8 := ⟨fun i => [p.P,p.U,ω,J,Y,F,T,S].get i,fun _ => ω⟩
   let ρ : Env N' 8 := ⟨fun i => [r.w 3,r.w 4,r.w 0,j J,j Y,j F,j T,j S].get i,fun _ => r.w 0⟩
   have edges : ∀ i, Rd_entry_d (ξ.bound i).val (ρ.bound i).val r.j :=
-    Fin.cases (r.images 3) (Fin.cases (r.images 4) (Fin.cases (r.images 0) (Fin.cases (read J)
-      (Fin.cases (read Y) (Fin.cases (read F) (Fin.cases (read T) (Fin.cases (read S) (fun i => Fin.elim0 i))))))))
+    by rowₛ [r.images 3, r.images 4, r.images 0, read J, read Y, read F, read T, read S]
   let ψ := cr_absorb_m (.bound 0 : Term 8) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
   have cl : ψ.FreeClosed := by balance [cr_absorb_m_freeClosed, Eq.refl]
   have sat := (cr_absorb_sat_l native ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
@@ -160,7 +159,7 @@ theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
     real.collapse_l Z hw src native s inh small inf (fn0_function_l (ZF.modelsKP Z) fx).1.1
   let E := extension_l N' r.native (r.w 3) (r.w 4) (r.w 3) (fun q => M.mem q.val H')
   obtain_dep ⟨O,_⟩ := r.dense_data_l Z hw src native s
-  obtain_dep ⟨q,hq⟩ := g.inhabited
+  obtainₛ q from g.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O r.native g hq
   have ground a := (gval_check_map_l O r.native g hq k kc a (k a)).mpr rfl
   have same a : e (k a) = a.val := base a (k a) (ground a)
@@ -196,11 +195,11 @@ private theoremₛ cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U 
   exact ⟨τ,names,(forces_env_l ZN.1 cr_tree_total_m cr_tree_total_m_freeClosed ρ ξ (fun _ => rfl) b).mp force₂⟩
 
 /-- 同时保留正负投影、集中完备塔以及原运行的吸收数据。 -/
-noncomputable def Cr_absorption_real_d {N : Structure.{u}} (native : N.Models ZF) (a : Fin 10 → N.Domain)
+noncomputable defₛ Cr_absorption_real_d {N : Structure.{u}} (native : N.Models ZF) (a : Fin 10 → N.Domain)
     (v : N.Domain → M.Domain)
     {p : Ag_forcing_d native (a 0) (a 8) (a 9) (a 0)} (s : Ag_system_d native p)
     (Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t : M.Domain)
-    (μ : Td_mark_context_m M) : Prop :=
+    (μ) : Prop :=
   ∀ x, Fn0_d Ω Ω x →
     ((Tp_projection_d I Ω Ω Y F T x ↔ Tp_projection_d I Ω Ω Y₂ F₂ T₂ x) ∧
     (Tp_projection_d I Ω Ω Y F S x ↔ Tp_projection_d I Ω Ω Y₂ F₂ S₂ x) ∧
@@ -341,15 +340,15 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
     pool.rank_work_l Z CM hw src.1 dst map rW lim
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   obtain_dep ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
-  obtain_dep ⟨A',F',Θ,descent⟩ := bad.descents_l Z CM pool hw work empty budget.regular budget.omega budget.rank
+  obtain_dep ⟨A',F',Θ,descent⟩ := fillₛ bad.descents_l via [budget.regular, budget.omega, budget.rank]
   obtain ⟨e₀,numberBad⟩ := bad.real_codes_l Z hw (pool.countable count) budget.power
   obtain ⟨r₀,continuum⟩ := budget.cardinal.2.symm Z I
-  have smallBad := ZF.exists_compositionInjection Z I numberBad continuum.1
+  haveₛ smallBad := ZF.exists_compositionInjection via [Z, continuum.1]
   obtain_dep ⟨β₀,βη,rootBound⟩ := descent.root_bound_l Z CM bad pool hw work empty
     budget.regular budget.omega budget.rank budget.continuum_lt smallBad
-  obtain_dep ⟨S₀,A₀,J₀,seeds⟩ := descent.seed_table_l Z CM bad pool work empty numberBad
-  obtain_dep ⟨U₁,H₁,letters⟩ := seeds.support_l Z hw numberBad budget.rank
-    budget.regular.isLimitOrdinal budget.omega budget.power βη
+  obtain_dep ⟨S₀,A₀,J₀,seeds⟩ := fillₛ descent.seed_table_l via []
+  obtain_dep ⟨U₁,H₁,letters⟩ := fillₛ seeds.support_l via
+    [budget.rank, budget.regular.isLimitOrdinal, budget.omega, budget.power]
   obtain ⟨χ,succ⟩ := ZF.exists_hartogsNumber Z I τ
   obtain_dep ⟨J₁,Uₑ,U₂,measures,measuresκ⟩ := seeds.measure_pool_l Z CM letters descent bad pool work hw count empty numberBad
     budget.power budget.cardinal succ budget.closed βη budget.rank budget.regular.isLimitOrdinal budget.omega rootBound
@@ -359,16 +358,16 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   have classify h₀ (fh : M.IsSetFunctionFromTo I h₀ Ω μ.Y) (path : Branch_d μ.B μ.T h₀) :
       Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ ↔ ¬ M.mem h₀ Bad := by
     refine ⟨reject h₀,fun clean => ?_⟩
-    obtain_dep ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := pool.marked_run_l Z CM work empty fh path
+    obtain_dep ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := fillₛ pool.marked_run_l via []
     have good : It_wf_branch_d Z Ω Ω (U 0) Q' G' B :=
-      Classical.byContradiction (fun no => clean ((bad.bad fh path trace cut hist.diagram).mpr no))
+      Classical.byContradiction (fun no => clean ((fillₛ bad.bad via [hist.diagram]).mpr no))
     balance [seeds.thread_complete_l Z CM, fh.1]
   have mark₀ : Td_mark_tree_d Z Ω μ.F μ.L μ.Y μ.B μ.T := pool.time ▸ pool.tree
-  obtain_dep ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l Z letters mark₀ hw empty measures CM
+  obtain_dep ⟨C_f,G_f,fiber⟩ := fillₛ seeds.fiber_table_l via [measures]
   obtainₛ P_f, pair_f := ⟪Y₀ × U₁⟫ using I
   obtain_dep ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
-  obtain ⟨T_f,product₀⟩ := sync₀.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
-  obtain ⟨S_f,product₁⟩ := sync₁.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
+  obtain ⟨T_f,product₀⟩ := fillₛ sync₀.fiber_product_l via []
+  obtain ⟨S_f,product₁⟩ := fillₛ sync₁.fiber_product_l via []
   obtainₛ H₂, pH := ⟪H₀ × U₁⟫ using I
   obtainₛ iω, idω := ⟪idₛ(Ω)⟫ using I
   have countH : M.CardinalLessOrEqual I H₀ Ω :=
@@ -438,7 +437,7 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
             r.transitive r.leg (read (a 4)) (read t) fs)
           balance [sync.path_of_run_l, fn0_function_l, wb.1]
         · rintro ⟨h₀,path⟩
-          obtain_dep ⟨K,J,test⟩ := sync.tests_l Z CM tables hw pool number path
+          obtain_dep ⟨K,J,test⟩ := fillₛ sync.tests_l via [path]
           balance [test.projection_l, read, a, wb.1, r.cone, r.target, r.transitive, r.leg]
       refine_pack ⟨r,g,real,j,elem,read,signed,by balance [read_sync] ,by balance [read_sync] ,?_⟩
       intro C Q' G' limit
@@ -449,11 +448,11 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
       exact ⟨⟨hp,fun p => signed.resolve_right (fun n => disj x p (hn n))⟩,
         ⟨hn,fun n => signed.resolve_left (fun p => disj x (hp p) n)⟩⟩
     -- 先从固定的共用表取原运行的复制，再在这个复制上选良基枝。
-    obtain_dep ⟨C₀,Q',G',copied,root,marked⟩ := pool.work_run_l Z CM work ff run union
-    obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := copied.rank_analysis_l Z CM tree root union.levels empty budget
+    obtain_dep ⟨C₀,Q',G',copied,root,marked⟩ := fillₛ pool.work_run_l via []
+    obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := fillₛ copied.rank_analysis_l via [union.levels]
     have factor := limit b good
     obtain_dep ⟨_,_,_,_,_,_,_,p₀,p₁,ground⟩ := absorb b factor.1
-    obtain ⟨e₀,e₁⟩ := ground C₀ Q' G' factor
+    obtain ⟨e₀,e₁⟩ := fillₛ ground via []
     have restore {D : M.Domain} {q : Td_sync_tables_m M} (t : Td_sync_tree_d Z Ω μ q H₀ Y₀ F₀ D)
         (p : ∃ h₀, Td_sync_path_d Z Ω Y₀ F₀ D T₀ Q G E₀ b x h₀ f₀ μ) :
         Cr_sync_thread_d Z Ω z Y₀ F₀ D x U₁ H₁ J₁ Uₑ μ := by
@@ -464,8 +463,7 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
       have valid := ((pool.time ▸ pool.tree).branch_iff_l Z hw cols.mark).mp mark
       have cut := marked valid (fun n v => pool.input_cut_l Z cols.mark trace)
       exact_pack ⟨w,h₀,k,fw,branch,cols,
-        seeds.thread_complete_l Z CM letters descent bad pool work empty numberBad budget succ βη rootBound
-          measures tree copied root cut cols.mark.1 trace good⟩
+        (fillₛ seeds.thread_complete_l via [cols.mark.1])⟩
     refine_pack ⟨⟨?_,?_,?_,?_⟩,f,by simpa only [weq] using trace,follows,ρ,γ,f₀,T₀,Q,G,E₀,rk,lower,ordγ,tree,own,copy,bound,hist,
       absorb,?_⟩
     · refine Iff.trans ?_ (equiv₀ x).symm

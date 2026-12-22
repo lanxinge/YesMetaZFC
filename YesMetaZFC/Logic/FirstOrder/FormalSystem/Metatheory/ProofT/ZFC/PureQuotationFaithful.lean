@@ -19,7 +19,7 @@ private theoremₛ variable_injective_m {S : Type} {context : List S} {s : S}
   | there a ih =>
     cases b with
     | here => exact Nat.noConfusion h
-    | there b => exact congrArg Variable.there (ih b (Nat.succ.inj h))
+    | there b => balance [congrArg, ih, Nat.succ.inj]
 
 theoremₛ termTree_injective_m {bound free} :
     {s : _root_.YesMetaZFC.SetTheory.SetSort} → (a b : Term ℒ bound free s) →

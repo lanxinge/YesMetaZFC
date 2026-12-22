@@ -30,7 +30,7 @@ theoremₛ ns_back_l (K : M.Models KP) {ω b} (hw : M.IsOmega ω)
       refine ⟨a, ha, hna, ⟨c, s, hs⟩, ?_⟩
       rintro x ⟨v, t, hv⟩
       have e := Structure.SuccessorOf.predecessor_eq K.1 (hw.members_areOrdinals K c hc) hs hv
-      exact u x (e.symm ▸ t)
+      balance [u]
 
 variable (Z : M.Models ZF) (I : 𝒞.Interpretation M)
 include Z
@@ -53,11 +53,11 @@ theoremₛ ns_steps_iff_l {a b d} (ha : M.IsOrdinal a)
       exact exists_congr fun c => and_congr (ih (y := c) hv) Iff.rfl
   constructor
   · intro hs
-    obtain ⟨e, he⟩ := num_exists_l (ZF.modelsKP Z) k
+    obtainₛ e from num_exists_l (ZF.modelsKP Z) k
     have hd := ZF.ordinalAddition_right_injective Z I ha (ord he) h.right_isOrdinal
       ((steps he).mp hs) h
     exact hd ▸ he
-  · exact fun hd => (steps hd).mpr h
+  · balance via []
 
 /-- 到达自然数 b 的向上跳转恰好从 b 的闭初段出发，且步长唯一。 -/
 theoremₛ ns_distance_l {ω a b} (hw hb) :
@@ -76,7 +76,7 @@ theoremₛ ns_distance_l {ω a b} (hw hb) :
       obtain_dep ⟨d, hd, huniq⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I oa ob lt
       have hdω : M.mem d ω := (ZF.ordinalAddition_right_eq_or_mem Z I oa hd.right_isOrdinal hd).elim
         (fun h => h.symm ▸ hb) (hw.transitive (ZF.modelsKP Z) b hb d)
-      exact ⟨d, hdω, hd, huniq⟩
+      balance via []
   · rintro ⟨d, _, hd, _⟩
     balance [ZF.ordinalAddition_left_eq_or_mem, hd.right_isOrdinal]
 

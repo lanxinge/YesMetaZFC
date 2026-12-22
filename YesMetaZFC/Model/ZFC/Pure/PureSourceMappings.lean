@@ -29,17 +29,17 @@ theoremₛ ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b :
   have hSingle := (Derives.theory_weaken
     (fun h => intrinsic_zfc_arithmetic_support.contains_ordered_pair
       (singleton_operator_theory_subset_ordered_pair_operator_theory h))
-    (singleton_term_spec_derives (Γ := []) (.fvar .here : SetOpenTerm [.set]))).sound
+    (singleton_term_spec_derives (Γ := []) (vₘ[.here] : SetOpenTerm [.set]))).sound
       h𝒩 (templateEnv (.cons a .nil)) (by intro φ h; cases h)
   have hPair := (Derives.theory_weaken
     (fun h => intrinsic_zfc_arithmetic_support.contains_ordered_pair
       (singleton_operator_theory_subset_ordered_pair_operator_theory (Or.inr h)))
-    (unordered_pair_term_spec_derives (Γ := []) (.fvar .here : SetOpenTerm [.set,.set])
-      (.fvar (.there .here)))).sound h𝒩 (templateEnv (.cons a (.cons b .nil)))
+    (unordered_pair_term_spec_derives (Γ := []) (vₘ[.here] : SetOpenTerm [.set,.set])
+      vₘ[.there .here])).sound h𝒩 (templateEnv (.cons a (.cons b .nil)))
       (by intro φ h; cases h)
   have hOrdered := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_ordered_pair
-    (ordered_pair_term_spec_derives (Γ := []) (.fvar .here : SetOpenTerm [.set,.set])
-      (.fvar (.there .here)))).sound h𝒩 (templateEnv (.cons a (.cons b .nil)))
+    (ordered_pair_term_spec_derives (Γ := []) (vₘ[.here] : SetOpenTerm [.set,.set])
+      vₘ[.there .here])).sound h𝒩 (templateEnv (.cons a (.cons b .nil)))
       (by intro φ h; cases h)
   simp only [singleton_spec, ordered_pair_spec, pair_spec, membership_specification,
     pair_member_condition, Formula.satisfies_forallFreeTop,
@@ -62,10 +62,10 @@ theoremₛ ordered_predicate (h𝒩 a) :
   have h := (Derives.theory_weaken
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate
       (relation_function_theory_subset_function_predicate_theory h))
-    (is_ordered_pair_definition_instance_derives (Γ := []) (.fvar .here : SetOpenTerm [.set]))).sound
+    (is_ordered_pair_definition_instance_derives (Γ := []) (vₘ[.here] : SetOpenTerm [.set]))).sound
       h𝒩 (templateEnv (.cons a .nil)) (by intro φ h; cases h)
   change (𝒩.relInterp .isOrderedPair (.cons a .nil) ↔
-    (is_ordered_pair_condition (.fvar .here)).satisfies (templateEnv (.cons a .nil) : Env 𝒩 [] [.set])) at h
+    (is_ordered_pair_condition vₘ[.here]).satisfies (templateEnv (.cons a .nil) : Env 𝒩 [] [.set])) at h
   refine h.trans ((PureFinalPairs.ordered_condition_semantics 𝒩 a).trans ?_)
   apply exists_congr; intro left
   apply exists_congr; intro right
@@ -90,7 +90,7 @@ theoremₛ function_predicate (h𝒩 f) :
     𝒩.relInterp .isFunction (.cons f .nil) ↔
       PureKuratowski.IsFunction (PureProjectEmbedding.reduct 𝒩) f := by
   have h := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_function_predicate
-    (is_function_iff_condition (Γ := []) (.fvar .here : SetOpenTerm [.set]))).sound
+    (is_function_iff_condition (Γ := []) (vₘ[.here] : SetOpenTerm [.set]))).sound
       h𝒩 (templateEnv (.cons f .nil)) (by intro φ h; cases h)
   refine h.trans ((PureFinalMappings.function_semantics 𝒩 f).trans ?_)
   constructor
@@ -106,8 +106,8 @@ theoremₛ application_graph (h𝒩)
     (hInput : mem 𝒩 input (domain 𝒩 f)) :
     PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) input (value 𝒩 f input) f := by
   have h := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_function_application
-    (function_application_eq_iff_graph (Γ := []) (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here : SetOpenTerm [.set,.set,.set]))).sound
+    (function_application_eq_iff_graph (Γ := []) vₘ[.there (.there .here)]
+      vₘ[.there .here] (vₘ[.here] : SetOpenTerm [.set,.set,.set]))).sound
       h𝒩 (templateEnv (.cons (value 𝒩 f input) (.cons input (.cons f .nil)))) (by intro φ h; cases h)
   exact (pair_member h𝒩 _ _ _).mp ((h ⟨hFunction, hInput⟩).mp rfl)
 
@@ -116,11 +116,11 @@ theoremₛ domain_member (h𝒩)
     mem 𝒩 input (domain 𝒩 f) ↔
       ∃ output, PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) input output f := by
   constructor
-  · intro hInput; exact ⟨_, application_graph h𝒩 hFunction hInput⟩
+  · intro hInput; exact ⟨_, (fillₛ application_graph via [])⟩
   · rintro ⟨output, hGraph⟩
     have h := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_function_predicate
-      (relation_member_left_coordinate_mem_domain (Γ := []) (.fvar (.there (.there .here)))
-        (.fvar (.there .here)) (.fvar .here : SetOpenTerm [.set,.set,.set]))).sound
+      (relation_member_left_coordinate_mem_domain (Γ := []) vₘ[.there (.there .here)]
+        vₘ[.there .here] (vₘ[.here] : SetOpenTerm [.set,.set,.set]))).sound
         h𝒩 (templateEnv (.cons output (.cons input (.cons f .nil)))) (by intro φ h; cases h)
     exact h ((relation_predicate h𝒩 f).mpr ((function_predicate h𝒩 f).mp hFunction).1)
       ((pair_member h𝒩 _ _ _).mpr hGraph)
@@ -132,8 +132,8 @@ theoremₛ mapping_condition (h𝒩) (f source target : 𝒩.Carrier .set) :
   exact (Derives.theory_weaken
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_application
       (mapping_predicate_theory_subset_function_application_theory h))
-    (is_mapping_iff_condition (Γ := []) (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here : SetOpenTerm [.set,.set,.set]))).sound
+    (is_mapping_iff_condition (Γ := []) vₘ[.there (.there .here)]
+      vₘ[.there .here] (vₘ[.here] : SetOpenTerm [.set,.set,.set]))).sound
       h𝒩 (templateEnv (.cons target (.cons source (.cons f .nil)))) (by intro φ h; cases h)
 
 /-- 原映射在同一个纯隶属模型中确为具有精确定义域的集合函数。 -/
@@ -146,9 +146,9 @@ theoremₛ mapping_project (h𝒩)
   · intro input hInput
     have hDomain : mem 𝒩 input (domain 𝒩 f) := hSource ▸ hInput
     have h := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_function_application
-      (is_mapping_application_mem_target (Γ := []) (.fvar (.there (.there (.there .here))))
-        (.fvar (.there (.there .here))) (.fvar (.there .here))
-        (.fvar .here : SetOpenTerm [.set,.set,.set,.set]))).sound
+      (is_mapping_application_mem_target (Γ := []) vₘ[.there (.there (.there .here))]
+        vₘ[.there (.there .here)] vₘ[.there .here]
+        (vₘ[.here] : SetOpenTerm [.set,.set,.set,.set]))).sound
         h𝒩 (templateEnv (.cons input (.cons target (.cons source (.cons f .nil))))) (by intro φ h; cases h)
     exact ⟨_, h hMapping hDomain, by balance [application_graph]⟩
 
@@ -164,7 +164,7 @@ theoremₛ application_value (h𝒩)
 theoremₛ application_agrees (h𝒩)
     {f source target input : 𝒩.Carrier .set} (hMapping)
     (hInput : mem 𝒩 input source) : value 𝒩 f input = value (canonical h𝒩) f input := by
-  rw [application_value h𝒩 hMapping hInput]
+  rw [(fillₛ application_value via [])]
   exact ((PureFinalTransfer.fromDifferenceStage (PureZFCModels.reduct_models h𝒩)).value .application rfl _).symm
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceMappings

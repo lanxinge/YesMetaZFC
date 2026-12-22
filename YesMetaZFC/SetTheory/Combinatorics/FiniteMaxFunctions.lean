@@ -37,12 +37,12 @@ theoremₛ ev_fin_sup_l (h : M.Models ZF) {ω N H} (hw : M.IsOmega ω) (hN : M.I
   obtainₛ g, gf, read := ⟪i ∈ ω ↦ a ∈ ω | Ev_fin_sup_at_d(H, i, a)⟫ using I
   case total =>
     intro i iw
-    obtainₛ V, hV := ⟪a ∈ ω | Ev_finite_values_d(H, i, a)⟫ using I
+    letₛ V := ⟪a ∈ ω | Ev_finite_values_d(H, i, a)⟫ using I
     have spec a : M.mem a V ↔ Ev_finite_values_d I H i a := by
       exact (hV a).trans ⟨And.right, fun ⟨f, hf, ia⟩ =>
         ⟨(funH f hf).output_mem_of_pairMember ia, f, hf, ia⟩⟩
     let η : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-    let θ : BinarySchema 1 := {code := closedₛ (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 1))}
+    let θ : BinarySchema 1 := {code := closedₛ set! (y R x) ⟪⟨x, y⟩[𝒞] ∈ R⟫}
     have vals f a : θ.denote η f a ↔ M.PairMember I i a f := by
       simp only [schema_eval, θ, Formula.satisfies_orderedPairMem_iff I]
       rfl
@@ -79,12 +79,12 @@ theoremₛ ev_fin_sup_family_l (Z : M.Models ZFC) {ω N H μ} (hw hN sub)
   obtain ⟨_, f, hf, read⟩ := ZFC.collect_choice_l I Z φ ρ L (fun J hj => by
     obtain ⟨sub', fin⟩ := (hL J).mp hj
     exact (ev_fin_sup_l I h hw hN (fun a ha => sub a (sub' a ha)) fin).imp fun g hg => (sat J g).mpr hg)
-  obtainₛ Q, hQ := ⟪ranₛ(f)⟫
+  letₛ Q := ⟪ranₛ(f)⟫
   have fq : M.IsSetFunctionFromTo I f L Q := ⟨hf.1, hf.2.1, fun J hj =>
     (hf.2.2 J hj).imp fun g hg => ⟨(hQ g).mpr ⟨J, hg.2⟩, hg.2⟩⟩
   exact ⟨Q, fun g hg => ((hQ g).mp hg).elim fun J jg => (hN g).mpr ((sat J g).mp (read J g jg)).1,
     ZF.ordinal_image_bound_l I h μi.1.1 ls fq (fun g hg => ((hQ g).mp hg).imp fun J jg =>
-      ⟨fq.input_mem_of_pairMember jg, jg⟩), fun J sj fj =>
+      ⟨by chaseₛ, jg⟩), fun J sj fj =>
       (fq.2.2 J ((hL J).mpr ⟨sj, fj⟩)).imp fun g hg => ⟨hg.1, (sat J g).mp (read J g hg.2)⟩⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

@@ -53,7 +53,7 @@ theoremₛ td_node_endpoints_l {e j k l n X r T S s a b α β}
     · obtain_dep ⟨i,x,pair⟩ := node.2.2.1.1.1 S hb
       exact (KPair_d.empty_not_mem_l he pair hS).elim
     · exact (ne (eq.trans endα)).elim
-  exact ⟨startS,endα⟩
+  balance via []
 
 /-- 真实出现的旧标签和指定待回应点恢复两个端点与两张精确追加图。 -/
 theoremₛ td_node_recover_l {e j k l n X r T S s a b a' b' U₁ U₂ z p α β}
@@ -69,7 +69,7 @@ theoremₛ td_node_recover_l {e j k l n X r T S s a b a' b' U₁ U₂ z p α β}
       Rd_entry_d j z a' ∧ (∀ q, M.mem q a' ↔ M.mem q a ∨ KPair_d M q j z) ∧
       ∃ z', M.mem z' U₂ ∧ Rd_entry_d j z' b' ∧
         ∀ q, M.mem q b' ↔ M.mem q b ∨ KPair_d M q j z' := by
-  obtain ⟨startS,endα⟩ := td_node_endpoints_l hE hP hirr he hk hn tuple root last labels node hα hS ne seenS seenα
+  obtain ⟨startS,endα⟩ := fillₛ td_node_endpoints_l via []
   have slot i x (hi : M.mem i n) (hx : Rd_entry_d i x r) :
       x = T ∨ M.mem x a' ∨ M.mem x b' ∨ x = β := by
     rcases (hn i).mp hi with hi | eq
@@ -102,6 +102,6 @@ theoremₛ td_node_recover_l {e j k l n X r T S s a b a' b' U₁ U₂ z p α β}
   obtain_dep ⟨v,hv,first⟩ := tg_graph_extend_l hE hP hk ⟨fa.1,fa.2.1⟩ ⟨fa'.1,fa'.2.1⟩ suba
   have eq := fa'.1.2 j v z hv point
   obtain_dep ⟨z',hz',second⟩ := tg_graph_extend_l hE hP hk ⟨fb.1,fb.2.1⟩ ⟨fb'.1,fb'.2.1⟩ subb
-  exact_pack ⟨startS,endα,suba,subb,point,eq ▸ first,z',fb'.output_mem_of_pairMember hz',hz',second⟩
+  exact_pack ⟨startS,endα,suba,subb,point,eq ▸ first,z',by chaseₛ,hz',second⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -19,7 +19,7 @@ theoremₛ Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B} (hw : M.
       M.MemberSubset E B → M.MemberSubset C B) : M.MemberSubset N B := by
   have bound : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
     apply hw.induction (fun i => ∀ C, M.PairMember I i C Q → M.MemberSubset C B)
-    · obtainₛ U, hU := ⟪i ∈ ω | ∀ C, ⟨i, C⟩[_] ∈ Q → C ⊆ B⟫ using I
+    · letₛ U := ⟪i ∈ ω | ∀ C, ⟨i, C⟩[_] ∈ Q → C ⊆ B⟫ using I
       exact ⟨U, hU⟩
     · chaseₛ
     · intro i hi ih j hji C hj
@@ -38,7 +38,7 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
   case unique => exact fun B _ C E hC hE => hZF.1.eq_of_same_members C E (fun x => (hC x).trans (hE x).symm)
   case bound =>
     exact fun B C hB hC => (hP C).mpr (fun x hx => ((hC x).mp hx).elim
-      ((hP B).mp hB x) (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => hK.output_mem_of_pairMember hx))
+      ((hP B).mp hB x) (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => by chaseₛ))
   obtain_dep ⟨Q, hQ, hz, hs⟩ := ZFC.iterate_l I hZF hω hG ((hP A).mpr hA)
   have step i j B C (hij : M.SuccessorOf j i) (hi : M.PairMember I i B Q) (hj : M.PairMember I j C Q) :
       Fc_step_d I ω T K B C := ((hg B C).mp (hs i j B C hij hi hj)).2
@@ -53,11 +53,11 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
     (fun x hx => (hu x).mpr ⟨e, A, hz e he, hx⟩), ?_, ?_, ?_⟩
   · intro x hx
     obtain_dep ⟨i, B, hi, hx⟩ := (hu x).mp hx
-    exact (hP B).mp (hQ.output_mem_of_pairMember hi) x hx
+    exact (hP B).mp (by chaseₛ) x hx
   · rintro x ⟨n, s, t, p, hn, hs, ht, hp, hx⟩
-    obtain_dep ⟨i, B, hi, hb⟩ := ZF.cc_fseq_bound_l I hZF hω hQ mono hu hn hs
-    obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-    obtain_dep ⟨C, _, hj⟩ := hQ.2.2 j hjω
+    obtain_dep ⟨i, B, hi, hb⟩ := fillₛ ZF.cc_fseq_bound_l via []
+    obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
+    chaseₛ [hQ] at j as ⟨C, _, hj⟩
     exact (hu x).mpr ⟨j, C, hj, (step i j B C hji hi hj x).mpr (Or.inr ⟨n, s, t, p, hn, hb, ht, hp, hx⟩)⟩
   · intro B hAB hB
     refine hu.subset_of_step_l I hZF hω hQ hz hAB fun i j E C hji hE hC hEB x hx => ?_

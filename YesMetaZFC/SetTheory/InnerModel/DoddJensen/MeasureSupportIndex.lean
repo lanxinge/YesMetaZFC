@@ -31,21 +31,20 @@ theoremₛ index_label_l {ξ} (xb : M.mem ξ b) :
   obtain_dep ⟨a, oa, lx⟩ := st.level
   obtain_dep ⟨_, _, ly⟩ := dst.level
   obtain_dep ⟨_, n, hn, P, px, g, gx, s, g', _, sp, fg, ss, gg, sx⟩ :=
-    h.supported_l Z hw zero sj oj (ja_value_trans_l (ZF.models_kpi_l Z) ly b dst.index ξ xb)
+    (fillₛ h.supported_l via [ja_value_trans_l (ZF.models_kpi_l Z) ly b dst.index ξ xb])
   obtain_dep ⟨F, fx, ff, agree⟩ := ja_retarget_l Z oa lx px st.index st.limit_l.2.1 gx fg
-  obtain_dep ⟨F', _, FF⟩ := fn.2.2 F fx
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
+  chaseₛ [fn] at F as ⟨F', _, FF⟩
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
   let η (P κ g F : M.Domain) : Env M 4 := ⟨Fin.cases P (Fin.cases κ (Fin.cases g (fun _ => F))), fun _ => P⟩
-  let q : Formula 1 4 := Formula.forallMem (.bound 0) (Formula.forallMem (.bound 2)
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5))))
+  let q := set! (v w z u) ⟪∀ x ∈ v, ∀ y ∈ w, ⌜rd_entry0_m⌝ₚ(x, y, z) → ⌜rd_entry0_m⌝ₚ(x, y, u)⟫
   have sat P κ g F : Formula.satisfies (η P κ g F) q ↔
       ∀ v, M.mem v P → ∀ u, M.mem u κ → Rd_entry_d v u g → Rd_entry_d v u F := by
     simp only [q, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l Z.1]
     rfl
   have arg := h.delta_l Z oj so sj (p := q)
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
-    (by simp -implicitDefEqProofs [q, Definitional.Formula.FreeClosed]) (η P κ g F) (η P' b g' F')
-    (Fin.cases pp (Fin.cases (h.critical o j f κ b oj so.1 sj.1) (Fin.cases gg (fun _ => FF))))
+    (by closedₛ) (η P κ g F) (η P' b g' F')
+    (by rowₛ [h.critical o j f κ b oj so.1 sj.1])
   have ps := (h.tuple_space_l Z oj so sj hw hn sp pp s).mpr (fn0_function_l k ss.1)
   exact ⟨n, P, F, s, F', hn, px, fx, sp, ff, ss, FF,
     (sat P' b g' F').mp (arg.mp ((sat P κ g F).mpr agree)) s ps ξ xb sx⟩

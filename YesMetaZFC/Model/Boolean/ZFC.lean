@@ -64,10 +64,10 @@ theoremₛ omega_piece_step (a G) :
 theoremₛ omega_piece_root (a) : bv_mem 𝔹 (omega_piece 𝔹 a) (omega 𝔹) = 𝔹.top :=
   (𝔹.top_le_iff _).mp (mem_root 𝔹 (omega 𝔹) ⟨some a, trivial⟩)
 
-noncomputable def successor_value (G S : BV_graph.{u, u} B) : B := 𝔹.iInf (fun H : BV_graph.{u, u} B =>
+noncomputable defₛ successor_value (G S : BV_graph.{u, u} B) : B := 𝔹.iInf (fun H : BV_graph.{u, u} B =>
   𝔹.iff (bv_mem 𝔹 H S) (𝔹.join (bv_mem 𝔹 H G) (bv_eq 𝔹 H G)))
 
-theoremₛ successor_stable (S : BV_graph.{u, u} B) : Stable 𝔹 (fun G => successor_value 𝔹 G S) :=
+theoremₛ successor_stable (S) : Stable 𝔹 (fun G => successor_value 𝔹 G S) :=
   stable_inf 𝔹 _ (fun H => stable_iff 𝔹 (stable_const 𝔹 _)
     (stable_join 𝔹 (stable_set 𝔹 H) (stable_eq 𝔹 H)))
 
@@ -255,7 +255,7 @@ theoremₛ project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_pr
 theoremₛ bv_models_zfc : (name_model 𝔹).models PureModel.theory := by
   intro φ ⟨s, hs, he⟩ ρ
   subst φ
-  change 𝔹.le 𝔹.top (BV_str.value 𝔹 (name_structure 𝔹) (Project.fo_formula s.formula s.freeClosed) ρ)
+  change 𝔹.le 𝔹.top (fillₛ BV_str.value .. (Project.fo_formula s.formula s.freeClosed) ρ)
   rw [BV_project.formula_correct 𝔹 s.formula s.freeClosed ρ (fun _ => BV_graph.empty 𝔹.toPO_bot)]
   balance [project_zfc]
 

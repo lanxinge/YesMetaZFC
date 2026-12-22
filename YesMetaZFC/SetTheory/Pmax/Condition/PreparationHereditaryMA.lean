@@ -39,8 +39,8 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
   let lift (A : L.Domain) (x : M.Domain) (h : M.mem x A.val) : L.Domain := ⟨x,tr A.val A.property x h⟩
   have pair x y (xH : M.mem x H) (yH : M.mem y H) : ∃ p, M.mem p H ∧ Pair_d M p x y := by
     obtain_dep ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
-      (Fin.cases x (fun _ : Fin 1 => y)) (Fin.cases xH (fun _ => yH))
-    obtainₛ p, hp := ⟪{x, y}⟫
+      (Fin.cases x (fun _ : Fin 1 => y)) (by rowₛ)
+    letₛ p := ⟪{x, y}⟫
     exact ⟨p,(hH p).mpr (ZF.hmem_of_subset_l I Z lim t
       (fun q hq => ((hp q).mp hq).elim (fun e => e.symm ▸ h 0) (fun e => e.symm ▸ h 1)) μχ sz),hp⟩
   let J := rt_pair_l tr nh Z.1 pair
@@ -64,7 +64,7 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
       rintro p q hp hq ⟨r,hr,rq⟩
       exact Subtype.ext (ant.2 p.val q.val hp hq ⟨r.val,⟨hr.1,fun e => hr.2.1 (Subtype.ext e),
         (entry r p R).mp hr.2.2⟩,(entry r q R).mp rq⟩)
-    obtain_dep ⟨f,hf⟩ := ccc A₀ ant₀
+    obtainₛ f from ccc A₀ ant₀
     exact ⟨f.val,(injection f A₀ w).mp hf⟩
   have denseM S (sD : M.mem S D.val) : Dense_set_d M P.val R.val P.val S := by
     let S₀ := lift D S sD
@@ -73,7 +73,7 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     intro p hp pn
     obtain_dep ⟨q,hq,qS⟩ := ds (lift P p hp) hp (fun e => pn (congrArg Subtype.val e))
     exact ⟨q.val,⟨hq.1,fun e => hq.2.1 (Subtype.ext e),(entry ..).mp hq.2.2⟩,qS⟩
-  obtain_dep ⟨p,hp⟩ := ne
+  obtainₛ p from ne
   obtain ⟨fκ,hκ⟩ := small
   have enough : ¬ M.CardinalLessOrEqual I η D.val := fun ⟨h,hh⟩ =>
     lt (ZF.exists_compositionInjection Z I hh ((injection fκ D κ).mp hκ))
@@ -82,7 +82,7 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
   have fH := ZF.h_subsets_l I Z lim hH P.property F (fun p hp => (f.1 p hp).1)
   let F₀ : L.Domain := ⟨F,fH⟩
   refine ⟨F₀,⟨fun p hp => ⟨(f.1 p.val hp).1,fun e => (f.1 p.val hp).2 (congrArg Subtype.val e)⟩,?_,?_,?_⟩,?_⟩
-  · obtain_dep ⟨q,hq⟩ := f.2.1
+  · obtainₛ q from f.2.1
     exact ⟨lift F₀ q hq,hq⟩
   · intro p q hp hq pq
     exact f.2.2.1 p.val q.val hp hq ((entry ..).mp pq)

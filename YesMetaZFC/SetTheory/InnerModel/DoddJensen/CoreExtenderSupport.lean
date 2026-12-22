@@ -50,7 +50,7 @@ private theoremₛ dj_first_mark_l (ne : ∃ θ, M.mem θ A ∧ ∃ S,
   obtain_dep ⟨b,bd,small⟩ := bad.support_l Z wd reg
   refine ⟨θ,ha,b,bd,fun η ea te T front sub fail => ?_⟩
   obtain_dep ⟨u,up,mark⟩ := front.index_l C hw sub fam
-  exact small.mono_l te (marker.mono_l wo read mark te (low u up ⟨η,ea,T,mark,fail⟩)) (fun _ h => h)
+  exact small.mono_l te (fillₛ marker.mono_l via [low u up ⟨η,ea,T,mark,fail⟩]) (fun _ h => h)
 
 private theoremₛ dj_single_mark_l (θ r κ : M.Domain) :
     ∃ b, M.mem b δ ∧ Dj_support_at_d k ω κ r P δ θ b := by
@@ -71,7 +71,7 @@ theoremₛ dj_support_bound_l (κ r : M.Domain) :
   by_cases ne : ∃ θ, M.mem θ δ ∧ ∃ S,
       Dj_front_d k ω θ S ∧ M.MemberSubset S P ∧ Dj_local_desc_d k ω κ r θ S δ
   case neg => exact ⟨ω,wd,fun θ td S h sub fail => (ne ⟨θ,td,S,h,sub,fail⟩).elim⟩
-  obtain_dep ⟨θ,td,b,bd,after⟩ := dj_first_mark_l C hw wd reg fam ne
+  obtain_dep ⟨θ,td,b,bd,after⟩ := fillₛ dj_first_mark_l via []
   let φ : BinarySchema 5 := ⟨closedₛ dj_support_at_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest⟩
   let ρ : Env M 5 := ⟨fun i => [ω,κ,r,P,δ].get i,fun _ => ω⟩
@@ -80,7 +80,7 @@ theoremₛ dj_support_bound_l (κ r : M.Domain) :
   obtain_dep ⟨f,fn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := θ) (Y := δ) (by
     intro η _
     obtain_dep ⟨a,ad,h⟩ := dj_single_mark_l C hw wd reg fam η r κ
-    exact ⟨a,ad,(sat η a).mpr h⟩)
+    balance via [])
   obtain_dep ⟨c,cd,low⟩ := ZF.ord_range_bound_l I Z reg td
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) fn
   have od := reg.isCardinal.1

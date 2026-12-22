@@ -39,7 +39,7 @@ theoremₛ Ra_grade_d.native_l :
   obtain_dep ⟨p,px,copy⟩ := up v vx
   refine ⟨p,px,?_⟩
   intro q u a i s m P r qx code ha iw
-  obtain_dep ⟨o,ox,qo⟩ := flag.1.2.2 q qx
+  chaseₛ [flag.1] at q as ⟨o,ox,qo⟩
   have answer := flag.decode_l t.trans code qo
   have ⟨ux,ax,ix,sx⟩ := code.mem_l t.trans qx
   have sk := Ra_sw_val_d.realizes_l Z hw oa lev hs closed well ha ax ux iw (s := s)
@@ -61,14 +61,14 @@ theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula
     ∃ p, M.mem p X ∧ ∀ ⦃u y⦄, Ra_tm_d k X G p u y →
       ((∃ z, M.mem z y) ↔ ∃ z, M.mem z X ∧ D u z) ∧ ∀ z, M.mem z y → D u z := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.native_l Z hw oa lev closed well hs
+  obtain_dep ⟨p,px,ask⟩ := fillₛ g.native_l via []
   -- 输入槽 0 在求值时被新值覆盖，槽 1 从默认值读取。
   obtain_dep ⟨a,m,P,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr cl
   obtain_dep ⟨w,wx⟩ := hs.1.2.1
-  have ax := ja_sformula_mem_l Z hw oa lev wx ha.1
+  haveₛ ax := ja_sformula_mem_l via [ha.1]
   have ix := ja_natural_mem_l Z lev wx (num_natural_l Z.1 (num 0))
   have iw := num_mem_l Z.1 hw (num 0)
-  obtainₛ s,fn,_ := ⟪(v 1) ↦ w⟫ using I via wx
+  obtainₛ s,fn,_ := ⟪(v 1) ↦ w⟫ using I
   have sx := rd_finite_seq_mem_l Z hw t.closed wx (num_mem_l Z.1 hw (num 1)) fn
   obtain_dep ⟨d,dx,ds⟩ := t.closed.pair_l k ix sx
   obtain_dep ⟨b,bx,ab⟩ := t.closed.pair_l k ax dx
@@ -93,7 +93,7 @@ theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula
 
 /-- 通过原始返回值的非空性判定 Σ₁ 性质。 -/
 theoremₛ Ra_grade_d.test_l {P : M.Domain → Prop} {φ : Formula 1 2}
-    (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
+    (pr cl)
     (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2, Formula.satisfies ρ φ ↔ P (ρ.bound 1).val) :
     ∃ p, M.mem p X ∧ ∀ x, M.mem x X → (Ra_pos_d X H p x ↔ P x) := by
   have t := ja_base_l K oa lev hs.1.2.1
@@ -104,14 +104,12 @@ theoremₛ Ra_grade_d.test_l {P : M.Domain → Prop} {φ : Formula 1 2}
     ((ask val).1.trans ⟨fun ⟨_,_,h⟩ => h,fun h => ⟨x,xx,h⟩⟩)
 
 /-- 任一固定的单值 Σ₁ 关系在有定义处由一个项计算。 -/
-theoremₛ Ra_grade_d.partial_l {D : M.Domain → M.Domain → Prop} {φ : Formula 1 2}
-    (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
-    (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
-      Formula.satisfies ρ φ ↔ D (ρ.bound 1).val (ρ.bound 0).val)
+theoremₛ Ra_grade_d.partial_l {D} {φ}
+    (pr cl spec)
     (one : ∀ ⦃x y z⦄, M.mem x X → M.mem y X → M.mem z X → D x y → D x z → y = z) :
     ∃ p, M.mem p X ∧ ∀ ⦃x y⦄, M.mem x X → M.mem y X → D x y → Ra_tm_d k X G p x y := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev closed well hs pr cl spec
+  obtain_dep ⟨p,px,ask⟩ := fillₛ g.query_l via []
   obtain_dep ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨q,qx,?_⟩
   intro x y xx yx dy

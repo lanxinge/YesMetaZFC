@@ -35,15 +35,14 @@ include tr hs
 theoremₛ sbc_reader_l (o : Bool) : ∃ φ : Sb_src 3, Sbc_reader_d φ X A o := by
   let ψ := sbc_decode_m o (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have hψ : ψ.IsDelta0 := sbc_decode_delta_l ..
-  have cψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  have cψ : ψ.FreeClosed := by closedₛ
   obtain_dep ⟨p,read⟩ := pr_delta_src_l I k (.pure hψ) (pr_base_closed_l _ cψ)
   refine ⟨p,?_⟩
   intro x y u xx yx ux
   let N := smdl_structure_l I (R := R) hs.1.2.1
   let ρ : Env N 3 := ⟨fun j => [⟨x,xx⟩,⟨y,yx⟩,⟨u,ux⟩].get j,fun _ => ⟨x,xx⟩⟩
   have eq : (fun i => (ρ.bound i).val) = fun j => [x,y,u].get j := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))) j
+    rowₛ
   have val := read hs tr ρ
   rw [eq] at val
   exact val.trans ((pr_base_sat_l I k hs tr ρ ψ hψ).trans (sbc_decode_sat_l Z.1 o _ (.bound 0) (.bound 1) (.bound 2)))
@@ -70,9 +69,8 @@ theoremₛ Sbc_link_d.read_l (ib : M.mem i b) (link : Sbc_link_d k U C D V d m F
   obtain_dep ⟨y,yx,jy⟩ := fn.2.2 j jw
   obtain_dep ⟨u,ux,du⟩ := fn.2.2 d dw
   let vals : Fin 3 → M.Domain := fun h => [x,y,u].get h
-  have pred := code.read_l I Z form hs tr space ge vals
-    (Fin.cases ix (Fin.cases jy (Fin.cases du (fun l => l.elim0))))
-  refine (sb_and_read_l I Z form ev ((sb_and0_read_l tu fu).mp join) ge).trans
+  have pred := code.read_l I Z form hs tr space ge vals (by rowₛ)
+  refine (fillₛ sb_and_read_l via [(sb_and0_read_l tu fu).mp join]).trans
     (and_congr_right fun _ => (pred.trans (spec xx yx ux)).trans ?_)
   refine ⟨?_,fun h => h no j jd ij x y u ix jy du⟩
   intro good _ j' _ ij' x' y' u' ix' jy' du'
@@ -109,7 +107,7 @@ theoremₛ Sbc_trace_d.read_l (bw : M.mem b ω) (trace : Sbc_trace_d k U ω C D 
     subst i'
     have ib := jb i ij.predecessor_mem
     have old := ih ((hw.members_areOrdinals k _ bw).transitive _ ib) a ia
-    rw [link.read_l Z tr hs hw tu wu sheet spec dw slots form fu space ge ib,old,and_assoc]
+    rw [(fillₛ link.read_l via []),old,and_assoc]
     refine and_congr_right fun _ => ⟨?_,fun h =>
       ⟨fun l li => h l ((ij l).mpr (.inl li)),h i ij.predecessor_mem⟩⟩
     rintro ⟨earlier,last⟩ l lj

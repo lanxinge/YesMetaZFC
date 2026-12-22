@@ -71,8 +71,8 @@ theoremₛ ab_counterexample_run_l
     exact h
   obtain_dep ⟨y,images⟩ := Classical.axiomOfChoice parameters
   obtain_dep ⟨eqω,eqa,reals,seed,finite,data,present,no⟩ :=
-    test.counterexample_l hZF hΩ hωP lr_payoff_closed_l ew images space bad
-  have number' := test.game_number_l hZF hΩ hωP finite (images 3) (images 7) number
+    (fillₛ test.counterexample_l via [lr_payoff_closed_l])
+  haveₛ number' := test.game_number_l via [images 3, images 7]
   exact_pack ⟨m,L,Z,T,α,V,d,W,P,b,R₀,π,test,hωP,hXP,subX,fixedX,fixedG,points,
     y,images,eqω,eqa,reals,seed,finite,data,number',present,no,C,Y₀,S₀,cc,yy,ss,F,run,
     i,r,empty,hi,succ,ir,v,vr,em,ec,eX,eR,eA,eQ,eU,image,projection⟩
@@ -148,7 +148,7 @@ theoremₛ Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π :
   have frame := (run.queues i r v ir vr).frame
   obtain_dep ⟨q,iq⟩ := (lim.domain i).mp (run.function.bound_l ir).1
   obtain_dep ⟨root,square,pq,ut⟩ := lim.rows i r v q ir vr iq
-  have aa := lim.zero_alphabet i r v q empty ir vr iq
+  haveₛ aa := lim.zero_alphabet .. empty ir vr iq
   -- 原返回目标嵌入真实目标；其限制图量化全部内部公式码。
   obtain_dep ⟨χ,uncollapse,cut⟩ := test.restrict_l hZF hw hω run.target.1 target.1 yy ss
   obtain_dep ⟨η,returned,compose⟩ := it_comp_elementary_l hZF lim.returns uncollapse
@@ -164,16 +164,16 @@ theoremₛ Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π :
     refine ⟨original.1.1,fun a b => ⟨?_,?_⟩⟩
     · chaseₛ
     · chaseₛ
-  obtain_dep ⟨j',_,commute⟩ := it_comp_elementary_l hZF root returned
+  obtain_dep ⟨j',_,commute⟩ := fillₛ it_comp_elementary_l via []
   obtain_dep rfl := (square.assoc_l compose commute).unique_l hZF.1 initial
   -- 极限先单射进内部返回目标，再单射进可数测试壳。
   have into : M.IsSetInjectionFromTo I σ X P := by
     refine ⟨⟨lim.returns.1.1.1,lim.returns.1.1.2.1,?_⟩,lim.returns.1.2⟩
     intro a ha
-    obtain_dep ⟨b,hb,ab⟩ := lim.returns.1.1.2.2 a ha
+    chaseₛ [lim.returns.1] at a as ⟨b,hb,ab⟩
     exact ⟨b,test.transitive Y.val Y.property b hb,ab⟩
   obtain_dep ⟨f,small⟩ := test.count
-  have count := ZF.exists_compositionInjection hZF I into small
+  haveₛ count := ZF.exists_compositionInjection via []
   exact_pack ⟨B.val,reals,C,D,d,X,R,J,σ,A,Q,T,H,lim,generic,same,count,q,η,root,returned,commute,aa,pq,ut⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -237,7 +237,7 @@ theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X
   have hN' := ZFC.models_zf_l (lim.theory.native_l I hZF hw)
   let I' := kp_pair_l (ZF.modelsKP hN')
   obtain_dep ⟨e,elem,values⟩ := root'.project_l I hZF hw source.1 lim.model.1
-  have om := root'.omega_l I hZF hw xt lim.transitive source lim.model ω.property
+  haveₛ om := root'.omega_l via [lim.transitive, lim.model, ω.property]
   have imgEq {t : N.Domain} {u} {hu : M.mem u X₁} (h : Rd_entry_d t.val u q) : e t = (⟨u,hu⟩ : N'.Domain) :=
     Subtype.ext (root'.1.1.1.2 _ _ _ (values t) h)
   have ew := imgEq (hu := lim.inside.1) om
@@ -256,7 +256,7 @@ theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X
   have empty' : ∀ t, ¬ N'.mem t (e o) := by
     transferₛ from empty via elem reading Formula.satisfies_isEmpty_iff
   have first' := (em_entry_l hN.1 hN'.1 e elem o κ A).mp first
-  have image' : Rd_entry_d (e κ).val K η := by chaseₛ
+  chaseₛ as image' : Rd_entry_d (e κ).val K η
   have nat := root'.natural_l hZF hw xt lim.transitive source lim.model ω.property
   have real := (smem_fn0_l I hZF.1 source xt ω ω a).mp binary.1
   have fixed := root'.fixed_function_l hZF hw xt lim.transitive source lim.model

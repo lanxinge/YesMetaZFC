@@ -15,7 +15,7 @@ namespace Structure
 `family` 是长度严格小于 `κ` 的基数指标族，其并为 `κ`，且每个成员的基数严格小于
 `κ`。
 -/
-noncomputable def IsSmallCardinalityUnionFamily {ℳ : Structure.{u}}
+noncomputable defₛ IsSmallCardinalityUnionFamily {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (family length κ : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 length ∧
     ℳ.mem length κ ∧
@@ -34,9 +34,9 @@ namespace IsSingularCardinal
 且族中每个集合的基数都严格小于它。
 -/
 theoremₛ iff_exists_smallCardinalityUnionFamily
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ cf : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hCofinality : ℳ.IsCofinality 𝕀 cf κ) :
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {κ cf} (hκ : ℳ.IsCardinal 𝕀 κ) (hCofinality : ℳ.IsCofinality 𝕀 cf κ) :
     ℳ.IsSingularCardinal 𝕀 κ ↔
       ∃ length family,
         ℳ.IsSmallCardinalityUnionFamily
@@ -63,7 +63,7 @@ theoremₛ iff_exists_smallCardinalityUnionFamily
         hZF 𝕀 (hκ.1.mem hSetκ) with
       ⟨μ, hμ, _⟩
     refine ⟨μ, hμ, ?_⟩
-    obtain_dep ⟨μToSet, hμToSet⟩ := hμ.2
+    obtainₛ μToSet from hμ.2
     obtainₛ setToκ, hSetToκ := ⟪set ↪ κ⟫ using 𝕀 via (hκ.1.transitive set hSetκ)
     obtainₛ μToκ, hμToκ := ⟪setToκ ∘ μToSet⟫ via hμToSet.1, hSetToκ
     rcases hμ.1.eq_or_mem_of_cardinalLessOrEqual
@@ -93,7 +93,7 @@ theoremₛ iff_exists_smallCardinalityUnionFamily
             ∀ set, ℳ.PairMember 𝕀 index set family →
               ℳ.IsBoundedSubsetOfOrdinal set κ := by
         intro index hIndex set hIndexSet
-        rcases hSmall index hIndex set hIndexSet with
+        rcases (fillₛ hSmall via []) with
           ⟨μ, hμ, hμκ⟩
         have hμCf :
             ℳ.mem μ cf := by
@@ -111,7 +111,7 @@ theoremₛ iff_exists_smallCardinalityUnionFamily
       exact False.elim <|
         Structure.IsBoundedSubsetOfOrdinal.not_self
           hCofinalSequence.isLimitOrdinal hκBounded
-    · exact ⟨hκ, cf, hCfκ, hCofinality⟩
+    · balance via []
 end IsSingularCardinal
 end Structure
 end SetTheory

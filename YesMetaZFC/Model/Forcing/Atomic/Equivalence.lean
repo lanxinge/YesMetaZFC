@@ -19,8 +19,8 @@ theoremₛ rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n 
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ φ.denote (ρ.push p) s t := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let χ : BinarySchema n := ⟨(UnarySchema.relationMember kpair_convention_l φ).code⟩
-  obtain_dep ⟨X, hX⟩ := triple_carrier_l M (ZF.modelsKP hZF) B S
-  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l χ) ρ X
+  obtainₛ X from triple_carrier_l M (ZF.modelsKP hZF) B S
+  obtainₛ F from ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l χ) ρ X
   have hc p a : χ.denote ρ p a ↔ ∃ s t, KPair_d M a s t ∧ φ.denote (ρ.push p) s t :=
     readₛ Formula.satisfies_relationMember_iff I φ (ρ.push p) a
   refine ⟨F, (fun v hv => (hX v).mp ((hF v).mp hv).1), fun p s t => ?_⟩
@@ -32,7 +32,7 @@ theoremₛ rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n 
     obtain_dep ⟨p', a, hqa, ha⟩ := (Formula.satisfies_relationMember_iff I χ ρ q).mp hqφ
     obtain_dep ⟨s', t', ha, hφ⟩ := (hc p' a).mp ha
     obtain ⟨rfl, rfl, rfl⟩ := triple_inj_l M hq ⟨a, ha, hqa⟩
-    exact ⟨hp, hs, ht, hφ⟩
+    balance via []
   · rintro ⟨hp, hs, ht, hφ⟩
     obtain_dep ⟨q, a, ha, hq⟩ := triple_exists_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) p s t
     refine ⟨q, ⟨a, ha, hq⟩, (hF q).mpr ⟨(hX q).mpr ⟨p, s, t, hp, hs, ht, a, ha, hq⟩, ?_⟩⟩
@@ -51,8 +51,8 @@ include O hZF
 theoremₛ eq_force_refl_l {p s} (hp : M.mem p B) (hs : Name_d M B s) :
     Eq_force_d M B R z p s s := by
   obtain_dep ⟨S, hs, hS⟩ := hs
-  let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0) }
-  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ (⟨(fun i => nomatch i), fun _ => p⟩ : Env M 0) B S
+  let φ : BinarySchema 1 := { code := closedₛ set! (y x _) ⟪x = y⟫ }
+  obtainₛ F from rel_separation_l hZF φ (⟨(fun i => nomatch i), fun _ => p⟩ : Env M 0) B S
   have he a b c : Rel_d M F a b c ↔ M.mem a B ∧ M.mem b S ∧ M.mem c S ∧ b = c := by
     simpa only [schema_eval, φ, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hF a b c
   refine ⟨hp, F, ?_, (he p s s).mpr ⟨hp, hs, hs, rfl⟩⟩
@@ -72,8 +72,8 @@ theoremₛ eq_force_symm_l {p s t} (hs) (ht : Name_d M B t)
   obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
   let φ : BinarySchema 4 := {
-    code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 0) (.bound 1) }
-  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ envₛ[z, R, B] B S
+    code := closedₛ set! (s t p z R B) ⟪⌜eq_force_m⌝ₚ(B, R, z, p, s, t)⟫ }
+  obtainₛ F from rel_separation_l hZF φ envₛ[z, R, B] B S
   have he p s t : Rel_d M F p s t ↔
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p t s := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
@@ -99,10 +99,9 @@ theoremₛ eq_force_trans_l {p s t v} (hs ht)
     (KP.exists_union (ZF.modelsKP hZF)) hs hv
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : BinarySchema 4 := {
-    code := closedₛ .existsE (.conj (name_m (.bound 6) .newest)
-      (.conj (eq_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
-        (eq_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)))) }
-  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ ρ B S
+    code := closedₛ set! (t s p z R B) ⟪∃ r, ⌜name_m⌝ₚ(B, r) ∧ ⌜eq_force_m⌝ₚ(B, R, z, p, s, r) ∧
+      ⌜eq_force_m⌝ₚ(B, R, z, p, r, t)⟫ }
+  obtainₛ F from rel_separation_l hZF φ ρ B S
   have he p s v : Rel_d M F p s v ↔ M.mem p B ∧ M.mem s S ∧ M.mem v S ∧
       ∃ t, Name_d M B t ∧ Eq_force_d M B R z p s t ∧ Eq_force_d M B R z p t v := by
     simpa only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,

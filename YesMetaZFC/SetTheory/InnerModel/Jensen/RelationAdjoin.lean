@@ -68,6 +68,6 @@ theoremₛ Rj_coded_d.self_l {D} (cd : Rj_coded_d L G D) :
   obtain ⟨h⟩ := cd.chart_l
   obtain_dep ⟨E, ce, _, de⟩ := h.insert_l Z t (x := D) (fun _ a => a)
     ((t.truth_l).congr_l fun _ xl _ _ => iff_of_true trivial (h.into_l xl))
-  exact ⟨E, ce, de⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

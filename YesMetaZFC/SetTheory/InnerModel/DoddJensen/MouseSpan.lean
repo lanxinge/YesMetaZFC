@@ -23,7 +23,7 @@ include hw
 
 theoremₛ dj_basis_exists_l (ot : M.IsOrdinal θ) : ∃ U, Dj_basis_d k ω θ U := by
   obtain_dep ⟨δ, H, rank, lim, wd, hh, mem, _⟩ := ZFC.lr_hereditary_l C hw [] θ
-  have td := ZF.v_ordinal_height_l Z rank ot mem
+  haveₛ td := ZF.v_ordinal_height_l via [Z]
   obtainₛ U, sep := ⟪s ∈ H | Dj_short_d(ω, θ, s)⟫
   exact ⟨U, fun s => (sep s).trans ⟨fun g => g.2,
     fun g => ⟨(g.mono_l (lim.1.transitive θ td)).small_l C hw lim wd hh, g⟩⟩⟩
@@ -42,7 +42,7 @@ theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 
   let a : N.Domain := ⟨S, h.src_l su⟩
   let ρ : Env N 3 := ⟨Fin.cases w (Fin.cases b (fun _ => a)), fun _ => w⟩
   let ξ : Env M 3 := ⟨Fin.cases ω (Fin.cases θ (fun _ => U)), fun _ => ω⟩
-  have eq := h.sat_l Z hw mem ρ ξ (Fin.cases (h.omega_l Z hw) (Fin.cases et (fun _ => su)))
+  have eq := h.sat_l Z hw mem ρ ξ (by rowₛ [h.omega_l Z hw])
   have pool : Dj_basis_layers_d l w b a := (dj_basis_layers_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
     (eq.mpr ((dj_basis_layers_sat_l k ξ .newest (.bound 1) (.bound 2)).mpr (basis.pool_l C hw lim.1)))
   have le := (h.limit_l Z hw et).mpr lim

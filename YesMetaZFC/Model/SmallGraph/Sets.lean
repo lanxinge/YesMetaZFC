@@ -19,7 +19,7 @@ noncomputable abbrev SG_set : Type (u + 1) := Quotient graph_setoid.{u}
 
 namespace SG_set
 
-noncomputable def mk (G : WF_graph.{u}) : SG_set.{u} := Quotient.mk graph_setoid G
+noncomputable defₛ mk (G : WF_graph.{u}) : SG_set.{u} := Quotient.mk graph_setoid G
 
 theoremₛ mk_eq {G H : WF_graph.{u}} : mk G = mk H ↔ G.toSG_graph.Bisim H.toSG_graph :=
   ⟨fun h => Quotient.exact h, fun h => Quotient.sound h⟩
@@ -33,7 +33,7 @@ noncomputable instance sg_membership : Membership SG_set.{u} SG_set.{u} where
   mem y x := mem x y
 
 /-- 每个成员由同一小图中的一个根成员节点呈现。 -/
-theoremₛ mem_mk (G : WF_graph.{u}) (x : SG_set.{u}) :
+theoremₛ mem_mk (G) (x : SG_set.{u}) :
     x ∈ mk G ↔ ∃ a, G.mem a G.root ∧ x = mk (G.at_node a) := by
   induction x using Quotient.inductionOn with
   | _ H =>

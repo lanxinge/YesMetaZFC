@@ -31,7 +31,7 @@ private theoremₛ Dj_failure_d.next_high_l {c w}
   have dt : D.mem d t := h.successor_below_l (M := M) C hw inf hd
   rcases KP.ordinal_trichotomy_l l next.1 card.1 with eq | lt | gt
   · exact .inl (congrArg e eq)
-  · have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo id' next
+  · haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
     have dc : D.mem d c := (next.2 d id'.1.1).mpr (ZF.exists_inclusionInjection W J (fun _ p => p))
     have im := dj_core_inner_l Z ω
     have lim := (KP.kp_limit_image_l l k e im.inj im.full).mp reg.isLimitOrdinal
@@ -85,13 +85,13 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
   have uk : M.mem u κ := g.toLr_map_d.unique_l (g.fixed z zk) zu ▸ zk
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
   obtain_dep ⟨U, u, _⟩ := g.toDj_hull_map_d.measure_l Z hw
-  have reg := ZFC.hartogs_regular_l I C hw inf hd
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have high := Fc_high_d.of_bound_l I reg.isLimitOrdinal (fun _ sub => ZF.small_subset_bounded_l I Z reg sub md)
   have wide := g.trace wm κ δ g.move high
   have keep y yr := hit y ((add' y).mpr (.inl ((hE y).mpr (.inl ((hG y).mpr (.inl yr))))))
   refine ⟨c, κ, η, σ, B, j, A, Q, U, next, g, prepared wm, sq, u, cover, keep, sc, wide, ?_, ?_, ?_⟩
   · exact mark.imp_left fun ⟨v, eq, hv⟩ => ⟨v, eq.symm ▸ uk, hv⟩
-  · rcases h.next_high_l C hw inf hd wo id' next with same | ⟨lt, big⟩
+  · rcases (fillₛ h.next_high_l via []) with same | ⟨lt, big⟩
     · exact .inl ⟨same, g.toLr_map_d.inj_l (same ▸ sc) g.image⟩
     · exact .inr ⟨lt, (g.toLr_map_d.mem_l Z hw sc g.image).mpr lt, g.trace wm σ c.val sc big, big⟩
   · intro agree

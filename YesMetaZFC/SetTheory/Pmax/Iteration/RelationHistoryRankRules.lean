@@ -81,23 +81,20 @@ theoremₛ il_rank_rules_l (ext : Extensional M)
       let vals : List {y : M.Domain // M.mem y A} := [⟨x,ωA x xw⟩,⟨one,ωA one ow⟩,⟨a,ωA a (rank.bound_l xa).2⟩]
       let w : Fin 3 → M.Domain := fun j => (vals.get j).val
       refine good₀ ⟨w,fun j => (vals.get j).property,(range_guard w).mpr ⟨xw,rfl,aE⟩,?_⟩
-      intro j
-      exact Fin.cases ((dom x xw).mpr xD) (Fin.cases ((col x xw a).mpr xa) (fun i => Fin.elim0 i)) j
+      rowₛ [(dom x xw).mpr xD, (col x xw a).mpr xa]
     · intro x y a b xD yD xy xa yb
       apply Classical.byContradiction
       intro ab
       obtain_dep ⟨p,c,hp⟩ := xy
       have xw := dw x xD
       have yw := dw y yD
-      have pX := cell x y p xw yw c
+      haveₛ pX := cell via []
       let vals : List {j : M.Domain // M.mem j A} :=
         [⟨x,ωA x xw⟩,⟨y,ωA y yw⟩,⟨p,box p pX⟩,⟨one,ωA one ow⟩,⟨one,ωA one ow⟩,⟨one,ωA one ow⟩,
           ⟨a,ωA a (rank.bound_l xa).2⟩,⟨b,ωA b (rank.bound_l yb).2⟩]
       let w : Fin 8 → M.Domain := fun i => (vals.get i).val
       refine good₁ ⟨w,fun i => (vals.get i).property,(edge_guard w).mpr ⟨xw,yw,c,rfl,rfl,rfl,ab⟩,?_⟩
-      intro j
-      exact Fin.cases ((dom x xw).mpr xD) (Fin.cases ((dom y yw).mpr yD) (Fin.cases ((edge p pX).mpr hp)
-        (Fin.cases ((col x xw a).mpr xa) (Fin.cases ((col y yw b).mpr yb) (fun i => Fin.elim0 i))))) j
+      rowₛ [(dom x xw).mpr xD, (dom y yw).mpr yD, (edge p pX).mpr hp, (col x xw a).mpr xa, (col y yw b).mpr yb]
   · rcases List.mem_cons.mp hr with eq | hr
     · subst r
       apply (not_congr r₀).mpr

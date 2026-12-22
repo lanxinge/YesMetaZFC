@@ -36,7 +36,7 @@ include raw out
 omit base push in
 theoremₛ Ew_raw_d.motion_l (dst : Eg_source_d ω δ Y) :
     ∃ L, Ew_motion_d ζ ζ' δ π s G G' L := by
-  have src := ja_generated_source_l Z hw ob lx (map.inject.1.input_mem_of_pairMember dd)
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dd]
   obtainₛ L,fl,read := ⟪p ∈ G ↦ q ∈ G' | q ∈ G' ∧ Ew_move_d(ζ,ζ',δ,π,s,p,q)⟫ using I
   case total =>
     intro p pg
@@ -56,25 +56,25 @@ theoremₛ Ew_motion_d.relation_l (motion : Ew_motion_d ζ ζ' δ π s G G' L)
   exact (out.edge p' q').mpr ⟨up,uq,(fillₛ cmp.shift_l via
     [(raw.node _).mp pg, (raw.node _).mp qg, (out.node _).mp up, (out.node _).mp uq, motion.2 pp, motion.2 qq])⟩
 
-theoremₛ Ew_raw_d.shift_wf_l (dst : Eg_source_d ω δ Y) (wf : Wf_rel_d G' R') :
+theoremₛ Ew_raw_d.shift_wf_l (dst) (wf : Wf_rel_d G' R') :
     Wf_rel_d G R := by
-  obtain_dep ⟨L,motion⟩ := raw.motion_l Z hw ob lx map dd sub inj out dst
+  obtain_dep ⟨L,motion⟩ := fillₛ raw.motion_l via []
   balance [wf_of_map_l, motion.1, motion.relation_l]
 
 theoremₛ Ew_motion_d.edge_iff_l (target : Ew_source_d k ω δ ζ' Y F')
-    (motion : Ew_motion_d ζ ζ' δ π s G G' L) (pp : Rd_entry_d p p' L) (qq : Rd_entry_d q q' L) :
+    (motion pp qq) :
     Rd_entry_d p q R ↔ Rd_entry_d p' q' R' := by
   obtain ⟨pg,ph⟩ := motion.1.bound_l pp
   obtain ⟨qg,qh⟩ := motion.1.bound_l qq
   let ps : Fin 2 → M.Domain := Fin.cases p (fun _ => q)
   let qs : Fin 2 → M.Domain := Fin.cases p' (fun _ => q')
-  let φ : Formula 1 2 := .mem .newest (.bound 1)
+  let φ := set! (x y) ⟪x ∈ y⟫
   have read (ρ : Env M 2) : Formula.satisfies ρ φ ↔ M.mem (ρ.bound 0) (ρ.bound 1) := Iff.rfl
   have h := ew_shift_iff_l Z hw ob lx base map dd sub inj push target (ps := ps) (qs := qs)
     (Fin.cases ((raw.node p).mp pg) (fun _ => (raw.node q).mp qg))
     (Fin.cases ((out.node p').mp ph) (fun _ => (out.node q').mp qh))
     (Fin.cases (motion.2 pp) (fun _ => motion.2 qq)) (φ := φ) (.mem ..)
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
+    (by closedₛ)
   rw [raw.edge,out.edge, and_iff_right pg,and_iff_right qg,and_iff_right ph,and_iff_right qh]
   exact (ew_cmp_truth_l (o := false) read).trans (h.trans (ew_cmp_truth_l (o := false) read).symm)
 

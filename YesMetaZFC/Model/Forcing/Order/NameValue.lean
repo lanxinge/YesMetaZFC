@@ -34,20 +34,20 @@ theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
   have small := ZFC.models_zf_l (h.theory.native_l I hZF hw)
-  obtain_dep ⟨hwB,_,_,_⟩ := h.numbers_l hZF hw source trans
+  obtain_dep ⟨hwB,_,_,_⟩ := fillₛ h.numbers_l via []
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨a,ha,oa⟩ := fv.2.1 o ho
-  obtain_dep ⟨c,hc,oc⟩ := fw.2.1 o ho
-  obtain_dep ⟨b,hb,ab⟩ := fe.2.1 a ha
-  obtain_dep ⟨τ,hτ,cτ⟩ := fe.2.1 c hc
-  obtain_dep ⟨p₀,hp,op⟩ := ff.2.1 o ho
-  obtain_dep ⟨bP,pb,base⟩ := run.root o a c p₀ b τ ho ha hc empty oa oc ab cτ op
-  obtain_dep ⟨b',hb',bb⟩ := h.collapse.function.2.1 b hb
-  obtain_dep ⟨τ',hτ',ττ⟩ := h.collapse.function.2.1 τ hτ
-  obtain_dep ⟨p',hp',pp⟩ := h.collapse.function.2.1 p₀ hp
+  chaseₛ [fv] at o as ⟨a,ha,oa⟩
+  chaseₛ [fw] at o as ⟨c,hc,oc⟩
+  chaseₛ [fe] at a as ⟨b,hb,ab⟩
+  chaseₛ [fe] at c as ⟨τ,hτ,cτ⟩
+  chaseₛ [ff] at o as ⟨p₀,hp,op⟩
+  obtain_dep ⟨bP,pb,base⟩ := fillₛ run.root via []
+  chaseₛ [h.collapse.function] at b as ⟨b',hb',bb⟩
+  chaseₛ [h.collapse.function] at τ as ⟨τ',hτ',ττ⟩
+  chaseₛ [h.collapse.function] at p₀ as ⟨p',hp',pp⟩
   let b₁ : C.Domain := ⟨b',hb'⟩
   let τ₁ : C.Domain := ⟨τ',hτ'⟩
   let p₁ : C.Domain := ⟨p',hp'⟩
@@ -66,13 +66,13 @@ theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
   have order : Cond_order_d C P₁ V₁ P₁ := by
     let ρ : Env C 3 := ⟨fun i => [P₁,V₁,P₁].get i,fun _ => P₁⟩
     apply (cond_order_sat_l small.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    apply (elem (cond_order_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ).mpr
+    apply (elem (cond_order_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) ρ).mpr
     apply (cond_order_sat_l native (image_env_l g ρ) (.bound 0) (.bound 1) (.bound 2)).mpr
     change Cond_order_d L (g P₁) (g V₁) (g P₁)
     simpa only [gP,gV] using O
   have generic := ((h.model.generic_code_l I hZF.1 h.transitive (ZF.modelsKP small) P₁ V₁ P₁ G).mp h.generic).2
   have pG : M.mem p' G := (h.accepted_l hZF pp).mp (accepted o p₀ op)
-  have bG : M.mem b' G := h.generic.upward p' b' pG ((h.collapse.member b P.val b' P' bb h.conditions).mp bP)
+  have bG : M.mem b' G := h.generic.upward p' b' pG ((fillₛ h.collapse.member .. bb h.conditions).mp bP)
     ((h.embedding.entry_l hZF hw h.transitive trans h.model source
       ((h.inverse_entries p₀ p').mpr pp) ((h.inverse_entries b b').mpr bb)
       ((h.inverse_entries V.val V').mpr h.order)).mpr pb)
@@ -89,20 +89,20 @@ theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
   have hE := preserves_zf_l order small generic
   have ci : Function.Injective (Subtype.val : C.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have vi i (hi : M.mem i ω.val) : Rd_entry_d i a v := by
-    obtain_dep ⟨a',_,ia⟩ := fv.2.1 i hi
+    chaseₛ [fv] at i as ⟨a',_,ia⟩
     exact run.base_index i o a' a hi ho ia oa ▸ ia
   have wi i (hi : M.mem i ω.val) : Rd_entry_d i c w := by
-    obtain_dep ⟨c',_,ic⟩ := fw.2.1 i hi
+    chaseₛ [fw] at i as ⟨c',_,ic⟩
     exact run.name_index i o c' c hi ho ic oc ▸ ic
   have rows (i : C.Domain) (hi : C.mem i Ω) : ∃ z, Entry_d M i.val z.val x ∧
       Entry_d (extension_l C small P₁ V₁ P₁ (fun p => M.mem p.val G)) (k i) (k z) y := by
     have hiω := (smem_member_l I h.model.1 h.model.2 i Ω).mp hi
-    obtain_dep ⟨z,hz,iz⟩ := fx.2.1 i.val hiω
+    chaseₛ [fx, hiω] at i.val as ⟨z,hz,iz⟩
     let z₁ : C.Domain := ⟨z,by balance [h.transitive]⟩
-    obtain_dep ⟨n,hn,in'⟩ := fu.2.1 i.val hiω
-    obtain_dep ⟨q,hq,nq⟩ := ff.2.1 n hn
-    have digit := run.digits i.val n a c z q b τ hiω hn ha hc iz in' nq (vi i.val hiω) (wi i.val hiω) ab cτ
-    obtain_dep ⟨q',hq',qq⟩ := h.collapse.function.2.1 q hq
+    chaseₛ [fu, hiω] at i.val as ⟨n,hn,in'⟩
+    chaseₛ [ff] at n as ⟨q,hq,nq⟩
+    haveₛ digit := run.digits via [vi i.val hiω, wi i.val hiω]
+    chaseₛ [h.collapse.function] at q as ⟨q',hq',qq⟩
     let q₁ : C.Domain := ⟨q',hq'⟩
     have gq := point q₁ q qq
     let η : Env C 8 := ⟨fun a => [P₁,V₁,P₁,b₁,τ₁,i,z₁,q₁].get a,fun _ => τ₁⟩

@@ -54,7 +54,7 @@ theoremₛ Ra_stable_d.below_l (Z : M.Models ZF) {θ F γ Y B β}
   obtain_dep ⟨i, hi, hs⟩ := h
   refine ⟨X, A, i, hi, fun j hj ij => ?_⟩
   obtain_dep ⟨p, v, jf, code, o, bound, level, hy, hb⟩ := hs j hj ij
-  have hyB := ja_value_trace_l K oγ hy hb
+  haveₛ hyB := ja_value_trace_l via []
   have xy := ja_value_mono_l K (oγ.transitive β lt) hx hyB
   have same t (ht : M.mem t X) : M.mem t B ↔ M.mem t (v 2) :=
     ((ra_cut_iff_l.mp hb) t).trans (and_iff_right (xy t ht))
@@ -81,7 +81,7 @@ theoremₛ Ra_stable_d.compat_l (Z) {θ F β γ X A Y B}
   subst q
   have eq : w = w' := rt_tuple_inj_l cp cq
   subst w'
-  have xy := ja_value_mono_l K le hx hy
+  haveₛ xy := ja_value_mono_l via []
   exact ⟨xy, ra_cut_iff_l.mpr fun x => ((ra_cut_iff_l.mp ha) x).trans
     (and_congr_right fun hx => (((ra_cut_iff_l.mp hb) x).trans (and_iff_right (xy x hx))).symm)⟩
 
@@ -165,7 +165,7 @@ theoremₛ ra_liminf_exists_l (Z) ..
   have od := KP.ordinal_of_transitive_l k trans fun β hβ => by
     obtain_dep ⟨_, _, p⟩ := (domain β).mp hβ
     exact p.ordinal_l
-  balance via [ra_stable_union_l Z o fn od domain pred]
+  balance via [(fillₛ ra_stable_union_l via [])]
 
 /-- 稳定初段完全确定极限的高度、载体和谓词。 -/
 theoremₛ Ra_liminf_d.unique_l (Z) {θ F δ Y P δ' Y' P' : M.Domain}

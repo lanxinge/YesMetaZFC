@@ -19,7 +19,7 @@ theoremₛ cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code 
     Cp_eval_d (cp_filter_l p q) ρ y ↔ ∀ t, M.mem t y ↔ M.mem t X ∧ P t := by
   have emit z (hz : M.mem z X) t :
       (∃ v, Cp_eval_d (.bunion q (cp_pair_l (.var 1) (.var 1))) (ρ.push z) v ∧ M.mem t v) ↔ P z ∧ t = z := by
-    obtain_dep ⟨B, hB⟩ := cp_eval_total_l hKP q (ρ.push z)
+    obtainₛ B from cp_eval_total_l hKP q (ρ.push z)
     rw [cp_bunion_member_l hKP _ hB]
     have hs a v := cp_pair_iff_l hKP
       (show Cp_eval_d (.var 1) ((ρ.push z).push a) z from rfl)
@@ -28,7 +28,7 @@ theoremₛ cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code 
     · rintro ⟨a, ha, v, hv, ht⟩
       exact ⟨((hq z hz B hB a).mp ha).2, (((hs a v).mp hv t).mp ht).elim id id⟩
     · rintro ⟨hzP, ht⟩
-      obtainₛ e, he := ⟪∅[M]⟫
+      letₛ e := ⟪∅[M]⟫
       obtainₛ v, hv := ⟪{z, z}⟫
       exact ⟨e, (hq z hz B hB e).mpr ⟨he, hzP⟩, v, (hs e v).mpr hv, (hv t).mpr (Or.inl ht)⟩
   rw [cp_filter_l, cp_bunion_iff_l hKP _ hp]
@@ -37,7 +37,7 @@ theoremₛ cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code 
   constructor
   · rintro ⟨z, hz, h⟩
     obtain_dep ⟨hp, he⟩ := (emit z hz t).mp h
-    exact he.symm ▸ ⟨hz, hp⟩
+    balance [he.symm]
   · rintro ⟨ht, hp⟩
     exact ⟨t, ht, (emit t ht t).mpr ⟨hp, rfl⟩⟩
 
@@ -79,17 +79,17 @@ theoremₛ cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : 
   by_cases hl : ∃ c, M.mem c b ∧ ∃ w, Cs_stage_d p (ρ.push x) c w ∧ ∃ t, M.mem t w
   · obtain_dep ⟨c, hc, w, hw, ht⟩ := hl
     exact (hψ c).mp (ih c hc) ⟨hb.mem hc, w, hw, ht⟩
-  · obtainₛ e, he := ⟪∅[M]⟫
+  · letₛ e := ⟪∅[M]⟫
     refine_pack ⟨v, b, e, hb, he, hv, hn, fun c hc => ?_⟩
-    obtain_dep ⟨w, hw⟩ := cs_stage_total_l hM p (ρ.push x) c
+    obtainₛ w from cs_stage_total_l hM p (ρ.push x) c
     have hwe : w = e := hKP.1.eq_of_same_members w e
       (fun t => iff_of_false (fun ht => hl ⟨c, hc, w, hw, t, ht⟩) (he t))
     exact hwe ▸ hw
 
 theoremₛ cs_eval_exists_l (hM) .. (p : Cs_code (n + 1)) (ρ x) (ha) (hy : Cs_stage_d p.step (ρ.push x) a y) (hn) :
     ∃ v, Cs_eval_d p (ρ.push x) v := by
-  obtain_dep ⟨z, hz⟩ := cs_scan_exists_l hM p.step ρ x ha hy hn
-  obtainₛ v, hv := ⟪⋃z⟫ via (KPi.models_iff_l.mp hM).1
+  obtainₛ z from fillₛ cs_scan_exists_l via []
+  letₛ v := ⟪⋃z⟫ via (KPi.models_iff_l.mp hM).1
   exact ⟨v, z, hz, hv⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -111,29 +111,29 @@ structure D1_pair (n : Nat) where
   pos : S1_binary n
   neg : S1_binary n
 
-noncomputable def D1_compl_d {n} (d : D1_pair n) : Prop :=
+noncomputable defₛ D1_compl_d {n} (d : D1_pair n) : Prop :=
   ∀ (ρ : Env M n) x y, d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y
 
-noncomputable def cd_basic_l {n} (p : Cp_code (n + 1)) : D1_pair n := ⟨cp_graph_s p, cp_negative_s p⟩
+noncomputable defₛ cd_basic_l {n} (p : Cp_code (n + 1)) : D1_pair n := ⟨cp_graph_s p, cp_negative_s p⟩
 
-theoremₛ cd_basic_compl_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) : D1_compl_d (M := M) (cd_basic_l p) := by
+theoremₛ cd_basic_compl_l (hKP : M.Models KP) .. (p) : D1_compl_d (M := M) (cd_basic_l p) := by
   intro ρ x y
   change (cp_graph_s p).schema.denote ρ x y ↔ ¬ (cp_negative_s p).schema.denote ρ x y
   rw [cp_graph_sat_l hKP, cp_negative_sat_l hKP]
   exact Classical.not_not.symm
 
-noncomputable def Cd_seen_d {n} (φ : S1_binary n) (ρ : Env M n) (x y A : M.Domain) : Prop :=
+noncomputable defₛ Cd_seen_d {n} (φ : S1_binary n) (ρ : Env M n) (x y A : M.Domain) : Prop :=
   ∃ w, M.mem w A ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w
 
-noncomputable def cd_test_s {n} (d : D1_pair n) : Delta0UnarySchema (n + 3) where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (.conj (Formula.existsMem .newest .truth) (Formula.existsMem (.bound 1)
+noncomputable defₛ cd_test_s .. (d) : Delta0UnarySchema (n + 3) where
+  code := closedₛ .disj (.conj (Formula.existsMem .newest .truth) (Formula.existsMem (.bound 1)
     (d.pos.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 3) .newest)))
     (.conj (Formula.forallMem .newest .falsum) (Formula.existsMem (.bound 1)
       (d.neg.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 3) .newest)))
   delta0 := deltaₛ .disj (.conj (.existsMem _ .truth) (.existsMem _ (d.pos.matrix.delta0.bind_l _)))
     (.conj (.forallMem _ .falsum) (.existsMem _ (d.neg.matrix.delta0.bind_l _)))
 
-theoremₛ cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain) :
+theoremₛ cd_test_sat_l .. (d ρ) (x y A t : M.Domain) :
     (cd_test_s d).toUnarySchema.denote (((ρ.push x).push y).push A) t ↔
       ((∃ z, M.mem z t) ∧ Cd_seen_d d.pos ρ x y A) ∨ ((∀ z, ¬ M.mem z t) ∧ Cd_seen_d d.neg ρ x y A) := by
   simp only [schema_read, cd_test_s, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
@@ -141,7 +141,7 @@ theoremₛ cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain)
     Formula.satisfies_falsum_iff, S1_binary.matrix_sat_l, and_true]
   rfl
 
-noncomputable def cd_compile_l {n} (d : D1_pair n) : Cs_code (n + 2) :=
+noncomputable defₛ cd_compile_l .. (d) : Cs_code (n + 2) :=
   ⟨cp_filter_l (cp_pair_l .zero cp_one_l) (cp_delta_l (cd_test_s d))⟩
 
 theoremₛ cd_step_spec_l (hKP) .. (d ρ) (x y A B : M.Domain)
@@ -152,7 +152,7 @@ theoremₛ cd_step_spec_l (hKP) .. (d ρ) (x y A B : M.Domain)
   letₛ o := ⟪{(∅[M] as e), e}⟫
   have hz : Cp_eval_d .zero η e := he
   have hOne : Cp_eval_d cp_one_l η o := (cp_pair_iff_l hKP hz hz o).mpr ho
-  obtainₛ D, hD := ⟪{e, o}⟫
+  letₛ D := ⟪{e, o}⟫
   have hs := (cp_pair_iff_l hKP hz hOne D).mpr hD
   have hb := (cp_filter_iff_l hKP hs (fun t _ v hv => cp_delta_correct_l hKP (cd_test_s d) η t v |>.mp hv) B).mp hB
   have hn : ∃ t, M.mem t o := ⟨e, (ho e).mpr (Or.inl rfl)⟩
@@ -170,7 +170,7 @@ theoremₛ cd_eval_sound_l (hKP) .. (d ρ x y)
     (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) {v}
     (hv : Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v) : Cp_bit_d (d.pos.schema.denote ρ x y) v := by
   obtain_dep ⟨B, ⟨a, _, _, _, ⟨A, _, hA⟩, hn, _⟩, hv⟩ := hv
-  obtain_dep ⟨e, o, he, ho, hB⟩ := cd_step_spec_l hKP d ρ x y A B hA
+  obtain_dep ⟨e, o, he, ho, hB⟩ := fillₛ cd_step_spec_l via []
   have pos : Cd_seen_d d.pos ρ x y A → d.pos.schema.denote ρ x y :=
     fun ⟨w, _, hw⟩ => (d.pos.sat_l ρ x y).mpr ⟨w, hw⟩
   have neg : Cd_seen_d d.neg ρ x y A → ¬ d.pos.schema.denote ρ x y :=
@@ -184,7 +184,7 @@ theoremₛ cd_eval_sound_l (hKP) .. (d ρ x y)
       exact ⟨ht.symm ▸ he, pos hp⟩
     · exact (he t (hz ▸ ht)).elim
   · rintro ⟨ht, hp⟩
-    obtain_dep ⟨z, hz⟩ := hn
+    obtainₛ z from hn
     have hpos : Cd_seen_d d.pos ρ x y A := ((hB z).mp hz).elim And.right (fun h => (neg h.2 hp).elim)
     exact ⟨o, (hB o).mpr (Or.inl ⟨rfl, hpos⟩), (ho t).mpr
       (hKP.1.eq_of_same_members t e (fun z => iff_of_false (ht z) (he z)))⟩
@@ -202,10 +202,10 @@ theoremₛ cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms
     · exact ((d.pos.sat_l ρ x y).mp hp).imp (fun _ hw => Or.inl hw)
     · have hq := Classical.not_not.mp (fun hq => hp (hc.mpr hq))
       exact ((d.neg.sat_l ρ x y).mp hq).imp (fun _ hw => Or.inr hw)
-  obtain_dep ⟨w, hw⟩ := hit
+  obtainₛ w from hit
   obtain_dep ⟨a, A, ha, hwA⟩ := hL w
-  obtain_dep ⟨B, hB⟩ := cp_eval_total_l hKP (cd_compile_l d).step (((ρ.push x).push y).push A)
-  obtain_dep ⟨e, o, _, _, hb⟩ := cd_step_spec_l hKP d ρ x y A B hB
+  obtainₛ B from cp_eval_total_l hKP (cd_compile_l d).step (((ρ.push x).push y).push A)
+  obtain_dep ⟨e, o, _, _, hb⟩ := fillₛ cd_step_spec_l via []
   apply cs_eval_exists_l hM (cd_compile_l d) (ρ.push x) y ha.1 ⟨A, ha.2, hB⟩
   exact hw.elim (fun hp => ⟨o, (hb o).mpr (Or.inl ⟨rfl, w, hwA, hp⟩)⟩)
     (fun hq => ⟨e, (hb e).mpr (Or.inr ⟨rfl, w, hwA, hq⟩)⟩)
@@ -216,7 +216,7 @@ theoremₛ cd_eval_iff_l (hM hVL) ..
     Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v ↔ Cp_bit_d (d.pos.schema.denote ρ x y) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   refine ⟨by balance [cd_eval_sound_l] , fun hv => ?_⟩
-  obtain_dep ⟨z, hz⟩ := cd_eval_total_l hM hVL d ρ x y hc
+  obtainₛ z from fillₛ cd_eval_total_l via []
   exact hKP.1.eq_of_same_members z v (fun t => (cd_eval_sound_l hKP d ρ x y hc hz t).trans (hv t).symm) ▸ hz
 
 /-- 已构造的 Jensen 模型与基础程序图给出无需额外接口假设的实例。 -/

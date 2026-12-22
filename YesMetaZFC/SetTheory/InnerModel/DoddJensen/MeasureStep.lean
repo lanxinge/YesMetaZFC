@@ -43,10 +43,10 @@ theoremₛ Dj_raw_d.unique_l (k : M.Models KP) {D X U R c G p C T R' c' G' p' C'
   subst R' G'
   have u := (rp_model0_iff_l k).mp a.2.2.2
   have v := (rp_model0_iff_l k).mp b.2.2.2
-  have ec := u.unique_l (kp_pair_l k) k.1 v
-  have es := smdl_unique_l (kp_pair_l k) u.code (ec.symm ▸ v.code)
-  have ep : p = p' := by chaseₛ [u.map, v.map]
-  exact ⟨rfl, rfl, ec, ep, es.1, es.2⟩
+  haveₛ ec := u.unique_l .. k.1 v
+  haveₛ es := smdl_unique_l .. u.code (ec.symm ▸ v.code)
+  chaseₛ [u.map, v.map] as ep : p = p'
+  balance [es.1, es.2]
 
 /-- 常值代表的商类由实际商投影读取。 -/
 set_predicate Dj_const_class_d / dj_const_class_m (D p x B) in M :=
@@ -58,7 +58,7 @@ theoremₛ dj_const_class_exists_l (Z) {D X U G p C x}
     (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hx : M.mem x X) :
     ∃ B, M.mem B C ∧ Dj_const_class_d D p x B := by
   obtain_dep ⟨f, hf, hn, read⟩ := source_constant_l (ZF.modelsKP Z) c hD hx
-  obtain_dep ⟨B, hB, hp⟩ := h.projection.2.2 f ((hG f).mpr ⟨hf, hn⟩)
+  chaseₛ [h.projection] at f as ⟨B, hB, hp⟩
   exact ⟨B, hB, f, hp, fun i hi => (read i x).mpr ⟨hi, rfl⟩⟩
 
 theoremₛ dj_const_member_l (Z) {D X U R c G p C T f B E x}
@@ -67,7 +67,7 @@ theoremₛ dj_const_member_l (Z) {D X U R c G p C T f B E x}
     (hx) (hb : Dj_const_class_d D p x B) (hf : Rd_entry_d f E p) :
     Rd_entry_d B E T ↔ ∃ A, M.mem A U ∧ ∀ i, M.mem i A → ∃ z, Rd_entry_d i z f ∧ M.mem x z := by
   obtain_dep ⟨g, hg, hgx⟩ := hb
-  have fn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
+  have fn := h.map.functions g (by chaseₛ [h.map.projection])
   refine (h.relation g f B E hg hf).trans (exists_congr fun A => and_congr_right fun hA => ?_)
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   have hix := hgx i (hU.bounds A hA i hi)
@@ -89,7 +89,7 @@ theoremₛ dj_collapsed_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F E f B
   let K := ZF.models_kpi_l Z
   let tx := ja_value_trans_l K hX
   obtain_dep ⟨A, hA, ha, fibers⟩ := ja_member_fibers_l Z oa hX hD hE
-    ((hG f).mp (h.map.projection.input_mem_of_pairMember hf)).1
+    ((hG f).mp (by chaseₛ [h.map.projection])).1
   refine ⟨A, hA, fun y => (ha y).trans (and_congr_right fun hy => ?_)⟩
   have hyX := tx E hE y hy
   have read J z (hj : Dj_const_class_d D p y J) (hjz : Rd_entry_d J z F) :
@@ -100,13 +100,13 @@ theoremₛ dj_collapsed_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F E f B
   constructor
   · rintro ⟨V, hv, spec⟩
     obtain_dep ⟨J, hJ, hj⟩ := dj_const_class_exists_l Z (ja_value_closed_l K oa hX).1 hD hG h.map hyX
-    obtain_dep ⟨z, _, hz⟩ := hF.function.2.1 J hJ
+    chaseₛ [hF.function] at J as ⟨z, _, hz⟩
     exact ⟨J, z, hj, hz, (read J z hj hz).mpr ⟨V, hv, fun i hi => ((spec i).mp hi).2⟩⟩
   · rintro ⟨J, z, hj, hz, hzb⟩
     obtain_dep ⟨V, hv, spec⟩ := (read J z hj hz).mp hzb
     obtain_dep ⟨S, hS, hs⟩ := fibers y hy
     have hSU := hP.upward V S hv hS (fun i hi => ((hs i).mp hi).1)
       (fun i hi => (hs i).mpr ⟨hP.base.bounds V hv i hi, spec i hi⟩)
-    exact ⟨S, hSU, hs⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

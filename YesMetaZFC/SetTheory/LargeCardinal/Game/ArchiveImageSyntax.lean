@@ -19,7 +19,7 @@ set_predicate Tg_archive_image_native_d / tg_archive_image_m (D P m i v:5) in M 
 @[simp] theoremₛ tg_archive_image_closed_l {d} (D P m i : Term d) (v : Fin 5 → Term d)
     (hD : D.freeSupport = []) (hP : P.freeSupport = []) (hm : m.freeSupport = [])
     (hi : i.freeSupport = []) (hv : ∀ a, (v a).freeSupport = []) : (tg_archive_image_m D P m i v).FreeClosed := by
-  simp -implicitDefEqProofs [hD, hP, hm, hi, hv]
+  closedₛ [hD, hP, hm, hi, hv]
 
 theoremₛ tg_archive_image_sat_l (hE : Extensional M) .. (ρ : Env M d)
     (D P m i v) :
@@ -43,7 +43,7 @@ theoremₛ tg_archive_image_sat_l (hE : Extensional M) .. (ρ : Env M d)
       simp only [u,tail,Fin.addCases_right,Fin.addCases_left]
     refine_pack ⟨u,entry,?_,index,?_,leg,?_⟩
     · exact Eq.mpr (congrArg (fun v => Rt_tuple_d v r) rs) pack
-    · exact Eq.mpr (congrArg (fun w => Tg_saved_code_d (u 2) (u 3) (u 4) (u 8) (u 9) w) ws) code
+    · balance [Eq.mpr, congrArg, u]
     · exact Eq.mpr (congrArg (fun w => ∀ a : Fin 5,
         Rd_entry_d (w ([22,19,40,41,42].get a)) ((v a).eval ρ) j) ws) images
 
@@ -53,6 +53,6 @@ set_predicate Tg_archive_row_image_d / tg_archive_row_image_m (D P i r) in M :=
 @[simp] theoremₛ tg_archive_row_image_closed_l .. (D P i r : Term d)
     (hD hP hi) (hr : r.freeSupport = []) :
     (tg_archive_row_image_m D P i r).FreeClosed := by
-  simp -implicitDefEqProofs [hD, hP, hi, hr]
+  closedₛ [hD, hP, hi, hr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

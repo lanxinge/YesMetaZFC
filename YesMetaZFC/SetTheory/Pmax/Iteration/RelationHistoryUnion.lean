@@ -129,8 +129,7 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       M.IsDomainOf I (v 0) (v (ι a))) : M.IsDomainOf I α (U a) := by
     intro i
     refine ⟨fun hi => ?_,fun ⟨x,ix⟩ => ?_⟩
-    · obtain_dep ⟨r,v,hr,code,hi⟩ := h.cofinal i hi
-      chaseₛ
+    · balance via [h.cofinal i hi]
     · obtain_dep ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
       exact (h.frame r v hr code).length i ((dom r v hr code i).mpr ⟨x,ix⟩)
   have mapdom (a : Fin 6) (dom : ∀ r (v : Fin 8 → M.Domain), M.mem r C → Rt_tuple_d v r →
@@ -141,7 +140,7 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ⟨p,pair,pt⟩).2
       obtain_dep ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,pt⟩,hj⟩
       have pv := kpair_unique_l M Z.1 bpair pair ▸ bv
-      chaseₛ
+      balance via []
     · obtain_dep ⟨r,v,hr,code,pf⟩ := (entry a p f).mp pf
       have pv := (dom r v hr code p).mpr ⟨f,pf⟩
       let s := h.frame r v hr code
@@ -212,13 +211,13 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       have ij := gbound 3 lg.map_domain hg
       obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
       exact (h.frame r v hr code).pair.marker_move i j g m n ((arrows r v hr code i j g hj).2.mp hg)
-        ((keeps r v hr code i m (first hr code hj ij)).2.2.1.mp im) ((keeps r v hr code j n hj).2.2.1.mp jn)
+        ((keeps r v hr code i m (first hr code hj ij)).2.2.1.mp im) ((fillₛ keeps via [n]).2.2.1.mp jn)
     · intro i j g k f f' hg hk if₀ jf x y a b xy xa ab
       have ij := gbound 1 sm.map_domain hg
       obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
       exact (h.frame r v hr code).pair.commute i j g k f f' ((arrows r v hr code i j g hj).1.mp hg)
         ((arrows r v hr code i j k hj).2.mp hk) ((keeps r v hr code i f (first hr code hj ij)).2.2.2.mp if₀)
-        ((keeps r v hr code j f' hj).2.2.2.mp jf) x y a b xy xa ab
+        ((fillₛ keeps via [f']).2.2.2.mp jf) x y a b xy xa ab
   exact_pack ⟨U,sm,lg,pair,us,fun r v hr code => ⟨inside hr code,keeps r v hr code,arrows r v hr code⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax

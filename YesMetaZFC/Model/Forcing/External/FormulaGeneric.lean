@@ -13,7 +13,7 @@ open Boolean Logic Logic.FirstOrder SetTheory
 universe u v
 variable {B : Type v} (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B)
 
-noncomputable def Fm_generic_l (U : Filter_l 𝔹.toBA_alg) : {b f : SortContext ℒ} →
+noncomputable defₛ Fm_generic_l (U : Filter_l 𝔹.toBA_alg) : {b f : SortContext ℒ} →
     Formula ℒ b f → (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f → Prop
   | _, _, .falsum, _ | _, _, .truth, _ | _, _, .equal _ _, _ | _, _, .rel _ _, _ => True
   | _, _, .neg φ, ρ => Fm_generic_l U φ ρ
@@ -26,7 +26,7 @@ noncomputable def Fm_generic_l (U : Filter_l 𝔹.toBA_alg) : {b f : SortContext
       BF_meets_l U (sup_dense_l 𝔹 (fun a => BV_str.value 𝔹 (domain_str_l 𝔹 N) φ (ρ.pushBound a))) ∧
       ∀ a, Fm_generic_l U φ (ρ.pushBound a)
 
-theoremₛ val_formula_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
+theoremₛ val_formula_iff_l (U) (hU : U.Maximal_l)
     (hN : ∀ G H, N.mem G → N.mem H → Name_generic_l 𝔹 U G H)
     {b f} (φ : Formula ℒ b f)
     (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f) (h : Fm_generic_l 𝔹 N U φ ρ) :
@@ -39,8 +39,7 @@ theoremₛ val_formula_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     rw [BV_str.value_equal]
     change _ ↔ t.eval (ρ.map _) = t'.eval (ρ.map _)
     rw [← (val_map_l 𝔹 N U.mem).term_eval_eq, ← (val_map_l 𝔹 N U.mem).term_eval_eq]
-    exact (ext_atomic_l 𝔹 N U hU (t.eval ρ).1 (t'.eval ρ).1 (t.eval ρ).2 (t'.eval ρ).2
-      (hN _ _ (t.eval ρ).2 (t'.eval ρ).2)).1
+    exact (fillₛ ext_atomic_l via [(t.eval ρ).2, (t'.eval ρ).2, hN _ _ (t.eval ρ).2 (t'.eval ρ).2]).1
   | rel r ts =>
     rw [BV_str.value_rel]
     change _ ↔ (ext_model_l N U.mem).relInterp r (ts.eval (ρ.map _))
@@ -143,15 +142,15 @@ theoremₛ fm_generic_of_meets_l (he : Function.Surjective e) (U : Filter_l 𝔹
     · apply ih ρ
       intro n
       obtain_dep ⟨p, hp, hφ, _⟩ := h n
-      exact ⟨p, hp, hφ⟩
+      balance via []
     · apply jh ρ
       intro n
       obtain_dep ⟨p, hp, _, hψ⟩ := h n
-      exact ⟨p, hp, hψ⟩
+      balance via []
   | forallE s φ ih | existsE s φ ih =>
     constructor
     · obtain_dep ⟨p, hp, hφ, _⟩ := h 0
-      exact ⟨p, hp, hφ⟩
+      balance via []
     · intro a
       obtain ⟨i, rfl⟩ := he a
       apply ih

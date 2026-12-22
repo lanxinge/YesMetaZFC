@@ -46,7 +46,7 @@ theoremₛ kq_zero_graph_l {ω o F} (ow : M.mem o ω) (space : Fseq_space_d I ω
   obtain_dep ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
   obtain_dep ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
   obtain_dep ⟨_,ft,h⟩ := read r t n rt nw (fn0_of_function_l K fr)
-  obtain_dep ⟨_,_,h'⟩ := read r' t' m rt' mw (fn0_of_function_l K fr')
+  obtain_dep ⟨_,_,h'⟩ := fillₛ read via [fn0_of_function_l K fr']
   intro p pt
   obtain_dep ⟨k,kn,a,_,code⟩ := ft.1 p pt
   have ka : Rd_entry_d k a t := ⟨p,code,pt⟩
@@ -68,7 +68,7 @@ theoremₛ kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
   refine ⟨by balance [pf_map_image_l] ,fun r t n rt nw fr => ?_⟩
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
-  have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
+  haveₛ h := read .. rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
   transferₛ from h via e
 
 /-- 空列没有任何置位，字面像的有限图仍评价为原来的全零载荷。 -/
@@ -76,12 +76,12 @@ theoremₛ kq_zero_eval_l {ω o F g r s z : M.Domain} {w : Fin 0 → M.Domain} (
     (zero : Num_d 0 o) (space map read)
     (ws : Wt_seq_d I w s) (pack : Rs_pack_d I ω s z) : Pf_eval_d g r z := by
   intro u v uv _ p pv
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (map.function.input_mem_of_pairMember uv)
+  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [map.function])
   obtain_dep ⟨_,fv,all⟩ := read u v n uv nw (fn0_of_function_l K fu)
   obtain_dep ⟨k,kn,d,_,tag⟩ := fv.1 p pv
   have eq := (fn0_function_l K fv).1.2 k d o ⟨p,tag,pv⟩ (all k kn)
   subst d
-  obtain_dep ⟨a,_,ka⟩ := pack.1.1.2.1 k ((hw.isOrdinal K).transitive n nw k kn)
+  chaseₛ [pack.1.1, ((hw.isOrdinal K).transitive n nw k kn)] at k as ⟨a,_,ka⟩
   have ko : Rd_entry_d k o z := by
     rcases pack.1.2 k a ka with empty | succ
     · exact (Z.1.eq_of_same_members a o (fun x => iff_of_false (empty x) (zero x))) ▸ ka
@@ -126,7 +126,7 @@ theoremₛ kq_raw_decode_l {ω N r} (digits : Npair_d I ω N) (fr : Fn0_d ω ω 
   | zero => exact ⟨Fin.elim0,fr⟩
   | succ n ih =>
     obtain_dep ⟨x,y,fx,fy,pair⟩ := rp_decode_l I Z digits (fn0_function_l K fr)
-    obtain_dep ⟨v,hv⟩ := ih (fn0_of_function_l K fx)
+    obtainₛ v from ih (fn0_of_function_l K fx)
     refine_pack ⟨Fin.cases y v,fr,?_,x,?_,?_⟩
     · exact fn0_of_function_l K fy
     · exact hv
@@ -140,7 +140,7 @@ theoremₛ kq_raw_encode_l .. (digits)
     obtainₛ r, fn := ⟪idₛ(ω)⟫ using I
     exact ⟨r,fn0_of_function_l K fn.1.1⟩
   | succ n ih =>
-    obtain_dep ⟨x,hx⟩ := ih (fun i => v i.succ) (fun i => hv i.succ)
+    obtainₛ x from ih (fun i => v i.succ) (fun i => hv i.succ)
     obtain_dep ⟨r,fr,pr⟩ := rp_exists_l I Z digits (fn0_function_l K hx.real_l.1) (fn0_function_l K (hv 0))
     exact_pack ⟨r,fn0_of_function_l K fr,hv 0,x,hx,pr⟩
 
@@ -170,8 +170,8 @@ theoremₛ kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : 
     have zero' : Num_d 0 (e o) := fun x h => by
       obtain_dep ⟨a,ha,_⟩ := (ef o x).mp h
       exact zero a ha
-    have space' := image_fseq_l Z ZE e ei ef hw ba.1 space
-    obtain_dep ⟨map',read'⟩ := kq_zero_graph_image_l Z ZE e ei ef hg read
+    haveₛ space' := image_fseq_l via [ba.1]
+    obtain_dep ⟨map',read'⟩ := fillₛ kq_zero_graph_image_l via []
     obtain_dep ⟨s,ws⟩ := wt_seq_exists_l I' K' v
     obtain_dep ⟨b,bB,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 zero')
       (ws.function_l I' K' zero' (fun i => Fin.elim0 i))
@@ -187,11 +187,11 @@ theoremₛ kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : 
       obtain_dep ⟨a,ha,_⟩ := (ef o x).mp h
       exact zero a ha
     have prod' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair K') e ei ef prod
-    have digits' := kq_digits_image_l Z ZE e ei ef digits
+    haveₛ digits' := kq_digits_image_l via []
     have table' := kq_pair_table_image_l Z ZE e ei ef hw prod fnJ table
-    have space' := image_fseq_l Z ZE e ei ef hw ba.1 space
-    obtain_dep ⟨map',read'⟩ := kq_norm_step_image_l Z ZE e ei ef hm read
-    obtain_dep ⟨j',jr'⟩ := kq_join_graph_image_l Z ZE e ei ef hj readj
+    haveₛ space' := image_fseq_l via [ba.1]
+    obtain_dep ⟨map',read'⟩ := fillₛ kq_norm_step_image_l via []
+    obtain_dep ⟨j',jr'⟩ := fillₛ kq_join_graph_image_l via []
     obtain_dep ⟨fr,fy,x,rx,pair⟩ := raw
     obtain_dep ⟨s,b,ws,bB,pack,ev⟩ := eval E ZE e ei ef ba (fun i => v i.succ) x rx
     obtain_dep ⟨a,na⟩ := num_exists_l K' n
@@ -201,7 +201,7 @@ theoremₛ kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : 
     have wt := kq_cons_read_l ZE zero' na ws
       ⟨fn0_of_function_l K' fS,fn0_of_function_l K' fT,ac,yB,(cons.2 (e o) (v 0)).mpr (.inl ⟨rfl,rfl⟩),
         fun i _ j _ ij x _ ix => (cons.2 j x).mpr (.inr ⟨i,ix,ij⟩)⟩
-    have eq : Fin.cases (v 0) (fun i => v i.succ) = v := funext (Fin.cases rfl (fun _ => rfl))
+    have eq : Fin.cases (v 0) (fun i => v i.succ) = v := by rowₛ
     obtain_dep ⟨z,zB,joined,_⟩ := rs_pack_exists_l ZE ba cw fT
     obtain_dep ⟨q,fq,pq⟩ := rp_exists_l I' ZE digits' (fn0_function_l K' pack.1.1) (fn0_function_l K' fy)
     have ev' := kq_join_eval_l ZE ba.1 zero' prod' digits' table' space' j' jr'

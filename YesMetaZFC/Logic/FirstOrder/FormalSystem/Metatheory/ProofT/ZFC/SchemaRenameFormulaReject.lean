@@ -206,7 +206,7 @@ private theoremₛ reject_atom_matched (tag table cutoff input output)
     rw [← hTable, ← hCutoff, ← hRight, ← hRightOut]
     refine_balance [term_reject]
     intro hRightRun
-    exact hBad (atom_success tag _ _ _ _ _ hTag hLeftRun hRightRun)
+    exact hBad (fillₛ atom_success .. hTag hLeftRun hRightRun)
   · refine ⟨SchemaObjectGraph.node (n := 6) 3 [.var 0, .var 1, .var 2, .var 4] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 3 [values 0, values 1, values 2, values 4])
     rw [← hTable, ← hCutoff, ← hLeft, ← hLeftOut]
@@ -232,11 +232,11 @@ private theoremₛ reject_binary_matched (tag table cutoff input output values) 
     rw [← hTable, ← hCutoff, ← hRight, ← hRightOut]
     apply ih cutoff right rightOut (by simp; omega)
     intro hRightRun
-    exact hBad (binary_success tag _ _ _ _ _ hTag hLeftRun hRightRun)
+    exact hBad (fillₛ binary_success .. hTag hLeftRun hRightRun)
   · refine ⟨SchemaObjectGraph.node (n := 6) 2 [.var 0, .var 1, .var 2, .var 4] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 2 [values 0, values 1, values 2, values 4])
     rw [← hTable, ← hCutoff, ← hLeft, ← hLeftOut]
-    exact ih cutoff left leftOut (by simp; omega) hLeftRun
+    exact fillₛ ih .. (by simp; omega) hLeftRun
 
 private theoremₛ reject_unary_matched (tag binder table cutoff input output) (values : Fin 4 → Nat)
     (hTag : (tag = 4 ∧ binder = false) ∨ (tag = 9 ∧ binder = true) ∨ (tag = 10 ∧ binder = true))
@@ -252,7 +252,7 @@ private theoremₛ reject_unary_matched (tag binder table cutoff input output) (
   obtain ⟨bodyOut, rfl, hBodyOut⟩ := treeValue_node_one hOutput
   have hChildBad : SchemaRename.formula (lifted (if binder then cutoff + 1 else cutoff) table) body ≠ some bodyOut :=
     fun hGood => hBad (unary_success tag binder table cutoff body bodyOut hTag hGood)
-  have hReject := ih (if binder then cutoff + 1 else cutoff) body bodyOut (by simp; omega) hChildBad
+  haveₛ hReject := ih .. (by simp; omega) hChildBad
   refine ⟨SchemaObjectGraph.node (n := 4) 2
     [.var 0, if binder then .succ (.var 1) else .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
   cases binder

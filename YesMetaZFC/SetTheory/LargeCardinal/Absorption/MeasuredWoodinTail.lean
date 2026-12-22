@@ -24,22 +24,21 @@ theoremₛ nm_woodin_tail_l {ω A κ} (hw : M.IsOmega ω)
     exact ls.eq Z.1 ij ▸ hl
   obtain_dep ⟨F,fF,rf⟩ := ZF.exists_compositionFunction Z I fs fn
   have wc i x (ix : Rd_entry_d i x F) : Woodin_d I x := by
-    obtain_dep ⟨_,j,ij,jx⟩ := (rf i x).mp ix
-    balance [seq.woodin]
+    balance [seq.woodin] via [(rf i x).mp ix]
   have inc i j x y (ij : M.mem i j) (ix : Rd_entry_d i x F) (jy : Rd_entry_d j y F) : M.mem x y := by
     obtain_dep ⟨ih,k,ik,kx⟩ := (rf i x).mp ix
     obtain_dep ⟨jh,l,jl,ly⟩ := (rf j y).mp jy
     have sk := ((read i k).mp ik).2
     have sl := ((read j l).mp jl).2
-    have kh := fs.output_mem_of_pairMember ik
-    have lh := fs.output_mem_of_pairMember jl
+    chaseₛ as kh : M.mem k ω
+    chaseₛ as lh : M.mem l ω
     have kl := ordinal_down_l kp (hw.members_areOrdinals kp k kh) (hw.members_areOrdinals kp l lh)
       (fun z hz => ((sk z).mp hz).elim
         (fun h => (hw.members_areOrdinals kp j jh).transitive i ij z h)
         (fun h => (Z.1.eq_of_same_members z i h).symm ▸ ij)) sl.predecessor_mem
     balance [seq.increasing]
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨n,hn,on⟩ := fs.2.2 o ho
+  chaseₛ [fs] at o as ⟨n,hn,on⟩
   have sc := ((read o n).mp on).2
   obtain_dep ⟨α,K,V,oα,nK,_,αK,_,_,_,_⟩ := seq.successor_l I Z hw ho sc
   have wdα := seq.woodin o α oα

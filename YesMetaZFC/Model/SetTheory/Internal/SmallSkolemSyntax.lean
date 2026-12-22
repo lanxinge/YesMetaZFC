@@ -79,8 +79,8 @@ theoremₛ ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g}
     (hV : M.MemberSubset b V) (hW : M.MemberSubset b W) (hr : M.mem r n)
     (hf : M.mem f E) (hg : M.mem g D) (agree : Senv_agree_d I b f g) :
     Ssat_d I X R E F n r f ↔ Ssat_d I X R D F n r g := by
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF X R D F hF.2.1.1
+  obtainₛ H from seval_exists_l I hZF X R E F hF.2.1.1
+  obtainₛ J from seval_exists_l I hZF X R D F hF.2.1.1
   let ρ := envₛ[b, n, F, D, E, R, X]
   let φ : UnarySchema 7 := {
     code := closedₛ Formula.forallMem (.bound 5) (Formula.forallMem (.bound 5)
@@ -95,19 +95,19 @@ theoremₛ ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g}
   intro k hk ih
   apply (sat k).mpr
   intro f hf g hg ha
-  obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 k).mp hk
+  obtainₛ c from (hF.2.1.2.2 k).mp hk
   rcases hF.2.2 k c hc with ⟨i, j, hs, _, _⟩ | ⟨i, j, hs, _, _⟩ |
     ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, _, hj⟩
   · obtain_dep ⟨hi, hj⟩ := hb.operands_l I hc hs
-    obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 i (hV i hi)
-    obtain_dep ⟨y, _, hy⟩ := ((hE f).mp hf).2.2 j (hV j hj)
-    exact (ssat_rel_l I hZF hF hH hc hs hE hf hx hy).trans
-      (ssat_rel_l I hZF hF hJ hc hs hD hg ((ha i x hi).mp hx) ((ha j y hj).mp hy)).symm
+    chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
+    chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
+    exact (fillₛ ssat_rel_l via []).trans
+      (fillₛ ssat_rel_l via [(ha i x hi).mp hx, (ha j y hj).mp hy]).symm
   · obtain_dep ⟨hi, hj⟩ := hb.operands_l I hc hs
-    obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 i (hV i hi)
-    obtain_dep ⟨y, _, hy⟩ := ((hE f).mp hf).2.2 j (hV j hj)
-    exact (ssat_eq_l I hZF hF hH hc hs hE hf hx hy).trans
-      (ssat_eq_l I hZF hF hJ hc hs hD hg ((ha i x hi).mp hx) ((ha j y hj).mp hy)).symm
+    chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
+    chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
+    exact (fillₛ ssat_eq_l via []).trans
+      (fillₛ ssat_eq_l via [(ha i x hi).mp hx, (ha j y hj).mp hy]).symm
   · rw [ssat_nor_l I hZF hF hH hc hs hf, ssat_nor_l I hZF hF hJ hc hs hg]
     exact not_congr (or_congr ((sat i).mp (ih i hi) f hf g hg ha) ((sat j).mp (ih j hj) f hf g hg ha))
   · have hi := (hb.operands_l I hc hs).1
@@ -142,17 +142,17 @@ theoremₛ Smap_d.finite_sat_l {ω c d A R B S j b E D F n r s t}
     (hE : M.IsFunctionSpace I E b A) (hD : M.IsFunctionSpace I D b B)
     (hs : Fn0_d b A s) (ht : Cp0_d b A B s j t) :
     Ssat_d I A R E F n r s ↔ Ssat_d I B S D F n r t := by
-  obtain_dep ⟨a, ha⟩ := hm.2.1
+  obtainₛ a from hm.2.1
   obtain_dep ⟨f, fill, hf⟩ := senv_fill_exists_l I hZF (ω := ω) (fn0_function_l (ZF.modelsKP hZF) hs) ha
   obtain_dep ⟨g, hg, assign⟩ := smap_assign_exists_l I hZF hj.1.1 hf
-  obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
-  obtainₛ D₀, hD₀ := ⟪ω ⟶ B⟫ using I
+  letₛ E₀ := ⟪ω ⟶ A⟫ using I
+  letₛ D₀ := ⟪ω ⟶ B⟫ using I
   have agree : Senv_agree_d I b f s := fun i x hi => (fill.2 i x).trans
     ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim), fun h => ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, h⟩⟩⟩
   have agree' : Senv_agree_d I b g t := by
     intro i y hi
-    obtain_dep ⟨x, hx, hix⟩ := hs.2.1 i hi
-    obtain_dep ⟨v, hv, hiv⟩ := ht.1.2.1 i hi
+    chaseₛ [hs] at i as ⟨x, hx, hix⟩
+    chaseₛ [ht.1] at i as ⟨v, hv, hiv⟩
     have hxv := (ht.value_l hs (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) hix).mp hiv
     have hig := assign i (hω.transitive (ZF.modelsKP hZF) b hb i hi) x v ((agree i x hi).mpr hix) hxv
     exact ⟨fun h => hg.1.2 i v y hig h ▸ hiv,
@@ -161,7 +161,7 @@ theoremₛ Smap_d.finite_sat_l {ω c d A R B S j b E D F n r s t}
     hr ((hE₀ f).mpr hf) ((hE s).mpr (fn0_function_l (ZF.modelsKP hZF) hs)) agree
   have right := ssat_spaces_l I hZF (R := S) hF bound hD₀ hD (hω.transitive (ZF.modelsKP hZF) b hb) (fun _ h => h)
     hr ((hD₀ g).mpr hg) ((hD t).mpr (fn0_function_l (ZF.modelsKP hZF) ht.1)) agree'
-  exact left.symm.trans ((hj.ssat_l I hZF.1 hm hn hF hr hE₀ hD₀ ((hE₀ f).mpr hf) ((hD₀ g).mpr hg) assign).trans right)
+  exact left.symm.trans ((fillₛ hj.ssat_l via [hZF.1, (hE₀ f).mpr hf, (hD₀ g).mpr hg]).trans right)
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -180,14 +180,14 @@ set_predicate_rule ssk_entry := rd_entry0_sat_l
 set_predicate_rule ssk_pair := kpair0_sat_l
 set_predicate_rule ssk_eq := Formula.satisfies_extensionalEq_iff_eq
 
-noncomputable def sop0_m (k : Nat) {n} (c i j : Term n) : Formula 1 n :=
+noncomputable defₛ sop0_m (k : Nat) {n} (c i j : Term n) : Formula 1 n :=
   Formula.existsMem c (Formula.existsMem .newest (Formula.existsMem c.weaken.weaken
     (Formula.existsMem .newest (.conj (num0_m k .newest) (.conj
       (kpair0_m (.bound 2) i.weaken.weaken.weaken.weaken j.weaken.weaken.weaken.weaken)
       (kpair0_m c.weaken.weaken.weaken.weaken .newest (.bound 2)))))))
 derive_free_closed sop0_m
 
-theoremₛ sop0_delta_l (k : Nat) {n} (c i j : Term n) : (sop0_m k c i j).IsDelta0 :=
+theoremₛ sop0_delta_l (k) .. (c i j) : (sop0_m k c i j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (num0_delta_l ..)
     (.conj (kpair0_delta_l ..) (kpair0_delta_l ..))))))
 
@@ -265,8 +265,8 @@ theoremₛ Fb_program_d.read_l (hZF : M.Models ZF) {ω b n L F} (hω : M.IsOmega
     obtain_dep ⟨i', hi, j', hj, hs | hs | hs | hs⟩ := row r c hc
     · balance [finish]
     · balance [finish]
-    · exact finish hi hj hs.1
-    · exact finish hi hj hs.1
+    · balance [finish]
+    · balance [finish]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -313,7 +313,7 @@ theoremₛ fv_arg_delta_l (k : Nat) {n} (b A R E C H f i j : Term n) : (fv_arg_m
   · exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.neg (.disj (.mem _ _) (.mem _ _))))))
   · exact .existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (se_update0_delta_l ..) (.mem _ _)))))
 
-noncomputable def Fv_node_d (hKP : M.Models KP) (b A R E C H c f : M.Domain) : Prop :=
+noncomputable defₛ Fv_node_d (hKP) (b A R E C H c f : M.Domain) : Prop :=
   ∃ k : Fin 4, ∃ i, M.mem i b ∧ ∃ j, M.mem j b ∧
     Sop_d (kp_pair_l hKP) k.val c i j ∧ Fv_arg_d k.val b A R E C H f i j
 
@@ -379,9 +379,9 @@ theoremₛ fv_arg_l (hKP : M.Models KP) {b A R E n C H f i j}
   have fn := (hE f).mp hf
   rcases k with _ | (_ | (_ | k))
   · exact ⟨fun ⟨x, _, y, _, hx, hy, h⟩ => ⟨x, y, hx, hy, h⟩,
-      fun ⟨x, y, hx, hy, h⟩ => ⟨x, fn.output_mem_of_pairMember hx, y, fn.output_mem_of_pairMember hy, hx, hy, h⟩⟩
+      fun ⟨x, y, hx, hy, h⟩ => ⟨x, by chaseₛ, y, by chaseₛ, hx, hy, h⟩⟩
   · exact ⟨fun ⟨x, _, hx, hy⟩ => ⟨x, hx, hy⟩,
-      fun ⟨x, hx, hy⟩ => ⟨x, fn.output_mem_of_pairMember hx, hx, hy⟩⟩
+      fun ⟨x, hx, hy⟩ => ⟨x, by chaseₛ, hx, hy⟩⟩
   · exact ⟨fun ⟨Y, _, Z, _, hY, hZ, h⟩ => ⟨Y, Z, hY, hZ, h⟩,
       fun ⟨Y, Z, hY, hZ, h⟩ => ⟨Y, (hH.bound_l hY).2, Z, (hH.bound_l hZ).2, hY, hZ, h⟩⟩
   · exact ⟨fun ⟨Y, _, hY, x, hx, g, _, hg, h⟩ =>
@@ -406,7 +406,7 @@ theoremₛ fv_eval_of_l (hZF : M.Models ZF) {ω b A R E n L F C H}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hF := (program.read_l hZF hω).1
   have rows r Y (hY : Rd_entry_d r Y H) : M.MemberSubset Y E := by
-    obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 r).mp (fn.bound_l hY).1
+    obtainₛ c from (hF.2.1.2.2 r).mp (fn.bound_l hY).1
     exact fun f hf => ((seval_row_l I hZF hF hH hc hY f).mp hf).1
   refine ⟨fn, fun r hr c hc Y _ hrc hrY => ⟨rows r Y hrY, fun f hf => ?_⟩⟩
   exact (seval_row_l I hZF hF hH hrc hrY f).trans ((and_iff_right hf).trans
@@ -419,12 +419,12 @@ theoremₛ Fv_eval_d.seval_l (hZF) {ω b A R E n L F C H}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hF := (program.read_l hZF hω).1
   have rows r Y (hY : Rd_entry_d r Y H) : M.MemberSubset Y E := by
-    obtain_dep ⟨c, hc, hrc⟩ := program.2.2.1.2.1 r (h.1.bound_l hY).1
+    chaseₛ [program.2.2.1, (h.1.bound_l hY).1] at r as ⟨c, hc, hrc⟩
     exact (h.2 r (h.1.bound_l hY).1 c hc Y (h.1.bound_l hY).2 hrc hY).1
   have fn := fn0_function_l (ZF.modelsKP hZF) h.1
   refine ⟨⟨hF.2.1.1, fn.1, fn.2.1⟩, fun r hr Y hrY => ?_⟩
-  obtain_dep ⟨c, hc, hrc⟩ := program.2.2.1.2.1 r hr
-  obtainₛ P, hP := ⟪H ↾ r⟫ using I
+  chaseₛ [program.2.2.1] at r as ⟨c, hc, hrc⟩
+  letₛ P := ⟪H ↾ r⟫ using I
   have dom := (hP.isSetFunctionFromTo fn (hF.2.1.1.transitive r hr)).2.1
   have node := h.2 r hr c hc Y (h.1.bound_l hrY).2 hrc hrY
   refine ⟨P, hP, fun f => ?_⟩
@@ -453,8 +453,8 @@ theoremₛ fv_space_l (hKP) {ω b A J E} (hb : M.mem b ω)
 theoremₛ Fv_eval_d.truth_l (hZF) {ω b A R E n L F C H r f}
     (hω program hE h) (hr : M.mem r n) :
     Fv_at_d C H r f ↔ Ssat_d (kp_pair_l (ZF.modelsKP hZF)) A R E F n r f := by
-  obtain_dep ⟨Y, hY, hrY⟩ := h.1.2.1 r hr
-  refine Iff.trans ?_ (ssat_value_l _ hZF (h.seval_l hZF hω program hE) hrY f).symm
+  chaseₛ [h.1] at r as ⟨Y, hY, hrY⟩
+  refine Iff.trans ?_ (ssat_value_l _ hZF (fillₛ h.seval_l via []) hrY f).symm
   exact ⟨fun ⟨Y', hY', hrY', hf⟩ => h.1.2.2 r hr Y' hY' Y hY hrY' hrY ▸ hf,
     fun hf => ⟨Y, hY, hrY, hf⟩⟩
 
@@ -486,7 +486,7 @@ theoremₛ fw_env_read_l (hKP : M.Models KP) {ω b A u n s i x t f g}
     (ht : Fn0_d b A t) : Fw_env_d b A u n s i x t ↔ Senv_agree_d (kp_pair_l hKP) b g t := by
   have value v y (hv : M.mem v b) := (hg.2 v y).trans (or_congr Iff.rfl
     (and_congr Iff.rfl ((hf.2 v y).trans (and_iff_right (hb v hv)))))
-  exact ⟨fun h v y hv => ⟨fun hgy => (h.2 v hv y (hG.output_mem_of_pairMember hgy)).mpr ((value v y hv).mp hgy),
+  exact ⟨fun h v y hv => ⟨fun hgy => (h.2 v hv y (by chaseₛ)).mpr ((value v y hv).mp hgy),
     fun hty => (value v y hv).mpr ((h.2 v hv y (ht.bound_l hty).2).mp hty)⟩,
     fun h => ⟨ht, fun v hv y _ => (h v y hv).symm.trans (value v y hv)⟩⟩
 
@@ -517,10 +517,10 @@ theoremₛ Fw_cert_d.witness_l (hZF : M.Models ZF) {ω c A R J u a i s x n b l L
   have hE := (fv_space_l (ZF.modelsKP hZF) program.1 hJ).mp space
   obtain_dep ⟨f, hf, fn⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) hs) hu
   obtain_dep ⟨g, hg, gn⟩ := senv_update_exists_l I hZF fn hi hx
-  obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
+  letₛ E₀ := ⟪ω ⟶ A⟫ using I
   have same := ssat_spaces_l I hZF (R := R) hF bound hE₀ hE (hω.transitive (ZF.modelsKP hZF) b program.1) (fun _ h => h) hr
     ((hE₀ g).mpr gn) ((hE t).mpr (fn0_function_l (ZF.modelsKP hZF) env.1))
-    ((fw_env_read_l (ZF.modelsKP hZF) (hω.transitive (ZF.modelsKP hZF) b program.1) hf hg gn env.1).mp env)
+    ((fillₛ fw_env_read_l .. (hω.transitive (ZF.modelsKP hZF) b program.1) hf hg gn env.1).mp env)
   exact_pack ⟨n, f, g, hn, by balance [fn0_function_l] , hf, hg,
     (satisfies_decode_l I hZF.1 hm ⟨code, hF, hr⟩ hE₀).mpr (same.mpr ((ev.truth_l hZF hω program hE hr).mp ht))⟩
 
@@ -553,7 +553,7 @@ theoremₛ sh_product_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (P A B) :
     obtain_dep ⟨q, hq, code⟩ := h.2 a ha b hb
     exact kpair_unique_l M hKP.1 code hp ▸ hq
   · intro a ha b hb
-    obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total a b
+    obtainₛ p from (kp_pair_l hKP).total a b
     exact ⟨p, (h p).mpr ⟨a, ha, b, hb, hp⟩, hp⟩
 
 set_predicate Sh_bijection_check_d / sh_bijection_m (f A B) in M satisfies sh_bijection_read_l :=
@@ -598,7 +598,7 @@ theoremₛ sh_closed_sat_l (hKP) .. (ρ ω A J T D K B)
     h x ⟨n, s, t, p, hn, fn0_function_l hKP hs, ht, hp, hx⟩⟩
   obtain_dep ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
   have hsJ := (hJ s).mpr ⟨n, hn, hs.mono_target_l _ hB⟩
-  exact h x (hK.output_mem_of_pairMember hx)
+  exact h x (by chaseₛ)
     ⟨n, hn, s, hsJ, t, ht, p, (hD p).mpr ⟨t, ht, s, hsJ, hp⟩, fn0_of_function_l hKP hs, hp, hx⟩
 
 variable (hKP : M.Models KP) in
@@ -624,7 +624,7 @@ set_predicate Sh_skolem_check_d / sh_skolem_m (ω A R u C J T D K) in M using hK
     Sh_product_check_d(T, C, ω) ∧ Sh_product_check_d(D, T, J) ∧ ssk_fn(D, A, K) ∧
     Sh_select_check_d(ω, A, R, u, C, J, T, D, K)⟫
 
-noncomputable def Sh_hull_d (hKP : M.Models KP) (Z ω A T K U N : M.Domain) : Prop :=
+noncomputable defₛ Sh_hull_d (hKP) (Z ω A T K U N : M.Domain) : Prop :=
   M.MemberSubset U N ∧ M.MemberSubset N A ∧ Fc_closed_d (kp_pair_l hKP) ω T K N ∧
     ∀ B, M.mem B Z → M.MemberSubset U B → M.MemberSubset B A →
       Fc_closed_d (kp_pair_l hKP) ω T K B → M.MemberSubset N B
@@ -659,12 +659,12 @@ theoremₛ sh_input_sat_l (hKP) .. (ρ ω A R U κ f) :
     obtain_dep ⟨a, b, code⟩ := h.1 p hp
     exact ⟨a, (h.2 a b ⟨p, code, hp⟩).1, b, (h.2 a b ⟨p, code, hp⟩).2, code⟩
 
-noncomputable def Sh_data_d (hKP : M.Models KP) (Z ω c A U κ : M.Domain) : Prop :=
+noncomputable defₛ Sh_data_d (hKP) (Z ω c A U κ : M.Domain) : Prop :=
   ∃ u C J T D K N f, M.mem u Z ∧ M.mem C Z ∧ M.mem J Z ∧ M.mem T Z ∧ M.mem D Z ∧ M.mem K Z ∧
     M.mem N Z ∧ M.mem f Z ∧ Ssk_d (kp_pair_l hKP) ω c A u C J T D K ∧
       Sh_hull_d hKP Z ω A T K U N ∧ M.IsSetBijectionFromTo (kp_pair_l hKP) f κ N
 
-noncomputable def Sh_source_d (hKP : M.Models KP) (ω Z : M.Domain) : Prop := ∀ c A R U κ f,
+noncomputable defₛ Sh_source_d (hKP ω Z) : Prop := ∀ c A R U κ f,
   M.mem A Z → M.mem R Z → M.mem U Z → M.mem κ Z → M.mem f Z → Smdl_d (kp_pair_l hKP) c A R →
     M.IsOrdinal κ → M.MemberSubset ω κ → M.MemberSubset U A →
       M.IsSetBijectionFromTo (kp_pair_l hKP) f κ U → Sh_data_d hKP Z ω c A U κ

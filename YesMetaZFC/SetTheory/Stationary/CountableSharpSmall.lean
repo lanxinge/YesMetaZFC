@@ -24,8 +24,8 @@ theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} 
   let z := preserves_zf_l O Z₀ gen
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   obtain_dep ⟨ho,top⟩ := product.empty_top_l Z₀ hw empty
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
-  have go := gen.upward p o hp ho (top p (gen.proper p hp).1)
+  obtainₛ p from gen.inhabited
+  haveₛ go := gen.upward via [top p (gen.proper p hp).1]
   obtain_dep ⟨i,check,_,_⟩ := check_map_l O Z₀ gen go
   have eq : i = k := funext fun a => (gval_check_map_l O Z₀ gen go i check a (k a)).mp (kg a)
   subst i
@@ -39,8 +39,7 @@ theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} 
     have params : ∀ i, ρ.bound i = σ ∨ ∃ x, Check_d M o x (ρ.bound i) :=
       Fin.cases (Or.inr ⟨ω,cs⟩) (Fin.cases (Or.inl rfl)
         (Fin.cases (Or.inr ⟨δ,ct⟩) (Fin.cases (Or.inr ⟨r,cu⟩) (fun i => Fin.elim0 i))))
-    have values : ∀ i, Qval_d M B T B G (ρ.bound i) (ξ.bound i) :=
-      Fin.cases (check ω _ cs) (Fin.cases value (Fin.cases (check δ _ ct) (Fin.cases (check r _ cu) (fun i => Fin.elim0 i))))
+    have values : ∀ i, Qval_d M B T B G (ρ.bound i) (ξ.bound i) := by rowₛ [check ω _ cs, value, check δ _ ct, check r _ cu]
     exact (name.top_truth_l Z₀ hw heights.1 product empty gen φ
       (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params ξ values).trans (cr_sharp_sat_l z ξ ..)
   constructor

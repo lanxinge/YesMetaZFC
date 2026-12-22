@@ -17,15 +17,15 @@ open scoped Symbols
 
 /-! ## 线性序和 -/
 
-noncomputable def order_sum_guard {bound free : SetContext}
+noncomputable defₛ order_sum_guard {bound free}
     (firstRelation firstCarrier secondRelation secondCarrier : SetTerm bound free) :
     SetFormula bound free :=
   is_linear_order_formula firstRelation firstCarrier ∧ₘ
     (is_linear_order_formula secondRelation secondCarrier ∧ₘ
       ((firstCarrier ∩ₘ secondCarrier) ≐ₘ ∅ₘ))
 
-noncomputable def order_sum_witness {bound free : SetContext}
-    (firstRelation firstCarrier secondRelation secondCarrier : SetTerm bound free) :
+noncomputable defₛ order_sum_witness ..
+    (firstRelation firstCarrier secondRelation secondCarrier) :
     SetTerm bound free :=
   (firstRelation ∪ₘ secondRelation) ∪ₘ
     (firstCarrier ×ₘ secondCarrier)
@@ -40,30 +40,30 @@ noncomputable def order_sum_definition_instance {bound free : SetContext}
 noncomputable def order_sum_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (order_sum_definition_instance
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 词典序积 -/
 
-noncomputable def order_product_coordinate_condition {bound free : SetContext}
+noncomputable defₛ order_product_coordinate_condition {bound free}
     (firstRelation secondRelation left right : SetTerm bound free) :
     SetFormula bound free :=
   (⟨(left)₀ₘ, (right)₀ₘ⟩ₘ ∈ₘ firstRelation) ∨ₘ
     (((left)₀ₘ ≐ₘ (right)₀ₘ) ∧ₘ
       (⟨(left)₁ₘ, (right)₁ₘ⟩ₘ ∈ₘ secondRelation))
 
-noncomputable def order_product_member_condition {bound free : SetContext}
+noncomputable defₛ order_product_member_condition {bound free}
     (firstRelation firstCarrier secondRelation secondCarrier element :
       SetTerm bound free) : SetFormula bound free :=
   let left : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar (.there .here)
-  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+    vₘ[.there .here]
+  let right : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let element' := element.weakenFree SetSort.set |>.weakenFree SetSort.set
   let firstProduct :=
     (firstCarrier.weakenFree SetSort.set |>.weakenFree SetSort.set) ×ₘ
@@ -78,10 +78,10 @@ noncomputable def order_product_member_condition {bound free : SetContext}
       |>.existsFreeTop SetSort.set)
     |>.existsFreeTop SetSort.set
 
-noncomputable def order_product_spec {bound free : SetContext}
+noncomputable defₛ order_product_spec {bound free}
     (firstRelation firstCarrier secondRelation secondCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification candidate
     (order_product_member_condition
       (firstRelation.weakenFree SetSort.set)
@@ -90,10 +90,10 @@ noncomputable def order_product_spec {bound free : SetContext}
       (secondCarrier.weakenFree SetSort.set)
       element)
 
-noncomputable def order_product_exists {bound free : SetContext}
-    (firstRelation firstCarrier secondRelation secondCarrier : SetTerm bound free) :
+noncomputable defₛ order_product_exists ..
+    (firstRelation firstCarrier secondRelation secondCarrier) :
     SetFormula bound free :=
-  let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let candidate : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (order_product_spec
     (firstRelation.weakenFree SetSort.set)
     (firstCarrier.weakenFree SetSort.set)
@@ -101,7 +101,7 @@ noncomputable def order_product_exists {bound free : SetContext}
     (secondCarrier.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-noncomputable def order_product_predicate {free : SetContext}
+noncomputable defₛ order_product_predicate {free}
     (firstRelation firstCarrier secondRelation secondCarrier : SetOpenTerm free) :
     SetPredicate free where
   body :=
@@ -128,15 +128,15 @@ noncomputable def order_product_definition_instance {bound free : SetContext}
 noncomputable def order_product_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (order_product_definition_instance
-      (.fvar (.there (.there (.there (.there .here)))) :
+      (vₘ[.there (.there (.there (.there .here)))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there (.there .here))) :
+      (vₘ[.there (.there (.there .here))] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set]))
 
 /-! ## 理论组合与嵌入 -/

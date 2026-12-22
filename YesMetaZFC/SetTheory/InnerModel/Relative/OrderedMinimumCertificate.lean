@@ -27,8 +27,7 @@ theoremₛ ja_order_least0_delta_l {n d} (φ : Delta0UnarySchema n) (p : Fin n �
 /-- 候选检查和最小性在同一实际层内有界。其余无界对象仅为两份递归证书的共同支撑。 -/
 theoremₛ ja_order_least0_iff_l (K : M.Models KP) .. (φ) (ρ : Env M n) {S s x} :
     Ja_order_least_d φ.toUnarySchema ρ S s x ↔ ∃ W, Ja_order_least0_d φ ρ S s x W := by
-  have row (u : M.Domain) : Surface.sp_cons u Fin.elim0 = (fun _ : Fin 1 => u) :=
-    funext (Fin.cases rfl (fun i => i.elim0))
+  have row (u : M.Domain) : Surface.sp_cons u Fin.elim0 = (fun _ : Fin 1 => u) := by rowₛ
   constructor
   · rintro ⟨candidate,a,b,U,R,oa,ob,lev,⟨q,state,tag⟩,xu,min⟩
     obtain_dep ⟨V,v⟩ := ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mp lev

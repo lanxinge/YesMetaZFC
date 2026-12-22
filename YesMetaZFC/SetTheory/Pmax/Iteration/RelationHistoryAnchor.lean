@@ -27,11 +27,11 @@ theoremₛ il_anchor_exists_l {E S A j D R B k}
   have jB := ref.function.mono_target_l sub
   obtain_dep ⟨F,h⟩ := cp0_exists_l kp jB fn
   have values i x (ix : Rd_entry_d i x F) : ∃ a, M.mem a A ∧ Rd_entry_d i a j ∧ Rd_entry_d x a k := by
-    obtain_dep ⟨a,_,ia⟩ := ref.function.2.1 i (h.1.bound_l ix).1
+    chaseₛ [ref.function, (h.1.bound_l ix).1] at i as ⟨a,_,ia⟩
     exact ⟨a,(ref.function.bound_l ia).2,ia,by balance [Iff.mp, inv, h.value_l]⟩
   refine ⟨F,⟨h.1,fun i _ x _ ix y yD => ?_⟩,⟨jB,?_⟩⟩
   · obtain_dep ⟨a,aA,ia,xa⟩ := values i x ix
-    obtain_dep ⟨b,bB,yb⟩ := code.function.2.1 y yD
+    chaseₛ [code.function] at y as ⟨b,bB,yb⟩
     have edge := code.member y yD x (code.function.bound_l xa).1 b bB a (sub a aA) yb xa
     constructor
     · intro yx
@@ -52,7 +52,7 @@ theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}
     refine ⟨fun p hp => (cp.1.1 p hp).elim fun i hi => hi.2.elim fun a ha => ⟨i,a,ha.2⟩,?_⟩
     intro i a ia
     have iE := (cp.1.bound_l ia).1
-    obtain_dep ⟨x,xD,ix⟩ := h.1.2.1 i iE
+    chaseₛ [h.1] at i as ⟨x,xD,ix⟩
     have xa := (cp.value_l h.1 code.function ix).mp ia
     refine ⟨iE,fun j jE _ => (cp.1.2.1 j jE).imp fun _ b => b.2,fun b => ?_⟩
     constructor
@@ -63,7 +63,7 @@ theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}
       obtain_dep ⟨j,jE,ji,jy⟩ := (h.2 i iE x xD ix y yD).mp yx
       exact ⟨j,jE,ji,(cp.value_l h.1 code.function jy).mpr yb⟩
     · rintro ⟨j,jE,ji,jb⟩
-      obtain_dep ⟨y,yD,jy⟩ := h.1.2.1 j jE
+      chaseₛ [h.1] at j as ⟨y,yD,jy⟩
       have yb := (cp.value_l h.1 code.function jy).mp jb
       have yx := (h.2 i iE x xD ix y yD).mpr ⟨j,jE,ji,jy⟩
       balance [Iff.mp _ yx, code.member, (code.function.bound_l yb).2, (code.function.bound_l xa).2]

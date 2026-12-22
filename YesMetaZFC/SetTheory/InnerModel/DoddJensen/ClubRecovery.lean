@@ -39,8 +39,7 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
   obtain_dep ⟨δ, dk, bad⟩ := dj_bad_bound_l C reg inj gk Q h U
   obtain_dep ⟨v, vk, column⟩ := dj_club_column_l C hw wk reg club cut st pow inj dk
   let φ : Delta0UnarySchema 8 := {
-    code := closedₛ dj_verified_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) .newest
+    code := closedₛ set! (x κ Q h P f γ δ v) ⟪⌜dj_verified_row_m⌝ₚ(κ, Q, h, P, f, γ, δ, v, x)⟫
     delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (rd_entry0_delta_l ..)) (.conj
       (dj_row_delta_l ..) (.forallMem _ (.imp (dj_row_delta_l ..)
         (.imp (.existsMem _ (rd_entry0_delta_l ..)) (.mem ..)))))) }
@@ -51,8 +50,7 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
   have ch := (it.small_member_l C hw wk en hx).1
   have read x : φ.denote ρ x ↔ Dj_verified_row_d κ Q h P f γ δ v x := readₛ dj_verified_row_sat_l Z.1 ..
   obtain_dep ⟨E, ce, sep⟩ := cp.sep_l Z hw φ ρ
-    (Fin.cases ck (Fin.cases cq (Fin.cases ch (Fin.cases cp (Fin.cases cf
-      (Fin.cases (ck.transitive_l Z gk) (Fin.cases (ck.transitive_l Z dk) (fun _ => ck.transitive_l Z vk))))))))
+    (by rowₛ [ck, cq, ch, cp, cf, ck.transitive_l Z gk, ck.transitive_l Z dk, ck.transitive_l Z vk])
   have same : E = U := by
     apply Z.1.eq_of_same_members
     intro x
@@ -68,7 +66,7 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
       refine ⟨(pow x).mpr ⟨st.ultra.base.bounds x xu, (cut.1 x xu).1⟩,
         r, rp, ⟨i, ig, ri⟩, row, ?_⟩
       rintro y yp ry ⟨w, wd, yw⟩
-      exact (column y w yw wd).mpr (all y yp ry)
+      balance [column]
   exact same ▸ ce
 
 end YesMetaZFC.SetTheory.InnerModel

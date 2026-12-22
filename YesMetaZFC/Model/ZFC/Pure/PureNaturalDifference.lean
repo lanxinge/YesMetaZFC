@@ -17,10 +17,10 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-noncomputable def Step (hℳ : Theory.Models ℳ theory) (current next : Carrier ℳ) : Prop :=
+noncomputable defₛ Step (hℳ : Theory.Models ℳ theory) (current next : Carrier ℳ) : Prop :=
   (current = zero hℳ ∧ next = zero hℳ) ∨ ∃ previous, current = succ hℳ previous ∧ next = previous
 
-theoremₛ union_zero (hℳ : Theory.Models ℳ theory) : PureSetIterations.Union (zero hℳ) (zero hℳ) := by
+theoremₛ union_zero (hℳ) : PureSetIterations.Union (zero hℳ) (zero hℳ) := by
   intro element
   exact iff_of_false (zero_spec hℳ element) (fun ⟨member,hMember,_⟩ => zero_spec hℳ member hMember)
 
@@ -67,11 +67,11 @@ theoremₛ union_step (hℳ) {current next}
     membership ℳ next (omega hℳ) ∧ Step hℳ current next := by
   obtain_dep ⟨previous,hPrevious,hStep,hPreviousUnion⟩ := step_exists hℳ hCurrent
   have hEqual := extensionality hℳ next previous (fun element => (hUnion element).trans (hPreviousUnion element).symm)
-  exact hEqual.symm ▸ ⟨hPrevious,hStep⟩
+  balance [hEqual.symm]
 
 noncomputable def naturalValues : Formula S [] [s,s] :=
   Nonlogical.BasicSetTheory.membership_formula
-    (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here)) Nonlogical.BasicSetTheory.omega_term
+    (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here]) Nonlogical.BasicSetTheory.omega_term
 
 theoremₛ iteration_natural (hℳ) {sequence initial}
     (hIteration : PureOmegaIteration.Iterates hℳ PureSetIterations.Union sequence initial)
@@ -84,7 +84,7 @@ theoremₛ iteration_natural (hℳ) {sequence initial}
   · intro index hIndex hPrevious
     exact (union_step hℳ hPrevious (hIteration.2.2.2 index hIndex)).1
 
-noncomputable def Iteration (hℳ : Theory.Models ℳ theory) (left right sequence output : Carrier ℳ) : Prop :=
+noncomputable defₛ Iteration (hℳ) (left right sequence output : Carrier ℳ) : Prop :=
   PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ right) (omega hℳ) ∧
     value hℳ sequence (zero hℳ) = left ∧
       (∀ index, membership ℳ index right → Step hℳ (value hℳ sequence index) (value hℳ sequence (succ hℳ index))) ∧
@@ -103,22 +103,22 @@ theoremₛ iteration_exists (hℳ) {left right}
       (((PureDifferenceStage.realizes hℳ).function .application (.cons whole (.cons input .nil)) _).mpr rfl)
     exact ⟨value hℳ whole input,hNatural input hInput,hValue⟩
   obtain_dep ⟨sequence,hSequence⟩ := PureMappingOperations.exists_output hℳ .restriction (.cons whole (.cons (succ hℳ right) .nil))
-  have hRestriction := PureMappingOperations.restriction_project hℳ sequence whole (succ hℳ right) hSequence
+  haveₛ hRestriction := PureMappingOperations.restriction_project via [hSequence]
   have hMap : PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ right) (omega hℳ) := by
     exact PureMappingOperations.restriction_mapping hℳ sequence whole (omega hℳ) (omega hℳ) (succ hℳ right)
       hSequence hWholeMap (fun input hInput => input_mem_omega hℳ hRight hInput)
   have hValues {input : Carrier ℳ} (hInput : membership ℳ input (succ hℳ right)) :
       value hℳ sequence input = value hℳ whole input := by
-    have hPair := application_member hℳ hMap hInput
+    haveₛ hPair := application_member via [hMap]
     have hWholePair := (hRestriction.2 input _).mp hPair |>.2
-    exact hIteration.1.2 input _ _ hWholePair (application_member hℳ hWholeMap (input_mem_omega hℳ hRight hInput))
+    exact hIteration.1.2 input _ _ hWholePair (application_member hℳ hWholeMap (fillₛ input_mem_omega via []))
   refine_pack ⟨value hℳ whole right,sequence,hNatural right hRight,hMap,?_,?_,hValues ((succ_spec hℳ right right).mpr (Or.inr rfl))⟩
   · exact (hValues (zero_mem_successor hℳ hRight)).trans hIteration.2.2.1
   · intro index hIndex
     have hIndexSucc := (succ_spec hℳ right index).mpr (Or.inl hIndex)
-    rw [hValues hIndexSucc,hValues (successor_mem_successor hℳ hRight hIndex)]
-    exact (union_step hℳ (hNatural index (input_mem_omega hℳ hRight hIndexSucc))
-      (hIteration.2.2.2 index (input_mem_omega hℳ hRight hIndexSucc))).2
+    rw [hValues hIndexSucc,hValues (fillₛ successor_mem_successor via [])]
+    exact (union_step hℳ (hNatural index (fillₛ input_mem_omega via []))
+      (hIteration.2.2.2 index (fillₛ input_mem_omega via []))).2
 
 theoremₛ iteration_unique (hℳ) {left right first second outFirst outSecond}
     (hRight) (hFirst : Iteration hℳ left right first outFirst)
@@ -129,16 +129,16 @@ theoremₛ iteration_unique (hℳ) {left right first second outFirst outSecond}
     obtain_dep ⟨vS,hVS,hPS⟩ := hSecond.1.2.2 index hInput
     have hNaturalFirst := (hFirst.1.1.2 index vF _ hPF (application_member hℳ hFirst.1 hInput)) ▸ hVF
     have hNaturalSecond := (hSecond.1.1.2 index vS _ hPS (application_member hℳ hSecond.1 hInput)) ▸ hVS
-    have hUF := step_union hℳ hNaturalFirst (hFirst.2.2.1 index hIndex)
-    have hUS := step_union hℳ hNaturalSecond (hSecond.2.2.1 index hIndex)
+    haveₛ hUF := step_union via [hFirst.2.2.1 index hIndex]
+    haveₛ hUS := step_union via [hSecond.2.2.1 index hIndex]
     rw [hCurrent] at hUF
     exact extensionality hℳ _ _ (fun element => (hUF element).trans (hUS element).symm))
   exact hFirst.2.2.2.symm.trans (hEqual ▸ hSecond.2.2.2)
 
 noncomputable def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_difference_spec
-  (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
+  vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.here]
 
-theoremₛ specification_correct (hℳ) (left right output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ left right output) :
     specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) ↔
       membership ℳ output (omega hℳ) ∧ ∃ sequence, Iteration hℳ left right sequence output := by
   simp only [specification,Nonlogical.BasicSetTheory.natural_difference_spec,
@@ -183,7 +183,7 @@ theoremₛ agrees (hℳ) ..
     (hLeft hRight output) :
     graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) := by
-  apply (PureRelationFunctions.totalized_agrees body (.cons left (.cons right .nil)) (exists_body hℳ hLeft hRight) output).trans
+  apply (fillₛ PureRelationFunctions.totalized_agrees .. (exists_body hℳ hLeft hRight) output).trans
   exact (body_correct hℳ left right output).trans
     (Iff.trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩ (specification_correct hℳ left right output).symm)
 

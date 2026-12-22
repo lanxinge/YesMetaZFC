@@ -71,7 +71,7 @@ theoremₛ tuple_injective (hℳ) {first second} {d l c d' l' c'}
 
 theoremₛ equation (hℳ) (kind : Kind) (depth length code : Carrier ℳ) :
     membership ℳ (tuple hℳ kind depth length code) (state hℳ) ↔ Condition hℳ (state hℳ) kind depth length code := by
-  apply ((PureLeastFixedPoint.fixed hℳ body .nil (ambient hℳ) (body_bounded hℳ) (body_mono hℳ) (state_graph hℳ)).1 _).trans
+  apply ((fillₛ PureLeastFixedPoint.fixed via [body_bounded hℳ, body_mono hℳ, state_graph hℳ]).1 _).trans
   apply (body_correct hℳ _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
@@ -82,10 +82,10 @@ theoremₛ equation (hℳ) (kind : Kind) (depth length code : Carrier ℳ) :
   · balance via []
 
 noncomputable def query2Source (kind : Kind) : Formula S [] [s,s,s] :=
-    (membership_formula (tupleTerm kind (.fvar (.there .here)) ∅ₘ (.fvar (.there (.there .here)))) (.fvar .here))
+    (membership_formula (tupleTerm kind vₘ[.there .here] ∅ₘ vₘ[.there (.there .here)]) vₘ[.here])
 
 noncomputable def query3Source : Formula S [] [s,s,s,s] :=
-    (membership_formula (tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here))
+    (membership_formula (tupleTerm .termList vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]) vₘ[.here])
 
 noncomputable def query2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
   openFormula PureRoundTwoStage.interpretation (query2Source kind)
@@ -94,18 +94,18 @@ noncomputable def query3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
 
 noncomputable def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
-    (applyTemplate (query2 kind) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) .nil))))
+    (applyTemplate (PureLeastFixedPoint.graph body) (.cons bₘ[.here] .nil))
+    (applyTemplate (query2 kind) 𝒂ₘ(bₘ[.here] , vₘ[.here] , vₘ[.there .here]))
 noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj
-    (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
-    (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil)))))
+    (applyTemplate (PureLeastFixedPoint.graph body) (.cons bₘ[.here] .nil))
+    (applyTemplate query3 𝒂ₘ(bₘ[.here] , vₘ[.here] , vₘ[.there .here] , vₘ[.there (.there .here)]))
 
 theoremₛ query2_correct (hℳ kind) (candidate depth code : Carrier ℳ) :
     (query2 kind).satisfies (templateEnv (.cons candidate (.cons depth (.cons code .nil)))) ↔
       membership ℳ (tuple hℳ kind depth (zero hℳ) code) candidate := by
   apply (openFormula_correct (E hℳ) (PureRoundTwoStage.realizes hℳ) (query2Source kind) (.cons candidate (.cons depth (.cons code .nil)))).trans
-  change membership ℳ ((tupleTerm kind (.fvar (.there .here)) ∅ₘ (.fvar (.there (.there .here)))).eval
+  change membership ℳ ((tupleTerm kind vₘ[.there .here] ∅ₘ vₘ[.there (.there .here)]).eval
     (templateEnv (.cons candidate (.cons depth (.cons code .nil))) : Env (E hℳ).model [] [s,s,s])) candidate ↔ _
   rw [tuple_eval hℳ]
   change membership ℳ (tuple hℳ kind depth ((E hℳ).function .emptySet .nil) code) candidate ↔ _
@@ -115,7 +115,7 @@ theoremₛ query3_correct (hℳ candidate depth length code) :
     query3.satisfies (templateEnv (.cons candidate (.cons depth (.cons length (.cons code .nil))))) ↔
       membership ℳ (tuple hℳ .termList depth length code) candidate := by
   apply (openFormula_correct (E hℳ) (PureRoundTwoStage.realizes hℳ) query3Source (.cons candidate (.cons depth (.cons length (.cons code .nil))))).trans
-  change membership ℳ ((tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))).eval
+  change membership ℳ ((tupleTerm .termList vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]).eval
     (templateEnv (.cons candidate (.cons depth (.cons length (.cons code .nil)))) : Env (E hℳ).model [] [s,s,s,s])) candidate ↔ _
   rw [tuple_eval hℳ]
   rfl

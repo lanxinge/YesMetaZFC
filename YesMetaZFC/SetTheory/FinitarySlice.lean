@@ -30,10 +30,10 @@ theoremₛ ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega �
     intro k hk
     obtain_dep ⟨l, hl, f, hf, hlf⟩ := (hD k).mp hk
     obtain_dep ⟨n, hn, hf⟩ := (hS f).mp hf
-    obtain_dep ⟨m, F, hm, hF, hEnd⟩ := ZF.fseq_end_exists_l I hZF hω hn hf hi
-    obtain ⟨k', hk'⟩ := I.total l F
-    obtain_dep ⟨x, _, hx⟩ := hG.2.2 k' ((hD k').mpr ⟨l, hl, F, (hS F).mpr ⟨m, hm, hF⟩, hk'⟩)
-    refine ⟨x, hG.output_mem_of_pairMember hx, ⟨l, f, F, k', hlf, hEnd, hk', hx⟩, ?_⟩
+    obtain_dep ⟨m, F, hm, hF, hEnd⟩ := fillₛ ZF.fseq_end_exists_l via []
+    obtainₛ k' from I.total l F
+    chaseₛ [hG, ((hD k').mpr ⟨l, hl, F, (hS F).mpr ⟨m, hm, hF⟩, hk'⟩)] at k' as ⟨x, _, hx⟩
+    refine ⟨x, by chaseₛ, ⟨l, f, F, k', hlf, hEnd, hk', hx⟩, ?_⟩
     intro y hy
     obtain_dep ⟨l', f', F', k'', hk'', hF', hpair, hy⟩ := hy
     obtain ⟨rfl, rfl⟩ := I.injective hlf hk''
@@ -45,7 +45,7 @@ theoremₛ ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega �
   obtain_dep ⟨n, f, l, k, hn, hf, hl, hk, hx⟩ := hx
   obtain_dep ⟨l', f', F, k', hk', hEnd, hpair, hx⟩ := ((edge k x).mp hx).2
   obtain ⟨rfl, rfl⟩ := I.injective hk hk'
-  obtain_dep ⟨m, F', hm, hF', hEnd'⟩ := ZF.fseq_end_exists_l I hZF hω hn hf hiN
+  obtain_dep ⟨m, F', hm, hF', hEnd'⟩ := fillₛ ZF.fseq_end_exists_l via []
   have hFF := fseq_end_rebuild_l I hZF.1 hEnd hEnd'
   subst F'
   exact hN x ⟨m, F, l, k', hm, hF', hl, hpair, hx⟩

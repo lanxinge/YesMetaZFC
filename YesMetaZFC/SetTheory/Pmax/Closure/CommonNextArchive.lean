@@ -43,7 +43,7 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
   have wL : w 15 = L' := fn.1.2 L _ _ (vl ▸ img 15) ll
   have member {x y X' Y' : M.Domain} (xy : Rd_entry_d x X' j) (yz : Rd_entry_d y Y' j) :=
     cl_common_member_l Z u rel model iso read xy yz
-  obtain_dep ⟨r',_,rr⟩ := fn.2.2 r (into r rW)
+  chaseₛ [fn] at r as ⟨r',_,rr⟩
   let ρ : Env M 20 := ⟨Fin.cases r v,fun _ => r⟩
   let η : Env M 20 := ⟨Fin.cases r' w,fun _ => r'⟩
   let t : Fin 19 → Term 20 := fun i => .bound i.succ
@@ -57,18 +57,18 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
   obtain_dep ⟨H,hW,f,fW,cover⟩ := hc
   obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z hw work ωW nw height into u avoid
   have ff := fn0_function_l K cover.2.2.1
-  have count : M.IsSetInjectionFromTo I f H ω := by chaseₛ [cover.2.2, ff]
+  chaseₛ [cover.2.2, ff] as count : M.IsSetInjectionFromTo I f H ω
   obtain_dep ⟨hh,hfix⟩ := cl_common_counted_fixed_l Z hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw)
     u sub norm tail work.limit.1 ωδ (into δ work.kappa_mem) (into H hW) (into f fW) count cover.1
     rel pool model iso read
-  obtain_dep ⟨f',_,fimg⟩ := fn.2.2 f (into f fW)
+  chaseₛ [fn] at f as ⟨f',_,fimg⟩
   let ρ₀ : Env M 4 := ⟨fun i => [ω,H,f,p].get i,fun _ => H⟩
   let η₀ : Env M 4 := ⟨fun i => [ω,H,f',p].get i,fun _ => H⟩
   let φ := kc_cover_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have hc' : Kc_cover_d ω H f' p := (kc_cover_sat_l Z.1 η₀ ..).mp
     ((h.common_delta_l CM hw u rel pool model raw iso read φ
       (kc_cover_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (kc_cover_delta_l ..) ρ₀ η₀
-      (Fin.cases (fix ω ωδ) (Fin.cases hh (Fin.cases fimg (Fin.cases (hfix p cover.2.1) (fun i => i.elim0)))))).mp
+      (by rowₛ [fix ω ωδ, hfix p cover.2.1])).mp
       ((kc_cover_sat_l Z.1 ρ₀ ..).mpr cover))
   have tailMap : ∀ c R d S, Smem_d I c Y R → Smem_d I d A S → Smap_d I ω c d Y A g := by
     intro c R d S src dst

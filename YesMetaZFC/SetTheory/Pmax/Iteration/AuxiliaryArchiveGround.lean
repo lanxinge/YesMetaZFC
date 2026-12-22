@@ -45,7 +45,7 @@ theoremₛ il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_
 attribute [irreducible] il_archive_key_depth_m
 
 /-- 原参数以外的八个坐标依次是传递锚、数字平方、三个秩界、坍缩域、条件和顺序。 -/
-noncomputable def Il_ground_frame_d {n} (ω : Fin n) (a : Fin n → M.Domain) (v : Fin 8 → M.Domain) : Prop :=
+noncomputable defₛ Il_ground_frame_d {n} (ω : Fin n) (a : Fin n → M.Domain) (v : Fin 8 → M.Domain) : Prop :=
   Il_aux_collapse_d (a ω) (v 4) (v 0) (v 1) (v 5) (v 6) (v 7) ∧
     Il_archive_budget_d (v 0) (v 2) (v 3) (v 4) ∧
     Nr_pair_tower_d (a ω) (il_archive_key_depth_m+2) (v 0) ∧
@@ -55,29 +55,29 @@ set_option maxRecDepth 4096 in
 /-- 原参数决定所需闭性。所有通过规格的见证都能用于同一档案真值比较。 -/
 theoremₛ il_ground_frame_exists_l (kp) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (local_rank : Il_local_rank_d (M := M))
-    {n} (ω : Fin n) (a : Fin n → M.Domain) (hw : M.IsOmega (a ω)) :
+    .. (ω a) (hw : M.IsOmega (a ω)) :
     ∃ v, Il_ground_frame_d ω a v := by
-  obtain_dep ⟨D,hD⟩ := kp_finite_cover_l kp (List.ofFn a)
+  obtainₛ D from kp_finite_cover_l kp (List.ofFn a)
   obtain_dep ⟨A₀,_,_,dA,tr,_,_,_⟩ := local_rank D
   obtain_dep ⟨A,trA,inc,tower⟩ := nr_pair_tower_exists_l kp power tr (hw.isOrdinal kp).transitive
     (il_archive_key_depth_m+2)
   have aA i : M.mem (a i) A := inc _ (tr D dA _ (hD _ (List.mem_ofFn.mpr ⟨i,rfl⟩)).2)
   obtainₛ P, prod := ⟪(a ω) ×ₖ (a ω)⟫
   obtain_dep ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l kp sep local_rank hw A
-  obtainₛ X, hX := ⟪θ ∪ A⟫
+  letₛ X := ⟪θ ∪ A⟫
   obtain_dep ⟨B,R,space,_,order⟩ := wfc_order_l kp (X := X) power hw
   let v : Fin 8 → M.Domain := fun i => [A,P,ν,μ,θ,X,B,R].get i
   exact ⟨v,⟨trA,prod,hX,fun p => (space p).trans (exists_congr fun n => and_congr_right fun _ =>
     ⟨fn0_of_function_l kp,fn0_function_l kp⟩),order⟩,budget,tower,aA⟩
 
 /-- 档案谓词的赋值在原参数末尾追加同一框架中的平方、锚及最高秩界。 -/
-noncomputable def il_frame_values_m {α : Type w} {n} (a : Fin n → α) (v : Fin 8 → α) : Fin (n+3) → α :=
+noncomputable defₛ il_frame_values_m {α : Type w} {n} (a : Fin n → α) (v : Fin 8 → α) : Fin (n+3) → α :=
   Fin.addCases a (fun i => [v 1,v 0,v 4].get i)
 
-noncomputable def il_frame_slots_m {n} (want : List (Fin 22 × Fin n)) : List (Fin 22 × Fin (n+3)) :=
+noncomputable defₛ il_frame_slots_m {n} (want : List (Fin 22 × Fin n)) : List (Fin 22 × Fin (n+3)) :=
   want.map (fun q => (q.1,q.2.castAdd 3))
 
-noncomputable def il_frame_test_m {n} (ω : Fin n) (want : List (Fin 22 × Fin n)) : Formula 1 (n+3) :=
+noncomputable defₛ il_frame_test_m .. (ω want) : Formula 1 (n+3) :=
   il_archive_test_m (ω.castAdd 3) ((0 : Fin 3).natAdd n) ((2 : Fin 3).natAdd n) ((1 : Fin 3).natAdd n)
     (il_frame_slots_m want)
 
@@ -89,7 +89,7 @@ private noncomputable def il_frame_coord_m {d} (i : Fin 8) : Term (d+8) :=
   .bound ⟨i.val,by omega⟩
 
 /-- 量化统一秩预算和真实坍缩，只把原赋值留作自由参数。 -/
-noncomputable def il_bad_ground_m {d n} (ω : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → Term d) : Formula 1 d :=
+noncomputable defₛ il_bad_ground_m {d n} (ω want) (a : Fin n → Term d) : Formula 1 d :=
   let v := il_frame_coord_m (d := d)
   let b (i : Fin n) := rt_lift_m 8 (a i)
   rt_exists_m 8 <|
@@ -100,7 +100,7 @@ noncomputable def il_bad_ground_m {d n} (ω : Fin n) (want : List (Fin 22 × Fin
       some_check_forces_m (il_frame_test_m ω want) (il_frame_values_m b v) (v 6) (v 7) (v 6)
 
 set_option maxRecDepth 4096 in
-theoremₛ il_bad_ground_closed_l {d n} (ω want) (a : Fin n → Term d)
+theoremₛ il_bad_ground_closed_l {d n} (ω want a)
     (closed : ∀ i, (a i).freeSupport = []) : (il_bad_ground_m ω want a).FreeClosed := by
   have lift i : (rt_lift_m 8 (a i)).freeSupport = [] := by simpa [rt_lift_m] using closed i
   apply (rt_exists_closed_l _).mpr
@@ -199,7 +199,7 @@ theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
   have extE := ext_extensional_l W (G ∘ j)
   have extF := ext_extensional_l Z G
   have empty {T : Structure.{u}} (ht : T.Models KP) (P : T.Domain) : ∃ t, Name_d T P t := by
-    obtainₛ z, hz := ⟪∅[T]⟫
+    letₛ z := ⟪∅[T]⟫
     exact ⟨z,name_empty_l T (KP.exists_pair ht) P z hz⟩
   have small := g.ground_pull_l kp kn.1 j ji jf
   have on := image_cond_order_l kp kn.1 j ji jf O
@@ -321,7 +321,7 @@ theoremₛ il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
   let wanted : List (Fin 22 × {x : M.Domain // M.mem x (a A)}) :=
     want.attach.map (fun q => (q.val.1,⟨a q.val.2,ha q.val q.property⟩))
   have empty : ∃ t, Name_d M B t := by
-    obtainₛ s, hs := ⟪∅[M]⟫
+    letₛ s := ⟪∅[M]⟫
     exact ⟨s,name_empty_l M (KP.exists_pair kp) B s hs⟩
   have small := g.ground_pull_l kp kn.1 j ji jf
   have check := il_ground_archive_generic_l kp sep wf O empty ω P θ A want a hw small e emap
@@ -405,7 +405,7 @@ theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
     (vω.symm ▸ space) O order g
   obtain_dep ⟨f,pair,E,S,e,D,T,k,fmap,hwF,ew,copy,dw,ref,eq⟩ := h
   have empty : ∃ s, Name_d N (j B) s := by
-    obtainₛ z, hz := ⟪∅[N]⟫
+    letₛ z := ⟪∅[N]⟫
     exact ⟨z,by balance [name_empty_l, KP.exists_pair, j]⟩
   have zfc := val_extension_zfc_l (image_cond_order_l kp kn.1 j ji jf O) zc wn empty g
   let ZF' := ZFC.models_zf_l zfc

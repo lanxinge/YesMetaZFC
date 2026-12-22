@@ -35,7 +35,7 @@ theoremₛ weak_preimage_l (s : Ra_ordered_d A X L) (t : Ra_ordered_d B Y P)
     · exact box.1
   obtain_dep ⟨b,_,ab⟩ := m.inject.1.2.2 a ax
   refine (pre a).mpr ⟨b,cl.2.2 y yj b ?_,ab⟩
-  exact val.imp (m.cut xy ab) (Or.imp (m.pick_l Z s t xy ab) (m.box_l Z s t xy ab))
+  balance [val.imp, m.cut, Or.imp, m.pick_l, m.box_l]
 
 end Ra_fin_map_d
 end YesMetaZFC.SetTheory.InnerModel

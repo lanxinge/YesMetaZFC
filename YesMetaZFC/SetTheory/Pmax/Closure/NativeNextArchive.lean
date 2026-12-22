@@ -27,13 +27,13 @@ theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
   have m {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have rd i s f := image_entry_iff_l e ei full (KP.exists_pair k) K.1 i s f
   let φ : BinarySchema 8 := {
-    code := closedₛ cl_arch_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
+    code := closedₛ set! (s i ω z δ a E N J V) ⟪⌜cl_arch_pick_m⌝ₚ(ω, z, δ, a, E, N, J, V, i, s)⟫ }
   let ρ : Env W 8 := ⟨fun i => [ω,z,δ,a,E,N,J,V].get i,fun _ => V⟩
   have sat i s : φ.denote ρ i s ↔ Cl_arch_pick_d ω z δ a E N J V i s := readₛ cl_arch_pick_sat_l k ..
   obtain_dep ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
     intro i iw
-    obtain_dep ⟨Y,_,iy⟩ := nFn.2.1 i iw
-    obtain_dep ⟨L,_,il⟩ := jFn.2.1 i iw
+    chaseₛ [nFn] at i as ⟨Y,_,iy⟩
+    chaseₛ [jFn] at i as ⟨L,_,il⟩
     obtain_dep ⟨l,succ,lw⟩ := hw.1.2 (e i) (m.mpr iw)
     obtain_dep ⟨A,lA⟩ := (h.models.2 l).mp lw
     obtain_dep ⟨B,lB⟩ := (h.ideals.2 l).mp lw
@@ -43,7 +43,7 @@ theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     subst s
     obtain_dep ⟨r,rpair,rE⟩ := ip
     obtain ⟨r₀,_,rfl⟩ := (full E r).mp rE
-    obtain_dep ⟨_,⟨p₀,ep⟩⟩ := cl_pair_coordinates_l e full rpair
+    obtain_dep ⟨_,p₀,ep⟩ := cl_pair_coordinates_l e full rpair
     subst p
     obtain ⟨v₀,ev⟩ := cl_tuple_coordinates_l e full tag
     have tip : Rd_entry_d (e i) (e p₀) (e E) := ⟨e r₀,rpair,rE⟩
@@ -67,7 +67,7 @@ theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     obtain_dep ⟨p,v,ip,tag,check,_,_⟩ := cert i s is
     exact ⟨p,v,ip,tag,check⟩
   · intro i Y L iy il
-    obtain_dep ⟨s,_,is⟩ := lift.2.2 i ((h.models.2 i).mpr ⟨Y,iy⟩)
+    chaseₛ [lift, ((h.models.2 i).mpr ⟨Y,iy⟩)] at i as ⟨s,_,is⟩
     obtain_dep ⟨p,v,ip,tag,check,iy',il'⟩ := cert i s is
     obtain_dep ⟨q,P,_,_,iq,_,_,_,_,_⟩ := h.row i Y L iy il
     exact_pack ⟨p,(ef.2 i q p iq ip) ▸ P,s,v,ip,is,tag,check,h.models.1.2 i _ _ iy' iy,h.ideals.1.2 i _ _ il' il⟩

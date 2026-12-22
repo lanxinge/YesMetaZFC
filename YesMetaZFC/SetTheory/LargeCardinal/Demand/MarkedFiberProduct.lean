@@ -16,20 +16,20 @@ theoremₛ Td_sync_tree_d.mark_map_l {ω H S F T} {μ}
         ∀ i u, Rd_entry_d i u h ↔ ∃ a k, Td_sync_at_d w i a u k := by
   obtain_dep ⟨_,g,_,fg,read⟩ := cl_pair_maps_l Z sync.alphabet
   obtain_dep ⟨f,_,ff,_,slot⟩ := cl_pair_maps_l Z sync.aux
-  obtainₛ m, fm, comp := ⟪f ∘ g⟫ via fg, ff
+  obtainₛ m, fm, comp := ⟪f ∘ g⟫
   have image {a u v b k} (aS : M.mem a S) (ab : KPair_d M a b v) (vu : KPair_d M v u k) :
       Rd_entry_d a u m := by
     chaseₛ
   refine ⟨m,fm,fun n w h fw wh i u => ⟨?_,?_⟩⟩
   · intro iu
     obtain_dep ⟨z,iz,zu⟩ := (wh.2 i u).mp iu
-    have zs := fw.output_mem_of_pairMember iz
+    chaseₛ as zs : M.mem z S
     obtain_dep ⟨a,_,v,vh,zv⟩ := (sync.alphabet z).mp zs
     obtain_dep ⟨y,_,k,_,uv⟩ := (sync.aux v).mp vh
     have e := fm.1.2 z y u (image zs zv uv) zu
     exact_pack ⟨a,k,z,v,iz,zv,e ▸ uv⟩
   · rintro ⟨a,k,z,v,iz,zv,vu⟩
-    exact (wh.2 i u).mpr ⟨z,iz,image (fw.output_mem_of_pairMember iz) zv vu⟩
+    balance [wh.2]
 
 private set_predicate Td_product_node_d / td_product_node_m (ω P S Y T F m b) in M using I, Z.1 :=
   ⟪∃ n ∈ ω, ∃ w a s R, Fn0_d(n,P,b) ∧ Fn0_d(n,S,w) ∧ Fn0_d(n,Y,a) ∧
@@ -77,11 +77,11 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     constructor
     · intro i u iu
       obtain_dep ⟨a,k,at₀⟩ := (hit i u).mp iu
-      exact (check.1 i a u k at₀).1
+      balance [check.1]
     · intro i j u v ij iu jv
       obtain_dep ⟨a,k,at₀⟩ := (hit i u).mp iu
       obtain_dep ⟨b,l,at₁⟩ := (hit j v).mp jv
-      exact (check.2 i j a b u v k l ij at₀ at₁).1
+      balance [check.2]
   have mark_eq {n w s} (fw : M.IsSetFunctionFromTo I w n V) (fs : M.IsSetFunctionFromTo I s n μ.Y)
       (h : ∀ i u, Rd_entry_d i u s ↔ ∃ x k, Td_sync_at_d w i x u k) : Fseq_recode_d I m w s := by
     obtain_dep ⟨s',fg,ms⟩ := ZF.fseq_compose_l I Z fm fw
@@ -90,7 +90,7 @@ theoremₛ Td_sync_tree_d.fiber_product_l
   have arity {n k b b'} (fb : M.IsSetFunctionFromTo I b n P) (fb' : M.IsSetFunctionFromTo I b' k P)
       (sub : M.MemberSubset b' b) : M.MemberSubset k n := by
     intro i ik
-    obtain_dep ⟨u,_,iu⟩ := fb'.2.2 i ik
+    chaseₛ [fb'] at i as ⟨u,_,iu⟩
     exact fb.input_mem_of_pairMember (iu.elim fun r h => ⟨r,h.1,sub r h.2⟩)
   have base : Tree_d H' T' := by
     refine ⟨fun x hx => ((sep x).mp hx).1,?_⟩
@@ -109,15 +109,15 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     have rb := (ds_restrict_iff_l I fb' (fn0_function_l kp fb).1).mpr le
     have wT := sync.tree.2 w wt w' ((sync.words w').mpr ⟨k,kw,fw'⟩) wsub
     obtain_dep ⟨s',sf',ms'⟩ := ZF.fseq_compose_l I Z fm fw'
-    have ss' := ms'.mono_l I ms wsub
-    obtain_dep ⟨R',_,sR'⟩ := tab.function.2.2 s' (mark_hit kw fw' wT ms')
+    haveₛ ss' := ms'.mono_l via []
+    chaseₛ [tab.function] at s' as ⟨R',_,sR'⟩
     obtain_dep ⟨j,_,_,sj,small,_⟩ := tab.section_at s' R' sR'
     obtain_dep ⟨l,_,_,sl,large,_⟩ := tab.section_at s R sR
     have jk := (fn0_function_l kp sj).2.1.eq Z.1 sf'.2.1
     have ln := (fn0_function_l kp sl).2.1.eq Z.1 (ms.function_l I Z fm wf).2.1
     subst j
     subst l
-    have ar := small.prefix_l Z sj sl ss' asub (fn0_of_function_l kp fa') large aR
+    haveₛ ar := small.prefix_l via [fn0_of_function_l kp fa']
     exact (read b').mpr ⟨k,kw,w',a',s',R',fn0_of_function_l kp fb',fn0_of_function_l kp fw',
       fn0_of_function_l kp fa',zip.restrict_l Z rw ra rb,wT,ms',sR',ar⟩
   have exact_node n b w a h R (nw : M.mem n ω) (fb : Fn0_d n P b) (fw : Fn0_d n V w)
@@ -140,15 +140,15 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     balance [exact_node, mark_eq, fn0_function_l]
   intro w x h k fw cols
   have mm := mark_eq fw cols.mark (fun i u => ⟨fun iu => by
-    have iw := cols.mark.input_mem_of_pairMember iu
-    obtain_dep ⟨x,_,ix⟩ := cols.real.2.2 i iw
-    obtain_dep ⟨k,_,ik⟩ := cols.number.2.2 i iw
+    chaseₛ [cols.mark] as iw : M.mem i ω
+    chaseₛ [cols.real] at i as ⟨x,_,ix⟩
+    chaseₛ [cols.number] at i as ⟨k,_,ik⟩
     exact ⟨x,k,(cols.rows i x u k).mpr ⟨ix,iu,ik⟩⟩,
     fun ⟨x,k,h⟩ => ((cols.rows i x u k).mp h).2.1⟩)
   constructor
   · rintro ⟨path,complete⟩
-    have hm := cols.mark_branch_l Z mark hw ((sync.branch_iff_l Z hw fw).mp path)
-    obtain_dep ⟨a,fa,thread⟩ := tab.thread_l Z hw mark.words cols.mark hm complete
+    haveₛ hm := cols.mark_branch_l via [(sync.branch_iff_l Z hw fw).mp path]
+    obtain_dep ⟨a,fa,thread⟩ := fillₛ tab.thread_l via [mark.words, cols.mark]
     obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair (fn0_of_function_l kp fw) (fn0_of_function_l kp fa)
     let bf := fn0_function_l kp fb
     refine_pack ⟨b,a,fb,fn0_of_function_l kp fa,zip,(tree_branch_l I Z hw space bf).mpr ?_⟩
@@ -160,15 +160,15 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     have fw' := rw.isSetFunctionFromTo fw sw
     have fs := rs.isSetFunctionFromTo cols.mark sw
     have sh := (ds_restrict_iff_l I fs cols.mark.1).mp rs
-    obtain_dep ⟨R,_,sR⟩ := tab.function.2.2 s sT
+    chaseₛ [tab.function] at s as ⟨R,_,sR⟩
     obtain_dep ⟨a',aR,fa',asub⟩ := thread n nw s R (fn0_of_function_l kp fs) sh sR
     have ra := (ds_restrict_iff_l I (fn0_function_l kp fa') fa.1).mpr asub
     obtain_dep ⟨s',sf',ms⟩ := ZF.fseq_compose_l I Z fm fw'
     have s' := ms.mono_l I mm ((ds_restrict_iff_l I fw' fw.1).mp rw)
     have eq := ((ds_restrict_iff_l I sf' cols.mark.1).mpr s').eq Z.1 rs
-    have bT := (exact_node n b' w' a' s R nw (fn0_of_function_l kp f₀) (fn0_of_function_l kp fw') fa'
-      (zip.restrict_l Z rw ra rb) wT (eq ▸ ms) sR).mpr aR
-    exact ⟨b',bT,rb⟩
+    have bT := (fillₛ exact_node ..
+      nw (fn0_of_function_l kp f₀) (fn0_of_function_l kp fw') fa' (zip.restrict_l Z rw ra rb) wT (eq ▸ ms) sR).mpr aR
+    balance via []
   · rintro ⟨b,a,fb,fa,zip,branch⟩
     have components n (nw : M.mem n ω) : ∃ u v t Q,
         Fn0_d n V u ∧ Fn0_d n Y v ∧ M.mem u T ∧ M.MemberSubset u w ∧ M.MemberSubset v a ∧
@@ -183,7 +183,7 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     have path := (tree_branch_l I Z hw sync.words fw).mpr (fun n nw => by
       obtain_dep ⟨u,_,_,_,fu,_,uT,uw,_⟩ := components n nw
       exact ⟨u,uT,(ds_restrict_iff_l I (fn0_function_l kp fu) fw.1).mpr uw⟩)
-    have hm := cols.mark_branch_l Z mark hw ((sync.branch_iff_l Z hw fw).mp path)
+    haveₛ hm := cols.mark_branch_l via [(sync.branch_iff_l Z hw fw).mp path]
     refine ⟨path,(classify h cols.mark hm).mpr ?_⟩
     refine_balance [tab.not_bad_l, mark.words, cols.mark, fn0_function_l]
     intro n nw s R fs sh sR
@@ -192,6 +192,6 @@ theoremₛ Td_sync_tree_d.fiber_product_l
     have ft := mt.function_l I Z fm (fn0_function_l kp fu)
     have eq := ((ds_restrict_iff_l I ft cols.mark.1).mpr ht).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fs) cols.mark.1).mpr sh)
-    exact ⟨v,tab.function.1.2 s Q R (eq ▸ tQ) sR ▸ vQ,fv,va⟩
+    balance [tab.function.1.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

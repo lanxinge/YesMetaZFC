@@ -21,8 +21,8 @@ include hω hχ hωχ hH
 
 /-- 遗传小名称族及遗传小条件集上的任意加权子图仍遗传小。 -/
 theoremₛ h_name_bound_l {B A t} (hA : M.mem A H) (hB : M.mem B H) (ht : Name_bound_d M B A t) : M.mem t H := by
-  obtainₛ P, hP := ⟪A × B⟫ using I
-  apply ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hA hB hP) t
+  letₛ P := ⟪A × B⟫ using I
+  apply ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (fillₛ ZFC.h_product_l via []) t
   intro p hp
   balance via [ht p hp, hP]
 

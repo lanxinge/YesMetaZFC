@@ -32,7 +32,7 @@ private theoremₛ il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K}
   obtain_dep ⟨b,bf,agree,tail⟩ := senv_patch_l I Z gg ((hK a).mp ha) low
   have bk := (hK b).mpr bf
   have bv := (tail v vw (KP.mem_irrefl_d (ZF.modelsKP Z) v) μ').mp mark'
-  exact (stays a b ha bk av bv agree).mpr ((close Y S K g hK gk).mp gtrue b bk tail)
+  balance [stays]
 
 /-- 统一见证原则沿初等图传给未经坍塌的关系模型。定义域只需包含于所标记集合。 -/
 theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
@@ -60,12 +60,12 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
     (fun e => ir s (e ▸ tu s ht.predecessor_mem)) (fun e => ir t (e ▸ hu.predecessor_mem)) hb (fun h => ir t (st t h))
   obtain_dep ⟨n₂,F₂,r₂,b₂,test⟩ := sfm_total_raw_l I Z hw b₁.program (b₁.span r hr) hi hj hs hsi
   obtain_dep ⟨n₃,F₃,r₃,b₃,imp⟩ := sfm_imp_l I Z hw b₂.program b₂.root (b₂.span r₁ b₁.root)
-  let φ : Formula 1 2 := Formula.subset (.bound 1) .newest
+  let φ := set! (x y) ⟪y ⊆ x⟫
   let slot : Fin 2 → M.Domain := Fin.cases v (fun _ => s)
   have slots (i : Fin 2) : M.mem (slot i) w :=
-    Fin.cases hw₀.predecessor_mem (fun _ => vw s sv) i
+    by revert i; rowₛ [hw₀.predecessor_mem, vw s sv]
   obtain_dep ⟨n₄,F₄,r₄,b₄,guard⟩ := sfm_template_l I Z hw b₃.program φ
-    (by simp -implicitDefEqProofs [φ]) slot hwω slots
+    (by closedₛ) slot hwω slots
   obtain_dep ⟨m,H,k,b₅,all⟩ := sfm_imp_l I Z hw b₄.program b₄.root (b₄.span r₃ b₃.root)
   have early {Z₀ T E f x y : M.Domain} :
       Sbin_d I Z₀ T E F₁ n₁ r i j f x y ↔ Sbin_d I Z₀ T E F n r i j f x y :=
@@ -83,29 +83,29 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
         ∃ p C : (smdl_structure_l I (R := T) model.2.1).Domain, Fn0_d A C p ∧
           ∀ x y : (smdl_structure_l I (R := T) model.2.1).Domain,
             Rd_entry_d x y p → Sbin_d I Z₀ T E F n r i j f x.val y.val) := by
-    let ξ : Env (smdl_structure_l I (R := T) model.2.1) 2 := ⟨Fin.cases B (fun _ => A),fun _ => B⟩
-    have reads := guard Z₀ T model.2.1 E space f fe ξ (Fin.cases vb (fun _ => sa))
+    let ξ := envₛ[B, A]
+    have reads := guard Z₀ T model.2.1 E space f fe ξ (by rowₛ)
     rw [all Z₀ T E f fe, reads, ← b₄.sat_l I Z b₃.program b₃.root Z₀ T E f,
       imp Z₀ T E f fe, test Z₀ T E c f model A space fe sa,
       ← b₂.sat_l I Z b₁.program b₁.root Z₀ T E f,
       choose Z₀ T E c f model A (ext.native_l I model.2.1) space fe sa]
     exact imp_congr (Formula.satisfies_subset_iff ξ (.bound 1) .newest)
       (imp_congr (forall_congr' fun x => imp_congr_right fun _ => exists_congr fun y => early) Iff.rfl)
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   let xκ := h.1.1.input_mem_of_pairMember kk
   let yκ := h.1.1.output_mem_of_pairMember kk
   have valid (f : M.Domain) (fe : M.mem f E) (vf : Rd_entry_d v κ f) : Ssat_d I X R E H m k f := by
-    obtain_dep ⟨A,aX,sa⟩ := ((hE f).mp fe).2.2 s hs
+    chaseₛ [((hE f).mp fe)] at s as ⟨A,aX,sa⟩
     apply (read src ex ⟨A,aX⟩ ⟨κ,xκ⟩ hE fe sa vf).mpr
     intro sub total
     exact uniform src.2.1 E F n r i j f A hE hF hr hi hj hij fe aX (fun x hx xa => sub ⟨x,hx⟩ xa)
       (fun x hx xa => by
-        obtain_dep ⟨y,hy⟩ := total ⟨x,hx⟩ xa
+        obtainₛ y from total ⟨x,hx⟩ xa
         exact ⟨y.val,y.property,hy⟩)
   have same (a b : M.Domain) (ha : M.mem a E₁) (hb₀ : M.mem b E₁)
       (va : Rd_entry_d v κ' a) (vb : Rd_entry_d v κ' b) (agree : Senv_agree_d I v a b) :
       Ssat_d I Y S E₁ H m k a ↔ Ssat_d I Y S E₁ H m k b := by
-    obtain_dep ⟨A,aY,sa⟩ := ((hE₁ a).mp ha).2.2 s hs
+    chaseₛ [((hE₁ a).mp ha)] at s as ⟨A,aY,sa⟩
     have sb := (agree s A sv).mp sa
     have agr : Senv_agree_d I s a b := fun x y hx => agree x y ((hw.isOrdinal (ZF.modelsKP Z)).mem hvω |>.transitive s sv x hx)
     have point (x y : (smdl_structure_l I (R := S) dst.2.1).Domain) :=

@@ -39,7 +39,7 @@ theoremₛ Dj_lower_regular_d.inject_l {b d c} (reg)
     ∃ f, Dj_core_d k ω f ∧ ¬ Dj_lower_d k f ∧ M.IsSetInjectionFromTo (kp_pair_l k) f b.val d.val := by
   have im := dj_core_inner_l Z ω
   obtain_dep ⟨f, inj⟩ := (next.2 b (next.1.mem bc)).mp bc
-  have raw := KP.kp_injection_image_l l k Subtype.val im.inj im.full inj
+  haveₛ raw := KP.kp_injection_image_l via [k, im.inj, im.full, inj]
   exact ⟨f.val, f.property, fun lf => reg.2 d.val db f.val lf (.inl raw), raw⟩
 
 variable (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
@@ -79,7 +79,7 @@ theoremₛ Dj_lift_d.missing_l {Q R} {d c}
   · exact .inl ⟨ed, h.missing_code_l Z hw rfl card (a := v) h.above h.above h.height h.image card (small ed)⟩
   have de : M.MemberSubset d.val η := by
     rcases KP.ordinal_trichotomy_l k od h.height with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact h.height.transitive d.val lt
     · exact (ed gt).elim
   have wk := h.limit.1.transitive μ h.lower ω wm

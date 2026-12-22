@@ -41,25 +41,25 @@ theoremₛ Sbc_match_d.keep_l (hw : M.IsOmega ω) (bw : M.mem b ω) (dw : M.mem 
     have good := check i ib no j jd ij w y u iw
       ((tail j jw (slots.fresh_l ij).2.2 y).mp jy) ((tail d dw db u).mp du)
     have out := (match' ib ij jy du w).mpr good
-    exact ⟨fun ix => fn.1.2 _ w x out ix ▸ iw,fun ix => hn.1.2 _ w x iw ix ▸ out⟩
+    chaseₛ
   · intro keep i ib no j jd ij x y u ix jy du
     have read := match' ib ij ((tail j (ow.transitive _ dw _ jd) (slots.fresh_l ij).2.2 y).mpr jy)
       ((tail d dw db u).mpr du)
     exact (read x).mp ((keep i ib no x).mpr ix)
 
 /-- 两个前缀分别在原程序和扩展程序中解释，根行可以不同。 -/
-theoremₛ sbc_path_translate_l {φ : Sb_src 3}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
+theoremₛ sbc_path_translate_l {φ}
+    (hw) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
     (tu : M.TransitiveSet U) (wu : M.MemberSubset ω U)
     (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A o)
-    (bw : M.mem b ω) (dw : M.mem d ω) (slots : Sbc_slots_d b d V)
+    (bw dw slots)
     (form : Sfm_d I ω m F) (bound : Sbound_d I F b) (fu : M.mem F U)
     (path : Sbc_path_d k U b m F q H) (edge : Rd_entry_d r D H) (qm : M.mem q m)
     (add : Sbuild_d I ω m F n G l) (gu : M.mem G U)
     (trace : Sbc_trace_d k U ω C D V d n G q P) (row : Rd_entry_d b a P)
     (bind : Sg_bind_d I b n G W a l)
     (space : M.IsFunctionSpace I E ω X) (fe : M.mem f E) (ge : M.mem g E)
-    (match' : Sbc_match_d o b V d f g) :
+    (match') :
     Ssat_d I X R E F m r f ↔ Ssat_d I X R E G n l g := by
   have fn := (space f).mp fe
   have gn := (space g).mp ge
@@ -78,6 +78,6 @@ theoremₛ sbc_path_translate_l {φ : Sb_src 3}
     · exact fun i ib no x => (keep i ib no x).trans (agree i x ib)
   · rintro ⟨h,he,tail,yes⟩
     obtain ⟨hit,keep⟩ := (read he tail).mp yes
-    exact ⟨h,he,keep,hit⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

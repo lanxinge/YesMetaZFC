@@ -52,7 +52,7 @@ theoremₛ co_family_projection_image_l {ω Ω Λ A P τ}
   have wβ := oβ.transitive d.χ d.measure_lt ω d.omega_lt
   obtain_dep ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
     (fun T tW => ⟨d.tree T tW,d.represent T tW⟩) pow size oβ wβ τβ O gen e gb ei ef ec μκ prod pow' size'
-  have hw' := image_omega_kp_l e ei ef Z K' hw
+  haveₛ hw' := image_omega_kp_l via [Z]
   obtain_dep ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
   obtain_dep ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
   obtain_dep ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals

@@ -62,7 +62,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
     · rintro ⟨p,pair,entry⟩
       exact ⟨e p,image_kpair_l e ef pair,(ed p c J).mp entry⟩
     · rintro ⟨p,pair,entry⟩
-      obtain_dep ⟨q,hq⟩ := I₀.total a b
+      obtainₛ q from I₀.total a b
       have eq := kpair_unique_l M Z.1 (image_kpair_l e ef hq) pair
       exact ⟨q,hq,(ed q c J).mpr (eq.symm ▸ entry)⟩
   have rp {x y q : L.Domain} (xb : L.mem x b) (yb : L.mem y b) (qb : L.mem q b) :
@@ -87,7 +87,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
       · rintro ⟨i,si,iz⟩
         exact ⟨e i,(ed s i E).mp si,(ed i z x).mp iz⟩
       · rintro ⟨i,si,iz⟩
-        obtain ⟨j,_,rfl⟩ := (ef w i).mp (fe.1.output_mem_of_pairMember si)
+        obtain ⟨j,_,rfl⟩ := (ef w i).mp (by chaseₛ)
         exact ⟨j,(ed s j E).mpr si,(ed j z x).mpr iz⟩
     refine ⟨fun h s sa sub => ?_,fun h s sa sub => ?_⟩
     · obtain ⟨s₀,sa₀,rfl⟩ := (ef A s).mp sa
@@ -131,7 +131,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
       obtain_dep ⟨ep,eq⟩ := rp_injective_l I Z.1 nj ((ba₀.2 p').mp p'B) ((ba₀.2 q').mp q'B)
         ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB) rp' rp₀
       rw [ep,eq] at u
-      exact_pack ⟨y,yB,q,qB,prq,u⟩
+      balance via []
     · rintro ⟨y,yB,q,qB,prq,u⟩
       obtain_dep ⟨r,fr,rp₀⟩ := rp_exists_l I Z nj ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB)
       have rC := (rc r).mpr ⟨(ba₀.2 r).mpr fr,p,q,pB,qB,rp₀,u⟩

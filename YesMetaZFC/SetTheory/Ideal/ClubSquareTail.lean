@@ -44,7 +44,7 @@ theoremₛ oc_shelah_omega_direct_l (Z : M.Models ZFC)
   let kp := ZF.modelsKP h
   let ao := no.mem αν
   obtain ⟨a,ak,ds⟩ := ((gd α S aS).1.2.2.1 i D iD).2
-  have cfω := oc_add_omega_cf_l I h hw (ao.mem bα) sum
+  haveₛ cfω := oc_add_omega_cf_l via [ao.mem bα]
   obtain ⟨f,fc⟩ := cfω.hasCofinalSequence
   let lim := fc.isLimitOrdinal
   have at' := (Tt α).mpr ⟨αν,(oc_short_limit_cf_l I Z ko cfω).mpr wk⟩
@@ -57,7 +57,7 @@ theoremₛ oc_shelah_omega_direct_l (Z : M.Models ZFC)
       subst S'
       have e := (gd α S aS).1.1.2 i D D' iD iD'
       exact e.symm ▸ dir
-  obtain ⟨C',cd,closed,_⟩ := oc_shelah_direct_l I h no αν ds ak Tt
+  obtain ⟨C',cd,closed,_⟩ := fillₛ oc_shelah_direct_l via []
   have e := h.1.eq_of_same_members C C' (fun x => (dir x).trans (cd x).symm)
   subst C'
   obtain ⟨V,va,vu,δ,dk,ds'⟩ : ∃ U, Oc_short_cofinal_d I κ α U := by
@@ -94,7 +94,7 @@ theoremₛ oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
   let ko := reg.isCardinal.1
   let ao := no.mem αν
   have αl := (ZF.ordinalAddition_isNormalOrdinalFunction h I (ao.mem bα)).limit_value (hw.isLimitOrdinal kp) sum
-  obtain ⟨S,_,aS⟩ := gf.2.2 α αν
+  chaseₛ [gf] at α as ⟨S,_,aS⟩
   have sf := (gd α S aS).1
   have clean {i χ H C} (ik : M.mem i κ) (wχ : M.mem ω χ)
       (hc : Oc_shelah_candidate_d I ω χ ν T G i H) (ac : M.PairMember I α C H) :
@@ -114,7 +114,7 @@ theoremₛ oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
       (fun e => (a.1.elim fun y h => empty y (e ▸ h.1)))
       (empty x)).elim⟩,same id dir⟩
   · have bν := no.transitive α αν b bα
-    obtain ⟨F,_,bF⟩ := gf.2.2 b bν
+    chaseₛ [gf] at b as ⟨F,_,bF⟩
     obtain ⟨Q,Qc,align⟩ := oc_filtration_agree_l I h hw wk reg (ao.transitive b bα) sf (gd b F bF).1
     obtain ⟨V,Vc,vr⟩ := oc_inter_club_l I h hw wk reg ready.1 Qc
     refine ⟨V,Vc,?_⟩
@@ -128,8 +128,8 @@ theoremₛ oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
     have cut := oc_shelah_direct_restrict_l ao bα (align i D U iq id iu) dir (db F U bF iu)
     refine ⟨⟨club,?_⟩,same id dir⟩
     intro x xα acc
-    rcases oc_omega_tail_acc_l I h hw αl bα sum xα acc with rfl | xb
-    · exact ⟨B,bB,g.1,cut⟩
+    rcases (fillₛ oc_omega_tail_acc_l via []) with rfl | xb
+    · balance [g.1]
     · have ax : Oc_acc_d B x := ⟨acc.1.imp fun y h => ⟨h.1,(cut y).mpr ⟨h.2,(ao.mem bα).transitive x xb y h.1⟩⟩,
         fun y yx => (acc.2 y yx).imp fun z h =>
           ⟨h.1,h.2.1,(cut z).mpr ⟨h.2.2,(ao.mem bα).transitive x xb z h.1⟩⟩⟩

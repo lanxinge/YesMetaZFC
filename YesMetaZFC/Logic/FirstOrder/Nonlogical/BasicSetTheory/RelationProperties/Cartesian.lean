@@ -323,8 +323,7 @@ theoremₛ ordered_pair_member_condition_implies_coordinates
         leftCoordinate₂ rightCoordinate))
     hPairEquality
   have hFirst := FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality first₂ leftCoordinate₂ left₂
-      (FirstOrder.Derives.conj_elim_left hCoordinates))
+    (fillₛ membership_left_iff_of_equality .. left₂ (FirstOrder.Derives.conj_elim_left hCoordinates))
     hLeftCoordinate
   balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.iff_elim_right,
     membership_left_iff_of_equality, FirstOrder.Derives.conj_elim_right]
@@ -342,8 +341,7 @@ theoremₛ ordered_pair_mem_cartesian_product_iff_coordinates
       cartesian_product_operator_theory_subset_relation_plane_theory
       (cartesian_product_term_spec_derives
         (Γ := Γ) left right)
-  have hPoint := cartesian_product_spec_membership_iff
-    left right (left ×ₘ right) ⟨first, second⟩ₘ hSpec
+  haveₛ hPoint := cartesian_product_spec_membership_iff .. ⟨first, second⟩ₘ hSpec
   apply FirstOrder.Derives.iff_intro
   · let membership : SetOpenFormula free :=
       ⟨first, second⟩ₘ ∈ₘ (left ×ₘ right)
@@ -449,8 +447,7 @@ theoremₛ cartesian_product_member_is_ordered_pair
       cartesian_product_operator_theory_subset_relation_plane_theory
       (cartesian_product_term_spec_derives
         (Γ := Δ) left right)
-  have hPoint := cartesian_product_spec_membership_iff
-    left right (left ×ₘ right) element hSpec
+  haveₛ hPoint := cartesian_product_spec_membership_iff .. element hSpec
   have hData := FirstOrder.Derives.iff_elim_left hPoint
     (FirstOrder.Derives.assumption List.mem_cons_self)
   balance [FirstOrder.Derives.imp_elim, cartesian_product_member_condition_implies_is_ordered_pair,
@@ -566,14 +563,12 @@ theoremₛ ordered_pair_coordinates_mem_double_union
   have hSingletonMember : Δ ⊢ₘ[relation_plane_theory]
       singleton ∈ₘ member :=
     FirstOrder.Derives.iff_elim_right
-      (membership_right_iff_of_equality
-        singleton member ordered hRepresentation)
+      (fillₛ membership_right_iff_of_equality via [singleton, hRepresentation])
       hSingletonOrdered
   have hPairMember : Δ ⊢ₘ[relation_plane_theory]
       pair ∈ₘ member :=
     FirstOrder.Derives.iff_elim_right
-      (membership_right_iff_of_equality
-        pair member ordered hRepresentation)
+      (fillₛ membership_right_iff_of_equality via [pair, hRepresentation])
       hPairOrdered
   have hSingletonUnion : Δ ⊢ₘ[relation_plane_theory]
       singleton ∈ₘ ⋃ₘ relation :=

@@ -11,20 +11,20 @@ variable {M : Structure.{u}}
 
 /-- 规范名字的基条件与力迫条件有非零公共加强。
     因此求值只需同一滤子包含二者，无需先把弱地面的力迫加强引理推广到全 ZF。 -/
-noncomputable def Check_forces_at_d {n} (B R z q : M.Domain) (φ : Formula 1 n) (v : Fin n → M.Domain) : Prop :=
+noncomputable defₛ Check_forces_at_d {n} (B R z q : M.Domain) (φ : Formula 1 n) (v : Fin n → M.Domain) : Prop :=
   M.mem q B ∧ q ≠ z ∧ ∃ b p, M.mem b B ∧ M.mem p B ∧
     Entry_d M q b R ∧ Entry_d M q p R ∧
     ∃ t : Fin n → M.Domain, (∀ i, Check_d M b (v i) (t i)) ∧
       Forces_d M B R z φ ⟨t,fun _ => B⟩ p
 
-noncomputable def Some_check_forces_d {n} (B R z : M.Domain) (φ : Formula 1 n) (v : Fin n → M.Domain) : Prop :=
+noncomputable defₛ Some_check_forces_d .. (B R z φ v) : Prop :=
   ∃ q, Check_forces_at_d B R z q φ v
 
-private noncomputable def ck_args_m {n d} (b : Term d) (a t : Fin n → Term d) : List (Fin n) → Formula 1 d
+private noncomputable defₛ ck_args_m {n d} (b : Term d) (a t : Fin n → Term d) : List (Fin n) → Formula 1 d
   | [] => .truth
   | i :: is => .conj (check_m b (a i) (t i)) (ck_args_m b a t is)
 
-private theoremₛ ck_args_closed_l {n d} (b : Term d) (a t : Fin n → Term d)
+private theoremₛ ck_args_closed_l .. (b a t)
     (hb : b.freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = [])
     (is : List (Fin n)) : (ck_args_m b a t is).FreeClosed := by
   induction is with
@@ -38,7 +38,7 @@ private theoremₛ ck_args_sat_l (ext : Extensional M) .. (ρ : Env M d) (b a t 
   | nil => simp only [ck_args_m,Formula.satisfies_truth_iff,List.not_mem_nil,forall_false,implies_true]
   | cons _ _ ih => rw [ck_args_m,Formula.satisfies_conj_iff,check_sat_l M ext,ih,List.forall_mem_cons]
 
-noncomputable def ck_force_at_m {n d} (φ : Formula 1 n) (a : Fin n → Term d)
+noncomputable defₛ ck_force_at_m .. (φ a)
     (B R z b p : Term d) : Formula 1 d :=
   let t (i : Fin n) : Term (d+n) := .bound ⟨i.val,by omega⟩
   rt_exists_m n (.conj (ck_args_m (rt_lift_m n b) (fun i => rt_lift_m n (a i)) t (List.finRange n))
@@ -60,7 +60,7 @@ theoremₛ ck_force_at_closed_l .. (φ : Formula 1 n) (a) (B R z b p : Term d)
     force_at_closed_l _ _ _ _ _ _ fc (fun _ => rfl) (rt_lift_free_l n hB) (rt_lift_free_l n hR)
       (rt_lift_free_l n hz) (rt_lift_free_l n hp)⟩
 
-noncomputable def some_check_forces_m {n d} (φ : Formula 1 n) (a : Fin n → Term d) (B R z : Term d) : Formula 1 d :=
+noncomputable defₛ some_check_forces_m .. (φ : Formula 1 n) (a) (B R z : Term d) : Formula 1 d :=
   rt_bexists_m 3 B (.conj
     (.neg (Formula.extensionalEq (.bound 0) (rt_lift_m 3 z)))
     (.conj (entry_m (.bound 0) (.bound 1) (rt_lift_m 3 R))
@@ -111,13 +111,13 @@ theoremₛ some_check_forces_sat_l (ext) .. (ρ φ fc a B R z) :
     rfl
   exact ⟨fun ⟨v,hv,h⟩ => by obtain_dep ⟨qn,qb,qp,h⟩ := (body v).mp h; exact_pack ⟨v 0,hv 0,qn,v 1,v 2,hv 1,hv 2,qb,qp,h⟩,
     fun ⟨q,hq,qn,b,p,hb,hp,qb,qp,h⟩ => let v (i : Fin 3) : M.Domain := [q,b,p].get i
-      ⟨v, Fin.cases hq (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i))), (body v).mpr ⟨qn,qb,qp,h⟩⟩⟩
+      ⟨v, by rowₛ, (body v).mpr ⟨qn,qb,qp,h⟩⟩⟩
 
 /-- 在同一个真实泛型内，检查参数正文的真值对应滤子实际接受的公共加强。 -/
 theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
     (kp : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) (empty : ∃ t, Name_d M B t) {n}
-    (φ fc) (v : Fin n → M.Domain)
+    (wf) (empty : ∃ t, Name_d M B t) {n}
+    (φ fc v)
     {U} (g : Generic_d M B R z U)
     (e : M.Domain → (ext_structure_l (name_domain_l M wf (ground_setlike_l M) B empty) U).Domain)
     (emap : ∀ a, (e a).val = ground_map_l M wf a) :
@@ -142,7 +142,7 @@ theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
   · rintro ⟨q,qU,_,_,b,p,hb,hp,qb,qp,t,checks,forced⟩
     have bU := g.upward q b qU hb qb
     have pU := g.upward q p qU hp qp
-    exact (read hb bU t checks).mp ⟨p,pU,forced⟩
+    balance via []
   · intro truth
     obtain_dep ⟨b,bU⟩ := g.inhabited
     have hb := (g.proper b bU).1
@@ -167,7 +167,7 @@ theoremₛ some_check_forces_l .. (O)
   let N := name_domain_l M wf (ground_setlike_l M) B empty
   constructor
   · rintro ⟨q,hq⟩
-    obtain_dep ⟨U,g,qU⟩ := internal_generic_l O enumerate onto hq.1 hq.2.1
+    obtain_dep ⟨U,g,qU⟩ := fillₛ internal_generic_l via [hq.1, hq.2.1]
     have old a : Ext_l N U (ground_map_l M wf a) := by
       obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hq.1 a
       exact (ext_iff_l M wf (ground_setlike_l M) B empty U _).mpr

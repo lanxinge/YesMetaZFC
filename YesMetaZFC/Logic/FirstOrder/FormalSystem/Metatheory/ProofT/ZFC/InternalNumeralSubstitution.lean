@@ -39,7 +39,7 @@ theoremₛ total_satisfies (body) :
 
 /-- 原理论内对整个内部 ω 的数码代入总性，不假设输入标准。 -/
 theoremₛ total_derives (body) :
-    Derives intrinsic_zfc_theory [] (ObjectNumeralSyntax.substitutionTotal body) := by
+    ⊢ₘ[intrinsic_zfc_theory] (ObjectNumeralSyntax.substitutionTotal body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   exact (total_satisfies body).mpr (fun _ hInput => exists_substitution h𝒩 body hInput)

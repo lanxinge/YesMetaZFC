@@ -30,7 +30,7 @@ theoremₛ Dj_core_d.jensen_l {b} (cu : Dj_core_d k ω U) (ob : M.IsOrdinal b)
 
 theoremₛ Dj_core_d.cut_l (cu) (cx : Dj_core_d k ω X) (cut : Ra_cut_d U X V) :
     Dj_core_d k ω V := by
-  let φ : Delta0UnarySchema 1 := { code := closedₛ .mem .newest (.bound 1), delta0 := deltaₛ .mem .. }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem .. }
   obtain_dep ⟨T, ct, sep⟩ := cx.sep_l Z hw φ ⟨fun _ => U, fun _ => U⟩ (fun _ => cu)
   have tr : Ra_cut_d U X T := ra_cut_iff_l.mpr (fun v =>
     (sep v).trans (and_congr_right fun _ => readₛ Formula.satisfies_mem_iff ..))

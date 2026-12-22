@@ -15,11 +15,11 @@ namespace Interpretation
 variable {σ : AtomSignature.{u}} {M : Structure.{v}} (I : Interpretation.{u,v} σ)
 
 /-- 只约束当前公式能使用的原子，并固定实际模型。 -/
-noncomputable def Atom_local (k : Nat) : Prop :=
+noncomputable defₛ Atom_local (k : Nat) : Prop :=
   ∀ (r : σ.Symbol), σ.stage r < k → ∀ (t : Fin (σ.arity r) → M.Domain) g h,
     I.atom r t g ↔ I.atom r t h
 
-noncomputable def Closed_local (k : Nat) : Prop :=
+noncomputable defₛ Closed_local (k) : Prop :=
   ∀ {d} (p : Formula σ .named k d), p.FreeClosed → ∀ (ρ η : SetTheory.Env M d),
     ρ.bound = η.bound → (Semantics.satisfies I ρ p ↔ Semantics.satisfies I η p)
 
@@ -56,7 +56,7 @@ theorem locality_iff {k} : Closed_local (M := M) I k ↔ Atom_local (M := M) I k
   simpa only [read] using huv
 
 /-- 对分层定义核，低层正文的闭合性足以推出所有可用原子的环境独立性。 -/
-theorem kernel_atoms (K : Kernel.{u,v} σ) (he : Extensional M) (k : Nat) :
+theoremₛ kernel_atoms (K : Kernel.{u,v} σ) (he : Extensional M) (k) :
     Atom_local (M := M) K.interpretation k := by
   induction k using Nat.strongRecOn with
   | ind k ih =>

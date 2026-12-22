@@ -23,10 +23,10 @@ local_alias "J" => kp_pair_l l
 
 include hw
 
-def Dj_fixed_seed_d (p : M.Models KP) (ω δ κ j i T : M.Domain) : Prop :=
+defₛ Dj_fixed_seed_d (p : M.Models KP) (ω δ κ j i T : M.Domain) : Prop :=
   M.mem i κ ∧ Dj_local_seed_d p ω i δ T ∧ Rd_entry_d T T j ∧ ∀ x, M.mem x T → Rd_entry_d x x j
 
-def Dj_local_gap_d (p : M.Models KP) (ω v δ κ τ η j S d : M.Domain) : Prop :=
+defₛ Dj_local_gap_d (p) (ω v δ κ τ η j S d : M.Domain) : Prop :=
   (∃ i T, Dj_fixed_seed_d p ω δ κ j i T ∧ M.mem η d ∧
     (∃ L N, Relative.Ja_value_d T η L ∧ Relative.Ja_value_d T τ N ∧ Rd_entry_d L N j) ∧
     Dj_seed_drop_d p T η d) ∨
@@ -49,7 +49,7 @@ theoremₛ Dj_lift_d.seed_agree_l {v d} (wd : M.mem ω d.val) (cd : D.IsCardinal
   obtain_dep ⟨L, ll⟩ := Relative.ja_value_exists_l T K η
   obtain_dep ⟨N, ln, _, cn⟩ := h.seed_map_l Z hw read fixed.2.2.1 fixed.2.1.2.1.1 ll
   intro x cx loc
-  have xh := (region x).mpr (dj_bounded_hered_l C hw wd cd vd sq cx loc)
+  have xh := (region x).mpr (fillₛ dj_bounded_hered_l via [])
   have xl := Relative.ja_mono_l T K de lh ll x xh
   obtain_dep ⟨y, xy⟩ := g.value_l (g.trans _ (g.src_l ln) x xl)
   exact h.low_code_l Z hw (de v.val vd) sq loc xy (cn.transitive_l Z ((g.mem_l Z hw xy ln).mp xl))
@@ -70,7 +70,7 @@ theoremₛ Dj_lift_d.local_gap_l {v d u}
     have et := h.below_l Z hd
     have ed : M.mem η d.val := by
       have bad (de : M.MemberSubset d.val η) : False := by
-        have agree := h.seed_agree_l C hw read (od.transitive _ vd ω wv) (nd.isCardinal W J) vd kd de et fixed sq
+        haveₛ agree := h.seed_agree_l via [od.transitive _ vd ω wv, nd.isCardinal W J]
         obtain_dep ⟨x, cx, loc, out⟩ := miss
         exact out (agree x cx loc)
       rcases KP.ordinal_trichotomy_l k od h.height with eq | lt | gt
@@ -81,12 +81,12 @@ theoremₛ Dj_lift_d.local_gap_l {v d u}
     have card := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := t) (hd.isCardinal Z I)
     have sub : M.MemberSubset d.val δ := by
       rcases KP.ordinal_trichotomy_l k od hd.1 with eq | lt | gt
-      · exact eq ▸ fun _ p => p
+      · balance [eq]
       · exact hd.1.transitive _ lt
       · exact (ZF.cardinal_not_le_member_l J W (μ := v) card (hd.1.transitive η et _ ve)
           ((nd.2 t card.1).mp gt)).elim
-    exact .inl ⟨i, T, fixed, ed, h.seed_drop_l C hw ut ct wv nd ve ed
-      (od.transitive κ kd i fixed.1) sub fixed.2.1 fixed.2.2.1 fixed.2.1.2.1.1 read⟩
+    exact .inl ⟨i, T, fixed, ed, (fillₛ h.seed_drop_l via
+      [od.transitive κ kd i fixed.1, fixed.2.1, fixed.2.2.1, fixed.2.1.2.1.1])⟩
   · exact .inr ⟨⟨Y, U, stage⟩, by balance [h.tight_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

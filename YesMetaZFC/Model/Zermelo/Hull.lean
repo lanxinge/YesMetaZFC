@@ -24,7 +24,7 @@ private theoremₛ hl_succ_trans (d : V.{u}) (h : Sl_trans d) : Sl_trans (V.succ
     (V.succ_mem d y).mpr (nn_in (.inl (k.elim (fun hx => h x hx y hy)
       (fun e => (V.mem_right e).mp hy)))))
 
-noncomputable def hl_seed (d : V.{u}) : V.{u} := V.union (V.pair d (V.succ V.omega))
+noncomputable defₛ hl_seed (d) : V.{u} := V.union (V.pair d (V.succ V.omega))
 
 theoremₛ hl_seed_mem (d x : V.{u}) : x ∈ hl_seed d ↔ ¬¬(x ∈ d ∨ x ∈ V.succ V.omega) :=
   ⟨fun h => st_use ((V.union_mem _ _).mp h) (fun ⟨_a, ha, hx⟩ =>
@@ -55,7 +55,7 @@ theoremₛ hl_stage_mono (d) {n m} (h : n ≤ m) :
   | step _ ih => exact fun x hx => (sc_bounds _).1 x (ih x hx)
 
 /-- 全部有限阶段的并；指标仍处于原载体允许的同一个宇宙。 -/
-noncomputable def hl_range (d : V.{u}) : V.{u} :=
+noncomputable defₛ hl_range (d) : V.{u} :=
   V.union (.sup (ULift Nat) (fun n => sl_stage (hl_seed d) n.down))
 
 theoremₛ hl_mem (d x) : x ∈ hl_range d ↔ ¬¬∃ n, x ∈ sl_stage (hl_seed d) n :=

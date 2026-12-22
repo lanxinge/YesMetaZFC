@@ -16,7 +16,7 @@ noncomputable def Pull_generic_d (M : SetTheory.Structure.{u}) (F : M.Domain) (V
 
 theoremₛ image_down_set_l (hZF : M.Models ZF) (F Q S D : M.Domain) : ∃ E, ∀ x,
     M.mem x E ↔ M.mem x Q ∧ ∃ p y, M.mem p D ∧ Entry_d M p y F ∧ Entry_d M x y S := by
-  obtainₛ E, hE := ⟪x ∈ Q | ∃ y z, y ∈ D ∧ entry_sat_l(y, z, F) ∧ entry_sat_l(x, z, S)⟫
+  letₛ E := ⟪x ∈ Q | ∃ y z, y ∈ D ∧ entry_sat_l(y, z, F) ∧ entry_sat_l(x, z, S)⟫
   exact ⟨E, hE⟩
 
 private theoremₛ image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
@@ -28,20 +28,20 @@ private theoremₛ image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order
   obtain_dep ⟨a, ha, haD⟩ := hd r hr
   obtain ⟨b, hab⟩ := h.total a ha.1 ha.2.1
   obtain_dep ⟨y, hy, hyb⟩ := hred a b hab ha.2.2
-  exact ⟨y, hy, (hE y).mpr ⟨hy.1, a, b, haD, hab, hyb⟩⟩
+  balance [hy.1]
 
 /-- 完全嵌入的像被任意目标泛型命中。 -/
 theoremₛ Reg_embed_d.pull_inhabited_l (h : Reg_embed_d M P R z Q S w F)
     (O hZF)
     {V} (generic : Generic_d M Q S w V) : ∃ p, Pull_generic_d M F V p := by
-  obtain ⟨x,hx⟩ := generic.inhabited
+  obtainₛ x from generic.inhabited
   obtain ⟨E,members⟩ := image_down_set_l hZF F Q S P
   obtain_dep ⟨y,hy,yE⟩ := generic.meets x hx E (by
     intro q hq
     obtain_dep ⟨r,hr,nz,red⟩ := h.reduction q hq.1 hq.2.1
     obtain ⟨v,rv⟩ := h.total r hr nz
     obtain_dep ⟨s,hs,sv⟩ := red r v rv (O.refl r hr)
-    exact ⟨s,hs,(members s).mpr ⟨hs.1,r,v,hr,rv,sv⟩⟩)
+    balance [hs.1])
   obtain_dep ⟨_,p,q,_,pq,yq⟩ := (members y).mp yE
   exact ⟨p,q,pq,generic.upward y q hy (h.domain p q pq).2.2.1 yq⟩
 
@@ -68,7 +68,7 @@ theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
     obtainₛ D, hD' := ⟪r ∈ P | Below_d(P, R, z, r, p) ∧ entry_sat_l(r, q, R)⟫
     have hD r : M.mem r D ↔ Below_d M P R z r p ∧ Entry_d M r q R :=
       (hD' r).trans ⟨And.right, fun h => ⟨h.1.1, h⟩⟩
-    obtain ⟨E, hE⟩ := image_down_set_l hZF F Q S D
+    obtainₛ E from image_down_set_l hZF F Q S D
     obtain_dep ⟨r, hr, hrD⟩ := accept hu hE (by
       intro v hv
       have hvx := L.trans v u x hv.1 (hV.proper u hu).1 (h.domain p x hpx).2.2.1 hv.2.2 hux
@@ -78,7 +78,7 @@ theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
       have hbD := (hD b).mpr ⟨below_trans_l O (h.domain p x hpx).1 hb ha, hbq⟩
       obtain ⟨c, hbc⟩ := h.total b hb.1 hb.2.1
       obtain_dep ⟨j, hj, hjc⟩ := hred' b c hbc (O.refl b hb.1)
-      exact ⟨j, hj, (hE j).mpr ⟨hj.1, b, c, hbD, hbc, hjc⟩⟩)
+      balance [hj.1])
     exact ⟨r, hr, ((hD r).mp hrD).1.2.2, ((hD r).mp hrD).2⟩
   · rintro p ⟨q, hpq, hq⟩ D hd
     balance [accept, image_down_dense_l] via [image_down_set_l hZF F Q S D]

@@ -23,7 +23,7 @@ theoremₛ rs_full_projection_l {ω c X R D₀ D₁ Q₀ Q₁ U V t o₀ o₁ G�
     (hK : M.IsSetFunctionFromTo I K G₀ G₁)
     (spec : ∀ f g, M.PairMember I f g K ↔ M.mem f G₀ ∧ M.mem g G₁ ∧ Cp0_d D₁ D₀ X t f g)
     (hj : M.IsSetFunctionFromTo I j C₀ C₁) (lift : Rp_lift_d I K p₀ p₁ j) : Smap_d I ω o₀ o₁ C₀ C₁ j := by
-  obtain_dep ⟨P₀, U', hp₀, hu, us, model₀⟩ := rs_restrict_model_l hZF hω hX hm theory hD₀ (hU.source_l (ZF.modelsKP hZF) ⟨Q₀, hQ₀⟩ X) hG₀ hM₀
+  obtain_dep ⟨P₀, U', hp₀, hu, us, model₀⟩ := fillₛ rs_restrict_model_l via [hU.source_l (ZF.modelsKP hZF) ⟨Q₀, hQ₀⟩ X]
   obtain_dep ⟨P₁, V', hp₁, hv, vs, model₁⟩ := rs_restrict_model_l hZF hω hX hm theory hD₁ (hV.source_l (ZF.modelsKP hZF) (ZF.exists_powerSet hZF D₁) X) hG₁ hM₁
   have push : Push_d D₀ D₁ P₀ P₁ U' V' t := by
     refine ⟨ht.1, fun A ha => ?_⟩

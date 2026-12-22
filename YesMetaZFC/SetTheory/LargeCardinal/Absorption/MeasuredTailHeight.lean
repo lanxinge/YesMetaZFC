@@ -20,8 +20,8 @@ private theoremₛ nm_tail_seed_mem_l {ω d W T X c R r P H D K a}
     (src : Smem_d I c X R) (dst : Smem_d I d W T) (map : Smap_d I ω c d X W r)
     (theory : Sc_theory_d I ω X R) (ran : M.IsRangeOf I P r) (dk : Rd_entry_d D K r)
     (ak : M.mem a K) (eval : Nm_tail_eval_d W K a P H) : M.mem a H := by
-  obtain_dep ⟨f,hf,fn,read⟩ := sc_identity_l Z hw tx src theory (map.1.1.input_mem_of_pairMember dk)
-  obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f hf
+  obtain_dep ⟨f,hf,fn,read⟩ := fillₛ sc_identity_l via [map.1.1.input_mem_of_pairMember dk]
+  chaseₛ [map.1] at f as ⟨g,_,fg⟩
   have gg := (map.function_l Z hw tx tw src dst dk dk fg).mp fn
   have idf : Nm_id_on_d D f := fun x hx => (read x x).mpr ⟨hx,rfl⟩
   have idg : Nm_id_on_d K g := by transferₛ from idf via map using [dk, fg]
@@ -57,7 +57,7 @@ theoremₛ nm_tail_end_l
   let kp := ZF.modelsKP Z
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,_,_,_,_,_,_,_,_,_⟩ := target.frame
   obtain_dep ⟨β,F,H₀,K,U₀,root,succ,seq,kJ,uJ,er,hr,rs,base,next,atLimit,good⟩ :=
-    nm_tail_run_l Z hw lim oκ src ty mx tx ret dκ μU th cl target
+    (fillₛ nm_tail_run_l via [])
   have ll := succ.predecessor_mem
   obtain_dep ⟨H,lh⟩ := (seq.2.2 ℓ).mp ll
   have h := good ℓ H lh
@@ -66,20 +66,20 @@ theoremₛ nm_tail_end_l
   obtain ⟨μ',uU⟩ := (rr U₀).mp h.2.2.1
   obtain_dep ⟨o,empty,ho,zero⟩ := target.zero
   obtain_dep ⟨P,oP⟩ := (seq.2.2 o).mp (seq.1.transitive ℓ ll o ho)
-  have sub : M.MemberSubset H₀ H := by chaseₛ
+  have sub : M.MemberSubset H₀ H := by balance via []
   obtain_dep ⟨i,ei,comm,_⟩ := nm_range_factor_l Z er ret' hr (fun z hz => (rr z).mp (sub z hz))
   have lift {a b c a'} (ab : Rd_entry_d a b τ) (bc : Rd_entry_d b c J) (a'c : Rd_entry_d a' c r) :
       Rd_entry_d a a' i := by
-    obtain_dep ⟨x,_,ax⟩ := ei.1.1.2.2 a (ret.1.1.input_mem_of_pairMember ab)
-    obtain_dep ⟨v,_,xv⟩ := ret'.1.1.2.2 x (ei.1.1.output_mem_of_pairMember ax)
+    chaseₛ [ei.1, (ret.1.1.input_mem_of_pairMember ab)] at a as ⟨x,_,ax⟩
+    chaseₛ [ret'.1] at x as ⟨v,_,xv⟩
     chaseₛ
   have ki : Rd_entry_d D D' i := lift dκ kJ dK
   have ui : Rd_entry_d μ μ' i := lift μU uJ uU
-  have oK := target.origin.ordinal_l Z hw ty tw src target.terminal kJ oκ
+  haveₛ oK := target.origin.ordinal_l via [src, target.terminal]
   have oD : M.IsOrdinal D' := by transferₛ from oK via ret' using [target.terminal, dK]
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
   have seed a v (av : Rd_entry_d a v A) : M.mem v H ∧ M.mem v K := by
-    have ha := target.seeds.input_mem_of_pairMember av
+    chaseₛ [target.seeds] as ha : M.mem a ℓ
     letₛ j := ⟪succₛ(a)⟫ with js
     obtain_dep ⟨m,hm,am⟩ := lim.2.2 a ha
     have hj : M.mem j ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem ha) js) lim.1
@@ -88,9 +88,9 @@ theoremₛ nm_tail_end_l
     obtain_dep ⟨P,aP⟩ := (seq.2.2 a).mp (seq.1.transitive ℓ ll a ha)
     obtain_dep ⟨Q,jQ⟩ := (seq.2.2 j).mp (seq.1.transitive ℓ ll j hj)
     obtain_dep ⟨c₀,Y₀,R₁,c₁,Y₁,R₂,k,l₀,l₁,D₀,U₁,a₀,m₀,t₀,m₁,t₁,ek,el₀,el₁,oD₀,dK₀,uU₁,av₀,normal,move,_,_,_⟩ :=
-      nm_target_edge_l Z hw lim.1 oκ (ret.1.1.output_mem_of_pairMember dκ) src ty target ha hj js kJ uJ av
+      (fillₛ nm_target_edge_l via [lim.1, ret.1.1.output_mem_of_pairMember dκ])
     obtain_dep ⟨tr,E,de,ae,_⟩ := normal
-    obtain_dep ⟨w,_,ew⟩ := el₁.1.1.2.2 E (ek.1.1.output_mem_of_pairMember de)
+    chaseₛ [el₁.1] at E as ⟨w,_,ew⟩
     have eq := el₀.1.1.1.2 D₀ w K (move D₀ E w de ew) dK₀
     have vk := (el₁.member_l I Z hw m₁ target.terminal av₀ (eq ▸ ew)).mp ae
     obtain_dep ⟨c₀,X₀,R₀,r₀,mX,tX,er₀,rr₀⟩ := (good a P aP).1
@@ -104,7 +104,7 @@ theoremₛ nm_tail_end_l
     obtain_dep ⟨v,_,av⟩ := target.seeds.2.2 a ha
     obtain_dep ⟨x,xv⟩ := (rr v).mp (seed a v av).1
     refine ⟨x, (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2, ⟨v,av,xv⟩, ?_⟩
-    chaseₛ [ret'.1, target.seeds.1]
+    balance via [ret'.1, target.seeds.1]
   have inc a b x y (ab : M.mem a b) (ax : Rd_entry_d a x e) (by₀ : Rd_entry_d b y e) : M.mem x y := by
     obtain_dep ⟨_,v,av,xv⟩ := (graph a x).mp ax
     obtain_dep ⟨_,w,bw,yw⟩ := (graph b y).mp by₀

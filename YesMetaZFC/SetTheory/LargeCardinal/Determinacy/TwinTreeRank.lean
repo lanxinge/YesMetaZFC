@@ -25,13 +25,13 @@ theoremₛ tp_certificate_l {b} {ω A Γ Y F T H J σ} (hw : M.IsOmega ω)
   obtain_dep ⟨d, left⟩ := tp_left_l I hZF pair
   obtain_dep ⟨K, control⟩ := hg_strategy_exists_l hZF b ω H J σ
   obtain_dep ⟨C, filter⟩ := tp_filter_l I hZF d F T K
-  have treeC := filter.tree_l I hZF left space hist tree (hg_strategy_tree_l hZF hw hist control)
+  haveₛ treeC := filter.tree_l via [hg_strategy_tree_l hZF hw hist control]
   obtain_dep ⟨α, R, rank⟩ := tree_rank_l hZF hw dc space treeC (by
     intro q fq branch
     obtain_dep ⟨x, fx, qx⟩ := ZF.fseq_compose_l I hZF left.1 fq
     have proj := (left.projection_l I hZF fq).mp qx
-    obtain_dep ⟨bt, bk⟩ := (filter.branch_l I hZF hw left space hist fq proj).mp branch
-    exact avoid x fx ((hg_strategy_branch_l hZF hw hist control fx).mp bk) ⟨q, fq, bt, proj⟩)
+    obtain_dep ⟨bt, bk⟩ := (fillₛ filter.branch_l via []).mp branch
+    exact avoid x fx ((fillₛ hg_strategy_branch_l via []).mp bk) ⟨q, fq, bt, proj⟩)
   balance via []
 
 theoremₛ Tp_certificate_d.avoid_l {b} {ω A Y F T H J σ x} (hw space tree hist)
@@ -40,9 +40,9 @@ theoremₛ Tp_certificate_d.avoid_l {b} {ω A Y F T H J σ x} (hw space tree his
     ¬ Tp_projection_d I ω A Y F T x := by
   obtain_dep ⟨_, d, K, C, α, R, left, control, filter, rank⟩ := cert
   rintro ⟨q, fq, branch, proj⟩
-  have treeC := filter.tree_l I hZF left space hist tree (hg_strategy_tree_l hZF hw hist control)
-  exact rank.no_branch_l hZF hw space treeC fq ((filter.branch_l I hZF hw left space hist fq proj).mpr
-    ⟨branch, (hg_strategy_branch_l hZF hw hist control fx).mpr follows⟩)
+  haveₛ treeC := filter.tree_l via [hg_strategy_tree_l hZF hw hist control]
+  exact rank.no_branch_l hZF hw space treeC fq ((fillₛ filter.branch_l via []).mpr
+    ⟨branch, (fillₛ hg_strategy_branch_l via []).mpr follows⟩)
 
 variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)

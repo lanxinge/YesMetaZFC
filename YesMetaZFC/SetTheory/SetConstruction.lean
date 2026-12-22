@@ -11,25 +11,25 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `singleton` 恰好只含有 `element`。 -/
-noncomputable def IsSingletonOf (ℳ : Structure.{u}) (singleton element : ℳ.Domain) : Prop :=
+noncomputable defₛ IsSingletonOf (ℳ : Structure.{u}) (singleton element : ℳ.Domain) : Prop :=
   ∀ member, ℳ.mem member singleton ↔ member = element
 /-- `union` 恰好是集合族 `family` 的并集。 -/
-noncomputable def IsUnionOf (ℳ : Structure.{u}) (union family : ℳ.Domain) : Prop :=
+noncomputable defₛ IsUnionOf (ℳ) (union family : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value union ↔
     ∃ member, ℳ.mem member family ∧ ℳ.mem value member
 /-- `power` 恰好由 `set` 的全部子集组成。 -/
-noncomputable def IsPowerSetOf (ℳ : Structure.{u}) (power set : ℳ.Domain) : Prop :=
+noncomputable defₛ IsPowerSetOf (ℳ) (power set : ℳ.Domain) : Prop :=
   ∀ subset, ℳ.mem subset power ↔
     ∀ element, ℳ.mem element subset → ℳ.mem element set
 /-- `left` 与 `right` 没有公共成员。 -/
-noncomputable def IsDisjoint (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable defₛ IsDisjoint (ℳ) (left right : ℳ.Domain) : Prop :=
   ∀ value, ¬ (ℳ.mem value left ∧ ℳ.mem value right)
 /-- `union` 的成员恰好来自 `left` 或 `right`。 -/
-noncomputable def IsUnionOfTwo (ℳ : Structure.{u}) (union left right : ℳ.Domain) : Prop :=
+noncomputable defₛ IsUnionOfTwo (ℳ union left right) : Prop :=
   ∀ value,
     ℳ.mem value union ↔ ℳ.mem value left ∨ ℳ.mem value right
 /-- `product` 恰好是 `left × right` 的有序对编码集合。 -/
-noncomputable def IsCartesianProduct {ℳ : Structure.{u}}
+noncomputable defₛ IsCartesianProduct {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (product left right : ℳ.Domain) : Prop :=
   ∀ pair,
     ℳ.mem pair product ↔
@@ -37,8 +37,7 @@ noncomputable def IsCartesianProduct {ℳ : Structure.{u}}
         ∃ rightValue, ℳ.mem rightValue right ∧
           𝕀.Codes pair leftValue rightValue
 /-- `space` 恰好由所有从 `source` 到 `target` 的集合编码函数组成。 -/
-noncomputable def IsFunctionSpace {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (space source target : ℳ.Domain) : Prop :=
+noncomputable defₛ IsFunctionSpace .. (𝕀) (space source target : ℳ.Domain) : Prop :=
   ∀ function,
     ℳ.mem function space ↔
       ℳ.IsSetFunctionFromTo 𝕀 function source target
@@ -100,17 +99,17 @@ end IsUnionOfTwo
 end Structure
 namespace Definitional.Project.Formula
 /-- `left` 与 `right` 不相交。 -/
-noncomputable def isDisjoint {depth : Nat} (left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isDisjoint {depth} (left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .neg <| .conj (.mem Term.newest left.weaken) (.mem Term.newest right.weaken)
 /-- `union` 的成员恰好来自 `left` 或 `right`。 -/
-noncomputable def isUnionOfTwo {depth : Nat} (union left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isUnionOfTwo {depth} (union left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest union.weaken) <|
       .disj (.mem Term.newest left.weaken) (.mem Term.newest right.weaken)
 /-- `product` 是 `left × right` 的有序对编码集合。 -/
-noncomputable def isCartesianProduct (𝒞 : OrderedPairConvention)
-    {depth : Nat} (product left right : Term depth) : Formula 1 depth :=
+noncomputable defₛ isCartesianProduct (𝒞 : OrderedPairConvention)
+    {depth} (product left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest product.weaken) <|
       Formula.existsMem left.weaken <|
@@ -118,15 +117,15 @@ noncomputable def isCartesianProduct (𝒞 : OrderedPairConvention)
           𝒞.code (.bound 2) (.bound 1) Term.newest
 derive_free_closed isCartesianProduct
 /-- `space` 是从 `source` 到 `target` 的全部函数组成的集合。 -/
-noncomputable def isFunctionSpace (𝒞 : OrderedPairConvention)
-    {depth : Nat} (space source target : Term depth) : Formula 1 depth :=
+noncomputable defₛ isFunctionSpace (𝒞)
+    {depth} (space source target : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest space.weaken) <|
       isFunctionFromTo 𝒞 Term.newest source.weaken target.weaken
 derive_free_closed isFunctionSpace
 /-- 单元素集公式与纸面单元素集语义一致。 -/
 
-theorem satisfies_isSingleton_iff
+theoremₛ satisfies_isSingleton_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (singleton element : Term depth) :
     satisfies env (isSingleton singleton element) ↔
@@ -139,8 +138,7 @@ theorem satisfies_isSingleton_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 并集公式与纸面并集语义一致。 -/
 
-theorem satisfies_isUnion_iff {ℳ : Structure.{u}}
-    {depth : Nat} (env : Env ℳ depth) (union family : Term depth) :
+theoremₛ satisfies_isUnion_iff .. (env) (union family : Term depth) :
     satisfies env (isUnion union family) ↔
       ℳ.IsUnionOf (union.eval env) (family.eval env) := by
   simp only [isUnion, Structure.IsUnionOf,
@@ -151,8 +149,8 @@ theorem satisfies_isUnion_iff {ℳ : Structure.{u}}
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
 /-- 幂集公式与纸面幂集语义一致。 -/
 
-theorem satisfies_isPowerSet_iff
-    {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (power set : Term depth) :
+theoremₛ satisfies_isPowerSet_iff
+    .. (env) (power set : Term depth) :
     satisfies env (isPowerSet power set) ↔
       ℳ.IsPowerSetOf (power.eval env) (set.eval env) := by
   simp only [isPowerSet, Structure.IsPowerSetOf,
@@ -161,8 +159,8 @@ theorem satisfies_isPowerSet_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 不相交公式与纸面语义一致。 -/
 
-theorem satisfies_isDisjoint_iff
-    {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
+theoremₛ satisfies_isDisjoint_iff
+    .. (env left right) :
     satisfies env (isDisjoint left right) ↔
       ℳ.IsDisjoint (left.eval env) (right.eval env) := by
   simp only [isDisjoint, Structure.IsDisjoint,
@@ -171,8 +169,8 @@ theorem satisfies_isDisjoint_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 二元并公式与纸面语义一致。 -/
 
-theorem satisfies_isUnionOfTwo_iff
-    {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (union left right : Term depth) :
+theoremₛ satisfies_isUnionOfTwo_iff
+    .. (env union left right) :
     satisfies env (isUnionOfTwo union left right) ↔
       ℳ.IsUnionOfTwo (union.eval env) (left.eval env) (right.eval env) := by
   simp only [isUnionOfTwo, Structure.IsUnionOfTwo,
@@ -180,9 +178,9 @@ theorem satisfies_isUnionOfTwo_iff
     satisfies_mem_iff, satisfies_disj_iff,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 笛卡尔积公式与纸面有序对编码语义一致。 -/
-theorem satisfies_isCartesianProduct_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (product left right : Term depth) :
+theoremₛ satisfies_isCartesianProduct_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ)
+    {depth} (env product left right) :
     satisfies env (isCartesianProduct 𝒞 product left right) ↔
       ℳ.IsCartesianProduct 𝕀 (product.eval env) (left.eval env) (right.eval env) := by
   simp only [isCartesianProduct, Structure.IsCartesianProduct,
@@ -193,9 +191,8 @@ theorem satisfies_isCartesianProduct_iff
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
 /-- 函数集公式与纸面函数图集合语义一致。 -/
-theorem satisfies_isFunctionSpace_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (space source target : Term depth) :
+theoremₛ satisfies_isFunctionSpace_iff
+    .. (𝕀 hExt) (env space source target) :
     satisfies env (isFunctionSpace 𝒞 space source target) ↔
       ℳ.IsFunctionSpace 𝕀 (space.eval env) (source.eval env) (target.eval env) := by
   simp only [isFunctionSpace, Structure.IsFunctionSpace,
@@ -207,7 +204,7 @@ end Project
 end Definitional
 namespace Axioms
 /-- 空集公理的项目核语义。 -/
-theorem satisfies_emptySet_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
+theoremₛ satisfies_emptySet_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
     Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
         emptySet.formula ↔
       ∃ empty, ∀ value, ¬ ℳ.mem value empty := by
@@ -220,7 +217,7 @@ theorem satisfies_emptySet_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.D
     Definitional.Project.Formula.satisfies_mem_iff,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 配对公理的项目核语义。 -/
-theorem satisfies_pairing_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
+theoremₛ satisfies_pairing_iff .. (free) :
     Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
         pairing.formula ↔
       ∀ left right, ∃ pair, ∀ value,
@@ -236,7 +233,7 @@ theorem satisfies_pairing_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Do
     Definitional.Project.Formula.satisfies_extensionalEq_iff,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 并集公理的项目核语义。 -/
-theorem satisfies_union_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
+theoremₛ satisfies_union_iff .. (free) :
     Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
         union.formula ↔
       ∀ family, ∃ union, ∀ value,
@@ -252,7 +249,7 @@ theorem satisfies_union_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Doma
     Definitional.Project.Formula.satisfies_mem_iff,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 幂集公理的项目核语义。 -/
-theorem satisfies_powerSet_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
+theoremₛ satisfies_powerSet_iff .. (free) :
     Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
         powerSet.formula ↔
       ∀ set, ∃ power, ∀ subset,
@@ -270,14 +267,14 @@ theorem satisfies_powerSet_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.D
 end Axioms
 namespace KP
 /-- KP 模型中存在空集。 -/
-theorem exists_empty {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
+theoremₛ exists_empty {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
     ∃ empty, ∀ value, ¬ ℳ.mem value empty := by
   obtain ⟨a⟩ := ℳ.nonempty
   let free : FreeVarId → ℳ.Domain := fun _ => a
   exact (Axioms.satisfies_emptySet_iff free).mp <|
     hKP.2 Axioms.emptySet Axiom.emptySet free
 /-- KP 模型中任意两个对象都有无序对。 -/
-theorem exists_pair {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
+theoremₛ exists_pair .. (hKP) (left right : ℳ.Domain) :
     ∃ pair, ∀ value,
       ℳ.mem value pair ↔ value = left ∨ value = right := by
   let free : FreeVarId → ℳ.Domain := fun _ => left
@@ -298,21 +295,21 @@ theorem exists_pair {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left 
     · exact Or.inl fun _ => Iff.rfl
     · exact Or.inr fun _ => Iff.rfl
 /-- KP 模型中任意对象都有单元素集。 -/
-theorem exists_singleton {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (value : ℳ.Domain) :
+theoremₛ exists_singleton .. (hKP) (value : ℳ.Domain) :
     ∃ singleton, ∀ member,
       ℳ.mem member singleton ↔ member = value := by
   rcases exists_pair hKP value value with ⟨singleton, hSingleton⟩
   exact ⟨singleton, fun member => by
     simpa only [or_self] using hSingleton member⟩
 /-- KP 模型中任意集合族都有并集。 -/
-theorem exists_union {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (family : ℳ.Domain) :
+theoremₛ exists_union .. (hKP) (family : ℳ.Domain) :
     ∃ union, ∀ value,
       ℳ.mem value union ↔
         ∃ member, ℳ.mem member family ∧ ℳ.mem value member := by
   let free : FreeVarId → ℳ.Domain := fun _ => family
   exact (Axioms.satisfies_union_iff free).mp (hKP.2 Axioms.union Axiom.union free) family
 /-- KP 模型中可以向一个集合插入单个对象。 -/
-theorem exists_insert {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set value : ℳ.Domain) :
+theoremₛ exists_insert .. (hKP) (set value : ℳ.Domain) :
     ∃ insert, ∀ member,
       ℳ.mem member insert ↔ ℳ.mem member set ∨ member = value := by
   rcases exists_singleton hKP value with
@@ -326,15 +323,15 @@ theorem exists_insert {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set
   constructor
   · rintro ⟨part, hPart, hMember⟩
     rcases (hFamily part).mp hPart with rfl | rfl
-    · exact Or.inl hMember
+    · balance [Or.inl]
     · exact Or.inr <| (hSingleton member).mp hMember
   · intro h
     rcases h with hMember | hEq
-    · exact ⟨set, (hFamily set).mpr (Or.inl rfl), hMember⟩
+    · balance via []
     · subst member
-      exact ⟨singleton, (hFamily singleton).mpr (Or.inr rfl), (hSingleton value).mpr rfl⟩
+      balance via []
 /-- KP 中任意两个集合都有二元并。 -/
-theorem exists_unionOfTwo {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
+theoremₛ exists_unionOfTwo .. (hKP left right) :
     ∃ union, ℳ.IsUnionOfTwo union left right := by
   rcases exists_pair hKP left right with ⟨family, hFamily⟩
   rcases exists_union hKP family with ⟨union, hUnion⟩
@@ -343,12 +340,12 @@ theorem exists_unionOfTwo {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) 
   constructor
   · rintro ⟨part, hPart, hValue⟩
     rcases (hFamily part).mp hPart with rfl | rfl
-    · exact Or.inl hValue
-    · exact Or.inr hValue
+    · balance [Or.inl]
+    · balance [Or.inr]
   · intro hValue
     rcases hValue with hValue | hValue
-    · exact ⟨left, (hFamily left).mpr <| Or.inl rfl, hValue⟩
-    · exact ⟨right, (hFamily right).mpr <| Or.inr rfl, hValue⟩
+    · balance via []
+    · balance via []
 end KP
 namespace ZF
 /-- ZF 模型中任意集合都有幂集。 -/

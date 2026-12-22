@@ -47,7 +47,7 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
   have xx := (br.cut.1 x xv).1
   have out : ¬ Dj_lower_d k x := fun lx => miss ((pow x).mpr ⟨xk, lx⟩)
   obtain_dep ⟨⟨r, kr, gen⟩, b, Y, step, ly, next, xy⟩ :=
-    br.nonlower_l C hw inf h u sq agree wide xx xk out
+    (fillₛ br.nonlower_l via [])
   have ba := step.predecessor_mem
   have ob := br.ordinal.mem ba
   have sy : Dj_small_d k ω κ Y := by
@@ -57,7 +57,7 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
       have same z (zy : M.mem z Y) : M.mem z U ↔ M.mem z F := by
         refine ⟨fun zu => cut.2 z ((pow z).mpr ⟨pred z zu, ?_⟩) zu, fu z⟩
         exact br.proper_l C hw inf h u sq agree wide ba ly zy (pred z zu)
-      have lf := ja_value_congr_l K ob ly same
+      haveₛ lf := ja_value_congr_l via [K]
       apply Classical.byContradiction
       intro large
       obtain_dep ⟨T, jump, _, tr, stable⟩ := dj_stable_step_l C hw wk cf h.limit.1
@@ -69,7 +69,7 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
       exact xy (stable x (ja_step_unique_l K next actual ▸ xx) xk)
     · have bk : M.MemberSubset b κ := by
         rcases KP.ordinal_trichotomy_l k ob h.limit.1 with eq | lt | gt
-        · exact eq ▸ fun _ h => h
+        · balance [eq]
         · exact h.limit.1.transitive b lt
         · exact (ky (ja_value_ordinals_l K ob ly κ gt)).elim
       exact dj_jensen_small_l C hw h.limit.1 wk ob bk ((h.toDj_hull_map_d.normal_l Z hw u).below_l Z ob ly ky)

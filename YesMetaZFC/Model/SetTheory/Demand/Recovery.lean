@@ -47,22 +47,22 @@ theoremₛ td_two_graph_recovery_l
   obtain_dep ⟨A,c,H,r',f,g,π,hA,newModel,newType,ff,_,graph,orig,bij,perm⟩ := witness
   have moved i v x (vi : Rd_entry_d v i π) (hi : M.mem i m) :
       Rd_entry_d i x r ↔ Rd_entry_d v x r' := by
-    have hv := bij.1.1.input_mem_of_pairMember vi
+    chaseₛ as hv : M.mem v n
     constructor
     · intro hx
       have fx := (orig i x hi).mp hx
-      exact (graph v x).mp ((perm v hv x (ff.output_mem_of_pairMember fx)).mpr
+      exact (graph v x).mp ((perm v hv x (by chaseₛ)).mpr
         ⟨i,included i hi,vi,fx⟩)
     · intro hx
       obtain_dep ⟨i',_,vi',fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
-      exact (orig i x hi).mpr (bij.1.1.1.2 v i' i vi' vi ▸ fx)
+      chaseₛ
   have seen i x (hi : M.mem i m) (hx : Rd_entry_d i x r) :
       ∃ v, M.mem v n ∧ Rd_entry_d v x r' := by
     obtain_dep ⟨v,hv,vi⟩ := bij.2 i (included i hi)
     exact ⟨v,hv,(moved i v x vi hi).mp hx⟩
   have hem := (old.2 e).mpr ⟨S,rS⟩
-  obtain_dep ⟨T,_,newRoot⟩ := newType.tuple.2.1 e (included e hem)
-  obtain_dep ⟨β,_,newLast⟩ := newType.tuple.2.1 l hn.predecessor_mem
+  chaseₛ [newType.tuple] at e as ⟨T,_,newRoot⟩
+  chaseₛ [newType.tuple, hn.predecessor_mem] at l as ⟨β,_,newLast⟩
   obtain_dep ⟨a',b',_,_,labels,node,groups⟩ :=
     (nodeQuery.2 c A H r' δ u T newModel (v_transitive_l I hA) newType newRoot).mp qn
   have hα := v_ordinal_l I hB

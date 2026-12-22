@@ -94,7 +94,7 @@ theoremₛ sr_rel_anchor_sat_l {n d}
   case atom r hr ts =>
     have h0 := (Definitional.Term.freeSupport_bind_of_closed e he (ts 0)).trans (hφ 0)
     have h1 := (Definitional.Term.freeSupport_bind_of_closed e he (ts 1)).trans (hφ 1)
-    cases r <;> simp -implicitDefEqProofs [sr_rel_m, Formula.forallMem, Definitional.Formula.FreeClosed, hX, h0, h1]
+    cases r <;> closedₛ [sr_rel_m, Formula.forallMem, hX, h0, h1]
   case neg φ ih => exact ih hφ X e hX he
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     exact ⟨ih hφ.1 X e hX he, jh hφ.2 X e hX he⟩
@@ -113,7 +113,7 @@ theoremₛ sr_rel_sat_l {X} (nx : Nonempty {x // M.mem x X}) {n d} (φ hφ)
     | free _ => simp at ht
     | bound i => exact he i
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
-  case falsum | truth => simp only [sr_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t =>
     simp only [sr_rel_m, Formula.satisfies_mem_iff, term ρ θ e he s hφ.1, term ρ θ e he t hφ.2]
     rfl
@@ -165,8 +165,7 @@ theoremₛ sc_inaccessible_raw_sat_l .. (ρ : Env M d) (ω X κ) :
     sr_rel_sat_l ⟨⟨ω.eval ρ, hw⟩⟩ (sc_inaccessible_m (.bound 1 : Term 2) .newest)
       (sc_inaccessible_m_freeClosed _ _ rfl rfl)
       ⟨Fin.cases ⟨κ.eval ρ, hk⟩ (fun _ => ⟨ω.eval ρ, hw⟩), fun _ => ⟨ω.eval ρ, hw⟩⟩
-      ρ X (Surface.sp_cons κ (Surface.sp_cons ω (Surface.sp_nil_m d))) rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+      ρ X (Surface.sp_cons κ (Surface.sp_cons ω (Surface.sp_nil_m d))) rfl (by rowₛ)
   exact ⟨fun ⟨hw, hk, h⟩ => ⟨hw, hk, (read hw hk).mp h⟩,
     fun ⟨hw, hk, h⟩ => ⟨hw, hk, (read hw hk).mpr h⟩⟩
 

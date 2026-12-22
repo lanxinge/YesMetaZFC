@@ -20,7 +20,7 @@ theoremₛ proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     {Y} (hc : (E).CardinalLessOrEqual J Y (e ω)) :
     ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ ∀ x, x ∈ Y → x ∈ e X → x ∈ e A := by
-  obtain_dep ⟨F, hF⟩ := hc
+  obtainₛ F from hc
   obtain_dep ⟨t, htn, ht⟩ := value_name_l Y
   obtain_dep ⟨f, hfn, hf⟩ := value_name_l F
   obtain_dep ⟨u, hu, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 X
@@ -31,10 +31,10 @@ theoremₛ proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_
     intro s
     cases s with
     | free _ => exact hv ω w hw
-    | bound i => exact Fin.cases hf (Fin.cases ht (fun _ => hv ω w hw)) i
+    | bound i => revert i; rowₛ [hv ω w hw]
   have hsat : Formula.satisfies η inj_body_m :=
     (Formula.satisfies_isInjectionFromTo_iff J (extension_ext_l O hZF hU) η .newest (.bound 1) (.bound 2)).mpr hF
-  obtain_dep ⟨p, hp, hforce⟩ := (forcing_truth_l O hZF hU inj_body_m inj_body_closed_l ρ η hρ).mpr hsat
+  obtain_dep ⟨p, hp, hforce⟩ := (fillₛ forcing_truth_l via [inj_body_closed_l, hρ]).mpr hsat
   obtain_dep ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
   have hr' := hU.proper r hr
   have hforce' := (forces_regular_l O hZF inj_body_m ρ (fun s => qval_name_l (hρ s))).1
@@ -42,8 +42,7 @@ theoremₛ proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_
   have hi : Inj_name_d M B R z r t w f := ⟨htn, hwn, hfn, hforce'⟩
   let δ : Env M 8 := (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push R).push z).push b).push X).push t).push u
   let φ : UnarySchema 8 := {
-    code := closedₛ old_cover_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (p u t X b z R B ω) ⟪⌜old_cover_m⌝ₚ(ω, B, R, z, b, X, t, u, p)⟫ }
   have hφ q : φ.denote δ q ↔ Old_cover_d I ω B R z b X t u q :=
     readₛ old_cover_sat_l I hZFC.1 (δ.push q) _ _ _ _ _ _ _ _ _
   obtain_dep ⟨q, hq, A, s, hAX, ha, hs, h⟩ := generic_pick_l hZF hU ⟨8, φ, δ, hφ⟩ hr

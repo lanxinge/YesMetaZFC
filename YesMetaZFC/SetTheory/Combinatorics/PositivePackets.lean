@@ -42,7 +42,7 @@ theoremₛ sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hb : M.mem b ω) (hX : M.MemberSubset X W) (pos : ¬ M.mem X J) :
     ∃ T, Finite_d I ω T ∧ Sp_big_d I B n T ∧ ∀ x, M.mem x T → M.mem x X ∧ ¬ M.mem x b := by
   let K := ZF.modelsKP Z
-  obtainₛ R, hR := ⟪z ∈ W | z ∈ b⟫
+  letₛ R := ⟪z ∈ W | z ∈ b⟫
   have rJ := hf R (fun x hx => ((hR x).mp hx).1)
     ⟨b, hb, ZF.exists_inclusionInjection Z I (fun x hx => ((hR x).mp hx).2)⟩
   rcases mode with ⟨empty, _⟩ | ⟨_, B, w⟩
@@ -50,12 +50,12 @@ theoremₛ sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
       pos (hJ.2.2.1 R X rJ (fun x hx => (hR x).mpr ⟨hX x hx,
         Classical.byContradiction (fun hxb => h ⟨x, hx, hxb⟩)⟩))
     obtain ⟨x, hx, hxb⟩ := ne
-    obtainₛ T, hT := ⟪{x}⟫
+    letₛ T := ⟪{x}⟫
     obtain ⟨o, ho, _⟩ := hω.1.1
     exact ⟨T, ZF.finite_insert_l I Z hω (a := x) (ZF.finite_empty_l I Z hω ho)
       (fun y => (hT y).trans ⟨Or.inr, fun h => h.resolve_left (ho y)⟩),
       ⟨⟨x, (hT x).mpr rfl⟩, Or.inl empty⟩, fun y hy => ((hT y).mp hy).symm ▸ And.intro hx hxb⟩
-  · obtainₛ O, hO := ⟪∅[M]⟫
+  · letₛ O := ⟪∅[M]⟫
     have hp : ¬ Id_fin_extend_d I ω W J O X := by
       rintro ⟨_, F, _, f, U, hU, cover⟩
       exact pos (hJ.2.2.1 U X hU (fun x hx =>
@@ -78,7 +78,7 @@ private theoremₛ sp_big_mono_l (Z) {B n T U} (h : Sp_big_d I B n T)
   apply h
   intro V hv
   obtain ⟨A, hA, _, ha⟩ := hu V hv
-  obtainₛ D, hD := ⟪z ∈ T | z ∈ V⟫
+  letₛ D := ⟪z ∈ T | z ∈ V⟫
   obtainₛ _, hsub := ⟪D ↪ A⟫ using I via (fun x hx =>
     (hA x).mpr (((hD x).mp hx).imp_left (sub x)))
   exact ⟨D, hD, ZF.exists_compositionInjection Z I hsub ha⟩
@@ -136,10 +136,10 @@ private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
       have lr : M.IsSetFunctionFromTo I L j R := ⟨h.1, h.2.1, fun i hi =>
         (h.2.2 i hi).imp fun T h => ⟨(hR T).mpr ⟨i, h.2⟩, h.2⟩⟩
       have rf := ZF.finite_image_l I z hω ⟨j, hjω, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ lr
-        (fun A hA => ((hR A).mp hA).imp fun i hi => ⟨lr.input_mem_of_pairMember hi, hi⟩)
+        (fun A hA => ((hR A).mp hA).imp fun i hi => ⟨by chaseₛ, hi⟩)
       obtain ⟨U, _, hu, cov⟩ := fe_finite_cover_l I z hω rf (fun A ha => by
-        obtain ⟨i, hi⟩ := (hR A).mp ha
-        exact ⟨(hP A).mp (h.output_mem_of_pairMember hi), (row i A hi).1⟩)
+        obtainₛ i from (hR A).mp ha
+        exact ⟨(hP A).mp (by chaseₛ), (row i A hi).1⟩)
       have fin := ZF.finite_subset_l I z hu (fun x hx => ((hT x).mp hx).elim fun A h => cov A h.1 x h.2)
       have sub A (i : M.Domain) (hi : M.PairMember I i A L) :
           M.MemberSubset A T := fun x hx => (hT x).mpr ⟨A, (hR A).mpr ⟨i, hi⟩, hx⟩
@@ -147,19 +147,19 @@ private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
       refine ⟨T, ⟨fin, sp_big_mono_l I z (row n A hA).2.1 (sub A n hA), ?_, ?_⟩, ?_⟩
       · intro x hx
         obtain ⟨A, hr, hx⟩ := (hT x).mp hx
-        obtain ⟨i, hi⟩ := (hR A).mp hr
+        obtainₛ i from (hR A).mp hr
         have p := (row i A hi).2.2 x hx
-        exact ⟨p.1, p.2.2.1⟩
+        balance via []
       · intro i e hni hie
         have hi : M.mem i j := by
           rcases (show M.mem i n ∨ i = n from hni) with h | rfl
           · exact (hj i).mpr (Or.inl h)
           · exact hj.predecessor_mem
-        obtain ⟨U, _, hiU⟩ := h.2.2 i hi
+        chaseₛ [h] at i as ⟨U, _, hiU⟩
         exact ⟨U, sub U i hiU, fun x hx => (row i U hiU).2.2 x hx |>.2.2.2 e hie, (row i U hiU).2.1⟩
       · intro x hx
         obtain ⟨A, hA, hx⟩ := (hT x).mp hx
-        obtain ⟨i, hi⟩ := (hR A).mp hA
+        obtainₛ i from (hR A).mp hA
         exact ((row i A hi).2.2 x hx).2.1
   let φ : BinarySchema 4 := {code := closedₛ (sp_packet_step_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -170,12 +170,12 @@ private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
     have toR : M.IsSetFunctionFromTo I s n R := ⟨hs.2.1, hs.2.2, fun i hi =>
       ((hs.2.2 i).mp hi).imp fun T h => ⟨(hR T).mpr ⟨i, h⟩, h⟩⟩
     have rf := ZF.finite_image_l I z hω ⟨n, hn, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ toR
-      (fun A hA => ((hR A).mp hA).imp fun i hi => ⟨toR.input_mem_of_pairMember hi, hi⟩)
+      (fun A hA => ((hR A).mp hA).imp fun i hi => ⟨by chaseₛ, hi⟩)
     obtain ⟨U, hU, hu, cov⟩ := fe_finite_cover_l I z hω rf (fun T hT => by
-      obtain ⟨i, hi⟩ := (hR T).mp hT
-      obtain ⟨p, _, h⟩ := rec i (toR.input_mem_of_pairMember hi) T hi
+      obtainₛ i from (hR T).mp hT
+      obtain ⟨p, _, h⟩ := rec i (by chaseₛ) T hi
       obtain ⟨j, _, _, h, _⟩ := (sat p T).mp h
-      exact ⟨fun x hx => hW x (hV x (h.2.2.1 x hx).1), h.1⟩)
+      balance [h.2.2.1, h.1])
     obtain ⟨b, hb, hUb⟩ := (fe_fin_iff_bound_l I z hω hU).mp hu
     -- 块情形把截断推到所有已遇到的块之后。
     have later : ∃ c, M.mem c ω ∧ M.MemberSubset b c := by
@@ -187,7 +187,7 @@ private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
           · exact ⟨b, hb, fun _ h => h, fun _ h => h⟩
           · exact ⟨c, hc, (o.mem hc).transitive b h, fun _ h => h⟩
           · exact ⟨b, hb, fun _ h => h, (o.mem hb).transitive c h⟩
-        exact bound'.imp fun d h => ⟨h.1, h.2.1⟩
+        balance [bound'.imp]
     obtain ⟨c, hc, hbc⟩ := later
     obtain ⟨T, hT, hcT⟩ := stage n c hn hc
     have ht y (hy : M.mem y T) (h : M.mem y b) : False := hcT y hy (hbc y h)
@@ -280,15 +280,15 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
       fun n T hn x hx => ((row n T hn).2.2.1 x hx).2, inc, p⟩,
       fun n T hn x hx => sub x ((row n T hn).2.2.1 x hx).1⟩
   by_cases fin : Finite_d I ω H
-  · obtainₛ U, hU := ⟪⋃H⟫
-    obtainₛ V, hV := ⟪z ∈ Y | z ∉ U⟫
+  · letₛ U := ⟪⋃H⟫
+    letₛ V := ⟪z ∈ Y | z ∉ U⟫
     have sub x (hx : M.mem x V) : M.mem x Y := ((hV x).mp hx).1
     have hw x (hx : M.mem x V) := hY x (sub x hx)
     have vp (h : M.mem V J) : False := by
       apply pos ⟨hY, H, fin, fun e he => ((hh e).mp he).1, V, h, fun x hx => ?_⟩
       exact (Classical.em (M.mem x U)).elim (fun hu => Or.inr ((hU x).mp hu))
         (fun hu => Or.inl ((hV x).mpr ⟨hx, hu⟩))
-    obtainₛ O, hO := ⟪∅[M]⟫
+    letₛ O := ⟪∅[M]⟫
     obtain ⟨D, hD, row, inc⟩ := sp_packet_run_l I Z hω hP mode hW hJ hfin hw vp
       ⟨fun y hy => (hO y hy).elim, fun i x y ⟨p, _, hp⟩ => (hO p hp).elim⟩
       (fun i e ⟨p, _, hp⟩ => (hO p hp).elim)
@@ -300,7 +300,7 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
       intro b hb
       obtain ⟨n, A, hnb, hnA, hAX⟩ := many b hb
       have r := row n A hnA
-      exact ⟨n, A, hD.input_mem_of_pairMember hnA, hnb,
+      exact ⟨n, A, by chaseₛ, hnb,
         (fun x hx => (hT x).mpr ⟨hAX x hx, (r.2.2.1 x hx).1⟩), r.2.1, fun x hx => (r.2.2.1 x hx).2⟩)
     obtain ⟨_, F, hf, hFE, cover⟩ := h
     have cov : Id_cover_d J F T := cover.elim fun R ⟨hr, h⟩ => ⟨R, hr, fun x hx => h x ((hT x).mp hx).1⟩
@@ -318,7 +318,7 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
   · obtain ⟨κ, hκ, eq⟩ := ZFC.cardinal_rep_l I Z H
     have sub : M.MemberSubset ω κ := by
       rcases KP.ordinal_trichotomy_l K o hκ.1 with rfl | h | h
-      · exact fun _ h => h
+      · balance via []
       · exact hκ.1.transitive ω h
       · obtain ⟨_, g⟩ := eq.symm z I
         exact (fin ⟨κ, h, _, g.1⟩).elim
@@ -331,13 +331,13 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
       exact pos ⟨hY, O, ZF.finite_empty_l I z hω hO, fun x hx => (hO x hx).elim,
         Y, h, fun _ hx => Or.inl hx⟩
     obtain ⟨D, hD, row, inc⟩ := sp_packet_run_l I Z hω hP mode hW hJ hfin hY yp hf.1.1
-      (fun i e hi => ((hh e).mp (hf.1.output_mem_of_pairMember hi)).2)
+      (fun i e hi => ((hh e).mp (by chaseₛ)).2)
     apply finish hD (fun _ h => h) row inc
     intro X hX many ⟨_, G, hg, hGE, cover⟩
     obtain ⟨S, hs, _, fs, _⟩ := finite_cover hX hg hGE cover
     have hFS e (he : M.mem e H) (hfe : ∃ i, M.PairMember I i e F) : M.mem e S := by
       obtain ⟨i, hfi⟩ := hfe
-      have hi := hf.1.input_mem_of_pairMember hfi
+      chaseₛ as hi : M.mem i ω
       obtainₛ T, hT := ⟪z ∈ X | z ∈ e⟫
       have hTW x (hx : M.mem x T) := hX x ((hT x).mp hx).1
       have no : ¬ M.mem T J := sp_packets_positive_l I z hω mode hW hTW (by
@@ -349,7 +349,7 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
           · exact ⟨b, hb, fun _ h => h, (o.mem hb).transitive i h⟩
         obtain ⟨j, hj, hbj, hij⟩ := max
         obtain ⟨n, A, hn', hnA, hAX⟩ := many j hj
-        have hn := hD.input_mem_of_pairMember hnA
+        chaseₛ as hn : M.mem n ω
         have hin : Ev_ord_le_d i n := (o.compare_eq_l z.1 hi hn).elim Or.inr
           (fun h => Or.inl (h.resolve_right (fun h => hn' (hij n h))))
         obtain ⟨U, hUA, hUe, big⟩ := (row n A hnA).2.2.2 i e hin hfi

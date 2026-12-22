@@ -35,7 +35,7 @@ theoremₛ oc_nondecreasing_first_l (o : M.IsOrdinal ξ)
   have ox := s.1.2 i ir x ix
   have sub : M.MemberSubset ξ x := by
     rcases KP.ordinal_trichotomy_l k o ox with e | lt | gt
-    · exact e ▸ fun _ h => h
+    · balance [e]
     · exact ox.transitive ξ lt
     · exact (nx gt).elim
   have cut j v (jv : M.PairMember I j v f) : M.mem j i ↔ M.mem v ξ := by
@@ -45,13 +45,13 @@ theoremₛ oc_nondecreasing_first_l (o : M.IsOrdinal ξ)
     rcases least j ((t j).mpr ⟨ord.transitive i ir j ji,v,jv,nv⟩) with e | ij
     · exact KP.mem_irrefl_d k i (e.symm ▸ ji)
     · exact KP.mem_irrefl_d k i (oi.transitive j ji i ij)
-  exact ⟨i,x,ir,ix,sub,cut⟩
+  balance via []
 
-theoremₛ oc_nondecreasing_cut_l (o : M.IsOrdinal ξ) (acc : Oc_acc_d C ξ)
-    (reach : ∃ y, M.mem y C ∧ ¬ M.mem y ξ) :
+theoremₛ oc_nondecreasing_cut_l (o) (acc : Oc_acc_d C ξ)
+    (reach) :
     ∃ i, M.mem i ρ ∧ M.IsLimitOrdinal i ∧ M.PairMember I i ξ f ∧
       ∀ j y, M.PairMember I j y f → (M.mem j i ↔ M.mem y ξ) := by
-  obtain_dep ⟨i,x,ir,ix,sub,cut⟩ := oc_nondecreasing_first_l I Z s ran o reach
+  obtain_dep ⟨i,x,ir,ix,sub,cut⟩ := fillₛ oc_nondecreasing_first_l via []
   have ord := s.1.1.1
   have oi := ord.mem ir
   have lim : M.IsLimitOrdinal i := by
@@ -72,7 +72,7 @@ theoremₛ oc_nondecreasing_cut_l (o : M.IsOrdinal ξ) (acc : Oc_acc_d C ξ)
     obtain_dep ⟨j,jz⟩ := (r z).mp zd
     obtain ⟨ji,e⟩ := (res.2 j z).mp jz
     exact o.transitive z ((cut j z e).mp ji) v vz
-  exact ⟨i,ir,lim,eq ▸ ix,cut⟩
+  balance via []
 
 theoremₛ oc_nondecreasing_range_l (o : M.IsOrdinal β) (sub : M.MemberSubset C β)
     (cof : Oc_unbounded_d β C) : Oc_club_d β C := by

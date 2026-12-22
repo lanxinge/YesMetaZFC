@@ -5,9 +5,9 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxEncode
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-noncomputable def context (free : SetContext) : Tree := leaf free.length
+noncomputable defₛ context (free : SetContext) : Tree := leaf free.length
 
-@[simp] theoremₛ context_roundtrip (free : SetContext) : SyntaxDecode.context (context free) = some free := by
+@[simp] theoremₛ context_roundtrip (free) : SyntaxDecode.context (context free) = some free := by
   have h : List.replicate free.length SetSort.set = free := by
     induction free with
     | nil => rfl
@@ -44,7 +44,7 @@ end
     (args : Arguments signature bound free (signature.funcDomain symbol)) :
     term (.app symbol args) = .node 2 (leaf symbol.ctorIdx :: argumentsList args) := rfl
 
-noncomputable def arguments {bound free sorts : SetContext} (args : Arguments signature bound free sorts) : Tree :=
+noncomputable defₛ arguments {bound free sorts : SetContext} (args : Arguments signature bound free sorts) : Tree :=
   .node 0 (argumentsList args)
 
 /-- 顺序读取一项后，只需在读出的值上继续验证剩余字段。 -/
@@ -80,11 +80,11 @@ termination_by _ args => sizeOf (argumentsList args)
 decreasing_by all_goals simp only [argumentsList]; all_goals simp_wf; all_goals omega
 end
 
-@[simp] theoremₛ arguments_roundtrip {bound free sorts : SetContext} (args : Arguments signature bound free sorts) :
+@[simp] theoremₛ arguments_roundtrip .. (args) :
     SyntaxDecode.arguments bound free sorts (arguments args) = some args := by
   simp [arguments, SyntaxDecode.arguments]
 
-noncomputable def formula {bound free : SetContext} : SetFormula bound free → Tree
+noncomputable defₛ formula {bound free} : SetFormula bound free → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .rel symbol args => .node 2 (leaf symbol.ctorIdx :: argumentsList args)

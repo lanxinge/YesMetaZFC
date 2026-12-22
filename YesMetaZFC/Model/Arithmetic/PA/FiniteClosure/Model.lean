@@ -10,18 +10,18 @@ set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
 
-noncomputable def pair (a b : num_l A) : num_l A := add_l (mul_l (add_l a b) (add_l a b)) a
+noncomputable defₛ pair (a b : num_l A) : num_l A := add_l (mul_l (add_l a b) (add_l a b)) a
 
-noncomputable def pair_m {Δ : SortContext signature_m} (a b : Term signature_m [] Δ .num) :
+noncomputable defₛ pair_m {Δ} (a b : Term signature_m [] Δ .num) :
     Term signature_m [] Δ .num := add_m (mul_m (add_m a b) (add_m a b)) a
 
-theoremₛ pair_eval {Δ} (η : Env A [] Δ) (a b : Term signature_m [] Δ .num) :
+theoremₛ pair_eval {Δ} (η : Env A [] Δ) (a b) :
     (pair_m a b).eval η = pair (a.eval η) (b.eval η) := rfl
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
 
-theoremₛ pair_right (a b : num_l A) : le_l b (pair a b) := by
+theoremₛ pair_right (a b) : le_l b (pair a b) := by
   have hb : le_l b (add_l a b) := ⟨a,add_comm_m (PA.qf_models_m h) b a⟩
   exact le_trans_m (PA.qf_models_m h) hb (le_trans_m (PA.qf_models_m h) (self_le_square_m (PA.qf_models_m h) _) ⟨a,rfl⟩)
 
@@ -60,15 +60,15 @@ noncomputable abbrev F (Δ : SortContext σ) := OpenFormula σ Δ
 noncomputable abbrev T (Δ : SortContext σ) := Term σ [] Δ s
 variable {A : Structure.{0,0,0,u} σ} {Δ Θ : SortContext σ}
 
-noncomputable def app₁ (φ : F [s]) (x : T Δ) : F Δ := φ.substituteFree (fun {_} v => by
+noncomputable defₛ app₁ (φ : F [s]) (x : T Δ) : F Δ := φ.substituteFree (fun {_} v => by
   cases v with | here => exact x | there v => cases v)
 
-noncomputable def app₂ (φ : F [s,s]) (x y : T Δ) : F Δ := φ.substituteFree (fun {_} v => by
+noncomputable defₛ app₂ (φ : F [s,s]) (x y : T Δ) : F Δ := φ.substituteFree (fun {_} v => by
   cases v with
   | here => exact x
   | there v => cases v with | here => exact y | there v => cases v)
 
-theoremₛ app₁_sat (φ : F [s]) (x : T Δ) (η : Env A [] Δ) :
+theoremₛ app₁_sat (φ x) (η : Env A [] Δ) :
     (app₁ φ x).satisfies η ↔ φ.satisfies (Env.empty.pushFree (x.eval η)) := by
   unfold app₁
   rw [Formula.satisfies_substituteFree]
@@ -78,7 +78,7 @@ theoremₛ app₁_sat (φ : F [s]) (x : T Δ) (η : Env A [] Δ) :
   · intro _ v; cases v
   · intro _ v; cases v with | here => rfl | there v => cases v
 
-theoremₛ app₂_sat (φ : F [s,s]) (x y : T Δ) (η) :
+theoremₛ app₂_sat (φ x y η) :
     (app₂ φ x y).satisfies η ↔ φ.satisfies ((Env.empty.pushFree (y.eval η)).pushFree (x.eval η)) := by
   unfold app₂
   rw [Formula.satisfies_substituteFree]
@@ -118,7 +118,7 @@ theoremₛ mono {P Q} (h : ∀ x, P x → Q x) (p : Rule Δ) (η) :
   | ex p hp => exact fun ⟨x,hx⟩ => ⟨x,hp _ hx⟩
   | allLt n p hp => exact fun t x hx => hp _ (t x hx)
 
-noncomputable def form (R : F [s,s]) : {Δ Θ : SortContext σ} → VariableRenaming Δ Θ → T Θ → Rule Δ → F Θ
+noncomputable defₛ form (R : F [s,s]) : {Δ Θ : SortContext σ} → VariableRenaming Δ Θ → T Θ → Rule Δ → F Θ
   | _, _, r, _, .atom φ => φ.renameFree r
   | _, _, r, b, .call x => app₂ R (x.renameFree r) b
   | _, _, r, b, .conj p q => .conj (form R r b p) (form R r b q)
@@ -127,18 +127,18 @@ noncomputable def form (R : F [s,s]) : {Δ Θ : SortContext σ} → VariableRena
   | _, _, r, b, .allLt n p => (Formula.imp (lt_m (.fvar .here) ((n.renameFree r).weakenFree s))
       (form R (VariableRenaming.lift r) (b.weakenFree s) p)).forallFreeTop s
 
-noncomputable def read (R : F [s,s]) (b x : num_l A) : Prop := R.satisfies ((Env.empty.pushFree b).pushFree x)
+noncomputable defₛ read (R) (b x : num_l A) : Prop := R.satisfies ((Env.empty.pushFree b).pushFree x)
 
-private noncomputable def pull (η : Env A [] Θ) (r : VariableRenaming Δ Θ) : Env A [] Δ :=
+private noncomputable defₛ pull (η : Env A [] Θ) (r : VariableRenaming Δ Θ) : Env A [] Δ :=
   η.pullbackRenaming (.map VariableRenaming.id r)
 
-private theoremₛ pull_lift (η : Env A [] Θ) (r : VariableRenaming Δ Θ) (a : num_l A) :
+private theoremₛ pull_lift (η r) (a : num_l A) :
     pull (η.pushFree a) (VariableRenaming.lift r) = (pull η r).pushFree a := by
   apply Env.ext
   · intro t v; cases v
   · intro t v; cases v <;> rfl
 
-theoremₛ form_sat (R : F [s,s]) (p r) (b : T Θ) (η) :
+theoremₛ form_sat (R p r) (b : T Θ) (η) :
     (p.form R r b).satisfies η ↔ p.sat (read R (b.eval η)) (pull η r) := by
   induction p generalizing Θ with
   | atom φ =>
@@ -147,8 +147,8 @@ theoremₛ form_sat (R : F [s,s]) (p r) (b : T Θ) (η) :
   | call x =>
     rw [form, app₂_sat]
     change read R (b.eval η) ((x.renameFree r).eval η) ↔ read R (b.eval η) (x.eval (pull η r))
-    exact Iff.of_eq (congrArg (read R (b.eval η)) (Term.eval_rename η (.map VariableRenaming.id r) x))
-  | conj p q hp hq => exact and_congr (hp _ _ _) (hq _ _ _)
+    balance [Iff.of_eq, congrArg, read, b.eval, Term.eval_rename]
+  | conj p q hp hq => balance [and_congr, hp, hq]
   | disj p q hp hq => balance [or_congr, hp, hq]
   | ex p hp =>
     rw [form, Formula.satisfies_existsFreeTop]
@@ -156,7 +156,7 @@ theoremₛ form_sat (R : F [s,s]) (p r) (b : T Θ) (η) :
   | allLt n p hp =>
     rw [form, Formula.satisfies_forallFreeTop]
     refine forall_congr' (fun a => ?_)
-    have ht := lt_sat_m (η.pushFree a) (.fvar .here) ((n.renameFree r).weakenFree s)
+    have ht := lt_sat_m (η.pushFree a) vₘ[.here] ((n.renameFree r).weakenFree s)
     rw [Term.eval_weakenFree] at ht
     have e : (n.renameFree r).eval η = n.eval (pull η r) := by balance [Term.eval_rename]
     exact imp_congr (ht.trans (Iff.of_eq (congrArg (lt_l a) e))) (by rw [hp, Term.eval_weakenFree, pull_lift])
@@ -185,7 +185,7 @@ theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
     exact ⟨b,a,hb⟩
   | allLt n p hp =>
     intro t
-    let ψ := p.form R (VariableRenaming.weaken s) (.fvar .here)
+    let ψ := p.form R (VariableRenaming.weaken s) vₘ[.here]
     have hs (x b : num_l A) : ψ.satisfies ((η.pushFree x).pushFree b) ↔ p.sat (read R b) (η.pushFree x) := by
       unfold ψ
       rw [form_sat]
@@ -196,7 +196,7 @@ theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
     refine ⟨b,fun x hx => ?_⟩
     obtain_dep ⟨c,e,hc⟩ := hb x hx (by
       obtain_dep ⟨c,hc⟩ := hp _ (t x hx)
-      exact ⟨c,(hs x c).mpr hc⟩)
+      balance via [])
     balance [p.mono, ((hs x c).mp hc), up, lt_le_m, PA.qf_models_m]
 
 end Rule
@@ -212,34 +212,34 @@ universe u
 local_alias "s" => sort_m.num
 variable {A : Structure.{0,0,0,u} signature_m}
 
-private noncomputable abbrev v₀ {Δ : SortContext signature_m} : T (s :: Δ) := .fvar .here
-private noncomputable abbrev v₁ {Δ : SortContext signature_m} : T (s :: s :: Δ) := .fvar (.there .here)
-private noncomputable abbrev v₂ {Δ : SortContext signature_m} : T (s :: s :: s :: Δ) := .fvar (.there (.there .here))
-private noncomputable abbrev v₃ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: Δ) := .fvar (.there (.there (.there .here)))
-private noncomputable abbrev v₄ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: Δ) := .fvar (.there (.there (.there (.there .here))))
+private noncomputable abbrev v₀ {Δ : SortContext signature_m} : T (s :: Δ) := vₘ[.here]
+private noncomputable abbrev v₁ {Δ : SortContext signature_m} : T (s :: s :: Δ) := vₘ[.there .here]
+private noncomputable abbrev v₂ {Δ : SortContext signature_m} : T (s :: s :: s :: Δ) := vₘ[.there (.there .here)]
+private noncomputable abbrev v₃ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: Δ) := vₘ[.there (.there (.there .here))]
+private noncomputable abbrev v₄ {Δ : SortContext signature_m} : T (s :: s :: s :: s :: s :: Δ) := vₘ[.there (.there (.there (.there .here)))]
 
 private noncomputable def keep : VariableRenaming [s] [s,s] := fun {_} v => by
   cases v with | here => exact .here | there v => cases v
 
-private noncomputable def point (x : num_l A) : Env A [] [s] := Env.empty.pushFree x
+private noncomputable defₛ point (x : num_l A) : Env A [] [s] := Env.empty.pushFree x
 
 private noncomputable def mem_m : F [s,s] :=
   let ψ : F [s,s,s,s,s] := .conj (.equal v₄ (pair_m v₂ (pair_m v₁ v₀)))
     (.conj (lt_m v₃ v₀) (Logic.Arithmetic.Beta.graph_m v₂ v₁ v₃ (succ_m zero_m)))
   (((ψ.existsFreeTop s).existsFreeTop s).existsFreeTop s)
 
-private noncomputable def mem (t x : num_l A) : Prop :=
+private noncomputable defₛ mem (t x : num_l A) : Prop :=
   ∃ b c d : num_l A, t = pair b (pair c d) ∧ lt_l x d ∧ Beta.graph_l b c x (succ_l (zero_l A))
 
-private theoremₛ mem_sat (t x : num_l A) : Rule.read mem_m t x ↔ mem t x := by
+private theoremₛ mem_sat (t x) : Rule.read mem_m t x ↔ mem t x := by
   simp only [Rule.read, mem_m, Formula.satisfies_existsFreeTop, Formula.satisfies,
     lt_sat_m, Beta.graph_sat_m, pair_eval]
   rfl
 
-private noncomputable def valid_m (r : Rule [s]) : F [s] :=
+private noncomputable defₛ valid_m (r : Rule [s]) : F [s] :=
   (Formula.imp (app₂ mem_m v₀ v₁) (r.form mem_m keep v₁)).forallFreeTop s
 
-private theoremₛ valid_sat (r : Rule [s]) (t) : (valid_m r).satisfies (point t) ↔
+private theoremₛ valid_sat (r t) : (valid_m r).satisfies (point t) ↔
     ∀ x, mem t x → r.sat (mem t) (point x) := by
   simp only [valid_m, Formula.satisfies_forallFreeTop, Formula.satisfies, app₂_sat, Rule.form_sat]
   have e : Rule.read mem_m t = mem t := funext fun x => propext (mem_sat t x)
@@ -251,17 +251,17 @@ private theoremₛ valid_sat (r : Rule [s]) (t) : (valid_m r).satisfies (point t
     · intro _ v; cases v with | here => rfl | there v => cases v
   exact imp_congr Iff.rfl (Iff.of_eq (congrArg (r.sat (Rule.read mem_m t)) eq))
 
-noncomputable def eval_m (r : Rule [s]) : F [s] :=
+noncomputable defₛ eval_m (r) : F [s] :=
   (Formula.conj (app₁ (valid_m r) v₀) (app₂ mem_m v₁ v₀)).existsFreeTop s
 
-noncomputable def Eval (r : Rule [s]) (x : num_l A) : Prop := (eval_m r).satisfies (point x)
+noncomputable defₛ Eval (r x) : Prop := (eval_m r).satisfies (point x)
 
 private theoremₛ eval_sat (r x) : Eval r x ↔
     ∃ t, (valid_m r).satisfies (point t) ∧ mem t x := by
   simp only [Eval, eval_m, Formula.satisfies_existsFreeTop, Formula.satisfies, app₁_sat, app₂_sat]
   exact exists_congr (fun t => and_congr Iff.rfl (mem_sat t x))
 
-private noncomputable def union_m (r : Rule [s]) : F [s,s] :=
+private noncomputable defₛ union_m (r) : F [s,s] :=
   (Formula.conj (lt_m v₀ v₂) (.conj (app₁ (valid_m r) v₀) (app₂ mem_m v₁ v₀))).existsFreeTop s
 
 private theoremₛ union_sat (r) (b x : num_l A) : Rule.read (union_m r) b x ↔
@@ -275,7 +275,7 @@ private theoremₛ mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
   · rintro ⟨a,k,l,e,hx,hβ⟩
     obtain_dep ⟨be,ke⟩ := pair_inj h e
     obtain_dep ⟨ce,de⟩ := pair_inj h ke
-    exact ⟨de.symm ▸ hx, be.symm ▸ (ce.symm ▸ hβ)⟩
+    balance [de.symm, be.symm, ce.symm]
   · balance via []
 
 /-- 可行的局部规则与真正存在内部证书等价。有界全称所需的子证书统一收集后取并。 -/

@@ -61,13 +61,13 @@ theoremₛ dj_stable_step_l {F} (cf : Dj_core_d k ω F) (ok : M.IsOrdinal κ)
   obtain_dep ⟨z, T, succ, lt, stable⟩ := ja_large_step_l (dj_core_zfc_l C hw) wo inf od dm pf oy lb kb large
   have out := dj_level_image_l C (ω := ω) (F := F) (a := z.val) rfl rfl lt
   have za : M.SuccessorOf z.val a := (image_successor_iff_l l Z.1 e im.inj im.full).mp succ
-  have step := ja_successor_l K oa za lx out
+  haveₛ step := ja_successor_l via [K]
   refine ⟨T.val, step, T.property, ja_value_trans_l K out, ?_⟩
   intro x xt xk
   let v : D.Domain := ⟨x, T.property.transitive_l Z xt⟩
   have sub : D.MemberSubset v d := fun i ix => Eq.mpr (congrArg (M.mem i.val) ed) (xk i.val ix)
   have xb : M.mem x B.val := stable v xt sub
-  exact Eq.mp (congrArg (M.mem x) bx) xb
+  balance [Eq.mp, congrArg]
 
 theoremₛ Dj_break_d.outside_l .. (cf) (fu : M.MemberSubset F U) :
     ¬ M.MemberSubset V F := by

@@ -38,7 +38,7 @@ theoremₛ fixed_club_l {ω} (hw : M.IsOmega ω) (wn : M.mem ω n)
     obtain_dep ⟨x, mx⟩ := (dom m).mp mn
     exact ⟨x, h.index_lt_l Z mn ((res.2 m x).mp mx).2 nn, mx⟩
   have ff := fn0_of_function_l k fn
-  obtain_dep ⟨E, ce, closed⟩ := oc_fn_club_l I Z hw wn reg ff
+  obtain_dep ⟨E, ce, closed⟩ := fillₛ oc_fn_club_l via []
   refine ⟨E, ce, fun m me => ?_⟩
   obtain ⟨mn, lm, cl⟩ := (closed m).mp me
   obtain_dep ⟨x, xn, mx⟩ := fn.2.2 m mn
@@ -77,20 +77,20 @@ theoremₛ copy_tail_l {u v p} (re : Ot_reindex_d I α i α u) (re' : Ot_reindex
   obtainₛ z, zero := ⟪∅[M]⟫
   have zn := (h.diagram.order.ordinal.mem hn).empty_mem_of_nonempty k ⟨j, jn⟩ zero
   have hz := h.diagram.order.ordinal.transitive n hn z zn
-  obtain_dep ⟨x, _, zx⟩ := re.inject.1.2.2 z hz
-  obtain_dep ⟨y, _, zy⟩ := re'.inject.1.2.2 z hz
+  chaseₛ [re.inject] at z as ⟨x, _, zx⟩
+  chaseₛ [re'.inject] at z as ⟨y, _, zy⟩
   obtain rfl := re.root_l hi zero zx
   obtain rfl := re'.root_l hj zero zy
   obtain_dep ⟨g', zg⟩ := (copy.domain z).mp hz
   obtain rfl := rec.2.1 z g' zg zero
   obtain_dep ⟨k', nk⟩ := (copy.domain n).mp hn
-  have square : Dj_copy_square_d g' p p' k' := by chaseₛ [copy, left.maps, right.maps]
+  have square : Dj_copy_square_d g' p p' k' := by balance via [copy, left.maps, right.maps]
   have s₁ := (left.at_l nu).mpr sn
   have s₂ := (right.at_l nv).mpr sn
   have st := (h.stages _ _ _ _ _ _ sn).1
   obtain_dep ⟨_, _, lev⟩ := st.level
   have base : Dj_base_d k r T H r T H k' := ⟨st.level, ja_value_trans_l K₀ lev,
-    ⟨e, F, e, F, top, top, copy.stages n k' e T H F e T H F nk s₁.2.2.1 s₂.2.2.1 top top⟩,
+    ⟨e, F, e, F, top, top, (fillₛ copy.stages .. nk s₁.2.2.1 s₂.2.2.1 top top)⟩,
     copy.critical n k' r r nk s₁.1 s₂.1⟩
   refine ⟨k', base, ?_, ?_⟩
   · chaseₛ [h.diagram]
@@ -114,21 +114,21 @@ theoremₛ tail_action_l {ω L₀ u v} (hw)
   have hi := oa.transitive n hn i it
   have hj := oa.transitive n hn j jn
   obtain_dep ⟨p, ip⟩ := h.map_l hi hn (.inr it)
-  obtain_dep ⟨g, base, fix, seeds⟩ := h.copy_tail_l Z ux si sj sn ij jn left right nu nv ip
+  obtain_dep ⟨g, base, fix, seeds⟩ := fillₛ h.copy_tail_l via []
   obtainₛ z, zero := ⟪∅[M]⟫
   have zn := on'.empty_mem_of_nonempty k ⟨j, jn⟩ zero
   have za := oa.transitive n hn z zn
-  obtain_dep ⟨i', _, zi⟩ := left.inject.1.2.2 z za
-  obtain_dep ⟨j', _, zj⟩ := right.inject.1.2.2 z za
+  chaseₛ [left.inject] at z as ⟨i', _, zi⟩
+  chaseₛ [right.inject] at z as ⟨j', _, zj⟩
   obtain rfl := left.root_l hi zero zi
   obtain rfl := right.root_l hj zero zj
   refine ⟨g, base, ?_, seeds z i j a b zn zi zj si.1 sj.1, ?_, ?_⟩
   · intro y yt
     obtain_dep ⟨x, u', xu, yu⟩ := h.cofinal_l Z hw ip si sn y yt
-    exact ⟨u', u', fix x u' xu, yu⟩
+    balance via []
   · intro x xa xl
     exact fix x x ((h.low_rank_l Z ip si sn (.inr rfl) rk x xl).2 xa)
-  · exact fun m y mn mu mv my => seeds m m m y y mn mu mv my my
+  · balance via []
 
 end Dj_history_d
 

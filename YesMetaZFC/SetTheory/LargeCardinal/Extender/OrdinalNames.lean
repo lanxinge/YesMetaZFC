@@ -40,7 +40,7 @@ private theoremₛ Eg_column_d.inject_l {y} (l₀ : M.Models KP) (one : Num_d 1 
     chaseₛ [col.2]
   refine ⟨⟨?_,fun i h => ⟨x,xy,col.2.2 i h⟩,fun _ _ _ _ _ _ h g => (val h).trans (val g).symm⟩,
     fun i hi j hj _ _ _ _ => (same i hi).trans (same j hj).symm⟩
-  chaseₛ [col.2]
+  balance via [col.2]
 
 variable (hs : Spred_d I c W R S)
 local_alias "N" => smdl_structure_l I (R := S) hs.1.2.1
@@ -51,10 +51,10 @@ private theoremₛ eg_column_formula_l (n f : N.Domain) :
     ∃ ψ : BinarySchema 2, ∀ x p : N.Domain,
       ψ.denote (⟨Fin.cases n (fun _ => f),fun _ => f⟩ : Env N 2) x p ↔
         ∃ q, M.mem q W ∧ Eg_column_d n.val f.val x.val p.val q := by
-  let body : Formula 1 5 := eg_column_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  let body := set! (q p x n f) ⟪⌜eg_column_m⌝ₚ(n, f, x, p, q)⟫
+  have closed : body.FreeClosed := by closedₛ [body]
   let ψ : BinarySchema 2 := { code := closedₛ[pr_base_closed_l body closed] .existsE (pr_base_m body) }
-  let ρ : Env N 2 := ⟨Fin.cases n (fun _ => f),fun _ => f⟩
+  let ρ := envₛ[n, f]
   refine ⟨ψ,fun x p => ?_⟩
   have read (q : N.Domain) :
       Formula.satisfies (((ρ.push x).push p).push q) (pr_base_m body) ↔
@@ -77,13 +77,13 @@ theoremₛ eg_ordinal_names_l :
       (∃ p, ψ.denote (⟨Fin.cases n (fun _ => f),fun _ => f⟩ : Env N 2) x p) ∧
       ∀ p, ψ.denote ⟨Fin.cases n (fun _ => f),fun _ => f⟩ x p →
         Eg_denote_d ω V j d χ C p.val x.val := by
-  obtain_dep ⟨n,f,one,nw,fv,⟨D,sp,fn⟩,proj⟩ := crit.projection_l Z hw src emb low dv vx
+  obtain_dep ⟨n,f,one,nw,fv,⟨D,sp,fn⟩,proj⟩ := fillₛ crit.projection_l via []
   have wc := hw.subset_limitOrdinal k lc
   let n' : N.Domain := ⟨n,((ht n).mp (wc n nw)).1⟩
   let f' : N.Domain := ⟨f,vw _ fv⟩
   obtain_dep ⟨ψ,read⟩ := eg_column_formula_l Z hs tw n' f'
   refine ⟨n',f',ψ,fun x xc => ⟨?_,?_⟩⟩
-  · obtainₛ q,hq,at' := ⟪n ↦ x.val ∈ χ⟫ using I via xc
+  · obtainₛ q,hq,at' := ⟪n ↦ x.val ∈ χ⟫ using I
     obtain_dep ⟨p,tag⟩ := pc_triple_exists_l k n q f
     have col : Eg_column_d n f x.val p q := by
       refine ⟨tag,?_,fun i hi => (at' i x.val).mpr ⟨hi,rfl⟩⟩
@@ -91,7 +91,7 @@ theoremₛ eg_ordinal_names_l :
       obtain_dep ⟨i,y,iy⟩ := hq.1.1 t tq
       obtain ⟨hin,rfl⟩ := (at' i y).mp ⟨t,iy,tq⟩
       exact ⟨i,hin,iy⟩
-    have qw := eg_support_mem_l Z hw ht cw nw (col.inject_l k one xc) wc
+    haveₛ qw := eg_support_mem_l via [col.inject_l k one xc]
     have pw := cw .triple n q f n'.property qw f'.property p (rd_triple_value_l Z.1 tag)
     exact ⟨⟨p,pw⟩,(read _ _).mpr ⟨q,qw,col⟩⟩
   · intro p h
@@ -110,7 +110,7 @@ theoremₛ eg_ordinal_truth_l {l₀ n₀ : Nat} {D₀ : UnarySchema l₀} {G₀ 
     (cx : M.MemberSubset χ X) (φ : BinarySchema n₀) (η : Env J₀ n₀) :
     ∃ (ψ : BinarySchema (l₀+n₀+2)) (ρ : Env N (l₀+n₀+2)), ∀ x y (xc : M.mem x χ) (yc : M.mem y χ),
       ψ.denote ρ ⟨x,((ht x).mp xc).1⟩ ⟨y,((ht y).mp yc).1⟩ ↔ φ.denote η ⟨x,cx x xc⟩ ⟨y,cx y yc⟩ := by
-  obtain_dep ⟨n,f,p,names⟩ := eg_ordinal_names_l Z hs tw hw ht cw lc vw low dv vx dc src emb crit cd
+  obtain_dep ⟨n,f,p,names⟩ := fillₛ eg_ordinal_names_l via []
   obtain_dep ⟨q,μ,eval⟩ := read.binary_l φ η
   obtain_dep ⟨ψ,law⟩ := iq_precompose_l q μ p n f
   refine ⟨ψ,(μ.push f).push n,fun x y xc yc => ?_⟩
@@ -127,12 +127,9 @@ theoremₛ eg_ordinal_truth_l {l₀ n₀ : Nat} {D₀ : UnarySchema l₀} {G₀ 
       ((names a xc).2 u au) ((names b yc).2 v bv)).mpr test⟩
 
 /-- 对内部可定义子集也保持原来的低序数坐标。量词仍按原程序的内部行数编译。 -/
-theoremₛ eg_ordinal_subset_l {l₀ : Nat} {D₀ : UnarySchema l₀} {G₀ : BinarySchema l₀}
-    {σ : Env N l₀} (read : Iq_read_d (N := J₀) D₀ G₀ σ
-      (fun p y => Eg_denote_d ω V j d χ C p.val y.val))
-    (cx : M.MemberSubset χ X) (ac : M.MemberSubset A χ)
+theoremₛ eg_ordinal_subset_l .. (read cx) (ac : M.MemberSubset A χ)
     (orig : Ra_def_subset_d I ω e₀ X A B) : Ra_def_subset_d I ω c W A B := by
-  obtain_dep ⟨n,f,p,names⟩ := eg_ordinal_names_l Z hs tw hw ht cw lc vw low dv vx dc src emb crit cd
+  obtain_dep ⟨n,f,p,names⟩ := fillₛ eg_ordinal_names_l via []
   obtainₛ T,both := ⟪W ∪ X⟫
   obtainₛ J,_rel,code := ⟪u,x ∈ T | Eg_denote_d(ω,V,j,d,χ,C,u,x)⟫ using I
   have same (u : N.Domain) (x : J₀.Domain) : M.PairMember I u.val x.val J ↔

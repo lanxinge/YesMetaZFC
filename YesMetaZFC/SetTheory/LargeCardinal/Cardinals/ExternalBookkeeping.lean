@@ -25,7 +25,7 @@ structure Bk_countable (C : Type u) where
 
 /-! ZFC 下可由满射选择 section。此构造明确标记为 noncomputable，供外部
 可数模型接入，不再把 section 当成可计算数据伪造。 -/
-noncomputable def Bk_countable.of_surjective {C : Type u}
+noncomputable defₛ Bk_countable.of_surjective {C : Type u}
     (enum : Nat → C) (surjective : Function.Surjective enum) : Bk_countable C where
   enum := enum
   pick c := Classical.choose (surjective c)
@@ -33,7 +33,7 @@ noncomputable def Bk_countable.of_surjective {C : Type u}
 
 /-! 可数空间的任意非空子类型仍有显式枚举。落在子类型外的编号统一回退到
 一个固定成员，原枚举的 section 保证每个子类型成员仍在其原编号处出现。 -/
-noncomputable def Bk_countable.subtype {D : Type u} (count : Bk_countable D)
+noncomputable defₛ Bk_countable.subtype {D : Type u} (count : Bk_countable D)
     (P : D → Prop) (nonempty : ∃ d, P d) : Bk_countable {d : D // P d} := by
   classical
   let d₀ : D := Classical.choose nonempty
@@ -67,7 +67,7 @@ noncomputable def Bk_countable.nat : Bk_countable Nat where
 /-! owner 代码的标准形状：阶段码、阶段行码和模型内部自然数坐标。 -/
 noncomputable abbrev Bk_owner_code (D : Type u) := (D × D) × D
 
-noncomputable def Bk_countable.owner_code_l {D : Type u} (count : Bk_countable D) :
+noncomputable defₛ Bk_countable.owner_code_l .. (count) :
     Bk_countable (Bk_owner_code D) :=
   Bk_countable.prod (Bk_countable.prod count count) count
 
@@ -83,7 +83,7 @@ structure Bk_cover (C : Type u) (S : Nat → Type v) (Y : Type w) where
   owner : ∀ y : Y, ∃ m c, embed m (system.decode m c) = y
 
 /-- `slot` 给出每个代码的无限次未来出现；这是调度所需的最弱重复枚举接口。 -/
-noncomputable def Bk_replete (enum : Nat → C) (slot : C → Nat → Nat) : Prop :=
+noncomputable defₛ Bk_replete (enum : Nat → C) (slot : C → Nat → Nat) : Prop :=
   ∀ c k, k < slot c k ∧ enum (slot c k) = c
 
 theoremₛ Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
@@ -120,7 +120,7 @@ theoremₛ Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
         count.pick_spec]
 
 /-! 带 owner stage 下界的重复枚举。 -/
-noncomputable def Bk_countable.tail_slot {C : Type u} (count : Bk_countable C)
+noncomputable defₛ Bk_countable.tail_slot {C} (count)
     (stage : C → Nat) (c : C) (k : Nat) : Nat :=
   YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l (count.pick c)
     (max k (stage c) + 1)
@@ -149,7 +149,7 @@ theoremₛ Bk_replete.surjective {C : Type u} {enum : Nat → C} {slot : C → N
 
 /-- 相容代码在所有阶段的解释可由一条实际序列逐项覆盖。 -/
 theoremₛ Bk_system.schedule_l {C : Type u} {S : Nat → Type v}
-    (sys : Bk_system C S) (enum : Nat → C) (slot : C → Nat → Nat)
+    (sys : Bk_system C S) (enum slot)
     (replete : Bk_replete enum slot) :
     ∃ z : ∀ n, S n, ∀ m c, ∃ n, ∃ h : m < n,
       z n = sys.transport (Nat.le_of_lt h) (sys.decode m c) := by
@@ -225,7 +225,7 @@ theoremₛ Bk_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧
       ∃ m c, cover.embed m (cover.system.decode m c) = y ∧
         cover.embed n (z n) = y := by
-  obtain_dep ⟨z, hz⟩ := Bk_system.branch_schedule_l cover.system enum front replete branch hit
+  obtain_dep ⟨z, hz⟩ := fillₛ Bk_system.branch_schedule_l via [cover.system]
   refine ⟨z, ?_⟩
   intro b y
   obtain_dep ⟨m, c, howner⟩ := cover.owner y
@@ -304,17 +304,17 @@ theoremₛ Bk_tail_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧ ∃ c,
       cover.embed n (z n) = y ∧
         cover.embed (cover.system.stage c) (cover.system.decode c) = y := by
-  obtain_dep ⟨z, hz⟩ := cover.system.schedule_l enum slot replete branch hit
+  obtain_dep ⟨z, hz⟩ := fillₛ cover.system.schedule_l via []
   refine ⟨z, ?_⟩
   intro b y
   obtain_dep ⟨c, howner⟩ := cover.owner y
   obtain_dep ⟨n, hbranch, henum, hstage, hextend⟩ := hz b c
   refine ⟨n, hbranch, c, ?_, howner⟩
   calc
-    cover.embed n (z n) = cover.embed n (cover.system.extend (enum n) n hstage) := by rw [hextend]
+    cover.embed n (z n) = cover.embed n (fillₛ cover.system.extend via []) := by rw [hextend]
     _ = cover.embed (cover.system.stage (enum n))
         (cover.system.decode (enum n)) :=
-      cover.embed_extend_coherent (enum n) n hstage
+      (fillₛ cover.embed_extend_coherent via [])
     _ = cover.embed (cover.system.stage c) (cover.system.decode c) := by rw [henum]
     _ = y := howner
 

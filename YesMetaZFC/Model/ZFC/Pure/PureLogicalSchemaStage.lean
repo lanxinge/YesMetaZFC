@@ -76,11 +76,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     · balance [PureLogicalSchemaSets.functional]
     · balance [PureLogicalSchemaSets.functional]
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
+noncomputable defₛ value (hℳ) : Kind → Carrier ℳ
   | .implicationDistribution => (expansion hℳ).function .implicationDistributionAxiomSet .nil
   | .selfImplication => (expansion hℳ).function .selfImplicationAxiomSet .nil
   | .weakening => (expansion hℳ).function .weakeningAxiomSet .nil

@@ -51,7 +51,7 @@ theoremₛ ra_nq_edges_l (Z) (N q B Q X : M.Domain) (v w : Fin 7 → M.Domain) :
         (Ra_nr_d (ZF.modelsKP Z) true B Q P O v ∨ U = V ∧ Ra_nr_d (ZF.modelsKP Z) true B Q P P w) := by
   let k := ZF.modelsKP Z
   obtainₛ S, rel, spec := ⟪U, V ∈ X | Ra_nq_edge_d(N, q, B, Q, U, V, v, w)⟫ using (kp_pair_l k)
-  exact ⟨S,rel,spec⟩
+  balance via []
 
 structure Ra_nq_d (k : M.Models KP) (ω B Q ρ N E q X c S j H A : M.Domain)
     (v : Pr_name_atom → Fin 7 → M.Domain) : Prop where
@@ -111,11 +111,11 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
     (read o pb ob pf ofin pr orr false).trans (not_congr (read o pb ob pf ofin pr orr true)).symm
   have dom {P} (pn : M.mem P N) : ∃ x, Val P x := by
     obtain_dep ⟨pb,pf,pr,cert⟩ := (names P).mp pn
-    obtain_dep ⟨x,_,vx,_,_⟩ := (eq pb pb pf pf pr pr true).mp cert
+    obtain_dep ⟨x,_,vx,_,_⟩ := (fillₛ eq via [true]).mp cert
     exact ⟨x,vx⟩
   have name_mem {P x} (pb : M.mem P B) (pf : Finite_d I ω P) (pr : M.MemberSubset P ρ) (vx : Val P x) : M.mem P N :=
     (names P).mpr ⟨pb,pf,pr,(eq pb pb pf pf pr pr true).mpr ⟨x,x,vx,vx,rfl⟩⟩
-  let θ : BinarySchema 4 := {code := closedₛ (ra_nv_val_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}
+  let θ : BinarySchema 4 := {code := closedₛ set! (x P A C L p) ⟪⌜ra_nv_val_m⌝ₚ(A, C, L, p, P, x)⟫}
   have rθ P x : θ.denote envₛ[A, C, L, p] P x ↔ Val P x := readₛ ra_nv_val_sat_l k ..
   obtainₛ (via [names, range]) f, ff, value := ⟪P ∈ N ↦ x ∈ H | rθ(P, x)⟫ using I
   case unique => exact fun P _ x y hx hy => hx.unique_l Z hw wo hy
@@ -137,9 +137,9 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
       ((and_iff_right (ff.input_mem_of_pairMember oy)).trans (atom px oy .eq)))
   have eqv : Qt_equiv_d N E := by
     constructor
-    · chaseₛ
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
+    · balance via []
   obtain_dep ⟨q,X,classes⟩ := qt_map_exists_l Z N E
   obtain_dep ⟨j,fj,commute,_⟩ := qt_descend_l Z classes.function (fun U hu => (classes.range U).mp hu)
     (fn0_of_function_l k ff) (fun P O U x y pu ou px oy =>
@@ -147,7 +147,7 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
   have one (U : M.Domain) := (fn0_function_l k fj).1.2 U
   have repr {U x} (ux : Rd_entry_d U x j) : ∃ P, Rd_entry_d P U q ∧ Rd_entry_d P x f := by
     obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fj.bound_l ux).1
-    obtain_dep ⟨y,_,py⟩ := ff.2.2 P (classes.function.bound_l pu).1
+    chaseₛ [ff, (classes.function.bound_l pu).1] at P as ⟨y,_,py⟩
     exact ⟨P,pu,one U y x (commute P U y pu py) ux ▸ py⟩
   have inj {U V x} (ux : Rd_entry_d U x j) (vx : Rd_entry_d V x j) : U = V := by
     obtain_dep ⟨P,pu,px⟩ := repr ux
@@ -155,7 +155,7 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
     balance [Iff.mpr, classes.kernel_l, Z.1, ((kernel px ox).mpr rfl)]
   have onto' x (hx : M.mem x H) : ∃ U, M.mem U X ∧ Rd_entry_d U x j := by
     obtain_dep ⟨P,px⟩ := onto x hx
-    obtain_dep ⟨U,hU,pu⟩ := classes.function.2.1 P (ff.input_mem_of_pairMember px)
+    chaseₛ [classes.function, (ff.input_mem_of_pairMember px)] at P as ⟨U,hU,pu⟩
     exact ⟨U,hU,commute P U x pu px⟩
   have ph := hull.1 p ((seed p).mpr (.inr rfl))
   have nonempty := (onto' p ph).imp fun _ => And.left
@@ -163,13 +163,13 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
   obtain_dep ⟨c',tag⟩ := I.total X S'
   have model : Smdl_d I c' X S' := ⟨tag,nonempty,rel⟩
   have get {P U x} (pu : Rd_entry_d P U q) (ux : Rd_entry_d U x j) : Rd_entry_d P x f := by
-    obtain_dep ⟨t,_,pt⟩ := ff.2.2 P (classes.function.bound_l pu).1
+    chaseₛ [ff, (classes.function.bound_l pu).1] at P as ⟨t,_,pt⟩
     exact (one U t x (commute P U t pu pt) ux) ▸ pt
   have readValue {P x} (pB : M.mem P B) (pf : Finite_d I ω P) (pr : M.MemberSubset P ρ) :
       (∃ U, Rd_entry_d P U q ∧ Rd_entry_d U x j) ↔ Val P x := by
     refine ⟨fun ⟨U,pu,ux⟩ => ((value P x).mp (get pu ux)).2,fun vx => ?_⟩
-    have pn := name_mem pB pf pr vx
-    obtain_dep ⟨U,_,pu⟩ := classes.function.2.1 P pn
+    haveₛ pn := name_mem via []
+    chaseₛ [classes.function] at P as ⟨U,_,pu⟩
     exact ⟨U,pu,commute P U x pu ((value P x).mpr ⟨pn,vx⟩)⟩
   refine ⟨v,N,E,q,X,c',S',j,⟨hv,codes,decide,names,equality,eqv,classes,model,edges,
     ⟨⟨fn0_function_l k fj,fun _ _ _ ux vx => inj ux vx⟩,onto'⟩,
@@ -200,12 +200,12 @@ theoremₛ Ra_c1_d.master_quotient_l (Z) {ω A α c C R ρ p β B Q d S H Y D j 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨T,γ,L,seed,og,ord,hull⟩ := core.hull
-  obtain_dep ⟨v,N,E,q,X,e,V,f,quot,_⟩ := h.support_quotient_l Z hw oa hC hs hρ og ord seed hull
+  obtain_dep ⟨v,N,E,q,X,e,V,f,quot,_⟩ := fillₛ h.support_quotient_l via []
   obtain_dep ⟨F,iso,_,mark⟩ := core.collapse
   obtain_dep ⟨e',W,_,_,hs',_,_⟩ := core.embedding
   let ff := quot.values
   let fg := iso.bijection_l k
-  obtainₛ g, fn, spec := ⟪F ∘ f⟫ via ff.1.1, fg.1.1
+  obtainₛ g, fn, spec := ⟪F ∘ f⟫
   have bij : M.IsSetBijectionFromTo I g X Y := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · chaseₛ
@@ -218,8 +218,8 @@ theoremₛ Ra_c1_d.master_quotient_l (Z) {ω A α c C R ρ p β B Q d S H Y D j 
   have eq : x = t ↔ y = z := ⟨fun e => fg.1.1.1.2 t y z (e ▸ xy) tz,fun e => fg.1.2 x t z (e ▸ xy) tz⟩
   have pred : M.mem x A ↔ M.mem y D := ⟨fun hx => (mark y).mpr ⟨x,hx,xy⟩,fun hy => by
     chaseₛ⟩
-  have hy := fg.1.1.output_mem_of_pairMember xy
-  have hz := fg.1.1.output_mem_of_pairMember tz
+  chaseₛ as hy : M.mem y Y
+  chaseₛ as hz : M.mem z Y
   exact (quot.atoms ux vt).trans ((or_congr (iso.member x t y z xy tz) (and_congr eq pred)).trans
     (((hs'.2.2 y z).trans ((and_iff_right hy).trans (and_iff_right hz))).symm))
 

@@ -27,7 +27,7 @@ theoremₛ Ra_acceptable_d.congr_l (Z : M.Models ZF) {A B a C}
     (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (h : Ra_acceptable_d (ZF.modelsKP Z) A a)
     (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x B)) : Ra_acceptable_d (ZF.modelsKP Z) B a := by
   let K := ZF.models_kpi_l Z
-  have hC' := ja_value_congr_l K oa hC same
+  haveₛ hC' := ja_value_congr_l via []
   intro β hb X Y hX hY
   have xC := ja_value_mono_l K (oa.transitive β hb) hX hC'
   have yC y (hy : M.mem y Y) := (ja_value_equation_l K hC' y).mpr ⟨β,hb,X,hX,Y,hY,hy⟩
@@ -52,21 +52,21 @@ theoremₛ ja_restrict_injection_l (Z) {P a X f D E B}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_pair_box_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x D E) ⟪⌜ra_pair_box_m⌝ₚ(x, D, E)⟫
     delta0 := by
       rw [Definitional.ClosedFormula.erase_of_open]
       exact .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => E), fun _ => E⟩
+  let ρ := envₛ[B, E]
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_pair_box_d p B E := by
     simp only [φ, schema_read, ra_pair_box_sat_l Z.1]; rfl
-  obtain_dep ⟨g, hg, read⟩ := ja_separation_l Z oa h hf φ ρ (Fin.cases hb (fun _ => he))
+  obtain_dep ⟨g, hg, read⟩ := ja_separation_l Z oa h hf φ ρ (by rowₛ)
   have entry s t : Rd_entry_d s t g ↔ M.mem s B ∧ M.mem t E ∧ Rd_entry_d s t f := by
     constructor
     · rintro ⟨p, tag, pg⟩
       have ⟨pf, box⟩ := (read p).mp pg
       obtain_dep ⟨s', hs, t', ht, code⟩ := (sat p).mp box
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag code
-      exact ⟨hs, ht, p, tag, pf⟩
+      balance via []
     · rintro ⟨hs, ht, p, tag, pf⟩
       exact ⟨p, tag, (read p).mpr ⟨pf, (sat p).mpr ⟨s, hs, t, ht, tag⟩⟩⟩
   have total s (hs : M.mem s B) : ∃ t, M.mem t E ∧ Rd_entry_d s t g := by
@@ -97,14 +97,13 @@ theoremₛ ra_acceptable_initial_subset_l (Z) {P a X κ τ T B C}
     obtain_dep ⟨γ, gb, X', hX', Y', hY', cy⟩ := (ja_value_equation_l K hu C).mp cU
     exact least γ ((read γ).mpr ⟨oa.transitive β hβ γ gb, X', Y', hX', hY', cy⟩) gb
   have impossible (le : M.MemberSubset τ β) : False := by
-    have tu := ja_value_mono_l K le ht hu
+    haveₛ tu := ja_value_mono_l via []
     have κU := tu κ kt
     have κV := (ja_step_spec_l K hv).2.1 κ κU
     obtain_dep ⟨f, hfv, inj⟩ := acc β hβ U V hu hv κ κV oκ ⟨C, cV, new, sub⟩
     have hfx := (ja_value_equation_l K h f).mpr ⟨β, hβ, U, hu, V, hv, hfv⟩
     have κX := ja_value_mono_l K (oa.transitive τ ta) ht h κ kt
-    obtain_dep ⟨f', fX, fi⟩ := ja_restrict_injection_l Z oa h hfx bX κX inj fun x hx => tu x (bT x hx)
-    balance [large]
+    balance [large] via [ja_restrict_injection_l Z oa h hfx bX κX inj fun x hx => tu x (bT x hx)]
   rcases oa.compare_eq_l Z.1 hβ ta with rfl | bt | tb
   · exact (impossible (fun _ h => h)).elim
   · exact (ja_value_equation_l K ht C).mpr ⟨β, bt, U, hu, V, hv, cV⟩
@@ -128,7 +127,7 @@ theoremₛ ra_acceptable_power_l (Z) {P a X κ τ}
   have tx := ja_value_mem_l K ta ht h
   have κX := ja_value_ordinals_l K oa h κ (oa.transitive τ ta κ kt)
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.subset .newest (.bound 1)
+    code := closedₛ set! (x y) ⟪x ⊆ y⟫
     delta0 := by rw [Definitional.ClosedFormula.erase_of_open]; exact .atom .. }
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have sat C : φ.toUnarySchema.denote ρ C ↔ M.MemberSubset C κ := by
@@ -162,6 +161,6 @@ theoremₛ Ra_liminf_d.acceptable_l (Z) {θ F δ Y P}
   have hx' := ja_value_congr_l K (lim.1.mem hb) hx (fun t ht => same t (xc t ht))
   have tr := ja_step_trans_l K (ja_value_trans_l K hx) hv
   have hv' := ja_step_congr_l K hv (fun x hx t ht => same t (vc t (tr x hx t ht)))
-  exact rows i hi p v ip code β (o.transitive γ bound β bg) X V hx' hv'
+  balance [rows, o.transitive]
 
 end YesMetaZFC.SetTheory.InnerModel

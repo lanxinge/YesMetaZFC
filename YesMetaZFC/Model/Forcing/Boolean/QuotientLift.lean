@@ -32,28 +32,28 @@ theoremₛ Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q}
     intro a
     cases a with
     | free _ => exact name.1
-    | bound i => exact Fin.cases nt₀ (Fin.cases hσ (Fin.cases nv (fun _ => name.1))) i
+    | bound i => revert i; rowₛ [name.1]
   have pushed : ∀ a : Term 5, Name_d M Q (a.eval (ρ.push t)) := by
     intro a
     cases a with
     | free i => exact names (.free i)
     | bound i => exact Fin.cases nt (fun i => names (.bound i)) i
   have all := (forces_all_l hZF.1 _ ρ q).mp dense t nt
-  have xx := check_rel_force_l O hZF hc relation check check₀ hq bound
+  haveₛ xx := check_rel_force_l via []
   have ex := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ pushed).1
     (forces_regular_l O hZF _ _ pushed) hq.1 hq.2.1 all (by
       rw [forces_conj_l,forces_mem_l hZF.1,force_rel_at_l M hZF.1]
-      exact ⟨member,xx⟩)
+      balance via [])
   obtain_dep ⟨r,hr,s,ns,body⟩ := forces_exists_dense_l hZF.1 ex q (below_refl_l O hq.1 hq.2.1)
   have parts : Mem_force_d M Q T w r s τ ∧ Rel_force_d M Q T w ν r s t ∧ Mem_force_d M Q T w r s σ := by
     simpa only [forces_conj_l,forces_mem_l hZF.1,force_rel_at_l M hZF.1] using! body
   obtain_dep ⟨v,a,b,hv,ab,vb,eq⟩ := parts.1.2 r (below_refl_l O hr.1 hr.2.1)
   obtain_dep ⟨hb,y,_,hy,yz,checkY,_,_⟩ := (name.2 a b).mp ab
   have na := check_name_l M (check_range_l M hZF) hc checkY
-  let η : Env M 3 := ⟨Fin.cases ν (Fin.cases t (fun _ => σ)),fun _ => ν⟩
+  let η := envₛ[ν, t, σ]
   let φ : UnarySchema 3 := {
-    code := closedₛ .conj (rel_at_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)) }
-  have named : ∀ i, Name_d M Q (η.bound i) := Fin.cases nv (Fin.cases nt (fun _ => hσ))
+    code := closedₛ set! (x y z u) ⟪⌜rel_at_m⌝ₚ(x, z, y) ∧ x ∈ u⟫ }
+  have named : ∀ i, Name_d M Q (η.bound i) := by rowₛ
   have body' : Forces_d M Q T w φ.code.erase (η.push s) r := by
     simp only [schema_read, φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1]
     exact parts.2
@@ -61,13 +61,13 @@ theoremₛ Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q}
     intro a
     cases a with
     | free _ => exact nv
-    | bound i => exact Fin.cases ns named i)).1 r v hr.1 hv body'
+    | bound i => revert i; rowₛ)).1 r v hr.1 hv body'
   have transferred := (forces_name_congr_l O hZF φ η named ns na hv.1 hv.2.1 eq).mp lowered
   have final : Rel_force_d M Q T w ν v a t ∧ Mem_force_d M Q T w v a σ := by
     simpa only [schema_read, φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! transferred
   have vq := below_trans_l O hq.1 hv hr
   exact_pack ⟨v,y,a,vq,hy,yz,checkY,by balance [mem_force_entry_l, hv.1] ,
-    check_rel_reflect_l O hZF hc relation checkY check (below_trans_l O hc vq hq) final.1,final.2⟩
+    (fillₛ check_rel_reflect_l via [below_trans_l O hc vq hq, final.1]),final.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_QuotientDensity
@@ -84,7 +84,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-noncomputable def Qhit_d (Q T w c A J L V σ b : M.Domain) : Prop := ∃ q a y x t,
+noncomputable defₛ Qhit_d (Q T w c A J L V σ b : M.Domain) : Prop := ∃ q a y x t,
   Below_d M Q T w q c ∧ M.mem a A ∧ M.mem q a ∧
   (∀ U, Ropen_d Q T w U → M.mem q U → M.MemberSubset a U) ∧
   Entry_d M a y J ∧ M.mem x L ∧ Entry_d M b y V ∧ Entry_d M b x V ∧
@@ -92,7 +92,7 @@ noncomputable def Qhit_d (Q T w c A J L V σ b : M.Domain) : Prop := ∃ q a y x
 
 include hZF
 
-theoremₛ qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T w c A J L V σ) := by
+theoremₛ qhit_defined_l (Q T w c A J L V σ) : Defined_d M (Qhit_d Q T w c A J L V σ) := by
   let ρ : Env M 9 := ⟨fun i => [Q,T,w,c,A,J,L,V,σ].get i,fun _ => Q⟩
   let φ : UnarySchema 9 := { code := closedₛ set[10] ⟪ ∃ q, ∃ a, ∃ y, ∃ x, ∃ t,
     ⌜below_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,q,⌜(.bound 4 : Term 10)⌝ₛ) ∧
@@ -132,7 +132,7 @@ theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
     intro no
     exact nz (hZF.1.eq_of_same_members a e (fun r => ⟨fun hr => (no ⟨r,hr⟩).elim,fun hr => (empty r hr).elim⟩))
   intro Y hY
-  obtain_dep ⟨b,hb,Yb⟩ := fn.2.2 Y hY.1
+  chaseₛ [fn, hY.1] at Y as ⟨b,hb,Yb⟩
   have Yadj := adj Y b Yb
   have nz := Yadj.positive_l I small target hom.zero hY.2.1
   have by' := (Yadj.2.2 a y ay).mp (target.order.trans Y X y hY.1 hX
@@ -141,7 +141,7 @@ theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
   obtain_dep ⟨r,rb⟩ := nonempty nz
   obtain_dep ⟨s,sq,sb⟩ := ropen_condition_refine_l hZF O hq.1 hq.2.1 minimal (regular b hb) sub rb
   obtain_dep ⟨v,checkY,_,_⟩ := zf_check_l M hZF hc Y
-  have sc := below_trans_l O hc sq hq
+  haveₛ sc := below_trans_l via []
   have member := (name.force_l hZF O hc fn regular Yb checkY sc).mpr ⟨hY.2.1,sb⟩
   have named : ∀ v : Term 4, Name_d M Q (v.eval (stage_env_l M τ ν σ t)) := by
     intro v
@@ -154,14 +154,14 @@ theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
   obtain_dep ⟨r,Z,tZ,rs,hZ,Zz,checkZ,memberZ,ZY,hitZ⟩ := name.dense_witness_l hZF O hc relation hσ checkY check
     (target.order.trans Y X x hY.1 hX hx hY.2.2 Xx) sc member lower
   have rc := below_trans_l O hc rs sc
-  obtain_dep ⟨bZ,hbZ,Zb⟩ := fn.2.2 Z hZ
+  chaseₛ [fn] at Z as ⟨bZ,hbZ,Zb⟩
   have rbZ := ((name.force_l hZF O hc fn regular Zb checkZ rc).mp memberZ).2
   obtain_dep ⟨a',reg,ra,minimal'⟩ := ropen_condition_l hZF O rs.1 rs.2.1
   have sub' := minimal' bZ (regular bZ hbZ) rbZ
   have ha'K := (family a').mpr reg
   have ha' := (interval.carrier a').mpr ⟨ha'K,(order a' u).mpr ⟨ha'K,interval.bound,
     fun r hr => ((order bZ u).mp ((interval.carrier bZ).mp hbZ).2).2.2 r (sub' r hr)⟩⟩
-  obtain_dep ⟨v',hv',av⟩ := hom.function.2.2 a' ha'
+  chaseₛ [hom.function] at a' as ⟨v',hv',av⟩
   obtain_dep ⟨m,meet⟩ := small.meet bZ a' hbZ ha'
   have global := (interval.meet_l I source hbZ ha').mp meet
   have values := ropen_meet_values_l hZF family order source ((interval.carrier bZ).mp hbZ).1 ha'K global

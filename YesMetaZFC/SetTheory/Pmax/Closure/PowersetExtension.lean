@@ -14,14 +14,14 @@ variable {M : Structure.{u}}
 private noncomputable def cl_recovery_slot_m {d} (i : Fin 18) : Term (d+18) :=
   .bound ⟨i.val,by omega⟩
 
-private noncomputable def cl_recovery_m {d} (H ω z Ω A NS p : Term d) : Formula 1 d :=
+private noncomputable defₛ cl_recovery_m {d} (H ω z Ω A NS p : Term d) : Formula 1 d :=
   let v : Fin 18 → Term (d+1+18) := cl_recovery_slot_m
   let lift := fun (t : Term d) => rt_lift_m 18 t.weaken
   .existsMem H <| rt_bexists_m 18 H.weaken <|
     .conj (rt_tuple0_m v (rt_lift_m 18 .newest))
       (cl_record0_m (lift ω) (lift z) (lift Ω) (lift A) (lift p) (Fin.lastCases (lift NS) v))
 
-private theoremₛ cl_recovery_delta_l {d} (H ω z Ω A NS p : Term d) : (cl_recovery_m H ω z Ω A NS p).IsDelta0 :=
+private theoremₛ cl_recovery_delta_l .. (H ω z Ω A NS p) : (cl_recovery_m H ω z Ω A NS p).IsDelta0 :=
   .existsMem _ (rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (cl_record0_delta_l ..)))
 
 private theoremₛ cl_recovery_sat_l (Z : M.Models ZF) .. (ρ : Env M d)
@@ -69,7 +69,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
     (pow : M.IsPowerSetOf P Ω) (seed : Tc_d P S) (layer : H_d I μ H) (ns : Ns_ideal_d Ω NS)
     (bL : La_d S B) (aΩ : M.MemberSubset A Ω) :
     ∃ G, La_d S G ∧ ∀ p, M.mem p G ↔ M.mem p B ∧ Cl_end_certificate_d Z ω Ω z p μ A NS := by
-  obtain_dep ⟨hL,nL⟩ := cl_lpowerset_archive_l Z hw hΩ hμ pow seed layer ns
+  obtain_dep ⟨hL,nL⟩ := fillₛ cl_lpowerset_archive_l via []
   let K₀ := ZF.models_kpi_l Z
   let N := la_model_l S K₀
   let W := la_model_zf_l S Z seed.1
@@ -83,7 +83,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
   let b : N.Domain := ⟨B,bL⟩
   let ρ : Env N 6 := ⟨fun i => [⟨H,hL⟩,⟨ω,la_ordinal_l S K₀ seed.1 (hw.isOrdinal K)⟩,
     ⟨z,la_ordinal_l S K₀ seed.1 oz⟩,⟨Ω,la_ordinal_l S K₀ seed.1 hΩ.1⟩,⟨A,aL⟩,⟨NS,nL⟩].get i,fun _ => b⟩
-  let p : Formula 1 7 := cl_recovery_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+  let p : Formula 1 7 := set! (x y z u v w a) ⟪⌜cl_recovery_m⌝ₚ(y, z, u, v, w, a, x)⟫
   have closed : p.FreeClosed := by
     refine ⟨⟨rfl,rfl⟩,rt_bexists_closed_l _ _ rfl ?_⟩
     refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,
@@ -108,7 +108,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
     exact ⟨(full b _).mpr ⟨r,rb,rfl⟩,(cut r).mp cert⟩
   · rintro ⟨xb,cert⟩
     obtain ⟨r,rb,rfl⟩ := (full b x).mp xb
-    exact (full G _).mpr ⟨r,(read r).mpr ⟨rb,(cut r).mpr cert⟩,rfl⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_GenericFilterDefinable
@@ -152,9 +152,9 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
   obtainₛ i, idw := ⟪idₛ(j w)⟫ using I
   have wΩ := (hΩ.2 (j w) (hw.isOrdinal K)).mpr ⟨i,idw.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
-  have wC := ZF.h_ordinal_l I ZE lim hc wΩ
+  haveₛ wC := ZF.h_ordinal_l via []
   obtainₛ D, prod := ⟪(j w) × (j w)⟫ using I
-  have dC := ZF.h_product_limit_l ZE hw lim wΩ hc wC wC prod
+  haveₛ dC := ZF.h_product_limit_l via [wΩ, hc, prod]
   have eB : Baire_d I (j w) (j b) := ⟨hw,fun x => by
     constructor
     · intro hx
@@ -169,7 +169,7 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
   obtainₛ f, idω := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP Z))
   have shape := (rf_seed0_iff_l (ZF.modelsKP Z) (baire.1.transitive (ZF.modelsKP Z))
     (fun x hx => fn0_of_function_l (ZF.modelsKP Z) ((baire.2 x).mp hx)) ⟨f,(baire.2 f).mpr idω.1.1⟩).mpr tc
-  let ρ : Env LR 3 := ⟨Fin.cases w (Fin.cases b (fun _ => t)),fun _ => w⟩
+  let ρ := envₛ[w, b, t]
   have shapeV : Rf_seed0_d (e w) (e b) (e t) := (show e w = ω from ew).symm ▸ shape
   have inside := (delta0_image_l e ei full (rf_seed0_delta_l ..) ρ).mpr
     ((rf_seed0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr shapeV)
@@ -183,7 +183,7 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
 theoremₛ cl_lpowerset_ground_l ..
     (ji jf ew baire tc hw hΩ hμ old seed layer hL) :
     (∃ b : (LR).Domain, b.val = B₀ ∧ Baire_d I (j w) (j b)) ∧ (∀ a : (LR).Domain, La_d S (j a)) := by
-  obtain_dep ⟨b,t,eb,reals,et,tE⟩ := cl_lpowerset_ground_seed_l Z ZE ji jf ew baire tc hw hΩ hμ old seed layer hL
+  obtain_dep ⟨b,t,eb,reals,et,tE⟩ := fillₛ cl_lpowerset_ground_seed_l via []
   refine ⟨⟨b,eb,reals⟩,?_⟩
   let e : (LR).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -239,9 +239,9 @@ theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
           E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) f P μ ∧
           (∀ x, E.mem x X ↔ ∃ p, G p ∧ j p = x) ∧ (∀ x, La_d S x) := by
   obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,canonical⟩ :=
-    co_pmax_canonical_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_canonical_lr_l via [])
   obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ord',_,hcExt⟩ :=
-    co_pmax_extension_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    (fillₛ co_pmax_extension_lr_l via [])
   have eqw : w' = w := Subtype.ext (ew'.trans ew.symm)
   have eqk : k' = k := Subtype.ext (ek'.trans ek.symm)
   have eqz : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
@@ -257,19 +257,19 @@ theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
     ((gval_check_map_l ord.order W gen gb j' check a (j' a)).mpr rfl) |>.symm
   subst j'
   obtain_dep ⟨S,seed⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP ZE)) ZE P
-  obtain_dep ⟨hL,_⟩ := cl_lpowerset_archive_l ZE ωE hκE hμ pow seed layer ns
+  obtain_dep ⟨hL,_⟩ := fillₛ cl_lpowerset_archive_l via []
   obtain_dep ⟨reals,ground⟩ := cl_lpowerset_ground_l Z ZE ji jf ew baire tc ωE hκE hμ
     (fun x hx => ((hc x).mp hx).imp fun _ h => h.1) seed layer hL
   have oz : E.IsOrdinal (j z₀) := Structure.IsOrdinal.of_no_members fun y hy => by
     obtain ⟨a,ha,rfl⟩ := (jf z₀ y).mp hy
     exact zero a.val (ez ▸ ha)
-  obtain_dep ⟨X,xL,read⟩ := cl_lpowerset_filter_l ZE ωE hκE hμ oz pow seed layer ns (ground B) aΩ
+  obtain_dep ⟨X,xL,read⟩ := fillₛ cl_lpowerset_filter_l via [ground B]
   have imageG x : E.mem x X ↔ ∃ p, G p ∧ j p = x := by
     constructor
-    · chaseₛ
+    · balance via []
     · rintro ⟨p,gp,rfl⟩
       have pB := (gen.proper p gp).1
-      exact (read (j p)).mpr ⟨(image_member_l j ji jf).mpr pB,(cert p pB).mp gp⟩
+      balance [read]
   have hits p : G p ↔ E.mem (j p) X :=
     ⟨fun hp => (imageG _).mpr ⟨p,hp,rfl⟩,fun hp => by
       obtain_dep ⟨q,gq,eq⟩ := (imageG _).mp hp

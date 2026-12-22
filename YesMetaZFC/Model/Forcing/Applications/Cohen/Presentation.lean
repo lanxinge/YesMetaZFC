@@ -26,11 +26,11 @@ set_predicate Cohen_spec_d / cohen_m (κ Q D) in M using I :=
 /-- 原 ZF 已足以构造全部 Cohen 条件与序关系，选择公理仅用于其 CCC 结论。 -/
 theoremₛ cohen_spec_exists_l (hZF : M.Models ZF) (κ : M.Domain) :
     ∃ Q D, Cohen_spec_d I κ Q D := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain_dep ⟨o, ho, _⟩ := hω.1.1
   letₛ Y := ⟪{o, (succₛ(o) as l)}⟫
-  obtainₛ X, hX := ⟪κ × ω⟫ using I
-  obtain_dep ⟨Q, hQ⟩ := ZF.fn_set_l I hZF ω X Y
+  letₛ X := ⟪κ × ω⟫ using I
+  obtainₛ Q from ZF.fn_set_l I hZF ω X Y
   obtain_dep ⟨D, hD, _, hGraph⟩ := subset_order_l M hZF Q
   exact_pack ⟨Q, D, ω, o, l, Y, X, hω, ho, hl, hY, hX, hQ, hGraph, hD⟩
 

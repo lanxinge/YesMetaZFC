@@ -32,7 +32,7 @@ theoremₛ gh_sg_rel_l (X Y : (B).model.Domain) (p : (B).model.Domain → (B).mo
     obtain_dep ⟨u, ux, v, vy, uv⟩ := (d a).mp ad
     obtain ⟨rfl,rfl⟩ := (B).pair_l.injective uv ha
     obtain ⟨rfl,rfl⟩ := (B).pair_l.injective eq ha
-    exact ⟨ux,vy,st⟩
+    balance via []
   · rintro ⟨hx,hy,hp⟩
     obtain_dep ⟨a,ab⟩ := (B).pair_l.total x y
     exact ⟨a,ab,(h a).mpr ⟨(d a).mpr ⟨x,hx,y,hy,ab⟩,x,y,ab,hp⟩⟩
@@ -74,7 +74,7 @@ theoremₛ gh_sg_bij_l ..
   obtain_dep ⟨f,ff,E⟩ := gh_sg_inj_l hw e inj
   refine ⟨f,⟨ff,?_⟩,E⟩
   intro y hy
-  obtain_dep ⟨a,ha⟩ := onto ⟨y,hy⟩
+  obtainₛ a from onto ⟨y,hy⟩
   exact ⟨a.val,a.property,(E a.val y).mpr ⟨a,rfl,congrArg Subtype.val ha⟩⟩
 
 theoremₛ gh_sg_encode_l (M : SetTheory.Structure.{v})
@@ -82,21 +82,21 @@ theoremₛ gh_sg_encode_l (M : SetTheory.Structure.{v})
     ∃ N : (B).world_m, ∃ e : M.Domain → N.native_l.Domain,
       Function.Injective e ∧ Function.Surjective e ∧
       (∀ x y, M.mem x y ↔ N.native_l.mem (e x) (e y)) ∧ (B).model.MemberSubset N.carrier w := by
-  obtain_dep ⟨f, hf⟩ := count
-  obtain_dep ⟨n, hn⟩ := Classical.axiomOfChoice hf
+  obtainₛ f from count
+  obtainₛ n from Classical.axiomOfChoice hf
   let K := ZF.modelsKP (B).zf
-  obtain_dep ⟨t, ht⟩ := Classical.axiomOfChoice (num_exists_l K)
+  obtainₛ t from Classical.axiomOfChoice (num_exists_l K)
   let e (x : M.Domain) := t (n x)
   have ei : Function.Injective e := by
     intro a b eq
     have h : Num_d (n b) (e a) := eq.symm ▸ ht (n b)
     exact (hn a).symm.trans ((congrArg f (num_injective_l K (ht (n a)) h)).trans (hn b))
-  obtain_dep ⟨X, hX⟩ := SG_set.separation w (fun a => ∃ x, e x = a)
+  obtainₛ X from SG_set.separation w (fun a => ∃ x, e x = a)
   have read a : (B).model.mem a X ↔ ∃ x, e x = a :=
     (hX a).trans ⟨And.right,fun ⟨x,hx⟩ => ⟨hx ▸ num_mem_l (B).zf.1 hw (ht (n x)),x,hx⟩⟩
   obtain_dep ⟨R, rel, hr⟩ := gh_sg_rel_l hw X X
     (fun a b => ∃ x y, e x = a ∧ e y = b ∧ M.mem x y)
-  obtain_dep ⟨c, hc⟩ := (B).pair_l.total X R
+  obtainₛ c from (B).pair_l.total X R
   obtain ⟨x⟩ := M.nonempty
   let N : (B).world_m := ⟨c,X,R,hc,⟨e x,(read _).mpr ⟨x,rfl⟩⟩,rel,fun a b h =>
     ⟨((hr a b).mp h).1,((hr a b).mp h).2.1⟩⟩

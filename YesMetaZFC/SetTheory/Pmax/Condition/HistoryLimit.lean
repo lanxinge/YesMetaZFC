@@ -34,7 +34,7 @@ theoremₛ co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P}
       (∀ i k f, M.mem k α → (It_map_d G' i k f ↔ It_map_d G i k f)) ∧
       (∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P)) ∧ Rd_entry_d α d Q' := by
   have branch := co_linear_full_l Z.1 diag.order linear
-  obtain_dep ⟨β,T',Q',G',e,hβ,next,ord,models,maps⟩ := it_limit_diagram_l Z hw diag lim branch cone
+  obtain_dep ⟨β,T',Q',G',e,hβ,next,ord,models,maps⟩ := fillₛ it_limit_diagram_l via []
   have no := KP.mem_irrefl_d kp α
   have split i (iβ : M.mem i β) : M.mem i α ∨ i = α :=
     ((hβ i).mp iβ).imp id (Z.1.eq_of_same_members i α)
@@ -60,18 +60,18 @@ theoremₛ co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P}
     intro i a B R hi il ia sa x xB
     rcases split i hi with iα | eq
     · obtain_dep ⟨k,ki,f,u,kf,ux⟩ := limits i a B R iα il (mOld i a iα ia) sa x xB
-      exact_pack ⟨k,ki,f,u,(old k i f iα).mpr kf,ux⟩
+      balance via []
     · subst i
       have ad := ((models α a).mp ia).elim (fun h => (no ((diag.model_domain α).mpr ⟨a,h⟩)).elim) And.right
       subst a
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sa cone.model
       obtain_dep ⟨k,f,u,kf,ux⟩ := cone.cover x xB
-      chaseₛ [cone.domain, tip]
+      balance via [cone.domain, tip]
   refine_pack ⟨β,T',Q',G',hβ,next,?_,newSteps,newLimits,models,old,tip,(models α d).mpr (.inr ⟨rfl,rfl⟩)⟩
   intro i k kβ ik
   rcases split k kβ with kα | eq
-  · exact (ord i k).mpr (.inl (linear i k kα ik))
-  · exact (ord i k).mpr (.inr ⟨eq,.inr (eq ▸ ik)⟩)
+  · balance [ord]
+  · balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 
@@ -106,7 +106,7 @@ theoremₛ co_history_limit_l {ω Ω α T Q G z c₀ D₀ R₀ κ₀ J₀ H}
   obtain_dep ⟨e,ident,read⟩ := smap_identity_l I Z (X := C) (c := c) hw
   obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model model ident
     (fun y hy => ⟨y,hy,(read y y).mpr ⟨hy,rfl⟩⟩)
-  obtain_dep ⟨γ,T₀,Q₀,G₀,hγ,raw,lin,hs,hl,modelRows,_,_,ac⟩ := co_history_add_limit_l Z hw lim diag linear steps limits cone
+  obtain_dep ⟨γ,T₀,Q₀,G₀,hγ,raw,lin,hs,hl,modelRows,_,_,ac⟩ := fillₛ co_history_add_limit_l via [steps, cone]
   have bounded i (iγ : M.mem i γ) : i = Ω ∨ M.mem i Ω := by
     rcases ((hγ i).mp iγ).imp id (Z.1.eq_of_same_members i α) with iα | eq
     · exact .inr (αΩ.elim (fun eq => eq ▸ iα) (fun lt => oΩ.transitive α lt i iα))
@@ -116,11 +116,11 @@ theoremₛ co_history_limit_l {ω Ω α T Q G z c₀ D₀ R₀ κ₀ J₀ H}
   obtain_dep ⟨u,zu⟩ := (cone.domain z).mp ((diag.model_domain z).mpr ⟨c₀,zc⟩)
   have ext : Rf_ext_d I D₀ R₀ := fun x hx y hy agree => congrArg Subtype.val
     ((smem_ext_l I root.1 root.2 tr₀ Z.1).eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun v => agree v.val v.property))
-  have wext : Wc_ext_d C V := (cone.elementary z u c₀ D₀ R₀ zu zc root.1).extensional_l Z hw root.1 model ext
+  have wext : Wc_ext_d C V := (fillₛ cone.elementary .. zu zc root.1).extensional_l Z hw root.1 model ext
   obtain_dep ⟨Y,h,k,d,S,trY,_,bij,smem,collapse,_,_,_⟩ :=
     wc_smaps_l Z hw model (co_internal_wf_l Z model wf) wext
   obtain_dep ⟨P',_,target,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model smem.1 collapse bij.2
-  obtain_dep ⟨β,T',Q',G',hβ,next,ln,ss,ll,mrows,arrows,tip,ad⟩ := co_history_add_limit_l Z hw lim diag linear steps limits target
+  obtain_dep ⟨β,T',Q',G',hβ,next,ln,ss,ll,mrows,arrows,tip,ad⟩ := fillₛ co_history_add_limit_l via [steps, target]
   exact_pack ⟨β,T',Q',G',d,Y,S,P',hβ,next,ln,ss,ll,mrows,arrows,tip,ad,trY,smem,target,
     fun hc count => target.countable_l CM hw diag branch.subset hc count⟩
 

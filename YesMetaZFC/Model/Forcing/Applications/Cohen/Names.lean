@@ -53,17 +53,15 @@ theoremₛ cohen_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Ext
   have hc p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (cohen_m (.bound 2) .newest (.bound 1)) (cohen_m_freeClosed _ _ _ rfl rfl rfl)
     (⟨Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Surface.sp_cons (κ.eval ρ) (Fin.elim0))), fun _ => B.eval ρ⟩ : Env M 3)
-    (cohen_env_l (κ.eval ρ) (A.eval ρ) (T.eval ρ))
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
+    (cohen_env_l (κ.eval ρ) (A.eval ρ) (T.eval ρ)) (by rowₛ) p
   have hp p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (preord_m .newest (.bound 1)) (preord_m_freeClosed _ _ rfl rfl)
     (⟨Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Fin.elim0)), fun _ => B.eval ρ⟩ : Env M 2)
-    (ord_env_l M (A.eval ρ) (T.eval ρ)) (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p
+    (ord_env_l M (A.eval ρ) (T.eval ρ)) (by rowₛ) p
   have ht p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (top_m (.bound 1) (.bound 2) .newest) (top_m_freeClosed _ _ _ rfl rfl rfl)
     (⟨Surface.sp_cons (t.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Fin.elim0))), fun _ => B.eval ρ⟩ : Env M 3)
-    (top_env_l (A.eval ρ) (T.eval ρ) (t.eval ρ))
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
+    (top_env_l (A.eval ρ) (T.eval ρ) (t.eval ρ)) (by rowₛ) p
   simp only [hc, hp, ht]
   refine ⟨fun h => ⟨h.1, ?_, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩, fun h => ?_⟩
   · intro s hs
@@ -95,10 +93,10 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     ∃ A T t, Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A T t ∧
       ∀ A' T' t', Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t' →
         A' = A ∧ T' = T ∧ t' = t := by
-  let π : Formula 1 2 := preord_m .newest (.bound 1)
+  let π := set! (A T) ⟪⌜preord_m⌝ₚ(A, T)⟫
   have hπ : π.FreeClosed := preord_m_freeClosed _ _ rfl rfl
   let j : Fin 2 → Term 3 := fun i => .bound i.castSucc
-  let τ : Formula 1 3 := top_m (.bound 1) (.bound 2) .newest
+  let τ := set! (x y z) ⟪⌜top_m⌝ₚ(y, z, x)⟫
   have hτ : τ.FreeClosed := top_m_freeClosed _ _ _ rfl rfl rfl
   let k : Fin 3 → Term 4 := fun i => .bound i.castSucc
   have hτk : (τ.bind k).FreeClosed :=
@@ -138,8 +136,8 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     intro D D' hD hD'
     change ∃ Q, χ.denote (η.push D) Q at hD
     change ∃ Q, χ.denote (η.push D') Q at hD'
-    obtain_dep ⟨Q, hQ⟩ := hD
-    obtain_dep ⟨Q', hQ'⟩ := hD'
+    obtainₛ Q from hD
+    obtainₛ Q' from hD'
     exact (cohen_spec_unique_l _ hN.1 (spec N hN (η.push D) Q hQ) (spec N hN (η.push D') Q' hQ')).2
   have uniqA (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 2) : Formula.satisfies η (unique_m χ) := by
     exact (unique_sat_l hN.1 χ η).mpr (fun Q Q' hQ hQ' =>
@@ -149,12 +147,12 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     (fun p hp hz => forces_zf_valid_l O hZF _
       (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) valid ρ (fun _ => hκ) hp hz)
     (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l ψ) uniqT ρ (fun _ => hκ) hp hz)
-  obtain_dep ⟨A, hA, hAN, hf, hUA⟩ := unique_maximum_l O hZF χ (ρ.push T) (Fin.cases hT (fun _ => hκ)) ht
-    (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l χ) uniqA (ρ.push T) (Fin.cases hT (fun _ => hκ)) hp hz)
+  obtain_dep ⟨A, hA, hAN, hf, hUA⟩ := unique_maximum_l O hZF χ (ρ.push T) (by rowₛ) ht
+    (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l χ) uniqA (ρ.push T) (by rowₛ) hp hz)
   have hpre p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z π (ord_env_l M A T) p := by
     have h := (forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp (hf p hp hz)).2 |>.1
     have h := (forces_bind_l hZF.1 π j _ p).mp h
-    exact (forces_env_l hZF.1 π hπ _ (ord_env_l M A T) (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p).mp h
+    exact (forces_env_l hZF.1 π hπ _ (ord_env_l M A T) (by rowₛ) p).mp h
   -- 在已经确定的 Cohen 偏序上，顶条件也由其语义规格唯一确定。
   let μ : Formula 1 3 := .imp (cohen_m (.bound 2) .newest (.bound 1)) (unique_m θ)
   have hμ : μ.FreeClosed := by
@@ -183,8 +181,7 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     (fun p hp hz => ((forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp (hf p hp hz)).2).2) hUn
   have htop p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z τ (top_env_l A T t) p := by
     have h := (forces_bind_l hZF.1 τ k _ p).mp (htop' p hp hz)
-    exact (forces_env_l hZF.1 τ hτ _ (top_env_l A T t)
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p).mp h
+    exact (forces_env_l hZF.1 τ hτ _ (top_env_l A T t) (by rowₛ) p).mp h
   refine ⟨A, T, t, ⟨⟨hA, hT, ht⟩, fun s hs => hs.elim (fun he => he.symm ▸ hAN)
     (fun hs => hs.elim (fun he => he.symm ▸ hTN) (fun he => he.symm ▸ htN)),
     fun p hp hz => ((forces_conj_l _ _ _ p).mp (hf p hp hz)).1, hpre, htop⟩, ?_⟩
@@ -199,8 +196,7 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
       (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t')
       p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z θ.code.erase (((ρ.push T').push A').push t') p := by
     apply (forces_bind_l hZF.1 τ k _ p).mpr
-    exact (forces_env_l hZF.1 τ hτ _ (top_env_l A' T' t')
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p).mpr (h.2.2.2.2 p hp hz)
+    exact (forces_env_l hZF.1 τ hτ _ (top_env_l A' T' t') (by rowₛ) p).mpr (h.2.2.2.2 p hp hz)
   have body A' T' t'
       (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t')
       p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z χ.code.erase ((ρ.push T').push A') p := by
@@ -212,8 +208,7 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     apply (forces_conj_l _ _ _ p).mpr
     refine ⟨h.2.2.1 p hp hz, (forces_conj_l _ _ _ p).mpr ⟨?_, ?_⟩⟩
     · apply (forces_bind_l hZF.1 π j _ p).mpr
-      exact (forces_env_l hZF.1 π hπ _ (ord_env_l M A' T')
-        (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p).mpr (h.2.2.2.1 p hp hz)
+      exact (forces_env_l hZF.1 π hπ _ (ord_env_l M A' T') (by rowₛ) p).mpr (h.2.2.2.1 p hp hz)
     · exact forces_exists_intro_l O hZF.1 h.1.2.2 (forces_regular_l O hZF _ _ hn).1 hp (top_body A' T' t' h p hp hz)
   intro A' T' t' h
   have hT' : T' = T := hUT T' h.1.2.1 (h.2.1 _ (Or.inr (Or.inl rfl))) (fun p hp hz =>

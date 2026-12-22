@@ -33,7 +33,7 @@ theoremₛ nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have value i c x (cC : M.mem c C) (ic : Rd_entry_d i c k) (ix : Rd_entry_d i x f) :
       Rd_entry_d c x V := by
     have iE := (ref.function.bound_l ic).1
-    obtain_dep ⟨y,yw,cy⟩ := table.2.1 c cC
+    chaseₛ [table] at c as ⟨y,yw,cy⟩
     obtain_dep ⟨p,cp⟩ := pair i y
     have iy : Rd_entry_d i y T := ⟨p,cp,(row p).mpr ⟨i,iE,y,yw,cp,c,cC,ic,cy⟩⟩
     obtain_dep ⟨q,cq,hq⟩ := select i x ix ⟨y,yw,iy⟩
@@ -96,7 +96,7 @@ set_predicate Nr_tag_coord_d / nr_tag_coord_m (A k t p i) in M :=
 theoremₛ nr_tag_coord_delta_l {d} (A k t p i : Term d) : (nr_tag_coord_m A k t p i).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
-noncomputable def Nr_tag_value_d (A k f t p v : M.Domain) : Prop :=
+noncomputable defₛ Nr_tag_value_d (A k f t p v : M.Domain) : Prop :=
   ∃ i, Nr_tag_coord_d A k t p i ∧ Rd_entry_d i v f
 
 theoremₛ nr_tag_value_unique_l (ext : Extensional M)
@@ -115,7 +115,7 @@ theoremₛ nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
   obtain_dep ⟨i,iE,ir⟩ := ref.onto r rA
   balance via [fn.2.1 i (ew i iE)]
 
-noncomputable def Nr_exists_pass_d (ω A X Y k t w s one f : M.Domain) : Prop :=
+noncomputable defₛ Nr_exists_pass_d (ω A X Y k t w s one f : M.Domain) : Prop :=
   ∀ p, M.mem p X → ∀ x, M.mem x ω → ∀ q, M.mem q Y → KPair_d M q x p →
     (Nr_tag_value_d A k f s q one → Nr_tag_value_d A k f t p one) ∧
     (Nr_tag_value_d A k f t p one → Nr_tag_value_d A k f w p x → Nr_tag_value_d A k f s q one)
@@ -135,7 +135,7 @@ private theoremₛ nr_ex_bad_delta_l {d} (ω A X Y k t w s one : Term d) (v : Fi
   exact .disj (.conj (.atom ..) (.neg (.atom ..))) (.conj (.atom ..) (.conj (.atom ..) (.neg (.atom ..))))
 
 /-- 存在节点的两条检查共用三次查读，证人的值决定被查的子行。 -/
-noncomputable def nr_exists_rule_m (ω A X Y k t w s one : M.Domain) : Af_rule M :=
+noncomputable defₛ nr_exists_rule_m (ω A X Y k t w s one) : Af_rule M :=
   let p : Fin 9 → Term 18 := fun i => .bound (i.natAdd 9)
   let b : Fin 9 → Term 18 := fun i => .bound (i.castAdd 9)
   { arity := 9
@@ -205,13 +205,13 @@ theoremₛ nr_exists_rule_l (ext pair)
       exact (List.not_mem_nil hr).elim
     constructor
     · intro sq
-      obtain_dep ⟨y,yp⟩ := nr_tag_value_exists_l pair ew ref fn (key_t p · hp)
+      obtain_dep ⟨y,yp⟩ := fillₛ nr_tag_value_exists_l via [(key_t p · hp)]
       by_cases h : y = one
       · exact h ▸ yp
-      · obtain_dep ⟨z,zp⟩ := nr_tag_value_exists_l pair ew ref fn (key_w p · hp)
+      · obtain_dep ⟨z,zp⟩ := fillₛ nr_tag_value_exists_l via [(key_w p · hp)]
         exact (failure y z one yp zp sq (.inl ⟨rfl,h⟩)).elim
     · intro tp wp
-      obtain_dep ⟨u,uq⟩ := nr_tag_value_exists_l pair ew ref fn (key_s q · hq)
+      obtain_dep ⟨u,uq⟩ := fillₛ nr_tag_value_exists_l via [(key_s q · hq)]
       by_cases h : u = one
       · exact h ▸ uq
       · exact (failure one x u tp wp uq (.inr ⟨rfl,rfl,h⟩)).elim

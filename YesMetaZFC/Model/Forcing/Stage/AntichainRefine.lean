@@ -43,7 +43,7 @@ theoremₛ antichain_refine_l (O : Cond_order_d M B R z) {p D A} (hp : M.mem p B
     intro a ha
     obtain_dep ⟨c,hc,r,hr,rc⟩ := maximal a (below a ha)
     have ca := ((member c).mp (bound c hc).1).2 a ha ⟨r,⟨hr.1,hr.2.1,rc⟩,hr.2.2⟩
-    exact ⟨c,hc,(sat a c).mpr ca⟩)
+    balance via [])
   have values a c (ac : Entry_d M a c F) := (sat a c).mp (values a c ac)
   refine_pack ⟨C,F,antiC,(fun c hc => ⟨((member c).mp (bound c hc).1).1,(bound c hc).2⟩),maximal,⟨fn,?_⟩,values⟩
   intro a b c ac bc

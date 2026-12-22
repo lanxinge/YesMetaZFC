@@ -20,7 +20,7 @@ theoremₛ fi_almost_chain_filter_l (h : M.Models ZF) {ω S} (hw : M.IsOmega ω)
       (∀ E, M.mem E p → ¬ Finite_d I ω E) ∧
       ∀ E, M.MemberSubset E ω → Fe_subset_d I ω ω E → M.mem E p := by
   let K := ZF.modelsKP h
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  letₛ P := ⟪𝒫(ω)⟫
   obtainₛ O, emp := ⟪∅[M]⟫
   obtainₛ p, pp := ⟪E ∈ P | Fi_chain_base_d(ω, S, E)⟫ using I
   have read E : M.mem E p ↔ M.MemberSubset E ω ∧ Fi_chain_base_d I ω S E :=
@@ -68,7 +68,7 @@ theoremₛ fi_almost_chain_filter_l (h : M.Models ZF) {ω S} (hw : M.IsOmega ω)
 theoremₛ fi_almost_chain_ultrafilter_l (Z : M.Models ZFC) .. (hw sets chain) :
     ∃ U, Maximal_d ω U ∧ (∀ E, M.mem E U → ¬ Finite_d I ω E) ∧ M.MemberSubset S U := by
   let h := ZFC.models_zf_l Z
-  obtain ⟨p, hp, prop, inc, _, tail⟩ := fi_almost_chain_filter_l I h hw sets chain
+  obtain ⟨p, hp, prop, inc, _, tail⟩ := fillₛ fi_almost_chain_filter_l via []
   obtain ⟨U, hu, pu⟩ := uf_extend_l Z hw hp prop
   refine ⟨U, hu, ?_, fun A ha => pu A (inc A ha)⟩
   intro E eu ef
@@ -76,7 +76,7 @@ theoremₛ fi_almost_chain_ultrafilter_l (Z : M.Models ZFC) .. (hw sets chain) :
   have tp := tail T (fun x hx => ((tt x).mp hx).1)
     ⟨E, ef, fun x hx => (Classical.em (M.mem x E)).elim Or.inr (fun no => Or.inl ((tt x).mpr ⟨hx, no⟩))⟩
   obtain ⟨A, au, ae, at'⟩ := hu.1.2.2.2 E T eu (pu T tp)
-  obtain ⟨x, hx⟩ := hu.2.1 A au
+  obtainₛ x from hu.2.1 A au
   exact ((tt x).mp (at' x hx)).2 (ae x hx)
 
 end YesMetaZFC.SetTheory.FilterZF

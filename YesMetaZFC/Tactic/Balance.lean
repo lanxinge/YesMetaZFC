@@ -1,5 +1,6 @@
 import YesMetaZFC.Tactic.Flow
 import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Chase.Prove
 import Lean.Elab.Tactic.ElabTerm
 import Lean.Elab.App
 import Lean.Meta.AbstractMVars
@@ -1427,7 +1428,7 @@ private inductive Mode where
   | close | refine | suggest
   deriving BEq
 
-private def run_balance (mode : Mode) (ts : Array Term) : TacticM Unit := withMainContext do
+private def run_balance (mode : Mode) (ts : Array Term) (fallback := true) : TacticM Unit := withMainContext do
   let saved ← Tactic.saveState
   try
     let goal ← getMainGoal
@@ -1460,13 +1461,33 @@ private def run_balance (mode : Mode) (ts : Array Term) : TacticM Unit := withMa
     let proof ← match answer, r.best with
       | some proof, _ => pure proof
       | none, gap => do
-        if let some g := gap then
-          g.state.restore
-          if mode == .refine then
+        if mode == .refine then
+          if let some g := gap then
+            g.state.restore
             pure (← instantiateMVars g.proof)
-          else
-            throwError (← explain p r)
-        else throwError (← explain p r)
+          else throwError (← explain p r)
+        else if !fallback then
+          if let some g := gap then g.state.restore
+          throwError (← explain p r)
+        else
+          -- 仅在配平失败时回退到追图引擎，成功路径无额外开销。
+          let err ← do
+            if let some g := gap then g.state.restore
+            explain p r
+          saved.restore
+          let fallback ← try
+              let facts ← withNewMCtxDepth do
+                roots.filterMapM fun a =>
+                  if a.us.isEmpty then pure (some ⟨a.t, a.e, none⟩) else pure none
+              let (pr, _) ← withNewMCtxDepth <| Chase.proveGoal target facts
+              if pr.hasExprMVar || pr.hasSorry then failure
+              pure (Except.ok pr)
+            catch ex =>
+              if ex.isRuntime || ex.isInterrupt then throw ex
+              pure (Except.error ex.toMessageData)
+          match fallback with
+          | .ok pr => pure pr
+          | .error diag => throwError "{err}\n追图回退：{diag}"
     trace[balance] "尝试 {r.steps} 次，遇到 {r.leaves} 个部分配平分支"
     let proof ← fold_lets p proof
     let ids ← filterOldMVars (← getMVarsNoDelayed proof) p.first
@@ -1495,6 +1516,9 @@ elab &"refine_balance" "[" ts:term,* "]" : tactic => run_balance .refine ts.getE
 /-- 显示全配平后的直接证明项。 -/
 elab &"balance?" "[" ts:term,* "]" : tactic => run_balance .suggest ts.getElems
 
+/-- 供 `balance via` 内部探测使用，不触发追图回退。 -/
+elab &"balance_probe" "[" ts:term,* "]" : tactic => run_balance .close ts.getElems false
+
 end YesMetaZFC.Tactic.Balance
 
 /-! # 用原库的配平和打包语法处理已选中的表达式 -/
@@ -1502,7 +1526,7 @@ namespace YesMetaZFC.Tactic.Flow
 open Lean Meta Elab Tactic
 
 private def builders : Builders where
-  balance args := do return (← `(tactic| balance [$args,*])).raw
+  balance args := do return (← `(tactic| balance_probe [$args,*])).raw
   pack args := `(pack⟨$args,*⟩)
 
 def derive := searchWith builders
@@ -1519,7 +1543,29 @@ def tryGoal (p : Pool) (ts : Array Term) (g : MVarId) : TacticM Bool := g.withCo
 def close (ts via : Array Term) : TacticM Unit := withMainContext do
   let p ← index via
   unless ← tryGoal p ts (← getMainGoal) do
-    throwError "给出的读法与局部证据尚不足以配平目标。可用 trace.balance.flow 查看访问量"
+    -- 仅在局部配平失败时回退到追图引擎，成功路径无额外开销。
+    let g ← getMainGoal
+    let target ← instantiateMVars (← g.getType)
+    let saved ← Tactic.saveState
+    let fallback ← try
+        unless ← isProp target do failure
+        let (pr, _) ← withNewMCtxDepth do
+          let mut facts := #[]
+          for t in ts ++ via do
+            try facts := facts.push (← Transfer.readFact t)
+            catch _ => pure ()
+          Chase.proveGoal target facts
+        if pr.hasExprMVar || pr.hasSorry then failure
+        unless ← g.checkedAssign pr do failure
+        pure (Except.ok ())
+      catch ex =>
+        saved.restore
+        if ex.isRuntime || ex.isInterrupt then throw ex
+        pure (Except.error ex.toMessageData)
+    match fallback with
+    | .ok () => pure ()
+    | .error diag =>
+      throwError "给出的读法与局部证据尚不足以配平目标。可用 trace.balance.flow 查看访问量\n追图回退：{diag}"
   replaceMainGoal []
 
 elab &"balance" &"via" "[" vs:term,* "]" : tactic =>

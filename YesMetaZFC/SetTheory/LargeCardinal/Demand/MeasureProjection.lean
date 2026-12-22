@@ -21,7 +21,7 @@ private theoremₛ td_zip_left_l {n A B x y t} (fx : Fn0_d n A x) (fy : Fn0_d n 
     (zip : Td_zip_d x y t) : M.IsLeftFunctionProjection I x t n A := by
   refine ⟨fn0_function_l K fx,fun i a => ⟨?_,?_⟩⟩
   · intro ia
-    obtain_dep ⟨b,_,ib⟩ := fy.2.1 i (fx.bound_l ia).1
+    chaseₛ [fy] at i as ⟨b,_,ib⟩
     obtain_dep ⟨p,ab⟩ := (I).total a b
     exact ⟨p,b,(zip i p).mpr ⟨a,b,ia,ib,ab⟩,ab⟩
   · rintro ⟨p,b,ip,ab⟩
@@ -39,26 +39,26 @@ theoremₛ Rq_proj_letters_d.projection_l {ω P Q J C R V f F H T S x}
   constructor
   · rintro ⟨v,fv,vS,left⟩
     obtain_dep ⟨x',t,fx',ft,zip⟩ := td_zip_split_l Z h.new fv
-    have other := td_zip_left_l Z fx' ft zip
+    haveₛ other := td_zip_left_l via []
     have eq := left.1.1.1.eq_of_pairMember_iff Z.1 other.1.1.1 fun i a => (left.2 i a).trans (other.2 i a).symm
     subst x'
     obtain_dep ⟨y,c,fy,fc,tag⟩ := td_zip_split_l Z h.support (fn0_function_l K ft)
     obtain_dep ⟨r,fr,rp⟩ := rp_exists_l I Z digits left.1 (fn0_function_l K fy)
     obtain_dep ⟨u,fu,old⟩ := td_zip_exists_l Z h.old (fn0_of_function_l K fr) fc
     obtain_dep ⟨v',fv',rec⟩ := ZF.fseq_compose_l I Z h.bij.1.1 (fn0_function_l K fu)
-    have moved := h.zip_l Z fu fx' fy fc rp old tag rec
+    haveₛ moved := h.zip_l via [fx']
     have eq := fv'.1.1.eq_of_pairMember_iff Z.1 fv.1.1 fun i a => (moved i a).trans (zip i a).symm
-    have uT := (pull.branch_l I Z hw h.bij.1.1 words words' (fn0_function_l K fu) rec).mpr (eq.symm ▸ vS)
+    have uT := (fillₛ pull.branch_l via [h.bij.1.1, fn0_function_l K fu]).mpr (eq.symm ▸ vS)
     exact_pack ⟨y,r,fy,rp,u,fn0_function_l K fu,uT,by balance [td_zip_left_l, fn0_of_function_l]⟩
   · rintro ⟨y,r,fy,rp,u,fu,uT,left⟩
     obtain_dep ⟨r',c,fr,fc,old⟩ := td_zip_split_l Z h.old fu
-    have l' := td_zip_left_l Z fr fc old
+    haveₛ l' := td_zip_left_l via []
     have eq := left.1.1.1.eq_of_pairMember_iff Z.1 l'.1.1.1 fun i a => (left.2 i a).trans (l'.2 i a).symm
     subst r'
     obtain_dep ⟨t,ft,tag⟩ := td_zip_exists_l Z h.support fy fc
     obtain_dep ⟨v,fv,rec⟩ := ZF.fseq_compose_l I Z h.bij.1.1 fu
-    have vS := (pull.branch_l I Z hw h.bij.1.1 words words' fu rec).mp uT
-    have zip := h.zip_l Z (fn0_of_function_l K fu) fx fy fc rp old tag rec
+    have vS := (fillₛ pull.branch_l via [h.bij.1.1]).mp uT
+    haveₛ zip := h.zip_l via [fn0_of_function_l K fu]
     exact ⟨v,fv,vS,td_zip_left_l Z fx ft zip⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -84,7 +84,7 @@ theoremₛ rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D 
     Tp_projection_d I ω ω V H S x ↔ Td_measured_projection_d ω R V S U' x := by
   refine ⟨?_,fun hit => hit.branch_l Z CM hw h.new words' fx⟩
   intro hit
-  obtain_dep ⟨y,r,fy,rp,pr⟩ := (h.projection_l Z hw words words' pull fx).mp hit
+  obtain_dep ⟨y,r,fy,rp,pr⟩ := (fillₛ h.projection_l via []).mp hit
   have fr := fn0_of_function_l K (pr.elim fun _ h => h.2.2.1)
   obtain_dep ⟨N,fn,sections,coh,thread⟩ := (truth r fr).mp pr
   have concentrated n μ (nμ : Rd_entry_d n μ N) :
@@ -103,10 +103,10 @@ theoremₛ rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D 
     subst m
     have eq := Z.1.eq_of_same_members Y X fun b => (wY b).trans (wX b).symm
     exact ⟨X,wX,eq ▸ maximal⟩
-  obtain_dep ⟨L,fl,read,c₀,t₀⟩ := tags.tower_l Z CM h.support hw fy fn arity coh thread
+  obtain_dep ⟨L,fl,read,c₀,t₀⟩ := fillₛ tags.tower_l via [h.support, fy, fn]
   refine ⟨L,fl,?_,c₀,t₀⟩
   intro n nw
-  obtain_dep ⟨E,_,nE⟩ := fl.2.1 n nw
+  chaseₛ [fl] at n as ⟨E,_,nE⟩
   obtain_dep ⟨s,μ,X,Y,g,fs,sy,nμ,wX,wY,tag,push⟩ := read n E nE
   obtain_dep ⟨B,X',a,wX',bμ,fa,ar,sec⟩ := concentrated n μ nμ
   have eq := Z.1.eq_of_same_members X' X fun b => (wX' b).trans (wX b).symm
@@ -118,7 +118,7 @@ theoremₛ rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D 
   have sb := (ds_restrict_iff_l I fb (fn0_function_l K fx).1).mp bx
   have digits : Npair_d I ω J := ⟨C,h.codes,h.digits⟩
   obtain_dep ⟨a',fa',pair⟩ := rp_exists_l I Z digits fb (fn0_function_l K fs)
-  have sa := (rp_subset_l I digits fb (fn0_function_l K fs) pair rp).mpr ⟨sb,sy⟩
+  have sa := (fillₛ rp_subset_l via [fn0_function_l K fs, rp]).mpr ⟨sb,sy⟩
   have eq := ((ds_restrict_iff_l I fa' (fn0_function_l K fr).1).mpr sa).eq Z.1
     ((ds_restrict_iff_l I (fn0_function_l K fa) (fn0_function_l K fr).1).mpr ar)
   subst a'
@@ -128,11 +128,11 @@ theoremₛ rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D 
     intro c cB
     obtain_dep ⟨cX,u,uT,fu,old⟩ := (sec c).mp cB
     have fc := (wX c).mp cX
-    obtain_dep ⟨v,vY,cv⟩ := tag.2.2.1 c cX
+    chaseₛ [tag.2] at c as ⟨v,vY,cv⟩
     obtain_dep ⟨_,fv,zv⟩ := (tag.1 c v).mp cv
     obtain_dep ⟨w,fw,uw⟩ := ZF.fseq_compose_l I Z h.bij.1.1 (fn0_function_l K fu)
     obtain_dep ⟨_,w',wS,uw'⟩ := (pull u).mp uT
-    have zip := h.zip_l Z fu (fn0_of_function_l K fb) fs fc pair old zv uw
+    haveₛ zip := h.zip_l via [fn0_of_function_l K fb, uw]
     exact (preimage c).mpr ⟨cX,v,(section' v).mpr ⟨vY,w,uw'.unique_l I Z.1 uw ▸ wS,fn0_of_function_l K fw,zip⟩,cv⟩
   have bμ' := ultra.1.2.2.1 B B' bμ sub (fun a ha => ((preimage a).mp ha).1)
   have dE := (push.member_l Z.1 (fun _ h => ((section' _).mp h).1) preimage).mpr bμ'
@@ -148,7 +148,7 @@ theoremₛ rq_real_projection_l (CM) {ω P Q J F T U κ}
       ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω V H S x ↔ Td_measured_projection_d ω R V S U' x) := by
   obtain_dep ⟨C,R,V,f,h⟩ := rq_proj_letters_l Z pair digits
   obtain_dep ⟨H,ws⟩ := ZF.fseq_space_exists_l I Z hw V
-  obtain_dep ⟨S,tr,pull⟩ := td_fiber_tree_image_l Z words ws tree h.bij
+  obtain_dep ⟨S,tr,pull⟩ := fillₛ td_fiber_tree_image_l via [h.bij]
   obtainₛ g, id := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨D,G,U',tags,sc⟩ := rq_proj_pool_l Z CM (A := ω) (P := P) (Q := R) (U := U) hw ⟨g,id.1⟩ small
   exact_pack ⟨C,R,V,f,H,S,U',h,ws,pull,tr,sc,tags.complete_l Z pool,fun x fx =>

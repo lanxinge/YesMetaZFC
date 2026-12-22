@@ -45,7 +45,7 @@ theoremₛ dj_seed_reserve_l (inf : M.IsInfiniteCardinal I ω μ) (extra : M.Car
   rcases dj_local_structure_l C hw wd reg with ⟨i, T, id', seed⟩ | stage
   · obtainₛ F, ins := ⟪R ∪ {i}⟫
     obtainₛ E, add := ⟪F ∪ {T}⟫
-    exact ⟨E, ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra ins) add,
+    exact ⟨E, ZF.infinite_insert_l I Z hw inf (fillₛ ZF.infinite_insert_l via [Z]) add,
       fun x hx => (add x).mpr (.inl ((ins x).mpr (.inl hx))),
       .inl ⟨i, T, id', seed, (add i).mpr (.inl ((ins i).mpr (.inr rfl))), (add T).mpr (.inr rfl)⟩⟩
   · exact ⟨R, extra, fun _ h => h, .inr stage⟩
@@ -64,9 +64,9 @@ theoremₛ Dj_hull_map_d.fix_small_l (g : Dj_hull_map_d k ω μ δ κ B j Φ)
     · intro xs
       obtain_dep ⟨y, xy⟩ := m.value_l (g.trans S (m.src_l st) x xs)
       have yt := (m.mem_l Z hw xy st).mp xs
-      exact (m.inj_l xy (fix y yt)).symm ▸ yt
+      chaseₛ
     · exact fun xt => (m.mem_l Z hw (fix x xt) st).mpr xt
-  exact ⟨eq ▸ st, fix⟩
+  balance via []
 
 theoremₛ Dj_hull_map_d.fixed_seed_l {v} (g)
     (vd : M.mem v δ) (vi : ∃ x, Rd_entry_d x v j) (seed : Dj_local_seed_d k ω v δ T) (hit) :

@@ -77,7 +77,7 @@ theoremₛ cl_branch_recursive_l {n} {Ω}
       obtain_dep ⟨i,_,srun⟩ := state sB
       obtain_dep ⟨j,_,urun⟩ := state uB
       rcases b.2.1 s sB u uB with eq | su | us
-      · exact urun.1.2.1.2 t a c (eq ▸ ts) tu
+      · balance [urun.1.2.1.2]
       · obtain_dep ⟨p,hp,ps⟩ := ts
         exact urun.1.2.1.2 t a c ⟨p,hp,(rSat s u).mp su p ps⟩ tu
       · obtain_dep ⟨p,hp,pu⟩ := tu
@@ -96,7 +96,7 @@ theoremₛ cl_branch_recursive_l {n} {Ω}
     obtain_dep ⟨s,sB,ts⟩ := own ta
     obtain_dep ⟨i,_,srun⟩ := state sB
     obtain_dep ⟨y,ys⟩ := (srun.1.2.2 x).mp (srun.1.1.transitive t ((srun.1.2.2 t).mpr ⟨a,ts⟩) x xt)
-    exact (read x).mpr ⟨y,lifts sB ys⟩) (fun x hx => lim.1.mem ((cut x).mp hx).1)
+    balance [read]) (fun x hx => lim.1.mem ((cut x).mp hx).1)
   have run : M.IsRecursiveSequence I (φ.denote ρ) F α := by
     refine ⟨⟨oa,fn,read⟩,fun t _ a ta => ?_⟩
     obtain_dep ⟨s,sB,ts⟩ := own ta
@@ -109,7 +109,7 @@ theoremₛ cl_branch_recursive_l {n} {Ω}
     exact fn.2 x p y (lifts sB px) xy ▸ px
   rcases oa.trichotomy K.1 lim.1 (KP.difference_exists_d K) (KP.intersection_exists_d K α Ω) with eq | hi | gt
   · exact ⟨F,K.1.eq_of_same_members α Ω eq ▸ run⟩
-  · obtainₛ β, hβ := ⟪succₛ(α)⟫
+  · letₛ β := ⟪succₛ(α)⟫
     have βΩ : M.mem β Ω := by
       obtain_dep ⟨γ,gΩ,ag⟩ := lim.2.2 α hi
       have sub : M.MemberSubset β γ := fun t ht => ((hβ t).mp ht).elim
@@ -169,16 +169,16 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
       ∃ y, ψ.denote η F y := by
     by_cases hi : ∃ x, Rd_entry_d x i g
     · chaseₛ [ig, run.1.2]
-    · exact ⟨Ω,(read F Ω).mpr ⟨i,iΩ,run.1.2.2,.inr ⟨hi,rfl⟩⟩⟩
+    · balance [run.1.2.2]
   obtain_dep ⟨H,run⟩ := cl_branch_recursive_l K lim branch ψ η step
   have valid {x i y : M.Domain} (xi : Rd_entry_d x i g) (iy : Rd_entry_d i y H) : φ.denote ρ x y := by
-    have iΩ := ig.1.output_mem_of_pairMember xi
+    chaseₛ as iΩ : M.mem i Ω
     obtain_dep ⟨B,cut,h⟩ := run.2 i iΩ y iy
     obtain_dep ⟨j,_,dom,h⟩ := (read B y).mp h
     have eq := dom.eq K.1 (run.1.restriction iΩ cut).2.2
     subst j
     rcases h with ⟨z,zi,hy⟩ | ⟨none,_⟩
-    · exact ig.2 z x i zi xi ▸ hy
+    · balance [ig.2]
     · exact (none ⟨x,xi⟩).elim
   obtain_dep ⟨Y,range⟩ := rd_fun_exists_l K .range H H H
   obtainₛ P, prod := ⟪X ×ₖ Y⟫
@@ -191,17 +191,17 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
       chaseₛ
     · rintro ⟨i,xi,iy⟩
       obtain_dep ⟨p,tag⟩ := (I).total x y
-      have xX := ig.1.input_mem_of_pairMember xi
+      chaseₛ as xX : M.mem x X
       have yY := (range y).mpr ⟨i,iy⟩
       exact ⟨p,tag,(cut p).mpr ⟨(prod p).mpr ⟨x,xX,y,yY,tag⟩,
-        ⟨x,xX,y,yY,tag,i,ig.1.output_mem_of_pairMember xi,xi,iy⟩⟩⟩
+        ⟨x,xX,y,yY,tag,i,by chaseₛ,xi,iy⟩⟩⟩
   have choose x (hx : M.mem x X) : ∃ y, M.mem y Y ∧ Rd_entry_d x y F := by
-    obtain_dep ⟨i,hi,xi⟩ := ig.1.2.2 x hx
+    chaseₛ [ig] at x as ⟨i,hi,xi⟩
     obtain_dep ⟨y,iy⟩ := (run.1.2.2 i).mp hi
     exact ⟨y,(range y).mpr ⟨i,iy⟩,(edge x y).mpr ⟨i,xi,iy⟩⟩
   refine ⟨Y,F,⟨⟨fun p pF => ?_,fun x y z xy xz => ?_⟩,fun x => ?_,choose⟩,fun x y xy => ?_⟩
   · balance via [((cut p).mp pF).2]
-  · chaseₛ [run.1.2.1, ig.1.1]
+  · balance via [run.1.2.1, ig.1.1]
   · chaseₛ
   · balance [valid] via [(edge x y).mp xy]
 

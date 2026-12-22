@@ -29,7 +29,7 @@ theoremₛ fs_step_stationary_l (step : Ja_step_d F X Y) {B} (by' : M.mem B Y)
           Fs_good_d(κ,H,R) ∧ Fs_good_d(κ,H,Q) ∧ Rj_table_d(X,D,R,Q)) ∧ B ∈ D⟫
       exact ⟨A,read⟩) step by'
   obtain ⟨h⟩ := cd.chart_l
-  exact s.stationary_l C hw wk reg h club bd st
+  balance [s.stationary_l]
 
 theoremₛ fs_step_iterable_l (oa : M.IsOrdinal a) (lx : Ja_value_d F a X) (step) :
     ∃ U, Ra_cut_d F Y U ∧ Dj_iterable_d k κ Y U := by

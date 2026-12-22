@@ -80,7 +80,7 @@ theoremₛ left_l (a) :
   obtain ⟨rfl, _, rfl⟩ := cr.unique_l cs
   obtain ⟨rfl, rfl, rfl, rfl⟩ := src.unique_l dst
   obtain ⟨rfl, rfl, rfl⟩ := act.unique_l act'
-  exact ⟨pres, pool⟩
+  balance via []
 
 theoremₛ right_l (a b) (ab : M.SuccessorOf b.i a.i) :
     Dj_ext_raw_d k κ δ j a.G b.D a.F ∧ Dj_principal_d κ δ a.A a.G b.D a.F a.m ∧ Ra_cut_d V b.D b.W ∧

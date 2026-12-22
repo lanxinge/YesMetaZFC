@@ -74,12 +74,12 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}}
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
 private noncomputable def join_form_m : OpenFormula τ [N,S,S] :=
-  let n : Term τ [] [N,S,S] N := .fvar .here
-  let k : Term τ [N] [N,S,S] N := .bvar .here
+  let n : Term τ [] [N,S,S] N := vₘ[.here]
+  let k : Term τ [N] [N,S,S] N := bₘ[.here]
   let d := Logic.Arithmetic.Z2.add_m k k
   ex_lt_m (Logic.Arithmetic.Z2.succ_m n) (.disj
-    (.conj (.equal d (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k (.fvar (.there .here))))
-    (.conj (.equal (Logic.Arithmetic.Z2.succ_m d) (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k (.fvar (.there (.there .here))))))
+    (.conj (d ≐ₘ (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k vₘ[.there .here]))
+    (.conj ((Logic.Arithmetic.Z2.succ_m d) ≐ₘ (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k vₘ[.there (.there .here)])))
 
 private theoremₛ join_bound_m : Bounded_m join_form_m :=
   .ex _ (.disj (.conj (.eq _ _) (.mem _ _)) (.conj (.eq _ _) (.mem _ _)))

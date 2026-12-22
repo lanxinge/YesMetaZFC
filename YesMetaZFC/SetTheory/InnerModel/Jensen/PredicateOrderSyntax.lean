@@ -20,7 +20,7 @@ private theoremₛ ra_cmp_table_l (K : M.Models KP) {n} (ρ : Env M n) (D P A Y 
   have e : (⟨fun i => (if i.val = 0 then D else if i.val = 1 then P else A).eval ρ, ρ.free⟩ : Env M 3) =
       (η.push (P.eval ρ)).push (D.eval ρ) := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
+    exact ⟨by rowₛ, rfl⟩
   rw [e]
   have read x y : (rw_fiber_cmp_s ra_cut_s).toBinarySchema.denote
       ((η.push (P.eval ρ)).push (D.eval ρ)) x y ↔
@@ -43,13 +43,13 @@ private theoremₛ ra_cut_image_iff_l (K) {A D Y} :
     obtain_dep ⟨z, hz, hcz⟩ := h.2 x hx
     exact ra_cut_unique_l K.1 hcz hc ▸ hz
   · intro x hx
-    obtain_dep ⟨y, hy⟩ := ra_cut_exists_l K A x
+    obtainₛ y from ra_cut_exists_l K A x
     exact ⟨y, (h y).mpr ⟨x, hx, hy⟩, hy⟩
 
-private noncomputable def ra_plain_matrix_m {n} (U R V S H : Term n) : Formula 1 n :=
+private noncomputable defₛ ra_plain_matrix_m {n} (U R V S H : Term n) : Formula 1 n :=
   rw_successor_s.matrix_m (Fin.cases R (fun _ => S)) U V H
 
-@[simp] private theoremₛ ra_plain_matrix_closed_l {n} (U R V S H : Term n)
+@[simp] private theoremₛ ra_plain_matrix_closed_l .. (U R V S H)
     (hU : U.freeSupport = []) (hR : R.freeSupport = []) (hV : V.freeSupport = [])
     (hS : S.freeSupport = []) (hH : H.freeSupport = []) : (ra_plain_matrix_m U R V S H).FreeClosed :=
   S1_binary.matrix_closed_l _ _ _ _ _ (Fin.cases hR (fun _ => hS)) hU hV hH
@@ -94,7 +94,7 @@ theoremₛ ra_order_cert_exists_l (K) {A U R W T : M.Domain}
   obtain_dep ⟨D, P, V, S, Y, Q, ad, plain, hY, hQ, hW, hT⟩ := h
   obtain_dep ⟨H, cert⟩ := rw_successor_cert_exists_l K ⟨D, P, ad, plain⟩
   obtain_dep ⟨J, E, hJ, hE, hD, hP⟩ := ad
-  obtain_dep ⟨B, hB⟩ := kp_finite_cover_l K [D, P, V, S, Y, Q, E, J, H]
+  obtainₛ B from kp_finite_cover_l K [D, P, V, S, Y, Q, E, J, H]
   exact_pack ⟨B, D, (hB D (by simp)).2, P, (hB P (by simp)).2, V, (hB V (by simp)).2,
     S, (hB S (by simp)).2, Y, (hB Y (by simp)).2, Q, (hB Q (by simp)).2, E, (hB E (by simp)).2,
     J, (hB J (by simp)).2, H, (hB H (by simp)).2, hJ, hE, hD, hP, cert,
@@ -108,19 +108,19 @@ theoremₛ ra_order_cert_local_l (k : M.Models KP) {A C U R W T}
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem U B ∧ M.mem R B ∧
       M.mem W B ∧ M.mem T B ∧ Ra_order_cert_d A U R W T B := by
   obtain_dep ⟨D, P, V, S, Y, Q, ha, hv, hy, hq, hw, ht⟩ := h
-  obtain_dep ⟨hD, td, pBound⟩ := rw_adjoin_local_l k cl.1 tc hU hu rBound ha
+  obtain_dep ⟨hD, td, pBound⟩ := fillₛ rw_adjoin_local_l via [cl.1]
   obtain_dep ⟨H, hHC, th, hH, vBound, sBound⟩ := rw_successor_local_l k cl.1 tc hU hu rBound ⟨D, P, ha, hv⟩
   have step : Ra_micro_d A U W := ⟨D, V, rw_adjoin_carrier_l k.1 ha, rw_step_carrier_l k hv,
     (ra_extend_iff_l k).mpr fun v => (hw v).trans (or_congr Iff.rfl (hy v))⟩
-  have hW := ra_micro_closed_l k cl hU hu step
-  have tw := ra_micro_trans_l k hu step
+  haveₛ hW := ra_micro_closed_l via []
+  haveₛ tw := ra_micro_trans_l via []
   obtain_dep ⟨Y', hY, hy'⟩ := ra_cut_family_l k cl hD td
   have e := k.1.eq_of_same_members Y' Y (fun x => (hy' x).trans (hy x).symm)
   subst Y'
   obtain_dep ⟨Y₀, hY₀, ty₀, _, hYY₀⟩ := rd_bounded_enclosed_l k cl.1 hW tw hY
     (fun v hv => (hw v).mpr (Or.inr hv))
   have yBound : ∃ N, M.mem N C ∧ M.TransitiveSet N ∧ M.mem Y N := ⟨Y₀, hY₀, ty₀, hYY₀⟩
-  obtain_dep ⟨B, hB⟩ := ra_cut_exists_l k A D
+  obtainₛ B from ra_cut_exists_l k A D
   obtain_dep ⟨B₀, hB₀, tb₀, _, hBB₀⟩ := rd_bounded_enclosed_l k cl.1 hD td
     (cl.2 D hD B hB) (fun x hx => (hB.1 x hx).1)
   have trace i (hi : M.mem i D) v : Ra_cut_d A i v ↔ Ra_cut_d B i v := by
@@ -134,9 +134,8 @@ theoremₛ ra_order_cert_local_l (k : M.Models KP) {A C U R W T}
     (hq.congr_l fun x y => (rw_fiber_cmp_congr_l fun i hi v =>
       (trace i hi v).trans (ra_cut_schema_l ρ i v).symm).trans (rw_fiber_cmp_sat_l k ra_cut_s ρ D P x y).symm)
   have wBound := rd_transitive_enclosed_l k cl.1 hW tw
-  let η : Env M 3 := ⟨Fin.cases V (Fin.cases S (fun _ => Q)), fun _ => V⟩
-  have tBound := rw_rel_enclosed_l k cl.1 tc rw_append_s η
-    (Fin.cases vBound (Fin.cases sBound (fun _ => qBound))) wBound
+  let η := envₛ[V, S, Q]
+  have tBound := rw_rel_enclosed_l k cl.1 tc rw_append_s η (by rowₛ) wBound
     (ht.congr_l fun x y => (rw_append_sat_l k.1 η x y).symm)
   obtain_dep ⟨J, E, hJ, hE, hDJ, hP⟩ := ha
   obtain_dep ⟨J₀, hJ₀, tj₀, _, hJJ₀⟩ := rd_bounded_enclosed_l k cl.1 hD td
@@ -149,17 +148,17 @@ theoremₛ ra_order_cert_local_l (k : M.Models KP) {A C U R W T}
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with e | e | e | e | e | e | e | e | e | e | e | e | e
       · exact e ▸ rd_transitive_enclosed_l k cl.1 hU hu
-      · exact e ▸ rBound
-      · exact e ▸ wBound
-      · exact e ▸ tBound
-      · exact e ▸ dBound
-      · exact e ▸ pBound
-      · exact e ▸ vBound
-      · exact e ▸ sBound
-      · exact e ▸ yBound
-      · exact e ▸ qBound
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
+      · balance [e]
       · exact e ▸ rd_transitive_enclosed_l k cl.1 hEC te
-      · exact e ▸ ⟨J₀, hJ₀, tj₀, hJJ₀⟩
+      · balance [e]
       · exact e ▸ rd_transitive_enclosed_l k cl.1 hHC th)
   exact_pack ⟨N, hN, tn, put U (by simp), put R (by simp), put W (by simp), put T (by simp),
     D, put D (by simp), P, put P (by simp), V, put V (by simp), S, put S (by simp), Y, put Y (by simp),
@@ -195,7 +194,7 @@ theoremₛ ra_order_step_sat_l (K) .. (ρ A U R W T) :
       Ra_order_step_d (A.eval ρ) (U.eval ρ) (R.eval ρ) (W.eval ρ) (T.eval ρ) :=
   (ra_order_step_read_l K ..).trans ⟨fun ⟨_, h⟩ => ra_order_cert_sound_l K h, ra_order_cert_exists_l K⟩
 
-def Ra_order_state_d (A p q : M.Domain) : Prop := ∃ U R W T,
+defₛ Ra_order_state_d (A p q : M.Domain) : Prop := ∃ U R W T,
   Rp_proj_d false p U ∧ Rp_proj_d true p R ∧ Ra_order_step_d A U R W T ∧ KPair_d M q W T
 
 noncomputable def ra_order_state_s : S1_binary 1 where
@@ -210,11 +209,11 @@ noncomputable def ra_order_state_s : S1_binary 1 where
       (.conj (rp_proj_delta_l ..) (.conj (rp_proj_delta_l ..)
         (.conj (ra_order_cert_delta_l ..) (kpair0_delta_l ..)))))))) }
 
-def Ra_order_state_cert_d (A B p q : M.Domain) : Prop :=
+defₛ Ra_order_state_cert_d (A B p q : M.Domain) : Prop :=
   ∃ U, M.mem U B ∧ ∃ R, M.mem R B ∧ ∃ W, M.mem W B ∧ ∃ T, M.mem T B ∧ ∃ H, M.mem H B ∧
     Rp_proj_d false p U ∧ Rp_proj_d true p R ∧ Ra_order_cert_d A U R W T H ∧ KPair_d M q W T
 
-theoremₛ ra_order_state_matrix_l (k) (ρ : Env M 1) (p q B : M.Domain) :
+theoremₛ ra_order_state_matrix_l (k) (ρ : Env M 1) (p q B) :
     ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push p).push q) B ↔
       Ra_order_state_cert_d (ρ.bound 0) B p q := by
   simp only [schema_read, ra_order_state_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -230,11 +229,11 @@ theoremₛ ra_order_state_sat_l (K ρ p q) :
     exact ⟨U, R, W, T, hu, hr, ra_order_cert_sound_l K h, hq⟩
   · rintro ⟨U, R, W, T, hu, hr, h, hq⟩
     obtain_dep ⟨H, hh⟩ := ra_order_cert_exists_l K h
-    obtain_dep ⟨B, hB⟩ := kp_finite_cover_l K [U, R, W, T, H]
+    obtainₛ B from kp_finite_cover_l K [U, R, W, T, H]
     exact_pack ⟨B, U, (hB U (by simp)).2, R, (hB R (by simp)).2, W, (hB W (by simp)).2,
       T, (hB T (by simp)).2, H, (hB H (by simp)).2, hu, hr, hh, hq⟩
 
-theoremₛ ra_order_state_total_l (K) (A p : M.Domain) : ∃ q, Ra_order_state_d A p q := by
+theoremₛ ra_order_state_total_l (K A p) : ∃ q, Ra_order_state_d A p q := by
   obtain_dep ⟨U, hu⟩ := rp_proj_total_l K false p
   obtain_dep ⟨R, hr⟩ := rp_proj_total_l K true p
   obtain_dep ⟨W, T, h⟩ := ra_order_step_exists_l K A U R

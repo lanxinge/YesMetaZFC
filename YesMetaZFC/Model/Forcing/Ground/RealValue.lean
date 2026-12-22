@@ -35,7 +35,7 @@ theoremₛ real_values_background_l
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   have mem {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b := image_member_l (M := N) (N := M) Subtype.val inj full
-  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtainₛ b from g.inhabited
   obtain_dep ⟨j,checks,jfull,ji⟩ := check_map_l O native g hb
   have ground a := (gval_check_map_l O native g hb j checks a (j a)).mpr rfl
   refine ⟨j,ground,fun y real => ?_⟩
@@ -77,7 +77,7 @@ theoremₛ real_values_background_l
       balance [Iff.mpr, edges]
   have rows a (ha : M.mem a ω.val) : ∃ d, M.mem d ω.val ∧ Entry_d M a d x := by
     obtain ⟨a₀,ha₀,rfl⟩ := (full ω a).mp ha
-    obtain_dep ⟨d,hd,ad⟩ := fy.2.2 (j a₀) ((image_member_l j ji jfull).mpr ha₀)
+    chaseₛ [fy, ((image_member_l j ji jfull).mpr ha₀)] at (j a₀) as ⟨d,hd,ad⟩
     obtain ⟨d₀,hd₀,rfl⟩ := (jfull ω d).mp hd
     exact ⟨d₀.val,mem.mpr hd₀,(edges a₀ d₀).mpr ad⟩
   have fx : M.IsSetFunctionFromTo I x ω.val ω.val := by

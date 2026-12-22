@@ -13,11 +13,11 @@ set_option autoImplicit false
 
 namespace SeparationPath
 
-private noncomputable def follow_l (D : Nat → Bool) : Nat → Nat
+private noncomputable defₛ follow_l (D : Nat → Bool) : Nat → Nat
   | 0 => 1
   | n+1 => let a := follow_l D n; child_l a (D a)
 
-private theoremₛ follow_prim_m (D : Nat → Bool) : Prim D (follow_l D) := by
+private theoremₛ follow_prim_m (D) : Prim D (follow_l D) := by
   let s (z : Nat) := snd_l (snd_l z)
   let step (z : Nat) := s z+s z+bit_l D (s z)
   have hs : primitive_l s := primitive_l.snd_m .right
@@ -88,7 +88,7 @@ theoremₛ heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true 
     cases n with
     | zero => exact False.elim ((Nat.lt_irrefl 1) hy)
     | succ n =>
-      have h := pref (path_l f (n+1)) (by simpa only [T, ScottCoding.packed_word_m] using hyT) n
+      haveₛ h := pref .. (by simpa only [T, ScottCoding.packed_word_m] using hyT) n
       rw [path_take f (Nat.le_succ _)] at h
       have b : (f n).toNat ≤ 1 := by cases f n <;> decide
       have e : word_l f (n+1)/2 = word_l f n := by rw [word_l]; omega
@@ -103,7 +103,7 @@ theoremₛ heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true 
     refine ⟨word_l f n-2^n, by omega, ?_⟩
     rw [Nat.one_mul, show 2^n+(word_l f n-2^n) = word_l f n by omega]
     simpa only [T, ScottCoding.packed_word_m] using h
-  exact ⟨tree, root⟩
+  balance via []
 
 theoremₛ scott_m .. (hI sep) : Scott_d F := by
   refine ⟨hI, ?_⟩

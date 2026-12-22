@@ -13,12 +13,12 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Diagonal
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-noncomputable def observe_l (p e s : Nat) : Nat := Universal.sim_l (snd_l s) p (pair_l e (fst_l s))
+noncomputable defₛ observe_l (p e s : Nat) : Nat := Universal.sim_l (snd_l s) p (pair_l e (fst_l s))
 
-noncomputable def event_l (e s : Nat) : Nat :=
+noncomputable defₛ event_l (e s) : Nat :=
   if observe_l (fst_l e) e s = 2 then 1 else if observe_l (snd_l e) e s = 2 then 2 else 0
 
-noncomputable def verdict_l (e : Nat) : Nat → Nat
+noncomputable defₛ verdict_l (e) : Nat → Nat
   | 0 => 0
   | n+1 => if verdict_l e n = 0 then event_l e n else verdict_l e n
 
@@ -49,7 +49,7 @@ theoremₛ persist_m {e i j} (hi : verdict_l e i ≠ 0) (h : i ≤ j) :
   | refl => rfl
   | step _ ih => simp [verdict_l, ih, hi]
 
-private theoremₛ accepts_m (c : code_m) (e : Nat) :
+private theoremₛ accepts_m (c : code_m) (e) :
     (∃ s, observe_l (Universal.index_l c) e s = 2) ↔ ∃ t, eval_l c (pair_l e t) = 1 := by
   constructor
   · rintro ⟨s, hs⟩
@@ -95,9 +95,9 @@ theoremₛ diagonal_m {P} (hp : RecSet_d P) :
     by_cases k : observe_l (snd_l e) e i = 2 <;> simp [event_l, k, no]
 
 /-- 两个可枚举的方向要求。true 表示要求右行。 -/
-noncomputable def side_d (b : Bool) (e : Nat) : Prop := ∃ d, verdict_l e d = if b then 2 else 1
+noncomputable defₛ side_d (b : Bool) (e) : Prop := ∃ d, verdict_l e d = if b then 2 else 1
 
-theoremₛ side_ce_m (b : Bool) : Ce_d (side_d b) := by
+theoremₛ side_ce_m (b) : Ce_d (side_d b) := by
   have h := (verdict_rec_m (Rec_d.prim_m .left) (Rec_d.prim_m .right)).graph_m
     primitive_l.id_m (primitive_l.const_m (if b then 2 else 1))
   exact h.ex_m.congr_m (fun _ => by simp only [fst_pair_l, snd_pair_l, side_d])

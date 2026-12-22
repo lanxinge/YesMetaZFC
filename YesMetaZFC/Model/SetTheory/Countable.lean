@@ -13,11 +13,11 @@ open Logic Logic.FirstOrder Automation.RelationalTranslation Automation.ModelClo
 universe u
 variable (M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ)
 
-noncomputable def values_enum_l (e : Nat → M.Carrier .set) : (ss : SortContext ℒ) → Nat → Values M.Carrier ss
+noncomputable defₛ values_enum_l (e : Nat → M.Carrier .set) : (ss : SortContext ℒ) → Nat → Values M.Carrier ss
   | [], _ => .nil
   | .set :: ss, n => .cons (e (NatPairing.first n)) (values_enum_l e ss (NatPairing.second n))
 
-theoremₛ values_hits_l (e : Nat → M.Carrier .set) {ss} (a : Assignment M ss)
+theoremₛ values_hits_l (e) {ss} (a : Assignment M ss)
     (ha : ∀ {s} (i : Variable ss s), ∃ n, e n = (by cases s; exact a i)) :
     ∃ n, values_enum_l M e ss n = valuesOfAssignment a := by
   induction ss with
@@ -29,14 +29,14 @@ theoremₛ values_hits_l (e : Nat → M.Carrier .set) {ss} (a : Assignment M ss)
     exact ⟨NatPairing.pair i j, by simp only [values_enum_l, NatPairing.first_pair, NatPairing.second_pair,
       valuesOfAssignment, hi, hj]⟩
 
-noncomputable def env_enum_l (e : Nat → M.Carrier .set) (b f : SortContext ℒ) (n : Nat) : Logic.FirstOrder.Env M b f where
+noncomputable defₛ env_enum_l (e) (b f : SortContext ℒ) (n : Nat) : Logic.FirstOrder.Env M b f where
   boundVal := valuesAssignment (values_enum_l M e b (NatPairing.first n))
   freeVal := valuesAssignment (values_enum_l M e f (NatPairing.second n))
 
 /-- 带有限参数的可数族见证要求。零个绑定槽的查询登记额外要求。 -/
 noncomputable abbrev Hull_requests_d := Nat → (d : SortContext ℒ) → Logic.FirstOrder.Env M [] d → M.Carrier .set → Prop
 
-noncomputable def query_holds_l (q : Query_code_l) (e : Nat → M.Carrier .set) (a : M.Carrier .set)
+noncomputable defₛ query_holds_l (q : Query_code_l) (e) (a : M.Carrier .set)
     (R : Hull_requests_d M := fun _ _ _ _ => True) : Prop :=
   match q with
   | ⟨[], d, _, n⟩ => R (NatPairing.first n) d (env_enum_l M e [] d (NatPairing.second n)) a
@@ -133,6 +133,6 @@ theoremₛ countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_re
 theoremₛ countable_elementary_l (f) : ∃ A : Substructure_m M, A.Elementary_m ∧
     (∀ n, A.carrier .set (f n)) ∧ ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
   obtain_dep ⟨A, a, incl, enum, _⟩ := countable_elementary_with_l M f (fun _ _ _ _ => True)
-  exact ⟨A, a, incl, enum⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

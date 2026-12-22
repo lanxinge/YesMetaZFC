@@ -61,10 +61,10 @@ theoremₛ sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n} (hw : M.IsOmega ω
       intro r rj
       rcases (ij r).mp rj with ri | eq
       · obtain_dep ⟨s,sj,rs,x,y,rx,sy,test⟩ := rows r ri
-        exact ⟨s,(jl s).mpr (.inl sj),rs,x,y,old_row rx,old_row sy,test.extend_l I g⟩
+        balance [test.extend_l]
       · have e := Z.1.eq_of_same_members r i eq
         subst r
-        exact ⟨j,jl.predecessor_mem,ij,q,m,old_row iq,(read j m).mpr (.inr ⟨rfl,rfl⟩),op⟩
+        balance via []
   obtain_dep ⟨m,G,W,q,V,hG,hW,cut,span,qW,h⟩ := all n nw
   exact ⟨m,G,W,q,V,⟨hG,cut,span,hW.2.1 q qW⟩,hW,qW,h⟩
 
@@ -78,7 +78,7 @@ theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
   obtain_dep ⟨l,nl,fv,nq,⟨z,ze,zp⟩,rows⟩ := h
-  obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   let η : Env M 9 := ⟨fun i => [p,l,V,F,m,E,R,X,ω].get i, fun _ => F⟩
   let φ : UnarySchema 9 := {code := closedₛ (sg_bind_eval_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -124,7 +124,7 @@ theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (
         exact ((upd.2 k y).trans ⟨fun h => h.elim (fun h => (ne h.1).elim) And.right,
           fun h => .inr ⟨ne,h⟩⟩).symm.trans (tail k kw ki y)
       · rintro ⟨g,ge,tail,hg⟩
-        obtain_dep ⟨x,xX,ix⟩ := ((hE g).mp ge).2.2 i iw
+        chaseₛ [((hE g).mp ge)] at i as ⟨x,xX,ix⟩
         obtain_dep ⟨u,upd,fu⟩ := senv_update_exists_l I Z ((hE f).mp fe) iw xX
         refine ⟨x,u,xX,upd,(old u ((hE u).mpr fu)).mpr ⟨g,ge,fun k kw ki y => ?_,hg⟩⟩
         by_cases eq : k = i

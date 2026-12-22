@@ -60,18 +60,18 @@ theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
   have all : ∀ γ, M.mem γ δ → Row_amalgam_d I α B R F H γ := by
     intro θ hθ
     refine (h.conditions.1.mem hθ).induction (Row_amalgam_d I α B R F H) ?_ ?_
-    · obtainₛ C, hC := ⟪γ ∈ θ | ¬ Row_amalgam_d(α, B, R, F, H, γ)⟫ using I
+    · letₛ C := ⟪γ ∈ θ | ¬ Row_amalgam_d(α, B, R, F, H, γ)⟫ using I
       exact ⟨C, hC⟩
     · intro γ hγo ih
       intro D V p q hD hV hp hq hαγ hdis hcmp
       have hs := h.stages γ D V hD hV
       have hγ := (h.conditions.2.2 γ).mpr ⟨D, hD⟩
-      have root := h.links α γ B R D V hB hR hD hV hαγ
+      haveₛ root := h.links .. hB hR hD hV hαγ
       have self {θ r} (hr : Row_d M θ r) : M.IsRestrictionOf I r r θ :=
         ⟨hr.graph, fun i s => ⟨fun hh => ⟨hr.domain i s hh, hh⟩, And.right⟩⟩
       obtain_dep ⟨P, hP, hPf⟩ := hS γ D hD p hp
       obtain_dep ⟨Q, hQ, hQf⟩ := hS γ D hD q hq
-      obtainₛ T, hT := ⟪P ∪ Q⟫
+      letₛ T := ⟪P ∪ Q⟫
       have hTf := ZF.finite_union_l I hZF hω hPf hQf hT
       have hTγ : M.MemberSubset T γ := fun i hi => ((hT i).mp hi).elim
         (fun hi => (hP i).mp hi |>.elim fun s hs' => (hs.rows p hp).domain i s hs')
@@ -100,7 +100,7 @@ theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
           apply Classical.byContradiction
           intro he
           exact ht (fun i hi => False.elim (he ⟨i, hi⟩))
-        obtain_dep ⟨m, hm, hmax⟩ := ZF.finite_max_l I hZF hω hγo hTf hTγ hne
+        obtain_dep ⟨m, hm, hmax⟩ := fillₛ ZF.finite_max_l via [hTf]
         have hmγ := hTγ m hm
         have hmα : ¬ M.mem m α := by
           intro hmα
@@ -115,9 +115,9 @@ theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
           · exact fun i hi => (he i).mp hi
           · exact (hγo.mem hmγ).transitive.memberSubset he
           · exact False.elim (hmα he)
-        obtain_dep ⟨E, hE⟩ := (h.conditions.2.2 m).mp (h.conditions.1.transitive γ hγ m hmγ)
-        obtain_dep ⟨W, hW⟩ := (h.relations.2.2 m).mp (h.conditions.1.transitive γ hγ m hmγ)
-        have link := h.links m γ E W D V hE hW hD hV (hγo.transitive.memberSubset hmγ)
+        obtainₛ E from (h.conditions.2.2 m).mp (h.conditions.1.transitive γ hγ m hmγ)
+        obtainₛ W from (h.relations.2.2 m).mp (h.conditions.1.transitive γ hγ m hmγ)
+        haveₛ link := h.links .. hE hW hD hV (hγo.transitive.memberSubset hmγ)
         have join {a b} (ha : M.mem a D) (hb : M.mem b D)
             (ham : ∀ i s, Entry_d M i s a → M.mem i m)
             (hd : Row_disjoint_d α a b) (hc : Row_cmp_d I α B R a b) : Cmp_d M D V D a b := by
@@ -131,9 +131,9 @@ theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
           obtain_dep ⟨r, hra, hrb⟩ := ih m hmγ E W a b' hE hW haE hbE hαm
             (fun i s t hi hj => hd i s t hi ((hbb.2 i t).mp hj).2) hc'
           obtain_dep ⟨s, hsp⟩ := row_splice_exists_l M hZF m r b
-          obtain_dep ⟨hsD, hsb, hsr⟩ := link.splice b b' r s hb hbb hra.1 hrb hsp
+          obtain_dep ⟨hsD, hsb, hsr⟩ := fillₛ link.splice via [hra.1]
           exact ⟨s, ⟨hsD, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hsD),
-            hs.order.trans s r a hsD (link.mem r hra.1) ha hsr ((link.order r a hra.1 haE).mpr hra.2.2)⟩, hsb⟩
+            (fillₛ hs.order.trans via [link.mem r hra.1, (link.order r a hra.1 haE).mpr hra.2.2])⟩, hsb⟩
         have lower {a} (had : ∀ i s, Entry_d M i s a → M.mem i T)
             (hn : ∀ s, ¬ Entry_d M m s a) : ∀ i s, Entry_d M i s a → M.mem i m := by
           intro i s hi
@@ -177,8 +177,8 @@ set_predicate Row_tail_bound_d / row_tail_bound_m (α p k) in M using I :=
 
 
 theoremₛ row_tail_exists_l (hZF : M.Models ZF) (α p : M.Domain) : ∃ D, Row_tail_d α p D := by
-  obtain_dep ⟨S, hS⟩ := coord_exists_l M hZF p
-  obtainₛ D, hD := ⟪z ∈ S | z ∉ α⟫
+  obtainₛ S from coord_exists_l M hZF p
+  letₛ D := ⟪z ∈ S | z ∉ α⟫
   exact ⟨D, fun i => (hD i).trans (and_congr_left fun _ => hS i)⟩
 
 /-- 把一个已有尾坐标移入新前缀，尾支撑大小严格减少一个。 -/
@@ -189,9 +189,9 @@ theoremₛ row_tail_delete_l (hZF) {α β p n s i}
     Row_tail_bound_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β p n := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨D, hD, hd⟩ := hp
-  obtain_dep ⟨E, hE⟩ := ZF.erase_set_l hZF i D
-  obtain_dep ⟨f, hf⟩ := ZF.delete_bound_l I hZF hs hd ((hD i).mpr ⟨hi, hiα⟩) hE
-  obtain_dep ⟨T, hT⟩ := row_tail_exists_l hZF β p
+  obtainₛ E from ZF.erase_set_l hZF i D
+  obtainₛ f from ZF.delete_bound_l I hZF hs hd ((hD i).mpr ⟨hi, hiα⟩) hE
+  obtainₛ T from row_tail_exists_l hZF β p
   obtainₛ g, hg := ⟪T ↪ E⟫ using I via (fun j hj => by
     obtain ⟨hj, hjβ⟩ := (hT j).mp hj
     exact (hE j).mpr ⟨(hD j).mpr ⟨hj, fun hjα => hjβ (hαβ j hjα)⟩, fun he => hjβ (he ▸ hiβ)⟩)

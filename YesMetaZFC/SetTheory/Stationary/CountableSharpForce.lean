@@ -61,18 +61,18 @@ theoremₛ cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r}
     Cr_top_d ω δ P R σ r ↔ Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r) := by
   let E := ext M Z Q T Q S
   let ZE := preserves_zf_l O Z g
-  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
+  haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have fa' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (i η) (i ω) (i W) := image_function_l i ii ifull fa
-  have p' := p.ground_image_l Z ZE i ii ifull hw hw' fa
+  haveₛ p' := p.ground_image_l via []
   obtain_dep ⟨o',empty',ho'⟩ := hw.1.1
   have ho : M.mem o ω := (Z.1.eq_of_same_members o' o fun x => iff_of_false (empty' x) (empty x)) ▸ ho'
   obtain_dep ⟨one,succ,h₁⟩ := hw.1.2 o ho
   obtain_dep ⟨G,h,f,fi,fo,ff,fg,real⟩ :=
-    cr_small_common_l zC hw ho empty h₁ succ fa row card size p O top g hb i ii ifull checks k
+    (fillₛ cr_small_common_l via [])
   let OP := p.order_l Z
   let OY := p'.order_l ZE
-  obtain_dep ⟨a,ha⟩ := h.inhabited
-  obtain_dep ⟨d,hd⟩ := k.inhabited
+  obtainₛ a from h.inhabited
+  obtainₛ d from k.inhabited
   obtain_dep ⟨l,lc,_,_⟩ := check_map_l OP Z h ha
   obtain_dep ⟨l',lc',_,_⟩ := check_map_l OY ZE k hd
   have lg x := (gval_check_map_l OP Z h ha l lc x (l x)).mpr rfl
@@ -155,8 +155,7 @@ theoremₛ cr_small_top_l {ω η P R W o κ Q T b σ δ r}
   obtain ⟨τ,ck⟩ := Classical.axiomOfChoice names
   let ρ : Env M 19 := ⟨fun j => ([ω,η,W,o,κ,P,R,σ,δ,r,Q,T,b] ++ List.ofFn τ).get j,fun _ => b⟩
   have facts (j : Fin 6) : Check_d M b ((cr_checked_m j).eval ρ) ((cr_names_m j).eval ρ) := by
-    exact Fin.cases (ck 0) (Fin.cases (ck 1) (Fin.cases (ck 2) (Fin.cases (ck 3)
-      (Fin.cases (ck 4) (Fin.cases (ck 5) (fun k => Fin.elim0 k)))))) j
+    revert j; rowₛ [ck 0, ck 1, ck 2, ck 3, ck 4, ck 5]
   have transfer (s : Bool) (sg : cr_sign_d s (Cr_top_d ω δ P R σ r)) :
       cr_sign_d s (Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r)) := by
     have raw := (cr_small_input_sat_l Z s ρ).mpr

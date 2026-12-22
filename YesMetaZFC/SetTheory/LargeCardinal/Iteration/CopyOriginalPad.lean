@@ -65,7 +65,7 @@ theoremₛ Ic_history_d.original_pad_l
   obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,d,j,succ,next,extension,old,node,edge,identity,keep,empty⟩ :=
     it_pad_l hZF tree hm
   obtain_dep ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,rows⟩ :=
-    hist.copy_pad_l hZF tree hm levels next extension empty
-  chaseₛ
+    (fillₛ hist.copy_pad_l via [])
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

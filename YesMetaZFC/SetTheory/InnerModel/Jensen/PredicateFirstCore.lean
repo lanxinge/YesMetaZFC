@@ -28,16 +28,16 @@ theoremₛ ra_c1_exists_l (Z : M.Models ZF) {ω A α c C R ρ p}
     (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
     ∃ H B D j b, Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw hC sub pC
+  obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := fillₛ ra_sw_projectum_hull_l via []
   obtain_dep ⟨B, D, F, j, b, o, level, height, iso, emb, bij, inv, pred⟩ :=
-    hull.collapse_l Z hw oa hC ob order hs ((seed p).mpr (.inr rfl))
+    (fillₛ hull.collapse_l via [(seed p).mpr (.inr rfl)])
   have sh : M.MemberSubset ρ H := fun x hx => hull.1 x ((seed x).mpr (.inl hx))
   refine ⟨H, B, D, j, b, ⟨T, β, L, seed, ob, order, hull⟩, ⟨o, level, height⟩, ⟨F, iso, inv, pred⟩, emb, bij, ?_⟩
   intro x hx
-  obtain_dep ⟨y, _, xy⟩ := iso.function.2.1 x (sh x hx)
+  chaseₛ [iso.function] at x as ⟨y, _, xy⟩
   have canonical := iso.toMc_map_d.canonical_l K (ja_value_trans_l K level) xy
-  have e := mc_fixed_transitive_l K tr sh hx canonical
-  exact (inv x x).mpr (e.symm ▸ xy)
+  haveₛ e := mc_fixed_transitive_l via []
+  balance [inv]
 
 theoremₛ Ra_p1_d.core_l (Z) {ω A α c C R ρ p}
     (hw oa hC hs sub)

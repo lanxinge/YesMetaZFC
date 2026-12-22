@@ -30,7 +30,7 @@ include club row
 /-- 在某一步之后，每个从该步出发的过渡都固定指定序数。 -/
 theoremₛ dj_stable_ordinal_l (ox : M.IsOrdinal x) :
     ∃ a, M.mem a H ∧ ∀ b, M.mem b H → M.mem a b → Dj_link_d k ω κ j a b x x := by
-  obtain_dep ⟨γ,S,a,r,gh,st,ha,rx,hit⟩ := dj_min_inverse_l C hw wt reg club row ox
+  obtain_dep ⟨γ,S,a,r,gh,st,ha,rx,hit⟩ := fillₛ dj_min_inverse_l via []
   obtain_dep ⟨ah,_,_⟩ := hit a ha
   refine ⟨a,ah,fun b bh ab => ?_⟩
   obtain_dep ⟨D,cd,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal (club.1.1 b bh)
@@ -62,14 +62,14 @@ theoremₛ dj_stable_set_l (cx : Dj_core_d k ω x) :
   obtain_dep ⟨q,code⟩ := dj_core_code_l C hw u
   have im := dj_core_inner_l Z ω
   have oq := (KP.kp_ord_image_l l k e im.inj im.full).mp (od_eval_ordinal_l J W code)
-  obtain_dep ⟨a,ah,fix⟩ := dj_stable_ordinal_l C hw wt reg club row oq
+  obtain_dep ⟨a,ah,fix⟩ := fillₛ dj_stable_ordinal_l via []
   exact ⟨a,ah,fun b bh ab => (row a ah).link_code_l C hw (row b bh).toDj_long_d
     ((row b bh).ordinal.transitive a ab) code (fix b bh ab)⟩
 
 /-- 因为过渡把临界点送到下一个支撑，每个 K 集合在这条 club 上最终常值。 -/
 theoremₛ dj_stable_club_l .. (cx) :
     ∃ D, Oc_club_d θ D ∧ ((∀ b, M.mem b D → M.mem b x) ∨ ∀ b, M.mem b D → ¬ M.mem b x) := by
-  obtain_dep ⟨a,ah,fix⟩ := dj_stable_set_l C hw wt reg club row cx
+  obtain_dep ⟨a,ah,fix⟩ := fillₛ dj_stable_set_l via []
   obtain_dep ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal (club.1.1 a ah)
   obtain_dep ⟨D,cd,both⟩ := oc_inter_club_l I Z hw wt reg club ce
   have same b (bd : M.mem b D) : M.mem a x ↔ M.mem b x := by

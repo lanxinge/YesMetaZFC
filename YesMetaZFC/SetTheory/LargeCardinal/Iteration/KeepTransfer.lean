@@ -41,7 +41,7 @@ noncomputable def Wi_extension_d (α Q G P β Q' G' P' : M.Domain) : Prop := M.S
 /-- 原指标列的实际传递直接极限，包括同一商投影与规范腿。 -/
 noncomputable def Wi_limit_d (ω B Q G c N W P : M.Domain) : Prop := ∃ L A p H R r,
   It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N W ∧
-    Smem_d I c N W ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N W P ∧
+    Smem_d I c N W ∧ It_cone_d I ω B Q G c N W P ∧
     ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f
 
 /-! 保留极限指标关系与实际良基证书的增强返回证书。`Wi_limit_d`
@@ -50,7 +50,7 @@ noncomputable def Wi_limit_tree_d (ω B T Q G c N W P : M.Domain) : Prop := ∃ 
   It_system_d B L Q G A p H R ∧
     (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
     Di_limit_d A p H R r N W ∧ Smem_d I c N W ∧
-    It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N W P ∧
+    It_cone_d I ω B Q G c N W P ∧
     (∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f) ∧
     Wf_rel_d N W
 /-- 给定根嵌入直接构造长度一的真实线性列与返回列。 -/
@@ -58,7 +58,7 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
     (mx : Smem_d I c X R) (count : M.CardinalLessOrEqual I X ω)
     (ma : Smem_d I a A S) (embed : Smap_d I ω c a X A π) :
     ∃ o α T Q G P, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf α o ∧
-      Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
+      Wi_state_d I ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
   obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
   letₛ P := ⟪α ↦ π ∈ ({π} as D)⟫ using I via (hD π).mpr rfl with pf, ps
@@ -71,9 +71,9 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
     exact (ho i (one j hj ▸ hij)).elim
   · intro i d Y W hd pair
     obtain_dep ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
-    exact eq.symm ▸ count
+    balance [eq.symm]
   · chaseₛ
-  · chaseₛ [tree.diagram]
+  · balance via [tree.diagram]
 
 /-! ## 反射壳固定原有限历史中的全部内部箭头
 
@@ -105,13 +105,13 @@ theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List L
     exact_pack ⟨X,W,K,model,source,(fillₛ h.model_fixed_l via [source.transitive, state.count i b X W ib model.1.1])⟩
   have eq := h.function_fixed_l hZF hw qq state.diagram.model_function
     (fun i b ib => nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) (by
-      chaseₛ)
+      balance via [])
   have eg := h.function_fixed_l hZF hw gg state.diagram.map_function (by
     intro p f pf
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
     obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
     have bounds := state.diagram.order.bound i j ⟨p,pair,hp⟩
-    exact h.pair_fixed_l hZF hw pair (nat i (inside i bounds.1)) (nat j (inside j bounds.2))) (by
+    balance [h.pair_fixed_l]) (by
     intro p f f₀ pf ff
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
     obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
@@ -120,26 +120,26 @@ theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List L
     obtain_dep ⟨e,je⟩ := (state.diagram.model_domain j).mp bounds.2
     obtain_dep ⟨X,W,_,model,_,_,_,points⟩ := recover ib
     obtain_dep ⟨Y,Z,_,target,_,_,_,points'⟩ := recover je
-    have map := state.diagram.elementary i j f b X W e Y Z ⟨p,pair,pf⟩ ib je model.1 target.1
+    haveₛ map := state.diagram.elementary .. ⟨p,pair,pf⟩ ib je model.1 target.1
     have ef := h.function_fixed_l hZF hw ff map.1.1.1
-      (fun x y xy => points x (map.1.1.input_mem_of_pairMember xy))
-      (fun _ y _ xy _ => points' y (map.1.1.output_mem_of_pairMember xy))
+      (fun x y xy => points x (by chaseₛ))
+      (fun _ y _ xy _ => points' y (by chaseₛ))
     exact ef ▸ ff)
-  exact ⟨en,et,eq,eg⟩
+  balance via []
 
 /-- 返回目标允许移动；原返回图通过反坍塌的完整初等限制因子分解。 -/
 theoremₛ wi_reflected_returns_l .. {Φ}
     {k} {v} (h hw hω)
     {n T Q G a A U H a' A' U' H'}
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω n T Q G a' A' U' H') (hn)
+    (state : Wi_state_d I ω n T Q G a' A' U' H') (hn)
     (qq : Rd_entry_d Q Q π) (aa : Rd_entry_d a a' π) (domain : Rd_entry_d A A' π)
     (relation : Rd_entry_d U U' π) (hh : Rd_entry_d H H' π) :
-    It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω n Q G a A U H := by
+    It_embedding_d I ω n Q G a A U H := by
   have vt := v_transitive_l I h.rank
   have nat := h.map.natural_l hZF hw h.transitive vt h.model h.target hω
   have inside i (hi : M.mem i n) := hw.transitive (ZF.modelsKP hZF) n hn i hi
-  have model := h.map.smdl_preimage_l hZF hw h.transitive vt h.model h.target aa domain relation state.returns.model
-  obtain_dep ⟨j,embed,cut⟩ := h.restrict_l hZF hw hω model state.returns.model domain relation
+  haveₛ model := h.map.smdl_preimage_l via [hw, h.transitive, vt, h.model, h.target, state.returns.model]
+  obtain_dep ⟨j,embed,cut⟩ := fillₛ h.restrict_l via [state.returns.model]
   obtain_dep ⟨fn,dom⟩ := h.map.function_preimage_l hZF hw h.transitive vt h.model h.target
     (nat n hn) hh state.returns.function state.returns.domain
   have fixed {i b X W : M.Domain} (ib : Rd_entry_d i b Q) (mx : Smdl_d I b X W) :
@@ -148,57 +148,57 @@ theoremₛ wi_reflected_returns_l .. {Φ}
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I my.1 mx
     obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
-    exact (h.model_fixed_l hZF hw hω bb my src.transitive (state.count i b Y Z ib my.1.1)).2
+    exact (fillₛ h.model_fixed_l via [src.transitive, state.count i b Y Z ib my.1.1]).2
   have image {i f : M.Domain} (edge : Rd_entry_d i f H) :
       ∃ f', Rd_entry_d f f' π ∧ Rd_entry_d i f' H' := by
     obtain_dep ⟨p,pair,hp⟩ := edge
-    have hf := (pair.mem_l M h.transitive (h.transitive H (h.map.1.1.input_mem_of_pairMember hh) p hp)).2
-    obtain_dep ⟨f',_,ff⟩ := h.map.1.1.2.2 f hf
+    have hf := (pair.mem_l M h.transitive (h.transitive H (by chaseₛ [h.map.1.1]) p hp)).2
+    chaseₛ [h.map.1] at f as ⟨f',_,ff⟩
     exact ⟨f',ff,(h.map.entry_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((dom i).mpr ⟨f,⟨p,pair,hp⟩⟩))) ff hh).mp ⟨p,pair,hp⟩⟩
   have returns {i f b X W : M.Domain} (ir : Rd_entry_d i f H) (ib : Rd_entry_d i b Q)
       (mx : Smdl_d I b X W) : Smap_d I ω b a X A f := by
     obtain_dep ⟨f',ff,ir'⟩ := image ir
-    have next := state.returns.elementary i f' b X W ir' ib mx
+    haveₛ next := state.returns.elementary via []
     have fix := fixed ib mx
     have actual := fn0_function_l (ZF.modelsKP hZF)
       ((h.map.function_l hZF hw h.transitive vt h.model h.target fix.1 domain ff).mpr
         (fn0_of_function_l (ZF.modelsKP hZF) next.1.1))
     exact smap_factor_l I hZF next embed actual fun x y z xy yz =>
       (h.map.entry_l hZF hw h.transitive vt h.model h.target
-        (fix.2 x (actual.input_mem_of_pairMember xy)) ((cut.2 y z).mp yz).2 ff).mp xy
+        (fix.2 x (by chaseₛ)) ((cut.2 y z).mp yz).2 ff).mp xy
   refine ⟨model,fn,dom,fun _ _ _ _ _ ir ib mx => returns ir ib mx,?_⟩
   intro i l g p q edge ip lq x y z xy yz
   have bounds := state.diagram.order.bound i l (state.diagram.map_bound_l hZF edge)
   obtain_dep ⟨b,X,W,ib,mx⟩ := state.diagram.model_l hZF bounds.1
   obtain_dep ⟨e,Y,Z,le,my⟩ := state.diagram.model_l hZF bounds.2
-  have arrow := state.diagram.elementary i l g b X W e Y Z edge ib le mx my
+  haveₛ arrow := state.diagram.elementary via []
   obtain_dep ⟨p',pp,ip'⟩ := image ip
   obtain_dep ⟨q',qq',lq'⟩ := image lq
   have hz := (returns lq le my).1.1.output_mem_of_pairMember yz
-  obtain_dep ⟨z',_,zz⟩ := h.map.1.1.2.2 z (h.transitive A (h.map.1.1.input_mem_of_pairMember domain) z hz)
+  chaseₛ [h.map.1] at z as ⟨z',_,zz⟩
   have target := (h.map.entry_l hZF hw h.transitive vt h.model h.target
-    ((fixed le my).2 y (arrow.1.1.output_mem_of_pairMember xy)) zz qq').mp yz
+    ((fixed le my).2 y (by chaseₛ)) zz qq').mp yz
   exact (h.map.entry_l hZF hw h.transitive vt h.model h.target
-    ((fixed ib mx).2 x (arrow.1.1.input_mem_of_pairMember xy)) zz pp).mpr
-      (state.returns.commute i l g p' q' edge ip' lq' x y z' xy target)
+    ((fixed ib mx).2 x (by chaseₛ)) zz pp).mpr
+      (fillₛ state.returns.commute via [])
 
 /-! ## 线性模型列的返回因子随实际新结点延长 -/
 
-theoremₛ Wi_state_d.branch_l {ω α T Q G a A S P} (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) :
+theoremₛ Wi_state_d.branch_l {ω α T Q G a A S P} (h : Wi_state_d I ω α T Q G a A S P) :
     It_branch_d α T α := by
   refine ⟨fun _ hi => hi, ?_, fun i j hij _ => (h.diagram.order.bound i j hij).1, fun i hi => ⟨i, hi, Or.inl rfl⟩⟩
   intro i j hi hj
   rcases (h.diagram.order.ordinal.mem hi).trichotomy hZF.1 (h.diagram.order.ordinal.mem hj)
     (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) i j) with eq | lt | gt
   · exact Or.inl ((hZF.1.eq_of_same_members i j eq) ▸ h.diagram.order.refl i hi)
-  · exact Or.inl (h.linear i j hj lt)
-  · exact Or.inr (h.linear j i hi gt)
+  · balance [Or.inl, h.linear]
+  · balance [Or.inr, h.linear]
 
 /-- 旧返回列只追加新因子；所有旧值和所有交换三角形都保留。 -/
 theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     (h) (hβ : M.SuccessorOf β α)
-    (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G')
+    (diagram : It_diagram_d I ω β U Q' G')
     (order : ∀ i j, Rd_entry_d i j T → Rd_entry_d i j U)
     (tip : ∀ i, M.mem i α → Rd_entry_d i α U)
     (qs : ∀ i d, Rd_entry_d i d Q' ↔ Rd_entry_d i d Q ∨ i = α ∧ d = c)
@@ -206,7 +206,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     (mn : Smem_d I c N W) (source : ∃ K, Ep_source_d I ω ω K N W) (count : M.CardinalLessOrEqual I N ω)
     (hs : Smap_d I ω c a N A σ)
     (squares : ∀ i f j, Rd_entry_d i f P → It_map_d G' i α j → It_comp_d j σ f) :
-    ∃ P', Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
+    ∃ P', Wi_state_d I ω β U Q' G' a A S P' ∧
       ∀ i f, Rd_entry_d i f P' ↔ Rd_entry_d i f P ∨ i = α ∧ f = σ := by
   have no := KP.mem_irrefl_d (ZF.modelsKP hZF) α
   obtain_dep ⟨P', pf, ps⟩ := Structure.IsSequenceOfLength.exists_append (value := σ) (ZF.modelsKP hZF) I
@@ -218,7 +218,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
   refine ⟨P', ⟨⟨diagram, ?_, ?_, ?_⟩, ⟨h.returns.model, pf.2.1, pf.2.2, ?_, ?_⟩⟩, ps⟩
   · intro i j hj hij
     rcases (hβ j).mp hj with hj | eq
-    · exact order i j (h.linear i j hj hij)
+    · balance [order, h.linear]
     · have eq := hZF.1.eq_of_same_members j α eq
       subst j
       exact tip i hij
@@ -226,9 +226,9 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     exact ((qs i d).mp hd).elim (h.sources i d) (fun hh => hh.2.symm ▸ source.elim fun K s => ⟨N, W, K, mn, s⟩)
   · intro i d X R hd pair
     rcases (qs i d).mp hd with hd | ⟨_, rfl⟩
-    · exact h.count i d X R hd pair
+    · balance [h.count]
     · obtain_dep ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
-      exact eq.symm ▸ count
+      balance [eq.symm]
   · intro i f d X R hf hd mx
     rcases (ps i f).mp hf with hf | ⟨ei, ef⟩
     · exact h.returns.elementary i f d X R hf ((qold i d ((h.returns.domain i).mpr ⟨f, hf⟩)).mp hd) mx
@@ -243,8 +243,8 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
       exact h.returns.commute i j f u v edge ((old i u hi).mp hu) hv x y z hxy hyz
     · subst j v
       rcases (ps i u).mp hu with hu | ⟨ei, eu⟩
-      · exact ((squares i u f hu edge).2 x z).mpr ⟨y, hxy, hyz⟩
-      · chaseₛ [diagram]
+      · balance via []
+      · balance via [diagram]
 
 end
 
@@ -254,13 +254,13 @@ end
 这使极限取并只须回到含有有限多个指定条目的同一旧行。
 -/
 
-noncomputable def Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
+noncomputable defₛ Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
   (∀ i c, Rd_entry_d i c Q → Rd_entry_d i c Q') ∧
   (∀ i j f, It_map_d G i j f → It_map_d G' i j f) ∧
   ∀ i f, Rd_entry_d i f P → Rd_entry_d i f P'
 noncomputable def Wi_at_d (H i T Q G P : M.Domain) : Prop := ∃ s, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P
 
-theoremₛ Wi_keep_d.refl_l (Q G P : M.Domain) : Wi_keep_d Q G P Q G P := ⟨fun _ _ h => h, fun _ _ _ h => h, fun _ _ h => h⟩
+theoremₛ Wi_keep_d.refl_l (Q G P) : Wi_keep_d Q G P Q G P := ⟨fun _ _ h => h, fun _ _ _ h => h, fun _ _ h => h⟩
 theoremₛ Wi_keep_d.trans_l {Q G P Q' G' P' Q'' G'' P'' : M.Domain}
     (h : Wi_keep_d Q G P Q' G' P') (g : Wi_keep_d Q' G' P' Q'' G'' P'') : Wi_keep_d Q G P Q'' G'' P'' :=
   ⟨fun i c hc => g.1 i c (h.1 i c hc), fun i j f hf => g.2.1 i j f (h.2.1 i j f hf), fun i f hf => g.2.2 i f (h.2.2 i f hf)⟩
@@ -276,16 +276,16 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P'}
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (h : Wi_extension_d α Q G P β Q' G' P') : Wi_keep_d Q G P Q' G' P' :=
+    (state : Wi_state_d I ω α T Q G a A S P) (h : Wi_extension_d α Q G P β Q' G' P') : Wi_keep_d Q G P Q' G' P' :=
   ⟨h.2.1, fun i j f hf => (h.2.2.1 i j f (state.diagram.order.bound i j (state.diagram.map_bound_l hZF hf)).2).mpr hf, h.2.2.2⟩
 
 theoremₛ Wi_history_d.at_l {ω a A S α D H i T Q G P}
     (h : Wi_history_d hZF ω a A S α D H) (hi : Wi_at_d H i T Q G P) :
-    ∃ β, M.SuccessorOf β i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P := by
+    ∃ β, M.SuccessorOf β i ∧ Wi_state_d I ω β T Q G a A S P := by
   obtain_dep ⟨s, hs, pack⟩ := hi
   obtain_dep ⟨β, T₀, Q₀, G₀, P₀, hβ, pack₀, state⟩ := h.rows i s hs
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
-  exact ⟨β, hβ, state⟩
+  balance via []
 
 theoremₛ Wi_history_d.restrict_l {ω a A S α D H β J}
     (h) (sub : M.MemberSubset β α)
@@ -293,7 +293,7 @@ theoremₛ Wi_history_d.restrict_l {ω a A S α D H β J}
   refine ⟨fn0_of_function_l (ZF.modelsKP hZF) (r.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) h.function) sub),
     fun i s hs => h.rows i s ((r.2 i s).mp hs).2, ?_⟩
   intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
-  exact h.past i j T Q G P U Q' G' P' hij ⟨s, ((r.2 i s).mp hs).2, ps⟩ ⟨t, ((r.2 j t).mp ht).2, pt⟩
+  exact fillₛ h.past .. hij ⟨s, ((r.2 i s).mp hs).2, ps⟩ ⟨t, ((r.2 j t).mp ht).2, pt⟩
 
 end
 
@@ -312,7 +312,7 @@ theoremₛ wi_keep_outer_l
     {Q G U Q' G' U' : (smdl_structure_l J (R := R) model.1.2.1).Domain}
     (keep : Wi_keep_d Q G U Q' G' U') : Wi_keep_d Q.val G.val U.val Q'.val G'.val U'.val := by
   let N := smdl_structure_l J (R := R) model.1.2.1
-  have ext := smem_ext_l J model.1 model.2 trans hE
+  haveₛ ext := smem_ext_l via [model.1, model.2]
   have full := smem_full_l J model trans
   have entry (a b f : N.Domain) : Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val := by
     let ρ : Env N 3 := ⟨fun k => [a,b,f].get k,fun _ => a⟩
@@ -324,7 +324,7 @@ theoremₛ wi_keep_outer_l
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
     have bound := bounds (f := f) edge
     exact (entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ g).mp
-      (preserve ⟨a,bound.1⟩ ⟨b,bound.2⟩ ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))
+      (fillₛ preserve .. ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))
   refine ⟨fun _ _ edge => move keep.1 edge,?_,fun _ _ edge => move keep.2.2 edge⟩
   intro i j f ⟨p,pair,pf⟩
   have bound := bounds (f := G) pf

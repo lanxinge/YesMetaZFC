@@ -37,7 +37,7 @@ theoremₛ nm_append_prefix_l {n m X a s t u} (hm : M.SuccessorOf m n)
     (id : ∀ i j, Rd_entry_d i j u ↔ M.mem i n ∧ i = j)
     (fs : Fn0_d n X s) (append : Nm_append_d Z n s a t) : Cp0_d n m X u t s := by
   refine ⟨fs,fun i hi => ?_⟩
-  obtain_dep ⟨x,hx,ix⟩ := fs.2.1 i hi
+  chaseₛ [fs] at i as ⟨x,hx,ix⟩
   exact_pack ⟨i,(hm i).mpr (Or.inl hi),x,hx,(id i i).mpr ⟨hi,rfl⟩,(append.2 i x).mpr (Or.inl ix),ix⟩
 
 /-- 追加一个坐标，得到实际后继长度函数图。 -/
@@ -51,7 +51,7 @@ theoremₛ nm_append_full_l {n m H s a} (hn : M.IsOrdinal n) (hm)
     obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
     refine ⟨x,?_,ix⟩
     rcases (graph i x).mp ix with h | ⟨_,rfl⟩
-    · exact fn.output_mem_of_pairMember h
+    · chaseₛ
     · exact ha⟩
   exact ⟨t,⟨seq.2.1,graph⟩,fn0_of_function_l kp ft⟩
 
@@ -67,11 +67,11 @@ theoremₛ nm_append_l {n m H s a} (hn hm hs) (hi : M.IsIncreasingOrdinalSequenc
   refine ⟨t,app,fs,⟨⟨⟨KP.successor_isOrdinal kp hn hm,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩
   · intro i _ x ix
     rcases (graph i x).mp ix with h | ⟨_,rfl⟩
-    · exact hi.1.2 i (fn.input_mem_of_pairMember h) x h
+    · balance [hi.1.2]
     · exact oa
   · intro i _ j _ ij x y ix jy
     rcases (graph j y).mp jy with jy | ⟨ej,ey⟩
-    · have jn := fn.input_mem_of_pairMember jy
+    · chaseₛ as jn : M.mem j n
       rcases (graph i x).mp ix with ix | ⟨ei,_⟩
       · balance [hi.2, (fn.input_mem_of_pairMember ix)]
       · exact (KP.mem_irrefl_d kp n (hn.transitive j jn n (ei ▸ ij))).elim
@@ -82,19 +82,19 @@ theoremₛ nm_append_split_l {n m H t} (hm) (ht : Fn0_d m H t) :
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp ht
   have sub : M.MemberSubset n m := fun i hi => (hm i).mpr (Or.inl hi)
-  obtain_dep ⟨a,ha,na⟩ := fn.2.2 n hm.predecessor_mem
+  chaseₛ [fn, hm.predecessor_mem] at n as ⟨a,ha,na⟩
   obtainₛ s, cut := ⟪t ↾ n⟫ using I
   refine_pack ⟨s,a,fn0_of_function_l kp (cut.isSetFunctionFromTo fn sub),ha,fn.1,?_⟩
   intro i x
   constructor
   · intro ix
-    rcases (hm i).mp (fn.input_mem_of_pairMember ix) with hi | eq
+    rcases (hm i).mp (by chaseₛ) with hi | eq
     · exact Or.inl ((cut.2 i x).mpr ⟨hi,ix⟩)
     · have e := Z.1.eq_of_same_members i n eq
       subst i
       exact Or.inr ⟨rfl,fn.1.2 n x a ix na⟩
   · rintro (ix | ⟨rfl,rfl⟩)
-    · exact ((cut.2 i x).mp ix).2
+    · balance [cut.2]
     · exact na
 
 /-- 递增后继列取原前缀，末值严格超过前缀的全部值。 -/
@@ -108,8 +108,8 @@ theoremₛ nm_append_read_l .. (hn hm ht) (inc : M.IsIncreasingOrdinalSequence I
   have lift {i x} (ix : Rd_entry_d i x s) := (app.2 i x).mpr (Or.inl ix)
   refine_pack ⟨s,a,hs,⟨⟨⟨hn,fs.1,fs.2.1⟩,fun i hi x ix => inc.1.2 i (sub i hi) x (lift ix)⟩,
     fun i hi j hj ij x y ix jy => inc.2 i (sub i hi) j (sub j hj) ij x y (lift ix) (lift jy)⟩,
-    ha,fun i x ix => inc.2 i (sub i (fs.input_mem_of_pairMember ix)) n hm.predecessor_mem
-      (fs.input_mem_of_pairMember ix) x a (lift ix) ((app.2 n a).mpr (Or.inr ⟨rfl,rfl⟩)),app⟩
+    ha,fun i x ix => inc.2 i (sub i (by chaseₛ)) n hm.predecessor_mem
+      (by chaseₛ) x a (lift ix) ((app.2 n a).mpr (Or.inr ⟨rfl,rfl⟩)),app⟩
 
 /-- 测度一集内任意内部有限长度的递增列，均可再选择一个更大的测度一集。
 空列直接使用原大集，非空列只需排除最后一项以下的初段。 -/
@@ -119,7 +119,7 @@ theoremₛ nm_above_l {ω κ U n H s} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     ∃ A, M.mem A U ∧ M.MemberSubset A H ∧ ∀ a, M.mem a A → ∀ i x, Rd_entry_d i x s → M.mem x a := by
   rcases omega_cases_l (ZF.modelsKP Z) hw hn with empty | ⟨m,hm,succ⟩
   · exact ⟨H,hH,fun _ h => h,fun _ _ i _ ix => (empty i (fn.bound_l ix).1).elim⟩
-  · obtain_dep ⟨b,hb,mb⟩ := fn.2.1 m succ.predecessor_mem
+  · chaseₛ [fn, succ.predecessor_mem] at m as ⟨b,hb,mb⟩
     obtain_dep ⟨D,hD,tail⟩ := nu_tail_l Z hκ measure.ultra measure.nonprincipal measure.complete
       (measure.ultra.1.1 H hH b hb)
     obtain_dep ⟨A,hA,ah,ad⟩ := measure.ultra.1.2.2.2 H D hH hD
@@ -173,13 +173,13 @@ theoremₛ nm_fubini_l {ω κ U n m S R B} (hw hκ wκ measure)
   · rintro ⟨H,hH,pos⟩
     obtain_dep ⟨J,hJ,hom⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal mn R
     rcases hom with yes | no
-    · exact ⟨J,hJ,yes⟩
+    · balance via []
     · obtain_dep ⟨A,hA,ah,aj⟩ := measure.ultra.1.2.2.2 H J hH hJ
       obtain_dep ⟨s,hs,incS⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hA
       obtain_dep ⟨D,hD,fiber⟩ := ((sections s).mp (pos s (hs.mono_target_l ah) incS)).2
       obtain_dep ⟨K,hK,ka,kb⟩ := upper hA hs incS
       obtain_dep ⟨C,hC,cd,ck⟩ := measure.ultra.1.2.2.2 D K hD hK
-      obtain_dep ⟨a,ha⟩ := measure.ultra.2.1 C hC
+      obtainₛ a from measure.ultra.2.1 C hC
       obtain_dep ⟨aκ,t,app,tr⟩ := (fiber a).mp (cd a ha)
       obtain_dep ⟨u,app',fu,iu⟩ := nm_append_l Z on hm hs incS (ka a (ck a ha)) (hκ.mem aκ) (kb a (ck a ha))
       exact (no u (fu.mono_target_l aj) iu (app.unique_l Z app' ▸ tr)).elim

@@ -36,21 +36,21 @@ theoremₛ unfold_l (g : Ra_grade_d k ω A X L n G H) :
   refine ⟨nw,h,b.imp_right ?_⟩
   balance via []
 
-theoremₛ functions_l (g : Ra_grade_d k ω A X L n G H) :
+theoremₛ functions_l (g) :
     M.IsSetFunctionFromTo (kp_pair_l k) G X X ∧ M.IsSetFunctionFromTo (kp_pair_l k) H X X := by
   obtain ⟨_,h,b⟩ := g.unfold_l
   exact ⟨b.elim (fun v => v.2.1) (fun ⟨_,_,_,_,_,_,v⟩ => v.1),h.1⟩
 
-theoremₛ zero_l (g : Ra_grade_d k ω A X L n G H) (zero : ∀ t, ¬ M.mem t n) : Ra_sw_flag_d k A X L G :=
+theoremₛ zero_l (g) (zero : ∀ t, ¬ M.mem t n) : Ra_sw_flag_d k A X L G :=
   g.unfold_l.2.2.elim And.right (fun ⟨i,hin,_⟩ => (zero i hin).elim)
 
-theoremₛ prev_l (hw : M.IsOmega ω) (g : Ra_grade_d k ω A X L n G H) (mn : M.SuccessorOf n m) :
+theoremₛ prev_l (hw : M.IsOmega ω) (g) (mn : M.SuccessorOf n m) :
     ∃ S T, Ra_grade_d k ω A X L m S T ∧ Ra_jump_d k X L T G := by
   obtain ⟨nw,_,h⟩ := g.unfold_l
   rcases h with ⟨empty,_⟩ | ⟨i,hi,S,T,add,prev,jump⟩
   · exact (empty m mn.predecessor_mem).elim
   · obtain rfl := add.predecessor_eq k.1 ((hw.members_areOrdinals k n nw).mem hi) mn
-    exact ⟨S,T,prev,jump⟩
+    balance via []
 
 end Ra_grade_d
 
@@ -72,7 +72,7 @@ theoremₛ ra_grade_zero_l (nw : M.mem n ω) (empty : ∀ t, ¬ M.mem t n)
   exact ⟨nw,eval,.inl ⟨empty,flag⟩⟩
 
 theoremₛ Ra_grade_d.next_l (g : Ra_grade_d k ω A X L m S T) (mn : M.SuccessorOf n m)
-    (nw : M.mem n ω) (jump : Ra_jump_d k X L T G) (eval : Ra_tm_graph_d k X G H) :
+    (nw) (jump : Ra_jump_d k X L T G) (eval) :
     Ra_grade_d k ω A X L n G H := by
   obtain_dep ⟨F,run,r,rf,prev⟩ := g
   obtain_dep ⟨p,gh⟩ := I.total G H

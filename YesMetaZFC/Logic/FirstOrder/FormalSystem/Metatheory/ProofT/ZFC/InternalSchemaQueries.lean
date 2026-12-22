@@ -44,7 +44,7 @@ theoremₛ axiom_query_named (h𝒩)
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) ReducedAxiomNumber.localTest.condition.body) := by
   balance [unary_named, axiomTest]
 
-theoremₛ axiom_query_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ axiom_query_positive_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedAxiomNumber.localTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => axiomTest h𝒩)
 

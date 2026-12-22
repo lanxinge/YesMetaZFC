@@ -61,7 +61,7 @@ include read
 /-- 参数 b 作为第一个变元，后面依次是 ξ、γ、a、x。 -/
 theoremₛ eg_star_def_l (hw : M.IsOmega ω) (cut : Ra_cut_d A X Q)
     (wx : M.mem ω X) (dx : M.mem d X) (cc : M.mem χ X) (cb : M.mem χ β)
-    (trace : Eg_trace_d ω d β X j F) {i₀ i₁ i₂ : Fin l₀}
+    (trace : Eg_trace_d ω d β X j F) {i₀ i₁ i₂}
     (iw : name (σ.bound i₀) ω) (id' : name (σ.bound i₁) d) (ic : name (σ.bound i₂) χ)
     (active : Def (fun y : Fin 2 → U.Domain =>
       Eg_valid_d ω d β (y 0).val (y 1).val ∧ Eg_hit_d F (y 0).val (y 1).val)) :
@@ -71,9 +71,8 @@ theoremₛ eg_star_def_l (hw : M.IsOmega ω) (cut : Ra_cut_d A X Q)
   have layer := ja_layer_def_l Z (name := name) dst ob lx cut read
   have piece := eg_piece_def_l Z (name := name) dst hw tx (ja_value_closed_l K ob lx).1 cc
     (ob.transitive χ cb) trace read wx iw ic active
-  let φ : Formula 1 10 := eg_window_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  let φ := set! (ω d P Q T b ξ γ a x) ⟪⌜eg_window_m⌝ₚ(ω, d, P, Q, T, b, ξ, γ, a, x)⟫
+  have closed : φ.FreeClosed := by closedₛ
   have win : Def (fun y : Fin 10 → U.Domain =>
       Eg_window_d (y 0).val (y 1).val (y 2).val (y 3).val (y 4).val
         (y 5).val (y 6).val (y 7).val (y 8).val (y 9).val) := by
@@ -83,7 +82,7 @@ theoremₛ eg_star_def_l (hw : M.IsOmega ω) (cut : Ra_cut_d A X Q)
     exact eg_window_sat_l k ..
   -- 剩余八个位置按 P、H、T、b、ξ、γ、a、x 排列。
   have guard := (win.at_l i₀ (z := ⟨ω,wx⟩) iw).at_l i₁ (z := ⟨d,dx⟩) id'
-  let pair (i j : Fin 8) : Fin 2 → Fin 8 := Fin.cases i (fun _ => j)
+  let pair (i j : Fin 8) : Fin 2 → Fin 8 := [i, j].get
   have data := guard.and_l ((layer.subst_l (pair 4 2)).and_l ((layer.subst_l (pair 5 1)).and_l
     ((piece.subst_l (pair 2 0)).and_l (active.subst_l (pair 6 7)))))
   apply (((data.some_l read).some_l read).some_l read).congr_l

@@ -73,7 +73,7 @@ noncomputable instance sat_st {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.
   | iff _ _ ih ik => letI := ih ρ; letI := ik ρ; exact st_iff
   | forallE s φ ih => letI := fun a => ih (ρ.pushBound a); exact st_all
 
-noncomputable def Env_rel {b f} (ρ τ : Env.{u} b f) : Prop :=
+noncomputable defₛ Env_rel {b f} (ρ τ : Env.{u} b f) : Prop :=
   (∀ {s} (i : Variable b s), V.eq (ρ.boundVal i) (τ.boundVal i)) ∧
   (∀ {s} (i : Variable f s), V.eq (ρ.freeVal i) (τ.freeVal i))
 
@@ -118,7 +118,7 @@ theoremₛ sat_congr .. (φ : FirstOrder.Formula ℒ b f) {ρ τ}
 
 theoremₛ tm_rename {b f b' f' s} (t)
     (ξ : VariableRenaming b b') (η : VariableRenaming f f')
-    (ρ : Env.{u} b' f') (τ : Env.{u} b f)
+    (ρ : Env.{u} b' f') (τ)
     (h : ∀ {s} (i : Variable b s), ρ.boundVal (ξ i) = τ.boundVal i)
     (k : ∀ {s} (i : Variable f s), ρ.freeVal (η i) = τ.freeVal i) :
     (t.renameMapped ξ η).eval ρ = t.eval τ := by
@@ -141,7 +141,7 @@ theoremₛ sat_rename {b f b' f'} (φ ξ η ρ τ h k) :
         (sat_mem _ _ _).trans ((tm_rename t ξ η ρ τ h k) ▸
           (tm_rename t' ξ η ρ τ h k) ▸ (sat_mem t t' τ).symm)
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
   | imp _ _ ih ik => balance [imp_congr, ih, ik]
   | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
@@ -182,7 +182,7 @@ theoremₛ sat_subst {b f b' f'} (φ θ η ρ τ h k) :
         (sat_mem _ _ _).trans ((tm_subst t θ η ρ τ h k) ▸
           (tm_subst t' θ η ρ τ h k) ▸ (sat_mem t t' τ).symm)
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
   | imp _ _ ih ik => balance [imp_congr, ih, ik]
   | iff _ _ ih ik => balance [st_iff_congr, ih, ik]

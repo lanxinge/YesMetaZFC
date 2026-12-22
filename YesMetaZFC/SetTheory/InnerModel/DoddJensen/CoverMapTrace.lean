@@ -25,20 +25,19 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
   obtain_dep ⟨c, U, d, V, f, src, dst, res, map⟩ := elem
   obtain_dep ⟨e, ee, inj⟩ := num
   have fn := map.1.1
-  obtain_dep ⟨W, wf, tw⟩ := fn.2.2 T xe
-  obtain_dep ⟨g, gf, eg⟩ := fn.2.2 e ee
+  chaseₛ [fn] at T as ⟨W, wf, tw⟩
+  chaseₛ [fn] at e as ⟨g, gf, eg⟩
   have step := (res.2 κ δ).mpr ⟨ke, kd⟩
   let ψ := co_inj0_m (.newest : Term 3) (.bound 1) (.bound 2)
-  let η (x a b : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases a (fun _ => b)), fun _ => x⟩
+  let η (x a b : M.Domain) := envₛ[x, a, b]
   have read x a b : Formula.satisfies (η x a b) ψ ↔ M.IsSetInjectionFromTo I b x a :=
     (co_inj0_sat_l Z.1 (η x a b) .newest (.bound 1) (.bound 2)).trans (co_inj0_iff_l k)
-  have eq := smap_delta_l I Z hw te tf src dst map ψ (by simp -implicitDefEqProofs [ψ]) (co_inj0_delta_l ..)
-    (η T κ e) (η W δ g) (Fin.cases tw (Fin.cases step (fun _ => eg)))
+  have eq := smap_delta_l I Z hw te tf src dst map ψ (by closedₛ) (co_inj0_delta_l ..)
+    (η T κ e) (η W δ g) (by rowₛ)
   have out := (read W δ g).mp (eq.mp ((read T κ e).mpr inj))
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases e (fun _ => g)), fun _ => κ⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (rd_entry0_m (.bound 1) .newest (.bound 5)))
+    code := closedₛ set! (w x z u v) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   have sat x y : φ.denote ρ x y ↔ ∃ i, M.mem i κ ∧ Rd_entry_d x i e ∧ Rd_entry_d y i g := by
     simp only [φ, schema_read, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
@@ -46,7 +45,7 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
   have name x y (xy : Rd_entry_d x y f) i (ik : M.mem i κ) (xi : Rd_entry_d x i e) : Rd_entry_d y i g :=
     (map.entry_l Z hw te tf src dst xy ((res.2 i i).mpr ⟨te κ ke i ik, fix i ik⟩) eg).mp xi
   obtain_dep ⟨r, cr, pairs⟩ := (ce.transitive_l Z xe).relation_l Z hw (cf.transitive_l Z wf) φ ρ
-    (Fin.cases (ce.transitive_l Z ke) (Fin.cases (ce.transitive_l Z ee) (fun _ => cf.transitive_l Z gf)))
+    (by rowₛ [ce.transitive_l Z ke, ce.transitive_l Z ee, cf.transitive_l Z gf])
   refine ⟨r, cr, ?_, fun x y => ⟨?_, ?_⟩⟩
   · intro p pr
     balance via [pairs]
@@ -54,11 +53,11 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
     obtain_dep ⟨_, xt, _, _, tag', val⟩ := (pairs p).mp pr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
     obtain_dep ⟨i, ik, xi, yi⟩ := (sat x y).mp val
-    obtain_dep ⟨z, _, xz⟩ := fn.2.2 x (te T xe x xt)
+    chaseₛ [fn, (te T xe x xt)] at x as ⟨z, _, xz⟩
     chaseₛ
   · rintro ⟨xt, xj⟩
     have xy := (res.2 x y).mpr ⟨te T xe x xt, xj⟩
-    obtain_dep ⟨i, ik, xi⟩ := inj.1.2.2 x xt
+    chaseₛ [inj] at x as ⟨i, ik, xi⟩
     obtain_dep ⟨p, tag⟩ := I.total x y
     exact ⟨p, tag, (pairs p).mpr ⟨x, xt, y, (map.member_l I Z hw src dst xy tw).mp xt,
       tag, (sat x y).mpr ⟨i, ik, xi, name x y xy i ik xi⟩⟩⟩
@@ -74,8 +73,8 @@ theoremₛ dj_region_number_l {t d A} (wd : M.mem ω d.val) (dt : D.mem d t)
     (xt : M.mem T A.val) : ∃ e, M.mem e A.val ∧ M.IsSetInjectionFromTo I e T d.val := by
   have im := dj_core_inner_l Z ω
   have lt := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := t)).mpr lim
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full ho hw
+  letₛ o := ⟪ωₛ[D]⟫ via W
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have od : D.mem o d := Eq.mpr (congrArg (fun w => M.mem w d.val) eq) wd
   let x : D.Domain := ⟨T, A.property.transitive_l Z xt⟩
   obtain_dep ⟨i, it, _, u⟩ := ZF.hmem_size_l J W ((ha x).mp xt)
@@ -91,13 +90,13 @@ theoremₛ dj_pull_number_l {B Y} {Φ} (m : Lr_map_d k ω B j Φ)
     (ef : Rd_entry_d E F j) (kd) (ty : Rd_entry_d T Y j)
     (y : ∃ e, M.mem e F ∧ M.IsSetInjectionFromTo I e Y δ) :
     ∃ e, M.mem e E ∧ M.IsSetInjectionFromTo I e T κ := by
-  let φ : Formula 1 3 := Formula.existsMem .newest (co_inj0_m (.bound 2) (.bound 3) .newest)
-  let ρ (x z a : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases z (fun _ => a)), fun _ => x⟩
+  let φ := set! (x X W) ⟪∃ f ∈ x, ⌜co_inj0_m⌝ₚ(X, W, f)⟫
+  let ρ (x z a : M.Domain) := envₛ[x, z, a]
   have sat x z a : Formula.satisfies (ρ x z a) φ ↔ ∃ e, M.mem e x ∧ M.IsSetInjectionFromTo I e z a := by
     simp only [φ, Formula.satisfies_existsMem_iff, co_inj0_sat_l Z.1, co_inj0_iff_l k]
     rfl
-  have tr := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (.existsMem _ (co_inj0_delta_l ..))
-    (ρ E T κ) (ρ F Y δ) (Fin.cases ef (Fin.cases ty (fun _ => kd)))
-  exact (sat E T κ).mp (tr.mpr ((sat F Y δ).mpr y))
+  have tr := m.delta_l Z hw φ (by closedₛ) (.existsMem _ (co_inj0_delta_l ..))
+    (ρ E T κ) (ρ F Y δ) (by rowₛ)
+  balance [sat]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -51,13 +51,13 @@ theoremₛ dj_section_bound_l {A j} (st : Dj_stage_d κ X U)
     obtain_dep ⟨i, ik, ri⟩ := inj.1.2.2 r rp
     refine ⟨i, ik, (read t i).mpr ⟨r, rp, ri, fun y yp => all y ((pow y).mp yp).1, ?_⟩⟩
     intro y ty
-    exact (fn0_function_l k fn).1.2 t z y tz ty ▸ pos)
-  obtain_dep ⟨γ, gk, bound⟩ := ZF.ord_range_bound_l I Z reg mk size fg
+    chaseₛ)
+  obtain_dep ⟨γ, gk, bound⟩ := fillₛ ZF.ord_range_bound_l via [Z]
   refine ⟨γ, gk, fun x xu => ?_⟩
   obtain_dep ⟨t, y, ty, xy⟩ := cof x (ux x xu)
   obtain_dep ⟨i, ig, ti⟩ := bound.2.2 t (fn.bound_l ty).1
   obtain_dep ⟨r, rp, ri, all, hit⟩ := (read t i).mp (choose t i ti)
-  exact ⟨r, i, rp, ri, ig, hit y ty x xy xu, all⟩
+  balance via []
 
 /-- 对有界批次的每个错误候选只选一个反例。 -/
 theoremₛ dj_bad_bound_l {γ} (gk : M.mem γ κ) (Q h U : M.Domain) :

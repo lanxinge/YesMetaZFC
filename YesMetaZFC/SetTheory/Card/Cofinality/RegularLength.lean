@@ -36,19 +36,19 @@ theoremₛ cf_regular_length_l (Z : M.Models ZFC) {κ γ f} (reg : M.IsRegularCa
     readₛ (cf_index_above_sat_l I _)
   obtain_dep ⟨_, F, ff, fr⟩ := ZFC.collect_choice_l I Z φ ρ μ (by
     intro i im
-    obtain_dep ⟨x, xγ, ix⟩ := gc.isSetFunctionFromTo.2.2 i im
+    chaseₛ [gc.isSetFunctionFromTo] at i as ⟨x, xγ, ix⟩
     obtain_dep ⟨y, yr, xy⟩ := ((cf.range_isCofinalSubset h.1 rr).2.2 x).mp xγ
     obtain_dep ⟨j, jy⟩ := (rr y).mp yr
-    exact ⟨j, (sat i j).mpr ⟨cf.isSetFunctionFromTo.input_mem_of_pairMember jy, x, y, ix, jy, xy⟩⟩)
+    exact ⟨j, (sat i j).mpr ⟨by chaseₛ [cf.isSetFunctionFromTo] , x, y, ix, jy, xy⟩⟩)
   have fk : M.IsSetFunctionFromTo I F μ κ :=
     ⟨ff.1, ff.2.1, fun i im => (ff.2.2 i im).imp fun j hj => ⟨((sat i j).mp (fr i j hj.2)).1, hj.2⟩⟩
   letₛ T := ⟪ranₛ(F)⟫ with tr
   obtain_dep ⟨a, ak, bound⟩ := (reg.range_bounded_of_domain_mem h I mk fk tr).exists_bound
   obtain_dep ⟨b, bk, ab⟩ := reg.isLimitOrdinal.2.2 a ak
-  obtain_dep ⟨y, yγ, by'⟩ := cf.isSetFunctionFromTo.2.2 b bk
+  chaseₛ [cf.isSetFunctionFromTo] at b as ⟨y, yγ, by'⟩
   obtain_dep ⟨x, xs, yx⟩ := ((gc.range_isCofinalSubset h.1 sr).2.2 y).mp yγ
   obtain_dep ⟨i, ix⟩ := (sr x).mp xs
-  obtain_dep ⟨j, jk, ij⟩ := fk.2.2 i (gc.isSetFunctionFromTo.input_mem_of_pairMember ix)
+  chaseₛ [fk, (gc.isSetFunctionFromTo.input_mem_of_pairMember ix)] at i as ⟨j, jk, ij⟩
   obtain_dep ⟨_, x', y', ix', jy', xy'⟩ := (sat i j).mp (fr i j ij)
   obtain rfl := gc.isSetFunctionFromTo.1.2 i x x' ix ix'
   have jb := (bound j ((tr j).mpr ⟨i, ij⟩)).elim (fun e => e.symm ▸ ab) (fun ja => (ko.mem bk).transitive a ab j ja)

@@ -35,9 +35,8 @@ theoremₛ Im_class_d.comp_l (h) (g : Im_class_d (N := P) W f)
   obtain_dep ⟨_, A, χ, a⟩ := h
   obtain_dep ⟨_, B, ψ, b⟩ := g
   obtain_dep ⟨p, pair⟩ := I.total A (e B)
-  let w : Fin 2 → Term 4 := Fin.cases (.bound 2) (fun _ => .newest)
-  obtain ⟨r, cr, read⟩ := a.relative_l ψ.code.erase ψ.code.closed (.bound 1) w rfl
-    (Fin.cases rfl (fun _ => rfl))
+  let w : Fin 2 → Term 4 := [.bound 2, .newest].get
+  obtain ⟨r, cr, read⟩ := a.relative_l ψ.code.erase ψ.code.closed (.bound 1) w rfl (by rowₛ)
   let guard : Formula 1 4 := pred_m χ (fun _ => .bound 1) (.bound 2)
   have cg : guard.FreeClosed := pred_m_freeClosed _ _ _ (fun _ => rfl) rfl
   let θ : UnarySchema 1 := {
@@ -53,7 +52,7 @@ theoremₛ Im_class_d.comp_l (h) (g : Im_class_d (N := P) W f)
       exact a.member x
     have val y (eq : e y = x) : Formula.satisfies η r ↔ ∃ z, f z = y := by
       let ξ : Env N 1 := ⟨fun _ => B, fun _ => B⟩
-      exact (read η (ξ.push y) rfl (Fin.cases eq.symm (fun _ => rfl))).trans
+      exact (read η (ξ.push y) rfl (by rowₛ)).trans
         ((UnarySchema.denote_iff ψ ξ y).symm.trans (b.member y))
     change θ.denote ρ x ↔ _
     simp only [θ, schema_read, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1]

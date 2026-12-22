@@ -31,13 +31,13 @@ theoremₛ it_comp0_iff_l {B f g h}
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag₀
       balance via [(c.2 x hx z hz).mp ⟨p, tag, ph⟩]
     · rintro ⟨y,xy,yz⟩
-      exact (c.2 x (bf xy).1 z (bg yz).2).mpr ⟨y,(bf xy).2,xy,yz⟩
+      balance [c.2]
   · intro c
     refine ⟨fun p hp => ?_,fun x _ z _ => (c.2 x z).trans (exists_congr fun y => ?_)⟩
     · obtain_dep ⟨x,z,tag⟩ := c.1 p hp
       obtain_dep ⟨y,xy,yz⟩ := (c.2 x z).mp ⟨p,tag,hp⟩
-      exact ⟨x,(bf xy).1,z,(bg yz).2,tag⟩
-    · exact ⟨fun h => ⟨(bf h.1).2,h⟩,And.right⟩
+      balance via []
+    · balance via []
 
 /-- 一组有序对的全部坐标落在该集合的二重并中。 -/
 theoremₛ it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
@@ -65,7 +65,7 @@ private theoremₛ it_comp_pair_delta_l {d} (f B g x z : Term d) :
 theoremₛ it_comp_exists_kp_l (K) ..
     (bf bg) : ∃ h, It_comp_d f g h := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ it_comp_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (z x f B g) ⟪⌜it_comp_pair_m⌝ₚ(f, B, g, x, z)⟫
     delta0 := deltaₛ it_comp_pair_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [f,B,g].get i,fun _ => B⟩
   obtain ⟨h,law⟩ := rw_rel_exists_l K φ ρ B

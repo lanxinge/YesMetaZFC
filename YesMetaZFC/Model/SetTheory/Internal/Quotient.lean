@@ -23,7 +23,7 @@ set_predicate Smdl_d / smdl_m (c X R) in M using I :=
   ⟪sq_code(c, X, R) ∧ (∃ x, x ∈ X) ∧ sq_rel(R) ∧ ∀ x y, sq_entry(x, y, R) → x ∈ X ∧ y ∈ X⟫
 
 /-- 编码结构的外部解码与地模型同层，不从非空性消去出 Type 数据。 -/
-noncomputable def smdl_structure_l {X R : M.Domain} (hX : ∃ x, M.mem x X) : Structure.{u} where
+noncomputable defₛ smdl_structure_l {X R : M.Domain} (hX : ∃ x, M.mem x X) : Structure.{u} where
   Domain := {x : M.Domain // M.mem x X}
   nonempty := hX.elim (fun x hx => ⟨⟨x, hx⟩⟩)
   mem x y := M.PairMember I x.val y.val R
@@ -35,10 +35,10 @@ attribute [chase_key] smdl_unique_l
 
 /-- 在非空集合上，任意实际二元公式都生成内部关系结构及精确解释证书。 -/
 theoremₛ smdl_exists_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
-    {X} (hX : ∃ x, M.mem x X) : ∃ c R, Smdl_d I c X R ∧
+    {X} (hX) : ∃ c R, Smdl_d I c X R ∧
       ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ φ.denote ρ x y := by
   obtain_dep ⟨R, hR, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ X
-  obtain_dep ⟨c, hc⟩ := I.total X R
+  obtainₛ c from I.total X R
   exact ⟨c, R, ⟨hc, hX, hR⟩, hr⟩
 
 /-- 任意非空模型内集合的诱导隶属结构，直接作为编码设施的实际实例。 -/
@@ -80,10 +80,9 @@ structure Qt_map_d (A E q C : M.Domain) : Prop where
 /-- 规范商只收集实际等价类。先以子集条件界定候选类，再在原载体上逐点检查。 -/
 theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_map_d A E q C := by
   let I := kp_pair_l K
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => E),fun _ => A⟩
+  let ρ := envₛ[A, E]
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ .conj (Formula.subset .newest (.bound 2)) (Formula.forallMem (.bound 2)
-      (.iff (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 4))))
+    code := closedₛ set! (u x z R) ⟪u ⊆ z ∧ ∀ y ∈ z, y ∈ u ↔ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   have bounded x B : φ.toBinarySchema.denote ρ x B ↔
@@ -100,7 +99,7 @@ theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_m
     exact ⟨B,(sat x B).mpr read⟩
   have unique x B C (hb : Qt_class_d A E x B) (hc : Qt_class_d A E x C) : B = C :=
     K.1.eq_of_same_members B C fun y => (hb y).trans (hc y).symm
-  obtain_dep ⟨q,hq⟩ := KP.s1_graph_l K ψ ρ A total
+  obtainₛ q from KP.s1_graph_l K ψ ρ A total
     (fun x _ B C hB hC => unique x B C ((sat x B).mp hB) ((sat x C).mp hC))
   have read x B : Rd_entry_d x B q ↔ M.mem x A ∧ Qt_class_d A E x B := by
     constructor
@@ -109,14 +108,14 @@ theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_m
     · rintro ⟨hx,hB⟩
       obtain_dep ⟨p,tag⟩ := I.total x B
       exact ⟨p,tag,(hq p).mpr ⟨x,hx,B,(sat x B).mpr hB,tag⟩⟩
-  obtain_dep ⟨C,hC⟩ := rd_fun_exists_l K .range q q q
+  obtainₛ C from rd_fun_exists_l K .range q q q
   have fn : M.IsSetFunctionFromTo I q A C := by
     refine ⟨⟨fun p hp => ?_,fun x b c xb xc => unique x b c ((read x b).mp xb).2 ((read x c).mp xc).2⟩,
       fun x => ⟨fun hx => (total x hx).imp fun b hb => (read x b).mpr ⟨hx,(sat x b).mp hb⟩,
         fun ⟨b,xb⟩ => ((read x b).mp xb).1⟩,?_⟩
     · balance via [(hq p).mp hp]
     · intro x hx
-      obtain_dep ⟨b,hb⟩ := total x hx
+      obtainₛ b from total x hx
       have xb := (read x b).mpr ⟨hx,(sat x b).mp hb⟩
       exact ⟨b,(hC b).mpr ⟨x,xb⟩,xb⟩
   exact ⟨q,C,fn0_of_function_l K fn,hC,read⟩
@@ -146,10 +145,10 @@ theoremₛ qt_descend_l (hZF) {A q C Y f} (hq : Fn0_d A C q)
   obtainₛ (point) g, hg, spec := ⟪B ∈ C ↦ y ∈ Y | ∃ x, Rd_entry_d(x, B, q) ∧ Rd_entry_d(x, y, f)⟫ using I
   case value =>
     intro B hB
-    obtain_dep ⟨x, hx⟩ := hr B hB
-    obtain_dep ⟨y, _, hxy⟩ := hf.2.1 x (hq.bound_l hx).1
+    obtainₛ x from hr B hB
+    chaseₛ [hf] at x as ⟨y, _, hxy⟩
     refine ⟨y, (hf.bound_l hxy).2, ⟨x, hx, hxy⟩, ?_⟩
-    chaseₛ
+    balance via []
   have fn := fn0_of_function_l (ZF.modelsKP hZF) hg
   have law x B y (hx : Rd_entry_d x B q) (hy : Rd_entry_d x y f) : Rd_entry_d B y g :=
     (spec B y).mpr ⟨(hq.bound_l hx).2, ⟨x, hx, hy⟩⟩

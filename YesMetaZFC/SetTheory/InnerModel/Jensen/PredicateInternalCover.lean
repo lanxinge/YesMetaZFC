@@ -30,14 +30,14 @@ theoremₛ Ra_delta_map_d.internal_continuity_l (hw : M.IsOmega ω) (tn : M.Tran
     (cover : Fc_internal_d I ω H) (bt : Rd_entry_d b θ σ) (cf : M.IsCofinality I ω b) :
     Ra_image_union_d σ b θ := by
   obtain_dep ⟨A,⟨lb,ab,un⟩,size⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
-  have bn := map.inject.1.input_mem_of_pairMember bt
+  chaseₛ as bn : M.mem b N
   have an : M.MemberSubset A N := fun x h => tn b bn x (ab x h)
   obtainₛ f,res := ⟪σ ↾ A⟫ using I
   have fn := res.isSetFunctionFromTo bij.1.1 an
   obtainₛ D,ran := ⟪ranₛ(f)⟫ via fn
   have dh : M.MemberSubset D H := fun y h =>
     ((ran y).mp h).elim fun _ e => fn.output_mem_of_pairMember e
-  obtain_dep ⟨P,ph,dp,sub⟩ := cover D dh (ZF.range_size_l I Z (hw.isOrdinal k) size fn ran)
+  obtain_dep ⟨P,ph,dp,sub⟩ := cover D dh (fillₛ ZF.range_size_l via [hw.isOrdinal k])
   obtain_dep ⟨Q,_,qp⟩ := bij.2 P ph
   have low : Ra_above_d b Q := by
     intro x xb
@@ -55,7 +55,7 @@ theoremₛ Ra_delta_map_d.internal_continuity_l (hw : M.IsOmega ω) (tn : M.Tran
   intro x xt
   obtain_dep ⟨y,yp,yt,xy⟩ := high x xt
   obtain_dep ⟨z,_,zy⟩ := bij.2 y (sub y yp)
-  exact ⟨z,y,zy,yt,xy⟩
+  balance via []
 
 theoremₛ Ra_delta_map_d.internal_sup_l (hw : M.IsOmega ω) (tn : M.TransitiveSet N)
     (full : Ra_delta_map_d k N U σ) (bij : M.IsSetBijectionFromTo I σ N H)
@@ -64,7 +64,7 @@ theoremₛ Ra_delta_map_d.internal_sup_l (hw : M.IsOmega ω) (tn : M.TransitiveS
     (bt : Rd_entry_d b θ σ) (cf : M.IsCofinality I ω b) :
     Ra_image_union_d π b θ ∧ M.IsCofinality I ω θ := by
   obtain ⟨_,⟨lb,_,_⟩,_⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
-  have all := full.internal_continuity_l Z hw tn bij cover bt cf
+  haveₛ all := full.internal_continuity_l via []
   have sup : Ra_image_union_d π b θ := fun x => (all x).trans
     (exists_congr fun i => and_congr_right fun ib => exists_congr fun y =>
       and_congr ((res.2 i y).trans (and_iff_right (bv i ib))).symm Iff.rfl)

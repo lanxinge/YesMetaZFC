@@ -32,22 +32,22 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   let N₀ := smdl_structure_l I (R := R) nx
   let C₀ := smdl_structure_l I (R := W) ny
   let nu : Nonempty {x : N₀.Domain // N₀.mem x U} := ⟨⟨α, hα⟩⟩
-  let a : C₀.Domain := ⟨A, ft.1.output_mem_of_pairMember hαA⟩
-  let v : C₀.Domain := ⟨B, ft.1.output_mem_of_pairMember hVB⟩
+  let a : C₀.Domain := ⟨A, by chaseₛ⟩
+  let v : C₀.Domain := ⟨B, by chaseₛ⟩
   have domain (x : N₀.Domain) (hx : N₀.mem x U) := (carrier x.val).mpr ⟨x.property, hx⟩
   have down E P (hEH : M.PairMember I E H W) (hPE : M.PairMember I P E W) : M.PairMember I P H W := by
     chaseₛ
   obtain_dep ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
-  obtain_dep ⟨b₀, hb₀, hDb⟩ := ft.1.2.2 D.val (domain D hD)
-  obtain_dep ⟨f₀, hf₀, hFf⟩ := ft.1.2.2 F.val (domain F hF)
+  chaseₛ [ft] at D.val as ⟨b₀, hb₀, hDb⟩
+  chaseₛ [ft] at F.val as ⟨f₀, hf₀, hFf⟩
   let b : C₀.Domain := ⟨b₀, hb₀⟩
   let f : C₀.Domain := ⟨f₀, hf₀⟩
   let η : Env C₀ 2 := ⟨Fin.cases v (fun _ => a), fun _ => a⟩
-  let φ : Formula 1 5 := vc_matrix_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  let φ := set! (t F B X a) ⟪⌜vc_matrix_m⌝ₚ(a, X, B, F, t)⟫
   have read (x : N₀.Domain) (hx : N₀.mem x U) (z : C₀.Domain) (hxz : M.PairMember I x.val z.val t) :
       Formula.satisfies (((η.push b).push f).push z) φ := by
     transferₛ from (cert ⟨x, hx⟩) via [trans,
-      (rr_native_delta_l I nx ny U trans nu carrier ft pred φ (by simp -implicitDefEqProofs [φ]))]
+      (rr_native_delta_l I nx ny U trans nu carrier ft pred φ (by closedₛ))]
   have bH := (image b.val).mpr ⟨D.val, domain D hD, hDb⟩
   have vH := (image v.val).mpr ⟨V.val, domain V hV, hVB⟩
   refine ⟨a.property, v.property, ?_⟩
@@ -60,7 +60,7 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   · have outside (β P : C₀.Domain) (hP : M.PairMember I P.val H W) : Vc_step_d β b f P z := by
       refine iff_of_false (fun h => hz (down P.val z.val hP h)) ?_
       rintro ⟨γ, _, Q, hQ, _, sub⟩
-      exact hz (closed Q.val z.val Q.property z.property (down b.val Q.val bH hQ)
+      exact hz (closed Q.val z.val Q.property z.property (fillₛ down .. bH hQ)
         (fun x hx => sub ⟨x, hx⟩))
     have base := read V hV v hVB
     simp only [φ, vc_matrix_m, Formula.satisfies_conj_iff, fn0_sat_l ext,
@@ -102,7 +102,7 @@ theoremₛ rr_native_rank_l {N R Γ C W H t A B}
   have domain (x : N₀.Domain) (hx : N₀.mem x U) := (carrier x.val).mpr ⟨x.property, hx⟩
   have full E : Rd_entry_d E B W ↔ ∃ x : N₀.Domain, N₀.mem x V ∧ Rd_entry_d x.val E t := by
     apply (pred V.val B hVB E).trans
-    exact ⟨fun ⟨x, hx, hxE⟩ => ⟨⟨x, ((carrier x).mp (ft.1.input_mem_of_pairMember hxE)).1⟩, hx, hxE⟩,
+    exact ⟨fun ⟨x, hx, hxE⟩ => ⟨⟨x, ((carrier x).mp (by chaseₛ)).1⟩, hx, hxE⟩,
       fun ⟨x, hx, hxE⟩ => ⟨x.val, hx, hxE⟩⟩
   have rank' := rr_native_rank_value_l I nx ny ext U α V
     trans carrier ft image pred closed hα hV hαA hVB
@@ -110,12 +110,12 @@ theoremₛ rr_native_rank_l {N R Γ C W H t A B}
   refine ⟨rank', ?_, ?_⟩
   · intro E P hE hP hEB sub
     obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
-    have hEH := (image E).mpr ⟨x.val, ft.1.input_mem_of_pairMember hxE, hxE⟩
+    have hEH := (image E).mpr ⟨x.val, by chaseₛ, hxE⟩
     obtain_dep ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
     let z' : N₀.Domain := ⟨z, ((carrier z).mp hz).1⟩
     have subset : N₀.MemberSubset z' x := by
       intro y hy
-      obtain_dep ⟨Q, hQ, hyQ⟩ := ft.1.2.2 y.val (domain y (trans z' ((carrier z).mp hz).2 y hy))
+      chaseₛ [ft, (domain y (trans z' ((carrier z).mp hz).2 y hy))] at y.val as ⟨Q, hQ, hyQ⟩
       obtain_dep ⟨u, hux, huQ⟩ := (pred x.val E hxE Q).mp (sub Q hQ ((pred z P hzP Q).mpr ⟨y.val, hy, hyQ⟩))
       have eq := ft.2 u y.val Q huQ hyQ
       subst u
@@ -124,8 +124,8 @@ theoremₛ rr_native_rank_l {N R Γ C W H t A B}
   · intro E hE hEB
     obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
     obtain_dep ⟨μ, f, hμ, hf, index⟩ := small.mono_l ((rank.transitive_l trans hV) x hx)
-    obtain_dep ⟨m₀, hm₀, hμm⟩ := ft.1.2.2 μ.val (domain μ hμ)
-    obtain_dep ⟨f₀, hf₀, hff⟩ := ft.1.2.2 f.val (domain f hf)
+    chaseₛ [ft] at μ.val as ⟨m₀, hm₀, hμm⟩
+    chaseₛ [ft] at f.val as ⟨f₀, hf₀, hff⟩
     let m : C₀.Domain := ⟨m₀, hm₀⟩
     let g : C₀.Domain := ⟨f₀, hf₀⟩
     let η : Env C₀ 1 := ⟨fun _ => ⟨E, hE⟩, fun _ => ⟨E, hE⟩⟩
@@ -138,7 +138,7 @@ theoremₛ rr_native_rank_l {N R Γ C W H t A B}
     simp only [sc_small_m, Formula.satisfies_exists_iff]
     refine ⟨m, g, ?_⟩
     exact (rr_native_delta_l I nx ny U trans nu carrier ft pred
-      (sc_index_m (.bound 1) (.bound 2) .newest) (by simp -implicitDefEqProofs) (sc_index_delta_l ..)
-      ρ ((η.push m).push g) (Fin.cases hff (Fin.cases hμm (fun _ => hxE)))).mp valid
+      (sc_index_m (.bound 1) (.bound 2) .newest) (by closedₛ) (sc_index_delta_l ..)
+      ρ ((η.push m).push g) (by rowₛ)).mp valid
 
 end YesMetaZFC.SetTheory.Internal

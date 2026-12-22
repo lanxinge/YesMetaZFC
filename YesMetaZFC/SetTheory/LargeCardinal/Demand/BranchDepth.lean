@@ -31,7 +31,7 @@ end
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hk : k.freeSupport = []) (hG : G.freeSupport = []) (hs : ∀ i, (s i).freeSupport = []) :
     (td_parent_m Ω v k G s).FreeClosed := by
-  simp -implicitDefEqProofs [hΩ, hv, hk, hG, hs]
+  closedₛ [hΩ, hv, hk, hG, hs]
 
 set_option maxRecDepth 2048 in
 theoremₛ td_parent_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) .. (ρ : Env M d)
@@ -85,7 +85,7 @@ end
     (hx : x.freeSupport = []) (hj : J.freeSupport = []) (hw : ∀ i, (w i).freeSupport = [])
     (ha : ∀ i, (a i).freeSupport = []) (hb : ∀ i, (b i).freeSupport = []) :
     (td_run_input_m x J w a b).FreeClosed := by
-  simp -implicitDefEqProofs [hx, hj, hw, ha, hb]
+  closedₛ [hx, hj, hw, ha, hb]
 
 theoremₛ td_run_input_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
     (x J w a b) :
@@ -117,7 +117,7 @@ end
 @[simp] private theoremₛ td_step_tail_closed_l .. (Ω : Term d) (v w : Fin 19 → Term d) (k G : Term d)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hw)
     (hk : k.freeSupport = []) (hG : G.freeSupport = []) : (td_step_tail_m Ω v w k G).FreeClosed := by
-  simp -implicitDefEqProofs [td_step_tail_m,Definitional.Formula.FreeClosed,hΩ,hv,hw,hk,hG]
+  closedₛ [td_step_tail_m, hΩ, hv, hw, hk, hG]
 
 set_option maxRecDepth 2048 in
 private theoremₛ td_step_tail_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) .. (ρ Ω v w k G) :
@@ -152,7 +152,7 @@ end
 
 @[simp] theoremₛ td_run_step_closed_l .. (g : Fin 10 → Term d) (x v w a b) (hg : ∀ i, (g i).freeSupport = []) (hx hv hw ha hb) :
     (td_run_step_m g x v w a b).FreeClosed := by
-  simp -implicitDefEqProofs [hg, hx, hv, hw, ha, hb]
+  closedₛ [hg, hx, hv, hw, ha, hb]
 
 theoremₛ td_run_step_sat_l (hZF : M.Models ZF) .. (ρ g x v w a b) :
     Formula.satisfies ρ (td_run_step_m g x v w a b) ↔
@@ -287,7 +287,7 @@ theoremₛ Td_choice_d.validate_l {g} {A r X D K a f H}
       have es := (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 z s r hs (run.2.1 z hz)
       exact ⟨es.symm ▸ choice.initial,es.symm ▸ ez.symm ▸ zero⟩
     · intro i hi ih j succ t ht
-      obtain_dep ⟨s,_,hs⟩ := run.1.2.1 i hi
+      chaseₛ [run.1] at i as ⟨s,_,hs⟩
       obtain_dep ⟨x,p,_,pair,entry⟩ := run.2.2 i j s t succ hs ht
       obtain_dep ⟨next,v,w,ps,pt,_,edge⟩ := choice.step s x t p (ih s hs).1 pair entry
       obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,step,_⟩ := edge
@@ -404,7 +404,7 @@ theoremₛ Td_run_d.span_l (run)
       exact eq ▸ state.tree.diagram.order.ordinal.empty_mem_of_nonempty (ZF.modelsKP hZF)
         ⟨v 5,state.successor.predecessor_mem⟩ hz
     · intro n hn ih j succ t m ht coord
-      obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 n hn
+      chaseₛ [run.recursion.1] at n as ⟨s,_,hs⟩
       obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := run.steps n j s t succ hs ht
       have old := run.read_l hZF hs ps
       have bound := ih s (v 6) hs ⟨v,ps,rfl⟩
@@ -449,7 +449,7 @@ theoremₛ Td_run_d.union_l (run) : ∃ U, Td_union_d hZF g H U := by
     constructor
     · intro hi
       obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
-      obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 j hj
+      chaseₛ [run.recursion.1] at j as ⟨s,_,hs⟩
       obtain_dep ⟨v,code,state⟩ := (run.rows j s hs).1
       have index := (run.rows j s hs).2.read_l v code
       obtain_dep ⟨t,p,pair,hp⟩ := (state.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
@@ -524,7 +524,7 @@ theoremₛ Td_run_d.archive_stage_l (run u)
     (hs : Rd_entry_d m s H) (code) : row.i = v 6 := by
   have hm := (u.archive.2.2 m).mpr ⟨p,entry⟩
   obtain_dep ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
-  obtain_dep ⟨t,_,ht⟩ := run.recursion.1.2.1 j hj
+  chaseₛ [run.recursion.1] at j as ⟨t,_,ht⟩
   obtain_dep ⟨_,_,v',w,ps,pt,next⟩ := run.steps m j s t succ hs ht
   have eq := rt_tuple_inj_l ps code
   subst v'
@@ -543,7 +543,7 @@ theoremₛ Td_run_d.archive_order_l (run u)
     (hp : Rd_entry_d m p (U 5)) (hq : Rd_entry_d n q (U 5))
     (cp : Rt_tuple_d left.values_d p) (cq : Rt_tuple_d right.values_d q) (mn : M.mem m n) : M.mem left.i right.i := by
   have hn := (u.archive.2.2 n).mpr ⟨q,hq⟩
-  obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 n hn
+  chaseₛ [run.recursion.1] at n as ⟨s,_,hs⟩
   obtain_dep ⟨v,code,state⟩ := (run.rows n s hs).1
   have number : v 12 = n := (run.rows n s hs).2.read_l v code
   obtain_dep ⟨p',entry⟩ := (state.sequence.2.2 m).mp (number.symm ▸ mn)
@@ -587,7 +587,7 @@ theoremₛ Td_run_d.archive_outside_l (run u)
     ¬ M.mem row.i (v₀ 6) := by
   have hw := u.tree.omega
   have hm := (u.archive.2.2 m).mpr ⟨p,entry⟩
-  obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 m hm
+  chaseₛ [run.recursion.1] at m as ⟨s,_,hs⟩
   obtain_dep ⟨v,code,_⟩ := (run.rows m s hs).1
   have index := run.archive_stage_l hZF u row entry tuple hs code
   intro inside
@@ -693,7 +693,7 @@ theoremₛ Td_run_d.node_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZ
 
 theoremₛ Td_run_d.limit_values_l (run u)
     {B d N W P} (branch : ∀ x, M.mem x B ↔ Tg_even_d (5 : Fin 66) H (U 0) x)
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) (g 0) B (U 1) (U 2) d N W P) (b : Fin 47) :
+    (cone : It_embedding_d I (g 0) B (U 1) (U 2) d N W P) (b : Fin 47) :
     ∃ F, Fn0_d (g 0) N F ∧
       ∀ i x, Rd_entry_d i x F ↔ Tg_limit_value_d (5 : Fin 66) (Fin.natAdd 19 b) H P i x := by
   refine_balance [cone.record_values_l, run.recursion.1]
@@ -780,14 +780,13 @@ theoremₛ Td_run_step_d.history_l {g} {x}
     have hp' : N.mem p (ρ.bound 10) := eq.symm ▸ tail p hp
     have mm := (last.prefix_sequence.2.2.2 m).mpr ⟨c,p,pp,hp'⟩
     exact last.prefix_sequence.2.1.wellOrder.linear.irrefl m mm mm
-  let ξ : Env N 2 := ⟨Fin.cases (ρ.bound 6) (fun _ => ρ.bound 10),fun _ => ρ.bound 6⟩
-  have values : (fun i => (ξ.bound i).val) = Fin.cases (b 20) (fun _ : Fin 1 => u 20) :=
-    funext (Fin.cases rfl (fun _ => rfl))
+  let ξ := envₛ[ρ.bound 6, ρ.bound 10]
+  have values : (fun i => (ξ.bound i).val) = Fin.cases (b 20) (fun _ : Fin 1 => u 20) := by rowₛ
   have raw : Rr_truth_d I (w 0) (w 1) (Formula.subset (.bound 1) .newest)
       (Fin.cases (b 20) (fun _ : Fin 1 => u 20)) := by
     rw [← values]
     exact (rr_truth_native_l I state.model.2.1 (Formula.subset (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ξ.bound).mpr
+      (by closedₛ) ξ.bound).mpr
       ((Formula.satisfies_subset_iff (⟨ξ.bound,fun _ => ξ.bound 0⟩ : Env N 2) (.bound 1) .newest).mpr sub)
   exact_pack ⟨J,u 20,edge,points 20,ne,raw⟩
 
@@ -846,7 +845,7 @@ theoremₛ Td_run_d.branch_rows_l (run u)
   obtain_dep ⟨B,evenBranch,even⟩ := run.even_branch_l hZF u
   have notEven : ¬ M.mem base.i B := fun h => run.archive_not_even_l hZF u base entry tuple ((even _).mp h)
   obtain_dep ⟨e,empty,he⟩ := hw.1.1
-  obtain_dep ⟨s₀,_,first⟩ := run.recursion.1.2.1 e he
+  chaseₛ [run.recursion.1] at e as ⟨s₀,_,first⟩
   obtain_dep ⟨v₀,code₀,state₀⟩ := (run.rows e s₀ first).1
   have outside := run.archive_outside_l hZF u base entry tuple empty first code₀
   have finite := ((run.frames_l hZF).read_l hZF v₀ first code₀).finite
@@ -863,7 +862,7 @@ theoremₛ Td_run_d.branch_rows_l (run u)
   obtainₛ A, range, F, ff, graph := ⟪i ∈ (g 0) ↦ r | ∃ k, Rd_entry_d(i, k, J) ∧ Td_node_row_d(⌜U 5⌝ₛ, k, r)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨k,_,ik⟩ := jf.2.1 i hi
+    chaseₛ [jf] at i as ⟨k,_,ik⟩
     obtain_dep ⟨n,s,v,_,_,_,_,row,r,eq,entry,tuple,_⟩ := birth i k ik
     exact ⟨r,⟨k,ik,v 12,entry,row.values_d,tuple,eq⟩⟩
   case unique =>
@@ -906,7 +905,7 @@ theoremₛ Td_run_d.branch_range_l (run u)
     (member : M.mem row.i b) (above : start = row.i ∨ M.mem start row.i) : ∃ i, Rd_entry_d i p F := by
   obtain_dep ⟨i,ir⟩ := branch.successor_range_l hZF u.tree.omega u.tree.diagram.order hs
     rows.indices rows.first_node rows.adjacent row.i member above
-  obtain_dep ⟨q,_,iq⟩ := rows.sequence.2.1 i (rows.indices.bound_l ir).1
+  chaseₛ [rows.sequence, (rows.indices.bound_l ir).1] at i as ⟨q,_,iq⟩
   obtain_dep ⟨k,ik,n,nq,coord⟩ := rows.records i q iq
   have eq := (fn0_function_l (ZF.modelsKP hZF) rows.indices).1.2 i k row.i ik ir
   have eq := run.node_row_unique_l hZF u (eq ▸ (show Td_node_row_d (U 5) k q from ⟨n,nq,coord⟩))
@@ -968,7 +967,7 @@ theoremₛ Td_run_d.branch_depth_l (run u)
         obtain_dep ⟨left,cl⟩ := decode i r ir
         have ed : left.depth = d := by balance [coord.read_l]
         obtain_dep ⟨j,step,hj⟩ := hw.1.2 i (rows.sequence.bound_l ir).1
-        obtain_dep ⟨s,_,js⟩ := rows.sequence.2.1 j hj
+        chaseₛ [rows.sequence] at j as ⟨s,_,js⟩
         obtain_dep ⟨right,cr⟩ := decode j s js
         obtain_dep ⟨_,_,depth,_⟩ := rows.equations i j r s left right step ir js cl cr
         have depth : M.SuccessorOf right.depth d := ed ▸ depth

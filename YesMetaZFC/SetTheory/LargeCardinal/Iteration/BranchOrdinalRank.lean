@@ -40,7 +40,7 @@ theoremₛ It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f}
     chaseₛ [diagram]
   letₛ (point) g := ⟪n ∈ ω ↦ i ∈ ω | ∃ u x, Rd_entry_d(n, u, f) ∧ KPair_d(u, i, x)⟫ using I with gf, gs
   · intro n hn
-    obtain_dep ⟨u,hu,nu⟩ := ff.2.2 n hn
+    chaseₛ [ff] at n as ⟨u,hu,nu⟩
     obtain_dep ⟨i,_,x,_,_,_,_,_,_,_,p,_,_,_⟩ := ladder.2.1 u hu
     refine ⟨i, node (ff.output_mem_of_pairMember nu) p, ⟨u,x,nu,p⟩, ?_⟩
     chaseₛ
@@ -54,13 +54,12 @@ theoremₛ It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f}
     have ej := (kpair_injective_l M q' q).1
     obtain_dep ⟨a,_,b,_,s,_,t,_,k,_,l,_,w,_,ps,qt,pair,kl,_,_⟩ := ladder.2.2 n m u v
       (ff.input_mem_of_pairMember nu) (ff.input_mem_of_pairMember mv)
-      (ff.output_mem_of_pairMember nu) (ff.output_mem_of_pairMember mv) su nu mv
+      (by chaseₛ) (by chaseₛ) su nu mv
     have ea := (kpair_injective_l M ps p).1
     have eb := (kpair_injective_l M qt q).1
     exact ⟨ei ▸ ej ▸ lt,diagram.map_bound_l Z (show It_map_d G i j l from ⟨k,ea ▸ eb ▸ pair,kl⟩)⟩
   intro k hk
-  obtain_dep ⟨n,i,ni,ki⟩ := (it_cofinal_trace_l Z hw diagram.order gf step).1 k hk
-  chaseₛ
+  balance via [(it_cofinal_trace_l Z hw diagram.order gf step).1 k hk]
 
 /-- 原树的全部坏枝与下降链由同一个实际函数配对。 -/
 noncomputable def It_bad_table_d (Z : M.Models ZF) (ω T Q G : M.Domain) : Prop :=
@@ -85,7 +84,7 @@ theoremₛ it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G}
   have bad b : M.mem b B ↔ It_branch_d ω T b ∧ ¬ It_wf_branch_d Z ω ω T Q G b := by
     refine (bs b).trans ⟨fun h => h.2,fun h => ⟨(hP b).mpr h.1.subset,h⟩⟩
   let η : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let ψ : BinarySchema 3 := { code := closedₛ it_descent_row_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
+  let ψ : BinarySchema 3 := { code := closedₛ set! (u b G Q ω) ⟪⌜it_descent_row_m⌝ₚ(ω, b, Q, G, u)⟫ }
   have decode b u : ψ.denote η b u ↔ ∃ H D f v, KPair_d M u H v ∧ KPair_d M v D f ∧
       It_ladder_d ω b Q G H D f ∧ It_climb_d ω f :=
     readₛ it_descent_row_sat_l hKP ((η.push b).push u) (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest
@@ -111,7 +110,7 @@ theoremₛ it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G}
   refine_pack ⟨B,C,F,V,bad,ff,tV,bV,cV,fV,?_⟩
   intro b u bu
   obtain_dep ⟨H,D,f,v,pu,pv,witness,strict⟩ := (decode b u).mp (read b u bu)
-  have uV := tV C cV u (ff.output_mem_of_pairMember bu)
+  have uV := tV C cV u (by chaseₛ)
   obtain_dep ⟨hV,vV⟩ := pu.mem_l M tV uV
   obtain_dep ⟨dV,fV⟩ := pv.mem_l M tV vV
   refine_pack ⟨H,D,f,v,pu,pv,hV,dV,fV,⟨witness.1,?_,?_⟩,strict,strict.cofinal_l Z hw diagram witness⟩
@@ -220,8 +219,8 @@ private theoremₛ it_rank_hit_code_l {c X R x α} (m : Smem_d I c X R) (tr) :
 
 private theoremₛ it_rank_at_exists_l {c X R x α} (m tr)
     (ha : M.mem α X) (hit : It_rank_hit_d X x α) : ∃ a, M.mem a X ∧ It_rank_at_d X x a := by
-  let ρ : Env M 3 := ⟨Fin.cases x (Fin.cases R (fun _ => X)),fun _ => x⟩
-  let φ : UnarySchema 3 := {code := closedₛ it_rank_hit_code_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let ρ := envₛ[x, R, X]
+  let φ : UnarySchema 3 := {code := closedₛ set! (α x R X) ⟪⌜it_rank_hit_code_m⌝ₚ(X, R, x, α)⟫}
   have sat a : φ.denote ρ a ↔ M.mem a X ∧ It_rank_hit_d X x a :=
     (UnarySchema.read_open _ _ ρ a).trans ((it_rank_hit_code_sat_l Z (ρ.push a) ..).trans (it_rank_hit_code_l Z m tr))
   have oa : M.IsOrdinal α := hit.elim fun _ h => h.2.1.ordinal_l h.1
@@ -235,13 +234,13 @@ theoremₛ It_rank_at_d.member_l {ω c X R x y a b} (hw : M.IsOmega ω)
     (hx : It_rank_at_d X x a) (hy : It_rank_at_d X y b) (yx : M.mem y x) : M.mem b a := by
   obtain_dep ⟨⟨V,hV,⟨B,F,hB,hF,cert⟩,xV⟩,_⟩ := hx
   obtain_dep ⟨β,hβ,U,hU,edge,sub⟩ := ((cert x (tr V hV x xV)).2.2.2).mp xV
-  have hit : It_rank_hit_d X y β := ⟨U,tr B hB U hU,sc_rank_stage_l Z hw tr m theory hV hB hF cert hβ edge,sub y yx⟩
+  have hit : It_rank_hit_d X y β := ⟨U,tr B hB U hU,(fillₛ sc_rank_stage_l via []),sub y yx⟩
   obtain_dep ⟨W,hW,rW,_⟩ := hy.1
   have oa := (cert V hV).1
   rcases (rW.ordinal_l hW).trichotomy Z.1 (oa.mem hβ) (KP.difference_exists_d (ZF.modelsKP Z))
     (KP.intersection_exists_d (ZF.modelsKP Z) b β) with eq | lt | gt
   · exact (Z.1.eq_of_same_members b β eq).symm ▸ hβ
-  · exact oa.transitive β hβ b lt
+  · balance [oa.transitive]
   · exact (hy.2 β gt hit).elim
 
 include Z in
@@ -259,8 +258,8 @@ theoremₛ it_rank_cover_image_l {ω c X R d Y S j η} (hw)
     (hη : M.IsLimitOrdinal η) (rank : V_d I η X) (m) (n : Smem_d I d Y S)
     (tr : M.TransitiveSet Y) (map : Smap_d I ω c d X Y j) :
     ∀ x, M.mem x Y → ∃ a, M.mem a Y ∧ It_rank_at_d Y x a := by
-  obtain_dep ⟨v,hv⟩ := m.1.2.1
-  obtain_dep ⟨w,_,vw⟩ := map.1.1.2.2 v hv
+  obtainₛ v from m.1.2.1
+  chaseₛ [map.1] at v as ⟨w,_,vw⟩
   have root : Rr_truth_d I X R it_rank_cover_m (fun _ : Fin 1 => v) := by
     let nx : Nonempty {t // M.mem t X} := ⟨⟨v,hv⟩⟩
     let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨v,hv⟩,fun _ => ⟨v,hv⟩⟩
@@ -282,18 +281,18 @@ theoremₛ it_rank_cover_image_l {ω c X R d Y S j η} (hw)
 theoremₛ it_rank_at_map_l {ω c X R d Y S j x y a} (hw m n) (tr : M.TransitiveSet X) (tr' : M.TransitiveSet Y)
     (map) (xy : Rd_entry_d x y j) (ha : M.mem a X)
     (rank : It_rank_at_d X x a) : ∃ b, Rd_entry_d a b j ∧ It_rank_at_d Y y b := by
-  obtain_dep ⟨b,_,ab⟩ := map.1.1.2.2 a ha
-  have hx := map.1.1.input_mem_of_pairMember xy
-  let v : Fin 2 → M.Domain := Fin.cases a (fun _ => x)
-  let hv : ∀ i, M.mem (v i) X := Fin.cases ha (fun _ => hx)
+  chaseₛ [map.1] at a as ⟨b,_,ab⟩
+  chaseₛ as hx : M.mem x X
+  let v : Fin 2 → M.Domain := [a, x].get
+  let hv : ∀ i, M.mem (v i) X := by rowₛ
   let φ := it_rank_at_m (.bound 1 : Term 2) .newest
   have own : Rr_truth_d I X R φ v := by
     let nx : Nonempty {t // M.mem t X} := ⟨⟨a,ha⟩⟩
     let ρ : Env (rt_model_l X nx) 2 := ⟨fun i => ⟨v i,hv i⟩,fun _ => ⟨a,ha⟩⟩
     exact ⟨hv,(smem_formula_l I m nx φ ρ).mp ((it_rank_at_sat_l Z tr nx ρ).mpr rank)⟩
-  let w : Fin 2 → M.Domain := Fin.cases b (fun _ => y)
+  let w : Fin 2 → M.Domain := [b, y].get
   obtain_dep ⟨h,sat⟩ := own.map_l I Z hw m.1 n.1 map it_rank_at_closed_l
-    (w := w) (Fin.cases ab (fun _ => xy))
+    (w := w) (by rowₛ)
   let ny : Nonempty {t // M.mem t Y} := ⟨⟨b,h 0⟩⟩
   let τ : Env (rt_model_l Y ny) 2 := ⟨fun i => ⟨w i,h i⟩,fun _ => ⟨b,h 0⟩⟩
   exact ⟨b,ab,(it_rank_at_sat_l Z tr' ny τ).mp ((smem_formula_l I n ny φ τ).mpr sat)⟩
@@ -352,12 +351,12 @@ theoremₛ It_ladder_d.ordinal_l {ω T Q G B H D f} (hw)
       KPair_d M c X R ∧ M.mem a X ∧ It_rank_at_d X x a := by
     constructor
     · rintro ⟨u,nu,i,x,a,c,X,R,up,vp,hc,cp,h,least⟩
-      exact_pack ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,(rank hc cp).mp ⟨h,least⟩⟩
+      balance via []
     · rintro ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,ha,r⟩
       have rk := (rank hc cp).mpr ⟨ha,r⟩
-      exact_pack ⟨u,nu,i,x,a,c,X,R,up,vp,hc,cp,rk.1,rk.2⟩
+      balance via []
   have total n (hn : M.mem n ω) : ∃ v, It_ord_row_d Z Q f n v := by
-    obtain_dep ⟨u,hu,nu⟩ := ff.2.2 n hn
+    chaseₛ [ff] at n as ⟨u,hu,nu⟩
     obtain_dep ⟨i,_,x,_,c,_,X,_,R,_,p,hc,code,hx⟩ := ladder.2.1 u hu
     obtain_dep ⟨a,ha,ra⟩ := (data hc code).2.2.2 x hx
     obtain_dep ⟨v,vp⟩ := (I).total i a
@@ -376,16 +375,16 @@ theoremₛ It_ladder_d.ordinal_l {ω T Q G B H D f} (hw)
     exact (I).unique vp wp
   letₛ A := ⟪n ∈ ω ↦ v | It_ord_row_d(Q, f, n, v)⟫ using I with range
   letₛ g := ⟪n ∈ ω ↦ v ∈ A | It_ord_row_d(Q, f, n, v)⟫ using I with gf, gs
-  · exact fun n v hn hv => (range v).mpr ⟨n, hn, hv⟩
+  · balance via []
   have read {n v} (h : Rd_entry_d n v g) := (read_row n v).mp ((gs n v).mp h).2
   refine ⟨g,⟨A,fn0_of_function_l (ZF.modelsKP Z) gf⟩,?_,?_,?_⟩
   · intro n v nv
     obtain_dep ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,ha,ra⟩ := read nv
-    obtain_dep ⟨j,hj,y,_,_,_,_,_,_,_,p,_,_,_⟩ := ladder.2.1 u (ff.output_mem_of_pairMember nu)
+    obtain_dep ⟨j,hj,y,_,_,_,_,_,_,_,p,_,_,_⟩ := ladder.2.1 u (by chaseₛ)
     obtain_dep ⟨U,hU,rU,_⟩ := ra.1
-    exact_pack ⟨i,a,c,X,R,(kpair_injective_l M p up).1 ▸ hj,vp,rU.ordinal_l hU,hc,cp,ha⟩
+    balance [kpair_injective_l, rU.ordinal_l]
   · intro k hk
-    obtain_dep ⟨n,u,i,x,nu,p,ki⟩ := climb.cofinal_l Z hw diagram ladder k hk
+    obtain_dep ⟨n,u,i,x,nu,p,ki⟩ := fillₛ climb.cofinal_l via []
     chaseₛ
   · intro n m v w su nv mw
     obtain_dep ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,ha,ra⟩ := read nv
@@ -397,16 +396,16 @@ theoremₛ It_ladder_d.ordinal_l {ω T Q G B H D f} (hw)
     obtain_dep ⟨ej,ey⟩ := kpair_injective_l M tp₀ tp
     subst i₀ j₀ x₀ y₀
     obtain_dep ⟨i',_,j',_,x',_,y',_,q,_,l,_,z,_,up',tp',ql,qg,xz,yz⟩ := ladder.2.2 n m u t hn hm
-      (ff.output_mem_of_pairMember nu) (ff.output_mem_of_pairMember mt) su nu mt
+      (by chaseₛ) (by chaseₛ) su nu mt
     obtain_dep ⟨ei,ex⟩ := kpair_injective_l M up' up
     obtain_dep ⟨ej,ey⟩ := kpair_injective_l M tp' tp
     subst i' j' x' y'
     have hg : It_map_d G i j l := ⟨q,ql,qg⟩
     obtain_dep ⟨m₁,tr₁,_,_⟩ := data hc cp
     obtain_dep ⟨m₂,tr₂,theory₂,_⟩ := data hd dp
-    have map := diagram.elementary i j l c X R d Y S hg hc hd m₁.1 m₂.1
-    obtain_dep ⟨a',aa,r'⟩ := it_rank_at_map_l Z hw m₁ m₂ tr₁ tr₂ map xz ha ra
-    exact_pack ⟨i,j,a,b,l,a',vp,wp,lt,hg,aa,It_rank_at_d.member_l Z hw m₂ tr₂ theory₂ r' rb yz⟩
+    haveₛ map := diagram.elementary via [m₁.1, m₂.1]
+    obtain_dep ⟨a',aa,r'⟩ := fillₛ it_rank_at_map_l via []
+    exact_pack ⟨i,j,a,b,l,a',vp,wp,lt,hg,aa,(fillₛ It_rank_at_d.member_l via [])⟩
 
 /-- 全部坏枝的序数图由一个实际函数同时给出，图中所有序数共用一个地面上界。 -/
 noncomputable def It_ordinal_table_d (ω T Q G : M.Domain) : Prop :=
@@ -424,23 +423,23 @@ theoremₛ It_bad_table_d.ordinal_l (CM : M.Models ZFC) {ω T Q G}
     (table : It_bad_table_d (ZFC.models_zf_l CM) ω T Q G) :
     It_ordinal_table_d (ZFC.models_zf_l CM) ω T Q G := by
   let Z := ZFC.models_zf_l CM
-  let J := kp_pair_l (ZF.modelsKP Z)
+  let J := I
   obtain_dep ⟨B,_,F,_,bad,ff,_,_,_,_,witness⟩ := table
   let ρ : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {code := closedₛ it_ordinal_trace_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest}
+  let φ : BinarySchema 3 := {code := closedₛ set! (f B G Q ω) ⟪⌜it_ordinal_trace_m⌝ₚ(ω, B, Q, G, f)⟫}
   have sat b g : φ.denote ρ b g ↔ It_ordinal_trace_d ω b Q G g :=
     readₛ it_ordinal_trace_sat_l Z ((ρ.push b).push g) ..
   have total b (hb : M.mem b B) : ∃ g, φ.denote ρ b g := by
-    obtain_dep ⟨u,_,bu⟩ := ff.2.2 b hb
+    chaseₛ [ff] at b as ⟨u,_,bu⟩
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,ladder,climb,_⟩ := witness b u bu
-    exact (ladder.ordinal_l Z hw diagram model climb).imp fun g hg => (sat b g).mpr hg
+    exact (fillₛ ladder.ordinal_l via []).imp fun g hg => (sat b g).mpr hg
   obtain_dep ⟨C,F',ff',read⟩ := ZFC.collect_choice_l J CM φ ρ B total
   obtain_dep ⟨θ,V,rV,cV⟩ := ZF.v_cover_l J Z C
   have tr := v_transitive_l J rV
   refine_pack ⟨B,C,F',θ,bad,ff',v_ordinal_l J rV,fun b g bg => ?_⟩
   have trace := (sat b g).mp (read b g bg)
   refine ⟨trace,fun n u i a nu p => ?_⟩
-  have gV := tr C cV g (ff'.output_mem_of_pairMember bg)
+  have gV := tr C cV g (by chaseₛ)
   have aV := (p.mem_l M tr (rd_entry_transitive_l tr gV nu).2).2
   obtain_dep ⟨j,β,_,_,_,_,p',ord,_⟩ := trace.2.1 n u nu
   exact ZF.v_ordinal_height_l Z rV ((kpair_injective_l M p' p).2 ▸ ord) aV

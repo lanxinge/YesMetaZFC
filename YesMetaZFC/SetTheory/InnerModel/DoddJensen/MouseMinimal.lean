@@ -26,10 +26,10 @@ theoremₛ Dj_key_d.origin_l (code : Rd_triple_d s D X U) (m : Dj_mouse1_d k ω 
   have sx := h.trace_model_l Z m.2.2.1 root
   have sy := h.trace_model_l Z m.2.2.1 st
   have ff := (h.elementary_l Z).arrows o θ f d X U T c Y V S leg root.2.2.1 st.2.2.1 sx.2 sy.2
-  have dt := h.critical o θ f D θ leg root.1 st.1
+  haveₛ dt := h.critical .. leg root.1 st.1
   have rt := (h.mem_iff_l leg (h.fixed_l Z leg root.1 std.1.1) dt).mp std.1.1
   have od := (m.2.1.stage_l Z).ordinal
-  exact ⟨Y, V, ly, cut, h.iterate_l Z st, rt, ff.inject.1.output_mem_of_pairMember up,
+  exact ⟨Y, V, ly, cut, h.iterate_l Z st, rt, by chaseₛ,
     D, X, U, u, f, code, m.2.1.stage_l Z, m.2.2.1, std.1, ⟨d, T, c, S, sx.2, sy.2, ff⟩,
     dt, up, fun x hx => h.fixed_l Z leg root.1 (od.transitive ρ std.1.1 x hx)⟩
 
@@ -65,7 +65,7 @@ theoremₛ Dj_origin_d.minimal_l {Y V b σ q v w}
     ⟨card, ZF.exists_inclusionInjection z J (card.1.transitive ω stage.1)⟩
   obtain_dep ⟨ν, hn⟩ := ZF.exists_hartogsNumber z J θ
   have tn := (hn.2 θ card.1).mpr (ZF.exists_inclusionInjection z J (fun _ h => h))
-  have reg := ZFC.hartogs_regular_l J C hw inf hn
+  haveₛ reg := ZFC.hartogs_regular_l via []
   intro lt
   rcases (dj_tuple_lt_read_l tuple tag).mp lt with ba | ⟨rfl, rest⟩
   · exact key.no_initial_l z tn reg m it (fun i hi => (cut.1 i hi).1) emb dt ob ly cut ba

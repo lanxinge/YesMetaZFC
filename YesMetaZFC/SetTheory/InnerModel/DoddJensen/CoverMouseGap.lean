@@ -40,7 +40,7 @@ theoremₛ Dj_stage_d.pure_step_l {z} (zero : ∀ t, ¬ M.mem t z)
     (oa : M.IsOrdinal a) (lev : Ja_value_d U a W) (step : Ja_step_d U W Y)
     (below : ¬ M.MemberSubset d W) : ∀ x, M.mem x Y → Ja_member_d z x := by
   obtain_dep ⟨ξ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
-  have ox := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) oa mul
+  haveₛ ox := ZF.ordinalMultiplication_isOrdinal via [hw.isOrdinal k]
   obtain_dep ⟨H,rh⟩ := ZF.v_exists_l I Z ox
   obtain_dep ⟨V,rv⟩ := ZF.v_exists_l I Z st.ordinal
   have ⟨wh,sub⟩ := ja_rank_bound_l Z hw oa mul lev rh
@@ -79,13 +79,13 @@ theoremₛ Dj_mouse_hull_d.first_table_l (g : Dj_mouse_hull_d k ω μ δ κ τ �
     exact Classical.byContradiction fun out => none ⟨a,ab,W,Y,lev,step,v,ve,x,xy,low,out⟩
   obtain_dep ⟨i,ib,atI⟩ := some
   let φ : UnarySchema 3 := ⟨closedₛ dj_change_at_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
-  let ρ : Env M 3 := ⟨Fin.cases η (Fin.cases B (fun _ => U)),fun _ => U⟩
+  let ρ := envₛ[η, B, U]
   have read a : φ.denote ρ a ↔ Dj_change_at_d η B U a := readₛ dj_change_at_sat_l k ..
   obtain_dep ⟨a,oa,atA,min⟩ := ZF.ordinal_min_l Z φ ρ (ob.mem ib) ((read i).mpr atI)
   have ab : M.mem a b := by
     rcases KP.ordinal_trichotomy_l k oa (ob.mem ib) with rfl | lt | gt
     · exact ib
-    · exact ob.transitive i ib a lt
+    · balance [ob.transitive]
     · exact (min i gt ((read i).mpr atI)).elim
   obtain_dep ⟨W,Y,lev,step,new⟩ := (read a).mp atA
   refine ⟨a,W,Y,oa,lev,step,fun x xy => (ja_value_equation_l K lx x).mpr ⟨a,ab,W,lev,Y,step,xy⟩,?_,?_,new⟩
@@ -93,7 +93,7 @@ theoremₛ Dj_mouse_hull_d.first_table_l (g : Dj_mouse_hull_d k ω μ δ κ τ �
     intro below
     obtain_dep ⟨z,L,zero,_,lb,_,_,pure⟩ := g.constructible
     obtain_dep ⟨v,ve,x,xy,low,out⟩ := new
-    exact out (g.trans L lb x (pure ve low (st.pure_step_l Z hw zero oa lev step below x xy)))
+    balance [out, g.trans, pure, st.pure_step_l]
   · intro v ve x xw low
     obtain_dep ⟨i,ia,T,lt,P,next,xp⟩ := (ja_value_equation_l K lev x).mp xw
     exact Classical.byContradiction fun out => min i ia ((read i).mpr ⟨T,P,lt,next,v,ve,x,xp,low,out⟩)
@@ -107,6 +107,6 @@ theoremₛ Dj_mouse_hull_d.active_gap_l (C : M.Models ZFC) (hw : M.IsOmega ω) (
     ∃ a W Y, Dj_active_gap_d η B d X U a W Y := by
   let Z := ZFC.models_zf_l C
   have it := (move.station.stage_l Z g.first.1.mouse_l).1
-  exact g.first_table_l Z hw (it.stage_l Z) (g.not_readable_l C hw wm reg move)
+  balance [g.first_table_l, it.stage_l, g.not_readable_l]
 
 end YesMetaZFC.SetTheory.InnerModel

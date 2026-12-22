@@ -31,7 +31,7 @@ theoremₛ Dj_iterable_d.critical_core_l {a p} (hw : M.IsOmega ω)
     (tx κ st.index) px
   obtain ⟨ob, ly, ba⟩ := core.level
   obtain_dep ⟨u, d, S, β, L, T, sy, m, up, seed, oβ, order, hull⟩ := core.generated_l Z hw oa lev src.2
-  obtain_dep ⟨γ, dst, gk⟩ := st.pullback_l Z src ob ly sy m
+  obtain_dep ⟨γ, dst, gk⟩ := fillₛ st.pullback_l via []
   have g := m.s0_l I
   have ty := ja_value_trans_l K ly
   have kg : M.MemberSubset κ γ := fun i ik => (g.mem_l k sy src.2 (core.fixed i ik) gk).mpr ik
@@ -39,22 +39,22 @@ theoremₛ Dj_iterable_d.critical_core_l {a p} (hw : M.IsOmega ω)
     rcases KP.ordinal_trichotomy_l k dst.ordinal st.ordinal with eq | lt | gt
     · exact eq
     · exact (KP.mem_irrefl_d k γ (kg γ lt)).elim
-    · obtain_dep ⟨i, _, ki⟩ := g.inject.1.2.2 κ (ty γ dst.index κ gt)
+    · chaseₛ [g.inject, (ty γ dst.index κ gt)] at κ as ⟨i, _, ki⟩
       have ik := (g.mem_l k sy src.2 ki gk).mp gt
       exact (KP.mem_irrefl_d k κ ((g.inject.2 κ i i ki (core.fixed i ik)).symm ▸ ik)).elim
   subst γ
   have same {x y} (xy : Rd_entry_d x y f) := g.low_subset_l Z sy src.2 ty tx core.fixed gk xy
   have test x (hx : M.mem x Y) : M.mem x V ↔ M.mem x U := by
-    obtain_dep ⟨y, yx, xy⟩ := g.inject.1.2.2 x hx
+    chaseₛ [g.inject] at x as ⟨y, yx, xy⟩
     have iff' := (g.pred_l k sy src.2 xy).trans ((ra_cut_iff_l.mp src.1 y).trans (and_iff_right yx))
     constructor
     · intro xv
       have e := same xy (.inl (dst.ultra.base.bounds x xv))
-      exact e.symm ▸ iff'.mp xv
+      balance [e.symm]
     · intro xu
       have e := same xy (.inl (st.ultra.base.bounds x xu))
-      exact iff'.mpr (e ▸ xu)
-  have level := ja_value_congr_l K ob ly test
+      balance [iff'.mpr]
+  haveₛ level := ja_value_congr_l via [K]
   have cut : Ra_cut_d U Y V := ⟨fun x xv => ⟨sy.2.1 x xv, (test x (sy.2.1 x xv)).mp xv⟩,
     fun x hx => (test x hx).mpr⟩
   have inner := it.initial_l Z ⟨b, a, ob, oa, ba, level, lx, cut⟩ dst.index

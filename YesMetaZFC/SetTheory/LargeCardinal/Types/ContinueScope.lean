@@ -35,17 +35,15 @@ theoremₛ tc_seed_scope_l {ω η C α B} (hω : M.IsOmega ω)
   have natural {i : Fin 29} (h : (rt_model_l C nc).mem (ρ.bound i) (ρ.bound 14)) :
       M.mem (ρ.bound i).val ω := hω.transitive (ZF.modelsKP hZF) _ hb _ h
   have slots : ∀ j : Fin 9, M.mem (ρ.bound ([14,16,21,22,23,24,25,26,27].get j)).val ω :=
-    Fin.cases hb (Fin.cases hz (Fin.cases (natural h₀) (Fin.cases (natural h₁)
-      (Fin.cases (natural h₂) (Fin.cases (natural h₃) (Fin.cases (natural h₄)
-        (Fin.cases (natural h₅) (Fin.cases (natural h₆) (fun j => Fin.elim0 j)))))))))
+    by rowₛ [natural h₀, natural h₁, natural h₂, natural h₃, natural h₄, natural h₅, natural h₆]
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, Formula.satisfies_conj_iff] at language
   obtain_dep ⟨domain, hκ, base, constants, _⟩ := language
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 1)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hκ)
-  have hκα := ZF.v_ordinal_height_l hZF rank hκ.1 member
-  have hκη := ZF.v_ordinal_height_l hZF rankC hκ.1 (ρ.bound 1).property
+  haveₛ hκα := ZF.v_ordinal_height_l via [hκ.1]
+  haveₛ hκη := ZF.v_ordinal_height_l via [hκ.1, (ρ.bound 1).property]
   obtain ⟨A₀, rA₀⟩ := ZF.v_exists_l I hZF hκ.1
-  have hA₀ := ZF.v_mem_l I hZF rA₀ rankC hκη
+  haveₛ hA₀ := ZF.v_mem_l via [rankC]
   have base : Vr_d C (ρ.bound 1).val (ρ.bound 4).val :=
     (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp base
   have eq := vr_agree_l hZF fs.transitive (ρ.bound 4).property rA₀ (fs.transitive _ hA₀) base
@@ -54,13 +52,13 @@ theoremₛ tc_seed_scope_l {ω η C α B} (hω : M.IsOmega ω)
     (tt_constants0_sat_l ext ..).mpr ((tt_constants0_sat_l ext ..).mp constants)
   have constants := (tt_constants0_sat_l hZF.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 1) (.bound 4) (.bound 5)) ρ).mp constants)
-  have hU : M.mem (ρ.bound 5).val B := tt_constants_rank_l hZF rank limit hκα full constants
+  have hU : M.mem (ρ.bound 5).val B := fillₛ tt_constants_rank_l via []
   have hwB : M.mem ω B := v_subset_mem_l I rank member (hω.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
   simp only [ee_domain_pack_m, Formula.satisfies_bind, ee_domain_pack0_m, Formula.satisfies_conj_iff] at domain
   obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 0) (.bound 3) (.bound 5) (.bound 6) hw).mp domain.2.1
   have pool : Tt_pool_d I ω (ρ.bound 3).val (ρ.bound 5).val (ρ.bound 6).val := ⟨A, E, names, seq, product⟩
-  have hD := pool.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU
+  haveₛ hD := pool.rank_mem_l via []
   simp only [tx_exceeds_m, Formula.satisfies_bind, tx_exceeds0_m,
     Formula.satisfies_conj_iff, Formula.satisfies_exists_iff] at exceeds
   obtain_dep ⟨_, _, η₀, Y, c, R, s, _, _, realized, _⟩ := exceeds
@@ -82,10 +80,10 @@ theoremₛ tc_current_scope_l .. (hω rankC fs nc ρ hw rank limit) (member : M.
   obtain_dep ⟨_, _, _, hτ, _, base, constants, _, exceeds, _⟩ := seed
   have hτ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hτ)
-  have hτα := ZF.v_ordinal_height_l hZF rank hτ.1 member
-  have hτη := ZF.v_ordinal_height_l hZF rankC hτ.1 (ρ.bound 8).property
+  haveₛ hτα := ZF.v_ordinal_height_l via [hτ.1]
+  haveₛ hτη := ZF.v_ordinal_height_l via [hτ.1, (ρ.bound 8).property]
   obtain_dep ⟨A, rA⟩ := ZF.v_exists_l I hZF hτ.1
-  have hA := ZF.v_mem_l I hZF rA rankC hτη
+  haveₛ hA := ZF.v_mem_l via [rankC]
   have base : Vr_d C (ρ.bound 8).val (ρ.bound 10).val :=
     (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp base
   have eq := vr_agree_l hZF fs.transitive (ρ.bound 10).property rA (fs.transitive _ hA) base
@@ -105,7 +103,7 @@ theoremₛ tc_current_scope_l .. (hω rankC fs nc ρ hw rank limit) (member : M.
   obtain_dep ⟨A₀, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp realized.2.2.2.2.2.1
   have pool : Tt_pool_d I ω (ρ.bound 9).val (ρ.bound 11).val (ρ.bound 12).val := ⟨A₀, E, names, seq, product⟩
-  have hD := pool.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU
+  haveₛ hD := pool.rank_mem_l via []
   have truth := realized.2.2.2.2.2.2
   simp only [tt_truth_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at truth

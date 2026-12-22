@@ -30,9 +30,9 @@ theoremₛ nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
     (er X).trans ⟨fun he => he.2, fun he => ⟨(hP X).mpr he.1.1, he⟩⟩
   obtain ⟨a, ac, e, eb⟩ := ZFC.cardinal_rep_l I Z E
   obtain ⟨u, ub⟩ := pc.2
-  obtainₛ v, vb := ⟪invₛ(u)⟫ via ub
+  obtainₛ v, vb := ⟪invₛ(u)⟫
   obtainₛ w, wb := ⟪E ↪ P⟫ using I via (fun X xe => (er X).mp xe |>.1)
-  obtainₛ s, sc := ⟪v ∘ w⟫ via wb, vb.1
+  obtainₛ s, sc := ⟪v ∘ w⟫
   have small i (ia : M.mem i a) : M.mem i c := by
     rcases ac.eq_or_mem_of_cardinalLessOrEqual h I pc.1
       (ZF.exists_compositionInjection h I eb.1 sc) with eq | lt
@@ -48,21 +48,21 @@ theoremₛ nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
     exact ⟨R, rr, (read R B).mp step⟩
   obtain ⟨F, seq⟩ := ZFC.transfinite_dependent_choice_l I Z hw ac.1 ψ η (by
     intro i H ia hist
-    obtain ⟨X, xe, ix⟩ := eb.1.1.2.2 i ia
+    chaseₛ [eb] at i as ⟨X, xe, ix⟩
     obtain ⟨_, f, ff, hit⟩ := (rich X).mp xe
     obtainₛ R, rr := ⟪ranₛ(H)⟫ via hist.1.2
     have hf : M.IsSetFunctionFromTo I H i R := ⟨hist.1.2.1, hist.1.2.2, fun k ki =>
       ((hist.1.2.2 k).mp ki).imp fun B kb => ⟨(rr B).mpr ⟨k, kb⟩, kb⟩⟩
     obtain ⟨r, ri⟩ := ZFC.surjection_bound_l I Z hf
-      (fun B br => ((rr B).mp br).imp fun k kb => ⟨hf.input_mem_of_pairMember kb, kb⟩)
+      (fun B br => ((rr B).mp br).imp fun k kb => ⟨by chaseₛ, kb⟩)
     have fresh : ∃ B, M.mem B A ∧ ¬ M.mem B R ∧ ¬ Fe_orth_d I ω X B := by
       apply Classical.byContradiction
       intro no
       have sub b B (bB : M.PairMember I b B f) : M.mem B R :=
-        Classical.byContradiction fun br => no ⟨B, ff.1.output_mem_of_pairMember bB, br, hit b B bB⟩
+        Classical.byContradiction fun br => no ⟨B, by chaseₛ, br, hit b B bB⟩
       have fR : M.IsSetInjectionFromTo I f P R := ⟨⟨ff.1.1, ff.1.2.1, fun b bp =>
         (ff.1.2.2 b bp).imp fun B hb => ⟨sub b B hb.2, hb.2⟩⟩, ff.2⟩
-      obtainₛ s, si := ⟪r ∘ f⟫ via fR, ri
+      obtainₛ s, si := ⟪r ∘ f⟫
       balance [ZF.cardinal_not_le_member_l I, pc.1, small, ZF.exists_compositionInjection, ub.1]
     obtain ⟨B, ba, fresh, xb⟩ := fresh
     exact ⟨B, (read H B).mpr ⟨ba, fun k kb => fresh ((rr B).mpr ⟨k, kb⟩), i, X, hist.1.2.2, ix, xb⟩⟩)
@@ -72,7 +72,7 @@ theoremₛ nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
   have distinct {i j B} (ij : M.mem i j) (ib : M.PairMember I i B F) (jb : M.PairMember I j B F) : False := by
     obtain ⟨R, rr, data⟩ := row seq jb
     exact data.2.1 i ((rr.2 i B).mpr ⟨ij, ib⟩)
-  obtainₛ t, tt, inverse := ⟪invₛ(e)⟫ via eb
+  obtainₛ t, tt, inverse := ⟪invₛ(e)⟫
   obtainₛ f, ff, fr := ⟪F ∘ t⟫ via tt.1.1, fn
   refine ⟨f, E, rich, ⟨ff, ?_⟩, ?_⟩
   · intro X Y B xb yb
@@ -86,7 +86,7 @@ theoremₛ nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
   · intro X B xb
     obtain ⟨_, i, xi, ib⟩ := (fr X B).mp xb
     obtain ⟨R, rr, _, _, j, Y, jd, jy, yb⟩ := row seq ib
-    have eq := jd.eq h.1 (rr.isDomainOf seq.1.2.2 (ac.1.transitive i (fn.input_mem_of_pairMember ib)))
+    have eq := jd.eq h.1 (rr.isDomainOf seq.1.2.2 (ac.1.transitive i (by chaseₛ)))
     have eq' := eb.1.1.1.2 i Y X (eq ▸ jy) ((inverse X i).mp xi)
     exact eq' ▸ yb
 

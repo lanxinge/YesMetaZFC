@@ -40,7 +40,7 @@ theoremₛ ra_missing_cut_l (l : M.Models KP) (tr : M.TransitiveSet X) (cl : Rd_
     rcases (add _).mp hi with lt | eq
     · exact ⟨ok.transitive _ lt,tr κ kx δ lt,ok.mem lt⟩
     · obtain rfl := l.1.eq_of_same_members δ κ eq
-      exact ⟨fun _ h => h,kx,ok⟩
+      balance via []
   obtain ⟨sub,dx,od⟩ := both
   have old i (id' : M.mem i δ) : ∃ D, M.mem D X ∧ Ra_cut_d W i D :=
     Classical.byContradiction fun no => min i ((read i).mpr ⟨(add i).mpr (.inl (sub _ id')),no⟩) id'
@@ -69,7 +69,7 @@ theoremₛ ra_missing_cut_l (l : M.Models KP) (tr : M.TransitiveSet X) (cl : Rd_
 /-- 每个输入最终成功的集合为 W。P 的第二个坐标是阶段，允许同一输入重复成功。 -/
 theoremₛ ja_missing_rows_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
     (ht : Ra_height_d θ X) (lim : M.IsLimitOrdinal θ) (kt : M.mem κ θ)
-    (wk : M.MemberSubset W κ) (out : ¬ M.mem W X)
+    (wk out)
     (all : ∀ i, M.mem i κ → (M.mem i W ↔ ∃ z, M.mem z θ ∧ Rd_entry_d i z P))
     (mono : ∀ i y z, M.mem i κ → M.mem z θ → M.mem y z → Rd_entry_d i y P → Rd_entry_d i z P)
     (history : ∀ a, M.mem a θ → ∃ R, M.mem R X ∧
@@ -86,11 +86,11 @@ theoremₛ ja_missing_rows_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
     obtain_dep ⟨b,bt,zb⟩ := lim.2.2 z zt
     obtain_dep ⟨R,rx,read⟩ := history b bt
     let φ : Delta0UnarySchema 2 := {
-      code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+      code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
       delta0 := deltaₛ rd_entry0_delta_l .. }
-    let ρ : Env M 2 := ⟨Fin.cases z (fun _ => R),fun _ => X⟩
+    let ρ := envₛ[z, R]
     have sat i : φ.toUnarySchema.denote ρ i ↔ Rd_entry_d i z R := readₛ rd_entry0_sat_l Z.1 ..
-    obtain_dep ⟨D,dX,cut⟩ := ja_separation_l Z oa lx dx φ ρ (Fin.cases ((ht z).mp zt).1 (fun _ => rx))
+    obtain_dep ⟨D,dX,cut⟩ := ja_separation_l Z oa lx dx φ ρ (by rowₛ [((ht z).mp zt).1, rx])
     refine miss ⟨D,dX,ra_cut_iff_l.mpr fun i => (cut i).trans (and_congr_right fun id' =>
       ((sat i).trans (read i z (dk _ id') zb)).trans ?_)⟩
     exact ⟨fun iz => (all i (dk _ id')).mpr ⟨z,zt,iz⟩,fun iw =>

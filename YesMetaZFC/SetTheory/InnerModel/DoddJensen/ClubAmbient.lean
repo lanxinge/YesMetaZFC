@@ -45,23 +45,23 @@ theoremₛ low_l {R} (hw : M.IsOmega ω) (sq : M.IsCartesianProduct I Q κ κ)
 /-- 任一层内的 κ 自映射均可由其迭代像限制到 κ 恢复。 -/
 theoremₛ projection_l {p} (px : M.mem p X) (fn : Fn0_d κ κ p) : M.mem p Λ := by
   obtain ⟨s,_,_,fix⟩ := d.leg.base_l Z d.orig
-  obtain_dep ⟨P,py,pp⟩ := (s.inject_l Z).1.2.2 p px
+  chaseₛ [(s.inject_l Z), px] at p as ⟨P,py,pp⟩
   obtain_dep ⟨_,_,oa,lev⟩ := d.host.2
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
   have read x y : φ.denote ρ y x ↔ Rd_entry_d x y P := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨r,rl,fr,pick⟩ := ja_uniform_l Z oa lev d.host.1 d.host.1 φ ρ
     (fun _ => d.host.trans_l Z Y d.range P py) (by
       intro x xk
-      obtain_dep ⟨y,yk,xy⟩ := fn.2.1 x xk
-      exact ⟨y,yk,(read x y).mpr ((s.edge_l Z (fix x xk) (fix y yk) pp).mp xy)⟩)
+      chaseₛ [fn] at x as ⟨y,yk,xy⟩
+      balance [s.edge_l])
   suffices r = p from this ▸ rl
   apply fr.ext_l Z.1 fn
   intro x xk
-  obtain_dep ⟨y,yk,xy⟩ := fr.2.1 x xk
-  exact ⟨y,xy,(s.edge_l Z (fix x xk) (fix y yk) pp).mpr ((read x y).mp (pick x y xy))⟩
+  chaseₛ [fr] at x as ⟨y,yk,xy⟩
+  balance [s.edge_l]
 
 end Dj_ambient_d
 
@@ -76,10 +76,10 @@ theoremₛ Dj_iterable_d.ambient_l (hw : M.IsOmega ω) (it : Dj_iterable_d l κ 
     ∃ δ Y V j Λ, Dj_ambient_d l ω κ X U δ Y V j Λ := by
   obtain_dep ⟨δ,H,F,kd,wd,reg,hh,club,xh⟩ := dj_club_above_l C hw (it.stage_l z).ordinal X
   obtain_dep ⟨μ,md,sm⟩ := ZF.hmem_size_l J z ((hh X).mp xh)
-  obtain_dep ⟨Y,V,p,_,cut,a,oa,ly⟩ := it.regular_iterate_l C hw reg wd md sm club
-  rcases dj_club_top_or_measurable_l C hw wd reg club it with ⟨b,Λ,W,top⟩ | ⟨cm,_,d,_,meas⟩
+  obtain_dep ⟨Y,V,p,_,cut,a,oa,ly⟩ := fillₛ it.regular_iterate_l via []
+  rcases (fillₛ dj_club_top_or_measurable_l via []) with ⟨b,Λ,W,top⟩ | ⟨cm,_,d,_,meas⟩
   · obtain_dep ⟨j,S,T,leg,sys,root⟩ := p.shift_l z hw wd reg ux
-    obtain ⟨_,yl,vl⟩ := top.place_l C hw wd reg club oa ly cut sys
+    obtain ⟨_,yl,vl⟩ := fillₛ top.place_l via []
     have kl := ja_value_trans_l (ZF.models_kpi_l z) top.2.1 Y yl κ (sys.trans δ sys.index κ kd)
     exact ⟨δ,Y,V,j,Λ,⟨kl,F,b,top.1,top.2.1⟩,leg,ux,yl,vl,kd,wd,reg,
       ⟨F,b,W,club,top,cut⟩,S,T,sys,root⟩

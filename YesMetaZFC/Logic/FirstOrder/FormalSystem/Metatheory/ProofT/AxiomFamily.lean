@@ -21,25 +21,25 @@ variable {T U : SetTheory}
 noncomputable def singleton (φ : SetSentence) : Ax_code (Theory.singleton φ) :=
   ⟨.singleton φ, AxiomDecoder.singleton φ, .singleton φ⟩
 
-noncomputable def union (A : Ax_code T) (B : Ax_code U) : Ax_code (Theory.union T U) :=
+noncomputable defₛ union (A : Ax_code T) (B : Ax_code U) : Ax_code (Theory.union T U) :=
   ⟨.union A.presentation B.presentation, AxiomDecoder.union A.decode B.decode, .union A.codec B.codec⟩
 
-noncomputable def indexed {α : Type} {F : α → SetTheory}
+noncomputable defₛ indexed {α : Type} {F : α → SetTheory}
     (d : Tree → Option α) (e : α → Tree) (h : ∀ a, d (e a) = some a) (A : ∀ a, Ax_code (F a)) :
     Ax_code (fun φ => ∃ a, F a φ) :=
   ⟨.indexed (fun a => (A a).presentation), AxiomDecoder.indexed d (fun a => (A a).decode),
     .indexed e h (fun a => (A a).codec)⟩
 
-noncomputable def read (A : Ax_code T) (t : Tree) : Option SetSentence :=
+noncomputable defₛ read (A) (t : Tree) : Option SetSentence :=
   (A.decode t).map A.presentation.sentence
 
-theoremₛ read_left (A : Ax_code T) (B : Ax_code U) (t : Tree) :
+theoremₛ read_left (A B t) :
     (A.union B).read (.node 0 [t]) = A.read t := by
   change ((A.decode t).map Sum.inl).map (Sum.elim A.presentation.sentence B.presentation.sentence) = _
   simp only [read, Option.map_map, Function.comp_def, Sum.elim_inl]
 
-theoremₛ read_indexed {α : Type} {F : α → SetTheory}
-    (d : Tree → Option α) (e : α → Tree) (h : ∀ a, d (e a) = some a) (A : ∀ a, Ax_code (F a))
+theoremₛ read_indexed .. {F}
+    (d e h A)
     (x t : Tree) :
     (indexed d e h A).read (.node 0 [x,t]) = (d x).bind (fun a => (A a).read t) := by
   change ((d x).bind (fun a => ((A a).decode t).bind
@@ -58,13 +58,13 @@ structure Ax (T : SetTheory) where
 namespace Ax
 variable {T U : SetTheory}
 
-noncomputable def singleton (φ : SetSentence) : Ax (Theory.singleton φ) :=
+noncomputable defₛ singleton (φ : SetSentence) : Ax (Theory.singleton φ) :=
   ⟨.singleton φ, .singleton φ⟩
 
-noncomputable def union (A : Ax T) (B : Ax U) : Ax (Theory.union T U) :=
+noncomputable defₛ union (A : Ax T) (B : Ax U) : Ax (Theory.union T U) :=
   ⟨A.raw.union B.raw, A.basis.union B.basis⟩
 
-noncomputable def insert (φ : SetSentence) (A : Ax T) : Ax (Theory.insert φ T) :=
+noncomputable defₛ insert (φ A) : Ax (Theory.insert φ T) :=
   ⟨(Ax_code.singleton φ).union A.raw, .insert φ A.basis⟩
 
 end Ax

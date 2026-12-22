@@ -38,7 +38,7 @@ theoremₛ positive_l : Dj_positive_d h.target F F' := by
 
 theoremₛ minimum_l (src : Ra_mgraph_d W h.L F G) (dst : Ra_mgraph_d h.target.U u.L F' G') :
     Match n G G' := by
-  have pos : Dj_positive_d h.target F F' := h.positive_l Z u eq mn mf mf' same
+  have pos : Dj_positive_d h.target F F' := fillₛ h.positive_l via []
   have cmp : Dj_compare_d h.target h.L u.L :=
     (h.truth_l Z mn eq u.model).compare_l Z h.rank h.order u.old u.layer u.rank u.order
   suffices tr : Dj_tracks_d η W h.Ξ j h.target.F h.target.B G G' from
@@ -47,7 +47,7 @@ theoremₛ minimum_l (src : Ra_mgraph_d W h.L F G) (dst : Ra_mgraph_d h.target.U
   intro s p y hit
   have ans := pos.choose_l Z cmp (h.toRa_measured_m.well_l Z) (u.well_l Z) (p := p) (x := y)
     (hit.mono_l fun _ row a b ia ib => src.2 a b (row a b ia ib))
-  obtain_dep ⟨z,_,pz⟩ := dst.1.2.1 p.val p.inside_l
+  chaseₛ [dst.1, p.inside_l] at p.val as ⟨z,_,pz⟩
   exact Z.1.eq_of_same_members z y.val (fun x => (dst.2 _ _ pz x).trans (ans x).symm) ▸ pz
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_active_lift_m

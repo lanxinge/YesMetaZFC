@@ -52,7 +52,7 @@ set_predicate It_owner_native_d / it_owner_m (Ω c κ L F) in M
 @[simp] theoremₛ it_owner_closed_l {d} (Ω c κ L F : Term d)
     (hΩ : Ω.freeSupport = []) (hc : c.freeSupport = []) (hκ : κ.freeSupport = [])
     (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed :=
-  it_owner_m_freeClosed Ω c κ L F hΩ hc hκ hL hF
+  by balance [it_owner_m_freeClosed]
 
 theoremₛ it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ Ω c κ L F) :
@@ -78,11 +78,11 @@ theoremₛ it_owner_l {Ω c X R z} (model : Smdl_d I c X R)
     ⟨Fin.cases F (Fin.cases L (Fin.cases κ (fun _ => w))),fun _ => w⟩
   have proof : Formula.satisfies ρ it_native_quality0_m :=
     (it_native_quality_sat_l hN ρ _ _ _ _).mpr ⟨δ,V,K,S,rank,height,source,loc,card,strong⟩
-  have raw := (rr_truth_native_l I model.2.1 it_native_quality0_m it_native_quality0_closed_l ρ.bound).mpr
+  have raw := (fillₛ rr_truth_native_l .. it_native_quality0_closed_l ρ.bound).mpr
       ((Formula.closed_env_l _ it_native_quality0_closed_l (ρ := ρ)
         (η := ⟨ρ.bound,fun _ => ρ.bound 0⟩) rfl).mp proof)
   have eq : (fun i => (ρ.bound i).val) = Fin.cases F.val (Fin.cases L.val (Fin.cases κ.val (fun _ => w.val))) := by
-    funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i
+    funext i; revert i; rowₛ
   exact_pack ⟨X,R,model,w.val,z,numbers,eq ▸ raw⟩
 
 set_predicate It_owned_d / it_owned_m (Ω Q E) in M using I :=
@@ -96,9 +96,9 @@ theoremₛ It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E'}
       ∃ c, Rd_entry_d ξ c Q' ∧ It_owner_d I Ω c κ L F) : It_owned_d I Ω Q' E' := by
   intro i p κ L F hp payload
   by_cases eq : i = ξ
-  · exact eq ▸ last p κ L F (eq ▸ hp) payload
+  · balance [eq]
   · obtain_dep ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
-    exact ⟨c,extension.2.2.1 i c hc,quality⟩
+    balance [extension.2.2.1]
 
 theoremₛ It_extension_d.owned_pad_l ..
     (extension old)
@@ -117,6 +117,6 @@ theoremₛ It_extension_d.owned_apply_l {Ω α ξ k T Q G E β U Q' G' E' c p κ
     have eq := unique ξ q p hq move
     subst q
     obtain ⟨rfl,rfl,rfl⟩ := payload.unique_l pay
-    exact ⟨c,node,quality⟩)
+    balance via [])
 
 end YesMetaZFC.SetTheory.LargeCardinal

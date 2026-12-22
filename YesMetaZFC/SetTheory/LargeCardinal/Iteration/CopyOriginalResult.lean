@@ -34,20 +34,19 @@ theoremₛ Ic_history_d.original_prefix_l
   have no := mo.mem hm.predecessor_mem
   have prior {i j} (hj : M.mem j m) (hij : M.mem i j) : M.mem i n := by
     rcases (hm j).mp hj with hjn | eq
-    · exact no.transitive j hjn i hij
+    · balance [no.transitive]
     · exact hZF.1.eq_of_same_members j n eq ▸ hij
   have index {i X A π z Z α} (ai : Ic_at_d H i X A π z Z α) : M.mem i m :=
     (hist.domain i).mpr (ai.imp fun _ h => h.1)
   refine_pack ⟨hist.diagram,?_,hist.function,hist.domain,?_,?_,hist.cuts,?_,?_,?_,?_⟩
   · intro i j
-    exact (hist.order i j).trans ⟨fun ⟨h,hj⟩ => ⟨(old_order i j hj).mpr h,hj⟩,
-      fun ⟨h,hj⟩ => ⟨(old_order i j hj).mp h,hj⟩⟩
+    balance [hist.order]
   · intro i r hr
     obtain_dep ⟨a,X,A,π,z,Z,α,cell,ha,hz,row⟩ := hist.rows i r hr
     exact_pack ⟨a,X,A,π,z,Z,α,cell,codes i a ((hist.domain i).mpr ⟨r,hr⟩) ha,hz,row⟩
   · intro i j X A π z Z α Y B σ u U β ai aj hij
     have hin := prior (index aj) hij
-    rcases hist.past i j X A π z Z α Y B σ u U β ai aj hij with
+    rcases (fillₛ hist.past via []) with
         ⟨a,hi,hj,ex,ea,ep,inactive⟩ |
         ⟨r,ρ,t,φ,V,W,D,f,a,b,R,T,hir,hrj,hρ,first,hi,hj,mx,my,same⟩
     · exact Or.inl ⟨a,codes i a (index ai) hi,codes j a (index aj) hj,ex,ea,ep,
@@ -63,7 +62,7 @@ theoremₛ Ic_history_d.original_prefix_l
       (old_order i j hj).symm.trans ((pred.2 i).trans (or_congr Iff.rfl (old_order i r hr)))⟩
     exact fillₛ hist.steps via [moves i p (prior hj succ.predecessor_mem) hp]
   · intro i j p succ hj hp empty
-    exact hist.pads i j p succ hj (moves i p (prior hj succ.predecessor_mem) hp) empty
+    exact fillₛ hist.pads via [moves i p (prior hj succ.predecessor_mem) hp]
   · intro i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρ hψ ha hb hij
     have hjn := prior hr succ.predecessor_mem
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr
@@ -83,7 +82,7 @@ theoremₛ Ic_history_d.original_extend_l
       (∀ i ρ, Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L ∨ i = n ∧ ρ = μ) ∧
       Ic_history_d hZF ω T₁ Q₁ G₁ E₁ L₁ m H S Qw Gw := by
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  obtain_dep ⟨L₁,fn,lv,entries⟩ := tree.levels_extend_l hZF hm lf levels next extension move payload
+  obtain_dep ⟨L₁,fn,lv,entries⟩ := fillₛ tree.levels_extend_l via []
   have oldMoves := extension.2.2.2.2.2
   have oldLevel i ρ (hi : M.mem i n) : Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L :=
     (entries i ρ).trans ⟨fun h => h.elim id (fun e => (ir n (e.1 ▸ hi)).elim), Or.inl⟩
@@ -103,7 +102,7 @@ theoremₛ Ic_history_d.bound_extend_l
     (extension : It_extension_d m i k T Q G E θ T₁ Q₁ G₁ E₁) (hn : M.mem n m)
     (bound : Ic_bound_d I H Q N R σ n χ) : Ic_bound_d I H Q₁ N R σ n χ := by
   have codes j a (hj : M.mem j m) : Rd_entry_d j a Q₁ ↔ Rd_entry_d j a Q := by
-    obtain_dep ⟨b, hb⟩ := (tree.diagram.model_domain j).mp hj
+    obtainₛ b from (tree.diagram.model_domain j).mp hj
     exact ⟨fun ha => (next.diagram.model_function.2 j a b ha (extension.2.2.1 j b hb)).symm ▸ hb,
       extension.2.2.1 j a⟩
   have heights j (hj : M.mem j n) μ :

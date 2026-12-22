@@ -8,16 +8,16 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-noncomputable def rawNode {n : Nat} (tag fields : Expr n) : Expr n := .succ (.pair tag fields)
-noncomputable def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
+noncomputable defₛ node {n} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable defₛ rawNode {n} (tag fields : Expr n) : Expr n := .succ (.pair tag fields)
+noncomputable defₛ cons {n} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
 
-noncomputable def affineBase (relation radix : Nat) : Rule where
+noncomputable defₛ affineBase (relation radix : Nat) : Rule where
   arity := 1
   head := node relation [.var 0, .literal 0, .var 0]
   guards := [(.var 0, .literal radix)]
 
-noncomputable def affineStep (relation radix : Nat) : Rule where
+noncomputable defₛ affineStep (relation radix) : Rule where
   arity := 3
   head := node relation [.var 0, .succ (.var 1), Expr.addConst radix (.var 2)]
   premises := [node relation [.var 0, .var 1, .var 2]]
@@ -69,10 +69,10 @@ theoremₛ heads_tagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome :=
 @[simp] theoremₛ rulesFor_four : rulesFor rules 4 = [forestNil, forestCons] := rfl
 @[simp] theoremₛ rulesFor_five : rulesFor rules 5 = [packetRule] := rfl
 
-noncomputable def condition {bound free : SetContext} (packet treeCode : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (packet treeCode : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 5 [packet, treeCode])
 
-theoremₛ condition_delta0 {bound free} (packet treeCode : SetTerm bound free) :
+theoremₛ condition_delta0 .. (packet treeCode) :
     Formula.IsDelta0 set_levy_bound (condition packet treeCode) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectPacket

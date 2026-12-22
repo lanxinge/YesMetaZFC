@@ -32,7 +32,7 @@ theoremₛ Ra_first_gap_d.code_l (gap : Ra_first_gap_d R η L a X Y)
   have gt : Rd_fun_d .range g g g T := fun x =>
     ⟨fun xt => (b.2 x xt).imp fun _ h => h.2,fun ⟨_,ix⟩ => (fg.bound_l ix).2⟩
   obtain_dep ⟨Q,qx,sq⟩ := ja_prod_l k cl dx dx
-  obtain_dep ⟨P,px,pq,edge⟩ := ja_image_edge_l Z gap.ordinal gap.level dx gx fg gt qx sq
+  obtain_dep ⟨P,px,pq,edge⟩ := fillₛ ja_image_edge_l via [gap.ordinal, gap.level]
   have pl := gap.old ie px (((ra_bounded_iff_l sq).mpr (.inr pq)).mono_l di)
   exact ⟨D,P,g,di,gap.old ie dx (.inl di),pl,tr,fg,b.2,
     fun j _ n _ x _ => b.1.2 j n x,fun _ _ _ _ _ _ _ _ => edge⟩

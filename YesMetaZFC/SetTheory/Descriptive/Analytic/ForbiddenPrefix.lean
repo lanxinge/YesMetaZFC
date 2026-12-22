@@ -35,7 +35,7 @@ theoremₛ af_tree_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ T R, (∀ s, M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s) ∧ Tree_d L T ∧
       ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p := by
   obtainₛ T, tree := ⟪s ∈ L | Af_avoid_d(B, s)⟫ via₀ sep
-  obtainₛ R, hR := ⟪p ∈ P | ∃ t ∈ T, ∃ s ∈ T, kpair0_sat_l(p, t, s) ∧ Tb_step_d(ω, X, s, t)⟫ via₀ sep
+  letₛ R := ⟪p ∈ P | ∃ t ∈ T, ∃ s ∈ T, kpair0_sat_l(p, t, s) ∧ Tb_step_d(ω, X, s, t)⟫ via₀ sep
   have row p : M.mem p R ↔ Af_edge_pair_d ω X T p := by
     exact (hR p).trans ⟨And.right,fun h => ⟨(square p).mpr
       (h.elim fun t ⟨ht,s,hs,c,_⟩ => ⟨t,((tree t).mp ht).1,s,((tree s).mp hs).1,c⟩),h⟩⟩
@@ -55,7 +55,7 @@ theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
     (∀ p, N.mem p (k R) ↔ Af_edge_pair_d (k ω) (k X) (k T) p) := by
   have mem {a b} : N.mem (k a) (k b) ↔ M.mem a b := Model.Forcing.Internal.image_member_l k ki full
   have avoid s : Af_avoid_d B s ↔ Af_avoid_d (k B) (k s) := by
-    let ρ : Env M 2 := ⟨Fin.cases B (fun _ => s),fun _ => s⟩
+    let ρ := envₛ[B, s]
     transferₛ via k
   have step s t : Tb_step_d ω X s t ↔ Tb_step_d (k ω) (k X) (k s) (k t) := by
     transferₛ via k reading tb_step_sat_l
@@ -64,10 +64,10 @@ theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
     constructor
     · intro h
       obtain ⟨t,ht,rfl⟩ := (full T s).mp h
-      exact ⟨mem.mpr ((tree t).mp ht).1,(avoid t).mp ((tree t).mp ht).2⟩
+      balance [mem.mpr]
     · rintro ⟨h,a⟩
       obtain ⟨t,ht,rfl⟩ := (full L s).mp h
-      exact mem.mpr ((tree t).mpr ⟨ht,(avoid t).mpr a⟩)
+      balance [mem.mpr]
   · intro p
     constructor
     · intro hp
@@ -77,7 +77,7 @@ theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
     · rintro ⟨t,ht,s,hs,c,a⟩
       obtain ⟨u,hu,rfl⟩ := (full T t).mp ht
       obtain ⟨v,hv,rfl⟩ := (full T s).mp hs
-      obtain_dep ⟨q,hq⟩ := pair u v
+      obtainₛ q from pair u v
       exact (full R p).mpr ⟨q,(edge q).mpr ⟨u,hu,v,hv,hq,(step v u).mpr a⟩,
         by balance [kpair_unique_l, Model.Forcing.Internal.image_kpair_l]⟩
 
@@ -113,8 +113,7 @@ theoremₛ af_desc_iff_l (ext sep pair)
         exact ⟨p,c,(row p).mpr ⟨n,nw,s,sL,c,fs,sf⟩⟩
     refine ⟨H,⟨fun p hp => (words p).mp ((hH p).mp hp).1,?_,?_⟩,?_⟩
     · intro n nw
-      obtain_dep ⟨s,fs,sf⟩ := aw_prefix_l ext sep ff (ord.transitive n nw)
-      chaseₛ
+      balance via [aw_prefix_l ext sep ff (ord.transitive n nw)]
     · intro n _ s _ t _ ns nt
       obtain_dep ⟨_,_,fs,sf⟩ := (read n s).mp ns
       obtain_dep ⟨_,_,ft,tf⟩ := (read n t).mp nt
@@ -131,7 +130,7 @@ theoremₛ af_desc_iff_l (ext sep pair)
   · rintro ⟨H,path,down⟩
     have node i s (is : Rd_entry_d i s H) : M.mem s T := by
       obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i (path.bound_l is).1
-      obtain_dep ⟨t,_,jt⟩ := path.2.1 j jw
+      chaseₛ [path] at j as ⟨t,_,jt⟩
       exact ((edges s t).mp (down i j s t ij is jt)).1
     have next i j s t (ij : M.SuccessorOf j i) (is : Rd_entry_d i s H) (jt : Rd_entry_d j t H) :=
       ((edges s t).mp (down i j s t ij is jt)).2.2
@@ -139,7 +138,7 @@ theoremₛ af_desc_iff_l (ext sep pair)
     obtain_dep ⟨f,ff,read⟩ := aw_path_union_l ext sep hw ord letters word path next
     refine ⟨f,ff,fun b hb bf => ?_⟩
     obtain_dep ⟨n,nw,fb⟩ := word b (forbidden b hb)
-    obtain_dep ⟨t,tL,nt⟩ := path.2.1 n nw
+    chaseₛ [path] at n as ⟨t,tL,nt⟩
     obtain_dep ⟨m,mw,ft⟩ := word t tL
     have tf : M.MemberSubset t f := fun p hp => (read p).mpr ⟨n,t,nt,hp⟩
     have nm := (aw_path_length_l ext sep hw ord path next n t nt).1 m mw ft

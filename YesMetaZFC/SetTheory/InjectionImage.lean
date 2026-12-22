@@ -21,7 +21,7 @@ theoremₛ Ev_image_d.equiv_l (ad : M.MemberSubset A D) (im : Ev_image_d I f A B
   refine ⟨g,⟨⟨fn.1,fn.2.1,?_⟩,fun x y z xz yz =>
     inj.2 x y z ((s.2 x z).mp xz).2 ((s.2 y z).mp yz).2⟩,?_⟩
   · intro x xa
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xa
+    chaseₛ [fn] at x as ⟨y,_,xy⟩
     exact ⟨y,(im y).mpr ⟨x,(s.2 x y).mp xy⟩,xy⟩
   · exact fun y yb => ((im y).mp yb).imp fun x h => ⟨h.1,(s.2 x y).mpr h⟩
 

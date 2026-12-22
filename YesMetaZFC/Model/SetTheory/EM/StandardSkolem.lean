@@ -15,37 +15,34 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-noncomputable def St_code_d {n : Nat} (ω : M.Domain) (φ : Formula 0 (n+1)) (a i : M.Domain) : Prop :=
+noncomputable defₛ St_code_d {n} (ω : M.Domain) (φ : Formula 0 (n+1)) (a i : M.Domain) : Prop :=
   ∃ l F r, ∃ v : Fin (n+1) → M.Domain, Sformula_d I ω a l F r ∧
     (∀ j, Num_d j.val (v j)) ∧ Num_d n i ∧ Scompile_d I ω l F r v φ
 
 /-- 编译标签是实际存在的内部对象，不从存在证明中提取宿主标签函数。 -/
 theoremₛ st_code_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
-    {n} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : ∃ a i, St_code_d I ω φ a i := by
+    {n} (φ) (hφ : φ.FreeClosed) : ∃ a i, St_code_d I ω φ a i := by
   obtain_dep ⟨a, l, F, r, v, ha, hv, compile⟩ := source_compile_l I hZF hω φ hφ
   exact_pack ⟨a, v (Fin.last n), l, F, r, v, ha, hv, hv (Fin.last n), compile⟩
 
 /-- 输入在首 n 槽，输出在末槽；自由赋值保留为任意给定环境。 -/
-noncomputable def St_env_m {N : Structure.{u}} {n : Nat} (e : FreeVarId → N.Domain)
+noncomputable defₛ St_env_m {N : Structure.{u}} {n : Nat} (e : FreeVarId → N.Domain)
     (w : Fin n → N.Domain) (x : N.Domain) : Env N (n+1) := ⟨Fin.lastCases x w, e⟩
 
-noncomputable def St_pred_d {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n+1))
-    (e : FreeVarId → N.Domain) (w : Fin n → N.Domain) (x : N.Domain) : Prop :=
+noncomputable defₛ St_pred_d .. (φ e w x) : Prop :=
   Definitional.Semantics.satisfies Semantics.interpretation (St_env_m e w x) φ
 
-noncomputable def St_unique_d {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n+1))
-    (e : FreeVarId → N.Domain) (w : Fin n → N.Domain) (x : N.Domain) : Prop :=
+noncomputable defₛ St_unique_d .. (φ e w x) : Prop :=
   St_pred_d φ e w x ∧ ∀ y, St_pred_d φ e w y → y = x
 
-noncomputable def St_value_d {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n+1))
-    (e : FreeVarId → N.Domain) (w : Fin n → N.Domain) (u x : N.Domain) : Prop :=
+noncomputable defₛ St_value_d .. (φ e w) (u x : N.Domain) : Prop :=
   St_unique_d φ e w x ∨ ((¬ ∃ y, St_unique_d φ e w y) ∧ x = u)
 
 /-- 标签只读取自己的前 n 个输入槽；缺项按原 fill 运算取默认点。 -/
-noncomputable def St_pad_m {α : Type u} {n m : Nat} (u : α) (w : Fin m → α) : Fin n → α :=
+noncomputable defₛ St_pad_m {α : Type u} {n m : Nat} (u : α) (w : Fin m → α) : Fin n → α :=
   fun j => if h : j.val < m then w ⟨j.val, h⟩ else u
 
-theoremₛ st_pad_self_l {α : Type u} {n : Nat} (u : α) (w : Fin n → α) : St_pad_m u w = w := by
+theoremₛ st_pad_self_l {α} {n} (u) (w : Fin n → α) : St_pad_m u w = w := by
   funext j
   simp [St_pad_m, j.isLt]
 
@@ -60,11 +57,11 @@ theoremₛ St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Dom
     (e : FreeVarId → (N).Domain) (seq : Wt_seq_d I (fun j => (w j).val) s) :
     Ssk_wit_d I ω c X u.val a i s x.val ↔ St_pred_d φ e (St_pad_m u w) x := by
   obtain_dep ⟨l, F, r, v, ha, hv, hi, compile⟩ := code
-  obtain_dep ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) m
+  obtainₛ b from num_exists_l (ZF.modelsKP hZF) m
   have hs := seq.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)
   obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs u.property
   obtain_dep ⟨g, hg, hgg⟩ := senv_update_exists_l I hZF hff (num_mem_l hZF.1 hω hi) x.property
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
   have params : ∀ j, M.PairMember I (v j) ((St_env_m e (St_pad_m u w) x).bound j).val g := by
     refine Fin.lastCases ?_ (fun j => ?_)
     · have he := num_unique_l hZF.1 (hv (Fin.last n)) hi
@@ -114,16 +111,16 @@ theoremₛ St_code_d.value_l ..
 end Model
 
 /-- 真正的源语言等号正文；外延性只在语义定理中使用。 -/
-noncomputable def st_eq_m {d} (x y : Term d) : Formula 0 d := source_core_l (Formula.extensionalEq x y)
+noncomputable defₛ st_eq_m {d} (x y : Term d) : Formula 0 d := source_core_l (Formula.extensionalEq x y)
 
-theoremₛ st_eq_closed_l {d} (x y : Term d) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
-    (st_eq_m x y).FreeClosed := source_core_closed_l _ (by simp -implicitDefEqProofs [hx, hy])
+theoremₛ st_eq_closed_l {d} (x y) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+    (st_eq_m x y).FreeClosed := source_core_closed_l _ (by closedₛ [hx, hy])
 
 theoremₛ st_eq_sat_l {N : Structure.{u}} (hE : Extensional N) {d} (ρ : Env N d) (x y) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_eq_m x y) ↔ x.eval ρ = y.eval ρ :=
   (source_core_sat_l _ ρ).trans (Formula.satisfies_extensionalEq_iff_eq hE ρ x y)
 
-noncomputable def st_apply_m {n d} (φ : Formula 0 (n+1)) (v : Fin n → Term d) (x : Term d) : Formula 0 d :=
+noncomputable defₛ st_apply_m {n d} (φ) (v : Fin n → Term d) (x) : Formula 0 d :=
   φ.bind (Fin.lastCases x v)
 
 theoremₛ st_apply_closed_l .. (φ hφ)

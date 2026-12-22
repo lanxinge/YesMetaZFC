@@ -29,14 +29,14 @@ theoremₛ Dj_present_d.critical_l (ok : M.IsOrdinal κ) (p : Dj_present_d k Λ 
   intro i ia id'
   obtain_dep ⟨x, xi⟩ := (ran i).mp ia
   have xk := (s.mem_iff_l Z xi s.move).mpr id'
-  exact m.inject.1.1.2 x x i (fix x xk) xi ▸ xk
+  balance [m.inject.1.1.2]
 
 include Z in
-theoremₛ Dj_stock_d.identity_l {P : M.Domain → Prop}
+theoremₛ Dj_stock_d.identity_l {P}
     (pool : Dj_stock_d κ A G P) (ka : M.MemberSubset κ A) :
     ∃ H, M.mem H G ∧ ∀ i v, Rd_entry_d i v H → i = v := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ Formula.extensionalEq (.bound 1) .newest
+    code := closedₛ set! (y x) ⟪x = y⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
   have read i x : φ.denote ρ i x ↔ i = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
@@ -66,7 +66,7 @@ theoremₛ identity_l :
 theoremₛ constant_subset_l {c d a v} (ca : Rd_entry_d c a j)
     (ck : M.MemberSubset c κ) (dd : M.MemberSubset d δ) (low : ∀ i, M.mem i κ → (M.mem i c ↔ M.mem i d))
     (dv : Dj_cval_d κ δ G F d v) : v = a := by
-  obtain_dep ⟨H, hg, id, coords⟩ := s.identity_l Z pool sq full crit
+  obtain_dep ⟨H, hg, id, coords⟩ := fillₛ s.identity_l via []
   obtain_dep ⟨f, fg, con, η, yd, fv⟩ := dv
   let y : Dj_term_m G δ := ⟨f, η, fg, yd⟩
   have cf i z (iz : Rd_entry_d i z f) : z = d :=
@@ -86,17 +86,17 @@ theoremₛ constant_subset_l {c d a v} (ca : Rd_entry_d c a j)
   have tr := ja_value_trans_l K lx
   have ad := (m.subset_l I k src dst tr s.base.trans ca s.move).mp ck
   have fn := m.inject.1
-  have cx := fn.input_mem_of_pairMember ca
+  chaseₛ [fn] as cx : M.mem c X
   have kx := fn.input_mem_of_pairMember s.move
   obtain_dep ⟨P, px, prod⟩ := s.closed.exists_l k .prod cx kx cx
-  obtain_dep ⟨R, _, pr⟩ := fn.2.2 P px
+  chaseₛ [fn] at P as ⟨R, _, pr⟩
   have out := (m.rud_l I k src dst tr s.base.trans .prod ca s.move ca pr).mp prod
   have read {P a b : M.Domain} (p : Rd_fun_d .prod a b a P) (i l : M.Domain) (lb : M.mem l b) :
       Rd_entry_d i l P ↔ M.mem i a := by
     constructor
     · rintro ⟨t, tag, tp⟩
       obtain_dep ⟨_, _, ha, _, pair⟩ := (p t).mp tp
-      exact (kpair_injective_l M pair tag).1 ▸ ha
+      chaseₛ
     · intro ia
       obtain_dep ⟨t, pair⟩ := I.total i l
       exact ⟨t, pair, (p t).mpr ⟨i, l, ia, lb, pair⟩⟩

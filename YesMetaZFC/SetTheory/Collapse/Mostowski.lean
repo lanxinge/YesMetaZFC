@@ -33,7 +33,7 @@ theoremₛ mc_fixed_transitive_l (hM) {X A a y} (ht : M.TransitiveSet A)
   rw [mc_value_equation_l hM h z]
   constructor
   · intro hz
-    obtain ⟨v, hv⟩ := mc_value_exists_l hM X z
+    obtainₛ v from mc_value_exists_l hM X z
     have eq := (sat z).mp (ih z hz) v (ht a ha z hz) hv
     subst v
     exact ⟨z, hz, hAX z (ht a ha z hz), hv⟩
@@ -46,9 +46,9 @@ theoremₛ mc_fixed_subset_l (hM) .. (ht hAX) (ha : M.MemberSubset a A) (h) : a 
   rw [mc_value_equation_l hM h z]
   constructor
   · intro hz
-    obtain ⟨v, hv⟩ := mc_value_exists_l hM X z
-    have eq := mc_fixed_transitive_l hM ht hAX (ha z hz) hv; subst v
-    exact ⟨z, hz, hAX z (ha z hz), hv⟩
+    obtainₛ v from mc_value_exists_l hM X z
+    haveₛ eq := mc_fixed_transitive_l via [ha z hz]; subst v
+    balance via []
   · rintro ⟨b, hb, _, hv⟩
     exact mc_fixed_transitive_l hM ht hAX (ha b hb) hv ▸ hb
 
@@ -98,7 +98,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
     obtain_dep ⟨a, _, ha⟩ := (range y).mp hy
     balance via [(mc_value_equation_l hM ha z).mp hz, range]
   refine ⟨B, F, trans, ⟨fn, ?_, ?_⟩, entry⟩
-  · chaseₛ
+  · balance via []
   · intro a b x y ha hb
     obtain ⟨haX, hx⟩ := (entry a x).mp ha
     obtain ⟨hbX, hy⟩ := (entry b y).mp hb

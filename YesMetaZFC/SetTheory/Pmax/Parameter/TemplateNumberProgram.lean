@@ -57,17 +57,16 @@ theoremₛ kq_num_program_l {ω} {n} (c : Kq_num_domain_d Z ω n)
       refine (read a b).trans ⟨?_,?_⟩
       · rintro ⟨_,_,h | ⟨i,_⟩⟩
         · obtain_dep ⟨u,_,v,_,au,bv,uv⟩ := h
-          exact fn.1.2 a u x au ax ▸ fn.1.2 b v y bv by₀ ▸ uv
+          chaseₛ
         · exact Fin.elim0 i
       · exact fun xy => ⟨aB,bB,.inl ⟨x,xV,y,yV,ax,by₀,xy⟩⟩⟩
   obtain_dep ⟨X,Y,g⟩ := nr_grid_exists_l K ω
   have rows j : M.MemberSubset (X j) c.V := by
     induction j with
-    | zero => exact g.start.symm ▸ natV
+    | zero => balance [g.start.symm]
     | succ j ih =>
       intro p hp
-      obtain_dep ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
-      balance [pairU, ih, natV]
+      balance via [(g.step j p).mp hp]
   obtainₛ P, prodA := ⟪c.V ×ₖ ω⟫
   obtainₛ Q, prodω := ⟪ω ×ₖ ω⟫
   obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
@@ -80,7 +79,7 @@ theoremₛ kq_num_program_l {ω} {n} (c : Kq_num_domain_d Z ω n)
   · simpa only [List.append_nil] using distinct
 
 /-- 把原程序的键域和标签同时搬运，继续使用地面的逐项编号。 -/
-noncomputable def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models ZF)
+noncomputable defₛ Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models ZF)
     (e : M.Domain → E'.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E'.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω A E k : M.Domain} {n : Nat} {φ : Nr_formula n} (p : Kq_num_program_d ω A E k φ) :
@@ -131,14 +130,14 @@ noncomputable def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models 
     rw [List.Nodup,List.pairwise_map]
     exact p.tag_nodup.imp (fun h eq => h (ei eq))
 
-noncomputable def Kq_num_program_d.rules_m {ω A E k : M.Domain} {n : Nat} {φ : Nr_formula n}
-    (p : Kq_num_program_d ω A E k φ) : List (Af_rule M) :=
+noncomputable defₛ Kq_num_program_d.rules_m ..
+    (p) : List (Af_rule M) :=
   nr_program_m ω A k p.one p.dt p.rt p.X φ p.root p.tags
 
 include Z in
 /-- 直接从实际边图与数字公式真值生成整份全长证书，载体、边和根行使用同一标签表。 -/
 theoremₛ Kq_num_program_d.cert_l {ω A E k D R} {n} {φ}
-    (p : Kq_num_program_d ω A E k φ) (hw)
+    (p hw)
     (w : Rt_env ω n) {row} (rowX : M.mem row (p.X n)) (wr : Rt_tuple_d (fun i => (w i).val) row)
     (truth : nr_eval_d ω D R φ w) :
     ∃ f, Fn0_d ω ω f ∧ (∀ a ∈ p.rules_m, ¬ a.reject_d f) ∧ Nr_tag_value_d A k f p.root row p.one ∧

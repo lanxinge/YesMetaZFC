@@ -39,14 +39,14 @@ theoremₛ row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
     balance [row_pil_id_l, h.stages]
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨A, E, X, Q, x, p₀, α₀, B₀, R₀, hA, hc, ha, hE, _, he, hQ, hx, hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _⟩ :=
-      row_pr_omega_thread_l hZFC h hU hN hLift hFN hGN hUN hωN hD hV hα hB hR hK hτ hτK hp
+      (fillₛ row_pr_omega_thread_l via [])
     have bound r (hr : M.mem r D) (_ : M.mem r N) : Row_d M ω r := (h.stages ω D V hD hV).rows r hr
     obtain_dep ⟨q, hq, hqm, hpre⟩ := row_pr_master_fusion_l hZFC hω h hD hV hD hV (fun _ h => h)
       hF hG hS hl hc hQ hv hs hE.1 he bound
     have hαα₀ := ((hω.isOrdinal (ZF.modelsKP hZF)).mem (hA.output_mem_of_pairMember hα₀)).transitive.memberSubset (ha b α₀ hα₀)
     obtain_dep ⟨hpq, lower⟩ := row_pr_total_l hZF hω h hD hV hD hV (fun _ h => h)
       hF hG hl hc hQ hv hs hq hpre bound hα hB hR hτ hx hα₀ hR₀ hxp₀ hαα₀ hpp₀ hLow
-    exact ⟨q, hq, hpq, hqm, lower⟩
+    balance via []
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ω (hαω ω hωα)).elim
 
 /-- 从原公式 proper 规则、实际可数支撑迭代与种子，自动取得 ω 终点的完整区间结论。 -/
@@ -54,10 +54,10 @@ theoremₛ row_iteration_pr_omega_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) (hωδ : M.mem ω δ) (ha : M.CardinalLessOrEqual I A ω) :
     ∃ χ H N, Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ Row_pil_stage_d I F G b N ω := by
-  obtain_dep ⟨D, hD⟩ := (h.1.conditions.2.2 ω).mp hωδ
-  obtain_dep ⟨V, hV⟩ := (h.1.relations.2.2 ω).mp hωδ
+  obtainₛ D from (h.1.conditions.2.2 ω).mp hωδ
+  obtainₛ V from (h.1.relations.2.2 ω).mp hωδ
   obtain_dep ⟨U, χ, H, N, w, v, J, hU, hN, hAN, hωN, hFN, hGN, _, _, hUN, _, hLift, _⟩ :=
-    row_iteration_pr_prepare_l hZFC hω hRule hPr h ha
+    (fillₛ row_iteration_pr_prepare_l via [])
   obtain_dep ⟨F', G', hF, hG, _, hl⟩ := row_iteration_limit_l hZF hω hRule h (hω.isLimitOrdinal (ZF.modelsKP hZF)) hD hV
   exact_pack ⟨χ, H, N, hN, hAN, by balance [row_pr_omega_l, h.1, h.2.1]⟩
 

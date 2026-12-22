@@ -47,7 +47,7 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
       read _ (.zf .foundation),read _ .choice⟩
   · intro D F n r i f A hD hF hr hi hf hA
     obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
-    obtain_dep ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
+    obtainₛ a from gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (j : Fin k) : Term (k+1) := if v j = i then .newest else .bound j.succ
     let ψ := φ.bind t
@@ -80,7 +80,7 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
     exact ⟨g,u,(read ⟨x,hx⟩ g u).mpr ht⟩
   · intro D F n r i j f A hD hF hr hi hj ne hf hA total
     obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
-    obtain_dep ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
+    obtainₛ a from gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (l : Fin k) : Term (k+2) :=
       if v l = i then .bound 1 else if v l = j then .newest else .bound l.succ.succ
@@ -117,7 +117,7 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
         (Definitional.Env.substitute τ t) at_l
       exact (sbin_value_l I E ug uh).trans (v'.trans
         ((BinarySchema.read_open ψ closed ρ x y).trans (Formula.satisfies_bind τ t φ)).symm)
-    obtain ⟨C,hC⟩ := ZF.collection_exists_d S D' ρ ⟨A,hA⟩ (fun x hx => by
+    obtainₛ C from ZF.collection_exists_d S D' ρ ⟨A,hA⟩ (fun x hx => by
       obtain_dep ⟨y,hy,h⟩ := total x.val x.property hx
       exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mp h⟩)
     refine ⟨C.val,C.property,fun x hx ha => ?_⟩
@@ -147,7 +147,7 @@ theoremₛ gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
   have ZK := gh_mem_models_l e o m (gh_reduct_zfc_l M Z)
   have SK := gh_mem_sat_l e i o m (gh_reduct_sat_l M S)
-  obtain_dep ⟨f,hf⟩ := N
+  obtainₛ f from N
   exact_pack ⟨K.code,K,rfl,gh_zfc_wf_l SG_set.mem_wf K ZK,SK,e ∘ f,fun x => by
     obtain ⟨y,rfl⟩ := o x
     obtain ⟨n,rfl⟩ := hf y

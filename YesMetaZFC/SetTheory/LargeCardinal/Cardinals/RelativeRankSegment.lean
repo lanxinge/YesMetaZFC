@@ -20,17 +20,17 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ξ K' Y S)
+    (source : Ep_source_d I ω κ K X R) (target : Ep_source_d I ω ξ K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hp : M.mem p Y) (res : M.IsRestrictionOf I p j κ)
     (hB : M.TransitiveSet B) (hf : M.mem f X) (bij : M.IsSetBijectionFromTo I f κ B) :
     M.mem B Y ∧ ∃ k, M.mem k Y ∧ M.IsRestrictionOf I k j B := by
   have pf := fn0_of_function_l (ZF.modelsKP hZF)
     (res.isSetFunctionFromTo hj.1.1 (source.transitive κ source.cardinal_mem))
-  have κY := sc_function_domain_mem_l hZF source.omega target.transitive hn target.theory hp pf
+  haveₛ κY := sc_function_domain_mem_l via [source.omega, target.transitive, target.theory]
   obtain_dep ⟨_, D, hDY, pd⟩ := sc_function_domain_l (target.algebra_l (ZF.modelsKP hZF)) hp pf
   have pj a u (ha : Rd_entry_d a u p) := ((res.2 a u).mp ha).2
-  obtain_dep ⟨μ, hμ, hκμ⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨μ, hμ, hκμ⟩
   have pm : Fn0_d κ μ p := pf.retarget_l (fun a u ha =>
     ((hn.2 u μ).mp ((hj.relation_l I hZF source.omega hm.1 hn.1 (pj a u ha) hκμ).mp
       ((hm.2 a κ).mpr ⟨source.transitive κ source.cardinal_mem a (pf.bound_l ha).1, source.cardinal_mem, (pf.bound_l ha).1⟩))).2.2)
@@ -40,16 +40,13 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
     ⟨by balance [fn0_function_l] , fun a b u ha hb => hj.1.2 a b u (pj a u ha) (pj b u hb)⟩
   obtain ⟨K₀, ready⟩ := target.rebase_l κY source.below ((rf_small_mem_l I (ZF.modelsKP hZF) target.transitive hn κY).mpr small)
   obtain_dep ⟨P, hPY, product⟩ := ready.square_l hZF ready.cardinal_mem
-  obtain_dep ⟨T, hTX, bound, iso⟩ := ep_transitive_code_l hZF source hB hf bij
-  obtain_dep ⟨T', hT'Y, hTT⟩ := hj.1.1.2.2 T hTX
+  obtain_dep ⟨T, hTX, bound, iso⟩ := fillₛ ep_transitive_code_l via []
+  chaseₛ [hj.1] at T as ⟨T', hT'Y, hTT⟩
   -- 关系码可用 j↾κ 从其像直接回拉；全部量词都有目标内的实际界。
-  let ρ : Env M 4 := ⟨Fin.cases κ (Fin.cases D (Fin.cases p (fun _ => T'))), fun _ => κ⟩
+  let ρ := envₛ[κ, D, p, T']
   let φ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
-        (.conj (kpair0_m (.bound 4) (.bound 3) (.bound 2))
-          (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 7))
-            (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (rd_entry0_m (.bound 1) .newest (.bound 8)))))))) }
+    code := closedₛ set! (p w z u v) ⟪∃ x ∈ w, ∃ r ∈ w, ∃ s ∈ z, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, r) ∧
+      ⌜rd_entry0_m⌝ₚ(x, s, u) ∧ ⌜rd_entry0_m⌝ₚ(r, y, u) ∧ ⌜rd_entry0_m⌝ₚ(s, y, v)⟫ }
   have sat q : φ.denote ρ q ↔ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧ ∃ u, M.mem u D ∧ ∃ v, M.mem v D ∧
       KPair_d M q a b ∧ Rd_entry_d a u p ∧ Rd_entry_d b v p ∧ Rd_entry_d u v T' := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -59,7 +56,7 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
-    ρ (Fin.cases κY (Fin.cases hDY (Fin.cases hp (fun _ => hT'Y)))) hPY
+    ρ (by rowₛ) hPY
   have eq : T₀ = T := hZF.1.eq_of_same_members T₀ T (fun q => by
     rw [spec q, sat q]
     constructor
@@ -69,8 +66,8 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
       exact kpair_unique_l M hZF.1 hr hq ▸ hrT
     · intro hqT
       obtain_dep ⟨a, ha, b, hb, hq⟩ := bound q hqT
-      obtain_dep ⟨u, hu, hau⟩ := pd.2.1 a ha
-      obtain_dep ⟨v, hv, hbv⟩ := pd.2.1 b hb
+      chaseₛ [pd] at a as ⟨u, hu, hau⟩
+      chaseₛ [pd] at b as ⟨v, hv, hbv⟩
       exact_pack ⟨(product q).mpr ⟨a, ha, b, hb, hq⟩, a, ha, b, hb, u, hu, v, hv, hq, hau, hbv,
         (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (pj a u hau) (pj b v hbv) hTT).mp ⟨q, hq, hqT⟩⟩)
   have hTY := eq ▸ hT₀
@@ -82,14 +79,13 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
   obtain_dep ⟨C₀, g₀, hC₀, _, collapsed₀⟩ := source.collapse.collapse_l I (ZF.modelsKP hZF) source.transitive hm source.cardinal_mem hTX (source.cardinal_small_l (ZF.modelsKP hZF))
     (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have hBX := (iso.unique_l hZF collapsed₀).symm ▸ hC₀
-  obtain_dep ⟨B', hB'Y, hBB⟩ := hj.1.1.2.2 B hBX
-  obtain_dep ⟨f', hf'Y, hff⟩ := hj.1.1.2.2 f hf
+  chaseₛ [hj.1] at B as ⟨B', hB'Y, hBB⟩
+  chaseₛ [hj.1] at f as ⟨f', hf'Y, hff⟩
   have image := (hj.function_l hZF source.omega source.transitive target.transitive hm hn hκμ hBB hff).mp iso.function
-  let η : Env M 5 := ⟨Fin.cases κ (Fin.cases D (Fin.cases f (Fin.cases p (fun _ => f')))), fun _ => κ⟩
+  let η := envₛ[κ, D, f, p, f']
   let ψ : BinarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m (.bound 1) (.bound 3) (.bound 6))
-        (.conj (rd_entry0_m (.bound 1) .newest (.bound 7)) (rd_entry0_m .newest (.bound 2) (.bound 8))))) }
+    code := closedₛ set! (y r z u v w a) ⟪∃ x ∈ z, ∃ s ∈ u, ⌜rd_entry0_m⌝ₚ(x, r, v) ∧
+      ⌜rd_entry0_m⌝ₚ(x, s, w) ∧ ⌜rd_entry0_m⌝ₚ(s, y, a)⟫ }
   have read x y : ψ.denote η x y ↔ ∃ a, M.mem a κ ∧ ∃ u, M.mem u D ∧
       Rd_entry_d a x f ∧ Rd_entry_d a u p ∧ Rd_entry_d u y f' := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -98,11 +94,11 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
-    η (Fin.cases κY (Fin.cases hDY (Fin.cases hfY (Fin.cases hp (fun _ => hf'Y))))) hBY hB'Y (fun x hx => by
+    η (by rowₛ) hBY hB'Y (fun x hx => by
       chaseₛ)
   have entry x y (hxy : Rd_entry_d x y k) : Rd_entry_d x y j := by
     obtain_dep ⟨a, _, u, _, hax, hau, huy⟩ := (read x y).mp (select x y hxy)
-    obtain_dep ⟨z, _, hxz⟩ := hj.1.1.2.2 x (source.transitive B hBX x (hk.bound_l hxy).1)
+    chaseₛ [hj.1, (source.transitive B hBX x (hk.bound_l hxy).1)] at x as ⟨z, _, hxz⟩
     have huz := (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (pj a u hau) hxz hff).mp hax
     exact (fn0_function_l (ZF.modelsKP hZF) image).1.2 u z y huz huy ▸ hxz
   refine ⟨hBY, k, hkY, (fn0_function_l (ZF.modelsKP hZF) hk).1.1, fun x y => ⟨fun h => ⟨(hk.bound_l h).1, entry x y h⟩, ?_⟩⟩
@@ -132,9 +128,9 @@ theoremₛ ep_rank_restriction_l (hZF : M.Models ZF)
       Smem_d (kp_pair_l (ZF.modelsKP hZF)) b B T ∧
       M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) p j A ∧ Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω a b A B p := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨B, hB, hAB⟩ := hj.1.1.2.2 A hA
-  obtain_dep ⟨x, hx⟩ := ha.1.2.1
-  obtain_dep ⟨y, hy, hxy⟩ := hj.1.1.2.2 x (source.transitive A hA x hx)
+  chaseₛ [hj.1] at A as ⟨B, hB, hAB⟩
+  obtainₛ x from ha.1.2.1
+  chaseₛ [hj.1, (source.transitive A hA x hx)] at x as ⟨y, hy, hxy⟩
   have hyB := ((hn.2 y B).mp ((hj.relation_l I hZF source.omega hm.1 hn.1 hxy hAB).mp
     ((hm.2 x A).mpr ⟨source.transitive A hA x hx, hA, hx⟩))).2.2
   obtain_dep ⟨b, T, code⟩ := smdl_membership_l I hZF ⟨y, hyB⟩
@@ -153,9 +149,9 @@ theoremₛ ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B}
     ∃ f, M.mem f X ∧ M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) f κ B := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨f, hf⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ hr hs hB
+  obtainₛ f from ZFC.inaccessible_enumeration_l I hZFC hω hωκ hr hs hB
   obtain_dep ⟨μ, hμ, g, hg⟩ := ZF.hmem_size_l I hZF ((hX κ).mp hκX)
-  obtainₛ r, hr' := ⟪invₛ(f)⟫ via hf
+  obtainₛ r, hr' := ⟪invₛ(f)⟫
   have hBX := (hX B).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal
     (v_transitive_l I hB) (fun _ h => h) hμ (ZF.exists_compositionInjection hZF I hr'.1 hg))
   exact ⟨f, (fillₛ ZFC.h_function_l via [hf.1.1.mono_target_l I (ZF.h_transitive_l I hZF hX B hBX)]), hf⟩
@@ -171,7 +167,7 @@ theoremₛ smap_h_rank_restriction_l (hZFC)
     (hχ hωχ hX hωκ hr hs hB) : M.mem B Y ∧
       ∃ k, M.mem k Y ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) k j B := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨f, hf, bij⟩ := ep_h_rank_enumeration_l hZFC source.omega hχ hωχ hX source.cardinal_mem hωκ hr hs hB
+  obtain_dep ⟨f, hf, bij⟩ := fillₛ ep_h_rank_enumeration_l via [source.omega, source.cardinal_mem]
   balance [smap_small_restriction_l, v_transitive_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -202,13 +198,13 @@ theoremₛ ep_relative_rank_l (hZFC : M.Models ZFC) {ω κ K X R δ L B}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hLX := ZF.v_ordinal_mem_l I hZF hX hL
   have hBX := ZF.v_mem_l I hZF hB hX hL
-  obtain_dep ⟨f, hf⟩ := ZFC.inaccessible_enumeration_l I hZFC source.omega hωL hr hs hB
+  obtainₛ f from ZFC.inaccessible_enumeration_l I hZFC source.omega hωL hr hs hB
   obtain_dep ⟨D, hDX, hLD, hBD⟩ := v_joint_bound_l I hX hLX hBX
   have hfX := v_relation_mem_l I hX hδ hDX (F := f) (fun p hp => by
     obtain_dep ⟨a, ha, b, hb, hab⟩ := (fn0_of_function_l (ZF.modelsKP hZF) hf.1.1).1 p hp
-    exact ⟨a, hLD a ha, b, hBD b hb, hab⟩)
-  obtain_dep ⟨T, hTX, _, iso⟩ := ep_transitive_code_l hZF source (v_transitive_l I hB) hfX hf
-  obtain_dep ⟨C, F, hCX, hFX, cert, _⟩ := vr_source_l hZF hX hδ hL hB
+    balance via [])
+  obtain_dep ⟨T, hTX, _, iso⟩ := fillₛ ep_transitive_code_l via [v_transitive_l I hB]
+  obtain_dep ⟨C, F, hCX, hFX, cert, _⟩ := fillₛ vr_source_l via []
   exact_pack ⟨hBX, ⟨C, F, hCX, hFX, fun t _ => cert t⟩, T, f, hTX, hfX, iso⟩
 
 /-- 同时传输秩递归历史和实际枚举，保留非标准内部序数上的枚举资格。 -/
@@ -220,14 +216,13 @@ theoremₛ Er_level_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ ℓ B C}
     (hκ : Rd_entry_d κ ℓ j) (hB : Rd_entry_d B C j) (h : Er_level_d X κ B) : Er_level_d Y ℓ C := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨T, f, hT, hf, iso⟩ := h.code
-  obtain_dep ⟨T', hT', hTT⟩ := hj.1.1.2.2 T hT
-  obtain_dep ⟨f', hf', hff⟩ := hj.1.1.2.2 f hf
+  chaseₛ [hj.1] at T as ⟨T', hT', hTT⟩
+  chaseₛ [hj.1] at f as ⟨f', hf', hff⟩
   have tr := smap_delta_l I hZF hω hX hY hm hn hj (n := 4)
-    (wc_iso_m (.bound 3) (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (wc_iso_delta_l ..)
-    ⟨Fin.cases f (Fin.cases B (Fin.cases T (fun _ => κ))), fun _ => κ⟩
-    ⟨Fin.cases f' (Fin.cases C (Fin.cases T' (fun _ => ℓ))), fun _ => ℓ⟩
-    (Fin.cases hff (Fin.cases hB (Fin.cases hTT (fun _ => hκ))))
-  exact_pack ⟨hj.1.1.output_mem_of_pairMember hB, by balance [Iff.mp, hj.hierarchy_l, h.hierarchy] ,
+    (wc_iso_m (.bound 3) (.bound 2) (.bound 1) .newest) (by closedₛ) (wc_iso_delta_l ..)
+    { envₛ[f, B, T, κ] with free := fun _ => κ }
+    { envₛ[f', C, T', ℓ] with free := fun _ => ℓ } (by rowₛ)
+  exact_pack ⟨by chaseₛ, by balance [Iff.mp, hj.hierarchy_l, h.hierarchy] ,
     T', f', hT', hf', (wc_iso_sat_l hZF.1 ..).mp (tr.mp ((wc_iso_sat_l hZF.1 ..).mpr iso))⟩
 
 /-- 同一秩层和枚举图进入严格截断；关系码在截断源中由原枚举重新分离。 -/
@@ -237,7 +232,7 @@ theoremₛ Er_level_d.rank_l (hZF) {ω μ K X α V R κ B}
     (h) : Er_level_d V κ B := by
   obtain_dep ⟨hB, hierarchy⟩ := rank.rank_l hZF hX hV hα hκ h.member h.hierarchy
   obtain_dep ⟨_, f, _, hf, iso⟩ := h.code
-  have hfV := rank.relation_mem_l hX hV hα hκ hB hf iso.function.1
+  haveₛ hfV := rank.relation_mem_l via [iso.function.1]
   balance via [ep_transitive_code_l hZF source iso.transitive hfV (iso.bijection_l (ZF.modelsKP hZF))]
 
 /-- 自动读取已经装配的相对秩层枚举，将序数限制恢复为整个秩层的限制。 -/

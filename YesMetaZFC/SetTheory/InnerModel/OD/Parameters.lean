@@ -32,14 +32,14 @@ theoremₛ od_ex_sat_l (k) .. (ρ : Env M d) (φ) :
       exact ⟨Fin.cases x v, by simpa only [lr_env_l, Fin.cases_zero, Fin.cases_succ] using h⟩
     · exact fun ⟨v, h⟩ => ⟨fun i => v i.succ, v 0, h⟩
 
-noncomputable def ob_subst_s {n} (φ : UnarySchema n) : BinarySchema n where
+noncomputable defₛ ob_subst_s {n} (φ : UnarySchema n) : BinarySchema n where
   code := closedₛ[od_ex_closed_l n _ (by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])] od_ex_m n (.conj (lr_and_m (fun i : Fin n => ob_eval_m
     (lr_shift_l n (.bound ⟨i.val+2, by omega⟩)) (lr_shift_l n (.bound 1)) (.bound ⟨i.val, by omega⟩)))
     (pred_m φ (fun i => .bound ⟨i.val, by omega⟩) (lr_shift_l n .newest)))
 
 theoremₛ ob_subst_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {n} (φ : UnarySchema n) (ρ : Env M n) (A x : M.Domain) :
+    .. (φ) (ρ : Env M n) (A x : M.Domain) :
     (ob_subst_s φ).denote ρ A x ↔ ∃ v : Fin n → M.Domain,
       (∀ i, Ob_eval_d I (ρ.bound i) A (v i)) ∧ φ.denote ⟨v, ρ.free⟩ x := by
   simp only [ob_subst_s, schema_eval, od_ex_sat_l, Formula.satisfies_conj_iff,
@@ -51,7 +51,7 @@ theoremₛ ob_subst_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extens
 theoremₛ ob_closed_l (hZF : M.Models ZF) (A) {n} (φ ρ)
     (hρ : ∀ i, Ob_d A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Ob_d A x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨q, hq⟩ := Classical.axiomOfChoice (fun i => (ob_code_l I hZF).mp (hρ i))
+  obtainₛ q from Classical.axiomOfChoice (fun i => (ob_code_l I hZF).mp (hρ i))
   let η : Env M n := ⟨q, ρ.free⟩
   refine ob_source_l hZF (ob_subst_s φ) η (fun i => (hq i).elim fun _ h => od_eval_ordinal_l I hZF h.1)
     (fun y => (ob_subst_sat_l I hZF.1 φ η A y).trans ?_)
@@ -65,12 +65,11 @@ theoremₛ ob_closed_l (hZF : M.Models ZF) (A) {n} (φ ρ)
 
 theoremₛ ob_trans_l (hZF) {A B x : M.Domain} (hA : Ob_d B A) (hx : Ob_d A x) : Ob_d B x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp hx
+  obtainₛ q from (ob_code_l I hZF).mp hx
   have ho := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
-  let φ : UnarySchema 2 := { code := closedₛ ob_eval_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => q), fun _ => A⟩
-  exact ob_closed_l hZF B φ ρ
-    (Fin.cases hA (fun _ => ob_ordinal_l hZF B ho)) (fun y => by
+  let φ : UnarySchema 2 := { code := closedₛ set! (x A q) ⟪⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
+  let ρ : Env M 2 := envₛ[A, q]
+  exact ob_closed_l hZF B φ ρ (by rowₛ [hA, ob_ordinal_l hZF B ho]) (fun y => by
       simp only [schema_read, φ]
       exact (ob_eval_sat_l I hZF.1 (ρ.push y) (.bound 2) (.bound 1) .newest).trans
         ⟨fun h => ob_eval_unique_l I hZF h hq, fun he => he.symm ▸ hq⟩)
@@ -94,9 +93,9 @@ theoremₛ ob_ordinal_parameter_l (hZF) {A x} (hA : M.IsOrdinal A) :
 
 theoremₛ ob_pair_l (hZF) (B : M.Domain) {a b p}
     (ha : Ob_d B a) (hb : Ob_d B b) (hp : KPair_d M p a b) : Ob_d B p := by
-  let φ : UnarySchema 2 := { code := closedₛ kpair_m .newest (.bound 1) (.bound 2) }
-  let ρ : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
-  exact ob_closed_l hZF B φ ρ (Fin.cases ha (fun _ => hb)) (fun q => by
+  let φ : UnarySchema 2 := { code := closedₛ set! (p a b) ⟪⌜kpair_m⌝ₚ(p, a, b)⟫ }
+  let ρ := envₛ[a, b]
+  exact ob_closed_l hZF B φ ρ (by rowₛ) (fun q => by
     simp only [schema_read, φ]
     exact (kpair_sat_l M hZF.1 (ρ.push q) .newest (.bound 1) (.bound 2)).trans
       ⟨fun h => kpair_unique_l M hZF.1 h hp, fun h => h.symm ▸ hp⟩)
@@ -104,8 +103,8 @@ theoremₛ ob_pair_l (hZF) (B : M.Domain) {a b p}
 theoremₛ ob_pair_components_l (hZF B) ..
     (h : Ob_d B p) (hp) : Ob_d B a ∧ Ob_d B b := by
   let ρ : Env M 1 := ⟨fun _ => p, fun _ => p⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
-  let ψ : UnarySchema 1 := { code := closedₛ .existsE (kpair_m (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (a p) ⟪∃ b, ⌜kpair_m⌝ₚ(p, a, b)⟫ }
+  let ψ : UnarySchema 1 := { code := closedₛ set! (b p) ⟪∃ a, ⌜kpair_m⌝ₚ(p, a, b)⟫ }
   have left y : φ.denote ρ y ↔ y = a := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]
     exact ⟨fun ⟨z, hz⟩ => (kpair_injective_l M hz hp).1, fun he => he.symm ▸ ⟨b, hp⟩⟩

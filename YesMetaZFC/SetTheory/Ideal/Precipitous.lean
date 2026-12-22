@@ -98,7 +98,7 @@ theoremₛ nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J}
   · balance via [hB0.1 p hp]
   · obtain_dep ⟨W', hW', hAW', _⟩ := ((readB n A).mp hnA).2
     have heq : W' = W := by balance [hSeq.2.2.2.1]
-    exact heq ▸ hAW'
+    balance [heq]
   · obtain_dep ⟨Wn, hWn, hAnWn, _⟩ := ((readB n An).mp hnAn).2
     obtain_dep ⟨Wm, hWm, hAmWm, hAmU⟩ := ((readB m Am).mp hmAm).2
     obtain_dep ⟨A', hA'Wn, hAmA'⟩ := hSeq.2.2.2.2.2 n m Wn Wm Am hn hm hWn hWm hAmWm
@@ -115,10 +115,10 @@ theoremₛ measurable_dual_precipitous_l {𝒞 : OrderedPairConvention} (I : �
   obtain_dep ⟨U, hu, hn, hc, hnorm⟩ := measurable_normal_l I hZFDC hm
   obtain_dep ⟨J, hDual⟩ := id_dual_of_filter_exists_l hZF κ U
   have hId := (id_dual_ideal_iff_filter_l hZF hDual hu.1.1).mp ⟨hu.1, hu.2.1⟩
-  have hNonp := id_dual_nonprincipal_l hZF hDual hu hn
-  have hComp := id_dual_complete_l hZF hDual hc
-  have hNorm := id_dual_normal_l hZF hDual hu hnorm
-  have hPrec := nm_dual_precipitous_l hZF hωκ hu hc hDual
+  haveₛ hNonp := id_dual_nonprincipal_l via []
+  haveₛ hComp := id_dual_complete_l via []
+  haveₛ hNorm := id_dual_normal_l via []
+  haveₛ hPrec := nm_dual_precipitous_l via []
   balance via []
 
 private set_predicate Wf_desc_ω_d / wf_desc_ω_m (ω R f) in M :=
@@ -203,8 +203,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
       · rintro ⟨d', hd'0, hdesc, u, x, A, p, ho_u, hkp_p, hkp_u⟩
         exact_pack ⟨d', (hFωT_fn d').mpr hd'0, fun i _ j _ hm x' y' hx' hy' => hdesc i j x' y' hm hx' hy',
           u, x, A, p, ho_u, hkp_p, hkp_u⟩
-    have hSω_ne : ∃ n, M.mem n S_ω := by
-      chaseₛ
+    chaseₛ as hSω_ne : ∃ n, M.mem n S_ω
     obtain_dep ⟨n₀, hn₀S, hn₀_min⟩ := (hω.isOrdinal K).wellOrder.least S_ω
       (fun n hn => ((specSω n).mp hn).1) hSω_ne
     obtain_dep ⟨hn₀ω, d', hd', hdesc', u₀, x₀, A₀, p₀, ho_u₀, hkp_p₀, hkp_u₀⟩ := (specSω n₀).mp hn₀S
@@ -217,17 +216,17 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         apply hω.induction _ ⟨C_ind, hC_ind⟩
         · intro z hz
           have hzo : z = o := E.eq_of_same_members z o fun x => iff_of_false (hz x) (ho x)
-          exact hzo ▸ ⟨u₀, A₀, p₀, ho_u₀, hkp_p₀, hkp_u₀⟩
+          balance [hzo]
         · intro k hk ⟨u, A, p, hku, hkp_p, hkp_u⟩ k' hkk'
           obtain_dep ⟨s, hsk, hsω⟩ := hω.1.2 k hk
           have hk'ω : M.mem k' ω := E.eq_of_same_members k' s (fun z => (hkk' z).trans (hsk z).symm) ▸ hsω
-          obtain_dep ⟨u', _, hk'u'⟩ := hd'.2.1 k' hk'ω
+          chaseₛ [hd'] at k' as ⟨u', _, hk'u'⟩
           obtain_dep ⟨_, _, x', p₁, p₂, m, n, B, A', hkp_u', hkp_u'', hkp_p₁, hkp_p₂, hmn, _⟩ :=
             (specRT u' u).mp (hdesc' k k' u u' hkk' hku hk'u')
           obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_u'' hkp_u
           obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p₂ hkp_p
           have hmk' : m = k' := E.eq_of_same_members m k' fun z => (hmn z).trans (hkk' z).symm
-          chaseₛ
+          balance via []
       letₛ (point) B_seq := ⟪k ∈ ω ↦ A ∈ U_W |
         ∃ u p, Rd_entry_d(k, u, d') ∧ KPair_d(p, k, A) ∧ KPair_d(u, x₀, p)⟫ using I with hB_seq, readB
       case value =>
@@ -298,7 +297,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
             subst i
             chaseₛ
           · balance [hdesc']
-      have hmo_d'' : Rd_entry_d o u_prev d'' := by chaseₛ
+      have hmo_d'' : Rd_entry_d o u_prev d'' := by balance via []
       have hmSω : M.mem m S_ω :=
         (specSω m).mpr ⟨hmω, d'', hd''0, hdesc'', u_prev, x₀, A_prev, p_prev,
           hmo_d'', hkp_pprev, hkp_uprev⟩
@@ -335,7 +334,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         rintro y₂ ⟨_, ⟨_, p₂, t₂, hkp_p₂, hkp_t₂, hty₂⟩ | ⟨hnxA, _⟩⟩
         · have hp12 := kpair_unique_l M E hkp_q hkp_p₂; subst p₂
           have ht12 := kpair_unique_l M E hkp_t hkp_t₂; subst t₂
-          exact hrk_fn.1.2 t y y₂ hty (let ⟨r, hr, hrf⟩ := hty₂; ⟨r, hr, hrf⟩)
+          balance [hrk_fn.1.2]
         · exact False.elim (hnxA hxA)
       · refine_pack ⟨α, hαθ, ⟨hxD, .inr ⟨hxA, rfl⟩⟩, ?_⟩
         rintro y₂ ⟨_, ⟨hxA', _⟩ | ⟨_, rfl⟩⟩
@@ -377,7 +376,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
           x, q, p, m, n, B, A, hkp_u, hkp_v, hkp_q, hkp_p, hmn, hBA⟩
       have hvrk' : M.PairMember I v y₁ rk := let ⟨r, hr, hrf⟩ := hvrk; ⟨r, hr, hrf⟩
       have hurk' : M.PairMember I u y₂ rk := let ⟨r, hr, hrf⟩ := hurk; ⟨r, hr, hrf⟩
-      exact ((hrk_wr.2.2 v y₁ hvrk').2 y₂).mpr ⟨u, y₂, huT, huvRT, hurk', Or.inl rfl⟩
+      balance [hrk_wr.2.2]
     · exact False.elim (hnxB hxB)
   · exact False.elim (hnxA hxA)
 

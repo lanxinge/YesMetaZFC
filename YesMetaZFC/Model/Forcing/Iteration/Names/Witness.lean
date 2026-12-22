@@ -22,7 +22,7 @@ theoremₛ row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
   obtain_dep ⟨W, C, S, hW, hStep, hRepr⟩ := hNext
   have hz : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
   obtain_dep ⟨s, c, hs, hc, hcC, he⟩ := two_step_represent_l h.order hZF hStep hW hv ⟨hp, hz, h.top p hp⟩ hm
-  obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (hRepr.conditions q).mpr ⟨c, hcC, p, s, hc, hq⟩,
     ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, he⟩
 
@@ -39,7 +39,7 @@ theoremₛ row_next_witness_l (hZFC : M.Models ZFC) (h) {n}
   obtain_dep ⟨W, C, S, hW, hStep, hRepr⟩ := hNext
   have hz : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
   obtain_dep ⟨s, c, hs, hc, hcC, hφ⟩ := two_step_witness_l h.order hZFC φ ρ i hρ hStep hW ⟨hp, hz, h.top p hp⟩ hex
-  obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (hRepr.conditions q).mpr ⟨c, hcC, p, s, hc, hq⟩,
     ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, hφ⟩
 
@@ -60,7 +60,7 @@ theoremₛ row_next_lower_name_l (hZF h hNext) (hT : Name_d M B T) {r a s p v}
   have hz : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
   obtain_dep ⟨w, d, hw, hdp, hd, hdc, he⟩ := two_step_lower_name_l h.order hZF hStep hW hT hc hca
     ⟨hp, hz, hpa⟩ hv hm hle
-  obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p w
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p w
   have hdq : Row_code_d M α t d q := ⟨p, w, hdp, hq⟩
   exact_pack ⟨w, q, ⟨W, hw, hStep.closed⟩, hq, (hRepr.conditions q).mpr ⟨d, hd, hdq⟩,
     (hRepr.relation q r).mpr ⟨d, c, hd, hc, hdq, ⟨a, s, hca, har⟩, hdc⟩,

@@ -32,8 +32,7 @@ theoremₛ Dj_sampled_d.simultaneous_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
     obtain_dep ⟨x,xw,ix⟩ := fn.2.1 i iv
     obtain_dep ⟨A,av,val⟩ := src x xw
     exact ⟨A,av,(sat i A).mpr fun y iy => (fn0_function_l k fn).1.2 _ _ _ ix iy ▸ val⟩)
-  obtain_dep ⟨H,ch,all⟩ := oc_filter_small_inter_l C hw wt reg vt club
-    ((fn0_of_function_l k gn).mono_target_l pos)
+  obtain_dep ⟨H,ch,all⟩ := fillₛ oc_filter_small_inter_l via [(fn0_of_function_l k gn).mono_target_l pos]
   refine ⟨H,ch,fun i x ix => ?_⟩
   obtain_dep ⟨A,_,ia⟩ := gn.2.2 i (fn.bound_l ix).1
   exact fun z zh => (sat i A).mp (read i A ia) x ix z (all i A ia z zh)
@@ -51,7 +50,7 @@ theoremₛ sample_point_l {H D} (ch : Oc_club_d θ H) (dl : M.mem D L) :
   obtain_dep ⟨B,cb,ab⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular ch ca
   obtain_dep ⟨K,ck,all⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb ce
   obtain_dep ⟨z,zk,_⟩ := ck.2 ω r.uncountable
-  chaseₛ
+  balance via []
 
 include src dst pos pos'
 

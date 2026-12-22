@@ -20,10 +20,10 @@ noncomputable def binary_code_l : List Bool → Nat := NatCoding.list_encode boo
 theoremₛ binary_code_injective_l : Function.Injective binary_code_l := by
   balance [NatCoding.list_encode_injective]
 
-noncomputable def cohen_code_graph_l (C : Cohen_l) : WF_graph.{0} :=
+noncomputable defₛ cohen_code_graph_l (C : Cohen_l) : WF_graph.{0} :=
   real_graph_l (fun n => ∃ p : List Bool, binary_code_l p = n ∧ C.mem p)
 
-theoremₛ cohen_code_mem_l (C : Cohen_l) (p : List Bool) :
+theoremₛ cohen_code_mem_l (C) (p : List Bool) :
     nat_set_l (binary_code_l p) ∈ SG_set.mk (cohen_code_graph_l C) ↔ C.mem p := by
   change nat_set_l (binary_code_l p) ∈ real_set_l _ ↔ _
   rw [nat_mem_real_l]
@@ -42,7 +42,7 @@ noncomputable def cohen_order_set_l : SG_set.{0} := order_set_l cohen_algebra_l.
 
 theoremₛ cohen_boolean_l : SetTheory.BooleanZF.Boolean_d sg_kpair_l cohen_condition_set_l
     cohen_order_set_l (SG_set.mk (cohen_code_graph_l cohen_algebra_l.bot)) :=
-  boolean_model_l cohen_algebra_l.toBA_alg cohen_code_graph_l cohen_code_injective_l
+  fillₛ boolean_model_l .. cohen_code_injective_l
 
 /-- 已有 Cohen 实数名称现在是地模型中的实际集合对象。 -/
 noncomputable def cohen_internal_name_l : SG_set.{0} :=

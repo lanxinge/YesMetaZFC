@@ -24,7 +24,7 @@ theoremₛ rt_h_kpi_l {τ H} (hw : M.IsOmega ω)
   have tr := ZF.h_transitive_l I Z hh
   obtain_dep ⟨c, R, hm⟩ := smdl_membership_l I Z ⟨ω, ZF.h_ordinal_l I Z lim hh wt⟩
   have src : Smem_d I c H R := hm
-  have mdl := mh_h_kp_l C hw lim wt hh src
+  haveₛ mdl := mh_h_kp_l via []
   apply rt_model_kpi_l Z tr ne
   refine ⟨rt_model_ext_l Z.1 tr ne, fun s hs => ?_⟩
   rw [Structure.satisfiesSentence_iff]
@@ -44,7 +44,7 @@ theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     ja_subset_hull_l C hw inf ok km (fun x h => .inl (pred x h)) ob ly ky xy (.inl xk)
   have sub : M.MemberSubset c a := by
     rcases KP.ordinal_trichotomy_l k oc oa with eq | ca | ac
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oa.transitive c ca
     · have at' : M.MemberSubset a T := fun i hi => ja_value_ordinals_l K oc lt i (oc.transitive a ac i hi)
       obtainₛ _, f := ⟪a ↪ T⟫ using I via at'

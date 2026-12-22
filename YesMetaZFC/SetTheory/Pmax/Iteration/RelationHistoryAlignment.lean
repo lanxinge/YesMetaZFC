@@ -34,14 +34,14 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     obtain_dep ⟨b,Y,S,ab,my⟩ := fixed.model_l Z hα
     have na := (models i a).mpr ⟨iβ,ia⟩
     have nb := (models α b).mpr ⟨succ.predecessor_mem,ab⟩
-    have ef := fixed.elementary i α f a X R b Y S h ia ab mx my
-    have eg := next.elementary i α g a X R b Y S h' na nb mx my
+    haveₛ ef := fixed.elementary via []
+    haveₛ eg := next.elementary via []
     have same x (hx : M.mem x X) : ∃ y, Rd_entry_d x y f ∧ Rd_entry_d x y g := by
       rcases fixed.order.forward i α (fixed.map_bound_l Z h) with eq | lt
       · chaseₛ [fixed, next]
       · obtain_dep ⟨k,p,t,hk,pk,tk,tk'⟩ := legs i lt
         obtain_dep ⟨d,D,U,kd,md⟩ := fixed.model_l Z ((fixed.order.bound i k (fixed.map_bound_l Z pk)).2)
-        chaseₛ [fixed, next]
+        balance via [fixed, next]
     apply Structure.IsSetRelation.eq_of_pairMember_iff Z.1 ef.1.1.1.1 eg.1.1.1.1
     intro x y
     exact ⟨fun xy => by
@@ -56,14 +56,14 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     rcases (succ j).mp hj with lt | eq
     · balance [Iff.mp, old]
     · have e := Z.1.eq_of_same_members j α eq
-      chaseₛ [fixed.map_l]
+      balance via [fixed.map_l]
   · rintro ⟨hj,h⟩
     rcases (succ j).mp hj with lt | eq
     · balance [Iff.mpr, old]
     · have e := Z.1.eq_of_same_members j α eq
       subst j
-      obtain_dep ⟨g,hg⟩ := next.map_l Z ((order i α).mpr ⟨hj,fixed.map_bound_l Z h⟩)
-      exact (final i f g h hg).symm ▸ hg
+      obtainₛ g from next.map_l Z ((order i α).mpr ⟨hj,fixed.map_bound_l Z h⟩)
+      balance [final]
 
 /-- 两类追加共用同一识别。只读取旧段与共同的末腿，先识别序和结构码，再识别全部箭头。 -/
 theoremₛ il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c}
@@ -88,7 +88,7 @@ theoremₛ il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c}
         exact ⟨s.predecessor_mem,p.elim (fun e => e.symm ▸ fixed.order.refl α ha) (linear i α ha)⟩
     · rintro ⟨hj,h⟩
       rcases (s j).mp hj with p | p
-      · exact (ext i j).mpr (.inl ((ord i j).mpr ⟨p,h⟩))
+      · balance via []
       · have e := Z.1.eq_of_same_members j α p
         subst j
         exact (ext i α).mpr (.inr ⟨rfl,fixed.order.forward i α h⟩)
@@ -100,7 +100,7 @@ theoremₛ il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c}
       · exact ⟨s.predecessor_mem,ac⟩
     · rintro ⟨hi,h⟩
       rcases (s i).mp hi with p | p
-      · exact (new i x).mpr (.inl ((mdl i x).mpr ⟨p,h⟩))
+      · balance via []
       · have e := Z.1.eq_of_same_members i α p
         subst i
         exact (new α x).mpr (.inr ⟨rfl,fixed.model_function.2 α x c h ac⟩)
@@ -131,7 +131,7 @@ theoremₛ il_input_append_limit_l {ω γ T Q G α H}
   obtain_dep ⟨P,cone,legs⟩ := il_input_limit_l Z fixed linear limits ha lim ac mx
     (fun i x h => ((mdl i x).mp h).2) (fun i j f h => ((maps i j f).mp h).2)
   obtain_dep ⟨H',r,v,code,s,frame,seq',out,rows,⟨e,arrows⟩,entries,d,Y,W,ad,my,cover⟩ :=
-    il_history_append_limit_l Z hw lim small br seq cone
+    (fillₛ il_history_append_limit_l via [])
   have old i j f (hj : M.mem j α) : It_map_d (v 3) i j f ↔ It_map_d G i j f :=
     (arrows i j f).trans ⟨fun x => x.elim (fun t => ((maps i j f).mp t).2)
       (fun h => (KP.mem_irrefl_d (ZF.modelsKP Z) α (h.1 ▸ hj)).elim),
@@ -154,7 +154,7 @@ theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
       Il_input_prefix_d Z ω T Q G (v 0) H ∧
       Rd_entry_d z d (v 2) ∧ Rd_entry_d z c (v 4) ∧ Rd_entry_d z m (v 6) ∧
       ∃ f, Rd_entry_d z f (v 7) ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
-  obtain_dep ⟨a,r,H,v,ha,s,code,zr,frame,seq,vd,vc,vm,f,zf,identity⟩ := il_history_root_l Z hw sub hm cut
+  obtain_dep ⟨a,r,H,v,ha,s,code,zr,frame,seq,vd,vc,vm,f,zf,identity⟩ := fillₛ il_history_root_l via []
   have eq := Z.1.eq_of_same_members a z fun x => iff_of_false (ha x) (hz x)
   subst a
   have one {i} (h : M.mem i (v 0)) : i = z :=
@@ -171,8 +171,8 @@ theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
       exact ei.symm ▸ frame.small.order.refl z hj
   have model i x : Rd_entry_d i x (v 2) ↔ M.mem i (v 0) ∧ Rd_entry_d i x Q := by
     constructor
-    · chaseₛ [frame.small]
-    · chaseₛ [fixed]
+    · balance via [frame.small]
+    · balance via [fixed]
   have maps := il_input_arrow_align_l Z fixed frame.small zγ s order model
     (fun _ j _ hj => (hz j hj).elim) (fun i hi => (hz i hi).elim)
   exact_pack ⟨H,r,v,code,s,zr,⟨v 1,v 2,v 3,frame.small,seq,order,model,maps⟩,vd,vc,vm,f,zf,identity⟩

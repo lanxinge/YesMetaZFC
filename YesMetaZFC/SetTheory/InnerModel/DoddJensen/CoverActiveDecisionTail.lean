@@ -33,7 +33,7 @@ theoremₛ Dj_eventual_d.meet_l (ol : M.IsOrdinal l) (e : Dj_eventual_d l c β x
     · exact ⟨i,il,KP.mem_irrefl_d k i,fun im => KP.mem_irrefl_d k i ((ol.mem il).transitive m gt i im)⟩
   obtain_dep ⟨j,jl,ji,jm⟩ := later
   obtain_dep ⟨y,yx,jy⟩ := tail j jl jm
-  exact ⟨j,y,jl,ji,jy,yx⟩
+  balance via []
 
 namespace Dj_reduced_m
 variable {h : Dj_marked_m k ω η B d X U θ T V W Y P n} (r : Dj_reduced_m h l)
@@ -69,12 +69,12 @@ theoremₛ late_l (ya : M.mem y r.A) :
   have sub := (r.limit.1.compare_eq_l Z.1 il jl).elim
     (fun e => show M.MemberSubset i j from e ▸ (fun _ h => h))
     (fun t => (r.limit.1.mem jl).transitive _ (t.resolve_right ji))
-  exact ⟨A,b,a.mono_l b sub y yc⟩
+  balance [a.mono_l]
 
 theoremₛ decision_l (xr : M.mem x r.R) (xb : M.MemberSubset x r.β) :
     ∃ i, M.mem i l ∧ ∀ j z, M.mem j l → ¬ M.mem j i → Rd_entry_d j z r.c →
       (M.mem z x ↔ M.mem x r.D) := by
-  obtain_dep ⟨y,ya,xy⟩ := r.onto.1.1.2.2 x xr
+  chaseₛ [r.onto] at x as ⟨y,ya,xy⟩
   obtain_dep ⟨i,il,tail⟩ := r.late_l Z ya
   refine ⟨i,il,?_⟩
   intro j z jl ji jz
@@ -84,7 +84,7 @@ theoremₛ decision_l (xr : M.mem x r.R) (xb : M.MemberSubset x r.β) :
     ((h.member_l Z a jw yh ((r.subset_l Z xy).mp xb)).symm.trans (r.pred_l Z xy).symm)
 
 theoremₛ bounds_l (xd : M.mem x r.D) : M.MemberSubset x r.β := by
-  obtain_dep ⟨y,_,xy⟩ := r.onto.1.1.2.2 x (r.sub_l Z x xd)
+  chaseₛ [r.onto, (r.sub_l Z x xd)] at x as ⟨y,_,xy⟩
   exact (r.subset_l Z xy).mpr ((h.r.stage_l Z).ultra.base.bounds y ((r.pred_l Z xy).mp xd))
 
 theoremₛ level_l : Dj_tail_level_d l r.c r.β r.b r.R r.D := by
@@ -95,11 +95,11 @@ theoremₛ level_l : Dj_tail_level_d l r.c r.β r.b r.R r.D := by
     have sub := r.bounds_l Z xd
     obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr sub
     refine ⟨sub,i,il,fun j jl ji => ?_⟩
-    chaseₛ [r.column.2]
+    balance via [r.column.2]
   · intro e
     obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr e.1
     obtain_dep ⟨j,z,jl,ji,jz,zx⟩ := e.meet_l Z r.limit.1 il
-    exact (tail j z jl ji jz).mp zx
+    balance [tail]
 
 end Dj_reduced_m
 end YesMetaZFC.SetTheory.InnerModel

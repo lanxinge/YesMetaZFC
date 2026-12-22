@@ -40,7 +40,7 @@ set_predicate Td_frame_native_d / td_frame_m (v:15) in M using I, hZF, hZF.1 sat
 
 @[simp] theoremₛ td_frame_closed_l {d} (v : Fin 15 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_frame_m v).FreeClosed := by
-  simp -implicitDefEqProofs [td_frame_m,Definitional.Formula.FreeClosed,hv]
+  closedₛ [td_frame_m, hv]
 
 theoremₛ td_frame_sat_l .. (ρ : Env M d) (v) :
     Formula.satisfies ρ (td_frame_m v) ↔ Td_frame_d hZF (fun i => (v i).eval ρ) := by
@@ -64,7 +64,7 @@ theoremₛ td_retraction_frame_l {ω A F₀ R π S U V z one a}
     ∃ P Y F₁ F₂ F T W, Td_frame_d hZF (fun i => [ω,A,U,V,P,Y,F₀,F₁,F₂,F,π,S,T,one,W].get i) ∧
       Td_tree_d I ω A W ∧ Td_separated_d W := by
   obtain_dep ⟨P,Y,F,T,W,pair,triple,space,tree,pull,inverse,fill,_,target,letters,disjoint⟩ :=
-    td_retraction_tree_l hZF hw inputs retract source alphabet chosen separated empty succ
+    (fillₛ td_retraction_tree_l via [])
   obtain ⟨F₁,left⟩ := ZF.fseq_space_exists_l I hZF hw U
   obtain ⟨F₂,right⟩ := ZF.fseq_space_exists_l I hZF hw V
   exact_pack ⟨P,Y,F₁,F₂,F,T,W,⟨hw,pair,triple,inputs,left,right,space,tree,inverse,alphabet,letters,pull,fill⟩,target,disjoint⟩

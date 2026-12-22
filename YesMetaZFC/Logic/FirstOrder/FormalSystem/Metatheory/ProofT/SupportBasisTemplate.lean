@@ -10,28 +10,28 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly
 open Nonlogical.BasicSetTheory SupportParameters
 set_option autoImplicit false
 
-noncomputable def closedTemplate (kind : Kind) : SetSentence := Metatheory.Formula.forall_close (template kind)
+noncomputable defₛ closedTemplate (kind : Kind) : SetSentence := Metatheory.Formula.forall_close (template kind)
 
-noncomputable def parameterTheory (kind : Kind) : SetTheory :=
+noncomputable defₛ parameterTheory (kind) : SetTheory :=
   fun φ => ∃ parameters : SyntaxParameters.Parameters kind.arity, sentence kind parameters = φ
 
-theoremₛ template_member (kind : Kind) : parameterTheory kind (closedTemplate kind) :=
+theoremₛ template_member (kind) : parameterTheory kind (closedTemplate kind) :=
   ⟨⟨List.replicate kind.arity SetSort.set,
     SyntaxEncode.substitutionArguments _ VariableSubstitution.freeId⟩, rfl⟩
 
 /-- 一个全称闭句即可生成该族全部项代入实例。 -/
 theoremₛ sentence_of_closedTemplate {T : SetTheory} (kind)
     (parameters : SyntaxParameters.Parameters kind.arity)
-    (h : Derives T [] (closedTemplate kind)) : Derives T [] (sentence kind parameters) := by
-  have hClosed : Derives T ([] : Context signature [])
+    (h : ⊢ₘ[T] (closedTemplate kind)) : ⊢ₘ[T] (sentence kind parameters) := by
+  have hClosed : ⊢ₘ[T]
       (Formula.fromSentence (Metatheory.Formula.forall_close (template kind))) := h
   have hOpen := Metatheory.Derives.forall_close_elim (Γ := []) (template kind)
     (SyntaxDecode.substitution parameters.args) hClosed
-  have hInstance : Derives T ([] : Context signature parameters.free) (instantiate kind parameters) := hOpen
+  have hInstance : ⊢ₘ[T] (instantiate kind parameters) := hOpen
   rw [instantiate_eq] at hInstance
   exact Metatheory.Derives.forall_close_of_derives hInstance
 
-noncomputable def parameterBasis (kind : Kind) : FiniteAxiomBasis (parameterTheory kind) where
+noncomputable defₛ parameterBasis (kind) : FiniteAxiomBasis (parameterTheory kind) where
   axioms := [closedTemplate kind]
   sound φ h := (List.mem_singleton.mp h) ▸ template_member kind
   complete := by

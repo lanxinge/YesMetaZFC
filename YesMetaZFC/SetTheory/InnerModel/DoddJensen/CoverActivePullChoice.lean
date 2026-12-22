@@ -43,11 +43,11 @@ theoremₛ positive_l {x y p q} (fn : Fn0_d W W F) (fn' : Fn0_d r.R r.R F₀)
     (u.base_l Z).closed (fn0_function_l k fn') (fn0_function_l k fn) comm pq xy
 
 theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
-    (fn : Fn0_d W W F) (fn' : Fn0_d r.R r.R F₀) (comm : Ra_comm_d r.e F₀ F)
+    (fn fn' comm)
     (src : Ra_mgraph_d W h.t.L F G) (dst : Ra_mgraph_d r.R u.L F₀ G₀) : Ra_comm_d r.e G₀ G := by
   intro x a y b xa xy ab
   have closed := r.span.2.1
-  have ba := closed.lower_l Z h.t h.degree mg le (r.onto.1.1.output_mem_of_pairMember xa) ab
+  haveₛ ba := closed.lower_l via [h.t, h.degree, r.onto.1.1.output_mem_of_pairMember xa]
   have m₀ := (r.map_l Z eq u.model).s0_l I
   have pos {z w} (zw : Rd_entry_d z w r.e) := r.positive_l Z u eq fn fn' comm xa zw
   have one v w (vy : M.mem v y) (wy : M.mem w y) : v = w := by
@@ -62,11 +62,11 @@ theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
     obtain_dep ⟨z,zr,zw⟩ := r.onto.2 _ wa
     refine ⟨z,(dst.2 x y xy z).mpr ⟨zr,(pos zw).mpr win.1,?_⟩,zw⟩
     intro v vr vz hit
-    obtain_dep ⟨p,pw,vp⟩ := m₀.inject.1.2.2 v vr
+    chaseₛ [m₀.inject] at v as ⟨p,pw,vp⟩
     have ord := m₀.order_l Z u.old u.layer h.t.old h.t.layer u.rank u.order h.t.rank h.t.order
       u.model h.t.model vp zw
     exact win.2 p pw (ord.mp vz) ((pos vp).mp hit)
-  obtain_dep ⟨t,_,yt⟩ := m₀.inject.1.2.2 y (dst.1.bound_l xy).2
+  chaseₛ [m₀.inject, (dst.1.bound_l xy).2] at y as ⟨t,_,yt⟩
   suffices b = t from this.symm ▸ yt
   apply Z.1.eq_of_same_members
   intro w
@@ -75,7 +75,7 @@ theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
   rintro ⟨z,zy,zw⟩
   have ok := (pos zw).mp ((dst.2 x y xy z).mp zy).2.1
   obtain_dep ⟨v,vb⟩ := (src.read_l Z (h.t.well_l Z) ab).mpr
-    ⟨w,m₀.inject.1.output_mem_of_pairMember zw,ok⟩
+    ⟨w,by chaseₛ,ok⟩
   chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_reduced_m

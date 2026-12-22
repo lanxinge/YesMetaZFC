@@ -52,8 +52,8 @@ theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
   refine ⟨a', m, G, n, ⟨form, T, V, roots, nV⟩, fun {c C A R u b s e} hs hu bw fn em => ?_⟩
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
   obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff hi em
-  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E G build.program.2.1.1
+  letₛ E := ⟪ω ⟶ C⟫ using I
+  obtainₛ J from seval_exists_l I Z C R E G build.program.2.1.1
   obtain ⟨p, hp, op⟩ := h
   have read {x v} (uv : Senv_update_d I g i x v) :
       Ssat_d I C R E G m r v ↔ Ssk_wit_d I ω c C u a i s x := by
@@ -66,10 +66,10 @@ theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
   rw [ssk_wit_decode_l I Z.1 bw fn fill upd, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z build.program hJ hp op ((hE g).mpr gg)]
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨x, xC, hx⟩
     obtain_dep ⟨v, uv, _⟩ := senv_update_exists_l I Z gg hi xC
-    exact ⟨x, v, xC, uv, (read uv).mpr hx⟩
+    balance via []
 
 private set_predicate Ss1_up_d / ss1_up_m (X R E Y S D F n U r) in M using I :=
   ⟪r ∈ U → ∀ f ∈ E, Ssat_d(X, R, E, F, n, r, f) → Ssat_d(Y, S, D, F, n, r, f)⟫
@@ -82,8 +82,8 @@ theoremₛ ss1_upward_l (Z) {ω c X A R d Y B S E D n F T U r f}
     (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω Y) (hf : M.mem f E) :
     Ssat_d I X R E F n r f → Ssat_d I Y S D F n r f := by
   let K := ZF.modelsKP Z
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z Y S D F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ J from seval_exists_l I Z Y S D F hF.2.1.1
   let ρ : Env M 9 := ⟨fun i => [U, n, F, D, S, Y, E, R, X].get i, fun _ => X⟩
   let φ : UnarySchema 9 := {
     code := closedₛ ss1_up_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7)
@@ -107,8 +107,8 @@ theoremₛ ss1_upward_l (Z) {ω c X A R d Y B S E D n F T U r f}
 theoremₛ Ss1_formula_d.upward_l (Z) {ω a n F r c X A R d Y B S f}
     (h : Ss1_formula_d I ω a n F r) (hX hY tr sub cut) (hf : M.IsSetFunctionFromTo I f ω X) :
     Satisfies_d I ω c a f → Satisfies_d I ω d a f := by
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨T, U, hTU, hr⟩ := h.2
   rw [satisfies_decode_l I Z.1 hX.1 h.1 hE, satisfies_decode_l I Z.1 hY.1 h.1 hD]
   balance [ss1_upward_l, ((hE f).mpr hf), h.1.2.1]

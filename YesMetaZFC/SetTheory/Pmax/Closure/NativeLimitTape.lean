@@ -46,7 +46,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_l {ω Ω z q} (P : Co_pmax_condition_d
   have scale := cl_limit_scale_l Z k sep Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I P.src P.transitive) wo nw ht lim.1 (.inl ⟨rfl,ακ⟩)
   obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,A,N,J,V,run,keep,_,_,_,_,_,small,higher,sup,_,incoming,_,_,_⟩ :=
-    P.tape_limit_rows_l CM wω zz wf hw zero hΩ chain roots lim scale tape
+    (fillₛ P.tape_limit_rows_l via [])
   obtain ⟨rows,βκ⟩ := small rfl
   obtain_dep ⟨η,T',Qs',Gs',H',As',L',U',p,hη,run',pre,_,last,tag⟩ :=
     cl_native_run_append_l k wo codes uniform run rows βκ higher incoming

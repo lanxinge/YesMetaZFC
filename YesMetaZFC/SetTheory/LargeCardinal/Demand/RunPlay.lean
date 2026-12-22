@@ -19,7 +19,7 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     (cv : Rt_tuple_d v s) (cw : Rt_tuple_d w t) (real : Td_real_d I v n x) : Td_real_d I w n x := by
   have vr := run.read_l hZF hs cv
   have wr := run.read_l hZF ht cw
-  obtain_dep ⟨_,_,v',w',cv',cw',next⟩ := run.steps i k s t succ hs ht
+  obtain_dep ⟨_,_,v',w',cv',cw',next⟩ := fillₛ run.steps via []
   have eq := rt_tuple_inj_l cv' cv
   subst v'
   have eq := rt_tuple_inj_l cw' cw
@@ -42,9 +42,9 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
   have extW : Rf_ext_d I (w 0) (w 1) := fun a ha b hb same => congrArg Subtype.val
     (ew.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
   obtain_dep ⟨n₀,y,index,xy,event⟩ := real
-  obtain_dep ⟨n₁,_,index'⟩ := wr.numbers.injection.1.2.2 n (vr.numbers.injection.1.input_mem_of_pairMember index)
+  chaseₛ [wr.numbers.injection, (vr.numbers.injection.1.input_mem_of_pairMember index)] at n as ⟨n₁,_,index'⟩
   have nn := (vr.numbers.omega_map_l I hZF u.tree.omega vr.model wr.model map extV extW wr.numbers).2 n n₀ n₁ index index'
-  obtain_dep ⟨y',_,yy⟩ := map.1.1.2.2 y (event.1 4)
+  chaseₛ [map.1, (event.1 4)] at y as ⟨y',_,yy⟩
   have rootImage := u.tree.diagram.comp (g 2) (v 5) (w 5) (v 3) j (w 3)
     (lift hs cv vr.origin) edge (lift ht cw wr.origin) x y y' xy yy
   have pc : Rd_entry_d (v 23) (w 23) j := by
@@ -54,8 +54,7 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     have eq : w 22 = q 3 := head 3
     exact eq.symm ▸ points 3
   have copied : Rr_truth_d I (w 0) (w 1) td_real_event0_m (fun i => [w 23,n₁,w 22,z,y'].get i) :=
-    event.map_l I hZF u.tree.omega vr.model wr.model map td_real_event0_closed_l
-      (Fin.cases pc (Fin.cases nn (Fin.cases pb (Fin.cases hz (Fin.cases yy (fun i => Fin.elim0 i))))))
+    event.map_l I hZF u.tree.omega vr.model wr.model map td_real_event0_closed_l (by rowₛ)
   let P := smdl_structure_l I (R := w 1) wr.model.2.1
   let J := kpair_interpretation_l P ew pw
   obtain_dep ⟨bounds,valid⟩ := copied
@@ -66,8 +65,7 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     (tg_event_sat_l J ew ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp valid
   have inside : P.MemberSubset (ρ.bound 3) h := (Formula.satisfies_subset_iff _ (.bound 1) .newest).mp subset
   have new := old.mono_l J inside
-  refine_pack ⟨n₁,y',index',rootImage,Fin.cases (bounds 0) (Fin.cases (bounds 1) (Fin.cases (bounds 2)
-    (Fin.cases (subBounds 0) (Fin.cases (bounds 4) (fun i => Fin.elim0 i))))),?_⟩
+  refine_pack ⟨n₁,y',index',rootImage,(by rowₛ [bounds 0, bounds 1, bounds 2, subBounds 0, bounds 4]),?_⟩
   balance [Iff.mpr, tg_event_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -87,8 +85,8 @@ theoremₛ Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     {i k s t n x} (ik : M.mem i k) (hs : Rd_entry_d i s H) (ht : Rd_entry_d k t H)
     (real : Td_real_record_d I s n x) : Td_real_record_d I t n x := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
-  let φ : BinarySchema 0 := { code := closedₛ .forallE (.forallE
-    (.imp (td_real_record_m (.bound 3) (.bound 1) .newest) (td_real_record_m (.bound 2) (.bound 1) .newest))) }
+  let φ : BinarySchema 0 := { code := closedₛ set! (y z) ⟪∀ i x, ⌜td_real_record_m⌝ₚ(z, i, x) →
+    ⌜td_real_record_m⌝ₚ(y, i, x)⟫ }
   have sat s t : φ.denote ρ s t ↔ ∀ n x, Td_real_record_d I s n x → Td_real_record_d I t n x := by
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,td_real_record_sat_l I hZF.1]
     rfl
@@ -99,7 +97,7 @@ theoremₛ Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
       rintro n x ⟨v,cv,real⟩
       obtain_dep ⟨w,cw,_⟩ := (run.rows k t ht).1
       exact ⟨w,cw,run.real_step_l hZF u succ hs ht cv cw real⟩)
-  exact (sat s t).mp (chain i k s t ik hs ht) n x real
+  balance [sat]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -128,7 +126,7 @@ theoremₛ Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZ
   have hw := u.tree.omega
   have total i (hi : M.mem i (g 0)) : ∃ x, M.mem x A ∧ ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x := by
     obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
-    obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 n hn
+    chaseₛ [run.recursion.1] at n as ⟨s,_,hs⟩
     obtain_dep ⟨v,code,state⟩ := (run.rows n s hs).1
     have index := (run.rows n s hs).2.read_l v code
     obtain_dep ⟨x,hx,real⟩ := state.real_total_l hZF root letters (index.symm ▸ succ.predecessor_mem)
@@ -149,13 +147,13 @@ theoremₛ Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZ
     · have eq := hZF.1.eq_of_same_members n m eq
       subst m
       have eq := (fn0_function_l (ZF.modelsKP hZF) run.recursion.1).1.2 n t s ht hs
-      exact same hs rx (eq ▸ ry)
+      balance [same]
     · balance [same, run.real_mono_l]
     · balance [same, run.real_mono_l]
   let I₀ := I
   obtainₛ F, fn, graph := ⟪i ∈ (g 0) ↦ x ∈ A | ∃ n s, Rd_entry_d(n, s, H) ∧ Td_real_record_d(s, i, x)⟫ using I₀
   case bound =>
-    chaseₛ
+    balance via []
   exact ⟨F,by balance [fn0_of_function_l] ,
     graph⟩
 

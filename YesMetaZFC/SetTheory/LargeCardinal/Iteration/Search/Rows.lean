@@ -30,7 +30,7 @@ include rows sys sub
 theoremₛ It_system_d.subrows_l : M.MemberSubset X A := by
   intro x xx
   obtain_dep ⟨i,a,iu,xa,val⟩ := (sys.tags.nodes x).mp xx
-  exact (rows.tags.nodes x).mpr ⟨i,a,sub _ iu,xa,val⟩
+  balance [rows.tags.nodes]
 
 omit sub in
 theoremₛ It_system_d.row_l (xi : Rd_entry_d x i p) : M.mem x X ↔ M.mem i U := by
@@ -55,6 +55,6 @@ theoremₛ It_system_d.local_iff_l (xx : M.mem x X ∨ M.mem y X) :
   have same := sys.row_l rows ((rows.tags.index _ _ _ key).mpr xa)
   have same' := sys.row_l rows ((rows.tags.index _ _ _ tag).mpr ya)
   have iu := xx.elim same.mp same'.mp
-  exact ⟨same.mpr iu,same'.mpr iu,i,a,b,key,tag,val⟩
+  balance [same.mpr, same'.mpr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

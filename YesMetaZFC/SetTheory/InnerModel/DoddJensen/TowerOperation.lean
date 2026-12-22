@@ -79,7 +79,7 @@ theoremₛ operate_l {R S d} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω
   have out (a : Dj_node_m ω H) (an : ¬ M.mem a.i n) (u : Dj_input_m Λ R S d a)
       (p : Dj_slot_d a.i u.P B) (q : Dj_slot_d a.i u.Q C) :
       ∃ T, Dj_slot_d a.i T E ∧ M.mem T Λ ∧ Dj_on_d a.D T (f a.D a.W u.P u.Q u.c) := by
-    obtain_dep ⟨T, e, ct, ht⟩ := rows a an u.P u.Q u.c p q u.par
+    obtain_dep ⟨T, e, ct, ht⟩ := fillₛ rows via [u.par]
     exact ⟨T, e, ct, fun x xd y yd => (ht x xd y yd).trans (read _ _ _ _ _ x y)⟩
   intro b bm
   obtain_dep ⟨a, ab, an⟩ := t.previous_l Z l.start mn bm
@@ -91,15 +91,15 @@ theoremₛ operate_l {R S d} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω
   refine ⟨T, e, ct, ?_, ?_⟩
   · intro x y z w xz yw
     have fn := ((t.base_l Z b).inject_l Z).1
-    exact (base x (fn.input_mem_of_pairMember xz) y (fn.input_mem_of_pairMember yw)).trans
-      ((tr uv x y z w xz yw).trans (ht z (fn.output_mem_of_pairMember xz) w (fn.output_mem_of_pairMember yw)).symm)
+    exact (base x (by chaseₛ) y (by chaseₛ)).trans
+      ((tr uv x y z w xz yw).trans (ht z (by chaseₛ) w (by chaseₛ)).symm)
   · intro i iw ib T' it
     obtain_dep ⟨c, rfl⟩ := t.log.node_l Z iw
     have cn := t.later_l Z l.start bn ib
     obtain_dep ⟨w, wp, wq⟩ := data c cn
     obtain_dep ⟨_, e', _, ht'⟩ := out c cn w wp wq
     obtain rfl := e'.2 T' it
-    exact law uv (link (u := v) (v := w) bn ib vp vq wp wq) T _ ct ht ht'
+    balance [law]
 
 end Dj_tower_d
 

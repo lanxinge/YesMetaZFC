@@ -29,7 +29,7 @@ theoremₛ co_large_slice_generic_l {ω μ σ θ H c S Q R z b}
     let E := extension_l M Z Q R z G
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     E.IsStrongLimitCardinal J (e θ) ∧ E.IsCofinality J (e σ) (e θ) ∧ H_d J (e θ) Y := by
-  obtain_dep ⟨f,hf⟩ := cf.hasCofinalSequence
+  obtainₛ f from cf.hasCofinalSequence
   have lim := hf.isLimitOrdinal
   have below {a} (aσ : M.mem a σ) : M.mem a θ :=
     (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ aσ)
@@ -40,10 +40,10 @@ theoremₛ co_large_slice_generic_l {ω μ σ θ H c S Q R z b}
     balance [hmem_value_l, ((layer t).mp tH), lim.1]
   · rintro ⟨A,τ,tA,τθ,F,hF⟩
     obtain ⟨a,aθ,rfl⟩ := (ef θ τ).mp τθ
-    have aH := ZF.h_ordinal_l I Z lim layer aθ
-    let v : Fin 2 → M.Domain := Fin.cases Q (fun _ => a)
+    haveₛ aH := ZF.h_ordinal_l via [Z]
+    let v : Fin 2 → M.Domain := [Q, a].get
     obtain_dep ⟨χ,C,χθ,reg,wχ,_,cut,entry,ord⟩ := mh_regular_cover_l CM hw lim (below wσ) strong layer src
-      v (Fin.cases qH (fun _ => aH))
+      v (by rowₛ)
     have ax : M.mem a χ := ord 1 (lim.1.mem aθ)
     obtain_dep ⟨t,tc,tx⟩ := hmem_name_l O CM g hw reg wχ cut (entry 0) bg e ef ev
       ⟨A,e a,tA,(image_member_l e ei ef).mpr ax,F,hF⟩
@@ -70,7 +70,7 @@ private set_predicate Co_large_slice_data_d / co_large_slice_data_m (v:10) in M 
 private set_predicate Co_large_arg_d / co_large_arg_m (a s σ H b) in M using (Extensional M) :=
   ⟪a ∈ σ ∧ Check_d(b,a,s) ∧ s ∈ H⟫
 
-private noncomputable def co_large_args_m {d : Nat} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
+private noncomputable defₛ co_large_args_m {d} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
   | 0, _ => .neg .falsum
   | _ + 1, f => .conj (f 0) (co_large_args_m (fun i => f i.succ))
 
@@ -87,7 +87,7 @@ private theoremₛ co_large_args_sat_l .. (ρ : Env M d) (f) :
   | succ n ih => rw [co_large_args_m,Formula.satisfies_conj_iff,ih,Fin.forall_fin_succ]
 
 /-- 检查参数取自保留下来的共尾度以下，迫后属于实际遗传片段。 -/
-noncomputable def Co_large_formula_d {n : Nat} (φ : Formula 1 n) : Prop :=
+noncomputable defₛ Co_large_formula_d {n} (φ : Formula 1 n) : Prop :=
   ∀ (E : Structure.{u}) (CE : E.Models ZFC) {w σ θ Y : E.Domain},
     E.IsOmega w → E.mem w θ → E.IsLimitOrdinal θ →
     E.IsCofinality (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) σ θ →
@@ -123,8 +123,8 @@ theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
   have lim := cofinal.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  obtain_dep ⟨t,ht⟩ := ng_name_exists_l M Z Q.val H
-  obtain_dep ⟨s,hs⟩ := Classical.axiomOfChoice (fun i => co_slice_check_l CM hw lim wθ layer src bQ (v i))
+  obtainₛ t from ng_name_exists_l M Z Q.val H
+  obtainₛ s from Classical.axiomOfChoice (fun i => co_slice_check_l CM hw lim wθ layer src bQ (v i))
   let head : Fin 10 → M.Domain := fun i => [ω,μ,σ,θ,H,Q.val,R.val,z.val,b.val,t].get i
   let ρ : Env M (10+(n+n)) := ⟨Fin.addCases head (Fin.addCases (fun i => (v i).val) (fun i => (s i).val)),fun _ => t⟩
   let u (i : Fin 10) : Term (10+(n+n)) := .bound (i.castAdd (n+n))
@@ -173,7 +173,7 @@ theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
     have wσ' := (image_member_l e ei ef).mpr wσ
     have wθ : E.mem (e w) (e θ₀) := (cf'.minimal (lim.hasCofinalOrdinalSequence_self ZE J)).elim
       (fun eq => eq ▸ wσ') (fun lt => lim.1.transitive (e σ₀) lt (e w) wσ')
-    have ow := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
+    haveₛ ow := image_omega_kp_l via [ZF.modelsKP ZE]
     have wY := ZF.h_ordinal_l J ZE lim layer' wθ
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨⟨e w,wY⟩⟩
     let L := rt_model_l (M := E) Y ny
@@ -196,14 +196,13 @@ theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
   have names : ∀ i, Name_d M Q.val ((f i).eval ρ) := Fin.cases (by simpa only [f,Fin.cases_zero,h₉] using ht.1)
     (fun i => by simpa only [f,Fin.cases_succ,name] using (hs i).2.2)
   have force := forces_of_countable_generics_l (Γ := ZFC) φ closed α αc f (u 5) (u 6) (u 7) (u 8)
-    (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
+    (by rowₛ) rfl rfl rfl rfl
     (fun N ZN CN _ η O' _ _ _ a G g bg ξ val => valid N CN ZN η O' a g bg ξ val)
     Z CM ρ (by simpa only [h₅,h₆,h₇] using O) (by simpa only [h₅] using names)
     (by simpa only [h₅,h₈] using bQ) (by simpa only [h₇,h₈] using bz) input
   let ρ₀ : Env (smdl_structure_l I (R := S) src.1.2.1) n := ⟨s,fun _ => Q⟩
   let ρ₁ : Env M (n+1) := ⟨Fin.cases t (fun i => (ρ₀.bound i).val),fun _ => t⟩
-  have args : ∀ i, (f i).eval ρ = ρ₁.bound i := Fin.cases (by simp only [f,ρ₁,Fin.cases_zero,h₉])
-    (fun i => by simp only [f,ρ₁,ρ₀,Fin.cases_succ,name])
+  have args : ∀ i, (f i).eval ρ = ρ₁.bound i := by rowₛ
   have f₁ : Forces_d M Q.val R.val z.val φ ρ₁ b.val := by
     simpa only [h₅,h₆,h₇,h₈] using (forces_env_l Z.1 φ closed _ ρ₁ args ((u 8).eval ρ)).mp force
   exact ⟨s,fun i => (hs i).1,co_slice_force_l CM hw lim wθ layer src O bQ bz ht ψ ψc ρ₀ (fun i => (hs i).2.2) f₁⟩
@@ -223,7 +222,7 @@ theoremₛ co_large_slice_sentence_force_l ..
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  have kp := mh_h_kp_l CM hw lim wθ layer src
+  haveₛ kp := mh_h_kp_l via []
   exact (forces_env_l kp.1 s.formula s.freeClosed _ _ (fun i => Fin.elim0 i) b).mp forced
 
 /-- 沿实际大壳回嵌反射原句子，再在档案所用的泛型下求值。 -/
@@ -248,8 +247,8 @@ theoremₛ co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Dom
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  have kV := mh_h_kp_l CM hw lim wθ layer dst
-  have forced := co_large_slice_sentence_force_l CM hw wσ μσ strong cf layer dst O' bQ bz size s valid_s
+  haveₛ kV := mh_h_kp_l via []
+  haveₛ forced := co_large_slice_sentence_force_l via []
   have read := co_checked_force_collapse_l Z hw src dst map kp.1 kV.1 qj rj zj bj
     s.formula s.freeClosed Fin.elim0 Fin.elim0 (fun i => Fin.elim0 i)
     ⟨Fin.elim0,fun i => Fin.elim0 i,forced⟩

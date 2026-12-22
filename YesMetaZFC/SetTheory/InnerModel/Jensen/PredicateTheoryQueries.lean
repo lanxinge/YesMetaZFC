@@ -28,7 +28,7 @@ private theoremₛ rth_cell_delta_l {d} (o : Bool) (x u : Term d) (v : Fin 9 →
   · exact .conj (.atom ..) (.atom ..)
   · exact .conj (se_quad_delta_l ..) (se_quad_delta_l ..)
 
-def Rth_lookup_d (l : M.Models KP) (ω c X : M.Domain) (o : Bool) (x u : M.Domain) : Prop :=
+defₛ Rth_lookup_d (l : M.Models KP) (ω c X : M.Domain) (o) (x u : M.Domain) : Prop :=
   ∃ v : Fin 9 → M.Domain, (∀ j, M.mem (v j) X) ∧ Rth_cell_d o x u v ∧
     Ra_mc_row_d l ω c X (v 1) (v 5) (v 3)
 
@@ -38,7 +38,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 theoremₛ rth_lookup_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (hs : Spred_d I c X B R) (amen : Ra_closed_d B X) (o : Bool) :
+    (hs : Spred_d I c X B R) (amen : Ra_closed_d B X) (o) :
     ∃ t, M.mem t X ∧ Rth_query_d k ω c X t (Rth_lookup_d k ω c X o) := by
   have tr := ja_value_trans_l K lx
   obtain_dep ⟨p,px⟩ := hs.1.2.1
@@ -63,12 +63,10 @@ theoremₛ rth_lookup_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value
     refine (read σ).trans (and_congr ?_ ?_)
     · have eq j : (slot j).eval σ = v j := rt_push_new_l ρ v j
       rw [pr_base_sat_l I k hs tr _ _ d]
-      simp only [a,rth_cell_sat_l Z.1 o,pr_eval_l,eq]
-      rfl
+      exact readₛ rth_cell_sat_l Z.1 ..
     · refine (Formula.satisfies_bind_closed_l ⟨φ,hc⟩ σ (.bound 10) arg).trans ?_
       let η : Env N 3 := ⟨fun j => [v 3,v 1,v 5].get j,fun _ => v 3⟩
-      exact (Formula.closed_env_l _ hc
-        (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))))).trans (test η)
+      exact (Formula.closed_env_l _ hc (by rowₛ)).trans (test η)
   rw [rt_exists_sat_l]
   exact ⟨fun ⟨v,h⟩ => ⟨_,fun j => (v j).property,(row v).mp h⟩,
     fun ⟨v,h,p⟩ => ⟨fun j => ⟨v j,h j⟩,(row _).mpr p⟩⟩
@@ -106,7 +104,7 @@ theoremₛ rth_lookup_next_l (cl : Rd_closed_d X) (bx : M.mem b X) (qx : M.mem q
     have ⟨r,pz,ar⟩ := tag
     obtain ⟨ax,rx⟩ := ar.mem_l M tr wx
     obtain ⟨px,zx⟩ := pz.mem_l M tr rx
-    have yx := h.closed_l l cl px bx qx tx
+    haveₛ yx := h.closed_l via []
     let v : Fin 9 → {i // M.mem i X} := fun j =>
       [⟨w,wx⟩,⟨a,ax⟩,⟨p,px⟩,⟨z,zx⟩,⟨f,fx⟩,⟨y,yx⟩,⟨b,bx⟩,⟨q,qx⟩,⟨T,tx⟩].get j
     exact ⟨_,fun j => (v j).property,⟨tag,edge,se_quad_l.mpr code,se_quad_l.mpr h⟩,row⟩

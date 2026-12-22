@@ -24,7 +24,7 @@ theoremₛ nmap_support_name_l {P Q K x t}
   intro y hy v hv
   obtain_dep ⟨s,hs,sy⟩ := (read y).mp hy
   obtain_dep ⟨a,p,b,q,ap,ab,pq,pair⟩ := ((graph.2 s y sy).2 v).mp hv
-  have old := supp_entry_l M supp hs ap
-  exact ⟨b,q,pair,(read b).mpr ⟨a,old.1,ab⟩,bound p q old.2 pq⟩
+  haveₛ old := supp_entry_l via []
+  balance [old.1, old.2]
 
 end YesMetaZFC.Model.Forcing.Internal

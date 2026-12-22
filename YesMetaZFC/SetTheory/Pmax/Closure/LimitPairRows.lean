@@ -36,7 +36,7 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
       (∀ t c X R, Rd_entry_d t c N → Smdl_d I c X R → Rd_entry_d t X A) ∧
       ∀ t X f x y, Rd_entry_d t X A → Rd_entry_d t f F →
         (Rd_entry_d x y f ↔ M.mem x X ∧ y = x) := by
-  let φ : BinarySchema 1 := {code := closedₛ cl_stage_marker_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (X i N) ⟪⌜cl_stage_marker_m⌝ₚ(N, i, X)⟫}
   let ρ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
   have sat t X : φ.denote ρ t X ↔ Cl_stage_marker_d N t X := readₛ cl_stage_marker_sat_l Z.1 ..
   obtain_dep ⟨_,A,af,ac⟩ := ZFC.collect_choice_l I CM φ ρ α (fun t ht => by
@@ -49,11 +49,11 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
     exact (kpair_injective_l M (eq ▸ tag) src.1).1
   have mark t c X R (tc : Rd_entry_d t c N) (src : Smdl_d I c X R) : Rd_entry_d t X A := by
     chaseₛ [small]
-  let ψ : BinarySchema 1 := {code := closedₛ cl_stage_include_m (.bound 2) (.bound 1) .newest}
+  let ψ : BinarySchema 1 := {code := closedₛ set! (f i A) ⟪⌜cl_stage_include_m⌝ₚ(A, i, f)⟫}
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   have sat' t f : ψ.denote η t f ↔ Cl_stage_include_d A t f := readₛ cl_stage_include_sat_l Z.1 ..
   obtain_dep ⟨_,F,ff,fc⟩ := ZFC.collect_choice_l I CM ψ η α (fun t ht => by
-    obtain_dep ⟨X,_,tx⟩ := af.2.2 t ht
+    chaseₛ [af] at t as ⟨X,_,tx⟩
     obtain_dep ⟨c,_,_,_,_⟩ := small.model_l Z ht
     obtain_dep ⟨f,spec,read⟩ := smap_identity_l I Z (X := X) (c := c) hw
     exact ⟨f,(sat' t f).mpr ⟨X,tx,fn0_of_function_l K spec.1.1,fun x xx => (read x x).mpr ⟨xx,rfl⟩⟩⟩)
@@ -67,15 +67,12 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
   · intro t X f c Y R d W S tx tf tc td mY mW
     have eq := exactMark tx tc mY
     subst X
-    obtain_dep ⟨src,dst,yW,into⟩ := rows t c Y R d W S tc td mY mW
+    obtain_dep ⟨src,dst,yW,into⟩ := fillₛ rows via []
     obtain_dep ⟨D,tD,hf,_⟩ := (sat' t f).mp (fc t f tf)
     have eq := af.1.2 t D Y tD tx
     subst D
     have fn := fn0_function_l K hf
-    refine ⟨yW,⟨fn.mono_target_l I into,fun a b x ax bx =>
-      ((idGraph t Y f a x tx tf).mp ax).2.symm.trans ((idGraph t Y f b x tx tf).mp bx).2⟩,?_,?_⟩
-    · chaseₛ
-    · chaseₛ
+    balance [fn.mono_target_l]
   · intro t s g X Y tg tx sy
     have bound := large.order.bound t s (large.map_bound_l Z tg)
     obtain_dep ⟨c,X',R,tc,mx⟩ := small.model_l Z bound.1

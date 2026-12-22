@@ -27,17 +27,17 @@ theoremₛ ZF.v_cover_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α V, V_d I α 
   refine (hφ x).mp ((mem_ind_l M hZF I) φ ρ ?_ x)
   intro y ih
   obtainₛ (via [hφ, ih]) A, hA := ⟪∀ y ∈ y, ∃ α ∈ A, V_bound_d(y, α)⟫
-  obtainₛ B, hB := ⟪α ∈ A | Ord(α)⟫
-  obtainₛ β, hβ := ⟪⋃B⟫
+  letₛ B := ⟪α ∈ A | Ord(α)⟫
+  letₛ β := ⟪⋃B⟫
   have hβo := Structure.IsOrdinal.of_union (modelsKP hZF) hβ (fun α hα => ((hB α).mp hα).2)
-  obtain ⟨V, hV⟩ := v_exists_l I hZF hβo
+  obtainₛ V from v_exists_l I hZF hβo
   have hyV : M.MemberSubset y V := by
     intro z hz
     obtain_dep ⟨α, hαA, W, hW, hzW⟩ := hA z hz
     have hαB := (hB α).mpr ⟨hαA, v_ordinal_l I hW⟩
     exact v_mono_l I hZF hW hV (fun i hi => (hβ i).mpr ⟨α, hαB, hi⟩) z hzW
-  obtainₛ γ, hγ := ⟪succₛ(β)⟫
-  obtain ⟨W, hW⟩ := v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) hβo hγ)
+  letₛ γ := ⟪succₛ(β)⟫
+  obtainₛ W from v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) hβo hγ)
   exact (hφ y).mpr ⟨γ, W, hW, (v_successor_l I hZF hV hW hγ y).mpr hyV⟩
 
 end YesMetaZFC.SetTheory

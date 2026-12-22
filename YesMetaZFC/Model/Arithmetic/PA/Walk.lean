@@ -41,8 +41,8 @@ theoremₛ last_m (hPA)
 private theoremₛ tail_code_m (hPA) (b c n : D) :
     ∃ d e, ∀ i, lt_l i n → ∀ a, Beta.graph_l d e i a ↔ Beta.graph_l b c (succ_l i) a := by
   let φ : OpenFormula σ [N, N, N, N] :=
-    Logic.Arithmetic.Beta.graph_m (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
-      (Logic.Arithmetic.succ_m (.fvar (.there .here))) (.fvar .here)
+    Logic.Arithmetic.Beta.graph_m vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]
+      (Logic.Arithmetic.succ_m vₘ[.there .here]) vₘ[.here]
   let η := (Env.empty (M := ℳ)).pushFree c |>.pushFree b
   have hφ (i a : D) : φ.satisfies ((η.pushFree i).pushFree a) ↔ Beta.graph_l b c (succ_l i) a :=
     Beta.graph_sat_m _ _ _ _ _

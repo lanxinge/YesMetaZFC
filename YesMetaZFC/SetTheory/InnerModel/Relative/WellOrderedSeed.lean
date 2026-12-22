@@ -17,9 +17,9 @@ theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
   obtain_dep ⟨A,pair⟩ := (I).total S f
   obtain_dep ⟨oS,ofn⟩ := ob_pair_components_l Z A (ob_parameter_l Z A) pair
   have member y (hy : M.mem y S) : Ob_d A y := by
-    obtain_dep ⟨α,aμ,ya⟩ := inj.1.2.2 y hy
-    let φ : UnarySchema 2 := {code := closedₛ Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2)}
-    exact ob_closed_l Z A φ envₛ[α, f] (Fin.cases (ob_ordinal_l Z A (oμ.mem aμ)) (fun _ => ofn)) (fun x => by
+    chaseₛ [inj] at y as ⟨α,aμ,ya⟩
+    let φ : UnarySchema 2 := {code := closedₛ set! (x y R) ⟪⟨x, y⟩[kpair_convention_l] ∈ R⟫}
+    exact ob_closed_l Z A φ envₛ[α, f] (by rowₛ [ob_ordinal_l Z A (oμ.mem aμ), ofn]) (fun x => by
       simp only [schema_eval, φ, Formula.satisfies_orderedPairMem_iff I]
       exact ⟨fun xa => inj.2 x y α xa ya,fun eq => eq.symm ▸ ya⟩)
   obtainₛ T, insert := ⟪S ∪ {S}⟫
@@ -37,7 +37,7 @@ theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     obtain_dep ⟨α,Y,lev,hx⟩ := all x
     let t : H.Domain := ⟨S,seed⟩
     let a : H.Domain := ⟨α,ha_ordinal_l Z false A lev.1⟩
-    obtain ⟨Y₀,hY₀⟩ := ja_value_exists_l (M := H) t native a
+    obtainₛ Y₀ from ja_value_exists_l (M := H) t native a
     have out := ja_value_image_l (M := H) (N := M) Subtype.val vi vf (S := t) (α := a) (Y := Y₀) hY₀
     have eq : Y₀.val = Y := by balance [ja_value_unique_l, ZF.models_kpi_l, lev.2]
     exact ha_trans_l Y₀.property (eq.symm ▸ hx)
@@ -49,6 +49,6 @@ theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     Formula.satisfies_extensionalEq_iff_eq Z.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro X hX
   obtain_dep ⟨C,_,choose⟩ := hb_choice_set_l Z (hered X) hX.1 hX.2
-  exact ⟨C,choose⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

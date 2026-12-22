@@ -18,10 +18,10 @@ namespace Theory
 def empty : Theory :=
   fun _ => False
 
-def singleton (sentence : Definitional.Project.Sentence) : Theory :=
+defₛ singleton (sentence : Definitional.Project.Sentence) : Theory :=
   fun candidate => candidate = sentence
 
-def insert (sentence : Definitional.Project.Sentence)
+defₛ insert (sentence)
     (theory : Theory) : Theory :=
   fun candidate => candidate = sentence ∨ theory candidate
 

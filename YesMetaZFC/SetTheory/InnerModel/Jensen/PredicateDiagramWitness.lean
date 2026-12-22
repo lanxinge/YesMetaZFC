@@ -39,7 +39,7 @@ theoremₛ rdg_code_exists_l (k : M.Models KP) (cl : Rd_closed_d N₀)
   obtain_dep ⟨w,wx,tw⟩ := cl.pair_l k tn dx
   obtain_dep ⟨s,sx,vw⟩ := cl.pair_l k vx wx
   obtain_dep ⟨e,ex,us⟩ := cl.pair_l k ux sx
-  exact ⟨e,ex,u,ux,v,vx,w,wx,⟨s,vw,us⟩,xa,uq,d,dp,tw⟩
+  balance via []
 
 variable (l : M.Models KP) in
 set_predicate Rdg_witness_d / rdg_witness_m (ω Y P d D B R S V e H) in M using l,l.1 :=

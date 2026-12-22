@@ -26,11 +26,11 @@ theoremₛ Iq_def_d.binary_l {R : N.Domain → M.Domain → Prop} {P : (Fin 2 �
     ∃ ψ : BinarySchema l, ∀ x y u v, R x u → R y v →
       (ψ.denote σ x y ↔ P (Fin.cases u fun _ => v)) := by
   let a : Fin l → Term (l+2) := fun i => .bound i.succ.succ
-  let w : Fin 2 → Term (l+2) := Fin.cases (.bound 1) (fun _ => .newest)
-  obtain_dep ⟨q,cq,read⟩ := h a w (fun _ => rfl) (Fin.cases rfl (fun _ => rfl))
+  let w : Fin 2 → Term (l+2) := [.bound 1, .newest].get
+  obtain_dep ⟨q,cq,read⟩ := h a w (fun _ => rfl) (by rowₛ)
   refine ⟨⟨closedₛ[cq] q⟩,fun x y u v xu yv => ?_⟩
   simp only [schema_read]
-  exact read ((σ.push x).push y) (Fin.cases u fun _ => v) (fun _ => rfl) (Fin.cases xu (fun _ => yv))
+  exact read ((σ.push x).push y) (Fin.cases u fun _ => v) (fun _ => rfl) (by rowₛ)
 
 variable (k : M.Models KP)
 local_alias "I" => kp_pair_l k
@@ -47,7 +47,7 @@ theoremₛ Iq_read_d.predicate_l (dst : Spred_d I e X Q S) (tr : M.TransitiveSet
     apply read.define_l (pr_mem_m .newest (.bound 1)) (pr_mem_closed_l _ _ rfl rfl)
     exact fun η => pr_mem_sat_l I k src η .newest (.bound 1)
   have eq : Def (fun y : Fin 2 → U.Domain => (y 0).val = (y 1).val) := by
-    let p : Formula 1 2 := Formula.extensionalEq .newest (.bound 1)
+    let p := set! (x y) ⟪x = y⟫
     apply read.define_l (pr_base_m p) (pr_base_closed_l p (by simp [p]))
     intro η
     apply (pr_base_sat_l I k src tr η p (.atom ..)).trans

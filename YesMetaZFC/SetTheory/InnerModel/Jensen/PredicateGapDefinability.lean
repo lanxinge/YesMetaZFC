@@ -34,12 +34,12 @@ theoremₛ Ra_first_gap_d.unary_l :
     obtain_dep ⟨W,good⟩ := this
     exact ⟨u,W,lu.1.transitive w wu i iw,ωu,ue,lu,good⟩
   rcases (ra_bounded_iff_l sq).mp small' with sub | sub
-  · exact ⟨T,ty,sub,out⟩
+  · balance via []
   obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k gap.ordinal
   obtain_dep ⟨V,lv⟩ := ja_value_exists_l K R b
   obtain rfl := ja_step_unique_l K gap.step (ja_successor_l K gap.ordinal ab gap.level lv)
   have ly := fun x h => (ja_step_spec_l K gap.step).2.1 x (ja_value_mono_l K gap.above lev gap.level x h)
-  obtain_dep ⟨W,wy,low,read⟩ := ja_compress_subset_l Z ob lv (ly u ul) (ly f fl) inj ty sub
+  obtain_dep ⟨W,wy,low,read⟩ := fillₛ ja_compress_subset_l via [ly u ul, ly f fl]
   exact ⟨W,wy,low,fun wl => out (ja_preimage_mem_l Z lim.1 lev fl wl read)⟩
 
 /-- 新集合在 X 外，定义它的程序及所有集合参数都按 X 的内部语言给出。 -/

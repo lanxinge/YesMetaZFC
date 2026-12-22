@@ -50,7 +50,7 @@ include wm size reg ho vr mr rv lr ar
 theoremₛ blueprint_l :
     Dj_shared_bp_d Z hw v R o r A := by
   have im := dj_core_inner_l Z ω
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full ho hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have mv := mr.elim (fun e => e.symm ▸ rv) (reg.isCardinal.1.transitive r.val rv _)
   have wv := reg.isCardinal.1.transitive μ mv ω wm
@@ -62,7 +62,7 @@ theoremₛ blueprint_l :
     out.stationary_l C hw wk card cut mv wv size reg ho vr av c A
   obtain_dep ⟨C₀, Q₀, L, P, G, T, α, F, fam⟩ := mc_family_exists_l W ho v c R A A
   obtain_dep ⟨N, bp⟩ := bp_exists_l J W o c R A A H T
-  have rg := (out.cardinal_l C hw wk card cut (reg.isCardinal.1.mem mv) size mv wv reg.isCardinal).1
+  have rg := (fillₛ out.cardinal_l via [reg.isCardinal.1.mem mv, reg.isCardinal]).1
   have big : ¬ D.CardinalLessOrEqual J H o := by
     intro sm
     obtain_dep ⟨a, av', bd⟩ := (ZF.small_subset_bounded_l J W rg stat.1 ov sm).exists_bound
@@ -77,7 +77,7 @@ theoremₛ blueprint_l :
     (fun x hx => ZF.v_ordinal_mem_l J W vr (stat.1 x hx)) fam bp ind fn inc (card'.1.transitive o od)
   rw [eq] at outer fixed
   obtain_dep ⟨E₁, c₁, high, shifts⟩ := out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar
-    (image_smem_l Subtype.val im.inj im.full l k m)
+    (fillₛ image_smem_l .. im.inj im.full l k m)
   obtain_dep ⟨E, ce, both⟩ := oc_inter_club_l I Z hw wv reg c₀ c₁
   have keep x xe := ((both x).mp xe).2
   refine ⟨c, S, H, T, N, m, stat, ind, bp, ⟨C₀, Q₀, L, P, G, α, F, fam⟩, fixed, outer,

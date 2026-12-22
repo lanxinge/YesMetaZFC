@@ -56,8 +56,8 @@ theoremₛ row_append_exists_l (hKP : M.Models KP) (α t p s : M.Domain) : ∃ q
   classical
   by_cases hs : s = t
   · exact ⟨p, Or.inl ⟨hs, rfl⟩⟩
-  · obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)).total α s
-    obtainₛ q, hq := ⟪p ∪ {v}⟫
+  · obtainₛ v from (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)).total α s
+    letₛ q := ⟪p ∪ {v}⟫
     exact ⟨q, Or.inr ⟨hs, v, hv, hq⟩⟩
 
 theoremₛ row_append_unique_l (hE) {α t p s q r}
@@ -107,22 +107,21 @@ theoremₛ row_append_row_l {α β t p s q} (hα : ¬ M.mem α α) (hp : Row_d M
     · balance [hp.graph]
     · rcases (hq v).mp hv with hv | rfl
       · balance [hp.graph]
-      · exact ⟨α, s, ha⟩
+      · balance via []
   · intro i u v hu hv
     rcases (row_append_entry_l M h i u).mp hu with hu | ⟨_, hui, hus⟩ <;>
       rcases (row_append_entry_l M h i v).mp hv with hv | ⟨_, hvi, hvs⟩
     · balance [hp.functional]
     · exact False.elim (hn u (hvi ▸ hu))
     · exact False.elim (hn v (hui ▸ hv))
-    · exact hus.trans hvs.symm
+    · balance [hus.trans]
   · intro i v hv
     rcases (row_append_entry_l M h i v).mp hv with hv | ⟨_, rfl, _⟩
     · exact (hβ i).mpr (Or.inl (hp.domain i v hv))
     · exact hβ.predecessor_mem
 
 /-- 后继条件限制到旧索引集时，恢复原条件图本身。 -/
-theoremₛ row_append_prefix_l {α t p s q} (hα : ¬ M.mem α α) (hp : Row_d M α p)
-    (h : Row_append_d M α t p s q) i v : Entry_d M i v p ↔ M.mem i α ∧ Entry_d M i v q := by
+theoremₛ row_append_prefix_l .. (hα hp h) i v : Entry_d M i v p ↔ M.mem i α ∧ Entry_d M i v q := by
   constructor
   · intro hv
     exact ⟨hp.domain i v hv, (row_append_entry_l M h i v).mpr (Or.inl hv)⟩
@@ -146,7 +145,7 @@ theoremₛ row_append_injective_l (hE) {α t p p' s s' q}
   classical
   by_cases hs : s = t
   · by_cases hs' : s' = t
-    · exact hs.trans hs'.symm
+    · balance [hs.trans]
     · have hv := (row_append_entry_l M h' α s').mpr (Or.inr ⟨hs', rfl, rfl⟩)
       exact False.elim (((row_append_entry_l M h α s').mp hv).elim (hn s') (fun hh => hh.1 hs))
   · have hv := (row_append_entry_l M h α s).mpr (Or.inr ⟨hs, rfl, rfl⟩)
@@ -157,7 +156,7 @@ theoremₛ row_restrict_l (hZF : M.Models ZF) .. (hp) (β : M.Domain) :
     ∃ q, Row_d M β q ∧ M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q p β := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ q, hq := ⟪p ↾ β⟫ using I
+  letₛ q := ⟪p ↾ β⟫ using I
   exact ⟨q, ⟨hq.1, fun i s t hs ht => hp.functional i s t ((hq.2 i s).mp hs).2 ((hq.2 i t).mp ht).2,
     fun i s hs => ((hq.2 i s).mp hs).1⟩, hq⟩
 

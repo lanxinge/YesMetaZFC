@@ -27,7 +27,7 @@ private theoremₛ td_issued_mem_rank_l {c X R} (model : Smem_d I c X R)
   let N := smdl_structure_l I (R := R) model.1.2.1
   let ρ : Env N 47 := ⟨fun i => ⟨v i,h.1 i⟩,fun _ => ⟨v 0,h.1 0⟩⟩
   have valid : Formula.satisfies ρ td_issued0_m :=
-    (rr_truth_native_l I model.1.2.1 td_issued0_m td_issued0_closed_l ρ.bound).mp h
+    (fillₛ rr_truth_native_l .. td_issued0_closed_l ρ.bound).mp h
   have control := (Formula.satisfies_conj_iff ..).mp valid |>.1
   simp only [Formula.satisfies_bind,td_control0_m, td_control_fields_m, td_control_fields_m,Formula.satisfies_conj_iff] at control
   have rank := control.2.2.2.2.2.2.2.1
@@ -35,9 +35,9 @@ private theoremₛ td_issued_mem_rank_l {c X R} (model : Smem_d I c X R)
   obtain_dep ⟨α,F,rank⟩ := rank
   let ν : Env N 21 := ((ρ.reindex (fun i : Fin 19 => i.castAdd 28)).push α).push F
   let φ : Formula 1 21 := cg_rank0_m (.bound 2) (.bound 14) (.bound 20) (.bound 1) .newest
-  have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  have closed : φ.FreeClosed := by closedₛ
   have rank : Formula.satisfies ν φ := rank
-  have raw := (rr_truth_native_l I model.1.2.1 φ closed ν.bound).mpr
+  have raw := (fillₛ rr_truth_native_l .. closed ν.bound).mpr
     ((Formula.closed_env_l φ closed (ρ := ν) (η := ⟨ν.bound,fun _ => ν.bound 0⟩) rfl).mp rank)
   let η : Env M 21 := ⟨fun i => (ν.bound i).val,fun _ => (ν.bound 0).val⟩
   have read : Formula.satisfies η φ :=
@@ -61,22 +61,22 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
   -- 全部历史像都在同一控制树中。
   have position i x (hx : Tg_limit_value_d (5 : Fin 66) (39 : Fin 66) H P i x) : M.mem x R := by
     obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := hx
-    have state := run.read_l hZF hs code
+    haveₛ state := run.read_l via []
     have old := td_issued_position_l hZF state.issued
-    obtain_dep ⟨z,_,hz⟩ := (elem hs code hj).1.1.2.2 (v 37) (state.issued.1 18)
+    chaseₛ [(elem hs code hj).1, (state.issued.1 18)] at (v 37) as ⟨z,_,hz⟩
     have eq : z = R := same i z ⟨v,s,j,hs,code,hj,hz⟩
     have image := ((elem hs code hj).relation_l I hZF hw state.model target.1 hx hz).mp old
     exact eq ▸ ((target.2 x z).mp image).2.2
   have fn : Fn0_d (g 0) R F := by
     have ft := fn0_function_l (ZF.modelsKP hZF) ff
     exact fn0_of_function_l (ZF.modelsKP hZF) ⟨ft.1,ft.2.1,fun i hi => by
-      obtain_dep ⟨x,_,hx⟩ := ft.2.2 i hi
+      chaseₛ [ft] at i as ⟨x,_,hx⟩
       exact ⟨x,position i x ((fs i x).mp hx),hx⟩⟩
   -- 从首个真实请求运输秩；不在各轮重新选秩函数。
   obtain_dep ⟨e,_,heω⟩ := hw.1.1
-  obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 e heω
+  chaseₛ [run.recursion.1] at e as ⟨s,_,hs⟩
   obtain_dep ⟨v,code,state⟩ := (run.rows e s hs).1
-  obtain_dep ⟨j,hj⟩ := (cone.domain (v 5)).mp ((branch _).mpr
+  obtainₛ j from (cone.domain (v 5)).mp ((branch _).mpr
     ⟨v,e,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩)
   have map := elem hs code hj
   have images (i : Fin 47) : ∃ y, Rd_entry_d (v (Fin.natAdd 19 i)) y j := by
@@ -84,7 +84,7 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
   obtain_dep ⟨w,images⟩ := Classical.axiomOfChoice images
   have moved : Rr_truth_d I N W td_issued0_m w := by
     balance [state.issued.map_l, state.model, target.1, td_issued0_closed_l]
-  obtain_dep ⟨α,J,rank⟩ := td_issued_mem_rank_l hZF target nt moved
+  obtain_dep ⟨α,J,rank⟩ := fillₛ td_issued_mem_rank_l via []
   have eq : w 18 = R := same e _ ⟨v,s,j,hs,code,hj,images 18⟩
   have rank : Cg_rank_d (w 0) (w 12) R α J := eq ▸ rank
   -- 原边上的严格包含沿交换锥运输为同一传递模型中的严格包含。
@@ -94,7 +94,7 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
     obtain_dep ⟨w,t,l,ht,pt,hl,hy⟩ := (fs k y).mp hy
     have vr := run.read_l hZF hs ps
     have wr := run.read_l hZF ht pt
-    obtain_dep ⟨_,_,v',w',ps',pt',next⟩ := run.steps i k s t succ hs ht
+    obtain_dep ⟨_,_,v',w',ps',pt',next⟩ := fillₛ run.steps via []
     have eq := rt_tuple_inj_l ps' ps
     subst v'
     have eq := rt_tuple_inj_l pt' pt
@@ -106,12 +106,12 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
     have between := u.tree.diagram.elementary (v 5) (w 5) b (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
       edge (run.node_l hZF u hs ps) (run.node_l hZF u ht pt) vr.model wr.model
     have leg := elem ht pt hl
-    obtain_dep ⟨x',_,hz'⟩ := leg.1.1.2.2 z (between.1.1.output_mem_of_pairMember hz)
-    have eq := (elem hs ps hr).1.1.1.2 _ x' x (cone.commute (v 5) (w 5) b r l edge hr hl _ z x' hz hz') hx
+    chaseₛ [leg.1, (between.1.1.output_mem_of_pairMember hz)] at z as ⟨x',_,hz'⟩
+    have eq := (elem hs ps hr).1.1.1.2 _ x' x (fillₛ cone.commute .. edge hr hl _ z x' hz hz') hx
     have image : Rd_entry_d z x l := eq ▸ hz'
     have moved : Rr_truth_d I N W (Formula.subset (.bound 1) .newest) (Fin.cases y (fun _ : Fin 1 => x)) :=
-      sub.map_l I hZF hw wr.model target.1 leg (by simp -implicitDefEqProofs) (Fin.cases hy (fun _ => image))
-    let η : Env M 2 := ⟨Fin.cases y (fun _ : Fin 1 => x),fun _ => y⟩
+      sub.map_l I hZF hw wr.model target.1 leg (by closedₛ) (by rowₛ)
+    let η := envₛ[y, x]
     have read : Formula.satisfies η (Formula.subset (.bound 1) .newest) :=
       ((rr_truth_mem_l I nt target (Formula.subset (.bound 1) .newest) (.atom ..)
         (Fin.cases y (fun _ : Fin 1 => x))).mp moved).2
@@ -124,8 +124,8 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb
-  have step := proper i k x y succ hx hy
-  exact (edges b a).mpr ⟨df.output_mem_of_pairMember hb,df.output_mem_of_pairMember ha,
+  haveₛ step := proper .. succ hx hy
+  exact (edges b a).mpr ⟨by chaseₛ,by chaseₛ,
     rank.proper x y a b xa yb step.1 step.2⟩
 
 /-- Claim 7.9：同时构造实际偶数枝与商直接极限，并证明其关系不良基。 -/
@@ -161,7 +161,7 @@ theoremₛ Td_run_d.wf_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d
   obtain_dep ⟨B,evenBranch,even⟩ := run.even_branch_l hZF u
   have ne : b ≠ B := fun eq => run.even_illfounded_l hZF u even (eq ▸ wf)
   obtain_dep ⟨e,empty,he⟩ := u.tree.omega.1.1
-  obtain_dep ⟨s,_,first⟩ := run.recursion.1.2.1 e he
+  chaseₛ [run.recursion.1] at e as ⟨s,_,first⟩
   obtain_dep ⟨v,code,_⟩ := (run.rows e s first).1
   have finite := ((run.frames_l hZF).read_l hZF v first code).finite
   intro i hi

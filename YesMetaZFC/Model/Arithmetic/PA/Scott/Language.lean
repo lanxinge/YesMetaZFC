@@ -29,7 +29,7 @@ namespace Inc
 variable {F J : Type} {d : F → List sort_m} {e : J → List sort_m}
 variable (a : Inc d e)
 
-private noncomputable def cast_l {X : List sort_m → Type u} {A B : List sort_m} (h : A = B) (x : X A) : X B := h ▸ x
+private noncomputable defₛ cast_l {X : List sort_m → Type u} {A B : List sort_m} (h : A = B) (x : X A) : X B := h ▸ x
 
 mutual
 noncomputable def tm {Γ Δ : List sort_m} : {t : sort_m} → Term (sig_m d) Γ Δ t → Term (sig_m e) Γ Δ t
@@ -52,22 +52,22 @@ noncomputable def fm {Γ Δ : List sort_m} : Formula (sig_m d) Γ Δ → Formula
   | .forallE t p => .forallE t (fm p)
   | .existsE t p => .existsE t (fm p)
 
-noncomputable def red (M : Structure.{0,0,0,u} (sig_m e)) : Structure.{0,0,0,u} (sig_m d) where
+noncomputable defₛ red (M : Structure.{0,0,0,u} (sig_m e)) : Structure.{0,0,0,u} (sig_m d) where
   Carrier := M.Carrier
   nonempty := M.nonempty
   funcInterp i ts := M.funcInterp (a.fn i) (cast_l (X := Values M.Carrier) (a.arity i).symm ts)
   relInterp r := nomatch r
 
-noncomputable def env {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ : List sort_m} (ρ : Env (a.red M) Γ Δ) : Env M Γ Δ :=
+noncomputable defₛ env {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ : List sort_m} (ρ : Env (a.red M) Γ Δ) : Env M Γ Δ :=
   ⟨ρ.boundVal,ρ.freeVal⟩
 
 private theoremₛ eval_cast {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ A B : List sort_m}
-    (ρ : Env M Γ Δ) (h : A = B) (ts : Arguments (sig_m e) Γ Δ A) :
+    (ρ : Env M Γ Δ) (h) (ts : Arguments (sig_m e) Γ Δ A) :
     (cast_l (X := Arguments (sig_m e) Γ Δ) h ts).eval ρ = cast_l (X := Values M.Carrier) h (ts.eval ρ) := by
   cases h; rfl
 
 mutual
-theoremₛ tm_eval_m {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ : List sort_m} (ρ : Env (a.red M) Γ Δ) :
+theoremₛ tm_eval_m .. (ρ) :
     ∀ {t : sort_m} (x : Term (sig_m d) Γ Δ t), (a.tm x).eval (a.env ρ) = x.eval ρ
   | _, .bvar _ | _, .fvar _ => rfl
   | _, .app i ts => by simp only [Inc.tm,Term.eval,Inc.red,eval_cast,args_eval_m ρ ts]
@@ -91,7 +91,7 @@ theoremₛ sat_m {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ : SortContext (sig_m
   | existsE t p ih => exact exists_congr (fun v => by rw [← a.push_m ρ v]; exact ih (ρ.pushBound v))
   | _ => simp_all [Inc.fm,Formula.satisfies,tm_eval_m] <;> rfl
 
-@[simp] theoremₛ env_empty_m (M : Structure.{0,0,0,u} (sig_m e)) :
+@[simp] theoremₛ env_empty_m (M) :
     a.env (Env.empty (M := a.red M)) = Env.empty (M := M) := by
   apply Env.ext <;> intro _ i <;> cases i
 
@@ -124,17 +124,17 @@ theoremₛ fm_code_m (h) {Γ Δ}
 
 end Inc
 
-noncomputable def base_l {K : Type} : Inc signature_m.funcDomain (dom_l (K := K)) := ⟨Sum.inl,fun _ => rfl⟩
+noncomputable defₛ base_l {K} : Inc signature_m.funcDomain (dom_l (K := K)) := ⟨Sum.inl,fun _ => rfl⟩
 
-private noncomputable def const_inc {K J : Type} (f : K → J) : Inc (dom_l (K := K)) (dom_l (K := J)) :=
+private noncomputable defₛ const_inc {K J} (f : K → J) : Inc (dom_l (K := K)) (dom_l (K := J)) :=
   ⟨Sum.map id f,fun j => by cases j <;> rfl⟩
 
-noncomputable def incl_l {k l : Nat} (h : k ≤ l) : Inc (dom_l (K := Fin k)) (dom_l (K := Fin l)) :=
+noncomputable defₛ incl_l {k l} (h : k ≤ l) : Inc (dom_l (K := Fin k)) (dom_l (K := Fin l)) :=
   const_inc (Fin.castLE h)
-noncomputable def all_l (k : Nat) : Inc (dom_l (K := Fin k)) (dom_l (K := Nat)) :=
+noncomputable defₛ all_l (k : Nat) : Inc (dom_l (K := Fin k)) (dom_l (K := Nat)) :=
   const_inc (Fin.val : Fin k → Nat)
 
-@[simp] theoremₛ incl_code_m {k l : Nat} {Γ Δ : List sort_m} (h : k ≤ l) (p : Formula (fin_l k) Γ Δ) :
+@[simp] theoremₛ incl_code_m {k l : Nat} {Γ Δ : List sort_m} (h) (p : Formula (fin_l k) Γ Δ) :
     fm_code (const_m l) ((incl_l h).fm p) = fm_code (const_m k) p :=
   (incl_l h).fm_code_m (const_m k) (const_m l) (fun j => by cases j <;> rfl) p
 
@@ -150,17 +150,17 @@ theoremₛ incl_all_m {k l} {Γ Δ} (h p) :
     (all_l l).fm ((incl_l h).fm p) = (all_l k).fm p :=
   fm_inj nat_sym ((all_code_m _).trans ((incl_code_m h _).trans (all_code_m p).symm))
 
-noncomputable def const_tm {K : Type} {Γ Δ : List sort_m} (k : K) : Term (lang K) Γ Δ s := .app (Sum.inr k) .nil
+noncomputable defₛ const_tm {K : Type} {Γ Δ : List sort_m} (k : K) : Term (lang K) Γ Δ s := .app (Sum.inr k) .nil
 
-noncomputable def const_val {K : Type} (M : Structure.{0,0,0,u} (lang K)) (i : K) : M.Carrier s := M.funcInterp (Sum.inr i) .nil
+noncomputable defₛ const_val {K} (M : Structure.{0,0,0,u} (lang K)) (i : K) : M.Carrier s := M.funcInterp (Sum.inr i) .nil
 
 @[simp] theoremₛ const_eval_m {K : Type} {M : Structure.{0,0,0,u} (lang K)} {Γ Δ : List sort_m}
-    (ρ : Env M Γ Δ) (i : K) : (const_tm i).eval ρ = const_val M i := rfl
+    (ρ : Env M Γ Δ) (i) : (const_tm i).eval ρ = const_val M i := rfl
 
 @[simp] theoremₛ all_const_m {k} (M : Structure.{0,0,0,u} (lang Nat)) (i : Fin k) :
     const_val ((all_l k).red M) i = const_val M i.val := rfl
 
-noncomputable def expand_l {k : Nat} {J : Type} (M : Structure.{0,0,0,u} (fin_l k)) (j : J → Nat)
+noncomputable defₛ expand_l {k} {J} (M : Structure.{0,0,0,u} (fin_l k)) (j : J → Nat)
     (v : Nat → M.Carrier s) : Structure.{0,0,0,u} (lang J) where
   Carrier := M.Carrier
   nonempty := M.nonempty
@@ -169,8 +169,8 @@ noncomputable def expand_l {k : Nat} {J : Type} (M : Structure.{0,0,0,u} (fin_l 
     | .inr i => if hi : j i < k then const_val M ⟨j i,hi⟩ else v (j i)
   relInterp r := nomatch r
 
-private theoremₛ expand_old_m {k} {J} (f : Fin k → J) (j : J → Nat) (h : ∀ i, j (f i) = i.val)
-    (M : Structure.{0,0,0,u} (fin_l k)) (v : Nat → M.Carrier s) : (const_inc f).red (expand_l M j v) = M := by
+private theoremₛ expand_old_m .. (f : Fin k → J) (j) (h : ∀ i, j (f i) = i.val)
+    (M v) : (const_inc f).red (expand_l M j v) = M := by
   cases M with
   | mk D ne F R =>
     simp only [Inc.red,expand_l]
@@ -186,18 +186,18 @@ private theoremₛ expand_old_m {k} {J} (f : Fin k → J) (j : J → Nat) (h : �
         exact congrArg (fun x : Fin k => (show D s from F (Sum.inr x) .nil)) e
     · funext g; cases g
 
-theoremₛ expand_red_m {k l} (h M v) :
+theoremₛ expand_red_m .. (h M v) :
     (incl_l h).red (expand_l M (Fin.val : Fin l → Nat) v) = M :=
   expand_old_m (Fin.castLE h) Fin.val (fun _ => rfl) M v
 
-theoremₛ expand_const_m {k} {J} (M j v) (i : J) (hi : k ≤ j i) : const_val (expand_l M j v) i = v (j i) := by
+theoremₛ expand_const_m .. (M j v) (i : J) (hi : k ≤ j i) : const_val (expand_l M j v) i = v (j i) := by
   simp [const_val,expand_l,Nat.not_lt_of_ge hi]
 
 theoremₛ expand_all_m {k} (M v) :
     (all_l k).red (expand_l M (id : Nat → Nat) v) = M :=
   expand_old_m Fin.val id (fun _ => rfl) M v
 
-noncomputable def base_expand_l {K : Type} (M : Structure.{0,0,0,u} signature_m) (v : K → num_l M) :
+noncomputable defₛ base_expand_l {K} (M : Structure.{0,0,0,u} signature_m) (v : K → num_l M) :
     Structure.{0,0,0,u} (lang K) where
   Carrier := M.Carrier
   nonempty := M.nonempty
@@ -206,7 +206,7 @@ noncomputable def base_expand_l {K : Type} (M : Structure.{0,0,0,u} signature_m)
     | .inr i => v i
   relInterp r := nomatch r
 
-theoremₛ base_expand_red_m {K} (M : Structure.{0,0,0,u} signature_m) (v : K → num_l M) :
+theoremₛ base_expand_red_m {K} (M v) :
     base_l.red (base_expand_l M v) = M := by
   cases M
   simp only [base_expand_l,Inc.red,base_l,Inc.cast_l]
@@ -218,7 +218,7 @@ theoremₛ incl_base_m {k l} (h p) :
     (incl_l h).fm (base_l.fm p) = (base_l (K := Fin l)).fm p := fm_inj (const_m l)
   ((incl_code_m h _).trans ((base_code_m (k := k) p).trans (base_code_m (k := l) p).symm))
 
-theoremₛ all_base_m (k : Nat) (p) :
+theoremₛ all_base_m (k p) :
     (all_l k).fm (base_l.fm p) = (base_l (K := Nat)).fm p :=
   fm_inj nat_sym (by
     rw [all_code_m,base_code_m]

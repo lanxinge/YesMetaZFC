@@ -30,7 +30,7 @@ theoremₛ row_l {i} (iv : M.mem i s.v) : ∃ y, M.mem y X ∧ x.at_d i y :=
 
 theoremₛ mem_l {i y} (iy : x.at_d i y) : M.mem y X := ((s.win.functions _ x.member).bound_l iy).2
 
-theoremₛ unique_l {i y z} (iy : x.at_d i y) (iz : x.at_d i z) : y = z :=
+theoremₛ unique_l {i y z} (iy) (iz : x.at_d i z) : y = z :=
   (fn0_function_l l (s.win.functions _ x.member)).1.2 i y z iy iz
 
 def on_d (P : M.Domain → Prop) : Prop :=
@@ -52,7 +52,7 @@ variable {t : Dj_collapse_m k R η L a X N r Ξ} {s : Dj_site_m t}
 namespace Dj_val_m
 variable (x y z : Dj_val_m s)
 
-theoremₛ extend_l (x y : Dj_val_m s) {Q : M.Domain → M.Domain → Prop} (hit : x.two_d y Q)
+theoremₛ extend_l (x y : Dj_val_m s) {Q} (hit : x.two_d y Q)
     {z} (zu : M.mem z t.U) :
     ∃ u : Dj_site_m t, ∃ f g w : Dj_val_m u, f.val = x.val ∧ g.val = y.val ∧
       w.val = z ∧ f.two_d g Q := by
@@ -77,7 +77,7 @@ theoremₛ delta₂_l {φ : Formula 1 2} (hd : φ.IsDelta0) (cl : φ.FreeClosed)
     {P : M.Domain → M.Domain → Prop}
     (read : ∀ ρ : Env M 2, Formula.satisfies ρ φ ↔ P (ρ.bound 0) (ρ.bound 1)) :
     x.two_d y (fun a b => P a b ↔ P x.val y.val) := by
-  let ρ : Env M 2 := ⟨Fin.cases x.val (fun _ => y.val),fun _ => x.val⟩
+  let ρ : Env M 2 := envₛ[M | x.val, y.val]
   have test := t.delta_l Z s hd cl (Fin.cases x.fn (fun _ => y.fn))
     (Fin.cases x.member (fun _ => y.member)) ρ (Fin.cases x.out (fun _ => y.out))
   refine test.mono_l fun i h a b ia ib => ?_
@@ -113,7 +113,7 @@ theoremₛ pair_l : x.three_d y z (fun a b c => KPair_d M a b c ↔ KPair_d M x.
 
 theoremₛ nonempty_l : x.on_d (fun a => (∃ z, M.mem z a) ↔ ∃ z, M.mem z x.val) :=
   x.delta₁_l Z (P := fun a => ∃ z, M.mem z a) (φ := Formula.existsMem .newest .truth)
-    (.existsMem _ .truth) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+    (.existsMem _ .truth) (by closedₛ)
     (fun ρ => (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun _ => and_iff_left trivial))
 
 end Dj_val_m

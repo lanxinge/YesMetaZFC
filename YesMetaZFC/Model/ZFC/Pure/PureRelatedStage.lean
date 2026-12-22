@@ -33,7 +33,7 @@ noncomputable def prior : Interpretation S ℒ where
   relation := PureRelatedSyntaxStage.interpretation.relation
 
 noncomputable def modusPonensBody : Formula S [] [s,s,s] :=
-  FormalSystem.modus_ponens_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  FormalSystem.modus_ponens_condition vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
 
 noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
@@ -61,7 +61,7 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
       cases tail
       balance [PureRelatedSyntaxSets.functional]
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
@@ -83,12 +83,12 @@ theoremₛ formula_set_specification (hℳ symbols output) :
     ((PureRelatedSyntaxSets.graph_correct hℳ .formula symbols output).trans (transfer hℳ _ rfl _))
 
 theoremₛ term_set_definition (hℳ symbols output) :
-    (FormalSystem.related_term_set_definition_instance (.fvar (.there .here)) (.fvar .here)).satisfies
+    (FormalSystem.related_term_set_definition_instance vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons symbols .nil)) : Env (expansion hℳ).model [] [s,s]) :=
   fun _ => term_set_specification hℳ symbols output
 
 theoremₛ formula_set_definition (hℳ symbols output) :
-    (FormalSystem.related_formula_set_definition_instance (.fvar (.there .here)) (.fvar .here)).satisfies
+    (FormalSystem.related_formula_set_definition_instance vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons symbols .nil)) : Env (expansion hℳ).model [] [s,s]) :=
   fun _ => formula_set_specification hℳ symbols output
 

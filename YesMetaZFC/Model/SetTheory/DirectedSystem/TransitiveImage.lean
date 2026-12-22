@@ -25,18 +25,16 @@ theoremₛ Di_order_d.image_l {J L} (h : Di_order_d J L) : Di_order_d (e J) (e L
     exact ⟨mem.mpr (h.bound a b ab).1, mem.mpr (h.bound a b ab).2⟩
   refine ⟨?_, ?_, fun _ _ => bound, ?_⟩
   · intro i hi
-    obtain_dep ⟨a, ha, rfl⟩ := (full J i).mp hi
-    balance [edge.mp, h.refl]
+    balance [edge.mp, h.refl] via [(full J i).mp hi]
   · intro i j m ij jm
     obtain_dep ⟨a, _, rfl⟩ := (full J i).mp (bound ij).1
     obtain_dep ⟨b, _, rfl⟩ := (full J j).mp (bound ij).2
-    obtain_dep ⟨c, _, rfl⟩ := (full J m).mp (bound jm).2
-    balance [edge.mp, h.trans, edge.mpr]
+    balance [edge.mp, h.trans, edge.mpr] via [(full J m).mp (bound jm).2]
   · intro i j hi hj
     obtain_dep ⟨a, ha, rfl⟩ := (full J i).mp hi
     obtain_dep ⟨b, hb, rfl⟩ := (full J j).mp hj
     obtain_dep ⟨c, hc, ac, bc⟩ := h.directed a b ha hb
-    exact ⟨e c, mem.mpr hc, edge.mp ac, edge.mp bc⟩
+    balance [mem.mpr, edge.mp]
 
 theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
     Di_system_d (e J) (e L) (e A) (e p) (e T) (e R) := by
@@ -57,7 +55,7 @@ theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
   · intro x hx
     obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
     balance [read.mp, h.identity]
-  · chaseₛ [h]
+  · balance via [h]
   · intro x i j xi ij
     obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
     obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
@@ -109,9 +107,9 @@ theoremₛ Di_limit_d.image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
   · intro B
     refine ⟨fun hB => ?_, fun ⟨x, xB⟩ => ?_⟩
     · obtain_dep ⟨E, hE, rfl⟩ := (full C B).mp hB
-      chaseₛ [h.range]
+      balance via [h.range]
     · obtain_dep ⟨x₀, E, xE, _, rfl⟩ := pull xB
-      exact mem.mpr ((h.range E).mpr ⟨x₀, xE⟩)
+      balance [mem.mpr]
   · intro x y B D xB yD
     obtain_dep ⟨a, E, aE, rfl, rfl⟩ := pull xB
     obtain_dep ⟨b, F, bF, rfl, rfl⟩ := pull yD
@@ -148,7 +146,7 @@ theoremₛ Di_classes_d.image_l {A p T R q C S} (lim : Di_limit_d A p T R q C S)
   refine ⟨cls, ?_⟩
   rintro ⟨hx, read⟩
   obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
-  obtain_dep ⟨b, _, ab⟩ := lim.projection.2.1 a ha
+  chaseₛ [lim.projection] at a as ⟨b, _, ab⟩
   have eab := KP.kp_edge_image_l k l e ei full ab
   have eq : e b = B := l.1.eq_of_same_members _ _ (fun y => ((cls eab).2 y).trans (read y).symm)
   exact eq ▸ eab

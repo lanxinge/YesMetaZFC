@@ -21,7 +21,7 @@ end
 
 @[simp] theoremₛ tg_archive_views_closed_l {d} (r : Fin 17 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_archive_views_m r).FreeClosed := by
-  simp -implicitDefEqProofs [tg_archive_views_m,Definitional.Formula.FreeClosed,hr]
+  closedₛ [tg_archive_views_m, hr]
 
 theoremₛ tg_archive_views_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (r) :
     Formula.satisfies ρ (tg_archive_views_m r) ↔
@@ -56,7 +56,7 @@ end
 @[simp] theoremₛ tg_request_state_closed_l {d} (r : Fin 23 → Term d) (v : Fin 46 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_request_state_m r v).FreeClosed := by
-  simp -implicitDefEqProofs [hr, hv]
+  closedₛ [hr, hv]
 
 theoremₛ tg_request_state_sat_l (hKP) .. (ρ r v) : Formula.satisfies ρ (tg_request_state_m r v) ↔
       Tg_request_state_d (kp_pair_l hKP) ((r 0).eval ρ) ((r 1).eval ρ) ((r 2).eval ρ) ((r 3).eval ρ)

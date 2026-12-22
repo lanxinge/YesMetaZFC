@@ -91,8 +91,8 @@ theoremₛ application_member (hℳ)
     (((PureDifferenceStage.realizes hℳ).function .application (.cons function (.cons input .nil)) _).mpr rfl)
 
 noncomputable def equalValues : Formula S [] [s,s,s] :=
-  .equal (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
-    (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here))
+  .equal (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here])
+    (Nonlogical.BasicSetTheory.function_application_term vₘ[.there (.there .here)] vₘ[.here])
 
 /-- ω 上两个递推函数具有相同初值且保持相等时，整个函数图相等。 -/
 theoremₛ omega_recurrence_ext (hℳ)
@@ -109,9 +109,9 @@ theoremₛ omega_recurrence_ext (hℳ)
     ⟨_, by balance [application_member] , (hValues input hInput).symm ▸ application_member hℳ hSecond hInput⟩)
 
 noncomputable def equalValuesWithin : Formula S [] [s,s,s,s] :=
-  .imp (Nonlogical.BasicSetTheory.membership_formula (.fvar .here) (.fvar (.there (.there (.there .here)))))
-    (.equal (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
-      (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here)))
+  .imp (Nonlogical.BasicSetTheory.membership_formula vₘ[.here] vₘ[.there (.there (.there .here))])
+    (.equal (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here])
+      (Nonlogical.BasicSetTheory.function_application_term vₘ[.there (.there .here)] vₘ[.here]))
 
 /-- 后继落在自然数的后继内，则其前驱已落在该自然数内。 -/
 theoremₛ predecessor_mem (hℳ)
@@ -121,7 +121,7 @@ theoremₛ predecessor_mem (hℳ)
   rcases (succ_spec hℳ length (succ hℳ input)).mp hInput with hLess | hEqual
   · exact ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength).transitive
       (succ hℳ input) hLess input hSelf
-  · exact hEqual ▸ hSelf
+  · balance [hEqual]
 
 /-- 内部有限长度上的递推唯一性；长度可以是模型的非标准自然数。 -/
 theoremₛ finite_recurrence_ext (hℳ)
@@ -146,6 +146,6 @@ theoremₛ finite_recurrence_ext (hℳ)
     · exact (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hLess
     · exact hLength
   exact ⟨_, by balance [application_member] ,
-    (hValues input hInputOmega hInput).symm ▸ application_member hℳ hSecond hInput⟩
+    (fillₛ hValues via []).symm ▸ application_member hℳ hSecond hInput⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureNaturalInduction

@@ -41,7 +41,7 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
             (Gval_d M P R P G) (fun x => Gval_d E D S D K (j x)) := by
   obtain_dep ⟨D,family⟩ := dense_family_l Z Q T w
   obtainₛ Q₀, power := ⟪𝒫(Q)⟫
-  have dv := v_subset_mem_l I rank (v_power_mem_l I rank lim qv power) (B := D)
+  have dv := v_subset_mem_l I rank (fillₛ v_power_mem_l via []) (B := D)
     (fun E hE => (power E).mpr (fun p hp => (((family E).mp hE).1 p hp).1))
   obtain_dep ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
   obtain_dep ⟨X,xv,yx,kx⟩ := v_joint_bound_l I rank yv kv
@@ -50,7 +50,7 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
   obtain_dep ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
   obtain_dep ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
   obtainₛ B, pow := ⟪𝒫(X)⟫
-  have av := v_subset_mem_l I rank (v_power_mem_l I rank lim xv pow)
+  have av := v_subset_mem_l I rank (fillₛ v_power_mem_l via [xv])
     (fun x (hx : M.mem x a) => (pow x).mpr (stationary.2.1 x hx))
   have union := stationary.union_l I Z hw
   refine ⟨a,(carrier a).mpr ⟨av,X,S,union,stationary⟩,?_⟩
@@ -64,10 +64,10 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
   let J := kp_pair_l (ZF.modelsKP ZN)
   obtain_dep ⟨e,check,full,inj⟩ := check_map_l L Z g ga
   have ground x := (gval_check_map_l L Z g ga e check x (e x)).mpr rfl
-  have hwN := image_omega_kp_l e inj full Z (ZF.modelsKP ZN) hw
-  obtain_dep ⟨i,hi⟩ := ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
+  haveₛ hwN := image_omega_kp_l via [Z, ZF.modelsKP ZN]
+  obtainₛ i from ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
     (fun x hx => stat.2 x ((fine x).mp hx).1) e inj full ground
-  obtainₛ k, hk := ⟪(e D) ↪ (e X)⟫ using J via (by
+  letₛ k := ⟪(e D) ↪ (e X)⟫ using J via (by
     intro y hy
     obtain ⟨x,hx,rfl⟩ := (full D y).mp hy
     exact (full X _).mpr ⟨x,dx x hx,rfl⟩)

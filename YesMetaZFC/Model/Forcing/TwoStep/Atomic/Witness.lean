@@ -20,7 +20,7 @@ theoremₛ two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hwp : KPair_d M w p s) (hp : U p) :
     ∃ r q t e f, Below_d M C S C r w ∧ KPair_d M r q t ∧ U q ∧
       Entry_d M e f y ∧ Entry_d M r f S ∧ Eq_force_d M C S C r a e := by
-  obtain ⟨D, hD⟩ := defined_set_l M hZF (wit_defined_l M hZF.1 false C S C a y) C
+  obtainₛ D from defined_set_l M hZF (wit_defined_l M hZF.1 false C S C a y) C
   have hd : Dense_d M C S C (fun r => M.mem r D) w := by
     intro q hq
     have hqc := below_trans_l L he.1 hq hw
@@ -28,7 +28,7 @@ theoremₛ two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     obtain_dep ⟨r, e, f, hr, hef, hrf, hae⟩ := ((eq_force_unfold_l M hZF hx hy).mp he).2.1 a d had q hqc hqd
     exact ⟨r, hr, (hD r).mpr ⟨hr.1, e, f, hef, hrf, hae⟩⟩
   obtain_dep ⟨q, hq, r, t, hr, hrD, hrq, hrw⟩ := fillₛ generic_pick_l via
-    [proj_below_defined_l M hZF.1 C S D w, two_step_projection_dense_l O hZF h L hT hw.1 hwp hd]
+    [proj_below_defined_l M hZF.1 C S D w, (fillₛ two_step_projection_dense_l via [hw.1])]
   obtain_dep ⟨e, f, hef, hrf, hae⟩ := ((hD r).mp hrD).2
   exact_pack ⟨r, q, t, e, f, ⟨hr, fun hh => KP.mem_irrefl_d (ZF.modelsKP hZF) C (hh ▸ hr), hrw⟩,
     hrq, hq, hef, hrf, hae⟩

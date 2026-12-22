@@ -38,10 +38,10 @@ theoremₛ Ra_tag_d.literal_l (l : M.Models KP) (h : Ra_tag_d 0 X w y) :
     Rnm_name_d l X B p w y := by
   refine ⟨.inl h,?_⟩
   rintro z _ (tag | ⟨q,_,tag,_⟩)
-  · exact (tag.unique_l l h).2
+  · balance [tag.unique_l]
   · cases (h.unique_l l tag).1
 
-theoremₛ Rnm_name_d.unique_l {l : M.Models KP} (zy : M.mem z X)
+theoremₛ Rnm_name_d.unique_l {l} (zy : M.mem z X)
     (h : Rnm_name_d l X B p w y) (g : Rnm_name_d l X B p w z) : z = y :=
   h.2 z zy g.1
 
@@ -68,14 +68,13 @@ theoremₛ Rnm_value_d.program_l (px : M.mem p X) (yx : M.mem y X)
 
 /-- 有界参数域上的一次单值 Σ₁ 定义可以缩成该域所在层中的名字。 -/
 theoremₛ rnm_program_name_l (cu : Rd_closed_d U) (wu : M.MemberSubset ω U)
-    (vu : M.MemberSubset V U) (ux : M.MemberSubset U X) (px : M.mem p X) (yx : M.mem y X)
-    (ha : Ss1_formula_d I ω a n F r) (iw : M.mem i ω) (mw : M.mem m ω)
+    (vu : M.MemberSubset V U) (ux : M.MemberSubset U X) (px yx ha iw) (mw : M.mem m ω)
     (fn : M.IsSetFunctionFromTo I s m V)
     (yes : ∀ z, M.mem z X → (Ssk_wit_d I ω c X p a i s z ↔ z = y)) :
     ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y := by
-  have au := rd_sformula_mem_l Z hw cu wu ha.1
+  haveₛ au := rd_sformula_mem_l via [ha.1]
   have iu := wu i iw
-  have su := rd_finite_seq_mem_l Z hw cu iu mw (fn.mono_target_l I vu)
+  haveₛ su := rd_finite_seq_mem_l via [fn.mono_target_l I vu]
   obtain_dep ⟨q,code⟩ := pc_triple_exists_l k a i s
   have qu := cu .triple a i s au iu su q (rd_triple_value_l Z.1 code)
   obtain_dep ⟨w,wu',t,tu,num,pair⟩ := cu.tag_l k 1 qu
@@ -85,11 +84,10 @@ theoremₛ rnm_program_name_l (cu : Rd_closed_d U) (wu : M.MemberSubset ω U)
   exact ⟨w,wu',(same y yx).mpr rfl,fun z zx => (same z zx).mp⟩
 
 /-- 低序数有限实参连同内部程序都在旧层内，不必把高层的参数 p 放入名字。 -/
-theoremₛ Ra_r1_gen_d.names_l (cu : Rd_closed_d U) (wu : M.MemberSubset ω U)
-    (vu : M.MemberSubset ν U) (ux : M.MemberSubset U X)
-    (px : M.mem p X) (gen : Ra_r1_gen_d k ω c X ν p) (yx : M.mem y X) :
+theoremₛ Ra_r1_gen_d.names_l (cu wu)
+    (vu : M.MemberSubset ν U) (ux px) (gen : Ra_r1_gen_d k ω c X ν p) (yx) :
     ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y := by
   obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,yes⟩ := gen y yx
-  exact rnm_program_name_l Z hw oa lx hs cl cu wu vu ux px yx ha iw mw fn yes
+  balance [rnm_program_name_l]
 
 end YesMetaZFC.SetTheory.InnerModel

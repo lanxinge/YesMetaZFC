@@ -34,9 +34,9 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have wEq := hw₀.eq_l Z.1 hw
   have ωκ : M.mem ω κ := wEq ▸ wκ
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
+  letₛ id := ⟪idₛ(ω)⟫ using I
   have infω : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨id,hid.1⟩⟩
-  have regΩ := ZFC.hartogs_regular_l I CM hw infω hΩ
+  haveₛ regΩ := ZFC.hartogs_regular_l via []
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ
   have Ωκ : M.mem Ω κ := by
     rcases hΩ.1.trichotomy Z.1 ok (KP.difference_exists_d kp) (KP.intersection_exists_d kp Ω κ) with eq | lt | gt
@@ -55,22 +55,21 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
   have inc := normal.1
   have lower i a (ia : Rd_entry_d i a j) : ¬ M.mem a i :=
     nm_no_drop_l I Z ok jf (fun i b x y ib ix by₀ =>
-      inc.2 i (jf.input_mem_of_pairMember ix) b (jf.input_mem_of_pairMember by₀) ib x y ix by₀) i a ia
+      inc.2 i (by chaseₛ) b (by chaseₛ) ib x y ix by₀) i a ia
   have small i a (iΩ : M.mem i Ω) (ia : Rd_entry_d i a j) : M.mem a Ω := by
     obtain_dep ⟨b,_,bl,ib,bΩ,_⟩ := ZF.oa_omega_bound_l Z I hw regΩ.isLimitOrdinal regΩ ωΩ iΩ
     have bκ := ok.transitive Ω Ωκ b bΩ
-    obtain_dep ⟨c,cK,bc⟩ := jf.2.2 b bκ
+    chaseₛ [jf] at b as ⟨c,cK,bc⟩
     have oc := ok.mem (club.1.1 c cK)
     have cΩ := (hΩ.2 c oc).mpr (budget b c ω bl bc infω ((hΩ.2 b bl.1).mp bΩ))
     balance [hΩ.1.transitive, (inc.2 i (jf.input_mem_of_pairMember ia) b bκ ib a c ia bc)]
-  obtain_dep ⟨a,aK,Ωa⟩ := jf.2.2 Ω Ωκ
+  chaseₛ [jf] at Ω as ⟨a,aK,Ωa⟩
   obtain_dep ⟨r,A,hr,hA,un⟩ := normal.2.2 Ω Ωκ a ⟨regΩ.isLimitOrdinal,Ωa⟩
   have aΩ : M.MemberSubset a Ω := by
     intro y ya
     obtain_dep ⟨b,bA,yb⟩ := (un y).mp ya
     obtain_dep ⟨i,ib⟩ := (hA b).mp bA
-    obtain ⟨iΩ,ij⟩ := (hr.2 i b).mp ib
-    balance [hΩ.1.transitive, small]
+    balance [hΩ.1.transitive, small] via [(hr.2 i b).mp ib]
   have fix : a = Ω := by
     rcases (ok.mem (club.1.1 a aK)).trichotomy Z.1 hΩ.1 (KP.difference_exists_d kp)
         (KP.intersection_exists_d kp a Ω) with eq | lt | gt
@@ -84,14 +83,14 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
   have θℓ := ordinal_down_l kp ot ll.1 (b := d) (fun a ha => ((succ a).mp ha).elim
     ((ll.1.mem dℓ).transitive Ω Ωd a) (fun e => (Z.1.eq_of_same_members a Ω e).symm ▸ Ωd)) dℓ
   have θκ := ok.transitive ℓ ℓκ θ θℓ
-  obtain_dep ⟨γ,_,θγ⟩ := jf.2.2 θ θκ
-  obtain_dep ⟨η,ηK,ℓη⟩ := jf.2.2 ℓ ℓκ
+  chaseₛ [jf] at θ as ⟨γ,_,θγ⟩
+  chaseₛ [jf] at ℓ as ⟨η,ηK,ℓη⟩
   have Ωγ := inc.2 Ω Ωκ θ θκ succ.predecessor_mem Ω γ ΩΩ θγ
   have γη := inc.2 θ θκ ℓ ℓκ θℓ γ η θγ ℓη
   have idΩ : M.CardinalLessOrEqual I Ω Ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have infΩ : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,
     ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω ωΩ)⟩
-  have ℓΩ := ZF.oa_omega_size_l Z I hw infΩ idΩ sum
+  haveₛ ℓΩ := ZF.oa_omega_size_l via [Z]
   have short₀ := short ℓ η ll (ll.1.transitive ω (ll.1.transitive Ω Ωℓ ω ωΩ)) ℓη
   have big := budget ℓ η Ω ll ℓη infΩ ℓΩ
   obtain_dep ⟨f,ff⟩ := big
@@ -106,7 +105,7 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     obtain_dep ⟨i,iκ,ia⟩ := jb.2 a aK
     rcases ok.wellOrder.linear.compare i iκ Ω Ωκ with eq | lt | gt
     · exact (KP.mem_irrefl_d kp Ω ((jf.1.2 Ω a Ω ((Z.1.eq_of_same_members i Ω eq) ▸ ia) ΩΩ) ▸ aΩ)).elim
-    · exact ⟨i,lt,ia⟩
+    · balance via []
     · exact (KP.mem_irrefl_d kp Ω (hΩ.1.transitive a aΩ Ω (inc.2 Ω Ωκ i iκ gt Ω a ΩΩ ia))).elim
   · obtainₛ C, c := ⟪z ∈ K | z ∈ Ω⟫
     refine ⟨C,⟨⟨fun x hx => ((c x).mp hx).2,?_⟩,?_⟩,c⟩

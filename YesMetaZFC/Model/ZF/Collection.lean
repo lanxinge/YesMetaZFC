@@ -86,7 +86,7 @@ theoremₛ rk_formula_bind (D) {s n m} (φ : Project.Formula s n) (hc : φ.FreeC
     have kc := (TermVector.freeClosed_bind_iff_of_closed θ ht ts).mpr hc
     have e i : (Project.fo_term ((ts.bind θ) i) (kc i)).eval ρ =
         (Project.fo_term (ts i) (hc i)).eval τ := by
-      simpa only [TermVector.get_bind] using ptm_substitute (ts i) (hc i) θ ht ρ τ h
+      simpa only [TermVector.get_bind] using (fillₛ ptm_substitute via [hc i])
     cases r with
     | extensionalEq =>
       apply (rk_read_eq D _ _ ρ).trans
@@ -103,7 +103,7 @@ theoremₛ rk_formula_bind (D) {s n m} (φ : Project.Formula s n) (hc : φ.FreeC
       exact ⟨fun p x hx h => (same x 1).mp (p x hx ((same x 0).mpr h)),
         fun p x hx h => (same x 1).mpr (p x hx ((same x 0).mp h))⟩
   | neg _ ih => balance [not_congr, ih]
-  | conj _ _ ih ik => exact and_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
+  | conj _ _ ih ik => balance [and_congr, ih, ik]
   | disj _ _ ih ik => balance [or_congr, ih, hc.1, ik, hc.2]
   | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
   | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]

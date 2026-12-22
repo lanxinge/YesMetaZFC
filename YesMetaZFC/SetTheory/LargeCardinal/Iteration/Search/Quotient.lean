@@ -39,7 +39,7 @@ theoremₛ Itb_segment_d.total_l (lim : Di_limit_d X π F r q C S) (xa : M.Membe
     (part : Itb_segment_d A C S Y q P Q L H V f) : M.MemberSubset C V := by
   intro u uc
   obtain_dep ⟨x,xu⟩ := (lim.range u).mp uc
-  exact part.cover xu (xa _ (lim.projection.bound_l xu).1)
+  balance [part.cover, lim.projection.bound_l]
 
 variable (k : M.Models KP) (lim : Di_limit_d X π F r q C S) (test : Itb_tests_d X E R π F r)
 include k lim test
@@ -69,14 +69,14 @@ theoremₛ Itb_part_d.quotient_l (ty : M.TransitiveSet Y) (part : Itb_part_d A X
     refine ⟨?_,?_,?_⟩
     · intro s sf
       obtain_dep ⟨_,u,uc,a,ay,key,x,xd,xu,_⟩ := (read s).mp sf
-      exact ⟨u,(cut _).mpr ⟨uc,x,xd,xu⟩,a,ay,key⟩
+      balance via []
     · intro u uv
       obtain_dep ⟨_,x,xd,xu⟩ := (cut u).mp uv
       obtain_dep ⟨a,ay,xa⟩ := part.values.2.1 _ xd
-      exact ⟨a,ay,base xu xa⟩
+      balance via []
     · intro u _ a _ b _ ua ub
       obtain_dep ⟨x,_,xu,xa⟩ := rep ua
-      exact fn.1.2 _ _ _ xa (val xu ub)
+      balance [fn.1.2]
   have below {x y u v b} (xu : Rd_entry_d x u q) (yv : Rd_entry_d y v q) (yb : Rd_entry_d y b g) :
       Rd_entry_d u v S ↔ ∃ a, Rd_entry_d x a g ∧ M.mem a b := by
     have xx := (lim.projection.bound_l xu).1
@@ -92,11 +92,11 @@ theoremₛ Itb_part_d.quotient_l (ty : M.TransitiveSet Y) (part : Itb_part_d A X
     obtain_dep ⟨b,_,vb⟩ := fun'.2.1 _ vv
     obtain_dep ⟨y,_,yv,yb⟩ := rep vb
     obtain_dep ⟨a,xa,_⟩ := (below xu yv yb).mp uv
-    exact (fun'.bound_l (base xu xa)).1
+    chaseₛ
   · intro a ay
     obtain_dep ⟨x,xa⟩ := part.onto _ ay
     obtain_dep ⟨u,_,ua⟩ := extend xa
-    exact ⟨u,(fun'.bound_l ua).1,ua⟩
+    chaseₛ
   · intro u _ v _ a _ ua va
     obtain_dep ⟨x,xd,xu,xa⟩ := rep ua
     obtain_dep ⟨y,yd,yv,ya⟩ := rep va
@@ -108,7 +108,7 @@ theoremₛ Itb_part_d.quotient_l (ty : M.TransitiveSet Y) (part : Itb_part_d A X
     obtain_dep ⟨y,_,yv,yb⟩ := rep vb
     refine (below xu yv yb).trans ⟨?_,fun ab => ⟨a,xa,ab⟩⟩
     rintro ⟨c,xc,cb⟩
-    exact fn.1.2 _ _ _ xc xa ▸ cb
+    balance [fn.1.2]
   · intro x u xu xl
     obtain ⟨xx,uc⟩ := lim.projection.bound_l xu
     exact (cut u).mpr ⟨uc,x,part.cover xx xl,xu⟩

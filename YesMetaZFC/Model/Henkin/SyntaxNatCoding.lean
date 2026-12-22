@@ -63,9 +63,9 @@ private theoremₛ variable_index_injective {S : Type}
 
 mutual
 
-noncomputable def term_encode (coding : SymbolCoding σ)
-    {bound free : SortContext σ}
-    {sort : σ.SortSymbol}
+noncomputable defₛ term_encode (coding : SymbolCoding σ)
+    {bound free}
+    {sort}
     (term : Term σ bound free sort) : Nat :=
   match term with
   | .bvar entry =>
@@ -177,8 +177,8 @@ private theoremₛ arguments_encode_eq_core (coding : SymbolCoding σ)
       have hPair := Nat.add_right_cancel hCode
       rcases NatPairing.pair_eq_pair_iff.mp hPair with
         ⟨hHead, hTail⟩
-      cases term_encode_eq_core coding leftHead rightHead hHead
-      cases arguments_encode_eq_core coding leftTail rightTail hTail
+      cases (fillₛ term_encode_eq_core via [])
+      cases (fillₛ arguments_encode_eq_core via [])
       rfl
 
 end
@@ -189,7 +189,7 @@ theoremₛ term_encode_eq
     {left right : Term σ bound free sort}
     (hCode : term_encode coding left = term_encode coding right) : left = right :=
   by
-    cases term_encode_eq_core coding left right hCode
+    cases (fillₛ term_encode_eq_core via [])
     rfl
 
 theoremₛ arguments_encode_eq
@@ -198,7 +198,7 @@ theoremₛ arguments_encode_eq
     {left right : Arguments σ bound free sorts}
     (hCode : arguments_encode coding left = arguments_encode coding right) : left = right :=
   by
-    cases arguments_encode_eq_core coding left right hCode
+    cases (fillₛ arguments_encode_eq_core via [])
     rfl
 
 private theoremₛ equality_formula_eq_of_codes
@@ -211,12 +211,12 @@ private theoremₛ equality_formula_eq_of_codes
     (hLeft : term_encode coding left₁ = term_encode coding right₁)
     (hRight : term_encode coding left₂ = term_encode coding right₂) :
     Formula.equal left₁ left₂ = Formula.equal right₁ right₂ := by
-  cases term_encode_eq_core coding left₁ right₁ hLeft
-  cases term_encode_eq_core coding left₂ right₂ hRight
+  cases (fillₛ term_encode_eq_core .. hLeft)
+  cases (fillₛ term_encode_eq_core .. hRight)
   rfl
 
-noncomputable def formula_encode (coding : SymbolCoding σ)
-    {bound free : SortContext σ} :
+noncomputable defₛ formula_encode (coding : SymbolCoding σ)
+    {bound free} :
     Formula σ bound free → Nat
   | .falsum => pair 0 0
   | .truth => pair 1 0
@@ -253,7 +253,7 @@ theoremₛ formula_encode_injective
   case equal.equal => balance [equality_formula_eq_of_codes, hCode.1, hCode.2]
   case neg.neg =>
     rename_i body ih target
-    exact congrArg Formula.neg (ih hCode)
+    balance [congrArg, ih]
   case conj.conj | disj.disj | imp.imp | iff.iff =>
     rename_i left right ihLeft ihRight left' right'
     cases ihLeft hCode.1

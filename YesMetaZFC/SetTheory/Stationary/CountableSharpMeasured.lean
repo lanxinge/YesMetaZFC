@@ -34,7 +34,7 @@ theoremₛ Cr_long_d.congr_l {ω B} {P Q}
   exact ⟨types.congr_l _ eq,β,ob,r,fun s t st => down s t ((bp_atom_on_congr_l I eq).mpr st)⟩
 
 /-- 先固定公式码、不可分辨元数与参数尾，再把每个输入列编成唯一的单实参数。 -/
-noncomputable def Cr_fixed_query_d (z : M.Models ZF) (ω B A J D : M.Domain) : Prop :=
+noncomputable defₛ Cr_fixed_query_d (z : M.Models ZF) (ω B A J D : M.Domain) : Prop :=
   let K := kp_pair_l (ZF.modelsKP z)
   ∃ (a n : M.Domain) (r : List {x // M.mem x B}), M.mem n ω ∧
     ∀ x (hx : M.mem x B), ∃ q b p j,
@@ -42,7 +42,7 @@ noncomputable def Cr_fixed_query_d (z : M.Models ZF) (ω B A J D : M.Domain) : P
       Wt_seq_d K (fun _ : Fin 1 => b) p ∧ Mc_task_d K j a n p ∧ M.mem j J ∧ (M.mem j D ↔ M.mem x A)
 
 /-- 任意实际相对可构造实数集在同一蓝图上有有限项和固定编译查询。 -/
-noncomputable def Cr_real_terms_d (z : M.Models ZF) (ω B S κ D : M.Domain) : Prop :=
+noncomputable defₛ Cr_real_terms_d (z) (ω B S κ D : M.Domain) : Prop :=
   let J := kp_pair_l (ZF.modelsKP z)
   ∃ T C, Cr_task_domain_d J ω B C ∧
     ∀ A, M.MemberSubset A B → La_d S A →
@@ -81,13 +81,13 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   have BW := (ZF.v_unfold_l I Z rW B).mpr ⟨β,U,βγ,rU,sub⟩
   have SV := v_subset_mem_l I rank (ZF.v_mem_l I Z rW rank hγ) (tc.2.2 W (v_transitive_l I rW) BW)
   let nv : Nonempty {x // M.mem x V} := ⟨⟨ω,wV⟩⟩
-  obtain_dep ⟨_,_,model,theory⟩ := zc_inaccessible_l zC hw wκ regular strong rank
+  obtain_dep ⟨_,_,model,theory⟩ := fillₛ zc_inaccessible_l via []
   have zV := ZFC.models_zf_l (theory.membership_l I Z hw model nv)
   have cut x : M.mem x κ ↔ M.mem x V ∧ M.IsOrdinal x :=
     ⟨fun hx => ⟨ZF.v_ordinal_mem_l I Z rank hx,oκ.mem hx⟩,fun h => ZF.v_ordinal_height_l Z rank h.2 h.1⟩
   obtain_dep ⟨nx,zX,sX,sS,all⟩ := ja_level_zf_l Z trV nv zV ⟨S,SV⟩ tc.1 oκ cut lev
-  have ord := ja_ordinal_subset_l kpi tc.1 oκ lev
-  have tr := ja_transitive_l S kpi tc.1 lev
+  haveₛ ord := ja_ordinal_subset_l via [tc.1]
+  haveₛ tr := ja_transitive_l via [tc.1]
   have bx := ja_seed_l S kpi lev B tc.2.1
   have reals : M.MemberSubset B X := fun x hx => ja_seed_l S kpi lev x (tc.1 B tc.2.1 x hx)
   have top (hx : M.mem κ X) : False := by
@@ -113,11 +113,11 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
     · exact (hν.1.2 β gt (hν.2.symm Z I)).elim
   have νmem {d} (od : M.IsOrdinal d) (bd : M.mem β d) : M.mem ν d :=
     νle.elim (fun eq => eq.symm ▸ bd) (od.transitive β bd ν)
-  obtainₛ iω, fiω := ⟪ω ↪ β⟫ using I via wβ
+  obtainₛ iω, fiω := ⟪ω ↪ β⟫ using I
   have inf : M.IsInfiniteCardinal I ω ν := ⟨hν.1,ZF.exists_compositionInjection Z I fiω bf.1⟩
   obtain_dep ⟨i,bi⟩ := small
-  obtainₛ j, ij := ⟪μ ↪ β⟫ using I via mβ
-  obtainₛ k, ki := ⟪j ∘ i⟫ via bi, ij
+  obtainₛ j, ij := ⟪μ ↪ β⟫ using I
+  obtainₛ k, ki := ⟪j ∘ i⟫
   have bound := ZF.exists_compositionInjection Z I ki bf.1
   obtain_dep ⟨U,H,g,C,Q,S₀,P,T,J,A₀,F,D,measure,large,en,inc,ind,family,bp,ready⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l zC) I hw meas (νmem oκ hβ) (c := c) (X := X) (u := B) inf bound
@@ -143,7 +143,7 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   obtain_dep ⟨x,t,ax,tx⟩ := (onto A).mp ab
   have eq := jf.1.1.2 A x A ax (fix A ab sub)
   subst x
-  have ax' := jf.1.output_mem_of_pairMember ax
+  chaseₛ as ax' : M.mem A X
   have ts : Bp_supported_d I H t.val := fun x hx =>
     (en.1.1).output_mem_of_pairMember (((init x.val).mp (t.property x hx)).choose_spec.2)
   let ext := smem_ext_l I src.1 src.2 tr Z.1
@@ -161,8 +161,8 @@ theoremₛ cr_measured_sharp_l {ω B S κ δ μ}
     (hw std tc real meas) (hδ : M.mem δ κ) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
     (hμ : M.mem μ δ) (small) :
     ∃ D, Cr_sharp_club_d Z ω B δ D ∧ Cr_long_d zC ω B (fun a => M.mem a D) := by
-  obtain_dep ⟨D,long,family⟩ := cr_measured_sharp_family_l zC hw std tc real meas (meas.1.1.transitive δ hδ μ hμ) small
-  exact ⟨D,(family δ hδ above reg hμ).1,long⟩
+  obtain_dep ⟨D,long,family⟩ := fillₛ cr_measured_sharp_family_l via [meas.1.1.transitive δ hδ μ hμ]
+  balance via []
 
 /-- 在同一个 ZFC 模型内，从可测基数实际构造全部实数的 sharp。
     全部实数及其大小界由该模型重新计算。 -/
@@ -174,12 +174,12 @@ theoremₛ cr_baire_sharp_l .. (hw std meas) :
   obtainₛ T, product := ⟪ω × ω⟫ using I
   have self : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have infinite : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,self⟩
-  have size := ZF.infinite_product_l I Z hw infinite self self product
+  haveₛ size := ZF.infinite_product_l via [Z]
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have eq := hw₀.eq_l Z.1 hw
   have above : M.mem ω κ := eq ▸ wκ
   obtainₛ P, power := ⟪𝒫(T)⟫
-  obtain_dep ⟨μ,hμ,g,hg⟩ := ZF.strong_power_bound_l I Z (meas.strong_limit_l I zC) above size power
+  obtain_dep ⟨μ,hμ,g,hg⟩ := fillₛ ZF.strong_power_bound_l via [Z, meas.strong_limit_l I zC]
   have sub : M.MemberSubset B P := by
     intro x hx
     have fn := (space.2 x).mp hx
@@ -187,8 +187,8 @@ theoremₛ cr_baire_sharp_l .. (hw std meas) :
     intro p hp
     obtain_dep ⟨i,v,code⟩ := fn.1.1 p hp
     have iv : M.PairMember I i v x := ⟨p,code,hp⟩
-    exact (product p).mpr ⟨i,fn.input_mem_of_pairMember iv,v,fn.output_mem_of_pairMember iv,code⟩
-  obtainₛ f, hf := ⟪B ↪ P⟫ using I via sub
+    exact (product p).mpr ⟨i,by chaseₛ,v,by chaseₛ,code⟩
+  obtainₛ f, hf := ⟪B ↪ P⟫ using I
   have bound := ZF.exists_compositionInjection Z I hf hg
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
   have real x (_ : La_d S x) : Fn0_d ω ω x ↔ M.mem x B :=
@@ -212,10 +212,10 @@ private theoremₛ cr_product_small_l {ω A P R ρ κ} (hw)
     obtain_dep ⟨s,is⟩ := (block.domain i).mp hi
     obtain_dep ⟨a,j,ia,hj,row⟩ := block.coordinates i s is
     refine ⟨s,(rows s).mpr ⟨j,hj,row.1,row.2.1,fun k hk => ?_⟩,is⟩
-    obtain_dep ⟨x,hx,kx⟩ := row.2.2 k hk
+    chaseₛ [row] at k as ⟨x,hx,kx⟩
     exact ⟨x,bound i a ia x hx,kx⟩
-  obtainₛ f, hf := ⟪P ↪ C⟫ using I via sub
-  obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I Z hw inf (ZF.fseq_bound_l I Z hw inf small rows) blocks
+  obtainₛ f, hf := ⟪P ↪ C⟫ using I
+  obtainₛ g from fillₛ ZF.fseq_bound_l via [Z, ZF.fseq_bound_l I Z hw inf small rows]
   exact ⟨μ,hμ,ZF.exists_compositionInjection Z I hf hg⟩
 
 /-- 在实际小强迫扩张中保留可测基数，并返回旧正规测度的精确提升。 -/
@@ -236,16 +236,16 @@ theoremₛ cr_small_measure_l {ω P R d μ κ} (hw)
   obtain_dep ⟨w,_,hw',wκ,_,_,_⟩ := meas.2
   have eq := hw'.eq_l Z.1 hw
   subst w
-  obtain_dep ⟨b,hb⟩ := gen.inhabited
+  obtainₛ b from gen.inhabited
   obtain_dep ⟨j,ck,_,_⟩ := check_map_l O Z gen hb
   have eq : j = e := funext fun a => (gval_check_map_l O Z gen hb j ck a (e a)).mp (ground a)
   subst j
   have cap := small_cardinal_l O zC gen hw wκ hμ small hb e ei ef ck meas.1
-  have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP z) hw
+  haveₛ hwE := image_omega_kp_l via [Z, ZF.modelsKP z]
   obtain_dep ⟨U,hu,hn,hc,hr⟩ := measurable_normal_l I (ZFC.models_zfdc_l zC) meas
   have nm : Nm_measure_d κ U := ⟨hu,hn,hc,hr⟩
-  obtain_dep ⟨f,hf⟩ := small
-  obtain_dep ⟨V,nm',basis,trace⟩ := sm_measure_l zC O gen hb ei ef ck hμ hf meas.1.1 nm
+  obtainₛ f from small
+  obtain_dep ⟨V,nm',basis,trace⟩ := fillₛ sm_measure_l via [meas.1.1]
   exact_pack ⟨⟨cap,e ω,V,hwE,(image_member_l e ei ef).mpr wκ,nm'.ultra,nm'.nonprincipal,nm'.complete⟩,
     U,V,nm,nm',basis,trace⟩
 
@@ -256,7 +256,7 @@ private theoremₛ cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) 
     Omega_std_d (M := N) (e ω) := by
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (ef ω x).mp hx
-  obtain_dep ⟨n,hn⟩ := std a ha
+  obtainₛ n from std a ha
   exact ⟨n,by balance [image_num_l]⟩
 
 /-- 小扩张中直接生产包含全部新增实数参数的测度 sharp，不先选择对称实数并。 -/
@@ -273,8 +273,8 @@ theoremₛ cr_small_baire_sharp_l {ω P R μ κ} (hw std)
       ∀ δ, E.mem δ (e κ) → E.mem (e ω) δ → E.IsRegularCardinal J δ → E.mem ν δ →
         Cr_sharp_club_d ZE (e ω) B δ D := by
   let ZE := preserves_zf_l O Z gen
-  have w := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
-  have m := (cr_small_measure_l zC hw O hμ small meas gen e ei ef ground).1
+  haveₛ w := image_omega_kp_l via [Z, ZF.modelsKP ZE]
+  have m := (fillₛ cr_small_measure_l via []).1
   balance [cr_baire_sharp_l, cr_standard_image_l, Z.1, ZE.1]
 
 /-- 原对称实数并名字给出固定的完整蓝图，所有合格的比较高度使用这一份蓝图。 -/
@@ -300,12 +300,12 @@ theoremₛ cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := groundMeasure.2
   have eq := hw₀.eq_l Z.1 hw
   obtain_dep ⟨ν,hν,smallP⟩ := cr_product_small_l zC hw product groundMeasure.1.1 (eq ▸ wκ) hρκ bound
-  have meas := (cr_small_measure_l zC hw (product.order_l Z) hν smallP groundMeasure gen e ei ef ground).1
-  obtain_dep ⟨e',ground',hw',real⟩ := name.no_new_reals_l Z hw fa product gen value
+  have meas := (fillₛ cr_small_measure_l via [hw, product.order_l Z]).1
+  obtain_dep ⟨e',ground',hw',real⟩ := fillₛ name.no_new_reals_l via []
   have eq : e' = e := funext fun a => (ground' a).unique_l (product.order_l Z) Z gen (ground a)
   subst e'
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l K z B
-  have std' := cr_standard_image_l Z.1 z.1 e ei ef std
+  haveₛ std' := cr_standard_image_l via [Z.1, z.1]
   obtain_dep ⟨D,long,read⟩ := cr_measured_sharp_family_l
     (preserves_zfc_l (product.order_l Z) zC gen) hw' std' tc (real S tc) meas hμ small
   exact ⟨D,long,fun δ hδ hω reg hμδ => (read δ hδ hω reg hμδ).1⟩
@@ -346,8 +346,8 @@ theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
   let O := product.order_l Z
   let z := preserves_zf_l O Z gen
   obtain_dep ⟨ho,top⟩ := product.empty_top_l Z hw empty
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
-  have go := gen.upward p o hp ho (top p (gen.proper p hp).1)
+  obtainₛ p from gen.inhabited
+  haveₛ go := gen.upward via [top p (gen.proper p hp).1]
   obtain_dep ⟨i,check,_,_⟩ := check_map_l O Z gen go
   have eq : i = j := funext fun a => (gval_check_map_l O Z gen go i check a (j a)).mp (ground a)
   subst i
@@ -355,13 +355,12 @@ theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
   let η : Env N 4 := ⟨fun i => [j ω,B,j δ,j c].get i,fun _ => B⟩
   have params : ∀ i, ρ.bound i = σ ∨ ∃ x, Check_d M o x (ρ.bound i) :=
     Fin.cases (Or.inr ⟨ω,cw⟩) (Fin.cases (Or.inl rfl) (Fin.cases (Or.inr ⟨δ,cd⟩) (Fin.cases (Or.inr ⟨c,cc⟩) (fun i => Fin.elim0 i))))
-  have values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i) :=
-    Fin.cases (check ω _ cw) (Fin.cases Bv (Fin.cases (check δ _ cd) (Fin.cases (check c _ cc) (fun i => Fin.elim0 i))))
+  have values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i) := by rowₛ [check ω _ cw, check δ _ cd, check c _ cc]
   let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have sat : Formula.satisfies η φ ↔ Cr_sharp_d z (j ω) B (j δ) (j c) := cr_sharp_sat_l z η ..
   obtain_dep ⟨S,X,c₀,R,J,hw',above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := cert
   exact (name.top_truth_l Z hw fa.1 product empty gen φ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params η values).trans
-    (sat.trans (cr_sharp_read_l z hw' above reg tc lev src club ind tasks bp (j c)))
+    (sat.trans (fillₛ cr_sharp_read_l via [j c]))
 
 end YesMetaZFC.SetTheory.Stationary
 

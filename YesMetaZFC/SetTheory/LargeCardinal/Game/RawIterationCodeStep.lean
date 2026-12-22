@@ -44,7 +44,7 @@ theoremₛ Tg_raw_iteration_d.advance_l
     -- 重置的实际第一边是恒等边；原树对象的像由其全性和恒等证书给出。
     haveₛ map := mid.diagram.elementary via [first.2.2.1 (v 7) (v 15) h.node, h.model, h.model]
     have member : M.mem (a 7) (v 0) := treeCoord ▸ code.values_l I hZF.1 19
-    obtain_dep ⟨S,_,point⟩ := map.1.1.2.2 (a 7) member
+    chaseₛ [map.1] at (a 7) as ⟨S,_,point⟩
     have eqS : S = vs 19 := (identity (a 7) S point).symm.trans treeCoord.symm
     have geometry : Tg_raw_archive_reset_d I row (a 7) jp :=
       ⟨vs,code,eqS ▸ point,lengthZero.trans emptyCoord.symm,shortZero.trans emptyCoord.symm,
@@ -126,7 +126,7 @@ theoremₛ Tg_raw_iteration_code_d.advance_l
       Tg_raw_iteration_code_d (ZFC.models_zf_l hZFC) ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A t ∧
       Tg_raw_iteration_edge_d (ZFC.models_zf_l hZFC) ω c A x s t := by
   obtain_dep ⟨v,code,state⟩ := h
-  obtain_dep ⟨w,b,next,edge⟩ := state.advance_l hZFC root cut hx
+  obtain_dep ⟨w,b,next,edge⟩ := fillₛ state.advance_l via []
   let q : Fin 66 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) w b
   obtain_dep ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) q
   refine_pack ⟨t,⟨q,tuple,?_⟩,v,q,code,tuple,?_⟩

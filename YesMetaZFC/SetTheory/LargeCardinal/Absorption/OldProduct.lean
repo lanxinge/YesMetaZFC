@@ -38,20 +38,20 @@ theoremₛ Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.Is
   have member {a d : N.Domain} : M.mem a.val d.val ↔ N.mem a d := (smem_member_l I source.1 source.2 a d).symm
   have ha₀ : N.mem s.A K₀ := member.mp ha
   have hQ : N.mem p.Q K₀ := (v_transitive_l J rank₀) s.A ha₀ p.Q ((s.source.alphabet p.Q).mpr (Or.inr s.source.full))
-  have hκ := p.small_rank_l native hw rank₀ hQ
-  have κμ := ZF.v_ordinal_height_l native rank₀ (v_ordinal_l J rank) hκ
-  have hV := ZF.v_mem_l J native rank rank₀ κμ
+  haveₛ hκ := p.small_rank_l via [rank₀]
+  haveₛ κμ := ZF.v_ordinal_height_l via [rank₀, v_ordinal_l J rank]
+  haveₛ hV := ZF.v_mem_l via [rank₀]
   have fixedκ := point κ.val (member.mpr hκ)
   have fixedV := point V.val (member.mpr hV)
   have points x (hx : M.mem x V.val) := point x (low.transitive_l trans hK V.val (member.mpr hV) x hx)
-  have old := (rr_rank_native_l I source.1.2.1 (ZF.modelsKP native) κ V).mpr rank
+  have old := (fillₛ rr_rank_native_l .. (ZF.modelsKP native) κ V).mpr rank
   have moved := ((rr_rank_truth_l I).mp old).map_l I hZF hΩ source.1 r.target.1 r.map
     (w := Fin.cases V.val (fun _ : Fin 1 => κ.val))
-    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases fixedV (fun _ => fixedκ))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (by rowₛ)
   have hV' := r.map.1.1.output_mem_of_pairMember fixedV
   exact_pack ⟨by balance [Iff.mp, rr_rank_mem_l, ZF.modelsKP, κ.property, V.property] ,hV',
     (rr_rank_mem_l I (ZF.modelsKP hZF) r.target r.transitive
-      (r.map.1.1.output_mem_of_pairMember fixedκ) hV').mp ((rr_rank_truth_l I).mpr moved),fixedκ,fixedV,points⟩
+      (by chaseₛ [r.map.1.1]) hV').mp ((rr_rank_truth_l I).mpr moved),fixedκ,fixedV,points⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -121,7 +121,7 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
   rw [← predicate] at lifted
   obtain_dep ⟨k,base,forward',backward'⟩ := lifted
   obtain_dep ⟨Z,vZ,members⟩ := name.value_l native hw fa product g
-  obtain_dep ⟨Z',vZ',members'⟩ := name'.value_l native' hw' fa' product' g'
+  obtain_dep ⟨Z',vZ',members'⟩ := fillₛ name'.value_l via [fa']
   have eqZ : Z' = l Z := qval_unique_l vZ' (names σ Z vZ)
   subst Z'
   have vt := rx.transitive_l trans V.property

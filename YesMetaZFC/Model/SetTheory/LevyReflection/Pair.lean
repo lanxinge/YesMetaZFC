@@ -66,7 +66,6 @@ theoremₛ ZFC.lr_pair_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ
   · intro x xt
     obtain_dep ⟨y,xy⟩ := m.value_l (m.trans _ (m.src_l te) _ xt)
     have ye := (m.mem_l Z hw xy te).mp xt
-    exact ⟨y,ye,(fr.2 x y).mpr ⟨(m.mem_l Z hw xy ux).mpr (ex _ ye),xy⟩,
-      (gr.2 x y).mpr ⟨(m.mem_l Z hw xy vy).mpr (ey _ ye),xy⟩⟩
+    balance [fr.2, m.mem_l]
 
 end YesMetaZFC.SetTheory

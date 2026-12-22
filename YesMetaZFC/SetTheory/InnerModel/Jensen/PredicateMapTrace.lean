@@ -30,20 +30,20 @@ theoremₛ congr_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
   intro x z y w xy zw h
   have src : Ra_cut_d A x z := by
     refine ra_cut_iff_l.mpr fun a => (ra_cut_iff_l.mp h a).trans (and_congr_right fun ax =>
-      (left a (tx x (m.inject.1.input_mem_of_pairMember xy) a ax)).symm)
+      (left a (tx x (by chaseₛ [m.inject.1]) a ax)).symm)
   exact ra_cut_iff_l.mpr fun b => (ra_cut_iff_l.mp (m.cut xy zw src) b).trans (and_congr_right fun by' =>
-    right b (ty y (m.inject.1.output_mem_of_pairMember xy) b by'))
+    right b (ty y (by chaseₛ [m.inject.1]) b by'))
 
-theoremₛ restrict_l (tx : M.TransitiveSet X) (uv : Rd_entry_d U V f)
+theoremₛ restrict_l (tx) (uv : Rd_entry_d U V f)
     (res : M.IsRestrictionOf I g f U) : Ra_fin_map_d k U A V B g := by
-  have fn := res.isSetFunctionFromTo m.inject.1 (tx U (m.inject.1.input_mem_of_pairMember uv))
+  have fn := res.isSetFunctionFromTo m.inject.1 (tx U (by chaseₛ [m.inject.1]))
   have src {x y} (xy : Rd_entry_d x y g) := ((res.2 x y).mp xy).2
   refine ⟨⟨⟨fn.1,fn.2.1,?_⟩,fun x y z xz yz => m.inject.2 x y z (src xz) (src yz)⟩,
     fun xy zw => m.member (src xy) (src zw),fun xy => m.transitive (src xy),
     fun xy zw => m.cut (src xy) (src zw),
     fun r {_ _ _ _ _ _ _ _} a b c d => m.rud r (src a) (src b) (src c) (src d)⟩
   intro x xu
-  obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xu
+  chaseₛ [fn] at x as ⟨y,_,xy⟩
   exact ⟨y,(m.member (src xy) uv).mp xu,xy⟩
 
 /-- 在非传递子集上也能沿图传递有限基闭性。 -/
@@ -54,10 +54,10 @@ theoremₛ rud_image_l (hx : M.MemberSubset H X) (cl : Rd_closed_d H)
   obtain_dep ⟨y,yh,yb⟩ := (im b).mp bj
   obtain_dep ⟨z,zh,zc⟩ := (im c).mp cj
   obtain_dep ⟨w,wh,r⟩ := cl.exists_l k op xh yh zh
-  obtain_dep ⟨u,_,wu⟩ := m.inject.1.2.2 w (hx w wh)
+  chaseₛ [m.inject] at w as ⟨u,_,wu⟩
   exact (im v).mpr ⟨w,wh,rd_fun_unique_l Z.1 (m.rud op xa yb zc wu r) val ▸ wu⟩
 
-theoremₛ traces_l (lev : Ra_level_d A X) (ty : M.TransitiveSet Y) (xx : M.mem x X) :
+theoremₛ traces_l (lev : Ra_level_d A X) (ty) (xx : M.mem x X) :
     ∃ U V c R d S, Ra_cut_d A X U ∧ Ra_cut_d B Y V ∧
       ∃ (sx : Spred_d I c X U R) (sy : Spred_d I d Y V S), Spred_s0map_d I c R d S f sx.1 sy.1 := by
   obtain_dep ⟨y,yy,xy⟩ := m.inject.1.2.2 x xx
@@ -81,7 +81,7 @@ theoremₛ minimum_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
   obtain_dep ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
   obtain ⟨⟨a,oa,lx⟩,α,op,ord⟩ := s.trace_l Z cu
   obtain ⟨⟨b,ob,ly⟩,β,oq,ord'⟩ := t.trace_l Z cv
-  exact j.minimum_l Z oa lx ob ly op ord oq ord' sx sy φ ρ η par xy val min
+  balance [j.minimum_l]
 
 end Ra_fin_map_d
 end YesMetaZFC.SetTheory.InnerModel

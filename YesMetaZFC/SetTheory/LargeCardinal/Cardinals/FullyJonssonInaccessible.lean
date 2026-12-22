@@ -20,7 +20,7 @@ include limit rank power
 theoremₛ fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
     Formula.satisfies ρ (Formula.isCardinal kpair_convention_l kt) ↔ M.IsCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
-  have subκ := ZF.v_ordinal_subset_l I hZF rank
+  haveₛ subκ := ZF.v_ordinal_subset_l via []
   simp only [Formula.isCardinal, Formula.equinumerous, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinal_iff, rt_ordinal_iff_l trans np (ZF.modelsKP hZF),
     Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
@@ -57,14 +57,14 @@ theoremₛ fj_power_absolute_l .. (ρ) (pt at' : Term d) :
 theoremₛ fj_regular_absolute_l .. (ρ kt hk) :
     Formula.satisfies ρ (Formula.isRegularCardinal kpair_convention_l kt) ↔ M.IsRegularCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
-  have subκ := ZF.v_ordinal_subset_l I hZF rank
+  haveₛ subκ := ZF.v_ordinal_subset_l via []
   have graphs {μ f} (sub : M.MemberSubset μ κ) (cf : M.IsCofinalOrdinalSequence I f μ κ) :
       M.mem f P ∧ ∃ A, M.mem A P ∧ M.IsRangeOf I A f := by
     obtain_dep ⟨A, rangeA, _⟩ := cf.2.2.1.2.2
     exact ⟨fj_graph_power_l hZF limit rank power (fun x hx => subκ x (sub x hx)) subκ cf.isSetFunctionFromTo,
       A, (power A).mpr (fun x hx => subκ x ((cf.range_isCofinalSubset hZF.1 rangeA).2.1 x hx)), rangeA⟩
   simp only [Formula.isRegularCardinal, Formula.isCofinality, Formula.satisfies_conj_iff,
-    fj_cardinal_absolute_l hZF limit rank power np ρ kt hk, Formula.hasCofinalOrdinalSequence,
+    (fillₛ fj_cardinal_absolute_l via [hk]), Formula.hasCofinalOrdinalSequence,
     Formula.satisfies_exists_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hZF.1 trans np),
     Formula.satisfies_mem_iff, rt_cofinal_formula_l (ZF.modelsKP hZF) trans np,
@@ -92,9 +92,9 @@ theoremₛ fj_regular_absolute_l .. (ρ kt hk) :
 theoremₛ fj_strong_limit_absolute_l .. (ρ kt hk) :
     Formula.satisfies ρ (Formula.isStrongLimitCardinal kpair_convention_l kt) ↔ M.IsStrongLimitCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
-  have subκ := ZF.v_ordinal_subset_l I hZF rank
+  haveₛ subκ := ZF.v_ordinal_subset_l via []
   simp only [Formula.isStrongLimitCardinal, Formula.satisfies_conj_iff,
-    fj_cardinal_absolute_l hZF limit rank power np ρ kt hk, Formula.satisfies_forallMem_iff,
+    (fillₛ fj_cardinal_absolute_l via [hk]), Formula.satisfies_forallMem_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, fj_power_absolute_l hZF rank power np,
     Formula.cardinalLess, Formula.cardinalLessOrEqual, Formula.equinumerous,
     Formula.satisfies_exists_iff, Formula.satisfies_neg_iff,
@@ -104,8 +104,8 @@ theoremₛ fj_strong_limit_absolute_l .. (ρ kt hk) :
   constructor
   · rintro ⟨card, small⟩
     refine ⟨card, fun a ha Q hQ => ?_⟩
-    have haV := ZF.v_ordinal_mem_l I hZF rank ha
-    have hQV := v_power_mem_l I rank limit haV hQ
+    haveₛ haV := ZF.v_ordinal_mem_l via []
+    haveₛ hQV := v_power_mem_l via []
     have haP := (power a).mpr ((v_transitive_l I rank) a haV)
     have hQP := (power Q).mpr ((v_transitive_l I rank) Q hQV)
     have haq : (N).mem ⟨a, haP⟩ (kt.eval ρ) := by
@@ -125,8 +125,8 @@ theoremₛ fj_inaccessible_absolute_l .. (ρ) (wt kt : Term d) (hk) :
     Formula.satisfies ρ (sc_inaccessible_m wt kt) ↔
       M.mem (wt.eval ρ).val κ ∧ M.IsRegularCardinal I κ ∧ M.IsStrongLimitCardinal I κ := by
   rw [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_conj_iff, fj_regular_absolute_l hZF limit rank power np ρ kt hk,
-    fj_strong_limit_absolute_l hZF limit rank power np ρ kt hk]
+    Formula.satisfies_conj_iff, (fillₛ fj_regular_absolute_l via [hk]),
+    (fillₛ fj_strong_limit_absolute_l via [hk])]
   exact and_congr (show M.mem (wt.eval ρ).val (kt.eval ρ).val ↔ M.mem (wt.eval ρ).val κ from hk ▸ Iff.rfl) Iff.rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -26,11 +26,11 @@ theoremₛ Dj_stage_d.complete_l {κ X V U μ f} (st : Dj_stage_d κ X V)
   obtain_dep ⟨a, oa, lx⟩ := st.level
   have tr := ja_value_trans_l K lx
   have mx := tr κ st.index μ mk
-  let ρ : Env M 3 := ⟨Fin.cases μ (Fin.cases U (fun _ => f)), fun _ => κ⟩
+  let ρ := envₛ[μ, U, f]
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ed_all_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x μ U F) ⟪⌜ed_all_m⌝ₚ(μ, U, F, x)⟫
     delta0 := deltaₛ ed_all_delta_l .. }
-  obtain_dep ⟨B, bx, cut⟩ := ja_separation_l Z oa lx st.index φ ρ (Fin.cases mx (Fin.cases ux (fun _ => fx)))
+  obtain_dep ⟨B, bx, cut⟩ := ja_separation_l Z oa lx st.index φ ρ (by rowₛ)
   have read x : M.mem x B ↔ M.mem x κ ∧ Ed_all_d μ U f x :=
     (cut x).trans (and_congr_right fun _ => readₛ ed_all_sat_l Z.1 ..)
   obtain_dep ⟨D, dx, diff⟩ := (ja_value_closed_l K oa lx).1.exists_l k .diff st.index bx st.index
@@ -40,7 +40,7 @@ theoremₛ Dj_stage_d.complete_l {κ X V U μ f} (st : Dj_stage_d κ X V)
   · exact ub
   let η : Env M 4 := ⟨fun i => [μ, U, f, D].get i, fun _ => κ⟩
   let ψ : Delta0BinarySchema 4 := {
-    code := closedₛ dj_miss_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    code := closedₛ set! (x i μ U f D) ⟪⌜dj_miss_m⌝ₚ(μ, U, f, D, i, x)⟫
     delta0 := deltaₛ .imp (.mem ..) (.conj (.mem ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))))) }
   have sat i x : ψ.toBinarySchema.denote η i x ↔ Dj_miss_d μ U f D i x := readₛ dj_miss_sat_l Z.1 ..
   have total x (xk : M.mem x κ) : ∃ i, M.mem i κ ∧ ψ.toBinarySchema.denote η i x := by
@@ -53,8 +53,7 @@ theoremₛ Dj_stage_d.complete_l {κ X V U μ f} (st : Dj_stage_d κ X V)
       exact Classical.byContradiction fun na => no ⟨i, st.ordinal.transitive μ mk i im,
         (sat i x).mpr (fun _ => ⟨im, A, au, ia, na⟩)⟩
     · exact ⟨μ, mk, (sat μ x).mpr (fun h => (xd h).elim)⟩
-  obtain_dep ⟨g, gx, fg, wrong⟩ := ja_uniform_l Z oa lx st.index st.index ψ η
-    (Fin.cases mx (Fin.cases ux (Fin.cases fx (Fin.cases dx (fun i => i.elim0))))) total
+  obtain_dep ⟨g, gx, fg, wrong⟩ := ja_uniform_l Z oa lx st.index st.index ψ η (by rowₛ) total
   have miss x i (xi : Rd_entry_d x i g) := (sat i x).mp (wrong x i xi)
   obtain_dep ⟨T, tu, tail⟩ := st.tails μ mk
   obtain_dep ⟨H, hu, hd, ht⟩ := st.ultra.base.meet D T ud tu

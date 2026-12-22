@@ -25,7 +25,7 @@ theoremₛ pure_raise_closed_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (p
   induction φ <;> simp only [pure_raise_m, Definitional.Formula.FreeClosed] at hφ ⊢
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
   case neg φ ih => exact ih hφ
-  case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh => exact ⟨ih hφ.1, jh hφ.2⟩
+  case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh => balance [hφ.1, hφ.2]
   case forallE φ ih | existsE φ ih => exact ih hφ
   all_goals assumption
 

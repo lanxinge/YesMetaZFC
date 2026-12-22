@@ -30,7 +30,7 @@ theoremₛ tail_club_l (dt : M.mem δ θ) :
     ∃ D, Oc_club_d θ D ∧ ∀ y, M.mem y D ↔ ∃ i, ¬ M.mem i δ ∧ Rd_entry_d i y r.N := by
   have lim := (r.stage_l Z).limit_l
   obtain_dep ⟨_,C,cof,norm,ran,read⟩ := r.history.critical_sequence_l Z lim r.tip.1
-  have c := oc_normal_range_club_l I Z cof norm ran
+  haveₛ c := oc_normal_range_club_l via []
   obtain_dep ⟨a,at',da⟩ := r.column.2.1 δ dt
   obtainₛ D,q := ⟪y ∈ C | y ∉ a⟫
   have sub : M.MemberSubset D C := fun y h => ((q y).mp h).1
@@ -48,9 +48,9 @@ theoremₛ tail_club_l (dt : M.mem δ θ) :
         h.elim (fun e => e.symm ▸ zx) ((lim.1.mem (c.1.1 x xc)).transitive z zx w)
       exact ⟨x,(q x).mpr ⟨xc,fun xa => KP.mem_irrefl_d k a ((lim.1.mem at').transitive x xa a (up a az))⟩,up y yz⟩
     rcases lim.1.compare_eq_l Z.1 yt at' with eq | ya | ay
-    · exact get a at' (.inl eq) (.inl rfl)
-    · exact get a at' (.inr ya) (.inl rfl)
-    · exact get y yt (.inl rfl) (.inr ay)
+    · balance [get]
+    · balance [get]
+    · balance [get]
   · intro y
     refine (q y).trans ⟨?_,?_⟩
     · rintro ⟨yc,ya⟩
@@ -77,14 +77,14 @@ theoremₛ threshold_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (ran : M.Is
   obtain ⟨_,fin,pt⟩ := term.bounds_l Z hw
   have bound : ∃ δ, M.mem δ θ ∧ ∀ t, M.mem t p → M.mem t δ ∨ t = δ := by
     by_cases ne : ∃ z, M.mem z p
-    · obtain_dep ⟨δ,dp,top⟩ := ZF.finite_max_l I Z hw st.ordinal fin pt ne
-      exact ⟨δ,pt δ dp,top⟩
+    · obtain_dep ⟨δ,dp,top⟩ := fillₛ ZF.finite_max_l via [st.ordinal]
+      balance via []
     obtain_dep ⟨δ,dt⟩ := st.limit_l.2.1
     exact ⟨δ,dt,fun t tp => (ne ⟨t,tp⟩).elim⟩
   obtain_dep ⟨δ,dt,top⟩ := bound
   refine ⟨δ,dt,?_⟩
   intro i j f g di s move
-  have act := move.action_l Z st ((r.leg_l Z).base_l Z ux).2.1 hw wb r.column s code
+  haveₛ act := move.action_l via [((r.leg_l Z).base_l Z ux).2.1, r.column]
   have oi := st.ordinal.mem (st.ordinal.transitive j s.2.1 i s.1)
   exact act.fixed ((code x p).mpr term) fun z zp => s.fix_l I
     ((top z zp).elim (oi.transitive δ di z) (fun e => e.symm ▸ di))

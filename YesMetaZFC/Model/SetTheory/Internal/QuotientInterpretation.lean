@@ -45,7 +45,7 @@ private theoremₛ iq_core_l (p : Formula 0 n) (cp : p.FreeClosed)
         intro M N σ R h ρ η ha he
         apply (binary_pred_sat_l E ρ a (w i) (w j)).trans
         rw [funext ha]
-        exact h.edge (he i) (he j)
+        balance [h.edge, he]
   | neg p ih =>
     obtain_dep ⟨q,cq,read⟩ := ih cp a w ca cw
     exact ⟨.neg q,cq,fun h ρ η ha he => not_congr (read h ρ η ha he)⟩
@@ -94,8 +94,7 @@ private theoremₛ iq_core_l (p : Formula 0 n) (cp : p.FreeClosed)
 
 /-- 任意带有限参数的一阶公式都有同一参数表上的译文。 -/
 theoremₛ iq_translate_l (p : Formula 1 n) (cp : p.FreeClosed)
-    (a : Fin k → Term d) (w : Fin n → Term d)
-    (ca : ∀ i, (a i).freeSupport = []) (cw : ∀ i, (w i).freeSupport = []) :
+    (a w ca cw) :
     ∃ q : Formula 1 d, q.FreeClosed ∧
       ∀ {M : Structure.{u}} {N : Structure.{v}} {σ : Env M k} {R : M.Domain → N.Domain → Prop},
         Iq_read_d D E σ R → ∀ (ρ : Env M d) (η : Env N n),
@@ -109,7 +108,7 @@ variable {D E}
 /-- 参数表固定时，把各自由实参直接作为前 n 个名字代入。 -/
 theoremₛ Iq_read_d.truth_l {M : Structure.{u}} {N : Structure.{v}}
     {σ : Env M k} {R : M.Domain → N.Domain → Prop} (h : Iq_read_d D E σ R)
-    (p : Formula 1 n) (cp : p.FreeClosed) :
+    (p cp) :
     ∃ q : Formula 1 (k+n), q.FreeClosed ∧
       ∀ (x : Fin n → M.Domain) (η : Env N n), (∀ i, R (x i) (η.bound i)) →
         (Formula.satisfies (rt_push_d σ n x) q ↔ Formula.satisfies η p) := by

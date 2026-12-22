@@ -27,12 +27,12 @@ theoremₛ Dj_core_d.collapse_l (cx : Dj_core_d k ω X) (tr : M.TransitiveSet U)
   obtain_dep ⟨r,A,h,T,tc,build⟩ := cx
   balance via [Relative.la_mostowski_l Z tc.1 build tr iso]
 
-theoremₛ Dj_core_d.reverse_l {g} (cx : Dj_core_d k ω X) (cu : Dj_core_d k ω U)
+theoremₛ Dj_core_d.reverse_l {g} (cx) (cu : Dj_core_d k ω U)
     (cf : Dj_core_d k ω f) (gn : Fn0_d U X g)
     (rev : ∀ x y, Rd_entry_d y x g ↔ Rd_entry_d x y f) (hw : M.IsOmega ω) :
     Dj_core_d k ω g := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : φ.denote ρ y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
@@ -70,7 +70,7 @@ theoremₛ entry_l : Rd_entry_d b a j ↔ M.mem a X ∧ Mc_value_d X a b := by
   · intro ab
     exact ⟨(h.collapse.function.bound_l ab).1,h.collapse.toMc_map_d.canonical_l L h.trans ab⟩
   · rintro ⟨ax,ab⟩
-    obtain_dep ⟨v,_,av⟩ := h.collapse.function.2.1 a ax
+    chaseₛ [h.collapse.function] at a as ⟨v,_,av⟩
     exact mc_value_unique_l L (h.collapse.toMc_map_d.canonical_l L h.trans av) ab ▸ av
 
 theoremₛ carrier_l : Mc_value_d X X U := by
@@ -81,10 +81,10 @@ theoremₛ carrier_l : Mc_value_d X X U := by
     rw [mc_value_equation_l L t]
     constructor
     · rintro ⟨x,xx,_,xu⟩
-      exact h.inverse.1.1.input_mem_of_pairMember ((h.entry_l Z).mpr ⟨xx,xu⟩)
+      balance [h.inverse.1.1, h.entry_l]
     · intro uu
-      obtain_dep ⟨x,xx,ux⟩ := h.inverse.1.1.2.2 u uu
-      exact ⟨x,xx,(h.entry_l Z).mp ux⟩
+      chaseₛ [h.inverse] at u as ⟨x,xx,ux⟩
+      balance [h.entry_l]
   exact eq ▸ t
 
 end Dj_hull_code_d
@@ -94,7 +94,7 @@ theoremₛ Dj_inner_hull_d.code_l (tv : M.TransitiveSet V) (m : Smem_d I d V S)
     (h : Dj_inner_hull_d k ω κ d V S X) :
     ∃ U f j, Dj_hull_code_d k ω X V d U f j := by
   obtain_dep ⟨sm,_,_,sub,elem⟩ := h
-  obtain_dep ⟨U,f,j,c,R,tr,iso,bij,inv,src,map⟩ := selem_collapse_l Z hw tv m sub elem
+  obtain_dep ⟨U,f,j,c,R,tr,iso,bij,inv,src,map⟩ := fillₛ selem_collapse_l via []
   obtain ⟨cu,cf⟩ := sm.1.collapse_l Z tr iso
   exact ⟨U,f,j,tr,iso,bij,inv,⟨c,R,src,map⟩,cu,cf,
     sm.1.reverse_l Z cu cf (fn0_of_function_l k bij.1.1) inv hw⟩

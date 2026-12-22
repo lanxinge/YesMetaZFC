@@ -47,10 +47,10 @@ theoremₛ fixed_rud_l {r} {a b c x}
   have abs := delta0_image_l (M := N) (N := M) Subtype.val (fun _ _ h => Subtype.ext h)
     (rt_model_full_l m.trans m.ne_l) (φ := φ) (rd_graph_delta_l ..) ρ
   have out : Formula.satisfies (η z.val) φ := (Formula.closed_env_l φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))).mp (abs.mp loc)
+    (by rowₛ)).mp (abs.mp loc)
   obtain_dep ⟨y, zy⟩ := m.value_l z.property
   have xy := m.delta_l Z hw φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl) (rd_graph_delta_l ..) (η z.val) (η y)
-    (Fin.cases aa (Fin.cases bb (Fin.cases cc (Fin.cases zy (fun i => i.elim0)))))
+    (by rowₛ)
   have zx := rd_fun_unique_l Z.1 ((read z.val).mp out) val
   have yx := rd_fun_unique_l Z.1 ((read y).mp (xy.mp out)) val
   rw [zx, yx] at zy
@@ -77,8 +77,8 @@ theoremₛ subsets_l {A T S R} (at' : Rd_entry_d A T j) (sr : Rd_entry_d S R j) 
   let ρ (a b c : M.Domain) : Env M 3 := ⟨fun i => [a,b,c].get i, fun _ => a⟩
   have sat a b c : Formula.satisfies (ρ a b c) φ ↔ Dj_subsets_d a b c := dj_subsets_sat_l ..
   have eq := m.delta_l Z hw φ (dj_subsets_m_freeClosed _ _ _ rfl rfl rfl) (dj_subsets_delta_l ..)
-    (ρ A S p.val) (ρ T R Q) (Fin.cases at' (Fin.cases sr (Fin.cases pq (fun i => i.elim0))))
-  exact ⟨p.val, Q, pq, local', (sat T R Q).mp (eq.mp ((sat A S p.val).mpr local'))⟩
+    (ρ A S p.val) (ρ T R Q) (by rowₛ)
+  balance [eq.mp]
 
 end Lr_map_d
 

@@ -37,7 +37,7 @@ theoremₛ rt_model_kpi_l (Z : M.Models ZF) .. (tr ne) (kp : (rt_model_l B ne).M
     simp only [schema_read, ψ]
     exact (lr_rel_decode_l I hm hr tr φ.code.erase φ.code.closed
       ⟨(ρ.push a).bound, ρ.free⟩ (η.push a.val) (.bound 1) e rfl
-        (Fin.cases rfl (fun _ => rfl))).trans (smem_formula_l I h ne _ (ρ.push a)).symm
+        (by rowₛ)).trans (smem_formula_l I h ne _ (ρ.push a)).symm
   obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d Z ψ η B
   apply Classical.byContradiction
   intro no
@@ -71,7 +71,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 初等壳给出反射图，并保留图到该壳的满射性。选壳时可以另行控制其交迹。 -/
-theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ : List Lr_formula}
+theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal δ) (wd : M.mem ω δ) (hh : H_d I δ V)
     (tv : M.TransitiveSet V) (dst : Smem_d I d V S) (sy : Ssub_d I d b V S Y Q)
     (elem : Selem_d I ω d b) (refl : ∀ p ∈ Φ, Lr_reflect_d p.2.val V)
@@ -89,12 +89,12 @@ theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ : List Lr_formula}
     intro y
     constructor
     · intro yw
-      obtain_dep ⟨u, _, yu⟩ := bij.1.1.2.2 y (tr w wb y yw)
+      chaseₛ [bij, (tr w wb y yw)] at y as ⟨u, _, yu⟩
       chaseₛ
-    · chaseₛ
+    · balance via []
   subst w
   let ne : Nonempty {x // M.mem x B} := ⟨⟨ω, wb⟩⟩
-  have mdl := mh_collapse_kp_l C hw lim wd hh dst src tr graph
+  haveₛ mdl := mh_collapse_kp_l via []
   have kp : (rt_model_l B ne).Models KP := by
     refine ⟨rt_model_ext_l Z.1 tr ne, fun s hs => ?_⟩
     rw [Structure.satisfiesSentence_iff]
@@ -123,7 +123,7 @@ theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
   obtain_dep ⟨B,j,m,bij,rel⟩ := ZFC.lr_map_of_hull_l C hw lim wd hh tv dst sy elem refl
     (fun x hx => cover x (sub x hx)) (cover ω wa)
   obtain_dep ⟨g, gi⟩ := low
-  exact ⟨B,j,m,ZF.exists_compositionInjection Z I bij.1 gi,ZF.lr_trace_l Z hw m.trans bij rel trace,
+  exact ⟨B,j,m,ZF.exists_compositionInjection Z I bij.1 gi,(fillₛ ZF.lr_trace_l via [m.trans]),
     fun y hy => bij.2 y (cover y hy)⟩
 
 end YesMetaZFC.SetTheory

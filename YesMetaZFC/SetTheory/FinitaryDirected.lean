@@ -22,30 +22,30 @@ theoremₛ ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N} (hω : M.IsOmega �
       ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B := by
   apply hω.induction (fun n => ∀ s, M.IsSetFunctionFromTo I s n N →
     ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B)
-  · obtainₛ A, hA := ⟪n ∈ ω | ∀ s, s :[_] n ⟶ N → ∃ B ∈ D, s :[_] n ⟶ B⟫ using I
+  · letₛ A := ⟪n ∈ ω | ∀ s, s :[_] n ⟶ N → ∃ B ∈ D, s :[_] n ⟶ B⟫ using I
     exact ⟨A, hA⟩
   · intro z hz s hs
     obtain_dep ⟨B, hb⟩ := hne
     exact ⟨B, hb, hs.1, hs.2.1, fun i hi => (hz i hi).elim⟩
   · intro n hn ih m hm s hs
-    obtainₛ t, ht := ⟪s ↾ n⟫ using I
+    letₛ t := ⟪s ↾ n⟫ using I
     obtain_dep ⟨B, hb, hB⟩ := ih t (ht.isSetFunctionFromTo hs (fun i hi => (hm i).mpr (.inl hi)))
-    obtain_dep ⟨x, hxN, hnx⟩ := hs.2.2 n hm.predecessor_mem
+    chaseₛ [hs, hm.predecessor_mem] at n as ⟨x, hxN, hnx⟩
     obtain_dep ⟨C, hc, hxC⟩ := (union x).mp hxN
     obtain_dep ⟨E, he, hBE, hCE⟩ := directed B C hb hc
     refine ⟨E, he, hs.1, hs.2.1, fun i hi => ?_⟩
-    obtain_dep ⟨y, _, hiy⟩ := hs.2.2 i hi
+    chaseₛ [hs] at i as ⟨y, _, hiy⟩
     refine ⟨y, ?_, hiy⟩
     rcases (hm i).mp hi with hin | eq
-    · exact hBE y (hB.output_mem_of_pairMember ((ht.2 i y).mpr ⟨hin, hiy⟩))
+    · balance [hBE]
     · have eq := hZF.1.eq_of_same_members i n eq
-      exact (hs.1.2 n x y hnx (eq ▸ hiy)) ▸ hCE x hxC
+      chaseₛ
 
 /-- 此处仅使用有限参数截取，闭集族成员与其并都可以不可数。 -/
 theoremₛ ZF.fc_directed_union_l (hZF) {ω T K D N} (hω hne union directed)
     (closed : ∀ B, M.mem B D → Fc_closed_d I ω T K B) : Fc_closed_d I ω T K N := by
   rintro x ⟨n, s, t, p, hn, hs, ht, hp, hpx⟩
-  obtain_dep ⟨B, hb, hsB⟩ := fc_directed_fseq_l I hZF hω hne union directed n hn s hs
+  obtain_dep ⟨B, hb, hsB⟩ := fillₛ fc_directed_fseq_l via []
   exact (union x).mpr ⟨B, hb, closed B hb x ⟨n, s, t, p, hn, hsB, ht, hp, hpx⟩⟩
 
 /-- 固定 A 后，只从变化种子 B 取一条内部有限参数列来生成闭包。 -/
@@ -63,7 +63,7 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
       ∃ P L, M.IsRangeOf I P s ∧ Fc_seed_d I ω X T K A P L := by
     obtainₛ P, hp := ⟪ranₛ(s)⟫
     obtain_dep ⟨L, hl⟩ := fc_seed_exists_l I hZF hω hK hAX
-      (fun x hx => ((hp x).mp hx).elim (fun i hix => hBX x (hs.output_mem_of_pairMember hix)))
+      (fun x hx => ((hp x).mp hx).elim (fun i hix => hBX x (by chaseₛ)))
     exact ⟨P, L, hp, hl⟩
   letₛ D := ⟪L ∈ (𝒫(X) as P) | Fc_finite_seed_d(ω, X, T, K, A, B, L)⟫ using I with raw
   have spec L : M.mem L D ↔ Fc_finite_seed_d I ω X T K A B L := by
@@ -106,7 +106,7 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
   have below L (hl : Fc_finite_seed_d I ω X T K A B L) : M.MemberSubset L N := by
     obtain_dep ⟨n, s, P₁, _, hs, hp₁, hl⟩ := hl
     exact hl.2.2.2.2 N hN.1 (fun x hx => ((hp₁ x).mp hx).elim
-      (fun i hix => hN.2.1 x (hs.output_mem_of_pairMember hix))) hN.2.2.2.1
+      (fun i hix => hN.2.1 x (by chaseₛ))) hN.2.2.2.1
   intro x
   exact ⟨fun hx => ((union x).mp (hN.2.2.2.2 Y hAY hBY closed x hx)).imp
     (fun L hl => ⟨(spec L).mp hl.1, hl.2⟩), fun ⟨L, hl, hx⟩ => below L hl x hx⟩

@@ -43,7 +43,7 @@ private theoremₛ rp_positive_l {ω η P R W o one} (hw : M.IsOmega ω)
       (fun i hi => (ho i hi).elim) g (qval_name_l vτ) vx
     obtain_dep ⟨h,l,li,lf,lv,lg⟩ := later.stage.extension_l z p hw h₁ fa g
     obtain_dep ⟨a',va'⟩ := name_value_l (R := T) (z := D) (U := fun p => M.mem p D ∧ G p) ns
-    obtain_dep ⟨q,hq⟩ := h.inhabited
+    obtainₛ q from h.inhabited
     let OD := later.stage.order_l z
     obtain_dep ⟨j,jc,_,_⟩ := check_map_l OD z h hq
     have jg s := (gval_check_map_l OD z h hq j jc s (j s)).mpr rfl
@@ -52,7 +52,7 @@ private theoremₛ rp_positive_l {ω η P R W o one} (hw : M.IsOmega ω)
     have eq := qval_unique_l (lv a' σ va') vs
     let zD := preserves_zf_l OD z h
     let zP := preserves_zf_l (p.order_l z) z g
-    let ρ : Env _ 2 := ⟨Fin.cases a' (fun _ => j ω),fun _ => a'⟩
+    let ρ : Env _ 2 := envₛ[a', j ω]
     have fx' : Fn0_d (l (j ω)) (l (j ω)) (l a') := eq.symm ▸ fx
     have moved := (fn0_sat_l zP.1 (image_env_l l ρ) (.bound 1) (.bound 1) .newest).mpr fx'
     have fn' := (fn0_sat_l zD.1 ρ (.bound 1) (.bound 1) .newest).mp
@@ -74,7 +74,7 @@ theoremₛ cr_prefix_reals_l .. (hw)
       ∃ x, Rp_value_d z ω η P R G x ∧ f x = y := by
   let X := extension_l M z P R P G
   let Y := extension_l N z' (i P) (i R) (i P) K
-  have p' := p.ground_image_l z z' i ii ifull hw hiω fa
+  haveₛ p' := p.ground_image_l via []
   have fn := image_function_l (hEN := z'.1) (hPN := KP.exists_pair (ZF.modelsKP z')) i ii ifull fa
   have stageMove n (hn : M.mem n ω) (ne : n ≠ o) C S b (s : Fp_stage_d z ω η n C S b) (u : X.Domain) :
       let H := fun p => M.mem p C ∧ G p
@@ -92,7 +92,7 @@ theoremₛ cr_prefix_reals_l .. (hw)
     let L := fun p => N.mem p (i C) ∧ K p
     let E := extension_l M z C S C H
     let F := extension_l N z' (i C) (i S) (i C) L
-    have s' := s.ground_image_l z z' i ii ifull hw hiω fa hn
+    haveₛ s' := s.ground_image_l via []
     obtain_dep ⟨gE,_,_,_,_,_⟩ := s.stage.extension_l z p hw hn fa g
     obtain_dep ⟨gF,_,_,_,_,_⟩ := s'.stage.extension_l z' p' hiω ((image_member_l i ii ifull).mpr hn) fn k
     let OE := s.stage.order_l z
@@ -100,15 +100,15 @@ theoremₛ cr_prefix_reals_l .. (hw)
     let zE := preserves_zf_l OE z gE
     let zF := preserves_zf_l OF z' gF
     obtain_dep ⟨j,ji,jo,jf,jw,values⟩ := matchPrefix n C S b hn ne s
-    obtain_dep ⟨pE,hpE⟩ := gE.inhabited
-    obtain_dep ⟨pF,hpF⟩ := gF.inhabited
+    obtainₛ pE from gE.inhabited
+    obtainₛ pF from gF.inhabited
     obtain_dep ⟨jp,hp,_,_⟩ := check_map_l OE z gE hpE
     obtain_dep ⟨jq,hq,_,_⟩ := check_map_l OF z' gF hpF
     have jpg a := (gval_check_map_l OE z gE hpE jp hp a (jp a)).mpr rfl
     have jqg a := (gval_check_map_l OF z' gF hpF jq hq a (jq a)).mpr rfl
     have omega : j (jp ω) = jq (i ω) := (jw _ (jpg ω)).unique_l OF z' gF (jqg (i ω))
     have real a : Fn0_d (jp ω) (jp ω) a ↔ Fn0_d (jq (i ω)) (jq (i ω)) (j a) := by
-      let ρ : Env E 2 := ⟨Fin.cases a (fun _ => jp ω),fun _ => a⟩
+      let ρ := envₛ[a, jp ω]
       have left := fn0_sat_l zE.1 ρ (.bound 1) (.bound 1) .newest
       have right := fn0_sat_l zF.1 (image_env_l j ρ) (.bound 1) (.bound 1) .newest
       rw [← omega]
@@ -122,7 +122,7 @@ theoremₛ cr_prefix_reals_l .. (hw)
       obtain ⟨b,rfl⟩ := jo a
       have eq := (sg (i ω)).unique_l OF z' gF (jqg (i ω))
       obtain_dep ⟨σ,sa,su⟩ := (values b u).mpr ⟨τ,ta,tu⟩
-      exact_pack ⟨jp,jpg,σ,b,sa,su,(real b).mpr (eq ▸ ha)⟩
+      balance via []
   intro y
   obtain ⟨x,rfl⟩ := onto y
   constructor
@@ -133,13 +133,13 @@ theoremₛ cr_prefix_reals_l .. (hw)
       ((image_member_l i ii ifull).mpr h₁) (fun eq => ne (ii eq)) fn p' k real
     obtain ⟨n,hn,rfl⟩ := (ifull ω n').mp hn'
     obtain_dep ⟨C,S,b,stage⟩ := p.stage_l z hw hn fa
-    obtain_dep ⟨eC,eS,eb⟩ := (stage.ground_image_l z z' i ii ifull hw hiω fa hn).unique_l z' stage'
+    obtain_dep ⟨eC,eS,eb⟩ := (fillₛ stage.ground_image_l via []).unique_l z' stage'
     subst C' S' b'
     exact ⟨x,⟨n,C,S,b,hn,stage,(stageMove n hn (fun eq => ne' (congrArg i eq)) C S b stage x).mpr tail⟩,rfl⟩
   · rintro ⟨x',real,eq⟩
     have e : x' = x := fi eq
     subst x'
-    obtain_dep ⟨n,C,S,b,hn,ne',stage,tail⟩ := rp_positive_l z hw empty h₁ ne fa p g real
+    obtain_dep ⟨n,C,S,b,hn,ne',stage,tail⟩ := fillₛ rp_positive_l via []
     exact_pack ⟨i n,i C,i S,i b,(image_member_l i ii ifull).mpr hn,
       by balance [stage.ground_image_l] ,by balance [Iff.mp, stageMove]⟩
 
@@ -175,19 +175,18 @@ theoremₛ cr_small_common_l {ω η P R W o one κ Q T b}
   let ZE := preserves_zf_l O Z g
   let Y := ext E ZE (i P) (i R) (i P) K
   let OP := p.order_l Z
-  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
+  haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   obtain_dep ⟨A,B,joint,OA⟩ := product_order_l Z O OP
-  obtain_dep ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := joint.step_prefix_l Z hw fa O top p OA g hb i ii ifull checks k
-  obtain_dep ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fp_first_coherent_l zC hw ho empty h₁ succ fa row card size
-    O (g.proper b hb).1 top p joint OA gen
+  obtain_dep ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := fillₛ joint.step_prefix_l via []
+  obtain_dep ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fillₛ fp_first_coherent_l via [(g.proper b hb).1]
   have full a y : Y.mem y (f (j a)) ↔ ∃ x, (ext M Z P R P G).mem x a ∧ f (j x) = y := by
     obtain ⟨u,rfl⟩ := (fo.comp jo) y
     exact ((fm (j u) (j a)).symm.trans (jm u a).symm).trans
       ⟨fun r => ⟨u,r,rfl⟩,fun ⟨v,hv,eq⟩ => ((fi.comp ji) eq) ▸ hv⟩
   have coherent : Cr_prefix_images_d Z ZE i ω η P R o G K (f ∘ j) := by
     intro n C T v hn ne stage
-    obtain_dep ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := prefix₀ n C T v hn ne stage
-    obtain_dep ⟨l,lm,li,lo,lg,lv⟩ := prefix' n C T D V hn stage.stage ps OD
+    obtain_dep ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := fillₛ prefix₀ via []
+    obtain_dep ⟨l,lm,li,lo,lg,lv⟩ := fillₛ prefix' via [stage.stage]
     have inc := li.comp ei
     have onto := lo.comp eo
     refine_pack ⟨l ∘ e,inc,onto,?_,fun a h => (lg ω _).mp ((eg ω _).mp h),?_⟩

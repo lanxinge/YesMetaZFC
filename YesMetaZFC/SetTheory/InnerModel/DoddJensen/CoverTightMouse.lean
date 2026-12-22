@@ -54,7 +54,7 @@ theoremₛ Dj_lift_d.short_gap_l {v d} {r w}
     (sq : M.IsCartesianProduct I Q v.val v.val) (miss : Dj_missing_d k ω v.val Q A)
     (sa : M.MemberSubset S A) : ∃ s, Dj_short_d k ω w s ∧ ¬ M.mem s S := by
   obtain_dep ⟨x, cx, loc, out⟩ := miss
-  have xy := stage.2.2.2 x (dj_bounded_hered_l C hw wd cd vd sq cx loc)
+  have xy := stage.2.2.2 x (fillₛ dj_bounded_hered_l via [])
   have it := stage.2.2.1
   obtain_dep ⟨E, X, V, m, _, xx, ρ, p, suc, gen⟩ := loc.elim
     (it.ordinal_subset_mouse_l Z hw vd xy) (fun sub => it.relation_gen_l Z hw vd sq sub xy)
@@ -85,7 +85,7 @@ theoremₛ Dj_lift_d.tight_l {v d u}
   have g := h.toLr_map_d
   have im := dj_core_inner_l Z ω
   obtainₛ o, wo := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have ov : D.mem o v := Eq.mpr (congrArg (fun z => M.mem z v.val) eq) wv
   have inf : D.IsInfiniteCardinal J o v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive o ov)⟩
   have ld := (KP.kp_limit_image_l l k Subtype.val im.inj im.full).mp
@@ -101,7 +101,7 @@ theoremₛ Dj_lift_d.tight_l {v d u}
   obtain_dep ⟨r, or', next⟩ := KP.ordinal_successor_l k (le.1.mem ve)
   obtain_dep ⟨w, ow, step⟩ := KP.ordinal_successor_l k or'
   have we := oc_succ_in_lim_l k le (oc_succ_in_lim_l k le ve next) step
-  have sa := h.pool_l C hw (lim.1.transitive _ vt _ wv) ut ct basis sp
+  haveₛ sa := h.pool_l via [lim.1.transitive _ vt _ wv]
   have gap := h.short_gap_l C hw wd cd (v := v) vd stage next step sq miss sa
   obtain_dep ⟨s, first⟩ := span.front.first_l C hw ow (le.1.transitive w we) gap
   obtain_dep ⟨low, E, X, V, tag, m, ve', lt, high⟩ := h.first_bounds_l C hw wv vt cv nd fix basis sp
@@ -112,7 +112,7 @@ theoremₛ Dj_lift_d.tight_l {v d u}
     exact ⟨β, eb, first.lower_regular_l Z hw g mem lim basis ((g.mem_l Z hw eb h.image).mp ee) sp eb tag m⟩
   have ke : M.MemberSubset κ E := by
     rcases KP.ordinal_trichotomy_l k h.limit.1 st.ordinal with eq | hk | ek
-    · exact eq ▸ fun _ p => p
+    · balance [eq]
     · exact st.ordinal.transitive _ hk
     obtain_dep ⟨β, eb, reg⟩ := regular (le.1.transitive κ h.above E ek)
     have eq := g.unique_l eb (h.fixed E ek)

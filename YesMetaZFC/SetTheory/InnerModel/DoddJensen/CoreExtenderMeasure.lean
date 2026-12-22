@@ -36,10 +36,10 @@ theoremₛ Dj_long_d.link_entry_l {R T}
     (xy : Dj_link_d k ω κ j α β x y) (ab : Dj_link_d k ω κ j α β A H)
     (rt : Dj_link_d k ω κ j α β R T) : Rd_entry_d x A R ↔ Rd_entry_d y H T := by
   let φ := rd_entry0_m (.newest : Term 3) (.bound 1) (.bound 2)
-  let ρ (i a f : M.Domain) : Env M 3 := ⟨Fin.cases i (Fin.cases a (fun _ => f)),fun _ => i⟩
+  let ρ (i a f : M.Domain) := envₛ[i, a, f]
   have read i a f : Formula.satisfies (ρ i a f) φ ↔ Rd_entry_d i a f := rd_entry0_sat_l Z.1 ..
-  have law := s.link_delta_l C hw t sub (φ := φ) (rd_entry0_delta_l ..) (by simp -implicitDefEqProofs [φ])
-    (ρ x A R) (ρ y H T) (Fin.cases xy (Fin.cases ab (fun _ => rt)))
+  have law := s.link_delta_l C hw t sub (φ := φ) (rd_entry0_delta_l ..) (by closedₛ)
+    (ρ x A R) (ρ y H T) (by rowₛ)
   exact (read x A R).symm.trans (law.trans (read y H T))
 
 variable (top : Dj_closed_support_d k ω κ X θ Y j θ)
@@ -48,7 +48,7 @@ include top
 theoremₛ dj_stable_columns_l {R} (cr : Dj_core_d k ω R) :
     ∃ T, Dj_core_d k ω T ∧ ∀ i, M.mem i θ →
       ∃ D, Oc_club_d θ D ∧ ∀ b, M.mem b D → (Rd_entry_d i b R ↔ Rd_entry_d i θ T) := by
-  obtain_dep ⟨a,ah,fix⟩ := dj_stable_set_l C hw wt reg club row cr
+  obtain_dep ⟨a,ah,fix⟩ := fillₛ dj_stable_set_l via []
   have s := (row a ah).toDj_long_d
   have at' := reg.isCardinal.1.transitive a (club.1.1 a ah)
   obtain_dep ⟨T,rt⟩ := s.link_total_l C hw top.toDj_long_d at' cr
@@ -75,7 +75,7 @@ theoremₛ dj_stable_amen_l {U} (u : Oc_slice_d θ θ U) : Dj_amen_d k ω θ U :
   rintro T ⟨ct,f,cf,inj⟩
   obtainₛ Q, sq := ⟪θ ×ₖ θ⟫
   obtain_dep ⟨R,cr,_,read⟩ := dj_matrix_l Z hw reg.isCardinal.1 sq ct cf inj
-  obtain_dep ⟨S,cs,cols⟩ := dj_stable_columns_l C hw wt reg club row top cr
+  obtain_dep ⟨S,cs,cols⟩ := fillₛ dj_stable_columns_l via [row, cr]
   refine dj_column_cut_l Z hw reg.isCardinal.1 ct cf cs (fn0_of_function_l k inj.1)
     (fun x xu => ((u x).mp xu).1) (fun x i xi xt => ?_)
   obtain_dep ⟨D,cd,test⟩ := cols i (inj.1.output_mem_of_pairMember xi)
@@ -86,7 +86,7 @@ theoremₛ dj_stable_amen_l {U} (u : Oc_slice_d θ θ U) : Dj_amen_d k ω θ U :
     obtain_dep ⟨B,cb,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
     obtain_dep ⟨b,bb,_⟩ := cb.2 ω wt
     obtain ⟨bd,be⟩ := (both b).mp bb
-    exact (same b bd).mp (all b (cb.1.1 b bb) be)
+    balance [cb.1.1]
   · exact fun h => (u x).mpr ⟨xt,D,cd,fun b _ bd => (same b bd).mpr h⟩
 
 omit club row top in
@@ -94,13 +94,13 @@ omit club row top in
 theoremₛ Dj_region_map_d.measurable_l (r : Dj_region_map_d k ω κ X θ Y j)
     (mt : M.mem μ θ) (size : M.CardinalLessOrEqual I X μ) (wf : Dj_long_wf_d k ω κ j θ) :
     Im_measurable_d Z := by
-  obtain_dep ⟨top,H,club,row⟩ := r.club_l C hw wt reg mt size wf
+  obtain_dep ⟨top,H,club,row⟩ := fillₛ r.club_l via []
   obtain_dep ⟨U,u⟩ := oc_slice_exists_l Z θ θ
-  have amen := dj_stable_amen_l C hw wt reg club row top u
+  haveₛ amen := dj_stable_amen_l via []
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨B,cb,_,split⟩ := dj_slice_split_l C hw wt reg (oc_stationary_self_l reg.isLimitOrdinal) u no amen
-  obtain_dep ⟨D,cd,constant⟩ := dj_stable_club_l C hw wt reg club row cb
+  obtain_dep ⟨B,cb,_,split⟩ := fillₛ dj_slice_split_l via [oc_stationary_self_l reg.isLimitOrdinal]
+  obtain_dep ⟨D,cd,constant⟩ := fillₛ dj_stable_club_l via []
   obtain ⟨⟨x,_,xd,xb⟩,y,_,yd,yb⟩ := split D cd
   exact constant.elim (fun yes => yb (yes y yd)) (fun neg => neg x xd xb)
 

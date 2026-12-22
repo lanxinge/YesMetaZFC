@@ -38,11 +38,11 @@ theoremₛ Spred_s1map_d.mc_row_l (aa : Rd_entry_d a a' j) (pp : Rd_entry_d p p'
   have pair : ∀ i, Rd_entry_d (η.bound i).val (ξ.bound i).val j := by rowₛ
   exact (read oa lx sx cx η).symm.trans ((emb.source φ hc pr η ξ pair).trans (read ob ly sy cy ξ))
 
-theoremₛ Spred_s1map_d.mc_preimage_l (aa : Rd_entry_d a a' j) (pp : Rd_entry_d p p' j)
+theoremₛ Spred_s1map_d.mc_preimage_l (aa pp)
     (tt : Rd_entry_d T T' j) (tab : Ra_mc_d k ω e Y a' p' T') : Ra_mc_d k ω c X a p T := by
   have tr := ja_value_trans_l K lx
-  have ax := emb.inject.1.input_mem_of_pairMember aa
-  have tx := emb.inject.1.input_mem_of_pairMember tt
+  chaseₛ as ax : M.mem a X
+  chaseₛ as tx : M.mem T X
   have read z (zx : M.mem z X) : M.mem z T ↔ Ra_mc_row_d k ω c X a p z := by
     obtain_dep ⟨v,_,zv⟩ := emb.inject.1.2.2 z zx
     exact ((emb.s0_l I).mem_l k sx sy zv tt).trans ((tab v).trans

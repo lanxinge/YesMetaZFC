@@ -14,7 +14,7 @@ include hZF
 theoremₛ bounded_cardinal_l {κ X} (hκ : M.IsOrdinal κ) (bound : M.CardinalLessOrEqual I X κ) :
     ∃ μ F, M.IsCardinal I μ ∧ M.IsSetBijectionFromTo I F μ X := by
   obtain_dep ⟨δ,hδ,κδ⟩ := exists_cardinalAbove hZF I hκ
-  balance via [small_enumeration_l I hZF hδ κδ bound]
+  balance via [(fillₛ small_enumeration_l via [])]
 
 theoremₛ bounded_compare_l {κ X Y} (hκ)
     (hx : M.CardinalLessOrEqual I X κ) (hy : M.CardinalLessOrEqual I Y κ) :
@@ -24,7 +24,7 @@ theoremₛ bounded_compare_l {κ X Y} (hκ)
   have transport {μ ν X Y F G} (fx : M.IsSetBijectionFromTo I F μ X) (gy : M.IsSetBijectionFromTo I G ν Y)
       (sub : M.MemberSubset μ ν) : M.CardinalLessOrEqual I X Y := by
     obtain ⟨J,j⟩ := exists_inverseBijection hZF I fx
-    obtainₛ K, k := ⟪μ ↪ ν⟫ using I via sub
+    obtainₛ K, k := ⟪μ ↪ ν⟫ using I
     balance [exists_compositionInjection, gy.1] via [exists_compositionInjection hZF I j.1 k]
   rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1 hν.1 with same | μν | νμ
   · exact Or.inl (transport fx gy ((same ▸ fun _ h => h)))
@@ -52,15 +52,15 @@ theoremₛ cardinal_succ_bound_l {ℓ ν i}
     M.CardinalLessOrEqual I i ℓ := by
   obtain ⟨ρ,g,ρν,rc,gb⟩ := ZF.small_enumeration_l I hZF s.1 hi
     (ZF.exists_inclusionInjection hZF I (fun _ => id))
-  obtainₛ F, Fb := ⟪invₛ(g)⟫ via gb
+  obtainₛ F, Fb := ⟪invₛ(g)⟫
   have sub : M.MemberSubset ρ ℓ := by
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) rc.1 (s.1.1.mem s.2.1) with e | lt | gt
-    · exact e ▸ fun _ => id
+    · balance [e]
     · exact (s.1.1.mem s.2.1).transitive ρ lt
     · exact ((s.2.2 ρ rc gt).elim
         (fun e => KP.mem_irrefl_d (ZF.modelsKP hZF) ν (e.symm ▸ ρν))
         (fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) ν (s.1.1.transitive ρ ρν ν h))).elim
-  obtainₛ J, Jf := ⟪ρ ↪ ℓ⟫ using I via sub
+  obtainₛ J, Jf := ⟪ρ ↪ ℓ⟫ using I
   balance [ZF.exists_compositionInjection, Fb.1]
 
 theoremₛ cardinal_succ_mem_l {ℓ ν x}

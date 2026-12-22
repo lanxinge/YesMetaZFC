@@ -61,9 +61,8 @@ theoremₛ Cl_row_core_d.parameter_l {ω Ω z δ a E F N J X i Y L}
   obtain_dep ⟨hist,_,tip,tr,src,j,κ,aImg,_,_⟩ := cl_limit_record_read_l Z hw P root record
   haveₛ em := hist.diagram.elementary via [hist.first, P.src.1, src.1]
   have move := smap_delta_l I Z hw P.transitive tr P.src src em (n := 2)
-    (Formula.subset (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) (.atom ..)
-    ⟨fun i => [P.a.val,P.k.val].get i,fun _ => a⟩ ⟨fun i => [a,δ].get i,fun _ => a⟩
-    (Fin.cases aImg (Fin.cases κ fun i => i.elim0))
+    (Formula.subset (.bound 0) (.bound 1)) (by closedₛ) (.atom ..)
+    ⟨fun i => [P.a.val,P.k.val].get i,fun _ => a⟩ ⟨fun i => [a,δ].get i,fun _ => a⟩ (by rowₛ)
   simp only [Formula.satisfies_subset_iff] at move
   exact ⟨y ▸ em.1.1.output_mem_of_pairMember aImg,move.mp (cl_condition_parameter_subset_l Z P)⟩
 
@@ -92,7 +91,7 @@ theoremₛ Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E}
     (ef : M.IsSetFunction I E) :
     ∃ C, Cl_limit_cones_d K ω α Qs Gs C := by
   let φ : BinarySchema 4 := {
-    code := closedₛ cl_cone_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ set! (r i ω α v w) ⟪⌜cl_cone_column_m⌝ₚ(ω, α, v, w, i, r)⟫ }
   let ρ : Env M 4 := ⟨fun i => [ω,α,Qs,Gs].get i,fun _ => ω⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G, ∃ v : Fin 4 → M.Domain, Rd_entry_d i Q Qs ∧ Rd_entry_d i G Gs ∧
       Rt_tuple_d v r ∧ M.TransitiveSet (v 1) ∧ Smem_d I (v 0) (v 1) (v 2) ∧
@@ -123,7 +122,7 @@ theoremₛ Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E}
     obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
     exact ⟨r,(sat i r).mpr ⟨Q,G,v,iq,ig,tag,iso.transitive,src,cone⟩⟩)
   refine ⟨C,⟨fn.1,fn.2.1,fun i r Q G ir iq ig => ?_⟩⟩
-  chaseₛ [h]
+  balance via [h]
 
 /-- 任意两列的传递极限腿在同一旧阶段上相容，并保留旧载体的成员关系。 -/
 theoremₛ Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' G' c X R F d Y S F'}
@@ -141,20 +140,20 @@ theoremₛ Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' 
       Smem_d I c X R ∧ Smem_d I d Y S ∧ M.TransitiveSet X ∧ M.TransitiveSet Y ∧
         M.mem X Y ∧ M.MemberSubset X Y := by
     obtain_dep ⟨δ,a,F,N,J,W,table,_,_,stage⟩ := h.stage t (((h.diagram i Q G iq ig).model_domain t).mpr ⟨c,tc⟩)
-    obtain_dep ⟨U,ix,iu,tx,sx,_,_⟩ := h.stage_row_l CM table stage iq tc mc
-    obtain_dep ⟨V,ly,lv,ty,sy,_,_⟩ := h.stage_row_l CM table stage lq td md
+    obtain_dep ⟨U,ix,iu,tx,sx,_,_⟩ := fillₛ h.stage_row_l via [iq]
+    obtain_dep ⟨V,ly,lv,ty,sy,_,_⟩ := fillₛ h.stage_row_l via [lq]
     exact_pack ⟨sx,sy,tx,ty,(table.link il ix iu ly lv).1,table.nested_l CM il ix ly⟩
   have sd := h.diagram i Q G iq ig
-  have ld := h.diagram l Q' G' lq lg
+  haveₛ ld := h.diagram .. lq lg
   obtain_dep ⟨A,B,pair,mark,idGraph⟩ := cl_limit_pair_rows_l CM hw sd ld
     (fun t c X R d Y S tc td mc md => by
-      chaseₛ)
+      balance via [])
     (h.common i l Q G Q' G' iq ig lq lg) (fun t s j c X R d Y S => h.carrier i Q t s j c X R d Y S iq)
   obtain_dep ⟨xy,images,agree⟩ := cl_transitive_pair_limit_l Z hw ne sd ld
     (cl_linear_branch_l Z.1 sd.order lin) pair mark idGraph
     (fun t c X R d Y S tc td mc md => by
-      chaseₛ) sc lc sx sy tx ty
-  exact ⟨xy,fun t b V S f tb sm tf => images t V f (mark t b V S tb sm) tf,agree⟩
+      balance via []) sc lc sx sy tx ty
+  balance via []
 
 /-- 每列传递极限内的临界点由同一张旧高度图确定。 -/
 theoremₛ Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R P}
@@ -163,7 +162,7 @@ theoremₛ Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R 
     ∃ β, M.IsOrdinal β ∧ (∀ x, M.mem x β ↔ ∃ t k, Rd_entry_d t k H ∧ M.mem x k) ∧
       (∀ t k f, Rd_entry_d t k H → Rd_entry_d t f P → Rd_entry_d k β f) ∧
       ∀ t k f x, Rd_entry_d t k H → Rd_entry_d t f P → M.mem x k → Rd_entry_d x x f := by
-  have d := h.diagram i Q G iq ig
+  haveₛ d := h.diagram via []
   refine cl_transitive_limit_height_l Z hw ne d lin ?_ cone dom ?_
     (fun t s g k p => h.move i G t s g k p ig) (fun t s g k => h.fix i G t s g k ig) sm tr
   · intro t b tb
@@ -171,10 +170,10 @@ theoremₛ Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R 
     obtain_dep ⟨b',Y,S,_,tb',src⟩ := stage i Q iq
     have eq := d.model_function.2 t b' b tb' tb
     subst b'
-    balance via [h.stage_row_l CM table stage iq tb src.1]
+    balance via [(fillₛ h.stage_row_l via [src.1])]
   · intro t k b Y S tk tb src
     obtain_dep ⟨δ,a,F,N,J,W,table,tδ,_,stage⟩ := h.stage t ((dom t).mpr ⟨k,tk⟩)
-    obtain_dep ⟨_,_,_,_,_,ord,bY⟩ := h.stage_row_l CM table stage iq tb src.1
-    exact hh.2 t δ k tδ tk ▸ ⟨ord,bY⟩
+    obtain_dep ⟨_,_,_,_,_,ord,bY⟩ := fillₛ h.stage_row_l via [src.1]
+    balance [hh.2]
 
 end YesMetaZFC.SetTheory.Pmax

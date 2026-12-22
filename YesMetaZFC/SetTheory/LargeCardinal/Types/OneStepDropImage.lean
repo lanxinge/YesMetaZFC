@@ -25,9 +25,9 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
     (hA : V_d I η A) (model : Smem_d I c₀ A R₀) (type : Tt_realized_d I ω c₀ A R₀ n r δ U D u)
     (hτ : M.IsLimitOrdinal τ) (hmm : M.mem m ω) (hχ : M.mem χ δ)
     (step : Ee_one_step_d hZF ω κ δ n u τ m w b σ z) :
-    ∃ X K R L F c d Y S j κ' U' D' u', V_d I δ X ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R ∧
+    ∃ X K R L F c d Y S j κ' U' D' u', V_d I δ X ∧ Ep_source_d I ω κ K X R ∧
       M.mem L δ ∧ M.mem κ L ∧ M.mem τ L ∧ M.mem χ L ∧ It_local_d I ω X R κ L F ∧ Sc_inaccessible_d ω X L ∧
-      Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F ∧ Smem_d I c X R ∧ Smem_d I d Y S ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j ∧
+      Ex_strength_d I ω κ L X F ∧ Smem_d I c X R ∧ Smem_d I d Y S ∧ It_ultra_d I ω κ L F c d j ∧
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω n U' D' ∧
       Ts_subtype_d ω n κ' τ m U' w b σ z u' := by
@@ -37,15 +37,15 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
   have hY := ultra.transitive_l hZF my.1
   have theory := source.theory.map_l I hZF hω mx.1 my.1 hj
   have hκδ := hδ.1.transitive L hLδ κ hκL
-  have hUX := tt_constants_rank_l hZF hX hδ hκδ language.rank language.constants
-  have hDX := language.pool.rank_mem_l (ZF.modelsKP hZF) hω hX hδ source.omega_mem prog.finite hUX
-  obtain_dep ⟨κ', _, hκj⟩ := hj.1.1.2.2 κ source.cardinal_mem
-  obtain_dep ⟨U', _, hU⟩ := hj.1.1.2.2 U hUX
-  obtain_dep ⟨D', _, hD⟩ := hj.1.1.2.2 D hDX
+  haveₛ hUX := tt_constants_rank_l via [language.rank, language.constants]
+  haveₛ hDX := language.pool.rank_mem_l via [hω, hX, hδ, source.omega_mem, prog.finite, hUX]
+  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨κ', _, hκj⟩
+  chaseₛ [hj.1] at U as ⟨U', _, hU⟩
+  chaseₛ [hj.1] at D as ⟨D', _, hD⟩
   have κlimit := (hj.limit_l hZF hω source.transitive hY mx my hκj).mp language.limit
   have hκU := (hj.member_l I hZF hω mx my hκj hU).mp ((language.constants κ).mpr (Or.inr rfl))
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-  have ord := loc.ordinals_l (ZF.modelsKP hZF) source.transitive source.code
+  haveₛ ord := loc.ordinals_l .. source.transitive source.code
   have bound := ultra.support_l hZF source family (loc.coherent_l hZF (source.read_source_l hZF) source.code) (loc.atoms_l hZF (source.read_source_l hZF) source.code)
     (loc.normal_l hZF (source.read_source_l hZF) source.code) ord.1 ord.2 mx my hκj
   have critical := ultra.critical_l hZF source family source (fun _ _ _ _ _ _ => Iff.rfl) loc hκL mx my hκj
@@ -148,7 +148,7 @@ theoremₛ tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain
   simp only [Formula.satisfies_imp_iff, tc_seed0_m, tc_result0_m, tc_seed_fields_sat_l hZFC,
     tc_result_fields_sat_l hZF, Tc_seed_fields_d, Tc_result_fields_d, Tc_image_d]
   rintro ⟨hω, prog, language, hτ, hτδ, rank, constants, elastic, exceeds, hχ⟩
-  have step := ee_one_step_l hZFC hω prog language hτ hτδ rank constants elastic exceeds
+  haveₛ step := ee_one_step_l via []
   obtain_dep ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds
   obtain_dep ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hA
     ((language.inaccessible c₀ A R₀ r (p 2) (p 7) model type).mp elastic.2.1)
@@ -195,18 +195,18 @@ theoremₛ Ee_one_step_d.dcp_image_l
   subst v₀
   obtain_dep ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',v',hX,source,hLδ,hκL,hτL,hχL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hD,hv,pool,subtype⟩ :=
-    step.image_l hZF hw hδ prog language rank model pretype hτ hm hχ
+    (fillₛ step.image_l via [])
   have hj := ultra.elementary_l hZF mx.1 my.1
   have yt := ultra.transitive_l hZF my.1
   have theory := source.theory.map_l I hZF hw mx.1 my.1 hj
-  have hUX := hj.1.1.input_mem_of_pairMember hU
-  have hPX := type.pool.rank_mem_l (ZF.modelsKP hZF) hw hX hδ source.omega_mem type.finite hUX
+  chaseₛ as hUX : M.mem U X
+  haveₛ hPX := type.pool.rank_mem_l via [hw, hX, hδ, source.omega_mem, type.finite, hUX]
   have huX := v_subset_mem_l I hX hPX (fun x hx => ((type.truth x).mp hx).1)
-  obtain_dep ⟨u',_,hu⟩ := hj.1.1.2.2 u huX
+  chaseₛ [hj.1] at u as ⟨u',_,hu⟩
   have fixed := hj.natural_l hZF hw source.transitive yt mx my source.omega_mem
   have drop' := (hj.type_dcp_l hZF hw source.transitive yt mx my
     (source.algebra_l (ZF.modelsKP hZF)).pair (theory.algebra_l _ (ZF.modelsKP hZF) yt my).pair
     (fixed q prog.finite) (fixed n type.finite) hD hu hv).mp drop
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

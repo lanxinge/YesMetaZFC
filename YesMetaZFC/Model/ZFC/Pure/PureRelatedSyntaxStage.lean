@@ -37,7 +37,7 @@ noncomputable def relationCovered : RelationSymbol → Bool
 theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureStructureStage.functional (ℳ := ℳ) hℳ
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ where
+noncomputable defₛ expansion (hℳ) : Expansion interpretation ℳ where
   function symbol args := match symbol,args with
     | .relatedNonlogicalSymbolSet,.nil => (E hℳ).function .omega .nil
     | symbol,args => (E hℳ).function symbol args
@@ -89,21 +89,21 @@ theoremₛ condition_satisfaction (hℳ) (kind : Kind) (symbols depth length cod
   cases kind <;> apply_rfl
 
 theoremₛ term_definition (hℳ symbols depth code) :
-    (FormalSystem.related_term_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (FormalSystem.related_term_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   refine ((equation hℳ .term symbols depth (zero hℳ) code).trans
     (condition_satisfaction hℳ .term symbols depth (zero hℳ) code).symm).trans ?_
   exact and_iff_right (zero_eq hℳ).symm
 
 theoremₛ term_list_definition (hℳ symbols depth length code) :
-    (FormalSystem.related_term_list_code_at_definition_instance (.fvar .here) (.fvar (.there .here))
-      (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))).satisfies
+    (FormalSystem.related_term_list_code_at_definition_instance vₘ[.here] vₘ[.there .here]
+      vₘ[.there (.there .here)] vₘ[.there (.there (.there .here))]).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons length (.cons code .nil)))) : Env (expansion hℳ).model [] [s,s,s,s]) := by
   exact (equation hℳ .termList symbols depth length code).trans
     (condition_satisfaction hℳ .termList symbols depth length code).symm
 
 theoremₛ formula_definition (hℳ symbols depth code) :
-    (FormalSystem.related_formula_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
+    (FormalSystem.related_formula_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   refine ((equation hℳ .formula symbols depth (zero hℳ) code).trans
     (condition_satisfaction hℳ .formula symbols depth (zero hℳ) code).symm).trans ?_

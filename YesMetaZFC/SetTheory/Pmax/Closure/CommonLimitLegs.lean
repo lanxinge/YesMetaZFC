@@ -40,7 +40,7 @@ theoremₛ cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {Ω α C B} (sub : M.MemberSubset α Ω) (uniform : Sc_uniform_schema_d M Ω)
     (tr : M.TransitiveSet B) (into : M.mem C B) :
     ∃ D, Cl_limit_legs_d kp α C D := by
-  let φ : BinarySchema 1 := {code := closedₛ cl_limit_leg_code_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (j t C) ⟪⌜cl_limit_leg_code_m⌝ₚ(C, t, j)⟫}
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
   have sat t j : φ.denote ρ t j ↔ Cl_limit_leg_code_d C t j := readₛ cl_limit_leg_code_sat_l kp.1 ..
   obtain_dep ⟨D,_,out,read⟩ := uniform φ ρ α sub (fun t _ => by
@@ -61,7 +61,7 @@ theoremₛ cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
         obtain_dep ⟨p,pxy,pf⟩ := xy
         exact ⟨p,pxy,(cut p).mpr ⟨tr f fB p pf,⟨x,y,pxy,i,r,f,v,⟨q,qr,qC⟩,tag,tf,⟨p,pxy,pf⟩⟩⟩⟩
     · obtain_dep ⟨x,y,tag,_⟩ := ((cut q).mp qj).2
-      exact ⟨x,y,tag⟩)
+      balance via [])
   have fn := fn0_function_l kp out
   exact ⟨D,⟨fn.1,fn.2.1,fun t j tj => (sat t j).mp (read t j tj)⟩⟩
 
@@ -111,7 +111,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
         It_comp_d g k j) ∧
       (∀ y, M.mem y X' ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j) := by
   obtain_dep ⟨β,a',F',N',J',X',new,small',last,sup,params,cones⟩ :=
-    h.limit_rows_l CM wf hw zero hΩ lim lin hh dom small strict ef table
+    (fillₛ h.limit_rows_l via [])
   obtain_dep ⟨cf,cd,_⟩ := table
   obtain_dep ⟨_,dd,read⟩ := legs
   have ne := lim.2.1
@@ -122,7 +122,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
     obtain_dep ⟨_,_,_,row,_⟩ := new.theory i Y U iy iu
     exact row.limit
   have βstrict t k (tk : Rd_entry_d t k H) : M.mem k β := by
-    chaseₛ [lim.2]
+    balance via [lim.2]
   have cover y : M.mem y X' ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j := by
     constructor
     · intro yy
@@ -132,7 +132,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
       obtain_dep ⟨v,tag,_,_,cone,_⟩ := cones i r Q G B ir iq ig ib
       obtain_dep ⟨t,f,x,tf,xy⟩ := cone.cover y yB
-      chaseₛ [dd, cone.domain]
+      balance via [dd, cone.domain]
     · rintro ⟨t,j,x,tj,xy⟩
       obtain_dep ⟨i,r,f,v,ir,tag,tf,xf⟩ := ((read t j tj).1 x y).mp xy
       have iw := (cd i).mpr ⟨r,ir⟩
@@ -144,7 +144,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       subst w
       obtain_dep ⟨c,Y,R,tc,sm⟩ := (h.diagram i Q G iq ig).model_l Z ((dd t).mpr ⟨j,tj⟩)
       exact (new.union y).mpr ⟨i,iw,B,ib,
-        (cone.elementary t f c Y R tf tc sm).1.1.output_mem_of_pairMember xf⟩
+        (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember xf⟩
   have comp t s g j k X Y (tj : Rd_entry_d t j D) (sk : Rd_entry_d s k D) (ts : Rd_entry_d t s T)
       (tg : It_map_d L t s g) (gf : M.IsSetFunctionFromTo I g X Y) (jf : M.IsSetFunctionFromTo I j X X')
       (kf : M.IsSetFunctionFromTo I k Y X') : It_comp_d g k j := by
@@ -166,12 +166,12 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       obtain_dep ⟨q,hq,qg⟩ := tg'
       have gg := lf.2 p g' g (kpair_unique_l M Z.1 hq hp ▸ qg) pg
       obtain_dep ⟨c,A,R,tc,mc⟩ := d.model_l Z ((d.order.bound t s ts).1)
-      exact ⟨y,gg ▸ ((agree c A R c A R tc tc mc mc).1 x y).mp xy |>.2,
+      exact ⟨y,gg ▸ ((fillₛ agree via []).1 x y).mp xy |>.2,
         ((read s k sk).1 y z).mpr ⟨i,r,b,v,ir,tag,sb,yz⟩⟩
     refine ⟨(read t j tj).2,fun x z => ⟨fwd x z,?_⟩⟩
     rintro ⟨y,xy,yz⟩
-    obtain_dep ⟨b,_,xb⟩ := jf.2.2 x (gf.input_mem_of_pairMember xy)
-    chaseₛ [gf.1, kf.1]
+    chaseₛ [jf, (gf.input_mem_of_pairMember xy)] at x as ⟨b,_,xb⟩
+    balance via [gf.1, kf.1]
   refine_pack ⟨β,a',F',N',J',X',new,βlim,small',last,sup,βstrict,params,cones,?_,comp,cover⟩
   intro t j tj δ a F N J X old tδ ta stage
   have ht := (dd t).mpr ⟨j,tj⟩
@@ -183,16 +183,16 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
   obtain_dep ⟨r,ir⟩ := Classical.axiomOfChoice (fun i : A => (cd i.val).mp i.property)
   obtain_dep ⟨B,ib⟩ := Classical.axiomOfChoice (fun i : A => (new.models.2 i.val).mp i.property)
   obtain_dep ⟨v,cv⟩ := Classical.axiomOfChoice (fun i : A => cones i.val (r i) (Q i) (G i) (B i) (ir i) (iq i) (ig i) (ib i))
-  obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice (fun i : A => ((cv i).2.2.2.1.domain t).mp ht)
+  obtainₛ f from Classical.axiomOfChoice (fun i : A => ((cv i).2.2.2.1.domain t).mp ht)
   have stageInfo (i : A) : ∃ u : Fin 3 → M.Domain, Rd_entry_d i.val (u 1) N ∧
       Rd_entry_d t (u 0) (Q i) ∧ Smem_d I (u 0) (u 1) (u 2) := by
-    obtain_dep ⟨c,Y,R,iy,tc,src⟩ := stage i.val (Q i) (iq i)
+    obtain_dep ⟨c,Y,R,iy,tc,src⟩ := fillₛ stage .. (iq i)
     exact ⟨fun k => [c,Y,R].get k,iy,tc,src⟩
-  obtain_dep ⟨u,hu⟩ := Classical.axiomOfChoice stageInfo
+  obtainₛ u from Classical.axiomOfChoice stageInfo
   have em (i : A) := (cv i).2.2.2.1.elementary t (f i) (u i 0) (u i 1) (u i 2) (hf i) (hu i).2.1 (hu i).2.2.1
   have tr (i : A) : M.TransitiveSet (B i) := fun x hx y yx => by
     obtain_dep ⟨U,iU⟩ := (new.ideals.2 i.val).mp i.property
-    obtain_dep ⟨_,_,_,work,_⟩ := new.theory i.val (B i) U (ib i) iU
+    obtain_dep ⟨_,_,_,work,_⟩ := fillₛ new.theory .. (ib i) iU
     balance [work.transitive]
   have compare (i l : A) (il : M.mem i.val l.val) := h.compare_l CM hw ne lin il (iq i) (ig i) (iq l) (ig l)
     (cv i).2.2.2.1 (cv l).2.2.2.1 (cv i).2.2.1 (cv l).2.2.1 (tr i) (tr l)
@@ -213,8 +213,8 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
     rcases (hw.isOrdinal K).wellOrder.linear.compare i.val i.property l.val l.property with eq | lt | gt
     · have e : i = l := Subtype.ext (Z.1.eq_of_same_members i.val l.val eq)
       exact ⟨l,e ▸ xy,ab⟩
-    · exact ⟨l,same i l lt xy,ab⟩
-    · exact ⟨i,xy,same l i gt ab⟩
+    · balance via []
+    · balance via []
   have funj : M.IsSetFunction I j := ⟨(read t j tj).2,fun x y b xy xb => by
     obtain_dep ⟨i,h⟩ := (vals x y).mp xy
     obtain_dep ⟨l,k⟩ := (vals x b).mp xb
@@ -226,13 +226,13 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       obtain_dep ⟨i,iw,Y,iy,xy⟩ := (old.union x).mp xx
       let k : A := ⟨i,iw⟩
       have e := old.models.1.2 i Y (u k 1) iy (hu k).1
-      obtain_dep ⟨y,_,edge⟩ := (em k).1.1.2.2 x (e ▸ xy)
-      exact ⟨y,(vals x y).mpr ⟨k,edge⟩⟩
+      chaseₛ [(em k).1] at x as ⟨y,_,edge⟩
+      balance via []
     · rintro ⟨y,xy⟩
       obtain_dep ⟨i,edge⟩ := (vals x y).mp xy
       exact (old.union x).mpr ⟨i.val,i.property,u i 1,(hu i).1,(em i).1.1.input_mem_of_pairMember edge⟩
   have fn : M.IsSetFunctionFromTo I j X X' := ⟨funj,domain,fun x hx => by
-    chaseₛ⟩
+    balance via []⟩
   have inj : M.IsSetInjectionFromTo I j X X' := ⟨fn,fun x y z xz yz => by
     obtain_dep ⟨i,h⟩ := (vals x z).mp xz
     obtain_dep ⟨l,k⟩ := (vals y z).mp yz
@@ -290,7 +290,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
   have restriction x y : Rd_entry_d x y (f k) ↔ M.mem x (u k 1) ∧ Rd_entry_d x y j := by
     refine ⟨fun edge => ⟨(em k).1.1.input_mem_of_pairMember edge,(vals x y).mpr ⟨k,edge⟩⟩,?_⟩
     rintro ⟨xx,xy⟩
-    obtain_dep ⟨b,_,xb⟩ := (em k).1.1.2.2 x xx
+    chaseₛ [(em k).1] at x as ⟨b,_,xb⟩
     exact funj.2 x b y ((vals x b).mpr ⟨k,xb⟩) xy ▸ xb
   exact_pack ⟨(vals Y W).mpr ⟨m,eqY ▸ eqW ▸ image⟩,Q k,G k,r k,f k,u k 0,u k 2,v k,iq k,ig k,ir k,(cv k).1,
     hf k,(hu k).2.1,eqY ▸ (hu k).2.2, (cv k).2.1.trans eqW,eqW ▸ (cv k).2.2.1,

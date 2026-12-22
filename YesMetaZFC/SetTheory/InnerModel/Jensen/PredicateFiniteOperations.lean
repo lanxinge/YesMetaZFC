@@ -57,7 +57,7 @@ theoremₛ ra_finite_ops_l (Z : M.Models ZF) (ω d U W Y L H : M.Domain) :
   · rintro ⟨p,tag,pp⟩
     obtain_dep ⟨_,nw,_,fy,tag',fn,all⟩ := ((read p).mp pp).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
-    exact ⟨nw,fy,fn,all⟩
+    balance via []
   · rintro ⟨nw,fy,fn,all⟩
     obtain_dep ⟨p,tag⟩ := I.total n F
     exact ⟨p,tag,(read p).mpr ⟨(prod p).mpr ⟨n,nw,F,fy,tag⟩,n,nw,F,fy,tag,fn,all⟩⟩
@@ -68,10 +68,10 @@ theoremₛ Ra_op_rule_d.mono_l (r : Ra_op_rule_d d U W Y L H P n F)
   refine r.imp_right fun t => t.imp_right fun t => t.imp_right fun t => t.imp_right fun t => t.imp ?_ ?_
   · rintro ⟨A,ay,a,v⟩
     refine ⟨A,ay,sub _ _ a,v.imp_right fun w => w.imp_right ?_⟩
-    chaseₛ
+    balance via []
   · rintro ⟨i,hin,v⟩
     refine ⟨i,hin,v.imp (sub _ _) ?_⟩
-    chaseₛ
+    balance via []
 
 namespace Ra_finite_ops_d
 variable (h : Ra_finite_ops_d ω d U W Y L H P)
@@ -104,13 +104,13 @@ theoremₛ induction_l (D : M.Domain → M.Domain → Prop)
     (sep : ∃ Q, ∀ n F, Rd_entry_d n F Q ↔ Rd_entry_d n F P ∧ D n F)
     (step : ∀ Q, (∀ n F, Rd_entry_d n F Q ↔ Rd_entry_d n F P ∧ D n F) →
       ∀ n F, Rd_entry_d n F P → Ra_op_rule_d d U W Y L H Q n F → D n F)
-    (nf : Rd_entry_d n F P) : D n F := by
+    (nf) : D n F := by
   obtain_dep ⟨Q,read⟩ := sep
   have closed : Ra_op_closed_d ω d U W Y L H Q := by
     intro i iw A ay fn r
     have ia := h.closed_l i iw A ay fn (r.mono_l fun j B jb => ((read j B).mp jb).1)
     exact (read i A).mpr ⟨ia,step Q read i A ia r⟩
-  exact ((read n F).mp (((h.2 n F).mp nf).2.2.2 Q closed)).2
+  balance [h.2]
 
 end Ra_finite_ops_d
 end YesMetaZFC.SetTheory.InnerModel

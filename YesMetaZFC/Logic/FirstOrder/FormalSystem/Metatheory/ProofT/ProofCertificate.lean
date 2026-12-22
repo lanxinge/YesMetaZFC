@@ -101,14 +101,14 @@ structure ClosedProofCertificate {σ : Signature.{u, v, w}} {T : Theory σ} (axi
 namespace ClosedProofCertificate
 
 /-- 用给定的可计算句子编码比较闭证书的结论与目标。 -/
-noncomputable def check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+noncomputable defₛ check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {C : Type x} [DecidableEq C] (certificate : ClosedProofCertificate axioms)
     (encode : Sentence σ → C) (s : Sentence σ) : Bool :=
   decide (encode certificate.conclusion = encode s)
 
 theoremₛ check_with_iff_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj : Function.Injective encode)
-    (certificate : ClosedProofCertificate axioms) (s : Sentence σ) :
+    (certificate s) :
     certificate.check_with_l encode s = true ↔ certificate.conclusion = s := by
   simp only [check_with_l, decide_eq_true_eq]
   exact ⟨fun h => inj h, congrArg encode⟩
@@ -116,35 +116,35 @@ theoremₛ check_with_iff_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms :
 theoremₛ check_with_sound_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj)
     {certificate : ClosedProofCertificate axioms} {s : Sentence σ}
-    (h : certificate.check_with_l encode s = true) : Derives T [] s := by
+    (h : certificate.check_with_l encode s = true) : ⊢ₘ[T] s := by
   have eq := (check_with_iff_l inj certificate s).mp h
   cases eq
   exact ⟨certificate.proof.replay⟩
 
 theoremₛ check_with_complete_l {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
-    {C : Type x} [DecidableEq C] (encode : Sentence σ → C) {s : Sentence σ}
+    {C : Type x} [DecidableEq C] (encode) {s : Sentence σ}
     (h : Derives T [] s) : ∃ c : ClosedProofCertificate axioms, c.check_with_l encode s = true := by
   obtain ⟨proof⟩ := h
   obtain ⟨c⟩ := ProofCertificate.complete axioms proof
   exact ⟨⟨s, c⟩, by simp [check_with_l]⟩
 
 /-- 以 Quine 语法码检查 FormalSystem 的闭证书结论。 -/
-noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T}
+noncomputable defₛ check {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) : Bool :=
   certificate.check_with_l formula_code formula
 
-@[simp] theoremₛ check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}
-    (certificate : ClosedProofCertificate axioms) (formula : SetSentence) :
+@[simp] theoremₛ check_eq_true_iff {T} {axioms}
+    (certificate formula) :
     certificate.check formula = true ↔ certificate.conclusion = formula :=
   check_with_iff_l (fun _ _ h => formula_code_injective h) certificate formula
 
 theoremₛ check_sound {T : SetTheory} {axioms : AxiomPresentation T}
     {certificate : ClosedProofCertificate axioms} {formula : SetSentence}
-    (hChecked : certificate.check formula = true) : Derives T [] formula :=
+    (hChecked : certificate.check formula = true) : ⊢ₘ[T] formula :=
   check_with_sound_l (fun _ _ h => formula_code_injective h) hChecked
 
 theoremₛ check_complete {T : SetTheory} (axioms : AxiomPresentation T)
-    {formula : SetSentence} (hFormula : Derives T [] formula) :
+    {formula : SetSentence} (hFormula : ⊢ₘ[T] formula) :
     ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true := by
   balance [check_with_complete_l]
 

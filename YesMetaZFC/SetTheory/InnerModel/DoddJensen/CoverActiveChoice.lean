@@ -40,10 +40,10 @@ theoremₛ inputs_l (f : Fin r → M.Domain) (fd : ∀ j, M.mem (f j) D) :
       ∀ i, M.mem i v → ∀ j, Rd_entry_d i (u j i) (f j) := by
   obtain_dep ⟨u,cu,read⟩ := h.programs_l Z f fun j => ((pool _).mp (fd j)).2
   refine ⟨u,cu,fun i iv j => ?_⟩
-  obtain_dep ⟨y,_,iy⟩ := ((pool _).mp (fd j)).1.2.1 i iv
-  exact (read j iy).symm ▸ iy
+  chaseₛ [((pool _).mp (fd j)).1] at i as ⟨y,_,iy⟩
+  balance [read]
 
-theoremₛ trace_l (f : Fin r → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : Formula 1 r}
+theoremₛ trace_l (f : Fin r → M.Domain) (fd) {φ}
     (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     ∃ A, M.mem A B ∧ ∀ i, M.mem i A ↔ M.mem i v ∧ Dj_point_d f φ i := by
   obtain_dep ⟨u,cu,row⟩ := h.inputs_l Z pool f fd
@@ -74,10 +74,10 @@ theoremₛ pick_l : Dj_pick_d v W B D := by
 
 /-- 两个代表的实参可以独立变化。 -/
 theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D)
-    {C : M.Domain → M.Domain → Prop} {φ : Formula 1 3} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+    {C} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (read : ∀ ρ : Env M 3, Formula.satisfies ρ φ ↔ C (ρ.bound 1) (ρ.bound 0)) :
     Dj_matrix_in_d v B (Dj_apply_d f g C) := by
-  obtain_dep ⟨u,cu,row⟩ := h.inputs_l Z pool (Fin.cases f (fun _ : Fin 1 => g)) (Fin.cases fd (fun _ => gd))
+  obtain_dep ⟨u,cu,row⟩ := h.inputs_l Z pool (Fin.cases f (fun _ : Fin 1 => g)) (by rowₛ)
   have test : Ra_binary_d W P h.m (fun x y => C (u 0 x) (u 1 y)) :=
     h.toRa_measured_m.bind_l Z (h.prev_l Z) fun _ _ a b => (a.comp_l Z t (cu 0)).bounded_l Z t
       (b.comp_l Z t (cu 1)) t.index hd hc (fun _ => C) read

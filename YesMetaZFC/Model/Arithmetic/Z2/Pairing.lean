@@ -18,7 +18,7 @@ theoremₛ graph_m (η : Env L Γ Δ) (x y z : Term τ Γ Δ N) :
   rw [pair_m, applyTemplate_satisfies]
   let ν := templateEnv (M := L) (sorts := [N,N,N]) (.cons (x.eval η) (.cons (y.eval η) (.cons (z.eval η) .nil)))
   apply (formula_sat_m (ℳ := L) (Γ := []) (Δ := [.num,.num,.num]) ν
-    (Logic.Arithmetic.Pairing.graph_m (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))).trans
+    (Logic.Arithmetic.Pairing.graph_m vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)])).trans
   balance [Arithmetic.Pairing.graph_sat_m]
 
 end YesMetaZFC.Model.Arithmetic.Z2.Pairing

@@ -26,7 +26,7 @@ structure Delta1AxiomPresentation (Trepresent Taxes : SetTheory) where
 namespace Delta1AxiomPresentation
 
 /-- 两个具体公理表示以同一证书域上的析取合并，包含全部接受与拒绝分支。 -/
-noncomputable def union {Trepresent T U : SetTheory}
+noncomputable defₛ union {Trepresent T U}
     (left : Delta1AxiomPresentation Trepresent T) (right : Delta1AxiomPresentation Trepresent U) :
     Delta1AxiomPresentation Trepresent (Theory.union T U) where
   condition := ⟨.disj left.condition.body right.condition.body⟩

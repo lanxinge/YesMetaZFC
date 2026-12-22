@@ -43,22 +43,21 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I hZFC
   obtain_dep ⟨o,K,_,V,μ,empty,first,woodin,_,_,wκ,rank,fa,aV,mV,pV⟩ :=
-    wd_bounded_rank_l hZFC hw seq bound reg binary
+    (fillₛ wd_bounded_rank_l via [])
   have originalFirst := first
   obtain_dep ⟨U,ultra,nonprincipal,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l hZFC) meas
   have measure : Nm_measure_d κ U := ⟨ultra,nonprincipal,complete,normal⟩
-  have wV := ZF.v_ordinal_mem_l I Z rank wκ
-  have ends := rd_entry_transitive_l (v_transitive_l I rank) aV first
+  haveₛ wV := ZF.v_ordinal_mem_l via [Z]
+  haveₛ ends := rd_entry_transitive_l via [v_transitive_l I rank]
   let z : Fin 6 → M.Domain := fun i => [Ω,A,o,K,μ,x 4].get i
   have inside (i : Fin 6) : M.mem (z i) V :=
-    Fin.cases wV (Fin.cases aV (Fin.cases ends.1 (Fin.cases ends.2 (Fin.cases mV
-      (Fin.cases pV (fun i => i.elim0)))))) i
+    by revert i; rowₛ
   obtain_dep ⟨α,Y,d,S,P,c,R,π,model,rankY,regular,top,pt,count₀,map,ww,theory,collect,power,
     k,u,kk,uu,hm,a,X,T,b,W,j,target,ct,src,cert,ab,xV,tw,xP,rankX,xt,count,low,cut,wj,params⟩ :=
-    nm_root_l hZFC hw wκ reg strong measure rank z inside
+    (fillₛ nm_root_l via [])
   obtain_dep ⟨w,A₁,μ₁,o₁,ξ,p,Q,G,σ,wΩ,px,_,clock,binary₁,seq₁,fn,_,zero,initial,image,product,name,H,generic⟩ :=
     wd_prepare_rank_l hZFC hw binary rank reg.isLimitOrdinal seq fa empty first target ct src cert xt count low
-      (low.1.1.input_mem_of_pairMember wj) params
+      (by chaseₛ) params
   obtain_dep ⟨i,F₀,r,v,zero',vr,old,vi,_,head⟩ := ab_original_zero_l Z hw cert src xt count target low clock seq₁ product generic
   have ev₀ : v 0 = a := head 0
   have ev₁ : v 1 = X := head 1
@@ -68,7 +67,7 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   have ev₅ : v 5 = Q.val := head 5
   have ev₆ : v 6 = G.val := head 6
   let h : Fin 6 → M.Domain := fun i => [c,P,R,π,k.val,u.val].get i
-  obtain_dep ⟨s,hs⟩ := rt_tuple_exists_l (ZF.modelsKP Z) h
+  obtainₛ s from rt_tuple_exists_l (ZF.modelsKP Z) h
   obtain ⟨p₀,ps⟩ := (I).total r s
   have root : Ab_measured_record_d Z Ω b V W d Y κ U i (v 13) p₀ := by
     exact_pack ⟨r,s,ps,v,⟨vr,old.machine,vi,rfl⟩,h,hs,top,pt,map,kk,uu,ev₁.symm ▸ xV,
@@ -80,19 +79,19 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   let z : Fin 26 → M.Domain := Fin.addCases (m := 8) (n := 18)
     (fun k => [b,V,W,d,Y,κ,U,p₀].get k) x
   obtain_dep ⟨T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,test,hωP,hXP,subX,_,_,fixedX,fixedG,fixed,_⟩ :=
-    ab_test_l hZFC hw src xt (low.1.1.input_mem_of_pairMember wj) (ZF.modelsKP native) count subG
+    ab_test_l hZFC hw src xt (by chaseₛ) (ZF.modelsKP native) count subG
       lr_ad_m lr_ad_closed_l Fin.elim0 (fun k => k.elim0) z ab_measured_queries_l
   obtain_dep ⟨γ,height,_⟩ := oh_countable_l Z test.transitive test.count
   obtain_dep ⟨ℓ,lim,γℓ⟩ := kp_ordinal_limit_above_l (ZF.modelsKP Z) (ZF.separates_l Z) hw height.ordinal
   have yt := v_transitive_l I rankY
   have support := nm_support_height_l hZFC hw reg.isCardinal wκ lim.1 measure
-    (yt κ (map.1.1.output_mem_of_pairMember kk))
-  have limit := nm_support_trans_limit_l hZFC hw reg.isCardinal.1 wκ lim measure yt model support
+    (yt κ (by chaseₛ))
+  haveₛ limit := nm_support_trans_limit_l via [reg.isCardinal.1]
   have params (k : Fin 8) : ∃ t, Rd_entry_d t ([b,V,W,d,Y,κ,U,p₀].get k) π₀ := by
     simpa only [z,Fin.addCases_left] using test.params (k.castAdd 18)
   have source (k : Fin 7) : ∃ t, Rd_entry_d t ([b,V,W,d,Y,κ,U].get k) π₀ := by
     have e : [b,V,W,d,Y,κ,U,p₀].get k.castSucc = [b,V,W,d,Y,κ,U].get k :=
-      Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => k.elim0))))))) k
+      by revert k; rowₛ
     exact e ▸ params k.castSucc
   obtain ⟨y,images⟩ := Classical.axiomOfChoice (fun k : Fin 18 => by
     simpa only [z,Fin.addCases_right] using test.params (Fin.natAdd 8 k))
@@ -118,9 +117,9 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   obtain_dep ⟨V',vV⟩ := source 1
   obtain_dep ⟨W',wW⟩ := source 2
   have finish := ab_measured_real_limit_l hZFC test hw hωP
-    (C := ⟨C,test.map.1.1.input_mem_of_pairMember cC⟩)
-    (Y := ⟨V',test.map.1.1.input_mem_of_pairMember vV⟩)
-    (W₀ := ⟨W',test.map.1.1.input_mem_of_pairMember wW⟩)
+    (C := ⟨C,by chaseₛ [test.map.1.1]⟩)
+    (Y := ⟨V',by chaseₛ [test.map.1.1]⟩)
+    (W₀ := ⟨W',by chaseₛ [test.map.1.1]⟩)
     cC vV wW target rank reg model rankY regular measure lim limit reals enum onto runFn rows steps
   exact_pack ⟨x,U,Y,d,a,X,T,b,V,W,j,target,rank,src,cert,xt,
     w,A₁,μ₁,o₁,ξ,p,Q,G,wΩ,px,binary₁,fn,zero,initial,K,o,empty,originalFirst,image,

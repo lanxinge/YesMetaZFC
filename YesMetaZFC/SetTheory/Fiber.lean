@@ -33,11 +33,11 @@ theoremₛ fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
   letₛ (point) f := ⟪i ∈ A ↦ D ∈ (𝒫(X) as P) | hψ(i, D)⟫ using I with hf, he
   case value =>
     intro i _
-    obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
+    obtainₛ D from separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
     refine ⟨D, (hP D).mpr (fun x hx => (hD x).mp hx |>.1), hD, ?_⟩
     intro E hE
     exact hZF.1.eq_of_same_members D E (fun x => (hD x).trans (hE x).symm)
-  exact ⟨P, hP, f, hf, he⟩
+  balance via []
 
 end ZF
 end YesMetaZFC.SetTheory

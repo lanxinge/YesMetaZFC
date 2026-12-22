@@ -44,7 +44,7 @@ private theoremₛ nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
     let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
-    obtain_dep ⟨T,hT⟩ := sep φ ρ P
+    obtainₛ T from sep φ ρ P
     have false p (h : M.mem p T) : False := ((hT p).mp h).2
     exact ⟨T,fun p h => (false p h).elim,fun a x => ⟨fun ⟨p,_,h⟩ => (false p h).elim,
       fun ⟨_,_,c,hc,_⟩ => (List.not_mem_nil hc).elim⟩⟩
@@ -85,11 +85,11 @@ theoremₛ nr_columns_pack_l (ext sep pair)
   obtain_dep ⟨V,v,choose⟩ := an_witness_l ext sep pair ord zw prodA (R := T)
   have value c (hc : c ∈ cs) q (qC : M.mem q c.source) p (code : KPair_d M p c.tag q) x
       (px : Rd_entry_d p x V) : Rd_entry_d q x c.graph := by
-    obtain_dep ⟨y,yw,qy⟩ := (fn c hc).2.1 q qC
+    chaseₛ [(fn c hc)] at q as ⟨y,yw,qy⟩
     have py := (row p y).mpr ⟨by balance [keys] ,yw,c,hc,q,qC,code,qy⟩
     obtain_dep ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
     obtain_dep ⟨eq,qeq⟩ := kpair_injective_l M code dr
-    have e := nr_column_tag_l unique hc hd eq
+    haveₛ e := nr_column_tag_l via []
     subst d r
     exact rx
   obtain_dep ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
@@ -98,10 +98,10 @@ theoremₛ nr_columns_pack_l (ext sep pair)
     balance [value, ((read i p x pA ip).mpr ix)]
   · intro qx
     obtain_dep ⟨p,code⟩ := pair c.tag q
-    have pA := keys c hc q p qC code
+    haveₛ pA := keys via []
     obtain_dep ⟨i,_,ip⟩ := ref.onto p pA
-    obtain_dep ⟨y,yw,py⟩ := v.2.1 p pA
-    have qy := value c hc q qC p code y py
+    chaseₛ [v] at p as ⟨y,yw,py⟩
+    haveₛ qy := value via []
     have eq := (fn c hc).2.2 q qC y yw x ((fn c hc).bound_l qx).2 qy qx
     exact ⟨i,⟨p,pA,code,ip⟩,(read i p x pA ip).mp (eq ▸ py)⟩
 
@@ -136,14 +136,14 @@ theoremₛ nr_bit_values_l (ext sep pair)
   refine ⟨F,⟨fun p hp => (prod p).mp ((hF p).mp hp).1,?_,?_⟩,fun a ac => ?_⟩
   · intro a ac
     by_cases atT : M.mem a T
-    · exact ⟨one,ow,(entry a one).mpr ⟨ac,.inl ⟨atT,rfl⟩⟩⟩
-    · exact ⟨zero,zw,(entry a zero).mpr ⟨ac,.inr ⟨atT,rfl⟩⟩⟩
+    · balance via []
+    · balance via []
   · intro a _ x _ y _ ax ay
     rcases ((entry a x).mp ax).2 with ⟨ht,e⟩ | ⟨hn,e⟩ <;> rcases ((entry a y).mp ay).2 with ⟨ht',e'⟩ | ⟨hn',e'⟩
-    · exact e.trans e'.symm
+    · balance [e.trans]
     · exact (hn' ht).elim
     · exact (hn ht').elim
-    · exact e.trans e'.symm
+    · balance [e.trans]
   · exact ⟨fun h => ((entry a one).mp h).2.elim And.left (fun h => (ne h.2.symm).elim),
       fun h => (entry a one).mpr ⟨ac,.inl ⟨h,rfl⟩⟩⟩
 

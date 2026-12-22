@@ -19,22 +19,21 @@ theoremₛ Smem_d.slice_transitive_l (C : (X₀).Domain) (trans : M.TransitiveSe
     trans x.val ((model.2 x.val C.val).mp hx).2.2 y.val ((model.2 y.val x.val).mp hy).2.2⟩
 
 /-- 删除双重子类型标签；对象码和成员关系都保持原值。 -/
-noncomputable def Smem_d.slice_env_d (C : (X₀).Domain)
+noncomputable defₛ Smem_d.slice_env_d (C)
     (nc : Nonempty {x : (X₀).Domain // (X₀).mem x C})
     (nv : Nonempty {x // M.mem x C.val}) {n} (ρ : Env (rt_model_l C nc) n) : Env (rt_model_l C.val nv) n :=
   image_env_l (M := rt_model_l C nc) (N := rt_model_l C.val nv)
     (fun x => ⟨x.val.val, ((model.2 x.val.val C.val).mp x.property).2.2⟩) ρ
 
 theoremₛ Smem_d.slice_formula_l (C) (inside : M.MemberSubset C.val X)
-    (nc : Nonempty {x : (X₀).Domain // (X₀).mem x C})
-    (nv : Nonempty {x // M.mem x C.val}) {n} (φ : Formula 1 n) (ρ : Env (rt_model_l C nc) n) :
+    (nc nv) .. (φ : Formula 1 n) (ρ) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (model.slice_env_d I C nc nv ρ) φ := by
   let e : (rt_model_l C nc).Domain → (rt_model_l C.val nv).Domain :=
     fun x => ⟨x.val.val, ((model.2 x.val.val C.val).mp x.property).2.2⟩
   apply formula_image_l e ?_ ?_ φ ρ
   · exact fun y => ⟨⟨⟨y.val, inside y.val y.property⟩,
       (model.2 y.val C.val).mpr ⟨inside y.val y.property, C.property, y.property⟩⟩, rfl⟩
-  · exact fun x y => (smem_member_l I model.1 model.2 x.val y.val)
+  · balance [smem_member_l, model.1, model.2]
 
 /-- 同一个给定隶属切片中的赋值进入原模型，不改变任何坐标。 -/
 noncomputable def Smem_d.native_env_d (C : (X₀).Domain) (inside : M.MemberSubset C.val X)
@@ -48,7 +47,7 @@ theoremₛ Smem_d.native_formula_l (C inside nc nv) .. (φ) (ρ : Env (rt_model_
   have eq : model.slice_env_d I C nc nv (model.native_env_d I C inside nc nv ρ) = ρ := by
     cases ρ
     rfl
-  have read := model.slice_formula_l I C inside nc nv φ (model.native_env_d I C inside nc nv ρ)
+  haveₛ read := model.slice_formula_l via [nv, φ, model.native_env_d I C inside nc nv ρ]
   rw [eq] at read
   exact read.symm
 
@@ -69,7 +68,7 @@ theoremₛ Smem_d.slice_tuple_l (ext : Extensional X₀) (hE : Extensional M)
       Rt_tuple_d (fun i => (ρ.bound i).val.val) r.val := by
   let τ := ρ.push ⟨r, hr⟩
   let φ := rt_tuple_m (fun i : Fin (n+1) => .bound i.succ) .newest
-  have ct := model.slice_transitive_l I C trans
+  haveₛ ct := model.slice_transitive_l via []
   have native := (rt_tuple_sat_l (rt_model_ext_l ext ct nc) τ (fun i : Fin (n+1) => .bound i.succ) .newest).trans
     (rt_tuple_source_l ext ct nc ρ.bound ⟨r, hr⟩)
   have target := (rt_tuple_sat_l (rt_model_ext_l hE trans nv) (model.slice_env_d I C nc nv τ)

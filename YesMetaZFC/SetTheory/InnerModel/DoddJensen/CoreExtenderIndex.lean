@@ -38,7 +38,7 @@ theoremₛ coordinates_l (cf : Dj_core_d k ω f) (fn : Fn0_d κ κ f)
   obtain_dep ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,_⟩ := (s.diagram_l C hw s.wf).cover ck
   have fg := (sp f).mpr ⟨fn.mono_target_l (ta κ ka),cf⟩
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
-  have r := s.real_l C hw ca ta ka sp raw
+  haveₛ r := s.real_l via [hw]
   have coords := r.coordinates_l Z (s.stock_l C hw sp) sq (ck.product_l Z hw ck sq)
     (fun R rq cr => s.agree_l C sq R cr (.inr rq)) s.closedAt fg id s.limit.1 s.ordinal
   exact ⟨A,G,T,F,⟨ca,ta,ka,sp,raw⟩,fg,xd,coords ξ xd⟩
@@ -51,7 +51,7 @@ theoremₛ move_l : Dj_jump_d (Dj_long_piece_d k ω κ j δ) κ δ := by
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
   have cq := ck.product_l Z hw ck sq
   have full R (rq : M.MemberSubset R Q) cr := s.agree_l C sq R cr (.inr rq)
-  have r := s.real_l C hw ca ta ka sp raw
+  haveₛ r := s.real_l via [hw]
   have stock := s.stock_l C hw sp
   obtain_dep ⟨H,hg,id⟩ := stock.identity_l Z (ta κ ka)
   have coords := r.coordinates_l Z stock sq cq full s.closedAt hg id s.limit.1 s.ordinal

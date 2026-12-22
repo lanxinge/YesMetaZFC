@@ -40,12 +40,12 @@ theorem separation_sat_iff_d {ℳ : Structure.{u}}
 end Axioms.Schema
 
 /-- 任意原公式在已有集合上的分离模式。 -/
-noncomputable def Sep_schema_d (ℳ : Structure.{u}) : Prop :=
+noncomputable defₛ Sep_schema_d (ℳ : Structure.{u}) : Prop :=
   ∀ {n} (φ : Definitional.Project.UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
     ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.denote ρ x
 
 /-- 仅有界原公式的分离模式，可以在尚未验证完整 KP 的结构中使用。 -/
-noncomputable def Sep0_schema_d (ℳ : Structure.{u}) : Prop :=
+noncomputable defₛ Sep0_schema_d (ℳ) : Prop :=
   ∀ {n} (φ : Definitional.Project.Delta0UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
     ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.toUnarySchema.denote ρ x
 
@@ -54,7 +54,7 @@ theorem Sep_schema_d.bounded_l {ℳ : Structure.{u}} (h : Sep_schema_d ℳ) : Se
 
 namespace ZF
 /-- ZF 分离任意公式模式在给定参数环境下定义的子类。 -/
-theorem separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain) :
     ∃ subset, ∀ value,
       ℳ.mem value subset ↔
@@ -69,12 +69,12 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
   exact (Axioms.Schema.separation_sat_iff_d env schema).mp
       hCore source
 
-theorem separates_l {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) : Sep_schema_d ℳ :=
+theoremₛ separates_l .. (hZF) : Sep_schema_d ℳ :=
   separation_exists_d hZF
 end ZF
 namespace KP
 /-- KP 分离带 `Δ₀` 证据的公式模式。 -/
-theorem separation_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
+theoremₛ separation_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {parameterCount : Nat} (schema : Definitional.Project.Delta0UnarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain) :
     ∃ subset, ∀ value,
       ℳ.mem value subset ↔
@@ -94,7 +94,7 @@ noncomputable def differenceSchema : Definitional.Project.Delta0UnarySchema 1 wh
   code := .neg (.mem 0 1)
   delta0 := .neg (.mem _ _)
 /-- KP 中任意两个集合都有差集。 -/
-theorem difference_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
+theoremₛ difference_exists_d .. (hKP) (left right : ℳ.Domain) :
     ∃ difference, ∀ value,
       ℳ.mem value difference ↔
         ℳ.mem value right ∧ ¬ ℳ.mem value left := by
@@ -113,7 +113,7 @@ noncomputable def intersectionSchema : Definitional.Project.Delta0UnarySchema 1 
   code := .mem 0 1
   delta0 := .mem _ _
 /-- KP 中任意两个集合都有交集。 -/
-theorem intersection_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
+theoremₛ intersection_exists_d .. (hKP left right) :
     ∃ intersection, ∀ value,
       ℳ.mem value intersection ↔
         ℳ.mem value left ∧ ℳ.mem value right := by

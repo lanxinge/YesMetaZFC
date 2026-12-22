@@ -65,16 +65,16 @@ theoremₛ row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}
   have hap : Below_d M B R B a p := ⟨ha, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ ha)),
     by balance [k.mono, hr.1, hr.2.2]⟩
   obtain_dep ⟨c, hca, r₀, a₀, v, hc⟩ := row_quot_decide_l hK hτK a hap
-  have hcp := below_trans_l O hp hca hap
-  obtain_dep ⟨q', hq'⟩ := row_splice_exists_l M hZF α c q
-  obtain_dep ⟨hq'D, _, _⟩ := k.splice q p c q' hq hpq hca.1 hcp.2.2 hq'
+  haveₛ hcp := below_trans_l via []
+  obtainₛ q' from row_splice_exists_l M hZF α c q
+  obtain_dep ⟨hq'D, _, _⟩ := fillₛ k.splice via [hca.1, hcp.2.2]
   have hq'r := hl r₀ a₀ v c hc hcp q' hq'
   obtain_dep ⟨hr₀, hr₀N, ha₀, har₀, hrv, _, heq⟩ := hc
-  obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α c r
+  obtainₛ w from row_splice_exists_l M hZF α c r
   obtain_dep ⟨hwD, hwr, hwc⟩ := k.splice r a c w hr.1 har hca.1 hca.2.2 hw
-  have hwq := L.trans w r q hwD hr.1 hq hwr hr.2.2
-  have hwq' := k.splice_glb q p c q' w hq hpq hca.1 hcp.2.2 hq' hwD hwq hwc
-  have hwr₀ := L.trans w q' r₀ hwD hq'D hr₀ hwq' hq'r
+  haveₛ hwq := L.trans via [hr.1, hr.2.2]
+  haveₛ hwq' := k.splice_glb via [hca.1, hcp.2.2]
+  haveₛ hwr₀ := L.trans via []
   have hvK := (hK.2 v a₀).mpr ⟨ha₀, r₀, hr₀, hr₀N, har₀, hrv⟩
   have hv := (name_entry_l M hK.1 hvK).1
   have hwz : w ≠ D := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hwD)

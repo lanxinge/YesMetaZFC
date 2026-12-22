@@ -48,7 +48,7 @@ theoremₛ rk_image_mem_l (Z) (W : N.Models ZF) (e : M.Domain → N.Domain)
   let l := ZF.modelsKP W
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l k) Z x
   obtain_dep ⟨D, f, table⟩ := rk_table_exists_l Z tc.1
-  obtain_dep ⟨a, _, xa⟩ := table.2.2.1.2.1 x tc.2.1
+  chaseₛ [table.2.2.1, tc.2.1] at x as ⟨a, _, xa⟩
   have out : Rk_table_d (e T) (e D) (e f) := by
     transferₛ from table via e
   exact (table.rank_mem_l Z xa hx).trans ((KP.kp_mem_image_l e ei full).symm.trans

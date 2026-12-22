@@ -18,23 +18,23 @@ theoremₛ nv_unique_l {ω T E w a v u} (he : M.IsSetFunctionFromTo I E T ω) (h
     (h : Nv_d I E w a v) (k : Nv_d I E w a u) : v = u := by
   obtain_dep ⟨i, hi, hv⟩ := h
   obtain_dep ⟨j, hj, hu⟩ := k
-  exact hw.2 i v u hv (he.1.2 a j i hj hi ▸ hu)
+  chaseₛ
 
 theoremₛ nv_total_l {ω T E w a} (he)
     (hw : M.IsSetFunctionFromTo I w ω ω) (ha : M.mem a T) : ∃ v, M.mem v ω ∧ Nv_d I E w a v := by
-  obtain_dep ⟨i, hi, hai⟩ := he.2.2 a ha
+  chaseₛ [he] at a as ⟨i, hi, hai⟩
   balance via [hw.2.2 i hi]
 
 /-- 任意已编号的可数值图都能无选择地编码为实数。 -/
 theoremₛ nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFromTo I E T ω)
     (hg : M.IsSetFunctionFromTo I G T ω) (hz : M.mem z ω) :
     ∃ w, M.IsSetFunctionFromTo I w ω ω ∧ ∀ a v, M.mem a T → (Nv_d I E w a v ↔ M.PairMember I a v G) := by
-  obtainₛ D, hD := ⟪ranₛ(E)⟫
+  letₛ D := ⟪ranₛ(E)⟫
   have hd : M.IsSetBijectionFromTo I E T D :=
     ⟨⟨⟨he.1.1, he.1.2.1, fun a ha => (he.1.2.2 a ha).elim fun i h => ⟨i, (hD i).mpr ⟨a, h.2⟩, h.2⟩⟩, he.2⟩,
-      fun i hi => ((hD i).mp hi).elim fun a h => ⟨a, he.1.input_mem_of_pairMember h, h⟩⟩
-  obtainₛ K, hk, ek := ⟪invₛ(E)⟫ via hd
-  obtainₛ P, hp, ep := ⟪G ∘ K⟫ via hk.1.1, hg
+      fun i hi => ((hD i).mp hi).elim fun a h => ⟨a, by chaseₛ, h⟩⟩
+  obtainₛ K, hk, ek := ⟪invₛ(E)⟫
+  obtainₛ P, hp, ep := ⟪G ∘ K⟫
   obtain_dep ⟨w, ew, hw⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hp hz
   refine ⟨w, hw, fun a v ha => ⟨?_, ?_⟩⟩
   · rintro ⟨i, hai, hiv⟩
@@ -42,7 +42,7 @@ theoremₛ nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFr
     have hiv := ((ew.2 i v).mp hiv).2.elim And.right (fun h => (h.1 hi).elim)
     chaseₛ
   · intro hav
-    obtain_dep ⟨i, hiω, hai⟩ := he.1.2.2 a ha
+    chaseₛ [he] at a as ⟨i, hiω, hai⟩
     have hi := (hD i).mpr ⟨a, hai⟩
     exact ⟨i, hai, (ew.2 i v).mpr ⟨hiω, Or.inl ⟨hi, (ep i v).mpr ⟨hi, a, (ek i a).mpr hai, hav⟩⟩⟩⟩
 

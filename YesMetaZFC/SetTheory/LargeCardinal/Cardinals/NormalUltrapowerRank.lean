@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Nu_identity_d {κ : M.Domain} (f : Nu_rep_m I κ) : Prop :=
+noncomputable defₛ Nu_identity_d {κ} (f : Nu_rep_m I κ) : Prop :=
   ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ f.graph
 
 theoremₛ nu_identity_exists_l (κ : M.Domain) : ∃ f : Nu_rep_m I κ, Nu_identity_d hZF f := by
@@ -77,7 +77,7 @@ theoremₛ nu_reflect_l {n} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
   obtain_dep ⟨C, cut⟩ := ZF.separation_exists_d Z (⟨closedₛ[hφ] φ⟩ : UnarySchema n) ρ κ
   have sep ξ : M.mem ξ C ↔ M.mem ξ κ ∧ Formula.satisfies (ρ.push ξ) φ :=
     (cut ξ).trans (and_congr_right fun _ => UnarySchema.read_open φ hφ ρ ξ)
-  obtain_dep ⟨r, hr⟩ := wt_collect_l (α := Nu_rep_m I κ)
+  obtainₛ r from wt_collect_l (α := Nu_rep_m I κ)
     (P := fun i r => Nu_const_d I (ρ.bound i) r ∧ nu_class_l I hU.1 r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty
   let ψ := source_core_l φ
@@ -87,7 +87,7 @@ theoremₛ nu_reflect_l {n} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
     apply (nu_point_decode_l Z ψ (Fin.cases s r) o ξ (Fin.cases ξ ρ.bound)
       (Fin.cases (id ξ hξ) (fun i => (hr i).1 ξ hξ))).trans
     exact (pure_closed_env_l ψ hψ (ρ := (⟨Fin.cases ξ ρ.bound, fun _ => o⟩ : Env M (n+1)))
-      (η := ρ.push ξ) (funext (Fin.cases rfl (fun _ => rfl)))).trans (source_core_sat_l φ _)
+      (η := ρ.push ξ) (by rowₛ)).trans (source_core_sat_l φ _)
   refine ⟨C, sep, ?_⟩
   apply (source_core_sat_l φ _).symm.trans
     ((nu_los_l hZFC hU ψ hψ (Fin.cases s r) (η.push (nu_class_l I hU.1 s))
@@ -103,16 +103,16 @@ theoremₛ nu_reflect_l {n} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
 theoremₛ nu_image_omega_l {ω : M.Domain} (hω : M.IsOmega ω)
     {w : (N).Domain} (image : Nu_image_d I hU.1 ω w) : (N).IsOmega w := by
   let φ : Formula 1 1 := Formula.isOmega .newest
-  have tr := nu_project_elementary_l hZFC hU φ (by simp -implicitDefEqProofs [φ])
+  have tr := nu_project_elementary_l hZFC hU φ (by closedₛ)
     (⟨fun _ => ω, fun _ => ω⟩ : Env M 1) (⟨fun _ => w, fun _ => w⟩ : Env (N) 1) (fun _ => image)
   exact (Formula.satisfies_isOmega_iff ..).mp (tr.mpr ((Formula.satisfies_isOmega_iff ..).mpr hω))
 
 theoremₛ nu_identity_ordinal_l (hκ : M.IsOrdinal κ) .. (id) :
     (N).IsOrdinal (nu_class_l I hU.1 s) := by
-  let φ : Formula 1 1 := Formula.isOrdinal .newest
+  let φ := class! ⟪x | Ord(x)⟫
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
   let η : Env (N) 0 := ⟨Fin.elim0, fun _ => nu_class_l I hU.1 s⟩
-  obtain_dep ⟨C, sep, tr⟩ := nu_reflect_l hZFC hU φ (by simp -implicitDefEqProofs [φ]) ρ η (fun i => Fin.elim0 i) id
+  obtain_dep ⟨C, sep, tr⟩ := nu_reflect_l hZFC hU φ (by closedₛ) ρ η (fun i => Fin.elim0 i) id
   apply (Formula.satisfies_isOrdinal_iff ..).mp (tr.mpr ?_)
   exact hU.1.2.2.1 κ C hU.1.2.1 (fun ξ hξ => (sep ξ).mpr
     ⟨hξ, (Formula.satisfies_isOrdinal_iff ..).mpr (hκ.mem hξ)⟩) (fun ξ hξ => ((sep ξ).mp hξ).1)
@@ -123,7 +123,7 @@ theoremₛ nu_identity_limit_l (hκ : M.IsLimitOrdinal κ) (hn : Ed_nonprincipal
     .. (id) : (N).IsLimitOrdinal (nu_class_l I hU.1 s) := by
   have seed := nu_identity_seed_l Z hκ.1 hU hn complete normal id
   refine ⟨nu_identity_ordinal_l hZFC hU hκ.1 id, ?_, ?_⟩
-  · obtain ⟨α, hα⟩ := hκ.2.1
+  · obtainₛ α from hκ.2.1
     obtain_dep ⟨a, image⟩ := nu_image_total_l I hU.1 Z α
     exact ⟨a, (seed a).mpr ⟨α, hα, image⟩⟩
   · intro a ha
@@ -168,16 +168,16 @@ theoremₛ nu_level_exists_l (rank : V_d I κ V) : ∃ f : Nu_rep_m I κ, Nu_lev
 theoremₛ nu_level_rank_l {s r} (id : Nu_identity_d Z s) (levels : Nu_level_d hZFC r) :
     V_d NI (nu_class_l I hU.1 s) (nu_class_l I hU.1 r) := by
   let φ : Formula 1 2 := v_m kpair_convention_l (.bound 1) (.bound 0)
-  let η : Env (N) 2 := ⟨Fin.cases (nu_class_l I hU.1 r) (fun _ => nu_class_l I hU.1 s), fun _ => nu_class_l I hU.1 s⟩
+  let η := envₛ[(N) | nu_class_l I hU.1 r, nu_class_l I hU.1 s]
   let f : Fin 2 → Nu_rep_m I κ := Fin.cases r (fun _ => s)
   obtain ⟨o⟩ := M.nonempty
   apply (v_sat_l NI (nu_extensional_l hZFC hU) η (.bound 1) (.bound 0)).mp
   apply (source_core_sat_l φ η).mp
   apply (nu_los_l hZFC hU (source_core_l φ) (source_core_closed_l φ (v_m_freeClosed _ _ _ rfl rfl)) f η
-    (Fin.cases rfl (fun _ => rfl)) o).mpr
+    (by rowₛ) o).mpr
   refine ⟨κ, hU.1.2.1, fun ξ hξ => ?_⟩
-  obtain_dep ⟨y, hy⟩ := r.total_l I hξ
-  refine ⟨Fin.cases y (fun _ => ξ), Fin.cases hy (fun _ => id ξ hξ), ?_⟩
+  obtainₛ y from r.total_l I hξ
+  refine ⟨Fin.cases y (fun _ => ξ), (by rowₛ [id ξ hξ]), ?_⟩
   exact (source_core_sat_l φ _).mpr ((v_sat_l I Z.1 _ (.bound 1) (.bound 0)).mpr (levels ξ y hy))
 
 variable (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
@@ -189,7 +189,7 @@ theoremₛ nu_level_member_l .. (levels) (f : Nu_rep_m I κ) :
     Nu_mem_d I U f r ↔ ∃ x, M.mem x V ∧ ∃ c : Nu_rep_m I κ,
       Nu_const_d I x c ∧ Nu_eq_d I U f c := by
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I Z hκ hU hn complete, ω, U, hω, hωκ, hU, hn, complete⟩
+    ⟨(fillₛ ed_cardinal_l via [I, Z]), ω, U, hω, hωκ, hU, hn, complete⟩
   have regular := measurable.regular_l I Z
   constructor
   · rintro ⟨A, hA, all⟩
@@ -213,7 +213,7 @@ theoremₛ nu_level_member_l .. (levels) (f : Nu_rep_m I κ) :
       · exact rk_unique_l I Z.1 rx ((f.function.2 ξ y x hy hx) ▸ ry)
       · contradiction
       · contradiction
-      · exact eq.trans eq'.symm
+      · balance [eq.trans]
     case bound =>
       intro ξ α hξ ha
       rcases ha with ⟨hξA, x, hx, rx⟩ | ⟨_, eq⟩
@@ -242,11 +242,11 @@ theoremₛ nu_level_member_l .. (levels) (f : Nu_rep_m I κ) :
     exact ⟨x, v_transitive_l I rank W (ZF.v_mem_l I Z hw rank hβ) x hx, d, hd, eq⟩
   · rintro ⟨x, hx, c, constant, eq⟩
     obtain ⟨α, ha⟩ := ZF.rk_exists_l I Z x
-    obtain_dep ⟨A, hA, tail⟩ := nu_tail_l Z hκ hU hn complete ((ZF.rk_mem_l I Z ha rank).mp hx)
+    obtain_dep ⟨A, hA, tail⟩ := fillₛ nu_tail_l via [Z, (ZF.rk_mem_l I Z ha rank).mp hx]
     have member : Nu_mem_d I U c r := by
       refine ⟨A, hA, fun ξ hξ => ?_⟩
       obtain ⟨hξκ, hαξ⟩ := (tail ξ).mp hξ
-      obtain_dep ⟨y, hy⟩ := r.total_l I hξκ
+      obtainₛ y from r.total_l I hξκ
       exact ⟨x, y, constant ξ hξκ, hy, (ZF.rk_mem_l I Z ha (levels ξ y hy)).mpr hαξ⟩
     exact member.left_l I hU.1 (eq.symm_l I)
 
@@ -255,7 +255,7 @@ theoremₛ nu_level_copy_l .. (levels) :
   intro q
   refine Quotient.inductionOn q (fun f => ?_)
   change Nu_mem_d I U f r ↔ ∃ x, M.mem x V ∧ Nu_image_d I hU.1 x (nu_class_l I hU.1 f)
-  refine (nu_level_member_l hZFC hU hω hωκ hκ hn complete normal rank levels f).trans ?_
+  refine (fillₛ nu_level_member_l via [f]).trans ?_
   exact ⟨fun ⟨x, hx, c, hc, eq⟩ => ⟨x, hx, c, hc, ((nu_class_eq_l I hU.1 f c).mpr eq).symm⟩,
     fun ⟨x, hx, c, hc, eq⟩ => ⟨x, hx, c, hc, (nu_class_eq_l I hU.1 f c).mp eq.symm⟩⟩
 
@@ -263,8 +263,8 @@ theoremₛ nu_level_copy_l .. (levels) :
 theoremₛ nu_rank_identify_l .. (id)
     {B} (copy : Nu_copy_d hZFC hU V B) : V_d NI (nu_class_l I hU.1 s) B := by
   obtain_dep ⟨r, levels⟩ := nu_level_exists_l hZFC rank
-  have eq := (nu_level_copy_l hZFC hU hω hωκ hκ hn complete normal rank levels).unique_l hZFC hU copy
-  exact eq ▸ nu_level_rank_l hZFC hU id levels
+  have eq := (fillₛ nu_level_copy_l via []).unique_l hZFC hU copy
+  exact eq ▸ (fillₛ nu_level_rank_l via [])
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_NormalUltrapowerRank

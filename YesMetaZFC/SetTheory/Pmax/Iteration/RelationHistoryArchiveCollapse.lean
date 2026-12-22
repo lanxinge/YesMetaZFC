@@ -23,9 +23,9 @@ theoremₛ il_bad_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
     fun i => (iso.function.bound_l (read i)).2,tuple,hist,?_⟩
   · intro a aA
     obtain_dep ⟨j,jE,ja⟩ := ref.onto a aA
-    obtain_dep ⟨x,xD,jx⟩ := hH.1.2.1 j jE
-    obtain_dep ⟨b,bB,xb⟩ := iso.function.2.1 x xD
-    exact hH.read_l kp sep ref iso j x a b jx ja xb ▸ bB
+    chaseₛ [hH.1] at j as ⟨x,xD,jx⟩
+    chaseₛ [iso.function] at x as ⟨b,bB,xb⟩
+    balance [hH.read_l]
   · exact fun q hq a ja => eq q.1 q.2.val a (atFixed q hq) ja
 
 /-- 地面公式读出的原参数值在坍塌后的坏历史中逐槽相等。 -/
@@ -86,7 +86,7 @@ theoremₛ il_param_archive_of_real_l (kp) {ω b D R o P θ I J h A E S k H B K 
   · intro q hq
     obtain ⟨ha,eq⟩ := fixed q hq
     obtain_dep ⟨i,hi,ia⟩ := ref.onto q.2 ha
-    obtain_dep ⟨x,hx,ix⟩ := matched.1.2.1 i hi
+    chaseₛ [matched.1] at i as ⟨x,hx,ix⟩
     have xa := (cp.value_l matched.1 iso.function ix).mp ia
     have va : Rd_entry_d (v q.1) q.2 K := eq ▸ read q.1
     have same := iso.injective x hx (v q.1) (typed q.1) q.2 (iso.function.bound_l va).2 xa va

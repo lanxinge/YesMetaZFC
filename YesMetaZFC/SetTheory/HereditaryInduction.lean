@@ -29,7 +29,7 @@ theoremₛ ZF.hereditary_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X)
   have all (x : M.Domain) (xt : M.mem x T) := (read x).mp (sub x xt)
   intro x xx
   by_cases xt : M.mem x T
-  · exact (all x xt).2
+  · balance [all]
   obtainₛ B,bad := ⟪y ∈ X | y ∉ T⟫
   obtain_dep ⟨y,yb,min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z) ⟨x,(bad x).mpr ⟨xx,xt⟩⟩
   obtain ⟨yx,yt⟩ := (bad y).mp yb

@@ -14,10 +14,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def il_height_ord0_m {n} (X R x : Term n) : Formula 1 n :=
+private noncomputable defₛ il_height_ord0_m {n} (X R x : Term n) : Formula 1 n :=
   rr_rel0_m (KP.ord0_m (.newest : Term 1)) X R (fun _ => x)
 
-@[simp] private theoremₛ il_height_ord0_closed_l {n} (X R x : Term n)
+@[simp] private theoremₛ il_height_ord0_closed_l .. (X R x)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hx : x.freeSupport = []) :
     (il_height_ord0_m X R x).FreeClosed := by balance [rr_rel0_closed_l, KP.ord0_m_freeClosed, Eq.refl]
 
@@ -53,14 +53,14 @@ local_alias "I" => kp_pair_l K
 theoremₛ il_height_edges_exists_l {ω X R g} (inj : M.IsSetInjectionFromTo I g X ω) :
     ∃ O, Il_height_edges0_d K ω X R g O := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ[il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] il_height_edge0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ[il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] set! (b a X R g) ⟪⌜il_height_edge0_m⌝ₚ(X, R, g, a, b)⟫
     delta0 := deltaₛ il_height_edge0_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [X,R,g].get i,fun _ => X⟩
   obtain_dep ⟨O,read⟩ := rw_rel_exists_l K φ ρ ω
   refine ⟨O,(co_inj0_iff_l K).mpr inj,read.bounded_l,fun a aω b bω => ?_⟩
   have sat : φ.toBinarySchema.denote ρ a b ↔ Il_height_edge0_d K X R g a b :=
     readₛ il_height_edge0_sat_l K _ (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-  exact (read.entry_l K).trans ((and_iff_right aω).trans ((and_iff_right bω).trans sat))
+  balance [read.entry_l]
 
 /-- 编号单射把数值边的下降还原为原生行的成员下降。 -/
 theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
@@ -79,7 +79,7 @@ theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
       by_cases e : ∃ t, M.mem t A ∧ Rd_entry_d t a O
       · obtain_dep ⟨t,tA,ta⟩ := e
         obtain_dep ⟨u,uX,v,vX,ut,va,uv,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
-        have ux : Rd_entry_d u x.val R := by chaseₛ
+        chaseₛ as ux : Rd_entry_d u x.val R
         exact ih ⟨u,uX⟩ ux t tA ut
       · exact ⟨a,aA,fun t tA ta => e ⟨t,tA,ta⟩⟩
   by_cases e : ∃ x, M.mem x X ∧ Rd_entry_d x a g
@@ -93,7 +93,7 @@ theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
 theoremₛ il_height_ordinal_l {X R x} (hx : M.mem x X) :
     Rr_denote_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x) ↔
     Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x) := by
-  let φ : Formula 1 1 := KP.ord0_m .newest
+  let φ := class! ⟪x | ⌜KP.ord0_m⌝ₚ(x)⟫
   have closed : φ.FreeClosed := KP.ord0_m_freeClosed _ rfl
   let nx : ∃ y, M.mem y X := ⟨x,hx⟩
   let N := smdl_structure_l I (R := R) nx
@@ -110,7 +110,7 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
     (oβ : M.IsOrdinal β) (sub : M.MemberSubset β X) :
     ∃ h, Fn0_d β ω h ∧ ∀ a b u v,
       Rd_entry_d a u h → Rd_entry_d b v h → (Rd_entry_d u v O ↔ M.mem a b) := by
-  let φ : Formula 1 1 := KP.ord0_m .newest
+  let φ := class! ⟪x | ⌜KP.ord0_m⌝ₚ(x)⟫
   have closed : φ.FreeClosed := KP.ord0_m_freeClosed _ rfl
   obtainₛ f, ff, read := ⟪g ∘ π⟫ via map.1.1, (fn0_function_l K edges.1.1)
   obtainₛ h, hR := ⟪f ↾ β⟫ using I
@@ -123,11 +123,11 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
   refine ⟨h,fn0_of_function_l K hFn,fun a b u v au bv => ?_⟩
   obtain_dep ⟨x,ax,xu⟩ := rel au
   obtain_dep ⟨y,by',yv⟩ := rel bv
-  have xY := map.1.1.output_mem_of_pairMember ax
-  have yY := map.1.1.output_mem_of_pairMember by'
-  have read' := edges.2.2 u (hFn.output_mem_of_pairMember au) v (hFn.output_mem_of_pairMember bv)
+  chaseₛ as xY : M.mem x Y
+  chaseₛ as yY : M.mem y Y
+  have read' := edges.2.2 u (by chaseₛ) v (by chaseₛ)
   have xy := map.relation_l I Z hw src.1 dst ax by'
-  have mem : Structure.PairMember (kp_pair_l K) a b R ↔ M.mem a b := by chaseₛ
+  chaseₛ as mem : Structure.PairMember (kp_pair_l K) a b R ↔ M.mem a b
   constructor
   · intro uv
     obtain_dep ⟨x',_,y',_,xu',yv',xy',_,_⟩ := read'.mp uv
@@ -137,8 +137,8 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
     have ord a (aβ : M.mem a β) : Rr_truth_d I X R φ (fun _ : Fin 1 => a) :=
       (rr_truth_mem_l I tr src φ (KP.ord0_delta_l _) _).mpr
         ⟨fun _ => sub a aβ,(KP.ord0_sat_l K _ .newest).mpr (oβ.mem aβ)⟩
-    have ox := (ord a (hFn.input_mem_of_pairMember au)).map_l I Z hw src.1 dst map closed (fun _ => ax)
-    have oy := (ord b (hFn.input_mem_of_pairMember bv)).map_l I Z hw src.1 dst map closed (fun _ => by')
+    have ox := (ord a (by chaseₛ)).map_l I Z hw src.1 dst map closed (fun _ => ax)
+    have oy := (ord b (by chaseₛ)).map_l I Z hw src.1 dst map closed (fun _ => by')
     exact read'.mpr ⟨x,xY,y,yY,xu,yv,xy.mp (mem.mpr ab),
       (il_height_ordinal_l K xY).mpr ox,(il_height_ordinal_l K yY).mpr oy⟩
 
@@ -258,19 +258,19 @@ theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ
       (∀ j, M.mem (v j) V₁) ∧ (∀ q ∈ il_height_slots_m ω L C α z κ J i c, v q.1 = q.2) ∧
       v 18 = d' ∧ Il_height_edges0_d K' ω Y' S' (v 19) (v 20) := by
   obtain_dep ⟨E,N,G',H',C',rows,_,new,root',steps',limits',TV,NV,GV,HV,CV,cap⟩ :=
-    il_history_numeric_rank_l ZC hw diag lin zα empty root src κX JX kx th un steps limits sizeα sizeX lim rank wV aV rV
+    (fillₛ il_history_numeric_rank_l via [])
   obtain_dep ⟨b,Y₀,S₀,p,d',Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z' diag end'.predecessor_mem
   have eq := diag.model_function.2 i b d row.old_entry last
   subst b
   obtain_dep ⟨ey,es⟩ := smdl_unique_l I' row.old_model dst
   subst Y₀ S₀
   obtain ⟨g,inj⟩ : M.CardinalLessOrEqual I' Y' ω := by
-    obtain_dep ⟨atRoot,small⟩ := rows.bounds i p d Y S d' Y' S' π row.archive last dst row.code row.new_model
+    obtain_dep ⟨atRoot,small⟩ := fillₛ rows.bounds via [row.archive, row.code, row.new_model]
     by_cases e : i = z
     · have cd : c = d := diag.model_function.2 z c d root (e ▸ last)
       have xd : c = d' := cd.trans (atRoot e).1
       obtain_dep ⟨ex,_⟩ := smdl_unique_l I' src (xd ▸ row.new_model)
-      exact ex ▸ sizeX
+      balance [ex]
     · exact ZF.exists_inclusionInjection Z' I' (small e)
   obtain_dep ⟨O,edges⟩ := il_height_edges_exists_l K' (R := S') inj
   have tr := v_transitive_l I' rank
@@ -280,15 +280,15 @@ theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ
     obtain_dep ⟨a,b,tag⟩ := inj.1.1.1 q hq
     have ab : Rd_entry_d a b g := ⟨q,tag,hq⟩
     exact ⟨a,by balance [cc, cap, row.new_entry, row.new_model, inj.1.input_mem_of_pairMember] ,
-      b,ww b (inj.1.output_mem_of_pairMember ab),tag⟩)
-  have OV := v_relation_mem_l I' rank lim wV edges.2.1
+      b,ww b (by chaseₛ),tag⟩)
+  haveₛ OV := v_relation_mem_l via [edges.2.1]
   obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := fillₛ il_history0_rank_l via []
-  have low := ZF.v_mono_l I' Z' rank rank₀ (lim₀.1.transitive.memberSubset νμ)
+  haveₛ low := ZF.v_mono_l via [Z', lim₀.1.transitive.memberSubset νμ]
   obtain_dep ⟨yU,sU⟩ := row.new_model.1.mem_l M (v_transitive_l I' rank₀) (low d' dV)
   let v : Fin 22 → M.Domain := fun j => [U₀,ω,L,C,α,T,N,G',z,κ,J,H',D,W,A,U,B,i,d',g,O,c].get j
   have cols : Il_height_cols_d K' v :=
     ⟨zα,empty,root',end',hist,row.new_entry,Y',yU,S',sU,(smdl0_iff_l K').mpr row.new_model,edges⟩
-  have up := ZF.v_mono_l I' Z' rank₀ rank₁ (lim₁.1.transitive.memberSubset μθ)
+  haveₛ up := ZF.v_mono_l via [Z', lim₁.1.transitive.memberSubset μθ]
   have up₀ a ha := up a (low a ha)
   have xV := (src.1.mem_l M tr rV).1
   have vV : ∀ j, M.mem (v j) V₁ := by
@@ -302,7 +302,7 @@ theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ
     exact fun j : Fin 0 => Fin.elim0 j
   refine_pack ⟨E,N,p,d',Y',S',π,v,row,cols,vV,?_,rfl,edges⟩
   simp only [il_height_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
-  exact_pack ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryHeightRank

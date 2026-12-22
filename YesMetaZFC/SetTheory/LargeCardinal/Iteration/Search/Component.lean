@@ -39,7 +39,7 @@ theoremₛ Itp_node_d.unique_l (k : M.Models KP) (a : Itp_node_d O P i V D)
     exact (a.tag xv key).trans (b.tag xv key).symm
   exact iff_of_false (mt (a.sub x) xv) (mt (b.sub x) xv)
 
-def Itp_maps_d (k : M.Models KP) (J O G P : M.Domain) : Prop :=
+defₛ Itp_maps_d (k) (J O G P : M.Domain) : Prop :=
   ∀ ⦃i j h⦄, M.mem i J → M.mem j J → It_map_d G i j h →
     ∃ V D W E, Itp_node_d O P i V D ∧ Itp_node_d O P j W E ∧
       Spred_s1_emb_d (kp_pair_l k) V D W E h
@@ -56,11 +56,11 @@ theoremₛ itp_node_l (fn : M.IsSetFunction I O) (ic : Rd_entry_d i c O) (code :
   · intro x
     refine ⟨fun xv => ⟨c,V,R,ic,code.1.1,xv⟩,?_⟩
     rintro ⟨d,W,S,id',tag,xw⟩
-    exact (same id' tag).1 ▸ xw
+    balance [same]
   · intro x y xv yv
     refine ⟨?_,fun xy => ⟨c,V,R,ic,code.1.1,(code.2 _ _).mpr ⟨xv,yv,xy⟩⟩⟩
     rintro ⟨d,W,S,id',tag,xy⟩
-    exact ((code.2 x y).mp ((same id' tag).2 ▸ xy)).2.2
+    balance [code.2]
   · intro x u xv tag
     refine (read x).trans ⟨?_,fun up => ⟨xv,u,tag,up⟩⟩
     rintro ⟨_,v,key,vp⟩
@@ -70,9 +70,9 @@ theoremₛ Itb_tail_d.component_l (diag : Itb_tail_d I α T J O G) (maps : Itp_m
     (ij : M.mem i J) : ∃ V D, Itp_node_d O P i V D ∧ ∃ x, M.mem x V := by
   obtain_dep ⟨g,gg⟩ := (diag.edges ij ij).mp (diag.tree.refl _ (diag.sub _ ij))
   obtain_dep ⟨V,D,_,_,src,_,_,_,_,_,left,_,_⟩ := maps ij ij gg
-  exact ⟨V,D,src,left.1.2.1⟩
+  balance [left.1.2.1]
 
-theoremₛ Itp_maps_d.step_l (maps : Itp_maps_d k J O G P) (ij : M.mem i J) (jj : M.mem j J)
+theoremₛ Itp_maps_d.step_l (maps ij) (jj : M.mem j J)
     (arrow : It_map_d G i j h) (a : Itp_node_d O P i V D) (b : Itp_node_d O P j W E) :
     Spred_s1_emb_d I V D W E h := by
   obtain_dep ⟨_,_,_,_,src,dst,emb⟩ := maps ij jj arrow

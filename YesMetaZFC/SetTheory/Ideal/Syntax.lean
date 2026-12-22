@@ -15,7 +15,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Id_base_d (D J : M.Domain) : Prop :=
+noncomputable defₛ Id_base_d (D J : M.Domain) : Prop :=
   (∀ A, M.mem A J → M.MemberSubset A D) ∧
   (∃ o, (∀ x, ¬ M.mem x o) ∧ M.mem o J) ∧
   (∀ A B, M.mem A J → M.MemberSubset B A → M.mem B J) ∧
@@ -42,7 +42,7 @@ set_predicate Id_bounded_d / id_bounded_m (κ J) in M :=
 
 theoremₛ id_bounded_delta_l {n} (κ J : Term n) : Formula.IsDelta0 (id_bounded_m κ J) := .forallMem _ (.mem _ _)
 
-noncomputable def Id_complete_d (κ D J : M.Domain) : Prop :=
+noncomputable defₛ Id_complete_d (κ D J : M.Domain) : Prop :=
   ∀ δ F, M.mem δ κ → Fn0_d δ J F →
     ∃ B, M.mem B J ∧ ∀ x, M.mem x B ↔ M.mem x D ∧ ∃ i A, M.mem i δ ∧ Rd_entry_d i A F ∧ M.mem x A
 
@@ -59,7 +59,7 @@ theoremₛ id_pos_delta_l {n} (D J A : Term n) : Formula.IsDelta0 (id_pos_m D J 
 set_predicate Id_pos_carrier_d / id_pos_carrier_m (D J Q) in M :=
   ⟪∀ A, A ∈ Q ↔ Id_pos_d(D, J, A)⟫
 
-noncomputable def Id_normal_d (κ J : M.Domain) : Prop :=
+noncomputable defₛ Id_normal_d (κ J) : Prop :=
   ∀ S f, Id_pos_d κ J S → Fn0_d S κ f →
     (∀ ξ η, M.mem ξ S → Rd_entry_d ξ η f → M.mem η ξ) →
     ∃ β T, M.mem β κ ∧ Id_pos_d κ J T ∧ ∀ ξ, M.mem ξ T ↔ M.mem ξ S ∧ Rd_entry_d ξ β f
@@ -69,12 +69,12 @@ set_predicate existing Id_normal_d / id_normal_m (κ J) in M :=
     (∀ ξ η, ξ ∈ S → rd_entry0_sat_l(ξ, η, f) → η ∈ ξ) →
     ∃ β T, β ∈ κ ∧ Id_pos_d(κ, J, T) ∧ ∀ ξ, ξ ∈ T ↔ ξ ∈ S ∧ rd_entry0_sat_l(ξ, β, f)⟫
 
-noncomputable def Id_normal_total_d (κ J : M.Domain) : Prop :=
+noncomputable defₛ Id_normal_total_d (κ J) : Prop :=
   ∀ S f, Id_pos_d κ J S → Fn0_d κ κ f →
     (∀ ξ η, M.mem ξ S → Rd_entry_d ξ η f → M.mem η ξ) →
     ∃ β T, M.mem β κ ∧ Id_pos_d κ J T ∧ ∀ ξ, M.mem ξ T ↔ M.mem ξ S ∧ Rd_entry_d ξ β f
 
-noncomputable def Id_diag_union_d (κ F D : M.Domain) : Prop :=
+noncomputable defₛ Id_diag_union_d (κ F D : M.Domain) : Prop :=
   ∀ ξ, M.mem ξ D ↔ M.mem ξ κ ∧ ∃ α A, M.mem α ξ ∧ Rd_entry_d α A F ∧ M.mem ξ A
 
 set_predicate existing Id_diag_union_d / id_diag_union_m (κ F D) in M :=
@@ -85,7 +85,7 @@ local_alias "K" => ZF.modelsKP hZF
 local_alias "I" => kp_pair_l K
 
 /-- 在 ZF 中从载体幂集分离正集族。 -/
-theoremₛ id_pos_carrier_exists_l (hZF : M.Models ZF) (D J : M.Domain) :
+theoremₛ id_pos_carrier_exists_l (hZF : M.Models ZF) (D J) :
     ∃ Q, Id_pos_carrier_d D J Q := by
   letₛ Q := ⟪A ∈ 𝒫(D) | A ∉ J⟫
   exact ⟨Q, hQ⟩
@@ -103,7 +103,7 @@ theoremₛ id_bounded_of_complete_l (hZF) {κ J}
   obtain_dep ⟨B, hBJ, hB⟩ := hc α F hα (fn0_of_function_l K hF)
   apply hb.2.2.1 B α hBJ
   intro ξ hξ
-  obtain_dep ⟨s, _, hξs⟩ := hF.2.2 ξ hξ
+  chaseₛ [hF] at ξ as ⟨s, _, hξs⟩
   have sing := ((read ξ s).mp hξs).2
   exact (hB ξ).mpr ⟨hκ.transitive α hα ξ hξ, ξ, s, hξ, hξs, (sing ξ).mpr rfl⟩
 
@@ -112,7 +112,7 @@ theoremₛ id_normal_total_iff_l (hZF) {κ J : M.Domain} :
     Id_normal_d κ J ↔ Id_normal_total_d κ J := by
   constructor
   · intro hn S f hS hf reg
-    obtain_dep ⟨R, hR⟩ := res0_exists_l K f S κ
+    obtainₛ R from res0_exists_l K f S κ
     have lift {a b} (h : Rd_entry_d a b R) : Rd_entry_d a b f := ⟨h.choose, h.choose_spec.1, hR.1 _ h.choose_spec.2⟩
     have hRS : Fn0_d S κ R := ⟨hR.2.1,
       fun a ha => (hf.2.1 a (hS.1 a ha)).imp fun b hb => ⟨hb.1, (hR.2.2 a ha b hb.1).mpr hb.2⟩,
@@ -126,10 +126,10 @@ theoremₛ id_normal_total_iff_l (hZF) {κ J : M.Domain} :
     case value =>
       intro ξ hξ
       by_cases hξS : M.mem ξ S
-      · obtain_dep ⟨η, hη, hξη⟩ := hf.2.1 ξ hξS
+      · chaseₛ [hf] at ξ as ⟨η, hη, hξη⟩
         refine ⟨η, hη, .inl ⟨hξS, hξη⟩, fun ζ hζ => ?_⟩
         rcases hζ with hζ | hζ
-        · exact hf.2.2 ξ hξS η hη ζ (hf.bound_l hζ.2).2 hξη hζ.2
+        · balance [hf.2.2]
         · exact (hζ.1 hξS).elim
       · refine ⟨ξ, hξ, .inr ⟨hξS, rfl⟩, fun ζ hζ => ?_⟩
         rcases hζ with hζ | hζ
@@ -139,13 +139,13 @@ theoremₛ id_normal_total_iff_l (hZF) {κ J : M.Domain} :
       refine ⟨fun h => ?_, fun h => (read ξ η).mpr ⟨hS.1 ξ hξ, (.inl ⟨hξ, h⟩)⟩⟩
       rcases ((read ξ η).mp h).2 with h' | h'
       · exact h'.2
-      · exact (h'.1 hξ).elim
+      · balance [h'.1]
     obtain_dep ⟨β, T, hβ, hT, fiber⟩ := hn S g hS (fn0_of_function_l K hg)
       (fun ξ η hξ hξη => reg ξ η hξ ((hgf hξ).mp hξη))
     exact ⟨β, T, hβ, hT, fun ξ => (fiber ξ).trans (and_congr_right fun hξ => hgf hξ)⟩
 
 /-- ZF 中对任意序数长集族存在对角并。 -/
-theoremₛ id_diag_union_exists_l (hZF) (κ F : M.Domain) :
+theoremₛ id_diag_union_exists_l (hZF κ F) :
     ∃ D, Id_diag_union_d κ F D := by
   letₛ D := ⟪ξ ∈ κ | ∃ α A, α ∈ ξ ∧ rd_entry0_sat_l(α, A, F) ∧ ξ ∈ A⟫
   exact ⟨D, hD⟩
@@ -155,7 +155,7 @@ theoremₛ id_diagonal_union_l (hZF) {κ J F}
     (hκ hb) (hn : Id_normal_d κ J) (hF : Fn0_d κ J F) :
     ∃ D, Id_diag_union_d κ F D ∧ M.mem D J := by
   classical
-  obtain_dep ⟨D, hD⟩ := id_diag_union_exists_l hZF κ F
+  obtainₛ D from id_diag_union_exists_l hZF κ F
   refine ⟨D, hD, Classical.byContradiction fun hDJ => ?_⟩
   have hDpos : Id_pos_d κ J D := ⟨fun ξ hξ => ((hD ξ).mp hξ).1, hDJ⟩
   letₛ f := ⟪ξ ∈ D ↦ α ∈ κ |
@@ -176,10 +176,10 @@ theoremₛ id_diagonal_union_l (hZF) {κ J F}
     · exact (hβ.2 α lt hα.1).elim
     · exact (hα.2 β gt hβ.1).elim
   case bound =>
-    exact fun ξ α hξ h => hκ.transitive ξ ((hD ξ).mp hξ).1 α h.1.1
+    balance via []
   obtain_dep ⟨β, T, hβκ, hT, fiber⟩ := hn D f hDpos (fn0_of_function_l K hf)
     (fun ξ η hξ hξη => ((read ξ η).mp hξη).2.1.1)
-  obtain_dep ⟨A, hAJ, hβA⟩ := hF.2.1 β hβκ
+  chaseₛ [hF] at β as ⟨A, hAJ, hβA⟩
   apply hT.2
   apply hb.2.2.1 A T hAJ
   chaseₛ

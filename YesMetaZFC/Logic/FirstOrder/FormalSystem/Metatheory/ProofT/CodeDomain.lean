@@ -39,7 +39,7 @@ noncomputable abbrev successor_code_domain_free : SetContext := [SetSort.set]
 /-- 对象证明码沿 von Neumann 后继无缺口的内在条件模板。 -/
 noncomputable def successor_code_domain : FormulaTemplate.Unary where
   body :=
-    let point : SetOpenTerm successor_code_domain_free := .fvar .here
+    let point : SetOpenTerm successor_code_domain_free := vₘ[.here]
     ((point ≐ₘ ∅ₘ) ∨ₘ (∅ₘ ∈ₘ point)) ∧ₘ
       set_levy_bound.boundedForall point
         ((Sₘ(bₘ[.here]) ≐ₘ point.weakenBound SetSort.set) ∨ₘ
@@ -48,7 +48,7 @@ noncomputable def successor_code_domain : FormulaTemplate.Unary where
 /-- 后继码域模板本体是正式的 Lévy `Delta0` 公式。 -/
 theoremₛ successor_code_domain_body_delta0 :
     Formula.IsDelta0 set_levy_bound successor_code_domain.body := by
-  let point : SetOpenTerm successor_code_domain_free := .fvar .here
+  let point : SetOpenTerm successor_code_domain_free := vₘ[.here]
   have hBody :
       Formula.IsDelta0 set_levy_bound
         ((Sₘ(bₘ[.here]) ≐ₘ point.weakenBound SetSort.set) ∨ₘ

@@ -60,16 +60,16 @@ theoremₛ rr_graph_comp_l {N R Γ X S k} (nx : ∃ x, M.mem x N) (ny : ∃ x, M
   let η : Env (smdl_structure_l I (R := S) ny) 6 :=
     ⟨Fin.cases t' (Fin.cases s' (Fin.cases r' (Fin.cases c' (Fin.cases b' (fun _ => a'))))), fun _ => a'⟩
   have move (φ : Formula 1 6) (closed : φ.FreeClosed) (delta : φ.IsDelta0) :=
-    rr_graph_delta_l I nx ny ⟨a.val, fk.1.input_mem_of_pairMember ha⟩ inside down fk pred φ closed delta ρ η
+    rr_graph_delta_l I nx ny ⟨a.val, by chaseₛ⟩ inside down fk pred φ closed delta ρ η
       (Fin.cases ht (Fin.cases hs (Fin.cases hr (Fin.cases hc (Fin.cases hb (fun _ => ha))))))
   have fr' : Fn0_d a' b' r' := (fn0_sat_l ey ..).mp
-    ((move (fn0_m (.bound 5) (.bound 4) (.bound 2)) (by simp -implicitDefEqProofs) (fn0_delta_l ..)).mp
+    ((move (fn0_m (.bound 5) (.bound 4) (.bound 2)) (by closedₛ) (fn0_delta_l ..)).mp
       ((fn0_sat_l ex ..).mpr fr))
   have fs' : Fn0_d b' c' s' := (fn0_sat_l ey ..).mp
-    ((move (fn0_m (.bound 4) (.bound 3) (.bound 1)) (by simp -implicitDefEqProofs) (fn0_delta_l ..)).mp
+    ((move (fn0_m (.bound 4) (.bound 3) (.bound 1)) (by closedₛ) (fn0_delta_l ..)).mp
       ((fn0_sat_l ex ..).mpr fs))
   exact (cg_iff_l ey fr' fs').trans ((cp0_sat_l ey ..).symm.trans
     ((move (cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) (cp0_delta_l ..)).symm.trans (cp0_sat_l ex ..)))
+      (by closedₛ) (cp0_delta_l ..)).symm.trans (cp0_sat_l ex ..)))
 
 end YesMetaZFC.SetTheory.Internal

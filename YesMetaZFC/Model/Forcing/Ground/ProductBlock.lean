@@ -66,7 +66,7 @@ theoremₛ image_fp_at_l {ω A n p} :
     · rintro ⟨s,is⟩
       balance [Iff.mp, image_member_l, ((block.domain (e i)).mpr ⟨e s,(edge i s p).mp is⟩)]
     · intro i s is
-      obtain_dep ⟨κ,m,ia,hm,fs⟩ := block.coordinates (e i) (e s) ((edge i s p).mp is)
+      obtain_dep ⟨κ,m,ia,hm,fs⟩ := fillₛ block.coordinates .. ((edge i s p).mp is)
       obtain_dep ⟨i₀,κ₀,ia₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full ia
       obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
       exact ⟨κ₀,m₀,inj eq ▸ ia₀,hm₀,by balance [Iff.mpr, fp_function_image_l]⟩
@@ -79,8 +79,7 @@ theoremₛ image_fp_le_l {p q} :
     obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
     obtain_dep ⟨t,it,sub⟩ := le i₀ s₀ is₀
     refine ⟨e t,(edge i₀ t p).mp it,fun y hy => ?_⟩
-    obtain ⟨x,hx,rfl⟩ := (full s₀ y).mp hy
-    balance [Iff.mpr, image_member_l, sub]
+    balance via [(full s₀ y).mp hy]
   · intro le i s is
     obtain_dep ⟨t,it,sub⟩ := le (e i) (e s) ((edge i s q).mp is)
     obtain_dep ⟨i₀,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it

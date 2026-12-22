@@ -9,7 +9,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-private noncomputable def first_d (v : Nat → Nat) (s : Nat) : Prop :=
+private noncomputable defₛ first_d (v : Nat → Nat) (s : Nat) : Prop :=
   v s = 1 ∧ ∀ u < snd_l s, v (pair_l (fst_l s) u) ≠ 1
 
 private theoremₛ first_test_m {X} {v} (hv : Prim X v) : Test_d X (first_d v) := by
@@ -31,7 +31,7 @@ private theoremₛ first_unique_m {v} {s t} (hs : first_d v s) (ht : first_d v t
     _ = pair_l (fst_l t) (snd_l t) := by rw [coord, same]
     _ = t := pair_unpair_l t
 
-private theoremₛ first_exists_m (v : Nat → Nat) {n t} (h : v (pair_l n t)=1) :
+private theoremₛ first_exists_m (v) {n t} (h : v (pair_l n t)=1) :
     ∃ u, first_d v (pair_l n u) := by
   induction t using Nat.strongRecOn with
   | ind t ih =>

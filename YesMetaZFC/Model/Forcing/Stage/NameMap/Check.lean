@@ -12,9 +12,7 @@ theoremₛ nmap_check_l (hZF : M.Models ZF) {b c}
     (hs : Check_d M b x s) (ht : Check_d M c x t) : Nmap_d M F s t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push b).push c
   let φ : UnarySchema 3 := {
-    code := closedₛ .forallE (.forallE (.imp
-      (.conj (check_m (.bound 4) (.bound 2) (.bound 1)) (check_m (.bound 3) (.bound 2) .newest))
-      (nmap_m (.bound 5) (.bound 1) .newest))) }
+    code := closedₛ set! (x y z K) ⟪∀ v t, ⌜check_m⌝ₚ(z, x, v) ∧ ⌜check_m⌝ₚ(y, x, t) → ⌜nmap_m⌝ₚ(K, v, t)⟫ }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Check_d M b x s ∧ Check_d M c x t → Nmap_d M F s t := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, check_sat_l M hZF.1, nmap_sat_l M hZF.1]
@@ -23,13 +21,13 @@ theoremₛ nmap_check_l (hZF : M.Models ZF) {b c}
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have hall := hI φ ρ (fun x ih => (hφ x).mpr (by
     rintro s t ⟨hs, ht⟩
-    obtain ⟨v, hv⟩ := nmap_exists_l M hZF F s
+    obtainₛ v from nmap_exists_l M hZF F s
     have he : v = t := hZF.1.eq_of_same_members v t (fun w => by
       constructor
       · intro hw
         obtain_dep ⟨a, d, a', d', had, haa, hdd, hw⟩ := (nmap_mem_l M hZF.1 hI hv w).mp hw
         obtain_dep ⟨rfl, y, hy, hya⟩ := (check_entry_l M hZF.1 hI hP hs a d).mp had
-        obtain ⟨u, hu⟩ := check_child_l M ht hy
+        obtainₛ u from check_child_l M ht hy
         have hau := (hφ y).mp (ih y hy) a u ⟨hya, hu⟩
         have ha := nmap_unique_l M hZF.1 hI F a a' u haa hau
         exact (check_mem_l M hZF.1 hI ht w).mpr ⟨y, u, hy, hu, ha ▸ (hf d').mp hdd ▸ hw⟩

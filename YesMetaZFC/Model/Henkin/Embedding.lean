@@ -22,8 +22,8 @@ variable {σ : Signature.{u, v, w}}
 /-! ## 重命名与替换的提升 -/
 
 /-- 原签名重命名在 Henkin 扩张中的同一排序映射。 -/
-noncomputable def liftRenaming
-    {sourceBound sourceFree targetBound targetFree : SortContext σ} :
+noncomputable defₛ liftRenaming
+    {sourceBound sourceFree targetBound targetFree} :
     Renaming σ sourceBound sourceFree targetBound targetFree →
       Renaming (HSignature σ) sourceBound sourceFree targetBound targetFree
   | .id => .id
@@ -31,15 +31,15 @@ noncomputable def liftRenaming
       .map boundRenaming freeRenaming
 
 /-- 原签名变量替换逐项提升到 Henkin 扩张。 -/
-noncomputable def liftVariableSubstitution
-    {source targetBound targetFree : SortContext σ}
+noncomputable defₛ liftVariableSubstitution
+    {source targetBound targetFree}
     (substitution : VariableSubstitution σ source targetBound targetFree) :
     VariableSubstitution (HSignature σ) source targetBound targetFree :=
   fun entry => liftTerm (substitution entry)
 
 /-- 原签名替换逐项提升到 Henkin 扩张。 -/
-noncomputable def liftSubstitution
-    {sourceBound sourceFree targetBound targetFree : SortContext σ} :
+noncomputable defₛ liftSubstitution
+    {sourceBound sourceFree targetBound targetFree} :
     Substitution σ sourceBound sourceFree targetBound targetFree →
       Substitution (HSignature σ) sourceBound sourceFree
         targetBound targetFree
@@ -163,10 +163,8 @@ end
   balance [liftFormula_renameMapped]
 
 @[simp] theoremₛ liftVariableSubstitution_liftBound
-    {source targetBound targetFree}
-    (introduced)
-    (substitution :
-      VariableSubstitution σ source targetBound targetFree) :
+    ..
+    (introduced substitution) :
     (liftVariableSubstitution
         (VariableSubstitution.liftBound introduced substitution) :
       VariableSubstitution (HSignature σ) (introduced :: source)
@@ -179,7 +177,7 @@ end
   cases entry with
   | here => rfl
   | there previous =>
-      exact liftTerm_weakenBound introduced (substitution previous)
+      balance [liftTerm_weakenBound]
 
 @[simp] theoremₛ liftVariableSubstitution_weakenBound
     ..
@@ -193,7 +191,7 @@ end
       VariableSubstitution (HSignature σ) source
         (introduced :: targetBound) targetFree) := by
   funext resultSort entry
-  exact liftTerm_weakenBound introduced (substitution entry)
+  balance [liftTerm_weakenBound]
 
 @[simp] theoremₛ liftVariableSubstitution_boundId
     {bound free : SortContext σ} :
@@ -580,7 +578,7 @@ theoremₛ liftTheory_avoids
     ∀ sort index, ¬ Formula.usesWitness sort index sentence := by
   rintro sort index
   rcases hSentence with ⟨source, _, rfl⟩
-  exact liftFormula_not_usesWitness sort index source
+  balance [liftFormula_not_usesWitness]
 
 /-! ## Hilbert 推导的正向提升 -/
 
@@ -861,7 +859,7 @@ noncomputable def henkinReduct
   relInterp := M.relInterp
 
 /-- Henkin 环境在原签名还原上的同载体环境。 -/
-noncomputable def henkinReductEnv
+noncomputable defₛ henkinReductEnv
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
     {bound free : SortContext σ} (env : Env M bound free) :
     Env (henkinReduct M) bound free where
@@ -871,7 +869,7 @@ noncomputable def henkinReductEnv
 @[simp] theoremₛ henkinReductEnv_pushBound
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier sort) :
+    (env) (value : M.Carrier sort) :
     henkinReductEnv (env.pushBound value) =
       (henkinReductEnv env).pushBound value :=
   by
@@ -905,7 +903,7 @@ mutual
   | .bvar _ | .fvar _ => rfl
   | .app function arguments =>
       change M.funcInterp (.base function) _ = M.funcInterp (.base function) _
-      exact congrArg (M.funcInterp (.base function)) (eval_liftArguments env arguments)
+      balance [congrArg, eval_liftArguments]
 
 @[simp] theoremₛ eval_liftArguments
     {M : Structure.{u, max u v, w, x} (HSignature σ)}

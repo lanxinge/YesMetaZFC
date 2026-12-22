@@ -81,7 +81,7 @@ theoremₛ Dj_slice_d.collect_l (hw : M.IsOmega ω) (h : Dj_slice_d k ω r A)
     constructor
     · intro sd
       obtain_dep ⟨u, ud, rfl⟩ := (full D s).mp sd
-      exact (test u).mp ud
+      balance [test]
     · intro sa
       obtain_dep ⟨S, sc, hS⟩ := all s sa
       exact (test ⟨s, tc_unique_l Z.1 sc tc ▸ hS⟩).mpr sa

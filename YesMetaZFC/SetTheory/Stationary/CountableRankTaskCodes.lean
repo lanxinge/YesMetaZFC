@@ -16,11 +16,11 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 theoremₛ cr_task_tc_countable_l {ω B J x} (hw : M.IsOmega ω)
     (space : Baire_d I ω B) (tasks : Cr_task_domain_d I ω B J) (hx : M.mem x J) :
     ∃ S, Tc_d (M := M) x S ∧ M.CardinalLessOrEqual I S ω := by
-  obtain ⟨κ,hκ⟩ := ZF.exists_hartogsNumber Z I ω
+  obtainₛ κ from ZF.exists_hartogsNumber Z I ω
   obtainₛ f₀, id := ⟪idₛ(ω)⟫ using I
   have wκ := (hκ.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr ⟨f₀, id.1⟩
   have reg := ZFC.hartogs_regular_l I hZFC hw ⟨ZF.omega_cardinal_l I Z hw, f₀, id.1⟩ hκ
-  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hH wκ
   have trans := ZF.h_transitive_l I Z hH
   have pair {p a b} (h : KPair_d M p a b) (ha : M.mem a H) (hb : M.mem b H) : M.mem p H :=
@@ -61,11 +61,11 @@ theoremₛ cr_task_tc_countable_l {ω B J x} (hw : M.IsOmega ω)
         exact ⟨j,hj,a,val j a hj ⟨b,jb,hb⟩,jb⟩
       · intro j hj
         obtain_dep ⟨a,ha⟩ := (dom j).mp hj
-        exact ⟨a,val j a hj ha,ha⟩)
+        balance via [])
   have cH := pair cF program (num (hw.transitive (ZF.modelsKP Z) l hF.1 k hk))
   obtain_dep ⟨S,μ,tc,μκ,bound⟩ := (hH x).mp (pair hx (pair ha cH (num hi)) pH)
-  obtain_dep ⟨f,hf⟩ := bound
-  obtain_dep ⟨g,hg⟩ := (hκ.2 μ (hκ.1.mem μκ)).mp μκ
+  obtainₛ f from bound
+  obtainₛ g from (hκ.2 μ (hκ.1.mem μκ)).mp μκ
   exact ⟨S,tc,ZF.exists_compositionInjection Z I hf hg⟩
 
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
@@ -79,13 +79,12 @@ theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
     (nums : ∀ r, (N).mem r w → ∃ n, M.mem n ω ∧ Cr_image_d hZFC h n r)
     {u} (ip : Cr_image_d hZFC h u p) (size : M.CardinalLessOrEqual I u ω) :
     ∀ r, (N).mem r p ↔ ∃ v, M.mem v u ∧ Cr_image_d hZFC h v r := by
-  obtain_dep ⟨f,hf⟩ := size
+  obtainₛ f from size
   obtain_dep ⟨q,iq⟩ := cr_image_total_l hZFC h f
   let σ : Env M 3 := ⟨fun i => [f,u,ω].get i,fun _ => ω⟩
   let τ : Env (N) 3 := ⟨fun i => [q,p,w].get i,fun _ => w⟩
   have maps : ∀ i, Cr_image_d hZFC h (σ.bound i) (τ.bound i) := by
-    intro i
-    exact Fin.cases iq (Fin.cases ip (Fin.cases iw (fun i => Fin.elim0 i))) i
+    rowₛ
   let φ : Formula 1 3 := Formula.isInjectionFromTo kpair_convention_l (.bound 0) (.bound 1) (.bound 2)
   have hφ : φ.FreeClosed := Formula.isInjectionFromTo_freeClosed _ _ _ _ rfl rfl rfl
   have ft := (Formula.satisfies_isInjectionFromTo_iff J NZ.1 τ (.bound 0) (.bound 1) (.bound 2)).mp
@@ -100,8 +99,7 @@ theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
   let σ' : Env M 3 := ⟨fun i => [u,n,f].get i,fun _ => ω⟩
   let τ' : Env (N) 3 := ⟨fun i => [p,s,q].get i,fun _ => w⟩
   have maps' : ∀ i, Cr_image_d hZFC h (σ'.bound i) (τ'.bound i) := by
-    intro i
-    exact Fin.cases ip (Fin.cases in' (Fin.cases iq (fun i => Fin.elim0 i))) i
+    rowₛ
   let ψ : Formula 1 3 := .existsMem (.bound 0) (rd_entry0_m .newest (.bound 2) (.bound 3))
   have hψ : ψ.FreeClosed := (Formula.existsMem_freeClosed _ _).mpr
     ⟨rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
@@ -129,7 +127,7 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     obtain_dep ⟨x,rx⟩ := (rel.left r).mp (tb w ((rel.left w).mpr ⟨_,wc⟩) r hr)
     obtain_dep ⟨n,hn,ex⟩ := (ef ω x).mp ((rel.compare r w x _ rx wc).2.mp hr)
     obtain_dep ⟨v,iv⟩ := cr_image_total_l hZFC h n
-    have nv := cr_rank_omega_point_l hZFC h z e ei ef lim above quot ib tb td rel n v hn iv
+    haveₛ nv := cr_rank_omega_point_l via []
     have rig := (rel.compare v r _ x nv rx).1.mpr ex
     exact ⟨n,hn,rig ▸ iv⟩
   have fixed (v : M.Domain) (av : Acc M.mem v) :
@@ -138,8 +136,8 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     | intro v _ ih =>
       intro hv hW r ir
       obtain_dep ⟨x,rx⟩ := (rel.left r).mp ((cr_image_member_l hZFC h ir ib).mpr hW)
-      obtainₛ f, hf := ⟪v ↪ T⟫ using I via (tc.1 v hv)
-      obtain_dep ⟨g,hg⟩ := size
+      letₛ f := ⟪v ↪ T⟫ using I via (tc.1 v hv)
+      obtainₛ g from size
       have small := ZF.exists_compositionInjection Z I hf hg
       have members := cr_countable_image_l hZFC h iw nums ir small
       have eq := z.1.eq_of_same_members x (e v) fun y => by
@@ -147,13 +145,13 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
         · intro hy
           obtain_dep ⟨s,sy⟩ := (rel.right y).mp (td x ((rel.right x).mpr ⟨r,rx⟩) y hy)
           obtain_dep ⟨a,ha,ia⟩ := (members s).mp ((rel.compare s r y x sy rx).2.mpr hy)
-          have sa := ih a ha (tc.1 v hv a ha) (v_transitive_l I h.rank v hW a ha) s ia
-          exact (ef v y).mpr ⟨a,ha,(rel.compare s s (e a) y sa sy).1.mp rfl⟩
+          haveₛ sa := ih via [tc.1 v hv a ha, v_transitive_l I h.rank v hW a ha]
+          balance [ef, rel.compare, e]
         · intro hy
           obtain ⟨a,ha,rfl⟩ := (ef v y).mp hy
           obtain_dep ⟨s,is⟩ := cr_image_total_l hZFC h a
-          have sa := ih a ha (tc.1 v hv a ha) (v_transitive_l I h.rank v hW a ha) s is
-          exact (rel.compare s r _ _ sa rx).2.mp ((members s).mpr ⟨a,ha,is⟩)
+          haveₛ sa := ih via [tc.1 v hv a ha, v_transitive_l I h.rank v hW a ha]
+          balance [rel.compare]
       exact eq ▸ rx
   balance [fixed, tc.2.1]
 
@@ -168,7 +166,7 @@ theoremₛ cr_rank_ground_trace_l (z e ei ef lim above) (acc : Acc M.mem W)
   have hW := v_transitive_l I h.rank Jg hJ u hu
   obtain_dep ⟨T,tc,size⟩ := cr_task_tc_countable_l hZFC h.omega hb tasks hu
   obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h u
-  have fixed := cr_rank_hc_fixed_l hZFC h z e ei ef lim above quot ib iw tb td rel wc hW (acc.inv hW) tc size ip
+  haveₛ fixed := cr_rank_hc_fixed_l via [acc.inv hW]
   exact (cr_image_member_l hZFC h ip id).symm.trans (rel.compare _ _ _ _ fixed dc).2
 
 end YesMetaZFC.SetTheory.Stationary

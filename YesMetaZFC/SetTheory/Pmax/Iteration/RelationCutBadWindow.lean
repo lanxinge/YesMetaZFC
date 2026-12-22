@@ -26,10 +26,10 @@ private theoremₛ il_rank_acc_l {x A β F b}
       intro y ya yq
       refine .intro y fun t ty => ?_
       have ta := tr y ya t ty
-      obtain_dep ⟨p,pβ,tp⟩ := fn.2.1 t ta
+      chaseₛ [fn] at t as ⟨p,pβ,tp⟩
       let r : {y // M.mem y b} := ⟨p,inside p pβ⟩
       exact ih r (down t ta y ya p pβ q.val (fn.bound_l yq).2 ty tp yq) t ta tp
-  obtain_dep ⟨p,pβ,xp⟩ := fn.2.1 x xa
+  chaseₛ [fn] at x as ⟨p,pβ,xp⟩
   balance [aux, (wf.apply ⟨p,inside p pβ⟩)]
 
 variable (Z : M.Models ZF)
@@ -54,11 +54,11 @@ theoremₛ il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S}
   dsimp only
   intro bad
   let K := smdl_structure_l I (R := S) dst.2.1
-  have map := d.elementary z i f c N R b C S zi zc ib src dst
+  haveₛ map := d.elementary via []
   have hi := (d.order.bound z i (d.map_bound_l Z zi)).2
-  have kpC := map.native_models_l Z hw src dst kp
-  have cf := il_diagram_ordinal_cofinal_l Z hw hz d zc steps limits linear κN jN src kp i
-  have rk := (il_local_rank_iff_l Z hw src dst map kp).mp rank
+  haveₛ kpC := map.native_models_l via []
+  haveₛ cf := il_diagram_ordinal_cofinal_l via [i]
+  have rk := (fillₛ il_local_rank_iff_l via []).mp rank
   apply Classical.byContradiction
   intro no
   apply bad
@@ -69,7 +69,7 @@ theoremₛ il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S}
   obtain_dep ⟨a,an,ar,b',ab,βb⟩ := cf hi f b C S zi ib dst β.val β.property βr
   let a₀ : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨a,an⟩
   have oa := (il_ord_native_l Z src kp an).mp ar
-  let b₀ : K.Domain := ⟨b',map.1.1.output_mem_of_pairMember ab⟩
+  let b₀ : K.Domain := ⟨b',by chaseₛ⟩
   have ob : K.IsOrdinal b₀ := by balance [Iff.mp, il_ord_arrow_l]
   have wf : Il_window_wf_d b₀ := by
     apply Classical.byContradiction
@@ -122,9 +122,9 @@ theoremₛ il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β :
   intro oη bad
   let d := h.1
   have zc := h.2.2.1.1
-  have mf := d.elementary z i f c N R b C T zi zc ib src dst
+  haveₛ mf := d.elementary .. zi zc ib src dst
   let K := smdl_structure_l I (R := T) dst.2.1
-  let β₀ : K.Domain := ⟨β,mf.1.1.output_mem_of_pairMember ee⟩
+  let β₀ : K.Domain := ⟨β,by chaseₛ⟩
   have oβ : K.IsOrdinal β₀ := by balance [Iff.mp, il_ord_arrow_l]
   obtain_dep ⟨y,yβ,bad'⟩ := il_bad_shrink_l oβ bad
   have hi := (d.order.bound z i (d.map_bound_l Z zi)).2
@@ -132,18 +132,18 @@ theoremₛ il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β :
   have kγ := d.order.ordinal.transitive i hi k ki
   obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z kγ
   obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz ((d.model_domain z).mpr ⟨c,zc⟩) kγ
-  have mq := d.elementary z k q c N R n X S zq zc kn src pre
-  have pg := d.elementary k i g n X S b C T kg kn ib pre dst
-  obtain_dep ⟨a,aX,ea⟩ := mq.1.1.2.2 η (mf.1.1.input_mem_of_pairMember ee)
-  obtain_dep ⟨a',_,ab⟩ := pg.1.1.2.2 a aX
+  haveₛ mq := d.elementary via [zc]
+  haveₛ pg := d.elementary via [ib]
+  chaseₛ [mq.1] at η as ⟨a,aX,ea⟩
+  chaseₛ [pg.1] at a as ⟨a',_,ab⟩
   have eq := mf.1.1.1.2 η a' β (d.comp z k i q g f zq kg zi η a a' ea ab) ee
   have hβ : Rd_entry_d a β g := eq ▸ ab
   have low := (pg.relation_l I Z hw pre dst zy hβ).mpr yβ
   have oa := (il_ord_arrow_l Z hw src pre mq kp ea).mp oη
   have oz := oa.mem (show (smdl_structure_l I (R := S) pre.2.1).mem
-    ⟨ζ,pg.1.1.input_mem_of_pairMember zy⟩ ⟨a,aX⟩ from low)
-  have cert := (il_ord_native_l Z pre (mq.native_models_l Z hw src pre kp)
-    (pg.1.1.input_mem_of_pairMember zy)).mpr oz
+    ⟨ζ,by chaseₛ⟩ ⟨a,aX⟩ from low)
+  have cert := (il_ord_native_l Z pre (fillₛ mq.native_models_l via [])
+    (by chaseₛ)).mpr oz
   exact_pack ⟨k,n,X,S,q,g,a,ζ,y.val,ki,kn,pre,zq,kg,ea,low,cert,zy,yβ,y.property,bad'⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -203,15 +203,15 @@ theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η 
   obtain_dep ⟨A,K,rows,small,first,ss,sc,graph⟩ := fillₛ il_cut_history_l via [budget, steps]
   obtain_dep ⟨e,ie⟩ := (rows.domain i).mp endβ.predecessor_mem
   obtain_dep ⟨l,zl⟩ := small.map_l Z (pre.map_bound_l Z zp')
-  have mp := pre.elementary z i p c B R b C W zp' zc' ib' base.source dst
-  obtain_dep ⟨m',m'C,mm⟩ := mp.1.1.2.2 m hm
-  obtain_dep ⟨E,V,sub,subcut⟩ := rows.read i b C W p m' e ib' dst zp' mm ie
+  haveₛ mp := pre.elementary via [base.source]
+  chaseₛ [mp.1] at m as ⟨m',m'C,mm⟩
+  obtain_dep ⟨E,V,sub,subcut⟩ := fillₛ rows.read .. ib' dst zp' mm ie
   have ηl := (graph z i p l d D S zp' zl first base.target η a).mpr ⟨ηD,ηa⟩
-  have al : M.mem a E := (small.elementary z i l d D S e E V zl first ie base.target sub.target).1.1.output_mem_of_pairMember ηl
+  have al : M.mem a E := (fillₛ small.elementary .. zl first ie base.target sub.target).1.1.output_mem_of_pairMember ηl
   have ex : Rf_ext_d I B R := fun x hx y hy h => congrArg Subtype.val
     (kpB.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => h z.val z.property))
-  obtain_dep ⟨κ',_,kk⟩ := mp.1.1.2.2 κ (base.subset κ kD)
-  obtain_dep ⟨P',_,pp⟩ := mp.1.1.2.2 P (base.subset P pD)
+  chaseₛ [mp.1, (base.subset κ kD)] at κ as ⟨κ',_,kk⟩
+  chaseₛ [mp.1, (base.subset P pD)] at P as ⟨P',_,pp⟩
   have trans := (il_native_budget_image_l Z hw base.source dst ex mp ⟨κ,base.subset κ kD⟩ ⟨m,hm⟩
     ⟨P,base.subset P pD⟩ kk mm pp budget).1
   have below (x : M.Domain) (hx : M.mem x C) (xa : Rd_entry_d x a W) : M.mem x E :=
@@ -219,7 +219,7 @@ theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η 
   have bad' : ¬ WellFounded (fun x y : {x // M.mem x E ∧ Rd_entry_d x a V} => Rd_entry_d x.val y.val V) := by
     intro good
     let f (x : {x // M.mem x C ∧ Rd_entry_d x a W}) : {x // M.mem x E ∧ Rd_entry_d x a V} := by
-      have hx := below x.val x.property.1 x.property.2
+      haveₛ hx := below .. x.property.1 x.property.2
       exact ⟨x.val,hx,(sub.relation x.val a).mpr ⟨hx,al,x.property.2⟩⟩
     apply bad
     exact Subrelation.wf (fun {x y} xy => (sub.relation x.val y.val).mpr

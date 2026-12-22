@@ -25,11 +25,10 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
     obtain_dep ⟨a,ra⟩ := (hF.2.1.2.2 r).mp hr
     rcases hF.2.2 r a ra with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · refine_pack ⟨2,.mem (.bound 0) (.bound 1),Fin.cases i (fun _ => j),⟨rfl,rfl⟩,
-        Fin.cases hi (fun _ => hj),fun s hE hH ρ f hf read => ?_⟩
+        by rowₛ,fun s hE hH ρ f hf read => ?_⟩
       balance [ssat_rel_l, (read 0), (read 1)]
     · refine_pack ⟨2,pf_equal_m (.bound 0) (.bound 1),Fin.cases i (fun _ => j),
-        (fun j => Fin.cases rfl (Fin.cases rfl (fun x => Fin.elim0 x)) j),
-        Fin.cases hi (fun _ => hj),fun _ hE hH ρ f hf read => ?_⟩
+        (fun j => Fin.cases rfl (Fin.cases rfl (fun x => Fin.elim0 x)) j), by rowₛ,fun _ hE hH ρ f hf read => ?_⟩
       exact (ssat_eq_l I Z hF hH ra op hE hf (read 0) (read 1)).trans ⟨Subtype.ext,congrArg Subtype.val⟩
     · obtain_dep ⟨p,np⟩ := (wt_num_members_l Z.1 nr i).mp hi
       obtain_dep ⟨q,nq⟩ := (wt_num_members_l Z.1 nr j).mp hj
@@ -43,7 +42,7 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
         simpa only [Env.reindex,Function.comp_apply,Fin.addCases_left] using read (Fin.castAdd b t))
       have b₀ := ψread s hE hH (ρ.reindex (Fin.natAdd a)) f hf (fun t => by
         simpa only [Env.reindex,Function.comp_apply,Fin.addCases_right] using read (Fin.natAdd a t))
-      exact (ssat_nor_l I Z hF hH ra op hf).trans (not_congr (or_congr
+      exact (fillₛ ssat_nor_l via []).trans (not_congr (or_congr
         (a₀.trans (Definitional.Semantics.satisfies_rename _ _ _ _).symm)
         (b₀.trans (Definitional.Semantics.satisfies_rename _ _ _ _).symm)))
     · obtain_dep ⟨p,np⟩ := (wt_num_members_l Z.1 nr j).mp hj
@@ -52,7 +51,7 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
       have uc (t : Fin d) : (u t).freeSupport = [] := by by_cases e : v t = i <;> simp [u,e]
       refine_pack ⟨d,.existsE (φ.bind u),v,(Definitional.Formula.freeClosed_bind_iff_of_closed _ uc _).mpr fc,vm,?_⟩
       intro c X R E H s hE hH ρ f hf read
-      refine (ssat_exists_l I Z hF hH ra op hf).trans ?_
+      refine (fillₛ ssat_exists_l via []).trans ?_
       have bound (y : (smdl_structure_l I (R := R) s.2.1).Domain) g
           (hg : Senv_update_d I f i y.val g) (t : Fin d) :
           M.PairMember I (v t) ((Definitional.Env.substitute (ρ.push y) u).bound t).val g := by
@@ -88,12 +87,12 @@ theoremₛ pf_smap_l (Z) {ω c d X Y R S j} (hw : M.IsOmega ω)
   have kω := (hw.isOrdinal (ZF.modelsKP Z)).transitive n code.2.1.1 k code.2.2
   obtain_dep ⟨m,num⟩ := std k kω
   obtain_dep ⟨p,φ,v,fc,vm,read⟩ := pf_ssat_standard_l I Z code.2.1 code.2.2 num
-  obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R A F code.2.1.2.1.1
-  obtain_dep ⟨J,hJ⟩ := seval_exists_l I Z Y S B F code.2.1.2.1.1
+  obtainₛ H from seval_exists_l I Z X R A F code.2.1.2.1.1
+  obtainₛ J from seval_exists_l I Z Y S B F code.2.1.2.1.1
   have total (i : Fin p) : ∃ x : (smdl_structure_l I (R := R) s.2.1).Domain, M.PairMember I (v i) x.val f := by
     obtain_dep ⟨x,hx,fx⟩ := hf.2.2 _ (vm i); exact ⟨⟨x,hx⟩,fx⟩
   obtain_dep ⟨w,hw'⟩ := Classical.axiomOfChoice total
-  obtain_dep ⟨x,hx⟩ := s.2.1
+  obtainₛ x from s.2.1
   let ρ : Env (smdl_structure_l I (R := R) s.2.1) p := ⟨w,fun _ => ⟨x,hx⟩⟩
   have hρ i := align (v i) (vm i) (w i).val (e (w i)).val (hw' i) (graph (w i))
   exact (satisfies_decode_l I Z.1 s code a).trans

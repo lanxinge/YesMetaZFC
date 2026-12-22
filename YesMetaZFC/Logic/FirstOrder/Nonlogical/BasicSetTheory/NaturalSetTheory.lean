@@ -17,10 +17,10 @@ open scoped Symbols
 
 /-! ## 有界与无界子集 -/
 
-noncomputable def unbounded_subset_condition {bound free : SetContext}
+noncomputable defₛ unbounded_subset_condition {bound free}
     (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let boundElement : SetTerm bound (SetSort.set :: free) := .fvar .here
-  let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+  let boundElement : SetTerm bound (SetSort.set :: free) := vₘ[.here]
+  let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let subset' := subset.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let relation' := relation.weakenFree SetSort.set
@@ -40,16 +40,16 @@ noncomputable def unbounded_subset_definition_instance {bound free : SetContext}
 
 noncomputable def unbounded_subset_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let subset : SetOpenTerm free := .fvar (.there (.there .here))
-  let relation : SetOpenTerm free := .fvar (.there .here)
-  let carrier : SetOpenTerm free := .fvar .here
+  let subset : SetOpenTerm free := vₘ[.there (.there .here)]
+  let relation : SetOpenTerm free := vₘ[.there .here]
+  let carrier : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (unbounded_subset_definition_instance subset relation carrier)
 
-noncomputable def bounded_subset_condition {bound free : SetContext}
-    (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
-  let boundElement : SetTerm bound (SetSort.set :: free) := .fvar .here
-  let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
+noncomputable defₛ bounded_subset_condition ..
+    (subset relation carrier) : SetFormula bound free :=
+  let boundElement : SetTerm bound (SetSort.set :: free) := vₘ[.here]
+  let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := vₘ[.here]
   let subset' := subset.weakenFree SetSort.set
     |>.weakenFree SetSort.set
   let relation' := relation.weakenFree SetSort.set
@@ -68,15 +68,15 @@ noncomputable def bounded_subset_definition_instance {bound free : SetContext}
 
 noncomputable def bounded_subset_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let subset : SetOpenTerm free := .fvar (.there (.there .here))
-  let relation : SetOpenTerm free := .fvar (.there .here)
-  let carrier : SetOpenTerm free := .fvar .here
+  let subset : SetOpenTerm free := vₘ[.there (.there .here)]
+  let relation : SetOpenTerm free := vₘ[.there .here]
+  let carrier : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (bounded_subset_definition_instance subset relation carrier)
 
 /-! ## 自然离散线性序的序型 -/
 
-noncomputable def natural_order_type_condition {bound free : SetContext}
+noncomputable defₛ natural_order_type_condition {bound free}
     (relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ∈ₘ ωₘ) ∧ₘ
     is_order_isomorphic_formula
@@ -90,16 +90,16 @@ noncomputable def natural_order_type_definition_instance {bound free : SetContex
 
 noncomputable def natural_order_type_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
-  let relation : SetOpenTerm free := .fvar (.there (.there .here))
-  let carrier : SetOpenTerm free := .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+  let relation : SetOpenTerm free := vₘ[.there (.there .here)]
+  let carrier : SetOpenTerm free := vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_order_type_definition_instance relation carrier candidate)
 
 /-! ## 自然数子集的序型 -/
 
-noncomputable def natural_subset_type_condition {bound free : SetContext}
-    (subset candidate : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ natural_subset_type_condition ..
+    (subset candidate) : SetFormula bound free :=
   (candidate ∈ₘ Sₘ(ωₘ)) ∧ₘ
     ((boundedₘ(subset, εₘ(ωₘ), ωₘ) ⟶ₘ
         ((candidate ∈ₘ ωₘ) ∧ₘ
@@ -116,8 +116,8 @@ noncomputable def natural_subset_type_definition_instance {bound free : SetConte
 
 noncomputable def natural_subset_type_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
-  let subset : SetOpenTerm free := .fvar (.there .here)
-  let candidate : SetOpenTerm free := .fvar .here
+  let subset : SetOpenTerm free := vₘ[.there .here]
+  let candidate : SetOpenTerm free := vₘ[.here]
   Metatheory.Formula.forall_close
     (natural_subset_type_definition_instance subset candidate)
 

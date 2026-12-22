@@ -92,7 +92,7 @@ theoremₛ map_l {k} {α L Q G i j}
 theoremₛ model_l {k} {α L Q G i}
     (h) (hi : M.mem i α) :
     ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d (kp_pair_l k) c X R := by
-  obtain_dep ⟨c, hc⟩ := (h.model_domain i).mp hi
+  obtainₛ c from (h.model_domain i).mp hi
   balance via [h.models i c hc]
 
 theoremₛ comp_graph_l {k} {α L Q G i j l f g r}
@@ -134,20 +134,20 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
     obtain_dep ⟨b, Y, V, d, S, st⟩ := h.at_l hj
     obtain_dep ⟨b', Y', V', d', S', st'⟩ := g.at_l hj
     obtain_dep ⟨_, B, mod⟩ := h.stages j b Y V d S st
-    obtain_dep ⟨_, B', mod'⟩ := g.stages j b' Y' V' d' S' st'
+    obtain_dep ⟨_, B', mod'⟩ := fillₛ g.stages .. st'
     obtain ⟨eb, eY, eV, old⟩ : b = b' ∧ Y = Y' ∧ V = V' ∧
         (∀ i f, M.mem i j → (It_map_d G i j f ↔ It_map_d G' i j f)) := by
       rcases (hα.mem hj).classify Z.1 with zero | ⟨i, oi, suc⟩ | lim
-      · obtain ⟨hb, hY, hV⟩ := h.root j b Y V d S zero st
-        obtain ⟨gb, gY, gV⟩ := g.root j b' Y' V' d' S' zero st'
+      · obtain ⟨hb, hY, hV⟩ := fillₛ h.root via []
+        obtain ⟨gb, gY, gV⟩ := fillₛ g.root via []
         exact ⟨hb.trans gb.symm, hY.trans gY.symm, hV.trans gV.symm, fun i _ hi => (zero i hi).elim⟩
       · have hi := hα.transitive j hj i suc.predecessor_mem
         obtain_dep ⟨a, X, W, c, R, prev⟩ := h.at_l hi
         have row := ih i suc.predecessor_mem
         have prev' : Dj_at_d Q' K' U' i a X W c R :=
           ⟨(row.2.1 a).mp prev.1, (row.2.2.1 W).mp prev.2.1, (row.1 c).mp prev.2.2.1, prev.2.2.2⟩
-        obtain_dep ⟨f, ij, sf⟩ := h.successor i j a X W c R b Y V d S suc prev st
-        obtain_dep ⟨f', ij', sf'⟩ := g.successor i j a X W c R b' Y' V' d' S' suc prev' st'
+        obtain_dep ⟨f, ij, sf⟩ := fillₛ h.successor via []
+        obtain_dep ⟨f', ij', sf'⟩ := fillₛ g.successor via []
         obtain ⟨eb, eY, eV, ef⟩ := sf.unique_l Z sf'
         subst f'
         refine ⟨eb, eY, eV, fun x v hx => ?_⟩
@@ -161,8 +161,8 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
         obtain_dep ⟨t', xt'⟩ := g.diagram.map_l ((sameL x j).mp xj)
         have eq := (h.diagram.comp_graph_l xu ij xt).unique_l Z.1 (g.diagram.comp_graph_l xu' ij' xt')
         exact dj_map_agree_l k h.diagram.map_function g.diagram.map_function xt (eq.symm ▸ xt') v
-      · obtain_dep ⟨l, q, gr, a, u, P, pref, succ, legs⟩ := h.limit j b Y V d S lim st
-        obtain_dep ⟨l', q', gr', a', u', P', pref', succ', legs'⟩ := g.limit j b' Y' V' d' S' lim st'
+      · obtain_dep ⟨l, q, gr, a, u, P, pref, succ, legs⟩ := fillₛ h.limit via []
+        obtain_dep ⟨l', q', gr', a', u', P', pref', succ', legs'⟩ := fillₛ g.limit via []
         have sub : M.MemberSubset j α := fun i hi => hα.transitive j hj i hi
         have ⟨dh, _⟩ := pref.rel_diagram_l k h.diagram (fun i j hi hj => h.linear i hi j hj) lim.1 sub
         have ⟨dg, _⟩ := pref'.rel_diagram_l k g.diagram (fun i j hi hj => g.linear i hi j hj) lim.1 sub
@@ -170,8 +170,7 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
           (fun i j _ _ => sameL i j) ih
         obtain ⟨eb, eY, eV, eP⟩ := succ.unique_l Z succ'
         subst P'
-        exact ⟨eb, eY, eV, fun i f hi => ((legs i f).trans (and_iff_right hi)).symm.trans
-          ((legs' i f).trans (and_iff_right hi))⟩
+        balance via []
     subst b' Y' V'
     obtain ⟨ed, _, eS⟩ := mod.unique_l Z.1 mod'
     subst d' S'
@@ -186,22 +185,21 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
     obtain_dep ⟨v, vv⟩ := g.diagram.map_l ((sameL j j).mp reflex)
     have idu := dj_id_graph_l h.diagram uu st.2.2.1 stage
     have idv := dj_id_graph_l g.diagram vv st'.2.2.1 stage'
-    have ur := (h.diagram.relation j j u d Y S d Y S uu st.2.2.1 st.2.2.1 stage stage).1.1.1.1
-    have vr := (g.diagram.relation j j v d Y S d Y S vv st'.2.2.1 st'.2.2.1 stage' stage').1.1.1.1
+    have ur := (fillₛ h.diagram.relation via [st.2.2.1, st.2.2.1]).1.1.1.1
+    have vr := (fillₛ g.diagram.relation .. vv st'.2.2.1 st'.2.2.1 stage' stage').1.1.1.1
     have eu := ur.eq_of_pairMember_iff Z.1 vr fun x y => (idu x y).trans (idv x y).symm
     have diagonal := dj_map_agree_l k h.diagram.map_function g.diagram.map_function uu (eu.symm ▸ vv)
     constructor
     · intro hif
       rcases h.diagram.order.forward i j (h.diagram.map_bound_l hif) with rfl | hi
-      · exact (diagonal f).mp hif
+      · balance [diagonal]
       · balance [Iff.mp, old]
     · intro gif
       rcases g.diagram.order.forward i j (g.diagram.map_bound_l gif) with rfl | hi
-      · exact (diagonal f).mpr gif
+      · balance [diagonal]
       · balance [Iff.mpr, old]
   let φ : UnarySchema 8 := {
-    code := closedₛ (dj_row_eq_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8)) }
+    code := closedₛ set! (i Q G K U w a b c) ⟪⌜dj_row_eq_m⌝ₚ(i, Q, G, K, U, w, a, b, c)⟫ }
   have read j : φ.denote envₛ[Q, G, K, U, Q', G', K', U'] j ↔ Dj_row_eq_d j Q G K U Q' G' K' U' := by
     simp only [φ, schema_eval, dj_row_eq_sat_l Z.1]; rfl
   obtainₛ Bad, bad := ⟪j ∈ α | ¬ Dj_row_eq_d(j, Q, G, K, U, Q', G', K', U')⟫

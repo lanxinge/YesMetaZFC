@@ -48,9 +48,8 @@ theoremₛ Vr_d.ordinal_subset_l .. (hZ hV h) : M.MemberSubset α V := by
   have domain β (hβ : M.mem β α) : M.mem β Z := by
     obtain_dep ⟨W, _, p, hp, hpf⟩ := hf.2.1 β hβ
     exact (hp.mem_l M hZ (hZ F hF p hpf)).1
-  let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F), fun _ => α⟩
-  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (Formula.subset (.bound 1) .newest))) }
+  let ρ := envₛ[α, F]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪x ∈ z → ∀ y, ⌜rd_entry0_m⌝ₚ(x, y, R) → x ⊆ y⟫ }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ W, Rd_entry_d β W F → M.MemberSubset β W := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
@@ -60,11 +59,11 @@ theoremₛ Vr_d.ordinal_subset_l .. (hZ hV h) : M.MemberSubset α V := by
     apply (sat β).mpr
     intro hβ W hβW γ hγ
     have hγα := ho.transitive β hβ γ hγ
-    obtain_dep ⟨U, hU, hγU⟩ := hf.2.1 γ hγα
+    chaseₛ [hf] at γ as ⟨U, hU, hγU⟩
     exact ((cert γ (domain γ hγα)).2.2.1 β hβ W (hf.bound_l hβW).2 hβW).mpr
       ⟨γ, hγ, U, hU, hγU, (sat γ).mp (ih γ hγ) hγα U hγU⟩
   intro β hβ
-  obtain_dep ⟨W, hW, hβW⟩ := hf.2.1 β hβ
+  chaseₛ [hf] at β as ⟨W, hW, hβW⟩
   exact ((cert β (domain β hβ)).2.2.2).mpr ⟨β, hβ, W, hW, hβW, all β hβ W hβW⟩
 
 /-- 传递载体计算的累积层包含于背景的同序数累积层。
@@ -74,7 +73,7 @@ theoremₛ Vr_d.subset_l {Z α U V} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
   obtain_dep ⟨B,F,bZ,_,cert⟩ := rel
   have fn := (cert U uZ).2.1
   have ord := v_ordinal_l I rank
-  let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F),fun _ => α⟩
+  let ρ := envₛ[α, F]
   let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
     (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
       (v_m kpair_convention_l (.bound 2) .newest) (Formula.subset (.bound 1) .newest))))) }
@@ -108,12 +107,12 @@ theoremₛ vc_step_eq_l {Z α β δ B C F G U U'} (hZ)
   constructor
   · intro hx
     obtain_dep ⟨γ, hγ, A, _, hγA, hxA⟩ := (hu x (hZ U hU x hx)).mp hx
-    obtain_dep ⟨A', hA', hγA'⟩ := hg.2.1 γ (sm γ hγ)
-    exact (hv x (hZ U hU x hx)).mpr ⟨γ, hγ, A', hA', hγA', prev γ hγ A A' hγA hγA' ▸ hxA⟩
+    chaseₛ [hg] at γ as ⟨A', hA', hγA'⟩
+    exact (hv x (hZ U hU x hx)).mpr ⟨γ, hγ, A', hA', hγA', (fillₛ prev via []) ▸ hxA⟩
   · intro hx
     obtain_dep ⟨γ, hγ, A', _, hγA', hxA'⟩ := (hv x (hZ U' hU' x hx)).mp hx
-    obtain_dep ⟨A, hA, hγA⟩ := hf.2.1 γ (sub γ hγ)
-    exact (hu x (hZ U' hU' x hx)).mpr ⟨γ, hγ, A, hA, hγA, (prev γ hγ A A' hγA hγA').symm ▸ hxA'⟩
+    chaseₛ [hf] at γ as ⟨A, hA, hγA⟩
+    exact (hu x (hZ U' hU' x hx)).mpr ⟨γ, hγ, A, hA, hγA, (fillₛ prev via []).symm ▸ hxA'⟩
 
 /-- 只比较载体内的实际层值，因而也适用于两个模型共有的秩段。 -/
 theoremₛ vc_history_eq_l .. (hZ hf hg) (ho : M.IsOrdinal β) (sub : M.MemberSubset β α)
@@ -122,10 +121,9 @@ theoremₛ vc_history_eq_l .. (hZ hf hg) (ho : M.IsOrdinal β) (sub : M.MemberSu
     (right : ∀ δ, M.mem δ β → ∀ U, Rd_entry_d δ U G →
       M.mem U Z ∧ ∀ t, M.mem t Z → Vc_step_d δ C G U t) :
     ∀ δ, M.mem δ β → ∀ U U', Rd_entry_d δ U F → Rd_entry_d δ U' G → U = U' := by
-  let ρ : Env M 3 := ⟨Fin.cases β (Fin.cases F (fun _ => G)), fun _ => β⟩
-  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
-    (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
-      (rd_entry0_m (.bound 2) .newest (.bound 5)) (Formula.extensionalEq (.bound 1) .newest))))) }
+  let ρ := envₛ[β, F, G]
+  let φ : UnarySchema 3 := { code := closedₛ set! (x y z u) ⟪x ∈ y → ∀ v w, ⌜rd_entry0_m⌝ₚ(x, v, z) →
+    ⌜rd_entry0_m⌝ₚ(x, w, u) → v = w⟫ }
   have sat δ : φ.denote ρ δ ↔ M.mem δ β → ∀ U U', Rd_entry_d δ U F → Rd_entry_d δ U' G → U = U' := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
@@ -153,10 +151,10 @@ theoremₛ Vr_d.compare_l {Z α β V W} (hZ hV) (hW : M.mem W Z) (h) (k : Vr_d Z
   have member x (hx : M.mem x W) : M.mem x V := by
     have hxZ := hZ W hW x hx
     obtain_dep ⟨δ, hδ, Q, _, hδQ, hxQ⟩ := ((kc x hxZ).2.2.2).mp hx
-    obtain_dep ⟨P, hP, hδP⟩ := hf.2.1 δ (sub δ hδ)
+    chaseₛ [hf] at δ as ⟨P, hP, hδP⟩
     exact ((hc x hxZ).2.2.2).mpr ⟨δ, sub δ hδ, P, hP, hδP, (all δ hδ P Q hδP hδQ).symm ▸ hxQ⟩
   refine ⟨member, fun hβ => ?_⟩
-  obtain_dep ⟨P, hP, hβP⟩ := hf.2.1 β hβ
+  chaseₛ [hf] at β as ⟨P, hP, hβP⟩
   have eq := vc_step_eq_l hZF hZ hf hg sub (fun _ h => h) (hZ B hB P hP) hW
     (fun x hx => (hc x hx).2.2.1 β hβ P hP hβP) (fun x hx => (kc x hx).2.2.2) all
   exact ((hc W hW).2.2.2).mpr ⟨β, hβ, P, hP, hβP, fun x hx => eq.symm ▸ hx⟩
@@ -183,7 +181,7 @@ theoremₛ Vr_d.pair_mem_l {Z α V x y p} (hZ hV) (hv : Vr_d Z α V) (hα : M.Is
     · obtain_dep ⟨δ, hδ, hβδ⟩ := hα.2.2 β hβ
       exact ⟨δ, hδ, hβδ, (hα.1.mem hδ).transitive β hβδ γ gt⟩
   obtain_dep ⟨δ, hδ, hβδ, hγδ⟩ := joint
-  obtain_dep ⟨U, hU, hδU⟩ := fn.2.1 δ hδ
+  chaseₛ [fn] at δ as ⟨U, hU, hδU⟩
   have hxU := ((cert x hxZ).2.2.1 δ hδ U hU hδU).mpr ⟨β, hβδ, P, hP, hβP, hxP⟩
   have hyU := ((cert y hyZ).2.2.1 δ hδ U hU hδU).mpr ⟨γ, hγδ, Q, hQ, hγQ, hyQ⟩
   exact ((cert p hpZ).2.2.2).mpr ⟨δ, hδ, U, hU, hδU,

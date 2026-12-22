@@ -13,7 +13,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 noncomputable abbrev orderBody := ObjectNumeralOrder.body
-noncomputable def successorOrderBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ Sₘ(.fvar (.there .here))
+noncomputable def successorOrderBody : SetOpenFormula [.set,.set] := vₘ[.here] ∈ₘ Sₘ(vₘ[.there .here])
 noncomputable def orderCode (𝒩 : Structure.{0,0,0,x} signature) (first second : 𝒩.Carrier .set) :=
   formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) orderBody
 
@@ -27,11 +27,11 @@ theoremₛ order_zero (h𝒩)
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
     (hSecond : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) second) :
     ProvableCode 𝒩 (node 𝒩 4 [orderCode 𝒩 first second]) := by
-  have hRule : Derives intrinsic_zfc_theory [] (¬ₘ ((.fvar .here : SetOpenTerm [.set]) ∈ₘ ∅ₘ)) := by
+  have hRule : ⊢ₘ[intrinsic_zfc_theory] (¬ₘ ((vₘ[.here] : SetOpenTerm [.set]) ∈ₘ ∅ₘ)) := by
     apply source_complete
     intro 𝒩 h𝒩 env
     balance [empty_spec]
-  have h := specialize h𝒩 _ hRule hl hf hFirst
+  haveₛ h := specialize via []
   have hZero := tree_numeral h𝒩 (SyntaxEncode.term (numₘ(0) : SetOpenTerm []))
   change node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode at hZero
   change ProvableCode 𝒩 (node 𝒩 4 [orderCode 𝒩 first (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []])]) at h

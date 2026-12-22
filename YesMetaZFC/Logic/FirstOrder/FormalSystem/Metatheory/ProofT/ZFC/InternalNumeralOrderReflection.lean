@@ -39,9 +39,9 @@ theoremₛ orderAll_satisfies .. (env right) :
 
 theoremₛ orderAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {right : 𝒩.Carrier .set} (hr : mem 𝒩 right (w 𝒩)) :
-    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons right .nil) : Env 𝒩 [] [.set]) ↔
-    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
+    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph vₘ[.here]).satisfies
       (templateEnv (.cons right .nil) : Env (canonical h𝒩) [] [.set]) := by
   rw [orderAll_satisfies, orderAll_satisfies]
   apply forall_congr'; intro left
@@ -60,7 +60,7 @@ theoremₛ orderAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hn := formula_natural h𝒩 hv orderBody
   change orderCode 𝒩 first second = orderCode (canonical h𝒩) first second at hc
   change mem 𝒩 (orderCode 𝒩 first second) (w 𝒩) at hn
-  have hneg : node 𝒩 4 [orderCode 𝒩 first second] = node (canonical h𝒩) 4 [orderCode (canonical h𝒩) first second] := by
+  have hneg : node 𝒩 4 [orderCode 𝒩 first second] = (fillₛ node .. 4 [orderCode (canonical h𝒩) first second]) := by
     rw [node_agrees h𝒩 4 (by simp [hn]), hc]; rfl
   have hPos := (PureSourceLocalTests.provableCode_agreement h𝒩 hn).trans
     (iff_of_eq (congrArg (fun code : 𝒩.Carrier .set => ProvableCode (canonical h𝒩) code) hc))
@@ -77,7 +77,7 @@ theoremₛ order (h𝒩)
     (mem 𝒩 left right → ProvableCode 𝒩 (orderCode 𝒩 first second)) ∧
     (¬ mem 𝒩 left right → ProvableCode 𝒩 (node 𝒩 4 [orderCode 𝒩 first second])) := by
   have hAll := PureSourceInduction.induction h𝒩
-    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)) .nil
+    (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph vₘ[.here]) .nil
     (fun _ h => orderAll_agrees h𝒩 h) (by
       apply (orderAll_satisfies _ _).mpr
       intro left hl first hf hFirst second hs hSecond
@@ -92,12 +92,12 @@ theoremₛ order (h𝒩)
         refine_balance [order_successor]
         rcases (successor_spec h𝒩 right left).mp h with h | h
         · exact Or.inl (ih.1 h)
-        · exact Or.inr (equal h𝒩 hl hf hp hFirst hPrevious h)
+        · balance [Or.inr, equal]
       · intro h
         have hm : ¬ mem 𝒩 left right := fun hm => h ((successor_spec h𝒩 right left).mpr (Or.inl hm))
         have he : left ≠ right := fun he => h ((successor_spec h𝒩 right left).mpr (Or.inr he))
         exact not_order_successor h𝒩 hl hr hf hp hFirst hPrevious (ih.2 hm)
-          (unequal h𝒩 hl hr hf hp hFirst hPrevious he))
+          (fillₛ unequal via [he]))
   exact (orderAll_satisfies _ _).mp (hAll right hr) left hl first hf hFirst second hs hSecond
 
 /-- 自然数的非严格序按既定表示 x∈S(y) 反射，包含其否定。 -/
@@ -118,9 +118,9 @@ theoremₛ weak_order (h𝒩)
   rw [hShape]
   exact h
 
-theoremₛ order_derives : Derives intrinsic_zfc_theory []
+theoremₛ order_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectNumeralReflection.forallNatural
-      (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)) : SetSentence) := by
+      (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph vₘ[.here]) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   apply (forallNatural_satisfies _ _).mpr

@@ -135,7 +135,7 @@ private theoremₛ gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : 
   obtain_dep ⟨α,X,V,_,ha,reflect⟩ := ZF.lr_finite_l B.pair_l B.zf (L.map q) a
   obtain_dep ⟨c,R,n,mem⟩ := smdl_membership_l B.pair_l B.zf ⟨a,ha⟩
   let N : B.world_m := ⟨c,X,R,n⟩
-  have E := smem_ext_l B.pair_l n mem (v_transitive_l B.pair_l V) B.zf.1
+  haveₛ E := smem_ext_l via [v_transitive_l B.pair_l V, B.zf.1]
   refine_pack ⟨α,N,V,ha,⟨n,mem⟩,fun φ hφ => ?_⟩
   let ρ : SetTheory.Env B.model 0 := ⟨Fin.elim0, fun _ => a⟩
   let η : SetTheory.Env N.native_l 0 := ⟨Fin.elim0, fun _ => ⟨a,ha⟩⟩
@@ -233,7 +233,7 @@ theoremₛ gh_countable_copy_l (B Z S)
     ((selem_sigma1_sub_l I B.zf B.natural mem sub elem).extensional_l B.zf.1 trans
       x.val x.property y.val y.property (fun t ht =>
         (edge ⟨t,ht⟩ x).symm.trans ((h ⟨t,ht⟩).trans (edge ⟨t,ht⟩ y))))⟩
-  obtain ⟨q,hq⟩ := N.spec.2.1
+  obtainₛ q from N.spec.2.1
   let eN : SetTheory.Env N.native_l 0 := ⟨Fin.elim0,fun _ => ⟨q,hq⟩⟩
   let eU : SetTheory.Env U.native_l 0 := ⟨Fin.elim0,fun _ => ⟨q,sub.subset q hq⟩⟩
   have th (φ : FirstOrder.Sentence ℒ) : φ.TrueIn (native_l N) ↔ φ.TrueIn (model_l B.model) :=
@@ -282,29 +282,29 @@ theoremₛ gh_countable_copy_l (B Z S)
   have sys (P : Nat → Prop) : Mv_ssy_d N.native_l P ↔ Mv_ssy_d B.model P := by
     refine ⟨fun ⟨a,h⟩ => ⟨a.val,fun i => (trace a i).symm.trans (h i)⟩, ?_⟩
     rintro ⟨a,h⟩
-    obtainₛ x, hx := ⟪z ∈ a | z ∈ b⟫
+    letₛ x := ⟪z ∈ a | z ∈ b⟫
     let y : N.native_l.Domain := ⟨x,seed x ((pow x).mpr fun t ht => ((hx t).mp ht).2)⟩
     refine ⟨y,fun i => (trace y i).trans (Iff.trans ?_ (h i))⟩
     exact ⟨fun ⟨t,nt,tx⟩ => ⟨t,nt,((hx t).mp tx).1⟩,
       fun ⟨t,nt,ta⟩ => ⟨t,nt,(hx t).mpr ⟨ta,ns_above_l K B.natural bw bn ⟨i,nt⟩⟩⟩⟩
-  obtain ⟨e,he⟩ := C
+  obtainₛ e from C
   let r (i : Nat) : N.native_l.Domain := if h : B.model.mem (e i) Y then ⟨e i,h⟩ else ⟨q,hq⟩
   have onto : Function.Surjective r := by
     intro y
-    obtain ⟨i,hi⟩ := he y.val
+    obtainₛ i from he y.val
     have hy : B.model.mem (e i) Y := hi.symm ▸ y.property
     refine ⟨i, ?_⟩
     change (if h : B.model.mem (e i) Y then (⟨e i,h⟩ : N.native_l.Domain) else ⟨q,hq⟩) = y
     rw [dite_eq_left hy]
     exact Subtype.ext hi
-  obtainₛ w, hw := ⟪ωₛ[N.native_l]⟫
+  letₛ w := ⟪ωₛ[N.native_l]⟫
   obtain_dep ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
     sys ⟨r,onto⟩ ⟨e,he⟩ th
   obtain_dep ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
   let Q : B.world_m := ⟨d,X,T,sm'.1⟩
   have value (x : Q.native_l.Domain) :
       ∃ a : N.native_l.Domain, B.model.PairMember I x.val a.val g := by
-    obtain_dep ⟨a,ha,p⟩ := hg.1.1.2.2 x.val x.property
+    chaseₛ [hg, x.property] at x.val as ⟨a,ha,p⟩
     exact ⟨⟨a,ha⟩,p⟩
   obtain ⟨q,hq⟩ := Classical.axiomOfChoice value
   have qi : Function.Injective q := by
@@ -318,10 +318,10 @@ theoremₛ gh_countable_copy_l (B Z S)
   have qm (x y : Q.native_l.Domain) : Q.native_l.mem x y ↔ N.native_l.mem (q x) (q y) :=
     (smem_member_l I sm'.1 sm'.2 x y).trans
       ((hF.member _ _ _ _ ((inv _ _).mp (hq x)) ((inv _ _).mp (hq y))).symm.trans (edge _ _).symm)
-  obtain ⟨p,hp⟩ := Classical.axiomOfChoice qo
+  obtainₛ p from Classical.axiomOfChoice qo
   have QZ := gh_mem_models_l (M := N.native_l) (N := Q.native_l) p
     (fun x => ⟨q x,qi (hp (q x))⟩) (fun x y => by rw [qm,hp,hp]) NZ
-  obtain ⟨i,hi⟩ := count
+  obtainₛ i from count
   exact_pack ⟨Q,QZ,ZF.exists_compositionInjection B.zf I hg.1 hi,tr,sm',
     j ∘ q,hj.1.comp qi,hj.2.comp qo,fun x y => (qm x y).trans (hm _ _)⟩
 

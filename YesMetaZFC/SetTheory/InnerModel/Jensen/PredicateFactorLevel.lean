@@ -27,7 +27,7 @@ theoremₛ Ra_image_union_d.level_l (tn : M.TransitiveSet N) (tw : M.TransitiveS
   have full := emb.bounded_l k tn tw
   have la : M.IsLimitOrdinal a := by
     transferₛ from lb via full.delta using [ab,k,KP.limit0_delta_l] reading KP.limit0_sat_l
-  obtain_dep ⟨V,vn,oa,lv,vu⟩ := emb.level_preimage_l Z tn tw cn cw ab lb.1 lu uw
+  obtain_dep ⟨V,vn,oa,lv,vu⟩ := fillₛ emb.level_preimage_l via [lb.1]
   obtainₛ j,res := ⟪σ ↾ V⟫ using I
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vu res
   have span : Ra_image_union_d j a b := fun x => (sup x).trans
@@ -39,6 +39,6 @@ theoremₛ Ra_image_union_d.level_l (tn : M.TransitiveSet N) (tw : M.TransitiveS
   refine ⟨V,j,la,lv,vu,res,map,pass,span,union,?_⟩
   intro x xu
   obtain_dep ⟨P,_,Q,pq,xq⟩ := (union x).mp xu
-  exact ⟨P,Q,pq,xq⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

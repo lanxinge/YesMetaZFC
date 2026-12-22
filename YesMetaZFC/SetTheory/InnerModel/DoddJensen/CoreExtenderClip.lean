@@ -43,11 +43,11 @@ theoremₛ clip_l (ok : M.IsOrdinal κ) : Dj_long_desc_d k ω κ j δ β := by
       exact ⟨D,read⟩
     · intro a empty u x au ax
       obtain rfl := Z.1.eq_of_same_members a o (fun y => iff_of_false (empty y) (zero y))
-      exact (fn0_function_l k fn).1.2 _ _ _ of' au ▸ (fn0_function_l k tn).1.2 _ _ _ ox ax ▸ bound
+      chaseₛ
     · intro i iw ih l li v y lv ly
       obtain_dep ⟨u,_,iu⟩ := fn.2.1 i iw
       obtain_dep ⟨x,_,ix⟩ := tn.2.1 i iw
-      exact (step i l u v x y li iu lv ix ly).down_l Z r (tn.bound_l ix).2 (tn.bound_l ly).2
+      exact (fillₛ step via []).down_l Z r (tn.bound_l ix).2 (tn.bound_l ly).2
         (rows i u iu).2 (ih u x iu ix) ob.transitive
   have ne : ∃ d, M.mem d β := by
     obtain_dep ⟨i,h⟩ := r.witness_l Z (P := fun i => ∃ y, M.mem y β ∧ Rd_entry_d i y f) bound
@@ -58,7 +58,7 @@ theoremₛ clip_l (ok : M.IsOrdinal κ) : Dj_long_desc_d k ω κ j δ β := by
   obtain_dep ⟨G,_,sp⟩ := dj_function_space_l Z hw ck cb
   let φ : BinarySchema 3 := ⟨closedₛ dj_clip_row_m (.bound 2) (.bound 3)
     (.bound 4) (.bound 1) .newest⟩
-  let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases β (fun _ => F)),fun _ => F⟩
+  let ρ := envₛ[κ, β, F]
   have read i g : φ.denote ρ i g ↔ Dj_clip_row_d κ β F i g := readₛ dj_clip_row_sat_l Z.1 ..
   obtain_dep ⟨W,wn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := ω) (Y := G) (by
     intro i iw
@@ -71,7 +71,7 @@ theoremₛ clip_l (ok : M.IsOrdinal κ) : Dj_long_desc_d k ω κ j δ β := by
   intro i l u v x y li iu lv ix ly
   obtain_dep ⟨a,ia,left⟩ := (read i u).mp (pick i u iu)
   obtain_dep ⟨b,lb,right⟩ := (read l v).mp (pick l v lv)
-  obtain_dep ⟨R,S,rs,yx,lt⟩ := (step i l a b x y li ia lb ix ly).cut_l Z r
+  obtain_dep ⟨R,S,rs,yx,lt⟩ := (fillₛ step via []).cut_l Z r
     (tn.bound_l ix).2 (tn.bound_l ly).2 (rows i a ia).2 (all i (fn.bound_l ia).1 a x ia ix)
   refine ⟨R,S,rs,yx,fun t tk q qk tq => ?_⟩
   obtain_dep ⟨w,z,tw,qz,wz,zb⟩ := lt t tk q qk tq

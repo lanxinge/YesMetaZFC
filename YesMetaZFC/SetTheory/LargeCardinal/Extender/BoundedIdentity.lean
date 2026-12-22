@@ -30,9 +30,9 @@ theoremₛ Eb_collapse_d.identity_l {ω κ K L X R F c d j N S B A Q Y e u a f}
   obtain_dep ⟨J₀, P, G, U, R₁, pool, indices, _, _, _, _, range, membership, _, edges, map, _⟩ := collapse
   have eq := hZF.1.eq_of_same_members J₀ J (fun a => (indices a).trans (system.indices a).symm)
   subst J₀
-  obtain_dep ⟨B', _, hBB⟩ := hj.1.1.2.2 B hB
+  chaseₛ [hj.1] at B as ⟨B', _, hBB⟩
   have tr := smap_delta_l I hZF source.omega source.transitive hN hm hn hj (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
+    (Formula.isTransitive .newest) (by closedₛ) (Formula.isTransitive_delta0 _)
     ⟨fun _ => B, fun _ => B⟩ ⟨fun _ => B', fun _ => B'⟩ (fun _ => hBB)
   have relation x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y R₁ ↔ Rd_entry_d x y R :=
     (rt_mem_graph_l (ZF.modelsKP hZF) membership x y).trans

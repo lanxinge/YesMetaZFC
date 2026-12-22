@@ -13,16 +13,16 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open SyntaxEncode (read_m)
 set_option autoImplicit false
 
-noncomputable def lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
+noncomputable defₛ lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
 
-noncomputable def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) :
+noncomputable defₛ encodeMap {sourceDepth targetDepth} (indexMap : Fin sourceDepth → Fin targetDepth) :
     List Nat := List.ofFn (fun index => (indexMap index).val)
 
-@[simp] theoremₛ encodeMap_length {sourceDepth targetDepth}
-    (indexMap : Fin sourceDepth → Fin targetDepth) : (encodeMap indexMap).length = sourceDepth :=
+@[simp] theoremₛ encodeMap_length ..
+    (indexMap) : (encodeMap indexMap).length = sourceDepth :=
   List.length_ofFn
 
-@[simp] theoremₛ lift_length (table : List Nat) : (lift table).length = table.length + 1 := by
+@[simp] theoremₛ lift_length (table) : (lift table).length = table.length + 1 := by
   simp [lift]
 
 @[simp] theoremₛ lift_encodeMap ..
@@ -30,11 +30,11 @@ noncomputable def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sour
     lift (encodeMap indexMap) = encodeMap (BoundEmbedding.lift indexMap) := by
   simp [encodeMap, lift, List.ofFn_succ, BoundEmbedding.lift, List.map_ofFn, Function.comp_def]
 
-noncomputable def term (table : List Nat) : Tree → Option Tree
+noncomputable defₛ term (table) : Tree → Option Tree
   | .node 0 [(.node index [])] => (fun target => .node 0 [leaf target]) <$> table[index]?
   | _ => none
 
-noncomputable def formula (table : List Nat) (input : Tree) : Option Tree :=
+noncomputable defₛ formula (table) (input : Tree) : Option Tree :=
   match input with
   | .node 0 xs => do
     let [] := xs | none
@@ -76,7 +76,7 @@ noncomputable def formula (table : List Nat) (input : Tree) : Option Tree :=
 termination_by structural input
 
 /-- 任意有限表的重命名，恰好要求原项索引落在表长给出的源作用域内。 -/
-theoremₛ term_isSome (table) (input : Tree) :
+theoremₛ term_isSome (table input) :
     (term table input).isSome = SchemaTerm.check table.length input := by
   cases input with
   | node tag fields =>
@@ -176,10 +176,10 @@ theoremₛ formula_eq_none_iff (table input) :
   simpa only [SchemaBody.check, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] using h
 
 /-- 表中每个目标索引均须落在目标作用域内，即使该位置未在正文中使用。 -/
-noncomputable def valid (targetDepth : Nat) (table : List Nat) : Bool :=
+noncomputable defₛ valid (targetDepth : Nat) (table) : Bool :=
   table.all (fun index => decide (index < targetDepth))
 
-theoremₛ valid_eq_true_iff (targetDepth : Nat) (table) :
+theoremₛ valid_eq_true_iff (targetDepth table) :
     valid targetDepth table = true ↔ ∀ index, index ∈ table → index < targetDepth := by
   have and_true : ∀ left right : Bool, (left && right) = true → left = true ∧ right = true := by
     intro left right h
@@ -204,13 +204,12 @@ theoremₛ valid_eq_true_iff (targetDepth : Nat) (table) :
         ih.mpr (fun index hIndex => h index (.tail _ hIndex))]
       rfl
 
-noncomputable def indexMap (targetDepth : Nat) (table : List Nat) (hValid : valid targetDepth table = true) :
+noncomputable defₛ indexMap (targetDepth table) (hValid : valid targetDepth table = true) :
     Fin table.length → Fin targetDepth := fun index =>
   ⟨table[index.val]'index.isLt,
     (valid_eq_true_iff targetDepth table).mp hValid _ (List.getElem_mem index.isLt)⟩
 
-@[simp] theoremₛ encode_indexMap (targetDepth table)
-    (hValid : valid targetDepth table = true) :
+@[simp] theoremₛ encode_indexMap (targetDepth table hValid) :
     encodeMap (indexMap targetDepth table hValid) = table := by
   exact List.ofFn_getElem
 
@@ -233,11 +232,11 @@ theoremₛ formula_eq_some_iff (targetDepth table hValid) (input output : Tree) 
     have hSome : (formula table input).isSome = true := by rw [h]; rfl
     rw [formula_isSome] at hSome
     obtain_dep ⟨body, hClosed, hCode⟩ := (SchemaBody.check_eq_true_iff table.length input).mp hSome
-    have hOutput := formula_encode_rename (indexMap targetDepth table hValid) body hClosed
+    haveₛ hOutput := formula_encode_rename via [indexMap targetDepth table hValid]
     rw [encode_indexMap, hCode] at hOutput
     exact ⟨body, hClosed, hCode, Option.some.inj (hOutput.symm.trans h)⟩
   · rintro ⟨body, hClosed, hCode, hOutput⟩
-    have h := formula_encode_rename (indexMap targetDepth table hValid) body hClosed
+    haveₛ h := formula_encode_rename via [indexMap targetDepth table hValid]
     simpa only [encode_indexMap, hCode, hOutput] using h
 
 /-- 解码与重命名对整个 `Option` 结果交换，不以解析成功为假设。 -/
@@ -250,15 +249,15 @@ theoremₛ decode_formula (targetDepth table hValid input) :
       have hNone := (formula_eq_none_iff table input).mpr hInput
       simp only [hNone, Option.bind_none, Option.map_none]
   | some body =>
-      obtain ⟨hClosed, hCode⟩ := SchemaBody.decode_spec table.length input body hInput
-      have hOutput := formula_encode_rename (indexMap targetDepth table hValid) body hClosed
+      obtain ⟨hClosed, hCode⟩ := fillₛ SchemaBody.decode_spec via []
+      haveₛ hOutput := formula_encode_rename via [indexMap targetDepth table hValid]
       rw [encode_indexMap, hCode] at hOutput
       rw [hOutput]
       simp only [Option.bind_some, Option.map_some]
       balance [ProjectEncode.formula_roundtrip, Iff.mpr, Definitional.Formula.freeClosed_rename]
 
 /-- 完整执行入口先检查目标表，再递归检查和重命名原始正文。 -/
-noncomputable def run (targetDepth : Nat) (table : List Nat) (input : Tree) : Option Tree :=
+noncomputable defₛ run (targetDepth table input) : Option Tree :=
   if valid targetDepth table then formula table input else none
 
 theoremₛ run_isSome (targetDepth table input) :
@@ -300,7 +299,7 @@ theoremₛ run_ne_some_iff (targetDepth table hValid input output) :
     run targetDepth table input ≠ some output ↔
       ∀ body : Project.Formula 1 table.length, body.FreeClosed → ProjectEncode.formula body = input →
         ProjectEncode.formula (body.rename (indexMap targetDepth table hValid)) ≠ output := by
-  have h := not_congr (formula_eq_some_iff targetDepth table hValid input output)
+  have h := not_congr (fillₛ formula_eq_some_iff .. hValid input output)
   simpa only [run, hValid, ↓reduceIte, not_exists, not_and] using h
 
 /-- 任意输入的有限表重命名，直接与类型安全内核的 AST 重命名交换。 -/
@@ -317,8 +316,8 @@ theoremₛ run_intrinsic (targetDepth table hValid input) :
       have hIntrinsic := (SchemaBody.intrinsic_eq_none_iff table.length input).mpr hInput
       simp only [hNone, hIntrinsic, Option.bind_none, Option.map_none]
   | some body =>
-      obtain ⟨hClosed, hCode⟩ := SchemaBody.decode_spec table.length input body hInput
-      have hOutput := formula_encode_rename (indexMap targetDepth table hValid) body hClosed
+      obtain ⟨hClosed, hCode⟩ := fillₛ SchemaBody.decode_spec via []
+      haveₛ hOutput := formula_encode_rename via [indexMap targetDepth table hValid]
       rw [encode_indexMap, hCode] at hOutput
       rw [hOutput, Option.bind_some]
       rw [SchemaBody.intrinsic_encode _ _ ((Definitional.Formula.freeClosed_rename _ body).mpr hClosed)]

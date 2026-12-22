@@ -14,15 +14,15 @@ namespace Derives
 universe u v w
 
 /-- 理论 T 下的有限上下文 Γ 不推出矛盾。 -/
-def Consistent {σ : Signature.{u, v, w}}
+defₛ Consistent {σ : Signature.{u, v, w}}
     (T : Theory σ) {free : SortContext σ}
     (Γ : Context σ free) : Prop :=
   ¬ Derives T Γ .falsum
 
 /-- 理论 T 下的有限上下文 Γ 推出矛盾。 -/
-def Inconsistent {σ : Signature.{u, v, w}}
-    (T : Theory σ) {free : SortContext σ}
-    (Γ : Context σ free) : Prop :=
+defₛ Inconsistent ..
+    (T)
+    (Γ) : Prop :=
   Derives T Γ .falsum
 
 namespace Consistent

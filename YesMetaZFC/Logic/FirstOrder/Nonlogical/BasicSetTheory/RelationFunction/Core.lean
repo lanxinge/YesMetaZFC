@@ -20,42 +20,42 @@ open scoped Symbols
 /-! ## Kuratowski 有序对 -/
 
 /-- Kuratowski 有序对的成员条件。 -/
-noncomputable def ordered_pair_member_condition {bound free : SetContext}
+noncomputable defₛ ordered_pair_member_condition {bound free}
     (member left right : SetTerm bound free) : SetFormula bound free :=
   (member ≐ₘ {left}ₘ) ∨ₘ (member ≐ₘ {left, right}ₘ)
 
 /-- 文献采用的经典蕴含写法。 -/
-noncomputable def ordered_pair_paper_condition {bound free : SetContext}
-    (member left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ ordered_pair_paper_condition ..
+    (member left right) : SetFormula bound free :=
   (¬ₘ (member ≐ₘ {left}ₘ)) ⟶ₘ (member ≐ₘ {left, right}ₘ)
 
 /-- `pair` 是由 `left`、`right` 构成的 Kuratowski 有序对。 -/
-noncomputable def ordered_pair_spec {bound free : SetContext}
+noncomputable defₛ ordered_pair_spec {bound free}
     (left right pair : SetTerm bound free) : SetFormula bound free :=
   pair_spec {left}ₘ {left, right}ₘ pair
 
 /-- 文献蕴含写法下的 Kuratowski 有序对规格。 -/
-noncomputable def ordered_pair_paper_spec {bound free : SetContext}
-    (left right pair : SetTerm bound free) : SetFormula bound free :=
-  let member : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ ordered_pair_paper_spec ..
+    (left right pair) : SetFormula bound free :=
+  let member : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   membership_specification pair
     (ordered_pair_paper_condition member
       (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set))
 
 /-- 对固定坐标断言 Kuratowski 有序对存在。 -/
-noncomputable def ordered_pair_exists {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ ordered_pair_exists ..
+    (left right) : SetFormula bound free :=
+  let pair : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (ordered_pair_spec
       (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set) pair)
     |>.existsFreeTop SetSort.set
 
 /-- 文献蕴含写法下的有序对存在公式。 -/
-noncomputable def ordered_pair_paper_exists {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ ordered_pair_paper_exists ..
+    (left right) : SetFormula bound free :=
+  let pair : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (ordered_pair_paper_spec
       (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set) pair)
@@ -71,11 +71,11 @@ noncomputable def ordered_pair_definition_instance {bound free : SetContext}
 noncomputable def ordered_pair_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (ordered_pair_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 在单点集理论上加入有序对函数符号。 -/
@@ -85,11 +85,11 @@ noncomputable def ordered_pair_operator_theory : SetTheory :=
 /-! ## 有序对谓词与投影 -/
 
 /-- 一个集合是有序对，当且仅当它等于某个规范有序对项。 -/
-noncomputable def is_ordered_pair_condition {bound free : SetContext}
-    (pair : SetTerm bound free) : SetFormula bound free :=
-  let left : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ is_ordered_pair_condition ..
+    (pair) : SetFormula bound free :=
+  let left : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   let right : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
-    .fvar .here
+    vₘ[.here]
   ((pair.weakenFree SetSort.set |>.weakenFree SetSort.set) ≐ₘ
       ⟨left.weakenFree SetSort.set, right⟩ₘ)
     |>.existsFreeTop SetSort.set
@@ -104,40 +104,40 @@ noncomputable def is_ordered_pair_definition_instance {bound free : SetContext}
 noncomputable def is_ordered_pair_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_ordered_pair_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
 
 /-- 当前关系与函数层的首个理论。 -/
 noncomputable def relation_function_theory : SetTheory :=
   Theory.insert is_ordered_pair_definition_axiom ordered_pair_operator_theory
 
 /-- `left` 满足 `pair` 的左投影规格。 -/
-noncomputable def left_projection_spec {bound free : SetContext}
-    (pair left : SetTerm bound free) : SetFormula bound free :=
-  let member : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ left_projection_spec ..
+    (pair left) : SetFormula bound free :=
+  let member : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (intersection_member_condition
       (pair.weakenFree SetSort.set) member ↔ₘ
       (member ≐ₘ left.weakenFree SetSort.set))
     |>.forallFreeTop SetSort.set
 
 /-- 对固定有序对断言其左投影存在。 -/
-noncomputable def left_projection_exists {bound free : SetContext}
-    (pair : SetTerm bound free) : SetFormula bound free :=
-  let left : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ left_projection_exists ..
+    (pair) : SetFormula bound free :=
+  let left : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (left_projection_spec (pair.weakenFree SetSort.set) left)
     |>.existsFreeTop SetSort.set
 
 /-- `right` 满足 `pair` 的右投影规格。 -/
-noncomputable def right_projection_spec {bound free : SetContext}
-    (pair right : SetTerm bound free) : SetFormula bound free :=
-  let left : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ right_projection_spec ..
+    (pair right) : SetFormula bound free :=
+  let left : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((pair.weakenFree SetSort.set) ≐ₘ
       ⟨left, right.weakenFree SetSort.set⟩ₘ)
     |>.existsFreeTop SetSort.set
 
 /-- 对固定有序对断言其右投影存在。 -/
-noncomputable def right_projection_exists {bound free : SetContext}
-    (pair : SetTerm bound free) : SetFormula bound free :=
-  let right : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ right_projection_exists ..
+    (pair) : SetFormula bound free :=
+  let right : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (right_projection_spec (pair.weakenFree SetSort.set) right)
     |>.existsFreeTop SetSort.set
 
@@ -153,9 +153,9 @@ noncomputable def left_projection_definition_instance {bound free : SetContext}
 noncomputable def left_projection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (left_projection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在有序对谓词理论上加入左投影函数符号。 -/
@@ -172,9 +172,9 @@ noncomputable def right_projection_definition_instance {bound free : SetContext}
 noncomputable def right_projection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (right_projection_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在左投影理论上加入右投影函数符号。 -/
@@ -182,21 +182,21 @@ noncomputable def right_projection_operator_theory : SetTheory :=
   Theory.insert right_projection_definition_axiom left_projection_operator_theory
 
 /-- `reverse` 是交换 `pair` 两个坐标得到的规范有序对。 -/
-noncomputable def ordered_pair_reverse_spec {bound free : SetContext}
+noncomputable defₛ ordered_pair_reverse_spec {bound free}
     (pair reverse : SetTerm bound free) : SetFormula bound free :=
   reverse ≐ₘ ⟨(pair)₁ₘ, (pair)₀ₘ⟩ₘ
 
 /-- 文献中的反转规格：结果是有序对，且两个投影交换。 -/
-noncomputable def ordered_pair_reverse_paper_spec {bound free : SetContext}
-    (pair reverse : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ ordered_pair_reverse_paper_spec ..
+    (pair reverse) : SetFormula bound free :=
   is_ordered_pair_formula reverse ∧ₘ
     (((reverse)₀ₘ ≐ₘ (pair)₁ₘ) ∧ₘ
       ((reverse)₁ₘ ≐ₘ (pair)₀ₘ))
 
 /-- 对固定有序对断言一个满足文献规格的反转结果存在。 -/
-noncomputable def ordered_pair_reverse_exists {bound free : SetContext}
-    (pair : SetTerm bound free) : SetFormula bound free :=
-  let reverse : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ ordered_pair_reverse_exists ..
+    (pair) : SetFormula bound free :=
+  let reverse : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (ordered_pair_reverse_paper_spec
       (pair.weakenFree SetSort.set) reverse)
     |>.existsFreeTop SetSort.set
@@ -210,9 +210,9 @@ noncomputable def ordered_pair_reverse_definition_instance {bound free : SetCont
 noncomputable def ordered_pair_reverse_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (ordered_pair_reverse_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在左右投影理论上加入有序对反转函数符号。 -/
@@ -292,7 +292,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
 
 @[simp] theoremₛ ordered_pair_spec_weakenFree
     {bound free} (introduced : SetSort)
-    (left right pair : SetTerm bound free) :
+    (left right pair) :
     (ordered_pair_spec left right pair).weakenFree introduced =
       ordered_pair_spec
         (left.weakenFree introduced)
@@ -330,7 +330,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
     (pair candidate : SetTerm bound free) :
     (left_projection_spec
         (pair.weakenFree SetSort.set)
-        (.fvar .here : SetTerm bound (SetSort.set :: free))).instantiateFreeTop
+        (vₘ[.here] : SetTerm bound (SetSort.set :: free))).instantiateFreeTop
           candidate =
         left_projection_spec pair candidate := by
   unfold left_projection_spec intersection_member_condition
@@ -343,7 +343,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
     (pair candidate) :
     (right_projection_spec
         (pair.weakenFree SetSort.set)
-        (.fvar .here : SetTerm bound (SetSort.set :: free))).instantiateFreeTop
+        (vₘ[.here] : SetTerm bound (SetSort.set :: free))).instantiateFreeTop
           candidate =
         right_projection_spec pair candidate := by
   unfold right_projection_spec
@@ -473,11 +473,11 @@ theoremₛ ordered_pair_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := ordered_pair_operator_theory) (Γ := Γ)
     (ordered_pair_definition_instance
-      (.fvar (.there (.there .here)) :
+      (vₘ[.there (.there .here)] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons candidate (.cons right (.cons left .nil)))
     (by exact Or.inl rfl)
@@ -507,7 +507,7 @@ theoremₛ is_ordered_pair_definition_instance_derives
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := relation_function_theory) (Γ := Γ)
     (is_ordered_pair_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set]))
+      (vₘ[.here] : SetOpenTerm [SetSort.set]))
     (.cons pair .nil)
     (by exact Or.inl rfl)
   simpa only [subst_free, is_ordered_pair_definition_instance,
@@ -628,7 +628,7 @@ theoremₛ ordered_pair_term_left_projection_spec
     {free}
     (left replacement : SetOpenTerm free) :
     (left_projection_spec
-        (.bvar .here : SetTerm [SetSort.set] free)
+        (bₘ[.here] : SetTerm [SetSort.set] free)
         (left.weakenBound SetSort.set)).instantiateTop replacement =
       left_projection_spec replacement left := by
   unfold left_projection_spec intersection_member_condition
@@ -645,7 +645,7 @@ theoremₛ left_projection_spec_transport_pair_of_equality
     Γ ⊢ₘ[T] left_projection_spec first left := by
   let body : SetFormula [SetSort.set] free :=
     left_projection_spec
-      (.bvar .here : SetTerm [SetSort.set] free)
+      (bₘ[.here] : SetTerm [SetSort.set] free)
       (left.weakenBound SetSort.set)
   have hTransport := Metatheory.Derives.equality_iff_of_equality
     (T := T) (Γ := Γ) body hEquality
@@ -664,15 +664,15 @@ theoremₛ ordered_pair_term_congr_of_equalities
       ⟨leftFirst, leftSecond⟩ₘ ≐ₘ
         ⟨rightFirst, rightSecond⟩ₘ := by
   let firstContext : SetTerm [SetSort.set] free :=
-    ⟨(.bvar .here : SetTerm [SetSort.set] free),
+    ⟨(bₘ[.here] : SetTerm [SetSort.set] free),
       leftSecond.weakenBound SetSort.set⟩ₘ
   let secondContext : SetTerm [SetSort.set] free :=
     ⟨rightFirst.weakenBound SetSort.set,
-      (.bvar .here : SetTerm [SetSort.set] free)⟩ₘ
+      (bₘ[.here] : SetTerm [SetSort.set] free)⟩ₘ
   have hFirstContext (first : SetOpenTerm free) :
       firstContext.instantiateTop first = ⟨first, leftSecond⟩ₘ := by
     change
-      ⟨((Term.bvar .here : SetTerm [SetSort.set] free).instantiateTop first),
+      ⟨((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop first),
         ((leftSecond.weakenBound SetSort.set).instantiateTop first)⟩ₘ =
         ⟨first, leftSecond⟩ₘ
     rw [Term.instantiateTop_bvar_here,
@@ -682,7 +682,7 @@ theoremₛ ordered_pair_term_congr_of_equalities
         ⟨rightFirst, second⟩ₘ := by
     change
       ⟨((rightFirst.weakenBound SetSort.set).instantiateTop second),
-        ((Term.bvar .here : SetTerm [SetSort.set] free).instantiateTop second)⟩ₘ =
+        ((bₘ[.here] : SetTerm [SetSort.set] free).instantiateTop second)⟩ₘ =
         ⟨rightFirst, second⟩ₘ
     rw [Term.instantiateTop_weakenBound,
       Term.instantiateTop_bvar_here]
@@ -730,7 +730,7 @@ theoremₛ ordered_pair_term_eq_iff_coordinates
           hLeftSpec₁)
         hLeftSpec₂AtFirst
     let singletonContext : SetTerm [SetSort.set] free :=
-      {(.bvar .here : SetTerm [SetSort.set] free)}ₘ
+      {(bₘ[.here] : SetTerm [SetSort.set] free)}ₘ
     have hSingletonEquality :
         Δ ⊢ₘ[ordered_pair_operator_theory] {left₁}ₘ ≐ₘ {left₂}ₘ := by
       have hCongruence :=

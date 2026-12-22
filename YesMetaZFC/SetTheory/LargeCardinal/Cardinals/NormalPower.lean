@@ -35,14 +35,14 @@ theoremₛ nm_power_ultra_l {ω κ U n D W} (hw : M.IsOmega ω) (hκ : M.IsOrdin
       obtain_dep ⟨ad,H,hH,p⟩ := (pow A).mp hA
       obtain_dep ⟨_,J,hJ,q⟩ := (pow B).mp hB
       obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-      obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
+      letₛ C := ⟪z ∈ A | z ∈ B⟫
       exact ⟨C,(pow C).mpr ⟨fun s hs => ad s ((hC s).mp hs).1,K,hK,fun s hs hi =>
         (hC s).mpr ⟨p s (hs.mono_target_l kh) hi,q s (hs.mono_target_l kj) hi⟩⟩,
         fun s hs => ((hC s).mp hs).1,fun s hs => ((hC s).mp hs).2⟩
   refine_balance [FilterZF.maximal_of_decides_d]
   · intro B hB
     obtain_dep ⟨_,H,hH,hp⟩ := (pow B).mp hB
-    obtain_dep ⟨s,fs,si⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hH
+    obtain_dep ⟨s,fs,si⟩ := fillₛ nm_large_tuple_l via []
     exact ⟨s,hp s fs si⟩
   · intro A B ad ab
     obtain ⟨H,hH,pos | neg⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal hn A
@@ -65,13 +65,13 @@ theoremₛ nm_power_cc_l (hZFC : M.Models ZFC) ..
     rfl
   obtain_dep ⟨g,fg,choice⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := U) (by
     intro i hi
-    obtain_dep ⟨A,hA,ia⟩ := ff.2.1 i hi
+    chaseₛ [ff] at i as ⟨A,hA,ia⟩
     obtain_dep ⟨_,H,hH,pos⟩ := (pow A).mp hA
-    exact ⟨H,hH,(sat i H).mpr ⟨A,hA,ia,pos⟩⟩)
+    balance via [])
   obtain_dep ⟨H,hH,meet⟩ := measure.complete ω wκ g (fn0_of_function_l kp fg)
-  obtain_dep ⟨s,fs,si⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hH
+  obtain_dep ⟨s,fs,si⟩ := fillₛ nm_large_tuple_l via []
   refine ⟨s,(full s).mpr (fs.mono_target_l (measure.ultra.1.1 H hH)),fun i A hi ia => ?_⟩
-  obtain_dep ⟨K,hK,ik⟩ := fg.2.2 i hi
+  chaseₛ [fg] at i as ⟨K,hK,ik⟩
   obtain_dep ⟨B,hB,ib,pos⟩ := (sat i K).mp (choice i K ik)
   have eq := ff.2.2 i hi A (ff.bound_l ia).2 B hB ia ib
   exact eq.symm ▸ pos s (fs.mono_target_l (fun x hx => ((meet x).mp hx).2 i hi K hK ik)) si
@@ -99,7 +99,7 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
     have fr : M.IsSetFunctionFromTo I r m H := ⟨rf.1,rf.2.1,fun i hi => by
       chaseₛ⟩
     refine ⟨fn0_of_function_l kp fr,⟨⟨⟨iq.1.1.1,fr.1,fr.2.1⟩,fun i hi a ia =>
-      hκ.mem (measure.ultra.1.1 H hH a (fr.output_mem_of_pairMember ia))⟩,?_⟩⟩
+      hκ.mem (measure.ultra.1.1 H hH a (by chaseₛ))⟩,?_⟩⟩
     intro i hi j hj ij a b ia jb
     obtain_dep ⟨c,ic,ca⟩ := out i a ia
     obtain_dep ⟨d,jd,db⟩ := out j b jb
@@ -125,7 +125,7 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
     obtain_dep ⟨_,H,hH,pos⟩ := (v A).mp va
     refine (w B).mpr ⟨bh,H,hH,fun s hs hi => ?_⟩
     have sE := (he s).mpr (hs.mono_target_l (measure.ultra.1.1 H hH))
-    obtain_dep ⟨r,_,sr⟩ := ft.2.1 s sE
+    chaseₛ [ft] at s as ⟨r,_,sr⟩
     obtain_dep ⟨fr,ri⟩ := goes hH hs hi sr
     exact (pull s).mpr ⟨sE,r,pos r fr ri,sr⟩
 
@@ -143,7 +143,7 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     · exact Z.1.eq_of_same_members i o h
   have tuple {H a} (hH : M.MemberSubset H κ) (ha : M.mem a H) :
       ∃ s, M.mem s D ∧ Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n ∧ Rd_entry_d o a s := by
-    obtainₛ s, fs, read := ⟪n ↦ a⟫ using I via ha
+    obtainₛ s, fs, read := ⟪n ↦ a⟫ using I
     refine ⟨s,(hd s).mpr (fn0_of_function_l kp (fs.mono_target_l I hH)),fn0_of_function_l kp fs,
       ⟨⟨⟨KP.successor_isOrdinal kp (Structure.IsOrdinal.of_no_members empty) one,fs.1,fs.2.1⟩,?_⟩,?_⟩,
       (read o a).mpr ⟨one.predecessor_mem,rfl⟩⟩
@@ -154,7 +154,7 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
   obtainₛ (point) t, ft, table := ⟪s ∈ D ↦ a ∈ κ | Rd_entry_d(o, a, s)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨a, ha⟩ := ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
+    obtainₛ a from ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
     refine ⟨a, (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ha, ha, ?_⟩
     chaseₛ
   refine ⟨t,⟨⟨ft,?_⟩,?_⟩,table,fn0_of_function_l kp ft,?_⟩
@@ -166,7 +166,7 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     chaseₛ
   · intro a ha
     obtain_dep ⟨s,hs,_,_,sa⟩ := tuple (fun _ h => h) ha
-    exact ⟨s,hs,(table s a).mpr ⟨hs,sa⟩⟩
+    balance via []
   · intro A hA
     obtainₛ B, pull := ⟪s ∈ D | ∃ y ∈ A, rd_entry0_sat_l(s, y, t)⟫
     have bd s hs := ((pull s).mp hs).1
@@ -177,11 +177,11 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
       refine u.1.2.2.1 H A hH (fun a ha => ?_) ((hp A).mp hA)
       obtain_dep ⟨s,hs,fs,si,sa⟩ := tuple (u.1.1 H hH) ha
       obtain_dep ⟨_,b,hb,sb⟩ := (pull s).mp (pos s fs si)
-      exact ft.1.2 s b a sb ((table s a).mpr ⟨hs,sa⟩) ▸ hb
+      balance [ft.1.2]
     · intro ua
       refine (pow B).mpr ⟨bd,A,ua,fun s fs _ => ?_⟩
-      obtain_dep ⟨a,ha,sa⟩ := fs.2.1 o one.predecessor_mem
+      chaseₛ [fs, one.predecessor_mem] at o as ⟨a,ha,sa⟩
       have hs := (hd s).mpr (fs.mono_target_l (u.1.1 A ua))
-      exact (pull s).mpr ⟨hs,a,ha,(table s a).mpr ⟨hs,sa⟩⟩
+      balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

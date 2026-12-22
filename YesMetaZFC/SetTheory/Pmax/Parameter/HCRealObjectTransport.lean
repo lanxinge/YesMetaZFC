@@ -29,16 +29,16 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k) :
     ∃ f, M.mem f X ∧ ∃ g, M.mem g X ∧ Kc_index_d I ω f g := by
   have trK := ZF.h_transitive_l I Z hK
-  have ww := inverse.omega_l I Z hw trX trK src top wX
+  haveₛ ww := inverse.omega_l via []
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trK src top inverse wX lX jX prod fn
   let L₀ := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) top.1.2.1
   let v : Fin 3 → M.Domain := fun i => [ω,L,J].get i
   have points : ∀ i, Rd_entry_d (v i) (v i) l := by rowₛ
-  let ρ : Env L₀ 3 := ⟨fun i => ⟨v i,inverse.1.1.input_mem_of_pairMember (points i)⟩,fun _ => ⟨ω,wX⟩⟩
-  let σ : Env N 3 := ⟨fun i => ⟨v i,inverse.1.1.output_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨ω,inverse.1.1.output_mem_of_pairMember ww⟩⟩
-  let body : Formula 1 5 := kc_columns_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+  let ρ : Env L₀ 3 := ⟨fun i => ⟨v i,by chaseₛ⟩,fun _ => ⟨ω,wX⟩⟩
+  let σ : Env N 3 := ⟨fun i => ⟨v i,by chaseₛ⟩,
+    fun _ => ⟨ω,by chaseₛ⟩⟩
+  let body := set! (g f ω L J) ⟪⌜kc_columns_m⌝ₚ(ω, L, J, f, g)⟫
   let ψ : Formula 1 3 := .existsE (.existsE body)
   have read {C c Q : M.Domain} (sm : Smem_d I c C Q) (tr : M.TransitiveSet C)
       (η : Env (smdl_structure_l I (R := Q) sm.1.2.1) 3)
@@ -53,9 +53,9 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
       exact sat
     simp only [ψ,Formula.satisfies_exists_iff,read_body]
     exact ⟨fun ⟨f,g,h⟩ => ⟨f.val,f.property,g.val,g.property,h⟩,fun ⟨f,fC,g,gC,h⟩ => ⟨⟨f,fC⟩,⟨g,gC⟩,h⟩⟩
-  have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ,body,kc_columns_m,Definitional.Formula.FreeClosed]
+  have closed : ψ.FreeClosed := by closedₛ [ψ, body, kc_columns_m]
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
-  have wK := ZF.h_ordinal_l I Z lim hK wθ
+  haveₛ wK := ZF.h_ordinal_l via []
   have small {r} (rf : Fn0_d ω ω r) := kq_function_hmem_l Z hw lim wθ hK wK wK (fn0_function_l kp rf)
   have yes : Kc_columns_d ω L J f g :=
     ⟨index.fst,index.snd,fun k _ i _ j _ => (index.read k i j).trans (table i j k).symm⟩
@@ -83,8 +83,8 @@ theoremₛ kc_stage_codes_l {ω θ K d S X a R Y e U l j A B L J}
       ∀ b, M.mem b Y → M.mem b B → Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) →
         ∃ z, (∀ x, ¬ M.mem x z) ∧ ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
           ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain_dep ⟨f,fX,g,gX,h⟩ := kc_index_in_source_l Z hw lim wθ hK trX src top inverse wX lX jX prod fn table
-  have ww := iterate.omega_l I Z hw trX trY src dst wX
+  obtain_dep ⟨f,fX,g,gX,h⟩ := fillₛ kc_index_in_source_l via []
+  haveₛ ww := iterate.omega_l via []
   have nat := iterate.natural_l Z hw trX trY src dst wX
   have inside {r} (rX : M.mem r X) (rf : Fn0_d ω ω r) : M.mem r Y :=
     iterate.1.1.output_mem_of_pairMember (iterate.fixed_function_l Z hw trX trY src dst ww nat wX rX rf
@@ -117,8 +117,8 @@ theoremₛ kc_coding_hmem_l {ω θ X z f g} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hX : H_d I θ X)
     (zw : M.mem z ω) (index : Kc_index_d I ω f g) : Kc_coding_d X ω z f g := by
   intro T tX h _ x _ cover
-  obtain_dep ⟨b,D,F,bin,cert⟩ := kc_object_encode_l Z hw zw index cover
-  have wX := ZF.h_ordinal_l I Z lim hX wθ
+  obtain_dep ⟨b,D,F,bin,cert⟩ := fillₛ kc_object_encode_l via []
+  haveₛ wX := ZF.h_ordinal_l via []
   have dX := ZF.h_subsets_l I Z lim hX wX D cert.1
   exact_pack ⟨b,by balance [kq_function_hmem_l, fn0_function_l, bin.1] ,bin.1,D,dX,F,
     by balance [kq_function_hmem_l, fn0_function_l, cert.fn_l] ,cert⟩
@@ -167,12 +167,12 @@ theoremₛ kc_coding_move_l {ω X a R Y d S j : M.Domain} (hw)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let e := map.1.1
-  let ρ : Env L 4 := ⟨fun i => ⟨v i,e.input_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨v 0,e.input_mem_of_pairMember (points 0)⟩⟩
-  let σ : Env N 4 := ⟨fun i => ⟨w i,e.output_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨w 0,e.output_mem_of_pairMember (points 0)⟩⟩
+  let ρ : Env L 4 := ⟨fun i => ⟨v i,by chaseₛ⟩,
+    fun _ => ⟨v 0,by chaseₛ⟩⟩
+  let σ : Env N 4 := ⟨fun i => ⟨w i,by chaseₛ⟩,
+    fun _ => ⟨w 0,by chaseₛ⟩⟩
   have closed : kc_coding_m.FreeClosed :=
-    by simp -implicitDefEqProofs [kc_coding_m,Definitional.Formula.FreeClosed,kc_cover_m,kc_iso_m]
+    by closedₛ [kc_coding_m, kc_cover_m, kc_iso_m]
   exact (kc_coding_model_l Z src trX ρ).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map kc_coding_m closed ρ σ points).trans (kc_coding_model_l Z dst trY σ))
 
@@ -218,12 +218,12 @@ theoremₛ kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J}
         ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
           ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
-  obtain_dep ⟨f,fX,g,gX,index⟩ := kc_index_in_source_l Z hw lim wθ hK trX src top inverse wX lX jX prod fn table
+  obtain_dep ⟨f,fX,g,gX,index⟩ := fillₛ kc_index_in_source_l via []
   have trK := ZF.h_transitive_l I Z hK
   let v : Fin 4 → M.Domain := fun i => [ω,z,f,g].get i
   have points {Y' d' R' j'} (tr : M.TransitiveSet Y') (dst : Smem_d I d' Y' R')
       (map : Smap_d I ω a d' X Y' j') : ∀ i, Rd_entry_d (v i) (v i) j' := by
-    have ww := map.omega_l I Z hw trX tr src dst wX
+    haveₛ ww := map.omega_l via []
     have nat := map.natural_l Z hw trX tr src dst wX
     have fixed {r} (rX : M.mem r X) (rf : Fn0_d ω ω r) :=
       map.fixed_function_l Z hw trX tr src dst ww nat wX rX rf (fun _ y xy => nat y (rf.bound_l xy).2)
@@ -231,10 +231,10 @@ theoremₛ kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J}
       (fun i => Fin.elim0 i))))
   have pl := points trK top inverse
   have pj := points trY dst iterate
-  have make := (kc_coding_move_l Z hw trX trY src dst iterate pj).mp
-    ((kc_coding_move_l Z hw trX trK src top inverse pl).mpr (kc_coding_hmem_l Z hw lim wθ hK zw index))
-  have check := (kc_check_move_l Z hw trX trY src dst iterate pj).mp
-    ((kc_check_move_l Z hw trX trK src top inverse pl).mpr (kc_check_hmem_l Z hw dc lim wθ hK hz zw index))
+  have make := (fillₛ kc_coding_move_l via [iterate]).mp
+    ((fillₛ kc_coding_move_l via [inverse]).mpr (kc_coding_hmem_l Z hw lim wθ hK zw index))
+  have check := (fillₛ kc_check_move_l via [iterate]).mp
+    ((fillₛ kc_check_move_l via [inverse]).mpr (kc_check_hmem_l Z hw dc lim wθ hK hz zw index))
   exact_pack ⟨z,f,g,hz,zw,index,iterate.1.1.output_mem_of_pairMember (pj 2),iterate.1.1.output_mem_of_pairMember (pj 3),
     make,fun b bY bB valid => kc_check_recover_l check Breal bY ((Breal b).mp bB) valid⟩
 

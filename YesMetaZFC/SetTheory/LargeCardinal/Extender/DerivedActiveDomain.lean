@@ -46,19 +46,18 @@ theoremₛ Eg_hull_d.derived_domain_l (gap : ¬ Ra_number_d d X χ)
       M.IsLimitOrdinal ρ ∧ M.MemberSubset ρ b' ∧ InnerModel.Ja_value_d A' ρ T ∧
       Eg_domain_d ω d₀ X' H' T ∧ (Eg_total_d ω d₀ X' H' ↔ ρ = b') := by
   have ob := card.2.1
-  have src := ja_generated_source_l Z hw ob lx (agree.sub _ agree.index)
+  haveₛ src := ja_generated_source_l via [agree.sub _ agree.index]
   obtain_dep ⟨r,_,kr⟩ := map.inject.1.2.2 κ (agree.sub _ agree.index)
   have same := hull.agreement_l Z hw ou lu agree src map kr base kz derived (fam.trace_l Z seq U) tz
   obtain_dep ⟨A',_,pass⟩ := map.trace_l Z tz A
   obtain_dep ⟨b,V,H,d₀,b',V',H',ρ,T,db,_,bc,num,_,act,_,dd,bb,_,_,_,_,_,_,cl,_,s1,_,lr,rb,sup,lt,_,dom,total⟩ :=
-    span.indexed_domain_l Z hw oy ly lx acc cb card small emb fin crit dc bound trace gap tz map pass
-      (hull.member_cofinal_l Z lx map)
+    (fillₛ span.indexed_domain_l via [hull.member_cofinal_l Z lx map])
   have cu := (ja_value_closed_l K ou lu).1
   have du := ja_value_trans_l K lu κ agree.index d dk
   have ok := ou.mem kt
   have bk : M.MemberSubset b κ := by
     rcases KP.ordinal_trichotomy_l k bc.2.1 ok with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact ok.transitive b lt
     obtain_dep ⟨f,fx,inj⟩ := num κ gt
     obtain_dep ⟨P,pu,prod⟩ := ja_prod_l k cu agree.index du

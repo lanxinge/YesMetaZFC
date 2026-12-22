@@ -20,12 +20,12 @@ theoremₛ fj_fseq_space_absolute_l {ω κ V P} (hω : M.IsOmega ω)
       Fseq_space_d I ω (xt.eval ρ).val (st.eval ρ).val := by
   have vt := v_transitive_l I rank
   have trans := fj_power_transitive_l vt power
-  have omegaV := ZF.v_ordinal_mem_l I hZF rank above
+  haveₛ omegaV := ZF.v_ordinal_mem_l via []
   have into x (hx : M.mem x V) : M.mem x P := (power x).mpr (vt x hx)
   have number n (hn : M.mem n ω) : M.mem n P := into n (vt ω omegaV n hn)
   have finite {n s} (hn : M.mem n ω) (fn : M.IsSetFunctionFromTo I s n (xt.eval ρ).val) : M.mem s P := by
-    obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn
-      (fn.mono_target_l I ((power (xt.eval ρ).val).mp (xt.eval ρ).property))
+    obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via
+      [fn.mono_target_l I ((power (xt.eval ρ).val).mp (xt.eval ρ).property)]
     balance [into]
   simp only [fseq_space_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -49,8 +49,8 @@ theoremₛ fj_fseq_subset_l {ω κ V X S} (hω limit above rank)
     (sub : M.MemberSubset X V) (space : Fseq_space_d I ω X S) : M.MemberSubset S V := by
   intro s hs
   obtain_dep ⟨n, hn, fn⟩ := (space s).mp hs
-  obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank
-    (ZF.v_ordinal_mem_l I hZF rank above) hn (fn.mono_target_l I sub)
+  obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via
+    [ZF.v_ordinal_mem_l I hZF rank above, fn.mono_target_l I sub]
   exact hsV
 
 /-- 原全平稳公式的函数量词涵盖所有背景闭包图。 -/
@@ -87,7 +87,7 @@ theoremₛ fj_stationary_absolute_l .. (hω limit above rank power np) (ρ) (wt 
     balance via [club ⟨F, fj_graph_power_l hZF limit rank power subS subX hF⟩ hF]
   · intro h
     refine ⟨h.1, fun a ha => h.2.1 a.val ha, ?_, fun F hF => ?_⟩
-    · obtain_dep ⟨a, ha⟩ := h.2.2.1
+    · obtainₛ a from h.2.2.1
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha⟩
     · obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F.val hF
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha, closed⟩
@@ -127,7 +127,7 @@ theoremₛ fj_test_absolute_l {ω κ V P T} (hω limit above rank power)
   rw [ht, hv]
   constructor
   · intro test F hF
-    obtain_dep ⟨a, ha⟩ := test ⟨F, fj_graph_power_l hZF limit rank power subT (fun _ h => h) hF⟩ hF
+    obtainₛ a from test ⟨F, fj_graph_power_l hZF limit rank power subT (fun _ h => h) hF⟩ hF
     exact ⟨a.val, ha⟩
   · intro test F hF
     obtain_dep ⟨a, point, closed⟩ := test F.val hF

@@ -24,7 +24,7 @@ theoremₛ Or_subset_rank_d.image_l (Z : M.Models ZF) {C D τ σ r s f}
     obtain_dep ⟨it,x,y,j,ji,xi,xy,yj⟩ := (read i).mp ib
     obtain_dep ⟨z,zc,zx,zj⟩ := (src.2.2 x i xi j).mp ji
     obtain_dep ⟨w,wd,zw⟩ := hit z zc
-    obtain_dep ⟨a,_,wa⟩ := dst.2.1.1.1.2.2 w wd
+    chaseₛ [dst.2.1] at w as ⟨a,_,wa⟩
     have aj := (dst.2.2 y j yj a).mpr ⟨w,wd,inc zw xy zx,wa⟩
     rcases first j ((read j).mpr ⟨src.1.transitive i it j ji,z,w,a,aj,zj,zw,wa⟩) with e | ij
     · exact KP.mem_irrefl_d k i (e.symm ▸ ji)
@@ -32,10 +32,10 @@ theoremₛ Or_subset_rank_d.image_l (Z : M.Models ZF) {C D τ σ r s f}
   intro i it
   obtain_dep ⟨x,xc,xi⟩ := src.2.1.2 i it
   obtain_dep ⟨y,yd,xy⟩ := hit x xc
-  obtain_dep ⟨j,js,yj⟩ := dst.2.1.1.1.2.2 y yd
+  chaseₛ [dst.2.1] at y as ⟨j,js,yj⟩
   rcases KP.ordinal_trichotomy_l k (src.1.mem it) (dst.1.mem js) with eq | ij | ji
   · exact eq.symm ▸ js
-  · exact dst.1.transitive j js i ij
+  · balance [dst.1.transitive]
   · exact (no ⟨i,(read i).mpr ⟨it,x,y,j,ji,xi,xy,yj⟩⟩).elim
 
 end YesMetaZFC.SetTheory

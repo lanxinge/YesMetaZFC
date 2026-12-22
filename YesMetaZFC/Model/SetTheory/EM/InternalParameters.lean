@@ -55,10 +55,10 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
   case total =>
     intro x hx
     rcases (alphabet.read x).mp hx with ⟨a,ha,pair⟩ | ⟨a,ha,pair⟩
-    · obtain_dep ⟨ξ,_,edge⟩ := ib.1.2.2 a ha
+    · chaseₛ [ib] at a as ⟨ξ,_,edge⟩
       obtain_dep ⟨y,out⟩ := I.total o ξ
       exact ⟨y,⟨a,ξ,Or.inl ⟨pair,edge,out⟩⟩⟩
-    · obtain_dep ⟨ξ,_,edge⟩ := iw.1.2.2 a ha
+    · chaseₛ [iw] at a as ⟨ξ,_,edge⟩
       obtain_dep ⟨y,out⟩ := I.total p ξ
       exact ⟨y,⟨a,ξ,Or.inr ⟨pair,edge,out⟩⟩⟩
   case unique =>
@@ -74,8 +74,8 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
     intro x y _ hy
     obtain_dep ⟨a,ξ,h⟩ := hy
     rcases h with ⟨_,e,r⟩ | ⟨_,e,r⟩
-    · exact (prod y).mpr ⟨o,ho,ξ,ib.1.output_mem_of_pairMember e,r⟩
-    · exact (prod y).mpr ⟨p,hp,ξ,iw.1.output_mem_of_pairMember e,r⟩
+    · exact (prod y).mpr ⟨o,ho,ξ,by chaseₛ,r⟩
+    · exact (prod y).mpr ⟨p,hp,ξ,by chaseₛ,r⟩
   have inv {x x' y tag a a' ξ ξ' f D : M.Domain} (inj : M.IsSetInjectionFromTo I f D μ)
       (xa : KPair_d M x tag a) (xa' : KPair_d M x' tag a')
       (aξ : Rd_entry_d a ξ f) (aξ' : Rd_entry_d a' ξ' f)
@@ -114,10 +114,10 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
   obtainₛ t, fn, spec := ⟪i ∈ m ↦ x ∈ X | ∃ a, Rd_entry_d(i, a, w) ∧ Ep_read_d(o, p, s, a, x)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨a,ha,ia⟩ := word.2.2 i hi
+    chaseₛ [word] at i as ⟨a,ha,ia⟩
     rcases (alphabet.read a).mp ha with ⟨x,_,ax⟩ | ⟨j,_,aj⟩
     · exact ⟨x,⟨a,ia,Or.inl ax⟩⟩
-    · obtain_dep ⟨x,_,jx⟩ := tuple.2.2 j (bound i a j ia aj)
+    · chaseₛ [tuple] at j as ⟨x,_,jx⟩
       exact ⟨x,⟨a,ia,Or.inr ⟨j,aj,jx⟩⟩⟩
   case unique =>
     intro i _ x y hx hy
@@ -125,7 +125,7 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
     obtain_dep ⟨b,ib,by₀⟩ := hy
     obtain rfl := word.1.2 i a b ia ib
     rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases by₀ with ay | ⟨l,al,ly⟩
-    · exact (kpair_injective_l M ax ay).2
+    · chaseₛ
     · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
     · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
     · chaseₛ
@@ -133,10 +133,10 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
     intro i x _ hx
     obtain_dep ⟨a,ia,ax⟩ := hx
     rcases ax with ax | ⟨j,_,jx⟩
-    · rcases (alphabet.read a).mp (word.output_mem_of_pairMember ia) with ⟨y,hy,ay⟩ | ⟨j,_,aj⟩
-      · exact sub x ((kpair_injective_l M ax ay).2.symm ▸ hy)
+    · rcases (alphabet.read a).mp (by chaseₛ) with ⟨y,hy,ay⟩ | ⟨j,_,aj⟩
+      · balance [sub]
       · exact (alphabet.distinct (kpair_injective_l M ax aj).1).elim
-    · exact tuple.output_mem_of_pairMember jx
+    · chaseₛ
   refine ⟨t,fn,fun i x => (spec i x).trans (⟨And.right,?_⟩)⟩
   chaseₛ
 
@@ -160,7 +160,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     ∃ x, Rd_entry_d(i, x, t) ∧ ((x ∈ B ∧ KPair_d(a, o, x)) ∨ (x ∉ B ∧ ∃ j, Rd_entry_d(j, x, s) ∧ KPair_d(a, p, j)))⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨x,_,ix⟩ := params.2.2 i hi
+    chaseₛ [params] at i as ⟨x,_,ix⟩
     by_cases hx : M.mem x B
     · obtain_dep ⟨a,code⟩ := I.total o x
       exact ⟨a,⟨x,ix,Or.inl ⟨hx,code⟩⟩⟩
@@ -182,8 +182,8 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     intro i a _ ha
     obtain_dep ⟨x,_,code⟩ := ha
     rcases code with ⟨hx,ca⟩ | ⟨_,j,jx,ca⟩
-    · exact (alphabet.read a).mpr (Or.inl ⟨x,hx,ca⟩)
-    · exact (alphabet.read a).mpr (Or.inr ⟨j,hω j (tuple.1.input_mem_of_pairMember jx),ca⟩)
+    · balance [alphabet.read]
+    · chaseₛ [alphabet.read]
   have exactSlot i a (ia : Rd_entry_d i a w) : ∃ x, Rd_entry_d i x t ∧ Ep_read_d o p s a x := by
     obtain_dep ⟨x,ix,code⟩ := ((edge i a).mp ia).2
     exact ⟨x,ix,code.elim (fun h => Or.inl h.2) (fun h => Or.inr (h.2.imp fun _ h => ⟨h.2,h.1⟩))⟩
@@ -193,7 +193,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
     have eq : x = y := by
       rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases ay with ay | ⟨l,al,ly⟩
-      · exact (kpair_injective_l M ax ay).2
+      · chaseₛ
       · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
       · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
       · chaseₛ
@@ -202,7 +202,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     obtain_dep ⟨x,_,ax⟩ := exactSlot i a ia
     rcases ax with ax | ⟨l,al,lx⟩
     · exact (alphabet.distinct (kpair_injective_l M ax aj).1).elim
-    · exact (kpair_injective_l M aj al).2.symm ▸ tuple.1.input_mem_of_pairMember lx
+    · chaseₛ
 
 variable (I : kpair_convention_l.Interpretation M) in
 /-- 使用原内部弱 Skolem 取值，模板本身只有已选标签及参数槽。 -/

@@ -21,8 +21,7 @@ theoremₛ co_parameter_seed0_delta_l {n} (κ a x S : Term n) :
 
 theoremₛ co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
     ∃ S, Co_parameter_seed0_d κ a x S := by
-  letₛ r := ⟪{({κ, a} as p), ({x, x} as q)}⟫
-  letₛ S := ⟪⋃({κ, (⋃r as D)} as e)⟫
+  letₛ S := ⟪⋃({κ, (⋃({({κ, a} as p), ({x, x} as q)} as r) as D)} as e)⟫
   have readD y : M.mem y D ↔ y = κ ∨ y = a ∨ y = x := by
     constructor
     · rintro hy
@@ -120,8 +119,8 @@ theoremₛ co_parameter_stage_l {ω κ κ' a b x X c R Y d S T e U j}
   let ρ : Env L 4 := ⟨fun i => [⟨ω,wX⟩,⟨κ,map.1.1.input_mem_of_pairMember kk⟩,
     ⟨a,map.1.1.input_mem_of_pairMember ab⟩,⟨x,xX⟩].get i,fun _ => ⟨ω,wX⟩⟩
   have sub : M.MemberSubset x ω := by transferₛ from h.2.1 via src
-  have xx := ec_subset_omega_fixed_l Z hw trX trY src last map wX xX sub
-  have ww := map.omega_l I Z hw trX trY src last wX
+  haveₛ xx := ec_subset_omega_fixed_l via []
+  haveₛ ww := map.omega_l via []
   let η : Env K 4 := ⟨fun i => [⟨ω,map.1.1.output_mem_of_pairMember ww⟩,
     ⟨κ',map.1.1.output_mem_of_pairMember kk⟩,⟨b,map.1.1.output_mem_of_pairMember ab⟩,
     ⟨x,map.1.1.output_mem_of_pairMember xx⟩].get i,fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
@@ -129,7 +128,7 @@ theoremₛ co_parameter_stage_l {ω κ κ' a b x X c R Y d S T e U j}
   have kY := map.native_models_l Z hw src.1 last.1 kX
   have mid := (co_parameter_witness_sat_l kY η ..).mp
     ((smap_source_l I Z hw src.1 last.1 map φ (co_parameter_witness_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-      ρ η (Fin.cases ww (Fin.cases kk (Fin.cases ab (Fin.cases xx fun i => Fin.elim0 i))))).mp
+      ρ η (by rowₛ)).mp
         ((co_parameter_witness_sat_l kX ρ ..).mpr h))
   exact ⟨(l (η.bound 3)).property,fun height => co_parameter_witness_image_l kY kT l li lf mid height⟩
 

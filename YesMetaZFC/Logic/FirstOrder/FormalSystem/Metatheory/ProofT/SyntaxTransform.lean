@@ -13,7 +13,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
 /-- 有限数值表的精确查找；非法列表外壳和越界均失败。 -/
-noncomputable def lookup (table index : Nat) : Option Nat :=
+noncomputable defₛ lookup (table index : Nat) : Option Nat :=
   if table = ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (head table) (tail table)) + 1 then
     match index with
     | 0 => some (head table)
@@ -26,7 +26,7 @@ termination_by table
   rw [lookup.eq_def]
   simp [head, tail, payload, ProofCode.godel_unpair_value_pair]
 
-@[simp] theoremₛ lookup_cons_succ (first rest index : Nat) :
+@[simp] theoremₛ lookup_cons_succ (first rest index) :
     lookup (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value first rest) + 1) (index + 1) =
       lookup rest index := by
   rw [lookup.eq_def]
@@ -57,7 +57,7 @@ termination_by table
       rfl
 
 /-- 束缚变量转换；点代入的参数为替换项的数值码。 -/
-noncomputable def boundValue (mode depth parameter index : Nat) : Option Nat :=
+noncomputable defₛ boundValue (mode depth parameter index : Nat) : Option Nat :=
   match mode with
   | 0 | 3 => some (treeValue (SyntaxSubstitution.bvar index))
   | 1 => some (treeValue (SyntaxSubstitution.bvar (if index < depth then index else index + 1)))
@@ -67,7 +67,7 @@ noncomputable def boundValue (mode depth parameter index : Nat) : Option Nat :=
   | _ => none
 
 /-- 自由变量转换；同时代入的参数为项码列表的数值码。 -/
-noncomputable def freeValue (mode depth parameter index : Nat) : Option Nat :=
+noncomputable defₛ freeValue (mode depth parameter index) : Option Nat :=
   match mode with
   | 0 => some (treeValue (SyntaxSubstitution.fvar (index + 1)))
   | 1 => match index with
@@ -78,7 +78,7 @@ noncomputable def freeValue (mode depth parameter index : Nat) : Option Nat :=
   | _ => none
 
 mutual
-noncomputable def term (mode depth parameter : Nat) : Tree → Option Nat
+noncomputable defₛ term (mode depth parameter) : Tree → Option Nat
   | .node 0 xs => do
     let [.node index []] := xs | none
     boundValue mode depth parameter index
@@ -100,7 +100,7 @@ noncomputable def arguments (mode depth parameter : Nat) : List Tree → Option 
       return ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value first rest) + 1
 end
 
-noncomputable def formula (mode depth parameter : Nat) : Tree → Option Nat
+noncomputable defₛ formula (mode depth parameter) : Tree → Option Nat
   | .node 0 xs => do
     let [] := xs | none
     if mode < 4 then some (nodeValue 0 []) else none

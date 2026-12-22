@@ -24,18 +24,17 @@ theoremₛ force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   let hZF := ZFC.models_zf_l hZFC
   let ρ₀ := mstr_env_l A T μ u
   let ρ : Env M 10 := (((((ρ₀.push w).push v).push ν).push w').push X).push C
-  let eH : Fin 4 → Term 10 := Fin.cases (.bound 7) (Fin.cases (.bound 3) (Fin.cases (.bound 4) (fun _ => .bound 5)))
-  let eP : Fin 5 → Term 10 := Fin.cases (.bound 0) (Fin.cases (.bound 1)
-    (Fin.cases (.bound 2) (Fin.cases (.bound 9) (fun _ => .bound 8))))
-  let eQ : Fin 4 → Term 10 := Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 9)))
+  let eH : Fin 4 → Term 10 := [.bound 7, .bound 3, .bound 4, .bound 5].get
+  let eP : Fin 5 → Term 10 := [.bound 0, .bound 1, .bound 2, .bound 9, .bound 8].get
+  let eQ : Fin 4 → Term 10 := [.bound 6, .bound 7, .bound 8, .bound 9].get
   let φ : Formula 1 10 := .conj (hsub_body_m.bind eH) (.conj (pr_name_body_m.bind eP)
     (.conj (.mem (.bound 2) (.bound 7)) (.conj (.mem (.bound 0) (.bound 7))
     (.conj (.mem (.bound 6) (.bound 7)) (.mem (.bound 6) (.bound 9))))))
   let ψ : Formula 1 10 := mstr_lower_exists_m.bind eQ
-  have heH : ∀ i, (eH i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-  have heP : ∀ i, (eP i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
-  have heQ : ∀ i, (eQ i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-  have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed, heH, heP]
+  have heH : ∀ i, (eH i).freeSupport = [] := by rowₛ
+  have heP : ∀ i, (eP i).freeSupport = [] := by rowₛ
+  have heQ : ∀ i, (eQ i).freeSupport = [] := by rowₛ
+  have hφ : φ.FreeClosed := by closedₛ [φ, heH, heP]
   have hψ : ψ.FreeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _ heQ _).mpr mstr_lower_exists_closed_l
   have valid (K : SetTheory.Structure.{u}) (hK : K.Models ZFC) (η : Env K 10) : Formula.satisfies η (.imp φ ψ) := by
     let J := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
@@ -69,22 +68,19 @@ theoremₛ force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     intro a
     cases a with
     | free _ => exact hPr.1
-    | bound i => exact Fin.cases hPr.2.2.2.2.1 (Fin.cases hPr.2.2.2.1 (Fin.cases hPr.2.2.1
-        (Fin.cases hν (Fin.cases hv (Fin.cases hw (Fin.cases hu (Fin.cases hμ (Fin.cases hPr.2.1 (fun _ => hPr.1))))))))) i
+    | bound i => revert i; rowₛ [hPr.2.2.2.2.1, hPr.2.2.2.1, hPr.2.2.1, hPr.2.1, hPr.1]
   have hLH : Forces_d M B R z (hsub_body_m.bind eH) ρ p := (forces_bind_l hZF.1 _ _ _ _).mpr
-    ((forces_env_l hZF.1 _ hsub_body_closed_l _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) p).mpr hLift)
+    ((forces_env_l hZF.1 _ hsub_body_closed_l _ _ (by rowₛ) p).mpr hLift)
   have hLP : Forces_d M B R z (pr_name_body_m.bind eP) ρ p := (forces_bind_l hZF.1 _ _ _ _).mpr
-    ((forces_env_l hZF.1 _ pr_name_body_closed_l _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) p).mpr hPr.2.2.2.2.2)
+    ((forces_env_l hZF.1 _ pr_name_body_closed_l _ _ (by rowₛ) p).mpr hPr.2.2.2.2.2)
   have hh : Forces_d M B R z φ ρ p := (forces_conj_l _ _ _ _).mpr ⟨hLH, (forces_conj_l _ _ _ _).mpr
     ⟨hLP, (forces_conj_l _ _ _ _).mpr ⟨(forces_mem_l hZF.1 _ _ _ _).mpr hwN,
     (forces_conj_l _ _ _ _).mpr ⟨(forces_mem_l hZF.1 _ _ _ _).mpr hCN,
     (forces_conj_l _ _ _ _).mpr ⟨(forces_mem_l hZF.1 _ _ _ _).mpr huN, (forces_mem_l hZF.1 _ _ _ _).mpr huA⟩⟩⟩⟩⟩
   have himp := forces_valid_l O hZFC (.imp φ ψ) (by simpa only [Definitional.Formula.FreeClosed] using And.intro hφ hψ)
     valid ρ (fun i => hρ (.bound i)) hp hpz
-  have hf := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hρ).1 (forces_regular_l O hZF ψ ρ hρ) hp hpz himp hh
-  exact (forces_env_l hZF.1 _ mstr_lower_exists_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) p).mp ((forces_bind_l hZF.1 _ _ _ _).mp hf)
+  haveₛ hf := forces_mp_l via [hZF.1, (forces_regular_l O hZF φ ρ hρ).1, forces_regular_l O hZF ψ ρ hρ]
+  exact (forces_env_l hZF.1 _ mstr_lower_exists_closed_l _ _ (by rowₛ) p).mp ((forces_bind_l hZF.1 _ _ _ _).mp hf)
 
 /-- 全阶段提升证书与实际 club 名称，自动产生当前阶段的主加强存在力迫。 -/
 theoremₛ hlift_master_exists_l {ω δ F G b χ H N w v i A T w' X C u p μ}
@@ -96,7 +92,7 @@ theoremₛ hlift_master_exists_l {ω δ F G b χ H N w v i A T w' X C u p μ}
     (huN : Mem_force_d M B R B p u μ) (huA : Mem_force_d M B R B p u A) :
     Forces_d M B R B mstr_lower_exists_m (mstr_env_l A T μ u) p := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨ν, hν⟩ := ng_name_exists_l M hZF B H
+  obtainₛ ν from ng_name_exists_l M hZF B H
   have hHsub := hLift.2.2 i B R p ν μ hi hiN hiB hiR O hb hm hpb hν hμ
   have mem {s} (hs : M.mem s N) (hn : Name_d M B s) : Mem_force_d M B R B p s μ :=
     mem_force_entry_l O hZF hm.1 hn hm.1 ((hμ.2 s p).mpr ⟨hs, hn, hm.1⟩) (O.refl p hm.1)

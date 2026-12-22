@@ -98,11 +98,11 @@ theoremₛ mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
     {a l F r : M.Domain} (hA : Sformula_d I ω a l F r) :
     Mc_truth_d I ω c C B u n a p s ↔ Mc_truth_d I ω d X B u n a p t := by
   let kp := ZF.modelsKP z
-  have uC := K.1.input_mem_of_pairMember hu
-  have uX := K.1.output_mem_of_pairMember hu
+  chaseₛ as uC : M.mem u C
+  chaseₛ as uX : M.mem u X
   have pC := hp.mono_target_l I (fun x hx => K.1.input_mem_of_pairMember (fix x hx))
   obtain_dep ⟨l',q,hl,add,qf,pre,tail⟩ := ZF.fseq_join_l I z hw hn hm hs pC
-  obtainₛ q', q'f, comp := ⟪k ∘ q⟫ via qf, K.1
+  obtainₛ q', q'f, comp := ⟪k ∘ q⟫
   have qmap i x y (ix : Rd_entry_d i x q) (iy : Rd_entry_d i y q') : Rd_entry_d x y k := by
     chaseₛ
   have pre' : M.IsRestrictionOf I t q' n := by
@@ -113,9 +113,9 @@ theoremₛ mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
     refine ⟨hp.1.1,fun j x => ⟨?_,?_⟩⟩
     · intro jx
       obtain_dep ⟨hj,i,hi,ix⟩ := (tail.2 j x).mp jx
-      exact ⟨hj,i,hi,(comp i x).mpr ⟨qf.input_mem_of_pairMember ix,x,ix,fix x (hp.output_mem_of_pairMember jx)⟩⟩
+      chaseₛ
     · rintro ⟨hj,i,ha,ix⟩
-      obtain_dep ⟨y,_,jy⟩ := hp.2.2 j hj
+      chaseₛ [hp] at j as ⟨y,_,jy⟩
       obtain_dep ⟨_,i',ha',iy⟩ := (tail.2 j y).mp jy
       obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I n ((hw.members_areOrdinals kp m hm).mem hj)
       chaseₛ
@@ -152,16 +152,16 @@ theoremₛ bp_elementary_rebase_l
     have rt (x : M.Domain) (hx : M.mem x K) : M.mem x C := by
       balance [kf.1.input_mem_of_pairMember] via [cover x hx]
     have sf := fn0_function_l kp (hs.retarget_l fun _ x hx => rt x (hs.bound_l hx).2)
-    obtainₛ t, tf, ts := ⟪k ∘ s⟫ via sf, kf.1
+    obtainₛ t, tf, ts := ⟪k ∘ s⟫
     have map i x y (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : Rd_entry_d x y k := by
       chaseₛ
     have ht : M.IsSetFunctionFromTo I t n H := ⟨tf.1,tf.2.1,fun i hi => (tf.2.2 i hi).imp fun y hy => by
       chaseₛ⟩
     have ti : M.IsIncreasingOrdinalSequence I t n := by
-      refine ⟨⟨⟨si.1.1.1,ht.1,ht.2.1⟩,fun i _ y iy => hκ.mem (hH y (ht.output_mem_of_pairMember iy))⟩,?_⟩
+      refine ⟨⟨⟨si.1.1.1,ht.1,ht.2.1⟩,fun i _ y iy => hκ.mem (hH y (by chaseₛ))⟩,?_⟩
       intro i hi j hj ij x y ix jy
-      obtain_dep ⟨a,_,ia⟩ := sf.2.2 i hi
-      obtain_dep ⟨b,_,jb⟩ := sf.2.2 j hj
+      chaseₛ [sf] at i as ⟨a,_,ia⟩
+      chaseₛ [sf] at j as ⟨b,_,jb⟩
       exact (km a b x y (map i a x ia ix) (map j b y jb jy)).mp (si.2 i hi j hj ij a b ia jb)
     exact ⟨t,fn0_of_function_l kp ht,ti,fun ha hn hm hp => mc_truth_elementary_l z hC hX trC trX elem kf
       hw standard hu fix hn hm (fn0_function_l kp hp) sf tf map ha⟩

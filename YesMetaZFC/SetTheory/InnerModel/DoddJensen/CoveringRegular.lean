@@ -20,18 +20,18 @@ variable (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularCardinal I μ)
 include hw wm reg no
 
 theoremₛ Dj_failure_d.impossible_l (bad : Dj_failure_d k ω μ τ H) : False := by
-  let φ : Lr_formula := ⟨1,dj_tail_rules_m .newest,by simp -implicitDefEqProofs⟩
+  let φ : Lr_formula := ⟨1,dj_tail_rules_m .newest,by closedₛ⟩
   have inf : M.IsInfiniteCardinal I ω μ :=
     ⟨reg.isCardinal,ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wm)⟩
   obtain_dep ⟨δ,hd⟩ := ZF.exists_hartogsNumber Z I μ
-  obtain_dep ⟨κ,η,B,j,A,S,s,g,_⟩ := bad.mouse_hull_l C hw wm reg hd no bad.size [φ]
+  obtain_dep ⟨κ,η,B,j,A,S,s,g,_⟩ := fillₛ bad.mouse_hull_l via [bad.size, [φ]]
   obtain_dep ⟨m,d,D,U,move⟩ := g.moved
-  obtain_dep ⟨θ,F,T,V,b,W,Y,P,tt,run,it,cut,gap,h,r⟩ := g.regular_lift_l C hw wm reg move
-  obtain_dep ⟨v,p,_,ve,gen⟩ := g.generated_l C wm reg no (show φ ∈ [φ] from List.mem_singleton.mpr rfl)
-    move run r.regular r.low r.club cut gap h.toRa_measured_m h.degree
+  obtain_dep ⟨θ,F,T,V,b,W,Y,P,tt,run,it,cut,gap,h,r⟩ := fillₛ g.regular_lift_l via []
+  obtain_dep ⟨v,p,_,ve,gen⟩ := fillₛ g.generated_l via
+    [show φ ∈ [φ] from List.mem_singleton.mpr rfl, r.regular, r.low, r.club, h.toRa_measured_m, h.degree]
   have sub := (move.station.stage_l Z g.first.1.mouse_l).2
-  obtain_dep ⟨_,_,_,it',cut',u,eq⟩ := r.iterable_l C gap move.above sub run it cut
-  exact g.large (r.cover_l C u eq run.stage_l gap.inside cut it' cut' inf g.toDj_lift_d tt ve gen)
+  obtain_dep ⟨_,_,_,it',cut',u,eq⟩ := fillₛ r.iterable_l via [move.above]
+  exact g.large (fillₛ r.cover_l via [run.stage_l, gap.inside, g.toDj_lift_d])
 
 /-- X 是序数集，大小至多为不可数正则基数 μ。覆盖集在 K 内，大小界在背景中计算。 -/
 theoremₛ dj_regular_cover_l (oa : M.IsOrdinal a) (sub : M.MemberSubset X a)
@@ -39,6 +39,6 @@ theoremₛ dj_regular_cover_l (oa : M.IsOrdinal a) (sub : M.MemberSubset X a)
   apply Classical.byContradiction
   intro fail
   obtain_dep ⟨_,_,bad⟩ := dj_first_failure_l Z oa (show Dj_uncovered_d k ω μ a from ⟨X,sub,small,fail⟩)
-  exact bad.impossible_l C hw wm reg no
+  balance [bad.impossible_l]
 
 end YesMetaZFC.SetTheory.InnerModel

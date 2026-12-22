@@ -25,12 +25,12 @@ theoremₛ rt_fp_v_up_l
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
   obtain_dep ⟨F, history, root⟩ := h
-  have ho := (rt_ordinal_iff_l trans (Nonempty.intro (Subtype.mk ω hωY)) (ZF.modelsKP hZF) α).mp history.1.1
+  have ho := (fillₛ rt_ordinal_iff_l via [ZF.modelsKP hZF, α]).mp history.1.1
   have dom := (rt_fp_domain_l I hZF hω hW hωY α F).mp history.1.2.2
   have values x y (hxy : M.PairMember K x y F.val) : M.mem y Y :=
     (rt_fp_coordinates_l I hZF hω hW F.property hxy).2
   have fn : M.IsSetFunctionFromTo K F.val α.val Y :=
-    ⟨(rt_fp_function_l I hZF hω hW hωY F).mp history.1.2.1, dom,
+    ⟨(fillₛ rt_fp_function_l via [F]).mp history.1.2.1, dom,
       fun x hx => ((dom x).mp hx).imp fun y hy => ⟨values x y hy, hy⟩⟩
   obtain_dep ⟨G, graph, recode⟩ := fn_recode_l K Q hZF fn
   have read (a P W : (N).Domain)
@@ -48,12 +48,12 @@ theoremₛ rt_fp_v_up_l
       exact ⟨x', U', (cut x' U').mpr ⟨hx, (entry x' U' F).mpr ((recode x U).mp he)⟩,
         fun z hz => sub z.val hz⟩
   obtain_dep ⟨V, hv⟩ := ZF.v_exists_l Q hZF ho
-  have hα := ZF.v_ordinal_height_l hZF hW ho α.property
-  have hvY := ZF.v_mem_l I hZF ((v_pairing_l Q I hZF).mp hv) hW hα
+  haveₛ hα := ZF.v_ordinal_height_l via [α.property]
+  haveₛ hvY := ZF.v_mem_l via [(v_pairing_l Q I hZF).mp hv]
   have eq := vr_compare_l hZF trans (fun _ h => h) (fn0_of_function_l (ZF.modelsKP hZF) graph)
     (fun _ h => h) A.property hv (trans V hvY) (fun β hβ U he => by
       let β' : (N).Domain := ⟨β, trans α.val α.property β hβ⟩
-      let U' : (N).Domain := ⟨U, graph.output_mem_of_pairMember he⟩
+      let U' : (N).Domain := ⟨U, by chaseₛ⟩
       obtain_dep ⟨P, cut, step⟩ := history.2 β' hβ U' ((entry β' U' F).mpr ((recode β U).mp he))
       balance [read, cut.2])
     (read α F A (fun x y => ⟨fun h => ⟨(history.1.2.2 x).mpr ⟨y, h⟩, h⟩, And.right⟩) root)
@@ -73,7 +73,7 @@ theoremₛ rt_fp_v_down_l
     · exact ⟨ω, hω.isOrdinal (ZF.modelsKP hZF), fun _ h => h, (hω.isOrdinal (ZF.modelsKP hZF)).transitive α.val gt, hωY⟩
   obtain_dep ⟨γ, hγ, hωγ, hαγ, hγY⟩ := bound
   obtain_dep ⟨X, hV⟩ := ZF.v_exists_l I hZF hγ
-  have hXY := ZF.v_mem_l I hZF hV hW (ZF.v_ordinal_height_l hZF hW hγ hγY)
+  haveₛ hXY := ZF.v_mem_l via [ZF.v_ordinal_height_l hZF hW hγ hγY]
   have hK := (v_pairing_l Q K hZF).mp h
   obtain_dep ⟨F, history, root⟩ := hK
   have fn : M.IsSetFunctionFromTo K F α.val X := ⟨history.1.2.1, history.1.2.2, fun β hβ => by
@@ -88,7 +88,7 @@ theoremₛ rt_fp_v_down_l
     intro t
     refine (hp t.val).trans ⟨?_, ?_⟩
     · rintro ⟨β, U, he, sub⟩
-      have own := rt_fp_coordinates_l I hZF hω hW P.property he
+      haveₛ own := rt_fp_coordinates_l via [P.property]
       exact ⟨⟨β, own.1⟩, ⟨U, own.2⟩, (entry _ _ P).mpr he, fun z hz => sub z.val hz⟩
     · rintro ⟨β, U, he, sub⟩
       exact ⟨β.val, U.val, (entry β U P).mp he, fun z hz => sub ⟨z, trans t.val t.property z hz⟩ hz⟩

@@ -21,20 +21,20 @@ open scoped Symbols
 universe u v w
 
 /-- 两个集合具有完全相同的元素。 -/
-noncomputable def membership_agreement {bound free : SetContext}
+noncomputable defₛ membership_agreement {bound free}
     (left right : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((element ∈ₘ left.weakenFree SetSort.set) ↔ₘ
     (element ∈ₘ right.weakenFree SetSort.set)).forallFreeTop SetSort.set
 
 /-- 等式推出成员外延一致。 -/
-noncomputable def equality_to_agreement {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ equality_to_agreement ..
+    (left right) : SetFormula bound free :=
   (left ≐ₘ right) ⟶ₘ membership_agreement left right
 
 /-- 成员外延一致推出等式。 -/
-noncomputable def agreement_to_equality {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ agreement_to_equality ..
+    (left right) : SetFormula bound free :=
   membership_agreement left right ⟶ₘ (left ≐ₘ right)
 
 /-- 外延公理的双参数实例。 -/
@@ -43,9 +43,9 @@ noncomputable def extensionality_instance {bound free : SetContext}
   agreement_to_equality left right
 
 /-- 子集关系的成员条件。 -/
-noncomputable def subset_condition {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ subset_condition ..
+    (left right) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   ((element ∈ₘ left.weakenFree SetSort.set) ⟶ₘ
     (element ∈ₘ right.weakenFree SetSort.set)).forallFreeTop SetSort.set
 
@@ -55,9 +55,9 @@ noncomputable def subset_definition_instance {bound free : SetContext}
   (left ⊆ₘ right) ↔ₘ subset_condition left right
 
 /-- 真子集关系的成员条件。 -/
-noncomputable def proper_subset_condition {bound free : SetContext}
-    (left right : SetTerm bound free) : SetFormula bound free :=
-  let element : SetTerm bound (SetSort.set :: free) := .fvar .here
+noncomputable defₛ proper_subset_condition ..
+    (left right) : SetFormula bound free :=
+  let element : SetTerm bound (SetSort.set :: free) := vₘ[.here]
   (left ⊆ₘ right) ∧ₘ
     (((element ∈ₘ right.weakenFree SetSort.set) ∧ₘ
       ¬ₘ (element ∈ₘ left.weakenFree SetSort.set)).existsFreeTop SetSort.set)
@@ -71,27 +71,27 @@ noncomputable def proper_subset_definition_instance {bound free : SetContext}
 noncomputable def extensionality_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (extensionality_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 子集关系符号的定义公理。 -/
 noncomputable def subset_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (subset_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 真子集关系符号的定义公理。 -/
 noncomputable def proper_subset_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (proper_subset_definition_instance
-      (.fvar (.there .here) :
+      (vₘ[.there .here] :
         SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
+      (vₘ[.here] :
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 只含外延公理的首个具体理论。 -/

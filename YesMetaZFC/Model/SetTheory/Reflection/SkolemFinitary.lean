@@ -14,12 +14,12 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
     (hw : M.IsOmega ω) (model : Smdl_d I c X R) (ssk : Ssk_d I ω c X u C S T D K)
     (ff : M.IsSetFunctionFromTo I f S X) :
     ∃ K' t, Ssk_d I ω c X u C S T D K' ∧ M.mem t T ∧
-      ∀ s p x, (kp_pair_l (ZF.modelsKP Z)).Codes p t s → (M.PairMember I p x K' ↔ M.PairMember I s x f) := by
+      ∀ s p x, I.Codes p t s → (M.PairMember I p x K' ↔ M.PairMember I s x f) := by
   classical
   obtain_dep ⟨a,n,F,k,_,code,_,comp⟩ := source_compile_l I Z hw
     (.imp .falsum .falsum : Formula 1 0) (by simp [Definitional.Formula.FreeClosed])
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨t,tag⟩ := (kp_pair_l (ZF.modelsKP Z)).total a o
+  obtain_dep ⟨t,tag⟩ := I.total a o
   have tT := (ssk.labels t).mpr ⟨a,(ssk.codes a).mpr ⟨n,F,k,code⟩,o,ow,tag⟩
   have valid {s x : M.Domain} (hs : M.mem s S) (hx : M.mem x X) : Ssk_wit_d I ω c X u a o s x := by
     obtain_dep ⟨l,hl,fs⟩ := (ssk.params s).mp hs
@@ -31,12 +31,10 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
       (satisfies_decode_l I Z.1 model code space).mpr
         ((comp X R model.2.1 E space g ((space g).mpr fg) ρ (fun i => Fin.elim0 i)).mpr
           (by exact fun h => h))⟩
-  let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases f (fun _ => K)),fun _ => K⟩
+  let ρ := envₛ[t, f, K]
   let ψ : BinarySchema 3 := {
-    code := closedₛ .disj
-      (.existsE (.conj (kpair0_m (.bound 2) (.bound 3) .newest) (rd_entry0_m .newest (.bound 1) (.bound 4))))
-      (.conj (.neg (.existsE (kpair0_m (.bound 2) (.bound 3) .newest)))
-        (rd_entry0_m (.bound 1) .newest (.bound 4))) }
+    code := closedₛ set! (y z x u v) ⟪(∃ w, ⌜kpair0_m⌝ₚ(z, x, w) ∧ ⌜rd_entry0_m⌝ₚ(w, y, u)) ∨ ¬ (∃ w,
+      ⌜kpair0_m⌝ₚ(z, x, w)) ∧ ⌜rd_entry0_m⌝ₚ(z, y, v)⟫ }
   have sat p x : ψ.denote ρ p x ↔ (∃ s, KPair_d M p t s ∧ Rd_entry_d s x f) ∨
       ((¬ ∃ s, KPair_d M p t s) ∧ Rd_entry_d p x K) := by
     simp only [ψ,schema_eval,Formula.satisfies_disj_iff,
@@ -48,27 +46,27 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
     obtain_dep ⟨t',_,s,hs,pair⟩ := (ssk.domain p).mp hp
     by_cases et : t' = t
     · subst t'
-      obtain_dep ⟨x,hx,sx⟩ := ff.2.2 s hs
+      chaseₛ [ff] at s as ⟨x,hx,sx⟩
       exact ⟨x,hx,(sat p x).mpr (.inl ⟨s,pair,sx⟩)⟩
-    · obtain_dep ⟨x,hx,px⟩ := ssk.graph.2.2 p hp
-      exact ⟨x,hx,(sat p x).mpr (.inr ⟨fun ⟨s',ps'⟩ => et (((kp_pair_l (ZF.modelsKP Z)).injective pair ps').1),px⟩)⟩)
+    · chaseₛ [ssk.graph] at p as ⟨x,hx,px⟩
+      exact ⟨x,hx,(sat p x).mpr (.inr ⟨fun ⟨s',ps'⟩ => et ((I.injective pair ps').1),px⟩)⟩)
   refine ⟨K',t,⟨ssk.point,ssk.codes,ssk.params,ssk.labels,ssk.domain,fn,?_⟩,tT,?_⟩
   · intro p x px
     rcases (sat p x).mp (read p x px) with ⟨s,pair,_⟩ | ⟨_,edge⟩
-    · obtain_dep ⟨t',_,s',hs,ps'⟩ := (ssk.domain p).mp (fn.input_mem_of_pairMember px)
-      obtain ⟨_,rfl⟩ := (kp_pair_l (ZF.modelsKP Z)).injective pair ps'
-      exact_pack ⟨a,o,t,s,tag,pair,.inl (valid hs (fn.output_mem_of_pairMember px))⟩
+    · obtain_dep ⟨t',_,s',hs,ps'⟩ := (ssk.domain p).mp (by chaseₛ)
+      obtain ⟨_,rfl⟩ := I.injective pair ps'
+      exact_pack ⟨a,o,t,s,tag,pair,.inl (valid hs (by chaseₛ))⟩
     · balance [ssk.select]
   · intro s p x ps
     constructor
     · intro px
       rcases (sat p x).mp (read p x px) with ⟨s',ps',hx⟩ | ⟨no,_⟩
-      · exact ((kp_pair_l (ZF.modelsKP Z)).injective ps' ps).2 ▸ hx
+      · exact (I.injective ps' ps).2 ▸ hx
       · exact (no ⟨s,ps⟩).elim
     · intro sx
-      obtain_dep ⟨y,_,py⟩ := fn.2.2 p ((ssk.domain p).mpr ⟨t,tT,s,ff.input_mem_of_pairMember sx,ps⟩)
+      chaseₛ [fn, ((ssk.domain p).mpr ⟨t,tT,s,ff.input_mem_of_pairMember sx,ps⟩)] at p as ⟨y,_,py⟩
       rcases (sat p y).mp (read p y py) with ⟨s',ps',hy⟩ | ⟨no,_⟩
-      · exact ff.1.2 s y x (((kp_pair_l (ZF.modelsKP Z)).injective ps' ps).2 ▸ hy) sx ▸ py
+      · exact ff.1.2 s y x ((I.injective ps' ps).2 ▸ hy) sx ▸ py
       · exact (no ⟨s,ps⟩).elim
 
 end YesMetaZFC.SetTheory.Internal

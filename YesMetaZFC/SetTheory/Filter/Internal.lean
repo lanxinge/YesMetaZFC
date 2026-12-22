@@ -14,7 +14,7 @@ open Definitional.Project
 universe u
 variable {ℳ : Structure.{u}}
 
-noncomputable def Subset_d (A B : ℳ.Domain) : Prop := ∀ x, ℳ.mem x A → ℳ.mem x B
+noncomputable defₛ Subset_d (A B : ℳ.Domain) : Prop := ∀ x, ℳ.mem x A → ℳ.mem x B
 
 /-- 有限交封闭采用共同细化表述；在 ZF 中等价于通常的交集封闭。 -/
 set_predicate IsFilter_d / filter_m (A F) in ℳ satisfies filter_sat_d :=
@@ -34,7 +34,7 @@ noncomputable def principal_m : UnarySchema 1 where
   code := closedₛ Formula.subset (.bound 1) (.bound 0)
 
 /-- 主滤子作为内部幂集的可分离子集存在。 -/
-theoremₛ principal_exists_d (hZF : ℳ.Models ZF) (A B : ℳ.Domain)
+theoremₛ principal_exists_d (hZF : ℳ.Models ZF) (A B)
     (h : Subset_d (ℳ := ℳ) B A) :
     ∃ F, IsFilter_d (ℳ := ℳ) A F ∧
       ∀ s, ℳ.mem s F ↔ Subset_d (ℳ := ℳ) s A ∧ Subset_d (ℳ := ℳ) B s := by
@@ -79,7 +79,7 @@ theoremₛ generated_exists_d (hZF) (A S : ℳ.Domain)
     exact (k t).mpr ⟨ht, fun F hF hSF =>
       hF.2.2.1 s t (((k s).mp hs).2 F hF hSF) hst ht⟩
   · intro s t hs ht
-    obtainₛ r, hr := ⟪z ∈ s | z ∈ t⟫
+    letₛ r := ⟪z ∈ s | z ∈ t⟫
     refine ⟨r, (k r).mpr ⟨fun x hx => ((k s).mp hs).1 x ((hr x).mp hx).1,
       fun F hF hSF => inter_mem_d hF (((k s).mp hs).2 F hF hSF)
         (((k t).mp ht).2 F hF hSF) hr⟩,

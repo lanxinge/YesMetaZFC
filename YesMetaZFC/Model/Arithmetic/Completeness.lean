@@ -24,7 +24,7 @@ noncomputable def coding_m : SymbolCoding signature_m where
 theoremₛ derives_m {T} {Δ}
     {Γ} {φ}
     (h : ∀ (ℳ : Structure.{0, 0, 0, 0} signature_m), Theory.Models ℳ T →
-      ∀ η : Env ℳ [] Δ, φ.satisfies η) : Derives T Γ φ :=
+      ∀ η : Env ℳ [] Δ, φ.satisfies η) : Γ ⊢ₘ[T] φ :=
   Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
     (Automation.SemanticTransfer.derives_open_m (schedule coding_m) h)
 

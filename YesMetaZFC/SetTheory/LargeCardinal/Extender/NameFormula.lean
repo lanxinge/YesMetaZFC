@@ -29,9 +29,8 @@ include hw ht cw tw lc ob lv dv
 
 theoremₛ eg_domain_formula_l :
     ∃ φ : UnarySchema 4, ∀ p : N.Domain, φ.denote ρ p ↔ Eg_word_d ω V d χ C p.val := by
-  let body : Formula 1 7 := eg_word_at_m (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-    (.bound 2) (.bound 1) .newest
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  let body := set! (q ξ p ω V d C) ⟪⌜eg_word_at_m⌝ₚ(ω, V, d, C, p, ξ, q)⟫
+  have closed : body.FreeClosed := by closedₛ [body]
   let φ : UnarySchema 4 := {
     code := closedₛ[pr_base_closed_l body closed] .existsE (.existsE (pr_base_m body)) }
   refine ⟨φ,fun p => ?_⟩
@@ -59,7 +58,7 @@ theoremₛ eg_compare_formula_l (o : Bool) :
   let body : Formula 1 16 := eg_match_m o (.bound 12) (.bound 13) (.bound 14) (.bound 15)
     (.bound 11) (.bound 10) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  have closed : body.FreeClosed := by simp -implicitDefEqProofs [body]
+  have closed : body.FreeClosed := by closedₛ [body]
   let test : Formula 1 16 := .conj (.mem .newest .newest) (pr_base_m body)
   have ct : test.FreeClosed := ⟨⟨rfl,rfl⟩,pr_base_closed_l _ closed⟩
   let φ : BinarySchema 4 := { code := closedₛ[(rt_exists_closed_l (d := 6) (n := 10) test).mpr ct] rt_exists_m 10 test }

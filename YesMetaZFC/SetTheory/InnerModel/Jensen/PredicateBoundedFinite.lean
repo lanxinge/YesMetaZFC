@@ -24,14 +24,14 @@ theoremₛ Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j}
     ∀ n, M.mem n ω → Rd_entry_d n n j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  let φ : UnarySchema 1 := {code := closedₛ rd_entry0_m .newest .newest (.bound 1)}
+  let φ : UnarySchema 1 := {code := closedₛ set! (x R) ⟪⌜rd_entry0_m⌝ₚ(x, x, R)⟫}
   let ρ : Env M 1 := ⟨fun _ => j,fun _ => j⟩
   have sat n : φ.denote ρ n ↔ Rd_entry_d n n j := readₛ rd_entry0_sat_l Z.1 ..
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
     apply hw.induction _ (ZF.separation_exists_d Z φ ρ ω)
     · intro e he
       have eω := num_mem_l Z.1 hw (show Num_d 0 e from he)
-      obtain_dep ⟨y,_,ey⟩ := f.inject.1.2.2 e (nt e eω)
+      chaseₛ [f.inject] at e as ⟨y,_,ey⟩
       let ψ := num0_m 0 (.newest : Term 1)
       let ξ (x : M.Domain) : Env M 1 := ⟨fun _ => x,fun _ => x⟩
       have read x : Formula.satisfies (ξ x) ψ ↔ Num_d 0 x := num0_sat_l Z.1 0 (ξ x) .newest
@@ -42,9 +42,9 @@ theoremₛ Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j}
     · intro n nw ih s ns
       obtain_dep ⟨s',ns',sw⟩ := hw.1.2 n nw
       have sm := Structure.SuccessorOf.eq Z.1 ns' ns ▸ sw
-      obtain_dep ⟨y,_,sy'⟩ := f.inject.1.2.2 s (nt s sm)
+      chaseₛ [f.inject] at s as ⟨y,_,sy'⟩
       let ψ := KP.succ0_m (.bound 0 : Term 2) (.bound 1)
-      let ξ (x : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => n),fun _ => n⟩
+      let ξ (x : M.Domain) := envₛ[x, n]
       have read x : Formula.satisfies (ξ x) ψ ↔ M.SuccessorOf x n := KP.succ0_sat_l Z.1 (ξ x) (.bound 0) (.bound 1)
       have same : Formula.satisfies (ξ s) ψ ↔ Formula.satisfies (ξ y) ψ := by transferₛ along j
       have eq := Structure.SuccessorOf.eq Z.1 ((read y).mp (same.mp ((read s).mpr ns))) ns
@@ -63,41 +63,40 @@ theoremₛ Spred_s0map_d.finite_image_l (Z) {ω X A c R Y B d S j P Q}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have nat := f.nat_fixed_l Z hw sx sy tx ty nt
-  have pb := f.inject.1.input_mem_of_pairMember pq
+  chaseₛ as pb : M.mem P X
   obtain_dep ⟨m,mw,le⟩ := fin
   obtain_dep ⟨n,G,nw,_,bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  have gx := rd_finite_seq_mem_l Z hw cl pb nw (bij.1.1.mono_target_l I (tx P pb))
-  obtain_dep ⟨H,_,gh⟩ := f.inject.1.2.2 G gx
+  haveₛ gx := rd_finite_seq_mem_l via [bij.1.1.mono_target_l I (tx P pb)]
+  chaseₛ [f.inject] at G as ⟨H,_,gh⟩
   let ρ (U F : M.Domain) : Env M 3 := ⟨fun l => [n,U,F].get l,fun _ => n⟩
   let ψ := ra_fe_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have read U F : Formula.satisfies (ρ U F) ψ ↔ Ra_fe_d n U F := readₛ ra_fe_sat_l k ..
   have dp : ψ.IsDelta0 := .conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
   have cp : ψ.FreeClosed := ra_fe_m_freeClosed _ _ _ rfl rfl rfl
-  have law := Spred_s0map_d.base_l I k sx sy f tx ty dp cp (ρ P G) (ρ Q H)
-    (Fin.cases (nat n nw) (Fin.cases pq (Fin.cases gh (fun l => l.elim0))))
+  have law := Spred_s0map_d.base_l I k sx sy f tx ty dp cp (ρ P G) (ρ Q H) (by rowₛ)
   have dst := (read Q H).mp (law.mp ((read P G).mpr ⟨fn0_of_function_l k bij.1.1,bij.2⟩))
   have arrow {x y i} (ix : Rd_entry_d i x G) (xy : Rd_entry_d x y j) : Rd_entry_d i y H := by
     let η (x F : M.Domain) : Env M 3 := ⟨fun l => [i,x,F].get l,fun _ => i⟩
     let p := rd_entry0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
     have read x F : Formula.satisfies (η x F) p ↔ Rd_entry_d i x F := readₛ rd_entry0_sat_l Z.1 ..
-    have iw := hw.transitive k n nw i (bij.1.1.input_mem_of_pairMember ix)
+    have iw := hw.transitive k n nw i (by chaseₛ)
     have dp : p.IsDelta0 := rd_entry0_delta_l ..
     have cp : p.FreeClosed := rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
     have law := Spred_s0map_d.base_l I k sx sy f tx ty dp cp
-      (η x G) (η y H) (Fin.cases (nat i iw) (Fin.cases xy (Fin.cases gh (fun l => l.elim0))))
+      (η x G) (η y H) (by rowₛ)
     exact (read y H).mp (law.mp ((read x G).mpr ix))
   have finQ := ZF.finite_image_l I Z hw ⟨n,nw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ (fn0_function_l k dst.1) dst.2
   refine ⟨finQ,fun y => ?_⟩
   constructor
   · intro yq
     obtain_dep ⟨i,in',iy⟩ := dst.2 y yq
-    obtain_dep ⟨x,xp,ix⟩ := bij.1.1.2.2 i in'
-    obtain_dep ⟨z,_,xz⟩ := f.inject.1.2.2 x (tx P pb x xp)
+    chaseₛ [bij] at i as ⟨x,xp,ix⟩
+    chaseₛ [f.inject, (tx P pb x xp)] at x as ⟨z,_,xz⟩
     have eq := (fn0_function_l k dst.1).1.2 i z y (arrow ix xz) iy
-    exact ⟨x,xp,eq ▸ xz⟩
+    balance via []
   · rintro ⟨x,xp,xy⟩
     obtain_dep ⟨i,_,ix⟩ := bij.2 x xp
-    exact (dst.1.bound_l (arrow ix xy)).2
+    balance [dst.1.bound_l]
 
 /-- 有限语法数据与固定程序常数都在 Vω 中，由实际有界嵌入逐点固定。 -/
 theoremₛ Spred_s0map_d.hf_fixed_l (Z) {ω X A c R Y B d S j V}
@@ -108,8 +107,8 @@ theoremₛ Spred_s0map_d.hf_fixed_l (Z) {ω X A c R Y B d S j V}
   let I := kp_pair_l k
   have tv := v_transitive_l I rank
   obtain_dep ⟨a,ax⟩ := sx.1.2.1
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => j),fun _ => V⟩
-  let φ : UnarySchema 2 := {code := closedₛ .imp (.mem .newest (.bound 1)) (rd_entry0_m .newest .newest (.bound 2))}
+  let ρ := envₛ[V, j]
+  let φ : UnarySchema 2 := {code := closedₛ set! (x y R) ⟪x ∈ y → ⌜rd_entry0_m⌝ₚ(x, x, R)⟫}
   have sat x : φ.denote ρ x ↔ (M.mem x V → Rd_entry_d x x j) := by
     simp only [φ,schema_read,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
     rfl
@@ -118,9 +117,9 @@ theoremₛ Spred_s0map_d.hf_fixed_l (Z) {ω X A c R Y B d S j V}
     apply (sat x).mpr
     intro xv
     have fix y (yx : M.mem y x) := (sat y).mp (ih y yx) (tv x xv y yx)
-    have fin := ZF.v_omega_member_finite_l Z hw rank xv
-    have xx := rd_finite_mem_l Z hw cl ax fin (fun y yx => f.inject.1.input_mem_of_pairMember (fix y yx))
-    obtain_dep ⟨y,_,xy⟩ := f.inject.1.2.2 x xx
+    haveₛ fin := ZF.v_omega_member_finite_l via []
+    have xx := rd_finite_mem_l Z hw cl ax fin (fun y yx => by chaseₛ)
+    chaseₛ [f.inject] at x as ⟨y,_,xy⟩
     have spec := (f.finite_image_l Z hw sx sy tx ty cl nt xy fin).2
     have eq := Z.1.eq_of_same_members y x fun z => (spec z).trans ⟨fun ⟨u,ux,uz⟩ =>
       f.inject.1.1.2 u u z (fix u ux) uz ▸ ux,fun zx => ⟨z,zx,fix z zx⟩⟩

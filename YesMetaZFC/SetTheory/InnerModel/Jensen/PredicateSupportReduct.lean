@@ -10,14 +10,14 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ra_nr_d (k : M.Models KP) (o : Bool) (B Q P N : M.Domain) (v : Fin 7 → M.Domain) : Prop :=
+defₛ Ra_nr_d (k : M.Models KP) (o : Bool) (B Q P N : M.Domain) (v : Fin 7 → M.Domain) : Prop :=
   ∃ U, M.mem U B ∧ ∃ S, M.mem S B ∧ Ra_np_d U P N S ∧ Ra_fq_rel_d k o B Q S v
 
-noncomputable def ra_nr_m {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) : Formula 1 d :=
+noncomputable defₛ ra_nr_m {d} (o) (B Q P N : Term d) (v : Fin 7 → Term d) : Formula 1 d :=
   rt_bexists_m 2 B (.conj (ra_np_m (.bound 0) (rt_lift_m 2 P) (rt_lift_m 2 N) (.bound 1))
     (ra_fq_rel_m o (rt_lift_m 2 B) (rt_lift_m 2 Q) (.bound 1) (fun j => rt_lift_m 2 (v j))))
 
-theoremₛ ra_nr_delta_l {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) : (ra_nr_m o B Q P N v).IsDelta0 :=
+theoremₛ ra_nr_delta_l {d} (o B Q P N v) : (ra_nr_m o B Q P N v).IsDelta0 :=
   rt_bexists_delta_l _ (.conj (ra_np_delta_l ..) (ra_fq_rel_delta_l ..))
 
 @[simp] theoremₛ ra_nr_m_freeClosed .. (o B Q P N v)
@@ -40,7 +40,7 @@ theoremₛ ra_nr_sat_l (k : M.Models KP) (o) .. (η : Env M d) (B Q P N v) :
   · rintro ⟨w,h,pair,cert⟩
     exact ⟨w 0,h 0,w 1,h 1,pair,cert⟩
   · rintro ⟨U,uB,S,sB,pair,cert⟩
-    exact ⟨fun j => [U,S].get j,Fin.cases uB (Fin.cases sB fun j => j.elim0),pair,cert⟩
+    exact ⟨fun j => [U,S].get j,by rowₛ,pair,cert⟩
 
 set_predicate_rule Ra_nr_d := ra_nr_sat_l
 
@@ -70,8 +70,7 @@ theoremₛ Ra_r1_d.support_queries_l (Z : M.Models ZF) {ω A α c C R ρ p β B 
   obtain_dep ⟨v,params,read⟩ := h.fixed_formula_l Z hw oa hC hρ hs pc (l := 29) (pr_nv_body_delta_l o) (pr_nv_body_closed_l o)
   refine ⟨fun j => (v j).val,fun j => (v j).property,params,fun {P N} pB nB pfin nfin pr nr sign => ?_⟩
   obtain_dep ⟨U,F,uB,fB,ffin,fr,pair⟩ := ja_np_exists_l Z hw h.index.1 h.level lim nat low pB nB pfin nfin pr nr
-  let η : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 :=
-    ⟨Fin.cases ⟨F,h.initial F fB⟩ (fun _ => ⟨p,pc⟩),fun _ => ⟨p,pc⟩⟩
+  let η := { envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | ⟨F,h.initial F fB⟩, ⟨p,pc⟩] with free := fun _ => ⟨p,pc⟩ }
   have truth := pr_nv_body_read_l Z hw oa hC og hL hs η rfl (h.initial P pB) (h.initial N nB) (h.initial U uB) pair o
   have test := (ra_fq_rel_read_l k h.model tr fB v sign).trans ((read fB ffin fr sign).trans (ra_fq_sign_congr_l sign truth))
   constructor

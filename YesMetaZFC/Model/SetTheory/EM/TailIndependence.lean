@@ -8,13 +8,13 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def ti_args_m {r n m k : Nat} (h : Fin r → Fin k) (v : Fin n → Fin k) :
+private noncomputable defₛ ti_args_m {r n m k} (h : Fin r → Fin k) (v : Fin n → Fin k) :
     Fin (n+(r+m+1)+1) → Term (k+m+1+1) :=
   fun i => .bound (Fin.lastCases 0 (Fin.addCases (fun j => ((v j).castAdd m).castSucc.succ)
     (Fin.lastCases (Fin.last (k+m)).succ (Fin.addCases
       (fun j => ((h j).castAdd m).castSucc.succ) (fun j => (j.natAdd k).castSucc.succ)))) i)
 
-private theoremₛ ti_args_closed_l {r n m k} (h : Fin r → Fin k) (v : Fin n → Fin k)
+private theoremₛ ti_args_closed_l {r n m k} (h v)
     (i : Fin (n+(r+m+1)+1)) : ((ti_args_m (m := m) h v i).freeSupport = []) := rfl
 
 private theoremₛ ti_slot_l {n} (ρ : Env M n) (y : M.Domain) (i : Fin n) :
@@ -77,7 +77,7 @@ private theoremₛ ti_head_bound_l {r} {κ} (h : Fin r → M.Domain)
     (non : ∃ x, M.mem x κ) : ∃ δ, M.mem δ κ ∧ ∀ i, h i = δ ∨ M.mem (h i) δ := by
   cases r with
   | zero =>
-    obtain ⟨δ,hδ⟩ := non
+    obtainₛ δ from non
     exact ⟨δ,hδ,fun i => Fin.elim0 i⟩
   | succ r =>
     refine ⟨h (Fin.last r),hh (Fin.last r),fun i => ?_⟩
@@ -87,7 +87,7 @@ private theoremₛ ti_head_bound_l {r} {κ} (h : Fin r → M.Domain)
         have ne : i.val ≠ r := fun e => eq (Fin.ext e)
         change i.val < r
         omega
-      exact Or.inr (inc i (Fin.last r) lt)
+      exact Or.inr (fillₛ inc .. lt)
 
 /-- 在同一实际源层中，若一个尾列的值严格低于首点，则任何相隔的同形尾列
     都可以使用该值。头部坐标和全部基集常元逐字固定。 -/
@@ -172,9 +172,9 @@ theoremₛ st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u}
       ∃ y : N.Domain, M.mem y.val (v 0) ∧ value v hv y :=
     reg.elim (move a v ha hv ia iv hₐ cross) (move b v hb hv ib iv hb₀ cross)
   obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
-  obtain_dep ⟨J,hJ,tail⟩ := nu_tail_l z ord hU nc cp hδ
+  obtain_dep ⟨J,hJ,tail⟩ := fillₛ nu_tail_l via []
   obtainₛ L, inter := ⟪z ∈ H | z ∈ J⟫
-  have hL := FilterZF.inter_mem_d hU.1 hH hJ inter
+  haveₛ hL := FilterZF.inter_mem_d via [hU.1]
   have LH x (hx : M.mem x L) := ((inter x).mp hx).1
   have above (v : Fin (n+1) → M.Domain) (hv : ∀ i, M.mem (v i) L) i j : M.mem (h i) (v j) := by
     have lt := ((tail _).mp ((inter _).mp (hv j)).2).2
@@ -245,7 +245,7 @@ theoremₛ ti_earlier_tuple_l (z) {κ H e β} (ord)
   obtain_dep ⟨s,hs,ds⟩ := lim.2.2 δ hδ
   obtain_dep ⟨f,fs,inβ,inc⟩ := em_tail_exists_l (fun x hx => lim.1.mem hx) lim.2.2 n hs
   have fκ k := ord.transitive β hβ _ (inβ k)
-  obtain_dep ⟨a,ha⟩ := wt_collect_l (fun k => enum.2.2 (f k) (fκ k))
+  obtainₛ a from wt_collect_l (fun k => enum.2.2 (f k) (fκ k))
   have head k l : M.mem (i k) (f l) := by
     have df : M.mem δ (f l) := by
       by_cases e : l = 0
@@ -255,13 +255,13 @@ theoremₛ ti_earlier_tuple_l (z) {κ H e β} (ord)
         exact (lim.1.mem (inβ l)).transitive (f 0) (inc 0 l h0) δ (fs.symm ▸ ds)
     exact (bd k).elim (fun eq => eq.symm ▸ df) (fun e => (lim.1.mem (inβ l)).transitive δ df _ e)
   have before {x : M.Domain} (hx : M.mem x β) l : M.mem x (j l) := by
-    rcases ord.wellOrder.linear.compare β hβ (j l) (enum.input_mem_of_pairMember (eb l)) with eq | lt | gt
+    rcases ord.wellOrder.linear.compare β hβ (j l) (by chaseₛ) with eq | lt | gt
     · exact (eq x).mp hx
-    · exact (ord.mem (enum.input_mem_of_pairMember (eb l))).transitive β lt x hx
+    · exact (ord.mem (by chaseₛ)).transitive β lt x hx
     · exact (nj l gt).elim
   exact_pack ⟨a,fun k => (ha k).1,fun k => ⟨f k,inβ k,(ha k).2⟩,
     fun k l kl => step.2 _ (fκ k) _ (fκ l) (inc k l kl) _ _ (ha k).2 (ha l).2,
-    fun k l => step.2 _ (enum.input_mem_of_pairMember (eh k)) _ (fκ l) (head k l) _ _ (eh k) (ha l).2,
-    fun k l => step.2 _ (fκ k) _ (enum.input_mem_of_pairMember (eb l)) (before (inβ k) l) _ _ (ha k).2 (eb l)⟩
+    fun k l => step.2 _ (by chaseₛ) _ (fκ l) (head k l) _ _ (eh k) (ha l).2,
+    fun k l => step.2 _ (fκ k) _ (by chaseₛ) (before (inβ k) l) _ _ (ha k).2 (eb l)⟩
 
 end YesMetaZFC.SetTheory.Internal

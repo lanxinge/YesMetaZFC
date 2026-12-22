@@ -46,15 +46,15 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
   have leg {i f} (if' : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧
       M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := stage i ((cone.domain i).mpr ⟨f,if'⟩)
-    exact ⟨c,X,R,ic,m,(cone.projection i f c X R if' ic m).1⟩
+    exact ⟨c,X,R,ic,m,(fillₛ cone.projection via []).1⟩
   obtainₛ (point) e, ef, read := ⟪u ∈ A ↦ y ∈ Y | Dj_cone_val_d(P, u, y)⟫ using I
   case value =>
     intro u uA
     obtain_dep ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
     obtain_dep ⟨f,if'⟩ := (cone.domain i).mp hi
     obtain_dep ⟨c,X,R,ic,m,j⟩ := leg if'
-    obtain_dep ⟨y,_,xy⟩ := j.1.2.2 x ((ep_at_read_l hQ ic m.1).mp hx)
-    refine ⟨y, j.1.output_mem_of_pairMember xy, ⟨i,x,f,ux,if',xy⟩, ?_⟩
+    chaseₛ [j, ((ep_at_read_l hQ ic m.1).mp hx)] at x as ⟨y,_,xy⟩
+    refine ⟨y, by chaseₛ, ⟨i,x,f,ux,if',xy⟩, ?_⟩
     intro z uz
     obtain_dep ⟨j',w,g,uw,jg,wz⟩ := uz
     chaseₛ [cone]
@@ -62,7 +62,7 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
     obtain_dep ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
     obtain_dep ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz
     obtain_dep ⟨r,ij,xw⟩ := ((sys.arrows u v i j x w ux vw).mp uv).2.2
-    chaseₛ [cone]
+    balance via [cone]
   have fiber {u v i y z} (ui : Rd_entry_d u i p) (vi : Rd_entry_d v i p)
       (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) :
       (u = v ↔ y = z) ∧ (Rd_entry_d u v R ↔ Rd_entry_d y z W) := by
@@ -78,15 +78,15 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
     · have ew := m.2 x w z (eq ▸ xy) wz
       exact kpair_unique_l M Z.1 (ew ▸ ux) vw
     · exact (dj_tag_rel_l sys.tags hQ ic sm.1 ux vw ui vi).trans
-        ((cone.projection i f c X R' jf ic sm).2 x w y z xy wz)
+        ((fillₛ cone.projection via []).2 x w y z xy wz)
   obtain_dep ⟨F,jF,law,rel,_⟩ := di_factor_embedding_l Z sys.system lim (fn0_of_function_l k ef)
     (fun _ _ _ _ => respects) (fun _ _ _ _ _ => fiber)
   have onto y (hy : M.mem y Y) : ∃ a, M.mem a C ∧ Rd_entry_d a y F := by
     obtain_dep ⟨i,f,x,if',xy⟩ := cone.cover y hy
     obtain_dep ⟨c,X,R,ic,m,inj⟩ := leg if'
     obtain_dep ⟨u,ux⟩ := I.total i x
-    have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,inj.1.input_mem_of_pairMember xy⟩
-    obtain_dep ⟨a,ac,ua⟩ := lim.projection.2.1 u uA
+    have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,by chaseₛ⟩
+    chaseₛ [lim.projection] at u as ⟨a,ac,ua⟩
     exact ⟨a,ac,law u a y ua ((read u y).mpr ⟨uA,i,x,f,ux,if',xy⟩)⟩
   have iso : Wc_iso_d C E Y F := by
     refine ⟨ty,fn0_of_function_l k jF.1,onto,fun a _ b _ y _ => jF.2 a b y,?_⟩
@@ -106,11 +106,11 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
   refine ⟨inj.1.1.1,fun x y => ⟨?_,?_⟩⟩
   · intro xy
     obtain_dep ⟨u,ux⟩ := I.total i x
-    have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,inj.1.input_mem_of_pairMember xy⟩
-    obtain_dep ⟨a,_,ua⟩ := lim.projection.2.1 u uA
+    have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,by chaseₛ⟩
+    chaseₛ [lim.projection] at u as ⟨a,_,ua⟩
     exact ⟨u,a,ux,ua,law u a y ua ((read u y).mpr ⟨uA,i,x,f,ux,if',xy⟩)⟩
   · rintro ⟨u,a,ux,ua,ay⟩
-    obtain_dep ⟨z,_,uz⟩ := ef.2.2 u (lim.projection.bound_l ua).1
+    chaseₛ [ef, (lim.projection.bound_l ua).1] at u as ⟨z,_,uz⟩
     have e := jF.1.1.2 a z y (law u a z ua uz) ay
     obtain_dep ⟨_,j,w,g,uw,jg,wy⟩ := (read u y).mp (e ▸ uz)
     chaseₛ [cone]

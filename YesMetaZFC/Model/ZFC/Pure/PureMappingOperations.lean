@@ -16,26 +16,26 @@ universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
 noncomputable def identityBody : Formula ℒ [] [setSort, setSort] :=
-  .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there .here)))
-    (code (.fvar .here) (.bvar .here) (.bvar .here))
+  .existsE setSort <| .conj (mem bₘ[.here] vₘ[.there .here])
+    (code vₘ[.here] bₘ[.here] bₘ[.here])
 
 noncomputable def restrictionBody : Formula ℒ [] [setSort, setSort, setSort] :=
-  .conj (mem (.fvar .here) (.fvar (.there .here))) <|
+  .conj (mem vₘ[.here] vₘ[.there .here]) <|
     .existsE setSort <| .existsE setSort <|
-      .conj (mem (.bvar (.there .here)) (.fvar (.there (.there .here))))
-        (code (.fvar .here) (.bvar (.there .here)) (.bvar .here))
+      .conj (mem bₘ[.there .here] vₘ[.there (.there .here)])
+        (code vₘ[.here] bₘ[.there .here] bₘ[.here])
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | identity : Primitive .identity
   | restriction : Primitive .restriction
 
-noncomputable def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ body {symbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .identity => identityBody
   | .restriction => restrictionBody
 
-noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable defₛ graph .. (primitive) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
@@ -70,7 +70,7 @@ private theoremₛ identitySchema_correct (hℳ : Theory.Models ℳ theory)
   rfl
 
 theoremₛ exists_output (hℳ)
-    {symbol} (primitive : Primitive symbol)
+    .. (primitive)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) := by
   cases primitive with

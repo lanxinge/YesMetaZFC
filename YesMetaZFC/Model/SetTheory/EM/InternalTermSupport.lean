@@ -20,14 +20,14 @@ private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   obtain_dep ⟨R,d,rel,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal z I ord sub
-  have do₀ := type.isOrdinal z I order
+  haveₛ do₀ := type.isOrdinal via []
   obtain_dep ⟨c,cl,range⟩ := type
   have cf : M.IsSetFunctionFromTo I c A d := ⟨cl.1,cl.2.1,fun x hx => ((cl.2.1 x).mp hx).imp
     (fun y h => ⟨(range y).mpr ⟨x,h⟩,h⟩)⟩
   have cb : M.IsSetBijectionFromTo I c A d :=
     ⟨⟨cf,cl.isSetInjective z I order⟩,fun y hy => ((range y).mp hy).imp
-      (fun x hx => ⟨cf.input_mem_of_pairMember hx,hx⟩)⟩
-  obtainₛ f, fb, inv := ⟪invₛ(c)⟫ via cb
+      (fun x hx => ⟨by chaseₛ,hx⟩)⟩
+  obtainₛ f, fb, inv := ⟪invₛ(c)⟫
   have dω : M.mem d ω := by
     rcases Structure.IsOrdinal.trichotomy z.1 do₀ (hw.isOrdinal kp)
         (KP.difference_exists_d kp) (KP.intersection_exists_d kp d ω) with eq | lt | gt
@@ -37,7 +37,7 @@ private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
     · exact lt
     · obtain_dep ⟨n,hn,g,gi⟩ := fin
       obtainₛ p, pi := ⟪ω ↪ d⟫ using I via ((do₀.transitive ω gt) : M.MemberSubset ω d)
-      obtainₛ q, qi := ⟪g ∘ f⟫ via fb.1, gi
+      obtainₛ q, qi := ⟪g ∘ f⟫
       exact (ZF.omega_not_le_finite_l I z hw n hn (ZF.exists_compositionInjection z I pi qi)).elim
   obtainₛ a, fa, raw := ⟪e ∘ f⟫ via (fb.1.1.mono_target_l I sub), en
   refine_pack ⟨d,a,dω,⟨fn0_of_function_l kp fa,⟨⟨⟨do₀,fa.1,fa.2.1⟩,?_⟩,?_⟩⟩,?_,?_⟩
@@ -51,7 +51,7 @@ private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
   · chaseₛ
   · intro δ x hδ δx
     obtain_dep ⟨i,hi,iδ⟩ := fb.2 δ hδ
-    exact ⟨i,(raw i x).mpr ⟨hi,δ,iδ,δx⟩⟩
+    balance via []
 
 /-- 把未出现于模板的末坐标当作回归检验点。同一回归颜色给出全部内部项的支撑上界。 -/
 theoremₛ Et_flat_d.ordinal_bound_l (z)
@@ -70,7 +70,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   have sub := measure.ultra.1.1 H large
-  have ht := terms.graph.input_mem_of_pairMember value
+  chaseₛ [terms.graph] as ht : M.mem t D
   obtain_dep ⟨l,s,F₀,γ,code,γk,finite,bound,support⟩ := terms.support_l z hw lim en ht
   obtain_dep ⟨l',hl,s',hs,pair⟩ := (terms.domain t).mp ht
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
@@ -83,14 +83,14 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
   have av := fa.mono_target_l I (fun x hx => (seeds x).mpr (Or.inr hx))
   have ai : M.IsSetInjectionFromTo I a d V := ⟨av,by
     intro i j x ix jx
-    have hi := fa.input_mem_of_pairMember ix
-    have hj := fa.input_mem_of_pairMember jx
+    chaseₛ as hi : M.mem i d
+    chaseₛ as hj : M.mem j d
     rcases (hw.members_areOrdinals kp d hd).wellOrder.linear.compare i hi j hj with eq | lt | gt
     · exact z.1.eq_of_same_members i j eq
     · exact (KP.mem_irrefl_d kp x (ha.2.2 i hi j hj lt x x ix jx)).elim
     · exact (KP.mem_irrefl_d kp x (ha.2.2 j hj i hi gt x x jx ix)).elim⟩
   have all i y (iy : Rd_entry_d i y s) : M.mem y B ∨ ∃ j, Rd_entry_d j y a := by
-    rcases (seeds y).mp (params.output_mem_of_pairMember iy) with yB | yH
+    rcases (seeds y).mp (by chaseₛ) with yB | yH
     · exact Or.inl yB
     · obtain_dep ⟨j,_,jy⟩ := en.2 y yH
       by_cases yB : M.mem y B
@@ -98,7 +98,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
       · exact Or.inr (cover j y ((read j).mpr ⟨(support j).mpr ⟨y,i,jy,iy⟩,y,jy,yB⟩) jy)
   obtain_dep ⟨w,fw,inst,slots⟩ := ep_abstract_l z alphabet ((hw.isOrdinal kp).transitive d hd) ai params all
   have wW := (words w).mpr ⟨m,hm,fw⟩
-  have bH := en.1.1.output_mem_of_pairMember cut
+  chaseₛ as bH : M.mem b H
   have bκ := sub b bH
   have yb i y (iy : Rd_entry_d i y a) : M.mem y b := by
     obtain_dep ⟨j,hj,jy⟩ := ar i y iy
@@ -106,7 +106,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
     obtain_dep ⟨x,jx,nx⟩ := ((read j).mp hj).2
     have nv := en.1.1.1.2 j x v jx jv ▸ nx
     balance [inc.2, (en.1.1.input_mem_of_pairMember jy), (en.1.1.input_mem_of_pairMember cut),
-      (early l s r v j code rv jv nv)]
+      (fillₛ early via [])]
   obtain_dep ⟨zero,nz⟩ := num_exists_l kp 0
   obtain_dep ⟨n,nn⟩ := num_exists_l kp 1
   have hn := num_mem_l z.1 hw nn
@@ -122,7 +122,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
     subst n'
     have vH := seq.function_l I kp nn (fun _ => yH)
     obtain_dep ⟨k',q,_,sum,fq,head,tail⟩ := ep_join_l z hw hd hn ha ⟨fn0_of_function_l kp vH,si⟩ (by
-      chaseₛ [seq.entries])
+      balance via [seq.entries])
     have eq := (uniq k' sum).trans (uniq k add).symm
     subst k'
     have zy := (seq.entries zero y).mpr ⟨0,nz,rfl⟩
@@ -156,7 +156,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
   obtain_dep ⟨j,y',ej,dj,xj⟩ := (hom.reg d n k l w hd hn hl wW add q r hq hr).mp ⟨x,y,ex,dy,xy⟩
   have jx := ej.unique_l z ev
   have yb := (fn0_function_l kp hr.1).1.2 d y' b dj db
-  exact yb ▸ jx ▸ xj
+  balance [yb]
 
 /-- 在实际平坦项域中降低序数支撑。原标签与取值保持，参数图长度只要求内部属于 ω。 -/
 theoremₛ Et_flat_d.sh30_internal_l (z)
@@ -170,7 +170,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       ∀ i y, Rd_entry_d i y s' → M.mem y B ∨ M.mem y L := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  have ht := terms.graph.input_mem_of_pairMember value
+  chaseₛ [terms.graph] as ht : M.mem t D
   obtain_dep ⟨l,s,F,_,ts,_,finite,_,support⟩ := terms.support_l z hw lim en ht
   obtain_dep ⟨l',hl,s₀,hs,pair⟩ := (terms.domain t).mp ht
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ts pair
@@ -188,7 +188,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       (ZF.finite_subset_l I z finite M₁) (fun i hi => all i (M₁ i hi))
     have subH := measure.ultra.1.1 H large
     have readLt {i j y w} (iy : Rd_entry_d i y e) (jw : Rd_entry_d j w e) (ij : M.mem i j) :=
-      inc.2 i (en.1.1.input_mem_of_pairMember iy) j (en.1.1.input_mem_of_pairMember jw) ij y w iy jw
+      inc.2 i (by chaseₛ) j (by chaseₛ) ij y w iy jw
     have cross {i j} (iβ : M.mem i β) (jκ : M.mem j κ) (nj : ¬ M.mem j β) : M.mem i j := by
       rcases lim.1.wellOrder.linear.compare β hβ j jκ with eq | lt | gt
       · exact z.1.eq_of_same_members β j eq ▸ iβ
@@ -196,23 +196,22 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       · exact (nj gt).elim
     have av i j y w (iy : Rd_entry_d i y a) (jw : Rd_entry_d j w v) : M.mem y w := by
       obtain_dep ⟨δ,hδ,δy⟩ := aread i y iy
-      obtain_dep ⟨ε,hε,εw⟩ := vread j w jw
-      balance [readLt, cross, ((h₀ δ).mp hδ).2, all, M₁, ((h₁ ε).mp hε).2]
-    obtain_dep ⟨k,q,hk,add,hq,aq,vq⟩ := ep_join_l z hw hh hn ha hv av
+      balance via [vread j w jw]
+    obtain_dep ⟨k,q,hk,add,hq,aq,vq⟩ := fillₛ ep_join_l via []
     have Hseed : M.MemberSubset H V := fun y hy => (seeds y).mpr (Or.inr hy)
     have Bseed : M.MemberSubset B V := fun y hy => (seeds y).mpr (Or.inl hy)
     have qV := fn0_function_l kp (hq.1.mono_target_l Hseed)
     have ko := hw.members_areOrdinals kp k hk
     have inj : M.IsSetInjectionFromTo I q k V := ⟨qV,by
       intro i j y iy jy
-      have hi := qV.input_mem_of_pairMember iy
-      have hj := qV.input_mem_of_pairMember jy
+      chaseₛ as hi : M.mem i k
+      chaseₛ as hj : M.mem j k
       rcases ko.wellOrder.linear.compare i hi j hj with eq | lt | gt
       · exact z.1.eq_of_same_members i j eq
       · exact (KP.mem_irrefl_d kp y (hq.2.2 i hi j hj lt y y iy jy)).elim
       · exact (KP.mem_irrefl_d kp y (hq.2.2 j hj i hi gt y y jy iy)).elim⟩
     have qcover i y (iy : Rd_entry_d i y s) : M.mem y B ∨ ∃ j, Rd_entry_d j y q := by
-      rcases (seeds y).mp (params.output_mem_of_pairMember iy) with yB | yH
+      rcases (seeds y).mp (by chaseₛ) with yB | yH
       · exact Or.inl yB
       · obtain_dep ⟨δ,_,δy⟩ := en.2 y yH
         have hδ := (support δ).mpr ⟨y,i,δy,iy⟩
@@ -233,7 +232,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
         obtain_dep ⟨δ,hδ,cδ⟩ := blim.2.2 c (f₀β c hc)
         exact ⟨δ,hδ,fun i hi => (max i hi).elim
           (fun ic => (blim.1.mem hδ).transitive c cδ i ic) (fun eq => eq.symm ▸ cδ)⟩
-      · obtain ⟨δ,hδ⟩ := blim.2.1
+      · obtainₛ δ from blim.2.1
         exact ⟨δ,hδ,fun j hj => (pos ⟨j,hj⟩).elim⟩
     obtain_dep ⟨v',hv',run⟩ := ep_run_l z hw blim (lim.1.transitive β hβ) δβ hn en.1.1 inc
     have av' i j y w (iy : Rd_entry_d i y a) (jw : Rd_entry_d j w v') : M.mem y w := by
@@ -244,19 +243,18 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       balance [readLt]
     have v'v i j y w (iy : Rd_entry_d i y v') (jw : Rd_entry_d j w v) : M.mem y w := by
       obtain_dep ⟨_,γ,hγ,_,γy⟩ := (run i y).mp iy
-      obtain_dep ⟨ε,hε,εw⟩ := vread j w jw
-      balance [readLt, cross, all, M₁, ((h₁ ε).mp hε).2]
+      balance via [vread j w jw]
     have ab i y (iy : Rd_entry_d i y a) : M.mem y b := by
       balance [readLt, f₀β] via [aread i y iy]
     have bv i y (iy : Rd_entry_d i y v) : b = y ∨ M.mem b y := by
       obtain_dep ⟨δ,hδ,δy⟩ := vread i y iy
       rcases lim.1.wellOrder.linear.compare β hβ δ (all δ (M₁ δ hδ)) with eq | lt | gt
       · exact Or.inl (en.1.1.1.2 δ b y (z.1.eq_of_same_members β δ eq ▸ cut) δy)
-      · exact Or.inr (readLt cut δy lt)
+      · balance [Or.inr, readLt]
       · exact (((h₁ δ).mp hδ).2 gt).elim
     obtainₛ zero, hz := ⟪∅[M]⟫
-    obtain ⟨δ₀,hδ₀⟩ := ne
-    obtain_dep ⟨y,_,δ₀y⟩ := en.1.1.2.2 δ₀ (all δ₀ (M₁ δ₀ hδ₀))
+    obtainₛ δ₀ from ne
+    chaseₛ [en] at δ₀ as ⟨y,_,δ₀y⟩
     obtain_dep ⟨i,iy⟩ := vcover δ₀ y hδ₀ δ₀y
     have nz := (hw.members_areOrdinals kp n hn).empty_mem_of_nonempty kp
       ⟨i,(fn0_function_l kp hv.1).input_mem_of_pairMember iy⟩ hz
@@ -270,7 +268,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
     intro i y iy
     obtain_dep ⟨a₀,ia,read⟩ := (inst' i y).mp iy
     rcases read with ay | ⟨j,_,jy⟩
-    · rcases (alphabet.read a₀).mp (fw.output_mem_of_pairMember ia) with ⟨b',hb',code'⟩ | ⟨j,_,code'⟩
+    · rcases (alphabet.read a₀).mp (by chaseₛ) with ⟨b',hb',code'⟩ | ⟨j,_,code'⟩
       · exact Or.inl ((kpair_injective_l M ay code').2.symm ▸ hb')
       · exact (alphabet.distinct (kpair_injective_l M ay code').1).elim
     · apply Or.inr
@@ -281,7 +279,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       · balance via [(run i y).mp ((vq'.2 i y).mpr ⟨hi,j,ji,jy⟩), initial]
   · refine_pack ⟨l,s,t,ts,s,ts,value,?_⟩
     intro i y iy
-    rcases (seeds y).mp (params.output_mem_of_pairMember iy) with yB | yH
+    rcases (seeds y).mp (by chaseₛ) with yB | yH
     · exact Or.inl yB
     · obtain_dep ⟨δ,_,δy⟩ := en.2 y yH
       have hδ := (support δ).mpr ⟨y,i,δy,iy⟩
@@ -300,11 +298,11 @@ theoremₛ Et_quotient_d.sh30_internal_l (z)
       ∀ i y, Rd_entry_d i y s → M.mem y B ∨ M.mem y L := by
   let kp := ZF.modelsKP z
   obtain_dep ⟨t,ta⟩ := (quotient.classes.range a).mp (quotient.values.bound_l value).1
-  obtain_dep ⟨y,_,ty⟩ := terms.graph.2.2 t (quotient.classes.function.bound_l ta).1
+  chaseₛ [terms.graph, (quotient.classes.function.bound_l ta).1] at t as ⟨y,_,ty⟩
   have eq := (fn0_function_l kp quotient.values).1.2 a y x (quotient.commute t a y ta ty) value
   obtain_dep ⟨l,s,r,_,s',rs,rx,support⟩ := terms.sh30_internal_l z hw lim blim hβ
     measure large alphabet words hom seeds en inc cut initial below (eq ▸ ty)
-  obtain_dep ⟨a',_,ra⟩ := quotient.classes.function.2.1 r (terms.graph.input_mem_of_pairMember rx)
-  chaseₛ [quotient]
+  chaseₛ [quotient.classes.function, (terms.graph.input_mem_of_pairMember rx)] at r as ⟨a',_,ra⟩
+  balance via [quotient]
 
 end YesMetaZFC.SetTheory.Internal

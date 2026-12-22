@@ -27,7 +27,7 @@ theoremₛ Dj_reduced_m.generates_l (iw : M.mem i ω) (iz : Rd_entry_d i z r.c)
     (ez : M.MemberSubset η z) : ∃ p, Ra_mgenerates_d W P n h.s p η := by
   let t := h.t
   have base := t.base_l Z
-  have full := r.full_l Z club cut
+  haveₛ full := r.full_l via []
   have it := (r.column.bound_l iz).1
   have sub := t.ordinal.transitive i it
   obtain_dep ⟨q,qr,eq⟩ := r.onto.2 h.q r.span.1.2.1
@@ -55,13 +55,13 @@ theoremₛ Dj_reduced_m.generates_l (iw : M.mem i ω) (iz : Rd_entry_d i z r.c)
     have jc := wc _ (t.omega.transitive k i iw j ji)
     have xc := sw.apply_l Z t.omega t.old t.layer t.model t.rank t.order fc jc fn.1 jx
     exact (im _).mpr ⟨x,xc,r.point ((res.2 j x).mp jx).2 jy⟩
-  have da := early.2.2 _ seeds (r.image_l Z club cut cl im)
+  have da := early.2.2 _ seeds (fillₛ r.image_l via [])
   intro x xe
   have xr := r.tall _ (r.ordinal.transitive _ (r.column.bound_l iz).2 _ (ez x xe))
   obtain_dep ⟨y,ya,xy⟩ := r.onto.1.1.2.2 x xr
   have yu := (r.mem_l Z xy zu).mp (ez x xe)
   have yd := (h.remove_l Z early iu t.ordinal (fun _ v => v) it r.span yu).mp ya
   obtain_dep ⟨v,vc,vy⟩ := (im y).mp (da y yd)
-  exact r.onto.1.2 v x y vy xy ▸ vc
+  balance [r.onto.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel

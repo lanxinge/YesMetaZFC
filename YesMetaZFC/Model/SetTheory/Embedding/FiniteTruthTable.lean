@@ -27,10 +27,10 @@ theoremₛ smf_assignment_l {b X Y j f g}
     (hf : Fn0_d b X f) (hj : Fn0_d X Y j) (hg : Fn0_d b Y g) :
     Smap_assign_d I b j f g ↔ Cp0_d b X Y f j g := by
   refine ⟨fun h => ⟨hg,fun i hi => ?_⟩,fun h i hi x y ix xy => ?_⟩
-  · obtain_dep ⟨x,hx,ix⟩ := hf.2.1 i hi
-    obtain_dep ⟨y,hy,xy⟩ := hj.2.1 x hx
+  · chaseₛ [hf] at i as ⟨x,hx,ix⟩
+    chaseₛ [hj] at x as ⟨y,hy,xy⟩
     exact_pack ⟨x,hx,y,hy,ix,xy,h i hi x y ix xy⟩
-  · exact (h.value_l hf hj ix).mpr xy
+  · balance [h.value_l]
 
 private theoremₛ smf_cut_agree_l {b s f} (cut : M.IsRestrictionOf I s f b) :
     Senv_agree_d I b f s := fun i x hi => ⟨fun h => (cut.2 i x).mpr ⟨hi,h⟩,
@@ -40,20 +40,20 @@ private theoremₛ smf_cut_agree_l {b s f} (cut : M.IsRestrictionOf I s f b) :
 theoremₛ smap_finite_iff_l {ω c d X R Y S j} (hw : M.IsOmega ω)
     (src : Smdl_d I c X R) (dst : Smdl_d I d Y S) :
     Smap_d I ω c d X Y j ↔ M.IsSetInjectionFromTo I j X Y ∧ Smf_agree_d Z ω X R Y S j := by
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ Y⟫ using I
   constructor
   · intro map
     refine ⟨map.1,?_⟩
     intro b n F A B bω prog bound hA hB r hr s t hs ht st
-    obtain_dep ⟨x,hx⟩ := src.2.1
+    obtainₛ x from src.2.1
     obtain_dep ⟨f,ff,cut,_⟩ := ds_extend_l I Z hw bω ((hA s).mp hs) hx
     obtain_dep ⟨g,gg,assign⟩ := smap_assign_exists_l I Z map.1.1 ff
     have bg := hw.transitive kp b bω
     have gt : Senv_agree_d I b g t := by
       intro i y hi
-      obtain_dep ⟨x,hx,ix⟩ := ((hA s).mp hs).2.2 i hi
-      obtain_dep ⟨z,_,xz⟩ := map.1.1.2.2 x hx
+      chaseₛ [((hA s).mp hs)] at i as ⟨x,hx,ix⟩
+      chaseₛ [map.1] at x as ⟨z,_,xz⟩
       have iz := assign i (bg i hi) x z ((cut.2 i x).mp ix).2 xz
       have tz := st i hi x z ix xz
       exact ⟨fun h => gg.1.2 i y z h iz ▸ tz,
@@ -61,9 +61,9 @@ theoremₛ smap_finite_iff_l {ω c d X R Y S j} (hw : M.IsOmega ω)
     have left := ssat_spaces_l I Z (R := R) prog bound hE hA bg (fun _ h => h) hr ((hE f).mpr ff) hs
       (smf_cut_agree_l Z cut)
     have right := ssat_spaces_l I Z (R := S) prog bound hD hB bg (fun _ h => h) hr ((hD g).mpr gg) ht gt
-    exact left.symm.trans ((map.ssat_l I Z.1 src dst prog hr hE hD ((hE f).mpr ff) ((hD g).mpr gg) assign).trans right)
+    exact left.symm.trans ((fillₛ map.ssat_l via [Z.1, (hE f).mpr ff, (hD g).mpr gg]).trans right)
   · rintro ⟨hj,checks⟩
-    obtain_dep ⟨C,hC⟩ := scode_exists_l I Z hw
+    obtainₛ C from scode_exists_l I Z hw
     refine ⟨hj,C,hC,fun a f g ha hf hg assign => ?_⟩
     obtain_dep ⟨n,F,r,code⟩ := (hC a).mp ha
     obtain_dep ⟨b,bω,bound⟩ := sbound_exists_l I Z hw code.2.1
@@ -149,7 +149,7 @@ theoremₛ smap_finite_cert_iff_l {ω c d X R Y S j J K} (hw)
     obtainₛ L, range := ⟪ranₛ(F)⟫ via prog.2.1.2
     have fn : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi =>
       ((prog.2.1.2.2 i).mp hi).imp fun x hx => ⟨(range x).mpr ⟨i,hx⟩,hx⟩⟩
-    have p := fb_program_of_l kp prog bω bound (fn0_of_function_l kp fn)
+    haveₛ p := fb_program_of_l via [prog, fn0_of_function_l kp fn]
     obtain_dep ⟨A,B,C,H,U,V,hA,hB,vA,vB,tests⟩ := check b n L F p
     have ea := Z.1.eq_of_same_members A E (fun x => ((fv_space_l kp bω hJ).mp hA x).trans (hE x).symm)
     have eb := Z.1.eq_of_same_members B D (fun x => ((fv_space_l kp bω hK).mp hB x).trans (hD x).symm)
@@ -194,7 +194,7 @@ theoremₛ sft_table_l (ω X R C J : M.Domain) :
     ∃ T, (∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ s, M.mem s J ∧ KPair_d M p a s) ∧
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
   obtainₛ P, prod := ⟪C ×ₖ J⟫
-  obtainₛ T, hT := ⟪p ∈ P | ∃ a s, KPair_d(p, a, s) ∧ Sft_query_d(ω, X, R, a, s)⟫ using I
+  letₛ T := ⟪p ∈ P | ∃ a s, KPair_d(p, a, s) ∧ Sft_query_d(ω, X, R, a, s)⟫ using I
   refine ⟨T, fun p hp => (prod p).mp ((hT p).mp hp).1, fun a s => ⟨?_, ?_⟩⟩
   · rintro ⟨p, c, hp⟩
     chaseₛ
@@ -210,8 +210,8 @@ theoremₛ sft_countable_table_l {ω X R C J} (hw : M.IsOmega ω)
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
   obtain_dep ⟨T,sub,read⟩ := sft_table_l Z ω X R C J
   obtainₛ P, prod := ⟪C ×ₖ J⟫
-  obtain_dep ⟨f,hf⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes)
-    (ZF.countable_fseq_l I Z hw small space) prod
+  obtainₛ f from ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes)
+    (fillₛ ZF.countable_fseq_l via []) prod
   obtainₛ g, cut := ⟪f ↾ T⟫ using I
   exact ⟨T,⟨g,cut.isSetFunctionFromTo hf.1 (fun p hp => (prod p).mpr (sub p hp)),fun a b x ax bx =>
     hf.2 a b x ((cut.2 a x).mp ax).2 ((cut.2 b x).mp bx).2⟩,sub,read⟩

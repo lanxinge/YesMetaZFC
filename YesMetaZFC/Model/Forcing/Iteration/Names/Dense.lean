@@ -28,7 +28,7 @@ set_predicate Prj_set_d[M] / prj_set_m (B R D V E r Z) in M :=
   ⟪Z ⊆ B ∧ ∀ a ∈ B, a ∈ Z ↔ Prj_case_d(B, R, D, V, E, r, a)⟫
 
 theoremₛ prj_set_exists_l (hZF : M.Models ZF) (B R D V E r : M.Domain) : ∃ Z, Prj_set_d M B R D V E r Z := by
-  obtainₛ Z, hZ := ⟪a ∈ B | Prj_case_d(B, R, D, V, E, r, a)⟫
+  letₛ Z := ⟪a ∈ B | Prj_case_d(B, R, D, V, E, r, a)⟫
   exact ⟨Z, (fun a ha => ((hZ a).mp ha).1), fun a ha =>
     (hZ a).trans (and_iff_right ha)⟩
 
@@ -102,30 +102,30 @@ theoremₛ selem_prj_set_l {ω χ H c J d N S B R D V E r}
     ∀ a, M.mem a N → (∃ s, Prj_wit_d M B R D V E r a s) → ∃ s, M.mem s N ∧ Prj_wit_d M B R D V E r a s := by
   let L := smdl_structure_l I (R := J) hSub.source.2.1
   let Q := smdl_structure_l I (R := S) hSub.target.2.1
-  let f : Fin 6 → M.Domain := Fin.cases r (Fin.cases E (Fin.cases V (Fin.cases D (Fin.cases R (fun _ => B)))))
-  have hf : ∀ i, M.mem (f i) N := Fin.cases hr (Fin.cases hE (Fin.cases hV (Fin.cases hD (Fin.cases hR (fun _ => hB)))))
+  let f : Fin 6 → M.Domain := [r, E, V, D, R, B].get
+  have hf : ∀ i, M.mem (f i) N := by rowₛ
   let ρ : Env L 6 := ⟨fun i => ⟨f i, hSub.subset _ (hf i)⟩, fun _ => ⟨B, hSub.subset _ hB⟩⟩
   let η : Env Q 6 := ⟨fun i => ⟨f i, hf i⟩, fun _ => ⟨B, hB⟩⟩
   have htr := ZF.h_transitive_l I hZF hH
   have hLE := smem_ext_l I hSub.source hJ htr hZF.1
   constructor
-  · let φ : UnarySchema 6 := { code := closedₛ prj_set_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  · let φ : UnarySchema 6 := { code := closedₛ set! (Z r E V D R B) ⟪⌜prj_set_m⌝ₚ(B, R, D, V, E, r, Z)⟫ }
     have hφ (Z : L.Domain) : φ.denote ρ Z ↔ Prj_set_d M B R D V E r Z.val := by
       apply (UnarySchema.read_open _ _ ρ Z).trans
       exact (prj_set_sat_l hLE _ _ _ _ _ _ _ _).trans (smem_prj_set_l I hSub.source hJ htr _ _ _ _ _ _ Z)
-    obtain_dep ⟨Z, hZ⟩ := prj_set_exists_l hZF B R D V E r
+    obtainₛ Z from prj_set_exists_l hZF B R D V E r
     have hZH := ZF.h_subsets_l I hZF hχ hH (hSub.subset B hB) Z hZ.1
-    obtain_dep ⟨Z', hZ'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (fun _ => rfl)
+    obtainₛ Z' from selem_witness_l I hZF hω hSub hElem φ ρ η (fun _ => rfl)
       ⟨⟨Z, hZH⟩, (hφ _).mpr hZ⟩
     exact ⟨Z'.val, Z'.property, (hφ _).mp hZ'⟩
   · intro a ha ⟨s, hs⟩
-    let φ : UnarySchema 7 := { code := closedₛ prj_wit_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φ : UnarySchema 7 := { code := closedₛ set! (s a r E V D R B) ⟪⌜prj_wit_m⌝ₚ(B, R, D, V, E, r, a, s)⟫ }
     let a' : L.Domain := ⟨a, hSub.subset a ha⟩
     have hφ (s : L.Domain) : φ.denote (ρ.push a') s ↔ Prj_wit_d M B R D V E r a s.val := by
       apply (UnarySchema.read_open _ _ (ρ.push a') s).trans
       exact (prj_wit_sat_l hLE _ _ _ _ _ _ _ _ _).trans (smem_prj_wit_l I hSub.source hJ htr _ _ _ _ _ _ a' s)
     have hsH := htr D (hSub.subset D hD) s hs.1
-    obtain_dep ⟨s', hs'⟩ := selem_witness_l I hZF hω hSub hElem φ (ρ.push a') (η.push ⟨a, ha⟩) (Fin.cases rfl (fun _ => rfl))
+    obtainₛ s' from selem_witness_l I hZF hω hSub hElem φ (ρ.push a') (η.push ⟨a, ha⟩) (by rowₛ)
       ⟨⟨s, hsH⟩, (hφ _).mpr hs⟩
     exact ⟨s'.val, s'.property, (hφ _).mp hs'⟩
 
@@ -159,7 +159,7 @@ theoremₛ row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
     obtain_dep ⟨s, hsv, hsE⟩ := hE.2 v hvp.1 hvp.2.1
     obtain_dep ⟨a, ha, has⟩ := k.restrict s hsv.1
     have hsp := L.trans s v p hsv.1 hvp.1 (k.mem p hp) hsv.2.2 hvp.2.2
-    have hap := k.mono s p a p hsv.1 (k.mem p hp) has (self p hp) hsp
+    haveₛ hap := k.mono via [hsv.1, k.mem p hp, self p hp]
     have haz : a ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ ha)
     refine ⟨a, ⟨ha, haz, hap⟩, (hZ.2 a ha).mpr ⟨haz, Or.inr ⟨s, hsv.1, hsE,
       L.trans s v r hsv.1 hvp.1 hr hsv.2.2 hvr, ?_⟩⟩⟩
@@ -179,14 +179,14 @@ theoremₛ row_dense_prefix_l {ω χ H c J d N S α B R e D V E r a p q}
     ∃ b s v, Below_d M B R B b q ∧ M.mem s N ∧ M.mem s D ∧ M.mem s E ∧ Entry_d M s r V ∧
       M.mem v B ∧ M.IsRestrictionOf I v s α ∧ Entry_d M b v R := by
   obtain_dep ⟨⟨Z, hZN, hZ⟩, chooseN⟩ := selem_prj_set_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE hrN
-  have hdZ := row_prj_dense_l hZF h L k hd hr hZ
+  haveₛ hdZ := row_prj_dense_l via []
   obtain_dep ⟨u, huZ, huN, b, hbq, hbu⟩ := hm.2.2 Z hZN hdZ q hqp
   have huB := hZ.1 u huZ
   rcases ((hZ.2 u huB).mp huZ).2 with hn | hw
   · have hba := h.order.trans b q a hbq.1 hqp.1 ha hbq.2.2 hqa
-    obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α b r
-    obtain_dep ⟨hwD, hwr, hwb⟩ := k.splice r a b w hr har hbq.1 hba hw
-    have hwu := L.trans w b u hwD (k.mem b hbq.1) (k.mem u huB) hwb ((k.order b u hbq.1 huB).mpr hbu)
+    obtainₛ w from row_splice_exists_l M hZF α b r
+    obtain_dep ⟨hwD, hwr, hwb⟩ := fillₛ k.splice via [hbq.1]
+    haveₛ hwu := L.trans via [k.mem b hbq.1, k.mem u huB, (k.order b u hbq.1 huB).mpr hbu]
     exact False.elim (hn ⟨w, ⟨hwD, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hwD)), hwu⟩, hwr⟩)
   · obtain_dep ⟨s, hsN, hsD, hsE, hsr, hub⟩ := chooseN u huN hw
     obtain_dep ⟨v, hv, hvs⟩ := k.restrict s hsD

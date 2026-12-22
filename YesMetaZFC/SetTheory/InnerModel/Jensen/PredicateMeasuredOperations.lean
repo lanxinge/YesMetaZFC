@@ -20,7 +20,7 @@ theoremₛ identity_l (nw : M.mem n ω) :
   obtain_dep ⟨F,fy,id⟩ := (t.tables_l Z).id_graph_l k
   exact ⟨F,t.ops.closed_l n nw F fy id.1 (.inr (.inl id)),id.2⟩
 
-theoremₛ coord_l (nw : M.mem n ω) (left : Bool) :
+theoremₛ coord_l (nw) (left : Bool) :
     ∃ F, Rd_entry_d n F P ∧ Ra_coord_graph_d left W F := by
   obtain_dep ⟨F,fy,c⟩ := (t.tables_l Z).coord_l k left
   refine ⟨F,t.ops.closed_l n nw F fy c.1 (.inr (.inr ?_)),c⟩
@@ -37,7 +37,7 @@ theoremₛ zip_l (nf : Rd_entry_d n F P) (ng : Rd_entry_d n G P) :
   refine ⟨H,t.ops.closed_l n nw H hy h.1 ?_,fun _ _ _ _ => h.value_l k f g⟩
   exact .inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inr (.inr ⟨G,gy,ng,.inl h⟩)⟩))))
 
-theoremₛ comp_l (nf : Rd_entry_d n F P) (ng : Rd_entry_d n G P) :
+theoremₛ comp_l (nf ng) :
     ∃ H, Rd_entry_d n H P ∧ ∀ ⦃x y z⦄, Rd_entry_d x y F → Rd_entry_d y z G → Rd_entry_d x z H := by
   obtain ⟨nw,fy,f⟩ := t.ops.bound_l nf
   obtain ⟨_,gy,g⟩ := t.ops.bound_l ng
@@ -45,20 +45,20 @@ theoremₛ comp_l (nf : Rd_entry_d n F P) (ng : Rd_entry_d n G P) :
   refine ⟨H,t.ops.closed_l n nw H hy h.1 ?_,fun _ _ _ e => (h.value_l f g e).mpr⟩
   exact .inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inr (.inr ⟨G,gy,ng,.inr h⟩)⟩))))
 
-theoremₛ quant_l (nf : Rd_entry_d n F P) : ∃ G, Rd_entry_d n G P ∧ Ra_qgraph_d d U W F G := by
+theoremₛ quant_l (nf) : ∃ G, Rd_entry_d n G P ∧ Ra_qgraph_d d U W F G := by
   obtain ⟨nw,fy,_⟩ := t.ops.bound_l nf
   obtain_dep ⟨G,gy,q⟩ := (t.tables_l Z).quant_graph_l k (ja_step_spec_l K t.step).1.2
     t.tall t.endpoint (t.enclosed_l Z nf)
   exact ⟨G,t.ops.closed_l n nw G gy q.1 (.inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inl q⟩))))),q⟩
 
-theoremₛ return_l (nf : Rd_entry_d n F P) : ∃ G, Rd_entry_d n G P ∧ Ra_rgraph_d d U W F G := by
+theoremₛ return_l (nf) : ∃ G, Rd_entry_d n G P ∧ Ra_rgraph_d d U W F G := by
   obtain ⟨nw,fy,f⟩ := t.ops.bound_l nf
   obtain_dep ⟨G,gy,r⟩ := (t.tables_l Z).return_graph_l k (ja_step_spec_l K t.step).1.2
     t.tall t.endpoint (t.enclosed_l Z nf) t.meet f
   exact ⟨G,t.ops.closed_l n nw G gy r.1 (.inr (.inr (.inr (.inr
     (.inl ⟨F,fy,nf,.inr (.inl r)⟩))))),r⟩
 
-theoremₛ minimum_l (nf : Rd_entry_d n F P) (mw : M.mem m ω) (nm : M.mem n m) :
+theoremₛ minimum_l (nf) (mw : M.mem m ω) (nm : M.mem n m) :
     ∃ G, Rd_entry_d m G P ∧ Ra_mgraph_d W t.L F G := by
   have fy := t.mem_l Z nf
   have ly := t.order_l Z
@@ -68,7 +68,7 @@ theoremₛ minimum_l (nf : Rd_entry_d n F P) (mw : M.mem m ω) (nm : M.mem n m) 
     (.inr ⟨n,nm,.inr ⟨F,fy,nf,r⟩⟩))))),r⟩
 
 /-- 将 F(⟨p,⟨x,y⟩⟩) 改成以 ⟨p,x⟩ 和 y 为实参，供三个量词直接调用。 -/
-theoremₛ curry_l (nf : Rd_entry_d n F P) :
+theoremₛ curry_l (nf) :
     ∃ G, Rd_entry_d n G P ∧ ∀ ⦃p x y a b⦄, M.mem a W → M.mem b W →
       KPair_d M a p x → KPair_d M b x y → (Ra_pos_d W G a y ↔ Ra_pos_d W F p b) := by
   have nw := (t.ops.bound_l nf).1

@@ -28,7 +28,7 @@ theoremₛ power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (relation_plane_theory_subset_function_predicate_theory
         (power_set_operator_theory_subset_relation_plane_theory h)))
     (mem_power_set_term_iff_subset (Γ := [])
-      (.fvar .here : SetOpenTerm [.set,.set]) (.fvar (.there .here)))
+      (vₘ[.here] : SetOpenTerm [.set,.set]) vₘ[.there .here])
   have h := hProof.sound h𝒩 (templateEnv (.cons source (.cons element .nil)))
     (by intro formula hMember; cases hMember)
   change (mem 𝒩 element (powerset 𝒩 source) ↔

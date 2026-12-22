@@ -26,22 +26,22 @@ theoremₛ cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep :
         Rd_entry_d a z (e q) → Rd_entry_d x y f → Rd_entry_d z y (e j) := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  have s := system.image_l k K e ei full
-  have l := limit.image_l k K e ei full
-  have src := image_smdl_l e ei full k K model
+  haveₛ s := system.image_l via []
+  haveₛ l := limit.image_l via []
+  haveₛ src := image_smdl_l via []
   have inc : M.MemberSubset (e α) (e α) := fun _ hi => hi
   have ls i j : Rd_entry_d i j (e T) ↔ M.mem i (e α) ∧ M.mem j (e α) ∧ Rd_entry_d i j (e T) :=
     ⟨fun h => ⟨(diag.order.bound i j h).1,(diag.order.bound i j h).2,h⟩,fun h => h.2.2⟩
-  have elem := s.elementary_l Z nw diag inc ls
-  obtain_dep ⟨f,m,law⟩ := it_embedding_factor_l Z nw diag inc s elem l src cone.toIt_embedding_d
+  haveₛ elem := s.elementary_l via []
+  obtain_dep ⟨f,m,law⟩ := fillₛ it_embedding_factor_l via [cone.toIt_embedding_d]
   have onto y (hy : M.mem y Y) : ∃ z, M.mem z (e C) ∧ Rd_entry_d z y f := by
     obtain_dep ⟨i,g,x,ig,xy⟩ := cone.cover y hy
     have hi := (cone.domain i).mpr ⟨g,ig⟩
     obtain_dep ⟨b,A₀,R₀,ib,ms⟩ := diag.model_l Z hi
-    have hx := (cone.elementary i g b A₀ R₀ ig ib ms).1.1.input_mem_of_pairMember xy
+    have hx := (fillₛ cone.elementary via []).1.1.input_mem_of_pairMember xy
     obtain_dep ⟨a,tag⟩ := I.total i x
     have ha := (s.tags.nodes a).mpr ⟨i,x,hi,tag,b,A₀,R₀,ib,ms.1,hx⟩
-    obtain_dep ⟨z,hz,az⟩ := l.projection.2.1 a ha
+    chaseₛ [l.projection] at a as ⟨z,hz,az⟩
     exact ⟨z,hz,by balance [law a]⟩
   have iso : Wc_iso_d (e C) (e S) Y f :=
     ⟨tr,fn0_of_function_l K m.1.1,onto,fun a _ b _ z _ az bz => m.1.2 a b z az bz,
@@ -68,7 +68,7 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
       ∀ i f, Rd_entry_d i f F ↔ W.mem i α ∧ It_project_d r i f := by
   let I := kp_pair_l k
   obtain_dep ⟨D,qfn⟩ := d.family_kp_l k
-  let φ : BinarySchema 1 := {code := closedₛ it_project_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ set! (f i r) ⟪⌜it_project_m⌝ₚ(r, i, f)⟫}
   let ρ : Env W 1 := ⟨fun _ => r,fun _ => r⟩
   have sat i f : φ.denote ρ i f ↔ It_project_d r i f := readₛ it_project_sat_l k.1 ..
   obtain_dep ⟨F,_,ff,read⟩ := uniform φ ρ α sub (by
@@ -76,8 +76,7 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
     obtain_dep ⟨c,ic⟩ := (d.model_domain i).mp hi
     obtain_dep ⟨X,S,sm⟩ := d.models i c ic
     let ψ : Delta0BinarySchema 3 := {
-      code := closedₛ Formula.existsMem (.bound 2) (.conj (kpair0_m .newest (.bound 4) (.bound 2))
-        (rd_entry0_m .newest (.bound 1) (.bound 5)))
+      code := closedₛ set! (y u z x R) ⟪∃ w ∈ z, ⌜kpair0_m⌝ₚ(w, x, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, R)⟫
       delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
     let η : Env W 3 := ⟨fun j => [A,i,r].get j,fun _ => A⟩
     have sat' x y : ψ.toBinarySchema.denote η x y ↔ ∃ a, W.mem a A ∧ KPair_d W a i x ∧ Rd_entry_d a y r := by
@@ -88,7 +87,7 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
       intro x hx
       obtain_dep ⟨a,tag⟩ := I.total i x
       have ha := (s.tags.nodes a).mpr ⟨i,x,hi,tag,c,X,S,ic,sm.1,hx⟩
-      obtain_dep ⟨y,hy,ay⟩ := rfn.2.1 a ha
+      chaseₛ [rfn] at a as ⟨y,hy,ay⟩
       exact ⟨y,hy,(sat' x y).mpr ⟨a,ha,tag,ay⟩⟩) (by
       intro x _ y z hy hz
       obtain_dep ⟨a,ha,tag,ay⟩ := (sat' x y).mp hy
@@ -97,14 +96,14 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
         (kpair_unique_l W k.1 tag' tag ▸ bz))
     refine ⟨f,(sat i f).mpr ⟨(fn0_function_l k fn).1.1,fun x y => ?_⟩⟩
     exact (hf x y).trans ⟨fun ⟨_,h⟩ => by
-      chaseₛ,
+      balance via [] ,
       fun ⟨a,tag,ay⟩ => by
         have ha := (rfn.bound_l ay).1
         exact ⟨(ep_at_read_l qfn ic sm.1).mp (s.tags.at_l ha tag),(sat' x y).mpr ⟨a,ha,tag,ay⟩⟩⟩)
   have hf := fn0_function_l k ff
   refine ⟨F,hf.1,hf.2.1,fun i f => ⟨fun h => ⟨(ff.bound_l h).1,(sat i f).mp (read i f h)⟩,?_⟩⟩
   rintro ⟨hi,hf'⟩
-  obtain_dep ⟨g,_,ig⟩ := ff.2.1 i hi
+  chaseₛ [ff] at i as ⟨g,_,ig⟩
   exact (It_project_d.unique_l k.1 ((sat i g).mp (read i g ig)) hf') ▸ ig
 
 /-- 条件实际构造的投影腿表逐项等于用于验证良基性的那张背景腿表。 -/
@@ -125,15 +124,14 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
   let I := kp_pair_l K
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
-  have funF := cl_fn_domain_image_l K k e ei full ff fd
+  haveₛ funF := cl_fn_domain_image_l via []
   obtain_dep ⟨D,qfn⟩ := diag.family_kp_l k
-  have jfn := image_fn0_weak_l k K.1 e ei full col
+  haveₛ jfn := image_fn0_weak_l via [K.1, col]
   have same {i f : W.Domain} {g : M.Domain} (ig : Rd_entry_d (e i) g P)
       (pr : W.mem i α ∧ It_project_d b i f) : e f = g := by
     obtain_dep ⟨c,ic⟩ := (diag.model_domain i).mp pr.1
     obtain_dep ⟨Y,V,sm⟩ := diag.models i c ic
-    have gfn := (cone.elementary (e i) g (e c) (e Y) (e V) ig ((rd i c Q).mp ic)
-      (image_smdl_l e ei full k K sm)).1.1
+    have gfn := (fillₛ cone.elementary .. ig ((rd i c Q).mp ic) (image_smdl_l e ei full k K sm)).1.1
     have tag_at {x a : W.Domain} (tag : KPair_d W a i x) (ha : W.mem a A) : W.mem x Y :=
       (ep_at_read_l qfn ic sm.1).mp (tags.at_l ha tag)
     have ffn : Fn0_d Y X f := by
@@ -141,11 +139,11 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
       · intro u hu
         obtain_dep ⟨x,y,tag⟩ := pr.2.1 u hu
         obtain_dep ⟨a,ax,ay⟩ := (pr.2.2 x y).mp ⟨u,tag,hu⟩
-        exact ⟨x,tag_at ax (comp.1.bound_l ay).1,y,(comp.1.bound_l ay).2,tag⟩
+        balance [comp.1.bound_l]
       · intro x hx
         obtain_dep ⟨a,tag⟩ := (kp_pair_l k).total i x
         have ha := (tags.nodes a).mpr ⟨i,x,pr.1,tag,c,Y,V,ic,sm.1,hx⟩
-        obtain_dep ⟨y,hy,ay⟩ := comp.1.2.1 a ha
+        chaseₛ [comp.1] at a as ⟨y,hy,ay⟩
         exact ⟨y,hy,(pr.2.2 x y).mpr ⟨a,tag,ay⟩⟩
       · intro x _ y _ z _ xy xz
         obtain_dep ⟨a,ax,ay⟩ := (pr.2.2 x y).mp xy
@@ -155,11 +153,11 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
     apply (image_fn0_weak_l k K.1 e ei full ffn).ext_l Z.1 (fn0_of_function_l K gfn)
     intro x hx
     obtain ⟨x,hx₀,rfl⟩ := (full Y x).mp hx
-    obtain_dep ⟨y,_,xy⟩ := ffn.2.1 x hx₀
+    chaseₛ [ffn] at x as ⟨y,_,xy⟩
     obtain_dep ⟨a,tag,ay⟩ := (pr.2.2 x y).mp xy
     obtain_dep ⟨z,az,zy⟩ := (comp.entry_l q col).mp ay
-    obtain_dep ⟨v,_,xv⟩ := gfn.2.2 (e x) (mem.mpr hx₀)
-    have zv := law (e a) (e i) (e x) g (e z) v (image_kpair_l e full tag) ig ((rd a z r).mp az) xv
+    chaseₛ [gfn] at (e x) as ⟨v,_,xv⟩
+    haveₛ zv := law .. (image_kpair_l e full tag) ig ((rd a z r).mp az) xv
     have eq := jfn.2.2 (e z)
       (mem.mpr (col.bound_l zy).1) (e y) (mem.mpr (col.bound_l zy).2) v
       (jfn.bound_l zv).2 ((rd z y j).mp zy) zv
@@ -170,7 +168,7 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
   · intro it
     obtain_dep ⟨i,f,it₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full it
     have h := (project i f).mp it₀
-    chaseₛ [cone.domain]
+    balance via [cone.domain]
   · intro it
     obtain ⟨i,hi,rfl⟩ := (full α i).mp ((cone.domain i).mpr ⟨f,it⟩)
     obtain_dep ⟨g,ig⟩ := (fd i).mp hi

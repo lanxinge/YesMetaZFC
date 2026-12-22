@@ -52,7 +52,7 @@ theoremₛ clip_l {x y : Dj_term_m H δ} {u v} (xu : x.value L u) (yv : y.value 
 
 theoremₛ coherent_l (ta : M.TransitiveSet A) (p : Dj_real_d k κ X θ δ Y j A G T F) :
     ∀ a x, Rd_entry_d a x F → Rd_entry_d a x L := by
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => L),fun _ => F⟩
+  let ρ := envₛ[F, L]
   let φ : UnarySchema 2 := ⟨closedₛ .forallE (.imp (rd_entry0_m .newest (.bound 1) (.bound 2))
     (rd_entry0_m .newest (.bound 1) (.bound 3)))⟩
   have read x : φ.denote ρ x ↔ ∀ a, Rd_entry_d a x F → Rd_entry_d a x L := by

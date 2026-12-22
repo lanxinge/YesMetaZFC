@@ -62,7 +62,7 @@ theoremₛ Ra_power_cut_d.sigma_l (ot : M.IsOrdinal θ) (kt : M.mem κ θ)
   have ux := ja_value_mono_l K cut.above lu cut.level
   have tr := ja_value_trans_l K cut.level
   obtain_dep ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw hs tr
-  have zero := drop.zero_iff_l Z hw cut.ordinal cut.level hs cl lim lu ht kn num ux kt pr ot
+  haveₛ zero := drop.zero_iff_l via [cut.ordinal, cut.level]
   refine ⟨σ,pr,sub,zero,pr.gap_l Z hw kn num hs cl lim.1 cut.ordinal cut.level ux,?_⟩
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes
@@ -79,6 +79,6 @@ theoremₛ Ra_power_cut_d.sigma_l (ot : M.IsOrdinal θ) (kt : M.mem κ θ)
   · exact lt
   obtain_dep ⟨b,bn,bound⟩ := small σ ((ht σ).mp sn).1
   obtain_dep ⟨a,m,F,r,i,j,s,ha,iw,jw,fn,uniq⟩ := gen b (ux b ((ht b).mp bn).1)
-  exact (KP.mem_irrefl_d k b (bound b bn a m F r i j s ha iw jw fn uniq)).elim
+  exact (KP.mem_irrefl_d k b (fillₛ bound via [])).elim
 
 end YesMetaZFC.SetTheory.InnerModel

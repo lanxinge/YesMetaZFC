@@ -34,7 +34,7 @@ theoremₛ dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U}
   let k := ZF.modelsKP z
   let K := ZF.models_kpi_l z
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l (kp_pair_l k) z reg.isCardinal
-  obtain_dep ⟨a₀, X₀, U₀, oa₀, lev₀, cut₀, it₀, _⟩ := dj_lower_h_stage_l Z hw wk reg club hh it
+  obtain_dep ⟨a₀, X₀, U₀, oa₀, lev₀, cut₀, it₀, _⟩ := fillₛ dj_lower_h_stage_l via []
   have first : Dj_club_wit_d k κ F κ a₀ := ⟨oa₀, X₀, U₀, it₀, cut₀, lev₀, (it₀.stage_l z).index⟩
   by_cases bound : ∃ δ, ∀ a, Dj_club_wit_d k κ F κ a → M.mem a δ
   · left
@@ -48,7 +48,7 @@ theoremₛ dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U}
     obtain_dep ⟨W, cut, st, _⟩ := dj_stage_sup_l z (D := κ) ⟨a₀, (row a₀).mpr first⟩ un lev (by
       intro a ha
       obtain_dep ⟨oa, Y, V, iy, cy, ly, _⟩ := (row a).mp ha
-      exact ⟨oa, Y, V, ly, cy, iy⟩)
+      balance via [])
     exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] ,
       fun a ha i hi => (un i).mpr ⟨a, (row a).mpr ha, hi⟩⟩
   · right
@@ -98,7 +98,7 @@ theoremₛ Dj_club_top_d.hereditary_l (Z) {ω κ F b B W x}
     M.mem x B ↔ Dj_lower_d (ZF.modelsKP (ZFC.models_zf_l Z)) x := by
   let z := ZFC.models_zf_l Z
   obtain_dep ⟨ob, lb, cb, ib, all⟩ := top
-  refine Iff.trans ?_ (dj_lower_club_l Z hw wk reg club ib hx).symm
+  refine Iff.trans ?_ (fillₛ dj_lower_club_l via []).symm
   refine ⟨fun xb => ⟨b, ob, B, W, ib, cb, lb, xb⟩, ?_⟩
   rintro ⟨a, oa, A, U, ia, ca, la, xa⟩
   have ab := all a ⟨oa, A, U, ia, ca, la, (ia.stage_l z).index⟩

@@ -26,7 +26,7 @@ theoremₛ dc_uniformize_countable_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     letₛ P := ⟪i,y ∈ (ω ∪ Y as U) | ∃ x, rd_entry0_sat_l(i,x,L) ∧ rd_entry0_sat_l(x,y,R)⟫ using I with rel, read
     obtain_dep ⟨h,fh,hit⟩ := dc_uniformize_l Z hw dc (X := Y) (R := P) (by
       intro i iw
-      obtain_dep ⟨x,xx,ix⟩ := fl.2.2 i iw
+      chaseₛ [fl] at i as ⟨x,xx,ix⟩
       obtain_dep ⟨y,yy,xy⟩ := total x xx
       exact ⟨y,yy,(read i y).mpr ⟨(hU i).mpr (.inl iw),(hU y).mpr (.inr yy),x,ix,xy⟩⟩)
     have fg := fn0_of_function_l k inj.1

@@ -26,17 +26,17 @@ theoremₛ ra_id_graph_delta_l {n} (W F : Term n) : (ra_id_graph_m W F).IsDelta0
 theoremₛ ra_coord_delta_l {n} (left : Bool) (W p x : Term n) : (ra_coord_m left W p x).IsDelta0 := by
   cases left <;> exact .disj (.existsMem _ (kpair0_delta_l ..)) (.conj (.neg (ri_valid_delta_l ..)) (.atom ..))
 
-def Ra_coord_graph_d (left : Bool) (W F : M.Domain) : Prop :=
+defₛ Ra_coord_graph_d (left) (W F : M.Domain) : Prop :=
   Fn0_d W W F ∧ ∀ p x, Rd_entry_d p x F → Ra_coord_d left W p x
 
 variable (e : Extensional M) (left : Bool) in
 set_predicate Ra_coord_bounds_d / ra_coord_graph_m (W F) in M using e,left satisfies ra_coord_graph_read_l :=
   ⟪Fn0_d(W,W,F) ∧ ∀ p ∈ W, ∀ x ∈ W, rd_entry0_sat_l(p,x,F) → Ra_coord_d(W,p,x)⟫
 
-theoremₛ ra_coord_graph_delta_l {n} (left : Bool) (W F : Term n) : (ra_coord_graph_m left W F).IsDelta0 :=
+theoremₛ ra_coord_graph_delta_l {n} (left) (W F : Term n) : (ra_coord_graph_m left W F).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (ra_coord_delta_l ..))))
 
-theoremₛ ra_coord_graph_sat_l (e : Extensional M) (left : Bool) {n} (ρ : Env M n) (W F : Term n) :
+theoremₛ ra_coord_graph_sat_l (e : Extensional M) (left) {n} (ρ : Env M n) (W F : Term n) :
     Formula.satisfies ρ (ra_coord_graph_m left W F) ↔ Ra_coord_graph_d left (W.eval ρ) (F.eval ρ) :=
   (ra_coord_graph_read_l e left ..).trans ra_graph_bounded_l
 
@@ -54,14 +54,14 @@ theoremₛ ra_zip_delta_l {n} (W F G H : Term n) : (ra_zip_m W F G H).IsDelta0 :
     (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (kpair0_delta_l ..))))))))
 
-theoremₛ ra_zip_sat_l (e : Extensional M) {n} (ρ : Env M n) (W F G H : Term n) :
+theoremₛ ra_zip_sat_l (e) .. (ρ) (W F G H : Term n) :
     Formula.satisfies ρ (ra_zip_m W F G H) ↔ Ra_zip_d (W.eval ρ) (F.eval ρ) (G.eval ρ) (H.eval ρ) :=
   (ra_zip_read_l e ..).trans ra_graph_bounded_l
 
 theoremₛ Ra_coord_graph_d.value_l {left} (h : Ra_coord_graph_d left W F)
     (pw : M.mem p W) (pair : KPair_d M p x y) :
     Rd_entry_d p (if left then x else y) F := by
-  obtain_dep ⟨v,_,pv⟩ := h.1.2.1 p pw
+  chaseₛ [h.1] at p as ⟨v,_,pv⟩
   suffices v = (if left then x else y) from this ▸ pv
   rcases h.2 _ _ pv with ⟨_,_,tag⟩ | ⟨bad,_⟩
   · cases left
@@ -72,7 +72,7 @@ theoremₛ Ra_coord_graph_d.value_l {left} (h : Ra_coord_graph_d left W F)
 theoremₛ Ra_zip_d.value_l (k : M.Models KP) (h : Ra_zip_d W F G H)
     (f : Fn0_d W W F) (g : Fn0_d W W G) (xa : Rd_entry_d x a F) (xc : Rd_entry_d x c G)
     (pair : KPair_d M p a c) : Rd_entry_d x p H := by
-  obtain_dep ⟨q,_,xq⟩ := h.1.2.1 x (f.bound_l xa).1
+  chaseₛ [h.1] at x as ⟨q,_,xq⟩
   obtain_dep ⟨_,_,_,_,v,w,tag⟩ := h.2 _ _ xq
   obtain rfl := (fn0_function_l k f).1.2 _ _ _ v xa
   obtain rfl := (fn0_function_l k g).1.2 _ _ _ w xc
@@ -100,7 +100,7 @@ include k h
 
 theoremₛ id_graph_l : ∃ F, M.mem F Y ∧ Ra_id_graph_d W F := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ Formula.extensionalEq .newest (.bound 1)
+    code := closedₛ set! (y x) ⟪y = x⟫
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => W⟩
   have sat x y : φ.denote ρ y x ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq k.1 ..
@@ -109,9 +109,9 @@ theoremₛ id_graph_l : ∃ F, M.mem F Y ∧ Ra_id_graph_d W F := by
     (fun _ _ _ _ _ _ a b => a.symm.trans b)
   refine ⟨F,fy,fn,fun x xw => ?_⟩
   obtain_dep ⟨y,_,xy⟩ := fn.2.1 x xw
-  exact (read x y xy).symm ▸ xy
+  balance [read]
 
-theoremₛ coord_l (left : Bool) :
+theoremₛ coord_l (left) :
     ∃ F, M.mem F Y ∧ Ra_coord_graph_d left W F := by
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ[by cases left <;> simp -implicitDefEqProofs [ra_coord_m, Definitional.Formula.FreeClosed]]
@@ -137,8 +137,7 @@ include fy gy f g
 theoremₛ comp_l :
     ∃ H, M.mem H Y ∧ Cp0_d W W W F G H := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m .newest (.bound 2) (.bound 5)))
+    code := closedₛ set! (x y z u v) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => G)),fun _ => W⟩
   have sat x y : φ.denote ρ y x ↔ ∃ a, M.mem a W ∧ Rd_entry_d x a F ∧ Rd_entry_d a y G := by
@@ -160,13 +159,12 @@ theoremₛ comp_l :
   refine ⟨H,hy,fn,fun x xw => ?_⟩
   obtain_dep ⟨y,yw,xy⟩ := fn.2.1 x xw
   obtain_dep ⟨a,aw,xa,ay⟩ := read x y xy
-  exact ⟨a,aw,y,yw,xa,ay,xy⟩
+  balance via []
 
 theoremₛ zip_l : ∃ H, M.mem H Y ∧ Ra_zip_d W F G H := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
-      (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
-        (.conj (rd_entry0_m (.bound 2) .newest (.bound 6)) (kpair0_m (.bound 3) (.bound 1) .newest))))
+    code := closedₛ set! (x p z u v) ⟪∃ w ∈ z, ∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧
+      ⌜rd_entry0_m⌝ₚ(x, y, v) ∧ ⌜kpair0_m⌝ₚ(p, w, y)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => G)),fun _ => W⟩
@@ -183,11 +181,11 @@ theoremₛ zip_l : ∃ H, M.mem H Y ∧ Ra_zip_d W F G H := by
     obtain_dep ⟨a,aw,xa⟩ := f.2.1 x xw
     obtain_dep ⟨c,cw,xc⟩ := g.2.1 x xw
     obtain_dep ⟨p,pw,tag⟩ := h.inner.pair_l k aw cw
-    exact ⟨p,pw,a,aw,c,cw,xa,xc,tag⟩
+    balance via []
   · rintro i p q _ _ _ ⟨_,_,_,_,a,c,left⟩ ⟨_,_,_,_,b,d,right⟩
     obtain rfl := (fn0_function_l k f).1.2 _ _ _ a b
     obtain rfl := (fn0_function_l k g).1.2 _ _ _ c d
-    exact kpair_unique_l M k.1 left right
+    balance [kpair_unique_l, k.1]
 
 end Rd_local_d
 

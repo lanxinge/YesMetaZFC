@@ -26,14 +26,14 @@ theoremₛ Oc_rows_d.cofinality_l (lk : M.IsLimitOrdinal κ) (lt : M.IsLimitOrdi
     · obtain_dep ⟨z,zt,miss⟩ := bd ρ lt'
       obtain_dep ⟨i,x,ix,zx⟩ := reach z zt
       obtain_dep ⟨_,r,ri,rz⟩ := (read i x ix z).mp zx
-      exact (miss r (o.transitive i (fn.input_mem_of_pairMember ix) r ri) rz).elim
+      exact (miss r (o.transitive i (by chaseₛ) r ri) rz).elim
     · exact (KP.mem_irrefl_d k κ (rk κ gt)).elim
   subst ρ
   have seq : M.IsOrdinalValuedSequence I F κ := ⟨⟨o,fn.1,fn.2.1⟩,
-    fun _ _ _ h => lt.1.mem (fn.output_mem_of_pairMember h)⟩
+    fun _ _ _ h => lt.1.mem (by chaseₛ)⟩
   obtainₛ D,ran := ⟪ranₛ(F)⟫ using I via fn
   have cof : M.IsCofinalNondecreasingOrdinalSequence I F κ θ := by
-    refine ⟨lt,⟨seq,?_⟩,⟨lt.1,seq,D,ran,?_⟩,fun _ _ _ h => fn.output_mem_of_pairMember h⟩
+    refine ⟨lt,⟨seq,?_⟩,⟨lt.1,seq,D,ran,?_⟩,fun _ _ _ h => by chaseₛ⟩
     · intro i _ j jk ij x y ix jy
       rcases lt.1.compare_eq_l Z.1 (fn.output_mem_of_pairMember ix) (fn.output_mem_of_pairMember jy) with eq | xy | yx
       · exact .inl eq
@@ -47,7 +47,7 @@ theoremₛ Oc_rows_d.cofinality_l (lk : M.IsLimitOrdinal κ) (lt : M.IsLimitOrdi
         exact ⟨x,(ran x).mpr ⟨i,ix⟩,zx⟩
       · rintro ⟨x,xd,zx⟩
         obtain_dep ⟨i,ix⟩ := (ran x).mp xd
-        exact lt.1.transitive _ (fn.output_mem_of_pairMember ix) _ zx
+        exact lt.1.transitive _ (by chaseₛ) _ zx
   exact cof.cofinality_eq_lengthCofinality Z I a b
 
 end YesMetaZFC.SetTheory.Ideal

@@ -33,7 +33,7 @@ theoremₛ Dj_long_chain_d.relabel_l {r} (cb : Dj_core_d k ω β) (cr : Dj_core_
   case value =>
     intro i iw
     obtain_dep ⟨f,_,h⟩ := fn.2.1 i iw
-    obtain_dep ⟨g,_,cmp⟩ := ck.comp_l Z hw ca cb (rows i f h).1 cr (type i f h) rank
+    obtain_dep ⟨g,_,cmp⟩ := fillₛ ck.comp_l via [(rows i f h).1, type i f h]
     refine ⟨g, (sp g).mpr (fn0_function_l k cmp.1), ⟨f, h, cmp⟩, ?_⟩
     intro h' h₁
     obtain_dep ⟨u,hu,q⟩ := h₁
@@ -42,18 +42,17 @@ theoremₛ Dj_long_chain_d.relabel_l {r} (cb : Dj_core_d k ω β) (cr : Dj_core_
   refine ⟨G,tn,⟨S,fn0_of_function_l k gn⟩,?_,?_⟩
   · intro i g ig
     obtain_dep ⟨_,f,h,p⟩ := (read i g).mp ig
-    obtain_dep ⟨u,cu,q⟩ := ck.comp_l Z hw ca cb (rows i f h).1 cr (type i f h) rank
-    exact ⟨cp0_unique_l Z.1 (type i f h) rank q p ▸ cu,p.1⟩
+    obtain_dep ⟨u,cu,q⟩ := fillₛ ck.comp_l via [(rows i f h).1, type i f h]
+    balance [cp0_unique_l, Z.1, p.1]
   intro i l u v x y li iu lv ix ly
   obtain_dep ⟨_,f,if',p⟩ := (read i u).mp iu
   obtain_dep ⟨_,g,lg,q⟩ := (read l v).mp lv
-  obtain_dep ⟨R,P,rp,yx,edge⟩ := less i l f g x y li if' lg ix ly
+  obtain_dep ⟨R,P,rp,yx,edge⟩ := fillₛ less via []
   refine ⟨R,P,rp,yx,fun a ak b bk ab => ?_⟩
   obtain_dep ⟨h,w,ah,bw,hw'⟩ := edge a ak b bk ab
   obtain_dep ⟨s,_,hs⟩ := rank.2.1 h (cover lg ah)
   obtain_dep ⟨t,_,wt⟩ := rank.2.1 w (cover if' bw)
-  exact ⟨s,t,(q.value_l (type l g lg) rank ah).mpr hs,
-    (p.value_l (type i f if') rank bw).mpr wt,mono h w s t hs wt hw'⟩
+  balance [q.value_l, p.value_l]
 
 local_alias "D" => dj_core_model_l Z ω
 local_alias "W" => dj_core_zf_l Z hw

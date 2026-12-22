@@ -37,7 +37,7 @@ theoremₛ forall_not_delta0 (ℬ hFunction sort body) :
 theoremₛ closed_decided (ℬ hFunction)
     (hRelation : ∀ symbol, σ.relDomain symbol ≠ []) (T : Theory σ)
     (formula : Sentence σ) (hDelta : Formula.IsDelta0 ℬ formula) :
-    Derives T [] formula ∨ Derives T [] (.neg formula) := by
+    ⊢ₘ[T] formula ∨ ⊢ₘ[T] (.neg formula) := by
   cases formula with
   | falsum => exact Or.inr (by derive_prop)
   | truth => exact Or.inl (by derive_prop)
@@ -51,41 +51,41 @@ theoremₛ closed_decided (ℬ hFunction)
   | equal left _ => exact False.elim (no_closed_term hFunction left)
   | neg body =>
     have hBody : Formula.IsDelta0 ℬ body := by cases hDelta; assumption
-    rcases closed_decided ℬ hFunction hRelation T body hBody with h | h
+    rcases (fillₛ closed_decided via [T, hBody]) with h | h
     · exact Or.inr (by derive_prop)
     · exact Or.inl h
   | conj left right =>
     have hLeft : Formula.IsDelta0 ℬ left := by cases hDelta; assumption
     have hRight : Formula.IsDelta0 ℬ right := by cases hDelta; assumption
-    rcases closed_decided ℬ hFunction hRelation T left hLeft with hLeft | hLeft
-    · rcases closed_decided ℬ hFunction hRelation T right hRight with hRight | hRight
+    rcases (fillₛ closed_decided via [T, hLeft]) with hLeft | hLeft
+    · rcases (fillₛ closed_decided via [T, hRight]) with hRight | hRight
       · exact Or.inl (.conj_intro hLeft hRight)
       · exact Or.inr (by derive_prop)
     · exact Or.inr (by derive_prop)
   | disj left right =>
     have hLeft : Formula.IsDelta0 ℬ left := by cases hDelta; assumption
     have hRight : Formula.IsDelta0 ℬ right := by cases hDelta; assumption
-    rcases closed_decided ℬ hFunction hRelation T left hLeft with hLeft | hLeft
+    rcases (fillₛ closed_decided via [T, hLeft]) with hLeft | hLeft
     · exact Or.inl (by derive_prop)
-    · rcases closed_decided ℬ hFunction hRelation T right hRight with hRight | hRight
+    · rcases (fillₛ closed_decided via [T, hRight]) with hRight | hRight
       · exact Or.inl (by derive_prop)
       · exact Or.inr (by derive_prop)
   | imp left right =>
     have hLeft : Formula.IsDelta0 ℬ left := by cases hDelta; assumption
     have hRight : Formula.IsDelta0 ℬ right := by cases hDelta; assumption
-    rcases closed_decided ℬ hFunction hRelation T left hLeft with hLeft | hLeft
-    · rcases closed_decided ℬ hFunction hRelation T right hRight with hRight | hRight
+    rcases (fillₛ closed_decided via [T, hLeft]) with hLeft | hLeft
+    · rcases (fillₛ closed_decided via [T, hRight]) with hRight | hRight
       · exact Or.inl (by derive_prop)
       · exact Or.inr (by derive_prop)
     · exact Or.inl (by derive_prop)
   | iff left right =>
     have hLeft : Formula.IsDelta0 ℬ left := by cases hDelta; assumption
     have hRight : Formula.IsDelta0 ℬ right := by cases hDelta; assumption
-    rcases closed_decided ℬ hFunction hRelation T left hLeft with hLeft | hLeft
-    · rcases closed_decided ℬ hFunction hRelation T right hRight with hRight | hRight
+    rcases (fillₛ closed_decided via [T, hLeft]) with hLeft | hLeft
+    · rcases (fillₛ closed_decided via [T, hRight]) with hRight | hRight
       · exact Or.inl (by derive_prop)
       · exact Or.inr (by derive_prop)
-    · rcases closed_decided ℬ hFunction hRelation T right hRight with hRight | hRight
+    · rcases (fillₛ closed_decided via [T, hRight]) with hRight | hRight
       · exact Or.inr (by derive_prop)
       · exact Or.inl (by derive_prop)
   | forallE sort body => exact False.elim (forall_not_delta0 ℬ hFunction sort body hDelta)

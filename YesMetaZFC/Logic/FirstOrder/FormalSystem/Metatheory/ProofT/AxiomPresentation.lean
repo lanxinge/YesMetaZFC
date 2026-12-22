@@ -29,7 +29,7 @@ structure AxiomPresentation {σ : Signature.{u, v, w}} (T : Theory σ) where
 namespace AxiomPresentation
 
 /-- 一条固定公理用唯一证书命名。 -/
-noncomputable def singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
+noncomputable defₛ singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
     AxiomPresentation (Theory.singleton formula) where
   Certificate := Unit
   sentence := fun _ => formula
@@ -60,7 +60,7 @@ noncomputable def union {σ : Signature.{u, v, w}} {T U : Theory σ}
         exact ⟨.inr certificate, hCertificate⟩
 
 /-- 加入固定公理时同步扩张证书分支。 -/
-noncomputable def insert {σ : Signature.{u, v, w}} (formula : Sentence σ) {T : Theory σ}
+noncomputable defₛ insert .. (formula) {T}
     (presentation : AxiomPresentation T) :
     AxiomPresentation (Theory.insert formula T) :=
   union (singleton formula) presentation
@@ -79,13 +79,12 @@ noncomputable def indexed {σ : Signature.{u, v, w}} {Index : Type} {family : In
     exact ⟨⟨index, certificate⟩, hCertificate⟩
 
 /-- 证书指定的公理与待检查闭句作可计算结构比较。 -/
-noncomputable def check {T : SetTheory} (presentation : AxiomPresentation T)
+noncomputable defₛ check {T : SetTheory} (presentation : AxiomPresentation T)
     (certificate : presentation.Certificate) (formula : SetSentence) : Bool :=
   decide (formula_code (presentation.sentence certificate) = formula_code formula)
 
-@[simp] theoremₛ check_eq_true_iff {T : SetTheory}
-    (presentation : AxiomPresentation T)
-    (certificate : presentation.Certificate) (formula : SetSentence) :
+@[simp] theoremₛ check_eq_true_iff {T}
+    (presentation certificate formula) :
     presentation.check certificate formula = true ↔
       presentation.sentence certificate = formula := by
   simp only [check, decide_eq_true_eq]
@@ -107,7 +106,7 @@ theoremₛ check_complete {T : SetTheory} (presentation)
 /-- 通过公理检查的闭句直接进入既有推导核。 -/
 theoremₛ check_derives .. (presentation)
     (hChecked) :
-    Derives T [] formula := by balance [Derives.theory_axiom, presentation.check_sound]
+    ⊢ₘ[T] formula := by balance [Derives.theory_axiom, presentation.check_sound]
 
 end AxiomPresentation
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

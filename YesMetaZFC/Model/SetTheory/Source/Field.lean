@@ -16,10 +16,10 @@ theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (hD : M.mem D X) :
     ∃ P, Source_d X D P ∧ Field_d D P := by
-  obtainₛ P, hP := ⟪A ∈ X | A ⊆ D⟫ via₀ (ZF.modelsKP hZF)
+  letₛ P := ⟪A ∈ X | A ⊆ D⟫ via₀ (ZF.modelsKP hZF)
   refine ⟨P, hP, ⟨fun A hA => ((hP A).mp hA).2, (hP D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
-    let ψ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
+    let ψ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∉ y⟫ }
     obtain_dep ⟨B, hBX, hb⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (by
       simp only [schema_read, ψ]
       exact .neg (.mem _ _))
@@ -40,8 +40,8 @@ theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
 theoremₛ sc_source_ultrafilter_l (hZF) {ω c X R D U}
     (hω hX hm theory hD) (hU : Sf_ultra_d X D U) :
     ∃ P V, Source_d X D P ∧ Rel_ultra_d D P V ∧ ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U := by
-  obtain_dep ⟨P, hP, hp⟩ := sc_source_field_l I hZF hω hX hm theory hD
+  obtain_dep ⟨P, hP, hp⟩ := fillₛ sc_source_field_l via []
   obtain_dep ⟨V, hV, hv⟩ := hU.restrict_l (ZF.modelsKP hZF) (fun A hA => ((hP A).mp hA).1) hp
-  exact ⟨P, V, hP, hV, hv⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

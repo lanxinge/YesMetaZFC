@@ -18,7 +18,7 @@ set_predicate Dj_local_tails_d / dj_local_tails_m (D P) in M :=
 theoremₛ dj_tail_pool_l (k : M.Models KP) {X D B} (cl : Rd_closed_d X)
     (hB : M.mem B X) (tb : M.TransitiveSet B) (hDB : M.mem D B) :
     ∃ L, M.mem L X ∧ ∀ x, M.mem x D → ∃ A, M.mem A L ∧ ∀ i, M.mem i A ↔ M.mem i D ∧ M.mem x i := by
-  let φ : Formula 1 3 := .conj (.mem (.bound 0) (.bound 2)) (.mem (.bound 1) (.bound 0))
+  let φ := set! (x y z) ⟪x ∈ z ∧ y ∈ x⟫
   obtain_dep ⟨R, hR, rt⟩ := rt_delta_l k cl hB tb ⟨⟨D, hDB⟩⟩ (n := 2) φ
     (by simp [φ, Definitional.Formula.FreeClosed]) (.conj (.mem ..) (.mem ..)) id
   have read (e : Rt_env B 2) : Formula.satisfies (⟨fun i => (e (id i)).val, fun _ => (e 0).val⟩ : Env M 3) φ ↔
@@ -30,8 +30,8 @@ theoremₛ dj_tail_pool_l (k : M.Models KP) {X D B} (cl : Rd_closed_d X)
   obtain_dep ⟨L, hL, fib⟩ := cl.exists_l k .fibers hR hP hR
   refine ⟨L, hL, fun x hx => ?_⟩
   have hxB := tb D hDB x hx
-  let e : Rt_env B 1 := Fin.cases ⟨x, hxB⟩ (fun _ => ⟨D, hDB⟩)
-  obtain ⟨q, hq⟩ := (kp_pair_l k).total x D
+  let e : Rt_env B 1 := [⟨x, hxB⟩, ⟨D, hDB⟩].get
+  obtainₛ q from (kp_pair_l k).total x D
   obtain_dep ⟨A, ha⟩ := rd_fiber_exists_l k R q
   refine ⟨A, (fib A).mpr ⟨q, (prod q).mpr ⟨x, D, hxB, hDB, hq⟩, ha⟩, fun i => ?_⟩
   exact ((rt.fiber_l k e ⟨D, hq, rfl⟩).mp ha i).trans
@@ -66,16 +66,16 @@ theoremₛ dj_real_tails_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U L
   have hP := cl.2 L hL P hp
   obtain_dep ⟨Q, _, hq⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
-  have src := dj_local_tails_l tx hL hU hp tails pool
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => P), fun _ => D⟩
-  let η : Env M 2 := ⟨Fin.cases d (fun _ => Q), fun _ => d⟩
+  haveₛ src := dj_local_tails_l via []
+  let ρ := envₛ[D, P]
+  let η := envₛ[d, Q]
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF
     (φ := dj_local_tails_m (.bound 0) (.bound 1)) (.forallMem _ (.existsMem _ (.forallMem _ (.mem ..))))
-    (dj_local_tails_m_freeClosed _ _ rfl rfl) ρ η (Fin.cases hD (fun _ => hP)) (Fin.cases hd (fun _ => hq))
+    (dj_local_tails_m_freeClosed _ _ rfl rfl) ρ η (by rowₛ) (by rowₛ)
   have tar : Dj_local_tails_d d Q := (dj_local_tails_sat_l η _ _).mp (tr.mp ((dj_local_tails_sat_l ρ _ _).mpr src))
   have sub := dj_real_mark_sup_l Z oa hX hD hU hG h hr hF pred hq (fun i hi => (hp.1 i hi).2)
   intro x hx
   obtain_dep ⟨A, hA, tail⟩ := tar x hx
-  exact ⟨A, sub A hA, tail⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

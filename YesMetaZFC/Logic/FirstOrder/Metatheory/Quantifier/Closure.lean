@@ -26,13 +26,13 @@ private noncomputable def block_index {α : Type u} {Γ Δ : List α} {s : α} :
   | .there i => .there (block_index i)
 
 /-- 第一个自由坐标成为最内层量词。 -/
-private noncomputable def block_forall (Γ : SortContext σ) {b f : SortContext σ}
+private noncomputable defₛ block_forall (Γ : SortContext σ) {b f}
     (p : Formula σ (Γ ++ b) f) : Formula σ b f :=
   match Γ with
   | [] => p
   | s :: Γ => block_forall Γ (.forallE s p)
 
-private noncomputable def block_close {Γ : SortContext σ} (p : OpenFormula σ Γ) : Sentence σ :=
+private noncomputable defₛ block_close {Γ} (p : OpenFormula σ Γ) : Sentence σ :=
   block_forall Γ (p.substituteMapped VariableSubstitution.empty (fun i => .bvar (block_index i)))
 
 /-- 将自由坐标一次搬入绑定上下文，然后由内而外量化。 -/
@@ -42,7 +42,7 @@ noncomputable def forall_close : {Γ : SortContext σ} → OpenFormula σ Γ →
 
 @[simp] theoremₛ forall_close_nil (p : Sentence σ) : forall_close p = p := rfl
 
-private theoremₛ block_close_eq {Γ} (p : OpenFormula σ Γ) :
+private theoremₛ block_close_eq {Γ} (p) :
     block_close p = forall_close p := by
   cases Γ with
   | nil =>
@@ -73,8 +73,8 @@ namespace Derives
 theoremₛ forall_close_of_derives {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {body : OpenFormula σ free}
-    (hBody : Derives T ([] : Context σ free) body) :
-    Derives T ([] : Context σ []) (Formula.forall_close body) := by
+    (hBody : ⊢ₘ[T] body) :
+    ⊢ₘ[T] (Formula.forall_close body) := by
   induction free with
   | nil =>
       exact hBody
@@ -89,7 +89,7 @@ theoremₛ forall_close_theorem {σ : Signature.{u, v, w}}
     {body : OpenFormula σ sourceFree}
     (hBody : Derives (Theory.empty : Theory σ)
       ([] : Context σ sourceFree) body) :
-    Derives T Γ
+    Γ ⊢ₘ[T]
       (Formula.fromSentence (Formula.forall_close body)) := by
   have hClosed : Derives (Theory.empty : Theory σ)
       ([] : Context σ []) (Formula.forall_close body) :=
@@ -118,12 +118,12 @@ theoremₛ forall_close_open {σ : Signature.{u, v, w}}
     (body : OpenFormula σ free)
     (hClosed : Derives T ([] : Context σ [])
       (Formula.fromSentence (Formula.forall_close body))) :
-    Derives T ([] : Context σ free) body := by
+    ⊢ₘ[T] body := by
   induction free with
   | nil =>
       balance [hClosed]
   | cons sort free ih =>
-      have hUniversal : Derives T ([] : Context σ free)
+      have hUniversal : ⊢ₘ[T]
           (body.forallFreeTop sort) := by
         refine_balance [ih]
         simpa only [Formula.forall_close_cons] using hClosed
@@ -140,7 +140,7 @@ theoremₛ forall_close_elim {σ : Signature.{u, v, w}}
       VariableSubstitution σ sourceFree [] targetFree)
     (hClosed : Derives T ([] : Context σ [])
       (Formula.fromSentence (Formula.forall_close body))) :
-    Derives T Γ (body.substituteFree substitution) := by
+    Γ ⊢ₘ[T] (body.substituteFree substitution) := by
   have hOpen := forall_close_open body hClosed
   have hInstance := FirstOrder.Derives.free_substitution substitution hOpen
   exact FirstOrder.Derives.context_weaken
@@ -154,14 +154,14 @@ theoremₛ forall_close_elim_args_m {σ : Signature.{u, v, w}}
     {T : Theory σ} {slots free : SortContext σ} {Γ : Context σ free}
     (φ : OpenFormula σ slots) (args : Arguments σ [] free slots)
     (hClosed : Derives T ([] : Context σ []) (Formula.fromSentence (Formula.forall_close φ))) :
-    Derives T Γ (φ.substituteFree args.substitution) := by balance [forall_close_elim]
+    Γ ⊢ₘ[T] (φ.substituteFree args.substitution) := by balance [forall_close_elim]
 
 /-- 以异质参数列直接从理论中的全称闭包公理实例化。 -/
 theoremₛ forall_close_ax_args_m ..
     {T} {slots free} {Γ}
     (φ args)
     (hAx : T (Formula.forall_close φ)) :
-    Derives T Γ (φ.substituteFree args.substitution) :=
+    Γ ⊢ₘ[T] (φ.substituteFree args.substitution) :=
   forall_close_elim_args_m φ args (FirstOrder.Derives.theory_axiom hAx)
 
 end Derives

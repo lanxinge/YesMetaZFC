@@ -46,7 +46,7 @@ theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     (hd : M.MemberSubset D C) : ∃ t g, Name_d M B t ∧ Name_d M B g ∧ Step_index_d M B b D t g := by
   obtain_dep ⟨X, hX, hx⟩ := check_image_l hZF h.base D
   let ρ : Env M 2 := (⟨fun _ => b, fun _ => b⟩ : Env M 1).push D
-  let φ : BinarySchema 2 := { code := closedₛ step_idx_entry_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (p a D b) ⟪⌜step_idx_entry_m⌝ₚ(b, D, a, p)⟫ }
   have hφ a p : φ.denote ρ a p ↔ ∃ x s, M.mem x D ∧ KPair_d M x p s ∧ Check_d M b x a :=
     readₛ step_idx_entry_sat_l hZF.1 _ _ _ _ _
   obtain_dep ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ρ B X hx
@@ -56,7 +56,7 @@ theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     exact ⟨(hX a).mpr ⟨x, hxd, hxa⟩, ((two_step_mem_l h hxp).mp (hd x hxd)).2.1.1,
       (hφ a p).mpr ⟨x, s, hxd, hxp, hxa⟩⟩
   let η : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push b
-  obtainₛ Y, hY := ⟪x ∈ D ↦ a | ∃ p s c, KPair_d(x, p, s) ∧ Check_d(b, x, c) ∧ Nkpair_d(B, c, s, a)⟫
+  letₛ Y := ⟪x ∈ D ↦ a | ∃ p s c, KPair_d(x, p, s) ∧ Check_d(b, x, c) ∧ Nkpair_d(B, c, s, a)⟫
   case total =>
     intro x hxD
     obtain_dep ⟨p, s, hxp, _⟩ := (h.conditions x).mp (hd x hxD)
@@ -77,14 +77,13 @@ theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b x v c hv hc
     exact nkpair_name_l M hZF (he ▸ hvN) ⟨W, ((two_step_mem_l h hxp).mp (hd x hxD)).1, h.closed⟩ ha
   let ν := η.push D
-  let χ : BinarySchema 3 := { code := closedₛ step_graph_entry_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let χ : BinarySchema 3 := { code := closedₛ set! (p a D b B) ⟪⌜step_graph_entry_m⌝ₚ(B, b, D, a, p)⟫ }
   have hχ a p : χ.denote ν a p ↔ ∃ x s c, M.mem x D ∧ KPair_d M x p s ∧ Check_d M b x c ∧ Nkpair_d M B c s a :=
     readₛ step_graph_entry_sat_l hZF.1 _ _ _ _ _ _
   obtain_dep ⟨g, hg, _, hgE⟩ := name_comp_l M hZF χ ν B Y hn
   refine_pack ⟨t, g, ht, hg, htE, fun a p => (hgE a p).trans ⟨fun hh => (hχ a p).mp hh.2.2, ?_⟩⟩
   rintro ⟨x, s, c, hxD, hxp, hc, ha⟩
-  exact ⟨(hY a).mpr ⟨x, hxD, ⟨p, s, c, hxp, hc, ha⟩⟩,
-    ((two_step_mem_l h hxp).mp (hd x hxD)).2.1.1, (hχ a p).mpr ⟨x, s, c, hxD, hxp, hc, ha⟩⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Index
@@ -136,16 +135,16 @@ theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond
       obtain_dep ⟨c, hxc, hcn, _⟩ := zf_check_l M hZF h.base x
       obtain_dep ⟨a, hcs⟩ := nkpair_l M hZF B c s
       obtain_dep ⟨y', hay⟩ := name_value_l (R := R) (z := z) (U := U) (nkpair_name_l M hZF hcn (hsn hx hxp) hcs)
-      have heq := kpair_unique_l E hE.1 (nkpair_val_l O hZF hU hcs (he x c hxc) hsv hay) hy
+      have heq := kpair_unique_l E hE.1 (fillₛ nkpair_val_l via [he x c hxc]) hy
       exact (qval_mem_l O hZF hU hg).mpr ⟨a, p, (htg.2 a p).mpr ⟨x, s, c, hx, hxp, hxc, hcs⟩, hp, heq ▸ hay⟩
   have edge a v : Entry_d E a v G ↔ ∃ x p s, M.mem x D ∧ KPair_d M x p s ∧ U p ∧ e x = a ∧ Qval_d M B R z U s v := by
     constructor
     · rintro ⟨y, hy, hyG⟩
       obtain_dep ⟨x, p, s, w, hx, hxp, hp, hsw, hy'⟩ := (graph y).mp hyG
       obtain_dep ⟨ha, hv⟩ := kpair_injective_l E hy' hy
-      exact_pack ⟨x, p, s, hx, hxp, hp, ha, hv ▸ hsw⟩
+      balance via []
     · rintro ⟨x, p, s, hx, hxp, hp, rfl, hsv⟩
-      obtain_dep ⟨y, hy⟩ := J.total (e x) v
+      obtainₛ y from J.total (e x) v
       exact ⟨y, hy, (graph y).mpr ⟨x, p, s, v, hx, hxp, hp, hsv, hy⟩⟩
   have value {x p s v} (hx : M.mem x D) (hxp : KPair_d M x p s) (hp : U p) (hsv : Qval_d M B R z U s v) : v ∈ Q :=
     (qval_mem_forcing_l O hZF hU hsv hQ).mp ⟨p, hp, ((two_step_mem_l h hxp).mp (hd.1 x hx).1).2.2⟩
@@ -181,27 +180,27 @@ theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond
       obtain_dep ⟨a, p, s, ha, hap, hp, rfl⟩ := (member x).mp hx
       obtain_dep ⟨v, hsv⟩ := name_value_l (R := R) (z := z) (U := U) (hsn ha hap)
       exact ⟨v, value ha hap hp hsv, (edge _ _).mpr ⟨a, p, s, ha, hap, hp, rfl, hsv⟩⟩
-  obtainₛ K, hK := ⟪ranₛ(G)⟫
+  letₛ K := ⟪ranₛ(G)⟫
   have hInj : (E).IsSetInjectionFromTo J G I K := by
     refine ⟨⟨hF.1, hF.2.1, fun x hx => ?_⟩, fun x y v hx hy => ?_⟩
-    · obtain_dep ⟨v, _, hxv⟩ := hF.2.2 x hx
+    · chaseₛ [hF] at x as ⟨v, _, hxv⟩
       exact ⟨v, (hK v).mpr ⟨x, hxv⟩, hxv⟩
     · obtain_dep ⟨a, p, s, ha, hap, hpU, hax, hsv⟩ := (edge x v).mp hx
       obtain_dep ⟨b, q, t, hb, hbq, hqU, hby, htv⟩ := (edge y v).mp hy
-      have hvQ := value ha hap hpU hsv
+      haveₛ hvQ := value via [ha]
       have heq := old_eq ha hb hap hbq hpU hqU hsv htv
         ⟨v, ⟨hvQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hvQ), hp v hvQ⟩, hp v hvQ⟩
       balance [hax.symm.trans, Eq.trans, congrArg]
   have ha : Antichain_d E Q V Q K := by
     refine ⟨fun v hv => ?_, fun v w hv hw hvw => ?_⟩
-    · obtain_dep ⟨x, hx⟩ := (hK v).mp hv
+    · obtainₛ x from (hK v).mp hv
       have hvQ := hF.output_mem_of_pairMember hx
       exact ⟨hvQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hvQ)⟩
-    · obtain_dep ⟨x, hx⟩ := (hK v).mp hv
-      obtain_dep ⟨y, hy⟩ := (hK w).mp hw
+    · obtainₛ x from (hK v).mp hv
+      obtainₛ y from (hK w).mp hw
       obtain_dep ⟨a, p, s, ha, hap, hpU, _, hsv⟩ := (edge x v).mp hx
       obtain_dep ⟨b, q, t, hb, hbq, hqU, _, htw⟩ := (edge y w).mp hy
-      have heq := old_eq ha hb hap hbq hpU hqU hsv htw hvw
+      haveₛ heq := old_eq via []
       subst b
       have heq := (kpair_injective_l M hap hbq).2
       subst t

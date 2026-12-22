@@ -41,14 +41,14 @@ theoremₛ ft_generic_antichains_l {ω δ V P R A J a μ} (hw : M.IsOmega ω)
   have sat c : φ.denote ρ c ↔ Fsp_local_d I δ μ P R A c := readₛ fsp_local_sat_l I Z.1 ..
   have nz x (h : M.mem x P) : x ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ h)
   have localize u (hu : M.mem u P) : ∃ c, M.mem c P ∧ Entry_d M c u R ∧ Fsp_local_d I δ μ P R A c := by
-    obtain_dep ⟨κ,K,c,E,U,κδ,rK,μK,hc,cu,uc,cover,ef,points⟩ := ft_woodin_capture_l zC hw wd rank
-      ((carrier u).mp hu) (ZF.v_ordinal_mem_l I Z rank μδ) fn tasks
+    obtain_dep ⟨κ,K,c,E,U,κδ,rK,μK,hc,cu,uc,cover,ef,points⟩ := fillₛ ft_woodin_capture_l via
+      [(carrier u).mp hu, ZF.v_ordinal_mem_l I Z rank μδ]
     have μκ := ZF.v_ordinal_height_l Z rK ((v_ordinal_l I rank).mem μδ) μK
     have hcP := (carrier c).mpr hc
     refine_pack ⟨c,hcP,(order c u).mpr ⟨hcP,hu,cu⟩,κ,K,κδ,μκ,rK,fun n nμ D b nd bd cp => ?_⟩
     have nκ := (v_ordinal_l I rK).transitive μ μκ n nμ
     have nU := cover n (ZF.v_ordinal_mem_l I Z rK nκ)
-    obtain_dep ⟨e,_,ne⟩ := ef.2.2 n nκ
+    chaseₛ [ef] at n as ⟨e,_,ne⟩
     obtain_dep ⟨cut,capture⟩ := points n D e nd ne
     obtain_dep ⟨r,hr,rb⟩ := cp
     have rc := ((order r c).mp hr.2.2).2.2

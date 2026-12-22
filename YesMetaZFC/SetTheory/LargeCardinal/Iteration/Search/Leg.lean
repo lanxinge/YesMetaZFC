@@ -45,7 +45,7 @@ theoremₛ Itb_segment_d.leg_l (iu : M.mem i U) (src : Itp_node_d O P i V D) :
     · rintro ⟨w,key,wg⟩
       obtain_dep ⟨_,x',xv,a',_,s,sx,u,_,tag,ix,su,ua⟩ := (read w).mp wg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
-      exact ⟨xv,s,sx,ix,u,su,ua⟩
+      balance via []
     · rintro ⟨xv,s,sx,ix,u,su,ua⟩
       obtain ⟨uc,ay⟩ := seg.iso.function.bound_l ua
       obtain_dep ⟨w,key⟩ := I.total x a
@@ -62,7 +62,7 @@ theoremₛ Itb_segment_d.leg_l (iu : M.mem i U) (src : Itp_node_d O P i V D) :
     obtain_dep ⟨_,t,_,key,v,tv,vb⟩ := (edge _ _).mp xb
     obtain rfl := I.unique tag key
     obtain rfl := (fn0_function_l k lim.projection).1.2 _ _ _ su tv
-    exact (fn0_function_l k seg.iso.function).1.2 _ _ _ ua vb
+    chaseₛ [seg.iso]
 
 variable (leg : Itp_leg_d U O P X q C f Y i V D g)
 include leg
@@ -72,10 +72,10 @@ theoremₛ Itp_leg_d.inject_l : M.IsSetInjectionFromTo I g V Y := by
   intro x y a xa ya
   obtain_dep ⟨_,s,sx,ix,u,su,ua⟩ := (leg.read _ _).mp xa
   obtain_dep ⟨_,t,tx,iy,v,tv,va⟩ := (leg.read _ _).mp ya
-  have eq : Di_eq_d F s t := by chaseₛ [seg.iso, lim.kernel]
+  chaseₛ [seg.iso, lim.kernel] as eq : Di_eq_d F s t
   obtain rfl := (sys.system.eq_at_l ((sys.tags.index _ _ _ ix).mpr sx)
     ((sys.tags.index _ _ _ iy).mpr tx)).mp eq
-  exact (kpair_injective_l M ix iy).2
+  chaseₛ
 
 omit k in
 theoremₛ Itp_leg_d.member_l (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
@@ -88,11 +88,10 @@ theoremₛ Itp_leg_d.member_l (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
   obtain ⟨vc,by'⟩ := seg.iso.function.bound_l vb
   have val := (sys.tags.relation_l ix iy).trans ((and_iff_right sx).trans
     ((and_iff_right tx).trans (leg.source.relation xv yv)))
-  exact val.symm.trans (raw.symm.trans ((lim.relation _ _ _ _ su tv).symm.trans
-    (seg.iso.member _ uc _ vc _ ay _ by' ua vb)))
+  balance [val.symm.trans, raw.symm.trans, lim.relation, seg.iso.member]
 
 omit k sys lim in
-theoremₛ Itp_leg_d.predicate_l (xa : Rd_entry_d x a g) : M.mem x D ↔ M.mem a Q := by
+theoremₛ Itp_leg_d.predicate_l (xa) : M.mem x D ↔ M.mem a Q := by
   obtain_dep ⟨xv,s,_,ix,u,su,ua⟩ := (leg.read _ _).mp xa
   exact (leg.source.tag xv ix).trans (seg.predicate su ua)
 

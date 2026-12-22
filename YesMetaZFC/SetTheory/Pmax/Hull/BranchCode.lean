@@ -75,13 +75,12 @@ theoremₛ mb_branch_typed_iff_l {ω X R κ E}
   have count : Mb_rel_levels_d X κ T' S' H' := by
     refine ⟨fun x hx hT => ?_,fun x hx y hy i ik tx ty ix iy cs => ?_⟩
     · obtain_dep ⟨i,ik,ix⟩ := levels.1 x hx ((et x hx x hx).mp hT)
-      exact ⟨i,ik,(eh x hx i (kX i ik)).mpr ix⟩
-    · exact levels.2 x hx y hy i ik ((et x hx x hx).mp tx) ((et y hy y hy).mp ty)
-        ((eh x hx i (kX i ik)).mp ix) ((eh y hy i (kX i ik)).mp iy) ((comp x hx y hy).mp cs)
+      balance via []
+    · balance [levels.2]
   obtain_dep ⟨B,bX,hB⟩ := h T' S' H' tE sE hE dt' ds' dh' count
   refine ⟨B,bX,fun x xb => ?_,fun x xb y yb => ?_,fun x hx xt all => ?_⟩
   · obtain_dep ⟨hx,xt⟩ := hB.1 x xb
-    exact ⟨hx,(et x hx x hx).mp xt⟩
+    balance via []
   · balance [Iff.mp, comp, And.left, hB.1, hB.2.1]
   · exact hB.2.2 x hx ((et x hx x hx).mpr xt)
       (fun y yb => (comp x hx y (hB.1 y yb).1).mpr (all y yb))
@@ -129,8 +128,8 @@ private theoremₛ mb_rel_read_l {c X R κ T S H} (src tr) (kX : M.mem κ X) {m}
       · obtain_dep ⟨i,ik,xi⟩ := hit x.val x.property ((node x).mpr hx)
         let i₀ : L.Domain := ⟨i,tr κ kX i ik⟩
         exact ⟨i₀,(mem i₀ k).mpr ik,(height x i₀).mp xi⟩
-      · exact (eq x y).mp (single x.val x.property y.val y.property i.val ((mem i k).mp ik)
-          ((node x).mpr hx) ((node y).mpr hy) ((height x i).mpr xi) ((height y i).mpr yi) ((comp x y).mpr xy))
+      · exact (eq x y).mp (fillₛ single via [x.property, y.property, (mem i k).mp ik, (node x).mpr hx, (node y).mpr hy,
+        (height x i).mpr xi, (height y i).mpr yi, (comp x y).mpr xy])
     · rintro ⟨hit,single⟩
       refine ⟨fun x xX hx => ?_,fun x xX y yX i ik hx hy xi yi xy => ?_⟩
       · obtain_dep ⟨i,ik,xi⟩ := hit ⟨x,xX⟩ ((node ⟨x,xX⟩).mp hx)
@@ -219,7 +218,7 @@ theoremₛ mb_branch_code_iff_l (wf) ..
         change ξ.bound (e₂ i) = ζ.bound i
         simp only [ξ,e₂,Fin.addCases_right]))
     obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
-    obtain_dep ⟨B,hB⟩ := branch t₀ s₀ h₀ ξ (read.mp levels)
+    obtainₛ B from branch t₀ s₀ h₀ ξ (read.mp levels)
     exact ⟨B.val,B.property,(chain B).mpr hB⟩
 
 end YesMetaZFC.SetTheory.Pmax

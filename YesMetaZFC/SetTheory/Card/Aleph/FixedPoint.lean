@@ -67,15 +67,15 @@ theoremₛ ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
     obtain ⟨y, jy⟩ := (seq.1.2.2 j).mp jk
     exact (bb x).mpr ⟨y, (sr y).mpr ⟨j, jy⟩, inc ij ix jy⟩
   have lim : M.IsLimitOrdinal B := ⟨bo, by
-    chaseₛ [reg.isLimitOrdinal.2, seq.1.2],
+    balance via [reg.isLimitOrdinal.2, seq.1.2],
     fun x xb => by
       obtain ⟨y, ys, xy⟩ := (bb x).mp xb
       obtain ⟨j, jy⟩ := (sr y).mp ys
-      exact ⟨y, inB jy, xy⟩⟩
+      balance via []⟩
   have cofinal : M.IsCofinalOrdinalSequence I F κ B :=
     ⟨lim, ⟨⟨seq.1, fun i _ a ia => (card seq ia).1⟩, fun i _ j _ ij a b ia jb => inc ij ia jb⟩,
       ⟨bo, ⟨seq.1, fun i _ a ia => (card seq ia).1⟩, S, sr, bb⟩, fun i _ x ix => inB ix⟩
-  have cf := cf_regular_length_l I Z reg cofinal
+  haveₛ cf := cf_regular_length_l via []
   obtain ⟨C, ab, _⟩ := ZF.aleph_existsUnique h I ω bo
   have eq : B = C := (ZF.aleph_index_le_l I h wc bo ab).resolve_right (fun bc => by
     obtain ⟨g₀, fs, even⟩ := ZF.aleph_limit_cofinal_l I h wc lim ab

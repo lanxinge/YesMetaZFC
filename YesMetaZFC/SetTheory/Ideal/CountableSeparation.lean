@@ -48,9 +48,9 @@ private theoremₛ oc_press_codes_l {β} (stat : Oc_stationary_d δ S) (sl : M.M
   obtain_dep ⟨f, ff, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := S) (Y := β) (by
     intro a ha
     obtain_dep ⟨b, hb, h⟩ := early a ha
-    exact ⟨b, hb, (sat a b).mpr h⟩)
+    balance via [])
   obtain_dep ⟨J, ideal⟩ := ns_ideal_exists_l Z δ
-  have norm := ns_normal_l I C hw wd reg ideal
+  haveₛ norm := ns_normal_l via []
   have down a b (ab : Rd_entry_d a b f) := ((sat a b).mp (choose a b ab)).1
   have code : Fn0_d S δ f := (fn0_of_function_l k ff).retarget_l fun a b ab =>
     reg.isCardinal.1.transitive a (stat.1 a (ff.input_mem_of_pairMember ab)) b (down a b ab)
@@ -121,7 +121,7 @@ private theoremₛ oc_shrink_l (md : M.mem μ δ) (num : M.IsSetInjectionFromTo 
   refine ⟨γ, gm, (reg.isCardinal.1.mem (st.1 a ha)).transitive μ ((high a).mp ad).2 γ gm, F, fn, first, ?_⟩
   intro i x ix
   obtain_dep ⟨b, _, xb⟩ := num.1.2.2 x (fn.bound_l ix).2
-  exact ⟨b, bd i b ((comp i b).mpr ⟨(fn.bound_l ix).1, x, ix, xb⟩), xb⟩
+  chaseₛ
 
 variable {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M) in
 private set_predicate Oc_weight_d / oc_weight_m (ω δ L P μ) in M using J :=
@@ -183,7 +183,7 @@ theoremₛ Oc_separating_d.minimal_l (md) (inf : M.IsInfiniteCardinal I ω μ)
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw) iv
   have vd := vm.elim (fun eq => eq.symm ▸ md) (reg.isCardinal.1.transitive μ md ν)
   obtain_dep ⟨γ, Q, gv, qt, ⟨_, qg⟩, sq⟩ :=
-    oc_shrink_l C hw wd reg vd ft (oc_bounded_l hw Z lim no) sep
+    (fillₛ oc_shrink_l via [oc_bounded_l hw Z lim no])
   have wv : M.mem ω ν := by
     rcases (ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I iv.1 iv.2 with eq | lt
     · have cf : M.IsCofinalSubset ν ν :=
@@ -235,7 +235,7 @@ theoremₛ Oc_separating_d.size_l {F} (h : Oc_separating_d ω δ L T)
     · exact (x.2 ⟨b, gt, y.1⟩).elim
   obtain_dep ⟨_, id'⟩ := Structure.Equinumerous.refl Z I ω
   obtain_dep ⟨_, tμ⟩ := small
-  obtain_dep ⟨_, gf⟩ := ZF.exists_functionSpaceTransportInjection Z I seq space id' tμ
+  obtain_dep ⟨_, gf⟩ := fillₛ ZF.exists_functionSpaceTransportInjection via [Z]
   obtain_dep ⟨_, ds⟩ := st.full_l Z I reg
   balance [ZF.exists_compositionInjection Z I] via [ZF.exists_compositionInjection Z I ds.1 inj]
 

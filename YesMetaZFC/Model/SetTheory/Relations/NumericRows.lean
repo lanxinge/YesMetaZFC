@@ -29,11 +29,7 @@ theoremₛ nr_eval_ex_l .. (ω : M.Domain) (D : M.Domain → Prop) (R : M.Domain
   have push (x : {x : M.Domain // M.mem x ω}) :
       (fun i : Fin (n+1) => (Fin.cases (motive := fun _ => {y : M.Domain // M.mem y ω}) x e i.castSucc).val) =
         Fin.cases x.val (fun i => (e i.castSucc).val) := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · rfl
-    · have eq : j.succ.castSucc = j.castSucc.succ := Fin.ext rfl
-      simp only [eq,Fin.cases_succ]
+    rowₛ
   have value (x : {x : M.Domain // M.mem x ω}) := Iff.of_eq
     (congrArg (φ.denote (fun y => M.mem y ω) D R) (push x))
   exact ⟨fun ⟨x,hx,h⟩ => ⟨⟨x,hx⟩,(value ⟨x,hx⟩).mpr h⟩,
@@ -49,9 +45,9 @@ structure Nr_grid_d (ω : M.Domain) (X Y : Nat → M.Domain) : Prop where
     ∃ q, M.mem q (X n) ∧ ∃ x, M.mem x ω ∧ KPair_d M p q x
 
 theoremₛ nr_grid_exists_l (kp : M.Models KP) (ω) : ∃ X Y, Nr_grid_d ω X Y := by
-  obtain_dep ⟨next,hnext⟩ := Classical.axiomOfChoice (fun q => KP.kprod_exists_l kp ω q)
+  obtainₛ next from Classical.axiomOfChoice (fun q => KP.kprod_exists_l kp ω q)
   let X : Nat → M.Domain := Nat.rec ω (fun _ q => next q)
-  obtain_dep ⟨Y,hY⟩ := Classical.axiomOfChoice (fun n : Nat => KP.kprod_exists_l kp (X n) ω)
+  obtainₛ Y from Classical.axiomOfChoice (fun n : Nat => KP.kprod_exists_l kp (X n) ω)
   exact ⟨X,Y,rfl,fun n => hnext (X n),hY⟩
 
 theoremₛ Nr_grid_d.image_l {N : Structure.{v}} (ext : Extensional M) (ext' : Extensional N)
@@ -92,14 +88,14 @@ theoremₛ Nr_grid_d.row_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     obtain_dep ⟨p,d⟩ := pair (e 0).val q
     exact ⟨p,(g.step n p).mpr ⟨(e 0).val,(e 0).property,q,hq,d⟩,q,d,c⟩
 
-noncomputable def Nr_op.form_m {d} (b : Nr_op) (φ ψ : Formula 1 d) : Formula 1 d :=
+noncomputable defₛ Nr_op.form_m {d} (b : Nr_op) (φ ψ : Formula 1 d) : Formula 1 d :=
   match b with
   | .conj => .conj φ ψ
   | .disj => .disj φ ψ
   | .imp => .imp φ ψ
   | .iff => .iff φ ψ
 
-theoremₛ Nr_op.form_delta_l {d} (b : Nr_op) {φ ψ : Formula 1 d}
+theoremₛ Nr_op.form_delta_l {d} (b) {φ ψ : Formula 1 d}
     (h : φ.IsDelta0) (k : ψ.IsDelta0) : (b.form_m φ ψ).IsDelta0 := by
   cases b
   · exact .conj h k
@@ -111,7 +107,7 @@ theoremₛ Nr_op.form_closed_l {d} (b) {φ ψ : Formula 1 d}
     (h : φ.FreeClosed) (k : ψ.FreeClosed) : (b.form_m φ ψ).FreeClosed := by
   cases b <;> exact ⟨h,k⟩
 
-theoremₛ Nr_op.form_sat_l {d} (b) (ρ : Env M d) (φ ψ : Formula 1 d) :
+theoremₛ Nr_op.form_sat_l {d} (b) (ρ : Env M d) (φ ψ) :
     Formula.satisfies ρ (b.form_m φ ψ) ↔ b.denote (Formula.satisfies ρ φ) (Formula.satisfies ρ ψ) := by
   cases b
   · exact Formula.satisfies_conj_iff ..
@@ -139,7 +135,7 @@ private theoremₛ nr_native_delta_l {d n} (φ : Nr_formula n) (ω D R : Term d)
   | bin b _ _ ih jh => balance [b.form_delta_l, ih, jh]
   | ex _ ih => exact .existsMem _ (ih ..)
 
-private theoremₛ nr_native_closed_l {d n} (φ : Nr_formula n) (ω D R e)
+private theoremₛ nr_native_closed_l {d n} (φ ω D R e)
     (hω : ω.freeSupport = []) (hD : D.freeSupport = []) (hR : R.freeSupport = [])
     (he : ∀ i, (e i).freeSupport = []) : (nr_native_m φ ω D R e).FreeClosed := by
   induction φ generalizing d with
@@ -153,8 +149,7 @@ private theoremₛ nr_native_closed_l {d n} (φ : Nr_formula n) (ω D R e)
       (by simpa using hD) (by simpa using hR) ?_⟩
     exact Fin.cases rfl (fun i => by simpa using he i)
 
-private theoremₛ nr_native_sat_l (ext) {d n} (φ : Nr_formula n)
-    (ρ) (ω D R : Term d) (e) :
+private theoremₛ nr_native_sat_l (ext) {d n} (φ ρ ω D R e) :
     Formula.satisfies ρ (nr_native_m φ ω D R e) ↔
       φ.denote (fun x => M.mem x (ω.eval ρ)) (fun x => M.mem x (D.eval ρ))
         (fun x y => Rd_entry_d x y (R.eval ρ)) (fun i => (e i).eval ρ) := by
@@ -162,7 +157,7 @@ private theoremₛ nr_native_sat_l (ext) {d n} (φ : Nr_formula n)
   | bot => exact Formula.satisfies_falsum_iff ..
   | dom => exact Formula.satisfies_mem_iff ..
   | edge => balance [rd_entry0_sat_l]
-  | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ..))
+  | neg _ ih => balance [Formula.satisfies_neg_iff, not_congr, ih]
   | bin b φ ψ ih jh =>
     refine (b.form_sat_l ..).trans ?_
     rw [ih ρ ω D R e,jh ρ ω D R e]
@@ -219,7 +214,7 @@ theoremₛ nr_truth_table_l (ext) (sep : Sep0_schema_d M)
       exact ⟨fun i => ⟨a i,ha i⟩,(body a).mp h⟩
     · rintro ⟨e,h⟩
       exact ⟨fun i => (e i).val,fun i => (e i).property,(body _).mpr h⟩
-  obtain_dep ⟨T,hT⟩ := sep χ ρ (X n)
+  obtainₛ T from sep χ ρ (X n)
   refine ⟨T,fun p => (hT p).trans ((and_congr_right fun _ => read p).trans ?_)⟩
   exact ⟨And.right,fun h => ⟨(grid.rows_l n p).mpr (h.elim fun e he => ⟨e,he.1,trivial⟩),h⟩⟩
 

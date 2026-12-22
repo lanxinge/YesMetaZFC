@@ -57,7 +57,7 @@ theoremₛ co_mb_def_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     have wU : M.mem ω U := we ▸ w.property
     have room n (nw : M.mem n ω) := tr ω wU n nw
     have ff := (space f).mp fE
-    have funF := sfm_letter_function_l K hw pg pair letters
+    haveₛ funF := sfm_letter_function_l via [pg]
     have fn := fn0_of_function_l K funF
     let b₁ : N.Domain := ⟨b,room b bw⟩
     let n₁ : N.Domain := ⟨n,room n pg.1⟩
@@ -112,6 +112,6 @@ theoremₛ co_branch_hc_iff_l .. (hw reg wχ layer src K₀)
     obtain_dep ⟨B,bX,hB⟩ := h T.val S.val H.val ((sub T).mp tE) ((sub S).mp sE) ((sub H).mp hE)
       ((read T).mp dt) ((read S).mp ds) ((read H).mp dh) ((levels T S H).mp lv)
     let B₁ : N.Domain := ⟨B,tr _ X.property _ bX⟩
-    exact ⟨B₁,(mem B₁ X).mpr bX,(chain T S B₁).mpr hB⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax

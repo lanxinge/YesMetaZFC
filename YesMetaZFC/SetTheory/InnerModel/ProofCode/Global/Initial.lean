@@ -13,13 +13,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Lo_lt_d (x y : M.Domain) : Prop := ∃ v w, Pm_min_d v x ∧ Pm_min_d w y ∧ Pn_lt_d v w
+noncomputable defₛ Lo_lt_d (x y : M.Domain) : Prop := ∃ v w, Pm_min_d v x ∧ Pm_min_d w y ∧ Pn_lt_d v w
 
 theoremₛ lo_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Lo_lt_d x y) : L_d x ∧ L_d y := by
   obtain_dep ⟨v, w, hv, hw, _⟩ := h
   exact ⟨(pm_min_iff_l hM x).mpr ⟨v, hv⟩, (pm_min_iff_l hM y).mpr ⟨w, hw⟩⟩
 
-theoremₛ lo_irrefl_l (hM) (x : M.Domain) : ¬ Lo_lt_d x x := by
+theoremₛ lo_irrefl_l (hM x) : ¬ Lo_lt_d x x := by
   rintro ⟨v, w, hv, hw, h⟩
   have he := pm_min_unique_l hM hv hw; subst w
   exact pn_irrefl_l hM hv.valid_l h
@@ -31,8 +31,8 @@ theoremₛ lo_trans_l (hM) {x y z : M.Domain} (hxy : Lo_lt_d x y) (hyz : Lo_lt_d
   exact ⟨v, t, hv, ht, pn_trans_l hM hv.valid_l hw.valid_l ht.valid_l h g⟩
 
 theoremₛ lo_compare_l (hM) {x y : M.Domain} (hx : L_d x) (hy : L_d y) : x = y ∨ Lo_lt_d x y ∨ Lo_lt_d y x := by
-  obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM hx
-  obtain_dep ⟨w, hw⟩ := pm_min_exists_l hM hy
+  obtainₛ v from pm_min_exists_l hM hx
+  obtainₛ w from pm_min_exists_l hM hy
   rcases pn_compare_l hM hv.valid_l hw.valid_l with he | he | he
   · subst w; exact Or.inl (pn_eval_unique_l hM hv.1 hw.1)
   · exact Or.inr (Or.inl ⟨v, w, hv, hw, he⟩)
@@ -61,7 +61,7 @@ theoremₛ lo_min_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) (hn : ∃ x, M.me
 
 noncomputable def lo_lt_s : S1_binary 0 where
   matrix := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (pm_min_s.matrix_m Fin.elim0 (.bound 7) (.bound 4) (.bound 2)) <|
           .conj (pm_min_s.matrix_m Fin.elim0 (.bound 6) (.bound 3) (.bound 1))
@@ -69,7 +69,7 @@ noncomputable def lo_lt_s : S1_binary 0 where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (pm_min_s.matrix.delta0.bind_l _) (.conj (pm_min_s.matrix.delta0.bind_l _) (pn_lt_s.matrix.delta0.bind_l _))))))) }
 
-theoremₛ lo_lt_sat_l (hM) (ρ : Env M 0) (x y : M.Domain) : lo_lt_s.schema.denote ρ x y ↔ Lo_lt_d x y := by
+theoremₛ lo_lt_sat_l (hM) (ρ : Env M 0) (x y) : lo_lt_s.schema.denote ρ x y ↔ Lo_lt_d x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [S1_binary.sat_l]
   simp only [schema_read, lo_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -122,9 +122,9 @@ theoremₛ lo_predecessor_iff_l (hM) {v x I} (hv) (hi : Pi_initial_d v I) (y : M
   constructor
   · rintro ⟨u, w, hu, hw, hlt⟩
     have he := pm_min_unique_l hM hw hv; subst w
-    exact ⟨u, (hi.2 u).mpr ⟨hu.valid_l, hlt⟩, hu.1⟩
+    balance [hi.2, hu.valid_l, hu.1]
   · rintro ⟨u, huI, huy⟩
-    obtain_dep ⟨w, hw⟩ := pm_min_exists_l hM ((pn_cover_l hM y).mpr ⟨u, huy⟩)
+    obtainₛ w from pm_min_exists_l hM ((pn_cover_l hM y).mpr ⟨u, huy⟩)
     obtain_dep ⟨hu, huv⟩ := (hi.2 u).mp huI
     refine ⟨w, v, hw, hv, ?_⟩
     exact (pm_min_le_l hM hw huy).elim (fun he => he.symm ▸ huv)
@@ -138,13 +138,13 @@ theoremₛ pn_eval_image_sat_l (hM) {I Y} (hi : ∀ u, M.mem u I → Pn_valid_d 
     (fun u _ y z hy hz => pn_eval_unique_l hM ((pn_eval_sat_l hKP ρ u y).mp hy) ((pn_eval_sat_l hKP ρ u z).mp hz))]
   simp only [pn_eval_sat_l hKP]
 
-noncomputable def Lo_initial_d (x Y : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem y Y ↔ Lo_lt_d y x
+noncomputable defₛ Lo_initial_d (x Y : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem y Y ↔ Lo_lt_d y x
 noncomputable def lo_initial_s : S1_binary 0 := pm_min_s.comp (pi_initial_s.comp pn_eval_s.image)
 
 theoremₛ lo_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ Y, Lo_initial_d x Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l x
-  obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM hx
+  obtainₛ v from pm_min_exists_l hM hx
   obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
   obtain_dep ⟨Y, hy⟩ := KP.s1_image_l hKP pn_eval_s ρ I
     (fun u hu => (pn_eval_total_l hM ((hi.2 u).mp hu).1).imp (fun y hy => (pn_eval_sat_l hKP ρ u y).mpr hy))
@@ -155,7 +155,7 @@ theoremₛ lo_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ Y, Lo_init
 theoremₛ lo_initial_unique_l (hE : Extensional M) {x Y Z : M.Domain} (hy : Lo_initial_d x Y) (hz : Lo_initial_d x Z) : Y = Z :=
   hE.eq_of_same_members Y Z (fun y => (hy.2 y).trans (hz.2 y).symm)
 
-theoremₛ lo_initial_sat_l (hM ρ) (x Y : M.Domain) :
+theoremₛ lo_initial_sat_l (hM ρ x Y) :
     lo_initial_s.schema.denote ρ x Y ↔ Lo_initial_d x Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [lo_initial_s, S1_binary.comp_sat_l hKP]
@@ -165,7 +165,7 @@ theoremₛ lo_initial_sat_l (hM ρ) (x Y : M.Domain) :
     have hy := (pn_eval_image_sat_l hM (fun u hu => ((hi.2 u).mp hu).1) ρ).mp hY
     exact ⟨(pm_min_iff_l hM x).mpr ⟨v, hv⟩, fun y => (hy y).trans (lo_predecessor_iff_l hM hv hi y).symm⟩
   · intro hY
-    obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM hY.1
+    obtainₛ v from pm_min_exists_l hM hY.1
     obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
     exact ⟨v, hv, I, hi, (pn_eval_image_sat_l hM (fun u hu => ((hi.2 u).mp hu).1) ρ).mpr
       (fun y => (hY.2 y).trans (lo_predecessor_iff_l hM hv hi y))⟩

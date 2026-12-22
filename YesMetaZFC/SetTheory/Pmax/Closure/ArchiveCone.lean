@@ -25,12 +25,12 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
   obtain_dep ⟨S,cut⟩ := res0_exists_l K R C C
   obtain_dep ⟨d,tag⟩ := (I).total C S
   have nonempty : ∃ y, M.mem y C := by
-    obtain_dep ⟨y,hy⟩ := rmodel.2.1
+    obtainₛ y from rmodel.2.1
     exact ⟨y.val,(carrier y.val).mpr ⟨y.property,hy⟩⟩
   have target : Smdl_d I d C S :=
     ⟨tag,nonempty,(fun p hp => by
       balance via [cut.2.1]),fun _ _ h => ⟨(cl_restrict_entry_l cut).mp h |>.1,(cl_restrict_entry_l cut).mp h |>.2.1⟩⟩
-  obtain_dep ⟨F,table⟩ := scope.terminal_tables_l Z kp cert hist pre carrier
+  obtain_dep ⟨F,table⟩ := fillₛ scope.terminal_tables_l via []
   have typed i f a X S₀ (if₀ : Rd_entry_d i f F) (ia : Rd_entry_d i a N) (src : Smdl_d I a X S₀) :
       M.IsSetInjectionFromTo I f X C ∧ ∀ x y u v, Rd_entry_d x u f → Rd_entry_d y v f →
         (Rd_entry_d x y S₀ ↔ Rd_entry_d u v S) := by
@@ -40,10 +40,10 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
     subst Y T₀
     refine ⟨⟨term.fn,fun x y u xu yu => (term.atoms x y u u xu yu).1.mpr rfl⟩,?_⟩
     intro x y u v xu yv
-    have xX := term.fn.input_mem_of_pairMember xu
-    have yX := term.fn.input_mem_of_pairMember yv
-    have uc := term.fn.output_mem_of_pairMember xu
-    have vc := term.fn.output_mem_of_pairMember yv
+    chaseₛ [term.fn] as xX : M.mem x X
+    chaseₛ [term.fn] as yX : M.mem y X
+    chaseₛ [term.fn] as uc : M.mem u C
+    chaseₛ [term.fn] as vc : M.mem v C
     exact (sm.2 x y).trans ((and_iff_right xX).trans ((and_iff_right yX).trans
       ((term.atoms x y u v xu yv).2.trans ((cl_restrict_entry_l cut).trans
         ((and_iff_right uc).trans (and_iff_right vc))).symm)))
@@ -54,16 +54,16 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
     obtain_dep ⟨k,l,p,_,kl,ki,lj,pg⟩ := (pre.arrow i j g).mp ij
     have ek : k = u := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ ki ui)
     have el : l = v := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ lj vj)
-    have g₀ := hist.diagram.elementary i j g d A R₀ b Y R₁ ij id jb sm.1 sn.1
+    haveₛ g₀ := hist.diagram.elementary via [sm.1, sn.1]
     exact fun x y a xy ya => scope.terminal_comp_l Z kp cert uc cm vc cn (ek ▸ el ▸ kl) uf vf xa pg term next
-      xy ya (g₀.1.1.input_mem_of_pairMember xy)
+      xy ya (by chaseₛ)
   have cover y (hy : M.mem y C) : ∃ i f x, Rd_entry_d i f F ∧ Rd_entry_d x y f := by
     let y₀ : L.Domain := ⟨y,((carrier y).mp hy).1⟩
     have yN : L.mem y₀ (w 12) := ((carrier y).mp hy).2
     have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
     obtain_dep ⟨k,hk,p,x,kp₀,xy⟩ := cert.1.2.2.2.2.2.read_l kp ta rlim last rmodel yN
     have kd := scope.initial.2 (w 10).val scope.height_mem k.val k.property hk
-    obtain_dep ⟨i,_,ki⟩ := scope.iso.function.2.1 k.val kd
+    chaseₛ [scope.iso.function] at k.val as ⟨i,_,ki⟩
     have iβ := (cl_collapse_members_l Z ne scope.initial scope.iso βe i).mpr ⟨k,hk,ki⟩
     obtain ⟨f,if₀⟩ := (table.domain i).mp iβ
     obtain_dep ⟨l,c,X,R₀,g,_,lc,cm,lg,li,d,A,T₀,_,xa,_,_,_,_,term⟩ := table.read i f if₀
@@ -72,7 +72,7 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
     have xy : Rd_entry_d x y₀ g := pg ▸ xy
     have xX := (cl_archive_arrow_l kp cert.1 lc cm last dst lg).1.bound_l xy |>.1
     have xd := scope.initial.2 X.val (scope.iso.function.bound_l xa).1 x.val x.property xX
-    obtain_dep ⟨a,_,ax⟩ := scope.iso.function.2.1 x.val xd
+    chaseₛ [scope.iso.function] at x.val as ⟨a,_,ax⟩
     have aA := (cl_collapse_members_l Z ne scope.initial scope.iso xa a).mpr ⟨x,xX,ax⟩
     exact ⟨i,f,a,if₀,(term.read a y).mpr ⟨aA,y₀.property,x,ax,xy⟩⟩
   have elem := co_limit_legs_l Z hw lim hist.diagram hist.linear target table.fn table.domain typed comm cover

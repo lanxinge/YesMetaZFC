@@ -44,9 +44,9 @@ theoremₛ Ra_closed_d.tag_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     let φ : Delta0UnarySchema 2 := {
       code := closedₛ rnm_mark_m n (.bound 1) (.bound 2) .newest
       delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (.conj (num0_delta_l ..) (kpair0_delta_l ..))) (.mem ..)) }
-    let η : Env M 2 := ⟨Fin.cases Y (fun _ => P),fun _ => X⟩
+    let η := envₛ[Y, P]
     have sat w : φ.denote η w ↔ Rnm_mark_d n Y P w := readₛ rnm_mark_sat_l Z.1 n ..
-    obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η (Fin.cases yx (fun _ => cl.2 _ yx _ cap))
+    obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ [yx, cl.2 _ yx _ cap])
     have eq : Q = T := by
       refine Z.1.eq_of_same_members Q T fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
       refine and_congr_right fun wd => (read w).trans ((and_iff_right (tr D dx w wd)).trans (Iff.trans ?_ (sat w).symm))
@@ -78,7 +78,7 @@ theoremₛ Ra_closed_d.join_l (l : M.Models KP) (a : Ra_closed_d A X) (b : Ra_cl
   exact eq ▸ px
 
 include Z in
-theoremₛ ra_three_predicates_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+theoremₛ ra_three_predicates_l (oa lx)
     (ca : Ra_closed_d B X) (cb : Ra_closed_d C X) (cc : Ra_closed_d D X) :
     ∃ P, M.MemberSubset P X ∧ Ra_closed_d P X ∧ Rnm_tagged_d 0 X B P ∧
       Rnm_tagged_d 1 X C P ∧ Rnm_tagged_d 2 X D P := by

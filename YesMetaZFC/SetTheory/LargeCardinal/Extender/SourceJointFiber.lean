@@ -101,7 +101,7 @@ theoremₛ ec_source_test_l {ω κ L X F m n a c U V E D}
 
 /-- 前 n 个可读取约束的交属于当前测度，并且是源中的实际集合。 -/
 theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+    (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (hL : M.mem L X) (hP : M.mem P X)
     (hAX : M.mem A X) (hBX : M.mem B X) (seq : Fseq_space_d I ω L S)
     (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
@@ -114,19 +114,17 @@ theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
   have hS : M.mem S X := hZF.1.eq_of_same_members S' S (fun a => (seq' a).trans (seq a).symm) ▸ hS'
   have hC := source.transitive S hS c ((seq c).mpr ⟨n, hn, by balance [fn0_function_l]⟩)
   have hN := source.transitive ω source.omega_mem n hn
-  have hDX := source.space_mem_l hZF hn hD
+  haveₛ hDX := source.space_mem_l via []
   have ultra := family.at_l hZF.1 hU hc hD
   let ρ : Env M 9 := ⟨Fin.cases c (Fin.cases B (Fin.cases A (Fin.cases P (Fin.cases S
     (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω)))))))), fun _ => ω⟩
-  let φ : BinarySchema 9 := { code := closedₛ Formula.forallMem (.bound 6) (Formula.forallMem (.bound 6)
-    (.imp (rd_entry0_m (.bound 3) (.bound 1) (.bound 6)) (.imp (rd_entry0_m (.bound 3) .newest (.bound 5))
-      (ec_ok0_m (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 1) (.bound 4) .newest (.bound 2))))) }
+  let φ : BinarySchema 9 := { code := closedₛ set! (s x c u v w a K L κ ω) ⟪∀ r ∈ a, ∀ y ∈ w,
+    ⌜rd_entry0_m⌝ₚ(x, r, v) → ⌜rd_entry0_m⌝ₚ(x, y, u) → ⌜ec_ok0_m⌝ₚ(ω, κ, L, K, r, c, y, s)⟫ }
   have sat i s : φ.denote ρ i s ↔ ∀ a, M.mem a S → ∀ E, M.mem E P →
       Rd_entry_d i a A → Rd_entry_d i E B → Ec_ok0_d ω κ L K a c E s := by
     simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, ec_ok0_sat_l hZF.1]; rfl
-  have params : ∀ i, M.mem (ρ.bound i) X := Fin.cases hC (Fin.cases hBX (Fin.cases hAX (Fin.cases hP
-    (Fin.cases hS (Fin.cases source.finite.mem_l (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem))))))))
+  have params : ∀ i, M.mem (ρ.bound i) X := by rowₛ [source.finite.mem_l, source.cardinal_mem, source.omega_mem]
   obtain_dep ⟨H, T, _, _, hh, spec⟩ := sc_separation_function_l hZF source.omega source.transitive model source.theory φ
     (by
       simp only [schema_read, φ]
@@ -145,22 +143,21 @@ theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
     exact eqv.mpr h
   have member i Z (hiZ : Rd_entry_d i Z H) : M.mem Z U := by
     have hiω := source.omega.transitive (ZF.modelsKP hZF) n hn i (hh.bound_l hiZ).1
-    obtain_dep ⟨a, _, hia⟩ := fa.2.1 i hiω
-    obtain_dep ⟨E, hEP, hiE⟩ := fb.2.1 i hiω
+    chaseₛ [fa] at i as ⟨a, _, hia⟩
+    chaseₛ [fb] at i as ⟨E, hEP, hiE⟩
     obtain_dep ⟨m, hm, ha⟩ := (seq a).mp (fa.bound_l hia).2
     obtain_dep ⟨V, haV⟩ := family.total m a hm (fn0_of_function_l (ZF.modelsKP hZF) ha)
     obtain_dep ⟨m', D', _, ha', hd', hv⟩ := family.measure a V haV
     have em := ha'.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) ha)
     subst m'
     obtain_dep ⟨Z', hZ', hz'⟩ := ec_source_test_l hZF coherent (source.transitive P hP E hEP) hm hn
-      (fn0_of_function_l (ZF.modelsKP hZF) ha) hc hinj haV hU (large i a E V hia hiE haV)
-      (fun r hr => (hd' r).mp (hv.base.bounds E (large i a E V hia hiE haV) r hr)) hD ultra.base
+      (fn0_of_function_l (ZF.modelsKP hZF) ha) hc hinj haV hU (fillₛ large via [])
+      (fun r hr => (hd' r).mp (hv.base.bounds E (fillₛ large via []) r hr)) hD ultra.base
     exact hZF.1.eq_of_same_members Z' Z (fun s => (hz' s).trans (row i Z a E hiZ hia hiE s).symm) ▸ hZ'
   obtain_dep ⟨W, hWU, meet⟩ := finite_meet_l hZF source.omega ultra.base n hn H (hh.retarget_l member)
   let η := ρ.push n
   let ψ : UnarySchema 10 := {
-    code := closedₛ ec_all0_m (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) (.bound 2) .newest }
+    code := closedₛ set! (s n c B A P S K L κ ω) ⟪⌜ec_all0_m⌝ₚ(ω, κ, L, K, S, P, A, B, n, c, s)⟫ }
   obtain_dep ⟨C, hCX, specC⟩ := sc_separate_source_l I hZF source.omega source.transitive model source.theory ψ
     (by
       simp only [schema_read, ψ]
@@ -177,7 +174,7 @@ theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
 
 /-- 同一源内函数图收集全部层；每层满足原共同纤维接口。 -/
 theoremₛ ec_source_levels_l {ω κ K X R L F S P A B f}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+    (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (hL : M.mem L X) (hP : M.mem P X)
     (hAX : M.mem A X) (hBX : M.mem B X) (hfX : M.mem f X) (seq : Fseq_space_d I ω L S)
     (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
@@ -190,14 +187,12 @@ theoremₛ ec_source_levels_l {ω κ K X R L F S P A B f}
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases B (Fin.cases A (Fin.cases P (Fin.cases S
     (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω)))))))), fun _ => ω⟩
   let φ : BinarySchema 9 := {
-    code := closedₛ ec_level_at_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (s n f B A P S K L κ ω) ⟪⌜ec_level_at_m⌝ₚ(ω, κ, L, K, S, P, A, B, f, n, s)⟫ }
   have sat n s : φ.denote ρ n s ↔ Ec_level_at_d ω κ L K S P A B f n s := readₛ ec_level_at_sat_l hZF.1 ..
   obtain_dep ⟨H, T, hH, _, hh, spec⟩ := sc_separation_function_l hZF source.omega source.transitive model source.theory φ
     (by
       simp only [schema_read, φ]
-      exact ec_level_at_delta_l ..) ρ (Fin.cases hfX (Fin.cases hBX (Fin.cases hAX (Fin.cases hP
-      (Fin.cases hS (Fin.cases source.finite.mem_l (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))
+      exact ec_level_at_delta_l ..) ρ (by rowₛ [source.finite.mem_l, source.cardinal_mem, source.omega_mem])
     source.omega_mem source.finite.mem_l
   have read n C (hnC : Rd_entry_d n C H) : Ec_level_d κ L A B f n C := by
     have hn := (hh.bound_l hnC).1
@@ -215,7 +210,7 @@ theoremₛ ec_source_levels_l {ω κ K X R L F S P A B f}
   subst n'
   obtain_dep ⟨C, _, hCU, hs⟩ := ec_source_meet_l hZF source family coherent hL hP hAX hBX seq fa fb large hn hc'
     (fun i j x hi hj => hf.2 i j x ((hcf.2 i x).mp hi).2 ((hcf.2 j x).mp hj).2) hcU hD
-  obtain_dep ⟨Z, _, hnZ⟩ := hh.2.1 n hn
+  chaseₛ [hh] at n as ⟨Z, _, hnZ⟩
   have eq : Z = C := by
     apply hZF.1.eq_of_same_members Z C
     intro s
@@ -239,7 +234,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F S P A B}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y R')
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y R' κ L F)
     (hP : M.mem P X) (hAX : M.mem A X) (hBX : M.mem B X)
@@ -251,14 +246,14 @@ theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F S P A B}
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
-  have ordinal := (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).2
+  have ordinal := (fillₛ loc.ordinals_l .. owner.transitive owner.code).2
   have local_copy := loc
   obtain_dep ⟨_, _, hL, _, pre⟩ := (it_local_mem_l I owner.code).mp local_copy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have below : M.MemberSubset ω L := fun x hx => ordinal.transitive κ pre.1.2.2.2.2.1 x (source.below x hx)
-  obtain_dep ⟨f, hfX, hf, covered⟩ := ec_source_cover_l hZF source (inside L hL) below hAX seq fa
-  obtain_dep ⟨H, hH, levels, fiber, read⟩ := ec_source_levels_l hZF source family coherent (inside L hL) hP hAX hBX hfX seq fa fb large hf
-  obtain_dep ⟨g, hgY, hg⟩ := It_local_d.source_fiber_l hZF source owner inside agree branches loc hH levels fiber
+  obtain_dep ⟨f, hfX, hf, covered⟩ := fillₛ ec_source_cover_l via [inside L hL]
+  obtain_dep ⟨H, hH, levels, fiber, read⟩ := fillₛ ec_source_levels_l via [inside L hL]
+  obtain_dep ⟨g, hgY, hg⟩ := fillₛ It_local_d.source_fiber_l via []
   exact_pack ⟨f, g, hfX, hgY, hf, hg.1, covered, by balance [ec_levels_realize_l, source.omega]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -160,7 +160,7 @@ theorem output_mem_of_pairMember {ℳ : Structure.{u}}
   have hInput := hFunction.input_mem_of_pairMember hPair
   rcases hFunction.2.2 input hInput with
     ⟨selected, hSelectedTarget, hSelectedPair⟩
-  have hOutputEq : output = selected := by chaseₛ
+  chaseₛ as hOutputEq : output = selected
   simpa [hOutputEq] using hSelectedTarget
 end IsSetFunctionFromTo
 /-- `restriction` 正好是 `function` 在 `source` 上的限制。 -/
@@ -201,7 +201,7 @@ theorem eq_of_pairMember_iff {ℳ : Structure.{u}}
   apply hExt.eq_of_same_members left right
   intro pair
   rw [hLeft.mem_iff_pairMember, hRight.mem_iff_pairMember]
-  chaseₛ
+  balance via []
 end IsSetRelation
 namespace IsRestrictionOf
 /-- 单值函数的任意限制仍是单值函数。 -/
@@ -287,10 +287,7 @@ theorem satisfies_related_iff
         ((parameters.evalEnv env).push (input.eval env)).push (output.eval env) := by
     rw [Env.mk.injEq]
     constructor
-    · funext entry
-      refine Fin.cases ?_ (fun previous => ?_) entry
-      · rfl
-      · refine Fin.cases ?_ (fun parameter => ?_) previous <;> rfl
+    · rowₛ
     · rfl
   rw [hEnv]
 /-- 有序对成员公式与纸面关系成员语义一致。 -/
@@ -331,7 +328,7 @@ theorem satisfies_isFunction_iff
     refine ⟨hRelation, ?_⟩
     intro input first second hFirst hSecond
     exact hExt.eq_of_same_members first second <| (satisfies_extensionalEq_iff (((env.push input).push first).push second) (.bound 1) (.bound 0)).mp
-          (hSingle input first second ⟨hFirst, hSecond⟩)
+          (fillₛ hSingle .. ⟨hFirst, hSecond⟩)
   · rintro ⟨hRelation, hSingle⟩
     refine ⟨hRelation, ?_⟩
     intro input first second hPairs
@@ -342,7 +339,7 @@ theorem satisfies_isFunction_iff
     have hSecond :
         ℳ.PairMember 𝕀 input second (function.eval env) := by
       simpa using hPairs.2
-    have hEq := hSingle input first second hFirst hSecond
+    haveₛ hEq := hSingle .. hFirst hSecond
     intro value
     change ℳ.mem value first ↔ ℳ.mem value second
     rw [hEq]

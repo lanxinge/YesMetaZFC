@@ -32,7 +32,7 @@ inductive SkolemIndex_m (ℳ : Structure.{u, v, w, x} σ) : Type (max u v w x) w
 namespace Skolem_m
 
 /-- 把具体函数应用装配成独立于语言的多排序闭包规则。 -/
-noncomputable def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemIndex_m ℳ) where
+noncomputable defₛ rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemIndex_m ℳ) where
   Arity
     | .func r _ => Σ s, Variable (σ.funcDomain r) s
     | @SkolemIndex_m.witness _ _ b f _ _ _ _ =>
@@ -52,7 +52,7 @@ noncomputable def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemI
     | .func r ts => ℳ.funcInterp r ts
     | .witness φ ρ h => F.witness φ ρ h
 
-noncomputable def Closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Prop :=
+noncomputable defₛ Closed_m (F) (A : ∀ s, ℳ.Carrier s → Prop) : Prop :=
   F.rules_m.Closed_l A
 
 private theoremₛ values_mem_m {A : ∀ s, ℳ.Carrier s → Prop} {ss}
@@ -62,7 +62,7 @@ private theoremₛ values_mem_m {A : ∀ s, ℳ.Carrier s → Prop} {ss}
   | here => cases ts with | cons a _ => exact a.property
   | there i ih => cases ts with | cons _ ts => exact ih ts
 
-theoremₛ witness_mem_m (F : Skolem_m ℳ) {A}
+theoremₛ witness_mem_m (F) {A}
     (hA : F.Closed_m A) {b f s} (φ : Formula σ (s :: b) f) (ρ : Env ℳ b f)
     (hρ : (∀ {t} (i : Variable b t), A t (ρ.boundVal i)) ∧
       (∀ {t} (i : Variable f t), A t (ρ.freeVal i)))
@@ -76,12 +76,11 @@ theoremₛ nonempty_m (F) ..
       (Formula.truth : Formula σ [s] []) := by
     obtain ⟨a⟩ := ℳ.nonempty s
     exact ⟨a, True.intro⟩
-  refine ⟨F.witness .truth Env.empty h, F.witness_mem_m hA .truth Env.empty ?_ h⟩
+  refine ⟨(fillₛ F.witness .. h), F.witness_mem_m hA .truth Env.empty ?_ h⟩
   exact ⟨(fun i => nomatch i), (fun i => nomatch i)⟩
 
 /-- 任意 Skolem 封闭子集的同层子结构；不额外选择基点。 -/
-noncomputable def substructure_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
-    (hA : F.Closed_m A) : Substructure_m ℳ where
+noncomputable defₛ substructure_m (F A hA) : Substructure_m ℳ where
   carrier := A
   nonempty := F.nonempty_m hA
   closed r ts := by
@@ -89,15 +88,14 @@ noncomputable def substructure_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s �
     intro i
     exact values_mem_m ts i.2
 
-theoremₛ witness_closed_m (F) (A : ∀ s, ℳ.Carrier s → Prop)
-    (hA) : (F.substructure_m A hA).WitnessClosed_m :=
+theoremₛ witness_closed_m (F A hA) : (F.substructure_m A hA).WitnessClosed_m :=
   fun φ ρ hρ h => ⟨F.witness φ ρ h, F.witness_mem_m hA φ ρ hρ h, F.satisfies φ ρ h⟩
 
 theoremₛ elementary_m (F A hA) : (F.substructure_m A hA).Elementary_m :=
   (F.substructure_m A hA).tarski_vaught_m.mpr (F.witness_closed_m A hA)
 
 /-- 对任意生成子集构造实际 Skolem 壳，包含空生成集。 -/
-noncomputable def hull_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
+noncomputable defₛ hull_m (F A) : Substructure_m ℳ :=
   F.substructure_m (F.rules_m.Closure_l A) (F.rules_m.closed_l A)
 
 theoremₛ seed_mem_m (F) {A} {s a}
@@ -139,7 +137,7 @@ theoremₛ hull_union_iff_m (F) {I : Type y}
       (F.hull_m (fun s a => ∃ i, A i s a)).carrier s a := F.rules_m.closure_union_iff_l A
 
 /-- 同时对任意额外指标族封闭的 Skolem 壳；额外运算可以不属于原语言。 -/
-noncomputable def hull_with_m (F : Skolem_m ℳ) {I : Type y}
+noncomputable defₛ hull_with_m (F) {I}
     (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I)
     (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
   F.substructure_m ((F.rules_m.sum_l G).Closure_l A)

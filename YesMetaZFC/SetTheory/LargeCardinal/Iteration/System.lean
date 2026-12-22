@@ -11,7 +11,7 @@ private theoremₛ it_iso_inverse_l {I : kpair_convention_l.Interpretation M} {Y
     (us_raw : ∀ x a, M.PairMember I x a u ↔ M.mem x X ∧ M.PairMember I a x e) :
     M.IsSetBijectionFromTo I u X Y ∧ ∀ x a, M.PairMember I x a u ↔ M.PairMember I a x e := by
   have us x a : M.PairMember I x a u ↔ M.PairMember I a x e :=
-    (us_raw x a).trans ⟨And.right, fun h => ⟨hsb.1.1.output_mem_of_pairMember h, h⟩⟩
+    (us_raw x a).trans ⟨And.right, fun h => ⟨by chaseₛ, h⟩⟩
   refine ⟨⟨⟨hu, fun x₁ x₂ a h₁ h₂ =>
     hsb.1.1.1.2 a x₁ x₂ ((us x₁ a).mp h₁) ((us x₂ a).mp h₂)⟩,
     fun a ha => ?_⟩, us⟩
@@ -26,7 +26,7 @@ theoremₛ it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V}
       (∀ a x, Rd_entry_d a x e ↔ M.mem a Y ∧ KPair_d M a i x) ∧
       ∀ x a, Rd_entry_d x a u ↔ M.mem a Y ∧ KPair_d M a i x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨a, ha⟩ := stage.1.2.1
+  obtainₛ a from stage.1.2.1
   have hi := (h.projection.bound_l ((stage.2.1 a).mp ha).2).2
   letₛ (point) e := ⟪a ∈ Y ↦ x ∈ X | KPair_d(a, i, x)⟫ using I with he, read
   · intro a ha
@@ -42,15 +42,15 @@ theoremₛ it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V}
   have rel a b x y (ha : Rd_entry_d a x e) (hb : Rd_entry_d b y e) : Rd_entry_d a b V ↔ Rd_entry_d x y S := by
     obtain_dep ⟨haY, hp⟩ := (read a x).mp ha
     obtain_dep ⟨hbY, hq'⟩ := (read b y).mp hb
-    have first : Rd_entry_d a b V ↔ Rd_entry_d a b R := by chaseₛ [stage.2]
+    have first : Rd_entry_d a b V ↔ Rd_entry_d a b R := by balance via [stage.2]
     have second : Rd_entry_d a b R ↔ Ep_rel_d Q i x y := (h.relation_l hp hq').trans
       ⟨And.right ∘ And.right, fun hr => ⟨((stage.2.1 a).mp haY).1, ((stage.2.1 b).mp hbY).1, hr⟩⟩
     exact first.trans (second.trans (ep_rel_read_l hq hc model.1))
   letₛ u := ⟪x ∈ X ↦ a ∈ Y | rd_entry0_sat_l(a, x, e)⟫ using I with hu_fn, us_raw
   · balance via [bij.2]
   · intro x _ a₁ a₂ h₁ h₂
-    exact bij.1.2 a₁ a₂ x h₁ h₂
-  · chaseₛ
+    balance [bij.1.2]
+  · balance via []
   obtain ⟨hu, us⟩ := it_iso_inverse_l bij hu_fn us_raw
   exact_pack ⟨e, u, smap_of_iso_l I hZF hω stage.1 model bij rel,
     smap_of_iso_l I hZF hω model stage.1 hu (fun x y a b ha hb =>
@@ -106,7 +106,7 @@ theoremₛ It_rel_diagram_d.links_l {I : kpair_convention_l.Interpretation M} {�
     (h : It_rel_diagram_d I α T Q G) : It_links_d I α Q G :=
   ⟨h.model_function,h.model_domain,h.models,h.map_function,h.relation,h.identity,h.comp⟩
 
-theoremₛ It_rel_diagram_d.edge_l (K : M.Models KP) {α T Q G : M.Domain}
+theoremₛ It_rel_diagram_d.edge_l (K : M.Models KP) {α T Q G}
     (h : It_rel_diagram_d (kp_pair_l K) α T Q G) (i j : M.Domain) :
     (∃ f, It_map_d G i j f) ↔ Rd_entry_d i j T := by
   constructor
@@ -116,7 +116,7 @@ theoremₛ It_rel_diagram_d.edge_l (K : M.Models KP) {α T Q G : M.Domain}
     balance via [h.map_domain]
 
 /-- 只要 B 上可用的箭头给出定向序 L，就有实际系统。 -/
-theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
+theoremₛ It_links_d.system_l (K) {α Q G B L}
     (h : It_links_d (kp_pair_l K) α Q G)
     (order : Di_order_d B L) (inside : M.MemberSubset B α)
     (onArrows : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ ∃ f, It_map_d G i j f) :
@@ -144,7 +144,7 @@ theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
         ∀ x y z t, Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V) := by
     obtain_dep ⟨c, X, S, hc, mx⟩ := readModel (inside _ hi)
     obtain_dep ⟨d, Y, V, hd, my⟩ := readModel (inside _ hj)
-    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, h.relation i j f c X S d Y V hf hc hd mx my⟩
+    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, (fillₛ h.relation via [])⟩
   have arrow i j x y f (hf : It_map_d G i j f) : It_arrow_d G i j x y ↔ Rd_entry_d x y f :=
     ⟨fun ⟨g, hg, hxy⟩ => mapUnique hg hf ▸ hxy, fun hxy => ⟨f, hf, hxy⟩⟩
   have forward u v i j (hu : Rd_entry_d u i p) (hv : Rd_entry_d v j p) (huv : Rd_entry_d u v H) : Rd_entry_d i j L := by
@@ -155,9 +155,9 @@ theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
   refine ⟨A,p,H,R,rows,⟨order,tags.projection,bound,forward,?_,?_,?_,?_,?_,?_,?_⟩⟩
   · intro u hu
     obtain_dep ⟨i, x, hi, hp, hx⟩ := (tags.nodes u).mp hu
-    obtain_dep ⟨f, hf⟩ := readMap (order.refl i hi)
+    obtainₛ f from readMap (order.refl i hi)
     obtain_dep ⟨c, X, S, d, Y, V, hc, _, mx, _, inj, _⟩ := get i i f hi hi hf
-    obtain_dep ⟨y, _, hxy⟩ := inj.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
+    chaseₛ [inj, ((ep_at_read_l hq hc mx.1).mp hx)] at x as ⟨y, _, hxy⟩
     exact (read u u i i x x hp hp).mpr ⟨hu, hu, f, hf, (h.identity i f hf x y hxy).symm ▸ hxy⟩
   · intro u v w huv hvw
     obtain_dep ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
@@ -165,16 +165,16 @@ theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
     obtain_dep ⟨k, z, hk, hw, _⟩ := (tags.nodes w).mp (bound v w hvw).2
     obtain_dep ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
     obtain_dep ⟨g, hg, hyz⟩ := ((read v w j k y z hv hw).mp hvw).2.2
-    obtain_dep ⟨t, ht⟩ := readMap (order.trans i j k
+    obtainₛ t from readMap (order.trans i j k
       ((onArrows _ _).mpr ⟨hi,hj,f,hf⟩) ((onArrows _ _).mpr ⟨hj,hk,g,hg⟩))
-    chaseₛ [h]
+    balance via [h]
   · intro u i j hui hij
     obtain_dep ⟨x, hp, hx⟩ := tags.label_l hui
-    obtain_dep ⟨f, hf⟩ := readMap hij
+    obtainₛ f from readMap hij
     obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, inj, _⟩ := get i j f (order.bound _ _ hij).1 (order.bound _ _ hij).2 hf
-    obtain_dep ⟨y, hy, hxy⟩ := inj.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
+    chaseₛ [inj, ((ep_at_read_l hq hc mx.1).mp hx)] at x as ⟨y, hy, hxy⟩
     obtain_dep ⟨v, hvA, hv, hvj⟩ := node j y (order.bound i j hij).2 ⟨d, Y, V, hd, my.1, hy⟩
-    exact ⟨v, hvj, (read u v i j x y hp hv).mpr ⟨(tags.projection.bound_l hui).1, hvA, f, hf, hxy⟩⟩
+    balance [tags.projection.bound_l]
   · intro u v w j hvj hwj huv huw
     obtain_dep ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
     obtain_dep ⟨y, hv, _⟩ := tags.label_l hvj
@@ -191,7 +191,7 @@ theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f (tags.projection.bound_l hui).2 hj hf
     have eq := inj.2 x y z hxz ((arrow i j y z f hf).mp ((read v w i j y z hv hw).mp hvw).2.2)
     exact I.unique (eq ▸ hu) hv
-  · chaseₛ [tags.relations, tags.index]
+  · balance via [tags.relations, tags.index]
   · intro u v i a b j hui hvi haj hbj hua hvb
     obtain_dep ⟨x, hu, _⟩ := tags.label_l hui
     obtain_dep ⟨y, hv, _⟩ := tags.label_l hvi
@@ -206,12 +206,12 @@ theoremₛ It_links_d.system_l (K : M.Models KP) {α Q G B L}
       (tags.relation_l hu hv).trans
         ((⟨And.right ∘ And.right, fun hr => ⟨(tags.projection.bound_l hui).1, (tags.projection.bound_l hvi).1, hr⟩⟩ :
           (M.mem u A ∧ M.mem v A ∧ Ep_rel_d Q i x y) ↔ Ep_rel_d Q i x y).trans (ep_rel_read_l hq hc mx.1))
-    exact (edge_rel hu hv hui hvi hc mx).trans ((rel x y z t hxz hyt).trans (edge_rel ha hb haj hbj hd my).symm)
+    balance [edge_rel]
 
 /-- 整棵树的关系图在任意定向子序上的限制。 -/
-theoremₛ it_rel_system_kp_l (K : M.Models KP) {α T Q G B L}
+theoremₛ it_rel_system_kp_l (K) {α T Q G B L}
     (h : It_rel_diagram_d (kp_pair_l K) α T Q G)
-    (order : Di_order_d B L) (inside : M.MemberSubset B α)
+    (order inside)
     (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
     ∃ A p H R, It_system_d B L Q G A p H R :=
   h.links_l.system_l K order inside fun i j => (ls i j).trans
@@ -226,7 +226,7 @@ theoremₛ it_system_kp_l (K) {ω α T Q G B L}
     ∃ A p H R, It_system_d B L Q G A p H R := by
   refine it_rel_system_kp_l K ⟨h.order, h.model_function, h.model_domain, h.models,
     h.map_function, h.map_domain, ?_, h.identity, h.comp⟩ order inside ls
-  chaseₛ [h]
+  balance via [h]
 
 theoremₛ it_system_l (Z : M.Models ZF) {ω α T Q G B L}
     (hw : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G)

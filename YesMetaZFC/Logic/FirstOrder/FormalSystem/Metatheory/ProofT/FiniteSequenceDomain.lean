@@ -20,38 +20,37 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 从 `start` 开始的有限图的标准定义域候选。 -/
-noncomputable def finite_sequence_graph_domain_term {bound free : SetContext}
+noncomputable defₛ finite_sequence_graph_domain_term {bound free}
     (start : Nat) (elements : List (SetTerm bound free)) : SetTerm bound free :=
   numₘ(start + elements.length)
 
 /-- 有限图定义域等于其标准 numeral 的对象条件。 -/
-noncomputable def finite_sequence_graph_domain_condition {bound free : SetContext}
-    (start : Nat) (elements : List (SetTerm bound free))
+noncomputable defₛ finite_sequence_graph_domain_condition ..
+    (start elements)
     (graph : SetTerm bound free) : SetFormula bound free :=
   domₘ(graph) ≐ₘ finite_sequence_graph_domain_term start elements
 
 /-- 有限图在给定坐标取给定值的对象条件。 -/
-noncomputable def finite_sequence_graph_value_condition {bound free : SetContext}
+noncomputable defₛ finite_sequence_graph_value_condition {bound free}
     (graph index value : SetTerm bound free) : SetFormula bound free :=
   ⟨index, value⟩ₘ ∈ₘ graph
 
 /-- 有限图的定义域合同。 -/
-noncomputable def finite_sequence_graph_domain_spec {bound free : SetContext}
-    (start : Nat) (elements : List (SetTerm bound free))
-    (graph : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ finite_sequence_graph_domain_spec ..
+    (start elements graph) : SetFormula bound free :=
   finite_sequence_condition graph ∧ₘ
     finite_sequence_graph_domain_condition start elements graph
 
 @[simp] theoremₛ finite_sequence_graph_domain_term_nil
-    {bound free} (start : Nat) :
+    {bound free} (start) :
     finite_sequence_graph_domain_term start
         ([] : List (SetTerm bound free)) = numₘ(start) := by
   simp [finite_sequence_graph_domain_term]
 
 @[simp] theoremₛ finite_sequence_graph_domain_term_cons
-    {bound free}
+    ..
     (start) (element : SetTerm bound free)
-    (elements : List (SetTerm bound free)) :
+    (elements) :
     finite_sequence_graph_domain_term start (element :: elements) =
       finite_sequence_graph_domain_term (start + 1) elements := by
   simp [finite_sequence_graph_domain_term, Nat.add_assoc,

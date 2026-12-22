@@ -36,8 +36,7 @@ theoremₛ Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph 
     exact hA
     exact hk
     exact hk
-  exact ⟨by balance [pending.scope_l] ,by balance [bound.scope_l] ,
-    by balance [height.scope_l]⟩
+  balance [pending.scope_l, bound.scope_l, height.scope_l]
 
 theoremₛ td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m}
     (hw : M.IsOmega ω) (hm : M.mem m ω) (he : M.mem e m) (hq : M.mem q m) (hn : M.mem n m) :
@@ -62,8 +61,8 @@ theoremₛ Td_reply_base_d.rank_l (hZF) {ω A e k q n m pp pb ph β Z}
     (hm) : M.mem pp Z ∧ M.mem pb Z ∧ M.mem ph Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨U,D,basis,pool,pending,bound,height⟩ := base
-  obtain_dep ⟨B,hB,pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank ω A hwZ hA
-  obtain_dep ⟨C,hC,pair'⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank k k hk hk
+  obtain_dep ⟨B,hB,pair⟩ := fillₛ sc_v_pair_l .. limit rank ω A hwZ hA
+  obtain_dep ⟨C,hC,pair'⟩ := fillₛ sc_v_pair_l via [rank, hk, hk]
   obtain_dep ⟨W,hW,bw,cw⟩ := v_joint_bound_l J rank hB hC
   have hU : M.mem U Z := v_subset_mem_l J rank hW (fun x hx => by
     rcases (basis x).mp hx with rfl | rfl | rfl | rfl
@@ -71,8 +70,8 @@ theoremₛ Td_reply_base_d.rank_l (hZF) {ω A e k q n m pp pb ph β Z}
     exact bw _ ((pair _).mpr (Or.inr rfl))
     exact cw _ ((pair' _).mpr (Or.inl rfl))
     exact cw _ ((pair' _).mpr (Or.inl rfl)))
-  have hD := pool.rank_mem_l (ZF.modelsKP hZF) hw rank limit hwZ hm hU
+  haveₛ hD := pool.rank_mem_l via []
   have trans := v_transitive_l J rank D hD
-  exact ⟨trans pp pending.1,trans pb bound.1,trans ph height.1⟩
+  balance [pending.1, bound.1, height.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

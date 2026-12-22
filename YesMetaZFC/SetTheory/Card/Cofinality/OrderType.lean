@@ -29,9 +29,7 @@ theoremₛ exists_membershipWellOrderType_of_subsetOrdinal
     · intro value hValue hSelf
       balance [hα.wellOrder.linear.irrefl, hCarrierSubset, ((hRelation value value).mp hSelf).2.2]
     · intro left hLeft middle hMiddle right hRight hLM hMR
-      exact (hRelation left right).mpr ⟨hLeft, hRight, hα.wellOrder.linear.trans
-        left (hCarrierSubset left hLeft) middle (hCarrierSubset middle hMiddle)
-        right (hCarrierSubset right hRight) ((hRelation left middle).mp hLM).2.2 ((hRelation middle right).mp hMR).2.2⟩
+      balance [hα.wellOrder.linear.trans]
     · intro left hLeft right hRight
       rcases hα.wellOrder.linear.compare left (hCarrierSubset left hLeft) right (hCarrierSubset right hRight) with
         hSame | hLR | hRL
@@ -62,25 +60,25 @@ theoremₛ orderType_hasCofinalSequence
       ℳ.IsSetCodedWellOrder 𝕀 relation set) (hOrderType :
       ℳ.IsWellOrderType 𝕀 relation set orderType) :
     ℳ.HasCofinalOrdinalSequence 𝕀 orderType α := by
-  have hOrderTypeOrdinal := hOrderType.isOrdinal hZF 𝕀 hOrder
+  haveₛ hOrderTypeOrdinal := hOrderType.isOrdinal via []
   obtain_dep ⟨collapse, hCollapse, hCollapseRange⟩ := hOrderType
   have hCollapseFun : ℳ.IsSetFunctionFromTo 𝕀 collapse set orderType := by
     refine ⟨hCollapse.1, hCollapse.2.1, fun x hx => ?_⟩
-    obtain_dep ⟨y, hy⟩ := (hCollapse.2.1 x).mp hx
+    obtainₛ y from (hCollapse.2.1 x).mp hx
     exact ⟨y, (hCollapseRange y).mpr ⟨x, hy⟩, hy⟩
   have hCollapseBij : ℳ.IsSetBijectionFromTo 𝕀 collapse set orderType :=
     ⟨⟨hCollapseFun, hCollapse.isSetInjective hZF 𝕀 hOrder⟩, fun y hy => by
-      obtain_dep ⟨x, hx⟩ := (hCollapseRange y).mp hy
-      exact ⟨x, hCollapseFun.input_mem_of_pairMember hx, hx⟩⟩
+      obtainₛ x from (hCollapseRange y).mp hy
+      chaseₛ⟩
   obtain_dep ⟨sequence, hSequenceBij, hSequencePairs⟩ :=
-    ZF.exists_inverseBijectionWithPairs hZF 𝕀 hCollapseBij
+    (fillₛ ZF.exists_inverseBijectionWithPairs via [])
   have hSeqFun := hSequenceBij.1.1
   have hSeqOrd : ℳ.IsOrdinalValuedSequence 𝕀 sequence orderType :=
     ⟨⟨hOrderTypeOrdinal, hSeqFun.1, hSeqFun.2.1⟩,
       fun _ _ v hv => hCofinal.1.1.mem <| hCofinal.2.1 v <| hSeqFun.output_mem_of_pairMember hv⟩
   have hSeqRange : ℳ.IsRangeOf 𝕀 set sequence := fun v =>
     ⟨fun hv => (hSequenceBij.2 v hv).imp fun _ hi => hi.2,
-     fun ⟨_, hi⟩ => hSeqFun.output_mem_of_pairMember hi⟩
+     fun ⟨_, hi⟩ => by chaseₛ⟩
   refine ⟨sequence, hCofinal.1,
     ⟨hSeqOrd, fun l _ r _ hlr lv rv hlv hrv =>
       ((hRelation lv rv).mp ((hCollapse.relation_iff_mem hZF 𝕀 hOrder

@@ -34,7 +34,7 @@ theoremₛ Rd_closed_d.naturals_l (hw : M.IsOmega ω) (cv : Rd_closed_d V) (xv :
   · intro i zero
     have diff : Rd_fun_d .diff x x x i :=
       fun y => iff_of_false (zero y) (fun h => h.2 h.1)
-    exact cv .diff x x x xv xv xv i diff
+    balance [cv]
   · exact fun _ _ h _ ij => rd_succ_closed_l k cv h ij
 
 theoremₛ ra_local_size_delta_l {d} (κ θ V : Term d) : (ra_local_size_m κ θ V).IsDelta0 :=
@@ -61,7 +61,7 @@ theoremₛ Ra_delta_map_d.limit_image_l (lb : M.IsLimitOrdinal b) (sub : M.Membe
     · rintro ⟨t,tr,xt⟩
       obtain_dep ⟨i,e⟩ := (ran t).mp tr
       have ⟨ib,it⟩ := (res.2 i t).mp e
-      exact ⟨i,ib,t,it,xt⟩
+      balance via []
     · rintro ⟨i,ib,t,it,xt⟩
       exact ⟨t,(ran t).mpr ⟨i,(res.2 i t).mpr ⟨ib,it⟩⟩,xt⟩
   have step (i t) (ib : M.mem i b) (it : Rd_entry_d i t j) : M.mem t ρ := by
@@ -78,10 +78,10 @@ theoremₛ Ra_delta_map_d.limit_image_l (lb : M.IsLimitOrdinal b) (sub : M.Membe
   refine ⟨ρ,⟨ord,?_,?_⟩,law,step⟩
   · obtain_dep ⟨i,ib⟩ := lb.2.1
     obtain_dep ⟨t,_,it⟩ := map.inject.1.2.2 i (sub _ ib)
-    exact ⟨t,step _ _ ib it⟩
+    balance via []
   · intro x h
     obtain_dep ⟨i,ib,t,it,xt⟩ := (law x).mp h
-    exact ⟨t,step _ _ ib it,xt⟩
+    balance via []
 
 omit map in
 theoremₛ Ra_image_union_d.sub_l (ob' : M.IsOrdinal b') (bb : Rd_entry_d b b' j)
@@ -128,13 +128,12 @@ theoremₛ Ra_delta_map_d.initial_limit_l (sub : M.MemberSubset V X) :
 
 omit vx in
 /-- 内部后继以下的低编号，以及同一前驱的全部子集，一起送到目标层。 -/
-theoremₛ Ra_delta_map_d.successor_image_l (hw : M.IsOmega ω) (ty : M.TransitiveSet Y)
+theoremₛ Ra_delta_map_d.successor_image_l (hw) (ty : M.TransitiveSet Y)
     (co : Ra_cofinal_d Y j) (db : M.mem d b) (dd : Rd_entry_d d d' j) (vv : Rd_entry_d V V' j)
     (ht : Ra_height_d b V) (num : Ra_local_size_d d b V) (agree : Ra_agree_d d V X) :
     M.IsLimitOrdinal b' ∧ Ja_value_d B b' V' ∧ Ra_height_d b' V' ∧
       Ra_local_size_d d' b' V' ∧ Ra_agree_d d' V' Y := by
-  obtain_dep ⟨_,_,_,hist,_⟩ := map.history_l Z fin (ja_value_trans_l K lx)
-      (ja_value_closed_l K oa lx) lb.1 lv bb vv
+  obtain_dep ⟨_,_,_,hist,_⟩ := fillₛ map.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx, lb.1]
   have ly := (ra_history_sound_l Z hist).1
   have height := map.height_l k bb vv ht
   have lim : M.IsLimitOrdinal b' := by
@@ -143,7 +142,7 @@ theoremₛ Ra_delta_map_d.successor_image_l (hw : M.IsOmega ω) (ty : M.Transiti
     transferₛ from num via map.delta using [dd,bb,vv,ra_local_size_delta_l] reading ra_local_size_sat_l
   have db' := (fin.member dd bb).mp db
   refine ⟨lim,ly,height,small,(fin.member dd vv).mp agree.index,
-    ty _ (map.inject.1.output_mem_of_pairMember vv),ja_enumerable_l Z hw lim ly height db' small,?_⟩
+    ty _ (map.inject.1.output_mem_of_pairMember vv),(fillₛ ja_enumerable_l via [ly]),?_⟩
   intro y hy yd
   obtain_dep ⟨U,W,uw,yw⟩ := co y hy
   have sub := ja_value_trans_l K lx U (map.inject.1.input_mem_of_pairMember uw)
@@ -153,7 +152,7 @@ theoremₛ Ra_delta_map_d.successor_image_l (hw : M.IsOmega ω) (ty : M.Transiti
   exact new y yw yd
 
 omit oa lx lb lv vx bb fin in
-theoremₛ Ra_delta_map_d.natural_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X)
+theoremₛ Ra_delta_map_d.natural_l (hw) (tx : M.TransitiveSet X)
     (nw : M.mem n ω) (nx : M.mem n X) : Rd_entry_d n n j := by
   apply hw.induction (fun i => M.mem i X → Rd_entry_d i i j) ?_ ?_ ?_ n nw nx
   · obtainₛ P,read := ⟪i ∈ ω | i ∈ X → rd_entry0_sat_l(i,i,j)⟫
@@ -169,12 +168,12 @@ theoremₛ Ra_delta_map_d.natural_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X)
     obtain_dep ⟨v,_,tv⟩ := map.inject.1.2.2 t tt
     have next : M.SuccessorOf v i := by
       transferₛ from step via map.delta using [tv,ii] reading KP.succ0_sat_l
-    exact next.eq Z.1 step ▸ tv
+    balance [next.eq, Z.1]
 
 omit oa lx lb lv vx bb fin in
 /-- 两个内部自然数之间的函数是位置表，任意有界嵌入都固定它。 -/
-theoremₛ Ra_delta_map_d.positions_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X)
-    (wx : M.MemberSubset ω X) (mw : M.mem m ω) (nw : M.mem n ω)
+theoremₛ Ra_delta_map_d.positions_l (hw tx)
+    (wx : M.MemberSubset ω X) (mw : M.mem m ω) (nw)
     (fx : M.mem f X) (fn : Fn0_d m n f) : Rd_entry_d f f j := by
   obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
   have fix i (iw : M.mem i ω) := map.natural_l Z hw tx iw (wx _ iw)
@@ -202,7 +201,7 @@ theoremₛ Ra_image_union_d.pair_l (cl : Rd_closed_d W) (low : Ra_image_union_d 
   exact ⟨T,U,tv,tu,pu x ((tag x).mpr (.inl rfl)),pu y ((tag y).mpr (.inr rfl))⟩
 
 omit oa lx vx bb in
-theoremₛ Ra_image_union_d.height_l (ht : Ra_height_d b V) (sub : M.MemberSubset V X)
+theoremₛ Ra_image_union_d.height_l (ht sub)
     (lr : M.IsLimitOrdinal ρ) (low : Ra_image_union_d j b ρ)
     (lw : Ja_value_d B ρ W) (span : Ra_image_union_d j V W) : Ra_height_d ρ W := by
   intro x

@@ -22,7 +22,7 @@ theoremₛ dj_club_endpoint_l (ot : M.IsOrdinal θ) (club : Oc_club_filter_d θ 
     obtain_dep ⟨y,yd,iy⟩ := cd.2 i it
     exact ⟨y,dx y yd,iy⟩
   · rintro ⟨y,yx,iy⟩
-    exact ot.transitive y (sub y yx) i iy
+    balance [ot.transitive, sub]
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -65,8 +65,8 @@ theoremₛ Dj_layer_lift_d.club_l (tw : M.MemberSubset θ W) (sub : M.MemberSubs
     Ra_cut_d F t.U A ∧ (Rd_entry_d θ θ t.g ∨ (Ra_height_d θ W ∧ Ra_height_d θ t.U)) := by
   by_cases endpoint : M.mem θ W
   · have tt := t.endpoint_l Z st et sub ce fix endpoint
-    exact ⟨lift.contains_club_l C hw wt reg club st cut old inc et ce fix tt,.inl tt⟩
-  have first := dj_ordinal_section_l k st.ordinal (ja_value_trans_l K t.family.level) tw endpoint
+    exact ⟨(fillₛ lift.contains_club_l via []),.inl tt⟩
+  haveₛ first := dj_ordinal_section_l via [k, st.ordinal, ja_value_trans_l K t.family.level]
   have last := t.height_l Z tw st et sub ce fix endpoint
   refine ⟨ra_cut_iff_l.mpr fun z => iff_of_false ?_ ?_,.inr ⟨first,last⟩⟩
   · intro za
@@ -78,7 +78,7 @@ theoremₛ Dj_layer_lift_d.club_l (tw : M.MemberSubset θ W) (sub : M.MemberSubs
     exact endpoint (dj_club_endpoint_l st.ordinal club (ja_value_closed_l K t.family.ordinal t.family.level).1 xw xf)
   · rintro ⟨zu,zf⟩
     obtain_dep ⟨_,ob,ly⟩ := lift.level
-    have tu := dj_club_endpoint_l st.ordinal club (ja_value_closed_l K ob ly).1 zu zf
+    haveₛ tu := dj_club_endpoint_l via [st.ordinal, (ja_value_closed_l K ob ly).1]
     exact KP.mem_irrefl_d k θ ((last θ).mpr ⟨tu,st.ordinal⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -34,7 +34,7 @@ theoremₛ packed_word_m (f : Nat → Bool) (n : Nat) : packed_l (word_l f n) = 
   rw [word_bit_m f hi, List.getElem?_eq_getElem e, Option.getD_some, path_bit]
   cases f i <;> rfl
 
-noncomputable def read_heap_l (z k : Nat) : Nat :=
+noncomputable defₛ read_heap_l (z k : Nat) : Nat :=
   word_l (fun i => decide (entry_l (snd_l z) i = 1)) k
 
 theoremₛ read_heap_prim_m : primitive_l (fun z => read_heap_l (fst_l z) (snd_l z)) := by
@@ -61,10 +61,10 @@ theoremₛ read_heap_word_m (f) {k n} (h : k ≤ n) :
   cases f i <;> rfl
 
 /-- 对所有前缀查询原树。输入在非规范码上的取值不参与 Scott 树公理。 -/
-noncomputable def checked_l (X : Nat → Bool) (z : Nat) : Bool :=
+noncomputable defₛ checked_l (X : Nat → Bool) (z) : Bool :=
   decide (all_l (fun t => Oracle.bit_l X (read_heap_l (fst_l t) (snd_l t))) z (fst_l z+1) = 1)
 
-theoremₛ checked_rec_m (X : Nat → Bool) : Oracle.Rec_d X (Oracle.bit_l (checked_l X)) := by
+theoremₛ checked_rec_m (X) : Oracle.Rec_d X (Oracle.bit_l (checked_l X)) := by
   have check := (Oracle.Prim.bit (X := X)).comp (.pure read_heap_prim_m)
   have h := (check.all_m (.pure primitive_l.id_m) (.pure (primitive_l.next_m .left))).eq_m
     (.pure (primitive_l.const_m 1))
@@ -95,7 +95,7 @@ theoremₛ list_path_m (l : List Bool) : ∃ f : Nat → Bool, l = path_l f l.le
     simp only [path_bit, List.getElem?_eq_getElem hi, Option.getD_some]
 
 theoremₛ checked_prefix_m (X l)
-    (h : checked_l X (bits_code_l l) = true) (k : Nat) :
+    (h : checked_l X (bits_code_l l) = true) (k) :
     checked_l X (bits_code_l (l.take k)) = true := by
   obtain ⟨f, ef⟩ := list_path_m l
   by_cases hk : k ≤ l.length

@@ -40,9 +40,9 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
   case value =>
     intro x hx
     obtain_dep ⟨u, hu, hux⟩ := onto x hx
-    obtain_dep ⟨E, _, huE⟩ := fv.2.1 u hu
+    chaseₛ [fv] at u as ⟨E, _, huE⟩
     refine ⟨E, (fv.bound_l huE).2, ⟨u, hu, hux, huE⟩, ?_⟩
-    chaseₛ
+    balance via []
   have read x E : Rd_entry_d x E k ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v :=
     (spec x E).trans (
       ⟨And.right, fun h => ⟨h.elim fun _ h => (fe.bound_l h.2.1).2, h⟩⟩)

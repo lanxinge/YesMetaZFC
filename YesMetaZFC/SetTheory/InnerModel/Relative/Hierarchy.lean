@@ -22,7 +22,7 @@ theoremₛ ja_core_sat_l (ρ : Env M 1) (F Y : M.Domain) :
   apply exists_congr; intro w
   apply Iff.of_eq
   apply congrArg (Definitional.ClosedFormula.denote (M := M) jh_op_s.matrix.code)
-  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  rowₛ
 
 noncomputable def ja_join_s : S1_binary 1 := S1_binary.of_delta0 {
   code := closedₛ .conj (Formula.forallMem .newest (.disj (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
@@ -76,9 +76,9 @@ variable {M : Structure.{u}} (S : M.Domain)
 set_predicate Ja_value_d / ja_value_m (S a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ja_op_s).schema] (constₛ(1,S), a, Y, S)⟫
 
-noncomputable def Ja_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Ja_value_d S a Y
-theoremₛ ja_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Ja_value_d S a Y := by
-  obtain_dep ⟨Y, hY⟩ := rc_value_exists_l hM ja_op_s (ja_env_l S) (ja_op_total_l hM _) (ja_op_unique_l hM _) a
+noncomputable defₛ Ja_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Ja_value_d S a Y
+theoremₛ ja_value_exists_l (hM : M.Models KPi) (a) : ∃ Y, Ja_value_d S a Y := by
+  obtainₛ Y from rc_value_exists_l hM ja_op_s (ja_env_l S) (ja_op_total_l hM _) (ja_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hY⟩
 
 theoremₛ ja_value_unique_l (hM) {a X Y}
@@ -100,7 +100,7 @@ theoremₛ ja_equation_l (hM) {a Y} (h : Ja_value_d S a Y) (t : M.Domain) :
   constructor
   · rintro ⟨W, hw, ht⟩
     obtain_dep ⟨X, hx, hs⟩ := (hp W).mp hw
-    obtain_dep ⟨b, hb⟩ := (hr X).mp hx
+    obtainₛ b from (hr X).mp hx
     exact_pack ⟨b, ((he b X).mp hb).1, X, (rc_value_sat_l hKP.1 ..).mpr ((he b X).mp hb).2, W, hs, ht⟩
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
     exact ⟨W, (hp W).mpr ⟨X, (hr X).mpr ⟨b, (he b X).mpr
@@ -124,8 +124,7 @@ theoremₛ ja_mem_l (hM) {a b X Y} (hab : M.mem a b)
 
 theoremₛ ja_transitive_l (hM) (hS : M.TransitiveSet S) {a Y}
     (hy) : M.TransitiveSet Y := by
-  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (ja_value_m (.bound 2) (.bound 1) .newest)
-    (Formula.isTransitive .newest)) }
+  let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪∀ z, ⌜ja_value_m⌝ₚ(y, x, z) → Trans(z)⟫ }
   have hφ b : φ.denote (ja_env_l S) b ↔ ∀ V, Ja_value_d S b V → M.TransitiveSet V := by
     simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ja_value_sat_l, Formula.satisfies_isTransitive_iff]; rfl
@@ -135,7 +134,7 @@ theoremₛ ja_transitive_l (hM) (hS : M.TransitiveSet S) {a Y}
   intro V hv t ht z hz
   apply (ja_equation_l S hM hv z).mpr
   rcases (ja_equation_l S hM hv t).mp ht with ht | ⟨c, hc, X, hx, Z, hs, ht⟩
-  · exact Or.inl (hS t ht z hz)
+  · balance [Or.inl, hS]
   · exact Or.inr ⟨c, hc, X, hx, Z, hs, jh_step_transitive_l hM ((hφ c).mp (ih c hc) X hx) hs t ht z hz⟩
 
 theoremₛ ja_zero_l (hM) {a Y} (ha : ∀ b, ¬ M.mem b a) (hy) : Y = S :=
@@ -166,7 +165,7 @@ theoremₛ ja_limit_l (hM) {a Y} (ha : M.IsLimitOrdinal a) (hy t) :
   constructor
   · intro ht
     rcases (ja_equation_l S hM hy t).mp ht with ht | ⟨b, hb, X, hx, Z, hz, ht⟩
-    · obtain_dep ⟨b, hb⟩ := ha.2.1
+    · obtainₛ b from ha.2.1
       obtain_dep ⟨X, hx⟩ := ja_value_exists_l S hM b
       exact ⟨b, hb, X, hx, ja_seed_l S hM hx t ht⟩
     · obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb

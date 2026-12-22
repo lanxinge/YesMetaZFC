@@ -28,7 +28,7 @@ theoremₛ ja_admissible_height_l (Z : M.Models ZF) (ob : M.IsOrdinal b) (lev : 
     obtain_dep ⟨v, vy, part⟩ := ja_ordinal_part_l Z ob lev T.property
     have ht := ja_height_l Z hw ob mul level
     have eq : v = δ := Z.1.eq_of_same_members v δ (fun x => (part x).trans (ht x).symm)
-    have od := ZF.ordinalMultiplication_isOrdinal Z (kp_pair_l k) (hw.isOrdinal k) ob mul
+    haveₛ od := ZF.ordinalMultiplication_isOrdinal via [hw.isOrdinal k, mul]
     exact KP.mem_irrefl_d k δ ((ja_height_l Z hw ob mul lev δ).mpr ⟨eq ▸ vy, od⟩)
   intro x
   refine ⟨fun xb => ⟨ja_value_ordinals_l K ob lev x xb, ob.mem xb⟩, ?_⟩

@@ -72,8 +72,7 @@ theoremₛ Rc_read_d.image_l .. (hw : M.IsOrdinal ω) (h) :
   refine_pack ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mp binary,e o,e D,e R,e T,e f,
     (image_member_l e ei ef).mpr ow,fun y hy => ?_,
     by balance [read.image_l] ,move,?_⟩
-  · obtain_dep ⟨a,ha,_⟩ := (ef o y).mp hy
-    balance [empty]
+  · balance [empty] via [(ef o y).mp hy]
   · balance [Iff.mp _ ox, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, ZN.1]
 
 /-- 原实码在源中时，目标的实际解码也已在源中。
@@ -83,7 +82,7 @@ theoremₛ rc_read_pull_l {ω b} (hw : M.IsOmega ω) {x}
     ∃ y, Rc_read_d I ω b y ∧ e y = x := by
   obtain_dep ⟨binary,o',D',R',T',f',ow',empty',read',iso',ox'⟩ := h
   obtain_dep ⟨D,R,read⟩ := wo_decode_l Z hw b
-  have moved := read.image_l Z ZN e ei ef (hw.isOrdinal (ZF.modelsKP Z))
+  haveₛ moved := read.image_l via [hw.isOrdinal (ZF.modelsKP Z)]
   obtain ⟨rfl,rfl⟩ := moved.unique_l ZN read'
   have wf := image_wf_reflect_l e ef (iso'.well_founded_l (ZF.modelsKP ZN))
   have ext : Wc_ext_d D R := by transferₛ from (iso'.extensional_l ZN.1) via e
@@ -91,7 +90,7 @@ theoremₛ rc_read_pull_l {ω b} (hw : M.IsOmega ω) {x}
   obtain ⟨o,ow,rfl⟩ := (ef ω o').mp ow'
   have empty y (hy : M.mem y o) : False := empty' (e y) ((image_member_l e ei ef).mpr hy)
   have oD := (image_member_l e ei ef).mp (iso'.function.bound_l ox').1
-  obtain_dep ⟨y,_,oy⟩ := iso.function.2.1 o oD
+  chaseₛ [iso.function] at o as ⟨y,_,oy⟩
   have h : Rc_read_d I ω b y :=
     ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mpr binary,o,D,R,T,f,ow,empty,read,iso,oy⟩
   have h' : Rc_read_d J (e ω) (e b) x :=
@@ -119,7 +118,7 @@ private theoremₛ rc_number_l {ω T x o} (hw : M.IsOmega ω) (ow : M.mem o ω)
       rintro b (⟨_, rfl⟩ | ⟨ne, _⟩)
       · rfl
       · exact (ne eq).elim
-    · obtain_dep ⟨v, vw, gv⟩ := inj.1.2.2 a ha
+    · chaseₛ [inj] at a as ⟨v, vw, gv⟩
       obtain_dep ⟨b, succ, bw⟩ := hw.1.2 v vw
       refine ⟨b, bw, .inr ⟨eq, v, gv, succ⟩, ?_⟩
       rintro c (⟨ax, _⟩ | ⟨_, u, gu, su⟩)
@@ -138,7 +137,7 @@ private theoremₛ rc_number_l {ω T x o} (hw : M.IsOmega ω) (ow : M.mem o ω)
           · exact (KP.mem_irrefl_d (ZF.modelsKP Z) u ((ord.mem su.predecessor_mem).transitive v vu u uv)).elim
           · exact Z.1.eq_of_same_members _ _ same
         · exact (Z.1.eq_of_same_members _ _ same).symm
-      exact inj.2 a b u gu (uv.symm ▸ gv)
+      balance [inj.2]
   exact ⟨f,⟨fn,one⟩,(graph x o).mpr ⟨xT,(.inl ⟨rfl,rfl⟩)⟩⟩
 
 /-- 实码保存整个给定的可数传递载体，并使其指定点位于零坐标。 -/
@@ -147,19 +146,19 @@ theoremₛ rc_read_on_l .. (hw)
     ∃ b o D R g, Bc_binary_d ω b ∧ M.mem o ω ∧ (∀ y, ¬ M.mem y o) ∧
       Wo_read_d I ω b D R ∧ Wc_iso_d D R T g ∧ Rd_entry_d o x g := by
   obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-  obtain_dep ⟨f,number,xo⟩ := rc_number_l Z hw ow empty xT small
+  obtain_dep ⟨f,number,xo⟩ := fillₛ rc_number_l via []
   obtainₛ D, range := ⟪ranₛ(f)⟫
   have fD : M.IsSetBijectionFromTo I f T D := by
     refine ⟨⟨⟨number.1.1,number.1.2.1,?_⟩,number.2⟩,?_⟩
     · intro x hx
-      obtain_dep ⟨n,_,xn⟩ := number.1.2.2 x hx
+      chaseₛ [number] at x as ⟨n,_,xn⟩
       exact ⟨n,(range n).mpr ⟨x,xn⟩,xn⟩
     · intro n hn
       obtain_dep ⟨y,yn⟩ := (range n).mp hn
-      exact ⟨y,number.1.input_mem_of_pairMember yn,yn⟩
+      chaseₛ
   have dw n (hn : M.mem n D) : M.mem n ω := by
     balance [number.1.output_mem_of_pairMember] via [(range n).mp hn]
-  obtainₛ g, inv, reads := ⟪invₛ(f)⟫ via fD
+  obtainₛ g, inv, reads := ⟪invₛ(f)⟫
   obtainₛ R, rel, edge := ⟪i, j ∈ D | ∃ a b, Rd_entry_d(i, a, g) ∧ Rd_entry_d(j, b, g) ∧ a ∈ b⟫ using I
   have member i j a b (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
       Rd_entry_d i j R ↔ M.mem a b := by
@@ -169,18 +168,18 @@ theoremₛ rc_read_on_l .. (hw)
     obtain_dep ⟨u,v,iu,jv,uv⟩ := h
     exact (inv.1.1.1.2 _ _ _ iu ia) ▸ (inv.1.1.1.2 _ _ _ jv jb) ▸ uv
   have irrefl i (hi : M.mem i D) (ii : Rd_entry_d i i R) : False := by
-    obtain_dep ⟨y,_,iy⟩ := inv.1.1.2.2 i hi
+    chaseₛ [inv] at i as ⟨y,_,iy⟩
     exact KP.mem_irrefl_d (ZF.modelsKP Z) y ((member i i y y iy iy).mp ii)
   obtain_dep ⟨b,binary,read⟩ := wo_encode_l Z hw dw rel irrefl
   have iso : Wc_iso_d D R T g :=
     ⟨tr,by balance [fn0_of_function_l, inv.1.1] ,inv.2,
       fun i _ j _ a _ => inv.1.2 i j a,fun i _ j _ a _ b _ => member i j a b⟩
-  exact_pack ⟨b,o,D,R,g,binary,ow,empty,read,iso,(reads o x).mpr xo⟩
+  balance via []
 
 /-- 任意实际可数传递集合中的点都获得一个可读的实码。 -/
 theoremₛ rc_read_exists_l .. (hw tr xT small) :
     ∃ b, Rc_read_d I ω b x := by
-  obtain_dep ⟨b,o,D,R,g,binary,ow,empty,read,iso,ox⟩ := rc_read_on_l Z hw tr xT small
+  obtain_dep ⟨b,o,D,R,g,binary,ow,empty,read,iso,ox⟩ := fillₛ rc_read_on_l via []
   balance via []
 
 end

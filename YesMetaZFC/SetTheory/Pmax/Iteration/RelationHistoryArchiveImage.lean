@@ -7,23 +7,22 @@ open Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-noncomputable def Il_archive_layout.image_m (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
+noncomputable defₛ Il_archive_layout.image_m (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
     (b : Il_archive_layout M φ) : Il_archive_layout N φ :=
   ⟨j b.domainTag,j b.edgeTag,j b.rootTag,Nr_trace.image_m j φ b.children,
     j b.rankTag,j b.extTag,j b.matchTag,j b.coverTag,j b.selectTag⟩
 
-theoremₛ Il_archive_layout.tags_image_l (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
-    (b : Il_archive_layout M φ) : (b.image_m j).tags_m = b.tags_m.map j := by
+theoremₛ Il_archive_layout.tags_image_l (j) ..
+    (b) : (b.image_m j).tags_m = b.tags_m.map j := by
   simp only [Il_archive_layout.image_m,Il_archive_layout.tags_m,List.map_cons,List.map_append,
     List.map_nil,Nr_trace.tags_image_l]
 
-noncomputable def il_fixed_image_m (j : M.Domain → N.Domain)
-    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x) {E : M.Domain}
+noncomputable defₛ il_fixed_image_m (j)
+    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x) {E}
     (q : Fin 22 × {x : M.Domain // M.mem x E}) : Fin 22 × {x : N.Domain // N.mem x (j E)} :=
   ⟨q.1,⟨j q.2.val,(full E _).mpr ⟨q.2.val,q.2.property,rfl⟩⟩⟩
 
-theoremₛ il_archive_rules_for_image_l (j)
-    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
+theoremₛ il_archive_rules_for_image_l (j full)
     {φ} (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain) (b : Il_archive_layout M φ)
     (fixed : List (Fin 22 × {x : M.Domain // M.mem x E})) :
     (il_archive_rules_for_m ω A k I J E S z one X b fixed).map (Af_rule.image_m j) =
@@ -70,8 +69,7 @@ theoremₛ il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
   have mem {a b} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have sub {a b} (h : M.MemberSubset a b) : N.MemberSubset (j a) (j b) := by
     intro x hx
-    obtain ⟨y,hy,rfl⟩ := (full a x).mp hx
-    balance [mem.mpr, h]
+    balance via [(full a x).mp hx]
   have keys' n (nd : n ≤ d) t p r (tω : N.mem t (j ω)) (pX : N.mem p (j (X n))) (c : KPair_d N r t p) :
       N.mem r (j A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
@@ -89,15 +87,14 @@ theoremₛ il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
     exact distinct.imp (fun h eq => h (inj eq))
   have tags' s (hs : s ∈ (b.image_m j).tags_m) : N.mem s (j ω) := by
     rw [Il_archive_layout.tags_image_l] at hs
-    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hs
-    balance [mem.mpr, tagω]
+    balance via [List.mem_map.mp hs]
   have left := il_bad_archive_checks_l ext sep pair hw ord zw ow ne words ew ref ωA iw
     prodA prodω grid depth rows keys fixed b distinct tagω spec
   have right := il_bad_archive_checks_l ent sep' pair' hw' ord' (mem.mpr zw) (mem.mpr ow) (inj.ne ne) words'
     (sub ew) ref' (sub ωA) (sub iw)
     (image_product_l (hEM := ext) (hPM := pair) (hEN := ent) (hPN := pair') j inj full prodA)
     (image_product_l (hEM := ext) (hPM := pair) (hEN := ent) (hPN := pair') j inj full prodω)
-    (grid.image_l ext ent pair pair' j inj full) depth (fun n nd => sub (rows n nd)) keys'
+    (fillₛ grid.image_l via []) depth (fun n nd => sub (rows n nd)) keys'
     (fixed.map (il_fixed_image_m j full)) (b.image_m j) distinct' tags' spec'
   exact left.trans ((branches B (fun s hs => ((spec s).mp hs).1)).trans right.symm)
 

@@ -40,7 +40,7 @@ theoremₛ functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ 
     cases args with | cons relation tail =>
     match tail with | .cons carrier (.cons first (.cons second .nil)) => balance [PureMinimumDifference.functional]
 
-noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
+noncomputable defₛ expansion .. (hℳ) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
 theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by
@@ -95,7 +95,7 @@ theoremₛ definition_instance_correct .. (hℳ)
     (Nonlogical.BasicSetTheory.minimum_difference_definition_instance relation carrier target first second output).satisfies env := by
   intro hGuard
   exact (minimum_specification hℳ hGuard.1 hGuard.2.1.1 hGuard.2.1.2 hGuard.2.2 (output.eval env)).trans
-    ((PureMinimumDifference.specification_correct (expansion hℳ).model
+    ((fillₛ PureMinimumDifference.specification_correct ..
       (relation.eval env) (carrier.eval env) (first.eval env) (second.eval env) (output.eval env)).trans
         (PureMinimumDifference.specification_eval env relation carrier first second output).symm)
 

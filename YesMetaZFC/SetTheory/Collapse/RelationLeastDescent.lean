@@ -36,11 +36,11 @@ theoremₛ wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     ∃ f, Fn0_d ω Y f ∧ Wf_desc_d R f := by
   let I := kpair_interpretation_l M ext pair
   -- 限制旧矩形和它的实际幂集，可以在整个 Y 上作有界递归。
-  obtainₛ P', hP' := ⟪p ∈ P | ∃ i ∈ ω, ∃ x ∈ Y, KPair_d(p, i, x)⟫ via sep
+  letₛ P' := ⟪p ∈ P | ∃ i ∈ ω, ∃ x ∈ Y, KPair_d(p, i, x)⟫ via sep
   have product : M.IsCartesianProduct I P' ω Y := fun p => (hP' p).trans
     (⟨And.right,fun ⟨i,iw,x,xY,c⟩ =>
       ⟨(prod p).mpr ⟨i,iw,x,sub x xY,c⟩,i,iw,x,xY,c⟩⟩)
-  obtainₛ Q', hQ' := ⟪H ∈ Q | H ⊆ P'⟫ via sep
+  letₛ Q' := ⟪H ∈ Q | H ⊆ P'⟫ via sep
   have pow : M.IsPowerSetOf Q' P' := fun H => (hQ' H).trans
     ⟨And.right,fun h => ⟨(power H).mpr (fun p hp => ((hP' p).mp (h p hp)).1),h⟩⟩
   -- 每个值的选取只依赖给定前驱以及同一张旧枚举。
@@ -64,8 +64,7 @@ theoremₛ wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     · exact (im j ji y yY jy yb).elim
   let ρ : Env M 7 := ⟨fun i => [z,a,Y,R,ν,L,ω].get i,fun _ => a⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ wld_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-      (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (x n G z a Y R ν L ω) ⟪⌜wld_step_m⌝ₚ(z, a, Y, R, ν, L, ω, G, n, x)⟫ }
   have step G n x : φ.denote (ρ.push G) n x ↔ Wld_step_d z a Y R ν L ω G n x :=
     readₛ wld_step_sat_l ext (((ρ.push G).push n).push x) ..
   have wf : Wf_rel_d ω W := by
@@ -89,24 +88,24 @@ theoremₛ wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
       (hc : φ.denote (ρ.push G) n c) (hd : φ.denote (ρ.push H) n d) : c = d := by
     rcases (step G n c).mp hc with ⟨eq,ca⟩ | ⟨i,iw,s,x,xY,ix,p⟩ <;>
       rcases (step H n d).mp hd with ⟨eq',da⟩ | ⟨j,jw,t,y,yY,jy,q⟩
-    · exact ca.trans da.symm
+    · balance [ca.trans]
     · exact (oz j (eq ▸ t.predecessor_mem)).elim
     · exact (oz i (eq' ▸ s.predecessor_mem)).elim
     · have eq := Structure.SuccessorOf.predecessor_eq ext (oω.mem iw) s t
       subst j
       have xH := (agree i x iw ((ord i n).mpr ⟨iw,nw,s.predecessor_mem⟩)).mp ix
-      exact unique x c d p ((hf.2 i x y xH jy).symm ▸ q)
+      balance [hf.2]
   obtain_dep ⟨f,fn,law⟩ := wf_bounded_recursion_ops_l I ht hu ext sep union insert product pow wf
   have ff : Fn0_d ω Y f := ⟨fun p hp => by
     obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp
     have h : M.PairMember I i x f := ⟨p,c,hp⟩
-    exact ⟨i,fn.input_mem_of_pairMember h,x,fn.output_mem_of_pairMember h,c⟩,
+    exact ⟨i,by chaseₛ,x,by chaseₛ,c⟩,
     fn.2.2,fun i _ x _ y _ => fn.1.2 i x y⟩
   refine ⟨f,ff,fun i j x y s ix jy => ?_⟩
   rcases (step f j y).mp (law j y jy) with ⟨eq,_⟩ | ⟨k,kw,t,b,_,kb,p⟩
   · exact (oz i (eq ▸ s.predecessor_mem)).elim
   · have eq := Structure.SuccessorOf.predecessor_eq ext (oω.mem (ff.bound_l ix).1) s t
     subst k
-    exact (fn.1.2 i b x kb ix) ▸ p.2.1
+    balance [fn.1.2, p.2.1]
 
 end YesMetaZFC.SetTheory

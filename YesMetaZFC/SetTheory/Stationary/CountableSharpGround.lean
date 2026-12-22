@@ -55,7 +55,7 @@ theoremₛ cr_sharp_decision_l {ω η δ B T σ J} (hw : M.IsOmega ω)
   let ψ : UnarySchema 6 := {
     code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl,
       force_at_closed_l _ _ _ _ _ _ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) rfl rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 7) (.bound 1) .newest)
+        (by rowₛ) rfl rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 7) (.bound 1) .newest)
       (force_at_m φ es (.bound 5) (.bound 6) (.bound 5) (.bound 7))) }
   let ξ : Env M 6 := ⟨fun i => [s,σ,t,B,T,o].get i,fun _ => σ⟩
   obtain_dep ⟨C,spec⟩ := ZF.separation_exists_d Z ψ ξ J
@@ -67,13 +67,12 @@ theoremₛ cr_sharp_decision_l {ω η δ B T σ J} (hw : M.IsOmega ω)
   refine and_congr_right fun _ => ?_
   have env : (⟨fun i => (es i).eval ((ξ.push r).push u),((ξ.push r).push u).free⟩ : Env M 4) =
       ⟨fun i => [s,σ,t,u].get i,fun _ => σ⟩ :=
-    congrArg (fun a => (⟨a,fun _ => σ⟩ : Env M 4))
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+    congrArg (fun a => (⟨a,fun _ => σ⟩ : Env M 4)) (by rowₛ)
   rw [env]
   exact Iff.rfl
 
 /-- 每个实际地面任务码的四个真值，按原 SH33 的顺序相接。 -/
-noncomputable def Cr_sharp_chain_d {V : Structure} (e : M.Domain → E.Domain)
+noncomputable defₛ Cr_sharp_chain_d {V : Structure} (e : M.Domain → E.Domain)
     (k : M.Domain → V.Domain) (J dg C : M.Domain) (BN : E.Domain) (D : V.Domain) : Prop :=
   ∀ r, M.mem r J →
     (M.mem r dg ↔ E.mem (e r) BN) ∧
@@ -81,7 +80,7 @@ noncomputable def Cr_sharp_chain_d {V : Structure} (e : M.Domain → E.Domain)
     (V.mem (k r) D ↔ M.mem r C)
 
 theoremₛ cr_sharp33_l {V F : Structure}
-    (e : M.Domain → E.Domain) (j : E.Domain → F.Domain) (l : V.Domain → F.Domain) (k : M.Domain → V.Domain)
+    (e) (j : E.Domain → F.Domain) (l : V.Domain → F.Domain) (k)
     {W ω η δ B T σ J dg : M.Domain} {BN : E.Domain} {D : V.Domain}
     (hw product)
     (sub : M.MemberSubset J W) (old : M.MemberSubset dg J)
@@ -155,7 +154,7 @@ theoremₛ cr_rank_sharp_l (z : E.Models ZF) (e)
     localY,en,incr,_,_,_,_,_,_,dc,_,rc,readA,ind,tasks,bp,ready,measured,_,Jg,dg,ground⟩ :=
     cr_rank_blueprint_l hZFC h z e ei ef meas quot iso lo map ib rel nd modelD
   obtain_dep ⟨_,above,reg,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
-  obtain_dep ⟨_,_,nb,model⟩ := cr_rank_model_l hZFC h ground.1 it ib above reg strong
+  obtain_dep ⟨_,_,nb,model⟩ := fillₛ cr_rank_model_l via [ground.1]
   obtain_dep ⟨hwY,hrY,ny,zy,nspace,code,sY,sys,all⟩ := localY
   obtain_dep ⟨U,measure,large⟩ := measured
   obtain_dep ⟨j,H,sub,gH,A_H,av,l,k,δ,D_H,X,trX,hX,bX,abase,same,modelT,δm,βδ,maps,kg,regH,sizeH,sharp,long,ext,read⟩ :=

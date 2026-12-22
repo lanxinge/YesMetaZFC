@@ -34,7 +34,7 @@ private theoremₛ tp_fork_map_l {A Γ Λ D B C}
     intro w p _ h
     obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := h
     exact hp
-  exact ⟨g,fg,read⟩
+  balance via []
 
 private set_predicate Tp_fork_right_d / tp_fork_right_m (C w p) in M :=
   ⟪∃ a b s r, kpair0_sat_l(w,a,s) ∧ kpair0_sat_l(s,b,r) ∧ kpair0_sat_l(p,a,r) ∧ p ∈ C⟫
@@ -60,7 +60,7 @@ private theoremₛ tp_fork_right_map_l {A Γ Λ D B C}
     intro w p _ h
     obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := h
     exact hp
-  exact ⟨g,fg,read⟩
+  balance via []
 
 private theoremₛ tp_zip_decode_l {ω Γ Λ D w} (prod : M.IsCartesianProduct I D Γ Λ)
     (fw : Fn0_d ω D w) :
@@ -82,33 +82,33 @@ private theoremₛ tp_fork_recode_l {ω Γ Λ D Y C f g x u v s w p q}
   refine ⟨⟨fp,fun i p' => ⟨?_,?_⟩⟩,⟨fq,fun i q' => ⟨?_,?_⟩⟩⟩
   · intro ip
     obtain_dep ⟨a,b,ia,ib,ab⟩ := (xup i p').mp ip
-    obtain_dep ⟨c,_,ic⟩ := fv.2.1 i (fu.bound_l ib).1
+    chaseₛ [fv] at i as ⟨c,_,ic⟩
     obtain_dep ⟨s',sb⟩ := (I).total b c
     obtain_dep ⟨w',wa⟩ := (I).total a s'
     obtain_dep ⟨q',ac⟩ := (I).total a c
     have iw := (xsw i w').mpr ⟨a,s',ia,(uvs i s').mpr ⟨b,c,ib,ic,sb⟩,wa⟩
-    exact ⟨w',iw,(read w' a s' b c p' q' (fw.bound_l iw).2 wa sb ab ac).1⟩
+    exact ⟨w',iw,(fillₛ read .. (fw.bound_l iw).2 wa sb ab ac).1⟩
   · rintro ⟨w',iw,wp⟩
     obtain_dep ⟨a,s',ia,is,wa⟩ := (xsw i w').mp iw
     obtain_dep ⟨b,c,ib,ic,sb⟩ := (uvs i s').mp is
     obtain ⟨p₀,ab⟩ := (I).total a b
     obtain ⟨q₀,ac⟩ := (I).total a c
-    have eq := ff.1.2 w' p₀ p' (read w' a s' b c p₀ q₀ (fw.bound_l iw).2 wa sb ab ac).1 wp
+    have eq := ff.1.2 w' p₀ p' (fillₛ read .. (fw.bound_l iw).2 wa sb ab ac).1 wp
     exact eq ▸ (xup i p₀).mpr ⟨a,b,ia,ib,ab⟩
   · intro iq
     obtain_dep ⟨a,c,ia,ic,ac⟩ := (xvq i q').mp iq
-    obtain_dep ⟨b,_,ib⟩ := fu.2.1 i (fv.bound_l ic).1
+    chaseₛ [fu] at i as ⟨b,_,ib⟩
     obtain_dep ⟨s',sb⟩ := (I).total b c
     obtain_dep ⟨w',wa⟩ := (I).total a s'
     obtain_dep ⟨p',ab⟩ := (I).total a b
     have iw := (xsw i w').mpr ⟨a,s',ia,(uvs i s').mpr ⟨b,c,ib,ic,sb⟩,wa⟩
-    exact ⟨w',iw,(read w' a s' b c p' q' (fw.bound_l iw).2 wa sb ab ac).2⟩
+    exact ⟨w',iw,(fillₛ read .. (fw.bound_l iw).2 wa sb ab ac).2⟩
   · rintro ⟨w',iw,wq⟩
     obtain_dep ⟨a,s',ia,is,wa⟩ := (xsw i w').mp iw
     obtain_dep ⟨b,c,ib,ic,sb⟩ := (uvs i s').mp is
     obtain ⟨p₀,ab⟩ := (I).total a b
     obtain ⟨q₀,ac⟩ := (I).total a c
-    have eq := fg.1.2 w' q₀ q' (read w' a s' b c p₀ q₀ (fw.bound_l iw).2 wa sb ab ac).2 wq
+    have eq := fg.1.2 w' q₀ q' (fillₛ read .. (fw.bound_l iw).2 wa sb ab ac).2 wq
     exact eq ▸ (xvq i q₀).mpr ⟨a,c,ia,ic,ac⟩
 
 private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
@@ -129,8 +129,8 @@ private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
       Branch_d H W w ↔ Branch_d F T p ∧ Branch_d G S q := by
     obtain_dep ⟨wp,wq⟩ := fillₛ tp_fork_recode_l via [(fn0_function_l K fp).1.1, (fn0_function_l K fq).1.1]
     exact (tree_inter_branch_l iv).trans (and_congr
-      (pu.branch_l I Z hw ff space ws (fn0_function_l K fw) wp)
-      (pv.branch_l I Z hw fg space ws' (fn0_function_l K fw) wq))
+      (fillₛ pu.branch_l via [fn0_function_l K fw])
+      (fillₛ pv.branch_l via [fn0_function_l K fw]))
   constructor
   · intro h
     have fx := fn0_of_function_l K (h.elim fun _ h => h.2.2.1)
@@ -138,7 +138,7 @@ private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
     obtain_dep ⟨u,v,fu,fv,uvs⟩ := tp_zip_decode_l Z supports fs
     obtain_dep ⟨p,fp,xup⟩ := td_zip_exists_l Z pair fx fu
     obtain_dep ⟨q,fq,xvq⟩ := td_zip_exists_l Z pair' fx fv
-    obtain_dep ⟨bp,bq⟩ := (reflect fw fu fv fp fq xsw uvs xup xvq).mp bw
+    obtain_dep ⟨bp,bq⟩ := (fillₛ reflect via []).mp bw
     exact ⟨(tp_zip_branch_l Z pair fx).mpr ⟨u,p,fu,fp,xup,bp⟩,
       (tp_zip_branch_l Z pair' fx).mpr ⟨v,q,fv,fq,xvq,bq⟩⟩
   · rintro ⟨hp,hq⟩
@@ -147,7 +147,7 @@ private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
     obtain_dep ⟨v,q,fv,fq,xvq,bq⟩ := (tp_zip_branch_l Z pair' fx).mp hq
     obtain_dep ⟨s,fs,uvs⟩ := td_zip_exists_l Z supports fu fv
     obtain_dep ⟨w,fw,xsw⟩ := td_zip_exists_l Z prod fx fs
-    exact (tp_zip_branch_l Z prod fx).mpr ⟨s,w,fs,fw,xsw,(reflect fw fu fv fp fq xsw uvs xup xvq).mpr ⟨bp,bq⟩⟩
+    exact (tp_zip_branch_l Z prod fx).mpr ⟨s,w,fs,fw,xsw,(fillₛ reflect via []).mpr ⟨bp,bq⟩⟩
 
 /-- 同步交树使用原两个支撑的实际乘积。沿满成员嵌入仍逐枝计算交集。 -/
 theoremₛ tp_projection_inter_l {ω A Γ Λ Y C F G T S}
@@ -164,8 +164,8 @@ theoremₛ tp_projection_inter_l {ω A Γ Λ Y C F G T S}
   obtainₛ D, supports := ⟪Γ × Λ⟫ using I
   obtainₛ L, prod := ⟪A × D⟫ using I
   obtain_dep ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw L
-  obtain_dep ⟨f,ff,readf⟩ := tp_fork_map_l Z supports prod pair
-  obtain_dep ⟨g,fg,readg⟩ := tp_fork_right_map_l Z supports prod pair'
+  obtain_dep ⟨f,ff,readf⟩ := fillₛ tp_fork_map_l via []
+  obtain_dep ⟨g,fg,readg⟩ := fillₛ tp_fork_right_map_l via []
   obtain_dep ⟨U,pu⟩ := tr_pull_exists_l I Z f H T
   obtain_dep ⟨V,pv⟩ := tr_pull_exists_l I Z g H S
   obtain_dep ⟨W,iv⟩ := tree_inter_exists_l Z U V
@@ -200,14 +200,14 @@ theoremₛ tp_projection_inter_l {ω A Γ Λ Y C F G T S}
     obtain ⟨q₀,aq₀⟩ := (I).total a₀ c₀
     have pe := kpair_unique_l N ZN.1 pa (image_kpair_l e ef ap₀)
     have qe := kpair_unique_l N ZN.1 qa (image_kpair_l e ef aq₀)
-    obtain_dep ⟨fp,gq⟩ := read w₀ a₀ s₀ b₀ c₀ p₀ q₀ hw₀ as₀ bc₀ ap₀ aq₀
+    obtain_dep ⟨fp,gq⟩ := fillₛ read .. hw₀ as₀ bc₀ ap₀ aq₀
     exact ⟨pe.symm ▸ (image_entry_iff_l e ei ef (KP.exists_pair K) ZN.1 w₀ p₀ f).mp fp,
       qe.symm ▸ (image_entry_iff_l e ei ef (KP.exists_pair K) ZN.1 w₀ q₀ g).mp gq⟩
   have iv' w : N.mem w (e W) ↔ N.mem w (e U) ∧ N.mem w (e V) := by
     constructor
     · intro h
       obtain ⟨w₀,ww,rfl⟩ := (ef W w).mp h
-      exact ⟨(image_member_l e ei ef).mpr ((iv w₀).mp ww).1,(image_member_l e ei ef).mpr ((iv w₀).mp ww).2⟩
+      balance [image_member_l]
     · rintro ⟨wu,wv⟩
       obtain ⟨w₀,wu₀,rfl⟩ := (ef U w).mp wu
       exact (image_member_l e ei ef).mpr ((iv w₀).mpr ⟨wu₀,(image_member_l e ei ef).mp wv⟩)

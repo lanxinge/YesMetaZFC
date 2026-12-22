@@ -71,16 +71,16 @@ theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal �
     exact ⟨a, tr x tx a ha, b, tr x tx b hb, h⟩
   | fibers => exact ZF.v_fibers_mem_l I Z hv hd hx val
   | opair =>
-    obtain ⟨p, hp⟩ := I.total x y
+    obtainₛ p from I.total x y
     exact rd_fun_unique_l Z.1 (rd_opair_value_l Z.1 hp) val ▸ ZF.v_kpair_mem_l Z hd hv hx hy hp
   | triple =>
-    obtain ⟨p, hp⟩ := I.total y z
-    obtain ⟨q, hq⟩ := I.total x p
+    obtainₛ p from I.total y z
+    obtainₛ q from I.total x p
     have qV := ZF.v_kpair_mem_l Z hd hv hx (ZF.v_kpair_mem_l Z hd hv hy hz hp) hq
     exact rd_fun_unique_l Z.1 (rd_triple_value_l Z.1 ⟨p, hp, hq⟩) val ▸ qV
   | adj =>
-    obtain ⟨p, hp⟩ := I.total y z
-    obtain ⟨q, hq⟩ := KP.exists_pair k x p
+    obtainₛ p from I.total y z
+    letₛ q := ⟪{x, p}⟫
     have qV := ZF.v_doubleton_mem_l Z I hd hv hx (ZF.v_kpair_mem_l Z hd hv hy hz hp) hq
     exact rd_fun_unique_l Z.1 (rd_adj_value_l Z.1 hp hq) val ▸ qV
   | fiber => exact put fun a ha => (rd_entry_transitive_l tr tx ((val a).mp ha)).1

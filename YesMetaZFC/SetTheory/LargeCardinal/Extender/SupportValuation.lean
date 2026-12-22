@@ -34,7 +34,7 @@ theoremₛ ew_env_l (k₀ : M.Models KP) (nodes : ∀ i, Ew_node_d ω d ζ X (ps
   obtain_dep ⟨v,h⟩ := Classical.axiomOfChoice (fun i => (nodes i).value_l k₀ fe)
   exact ⟨⟨v,fun _ => e⟩,fun i => (h i).2.1⟩
 
-theoremₛ Ew_env_d.push_l {η : Env M l} (h : Ew_env_d d ζ ps e η)
+theoremₛ Ew_env_d.push_l {η} (h : Ew_env_d d ζ ps e η)
     (v : Ew_value_d d ζ q e x) : Ew_env_d d ζ (Fin.cases q ps) e (η.push x) :=
   Fin.cases v h
 
@@ -43,13 +43,13 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
 include hw ob lx dx base nodes
 
-theoremₛ ew_witness_l {φ : Formula 1 (l+1)} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ ew_witness_l {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     (∃ T, M.TransitiveSet T ∧ M.mem d T ∧ Ew_big_d ω d ζ F (fun e =>
       ∀ η : Env M l, Ew_env_d d ζ ps e η →
         (∀ i, M.mem (η.bound i) T) ∧ ∀ x, M.mem x T → ¬ Formula.satisfies (η.push x) φ)) ∨
     ∃ q, Ew_node_d ω d ζ X q ∧ Ew_true_d ω d ζ F (Fin.cases q ps) φ := by
-  have src := ja_generated_source_l Z hw ob lx dx
-  obtain_dep ⟨n,a,nw,inj,f,rep⟩ := ew_common_l Z hw src dx ps nodes
+  haveₛ src := ja_generated_source_l via []
+  obtain_dep ⟨n,a,nw,inj,f,rep⟩ := fillₛ ew_common_l via []
   obtain_dep ⟨D,dd,sp⟩ := src.space n nw
   obtain_dep ⟨U,au⟩ := base.measures.total n a nw inj.1
   have ultra := base.measures.at_l Z.1 au inj.1 sp
@@ -91,6 +91,6 @@ theoremₛ ew_witness_l {φ : Formula 1 (l+1)} (hd : φ.IsDelta0) (hc : φ.FreeC
     obtain_dep ⟨s,c,entry⟩ := (Ew_value_d.read_l tag).mp (h 0)
     obtain rfl := cp0_unique_l Z.1 inj.1 fe c comp
     have read := ((row fe comp η env).2 _).mp (yes _ tp _ entry)
-    exact (Formula.closed_env_l φ hc (funext (Fin.cases rfl (fun _ => rfl)))).mp read
+    exact (Formula.closed_env_l φ hc (by rowₛ)).mp read
 
 end YesMetaZFC.SetTheory.LargeCardinal

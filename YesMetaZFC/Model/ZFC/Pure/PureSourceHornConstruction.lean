@@ -22,7 +22,7 @@ theoremₛ bound_trans (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · rcases (successor_spec h𝒩 c b).mp hBC with hBC | rfl
     · exact (successor_spec h𝒩 c a).mpr (Or.inl
         (((omega_project h𝒩).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (PureModel.project_modelsZF (PureZFCModels.reduct_models h𝒩))) c hc).transitive b hBC a hAB))
-    · exact (successor_spec h𝒩 b a).mpr (Or.inl hAB)
+    · theory_inclusion
   · exact hBC
 
 theoremₛ pair_bounds (h𝒩)
@@ -30,7 +30,7 @@ theoremₛ pair_bounds (h𝒩)
     mem 𝒩 a (suc 𝒩 (pair 𝒩 a b)) ∧ mem 𝒩 b (suc 𝒩 (pair 𝒩 a b)) := by
   have hProof := Derives.theory_weaken intrinsic_zfc_structural_sequence_support.contains_natural_addition_bound
     (natural_godel_pairing_coordinate_bound_instance_derives
-      (.fvar (.there .here) : SetOpenTerm [.set,.set]) (.fvar .here) (Γ := []))
+      (vₘ[.there .here] : SetOpenTerm [.set,.set]) vₘ[.here] (Γ := []))
   exact (hProof.sound h𝒩 (templateEnv (.cons b (.cons a .nil)))
     (by intro formula h; cases h)) ⟨ha,hb⟩
 
@@ -93,7 +93,7 @@ theoremₛ rule_intro_bounds (h𝒩)
       (fun premise hp => hMembers _ (List.mem_map.mpr ⟨premise, hp, rfl⟩))⟩⟩
   obtain_dep ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (horn_monotone rules)
     hTrace (expr_natural h𝒩 hValues rule.head) hClosed hRow
-  exact ⟨extended, hBound, hRoot, hExtended⟩
+  balance via []
 
 /-- 每个规则的实例可接到已有的内部前提轨迹。 -/
 theoremₛ rule_intro (h𝒩 rules rule hRule values hValues)

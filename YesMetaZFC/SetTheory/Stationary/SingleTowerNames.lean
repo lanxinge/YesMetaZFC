@@ -41,11 +41,10 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
       ∀ n D, Rd_entry_d n D F → ∃ d b, G d ∧ G b ∧ Ft_le_d d c ∧ Ft_le_d d b ∧ M.mem b D ∧
         ∀ z, M.mem z d → ∃ q h, M.mem q c ∧ Sp_inter_d U z q ∧ Rd_entry_d q h H ∧ Rd_entry_d n b h := by
   obtain_dep ⟨κ,K,c,E,U,hκ,rankK,gc,ca,uc,cover,ef,capture⟩ :=
-    ct_generic_capture_l zC hw woodin rank carrier order generic ga fn predense
+    (fillₛ ct_generic_capture_l via [])
   obtainₛ T, space := ⟪ω ⟶ U⟫ using I
   let ψ : BinarySchema 2 := {
-    code := closedₛ .forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-      (ct_selected_m (.bound 4) (.bound 3) (.bound 1) .newest))) }
+    code := closedₛ set! (R z E _) ⟪∀ v w, ⌜rd_entry0_m⌝ₚ(v, w, R) → ⌜ct_selected_m⌝ₚ(E, z, v, w)⟫ }
   let ρ : Env M 2 := ⟨fun _ => E,fun _ => E⟩
   have read z h : ψ.denote ρ z h ↔ ∀ n b, Rd_entry_d n b h → M.mem b z ∧
       ∃ e, Rd_entry_d n e E ∧ M.mem b e ∧ ∃ t, M.mem t b ∧ Ch_hit_d b z t := by
@@ -54,14 +53,14 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
     rfl
   obtain_dep ⟨H,hH,rows⟩ := ZFC.uniformize_formula_l I zC ψ ρ (X := c) (Y := T) (by
     intro z hz
-    let η : Env M 2 := ⟨Fin.cases z (fun _ => E),fun _ => z⟩
-    let φ : BinarySchema 2 := { code := closedₛ ct_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let η := envₛ[z, E]
+    let φ : BinarySchema 2 := { code := closedₛ set! (b i z E) ⟪⌜ct_selected_m⌝ₚ(E, z, i, b)⟫ }
     have sel n b : φ.denote η n b ↔ M.mem b z ∧
         ∃ e, Rd_entry_d n e E ∧ M.mem b e ∧ ∃ t, M.mem t b ∧ Ch_hit_d b z t := readₛ ct_selected_sat_l Z.1 ..
     obtain_dep ⟨h,ht,entries⟩ := ZFC.uniformize_formula_l I zC φ η (X := ω) (Y := U) (by
       intro n hn
-      obtain_dep ⟨D,_,nD⟩ := fn.2.2 n hn
-      obtain_dep ⟨e,_,ne⟩ := ef.2.2 n hn
+      chaseₛ [fn] at n as ⟨D,_,nD⟩
+      chaseₛ [ef] at n as ⟨e,_,ne⟩
       obtain_dep ⟨b,be,bz,t,bt,hit⟩ := (capture n D e nD ne).2 z hz
       exact ⟨b,(uc b).mpr ⟨z,hz,bz⟩,(sel n b).mpr ⟨bz,e,ne,be,t,bt,hit⟩⟩)
     exact ⟨h,(space h).mpr ht,(read z h).mpr (fun n b nb => (sel n b).mp (entries n b nb))⟩)
@@ -73,8 +72,8 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
   refine_pack ⟨c,U,H,T,gc,ca,uc,space,hH,fun z h n b D zh nb nD => ?_,?_⟩
   · balance via [unpack z h n b D zh nb nD]
   intro n D nD
-  have hn := fn.input_mem_of_pairMember nD
-  let η : Env M 2 := ⟨Fin.cases n (fun _ => H),fun _ => n⟩
+  chaseₛ as hn : M.mem n ω
+  let η := envₛ[n, H]
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,h,⌜(.bound 3 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,h)⟫ }
@@ -84,23 +83,22 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
     rfl
   obtain_dep ⟨v,hv,vs⟩ := ZFC.uniformize_formula_l I zC φ η (X := c) (Y := U) (by
     intro q hq
-    obtain_dep ⟨h,ht,qh⟩ := hH.2.2 q hq
-    obtain_dep ⟨b,bu,nb⟩ := ((space h).mp ht).2.2 n hn
-    exact ⟨b,bu,(sat q b).mpr ⟨h,qh,nb⟩⟩)
+    chaseₛ [hH] at q as ⟨h,ht,qh⟩
+    chaseₛ [((space h).mp ht)] at n as ⟨b,bu,nb⟩
+    balance via [])
   have reg q b (qb : Rd_entry_d q b v) : M.mem b q := by
-    chaseₛ
+    balance via []
   obtain_dep ⟨d,gd,dc,b,_,constant⟩ := fillₛ ft_generic_normal_l via [Ct_carrier_d.refines_l I carrier]
   have dP := (generic.proper d gd).1
   obtain_dep ⟨_,Y,_,ud,stat⟩ := ((carrier d).mp dP).1
   have reads z (hz : M.mem z d) : ∃ q h, M.mem q c ∧ Sp_inter_d U z q ∧ Rd_entry_d q h H ∧ Rd_entry_d n b h := by
-    obtain_dep ⟨q,qc,cap,qb⟩ := constant z hz
-    balance via [(sat q b).mp (vs q b qb)]
-  obtain_dep ⟨z,hz⟩ := stat.2.2.1
+    balance [via] via [constant z hz]
+  obtainₛ z from stat.2.2.1
   obtain_dep ⟨q,h,qc,cap,qh,nb⟩ := reads z hz
-  obtain_dep ⟨bD,bK,_,_⟩ := unpack q h n b D qh nb nD
-  have bP := legal n D b nD bD
+  obtain_dep ⟨bD,bK,_,_⟩ := fillₛ unpack via []
+  haveₛ bP := legal via []
   obtain_dep ⟨_,X,_,ub,_⟩ := ((carrier b).mp bP).1
-  have xK := ft_support_rank_l I Z rankK bK ub
+  haveₛ xK := ft_support_rank_l via [Z]
   have xu : M.MemberSubset X U := fun x hx => cover x (v_transitive_l I rankK X xK x hx)
   have db : Ft_le_d d b := ⟨Y,X,ud,ub,fun x hx => (ft_le_read_l Z.1 ud uc dc).1 x (xu x hx),fun z hz => by
     obtain_dep ⟨q,h,qc,cap,qh,nb⟩ := reads z hz
@@ -140,8 +138,7 @@ private theoremₛ ct_value_tasks_l {ω V P R a b τ X t w} (O : Cond_order_d M 
   obtainₛ A, power := ⟪𝒫(P)⟫
   let ρ : Env M 6 := ⟨fun i => [P,R,a,b,τ,X].get i,fun _ => P⟩
   let φ : BinarySchema 6 := {
-    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
-      (ct_value_task_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) .newest)) }
+    code := closedₛ set! (y n P R a b τ X) ⟪∀ d, d ∈ y ↔ ⌜ct_value_task_m⌝ₚ(P, R, a, b, τ, X, n, d)⟫ }
   have sat n D : φ.denote ρ n D ↔ ∀ p, M.mem p D ↔ Ct_value_task_d P R a b τ X n p := by
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,ct_value_task_sat_l Z.1]
@@ -201,27 +198,26 @@ theoremₛ ct_named_rows_l {ω δ V P R X} (hw : M.IsOmega ω)
   let O := ct_order_l Z carrier order
   have wd := woodin
   obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := wd
-  obtain_dep ⟨b,bP,top⟩ := ct_top_l zC hw regular.isLimitOrdinal rank carrier order
+  obtain_dep ⟨b,bP,top⟩ := fillₛ ct_top_l via [regular.isLimitOrdinal]
   obtain_dep ⟨p,gp⟩ := generic.inhabited
-  have gb := generic.upward p b gp bP (top p (generic.proper p gp).1)
+  haveₛ gb := generic.upward via [top p (generic.proper p gp).1]
   obtain_dep ⟨k,checks,_,_⟩ := check_map_l O Z generic gb
   have eq : k = e := funext fun a => (gval_check_map_l O Z generic gb k checks a (e a)).mp (ground a)
   subst k
   obtain_dep ⟨τ,_,val⟩ := value_name_l y
-  obtain_dep ⟨a,t,w,ga,ct,cw,name⟩ := fn_name_of_value_l Z O generic gb e ground val fy
+  obtain_dep ⟨a,t,w,ga,ct,cw,name⟩ := fillₛ fn_name_of_value_l via [gb, fy]
   have aP := (generic.proper a ga).1
   have ab : Below_d M P R P a b := ⟨aP,(generic.proper a ga).2,top a aP⟩
-  obtain_dep ⟨A,F,hF,tasks⟩ := ct_value_tasks_l zC O carrier order name bP ab ct cw
+  obtain_dep ⟨A,F,hF,tasks⟩ := fillₛ ct_value_tasks_l via []
   obtain_dep ⟨c,U,H,T,gc,ca,uc,space,hH,chosen,coordinates⟩ := ct_capture_read_l zC hw woodin rank carrier order generic ga hF
     (fun n D nd => (tasks n D nd).1) (fun n D b nd hb => (((tasks n D nd).2 b).mp hb).1)
   obtain_dep ⟨i₀,_,iω⟩ := hw.1.1
-  obtain_dep ⟨v,hv,_⟩ := fy.2.1 (e i₀) ((image_member_l e ei ef).mpr iω)
+  chaseₛ [fy] at (e i₀) as ⟨v,hv,_⟩
   obtain_dep ⟨o,oX,_⟩ := (ef X v).mp hv
   obtainₛ B, bs := ⟪ω ⟶ X⟫ using I
   let φ : BinarySchema 7 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 9))
-      (.forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
-        (ct_row_value_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 2) (.bound 1) .newest))))) }
+    code := closedₛ set! (y x P u a b τ o c) ⟪∃ r, ⌜rd_entry0_m⌝ₚ(x, r, c) ∧ ∀ s t,
+      ⌜rd_entry0_m⌝ₚ(s, t, y) → ⌜ct_row_value_m⌝ₚ(P, u, a, b, τ, o, r, s, t)⟫ }
   let ρ : Env M 7 := ⟨fun j => [P,R,a,b,τ,o,H].get j,fun _ => o⟩
   have sat q f : φ.denote ρ q f ↔ ∃ h, Rd_entry_d q h H ∧ ∀ n x, Rd_entry_d n x f →
       ∃ d, Rd_entry_d n d h ∧ (Old_value_d M P R P b τ d n x ∨ (¬ Cmp_d M P R P d a) ∧ x = o) := by
@@ -230,26 +226,26 @@ theoremₛ ct_named_rows_l {ω δ V P R X} (hw : M.IsOmega ω)
     rfl
   obtain_dep ⟨g,fg,rows⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := c) (Y := B) (by
     intro q hq
-    obtain_dep ⟨h,ht,qh⟩ := hH.2.2 q hq
+    chaseₛ [hH] at q as ⟨h,ht,qh⟩
     let η : Env M 7 := ⟨fun j => [P,R,a,b,τ,o,h].get j,fun _ => o⟩
     let ψ : BinarySchema 7 := {
-      code := closedₛ ct_row_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+      code := closedₛ set! (x i P R a b τ o h) ⟪⌜ct_row_value_m⌝ₚ(P, R, a, b, τ, o, h, i, x)⟫ }
     have read n x : ψ.denote η n x ↔ ∃ d, Rd_entry_d n d h ∧
         (Old_value_d M P R P b τ d n x ∨ (¬ Cmp_d M P R P d a) ∧ x = o) := readₛ ct_row_value_sat_l Z.1 ..
     obtain_dep ⟨f,ff,entry⟩ := ZFC.uniformize_formula_l I zC ψ η (X := ω) (Y := X) (by
       intro n hn
-      obtain_dep ⟨d,_,nd⟩ := ((space h).mp ht).2.2 n hn
-      obtain_dep ⟨D,_,nD⟩ := hF.2.2 n hn
+      chaseₛ [((space h).mp ht)] at n as ⟨d,_,nd⟩
+      chaseₛ [hF] at n as ⟨D,_,nD⟩
       have dD := (chosen q h n d D qh nd nD).1
       rcases (((tasks n D nD).2 d).mp dD).2 with no | ⟨_,x,hx,old⟩
-      · exact ⟨o,oX,(read n o).mpr ⟨d,nd,Or.inr ⟨no,rfl⟩⟩⟩
-      · exact ⟨x,hx,(read n x).mpr ⟨d,nd,Or.inl old⟩⟩)
+      · balance via []
+      · balance via [])
     exact ⟨f,(bs f).mpr ff,(sat q f).mpr ⟨h,qh,fun n x nx => (read n x).mp (entry n x nx)⟩⟩)
   let r : Ft_rep_m I G := ⟨c,U,uc,g,fg.1,fg.2.1,gc⟩
   refine ⟨B,r,bs,fg,fun n x nx => ?_⟩
-  have zE := preserves_zf_l O Z generic
+  haveₛ zE := preserves_zf_l via [Z]
   have nω := (image_member_l e ei ef).mp ((fn0_function_l (ZF.modelsKP zE) fy).input_mem_of_pairMember nx)
-  obtain_dep ⟨D,_,nD⟩ := hF.2.2 n nω
+  chaseₛ [hF] at n as ⟨D,_,nD⟩
   obtain_dep ⟨d,p,gd,gp,dc,dp,pD,reads⟩ := coordinates n D nD
   obtain_dep ⟨q,gq,qp,qa⟩ := ft_generic_common_l order generic gp ga
   have qP := (generic.proper q gq).1
@@ -257,13 +253,13 @@ theoremₛ ct_named_rows_l {ω δ V P R X} (hw : M.IsOmega ω)
     (order q p).mpr ⟨qP,(generic.proper p gp).1,qp⟩⟩,(order q a).mpr ⟨qP,aP,qa⟩⟩
   refine ⟨d,gd,dc,fun z hz => ?_⟩
   obtain_dep ⟨q,h,qc,trace,qh,np⟩ := reads z hz
-  obtain_dep ⟨f,hf,qf⟩ := fg.2.2 q qc
+  chaseₛ [fg] at q as ⟨f,hf,qf⟩
   obtain_dep ⟨h',qh',line⟩ := (sat q f).mp (rows q f qf)
   have eq := hH.1.2 q h' h qh' qh
   subst h'
-  obtain_dep ⟨v,vX,nv⟩ := ((bs f).mp hf).2.2 n nω
+  chaseₛ [((bs f).mp hf)] at n as ⟨v,vX,nv⟩
   obtain_dep ⟨p',np',dec⟩ := line n v nv
-  have eq := ((space h).mp (hH.output_mem_of_pairMember qh)).1.2 n p' p np' np
+  have eq := ((space h).mp (by chaseₛ)).1.2 n p' p np' np
   subst p'
   obtain_dep ⟨s,cs,t',ct',forced⟩ := dec.resolve_right (fun bad => bad.1 compatible)
   have ent := (rel_force_truth_l O Z generic (checks n s cs) (checks v t' ct') val).mp ⟨p,gp,forced⟩
@@ -284,10 +280,10 @@ theoremₛ ct_named_function_l .. (hw woodin rank carrier)
   let ZE := preserves_zf_l O Z generic
   let N := ft_structure_l Z order generic
   let C := Ct_carrier_d.refines_l I carrier
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank C order generic)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   have points a (ga : G a) : ∃ t, M.mem t a := by
     balance via [C.valid a (generic.proper a ga).1]
-  obtain_dep ⟨B,r,space,fg,reads⟩ := ct_named_rows_l zC hw woodin rank carrier order generic e ei ef ground fy
+  obtain_dep ⟨B,r,space,fg,reads⟩ := fillₛ ct_named_rows_l via []
   let f := ft_class_l Z order generic r
   have transport {m : Nat} (φ : Formula 1 m) (closed : φ.FreeClosed) (ρ : Env N m)
       (s : Fin m → Ft_rep_m I G) (hosts : ∀ i, ρ.bound i = ft_class_l Z order generic (s i))
@@ -295,13 +291,13 @@ theoremₛ ct_named_function_l .. (hw woodin rank carrier)
       (truth : ∀ q, M.mem q a → ∃ w : Fin m → M.Domain, (∀ i, Ft_eval_d I (s i) q (w i)) ∧
         Formula.satisfies (⟨w,fun _ => ω⟩ : Env M m) φ) : Formula.satisfies ρ φ := by
     apply (source_core_sat_l φ ρ).mp
-    apply (ft_los_l zC hw rank C order generic _ (source_core_closed_l φ closed) s ρ hosts ω).mpr
+    apply (fillₛ ft_los_l via [source_core_closed_l φ closed, ω]).mpr
     exact ⟨a,ga,below,fun q hq => (truth q hq).imp fun w h => ⟨h.1,(source_core_sat_l φ _).mpr h.2⟩⟩
   refine ⟨f,fun u v iu iv => ?_⟩
   obtain_dep ⟨r₀,c₀,sz⟩ := ft_const_on_rep_l Z r.generic r.union ω
   obtain_dep ⟨r₁,c₁,sx⟩ := ft_const_on_rep_l Z r.generic r.union X
-  have ueq := (ft_image_eq_l Z order generic points iu (show Ft_image_d Z order generic ω _ from ⟨r₀,sz,rfl⟩)).mpr rfl
-  have veq := (ft_image_eq_l Z order generic points iv (show Ft_image_d Z order generic X _ from ⟨r₁,sx,rfl⟩)).mpr rfl
+  have ueq := (fillₛ ft_image_eq_l .. points iu (show Ft_image_d Z order generic ω _ from ⟨r₀,sz,rfl⟩)).mpr rfl
+  have veq := (fillₛ ft_image_eq_l .. points iv (show Ft_image_d Z order generic X _ from ⟨r₁,sx,rfl⟩)).mpr rfl
   let σ : Env N 3 := ⟨Fin.cases u (Fin.cases v (fun _ => f)),fun _ => f⟩
   have ff : Fn0_d u v f := by
     let φ := fn0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
@@ -309,12 +305,11 @@ theoremₛ ct_named_function_l .. (hw woodin rank carrier)
     have cover : Ft_cover_d Z r.condition s :=
       Fin.cases (c₀.symm ▸ ft_le_refl_l r.union) (Fin.cases (c₁.symm ▸ ft_le_refl_l r.union) (fun _ => ft_le_refl_l r.union))
     apply (fn0_sat_l ZN.1 σ (.bound 0) (.bound 1) (.bound 2)).mp
-    apply transport φ (fn0_m_freeClosed _ _ _ rfl rfl rfl) σ s (Fin.cases ueq (Fin.cases veq (fun _ => rfl))) r.generic cover
+    apply transport φ (fn0_m_freeClosed _ _ _ rfl rfl rfl) σ s (by rowₛ) r.generic cover
     intro q hq
-    obtain_dep ⟨h,hB,qh⟩ := fg.2.2 q hq
+    chaseₛ [fg] at q as ⟨h,hB,qh⟩
     let w : Fin 3 → M.Domain := Fin.cases ω (Fin.cases X (fun _ => h))
-    refine ⟨w,Fin.cases (sz.eval_l Z (cover 0) hq) (Fin.cases (sx.eval_l Z (cover 1) hq)
-      (fun _ => (r.eval_at_l I Z.1 hq).mpr qh)),?_⟩
+    refine ⟨w,(by rowₛ [sz.eval_l Z (cover 0) hq, sx.eval_l Z (cover 1) hq, (r.eval_at_l I Z.1 hq).mpr qh]),?_⟩
     balance [Iff.mpr, fn0_sat_l, Z.1, (fn0_of_function_l (ZF.modelsKP Z) ((space h).mp hB))]
   have one (n x : M.Domain) (p q : N.Domain) (ip : Ft_image_d Z order generic n p) (iq : Ft_image_d Z order generic x q)
       (edge : Rd_entry_d (e n) (e x) y) : Rd_entry_d (M := N) p q f := by
@@ -322,26 +317,26 @@ theoremₛ ct_named_function_l .. (hw woodin rank carrier)
     obtainₛ X₀, union := ⟪⋃a⟫
     obtain_dep ⟨r₀,c₀,s₀⟩ := ft_const_on_rep_l Z ga union n
     obtain_dep ⟨r₁,c₁,s₁⟩ := ft_const_on_rep_l Z ga union x
-    have ep := (ft_image_eq_l Z order generic points ip (show Ft_image_d Z order generic n _ from ⟨r₀,s₀,rfl⟩)).mpr rfl
-    have eq := (ft_image_eq_l Z order generic points iq (show Ft_image_d Z order generic x _ from ⟨r₁,s₁,rfl⟩)).mpr rfl
+    have ep := (fillₛ ft_image_eq_l .. points ip (show Ft_image_d Z order generic n _ from ⟨r₀,s₀,rfl⟩)).mpr rfl
+    have eq := (fillₛ ft_image_eq_l .. points iq (show Ft_image_d Z order generic x _ from ⟨r₁,s₁,rfl⟩)).mpr rfl
     let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
     let ρ : Env N 3 := ⟨Fin.cases p (Fin.cases q (fun _ => f)),fun _ => f⟩
     let s : Fin 3 → Ft_rep_m I G := Fin.cases r₀ (Fin.cases r₁ (fun _ => r))
     have cover : Ft_cover_d Z a s :=
       Fin.cases (c₀.symm ▸ ft_le_refl_l union) (Fin.cases (c₁.symm ▸ ft_le_refl_l union) (fun _ => ar))
     apply (rd_entry0_sat_l ZN.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    apply transport φ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) ρ s (Fin.cases ep (Fin.cases eq (fun _ => rfl))) ga cover
+    apply transport φ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) ρ s (by rowₛ [ep, eq]) ga cover
     intro z hz
     obtain_dep ⟨h,ev,nx⟩ := hit z hz
     let w : Fin 3 → M.Domain := Fin.cases n (Fin.cases x (fun _ => h))
-    exact ⟨w,Fin.cases (s₀.eval_l Z (cover 0) hz) (Fin.cases (s₁.eval_l Z (cover 1) hz) (fun _ => ev)),
+    exact ⟨w,(by rowₛ [s₀.eval_l Z (cover 0) hz, s₁.eval_l Z (cover 1) hz, ev]),
       (rd_entry0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr nx⟩
   refine ⟨ff,fun n x p q hn hx ip iq => ⟨fun edge => ?_,one n x p q ip iq⟩⟩
-  obtain_dep ⟨z,hz,nz⟩ := fy.2.1 (e n) ((image_member_l e ei ef).mpr hn)
+  chaseₛ [fy] at (e n) as ⟨z,hz,nz⟩
   obtain ⟨w,hw,rfl⟩ := (ef X z).mp hz
   obtain_dep ⟨t,it⟩ := ft_image_total_l Z order generic w
   have eq := (fn0_function_l (ZF.modelsKP ZN) ff).1.2 p t q (one n w p t ip it nz) edge
-  have eq' := (ft_image_eq_l Z order generic points it iq).mp eq
+  have eq' := (fillₛ ft_image_eq_l .. points it iq).mp eq
   exact eq' ▸ nz
 
 /-- 实际塔扩张的任意可数旧值列，若其值域在 Vδ 中，则整列的值已有同一个地面秩界。
@@ -351,16 +346,16 @@ theoremₛ ct_named_bounded_l .. (hw woodin rank carrier)
     {G} (generic e ei ef ground) (low : M.MemberSubset X V)
     {y} (fy) :
     ∃ κ K, M.mem κ δ ∧ V_d I κ K ∧ ∀ n x, Rd_entry_d (e n) (e x) y → M.mem x K := by
-  obtain_dep ⟨B,r,space,fg,reads⟩ := ct_named_rows_l zC hw woodin rank carrier order generic e ei ef ground fy
+  obtain_dep ⟨B,r,space,fg,reads⟩ := fillₛ ct_named_rows_l via []
   obtain_dep ⟨w,V',hw',wδ,reg,strong,_,_⟩ := woodin
   have eq := hw'.eq_l Z.1 hw
   subst w
   have cV := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1.1
   obtain_dep ⟨β,K,hβ,rK,sub⟩ := (ZF.v_unfold_l I Z rank r.condition).mp cV
-  obtain_dep ⟨μ, hμ, f, fi⟩ := ZFC.inaccessible_level_small_l I zC hw wδ reg strong hβ rK
-  obtainₛ g, gi := ⟪r.condition ↪ K⟫ using I via sub
+  obtain_dep ⟨μ, hμ, f, fi⟩ := fillₛ ZFC.inaccessible_level_small_l via []
+  obtainₛ g, gi := ⟪r.condition ↪ K⟫ using I
   obtain_dep ⟨ν, hν, inf, ⟨k,ki⟩, wν⟩ := ZF.common_cardinal_l I Z reg.1.1 wδ hμ wδ
-  obtainₛ l, li := ⟪k ∘ f⟫ via fi, ki
+  obtainₛ l, li := ⟪k ∘ f⟫
   have sizeC := ZF.exists_compositionInjection Z I gi li
   obtainₛ A, prod := ⟪r.condition × ω⟫ using I
   have sizeA := ZF.infinite_product_l I Z hw inf sizeC wν prod
@@ -375,8 +370,8 @@ theoremₛ ct_named_bounded_l .. (hw woodin rank carrier)
   obtain_dep ⟨F,fF,read⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := A) (Y := V) (by
     intro p hp
     obtain_dep ⟨z,hz,n,hn,code⟩ := (prod p).mp hp
-    obtain_dep ⟨h,hB,zh⟩ := fg.2.2 z hz
-    obtain_dep ⟨x,hX,nx⟩ := ((space h).mp hB).2.2 n hn
+    chaseₛ [fg] at z as ⟨h,hB,zh⟩
+    chaseₛ [((space h).mp hB)] at n as ⟨x,hX,nx⟩
     exact ⟨x,low x hX,(sat p x).mpr ⟨z,n,h,code,zh,nx⟩⟩)
   obtain_dep ⟨κ,L,hκ,rL,bound⟩ := ZF.v_small_range_l Z reg hν sizeA rank fF
   refine ⟨κ,L,hκ,rL,fun n x nx => ?_⟩
@@ -384,17 +379,17 @@ theoremₛ ct_named_bounded_l .. (hw woodin rank carrier)
   have hn := (image_member_l e ei ef).mp ((fn0_function_l (ZF.modelsKP ZE) fy).input_mem_of_pairMember nx)
   obtain_dep ⟨d,gd,dr,hit⟩ := reads n x nx
   obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier d).mp (generic.proper d gd).1).1
-  obtain_dep ⟨q,hq⟩ := stat.2.2.1
+  obtainₛ q from stat.2.2.1
   obtain_dep ⟨h,⟨z,_,zh⟩,nx₀⟩ := hit q hq
   have hz := fg.input_mem_of_pairMember zh
   obtain_dep ⟨p,code⟩ := (I).total z n
-  obtain_dep ⟨v,vL,pv⟩ := bound.2.2 p ((prod p).mpr ⟨z,hz,n,hn,code⟩)
+  chaseₛ [bound, ((prod p).mpr ⟨z,hz,n,hn,code⟩)] at p as ⟨v,vL,pv⟩
   obtain_dep ⟨z',n',h',code',zh',nv⟩ := (sat p v).mp (read p v pv)
   obtain_dep ⟨ez,en⟩ := kpair_injective_l M code' code
   subst z' n'
   have eq := fg.1.2 z h' h zh' zh
   subst h'
-  exact ((space h).mp (fg.output_mem_of_pairMember zh)).1.2 n v x nv nx₀ ▸ vL
+  exact ((space h).mp (by chaseₛ)).1.2 n v x nv nx₀ ▸ vL
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_SingleTowerNames

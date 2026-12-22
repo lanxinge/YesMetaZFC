@@ -23,7 +23,7 @@ theoremₛ sq_initial_l (bw : M.mem b ω) (ff : M.IsSetFunctionFromTo I f ω X)
     exact ⟨A,read⟩
   · intro z zero
     obtain_dep ⟨p,py⟩ := ne
-    obtainₛ g,fg,_eq := ⟪ω ↦ p ∈ Y⟫ using I via py
+    obtainₛ g,fg,_eq := ⟪ω ↦ p ∈ Y⟫ using I
     exact ⟨g,(space g).mpr fg,fun j jz => (zero j jz).elim⟩
   · rintro i iw ⟨g,gd,match'⟩ t step
     obtain_dep ⟨x,xx,ix⟩ := ff.2.2 i iw
@@ -39,7 +39,7 @@ theoremₛ sq_initial_l (bw : M.mem b ω) (ff : M.IsSetFunctionFromTo I f ω X)
       obtain rfl := fu.1.2 _ _ _ ((upd.2 _ _).mpr (.inl ⟨rfl,rfl⟩)) jq
       exact px
 
-theoremₛ sq_parameters_l (bw : M.mem b ω) (gd : M.mem g D)
+theoremₛ sq_parameters_l (bw) (gd : M.mem g D)
     {l} (p : Fin l → M.Domain) (py : ∀ i, M.mem (p i) Y) :
     ∃ s h, M.mem s ω ∧ M.MemberSubset b s ∧ M.mem h D ∧ Senv_agree_d I b g h ∧
       ∃ v : Fin l → M.Domain, ∀ i, M.mem (v i) s ∧ ¬ M.mem (v i) b ∧ M.PairMember I (v i) (p i) h := by

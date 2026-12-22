@@ -14,12 +14,12 @@ variable {a b p q r s t u v w x y z i j m n α β γ δ η κ ξ ρ σ τ ν : M
 variable {C E L N d f g h l : M.Domain}
 variable {e e' x' y' f' g' u' v' p' q' t' r' : M.Domain}
 
-theoremₛ pr_s1_conj_l {d} {φ ψ : Formula 1 d}
+theoremₛ pr_s1_conj_l {d} {φ ψ}
     (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) (hg : Pr_sigma1_d ψ) (cg : ψ.FreeClosed) :
     ∃ δ : Formula 1 d, Pr_sigma1_d δ ∧ δ.FreeClosed ∧
       ∀ {N : Structure.{u}} (η : Env N d), Formula.satisfies η δ ↔ Formula.satisfies η φ ∧ Formula.satisfies η ψ := by
   induction hf with
-  | bounded h => exact pr_s1_guard_l h cf hg cg
+  | bounded h => balance [pr_s1_guard_l]
   | @existsE d φ h ih =>
     obtain ⟨a,ha,ca,read⟩ := ih (ψ := ψ.weaken) cf (hg.bind_l (fun i => .bound i.succ))
       ((Definitional.Formula.freeClosed_weaken ψ).mpr cg)
@@ -28,8 +28,7 @@ theoremₛ pr_s1_conj_l {d} {φ ψ : Formula 1 d}
     have row x : Formula.satisfies (η.push x) a ↔ Formula.satisfies (η.push x) φ ∧ Formula.satisfies η ψ := by
       rw [read,Definitional.Formula.weaken,Formula.satisfies_rename]
       rfl
-    exact ⟨fun ⟨x,v⟩ => ⟨⟨x,((row x).mp v).1⟩,((row x).mp v).2⟩,
-      fun ⟨⟨x,v⟩,g⟩ => ⟨x,(row x).mpr ⟨v,g⟩⟩⟩
+    balance via []
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -48,12 +47,11 @@ theoremₛ rnm_value_formula_l :
   let a : Formula 1 12 := .conj (num0_m 0 (.bound 0)) (kpair0_m (.bound 9) (.bound 0) (.bound 10))
   let b : Formula 1 12 := .conj (num0_m 1 (.bound 0)) (.conj (kpair0_m (.bound 9) (.bound 0) (.bound 1))
     (rd_triple0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
-  let v : Formula 1 12 := pr_swc_m (.bound 10) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-    (.bound 11) (.bound 2) (.bound 3) (.bound 4)
+  let v := set! (_ _ z u v w a b c _ e f) ⟪⌜pr_swc_m⌝ₚ(e, w, a, b, c, f, z, u, v)⟫
   have da : a.IsDelta0 := .conj (num0_delta_l ..) (kpair0_delta_l ..)
   have db : b.IsDelta0 := .conj (num0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_triple0_delta_l ..))
-  have ca : a.FreeClosed := by constructor <;> simp -implicitDefEqProofs
-  have cb : b.FreeClosed := by refine ⟨?_,?_,?_⟩ <;> simp -implicitDefEqProofs
+  have ca : a.FreeClosed := by constructor <;> closedₛ
+  have cb : b.FreeClosed := by refine ⟨?_,?_,?_⟩ <;> closedₛ
   have cv : v.FreeClosed := by balance [pr_swc_m_freeClosed, Eq.refl]
   let ψ := (pr_base_m a).disj ((pr_base_m b).conj v)
   have dψ : Pr_delta_d ψ := .disj (.pure da) (.conj (.pure db) (pr_swc_delta_l ..))

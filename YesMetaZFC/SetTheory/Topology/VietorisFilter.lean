@@ -51,13 +51,13 @@ theoremₛ vt_filter_lim_iff_l (Z) {ω X τ H σ p C P F} (hω)
   · intro h
     constructor
     · intro O ho hFO
-      obtainₛ e, he := ⟪∅[M]⟫
+      letₛ e := ⟪∅[M]⟫
       obtain ⟨U, hu, hU⟩ := vt_basic_l I Z (H := H) ho (ZF.finite_empty_l I Z hω he) (fun x hx => (he x hx).elim)
       obtain ⟨D, hd, h⟩ := h U ((hσ U).mpr hu) ((hU F).mpr ⟨hF, hFO, fun x hx => (he x hx).elim⟩)
       exact ⟨D, hd, fun i hi => (h i hi).imp (fun B h => ⟨h.2, ((hU B).mp h.1).2.1⟩)⟩
     · intro V hv hFV
-      obtainₛ G, hG := ⟪{V}⟫
-      obtainₛ o, ho := ⟪∅[M]⟫
+      letₛ G := ⟪{V}⟫
+      letₛ o := ⟪∅[M]⟫
       have hg := ZF.finite_insert_l I Z hω (ZF.finite_empty_l I Z hω ho) (fun x =>
         (hG x).trans ⟨Or.inr, fun h => h.elim (fun h => (ho x h).elim) id⟩)
       obtain ⟨U, hu, hU⟩ := vt_basic_l I Z (H := H) hτ.2.1 hg (fun x hx => ((hG x).mp hx).symm ▸ hv)
@@ -73,6 +73,6 @@ theoremₛ vt_filter_lim_iff_l (Z) {ω X τ H σ p C P F} (hω)
     obtain ⟨A, hiA, hAO⟩ := hD i (hdB i hi)
     refine ⟨A, h A (hCH i A hiA) ⟨hAO, fun V hv => ?_⟩, hiA⟩
     obtain ⟨A', hiA', hx⟩ := hE i (heB i hi) V hv
-    exact hC.1.2 i A' A hiA' hiA ▸ hx
+    balance [hC.1.2]
 
 end YesMetaZFC.SetTheory.Topology

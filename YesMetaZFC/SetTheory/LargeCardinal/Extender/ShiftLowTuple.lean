@@ -41,16 +41,16 @@ theoremₛ Eg_trace_d.tuple_l (hw : M.IsOmega ω) (src : Eg_source_d ω d V)
   obtain_dep ⟨U,au,pu⟩ := (trace n nw a ha P pv).mpr ⟨fun u up => (eq u up).symm ▸ hb.1,Q,pq,aq⟩
   exact ⟨a,ha,n,a,U,P,nw,ha,au,pu,fun _ _ u cu up => eq u up ▸ cu⟩
 
-theoremₛ Ew_motion_d.projection_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
+theoremₛ Ew_motion_d.projection_l (hw) (src : Eg_source_d ω d X)
     (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π)
     (inj : Co_inj0_d ζ ζ s) (fixed : ∀ i, M.mem i ζ → Rd_entry_d i i s)
     (raw : Ew_raw_d ω d ζ X F G R) (motion : Ew_motion_d ζ ζ d' π s G G' L)
-    (nw : M.mem n ω) (ha : Co_inj0_d n ζ a) :
+    (nw) (ha : Co_inj0_d n ζ a) :
     ∃ p q, Rd_entry_d p q L ∧ ∀ e t, Cp0_d n ζ d' a e t → Ew_value_d d' ζ q e t := by
   have same : Cp0_d n ζ ζ a s a := by
     refine ⟨ha.1,fun i ni => ?_⟩
-    chaseₛ [ha.1.2]
+    balance via [ha.1.2]
   obtain_dep ⟨p,q,pq,_,read⟩ := motion.projections_l Z hw src map dd (fun _ h => h) inj raw nw ha same
-  exact ⟨p,q,pq,read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

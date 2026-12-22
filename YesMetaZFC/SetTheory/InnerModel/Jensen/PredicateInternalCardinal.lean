@@ -46,13 +46,13 @@ theoremₛ Ra_card_d.limit_l : M.IsLimitOrdinal θ := by
     have wa : M.MemberSubset ω a := ((step ω).mp wt).elim (oa.transitive ω)
       (fun eq => Z.1.eq_of_same_members ω a eq ▸ fun _ h => h)
     let φ : Delta0BinarySchema 2 := {
-      code := closedₛ ra_make_room_m (.bound 2) (.bound 3) .newest (.bound 1)
+      code := closedₛ set! (x y ω a) ⟪⌜ra_make_room_m⌝ₚ(ω, a, x, y)⟫
       delta0 := deltaₛ .disj (.conj (.atom ..) (num0_delta_l ..))
         (.disj (.conj (.mem ..) (KP.succ0_delta_l ..)) (.conj (.neg (.mem ..))
           (.conj (.neg (.atom ..)) (.atom ..)))) }
-    let e : Env M 2 := ⟨Fin.cases ω (fun _ => a),fun _ => a⟩
+    let e := envₛ[ω, a]
     have sat y x : φ.toBinarySchema.denote e y x ↔ Ra_make_room_d ω a x y := readₛ ra_make_room_sat_l Z.1 ..
-    obtain_dep ⟨f,fu,fn,read⟩ := ja_uniform_l Z oc lu card.1 au φ e (Fin.cases wu (fun _ => au)) (by
+    obtain_dep ⟨f,fu,fn,read⟩ := ja_uniform_l Z oc lu card.1 au φ e (by rowₛ) (by
       intro x xt
       by_cases eq : x = a
       · obtain_dep ⟨z,zero,zw⟩ := hw.1.1
@@ -73,7 +73,7 @@ theoremₛ Ra_card_d.limit_l : M.IsLimitOrdinal θ := by
       hw.empty_mem_l Z.1 h
     rcases (sat z x).mp (read x z xz) with ⟨ex,ez⟩ | ⟨xw,xs⟩ | ⟨nx,_,ex⟩ <;>
       rcases (sat z y).mp (read y z yz) with ⟨ey,ez'⟩ | ⟨yw,ys⟩ | ⟨ny,_,ey⟩
-    · exact ex.trans ey.symm
+    · balance [ex.trans]
     · exact (ez _ ys.predecessor_mem).elim
     · exact (ny (ey.symm ▸ zero ez)).elim
     · exact (ez' _ xs.predecessor_mem).elim
@@ -81,13 +81,13 @@ theoremₛ Ra_card_d.limit_l : M.IsLimitOrdinal θ := by
     · exact (ny (ey.symm ▸ nat xw xs)).elim
     · exact (nx (ex.symm ▸ zero ez')).elim
     · exact (nx (ex.symm ▸ nat yw ys)).elim
-    · exact ex.trans ey.symm
+    · balance [ex.trans]
   · exact lim
 
 /-- 如果宏指标为后继，实际高度就形如 μ+ω。把两条自然数列交错即可压回 μ。 -/
 theoremₛ Ra_card_d.level_l :
     ∃ a X, M.mem a c ∧ M.IsLimitOrdinal a ∧ Ja_value_d A a X ∧ Ra_height_d θ X := by
-  have lim := card.limit_l Z hw oc lu wt
+  haveₛ lim := card.limit_l via []
   obtain_dep ⟨a,X,ac,_,lx,ht⟩ := ja_en_prefix_layer_l Z hw oc lu lim card.1
   have oa := oc.mem ac
   refine ⟨a,X,ac,?_,lx,ht⟩
@@ -104,11 +104,11 @@ theoremₛ Ra_card_d.level_l :
       obtain_dep ⟨e,empty,ew⟩ := hw.1.1
       have rt : M.mem r θ := (ZF.ordinalAddition_mem_iff Z I (hw.isOrdinal k) add).mpr
         (.inr ⟨e,ew,(ZF.ordinalAddition_zero_iff Z I empty).mpr rfl⟩)
-      obtain_dep ⟨f,fu,inj⟩ := ja_tail_into_l Z hw oc lu lr card.1 add
+      obtain_dep ⟨f,fu,inj⟩ := fillₛ ja_tail_into_l via [card.1]
       exact (card.2.2 r rt ⟨f,fu,(co_inj0_iff_l k).mpr inj⟩).elim
     · have empty := (ZF.ordinalMultiplication_zero_iff Z I (hw.isOrdinal k)
         (fun i ib => ne ⟨i,ib⟩)).mp prod
-      have eq := ZF.ordinalAddition_empty_left Z I empty _ (hw.isOrdinal k) _ add
+      haveₛ eq := ZF.ordinalAddition_empty_left via [hw.isOrdinal k]
       exact (KP.mem_irrefl_d k ω (eq ▸ wt)).elim
   · exact la
 
@@ -131,8 +131,8 @@ omit wt in
 /-- 可接受结构中，内部基数以下的旧集合不再增加子集。 -/
 theoremₛ Ra_card_d.subset_l (dx : M.mem D X) (eu : M.mem E U) (ed : M.MemberSubset E D) :
     M.mem E X := by
-  obtain_dep ⟨T,r,g,_,tr,dt,rt,gx,code⟩ := ja_earlier_number_l Z hw la lx ht dx
-  have cut := card.agree_l Z oc lu ac lx ht acc rt
+  obtain_dep ⟨T,r,g,_,tr,dt,rt,gx,code⟩ := fillₛ ja_earlier_number_l via []
+  haveₛ cut := card.agree_l via []
   exact cut.subset_l Z la.1 lx ((ht r).mp rt).1 gx code eu (fun y h => tr D dt y (ed y h))
 
 omit wt in

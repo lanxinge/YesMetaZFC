@@ -12,11 +12,11 @@ namespace Audit
 universe u v
 namespace Term
 /-- 把旧核项嵌入新核。 -/
-noncomputable def embed {depth : Nat} : Pure.Term depth → Definitional.Term depth
+noncomputable defₛ embed {depth} : Pure.Term depth → Definitional.Term depth
   | .bound entry => .bound entry
   | .free id => .free id
 /-- 把新核项翻译到旧核。 -/
-noncomputable def expand {depth : Nat} : Definitional.Term depth → Pure.Term depth
+noncomputable defₛ expand {depth} : Definitional.Term depth → Pure.Term depth
   | .bound entry => .bound entry
   | .free id => .free id
 @[simp] theoremₛ expand_embed {depth} (term : Pure.Term depth) :
@@ -46,7 +46,7 @@ noncomputable def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
   | .forallE body => .forallE (embed body)
   | .existsE body => .existsE (embed body)
 /-- 将定义原子递归消去到旧纯隶属核。 -/
-noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) :
+noncomputable defₛ expand {σ : AtomSignature.{u}} (definitions : Definitions σ) :
     {availableStage depth : Nat} →
       Definitional.Formula σ .named availableStage depth →
         Pure.Formula depth
@@ -70,7 +70,7 @@ noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ)
 termination_by availableStage _depth formula =>
   (availableStage, sizeOf formula)
 /-- 纯核公式嵌入后再展开，严格回到原公式。 -/
-@[simp] theoremₛ expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) {availableStage depth : Nat} (formula : Pure.Formula depth) :
+@[simp] theoremₛ expand_embed .. (definitions) {availableStage depth} (formula : Pure.Formula depth) :
     expand definitions (embed (availableStage := availableStage) formula) =
       formula := by
   induction formula <;>
@@ -153,7 +153,7 @@ termination_by availableStage _depth formula _hClosed =>
 end Formula
 namespace Sentence
 /-- 把旧核句子嵌入新核。 -/
-noncomputable def embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
+noncomputable defₛ embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
     Definitional.Sentence σ where
   formula :=
     Formula.embed (σ := σ) (availableStage := σ.maxStage)
@@ -161,27 +161,27 @@ noncomputable def embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
   freeClosed :=
     Formula.freeClosed_embed sentence.formula sentence.freeClosed
 /-- 把新核句子完全展开到旧纯隶属核。 -/
-noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Definitional.Sentence σ) : Pure.Sentence where
+noncomputable defₛ expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Definitional.Sentence σ) : Pure.Sentence where
   formula := Formula.expand definitions sentence.formula
   freeClosed :=
     Formula.expand_freeClosed definitions sentence.formula
       sentence.freeClosed
 /-- 旧核句子嵌入后再展开，严格回到原句子。 -/
-@[simp] theoremₛ expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Pure.Sentence) :
+@[simp] theoremₛ expand_embed {σ} (definitions sentence) :
     expand definitions (embed (σ := σ) sentence) = sentence := by
   cases sentence
   simp [expand, embed]
 end Sentence
 namespace Theory
 /-- 新核理论完全展开后在旧核中的像。 -/
-noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Definitional.Theory σ) : Pure.Theory :=
+noncomputable defₛ expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Definitional.Theory σ) : Pure.Theory :=
   fun candidate =>
     ∃ sentence, theory sentence ∧ Sentence.expand definitions sentence = candidate
 /-- 旧核理论沿完全展开逆像提升到新核。 -/
-noncomputable def lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) : Definitional.Theory σ :=
+noncomputable defₛ lift .. (definitions) (theory : Pure.Theory) : Definitional.Theory σ :=
   fun sentence => theory (Sentence.expand definitions sentence)
 /-- 提升旧核理论后再展开，严格回到原理论。 -/
-theoremₛ expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) :
+theoremₛ expand_lift {σ} (definitions theory) :
     expand definitions (lift definitions theory) = theory := by
   funext candidate
   apply propext
@@ -225,7 +225,7 @@ theoremₛ satisfies_expand {σ} (kernel : Kernel.{u, v} σ)
         substitute_arguments]
       simp only [Definitional.Semantics.satisfies]
       have hAtom :=
-        kernel.atom_iff symbol hExtensional (arguments.eval env) env.free
+        (fillₛ kernel.atom_iff via [arguments.eval env, env.free])
       balance [hAtom.trans, satisfies_expand, kernel.definitions.body]
   | _, _, env, .neg formula => by
       simpa [Definitional.Semantics.satisfies, Formula.expand,

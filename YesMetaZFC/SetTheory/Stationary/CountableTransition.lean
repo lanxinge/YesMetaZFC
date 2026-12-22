@@ -18,12 +18,12 @@ variable {Q₀ Q₁ Q₂ P R₀ R₁ R₂ S : M.Domain} {G : M.Domain → Prop}
   (upper : ∀ a b, Entry_d M a b S ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (high : Generic_d M P S P G)
 
-noncomputable def ct_transition_rep_l (sub : M.MemberSubset Q₀ Q₁)
+noncomputable defₛ ct_transition_rep_l (sub : M.MemberSubset Q₀ Q₁)
     (r : Ft_rep_m I (fun a => M.mem a Q₀ ∧ G a)) : Ft_rep_m I (fun a => M.mem a Q₁ ∧ G a) :=
   ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨sub _ r.generic.1,r.generic.2⟩⟩
 
 /-- 两座低塔的转移保持原条件、支撑和函数图。 -/
-noncomputable def ct_transition_l (sub : M.MemberSubset Q₀ Q₁) :
+noncomputable defₛ ct_transition_l (sub) :
     Ft_raw_m hZF order₀ low₀ → Ft_raw_m hZF order₁ low₁ :=
   Quotient.lift (fun r => ft_class_l hZF order₁ low₁ (ct_transition_rep_l hZF sub r)) (by
     intro r s h
@@ -31,8 +31,7 @@ noncomputable def ct_transition_l (sub : M.MemberSubset Q₀ Q₁) :
     obtain_dep ⟨a,ha,ar,as,eq⟩ := h
     exact (ft_class_eq_l hZF order₁ low₁ ..).mpr ⟨a,⟨sub a ha.1,ha.2⟩,ar,as,eq⟩)
 
-theoremₛ ct_transition_class_l (sub : M.MemberSubset Q₀ Q₁)
-    (r : Ft_rep_m I (fun a => M.mem a Q₀ ∧ G a)) :
+theoremₛ ct_transition_class_l (sub r) :
     ct_transition_l hZF order₀ low₀ order₁ low₁ sub (ft_class_l hZF order₀ low₀ r) =
       ft_class_l hZF order₁ low₁ (ct_transition_rep_l hZF sub r) := rfl
 
@@ -65,8 +64,8 @@ theoremₛ ct_transition_injective_l (sub) :
     Function.Injective (ct_transition_l hZF order₀ low₀ order₁ low₁ sub) := by
   intro q p eq
   refine_balance [ct_factor_injective_l hZF order₀]
-  rw [← ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub q,
-    ← ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub p,eq]
+  rw [← (fillₛ ct_transition_comm_l via [q]),
+    ← (fillₛ ct_transition_comm_l via [p]),eq]
 
 variable {ε U : M.Domain}
   (rank₁ : V_d (kp_pair_l (ZF.modelsKP hZF)) ε U)
@@ -77,8 +76,8 @@ theoremₛ ct_transition_member_l (sub) (q p : Ft_raw_m hZF order₀ low₀) :
     ft_member_d hZF order₁ low₁ (ct_transition_l hZF order₀ low₀ order₁ low₁ sub q)
       (ct_transition_l hZF order₀ low₀ order₁ low₁ sub p) ↔ ft_member_d hZF order₀ low₀ q p := by
   rw [← ct_factor_member_l hZF order₁ low₁ upper high hω rank₁ carrier₁ full,
-    ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub q,
-    ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub p]
+    (fillₛ ct_transition_comm_l via [q]),
+    (fillₛ ct_transition_comm_l via [p])]
   balance [ct_factor_member_l]
 
 end YesMetaZFC.SetTheory.Stationary
@@ -119,10 +118,10 @@ theoremₛ ct_transition_elementary_l (sub : M.MemberSubset Q₀ Q₁) {n}
   let θ : Env (N) n := ⟨fun i => k (η.bound i),fun i => k (η.free i)⟩
   have map i : θ.bound i = ct_factor_l Z order₀ low₀ upper high (ρ.bound i) := by
     exact (congrArg k (values i)).trans
-      (ct_transition_comm_l Z order₀ low₀ order₁ low₁ upper high sub (ρ.bound i))
+      (fillₛ ct_transition_comm_l .. order₁ low₁ upper high sub (ρ.bound i))
   exact (ct_factor_elementary_l hZFC hω rank₁ rank carrier₁ full order₁ low₁ upper high
     φ closed η θ (fun _ => rfl)).symm.trans
-      (ct_factor_elementary_l hZFC hω rank₀ rank carrier₀ full order₀ low₀ upper high φ closed ρ θ map)
+      (fillₛ ct_factor_elementary_l via [map])
 
 theoremₛ ct_transition_project_elementary_l (sub) ..
     (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ η values) :

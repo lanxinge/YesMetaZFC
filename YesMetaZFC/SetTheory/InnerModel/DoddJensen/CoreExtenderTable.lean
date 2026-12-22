@@ -44,7 +44,7 @@ private theoremₛ Dj_less_table_d.read_l (tab : Dj_less_table_d κ α f g R)
   refine (tab.2 i ik l lk).trans ⟨?_,?_⟩
   · balance via []
   · rintro ⟨x,y,ix,ly,xy⟩
-    exact ⟨x,(fn.bound_l ix).2,y,(gn.bound_l ly).2,ix,ly,xy⟩
+    chaseₛ
 
 variable (hw : M.IsOmega ω) (m : Lr_map_d k ω B j [])
 include hw m
@@ -56,12 +56,11 @@ private theoremₛ dj_table_image_l (kn : Rd_entry_d κ ν j) (ab : Rd_entry_d �
   have cl := rt_rd_closed_l m.trans m.ne_l l k
   obtain_dep ⟨Q,qb,sq⟩ := ja_prod_l k cl (m.src_l kn) (m.src_l kn)
   let φ : Delta0UnarySchema 4 := {
-    code := closedₛ dj_less_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    code := closedₛ set! (p κ α f g) ⟪⌜dj_less_pair_m⌝ₚ(κ, α, f, g, p)⟫
     delta0 := deltaₛ dj_less_pair_delta_l .. }
   let ρ : Env M 4 := ⟨Fin.cases κ (Fin.cases α (Fin.cases f (fun _ => g))),fun _ => κ⟩
   have sat p : φ.denote ρ p ↔ Dj_less_pair_d κ α f g p := readₛ dj_less_pair_sat_l Z.1 ..
-  obtain_dep ⟨R,rb,cut⟩ := rt_delta_sep_l m.trans m.ne_l l φ ρ
-    (Fin.cases (m.src_l kn) (Fin.cases (m.src_l ab) (Fin.cases (m.src_l ff) (fun _ => m.src_l gg)))) qb
+  obtain_dep ⟨R,rb,cut⟩ := rt_delta_sep_l m.trans m.ne_l l φ ρ (by rowₛ) qb
   have table : Dj_less_table_d κ α f g R := by
     refine ⟨fun p pr => (sq p).mp ((cut p).mp pr).1,fun i ik u uk => ⟨?_,?_⟩⟩
     · rintro ⟨p,pair,pr⟩
@@ -77,8 +76,8 @@ private theoremₛ dj_table_image_l (kn : Rd_entry_d κ ν j) (ab : Rd_entry_d �
     ⟨Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (fun _ => t)))),fun _ => a⟩
   have read a b c d t : Formula.satisfies (σ a b c d t) ψ ↔ Dj_less_table_d a b c d t :=
     dj_less_table_sat_l Z.1 ..
-  have eq := m.delta_l Z hw ψ (by simp -implicitDefEqProofs [ψ]) (dj_less_table_delta_l ..)
-    (σ κ α f g R) (σ ν β F G S) (Fin.cases kn (Fin.cases ab (Fin.cases ff (Fin.cases gg (fun _ => rs)))))
+  have eq := m.delta_l Z hw ψ (by closedₛ) (dj_less_table_delta_l ..)
+    (σ κ α f g R) (σ ν β F G S) (by rowₛ)
   exact ⟨R,S,rs,table,(read ν β F G S).mp (eq.mp ((read κ α f g R).mpr table))⟩
 
 /-- κ 和 ν 处的两张图在坍塌对应的二元关系上给出同一个像。 -/

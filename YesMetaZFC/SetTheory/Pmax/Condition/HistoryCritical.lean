@@ -51,7 +51,7 @@ theoremₛ co_critical_trace_l {ω α T Q G z c X R κ}
   case total =>
     intro i iα
     obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero i iα)
-    chaseₛ [diag]
+    balance via [diag]
   case unique =>
     chaseₛ [diag]
   exact ⟨F,⟨diag.order.ordinal,fn.1,fn.2.1⟩,read⟩
@@ -71,17 +71,17 @@ theoremₛ co_critical_increasing_l {ω α T Q G z c X R κ F}
   have ord i a (ia : Rd_entry_d i a F) : M.IsOrdinal a := by
     obtain_dep ⟨iα,p,zp,κa⟩ := (read i a).mp ia
     obtain_dep ⟨e,U,L,ie,ut,si⟩ := stage i iα
-    exact (diag.elementary z i p c X R e U L zp zc ie src.1 si.1).ordinal_l Z hw tr ut src si κa oκ
+    exact (fillₛ diag.elementary via [src.1, si.1]).ordinal_l Z hw tr ut src si κa oκ
   have edge i j f a b (ij : It_map_d G i j f) (ia : Rd_entry_d i a F) (jb : Rd_entry_d j b F) :
       Rd_entry_d a b f ∧ M.MemberSubset a b := by
     obtain_dep ⟨iα,p,zp,κa⟩ := (read i a).mp ia
     obtain_dep ⟨jα,q,zq,κb⟩ := (read j b).mp jb
     obtain_dep ⟨e,U,L,ie,ut,si⟩ := stage i iα
     obtain_dep ⟨d,V,S,jd,vt,sj⟩ := stage j jα
-    have jm := diag.elementary z i p c X R e U L zp zc ie src.1 si.1
-    have tail := diag.elementary i j f e U L d V S ij ie jd si.1 sj.1
-    have ab : Rd_entry_d a b f := by chaseₛ [diag]
-    exact ⟨ab,tail.ordinal_le_l Z hw ut vt si sj ab (ord i a ia)⟩
+    haveₛ jm := diag.elementary via [src.1, si.1]
+    haveₛ tail := diag.elementary via [si.1, sj.1]
+    chaseₛ [diag] as ab : Rd_entry_d a b f
+    exact ⟨ab,(fillₛ tail.ordinal_le_l via [ord i a ia])⟩
   refine ⟨⟨seq,fun i _ a ia => ord i a ia⟩,?_⟩
   intro i iα j jα ij a b ia jb
   obtain_dep ⟨k,ok,sk⟩ := KP.ordinal_successor_l kp (oα.mem iα)
@@ -95,10 +95,10 @@ theoremₛ co_critical_increasing_l {ω α T Q G z c X R κ F}
   have kα := le.elim (fun eq => eq.symm ▸ jα) (oα.transitive j jα k)
   obtain_dep ⟨d,kd⟩ := (seq.2.2 k).mp kα
   obtain_dep ⟨f,if'⟩ := diag.map_l Z (linear i k kα sk.predecessor_mem)
-  have ad := jump i k f a d sk if' ia kd (edge i k f a d if' ia kd).1
+  haveₛ ad := jump .. sk if' ia kd (edge i k f a d if' ia kd).1
   rcases le with eq | kj
-  · chaseₛ
-  · chaseₛ [diag.map_l]
+  · balance via []
+  · balance via [diag.map_l]
 
 /-- 在一个实际传递极限中，旧临界点以下的固定性沿全部极限腿保持。
     任一低于末临界点的元素经满覆盖回到某一行，因此极限没有额外前驱。 -/
@@ -129,23 +129,23 @@ theoremₛ co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r}
     obtain_dep ⟨j,jα,kj,ij⟩ := later
     obtain_dep ⟨g,ig⟩ := diag.map_l Z ij
     obtain_dep ⟨e',V,W,je,vt,sj⟩ := stage j jα
-    have emb := diag.elementary i j g e U L e' V W ig ie je si.1 sj.1
+    haveₛ emb := diag.elementary via [si.1, sj.1]
     refine_pack ⟨j,g,e',V,W,jα,kj,ig,je,sj.1,ot.transitive,fun x hx => ⟨x,by balance [fix]⟩,?_⟩
     intro x y xa xy v
-    have xx := fix i j g a x ig ia xa
+    haveₛ xx := fix via []
     have ey := emb.1.1.1.2 x y x xy xx
     subst y
     exact ⟨fun h => ⟨v,((sj.2 v x).mp h).2.2,by balance [fix, ot.transitive, ((sj.2 v x).mp h).2.2]⟩,
       fun ⟨w,wx,wv⟩ => by
-        have eq := emb.1.1.1.2 w v w wv (fix i j g a w ig ia (ot.transitive x xa w wx))
+        have eq := emb.1.1.1.2 w v w wv (fillₛ fix via [ot.transitive x xa w wx])
         chaseₛ⟩
-  have rootMap := cone.elementary z r c X R zr zc src
-  have bY := rootMap.1.1.output_mem_of_pairMember κb
+  haveₛ rootMap := cone.elementary via []
+  chaseₛ as bY : M.mem b Y
   have row i f a (ip : Rd_entry_d i f P) (ia : Rd_entry_d i a F) : Rd_entry_d a b f := by
     obtain_dep ⟨_,p,zp,ka⟩ := (read i a).mp ia
     obtain_dep ⟨e,U,L,ie,_,si⟩ := stage i (bound i a ia)
-    have zmap := diag.elementary z i p c X R e U L zp zc ie src si.1
-    obtain_dep ⟨b',_,ab'⟩ := (cone.elementary i f e U L ip ie si.1).1.1.2.2 a (zmap.1.1.output_mem_of_pairMember ka)
+    haveₛ zmap := diag.elementary via [si.1]
+    chaseₛ [(cone.elementary i f e U L ip ie si.1).1] at a as ⟨b',_,ab'⟩
     have eq := rootMap.1.1.1.2 κ b' b (cone.commute z i p r f zp zr ip κ a b' ka ab') κb
     exact eq ▸ ab'
   obtainₛ C, rng := ⟪ranₛ(F)⟫ via seq.1.2
@@ -155,7 +155,7 @@ theoremₛ co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r}
     have iα := (cone.domain i).mpr ⟨f,ip⟩
     obtain_dep ⟨a,ia⟩ := (seq.1.2.2 i).mp iα
     obtain_dep ⟨e,U,L,ie,_,si⟩ := stage i iα
-    have emb := cone.elementary i f e U L ip ie si.1
+    haveₛ emb := cone.elementary via [si.1]
     have va := ((si.2 v a).mp ((emb.relation_l I Z hw si.1 target.1 vx (row i f a ip ia)).mpr
       ((target.2 x b).mpr ⟨trans b bY x xb,bY,xb⟩))).2.2
     have eq := emb.1.1.1.2 v x v vx (hold i f a ip ia v va)
@@ -164,18 +164,17 @@ theoremₛ co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r}
     obtain_dep ⟨i,ia⟩ := (rng a).mp aC
     obtain_dep ⟨f,ip⟩ := (cone.domain i).mp (bound i a ia)
     obtain_dep ⟨e,U,L,ie,ut,si⟩ := stage i (bound i a ia)
-    have emb := cone.elementary i f e U L ip ie si.1
+    haveₛ emb := cone.elementary .. ip ie si.1
     have ab := row i f a ip ia
-    have aU := emb.1.1.input_mem_of_pairMember ab
-    exact ((target.2 x b).mp ((emb.relation_l I Z hw si.1 target.1 (hold i f a ip ia x xa) ab).mp
-      ((si.2 x a).mpr ⟨ut a aU x xa,aU,xa⟩))).2.2
+    chaseₛ as aU : M.mem a U
+    balance [target.2, emb.relation_l, si.1, target.1]
 
 /-- 可数传递行中的临界点低于背景的 ω₁，直接用其包含映射与该行的枚举见证。 -/
 theoremₛ co_critical_countable_l {ω Ω X a} (hΩ : M.IsHartogsNumber I Ω ω)
     (trans : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω)
     (oa : M.IsOrdinal a) (aX : M.mem a X) : M.mem a Ω := by
-  obtainₛ f, hf := ⟪a ↪ X⟫ using I via (trans a aX)
-  obtain_dep ⟨g,hg⟩ := count
+  letₛ f := ⟪a ↪ X⟫ using I via (trans a aX)
+  obtainₛ g from count
   exact (hΩ.2 a oa).mpr (ZF.exists_compositionInjection Z I hf hg)
 
 /-- 长度 ω₁ 的严格递增实际临界列必共尾。极限腿读出的并因此恰为背景 ω₁。 -/
@@ -215,7 +214,7 @@ theoremₛ co_critical_omega_l {ω Ω F b C} (hΩ)
           exact e.symm ▸ xy
         · exact (hΩ.1.mem yΩ).transitive x xy a ax
         · exact (xb ((un x).mpr ⟨a,(rng a).mpr ⟨i,ia⟩,xa⟩)).elim⟩,injective⟩
-      obtain_dep ⟨g,hg⟩ := (hΩ.2 y (hΩ.1.mem yΩ)).mp yΩ
+      obtainₛ g from (hΩ.2 y (hΩ.1.mem yΩ)).mp yΩ
       exact KP.mem_irrefl_d kp Ω ((hΩ.2 Ω hΩ.1).mpr (ZF.exists_compositionInjection Z I bij hg))
   exact ⟨equ,lim,inc,⟨hΩ.1,inc.1,C,rng,equ ▸ un⟩,fun i _ a => bound i a⟩
 

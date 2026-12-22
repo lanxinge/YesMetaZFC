@@ -14,14 +14,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `set` 包含某个空集，并且对集合后继封闭。 -/
-noncomputable def IsInductive (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop := (∃ empty, (∀ value, ¬ ℳ.mem value empty) ∧
+noncomputable defₛ IsInductive (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop := (∃ empty, (∀ value, ¬ ℳ.mem value empty) ∧
         ℳ.mem empty set) ∧
     ∀ predecessor, ℳ.mem predecessor set →
       ∃ successor,
         ℳ.SuccessorOf successor predecessor ∧
           ℳ.mem successor set
 /-- `ω` 是包含于每个归纳集的归纳集。 -/
-noncomputable def IsOmega (ℳ : Structure.{u}) (ω : ℳ.Domain) : Prop :=
+noncomputable defₛ IsOmega (ℳ) (ω : ℳ.Domain) : Prop :=
   ℳ.IsInductive ω ∧
     ∀ set, ℳ.IsInductive set → ℳ.MemberSubset ω set
 namespace IsOmega
@@ -34,7 +34,7 @@ theoremₛ eq_l {ℳ : Structure.{u}} (h : Extensional ℳ)
 theoremₛ empty_mem_l .. (h)
     {ω z} (hω : ℳ.IsOmega ω) (hz : ∀ x, ¬ ℳ.mem x z) : ℳ.mem z ω := by
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
-  exact h.eq_of_empty_l he hz ▸ heω
+  balance [h.eq_of_empty_l]
 
 /-- 最小归纳集包含某个序数一。 -/
 theoremₛ exists_ordinalOne_mem .. (hω) :
@@ -50,14 +50,14 @@ theoremₛ induction .. (hω) (property : ℳ.Domain → Prop) (hPropertySet : �
       ∀ successor, ℳ.SuccessorOf successor predecessor →
         property successor) :
     ∀ value, ℳ.mem value ω → property value := by
-  obtain_dep ⟨S, hS⟩ := hPropertySet
+  obtainₛ S from hPropertySet
   have hInd : ℳ.IsInductive S :=
     ⟨let ⟨e, he, heω⟩ := hω.1.1; ⟨e, he, (hS e).mpr ⟨heω, hEmpty e he⟩⟩,
      fun k hk =>
        let ⟨hkω, hpk⟩ := (hS k).mp hk
        let ⟨s, hs, hsω⟩ := hω.1.2 k hkω
        ⟨s, hs, (hS s).mpr ⟨hsω, hSuccessor k hkω hpk s hs⟩⟩⟩
-  exact fun v hv => (hS v).mp (hω.2 S hInd v hv) |>.2
+  balance [hω.2]
 end IsOmega
 end Structure
 namespace Definitional
@@ -123,7 +123,7 @@ theoremₛ exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
   · obtain_dep ⟨e, he, heInd⟩ := hInd.1
     refine ⟨e, he, (hω e).mpr ⟨heInd, fun s hs => ?_⟩⟩
     obtain_dep ⟨se, hse, hseMem⟩ := hs.1
-    exact hZF.1.eq_of_empty_l he hse ▸ hseMem
+    balance [hZF.1.eq_of_empty_l]
   · intro k hk
     have hkData := (hω k).mp hk
     obtain_dep ⟨s, hs, hsInd⟩ := hInd.2 k hkData.1
@@ -165,7 +165,7 @@ theoremₛ exists_predecessor_of_mem_of_nonempty
     (fun p hp _ s hs => Or.inr ⟨p, hp, hs⟩)
     number hNumberOmega
   rcases hProp with hE | hS
-  · obtain_dep ⟨m, hm⟩ := hNumberNonempty
+  · obtainₛ m from hNumberNonempty
     exact (hE m hm).elim
   · exact hS
 /-- 最小归纳集由隶属关系良序。 -/
@@ -206,13 +206,13 @@ theoremₛ subset_limitOrdinal .. (hKP)
   · letₛ empty := ⟪∅[ℳ]⟫ with hEmpty
     exact ⟨empty, hEmpty, Structure.IsOrdinal.empty_mem_of_nonempty hKP hα.1 hα.2.1 hEmpty⟩
   · intro p hp
-    obtain_dep ⟨s, hs⟩ := KP.exists_successor hKP p
+    letₛ s := ⟪succₛ(p)⟫
     obtain_dep ⟨l, hl, hpl⟩ := hα.2.2 p hp
     refine ⟨s, hs, ?_⟩
     rcases KP.ordinal_trichotomy_l hKP (KP.successor_isOrdinal hKP (hα.1.mem hp) hs) (hα.1.mem hl) with
       rfl | hsl | hls
     · exact hl
-    · exact hα.1.transitive l hl s hsl
+    · balance [hα.1.transitive]
     · rcases (hs l).mp hls with hlp | hle
       · exact (hα.1.wellOrder.linear.irrefl p hp (hα.1.wellOrder.linear.trans p hp l hl p hp hpl hlp)).elim
       · exact (hα.1.wellOrder.linear.irrefl p hp (hKP.1.eq_of_same_members l p hle ▸ hpl)).elim
@@ -254,7 +254,7 @@ theoremₛ ordinalMultiplication_mem_omega
   obtain_dep ⟨p, hp, hvAdd⟩ := (ordinalMultiplication_successor_iff hZF 𝕀
     (hω.members_areOrdinals hKP left hLeft)
     (hω.members_areOrdinals hKP k hk) hs).mp hv
-  exact ordinalAddition_mem_omega hZF 𝕀 hω (hkC p hp) hLeft hvAdd
+  balance [ordinalAddition_mem_omega, hkC]
 /-- 两个自然数的序数幂值仍是自然数。 -/
 theoremₛ ordinalExponentiation_mem_omega
     .. (hZF)
@@ -277,7 +277,7 @@ theoremₛ ordinalExponentiation_mem_omega
     obtain_dep ⟨p, hp, hvMul⟩ := (ordinalExponentiation_successor_iff hZF 𝕀
       (hω.members_areOrdinals hKP base hBase)
       (hω.members_areOrdinals hKP k hk) hs).mp hv
-    exact ordinalMultiplication_mem_omega hZF 𝕀 hω (hkC p hp) hBase hvMul
+    balance [ordinalMultiplication_mem_omega, hkC]
 end ZF
 end SetTheory
 end YesMetaZFC

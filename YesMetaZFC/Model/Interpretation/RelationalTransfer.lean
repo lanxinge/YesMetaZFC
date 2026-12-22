@@ -39,7 +39,7 @@ theoremₛ transfer_regraph (source hSource target hTarget)
     (args : Values source.model.Carrier free) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
       body.satisfies (templateEnv args : Env target.model [] free) := by
-  have hNew := openFormula_correct target hTarget body args
+  haveₛ hNew := openFormula_correct .. hTarget body args
   rw [hTranslate] at hNew
   exact (openFormula_correct source hSource body args).symm.trans hNew
 

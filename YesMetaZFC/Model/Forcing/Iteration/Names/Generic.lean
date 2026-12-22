@@ -19,7 +19,7 @@ set_predicate Gname_d / gname_m (B b γ) in M :=
 theoremₛ gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gname_d (M := M) B b γ := by
   obtain_dep ⟨S, hS, hn⟩ := check_image_l hZF hb B
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) .newest (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (x t b) ⟪⌜check_m⌝ₚ(b, x, t)⟫ }
   have hφ t p : φ.denote ρ t p ↔ Check_d M b p t := readₛ check_sat_l M hZF.1 _ _ _ _
   obtain_dep ⟨γ, hγ, _, he⟩ := name_comp_l M hZF φ ρ B S hn
   exact ⟨γ, hγ, fun t p => (he t p).trans ⟨fun h => ⟨h.2.1, (hφ t p).mp h.2.2⟩,
@@ -50,7 +50,7 @@ theoremₛ gname_value_l (hZF) {B R z b γ U}
   · rintro ⟨t, p, htp, hp, ht⟩
     exact ⟨p, hp, qval_unique_l (he p t ((hγ.2 t p).mp htp).2) ht⟩
   · rintro ⟨p, hp, rfl⟩
-    obtain ⟨t, ht⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b p
+    obtainₛ t from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b p
     exact ⟨t, p, (hγ.2 t p).mpr ⟨(hU.proper p hp).1, ht⟩, hp, he p t ht⟩
 
 end YesMetaZFC.Model.Forcing.Internal

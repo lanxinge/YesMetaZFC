@@ -13,16 +13,15 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 两种符号都要求查询值属于全部实参数的任务域。 -/
-noncomputable def cr_query_m (s : Bool) : Formula 1 3 :=
+noncomputable defₛ cr_query_m (s : Bool) : Formula 1 3 :=
   .existsE (.existsE (.conj
     (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
     (.conj (cr_tasks_m (.bound 2) (.bound 1) .newest) (.conj (.mem (.bound 4) .newest)
       (if s then cr_sharp_m (.bound 2) (.bound 1) (.bound 3) (.bound 4)
        else .neg (cr_sharp_m (.bound 2) (.bound 1) (.bound 3) (.bound 4)))))))
 
-theoremₛ cr_query_closed_l (s : Bool) : (cr_query_m s).FreeClosed := by
-  cases s <;> simp -implicitDefEqProofs [cr_query_m,Definitional.Formula.FreeClosed,
-    cr_tasks_m_freeClosed,cr_sharp_m_freeClosed]
+theoremₛ cr_query_closed_l (s) : (cr_query_m s).FreeClosed := by
+  cases s <;> closedₛ [cr_query_m, cr_tasks_m_freeClosed, cr_sharp_m_freeClosed]
 
 theoremₛ cr_query_sat_l (Z : M.Models ZF) (s) (ρ : Env M 3) :
     Formula.satisfies ρ (cr_query_m s) ↔ ∃ A J, Baire_d (kp_pair_l (ZF.modelsKP Z)) (ρ.bound 0) A ∧
@@ -33,7 +32,7 @@ theoremₛ cr_query_sat_l (Z : M.Models ZF) (s) (ρ : Env M 3) :
     Formula.satisfies_conj_iff,baire_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1,cr_tasks_sat_l Z,
     Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,cr_sharp_sat_l Z] <;> rfl
 
-noncomputable def cr_query_force_m (s : Bool) : Formula 1 7 :=
+noncomputable defₛ cr_query_force_m (s) : Formula 1 7 :=
   .existsE (.existsE (.conj (check_m (.bound 6) (.bound 4) (.bound 1))
     (.conj (check_m (.bound 6) (.bound 5) .newest)
       (force_at_m (cr_query_m s) (fun i => ([.bound 1,.newest,.bound 7] : List (Term 9)).get i)
@@ -42,8 +41,7 @@ noncomputable def cr_query_force_m (s : Bool) : Formula 1 7 :=
 theoremₛ cr_query_force_closed_l (s) : (cr_query_force_m s).FreeClosed := by
   simp only [cr_query_force_m,Definitional.Formula.FreeClosed]
   exact ⟨check_m_freeClosed _ _ _ rfl rfl rfl,check_m_freeClosed _ _ _ rfl rfl rfl,
-    force_at_closed_l _ _ _ _ _ _ (cr_query_closed_l s)
-      (fun i => Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) i) rfl rfl rfl rfl⟩
+    force_at_closed_l _ _ _ _ _ _ (cr_query_closed_l s) (by rowₛ) rfl rfl rfl rfl⟩
 
 theoremₛ cr_query_force_read_l (hE : Extensional M) (s) (ρ : Env M 7) :
     Formula.satisfies ρ (cr_query_force_m s) ↔ ∃ u v,
@@ -56,8 +54,7 @@ theoremₛ cr_query_force_read_l (hE : Extensional M) (s) (ρ : Env M 7) :
   apply exists_congr; intro v
   apply and_congr_right; intro _
   apply and_congr_right; intro _
-  exact forces_env_l hE _ (cr_query_closed_l s) _ _ (fun i => Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) i) _
+  exact forces_env_l hE _ (cr_query_closed_l s) _ _ (by rowₛ) _
 
 set_option maxHeartbeats 500000 in
 /-- 接受原根条件时，直接从原名字的值读取有效查询及其符号。 -/
@@ -85,10 +82,10 @@ theoremₛ cr_query_accepted_l (Z) {Q T b p w α τ}
   have env : Env_val_d Z ρ η := by
     intro t
     cases t with
-    | bound i => exact Fin.cases (check w u cu) (Fin.cases (check α v cv) (Fin.cases rv (fun i => Fin.elim0 i))) i
+    | bound i => revert i; rowₛ [check w u cu, check α v cv]
     | free _ => exact check w u cu
   change Forces_d M Q T Q (cr_query_m s) ρ p at f
-  have sat := (forcing_truth_l O Z g (cr_query_m s) (cr_query_closed_l s) ρ η env).mp ⟨p,gp,f⟩
+  have sat := (fillₛ forcing_truth_l via [cr_query_closed_l s, env]).mp ⟨p,gp,f⟩
   obtain_dep ⟨A,J,ba,tasks,rJ,h⟩ := (cr_query_sat_l ZL s η).mp sat
   exact_pack ⟨e w,e α,A,J,⟨b,u,gb,cu,check w u cu⟩,⟨b,v,gb,cv,check α v cv⟩,ba,tasks,rJ,h⟩
 
@@ -174,12 +171,12 @@ theoremₛ ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A}
   let J := kp_pair_l (ZF.modelsKP Z)
   let N := ft_structure_l Z order g
   let ref := Ct_carrier_d.refines_l J carrier
-  let ZN := ZFC.models_zf_l (ft_models_zfc_l CM hw rank ref order g)
+  let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   let K := kp_pair_l (ZF.modelsKP ZN)
   obtain_dep ⟨s,B,F,_,tr,iso,be,_,_,fixed,select⟩ :=
     ct_seed_collapse_l CM hw woodin rank carrier order g i ii ifull ic π pi pf copies xV xt
   obtain ⟨A₀,aimage⟩ := ft_image_total_l Z order g A
-  have sA := (select A (g.proper A ga).1 un A₀ aimage).mpr ga
+  have sA := (fillₛ select via [(g.proper A ga).1]).mpr ga
   obtain ⟨ω₀,wi⟩ := ft_image_total_l Z order g ω
   obtain ⟨χ₀,ki⟩ := ft_image_total_l Z order g χ
   obtain ⟨α₀,ai⟩ := ft_image_total_l Z order g α
@@ -189,11 +186,10 @@ theoremₛ ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A}
   let ψ := Formula.forallMem (.bound (5 : Fin 6)) (cr_bad_shell_m (𝒞 := kpair_convention_l)
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)
   have cl : ψ.FreeClosed := ⟨⟨rfl,rfl⟩,by balance [cr_bad_shell_m_freeClosed, Eq.refl]⟩
-  have images : ∀ i, Ft_image_d Z order g (ρ.bound i) (η.bound i) :=
-    Fin.cases wi (Fin.cases ki (Fin.cases ai (Fin.cases xi (Fin.cases di (Fin.cases aimage (fun k => Fin.elim0 k))))))
+  have images : ∀ i, Ft_image_d Z order g (ρ.bound i) (η.bound i) := by rowₛ
   have gp : Formula.satisfies ρ ψ := (Formula.satisfies_forallMem_iff ρ _ _).mpr
     (fun x hx => (cr_bad_shell_sat_l J Z.1 (ρ.push x) ..).mpr (bad x hx))
-  have np := (ft_project_elementary_l CM hw rank ref order g ψ cl ρ η images).mpr gp
+  have np := (fillₛ ft_project_elementary_l via [ref, cl, images]).mpr gp
   have sb : Cr_bad_shell_d K ω₀ χ₀ α₀ X₀ D₀ s :=
     (cr_bad_shell_sat_l K ZN.1 (η.push s) ..).mp ((Formula.satisfies_forallMem_iff η _ _).mp np s sA)
   obtain_dep ⟨_,_,_,_,_,B',F',w,k,β,U,⟨tr',iso'⟩,ww,kk,αβ,vr,witness⟩ := sb
@@ -205,6 +201,6 @@ theoremₛ ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A}
     obtain_dep ⟨q,⟨p,hp,pq⟩,read⟩ := fixed u uX
     have eq := (ft_image_eq_l Z order g points hv hp).mpr rfl
     exact ((fn0_function_l (ZF.modelsKP ZN) iso.function).1.2 v r q hr (eq.symm ▸ pq)) ▸ read
-  exact_pack ⟨B,w,k,β,U,be,same wi ww params.1,same ki kk params.2.1,same ai αβ params.2.2,vr,witness⟩
+  balance [params.1, params.2.1, params.2.2]
 
 end YesMetaZFC.SetTheory.Stationary

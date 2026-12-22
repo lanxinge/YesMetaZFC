@@ -23,14 +23,14 @@ theoremₛ ft_seed_generic_l {a X} (ha : M.mem a P) (union : M.IsUnionOf X a)
   obtain ⟨c,constant,rfl⟩ := image
   constructor
   · rintro ⟨b,hb,bs,bc,values⟩
-    obtainₛ Y, hY := ⟪⋃b⟫
+    letₛ Y := ⟪⋃b⟫
     have sub := (ft_le_read_l hZF.1 hY s.union bs).1
     have ba : Ft_le_d (M := M) b a := by
       refine_pack ⟨Y,X,hY,union,fun x hx => sub x (seed.1 x hx),fun z hz => ?_⟩
       obtain_dep ⟨x,y,hx,hy,xy⟩ := values z hz
       have eq := c.eval_unique_l I hZF.1 hy (constant.eval_l hZF bc hz)
       exact ⟨x,eq ▸ xy,(seed.eval_l I hZF.1 bs hz x).mp hx⟩
-    exact generic.upward b a hb ha ((order b a).mpr ⟨(generic.proper b hb).1,ha,ba⟩)
+    balance [generic.upward, order, generic.proper]
   · intro hG
     obtain_dep ⟨b,hb,ba,bs⟩ := ft_generic_common_l order generic hG s.generic
     obtain_dep ⟨d,hd,db,dc⟩ := ft_generic_common_l order generic hb c.generic

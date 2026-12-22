@@ -11,7 +11,7 @@ private noncomputable def drop_args (t : Nat) : Nat → Nat
   | 0 => t
   | j+1 => data_l (drop_args t j)
 
-noncomputable def arg_l (t j : Nat) : Nat := tag_l (drop_args t j)
+noncomputable defₛ arg_l (t j : Nat) : Nat := tag_l (drop_args t j)
 
 private theoremₛ data_rec : Rec_d data_l :=
   (Rec_d.id_m.sub_m (.const_m 1)).snd_m
@@ -30,7 +30,7 @@ private theoremₛ arg_rec : Rec_d (fun z => arg_l (fst_l z) (snd_l z)) := by
 
 @[simp] theoremₛ arg_node_zero_m (t u : Nat) : arg_l (node_l t u) 0 = t := tag_node _ _
 
-@[simp] theoremₛ arg_node_succ_m (t u j : Nat) : arg_l (node_l t u) (j+1) = arg_l u j := by
+@[simp] theoremₛ arg_node_succ_m (t u j) : arg_l (node_l t u) (j+1) = arg_l u j := by
   have e (j : Nat) : drop_args (node_l t u) (j+1) = drop_args u j := by
     induction j with
     | zero => exact data_node _ _
@@ -38,9 +38,9 @@ private theoremₛ arg_rec : Rec_d (fun z => arg_l (fst_l z) (snd_l z)) := by
   simp [arg_l,e]
 
 -- 模式 0 保留变元，1 弱化自由上下文，2 抽象，3 实例化，4 同时代入。
-noncomputable def bound_l (m b a i : Nat) := if m=3 ∧ i=b then a else node_l 0 i
+noncomputable defₛ bound_l (m b a i : Nat) := if m=3 ∧ i=b then a else node_l 0 i
 
-noncomputable def free_l (m b a i : Nat) :=
+noncomputable defₛ free_l (m b a i) :=
   if m=1 then node_l 1 (i+1) else if m=2 then
     if i=0 then node_l 0 b else node_l 1 (i-1)
   else if m=4 then arg_l a i else node_l 1 i
@@ -66,9 +66,9 @@ private noncomputable def trans_p : Prog :=
     switch n.tag [n,n,node (lit 2) ((ask 0 b p.left).pair (ask 0 b p.right)),u 3 p,
       v 4,v 5,v 6,v 7,node (lit 8) (ask 2 (b.add (lit 1)) p),node (lit 9) (ask 2 (b.add (lit 1)) p)]]
 
-noncomputable def trans_l (k q m b a n : Nat) : Nat := trans_p.compute k (state_l q m b a n)
+noncomputable defₛ trans_l (k q m b a n : Nat) : Nat := trans_p.compute k (state_l q m b a n)
 
-noncomputable def trans_at (m a n : Nat) : Nat := trans_l (n+1) 2 m 0 a n
+noncomputable defₛ trans_at (m a n) : Nat := trans_l (n+1) 2 m 0 a n
 
 theoremₛ trans_rec {m a n} (hm : Rec_d m) (ha : Rec_d a) (hn : Rec_d n) :
     Rec_d (fun z => trans_at (m z) (a z) (n z)) := trans_p.compute_rec (hn.add_m (.const_m 1))
@@ -79,19 +79,19 @@ local_alias "σ" => sig_m d
 
 noncomputable abbrev VS (b c f : List sort_m) := VariableSubstitution σ b c f
 
-noncomputable def lift_b {b c f : List sort_m} (ρ : VS (d := d) b c f) :
+noncomputable defₛ lift_b {b c f} (ρ : VS (d := d) b c f) :
     (l : List sort_m) → {u : sort_m} → Variable (l++b) u → Term σ (l++c) f u
   | [] , _, i => ρ i
   | a::l, _, i => match i with
-    | .here => .bvar .here
+    | .here => bₘ[.here]
     | .there j => @Term.weakenBound σ (l++c) f _ a (lift_b ρ l j)
 
-noncomputable def lift_f {b c f : List sort_m} (ρ : VS (d := d) b c f) :
+noncomputable defₛ lift_f .. (ρ) :
     (l : List sort_m) → {u : sort_m} → Variable b u → Term σ (l++c) f u
   | [] , _, i => ρ i
   | a::l, u, i => @Term.weakenBound σ (l++c) f u a (lift_f ρ l i)
 
-@[simp] private theoremₛ lift_b_nil {b c f} (ρ : VS (d := d) b c f)
+@[simp] private theoremₛ lift_b_nil .. (ρ)
     {u} (i : Variable b u) : lift_b ρ [] i = ρ i := rfl
 
 @[simp] private theoremₛ lift_b_cons .. (ρ)
@@ -99,11 +99,11 @@ noncomputable def lift_f {b c f : List sort_m} (ρ : VS (d := d) b c f) :
     lift_b ρ (a::l) i = @VariableSubstitution.liftBound σ (l++b) (l++c) f a (fun j => lift_b ρ l j) u i := by
   cases i <;> rfl
 
-noncomputable def Matches {b f c g : List sort_m} (m a : Nat) (ρ : VS (d := d) b c g) (τ : VS (d := d) f c g) : Prop :=
+noncomputable defₛ Matches {b f c g} (m a : Nat) (ρ : VS (d := d) b c g) (τ : VS (d := d) f c g) : Prop :=
   (∀ l {u : sort_m} (i : Variable (l++b) u), tm_code C (lift_b ρ l i) = bound_l m l.length a i.index) ∧
   (∀ l {u : sort_m} (i : Variable f u), tm_code C (lift_f τ l i) = free_l m l.length a i.index)
 
-private theoremₛ trans_step (k q m b a n : Nat) :
+private theoremₛ trans_step (k q m b a n) :
     trans_l (k+1) q m b a n = trans_p.value (trans_p.compute k) (pair_l (state_l q m b a n) 0) :=
   Prog.compute_step _ _ _
 
@@ -199,11 +199,11 @@ theoremₛ trans_agrees_m ..
   simpa only [trans_at,List.length_nil,e] using
     (trans_agree C h (fm_code C p+1)).2.2 [] p (Nat.lt_succ_self _)
 
-private noncomputable def push_v {b : List sort_m} {u : sort_m} (v : Variable b u) : (l : List sort_m) → Variable (l++b) u
+private noncomputable defₛ push_v {b} {u} (v : Variable b u) : (l : List sort_m) → Variable (l++b) u
   | [] => v
   | _::l => .there (push_v v l)
 
-@[simp] private theoremₛ push_index {b} {u} (v : Variable b u) (l) :
+@[simp] private theoremₛ push_index .. (v l) :
     (push_v v l).index = v.index+l.length := by
   induction l <;> simp [push_v,Variable.index,Nat.add_assoc, *]
 
@@ -218,7 +218,7 @@ private theoremₛ lift_none {c g} (ρ : VS (d := d) [] c g) (l)
     | there i =>
       obtain_dep ⟨v,ev,e⟩ := ih i
       refine ⟨.there v,congrArg Nat.succ ev,?_⟩
-      change (lift_b ρ l i).weakenBound a = .bvar (.there v)
+      change (lift_b ρ l i).weakenBound a = bₘ[.there v]
       rw [e]; rfl
 
 mutual
@@ -252,7 +252,7 @@ theoremₛ trans_free_m {f g : List sort_m} (p : Formula σ [] f) (τ a)
     rw [lift_open,open_code]
     exact (h i).symm
 
-private theoremₛ lift_bvar {f c g} (τ : VS (d := d) f c g) {u}
+private theoremₛ lift_bvar {f c g} (τ) {u}
     (i) (j : Variable c u) (h : τ i = .bvar j) (l) :
     lift_f τ l i = .bvar (push_v j l) := by
   induction l with
@@ -328,8 +328,8 @@ theoremₛ trans_weak_m {g : List sort_m} (p : Formula σ [] g) :
     rw [show lift_b (fun v => .bvar (VariableRenaming.id v)) l i = .bvar v from h]
     simp [bound_l,tm_code,e]
   · intro l u i
-    rw [show lift_f (fun v => .fvar (VariableRenaming.weaken s v)) l i = .fvar (.there i) from
-      lift_fvar (fun v => .fvar (.there v)) i (.there i) rfl l]
+    rw [show lift_f (fun v => .fvar (VariableRenaming.weaken s v)) l i = vₘ[.there i] from
+      lift_fvar (fun v => vₘ[.there v]) i (.there i) rfl l]
     simp [free_l,tm_code,Variable.index]
 
 theoremₛ trans_closed_m {g : List sort_m} (p : Sentence σ) :

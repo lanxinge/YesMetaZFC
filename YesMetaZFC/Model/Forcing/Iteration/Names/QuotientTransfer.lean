@@ -29,7 +29,7 @@ theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ �
   let ρ₀ : Env M 5 := ((((⟨fun _ => β, fun _ => β⟩ : Env M 1).push B).push R).push b).push D
   let ρ₁ : Env M 10 := ((((ρ₀.push N).push f).push F).push c).push ν
   let ρ : Env M 15 := ((((ρ₁.push γ).push K).push τ).push σ).push p
-  let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
+  let φ := set! (x y) ⟪x ∈ y⟫
   let es : Fin 2 → Term 15 := Fin.cases (.bound 2) (fun _ => .bound 3)
   let ψ : Formula 1 15 := .conj (.mem (.bound 11) (.bound 13))
     (.conj (below_m (.bound 13) (.bound 12) (.bound 13) (.bound 0) (.bound 11))
@@ -45,7 +45,7 @@ theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ �
     (.conj (rel_force_m (.bound 13) (.bound 12) (.bound 13) (.bound 7) (.bound 0) (.bound 2) (.bound 1))
       (mem_force_m (.bound 13) (.bound 12) (.bound 13) (.bound 0) (.bound 1) (.bound 4)))))))))))))
   have hφ : φ.FreeClosed := by simp only [φ, Definitional.Formula.FreeClosed]; exact ⟨rfl, rfl⟩
-  have hψ : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed]
+  have hψ : ψ.FreeClosed := by closedₛ
   have raw (A : SetTheory.Structure.{u}) (hA : A.Models ZF) (η : Env A 15) : Formula.satisfies η ψ ↔
       A.mem (η.bound 11) (η.bound 13) ∧ Below_d A (η.bound 13) (η.bound 12) (η.bound 13) (η.bound 0) (η.bound 11) ∧
       Row_proj_d (kpair_interpretation_l A hA.1 (KP.exists_pair (ZF.modelsKP hA))) (η.bound 14) (η.bound 10) (η.bound 13) (η.bound 8) ∧
@@ -63,22 +63,22 @@ theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ �
       name_sat_l A hA.1, mem_force_sat_l A hA.1, rel_force_sat_l A hA.1]
     rfl
   have hf' := forces_of_generics_l φ hφ ψ hψ es (.bound 13) (.bound 12) (.bound 13) (.bound 0)
-    (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
-    (fun A hA η O' _ _ _ hh U hU hpU ξ hξ => ?_) hZF ρ O (Fin.cases hτ (fun _ => hK.1)) hp.1 hp.2.1
+    (by rowₛ) rfl rfl rfl rfl
+    (fun A hA η O' _ _ _ hh U hU hpU ξ hξ => ?_) hZF ρ O (by rowₛ [hK.1]) hp.1 hp.2.1
       ((raw M hZF ρ).mpr ⟨hb, hp, hf, hF, hc, hν, hγ, hK, hσ, hτc, hτν, hτσ, hσγ⟩)
   · exact (forces_mem_l hZF.1 (.bound 0) (.bound 1) ⟨fun i => (es i).eval ρ, ρ.free⟩ p).mp hf'
   · obtain_dep ⟨hb', hp', hf', hF', hc', hν', hγ', hK', hσ', hτc', hτν', hτσ', hσγ'⟩ := (raw A hA η).mp hh
     let E := extension_l A hA (η.bound 13) (η.bound 12) (η.bound 13) U
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
     obtain_dep ⟨e, hv, hm, hi⟩ := check_map_l O' hA hU hbU
-    obtain_dep ⟨y, hy⟩ := name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hσ'
-    obtain_dep ⟨G, hG⟩ := name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hγ'.1
+    obtainₛ y from name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hσ'
+    obtainₛ G from name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hγ'.1
     have hxD := (qval_mem_forcing_l O' hA hU (hξ 0) (hv _ _ hc')).mp ⟨η.bound 0, hpU, hτc'⟩
     obtain_dep ⟨r, hr, hrx⟩ := (hm (η.bound 10) (ξ.bound 0)).mp hxD
     have hxN := (qval_mem_forcing_l O' hA hU (hξ 0) (hv _ _ hν')).mp ⟨η.bound 0, hpU, hτν'⟩
     have hrN := (image_member_l e hi hm).mp (hrx.symm ▸ hxN)
     have hry := (rel_force_truth_l O' hA hU (hξ 0) hy (hv _ _ hF')).mp ⟨η.bound 0, hpU, hτσ'⟩
-    obtain_dep ⟨a, _, hra⟩ := hf'.1.2.2 r hr
+    chaseₛ [hf'.1] at r as ⟨a, _, hra⟩
     have hEN := extension_ext_l O' hA hU
     have hFunc := image_function_l (hEN := hEN) (hPN := internal_pair_l O' hA hU) e hi hm hf'.1
     have hea := (image_entry_iff_l e hi hm (KP.exists_pair (ZF.modelsKP hA)) hEN r a (η.bound 8)).mp hra
@@ -132,7 +132,7 @@ theoremₛ row_quot_transfer_l (hZF : M.Models ZF) {α B R b β E T D N τ σ p 
   have hFn := check_name_l M (check_range_l M hZF) h.base hF
   have hrel := (rel_force_regular_l L hZF (row_name_l k hFn) (row_name_l k hτ) (row_name_l k hσ)).1 p q (k.mem p hp) hqp
     ((row_rel_force_l hZF h.order L k hp hFn hτ hσ).mp hτσ)
-  obtain_dep ⟨K', hK'⟩ := row_quot_exists_l hZF hb β D N
+  obtainₛ K' from row_quot_exists_l hZF hb β D N
   exact ⟨K', hK', row_name_l k hτ, row_quot_enter_l hZF L hb hqb hf hF hc hν hγ hK'
     (row_name_l k hτ) (row_name_l k hσ) (mem hc hcn (fun _ hr _ => hr))
       (mem hν hνn (fun _ _ hrN => hrN)) hrel hσγ⟩
@@ -153,13 +153,13 @@ theoremₛ row_quot_lower_comp_l (hZF) {ω χ H c J d N S α B R b β E T D V τ
     Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D V N τ p r := by
   intro u a v c hc hcp w hw
   obtain_dep ⟨hu, huN, ha, hau, huv, hca, heq⟩ := hc
-  obtain_dep ⟨x, hx, hux⟩ := hf.1.2.2 u hu
+  chaseₛ [hf.1] at u as ⟨x, hx, hux⟩
   have hxu := ((hf.2 u x).mp hux).2
-  have hxN := selem_restriction_l hZF hω hχ hH hJ hSub hElem hβN huN hxu
+  haveₛ hxN := selem_restriction_l via []
   obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF h.base x
   have hσt := hApp c u x v t ⟨hcp.1, hcp.2.1, h.top c hcp.1⟩ hux huv ht heq
-  obtain_dep ⟨q', hq'⟩ := row_splice_exists_l M hZF α c q
-  obtain_dep ⟨hq'E, hq'q, hq'c⟩ := k.splice q p c q' hq hpq hcp.1 hcp.2.2 hq'
+  obtainₛ q' from row_splice_exists_l M hZF α c q
+  obtain_dep ⟨hq'E, hq'q, hq'c⟩ := fillₛ k.splice via [hcp.1, hcp.2.2]
   have hq'x := h₀ x a t c ⟨hx, hxN, ha, hxu.trans hau hαβ, ht, hca, hσt⟩ hcp q' hq'
   have hvn := check_name_l M (check_range_l M hZF) h.base huv
   have heq' := (row_eq_force_l hZF h.order L k hcp.1 hτ hvn).mp heq

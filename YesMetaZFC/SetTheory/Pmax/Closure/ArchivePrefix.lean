@@ -21,13 +21,12 @@ theoremₛ cl_collapse_pair_l {W R D Y e} (ne : ∃ x, M.mem x W)
   have coord (z : S.Domain) (hz : z = x ∨ z = y) : M.mem z.val D := by
     obtain_dep ⟨r,rp,zr⟩ := (kpair_union_l S pair z).mpr hz
     exact init.2 r.val (init.2 p.val pd r.val r.property rp) z.val z.property zr
-  obtain_dep ⟨a,_,xa⟩ := iso.function.2.1 x.val (coord x (.inl rfl))
-  obtain_dep ⟨b,_,yb⟩ := iso.function.2.1 y.val (coord y (.inr rfl))
+  chaseₛ [iso.function] at x.val as ⟨a,_,xa⟩
+  chaseₛ [iso.function] at y.val as ⟨b,_,yb⟩
   let ρ : Env S 3 := ⟨fun i => [p,x,y].get i,fun _ => p⟩
   let φ := kpair0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have moved := cl_initial_collapse_delta_l Z ne ⟨p.val,pd⟩ init iso φ
-    (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..) ρ envₛ[q, a, b]
-    (Fin.cases pq (Fin.cases xa (Fin.cases yb (fun i => i.elim0))))
+    (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..) ρ envₛ[q, a, b] (by rowₛ)
   exact ⟨a,b,xa,yb,by
     balance [Iff.mp, kpair0_sat_l, Z.1, (moved.mp ((kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr pair))]⟩
 
@@ -42,11 +41,11 @@ theoremₛ cl_collapse_entries_l {W R D Y e A} (ne ext init iso)
   intro x y
   constructor
   · rintro ⟨p,tag,pa⟩
-    obtain_dep ⟨q,qa,qp⟩ := (cl_collapse_members_l Z ne init iso aa p).mp pa
+    obtain_dep ⟨q,qa,qp⟩ := (fillₛ cl_collapse_members_l via [p]).mp pa
     obtain_dep ⟨u,v,uv⟩ := typed q qa
-    obtain_dep ⟨x',y',ux,vy,xy⟩ := cl_collapse_pair_l Z ne ext init iso uv qp
+    obtain_dep ⟨x',y',ux,vy,xy⟩ := fillₛ cl_collapse_pair_l via []
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag xy
-    exact_pack ⟨u,v,ux,vy,q,uv,qa⟩
+    balance via []
   · rintro ⟨u,v,ux,vy,uv⟩
     balance [Iff.mp _ uv, cl_collapse_entry_l]
 
@@ -102,13 +101,13 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
   have zc := (cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso ze ce nn).mp
     ((cut.model_read ..).mpr ⟨start,first⟩)
   have ordered {p : L.Domain} (pt : L.mem p t) : ∃ i j, KPair_d L p i j := by
-    chaseₛ [cut.order.2]
+    balance via [cut.order.2]
   have model := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso nn (fun p pn => by
-    chaseₛ [cut.model.2])
+    balance via [cut.model.2])
   have arrows := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso gg (fun p pg => by
-    chaseₛ [cut.arrows.2])
+    balance via [cut.arrows.2])
   have filters := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso hh (fun p ph => by
-    chaseₛ [cut.filters.2])
+    balance via [cut.filters.2])
   refine_pack ⟨T,N,G,H,by balance [co_history_eval_transitive_l] ,⟨?_,?_,?_⟩⟩
   · intro i c
     refine (model i c).trans ⟨?_,?_⟩
@@ -129,7 +128,7 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
       obtain_dep ⟨q,qtag,qu⟩ := it_map0_iff_l.mp ((cut.arrow_read ..).mpr ⟨lβ,kl⟩)
       have qt := (pre.1.2.2.1.bound_l qu).1
       have qd := scope.initial.2 t.val td q.val q.property qt
-      obtain_dep ⟨p,_,qp⟩ := scope.iso.function.2.1 q.val qd
+      chaseₛ [scope.iso.function] at q.val as ⟨p,_,qp⟩
       obtain_dep ⟨i',j',ki',lj',tag⟩ := cl_collapse_pair_l Z ne kp.1 scope.initial scope.iso qtag qp
       let fn := fn0_function_l K scope.iso.function
       have eqi := fn.1.2 k.val i' i ki' ki

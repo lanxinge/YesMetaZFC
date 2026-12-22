@@ -78,7 +78,7 @@ theoremₛ specification_regraph ..
     (args : Values source.model.Carrier (σ.funcDomain symbol)) (output : source.model.Carrier (σ.funcCodomain symbol))
     (hSpec : FunctionSpecification source symbol spec args output) :
     FunctionSpecification target symbol spec args output := by
-  rw [FunctionSpecification, function_regraph I functions relations source hSource target hTarget symbol hGraph args]
+  rw [FunctionSpecification, (fillₛ function_regraph via [args])]
   balance [hSpec.trans, transfer_regraph]
 
 end YesMetaZFC.Automation.RelationalTranslation

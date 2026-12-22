@@ -98,8 +98,8 @@ theoremₛ run_reject (input output hBad) :
     exact False.elim (hBad (by rw [treeValue_node_zero hHead.1, hHead.2]; rfl))
   · simp [node, Expr.eval] at hHead
     exact False.elim (hBad (by rw [treeValue_node_zero hHead.1, hHead.2]; rfl))
-  · exact False.elim (hBad (atom_matched 2 input output values (by simp) hHead))
-  · exact False.elim (hBad (atom_matched 3 input output values (by simp) hHead))
+  · exact False.elim (hBad (fillₛ atom_matched .. (by simp) hHead))
+  · exact False.elim (hBad (fillₛ atom_matched .. (by simp) hHead))
   · balance [unary_matched 4 (hTag := by simp)]
   · balance [binary_matched 5 (hTag := by simp)]
   · balance [binary_matched 6 (hTag := by simp)]
@@ -107,7 +107,7 @@ theoremₛ run_reject (input output hBad) :
   · balance [binary_matched 8 (hTag := by simp)]
   · balance [unary_matched 9 (hTag := by simp)]
   · balance [unary_matched 10 (hTag := by simp)]
-  · exact False.elim (hBad (atom_matched 11 input output values (by simp) hHead))
+  · exact False.elim (hBad (fillₛ atom_matched .. (by simp) hHead))
 termination_by sizeOf input
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
@@ -124,18 +124,18 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (input output : Tree) (h : run input = some output) :
-    Derives T [] (condition (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
+    ⊢ₘ[T] (condition (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
   exact ObjectHorn.node_positive C S hPower hInfinity 0 [treeValue input, treeValue output]
-    (run_accept input output h)
+    (fillₛ run_accept .. h)
 
 theoremₛ negative .. (C) (A : ArithmeticSupport T)
     (input) (output : Nat) (h : (run input).map treeValue ≠ some output) :
-    Derives T [] (¬ₘ condition (numₘ(treeValue input)) (numₘ(output) : Code)) :=
+    ⊢ₘ[T] (¬ₘ condition (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   ObjectHorn.node_negative C A 0 [treeValue input, output]
     (run_reject input output h)
 
 theoremₛ positive_at_tree .. (C S hPower hInfinity input output h) :
-    Derives T [] (condition (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
+    ⊢ₘ[T] (condition (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
   ObjectHorn.transport rules (node_congr 0
     (.cons (.eq_symm (tree_evaluate C input))
       (.cons (.eq_symm (tree_evaluate C output)) .nil)))

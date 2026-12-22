@@ -26,7 +26,7 @@ theoremₛ Fs_read_d.space_read_l (hZF : M.Models ZF) {ω Z}
       exact (rt_fn_l source.transitive nz hZF.1 n μ _).mp
         ((h ⟨f, source.transitive D.val D.property f hf⟩).mp hf)
     · intro hf
-      have mem := source.functions n.val μ.val f hn (source.transitive μ.val μ.property) hf
+      haveₛ mem := source.functions .. hn (source.transitive μ.val μ.property) hf
       exact (h ⟨f, mem⟩).mpr ((rt_fn_l source.transitive nz hZF.1 ..).mpr hf)
   · intro h f
     exact (h f.val).trans (rt_fn_l source.transitive nz hZF.1 ..).symm
@@ -126,7 +126,7 @@ theoremₛ Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z}
   · rintro ⟨D, hd, hf⟩
     exact ⟨D.val, by balance [Iff.mp, source.space_read_l] , (rt_fn_l source.transitive nz hZF.1 ..).mp hf⟩
   · intro h
-    obtain_dep ⟨D, hD, hd⟩ := source.spaces μ.val n.val μ.property hn
+    obtain_dep ⟨D, hD, hd⟩ := fillₛ source.spaces .. μ.property hn
     exact ⟨⟨D, hD⟩, by balance [Iff.mpr, source.space_read_l] ,
       (rt_fn_l source.transitive nz hZF.1 ..).mpr (h.at_l hZF.1 hd)⟩
 

@@ -42,7 +42,7 @@ theoremₛ row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     subst D; subst V
     balance [row_pil_id_l, h.stages]
   apply hω.induction (fun β => Row_pil_stage_d I F G b N β)
-  · obtainₛ C, hC := ⟪β ∈ ω | Row_pil_stage_d(F, G, b, N, β)⟫ using I
+  · letₛ C := ⟪β ∈ ω | Row_pil_stage_d(F, G, b, N, β)⟫ using I
     exact ⟨C, hC⟩
   · intro e he α B R D V _ hαe hB hR hD hV
     exact same (hZF.1.eq_of_same_members α e (fun x => iff_of_false (fun hx => he x (hαe x hx)) (he x))) hB hR hD hV
@@ -56,8 +56,8 @@ theoremₛ row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
         rcases (hβ α).mp hαβ' with hai | hai
         · exact (h.conditions.1.mem hiδ).transitive.memberSubset hai
         · exact fun x hx => (hai x).mp hx
-      obtain ⟨C, hC⟩ := (h.conditions.2.2 i).mp hiδ
-      obtain ⟨T, hT⟩ := (h.relations.2.2 i).mp hiδ
+      obtainₛ C from (h.conditions.2.2 i).mp hiδ
+      obtainₛ T from (h.relations.2.2 i).mp hiδ
       exact row_pil_comp_l hZF hω hχ hH hJ hSub hElem (hωsub i hi) hαi
         (h.stages α B R hB hR) (h.stages i C T hC hT).order
         (h.links α i B R C T hB hR hC hT hαi)

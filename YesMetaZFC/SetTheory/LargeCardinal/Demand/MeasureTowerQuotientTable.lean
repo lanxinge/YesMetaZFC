@@ -26,19 +26,19 @@ theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
   intro complete
   let kp := ZF.modelsKP Z
   let ρ : Env M 4 := ⟨fun i => [F,N,θ,P].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := {code := closedₛ (rq_desc_test_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : BinarySchema 4 := {code := closedₛ set! (A n F N θ P) ⟪⌜rq_desc_test_m⌝ₚ(P, θ, N, F, n, A)⟫}
   have sat n A : φ.denote ρ n A ↔ Rq_desc_test_d P θ N F n A := readₛ rq_desc_test_sat_l Z ..
   have fn := fn0_function_l kp desc.function
   obtain_dep ⟨C,A,ff,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     by_cases ne : ∃ k, M.mem k n
     · obtain_dep ⟨k,kw,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
-      obtain_dep ⟨f,_,kf⟩ := desc.function.2.1 k kw
-      obtain_dep ⟨g,_,ng⟩ := desc.function.2.1 n nw
+      chaseₛ [desc.function] at k as ⟨f,_,kf⟩
+      chaseₛ [desc.function] at n as ⟨g,_,ng⟩
       obtain_dep ⟨U,B,nU,bU,lower⟩ := desc.drop k n f g s kf ng
       refine ⟨B,(sat n B).mpr ⟨U,nU,bU,fun i f' g' si if' ng' v vb => ?_⟩⟩
       have e := Structure.SuccessorOf.predecessor_eq Z.1 ((hw.isOrdinal kp).mem kw) s si
       chaseₛ
-    · obtain_dep ⟨U,_,nU⟩ := tower.function.2.1 n nw
+    · chaseₛ [tower.function] at n as ⟨U,_,nU⟩
       obtain_dep ⟨X,_,u,_⟩ := tower.measures n U nU
       exact ⟨X,(sat n X).mpr ⟨U,nU,u.1.2.1,fun k f g s _ _ _ _ => (ne ⟨k,s.predecessor_mem⟩).elim⟩⟩)
   have test {n B} (nB : Rd_entry_d n B A) := (sat n B).mp (table n B nB)
@@ -53,11 +53,11 @@ theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
   obtainₛ (point) G, fn', eval := ⟪n ∈ ω ↦ a ∈ θ | Rq_thread_eval_d(P, w, F, n, a)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨f,_,nf⟩ := desc.function.2.1 n nw
+    chaseₛ [desc.function] at n as ⟨f,_,nf⟩
     obtain_dep ⟨X,xx,hf⟩ := desc.words n f nf
     obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw wf nw
     have fs := fn0_of_function_l kp sf
-    obtain_dep ⟨a,_,sa⟩ := hf.2.1 s ((xx s).mpr fs)
+    chaseₛ [hf, ((xx s).mpr fs)] at s as ⟨a,_,sa⟩
     refine ⟨a, (hf.bound_l sa).2, ⟨f,s,nf,fs,(ds_restrict_iff_l I sf wf.1).mp cut,sa⟩, ?_⟩
     intro b hb
     obtain_dep ⟨g,t,ng,ft,tw,tb⟩ := hb
@@ -65,16 +65,16 @@ theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
     subst g
     have et := unique fs ft ((ds_restrict_iff_l I sf wf.1).mp cut) tw
     subst t
-    exact (fn0_function_l kp hf).1.2 s a b sa tb
+    chaseₛ
   obtain_dep ⟨R,well,edges⟩ := wf_membership_l Z θ
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m a b suc na mb
   obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := ((eval n a).mp na).2
   obtain_dep ⟨g,t,mg,ft,tw,tb⟩ := ((eval m b).mp mb).2
-  obtain_dep ⟨B,_,mB⟩ := ff.2.2 m (fn'.input_mem_of_pairMember mb)
+  chaseₛ [ff] at m as ⟨B,_,mB⟩
   obtain_dep ⟨v,vB,fv,vw⟩ := thread m B mB
   obtain_dep ⟨_,_,_,lower⟩ := test mB
-  obtain_dep ⟨u,fu,uv,c,cθ,d,dθ,uc,vd,dc⟩ := lower n f g suc nf mg v vB
+  obtain_dep ⟨u,fu,uv,c,cθ,d,dθ,uc,vd,dc⟩ := fillₛ lower via []
   have eu := unique fu fs (fun x h => vw x (uv x h)) sw
   have ev := unique fv ft vw tw
   subst u v
@@ -96,7 +96,7 @@ theoremₛ rq_bad_tower_reps_l (CM) {ω P H θ U_t N}
   intro C A tests large
   apply Classical.byContradiction
   intro noThread
-  obtain_dep ⟨T,tree,branches,levels⟩ := rq_thread_tree_l Z CM hw space tower tests large
+  obtain_dep ⟨T,tree,branches,levels⟩ := fillₛ rq_thread_tree_l via []
   obtain_dep ⟨α,R,αθ,rank⟩ := rq_tree_rank_bounded_l Z CM hw space tree oθ size
     (fun f ff path => noThread ⟨f,by balance [fn0_of_function_l] ,(branches f ff).mp path⟩)
   balance [no, rq_rank_reps_l]
@@ -141,12 +141,12 @@ theoremₛ rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N}
     ∃ C J, Rq_tower_quotients_d ω P θ N C J := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [N,θ,P].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {code := closedₛ rq_tower_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 3 := {code := closedₛ set! (c n N θ P) ⟪⌜rq_tower_row_m⌝ₚ(P, θ, N, n, c)⟫}
   have sat n c : φ.denote ρ n c ↔ Rq_tower_row_d P θ N n c := readₛ rq_tower_row_sat_l Z ..
   obtain_dep ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ ω fun n nw => by
-    obtain_dep ⟨U,_,nU⟩ := tower.function.2.1 n nw
+    chaseₛ [tower.function] at n as ⟨U,_,nU⟩
     obtain_dep ⟨X,xx,u,cc⟩ := tower.measures n U nU
-    obtain_dep ⟨G,δ,q,h⟩ := rq_ordinal_quotient_l Z hw (ZFC.dc_l I CM hw) oθ ne u cc
+    obtain_dep ⟨G,δ,q,h⟩ := fillₛ rq_ordinal_quotient_l via [ZFC.dc_l I CM hw]
     obtain_dep ⟨c,code⟩ := rd_quad_exists_l kp X G δ q
     exact ⟨c,(sat n c).mpr ⟨U,X,G,δ,q,nU,code,xx,(rq_ordinal_spec_l Z).mpr h⟩⟩
   exact ⟨C,J,fn0_of_function_l kp fn,fun n c h => (sat n c).mp (graph n c h)⟩

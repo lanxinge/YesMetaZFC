@@ -32,7 +32,7 @@ theoremₛ fi_prefix_meets_l (h : M.Models ZF) {ω P f}
     exact fun n _ T U ht hu => h.1.eq_of_same_members T U (fun x =>
       (ht x).trans (hu x).symm)
   case bound => exact fun n T _ ht => (pow T).mpr fun x hx => ((ht x).mp hx).1
-  exact ⟨C, cc, read⟩
+  balance via []
 
 /-- 每个前缀交是原取值域的一个实际有限交。 -/
 theoremₛ fi_prefix_base_l (h) {ω S f n T} (hw : M.IsOmega ω)
@@ -45,8 +45,8 @@ theoremₛ fi_prefix_base_l (h) {ω S f n T} (hw : M.IsOmega ω)
   have gr : M.IsSetFunctionFromTo I g n R := ⟨gs.1, gs.2.1, fun i hi =>
     (gs.2.2 i hi).imp fun A ha => ⟨(rr A).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have fin := ZF.finite_image_l I h hw ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ => id)⟩ gr
-    (fun A ar => ((rr A).mp ar).imp fun i ia => ⟨gs.input_mem_of_pairMember ia, ia⟩)
-  refine ⟨R, fun A ar => ((rr A).mp ar).elim fun _ ia => gs.output_mem_of_pairMember ia, fin, ?_⟩
+    (fun A ar => ((rr A).mp ar).imp fun i ia => ⟨by chaseₛ, ia⟩)
+  refine ⟨R, fun A ar => ((rr A).mp ar).elim fun _ ia => by chaseₛ, fin, ?_⟩
   intro x
   exact (tt x).trans (and_congr_right fun _ => ⟨fun hx A ha =>
     ((rr A).mp ha).elim fun i ia => hx i ((gg.2 i A).mp ia).1 A ((gg.2 i A).mp ia).2,
@@ -74,9 +74,9 @@ theoremₛ fi_countable_pseudointersection_l (h) {ω P p S} (hw pow) (filter' : 
     (fun i n A B in' ia nb =>
       fi_prefix_desc_l I (wo.mem (cc.input_mem_of_pairMember nb)) in' (row i A ia) (row n B nb))
   refine ⟨X, xw, xi, fun A ha => ?_⟩
-  obtain ⟨i, iw, ai⟩ := ji.1.2.2 A ha
+  chaseₛ [ji] at A as ⟨i, iw, ai⟩
   obtain ⟨n, sn, nw⟩ := hw.1.2 i iw
-  obtain ⟨T, _, nt⟩ := cc.2.2 n nw
+  chaseₛ [cc] at n as ⟨T, _, nt⟩
   obtain ⟨F, hf, err⟩ := lower n T nt
   exact ⟨F, hf, fun x hx => (err x hx).imp_left (fun hT =>
     ((row n T nt x).mp hT).2 i sn.predecessor_mem A (covers A i ai))⟩

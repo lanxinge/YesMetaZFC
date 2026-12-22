@@ -38,7 +38,7 @@ theoremₛ co_family_hc_image_l {ω Ω Λ A W τ}
   let KE := ZF.modelsKP ZE
   let J := kp_pair_l KE
   obtain_dep ⟨C,A',_,_,ba,sub',_,_,_,_,base,_,old,_,templates⟩ :=
-    co_family_template_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ vp wp wsize
+    (fillₛ co_family_template_image_l via [])
   have real x : M.mem x d.B ↔ Fn0_d ω ω x :=
     (d.baire.2 x).trans ⟨fn0_of_function_l K,fn0_function_l K⟩
   have real' x : E.mem x C ↔ Fn0_d (e ω) (e ω) x :=
@@ -49,13 +49,13 @@ theoremₛ co_family_hc_image_l {ω Ω Λ A W τ}
   obtain_dep ⟨o,hz,ow⟩ := hw.1.1
   have zero' x : ¬ E.mem x (e o) := fun h => (ef o x).mp h |>.elim fun a h => hz a h.1
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
-  have index' := index.image_l Z ZE e ei ef hw
+  haveₛ index' := index.image_l via [Z]
   refine ⟨A',fun x => (base x).1,old,?_⟩
   intro n φ v hv
   have codes (i : Fin n) : ∃ b, Fn0_d ω ω b ∧ Kh_name_d ω o f g b (v i) := by
     obtain_dep ⟨T,h,cv⟩ := hv i
     balance via [kc_object_encode_l Z hw ow index cv]
-  obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice codes
+  obtainₛ r from Classical.axiomOfChoice codes
   let m := n+2
   let w : Fin m → M.Domain := Fin.cases f (Fin.cases g r)
   let t (i : Fin n) : Fin m := i.succ.succ
@@ -70,7 +70,7 @@ theoremₛ co_family_hc_image_l {ω Ω Λ A W τ}
     obtain_dep ⟨D,T,F,iso⟩ := (hr i).2
     exact ⟨e D,e T,e F,iso.image_l Z ZE e ei ef⟩
   obtain_dep ⟨T,S,tW,sW,Tg,Te,_⟩ := templates m η
-  have cmp := co_family_old_template_l CM ZE e ei ef d hw ba.1 tW Tg w wB
+  haveₛ cmp := co_family_old_template_l via [ba.1, Tg]
   have localTruth := kc_hc_compile_truth_l Z hw (ZFC.dc_l I CM hw) hz ow real sub φ p q t w v index
     (fun i => (hr i).2)
   have extTruth := kc_hc_compile_truth_l ZE ba.1 (ZFC.dc_l J CE ba.1) zero' (mem.mpr ow) real' sub'
@@ -105,8 +105,8 @@ theoremₛ Co_family_budget_d.forcing_names_l {ω Ω Λ A V B}
   obtainₛ W', pow' := ⟪𝒫(Y)⟫
   have lim := reg.isLimitOrdinal
   have YV := ZF.v_product_mem_l I Z hV lim wV bV prod
-  obtain_dep ⟨τ,τη,size⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim wV pow)
-  obtain_dep ⟨μ,μη,size'⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim YV pow')
+  obtain_dep ⟨τ,τη,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [v_power_mem_l I hV lim wV pow]
+  obtain_dep ⟨μ,μη,size'⟩ := fillₛ ZFC.inaccessible_member_small_l via [v_power_mem_l I hV lim YV pow']
   have oβ := hΛ.mem d.bound
   have ηβ := oβ.transitive d.χ d.measure_lt d.η d.prepare_lt
   exact_pack ⟨W,τ,Y,W',μ,oβ,pow,size,oβ.transitive d.η ηβ τ τη,prod,pow',size',oβ.transitive d.η ηβ μ μη⟩
@@ -123,9 +123,9 @@ theoremₛ co_family_forcing_budget_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R}
       Acc M.mem d.η ∧ V_d I d.η V ∧ M.mem B V ∧ M.mem R V ∧ M.IsOrdinal d.β ∧
       M.IsPowerSetOf W ω ∧ M.CardinalLessOrEqual I W τ ∧ M.mem τ d.β ∧
       M.IsCartesianProduct I Y ω B ∧ M.IsPowerSetOf W' Y ∧ M.CardinalLessOrEqual I W' μ ∧ M.mem μ d.β := by
-  obtain ⟨d,ξη⟩ := co_family_budget_above_l CM hw hΩ hΛ ξΛ cof Λm meas acc ba tc la aB
+  obtain ⟨d,ξη⟩ := fillₛ co_family_budget_above_l via []
   obtain_dep ⟨_,V,_,_,reg,_,hV,_⟩ := d.woodin
-  have toV := ZF.v_mono_l I Z rank hV (reg.isCardinal.1.transitive.memberSubset ξη)
+  haveₛ toV := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset ξη]
   obtain_dep ⟨W,τ,Y,W',μ,oβ,pow,size,τβ,prod,pow',size',μβ⟩ := d.forcing_names_l CM hw hΛ hV (toV B bV)
   have ηβ := oβ.transitive d.χ d.measure_lt d.η d.prepare_lt
   have ηm := meas.1.1.transitive Λ Λm d.η (hΛ.transitive d.β d.bound d.η ηβ)
@@ -160,27 +160,27 @@ theoremₛ co_family_outer_hull_l {ω Ω Λ A V}
   obtain_dep ⟨w,V₀,hw₀,wη,reg,strong,_,_⟩ := d.woodin
   have eq := hw₀.eq_l Z.1 hw
   subst w
-  obtain_dep ⟨μ,μη,small⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong rank bV
+  obtain_dep ⟨μ,μη,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rank, bV]
   have μχ := d.regular.isCardinal.1.transitive d.η d.prepare_lt μ μη
-  have wd := cr_small_woodin_l CM hw d.woodin rank acc bV rV bV O gen gb e ei ef ec
-  obtain_dep ⟨reg',strong'⟩ := small_inaccessible_l CM hw d.omega_lt small μχ d.regular d.strong O gen gb e ei ef ec
-  have hω := image_omega_kp_l e ei ef Z KE hw
+  haveₛ wd := cr_small_woodin_l via [d.woodin]
+  obtain_dep ⟨reg',strong'⟩ := fillₛ small_inaccessible_l via [d.omega_lt, d.regular, d.strong]
+  haveₛ hω := image_omega_kp_l via [Z]
   have wχ := mem.mpr d.omega_lt
   have ηχ := mem.mpr d.prepare_lt
   obtain ⟨Ω',isΩ⟩ := ZF.exists_hartogsNumber ZE J (e ω)
   obtain_dep ⟨_,_,_,_,_,Ωη⟩ := Prep.woodin_inaccessible_above_omega1_l CE hω isΩ wd
   have Ωχ := reg'.isCardinal.1.transitive (e d.η) ηχ Ω' Ωη
   obtain_dep ⟨C,rc⟩ := ZF.v_exists_l J ZE reg'.isCardinal.1
-  have layer := ZFC.inaccessible_hereditary_l J CE hω wχ reg' strong' rc
+  haveₛ layer := ZFC.inaccessible_hereditary_l via [rc]
   have wC := ZF.v_ordinal_mem_l J ZE rc wχ
   obtain_dep ⟨c,R',src⟩ := il_smem_exists_l KE ⟨e ω,wC⟩
-  obtain_dep ⟨f,enum⟩ := ZFC.inaccessible_enumeration_l J CE hω wχ reg' strong' rc
-  obtainₛ g, inv := ⟪invₛ(f)⟫ via enum
+  obtain_dep ⟨f,enum⟩ := fillₛ ZFC.inaccessible_enumeration_l via [rc]
+  obtainₛ g, inv := ⟪invₛ(f)⟫
   obtainₛ P, pow := ⟪𝒫(e d.η)⟫
   obtain_dep ⟨B',ba⟩ := baire_exists_l J ZE hω
   have bC := ZF.v_function_space_mem_l J ZE rc reg'.isLimitOrdinal wC (fun _ h => h) ba.2
   have includeB : E.MemberSubset B' C := ZF.h_transitive_l J ZE layer B' bC
-  obtainₛ j, jj := ⟪B' ↪ C⟫ using J via includeB
+  obtainₛ j, jj := ⟪B' ↪ C⟫ using J
   exact_pack ⟨Ω',C,c,R',P,B',isΩ,Ωχ,wd,reg',strong',layer,src,⟨g,inv.1⟩,pow,strong'.2 _ ηχ P pow,
     ba,ZF.exists_compositionInjection ZE J jj inv.1,fun A' h =>
       ZF.h_subsets_l J ZE reg'.isLimitOrdinal layer bC A' h⟩
@@ -211,13 +211,13 @@ theoremₛ co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b}
   let J := kp_pair_l (ZF.modelsKP ZE)
   have mem {a b : M.Domain} := image_member_l e ei ef (a := a) (b := b)
   obtain_dep ⟨Ω',C,c,R',P,B',isΩ,Ωχ,wd,reg,strong,hC,src,enum,power,pη,bb,bsize,inside⟩ :=
-    co_family_outer_hull_l CM d hw ad rank bV rV O gen e gb ei ef ec
+    (fillₛ co_family_outer_hull_l via [])
   obtain_dep ⟨B₁,A',E',U',b₁,subA,subE,pool,cntU,trees,base,aneg,old,_,templates⟩ :=
-    co_family_template_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ prod pow' size'
+    (fillₛ co_family_template_image_l via [])
   have bEq := ZE.1.eq_of_same_members B₁ B' fun x => (b₁.2 x).trans (bb.2 x).symm
   subst B₁
   obtain_dep ⟨A₁,aRead,_,truth⟩ :=
-    co_family_hc_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ prod pow' size'
+    (fillₛ co_family_hc_image_l via [])
   have aEq := ZE.1.eq_of_same_members A₁ A' fun x => (aRead x).trans (base x).1.symm
   subst A₁
   let test := d.test_budget_l CM
@@ -241,7 +241,7 @@ theoremₛ co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b}
     have lp' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef lp
     have subset : M.MemberSubset d.E d.B := fun x h =>
       (d.baire.2 x).mpr (((d.test_eq x).mp h).elim fun _ b => b.2.2.1)
-    obtain_dep ⟨sv,sat⟩ := kh_analytic_truth_l CM hw hΩ d.baire d.real_words d.count_words lp d.n_pair subset
+    obtain_dep ⟨sv,sat⟩ := fillₛ kh_analytic_truth_l via [d.baire, d.real_words, d.count_words, d.n_pair]
     obtain_dep ⟨_,sat'⟩ := kh_analytic_truth_l CE bb.1 isΩ bb words cnt lp' digits subE
     intro h
     apply d.nonanalytic

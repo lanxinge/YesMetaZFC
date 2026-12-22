@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 合法低层查询在原图与延拓图下的实际对应。 -/
-def Ra_r1_read_d (k : M.Models KP) (ω ρ₀ Q₀ e Y p j j' : M.Domain) : Prop :=
+defₛ Ra_r1_read_d (k : M.Models KP) (ω ρ₀ Q₀ e Y p j j' : M.Domain) : Prop :=
   ∀ {u x s m a n F r i z l t q : M.Domain}, Rd_entry_d u p j' → M.mem x ρ₀ → M.mem m ω →
     M.IsSetFunctionFromTo (kp_pair_l k) s m ρ₀ → M.mem i ω → Oc_pair_d (kp_pair_l k) z i l →
     Sc_num_d (kp_pair_l k) ω a z → Ss1_formula_d (kp_pair_l k) ω a n F r → KPair_d M t l s → KPair_d M q x t →
@@ -19,7 +19,7 @@ def Ra_r1_read_d (k : M.Models KP) (ω ρ₀ Q₀ e Y p j j' : M.Domain) : Prop 
       (M.mem q Q₀ ↔ Ssk_wit_d (kp_pair_l k) ω e Y u a i s x)
 
 /-- 每个元素都是以给定标准参数和有限低序数列作实参的唯一 Σ₁ 取值。 -/
-def Ra_r1_gen_d (k : M.Models KP) (ω e Y ρ u : M.Domain) : Prop :=
+defₛ Ra_r1_gen_d (k) (ω e Y ρ u : M.Domain) : Prop :=
   ∀ y, M.mem y Y → ∃ a n F r i m s, Ss1_formula_d (kp_pair_l k) ω a n F r ∧ M.mem i ω ∧ M.mem m ω ∧
     M.IsSetFunctionFromTo (kp_pair_l k) s m ρ ∧
     ∀ z, M.mem z Y → (Ssk_wit_d (kp_pair_l k) ω e Y u a i s z ↔ z = y)
@@ -67,15 +67,15 @@ theoremₛ Ra_r1_d.pullback_section_l (Z)
   have nat₀ u (hu : M.mem u ω) := low₀ u (ra_limit_omega_l Z hw lim₀ u hu)
   have lw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
   have ll := f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ l lw
-  have xB := f.inject.1.input_mem_of_pairMember xy
-  have sB := f.inject.1.input_mem_of_pairMember ss
+  chaseₛ as xB : M.mem x B₀
+  chaseₛ as sB : M.mem s B₀
   have tB := cl .opair l s l (nat₀ l lw) sB (nat₀ l lw) t (rd_opair_value_l Z.1 key)
   have qB := cl .opair x t x xB tB xB q (rd_opair_value_l Z.1 tag)
-  obtain_dep ⟨t',_,tt⟩ := f.inject.1.2.2 t tB
-  obtain_dep ⟨q',_,qq⟩ := f.inject.1.2.2 q qB
+  chaseₛ [f.inject] at t as ⟨t',_,tt⟩
+  chaseₛ [f.inject] at q as ⟨q',_,qq⟩
   have key' := (f.kpair_l k s₀ h.model tr₀ tr ll ss tt).mp key
   have tag' := (f.kpair_l k s₀ h.model tr₀ tr xy tt qq).mp tag
-  have read := (h.query_l Z hw yr key' tag' mw fn iw idx num ha).2
+  have read := (fillₛ h.query_l via []).2
   exact (f.mark_l k s₀ h.model qq).trans (((spred_read_l I k h.model q' q').1).symm.trans read)
 
 private theoremₛ ra_r1_pullback_sequence_l (Z)
@@ -92,31 +92,30 @@ private theoremₛ ra_r1_pullback_sequence_l (Z)
   have nat₀ a (aw : M.mem a ω) := ((ht₀ a).mp (ra_limit_omega_l Z hw lim₀ a aw)).1
   have nat := f.nat_fixed_l Z hw s₀ s₁ tr₀ tr nat₀
   obtain_dep ⟨U,uB,tu,sU⟩ := ja_transitive_enclosure_l Z h₀ (f.inject.1.input_mem_of_pairMember ss)
-  obtain_dep ⟨U',_,uu⟩ := f.inject.1.2.2 U uB
-  let η (s U : M.Domain) : Env M 2 := ⟨Fin.cases s (fun _ => U),fun _ => U⟩
-  let φ : Formula 1 2 := .conj (.mem (.bound 0) (.bound 1)) (Formula.isTransitive (.bound 1))
+  chaseₛ [f.inject] at U as ⟨U',_,uu⟩
+  let η (s U : M.Domain) := envₛ[s, U]
+  let φ : Formula 1 2 := set! (x y) ⟪x ∈ y ∧ Trans(y)⟫
   have read s U : Formula.satisfies (η s U) φ ↔ M.mem s U ∧ M.TransitiveSet U := by
     simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_isTransitive_iff]
     rfl
   have dφ : φ.IsDelta0 := .conj (.mem ..) (Formula.isTransitive_delta0 _)
-  have cφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
-  have bound := f.base_l I k s₀ s₁ tr₀ tr dφ cφ (η s U) (η s' U') (Fin.cases ss (fun _ => uu))
+  have cφ : φ.FreeClosed := by closedₛ
+  have bound := f.base_l I k s₀ s₁ tr₀ tr dφ cφ (η s U) (η s' U') (by rowₛ)
   obtain ⟨s'U,tu'⟩ := (read s' U').mp (bound.mp ((read s U).mpr ⟨sU,tu⟩))
   let ξ (s U : M.Domain) : Env M 3 := ⟨fun i => [m,U,s].get i,fun _ => U⟩
   let ψ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have check s U : Formula.satisfies (ξ s U) ψ ↔ Fn0_d m U s := fn0_sat_l k.1 ..
   have dp : ψ.IsDelta0 := fn0_delta_l ..
   have cp : ψ.FreeClosed := by balance [fn0_m_freeClosed, Eq.refl]
-  have law := f.base_l I k s₀ s₁ tr₀ tr dp cp (ξ s U) (ξ s' U')
-    (Fin.cases (nat m mw) (Fin.cases uu (Fin.cases ss (fun i => i.elim0))))
+  have law := f.base_l I k s₀ s₁ tr₀ tr dp cp (ξ s U) (ξ s' U') (by rowₛ)
   have cert := (check s U).mp (law.mpr ((check s' U').mpr
     ((fn0_of_function_l k fn).retarget_l (fun _ _ h => (rd_entry_transitive_l tu' s'U h).2))))
   refine fn0_function_l k (cert.retarget_l (fun i x ix => ?_))
   have iw := (hw.isOrdinal k).transitive m mw i (cert.bound_l ix).1
-  obtain_dep ⟨x',x'B,xx⟩ := f.inject.1.2.2 x (tr₀ U uB x (cert.bound_l ix).2)
+  chaseₛ [f.inject, (tr₀ U uB x (cert.bound_l ix).2)] at x as ⟨x',x'B,xx⟩
   have ix' := (f.entry_l k s₀ s₁ tr₀ tr (nat i iw) xx ss).mp ix
   exact (ht₀ x).mpr ⟨tr₀ U uB x (cert.bound_l ix).2,
-    (f.ordinal_l k s₀ s₁ tr₀ tr xx).mpr (hρ.mem (fn.output_mem_of_pairMember ix'))⟩
+    (f.ordinal_l k s₀ s₁ tr₀ tr xx).mpr (hρ.mem (by chaseₛ))⟩
 
 /-- 回拉谓词与坍塌层在源投影高度上、用参数原像解释的整张原生 Σ₁ 主码相等。 -/
 theoremₛ Ra_r1_d.pullback_master_l (Z)
@@ -134,7 +133,7 @@ theoremₛ Ra_r1_d.pullback_master_l (Z)
   intro q
   constructor
   · intro hq
-    obtain_dep ⟨q',_,qq⟩ := f.inject.1.2.2 q (s₀.2.1 q hq)
+    chaseₛ [f.inject, (s₀.2.1 q hq)] at q as ⟨q',_,qq⟩
     obtain_dep ⟨x',t',l,s',tag',key',x'r,⟨m,mw,fs'⟩,z,i,a,n,F,r,iw,idx,num,ha,_⟩ :=
       (h.code q').mp ((f.mark_l k s₀ h.model qq).mp hq)
     obtain_dep ⟨x,t,xx,tt,tag⟩ := f.kpair_preimage_l k s₀ h.model tr₀ tr qq tag'
@@ -142,13 +141,12 @@ theoremₛ Ra_r1_d.pullback_master_l (Z)
     have lw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
     have le := f.inject.2 l₀ l l ll (f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ l lw)
     subst l₀
-    have xr := (ht₀ x).mpr ⟨f.inject.1.input_mem_of_pairMember xx,by balance [Iff.mpr, f.ordinal_l, h.model, ρo.mem]⟩
+    have xr := (ht₀ x).mpr ⟨by chaseₛ,by balance [Iff.mpr, f.ordinal_l, h.model, ρo.mem]⟩
     have fs := ra_r1_pullback_sequence_l Z hw h₀ ht₀ lim₀ ρo tr s₀ h.model f ss mw fs'
     obtain_dep ⟨_,_,_,_,_,_,truth⟩ := read up xr mw fs iw idx num ha key tag
     exact ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth.mp hq⟩
   · rintro ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth⟩
-    obtain_dep ⟨_,_,_,_,_,_,read⟩ := read up xr mw fs iw idx num ha key tag
-    balance [read.mpr]
+    balance via [read up xr mw fs iw idx num ha key tag]
 
 /-- 源序数与参数原像足以唯一地生成坍塌层的每个元素。 -/
 theoremₛ Ra_r1_d.pullback_generate_l (Z)
@@ -176,25 +174,25 @@ theoremₛ Ra_r1_d.pullback_generate_l (Z)
   have natV x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
   have hf := (lift.s0_l I).hf_fixed_l Z hw rank hs' hs trY trC (ja_value_closed_l K ob hY).1 natY
   intro y yY
-  obtain_dep ⟨x,_,yx⟩ := lift.inject.1.2.2 y yY
+  chaseₛ [lift.inject] at y as ⟨x,_,yx⟩
   obtain_dep ⟨P,P',pf,pr,pp,val⟩ := names yx
   obtain_dep ⟨a,n,D,r,i,m,s,s',ha,iw,mw,fs,_,ss,_,_,read⟩ :=
-    h.pullback_program_l Z hw hC hs pc ob₀ h₀ lim₀ low₀ s₀ f pp pf pr pr_nv_point_sigma1_l pr_nv_point_closed_l
+    (fillₛ h.pullback_program_l via [pr_nv_point_sigma1_l, pr_nv_point_closed_l])
   obtain_dep ⟨s'',ss',ss''⟩ := sequence mw fs
   have eq := f.inject.1.1.2 s s'' s' ss' ss
   have back : Rd_entry_d s s' j' := eq ▸ ss''
   have aa := hf a (rd_sformula_mem_l Z hw (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) natV ha.1)
-  let P'' : N.Domain := ⟨P',h.initial _ (f.inject.1.output_mem_of_pairMember pp)⟩
+  let P'' : N.Domain := ⟨P',h.initial _ (by chaseₛ)⟩
   have test z t (zt : Rd_entry_d z t j') : Ssk_wit_d I ω e Y u a i s z ↔ Ra_nv_val_d k A C L p P' t := by
-    let x : N.Domain := ⟨t,lift.inject.1.output_mem_of_pairMember zt⟩
+    let x : N.Domain := ⟨t,by chaseₛ⟩
     let η : Env N 3 := ⟨fun i => [x,P'',⟨p,pc⟩].get i,fun _ => ⟨p,pc⟩⟩
     have native := lift.native_truth_l Z hw ob oa hY hC hs' hs zt up aa (nat i iw) back ha iw
     have run : Ssk_wit_d I ω c C p a i s' t ↔ Formula.satisfies η pr_nv_point_m := read x
     balance [native.trans, run.trans, pr_nv_point_read_l]
   refine ⟨a,n,D,r,i,m,s,ha,iw,mw,fs,fun z zY => ⟨?_,fun eq => eq.symm ▸ (test y x yx).mpr val⟩⟩
   intro hz
-  obtain_dep ⟨t,_,zt⟩ := lift.inject.1.2.2 z zY
+  chaseₛ [lift.inject] at z as ⟨t,_,zt⟩
   have eq := ((test z t zt).mp hz).unique_l Z hw (ra_order_coherence_l K og hL).2.1 val
-  exact lift.inject.2 z y x (eq ▸ zt) yx
+  balance [lift.inject.2]
 
 end YesMetaZFC.SetTheory.InnerModel

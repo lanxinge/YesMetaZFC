@@ -39,7 +39,7 @@ theoremₛ ra_idf_graph_mem_l (space : M.IsFunctionSpace I E ω X)
       obtain_dep ⟨x,y,code⟩ := rel.1 _ pq
       have edge : M.PairMember I x y Q := ⟨_,code,pq⟩
       obtain ⟨xx,yx⟩ := rel.2 x y edge
-      exact ⟨x,xx,y,yx,code,edge⟩
+      balance via []
   obtain_dep ⟨S,defS,_,edge⟩ := Idf_base_m.defines.relation_l Z (P := fun p _ => M.mem p Q) test
   obtain_dep ⟨u,ux⟩ := t.nonempty
   have defQ : Ra_def_subset_d I b.ω c b.X b.X Q :=
@@ -53,27 +53,27 @@ theoremₛ Ra_grade_d.mem_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X
   obtainₛ D,space := ⟪ω ⟶ X⟫ using I
   have read {F} (fn : M.IsSetFunctionFromTo I F X X) (h : Idf_rel_d I ω X R D F) :=
     ra_idf_graph_mem_l Z hw oa lev hs st cut space
-      ⟨fn.1.1,fun _ _ e => ⟨fn.input_mem_of_pairMember e,fn.output_mem_of_pairMember e⟩⟩ h
-  obtain ⟨dg,dh⟩ := g.defines_l Z hw oa lev og ord hs space
-  exact ⟨read g.functions_l.1 dg,read g.functions_l.2 dh⟩
+      ⟨fn.1.1,fun _ _ e => ⟨by chaseₛ,by chaseₛ⟩⟩ h
+  obtain ⟨dg,dh⟩ := fillₛ g.defines_l via []
+  balance [g.functions_l.1, g.functions_l.2]
 
 omit st cut in
 /-- 规范壳中给出的函数在壳中实参上的取值仍在壳中。 -/
-theoremₛ Ra_sw_closed_d.apply_l {f x y} (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L)
+theoremₛ Ra_sw_closed_d.apply_l {f x y} (og ord)
     (h : Ra_sw_closed_d k ω A X L U) (fu : M.mem f U) (xu : M.mem x U)
     (fn : M.IsSetFunction I f) (xy : Rd_entry_d x y f) : M.mem y U := by
   have tr := ja_value_trans_l K lev
   have yx := (rd_entry_transitive_l tr (h.1 _ fu) xy).2
   let N := smdl_structure_l I (R := R) hs.1.2.1
-  let ρ : Env N 2 := ⟨Fin.cases ⟨x,h.1 _ xu⟩ (fun _ => ⟨f,h.1 _ fu⟩),fun _ => ⟨y,yx⟩⟩
+  let ρ := envₛ[N | ⟨x,h.1 _ xu⟩, ⟨f,h.1 _ fu⟩]
   let φ := rd_entry0_m (.bound 1 : Term 3) .newest (.bound 2)
   have hd : φ.IsDelta0 := rd_entry0_delta_l ..
-  have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
+  have hc : φ.FreeClosed := by closedₛ
   have read (v : N.Domain) : Formula.satisfies (ρ.push v) (pr_base_m φ) ↔ Rd_entry_d x v.val f :=
     (pr_base_sat_l I k hs tr _ φ hd).trans (rd_entry0_sat_l Z.1 _ (.bound 1) .newest (.bound 2))
   obtain_dep ⟨v,vu,val⟩ := h.host_witness_l Z hw oa lev og ord hs (fun _ _ => Iff.rfl)
-    fu (.bounded (.pure hd)) (pr_base_closed_l φ hc) ρ (Fin.cases xu (fun _ => fu))
+    fu (.bounded (.pure hd)) (pr_base_closed_l φ hc) ρ (by rowₛ)
     ⟨⟨y,yx⟩,(read ⟨y,yx⟩).mpr xy⟩
-  exact fn.2 x _ _ ((read v).mp val) xy ▸ vu
+  balance [fn.2]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -48,7 +48,7 @@ theoremₛ Rp_name_d.prefix_transfer_l {ω A P R r n C S W}
   have eq : D = C := hM.1.eq_of_same_members D C
     (fun p => (canonical.stage.conditions p).trans (stage.conditions p).symm)
   subst D
-  obtain_dep ⟨a,ha,ga,forced⟩ := (name.prefix_truth_l hM hw fa product canonical hn g φ hc ρ params η values).mp truth
+  obtain_dep ⟨a,ha,ga,forced⟩ := (fillₛ name.prefix_truth_l via [fa]).mp truth
   exact (forcing_closed_truth_l hN (em_order_l hM.1 hN.1 e elem (product.order_l hM)) h
     φ hc (image_env_l e ρ) η' images).mp ⟨e a,accepted a ha ga,by balance [Iff.mp, em_forces_l]⟩
 
@@ -113,9 +113,7 @@ theoremₛ Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV :
     name.prefix_transfer_l hM hN e elem hw fa product stage hn g h accepted φ hc
       ⟨fun i => [t₁, t₂, τ].get i, fun _ => t₁⟩
       (Fin.cases (Or.inr nt₁) (Fin.cases (Or.inr nt₂) (Fin.cases (Or.inr nt) (fun i => Fin.elim0 i))))
-      ⟨fun i => [d₁, d₂, y].get i, fun _ => y⟩ ⟨fun i => [e₁, e₂, z].get i, fun _ => z⟩
-      (Fin.cases vd₁ (Fin.cases vd₂ (Fin.cases vy (fun i => Fin.elim0 i))))
-      (Fin.cases ve₁ (Fin.cases ve₂ (Fin.cases vz (fun i => Fin.elim0 i)))) sat
+      ⟨fun i => [d₁, d₂, y].get i, fun _ => y⟩ ⟨fun i => [e₁, e₂, z].get i, fun _ => z⟩ (by rowₛ) (by rowₛ) sat
   obtain_dep ⟨t,u,ntw,vt,vu,fu⟩ := check ω
   have moved := tr3 ntw ntw vt vt vu vu (fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
     (fn0_m_freeClosed _ _ _ rfl rfl rfl) ((fn0_sat_l hD.1 _ _ _ _).mpr fy)
@@ -137,7 +135,7 @@ theoremₛ Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV :
   have Z := fn0_function_l hV fz
   apply (X.1.1.eq_of_pairMember_iff hV.1 Z.1.1 (fun i j => ⟨edge,?_⟩)).symm
   intro ij
-  obtain_dep ⟨k,_,ik⟩ := X.2.2 i (Z.input_mem_of_pairMember ij)
+  chaseₛ [X] at i as ⟨k,_,ik⟩
   exact Z.1.2 i k j (edge ik) ij ▸ ik
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -153,7 +151,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}} {V : Structure.{w}}
 
-noncomputable def Fp_truth_d (hM : M.Models ZF) (k : M.Domain → V.Domain) (ω A P R C : M.Domain)
+noncomputable defₛ Fp_truth_d (hM : M.Models ZF) (k : M.Domain → V.Domain) (ω A P R C : M.Domain)
     (H₀ : M.Domain → Prop) {n} (φ : Formula 1 n) (x : Fin n → V.Domain) : Prop :=
   (∀ i, Fn0_d (k ω) (k ω) (x i)) ∧
   ∃ G : M.Domain → Prop, Generic_d M P R P G ∧ (∀ p, M.mem p C → (G p ↔ H₀ p)) ∧
@@ -165,9 +163,9 @@ noncomputable def Fp_truth_d (hM : M.Models ZF) (k : M.Domain → V.Domain) (ω 
       (∀ i, Name_d M C (τ i) ∧ Qval_d M P R P G (τ i) (y i) ∧ Fn_read_d k a (y i) (x i)) ∧
       Relative.Dr_truth_d Z φ y
 
-theoremₛ Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Models KP)
+theoremₛ Fp_truth_d.transfer_l (hM) (hN : N.Models ZF) (hV : V.Models KP)
     (e : M.Domain → N.Domain) (elem : Pe_d e)
-    (k : M.Domain → V.Domain) (ki : Function.Injective k)
+    (k) (ki : Function.Injective k)
     (kf : ∀ a y, V.mem y (k a) ↔ ∃ b, M.mem b a ∧ k b = y) (l : N.Domain → V.Domain)
     {ω A P R n C S W : M.Domain} (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W)
@@ -197,13 +195,13 @@ theoremₛ Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.M
   have movedName := (rp_name_image_l hM hN e elem name).rebase_l hN
     (fp_product_image_l hM hN e elem product) product'
   have eq : e r = r' := movedName.unique_l hN name'
-  have rz : Qval_d N (e P) (e R) (e P) H (e r) Z' := eq.symm ▸ value'
+  have rz : (fillₛ Qval_d .. (e r) Z') := eq.symm ▸ value'
   have targetName i : Name_d N (e P) (e (τ i)) :=
     (em_name_l hM.1 hN.1 e elem).mp (name_conditions_mono_l sub (params i).1)
   -- 名字像直接给出商元素，无须选择目标解释或商代表元。
   let z : Fin d → E.Domain := fun i => Quot.mk (Name_eq_d N (e P) (e R) (e P) H) ⟨e (τ i),targetName i⟩
   have vz i : Qval_d N (e P) (e R) (e P) H (e (τ i)) (z i) := ⟨targetName i,rfl⟩
-  obtain_dep ⟨Z₀,v₀,members⟩ := name.value_l hM hw fa product g
+  obtain_dep ⟨Z₀,v₀,members⟩ := fillₛ name.value_l via [fa]
   have realValue i : Fn0_d (a ω) (a ω) (y i) :=
     ((members (y i)).mp ((qval_unique_l v₀ value).symm ▸ old.1 i)).function_l hM hw fa product g a ground
   refine ⟨z,fun i => fillₛ Rp_name_d.real_transfer_l via [name, stage, accept,
@@ -261,7 +259,7 @@ theoremₛ Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Doma
     (truth : Relative.Dr_truth_d Z φ y) :
     ∃ i m C S, M.mem i ω ∧ M.SuccessorOf m i ∧ M.mem m ω ∧
       Fp_prefix_d hZF ω A m C S ∧ Fp_truth_d hZF k ω A P R C G φ x := by
-  obtain_dep ⟨Z₀,value₀,members⟩ := name.value_l hZF hw fa product generic
+  obtain_dep ⟨Z₀,value₀,members⟩ := fillₛ name.value_l via [fa]
   have eq := qval_unique_l value₀ value
   have each a : ∃ m C S τ, M.mem m ω ∧ Fp_prefix_d hZF ω A m C S ∧
       Name_d M C τ ∧ Qval_d M P R P G τ (y a) := by
@@ -271,7 +269,7 @@ theoremₛ Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Doma
   obtain_dep ⟨a,stages⟩ := Classical.axiomOfChoice each
   have natural s : M.mem (a s) ω := by
     balance via [stages s]
-  obtain_dep ⟨i,hi,bound⟩ := rp_finite_bound_l hZF hw a natural
+  obtain_dep ⟨i,hi,bound⟩ := fillₛ rp_finite_bound_l via []
   obtain_dep ⟨m,succ,hm⟩ := hw.1.2 i hi
   obtain_dep ⟨C,S,later⟩ := product.prefix_l hZF hm
   have names s : ∃ τ, Name_d M C τ ∧ Qval_d M P R P G τ (y s) := by

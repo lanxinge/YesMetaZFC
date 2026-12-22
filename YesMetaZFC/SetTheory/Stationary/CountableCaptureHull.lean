@@ -34,35 +34,34 @@ theoremₛ ch_countable_subset_l (hwX : M.mem ω X) {A} (hAX : M.mem A X)
   obtain_dep ⟨f,fn⟩ := count
   have ff := fn0_of_function_l (ZF.modelsKP Z) fn.1
   have hfH := ZFC.h_relation_l hZFC hω regular above hH (sub.subset A hAX) (sub.subset ω hwX) ff.1
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => ω),fun _ => A⟩
+  let ρ := envₛ[A, ω]
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest) (sc_index_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ set! (x A z) ⟪⌜fn0_m⌝ₚ(A, z, x) ∧ ⌜sc_index_m⌝ₚ(z, A, x)⟫
     delta0 := deltaₛ .conj (fn0_delta_l ..) (sc_index_delta_l ..) }
   have read g : φ.toUnarySchema.denote ρ g ↔ Fn0_d A ω g ∧ Sc_index_d ω A g := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,sc_index_sat_l (ZF.modelsKP Z)]; rfl
-  obtain_dep ⟨g,hgX,hg⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
-    (Fin.cases hAX (fun _ => hwX)) hfH
-    ((read f).mpr ⟨ff,Sc_index_d.of_injection_l (ZF.modelsKP Z) (hω.isOrdinal (ZF.modelsKP Z)) fn⟩)
+  obtain_dep ⟨g,hgX,hg⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ (by rowₛ) hfH
+    ((read f).mpr ⟨ff,(fillₛ Sc_index_d.of_injection_l .. (hω.isOrdinal (ZF.modelsKP Z)) fn)⟩)
   obtain_dep ⟨gf,gi⟩ := (read g).mp hg
   intro a ha
-  obtain_dep ⟨n,hn,an⟩ := gf.2.1 a ha
-  have hnX := mh_natural_mem_l hZFC hω regular above hH model sub elem hn
-  let σ : Env M 2 := ⟨Fin.cases n (fun _ => g),fun _ => a⟩
-  let ψ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
+  chaseₛ [gf] at a as ⟨n,hn,an⟩
+  haveₛ hnX := mh_natural_mem_l via []
+  let σ := envₛ[n, g]
+  let ψ : Delta0UnarySchema 2 := {code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   have entry x : ψ.denote σ x ↔ Rd_entry_d x n g := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨b,hbX,hb⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem ψ σ
-    (Fin.cases hnX (fun _ => hgX)) ((ZF.h_transitive_l I Z hH) A (sub.subset A hAX) a ha)
+    (by rowₛ) ((ZF.h_transitive_l I Z hH) A (sub.subset A hAX) a ha)
     ((entry a).mpr an)
   have bn : Rd_entry_d b n g := (entry b).mp hb
-  exact gi.injective b (gf.bound_l bn).1 a ha n hn bn an ▸ hbX
+  balance [gi.injective]
 
 /-- Skolem 图在 X 中时，X 对这张图的全部有限元运算闭合。 -/
 theoremₛ ch_skolem_closed_l (hwX) {T K D U}
     (hTX : M.mem T X) (hKX : M.mem K X) (small : M.CardinalLessOrEqual I T ω)
     (fn : Fn0_d D U K) : Fc_closed_d I ω T K X := by
-  have labels := ch_countable_subset_l hZFC hω regular above hH model sub elem hwX hTX small
+  haveₛ labels := ch_countable_subset_l via []
   rintro x ⟨n,s,t,p,hn,fs,ht,pair,px⟩
-  have hsX := mh_finite_mem_l hZFC hω regular above hH model sub elem hn (fn0_of_function_l (ZF.modelsKP Z) fs)
+  haveₛ hsX := mh_finite_mem_l via [fn0_of_function_l (ZF.modelsKP Z) fs]
   obtain_dep ⟨p',hpX,hp⟩ := mh_kpair_l hZFC hω regular above hH model sub elem (labels t ht) hsX
   have eq := kpair_unique_l M Z.1 hp pair
   exact mh_function_value_mem_l Z hω (ZF.h_transitive_l I Z hH) model sub elem hKX (eq ▸ hpX) fn px
@@ -78,7 +77,7 @@ theoremₛ ch_hull_inside_l (hwX) {e U V u C T D K A Q}
   have ct := ZF.countable_product_l I Z hω (scode_countable_l I Z hω skolem.codes) ⟨id,hi.1⟩ skolem.labels
   haveₛ closedX := ch_skolem_closed_l via [fn0_of_function_l (ZF.modelsKP Z) skolem.graph]
   obtain_dep ⟨_,_,Y,_,_,_,_,_,hull⟩ := ZF.fc_hull_chain_l I Z hω skolem.graph hAU
-  have point := skolem.point_mem_l I Z hω target hull.2.2.1
+  haveₛ point := skolem.point_mem_l via [Z, hull.2.2.1]
   obtain_dep ⟨b,W,sy,ey⟩ := selem_of_skolem_l I Z hω target skolem.codes hull.2.1 point
     (skolem.closed_l I hull.2.1 hull.2.2.1)
   exact_pack ⟨Y,b,W,sy,ey,hull.1,hull.2.2.2 X hAX closedX,
@@ -151,8 +150,7 @@ theoremₛ ch_target_hull_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀ B�
   have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, selem_sat_l, native.1]
   have transported := (smem_formula_l I mn nn φ ρ).mp truth
   have rr := (rr_truth_native_l I mn.1.2.1 φ (selem_m_freeClosed _ _ _ rfl rfl rfl) ρ.bound).mpr transported
-  have values : (fun k => (ρ.bound k).val) = Fin.cases b'.val (Fin.cases e'.val (fun _ => ω)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  have values : (fun k => (ρ.bound k).val) = Fin.cases b'.val (Fin.cases e'.val (fun _ => ω)) := by rowₛ
   rw [values] at rr
   rw [eqe,eqb] at rr
   exact_pack ⟨Y,b,W,g,sy,ey,by',yx,hYN,hgN,inj,eqe ▸ e'.property,eqb ▸ b'.property,rr⟩
@@ -221,11 +219,10 @@ theoremₛ ch_target_capture_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀
   have pX : M.MemberSubset P X := fun x hx => ((joinP x).mp hx).elim
     (fun h => ((hB x).mp h).elim (hAX x) (hit.1 x)) (fun h => (hs x).mp h ▸ hbX)
   obtain_dep ⟨o,_,ho⟩ := hω.1.1
-  obtainₛ k, kf, _ := ⟪s ↦ o⟫ using I via ho
+  obtainₛ k, kf, _ := ⟪s ↦ o⟫ using I
   have smalls : M.CardinalLessOrEqual I s ω := ⟨k,kf,fun x y _ hx hy =>
-    ((hs x).mp (kf.input_mem_of_pairMember hx)).trans ((hs y).mp (kf.input_mem_of_pairMember hy)).symm⟩
-  have smallP := ZF.countable_union_two_l I Z hω
-    (ZF.countable_union_two_l I Z hω smallA smallt hB) smalls joinP
+    ((hs x).mp (by chaseₛ)).trans ((hs y).mp (by chaseₛ)).symm⟩
+  haveₛ smallP := ZF.countable_union_two_l via [Z, ZF.countable_union_two_l I Z hω smallA smallt hB]
   obtain_dep ⟨Y,a,W,g,sy,ey,py,yx,hYN,hgN,gi,_,_,internal⟩ :=
     ch_target_hull_l hZFC hω regular above hH model sub elem hwX strong hUN target skolem hDX hFX pU pX smallP
   have hitY : Ch_hit_d b Y t := ⟨fun x hx => py x (tP x hx),hit.2.1,
@@ -235,7 +232,7 @@ theoremₛ ch_target_capture_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀
   have captureTruth := (ch_capture_sat_l envₛ[Y, E] (.bound 1) .newest).mpr capture
   have truth := (rr_truth_mem_l I strong.transitive mn (ch_capture_m (d := 2) (.bound 1) .newest)
     (ch_capture_delta_l ..) (Fin.cases Y (fun _ => E))).mpr
-      ⟨Fin.cases hYN (fun _ => hEN),captureTruth⟩
+      ⟨by rowₛ,captureTruth⟩
   exact_pack ⟨Y,a,W,g,sy,ey,fun x hx => py x (aP x hx),yx,hYN,hgN,gi,py b bP,hitY,internal,truth⟩
 
 end YesMetaZFC.SetTheory.Stationary

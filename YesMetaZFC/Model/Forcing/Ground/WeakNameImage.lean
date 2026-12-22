@@ -55,9 +55,9 @@ theoremₛ weak_ground_value_image_l (a : M.Domain) : ground_map_l M wf a = grou
     rw [ground_map_full_l,ground_map_full_l]
     constructor
     · rintro ⟨b,hb,rfl⟩
-      exact ⟨e b,(full a _).mpr ⟨b,hb,rfl⟩,(ih b hb).symm⟩
+      balance via []
     · rintro ⟨b,hb,rfl⟩
       obtain ⟨c,hc,rfl⟩ := (full a b).mp hb
-      exact ⟨c,hc,ih c hc⟩
+      balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

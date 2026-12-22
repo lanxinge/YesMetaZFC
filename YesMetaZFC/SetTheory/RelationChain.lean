@@ -32,16 +32,16 @@ theoremₛ rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ :
       M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by
     apply hω.induction (fun j => ∀ i x y,
       M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y)
-    · obtainₛ C, hC := ⟪j ∈ ω | hψ(j)⟫ via sep
+    · letₛ C := ⟪j ∈ ω | hψ(j)⟫ via sep
       exact ⟨C, hC⟩
     · exact fun e he i _ _ hi _ _ => (he i hi).elim
     · intro k hk ih j hj i x y hij hx hy
-      obtain_dep ⟨z, hzP, hz⟩ := hQ.2.2 k hk
+      chaseₛ [hQ] at k as ⟨z, hzP, hz⟩
       rcases (hj i).mp hij with hik | hik
       · balance [ht, hQ.output_mem_of_pairMember, ih, hs]
       · have he := ext.eq_of_same_members i k hik
-        chaseₛ
-  exact fun i j x y hij hx hy => all j (hQ.input_mem_of_pairMember hy) i x y hij hx hy
+        balance via []
+  chaseₛ
 
 theoremₛ rel_chain_l (hZF : M.Models ZF) .. (φ ρ) (hω hQ ht hs) :
     ∀ i j x y, M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by

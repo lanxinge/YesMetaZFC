@@ -15,13 +15,13 @@ theoremₛ wc_delta_denote_l {D R B F} {n} (u : M.Domain)
     (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
     Rr_denote_d I D R φ v ↔ Formula.satisfies (⟨w,fun _ => u⟩ : Env M n) φ := by
   obtain ⟨o,oD⟩ := ne
-  obtain_dep ⟨y,yB,_⟩ := iso.function.2.1 o oD
+  chaseₛ [iso.function] at o as ⟨y,yB,_⟩
   let ne₀ : ∃ x, M.mem x D := ⟨o,oD⟩
   let ne₁ : Nonempty {x // M.mem x B} := ⟨⟨y,yB⟩⟩
   let H := smdl_structure_l I (R := R) ne₀
   let K := rt_model_l B ne₁
   have total (a : H.Domain) : ∃ b : K.Domain, Rd_entry_d a.val b.val F := by
-    obtain_dep ⟨b,bB,ab⟩ := iso.function.2.1 a.val a.property
+    chaseₛ [iso.function, a.property] at a.val as ⟨b,bB,ab⟩
     exact ⟨⟨b,bB⟩,ab⟩
   obtain ⟨e,graph⟩ := Classical.axiomOfChoice total
   have onto : Function.Surjective e := by

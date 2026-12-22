@@ -28,7 +28,7 @@ noncomputable def term_m {bound free : SetContext} {s : _root_.YesMetaZFC.SetThe
   | .fvar v => .fvar (sourceVariable_m v)
   | .app f _ => nomatch f
 
-noncomputable def formula_m {bound free : SetContext} :
+noncomputable defₛ formula_m {bound free} :
     Formula ℒ (pureContext_m bound) (pureContext_m free) → SetFormula bound free
   | .falsum => .falsum
   | .truth => .truth
@@ -49,12 +49,12 @@ noncomputable def termTree_m {bound free : SortContext ℒ} {s : _root_.YesMetaZ
   | .fvar v => .node 1 [leaf v.index]
   | .app f _ => nomatch f
 
-noncomputable def argumentsTree_m {bound free : SortContext ℒ} :
+noncomputable defₛ argumentsTree_m {bound free} :
     {sorts : SortContext ℒ} → Arguments ℒ bound free sorts → List Tree
   | _, .nil => []
   | _, .cons a rest => termTree_m a :: argumentsTree_m rest
 
-noncomputable def tree_m {bound free : SortContext ℒ} : Formula ℒ bound free → Tree
+noncomputable defₛ tree_m {bound free} : Formula ℒ bound free → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .rel _ args => .node 2 (leaf 0 :: argumentsTree_m args)
@@ -67,19 +67,19 @@ noncomputable def tree_m {bound free : SortContext ℒ} : Formula ℒ bound free
   | .forallE _ p => .node 9 [tree_m p]
   | .existsE _ p => .node 10 [tree_m p]
 
-noncomputable def code_m {bound free : SetContext}
+noncomputable defₛ code_m {bound free}
     (φ : Formula ℒ (pureContext_m bound) (pureContext_m free)) : Nat := treeValue (tree_m φ)
 
 noncomputable abbrev mem_m {bound free : SortContext ℒ} (a b : Term ℒ bound free PureModel.setSort) :
-    Formula ℒ bound free := .rel .membership (.cons a (.cons b .nil))
+    Formula ℒ bound free := .rel .membership 𝒂ₘ(a, b)
 
 /-- 输入 y 和输出 x 位于两个最内绑定槽；尾部上下文完全不出现。 -/
 noncomputable def successor_m {bound free : SetContext} :
     Formula ℒ (pureContext_m (SetSort.set :: SetSort.set :: bound)) (pureContext_m free) :=
   .forallE PureModel.setSort
-    (.iff (mem_m (.bvar .here) (.bvar (.there (.there .here))))
-      (.disj (mem_m (.bvar .here) (.bvar (.there .here)))
-        (.equal (.bvar .here) (.bvar (.there .here)))))
+    (.iff (mem_m bₘ[.here] bₘ[.there (.there .here)])
+      (.disj (mem_m bₘ[.here] bₘ[.there .here])
+        (.equal bₘ[.here] bₘ[.there .here])))
 
 /-- Nₙ(x) 仅以等号、隶属与量词定义标准有限 von Neumann 数码。 -/
 noncomputable def numeral_m {bound free : SetContext} : Nat →
@@ -105,15 +105,15 @@ theoremₛ numeral_code_m {bound free} (n : Nat) :
     rfl
 
 /-- 把绑定正文的首槽用纯数码公式封闭；正文 AST 本身原样保留。 -/
-noncomputable def specialize_m {free : SetContext}
-    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n : Nat) :
+noncomputable defₛ specialize_m {free}
+    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n) :
     OpenFormula ℒ (pureContext_m free) :=
   .existsE PureModel.setSort (.conj (numeral_m (bound := []) (free := free) n) body)
 
-noncomputable def diagonalValue_m (n : Nat) := nodeValue 10 [nodeValue 5 [numeralCode_m n, n]]
+noncomputable defₛ diagonalValue_m (n) := nodeValue 10 [nodeValue 5 [numeralCode_m n, n]]
 
-theoremₛ specialize_code_m {free}
-    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n) :
+theoremₛ specialize_code_m ..
+    (body n) :
     code_m (bound := []) (free := free) (specialize_m body n) = nodeValue 10 [nodeValue 5 [numeralCode_m n, code_m body]] := by
   simp only [specialize_m, code_m, tree_m,
     treeValue_node, List.map_cons, List.map_nil]

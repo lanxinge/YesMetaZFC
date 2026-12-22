@@ -36,8 +36,8 @@ theoremₛ lr_h_stations_l (rt : M.IsRegularCardinal I θ) (wt : M.mem ω θ) (t
     ∃ T K R S, Lr_approach_d k ω μ W A T K R ∧ Lr_stations_d k ω μ W B R S ∧
       ∀ i, M.mem i S → M.IsCofinality I θ i := by
   have wm := reg.isCardinal.1.transitive θ tm _ wt
-  obtain_dep ⟨T,K,R,L,h,club,stages⟩ := lr_h_chain_l C hw wm reg mc high hh bw ma aw small
-  obtain_dep ⟨S,stat,read⟩ := club.cofinal_stationary_l C hw wm reg rt tm
+  obtain_dep ⟨T,K,R,L,h,club,stages⟩ := fillₛ lr_h_chain_l via [hh, bw, small]
+  obtain_dep ⟨S,stat,read⟩ := fillₛ club.cofinal_stationary_l via []
   have cf i (is' : M.mem i S) := ((read i).mp is').2
   have unc i (is' : M.mem i S) (bad : M.IsCofinality I ω i) :=
     KP.mem_irrefl_d k θ (bad.eq (cf i is') ▸ wt)
@@ -51,7 +51,7 @@ theoremₛ Lr_stations_d.align_l (h : Lr_approach_d k ω μ W A T K R)
     ∃ x E j, M.mem x W ∧ Lr_stations_d k ω μ W B R E ∧ M.MemberSubset E S ∧
       M.mem j E ∧ Oc_acc_d E j ∧
       ∀ i, M.mem i E → Rd_entry_d i x f ∧ ∀ H, Lr_prefix_d R i H → M.mem x H := by
-  obtain_dep ⟨x,E,xw,stat,sub,row⟩ := h.press_l C hw wm reg st.stationary hit
+  obtain_dep ⟨x,E,xw,stat,sub,row⟩ := fillₛ h.press_l via [st.stationary]
   obtain_dep ⟨j,je,acc⟩ := stat.self_acc_l Z hw wm reg
   exact ⟨x,E,j,xw,⟨stat,fun i t => st.atStage i (sub _ t),
     fun i t => st.realize i (sub _ t)⟩,sub,je,acc,row⟩

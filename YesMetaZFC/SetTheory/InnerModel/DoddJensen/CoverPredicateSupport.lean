@@ -114,9 +114,9 @@ private theoremₛ dj_self_pad_l (pool : Dj_pool_d X v X G)
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ dj_pad_row_m
     delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..)) }
-  let σ : Env M 2 := ⟨Fin.cases D (fun _ => g),fun _ => v⟩
+  let σ := envₛ[D, g]
   have read y i : φ.denote σ y i ↔ Dj_pad_row_d i y D g := readₛ dj_pad_row_sat_l Z.1 _
-  obtain_dep ⟨f,fx,fn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ (Fin.cases dx (fun _ => gx)) (by
+  obtain_dep ⟨f,fx,fn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ (by rowₛ) (by
     intro i _
     by_cases hi : M.mem i D
     · obtain_dep ⟨y,_,iy⟩ := gn.2.1 i hi
@@ -128,15 +128,15 @@ private theoremₛ dj_self_pad_l (pool : Dj_pool_d X v X G)
   have id' := (gn.bound_l iz).1
   obtain_dep ⟨y,_,iy⟩ := fn.2.1 i (lv.1.transitive D dv i id')
   have iy' := ((read y i).mp (sel i y iy)).resolve_right fun h => h.1 id'
-  exact (fn0_function_l k gn).1.2 i y z iy' iz ▸ iy
+  chaseₛ
 
 /-- 逐张搬运低表即可生成固定支撑上的全部比较和选择数据。 -/
-theoremₛ dj_self_window_l (hw : M.IsOmega ω) (host : Dj_host_d v X) (lv : M.IsLimitOrdinal v)
+theoremₛ dj_self_window_l (hw : M.IsOmega ω) (host : Dj_host_d v X) (lv)
     (base : Dj_frame_d k v L δ N r)
     (known : ∀ ⦃x⦄, M.mem x X → Ra_bounded_d v x → M.mem x L) :
     ∃ G, Dj_window_d k v L δ N r X X G := by
   obtain_dep ⟨G,pool⟩ := dj_pool_exists_l Z host X
-  obtain ⟨ext,proj⟩ := pool.self_extender_l Z known hw lv base
+  obtain ⟨ext,proj⟩ := fillₛ pool.self_extender_l via []
   exact ⟨G,ext,pool.2,fun _ _ => dj_self_pad_l Z pool lv,proj,
     pool.self_distinguish_l Z,pool.self_choice_l Z known⟩
 
@@ -167,7 +167,7 @@ defₛ Dj_gap_term_m.pads (x : Dj_gap_term_m η X Ξ r) (y : Dj_term_m G δ) : P
   x.pt = y.pt ∧ ∀ ⦃i z⦄, Rd_entry_d i z x.fn → Rd_entry_d i z y.fn
 
 theoremₛ Dj_window_d.pad_l (w : Dj_window_d k v L δ N r X Ξ G)
-    (x : Dj_gap_term_m η X Ξ r) (dv : M.mem x.dom v) (lv : M.IsLimitOrdinal v) :
+    (x) (dv : M.mem x.dom v) (lv) :
     ∃ y : Dj_term_m G δ, x.pads y := by
   have lt : M.mem x.image δ := by
     transferₛ from dv via w.delta using [x.move,w.move] reading Formula.satisfies_mem_iff

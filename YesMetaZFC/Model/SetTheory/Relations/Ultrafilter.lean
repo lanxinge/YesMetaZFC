@@ -17,14 +17,14 @@ set_predicate Rt_trace_d / rt_trace_m (D t R B A) in M using I :=
     Formula.satisfies_orderedPairMem_iff(x, B, R))⟫
 
 
-noncomputable def Rt_source_d (X R D t P : M.Domain) : Prop := ∀ A, M.mem A P ↔
+noncomputable defₛ Rt_source_d (X R D t P : M.Domain) : Prop := ∀ A, M.mem A P ↔
   ∃ B, M.mem B X ∧ Rt_trace_d I D t R B A
 
 theoremₛ rt_trace_exists_l (hZF : M.Models ZF) (D t R B : M.Domain) : ∃ A, Rt_trace_d I D t R B A := by
   obtainₛ A, spec := ⟪s ∈ D | ∃ y, ⟨s, y⟩[_] ∈ t ∧ ⟨y, B⟩[_] ∈ R⟫ using I
   exact ⟨A, spec⟩
 
-theoremₛ rt_source_exists_l (hZF) (X R D t : M.Domain) : ∃ P, Rt_source_d I X R D t P := by
+theoremₛ rt_source_exists_l (hZF X R D t) : ∃ P, Rt_source_d I X R D t P := by
   letₛ P := ⟪A ∈ (𝒫(D) as Q) | ∃ B ∈ X, Rt_trace_d(D, t, R, B, A)⟫ using I with spec
   refine ⟨P, fun A => (spec A).trans ?_⟩
   exact ⟨fun h => h.2, fun h => ⟨(hQ A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
@@ -34,7 +34,7 @@ theoremₛ Rt_trace_d.value_l {X R D t B A s x} (trace : Rt_trace_d I D t R B A)
     (ft : M.IsSetFunctionFromTo I t D X) (hsx : M.PairMember I s x t) :
     M.mem s A ↔ M.PairMember I x B R := (trace s).trans
   ⟨fun ⟨_, y, hsy, hy⟩ => ft.1.2 s y x hsy hsx ▸ hy,
-    fun hx => ⟨ft.input_mem_of_pairMember hsx, x, hsx, hx⟩⟩
+    fun hx => ⟨by chaseₛ, x, hsx, hx⟩⟩
 
 theoremₛ Rt_source_d.pointwise_l {X R D t P d B A b E F n r a}
     (h : Rt_source_d I X R D t P) (ft)
@@ -45,7 +45,7 @@ theoremₛ Rt_source_d.pointwise_l {X R D t P d B A b E F n r a}
     M.mem A P ∧ ∀ s x, M.PairMember I s x t →
       (M.mem s A ↔ Pe_sat_d I b d X R E F n r a x) := by
   refine ⟨(h A).mpr ⟨B, hB, trace⟩, fun s x hsx => ?_⟩
-  exact (trace.value_l I ft hsx).trans ((truth x (ft.output_mem_of_pairMember hsx)).trans
+  exact (trace.value_l I ft hsx).trans ((truth x (by chaseₛ)).trans
     (and_iff_right (domain s x hsx)))
 
 end YesMetaZFC.SetTheory.Internal
@@ -93,7 +93,7 @@ theoremₛ rt_base_l (hZF) {X R D t V}
       M.MemberSubset C A := by
     rintro s hs
     obtain_dep ⟨hsD, x, hsx, hxc⟩ := (trC s).mp hs
-    exact (trA s).mpr ⟨hsD, x, hsx, ca ⟨x, ft.output_mem_of_pairMember hsx⟩ hxc⟩
+    exact (trA s).mpr ⟨hsD, x, hsx, ca ⟨x, by chaseₛ⟩ hxc⟩
   exact ⟨C, (spec C).mpr ⟨c.val, c.property, hcu, trC⟩, pull trA ca, pull trB cb⟩
 
 /-- 满坐标上的子集判定可外置到泛型滤子。原模型只须能截取子集、求差及求交。 -/
@@ -126,10 +126,10 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
     obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N.Domain)⌝ₛ⟫
     refine ⟨a, fun x hx => ((cut x).mp hx).1, fun s => ?_⟩
     by_cases hs : M.mem s D
-    · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
+    · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
       apply (trace.value_l I ft hsx).trans
       exact ⟨fun h => ⟨hs, x, hsx, (cut ⟨x, hx⟩).mpr ⟨domain s x hsx, h⟩⟩,
-        fun ⟨_, y, hsy, hy⟩ => ft.1.2 s y x hsy hsx ▸ ((cut ⟨y, ft.output_mem_of_pairMember hsy⟩).mp hy).2⟩
+        fun ⟨_, y, hsy, hy⟩ => ft.1.2 s y x hsy hsx ▸ ((cut ⟨y, by chaseₛ⟩).mp hy).2⟩
     · exact iff_of_false (fun h => hs (bounds A hA s h)) (fun h => hs h.1)
   have reflect {a b : N.Domain} {A B : M.Domain} (ad : N.MemberSubset a d)
       (ha : Rt_trace_d I D t R a.val A) (hb : Rt_trace_d I D t R b.val B)
@@ -145,7 +145,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
       obtain_dep ⟨B, hb⟩ := rt_trace_exists_l I hZF D t R b.val
       refine ⟨B, (source B).mpr ⟨b.val, b.property, hb⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
-      · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
+      · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
         exact (hb.value_l I ft hsx).trans ((diff ⟨x, hx⟩).trans
           ((and_iff_right (domain s x hsx)).trans
             ((not_congr (ha.value_l I ft hsx).symm).trans (and_iff_right hs).symm)))
@@ -157,7 +157,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
       obtain_dep ⟨C, hc⟩ := rt_trace_exists_l I hZF D t R c.val
       refine ⟨C, (source C).mpr ⟨c.val, c.property, hc⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
-      · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
+      · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
         exact (hc.value_l I ft hsx).trans ((inter ⟨x, hx⟩).trans
           (and_congr (ha.value_l I ft hsx).symm (hb.value_l I ft hsx).symm))
       · exact iff_of_false (fun h => hs ((hc s).mp h).1) (fun h => hs (bounds A hA s h.1))
@@ -173,7 +173,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
     have sub {z : N.Domain} {Z : M.Domain} (tz : Rt_trace_d I D t R z.val Z)
         (cz : N.MemberSubset c z) : M.MemberSubset C Z := fun s hs => by
       obtain_dep ⟨hsD,x,sx,xc⟩ := (tc s).mp hs
-      exact (tz s).mpr ⟨hsD,x,sx,cz ⟨x,ft.output_mem_of_pairMember sx⟩ xc⟩
+      exact (tz s).mpr ⟨hsD,x,sx,cz ⟨x,by chaseₛ⟩ xc⟩
     exact ⟨C,(spec C).mpr ⟨c,hc,tc⟩,sub ta ca,sub tb cb⟩⟩
   refine_pack ⟨field, base, admissible, ?_, ?_, ?_⟩
   · intro A B hA hB ab
@@ -182,7 +182,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
     exact (spec B).mpr ⟨b, by balance [up, reflect, bounded] , trB⟩
   · intro A hA
     obtain_dep ⟨a, hau, trace⟩ := (spec A).mp hA
-    obtain_dep ⟨x, hx⟩ := proper a hau
+    obtainₛ x from proper a hau
     obtain_dep ⟨s, _, hsx⟩ := onto x.val x.property (bounded a hau x hx)
     exact ⟨s, (trace.value_l I ft hsx).mpr hx⟩
   · intro A B hA hB comp
@@ -194,7 +194,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
         exact (trB.value_l I ft hsx).symm.trans ((comp s).trans
           (and_congr (iff_of_true hs hx) (not_congr (trA.value_l I ft hsx))))
       · exact iff_of_false (fun h => hx (bd x h)) (fun h => hx h.1)
-    exact (dec a b ad complement).imp
+    exact (fillₛ dec via []).imp
       (fun h => (spec A).mpr ⟨a, h, trA⟩)
       (fun h => (spec B).mpr ⟨b, h, trB⟩)
 

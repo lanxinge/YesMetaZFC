@@ -26,7 +26,7 @@ theoremₛ entry_l : Good (fun i a => M.mem i (h.π a)) := by
   intro i ix a _
   exact ⟨fun ⟨_,_,eq,hit⟩ => eq ▸ hit, fun hit => by
     obtain_dep ⟨t,tx,ti⟩ := h.onto i (h.sub i ix)
-    exact ⟨t,tx,ti,ti.symm ▸ hit⟩⟩
+    balance via []⟩
 
 /-- 一旦越过参数支撑，两点之间的移位不改变成员关系。 -/
 theoremₛ homogeneous_l (xx : M.mem x D) :
@@ -48,8 +48,8 @@ theoremₛ homogeneous_l (xx : M.mem x D) :
   refine ⟨B,bb,fun i j ib jb => ?_⟩
   rcases reg.isCardinal.1.compare_eq_l Z.1 (bb.1.1 i ib) (bb.1.1 j jb) with rfl | lt | gt
   · rfl
-  · exact step ib jb lt
-  · exact (step jb ib gt).symm
+  · balance [step]
+  · balance [step]
 
 theoremₛ stationary_l {F} (club : Oc_club_filter_d κ F) (xx) (stat : Oc_stationary_d κ x) : M.mem x F := by
   obtain_dep ⟨B, bb, same⟩ := s.homogeneous_l A hw wk reg h xx

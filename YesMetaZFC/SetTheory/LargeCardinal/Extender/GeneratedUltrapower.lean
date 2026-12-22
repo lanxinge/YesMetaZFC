@@ -25,12 +25,12 @@ theoremₛ It_ultra_d.delta_l (mx : Smem_d I c X R) (my : Smem_d I e Y S)
   exact ⟨emb.1,fun {_ φ} hd hc => smap_delta_l I Z hw tx (ultra.transitive_l Z my.1) mx my emb φ hc hd⟩
 
 /-- 支撑表示的值一定落入某个源集合的像。 -/
-theoremₛ Eg_hull_d.cofinal_l (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
+theoremₛ Eg_hull_d.cofinal_l (hw) (src : Eg_source_d ω d X)
     (emb : Ra_delta_map_d k X Y j) (image : Rd_entry_d d d' j) (span : Eg_hull_d ω X j d L Y) :
     Ra_cofinal_d Y j := by
   intro y yy
   obtain_dep ⟨n,nw,_,_,rep⟩ := (span.read y).mp yy
-  balance via [rep.enclose_l Z hw src emb image nw]
+  balance via [(fillₛ rep.enclose_l via [])]
 
 end
 
@@ -58,14 +58,12 @@ theoremₛ It_ultra_d.generated_l (family : Em_source_d ω d L X F)
   obtain rfl := an.domain_eq_l Z.1 am
   have fix := (ep_seed_collapse_l Z src od.transitive ol.transitive family coh atoms normal
     sys lim wc (fn0_of_function_l k bij.1.1)).2
-  obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f fx
+  chaseₛ [map.1] at f as ⟨g,_,fg⟩
   exact ⟨n,nw,a,(co_inj0_iff_l k).mpr ⟨fn0_function_l k an,inj⟩,f,fx,⟨U,sp,fn⟩,g,fg,
     ep_value_apply_l C src family coh sys lim model ty my he fix const comp fg ⟨E,rep,ey⟩⟩
 
 /-- 任意源内测度系统的良基超幂恰为原长度的支撑壳。 -/
-theoremₛ It_ultra_d.hull_l (family : Em_source_d ω d L X F)
-    (coh : Ec_source_d I ω d L X F) (atoms : Ea_atoms_d ω d L F) (normal : En_source_d ω d L X F)
-    (ol : M.IsOrdinal L) (crit : Wd_crit_d I X j d d') : Eg_hull_d ω X j d L Y := by
+theoremₛ It_ultra_d.hull_l (family coh atoms normal ol) (crit : Wd_crit_d I X j d d') : Eg_hull_d ω X j d L Y := by
   have ty := ultra.transitive_l Z my.1
   have emb := ultra.delta_l Z mx my src.omega src.transitive
   have base := src.generated_source_l Z
@@ -83,9 +81,9 @@ theoremₛ It_ultra_d.generator_cardinal_l (pre : Ex_pre_d I ω d L F) (cl : M.m
   have coh := pre.coherent.source_l I X
   have normal := pre.normal.source_l X
   have emb := ultra.delta_l Z mx my src.omega src.transitive
-  obtain_dep ⟨t,_,dt⟩ := emb.inject.1.2.2 d src.cardinal_mem
+  chaseₛ [emb.inject, src.cardinal_mem] at d as ⟨t,_,dt⟩
   have crit := ultra.critical_pre_l Z src pre mx my dt
-  have span := ultra.hull_l C src mx my family coh pre.atoms normal pre.length crit
+  haveₛ span := ultra.hull_l via [pre.atoms, pre.length]
   exact span.cardinal_l Z src.omega (src.generated_source_l Z) emb crit (ultra.transitive_l Z my.1)
     high pre.length cl bound
 

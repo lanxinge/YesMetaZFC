@@ -33,7 +33,7 @@ theoremₛ Dj_stage_d.stationary_l (Z : M.Models ZF) {κ F X U A}
   obtain_dep ⟨B, bx, diff⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1.exists_l
     (ZF.modelsKP Z) .diff st.index ax st.index
   rcases st.ultra.decides A B ax stat.1 bx diff with au | bu
-  · exact (cut.1 A au).2
+  · balance [cut.1]
   · exact ((dj_stationary_complement_l club stat.1 diff).mp stat (cut.1 B bu).2).elim
 
 variable (Z : M.Models ZFC)
@@ -63,14 +63,14 @@ theoremₛ dj_club_of_stationary_l {ω κ F a X U}
       obtain_dep ⟨ak, C, hc, ca⟩ := fact au
       obtain_dep ⟨_, D, hd, db⟩ := fact bu
       obtain_dep ⟨T, ht, both⟩ := oc_inter_club_l I z hw wk reg hc hd
-      let φ : Delta0UnarySchema 1 := {code := closedₛ .mem .newest (.bound 1), delta0 := deltaₛ .mem ..}
+      let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
       obtain_dep ⟨E, ex, inter⟩ := ja_separation_l z oa lev (cut.1 A au).1 φ
         ⟨fun _ => B, fun _ => B⟩ (fun _ => (cut.1 B bu).1)
       have read x : M.mem x E ↔ M.mem x A ∧ M.mem x B := inter x
       exact ⟨E, cut.2 E ex ((club E).mpr ⟨fun x hx => ak x ((read x).mp hx).1, T, ht, fun x hx =>
         (read x).mpr ⟨ca x ((both x).mp hx).1, db x ((both x).mp hx).2⟩⟩),
         fun x hx => ((read x).mp hx).1, fun x hx => ((read x).mp hx).2⟩
-    · exact fun _ au => (meet au (oc_self_club_l reg.isLimitOrdinal)).imp fun _ h => h.1
+    · balance via []
     · intro A B au bx bk ab
       obtain_dep ⟨_, C, hc, ca⟩ := fact au
       exact cut.2 B bx ((club B).mpr ⟨bk, C, hc, fun x hx => ab x (ca x hx)⟩)
@@ -97,7 +97,7 @@ theoremₛ dj_club_of_stationary_l {ω κ F a X U}
       exact ⟨i, (fiber i).mpr ((res.2 i y).mp ((row i).mp it).2).2, ic⟩
     exact ⟨y, B, yk, by balance [cut.2, dec] , fun i => (fiber i).mp⟩
   · intro x xk
-    let φ : Delta0UnarySchema 1 := {code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem ..}
+    let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪y ∈ x⟫, delta0 := deltaₛ .mem ..}
     obtain_dep ⟨B, bx, read⟩ := ja_separation_l z oa lev kx φ
       ⟨fun _ => x, fun _ => x⟩ (fun _ => tr κ kx x xk)
     obtain_dep ⟨C, hc, tail⟩ := oc_tail_club_l k reg.isLimitOrdinal xk
@@ -116,7 +116,7 @@ theoremₛ Dj_club_top_d.split_l {ω κ F b B W}
   have st := ib.stage_l z
   obtain_dep ⟨s, os, bs⟩ := KP.ordinal_successor_l k ob
   obtain_dep ⟨Y, lev⟩ := ja_value_exists_l K F s
-  have step := ja_successor_l K ob bs lb lev
+  haveₛ step := ja_successor_l via []
   have ky := (ja_step_spec_l K step).2.1 κ st.index
   obtain_dep ⟨A, ay, stat, no⟩ : ∃ A, M.mem A Y ∧ Oc_stationary_d κ A ∧ ¬ M.mem A F := by
     apply Classical.byContradiction

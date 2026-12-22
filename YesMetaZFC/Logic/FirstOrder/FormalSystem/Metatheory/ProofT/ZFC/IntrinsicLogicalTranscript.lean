@@ -40,30 +40,30 @@ structure EqualityReflexivityRow
     (σ : Signature) (sort : σ.SortSymbol) (free : SortContext σ) where
   term : Term σ [] free sort
 
-noncomputable def equality_reflexivity_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ equality_reflexivity_row_formula_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : EqualityReflexivityRow σ sort free) : SetOpenTerm [] :=
   equality_reflexivity_axiom_code_term
     (quote_term row.term : SetOpenTerm [])
 
-noncomputable def equality_reflexivity_row_branch_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualityReflexivityRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ equality_reflexivity_row_branch_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   equality_reflexivity_certificate_code_term
     (quote_term row.term : SetOpenTerm [])
 
-noncomputable def equality_reflexivity_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualityReflexivityRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ equality_reflexivity_row_certificate_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   logical_certificate_code (equality_reflexivity_row_branch_code row)
 
 theoremₛ intrinsic_zfc_equality_reflexivity_formula_code_member
-    {σ} [QuotationNumbering σ]
+    .. [QuotationNumbering σ]
     {sort} {free}
-    (row : EqualityReflexivityRow σ sort free) :
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_reflexivity_row_formula_code row ∈ₘ
         syntax_formula_code_set_term := by
@@ -163,9 +163,9 @@ inductive LogicalTranscriptRow
   | equality_substitution (row : EqualitySubstitutionRow σ sort free)
   | equality_reflexivity (row : EqualityReflexivityRow σ sort free)
 
-noncomputable def logical_transcript_row_formula_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+noncomputable defₛ logical_transcript_row_formula_code
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : LogicalTranscriptRow σ sort free) : SetOpenTerm [] :=
   match row with
   | .specialization row => specialization_row_formula_code row
@@ -174,10 +174,10 @@ noncomputable def logical_transcript_row_formula_code
   | .equality_substitution row => equality_substitution_row_formula_code row
   | .equality_reflexivity row => equality_reflexivity_row_formula_code row
 
-noncomputable def logical_transcript_row_branch_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : LogicalTranscriptRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ logical_transcript_row_branch_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   match row with
   | .specialization row =>
       specialization_certificate_code_term
@@ -192,16 +192,16 @@ noncomputable def logical_transcript_row_branch_code
   | .equality_substitution row => equality_substitution_row_branch_code row
   | .equality_reflexivity row => equality_reflexivity_row_branch_code row
 
-noncomputable def logical_transcript_row_certificate_code
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : LogicalTranscriptRow σ sort free) : SetOpenTerm [] :=
+noncomputable defₛ logical_transcript_row_certificate_code
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) : SetOpenTerm [] :=
   logical_certificate_code (logical_transcript_row_branch_code row)
 
 theoremₛ intrinsic_zfc_logical_transcript_row_formula_code_member
-    {σ} [QuotationNumbering σ]
+    .. [QuotationNumbering σ]
     {sort} {free}
-    (row : LogicalTranscriptRow σ sort free) :
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_transcript_row_formula_code row ∈ₘ
         syntax_formula_code_set_term := by
@@ -261,37 +261,27 @@ theoremₛ intrinsic_zfc_logical_transcript_row_instance
       simpa [logical_transcript_row_formula_code,
         logical_transcript_row_certificate_code,
         logical_transcript_row_branch_code] using
-        intrinsic_zfc_specialization_row_instance
-          sequence certificates row.body row.replacement index
-          hBranchBound hLogicalCertificate hCurrent
+        (fillₛ intrinsic_zfc_specialization_row_instance via [])
   | forall_distribution row =>
       simpa [logical_transcript_row_formula_code,
         logical_transcript_row_certificate_code,
         logical_transcript_row_branch_code] using
-        intrinsic_zfc_forall_distribution_row_instance
-          sequence certificates row.antecedent row.consequent index
-          hBranchBound hLogicalCertificate hCurrent
+        (fillₛ intrinsic_zfc_forall_distribution_row_instance via [])
   | vacuous_forall row =>
       simpa [logical_transcript_row_formula_code,
         logical_transcript_row_certificate_code,
         logical_transcript_row_branch_code] using
-        intrinsic_zfc_vacuous_forall_row_instance
-          sequence certificates row index
-          hBranchBound hLogicalCertificate hCurrent
+        (fillₛ intrinsic_zfc_vacuous_forall_row_instance via [])
   | equality_substitution row =>
       simpa [logical_transcript_row_formula_code,
         logical_transcript_row_certificate_code,
         logical_transcript_row_branch_code] using
-        intrinsic_zfc_equality_substitution_row_instance
-          sequence certificates row index
-          hBranchBound hLogicalCertificate hCurrent
+        (fillₛ intrinsic_zfc_equality_substitution_row_instance via [])
   | equality_reflexivity row =>
       simpa [logical_transcript_row_formula_code,
         logical_transcript_row_certificate_code,
         logical_transcript_row_branch_code] using
-        intrinsic_zfc_equality_reflexivity_row_instance
-          sequence certificates row index
-          hBranchBound hLogicalCertificate hCurrent
+        (fillₛ intrinsic_zfc_equality_reflexivity_row_instance via [])
 
 theoremₛ intrinsic_zfc_logical_transcript_condition
     {σ} [QuotationNumbering σ]

@@ -61,7 +61,7 @@ private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
     constructor
     · rintro ⟨U, hU, hb⟩
       obtain_dep ⟨ob, R, h⟩ := hb
-      exact ⟨ob, U, R, ((hD U).mp hU).1, h⟩
+      balance via []
     · rintro ⟨ob, U, R, hU, h⟩
       exact ⟨U, (hD U).mpr ⟨hU, b, R, ob, h⟩, ⟨ob, R, h⟩⟩
   have tL : M.TransitiveSet L := by
@@ -84,7 +84,7 @@ private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
       constructor
       · intro hx
         obtain_dep ⟨b, U, hU, R, ob, h, hxU⟩ := cover x hx
-        exact ⟨b, (ix b).mpr ⟨ob, U, R, hU, h⟩, U, R, h, hxU⟩
+        balance via []
       · rintro ⟨b, hb, U, R, h, hxU⟩
         obtain_dep ⟨_, V, S, hV, hv⟩ := (ix b).mp hb
         exact tc V hV x ((ra_order_value_unique_l K h hv).1 ▸ hxU)
@@ -126,9 +126,9 @@ private theoremₛ ra_order_macro_step_l (Z) {A U C : M.Domain}
         intro w hw
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
         rcases hw with e | e | e
-        · exact e.symm ▸ ((dm x).mp hx).2
-        · exact e.symm ▸ ((dm y).mp hy).2
-        · exact e.symm ▸ ((dm z).mp hz).2)
+        · balance [e.symm]
+        · balance [e.symm]
+        · balance [e.symm])
       obtain_dep ⟨e, W, T, oe, _, hW, hWC, step⟩ := ra_order_next_l K c od hV hVC
       obtain_dep ⟨B, hB, hw⟩ := (ra_micro_iff_l k).mp step
       have inp w hw := (hB w).mpr (Or.inl (hL w hw))
@@ -171,7 +171,7 @@ theoremₛ ja_order_rep_l (Z) {A a C} (oa : M.IsOrdinal a)
     have q := k.1.eq_of_same_members W V (fun x =>
       iff_of_false ((ra_order_zero_l K e hW).1 x) (ja_zero_l K e hV x))
     exact ⟨b, T, ob, q ▸ hW⟩
-  · obtain_dep ⟨U, hU⟩ := ja_value_exists_l K A c
+  · obtainₛ U from ja_value_exists_l K A c
     balance [ra_order_macro_step_l, ((sat c).mp (ih c hc) (ob.mem hc) U hU), ja_successor_l, ob.mem]
   · refine_balance [ra_order_cut_l, ja_value_closed_l, ja_value_trans_l]
     intro x hx

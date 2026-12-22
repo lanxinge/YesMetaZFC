@@ -37,7 +37,7 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
   intro R' b G O gen E w A J wval real tasks t ht
   let zE := preserves_zf_l O z gen
   let IE := kp_pair_l (ZF.modelsKP zE)
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   have pP := (gen.proper p hp).1
   let p₀ : L.Domain := ⟨p,tr P pV p pP⟩
   let P₀ : L.Domain := ⟨P,pV⟩
@@ -45,12 +45,12 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
   obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l O z gen hp
   have we : e ω = w := by balance [Iff.mp, gval_check_map_l]
   subst w
-  have hwE := image_omega_kp_l e ei ef z (ZF.modelsKP zE) hw
+  haveₛ hwE := image_omega_kp_l via [ZF.modelsKP zE]
   have hnum {x : M.Domain} {n : Nat} (hn : Num_d n x) : Num_d n (e x) := by
     let σ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
     transferₛ from hn via e
   have ck (a : L.Domain) : ∃ s : L.Domain, Qval_d M P R' b G s.val (e a.val) := by
-    obtain_dep ⟨s,hs⟩ := check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) p₀ a
+    obtainₛ s from check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) p₀ a
     exact ⟨s,ec a.val s.val (image_check_l f fi ff (ZF.modelsKP native) z.1 hs)⟩
   have np {a d v : L.Domain} (h : Npair_d L P₀ a d v) : Npair_d M P a.val d.val v.val := by
     intro q
@@ -76,10 +76,10 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
     have pq : Nkpair_d M P a.val d.val q.val := ⟨s.val,v.val,np hs,np hv,np hq⟩
     obtain_dep ⟨r,qr⟩ := name_value_l (R := R') (z := b) (U := G)
       (nkpair_name_l M z (qval_name_l ax) (qval_name_l dy) pq)
-    exact ⟨q,kpair_unique_l E zE.1 (nkpair_val_l O z gen pq ax dy qr) pair ▸ qr⟩
+    exact ⟨q,kpair_unique_l E zE.1 (fillₛ nkpair_val_l via []) pair ▸ qr⟩
   obtainₛ U, prod := ⟪w₀ × w₀⟫ using K
   obtain ⟨W₀,pool₀⟩ := ck_pool_exists_l native ((fm (a := p₀) (b := P₀)).mp pP) U
-  have wp := Smem_d.check_pool_l z src tr rank native pool₀
+  haveₛ wp := Smem_d.check_pool_l via [pool₀]
   have prodM := image_product_l (hEN := z.1) (hPN := KP.exists_pair kp) f fi ff prod
   have prodE := image_product_l (hEN := zE.1) (hPN := KP.exists_pair (ZF.modelsKP zE)) e ei ef prodM
   obtain_dep ⟨d,check,_,_⟩ := zf_check_l M z pP U.val
@@ -96,7 +96,7 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
   obtain_dep ⟨c,hc,n,hn,ca⟩ := (labels a).mp ha
   obtain_dep ⟨m,hm,qf⟩ := (params q).mp hq
   obtain ⟨C₀,codes₀⟩ := scode_exists_l I z hw
-  have C₀V := scode_rank_mem_l z hw lim rank wV codes₀
+  haveₛ C₀V := scode_rank_mem_l via []
   have same := scode_unique_l IE zE.1 codes (image_scode_l e ei ef z zE hw hwE codes₀)
   obtain ⟨c₀,hc₀,rfl⟩ := (ef C₀ c).mp (same ▸ hc)
   obtain ⟨n₀,hn₀,rfl⟩ := (ef ω n).mp hn
@@ -114,10 +114,10 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
     obtain_dep ⟨x,pair⟩ := IE.total (e i) (xs j)
     obtain_dep ⟨s,sx⟩ := pairName iv ax pair
     exact_pack ⟨s,x,sx,e i,hnum ni,pair⟩
-  obtain_dep ⟨s,hs⟩ := wt_collect_l fun j => coord j
-  obtain_dep ⟨x,hx⟩ := wt_collect_l hs
-  obtain ⟨b₁,hb₁⟩ := wt_collect_l (fun j => K.total (s j) p₀)
-  obtain ⟨q₀,hq₀⟩ := wt_set_l (ZF.modelsKP native) b₁
+  obtainₛ s from wt_collect_l fun j => coord j
+  obtainₛ x from wt_collect_l hs
+  obtainₛ b₁ from wt_collect_l (fun j => K.total (s j) p₀)
+  obtainₛ q₀ from wt_set_l (ZF.modelsKP native) b₁
   have members v : M.mem v q₀.val ↔ ∃ j, KPair_d M v (s j).val p := by
     constructor
     · intro hv
@@ -135,7 +135,7 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
     constructor
     · intro hv
       obtain_dep ⟨a,p,⟨b,pair,hb⟩,_,av⟩ := (qval_mem_l O z gen qv).mp hv
-      obtain_dep ⟨j,hj⟩ := (members b).mp hb
+      obtainₛ j from (members b).mp hb
       obtain_dep ⟨e,_⟩ := kpair_injective_l M hj pair
       exact ⟨j,qval_unique_l (hx j).1 (e.symm ▸ av)⟩
     · rintro ⟨j,rfl⟩
@@ -173,7 +173,7 @@ theoremₛ cr_capture_bounded_value_l {F : Structure.{v}} (zF : F.Models ZF)
     {nt : Nonempty {x // F.mem x T}} (zT : (rt_model_l T nt).Models ZF)
     {x : (extension_l M z P R b G).Domain} (xd : (extension_l M z P R b G).MemberSubset x (e d)) :
     ∃ τ, M.mem τ V ∧ Qval_d M P R b G τ x ∧ F.mem (j x) T := by
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   have pP := (gen.proper p hp).1
   obtain_dep ⟨e',ck,_,_⟩ := check_map_l O z gen hp
   have eq : e' = e := funext fun a => (gval_check_map_l O z gen hp e' ck a (e a)).mp (base a)
@@ -185,14 +185,14 @@ theoremₛ cr_capture_bounded_value_l {F : Structure.{v}} (zF : F.Models ZF)
   let p₀ : L.Domain := ⟨p,trV P PV p pP⟩
   have pP₀ : L.mem p₀ P₀ := (src.2 p P).mpr ⟨p₀.property,PV,pP⟩
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l native pP₀ d₀
-  have wp := Smem_d.check_pool_l z src trV rank native pool
+  haveₛ wp := Smem_d.check_pool_l via [pool]
   obtain_dep ⟨s,sc,_,_⟩ := zf_check_l M z pP d
   obtain_dep ⟨τ,τW,τx⟩ := wp.represent_l z O pP sc gen (ck d s sc) xd
   have τV := trV W.val W.property τ τW
   obtain_dep ⟨S,SV,τS,supp⟩ := np_small_support_l z rank lim τV (qval_name_l τx)
   obtain_dep ⟨_,_,_,_,_,_,_,val⟩ := nv_generic_in_transitive_l z zF O gen i ii fi j fj supp τS hits hH tr HT
     (fixed S SV) zT (acc.inv τV) τx
-  exact ⟨τ,τV,τx,val⟩
+  balance via []
 
 /-- 原 H 扩张的实际 club 和枚举图，在比较高度低于秩界时一起进入共同传递模型。 -/
 theoremₛ cr_capture_sharp_club_l {F : Structure.{v}} (zF)
@@ -205,25 +205,25 @@ theoremₛ cr_capture_sharp_club_l {F : Structure.{v}} (zF)
     (sharp : Cr_sharp_at_d (preserves_zf_l O z gen) ω A δ D K g) : F.mem (j K) T ∧ F.mem (j g) T := by
   let E := extension_l M z P R b G
   let zE := preserves_zf_l O z gen
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   obtain_dep ⟨e',ec,ef,ei,ords⟩ := check_map_ordinals_l O z gen hp
   have eq : e' = e := funext fun a => (gval_check_map_l O z gen hp e' ec a (e a)).mp (base a)
   subst e'
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,club,en,inc,_,_⟩ := sharp
   obtain ⟨a,oa,rfl⟩ := (ords δ).mp inc.1.1.1
   have aμ := (image_member_l e ei ef).mp δμ
-  have aV := ZF.v_ordinal_mem_l I z rank aμ
+  haveₛ aV := ZF.v_ordinal_mem_l via []
   have capture {b : M.Domain} {x : E.Domain} (bV : M.mem b V) (hx : E.MemberSubset x (e b)) : F.mem (j x) T :=
     (cr_capture_bounded_value_l z zF rank lim src native PV bV acc O gen e base i ii fi j fj hH hits tr HT fixed zT hx).elim
       fun _ h => h.2.2
   obtainₛ b, prod := ⟪a × a⟫ using I
-  have bV := ZF.v_product_mem_l I z rank lim aV aV prod
+  haveₛ bV := ZF.v_product_mem_l via [rank, prod]
   have prod' := image_product_l (hEN := zE.1) (hPN := KP.exists_pair (ZF.modelsKP zE)) e ei ef prod
   refine ⟨capture aV club.1.1,capture bV ?_⟩
   intro v hv
   obtain_dep ⟨x,y,pair⟩ := en.1.1 v hv
   have entry := show E.PairMember (kp_pair_l (ZF.modelsKP zE)) x y g from ⟨v,pair,hv⟩
-  exact (prod' v).mpr ⟨x,en.input_mem_of_pairMember entry,y,club.1.1 y (en.output_mem_of_pairMember entry),pair⟩
+  exact (prod' v).mpr ⟨x,by chaseₛ,y,club.1.1 y (by chaseₛ),pair⟩
 
 /-- 从实际秩段生成任务名池，同时捕获右侧两张 club 资料。最终比较只在共同模型里用正则性。 -/
 theoremₛ cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : N.Models ZF) (zF)
@@ -253,11 +253,11 @@ theoremₛ cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN
     ∃ τ S, M.mem τ V ∧ M.mem S V ∧ M.mem τ S ∧ Supp_d M P S ∧ Qval_d M P R b G τ d ∧
       F.mem (j d) T ∧ l d₀ = j d := by
   let E := extension_l M z P R b G
-  have V₀V := ZF.v_mem_l I z small rank θμ
+  haveₛ V₀V := ZF.v_mem_l via []
   have wV := v_transitive_l I rank V₀ V₀V w w₀V
   have std := (std_omega_acc_iff_l (ZF.modelsKP z) hw).mp (acc.inv wV)
-  obtain_dep ⟨W,WV₀,names,cover⟩ := cr_task_name_pool_l z hw std small lim₀ src₀ native₀ w₀V p₀V
-  have WV := v_subset_mem_l I rank V₀V WV₀
+  obtain_dep ⟨W,WV₀,names,cover⟩ := fillₛ cr_task_name_pool_l via [hw, native₀, p₀V]
+  haveₛ WV := v_subset_mem_l via []
   obtain ⟨H₁T,g₁T⟩ := cr_capture_sharp_club_l z zF rank lim src native PV acc O gen e base i ii fi j fj hH hits tr HT fixed zt δμ right
   have covers x (hx : E.mem x d) : ∃ τ, M.mem τ W ∧ Qval_d M P R b G τ x := by
     obtain_dep ⟨S,X,c,R,J,_,_,_,real,_,_,_,tasks,_,_,_,bp,_⟩ := right

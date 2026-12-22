@@ -39,13 +39,13 @@ theoremₛ tg_reset_type_l {ω e l n ν η X δ U D S}
     rintro ⟨i, hi, ne, _⟩
     exact ((hl i).mp hi).elim (he i) (fun eq => ne (hZF.1.eq_of_same_members i e eq))
   have trans := v_transitive_l I hX
-  obtain_dep ⟨q₀, hq₀, nodeRead⟩ := tt_node_query_l hZF hω hn hln.predecessor_mem hl.predecessor_mem pool heU heU heU
-  obtain_dep ⟨q₁, hq₁, rootRead⟩ := tt_root_query_l hZF hω he (on.transitive l hln.predecessor_mem e hl.predecessor_mem) pool
+  obtain_dep ⟨q₀, hq₀, nodeRead⟩ := fillₛ tt_node_query_l via [hln.predecessor_mem, hl.predecessor_mem]
+  obtain_dep ⟨q₁, hq₁, rootRead⟩ := fillₛ tt_root_query_l via [on.transitive l hln.predecessor_mem e hl.predecessor_mem]
   obtain_dep ⟨q₂, hq₂, maxRead⟩ := tt_max_query_l hZF hω hln.predecessor_mem pool
   refine_pack ⟨c, R, r, T, q₀, q₁, q₂, model, type, rS, last, ⟨hq₀, nodeRead⟩, ?_, ⟨hq₁, rootRead⟩, ?_, ⟨hq₂, maxRead⟩, ?_⟩
   · exact (nodeRead c X R r δ T S model trans type rS).mpr
       ⟨e, constants e heU, set, (tg_node_empty_l I hZF.1 he).mpr root⟩
   · exact (rootRead c X R r δ T S model trans type rS).mpr root
-  · exact (maxRead η X c R r δ T ν hX model type last).mpr hη
+  · exact (fillₛ maxRead .. hX model type last).mpr hη
 
 end YesMetaZFC.SetTheory.Internal

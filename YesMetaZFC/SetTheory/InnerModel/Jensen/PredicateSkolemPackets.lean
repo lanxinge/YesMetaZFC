@@ -31,7 +31,7 @@ private theoremₛ rnm_packet_delta_l {d} (X B w : Term d) : (rnm_packet_m X B w
         .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (se_quad_delta_l ..)
           (.conj (ra_cut_delta_l ..) (ra_swc_delta_l ..))))))))))))))
 
-private theoremₛ rnm_packet_local_l {l : M.Models KP} (ty : M.TransitiveSet Y)
+private theoremₛ rnm_packet_local_l {l} (ty : M.TransitiveSet Y)
     (yx : M.MemberSubset Y X) (wy : M.mem w Y) (cap : Ra_cut_d B Y P) :
     Rnm_packet_d l X B w ↔ Rnm_packet_d l Y P w := by
   have same {U D} (uy : M.mem U Y) : Ra_cut_d B U D ↔ Ra_cut_d P U D := by
@@ -66,11 +66,11 @@ private theoremₛ rnm_packets_closed_l :
   obtain_dep ⟨Y,yx,ty,dy⟩ := ja_transitive_enclosure_l Z lx dx
   obtain_dep ⟨P,cap⟩ := ra_cut_exists_l k B Y
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ rnm_packet_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (w X B) ⟪⌜rnm_packet_m⌝ₚ(X, B, w)⟫
     delta0 := deltaₛ rnm_packet_delta_l .. }
-  let η : Env M 2 := ⟨Fin.cases Y (fun _ => P),fun _ => X⟩
+  let η := envₛ[Y, P]
   have sat w : φ.denote η w ↔ Rnm_packet_d k Y P w := readₛ rnm_packet_sat_l k ..
-  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx dx φ η (Fin.cases yx (fun _ => cl.2 _ yx _ cap))
+  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ [yx, cl.2 _ yx _ cap])
   have eq : Q = W := by
     refine Z.1.eq_of_same_members Q W fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
     refine and_congr_right fun wd => (read w).trans ((and_iff_right (tr D dx w wd)).trans ?_)

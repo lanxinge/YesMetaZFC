@@ -66,7 +66,7 @@ theoremₛ tag_map_l {e U C}
     ∃ f, M.IsSetBijectionFromTo I f U C ∧
       ∀ x z, Rd_entry_d x z f ↔ M.mem x U ∧ KPair_d M z e x := by
   obtainₛ (via [I.total e, I.unique]) f, fn, edges := ⟪x ∈ U ↦ z ∈ C | KPair_d(z, e, x)⟫ using I
-  case bound => exact fun x z hx hz => (row z).mpr ⟨x,hx,hz⟩
+  case bound => balance via []
   exact ⟨f,⟨⟨fn,fun x y z xz yz => ((I).injective ((edges x z).mp xz).2 ((edges y z).mp yz).2).2⟩,
     fun z hz => ((row z).mp hz).imp fun x hx => ⟨hx.1,(edges x z).mpr hx⟩⟩,edges⟩
 
@@ -78,7 +78,7 @@ theoremₛ tag_graph_l {e U C n a}
   obtainₛ (point) c, fc, read := ⟪i ∈ n ↦ z ∈ C | ∃ x, Rd_entry_d(i, x, a) ∧ KPair_d(z, e, x)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨x,_,ix⟩ := fa.2.1 i hi
+    chaseₛ [fa] at i as ⟨x,_,ix⟩
     obtain_dep ⟨z,pair⟩ := (I).total e x
     refine ⟨z, (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩, ⟨x,ix,pair⟩, ?_⟩
     intro t ht
@@ -113,11 +113,11 @@ theoremₛ Tag_graph_d.append_l {ω n U C e a c a' c' x z}
   · intro iy
     rcases (rc i y).mp iy with iy | ⟨eqi,eqy⟩
     · obtain_dep ⟨t,it,yt⟩ := (tag.2 i y).mp iy
-      exact ⟨t,(ra i t).mpr (Or.inl it),yt⟩
+      balance via []
     · exact ⟨x,(ra i x).mpr (Or.inr ⟨eqi,rfl⟩),eqy.symm ▸ pair⟩
   · rintro ⟨t,it,yt⟩
     rcases (ra i t).mp it with it | ⟨eqi,eqt⟩
-    · exact (rc i y).mpr (Or.inl ((tag.2 i y).mpr ⟨t,it,yt⟩))
+    · balance [tag.2]
     · exact (rc i y).mpr (Or.inr ⟨eqi,(I).unique (eqt ▸ yt) pair⟩)
 
 end YesMetaZFC.SetTheory.Internal
@@ -155,7 +155,7 @@ theoremₛ td_tag_join_l {n A U V Y Y' e o f h a b c d q q'}
   refine ⟨old.1.1.1,fun i y => ⟨?_,?_⟩⟩
   · intro iy
     obtain_dep ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
-    exact ⟨z,iz,old.1.1.2 i y' y iy' iy ▸ zy⟩
+    balance [old.1.1.2]
   · chaseₛ
 
 theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
@@ -172,8 +172,8 @@ theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
   obtain_dep ⟨_,_,q',_,_,_,tagged⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
     (fn0_function_l (ZF.modelsKP hZF) fc) (fn0_function_l (ZF.modelsKP hZF) fd)
-  have fq' := tagged.typed_l hZF fh fc fd pair' triple'
-  have recode := td_tag_join_l hZF ff decode fh fa fb fq' left right old tagged
+  haveₛ fq' := tagged.typed_l via []
+  haveₛ recode := td_tag_join_l via []
   have unique {r r'} (l : Tg_join_d I n h a b r) (rj : Tg_join_d I n h a b r') : r = r' := by
     apply l.1.1.1.eq_of_pairMember_iff hZF.1 rj.1.1.1
     intro i z
@@ -196,8 +196,8 @@ theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
       ⟨(space' q').mpr ⟨n,hn,by balance [fn0_function_l]⟩,q,eq ▸ hr,recode⟩,tagged⟩
   · rintro ⟨_,_,_,r,hr,joined⟩
     obtain_dep ⟨_,t,ht,rt⟩ := (pull r).mp hr
-    have fr := joined.typed_l hZF fh fc fd pair' triple'
-    have rq := td_tag_join_l hZF ff decode fh fa fb fr left right old joined
+    haveₛ fr := joined.typed_l via []
+    haveₛ rq := td_tag_join_l via [decode, old, joined]
     have eq := rt.unique_l I hZF.1 rq
     exact_pack ⟨graph fh,graph fa,graph fb,q,eq ▸ ht,old⟩
 
@@ -271,20 +271,20 @@ theoremₛ tag_graph_decode_l {e U C n c}
     ∃ a, Fn0_d n U a ∧ Tag_graph_d e a c ∧
       (M.IsSetSurjectiveOnto I c n C → M.IsSetSurjectiveOnto I a n U) := by
   obtain_dep ⟨f,bij,read⟩ := tag_map_l hZF row
-  obtainₛ g, back, inverse := ⟪invₛ(f)⟫ via bij
+  obtainₛ g, back, inverse := ⟪invₛ(f)⟫
   obtain_dep ⟨a,fa,comp⟩ := ZF.fseq_compose_l I hZF back.1.1 (fn0_function_l (ZF.modelsKP hZF) fc)
   have graph : Tag_graph_d e a c := by
     refine ⟨(fn0_function_l (ZF.modelsKP hZF) fc).1.1,fun i z => ⟨?_,?_⟩⟩
     · intro iz
       obtain_dep ⟨x,hx,pair⟩ := (row z).mp (fc.bound_l iz).2
-      exact ⟨x,(comp.2 i x).mpr ⟨z,iz,(inverse z x).mpr ((read x z).mpr ⟨hx,pair⟩)⟩,pair⟩
+      balance [comp.2]
     · rintro ⟨x,ix,pair⟩
       obtain_dep ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
       chaseₛ
   refine ⟨a,by balance [fn0_of_function_l] ,graph,?_⟩
   intro onto x hx
-  obtain_dep ⟨z,hz,xz⟩ := bij.1.1.2.2 x hx
+  chaseₛ [bij] at x as ⟨z,hz,xz⟩
   obtain_dep ⟨i,hi,iz⟩ := onto z hz
-  exact ⟨i,hi,(comp.2 i x).mpr ⟨z,iz,(inverse z x).mpr xz⟩⟩
+  balance [comp.2]
 
 end YesMetaZFC.SetTheory.Internal

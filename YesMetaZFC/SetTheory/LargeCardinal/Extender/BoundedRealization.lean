@@ -15,7 +15,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D₀ a₀ f₀ H B D Q Γ e}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
+    (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K₀ N R₀)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f N))
     (hB : M.mem B X) (trans : M.TransitiveSet B) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F)
@@ -34,8 +34,8 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
   obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
     ff constant fv range membership edges
   obtain_dep ⟨b, i, mx, hi, constants, ext⟩ := ep_constant_l hZF source family system limit model
-    (system.toEp_graph_d.elementary_l hZF source family coherent)
-  obtain_dep ⟨H', hH', hBH⟩ := hi.1.1.2.2 B hB
+    (fillₛ system.toEp_graph_d.elementary_l via [hZF])
+  chaseₛ [hi.1] at B as ⟨H', hH', hBH⟩
   obtain_dep ⟨u, a', B', f', D', _, sf, fc, hfB, pair, huH⟩ := constants B H' hBH
   have eq := ep_repr_constant_l hZF source family system limit (sf.function_l source.transitive) ff
     fc constant ⟨u, B', pair, hfB, huH⟩ fv
@@ -43,7 +43,7 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
   let ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   have truth : Formula.satisfies ρ (Formula.isTransitive .newest) := by transferₛ from trans via mx using [source.transitive]
   have moved := (smap_source_l I hZF source.omega mx.1 model hi (Formula.isTransitive .newest)
-    (by simp -implicitDefEqProofs) ρ envₛ[(smdl_structure_l I (R := W) model.2.1) | H] (fun _ => hBH)).mp truth
+    (by closedₛ) ρ envₛ[(smdl_structure_l I (R := W) model.2.1) | H] (fun _ => hBH)).mp truth
   have down E P (hEH : Rd_entry_d E H W) (hPE : Rd_entry_d P E W) : Rd_entry_d P H W :=
     (Formula.satisfies_isTransitive_iff ..).mp moved
       ⟨E, (limit.bounded E H hEH).1⟩ hEH ⟨P, (limit.bounded P E hPE).1⟩ hPE
@@ -56,7 +56,7 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
     vf ext reads (fun u E huE P hPE =>
     (covers P).mpr (down E P ((covers E).mp ⟨u, (vf.bound_l huE).1, huE⟩) hPE))
   refine_pack ⟨b, i, mx, hi, hBH, k, fk, fun x E => (spec x E).trans ?_, fun E => ?_, member, predecessor⟩
-  · chaseₛ
+  · balance via []
   · chaseₛ [map]
 
 end YesMetaZFC.SetTheory.LargeCardinal

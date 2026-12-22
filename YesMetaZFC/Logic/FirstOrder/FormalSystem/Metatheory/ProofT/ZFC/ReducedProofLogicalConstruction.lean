@@ -40,7 +40,7 @@ theoremₛ logical_rule (h𝒩)
   refine ⟨shape.compile (queryTest .syntax) (queryTest .transform), List.mem_map.mpr ⟨shape, hShape, rfl⟩,
     (local_rule_satisfies _ _).mpr ⟨values, ?_, rfl, ?_⟩⟩
   · intro i
-    exact expr_bound h𝒩 hValues shape.head (ObjectLogicalAxiom.head_variables shape hShape i)
+    balance [expr_bound, ObjectLogicalAxiom.head_variables]
   · intro query hq
     obtain ⟨original, hOriginal, rfl⟩ := List.mem_map.mp hq
     have h := hQueries original hOriginal
@@ -122,7 +122,7 @@ theoremₛ exists_introduction (h𝒩)
     (hTransform)
     (hProof : mem 𝒩 proof (w 𝒩)) (hDerives : CodeProof 𝒩 proof instanceCode) :
     ∃ result, mem 𝒩 result (w 𝒩) ∧ CodeProof 𝒩 result (node 𝒩 10 [body]) := by
-  have hAxiom := exists_axiom h𝒩 hBody hWitness hInstance hBodySyntax hTermSyntax hTransform
+  haveₛ hAxiom := exists_axiom via []
   have hExist := node_natural h𝒩 10 (fields := [body]) (by simp [hBody])
   have hExistSyntax := syntax_unary h𝒩 10 true (by table_mem)
     (omega_closed h𝒩).1 (omega_closed h𝒩).1 hBody hBodySyntax

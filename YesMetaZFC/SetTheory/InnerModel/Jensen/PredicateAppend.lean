@@ -49,11 +49,11 @@ include Z hw oa lx ht hs step
 
 theoremₛ Ra_append_d.chart_l (space : M.IsFunctionSpace J E ω X) :
     ∃ B, Ra_chart_d J ω X R E B ∧ M.mem X B ∧ M.mem P B := by
-  have fam := ra_chart_family_l Z hw oa lx hs space
-  obtain_dep ⟨B,base,xb,hb⟩ := ra_named_base_l Z hw oa lx hs space
+  haveₛ fam := ra_chart_family_l via []
+  obtain_dep ⟨B,base,xb,hb⟩ := fillₛ ra_named_base_l via []
   -- 高度是 X 中全部序数形成的截面。
-  let φ : Formula 1 4 := .conj (.mem (.bound 3) (.bound 0)) (KP.ord0_m (.bound 3))
-  have cp : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]
+  let φ := set! (x _ _ a) ⟪a ∈ x ∧ ⌜KP.ord0_m⌝ₚ(a)⟫
+  have cp : φ.FreeClosed := by closedₛ
   obtain_dep ⟨D,cd,bd,form⟩ := fam.form base (φ := φ) (.conj (.mem ..) (KP.ord0_delta_l ..)) cp
     (fun X _ _ t => M.mem t X ∧ M.IsOrdinal t) (fun ρ => by
       simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,KP.ord0_sat_l k]
@@ -64,10 +64,10 @@ theoremₛ Ra_append_d.chart_l (space : M.IsFunctionSpace J E ω X) :
   have pu : M.MemberSubset P U := by
     intro p h
     rcases (step p).mp h with ⟨px,_⟩ | ⟨x,xx,pair,_⟩
-    · exact du _ (cd.2.1 p px)
+    · balance [cd.2.1]
     · exact add p ⟨.opair,δ,x,δ,dd,cd.2.1 x xx,dd,rd_opair_value_l Z.1 pair⟩
-  let ψ : Formula 1 4 := ra_append_at_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have cq : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  let ψ := set! (X H δ p) ⟪⌜ra_append_at_m⌝ₚ(X, H, δ, p)⟫
+  have cq : ψ.FreeClosed := by closedₛ
   obtain_dep ⟨W,cw,uw,pack⟩ := fam.form cu (φ := ψ) (ra_append_at_delta_l ..) cq
     Ra_append_at_d (fun ρ => ra_append_at_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
   have xu := du _ (bd _ xb)
@@ -77,8 +77,8 @@ theoremₛ Ra_append_d.chart_l (space : M.IsFunctionSpace J E ω X) :
 theoremₛ Ra_append_d.def_l (next : Ja_step_d P X Y) (wy : M.mem W Y)
     (wd : M.MemberSubset W D) (dx : M.MemberSubset D X) : Ra_def_subset_d J ω c X D W := by
   obtainₛ E,space := ⟪ω ⟶ X⟫ using J
-  obtain_dep ⟨B,chart,xb,pb⟩ := step.chart_l Z hw oa lx ht hs space
-  have named := chart.cover_l Z hw oa lx hs space xb pb next wy
-  exact named.def_l Z hw oa lx hs space wd dx
+  obtain_dep ⟨B,chart,xb,pb⟩ := fillₛ step.chart_l via []
+  haveₛ named := chart.cover_l via []
+  balance [named.def_l]
 
 end YesMetaZFC.SetTheory.InnerModel

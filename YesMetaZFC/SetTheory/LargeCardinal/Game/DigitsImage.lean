@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 @[simp] theoremₛ tg_division_closed_l (𝒞 : OrderedPairConvention) {d} (i c n r : Term d)
     (hi : i.freeSupport = []) (hc : c.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (Formula.isOrdinalDivision 𝒞 i c n r).FreeClosed := by
-  simp -implicitDefEqProofs [Formula.isOrdinalDivision, Definitional.Formula.FreeClosed, hi, hc, hn, hr]
+  closedₛ [Formula.isOrdinalDivision, hi, hc, hn, hr]
 
 section
 variable (J : kpair_convention_l.Interpretation M)
@@ -37,7 +37,7 @@ theoremₛ tg_index_unique_l {c n r i j} (hc : M.IsOrdinal c)
   have eq := (unique p hp).trans (unique q hq).symm
   subst q
   obtain_dep ⟨s, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I p (hc.mem hr)
-  exact (unique i ai).trans (unique j aj).symm
+  balance [unique]
 
 variable (J : kpair_convention_l.Interpretation M) (hE : Extensional M) in
 /-- 原时钟的单值性一并反射，供只具有有限读出闭性的后继层使用。 -/
@@ -81,10 +81,10 @@ theoremₛ tg_division_cycle_l {c n n' r i j e} (hc div) (last : M.SuccessorOf c
     (ZF.ordinalMultiplication_successor_iff hZF I hc hn next).mpr ⟨p, mul, sum⟩,
     (ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl⟩
 
-noncomputable def Tg_owner_d (ω c a b J : M.Domain) : Prop := ∀ i,
+noncomputable defₛ Tg_owner_d (ω c a b J : M.Domain) : Prop := ∀ i,
   M.mem i J ↔ M.mem i ω ∧ ∃ n r, M.mem n ω ∧ M.IsOrdinalDivision I i c n r ∧ (r = a ∨ r = b ∧ Gm_even_d I ω n)
 
-theoremₛ tg_owner_l (ω c a b : M.Domain) : ∃ J, Tg_owner_d hZF ω c a b J := by
+theoremₛ tg_owner_l (ω c a b) : ∃ J, Tg_owner_d hZF ω c a b J := by
   obtainₛ J, sep := ⟪i ∈ ω | ∃ n r, n ∈ ω ∧
     Formula.satisfies_isOrdinalDivision_iff(i, c, n, r) ∧ (r = a ∨ r = b ∧ Gm_even_d(ω, n))⟫ using I
   exact ⟨J, sep⟩
@@ -154,8 +154,7 @@ theoremₛ Tg_digits_d.unique_l {c b n A h z t}
   have fz := fn0_function_l (ZF.modelsKP hM) left.1
   have ft := fn0_function_l (ZF.modelsKP hM) right.1
   apply fz.1.1.eq_of_pairMember_iff hM.1 ft.1.1
-  exact fun i y => ⟨fun iy => (right.2 i y (left.1.bound_l iy).1).mpr ((left.2 i y (left.1.bound_l iy).1).mp iy),
-    fun iy => (left.2 i y (right.1.bound_l iy).1).mpr ((right.2 i y (right.1.bound_l iy).1).mp iy)⟩
+  balance [right.2, left.1.bound_l, left.2]
 
 variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
@@ -167,12 +166,12 @@ theoremₛ Tg_digits_d.image_l {ω c b n A h z r} (hw : M.IsOmega ω) (hc : M.me
     Tg_digits_d hN (e c) (e b) (e n) (e A) (e h) (e z) := by
   have fz := fn0_of_function_l (ZF.modelsKP hN)
     (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he (fn0_function_l (ZF.modelsKP hM) digits.1))
-  have fh' := (image_sequence_l hM hN e hi he fh).2.1
+  have fh' := (fillₛ image_sequence_l via []).2.1
   have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp
     (hw.members_areOrdinals (ZF.modelsKP hM) c hc)
   refine ⟨fz, fun i y hin => ?_⟩
   obtain ⟨i₀, hi₀, rfl⟩ := (he n i).mp hin
-  obtain_dep ⟨v, _, iv⟩ := digits.1.2.1 i₀ hi₀
+  chaseₛ [digits.1] at i₀ as ⟨v, _, iv⟩
   have ev : Tg_event_d J (e c) (e i₀) (e b) (e h) (e v) := by
     obtain_dep ⟨j, clock, jv⟩ := (digits.2 i₀ v hi₀).mp iv
     exact ⟨e j, by balance [image_nat_div_l, hw.transitive, ZF.modelsKP] ,

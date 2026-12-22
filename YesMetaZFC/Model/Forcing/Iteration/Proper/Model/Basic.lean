@@ -41,9 +41,9 @@ theoremₛ row_pr_aux_exists_l (hZFC : M.Models ZFC) {α B R b D V}
   have hA : Name_d M B A := ⟨W, hW.left, hStep.closed⟩
   obtain_dep ⟨w, X, J, hJ⟩ := pr_name_exists_l h.order hZFC hA hT h.base
     (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ h.base)) hPr
-  obtain_dep ⟨v, hv⟩ := I.total w J
-  obtain_dep ⟨u, hu⟩ := I.total C v
-  obtain_dep ⟨x, hx⟩ := I.total t u
+  obtainₛ v from I.total w J
+  obtainₛ u from I.total C v
+  obtainₛ x from I.total t u
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -95,20 +95,20 @@ theoremₛ row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
     ∃ U, Row_pr_family_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ F G b U := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ J, hJ := ⟪α ∈ δ | ∃ β ∈ δ, Formula.satisfies_isSuccessor_iff(β, α)⟫
+  letₛ J := ⟪α ∈ δ | ∃ β ∈ δ, Formula.satisfies_isSuccessor_iff(β, α)⟫
   have mem α : M.mem α J ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α := by
     exact (hJ α).trans ⟨And.right, fun ⟨β, hβ, hβα⟩ => ⟨h.conditions.1.transitive β hβ α hβα.predecessor_mem, β, hβ, hβα⟩⟩
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b
-  let φ : BinarySchema 3 := { code := closedₛ row_pr_pick_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ set! (x α b G F) ⟪⌜row_pr_pick_m⌝ₚ(F, G, b, α, x)⟫ }
   have hφ α x : φ.denote ρ α x ↔ Row_pr_pick_d (M := M) F G b α x := readₛ row_pr_pick_sat_l hZF.1 _ _ _ _ _ _
   obtain_dep ⟨X, U, hU, hu⟩ := ZFC.collect_choice_l I hZFC φ ρ J (by
     intro α hα
     obtain_dep ⟨β, hβ, hβα⟩ := (mem α).mp hα
-    obtain_dep ⟨D, hD⟩ := (h.conditions.2.2 β).mp hβ
-    obtain_dep ⟨V, hV⟩ := (h.relations.2.2 β).mp hβ
+    obtainₛ D from (h.conditions.2.2 β).mp hβ
+    obtainₛ V from (h.relations.2.2 β).mp hβ
     obtain_dep ⟨B, R, hB, hR, hp⟩ := hn α β D V hβα hD hV
-    obtain_dep ⟨y, hy⟩ := row_pr_aux_exists_l hZFC (h.stages α B R hB hR) hp
-    obtain_dep ⟨x, hx⟩ := I.total β y
+    obtainₛ y from row_pr_aux_exists_l hZFC (h.stages α B R hB hR) hp
+    obtainₛ x from I.total β y
     exact ⟨x, (hφ α x).mpr ⟨β, B, R, D, V, y, hβα, hB, hR, hD, hV, hx, hy⟩⟩)
   exact ⟨U, hU.1, fun α => (hU.2.1 α).symm.trans (mem α), fun α x hx => (hφ α x).mp (hu α x hx)⟩
 
@@ -120,7 +120,7 @@ theoremₛ row_pr_pick_resolve_l (hE) {F G b α β B R D V x}
     (hx : Row_pr_pick_d (M := M) F G b α x) : ∃ y, KPair_d M x β y ∧ Row_pr_aux_d (M := M) α B R b D V y := by
   obtain_dep ⟨β', B', R', D', V', y, hβ', hB', hR', hD', hV', hxy, hy⟩ := hx
   have hb := hE.eq_of_same_members β' β (fun t => (hβ' t).trans (hβ t).symm)
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Family
@@ -151,15 +151,15 @@ theoremₛ row_pr_family_pil_l {ω δ F G b U χ H N w v}
   intro α β B R D V hαN hβ hB hR hD hV
   have hαδ := (h.conditions.2.2 α).mpr ⟨B, hB⟩
   have hβδ := (h.conditions.2.2 β).mpr ⟨D, hD⟩
-  obtain_dep ⟨x, hx⟩ := (hU.domain α).mpr ⟨β, hβδ, hβ⟩
-  have hxN := selem_entry_value_l I hM.2 htr hZF hω hSub hElem hUN hαN hU.function.2 hx
+  obtainₛ x from (hU.domain α).mpr ⟨β, hβδ, hβ⟩
+  haveₛ hxN := selem_entry_value_l via [hM.2, hZF, hU.function.2]
   obtain_dep ⟨y, hxy, hy⟩ := row_pr_pick_resolve_l hZF.1 h.conditions.2.1.2 h.relations.2.1.2 hβ hB hR hD hV (hU.picks α x hx)
-  obtain ⟨hβN, hyN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem hxN hxy
+  obtain ⟨hβN, hyN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2]
   obtain_dep ⟨t, C, w', J', u, v', hyt, hu, hv, A, T, W, Q, X, hPool, hStep, hRep, hPr⟩ := hy
-  obtain_dep ⟨htN, huN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem hyN hyt
-  obtain_dep ⟨hCN, hvN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem huN hu
-  obtain_dep ⟨hwN, hJN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem hvN hv
-  have hDN := selem_entry_value_l I hM.2 htr hZF hω hSub hElem hFN hβN h.conditions.2.1.2 hD
+  obtain_dep ⟨htN, huN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hyt]
+  obtain_dep ⟨hCN, hvN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hu]
+  obtain_dep ⟨hwN, hJN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hv]
+  haveₛ hDN := selem_entry_value_l via [hM.2, hZF, hSub, h.conditions.2.1.2, hD]
   balance [row_step_pil_l, hM.2, h.conditions.2.1, h.relations.2.1, h.stages,
     (h.stages β D V hD hV).order, h.links α β B R D V hB hR hD hV (fun i hi => (hβ i).mpr (Or.inl hi))]
 

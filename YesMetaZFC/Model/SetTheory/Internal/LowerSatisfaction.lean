@@ -39,7 +39,7 @@ noncomputable def lp_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     exact ⟨ih hφ.1 X e hX he, jh hφ.2 X e hX he⟩
   case existsE φ ih | forallE φ ih =>
-    exact ⟨(by simp -implicitDefEqProofs [hX]),
+    exact ⟨(by closedₛ [hX]),
       ih hφ X.weaken _ (by simpa using hX) (Fin.cases rfl (fun i => by simpa using he i))⟩
 
 /-- 在实际幂集模型中读取原公式；幂集载体只出现在证明中，不进入生成的公式。 -/
@@ -53,7 +53,7 @@ theoremₛ lp_rel_model_l {P} (hp : M.TransitiveSet P) (np : Nonempty {x // M.me
       (he : ∀ i, (e i).eval ρ = (η.bound i).val) : Formula.satisfies ρ (φ.bind e) ↔ Formula.satisfies η φ :=
     by transferₛ via [(Formula.satisfies_bind ρ e φ), hp] using [funext he]
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hc
-  case falsum | truth => simp only [lp_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  case falsum | truth => deep_rfl
   case mem s t => exact atom (.mem s t) hc (.mem ..) η ρ e he
   case atom r hr ts => exact atom (.atom r hr ts) hc (.atom ..) η ρ e he
   case neg φ ih => balance [not_congr, ih]
@@ -85,7 +85,7 @@ theoremₛ lp_rel_absolute_l {Y} (hY : M.TransitiveSet Y) (ny : Nonempty {x // M
   | mem _ _ => exact rt_model_delta_l hY ny (.mem ..) ρ
   | atom _ _ _ => exact rt_model_delta_l hY ny (.atom ..) ρ
   | neg φ ih => balance [not_congr, ih]
-  | conj φ ψ ih jh => exact and_congr (ih ρ X e closed) (jh ρ X e closed)
+  | conj φ ψ ih jh => balance [and_congr, ih, jh]
   | disj φ ψ ih jh => balance [or_congr, ih, jh]
   | imp φ ψ ih jh => balance [imp_congr, ih, jh]
   | iff φ ψ ih jh => balance [iff_congr, ih, jh]
@@ -123,16 +123,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
+noncomputable defₛ ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
   lp_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) X
     (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (fun _ => ω)))))
 
-@[simp] theoremₛ ft_lower_closed_l {d} (X ω F n r f : Term d)
+@[simp] theoremₛ ft_lower_closed_l .. (X ω F n r f)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hF : F.freeSupport = [])
     (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_lower_m X ω F n r f).FreeClosed :=
-  lp_rel_closed_l _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) X _ hX
-    (Fin.cases hf (Fin.cases hr (Fin.cases hn (Fin.cases hF (fun _ => hω)))))
+  lp_rel_closed_l _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) X _ hX (by rowₛ)
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -145,11 +144,11 @@ theoremₛ ft_lower_rank_l .. (ρ : Env M d) (X ω F n r f) {ν c R a}
     Formula.satisfies ρ (ft_lower_m X ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
   obtainₛ μ, hs := ⟪succₛ(ν)⟫
   obtain_dep ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
-  have power := ZF.v_successor_l I hZF hV hW hs
+  haveₛ power := ZF.v_successor_l via []
   have nat : M.MemberSubset (ω.eval ρ) (X.eval ρ) := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   have hw := (power (ω.eval ρ)).mpr nat
-  have hF := (power (F.eval ρ)).mpr (fp_program_rank_l I hZF hω hV hων ha.2.1)
-  have hg := (power (f.eval ρ)).mpr (fp_function_rank_l I hZF hω hV hων nat hf)
+  have hF := (power (F.eval ρ)).mpr (fillₛ fp_program_rank_l via [ha.2.1])
+  have hg := (power (f.eval ρ)).mpr (fillₛ fp_function_rank_l via [])
   have ht := v_transitive_l I hW
   have hn := ht (ω.eval ρ) hw (n.eval ρ) ha.2.1.1
   have hr := ht (n.eval ρ) hn (r.eval ρ) ha.2.2
@@ -160,9 +159,8 @@ theoremₛ ft_lower_rank_l .. (ρ : Env M d) (X ω F n r f) {ν c R a}
   let l : N.Domain := ⟨n.eval ρ, hn⟩
   let k : N.Domain := ⟨r.eval ρ, hr⟩
   let g : N.Domain := ⟨f.eval ρ, hg⟩
-  let η : Env N 5 := ⟨Fin.cases g (Fin.cases k (Fin.cases l (Fin.cases G (fun _ => ⟨ω.eval ρ, hw⟩)))), fun _ => g⟩
-  exact (lp_rel_model_l ht ny _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) η ρ X _ power
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))).trans
+  let η := envₛ[g, k, l, G, ⟨ω.eval ρ, hw⟩]
+  exact (lp_rel_model_l ht ny _ (ft_prev_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) η ρ X _ power (by rowₛ)).trans
       ((ft_prev_sat_l J (rt_model_ext_l hZF.1 ht ny) η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).trans
         (ft_prev_source_l I hZF hω hV hW hs hων hw G l k g hm ha hf))
 

@@ -38,7 +38,7 @@ theoremₛ Td_game_d.first_letter_l {p} {X F L G J B W O Z g σ}
     have eq := sj.eq hZF.1 succ
     exact_pack ⟨t,fn0_of_function_l (ZF.modelsKP hZF) (eq ▸ ft),
       (game.histories.1 t).mpr ⟨j,eq ▸ hj,eq ▸ ft⟩,m,n,d⟩
-  obtain_dep ⟨h₁,fh₁,h₁F,end₁⟩ := push heω game.setup.one emptyFn hv
+  obtain_dep ⟨h₁,fh₁,h₁F,end₁⟩ := fillₛ push via [game.setup.one]
   have fs := fn0_function_l (ZF.modelsKP hZF) control.strategy
   obtain_dep ⟨b,hb,value₁⟩ := fs.2.2 h₁ h₁F
   obtain_dep ⟨one,sone,hone⟩ := game.setup.omega.1.2 p.e heω

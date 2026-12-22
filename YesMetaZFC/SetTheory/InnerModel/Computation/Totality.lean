@@ -17,7 +17,7 @@ theoremₛ cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n
     obtain_dep ⟨a, A, ha⟩ := ih ρ
     obtain_dep ⟨b, B, hb⟩ := jh ρ
     obtain_dep ⟨c, C, hc⟩ := kh ρ
-    obtain ⟨y, hy⟩ := rd_fun_exists_l hKP k a b c
+    obtainₛ y from rd_fun_exists_l hKP k a b c
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [A, B, C, a, b, c]
     exact_pack ⟨y, T, a, (ht a (by simp)).2, b, (ht b (by simp)).2, c, (ht c (by simp)).2,
       cp_cert_mono_l p ρ (ht A (by simp)).1 ha, cp_cert_mono_l q ρ (ht B (by simp)).1 hb,
@@ -27,7 +27,7 @@ theoremₛ cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n
     obtain_dep ⟨y, B, hy⟩ := jh (ρ.push a)
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [A, B, a]
     exact_pack ⟨y, T, a, (ht a (by simp)).2, cp_cert_mono_l p ρ (ht A (by simp)).1 ha,
-      cp_cert_mono_l q (ρ.push a) (ht B (by simp)).1 hy⟩
+      (fillₛ cp_cert_mono_l .. (ht B (by simp)).1 hy)⟩
   | bunion p q ih jh =>
     obtain_dep ⟨X, A, hx⟩ := ih ρ
     let φ := cp_graph_s q
@@ -51,7 +51,7 @@ theoremₛ cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n
     obtain_dep ⟨z, hz, hvφ⟩ := (hr v).mp hvR
     obtain_dep ⟨w, _, hw⟩ := body z hz
     have he := cp_eval_unique_l hKP.1 q (ρ.push z) (cp_cert_sound_l hKP.1 q _ hw) (cp_graph_sound_l hKP q ρ hvφ)
-    exact ⟨z, hz, he ▸ hw⟩
+    balance via []
 
 theoremₛ cp_eval_total_l (hKP) .. (p ρ) :
     ∃ y, Cp_eval_d p ρ y := by
@@ -62,7 +62,7 @@ theoremₛ cp_cert_complete_l (hKP) {n} {p : Cp_code n} {ρ : Env M n} {y : M.Do
     (hy : Cp_eval_d p ρ y) : ∃ T, Cp_cert_d p ρ y T := by
   obtain_dep ⟨z, T, hz⟩ := cp_cert_total_l hKP p ρ
   have he := cp_eval_unique_l hKP.1 p ρ hy (cp_cert_sound_l hKP.1 p ρ hz)
-  exact ⟨T, he.symm ▸ hz⟩
+  balance [he.symm]
 
 theoremₛ cp_graph_sat_l (hKP) .. (p : Cp_code (n + 1)) (ρ) (x y : M.Domain) :
     (cp_graph_s p).schema.denote ρ x y ↔ Cp_eval_d p (ρ.push x) y := by

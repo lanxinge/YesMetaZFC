@@ -30,13 +30,13 @@ theoremₛ tp_finite_hit_l (Z : M.Models ZF) {ω Y G} (hω : M.IsOmega ω) (hf :
     intro h
     obtain ⟨F, hf, hFY, hF⟩ := (r G).mp ih (fun V hv => h V ((hD V).mpr (Or.inl hv)))
     obtain ⟨x, hxY, hxU⟩ := h U ((hD U).mpr (Or.inr rfl))
-    obtainₛ E, hE := ⟪F ∪ {x}⟫
+    letₛ E := ⟪F ∪ {x}⟫
     refine ⟨E, ZF.finite_insert_l I Z hω hf hE, fun y hy => ((hE y).mp hy).elim (hFY y) (fun e => e.symm ▸ hxY),
       fun V hv => ?_⟩
     rcases (hD V).mp hv with hv | rfl
     · obtain ⟨y, hy, hyv⟩ := hF V hv
-      exact ⟨y, (hE y).mpr (Or.inl hy), hyv⟩
-    · exact ⟨x, (hE x).mpr (Or.inr rfl), hxU⟩
+      balance via []
+    · balance via []
 
 /-- Ψ 的 Vietoris 基本邻域中总有一个非空有限自然数集。 -/
 theoremₛ psi_vt_dense_l (Z) {ω A X τ H σ U} (hω)
@@ -45,21 +45,21 @@ theoremₛ psi_vt_dense_l (Z) {ω A X τ H σ U} (hω)
     (hU : M.mem U σ) (hne : ∃ F, M.mem F U) :
     ∃ F, M.mem F U ∧ M.MemberSubset F ω ∧ Finite_d I ω F ∧ ∃ x, M.mem x F := by
   let K := ZF.modelsKP Z
-  obtain ⟨L, hL⟩ := hne
+  obtainₛ L from hne
   obtain ⟨uH, op⟩ := (hσ U).mp hU
   obtain ⟨O, ho, G, hg, hG, htest, test⟩ := op L hL
   obtain ⟨x, hx, _⟩ := ((hH L).mp (uH L hL)).2
-  obtainₛ Y, hY := ⟪z ∈ ω | z ∈ O⟫
-  obtainₛ D, hD := ⟪G ∪ {O}⟫
+  letₛ Y := ⟪z ∈ ω | z ∈ O⟫
+  letₛ D := ⟪G ∪ {O}⟫
   obtain ⟨F, hf, hFY, hF⟩ := tp_finite_hit_l I Z hω (ZF.finite_insert_l I Z hω hg hD) (Y := Y) (by
     intro V hv
     rcases (hD V).mp hv with h | rfl
     · obtain ⟨T, hT, ht⟩ := hτ.2.2.2.1 O V ho (hG V h)
       obtain ⟨y, hy, hyv⟩ := htest.2 V h
       obtain ⟨z, hz, hzt⟩ := psi_dense_nat_l I Z hA hΨ ht ⟨y, (hT y).mpr ⟨htest.1 y hy, hyv⟩⟩
-      exact ⟨z, (hY z).mpr ⟨hz, ((hT z).mp hzt).1⟩, ((hT z).mp hzt).2⟩
+      balance via []
     · obtain ⟨y, hy, hyo⟩ := psi_dense_nat_l I Z hA hΨ ho ⟨x, htest.1 x hx⟩
-      exact ⟨y, (hY y).mpr ⟨hy, hyo⟩, hyo⟩)
+      balance via [])
   have hn : M.MemberSubset F ω := fun x hx => ((hY x).mp (hFY x hx)).1
   obtain ⟨y, hy, _⟩ := hF O ((hD O).mpr (Or.inr rfl))
   have Hf := (hH F).mpr ⟨by balance [psi_closed_finite_l] , y, hy, hy⟩
@@ -82,7 +82,7 @@ theoremₛ psi_vt_isolated_l (Z) {ω A X τ H σ F} (hω hA hΨ hH hσ)
   have hgτ : M.MemberSubset G τ := fun U hu => by
     obtain ⟨a, ha, he⟩ := (hG U).mp hu
     obtain ⟨V, hv, h⟩ := hnat a ha
-    exact (Z.1.eq_of_same_members V U fun x => (h x).trans (he x).symm) ▸ hv
+    balance [Z.1.eq_of_same_members]
   obtain ⟨U, hu, hu'⟩ := vt_basic_l I Z (H := H) openF hg hgτ
   refine ⟨U, (hσ U).mpr hu, fun D => (hu' D).trans ⟨fun ⟨_, hDF, hDG⟩ => ?_, ?_⟩⟩
   · apply Z.1.eq_of_same_members D F

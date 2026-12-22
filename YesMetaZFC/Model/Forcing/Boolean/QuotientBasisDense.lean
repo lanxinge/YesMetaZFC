@@ -41,18 +41,17 @@ theoremₛ quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
     · rintro ⟨hx,y,xy,yd⟩
       obtain ⟨p,hp,rfl⟩ := (full C x).mp hx
       obtain ⟨Y,_,rfl⟩ := (full L y).mp (imageFn.output_mem_of_pairMember xy)
-      exact_pack ⟨p,hp,rfl,Y,(entry p Y Γ).mpr xy,yd⟩
-    · chaseₛ
+      balance via []
+    · balance via []
   have preord : Preord_d N B (j R) := by
     constructor
     · intro x hx
-      obtain_dep ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
-      balance [Iff.mp, entry, O.1]
+      balance [Iff.mp, entry, O.1] via [(carrier x).mp hx]
     · intro x y z hx hy hz xy yz
       obtain_dep ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
       obtain_dep ⟨q,hq,rfl,_⟩ := (carrier y).mp hy
       obtain_dep ⟨r,hr,rfl,_⟩ := (carrier z).mp hz
-      exact (entry p r R).mp (O.2 p q r hp hq hr ((entry p q R).mpr xy) ((entry q r R).mpr yz))
+      balance [O.2]
   obtain_dep ⟨S,order,OS,_,_⟩ := preord_order_l hN preord
   obtainₛ F, cut := ⟪(j Γ) ↾ B⟫ using I
   have restricted := cut.isSetFunctionFromTo imageFn (fun x hx => ((read x).mp hx).1)
@@ -68,12 +67,11 @@ theoremₛ Qb_d.size_l (hM hN) {j}
     (size : M.CardinalLessOrEqual (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) X κ) :
     N.CardinalLessOrEqual (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))) B (j κ) := by
   let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
-  obtain_dep ⟨f,hf⟩ := size
+  obtainₛ f from size
   have image := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) j inj full hf
   have bound : N.MemberSubset B (j X) := by
     intro x hx
-    obtain_dep ⟨p,hp,rfl,_⟩ := (k.carrier x).mp hx
-    balance [Iff.mpr, image_member_l, sub]
+    balance via [(k.carrier x).mp hx]
   obtainₛ g, cut := ⟪(j f) ↾ B⟫ using I
   exact ⟨g,cut.isSetFunctionFromTo image.1 bound,fun x y z xz yz =>
     image.2 x y z ((cut.2 x z).mp xz).2 ((cut.2 y z).mp yz).2⟩

@@ -27,13 +27,12 @@ theoremₛ Rdg_witness_d.reflect_l
     (yy : Rd_entry_d Y Y' σ) (pp : Rd_entry_d P P' σ) (dz : Rd_entry_d d ζ σ)
     (dd : Rd_entry_d D D' σ) (bb : Rd_entry_d B B' σ)
     (rr : Rd_entry_d R R' σ) (ss : Rd_entry_d S S' σ) (vv : Rd_entry_d V V' σ)
-    {φ : Formula 1 1} (hc : φ.FreeClosed) (good : Rh_holds_d W e φ)
+    {φ} (hc : φ.FreeClosed) (good : Rh_holds_d W e φ)
     (gw : M.mem G W) (high : Rdg_witness_d k ω Y' P' ζ D' B' R' S' V' e G) :
     ∃ N₀ e X A U Q T δ p j E s, Rdg_small_d k ω N₀ e X A U Q T δ p ∧ Rh_holds_d W e φ ∧
       Spred_emb_d I ω X A Y P j ∧ Rd_entry_d δ d j ∧ Rdg_copy_d ω U Q E D B R S T V j s := by
   let ψ : Delta0BinarySchema 9 := {
-    code := closedₛ rdg_witness_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
+    code := closedₛ set! (H e ω Y P d D B R S V) ⟪⌜rdg_witness_m⌝ₚ(ω, Y, P, d, D, B, R, S, V, e, H)⟫
     delta0 := deltaₛ rdg_witness_delta_l .. }
   let η (y a d u b r s v : M.Domain) : Env M 9 :=
     ⟨fun i => [ω,y,a,d,u,b,r,s,v].get i,fun _ => N⟩
@@ -43,12 +42,11 @@ theoremₛ Rdg_witness_d.reflect_l
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   have ww := map.omega_l k Z hw wn
   obtain_dep ⟨q,L,_,ln,low,z,qz,holds⟩ := Spred_emb_d.find_l Z hw tn tw emb ψ (η Y P d D B R S V)
-    (η Y' P' ζ D' B' R' S' V') (Fin.cases ww (Fin.cases yy (Fin.cases pp (Fin.cases dz
-      (Fin.cases dd (Fin.cases bb (Fin.cases rr (Fin.cases ss (Fin.cases vv (fun i => i.elim0))))))))))
+    (η Y' P' ζ D' B' R' S' V') (by rowₛ)
     hc good gw ((sat ..).mpr high)
   obtain_dep ⟨N₀,nl,i,il,tr,inj,qn,X,_,A,_,U,_,Q,_,T,_,δ,_,p,_,code,tx,dt,α,_,F,_,hist,
     _,_,j,_,s,_,E,_,chart,step,copy⟩ := (sat ..).mp low
-  have fix := map.internal_fixed_l Z hw tn wn (tn _ ln _ nl) tr (tn _ ln _ il) inj
+  haveₛ fix := map.internal_fixed_l via [tn _ ln _ nl, tn _ ln _ il]
   have eq := map.inject.1.1.2 q z q qz (fix.2 q qn)
   subst z
   have lev : Ra_level_d Q U := ⟨α,hist.1,(ra_history_sound_l Z hist).1⟩

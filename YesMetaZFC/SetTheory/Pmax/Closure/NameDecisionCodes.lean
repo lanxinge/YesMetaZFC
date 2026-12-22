@@ -93,7 +93,7 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
       have pB := ((readW p α).mp hp).1
       refine (readW q α).mpr ⟨qp.1,((readW p α).mp hp).2.1,qp.2.1,b,cb,?_⟩
       intro r rq rb
-      have rp := below_trans_l ord pB rq qp
+      haveₛ rp := below_trans_l via []
       exact na r rp ((rebase pB qp.1 ca cb rq.1 rp.2.2 rq.2.2).mpr rb)
   · intro p α pv pw
     obtain_dep ⟨a,ca,yes⟩ := positive pv
@@ -121,7 +121,7 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
       (show Defined_d M (fun q => Rd_entry_d q α V ∨ Rd_entry_d q α W) from by
         let ρ : Env M 3 := ⟨fun i => [α,W,V].get i,fun _ => V⟩
         let φ : UnarySchema 3 := {
-          code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+          code := closedₛ set! (x y z u) ⟪⌜rd_entry0_m⌝ₚ(x, y, u) ∨ ⌜rd_entry0_m⌝ₚ(x, y, z)⟫ }
         refine ⟨3,φ,ρ,fun q => ?_⟩
         simp only [schema_read, φ, Formula.satisfies_disj_iff, rd_entry0_sat_l Z.1]
         rfl)
@@ -194,15 +194,15 @@ theoremₛ co_name_label_exists_l {ω Ω z f g H p α i}
   have rH := ZF.h_kpair_limit_l Z hw lim wΩ hH aH iH ai
   obtain_dep ⟨x,px⟩ := (I).total p r
   have xH := ZF.h_kpair_limit_l Z hw lim wΩ hH pH rH px
-  obtain_dep ⟨T,μ,tc,mΩ,⟨a,inj⟩⟩ := (hH x).mp xH
+  obtain_dep ⟨T,μ,tc,mΩ,a,inj⟩ := (hH x).mp xH
   obtain_dep ⟨e,em⟩ := (hΩ.2 μ (hΩ.1.mem mΩ)).mp mΩ
-  obtainₛ h, ih := ⟪e ∘ a⟫ via inj, em
+  obtainₛ h, ih := ⟪e ∘ a⟫
   have cover : Kc_cover_d ω T h x := ⟨tc.1,tc.2.1,fn0_of_function_l K ih.1,
     fun a _ b _ n _ an bn => ih.2 a b n an bn⟩
-  obtain_dep ⟨b,D,F,bin,iso⟩ := kc_object_encode_l Z hw zw index cover
+  obtain_dep ⟨b,D,F,bin,iso⟩ := fillₛ kc_object_encode_l via []
   have tH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) wΩ ⟨h,ih⟩)
   have dH := ZF.h_subsets_l I Z lim hH (ZF.h_ordinal_l I Z lim hH wΩ) D iso.1
-  have fH := kq_function_hmem_l Z hw lim wΩ hH dH tH (fn0_function_l K iso.fn_l)
+  haveₛ fH := kq_function_hmem_l via [fn0_function_l K iso.fn_l]
   balance via []
 
 /-- 用地面决定图分离实际实数谓词。成员满外推保持所有代码及其解码。 -/
@@ -214,8 +214,7 @@ theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
       Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) b := by
   let ρ : Env N 10 := ⟨fun i => [R,W,V,g,f,t,o,z,ω,H].get i,fun _ => H⟩
   let φ : UnarySchema 10 := {
-    code := closedₛ co_name_real_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (b R W V g f t o z ω H) ⟪⌜co_name_real_m⌝ₚ(H, ω, z, o, t, f, g, V, W, R, b)⟫ }
   have sat b : φ.denote ρ b ↔
       Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) (e b) := by
     apply (UnarySchema.read_open _ _ ρ b).trans
@@ -225,10 +224,10 @@ theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
   · intro hb
     obtain ⟨r,hr,rfl⟩ := (ef A b).mp hb
     obtain_dep ⟨rr,rb⟩ := (read r).mp hr
-    exact ⟨(image_member_l e ei ef).mpr rr,rb⟩
+    balance [image_member_l]
   · rintro ⟨hb,code⟩
     obtain ⟨r,hr,rfl⟩ := (ef ℝ b).mp hb
-    exact (image_member_l e ei ef).mpr ((read r).mpr ⟨hr,code⟩)
+    balance [image_member_l]
 
 /-- 在原 L(ℝ) 中同时编码双侧决定及加强，在整个实际 HC 上恢复三张原图。 -/
 theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
@@ -268,7 +267,7 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
   let f₀ : N.Domain := ⟨f,lr_real_l Z baire ((baire.2 f).mpr (fn0_function_l K ind.fst))⟩
   let g₀ : N.Domain := ⟨g,lr_real_l Z baire ((baire.2 g).mpr (fn0_function_l K ind.snd))⟩
   let ℝ : N.Domain := ⟨B₀,by balance [Iff.mpr, lr_iff_l, lr_reals_in_seed_l]⟩
-  obtain_dep ⟨A,hA⟩ := co_name_real_set_image_l Z.1 N₀ e ei ef
+  obtainₛ A from co_name_real_set_image_l Z.1 N₀ e ei ef
     (ℝ := ℝ) (H := H) (ω := w) (z := z₀) (o := o₀) (t := t₀)
     (f := f₀) (g := g₀) (V := V) (W := W) (R := R)
   have read b : M.mem b (e A) ↔ M.mem b B₀ ∧ Co_name_real_d (e H) ω z o t f g V.val W.val R.val b := by

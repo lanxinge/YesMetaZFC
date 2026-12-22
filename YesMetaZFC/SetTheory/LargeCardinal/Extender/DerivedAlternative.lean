@@ -40,7 +40,7 @@ theoremₛ eg_approach_quotient_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
         (¬ Wf_rel_d G R ∧ M.IsCofinality I ω b ∧ Ra_image_union_d π b θ ∧ M.IsCofinality I ω θ ∧
           ∀ P, M.MemberSubset P N → M.CardinalLessOrEqual I P ω →
             Ew_pull_d k ω μ W₀ B L U j N A σ b V d W π ζ S F P)) := by
-  have agree := cut.agree_l Z hw lb lv ht db num
+  haveₛ agree := cut.agree_l via []
   obtain_dep ⟨S,F,G,R,seq,fam,base,norm,raw,quot⟩ :=
     eg_derived_quotient_l Z hw lb.1 lv agree cut.ordinal cut.level map dz ld.2.1
   refine ⟨S,F,G,R,seq,fam,base,norm,raw,?_⟩
@@ -51,8 +51,7 @@ theoremₛ eg_approach_quotient_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
   have tn := right.2.1.1
   have full := (spred_s1_of_emb_l I Z hw right.2.2.1).bounded_l k tn tw
   have bij : M.IsSetBijectionFromTo I σ N H := ⟨right.2.1.2.1,right.2.1.2.2.1⟩
-  obtain ⟨cf,sup,ct⟩ := raw.continuity_l Z hw ld lb lv ht db num cut map dz seq fam rv gen dc
-    tn full bij cover rest bt wf
+  obtain ⟨cf,sup,ct⟩ := fillₛ raw.continuity_l via []
   exact .inr ⟨wf,cf,sup,ct,fun _ sub sm => Lr_stage_d.pullback_l Z hw lb lv ht db num map dz
     seq fam series st ju acc right cn (full.inject.1.input_mem_of_pairMember bt) vn rest cf sub sm⟩
 

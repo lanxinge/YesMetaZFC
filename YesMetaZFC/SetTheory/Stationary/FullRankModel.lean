@@ -51,13 +51,13 @@ theoremₛ ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.
     (hk : Ft_image_d Z order generic ν k) (hB : Ft_image_d Z order generic X B) :
     (N).IsOmega w ∧ (N).mem w k ∧ (N).IsRegularCardinal NI k ∧
       (N).IsStrongLimitCardinal NI k ∧ V_d NI k B := by
-  let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases ν (fun _ => ω)), fun _ => ω⟩
-  let η : Env (N) 3 := ⟨Fin.cases B (Fin.cases k (fun _ => w)), fun _ => w⟩
-  let φ : Formula 1 3 := ft_rank_data_m (.bound 2) (.bound 1) (.bound 0)
+  let ρ := envₛ[X, ν, ω]
+  let η := envₛ[B, k, w]
+  let φ := set! (V m ω) ⟪⌜ft_rank_data_m⌝ₚ(ω, m, V)⟫
   have ground : Formula.satisfies ρ φ :=
     (ft_rank_data_sat_l I Z.1 ρ (.bound 2) (.bound 1) (.bound 0)).mpr ⟨hω, above, regular, strong, low⟩
   have moved := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ
-    (ft_rank_data_m_freeClosed _ _ _ rfl rfl rfl) ρ η (Fin.cases hB (Fin.cases hk (fun _ => hw)))).mpr ground
+    (ft_rank_data_m_freeClosed _ _ _ rfl rfl rfl) ρ η (by rowₛ)).mpr ground
   balance [Iff.mp, ft_rank_data_sat_l, NZ.1]
 
 /-- J(Vm) 是原始商中真正的 V_{J(m)}，且其实际诱导模型满足 ZFC。 -/
@@ -67,13 +67,13 @@ theoremₛ ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCard
     (hB : Ft_image_d Z order generic V B) :
     V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
-  obtain_dep ⟨w, hw⟩ := ft_image_total_l Z order generic ω
+  obtainₛ w from ft_image_total_l Z order generic ω
   obtain_dep ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ :=
-    ft_inacc_data_l hZFC hω rank carrier order generic above regular strong rank hw hk hB
-  have hWB := ZF.v_ordinal_mem_l NI NZ targetRank targetAbove
+    (fillₛ ft_inacc_data_l via [])
+  haveₛ hWB := ZF.v_ordinal_mem_l via [NZ]
   let nb : Nonempty {x // (N).mem x B} := ⟨⟨w, hWB⟩⟩
   obtain_dep ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
-  exact ⟨targetRank, v_transitive_l NI targetRank, nb, theory.membership_l NI NZ targetOmega model nb⟩
+  exact ⟨targetRank, v_transitive_l NI targetRank, nb, (fillₛ theory.membership_l via [NZ, nb])⟩
 
 theoremₛ ft_rank_model_l (measurable : Measurable_d I m)
     {k B} (hk hB) :

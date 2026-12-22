@@ -49,8 +49,7 @@ theoremₛ pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} 
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
-  exact forces_env_l hE pr_name_body_m pr_name_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) _
+  exact forces_env_l hE pr_name_body_m pr_name_body_closed_l _ _ (by rowₛ) _
 
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
@@ -81,7 +80,7 @@ theoremₛ pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b 
     intro a
     cases a with
     | free _ => exact hT
-    | bound i => exact Fin.cases hA (fun _ => hT) i
+    | bound i => revert i; rowₛ
   have hImp := forces_zf_valid_l O hZF φ hφ valid ρ (fun i => hρ (.bound i)) hb hz
   have hEx := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hρ).1 (forces_regular_l O hZF ψ ρ hρ) hb hz hImp h
   let θ : UnarySchema 2 := {
@@ -90,11 +89,10 @@ theoremₛ pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b 
   have hwEx := (hwF b hb hz).mp hEx
   let θ' : UnarySchema 3 := {
     code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE pr_name_body_m }
-  obtain_dep ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (Fin.cases hw (fun i => hρ (.bound i)))
+  obtain_dep ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (by rowₛ)
   have hXEx := (hXF b hb hz).mp hwEx
   let θ'' : UnarySchema 4 := { code := closedₛ[pr_name_body_closed_l] pr_name_body_m }
-  obtain_dep ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X)
-    (Fin.cases hX (Fin.cases hw (fun i => hρ (.bound i))))
+  obtain_dep ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X) (by rowₛ)
   exact_pack ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩
 
 /-- club 名称证书在任意接受原条件的泛型中成为实际的 proper club 见证。 -/

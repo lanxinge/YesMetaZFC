@@ -36,9 +36,9 @@ theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
   obtain_dep ⟨s, _, hsw⟩ := hB'
   have hyY := hF.transitive W (hF.function.bound_l hsw).2 y hy
   obtain_dep ⟨f, hf, rep⟩ := dj_real_rep_exists_l Z h.map hF hyY
-  have mark := dj_real_mark_l Z hU h.map hF pred rep
-  have bound := (dj_real_mem_const_l Z oa hX hD hU hG h hr hF rep hB).mp hy
-  have right := dj_real_mem_const_l Z oa hX hD hU hG h hr hF rep hP
+  haveₛ mark := dj_real_mark_l via [h.map]
+  have bound := (fillₛ dj_real_mem_const_l via [h, hB]).mp hy
+  haveₛ right := dj_real_mem_const_l via [h, hP]
   refine mark.trans ?_
   rw [right]
   constructor
@@ -48,7 +48,7 @@ theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
     refine ⟨E, hE, fun i hi => ?_⟩
     obtain_dep ⟨x, hx, hix⟩ := ha i (eA i hi)
     obtain_dep ⟨v, hv, hiv⟩ := hj i (ej i hi)
-    have eq : x = v := by chaseₛ
+    chaseₛ as eq : x = v
     exact ⟨v, (ra_cut_iff_l.mp cut v).mpr ⟨hv, eq ▸ hx⟩, hiv⟩
   · rintro ⟨A, hA, ha⟩
     exact ⟨A, hA, fun i hi => (ha i hi).imp fun v hv => ⟨(cut.1 v hv.1).2, hv.2⟩⟩
@@ -64,8 +64,8 @@ theoremₛ dj_real_mark_sup_l (Z) {U a X D R c G p C T Y F V P Q}
     obtain_dep ⟨q, _, hq⟩ := hP
     exact (hF.function.bound_l hq).2
   obtain_dep ⟨f, _, rep⟩ := dj_real_rep_exists_l Z h.map hF (hF.transitive Q hQ y hy)
-  obtain_dep ⟨A, hA, val⟩ := (dj_real_mem_const_l Z oa hX hD hU hG h hr hF rep hP).mp hy
-  exact (dj_real_mark_l Z hU h.map hF pred rep).mpr
+  obtain_dep ⟨A, hA, val⟩ := (fillₛ dj_real_mem_const_l via []).mp hy
+  exact (fillₛ dj_real_mark_l via [h.map]).mpr
     ⟨A, hA, fun i hi => (val i hi).imp fun t ht => ⟨sub t ht.1, ht.2⟩⟩
 
 variable (k : Rd_sym) (K : M.Models KP) in
@@ -84,23 +84,22 @@ theoremₛ dj_real_rud_closed_l (Z) {U a X D R c G p C T Y F}
   let K := ZF.models_kpi_l Z
   have cl := (ja_value_closed_l K oa hX).1
   intro op x y z hx hy hz w hw
-  let ξ : Fin 3 → M.Domain := Fin.cases x (Fin.cases y (fun _ => z))
-  obtain_dep ⟨B, W, hB, tb, _, _, _, mark, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ
-    (Fin.cases hx (Fin.cases hy (fun _ => hz)))
+  let ξ : Fin 3 → M.Domain := [x, y, z].get
+  obtain_dep ⟨B, W, hB, tb, _, _, _, mark, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ (by rowₛ)
   obtain_dep ⟨E, he⟩ := rd_step_exists_l k B
-  have hE := rd_step_closed_l k cl hB tb he
+  haveₛ hE := rd_step_closed_l via []
   obtain_dep ⟨Q, hQ, em⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hE
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => E), fun _ => B⟩
-  let η : Env M 2 := ⟨Fin.cases W (fun _ => Q), fun _ => W⟩
+  let ρ := envₛ[B, E]
+  let η := envₛ[W, Q]
   let φ : Formula 1 2 := dj_rud_pool_m op (.bound 0) (.bound 1)
   have sat (ν : Env M 2) : Formula.satisfies ν φ ↔ Dj_rud_pool_d op (ν.bound 0) (ν.bound 1) := by
     balance [dj_rud_pool_read_l]
   have src : Dj_rud_pool_d op B E := by
     intro x hx y hy z hz
-    obtain_dep ⟨v, hv⟩ := rd_fun_exists_l k op x y z
+    obtainₛ v from rd_fun_exists_l k op x y z
     exact ⟨v, (he v).mpr (Or.inr ⟨op, x, y, z, hx, hy, hz, hv⟩), hv⟩
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF (dj_rud_pool_delta_l op (.bound 0) (.bound 1))
-    (dj_rud_pool_m_freeClosed op _ _ rfl rfl) ρ η (Fin.cases hB (fun _ => hE)) (Fin.cases mark (fun _ => em))
+    (dj_rud_pool_m_freeClosed op _ _ rfl rfl) ρ η (by rowₛ) (by rowₛ)
   obtain_dep ⟨v, hv, hv'⟩ := ((sat η).mp (tr.mp ((sat ρ).mpr src)))
     x (all 0) y (all 1) z (all 2)
   exact rd_fun_unique_l Z.1 hv' hw ▸ hF.transitive Q hQ v hv
@@ -111,7 +110,7 @@ theoremₛ dj_real_ra_closed_l (Z) {U a X D R c G p C T Y F V}
     (hr hF pred) : Ra_closed_d V Y := by
   let k := ZF.modelsKP Z
   have cl := ja_value_closed_l (ZF.models_kpi_l Z) oa hX
-  have ry := dj_real_rud_closed_l Z oa hX hD hU hG h hr hF
+  haveₛ ry := dj_real_rud_closed_l via []
   refine ⟨ry, ?_⟩
   intro x hx z hz
   let ξ : Fin 1 → M.Domain := fun _ => x

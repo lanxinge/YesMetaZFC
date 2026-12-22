@@ -24,8 +24,8 @@ theoremₛ sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f}
     (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω Y) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ Ssat_d I Y S D F n r f := by
   let K := ZF.modelsKP Z
-  obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z Y S D F hF.2.1.1
+  obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
+  obtainₛ J from seval_exists_l I Z Y S D F hF.2.1.1
   let ρ : Env M 9 := ⟨fun i => [T, n, F, D, S, Y, E, R, X].get i, fun _ => X⟩
   let φ : UnarySchema 9 := {
     code := closedₛ sb_agree_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7)
@@ -42,19 +42,19 @@ theoremₛ sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f}
   have du := (hD u).mpr (fu.mono_target_l I sub)
   rcases hT.2 s hs with ⟨i, j, h⟩ | ⟨i, j, h⟩ | ⟨i, it, j, jt, h⟩ | ⟨i, j, q, qt, h⟩
   · obtain_dep ⟨hi, hj⟩ := h.refs_l I K hF
-    obtain_dep ⟨x, hx, ix⟩ := fu.2.2 i hi
-    obtain_dep ⟨y, hy, jy⟩ := fu.2.2 j hj
-    exact (sb_at_rel_l I Z hF hH h hE hu ix jy).trans
-      ((rel x y hx hy).trans (sb_at_rel_l I Z hF hJ h hD du ix jy).symm)
+    chaseₛ [fu] at i as ⟨x, hx, ix⟩
+    chaseₛ [fu] at j as ⟨y, hy, jy⟩
+    exact (fillₛ sb_at_rel_l via [hH]).trans
+      ((rel x y hx hy).trans (fillₛ sb_at_rel_l via [hJ]).symm)
   · obtain_dep ⟨hi, hj⟩ := h.refs_l I K hF
-    obtain_dep ⟨x, _, ix⟩ := fu.2.2 i hi
-    obtain_dep ⟨y, _, jy⟩ := fu.2.2 j hj
-    exact (sb_at_eq_l I Z hF hH h hE hu ix jy).trans (sb_at_eq_l I Z hF hJ h hD du ix jy).symm
+    chaseₛ [fu] at i as ⟨x, _, ix⟩
+    chaseₛ [fu] at j as ⟨y, _, jy⟩
+    exact (fillₛ sb_at_eq_l via [hH]).trans (fillₛ sb_at_eq_l via [hJ]).symm
   · obtain_dep ⟨hi, hj⟩ := h.refs_l I K hF
     rw [sb_at_nor_l I Z hF hH h hu, sb_at_nor_l I Z hF hJ h du,
       (sat i).mp (ih i hi) it u hu, (sat j).mp (ih j hj) jt u hu]
   · obtain_dep ⟨hi, hj⟩ := h.vars_l I K hF
-    obtain_dep ⟨y, hy, jy⟩ := fu.2.2 j hj
+    chaseₛ [fu] at j as ⟨y, hy, jy⟩
     rw [sb_bex_read_l I Z hF hH h hX hE hu jy (tr y hy),
       sb_bex_read_l I Z hF hJ h hY hD du jy (fun x hx => sub x (tr y hy x hx))]
     refine exists_congr fun x => exists_congr fun g => and_congr_right fun hx => and_congr_right fun hg => ?_
@@ -64,8 +64,8 @@ theoremₛ sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f}
 theoremₛ Sb_formula_d.absolute_l (Z) {ω a n F r c X A R d Y B S f}
     (h : Sb_formula_d I ω a n F r) (hX hY tr sub cut) (hf : M.IsSetFunctionFromTo I f ω X) :
     Satisfies_d I ω c a f ↔ Satisfies_d I ω d a f := by
-  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
-  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ X⟫ using I
+  letₛ D := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨T, hT, hr⟩ := h.2
   rw [satisfies_decode_l I Z.1 hX.1 h.1 hE, satisfies_decode_l I Z.1 hY.1 h.1 hD]
   balance [sb_absolute_l, ((hE f).mpr hf), h.1.2.1]

@@ -21,11 +21,11 @@ theoremₛ td_arity_source_l {ω C} (hw : M.IsOmega ω)
     (arity : Td_arity_d (rt_pair_l fs.transitive nc hZF.1 fs.pair) k d q n m) :
     Td_arity_d I k.val d.val q.val n.val m.val ∧
       M.mem d.val ω ∧ M.mem q.val ω ∧ M.mem n.val ω ∧ M.mem m.val ω := by
-  have add := (fs_add_l hZF hw fs nc k k d hk hk).mp arity.1
+  have add := (fillₛ fs_add_l via [d]).mp arity.1
   have sq := (rt_successor_l fs.transitive nc hZF.1 q d).mp arity.2.1
   have sn := (rt_successor_l fs.transitive nc hZF.1 n q).mp arity.2.2.1
   have sm := (rt_successor_l fs.transitive nc hZF.1 m n).mp arity.2.2.2
-  have hd := ZF.ordinalAddition_mem_omega hZF I hw hk hk add
+  haveₛ hd := ZF.ordinalAddition_mem_omega via []
   have successor {a b : M.Domain} (ha : M.mem a ω) (step : M.SuccessorOf b a) : M.mem b ω := by
     obtain_dep ⟨b',sb,hb⟩ := hw.1.2 a ha
     exact sb.eq hZF.1 step ▸ hb
@@ -95,9 +95,7 @@ theoremₛ td_control_query_read_l {ω η C} (hω : M.IsOmega ω)
     Formula.satisfies_imp_iff,tg_query_request_m,Formula.satisfies_bind] at total
   have packet := total (key.bound 1) below (key.bound 2) (key.bound 3) (by
     apply (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l (ρ := key) (η := _) ?_).mp request
-    funext i
-    exact Fin.cases sameω (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases sameA (fun j => Fin.elim0 j))))) i)
+    rowₛ)
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_query_packet_m,
     td_arity_sat_l J ext,rd_quad_sat_l ext,rd_entry0_sat_l ext,rd_triple0_sat_l ext,
     Definitional.Term.eval_weaken] at packet

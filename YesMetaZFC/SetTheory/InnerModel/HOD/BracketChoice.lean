@@ -19,10 +19,10 @@ set_predicate Hb_pick_d / hb_pick_m (A X x) in M using I :=
 theoremₛ hb_pick_exists_l (hZF : M.Models ZF) {A X} (hn : ∃ x, M.mem x X ∧ Ob_d A x) :
     ∃ x, Hb_pick_d I A X x := by
   obtain_dep ⟨x, hx, ho⟩ := hn
-  obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp ho
+  obtainₛ q from (ob_code_l I hZF).mp ho
   have hqo := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (ob_eval_m (.bound 1) (.bound 3) .newest) }
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => A), fun _ => A⟩
+  let φ : UnarySchema 2 := { code := closedₛ set! (q y A) ⟪∃ x ∈ y, ⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
+  let ρ := envₛ[X, A]
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y X ∧ Ob_eval_d I r A y := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]
     rfl
@@ -49,13 +49,13 @@ theoremₛ hb_choice_set_l (hZF) {A X} (hX : Hb_d A X)
       ∀ y, (M.mem y C ∧ M.mem y a) → y = x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨U, hu, hU⟩ := ha_union_l hZF hX
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => A), fun _ => A⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (hb_pick_m (.bound 3) .newest (.bound 1)) }
+  let ρ : Env M 2 := envₛ[X, A]
+  let φ : UnarySchema 2 := { code := closedₛ set! (x y A) ⟪∃ X ∈ y, ⌜hb_pick_m⌝ₚ(A, X, x)⟫ }
   have sat x : φ.denote ρ x ↔ ∃ a, M.mem a X ∧ Hb_pick_d I A a x := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, hb_pick_sat_l I hZF.1]
     rfl
   obtain_dep ⟨C, ho, hc⟩ := oa_separation_l hZF false A φ ρ
-    (Fin.cases (ha_oa_l hX) (fun _ => oa_parameter_l hZF false A)) (ha_oa_l hu)
+    (by rowₛ [ha_oa_l hX, oa_parameter_l hZF false A]) (ha_oa_l hu)
   have hC x : M.mem x C ↔ ∃ a, M.mem a X ∧ Hb_pick_d I A a x :=
     (hc x).trans ((and_congr_right fun _ => sat x).trans
       ⟨And.right, fun ⟨a, ha, hx⟩ => ⟨(hU x).mpr ⟨a, ha, hx.1⟩, a, ha, hx⟩⟩)
@@ -79,7 +79,7 @@ theoremₛ hb_model_choice_l (hZF) (A : M.Domain) : (hb_model_l hZF A).Satisfies
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro X hX
   have hn a (ha : M.mem a X.val) : ∃ x, M.mem x a := by
-    obtain_dep ⟨x, hx⟩ := hX.1 ⟨a, ha_trans_l X.property ha⟩ ha
+    obtainₛ x from hX.1 ⟨a, ha_trans_l X.property ha⟩ ha
     exact ⟨x.val, hx⟩
   have hd a (ha : M.mem a X.val) b (hb : M.mem b X.val) (he : a ≠ b) : ¬ ∃ x, M.mem x a ∧ M.mem x b := by
     intro ⟨x, hx, hy⟩

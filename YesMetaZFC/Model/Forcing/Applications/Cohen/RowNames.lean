@@ -32,12 +32,12 @@ include hZF
 
 theoremₛ cr_name_exists_l (hb : M.mem b B) (i : M.Domain) : ∃ t, Cr_name_d M B b ω l i t := by
   let ρ : Env M 4 := (((⟨fun _ => b, fun _ => b⟩ : Env M 1).push ω).push l).push i
-  let φ : BinarySchema 4 := { code := closedₛ cr_entry_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ set! (p s i l ω b) ⟪⌜cr_entry_m⌝ₚ(b, ω, l, i, s, p)⟫ }
   have hφ s p : φ.denote ρ s p ↔ Cr_entry_d M b ω l i s p := readₛ cr_entry_sat_l hZF.1 _ _ _ _ _ _ _
   obtain_dep ⟨S, hS, hs⟩ := check_image_l hZF hb ω
   obtain_dep ⟨t, nt, _, ht⟩ := name_comp_l M hZF φ ρ B S hs
   refine ⟨t, nt, fun s p => (ht s p).trans ⟨?_, ?_⟩⟩
-  · exact fun ⟨_, hp, e⟩ => ⟨hp, (hφ s p).mp e⟩
+  · balance via []
   · rintro ⟨hp, e⟩
     obtain_dep ⟨n, hn, nc, hp'⟩ := e
     exact ⟨(hS s).mpr ⟨n, hn, nc⟩, hp, (hφ s p).mpr ⟨n, hn, nc, hp'⟩⟩
@@ -66,14 +66,14 @@ private theoremₛ cr_bit_swap_l
     (xy : Swap_val_d i j x y) {n p q} (pq : Entry_d M p q F) :
     Cr_bit_d M x n l p ↔ Cr_bit_d M y n l q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨a, ha⟩ := I.total x n
-  obtain_dep ⟨c, hc⟩ := I.total y n
+  obtainₛ a from I.total x n
+  obtainₛ c from I.total y n
   have hbit (x a p : M.Domain) (ha : KPair_d M a x n) :
       Cr_bit_d M x n l p ↔ Entry_d M a l p := by
     constructor
     · rintro ⟨d, hd, dp⟩
       exact (kpair_unique_l M hZF.1 hd ha) ▸ dp
-    · exact fun ap => ⟨a, ha, ap⟩
+    · balance via []
   rw [hbit x a p ha, hbit y c q hc]
   exact (hf p q pq).entry_l hZF.1 I.total ⟨x, y, n, ha, hc, xy⟩
 
@@ -83,7 +83,7 @@ theoremₛ cr_name_swap_l
     (hb : Entry_d M b b F) (xy)
     (hs : Cr_name_d M B b ω l x s) (ht : Cr_name_d M B b ω l y t) :
     Nmap_d M F s t := by
-  obtain_dep ⟨v, hv⟩ := nmap_exists_l M hZF F s
+  obtainₛ v from nmap_exists_l M hZF F s
   have nv := nmap_name_l M hZF (fun p q pq => (h.domain p q pq).2) hv
   have read := nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hv
   have he a q : Entry_d M a q v ↔ M.mem q B ∧ Cr_entry_d M b ω l y a q := by
@@ -112,7 +112,7 @@ theoremₛ cr_family_swap_l
     by_cases hxj : x = j
     · exact ⟨i, hi, Or.inr (Or.inl ⟨hxj, rfl⟩)⟩
     exact ⟨x, hx, Or.inr (Or.inr ⟨hxi, hxj, rfl⟩)⟩
-  obtain_dep ⟨T, hT⟩ := nmap_exists_l M hZF F A
+  obtainₛ T from nmap_exists_l M hZF F A
   have nt := nmap_name_l M hZF (fun p q pq => (h.domain p q pq).2) hT
   have e : T = A := entry_ext_l M hZF.1 (cr_graph_l nt) (cr_graph_l hA) (fun t p => by
     rw [nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hT, ha]
@@ -121,14 +121,14 @@ theoremₛ cr_family_swap_l
       obtain_dep ⟨eq, x, hx, hs⟩ := (ha s b').mp sb
       subst b'
       obtain_dep ⟨y, hy, xy⟩ := swap hx
-      obtain_dep ⟨v, hv⟩ := cr_name_exists_l (ω := ω) (l := l) hZF (h.domain b b hb).1 y
-      have sv := cr_name_swap_l hZF h hf hb xy hs hv
+      obtainₛ v from cr_name_exists_l (ω := ω) (l := l) hZF (h.domain b b hb).1 y
+      haveₛ sv := cr_name_swap_l via []
       have e := nmap_unique_l M hZF.1 (check_ind_l M hZF) F s v t sv st
       exact ⟨h.functional b p b bp hb, y, hy, e ▸ hv⟩
     · rintro ⟨eq, y, hy, ht⟩
       subst p
       obtain_dep ⟨x, hx, yx⟩ := swap hy
-      obtain_dep ⟨s, hs⟩ := cr_name_exists_l (ω := ω) (l := l) hZF (h.domain b b hb).1 x
+      obtainₛ s from cr_name_exists_l (ω := ω) (l := l) hZF (h.domain b b hb).1 x
       exact ⟨s, b, (ha s b).mpr ⟨rfl, x, hx, hs⟩, by balance [cr_name_swap_l, yx.symm_l] , hb⟩)
   exact e ▸ hT
 
@@ -169,7 +169,7 @@ theoremₛ cr_name_ne_l (hZFC : M.Models ZFC)
     (sx : Qval_d M B R B U s x) (ty : Qval_d M B R B U t y) : x ≠ y := by
   let h := ZFC.models_zf_l hZFC
   obtain_dep ⟨e, hv, _, inj⟩ := check_map_l O h hU hb
-  obtain_dep ⟨p, hp, n, a, c, nω, ha, hc, ao, cl⟩ := rows_split_l hZFC hU hω hX hY hB hR hi hj ij
+  obtain_dep ⟨p, hp, n, a, c, nω, ha, hc, ao, cl⟩ := fillₛ rows_split_l via []
   have ym : (extension_l M h B R B U).mem (e n) y :=
     (cr_name_val_l h O hU (hU.proper b hb).1 ht ty e hv).mpr ⟨n, nω, rfl, p, hp, c, hc, cl⟩
   intro eq

@@ -27,12 +27,12 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
   induction hp generalizing σ n F T q with
   | bounded hp =>
     obtain ⟨s, read⟩ := pr_delta_src_l I k hp cp
-    obtain_dep ⟨m, G, r, U, a, hU, sub, hr, body⟩ := sb_src_build_l I Z hw s v hσ hv hF hT
+    obtain_dep ⟨m, G, r, U, a, hU, sub, hr, body⟩ := fillₛ sb_src_build_l via [s]
     obtain_dep ⟨l, H, t, V, b, hV, _, ht, both⟩ := sb_and_l I Z hw a.program hU (sub q hq) hr
     refine ⟨l, H, t, V, V, a.comp I b, ⟨hV, hV.1, fun _ h => .inl h⟩, ht,
       fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
     exact (both X R E f hf).trans (and_congr (a.sat_l I Z hF (hT.1 q hq) X R E f).symm
-      ((body.read_l I Z a.program hs tr hE hf _ hρ).trans (read hs tr ρ)))
+      ((fillₛ body.read_l via [a.program]).trans (read hs tr ρ)))
   | @existsE d p hp ih =>
     obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ i, M.mem (Fin.cases σ v i) τ :=
@@ -42,7 +42,7 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
     obtain_dep ⟨m, G, r, U, V, a, hUV, hr, read⟩ := ih cp (Fin.cases σ v) hτω hV hF hT hq bd'
     obtain_dep ⟨l, H, W, b, hUW, hm, edge⟩ := ss1_ex_build_l I Z hw a.program hUV hσ hr
     refine ⟨l, H, m, U, W, a.comp I b, hUW, hm, fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
-    obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z X R E H b.program.2.1.1
+    obtainₛ J from seval_exists_l I Z X R E H b.program.2.1.1
     obtain_dep ⟨o, ho, op⟩ := edge
     rw [ssat_exists_l I Z b.program hJ ho op hf, Formula.satisfies_exists_iff]
     have ir := KP.mem_irrefl_d k σ
@@ -53,7 +53,7 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
         Fin.cases ((hg.2 σ x).mpr (.inl ⟨rfl, rfl⟩))
           (fun i => (hg.agree_l I ir _ _ (hv i)).mp (hρ i))
       exact (b.sat_l I Z a.program a.root X R E g).symm.trans
-        ((read hs tr hE gE _ args).trans (and_congr
+        ((fillₛ read via []).trans (and_congr
           (ssat_agree_l I Z hF bd hE (hT.1 q hq) hf gE (hg.agree_l I ir)).symm Iff.rfl))
     constructor
     · rintro ⟨x, g, hx, hg, sat⟩
@@ -82,7 +82,7 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
   obtain_dep ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt nsub
   obtain_dep ⟨σ, σw, bd, jσ, tσ⟩ := sbound_above_l I Z hw hG jw tw
   obtain_dep ⟨v, V, r, U, W, a, roots, hr, test⟩ := pr_s1_guard_build_l I Z hw hp cp
-    (Fin.cases j (fun _ => t)) σw (Fin.cases jσ (fun _ => tσ)) hG hT hq bd
+    (Fin.cases j (fun _ => t)) σw (by rowₛ) hG hT hq bd
   obtain_dep ⟨l, H, Q, d, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
   obtain_dep ⟨a', code⟩ := I.total H v
   have form : Sformula_d I ω a' l H v := ⟨code, d.program, d.root⟩
@@ -91,8 +91,8 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
   have fC := fn.mono_target_l I (tr P hP)
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fC hu (ω := ω)
   obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff nw hb
-  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E H d.program.2.1.1
+  letₛ E := ⟪ω ⟶ C⟫ using I
+  obtainₛ J from seval_exists_l I Z C R E H d.program.2.1.1
   obtain_dep ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 nw fC fill upd, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z d.program hJ ho op ((hE g).mpr gg)]
@@ -105,8 +105,7 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
       Ssat_d I C R E H l r h ↔ P' = P ∧ Formula.satisfies
         (⟨Fin.cases ⟨P', pC⟩ (fun _ => ⟨u, hu⟩), fun _ => ⟨u, hu⟩⟩ :
           Env (smdl_structure_l I (R := R) hs.1.2.1) 2) φ := by
-    let η : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 :=
-      ⟨Fin.cases ⟨P', pC⟩ (fun _ => ⟨u, hu⟩), fun _ => ⟨u, hu⟩⟩
+    let η := { envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | P', u] with free := fun _ => ⟨u, hu⟩ }
     have hE' := (hE h).mpr (upd'.function_l I gg jw pC)
     have hP' := (upd'.2 j P').mpr (.inl ⟨rfl, rfl⟩)
     have hu' := (upd'.2 t u).mpr (.inr ⟨fun h => KP.mem_irrefl_d k t (h.symm ▸ jt), tu⟩)
@@ -116,19 +115,19 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
         ((upd'.agree_l I jn' i x hi).symm.trans (upd.agree_l I (KP.mem_irrefl_d k n) i x hi).symm).trans
           ((fill.2 i x).trans ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim),
             fun h => ⟨hw.transitive k n nw i hi, .inl ⟨hi, h⟩⟩⟩)
-      exact ⟨fun ⟨i, hi, _, h⟩ => fn.output_mem_of_pairMember ((cell i hi).mp h),
+      exact ⟨fun ⟨i, hi, _, h⟩ => by chaseₛ,
         fun hx => (onto x hx).imp fun i h => ⟨h.1, fun e => by
           subst i
           exact KP.mem_irrefl_d k n h.1, (cell i h.1).mpr h.2⟩⟩
     have set : Ssat_d I C R E G m q h ↔ P' = P := by
-      refine (guard hs tr hE hE' hP' hb').trans ⟨?_, ?_⟩
+      refine (fillₛ guard via []).trans ⟨?_, ?_⟩
       · intro he
         exact Z.1.eq_of_same_members P' P fun x =>
           ⟨fun hx => (values x).mp ((he.2 x (he.1 x hx)).mp hx),
             fun hx => (he.2 x (sub x hx)).mpr ((values x).mpr hx)⟩
-      · chaseₛ
+      · balance via []
     exact (d.sat_l I Z a.program a.root C R E h).symm.trans
-      ((test hs tr hE hE' η (Fin.cases hP' (fun _ => hu'))).trans (and_congr_left fun _ => set))
+      ((test hs tr hE hE' η (by rowₛ)).trans (and_congr_left fun _ => set))
   constructor
   · rintro ⟨P', h, pC, upd', sat⟩
     obtain ⟨e, proof⟩ := (val pC upd').mp sat
@@ -165,9 +164,8 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
   obtain_dep ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt (ot.transitive n nt)
   obtain_dep ⟨σ, σw, bd, tσ, dσ⟩ := sbound_above_l I Z hw hG tw dw
   let v : Fin 3 → M.Domain := fun z => [t, j, d].get z
-  have hv : ∀ i, M.mem (v i) σ := Fin.cases tσ (Fin.cases ((ow.mem σw).transitive t tσ j jt)
-    (Fin.cases dσ (fun i => i.elim0)))
-  obtain_dep ⟨v₁, F, r, U, W, a, roots, hr, test⟩ := pr_s1_guard_build_l I Z hw hp cp v σw hv hG hT hq bd
+  have hv : ∀ i, M.mem (v i) σ := by rowₛ [(ow.mem σw).transitive t tσ j jt]
+  obtain_dep ⟨v₁, F, r, U, W, a, roots, hr, test⟩ := fillₛ pr_s1_guard_build_l via []
   obtain_dep ⟨l, H, Q, g, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
   obtain_dep ⟨a', code⟩ := I.total H v₁
   have form : Sformula_d I ω a' l H v₁ := ⟨code, g.program, g.root⟩
@@ -175,8 +173,8 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
   intro P b s S c C A R u fn onto sub fs app hs tr hu hP x
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fs hu (ω := ω)
   obtain_dep ⟨h, out, hh⟩ := senv_update_exists_l I Z ff tw x.property
-  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
-  obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E H g.program.2.1.1
+  letₛ E := ⟪ω ⟶ C⟫ using I
+  obtainₛ J from seval_exists_l I Z C R E H g.program.2.1.1
   obtain_dep ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 jw fs fill out, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z g.program hJ ho op ((hE h).mpr hh)]
@@ -203,15 +201,15 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
           ((out.agree_l I (KP.mem_irrefl_d k t) i y it).symm.trans
             ((fill.2 i y).trans ⟨fun h => h.2.elim And.right (fun h => (h.1 ij).elim),
               fun h => ⟨ow.transitive n nw i in', .inl ⟨ij, h⟩⟩⟩))).trans eq
-      exact ⟨fun ⟨i, hi, _, h⟩ => fn.output_mem_of_pairMember ((cell i hi).mp h),
+      exact ⟨fun ⟨i, hi, _, h⟩ => by chaseₛ,
         fun h => (onto y h).imp (fun i hi => ⟨hi.1, distinct hi.1, (cell i hi.1).mpr hi.2⟩)⟩
-    have set : Ssat_d I C R E G m q z ↔ P' = P := (guard hs tr hE zE pz bz).trans ⟨fun h =>
+    have set : Ssat_d I C R E G m q z ↔ P' = P := (fillₛ guard via []).trans ⟨fun h =>
       Z.1.eq_of_same_members P' P fun y => ⟨fun hy => (val y).mp ((h.2 y (h.1 y hy)).mp hy),
         fun hy => (h.2 y (sub y hy)).mpr ((val y).mpr hy)⟩,
       fun e => e.symm ▸ ⟨sub, fun y _ => (val y).symm⟩⟩
     let η : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
       ⟨fun j => [x, ⟨P', pc⟩, ⟨u, hu⟩].get j, fun _ => ⟨u, hu⟩⟩
-    have read := test hs tr hE zE η (Fin.cases xz (Fin.cases pz (Fin.cases uz (fun i => i.elim0))))
+    have read := test hs tr hE zE η (by rowₛ)
     exact (g.sat_l I Z a.program a.root C R E z).symm.trans (read.trans (and_congr_left fun _ => set))
   constructor
   · rintro ⟨P', z, pc, upd, hv⟩

@@ -55,16 +55,16 @@ theoremₛ kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S�
     (captureNeg : ∀ x, M.mem x X → Tp_projection_d I ω ω L U S₀ x → ∃ f, M.mem f X ∧ Mh_branch_d ω L S₀ x f)
     (trace : ∀ x, M.mem x X → (M.mem x C ↔ Tp_projection_d I ω ω L U T₀ x)) :
     Nonempty (Kq_stage_template_d I ω A B Y l j φ) := by
-  have ww := map.omega_l I Z hw trX trY src dst wX
-  obtain_dep ⟨P₁,_,pj⟩ := map.1.1.2.2 L lX
-  obtain_dep ⟨T₁,_,tj⟩ := map.1.1.2.2 T₀ tX
-  obtain_dep ⟨S₁,_,sj⟩ := map.1.1.2.2 S₀ sX
-  obtain_dep ⟨C₁,_,cj⟩ := map.1.1.2.2 C cX
+  haveₛ ww := map.omega_l via []
+  chaseₛ [map.1] at L as ⟨P₁,_,pj⟩
+  chaseₛ [map.1] at T₀ as ⟨T₁,_,tj⟩
+  chaseₛ [map.1] at S₀ as ⟨S₁,_,sj⟩
+  chaseₛ [map.1] at C as ⟨C₁,_,cj⟩
   obtain ⟨F₁,fp₁⟩ := ZF.fseq_space_exists_l I Z hw P₁
-  obtain_dep ⟨H₁,hY,hj⟩ := map.1.1.2.2 H hX
+  chaseₛ [map.1] at H as ⟨H₁,hY,hj⟩
   have kpY := map.native_models_l Z hw src.1 dst.1 kpX
   have pair' := (mh_product_collapse_l Z hw src dst trX trY map kpX kpY pj ww hj).mp pair
-  let ψ : Formula 1 3 := mh_tree_m (.bound 0) (.bound 1) (.bound 2)
+  let ψ := set! (ω Q T) ⟪⌜mh_tree_m⌝ₚ(ω, Q, T)⟫
   let ρ : Env M 3 := ⟨fun i => [ω,L,T₀].get i,fun _ => ω⟩
   let η : Env M 3 := ⟨fun i => [ω,P₁,T₁].get i,fun _ => ω⟩
   have tr' : Formula.satisfies ρ ψ ↔ Formula.satisfies η ψ := by transferₛ along j
@@ -101,8 +101,8 @@ theoremₛ kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l
     ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ) := by
   intro n φ
   obtain_dep ⟨T,U,tV,uV,compl,repr⟩ := templates n φ
-  obtain_dep ⟨T₀,tX,tt⟩ := fn.2.2 T tV
-  obtain_dep ⟨U₀,uX,uu⟩ := fn.2.2 U uV
+  chaseₛ [fn] at T as ⟨T₀,tX,tt⟩
+  chaseₛ [fn] at U as ⟨U₀,uX,uu⟩
   obtain_dep ⟨tree,pos⟩ := collapse T T₀ tt
   obtain_dep ⟨tree',neg⟩ := collapse U U₀ uu
   have no x (t : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω P F U x :=
@@ -113,8 +113,8 @@ theoremₛ kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l
     by_cases has : Tp_projection_d I ω ω P F U x
     · exact .inr ((neg x).mpr has)
     · exact .inl ((pos x).mpr ((compl x (fn0_of_function_l kp real)).mpr has))
-  obtain_dep ⟨E,eD,positive⟩ := internal_projection P₀ T₀ F₀ (incl _ pX) (incl _ tX) fp₀ tree
-  obtain_dep ⟨_,_,negative⟩ := internal_projection P₀ U₀ F₀ (incl _ pX) (incl _ uX) fp₀ tree'
+  obtain_dep ⟨E,eD,positive⟩ := fillₛ internal_projection via [incl _ pX, incl _ tX]
+  obtain_dep ⟨_,_,negative⟩ := fillₛ internal_projection via [incl _ pX, incl _ uX]
   have localTrace x (hx : M.mem x X) : M.mem x E ↔ Tp_projection_d I ω ω P₀ F₀ T₀ x :=
     (positive x).1.trans ⟨And.right,fun hit =>
       ⟨(shared x (hit.elim fun _ h => fn0_of_function_l kp h.2.2.1)).mp hx,hit⟩⟩
@@ -139,8 +139,8 @@ theoremₛ kq_stage_witness_l {n} {ω θ K d S X c R Y e U l j A B C C' L J} {φ
     (v : Fin n → M.Domain) (vY : ∀ i, M.mem (v i) Y) (vB : ∀ i, M.mem (v i) B) :
     Rt_truth_d A B (.existsR φ) v → ∃ y, M.mem y Y ∧ M.mem y B ∧ Rt_truth_d A B φ (Fin.cases y v) := by
   have trK := ZF.h_transitive_l I Z hK
-  have wwl := inverse.omega_l I Z hw trX trK src top wX
-  have wwj := iterate.omega_l I Z hw trX trY src dst wX
+  haveₛ wwl := inverse.omega_l via []
+  haveₛ wwj := iterate.omega_l via []
   have ⟨ll,jl⟩ := kq_pair_fixed_l Z hw trX trK src top inverse wX lX jX prod fn
   have ⟨lj,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   have natl := inverse.natural_l Z hw trX trK src top wX
@@ -153,22 +153,18 @@ theoremₛ kq_stage_witness_l {n} {ω θ K d S X c R Y e U l j A B C C' L J} {φ
   let vK : Fin 11 → M.Domain := fun i => [ω,B,L,J,o,a,b,parent.P,child.P,parent.T,child.T].get i
   let vY' : Fin 11 → M.Domain := fun i => [ω,C',L,J,o,a,b,parent.P₁,child.P₁,parent.T₁,child.T₁].get i
   have anchors : ∀ i, Rd_entry_d (v₀ i) (vK i) l :=
-    Fin.cases wwl (Fin.cases cb (Fin.cases ll (Fin.cases jl (Fin.cases (natl o ow) (Fin.cases (natl a aw)
-      (Fin.cases (natl b bw) (Fin.cases parent.pl (Fin.cases child.pl (Fin.cases parent.tl
-        (Fin.cases child.tl (fun i => Fin.elim0 i)))))))))))
+    by rowₛ [natl o ow, natl a aw, natl b bw, parent.pl, child.pl, parent.tl, child.tl]
   have moved : ∀ i, Rd_entry_d (v₀ i) (vY' i) j :=
-    Fin.cases wwj (Fin.cases cc (Fin.cases lj (Fin.cases jj (Fin.cases (natj o ow) (Fin.cases (natj a aw)
-      (Fin.cases (natj b bw) (Fin.cases parent.pj (Fin.cases child.pj (Fin.cases parent.tj
-        (Fin.cases child.tj (fun i => Fin.elim0 i)))))))))))
-  have hk : Kq_witness_d K vK := kq_witness_hmem_l Z hw lim wθ hK (inverse.1.1.output_mem_of_pairMember cb)
-    (inverse.1.1.output_mem_of_pairMember child.tl) ba zero na ab table parent.words child.words parent.repr child.repr
-  have hx := (kq_witness_move_l Z hw trX trK src top inverse anchors).mpr hk
-  have hy := (kq_witness_move_l Z hw trX trY src dst iterate moved).mp hx
+    by rowₛ [natj o ow, natj a aw, natj b bw, parent.pj, child.pj, parent.tj, child.tj]
+  have hk : Kq_witness_d K vK := kq_witness_hmem_l Z hw lim wθ hK (by chaseₛ)
+    (by chaseₛ [child.tl]) ba zero na ab table parent.words child.words parent.repr child.repr
+  have hx := (fillₛ kq_witness_move_l via [inverse]).mpr hk
+  have hy := (fillₛ kq_witness_move_l via [iterate]).mp hx
   have realsK x (_ : M.mem x K) := (ba.2 x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have realsX := (kq_reals_move_l Z hw trX trK src top inverse wwl cb).mpr realsK
   have realsY := (kq_reals_move_l Z hw trX trY src dst iterate wwj cc).mp realsX
   have ky := iterate.native_models_l Z hw src.1 dst.1 kx
-  exact kq_witness_recover_l Z hw dst trY ky (iterate.1.1.output_mem_of_pairMember cc) ba realsY zero na table
+  exact kq_witness_recover_l Z hw dst trY ky (by chaseₛ) ba realsY zero na table
     parent.repr child.repr parent.same child.same parent.capture child.words₁ hy v vY vB
 
 /-- 准备后原生理论沿实际迭代图传递。在目标只沿子模板的前缀拉回树寻找绑定值。 -/
@@ -192,13 +188,13 @@ theoremₛ kq_stage_witness_prepared_l
   have target := iterate.native_models_l Z hw src.1 dst.1 both
   have theoryY : (smdl_structure_l I (R := S) dst.1.2.1).Models Il_source_axiom_d :=
     ⟨target.1,fun s h => target.2 s (.inl h)⟩
-  have ww := iterate.omega_l I Z hw trX trY src dst wX
+  haveₛ ww := iterate.omega_l via []
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   obtain_dep ⟨P,pY,alphabet⟩ := child.alphabet
   exact kq_witness_native_l Z dst trY wf hw theoryY (target.2 _ (.inr rfl))
-    (iterate.1.1.output_mem_of_pairMember ww) (iterate.1.1.output_mem_of_pairMember cc)
-    (iterate.1.1.output_mem_of_pairMember ll) (iterate.1.1.output_mem_of_pairMember jj)
-    pY (iterate.1.1.output_mem_of_pairMember child.pj) (iterate.1.1.output_mem_of_pairMember child.tj)
+    (by chaseₛ) (by chaseₛ)
+    (by chaseₛ) (by chaseₛ)
+    pY (by chaseₛ [child.pj]) (by chaseₛ [child.tj])
     prod table alphabet child.words₁ child.tree ba ((kq_reals_move_l Z hw trX trY src dst iterate ww cc).mp reals)
     child.repr child.same v vY vB
 

@@ -26,8 +26,8 @@ theoremₛ image_v_of_rank_range_l (kp : M.Models KP) (kn : N.Models KP)
     change M.mem a b ↔ N.mem x.val y.val
     rw [← ax,← by']
     exact ⟨fun h => (full b _).mpr ⟨a,h,rfl⟩,fun h => ((full b _).mp h).elim fun c hc => inj hc.2 ▸ hc.1⟩
-  let φ : Formula 1 2 := v_sigma_m (.bound 1) .newest
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => α),fun _ => α⟩
+  let φ := set! (X a) ⟪⌜v_sigma_m⌝ₚ(a, X)⟫
+  let ρ := envₛ[X, α]
   let η : Env L 2 := image_env_l μ ρ
   have sat := (pc_formula_l H left right mem φ (v_sigma_m_freeClosed (.bound 1) .newest rfl rfl) ρ η (fun _ => rfl)).mp
     ((v_sigma_sat_l kp ρ (.bound 1) .newest).mpr low)

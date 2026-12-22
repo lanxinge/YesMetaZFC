@@ -23,14 +23,13 @@ theoremₛ Oc_club_filter_d.agree_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
   exact ⟨fun h => push h sub.mp (fun i hi => (same i hi).mp),
     fun h => push h sub.mpr (fun i hi => (same i hi).mpr)⟩
 
-theoremₛ Oc_club_filter_d.meet_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
-    (reg : M.IsRegularCardinal I θ) (filter : Oc_club_filter_d θ A) :
+theoremₛ Oc_club_filter_d.meet_l (hw wt reg filter) :
     ∀ x y, M.mem x A → M.mem y A → ∃ i, M.mem i x ∧ M.mem i y := by
   intro x y xa ya
   obtain_dep ⟨_,B,cb,bx⟩ := (filter x).mp xa
   obtain_dep ⟨_,D,cd,dy⟩ := (filter y).mp ya
   obtain_dep ⟨C,cc,both⟩ := oc_inter_club_l I Z hw wt reg cb cd
   obtain_dep ⟨i,ic,_⟩ := cc.2 ω wt
-  exact ⟨i,bx i ((both i).mp ic).1,dy i ((both i).mp ic).2⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Ideal

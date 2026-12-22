@@ -98,7 +98,7 @@ noncomputable def rd_mem_m {n} : Rd_sym → Term n → Term n → Term n → Ter
 @[simp] theorem rd_mem_closed_l {n} (k : Rd_sym) (x y z t : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hz : z.freeSupport = []) (ht : t.freeSupport = []) :
     (rd_mem_m k x y z t).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [rd_mem_m, hx, hy, hz, ht]
+  cases k <;> closedₛ [rd_mem_m, hx, hy, hz, ht]
 
 theorem rd_mem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Rd_sym) (x y z t : Term n) :
     Formula.satisfies ρ (rd_mem_m k x y z t) ↔ Rd_mem_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (t.eval ρ) := by
@@ -170,7 +170,7 @@ theorem rd_entry_bound_l {R S T x y : M.Domain} (hS : M.IsUnionOf S R) (hT : M.I
   have bound z (hz : z = x ∨ z = y) : M.mem z T := by
     obtain_dep ⟨q, hq, hz⟩ := (kpair_union_l M hp z).mpr hz
     exact (hT z).mpr ⟨q, (hS q).mpr ⟨p, hpR, hq⟩, hz⟩
-  exact ⟨bound x (Or.inl rfl), bound y (Or.inr rfl)⟩
+  balance via []
 
 theorem rd_entry_transitive_l {T F a b : M.Domain} (hT : M.TransitiveSet T) (hF : M.mem F T)
     (h : Rd_entry_d a b F) : M.mem a T ∧ M.mem b T := by
@@ -178,7 +178,7 @@ theorem rd_entry_transitive_l {T F a b : M.Domain} (hT : M.TransitiveSet T) (hF 
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
     obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M hp z).mpr hz
     balance [hT, (hT p (hT F hF p hpf) s hs)]
-  exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
+  balance via []
 
 set_predicate Rd_triple_bounded_d / rd_triple0_m (p x y z) in M satisfies rd_triple0_read_l :=
   ⟪∃ s ∈ p, ∃ q ∈ s, kpair0_sat_l(q, y, z) ∧ kpair0_sat_l(p, x, q)⟫
@@ -217,7 +217,7 @@ theorem rd_fiber_exists_l (hKP : M.Models KP) (R y : M.Domain) : ∃ D, Rd_fiber
   obtain_dep ⟨S, hS⟩ := KP.exists_union hKP R
   obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain_dep ⟨D, hD⟩ := KP.separation_exists_d hKP φ envₛ[y, R] T
   refine ⟨D, fun x => (hD x).trans ?_⟩
@@ -229,7 +229,7 @@ theorem rd_fibers_exists_l (hKP : M.Models KP) (R Y : M.Domain) :
     ∃ W, ∀ D, M.mem D W ↔ ∃ y, M.mem y Y ∧ Rd_fiber_d R y D := by
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_fiber0_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (D y R) ⟪⌜rd_fiber0_m⌝ₚ(R, y, D)⟫
     delta0 := deltaₛ rd_fiber0_delta_l .. }
   have hφ y D : φ.toBinarySchema.denote ρ y D ↔ Rd_fiber_d R y D := by
     simp only [schema_eval, φ]
@@ -248,7 +248,7 @@ theorem rd_triples_exists_l (hKP : M.Models KP) (A B C : M.Domain) :
   · rintro ⟨a, ha, p, hp, ht⟩
     balance via [(hP p).mp hp]
   · rintro ⟨a, ha, b, hb, c, hc, p, hp, ht⟩
-    exact ⟨a, ha, p, (hP p).mpr ⟨b, hb, c, hc, hp⟩, ht⟩
+    balance via []
 
 private theorem mixed_exists_l (hKP : M.Models KP) (k : Bool) (X R z : M.Domain) :
     ∃ W, Rd_fun_d (if k then .last else .mid) X R z W := by
@@ -333,7 +333,7 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
     let ρ : Env M 2 := (⟨fun _ => x, fun _ => x⟩ : Env M 1).push T
     let φ : Delta0UnarySchema 2 := {
-      code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+      code := closedₛ set! (y z R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
       delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
     have hφ t : φ.toUnarySchema.denote ρ t ↔ ∃ a, M.mem a T ∧ Rd_entry_d a t x := by
       simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
@@ -348,8 +348,7 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     obtain_dep ⟨B, hB⟩ := KP.kprod_exists_l hKP x x
     let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
     let φ : Delta0UnarySchema 1 := {
-      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-        (.conj (.mem (.bound 1) .newest) (kpair0_m (.bound 2) (.bound 1) .newest)))
+      code := closedₛ set! (p z) ⟪∃ x ∈ z, ∃ y ∈ z, x ∈ y ∧ ⌜kpair0_m⌝ₚ(p, x, y)⟫
       delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (.mem _ _) (kpair0_delta_l ..))) }
     have hφ t : φ.toUnarySchema.denote ρ t ↔
         ∃ a, M.mem a x ∧ ∃ b, M.mem b x ∧ M.mem a b ∧ KPair_d M t a b := by

@@ -13,15 +13,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Po_proj_d (r : Bool) (T c a : M.Domain) : Prop :=
+noncomputable defₛ Po_proj_d (r : Bool) (T c a : M.Domain) : Prop :=
   ∃ b, M.mem b T ∧ match r with | true => KPair_d M c b a | false => KPair_d M c a b
 
-noncomputable def po_proj_s (r : Bool) : Delta0BinarySchema 1 where
+noncomputable defₛ po_proj_s (r) : Delta0BinarySchema 1 where
   code := closedₛ[by cases r <;> simp -implicitDefEqProofs] Formula.existsMem (.bound 2) (match r with
     | true => kpair0_m (.bound 2) .newest (.bound 1) | false => kpair0_m (.bound 2) (.bound 1) .newest)
   delta0 := deltaₛ .existsMem _ (by cases r <;> exact kpair0_delta_l ..)
 
-theoremₛ po_proj_sat_l (hE : Extensional M) (r : Bool) (ρ : Env M 1) (c a : M.Domain) :
+theoremₛ po_proj_sat_l (hE : Extensional M) (r) (ρ : Env M 1) (c a) :
     (po_proj_s r).toBinarySchema.denote ρ c a ↔ Po_proj_d r (ρ.bound 0) c a := by
   cases r <;> simp only [schema_eval, po_proj_s, Po_proj_d, Formula.satisfies_existsMem_iff, kpair0_sat_l hE] <;> rfl
 
@@ -32,11 +32,11 @@ theoremₛ po_proj_unique_l (r) {T c a b : M.Domain} (ha : Po_proj_d r T c a) (h
   · exact (kpair_injective_l M hx hy).1
   · exact (kpair_injective_l M hx hy).2
 
-noncomputable def Po_arg_d (i : Fin 3) (T c x : M.Domain) : Prop :=
+noncomputable defₛ Po_arg_d (i : Fin 3) (T c x : M.Domain) : Prop :=
   ∃ t, M.mem t T ∧ ∃ p, M.mem p T ∧ ∃ a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ d, M.mem d T ∧
     KPair_d M c t p ∧ Rd_triple_d p a b d ∧ x = Fin.cases a (Fin.cases b (fun _ => d)) i
 
-noncomputable def po_arg_s (i : Fin 3) : Delta0BinarySchema 1 where
+noncomputable defₛ po_arg_s (i) : Delta0BinarySchema 1 where
   code := closedₛ[by
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
     rcases hi with rfl | rfl | rfl <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] <;> rfl] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
@@ -47,7 +47,7 @@ noncomputable def po_arg_s (i : Fin 3) : Delta0BinarySchema 1 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.atom _ _ _)))))))
 
-theoremₛ po_arg_sat_l (hE) (i : Fin 3) (ρ c a) :
+theoremₛ po_arg_sat_l (hE i ρ c a) :
     (po_arg_s i).toBinarySchema.denote ρ c a ↔ Po_arg_d i (ρ.bound 0) c a := by
   simp only [schema_eval, po_arg_s, Po_arg_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, kpair0_sat_l hE, rd_triple0_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]
@@ -59,7 +59,7 @@ theoremₛ po_arg_unique_l (i) {T c x y : M.Domain} (hx : Po_arg_d i T c x) (hy 
   obtain_dep ⟨s, _, q, _, a', _, b', _, d', _, hd, hq, hy⟩ := hy
   obtain ⟨_, rfl⟩ := kpair_injective_l M hc hd
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hq
-  exact hx.trans hy.symm
+  balance [hx.trans]
 
 theoremₛ po_node_fields_l {T U c a b d} {k} (ht : M.TransitiveSet T) (hc : M.mem c T)
     (hn : Pc_node_d k U c a b d) :
@@ -108,7 +108,7 @@ theoremₛ ps_height_children_l (hKP : M.Models KP) {h p T c a b d} {k}
   rcases ps_height_unfold_l hh hc with ⟨U, x, hc, _⟩ | ⟨U, l, x, y, z, hc, hx, hy, hz⟩
   · exact (pc_leaf_node_false_l hKP hc hn).elim
   · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l hKP hc hn
-    exact ⟨lift hx, lift hy, lift hz⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Height
@@ -151,17 +151,17 @@ theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_va
       · intro a ha
         obtain_dep ⟨c, hc, hca⟩ := (hY a).mp ha
         obtain_dep ⟨b, hcb, hb⟩ := total c hc
-        exact unique c hc b a hcb hca ▸ hb
-      · obtain_dep ⟨c, hc⟩ := hn
+        balance [unique]
+      · obtainₛ c from hn
         obtain_dep ⟨a, ha, _⟩ := total c hc
-        exact ⟨a, (hY a).mpr ⟨c, hc, ha⟩⟩)
+        balance via [])
   have sub c hc := ((hU c).mp hc).1
   have top {c} (hc : M.mem c U) : Po_proj_d false T c t := (proj c t).mp ((hU c).mp hc).2
   have same {c s p} (hc : M.mem c U) (hp : KPair_d M c s p) : t = s := by
     obtain_dep ⟨q, _, hq⟩ := top hc
     exact (kpair_injective_l M hq hp).1
   refine_pack ⟨T, U, ht, xt, sub, hUn, ?_, ?_⟩
-  · obtain_dep ⟨c, hc⟩ := hUn
+  · obtainₛ c from hUn
     rcases ps_shape_bound_l ht (xt c (sub c hc)) (hv c (sub c hc)) with ⟨a, ⟨e, _, he, hp⟩, _⟩ | ⟨k, a, b, d, s, _, p, _, hs, _, hp⟩
     · have he : Num_d 0 t := (same hc hp).symm ▸ he
       refine Or.inl (fun d hd => ?_)
@@ -178,7 +178,7 @@ theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_va
         obtain_dep ⟨s, _, p, _, ho, _, hp⟩ := hl
         have ho : Num_d (pc_tag_l l) t := (same hc hp).symm ▸ ho
         have hk := pc_tag_inj_l (num_injective_l hKP hs ho); subst l
-        exact ⟨a, b, d, hl'⟩
+        balance via []
   · intro c hc d hd
     obtain_dep ⟨s, hs, _⟩ := total d hd
     rcases hm d hd s hs with he | hlt
@@ -200,17 +200,17 @@ theoremₛ po_leaf_min_l (hM) {T X}
     obtain_dep ⟨b, hb, ho⟩ := hl c hc
     have hb' := hb
     obtain_dep ⟨e, he, _, hp⟩ := hb
-    have heq := po_proj_unique_l true ((proj c a).mp ha) (show Po_proj_d true T c b from ⟨e, he, hp⟩)
+    haveₛ heq := po_proj_unique_l .. ((proj c a).mp ha) (show Po_proj_d true T c b from ⟨e, he, hp⟩)
     exact heq.symm ▸ ⟨hb', ho⟩
   obtain_dep ⟨a, U, hU, ⟨c, hc⟩, hm⟩ := po_minfiber_l hKP (po_proj_s true) ρ X total
     (fun c _ a b ha hb => po_proj_unique_l true ((proj c a).mp ha) ((proj c b).mp hb)) (R := M.mem) (by
       intro Y hY
       apply po_ordinal_min_l hKP
       · intro a ha; obtain_dep ⟨c, hc, ha⟩ := (hY a).mp ha; exact (leaf c hc a ha).2
-      · obtain_dep ⟨c, hc⟩ := hn; obtain_dep ⟨a, ha⟩ := total c hc; exact ⟨a, (hY a).mpr ⟨c, hc, ha⟩⟩)
+      · obtainₛ c from hn; obtain_dep ⟨a, ha⟩ := total c hc; exact ⟨a, (hY a).mpr ⟨c, hc, ha⟩⟩)
   have hca := (hU c).mp hc
   refine ⟨c, hca.1, fun d hd => ?_⟩
-  obtain_dep ⟨b, hb⟩ := total d hd
+  obtainₛ b from total d hd
   rcases hm d hd b hb with he | he
   · subst b; exact Or.inl (pc_leaf_unique_l hKP.1 (leaf c hca.1 a hca.2).1 (leaf d hd a hb).1)
   · exact Or.inr ((po_leaf_iff_l hM (leaf c hca.1 a hca.2).1 (leaf d hd b hb).1).mpr he)

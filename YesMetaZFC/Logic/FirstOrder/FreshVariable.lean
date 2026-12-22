@@ -20,20 +20,20 @@ namespace FreshVariable
 universe u v w
 
 /-- 在 free 上下文头部引入的规范新变量。 -/
-def newest {σ : Signature.{u, v, w}}
+defₛ newest {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol) :
     OpenTerm σ (sort :: free) sort :=
   Term.newestFree sort
 
 /-- 将有限局部上下文整体嵌入一个 fresh 扩展。 -/
-def extendContext {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol) :
+defₛ extendContext ..
+    {free} (sort) :
     Context σ free → Context σ (sort :: free) :=
   List.map (Formula.weakenFree sort)
 
 /-- 规范新变量不能来自旧 free 上下文。 -/
-@[simp] theoremₛ newest_not_strengthenable {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol) :
+@[simp] theoremₛ newest_not_strengthenable ..
+    {free} (sort) :
     (newest (σ := σ) (free := free) sort).strengthenFreeTop? sort = none :=
   rfl
 
@@ -69,20 +69,20 @@ abbrev persistentContext {σ : Signature.{u, v, w}}
   free ++ [sort]
 
 /-- 将旧 free 变量嵌入持久 fresh 扩展。 -/
-def persistentRenaming {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol) :
+defₛ persistentRenaming {σ : Signature.{u, v, w}}
+    {free : SortContext σ} (sort) :
     VariableRenaming free (persistentContext free sort) :=
   VariableRenaming.appendRight sort
 
 /-- 持久 fresh 扩展中的末位新变量。 -/
-def persistent {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol) :
+defₛ persistent ..
+    {free} (sort) :
     OpenTerm σ (persistentContext free sort) sort :=
   .fvar (Variable.last free sort)
 
 /-- free 替换在源、目标两侧同步保留同一个持久新变量。 -/
-def preservePersistent {σ : Signature.{u, v, w}}
-    {source target : SortContext σ} (sort : σ.SortSymbol)
+defₛ preservePersistent ..
+    {source target} (sort)
     (substitution : VariableSubstitution σ source []
       (persistentContext target sort)) :
     VariableSubstitution σ (persistentContext source sort) []
@@ -113,7 +113,7 @@ def preservePersistent {σ : Signature.{u, v, w}}
   | here =>
       rfl
   | there previous ih =>
-      exact ih (substitution := fun entry => substitution (.there entry))
+      balance [ih]
 
 /-- 保留持久变量时，源上下文末位变量映到目标末位变量。 -/
 @[simp] theoremₛ preservePersistent_last
@@ -124,11 +124,11 @@ def preservePersistent {σ : Signature.{u, v, w}}
   | nil =>
       rfl
   | cons _ tail ih =>
-      exact ih (substitution := fun entry => substitution (.there entry))
+      balance [ih]
 
 /-- 普通 free 替换的两端同步加入持久新变量。 -/
-def extendSubstitution {σ : Signature.{u, v, w}}
-    {source target : SortContext σ} (sort : σ.SortSymbol)
+defₛ extendSubstitution ..
+    {source target} (sort)
     (substitution : VariableSubstitution σ source [] target) :
     VariableSubstitution σ (persistentContext source sort) []
       (persistentContext target sort) :=

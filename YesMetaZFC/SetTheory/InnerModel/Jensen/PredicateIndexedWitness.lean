@@ -67,12 +67,11 @@ theoremₛ Ra_closed_d.columns_l (lb : M.IsLimitOrdinal β) (lx : Ja_value_d A �
     obtain ⟨dv,fv⟩ := pair.mem_l M tv uv
     obtain_dep ⟨G,cap⟩ := ra_cut_exists_l k H V
     let φ : Delta0UnarySchema 3 := {
-      code := closedₛ rth_flip_m (.bound 1) (.bound 2) (.bound 3) .newest
+      code := closedₛ set! (w X f H) ⟪⌜rth_flip_m⌝ₚ(X, f, H, w)⟫
       delta0 := deltaₛ rth_flip_delta_l .. }
     let η : Env M 3 := ⟨Fin.cases V (Fin.cases f (fun _ => G)),fun _ => X⟩
     have sat w : φ.denote η w ↔ Rth_flip_d V f G w := readₛ rth_flip_sat_l Z.1 ..
-    obtain_dep ⟨T,tx',sep⟩ := ja_separation_l Z lb.1 lx dx φ η
-      (Fin.cases vx (Fin.cases fx (fun _ => cl.2 _ vx _ cap)))
+    obtain_dep ⟨T,tx',sep⟩ := ja_separation_l Z lb.1 lx dx φ η (by rowₛ [vx, fx, cl.2 _ vx _ cap])
     have eq : W = T := by
       refine Z.1.eq_of_same_members W T fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
       refine and_congr_right fun wd => (read w).trans ((and_iff_right (tx D dx w wd)).trans ?_)
@@ -84,19 +83,18 @@ theoremₛ Ra_closed_d.columns_l (lb : M.IsLimitOrdinal β) (lx : Ja_value_d A �
       obtain_dep ⟨_,j,_,x,_,q,qx,v,vx,tag,pair,t,tt,ti,z,zx,code,edge⟩ := (read w).mp wp
       have other : Ra_packet_d X w j x := ⟨q,qx,v,vx,tag,pair⟩
       obtain ⟨rfl,rfl⟩ := packet.unique_l other
-      exact ⟨t,tt,ti,z,zx,code,v,vx,edge⟩
+      balance via []
     · rintro ⟨t,tt,ti,z,zx,code,v,vx,edge⟩
       obtain_dep ⟨q,qx,pair⟩ := cl.1.pair_l k ix yx
       obtain_dep ⟨w,wx,tag⟩ := cl.1.pair_l k qx vx
       have wp := (read w).mpr ⟨wx,i,ix,y,yx,q,qx,v,vx,tag,pair,t,tt,ti,z,zx,code,edge⟩
-      exact ⟨w,wx,wp,q,qx,v,vx,tag,pair⟩
+      balance via []
 
 /-- 同时约束旧集合 D 中的全部列。只要求被考察的列在 X 上单值。 -/
 theoremₛ Ra_power_cut_d.column_bound_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν)
     (lu : Ja_value_d A ν U) (ht : Ra_height_d ν U)
     (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
-    (cut : Ra_power_cut_d A ν U κ β X) (lb : M.IsLimitOrdinal β)
-    (cl : Ra_closed_d H X) (proj : ∀ z, M.mem z X → (M.mem z T ↔ ∃ v, M.mem v X ∧ Rd_entry_d z v H))
+    (cut : Ra_power_cut_d A ν U κ β X) (lb cl) (proj : ∀ z, M.mem z X → (M.mem z T ↔ ∃ v, M.mem v X ∧ Rd_entry_d z v H))
     (du : M.mem D U) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ ∃ b, M.mem b ν ∧
       ∀ t, M.mem t D → ∀ y, M.mem y ν → Rd_entry_d y t T →

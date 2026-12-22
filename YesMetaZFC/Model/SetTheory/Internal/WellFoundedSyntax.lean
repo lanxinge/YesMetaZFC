@@ -24,12 +24,12 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
           (Ssat_d I X R E F n r f ↔ Formula.satisfies ρ φ) := by
   classical
   obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I Z hw program
-  obtain_dep ⟨d,hd⟩ := std_of_acc_l K hw (wf.apply b) hb
+  obtainₛ d from std_of_acc_l K hw (wf.apply b) hb
   obtain_dep ⟨v,numeral⟩ := Classical.axiomOfChoice (fun i : Fin d => num_exists_l K i.val)
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (numeral i) (eq.symm ▸ numeral j))
   have vw i := num_mem_l Z.1 hw (numeral i)
   have coord a (ha : M.mem a b) : ∃ i, v i = a := by
-    obtain_dep ⟨i,hi⟩ := (num_members_l Z.1 hd).mp ha
+    obtainₛ i from (num_members_l Z.1 hd).mp ha
     exact ⟨i,num_unique_l Z.1 (numeral i) hi⟩
   refine ⟨d,v,?_⟩
   have all (r : M.Domain) (hr : M.mem r n) : ∃ φ : Formula 1 d,
@@ -55,14 +55,14 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
         obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
         have same : (ρ.bound i).val = (ρ.bound j).val ↔ ρ.bound i = ρ.bound j :=
           ⟨fun h => Subtype.ext h,congrArg Subtype.val⟩
-        exact (ssat_eq_l I Z program eval ra op space hf (p i) (p j)).trans
+        exact (fillₛ ssat_eq_l via [p i, p j]).trans
           (same.trans (Formula.satisfies_extensionalEq_iff_eq (ext.native_l I model.2.1) ρ (.bound i) (.bound j)).symm)
       · obtain_dep ⟨φ,hφ,read₀⟩ := ih i hi (below i hi)
         obtain_dep ⟨ψ,hψ,read₁⟩ := ih j hj (below j hj)
         refine ⟨.neg (.disj φ ψ),⟨hφ,hψ⟩,fun X R E c f model ext space hf ρ p => ?_⟩
         obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
-        exact (ssat_nor_l I Z program eval ra op hf).trans
-          (not_congr (or_congr (read₀ X R E c f model ext space hf ρ p) (read₁ X R E c f model ext space hf ρ p)))
+        exact (fillₛ ssat_nor_l via []).trans
+          (not_congr (or_congr (fillₛ read₀ via []) (fillₛ read₁ via [])))
       · obtain ⟨i,rfl⟩ := coord i (bound.operands_l I ra op).1
         obtain_dep ⟨φ,hφ,read⟩ := ih j hj (below j hj)
         let s (k : Fin d) : Term (d+1) := if k = i then .newest else .bound k.succ
@@ -83,7 +83,7 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
             exact (upd.2 (v i) x.val).mpr (Or.inl ⟨rfl,rfl⟩)
           · simp only [Definitional.Env.substitute,s,ite_eq_right eq]
             exact (upd.2 (v k) (ρ.bound k).val).mpr (Or.inr ⟨fun h => eq (inj h),p k⟩)
-        rw [ssat_exists_l I Z program eval ra op hf,Formula.satisfies_exists_iff]
+        rw [(fillₛ ssat_exists_l via []),Formula.satisfies_exists_iff]
         refine ⟨fun ⟨x,g,hx,upd,truth⟩ => ⟨⟨x,hx⟩,(pull ⟨x,hx⟩ g upd).mp truth⟩,?_⟩
         rintro ⟨x,truth⟩
         obtain_dep ⟨g,upd,_⟩ := senv_update_exists_l I Z fn (vw i) x.property

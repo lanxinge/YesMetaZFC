@@ -27,26 +27,26 @@ theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
   have ready j β (jb : M.PairMember I j β f) : ∃ E, Oc_shelah_ready_d I ω κ ν T G β E := by
     have bw := (rr β).mpr ⟨j,jb⟩
     balance [prior, ff.output_mem_of_pairMember, wt, wl]
-  obtain ⟨E,Ec,align⟩ := oc_shelah_alignment_l I Z hw wk reg no αν hk gf gd ff ready
+  obtain ⟨E,Ec,align⟩ := fillₛ oc_shelah_alignment_l via []
   refine ⟨E,Ec,?_⟩
   intro i ie χ wχ ci H hc C ac
-  obtain ⟨S,_,aS⟩ := gf.2.2 α αν
+  chaseₛ [gf] at α as ⟨S,_,aS⟩
   have sf := (gd α S aS).1
   have ik := Ec.1.1 i ie
   obtain ⟨D,iD⟩ := (sf.2.1 i).mp ik
   obtain ⟨_,a,ak,ds⟩ := sf.2.2.1 i D iD
-  obtain ⟨U,direct,closed,ut⟩ := oc_shelah_direct_l I h no αν ds ak Tt
+  obtain ⟨U,direct,closed,ut⟩ := fillₛ oc_shelah_direct_l via []
   have same {β} (bw : M.mem β W) :
       ∃ B, M.PairMember I β B H ∧ Oc_shelah_good_d I H β B ∧
         ∀ x, M.mem x B ↔ M.mem x U ∧ M.mem x β := by
     obtain ⟨j,jb⟩ := (rr β).mp bw
-    have bα := ff.output_mem_of_pairMember jb
+    chaseₛ as bα : M.mem β α
     have bν := no.transitive α αν β bα
     obtain ⟨B,bB⟩ := (hc.2.1 β).mp bν
-    obtain ⟨S',_,bS⟩ := gf.2.2 β bν
+    chaseₛ [gf] at β as ⟨S',_,bS⟩
     obtain ⟨D',id⟩ := ((gd β S' bS).1.2.1 i).mp ik
     obtain ⟨eq,good⟩ := align i j β ie jb
-    obtain ⟨g,dir⟩ := good χ wχ ci H hc B bB
+    obtain ⟨g,dir⟩ := fillₛ good via []
     exact ⟨B,bB,g,by balance [oc_shelah_direct_restrict_l, (eq S S' D D' aS bS iD id).2, dir]⟩
   have clubU : Oc_club_d α U := ⟨closed,fun x xa => by
     obtain ⟨β,bw,xb⟩ := wc.2 x xa
@@ -79,7 +79,7 @@ theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
       refine (union x).trans ⟨?_,?_⟩
       · rintro ⟨xa,n | ⟨β,bw,B,bB,xb⟩⟩
         · exact (n xa).elim
-        · chaseₛ [hc.1]
+        · balance via [hc.1]
       · intro xu
         have xa := closed.1 x xu
         obtain ⟨β,bw,xb⟩ := wc.2 x xa
@@ -92,8 +92,7 @@ theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
       exact h.1.eq_of_same_members C U (fun x => (dir x).trans (direct x).symm)
   subst C
   refine ⟨oc_shelah_good_l I ao clubU (fun x xa => ?_),?_⟩
-  · obtain ⟨β,bw,xb⟩ := wc.2 x xa
-    chaseₛ
-  · chaseₛ [gf.1, sf.1]
+  · balance via [wc.2 x xa]
+  · balance via [gf.1, sf.1]
 
 end YesMetaZFC.SetTheory.Ideal

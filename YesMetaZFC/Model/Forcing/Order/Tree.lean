@@ -23,14 +23,14 @@ namespace PO_pre
 variable {P : Type u} (R : PO_pre P)
 
 /-- 相容恰指具有共同加强，不要求交运算。 -/
-noncomputable def Cmp_l (p q : P) : Prop := ∃ r, R.le r p ∧ R.le r q
+noncomputable defₛ Cmp_l (p q : P) : Prop := ∃ r, R.le r p ∧ R.le r q
 
-noncomputable def Inc_l (p q : P) : Prop := ¬ R.Cmp_l p q
+noncomputable defₛ Inc_l (p q) : Prop := ¬ R.Cmp_l p q
 
-noncomputable def Lower_l (D : P → Prop) : Prop := ∀ {p q}, R.le p q → D q → D p
+noncomputable defₛ Lower_l (D : P → Prop) : Prop := ∀ {p q}, R.le p q → D q → D p
 
 /-- 集合的向下闭包；后续预稠密与稠密的比较直接消费它。 -/
-noncomputable def down_l (D : P → Prop) (p : P) : Prop := ∃ q, D q ∧ R.le p q
+noncomputable defₛ down_l (D p) : Prop := ∃ q, D q ∧ R.le p q
 
 noncomputable def Antichain_l (A : P → Prop) : Prop :=
   ∀ {p q}, A p → A q → R.Cmp_l p q → p = q
@@ -39,7 +39,7 @@ noncomputable def Atomless_l : Prop := ∀ p, ∃ q r, R.le q p ∧ R.le r p ∧
 
 noncomputable def Separative_l : Prop := ∀ p q, ¬ R.le p q → ∃ r, R.le r p ∧ R.Inc_l r q
 
-@[simp] theoremₛ cmp_refl_l (p : P) : R.Cmp_l p p := ⟨p, R.le_refl p, R.le_refl p⟩
+@[simp] theoremₛ cmp_refl_l (p) : R.Cmp_l p p := ⟨p, R.le_refl p, R.le_refl p⟩
 
 theoremₛ cmp_symm_l {p q} : R.Cmp_l p q → R.Cmp_l q p :=
   fun ⟨r, h, k⟩ => ⟨r, k, h⟩
@@ -54,7 +54,7 @@ theoremₛ cmp_mono_l {p q r s} (h : R.le p r) (k : R.le q s) :
 theoremₛ inc_mono_l {p q r s} (h : R.le p r) (k)
     (i : R.Inc_l r s) : R.Inc_l p q := fun c => i (R.cmp_mono_l h k c)
 
-theoremₛ down_lower_l (D : P → Prop) : R.Lower_l (R.down_l D) :=
+theoremₛ down_lower_l (D) : R.Lower_l (R.down_l D) :=
   fun h ⟨r, hr, k⟩ => ⟨r, hr, R.le_trans h k⟩
 
 theoremₛ mem_down_l {D} {p} (h : D p) : R.down_l D p :=
@@ -65,7 +65,7 @@ theoremₛ down_iff_l {D} (h : R.Lower_l D) (p) :
   ⟨fun ⟨_, k, hq⟩ => h hq k, R.mem_down_l⟩
 
 /-- 限制到一个条件以下，保留原来的加强关系。 -/
-noncomputable def below_l (p : P) : PO_pre {q : P // R.le q p} where
+noncomputable defₛ below_l (p) : PO_pre {q : P // R.le q p} where
   le q r := R.le q.1 r.1
   le_refl q := R.le_refl q.1
   le_trans := R.le_trans
@@ -85,26 +85,26 @@ universe u v w
 namespace PO_pre
 variable {P : Type u} (R : PO_pre P)
 
-noncomputable def Dense_below_l (D : P → Prop) (p : P) : Prop :=
+noncomputable defₛ Dense_below_l (D : P → Prop) (p : P) : Prop :=
   ∀ q, R.le q p → ∃ r, R.le r q ∧ D r
 
-noncomputable def Dense_l (D : P → Prop) : Prop := ∀ p, ∃ q, R.le q p ∧ D q
+noncomputable defₛ Dense_l (D) : Prop := ∀ p, ∃ q, R.le q p ∧ D q
 
-noncomputable def Predense_below_l (D : P → Prop) (p : P) : Prop :=
+noncomputable defₛ Predense_below_l (D p) : Prop :=
   ∀ q, R.le q p → ∃ r, D r ∧ R.Cmp_l q r
 
-noncomputable def Predense_l (D : P → Prop) : Prop := ∀ p, ∃ q, D q ∧ R.Cmp_l p q
+noncomputable defₛ Predense_l (D) : Prop := ∀ p, ∃ q, D q ∧ R.Cmp_l p q
 
 theoremₛ dense_below_mono_l {D} {p q}
     (h : R.Dense_below_l D p) (k : R.le q p) : R.Dense_below_l D q :=
   fun r hr => h r (R.le_trans hr k)
 
-theoremₛ dense_iff_below_l (D : P → Prop) :
+theoremₛ dense_iff_below_l (D) :
     R.Dense_l D ↔ ∀ p, R.Dense_below_l D p :=
   ⟨fun h _ q _ => h q, fun h p => h p p (R.le_refl p)⟩
 
 /-- 预稠密的精确内容是向下闭包稠密；不附加开性。 -/
-theoremₛ predense_below_iff_l (D) (p : P) :
+theoremₛ predense_below_iff_l (D p) :
     R.Predense_below_l D p ↔ R.Dense_below_l (R.down_l D) p := by
   constructor
   · intro h q hq
@@ -191,7 +191,7 @@ noncomputable def id_l (R : PO_pre P) : PO_dense R R where
   incompat h := h
   dense p := ⟨p, R.le_refl p⟩
 
-noncomputable def comp_l (f : PO_dense S U) (e : PO_dense R S) : PO_dense R U where
+noncomputable defₛ comp_l (f : PO_dense S U) (e : PO_dense R S) : PO_dense R U where
   map p := f.map (e.map p)
   mono h := f.mono (e.mono h)
   incompat h := f.incompat (e.incompat h)
@@ -201,7 +201,7 @@ noncomputable def comp_l (f : PO_dense S U) (e : PO_dense R S) : PO_dense R U wh
     exact ⟨p, U.le_trans (f.mono hp) hq⟩
 
 /-- 稠密开集可沿稠密映射回拉；只需一侧的向下封闭。 -/
-theoremₛ dense_preimage_l (e : PO_dense R S) {D}
+theoremₛ dense_preimage_l (e) {D}
     (hD : S.Dense_l D) (h : S.Lower_l D) : R.Dense_l (fun p => D (e.map p)) := by
   intro p
   obtain_dep ⟨q, hq, kq⟩ := hD (e.map p)
@@ -232,9 +232,9 @@ namespace YesMetaZFC.Model.Forcing.PO_pre
 universe u
 variable {P : Type u} (R : PO_pre P)
 
-noncomputable def Sep_le_l (p q : P) : Prop := ∀ r, R.Cmp_l r p → R.Cmp_l r q
+noncomputable defₛ Sep_le_l (p q : P) : Prop := ∀ r, R.Cmp_l r p → R.Cmp_l r q
 
-theoremₛ sep_refl_l (p : P) : R.Sep_le_l p p := fun _ h => h
+theoremₛ sep_refl_l (p) : R.Sep_le_l p p := fun _ h => h
 
 theoremₛ sep_trans_l {p q r} (h : R.Sep_le_l p q) (k : R.Sep_le_l q r) :
     R.Sep_le_l p r := fun s hs => k s (h s hs)
@@ -243,7 +243,7 @@ theoremₛ sep_of_le_l {p q} (h : R.le p q) : R.Sep_le_l p q :=
   fun r k => R.cmp_mono_l (R.le_refl r) h k
 
 /-- 分离预序也可由每个加强仍与目标相容来判定。 -/
-theoremₛ sep_le_iff_l (p q : P) :
+theoremₛ sep_le_iff_l (p q) :
     R.Sep_le_l p q ↔ ∀ r, R.le r p → R.Cmp_l r q := by
   constructor
   · exact fun h r hr => h r (R.cmp_of_le_l hr)
@@ -285,7 +285,7 @@ noncomputable def sep_setoid_l : Setoid P where
 
 noncomputable abbrev Sep_l := Quotient R.sep_setoid_l
 
-noncomputable def sep_mk_l (p : P) : R.Sep_l := Quotient.mk R.sep_setoid_l p
+noncomputable defₛ sep_mk_l (p) : R.Sep_l := Quotient.mk R.sep_setoid_l p
 
 /-- 商比较直接消去两个商参数，不选择代表元函数。 -/
 noncomputable def sep_order_l : PO_ord R.Sep_l where

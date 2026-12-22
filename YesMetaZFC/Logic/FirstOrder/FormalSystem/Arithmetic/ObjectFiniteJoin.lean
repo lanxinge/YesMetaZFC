@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 theoremₛ allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
-    (hMem : φ ∈ formulas) (hNeg : Derives T Γ (¬ₘ φ)) : Derives T Γ (¬ₘ allOf formulas) := by
+    (hMem : φ ∈ formulas) (hNeg : Γ ⊢ₘ[T] (¬ₘ φ)) : Γ ⊢ₘ[T] (¬ₘ allOf formulas) := by
   apply FirstOrder.Derives.neg_intro
   exact FirstOrder.Derives.neg_elim
     (allOf_elim (FirstOrder.Derives.assumption List.mem_cons_self) hMem)

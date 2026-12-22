@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theoremₛ co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w κ : L.Domain}
     (hw : L.IsOmega w) (height : L.IsHartogsNumber (kp_pair_l k) κ w) : L.mem w κ := by
-  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
+  let ψ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => w⟩
   let φ := S1_binary.of_delta0 ψ
   have read i j : φ.schema.denote ρ i j ↔ i = j :=
@@ -34,10 +34,10 @@ theoremₛ co_ad_native_code_l .. (k) (wf : WellFounded M.mem)
     (aκ : L.MemberSubset a κ) (xw : L.MemberSubset x w) (norm : Co_ad_norm_d w κ a x G) :
     ∃ y, Co_code_real_d w B G y := by
   have wfL : WellFounded L.mem := Subrelation.wf (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
-  have wκ := co_ad_height_omega_l k hw height
+  haveₛ wκ := co_ad_height_omega_l via []
   have sub := height.1.transitive w wκ
   have xκ : L.MemberSubset x κ := fun r rx => sub r (xw r rx)
-  obtain_dep ⟨Y,fn,rows⟩ := co_ad_norm_rows_l Z k wfL e ei full hw mw height.1 aκ xκ norm
+  obtain_dep ⟨Y,fn,rows⟩ := fillₛ co_ad_norm_rows_l via [height.1]
   balance [co_ad_ma_code_l, height.1] via [co_ad_task_index_l Z k sep e ei full hw mw height]
 
 /-- 直接取原条件的实数见证。构造只用条件的 KP、分离和相对 Hartogs 条款。 -/
@@ -55,7 +55,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z 
   let K : L.Models KPi := KPi.models_iff_l.mpr ⟨P.kpD,fun _ _ h u => wfL.induction u h⟩
   have sep : Sep_schema_d L := Co_zf_core_d.separates_l P.circle.core
   obtain_dep ⟨x, ak, xw, S, seed, count⟩ := P.parameter
-  have wκ := co_ad_height_omega_l P.kpD P.omega P.height
+  haveₛ wκ := co_ad_height_omega_l .. P.omega P.height
   have xκ : L.MemberSubset x P.k := fun r rx => P.height.1.transitive P.w wκ r (xw r rx)
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
   balance via [co_ad_norm_exists_l Z wf K e ei full sep P.omega mw ak xκ seed count]
@@ -101,22 +101,22 @@ theoremₛ Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g}
     intro i ix
     obtain ⟨a,ax,rfl⟩ := (smem_full_l I P.src P.transitive x i).mp ix
     exact Eq.mp (congrArg (M.mem a.val) P.omega_eq) ((smem_member_l I P.src.1 P.src.2 a P.w).mp (wit.2.1 a ax))
-  have wx := map.omega_l I Z hw P.transitive tr P.src last wD
-  have xr := ec_subset_omega_fixed_l Z hw P.transitive tr P.src last map wD x.property xw
+  haveₛ wx := map.omega_l via [P.transitive, P.src]
+  haveₛ xr := ec_subset_omega_fixed_l via [P.transitive, P.src, x.property]
   let ρ : Env L 5 := ⟨fun i => [P.w,P.k,P.a,x,G].get i,fun _ => P.w⟩
-  let w : N.Domain := ⟨ω,map.1.1.output_mem_of_pairMember wx⟩
-  let k₀ : N.Domain := ⟨κ,map.1.1.output_mem_of_pairMember kk⟩
-  let η : Env N 5 := ⟨fun i => [w,k₀,⟨b,map.1.1.output_mem_of_pairMember ab⟩,
-    ⟨x.val,map.1.1.output_mem_of_pairMember xr⟩,⟨g,map.1.1.output_mem_of_pairMember gg⟩].get i,fun _ => w⟩
+  let w : N.Domain := ⟨ω,by chaseₛ⟩
+  let k₀ : N.Domain := ⟨κ,by chaseₛ⟩
+  let η : Env N 5 := ⟨fun i => [w,k₀,⟨b,by chaseₛ⟩,
+    ⟨x.val,by chaseₛ⟩,⟨g,by chaseₛ⟩].get i,fun _ => w⟩
   have ww : Rd_entry_d P.w.val ω j := Eq.mpr (congrArg (fun i => Rd_entry_d i ω j) P.omega_eq) wx
   have rows : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have nat := (co_ad_norm_smap_l Z hw P.src.1 last.1 map P.kpD ρ η rows).mp norm
   have core := map.native_models_l Z hw P.src.1 last.1 P.circle.core
   let k := map.native_models_l Z hw P.src.1 last.1 P.kpD
-  let σ : Env L 2 := ⟨Fin.cases P.w (fun _ => P.k),fun _ => P.w⟩
-  let τ : Env N 2 := ⟨Fin.cases w (fun _ => k₀),fun _ => w⟩
+  let σ := envₛ[P.w, P.k]
+  let τ := envₛ[w, k₀]
   have move (φ : Formula 1 2) (cl : φ.FreeClosed) :=
-    smap_source_l I Z hw P.src.1 last.1 map φ cl σ τ (Fin.cases ww (fun _ => kk))
+    smap_source_l I Z hw P.src.1 last.1 map φ cl σ τ (by rowₛ)
   have nw := (Formula.satisfies_isOmega_iff τ (.bound 0)).mp
     ((move (Formula.isOmega (.bound 0)) (Formula.isOmega_freeClosed _ rfl)).mp
       ((Formula.satisfies_isOmega_iff σ (.bound 0)).mpr P.omega))
@@ -129,7 +129,7 @@ theoremₛ Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g}
   have sub (i h : Fin 5) (in' : L.MemberSubset (ρ.bound i) (ρ.bound h)) :
       N.MemberSubset (η.bound i) (η.bound h) :=
     by transferₛ from in' via map using [P.src.1, last.1]
-  exact_pack ⟨w.property,map.1.1.output_mem_of_pairMember xr,Co_zf_core_d.separates_l core,nw,height,ma,
+  exact_pack ⟨w.property,by chaseₛ,Co_zf_core_d.separates_l core,nw,height,ma,
     sub 2 1 wit.1,sub 3 0 wit.2.1,nat⟩
 
 /-- 读出原规范族在实际末箭头下的像。 -/
@@ -138,7 +138,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_end_l ..
     (last tr map kk ab)
     (wit norm gg) :
     Co_ad_norm_d ω κ b x.val g := by
-  obtain_dep ⟨wY,xY,_,_,_,_,_,_,native⟩ := P.ad_code_row_l Z hw last tr map kk ab wit norm gg
+  obtain_dep ⟨wY,xY,_,_,_,_,_,_,native⟩ := fillₛ P.ad_code_row_l via []
   let N := smdl_structure_l I (R := S) last.1.2.1
   let k := map.native_models_l Z hw P.src.1 last.1 P.kpD
   let e : N.Domain → M.Domain := Subtype.val
@@ -162,18 +162,17 @@ theoremₛ Co_pmax_condition_d.ad_end_agree_l {ω Ω z p d e Y V S T j l κ b g 
   have mem (x y : L.Domain) := smem_member_l I P.src.1 P.src.2 x y
   have up {u v : L.Domain} (sub : L.MemberSubset u v) : M.MemberSubset u.val v.val := by
     intro a au
-    obtain ⟨r,ru,rfl⟩ := (full u a).mp au
-    balance [Iff.mp, mem, sub]
+    balance via [(full u a).mp au]
   have ow : M.IsOrdinal P.k.val := image_ordinal_l f fi full P.kpD.1 (fun _ => KP.mem_minimal_exists_d k) P.height.1
-  have ord := Smap_d.ordinal_l Z hw P.transitive trY P.src left jl k₀ ow
+  haveₛ ord := Smap_d.ordinal_l via [P.transitive, P.src, jl]
   have bκ := (Smap_d.subset_l Z hw P.transitive trY P.src left jl a₀ k₀).mp (up witness.1)
   have wD : M.mem ω P.D := Eq.mp (congrArg (fun i => M.mem i P.D) P.omega_eq) P.w.property
   have wκ := (mem P.w P.k).mp (co_ad_height_omega_l P.kpD P.omega P.height)
   have w0κ : M.mem ω P.k.val := Eq.mp (congrArg (fun i => M.mem i P.k.val) P.omega_eq) wκ
-  have w1κ := (Smap_d.member_l I Z hw P.src left jl (jl.omega_l I Z hw P.transitive trY P.src left wD) k₀).mp w0κ
+  have w1κ := (Smap_d.member_l I Z hw P.src left jl (fillₛ jl.omega_l via [P.transitive, P.src]) k₀).mp w0κ
   have xw : M.MemberSubset x.val ω := Eq.mp (congrArg (M.MemberSubset x.val) P.omega_eq) (up witness.2.1)
   exact co_ad_norm_unique_l Z wf ord bκ (fun i hi => ord.transitive ω w1κ i (xw i hi))
-    (P.ad_norm_end_l Z hw left trY jl k₀ a₀ witness norm gg)
-    (P.ad_norm_end_l Z hw right trV jr k₁ a₁ witness norm hh)
+    (fillₛ P.ad_norm_end_l via [jl])
+    (fillₛ P.ad_norm_end_l via [jr])
 
 end YesMetaZFC.SetTheory.Pmax

@@ -37,12 +37,12 @@ structure Tg_node_sequence_d (I : kpair_convention_l.Interpretation M) (ω N D F
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-noncomputable def Tg_return_union_d (ω N F : M.Domain) (a : Fin 3) (g : M.Domain) : Prop := Fn0_d ω N g ∧
+noncomputable defₛ Tg_return_union_d (ω N F : M.Domain) (a : Fin 3) (g : M.Domain) : Prop := Fn0_d ω N g ∧
   (∀ p, M.mem p g ↔ ∃ i r, ∃ v : Fin 5 → M.Domain, Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ M.mem p (v ([2,3,4].get a))) ∧
   ∀ i r (v : Fin 5 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → M.IsRestrictionOf I (v ([2,3,4].get a)) g (v 0)
 
 theoremₛ Tg_node_sequence_d.union_l {ω N D F}
-    (h : Tg_node_sequence_d I ω N D F) (a : Fin 3) : ∃ g, Tg_return_union_d hZF ω N F a g := by
+    (h : Tg_node_sequence_d I ω N D F) (a) : ∃ g, Tg_return_union_d hZF ω N F a g := by
   obtain_dep ⟨L,lf,ls⟩ := rt_coordinate_l hZF (0 : Fin 5) h.function h.codes
     (fun i r v hr code => (h.rows i r v hr code).1)
   obtain_dep ⟨G,gf,gs⟩ := rt_coordinate_l hZF ([2,3,4].get a : Fin 5) h.function h.codes
@@ -52,7 +52,7 @@ theoremₛ Tg_node_sequence_d.union_l {ω N D F}
   have gv {i r} {v : Fin 5 → M.Domain} (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) : Rd_entry_d i (v ([2,3,4].get a)) G :=
     (gs i (v ([2,3,4].get a))).mpr ⟨r,hr,v,code,rfl⟩
   have data i (hi : M.mem i ω) : ∃ r, ∃ v : Fin 5 → M.Domain, Rd_entry_d i r F ∧ Rt_tuple_d v r := by
-    obtain_dep ⟨r,_,hr⟩ := h.function.2.1 i hi
+    chaseₛ [h.function] at i as ⟨r,_,hr⟩
     balance via [h.codes i r hr]
   have finite i n g (hn : Rd_entry_d i n L) (hg : Rd_entry_d i g G) : Tg_graph_d I n g := by
     obtain_dep ⟨r,v,hr,code⟩ := data i (lf.bound_l hn).1
@@ -65,14 +65,14 @@ theoremₛ Tg_node_sequence_d.union_l {ω N D F}
     obtain_dep ⟨s,w,hs,pack⟩ := data j (lf.bound_l hm).1
     have en := (fn0_function_l (ZF.modelsKP hZF) lf).1.2 i (v 0) n (lv hr code) hn
     have em := (fn0_function_l (ZF.modelsKP hZF) lf).1.2 j (w 0) m (lv hs pack) hm
-    exact en ▸ em ▸ (h.steps i j r s v w succ hr hs code pack).1
+    exact en ▸ em ▸ (fillₛ h.steps via []).1
   have grow i j g k (succ : M.SuccessorOf j i) (hg : Rd_entry_d i g G) (hk : Rd_entry_d j k G) : M.MemberSubset g k := by
     obtain_dep ⟨r,v,hr,code⟩ := data i (gf.bound_l hg).1
     obtain_dep ⟨s,w,hs,pack⟩ := data j (gf.bound_l hk).1
     have eg := (fn0_function_l (ZF.modelsKP hZF) gf).1.2 i (v ([2,3,4].get a)) g (gv hr code) hg
     have ek := (fn0_function_l (ZF.modelsKP hZF) gf).1.2 j (w ([2,3,4].get a)) k (gv hs pack) hk
-    exact eg ▸ ek ▸ (h.steps i j r s v w succ hr hs code pack).2 a
-  obtain_dep ⟨g,fn,union,cuts⟩ := tg_graph_union_l hZF h.omega h.transitive lf gf finite step grow
+    exact eg ▸ ek ▸ (fillₛ h.steps via []).2 a
+  obtain_dep ⟨g,fn,union,cuts⟩ := fillₛ tg_graph_union_l via [h.omega, h.transitive]
   refine ⟨g,fn,fun p => (union p).trans ⟨?_,?_⟩,
     fun i r v hr code => cuts i (v 0) (v ([2,3,4].get a)) (lv hr code) (gv hr code)⟩
   · rintro ⟨i,g,hg,hp⟩
@@ -114,7 +114,7 @@ theoremₛ Tg_join_d.subset_l {n m s t g q s' t' g' q'}
   have ez := I.unique hz (eb.symm ▸ ec.symm ▸ hz')
   have ey := I.unique hy (ea.symm ▸ ez.symm ▸ hy')
   obtain_dep ⟨r,rp,hq⟩ := iy'
-  exact I.unique rp ((xy.trans ey) ▸ pair) ▸ hq
+  balance [I.unique]
 
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
@@ -132,7 +132,7 @@ theoremₛ Tg_node_sequence_d.branch_join_l {ω N D F S : M.Domain} {g : Fin 3 �
   obtain_dep ⟨V,Y,q,_,_,fq,join⟩ := tg_join_exists_l J hZF (fn 0) (fn 1) (fn 2)
   refine ⟨Y,q,⟨by balance [fn0_of_function_l] ,?_⟩,join⟩
   intro n hn
-  obtain_dep ⟨z,_,⟨p,pair,hp⟩⟩ := (unions 2).1.2.1 n hn
+  obtain_dep ⟨z,_,p,pair,hp⟩ := (unions 2).1.2.1 n hn
   obtain_dep ⟨i,r,v,hr,code,hp⟩ := ((unions 2).2.1 p).mp hp
   obtain_dep ⟨finite,_,node⟩ := h.rows i r v hr code
   have nlen : M.mem n (v 0) := (node.2.2.1.2 n).mpr ⟨z,p,pair,hp⟩
@@ -152,14 +152,14 @@ theoremₛ Tg_cofinal_branch_d.branch_l {ω X S f A F}
     intro p hp
     obtain_dep ⟨i,x,pair⟩ := fs.1.1 p hp
     have ix : Rd_entry_d i x s := ⟨p,pair,hp⟩
-    have hi := (hw.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive n nm i (fs.input_mem_of_pairMember ix)
-    obtain_dep ⟨y,⟨r,rp,hr⟩⟩ := (gq.2 i).mp hi
+    have hi := (hw.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive n nm i (by chaseₛ)
+    obtain_dep ⟨y,r,rp,hr⟩ := (gq.2 i).mp hi
     have eq := fn.1.2 i x y ⟨p,pair,sf p hp⟩ ⟨r,rp,sub r hr⟩
     exact kpair_unique_l M hZF.1 rp (eq ▸ pair) ▸ hr
   refine ⟨?_,fun s hs sub => ?_⟩
   · have bound {i x} (hx : Rd_entry_d i x f) : M.mem x A := by
       obtain_dep ⟨m,q,im,_,hq,gq,sub⟩ := h.2 i (h.1.bound_l hx).1
-      obtain_dep ⟨y,⟨p,pp,hp⟩⟩ := (gq.2 i).mp im
+      obtain_dep ⟨y,p,pp,hp⟩ := (gq.2 i).mp im
       have eq := fn.1.2 i x y hx ⟨p,pp,sub p hp⟩
       obtain_dep ⟨_,_,fq⟩ := (space q).mp (tree.1 q hq)
       exact eq.symm ▸ fq.output_mem_of_pairMember ⟨p,pp,hp⟩
@@ -186,7 +186,7 @@ set_predicate Tg_projection_d / tg_projection_m (ω Y T S x) in M using hZF, hZF
     Fn0_d(ω, Y, q) ∧ Branch_d(T, S, q) ∧
     tg_graph_sat_l(ω, t) ∧ tg_graph_sat_l(ω, u) ∧ tg_join_sat_l(ω, x, t, u, q)⟫
 
-noncomputable def Tg_projection_win_d (b : Bool) (ω A Y T S : M.Domain) : Prop :=
+noncomputable defₛ Tg_projection_win_d (b : Bool) (ω A Y T S : M.Domain) : Prop :=
   ∃ F J B W σ, Fseq_space_d I ω A F ∧ M.IsFunctionSpace I B ω A ∧
     (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
     (∀ f, M.mem f W ↔ M.mem f B ∧ ¬ Tg_projection_d hZF ω Y T S f) ∧ Cg_win_d I b ω A F J B W σ
@@ -248,7 +248,7 @@ theoremₛ Tg_projection_win_d.det_of_complement_l
     Det_d I ω B' T' A := by
   obtain_dep ⟨F, J, B, W, σ, space, runs, turns, payoff, win⟩ := win
   have det : Det_d I ω B F W := by
-    have gm := cg_win_gm_l hZF turns win
+    haveₛ gm := cg_win_gm_l via []
     cases b with
     | false => exact Or.inr ⟨σ, gm⟩
     | true => exact Or.inl ⟨σ, gm⟩
@@ -257,11 +257,10 @@ theoremₛ Tg_projection_win_d.det_of_complement_l
   have eF : F = T' := hZF.1.eq_of_same_members F T' (fun s => (space s).trans (hT s).symm)
   have eW : W = A := hZF.1.eq_of_same_members W A (fun f => by
     rw [payoff]
-    exact ⟨fun ⟨hf, hn⟩ => (eqA f hf).mpr hn,
-      fun hf => ⟨hA f hf, (eqA f (hA f hf)).mp hf⟩⟩)
-  exact eF ▸ eW ▸ det
+    balance via [])
+  balance [eF]
 
-theoremₛ tg_projection_game_l {ω} (hw : M.IsOmega ω) (A Y T S : M.Domain) :
+theoremₛ tg_projection_game_l {ω} (hw : M.IsOmega ω) (A Y T S) :
     ∃ F J B W, Fseq_space_d I ω A F ∧ M.IsFunctionSpace I B ω A ∧
       (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
       ∀ f, M.mem f W ↔ M.mem f B ∧ ¬ Tg_projection_d hZF ω Y T S f := by
@@ -269,14 +268,14 @@ theoremₛ tg_projection_game_l {ω} (hw : M.IsOmega ω) (A Y T S : M.Domain) :
   obtainₛ B, bs := ⟪ω ⟶ A⟫ using I
   obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
   obtainₛ W, ws := ⟪f ∈ B | ¬ Tg_projection_d(ω, Y, T, S, f)⟫
-  exact_pack ⟨F, J, B, W, finite, bs, turns, ws⟩
+  balance via []
 
 /-- 缺少空根时没有分支，实际常值策略已经获胜；不额外假设树非空。 -/
 theoremₛ tg_projection_no_root_l {ω A Y T S e a} (hw)
     (he : ∀ x, ¬ M.mem x e) (ha : M.mem a A) (space : Fseq_space_d I ω Y T) (root : ¬ M.mem e S) :
     Tg_projection_win_d hZF true ω A Y T S := by
   obtain_dep ⟨F, J, B, W, finite, bs, turns, payoff⟩ := tg_projection_game_l hZF hw A Y T S
-  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I via ha
+  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I
   refine_pack ⟨F, J, B, W, σ, finite, bs, turns, payoff, by balance [fn0_of_function_l] , fun f hf _ =>
     (payoff f).mpr ⟨hf, ?_⟩⟩
   rintro ⟨q, _, _, _, branch, _⟩
@@ -292,7 +291,7 @@ theoremₛ Tg_cofinal_branch_d.projection_l
     (gt : Tg_graph_d I ω t) (gu : Tg_graph_d I ω u)
     (join : Tg_join_d I ω x t u q) :
     Tg_projection_d hZF ω A F S x := by
-  balance via [h.branch_l hZF hw space tree]
+  balance via [(fillₛ h.branch_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -447,7 +446,7 @@ theoremₛ Smap_d.tg_projection_map_l
     intro i
     refine Fin.cases hu ?_ i
     rowₛ
-  have join' := (map.tg_join_l hZF hw xt zt mx mz join_images).mp join
+  have join' := (fillₛ map.tg_join_l via []).mp join
   exact_pack ⟨q', t', u', target_fn, branch, graph_t', graph_u', join'⟩
 
 theoremₛ Tg_projection_win_d.of_gm_strategy_transport_l
@@ -465,7 +464,7 @@ theoremₛ Tg_projection_win_d.of_gm_strategy_transport_l
     (fun f input follows => by
       obtain_dep ⟨q, t, u, q', t', u', j, source_fn, source_branch, graph_t, graph_u,
         source_join, target_fn, target_branch, c, d, X, R, Z, T, xt, zt, mx, mz, map,
-        hω, hx, ht, hu, hq⟩ := transport f input follows
+        hω, hx, ht, hu, hq⟩ := fillₛ transport via []
       exact Smap_d.tg_projection_map_l hZ hw xt zt mx mz map
         ⟨hω, hx, ht, hu, hq⟩ target_branch graph_t graph_u source_join target_fn)
     ha
@@ -491,8 +490,7 @@ theoremₛ Tv_drop_value_d.unique_l {p q r} (h : Tv_drop_value_d I p q) (k : Tv_
   obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := h
   obtain_dep ⟨a', b', c', v', ap', bc', ac'⟩ := k
   obtain ⟨rfl, rfl⟩ := I.injective ap ap'
-  obtain ⟨rfl, rfl⟩ := I.injective bc bc'
-  balance [I.unique]
+  balance [I.unique] via [I.injective bc bc']
 
 noncomputable def Tv_drop_d (Y Z d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y Z ∧
   ∀ p q, M.PairMember I p q d ↔ M.mem p Y ∧ Tv_drop_value_d I p q
@@ -508,7 +506,7 @@ theoremₛ tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z}
     obtain_dep ⟨q, ac⟩ := I.total a c
     have h : Tv_drop_value_d I p q := ⟨a, b, c, v, ap, bc, ac⟩
     exact ⟨q, (pair q).mpr ⟨a, ha, c, hc, ac⟩, h, fun _ k => h.unique_l I k⟩
-  exact ⟨d, fn, graph⟩
+  balance via []
 
 /-- 二坐标树体的第一投影，分支和第一坐标均为所在模型的实际函数图。 -/
 set_predicate Tp_projection_d / tp_projection_m (ω A Y F T x) in M using I :=
@@ -528,21 +526,21 @@ theoremₛ tp_right_l (hZF) {D A Γ Y q} (pair : M.IsCartesianProduct I Y A Γ)
   obtainₛ g, fg, graph := ⟪i ∈ D ↦ z ∈ Γ | sat(i, z)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨v, hv, iv⟩ := fq.2.2 i hi
+    chaseₛ [fq] at i as ⟨v, hv, iv⟩
     balance via [pair]
   case unique =>
     intro i _ z z' iz iz'
     obtain_dep ⟨v, x, iv, c⟩ := iz
     obtain_dep ⟨v', x', iv', c'⟩ := iz'
     have eq := fq.1.2 i v v' iv iv'; subst v'
-    exact (I.injective c c').2
+    balance [I.injective]
   case bound =>
     intro i z _ iz
     obtain_dep ⟨v, x, iv, c⟩ := iz
-    obtain_dep ⟨x', _, z', hz, c'⟩ := (pair v).mp (fq.output_mem_of_pairMember iv)
-    exact (I.injective c c').2.symm ▸ hz
+    obtain_dep ⟨x', _, z', hz, c'⟩ := (pair v).mp (by chaseₛ)
+    balance [I.injective]
   exact ⟨g, fg, fun i z => (graph i z).trans (
-    ⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ h => fq.input_mem_of_pairMember h.1, h⟩⟩)⟩
+    ⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ h => by chaseₛ, h⟩⟩)⟩
 
 section Branch
 variable (hZF : M.Models ZF)
@@ -563,7 +561,7 @@ theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
     have first i v (iv : M.PairMember J i v r) : ∃ a z, M.PairMember J i a x ∧ (J).Codes v a z := by
       obtain_dep ⟨p, ip, pv⟩ := (qr.2 i v).mp iv
       obtain_dep ⟨a, b, z, u, ap, bz, az⟩ := ((drop.2 p v).mp pv).2
-      obtain_dep ⟨a', b', z', u', p', ia, _, _, bu, au, ip'⟩ := join.2 i (fq.input_mem_of_pairMember ip)
+      obtain_dep ⟨a', b', z', u', p', ia, _, _, bu, au, ip'⟩ := join.2 i (by chaseₛ)
       have eq := fq.1.2 i p' p ip' ip; subst p'
       obtain ⟨rfl, rfl⟩ := (J).injective au ap
       obtain ⟨rfl, rfl⟩ := (J).injective bu bz
@@ -577,14 +575,14 @@ theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
     -- 从二坐标分支实际分离标签列，插入常值自然数列并合成为三坐标分支。
     obtain_dep ⟨g, right⟩ := tp_right_l J hZF pair fq
     obtain_dep ⟨z, _, hz⟩ := hw.1.1
-    obtainₛ t, ft, _ := ⟪ω ↦ z⟫ using J via hz
+    obtainₛ t, ft, _ := ⟪ω ↦ z⟫ using J
     obtain_dep ⟨P', Y', r, prod', letters', fr, join⟩ := tg_join_exists_l J hZF left.1 ft right.1
     have eq := hZF.1.eq_of_same_members P' P fun v => (prod' v).trans (prod v).symm; subst P'
     have eq := hZF.1.eq_of_same_members Y' Y fun v => (letters' v).trans (letters v).symm; subst Y'
     have compatible i p v (ip : M.PairMember J i p r) (iv : M.PairMember J i v q) : Tv_drop_value_d J p v := by
-      obtain_dep ⟨a, b, c, u, p', ia, _, ic, bc, au, ip'⟩ := join.2 i (fr.input_mem_of_pairMember ip)
+      obtain_dep ⟨a, b, c, u, p', ia, _, ic, bc, au, ip'⟩ := join.2 i (by chaseₛ)
       have eq := fr.1.2 i p' p ip' ip; subst p'
-      obtain_dep ⟨a', _, c', _, ac⟩ := (pair v).mp (fq.output_mem_of_pairMember iv)
+      obtain_dep ⟨a', _, c', _, ac⟩ := (pair v).mp (by chaseₛ)
       have ia' := (left.2 i a').mpr ⟨v, c', iv, ac⟩
       have ic' := (right.2 i c').mpr ⟨v, a', iv, ac⟩
       have eq := left.1.1.2 i a' a ia' ia; subst a'
@@ -593,12 +591,12 @@ theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
     have rq : Fseq_recode_d J d r q := by
       refine ⟨fq.1.1, fun i v => ⟨?_, ?_⟩⟩
       · intro iv
-        obtain_dep ⟨p, hp, ip⟩ := fr.2.2 i (fq.input_mem_of_pairMember iv)
-        exact ⟨p, ip, (drop.2 p v).mpr ⟨hp, compatible i p v ip iv⟩⟩
+        chaseₛ [fr] at i as ⟨p, hp, ip⟩
+        balance [drop.2]
       · rintro ⟨p, ip, pv⟩
-        obtain_dep ⟨v', _, iv'⟩ := fq.2.2 i (fr.input_mem_of_pairMember ip)
-        have pv' := (drop.2 p v').mpr ⟨fr.output_mem_of_pairMember ip, by balance [compatible]⟩
-        exact drop.1.1.2 p v' v pv' pv ▸ iv'
+        chaseₛ [fq] at i as ⟨v', _, iv'⟩
+        have pv' := (drop.2 p v').mpr ⟨by chaseₛ, by balance [compatible]⟩
+        balance [drop.1.1.2]
     exact_pack ⟨r, t, g, by balance [fn0_of_function_l] ,
       by balance [Iff.mpr, pull.branch_l, drop.1] ,
       ⟨ft.1, ft.2.1⟩, ⟨right.1.1, right.1.2.1⟩, join⟩
@@ -627,19 +625,19 @@ theoremₛ tp_shift_projection_l {ω A Γ Y F T S z a f g} (hw : M.IsOmega ω)
     obtain_dep ⟨v, q, hv, fq, cq⟩ := tail_omega_l I hZF hw hz fq'
     refine ⟨q, fq, by balance [Iff.mp, shift.branch_l] , ff, fun i x => ⟨?_, ?_⟩⟩
     · intro ix
-      have hi := ff.input_mem_of_pairMember ix
+      chaseₛ as hi : M.mem i ω
       obtain_dep ⟨j, sj, _⟩ := hw.1.2 i hi
       obtain_dep ⟨p, c, jp, cp⟩ := (left.2 j x).mp ((cons.successor_l I hZF hw hz hi sj).mpr ix)
-      exact ⟨p, c, by balance [Iff.mp, cq.successor_l] , cp⟩
+      balance [Iff.mp, cq.successor_l]
     · rintro ⟨p, c, ip, cp⟩
-      have hi := fq.input_mem_of_pairMember ip
+      chaseₛ as hi : M.mem i ω
       obtain_dep ⟨j, sj, _⟩ := hw.1.2 i hi
       balance [Iff.mp, cons.successor_l,
         ((left.2 j x).mpr ⟨p, c, (cq.successor_l I hZF hw hz hi sj).mpr ip, cp⟩)]
   · rintro ⟨q, fq, branch, left⟩
     obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
     have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
-    obtain_dep ⟨p, hp, _⟩ := fq.2.2 z hzω
+    chaseₛ [fq] at z as ⟨p, hp, _⟩
     obtain_dep ⟨_, _, c, hc, _⟩ := (pair p).mp hp
     obtain_dep ⟨v, cv⟩ := (I).total a c
     have hv := (pair v).mpr ⟨a, ha, c, hc, cv⟩
@@ -649,12 +647,12 @@ theoremₛ tp_shift_projection_l {ω A Γ Y F T S z a f g} (hw : M.IsOmega ω)
       rcases (cons.2 j x).mp jx with ⟨rfl, rfl⟩ | ⟨i, ix, sj⟩
       · exact ⟨v, c, (cq.2 _ v).mpr (Or.inl ⟨rfl, rfl⟩), cv⟩
       · obtain_dep ⟨p, c, ip, cp⟩ := (left.2 i x).mp ix
-        exact ⟨p, c, (cq.2 j p).mpr (Or.inr ⟨i, ip, sj⟩), cp⟩
+        balance [cq.2]
     · rintro ⟨p, c', jp, cp⟩
       rcases (cq.2 j p).mp jp with ⟨rfl, rfl⟩ | ⟨i, ip, sj⟩
       · have eq := ((I).injective cv cp).1
         exact (cons.2 _ x).mpr (Or.inl ⟨rfl, eq.symm⟩)
-      · exact (cons.2 j x).mpr (Or.inr ⟨i, (left.2 i x).mpr ⟨p, c', ip, cp⟩, sj⟩)
+      · balance [cons.2, left.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -673,7 +671,7 @@ noncomputable def Tg_mem_shifted_d (ω o c γ Y F S f : M.Domain) : Prop :=
   ∃ T Q G E, It_tree_core_d hZF ω c ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
     ∀ b, It_wf_branch_d hZF ω ω T Q G b →
       ∃ d N W P j Y' F' S', Smem_d I d N W ∧ It_source_d hZF ω d ∧
-        It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P ∧ Rd_entry_d o j P ∧
+        It_cone_d I ω b Q G d N W P ∧ Rd_entry_d o j P ∧
         Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
         Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ Tg_projection_d hZF ω Y' F' S' f
 
@@ -706,7 +704,7 @@ theoremₛ Tg_gp_d.wf_projection_l
       It_tree_core_d hZF ω c ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
       ∀ b, It_wf_branch_d hZF ω ω T Q G b →
         ∃ d N W P j Y' F' S', Smem_d I d N W ∧ It_source_d hZF ω d ∧
-          It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P ∧ Rd_entry_d o j P ∧
+          It_cone_d I ω b Q G d N W P ∧ Rd_entry_d o j P ∧
           Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
           Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧
           Tg_projection_d hZF ω Y' F' S' f := by
@@ -727,21 +725,21 @@ theoremₛ Tg_gp_d.wf_projection_of_branch_l
       Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧
       It_tree_core_d hZF ω c ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
       It_wf_branch_d hZF ω ω T Q G b ∧
-      Smem_d I d N W ∧ It_source_d hZF ω d ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P ∧
+      Smem_d I d N W ∧ It_source_d hZF ω d ∧ It_cone_d I ω b Q G d N W P ∧
       Rd_entry_d o j P ∧ Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
       Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ Tg_projection_d hZF ω Y' F' S' f := by
   rcases h with ⟨ρ, γ, hρ, hργ, hγ, T, Q, G, E, tree, bound, branches⟩
-  chaseₛ
+  balance via []
 
 /-! 将已有良基分支选择器接入 shifted payoff。这里的选择函数只在
 具体给定的迭代图、修剪条件和相容良基实现下使用，逐点返回的枝再由
 原收益证书读取对应普通投影。 -/
 theoremₛ Tg_mem_shifted_d.choice_l
     {ω o Y F S f T Q G K Y₀ V P}
-    (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
+    (diagram : It_diagram_d I ω ω T Q G)
     (branches : ∀ b, It_wf_branch_d hZF ω ω T Q G b →
       ∃ d N W P' j Y' F' S', Smem_d I d N W ∧ It_source_d hZF ω d ∧
-        It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P' ∧ Rd_entry_d o j P' ∧
+        It_cone_d I ω b Q G d N W P' ∧ Rd_entry_d o j P' ∧
         Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
         Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧
         Tg_projection_d hZF ω Y' F' S' f)
@@ -755,12 +753,12 @@ theoremₛ Tg_mem_shifted_d.choice_l
       ∀ a, M.mem a ω →
         It_wf_branch_d hZF ω ω T Q G (choose a) ∧
         ∃ d N W P' j Y' F' S', Smem_d I d N W ∧ It_source_d hZF ω d ∧
-          It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω (choose a) Q G d N W P' ∧ Rd_entry_d o j P' ∧
+          It_cone_d I ω (choose a) Q G d N W P' ∧ Rd_entry_d o j P' ∧
           Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
           Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧
           Tg_projection_d hZF ω Y' F' S' f := by
   obtain_dep ⟨choose, choose_spec⟩ := fillₛ it_pruned_wf_branch_choice_l via []
   refine ⟨choose, ?_⟩
-  chaseₛ
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

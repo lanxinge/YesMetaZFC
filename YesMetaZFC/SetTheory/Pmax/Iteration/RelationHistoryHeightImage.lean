@@ -88,15 +88,14 @@ theoremₛ il_height_rank_l
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
     obtain_dep ⟨j,js,jp⟩ := fix p hp
     exact congrArg e (agree (p.1,j) js p.2 jp)
-  have wf := outer.fixed_wf_l Z ow root kx prod ops codes match' bound iterable
+  haveₛ wf := outer.fixed_wf_l via []
   have mem {x y : N.Domain} := image_member_l e inj full (a := x) (b := y)
   have entry := image_entry_iff_l e inj full (KP.exists_pair K) Z.1
   intro U small neU
   have sub : M.MemberSubset (e U) (e ω) := by
     intro x hx
-    obtain ⟨y,hy,rfl⟩ := (full U x).mp hx
-    balance [mem.mpr, small]
-  obtain_dep ⟨x,hx⟩ := neU
+    balance via [(full U x).mp hx]
+  obtainₛ x from neU
   obtain_dep ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
   obtain ⟨a,ha,rfl⟩ := (full U y).mp hy
   exact ⟨a,ha,fun t ht ta => min (e t) (mem.mpr ht) ((entry t a (w 20)).mp ta)⟩
@@ -118,9 +117,8 @@ theoremₛ il_height_outer_archive_l
   have mem {a b : N.Domain} := image_member_l e inj full (a := a) (b := b)
   have sub {a b : N.Domain} (h : N.MemberSubset a b) : M.MemberSubset (e a) (e b) := by
     intro x hx
-    obtain ⟨y,hy,rfl⟩ := (full a x).mp hx
-    balance [mem.mpr, h]
-  have words' := image_fseq_l W Z e inj full hw ow words
+    balance via [(full a x).mp hx]
+  haveₛ words' := image_fseq_l via []
   have space u : M.mem u (e L) ↔ ∃ n, M.mem n (e ω) ∧ Fn0_d n (e ω) u :=
     (words' u).trans (exists_congr fun _ => and_congr_right fun _ =>
       ⟨fn0_of_function_l K',fn0_function_l K'⟩)
@@ -134,8 +132,7 @@ theoremₛ il_height_outer_archive_l
     exact distinct.imp (fun h eq => h (inj eq))
   have tags s (hs : s ∈ ((b.image_m e).tags_m ++ [e t])) : M.mem s (e ω) := by
     rw [tagsEq] at hs
-    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hs
-    balance [mem.mpr, tagω]
+    balance via [List.mem_map.mp hs]
   have keys' n (nd : n ≤ d) t p r (tω : M.mem t (e ω)) (pX : M.mem p (e (X n))) (tag : KPair_d M r t p) :
       M.mem r (e A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
@@ -147,7 +144,7 @@ theoremₛ il_height_outer_archive_l
     (image_product_l (hEM := W.1) (hPM := KP.exists_pair K) (hEN := Z.1) (hPN := KP.exists_pair K') e inj full prodA)
     (grid.image_l W.1 Z.1 (KP.exists_pair K) (KP.exists_pair K') e inj full) depth (fun n nd => sub (rows n nd))
     keys' (fixed.map (il_fixed_image_m e full)) (b.image_m e) dist' tags spec'
-  obtain_dep ⟨g,gg,ok,bits⟩ := pack D R H B' f O η data iso cp slot
+  obtain_dep ⟨g,gg,ok,bits⟩ := fillₛ pack via [data]
   have code' := image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e inj full code
   refine (ab.image_l W Z e inj full).bounds_l Z ow wf words' code' gg ok ord num ?_
   intro x y a b yx ya xb

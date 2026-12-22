@@ -128,7 +128,7 @@ private theorem ns_club_choice_l (hZFC : M.Models ZFC) {κ J δ F : M.Domain}
     code := closedₛ ns_disjoint_club_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ i C : φ.denote ρ i C ↔ Ns_disjoint_club_d κ F i C := readₛ ns_disjoint_club_sat_l hZF.1 ..
   obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := δ) (Y := P) (fun i hi => by
-    obtain_dep ⟨A, hAJ, hiA⟩ := hF.2.1 i hi
+    chaseₛ [hF] at i as ⟨A, hAJ, hiA⟩
     obtain_dep ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ i C).mpr ⟨hC, A, hiA, hav⟩⟩)
   exact ⟨P, G, fn0_of_function_l K hG, fun i C hi => (hφ i C).mp (hGsat i C hi)⟩
@@ -145,7 +145,7 @@ theoremₛ ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
   letₛ B := ⟪x ∈ κ | ∃ i A, i ∈ δ ∧ rd_entry0_sat_l(i, A, F) ∧ x ∈ A⟫ with specB
   refine ⟨B, (hJ B).mpr ⟨fun x hx => ((specB x).mp hx).1, C, hC, fun x hxB hxC => ?_⟩, specB⟩
   obtain_dep ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
-  obtain_dep ⟨Ci, _, hiCi⟩ := hG0.2.1 i hiδ
+  chaseₛ [hG0] at i as ⟨Ci, _, hiCi⟩
   obtain_dep ⟨_, A', hiA', hav⟩ := hGsat i Ci hiCi
   have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hiA).2, (hF.bound_l hiA').2]
   exact hav x (hAA' ▸ hxA) (((specC x).mp hxC).2 i Ci hiCi)
@@ -160,7 +160,7 @@ theoremₛ ns_diag_union_mem_l .. (I hZFC) {ω κ J F D} (hω hωκ hκ hJ)
   refine (hJ D).mpr ⟨fun α hα => ((hD α).mp hα).1, C, hC, fun α hαD hαC => ?_⟩
   obtain_dep ⟨hακ, ξ, A, hξα, hξA, hαA⟩ := (hD α).mp hαD
   have hξκ := hκ.isCardinal.1.transitive α hακ ξ hξα
-  obtain_dep ⟨Cξ, _, hξCξ⟩ := hG0.2.1 ξ hξκ
+  chaseₛ [hG0] at ξ as ⟨Cξ, _, hξCξ⟩
   obtain_dep ⟨_, A', hξA', hav⟩ := hGsat ξ Cξ hξCξ
   have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hξA).2, (hF.bound_l hξA').2]
   exact hav α (hAA' ▸ hαA) (((specC α).mp hαC).2 ξ Cξ hξα hξCξ)
@@ -176,7 +176,7 @@ theoremₛ ns_normal_l .. (I hZFC) (hω hωκ hκ hJ) :
   letₛ P := ⟪𝒫(κ)⟫
   let ρ : Env M 3 := (((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ).push S).push r
   let φ : BinarySchema 3 := {
-    code := closedₛ ns_fiber_club_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ set! (C β r S κ) ⟪⌜ns_fiber_club_m⌝ₚ(κ, S, r, β, C)⟫ }
   have hφ β C : φ.denote ρ β C ↔ Ns_fiber_club_d κ S r β C := readₛ ns_fiber_club_sat_l hZF.1 ..
   obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun β hβκ => by
     letₛ B := ⟪α ∈ S | rd_entry0_sat_l(α, β, r)⟫ with specB
@@ -189,10 +189,10 @@ theoremₛ ns_normal_l .. (I hZFC) (hω hωκ hκ hJ) :
   obtain_dep ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0
     (fun β Cβ hβ => ((hφ β Cβ).mp (hGsat β Cβ hβ)).1)
   obtain_dep ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
-  obtain_dep ⟨β, _, hαβ⟩ := hr.2.1 α hαS
-  have hβα := hreg α β hαS hαβ
-  have hβκ : M.mem β κ := by chaseₛ
-  obtain_dep ⟨Cβ, _, hβCβ⟩ := hG0.2.1 β hβκ
+  chaseₛ [hr] at α as ⟨β, _, hαβ⟩
+  haveₛ hβα := hreg via []
+  chaseₛ as hβκ : M.mem β κ
+  chaseₛ [hG0] at β as ⟨Cβ, _, hβCβ⟩
   obtain_dep ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
   balance [hav, (((specD α).mp hαD).2 β Cβ hβα hβCβ)]
 
@@ -203,13 +203,13 @@ theoremₛ ns_omega_one_l .. (I hZFC) :
       Id_nonprincipal_d κ J ∧ Id_bounded_d κ J ∧ Id_complete_d κ κ J ∧ Id_normal_d κ J := by
   have hZF := ZFC.models_zf_l hZFC
   letₛ ω := ⟪ωₛ[M]⟫
-  obtain_dep ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ω
+  obtainₛ κ from ZF.exists_hartogsNumber hZF I ω
   have hωκ : M.mem ω κ := (hκ.2 ω (hω.isOrdinal K)).mpr
     (ZF.exists_inclusionInjection hZF I (fun _ h => h))
   have hωInf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I (fun _ h => h)⟩
-  have hκReg := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
-  obtain_dep ⟨J, hJ⟩ := ns_ideal_exists_l hZF κ
+  haveₛ hκReg := ZFC.hartogs_regular_l via []
+  obtainₛ J from ns_ideal_exists_l hZF κ
   exact_pack ⟨ω, κ, J, hω, hκ, hωκ, hκReg, hJ, by balance [ns_is_ideal_l],
     ns_nonprincipal_l K hκReg.isLimitOrdinal hJ, ns_bounded_l K hκReg.isLimitOrdinal hJ,
     by balance [ns_complete_l], by balance [ns_normal_l]⟩

@@ -16,7 +16,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 theoremₛ check_env_l (hZF : M.Models ZF) {n b} (hb : M.mem b B) (v : Fin n → M.Domain) :
     ∃ ρ : Env M n, (∀ i, Check_d M b (v i) (ρ.bound i)) ∧
       ∀ t : Term n, Name_d M B (t.eval ρ) := by
-  obtain ⟨s, hs⟩ := Classical.axiomOfChoice (fun i => zf_check_l M hZF hb (v i))
+  obtainₛ s from Classical.axiomOfChoice (fun i => zf_check_l M hZF hb (v i))
   obtain_dep ⟨t, _, ht, _⟩ := zf_check_l M hZF hb b
   refine ⟨⟨s, fun _ => t⟩, fun i => (hs i).1, ?_⟩
   intro a
@@ -24,7 +24,7 @@ theoremₛ check_env_l (hZF : M.Models ZF) {n b} (hb : M.mem b B) (v : Fin n →
   | free _ => exact ht
   | bound i => exact (hs i).2.1
 
-private theoremₛ closed_env_name_l {B : M.Domain} {n} (v : Fin n → M.Domain)
+private theoremₛ closed_env_name_l {B} {n} (v)
     (hv : ∀ i, Name_d M B (v i)) {t} (ht : Name_d M B t) (s : Term n) :
     Name_d M B (s.eval (⟨v, fun _ => t⟩ : Env M n)) := by
   cases s with
@@ -36,7 +36,7 @@ include O hZF
 
 theoremₛ forces_closed_regular_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) (ρ : Env M n)
     (hρ : ∀ i, Name_d M B (ρ.bound i)) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
-  obtain ⟨t, ht⟩ := zf_name_exists_l (B := B) hZF
+  obtainₛ t from zf_name_exists_l (B := B) hZF
   let η : Env M n := ⟨ρ.bound, fun _ => t⟩
   have he p := forces_env_l (B := B) (R := R) (z := z) hZF.1 φ hφ ρ η (fun _ => rfl) p
   have hr := forces_regular_l O hZF φ η (closed_env_name_l ρ.bound hρ ht)
@@ -48,7 +48,7 @@ theoremₛ forces_closed_congr_l .. (φ hφ) (ρ η : Env M n)
     (hρ) (hη : ∀ i, Name_d M B (η.bound i)) {p}
     (hp : M.mem p B) (hz : p ≠ z) (he : ∀ i, Eq_force_d M B R z p (ρ.bound i) (η.bound i)) :
     Forces_d M B R z φ ρ p ↔ Forces_d M B R z φ η p := by
-  obtain ⟨t, ht⟩ := zf_name_exists_l (B := B) hZF
+  obtainₛ t from zf_name_exists_l (B := B) hZF
   let ρ' : Env M n := ⟨ρ.bound, fun _ => t⟩
   let η' : Env M n := ⟨η.bound, fun _ => t⟩
   have eqn (s : Term n) : Eq_force_d M B R z p (s.eval ρ') (s.eval η') := by
@@ -97,6 +97,6 @@ theoremₛ forcing_closed_truth_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed
     | free _ => exact ax
     | bound i => exact values i
   exact (exists_congr fun p => and_congr_right fun _ => forces_env_l hZF.1 φ closed ρ σ (fun _ => rfl) p).trans
-    ((forcing_truth_l O hZF generic φ closed σ ξ value).trans (Formula.closed_env_l φ closed (show ξ.bound = η.bound from rfl)))
+    ((fillₛ forcing_truth_l via [value]).trans (Formula.closed_env_l φ closed (show ξ.bound = η.bound from rfl)))
 
 end YesMetaZFC.Model.Forcing.Internal

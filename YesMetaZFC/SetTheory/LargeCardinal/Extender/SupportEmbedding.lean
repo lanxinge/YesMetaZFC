@@ -37,7 +37,7 @@ theoremₛ Ew_raw_d.test_l (px : Rd_entry_d p x J) (uy : Rd_entry_d u y j) :
   exact ⟨fun yes => yes.mono_l fun e fe h v pv => h v u pv (cq e fe),
     fun yes => yes.mono_l fun e fe h v w pv qw => nq.unique_l k fe (cq e fe) qw ▸ h v pv⟩
 
-theoremₛ Ew_raw_d.apply_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J)
+theoremₛ Ew_raw_d.apply_l (px) (qy : Rd_entry_d q y J)
     (fg : Rd_entry_d f g j)
     (at' : Ew_big_d ω d ζ F (fun e => ∀ u v,
       Ew_value_d d ζ p e u → Ew_value_d d ζ q e v → Rd_entry_d u v f)) :
@@ -45,13 +45,13 @@ theoremₛ Ew_raw_d.apply_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J)
   obtain_dep ⟨r,rg,cr⟩ := diag fg
   let ps : Fin 3 → M.Domain := Fin.cases p (Fin.cases q (fun _ => r))
   let η : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => g)),fun _ => g⟩
-  have val : ∀ i, Rd_entry_d (ps i) (η.bound i) J := Fin.cases px (Fin.cases qy (fun _ => rg))
-  let φ : Formula 1 3 := rd_entry0_m .newest (.bound 1) (.bound 2)
+  have val : ∀ i, Rd_entry_d (ps i) (η.bound i) J := by rowₛ
+  let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have read (ρ : Env M 3) : Formula.satisfies ρ φ ↔ Rd_entry_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) :=
     rd_entry0_sat_l Z.1 ..
   apply (read η).mp
   apply (raw.los_l Z hw ob lx dx base col val (φ := φ) (rd_entry0_delta_l ..)
-    (by simp -implicitDefEqProofs [φ])).mpr
+    (by closedₛ)).mpr
   refine at'.mono_l fun e fe yes ρ env => (read ρ).mpr ?_
   have nr := (raw.node _).mp (col.function.bound_l rg).1
   exact nr.unique_l k fe (cr e fe) (env 2) ▸ yes _ _ (env 0) (env 1)
@@ -59,7 +59,7 @@ theoremₛ Ew_raw_d.apply_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J)
 omit diag in
 theoremₛ Ew_raw_d.embedding_l :
     ∃ j, Ew_diag_d d ζ J j ∧ Ra_delta_map_d k X Y j ∧ Ra_cofinal_d Y j := by
-  obtain_dep ⟨j,inj,diag⟩ := raw.diagonal_l Z hw ob lx dx base col
+  obtain_dep ⟨j,inj,diag⟩ := fillₛ raw.diagonal_l via []
   refine ⟨j,diag,⟨inj,?_⟩,?_⟩
   · intro l φ hd hc ρ η val
     obtain_dep ⟨ps,names⟩ := Classical.axiomOfChoice (fun i => diag (val i))

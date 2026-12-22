@@ -25,7 +25,7 @@ theoremₛ omega_skip_l (hZF : M.Models ZF) {ω i} (hω : M.IsOmega ω) (hi : M.
   case unique =>
     intro x _ y z hy hz
     rcases hy with hy | hy <;> rcases hz with hz | hz
-    · exact hy.2.trans hz.2.symm
+    · balance [hy.2.trans]
     · exact False.elim (hz.1 hy.1)
     · exact False.elim (hy.1 hz.1)
     · exact Structure.SuccessorOf.eq hZF.1 hy.2 hz.2
@@ -56,14 +56,14 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
     ∀ n, M.mem n ω → ¬ M.CardinalLessOrEqual I ω n := by
   classical
   apply hω.induction (fun n => ¬ M.CardinalLessOrEqual I ω n)
-  · obtainₛ T, hT := ⟪n ∈ ω | ¬ Formula.satisfies_cardinalLessOrEqual_iff(ω, n)⟫ using I
+  · letₛ T := ⟪n ∈ ω | ¬ Formula.satisfies_cardinalLessOrEqual_iff(ω, n)⟫ using I
     exact ⟨T, hT⟩
   · intro e he ⟨F, hF⟩
     obtain_dep ⟨o, _, ho⟩ := hω.1.1
     balance [he] via [hF.1.2.2 o ho]
   · intro n hn ih s hs ⟨F, hF⟩
     by_cases hhit : ∃ i, M.PairMember I i n F
-    · obtain ⟨i, hi⟩ := hhit
+    · obtainₛ i from hhit
       obtain_dep ⟨G, hG, hGi⟩ := omega_skip_l I hZF hω (hF.1.input_mem_of_pairMember hi)
       obtain_dep ⟨H, hH, he⟩ := exists_compositionFunction hZF I hG.1 hF.1
       have hinj : M.IsSetInjective I H := by
@@ -74,9 +74,9 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
         exact hG.2 x y a hxa (hab ▸ hyb)
       apply ih
       refine ⟨H, ⟨hH.1, hH.2.1, fun x hx => ?_⟩, hinj⟩
-      obtain_dep ⟨y, hy, hxy⟩ := hH.2.2 x hx
+      chaseₛ [hH] at x as ⟨y, hy, hxy⟩
       rcases (hs y).mp hy with hyn | heq
-      · exact ⟨y, hyn, hxy⟩
+      · balance via []
       · have heq := hZF.1.eq_of_same_members y n heq
         subst y
         obtain_dep ⟨_, a, hxa, han⟩ := (he x n).mp hxy
@@ -84,15 +84,15 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
         exact False.elim (hGi x (hai ▸ hxa))
     · apply ih
       refine ⟨F, ⟨hF.1.1, hF.1.2.1, fun x hx => ?_⟩, hF.2⟩
-      obtain_dep ⟨y, hy, hxy⟩ := hF.1.2.2 x hx
+      chaseₛ [hF] at x as ⟨y, hy, hxy⟩
       rcases (hs y).mp hy with hyn | heq
-      · exact ⟨y, hyn, hxy⟩
+      · balance via []
       · exact False.elim (hhit ⟨x, hZF.1.eq_of_same_members y n heq ▸ hxy⟩)
 
 /-- ω 的基数性由原 ZF 自动取得，不再要求调用者另行给出。 -/
 theoremₛ omega_cardinal_l (hZF) .. (hω) : M.IsCardinal I ω := by
   refine ⟨hω.isOrdinal (ZF.modelsKP hZF), fun n hn he => ?_⟩
-  obtain ⟨F, hF⟩ := he.symm hZF I
+  obtainₛ F from he.symm hZF I
   exact omega_not_le_finite_l I hZF hω n hn ⟨F, hF.1⟩
 
 /-- 可数集添加一个元素仍可数；旧值移到后继，新元素使用零。 -/
@@ -100,7 +100,7 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     (hX : M.CardinalLessOrEqual I X ω) (hS : ∀ x, M.mem x S ↔ M.mem x X ∨ x = a) :
     M.CardinalLessOrEqual I S ω := by
   classical
-  obtain ⟨F, hF⟩ := hX
+  obtainₛ F from hX
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   have hz {y n} (hy : y = e) (hs : M.SuccessorOf y n) : False := he n (hy ▸ hs.predecessor_mem)
   obtainₛ g₀, fn, edge := ⟪x ∈ S ↦ y ∈ ω |
@@ -110,14 +110,14 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     by_cases hxa : x = a
     · exact ⟨e, (Or.inl ⟨hxa, rfl⟩)⟩
     · have hxX := ((hS x).mp hx).resolve_right hxa
-      obtain_dep ⟨n, hn, hxn⟩ := hF.1.2.2 x hxX
+      chaseₛ [hF] at x as ⟨n, hn, hxn⟩
       obtain_dep ⟨y, hy, _⟩ := hω.1.2 n hn
       exact ⟨y, (Or.inr ⟨hxa, n, hxn, hy⟩)⟩
   case unique =>
     intro x _ y z hy hz'
     rcases hy with hy | ⟨hne, n, hxn, hy⟩ <;>
       rcases hz' with hz' | ⟨hne', m, hxm, hz'⟩
-    · exact hy.2.trans hz'.2.symm
+    · balance [hy.2.trans]
     · exact False.elim (hne' hy.1)
     · exact False.elim (hne hz'.1)
     · have hnm := hF.1.1.2 x n m hxn hxm
@@ -127,7 +127,7 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     intro x y _ hy
     rcases hy with hy | ⟨_, n, hxn, hy⟩
     · exact hy.2 ▸ heω
-    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n (hF.1.output_mem_of_pairMember hxn)
+    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n (by chaseₛ)
       exact Structure.SuccessorOf.eq hZF.1 hy hs ▸ hsω
   refine ⟨g₀, fn, ?_⟩
   intro x y z e₁ e₂
@@ -135,11 +135,11 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
   obtain ⟨_, hy⟩ := (edge y z).mp e₂
   rcases hx with hx | ⟨_, n, hxn, hx⟩ <;>
     rcases hy with hy | ⟨_, m, hym, hy⟩
-  · exact hx.1.trans hy.1.symm
+  · balance [hx.1.trans]
   · exact False.elim (hz hx.2 hy)
   · exact False.elim (hz hy.2 hx)
   · have heq := Structure.SuccessorOf.predecessor_eq hZF.1
-      (hω.members_areOrdinals (ZF.modelsKP hZF) n (hF.1.output_mem_of_pairMember hxn)) hx hy
+      (hω.members_areOrdinals (ZF.modelsKP hZF) n (by chaseₛ)) hx hy
     subst m
     balance [hF.2]
 

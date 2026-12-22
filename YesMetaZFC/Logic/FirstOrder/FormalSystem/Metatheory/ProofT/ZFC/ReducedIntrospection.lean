@@ -7,7 +7,7 @@ set_option autoImplicit false
 
 /-- D3：原验证矩阵的任意内部轨迹反射给出无附加反射假设的自省。 -/
 theoremₛ introspection (φ : SetSentence) :
-    Derives intrinsic_zfc_theory [] (.imp (provable φ) (provable (provable φ))) := by
+    ⊢ₘ[intrinsic_zfc_theory] (.imp (provable φ) (provable (provable φ))) := by
   apply introspection_of_verification_reflection φ
   intro 𝒩 h𝒩 input hi ht
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi

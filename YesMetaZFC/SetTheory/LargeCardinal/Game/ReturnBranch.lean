@@ -22,7 +22,7 @@ set_predicate Tg_return_row_d / tg_return_row_m (ω H π P i r) in M :=
     (hw : ω.freeSupport = []) (hH : H.freeSupport = []) (hπ : π.freeSupport = [])
     (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_return_row_m ω H π P i r).FreeClosed := by
-  simp -implicitDefEqProofs [hw, hH, hπ, hP, hi, hr]
+  closedₛ [hw, hH, hπ, hP, hi, hr]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -92,11 +92,11 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     ∃ k, Rd_entry_d(i, k, J) ∧ Tg_return_row_d(ω, ⌜U 5⌝ₛ, π, P, k, r)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨k, hk, hik⟩ := jf.2.1 i hi
+    chaseₛ [jf] at i as ⟨k, hk, hik⟩
     have odd : Tg_odd_node_d (U 5) k := (above i k hik).elim (fun eq => eq ▸ hzOdd) (fun zk => (late k hk zk).1.1)
     obtain_dep ⟨m, r, t, hr, pair⟩ := odd
     obtain_dep ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
-    let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => g))))
+    let v : Fin 5 → M.Domain := [n, S, s, t, g].get
     obtain_dep ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
     exact ⟨q, ⟨k, hik, m, n, S, s, t, g, trace, code⟩⟩
   case unique =>
@@ -105,8 +105,8 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     obtain_dep ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
-    let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s₀ (Fin.cases t₀ (fun _ => g))))
-    let w : Fin 5 → M.Domain := Fin.cases n' (Fin.cases S' (Fin.cases s' (Fin.cases t' (fun _ => g'))))
+    let v : Fin 5 → M.Domain := [n, S, s₀, t₀, g].get
+    let w : Fin 5 → M.Domain := [n', S', s', t', g'].get
     have eq : v = w := unique trace trace'
     have left : Rt_tuple_d v r := code
     have right : Rt_tuple_d w s := code'
@@ -123,12 +123,12 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     obtain_dep ⟨r, hr, cell⟩ := row
     obtain_dep ⟨n', S', s', t', g', hn, hS, hs, ht, hg, node, tr⟩ :=
       nodes m k r cell.choose (jf.bound_l hk).2 hr cell.choose_spec.1
-    let w : Fin 5 → M.Domain := Fin.cases n' (Fin.cases S' (Fin.cases s' (Fin.cases t' (fun _ => g'))))
+    let w : Fin 5 → M.Domain := [n', S', s', t', g'].get
     have eq : v = w := unique trace tr
     refine_pack ⟨k, m, hk, trace, eq.symm ▸ hn, ?_, eq.symm ▸ node⟩
     intro a
     rw [eq]
-    exact Fin.cases (limit.transitive ω limit.omega_mem n' hn) (Fin.cases hS (Fin.cases hs (Fin.cases ht (Fin.cases hg (fun a => Fin.elim0 a))))) a
+    revert a; rowₛ [limit.transitive ω limit.omega_mem n' hn]
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
     obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := ((fs i r).mp hr).2
     exact ⟨_, pack⟩
@@ -136,7 +136,7 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
   intro i j r s v w succ hr hs code pack
   obtain_dep ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
   obtain_dep ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
-  have pred := adjacent i j x y succ hx hy
+  haveₛ pred := adjacent via []
   have zy : M.mem z y := (above i x hx).elim (fun eq => eq.symm ▸ pred.1)
     (fun zx => (hw.members_areOrdinals (ZF.modelsKP hZF) y (branch.subset y (jf.bound_l hy).2)).transitive x pred.1 z zx)
   obtain_dep ⟨edge, prior⟩ := late y (jf.bound_l hy).2 zy
@@ -150,12 +150,12 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     · exact ne eq
   obtain_dep ⟨l', S', s', t', g', l₀, S₀, s₀, t₀, g₀, _, _, _, _, step, _, _, new, old, sub, _⟩ :=
     proper q ξ y x e t ℓ Sₑ Y R μ K η C L V c S l digits g (jf.bound_l hy).2 row br odd pk ne
-  let v' : Fin 5 → M.Domain := Fin.cases l₀ (Fin.cases S₀ (Fin.cases s₀ (Fin.cases t₀ (fun _ => g₀))))
-  let w' : Fin 5 → M.Domain := Fin.cases l' (Fin.cases S' (Fin.cases s' (Fin.cases t' (fun _ => g'))))
+  let v' : Fin 5 → M.Domain := [l₀, S₀, s₀, t₀, g₀].get
+  let w' : Fin 5 → M.Domain := [l', S', s', t', g'].get
   have ev : v = v' := unique tr old
   have ew : w = w' := unique tr' new
   have sub' : ∀ a : Fin 3, M.MemberSubset (v' ([2,3,4].get a)) (w' ([2,3,4].get a)) :=
-    Fin.cases (sub 0) (Fin.cases (sub 1) (Fin.cases (sub 2) (fun a => Fin.elim0 a)))
+    by rowₛ [sub 0, sub 1, sub 2]
   exact ev.symm ▸ ew.symm ▸ ⟨step, sub'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -210,14 +210,14 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
   obtain_dep ⟨f₀, fn₀, graph₀⟩ := compose 0
   obtain_dep ⟨f₁, fn₁, graph₁⟩ := compose 1
   obtain_dep ⟨f₂, fn₂, graph₂⟩ := compose 2
-  let f : Fin 3 → M.Domain := Fin.cases f₀ (Fin.cases f₁ (fun _ => f₂))
-  have fn : ∀ a, M.IsSetFunctionFromTo I (f a) ω X := Fin.cases fn₀ (Fin.cases fn₁ (Fin.cases fn₂ (fun a => Fin.elim0 a)))
+  let f : Fin 3 → M.Domain := [f₀, f₁, f₂].get
+  have fn : ∀ a, M.IsSetFunctionFromTo I (f a) ω X := by rowₛ
   have graph : ∀ a i y, Rd_entry_d i y (f a) ↔ M.mem i ω ∧ ∃ x, Rd_entry_d i x (g a) ∧ Rd_entry_d x y σ := by rowₛ
   have front i y (iy : Rd_entry_d i y f₀) : Rd_entry_d i y x := by
     obtain_dep ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
     obtain_dep ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
     obtain_dep ⟨k,m,_,trace,_,_,_⟩ := h.rows j r v jr code
-    obtain_dep ⟨s,is,sub⟩ := plays m k (v 0) (v 1) (v 2) (v 3) (v 4) trace
+    obtain_dep ⟨s,is,sub⟩ := fillₛ plays via []
     have entry : Rd_entry_d i y s := (map.entry_l hZF h.omega h.transitive xt mn mx (nat i hi) zy is).mp ⟨p,pair,hp⟩
     exact entry.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   have fnx := fn0_function_l (ZF.modelsKP hZF) input
@@ -226,17 +226,17 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
   obtain_dep ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
   refine_pack ⟨Y,q,f₁,f₂,⟨by balance [fn0_of_function_l] ,fun n hn => ?_⟩,
     ⟨fn₁.1,fn₁.2.1⟩,⟨fn₂.1,fn₂.2.1⟩,ex ▸ join⟩
-  obtain_dep ⟨z, _, ⟨p, pp, hp⟩⟩ := (unions 2).1.2.1 n hn
+  obtain_dep ⟨z, _, p, pp, hp⟩ := (unions 2).1.2.1 n hn
   obtain_dep ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp
   obtain_dep ⟨k, m, _, trace, hvω, member, node⟩ := h.rows i r v hr code
   have nlen : M.mem n (v 0) := (node.2.2.1.2 n).mpr ⟨z,p,pp,hp⟩
-  have treeEq := trees m k (v 0) (v 1) (v 2) (v 3) (v 4) trace
-  obtain_dep ⟨s, _, is⟩ := map.1.1.2.2 (v 2) (member 2)
-  obtain_dep ⟨t, _, it⟩ := map.1.1.2.2 (v 3) (member 3)
-  obtain_dep ⟨u, _, iu⟩ := map.1.1.2.2 (v 4) (member 4)
-  let w : Fin 5 → M.Domain := Fin.cases (v 0) (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => u))))
+  haveₛ treeEq := trees via []
+  chaseₛ [map.1] at (v 2) as ⟨s, _, is⟩
+  chaseₛ [map.1] at (v 3) as ⟨t, _, it⟩
+  chaseₛ [map.1] at (v 4) as ⟨u, _, iu⟩
+  let w : Fin 5 → M.Domain := [v 0, S, s, t, u].get
   have images : ∀ a, Rd_entry_d (v a) (w a) σ := by rowₛ
-  have new := (map.tg_node_l hZF h.omega h.transitive xt mn mx images).mp node
+  have new := (fillₛ map.tg_node_l via [h.omega, h.transitive]).mp node
   have sub : ∀ a : Fin 3, M.MemberSubset (w ([2,3,4].get a)) (f a) := by
     intro a
     have coord := images ([2,3,4].get a)
@@ -251,7 +251,7 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
     have hjω := h.omega.transitive (ZF.modelsKP hZF) _ hvω j hj
     obtain_dep ⟨x, ix⟩ := (oldGraph.2 j).mp hj
     have xN := (rd_entry_transitive_l h.transitive (member ([2,3,4].get a)) ix).2
-    obtain_dep ⟨y', _, iy⟩ := map.1.1.2.2 x xN
+    chaseₛ [map.1] at x as ⟨y', _, iy⟩
     have iy' := (map.entry_l hZF h.omega h.transitive xt mn mx (nat j hjω) iy coord).mp ix
     have eq := newGraph.1.2 j y' y iy' entry
     obtain_dep ⟨p', pair', hp'⟩ := (graph a j y).mpr ⟨hjω, x, ((cut.2 j x).mp ix).2, eq ▸ iy⟩

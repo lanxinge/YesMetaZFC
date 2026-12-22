@@ -18,15 +18,15 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def Subset (left right : Carrier ℳ) : Prop := ∀ element, membership ℳ element left → membership ℳ element right
-noncomputable def Transitive (set : Carrier ℳ) : Prop := ∀ member, membership ℳ member set → ∀ element, membership ℳ element member → membership ℳ element set
+noncomputable defₛ Transitive (set : Carrier ℳ) : Prop := ∀ member, membership ℳ member set → ∀ element, membership ℳ element member → membership ℳ element set
 
-noncomputable def Closure (source output : Carrier ℳ) : Prop :=
+noncomputable defₛ Closure (source output : Carrier ℳ) : Prop :=
   (Subset source output ∧ Transitive output) ∧ ∀ lower, Subset source lower ∧ Transitive lower → Subset output lower
 
 noncomputable def subsetValues : Formula S [] [s,s,s] :=
   Nonlogical.BasicSetTheory.subset_formula
-    (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
-    (.fvar (.there (.there .here)))
+    (Nonlogical.BasicSetTheory.function_application_term vₘ[.there .here] vₘ[.here])
+    vₘ[.there (.there .here)]
 
 /-- 并集迭代的所有项都包含于任意给定的传递上界。 -/
 theoremₛ iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source lower}
@@ -42,7 +42,7 @@ theoremₛ iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source
     exact hLower member (hPrevious member hMember) element hElementMember
 
 /-- 任意集合都存在包含它的最小传递集。 -/
-theoremₛ exists_closure (hℳ) (source : Carrier ℳ) : ∃ output, Closure source output := by
+theoremₛ exists_closure (hℳ source) : ∃ output, Closure source output := by
   obtain_dep ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hSequence
   obtain_dep ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
@@ -58,7 +58,7 @@ theoremₛ exists_closure (hℳ) (source : Carrier ℳ) : ∃ output, Closure so
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
         (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
       have hEqual : member = value hℳ sequence input := by balance [hIteration.1.2]
-      exact ⟨input,hInput,hEqual ▸ hElement⟩
+      balance via []
     · rintro ⟨input,hInput,hElement⟩
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
         (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
@@ -78,10 +78,10 @@ theoremₛ unique (hℳ) {source first second : Carrier ℳ}
   extensionality hℳ first second (fun element => ⟨hFirst.2 second hSecond.1 element,hSecond.2 first hFirst.1 element⟩)
 
 noncomputable def specification : Formula S [] [s,s] :=
-  Nonlogical.BasicSetTheory.transitive_closure_spec (.fvar (.there .here)) (.fvar .here)
+  Nonlogical.BasicSetTheory.transitive_closure_spec vₘ[.there .here] vₘ[.here]
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := openFormula PureArithmeticStage.interpretation specification
 
-theoremₛ transitive_correct (hℳ) (set : Carrier ℳ) :
+theoremₛ transitive_correct (hℳ set) :
     (PureArithmeticStage.expansion hℳ).relation .isTransitiveSet (.cons set .nil) ↔ Transitive set := by
   have hDef := realizes_definition (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
     .isTransitiveSet (PureRoundOneRelations.condition .isTransitiveSet) rfl (.cons set .nil)
@@ -90,7 +90,7 @@ theoremₛ transitive_correct (hℳ) (set : Carrier ℳ) :
     Formula.satisfies_forallFreeTop,Formula.satisfies]
   rfl
 
-theoremₛ specification_correct (hℳ) (source output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ source output) :
     specification.satisfies (templateEnv (.cons output (.cons source .nil)) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s]) ↔
       Closure source output := by
   simp only [specification,Nonlogical.BasicSetTheory.transitive_closure_spec,

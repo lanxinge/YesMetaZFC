@@ -37,7 +37,7 @@ theoremₛ Ra_pr1_d.low_values_l (proj : Ra_pr1_d k ω c X σ)
   have tr := ja_value_trans_l K lx
   have ty := ja_value_trans_l K ly
   obtain ⟨φ,pr,hc,val⟩ := rnm_value_formula_l Z hs tr
-  let g : Formula 1 4 := kpair0_m (.bound 2) (.bound 1) .newest
+  let g : Formula 1 4 := set! (y x p _) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   let arg : Fin 3 → Term 4 := fun j => .bound (([1,0,3] : List (Fin 4)).get j)
   have dg : g.IsDelta0 := kpair0_delta_l ..
   have cg : g.FreeClosed := kpair0_m_freeClosed _ _ _ rfl rfl rfl
@@ -48,7 +48,7 @@ theoremₛ Ra_pr1_d.low_values_l (proj : Ra_pr1_d k ω c X σ)
     (p := .existsE (.existsE ψ)) (.existsE (.existsE hψ)) cψ η (fun _ => sx)
   obtainₛ F,cut := ⟪v ∈ Y | Ssk_wit_d(ω,c,X,s,u,i,t,v)⟫ using I
   have defF : Ra_s1_subset_d I ω c X Y F := ⟨u,n,G,r,b,t,s,i,ha,bw,fn,sx,iw,cut⟩
-  refine ⟨F,proj.trace_l Z hw oa lx hs cl lb ly ht yx power defF,?_⟩
+  refine ⟨F,(fillₛ proj.trace_l via []),?_⟩
   intro v
   refine (cut v).trans (and_congr_right fun vy => ?_)
   let x : N₀.Domain := ⟨v,yx _ vy⟩
@@ -65,13 +65,13 @@ theoremₛ Ra_pr1_d.low_values_l (proj : Ra_pr1_d k ω c X σ)
   · rintro ⟨w,y,h⟩
     have ok := (row w y).mp h
     obtain ⟨wy,yy⟩ := ok.1.mem_l M ty vy
-    exact ⟨_,wy,_,yy,ok⟩
+    balance via []
   · rintro ⟨w,wy,y,yy,ok⟩
     exact ⟨⟨w,yx _ wy⟩,⟨y,yx _ yy⟩,(row ..).mpr ok⟩
 
 omit hw oa lx hs cl in
-theoremₛ Rnm_hull_d.low_l {l : M.Models KP} (cy : Rd_closed_d Y) (cv : Rd_closed_d V)
-    (vy : M.MemberSubset V Y) (yx : M.MemberSubset Y X)
+theoremₛ Rnm_hull_d.low_l {l} (cy : Rd_closed_d Y) (cv : Rd_closed_d V)
+    (vy : M.MemberSubset V Y) (yx)
     (read : ∀ v, M.mem v F ↔ M.mem v Y ∧
       ∃ w, M.mem w Y ∧ ∃ y, M.mem y Y ∧ KPair_d M v w y ∧ Rnm_value_d l X B s w y)
     (seek : Rnm_search_d Y V F) (hull : Rnm_hull_d l X B s V H) (yy : M.mem y Y) :
@@ -84,15 +84,15 @@ theoremₛ Rnm_hull_d.low_l {l : M.Models KP} (cy : Rd_closed_d Y) (cv : Rd_clos
   obtain_dep ⟨z,zv,r,pair,rf⟩ := Rnm_search_d.edge_l l seek wv yy ty tf code
   obtain_dep ⟨_,_,_,_,_,tag,val⟩ := (read _).mp rf
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag
-  exact name.2 _ (yx _ (vy _ zv)) val ▸ zv
+  balance [name.2]
 
 omit hs cl in
 theoremₛ Rnm_hull_d.skolem_l (src : Spred_d I c X A R)
     (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L)
-    (cv : Rd_closed_d V) (wv : M.MemberSubset ω V) (vx : M.MemberSubset V X)
-    (sx : M.mem s X) (hull : Rnm_hull_d k X A s V H) : Ra_sw_closed_d k ω A X L H := by
+    (cv) (wv : M.MemberSubset ω V) (vx : M.MemberSubset V X)
+    (sx) (hull : Rnm_hull_d k X A s V H) : Ra_sw_closed_d k ω A X L H := by
   have cl := ja_value_closed_l K oa lx
-  have ch := hull.rud_l Z hw oa lx src cl cv wv vx sx
+  haveₛ ch := hull.rud_l via []
   have wh : M.MemberSubset ω H := fun i h => hull.seed_l cv vx _ (wv _ h)
   refine ⟨hull.sub_l,?_⟩
   intro u uh a n F r ha i iw b bw t fn x xx val
@@ -101,8 +101,7 @@ theoremₛ Rnm_hull_d.skolem_l (src : Spred_d I c X A R)
   let N₁ := smdl_structure_l I (R := R) src.1.2.1
   let η : Env N₁ 4 := ⟨fun j => [⟨u,hull.sub_l _ uh⟩,⟨a,hull.sub_l _ ah⟩,⟨i,hull.sub_l _ (wh _ iw)⟩,
     ⟨t,hull.sub_l _ th⟩].get j,fun _ => ⟨x,xx⟩⟩
-  have args : ∀ j, M.mem (η.bound j).val H :=
-    Fin.cases uh (Fin.cases ah (Fin.cases (wh i iw) (Fin.cases th (fun j => j.elim0))))
+  have args : ∀ j, M.mem (η.bound j).val H := by rowₛ
   apply hull.unique_value_l Z hw oa lx src cl cv wv vx sx pr_skw_sigma1_l pr_skw_closed_l η args xx
   intro y
   have read : Formula.satisfies (η.push y) pr_skw_m ↔ Ra_sw_val_d k A X L u a i t y.val :=

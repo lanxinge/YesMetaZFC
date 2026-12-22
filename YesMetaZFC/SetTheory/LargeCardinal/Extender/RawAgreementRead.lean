@@ -24,7 +24,7 @@ theoremₛ er_space_mem_l {ω c X R κ n D}
   have read (hD : M.mem D X) : Er_space_d I X R κ n D ↔
       Ep_space_d (M := rt_model_l X ⟨⟨D, hD⟩⟩) ⟨κ, hκ⟩ ⟨n, hnx⟩ ⟨D, hD⟩ := by
     let v : Fin 3 → M.Domain := Fin.cases D (Fin.cases n (fun _ => κ))
-    let hv : ∀ i, M.mem (v i) X := Fin.cases hD (Fin.cases hnx (fun _ => hκ))
+    let hv : ∀ i, M.mem (v i) X := by rowₛ [hD, hnx, hκ]
     let ρ : Env (rt_model_l X ⟨⟨D, hD⟩⟩) 3 := ⟨fun i => ⟨v i, hv i⟩, fun _ => ⟨D, hD⟩⟩
     have tr := (smem_formula_l I mx ⟨⟨D, hD⟩⟩ (ep_space_m (.bound 2) (.bound 1) .newest) ρ).symm.trans
       (ep_space_sat_l (rt_model_ext_l ext fs.transitive ⟨⟨D, hD⟩⟩) ρ (.bound 2) (.bound 1) .newest)
@@ -116,11 +116,11 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
   obtain_dep ⟨D', hDD, _, _⟩ := agree.powers n n D hn ((zs n n).mpr ⟨hn, rfl⟩)
     ((er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩)
   have hDD : Rd_entry_d D D k := (identity D D' hDD).symm ▸ hDD
-  have hdY := agree.injection.1.output_mem_of_pairMember hDD
+  chaseₛ [agree.injection.1] as hdY : M.mem D Y
   have points x (hx : M.mem x D) : Rd_entry_d x x k := by
-    have hxΓ := agree.downward D x (agree.injection.1.input_mem_of_pairMember hDD)
+    have hxΓ := agree.downward D x (by chaseₛ [agree.injection.1])
       (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx, hd, hx⟩)
-    chaseₛ [agree.injection.1.2]
+    balance via [agree.injection.1.2]
   obtain_dep ⟨i, fi, is⟩ := fn0_identity_l hKP D
   have fiX := fi.mono_target_l (fs.transitive D hd)
   have fiY := fi.mono_target_l (hy D hdY)
@@ -141,7 +141,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     · rintro ⟨fg, f, ff, graph⟩
       have sf := (rf_fun_mem_l I hKP.1 hy my hdY).mp ff
       have eq := graph.unique_l I hKP.1 fiY fg (sf.function_l hy) (decode is sf.1)
-      exact (functions g).mpr ⟨eq.symm ▸ sf.1, fg⟩
+      balance [eq.symm, sf.1]
   have base := (family.at_l hKP.1 value fa space).base
   have trace {B} (hB : M.mem B U) : Rt_trace_d I D i R B B := by
     have hb := fs.transitive U hu B hB
@@ -150,7 +150,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     · intro hs
       have hsD := base.bounds B hB s hs
       chaseₛ
-    · chaseₛ
+    · balance via []
   refine_pack ⟨n, n, a, D, U, D, i, i, D, U, G, p, C, W, hn, fa,
     (zs n n).mpr ⟨hn, rfl⟩, (rf_fun_mem_l I hKP.1 fs.transitive mx hnx).mpr ⟨ha, L, hL, fa⟩,
     ?_, (er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩,
@@ -164,7 +164,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     constructor
     · intro hA
       have hx := fs.transitive U hu A hA
-      exact ⟨A, hx, (mx.2 A U).mpr ⟨hx, hu, hA⟩, trace hA⟩
+      balance [mx.2]
     · rintro ⟨B, _, hb, tr⟩
       have hB := ((mx.2 B U).mp hb).2.2
       have eq := hKP.1.eq_of_same_members A B (fun s => (tr s).trans (trace hB s).symm)
@@ -187,7 +187,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Er_agree_d.identity_l {ω c X R d Y S κ z Γ k}
     (a : Er_agree_d I ω X R κ z Γ Y S k) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) : ∀ x y, Rd_entry_d x y k → x = y := by
-  let ρ : Env M 2 := ⟨Fin.cases Γ (fun _ => k),fun _ => Γ⟩
+  let ρ : Env M 2 := envₛ[Γ, k]
   let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 1 : Term 3)⌝ₛ →
     ∀ y, ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,y,⌜(.bound 2 : Term 3)⌝ₛ) →
       ⌜(.newest : Term 3)⌝ₛ = y⟫ }
@@ -199,20 +199,20 @@ theoremₛ Er_agree_d.identity_l {ω c X R d Y S κ z Γ k}
     apply (sat x).mpr
     intro hx y hxy
     have hxx := a.domain x hx
-    have hyy := a.injection.1.output_mem_of_pairMember hxy
+    chaseₛ [a.injection.1] as hyy : M.mem y Y
     apply hZF.1.eq_of_same_members x y
     intro v
     constructor
     · intro vx
       have rel := (mx.2 v x).mpr ⟨xt x hxx v vx,hxx,vx⟩
-      have hv := a.downward x v hx (xt x hxx v vx) rel
-      obtain_dep ⟨u,_,hvu⟩ := a.injection.1.2.2 v hv
-      chaseₛ [sat, my, a.predecessors]
+      haveₛ hv := a.downward via [xt x hxx v vx]
+      chaseₛ [a.injection] at v as ⟨u,_,hvu⟩
+      balance via [sat, my, a.predecessors]
     · intro vy
       obtain_dep ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
         ((my.2 v y).mpr ⟨yt y hyy v vy,hyy,vy⟩)
       chaseₛ [mx, a.injection]) x
-  exact fun x y hxy => (sat x).mp (all x) (a.injection.1.input_mem_of_pairMember hxy) y hxy
+  exact fun x y hxy => (sat x).mp (all x) (by chaseₛ [a.injection.1]) y hxy
 
 theoremₛ Er_agree_d.mem_l ..
     (a) (fs : Fs_read_d ω X)
@@ -228,15 +228,15 @@ theoremₛ Er_agree_d.mem_l ..
     ((er_space_mem_l I hZF.1 fs mx hκ hn).mpr ⟨hD,space⟩)
   have eq := identity D E hDE
   subst E
-  have hDY := a.injection.1.output_mem_of_pairMember hDE
+  chaseₛ [a.injection.1] as hDY : M.mem D Y
   constructor
   · intro hA
     have ha := left A hA (fun x hx hxa =>
       (mx.2 x D).mpr ⟨hx,hD,sub x ((mx.2 x A).mp hxa).2.2⟩)
-    chaseₛ [a.injection.1.2]
+    balance via [a.injection.1.2]
   · intro hA
     obtain_dep ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
       (my.2 x D).mpr ⟨hx,hDY,sub x ((my.2 x A).mp hxa).2.2⟩)
-    exact identity B A hBA ▸ a.domain B (a.injection.1.input_mem_of_pairMember hBA)
+    exact identity B A hBA ▸ a.domain B (by chaseₛ [a.injection.1])
 
 end YesMetaZFC.SetTheory.LargeCardinal

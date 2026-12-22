@@ -71,18 +71,18 @@ theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transi
       obtain_dep ⟨c,hc,ec⟩ := unpack r hr
       have ab := (ee a b R).mpr (ea.symm ▸ eb.symm ▸ (ent p q D).mp pq)
       have bc := (ee b c R).mpr (eb.symm ▸ ec.symm ▸ (ent q r D).mp qr)
-      exact (ent p r D).mpr (ea ▸ ec ▸ (ee a c R).mp (order.trans a b c ha hb hc ab bc))
+      exact (ent p r D).mpr (ea ▸ ec ▸ (ee a c R).mp (fillₛ order.trans via []))
     · intro p hp pz
       obtain_dep ⟨a,ha,eq⟩ := unpack p hp
       have az := (ee a S R).mpr (eq.symm ▸ (ent p B D).mp pz)
-      exact fi (eq.symm.trans (congrArg j (order.zero a ha az)))
+      balance [fi, eq.symm.trans, congrArg, order.zero]
   obtain_dep ⟨L,lmem,lg⟩ := gen.value_set_l z order j jg
   have coded : Gset_d B.val D.val B.val (j P) L := lg P
   let G := fun p : Q'.Domain => F.mem p.val L
   have generic := ((src.generic_code_l I zF.1 tr' (ZF.modelsKP zQ) B D B L).mp coded).2
   let X := extension_l Q' zQ B D B G
-  obtain_dep ⟨T,f,tt,ran,inj,full,fixed,onto⟩ := bg_extension_l zF src tr' zQ O coded
-  obtain_dep ⟨p,hp⟩ := generic.inhabited
+  obtain_dep ⟨T,f,tt,ran,inj,full,fixed,onto⟩ := fillₛ bg_extension_l via [O]
+  obtainₛ p from generic.inhabited
   obtain_dep ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O zQ generic hp
   have kg a := (gval_check_map_l O zQ generic hp k ck a (k a)).mpr rfl
   have same a : f (k a) = a.val := fixed a (k a) (kg a)
@@ -216,8 +216,8 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   let zF := preserves_zf_l poset.order z gen
   have wW := ZF.v_ordinal_mem_l I Z h.rank above
   have zP := ZFC.models_zf_l modelP
-  have low := cr_rank_in_p_l hZFC h z e ei ef above reg strong quot lo map rel ib tr fixed zP trace
-  obtain_dep ⟨sP,vP⟩ := cc_poset_in_p_l hZFC h z e ei ef product wW bW tW reg.isLimitOrdinal poset tr fixed zP trace
+  haveₛ low := cr_rank_in_p_l via [map, rel, zP]
+  obtain_dep ⟨sP,vP⟩ := fillₛ cc_poset_in_p_l via [h, reg.isLimitOrdinal, poset, zP]
   obtain_dep ⟨j,ji,jf,jg,H,sub,gH,union,A_H,value,k,ki,kf,kg,reals,onto⟩ :=
     cr_common_real_union_l hZFC h z e ei ef hits reg.isLimitOrdinal inc quot ib rank nb model lo.transitive rel nd modelD readA product name poset gen
   let i := j ∘ e
@@ -228,8 +228,8 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     constructor
     · intro hx
       obtain ⟨p,_,rfl⟩ := (ifull B x).mp (sub x hx)
-      exact ⟨p,hx,rfl⟩
-    · chaseₛ
+      balance via []
+    · balance via []
   obtain_dep ⟨l,li,lf,fix⟩ := cs_generic_image_l Z zF (product.order_l Z) gH i ii ifull htrace
   have lg a (ha : M.mem a W) := fix k kg a (acc.inv ha)
   have ln a (ha : M.mem a ω) := lg a (v_transitive_l I h.rank ω wW a ha)
@@ -243,8 +243,8 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     · intro hx
       obtain_dep ⟨fx,y,hy,read⟩ := (reals x).mp hx
       have eq := cs_real_image_l zF l lf k ki kf i ln (onto y hy).1 fx read
-      exact (lf A_H x).mpr ⟨y,hy,eq⟩
-  obtain_dep ⟨X,L,trX,keep,lX,readL,ord,nx,zX⟩ := cc_common_model_l z tr sP vP modelP poset.order gen j ji jf jg
+      balance via []
+  obtain_dep ⟨X,L,trX,keep,lX,readL,ord,nx,zX⟩ := fillₛ cc_common_model_l via [modelP, poset.order, ji]
   have old {a : M.Domain} (ha : M.mem a W) : F.mem (i a) X :=
     keep _ ((image_member_l j ji jf).mpr (fixed _ ((image_member_l e ei ef).mpr ha)))
   have hX := poset.union_in_model_l hZFC z ei ef gen j ji jf trX lX (old bW) (old tW) readL sub union (ZFC.models_zf_l zX)
@@ -291,7 +291,7 @@ theoremₛ cr_common_sharp_at_l (z zF e) (j : E.Domain → F.Domain) (ji : Funct
   let zH := preserves_zf_l O Z gen
   have δW := ZF.v_ordinal_mem_l I Z h.rank δm
   have δk : (extension_l M Z B C B (fun p => F.mem (j (e p)) H)).mem (k δ) (k m) := by
-    obtain_dep ⟨p,hp⟩ := gen.inhabited
+    obtainₛ p from gen.inhabited
     obtain_dep ⟨l',checks,full,inj⟩ := check_map_l O Z gen hp
     have eq : l' = k := funext fun a => (gval_check_map_l O Z gen hp l' checks a (k a)).mp (kg a)
     subst l'
@@ -299,14 +299,14 @@ theoremₛ cr_common_sharp_at_l (z zF e) (j : E.Domain → F.Domain) (ji : Funct
   obtain_dep ⟨_,_,leftShort⟩ := short
   obtain_dep ⟨δ₀,_,_,copy,_,_,_,hw,ha,hδ,hB,_,_,left⟩ :=
     cr_sharp_left_model_l hZFC h z zF rel trD rank tLim αt wc rc dc zb leftShort j ji jf tr dX zX
-  have eq := (rel.compare α α δ₀ (e δ) copy αc).1.mp rfl
+  have eq := (fillₛ rel.compare .. copy αc).1.mp rfl
   subst δ₀
   obtain_dep ⟨H₁,g₁,right⟩ := right
   obtain ⟨hH₁,hg₁⟩ := cr_capture_sharp_club_l Z zF h.rank lim src native bW acc O gen k kg
     (j ∘ e) ii ifull l lf hH (fun _ => Iff.rfl) tr hX fixed zX δk right
-  have moved := Cr_sharp_at_d.image_l zH zF l li lf right
+  haveₛ moved := Cr_sharp_at_d.image_l via []
   rw [fix ω wW,fix δ δW,aEq] at moved
-  obtain_dep ⟨_,valD,cert⟩ := Cr_sharp_at_d.in_transitive_l zF moved tr zX hw ha hδ hH₁ hg₁
+  obtain_dep ⟨_,valD,cert⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [zX]
   have eqT := Cr_sharp_club_d.eq_l zX regX ⟨_,_,left⟩ ⟨_,_,cert⟩
   have out : j BN = l E_H := (congrArg Subtype.val eqT).trans valD
   refine ⟨hB,out,?_⟩

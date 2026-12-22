@@ -22,7 +22,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ep_source_d.codes_rank_l {ω κ K Z S α V C}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hV : M.mem V Z) (rank : Vr_d Z α V)
+    (source : Ep_source_d I ω κ K Z S) (hV : M.mem V Z) (rank : Vr_d Z α V)
     (hα : M.IsLimitOrdinal α) (hω : M.mem ω V) (hC : M.mem C Z) (codes : Scode_d I ω C) : M.mem C V := by
   have algebra := (source.algebra_l (ZF.modelsKP hZF)).rank_l hZF source.transitive hV rank hα
   obtain_dep ⟨Q, hQ, qs⟩ := algebra.product ω ω hω hω
@@ -37,7 +37,7 @@ theoremₛ Ep_source_d.codes_rank_l {ω κ K Z S α V C}
     exact (ps c).mpr ⟨o, num_mem_l hZF.1 source.omega ho, p, (qs p).mpr ⟨i, hi, j, hj, hp⟩, hc⟩
   have fn : M.IsSetFunctionFromTo I F n P := by
     refine ⟨program.2.1.2.1, program.2.1.2.2, fun t ht => ?_⟩
-    obtain_dep ⟨c, hc⟩ := (program.2.1.2.2 t).mp ht
+    obtainₛ c from (program.2.1.2.2 t).mp ht
     have tw := source.omega.transitive (ZF.modelsKP hZF) n program.1 t ht
     refine ⟨c, ?_, hc⟩
     rcases program.2.2 t c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
@@ -57,14 +57,14 @@ theoremₛ Ep_source_d.skolem_rank_l ..
   have vt := rank.transitive_l source.transitive hV
   obtain_dep ⟨u, C, J, T, D, G, N, g, _, hC, hJ, hT, hD, hG, hN, hg, skolem, hull, gb⟩ :=
     small c A R U μ f (vz A hA) (vz R hR) (vz U hU) (vz μ hμ) (vz f hf) hm ho hw sub bij
-  have hCV := source.codes_rank_l hZF hV rank hα hω hC skolem.codes
+  haveₛ hCV := source.codes_rank_l via [skolem.codes]
   obtain_dep ⟨J', hJ', seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hω hA
   have hJV : M.mem J V := hZF.1.eq_of_same_members J' J (fun s => (seq s).trans (skolem.params s).symm) ▸ hJ'
   have hTV := rank.relation_mem_l source.transitive hV hα hCV hω hT (fun p hp => (skolem.labels p).mp hp)
   have hDV := rank.relation_mem_l source.transitive hV hα hTV hJV hD (fun p hp => (skolem.domain p).mp hp)
-  have hGV := rank.relation_mem_l source.transitive hV hα hDV hA hG (fn0_of_function_l (ZF.modelsKP hZF) skolem.graph).1
+  haveₛ hGV := rank.relation_mem_l via [source.transitive, (fn0_of_function_l (ZF.modelsKP hZF) skolem.graph).1]
   have hNV := rank.subset_mem_l source.transitive hV hA hN hull.2.1
-  have hgV := rank.relation_mem_l source.transitive hV hα hμ hNV hg (fn0_of_function_l (ZF.modelsKP hZF) gb.1.1).1
+  haveₛ hgV := rank.relation_mem_l via [source.transitive, (fn0_of_function_l (ZF.modelsKP hZF) gb.1.1).1]
   exact_pack ⟨u, C, J, T, D, G, N, g, vt A hA u skolem.point, hCV, hJV, hTV, hDV, hGV, hNV, hgV,
     skolem, ⟨hull.1, hull.2.1, hull.2.2.1, fun B hB => hull.2.2.2 B (vz B hB)⟩, gb⟩
 
@@ -82,7 +82,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_skolem_collapse_l {ω κ K Z W c A R U f}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (small : Sh_source_d (ZF.modelsKP hZF) ω Z)
+    (source : Ep_source_d I ω κ K Z W) (small : Sh_source_d (ZF.modelsKP hZF) ω Z)
     (hA : M.mem A Z) (hU : M.mem U Z) (hf : M.mem f Z) (hm : Smem_d I c A R)
     (hAt : M.TransitiveSet A) (hκ : M.IsOrdinal κ) (hUA : M.MemberSubset U A)
     (bij : M.IsSetBijectionFromTo I f κ U) :
@@ -90,18 +90,18 @@ theoremₛ ep_skolem_collapse_l {ω κ K Z W c A R U f}
       M.MemberSubset U N ∧ M.MemberSubset N A ∧ M.TransitiveSet B ∧ Mc_iso_d N B F ∧
       M.IsSetBijectionFromTo I j B N ∧ (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧
       Smem_d I e B S ∧ Smap_d I ω e c B A j ∧ M.IsSetBijectionFromTo I g κ B := by
-  have hR := source.membership_relation_l hZF hA hm
+  haveₛ hR := source.membership_relation_l via []
   obtain_dep ⟨u, C, J, T, D, H, N, q, _, _, _, _, _, _, hN, hq, skolem, hull, hqbij⟩ :=
     small c A R U κ f hA hR hU source.cardinal_mem hf hm.1 hκ source.below hUA bij
   obtain_dep ⟨d, Q, sub, elem⟩ := selem_of_skolem_l I hZF source.omega hm.1 skolem.codes hull.2.1
     (skolem.point_mem_l I hZF source.omega hm.1 hull.2.2.1) (skolem.closed_l I hull.2.1 hull.2.2.1)
   obtain_dep ⟨B, F, j, e, S, ht, collapse, hj, inverse, model, embedding⟩ :=
-    selem_collapse_l hZF source.omega hAt hm sub elem
+    (fillₛ selem_collapse_l via [source.omega])
   have member := smem_sub_l I hm sub
   have iso : Wc_iso_d N Q B F := ⟨ht, collapse.function, (collapse.bijection_l (ZF.modelsKP hZF)).2,
     fun a _ b _ x _ => collapse.injective a b x, fun a ha b hb x _ y _ hax hby =>
       (member.2 a b).trans ((and_iff_right ha).trans ((and_iff_right hb).trans (collapse.member a b x y hax hby)))⟩
-  obtain_dep ⟨z, hz⟩ := source.code
+  obtainₛ z from source.code
   have qf := fn0_of_function_l (ZF.modelsKP hZF) hqbij.1.1
   have size := sc_small_image_l hZF source.omega source.transitive hz source.theory
     source.cardinal_mem hN hq (source.cardinal_small_l (ZF.modelsKP hZF)) qf hqbij.2
@@ -109,32 +109,32 @@ theoremₛ ep_skolem_collapse_l {ω κ K Z W c A R U f}
     (source.membership_relation_l hZF hN member) size (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have hB := iso'.unique_l hZF iso ▸ hB'
   have hF := iso'.graph_unique_l hZF iso ▸ hF'
-  obtain_dep ⟨g, hg, comp⟩ := sc_compose_l hZF source.omega source.transitive hz source.theory
-    source.cardinal_mem hN hq hF qf (collapse.function.mono_target_l (source.transitive B hB))
+  obtain_dep ⟨g, hg, comp⟩ := fillₛ sc_compose_l via [source.omega, source.transitive, source.theory,
+    source.cardinal_mem, collapse.function.mono_target_l (source.transitive B hB)]
   have comp := comp.retarget_l collapse.function
   have gb : M.IsSetBijectionFromTo I g κ B := by
     refine ⟨⟨by balance [fn0_function_l, comp.1] , ?_⟩, ?_⟩
     · intro a b x ha hb
-      obtain_dep ⟨v, _, hav⟩ := qf.2.1 a (comp.1.bound_l ha).1
-      obtain_dep ⟨w, _, hbw⟩ := qf.2.1 b (comp.1.bound_l hb).1
+      chaseₛ [qf, (comp.1.bound_l ha).1] at a as ⟨v, _, hav⟩
+      chaseₛ [qf, (comp.1.bound_l hb).1] at b as ⟨w, _, hbw⟩
       exact hqbij.1.2 a b v hav ((collapse.injective v w x
         ((comp.value_l qf collapse.function hav).mp ha) ((comp.value_l qf collapse.function hbw).mp hb)).symm ▸ hbw)
     · intro x hx
-      obtain_dep ⟨a, ha⟩ := collapse.onto x hx
+      obtainₛ a from collapse.onto x hx
       obtain_dep ⟨v, hv, hva⟩ := hqbij.2 a (collapse.function.bound_l ha).1
       exact ⟨v, hv, (comp.value_l qf collapse.function hva).mpr ha⟩
   exact_pack ⟨N, B, F, j, e, S, g, hN, hB, hF, hg.1, hull.1, hull.2.1, ht, collapse, hj, inverse, model, embedding, gb⟩
 
 /-- 只需编码的单向搬运，壳与塌缩即自动属于目标源。 -/
 theoremₛ ep_skolem_step_l {ω κ K Z W L Y V c A R U f}
-    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
+    (source) (target : Ep_source_d I ω κ L Y V)
     (small) (subsets : Ea_subset_d ω κ Z Y)
     (hA hU hf hm hAt hκ hUA bij) :
     ∃ N B F j e S, M.mem B Y ∧ M.mem B Z ∧ M.mem F Z ∧ M.MemberSubset U N ∧ M.MemberSubset N A ∧
       M.TransitiveSet B ∧ Mc_iso_d N B F ∧ M.IsSetBijectionFromTo I j B N ∧
       (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧ Smem_d I e B S ∧ Smap_d I ω e c B A j := by
   obtain_dep ⟨N, B, F, j, e, S, g, _, hB, hF, hg, hUN, hNA, ht, collapse, hj, inverse, model, embedding, gb⟩ :=
-    ep_skolem_collapse_l hZF source small hA hU hf hm hAt hκ hUA bij
+    (fillₛ ep_skolem_collapse_l via [])
   exact_pack ⟨N, B, F, j, e, S, by balance [subsets.transitive_l] ,
     hB, hF, hUN, hNA, ht, collapse, hj, inverse, model, embedding⟩
 
@@ -154,7 +154,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
+    (source : Ep_source_d I ω κ K Z W) (target : Ep_source_d I ω κ L Y V)
     (small : Sh_source_d (ZF.modelsKP hZF) ω Z) (subsets : Ea_subset_d ω κ Z Y)
     (level : Er_level_d Z κ T) (hA : M.mem A Z) (hAt : M.TransitiveSet A) (hm : Smem_d I c A R)
     (hTA : M.MemberSubset T A) (hκA : M.mem κ A) (hσA : M.mem σ A) (hιA : M.mem ι A)
@@ -170,7 +170,7 @@ theoremₛ ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι}
     obtain_dep ⟨_, _, _, _, cert⟩ := level.hierarchy
     exact (cert T level.member).1
   obtain_dep ⟨Q, f, _, hf, code⟩ := level.code
-  obtain_dep ⟨b, hb⟩ := source.code
+  obtainₛ b from source.code
   obtain_dep ⟨U, g, hU, hg, us, ug⟩ := sc_insert_enumeration_l hZF source.omega source.transitive hb source.theory
     source.omega_mem source.cardinal_mem source.below level.member hf source.cardinal_mem (code.bijection_l (ZF.modelsKP hZF))
   obtain_dep ⟨C, q, hC, hq, cs, cq⟩ := sc_insert_enumeration_l hZF source.omega source.transitive hb source.theory
@@ -182,13 +182,13 @@ theoremₛ ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι}
     rcases (source.omega.isOrdinal (ZF.modelsKP hZF)).trichotomy hZF.1 hκ (KP.difference_exists_d (ZF.modelsKP hZF))
       (KP.intersection_exists_d (ZF.modelsKP hZF) ω κ) with eq | lt | gt
     · exact (us ω).mpr (Or.inr (hZF.1.eq_of_same_members ω κ eq))
-    · exact (us ω).mpr (Or.inl (ords ω lt))
+    · balance [us]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) κ (source.below κ gt)).elim
   have hCA : M.MemberSubset C A := fun x hx => ((cs x).mp hx).elim
     (fun hx => ((us x).mp hx).elim (hTA x) (fun eq => eq ▸ hκA)) (fun eq => eq ▸ hσA)
   obtain_dep ⟨H, B, F, j, e, S, g, _, hB, _, hg, seed, _, hBt, _, bij, _, model, emb, gb⟩ :=
-    ep_skolem_collapse_l hZF source small hA hC hq hm hAt hκ hCA cq
-  have hBY := subsets.transitive_l hZF source target hBt hg gb
+    (fillₛ ep_skolem_collapse_l via [])
+  haveₛ hBY := subsets.transitive_l via [hBt]
   obtain_dep ⟨k, _, hk⟩ := bij.2 σ (seed σ ((cs σ).mpr (Or.inr rfl)))
   obtain_dep ⟨hkB, hDB, hUB, elem, ⟨η, hη, hi⟩, fixed⟩ := emb.countable_factor_l hZF source.omega hBt hAt model hm
     hD hσ hk hιA countable hUt hωU (fun x hx =>
@@ -205,45 +205,45 @@ theoremₛ ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ}
     (hτ : M.mem τ Z) (hι : M.mem ι Z) (countable : M.IsSetInjectionFromTo I ι D ω)
     (hσ) (prescribed : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y σ) :
     ∃ B e S j k η L, M.mem B Y ∧ M.mem B Z ∧ M.TransitiveSet B ∧ Smem_d I e B S ∧
-      M.mem ω B ∧ Smap_d I ω e c B A j ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L B S ∧
+      M.mem ω B ∧ Smap_d I ω e c B A j ∧ Ep_source_d I ω κ L B S ∧
       Sc_branch_d ω B ∧ Sc_hierarchy_d B ∧ Sc_power_d B ∧ Sc_cover_d B ∧ Sh_source_d (ZF.modelsKP hZF) ω B ∧
       (Sc_inaccessible_closure_d I ω Z → Sc_inaccessible_closure_d I ω B) ∧
       M.MemberSubset T B ∧ M.mem κ B ∧ M.MemberSubset D B ∧
       M.mem k B ∧ M.mem η B ∧ Smap_d I ω a e D B k ∧ M.IsSetInjectionFromTo I η k ω ∧
       ∀ x y, Rd_entry_d x y τ → (M.mem y T ∨ y = κ) → Rd_entry_d x y k := by
-  obtain_dep ⟨b, hb⟩ := source.code
+  obtainₛ b from source.code
   obtain_dep ⟨B, F, hB, hF, cert⟩ := rank
   have fn := (cert A hA).2.1
-  have hα := sc_function_domain_mem_l hZF source.omega source.transitive hb source.theory hF fn
+  haveₛ hα := sc_function_domain_mem_l via [source.omega, source.transitive, source.theory]
   have hne : ∃ β, M.mem β α := by
     balance via [((cert κ (source.transitive A hA κ hκA)).2.2.2).mp hκA]
   have rank : Vr_d Z α A := ⟨B, F, hB, hF, cert⟩
   have hAt := rank.transitive_l source.transitive hA
   have hωA := rank.subset_mem_l source.transitive hA hκA source.omega_mem source.below
-  have hωα := rank.ordinal_height_l hZF source.transitive hA (source.omega.isOrdinal (ZF.modelsKP hZF)) hωA
+  haveₛ hωα := rank.ordinal_height_l via [source.transitive, source.omega.isOrdinal (ZF.modelsKP hZF)]
   have bound := regular ω hωα
   haveₛ hl := sc_omega_bound_limit_l via [source.omega, source.transitive, source.theory, source.omega_mem, (cert A hA).1]
-  have ba := branches.rank_l source.transitive hA rank hl hωA
-  have ha := hierarchy.rank_l hZF source.transitive hA rank hl
-  have sa := source.skolem_rank_l hZF small hA rank hl hωA
+  haveₛ ba := branches.rank_l via [source.transitive]
+  haveₛ ha := hierarchy.rank_l via [source.transitive]
+  haveₛ sa := source.skolem_rank_l via []
   have hκ : M.IsOrdinal κ := by
     obtain_dep ⟨_, _, _, _, cert⟩ := level.hierarchy
     exact (cert T level.member).1
-  obtain_dep ⟨L, cut⟩ := source.rank_l hZF hA rank hl regular hωA hn hκA hκ source.below
-  obtain_dep ⟨j, η, hjZ, hηZ, hj, hη, res⟩ := source.countable_membership_l hZF branches hD hA hτ hι hm hn countable hσ prescribed
+  obtain_dep ⟨L, cut⟩ := fillₛ source.rank_l via [source.below]
+  obtain_dep ⟨j, η, hjZ, hηZ, hj, hη, res⟩ := fillₛ source.countable_membership_l via []
   obtain ⟨hjA, hηA⟩ := sc_countable_function_rank_l hZF source.omega source.transitive hb source.theory
     source.omega_mem hα hne hA rank bound (hAt ω hωA) hDt hjZ hηZ (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) hη
   obtain_dep ⟨C, e, S, q, k, ξ, hCY, hCZ, hCt, model, hωC, back, hTC, hκC, hDC, hk, hξ, elem, hi, fixed⟩ :=
     (fillₛ ep_skolem_adjust_l via [])
-  obtain_dep ⟨L', next⟩ := cut.pull_l hZF hCt hωC model hn back hκC hκ source.below
+  obtain_dep ⟨L', next⟩ := fillₛ cut.pull_l via [source.below]
   exact_pack ⟨C, e, S, q, k, ξ, L', hCY, hCZ, hCt, model, hωC, back, next,
-    ba.pull_l hZF source.omega hCt hAt hωC model hn back,
+    (fillₛ ba.pull_l via [source.omega]),
     by balance [Iff.mpr, sc_hierarchy_iff_l, source.omega] ,
     by balance [Iff.mpr, sc_power_iff_l, source.omega, (power.rank_l source.transitive hA rank hl)] ,
     by balance [Iff.mpr, sc_cover_iff_l, source.omega, (sc_rank_cover_l source.transitive hA rank)] ,
     by balance [Iff.mpr, sh_source_iff_l] ,
-    fun closure => (sc_inaccessible_closure_iff_l hZF source.omega hCt hAt
-      (next.algebra_l (ZF.modelsKP hZF)).pair (cut.algebra_l (ZF.modelsKP hZF)).pair model hn back hωC).mpr
+    fun closure => (fillₛ sc_inaccessible_closure_iff_l via
+      [source.omega, (next.algebra_l (ZF.modelsKP hZF)).pair, (cut.algebra_l (ZF.modelsKP hZF)).pair]).mpr
         (closure.rank_l hZF source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair hA rank hl),
     hTC, hκC, hDC, hk, hξ, elem, hi,
     fun x y hxy hy => fixed x y (res x y hxy) hy⟩

@@ -42,10 +42,10 @@ private theoremₛ discharge_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : 
 /-- 有限的局部算术假设与结论均可含自由集参数。 -/
 theoremₛ conservative_m ..
     (hyp hφ) :
-    Derives Logic.Arithmetic.RCA0.theory_m Γ φ ↔ Derives theory_m Γ φ := by
+    Γ ⊢ₘ[Logic.Arithmetic.RCA0.theory_m] φ ↔ Γ ⊢ₘ[theory_m] φ := by
   refine ⟨fun h => ?_, fun h => h.theory_weaken rca_extends_m⟩
   let ψ := Context.discharge Γ φ
-  have hp : Derives Logic.Arithmetic.RCA0.theory_m [] ψ := h
+  have hp : ⊢ₘ[Logic.Arithmetic.RCA0.theory_m] ψ := h
   change Derives theory_m [] ψ
   apply Automation.SemanticTransfer.derives_open_m (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
   intro L hL η
@@ -54,8 +54,8 @@ theoremₛ conservative_m ..
 
 /-- Π¹₁ 闭句以带任意有限数、集自由槽的算术矩阵作全称闭合。 -/
 theoremₛ universal_m .. (hφ) :
-    Derives Logic.Arithmetic.RCA0.theory_m [] (Metatheory.Formula.forall_close φ) ↔
-      Derives theory_m [] (Metatheory.Formula.forall_close φ) := by
+    ⊢ₘ[Logic.Arithmetic.RCA0.theory_m] (Metatheory.Formula.forall_close φ) ↔
+      ⊢ₘ[theory_m] (Metatheory.Formula.forall_close φ) := by
   refine ⟨fun h => ?_, fun h => h.theory_weaken rca_extends_m⟩
   exact Metatheory.Derives.forall_close_of_derives
     ((conservative_m (fun _ hc => by cases hc) hφ).mp (Metatheory.Derives.forall_close_open φ h))

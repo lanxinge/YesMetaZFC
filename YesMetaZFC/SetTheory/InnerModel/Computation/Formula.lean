@@ -142,12 +142,12 @@ noncomputable def cp_cert_m : {n d : Nat} → Cp_code n → (Fin n → Term d) �
     (he : ∀ i, (e i).freeSupport = []) (hy : y.freeSupport = []) (hT : T.freeSupport = []) :
     (cp_cert_m p e y T).FreeClosed := by
   induction p generalizing d with
-  | var i => simp -implicitDefEqProofs [cp_cert_m, he, hy]
-  | zero => simp -implicitDefEqProofs [cp_cert_m, Definitional.Formula.FreeClosed, hy]
+  | var i => closedₛ [cp_cert_m, he, hy]
+  | zero => closedₛ [cp_cert_m, hy]
   | op k p q r ih jh kh =>
-    simp -implicitDefEqProofs [cp_cert_m, Definitional.Formula.FreeClosed, ih, jh, kh, he, hy, hT]
+    closedₛ [cp_cert_m, ih, jh, kh, he, hy, hT]
   | let1 p q ih jh | bunion p q ih jh =>
-    simp -implicitDefEqProofs [cp_cert_m, Definitional.Formula.FreeClosed, ih, jh, he, hy, hT]
+    closedₛ [cp_cert_m, ih, jh, he, hy, hT]
 
 theoremₛ cp_cert_delta_l .. (p e y T) :
     (cp_cert_m p e y T).IsDelta0 := by
@@ -165,7 +165,7 @@ theoremₛ cp_env_cons_l .. (ρ : Env M d) (t e) :
     (⟨fun i => (Fin.cases t e i : Term d).eval ρ, ρ.free⟩ : Env M (n + 1)) =
       (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push (t.eval ρ) := by
   rw [Env.mk.injEq]
-  exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
+  exact ⟨by rowₛ, rfl⟩
 
 theoremₛ cp_cert_sat_l (hKP : M.Models KP) .. (p ρ e y T) :
     Formula.satisfies ρ (cp_cert_m p e y T) ↔
@@ -183,12 +183,12 @@ theoremₛ cp_cert_sat_l (hKP : M.Models KP) .. (p ρ e y T) :
       Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     rfl
 
-noncomputable def cp_graph_s {n} (p : Cp_code (n + 1)) : S1_binary n where
+noncomputable defₛ cp_graph_s {n} (p : Cp_code (n + 1)) : S1_binary n where
   matrix := {
     code := closedₛ[cp_cert_closed_l _ _ _ _ (fun _ => rfl) rfl rfl] cp_cert_m p (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest
     delta0 := deltaₛ cp_cert_delta_l .. }
 
-theoremₛ cp_matrix_sat_l (hKP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
+theoremₛ cp_matrix_sat_l (hKP) .. (p) (ρ : Env M n) (x y T : M.Domain) :
     (cp_graph_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Cp_cert_d p (ρ.push x) y T := by
   simp only [schema_eval, cp_graph_s]
   balance [cp_cert_sat_l]

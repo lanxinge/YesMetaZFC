@@ -45,17 +45,17 @@ theoremₛ kc_check_hmem_l {ω θ X z f g} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) (index : Kc_index_d I ω f g) :
     Kc_check_d X ω z f g := by
   intro b _ real shape
-  have wX := ZF.h_ordinal_l I Z lim hX wθ
+  haveₛ wX := ZF.h_ordinal_l via []
   rcases kc_collapse_alternative_l Z hw dc hz zw index real shape with ⟨c,cf,d⟩ |
     ⟨D,R,Y,F,x,sub,read,root,trans,bij,zx,edges⟩
   · exact .inl ⟨c,by balance [kq_function_hmem_l, fn0_function_l] ,cf,d⟩
-  · have dX := ZF.h_subsets_l I Z lim hX wX D sub
-    obtainₛ e, inv, _ := ⟪invₛ(F)⟫ via bij
-    obtainₛ i, inc := ⟪D ↪ ω⟫ using I via sub
+  · haveₛ dX := ZF.h_subsets_l via []
+    obtainₛ e, inv, _ := ⟪invₛ(F)⟫
+    obtainₛ i, inc := ⟪D ↪ ω⟫ using I
     have yX := (hX Y).mpr (ZF.hmem_of_subset_l I Z lim trans (fun _ h => h) wθ
       (ZF.exists_compositionInjection Z I inv.1 inc))
-    have fX := kq_function_hmem_l Z hw lim wθ hX dX yX bij.1.1
-    have xX := ZF.h_transitive_l I Z hX Y yX x (bij.1.1.output_mem_of_pairMember zx)
+    haveₛ fX := kq_function_hmem_l via [bij.1.1]
+    have xX := ZF.h_transitive_l I Z hX Y yX x (by chaseₛ)
     exact .inr ⟨D,dX,Y,yX,F,fX,x,xX,sub,fun i _ => read.carrier i,root,trans,
       fn0_of_function_l kp bij.1.1,bij.2,fun i _ j _ a _ => bij.1.2 i j a,zx,
       fun i _ j _ a _ c _ => edges i j a c⟩
@@ -82,7 +82,7 @@ private theoremₛ kc_check_closed_l : kc_check_m.FreeClosed := by
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun i => Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) i) _).mpr
         (kc_desc_closed_l _ _ _ _ rfl rfl rfl rfl)
-  simp -implicitDefEqProofs [kc_check_m,Definitional.Formula.FreeClosed,sh,ds,kc_iso_m]
+  closedₛ [kc_check_m, sh, ds, kc_iso_m]
 
 private theoremₛ kc_check_model_l {X a R} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 4) :
@@ -141,10 +141,10 @@ theoremₛ kc_check_move_l {ω X a R Y d S j : M.Domain} (hw)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 4 := ⟨fun i => ⟨v i,f.input_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨v 0,f.input_mem_of_pairMember (points 0)⟩⟩
-  let σ : Env N 4 := ⟨fun i => ⟨w i,f.output_mem_of_pairMember (points i)⟩,
-    fun _ => ⟨w 0,f.output_mem_of_pairMember (points 0)⟩⟩
+  let ρ : Env L 4 := ⟨fun i => ⟨v i,by chaseₛ⟩,
+    fun _ => ⟨v 0,by chaseₛ⟩⟩
+  let σ : Env N 4 := ⟨fun i => ⟨w i,by chaseₛ⟩,
+    fun _ => ⟨w 0,by chaseₛ⟩⟩
   exact (kc_check_model_l Z src trX ρ).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map kc_check_m kc_check_closed_l ρ σ points).trans
       (kc_check_model_l Z dst trY σ))
@@ -178,8 +178,8 @@ theoremₛ kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b}
       ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have trK := ZF.h_transitive_l I Z hK
-  have wl := inverse.omega_l I Z hw trX trK src top wX
-  have wj := iterate.omega_l I Z hw trX trY src dst wX
+  haveₛ wl := inverse.omega_l via []
+  haveₛ wj := iterate.omega_l via []
   have nl := inverse.natural_l Z hw trX trK src top wX
   have nj := iterate.natural_l Z hw trX trY src dst wX
   have fixed {Y' d' S' j'} (tr : M.TransitiveSet Y') (tgt : Smem_d I d' Y' S')
@@ -189,13 +189,12 @@ theoremₛ kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b}
         (fun _ y xy => nat y (rf.bound_l xy).2)
   let v : Fin 4 → M.Domain := fun i => [ω,z,f,g].get i
   have points {j'} (ww : Rd_entry_d ω ω j') (zz : Rd_entry_d z z j')
-      (ff : Rd_entry_d f f j') (gg : Rd_entry_d g g j') : ∀ i, Rd_entry_d (v i) (v i) j' :=
-    Fin.cases ww (Fin.cases zz (Fin.cases ff (Fin.cases gg (fun i => Fin.elim0 i))))
-  have source := (kc_check_move_l Z hw trX trK src top inverse
-    (points wl (nl z zw) (fixed trK top inverse wl nl fX index.fst) (fixed trK top inverse wl nl gX index.snd))).mpr
+      (ff : Rd_entry_d f f j') (gg : Rd_entry_d g g j') : ∀ i, Rd_entry_d (v i) (v i) j' := by rowₛ
+  have source := (fillₛ kc_check_move_l via
+    [points wl (nl z zw) (fixed trK top inverse wl nl fX index.fst) (fixed trK top inverse wl nl gX index.snd)]).mpr
       (kc_check_hmem_l Z hw dc lim wθ hK hz zw index)
-  have target := (kc_check_move_l Z hw trX trY src dst iterate
-    (points wj (nj z zw) (fixed trY dst iterate wj nj fX index.fst) (fixed trY dst iterate wj nj gX index.snd))).mp source
+  have target := (fillₛ kc_check_move_l via
+    [points wj (nj z zw) (fixed trY dst iterate wj nj fX index.fst) (fixed trY dst iterate wj nj gX index.snd)]).mp source
   exact ⟨z,hz,by balance [kc_check_recover_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

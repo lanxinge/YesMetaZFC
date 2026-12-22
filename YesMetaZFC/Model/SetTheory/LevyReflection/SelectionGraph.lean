@@ -35,10 +35,10 @@ theoremₛ rt_graph_requests_l (an : M.mem A N) (vn : M.mem V N) (yn : M.mem Y N
       (Dpc_meet_d L S ↔ Dpc_meet_d D S ∧
         (∀ x, M.mem x A → ∃ y, Rd_entry_d x y S) ∧ ∀ y, M.mem y Y → ∃ x, Rd_entry_d x y S) := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ dpc_left_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (x p V) ⟪⌜dpc_left_m⌝ₚ(V, p, x)⟫
     delta0 := deltaₛ .existsMem _ (kpair0_delta_l ..) }
   let ψ : Delta0BinarySchema 1 := {
-    code := closedₛ dpc_right_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (y p A) ⟪⌜dpc_right_m⌝ₚ(A, p, y)⟫
     delta0 := deltaₛ .existsMem _ (kpair0_delta_l ..) }
   let ρ : Env M 1 := ⟨fun _ => V,fun _ => V⟩
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
@@ -59,14 +59,14 @@ theoremₛ rt_graph_requests_l (an : M.mem A N) (vn : M.mem V N) (yn : M.mem Y N
   · intro meet x xa
     obtain_dep ⟨p,ps,h⟩ := meet x xa
     obtain_dep ⟨y,_,tag⟩ := (left p x).mp h
-    exact ⟨y,p,tag,ps⟩
+    balance via []
   · intro total x xa
     obtain_dep ⟨y,p,tag,ps⟩ := total x xa
     exact ⟨p,ps,(left p x).mpr ⟨y,(bound ps tag).2,tag⟩⟩
   · intro meet y yy
     obtain_dep ⟨p,ps,h⟩ := meet y yy
     obtain_dep ⟨x,_,tag⟩ := (right p y).mp h
-    exact ⟨x,p,tag,ps⟩
+    balance via []
   · intro onto y yy
     obtain_dep ⟨x,p,tag,ps⟩ := onto y yy
     exact ⟨p,ps,(right p y).mpr ⟨x,(bound ps tag).1,tag⟩⟩

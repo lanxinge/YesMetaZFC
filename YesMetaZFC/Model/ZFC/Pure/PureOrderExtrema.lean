@@ -72,7 +72,7 @@ theoremₛ body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models
     (body direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Asymmetric (PureStageSemantics.expansion hℳ).model relation subset ∧
         Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
-  apply (openFormula_correct (PureStageSemantics.expansion hℳ) (PureStageSemantics.realizes hℳ)
+  apply (fillₛ openFormula_correct .. (PureStageSemantics.realizes hℳ)
     (.conj asymmetricCondition (specification direction)) (.cons output (.cons relation (.cons subset .nil)))).trans
   balance [and_congr, asymmetric_correct, PureStageSemantics.expansion, specification_correct]
 
@@ -127,7 +127,7 @@ theoremₛ agrees .. (hℳ direction relation subset)
     (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
   obtain_dep ⟨witness, hWitness⟩ := hExists
-  apply (PureRelationFunctions.totalized_agrees (body direction) (.cons relation (.cons subset .nil))
+  apply (fillₛ PureRelationFunctions.totalized_agrees ..
     ⟨witness, (body_correct hℳ direction witness relation subset).mpr ⟨hAsymmetric, hWitness⟩⟩ output).trans
   exact (body_correct hℳ direction output relation subset).trans ⟨And.right, fun h => ⟨hAsymmetric, h⟩⟩
 
@@ -156,7 +156,7 @@ theoremₛ linear_asymmetric .. (hℳ)
     Edge (PureStageSemantics.expansion hℳ).model relation first third at hTrans
   intro left right hLeft hRight hForward hBackward
   exact hIrrefl left (hSubset left hLeft)
-    (hTrans left right left ⟨hSubset left hLeft, hSubset right hRight, hSubset left hLeft⟩ ⟨hForward, hBackward⟩)
+    (fillₛ hTrans .. ⟨hSubset left hLeft, hSubset right hRight, hSubset left hLeft⟩ ⟨hForward, hBackward⟩)
 
 private theoremₛ power_contains .. (hℳ subset carrier hSubset) :
     Mem (PureStageSemantics.expansion hℳ).model subset
@@ -180,9 +180,9 @@ theoremₛ minimum_spec_of_wellOrder .. (hℳ relation carrier subset output)
   simp only [Nonlogical.BasicSetTheory.natural_order_least_element_condition,
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies] at hLeast
   have hExists : ∃ candidate, Extreme (PureStageSemantics.expansion hℳ).model .minimum relation subset candidate :=
-    hLeast subset ⟨power_contains hℳ subset carrier hSubset, hNonempty⟩
-  exact (agrees hℳ .minimum relation subset (linear_asymmetric hℳ relation carrier subset hDef.1 hSubset)
-    hExists output).trans (specification_correct (PureStageSemantics.expansion hℳ).model .minimum output relation subset).symm
+    hLeast subset ⟨(fillₛ power_contains via []), hNonempty⟩
+  exact (fillₛ agrees via [linear_asymmetric hℳ relation carrier subset hDef.1 hSubset,
+    output]).trans (specification_correct (PureStageSemantics.expansion hℳ).model .minimum output relation subset).symm
 
 /-- 自然离散线序同时提供原最小元与最大元规格。 -/
 theoremₛ spec_of_naturalOrder .. (hℳ direction relation carrier subset output)
@@ -198,13 +198,13 @@ theoremₛ spec_of_naturalOrder .. (hℳ direction relation carrier subset outpu
       have hLeast := hDef.2.2
       simp only [Nonlogical.BasicSetTheory.natural_order_least_element_condition,
         Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies] at hLeast
-      exact hLeast subset ⟨power_contains hℳ subset carrier hSubset, hNonempty⟩
+      exact hLeast subset ⟨(fillₛ power_contains via []), hNonempty⟩
     | maximum =>
       have hGreatest := hDef.2.1
       simp only [Nonlogical.BasicSetTheory.natural_order_greatest_element_condition,
         Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies] at hGreatest
-      exact hGreatest subset ⟨power_contains hℳ subset carrier hSubset, hNonempty⟩
-  exact (agrees hℳ direction relation subset (linear_asymmetric hℳ relation carrier subset hDef.1 hSubset)
-    hExists output).trans (specification_correct (PureStageSemantics.expansion hℳ).model direction output relation subset).symm
+      exact hGreatest subset ⟨(fillₛ power_contains via []), hNonempty⟩
+  exact (fillₛ agrees via [linear_asymmetric hℳ relation carrier subset hDef.1 hSubset,
+    output]).trans (specification_correct (PureStageSemantics.expansion hℳ).model direction output relation subset).symm
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureOrderExtrema

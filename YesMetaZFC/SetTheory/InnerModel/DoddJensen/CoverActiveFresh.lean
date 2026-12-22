@@ -42,7 +42,7 @@ theoremₛ Dj_active_degree_d.marked_l (run : Dj_iterate_d k d X U θ θ T V)
     (deg : Dj_active_degree_d ω η B W P n) :
     ∃ h : Dj_marked_m k ω η B d X U θ T V W Y P n, h.t = t := by
   obtain ⟨r⟩ := run.run_l Z
-  obtain_dep ⟨s,q,root,⟨mark⟩⟩ := deg.root_l Z t (r.leg_l Z) ux lim ed we src dst
+  obtain_dep ⟨s,q,root,⟨mark⟩⟩ := fillₛ deg.root_l via [t, r.leg_l Z]
   exact ⟨⟨r,t,a,s,q,mark,root,reg,ux,lim.1,ed,et,deg.1,dst⟩,rfl⟩
 
 namespace Dj_marked_m
@@ -64,14 +64,14 @@ theoremₛ later_l (it : M.mem i θ) (dv : M.mem D V) :
   obtain_dep ⟨l,lt,tail⟩ := h.r.tail_l Z (sub D dv) (st.ultra.base.bounds D dv)
   have next : ∃ j, M.mem j θ ∧ M.mem i j ∧ M.mem l j := by
     rcases st.ordinal.compare_eq_l Z.1 it lt with rfl | il | li
-    · chaseₛ [st.limit_l.2]
+    · balance via [st.limit_l.2]
     · obtain_dep ⟨j,jt,lj⟩ := st.limit_l.2.2 l lt
       exact ⟨j,jt,(st.ordinal.mem jt).transitive l lj i il,lj⟩
     · obtain_dep ⟨j,jt,ij⟩ := st.limit_l.2.2 i it
       exact ⟨j,jt,ij,(st.ordinal.mem jt).transitive i ij l li⟩
-  chaseₛ [h.r.column.2]
+  balance via [h.r.column.2]
 
-theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv : M.mem D V) :
+theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv) :
     ∃ y g, M.mem y D ∧ Rd_entry_d z y g ∧ Dj_base_d k θ T V θ T V g ∧
       (∀ x, M.mem x A → Rd_entry_d x x g) ∧ Rd_entry_d W W g ∧
       ∀ m F, Rd_entry_d m F P → Rd_entry_d F F g := by
@@ -106,8 +106,8 @@ theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv : M.mem D V) :
       have xw := (fn.bound_l ax).2
       obtain_dep ⟨u,_,xu⟩ := map.inject.1.2.2 x (wt x xw)
       have au := (map.entry_l k src dst m.trans m.trans (fix a ac) xu (prog _ _ nf)).mp ax
-      exact (read x).mpr ⟨xw,(fn0_function_l k fn).1.2 a u x au ax ▸ xu⟩
-  exact fun x xa => fix _ (a.2.2 _ seeds cl x xa)
+      chaseₛ
+  balance [a.2.2]
 
 end Dj_marked_m
 end YesMetaZFC.SetTheory.InnerModel

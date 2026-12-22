@@ -25,7 +25,7 @@ theoremₛ bound_l (xy : Rd_entry_d x y g) (yz : Rd_entry_d y z g') :
   obtain_dep ⟨q, yq, pq⟩ := s.push xp xy
   obtain_dep ⟨w, zw, qw⟩ := r.push yq yz
   obtain_dep ⟨e, ei, _⟩ := acc.1
-  obtain_dep ⟨d, _, _, di, early⟩ := oc_after_finite_l I Z hw ok (sys.finite xp).2.1 ik acc ei
+  obtain_dep ⟨d, _, _, di, early⟩ := fillₛ oc_after_finite_l via [(sys.finite xp).2.1]
   refine ⟨d,di,?_⟩
   intro a b F G da bt act
   apply act.fixed zw

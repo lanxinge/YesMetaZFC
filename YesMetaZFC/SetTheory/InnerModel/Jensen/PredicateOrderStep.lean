@@ -23,12 +23,12 @@ theoremₛ ra_cut_schema_l (ρ : Env M 1) (x y : M.Domain) :
   rw [ra_cut_sat_l]
   rfl
 
-def Ra_order_step_d (A U R W T : M.Domain) : Prop :=
+defₛ Ra_order_step_d (A U R W T : M.Domain) : Prop :=
   ∃ D P V S Y Q, Rw_adjoin_d U R D P ∧ Rw_step_d D P V S ∧
     (∀ y, M.mem y Y ↔ Ra_value_d A D y) ∧ Rw_rel_d (Rw_fiber_cmp_d (Ra_cut_d A) D P) Y Q ∧
     M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V S Q) W T
 
-theoremₛ ra_order_step_exists_l (K : M.Models KP) (A U R : M.Domain) : ∃ W T, Ra_order_step_d A U R W T := by
+theoremₛ ra_order_step_exists_l (K : M.Models KP) (A U R) : ∃ W T, Ra_order_step_d A U R W T := by
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   obtain_dep ⟨D, P, ha⟩ := rw_adjoin_exists_l K U R
   obtain_dep ⟨V, S, hv⟩ := rw_step_exists_l K D P

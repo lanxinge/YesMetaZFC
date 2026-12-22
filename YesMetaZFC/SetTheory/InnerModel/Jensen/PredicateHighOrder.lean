@@ -24,10 +24,10 @@ theoremₛ ra_indexed_delta_l {n} (θ E X : Term n) : (ra_indexed_m θ E X).IsDe
   .existsMem _ (.existsMem _ (sc_index_delta_l ..))
 
 theoremₛ Ra_indexed_d.bound_l (Z : M.Models ZF) {E}
-    (next : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP Z)) θ κ) (small : Ra_indexed_d θ E X) :
-    M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) X κ := by
+    (next : M.IsHartogsNumber (kp_pair_l k) θ κ) (small : Ra_indexed_d θ E X) :
+    M.CardinalLessOrEqual (kp_pair_l k) X κ := by
   obtain_dep ⟨a, at', g, _, index⟩ := small
-  obtain_dep ⟨_, f⟩ := index.bound_l (ZF.modelsKP Z)
+  obtain_dep ⟨_, f⟩ := index.bound_l k
   balance [ZF.exists_compositionInjection] via [(next.2 a index.ordinal).mp at']
 
 section
@@ -46,7 +46,7 @@ theoremₛ Ra_collect_d.order_l {R}
     ⟨col.1, col.2.1, fun x hx => ((col.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x, xi⟩, xi⟩⟩
   have graph : Wc_graph_d X R g := by
     refine ⟨col.1.1, fun x i xi => ?_⟩
-    have xx := fn.input_mem_of_pairMember xi
+    chaseₛ as xx : M.mem x X
     exact ⟨xx, fun y hy _ => (col.2.1 y).mp hy, col.2.2.2 x xx i xi⟩
   have fn' := fn0_of_function_l (ZF.modelsKP W) fn
   obtain ⟨ab, gb⟩ := h.collapse_l W ob lev xb rb (wf_of_collapse_l W fn' graph)

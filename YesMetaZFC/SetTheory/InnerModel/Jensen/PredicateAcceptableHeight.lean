@@ -31,7 +31,7 @@ theoremₛ ja_section_l (fy : M.mem f Y) (fn : M.IsSetFunctionFromTo I f D E)
     ∃ g, M.mem g Y ∧ M.IsSetInjectionFromTo I g E D ∧
       ∀ y x, Rd_entry_d y x g → Rd_entry_d x y f := by
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => D⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
@@ -40,16 +40,16 @@ theoremₛ ja_section_l (fy : M.mem f Y) (fn : M.IsSetFunctionFromTo I f D E)
   have back y x (yx : Rd_entry_d y x g) := (sat x y).mp (read y x yx)
   exact ⟨g,gy,⟨fn0_function_l k h,fun u v x xu xv => fn.1.2 x u v (back u x xu) (back v x xv)⟩,back⟩
 
-theoremₛ ja_retract_l (ne : ∃ x, M.mem x E) (fy : M.mem f Y)
+theoremₛ ja_retract_l (ne : ∃ x, M.mem x E) (fy)
     (inj : M.IsSetInjectionFromTo I f E D) :
     ∃ g, M.mem g Y ∧ M.IsSetFunctionFromTo I g D E ∧ M.IsSetSurjectiveOnto I g D E ∧
       ∀ y x, Rd_entry_d y x f → Rd_entry_d x y g := by
   let φ : Delta0BinarySchema 2 := {
-    code := closedₛ ra_back_m (.bound 2) (.bound 3) (.bound 1) .newest
+    code := closedₛ set! (i x E f) ⟪⌜ra_back_m⌝ₚ(E, f, x, i)⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => f),fun _ => D⟩
+  let ρ := envₛ[E, f]
   have sat y x : φ.toBinarySchema.denote ρ y x ↔ Ra_back_d E f y x := readₛ ra_back_sat_l Z.1 ..
-  obtain_dep ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly dy ey φ ρ (Fin.cases ey (fun _ => fy)) (by
+  obtain_dep ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly dy ey φ ρ (by rowₛ) (by
     intro x _
     by_cases used : ∃ y, Rd_entry_d y x f
     · obtain_dep ⟨y,yx⟩ := used
@@ -85,10 +85,10 @@ theoremₛ ja_level_onto_iff_l (ky : M.mem κ Y) :
   obtain rfl := Z.1.eq_of_same_members θ δ (fun x => (ht x).trans (ord x).symm)
   constructor
   · rintro ⟨f,fy,fn,onto⟩
-    balance [ja_comp_inj_l] via [ja_section_l Z ob ly ky dy fy fn onto, ja_level_number_l Z hw oa lx lim ht ob ly xy]
+    balance [ja_comp_inj_l] via [(fillₛ ja_section_l via []), (fillₛ ja_level_number_l via [])]
   · rintro ⟨g,gy,inj⟩
     obtain_dep ⟨r,ry,res⟩ := ja_restrict_injection_l Z ob ly gy dy ky inj (fun x hx => ((ht x).mp hx).1)
-    balance via [ja_retract_l Z ob ly ky dy lim.2.1 ry res]
+    balance via [(fillₛ ja_retract_l via [lim.2.1])]
 
 theoremₛ ja_accept_height_iff_l : Ra_accept_height_d k θ X Y ↔ Ra_accept_step_d k X Y := by
   have ty : M.mem θ Y := by
@@ -97,10 +97,10 @@ theoremₛ ja_accept_height_iff_l : Ra_accept_height_d k θ X Y ↔ Ra_accept_st
   constructor
   · intro acc κ ky ok fresh
     rcases KP.ordinal_trichotomy_l k ok lim.1 with eq | lt | gt
-    · exact eq.symm ▸ ja_level_number_l Z hw oa lx lim ht ob ly xy
+    · exact eq.symm ▸ (fillₛ ja_level_number_l via [])
     · exact (ja_level_onto_iff_l Z hw oa lx lim ht ob ly xy ky).mp (acc κ lt fresh)
     · balance [ja_comp_inj_l] via
-      [ja_level_number_l Z hw oa lx lim ht ob ly xy, ja_inclusion_l Z ob ly ty ky (ok.transitive θ gt)]
+      [(fillₛ ja_level_number_l via []), ja_inclusion_l Z ob ly ty ky (ok.transitive θ gt)]
   · intro acc κ kt fresh
     have ky := ja_value_trans_l K ly θ ty κ kt
     exact (ja_level_onto_iff_l Z hw oa lx lim ht ob ly xy ky).mpr (acc κ ky (lim.1.mem kt) fresh)

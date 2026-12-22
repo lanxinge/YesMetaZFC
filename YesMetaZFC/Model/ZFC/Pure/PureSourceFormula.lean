@@ -20,10 +20,10 @@ noncomputable def Envs {bound free : SetContext} (env : Env 𝒩 bound free)
   (∀ entry : Variable bound .set, mem 𝒩 (env.boundVal entry) (w 𝒩) ∧ env.boundVal entry = other.boundVal entry) ∧
   (∀ entry : Variable free .set, mem 𝒩 (env.freeVal entry) (w 𝒩) ∧ env.freeVal entry = other.freeVal entry)
 
-noncomputable def Natural {bound free : SetContext} (term : SetTerm bound free) : Prop :=
+noncomputable defₛ Natural {bound free} (term : SetTerm bound free) : Prop :=
   ∀ env other, Envs h𝒩 env other → mem 𝒩 (term.eval env) (w 𝒩) ∧ term.eval env = term.eval other
 
-noncomputable def Stable {bound free : SetContext} (formula : SetFormula bound free) : Prop :=
+noncomputable defₛ Stable {bound free} (formula : SetFormula bound free) : Prop :=
   ∀ env other, Envs h𝒩 env other → (formula.satisfies env ↔ formula.satisfies other)
 
 variable {h𝒩} {bound free : SetContext}
@@ -196,7 +196,7 @@ theoremₛ unaryAgreement (template h) :
   · intro entry; cases entry
   · intro entry
     cases entry with
-    | here => exact ⟨hRow, rfl⟩
+    | here => balance via []
     | there entry => cases entry
 
 theoremₛ binaryTest {T} (C : CertificateCore T)

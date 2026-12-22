@@ -26,39 +26,37 @@ noncomputable def empty {σ : Signature.{u, v, w}} {free : SortContext σ} :
   fun _ => false
 
 /-- 只包含一个上下文位置的支持。 -/
-noncomputable def singleton {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable defₛ singleton {σ : Signature.{u, v, w}} {free : SortContext σ}
     {sort : σ.SortSymbol} (entry : Variable free sort) :
     FreeSupport σ free :=
   fun position => decide (position = entry.position)
 
 /-- 两个支持的并。 -/
-noncomputable def union {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable defₛ union {σ : Signature.{u, v, w}} {free : SortContext σ}
     (left right : FreeSupport σ free) : FreeSupport σ free :=
   fun position => left position || right position
 
 /-- 一个位置属于支持。 -/
-noncomputable def Contains {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable defₛ Contains {σ : Signature.{u, v, w}} {free : SortContext σ}
     (support : FreeSupport σ free) (position : Fin free.length) : Prop :=
   support position = true
 
 /-- 左支持包含于右支持。 -/
-noncomputable def Subset {σ : Signature.{u, v, w}} {free : SortContext σ}
-    (left right : FreeSupport σ free) : Prop :=
+noncomputable defₛ Subset ..
+    (left right) : Prop :=
   ∀ position, left.Contains position → right.Contains position
 
 /-- 两个支持不相交。 -/
-noncomputable def Disjoint {σ : Signature.{u, v, w}} {free : SortContext σ}
-    (left right : FreeSupport σ free) : Prop :=
+noncomputable defₛ Disjoint ..
+    (left right) : Prop :=
   ∀ position, left.Contains position → right.Contains position → False
 
-@[simp] theoremₛ contains_empty {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (position : Fin free.length) :
+@[simp] theoremₛ contains_empty .. (position) :
     ¬ (empty : FreeSupport σ free).Contains position := by
   exact Bool.false_ne_true
 
-@[simp] theoremₛ contains_singleton_self {σ : Signature.{u, v, w}}
-    {free : SortContext σ} {sort : σ.SortSymbol}
-    (entry : Variable free sort) :
+@[simp] theoremₛ contains_singleton_self ..
+    (entry) :
     (singleton entry).Contains entry.position := by
   exact decide_eq_true rfl
 

@@ -28,7 +28,7 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
       ∀ i j U V, M.SuccessorOf j i → Rd_entry_d i U F → Rd_entry_d j V F → Ra_micro_d A U V := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => A), fun _ => X⟩
+  let ρ := envₛ[X, A]
   have read F Y : ra_finite_op_s.denote ρ F Y ↔
       M.IsZeroSuccessorLimitStep I (fun y => y = X) (Ra_micro_d A) F Y := by
     simp only [schema_eval, ra_finite_op_s, Structure.IsZeroSuccessorLimitStep,
@@ -43,16 +43,16 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
     intro s hs
     obtain_dep ⟨Y, hy, uniq⟩ := total s hs
     exact ⟨Y, (read s Y).mpr hy, fun W hw => uniq W ((read s W).mp hw)⟩
-  obtain_dep ⟨F, hf⟩ := ZF.recursiveSequence_exists Z I ρ ra_finite_op_s op (hw.isOrdinal h)
+  obtain_dep ⟨F, hf⟩ := fillₛ ZF.recursiveSequence_exists via [op, hw.isOrdinal h]
   obtainₛ P, hp := ⟪ranₛ(F)⟫ via hf.1.2
   have fn : M.IsSetFunctionFromTo I F ω P := ⟨hf.1.2.1, hf.1.2.2, fun i hi => by
-    obtain ⟨x, hx⟩ := (hf.1.2.2 i).mp hi
+    obtainₛ x from (hf.1.2.2 i).mp hi
     exact ⟨x, (hp x).mpr ⟨i, hx⟩, hx⟩⟩
   refine ⟨P, F, fn, ?_, ?_⟩
   · intro e he
     obtain_dep ⟨e', he', heω⟩ := hw.1.1
     have ee := h.1.eq_of_same_members e' e (fun t => iff_of_false (he' t) (he t)); subst e'
-    obtain ⟨y, hy⟩ := (hf.1.2.2 e).mp heω
+    obtainₛ y from (hf.1.2.2 e).mp heω
     obtain_dep ⟨s, hs, hop⟩ := hf.2 e heω y hy
     have h0 : M.IsZeroLengthSequence I s := ⟨e, hf.1.restriction heω hs, he⟩
     rcases (read s y).mp hop with hz | ⟨v, hv, _⟩ | hl
@@ -62,11 +62,11 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
   · intro i j U V hij hi hj
     have hjω := fn.input_mem_of_pairMember hj
     obtain_dep ⟨s, hs, hop⟩ := hf.2 j hjω V hj
-    have prev : M.IsSuccessorLengthSequenceWithLast I s U := ⟨i, (hw.isOrdinal h).mem (fn.input_mem_of_pairMember hi),
+    have prev : M.IsSuccessorLengthSequenceWithLast I s U := ⟨i, (hw.isOrdinal h).mem (by chaseₛ),
       j, hij, hf.1.restriction hjω hs, (hs.2 i U).mpr ⟨hij.predecessor_mem, hi⟩⟩
     rcases (read s V).mp hop with hz | ⟨v, hv, hV⟩ | hl
     · exact (hz.1.not_successorLength h.1 prev).elim
-    · exact hv.last_eq h.1 prev ▸ hV
+    · balance [hv.last_eq, h.1]
     · exact (prev.not_limitLength h.1 hl).elim
 
 /-- 逐行追加有序对，有限限制图与其长度始终属于同一 rudimentary 闭包。 -/
@@ -87,14 +87,14 @@ private theoremₛ ra_finite_prefix_l (Z) {ω C P F x} (hw)
       iff_of_false (fun ⟨t, _, ht⟩ => empty t ht) (fun h => he i h.1)⟩
   · intro i hi ih j hj
     obtain_dep ⟨G, hGC, hg⟩ := ih.2
-    obtain_dep ⟨y, _, hiy⟩ := hf.2.2 i hi
-    obtain ⟨p, hp⟩ := I.total i y
+    chaseₛ [hf] at i as ⟨y, _, hiy⟩
+    obtainₛ p from I.total i y
     have hpC := hc .opair i y i ih.1 (range i y hiy) ih.1 p (rd_opair_value_l h.1 hp)
     obtain_dep ⟨H, hHC, hH⟩ := rd_insert_closed_l h hc hGC hpC
     refine ⟨rd_succ_closed_l h hc ih.1 hj, H, hHC, fun t ht => ?_, fun a b => ?_⟩
     · rcases (hH t).mp ht with hG | rfl
       · balance [hg.1]
-      · exact ⟨i, y, hp⟩
+      · balance via []
     · change Rd_entry_d a b H ↔ M.mem a j ∧ Rd_entry_d a b F
       have entry : Rd_entry_d a b G ↔ M.mem a i ∧ Rd_entry_d a b F := hg.2 a b
       rw [rd_entry_insert_l hH hp a b, entry]
@@ -116,7 +116,7 @@ theoremₛ rd_finite_seq_mem_l (Z) {ω C x n f} (hw)
   let I := kp_pair_l k
   obtain_dep ⟨F, hF, fn⟩ := Internal.senv_fill_exists_l I Z hf hx
   obtain_dep ⟨_, G, hG, res⟩ := ra_finite_prefix_l Z hw cl hx fn
-    (fun _ _ h => fn.output_mem_of_pairMember h) n hn
+    (fun _ _ h => by chaseₛ) n hn
   have eq : G = f := res.1.eq_of_pairMember_iff Z.1 hf.1.1 fun i y => by
     refine (res.2 i y).trans ⟨?_, ?_⟩
     · rintro ⟨hi, h⟩
@@ -124,7 +124,7 @@ theoremₛ rd_finite_seq_mem_l (Z) {ω C x n f} (hw)
       · exact h.2
       · exact (h.1 hi).elim
     · intro h
-      have hi := hf.input_mem_of_pairMember h
+      chaseₛ as hi : M.mem i n
       exact ⟨hi, (hF.2 i y).mpr ⟨hw.transitive k n hn i hi, .inl ⟨hi, h⟩⟩⟩
   exact eq ▸ hG
 
@@ -146,14 +146,14 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
   obtain_dep ⟨P, F, hf, zero, succ⟩ := ra_finite_run_l Z hw A X
   have inside i U (hi : Rd_entry_d i U F) : M.mem U Y ∧ M.TransitiveSet U := by
     apply hw.induction (fun b => ∀ V, Rd_entry_d b V F → M.mem V Y ∧ M.TransitiveSet V) ?_ ?_ ?_
-      i (hf.input_mem_of_pairMember hi) U hi
+      i (by chaseₛ) U hi
     · obtainₛ S, hs := ⟪b ∈ ω | ∀ V, rd_entry0_sat_l(b, V, F) → V ∈ Y ∧ Trans(V)⟫
       exact ⟨S, hs⟩
     · chaseₛ
     · intro b hb ih c hbc V hv
-      obtain_dep ⟨U, _, hu⟩ := hf.2.2 b hb
+      chaseₛ [hf] at b as ⟨U, _, hu⟩
       obtain ⟨hUY, htU⟩ := ih U hu
-      have step := succ b c U V hbc hu hv
+      haveₛ step := succ .. hbc hu hv
       exact ⟨ra_micro_closed_l h spec.1 hUY htU step, ra_micro_trans_l h htU step⟩
   letₛ W := ⟪⋃(ranₛ(F) as R)⟫
   have union t : M.mem t W ↔ ∃ i U, Rd_entry_d i U F ∧ M.mem t U :=
@@ -172,8 +172,8 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
     · exact ⟨i, U, hi, fun _ h => h, inc j i V U hji hj hi⟩
   have advance {i U : M.Domain} (hi : Rd_entry_d i U F) :
       ∃ j V S, Rd_entry_d j V F ∧ M.SuccessorOf S U ∧ Ra_step_d A S V := by
-    obtain_dep ⟨j, hj, hjω⟩ := hw.1.2 i (hf.input_mem_of_pairMember hi)
-    obtain_dep ⟨V, _, hV⟩ := hf.2.2 j hjω
+    obtain_dep ⟨j, hj, hjω⟩ := hw.1.2 i (by chaseₛ)
+    chaseₛ [hf] at j as ⟨V, _, hV⟩
     balance via [(ra_micro_iff_l h).mp (succ i j U V hj hi hV)]
   have closed : Ra_closed_d A W := by
     constructor

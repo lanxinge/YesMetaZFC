@@ -111,8 +111,8 @@ theoremₛ mappingCollection_spec (output source target product power hProduct)
       (mapping_subset_product function source target product hProduct hMapping)
   constructor
   · intro hOutput function
-    exact (hOutput function).trans ⟨fun h => ⟨hBound function h, h⟩, And.right⟩
+    balance via []
   · intro hOutput function
-    exact (hOutput function).trans ⟨And.right, fun h => ⟨hBound function h, h⟩⟩
+    balance via []
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureMappingSpecifications

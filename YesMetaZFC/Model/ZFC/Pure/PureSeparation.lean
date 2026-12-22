@@ -29,14 +29,14 @@ theoremₛ entryAt_position {context : SortContext ℒ} (entry : Variable contex
       | here => rfl
       | there previous => exact congrArg Variable.there (ih previous)
 
-noncomputable def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
+noncomputable defₛ parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
     (args : Values ℳ.Carrier context) (default : Carrier ℳ) :
     _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) context.length where
   bound entry := (templateEnv args).freeVal (entryAt entry)
   free := fun _ => default
 
-theoremₛ parameter_lookup {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
-    (args : Values ℳ.Carrier context) (default : Carrier ℳ) (entry) :
+theoremₛ parameter_lookup ..
+    (args default entry) :
     (parameterEnv args default).bound entry.position = (templateEnv args).freeVal entry := by
   simp only [parameterEnv, entryAt_position]
 
@@ -50,13 +50,13 @@ theoremₛ parameter_cons ..
     refine Fin.cases ?_ (fun previous => ?_) entry <;> rfl
   · rfl
 
-noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
+noncomputable defₛ schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
     Project.UnarySchema parameters.length where
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: parameters)
     (d := parameters.length + 1) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
 theoremₛ schema_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
+    {parameters : SortContext ℒ} (body)
     (args : Values ℳ.Carrier parameters) (element default) :
     (schema body).denote (parameterEnv args default) element ↔
       body.satisfies (templateEnv (.cons element args)) := by

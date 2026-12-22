@@ -44,10 +44,10 @@ theoremₛ measure_probe_l {m E E'} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
   obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hn
   obtain_dep ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev src.index
     (tr κ src.index n nk) px (fn.input_mem_of_pairMember ee)
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
-  obtain_dep ⟨H', hy, hh⟩ := fn.2.2 H hx
-  obtain_dep ⟨J', _, jj⟩ := fn.2.2 J jx
-  obtain_dep ⟨B', _, bb⟩ := fn.2.2 B bx
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
+  chaseₛ [fn] at H as ⟨H', hy, hh⟩
+  chaseₛ [fn] at J as ⟨J', _, jj⟩
+  chaseₛ [fn] at B as ⟨B', _, bb⟩
   have sp := (h.tuple_space_l z oj so sj hw hn space pp s).mpr (fn0_function_l k seeds.1)
   have row := h.last_table_l z oj so sj nk pp ee hh jj bb tab
   obtain_dep ⟨D, dh, db, fiber, mark⟩ := row.2 s sp
@@ -59,7 +59,7 @@ theoremₛ measure_probe_l {m E E'} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
     have add := ra_fs_append_of_l k (fn0_function_l k seeds.1).1.1 app.1.1 app.2
     exact (fiber a ab).mpr ⟨t, test a ha t add, add⟩)
   have sb := mark.mpr ((h.cut_image_l z oj so sj hh jj cut).2 D dh dw)
-  exact (tab.measure_l Z hw src sample hn succ space bx (fn.input_mem_of_pairMember ee) (tr H hx) cut).mpr
+  exact (tab.measure_l Z hw src sample hn succ space bx (by chaseₛ) (tr H hx) cut).mpr
     ((h.measure_seed_l Z hw sample zero hn sj.1 oj bb seeds).mp sb)
 
 /-- 任一固定有界式若通过种子检验，在原层就有一个统一的测度一见证。 -/
@@ -77,9 +77,9 @@ theoremₛ measure_test_l .. (hm) {r} (φ : Delta0UnarySchema r)
   have g := (h.elementary_l z).arrows o j f c X C R d Y D S oj so.2.2.1 sj.2.2.1 sm.2 tm.2
   have fn := g.inject.1
   obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hm
-  obtain_dep ⟨E, ex, sep⟩ := ja_separation_l z ob lev px φ ρ (fun i => fn.input_mem_of_pairMember (params i))
-  obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
-  obtain_dep ⟨E', _, ee⟩ := fn.2.2 E ex
+  obtain_dep ⟨E, ex, sep⟩ := ja_separation_l z ob lev px φ ρ (fun i => by chaseₛ)
+  chaseₛ [fn] at P as ⟨P', _, pp⟩
+  chaseₛ [fn] at E as ⟨E', _, ee⟩
   have sp := h.tuple_space_l z oj so sj hw hm space pp
   have sep' := (delta_separates_l I ((g.s0_l I).base_l I k sm.2 tm.2 tx ty) φ ρ η params ee pp).mp sep
   have take t (ft : Fn0_d m b t) (test : Fn0_d m b t → φ.toUnarySchema.denote η t) :=

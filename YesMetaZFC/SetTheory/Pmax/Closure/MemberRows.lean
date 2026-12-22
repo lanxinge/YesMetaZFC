@@ -20,7 +20,7 @@ theoremₛ cl_member_row_l {X κ U R G c P C T A}
       ∀ x, M.mem x D ↔ ∃ f, M.mem f G ∧ Fn0_d κ A f ∧ Rd_entry_d f x P := by
   obtain_dep ⟨z,zA⟩ := ne
   obtain_dep ⟨g,gX,gf,constant⟩ := cl_constant_cover_l Z cover kX aX
-  obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
+  chaseₛ [model.map.projection] at g as ⟨b,_,gb⟩
   obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset A X := by
     obtain_dep ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [A] (by simpa using aX)
@@ -33,10 +33,10 @@ theoremₛ cl_member_row_l {X κ U R G c P C T A}
     · rintro ⟨f,fG,ff,fx⟩
       have rel : Rp_rel_d I X U R f g := by
         refine ⟨κ,base.top,fun i ik => ?_⟩
-        obtain_dep ⟨v,vA,iv⟩ := ff.2.1 i ik
+        chaseₛ [ff] at i as ⟨v,vA,iv⟩
         have vX := sub v vA
         exact_pack ⟨v,vX,A,aX,iv,(constant i A).mpr ⟨ik,rfl⟩,(cl_mem_graph_l K Rmem).mpr ⟨vX,aX,vA⟩⟩
-      exact (below x).mpr ⟨model.map.projection.output_mem_of_pairMember fx,(model.relation f g x b fx gb).mpr rel⟩
+      exact (below x).mpr ⟨by chaseₛ [model.map.projection] ,(model.relation f g x b fx gb).mpr rel⟩
   refine_pack ⟨g,b,D,gb,constant,below,⟨fun x xD => ((below x).mp xD).1,?_⟩,read⟩
   intro x xD y yC yx
   obtain_dep ⟨f,fG,ff,fx⟩ := (read x).mp xD

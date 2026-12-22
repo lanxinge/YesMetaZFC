@@ -83,7 +83,7 @@ theoremₛ row_agrees {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w �
   change (_ ∧ _) ↔ (_ ∧ _)
   apply and_congr (step_agrees h𝒩 _ hValue trace)
   rw [NaturalRosserSemantics.unary_satisfies, NaturalRosserSemantics.unary_satisfies]
-  exact currentRow h𝒩 value hValue
+  balance [currentRow]
 
 /-- 结论码也可非标准；为内部证明构造的可分离性质提供最终阶段对应。 -/
 theoremₛ codeProof_agreement {code conclusion : 𝒩.Carrier .set}

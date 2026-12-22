@@ -44,15 +44,15 @@ noncomputable def tg_saved_code0_m : Formula 1 59 :=
     (fun i => .bound (i.castAdd 5))
 
 theoremₛ tg_saved_code0_closed_l : tg_saved_code0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_saved_code0_m]
+  closedₛ [tg_saved_code0_m]
 
-noncomputable def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
+noncomputable defₛ Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
   Formula.satisfies (⟨Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i), fun _ => q⟩ : Env M 59) tg_saved_code0_m
 
-noncomputable def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term d) : Formula 1 d :=
+noncomputable defₛ tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term d) : Formula 1 d :=
   tg_saved_code0_m.bind (Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i))
 
-@[simp] theoremₛ tg_saved_code_closed_l {d} (Y R ω V q : Term d) (v : Fin 54 → Term d)
+@[simp] theoremₛ tg_saved_code_closed_l {d} (Y R ω V q v)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hV : V.freeSupport = []) (hq : q.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_saved_code_m Y R ω V q v).FreeClosed := by
@@ -61,7 +61,7 @@ noncomputable def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term
   refine Fin.addCases (m := 54) (n := 5) (fun j => ?_) (fun j => ?_) i
   · simpa only [Fin.addCases_left] using hv j
   · simp only [Fin.addCases_right]
-    exact Fin.cases hY (Fin.cases hR (Fin.cases hw (Fin.cases hV (Fin.cases hq (fun k => Fin.elim0 k))))) j
+    revert j; rowₛ
 
 theoremₛ tg_saved_code_sat_l .. (ρ : Env M d) (Y R ω V q v) :
     Formula.satisfies ρ (tg_saved_code_m Y R ω V q v) ↔
@@ -71,8 +71,7 @@ theoremₛ tg_saved_code_sat_l .. (ρ : Env M d) (Y R ω V q v) :
   funext i
   exact Fin.addCases (m := 54) (n := 5) (fun j => by
     simp only [Definitional.Env.substitute, Fin.addCases_left]
-    rfl)
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
+    rfl) (by rowₛ) i
 
 theoremₛ tg_saved_code_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {Y R ω V q} {v} :

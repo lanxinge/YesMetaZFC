@@ -28,10 +28,10 @@ noncomputable abbrev otherTagRule (T : SetTheory) : ObjectLocalDecision.Rule T w
   arity := 2
   head := raw (.succ (.var 0)) (.var 1)
   queries := []
-noncomputable def rules {T : SetTheory} (projection test : ObjectCheckedTrace.LocalTest T) : List (ObjectLocalDecision.Rule T) :=
+noncomputable defₛ rules {T} (projection test : ObjectCheckedTrace.LocalTest T) : List (ObjectLocalDecision.Rule T) :=
   [zeroRule test, zeroTagRule projection test, otherTagRule T]
 
-theoremₛ checked_iff {T} (projection test : ObjectCheckedTrace.LocalTest T)
+theoremₛ checked_iff .. (projection test)
     (hProjection : ∀ input output, projection.checked (nodeValue 2 [input, 0, output]) = true ↔ field input 0 = output)
     (root : Nat) : ObjectLocalDecision.checked (rules projection test) root = true ↔
       ObjectProofTree.rowCheck test.checked root = true := by
@@ -75,11 +75,11 @@ theoremₛ checked_iff {T} (projection test : ObjectCheckedTrace.LocalTest T)
         · rfl
         · exact nofun
 
-noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable defₛ localTest .. (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (test : ObjectCheckedTrace.LocalTest T) : ObjectCheckedTrace.LocalTest T :=
+    (test) : ObjectCheckedTrace.LocalTest T :=
   ObjectLocalDecision.localTest C hSuccessor (rules (ObjectProjection.localTest C S hPower hInfinity) test)
 
 theoremₛ localTest_checked .. (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
@@ -130,14 +130,14 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
     ObjectProofRow.localTest_checked C S hSuccessor hPower hInfinity test
   let checkProof (code : Nat) (formula : SetSentence) :=
     ObjectProofTree.checked test.checked code (treeValue (SyntaxEncode.formula formula))
-  have hCheckSound {code : Nat} {formula : SetSentence} (h : checkProof code formula = true) : Derives Thilbert [] formula := by
+  have hCheckSound {code : Nat} {formula : SetSentence} (h : checkProof code formula = true) : ⊢ₘ[Thilbert] formula := by
     obtain_dep ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (ObjectProofTree.root_iff _ _ _).mp h
     have hFree : field code 0 = 0 := by simpa only [hCode, ObjectProofTree.payload_free] using hZero
     have hValue : field code 1 = treeValue (SyntaxEncode.formula formula) := by
       simpa only [hCode, ObjectProofTree.payload_formula] using hFormula.symm
     apply (ProofTreeCode.nodeChecked_sound decoder code (node_mono _ _ hSound code hNode)).use
     simp [ProofTreeCode.readHeader, hFree, hValue, FirstOrder.Context.discharge]
-  have hCheckComplete {formula : SetSentence} (h : Derives Thilbert [] formula) : ∃ code, checkProof code formula = true := by
+  have hCheckComplete {formula : SetSentence} (h : ⊢ₘ[Thilbert] formula) : ∃ code, checkProof code formula = true := by
     obtain ⟨certificate, hCertificate⟩ := ClosedProofCertificate.check_complete axioms h
     have hConclusion := (ClosedProofCertificate.check_eq_true_iff certificate formula).mp hCertificate
     refine ⟨ProofTreeCode.encode codec certificate.proof, ?_⟩
@@ -145,7 +145,7 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
     exact ObjectProofTree.checked_of_node test.checked _ _
       (ProofTreeCode.encode_free codec certificate.proof) (ProofTreeCode.encode_formula codec certificate.proof)
       (ProofTreeCode.nodeChecked_encode_with codec test.checked hAccept certificate.proof)
-  have hQuote (code : Nat) (formula : SetSentence) : Derives Traw []
+  have hQuote (code : Nat) (formula : SetSentence) : ⊢ₘ[Traw]
       (IntrinsicQuotation.node 1 [numₘ(code), numₘ(treeValue (SyntaxEncode.formula formula))] ≐ₘ
         IntrinsicQuotation.node 1 [numₘ(code), IntrinsicQuotation.quote formula]) :=
     node_congr 1 (.cons (.eq_refl _)

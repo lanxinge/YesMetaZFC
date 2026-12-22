@@ -46,10 +46,10 @@ variable {A : Sem_algebra.{u, v, w, x, y} σ}
   (ℳ : Sem_model 𝒱) (I : Sem_map A ℳ.algebra)
 
 /-- 沿给定语法解释检查标准理论公理；不量化尚未给出语义的非标准证明码。 -/
-noncomputable def models (T : Theory σ) : Prop := ∀ φ, T φ → 𝒱.valid (I.fm (A.fm φ))
+noncomputable defₛ models (T : Theory σ) : Prop := ∀ φ, T φ → 𝒱.valid (I.fm (A.fm φ))
 
 /-- 标准像上的模型性由完整公式解释交换决定，不需要所有内部码的反射。 -/
-theoremₛ models_iff (T : Theory σ) : I.models ℳ T ↔ ℳ.models T := by
+theoremₛ models_iff (T) : I.models ℳ T ↔ ℳ.models T := by
   unfold models Sem_model.models Sem_model.holds
   simp only [I.fm_eval]
 
@@ -86,7 +86,7 @@ end Proof_view
 namespace Ast
 
 /-- 默认代码是带结论的实际 Hilbert 证明树，不引入另一套验证器。 -/
-noncomputable def proofs (T : Theory σ) :
+noncomputable defₛ proofs (T : Theory σ) :
     Proof_view.{u, v, w, max u v w, max u v w, max u v w} (algebra σ) T where
   Code f := Σ φ : OpenFormula σ f, HilbertDerivation T f φ
   checks p φ := p.1 = φ
@@ -94,7 +94,7 @@ noncomputable def proofs (T : Theory σ) :
   quote_checks _ := (fm_eq _).symm
 
 /-- 只有默认 AST 证明树实例具有这个已证明的反向读取定理。 -/
-theoremₛ has_proof_iff (T : Theory σ) {f} (φ : OpenFormula σ f) :
+theoremₛ has_proof_iff (T) {f} (φ : OpenFormula σ f) :
     (proofs T).has_proof ((algebra σ).fm φ) ↔ Provable T φ := by
   constructor
   · rintro ⟨⟨ψ, d⟩, h⟩

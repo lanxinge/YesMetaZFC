@@ -19,11 +19,11 @@ variable (hd : M.IsHartogsNumber I δ μ) (h : Dj_lift_d k ω μ δ κ τ η B j
 local_alias "r" => (⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩ : D.Domain)
 local_alias "d" => (⟨δ, dj_core_ordinal_l Z δ hd.1⟩ : D.Domain)
 
-def Dj_missing_d (k : M.Models KP) (ω κ Q A : M.Domain) : Prop :=
+defₛ Dj_missing_d (k : M.Models KP) (ω κ Q A : M.Domain) : Prop :=
   ∃ R, Dj_core_d k ω R ∧ (M.MemberSubset R κ ∨ M.MemberSubset R Q) ∧ ¬ M.mem R A
 
-def Dj_prior_d (k : M.Models KP) (ω v A : M.Domain) : Prop :=
-  ∀ a, M.mem a v → ∀ Q, M.IsCartesianProduct (kp_pair_l k) Q a a → Dj_agree_d k ω a Q A
+defₛ Dj_prior_d (k) (ω v A : M.Domain) : Prop :=
+  ∀ a, M.mem a v → ∀ Q, M.IsCartesianProduct I Q a a → Dj_agree_d k ω a Q A
 
 namespace Dj_lift_d
 variable (no : ¬ Im_measurable_d Z) (wm : M.mem ω μ) (om : M.IsCardinal I μ)
@@ -42,7 +42,7 @@ theoremₛ limit_case_l (wk : M.mem ω κ)
   have ok := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := r)).mpr h.limit.1
   have card := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := d) (hd.isCardinal Z I)
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x δ) eq) (hd.1.transitive κ h.upper ω wk)
   exact ⟨(dj_core_gch_l C hw no).limit_l J W wo card wd gap,
     ZF.strong_limit_of_powers_l J W ok fun _ ak =>
@@ -72,13 +72,13 @@ theoremₛ predecessor_l {v} (vk : D.mem v r) (cv : D.IsCardinal J v)
     have vd := (next.2 v cv.1).mpr (ZF.exists_inclusionInjection W J (fun _ p => p))
     exact ZF.cardinal_not_le_member_l J W cv qv ((nq.2 v cv.1).mp vd)
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wv' : D.mem w v := Eq.mpr (congrArg (fun x => M.mem x v.val) eq) wv
   have inf : D.IsInfiniteCardinal J w v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive w wv')⟩
   obtainₛ P, pow := ⟪𝒫(v)⟫ via W
   obtain_dep ⟨_, bij⟩ := dj_core_gch_l C hw no w v P d wo inf pow next
   obtain_dep ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
-  have big := KP.kp_injection_image_l l k Subtype.val im.inj im.full inv.1
+  haveₛ big := KP.kp_injection_image_l via [k, im.inj, im.full, inv.1]
   apply Classical.byContradiction
   intro none
   have sub : M.MemberSubset P.val B := by

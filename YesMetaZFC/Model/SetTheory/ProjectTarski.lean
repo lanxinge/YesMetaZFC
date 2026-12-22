@@ -22,7 +22,7 @@ private theoremₛ pc_subset_l (V : M.Domain → N.Domain → Prop)
     exact t'b ((mem zt yb).mp (h z ((mem zt xa).mpr t'a)))
   · intro h z zx
     obtain ⟨t, zt⟩ := total z
-    exact (mem zt yb).mpr (h t ((mem zt xa).mp zx))
+    balance [mem]
 
 private theoremₛ pc_term_l (V) {n} (p : Term n) (pc : p.freeSupport = [])
     (ρ : Env M n) (τ : Env N n) (par : ∀ i, V (ρ.bound i) (τ.bound i)) : V (p.eval ρ) (p.eval τ) := by
@@ -47,7 +47,7 @@ theoremₛ pc_tarski_l (V total mem)
       simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff]
       rfl
     obtain_dep ⟨z, t, zt, ht⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) (h.imp fun t => (read t).mpr)
-    exact ⟨z, t, zt, (read t).mp ht⟩) xa yb
+    balance via []) xa yb
   have term := @pc_term_l M N V
   induction φ with
   | falsum => rfl
@@ -116,7 +116,7 @@ theoremₛ pc_tarski_delta_l (V total mem)
       rfl
     obtain_dep ⟨z, t, zt, ht⟩ := witness (ψ := ψ) (.conj (.mem ..) (.neg (.mem ..))) ⟨⟨rfl, rfl⟩, rfl, rfl⟩
       σ ξ (Fin.cases xa (fun _ => yb)) (h.imp fun t => (read t).mpr)
-    exact ⟨z, t, zt, (read t).mp ht⟩) xa yb
+    balance via []) xa yb
   have term := @pc_term_l M N V
   induction hp with
   | falsum => rfl

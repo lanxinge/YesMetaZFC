@@ -27,7 +27,7 @@ theoremₛ sformula_finite_rank_l {ω V a n F k} (hw : M.IsOmega ω)
   have fn : M.IsSetFunctionFromTo I F n V := ⟨hF.2.1.2.1,hF.2.1.2.2,fun i hi => by
     obtain ⟨c,ic⟩ := (hF.2.1.2.2 i).mp hi
     exact ⟨c,by balance [sub, sfm_node_mem_l, ow.transitive, hF.1, hF.2.2] ,ic⟩⟩
-  obtain_dep ⟨_,_,_,fV⟩ := ZF.v_finite_function_of_mem_l z hw lim rank (num hF.1) hF.1 fn
+  obtain_dep ⟨_,_,_,fV⟩ := fillₛ ZF.v_finite_function_of_mem_l via [num hF.1, hF.1]
   balance [ZF.v_kpair_mem_l z lim, num, ow.transitive, hF.1]
 
 end YesMetaZFC.SetTheory.Internal

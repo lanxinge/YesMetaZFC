@@ -37,15 +37,14 @@ theoremₛ Rnm_witnesses_d.internal_l (oa : M.IsOrdinal α) (lx : Ja_value_d A �
     Rw_hull_d k ω c X H := by
   refine ⟨hx,wh,ch,?_⟩
   rintro u uh a n F r ha i iw s sh ⟨y,yx,yes⟩
-  have ah := rd_sformula_mem_l Z hw ch wh ha.1
+  haveₛ ah := rd_sformula_mem_l via [ha.1]
   let η : Env N₀ 4 := ⟨fun j => [⟨u,hx _ uh⟩,⟨a,hx _ ah⟩,⟨i,hx _ (wh _ iw)⟩,⟨s,hx _ sh⟩].get j,
     fun _ => ⟨y,yx⟩⟩
-  have args : ∀ j, M.mem (η.bound j).val H :=
-    Fin.cases uh (Fin.cases ah (Fin.cases (wh i iw) (Fin.cases sh (fun j => j.elim0))))
+  have args : ∀ j, M.mem (η.bound j).val H := by rowₛ
   have read (z : N₀.Domain) : Formula.satisfies (η.push z) pr_swt_m ↔ Ssk_wit_d I ω c X u a i s z.val :=
     pr_swt_read_l Z hw oa lx hs cl (η.push z) ha iw
   obtain ⟨z,zh,hz⟩ := h pr_swt_sigma1_l pr_swt_closed_l η args ⟨⟨y,yx⟩,(read _).mpr yes⟩
-  exact ⟨z.val,zh,(read z).mp hz⟩
+  balance via []
 
 theoremₛ Rw_hull_d.witnesses_l (tr : M.TransitiveSet X) (h : Rw_hull_d k ω c X H) :
     Rnm_witnesses_d k X R H hs.1.2.1 := by
@@ -53,12 +52,12 @@ theoremₛ Rw_hull_d.witnesses_l (tr : M.TransitiveSet X) (h : Rw_hull_d k ω c 
   obtain_dep ⟨u,_,uw⟩ := hw.1.1
   have uh := h.2.1 u uw
   obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_query_l Z hw hs tr h.1 uh pr cf η inside
-  have sh := rd_finite_seq_mem_l Z hw h.2.2.1 uh mw fn
+  haveₛ sh := rd_finite_seq_mem_l via [h.2.2.1]
   obtain ⟨y,hY⟩ := ex
   obtain_dep ⟨z,zh,hz⟩ := h.2.2.2 u uh a n F r ha i iw s sh ⟨y.val,y.property,(read y).mpr hY⟩
   exact ⟨⟨z,h.1 _ zh⟩,zh,(read _).mp hz⟩
 
-theoremₛ Rw_hull_d.pair_l (tr : M.TransitiveSet X) (h : Rw_hull_d k ω c X H)
+theoremₛ Rw_hull_d.pair_l (tr) (h : Rw_hull_d k ω c X H)
     (wh : M.mem w H) (tag : KPair_d M w x y) : M.mem x H ∧ M.mem y H :=
   Rnm_witnesses_d.pair_l Z hs tr h.1 (h.witnesses_l Z hw hs tr) wh tag
 

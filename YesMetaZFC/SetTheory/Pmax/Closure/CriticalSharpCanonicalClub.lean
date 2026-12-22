@@ -51,17 +51,17 @@ theoremₛ Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ 
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   have oκ := normal.1.1.1.1
-  have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
+  have oγ := normal.1.1.2 θ (by chaseₛ) γ θγ
   have standard := (std_omega_acc_iff_l K hw).mp (wf.apply ω)
   obtain_dep ⟨hU,s,f,g,native,diag,fr,gr,_,os,seed,_,of,og,G,gt,grange,gm⟩ :=
-    cl_ns_raw_functions_l CM hw hΩ reg wΩ club oγ πb ns pos order gen
+    (fillₛ cl_ns_raw_functions_l via [])
   have pair : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f := by
     obtain_dep ⟨V,Vread,pair⟩ := win ℓ ℓκ ll
     obtain_dep ⟨b,P,h,θb,pr,hb,hm⟩ := pair θ θℓ γ θγ
     exact_pack ⟨X,c,R,e,H,V,b,P,h,src,θb,Vread,pr,hb,hm,
       cl_ns_em_window_l CM hU hw reg wΩ oκ Ωκ jb normal (fun i a hi => small i hi a) Cread diag fr win src smallB standard
         sum ℓκ θℓ succ ⟨os,seed⟩ ns pos order gen⟩
-  obtain_dep ⟨_,ft,frange,fm⟩ := cl_ns_em_cut_l CM hU standard ℓκ pair
+  obtain_dep ⟨_,ft,frange,fm⟩ := fillₛ cl_ns_em_cut_l via []
   have eq := cl_cut_eq_l (ZFC.models_zf_l native).1 wf of.transitive og.transitive frange grange ft
     (fun x hx => (gt x hx).imp fun _ h => h.2) fm gm
   obtain_dep ⟨A,hA,agree⟩ := (cl_ns_rep_eq_l CM hU f g).mpr eq
@@ -81,9 +81,9 @@ private theoremₛ Cl_e1_input_d.countable_club_l ..
     obtain_dep ⟨RQ,order,porder,_⟩ := id_quotient_order_l K Q
     have dq := (pos D).mpr ⟨fun i hi => ((df i).mp hi).1,dj⟩
     obtain_dep ⟨U,gen,du⟩ := internal_generic_l porder u onto dq (fun eq => KP.mem_irrefl_d K Q (eq ▸ dq))
-    obtain_dep ⟨hU,A,au,agree⟩ := Cl_e1_input_d.generic_agree_l CM in₀ wf ns pos order gen
+    obtain_dep ⟨hU,A,au,agree⟩ := fillₛ Cl_e1_input_d.generic_agree_l via []
     obtain_dep ⟨D',du',dD,dA⟩ := hU.directed D A du au
-    obtain_dep ⟨i,hi⟩ := hU.proper D' du'
+    obtainₛ i from hU.proper D' du'
     exact (((df i).mp (dD i hi)).2 (agree i (dA i hi))).elim
 
 /-- 可数反射只用于取得假定差集之上的泛型。回到原地面时保持原 π、原俱乐部和两个原函数。 -/
@@ -103,7 +103,7 @@ theoremₛ Cl_e1_input_d.club_l ..
   have tr := submodel_formula_l F elem CM.1 ext (n := 16)
   have in₁ := (cl_e1_input_sat_l ZN ξ ..).mp ((tr φ fc ξ).mpr ((cl_e1_input_sat_l Z ζ ..).mpr in₀))
   have wfN : WellFounded N.mem := InvImage.wf (fun x : N.Domain => x.val) wf
-  have got := Cl_e1_input_d.countable_club_l CN in₁ wfN u onto
+  haveₛ got := Cl_e1_input_d.countable_club_l via [in₁]
   let ψ := cl_e1_club_m (.bound (1 : Fin 16)) (.bound 14) (.bound 13) (.bound 15)
   exact (cl_e1_club_sat_l Z ζ ..).mp ((tr ψ (cl_e1_club_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ξ).mp
     ((cl_e1_club_sat_l ZN ξ ..).mpr got))
@@ -121,11 +121,11 @@ theoremₛ cl_real_canonical_club_l {ω Ω x B S κ} (wf) (hw : M.IsOmega ω)
       ∀ a, M.mem a K₀ → ∃ Y, Ja_value_d S a Y ∧ (∀ y, M.mem y a ↔ M.mem y Y ∧ M.IsOrdinal y) ∧
         ∃ ny : Nonempty {y // M.mem y Y}, (rt_model_l Y ny).Models ZFC := by
   obtain_dep ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,sum,ll,θℓ,_,ℓη,_,_,win,small,_,⟨C,club,Cread⟩,levels⟩ :=
-    cl_real_next_l CM hw (wf.apply ω) hΩ real single tc meas
+    (fillₛ cl_real_next_l via [wf.apply ω])
   obtain_dep ⟨c,R,e,H,_,src,_,size,win⟩ := win
   have data : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π :=
-    ⟨hw,hΩ.1,hΩ.2,cl_omega_below_hartogs_l K hw hΩ,jb.1.1.input_mem_of_pairMember ΩΩ,src,size,win,jb,normal,
-      (fun i hi a => small i a hi),club,Cread,sum,ll,jb.1.1.input_mem_of_pairMember ℓη,θℓ,succ,θγ,πb⟩
+    ⟨hw,hΩ.1,hΩ.2,cl_omega_below_hartogs_l K hw hΩ,by chaseₛ,src,size,win,jb,normal,
+      (fun i hi a => small i a hi),club,Cread,sum,ll,by chaseₛ,θℓ,succ,θγ,πb⟩
   exact_pack ⟨Δ,K₀,j,θ,γ,π,C,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,club,Cread,
     Cl_e1_input_d.club_l CM data wf,levels⟩
 

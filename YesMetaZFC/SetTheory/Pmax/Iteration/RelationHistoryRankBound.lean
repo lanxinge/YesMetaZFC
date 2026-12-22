@@ -22,7 +22,7 @@ private theoremₛ archive_arrow_rank_l {S ω L C α Q G r p ν V}
   have d₀ := (rd_entry_transitive_l tr qV jd).2
   obtain_dep ⟨xV,rV⟩ := src.1.mem_l M tr c₀
   obtain_dep ⟨yV,tV⟩ := dst.1.mem_l M tr d₀
-  obtain_dep ⟨jV,kV,fV,uV⟩ := test.rank_l Z hw lim rank wV cV xV yV
+  obtain_dep ⟨jV,kV,fV,uV⟩ := fillₛ test.rank_l via []
   apply rt_tuple_rank_l Z lim rank (v := fun k => [i,j,c,X,R,d,Y,T,f,J,K,F,U].get k) ?_ tuple
   refine Fin.cases (tr α aV i iα) (Fin.cases (tr α aV j jα) (Fin.cases c₀ (Fin.cases xV (Fin.cases rV ?_))))
   refine Fin.cases d₀ (Fin.cases yV (Fin.cases tV (Fin.cases ((rd_entry_transitive_l tr gV rf).2) ?_)))
@@ -76,11 +76,11 @@ theoremₛ il_history0_rank_l {ω L C P α T Q G z c X R κ J H ν μ V U₀}
     obtain_dep ⟨r,rp⟩ := (rB p).mp hp
     have rt := (ah.1.bound_l rp).1
     exact archive_arrow_rank_l Z hw lim rank wV cV aV qV gV (ah.2.2 r rt p hp rp)
-  have low := ZF.v_mono_l I Z rank rank' (lim'.1.transitive.memberSubset νμ)
-  have vU := ZF.v_mem_l I Z rank rank' νμ
+  haveₛ low := ZF.v_mono_l via [Z, lim'.1.transitive.memberSubset νμ]
+  haveₛ vU := ZF.v_mem_l via [Z]
   have dU := v_subset_mem_l I rank' (low α aV) sh.1
-  have wU := v_subset_mem_l I rank' vU wSub
-  have uU := v_subset_mem_l I rank' vU uSub
+  haveₛ wU := v_subset_mem_l via [wSub]
+  haveₛ uU := v_subset_mem_l via [uSub]
   exact_pack ⟨D,W,A,U,B,check U₀ (v_transitive_l I rank') (low Q qV) (low G gV) (low H hV)
     (fun p hp => low p (wSub p hp)) (fun p hp => low p (uSub p hp)),dU,wU,
     il_fn0_rank_l Z lim' rank' dU wU sh.2.2.1,uU,il_fn0_rank_l Z lim' rank' (low T tV) uU ah.1⟩

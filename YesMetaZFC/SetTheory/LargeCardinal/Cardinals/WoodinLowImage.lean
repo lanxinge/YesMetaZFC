@@ -21,10 +21,10 @@ theoremₛ Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d 
   have ht := v_transitive_l I rank
   have hk := strong.above κ hκL
   obtainₛ P, power := ⟪𝒫(κ)⟫
-  obtain_dep ⟨U,measure,maximal,nonprincipal⟩ := ed_critical_measure_l I hZF hω strong.embedding ht
-    strong.transitive strong.critical hk power (v_power_mem_l I rank limit strong.critical.source power)
+  obtain_dep ⟨U,measure,maximal,nonprincipal⟩ := fillₛ ed_critical_measure_l via
+    [strong.embedding, strong.transitive, strong.critical, v_power_mem_l I rank limit strong.critical.source power]
   haveₛ complete := ed_complete_l via [strong.embedding, strong.transitive, strong.critical, strong.critical.image]
-  exact_pack ⟨ed_cardinal_l I hZF strong.critical.ordinal maximal nonprincipal complete,
+  exact_pack ⟨(fillₛ ed_cardinal_l via [I, strong.critical.ordinal]),
     ω,U,hω,ed_critical_omega_l I hZF hω strong.embedding ht strong.transitive strong.critical,
     maximal,nonprincipal,complete⟩
 
@@ -33,10 +33,10 @@ theoremₛ Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLi
     ∀ x, M.mem x W → Rd_entry_d x x i := by
   obtain_dep ⟨c,d,mx,mn,map,_,_⟩ := strong.models
   have hκδ := ZF.v_ordinal_height_l hZF rank strong.critical.ordinal strong.critical.source
-  have hWX := ZF.v_mem_l I hZF rankW rank hκδ
-  have hWN := strong.cover W (ZF.v_mem_l I hZF rankW rankV hκL)
-  obtain_dep ⟨P,F,hPX,hFX,histX,_⟩ := vr_source_l hZF rank limit hκδ rankW
-  obtain_dep ⟨Q,G,hQV,hGV,histN,_⟩ := vr_source_l hZF rankV limitL hκL rankW
+  haveₛ hWX := ZF.v_mem_l via [rank]
+  have hWN := strong.cover W (fillₛ ZF.v_mem_l via [rankV])
+  obtain_dep ⟨P,F,hPX,hFX,histX,_⟩ := fillₛ vr_source_l via [hκδ]
+  obtain_dep ⟨Q,G,hQV,hGV,histN,_⟩ := fillₛ vr_source_l via [hκL]
   exact map.rank_fixed_l hZF hω (v_transitive_l I rank) strong.transitive mx mn strong.critical.image
     strong.critical.fixed hWX ⟨P,F,hPX,hFX,fun t _ => histX t⟩ hWN
     ⟨Q,G,strong.cover Q hQV,strong.cover G hGV,fun t _ => histN t⟩
@@ -54,17 +54,17 @@ theoremₛ Wd_closed_strength_d.small_image_l {A B μ} (hμ : M.mem μ κ)
   have hf : M.mem f X := v_relation_mem_l I rank limit hQ (fun p hp => by
     obtain_dep ⟨x,n,pair⟩ := fi.1.1.1 p hp
     have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
-    exact ⟨x,aQ x (fi.1.input_mem_of_pairMember edge),n,mQ n (fi.1.output_mem_of_pairMember edge),pair⟩)
+    exact ⟨x,aQ x (by chaseₛ),n,mQ n (by chaseₛ),pair⟩)
   obtain_dep ⟨g,hg,_,gi,read⟩ := map.index_image_l hZF hω tx strong.transitive mx mn image (strong.critical.fixed μ hμ)
     (fun n hn => strong.critical.fixed n (strong.critical.ordinal.transitive μ hμ n hn)) hf
     (strong.critical.ordinal.mem hμ) fi
-  exact ⟨g,hg,gi,read⟩
+  balance via []
 
 theoremₛ Wd_closed_strength_d.countable_image_l {A B} (hA)
     (small : M.CardinalLessOrEqual I A ω) (image) :
     M.CardinalLessOrEqual I B ω ∧ ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  balance via [strong.small_image_l hZF hω rank limit hωκ hA small image]
+  balance via [(fillₛ strong.small_image_l via [])]
 
 /-- 小集合的像在目标临界层中的迹，恰为原集合在原临界层中的迹。 -/
 theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B μ} (rankK : V_d I κ K)
@@ -74,7 +74,7 @@ theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B 
       (∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i) ∧
       ∀ y, M.mem y B ∧ M.mem y K' ↔ M.mem y A ∧ M.mem y K := by
   obtain_dep ⟨_,_,mx,mn,map,_,_⟩ := strong.models
-  obtain_dep ⟨g,hg,gi,read⟩ := strong.small_image_l hZF hω rank limit hμ hA small image
+  obtain_dep ⟨g,hg,gi,read⟩ := fillₛ strong.small_image_l via []
   have fixed := strong.low_fixed_l hZF hω rank limit rankV limitL hκL rankK
   refine ⟨g,hg,gi,read,fun y => ⟨?_,?_⟩⟩
   · rintro ⟨hy,hk⟩
@@ -88,23 +88,23 @@ theoremₛ Wd_closed_strength_d.low_trace_l (rankV limitL hκL) {K K' Z T} (rank
     (imageZ : Rd_entry_d Z T i) : M.CardinalLessOrEqual I T ω ∧
       ∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  balance via [strong.small_low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hωκ hZ count imageZ]
+  balance via [(fillₛ strong.small_low_trace_l via [])]
 
 /-- 可数像的旧低秩迹有实际保护层 Vβ；正则性来自同一嵌入的测度。 -/
 theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rankK imageK hZ count imageZ) : ∃ β P, M.mem β κ ∧ V_d I β P ∧
       M.CardinalLessOrEqual I T ω ∧
       (∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K) ∧
       (∀ y, M.mem y Z → M.mem y K → M.mem y P) := by
-  obtain_dep ⟨small,trace⟩ := strong.low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hZ count imageZ
+  obtain_dep ⟨small,trace⟩ := fillₛ strong.low_trace_l via []
   obtainₛ C, cap := ⟪z ∈ Z | z ∈ K⟫
   obtainₛ f, fi := ⟪C ↪ Z⟫ using I via (fun y hy => ((cap y).mp hy).1)
   obtain_dep ⟨g,gi⟩ := count
-  have countC := ZF.exists_compositionInjection hZF I fi gi
+  haveₛ countC := ZF.exists_compositionInjection via []
   obtainₛ j, ji := ⟪idₛ(C)⟫ using I
   have fn := ji.1.1.mono_target_l I (fun y hy => ((cap y).mp hy).2)
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
   obtain_dep ⟨β,P,hβ,hP,jp⟩ := ZF.v_small_range_l hZF
-    ((strong.measurable_l hZF hω rank limit hκL).regular_l I hZF) hωκ countC rankK fn
+    ((fillₛ strong.measurable_l via []).regular_l I hZF) hωκ countC rankK fn
   refine_pack ⟨β,P,hβ,hP,small,trace,fun y hyZ hyK => ?_⟩
   chaseₛ
 

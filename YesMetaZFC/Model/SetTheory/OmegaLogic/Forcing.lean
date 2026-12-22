@@ -66,12 +66,10 @@ theoremₛ ol_force_env_l (hZF : M.Models ZF) {B R z p ω α a}
   constructor
   · rintro ⟨w, s, t, hw, hs, ht, h⟩
     have eq x u v := check_unique_l M hZF.1 (check_ind_l M hZF) p x u v
-    exact (forces_env_l hZF.1 φ hc _ ρ (Fin.cases (eq a t _ ht (hρ 0))
-      (Fin.cases (eq α s _ hs (hρ 1)) (Fin.cases (eq ω w _ hw (hρ 2)) (fun i => i.elim0)))) p).mp h
+    exact (forces_env_l hZF.1 φ hc _ ρ (by rowₛ [eq a t _ ht (hρ 0), eq α s _ hs (hρ 1), eq ω w _ hw (hρ 2)]) p).mp h
   · intro h
     refine_pack ⟨ρ.bound 2, ρ.bound 1, ρ.bound 0, hρ 2, hρ 1, hρ 0, ?_⟩
-    exact (forces_env_l hZF.1 φ hc ρ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) p).mp h
+    exact (forces_env_l hZF.1 φ hc ρ _ (by rowₛ) p).mp h
 
 /-- 规范参数在泛型扩张中按地模型嵌入读取。 -/
 theoremₛ ol_force_truth_l {B R z} (O : Cond_order_d M B R z) (hZF)

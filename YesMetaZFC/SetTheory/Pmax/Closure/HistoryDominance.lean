@@ -65,10 +65,10 @@ theoremₛ cl_history_club_dominance_l
   obtain_dep ⟨s,is⟩ := a.leg_l Z kα (.inr sk.predecessor_mem)
   obtain ⟨ν,kν⟩ := (inc.1.1.2.2 k).mp kα
   obtain_dep ⟨_,r,zr,κν⟩ := (read k ν).mp kν
-  have νX := co_history_successor_height_l Z wf hw Q₀ root a sk id ku src dst trX trY zf is zr κi κν
+  haveₛ νX := co_history_successor_height_l via []
   obtain_dep ⟨x,xν,ix⟩ := value i k i ν (.inr ti) sk kl ((read i i).mpr ⟨iα,f,zf,κi⟩) kν
-  obtain_dep ⟨θ,ht,τ⟩ := otype d X R id trX src
-  obtain_dep ⟨y,_,iy⟩ := gf.2.1 i il
+  obtain_dep ⟨θ,ht,τ⟩ := fillₛ otype via []
+  chaseₛ [gf] at i as ⟨y,_,iy⟩
   obtain_dep ⟨A,R',g₀,τ₀⟩ := τ
   obtain_dep ⟨B,S',g₁,τ₁⟩ := canon i y iy
   have eq := cl_slice_unique_l K (ZF.separates_l Z) τ₀ τ₁

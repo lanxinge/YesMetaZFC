@@ -39,7 +39,7 @@ theoremₛ cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As 
   have eq := hf.1.2 i (w 0) a ((old i (w 0) state.1.predecessor_mem).mpr state.2.2.1.1) ia
   subst a
   obtain ⟨V,cut₀⟩ := res0_exists_l kp H i Ω
-  have cut := res0_restriction_l kp hh cut₀
+  haveₛ cut := res0_restriction_l via []
   obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range V V V
   refine ⟨V,B,cut,range,fun x => (cont il x).trans ?_⟩
   constructor
@@ -97,14 +97,13 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
   have lim := co_hartogs_omega_limit_l K hw hΩ
   obtain_dep ⟨F,run⟩ := cl_scheduled_tape_l CM (S := S) wf hw zero hΩ lim ef ed step disjoint
   have roots := cl_chain_condition_roots_l CM hw ed step
-  obtain_dep ⟨W,frames,project⟩ := cl_tape_frames_l CM wf hw roots run
+  obtain_dep ⟨W,frames,project⟩ := fillₛ cl_tape_frames_l via []
   obtain_dep ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw lim.1
   have pre i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain)
       (ir : Rd_entry_d i r F) (slot : Cl_tape_slots_d r s v u w) :
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
-    have row := project i r s v u w ir slot
-    obtain_dep ⟨_,_,tag,_,_⟩ := slot
-    balance [keep]
+    haveₛ row := project via []
+    balance [keep] via [slot]
   obtain_dep ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
     base.heights.1 base.heights.2 base.small base.strict ef
   obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)
@@ -116,14 +115,14 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
   have hh : Fn0_d Ω Ω H := fn0_of_function_l K ⟨base.heights.1,base.heights.2,fun i hi => by
     obtain ⟨δ,iδ⟩ := (base.heights.2 i).mp hi
     exact ⟨δ,base.small i δ iδ,iδ⟩⟩
-  obtain_dep ⟨C,range,club⟩ := cl_tape_critical_club_l K lim run hh base.strict sup pre
+  obtain_dep ⟨C,range,club⟩ := fillₛ cl_tape_critical_club_l via [run, base.strict]
   refine_pack ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,⟨prod,sd,stationary,run,base,core,
     range,club,params,⟨table.function,table.domain⟩,?_,⟨legs.function,legs.domain⟩,?_,cover⟩⟩
-  · chaseₛ
+  · balance via []
   · intro i r s j v u w ir slots ij
-    have kept := pre i r s v u w ir slots
-    obtain_dep ⟨rows,ik,ia,en,onto,charts⟩ := base.tape_stage_l CM wf hw roots run ir slots kept
-    obtain_dep ⟨jf,jk,ja,fix,ideals,_,read⟩ := move i j ij (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) rows ik ia charts
+    haveₛ kept := pre via []
+    obtain_dep ⟨rows,ik,ia,en,onto,charts⟩ := fillₛ base.tape_stage_l via []
+    obtain_dep ⟨jf,jk,ja,fix,ideals,_,read⟩ := fillₛ move via []
     refine_pack ⟨rows,ik,ia,en,onto,kept,jf,jk,ja,fix,ideals,charts,?_⟩
     intro l Y B q g r c f ly lb lq lg lr tag fi
     obtain_dep ⟨yb,q',g',r',f',d,V,c',lq',lg',lr',tag',fi',_,_,_,_,_,restriction⟩ := read l Y B ly lb
@@ -134,6 +133,6 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
     obtain_dep ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
     have ev := rt_tuple_inj_l vt tag
     subst v
-    chaseₛ [cone.function]
+    balance via [cone.function]
 
 end YesMetaZFC.SetTheory.Pmax

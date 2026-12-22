@@ -47,7 +47,7 @@ theoremₛ Ra_delta_map_d.expansion_l (oa : M.IsOrdinal α) (lx : Ja_value_d A �
   obtain_dep ⟨x,xx⟩ := ne
   obtain_dep ⟨y,yy,_⟩ := map.inject.1.2.2 x xx
   obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨y,yy⟩ gy
-  exact ⟨G,gy,map.closed_l Z oa lx ty co cl fin,fin,
+  exact ⟨G,gy,(fillₛ map.closed_l via []),fin,
     ⟨c,R,e,S,src,dst,fin.sigma1_l Z ⟨α,oa,lx⟩ cl ty co src dst⟩,
     fun B by' g => g.unique_l Z co cl fin by' gy⟩
 

@@ -45,7 +45,7 @@ theoremₛ mc_basis_iff_l (hE) {ω z c s} (hw : M.IsOmega ω) :
       chaseₛ
     · rintro ⟨hi,sy⟩
       obtain_dep ⟨y',sy',hy⟩ := hw.1.2 i hi
-      exact succ i y hi (sy'.eq hE sy ▸ hy) sy
+      balance [succ, sy'.eq]
   · exact fun h => ⟨h.empty,h.constant,h.successor,fun i hi => (h.constant_entry i z).mpr ⟨hi,rfl⟩,
       fun i y hi _ sy => (h.successor_entry i y).mpr ⟨hi,sy⟩⟩
 

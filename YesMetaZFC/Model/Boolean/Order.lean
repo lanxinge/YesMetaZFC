@@ -40,13 +40,13 @@ noncomputable def toCS : CS_order B where
   sup_le p _ b h := (𝔹.sup_le_iff p b).mpr h
 
 /-- 通过值域谓词取上确界，不提升值的 universe。 -/
-noncomputable def iSup {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∃ i, f i = b)
-noncomputable def iInf {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∀ i, 𝔹.le b (f i))
+noncomputable defₛ iSup {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∃ i, f i = b)
+noncomputable defₛ iInf {ι : Sort v} (f) : B := 𝔹.sup (fun b => ∀ i, 𝔹.le b (f i))
 
 theoremₛ le_sup {p} {b} (h : p b) : 𝔹.le b (𝔹.sup p) :=
   (𝔹.sup_le_iff _ _).mp (𝔹.le_refl _) _ h
 
-theoremₛ iSup_le_iff {ι : Sort v} (f : ι → B) (b : B) :
+theoremₛ iSup_le_iff {ι : Sort v} (f) (b : B) :
     𝔹.le (𝔹.iSup f) b ↔ ∀ i, 𝔹.le (f i) b := by
   rw [iSup, 𝔹.sup_le_iff]
   exact ⟨fun h i => h (f i) ⟨i, rfl⟩, fun h _ ⟨i, hi⟩ => hi ▸ h i⟩

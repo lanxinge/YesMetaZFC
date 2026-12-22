@@ -64,23 +64,23 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
 open _root_.YesMetaZFC.Automation
 set_option autoImplicit false
 
-noncomputable def conclusion (certificate : ZFCAxiomCertificate) : Tree :=
+noncomputable defₛ conclusion (certificate : ZFCAxiomCertificate) : Tree :=
   SyntaxEncode.formula (project_sentence certificate.sentence)
 
-noncomputable def decode (packet : Nat) : Option ZFCAxiomCertificate :=
+noncomputable defₛ decode (packet : Nat) : Option ZFCAxiomCertificate :=
   (NatPacket.decode packet).bind zfc_base_axiom_decode
 
-noncomputable def run (packet : Nat) : Option Tree := (decode packet).map conclusion
+noncomputable defₛ run (packet) : Option Tree := (decode packet).map conclusion
 
 noncomputable def fixedCertificates : List ZFCAxiomCertificate :=
   [.extensionality, .emptySet, .pairing, .union, .powerSet, .infinity, .foundation, .choice]
 
-noncomputable def fixedEntry (certificate : ZFCAxiomCertificate) : ObjectFiniteTable.Entry :=
+noncomputable defₛ fixedEntry (certificate) : ObjectFiniteTable.Entry :=
   (NatPacket.encode (zfc_base_axiom_encode certificate), conclusion certificate)
 
 noncomputable def fixedEntries : List ObjectFiniteTable.Entry := fixedCertificates.map fixedEntry
 
-@[simp] theoremₛ decode_encode (certificate : ZFCAxiomCertificate) :
+@[simp] theoremₛ decode_encode (certificate) :
     decode (NatPacket.encode (zfc_base_axiom_encode certificate)) = some certificate := by
   simp [decode]
 
@@ -89,7 +89,7 @@ noncomputable def fixedEntries : List ObjectFiniteTable.Entry := fixedCertificat
   simp [run]
 
 /-- 成功包与规范编码相等；不需要额外的标准性或规范性假设。 -/
-theoremₛ decode_eq_some_iff (packet : Nat) (certificate) :
+theoremₛ decode_eq_some_iff (packet certificate) :
     decode packet = some certificate ↔ NatPacket.encode (zfc_base_axiom_encode certificate) = packet := by
   constructor
   · intro h
@@ -130,7 +130,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-noncomputable def condition {bound free : SetContext} (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable defₛ condition {bound free} (packet output : SetTerm bound free) : SetFormula bound free :=
   anyOf [ObjectFiniteTable.condition fixedEntries packet output, SchemaPacket.condition packet output]
 
 @[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (packet output : SetTerm sb sf)
@@ -140,9 +140,9 @@ noncomputable def condition {bound free : SetContext} (packet output : SetTerm b
   simp [condition]
 
 noncomputable def template : FormulaTemplate.Binary where
-  body := condition (.fvar .here) (.fvar (.there .here))
+  body := condition vₘ[.here] vₘ[.there .here]
 
-@[simp] theoremₛ template_apply {bound free} (packet output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (packet output) :
     template packet output = condition packet output := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -154,7 +154,7 @@ theoremₛ condition_delta0 {bound free} (packet output) :
 theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
 
 theoremₛ fixed_positive (certificate : ZFCAxiomCertificate) (h : certificate ∈ fixedCertificates) :
-    Derives intrinsic_zfc_theory [] (condition
+    ⊢ₘ[intrinsic_zfc_theory] (condition
       (numₘ(NatPacket.encode (zfc_base_axiom_encode certificate)))
       (IntrinsicQuotation.quote (project_sentence certificate.sentence))) :=
   anyOf_intro List.mem_cons_self (ObjectFiniteTable.positive_at_tree fixedEntries (fixedEntry certificate)
@@ -162,7 +162,7 @@ theoremₛ fixed_positive (certificate : ZFCAxiomCertificate) (h : certificate �
 
 /-- 所有实际证书共用同一个公式；模式参数数目不受界限限制。 -/
 theoremₛ certificate_positive (certificate) :
-    Derives intrinsic_zfc_theory [] (condition
+    ⊢ₘ[intrinsic_zfc_theory] (condition
       (numₘ(NatPacket.encode (zfc_base_axiom_encode certificate)))
       (IntrinsicQuotation.quote (project_sentence certificate.sentence))) := by
   cases certificate
@@ -174,13 +174,13 @@ theoremₛ certificate_positive (certificate) :
     exact fixed_positive _ (by table_mem)
 
 theoremₛ positive_at_tree (packet : Nat) (output : Tree) (h : run packet = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   obtain ⟨certificate, rfl, rfl⟩ := (run_eq_some_iff packet output).mp h
   balance [certificate_positive]
 
 /-- 任意失败包与错误候选数码，都得到同一个二元公式的普通否定推导。 -/
 theoremₛ negative (packet output : Nat) (h : (run packet).map treeValue ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (numₘ(output) : Code)) := by
   apply anyOf_negative
   intro φ hφ
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hφ
@@ -196,33 +196,33 @@ theoremₛ negative (packet output : Nat) (h : (run packet).map treeValue ≠ so
   · apply SchemaPacket.negative
     intro hSchema
     obtain ⟨result, hResult, rfl⟩ := Option.map_eq_some_iff.mp hSchema
-    exact h (by rw [schema_success packet result hResult]; rfl)
+    exact h (by rw [(fillₛ schema_success via [])]; rfl)
 
 theoremₛ positive (packet output h) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
   have h := FirstOrder.Derives.eq_subst
-    (body := condition ((numₘ(packet) : Code).weakenBound SetSort.set) (.bvar .here))
+    (body := condition ((numₘ(packet) : Code).weakenBound SetSort.set) bₘ[.here])
     (tree_evaluate intrinsic_zfc_certificate_core output)
     (by
       simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
-        Term.substituteMapped, VariableSubstitution.instantiateTop] using positive_at_tree packet output h)
+        Term.substituteMapped, VariableSubstitution.instantiateTop] using (fillₛ positive_at_tree .. h))
   simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop] using h
 
 theoremₛ positive_number (packet output) (h : (run packet).map treeValue = some output) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
   obtain ⟨result, hResult, rfl⟩ := Option.map_eq_some_iff.mp h
   balance [positive]
 
 theoremₛ negative_at_tree (packet output) (h : run packet ≠ some output) :
-    Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
+    ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   have hNeg := negative packet (treeValue output) (by
     intro hMap
     obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
   -- 先将实例化推过否定，随后直接使用二元条件的代入定理。
   have h := FirstOrder.Derives.eq_subst
-    (body := ¬ₘ condition ((numₘ(packet) : Code).weakenBound SetSort.set) (.bvar .here))
+    (body := ¬ₘ condition ((numₘ(packet) : Code).weakenBound SetSort.set) bₘ[.here])
     (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by
       rw [Formula.instantiateTop_neg]

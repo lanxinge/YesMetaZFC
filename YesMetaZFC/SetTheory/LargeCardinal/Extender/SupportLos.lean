@@ -39,8 +39,8 @@ theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
     exact ew_binary_l Z hw ob lx dx base nodes (.mem ..) hc i j M.mem (fun _ => Iff.rfl)
       ((raw.member_l Z hw ob lx dx base col (val i) (val j)).trans (ew_cmp_iff_l false))
   | atom r hr ts =>
-    obtain ⟨i,hi⟩ := rt_term_l (ts 0) (hc 0)
-    obtain ⟨j,hj⟩ := rt_term_l (ts 1) (hc 1)
+    obtainₛ i from rt_term_l (ts 0) (hc 0)
+    obtainₛ j from rt_term_l (ts 1) (hc 1)
     have nodes l := (raw.node _).mp (col.function.bound_l (val l)).1
     cases r with
     | extensionalEq =>
@@ -49,7 +49,7 @@ theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
       intro ρ
       rw [Formula.satisfies_atom_extensionalEq_iff,hi,hj]
       change (∀ z, M.mem z (ρ.bound i) ↔ M.mem z (ρ.bound j)) ↔ ρ.bound i = ρ.bound j
-      exact ⟨Z.1.eq_of_same_members _ _,fun e => e ▸ fun _ => Iff.rfl⟩
+      balance [Z.1]
     | subset =>
       refine ew_binary_l Z hw ob lx dx base nodes (.atom ..) hc i j M.MemberSubset ?_
         (raw.subset_l Z hw ob lx dx base col (val i) (val j))
@@ -78,8 +78,7 @@ theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
     simpa only [Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_neg_iff,not_exists,not_and,Classical.not_not] using eq
 
-theoremₛ Ew_raw_d.los_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
-    (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ Ew_raw_d.los_l (val hd hc) :
     Formula.satisfies η φ ↔ Ew_true_d ω d ζ F ps φ :=
   (raw.agree_l Z hw ob lx dx base col val hd hc).truth_l Z hw base
     (fun i => (raw.node _).mp (col.function.bound_l (val i)).1)

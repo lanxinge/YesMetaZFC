@@ -33,8 +33,8 @@ structure Aut_d (B R z F : M.Domain) : Prop where
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Aut_formula_d / aut_m (B R z F) in M using I satisfies aut_formula_l :=
-  ⟪Formula.satisfies_isBijectionFromTo_iff(F, B, B) ∧ (∀ x, ∀ y, ∀ u, ∀ v, entry_sat_l(x, u, F) →
-    entry_sat_l(y, v, F) → (entry_sat_l(x, y, R) ↔ entry_sat_l(u, v, R))) ∧ (∀ x, ∀ y, entry_sat_l(x, y, F) →
+  ⟪Formula.satisfies_isBijectionFromTo_iff(F, B, B) ∧ (∀ x y u v, entry_sat_l(x, u, F) →
+    entry_sat_l(y, v, F) → (entry_sat_l(x, y, R) ↔ entry_sat_l(u, v, R))) ∧ (∀ x y, entry_sat_l(x, y, F) →
     (x = z ↔ y = z))⟫
 
 variable {M} {B R z F G : M.Domain}
@@ -151,7 +151,7 @@ theoremₛ aut_comp_l (hZF h) (k : Aut_d M B R z G) :
     refine ⟨r, (k.domain q r hqr).2, ⟨q, hpq, hqr⟩, ?_⟩
     intro s hs
     obtain_dep ⟨q', hpq', hq's⟩ := hs
-    have he := h.functional p q q' hpq hpq'
+    haveₛ he := h.functional .. hpq hpq'
     subst q'
     balance [k.functional]
   have he p r : Entry_d M p r H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q r G := by
@@ -163,7 +163,7 @@ theoremₛ aut_comp_l (hZF h) (k : Aut_d M B R z G) :
     obtain_dep ⟨s, hps, hsr⟩ := (he p r).mp hp
     obtain_dep ⟨t, hqt, htr⟩ := (he q r).mp hq
     have ht := k.injective s t r hsr htr
-    exact h.injective p q s hps (ht ▸ hqt)
+    balance [h.injective]
   · intro r hr
     obtain_dep ⟨q, hqr⟩ := k.onto r hr
     obtain_dep ⟨p, hpq⟩ := h.onto q (k.domain q r hqr).1
@@ -171,7 +171,7 @@ theoremₛ aut_comp_l (hZF h) (k : Aut_d M B R z G) :
   · intro p q s t hps hqt
     obtain_dep ⟨a, hpa, has⟩ := (he p s).mp hps
     obtain_dep ⟨b, hqb, hbt⟩ := (he q t).mp hqt
-    exact (h.order p q a b hpa hqb).trans (k.order a b s t has hbt)
+    balance [h.order, k.order]
   · intro p q hpq
     obtain_dep ⟨r, hpr, hrq⟩ := (he p q).mp hpq
     exact (h.zero p r hpr).trans (k.zero r q hrq)
@@ -198,11 +198,11 @@ theoremₛ aut_nmap_inverse_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
     rw [hH]
     constructor
     · rintro ⟨hp, rfl⟩
-      obtain_dep ⟨a, ha⟩ := h.total q hp
+      obtainₛ a from h.total q hp
       exact ⟨a, ha, (hg a q).mpr ha⟩
     · rintro ⟨a, hpa, haq⟩
       exact ⟨(h.domain p a hpa).1, by balance [h.injective, Iff.mp, hg]⟩
-  obtain_dep ⟨t, ht⟩ := nmap_exists_l M hZF G s
+  obtainₛ t from nmap_exists_l M hZF G s
   have he := nmap_unique_l M hZF.1 (check_ind_l M hZF) H x t x
     (nmap_comp_l hZF hc hs ht) (nmap_identity_l hZF hH hx)
   exact he ▸ ht
@@ -217,7 +217,7 @@ theoremₛ aut_nmap_injective_l (hZF h)
 theoremₛ aut_nmap_onto_l (hZF h)
     {t} (ht : Name_d M B t) : ∃ x, Name_d M B x ∧ Nmap_d M F x t := by
   obtain_dep ⟨G, k, hg⟩ := aut_inverse_l hZF h
-  obtain_dep ⟨x, hx⟩ := nmap_exists_l M hZF G t
+  obtainₛ x from nmap_exists_l M hZF G t
   exact ⟨x, nmap_name_l M hZF (fun p q hpq => (k.domain p q hpq).2) hx,
     aut_nmap_inverse_l hZF k (fun p q => (hg q p).symm) ht hx⟩
 
@@ -229,10 +229,10 @@ theoremₛ aut_nmap_comp_l (hZF h) (k : Aut_d M B R z G) :
   obtain_dep ⟨H, hH, he⟩ := aut_comp_l hZF h k
   refine ⟨H, hH, he, fun x t => ⟨?_, ?_⟩⟩
   · intro ht
-    obtain_dep ⟨s, hs⟩ := nmap_exists_l M hZF F x
-    obtain_dep ⟨a, ha⟩ := nmap_exists_l M hZF G s
+    obtainₛ s from nmap_exists_l M hZF F x
+    obtainₛ a from nmap_exists_l M hZF G s
     have he := nmap_unique_l M hZF.1 (check_ind_l M hZF) H x a t (nmap_comp_l hZF he hs ha) ht
-    exact ⟨s, hs, he ▸ ha⟩
+    balance via []
   · rintro ⟨s, hs, ht⟩
     balance [nmap_comp_l]
 
@@ -258,7 +258,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 private set_predicate Aut_eq_d / aut_eq_m (B R z F q s t) in M :=
-  ⟪∃ p, ∃ x, ∃ y, entry_sat_l(p, q, F) ∧ name_sat_l(B, x) ∧ name_sat_l(B, y) ∧ nmap_sat_l(F, x, s) ∧
+  ⟪∃ p x y, entry_sat_l(p, q, F) ∧ name_sat_l(B, x) ∧ name_sat_l(B, y) ∧ nmap_sat_l(F, x, s) ∧
     nmap_sat_l(F, y, t) ∧ eq_force_sat_l(B, R, z, p, x, y)⟫
 
 
@@ -274,8 +274,8 @@ theoremₛ aut_eq_push_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
     nmap_name_l M hZF (fun c d hcd => (h.domain c d hcd).2) hab
   obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) (name hs) (name ht)
   let φ : BinarySchema 5 := {
-    code := closedₛ aut_eq_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, z, R, B] B W
+    code := closedₛ set! (t s q F z R B) ⟪⌜aut_eq_m⌝ₚ(B, R, z, F, q, s, t)⟫ }
+  obtainₛ K from rel_separation_l hZF φ envₛ[F, z, R, B] B W
   have hk v a b : Rel_d M K v a b ↔ M.mem v B ∧ M.mem a W ∧ M.mem b W ∧ Aut_eq_d B R z F v a b := by
     simpa only [schema_eval, φ, aut_eq_sat_l hZF.1] using! hK v a b
   have symm {v a b} (hab : Rel_d M K v a b) : Rel_d M K v b a := by
@@ -359,7 +359,7 @@ theoremₛ Ck_pool_d.aut_image_l {s t} (hs : M.mem s W) (image : Nmap_d M F s t)
   obtain_dep ⟨a',p',d,ua',_,hd,check⟩ := (pool s).mp hs u hu
   obtain_dep ⟨ea,ep⟩ := kpair_injective_l M ua ua'
   subst a' p'
-  have eq := nmap_unique_l M hZF.1 (check_ind_l M hZF) F a c a ac (aut_check_fixed_l hZF aut fixed check)
+  have eq := nmap_unique_l M hZF.1 (check_ind_l M hZF) F a c a ac (fillₛ aut_check_fixed_l via [])
   exact_pack ⟨c,q,d,pair,(aut.domain p q pq).2,hd,eq.symm ▸ check⟩
 
 theoremₛ Ck_pool_d.aut_onto_l {t} (ht : M.mem t W) : ∃ s, M.mem s W ∧ Nmap_d M F s t := by
@@ -477,9 +477,9 @@ theoremₛ aut_forces_closed_l (hZF h) ..
     (hρ : ∀ i, Name_d M B (ρ.bound i))
     (hρη : ∀ i, Nmap_d M F (ρ.bound i) (η.bound i)) {p q} (hpq) :
     Forces_d M B R z φ ρ p ↔ Forces_d M B R z φ η q := by
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   have hn := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
-  obtain_dep ⟨v, hv⟩ := nmap_exists_l M hZF F e
+  obtainₛ v from nmap_exists_l M hZF F e
   let ρ' : Env M n := ⟨ρ.bound, fun _ => e⟩
   let η' : Env M n := ⟨η.bound, fun _ => v⟩
   have hρ' (t : Term n) : Name_d M B (t.eval ρ') := by
@@ -550,7 +550,7 @@ theoremₛ aut_extension_l (O hZF h) {G} (generic : Generic_d M B R B G) :
       ∀ a s t, Qval_d M B R B H s a → Nmap_d M F s t → Qval_d M B R B G t (e a) := by
   let H := Pull_generic_d M F G
   have reg := h.regular_l O hZF
-  have inh := reg.pull_inhabited_l O hZF generic
+  haveₛ inh := reg.pull_inhabited_l via []
   have gen := reg_generic_l O O hZF reg generic inh
   obtain_dep ⟨e,values,full,inj⟩ := stage_extension_l O O hZF reg generic inh
   have onto : Function.Surjective e := by
@@ -569,7 +569,7 @@ theoremₛ aut_extension_l (O hZF h) {G} (generic : Generic_d M B R B G) :
       ⟨fun ⟨c,cb,eq⟩ => inj eq ▸ cb,fun ab => ⟨a,ab,rfl⟩⟩).symm
   · intro x a
     refine ⟨ground x a,fun ha => ?_⟩
-    obtain_dep ⟨b,hb⟩ := gval_exists_l hZF gen x
+    obtainₛ b from gval_exists_l hZF gen x
     exact inj ((ground x b hb).unique_l O hZF generic ha) ▸ hb
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -590,13 +590,13 @@ theoremₛ Rn_data_d.aut_fixed_l {B R b ω D t W r F}
     Nmap_d M F r r := by
   have hb := (aut.domain b b fixed).1
   have nt := check_name_l M (check_range_l M hZF) hb h.check
-  have tt := aut_check_fixed_l hZF aut fixed h.check
+  haveₛ tt := aut_check_fixed_l via [h.check]
   have transfer {s u p q : M.Domain} (hs : M.mem s W) (su : Nmap_d M F s u) (pq : Entry_d M p q F) :
       Fn_name_d M B R B p t t s ↔ Fn_name_d M B R B q t t u := by
     have ns := h.pool.name_l hZF hb hs
     have nu := h.pool.name_l hZF hb (h.pool.aut_image_l hZF aut fixed hs su)
     have force := aut_forces_closed_l hZF aut fn_body_m fn_body_closed_l (fn_env_l t t s) (fn_env_l t t u)
-      (Fin.cases ns (Fin.cases nt (fun _ => nt))) (Fin.cases su (Fin.cases tt (fun _ => tt))) pq
+      (by rowₛ) (by rowₛ) pq
     exact ⟨fun f => ⟨nt,nt,nu,force.mp f.2.2.2⟩,fun f => ⟨nt,nt,ns,force.mpr f.2.2.2⟩⟩
   obtain_dep ⟨r',image⟩ := nmap_exists_l M hZF F r
   have nr' := nmap_name_l M hZF (fun p q pq => (aut.domain p q pq).2) image
@@ -614,6 +614,6 @@ theoremₛ Rn_data_d.aut_fixed_l {B R b ω D t W r F}
       obtain_dep ⟨s,hs,su⟩ := h.pool.aut_onto_l hZF aut fixed hu
       obtain_dep ⟨p,pq⟩ := aut.onto q hq
       exact ⟨s,p,(h.entries s p).mpr ⟨hs,(aut.domain p q pq).1,(transfer hs su pq).mpr fn⟩,su,pq⟩)
-  exact eq ▸ image
+  balance [eq]
 
 end YesMetaZFC.Model.Forcing.Internal

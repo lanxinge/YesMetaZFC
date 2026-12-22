@@ -22,7 +22,7 @@ theoremₛ co_ng_name_rank_l {δ W B V μ} (rank : V_d I δ W)
   refine v_relation_mem_l I rank lim uW (fun q hq => ?_)
   obtain_dep ⟨t,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B μ).mp nμ.1 q hq
   obtain_dep ⟨tV,_,pB⟩ := (nμ.2 t p).mp ⟨q,h,hq⟩
-  exact ⟨t,vU t tV,p,bU p pB,h⟩
+  balance via []
 
 /-- 载体值的每个实际子集都可用载体名称的一个子集精确命名。 -/
 theoremₛ co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
@@ -31,12 +31,12 @@ theoremₛ co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
     (vμ : Qval_d M B R z G μ H) (vτ : Qval_d M B R z G τ Y)
     (sub : (extension_l M Z B R z G).MemberSubset Y H) :
     ∃ t, M.MemberSubset t μ ∧ Qval_d M B R z G t Y := by
-  let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases R (Fin.cases z (fun _ => τ))),fun _ => B⟩
+  let ρ := envₛ[B, R, z, τ]
   let φ : BinarySchema 4 := {
-    code := closedₛ mem_force_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5) }
+    code := closedₛ set! (p s B R z t) ⟪⌜mem_force_m⌝ₚ(B, R, z, p, s, t)⟫ }
   have read a p : φ.denote ρ a p ↔ Mem_force_d M B R z p a τ :=
     readₛ mem_force_sat_l M Z.1 ((ρ.push a).push p) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5)
-  obtain_dep ⟨S,hS⟩ := ng_source_exists_l M Z B V
+  obtainₛ S from ng_source_exists_l M Z B V
   obtain_dep ⟨t,nt,mem,entry⟩ := name_comp_l M Z φ ρ B S (fun a h => ((hS a).mp h).2)
   have tμ : M.MemberSubset t μ := by
     intro q hq
@@ -54,7 +54,7 @@ theoremₛ co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
       obtain_dep ⟨p,pg,pf⟩ := (qval_mem_forcing_l O Z g ax vτ).mpr xy
       exact (qval_mem_l O Z g vt).mpr ⟨a,p,(entry a p).mpr
         ⟨(hS a).mpr ⟨aV,qval_name_l ax⟩,(g.proper p pg).1,(read a p).mpr pf⟩,pg,ax⟩)
-  exact ⟨t,tμ,eq ▸ vt⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparationSubnamePool
@@ -95,21 +95,19 @@ include Z in
 /-- 在载体名的实际幂集上做一次加权分离。所有候选都已经是名称。 -/
 theoremₛ co_bad_recipe_exists_l {B R z w k μ A} (nμ : Name_d M B μ) :
     ∃ D, Name_d M B D ∧ Co_bad_recipe_d B R z w k μ A D := by
-  obtainₛ S, hS := ⟪𝒫(μ)⟫
+  letₛ S := ⟪𝒫(μ)⟫
   let ρ : Env M 7 := ⟨fun i => [B,R,z,w,k,μ,A].get i,fun _ => μ⟩
-  let vs : Fin 5 → Term 9 :=
-    Fin.cases (.bound 5) (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 1))))
+  let vs : Fin 5 → Term 9 := [.bound 5, .bound 6, .bound 7, .bound 8, .bound 1].get
   let φ : BinarySchema 7 := {
     code := closedₛ[force_at_closed_l _ _ _ _ _ _ co_bad_test_closed_l
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) rfl rfl rfl rfl] force_at_m co_bad_test_m vs (.bound 2) (.bound 3) (.bound 4) .newest }
+      (by rowₛ) rfl rfl rfl rfl] force_at_m co_bad_test_m vs (.bound 2) (.bound 3) (.bound 4) .newest }
   have read a p : φ.denote ρ a p ↔
       Forces_d M B R z co_bad_test_m (co_bad_test_env_l w k μ A a) p := by
     apply (BinarySchema.read_open _ _ ρ a p).trans
     exact (force_at_sat_l co_bad_test_m ((ρ.push a).push p) vs (.bound 2) (.bound 3) (.bound 4) .newest).trans
       (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_test_m co_bad_test_closed_l
         ⟨fun i => (vs i).eval ((ρ.push a).push p),fun _ => μ⟩
-        (co_bad_test_env_l w k μ A a)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) p)
+        (co_bad_test_env_l w k μ A a) (by rowₛ) p)
   obtain_dep ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
     name_subset_l M (KP.exists_pair (ZF.modelsKP Z)) (KP.exists_union (ZF.modelsKP Z)) nμ ((hS a).mp ha))
   refine ⟨D,nD,fun a p => (edges a p).trans (and_congr (hS a) (and_congr_right fun _ => ?_))⟩
@@ -120,7 +118,7 @@ theoremₛ co_bad_recipe_rank_l {γ W B R z w k μ A D}
     (rank : V_d I γ W) (lim : M.IsLimitOrdinal γ) (BW : M.mem B W) (μW : M.mem μ W)
     (nD : Name_d M B D) (recipe : Co_bad_recipe_d B R z w k μ A D) : M.mem D W := by
   obtainₛ S, power := ⟪𝒫(μ)⟫
-  have SW := v_power_mem_l I rank lim μW power
+  haveₛ SW := v_power_mem_l via []
   obtain_dep ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
   refine v_relation_mem_l I rank lim uW (fun q qD => ?_)
   obtain_dep ⟨a,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B D).mp nD q qD
@@ -143,7 +141,7 @@ theoremₛ co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
       Sp_bad_hull_d IE ω κ H X T := by
     let ξ : Env E 5 := co_bad_test_env_l ω κ H X T
     exact (forcing_closed_truth_l Z O g co_bad_test_m co_bad_test_closed_l (co_bad_test_env_l w k μ A a) ξ
-      (Fin.cases vw (Fin.cases vk (Fin.cases vμ (Fin.cases vA (fun _ => va)))))).trans
+      (by rowₛ)).trans
       (sp_bad_hull_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
   have read a p : Entry_d M a p D ↔ M.MemberSubset a μ ∧ M.mem p B ∧
       Forces_d M B R z co_bad_test_m (co_bad_test_env_l w k μ A a) p := by
@@ -156,7 +154,7 @@ theoremₛ co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
   constructor
   · intro h
     obtain_dep ⟨a,p,entry,pg,va⟩ := (qval_mem_l O Z g vD).mp h
-    exact (truth va).mp ⟨p,pg,((read a p).mp entry).2.2⟩
+    balance via []
   · intro h
     obtain_dep ⟨τ,_,vt⟩ := value_name_l T
     obtain_dep ⟨a,sub,va⟩ := co_ng_subname_l Z O g nμ vμ vt h.1
@@ -177,8 +175,7 @@ theoremₛ co_bad_recipe_force_l {B R z w k μ A D V p} (O nμ recipe)
   let tail : Fin 5 → M.Domain := fun i => [B,R,z,p,V].get i
   let σ : Env M 10 := ⟨Fin.addCases (motive := fun _ => M.Domain) ρ.bound tail,ρ.free⟩
   let t : Fin 5 → Term 10 := fun i => .bound (i.castAdd 5)
-  let φ : Formula 1 10 := co_bad_recipe_data_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 9)
+  let φ := set! (x y z u v w a b _ d) ⟪⌜co_bad_recipe_data_m⌝ₚ(x, y, z, u, v, w, a, b, d)⟫
   have input : Formula.satisfies σ φ := (co_bad_recipe_data_sat_l Z.1 σ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 9)).mpr
     ⟨nμ,recipe⟩

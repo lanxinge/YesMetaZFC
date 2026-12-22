@@ -20,11 +20,10 @@ set_predicate Js_state_d / js_state_m (a p) in M :=
 
 theoremₛ js_state_env_l (ρ : Env M 0) (a p : M.Domain) :
     (rc_value_s rw_op_s).schema.denote ρ a p ↔ Js_state_d a p :=
-  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).schema.code)
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).schema.code) (by rowₛ))
 theoremₛ js_state_exists_l (hM : M.Models KPi) (a) : ∃ p, Js_state_d a p := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨p, hp⟩ := rc_value_exists_l hM rw_op_s (js_env_l a) (rw_op_total_l hKP _) (rw_op_unique_l hKP _) a
+  obtainₛ p from rc_value_exists_l hM rw_op_s (js_env_l a) (rw_op_total_l hKP _) (rw_op_unique_l hKP _) a
   exact ⟨p, (rc_value_sat_l hKP.1 ..).mpr hp⟩
 
 theoremₛ js_state_unique_l (hM) {a p q : M.Domain} (hp : Js_state_d a p) (hq : Js_state_d a q) : p = q :=
@@ -44,7 +43,7 @@ theoremₛ js_state_equation_l (hM) .. (hp) :
   constructor
   · rintro ⟨r, hrX, hrq⟩
     obtain_dep ⟨b, hbr⟩ := (hx r).mp hrX
-    exact ⟨b, ((he b r).mp hbr).1, r, (state b r).mp ((he b r).mp hbr).2, hrq⟩
+    balance via []
   · rintro ⟨b, hb, r, hr, hrq⟩
     exact ⟨r, (hx r).mpr ⟨b, (he b r).mpr ⟨hb, (state b r).mpr hr⟩⟩, hrq⟩
 
@@ -54,9 +53,9 @@ theoremₛ js_state_pair_l (hM) .. (hp) : ∃ U R, KPair_d M p U R := by
   balance via [js_state_equation_l hM hp]
 
 theoremₛ js_value_exists_l (hM a) : ∃ U R, Js_value_d a U R := by
-  obtain_dep ⟨p, hp⟩ := js_state_exists_l hM a
+  obtainₛ p from js_state_exists_l hM a
   obtain_dep ⟨U, R, hpUR⟩ := js_state_pair_l hM hp
-  exact ⟨U, R, p, hp, hpUR⟩
+  balance via []
 theoremₛ js_value_unique_l (hM) {a U R V S : M.Domain} (h : Js_value_d a U R) (g : Js_value_d a V S) :
     U = V ∧ R = S := by
   obtain_dep ⟨p, hp, h⟩ := h
@@ -77,7 +76,7 @@ theoremₛ js_value_equation_l (hM) .. (h) :
     obtain_dep ⟨V, T, hrVT⟩ := js_state_pair_l hM hr
     exact_pack ⟨b, hb, V, T, ⟨r, hr, hrVT⟩, (rw_state_pair_l hKP.1 hrVT hq).mp hrq⟩
   · rintro ⟨b, hb, V, T, ⟨r, hr, hrVT⟩, h⟩
-    obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total A S
+    obtainₛ q from (kp_pair_l hKP).total A S
     exact ⟨q, hq, (hY q).mpr ⟨b, hb, r, hr, (rw_state_pair_l hKP.1 hrVT hq).mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -112,7 +111,7 @@ set_predicate existing Rw_end_d / rw_end_m (U R V S) in M :=
   ⟪U ⊆ V ∧ (∀ a b, b ∈ U → (rd_entry0_sat_l(a, b, S) ↔ a ∈ U ∧ rd_entry0_sat_l(a, b, R)))⟫
 
 noncomputable def js_coherence_s : UnarySchema 0 where
-  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (KP.ord0_m .newest) (.forallE (.forallE
+  code := closedₛ .imp (KP.ord0_m .newest) (.forallE (.forallE
     (.imp (js_value_m (.bound 2) (.bound 1) .newest)
       (.conj (Formula.isTransitive (.bound 1))
         (.conj (Formula.isSetCodedWellOrder kpair_convention_l .newest (.bound 1))
@@ -159,7 +158,7 @@ theoremₛ js_coherence_l (hM : M.Models KPi) {a U R} (ha : M.IsOrdinal a) (h : 
   obtain_dep ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM hv
   have good A Q (h : Rd_entry_d A Q Y) : M.TransitiveSet A ∧ M.IsSetCodedWellOrder (kp_pair_l hKP) Q A := by
     obtain_dep ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp h
-    have hi := prev c hc D F hd
+    haveₛ hi := prev via []
     exact ⟨rw_successor_transitive_l hKP hi.1 hw, (rw_successor_correct_l hKP hi.2.1 hw).2.1⟩
   have bound A Q (h : Rd_entry_d A Q Y) x y (hxy : Rd_entry_d x y Q) : M.mem x A ∧ M.mem y A := by
     obtain_dep ⟨_, _, _, _, _, hw⟩ := (hy A Q).mp h
@@ -172,7 +171,7 @@ theoremₛ js_coherence_l (hM : M.Models KPi) {a U R} (ha : M.IsOrdinal a) (h : 
     · subst d
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hd hg
       obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hKP.1 hw hw'
-      exact Or.inl (rw_end_refl_l (bound _ _ hA))
+      balance [Or.inl, rw_end_refl_l, bound]
     · have hi := prev d hdB G H hg
       exact Or.inl (rw_end_trans_l (hi.2.2 c hcd D F A Q hd hw) (rw_successor_correct_l hKP hi.2.1 hw').2.2)
     · have hi := prev c hc D F hd

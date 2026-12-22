@@ -10,33 +10,33 @@ namespace YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive
 open FirstOrder
 set_option autoImplicit false
 
-noncomputable def comp_m (F G : History.binary_m) {Γ Δ : SortContext signature_m}
+noncomputable defₛ comp_m (F G : History.binary_m) {Γ Δ}
     (s t : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
-  .existsE .num (.conj (G (s.weakenBound sort_m.num) (.bvar .here))
-    (F (.bvar .here) (t.weakenBound sort_m.num)))
+  .existsE .num (.conj (G (s.weakenBound sort_m.num) bₘ[.here])
+    (F bₘ[.here] (t.weakenBound sort_m.num)))
 
-noncomputable def pair_m (F G : History.binary_m) {Γ Δ : SortContext signature_m}
-    (s t : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+noncomputable defₛ pair_m (F G) ..
+    (s t) : Formula signature_m Γ Δ :=
   .existsE .num (.existsE .num (.conj
-    (F ((s.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar (.there .here)))
-    (.conj (G ((s.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar .here))
-      (Pairing.graph_m (.bvar (.there .here)) (.bvar .here)
+    (F ((s.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.there .here])
+    (.conj (G ((s.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.here])
+      (Pairing.graph_m bₘ[.there .here] bₘ[.here]
         ((t.weakenBound sort_m.num).weakenBound sort_m.num)))))
 
-noncomputable def iteration_m (G : History.binary_m) : History.quaternary_m := fun x i a d =>
+noncomputable defₛ iteration_m (G) : History.quaternary_m := fun x i a d =>
   .existsE .num (.existsE .num (.conj
     (Pairing.graph_m ((i.weakenBound sort_m.num).weakenBound sort_m.num)
-      ((a.weakenBound sort_m.num).weakenBound sort_m.num) (.bvar (.there .here)))
+      ((a.weakenBound sort_m.num).weakenBound sort_m.num) bₘ[.there .here])
     (.conj (Pairing.graph_m ((x.weakenBound sort_m.num).weakenBound sort_m.num)
-      (.bvar (.there .here)) (.bvar .here))
-      (G (.bvar .here) ((d.weakenBound sort_m.num).weakenBound sort_m.num)))))
+      bₘ[.there .here] bₘ[.here])
+      (G bₘ[.here] ((d.weakenBound sort_m.num).weakenBound sort_m.num)))))
 
-noncomputable def prec_m (F G : History.binary_m) {Γ Δ : SortContext signature_m}
-    (s t : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
+noncomputable defₛ prec_m (F G) ..
+    (s t) : Formula signature_m Γ Δ :=
   .existsE .num (.existsE .num (.conj
-    (Pairing.graph_m (.bvar (.there .here)) (.bvar .here)
+    (Pairing.graph_m bₘ[.there .here] bₘ[.here]
       ((s.weakenBound sort_m.num).weakenBound sort_m.num))
-    (History.graph_m F (iteration_m G) (.bvar (.there .here)) (.bvar .here)
+    (History.graph_m F (iteration_m G) bₘ[.there .here] bₘ[.here]
       ((t.weakenBound sort_m.num).weakenBound sort_m.num))))
 
 noncomputable def graph_m : code_m → History.binary_m

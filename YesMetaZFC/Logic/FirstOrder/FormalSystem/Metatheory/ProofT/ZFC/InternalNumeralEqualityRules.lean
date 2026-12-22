@@ -15,10 +15,10 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def equalityBody : SetOpenFormula [.set,.set] := (.fvar .here) ≐ₘ (.fvar (.there .here))
-noncomputable def reverseEqualityBody : SetOpenFormula [.set,.set] := (.fvar (.there .here)) ≐ₘ (.fvar .here)
-noncomputable def successorEqualityBody : SetOpenFormula [.set,.set] := Sₘ(.fvar .here) ≐ₘ Sₘ(.fvar (.there .here))
-noncomputable def firstNaturalBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ ωₘ
+noncomputable def equalityBody : SetOpenFormula [.set,.set] := vₘ[.here] ≐ₘ vₘ[.there .here]
+noncomputable def reverseEqualityBody : SetOpenFormula [.set,.set] := vₘ[.there .here] ≐ₘ vₘ[.here]
+noncomputable def successorEqualityBody : SetOpenFormula [.set,.set] := Sₘ(vₘ[.here]) ≐ₘ Sₘ(vₘ[.there .here])
+noncomputable def firstNaturalBody : SetOpenFormula [.set,.set] := vₘ[.here] ∈ₘ ωₘ
 
 theoremₛ pair_numeralValues {left right first second : 𝒩.Carrier .set}
     (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
@@ -33,7 +33,7 @@ theoremₛ equal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hEqual : left = right) : ProvableCode 𝒩 (node 𝒩 3 [first, second]) := by
   subst right
   rw [← PureSourceNumeralSyntax.functional h𝒩 hl hf hs hFirst hSecond]
-  exact specialize h𝒩 ((.fvar .here : SetOpenTerm [.set]) ≐ₘ (.fvar .here))
+  exact specialize h𝒩 ((vₘ[.here] : SetOpenTerm [.set]) ≐ₘ vₘ[.here])
     (Metatheory.Derives.equality_refl _) hl hf hFirst
 
 theoremₛ inequality_symmetry_derives : Derives intrinsic_zfc_theory []
@@ -41,7 +41,7 @@ theoremₛ inequality_symmetry_derives : Derives intrinsic_zfc_theory []
   apply Derives.imp_intro
   apply Derives.neg_intro
   have hEq : Derives intrinsic_zfc_theory [reverseEqualityBody, .neg equalityBody] reverseEqualityBody :=
-    Derives.assumption (List.mem_cons_self ..)
+    Derives.assumption (by table_mem)
   have hNeg : Derives intrinsic_zfc_theory [reverseEqualityBody, .neg equalityBody] (.neg equalityBody) :=
     Derives.assumption (by simp)
   balance [Derives.neg_elim, Metatheory.Derives.equality_symm]
@@ -58,7 +58,7 @@ theoremₛ inequality_symmetry (h𝒩)
 
 theoremₛ successor_inequality_derives : Derives intrinsic_zfc_theory []
     (.imp firstNaturalBody (.imp (.neg equalityBody) (.neg successorEqualityBody))) := by
-  have hClosed : Derives intrinsic_zfc_theory []
+  have hClosed : ⊢ₘ[intrinsic_zfc_theory]
       (((Formula.imp firstNaturalBody (.imp (.neg equalityBody) (.neg successorEqualityBody))).forallFreeTop SetSort.set).forallFreeTop SetSort.set) := by
     apply Completeness.strong_completeness PureRosserSchedule.source
     intro 𝒩 h𝒩
@@ -95,7 +95,7 @@ theoremₛ nonzero_code (h𝒩)
     (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩)) (hz : mem 𝒩 zeroNamed (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named) (hZero : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) zeroNamed)
     (hne : input ≠ z 𝒩) : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [named, zeroNamed]]) := by
-  have h := nonzero h𝒩 hi hn hg hne
+  haveₛ h := nonzero via []
   rw [(PureSourceNumeralSyntax.zero_iff h𝒩 hz).mp hZero]
   have hCode := tree_numeral h𝒩 (SyntaxEncode.term (numₘ(0) : SetOpenTerm []))
   change node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode at hCode

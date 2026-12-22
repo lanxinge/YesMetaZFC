@@ -19,9 +19,9 @@ set_predicate Bbasic_d / bbasic_m (s c) in M using I :=
 
 theoremₛ bbasic_exists_l (hKP : M.Models KP) (s : M.Domain) : ∃ c, Bbasic_d I s c := by
   letₛ T := ⟪{(∅[M] as z)}⟫
-  obtain_dep ⟨p, hp⟩ := I.total z s
-  obtainₛ F, hF := ⟪{p}⟫
-  obtain_dep ⟨c, hc⟩ := bpack_exists_l I T z z F
+  obtainₛ p from I.total z s
+  letₛ F := ⟪{p}⟫
+  obtainₛ c from bpack_exists_l I T z z F
   balance via []
 
 theoremₛ bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k : Bbasic_d I s d) : c = d := by
@@ -73,7 +73,7 @@ theoremₛ bbasic_correct_l (hZF : M.Models ZF) {ω A S s c} (hω : M.IsOmega ω
 
 theoremₛ bcode_basic_l (hZF) .. (hω hA hs) :
     ∃ c, Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔ M.MemberSubset s x := by
-  obtain_dep ⟨c, hc⟩ := bbasic_exists_l I (ZF.modelsKP hZF) s
+  obtainₛ c from bbasic_exists_l I (ZF.modelsKP hZF) s
   exact ⟨c, by balance [bbasic_correct_l]⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -143,7 +143,7 @@ theoremₛ bdual_exists_l (hZF) .. (hω hA hH) :
       exact Classical.byContradiction (fun h => hn (fun i c hc =>
         Classical.byContradiction (fun hx => h ⟨i, c, hc, hx⟩)))
     obtain_dep ⟨d, hd, _, hv⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
-    exact ⟨i, d, (dual.2 i d).mpr ⟨c, hc, hd⟩, (hv x).mpr hx⟩
+    balance [dual.2]
 
 set_predicate Binf_d / binf_m (ω H c) in M using I :=
   ⟪∃ G u, Bdual_d(ω, H, G) ∧ Bsup_d(ω, G, u) ∧ Bneg_d(ω, u, c)⟫
@@ -188,7 +188,7 @@ set_predicate Bcover_d / bcover_m (B U s) in M :=
 theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hs : M.CardinalLessOrEqual I S ω) (ho : Open_d S B U) :
     ∃ c, Bcode_d I ω A S c ∧ Bden_d I ω A S B c U := by
-  obtain_dep ⟨J, hJ⟩ := hs
+  obtainₛ J from hs
   obtainₛ (via [bbasic_exists_l I (ZF.modelsKP hZF), bbasic_unique_l I hZF.1]) C, hC :=
     ⟪s ∈ S ↦ c | Bbasic_d(s, c)⟫
   letₛ H := ⟪i, c ∈ (ω ∪ C as W) | ∃ s ∈ S, ⟨s, i⟩[_] ∈ J ∧ Bcover_d(B, U, s) ∧ Bbasic_d(s, c)⟫ using I with hH, he
@@ -196,7 +196,7 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
     refine (he i c).trans
       ⟨fun h => h.2.2, fun h => ?_⟩
     obtain_dep ⟨s, hs, hi, hu, hc⟩ := h
-    exact_pack ⟨(hW i).mpr (Or.inl (hJ.1.output_mem_of_pairMember hi)),
+    exact_pack ⟨(hW i).mpr (Or.inl (by chaseₛ)),
       (hW c).mpr (Or.inr ((hC c).mpr ⟨s, hs, hc⟩)), s, hs, hi, hu, hc⟩
   have family : Bfam_d I ω A S H := by
     refine ⟨⟨hH.1, ?_⟩, ?_⟩
@@ -207,18 +207,18 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
       exact bbasic_unique_l I hZF.1 hc (e.symm ▸ hd)
     · intro i c hc
       obtain_dep ⟨s, hs, hi, _, hc⟩ := (pair i c).mp hc
-      exact ⟨hJ.1.output_mem_of_pairMember hi, (bbasic_correct_l I hZF hω hA hs hc).1⟩
-  obtain_dep ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA family
+      exact ⟨by chaseₛ, (fillₛ bbasic_correct_l via []).1⟩
+  obtain_dep ⟨c, hc, hv⟩ := fillₛ bcode_union_l via []
   refine ⟨c, hc, fun x => ⟨fun hx => ⟨ho.1 x hx, ?_⟩, ?_⟩⟩
   · obtain_dep ⟨s, hs, hsx, hu⟩ := ho.2 x hx
-    obtain_dep ⟨d, hd⟩ := bbasic_exists_l I (ZF.modelsKP hZF) s
-    obtain_dep ⟨i, _, hi⟩ := hJ.1.2.2 s hs
+    obtainₛ d from bbasic_exists_l I (ZF.modelsKP hZF) s
+    chaseₛ [hJ] at s as ⟨i, _, hi⟩
     exact (hv x).mpr ⟨i, d, (pair i d).mpr ⟨s, hs, hi, hu, hd⟩,
-      ((bbasic_correct_l I hZF hω hA hs hd).2 x).mpr hsx⟩
+      ((fillₛ bbasic_correct_l via []).2 x).mpr hsx⟩
   · rintro ⟨hxB, hx⟩
     obtain_dep ⟨i, d, hi, hx⟩ := (hv x).mp hx
     obtain_dep ⟨s, hs, _, hu, hd⟩ := (pair i d).mp hi
-    balance [hu, (((bbasic_correct_l I hZF hω hA hs hd).2 x).mp hx)]
+    balance [hu, (((fillₛ bbasic_correct_l via []).2 x).mp hx)]
 
 set_predicate Borel_d / borel_m (ω A S B K) in M using I :=
   ⟪∃ c, Bcode_d(ω, A, S, c) ∧ Bden_d(ω, A, S, B, c, K)⟫
@@ -228,7 +228,7 @@ theoremₛ borel_compl_l (hZF) {ω A S B K} (hω hA) (hK : Borel_d I ω A S B K)
     ∃ L, (∀ x, M.mem x L ↔ M.mem x B ∧ ¬ M.mem x K) ∧ Borel_d I ω A S B L := by
   obtain_dep ⟨c, hc, hK⟩ := hK
   obtain_dep ⟨d, hd, hv⟩ := bcode_compl_l I hZF hω hA hc
-  obtainₛ L, hL := ⟪z ∈ B | z ∉ K⟫
+  letₛ L := ⟪z ∈ B | z ∉ K⟫
   refine ⟨L, hL, d, hd, fun x => (hL x).trans (and_congr_right fun hx => ?_)⟩
   exact (not_congr ((hK x).trans ⟨And.right, fun h => ⟨hx, h⟩⟩)).trans (hv x).symm
 
@@ -236,7 +236,7 @@ theoremₛ tree_body_borel_l (hZF) {ω A S B T K} (hω hA hs) (hK : Body_d S B T
     Borel_d I ω A S B K := by
   classical
   obtain_dep ⟨U, hU, ho⟩ := tree_body_closed_l (M := M) (ZF.modelsKP hZF) hK
-  obtain_dep ⟨c, hc, hv⟩ := bcode_open_l I hZF hω hA hs ho
+  obtain_dep ⟨c, hc, hv⟩ := fillₛ bcode_open_l via []
   obtain_dep ⟨d, hd, he⟩ := bcode_compl_l I hZF hω hA hc
   refine ⟨d, hd, fun x => ⟨?_, ?_⟩⟩
   · intro hx
@@ -288,7 +288,7 @@ theoremₛ baire_cantor_borel_l (hZF) : ∃ ω D B C A S,
   obtain_dep ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, hs⟩ := ds_spaces_l I hZF
   have body {P Y} (hp : M.CardinalLessOrEqual I P ω) (T : M.Domain) :
       ∃ K, Body_d P Y T K ∧ Borel_d I ω A P Y K := by
-    obtain_dep ⟨K, hK⟩ := tree_body_exists_l (ZF.modelsKP hZF) P Y T
+    obtainₛ K from tree_body_exists_l (ZF.modelsKP hZF) P Y T
     exact ⟨K, hK, by balance [tree_body_borel_l, hB.1]⟩
   exact_pack ⟨ω, D, B, C, A, S, hB, ⟨hB.1, D, hD, hC⟩, hA, hS,
     fun _ h => bcode_open_l I hZF hB.1 hA ha h, fun _ h => bcode_open_l I hZF hB.1 hA hs h,
@@ -307,7 +307,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ bcode_universe_l (hZF : M.Models ZF) (ω A S : M.Domain) :
     ∃ C, ∀ c, M.mem c C ↔ Bcode_d I ω A S c := by
-  obtainₛ P, hP := ⟪𝒫(A)⟫
+  letₛ P := ⟪𝒫(A)⟫
   letₛ Q := ⟪𝒫((A × A as D))⟫ using (kp_pair_l (ZF.modelsKP hZF))
   letₛ W := ⟪𝒫((A × S as V))⟫ using I
   letₛ C := ⟪c ∈ (P × (Q × (P × W as U) as L) as K) | Bcode_d(ω, A, S, c)⟫ using I
@@ -331,8 +331,8 @@ theoremₛ bf_defined_l (hZF) {ω A S} {n} (φ : BinarySchema n) (ρ : Env M n)
     (unique : ∀ i c d, φ.denote ρ i c → φ.denote ρ i d → c = d)
     (bound : ∀ i c, φ.denote ρ i c → M.mem i ω ∧ Bcode_d I ω A S c) :
     ∃ H, Bfam_d I ω A S H ∧ ∀ i c, M.PairMember I i c H ↔ φ.denote ρ i c := by
-  obtain_dep ⟨C, hC⟩ := bcode_universe_l I hZF ω A S
-  obtainₛ V, hV := ⟪ω ∪ C⟫
+  obtainₛ C from bcode_universe_l I hZF ω A S
+  letₛ V := ⟪ω ∪ C⟫
   obtain_dep ⟨H, hh, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ V
   have pair i c : M.PairMember I i c H ↔ φ.denote ρ i c := (he i c).trans
     ⟨fun h => h.2.2, fun h => ⟨(hV i).mpr (Or.inl (bound i c h).1),

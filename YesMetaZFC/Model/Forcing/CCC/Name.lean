@@ -18,9 +18,8 @@ theoremₛ inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
     Neg_d M B R z (Collision_d M B R z b f X Y) b := by
   intro p hp hc
   let ρ : Env M 10 := (((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push t).push w).push f).push X).push Y).push p
-  let α : Formula 1 10 := .conj (inj_name_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3))
-    (.conj (.mem (.bound 6) (.bound 9)) (.conj (below_m (.bound 9) (.bound 8) (.bound 7) (.bound 0) (.bound 6))
-      (collision_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 3) (.bound 2) (.bound 1) (.bound 0))))
+  let α := set! (x Y X f w t a z R B) ⟪⌜inj_name_m⌝ₚ(B, R, z, a, t, w, f) ∧ a ∈ B ∧
+    ⌜below_m⌝ₚ(B, R, z, x, a) ∧ ⌜collision_m⌝ₚ(B, R, z, a, f, X, Y, x)⟫
   have spec (N : SetTheory.Structure.{u}) (hE : Extensional N) (η : Env N 10) :
       Formula.satisfies η α ↔ Inj_name_d N (η.bound 9) (η.bound 8) (η.bound 7) (η.bound 6) (η.bound 5) (η.bound 4) (η.bound 3) ∧
         N.mem (η.bound 6) (η.bound 9) ∧ Below_d N (η.bound 9) (η.bound 8) (η.bound 7) (η.bound 0) (η.bound 6) ∧
@@ -41,7 +40,7 @@ theoremₛ inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
     obtain_dep ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
     obtain ⟨T, ht⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.1
     obtain ⟨W, hw⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.1
-    obtain ⟨F, hF⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.2.1
+    obtainₛ F from name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.2.1
     have hInj := inj_name_val_l L hN hU hf hbU ht hw hF
     apply (Formula.satisfies_falsum_iff η).mpr
     exact hyv (hi (hInj.2 (e y) (e v) (e x)
@@ -55,14 +54,11 @@ theoremₛ inj_name_value_l (O hZF) {b t w f X p x s}
     (hp : Below_d M B R z p b) (hx : Check_d M b x s) (hs : Mem_force_d M B R z p s t) :
     ∃ y, M.mem y X ∧ ∃ q, Below_d M B R z q b ∧ Value_d M B R z b f q x y := by
   let ρ : Env M 11 := ((((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push t).push w).push f).push X).push p).push x).push s
-  let α : Formula 1 11 := .conj (inj_name_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4))
-    (.conj (.mem (.bound 7) (.bound 10)) (.conj (check_m (.bound 7) (.bound 3) (.bound 5))
-      (.conj (below_m (.bound 10) (.bound 9) (.bound 8) (.bound 2) (.bound 7))
-        (.conj (check_m (.bound 7) (.bound 1) (.bound 0))
-          (mem_force_m (.bound 10) (.bound 9) (.bound 8) (.bound 2) (.bound 0) (.bound 6))))))
-  let β : Formula 1 11 := .existsE (.conj (.mem .newest (.bound 4)) (.existsE
-    (.conj (below_m (.bound 12) (.bound 11) (.bound 10) .newest (.bound 9))
-      (value_m (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 6) .newest (.bound 3) (.bound 1)))))
+  let α := set! (x y v u f w t b z R B) ⟪⌜inj_name_m⌝ₚ(B, R, z, b, t, w, f) ∧ b ∈ B ∧
+    ⌜check_m⌝ₚ(b, u, w) ∧ ⌜below_m⌝ₚ(B, R, z, v, b) ∧ ⌜check_m⌝ₚ(b, y, x) ∧
+    ⌜mem_force_m⌝ₚ(B, R, z, v, x, t)⟫
+  let β := set! (_ x _ u f _ _ b z R B) ⟪∃ y, y ∈ u ∧ ∃ s, ⌜below_m⌝ₚ(B, R, z, s, b) ∧
+    ⌜value_m⌝ₚ(B, R, z, b, f, s, x, y)⟫
   have raw (N : SetTheory.Structure.{u}) (hE : Extensional N) (η : Env N 11) :
       Formula.satisfies η α ↔ Inj_name_d N (η.bound 10) (η.bound 9) (η.bound 8) (η.bound 7) (η.bound 6) (η.bound 5) (η.bound 4) ∧
         N.mem (η.bound 7) (η.bound 10) ∧ Check_d N (η.bound 7) (η.bound 3) (η.bound 5) ∧
@@ -95,14 +91,14 @@ theoremₛ inj_name_value_l (O hZF) {b t w f X p x s}
   have hbU := hU.upward (η.bound 2) (η.bound 7) hpU hbN hpb.2.2
   obtain_dep ⟨e, he, hm, _⟩ := check_map_l L hN hU hbU
   obtain ⟨T, ht⟩ := name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.1
-  obtain ⟨F, hF⟩ := name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.2.2.1
+  obtainₛ F from name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.2.2.1
   have hInj := inj_name_val_l L hN hU hf hbU ht (he _ _ hX) hF
   have hxT := (qval_mem_forcing_l L hN hU (he _ _ hx) ht).mp ⟨_, hpU, hs⟩
   obtain_dep ⟨v, hv, hxv⟩ := hInj.1.2.2 _ hxT
   obtain_dep ⟨y, hy, hye⟩ := (hm _ v).mp hv
   subst v
   obtain_dep ⟨q, hq, hqy⟩ := (value_truth_l L hN hU hbU e hm he hF (η.bound 1) y).mpr hxv
-  obtain_dep ⟨r, hr, hrq, hrb⟩ := hU.directed q (η.bound 7) hq hbU
+  obtain_dep ⟨r, hr, hrq, hrb⟩ := fillₛ hU.directed .. hq hbU
   have hrpos := hU.proper r hr
   exact (out N hN.1 η).mpr ⟨y, hy, r, ⟨hrpos.1, hrpos.2, hrb⟩,
     value_lower_l L _ _ _ _ q r (hU.proper q hq).1 ⟨hrpos.1, hrpos.2, hrq⟩ hqy⟩
@@ -119,20 +115,20 @@ theoremₛ ccc_name_cover_l (O) (hZFC : M.Models ZFC) {ω b t w f Y}
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f
-  let φ : BinarySchema 5 := { code := closedₛ .existsE (.conj (below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 4))
-    (value_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2))) }
+  let φ : BinarySchema 5 := { code := closedₛ set! (x y f u z R B) ⟪∃ r, ⌜below_m⌝ₚ(B, R, z, r, u) ∧
+    ⌜value_m⌝ₚ(B, R, z, u, f, r, x, y)⟫ }
   have hφ n x : φ.denote ρ n x ↔ ∃ q, Below_d M B R z q b ∧ Value_d M B R z b f q x n := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
-  obtainₛ g, hg := ⟪idₛ(ω)⟫ using I
+  letₛ g := ⟪idₛ(ω)⟫ using I
   apply ZFC.countable_cover_l I hZFC hω φ ρ ⟨g, hg.1⟩
   · intro n hn D hD
     exact ccc_fiber_l O hZFC hc hb hn (inj_name_no_collision_l O hZF hb h)
       (fun x => (hD x).trans (and_congr_right fun _ => hφ n x))
   · intro x hx
     obtain_dep ⟨p, s, hp, hs, ht⟩ := hy x hx
-    obtain_dep ⟨n, hn, hv⟩ := inj_name_value_l O hZF hb h hw hp hs ht
-    exact ⟨n, hn, (hφ n x).mpr hv⟩
+    obtain_dep ⟨n, hn, hv⟩ := fillₛ inj_name_value_l via []
+    balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

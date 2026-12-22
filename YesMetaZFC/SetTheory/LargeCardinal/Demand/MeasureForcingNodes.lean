@@ -19,7 +19,7 @@ private theoremₛ rq_label_bound_at_l {U_t C L U c X A δ q a} (fn : Fn0_d U_t 
   rintro ⟨d,Y,B,γ,r,ud,code',ag⟩
   have eq := (fn0_function_l (ZF.modelsKP Z) fn).1.2 U d c ud uc
   subst d
-  exact (code'.unique_l code).2.2.1 ▸ ag
+  balance [code'.unique_l]
 
 include ei ef in
 theoremₛ rq_label_bound_image_l {ω P κ θ U_t C L U a} {V_t D K π V}
@@ -27,9 +27,9 @@ theoremₛ rq_label_bound_image_l {ω P κ θ U_t C L U a} {V_t D K π V}
     (lifted : Rq_pool_alignment_d ZN e κ θ U_t L V_t K π)
     (uv : Rd_entry_d (e U) V π) (u_t : M.mem U U_t) :
     Rq_label_bound_d L U a ↔ Rq_label_bound_d K V (e a) := by
-  obtain_dep ⟨c,_,uc⟩ := old.function.2.1 U u_t
+  chaseₛ [old.function] at U as ⟨c,_,uc⟩
   obtain_dep ⟨n,X,A,δ,q,_,code,_,_,_⟩ := old.row U c uc
-  obtain_dep ⟨d,A',r,vd,cd,_,_,_,_,_⟩ := lifted.read U c X A δ q V uc code uv
+  obtain_dep ⟨d,A',r,vd,cd,_,_,_,_,_⟩ := fillₛ lifted.read via []
   exact (rq_label_bound_at_l Z old.function uc code).trans
     ((image_member_l e ei ef).symm.trans (rq_label_bound_at_l ZN new.function vd cd).symm)
 
@@ -46,13 +46,13 @@ theoremₛ rq_label_step_image_l {ω P Q T s t ℓ κ θ U_t C L n m U V a b}
   have fn := (fn0_function_l kp ft).1.2
   obtain_dep ⟨c,X,A,δ,q,uc,cc,xx,u,h⟩ := old.at_l Z (ft.bound_l nU).2 cand nU fn
   obtain_dep ⟨d,Y,B,γ,r,vd,dd,yy,v,k⟩ := old.at_l Z (ft.bound_l mV).2 cand mV fn
-  obtain_dep ⟨c',A',q',uc',cc',u',_,ub,h',qr⟩ := lifted.read U c X A δ q U' uc cc uu
-  obtain_dep ⟨d',B',r',vd',dd',v',_,vb,k',rr⟩ := lifted.read V d Y B γ r V' vd dd vv
+  obtain_dep ⟨c',A',q',uc',cc',u',_,ub,h',qr⟩ := fillₛ lifted.read via [cc]
+  obtain_dep ⟨d',B',r',vd',dd',v',_,vb,k',rr⟩ := fillₛ lifted.read via [dd]
   have sx := (rq_words_l Z).mp xx
   have sy := (rq_words_l Z).mp yy
   obtain_dep ⟨t₀,fp,law⟩ := rq_prefix_map_l Z nm sx sy
   have push := (rq_project_iff_push_l Z sx sy u.1 law).mp (cand.2 n m U V nU mV nm)
-  have push' := rq_push_image_l Z ZN e ei ef fp push v' u' vb ub
+  haveₛ push' := rq_push_image_l via []
   have lift z := rq_lift_value_image_l Z ZN e ei ef fp push h k h' k'
     v.1 u.1 v'.1 u'.1 push' qr rr a z
   have law' := rq_prefix_law_image_l Z ZN e ei ef fp law
@@ -61,7 +61,7 @@ theoremₛ rq_label_step_image_l {ω P Q T s t ℓ κ θ U_t C L n m U V a b}
     (?_ : (∃ z, Rq_lift_value_d Y X θ t₀ q r a z ∧ M.mem b z) ↔ _)
   refine Iff.trans ?_ (rq_label_step_at_l ZN new.function uc' vd' cc' dd' fp' law').symm
   constructor
-  · chaseₛ
+  · balance via []
   · rintro ⟨z,az,bz⟩
     have zg : N.mem z (e γ) := az.elim fun f ⟨g,_,gz,_⟩ => k'.function.output_mem_of_pairMember gz
     obtain ⟨z₀,_,rfl⟩ := (ef γ z).mp zg
@@ -107,7 +107,7 @@ theoremₛ rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ}
     have mw := ow.transitive k kw m mk
     have tf := fn0_function_l kn ((rq_fn_image_l Z ZN e ei ef m U_t t).mp ft)
     obtain_dep ⟨t',tf',rec⟩ := ZF.fseq_compose_l J ZN lifted.map.1.1 tf
-    obtain_dep ⟨V,_,uv⟩ := lifted.map.1.1.2.2 (e U) (mem.mpr (ft.bound_l nU).2)
+    chaseₛ [lifted.map] at (e U) as ⟨V,_,uv⟩
     exact_pack ⟨t',V,rec,uv,mem.mpr jk,(index t' (e j)).mpr ⟨t,j,tj,rfl,rec⟩,e m,mem.mpr mk,suc.mp b,
       fn0_of_function_l kn tf',(rec.2 (e n) V).mpr ⟨e U,(edge n U t).mp nU,uv⟩,
       by balance [Iff.mp, rq_candidate_image_l]⟩
@@ -116,7 +116,7 @@ theoremₛ rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ}
         Rq_ready_d ω P Q T U_t i k s t n U j := by
     obtain_dep ⟨jk,tj',m',mk',b,ft',nV,cand⟩ := r
     obtain_dep ⟨t,j,tj,rfl,rec⟩ := (index t' j').mp tj'
-    obtain_dep ⟨m,mw,tf⟩ := (words t).mp (ii.input_mem_of_pairMember tj)
+    obtain_dep ⟨m,mw,tf⟩ := (words t).mp (by chaseₛ)
     have ft := fn0_of_function_l kp tf
     have et := fn0_function_l kn ((rq_fn_image_l Z ZN e ei ef m U_t t).mp ft)
     have g := rec.function_l J ZN lifted.map.1.1 et
@@ -191,9 +191,9 @@ theoremₛ rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p}
       by balance [Iff.mp, rq_checks_image_l]⟩
   · rintro ⟨k,kw,s,f,fs,ff,zip,check⟩
     obtain_dep ⟨n,s₀,nw,sf,rfl,rfl⟩ :=
-      image_finite_function_pull_l Z ZN e ei ef hw hw' kw (fn0_function_l kn fs)
+      (fillₛ image_finite_function_pull_l via [fn0_function_l kn fs])
     obtain_dep ⟨m,f₀,_,fg,mn,rfl⟩ :=
-      image_finite_function_pull_l Z ZN e ei ef hw hw' kw (fn0_function_l kn ff)
+      (fillₛ image_finite_function_pull_l via [fn0_function_l kn ff])
     have eq := ei mn
     subst m
     have f₀f := fn0_of_function_l kp fg
@@ -222,10 +222,10 @@ theoremₛ rq_complement_image_l {ω P Q T U_t L i κ θ C D Λ Y H R}
       obtain_dep ⟨n,nw,fn⟩ := (space b).mp bh
       balance [rq_complement_node_image_l, fn.1.1]
     constructor
-    · chaseₛ
-    · chaseₛ
+    · balance via []
+    · balance via []
   have pair' := image_product_l (hEN := ZN.1) (hPN := KP.exists_pair (ZF.modelsKP ZN)) e ei ef pair
-  have space' := image_fseq_l Z ZN e ei ef hw hw' space
+  haveₛ space' := image_fseq_l via [space]
   obtain_dep ⟨R',tree,node',proj⟩ := rq_complement_tree_l ZN hw' pair' space'
     (P := e P) (Q := e Q) (T := e T) (U_t := V_t) (e := i') (θ := e θ) («J» := K)
   have eq := ZN.1.eq_of_same_members R' (e R) fun p => (node' p).trans (val p).symm

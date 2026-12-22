@@ -79,7 +79,7 @@ theoremₛ Tg_setup_d.generic_indices_l {p} {X F L G O σ R a}
         Tg_aux_data_d a₀ ℓ s κ u ∧ M.mem κ p.δ ∧ Tg_growth_d hM p.e p.c p.A n₀ h₀ κ B ∧
         Tg_event_d I p.c n₀ p.e t₀ a₀ ∧ Rd_entry_d n i E ∧ Rd_entry_d i (e a₀) g := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, a₀, i, en, succ, hn₀, nh, mt, fh₀, aux, event, ki, ga, _⟩ :=
-      setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run hn
+      (fillₛ setup.generic_round_l via [])
     obtain_dep ⟨ℓ, s, κ, u, _, _, _, _, _, B, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
       data, hκ, _, _, _, _, _, _, _, _, _, _, _, growth, _⟩ := aux
     exact_pack ⟨n₀, m₀, h₀, t₀, a₀, i, ℓ, s, κ, u, B, en, succ, hn₀, nh, mt, fh₀, data, hκ, growth,
@@ -114,7 +114,7 @@ theoremₛ Tg_setup_d.generic_indices_l {p} {X F L G O σ R a}
       · have eq := sm.predecessor_eq hM.1 (setup.omega.members_areOrdinals (ZF.modelsKP hM) n₀ hn₀) sj; subst j
         obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three hn₀
         have eq := ev.unique_l hM (setup.omega.members_areOrdinals (ZF.modelsKP hM) p.c hc) fh₁ ev₀; subst b
-        exact (data.unique_l data₀).2.2.1 ▸ below
+        balance [data.unique_l]
     exact ek.symm ▸ el.symm ▸ (image_member_l e hi he).mpr lt
   have oδ : N.IsOrdinal (e p.δ) :=
     (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp setup.limit.1
@@ -123,8 +123,8 @@ theoremₛ Tg_setup_d.generic_indices_l {p} {X F L G O σ R a}
     (fun x y z _ _ hz xy yz => (oδ.mem hz).transitive y yz x xy) (fun _ _ _ _ succ nk ml => next succ nk ml)
   have inj : N.IsSetInjectionFromTo J E (e p.ω) (e p.ω) := by
     refine ⟨ef, fun n m i ni mi => ?_⟩
-    obtain_dep ⟨κ, _, nk⟩ := pf.2.2 n (ef.input_mem_of_pairMember ni)
-    obtain_dep ⟨ν, _, ml⟩ := pf.2.2 m (ef.input_mem_of_pairMember mi)
+    chaseₛ [pf] at n as ⟨κ, _, nk⟩
+    chaseₛ [pf] at m as ⟨ν, _, ml⟩
     obtain_dep ⟨j, b, ℓ, s, u, nj, jb, data⟩ := ((pr n κ).mp nk).2
     have eq := ef.1.2 n j i nj ni; subst j
     have eq : ν = κ := align mi jb data ((pr m ν).mp ml).2; subst ν
@@ -182,8 +182,8 @@ theoremₛ Tg_setup_d.generic_play_l {p} {X F L G O σ R a}
       exact ⟨(fn0_function_l (ZF.modelsKP hN) digits.1).1.1, fun i y =>
         ⟨fun iy => (hn i (digits.1.bound_l iy).1).elim, fun iy => (hn i iy.1).elim⟩⟩
     · intro n hn ih m succ t z mt dz
-      obtain_dep ⟨h, _, nh⟩ := run.1.2.1 n hn
-      obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run n h nh
+      chaseₛ [run.1] at n as ⟨h, _, nh⟩
+      obtain_dep ⟨n₀, h₀, en, eh, hh, ready⟩ := fillₛ setup.generic_states_l via [c, nh]
       subst n h
       obtain_dep ⟨m₀, sm, hm⟩ := setup.omega.1.2 n₀ ready.1
       have eq := (image_successor_l (hEN := hN.1) e hi he hZ.1 sm).eq hN.1 succ; subst m
@@ -191,18 +191,18 @@ theoremₛ Tg_setup_d.generic_play_l {p} {X F L G O σ R a}
       obtain_dep ⟨hn₀, r, s, hr, fh, _, digits, _⟩ := saved
       have old := digits.image_l hZ hN e hi he setup.omega hc hn₀
         ⟨setup.omega.members_areOrdinals (ZF.modelsKP hZ) r hr, (fn0_function_l (ZF.modelsKP hZ) fh).1, (fn0_function_l (ZF.modelsKP hZ) fh).2.1⟩
-      have cut := ih (e h₀) (e s) nh old
+      haveₛ cut := ih via []
       obtain_dep ⟨x, q, input, pair, qt⟩ := run.2.2 (e n₀) (e m₀) (e h₀) t succ nh mt
       have hx : N.mem x (e p.A) := input.elim (fun h => (ff.bound_l h.2).2)
         (fun h => h.2.symm ▸ (image_member_l e hi he).mpr ha)
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, z₀, y, endt, hy, event, odd, _⟩ :=
         ready.generic_step_l hZFC hN e hi he setup hd root histories owner control hw c surj hh sm hx pair qt
-      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := c.step (e h₀) x q t pair qt
+      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := fillₛ c.step .. pair qt
       have sub : N.MemberSubset (e h₀) t := fun v hv => e₃.subset_l J v (e₂.subset_l J v (e₁.subset_l J v hv))
       obtain_dep ⟨_, _, ft⟩ := (c.space t).mp (run.1.bound_l mt).2
-      obtain_dep ⟨z', endz, dz'⟩ := old.append_l hN hw oc hn succ sub ft.1 hy event
+      obtain_dep ⟨z', endz, dz'⟩ := fillₛ old.append_l via [ft.1]
       have eq := dz'.unique_l hN dz; subst z'
-      obtain_dep ⟨v, _, nv⟩ := ff.2.1 (e n₀) hn
+      chaseₛ [ff] at (e n₀) as ⟨v, _, nv⟩
       have yv : y = v := by
         by_cases even : Gm_even_d J (e p.ω) (e n₀)
         · have xa : x = e a := input.elim (fun h => (h.1 even).elim) And.right
@@ -213,7 +213,7 @@ theoremₛ Tg_setup_d.generic_play_l {p} {X F L G O σ R a}
       exact (ds_restrict_iff_l J (fn0_function_l (ZF.modelsKP hN) dz.1) fn.1).mpr
         (ds_append_sub_l J hN.1 (fn0_function_l (ZF.modelsKP hN) old.1) endz
           ((ds_restrict_iff_l J (fn0_function_l (ZF.modelsKP hN) old.1) fn.1).mp cut) (yv.symm ▸ nv))
-  exact fun n h z nh dz => all n (run.1.bound_l nh).1 h z nh dz
+  balance [run.1.bound_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -252,7 +252,7 @@ theoremₛ Tg_setup_d.capture_threshold_l {p}
         Tg_aux_d hM p n h a := by
   have fn := fn0_function_l (ZF.modelsKP hN) c.enumeration
   have hfn := fn0_function_l (ZF.modelsKP hN) run.1
-  obtain_dep ⟨E, inj, er, first⟩ := setup.generic_indices_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run
+  obtain_dep ⟨E, inj, er, first⟩ := fillₛ setup.generic_indices_l via []
   -- 界住旧轮及所需前缀以前的全部编号，首达该界的轮次必严格晚于二者。
   have max : ∃ d, M.mem d p.ω ∧ (M.mem ℓ d ∨ ℓ = d) ∧ (M.mem k d ∨ k = d) := by
     rcases (setup.omega.isOrdinal (ZF.modelsKP hM)).wellOrder.linear.compare ℓ hℓ k hk with eq | lt | gt
@@ -283,7 +283,7 @@ theoremₛ Tg_setup_d.capture_threshold_l {p}
   have eqv := inj.1.1.2 (e n₀) v j nv ((er (e n₀) j).mpr ⟨hn, e h, nh, ki⟩); subst v
   obtain_dep ⟨j₀, hj₀, sj⟩ := setup.omega.exists_predecessor_of_mem_of_nonempty hM hn₀ ⟨ℓ, ln⟩
   obtain_dep ⟨j₁, m₁, h₁, t₁, a₃, v, ej, sm, _, jh, mt, _, aux₀, ev, kv, gv, _⟩ :=
-    setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run ((image_member_l e hi he).mpr hj₀)
+    (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr hj₀])
   have eqj := hi ej; subst j₁
   have eqm := sm.eq hM.1 sj; subst m₁
   have eqt := hi (hfn.1.2 (e n₀) (e t₁) (e h) mt nh); subst t₁
@@ -305,14 +305,14 @@ theoremₛ Tg_setup_d.capture_threshold_l {p}
     obtain_dep ⟨j, div, z, code, hz⟩ := ev
     exact ⟨j, div, z, code, sub z hz⟩
   -- 历史包含保留旧请求和回答；真实对局一致性给出捕获所需的实数前缀。
-  obtain_dep ⟨n', h', en', eh', _, ready⟩ := setup.generic_states_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run (e n₀) (e h) nh
+  obtain_dep ⟨n', h', en', eh', _, ready⟩ := fillₛ setup.generic_states_l via [c, nh]
   have eqn := hi en'; subst n'
   have eqh := hi eh'; subst h'
   obtain_dep ⟨_, z₀, z, hz₀, fh, div, digits, _⟩ := ready
   obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three hn₀
   have imageDigits := digits.image_l hM hN e hi he setup.omega hc hn₀
     ⟨setup.omega.members_areOrdinals (ZF.modelsKP hM) z₀ hz₀, (fn0_function_l (ZF.modelsKP hM) fh).1, (fn0_function_l (ZF.modelsKP hM) fh).2.1⟩
-  have real := setup.generic_play_l hN e hi he hZFC hd root histories owner control ha hw c surj ff values follows run (e n₀) (e h) (e z) nh imageDigits
+  haveₛ real := setup.generic_play_l via []
   have fs' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he (fn0_function_l (ZF.modelsKP hM) fs)
   have sz := ds_prefix_mono_l J fs' (fn0_function_l (ZF.modelsKP hN) imageDigits.1).1 cut real
     ((hw.members_areOrdinals (ZF.modelsKP hN) (e n₀) hn).transitive (e k) ((image_member_l e hi he).mpr kn))
@@ -354,15 +354,15 @@ theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U :
   obtain_dep ⟨_, _, _, _, _, _, d, N, W, P, σ, branch, _, _, mn, cone, ready, hs, _, root⟩ := ret
   have hw := tree.tree.omega
   obtain_dep ⟨j, hroot, comp, _, _⟩ := root
-  have omega := hj.omega_l I hZF hw sb.transitive su.transitive mb mu sb.omega_mem
+  haveₛ omega := hj.omega_l via [sb.transitive, su.transitive, sb.omega_mem]
   have nat := hj.natural_l hZF hw sb.transitive su.transitive mb mu sb.omega_mem
-  have ar := h.archive_l hZF hw columns
+  haveₛ ar := h.archive_l via []
   have hf : Tg_graph_d I ω H₀ := (hj.tg_graph_l hZF hw sb.transitive su.transitive mb mu omega hH).mpr ⟨archive, ar.1⟩
   obtain_dep ⟨_, sn⟩ := ready
   have actual i c (hc : Rd_entry_d i c Q₀) := (small.tree.sources i c hc).mem_l hZF
     (models i c hc)
-  have compatible := it_cone_pull_subset_l hZF hw sb.transitive su.transitive sn.transitive mb mu mn hj
-    sb.omega_mem (hj.1.1.input_mem_of_pairMember hQ) hG small.tree.diagram tree.tree.diagram models cone.toIt_embedding_d
+  haveₛ compatible := it_cone_pull_subset_l via [sb.transitive, su.transitive, sn.transitive, sb.omega_mem,
+    hj.1.1.input_mem_of_pairMember hQ, small.tree.diagram, tree.tree.diagram, cone.toIt_embedding_d]
   have growth := compatible.odd_l hZF hw tree.tree.diagram ar.2.1 ar.2.2
   suffices nodes : ∀ m i r t₀, M.mem i b → Rd_entry_d m r (U 5) → KPair_d M r i t₀ → ∃ n S s t g,
       M.mem n ω ∧ M.mem S N ∧ M.mem s N ∧ M.mem t N ∧ M.mem g N ∧
@@ -375,12 +375,12 @@ theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U :
       fun i => (params i.succ).elim fun x h => ⟨x, h.2⟩⟩
     intro i j hij
     obtain_dep ⟨c, X, R, hc, mx⟩ := small.tree.diagram.model_l hZF (branch.subset i ((cone.domain i).mpr ⟨j, hij⟩))
-    exact (cone.elementary i j c X R hij hc mx).1.1.1
+    balance [cone.elementary]
   intro m i r t₀ hi hr pair
   have hm := (ar.1 m).mpr ⟨r, hr⟩
-  obtain ⟨r₀, hr₀⟩ := (hf.2 m).mp hm
-  have hrB := (rd_entry_transitive_l sb.transitive (hj.1.1.input_mem_of_pairMember hH) hr₀).2
-  obtain_dep ⟨r', _, hrr⟩ := hj.1.1.2.2 r₀ hrB
+  obtainₛ r₀ from (hf.2 m).mp hm
+  have hrB := (rd_entry_transitive_l sb.transitive (by chaseₛ) hr₀).2
+  chaseₛ [hj.1] at r₀ as ⟨r', _, hrr⟩
   have eq := archive.2 m r' r ((hj.entry_l hZF hw sb.transitive su.transitive mb mu (nat m hm) hrr hH).mp hr₀) hr
   subst r'
   obtain_dep ⟨p, pr, hp⟩ := hr
@@ -408,14 +408,14 @@ theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U :
     exact (rt_tuple_source_l hZF.1 sy.source.transitive ny v q₀).mp
       ((rt_tuple_sat_l (rt_model_ext_l hZF.1 sy.source.transitive ny) ε (fun i : Fin 56 => .bound i.succ) .newest).mp valid)
   obtain_dep ⟨s, _, values⟩ := hj.tuple_preimage_l hZF hw sb.transitive su.transitive mb mu (images 9) tuple
-  obtain_dep ⟨hn, member, node⟩ := saved.node_l hZF hw modelY sy.source.transitive cq
+  obtain_dep ⟨hn, member, node⟩ := fillₛ saved.node_l via [sy.source.transitive]
   let n := (ρ.bound 22).val
   have hiω := branch.subset i hi
-  obtain ⟨a₀, ha₀⟩ := (small.tree.diagram.model_domain i).mp hiω
+  obtainₛ a₀ from (small.tree.diagram.model_domain i).mp hiω
   have yt := sy.source.transitive
   obtain_dep ⟨Y₀, R', K', my, sy⟩ := actual i a₀ ha₀
-  have haB := (rd_entry_transitive_l sb.transitive (hj.1.1.input_mem_of_pairMember hQ) ha₀).2
-  obtain_dep ⟨a', _, haa⟩ := hj.1.1.2.2 a₀ haB
+  have haB := (rd_entry_transitive_l sb.transitive (by chaseₛ) ha₀).2
+  chaseₛ [hj.1] at a₀ as ⟨a', _, haa⟩
   have ha := (hj.entry_l hZF hw sb.transitive su.transitive mb mu (nat i hiω) haa hQ).mp ha₀
   obtain_dep ⟨a'', ha', my'⟩ := ar.2.1 m i Y R μ K η C L V q row
   have eq := tree.tree.diagram.model_function.2 i a' a'' ha ha'
@@ -430,14 +430,12 @@ theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U :
     (hj.member_l I hZF hw mb mu (values a.succ.succ) imageY).mpr (member a)
   let x : Fin 5 → M.Domain := fun a => [n, s 21, s 42, s 43, s 44].get a
   let y : Fin 5 → M.Domain := fun a => [n, (ρ.bound 19).val, (ρ.bound 40).val, (ρ.bound 41).val, (ρ.bound 42).val].get a
-  have xy : ∀ a, Rd_entry_d (x a) (y a) π :=
-    Fin.cases (nat n hn) (Fin.cases (values 21) (Fin.cases (values 42)
-      (Fin.cases (values 43) (Fin.cases (values 44) (fun a => Fin.elim0 a)))))
+  have xy : ∀ a, Rd_entry_d (x a) (y a) π := by rowₛ [nat n hn, values 21, values 42, values 43, values 44]
   have smallNode := (hj.tg_node_l hZF hw sb.transitive su.transitive mb mu xy).mpr node
   obtain_dep ⟨j, hjP⟩ := (cone.domain i).mp hi
-  have leg := cone.elementary i j a₀ Y₀ R' hjP ha₀ my.1
-  obtain_dep ⟨S, hS, iS⟩ := leg.1.1.2.2 (s 21) (smallMember 19)
-  obtain_dep ⟨s', hs', is⟩ := leg.1.1.2.2 (s 42) (smallMember 40)
+  haveₛ leg := cone.elementary .. hjP ha₀ my.1
+  chaseₛ [leg.1, (smallMember 19)] at (s 21) as ⟨S, hS, iS⟩
+  chaseₛ [leg.1, (smallMember 40)] at (s 42) as ⟨s', hs', is⟩
   obtain_dep ⟨t', ht', it⟩ := leg.1.1.2.2 (s 43) (smallMember 41)
   obtain_dep ⟨g, hg, ig⟩ := leg.1.1.2.2 (s 44) (smallMember 42)
   have fixed := leg.natural_l hZF hw sy.transitive sn.transitive my mn sy.omega_mem n hn
@@ -473,23 +471,23 @@ theoremₛ Tg_sequence_d.branch_l {ω c o C γ Z A D H θ X R S x Y F}
   obtain_dep ⟨U,tree,archive,columns⟩ := h.union_l hZF hw
   have root := tree.tree.root o ho
   have rootTree := h.root_tree_l hZF columns names
-  have plays := h.archive_play_l hZF tree columns root model played
+  haveₛ plays := h.archive_play_l via []
   obtain_dep ⟨B,branch,bs⟩ := h.even_branch_l hZF tree.tree columns
-  have ill := h.even_limit_l hZF tree columns branch bs
+  haveₛ ill := h.even_limit_l via []
   obtain_dep ⟨b,back⟩ := it_hull_return_l hZFC tree (h.models_l hZF (columns 1)) model rank ho ill
     (Fin.cases (U 5) (Fin.cases H (fun _ : Fin 1 => S)))
   obtain_dep ⟨odd,different⟩ := back.branch_l hZF
-  obtain_dep ⟨_,tail⟩ := h.odd_tail_l hZF tree columns branch bs odd different
-  obtain_dep ⟨π,N,P,returnedModel,limit,params⟩ := h.odd_limit_l hZF tree archive columns back
-  obtain_dep ⟨D',J,F',returned⟩ := h.return_sequence_l hZF tree archive columns odd tail limit
+  obtain_dep ⟨_,tail⟩ := fillₛ h.odd_tail_l via []
+  obtain_dep ⟨π,N,P,returnedModel,limit,params⟩ := fillₛ h.odd_limit_l via []
+  obtain_dep ⟨D',J,F',returned⟩ := fillₛ h.return_sequence_l via []
   obtain ⟨g₀,union₀⟩ := returned.union_l hZF 0
   obtain ⟨g₁,union₁⟩ := returned.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := returned.union_l hZF 2
-  let g : Fin 3 → M.Domain := Fin.cases g₀ (Fin.cases g₁ (fun _ => g₂))
+  let g : Fin 3 → M.Domain := [g₀, g₁, g₂].get
   have unions : ∀ a, Tg_return_union_d hZF ω N F' a (g a) := by rowₛ
   obtain_dep ⟨S',σ,origin⟩ := returnedModel.tree_l hZF hw ho tree.tree.diagram root memS (params 1) rootTree plays
-  obtain_dep ⟨Y',q,t,u,cofinal,ft,fu,join⟩ := returned.image_l hZF (v_transitive_l I rank) model origin input unions
-  have full := cofinal.branch_l hZF hw space closed
+  obtain_dep ⟨Y',q,t,u,cofinal,ft,fu,join⟩ := fillₛ returned.image_l via [v_transitive_l I rank]
+  haveₛ full := cofinal.branch_l via []
   balance via [full]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -523,7 +521,7 @@ theoremₛ Tg_game_d.transfer_l {p} {X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ
       Cg_win_d I false p.ω p.A F J B W τ := by
   have hw := game.setup.omega
   have ho := game.setup.empty
-  obtain_dep ⟨θ,X,R,c,C,γ,V,_,rank,model,limit,hwV,hAV,memS,v,u,run,num,image⟩ := game.run_start_l hZFC woodin root win
+  obtain_dep ⟨θ,X,R,c,C,γ,V,_,rank,model,limit,hwV,hAV,memS,v,u,run,num,image⟩ := fillₛ game.run_start_l via []
   let q : Fin 64 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v u
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
   have initial : Tg_run_code_d hZF p.ω c p.e C γ V p.A p.e r := by
@@ -531,14 +529,14 @@ theoremₛ Tg_game_d.transfer_l {p} {X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ
     simpa only [q,Fin.addCases_left,Fin.addCases_right] using run
   obtain_dep ⟨D,E,K,machine⟩ := initial.choice_l hZFC hw ho limit hwV hAV ⟨q,code,image⟩
   obtain_dep ⟨F,J,B,W,finite,bs,turns,payoff⟩ := tg_projection_game_l hZF hw p.A Y T p.S
-  obtain_dep ⟨τ,strategy,values⟩ := machine.strategy_l hZF hw ho ha finite
+  obtain_dep ⟨τ,strategy,values⟩ := fillₛ machine.strategy_l via []
   refine_pack ⟨F,J,B,W,τ,finite,bs,turns,payoff,strategy,?_⟩
   intro x hx follows bad
   have input := fn0_of_function_l (ZF.modelsKP hZF) ((bs x).mp hx)
   have play : Gm_follows_d I false p.ω τ x := fun n hn odd s cut y ny =>
     follows n hn (fun nj => odd ((turns n).mp nj).2) s cut y ny
-  obtain_dep ⟨H,sequence,names,played⟩ := machine.sequence_l hZF hw ho ha finite strategy values input play
-  obtain_dep ⟨q,t,u,fn,branch,ft,fu,join⟩ := sequence.branch_l hZFC hw ho rank model memS names played input space tree
+  obtain_dep ⟨H,sequence,names,played⟩ := fillₛ machine.sequence_l via []
+  obtain_dep ⟨q,t,u,fn,branch,ft,fu,join⟩ := fillₛ sequence.branch_l via []
   exact ((payoff x).mp bad).2 ⟨q,t,u,fn,branch,ft,fu,join⟩
 
 /-! 将 5.15 的完整转移直接包装为投影博弈获胜证书。
@@ -548,7 +546,7 @@ theoremₛ Tg_game_d.transfer_projection_win_l
     ..
     (game woodin root win ha space tree) :
     Tg_projection_win_d hZF false p.ω p.A Y T p.S := by
-  balance via [game.transfer_l hZFC woodin root win ha space tree]
+  balance via [(fillₛ game.transfer_l via [])]
 
 end Transfer
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -570,11 +568,10 @@ theoremₛ tg_join_targets_l {ω A B C P Y f t g q}
     (join : Tg_join_d I ω f t g q) : M.IsSetFunctionFromTo I t ω B ∧ M.IsSetFunctionFromTo I g ω C := by
   have vals i (hi : M.mem i ω) : ∃ y z, M.mem y B ∧ M.mem z C ∧ Rd_entry_d i y t ∧ Rd_entry_d i z g := by
     obtain_dep ⟨x, y, z, v, p, _, iy, iz, cv, cp, ip⟩ := join.2 i hi
-    obtain_dep ⟨x', _, v', hv, cp'⟩ := (letters p).mp (fq.output_mem_of_pairMember ip)
+    obtain_dep ⟨x', _, v', hv, cp'⟩ := (letters p).mp (by chaseₛ)
     obtain ⟨rfl, rfl⟩ := (I).injective cp cp'
     obtain_dep ⟨y', hy, z', hz, cv'⟩ := (prod v).mp hv
-    obtain ⟨rfl, rfl⟩ := (I).injective cv cv'
-    balance via []
+    balance via [(I).injective cv cv']
   exact ⟨⟨ft.1, ft.2, fun i hi => (vals i hi).elim fun y h => h.elim fun z h => ⟨y, h.1, h.2.2.1⟩⟩,
     fg.1, fg.2, fun i hi => (vals i hi).elim fun y h => h.elim fun z h => ⟨z, h.2.1, h.2.2.2⟩⟩
 
@@ -595,19 +592,19 @@ theoremₛ Tg_projection_d.ground_nodes_l {ω A Γ P Y T S} {f}
   obtain_dep ⟨ft, fg⟩ := tg_join_targets_l hN (image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he prod)
     (image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he letters) fq ft fg join
   refine ⟨t, g, ft, fg, fun k hk => ?_⟩
-  obtain_dep ⟨s, fs, rs⟩ := ground_prefix_l hM hN e hi he hw hw' ff hk
-  obtain_dep ⟨t₀, ft₀, rt⟩ := ground_prefix_l hM hN e hi he hw hw' ft hk
-  obtain_dep ⟨g₀, fg₀, rg⟩ := ground_prefix_l hM hN e hi he hw hw' fg hk
-  obtain_dep ⟨q₀, fq₀, rq⟩ := ground_prefix_l hM hN e hi he hw hw' fq hk
+  obtain_dep ⟨s, fs, rs⟩ := fillₛ ground_prefix_l via [ff]
+  obtain_dep ⟨t₀, ft₀, rt⟩ := fillₛ ground_prefix_l via [ft]
+  obtain_dep ⟨g₀, fg₀, rg⟩ := fillₛ ground_prefix_l via [fg]
+  obtain_dep ⟨q₀, fq₀, rq⟩ := fillₛ ground_prefix_l via [fq]
   have fq₀' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fq₀
   have hqS := (image_member_l e hi he).mp (tree (e q₀)
     ((image_member_l e hi he).mpr ((space q₀).mpr ⟨k, hk, fq₀⟩)) ((ds_restrict_iff_l J fq₀' fq.1).mp rq))
   refine_pack ⟨s, t₀, g₀, fn0_of_function_l (ZF.modelsKP hM) fs, fn0_of_function_l (ZF.modelsKP hM) ft₀,
     fn0_of_function_l (ZF.modelsKP hM) fg₀, ⟨⟨fs.1, fs.2.1⟩, ⟨ft₀.1, ft₀.2.1⟩, ⟨fg₀.1, fg₀.2.1⟩,
       q₀, hqS, ⟨fq₀.1, fq₀.2.1⟩, fun i hik => ?_⟩, rs, rt, rg⟩
-  obtain_dep ⟨x, _, ix⟩ := fs.2.2 i hik
-  obtain_dep ⟨y, _, iy⟩ := ft₀.2.2 i hik
-  obtain_dep ⟨z, _, iz⟩ := fg₀.2.2 i hik
+  chaseₛ [fs] at i as ⟨x, _, ix⟩
+  chaseₛ [ft₀] at i as ⟨y, _, iy⟩
+  chaseₛ [fg₀] at i as ⟨z, _, iz⟩
   have ix' := ((rs.2 (e i) (e x)).mp ((image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i x s).mp ix)).2
   have iy' := ((rt.2 (e i) (e y)).mp ((image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i y t₀).mp iy)).2
   have iz' := ((rg.2 (e i) (e z)).mp ((image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i z g₀).mp iz)).2
@@ -678,7 +675,7 @@ theoremₛ Tg_setup_d.generic_no_branch_l {p}
   have heX := v_transitive_l I setup.rank p.ω hwX p.e heω
   have initial : Tg_tracked_d hN (e p.ω) H K g (e V) t G' (e p.ν) := by
     obtain_dep ⟨n, m, h, h', v, i, en, _, hn, nh, _, _, aux, _, ki, iv, _⟩ :=
-      setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run ((image_member_l e hi he).mpr heω)
+      (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr heω])
     have eq := hi en; subst n
     have saved := aux
     obtain_dep ⟨ℓ, t₀, κ, u, k, l, n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
@@ -691,13 +688,13 @@ theoremₛ Tg_setup_d.generic_no_branch_l {p}
         Or.inr rfl, ℓ, κ, u, p.a, data, hκ, f₀, setup.one, by balance [setup.level_reset_l]⟩
     balance [table.track_l, emptyCut]
   -- 初始重置给出高度 ν，故已捕获高度非空。对实际原公式取内部最小元 α。
-  obtain_dep ⟨α, _, tracked, least⟩ := tg_tracked_min_l hN
-    ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)) initial
+  obtain_dep ⟨α, _, tracked, least⟩ := fillₛ tg_tracked_min_l via
+    [(image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)]
   obtain_dep ⟨n, h, v, k, t₀, g₀, α₀, i, eα, hn, nh, ki, iv, key, rt, rg⟩ := table.read_tracked_l hM hN e he run.1 tracked
   subst α
   obtain_dep ⟨hvX, hk, htX, hgZ, hαν, ℓ, κ, u, l, data, hκ, f₀, sl, level⟩ := key
   obtain_dep ⟨n', m, h', hNext, v', i', en, sm, _, nh', mh, _, aux, ev, ki', iv', _, h₁, b, fh₁, answer, ae, be⟩ :=
-    setup.generic_round_l hZFC hN e hi he hd root histories owner control ha hw c surj ff run ((image_member_l e hi he).mpr hn)
+    (fillₛ setup.generic_round_l via [(image_member_l e hi he).mpr hn])
   have eq := hi en; subst n'
   have eq := hi (histFn.1.2 (e n) (e h') (e h) nh' nh); subst h'
   have eq := indexFn.1.2 (e h) i' i ki' ki; subst i'
@@ -707,8 +704,8 @@ theoremₛ Tg_setup_d.generic_no_branch_l {p}
   have eq := hi (rg₁.eq hN.1 rg); subst g₁
   -- 原回答的 subtype／exceeds 约束给出同一树、同一标签图上的 β<α。
   obtain_dep ⟨τ₀, B₀, U₀, D₀, w, N₀, q₀, η, A, d, R₀, r, β, pair, hτ, sN, language, hA, model, full,
-    first, last, labels, bound, height, below⟩ := setup.level_reply_l hZFC hn fh₁ ae aux answer data f₀ sl level root notOrd
-      (fn0_function_l (ZF.modelsKP hM) fg₀).1.1
+    first, last, labels, bound, height, below⟩ := fillₛ setup.level_reply_l via
+      [(fn0_function_l (ZF.modelsKP hM) fg₀).1.1]
   obtain_dep ⟨l', sl', hl'⟩ := setup.omega.1.2 k hk
   have hl := sl'.eq hM.1 sl ▸ hl'
   obtain_dep ⟨s₁, t₁, g₁, fs₁, ft₁, fg₁, node, rs₁, rt₁, rg₁⟩ := nodes l hl
@@ -719,8 +716,8 @@ theoremₛ Tg_setup_d.generic_no_branch_l {p}
     exact (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hM) fs) (fn0_function_l (ZF.modelsKP hM) ft).1).mpr
       ((image_subset_iff_l e hi he).mp (ds_prefix_mono_l J fs' ft'.1 rs rt ((image_subset_iff_l e hi he).mpr kl)))
   have kl : M.MemberSubset k l := fun x hx => (sl x).mpr (Or.inl hx)
-  have cut := pull f₀ ft₁ rt rt₁ kl
-  have gcut := pull fg₀ fg₁ rg rg₁ kl
+  haveₛ cut := pull via [rt]
+  haveₛ gcut := pull via [rg]
   obtain_dep ⟨z, gz, add⟩ := tg_graph_extend_l hM.1 (KP.exists_pair (ZF.modelsKP hM)) sl
     node₀.2.2.1 node.2.2.1 ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hM) fg₀)
       (fn0_function_l (ZF.modelsKP hM) fg₁).1).mp gcut)
@@ -777,7 +774,7 @@ theoremₛ Tg_game_d.generic_transfer_l {p}
     Tg_projection_win_d hN true (e p.ω) (e p.A) (e Y) (e S) (e p.S) := by
   obtain_dep ⟨F', O', B', W', finite, bs, turns, payoff⟩ := tg_projection_game_l hN hw (e p.A) (e Y) (e S) (e p.S)
   obtain_dep ⟨R, K, D, T, τ, control, scan, strategy, values, runs⟩ :=
-    game.generic_strategy_l hZFC hN e hi he hd root win ha hw fg surj finite
+    (fillₛ game.generic_strategy_l via [])
   refine_pack ⟨F', O', B', W', τ, finite, bs, turns, payoff, strategy, fun f hf follow => (payoff f).mpr ⟨hf, ?_⟩⟩
   have ff := fn0_of_function_l (ZF.modelsKP hN) ((bs f).mp hf)
   obtain_dep ⟨H, run, _⟩ := runs f ff
@@ -793,8 +790,8 @@ theoremₛ Tg_game_d.generic_dichotomy_l ..
     Tg_projection_win_d hM false p.ω p.A Y S p.S ∨ Tg_projection_win_d hN true (e p.ω) (e p.A) (e Y) (e S) (e p.S) := by
   obtain_dep ⟨b, σ, _, win⟩ := game.determined_l hZFC
   cases b
-  · exact Or.inl (game.transfer_l hZFC hd root win ha space tree)
-  · exact Or.inr (game.generic_transfer_l hZFC hN e hi he hd root win ha hw fg surj space prod letters order generic origin)
+  · balance [Or.inl, game.transfer_l]
+  · balance [Or.inr, game.generic_transfer_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -809,7 +806,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原有限初段坍缩的每个实际泛型扩张都具有该投影补集的 I 获胜策略。 -/
-noncomputable def Tg_collapse_win_d (hZF : M.Models ZF) (ω δ A Y T S : M.Domain) : Prop :=
+noncomputable defₛ Tg_collapse_win_d (hZF : M.Models ZF) (ω δ A Y T S : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∀ C Q, Fseq_space_d I ω δ C →
     (∀ p q, Entry_d M p q Q ↔ M.mem p C ∧ M.mem q C ∧ M.MemberSubset q p) →
@@ -820,14 +817,14 @@ noncomputable def Tg_collapse_win_d (hZF : M.Models ZF) (ω δ A Y T S : M.Domai
         (∀ a t, Check_d M b a t → Qval_d M C Q C U t (e a)) ∧
         Tg_projection_win_d (preserves_zf_l O hZF generic) true (e ω) (e A) (e Y) (e T) (e S)
 
-theoremₛ tg_collapse_no_root_l (hZF : M.Models ZF) {ω δ A Y T S z a}
+theoremₛ tg_collapse_no_root_l (hZF) {ω δ A Y T S z a}
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (ha : M.mem a A)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω Y T) (root : ¬ M.mem z S) :
     Tg_collapse_win_d hZF ω δ A Y T S := by
   intro C Q _ _ O U generic b hb
   let N := extension_l M hZF C Q C U
   have hN : N.Models ZF := by balance [preserves_zf_l]
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨e, hv, he, hi⟩ := fillₛ check_map_l via []
   have hw' := image_omega_kp_l e hi he hZF (ZF.modelsKP hN) hw
   exact ⟨e, hi, he, hv, tg_projection_no_root_l hN hw'
     (fun y hy => (he z y).mp hy |>.elim fun x hx => hz x hx.1)
@@ -846,13 +843,13 @@ theoremₛ Tg_game_d.collapse_transfer_l {p}
     (letters : M.IsCartesianProduct I Y p.A P) : Tg_collapse_win_d hM p.ω p.δ p.A Y T p.S := by
   have inaccessible := hd
   obtain_dep ⟨_, _, _, _, regular, strong, _⟩ := inaccessible
-  obtain ⟨ρ, bij⟩ := ZFC.inaccessible_enumeration_l I hZFC game.setup.omega game.setup.above regular strong game.setup.rank
-  obtainₛ r, inverse, _ := ⟪invₛ(ρ)⟫ via bij
+  obtain ⟨ρ, bij⟩ := fillₛ ZFC.inaccessible_enumeration_l via [game.setup.omega, game.setup.above, game.setup.rank]
+  obtainₛ r, inverse, _ := ⟪invₛ(ρ)⟫
   obtain_dep ⟨R, order, source, _⟩ := subset_order_l M hM F
   intro C Q collapse ord target U generic b hb
   let N := extension_l M hM C Q C U
   have hN : N.Models ZF := by balance [preserves_zf_l]
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l target hM generic hb
+  obtain_dep ⟨e, hv, he, hi⟩ := fillₛ check_map_l via [hM]
   have hw := image_omega_kp_l e hi he hM (ZF.modelsKP hN) game.setup.omega
   obtain_dep ⟨g, fg, onto, graph⟩ := fseq_generic_surjection_l hM game.setup.omega collapse ord generic target
     ⟨p.ω, game.setup.above⟩ hb e hi he hv
@@ -877,8 +874,8 @@ theoremₛ tg_lemma61_l {ω δ A X Γ P Y T S a} (hw) (hd : Woodin_d I δ)
   by_cases root : M.mem p.e p.S
   · obtain_dep ⟨b, σ, _, win⟩ := game.determined_l hZFC
     cases b
-    · exact Or.inl (game.transfer_l hZFC hd root win ha space tree)
-    · exact Or.inr (game.collapse_transfer_l hZFC hd root win ha space prod letters)
+    · balance [Or.inl, game.transfer_l]
+    · balance [Or.inr, game.collapse_transfer_l]
   · exact Or.inr (tg_collapse_no_root_l hM game.setup.omega game.setup.empty ha space root)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -894,14 +891,14 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- positive 指定 I 的收益为投影还是其补；b 指定实际获胜玩家。 -/
-noncomputable def Tp_win_d (hZF : M.Models ZF) (b positive : Bool) (ω A Y F T : M.Domain) : Prop :=
+noncomputable defₛ Tp_win_d (hZF : M.Models ZF) (b positive : Bool) (ω A Y F T : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ H J B W σ, Fseq_space_d I ω A H ∧ M.IsFunctionSpace I B ω A ∧
     (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
     (∀ x, M.mem x W ↔ M.mem x B ∧ (if positive then Tp_projection_d I ω A Y F T x else ¬ Tp_projection_d I ω A Y F T x)) ∧
     Cg_win_d I b ω A H J B W σ
 
-noncomputable def Tp_collapse_win_d (hZF : M.Models ZF) (b positive : Bool) (ω δ A Y F T : M.Domain) : Prop :=
+noncomputable defₛ Tp_collapse_win_d (hZF b positive) (ω δ A Y F T : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∀ C Q, Fseq_space_d I ω δ C →
     (∀ p q, Entry_d M p q Q ↔ M.mem p C ∧ M.mem q C ∧ M.MemberSubset q p) →
@@ -944,7 +941,7 @@ theoremₛ Tv_drop_d.image_l {Y Z d} (drop : Tv_drop_d I Y Z d) : Tv_drop_d J (e
     exact ⟨(image_member_l e hi he).mpr ((drop.2 a b).mp ab).1, value ((drop.2 a b).mp ab).2⟩
   · rintro ⟨hp, pq⟩
     obtain ⟨a, ha, rfl⟩ := (he Y p).mp hp
-    obtain_dep ⟨b, _, ab⟩ := drop.1.2.2 a ha
+    chaseₛ [drop.1] at a as ⟨b, _, ab⟩
     have eq := pq.unique_l J (value ((drop.2 a b).mp ab).2); subst q
     exact (image_entries_l e he drop.1.1.1 (e a) (e b)).mpr ⟨a, b, ab, rfl, rfl⟩
 
@@ -962,11 +959,11 @@ theoremₛ tg_corollary67_l {ω δ A X Γ Y F T a} (hw : M.IsOmega ω) (hd : Woo
   obtainₛ P, prod := ⟪ω × Γ⟫ using I
   obtainₛ Z, letters := ⟪A × P⟫ using I
   obtain_dep ⟨G, finite⟩ := ZF.fseq_space_exists_l I hM hw Z
-  obtain_dep ⟨d, drop⟩ := tv_drop_l I hM prod letters pair
+  obtain_dep ⟨d, drop⟩ := fillₛ tv_drop_l via [hM]
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hM d G T
-  have tree' := pull.tree_l I hM drop.1 finite space tree
-  rcases tg_lemma61_l hZFC hw hd rank hA ha finite tree' prod letters with win | win
-  · exact Or.inl (win.vacuous_l hM hw prod letters pair finite space drop pull)
+  haveₛ tree' := pull.tree_l via [hM, drop.1]
+  rcases (fillₛ tg_lemma61_l via []) with win | win
+  · balance [Or.inl, win.vacuous_l]
   · refine Or.inr (fun C Q collapse order O U generic b hb => ?_)
     -- 旧逆像树的像仍是扩张中的逆像树；在扩张内对全部新分支应用同一个投影等价。
     let N := extension_l M hM C Q C U
@@ -1009,8 +1006,8 @@ theoremₛ Tp_win_d.shift_l {b} {ω A Γ Y F T S z a}
   have start : ∃ a₀, M.mem a₀ A ∧ (b = true → Rd_entry_d z a₀ σ) := by
     cases b
     · exact ⟨a, ha, fun h => by cases h⟩
-    · obtain_dep ⟨a₀, ha₀, za⟩ := fσ.2.2 z hzH
-      exact ⟨a₀, ha₀, fun _ => za⟩
+    · chaseₛ [fσ] at z as ⟨a₀, ha₀, za⟩
+      balance via []
   obtain_dep ⟨a₀, ha₀, first⟩ := start
   obtain_dep ⟨τ, fτ, values⟩ := gm_shift_l I hZF hw hz ha₀ finite fσ
   obtainₛ V, payoff := ⟪x ∈ B | Tp_projection_d(ω, A, Y, F, T, x)⟫ using I
@@ -1030,10 +1027,10 @@ theoremₛ Tp_win_d.shift_l {b} {ω A Γ Y F T S z a}
   have ff := (bs f).mp hf
   -- 对任意新服从对局重建旧服从对局，再在同一模型内使用投影等价。
   obtain_dep ⟨g, fg, cons⟩ := cons_omega_l I hZF hw hz ha₀ ff
-  have follow' := gm_shift_follows_l I hZF hw hz ha₀ values first ff fg cons ((follows (!b) τ f).mp follow)
+  haveₛ follow' := gm_shift_follows_l via [(follows (!b) τ f).mp follow]
   have hg := (bs g).mpr fg
   have result := win.2 g hg ((follows b σ g).mpr follow')
-  have proj := tp_shift_projection_l hZF hw hz ha₀ pair space subT shift ff fg cons
+  haveₛ proj := tp_shift_projection_l via []
   cases b
   · exact (payoff f).mpr ⟨hf, proj.mp (Classical.byContradiction (fun no => result ((oldPayoff g).mpr ⟨hg, no⟩)))⟩
   · intro yes
@@ -1050,9 +1047,9 @@ theoremₛ tg_corollary610_l {ω δ A X Γ Y F T a} (hw : M.IsOmega ω) (hd : Wo
     (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) :
     Tp_win_d hM true true ω A Y F T ∨ Tp_collapse_win_d hM false true ω δ A Y F T := by
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫
   obtain_dep ⟨S, shift⟩ := tr_shift_exists_l I hM z F T
-  have tree' := shift.tree_l I hM hw hz space tree
+  haveₛ tree' := shift.tree_l via [hM]
   rcases tg_corollary67_l hZFC hw hd rank hA ha pair space tree' with win | win
   · exact Or.inl (win.shift_l hM hw hz ha pair space tree.1 shift)
   · refine Or.inr (fun C Q collapse order O U generic b hb => ?_)

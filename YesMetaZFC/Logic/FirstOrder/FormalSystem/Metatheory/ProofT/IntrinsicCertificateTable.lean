@@ -26,35 +26,33 @@ set_option autoImplicit false
 noncomputable abbrev binary_free : SetContext := [SetSort.set, SetSort.set]
 
 noncomputable def formula_slot : SetOpenTerm binary_free :=
-  .fvar .here
+  vₘ[.here]
 
 noncomputable def certificate_slot : SetOpenTerm binary_free :=
-  .fvar (.there .here)
+  vₘ[.there .here]
 
 /-- 固定表在二元内在模板中的条件。 -/
-noncomputable def fixed_condition_template
+noncomputable defₛ fixed_condition_template
     (table : FixedAxiomTable) : FormulaTemplate.Binary where
   body := table.condition formula_slot certificate_slot
 
 /-- schema 分支表在二元内在模板中的条件。 -/
-noncomputable def schema_condition_template
+noncomputable defₛ schema_condition_template
     (branches : List (BoundedBinaryBranch binary_free)) :
     FormulaTemplate.Binary where
   body := bounded_binary_condition_list branches
     formula_slot certificate_slot
 
 /-- 固定表与 schema 分支的总二元条件模板。 -/
-noncomputable def condition_template
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free)) :
+noncomputable defₛ condition_template
+    (table branches) :
     FormulaTemplate.Binary where
   body :=
       (fixed_condition_template table).body ∨ₘ
       (schema_condition_template branches).body
 
 theoremₛ condition_template_body
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free)) :
+    (table branches) :
     (condition_template table branches).body =
       table.condition formula_slot certificate_slot ∨ₘ
         bounded_binary_condition_list branches
@@ -62,9 +60,8 @@ theoremₛ condition_template_body
   rfl
 
 /-- 从固定表、schema 分支、公式条件和逻辑条件直接组装 checked verifier。 -/
-noncomputable def checked_verifier
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free))
+noncomputable defₛ checked_verifier
+    (table branches)
     (formulaCondition : FormulaTemplate.Unary)
     (logicalCondition : LogicalCondition) :
     CheckedVerifier where
@@ -73,9 +70,7 @@ noncomputable def checked_verifier
   logical_condition := logicalCondition
 
 @[simp] theoremₛ checked_verifier_formula_condition
-    (table branches)
-    (formulaCondition : FormulaTemplate.Unary)
-    (logicalCondition : LogicalCondition) :
+    (table branches formulaCondition logicalCondition) :
     (checked_verifier table branches formulaCondition logicalCondition).formula_condition =
       formulaCondition :=
   rfl

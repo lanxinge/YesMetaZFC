@@ -47,7 +47,7 @@ theoremₛ mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.Cardinal
     · rintro ⟨p, tag, pr⟩
       obtain_dep ⟨x, y, xh, yh, xy, tag'⟩ := (rel p).mp pr
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
-      exact ⟨xh, yh, xy⟩
+      balance via []
     · intro s
       obtain_dep ⟨p, tag⟩ := I.total a c
       exact ⟨p, tag, (rel p).mpr ⟨a, c, s.1, s.2.1, s.2.2, tag⟩⟩
@@ -73,8 +73,8 @@ theoremₛ hull_l {α a L T} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I �
     M.mem H B ∧ M.CardinalLessOrEqual I H κ := by
   have lb := ord.mem_l K (ja_value_closed_l K h.limit.1 h.level).1 (ja_value_trans_l K h.level) vb xb oα
   obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, fc⟩ := hull.chain_l Z hw oα ord
-  exact ⟨hull.inside_l Z hw oα ord h.limit.1 h.level wb vb xb lb tb (ja_value_trans_l K lev)
-    (ja_value_closed_l K oa lev).1 wx, ZFC.fc_hull_bound_l I C hw inf fn inf.2 tk fc⟩
+  exact ⟨(fillₛ hull.inside_l via [Z, h.limit.1, h.level, ja_value_trans_l K lev,
+    (ja_value_closed_l K oa lev).1]), (fillₛ ZFC.fc_hull_bound_l via [inf.2])⟩
 
 end Ra_high_d
 

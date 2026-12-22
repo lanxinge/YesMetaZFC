@@ -39,20 +39,20 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
   obtain_dep ⟨e,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := D) (by
     intro n _
     by_cases h : ∃ x, M.mem x D ∧ Rd_entry_d x n q
-    · chaseₛ
+    · balance via []
     · exact ⟨a,aD,(read n a).mpr (.inr ⟨fun x xD xn => h ⟨x,xD,xn⟩,rfl⟩)⟩) (by
     intro n _ x y nx ny
     rcases (read n x).mp nx with xn | hx <;> rcases (read n y).mp ny with yn | hy
     · balance [inj.2]
     · exact (hy.1 x (inj.1.input_mem_of_pairMember xn) xn).elim
     · exact (hx.1 y (inj.1.input_mem_of_pairMember yn) yn).elim
-    · exact hx.2.trans hy.2.symm)
+    · balance [hx.2.trans])
   refine ⟨e,fn,fun x xD => ?_⟩
   chaseₛ
 
 theoremₛ co_stage_enum_l {ω D a} (count : M.CardinalLessOrEqual I D ω) (aD) :
     ∃ e, M.IsSetFunctionFromTo I e ω D ∧ M.IsRangeOf I D e := by
-  obtain_dep ⟨e,fn,onto⟩ := co_stage_enum_kp_l (ZF.modelsKP Z) count aD
+  obtain_dep ⟨e,fn,onto⟩ := fillₛ co_stage_enum_kp_l .. count aD
   exact ⟨e,by balance [fn0_function_l] ,fun x =>
     ⟨fun xD => (onto x xD).imp fun _ h => h.2,fun ⟨_,nx⟩ => (fn.bound_l nx).2⟩⟩
 
@@ -76,7 +76,7 @@ theoremₛ co_seed_request_unique_l {ω α T Q G S E ξ κ J A B}
   have fg := diag.map_unique_l Z jg if'
   subst g
   have ⟨iα,ξα⟩ := diag.order.bound i ξ (diag.map_bound_l Z if')
-  chaseₛ [diag]
+  balance via [diag]
 
 /-- 真正候选一定属于当前行的相对幂集。默认种子由原理想的真性保证为正。 -/
 theoremₛ co_seed_selection_l {ω α T Q G S E ξ κ J c D R P}
@@ -89,13 +89,13 @@ theoremₛ co_seed_selection_l {ω α T Q G S E ξ κ J c D R P}
       ∀ B, Co_seed_request_d S E G ξ κ J B → B = A := by
   classical
   by_cases ex : ∃ A, Co_seed_request_d S E G ξ κ J A
-  · obtain_dep ⟨A,hA⟩ := ex
+  · obtainₛ A from ex
     have read := hA
     obtain_dep ⟨sub,pos,i,n,t,C,e,B,f,_,_,_,_,_,ig,ba⟩ := read
     have iα := (diag.order.bound i ξ (diag.map_bound_l Z ig)).1
     obtain_dep ⟨a,Y,L,ia,model⟩ := diag.model_l Z iα
-    have ar := diag.elementary i ξ f a Y L c D R ig ia ξc model src
-    exact ⟨A,.inl hA,(power A).mpr ⟨ar.1.1.output_mem_of_pairMember ba,sub⟩,pos,
+    haveₛ ar := diag.elementary via []
+    exact ⟨A,.inl hA,(power A).mpr ⟨by chaseₛ,sub⟩,pos,
       fun B hB => co_seed_request_unique_l Z diag ef enums disjoint hB hA⟩
   · exact ⟨κ,.inr ⟨fun _ => Iff.rfl,ex⟩,(power κ).mpr ⟨κD,fun _ h => h⟩,κJ,fun B hB => (ex ⟨B,hB⟩).elim⟩
 

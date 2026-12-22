@@ -59,7 +59,7 @@ theoremₛ Oc_acc_d.not_successor_l (hKP : M.Models KP) {C α γ}
 theoremₛ Oc_club_d.mem_of_limit_subset_l {κ C α} (hC : Oc_club_d κ C)
     (hα : M.IsLimitOrdinal α) (hακ : M.mem α κ)
     (h : ∀ β, M.mem β α → ∃ ξ, M.mem ξ α ∧ M.mem β ξ ∧ M.mem ξ C) : M.mem α C := by
-  obtain_dep ⟨β, hβ⟩ := hα.2.1
+  obtainₛ β from hα.2.1
   obtain_dep ⟨ξ, hξα, _, hξC⟩ := h β hβ
   exact hC.1.2 α hακ ⟨⟨ξ, hξα, hξC⟩, h⟩
 

@@ -17,7 +17,7 @@ noncomputable abbrev Lr_formula := Σ n, {φ : Formula 1 n // φ.FreeClosed}
 include I in
 theoremₛ ZF.lr_finite_l (hZF : M.Models ZF) (Φ : List Lr_formula) (A : M.Domain) :
     ∃ α X, V_d I α X ∧ M.IsLimitOrdinal α ∧ M.mem A X ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val X := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   obtain_dep ⟨α, X, hV, hα, hAX, hc⟩ := lr_closed_layer_l I hZF hω
     (Φ.flatMap (fun q : Lr_formula => @lr_queries_l q.1 q.2.val q.2.property)) A
   refine_pack ⟨α, X, hV, hα, hAX, fun q hq ρ hρ => ?_⟩

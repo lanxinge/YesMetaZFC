@@ -38,7 +38,7 @@ private theoremₛ exists_l {φ : Formula 1 (n+1)} (pr : Pr_sigma1_d φ) (cl : �
     obtain_dep ⟨i,⟨j,ij,jv,jw⟩,ok⟩ := u.win.realize_l Z miss test
     have iv := (proj.1.1.bound_l ij).1
     obtain_dep ⟨ρ,vals⟩ := u.env_l Z src iv bu
-    obtain_dep ⟨z,zx,iz⟩ := (u.win.functions _ lu).2.1 i iv
+    chaseₛ [(u.win.functions _ lu)] at i as ⟨z,zx,iz⟩
     let w : Src.Domain := ⟨z,zx⟩
     have good := (ok (ρ.push w) (Fin.cases iz vals)).mpr sat
     exact jw ((select j jv ρ (fun a => back i j ij jv a _ (vals a))).1.mpr ⟨w,good⟩)
@@ -49,7 +49,7 @@ private theoremₛ exists_l {φ : Formula 1 (n+1)} (pr : Pr_sigma1_d φ) (cl : �
     intro i hit ρ args
     refine iff_of_false (fun ex => ?_) yes
     obtain ⟨read,pick⟩ := select i hit.1 ρ args
-    obtain_dep ⟨x,xx,ix⟩ := (s.win.functions _ gw).2.1 i hit.1
+    chaseₛ [(s.win.functions _ gw)] at i as ⟨x,xx,ix⟩
     let v : Src.Domain := ⟨x,xx⟩
     have good := pick (read.mpr ((Formula.satisfies_exists_iff ..).mp ex)) v ix
     exact yes ((Formula.satisfies_exists_iff ..).mpr ⟨y,(hit.2 (ρ.push v) (Fin.cases ix args)).mp good⟩)
@@ -65,7 +65,7 @@ private theoremₛ member_l {x y : Term n} (cl : (pr_mem_m x y).FreeClosed) :
   refine a.mono_l ?_
   intro v ok ρ args
   rw [pr_mem_sat_l I k src,pr_mem_sat_l I k dst]
-  exact ok (fun i => (ρ.bound i).val) args
+  balance [ok]
 
 omit h in
 private theoremₛ neg_l {φ : Formula 1 n} (ok : Truth φ) : Truth (.neg φ) := by
@@ -73,10 +73,10 @@ private theoremₛ neg_l {φ : Formula 1 n} (ok : Truth φ) : Truth (.neg φ) :=
   apply (ok s f fw σ out).mono_l
   intro i hit ρ arg
   rw [Formula.satisfies_neg_iff,Formula.satisfies_neg_iff]
-  exact not_congr (hit ρ arg)
+  balance [not_congr, hit]
 
-private theoremₛ some_l {φ : Formula 1 (n+1)} {x : Term n} (hd : Pr_delta_d φ)
-    (cl : (pr_some_m x φ).FreeClosed) (ih : Truth φ) : Truth (pr_some_m x φ) := by
+private theoremₛ some_l .. {x} (hd : Pr_delta_d φ)
+    (cl : (pr_some_m x φ).FreeClosed) (ih) : Truth (pr_some_m x φ) := by
   apply h.exists_l Z (.bounded (.conj (.member _ _) hd)) cl
   intro s f fw σ out
   have mem := member_l Z (t := t) (src := src) (dst := dst)
@@ -84,7 +84,7 @@ private theoremₛ some_l {φ : Formula 1 (n+1)} {x : Term n} (hd : Pr_delta_d �
   refine (s.win.inter_l Z mem (ih s f fw σ out)).mono_l ?_
   intro i hit ρ arg
   rw [Formula.satisfies_conj_iff,Formula.satisfies_conj_iff]
-  exact and_congr (hit.1 ρ arg) (hit.2 ρ arg)
+  balance [and_congr]
 
 /-- 从对角原子和纯集合语言开始，同时处理带谓词的有界量词。
 有界量词的反例也由相同的逐点选择给出。 -/
@@ -126,7 +126,7 @@ theoremₛ bounded_l {φ : Formula 1 n} (hd : Pr_delta_d φ) (cl : φ.FreeClosed
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_conj_iff,
       not_exists,not_and,Classical.not_not] using hit ρ arg
 
-theoremₛ sigma_l {φ : Formula 1 n} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed) : Truth φ := by
+theoremₛ sigma_l {φ} (pr : Pr_sigma1_d φ) (cl) : Truth φ := by
   induction pr with
   | bounded d => exact h.bounded_l Z d cl
   | existsE p ih => exact h.exists_l Z p cl (ih cl)

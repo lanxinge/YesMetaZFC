@@ -70,7 +70,7 @@ private noncomputable def search_step (z : Nat) :=
   let i := fst_l (snd_l z)
   if bp (fst_l i) (snd_l i) = fst_l z then i else snd_l (snd_l z)
 
-private noncomputable def unpack (n : Nat) := run_l (fun _ => 0) search_step n (n*n+n+n+1)
+private noncomputable defₛ unpack (n : Nat) := run_l (fun _ => 0) search_step n (n*n+n+n+1)
 
 private theoremₛ unpack_pr : primitive_l unpack := by
   have i := primitive_l.fst_m (primitive_l.right)
@@ -112,8 +112,8 @@ private theoremₛ unpack_pair (a b) : unpack (bp a b) = sp a b := by
   · have := Nat.mul_le_mul hb hb; omega
   · have := Nat.mul_le_mul ha ha; omega
 
-noncomputable def tag (n : Nat) := fst_l (unpack n)
-noncomputable def rest (n : Nat) := snd_l (unpack n)
+noncomputable defₛ tag (n) := fst_l (unpack n)
+noncomputable defₛ rest (n) := snd_l (unpack n)
 @[simp] theoremₛ tag_pair (a b) : tag (bp a b) = a := by simp only [tag, unpack_pair, fst_pair_l]
 @[simp] theoremₛ rest_pair (a b) : rest (bp a b) = b := by simp only [rest, unpack_pair, snd_pair_l]
 theoremₛ tag_pr : primitive_l tag := primitive_l.fst_m unpack_pr
@@ -122,7 +122,7 @@ theoremₛ rest_pr : primitive_l rest := primitive_l.snd_m unpack_pr
 attribute [local irreducible] tag rest
 
 /-- 原子返回去掉排序的变量描述，联结词与量词返回子公式数码。 -/
-noncomputable def left (n : Nat) : Nat :=
+noncomputable defₛ left (n) : Nat :=
   let t := rest n
   if tag n = 2 then rest (tag (rest t - 1))
   else if tag n = 3 then rest (tag t)
@@ -130,7 +130,7 @@ noncomputable def left (n : Nat) : Nat :=
   else if tag n = 9 then rest t
   else if tag n = 10 then rest t else tag t
 
-noncomputable def right (n : Nat) : Nat :=
+noncomputable defₛ right (n) : Nat :=
   let t := rest n
   if tag n = 2 then rest (tag (rest (rest t - 1) - 1))
   else if tag n = 3 then rest (rest t)

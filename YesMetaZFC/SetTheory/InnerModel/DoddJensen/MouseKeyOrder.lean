@@ -66,7 +66,7 @@ theoremₛ Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u}
   rcases h with lt | ⟨rfl,h⟩
   · exact .inl lt
   refine .inr ⟨rfl,?_⟩
-  obtainₛ B, hB := ⟪{q, r}⟫
+  letₛ B := ⟪{q, r}⟫
   obtain_dep ⟨T,tr,bT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) B
   obtain_dep ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
   have qT := tr B bT q ((hB q).mpr (.inl rfl))
@@ -98,7 +98,7 @@ theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
     obtain ⟨aT,ρT,pT⟩ := rd_triple_mem_l x tr (tr C cT s sC)
     exact ⟨(hδ a).mpr ⟨aT,ob⟩,(hδ ρ).mpr ⟨ρT,oσ⟩,pT,f,fun x xp => (hδ x).mpr ⟨tr p pT x xp,o x xp⟩⟩
   let ρ₀ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  obtainₛ A, hA := ⟪a ∈ δ | Dj_height_in_d(C, a)⟫
+  letₛ A := ⟪a ∈ δ | Dj_height_in_d(C, a)⟫
   have aA a : M.mem a A ↔ Dj_height_in_d C a :=
     (hA a).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,_,x⟩ => (inside sC x).1,h⟩⟩
@@ -108,20 +108,20 @@ theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
     ⟨b,(aA b).mpr ⟨u,uC,σ,q,x⟩⟩
   obtain_dep ⟨v,vC,ν,r,y⟩ := (aA a).mp ha
   let η := ρ₀.push a
-  obtainₛ B, hB := ⟪ρ ∈ δ | Dj_projectum_in_d(C, a, ρ)⟫
+  letₛ B := ⟪ρ ∈ δ | Dj_projectum_in_d(C, a, ρ)⟫
   have bB ρ : M.mem ρ B ↔ Dj_projectum_in_d C a ρ :=
     (hB ρ).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,x⟩ => (inside sC x).2.1,h⟩⟩
   obtain_dep ⟨ρ,hρ,leastB⟩ := od.least_eq_l Z.1 (fun b hb => ((hB b).mp hb).1)
     ⟨ν,(bB ν).mpr ⟨v,vC,r,y⟩⟩
   obtain_dep ⟨w,wC,q',z⟩ := (bB ρ).mp hρ
-  obtainₛ P, hP := ⟪p ∈ T | Dj_parameter_in_d(C, a, ρ, p)⟫
+  letₛ P := ⟪p ∈ T | Dj_parameter_in_d(C, a, ρ, p)⟫
   have pP p : M.mem p P ↔ Dj_parameter_in_d C a ρ p :=
     (hP p).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,x⟩ => (inside sC x).2.2.1,h⟩⟩
   obtain_dep ⟨p,hp,leastP⟩ := op_least_l Z I hw od ⟨q',(pP q').mpr ⟨w,wC,z⟩⟩ (fun q hq => by
     obtain_dep ⟨s,sC,t⟩ := (pP q).mp hq
-    exact (inside sC t).2.2.2)
+    balance [inside])
   obtain_dep ⟨s,sC,sx⟩ := (pP p).mp hp
   refine ⟨s,sC,fun t tC => ?_⟩
   obtain_dep ⟨b,σ,q,tx,_,_,_,_⟩ := fam t tC
@@ -136,7 +136,7 @@ theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
 theoremₛ dj_tuple_compare_l (Z) {ω s t} (hw)
     (hs : Dj_key_tuple_d (ZF.modelsKP Z) ω s) (ht) :
     s = t ∨ Dj_tuple_lt_d s t ∨ Dj_tuple_lt_d t s := by
-  obtainₛ B, hB := ⟪{s, t}⟫
+  letₛ B := ⟪{s, t}⟫
   have sB := (hB s).mpr (.inl rfl)
   have tB := (hB t).mpr (.inr rfl)
   obtain_dep ⟨v,vB,least⟩ := dj_tuple_least_l Z hw ⟨s,sB⟩ (fun u hu => ((hB u).mp hu).elim

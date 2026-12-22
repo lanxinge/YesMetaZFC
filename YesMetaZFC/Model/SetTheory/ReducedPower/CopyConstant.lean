@@ -19,17 +19,15 @@ theoremₛ rf_constant_image_l {ω c d X R Y S π D D' x x' f f'}
   have ext' : Rf_ext_d I Y S := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  let d₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨D, map.1.1.input_mem_of_pairMember hD⟩
-  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨D', map.1.1.output_mem_of_pairMember hD⟩
-  let x₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨x, map.1.1.input_mem_of_pairMember hx⟩
-  let x₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨x', map.1.1.output_mem_of_pairMember hx⟩
-  let f₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨f, map.1.1.input_mem_of_pairMember hf⟩
-  let f₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', map.1.1.output_mem_of_pairMember hf⟩
-  let φ : Formula 1 3 := Formula.forallMem (.bound 2) (rd_entry0_m .newest (.bound 2) (.bound 1))
-  let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 3 := ⟨Fin.cases f₀ (Fin.cases x₀ (fun _ => d₀)), fun _ => d₀⟩
-  let η : Env (smdl_structure_l I (R := S) my.2.1) 3 := ⟨Fin.cases f₁ (Fin.cases x₁ (fun _ => d₁)), fun _ => d₁⟩
-  have moved := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) ρ η
-    (Fin.cases hf (Fin.cases hx (fun _ => hD)))
+  let d₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨D, by chaseₛ⟩
+  let d₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨D', by chaseₛ⟩
+  let x₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨x, by chaseₛ⟩
+  let x₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨x', by chaseₛ⟩
+  let f₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨f, by chaseₛ⟩
+  let f₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', by chaseₛ⟩
+  let φ := set! (R y z) ⟪∀ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
+  let ρ := envₛ[f₀, x₀, d₀]
+  have moved := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) ρ envₛ[f₁, x₁, d₁] (by rowₛ)
   simp only [φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at moved
   have next := moved.mp (fun v hv => (rf_val_native_l I mx.2.1 ex v x₀ f₀).mp (constant v.val v.property hv))
   exact fun v hv hd => (rf_val_native_l I my.2.1 ey ⟨v, hv⟩ x₁ f₁).mpr (next ⟨v, hv⟩ hd)
@@ -56,11 +54,11 @@ theoremₛ rs_constant_image_l {ω c d X R Y S π D D' x x' f f'}
     (hD hx hf)
     (constant : Rs_const_d D x f) : Rs_const_d D' x' f' := by
   have next := rf_constant_image_l hZF hω hm.1 hn.1 hπ (rf_ext_mem_l I hZF.1 hX hm) hD hx hf
-    (fun v _ hv => (rf_val_mem_l I hZF.1 hX hm (hπ.1.1.input_mem_of_pairMember hf)).mpr
+    (fun v _ hv => (rf_val_mem_l I hZF.1 hX hm (by chaseₛ)).mpr
       (constant v ((hm.2 v D).mp hv).2.2))
   intro v hv
-  have hy := hY D' (hπ.1.1.output_mem_of_pairMember hD) v hv
-  exact (rf_val_mem_l I hZF.1 hY hn (hπ.1.1.output_mem_of_pairMember hf)).mp
-    (next v hy ((hn.2 v D').mpr ⟨hy, hπ.1.1.output_mem_of_pairMember hD, hv⟩))
+  have hy := hY D' (by chaseₛ) v hv
+  exact (rf_val_mem_l I hZF.1 hY hn (by chaseₛ)).mp
+    (next v hy ((hn.2 v D').mpr ⟨hy, by chaseₛ, hv⟩))
 
 end YesMetaZFC.SetTheory.Internal

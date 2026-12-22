@@ -57,12 +57,12 @@ theoremₛ eg_constant_l (χ : M.Domain) (xy : Rd_entry_d x y j) : Eg_span_d ω 
   refine ⟨o,ow,o,⟨empty χ,fun i h => (zero i h).elim⟩,f,fx,⟨D,space,?_,?_,?_⟩,f',ff,lifted⟩
   · intro r rf
     have eq : r = p := ((one r).mp rf).elim id id
-    exact ⟨o,(single o).mpr rfl,x,xx,eq.symm ▸ tag⟩
-  · exact fun s h => ⟨x,xx,((single s).mp h).symm ▸ val⟩
+    balance [eq.symm]
+  · balance via []
   · rintro i _ u _ v _ ⟨r,a,rf⟩ ⟨s,b,sf⟩
     have rp : r = p := ((one r).mp rf).elim id id
     have sp : s = p := ((one s).mp sf).elim id id
-    exact (kpair_injective_l M (rp ▸ a) (sp ▸ b)).2
+    chaseₛ
 
 /-- 同一份低层投影函数适用于 j(d) 以下的每个单点支撑。 -/
 theoremₛ Wd_crit_d.projection_l (low : Eg_source_d ω d V) (dv : M.mem d V) (sub : M.MemberSubset V X) :
@@ -75,7 +75,7 @@ theoremₛ Wd_crit_d.projection_l (low : Eg_source_d ω d V) (dv : M.mem d V) (s
   have zz := crit.fixed _ zd
   have zv := low.transitive d dv z zd
   let φ : Delta0BinarySchema 1 := {
-    code := closedₛ rd_entry0_m (.bound 2) (.bound 1) .newest
+    code := closedₛ set! (R y x) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let e : Env M 1 := ⟨fun _ => z,fun _ => V⟩
   have sat v s : φ.toBinarySchema.denote e v s ↔ Rd_entry_d z v s := readₛ rd_entry0_sat_l Z.1 ..
@@ -98,7 +98,7 @@ theoremₛ eg_coordinate_l (cd : M.MemberSubset χ d') (yc : M.mem y χ) :
     Eg_span_d ω X j d χ y := by
   obtain_dep ⟨n,F,⟨z,zero,step⟩,nw,fx,⟨D,sp,fn⟩,proj⟩ :=
     crit.projection_l Z hw src emb src crit.source (fun _ h => h)
-  obtainₛ q,hq,at' := ⟪n ↦ y ∈ χ⟫ using I via yc
+  obtainₛ q,hq,at' := ⟪n ↦ y ∈ χ⟫ using I
   have single i (hi : M.mem i n) : i = z :=
     ((step i).mp hi).elim (fun h => (zero _ h).elim) (Z.1.eq_of_same_members i z)
   have ft := fn0_of_function_l k hq
@@ -106,7 +106,7 @@ theoremₛ eg_coordinate_l (cd : M.MemberSubset χ d') (yc : M.mem y χ) :
     F,fx,⟨D,sp,fn.mono_target_l (src.transitive _ crit.source)⟩,
     proj q y (ft.mono_target_l cd) (fun i h => (at' i y).mpr ⟨h,rfl⟩)⟩
 
-theoremₛ eg_hull_l (ty : M.TransitiveSet Y) (cd : M.MemberSubset χ d') :
+theoremₛ eg_hull_l (ty : M.TransitiveSet Y) (cd) :
     ∃ B, Eg_hull_d ω X j d χ B := by
   obtainₛ B,b := ⟪y ∈ Y | Eg_span_d(ω,X,j,d,χ,y)⟫
   have read y : M.mem y B ↔ Eg_span_d ω X j d χ y :=

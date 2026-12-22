@@ -19,7 +19,7 @@ theoremₛ Dj_mouse1_d.ordinal_size_l {M : Structure.{u}} (Z : M.Models ZF) {ω 
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, ob, hR, _, _⟩ := m
   have order := (ra_order_coherence_l K ob hR).2.1
   obtain_dep ⟨μ, type, _⟩ := ZF.wellOrderType_existsUnique Z I order
-  obtain ⟨f, hf⟩ := type.equinumerous Z I order
+  obtainₛ f from type.equinumerous Z I order
   exact ⟨μ, type.isOrdinal Z I order, f, hf.1⟩
 
 private theoremₛ dj_shared_level_l {M : Structure.{u}} {N : Structure.{v}} (K : N.Models KPi)
@@ -28,7 +28,7 @@ private theoremₛ dj_shared_level_l {M : Structure.{u}} {N : Structure.{v}} (K 
     {F β Y U : M.Domain} {P : N.Domain} (ob : N.IsOrdinal (e β))
     (uc : Ra_cut_d F Y U) (hp : Ra_cut_d P (e Y) (e U)) (lev : Ja_value_d F β Y) :
     Ja_value_d P (e β) (e Y) := by
-  have hf := uc.image_l e ei full
+  haveₛ hf := uc.image_l via []
   exact ja_value_congr_l K ob (lev.image_l e ei full) (fun y hy =>
     ⟨fun h => (hp.1 y (hf.2 y hy h)).2, fun h => (hf.1 y (hp.2 y hy h)).2⟩)
 
@@ -106,7 +106,7 @@ theoremₛ dj_lt_l (C : M.Models ZFC) {o s t}
   obtain_dep ⟨b, P, hδ, stage, keys⟩ := dj_family_comparison_l C hw oδ fam
   obtain_dep ⟨κ, rfl⟩ := inner.ord b stage.2.1.isCardinal.1
   have reg := image_regular_down_l W Z e ei full (κ := κ) stage.2.1
-  obtain_dep ⟨F, hF⟩ := oc_club_filter_exists_l W κ
+  obtainₛ F from oc_club_filter_exists_l W κ
   have stage₀ : Dj_compare_stage_d l o κ F := ⟨mem.mp stage.1, reg, hF⟩
   have read {v D X U ζ : N.Domain} (vD : Rd_triple_d v D X U) (mv : Dj_mouse1_d l o D X U)
       (bound : M.mem (e ζ) δ) (sv : N.CardinalLessOrEqual (kp_pair_l l) X ζ) (hv : M.mem (e v) A) :

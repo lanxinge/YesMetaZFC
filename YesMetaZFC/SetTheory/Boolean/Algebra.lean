@@ -46,7 +46,7 @@ theoremₛ closure_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models Z
 
 /-- 切割全体是内部幂集的可定义子集。 -/
 theoremₛ completion_exists_d (𝕀 hZF B R) : ∃ K, ∀ I, ℳ.mem I K ↔ Cut_d 𝕀 B R I := by
-  obtainₛ K, hK := ⟪I ∈ 𝒫(B) | cut_sat_d(B, R, I)⟫ using 𝕀
+  letₛ K := ⟪I ∈ 𝒫(B) | cut_sat_d(B, R, I)⟫ using 𝕀
   exact ⟨K, fun I => (hK I).trans ⟨And.right, fun k => ⟨k.1, k⟩⟩⟩
 
 /-- 完备性的量词是内部集合族；上确界仍为内部切割。 -/
@@ -56,7 +56,7 @@ theoremₛ sup_exists_d (𝕀 hZF)
     ∃ J, ℳ.mem J K ∧ (∀ I, ℳ.mem I S → Subset_d (ℳ := ℳ) I J) ∧
       ∀ L, ℳ.mem L K → (∀ I, ℳ.mem I S → Subset_d (ℳ := ℳ) I L) →
         Subset_d (ℳ := ℳ) J L := by
-  obtainₛ U, hU := ⟪⋃S⟫
+  letₛ U := ⟪⋃S⟫
   obtain_dep ⟨J, hJ, h⟩ := closure_exists_d 𝕀 hZF B R U
   refine ⟨J, (hK J).mpr hJ, ?_, ?_⟩
   · intro I hI a ha
@@ -69,7 +69,7 @@ theoremₛ sup_exists_d (𝕀 hZF)
     apply habound b hb
     intro c hc
     obtain_dep ⟨I, hI, hcI⟩ := (hU c).mp hc
-    exact hl c (k I hI c hcI)
+    balance [hl, k]
 
 structure Order_d (𝕀 : 𝒞.Interpretation ℳ) (B R : ℳ.Domain) : Prop where
   refl : ∀ a, ℳ.mem a B → ℳ.PairMember 𝕀 a a R
@@ -98,7 +98,7 @@ theoremₛ principal_order_d (𝕀) {B R a b I J}
     exact ((hJ a).mp (h a ((hI a).mpr ⟨ha, hR.refl a ha⟩))).2
   · intro h c hc
     obtain_dep ⟨hcB, hca⟩ := (hI c).mp hc
-    exact (hJ c).mpr ⟨hcB, by balance [hR.trans]⟩
+    balance [hR.trans]
 
 theoremₛ cut_lower_d (𝕀) {B R I a b}
     (hR) (hI : Cut_d 𝕀 B R I) (ha)
@@ -129,7 +129,7 @@ set_predicate Meet_d / meet_m[𝒞] (B R a b c) in ℳ using 𝕀 satisfies meet
 
 end
 
-noncomputable def Imp_d (𝕀 : 𝒞.Interpretation ℳ) (B R a b c : ℳ.Domain) : Prop :=
+noncomputable defₛ Imp_d (𝕀 : 𝒞.Interpretation ℳ) (B R a b c : ℳ.Domain) : Prop :=
   ℳ.mem c B ∧ ∀ d, ℳ.mem d B →
     (ℳ.PairMember 𝕀 d c R ↔ ∀ m, Meet_d 𝕀 B R d a m → ℳ.PairMember 𝕀 m b R)
 
@@ -142,7 +142,7 @@ structure Boolean_d (𝕀 : 𝒞.Interpretation ℳ) (B R z : ℳ.Domain) : Prop
   imp : ∀ a b, ℳ.mem a B → ℳ.mem b B → ∃ c, Imp_d 𝕀 B R a b c
   double_neg : ∀ a b c, ℳ.mem a B → Imp_d 𝕀 B R a z b → Imp_d 𝕀 B R b z c → c = a
 
-theoremₛ meet_bounds_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c}
+theoremₛ meet_bounds_d (𝕀) {B R a b c}
     (hR : Order_d 𝕀 B R) (h : Meet_d 𝕀 B R a b c) :
     ℳ.PairMember 𝕀 c a R ∧ ℳ.PairMember 𝕀 c b R := (h.2 c h.1).mp (hR.refl c h.1)
 
@@ -154,7 +154,7 @@ theoremₛ meet_self_d (𝕀) {B R a}
     (h : ℳ.mem a B) : Meet_d 𝕀 B R a a a :=
   ⟨h, fun _ _ => ⟨fun k => ⟨k, k⟩, fun k => k.1⟩⟩
 
-noncomputable def ImpCut_d (𝕀 : 𝒞.Interpretation ℳ) (B R I J a : ℳ.Domain) : Prop :=
+noncomputable defₛ ImpCut_d (𝕀) (B R I J a : ℳ.Domain) : Prop :=
   ∀ b, ℳ.mem b I → ∀ c, Meet_d 𝕀 B R a b c → ℳ.mem c J
 
 noncomputable def imp_cut_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
@@ -165,7 +165,7 @@ noncomputable def imp_cut_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
 theoremₛ meet_cut_exists_d (𝕀) (hZF : ℳ.Models ZF)
     {B R I J} (hI : Cut_d 𝕀 B R I) (hJ : Cut_d 𝕀 B R J) :
     ∃ K, Cut_d 𝕀 B R K ∧ ∀ a, ℳ.mem a K ↔ ℳ.mem a I ∧ ℳ.mem a J := by
-  obtainₛ K, hK := ⟪z ∈ I | z ∈ J⟫
+  letₛ K := ⟪z ∈ I | z ∈ J⟫
   refine ⟨K, ⟨fun a ha => hI.1 a ((hK a).mp ha).1, ?_⟩, hK⟩
   intro a ha h
   exact (hK a).mpr ⟨hI.2 a ha (fun b hb k => h b hb (fun c hc => k c ((hK c).mp hc).1)),
@@ -180,10 +180,10 @@ theoremₛ imp_cut_exists_d (𝕀 hZF)
   intro a ha k
   refine (h a).mpr ⟨ha, fun b hb m hm => hJ.2 m hm.1 ?_⟩
   intro c hc hJc
-  obtain_dep ⟨q, hq⟩ := hB.imp b c (hI.1 b hb) hc
+  obtainₛ q from hB.imp b c (hI.1 b hb) hc
   have haq : ℳ.PairMember 𝕀 a q R := k q hq.1 (fun d hd =>
     (hq.2 d ((h d).mp hd).1).mpr (fun v hv => hJc v (((h d).mp hd).2 b hb v hv)))
-  exact (hq.2 a ha).mp haq m hm
+  balance [hq.2]
 
 theoremₛ residuation_d (𝕀)
     {B R I J K L H} (hR hI) (hL : Cut_d 𝕀 B R L)
@@ -212,12 +212,12 @@ theoremₛ double_neg_d (𝕀 hZF)
     obtain_dep ⟨haB, haK⟩ := (hH a).mp ha
     apply hI.2 a haB
     intro b hb hIb
-    obtain_dep ⟨n, hn⟩ := hB.imp b z hb hB.bot_mem
-    obtain_dep ⟨q, hq⟩ := hB.imp n z hn.1 hB.bot_mem
-    have hqb := hB.double_neg b n q hb hn hq
+    obtainₛ n from hB.imp b z hb hB.bot_mem
+    obtainₛ q from hB.imp n z hn.1 hB.bot_mem
+    haveₛ hqb := hB.double_neg via []
     have hnK : ℳ.mem n K := by
       refine (hK n).mpr ⟨hn.1, fun c hc m hm => (hZ m).mpr ⟨hm.1, ?_⟩⟩
-      obtain_dep ⟨d, hd⟩ := hB.meet n b hn.1 hb
+      obtainₛ d from hB.meet n b hn.1 hb
       have hdz := (hn.2 n hn.1).mp (hB.order.refl n hn.1) d hd
       obtain_dep ⟨hmn, hmc⟩ := meet_bounds_d 𝕀 hB.order hm
       have hmd := (hd.2 m hm.1).mpr ⟨hmn,
@@ -253,7 +253,7 @@ structure Completion_d (𝕀 : 𝒞.Interpretation ℳ) (B R z K Z : ℳ.Domain)
 theoremₛ boolean_completion_exists_d (𝕀 hZF)
     .. (hB) :
     ∃ K Z, Completion_d 𝕀 B R z K Z := by
-  obtain_dep ⟨K, hK⟩ := completion_exists_d 𝕀 hZF B R
+  obtainₛ K from completion_exists_d 𝕀 hZF B R
   obtain_dep ⟨Z, hZ, hz⟩ := principal_exists_d 𝕀 hZF hB.bot_mem
   refine ⟨K, Z, ⟨hK, ⟨(hK Z).mpr hZ, hz⟩, ?_,
     sup_exists_d 𝕀 hZF hK, ?_, ?_, ?_, ?_⟩⟩
@@ -263,10 +263,10 @@ theoremₛ boolean_completion_exists_d (𝕀 hZF)
     exact fun b hb _ => hB.order.trans a z b haB hB.bot_mem hb haz (hB.bot_le b hb)
   · intro I J hI hJ
     obtain_dep ⟨H, hH, h⟩ := meet_cut_exists_d 𝕀 hZF ((hK I).mp hI) ((hK J).mp hJ)
-    exact ⟨H, (hK H).mpr hH, h⟩
+    balance via []
   · intro I J hI hJ
     obtain_dep ⟨H, hH, h⟩ := imp_cut_exists_d 𝕀 hZF hB ((hK I).mp hI) ((hK J).mp hJ)
-    exact ⟨H, (hK H).mpr hH, h⟩
+    balance via []
   · intro I J H L M hI hL hh hm
     exact residuation_d 𝕀 hB.order ((hK I).mp hI) ((hK L).mp hL) hh hm
   · intro I H L hI hh hl
@@ -303,10 +303,10 @@ theoremₛ principal_meet_d (𝕀) {B R a b c I J K}
   · intro hd
     obtain_dep ⟨hdB, hdc⟩ := (hK d).mp hd
     obtain_dep ⟨hda, hdb⟩ := (h.2 d hdB).mp hdc
-    exact ⟨(hI d).mpr ⟨hdB, hda⟩, (hJ d).mpr ⟨hdB, hdb⟩⟩
+    balance via []
   · rintro ⟨hdI, hdJ⟩
     obtain_dep ⟨hdB, hda⟩ := (hI d).mp hdI
-    exact (hK d).mpr ⟨hdB, (h.2 d hdB).mpr ⟨hda, ((hJ d).mp hdJ).2⟩⟩
+    balance [h.2]
 
 theoremₛ principal_imp_d (𝕀) {B R z a b c I J K}
     (hB) (ha : ℳ.mem a B) (hb)
@@ -320,7 +320,7 @@ theoremₛ principal_imp_d (𝕀) {B R z a b c I J K}
   · intro hd
     obtain_dep ⟨hdB, hdc⟩ := (hK d).mp hd
     refine ⟨hdB, fun e he m hm => (hJ m).mpr ⟨hm.1, ?_⟩⟩
-    obtain_dep ⟨q, hq⟩ := hB.meet d a hdB ha
+    obtainₛ q from hB.meet d a hdB ha
     have hqb := (h.2 d hdB).mp hdc q hq
     obtain_dep ⟨hmd, hme⟩ := meet_bounds_d 𝕀 hB.order hm
     have hmq := (hq.2 m hm.1).mpr ⟨hmd,

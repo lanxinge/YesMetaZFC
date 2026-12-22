@@ -46,8 +46,8 @@ theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : 
   have htN := nmap_name_l M hZF (fun b c hc => (bound b c hc).2.1) ht
   obtain_dep ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
   let φ : BinarySchema 4 := {
-    code := closedₛ .conj (entry_m (.bound 2) (.bound 5) (.bound 4)) (nmap_m (.bound 3) (.bound 1) .newest) }
-  obtain ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, R, b₀] B S
+    code := closedₛ set! (y x z K F w) ⟪⌜entry_m⌝ₚ(z, w, F) ∧ ⌜nmap_m⌝ₚ(K, x, y)⟫ }
+  obtainₛ K from rel_separation_l hZF φ envₛ[F, R, b₀] B S
   have hk q s u : Rel_d M K q s u ↔ M.mem q B ∧ M.mem s S ∧ M.mem u S ∧ Entry_d M q b₀ R ∧ Nmap_d M F s u := by
     simpa only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
   refine ⟨hp, K, ?_, (hk p x t).mpr ⟨hp, hxS, htS, pb, ht⟩⟩
@@ -57,7 +57,7 @@ theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : 
   · intro a b hab r hr hrb
     have hb := (supp_entry_l M hS hs hab).2
     have hbz : b ≠ z := fun he => hr.2.1 (O.zero r hr.1 (he ▸ hrb))
-    have rb := O.trans r q b₀ hr.1 hq hb₀ hr.2.2 qb
+    haveₛ rb := O.trans via [hr.1, hr.2.2]
     obtain_dep ⟨c,v,bc,hv,vc⟩ := dense b hb hbz r ⟨hr.1,hr.2.1,hrb⟩ ⟨hr.1,hr.2.1,rb⟩
     obtain ⟨a', ha⟩ := nmap_exists_l M hZF F a
     have ha'u := (nmap_entry_l M hZF.1 hI hP hm a' c).mpr ⟨a, b, hab, ha, bc⟩

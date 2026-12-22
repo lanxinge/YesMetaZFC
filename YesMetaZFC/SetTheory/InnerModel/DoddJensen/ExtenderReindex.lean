@@ -19,7 +19,7 @@ theoremₛ Dj_frame_d.dichotomy_l {ξ S} (s : Dj_frame_d k κ X δ Y j)
   by_cases hit : M.mem ξ R
   · exact .inl ⟨S, R, sr, hit, fun i hi => ((read i).mp hi).2⟩
   let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .neg (.mem .newest (.bound 1))
+    code := closedₛ set! (x y) ⟪x ∉ y⟫
     delta0 := deltaₛ .neg (.mem ..) }
   let ρ (a : M.Domain) : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have sat a i : φ.denote (ρ a) i ↔ ¬ M.mem i a := by

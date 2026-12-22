@@ -76,7 +76,7 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
   obtain_dep ⟨cu, hcu, opu⟩ := hu
   obtain_dep ⟨cv, hcv, opv⟩ := hv
   obtain_dep ⟨cw, hcw, opw⟩ := hw
-  obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF Y S D G hG.2.1.1
+  obtainₛ V from seval_exists_l I hZF Y S D G hG.2.1.1
   have refs := (hG.2.2 a ca hca).refs_l I (ZF.modelsKP hZF) opa
   have hjOrd := hω.members_areOrdinals (ZF.modelsKP hZF) j refs.1
   have hbj := hjOrd.transitive i hj.predecessor_mem b hi.predecessor_mem
@@ -85,7 +85,7 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
   have hbj' := ne hbj
   have hij := ne hj.predecessor_mem
   have fn := (hD g).mp hg
-  have hXY := fn.output_mem_of_pairMember hx
+  chaseₛ as hXY : M.mem X Y
   have body A g' B g'' (hA : M.mem A Y) (hB : M.mem B Y)
       (ui : Senv_update_d I g i A g') (uj : Senv_update_d I g' j B g'') :
       Ssat_d I Y S D G m t g'' ↔ M.mem B A ∧ ¬ M.mem B X := by
@@ -95,21 +95,20 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
     have hAv := (uj.2 i A).mpr (Or.inr ⟨hij, (ui.2 i A).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have hXv := (uj.2 b X).mpr (Or.inr ⟨hbj', (ui.2 b X).mpr (Or.inr ⟨hbi, hx⟩)⟩)
     rw [ssat_nor_l I hZF hG hV hct opt hg'', ssat_nor_l I hZF hG hV hce ope hg'',
-      ssat_rel_l I hZF hG hV hca opa hD hg'' hBv hAv,
-      ssat_rel_l I hZF hG hV hcd opd hD hg'' hBv hXv, hm.2 B A, hm.2 B X]
+      (fillₛ ssat_rel_l via [hV, opa]),
+      (fillₛ ssat_rel_l via [hV, opd]), hm.2 B A, hm.2 B X]
     simp only [hB, hA, hXY, true_and, or_self, not_or, Classical.not_not]
   have bad : Ssat_d I Y S D G m v g ↔ ∃ A B, M.mem A Y ∧ M.mem B Y ∧ M.mem B A ∧ ¬ M.mem B X := by
     rw [ssat_exists_l I hZF hG hV hcv opv hg]
     constructor
     · rintro ⟨A, g', hA, ui, truth⟩
       have hg' := (hD g').mpr (ui.function_l I fn refs.2 hA)
-      obtain_dep ⟨B, g'', hB, uj, truth⟩ := (ssat_exists_l I hZF hG hV hcu opu hg').mp truth
-      exact ⟨A, B, hA, hB, by balance [Iff.mp, body]⟩
+      balance via [(ssat_exists_l I hZF hG hV hcu opu hg').mp truth]
     · rintro ⟨A, B, hA, hB, hBA, hBX⟩
       obtain_dep ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
       obtain_dep ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB
       exact ⟨A, g', hA, ui, (ssat_exists_l I hZF hG hV hcu opu ((hD g').mpr fg)).mpr
-        ⟨B, g'', hB, uj, (body A g' B g'' hA hB ui uj).mpr ⟨hBA, hBX⟩⟩⟩
+        ⟨B, g'', hB, uj, (fillₛ body via []).mpr ⟨hBA, hBX⟩⟩⟩
   rw [ssat_nor_l I hZF hG hV hcw opw hg, or_self, bad]
   constructor
   · intro h

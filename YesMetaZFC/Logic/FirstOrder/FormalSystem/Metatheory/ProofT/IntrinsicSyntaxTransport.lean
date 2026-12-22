@@ -57,7 +57,7 @@ universe u v w
     (fun function arguments ih => by
       intro sourceBound targetBound targetFree boundSubstitution freeSubstitution
       simp only [Term.embedBoundClosed_app, Term.substituteMapped]
-      rw [ih sourceBound targetBound targetFree boundSubstitution freeSubstitution])
+      rw [(fillₛ ih .. boundSubstitution freeSubstitution)])
     (by
       intro sourceBound targetBound targetFree boundSubstitution freeSubstitution
       rw [Arguments.embedBoundClosed_nil]
@@ -65,8 +65,8 @@ universe u v w
     (fun head tail ihHead ihTail => by
       intro sourceBound targetBound targetFree boundSubstitution freeSubstitution
       simp only [Arguments.embedBoundClosed_cons, Arguments.substituteMapped]
-      rw [ihHead sourceBound targetBound targetFree boundSubstitution freeSubstitution,
-        ihTail sourceBound targetBound targetFree boundSubstitution freeSubstitution])
+      rw [(fillₛ ihHead .. boundSubstitution freeSubstitution),
+        (fillₛ ihTail .. boundSubstitution freeSubstitution)])
     term sourceBound targetBound targetFree boundSubstitution freeSubstitution
 
 /-- 空 bound 源在恒等 free 替换下直接形成目标 bound 闭嵌入。 -/

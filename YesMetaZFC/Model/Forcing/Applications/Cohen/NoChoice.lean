@@ -27,7 +27,7 @@ theoremₛ cohen_no_choice_l :
   obtain_dep ⟨M, Z, wf, enum, onto⟩ := countable_ground_l
   let ZF₀ := ZFC.models_zf_l Z
   let I := kp_pair_l (ZF.modelsKP ZF₀)
-  obtainₛ κ, hκ := ⟪ωₛ[M]⟫
+  letₛ κ := ⟪ωₛ[M]⟫
   obtain_dep ⟨B, R, spec⟩ := cohen_spec_exists_l I ZF₀ κ
   have ord := (cohen_spec_top_l I ZF₀ spec).1
   obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hB, _, hR⟩ := spec
@@ -38,11 +38,11 @@ theoremₛ cohen_no_choice_l :
   have O : Cond_order_d M B R B := ⟨ord.1, ord.2, fun p _ h => (nz ((hR p B).mp h).2.1 rfl).elim⟩
   have ol : o ≠ l := fun e => ho o (e.symm ▸ hl.predecessor_mem)
   have hoB := (hB o).mpr (ZF.fn_empty_l I ZF₀ hω ho)
-  obtain_dep ⟨U, hU, uo⟩ := internal_generic_l O enum onto hoB (nz hoB)
+  obtain_dep ⟨U, hU, uo⟩ := fillₛ internal_generic_l via [nz hoB]
   let E := extension_l M ZF₀ B R B U
   let ZE := preserves_zf_l O ZF₀ hU
   obtain_dep ⟨e, hv, he, inj, ords⟩ := check_map_ordinals_l O ZF₀ hU uo
-  have hΩ := image_omega_kp_l e inj he ZF₀ (ZF.modelsKP ZE) hω
+  haveₛ hΩ := image_omega_kp_l via [ZF.modelsKP ZE]
   -- 规范地嵌入不添入旧集合的成员，故保留 ω 的外部可达性。
   have acc (a : M.Domain) (ha : Acc M.mem a) : Acc E.mem (e a) := by
     induction ha with
@@ -53,7 +53,7 @@ theoremₛ cohen_no_choice_l :
       balance [ih]
   have std := (SetTheory.Internal.std_omega_acc_iff_l (ZF.modelsKP ZE) hΩ).mp (acc ω (wf.apply ω))
   obtain_dep ⟨A, nA, aA⟩ := cr_family_name_l (ω := ω) (l := l) ZF₀ hoB ω
-  obtain ⟨C, hC⟩ := name_value_l (R := R) (z := B) (U := U) nA
+  obtainₛ C from name_value_l (R := R) (z := B) (U := U) nA
   have members {x : E.Domain} : E.mem x C ↔
       ∃ i, M.mem i ω ∧ ∃ t, Cr_name_d M B o ω l i t ∧ Qval_d M B R B U t x := by
     constructor
@@ -100,8 +100,8 @@ theoremₛ cohen_no_choice_l :
   -- 先固定枚举的参数行，再挑出参数行之外的目标。
   let L := List.ofFn g
   obtain_dep ⟨i, iω, ni, _⟩ := cs_fresh_l Z hω ((hB o).mp hoB).2 L
-  obtain ⟨s, hs⟩ := cr_name_exists_l (ω := ω) (l := l) ZF₀ hoB i
-  obtain ⟨x, hx⟩ := name_value_l (R := R) (z := B) (U := U) hs.1
+  obtainₛ s from cr_name_exists_l (ω := ω) (l := l) ZF₀ hoB i
+  obtainₛ x from name_value_l (R := R) (z := B) (U := U) hs.1
   have xC := members.mpr ⟨i, iω, s, hs, hx⟩
   let xN : N.Domain := ⟨x, ha_trans_l hseed xC⟩
   obtain_dep ⟨ξ, ξα, ξx⟩ := surj xN xC
@@ -122,7 +122,7 @@ theoremₛ cohen_no_choice_l :
   have vξ : Qval_d M B R B U ξ' (j ξ) := dξ ▸ hv d ξ' ξc
   have values : ∀ b, Qval_d M B R B U (((ρ.push A).push s).bound b) (((η.push C).push x).bound b) :=
     fin_cases hx (fin_cases hC (fin_cases vξ (fin_cases vq (fun b => (th b).2))))
-  obtain_dep ⟨p, up, hp⟩ := (forcing_closed_truth_l ZF₀ O hU ψ.code.erase ψ.code.closed _ _ values).mpr
+  obtain_dep ⟨p, up, hp⟩ := (fillₛ forcing_closed_truth_l via [ψ.code.closed, values]).mpr
     ((BinarySchema.denote_iff ψ η C x).mp sat)
   have params : ∀ b, (∃ a, Check_d M o a (ρ.bound b)) ∨
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound b) :=

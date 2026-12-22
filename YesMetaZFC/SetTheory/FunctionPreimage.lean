@@ -16,7 +16,7 @@ theoremₛ ev_preimage_l (Z : M.Models ZF) (fn : M.IsSetFunctionFromTo I f D E) 
     ∃ A, Ev_preimage_d I f B A := by
   obtainₛ A,r := ⟪x ∈ D | ∃ y ∈ B, ⟨x,y⟩[_] ∈ f⟫ using I
   exact ⟨A,fun x => (r x).trans ⟨And.right,fun a =>
-    ⟨a.elim fun _ h => fn.input_mem_of_pairMember h.2,a⟩⟩⟩
+    ⟨a.elim fun _ h => by chaseₛ,a⟩⟩⟩
 
 theoremₛ Ev_preimage_d.mem_l (pre : Ev_preimage_d I f B A) (fn : M.IsSetFunction I f)
     (xy : M.PairMember I x y f) : M.mem x A ↔ M.mem y B := by
@@ -28,7 +28,7 @@ theoremₛ Ev_preimage_d.unique_l (e : Extensional M) (a : Ev_preimage_d I f B A
   e.eq_of_same_members A D fun x => (a x).trans (d x).symm
 
 /-- 同一个集合的原像唯一。只取某些原像也不增加表的大小。 -/
-theoremₛ ev_preimage_bound_l (Z : M.Models ZF) {κ} (ok : M.IsOrdinal κ)
+theoremₛ ev_preimage_bound_l (Z) {κ} (ok : M.IsOrdinal κ)
     (size : M.CardinalLessOrEqual I B κ)
     (cover : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ Ev_preimage_d I f y x) :
     M.CardinalLessOrEqual I A κ := by

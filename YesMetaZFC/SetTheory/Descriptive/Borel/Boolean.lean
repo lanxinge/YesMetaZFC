@@ -38,15 +38,14 @@ theoremₛ br_agree_l (hZF : M.Models ZF) {T R L N U A V C W} (hw : Wf_rel_d T R
     ∀ a, M.mem a A → M.mem a C → (M.mem a V ↔ M.mem a W) := by
   let ρ : Env M 4 := (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push C).push V).push W
   let φ : UnarySchema 4 := {
-    code := closedₛ .imp (.mem .newest (.bound 4))
-      (.imp (.mem .newest (.bound 3)) (.iff (.mem .newest (.bound 2)) (.mem .newest (.bound 1)))) }
+    code := closedₛ set! (x y z u v) ⟪x ∈ v → x ∈ u → (x ∈ z ↔ x ∈ y)⟫ }
   have hp a : φ.denote ρ a ↔ M.mem a A → M.mem a C → (M.mem a V ↔ M.mem a W) := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_iff_iff]; rfl
   have hall := wf_rel_ind_l hZF hw φ ρ (fun a _ ih => (hp a).mpr (fun ha hc =>
     (h.2.2.2 a ha).trans ((br_step_congr_l (fun b hb hr =>
       (hp b).mp (ih b hb hr) (h.2.2.1 a ha b hb hr) (k.2.2.1 a hc b hb hr))).trans (k.2.2.2 a hc).symm)))
-  exact fun a ha hc => (hp a).mp (hall a (h.1 a ha)) ha hc
+  balance [h.1]
 
 /-- 当前节点的前驱已有值时，实际添加这一节点及其布尔值。 -/
 theoremₛ br_extend_l (hZF) {T R L N U A V a}
@@ -90,10 +89,10 @@ theoremₛ br_eval_exists_unique_l (hZF) .. (hw)
     refine ⟨fun a ha => ((hA' a).mp ha).1, ?_, ?_, ?_⟩
     · intro a ha
       obtain_dep ⟨C, W, h, ha⟩ := (hV a).mp ha
-      exact (hA a).mpr ⟨C, W, h, h.2.1 a ha⟩
+      balance [h.2.1]
     · intro a ha b hb hr
       obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
-      exact (hA b).mpr ⟨C, W, h, h.2.2.1 a ha b hb hr⟩
+      balance [h.2.2.1]
     · intro a ha
       obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
       exact (agree h ha).trans ((h.2.2.2 a ha).trans
@@ -108,7 +107,7 @@ theoremₛ br_eval_exists_unique_l (hZF) .. (hw)
       by_cases h : M.mem a A
       · exact h
       · obtain_dep ⟨C, W, hw, hac⟩ := br_extend_l hZF part ha h (fun b hb hr => (hψ b).mp (ih b hb hr))
-        exact (hA a).mpr ⟨C, W, hw, hac⟩))
+        balance via []))
     exact fun a ha => (hψ a).mp (all a ha)
   have ev : Br_eval_d T R L N U V := ⟨fun a ha => part.1 a (part.2.1 a ha),
     fun a ha => part.2.2.2 a (full a ha)⟩

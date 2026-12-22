@@ -24,7 +24,7 @@ theoremₛ Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η}
   have nz {p D} (hp : M.mem p D) : p ≠ D := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) D (e ▸ hp)
   have id {p} (hp : M.mem p C) : Entry_d M p p E := (inc p p).mpr ⟨hp,rfl⟩
   refine ⟨F,⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩,entries⟩
-  · chaseₛ
+  · balance via []
   · intro p q x y px qy pq
     obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
     obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
@@ -79,10 +79,10 @@ theoremₛ Prod_d.prefix_extension_l {Q T P R J U n C S D V ω η W b}
       ∃ i : X.Domain → Y.Domain, Function.Injective i ∧
         (∀ a x, Y.mem x (i a) ↔ ∃ c, X.mem c a ∧ i c = x) ∧
         ∀ a t, Qval_d M D V D H t a → Qval_d M J U J F t (i a) := by
-  obtain_dep ⟨E,reg,en⟩ := joint.prefix_reg_l Z short stage full hn O
+  obtain_dep ⟨E,reg,en⟩ := fillₛ joint.prefix_reg_l via []
   let OP := full.order_l Z
   obtain_dep ⟨A,_,ag,ar⟩ := joint.right_map_l Z O OP hb top
-  obtain_dep ⟨p,hp⟩ := gen.inhabited
+  obtainₛ p from gen.inhabited
   obtain_dep ⟨q,hq,r,hr,qr⟩ := (joint.pair p).mp (gen.proper p hp).1
   obtain_dep ⟨s,rs⟩ := (I).total b r
   have hs := (joint.pair s).mpr ⟨b,hb,r,hr,rs⟩
@@ -96,8 +96,8 @@ theoremₛ Prod_d.prefix_extension_l {Q T P R J U n C S D V ω η W b}
   have same : Pull_generic_d M E F = (fun p => M.mem p D ∧ F p) := funext fun p => propext
     ⟨fun ⟨q,pq,hq⟩ => ⟨((en p q).mp pq).1,((en p q).mp pq).2 ▸ hq⟩,
      fun ⟨hp,hpF⟩ => ⟨p,(en p p).mpr ⟨hp,rfl⟩,hpF⟩⟩
-  have gg := reg_generic_l OD OJ Z reg gen hit
-  have emb := stage_extension_l OD OJ Z reg gen hit
+  haveₛ gg := reg_generic_l via []
+  haveₛ emb := stage_extension_l via []
   rw [same] at gg emb
   obtain_dep ⟨e,values,full',ei⟩ := emb
   exact ⟨gg,e,ei,full',fun a t at' => values a t t at' (nmap_identity_l Z en (qval_name_l at'))⟩
@@ -115,14 +115,14 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ext" => Internal.extension_l
 
-private theoremₛ qval_emb_iff_l {B₁ R₁ B₂ R₂ : M.Domain} {H₁ H₂ : M.Domain → Prop}
+private theoremₛ qval_emb_iff_l {B₁ R₁ B₂ R₂} {H₁ H₂}
     (emb : (ext M Z B₁ R₁ B₁ H₁).Domain → (ext M Z B₂ R₂ B₂ H₂).Domain)
     (hemb : ∀ x τ, Qval_d M B₁ R₁ B₁ H₁ τ x → Qval_d M B₂ R₂ B₂ H₂ τ (emb x))
     (x : (ext M Z B₁ R₁ B₁ H₁).Domain) (y : (ext M Z B₂ R₂ B₂ H₂).Domain) :
     (∃ τ, Qval_d M B₁ R₁ B₁ H₁ τ x ∧ Qval_d M B₂ R₂ B₂ H₂ τ y) ↔ emb x = y := by
   refine ⟨fun ⟨τ, vτ, vy⟩ => qval_unique_l (hemb x τ vτ) vy, fun eq => ?_⟩
   obtain_dep ⟨τ, _, vτ⟩ := value_name_l x
-  exact ⟨τ, vτ, eq ▸ hemb x τ vτ⟩
+  balance via []
 
 /-- 先从实际联合滤子选一张首块图，再沿这张图同时吸收全积和每个非空前缀。 -/
 theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
@@ -219,7 +219,7 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
     have subC (hp : M.mem p C) := (product.conditions p).mpr ⟨m,hm,(stage.stage.conditions p).mp hp⟩
     have pne (hp : M.mem p C) : p ≠ o := by
       intro e
-      obtain_dep ⟨s,⟨a,pair,ha⟩⟩ := ((stage.stage.conditions p).mp hp).domain o |>.mp (sub o succ.predecessor_mem)
+      obtain_dep ⟨s,a,pair,ha⟩ := ((stage.stage.conditions p).mp hp).domain o |>.mp (sub o succ.predecessor_mem)
       exact empty a (e ▸ ha)
     constructor
     · intro h

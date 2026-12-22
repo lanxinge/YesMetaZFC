@@ -12,7 +12,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-noncomputable def Fe_stage_d (V A q Q B : E.Domain) : Prop := ∀ x, E.mem x B ↔
+noncomputable defₛ Fe_stage_d (V A q Q B : E.Domain) : Prop := ∀ x, E.mem x B ↔
   ∃ f, E.mem f A ∧ Rd_entry_d f x q ∧ ∃ a, E.mem a Q ∧ Fn0_d a V f
 
 set_predicate fe_stage_native_d / fe_stage_m (V A q Q B) in M satisfies fe_stage_native_sat_l :=
@@ -27,7 +27,7 @@ theoremₛ fe_stage_sat_l (hE : Extensional E) {n} (ρ : Env E n) (V A q Q B : T
     rd_entry0_sat_l hE,fn0_sat_l hE,Definitional.Term.eval_weaken]
   rfl
 
-theoremₛ fe_stage_exists_l (hE : E.Models ZF) {A C q} (fn : Fn0_d A C q) (V Q : E.Domain) :
+theoremₛ fe_stage_exists_l (hE : E.Models ZF) {A C q} (fn : Fn0_d A C q) (V Q) :
     ∃ B, Fe_stage_d V A q Q B := by
   obtainₛ B, sep := ⟪x ∈ C | ∃ f ∈ A, rd_entry0_sat_l(f, x, q) ∧ ∃ a ∈ Q, Fn0_d(a, V, f)⟫
   exact ⟨B,fun x => (sep x).trans (⟨And.right,fun h => ⟨h.elim (fun _ h => (fn.bound_l h.2.1).2),h⟩⟩)⟩

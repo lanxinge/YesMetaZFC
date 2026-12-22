@@ -19,11 +19,11 @@ theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
     ∃ F, M.IsSetFunctionFromTo I F X Y ∧
       ∀ x y, M.PairMember I x y F → M.PairMember I x y R := by
   let hZF := models_zf_l hZFC
-  obtain_dep ⟨C, hC⟩ := selector_l hZFC I Y
+  obtainₛ C from selector_l hZFC I Y
   obtainₛ (point) F, hF, he := ⟪x ∈ X ↦ y ∈ Y | ∃ T, (∀ z, z ∈ T ↔ z ∈ Y ∧ ⟨x, z⟩[_] ∈ R) ∧ y ∈ T ∧ ⟨T, y⟩[_] ∈ C⟫ using I
   case value =>
     intro x hx
-    obtainₛ T, hT := ⟪z ∈ Y | ⟨x, z⟩[_] ∈ R⟫ using I
+    letₛ T := ⟪z ∈ Y | ⟨x, z⟩[_] ∈ R⟫ using I
     obtain_dep ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
       ((ht x hx).elim fun y hy => ⟨y, (hT y).mpr hy⟩)
     refine ⟨y, ((hT y).mp hy).1, ⟨T, hT, hy, hc⟩, ?_⟩
@@ -31,10 +31,9 @@ theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
     obtain_dep ⟨V, hV, hz, hcz⟩ := hz
     have he := hZFC.1.eq_of_same_members V T (fun w => (hV w).trans (hT w).symm)
     subst V
-    obtain_dep ⟨a, _, _, hu⟩ := hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩
-    balance [Eq.trans, hu, (hu z hz hcz).symm]
+    balance via [hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩]
   refine ⟨F, hF, fun x y hxy => ?_⟩
-  chaseₛ
+  balance via []
 
 /-- 对实际二元公式直接构造内部选择函数，目标界由调用处给出的集合承载。 -/
 theoremₛ uniformize_formula_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
@@ -86,7 +85,7 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
       (fun x => x = a) (Next_d I F a) ⟨a, rfl, fun _ h => h⟩ (by
         intro x
         by_cases hn : ∃ y, M.PairMember I x y F
-        · obtain_dep ⟨y, hy⟩ := hn
+        · obtainₛ y from hn
           exact ⟨y, Or.inl hy, fun z hz => hz.elim
             (fun hz => hF.1.2 x z y hz hy) (fun hz => False.elim (hz.1 ⟨y, hy⟩))⟩
         · exact ⟨a, Or.inr ⟨hn, rfl⟩, fun y hy => hy.elim
@@ -95,7 +94,7 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
     obtain_dep ⟨x, hx, hu⟩ := ht s hs
     exact ⟨x, (iter_sat_l I hZF.1 ρ s x).mpr hx,
       fun y hy => hu y ((iter_sat_l I hZF.1 ρ s y).mp hy)⟩
-  obtain_dep ⟨g, hg⟩ := ZF.recursiveSequence_exists hZF I ρ (iter_m 𝒞) hop (hω.isOrdinal (ZF.modelsKP hZF))
+  obtainₛ g from fillₛ ZF.recursiveSequence_exists via [hop, hω.isOrdinal (ZF.modelsKP hZF)]
   have hz e (he : ∀ x, ¬ M.mem x e) x (hx : M.PairMember I e x g) : x = a := by
     have heω := (hg.1.2.2 e).mpr ⟨x, hx⟩
     obtain_dep ⟨s, hs, hop⟩ := hg.2 e heω x hx
@@ -120,17 +119,17 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
     · exact False.elim (hsl.not_limitLength hZF.1 hy)
   have htarget : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x g → M.mem x X := by
     apply hω.induction (fun i => ∀ x, M.PairMember I i x g → M.mem x X)
-    · obtainₛ T, hT := ⟪i ∈ ω | ∀ y, ⟨i, y⟩[_] ∈ g → y ∈ X⟫ using I
+    · letₛ T := ⟪i ∈ ω | ∀ y, ⟨i, y⟩[_] ∈ g → y ∈ X⟫ using I
       exact ⟨T, hT⟩
-    · chaseₛ
+    · balance via []
     · chaseₛ [hg.1.2]
   refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
-  · chaseₛ [hg.1.2]
+  · balance via [hg.1.2]
   · intro e he
     obtain_dep ⟨e', he', heω⟩ := hω.1.1
     have heq : e' = e := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
-    chaseₛ [hg.1.2]
-  · chaseₛ [hg.1.2]
+    balance via [hg.1.2]
+  · balance via [hg.1.2]
 
 /-- 原 ZFC 对任意内部全定义关系证明依赖选择，不需要额外 DC 合同。 -/
 theoremₛ dependent_choice_l (hZFC) {ω X R a}
@@ -147,14 +146,14 @@ theoremₛ dependent_choice_l (hZFC) {ω X R a}
 /-- 内部满射的纤维选择给出反向基数不等式。 -/
 theoremₛ surjection_bound_l (hZFC) {F X Y}
     (hf : M.IsSetFunctionFromTo I F X Y) (hs : M.IsSetSurjectiveOnto I F X Y) : M.CardinalLessOrEqual I Y X := by
-  let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (x y R) ⟪⟨x, y⟩[𝒞] ∈ R⟫ }
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have hφ y x : φ.denote ρ y x ↔ M.PairMember I x y F :=
     readₛ Formula.satisfies_orderedPairMem_iff I ((ρ.push y).push x) .newest (.bound 1) (.bound 2)
   obtain_dep ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := Y) (Y := X) (by
     intro y hy
     obtain_dep ⟨x, hx, hxy⟩ := hs y hy
-    exact ⟨x, hx, (hφ y x).mpr hxy⟩)
+    balance via [])
   exact ⟨G, hG, fun y z x hy hz => hf.1.2 x y z ((hφ y x).mp (hg y x hy)) ((hφ z x).mp (hg z x hz))⟩
 
 end YesMetaZFC.SetTheory.ZFC

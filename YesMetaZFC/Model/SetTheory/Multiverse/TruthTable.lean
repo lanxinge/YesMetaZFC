@@ -63,7 +63,7 @@ open Definitional.Project Internal
 universe u
 variable {H : Structure.{u}} {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation H}
 
-noncomputable def column_l (j : Fin 4) : Nat → Nat :=
+noncomputable defₛ column_l (j : Fin 4) : Nat → Nat :=
   [GhSyntax.tag, GhSyntax.left, GhSyntax.right, GhSyntax.rest].get j
 
 attribute [local irreducible] GhSyntax.tag GhSyntax.left GhSyntax.right GhSyntax.rest
@@ -73,7 +73,7 @@ structure Decode_d (I : 𝒞.Interpretation H) (g : Fin 4 → H.Domain) (v : Nat
   func : ∀ j, H.IsSetFunction I (g j)
   entry : ∀ j n, H.PairMember I (v n) (v (column_l j n)) (g j)
 
-theoremₛ Decode_d.read_l {g v} (D : Decode_d I g v) (j : Fin 4) (n : Nat) (x : H.Domain) :
+theoremₛ Decode_d.read_l {g v} (D : Decode_d I g v) (j) (n : Nat) (x : H.Domain) :
     H.PairMember I (v n) x (g j) ↔ x = v (column_l j n) :=
   ⟨fun hx => (D.func j).2 _ _ _ hx (D.entry j n), fun h => h ▸ D.entry j n⟩
 
@@ -109,7 +109,7 @@ private theoremₛ row_insert_l (Z : H.Models ZF) {k l r S A B n} {i} (hi : i < 
       · balance [line_weaken_l] via [Lt a b ⟨p, hp, h⟩]
       · balance [line_weaken_l] via [Pt a b ⟨p, hp, h⟩]
   obtain_dep ⟨Q, Qt, children⟩ := base
-  obtain_dep ⟨p, hp⟩ := I.total n S
+  obtainₛ p from I.total n S
   obtainₛ D, sing := ⟪{p}⟫
   obtainₛ U, union := ⟪Q ∪ D⟫
   have QU : H.MemberSubset Q U := fun q h => (union q).mpr (.inl h)

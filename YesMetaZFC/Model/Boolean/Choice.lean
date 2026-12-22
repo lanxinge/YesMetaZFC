@@ -59,7 +59,7 @@ theoremₛ selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
             · subst k
               rw [show r j = q j from ite_eq_right hj, show r i = 𝔹.join (q i) d from ite_eq_left rfl,
                 𝔹.meet_comm, eq_symm 𝔹 (F j) (F i)]
-              exact hn j (Ne.symm hjk)
+              balance [hn, Ne.symm]
             · simpa only [r, ite_eq_right hj, ite_eq_right hk] using hv.2 j k hjk
       · intro he
         apply False.elim
@@ -75,7 +75,7 @@ theoremₛ selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
     induction hq with
     | bot => exact ⟨fun _ => 𝔹.bot_le _, fun _ _ _ => by
         change 𝔹.le (𝔹.meet 𝔹.bot 𝔹.bot) _; rw [𝔹.bot_meet]; exact 𝔹.bot_le _⟩
-    | @step q _ ih => exact (hg q).2.1 ih
+    | @step q _ ih => balance [hg]
     | sup p _ hc ih =>
       constructor
       · intro i; exact (𝔹.iSup_le_iff _ _).mpr (fun q => (ih q.1 q.2).1 i)
@@ -107,13 +107,13 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
-noncomputable def nonempty_value (G : BV_graph.{u, u} B) : B :=
+noncomputable defₛ nonempty_value (G : BV_graph.{u, u} B) : B :=
   𝔹.iSup (fun H : BV_graph.{u, u} B => bv_mem 𝔹 H G)
 
 noncomputable def minimal (G H : BV_graph.{u, u} B) : B :=
   𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G) (𝔹.neg (bv_mem 𝔹 K H)))
 
-theoremₛ foundation (G : BV_graph.{u, u} B) :
+theoremₛ foundation (G) :
     𝔹.le (nonempty_value 𝔹 G)
       (𝔹.iSup (fun H : BV_graph.{u, u} B => 𝔹.meet (bv_mem 𝔹 H G) (minimal 𝔹 G H))) := by
   let d := 𝔹.iSup (fun H : BV_graph.{u, u} B => 𝔹.meet (bv_mem 𝔹 H G) (minimal 𝔹 G H))
@@ -155,25 +155,25 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
-noncomputable def selects (C G : BV_graph.{u, u} B) : B :=
+noncomputable defₛ selects (C G : BV_graph.{u, u} B) : B :=
   𝔹.iSup (fun H : BV_graph.{u, u} B => 𝔹.meet (𝔹.meet (bv_mem 𝔹 H C) (bv_mem 𝔹 H G))
     (𝔹.iInf (fun K : BV_graph.{u, u} B =>
       𝔹.imp (𝔹.meet (bv_mem 𝔹 K C) (bv_mem 𝔹 K G)) (bv_eq 𝔹 K H))))
 
-theoremₛ selects_stable (C : BV_graph.{u, u} B) : Stable 𝔹 (selects 𝔹 C) :=
+theoremₛ selects_stable (C) : Stable 𝔹 (selects 𝔹 C) :=
   stable_sup 𝔹 _ (fun H => stable_meet 𝔹
     (stable_meet 𝔹 (stable_const 𝔹 _) (stable_set 𝔹 H))
     (stable_inf 𝔹 _ (fun K => stable_imp 𝔹
       (stable_meet 𝔹 (stable_const 𝔹 _) (stable_set 𝔹 K)) (stable_const 𝔹 _))))
 
-noncomputable def pairwise_disjoint (G : BV_graph.{u, u} B) : B :=
+noncomputable defₛ pairwise_disjoint (G) : B :=
   𝔹.iInf (fun H : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 H G)
     (𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G)
       (𝔹.imp (𝔹.neg (bv_eq 𝔹 H K)) (𝔹.neg (𝔹.iSup (fun J : BV_graph.{u, u} B =>
         𝔹.meet (bv_mem 𝔹 J H) (bv_mem 𝔹 J K))))))))
 
 /-- 非空且两两不交的布尔集合族，在同一布尔条件下有实际选择集。 -/
-theoremₛ choice (G : BV_graph.{u, u} B) (c : B)
+theoremₛ choice (G) (c : B)
     (hn : 𝔹.le c (𝔹.iInf (fun H : BV_graph.{u, u} B =>
       𝔹.imp (bv_mem 𝔹 H G) (nonempty_value 𝔹 H))))
     (hd : 𝔹.le c (pairwise_disjoint 𝔹 G)) :

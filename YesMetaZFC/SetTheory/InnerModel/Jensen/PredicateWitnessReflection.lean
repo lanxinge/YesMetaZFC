@@ -18,13 +18,12 @@ def Rh_holds_d (W x : M.Domain) (φ : Formula 1 1) : Prop :=
   ∃ (ne : Nonempty {y // M.mem y W}) (ρ : Env (rt_model_l W ne) 1),
     (ρ.bound 0).val = x ∧ Formula.satisfies ρ φ
 
-theoremₛ rh_holds_iff_l {φ : Formula 1 1} (hc : φ.FreeClosed)
+theoremₛ rh_holds_iff_l {φ} (hc : φ.FreeClosed)
     (ne : Nonempty {y // M.mem y W}) (ρ : Env (rt_model_l W ne) 1) :
     Rh_holds_d W (ρ.bound 0).val φ ↔ Formula.satisfies ρ φ := by
   refine ⟨?_,fun h => ⟨ne,ρ,rfl,h⟩⟩
   rintro ⟨_,η,h,ok⟩
-  exact (Formula.closed_env_l _ hc (ρ := η) (η := ρ)
-    (funext (Fin.cases (Subtype.ext h) (fun i => i.elim0)))).mp ok
+  exact (Formula.closed_env_l _ hc (ρ := η) (η := ρ) (by rowₛ [Subtype.ext h])).mp ok
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -36,7 +35,7 @@ include hw tn tw emb
 
 theoremₛ Spred_emb_d.find_l {n} (ψ : Delta0BinarySchema n) (ρ η : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) σ)
-    {φ : Formula 1 1} (hc : φ.FreeClosed) (yes : Rh_holds_d W a φ)
+    {φ} (hc) (yes : Rh_holds_d W a φ)
     (bw : M.mem b W) (check : ψ.denote η a b) :
     ∃ x y, M.mem x N ∧ M.mem y N ∧ ψ.denote ρ x y ∧
       ∃ z, Rd_entry_d x z σ ∧ Rh_holds_d W z φ := by
@@ -64,8 +63,7 @@ theoremₛ Spred_emb_d.find_l {n} (ψ : Delta0BinarySchema n) (ρ η : Env M n)
       (same : ∀ i, (ν₀.bound i).val = env.bound i) (x y : (rt_model_l U ne).Domain) :
       Formula.satisfies ((ν₀.push x).push y) ψ.code.erase ↔ ψ.denote env x.val y.val := by
     rw [BinarySchema.denote_iff]
-    exact (rt_model_delta_l tr ne ψ.delta0 _).trans (Formula.closed_env_l _ ψ.code.closed
-      (funext (Fin.cases rfl (Fin.cases rfl same))))
+    exact (rt_model_delta_l tr ne ψ.delta0 _).trans (Formula.closed_env_l _ ψ.code.closed (by rowₛ))
   have upper : Formula.satisfies ζ q := by
     refine (Formula.satisfies_exists_iff ..).mpr ⟨a',(Formula.satisfies_conj_iff ..).mpr
       ⟨?_,(Formula.satisfies_exists_iff ..).mpr ⟨b',?_⟩⟩⟩

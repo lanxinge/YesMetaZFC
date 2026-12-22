@@ -40,7 +40,7 @@ theoremₛ td_reply_source_l {d} (ρ : Env N d)
   have subset : M.MemberSubset (w.eval ρ).val (Dw.eval ρ).val :=
     fun x hx => sub ⟨x,hX (w.eval ρ).val (w.eval ρ).property x hx⟩ hx
   have drop := (td_dcp_source_l hKP.1 (KP.exists_pair hKP) hX nx pair _ _ _ _ _ _).mp drop
-  have code := ts_subtype_source_l hKP hX nx _ _ _ _ _ _ _ _ _ _ _ _ code
+  haveₛ code := ts_subtype_source_l via [code]
   simp only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] at drop code
   have eq : (fun i => (s i).eval ε |>.val) = (fun i => (σ i).eval ρ |>.val) := by
     rowₛ
@@ -79,8 +79,8 @@ theoremₛ td_reply_raw_image_l {N R P S Γ t}
     ∃ η : Env (smdl_structure_l I (R := S) ny) 23,
       (∀ i, M.PairMember I (ρ.bound i).val.val (η.bound i).val t) ∧ Formula.satisfies η td_reply0_m := by
   let P₀ := smdl_structure_l I (R := S) ny
-  obtain_dep ⟨ht,pairs⟩ := rr_native_pair_l I nx ny B H pair carrier ft image pred
-  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin 23 => ft.1.2.2 (ρ.bound i).val.val
+  obtain_dep ⟨ht,pairs⟩ := fillₛ rr_native_pair_l via []
+  obtainₛ v from Classical.axiomOfChoice (fun i : Fin 23 => ft.1.2.2 (ρ.bound i).val.val
     ((carrier _).mpr ⟨(ρ.bound i).val.property, (ρ.bound i).property⟩))
   have vh i : P₀.mem ⟨v i, (hv i).1⟩ H :=
     (image (v i)).mpr ⟨_, ft.1.input_mem_of_pairMember (hv i).2, (hv i).2⟩
@@ -89,8 +89,7 @@ theoremₛ td_reply_raw_image_l {N R P S Γ t}
     ⟨fun i => ⟨⟨v i, (hv i).1⟩, vh i⟩, fun _ => ⟨⟨v 0, (hv 0).1⟩, vh 0⟩⟩
   have transferred := (rr_native_slice_l I nx ny B H nb nh carrier ft image pred
     td_reply0_m td_reply0_closed_l ρ ε (fun i => (hv i).2)).mp reply
-  let slots : Fin 7 → Term 23 := Fin.cases (.bound 16) (Fin.cases (.bound 17) (Fin.cases (.bound 18)
-    (Fin.cases (.bound 19) (Fin.cases (.bound 20) (Fin.cases (.bound 21) (fun _ => .bound 22))))))
+  let slots : Fin 7 → Term 23 := [.bound 16, .bound 17, .bound 18, .bound 19, .bound 20, .bound 21, .bound 22].get
   have actual := td_reply_source_l hP ht nh pairs ε (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10)
     (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) slots transferred
@@ -146,9 +145,7 @@ theoremₛ td_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
     exact drop
   · apply ts_subtype_reflect_l (ZF.modelsKP hZF) hX nx _ _ _ _ _ _ _ _ _ _ _ _ hA (by exact names)
     have eq : (fun i => (s i).eval ε |>.val) = (fun i => (σ i).eval ρ |>.val) := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+      rowₛ
     have subtype : Ts_subtype_d (o.eval ρ).val (q.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
         (m.eval ρ).val (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (s i).eval ε |>.val)
         (z.eval ρ).val v := eq.symm ▸ subtype
@@ -195,8 +192,8 @@ theoremₛ td_reply_pool_l
   have yt := ultra.transitive_l hZF my.1
   have hβX := ZF.v_mem_l I hZF rank rankX below
   have iβ := (owned.image_l hZF source family mx my ultra hβX (v_transitive_l I rank)).1
-  have hBY := hj.1.1.output_mem_of_pairMember iβ
-  obtain_dep ⟨a,_,ia⟩ := hj.1.1.2.2 α (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)
+  chaseₛ as hBY : M.mem B Y
+  chaseₛ [hj.1, (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)] at α as ⟨a,_,ia⟩
   obtain_dep ⟨Z,f,hZ,hf,history,_⟩ := vr_source_l hZF rankX height below rank
   have relative : Vr_d X α β := ⟨Z,f,hZ,hf,fun x _ => history x⟩
   have rankB := (hj.hierarchy_l hZF source.omega source.transitive yt mx my ia iβ).mp relative
@@ -229,8 +226,8 @@ theoremₛ td_reply_pool_l
   have theoryB := target.rank_theory_l hZF hBY rankB limitB modelB
   let nb : Nonempty {x // M.mem x B} := ⟨⟨ω,members 0⟩⟩
   let ρ : Env (rt_model_l B nb) 23 := ⟨fun i => ⟨values i,members i⟩,fun _ => ⟨ω,members 0⟩⟩
-  let slots : Fin 7 → Term 23 := Fin.cases (.bound 16) (Fin.cases (.bound 17) (Fin.cases (.bound 18)
-    (Fin.cases (.bound 19) (Fin.cases (.bound 20) (Fin.cases (.bound 21) (fun _ => .bound 22))))))
+  let slots : Fin 7 → Term 23 := fun i => [.bound 16, .bound 17, .bound 18, .bound 19, .bound 20,
+    .bound 21, .bound 22].get i
   have eq : (fun i => ((slots i).eval ρ).val) = σ := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl

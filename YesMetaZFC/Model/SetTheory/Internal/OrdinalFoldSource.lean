@@ -142,7 +142,7 @@ theoremₛ rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I
           (fun h => (hδ.1.mem ht).transitive y hyt x h), hyt⟩
       rcases hδ.1.wellOrder.linear.compare a.val ha b.val hb with eq | lt | gt
       · exact upper hb (Or.inl (hZF.1.eq_of_same_members _ _ eq))
-      · exact upper hb (Or.inr lt)
+      · balance [upper]
       · balance via [upper ha (Or.inr gt)]
     obtain_dep ⟨t, ht, hat, hbt⟩ := bound
     obtain_dep ⟨s, p, code, hc⟩ := h
@@ -150,7 +150,7 @@ theoremₛ rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I
     obtain_dep ⟨R, hr, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hδ.1.mem ht) hx
     have hp := (hx p).mpr ⟨a.val, hat, b.val, hbt, code⟩
     have htZ := ZF.v_ordinal_mem_l I hZF hV ht
-    have hpZ := T X (ZF.v_product_mem_l I hZF hV hδ htZ htZ hx) p hp
+    have hpZ := T X (fillₛ ZF.v_product_mem_l via [hV, hx]) p hp
     let t' : (N).Domain := ⟨t, htZ⟩
     let p' : (N).Domain := ⟨p, hpZ⟩
     exact ⟨t', p', by balance [Iff.mpr, rt_kpair_l, hZF.1, ZF.modelsKP] ,
@@ -199,7 +199,7 @@ theoremₛ rt_oc_step_l (F H c : (N).Domain) :
   have ex : (∃ b a, Oc_read_d J F H b a) ↔ ∃ b a, Oc_read_d I F.val H.val b a := by
     constructor
     · rintro ⟨b, a, h⟩
-      exact ⟨b.val, a.val, (read ..).mp h⟩
+      balance via []
     · rintro ⟨b, a, h⟩
       exact ⟨⟨b, (own h).1⟩, ⟨a, (own h).2⟩, (read ..).mpr h⟩
   refine or_congr ?_ (and_congr (not_congr ex)

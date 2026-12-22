@@ -61,7 +61,7 @@ private theoremₛ Oc_rows_d.value_l (jk : M.mem j κ) (h : Oc_proper_d I θ P j
   have no (xa : M.mem x a) : False := ((read x).mp xa).2.elim fun i a => miss i a.1 a.2
   rcases KP.ordinal_trichotomy_l k od o with eq | lt | gt
   · exact (no (eq.symm ▸ xt)).elim
-  · exact ⟨a,lt,read⟩
+  · balance via []
   · exact (no (od.transitive θ gt x xt)).elim
 
 
@@ -103,8 +103,8 @@ theoremₛ Oc_rows_d.club_l :
     exact (read j b jb z).mpr ⟨zt,r,(ord.mem (fn.input_mem_of_pairMember jb)).transitive i ij r ri,rz⟩
   have nd : M.IsNondecreasingOrdinalSequence I F ρ := by
     refine ⟨seq,fun i _ j _ ij a b ia jb => ?_⟩
-    have at' := fn.output_mem_of_pairMember ia
-    have bt := fn.output_mem_of_pairMember jb
+    chaseₛ as at' : M.mem a θ
+    chaseₛ as bt : M.mem b θ
     exact (o.compare_eq_l Z.1 at' bt).elim Or.inl fun h =>
       .inr (h.resolve_right fun ba => KP.mem_irrefl_d k b (mono ij ia jb _ ba))
   have cont : M.IsContinuousOrdinalSequence I F ρ := by
@@ -121,7 +121,7 @@ theoremₛ Oc_rows_d.club_l :
     · rintro ⟨b,bd,xb⟩
       obtain_dep ⟨j,jb⟩ := (d b).mp bd
       obtain ⟨ji,e⟩ := (res.2 j b).mp jb
-      exact mono ji e ia x xb
+      balance [mono]
   obtainₛ C,ran := ⟪ranₛ(F)⟫ via fn
   have sub : M.MemberSubset C θ := fun x h => ((ran x).mp h).elim fun _ jx => fn.output_mem_of_pairMember jx
   have un : Oc_unbounded_d θ C := by
@@ -129,7 +129,7 @@ theoremₛ Oc_rows_d.club_l :
     obtain_dep ⟨j,a,ja,xa⟩ := reach x xt
     exact ⟨a,(ran a).mpr ⟨j,ja⟩,xa⟩
   obtain_dep ⟨τ,r,rank⟩ := or_subset_rank_l I Z o sub
-  refine ⟨C,oc_nondecreasing_range_l I Z nd cont ran o sub un,
+  refine ⟨C,(fillₛ oc_nondecreasing_range_l via []),
     ⟨τ,r,rank,fun x h => rk x ((nd.range_l I Z ran rank).2 x h)⟩,?_⟩
   intro ξ ξt
   obtain_dep ⟨b,bc,hb⟩ := un ξ ξt
@@ -138,7 +138,7 @@ theoremₛ Oc_rows_d.club_l :
   refine ⟨i,a,rk i ir,fn.output_mem_of_pairMember ia,read i a ia,fun y => ⟨?_,?_⟩⟩
   · rintro ⟨yc,yx⟩
     obtain_dep ⟨j,jy⟩ := (ran y).mp yc
-    exact ⟨j,(cut j y jy).mpr yx,read j y jy⟩
+    balance via []
   · rintro ⟨j,ji,hy⟩
     obtain_dep ⟨z,_,jz⟩ := fn.2.2 j (ord.transitive i ir j ji)
     obtain rfl := Z.1.eq_of_same_members y z fun x => (hy x).trans (read j z jz x).symm

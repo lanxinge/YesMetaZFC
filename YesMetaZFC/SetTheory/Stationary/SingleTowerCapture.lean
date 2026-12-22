@@ -34,9 +34,9 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       Sp_inter_d D K e ∧ M.IsSetFunctionFromTo I h T U ∧
       ∀ X, Bh_elem_d I ω U X → M.CardinalLessOrEqual I X ω → M.mem κ X → M.mem e X →
         Fs_closed_d I ω h X → Bh_extension_d I ω κ K U e X := by
-    obtain_dep ⟨p,_,np⟩ := fb.2.2 n (fn.input_mem_of_pairMember nD)
+    chaseₛ [fb] at n as ⟨p,_,np⟩
     obtain_dep ⟨e',h',pair,cut,fn',good⟩ := table n D p nD np
-    have ⟨de,fh⟩ := pairRead p e' h' (fb.output_mem_of_pairMember np) pair
+    have ⟨de,fh⟩ := pairRead p e' h' (by chaseₛ) pair
     have eEq := ef.1.2 n e' e ((er.2 n e').mpr ⟨p,np,de⟩) ne
     have fEq := ff'.1.2 n h' h ((fr.2 n h').mpr ⟨p,np,fh⟩) nh
     exact eEq ▸ fEq ▸ ⟨cut,fn',good⟩
@@ -44,7 +44,7 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       M.IsSetFunctionFromTo I f T U ∧ M.MemberSubset e K ∧
       ∀ X, Bh_elem_d I ω U X → M.CardinalLessOrEqual I X ω → M.mem κ X → M.mem e X →
         Fs_closed_d I ω f X → Bh_extension_d I ω κ K U e X := by
-    obtain_dep ⟨D,_,nD⟩ := fn.2.2 n (ef.input_mem_of_pairMember ne)
+    chaseₛ [fn] at n as ⟨D,_,nD⟩
     obtain_dep ⟨cut,fn',good⟩ := read n D e f nD ne nf
     exact ⟨fn', (fun x hx => ((cut x).mp hx).1 : M.MemberSubset e K),good⟩
   have cut n D e (nD : Rd_entry_d n D A) (ne : Rd_entry_d n e E) : Sp_inter_d D K e := by
@@ -54,7 +54,7 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
   have trK := v_transitive_l I rankK
   have low : M.MemberSubset K U := fun x hx => (pow x).mpr (trK x hx)
   obtain_dep ⟨_,Xa,Sa,ua,statA⟩ := a₀.1
-  have xaK := ft_support_rank_l I Z rankK aK ua
+  haveₛ xaK := ft_support_rank_l via [Z]
   obtainₛ P, power := ⟪𝒫(U)⟫
   obtainₛ c, sep := ⟪x ∈ P |
     Formula.satisfies_cardinalLessOrEqual_iff(x, ω) ∧ (∃ t ∈ a, Ch_hit_d(a,
@@ -74,22 +74,20 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       (trans Xa (trans B bH Xa (inB 7))) ⟨statA,a₀.2⟩
     obtain_dep ⟨Y,elem,countY,keep,capture⟩ := ct_fixed_capture_l zC hw limκ rankK pow ⟨model,rel⟩ skolem
       ef ff' ready reg above hered ⟨m,R,d,Q',⟨base,relH⟩,sx,ex⟩ countX
-      (Fin.cases (bX _ (inB 0)) (Fin.cases (bX _ (inB 1)) (Fin.cases (bX _ (inB 2))
-        (Fin.cases (bX _ (inB 3)) (Fin.cases (bX _ (inB 4)) (Fin.cases (bX _ (inB 5))
-          (Fin.cases (bX _ (inB 6)) (fun i => Fin.elim0 i))))))))
+      (by rowₛ [bX _ (inB 0), bX _ (inB 1), bX _ (inB 2), bX _ (inB 3), bX _ (inB 4), bX _ (inB 5), bX _ (inB 6)])
     obtain_dep ⟨n,R',e,T',modelY,subY,elemY⟩ := elem
     obtain_dep ⟨x,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z) U Y
     have xy : M.MemberSubset x Y := fun v h => ((trace v).mp h).1
     have xu : M.MemberSubset x U := fun v h => ((trace v).mp h).2
-    obtain_dep ⟨j,hj⟩ := countY
-    obtainₛ k, hk := ⟪x ↪ Y⟫ using I via xy
+    obtainₛ j from countY
+    letₛ k := ⟪x ↪ Y⟫ using I via xy
     have count := ZF.exists_compositionInjection Z I hk hj
     have hit := ch_hit_of_trace_l ua traceA
     have hit' : Ch_hit_d a x t := ⟨fun v hv => (trace v).mpr ⟨keep.1 v (hit.1 v hv),
       low v (trK Xa xaK v ((ua v).mpr (hit.2.1 v hv)))⟩,hit.2.1,fun z hz v hv hx =>
       hit.2.2 z hz v hv ((keep.2 Xa xaK (bX Xa (inB 7)) v ((ua v).mpr ⟨z,hz,hv⟩)).mp (xy v hx))⟩
     have reads i e (ie : Rd_entry_d i e E) : Ch_capture_d e x := by
-      obtain_dep ⟨f,_,if₀⟩ := ff'.2.2 i (ef.input_mem_of_pairMember ie)
+      chaseₛ [ff'] at i as ⟨f,_,if₀⟩
       obtain_dep ⟨b,be,bY,t,bt,h⟩ := capture i e ie
       have bK := (ready i e f ie if₀).2.1 b be
       exact_pack ⟨b,be,(trace b).mpr ⟨bY,low b bK⟩,t,bt,fun v hv => (trace v).mpr ⟨h.1 v hv,
@@ -101,8 +99,8 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
   obtain_dep ⟨x,hx,_⟩ := meets v constant
   have stat : Fs_stationary_d I ω U T c := ⟨space,fun x hx => ((law x).mp hx).1,⟨x,hx⟩,meets⟩
   have uc := stat.union_l I Z hw
-  have hvU := v_power_mem_l I rank limδ (ZF.v_mem_l I Z rankK rank hκ) pow
-  have cv := v_subset_mem_l I rank (v_power_mem_l I rank limδ hvU power)
+  haveₛ hvU := v_power_mem_l via [ZF.v_mem_l I Z rankK rank hκ]
+  have cv := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun x hx => (power x).mpr ((law x).mp hx).1)
   have below : Ft_le_d c a := ⟨U,Xa,uc,ua,fun v hv => low v (trK Xa xaK v hv),fun x hx => by
     obtain_dep ⟨t,ta,hit⟩ := ((law x).mp hx).2.2.1
@@ -138,10 +136,10 @@ theoremₛ ct_woodin_antichains_l {ω δ V P R F A a} (hw woodin rank) (carrier 
     exact_pack ⟨s,hs,(carrier s).mp ((maximal n D nD).1.1 s hs).1,r,(carrier r).mp hr.1,
       ((order r b).mp hr.2.2).2.2,((order r s).mp rs).2.2⟩
   obtain_dep ⟨κ,K,c,E,U,hκ,rK,hc,ca,uc,cover,ef,points⟩ :=
-    ct_woodin_capture_l zC hw woodin rank ((carrier a).mp ha) fn predense
+    (fillₛ ct_woodin_capture_l via [(carrier a).mp ha])
   have cP := (carrier c).mpr hc
   refine_pack ⟨κ,K,c,hκ,rK,cP,(order c a).mpr ⟨cP,ha,ca⟩,fun n D b nD hb compat => ?_⟩
-  obtain_dep ⟨e,_,ne⟩ := ef.2.2 n (fn.input_mem_of_pairMember nD)
+  chaseₛ [ef] at n as ⟨e,_,ne⟩
   obtain_dep ⟨cut,captures⟩ := points n D e nD ne
   obtain_dep ⟨r,hr,rb⟩ := compat
   have common : Ct_compatible_d I ω V c b := ⟨r,(carrier r).mp hr.1,
@@ -171,7 +169,7 @@ theoremₛ ct_generic_capture_l {ω δ V P R F A a} (hw woodin rank carrier orde
   obtain_dep ⟨c,gc,cb⟩ := generic.meets a ga B (by
     intro b hb
     obtain_dep ⟨κ,K,c,E,U,hκ,rK,hc,cb,uc,cover,ef,points⟩ :=
-      ct_woodin_capture_l zC hw woodin rank ((carrier b).mp hb.1) fn predense
+      (fillₛ ct_woodin_capture_l via [(carrier b).mp hb.1])
     have cp := (carrier c).mpr hc
     exact ⟨c,⟨cp,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cp),(order c b).mpr ⟨cp,hb.1,cb⟩⟩,
       (sep c).mpr ⟨cp,⟨ft_le_trans_l Z.1 cb ((order b a).mp hb.2.2).2.2,

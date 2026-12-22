@@ -46,7 +46,7 @@ theoremₛ cl_real_measured_l {ω x B S κ} (hw : M.IsOmega ω)
   have wκ : M.mem ω κ := eq ▸ wκ
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I CM
-  obtain_dep ⟨X,lev,cut,nx,zX,s,sS,all⟩ := ja_inaccessible_layer_l CM hw tc realB wκ reg strong
+  obtain_dep ⟨X,lev,cut,nx,zX,s,sS,all⟩ := fillₛ ja_inaccessible_layer_l via []
   have tr := ja_transitive_l S k tc.1 lev
   have below : M.MemberSubset κ X := fun y hy => ((cut y).mp hy).1
   have bx := ja_seed_l S k lev B tc.2.1
@@ -57,15 +57,15 @@ theoremₛ cl_real_measured_l {ω x B S κ} (hw : M.IsOmega ω)
   obtainₛ f, fi := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,fi.1⟩⟩
   obtain_dep ⟨a,ha,haω⟩ := hw.1.1
-  obtainₛ q, hq, spec := ⟪B ↦ a⟫ using I via haω
+  obtainₛ q, hq, spec := ⟪B ↦ a⟫ using I
   have small : M.CardinalLessOrEqual I B ω := ⟨q,hq,fun u v _ uv vv =>
     ((single u).mp (hq.input_mem_of_pairMember uv)).trans ((single v).mp (hq.input_mem_of_pairMember vv)).symm⟩
   obtain_dep ⟨U,H₀,_,Cf,Q,S₀,P,Tf,J,A,F,Δ,measure,large₀,_,_,ind₀,family,bp₀,ready₀⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l CM) I hw meas wκ (c := c) (X := X) (u := B) inf small
   obtain_dep ⟨Y,largeY,points,_⟩ := nm_inaccessible_reflect_l CM hw wκ reg strong measure.ultra
     measure.nonprincipal measure.complete measure.normal
-  obtainₛ H, hH := ⟪z ∈ H₀ | z ∈ Y⟫
-  have large := FilterZF.inter_mem_d measure.ultra.1 large₀ largeY hH
+  letₛ H := ⟪z ∈ H₀ | z ∈ Y⟫
+  haveₛ large := FilterZF.inter_mem_d via [measure.ultra.1]
   have mono : M.MemberSubset H H₀ := fun y hy => ((hH y).mp hy).1
   have ind : Mc_indiscernible_d I ω c X B B H := by
     intro a l F r i j s f g ha hi hj hs hf hg fi gi
@@ -76,7 +76,7 @@ theoremₛ cl_real_measured_l {ω x B S κ} (hw : M.IsOmega ω)
   have bp : Bp_set_d I ω c X B B H J Δ := hD.symm ▸ bp₁
   obtain_dep ⟨C₁,T₁,A₁,o,p₁,W,codes,labels,alphabet,words,hom⟩ := ready₀
   have ready : Ep_ready_d I ω κ c X B B H := by
-    refine_pack ⟨C₁,T₁,A₁,o,p₁,W,codes,labels,alphabet,words,⟨?_,?_⟩⟩
+    refine_pack ⟨C₁,T₁,A₁,o,p₁,W,codes,labels,alphabet,words,?_,?_⟩
     · intro h n k l w hh hn hl hw add s t hs ht
       exact hom.reg h n k l w hh hn hl hw add s t ⟨hs.1.mono_target_l mono,hs.2⟩ ⟨ht.1.mono_target_l mono,ht.2⟩
     · intro h n k m l w hh hn hl hw add sum s t hs ht
@@ -98,7 +98,7 @@ theoremₛ cl_real_measured_l {ω x B S κ} (hw : M.IsOmega ω)
       ⟨bl_types_l Z hw oκ oa src tr weak seed hx cap family bp ind wκ en.1.1 inc,
         by balance [bl_blueprint_rank_l, reg.isCardinal, en.1.1]⟩⟩
   exact_pack ⟨X,lev,cut,c,R,U,H,e,Cw,Sw,T,Dw,K,Cf,Q,S₀,P,Tf,J,A,F,Δ,src,weak,family,bp,ind,tr,below,seed,nx,s,
-    sS,all,ja_ob_zfc_l zX ⟨B,bx⟩ cover,small,measure,large,en,inc,levels,ready,long,fun L sub =>
+    sS,all,(fillₛ ja_ob_zfc_l via []),small,measure,large,en,inc,levels,ready,long,fun L sub =>
       bq_singleton_elementary_l Z hw oκ src tr below seed weak family bp ind sub single zX cover⟩
 
 end YesMetaZFC.SetTheory.Pmax

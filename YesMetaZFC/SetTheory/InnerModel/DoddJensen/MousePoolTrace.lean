@@ -21,7 +21,7 @@ variable {b S : N.Domain} (basis : Dj_basis_d k ω θ U) (su : Rd_entry_d S.val 
   (lim : M.IsLimitOrdinal b.val) (pool : Dj_basis_layers_d l o b S)
 include hw h basis su lim pool
 
-theoremₛ Dj_basis_layers_d.order_l {t s : N.Domain} (ht : N.mem t S) (ss : N.mem s S) :
+theoremₛ Dj_basis_layers_d.order_l {t s} (ht : N.mem t S) (ss : N.mem s S) :
     Dj_mouse_lt_d l o t s ↔ Dj_mouse_lt_d k ω t.val s.val := by
   have front := pool.2.1.front_l Z hw h basis lim su
   have mouse s hs := (front s hs).1.mouse_l
@@ -59,8 +59,8 @@ omit basis su lim pool in
 theoremₛ lr_core_image_l {V : N.Domain} {W : M.Domain}
     (core : (⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (vw : Rd_entry_d V.val W j) (cv : Dj_core_d l o V) : Dj_core_d k ω W := by
-  let ρ : Env N 2 := ⟨Fin.cases o (fun _ => V), fun _ => o⟩
-  have sat := h.sat_l Z hw core ρ envₛ[ω, W] (Fin.cases (h.omega_l Z hw) (fun _ => vw))
+  let ρ := envₛ[N | o, V]
+  have sat := h.sat_l Z hw core ρ envₛ[ω, W] (by rowₛ [h.omega_l Z hw])
   balance [Iff.mp, dj_core_sat_l, (sat.mp ((dj_core_sat_l l ρ .newest (.bound 1)).mpr cv))]
 
 theoremₛ Dj_basis_layers_d.recover_l {r a A T Y}
@@ -78,13 +78,13 @@ theoremₛ Dj_basis_layers_d.recover_l {r a A T Y}
   have ea : E.val = A := Z.1.eq_of_same_members _ _ fun s => (raw s).trans (cut s).symm
   have full := rt_model_full_l h.trans h.ne_l
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ e => Subtype.ext e
-  have ext := tr.image_l h.native K Subtype.val ei full
-  have im := Relative.ja_value_image_l Subtype.val ei full level
+  haveₛ ext := tr.image_l via [h.native, K, ei]
+  haveₛ im := Relative.ja_value_image_l via [level]
   have sc : Tc_d A R.val := Eq.mp (congrArg (fun z => Tc_d z R.val) ea) ext
   have eq := tc_unique_l Z.1 sc tc
   have out : Relative.Ja_value_d T a V.val := Eq.mp (congrArg (fun z => Relative.Ja_value_d z a V.val) eq) im
   have vy := Relative.ja_value_unique_l T K out ly
-  exact ⟨V,vy,cv⟩
+  balance via []
 
 theoremₛ Dj_basis_layers_d.front_image_l {r A : N.Domain} (rb : N.mem r b)
     (front : Dj_front_d l o r A) (sub : N.MemberSubset A S) :

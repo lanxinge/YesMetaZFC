@@ -34,15 +34,15 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
   let hw := hB.1
   have result {n s t x y : M.Domain} (nw : M.mem n ω) (fs : Fn0_d n ω s) (ft : Fn0_d n ω t)
       (xy : Rd_entry_d x y f) (sx : M.MemberSubset s x) (ty : M.MemberSubset t y) :
-      Pf_link_d ω B f s t := ⟨n,nw,fs,ft,x,f₀.input_mem_of_pairMember xy,
-        y,f₀.output_mem_of_pairMember xy,xy,sx,ty⟩
+      Pf_link_d ω B f s t := ⟨n,nw,fs,ft,x,by chaseₛ,
+        y,by chaseₛ,xy,sx,ty⟩
   have transfer {n s t x y x' y' : M.Domain} (nw : M.mem n ω) (fs : Fn0_d n ω s) (ft : Fn0_d n ω t)
       (xy : Rd_entry_d x y f) (xy' : Rd_entry_d x' y' f) (sx : M.MemberSubset s x)
       (sx' : M.MemberSubset s x') (ty : M.MemberSubset t y) : M.MemberSubset t y' := by
     have cut {x : M.Domain} (sx : M.MemberSubset s x) (xx : M.mem x B) :=
       (ds_restrict_iff_l I (fn0_function_l kp fs) ((hB.2 x).mp xx).1).mpr sx
-    have a := cut sx (f₀.input_mem_of_pairMember xy)
-    have b := cut sx' (f₀.input_mem_of_pairMember xy')
+    have a := cut sx (by chaseₛ)
+    have b := cut sx' (by chaseₛ)
     have eq := lip x x' y y' n xy xy' nw (fun i hi v =>
       ⟨fun h => ((b.2 i v).mp ((a.2 i v).mpr ⟨hi,h⟩)).2,
        fun h => ((a.2 i v).mp ((b.2 i v).mpr ⟨hi,h⟩)).2⟩)
@@ -56,7 +56,7 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
     obtain_dep ⟨n,nw,fs⟩ := (hF s).mp hs
     obtain_dep ⟨o,_,ow⟩ := hw.1.1
     obtain_dep ⟨x,fx,sx,_⟩ := ds_extend_l I z hw nw fs ow
-    obtain_dep ⟨y,yB,xy⟩ := f₀.2.2 x ((hB.2 x).mpr fx)
+    chaseₛ [f₀, ((hB.2 x).mpr fx)] at x as ⟨y,yB,xy⟩
     have fy := (hB.2 y).mp yB
     obtain_dep ⟨t,ft,ty,_⟩ := ds_prefix_l I z hw fy nw
     exact ⟨t,result nw (fn0_of_function_l kp fs) (fn0_of_function_l kp ft) xy
@@ -101,7 +101,7 @@ theoremₛ Pf_map_d.cut_l {ω F g x y n} (h : Pf_map_d I ω F g) (hw : M.IsOmega
   let kp := ZF.modelsKP z
   have f := fn0_function_l kp fx
   obtain_dep ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw f nw
-  obtain_dep ⟨t,_,st⟩ := h.function.2.2 s ((space s).mpr ⟨n,nw,fs⟩)
+  chaseₛ [h.function, ((space s).mpr ⟨n,nw,fs⟩)] at s as ⟨t,_,st⟩
   have sx := (ds_restrict_iff_l I fs f.1).mp sc
   exact_pack ⟨s,t,fn0_of_function_l kp fs,by balance [h.length, fn0_of_function_l] ,sx,ev s t st sx,st⟩
 
@@ -126,8 +126,8 @@ theoremₛ Pf_map_d.eval_exists_l .. (h hw space fx) : ∃ y, Fn0_d ω ω y ∧ 
     obtain_dep ⟨n,in₀,nw⟩ := hw.1.2 i iw
     obtain_dep ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw X nw
     have sF := (space s).mpr ⟨n,nw,fs⟩
-    obtain_dep ⟨t,tF,st⟩ := h.function.2.2 s sF
-    obtain_dep ⟨a,_,ia⟩ := (cut nw fs st).2.1 i in₀.predecessor_mem
+    chaseₛ [h.function] at s as ⟨t,tF,st⟩
+    chaseₛ [(cut nw fs st), in₀.predecessor_mem] at i as ⟨a,_,ia⟩
     exact ⟨a,⟨s,sF,t,tF,(ds_restrict_iff_l I fs X.1).mp sc,st,ia⟩⟩
   case unique =>
     intro i _ a b ha hb
@@ -150,10 +150,10 @@ theoremₛ Pf_map_d.eval_exists_l .. (h hw space fx) : ∃ y, Fn0_d ω ω y ∧ 
     intro i v _ hv
     obtain_dep ⟨s,sF,t,_,_,st,iv⟩ := hv
     obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
-    exact ((cut nw fs st).bound_l iv).2
+    chaseₛ
   refine ⟨y,fn0_of_function_l kp fn,fun s t st sx p pt => ?_⟩
-  have sF := h.function.input_mem_of_pairMember st
-  have tF := h.function.output_mem_of_pairMember st
+  chaseₛ [h.function] as sF : M.mem s F
+  chaseₛ [h.function] as tF : M.mem t F
   obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
   have ft := cut nw fs st
   obtain_dep ⟨i,inn,v,_,iv⟩ := ft.1 p pt

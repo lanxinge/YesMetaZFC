@@ -16,10 +16,10 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureNaturalRelations.interpretation ℳ :=
+noncomputable defₛ expansion (hℳ : Theory.Models ℳ theory) : Expansion PureNaturalRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureNaturalRelations.functional hℳ)
 
-theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
 /-- 第二轮新增关系不会改变第一轮关系的原正文。 -/
@@ -62,8 +62,8 @@ theoremₛ maximum_of_naturalOrder (hℳ relation carrier subset output)
 /-- 统一扩张满足原良序最小元的每一个定义实例。 -/
 theoremₛ minimum_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.minimum_linear_order_definition_instance
-      (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)).satisfies
+      vₘ[.there (.there (.there .here))] vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons subset (.cons carrier (.cons relation .nil)))) :
         Env (expansion hℳ).model [] [s, s, s, s]) := by
   simp only [Nonlogical.BasicSetTheory.minimum_linear_order_definition_instance, Formula.satisfies]
@@ -74,8 +74,8 @@ theoremₛ minimum_definition_correct (hℳ relation carrier subset output) :
 /-- 自然离散序的两个原极值定义分别由相应存在性给出。 -/
 theoremₛ minimum_natural_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.minimum_natural_order_definition_instance
-      (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)).satisfies
+      vₘ[.there (.there (.there .here))] vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons subset (.cons carrier (.cons relation .nil)))) :
         Env (expansion hℳ).model [] [s, s, s, s]) := by
   simp only [Nonlogical.BasicSetTheory.minimum_natural_order_definition_instance, Formula.satisfies]
@@ -85,8 +85,8 @@ theoremₛ minimum_natural_definition_correct (hℳ relation carrier subset outp
 
 theoremₛ maximum_natural_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.maximum_natural_order_definition_instance
-      (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
-      (.fvar (.there .here)) (.fvar .here)).satisfies
+      vₘ[.there (.there (.there .here))] vₘ[.there (.there .here)]
+      vₘ[.there .here] vₘ[.here]).satisfies
       (templateEnv (.cons output (.cons subset (.cons carrier (.cons relation .nil)))) :
         Env (expansion hℳ).model [] [s, s, s, s]) := by
   simp only [Nonlogical.BasicSetTheory.maximum_natural_order_definition_instance, Formula.satisfies]

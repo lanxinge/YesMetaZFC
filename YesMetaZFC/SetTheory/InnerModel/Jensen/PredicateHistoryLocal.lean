@@ -53,8 +53,8 @@ theoremₛ ra_closed_sem_l (h : M.Models KP) {n} (ρ : Env M n) (A C : Term n) :
       exact ra_cut_unique_l h.1 hc hy ▸ hz⟩
   · intro hc
     refine ⟨hc.1, fun x hx => ?_⟩
-    obtain ⟨y, hy⟩ := ra_cut_exists_l h (A.eval ρ) x
-    exact ⟨y, hc.2 x hx y hy, hy⟩
+    obtainₛ y from ra_cut_exists_l h (A.eval ρ) x
+    balance [hc.2]
 
 private theoremₛ ra_local_sat_l (h) .. (ρ) (A a : Term n) :
     Formula.satisfies ρ (ra_local_ind_m A a) ↔
@@ -73,14 +73,14 @@ private theoremₛ ra_local_limit_l (Z : M.Models ZF) ..
   let K := ZF.models_kpi_l Z
   have ty := ja_value_trans_l K hy
   have aY := ja_value_ordinals_l K oa hy
-  have aC := ra_index_mem_l K oa hy hYC hc closed.1
+  haveₛ aC := ra_index_mem_l via [closed.1]
   obtain ⟨B, hb⟩ := ra_cut_exists_l h A Y
   have bC := closed.2 Y hYC B hb
   have same t (ht : M.mem t Y) : M.mem t A ↔ M.mem t B :=
     (((ra_cut_iff_l.mp hb) t).trans (and_iff_right ht)).symm
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases a (fun _ => Y)), fun _ => Y⟩
   let φ : Delta0UnarySchema 3 := {
-    code := closedₛ ra_seen_m (.bound 1) (.bound 2) (.bound 3) .newest
+    code := closedₛ set! (x y z u) ⟪⌜ra_seen_m⌝ₚ(y, z, u, x)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (ra_history_delta_l ..)))) }
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_seen_d B a Y p := by
     simp only [schema_eval, φ, ra_seen_sat_l h]; rfl
@@ -96,9 +96,9 @@ private theoremₛ ra_local_limit_l (Z : M.Models ZF) ..
       exact ⟨hj, ja_value_congr_l K (oa.mem hj) (ra_history_sound_l Z hg).1
         (fun t ht => (same t (ty U hVY t ht)).symm)⟩
     · rintro ⟨hi, hu⟩
-      have hUY := ja_value_mem_l K hi hu hy
+      haveₛ hUY := ja_value_mem_l via []
       obtain_dep ⟨G, hG, hGh⟩ := prev i hi U hu
-      obtain ⟨p, hp⟩ := (kp_pair_l h).total i U
+      obtainₛ p from (kp_pair_l h).total i U
       have hpY := (ja_value_closed_l K oa hy).1 .opair i U i (aY i hi) hUY (aY i hi) p (rd_opair_value_l h.1 hp)
       exact ⟨p, hp, (read p).mpr ⟨hpY, i, hi, U, hUY, hp, G, hG,
         ra_history_congr_l Z hGh (fun t ht => same t (ty U hUY t ht))⟩⟩
@@ -118,7 +118,7 @@ private theoremₛ ra_local_successor_l (Z) {A a b Y U C G}
   let K := ZF.models_kpi_l Z
   have hUY := ja_value_mem_l K hs.predecessor_mem hu hy
   have bY := ja_value_ordinals_l K oa hy b hs.predecessor_mem
-  obtain ⟨p, hp⟩ := (kp_pair_l h).total b U
+  obtainₛ p from (kp_pair_l h).total b U
   have bC := hc Y hYC b bY
   have hUC := hc Y hYC U hUY
   have hpC := closed .opair b U b bC hUC bC p (rd_opair_value_l h.1 hp)
@@ -132,7 +132,7 @@ private theoremₛ ra_local_successor_l (Z) {A a b Y U C G}
       · exact ⟨hs.predecessor_mem, hu⟩
     · rintro ⟨hi, hw⟩
       rcases (hs i).mp hi with h | e
-      · obtain_dep ⟨V, _, hv⟩ := hg.2.1.2.1 i h
+      · chaseₛ [hg.2.1] at i as ⟨V, _, hv⟩
         exact Or.inl (ja_value_unique_l K (prev i V hv) hw ▸ hv)
       · have e' := h.1.eq_of_same_members i b e; subst i
         exact Or.inr ⟨rfl, ja_value_unique_l K hw hu⟩

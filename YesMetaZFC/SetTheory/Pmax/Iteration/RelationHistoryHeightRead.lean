@@ -63,7 +63,7 @@ theoremₛ il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 
     simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using
       (show Rt_tuple_d v p₀ ∧ Il_height_cols_d K v from ⟨tuple,hist⟩))
   obtain_dep ⟨record,check⟩ := (il_height_root_sat_l K (⟨u,fun _ => ω⟩ : Env M 23)).mp
-    ((preserve il_height_root_m il_height_root_closed_l il_height_root_delta_l).mpr sat)
+    ((fillₛ preserve .. il_height_root_closed_l il_height_root_delta_l).mpr sat)
   have fixed (i : Fin 22) (hi : M.mem (v i) A) : w i = v i :=
     (fix i.castSucc (by simpa only [Fin.lastCases_castSucc] using hi)).trans (Fin.lastCases_castSucc i)
   have wo : w 1 = ω := (fixed 1 (atω.symm ▸ ωA)).trans atω
@@ -118,7 +118,7 @@ theoremₛ il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 
     ⟨dw,rp,typed,test,iso.extensional_l Z.1,⟨U,num⟩,match',?_⟩,cp,?_⟩
   · intro q hq
     have ja := fixSlots q hq
-    obtain_dep ⟨x,xD,jx⟩ := match'.1.2.1 q.2.val q.2.property
+    chaseₛ [match'.1, q.2.property] at q.2.val as ⟨x,xD,jx⟩
     have xa := (cp.value_l match'.1 iso.function jx).mp ja
     have va : Rd_entry_d (s q.1) (v q.1) F := fixed q.1 (ref.function.bound_l ja).2 ▸ (slots q.1).2
     have eq := iso.injective x xD (s q.1) (slots q.1).1 (v q.1) (iso.function.bound_l va).2 xa va
@@ -142,7 +142,7 @@ theoremₛ il_height_address_l (kp : M.Models KP) {ω P A E S k t}
     ∃ J, M.IsSetFunctionFromTo (kp_pair_l kp) J P ω ∧
       ∀ a b i, Ab_address0_d P J a b i ↔ ∃ p, M.mem p P ∧ KPair_d M p a b ∧ Nr_tag_coord_d A k t p i := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ[nr_tag_coord_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] nr_tag_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    code := closedₛ set! (i p A k t) ⟪⌜nr_tag_coord_m⌝ₚ(A, k, t, p, i)⟫
     delta0 := deltaₛ nr_tag_coord_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [A,k,t].get i,fun _ => A⟩
   have sat p i : φ.toBinarySchema.denote ρ p i ↔ Nr_tag_coord_d A k t p i :=
@@ -157,7 +157,7 @@ theoremₛ il_height_address_l (kp : M.Models KP) {ω P A E S k t}
     obtain_dep ⟨a,aA,tag,ia⟩ := (sat p i).mp ip
     obtain_dep ⟨b,bA,tag',jb⟩ := (sat p j).mp jp
     have eq := kpair_unique_l M kp.1 tag tag'
-    exact ref.injective i (ref.function.bound_l ia).1 j (ref.function.bound_l jb).1 a aA ia (eq.symm ▸ jb))
+    chaseₛ [ref])
   exact ⟨J,fn0_function_l kp fn,fun a b i => exists_congr fun p =>
     ⟨fun ⟨pP,tag,pi⟩ => ⟨pP,tag,(sat p i).mp ((read p i).mp pi).2⟩,
       fun ⟨pP,tag,h⟩ => ⟨pP,tag,(read p i).mpr ⟨pP,(sat p i).mpr h⟩⟩⟩⟩
@@ -177,11 +177,11 @@ private noncomputable def il_height_edge_tpl_m : Nr_tpl 9 10 4 where
   key := fun i => ([14,4,6,3] : List (Fin 19)).get i
   value := fun i => ([0,5,7,8] : List (Fin 9)).get i
 
-noncomputable def il_height_edge_rule_m (ω A p q k ts z tm te th one : M.Domain) : Af_rule M :=
+noncomputable defₛ il_height_edge_rule_m (ω A p q k ts z tm te th one : M.Domain) : Af_rule M :=
   il_height_edge_tpl_m.rule_m A k (fun i => [ω,p,q,k,ts,z,tm,te,th,one].get i)
 
 theoremₛ il_height_edge_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
-    (ω A p q k ts z tm te th one : M.Domain) :
+    (ω A p q k ts z tm te th one) :
     Af_rule.image_m e (il_height_edge_rule_m ω A p q k ts z tm te th one) =
       il_height_edge_rule_m (e ω) (e A) (e p) (e q) (e k) (e ts) (e z) (e tm) (e te) (e th) (e one) := by
   simp only [il_height_edge_rule_m,Nr_tpl.rule_image_l,Function.comp_def,nr_list_arg_image_l]
@@ -219,7 +219,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
   constructor
   · intro pass q qQ
     obtain_dep ⟨i,iE,iq⟩ := ref.onto q (sq q qQ)
-    obtain_dep ⟨x,xD,ix⟩ := anchor.1.2.1 i iE
+    chaseₛ [anchor.1] at i as ⟨x,xD,ix⟩
     have rx := (readH i iE x).mp ix
     have xω : M.mem x ω := by
       obtain_dep ⟨_,_,vx⟩ := rx
@@ -229,7 +229,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
     obtain_dep ⟨u,ur⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke te r r' (.inl rfl) rQ h)
     obtain_dep ⟨v,vr⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke th q r' (.inr rfl) qQ h)
     have uO : u = one ↔ M.mem q O :=
-      (nr_edge_eq_l ext ref ff g readR xω (e 20).property tag ur).trans
+      (fillₛ nr_edge_eq_l via [(e 20).property]).trans
         (iso.member x xD (e 20).val (iso.function.bound_l slot).1 q (iso.function.bound_l (owned iq ix)).2
           O (iso.function.bound_l slot).2 (owned iq ix) slot)
     have uv : u = one ↔ v = one := Classical.byContradiction fun bad => by
@@ -242,9 +242,9 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
         ⟨r,sq r rQ⟩,⟨u,ωA u (ff.bound_l ru).2⟩,⟨v,ωA v (ff.bound_l rv).2⟩]
       let a : Fin 9 → M.Domain := fun l => (vals.get l).val
       refine ⟨a,fun l => (vals.get l).property,(guard a).mpr ⟨pP,jp,⟨e,ep,rfl⟩,qQ,iq,tag,bad⟩,?_⟩
-      exact Fin.cases select (Fin.cases rx (Fin.cases ur (Fin.cases vr (fun l => Fin.elim0 l))))
+      rowₛ
     refine ⟨fun h => uO.mp (uv.mpr (nr_tag_value_unique_l ext ref ff vr h)),fun h => ?_⟩
-    exact (uv.mp (uO.mpr h)) ▸ vr
+    balance [uv.mp]
   · intro bits
     apply (not_congr rule).mpr
     rintro ⟨a,_,h,reads⟩
@@ -265,7 +265,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
     exact bad ((nr_edge_eq_l ext ref ff g readR xw (e 20).property (oe ▸ tag) rb).trans
       ((iso.member (a 5) (iso.function.bound_l xq).1 (e 20).val (iso.function.bound_l slot).1
         (a 3) (iso.function.bound_l xq).2 O (iso.function.bound_l slot).2 xq slot).trans
-        (nr_bit_eq_l ext ref ff bits qQ ob).symm))
+        (fillₛ nr_bit_eq_l via []).symm))
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryHeightRead

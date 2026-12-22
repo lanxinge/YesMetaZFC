@@ -18,7 +18,7 @@ theoremₛ il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S}
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let kp := mh_h_kp_l CM hw lim wθ layer src
+  let kp := fillₛ mh_h_kp_l via []
   have tr := ZF.h_transitive_l I Z layer
   have wH := ZF.h_ordinal_l I Z lim layer wθ
   let nH : Nonempty {x // M.mem x H} := ⟨⟨ω,wH⟩⟩

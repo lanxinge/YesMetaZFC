@@ -15,6 +15,6 @@ theoremₛ fn_recode_l (hZF : M.Models ZF) {A B F}
     (h : M.IsSetFunctionFromTo I F A B) : ∃ G, M.IsSetFunctionFromTo J G A B ∧
       ∀ x y, M.PairMember J x y G ↔ M.PairMember I x y F := by
   obtainₛ G, fn, graph := ⟪x ∈ A ↦ y ∈ B | ⟨x, y⟩[_] ∈ F⟫
-  exact ⟨G, fn, fun x y => (graph x y).trans ⟨And.right, fun v => ⟨h.input_mem_of_pairMember v, v⟩⟩⟩
+  exact ⟨G, fn, fun x y => (graph x y).trans ⟨And.right, fun v => ⟨by chaseₛ, v⟩⟩⟩
 
 end YesMetaZFC.SetTheory

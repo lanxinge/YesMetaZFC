@@ -27,12 +27,12 @@ theoremₛ dj_truth_l (hw : M.IsOmega ω) (li : M.IsLimitOrdinal i) (wi : M.mem 
   obtainₛ L, ops := ⟪ω ×ₖ P⟫
   have la := ZF.v_product_mem_l I Z ra li wa (ZF.v_product_mem_l I Z ra li wa wa prod) ops
   obtain_dep ⟨C, code⟩ := scode_exists_l I Z hw
-  have ca := scode_rank_mem_l Z hw li ra wa code
+  haveₛ ca := scode_rank_mem_l via []
   obtain_dep ⟨J, space⟩ := ZF.fseq_space_exists_l I Z hw X
   have sub : M.MemberSubset J X := by
     intro s sj
     obtain_dep ⟨n, nw, fn⟩ := (space s).mp sj
-    exact (ZF.v_finite_function_l Z hw lv rx (ax ω wa) nw fn).elim fun _ h => h.2.2
+    exact (fillₛ ZF.v_finite_function_l via [ax ω wa]).elim fun _ h => h.2.2
   obtain_dep ⟨T, bound, table⟩ := sft_table_l Z ω X R C J
   refine ⟨P, L, C, J, T, prod, ops, code, la, ca, sub, ?_, (sft_fseq_iff_l Z hw).mpr space,
     bound, fun _ _ _ _ _ _ _ _ _ _ prog => sft_chart_l Z hw prog code space table⟩
@@ -66,7 +66,7 @@ theoremₛ dj_core_truth_l {r A v X} (li : M.IsLimitOrdinal r.val)
       M.mem L A.val ∧ M.mem C A.val ∧ Dj_core_d k ω F ∧ Dj_core_d k ω T ∧
       M.MemberSubset F X.val ∧ M.MemberSubset T X.val ∧ Sft_truth_d k ω X.val R L C F T := by
   have im := dj_core_inner_l Z ω
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have wo : M.IsOmega o.val := eq.symm ▸ hw
   have ori : D.mem o r := Eq.mpr (congrArg (fun z => M.mem z r.val) eq) wi

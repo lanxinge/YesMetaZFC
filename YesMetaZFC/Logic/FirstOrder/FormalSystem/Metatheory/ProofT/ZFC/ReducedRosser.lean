@@ -48,11 +48,11 @@ theoremₛ predicate_exists_body (formula) :
     ∃ (body : SetFormula [SetSort.set] []), presentation.predicate_of formula = .existsE .set body :=
   ⟨_, rfl⟩
 
-private noncomputable def negativeComparison (G : Delta0ProofGraph) (D : Delta0CodeDomain)
-    {bound free : SetContext} (code : SetTerm bound free) : SetFormula bound free :=
+private noncomputable defₛ negativeComparison (G : Delta0ProofGraph) (D : Delta0CodeDomain)
+    {bound free} (code : SetTerm bound free) : SetFormula bound free :=
   ¬ₘ G.comparison D code (IntrinsicQuotation.negation code)
 
-private theoremₛ negativeComparison_substituteMapped (G : Delta0ProofGraph) (D : Delta0CodeDomain)
+private theoremₛ negativeComparison_substituteMapped (G D)
     {sb sf tb tf : SetContext} (code : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (negativeComparison G D code).substituteMapped bs fs =
@@ -62,11 +62,11 @@ private theoremₛ negativeComparison_substituteMapped (G : Delta0ProofGraph) (D
     Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.liftBound]
 
-private noncomputable def predicateTemplate (G : Delta0ProofGraph) (D : Delta0CodeDomain) : FormulaTemplate.Unary where
-  body := negativeComparison G D (.fvar .here)
+private noncomputable defₛ predicateTemplate (G D) : FormulaTemplate.Unary where
+  body := negativeComparison G D vₘ[.here]
 
 private theoremₛ predicateTemplate_apply (G D)
-    {bound free} (code : SetTerm bound free) :
+    {bound free} (code) :
     predicateTemplate G D code = negativeComparison G D code := by
   simp [predicateTemplate, FormulaTemplate.apply_one, FormulaTemplate.instantiate,
     negativeComparison_substituteMapped, Term.substituteMapped, VariableSubstitution.cons]
@@ -81,7 +81,7 @@ theoremₛ sentence_exists_body : ∃ (body : SetFormula [SetSort.set] []), sent
   ⟨_, ObjectDiagonal.fixedPoint_shape _ _⟩
 
 /-- 固定点等价已在原支撑理论内推导，不再作为待满足的假设。 -/
-theoremₛ fixed_point : Derives intrinsic_zfc_theory []
+theoremₛ fixed_point : ⊢ₘ[intrinsic_zfc_theory]
     (sentence ↔ₘ ¬ₘ presentation.predicate_of sentence) := by
   have h := ObjectDiagonal.fixedPoint_spec diagonalSupport
     (predicateTemplate presentation.graph intrinsic_zfc_core.code_domain)
@@ -100,7 +100,7 @@ theoremₛ independent
     (hConsistent : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
     (¬ Derives intrinsic_zfc_theory [] sentence) ∧
       (¬ Derives intrinsic_zfc_theory [] (¬ₘ sentence)) :=
-  rosser_incompleteness presentation fixed_point hConsistent
+  fillₛ rosser_incompleteness .. fixed_point hConsistent
 
 /-- 可证明等价将两侧不可证性传给支撑语言中的 Δ₀ 代表。 -/
 theoremₛ delta0Sentence_independent

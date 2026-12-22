@@ -96,8 +96,8 @@ theoremₛ nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
     have ju : M.IsSetFunctionFromTo I J i U := ⟨jf.1, jf.2.1, fun j ji =>
       (jf.2.2 j ji).imp fun D jd => ⟨(ur D).mpr ⟨j, jd.2⟩, jd.2⟩⟩
     have size := ZF.ordinal_image_bound_l I h wo (ZF.cardinal_succ_bound_l I h sc ik) ju
-      (fun D du => ((ur D).mp du).imp fun j jd => ⟨jf.input_mem_of_pairMember jd, jd⟩)
-    obtain ⟨D₀, dg, id⟩ := eb.1.1.2.2 i ik
+      (fun D du => ((ur D).mp du).imp fun j jd => ⟨by chaseₛ, jd⟩)
+    chaseₛ [eb] at i as ⟨D₀, dg, id⟩
     obtainₛ V, vv := ⟪U ∪ {D₀}⟫
     have dense D (dv : M.mem D V) : Sp_dense_d I ω D := by
       rcases (vv D).mp dv with du | rfl
@@ -112,7 +112,7 @@ theoremₛ nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
     obtain ⟨A, ax, ad, hit⟩ := fe_ad_max_in_l I Z sets
     have maximal : Nv_antichain_d I ω A := by
       refine ⟨ad, fun W wi' => ?_⟩
-      obtain ⟨Y, yi, yw, all⟩ := sp_dense_meet_on_l I Z hw wi (ZF.infinite_insert_l I h hw wi size vv)
+      obtain ⟨Y, yi, yw, all⟩ := sp_dense_meet_on_l I Z hw wi (fillₛ ZF.infinite_insert_l via [])
         wi' dense (fun S count sets center => sp_countable_centered_pseudo_l I h hw hP sets center count)
       obtain ⟨B, ba, no⟩ := hit Y ((xx Y).mpr ⟨(hP Y).mpr yi.1, all⟩)
       exact ⟨B, ba, fun wb => no (fe_orth_almost_left_l I h hw yw wb)⟩
@@ -126,7 +126,7 @@ theoremₛ nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
   refine ⟨T, seq.1, fun i A ia => (row seq ia).elim (fun _ h => h.2.1), ?_, ?_⟩
   · intro i j A B ij ia jb
     obtain ⟨R, rr, step⟩ := row seq jb
-    exact step.2.1 i A ((rr.2 i A).mpr ⟨ij, ia⟩)
+    balance [step.2.1]
   · intro X xi
     apply Classical.byContradiction
     intro no

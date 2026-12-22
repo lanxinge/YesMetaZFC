@@ -41,13 +41,13 @@ theoremₛ selem_row_repr_l {B R z b A T} (h : Two_step_d M B R z b A T W C S)
     obtain_dep ⟨x, q, hvp⟩ := hF.1.1.1.1 v hv
     have hxq : Entry_d M x q F := ⟨v, hvp, hv⟩
     exact ⟨x, q, hF.1.1.input_mem_of_pairMember hxq, hF.1.1.output_mem_of_pairMember hxq, hvp⟩
-  have hFN := selem_row_map_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN hMap
-  exact ⟨F, hFN, hF, hf, he⟩
+  haveₛ hFN := selem_row_map_l via []
+  balance via []
 
 theoremₛ row_repr_master_l {B R z b A T x q} (h : Two_step_d M B R z b A T W C S)
     (hrow : ∀ p, M.mem p B → Row_d M α p) (k : Row_repr_d M α t C S D V)
     (hm : Mstr_d M C S C N x) (hxq : Row_code_d M α t x q) : Mstr_d M D V D N q := by
-  obtain_dep ⟨F, hFN, hF, hf, he⟩ := selem_row_repr_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN h hrow k
+  obtain_dep ⟨F, hFN, hF, hf, he⟩ := fillₛ selem_row_repr_l via []
   exact mstr_map_l hZF hω hχ.isLimitOrdinal hH hJ hSub hElem hCN hFN hF he hm ((hf x q).mpr ⟨hm.1, hxq⟩)
 
 /-- N 中的坐标条件经实际逆图解码，其原前缀和第二坐标名称仍属于 N。 -/
@@ -55,7 +55,7 @@ theoremₛ row_repr_coords_mem_l {B R z b A T x q p s} (h : Two_step_d M B R z b
     (hrow : ∀ p, M.mem p B → Row_d M α p) (k : Row_repr_d M α t C S D V)
     (hx : M.mem x C) (hxq : Row_code_d M α t x q) (hxp : KPair_d M x p s) (hqN : M.mem q N) :
     M.mem p N ∧ M.mem s N := by
-  obtain_dep ⟨F, hFN, hF, hf, _⟩ := selem_row_repr_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN h hrow k
+  obtain_dep ⟨F, hFN, hF, hf, _⟩ := fillₛ selem_row_repr_l via []
   have htr := ZF.h_transitive_l I hZF hH
   have hxF := (hf x q).mpr ⟨hx, hxq⟩
   obtain_dep ⟨y, hyN, hyF⟩ := selem_entry_witness_l I hJ htr hZF hω hSub hElem hFN hqN ⟨x, hxF⟩
@@ -78,11 +78,11 @@ theoremₛ row_step_master_l {B R e A T W p μ v}
   let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push μ
   let φ : UnarySchema 3 := { code := closedₛ[mstr_body_closed_l] mstr_body_m }
   have hA : Name_d M B A := ⟨W, hStep.root, hStep.closed⟩
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hμ.1 (Fin.cases hT (fun _ => hA))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1]
   have hsM := (forces_name_congr_l h.order hZF φ ρ hρ hv hsN hm.1 hm.2.1
     (eq_force_symm_l hZF hsN hv hsv)).mp hvM
   haveₛ hxM := two_step_master_l via [h.order, hSub, row_repr_order_l hZF hStep h.rows k L, hsM]
-  obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hsN, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,
     ⟨(h.rows p hm.1).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hm.1) hq⟩,
@@ -106,12 +106,12 @@ theoremₛ row_step_lower_master_l {B R e A T W r a u p μ}
   have huN : Name_d M B u := ⟨W, ((two_step_mem_l hStep hxa).mp hx).1, hStep.closed⟩
   have hA : Name_d M B A := ⟨W, hStep.root, hStep.closed⟩
   let ρ := mstr_env_l A T μ u
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases huN (Fin.cases hμ.1 (Fin.cases hT (fun _ => hA)))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1]
   obtain_dep ⟨s, y, hs, hyp, hy, hsF⟩ := two_step_witness_l h.order hZFC mstr_lower_s ρ 3 hρ hStep hPool
     ⟨hm.1, hm.2.1, h.top p hm.1⟩ hex
   obtain_dep ⟨hsu, hsM⟩ := force_mstr_lower_l hZF.1 hsF
   haveₛ hyM := two_step_master_l via [h.order, row_repr_order_l hZF hStep h.rows k L]
-  obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hyq : Row_code_d M α t y q := ⟨p, s, hyp, hq⟩
   have hyx := (two_step_le_l hStep hy hx hyp hxa).mpr ⟨⟨hm.1, hm.2.1, hpa⟩, hsu⟩
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (k.conditions q).mpr ⟨y, hy, hyq⟩,
@@ -154,9 +154,9 @@ theoremₛ row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t 
       M.IsRestrictionOf I p q α ∧ Mstr_d M D V D N q ∧
       Row_below_name_d (M := M) α B R e t D N T τ p s := by
   have htr := ZF.h_transitive_l I hZF hH
-  have hBN := selem_entry_value_l I hRel htr hZF hω hSub hElem hFN hαN hF.2 hiB
-  have hRN := selem_entry_value_l I hRel htr hZF hω hSub hElem hGN hαN hG.2 hiR
-  obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
+  haveₛ hBN := selem_entry_value_l via [hZF, hF.2]
+  haveₛ hRN := selem_entry_value_l via [hZF, hG.2]
+  obtainₛ μ from ng_name_exists_l M hZF B N
   obtain_dep ⟨u, huW, huA, hsel⟩ := row_select_l hZF h hStep hPool k hQ hτ hτQ
   have hu : Name_d M B u := ⟨W, huW, hStep.closed⟩
   -- 混合名称本身未必属于 N；在每个决定分支上，它等于 N 中的实际坐标名称。
@@ -166,7 +166,7 @@ theoremₛ row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t 
     obtain_dep ⟨a, haq, s, hs⟩ := row_pick_dense_l hZF h hStep k hQ hτQ q hq
     have he := hsel s a hs
     obtain_dep ⟨r, b, _, hr, hrN, hb, hbr, _⟩ := hs
-    obtain_dep ⟨hsW, _, x, hx, hxb⟩ := row_repr_decode_l hZF h hStep k hr hb hbr
+    obtain_dep ⟨hsW, _, x, hx, hxb⟩ := fillₛ row_repr_decode_l via [hZF]
     have hsN := (row_repr_coords_mem_l hZFC hω hχ hωχ hH hRel hSub hElem hαN htN hCN hDN
       hStep h.rows k hx ⟨b, s, hxb, hbr⟩ hxb hrN).2
     have hs : Name_d M B s := ⟨W, hsW, hStep.closed⟩
@@ -176,18 +176,18 @@ theoremₛ row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t 
   have hPr' := pr_name_lower_l h.order hZF h.base hPr ⟨hm.1, hm.2.1, h.top p hm.1⟩
   haveₛ hex := hlift_master_exists_l via [h.order, h.base, h.top p hm.1]
   let ρ := mstr_env_l A T μ u
-  have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hu (Fin.cases hμ.1 (Fin.cases hPr.2.1 (fun _ => hPr.1)))
+  have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hμ.1, hPr.2.1, hPr.1]
   obtain_dep ⟨s, x, hsW, hxp, hx, hsF⟩ := two_step_witness_l h.order hZFC mstr_lower_s ρ 3 hρ hStep hPool
     ⟨hm.1, hm.2.1, h.top p hm.1⟩ hex
   obtain_dep ⟨hsu, hsM⟩ := force_mstr_lower_l hZF.1 hsF
   have hs : Name_d M B s := ⟨W, hsW, hStep.closed⟩
   haveₛ hxM := two_step_master_l via [h.order, row_repr_order_l hZF hStep h.rows k L, hPr.2.1]
-  obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+  obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hs, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,
     ⟨(h.rows p hm.1).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hm.1) hq⟩,
     by balance [row_repr_master_l, h.rows] ,
-    row_select_below_l hZF h hStep k hPr.2.1 hu hs hm.1 hsu hsel⟩
+    (fillₛ row_select_below_l via [hZF, hPr.2.1, hm.1])⟩
 
 /-- 对 N 内旧条件，指定的 N 主前缀一次延长为后继 N 主加强，不另加主加强存在假设。 -/
 theoremₛ row_step_proper_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J r a p}
@@ -206,8 +206,8 @@ theoremₛ row_step_proper_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S
   have hτQ := row_quot_check_l hZF h.order h.base hQ hr hrN ha.1 hpre hτr hm.1 hpa
   obtain_dep ⟨s, q, hs, hq, hqD, hpre', hqM, hle⟩ := row_step_proper_name_l hZFC hω hχ hωχ hH hRel
     hSub hElem hLift hF hG hFN hGN hα hαN hiB hiR htN hCN hDN h hStep hPool k L hPr hwN hJN hQ hτ hτQ hm
-  exact_pack ⟨s, q, hs, hq, hqD, row_below_name_ground_l hZF h hStep k hqD hm.1 hq hr hrN ha.1 har hpa hτr
-    (eq_force_refl_l h.order hZF hm.1 hτ) hle, hpre', hqM⟩
+  exact_pack ⟨s, q, hs, hq, hqD, (fillₛ row_below_name_ground_l via
+    [hZF, hm.1, ha.1, eq_force_refl_l h.order hZF hm.1 hτ]), hpre', hqM⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Successor

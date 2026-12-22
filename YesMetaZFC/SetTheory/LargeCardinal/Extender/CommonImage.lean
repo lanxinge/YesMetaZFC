@@ -20,7 +20,7 @@ theoremₛ Vr_d.transitive_cover_l {X α V x} (rank : Vr_d X α V)
   have fn := (cert V hV).2.1
   obtain_dep ⟨β, hβ, U, hU, hβU, sub⟩ := ((cert x (xt V hV x hx)).2.2.2).mp hx
   obtain_dep ⟨γ, hγ, hβγ⟩ := hα.2.2 β hβ
-  obtain_dep ⟨B, hB, hγB⟩ := fn.2.1 γ hγ
+  chaseₛ [fn] at γ as ⟨B, hB, hγB⟩
   exact ⟨B, ((cert B (xt C hC B hB)).2.2.2).mpr ⟨γ, hγ, B, hB, hγB, fun _ h => h⟩,
     (vc_transitive_l xt hV hC cert).2 γ hγ B hγB,
     ((cert x (xt V hV x hx)).2.2.1 γ hγ B hB hγB).mpr ⟨β, hβγ, U, hU, hβU, sub⟩⟩
@@ -29,7 +29,7 @@ namespace LargeCardinal
 
 /-- 两源中的同一有界值函数图自动落入共同极限秩段。 -/
 theoremₛ Ep_source_d.common_functions_l {ω κ K X R K' Y S α V B}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+    (source : Ep_source_d I ω κ K X R) (target : Ep_source_d I ω κ K' Y S)
     (hV rank) (hV' : M.mem V Y) (rank' : Vr_d Y α V)
     (hα) (hκ : M.mem κ V) (hB : M.mem B V) :
     ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f Y) := by
@@ -92,13 +92,13 @@ theoremₛ it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α
       exact kpair_unique_l M hZF.1 qp pair ▸ hq
   obtain_dep ⟨P, G, A₀, pool⟩ := eb_pool_l hZF source power hL hBX system.indices
   obtain_dep ⟨U₀, Q₀, _, _, range, _, edges⟩ := pool.relation_l hZF source hL hBX hF hV₀
-  obtain_dep ⟨B₀, _, hBB⟩ := hj.1.1.2.2 B hBX
-  obtain_dep ⟨B₁, _, hBB'⟩ := hj'.1.1.2.2 B hBY
+  chaseₛ [hj.1] at B as ⟨B₀, _, hBB⟩
+  chaseₛ [hj'.1] at B as ⟨B₁, _, hBB'⟩
   have trans₀ := smap_delta_l I hZF source.omega source.transitive hN hm hn hj (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
+    (Formula.isTransitive .newest) (by closedₛ) (Formula.isTransitive_delta0 _)
     ⟨fun _ => B, fun _ => B⟩ ⟨fun _ => B₀, fun _ => B₀⟩ (fun _ => hBB)
   have trans₁ := smap_delta_l I hZF source'.omega source'.transitive hN' hm' hn' hj' (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
+    (Formula.isTransitive .newest) (by closedₛ) (Formula.isTransitive_delta0 _)
     ⟨fun _ => B, fun _ => B⟩ ⟨fun _ => B₁, fun _ => B₁⟩ (fun _ => hBB')
   simp only [Formula.satisfies_isTransitive_iff] at trans₀ trans₁
   obtain_dep ⟨H, hBH, hHB⟩ := (js.2 B B₀).mp hBB
@@ -115,24 +115,24 @@ theoremₛ it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α
   obtain_dep ⟨H₀, hxH, hHy⟩ := (js.2 x y).mp hxy
   obtain_dep ⟨u₀, a₀, E₀, f₀, D₂, _, sf₀, fc₀, hfE₀, pair₀, huH₀⟩ := constants x H₀ hxH
   have fv : Ep_repr_d q a₀ f₀ H₀ := ⟨u₀, E₀, pair₀, hfE₀, huH₀⟩
-  obtain_dep ⟨hfX, n, hnω, ha, D₃, space, ff⟩ := fv.source_l hZF family system limit
+  obtain_dep ⟨hfX, n, hnω, ha, D₃, space, ff⟩ := fillₛ fv.source_l via []
   have eqD := ff.domain_eq_l hZF.1 (sf₀.function_l source.transitive)
   subst D₃
   have fb : Fn0_d D₂ B f₀ := ff.retarget_l fun s z hsz =>
     (fn0_function_l (ZF.modelsKP hZF) ff).1.2 s z x hsz (fc₀ s (ff.bound_l hsz).1) ▸ hxB
-  have haJ := fv.index_l hZF system limit
+  haveₛ haJ := fv.index_l via []
   obtain_dep ⟨v, pv⟩ := (I).total a₀ f₀
   have hv := pool.node_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hnω haJ ha space (source.space_mem_l hZF hnω space) hfX fb pv
   have ev := (values v y).mpr ⟨hv, a₀, f₀, pv, H₀, fv, hHy⟩
   obtain_dep ⟨_, a₁, f₁, pv', H₁, fv', hH₁y⟩ := (values' v y).mp (eqg ▸ ev)
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pv' pv
-  obtain_dep ⟨y', _, hxy'⟩ := hj'.1.1.2.2 x (source'.transitive B hBY x hxB)
+  chaseₛ [hj'.1, (source'.transitive B hBY x hxB)] at x as ⟨y', _, hxy'⟩
   obtain_dep ⟨H₂, hxH₂, hH₂y⟩ := (js'.2 x y').mp hxy'
   obtain_dep ⟨u₂, a₂, E₂, f₂, D₄, _, sf₂, fc₂, hfE₂, pair₂, huH₂⟩ := constants' x H₂ hxH₂
   have eq := ep_repr_constant_l hZF source' family' system' limit'
     (fb.mono_target_l (source'.transitive B hBY)) (sf₂.function_l source'.transitive)
     fc₀ fc₂ fv' ⟨u₂, E₂, pair₂, hfE₂, huH₂⟩
-  exact (bij'.1.1.1.2 H₁ y y' hH₁y (eq.symm ▸ hH₂y)).symm ▸ hxy'
+  chaseₛ
 
 end LargeCardinal
 end YesMetaZFC.SetTheory

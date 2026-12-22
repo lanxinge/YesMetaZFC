@@ -38,7 +38,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   have entry a v f := image_entry_iff_l e ei ef (KP.exists_pair kp) ZE.1 a v f
   have moved {a X Y} (fn : M.IsSetFunctionFromTo I a X Y) :=
     image_function_l (hEN := ZE.1) (hPN := KP.exists_pair ke) e ei ef fn
-  obtain_dep ⟨V,v,comp,basis,trace⟩ := sm_complete_l CM O gen hb ei ef ec hμ size ultra complete
+  obtain_dep ⟨V,v,comp,basis,trace⟩ := fillₛ sm_complete_l via []
   have base := v.1.base_l
   have oq := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) h.ordinal
   obtainₛ A', space := ⟪(e D) ⟶ (e θ)⟫ using J
@@ -47,7 +47,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
     constructor
     · rintro ⟨C,cU,read⟩
       refine ⟨e C,(trace C).mpr cU,fun i ic => ?_⟩
-      chaseₛ
+      balance via []
     · rintro ⟨C,cV,read⟩
       obtain_dep ⟨_,L,lU,lc⟩ := (basis C).mp cV
       exact ⟨L,lU,fun i il => (p i).mpr (read (e i) (lc (e i) (mem.mpr il)))⟩
@@ -69,16 +69,16 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
       exact_pack ⟨a₀,aθ₀,b₀,bθ₀,(entry i a₀ g).mpr ig,(entry i b₀ f).mpr if',mem.mp ab⟩)
   have normal {f} (ff : XE.IsSetFunctionFromTo J f (e D) (e θ)) :
       ∃ g, M.mem g A ∧ Rp_eq_d (e θ) V f (e g) := by
-    obtain_dep ⟨g,C,gg,cU,read⟩ := sm_normalize_l CM O gen hb ei ef ec hμ size ultra complete ff
+    obtain_dep ⟨g,C,gg,cU,read⟩ := fillₛ sm_normalize_l via []
     refine ⟨g,(h.space g).mpr gg,e C,(trace C).mpr cU,fun i ic => ?_⟩
     obtain ⟨a,ac,rfl⟩ := (ef C i).mp ic
-    obtain_dep ⟨b,bθ,ab⟩ := gg.2.2 a (ultra.1.1 C cU a ac)
+    chaseₛ [gg] at a as ⟨b,bθ,ab⟩
     exact ⟨e b,mem.mpr bθ,read a b ac ab,(entry a b g).mp ab⟩
   obtainₛ q', qf, law := ⟪f ∈ A' ↦ a ∈ (e δ) | Rq_lifted_quotient_row_d(⌜e θ⌝ₛ, V, ⌜e A⌝ₛ, ⌜e q⌝ₛ, f, a)⟫ using J
   case total =>
     intro f fA
     obtain_dep ⟨g,gA,eq⟩ := normal ((space f).mp fA)
-    obtain_dep ⟨a,_,ga⟩ := h.function.2.2 g gA
+    chaseₛ [h.function] at g as ⟨a,_,ga⟩
     exact ⟨e a,⟨e g,mem.mpr gA,(entry g a q).mp ga,eq⟩⟩
   case unique =>
     intro f fA a b fa fb
@@ -93,7 +93,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
       ((eq_read g j).mpr eq))
   case bound => exact fun f a _ fa => fa.elim fun _ row => (moved h.function).output_mem_of_pairMember row.2.1
   have old {g a} (ga : Rd_entry_d g a q) : Rd_entry_d (e g) (e a) q' := by
-    have gA := h.function.input_mem_of_pairMember ga
+    chaseₛ [h.function] as gA : M.mem g A
     have fn := moved ((h.space g).mp gA)
     exact (law (e g) (e a)).mpr ⟨(space (e g)).mpr fn,⟨e g,mem.mpr gA,(entry g a q).mp ga,rp_eq_refl_l base (fn0_of_function_l ke fn)⟩⟩
   have from_row {f a} (fa : Rd_entry_d f a q') :
@@ -113,19 +113,19 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   · intro a aδ
     obtain ⟨a,aδ₀,rfl⟩ := (ef δ a).mp aδ
     obtain_dep ⟨g,gA,ga⟩ := h.onto a aδ₀
-    exact ⟨e g,(space (e g)).mpr (moved ((h.space g).mp gA)),old ga⟩
+    balance via []
   · intro f g a b fa gb
     obtain_dep ⟨f₀,a₀,fa₀,rfl,ef₀⟩ := from_row fa
     obtain_dep ⟨g₀,b₀,gb₀,rfl,eg₀⟩ := from_row gb
     have ff := fn0_of_function_l ke ((space f).mp (qf.input_mem_of_pairMember fa))
     have gg := fn0_of_function_l ke ((space g).mp (qf.input_mem_of_pairMember gb))
-    have ff₀ := fn0_of_function_l ke (moved ((h.space f₀).mp (h.function.input_mem_of_pairMember fa₀)))
-    have gg₀ := fn0_of_function_l ke (moved ((h.space g₀).mp (h.function.input_mem_of_pairMember gb₀)))
+    have ff₀ := fn0_of_function_l ke (moved ((h.space f₀).mp (by chaseₛ [h.function])))
+    have gg₀ := fn0_of_function_l ke (moved ((h.space g₀).mp (by chaseₛ [h.function])))
     have eq : Rp_eq_d (e θ) V (e f₀) (e g₀) ↔ Rp_eq_d (e θ) V f g :=
       ⟨fun p => (ef₀.trans_l base ff₀ p).trans_l base gg₀ eg₀.symm_l,
         fun p => (ef₀.symm_l.trans_l base ff p).trans_l base gg eg₀⟩
     have order := rp_rel_congr_l J (R := S) base ff gg ff₀ gg₀ ef₀ eg₀
-    have prev := h.read f₀ g₀ a₀ b₀ fa₀ gb₀
+    haveₛ prev := h.read .. fa₀ gb₀
     exact ⟨(show e a₀ = e b₀ ↔ a₀ = b₀ from ⟨fun h => ei h,congrArg e⟩).trans
         (prev.1.trans ((eq_read f₀ g₀).trans eq)),
       mem.trans (prev.2.trans ((lt_read f₀ g₀).trans
@@ -133,7 +133,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   · intro ga
     have gf := (space (e g)).mp (qf.input_mem_of_pairMember ga)
     have gf₀ : Fn0_d D θ g := by transferₛ from (fn0_of_function_l ke gf) via e using [Z.1]
-    obtain_dep ⟨a₀,_,ga₀⟩ := h.function.2.2 g ((h.space g).mpr (fn0_function_l kp gf₀))
+    chaseₛ [h.function, ((h.space g).mpr (fn0_function_l kp gf₀))] at g as ⟨a₀,_,ga₀⟩
     exact ei (qf.1.2 (e g) (e a₀) (e a) (old ga₀) ga) ▸ ga₀
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -194,7 +194,7 @@ theoremₛ rq_push_image_l {X Y U V t} {U' V'}
     intro B bV
     obtain_dep ⟨by₀,A,aV,ab⟩ := (vb B).mp bV
     obtain_dep ⟨ax,C,cU,pull⟩ := (push A).mp aV
-    have image := rq_pull_image_l Z ZN e ei ef pull
+    haveₛ image := rq_pull_image_l via []
     have cx := (image_subset_iff_l e ei ef).mpr (fun x hx => ((pull x).mp hx).1)
     have cu := (ub (e C)).mpr ⟨cx,C,cU,fun _ h => h⟩
     have aw := (h (e A)).mpr ⟨(image_subset_iff_l e ei ef).mpr ax,e C,cu,image⟩
@@ -215,7 +215,7 @@ theoremₛ rq_push_reflect_l {X Y U V t} {U' V'}
     have ay := v.1 A av
     obtain_dep ⟨C,pull⟩ := ed_pull_l Z X t A
     have c := (push.member_l ZN.1 ((image_subset_iff_l e ei ef).mpr ay)
-      (rq_pull_image_l Z ZN e ei ef pull)).mp ((rq_basis_image_mem_l e ei ef v vb).mp av)
+      (fillₛ rq_pull_image_l via [])).mp ((rq_basis_image_mem_l e ei ef v vb).mp av)
     exact ⟨ay,C,(rq_basis_image_mem_l e ei ef u ub).mpr c,pull⟩
   · rintro ⟨ay,C,cu,pull⟩
     have av := (push (e A)).mpr ⟨(image_subset_iff_l e ei ef).mpr ay,e C,
@@ -251,15 +251,15 @@ theoremₛ rq_lift_value_image_l {X Y θ U V t A B α β q r}
     exact ⟨e f,e g,qr f a fa,rr g b gb,(cp0_sat_l ZN.1 (image_env_l e ξ) ..).mp
       (tr.mp ((cp0_sat_l Z.1 ξ ..).mpr cp))⟩
   refine ⟨up,fun ab => ?_⟩
-  obtain_dep ⟨j,ji,law,_⟩ := p.project_l Z p' v u push ft
-  obtain_dep ⟨k,ki,law',_⟩ := q₀.project_l ZN r₀ v' u' push' tf
+  obtain_dep ⟨j,ji,law,_⟩ := fillₛ p.project_l via []
+  obtain_dep ⟨k,ki,law',_⟩ := fillₛ q₀.project_l via []
   obtain_dep ⟨f,g,fa,gb,cp⟩ := ab
   have aα := (image_member_l e ei ef).mp (q₀.function.output_mem_of_pairMember fa)
-  obtain_dep ⟨c,_,ac⟩ := ji.1.2.2 a aα
+  chaseₛ [ji] at a as ⟨c,_,ac⟩
   have eq := ei (ki.1.1.2 (e a) (e c) (e b)
     ((law' (e a) (e c)).mpr (up ((law a c).mp ac)))
     ((law' (e a) (e b)).mpr ⟨f,g,fa,gb,cp⟩))
-  exact (law a b).mp (eq ▸ ac)
+  balance [law]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasureForcingProjection

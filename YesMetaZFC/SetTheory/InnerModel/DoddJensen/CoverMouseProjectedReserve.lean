@@ -42,7 +42,7 @@ theoremₛ Dj_iterate_d.small_l {d X U i} (inf : M.IsInfiniteCardinal I ω μ)
     (size : M.CardinalLessOrEqual I X μ) (iw : M.mem i ω ∨ i = ω)
     (run : Dj_iterate_d k d X U i b A J) : M.CardinalLessOrEqual I A μ := by
   obtain_dep ⟨δ,hd⟩ := ZF.exists_hartogsNumber Z I μ
-  have reg := ZFC.hartogs_regular_l I C hw inf hd
+  haveₛ reg := ZFC.hartogs_regular_l via []
   have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
   have id' := iw.elim (hd.1.transitive ω wd i) (fun eq => eq.symm ▸ wd)
@@ -66,13 +66,13 @@ theoremₛ Dj_projected_site_d.unique_l {η' b' A' J' N'} (s : Dj_projected_site
   obtain ⟨rfl,rfl,rfl⟩ := move.unique_l Z move'
   exact ⟨rfl,col.unique_l Z col'⟩
 
-theoremₛ Dj_projected_site_d.size_l (inf : M.IsInfiniteCardinal I ω μ)
-    (small : M.CardinalLessOrEqual I P μ) (s : Dj_projected_site_d k ω τ T ν j η b A J N) :
+theoremₛ Dj_projected_site_d.size_l (inf)
+    (small : M.CardinalLessOrEqual I P μ) (s) :
     M.CardinalLessOrEqual I A μ := by
   obtain_dep ⟨_,_,_,nw,_,_,_,et,_,_,first,⟨_,_,_,tag,run⟩,col⟩ := s
   obtain_dep ⟨_,_,_,_,ρ,_,code,_,re,_,gen⟩ := first.1
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
-  have eb := inv.2.1.1.input_mem_of_pairMember et
+  chaseₛ [inv.2.1.1] as eb : M.mem η B
   have rb := inv.1 η eb ρ re
   obtainₛ _,inc := ⟪ρ ↪ B⟫ using I via inv.1 ρ rb
   obtain_dep ⟨_,pm⟩ := small
@@ -93,10 +93,9 @@ theoremₛ Dj_projected_at_d.unique_l (h : Dj_projected_at_d k f p ω τ T ν j)
   obtain_dep ⟨w,a,_,v,_,_,iw',enum',av,iv⟩ := read' i iw
   obtain rfl := (fn0_function_l k col.2.1).1.2 i z w iz iw'
   obtain rfl := enum.unique_l Z enum'
-  exact ⟨y,iy,inv.2.1.1.1.2 _ _ _ av xy ▸ iv⟩
+  balance [inv.2.1.1.1.2]
 
-theoremₛ dj_projected_reserve_l (inf : M.IsInfiniteCardinal I ω μ)
-    (small : M.CardinalLessOrEqual I P μ) (lines : ∀ ⦃f⦄, Fn0_d ω τ f → M.mem f W)
+theoremₛ dj_projected_reserve_l (inf small) (lines : ∀ ⦃f⦄, Fn0_d ω τ f → M.mem f W)
     (T ν : M.Domain) :
     ∃ O, (∀ f, M.mem f O ↔ Dj_projected_line_d k ω τ T ν j f) ∧
       M.MemberSubset O W ∧ M.CardinalLessOrEqual I O μ := by
@@ -118,7 +117,7 @@ theoremₛ dj_projected_reserve_l (inf : M.IsInfiniteCardinal I ω μ)
     exact ⟨p,(site'.unique_l C hw inv site).2.2.1 ▸ pa,(sat _ _).mpr h⟩)
   have inj : M.IsSetInjectionFromTo I G O A :=
     ⟨fn,fun x y p xp yp => ((sat _ _).mp (choose _ _ xp)).unique_l C hw inv ((sat _ _).mp (choose _ _ yp))⟩
-  obtain_dep ⟨_,am⟩ := site.size_l C hw inv inf small
+  obtain_dep ⟨_,am⟩ := fillₛ site.size_l via []
   exact ZF.exists_compositionInjection Z I inj am
 
 end YesMetaZFC.SetTheory.InnerModel

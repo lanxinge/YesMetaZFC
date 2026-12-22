@@ -10,18 +10,18 @@ namespace SetTheory
 universe u v
 namespace Structure
 /-- 一个结构满足项目句子：任意 free 环境下都满足其公式。 -/
-def SatisfiesSentence (ℳ : SetTheory.Structure.{v}) (sentence : Definitional.Project.Sentence) : Prop :=
+defₛ SatisfiesSentence (ℳ : SetTheory.Structure.{v}) (sentence : Definitional.Project.Sentence) : Prop :=
   Definitional.Structure.SatisfiesSentence
     Definitional.Project.kernel ℳ sentence
 /-- 项目句子语义通过项目公式的按需解释器读取。 -/
-theorem satisfiesSentence_iff (ℳ : SetTheory.Structure.{v}) (sentence : Definitional.Project.Sentence) :
+theoremₛ satisfiesSentence_iff (ℳ sentence) :
     ℳ.SatisfiesSentence sentence ↔
       ∀ free : FreeVarId → ℳ.Domain,
         Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
           sentence.formula := by
   rfl
 /-- 一个外延隶属结构满足项目理论中的全部句子。 -/
-def Models (ℳ : SetTheory.Structure.{v}) (theory : Theory) : Prop :=
+defₛ Models (ℳ) (theory : Theory) : Prop :=
   Extensional ℳ ∧
     ∀ sentence, theory sentence → ℳ.SatisfiesSentence sentence
 end Structure
@@ -30,13 +30,13 @@ def SemanticallyEntails (theory : Theory) (target : Definitional.Project.Sentenc
   ∀ ℳ : Structure.{v}, ℳ.Models theory → ℳ.SatisfiesSentence target
 scoped infix:50 " ⊨ₛ " => SemanticallyEntails
 namespace Theory
-theorem entails_of_mem {theory : Theory}
-    {target : Definitional.Project.Sentence} (hTarget : theory target) :
+theoremₛ entails_of_mem {theory}
+    {target} (hTarget : theory target) :
     SemanticallyEntails.{v} theory target := by
   intro ℳ hModels
   balance [hModels.2]
-theorem entails_weaken {strong weak : Theory}
-    {target : Definitional.Project.Sentence} (hSubset : ∀ sentence, weak sentence → strong sentence) (hEntails : SemanticallyEntails.{v} weak target) :
+theoremₛ entails_weaken {strong weak}
+    {target} (hSubset : ∀ sentence, weak sentence → strong sentence) (hEntails : SemanticallyEntails.{v} weak target) :
     SemanticallyEntails.{v} strong target := by
   intro ℳ hModels
   apply hEntails ℳ

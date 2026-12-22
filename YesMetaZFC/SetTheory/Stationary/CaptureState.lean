@@ -24,7 +24,7 @@ set_predicate Cs_state_d / cs_state_m (ω V H F v:4) in M using I :=
 @[simp] theoremₛ cs_state_closed_l {n} (ω V H F : Term n) (v : Fin 4 → Term n)
     (hw : ω.freeSupport = []) (hv : V.freeSupport = []) (hh : H.freeSupport = []) (hf : F.freeSupport = [])
     (hx : ∀ i, (v i).freeSupport = []) : (cs_state_m (𝒞 := 𝒞) ω V H F v).FreeClosed := by
-  simp -implicitDefEqProofs [cs_state_m,Definitional.Formula.FreeClosed,hw,hv,hh,hf,hx]
+  closedₛ [cs_state_m, hw, hv, hh, hf, hx]
 
 set_predicate Cs_done_d / cs_done_m (D X a) in M :=
   ⟪∃ b ∈ D, b ∈ X ∧ b ∈ a ∧ (∀ z ∈ b, z ⊆ a) ∧ ∃ t ∈ b, Ch_hit_d(b, X, t)⟫
@@ -38,7 +38,7 @@ set_predicate Cs_link_d / cs_link_m (ω V v:4 w:4) in M using I :=
     (hw) (hV : V.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hz : ∀ i, (w i).freeSupport = []) :
     (cs_link_m (𝒞 := 𝒞) ω V v w).FreeClosed := by
-  simp -implicitDefEqProofs [cs_link_m,Definitional.Formula.FreeClosed,hw,hV,hv,hz]
+  closedₛ [cs_link_m, hw, hV, hv, hz]
 
 section Actual
 variable (hZFC : M.Models ZFC)
@@ -67,8 +67,7 @@ theoremₛ cs_advance_l
       (∀ x, M.mem x (v 2) → (M.mem x Y ↔ M.mem x (v 1))) ∧
       (M.MemberSubset D V → Ct_predense_d 𝕀 ω V D → Cs_done_d D Y P) := by
     by_cases task : M.MemberSubset D V ∧ Ct_predense_d 𝕀 ω V D
-    · obtain_dep ⟨Y,e,T,sy,ey,xy,count,capture,keep⟩ := cp_selector_step_l hZFC hω regular above hH
-        model sub elem fn ready select hw hF hD ha task.1 haV task.2 small
+    · obtain_dep ⟨Y,e,T,sy,ey,xy,count,capture,keep⟩ := fillₛ cp_selector_step_l via [task.1, task.2]
       obtain_dep ⟨b,hbD,hbY,t,ht,hit⟩ := capture
       obtain_dep ⟨P,hPY,hPV,ap,hbP,support⟩ := cp_protect_l hZFC hω regular above hH model sy ey
         limit rank haV (task.1 b hbD) (xy _ ha) hbY

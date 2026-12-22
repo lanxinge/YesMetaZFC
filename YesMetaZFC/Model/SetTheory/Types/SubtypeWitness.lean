@@ -47,18 +47,18 @@ theoremₛ tp_permute_l {ω m A π g} (hω : M.IsOmega ω) (hm : M.mem m ω)
   obtainₛ h, fn, graph := ⟪i ∈ m ↦ x ∈ A | ∃ j, Rd_entry_d(i, j, π) ∧ ⟨j, x⟩[_] ∈ g⟫ using K
   case total =>
     intro i hi
-    obtain_dep ⟨j, hj, hij⟩ := hp.1.1.2.2 i hi
+    chaseₛ [hp] at i as ⟨j, hj, hij⟩
     balance via [hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)]
   case unique =>
     chaseₛ
-  case bound => exact fun i x _ hx => by obtain_dep ⟨j, _, hjx⟩ := hx; exact hg.output_mem_of_pairMember hjx
+  case bound => chaseₛ
   refine ⟨h, fn, fun i hi x _ => (graph i x).trans ((and_iff_right hi).trans (?_))⟩
   chaseₛ
 
 /-- 自然数域上的原排列图属于 Vω，因而属于每个包含 ω 的外层。 -/
 theoremₛ tp_permutation_rank_l {ω η Y m π} (hω) (hY : V_d Q η Y)
     (hw : M.mem ω Y) (hm hp) : M.mem π Y := by
-  obtain_dep ⟨W, hW⟩ := ZF.v_exists_l Q hZF (hω.isOrdinal (ZF.modelsKP hZF))
+  obtainₛ W from ZF.v_exists_l Q hZF (hω.isOrdinal (ZF.modelsKP hZF))
   have hπ := v_relation_mem_l Q hW (hω.isLimitOrdinal (ZF.modelsKP hZF)) (ZF.v_ordinal_mem_l Q hZF hW hm)
     (fn0_of_function_l (ZF.modelsKP hZF) hp.1.1).1
   balance [v_transitive_l, ZF.v_mem_l, ZF.v_ordinal_height_l, hω.isOrdinal, ZF.modelsKP]
@@ -118,7 +118,7 @@ noncomputable def ts_below_m {d} (ω κ τ n m δ w p : Term d) : Formula 1 d :=
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (hm : m.freeSupport = []) (hd : δ.freeSupport = []) (hu : w.freeSupport = []) (hp : p.freeSupport = []) :
     (ts_below_m ω κ τ n m δ w p).FreeClosed :=
-  pred_m_freeClosed ts_below_s _ _ (by rowₛ) hp
+  fillₛ pred_m_freeClosed .. (by rowₛ) hp
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
@@ -211,7 +211,7 @@ theoremₛ ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (h
         (Fin.cases (τ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))))))), fun _ => p.eval ρ⟩ : Env N 8).bound := by
     rowₛ
   apply (Formula.satisfies_bind ρ _ ts_below_s.code.erase).trans
-  apply (Formula.closed_env_l ts_below_s.code.erase ts_below_s.code.closed env).trans
+  apply (fillₛ Formula.closed_env_l via [ts_below_s.code.closed]).trans
   balance [ts_below_values_l]
 
 theoremₛ ts_below_guard_l {Y} (ht) (ne : Nonempty {x // M.mem x Y})
@@ -240,7 +240,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def Ts_at_d (hZF : M.Models ZF) (ω δ n s m U D w ν : M.Domain) : Prop :=
+noncomputable defₛ Ts_at_d (hZF : M.Models ZF) (ω δ n s m U D w ν : M.Domain) : Prop :=
   let Q := kp_pair_l (ZF.modelsKP hZF)
   let K := fp_interpretation_l (ZF.models_kpi_l hZF)
   ∃ A c R r g h π, V_d Q ν A ∧ Smem_d Q c A R ∧
@@ -249,7 +249,7 @@ noncomputable def Ts_at_d (hZF : M.Models ZF) (ω δ n s m U D w ν : M.Domain) 
     (∀ i x, M.mem i n → (Rd_entry_d i x s ↔ M.PairMember K i x g)) ∧
     M.IsSetBijectionFromTo Q π m m ∧ Tp_perm_d K m A π g h
 
-noncomputable def Ts_real_d (hZF : M.Models ZF) (ω δ n s m U D w η : M.Domain) : Prop :=
+noncomputable defₛ Ts_real_d (hZF) (ω δ n s m U D w η : M.Domain) : Prop :=
   ∃ ν, M.mem ν η ∧ Ts_at_d hZF ω δ n s m U D w ν
 
 variable (hZF : M.Models ZF)
@@ -266,7 +266,7 @@ theoremₛ ts_prefix_l {ω η Y δ n s m U D w g} (hω : M.IsOmega ω) (hY : V_d
     have sub := ZF.v_mono_l Q hZF hA hY ((v_ordinal_l Q hY).transitive ν hν)
     have ff' : M.IsSetFunctionFromTo K f ω Y := ⟨ff.1, ff.2.1, fun i hi =>
       (ff.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
-    have equal := (code.prefix_l K hZF hω fg ff' (cp.mono_l K sub)).mp rfl
+    have equal := (fillₛ code.prefix_l via [cp.mono_l K sub]).mp rfl
     exact_pack ⟨ν, hν, A, c, R, r, f, h, π, hA, model, type, ff, fh, graph,
       fun i x hi => (same i x hi).trans (equal i x hi), bij, perm⟩
   · rintro ⟨ν, hν, A, c, R, r, f, h, π, hA, model, type, ff, fh, graph, orig, bij, perm⟩

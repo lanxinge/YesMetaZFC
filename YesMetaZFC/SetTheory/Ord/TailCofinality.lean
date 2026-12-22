@@ -54,8 +54,7 @@ theoremₛ prefix_l (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) (gb : M.Member
     obtain_dep ⟨i,iy⟩ := (ran y).mp yr
     exact lim.1.transitive y (below _ (res.input_mem_of_pairMember iy) _ iy) x xy
 
-theoremₛ cofinality_l (cf : M.IsCofinality I δ γ) (ag : M.mem a γ) (gb : M.MemberSubset γ b)
-    (pre : Ev_preimage_d I f γ ρ) : M.MemberSubset ρ κ ∧ M.IsCofinality I δ ρ := by
+theoremₛ cofinality_l (cf : M.IsCofinality I δ γ) (ag gb pre) : M.MemberSubset ρ κ ∧ M.IsCofinality I δ ρ := by
   obtain_dep ⟨_,seq⟩ := cf.hasCofinalSequence
   obtain_dep ⟨sub,g,_,p⟩ := t.prefix_l I Z seq.isLimitOrdinal ag gb pre
   have weak : M.IsCofinalNondecreasingOrdinalSequence I g ρ γ :=
@@ -65,8 +64,7 @@ theoremₛ cofinality_l (cf : M.IsCofinality I δ γ) (ag : M.mem a γ) (gb : M.
   exact ⟨sub,weak.cofinality_eq_lengthCofinality Z I cr cf ▸ cr⟩
 
 omit Z in
-theoremₛ unbounded_l (o : M.IsOrdinal γ) (gb : M.MemberSubset γ b)
-    (pre : Ev_preimage_d I f γ ρ) (sub : M.MemberSubset X γ) (un : Oc_unbounded_d γ X)
+theoremₛ unbounded_l (o : M.IsOrdinal γ) (gb pre) (sub : M.MemberSubset X γ) (un : Oc_unbounded_d γ X)
     (yx : Ev_preimage_d I f X Y) : M.MemberSubset Y ρ ∧ Oc_unbounded_d ρ Y := by
   refine ⟨fun i iy => (pre i).mpr (((yx i).mp iy).imp fun z h => ⟨sub z h.1,h.2⟩),?_⟩
   intro i ir

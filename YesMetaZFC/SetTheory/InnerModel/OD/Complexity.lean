@@ -29,12 +29,12 @@ theoremₛ od_rank_sound_l (hZF : M.Models ZF) {a X q x}
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (v_m kpair_convention_l (.bound 3) .newest) (.conj (.mem (.bound 1) .newest)
       (lr_truth_m (od_eval_s kpair_convention_l) .newest (.bound 2) (.bound 1)))) }
-  let ρ : Env M 2 := ⟨Fin.cases q (fun _ => a), fun _ => a⟩
+  let ρ := envₛ[q, a]
   have sat y : φ.denote ρ y ↔ ∃ Y, V_d I a Y ∧ M.mem y Y ∧ Lr_truth_d (od_eval_s kpair_convention_l) Y q y := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       v_sat_l I hZF.1, Formula.satisfies_mem_iff, lr_truth_sat_l]
     rfl
-  refine od_of_unique_l hZF φ ρ (Fin.cases h.1 (fun _ => v_ordinal_l I hX)) (fun y => (sat y).trans ?_)
+  refine od_of_unique_l hZF φ ρ (by rowₛ [h.1, v_ordinal_l I hX]) (fun y => (sat y).trans ?_)
   refine ⟨fun ⟨Y, hy, hym, ht⟩ => ?_, fun he => he.symm ▸ ⟨X, hX, h.2.2.1, (h.2.2.2 x h.2.2.1).mpr rfl⟩⟩
   have eq := ZF.v_unique_l I hZF hy hX; subst Y
   balance [Iff.mp, h.2.2.2]
@@ -42,10 +42,10 @@ theoremₛ od_rank_sound_l (hZF : M.Models ZF) {a X q x}
 theoremₛ od_rank_complete_l (hZF) {x} (h : Od_d x) :
     ∃ a X q, V_d (kp_pair_l (ZF.modelsKP hZF)) a X ∧ Od_rank_d X q x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨q, hq⟩ := (od_code_range_l I hZF).mp h
-  obtainₛ A, hA := ⟪{q, x}⟫
+  obtainₛ q from (od_code_range_l I hZF).mp h
+  letₛ A := ⟪{q, x}⟫
   let φ := od_eval_s kpair_convention_l
-  obtain_dep ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
+  obtain_dep ⟨a, X, hX, _, hAX, hr⟩ := fillₛ ZF.lr_reflect_l via [I, φ.code.closed, A]
   have ht := v_transitive_l I hX
   have hqX := ht A hAX q ((hA q).mpr (Or.inl rfl))
   have hxX := ht A hAX x ((hA x).mpr (Or.inr rfl))

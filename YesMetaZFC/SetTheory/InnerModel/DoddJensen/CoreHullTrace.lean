@@ -67,7 +67,7 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
   refine ⟨G,B,fn0_of_function_l k gn,?_,?_,?_⟩
   · intro i l t s il it ls x xt
     obtain_dep ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
-    obtain_dep ⟨Q,_,lq⟩ := fn.2.2 l (gn.input_mem_of_pairMember ls)
+    chaseₛ [fn] at l as ⟨Q,_,lq⟩
     obtain_dep ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
     obtain ⟨xa,xu⟩ := (atPart iu it xx).mp xt
     exact (atPart lq ls xx).mpr ⟨xa,inc i l U Q il iu lq X xu⟩
@@ -78,11 +78,11 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
       obtain_dep ⟨i,U,iu,xu⟩ := (un X).mp xy
       chaseₛ
     · rintro ⟨i,t,it,xt⟩
-      obtain_dep ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
+      chaseₛ [fn] at i as ⟨U,_,iu⟩
       obtain_dep ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
       exact ((atPart iu it xx).mp xt).1
   intro i t it
-  obtain_dep ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
+  chaseₛ [fn] at i as ⟨U,_,iu⟩
   obtain_dep ⟨T,_,sm,cut⟩ := traces i U iu
   obtain_dep ⟨L,tl⟩ := h.value_l (gn.output_mem_of_pairMember it)
   obtain rfl := eq iu cut ((read i t).mp it).2 tl

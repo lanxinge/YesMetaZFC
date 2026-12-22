@@ -32,7 +32,7 @@ theoremₛ equality_symm {σ : Signature.{u, v, w}}
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] right ≐ₘ left := by
   have hResult := FirstOrder.Derives.eq_subst
-    (body := Formula.equal (.bvar .here) (left.weakenBound sort))
+    (body := Formula.equal bₘ[.here] (left.weakenBound sort))
     hEquality (by
       simpa using equality_refl (T := T) (Γ := Γ) left)
   simpa using hResult
@@ -53,7 +53,7 @@ theoremₛ equality_trans {σ : Signature.{u, v, w}}
     (hMiddleRight : Γ ⊢ₘ[T] middle ≐ₘ right) :
     Γ ⊢ₘ[T] left ≐ₘ right := by
   have hResult := FirstOrder.Derives.eq_subst
-    (body := Formula.equal (left.weakenBound sort) (.bvar .here))
+    (body := Formula.equal (left.weakenBound sort) bₘ[.here])
     hMiddleRight (by simpa using hLeftMiddle)
   simpa using hResult
 
@@ -189,9 +189,9 @@ theoremₛ forall_equality_symm {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {Γ : Context σ free}
     (sort) :
     let left : OpenTerm σ (sort :: sort :: free) sort :=
-      .fvar (.there .here)
+      vₘ[.there .here]
     let right : OpenTerm σ (sort :: sort :: free) sort :=
-      .fvar .here
+      vₘ[.here]
     Γ ⊢ₘ[T]
       (((left ≐ₘ right) ⟶ₘ (right ≐ₘ left)).forallFreeTop sort
         |>.forallFreeTop sort) := by
@@ -203,11 +203,11 @@ theoremₛ forall_equality_trans {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {Γ : Context σ free}
     (sort) :
     let left : OpenTerm σ (sort :: sort :: sort :: free) sort :=
-      .fvar (.there (.there .here))
+      vₘ[.there (.there .here)]
     let middle : OpenTerm σ (sort :: sort :: sort :: free) sort :=
-      .fvar (.there .here)
+      vₘ[.there .here]
     let right : OpenTerm σ (sort :: sort :: sort :: free) sort :=
-      .fvar .here
+      vₘ[.here]
     Γ ⊢ₘ[T]
       (((left ≐ₘ middle) ⟶ₘ
         ((middle ≐ₘ right) ⟶ₘ (left ≐ₘ right))).forallFreeTop sort

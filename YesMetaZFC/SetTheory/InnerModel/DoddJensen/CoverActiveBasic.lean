@@ -46,18 +46,18 @@ private theoremₛ bounded_l (fn : Fn0_d W W F) (gn : Fn0_d t.U t.U G)
   suffices tr : Track F G from ⟨tr.constant_l Z t (fn0_function_l k fn) (fn0_function_l k gn),tr⟩
   apply dj_tracks_l Z t
   intro s p x hit
-  have law := p.delta₂_l Z x hd hc read
+  haveₛ law := p.delta₂_l via [x]
   obtain_dep ⟨i,⟨iv,call⟩,eq⟩ := s.win.realize_l Z (s.win.inter_l Z (s.win.principal_l Z s.coord) hit) law
   obtain_dep ⟨u,_,iu⟩ := p.row_l iv
   obtain_dep ⟨v,_,iv'⟩ := x.row_l iv
-  exact dst _ _ p.inside_l x.inside_l ((eq u v iu iv').mp (src u v (call u v iu iv')))
+  balance [p.inside_l, x.inside_l]
 
 theoremₛ identity_l (src : Ra_id_graph_d W F) (dst : Ra_id_graph_d t.U G) :
     Ra_comm_d t.g F G ∧ Track F G := by
   apply t.bounded_l Z src.1 dst.1 (φ := Formula.extensionalEq .newest (.bound 1)) (.atom ..)
     ((Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩)
     (D := Eq) (fun ρ => Formula.satisfies_extensionalEq_iff_eq Z.1 ρ .newest (.bound 1))
-  · exact fun p x px => (fn0_function_l k src.1).1.2 p p x (src.2 p (src.1.bound_l px).1) px
+  · balance [fn0_function_l, src.1, src.2, src.1.bound_l]
   · rintro p _ pu _ rfl
     exact dst.2 p pu
 
@@ -66,7 +66,7 @@ theoremₛ coordinate_l {left} (src : Ra_coord_graph_d left W F) (dst : Ra_coord
   let φ := dj_axis_m left (.newest : Term 2) (.bound 1)
   have hd : φ.IsDelta0 := .disj (.existsMem _ (.existsMem _ (by cases left <;> exact kpair0_delta_l ..)))
     (.conj (.neg (ri_valid_delta_l ..)) (.atom ..))
-  have hc : φ.FreeClosed := by cases left <;> simp -implicitDefEqProofs [φ,dj_axis_m,Definitional.Formula.FreeClosed]
+  have hc : φ.FreeClosed := by cases left <;> closedₛ [φ, dj_axis_m]
   apply t.bounded_l Z src.1 dst.1 hd hc (D := Dj_axis_d left)
     (fun ρ => dj_axis_sat_l Z.1 left ρ .newest (.bound 1))
   · exact fun p x px => (dj_axis_read_l (t.base_l Z).trans (src.1.bound_l px).1).mp (src.2 p x px)

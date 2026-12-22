@@ -32,12 +32,12 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
       ∀ f, M.mem f H → Ev_mod_le_d I ω q f g := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨Max, maxN, maxs, sup⟩ := ev_fin_sup_family_l I Z hw hN hn μi hs
+  obtain ⟨Max, maxN, maxs, sup⟩ := fillₛ ev_fin_sup_family_l via []
   obtain ⟨g, gn, inc, large⟩ := ev_canjar_step_l I Z hw hN hd μd μi bs maxs
     (fun b hb => ⟨hp.1 b (basis.1 b hb), fun bf => free b bf (basis.1 b hb)⟩) maxN
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  letₛ P := ⟪𝒫(ω)⟫
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push H |>.push g
-  obtainₛ X, hX := ⟪T ∈ P | Ev_comparisons_d(ω, H, g, T)⟫ using I
+  letₛ X := ⟪T ∈ P | Ev_comparisons_d(ω, H, g, T)⟫ using I
   have cmp T : M.mem T X ↔ Ev_comparisons_d I ω H g T := by
     exact (hX T).trans ⟨And.right, fun ⟨f, hf, ht⟩ =>
       ⟨(hP T).mpr (fun i hi => ((ht i).mp hi).1), f, hf, ht⟩⟩
@@ -50,14 +50,14 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
     exact h.1.eq_of_same_members T U (fun i => (ht i).trans (hu i).symm)
   have xs := ZF.ordinal_image_bound_l I h μi.1.1 hs hv (fun T ht =>
     ((cmp T).mp ht).imp fun f ⟨hf, compare⟩ => ⟨hf, (read f T).mpr ⟨hf, compare⟩⟩)
-  obtainₛ S, hS := ⟪Bases ∪ X⟫
-  have ss := ZF.infinite_union_two_l I h hw μi bs xs hS
+  letₛ S := ⟪Bases ∪ X⟫
+  haveₛ ss := ZF.infinite_union_two_l via []
   have sw T (ht : M.mem T S) : M.MemberSubset T ω := ((hS T).mp ht).elim
     (fun hb => hp.1 T (basis.1 T hb)) (fun hx => (hP T).mp ((hX T).mp hx).1)
   have center : Fi_free_centered_d I ω ω S := by
     rintro U ⟨J, js, jf, meet⟩ uf
-    obtainₛ Old, hOld := ⟪z ∈ J | z ∈ Bases⟫
-    obtainₛ New, hNew := ⟪z ∈ J | z ∈ X⟫
+    letₛ Old := ⟪z ∈ J | z ∈ Bases⟫
+    letₛ New := ⟪z ∈ J | z ∈ X⟫
     obtain ⟨T, ht⟩ := fi_meet_l h ω Old
     have tp := fi_filter_finite_meet_l I h hw hp (ZF.finite_subset_l I h jf (fun x hx => ((hOld x).mp hx).1))
       (fun T ht => basis.1 T ((hOld T).mp ht).2) ht
@@ -68,11 +68,11 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
     obtain ⟨_, a, ha, rr⟩ := ZFC.collect_choice_l I Z θ ρ New (fun T ht => by
       obtain ⟨f, fh, hf⟩ := (cmp T).mp ((hNew T).mp ht).2
       exact ⟨f, (rd T f).mpr ⟨fh, hf⟩⟩)
-    obtainₛ L, hL := ⟪ranₛ(a)⟫
+    letₛ L := ⟪ranₛ(a)⟫
     have aL : M.IsSetFunctionFromTo I a New L := ⟨ha.1, ha.2.1, fun T ht =>
       (ha.2.2 T ht).imp fun f hf => ⟨(hL f).mpr ⟨T, hf.2⟩, hf.2⟩⟩
     have lf := ZF.finite_image_l I h hw (ZF.finite_subset_l I h jf (fun x hx => ((hNew x).mp hx).1)) aL
-      (fun f hf => ((hL f).mp hf).imp fun T Tf => ⟨aL.input_mem_of_pairMember Tf, Tf⟩)
+      (fun f hf => ((hL f).mp hf).imp fun T Tf => ⟨by chaseₛ, Tf⟩)
     have lH : M.MemberSubset L H := by
       intro f hf
       obtain ⟨T, Tf⟩ := (hL f).mp hf
@@ -87,9 +87,9 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
       rcases (hS V).mp (js V hv) with vb | vx
       · exact ((ht k).mp (bt k kb)).2 V ((hOld V).mpr ⟨hv, vb⟩)
       · obtain ⟨f, fl, vf⟩ := aL.2.2 V ((hNew V).mpr ⟨hv, vx⟩)
-        obtain ⟨x, _, kx⟩ := ((hN f).mp (hn f (lH f fl))).2.2 k kw
-        obtain ⟨y, yw, ky⟩ := ((hN g).mp gn).2.2 k kw
-        obtain ⟨z, _, kz⟩ := sup.1.2.2 k kw
+        chaseₛ [((hN f).mp (hn f (lH f fl)))] at k as ⟨x, _, kx⟩
+        chaseₛ [((hN g).mp gn)] at k as ⟨y, yw, ky⟩
+        chaseₛ [sup.1] at k as ⟨z, _, kz⟩
         have xz := (sup.2 k z kz).2 f fl x kx
         have zy := big z y kz ky
         exact (((rd V f).mp (rr V f vf)).2 k).mpr ⟨kw, x, y, kx, ky, Or.inl
@@ -105,7 +105,7 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
     obtain ⟨b, hb, bt⟩ := basis.2 T ht
     exact hq.2.2.1 b T (incl b ((hS b).mpr (Or.inl hb))) bt (hp.1 T ht)
   · intro f fh
-    obtain ⟨T, ht, ft⟩ := hv.2.2 f fh
+    chaseₛ [hv] at f as ⟨T, ht, ft⟩
     exact ⟨T, incl T ((hS T).mpr (Or.inr ht)), ((read f T).mp ft).2⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

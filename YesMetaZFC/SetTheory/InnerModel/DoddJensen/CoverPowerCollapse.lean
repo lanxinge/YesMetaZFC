@@ -49,7 +49,7 @@ theoremₛ dj_power_collapse_l {t H v}
     obtain ⟨sb, yy⟩ := iso.function.bound_l sy
     exact (iso.member r rb s sb x xy y yy rx sy).trans
       ⟨fun h => (dst.2 x y).mpr ⟨xy, yy, h⟩, fun h => ((dst.2 x y).mp h).2.2⟩
-  obtain_dep ⟨j, map, comp⟩ := smap_comp_l I Z elem collapse
+  obtain_dep ⟨j, map, comp⟩ := fillₛ smap_comp_l via [Z]
   refine ⟨Y, j, iso.transitive, ⟨a, R, d, S, src, dst, map⟩, a, R, q, G, u, B, T, F, src, ul, iso, ?_⟩
   intro x z
   refine (comp x z).trans (and_congr_right fun xh => ?_)

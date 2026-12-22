@@ -33,7 +33,7 @@ theoremₛ Im_d.skolem_l {N : Structure.{v}} {e : N.Domain → M.Domain} (W : N.
   obtain rfl := im.inj uy
   obtain_dep ⟨H,hull⟩ := ra_sw_hull_order_l W wo od inner
     (show N.MemberSubset t U from fun x h => im.mem_l.mp (sub _ (im.mem_l.mpr h)))
-  exact ⟨H,hull.transitive_image_l W Z e im.inj im.full wo hw od inner⟩
+  exact ⟨H,(fillₛ hull.transitive_image_l via [im.inj, im.full])⟩
 
 local_alias "D" => dj_core_model_l Z ω
 local_alias "l" => ZF.modelsKP (dj_core_zf_l Z hw)
@@ -69,8 +69,7 @@ theoremₛ Dj_envelope_d.insert_l {x} (inf : M.IsInfiniteCardinal I ω μ)
   exact fun t ht => ((add t).mp ht).elim (h.sub t) (fun e => e.symm ▸ xy)
 
 /-- 覆盖 j[u] 后只添单个端点 g(u)，无需在壳中放入 g(u) 的所有成员。 -/
-theoremₛ Dj_hit_d.boundary_l (inf : M.IsInfiniteCardinal I ω μ)
-    (cy : Dj_core_d k ω Y) (sub : M.MemberSubset u η) (us : M.SuccessorOf s u)
+theoremₛ Dj_hit_d.boundary_l (inf cy) (sub : M.MemberSubset u η) (us : M.SuccessorOf s u)
     (sx : M.MemberSubset s X) (fn : M.IsSetFunctionFromTo I g X Y)
     (agree : ∀ i, M.mem i η → ∀ y, Rd_entry_d i y j ↔ Rd_entry_d i y g)
     (hit : Dj_hit_d k ω μ j u) :
@@ -85,9 +84,9 @@ theoremₛ Dj_hit_d.boundary_l (inf : M.IsInfiniteCardinal I ω μ)
   refine ⟨T,ct,fun x xs => ?_⟩
   rcases (us x).mp xs with xu | eq
   · obtain_dep ⟨y,hy,xy⟩ := fn.2.2 x (sx _ xs)
-    exact ⟨y,add _ ((cut y).mpr ⟨cover x xu y ((agree x (sub x xu) y).mpr xy),hy⟩),xy⟩
+    balance via []
   · obtain rfl := Z.1.eq_of_same_members x u eq
-    exact ⟨v,vt,uv⟩
+    balance via []
 
 end
 
@@ -105,12 +104,12 @@ theoremₛ Dj_envelope_d.hull_l {β Q} (hw : M.IsOmega ω) (inf : M.IsInfiniteCa
     (r := ⟨R,cr⟩) (y := ⟨Y,cy⟩) (t := ⟨T,sm.core⟩) sm.sub oβ ord
   have gen : Ra_sw_hull_d k ω R Y Q T B.val := out
   obtain_dep ⟨_,_,_,_,fn,_,_,_,_,_,_,closed⟩ := gen.chain_l Z hw oβ ord
-  exact ⟨B.val,⟨B.property,ZFC.fc_hull_bound_l I C hw inf fn inf.2 sm.size closed,gen.2.1.1⟩,gen⟩
+  exact ⟨B.val,⟨B.property,(fillₛ ZFC.fc_hull_bound_l via [inf.2, sm.size]),gen.2.1.1⟩,gen⟩
 
 /-- 式 (6.1)。源模型由 u+1 与 p 生成，则覆盖 j[u] 的代价也足以覆盖 j[η]。 -/
-theoremₛ Dj_hit_d.generated_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
+theoremₛ Dj_hit_d.generated_l (hw inf)
     (oe : M.IsOrdinal η) (ue : M.mem u η) (us : M.SuccessorOf s u)
-    (cr : Dj_core_d k ω R) (oa : M.IsOrdinal a) (lx : Ja_value_d R a X)
+    (cr) (oa : M.IsOrdinal a) (lx : Ja_value_d R a X)
     (gen : Ra_generated_d k ω R X s p) (ly : Ra_level_d R Y) (emb : Spred_s1_emb_d I X R Y R g)
     (agree : ∀ i, M.mem i η → ∀ y, Rd_entry_d i y j ↔ Rd_entry_d i y g)
     (hit : Dj_hit_d k ω μ j u) : Dj_hit_d k ω μ j η := by
@@ -127,7 +126,7 @@ theoremₛ Dj_hit_d.generated_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal 
   obtain_dep ⟨q,qy,pq⟩ := f.inject.1.2.2 p (src p ((seed p).mpr (.inr rfl)))
   obtain_dep ⟨T,sm,add,qt⟩ := small.insert_l Z hw inf cy qy
   obtain_dep ⟨β,Q,oβ,ord'⟩ := ja_order_rep_l Z ob lev
-  obtain_dep ⟨H,ch,gen'⟩ := sm.hull_l C hw inf cr cy oβ ord'
+  obtain_dep ⟨H,ch,gen'⟩ := fillₛ sm.hull_l via []
   refine ⟨H,ch.core,ch.size,?_⟩
   -- H 的原像对规范选择闭合，且包含源种子，因而等于 X。
   obtainₛ W,sep := ⟪x ∈ X | ∃ y ∈ H, rd_entry0_sat_l(x,y,g)⟫
@@ -140,11 +139,11 @@ theoremₛ Dj_hit_d.generated_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal 
     apply (pre x).mpr
     rcases (seed x).mp xv with xs | rfl
     · obtain_dep ⟨y,yd,xy⟩ := cover x xs
-      exact ⟨y,gen'.1 y (add y yd),xy⟩
-    · exact ⟨q,gen'.1 q qt,pq⟩
+      balance [gen'.1]
+    · balance [gen'.1]
   intro i ie y iy
   have ig := (agree i ie y).mp iy
   obtain_dep ⟨z,zh,iz⟩ := (pre i).mp (hull.2.2 W vw cl i (f.inject.1.input_mem_of_pairMember ig))
-  exact f.inject.1.1.2 i z y iz ig ▸ zh
+  balance [f.inject.1.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel

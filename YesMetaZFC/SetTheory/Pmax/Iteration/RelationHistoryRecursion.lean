@@ -32,7 +32,7 @@ theoremₛ il_lift_prefix_l (fixed : It_diagram_d I ω γ T Q G) (inside : M.Mem
     (seq) :
     Il_input_prefix_d Z ω T Q G α H := by
   obtain_dep ⟨U,order,sub,ord⟩ := il_order_prefix_l Z fixed.order seq.1.1 inside
-  obtain_dep ⟨A,B,small,_,_,mdl,maps⟩ := il_diagram_prefix_l Z fixed inside order sub ord
+  obtain_dep ⟨A,B,small,_,_,mdl,maps⟩ := fillₛ il_diagram_prefix_l via []
   refine_pack ⟨U,A,B,small,⟨seq.1.2.1,seq.1.2.2,?_,?_⟩,fun i j => (ord i j).trans and_comm,mdl,maps⟩
   · intro i r ir
     obtain_dep ⟨P,rest,v,⟨code,len,⟨sm,lg,pair⟩,cmp,rows,arrows⟩,_,_,_,_⟩ := il_lift_read_l Z seq ir
@@ -241,7 +241,7 @@ theoremₛ il_history_lift_l
       exact_pack ⟨F,n,X,W,q,ζ,J',f',L,b,C,U,l,iF,xn,mx,zq,kq,jq,xf,trace,ib,xl,archive⟩
     · have pre := il_lift_prefix_l Z fixed (fixed.order.ordinal.transitive i hi) seq
       obtain_dep ⟨H',r,v,code,len,pre',entries,d',Y,W,row,model,cover⟩ :=
-        il_input_append_limit_l Z hw fixed linear limits hi lim pre
+        (fillₛ il_input_append_limit_l via [pre])
       have inc := il_table_subset_l Z seq.1.2.1.1 (fun i a h => (entries i a).mpr (.inl h))
       exact ⟨r,il_lift_write_l Z hi seq.1 pre' len code ((entries i r).mpr (.inr ⟨rfl,rfl⟩)) inc
         (fun e => lim.2.1.elim fun x hx => (hz x (e ▸ hx)).elim)

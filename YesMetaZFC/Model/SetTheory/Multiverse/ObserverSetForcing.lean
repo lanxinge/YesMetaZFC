@@ -49,8 +49,7 @@ set_predicate Mv_ill_omega_formula_d / mv_ill_omega_m (ω X R) in H using I, E :
 theoremₛ mv_omega_at_read_l (M) (w : M.native_l.Domain) :
     Mv_omega_at_d I M.carrier M.rel w.val ↔ M.native_l.IsOmega w := by
   let ρ : Env M.native_l 1 := ⟨sp_cons w Fin.elim0,fun _ => w⟩
-  have h : (fun i => (ρ.bound i).val) = sp_cons w.val Fin.elim0 :=
-    funext (Fin.cases rfl (fun i => i.elim0))
+  have h : (fun i => (ρ.bound i).val) = sp_cons w.val Fin.elim0 := by rowₛ
   refine Iff.trans ?_ (Formula.satisfies_isOmega_iff ρ .newest)
   change Rr_denote_d I M.carrier M.rel (Formula.isOmega .newest) (sp_cons w.val Fin.elim0) ↔ _
   rw [← h]
@@ -114,7 +113,7 @@ theoremₛ mv_local_obs_read_l (N Z)
        else N.native_l.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) A w) := by
   let ρ : Env N.native_l 4 := ⟨sp_cons R (sp_cons A (sp_cons c (sp_cons w Fin.elim0))),fun _ => w⟩
   have h : (fun i => (ρ.bound i).val) = sp_cons R.val (sp_cons A.val (sp_cons c.val (sp_cons w.val Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+    by rowₛ
   refine Iff.trans ?_ (mv_local_obs_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1 b ρ (.bound 3) (.bound 2) (.bound 1) .newest)
   rw [← h]
   balance [mv_rel_read_l, mv_local_obs_m_freeClosed, Eq.refl]
@@ -172,8 +171,7 @@ theoremₛ mv_set_order_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (D
     Mv_set_order_d I M.carrier M.rel D.val R.val z.val ↔
       Cond_order_d M.native_l D R z ∧ ∃ p, M.native_l.mem p D ∧ p ≠ z := by
   let v : Fin 3 → M.native_l.Domain := sp_cons z (sp_cons R (sp_cons D Fin.elim0))
-  have row : (fun i => (v i).val) = sp_cons z.val (sp_cons R.val (sp_cons D.val Fin.elim0)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+  have row : (fun i => (v i).val) = sp_cons z.val (sp_cons R.val (sp_cons D.val Fin.elim0)) := by rowₛ
   have o := (mv_rel_formula_read_l I M
     ⟨cond_order_m (.bound 2) (.bound 1) .newest,cond_order_m_freeClosed _ _ _ rfl rfl rfl⟩ z v).trans
     (cond_order_sat_l e ⟨v,fun _ => z⟩ (.bound 2) (.bound 1) .newest)
@@ -187,8 +185,7 @@ set_predicate Mv_set_name_d / mv_set_name_m (X T D s) in H using I :=
 theoremₛ mv_set_name_read_l (M e) (D s : M.native_l.Domain) :
     Mv_set_name_d I M.carrier M.rel D.val s.val ↔ Name_d M.native_l D s := by
   let v : Fin 2 → M.native_l.Domain := sp_cons s (sp_cons D Fin.elim0)
-  have row : (fun i => (v i).val) = sp_cons s.val (sp_cons D.val Fin.elim0) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
+  have row : (fun i => (v i).val) = sp_cons s.val (sp_cons D.val Fin.elim0) := by rowₛ
   have h := (mv_rel_formula_read_l I M ⟨name_m (.bound 1) .newest,name_m_freeClosed _ _ rfl rfl⟩ s v).trans
     (name_sat_l _ e ⟨v,fun _ => s⟩ (.bound 1) .newest)
   rw [row] at h
@@ -221,8 +218,8 @@ theoremₛ mv_set_atom_read_l (M e) (b : Bool)
     rw [row] at h
     refine h.trans ?_
     cases b
-    · exact eq_force_sat_l _ e ⟨v,fun _ => t⟩ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    · exact mem_force_sat_l _ e ⟨v,fun _ => t⟩ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    · balance [eq_force_sat_l]
+    · balance [mem_force_sat_l]
   exact ⟨fun ⟨p,hp,h,a⟩ => ⟨⟨p,hp⟩,h,(atom ⟨p,hp⟩).mp a⟩,
     fun ⟨p,h,a⟩ => ⟨p.val,p.property,h,(atom p).mpr a⟩⟩
 
@@ -260,8 +257,8 @@ theoremₛ mv_set_generic_read_l (M e D R z G) :
       exact ⟨⟨q,hq⟩,g,e⟩
   · rintro ⟨g,s⟩
     refine ⟨fun p h => ⟨s p h,(g.proper ⟨p,s p h⟩ h).1,(ne _).mpr (g.proper ⟨p,s p h⟩ h).2⟩,?_,?_,?_,?_⟩
-    · obtain_dep ⟨p,hp⟩ := g.inhabited
-      exact ⟨p.val,p.property,hp⟩
+    · obtainₛ p from g.inhabited
+      balance via []
     · exact fun p hp q hq h d pq => g.upward ⟨p,hp⟩ ⟨q,hq⟩ h d ((entry ⟨p,hp⟩ ⟨q,hq⟩).mp pq)
     · intro p hp q hq a b
       obtain_dep ⟨r,h,rp,rq⟩ := g.directed ⟨p,hp⟩ ⟨q,hq⟩ a b
@@ -307,7 +304,7 @@ theoremₛ mv_set_ext_read_l (M N : Mv_code_m I) (e D R z G) :
       obtain_dep ⟨x,p⟩ := q.total (⟨⟨s,hs⟩,(name ⟨s,hs⟩).mp hn⟩ : A)
       exact ⟨x.val,x.property,p⟩
     · intro x hx
-      obtain_dep ⟨s,hs⟩ := q.onto ⟨x,hx⟩
+      obtainₛ s from q.onto ⟨x,hx⟩
       exact ⟨s.val.val,s.val.property,(name _).mpr s.property,hs⟩
     · intro s hs t ht ns nt x hx y hy sx ty
       let a : A := ⟨⟨s,hs⟩,(name ⟨s,hs⟩).mp ns⟩

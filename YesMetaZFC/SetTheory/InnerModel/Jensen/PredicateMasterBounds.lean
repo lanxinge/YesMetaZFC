@@ -42,7 +42,7 @@ theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n 
   let c : Formula 1 20 := pr_nv_eval_m (fun j => .bound ⟨j.val,by omega⟩) (.bound 12) (.bound 19) (.bound 18)
   let a₀ : Formula 1 20 := .conj (pr_base_m q) c
   let arg : Fin 5 → Term 20 := Fin.cases (.bound 17) slots
-  have ar j : (arg j).freeSupport = [] := Fin.cases rfl (fun _ => rfl) j
+  have ar j : (arg j).freeSupport = [] := by revert j; rowₛ
   have dq : q.IsDelta0 := rt_tuple0_delta_l ..
   have da : Pr_delta_d a₀ := .conj (.pure dq) (pr_nv_eval_delta_l ..)
   have ca : a₀.FreeClosed := ⟨pr_base_closed_l _ (rt_tuple0_closed_l _ _ (fun _ => rfl) rfl),
@@ -113,7 +113,7 @@ theoremₛ Ra_mc_d.bounded_section_l (Z) {ω A α e Y R ρ u Q ξ D}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨a,l,F,r,n,s,v,i,ha,nw,fs,vY,iw,cut⟩ := hD
-  have sY := rd_finite_seq_mem_l Z hw (ja_value_closed_l (ZF.models_kpi_l Z) oa hY).1 vY nw fs
+  haveₛ sY := rd_finite_seq_mem_l via [(ja_value_closed_l (ZF.models_kpi_l Z) oa hY).1]
   obtain_dep ⟨b,m,G,l,i,n,S,hb,iw,nw,fS,read⟩ := gen.recode_l Z hw oa hY hs lim low uY vY ha iw sY
   obtain_dep ⟨z,num⟩ := sc_num_exists_l I Z hw hb.1
   have zw := sc_num_natural_l I Z hw num
@@ -136,7 +136,7 @@ theoremₛ Ra_mc_d.bounded_trace_l (Z) {ω A α e Y R ρ u Q B ξ D}
     code.bounded_section_l Z hw oa hY hs lim low uY gen (lim.1.transitive ξ lt) hD
   have jB := base j (ra_limit_omega_l Z hw lim j jw)
   have ξB := base ξ lt
-  have sB := rd_finite_seq_mem_l Z hw cl ξB nw (fn.mono_target_l I base)
+  haveₛ sB := rd_finite_seq_mem_l via [fn.mono_target_l I base]
   have tB := cl .opair j s j jB sB jB t (rd_opair_value_l Z.1 kt)
   obtain_dep ⟨T,tT,single⟩ := cl.exists_l k .pair tB tB tB
   have tag y : M.mem y T ↔ y = t := (single y).trans ⟨fun h => h.elim id id,Or.inl⟩

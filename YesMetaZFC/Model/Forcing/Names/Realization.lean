@@ -147,8 +147,8 @@ theoremₛ name_adjoin_l (hP hU) {B S t} (hS : Supp_d M B S)
   refine ⟨W, (hW t).mpr (Or.inr rfl), fun s hs p hp => ?_⟩
   rcases (hW s).mp hs with hs | rfl
   · obtain_dep ⟨v, b, h, hv, hb⟩ := hS s hs p hp
-    exact ⟨v, b, h, (hW v).mpr (Or.inl hv), hb⟩
-  · chaseₛ
+    balance via []
+  · balance via []
 
 theoremₛ name_subset_l (hP hU) {B s t} (ht : Name_d M B t)
     (h : ∀ p, M.mem p s → M.mem p t) : Name_d M B s := by
@@ -170,10 +170,10 @@ theoremₛ name_support_l (hP hU) {B s t}
     obtain_dep ⟨V, hv, hz⟩ := (hW z).mp hz
     rcases (hF V).mp hv with rfl | rfl
     · obtain_dep ⟨a, d, h, ha, hd⟩ := hS z hz p hp
-      exact ⟨a, d, h, hw V (Or.inl rfl) ha, hd⟩
+      balance via []
     · obtain_dep ⟨a, d, h, ha, hd⟩ := hT z hz p hp
-      exact ⟨a, d, h, hw V (Or.inr rfl) ha, hd⟩
-  exact ⟨W, hw S (Or.inl rfl) hsS, hw T (Or.inr rfl) htT, hC⟩
+      balance via []
+  balance via []
 
 /-- 两个带权子名称直接组成模型内名称；有限构造不消费分离或收集。 -/
 theoremₛ name_pair_l (hE : Extensional M) (hP hU) {B s t b c}
@@ -185,8 +185,8 @@ theoremₛ name_pair_l (hE : Extensional M) (hP hU) {B s t b c}
   obtain_dep ⟨q, hq⟩ := hP v w
   refine ⟨q, name_adjoin_l M hP hU hC (fun p hp => ?_), fun p => (hq p).trans ?_⟩
   · rcases (hq p).mp hp with rfl | rfl
-    · exact ⟨s, b, hv, hsW, hb⟩
-    · exact ⟨t, c, hw', htW, hc⟩
+    · balance via []
+    · balance via []
   · exact or_congr ⟨fun h => h ▸ hv, fun h => kpair_unique_l M hE h hv⟩
       ⟨fun h => h ▸ hw', fun h => kpair_unique_l M hE h hw'⟩
 
@@ -229,12 +229,12 @@ variable (M : SetTheory.Structure.{u})
 noncomputable def Setlike_d : Prop := ∀ x : M.Domain, ∃ (I : Type v) (f : I → M.Domain),
   ∀ z, M.mem z x ↔ ∃ i, z = f i
 
-noncomputable def node_l {I J : Type v} (t : M.Domain) (s : I → M.Domain) : Option (I × J) → M.Domain
+noncomputable defₛ node_l {I J : Type v} (t : M.Domain) (s : I → M.Domain) : Option (I × J) → M.Domain
   | none => t
   | some a => s a.1
 
-noncomputable def decode_graph_l (hM : _root_.WellFounded M.mem) {I J : Type v}
-    (t : M.Domain) (s : I → M.Domain) (b : J → M.Domain) : BV_graph.{v, u} M.Domain where
+noncomputable defₛ decode_graph_l (hM : _root_.WellFounded M.mem) {I J : Type v}
+    (t s) (b : J → M.Domain) : BV_graph.{v, u} M.Domain where
   Domain := Option (I × J)
   nonempty := ⟨none⟩
   root := none
@@ -251,13 +251,13 @@ noncomputable def decode_graph_l (hM : _root_.WellFounded M.mem) {I J : Type v}
       | some c => exact ih _ (entry_descent_l M hc)⟩
 
 /-- 逐节点保留并覆盖全部内部带权成员；重复呈现同一子名称是允许的。 -/
-noncomputable def Rep_d (B t : M.Domain) (G : BV_graph.{v, u} M.Domain) : Prop :=
+noncomputable defₛ Rep_d (B t : M.Domain) (G : BV_graph.{v, u} M.Domain) : Prop :=
   Name_d M B t ∧ ∃ c : G.Domain → M.Domain, c G.root = t ∧
     (∀ a d, G.mem a d → Entry_d M (c a) (G.val a d) (c d)) ∧
     (∀ d s b, Entry_d M s b (c d) → ∃ a, G.mem a d ∧ c a = s ∧ G.val a d = b)
 
-theoremₛ decode_rep_l (hM : _root_.WellFounded M.mem) {I J : Type v}
-    {B S t : M.Domain} (s : I → M.Domain) (b : J → M.Domain)
+theoremₛ decode_rep_l (hM) {I J : Type v}
+    {B S t : M.Domain} (s b)
     (hs : ∀ z, M.mem z S ↔ ∃ i, z = s i) (hb : ∀ z, M.mem z B ↔ ∃ j, z = b j)
     (ht : M.mem t S) (hS : Supp_d M B S) : Rep_d M B t (decode_graph_l M hM t s b) := by
   have hn (a : Option (I × J)) : M.mem (node_l M t s a) S := by
@@ -311,7 +311,7 @@ theoremₛ rep_val_eq_l (U : M.Domain → Prop) {B t : M.Domain}
     obtain_dep ⟨a', ha', hd', hv⟩ := hb a _ _ he
     exact ⟨a', ⟨ha', hv.symm ▸ hu⟩, hd'⟩
 
-noncomputable def Val_d (B : M.Domain) (U : M.Domain → Prop) (t : M.Domain) (x : SG_set.{v}) : Prop :=
+noncomputable defₛ Val_d (B U t) (x : SG_set.{v}) : Prop :=
   ∃ G : BV_graph.{v, u} M.Domain, Rep_d M B t G ∧ val_l U G = x
 
 theoremₛ val_exists_unique_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
@@ -340,7 +340,7 @@ theoremₛ val_mem_l {B t : M.Domain} {U : M.Domain → Prop} {x y : SG_set.{v}}
       ⟨⟨a, ha⟩, hv.symm ▸ hu, rep_val_eq_l M U hH hg⟩
 
 /-- 内部名称的全部小图呈现接入现有相对名称域；非空性只要求存在一个内部名称。 -/
-noncomputable def name_domain_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
+noncomputable defₛ name_domain_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
     (B : M.Domain) (hN : ∃ t, Name_d M B t) : Name_domain_l.{v, u} M.Domain where
   mem G := ∃ t, Rep_d M B t G
   inhabited := by
@@ -352,7 +352,7 @@ noncomputable def name_domain_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.
     obtain_dep ⟨s, _, hs⟩ := rep_child_l M ht a
     exact ⟨s, hs⟩
 
-theoremₛ ext_iff_l (hM hL B) (hN : ∃ t, Name_d M B t) (U) (x : SG_set.{v}) :
+theoremₛ ext_iff_l (hM hL B hN U x) :
     Ext_l (name_domain_l M hM hL B hN) U x ↔ ∃ t, Val_d M B U t x :=
   ⟨fun ⟨G, ⟨t, hG⟩, e⟩ => ⟨t, G, hG, e⟩,
     fun ⟨t, G, hG, e⟩ => ⟨G, ⟨t, hG⟩, e⟩⟩
@@ -372,10 +372,10 @@ universe u
 noncomputable def sg_kpair_l : kpair_convention_l.Interpretation sg_structure.{u} :=
   kpair_interpretation_l sg_structure sg_extensional SG_set.pair
 
-noncomputable def pair_graph_l (G H : WF_graph.{u}) : WF_graph.{u} :=
+noncomputable defₛ pair_graph_l (G H : WF_graph.{u}) : WF_graph.{u} :=
   WF_graph.root_sum (fun i : PUnit.{u+1} ⊕ PUnit.{u+1} => i.elim (fun _ => G) (fun _ => H))
 
-theoremₛ pair_graph_spec_l (G H : WF_graph.{u}) :
+theoremₛ pair_graph_spec_l (G H) :
     Pair_d sg_structure (SG_set.mk (pair_graph_l G H)) (SG_set.mk G) (SG_set.mk H) := by
   intro z
   refine (SG_set.mem_sum _ z).trans ?_
@@ -386,7 +386,7 @@ theoremₛ pair_graph_spec_l (G H : WF_graph.{u}) :
     | inr _ => exact Or.inr h
   · exact fun h => h.elim (fun h => ⟨.inl PUnit.unit, h⟩) (fun h => ⟨.inr PUnit.unit, h⟩)
 
-noncomputable def kpair_graph_l (G H : WF_graph.{u}) : WF_graph.{u} :=
+noncomputable defₛ kpair_graph_l (G H) : WF_graph.{u} :=
   pair_graph_l (pair_graph_l G G) (pair_graph_l G H)
 
 theoremₛ kpair_graph_spec_l (G H) :
@@ -397,20 +397,20 @@ theoremₛ kpair_graph_spec_l (G H) :
 
 variable {B : Type u}
 
-noncomputable def encode_graph_l (c : B → WF_graph.{u}) (G : BV_graph.{u, u} B) : G.Domain → WF_graph.{u} :=
+noncomputable defₛ encode_graph_l (c : B → WF_graph.{u}) (G : BV_graph.{u, u} B) : G.Domain → WF_graph.{u} :=
   G.wf.fix fun a ih => WF_graph.root_sum
     (fun i : G.Child a => kpair_graph_l (ih i i.2) (c (G.val i a)))
 
-noncomputable def encode_set_l (c : B → WF_graph.{u}) (G : BV_graph.{u, u} B) (a : G.Domain) : SG_set.{u} :=
+noncomputable defₛ encode_set_l (c) (G : BV_graph.{u, u} B) (a : G.Domain) : SG_set.{u} :=
   SG_set.mk (encode_graph_l c G a)
 
-noncomputable def condition_set_l (c : B → WF_graph.{u}) : SG_set.{u} := SG_set.mk (WF_graph.root_sum c)
+noncomputable defₛ condition_set_l (c) : SG_set.{u} := SG_set.mk (WF_graph.root_sum c)
 
-noncomputable def coded_graph_l (c : B → WF_graph.{u}) (G : BV_graph.{u, u} B) : BV_graph.{u, u+1} SG_set.{u} where
+noncomputable defₛ coded_graph_l (c) (G : BV_graph.{u, u} B) : BV_graph.{u, u+1} SG_set.{u} where
   toWF_graph := G.toWF_graph
   val a b := SG_set.mk (c (G.val a b))
 
-theoremₛ encode_graph_eq_l (c : B → WF_graph.{u}) (G : BV_graph.{u, u} B) (a : G.Domain) :
+theoremₛ encode_graph_eq_l (c G a) :
     encode_graph_l c G a = WF_graph.root_sum
       (fun i : G.Child a => kpair_graph_l (encode_graph_l c G i) (c (G.val i a))) := by
   rw [encode_graph_l, WellFounded.fix_eq]
@@ -446,7 +446,7 @@ theoremₛ encode_rep_l (c G a) :
     exact ⟨P, hP, (encode_mem_l c G y P).mpr ⟨⟨x, hxy⟩, hP⟩⟩
   · rintro y s b ⟨p, hp, hpy⟩
     obtain_dep ⟨i, hi⟩ := (encode_mem_l c G y p).mp hpy
-    obtain_dep ⟨hs, hb⟩ := kpair_injective_l sg_structure hi hp
+    obtain_dep ⟨hs, hb⟩ := fillₛ kpair_injective_l .. hi hp
     exact ⟨i.1, i.2, hs, hb⟩
 
 /-- 标签按给定模型对象编码时，内部解释与原名称求值完全一致。 -/
@@ -456,11 +456,11 @@ theoremₛ encode_val_l (c G) (U : SG_set.{u} → Prop) :
   ⟨coded_graph_l c G, encode_rep_l c G G.root, rfl⟩
 
 /-- 外部条件谓词沿实际编码送到模型对象，不要求该谓词本身是地模型的集合。 -/
-noncomputable def code_pred_l (c : B → WF_graph.{u}) (U : B → Prop) (z : SG_set.{u}) : Prop :=
+noncomputable defₛ code_pred_l (c) (U : B → Prop) (z : SG_set.{u}) : Prop :=
   ∃ b, z = SG_set.mk (c b) ∧ U b
 
 theoremₛ code_pred_iff_l (c)
-    (hc : Function.Injective (fun b => SG_set.mk (c b))) (U : B → Prop) (b : B) :
+    (hc : Function.Injective (fun b => SG_set.mk (c b))) (U) (b : B) :
     code_pred_l c U (SG_set.mk (c b)) ↔ U b :=
   ⟨fun ⟨_, h, hd⟩ => hc h ▸ hd, fun hb => ⟨b, rfl, hb⟩⟩
 
@@ -488,6 +488,6 @@ noncomputable def sg_name_domain_l (B : SG_set.{u}) : Name_domain_l.{u, u+1} SG_
 
 theoremₛ sg_decode_l {B t : SG_set.{u}} (h : Name_d sg_structure B t) :
     ∃ G : BV_graph.{u, u+1} SG_set.{u}, Rep_d sg_structure B t G :=
-  decode_exists_l sg_structure SG_set.mem_wf sg_setlike_l h
+  fillₛ decode_exists_l .. SG_set.mem_wf sg_setlike_l h
 
 end YesMetaZFC.Model.Forcing.Internal

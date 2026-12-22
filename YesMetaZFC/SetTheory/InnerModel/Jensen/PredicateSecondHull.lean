@@ -65,7 +65,7 @@ theoremₛ Rth_positive_d.hull_l (hw : M.IsOmega ω)
       (ja_value_trans_l K ln a an') _ ((mc z).mpr row)
   obtain_dep ⟨F,cf,vals⟩ := proj.low_values_l Z hw oa lx hs cx lb ly ht yx power sx
   obtain_dep ⟨G,W,cg,record,cw,read,back⟩ :=
-    tab.named_l Z hw oa lx hs cx proj lb ly ht yx power sx gen st base ax px
+    (fillₛ tab.named_l via [])
   obtain_dep ⟨E,ey,ce,tag₀,tag₁,tag₂⟩ := ra_three_predicates_l Z lb.1 ly cf cg cw
   obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨a,uy _ au⟩ ey
   obtain_dep ⟨w,wy',name⟩ := gen.names_l Z hw oa lx hs cx cy wy sy yx sx px
@@ -85,16 +85,16 @@ theoremₛ Rth_positive_d.hull_l (hw : M.IsOmega ω)
     obtain_dep ⟨Q,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := d) (p := q) hw
     have ws := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lim.1
       (ra_limit_omega_l Z hw lim) proj.1.transitive ns
-    have qX := proj.all_tables_l Z hw oa lx hs ws ds qx mc
+    haveₛ qX := proj.all_tables_l via []
     exact ⟨Q,qX,base.read_l.mpr ⟨st _ ds,qx,qX,mc⟩⟩
   obtain_dep ⟨γ,L,og,ord⟩ := ja_order_rep_l Z oa lx
   refine .inr ⟨H,N,b,nu,ja_value_trans_l K ln,on',an',tn,fun _ h => vh _ (nv _ h),bn,?_,
-    hull.sub_l,hull.rud_l Z hw oa lx hs cx cv ωv vx sx,(hull p).mpr ⟨px,w,wv,name⟩,
-    ⟨γ,L,og,ord,hull.skolem_l Z hw oa lx hs og ord cv ωv vx sx⟩,?_,?_⟩
+    hull.sub_l,(fillₛ hull.rud_l via []),(hull p).mpr ⟨px,w,wv,name⟩,
+    ⟨γ,L,og,ord,(fillₛ hull.skolem_l via [])⟩,?_,?_⟩
   · intro y yn yh
     exact bound y yn ((low y (uy _ ((hu _).mp yn).1)).mp yh)
   · intro d ds dh q qh
-    exact hull.records_l Z hw oa lx lb ly ht yx power base low proj.1 all record seek₁ vy ds dh qh
+    balance [hull.records_l, proj.1]
   · intro z zt
     exact hull.success_l Z cy vy vh dst ty wit seek₂ read back (nv _ (tn _ zt)) zt
 

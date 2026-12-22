@@ -41,14 +41,13 @@ theoremₛ Tg_context_d.save_round_native_l {w N R η C}
   have fs := context.finite_l nx native.1
   have rankC := (rr_rank_native_l I nx hK η₀ C₀).mp ((rr_rank_truth_l I).mpr context.rank)
   have limitC : N₀.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp context.limit)
-  have regular := (tg_round_control_l hK rankC limitC fs nc ρ valid).2
+  have regular := (fillₛ tg_round_control_l via [rankC, valid]).2
   have data := ((tg_round0_sat_l ρ).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain_dep ⟨above, _, _, _, _, _, language, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
-  let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)
-    (Fin.cases (.bound 50) (Fin.cases (.bound 51) (Fin.cases (.bound 52) (fun _ => .bound 53))))))
+  let s : Fin 7 → Term 54 := [.bound 47, .bound 48, .bound 49, .bound 50, .bound 51, .bound 52, .bound 53].get
   obtain_dep ⟨L, W, _, hWC, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', image⟩ := tg_image_absolute_l ground omega rankC fs nc ρ
     (.bound 16) (.bound 21) (.bound 18) (.bound 23) (.bound 24) (.bound 31) (.bound 32) (.bound 34)
     (.bound 15) (.bound 12) (.bound 11) (.bound 36) (.bound 38) (.bound 2) (.bound 1) (.bound 0)
@@ -83,13 +82,11 @@ theoremₛ Tg_context_d.save_round_native_l {w N R η C}
       (fun z => same z.val z.property))
   have rank := (rr_rank_truth_l I).mp ((rr_rank_native_l I nx hK L W).mpr rankW)
   have limit : Rr_truth_d I N R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => L.val) :=
-    (rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    (rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => L)).mpr ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limitL)
   obtain_dep ⟨r, saved, code⟩ := context.save_l I hZF.1 ext limit rank hWC nc ρ valid hw ⟨hτW, hU, hQW, hanswer⟩
   have slots : (fun i => ((s i).eval ρ).val) = (fun i => (ρ.bound ([47,48,49,50,51,52,53].get i)).val) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))) i
+    rowₛ
   exact_pack ⟨L, W, r, saved, code, high, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', slots ▸ image⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

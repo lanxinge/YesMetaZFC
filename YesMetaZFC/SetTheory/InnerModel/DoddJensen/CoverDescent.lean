@@ -30,7 +30,7 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_descent_d.least_l (oa : M.IsOrdinal α) (desc : Dj_descent_d k ω κ U α) :
     ∃ b, M.IsOrdinal b ∧ Dj_descent_d k ω κ U b ∧ ∀ i, M.mem i b → ¬ Dj_descent_d k ω κ U i := by
-  let ρ : Env M 3 := ⟨Fin.cases ω (Fin.cases κ (fun _ => U)), fun _ => ω⟩
+  let ρ := envₛ[ω, κ, U]
   let φ : UnarySchema 3 := ⟨closedₛ dj_descent_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
   have read b : φ.denote ρ b ↔ Dj_descent_d k ω κ U b := readₛ dj_descent_sat_l k ..
   obtain_dep ⟨b, ob, ib, min⟩ := ZF.ordinal_min_l Z φ ρ oa ((read _).mpr desc)

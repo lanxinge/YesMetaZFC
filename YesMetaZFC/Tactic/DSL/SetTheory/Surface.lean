@@ -14,9 +14,14 @@ namespace SetTheory
 namespace Surface
 open Lean
 open Lean.Elab.Term
+/-- 外部坐标从零开始。具名坐标和量词共用下标，注入项仍由 weaken 提升。 -/
+private inductive Origin where
+  | slot (index : Nat)
+  | quantified (atDepth : Nat)
+  | lifted (atDepth : Nat)
 private structure Binder where
   name : Name
-  term : Syntax
+  origin : Origin
 private def binderName (identifier : Syntax) : Name :=
   identifier.getId.eraseMacroScopes
 private def findBinder? (binders : List Binder) (identifier : Syntax) : Option Binder :=
@@ -39,12 +44,19 @@ private def weakenFormulaN (count : Nat) (node : Syntax) : TermElabM Syntax := d
   for _ in [:count] do
     result ← weakenFormulaSyntax result
   pure result
-private def liftBinders (binders : List Binder) : TermElabM (List Binder) :=
-  binders.mapM fun binder => do
-    pure {
-      binder with
-      term := ← weakenTermSyntax binder.term
-    }
+private def under (bs : List Binder) (key : Syntax) (depth : Nat) : Binder :=
+  let source := match bs with
+    | [] | ⟨_, .lifted _⟩ :: _ => Origin.lifted depth
+    | _ => Origin.quantified depth
+  ⟨binderName key, source⟩
+private def coordTerm (i : Nat) : TermElabM Syntax := do
+  if i == 0 then `(.newest) else `(.bound $(quote i))
+private def boundTerm (origin : Origin) (depth : Nat) : TermElabM Syntax := do
+  match origin with
+  | .lifted d =>
+    weakenTermN (depth - d) (← `(SetTheory.Definitional.Project.Term.newest))
+  | .slot i => coordTerm (i + depth)
+  | .quantified d => coordTerm (depth - d)
 private partial def compileTerm (binders : List Binder) (binderDepth : Nat) (termSyntax : Syntax) : TermElabM Syntax := do
   match termSyntax with
   | `(setTerm| ($term:setTerm)) =>
@@ -56,7 +68,7 @@ private partial def compileTerm (binders : List Binder) (binderDepth : Nat) (ter
   | `(setTerm| $identifier:ident) =>
       match findBinder? binders identifier with
       | some binder =>
-          pure binder.term
+          boundTerm binder.origin binderDepth
       | none =>
           throwErrorAt identifier
             "未绑定的集合变量；请使用量词绑定，或用 `⌜term⌝ₛ` / `#ᶠ[id]` 显式注入"
@@ -225,35 +237,25 @@ private partial def compileFormula (binders : List Binder) (binderDepth : Nat) (
   | _ =>
       throwErrorAt expanded "不支持的纯集合论公式语法"
 private partial def compileUnderBinder (binders : List Binder) (binderDepth : Nat) (identifier : Syntax) (body : Syntax) : TermElabM Syntax := do
-  let lifted ← liftBinders binders
-  let newest ← `(SetTheory.Definitional.Project.Term.newest)
-  let binder : Binder := {
-    name := binderName identifier
-    term := newest
-  }
-  compileFormula (binder :: lifted) (binderDepth + 1) body
+  let binder : Binder := under binders identifier (binderDepth + 1)
+  compileFormula (binder :: binders) (binderDepth + 1) body
 private partial def compileQuantifier (universal : Bool) (binders : List Binder) (binderDepth : Nat) (identifiers : List Syntax) (body : Syntax) :
     TermElabM Syntax := do
   match identifiers with
   | [] =>
       compileFormula binders binderDepth body
   | identifier :: rest =>
-      let lifted ← liftBinders binders
-      let newest ← `(SetTheory.Definitional.Project.Term.newest)
-      let binder : Binder := {
-        name := binderName identifier
-        term := newest
-      }
-      let compiled ←
-        compileQuantifier universal (binder :: lifted) (binderDepth + 1) rest body
+      let binder : Binder := under binders identifier (binderDepth + 1)
+      let compiled ← compileQuantifier universal (binder :: binders) (binderDepth + 1) rest body
       let compiledTerm := asTerm compiled
       if universal then
         `(SetTheory.Definitional.Formula.forallE $compiledTerm)
       else
         `(SetTheory.Definitional.Formula.existsE $compiledTerm)
 end
-private def elaborateFormula (depth : Syntax) (formula : Syntax) : TermElabM Expr := do
-  let compiled ← compileFormula [] 0 formula
+private def elaborateFormula (depth : Syntax) (formula : Syntax) (binders : List Binder := []) :
+    TermElabM Expr := do
+  let compiled ← compileFormula binders 0 formula
   let compiledTerm : TSyntax `term := ⟨compiled⟩
   let depthTerm : TSyntax `term := ⟨depth⟩
   let result ← `(($compiledTerm : SetTheory.Definitional.Project.Formula 1 $depthTerm))
@@ -264,6 +266,19 @@ elab (name := elaborateSetTheoryFormula)
 elab (name := elaborateClosedSetTheoryFormula)
     "set!" " ⟪" formula:setFormula "⟫" : term =>
   elaborateFormula (Syntax.mkNumLit "0") formula.raw
+/-- `set! (x y _) ⟪x ∈ y⟫` 中 x、y 是第 0、1 列，匿名的第 2 列仍计入深度。
+    列名只在公式内可见。内层量词按词法作用域遮蔽同名列。 -/
+elab (name := elaborateSetTheoryRow)
+    "set!" " (" xs:binderIdent+ ")" " ⟪" formula:setFormula "⟫" : term => do
+  let mut binders := []
+  let mut seen : NameSet := {}
+  for x in xs, i in [:xs.size] do
+    if let `(binderIdent| $id:ident) := x then
+      let n := binderName id.raw
+      if seen.contains n then throwErrorAt x "集合公式坐标重名 {n}"
+      seen := seen.insert n
+      binders := ⟨n, .slot i⟩ :: binders
+  elaborateFormula (Syntax.mkNumLit (toString xs.size)) formula.raw binders
 elab (name := elaborateSetTheorySentence)
     "sentence!" " ⟪" formula:setFormula "⟫" : term => do
   let compiled ← compileFormula [] 0 formula.raw

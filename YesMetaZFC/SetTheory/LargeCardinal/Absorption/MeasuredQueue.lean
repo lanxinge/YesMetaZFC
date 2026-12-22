@@ -35,11 +35,11 @@ theoremₛ nm_measured_round_l
   have hw := tree.omega
   have bo := (cone.domain o).mpr ⟨j,oj⟩
   have oc := tree.root o ho
-  have leg := cone.elementary o j a X R oj oc mx.1
+  haveₛ leg := cone.elementary via [mx.1]
   obtain_dep ⟨π',eπ,old⟩ := it_comp_elementary_l Z leg ret
   have eq := old.unique_l Z.1 square
   subst π'
-  obtain_dep ⟨C,cfn,cd,table⟩ := copy.collapse_table_l hZFC tree mx.1 mv eπ rankV regκ.isLimitOrdinal ho
+  obtain_dep ⟨C,cfn,cd,table⟩ := fillₛ copy.collapse_table_l via [mx.1, regκ.isLimitOrdinal]
   obtain_dep ⟨F,H,ff,fd,_,lowRows,hH,rootH,outside,highRows⟩ :=
     fillₛ nm_branch_ranges_l via [(v_transitive_l I rankV)]
   have ut := v_transitive_l I rankU
@@ -73,10 +73,10 @@ theoremₛ nm_measured_round_l
   subst a₁ S
   obtain_dep ⟨_,eid,_⟩ := smap_identity_l I Z (c := a) (X := X) hw
   obtain_dep ⟨_,source⟩ := (tree.sources o a oc).image_mem_l Z mx.1 mx xt eid
-  have wP := pt X (top.1.1.input_mem_of_pairMember xV) ω source.omega_mem
-  have ww := top.omega_l I Z hw pt ut mp mt wP
-  obtain_dep ⟨_,S,full⟩ := ic_regular_model_l hZFC hw
-    (ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) (top.1.1.output_mem_of_pairMember ww)) regU rankU
+  have wP := pt X (by chaseₛ) ω source.omega_mem
+  haveₛ ww := top.omega_l via [Z]
+  obtain_dep ⟨_,S,full⟩ := fillₛ ic_regular_model_l via
+    [ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) (top.1.1.output_mem_of_pairMember ww)]
   obtain_dep ⟨_,mt'⟩ := full.source.code
   obtain_dep ⟨_,es⟩ := smem_unique_l I Z.1 mt' mt
   subst S
@@ -97,7 +97,7 @@ theoremₛ nm_measured_round_l
     obtain ⟨n,in₀⟩ := (cone.domain i).mp hi
     obtain_dep ⟨s,is⟩ := (cd i).mp (branch.subset i hi)
     obtain_dep ⟨a,A₀,R₄,ia₀,m₀⟩ := tree.diagram.model_l Z (branch.subset i hi)
-    obtain_dep ⟨Y',b,W,cy,_,_,eh,f,_,nf,sf⟩ := lowRows i h s n a A₀ R₄ ih is in₀ ia₀ m₀
+    obtain_dep ⟨Y',b,W,cy,_,_,eh,f,_,nf,sf⟩ := fillₛ lowRows .. ih is in₀ ia₀ m₀
     have eq := dy.eq Z.1 eh.1.1.2.1
     subst Y'
     have exactLeg : It_comp_d s τ₂ f := ⟨sf.1,fun x y => (sf.2 x y).trans
@@ -110,7 +110,7 @@ theoremₛ nm_measured_round_l
   have move x y (xy : Rd_entry_d x y j) : Rd_entry_d x y i := by
     chaseₛ
   have rootCut : M.IsRestrictionOf I j i X := ⟨leg.1.1.1.1,fun x y =>
-    ⟨fun xy => ⟨leg.1.1.input_mem_of_pairMember xy,move x y xy⟩,fun ⟨hx,xy⟩ => by
+    ⟨fun xy => ⟨by chaseₛ,move x y xy⟩,fun ⟨hx,xy⟩ => by
       chaseₛ⟩⟩
   balance via []
 
@@ -148,7 +148,7 @@ theoremₛ Ab_queue_d.measured_step_l
     ∃ i, Smap_d I Ω cP c' P P' i ∧ It_comp_d i τ' τ ∧ M.IsRestrictionOf I j i (v 1) ∧
     ∃ k₁ u₁ : (smdl_structure_l I (R := R') mp'.1.2.1).Domain,
       Rd_entry_d k₁.val κ τ' ∧ Rd_entry_d u₁.val μ τ' ∧ Vr_d P' k₁.val (v' 1) ∧ Nm_measure_d k₁ u₁ := by
-  obtain_dep ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,round⟩ := h.step_l hZFC hΩ rankV target fx
+  obtain_dep ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,round⟩ := fillₛ h.step_l via []
   obtain_dep ⟨o,T,Q,G,E₀,B₀,F,empty,tree,copy,branch,cone,leg⟩ := round
   exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,
     fillₛ nm_measured_round_l via [h.frame.theory, h.frame.model, h.frame.transitive,

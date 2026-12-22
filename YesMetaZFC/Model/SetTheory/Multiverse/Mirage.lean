@@ -17,7 +17,7 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let B := gh_sg_m hw
   obtain_dep ⟨_,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
   have VZ := V.zf
@@ -25,20 +25,20 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
   let Z := ZFC.models_zf_l KZ
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtainₛ d, hd := ⟪ωₛ[K.native_l]⟫
+  letₛ d := ⟪ωₛ[K.native_l]⟫
   obtain_dep ⟨U,hU,tail⟩ := FilterZF.uf_omega_l KZ hd
   obtain_dep ⟨Q,p,hp,key⟩ := gh_nu_copy_l V K Z tr sm d U hU.1
   obtain_dep ⟨f,g,QZ,pe,fc,gi,go,gm,_⟩ := gh_nu_point_l V MZ ns Mc K Q KZ hU hp d
   have wQ : Q.native_l.IsOmega (f d) := by
     let ρ : Env K.native_l 1 := ⟨fun _ => d,fun _ => d⟩
     exact (Formula.satisfies_isOmega_iff (image_env_l f ρ) .newest).mp
-      ((pe (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ρ).mp
+      ((pe (Formula.isOmega .newest) (by closedₛ) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr hd))
   have step {n s : K.native_l.Domain} (h : K.native_l.SuccessorOf s n) :
       Q.native_l.SuccessorOf (f s) (f n) := by
     let ρ : Env K.native_l 2 := ⟨fun i => [s,n].get i,fun _ => n⟩
     exact (Formula.satisfies_isSuccessor_iff (image_env_l f ρ) (.bound 0) (.bound 1)).mp
-      ((pe (Formula.isSuccessor (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
+      ((pe (Formula.isSuccessor (.bound 0) (.bound 1)) (by closedₛ) ρ).mp
         ((Formula.satisfies_isSuccessor_iff ρ (.bound 0) (.bound 1)).mpr h))
   let incl : K.native_l.Domain → V.model.Domain := Subtype.val
   have inj : Function.Injective incl := fun _ _ h => Subtype.ext h
@@ -50,9 +50,8 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   -- 常值嵌入由商投影和常值函数条件在观察者内分离为集合图。
   let ρ : Env V.model 3 := ⟨fun i => [p,d.val,Q.carrier].get i,fun _ => p⟩
   let φ : BinarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 4)) (.existsE (.conj
-      (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 3))
-      (Formula.forallMem (.bound 4) (Formula.orderedPairMem kpair_convention_l .newest (.bound 3) (.bound 1))))) }
+    code := closedₛ set! (y z R u v) ⟪y ∈ v ∧ ∃ w, ⟨w, y⟩[kpair_convention_l] ∈ R ∧
+      ∀ x ∈ u, ⟨x, z⟩[kpair_convention_l] ∈ w⟫ }
   have read x y : φ.denote ρ x y ↔ V.model.mem y Q.carrier ∧ ∃ t, V.model.PairMember J t y p ∧
       ∀ n, V.model.mem n d.val → V.model.PairMember J n x t := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,
@@ -84,17 +83,15 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     ∀ n, K.native_l.mem n d → Q.native_l.mem (f n) x
   let η : Env V.model 5 := ⟨fun i => [C,Q.rel,Q.carrier,d.val,(f d).val].get i,fun _ => C⟩
   let ψ : UnarySchema 5 := {
-    code := closedₛ .conj (Formula.orderedPairMem kpair_convention_l .newest (.bound 5) (.bound 2))
-      (Formula.forallMem (.bound 4) (Formula.existsMem (.bound 4) (.conj
-        (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3))
-        (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 4))))) }
+    code := closedₛ set! (w r z u v y) ⟪⟨w, y⟩[kpair_convention_l] ∈ z ∧ ∀ x ∈ v,
+      ∃ s ∈ u, ⟨x, s⟩[kpair_convention_l] ∈ r ∧ ⟨s, w⟩[kpair_convention_l] ∈ z⟫ }
   have raw x : ψ.denote η x ↔ V.model.PairMember J x (f d).val Q.rel ∧
       ∀ n, V.model.mem n d.val → ∃ y, V.model.mem y Q.carrier ∧ V.model.PairMember J n y C ∧
         V.model.PairMember J y x Q.rel := by
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_orderedPairMem_iff J,
       Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff]
     rfl
-  obtain_dep ⟨X,hX⟩ := ZF.separation_exists_d V.zf ψ η Q.carrier
+  obtainₛ X from ZF.separation_exists_d V.zf ψ η Q.carrier
   have above (x : Q.native_l.Domain) : V.model.mem x.val X ↔ Above x := by
     refine (hX _).trans ((and_iff_right x.property).trans ((raw _).trans ?_))
     refine and_congr_right fun _ => ⟨?_,?_⟩
@@ -108,19 +105,19 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   -- 恒等函数类在该上段中。每个给定的 n 都用 n 之后的尾段作见证。
   obtainₛ t, it, tread := ⟪x ∈ d ↦ y ∈ d | x = y⟫ using I
   let idn : Nu_rep_m I d := ⟨t,it.1,it.2.1⟩
-  obtain_dep ⟨x,hx⟩ := hp.total idn
+  obtainₛ x from hp.total idn
   have ii n hn : K.native_l.PairMember I n n idn.graph := (tread n n).mpr ⟨hn,rfl⟩
   have seed : Above x := by
     refine ⟨?_,?_⟩
     · obtain_dep ⟨s,hs,ds⟩ := fc d
-      exact (hp.atoms idn s x (f d) hx ds).2.mpr
+      exact (fillₛ hp.atoms .. hx ds).2.mpr
         ⟨d,hU.1.2.1,fun n hn => ⟨n,d,ii n hn,hs n hn,hn⟩⟩
     · intro n hn
       obtainₛ a, read := ⟪a₀ ∈ d | n ∈ a₀⟫
       have la : K.native_l.mem a U := tail a (fun i hi => ((read i).mp hi).1)
         ⟨n,hn,fun i hi ni => (read i).mpr ⟨hi,ni⟩⟩
       obtain_dep ⟨s,hs,ns⟩ := fc n
-      exact (hp.atoms s idn (f n) x ns hx).2.mpr ⟨a,la,fun i hi => by
+      exact (fillₛ hp.atoms .. ns hx).2.mpr ⟨a,la,fun i hi => by
         have ⟨hi,ni⟩ := (read i).mp hi
         exact ⟨n,i,hs i hi,ii i hi,ni⟩⟩
   have pred (x : Q.native_l.Domain) (xx : Above x) :
@@ -144,6 +141,6 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (fun x y => (gm x y).trans (em _ _)),f d,wQ,l,chain.1.mono_target_l J sub,?_,?_⟩
   · intro i y iy
     chaseₛ [chain.1]
-  · chaseₛ [chain.2]
+  · balance via [chain.2]
 
 end YesMetaZFC.SetTheory.Multiverse

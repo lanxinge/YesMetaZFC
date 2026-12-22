@@ -22,7 +22,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 /-- 固定本次真实落子，保留完整下一请求、历史增长及全部旧事件。 -/
-noncomputable def Tg_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable defₛ Tg_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {N R : M.Domain} (nx : ∃ x, M.mem x N)
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -87,13 +87,7 @@ noncomputable def Tg_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.I
               (fun i => (ε.bound i).val.val))
 
 /-- 实际回答事件与所有后续落子，逐次保留同一完整结果。 -/
-noncomputable def Tg_answer_result_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    {N R : M.Domain} (nx : ∃ x, M.mem x N)
-    (C : (smdl_structure_l I (R := R) nx).Domain)
-    (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
-      (smdl_structure_l I (R := R) nx).mem x C}) (w η Ω z m χ γ Bγ Cᵣ S₀ Ac sc g p : M.Domain) (s : Tg_archive_row_d M.Domain)
-    (f : Tg_archive_frame_d M.Domain)
-    (θ : Env (rt_model_l C nc) 46) (τ u : (rt_model_l C nc).Domain) : Prop :=
+noncomputable defₛ Tg_answer_result_d .. (I) (nx C nc) (w η Ω z m χ γ Bγ Cᵣ S₀ Ac sc g p : M.Domain) (s f θ τ u) : Prop :=
   let N₀ := smdl_structure_l I (R := R) nx
   let P := rt_model_l C nc
     ∃ v t q : P.Domain, KPair_d N₀ v.val τ.val u.val ∧
@@ -117,7 +111,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tg_context_d.answer_native_l {N R w η C}
-    (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N) :
+    (context : Tg_context_d I w N R η C) (nx) :
     let N₀ := smdl_structure_l I (R := R) nx
     let C₀ : N₀.Domain := ⟨C, context.member⟩
     ∀ _hN : N₀.Models KP, ∀ nc : Nonempty {x : N₀.Domain // N₀.mem x C₀},
@@ -196,10 +190,10 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
     refine_pack ⟨v,t,q,pair,next,endt,record t trace,archive t trace keep,moves,?_⟩
     intro A hA hAa x hx
     obtain_dep ⟨_,_,_,b,_,layer,_,fixed⟩ := anchor
-    obtain_dep ⟨a₀,_,hAa₀⟩ := layer.injection.1.2.2 A hA
+    chaseₛ [layer.injection] at A as ⟨a₀,_,hAa₀⟩
     have equal : a₀ = (θ.bound 6).val.val := function.2 A a₀ (θ.bound 6).val.val
       (fixed A a₀ hAa₀) hAa
-    obtain_dep ⟨y,hy,hxy⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
+    chaseₛ [layer.injection, (layer.transitive A hA x hx)] at x as ⟨y,hy,hxy⟩
     have member : N₀.mem ⟨y,hy⟩ (θ.bound 6).val :=
       Eq.mp (congrArg (fun b => M.PairMember I y b R) equal)
         ((layer.predecessors A a₀ hAa₀ y).mpr ⟨x,hx,hxy⟩)
@@ -212,7 +206,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
   let η₀ : N₀.Domain := ⟨η,context.height⟩
   have rankC := (rr_rank_native_l I nx hN η₀ C₀).mp ((rr_rank_truth_l I).mpr context.rank)
   have limitC : N₀.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
-    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
+    ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp context.limit)
   obtain ⟨boundε,regularε⟩ := tg_issued_control_l hN rankC limitC fs nc ε issued'
   have nextBound : N₀.mem χ (ε.bound 24).val :=
@@ -222,7 +216,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
     refine ⟨a,s,layer,fun x hx => ?_⟩
     obtain_dep ⟨b,_,bx⟩ := (layer.image x).mp hx
     exact (regularε.isCardinal.1.mem boundε).transitive (θ.bound 24).val growth
-      ⟨x,layer.injection.1.output_mem_of_pairMember bx⟩ (down x hx)
+      ⟨x,by chaseₛ [layer.injection.1]⟩ (down x hx)
   -- 下一请求保存为同一原模型中的真实记录码，后续读取无需重新构造走法。
   obtain_dep ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
     C₀ fs.transitive fs.pair nc ε issued'
@@ -264,7 +258,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
         play.native_mono_l I nx hN.1 C₀ fs.transitive nc J
           (θ.bound 4) (θ.bound 3) (θ.bound 20) (ε.bound 20) keep⟩
     · obtain_dep ⟨l,φ,V,Γ,common⟩ := common
-      exact_pack ⟨s,code₀,model,saved,numbers₀,sourceRoot,l,φ,V,Γ,g,common,archive (ε.bound 20) trace keep⟩
+      exact_pack ⟨s,code₀,model,saved,numbers₀,sourceRoot,l,φ,V,Γ,g,common,(fillₛ archive via [keep])⟩
   have linked (old : Tg_archive_links_d I frame H) : Tg_archive_links_d I frame H' := by
     balance [old.push_l]
   have named (old : Tg_archive_names_d I S₀ H) : Tg_archive_names_d I S₀ H' := by balance [old.push_l]
@@ -374,8 +368,7 @@ theoremₛ tg_reply_rank_reflect_l {ω η C} (hω : M.IsOmega ω)
     (hl : M.mem (ρ.bound 1).val ω)
     (valid : Formula.satisfies (image_env_l Subtype.val ρ) tg_reply0_m) :
     Formula.satisfies ρ tg_reply0_m := by
-  let slots : Fin 7 → Term 22 := Fin.cases (.bound 15) (Fin.cases (.bound 16) (Fin.cases (.bound 17)
-    (Fin.cases (.bound 18) (Fin.cases (.bound 19) (Fin.cases (.bound 20) (fun _ => .bound 21))))))
+  let slots : Fin 7 → Term 22 := [.bound 15, .bound 16, .bound 17, .bound 18, .bound 19, .bound 20, .bound 21].get
   have data := (tg_reply_sat_l (ZF.modelsKP hZF) (image_env_l Subtype.val ρ)
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) slots).mp valid
@@ -383,7 +376,7 @@ theoremₛ tg_reply_rank_reflect_l {ω η C} (hω : M.IsOmega ω)
   have hv : M.mem v C := v_subset_mem_l I rank (ρ.bound 6).property
     (fun x hx => ((drop.2 x).mp hx).1)
   obtain_dep ⟨A, names⟩ := tn_names_exists_l hZF (ρ.bound 1).val (ρ.bound 5).val
-  have hA := names.rank_mem_l (ZF.modelsKP hZF) hω rank limit fs.omega_mem hl (ρ.bound 5).property
+  haveₛ hA := names.rank_mem_l via [rank, fs.omega_mem, (ρ.bound 5).property]
   let v₀ : (rt_model_l C nc).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ρ (Formula.subset (.bound 9) (.bound 7)) := by transferₛ from subset via fs.transitive
   simp only [tg_reply0_m]
@@ -405,9 +398,9 @@ theoremₛ tg_query_request_rank_l .. (hω rank limit fs nc) (τ k e : (rt_model
     Formula.satisfies (⟨fun i => [⟨ω, fs.omega_mem⟩,τ,k,e,e].get i,
       fun _ => ⟨ω, fs.omega_mem⟩⟩ : Env (rt_model_l C nc) 5) tg_query_request0_m := by
   have hτη := ZF.v_ordinal_height_l hZF rank hτ.1 τ.property
-  obtain_dep ⟨B, U, rB, hUC, constants⟩ := tt_constants_exists_l hZF rank limit hτη
-  have hBC := ZF.v_mem_l I hZF rB rank hτη
-  obtain_dep ⟨D, f, hD, hf, history, _⟩ := vr_source_l hZF rank limit hτη rB
+  obtain_dep ⟨B, U, rB, hUC, constants⟩ := fillₛ tt_constants_exists_l via []
+  haveₛ hBC := ZF.v_mem_l via []
+  obtain_dep ⟨D, f, hD, hf, history, _⟩ := fillₛ vr_source_l via []
   have relative : Vr_d C τ.val B := ⟨D, f, hD, hf, fun x _ => history x⟩
   have heω := num_mem_l hZF.1 hω (show Num_d 0 e.val from he)
   have heB := KP.v_ordinal_subset_l (ZF.modelsKP hZF) rB e.val
@@ -430,8 +423,8 @@ theoremₛ tg_reply_table_l .. (hω rank limit fs nc ρ hl) (reply : Formula.sat
     (hr : M.mem r.val (ρ.bound 9).val) (hb : M.mem b.val (ρ.bound 9).val)
     (hh : M.mem h.val (ρ.bound 9).val) :
     Formula.satisfies (tg_reply_table_env_d ρ r b h) tg_reply0_m := by
-  let slots : Fin 7 → Term 22 := Fin.cases (.bound 15) (Fin.cases (.bound 16) (Fin.cases (.bound 17)
-    (Fin.cases (.bound 18) (Fin.cases (.bound 19) (Fin.cases (.bound 20) (fun _ => .bound 21))))))
+  let slots : Fin 7 → Term 22 := fun i => [.bound 15, .bound 16, .bound 17, .bound 18, .bound 19,
+    .bound 20, .bound 21].get i
   have actual := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) slots reply

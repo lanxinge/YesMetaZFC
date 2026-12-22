@@ -74,8 +74,8 @@ theoremₛ Dj_lift_d.first_bounds_l .. {w} (wv vt cv next fix basis sp)
   have low := (first.1.mono_l wd).hered_l C hw (od.transitive _ vd ω wv) (next.isCardinal W J)
   obtain_dep ⟨D₀, X, V, tag, m⟩ := first.1.mouse_l
   have st := m.2.1.stage_l Z
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
-  have eq : o.val = ω := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full ho hw
+  letₛ o := ⟪ωₛ[D]⟫ via W
+  have eq : o.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have ov : D.mem o v := Eq.mpr (congrArg (fun z => M.mem z v.val) eq) wv
   have lim := (KP.kp_limit_image_l l k Subtype.val im.inj im.full).mp
     (ZF.infiniteCardinal_isLimitOrdinal W J ho (ZF.omega_cardinal_l J W ho)
@@ -83,7 +83,7 @@ theoremₛ Dj_lift_d.first_bounds_l .. {w} (wv vt cv next fix basis sp)
   have high ρ p (g : Dj_gen1_d k ω D₀ X V ρ p) : M.MemberSubset v.val ρ := by
     have or' := st.ordinal.mem g.1
     rcases KP.ordinal_trichotomy_l k lim.1 or' with eq | lt | gt
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact or'.transitive _ lt
     obtain_dep ⟨σ, _, step⟩ := KP.ordinal_successor_l k or'
     have gen := g.enlarge_l K st (fun i hi => (step i).mpr (.inl hi)) (oc_succ_in_lim_l k st.limit_l g.1 step)

@@ -26,16 +26,16 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
     (cA : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
     (fh : M.IsSetFunctionFromTo I h ω Γ) (onto : ∀ ξ, M.mem ξ Γ → ∃ b, Rd_entry_d b ξ h) :
     ∃ D, An_d I ω A B J D ∧ ∀ x, M.mem x D ↔ Tp_projection_d I ω ω Y F T x := by
-  let ρ : Env M 2 := ⟨Fin.cases J (fun _ => h),fun _ => ω⟩
-  let φ : BinarySchema 2 := {code := closedₛ mh_letter_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let ρ := envₛ[J, h]
+  let φ : BinarySchema 2 := {code := closedₛ set! (p v J h) ⟪⌜mh_letter_m⌝ₚ(J, h, v, p)⟫}
   have sat v p : φ.denote ρ v p ↔ ∃ a b ξ, Np_d I J a b v ∧ Rd_entry_d b ξ h ∧ (I).Codes p a ξ :=
     readₛ mh_letter_sat_l I ..
   obtain_dep ⟨e,fe,code⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := Y)
     (fun v hv => by
       obtain_dep ⟨a,b,_,hb,ab⟩ := np_surj_l I hJ hv
-      obtain_dep ⟨ξ,_,bξ⟩ := fh.2.2 b hb
+      chaseₛ [fh] at b as ⟨ξ,_,bξ⟩
       obtain_dep ⟨p,ap⟩ := (I).total a ξ
-      exact ⟨p,(sat v p).mpr ⟨a,b,ξ,ab,bξ,ap⟩⟩)
+      balance via [])
     (fun v _ p p' hp hp' => by
       obtain_dep ⟨a,b,ξ,ab,bξ,ap⟩ := (sat v p).mp hp
       obtain_dep ⟨a',b',ξ',ab',bξ',ap'⟩ := (sat v p').mp hp'
@@ -43,7 +43,7 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
       exact (I).unique ap (fh.1.2 b ξ' ξ bξ' bξ ▸ ap'))
     (fun v p _ hp => by
       obtain_dep ⟨a,b,ξ,ab,bξ,ap⟩ := (sat v p).mp hp
-      exact (pair p).mpr ⟨a,(np_type_l I hJ ab).1,ξ,fh.output_mem_of_pairMember bξ,ap⟩)
+      exact (pair p).mpr ⟨a,(np_type_l I hJ ab).1,ξ,by chaseₛ,ap⟩)
   have entry {v p} : Rd_entry_d v p e ↔ ∃ a b ξ, Np_d I J a b v ∧ Rd_entry_d b ξ h ∧ (I).Codes p a ξ :=
     (code v p).trans ⟨fun h => (sat v p).mp h.2,fun ⟨a,b,ξ,ab,hξ,ap⟩ =>
       ⟨(np_type_l I hJ ab).2.2,(sat v p).mpr ⟨a,b,ξ,ab,hξ,ap⟩⟩⟩
@@ -56,12 +56,12 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
       (rp : Rp_d I J x y u) (recode : Fseq_recode_d I e u q) : M.IsLeftFunctionProjection I x q ω ω := by
     refine ⟨fx,fun i a => ⟨?_,?_⟩⟩
     · intro ia
-      obtain_dep ⟨v,_,iv⟩ := fu.2.2 i (fx.input_mem_of_pairMember ia)
+      chaseₛ [fu, (fx.input_mem_of_pairMember ia)] at i as ⟨v,_,iv⟩
       obtain_dep ⟨a',b,ia',_,ab⟩ := (rp.2 i v).mp iv
-      obtain_dep ⟨p,_,vp⟩ := fe.2.2 v (fu.output_mem_of_pairMember iv)
+      chaseₛ [fe] at v as ⟨p,_,vp⟩
       obtain_dep ⟨a'',b',ξ,ab',_,ap⟩ := entry.mp vp
       have eq := (np_injective_l I hJ ab' ab).1.trans (fx.1.2 i a' a ia' ia)
-      exact ⟨p,ξ,(recode.2 i p).mpr ⟨v,iv,vp⟩,eq ▸ ap⟩
+      balance [recode.2]
     · rintro ⟨p,ξ,ip,ap⟩
       obtain_dep ⟨v,iv,vp⟩ := (recode.2 i p).mp ip
       obtain_dep ⟨a',b,ia',_,ab⟩ := (rp.2 i v).mp iv
@@ -75,12 +75,12 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
     obtain_dep ⟨xb,y,u,_,ub,rp,uR⟩ := (pr x).mp xd
     have fu := (hB.2 u).mp ub
     obtain_dep ⟨q,fq,recode⟩ := ZF.fseq_compose_l I Z fe fu
-    exact ⟨q,fq,(pull.branch_l I Z hw fe hA words fu recode).mp ((body u).mp uR).2,
+    exact ⟨q,fq,(fillₛ pull.branch_l via [Z]).mp ((body u).mp uR).2,
       by balance [left, Iff.mp, hB.2]⟩
   · rintro ⟨q,fq,branch,xq⟩
-    let η : Env M 2 := ⟨Fin.cases q (fun _ => e),fun _ => ω⟩
-    let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-      (rd_entry0_m (.bound 1) .newest (.bound 4)))}
+    let η := envₛ[q, e]
+    let ψ : BinarySchema 2 := {code := closedₛ set! (v x z u) ⟪∃ y, ⌜rd_entry0_m⌝ₚ(x, y, z) ∧
+      ⌜rd_entry0_m⌝ₚ(v, y, u)⟫}
     have query i v : ψ.denote η i v ↔ ∃ p, Rd_entry_d i p q ∧ Rd_entry_d v p e := by
       simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
       rfl
@@ -91,11 +91,11 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
       · chaseₛ
       · chaseₛ
     obtain_dep ⟨x',y,fx',fy,rp⟩ := rp_decode_l I Z hJ fu
-    have x'q := left fu fx' rp recode
+    haveₛ x'q := left via []
     have ex := xq.1.1.1.eq_of_pairMember_iff Z.1 fx'.1.1 fun i a => (xq.2 i a).trans (x'q.2 i a).symm
     have ub := (hB.2 u).mpr fu
     exact (pr x).mpr ⟨(hB.2 x).mpr xq.1,y,u,(hB.2 y).mpr fy,ub,ex.symm ▸ rp,
-      (body u).mpr ⟨ub,(pull.branch_l I Z hw fe hA words fu recode).mpr branch⟩⟩
+      (body u).mpr ⟨ub,(fillₛ pull.branch_l via [Z]).mpr branch⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_CountableProjection
@@ -137,16 +137,15 @@ theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega
     · exact oξ.transitive γ lt
     · exact (ξN (trN γ γN ξ gt)).elim
   obtain_dep ⟨d,dd⟩ := small
-  obtainₛ e, inj := ⟪γ ↪ ξ⟫ using I via sub
+  obtainₛ e, inj := ⟪γ ↪ ξ⟫ using I
   obtain_dep ⟨f,ff⟩ := (hΩ.2 ξ oξ).mp ξΩ
-  obtainₛ g, gg := ⟪f ∘ e ∘ d⟫ via dd, inj, ff
+  obtainₛ g, gg := ⟪f ∘ e ∘ d⟫
   apply no
   by_cases ne : ∃ y, M.mem y Γ
   · obtain ⟨y₀,yΓ⟩ := ne
     let ρ : Env M 1 := ⟨fun _ => g,fun _ => ω⟩
     let φ : BinarySchema 1 := {
-      code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 2))
-        (.neg (.existsE (rd_entry0_m .newest (.bound 2) (.bound 3)))) }
+      code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∨ ¬ (∃ u, ⌜rd_entry0_m⌝ₚ(u, y, R))⟫ }
     have sat b y : φ.denote ρ b y ↔ Rd_entry_d y b g ∨ ¬ ∃ v, Rd_entry_d v b g := by
       simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,
         Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
@@ -156,10 +155,10 @@ theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega
       · chaseₛ
       · exact ⟨y₀,yΓ,(sat b y₀).mpr (.inr present)⟩)
     have onto y (hy : M.mem y Γ) : ∃ b, Rd_entry_d b y h := by
-      obtain_dep ⟨b,bω,yb⟩ := gg.1.2.2 y hy
-      obtain_dep ⟨v,_,bv⟩ := fh.2.2 b bω
+      chaseₛ [gg] at y as ⟨b,bω,yb⟩
+      chaseₛ [fh] at b as ⟨v,_,bv⟩
       rcases (sat b v).mp (get b v bv) with vb | no
-      · exact ⟨b,gg.2 v y b vb yb ▸ bv⟩
+      · balance [gg.2]
       · exact (no ⟨y,yb⟩).elim
     obtain_dep ⟨E,an,proj⟩ := mh_countable_projection_l CM hw pair words hB hA cA hJ fh onto
     exact Z.1.eq_of_same_members E D (fun x => (proj x).trans (exactProjection x).symm) ▸ an
@@ -172,7 +171,7 @@ theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega
       exact hz v (((body u).mp uL).2 v ((hA v).mpr ⟨z,zω,fv⟩) ((ds_restrict_iff_l I fv ((hB.2 u).mp ub).1).mp rv))
     have noD x (xd : M.mem x D) : False := by
       obtain_dep ⟨q,fq,_,_⟩ := (exactProjection x).mp xd
-      obtain_dep ⟨p,py,_⟩ := fq.2.2 z zω
+      chaseₛ [fq] at z as ⟨p,py,_⟩
       obtain_dep ⟨_,_,y,hy,_⟩ := (pair p).mp py
       exact ne ⟨y,hy⟩
     exact Z.1.eq_of_same_members E D (fun x => iff_of_false (noE x) (noD x)) ▸ an

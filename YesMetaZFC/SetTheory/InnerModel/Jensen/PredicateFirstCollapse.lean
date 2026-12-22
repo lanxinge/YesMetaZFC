@@ -25,11 +25,11 @@ theoremₛ ja_diagonal_l (ob : M.IsOrdinal b) (ly : Ja_value_d A b Y)
     (xy : M.mem X Y) (ky : M.mem κ Y) (fy : M.mem f Y) (inj : M.IsSetInjectionFromTo I f X κ) :
     ∃ C, M.mem C Y ∧ M.MemberSubset C κ ∧ ¬ M.mem C X := by
   let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_diagonal_m (.bound 1) (.bound 2) .newest
+    code := closedₛ set! (i X f) ⟪⌜ra_diagonal_m⌝ₚ(X, f, i)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))) }
-  let ρ : Env M 2 := ⟨Fin.cases X (fun _ => f),fun _ => X⟩
+  let ρ := envₛ[X, f]
   have sat i : φ.denote ρ i ↔ Ra_diagonal_d X f i := readₛ ra_diagonal_sat_l Z.1 ..
-  obtain_dep ⟨C,cy,read⟩ := ja_separation_l Z ob ly ky φ ρ (Fin.cases xy (fun _ => fy))
+  obtain_dep ⟨C,cy,read⟩ := ja_separation_l Z ob ly ky φ ρ (by rowₛ)
   refine ⟨C,cy,fun i h => ((read i).mp h).1,?_⟩
   intro cx
   obtain_dep ⟨i,ik,ci⟩ := inj.1.2.2 C cx
@@ -62,8 +62,7 @@ structure Ra_first_power_d (A a X κ c U W : M.Domain) : Prop extends Ra_power_c
   fresh : ∃ D, M.mem D W ∧ M.MemberSubset D κ ∧ ¬ M.mem D U
 
 include Z in
-theoremₛ ra_first_power_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
-    (ob : M.IsOrdinal b) (ly : Ja_value_d A b Y)
+theoremₛ ra_first_power_l (oa lx ob ly)
     (cy : M.mem C Y) (sub : M.MemberSubset C κ) (out : ¬ M.mem C X) :
     ∃ c U W, M.mem c b ∧ Ra_first_power_d A a X κ c U W := by
   obtainₛ S,read := ⟪c ∈ b | Ra_power_change_d(A,X,κ,c)⟫
@@ -74,7 +73,7 @@ theoremₛ ra_first_power_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   have oc := ob.mem cb
   have ac : M.MemberSubset a c := by
     rcases KP.ordinal_trichotomy_l k oa oc with eq | h | h
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact oc.transitive a h
     · exact (miss ((ja_value_equation_l K lx D).mpr ⟨c,h,U,lc,W,sw,dw⟩)).elim
   have old E (eu : M.mem E U) (ek : M.MemberSubset E κ) : M.mem E X := by
@@ -85,7 +84,7 @@ theoremₛ ra_first_power_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   exact ⟨c,U,W,cb,⟨oc,ac,lc,old⟩,sw,D,dw,dk,fun du => miss (old D du dk)⟩
 
 include Z in
-theoremₛ Ra_first_power_d.unique_l (lx : Ja_value_d A a X) (p : Ra_first_power_d A a X κ c U W)
+theoremₛ Ra_first_power_d.unique_l (lx) (p : Ra_first_power_d A a X κ c U W)
     (q : Ra_first_power_d A a X κ b V Y) : c = b ∧ U = V ∧ W = Y := by
   have no {i j B C D E} (s : Ra_first_power_d A a X κ i B C)
       (t : Ra_first_power_d A a X κ j D E) (ij : M.mem i j) : False := by
@@ -105,20 +104,19 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
 include Z hw oa lx lim ht kt
 
 /-- 从任一已坍缩层往下取首个增加 κ 子集的宏后继。 -/
-theoremₛ ja_first_collapse_l (ob : M.IsOrdinal b) (ly : Ja_value_d A b Y)
-    (ab : M.mem a b) (fy : M.mem f Y) (fn : M.IsSetFunctionFromTo I f κ θ)
-    (onto : M.IsSetSurjectiveOnto I f κ θ) : ∃ c U W, M.mem c b ∧ Ra_first_power_d A a X κ c U W := by
+theoremₛ ja_first_collapse_l (ob ly)
+    (ab : M.mem a b) (fy fn onto) : ∃ c U W, M.mem c b ∧ Ra_first_power_d A a X κ c U W := by
   have xy := ja_value_mem_l K ab lx ly
   have ky := ja_value_trans_l K ly X xy κ ((ht κ).mp kt).1
-  balance [ra_first_power_l] via [ja_collapse_fresh_l Z hw oa lx lim ht ob ly xy ky fy fn onto]
+  balance [ra_first_power_l] via [(fillₛ ja_collapse_fresh_l via [])]
 
 /-- 首个变化的前驱中没有到旧高度的满射。两层相同时只须取值域。 -/
 theoremₛ Ra_power_cut_d.no_collapse_l (s : Ra_power_cut_d A a X κ c U)
-    (fu : M.mem f U) (fn : M.IsSetFunctionFromTo I f κ θ) (onto : M.IsSetSurjectiveOnto I f κ θ) :
+    (fu : M.mem f U) (fn onto) :
     False := by
   have ku := ja_value_mono_l K s.above lx s.level κ ((ht κ).mp kt).1
   have no (xu : M.mem X U) : False := by
-    obtain_dep ⟨D,du,dk,miss⟩ := ja_collapse_fresh_l Z hw oa lx lim ht s.ordinal s.level xu ku fu fn onto
+    obtain_dep ⟨D,du,dk,miss⟩ := fillₛ ja_collapse_fresh_l via [s.ordinal, s.level]
     exact miss (s.old D du dk)
   rcases KP.ordinal_trichotomy_l k oa s.ordinal with eq | ac | ca
   · subst c

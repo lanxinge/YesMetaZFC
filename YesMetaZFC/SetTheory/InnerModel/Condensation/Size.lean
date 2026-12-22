@@ -37,8 +37,8 @@ theoremₛ jc_bounded_condensation_l (hM) {a U X} (ha)
       ∀ A, M.TransitiveSet A → M.MemberSubset A X → ∀ x, M.mem x X → M.MemberSubset x A → Rd_entry_d x x F := by
   obtain_dep ⟨b, B, F, hb, hf, he⟩ := jc_condensation_l hM ha hU s
   refine_pack ⟨b, B, F, hb, hf, jc_size_l hM hb hf, fun A ht hAX x hx hxa => ?_⟩
-  obtain ⟨y, hy⟩ := mc_value_exists_l hM X x
-  have eq := mc_fixed_subset_l hM ht hAX hxa hy; subst y
-  exact (he x x).mpr ⟨hx, hy⟩
+  obtainₛ y from mc_value_exists_l hM X x
+  haveₛ eq := mc_fixed_subset_l via []; subst y
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

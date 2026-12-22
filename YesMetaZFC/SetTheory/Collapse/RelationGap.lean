@@ -46,7 +46,7 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       obtain ⟨rfl, rfl⟩ := I.injective pp' pp
       obtain ⟨rfl, rfl⟩ := I.injective qq' qq
       exact h
-    · exact fun h => ⟨a, b, i, j, pp, qq, h⟩
+    · balance via []
   have node {a i p} (ha : M.mem a T) (hi : M.mem i D) (pp : I.Codes p a i) : M.mem p X :=
     (hx p).mpr ⟨a, ha, i, hi, pp⟩
   have wf : Wf_rel_d X Q := by
@@ -84,19 +84,19 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     case value =>
       intro a ha
       obtain_dep ⟨p, pp⟩ := I.total a i
-      obtain_dep ⟨α, _, hpa⟩ := hf.2.2 p (node ha hi pp)
-      refine ⟨α, hf.output_mem_of_pairMember hpa, ⟨p, pp, hpa⟩, ?_⟩
+      chaseₛ [hf] at p as ⟨α, _, hpa⟩
+      refine ⟨α, by chaseₛ, ⟨p, pp, hpa⟩, ?_⟩
       intro β hb
       obtain_dep ⟨q, qq, hqb⟩ := hb
-      exact hf.1.2 p α β hpa (I.unique qq pp ▸ hqb)
+      balance [hf.1.2, I.unique]
     exact ⟨H, hh, eh⟩
   obtain_dep ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
   obtain_dep ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
   refine_pack ⟨κ, L, H, hk, hkω, hl, hh, fun a α β ha hb => ?_⟩
   obtain_dep ⟨_, p, pp, hpa⟩ := (el a α).mp ha
   obtain_dep ⟨_, q, qq, hqb⟩ := (eh a β).mp hb
-  have px := hf.input_mem_of_pairMember hpa
-  have qx := hf.input_mem_of_pairMember hqb
+  chaseₛ as px : M.mem p X
+  chaseₛ as qx : M.mem q X
   refine ⟨below px ((edge pp qq).mpr ⟨px, qx, Or.inr ⟨rfl, rfl, rfl⟩⟩) hpa hqb, ?_⟩
   intro b γ _ hba hc
   obtain_dep ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc

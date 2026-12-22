@@ -43,11 +43,11 @@ theoremₛ Eg_hull_d.indexed_total_l (gap : ¬ Ra_number_d d X χ)
   have co := hull.member_cofinal_l Z lx map
   obtain_dep ⟨b,V,H,d₀,b',V',H',ρ,W,db,bc,bcx,num,_,act,cl,dd,bb,_,card',_,lv',ht,agree,
       cl',lift,s1,_,_,_,sup,lw,_,dom,total⟩ :=
-    span.indexed_domain_l Z hw oy ly lx acc cb card small emb fin crit dc bound trace gap tz map pass co
+    (fillₛ span.indexed_domain_l via [])
   have mb := KP.ordinal_mem_transitive_of_subset_l k om crit.ordinal md bcx.2.1.transitive db
-  have full := hull.successor_continuous_l Z hw card.2.1 lx acc (crit.limit_l Z emb) db bcx num mb map tz bb
+  haveₛ full := hull.successor_continuous_l via [card.2.1, crit.limit_l Z emb]
   have eq := Z.1.eq_of_same_members ρ b' fun x => (sup x).trans (full x).symm
   have same := ja_value_unique_l K (eq ▸ lw) lv'
-  exact ⟨b,H,d₀,b',V',H',db,bc,bcx,num,act,cl,dd,bb,full,card',ht,agree,cl',lift,s1,same ▸ dom,total.mpr eq⟩
+  balance [total.mpr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

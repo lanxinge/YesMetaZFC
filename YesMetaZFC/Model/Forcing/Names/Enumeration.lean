@@ -13,7 +13,7 @@ theoremₛ val_enumerated_l (wf : WellFounded M.mem) (sl : Setlike_d.{u,v} M)
     (e : Nat → M.Domain) (onto : Function.Surjective e) :
     ∃ f : Nat → (ext_structure_l (name_domain_l M wf sl B empty) U).Domain, Function.Surjective f := by
   classical
-  let E := ext_structure_l (name_domain_l M wf sl B empty) U
+  let E := ext_structure_l (fillₛ name_domain_l via []) U
   have pick (t : M.Domain) : ∃ y : E.Domain, Name_d M B t → Val_d M B U t y.val := by
     by_cases h : Name_d M B t
     · obtain_dep ⟨x,eval,_⟩ := val_exists_unique_l M wf sl B U h

@@ -44,8 +44,8 @@ theoremₛ bl_singletons_l (h) {ω P f} (hw : M.IsOmega ω)
   obtainₛ (point) C, cf, cr := ⟪n ∈ ω ↦ U ∈ P | Bl_single_d(f, n, U)⟫ using I
   case value =>
     intro n nw
-    obtain ⟨x, _, nx⟩ := ff.1.2.2 n nw
-    obtain ⟨U, uu⟩ := KP.exists_singleton K x
+    chaseₛ [ff] at n as ⟨x, _, nx⟩
+    obtainₛ U, uu := ⟪{x}⟫
     refine ⟨U, ?_, ⟨x, nx, uu⟩, ?_⟩
     · exact (hP U).mpr (fun y yu => ((uu y).mp yu).symm ▸ ff.1.output_mem_of_pairMember nx)
     · intro V v
@@ -58,22 +58,22 @@ theoremₛ bl_singletons_l (h) {ω P f} (hw : M.IsOmega ω)
   · obtain ⟨x, nx, uu⟩ := read n U nu
     obtain ⟨z, ze, zw⟩ := hw.1.1
     obtain ⟨o, oz, ow⟩ := hw.1.2 z zw
-    refine ⟨(hP U).mp (cf.output_mem_of_pairMember nu), ⟨o, ow, ?_⟩, x, (uu x).mpr rfl, (uu x).mpr rfl⟩
+    refine ⟨(hP U).mp (by chaseₛ), ⟨o, ow, ?_⟩, x, (uu x).mpr rfl, (uu x).mpr rfl⟩
     obtainₛ g, gf, _ := ⟪U ↦ z⟫ using I via oz.predecessor_mem
-    exact ⟨g, gf, fun a b w ag bg => ((uu a).mp (gf.input_mem_of_pairMember ag)).trans
-      ((uu b).mp (gf.input_mem_of_pairMember bg)).symm⟩
+    exact ⟨g, gf, fun a b w ag bg => ((uu a).mp (by chaseₛ)).trans
+      ((uu b).mp (by chaseₛ)).symm⟩
   · obtain ⟨x, mx, uu⟩ := read m U mu
     obtain ⟨y, ny, vv⟩ := read n V nv
     exact fun t tu tv => ne (ff.2 m n x mx (((vv t).mp tv).symm.trans ((uu t).mp tu) ▸ ny))
 
 theoremₛ bl_trace_exists_l (Z : M.Models ZF) (ω C X : M.Domain) :
     ∃ T, ∀ i, M.mem i T ↔ M.mem i ω ∧ Bl_trace_d I C X i := by
-  obtainₛ T, hT := ⟪i ∈ ω | Bl_trace_d(C, X, i)⟫ using I
+  letₛ T := ⟪i ∈ ω | Bl_trace_d(C, X, i)⟫ using I
   exact ⟨T, hT⟩
 
 theoremₛ bl_inside_exists_l (Z ω C X) :
     ∃ T, ∀ i, M.mem i T ↔ M.mem i ω ∧ Bl_inside_d I C X i := by
-  obtainₛ T, hT := ⟪i ∈ ω | Bl_inside_d(C, X, i)⟫ using I
+  letₛ T := ⟪i ∈ ω | Bl_inside_d(C, X, i)⟫ using I
   exact ⟨T, hT⟩
 
 private set_predicate Bl_avoid_d / bl_avoid_m (ω C F) in M using I :=
@@ -97,7 +97,7 @@ theoremₛ bl_finite_avoid_l (Z) {ω P C F} (hω)
     classical
     by_cases hx : ∃ i B, M.PairMember I i B C ∧ M.mem x B
     · obtain ⟨i, B, hiB, hxB⟩ := hx
-      have hi := hC.1.input_mem_of_pairMember hiB
+      chaseₛ [hC.1] as hi : M.mem i ω
       obtain ⟨m, hm, hkm, him⟩ : ∃ m, M.mem m ω ∧ M.MemberSubset k m ∧ M.mem i m := by
         rcases o.compare_eq_l Z.1 hi hk with h | h | h
         · obtain ⟨m, hm, hmw⟩ := hω.1.2 k hk

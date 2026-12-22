@@ -35,11 +35,11 @@ theoremₛ two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
         (∀ p, M.mem p B → Row_supp_d I k ω p) → ∀ q, M.mem q D → Row_supp_d I k ω q := by
   have hα := KP.mem_irrefl_d (ZF.modelsKP hZF) α
   let ρ : Env M 2 := (⟨fun _ => α, fun _ => α⟩ : Env M 1).push t
-  let φ : BinarySchema 2 := { code := closedₛ row_code_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ set! (q c t α) ⟪⌜row_code_m⌝ₚ(α, t, c, q)⟫ }
   have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := readₛ row_code_sat_l hZF.1 ((ρ.push c).push q) _ _ _ _
   have total c (hc : M.mem c C) : ∃ q, φ.denote ρ c q := by
     obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
-    obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
+    obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
     exact ⟨q, (hφ c q).mpr ⟨p, s, hcp, hq⟩⟩
   have unique c (_ : M.mem c C) q r (hq : φ.denote ρ c q) (hr : φ.denote ρ c r) : q = r := by
     obtain_dep ⟨p, s, hcp, hq⟩ := (hφ c q).mp hq
@@ -53,7 +53,7 @@ theoremₛ two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
     have hp' := hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1
     obtain ⟨rfl, rfl⟩ := row_append_injective_l hZF.1 hα hp hp' hpq hp'q
     balance [kpair_unique_l, hZF.1]
-  obtain_dep ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := order_recode_l hZF L φ ρ total unique inj
+  obtain_dep ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := fillₛ order_recode_l via [inj]
   have hD q : M.mem q D ↔ ∃ c, M.mem c C ∧ Row_code_d M α t c q :=
     (hD' q).trans (exists_congr fun c => and_congr_right fun _ => hφ c q)
   have hF c q : Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q :=

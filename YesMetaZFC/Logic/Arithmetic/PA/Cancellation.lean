@@ -15,14 +15,14 @@ include hO
 
 theoremₛ add_right_cancel_m {s t}
     (u : Term signature_m [] Δ .num)
-    (h : Derives T Γ (.equal (add_m s u) (add_m t u))) :
-    Derives T Γ (.equal s t) := by
+    (h : Γ ⊢ₘ[T] (.equal (add_m s u) (add_m t u))) :
+    Γ ⊢ₘ[T] (.equal s t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
   let t₁ := t.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .imp (.equal (add_m s₁ (.fvar .here)) (add_m t₁ (.fvar .here))) (.equal s₁ t₁)
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .imp (.equal (add_m s₁ vₘ[.here]) (add_m t₁ vₘ[.here])) (.equal s₁ t₁)
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, s₁, t₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
       add_m, Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -40,8 +40,8 @@ theoremₛ add_right_cancel_m {s t}
     apply Derives.imp_elim (Derives.assumption (formula := φ)
       (List.mem_cons_of_mem _ List.mem_cons_self))
     apply Derives.imp_elim (Q.injective_m hQ _ _)
-    exact Derives.eq_trans (Derives.eq_symm (Q.add_succ_m hQ s₁ (.fvar .here)))
-      (Derives.eq_trans (Derives.assumption List.mem_cons_self) (Q.add_succ_m hQ t₁ (.fvar .here)))
+    exact Derives.eq_trans (Derives.eq_symm (Q.add_succ_m hQ s₁ vₘ[.here]))
+      (Derives.eq_trans (Derives.assumption List.mem_cons_self) (Q.add_succ_m hQ t₁ vₘ[.here]))
   have h₂ := Fragment.term_m hO (φ := φ) rfl h₀ h₁ u
   simp only [φ, s₁, t₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
     add_m, Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
@@ -50,19 +50,19 @@ theoremₛ add_right_cancel_m {s t}
 
 theoremₛ add_left_cancel_m (s : Term signature_m [] Δ .num)
     {t u}
-    (h : Derives T Γ (.equal (add_m s t) (add_m s u))) :
-    Derives T Γ (.equal t u) :=
+    (h : Γ ⊢ₘ[T] (.equal (add_m s t) (add_m s u))) :
+    Γ ⊢ₘ[T] (.equal t u) :=
   add_right_cancel_m hO s (Derives.eq_trans (add_comm_m hO t s)
     (Derives.eq_trans h (add_comm_m hO s u)))
 
 /-- 和为零时左加数为零；后继分支由 Q 的非零公理排除。 -/
 theoremₛ add_eq_zero_left_m {s t}
-    (h : Derives T Γ (.equal (add_m s t) zero_m)) : Derives T Γ (.equal s zero_m) := by
+    (h : Γ ⊢ₘ[T] (.equal (add_m s t) zero_m)) : Γ ⊢ₘ[T] (.equal s zero_m) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
   let φ : Formula signature_m [] (.num :: Δ) :=
-    .imp (.equal (add_m s₁ (.fvar .here)) zero_m) (.equal s₁ zero_m)
-  have h₀ : Derives T Γ (φ.instantiateFreeTop zero_m) := by
+    .imp (.equal (add_m s₁ vₘ[.here]) zero_m) (.equal s₁ zero_m)
+  have h₀ : Γ ⊢ₘ[T] (φ.instantiateFreeTop zero_m) := by
     simp only [φ, s₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
       add_m, Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
@@ -79,7 +79,7 @@ theoremₛ add_eq_zero_left_m {s t}
     apply Derives.imp_intro
     apply Derives.falsum_elim
     exact Derives.neg_elim
-      (Derives.eq_trans (Derives.eq_symm (Q.add_succ_m hQ s₁ (.fvar .here)))
+      (Derives.eq_trans (Derives.eq_symm (Q.add_succ_m hQ s₁ vₘ[.here]))
         (Derives.assumption List.mem_cons_self)) (Q.nonzero_m hQ _)
   have h₂ := Fragment.term_m hO (φ := φ) rfl h₀ h₁ t
   simp only [φ, s₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
@@ -88,7 +88,7 @@ theoremₛ add_eq_zero_left_m {s t}
   balance [Derives.imp_elim]
 
 theoremₛ add_eq_zero_right_m ..
-    (h) : Derives T Γ (.equal t zero_m) := by
+    (h) : Γ ⊢ₘ[T] (.equal t zero_m) := by
   balance [add_eq_zero_left_m, Derives.eq_trans, add_comm_m]
 
 end YesMetaZFC.Logic.Arithmetic.PA

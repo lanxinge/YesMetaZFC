@@ -55,14 +55,14 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   let E := extension_l M Z B T B G
   let ZE := preserves_zf_l O Z g
   obtain_dep ⟨e,ei,ef,eg,P₀,tr,fixed,height,np,model,trace,_,_,A₀,q,C,S,F,qu,iso⟩ :=
-    fe_extension_bounded_l zC hw rank carrier order g meas
+    (fillₛ fe_extension_bounded_l via [])
   obtain_dep ⟨H,hH,_⟩ := g.value_set_l Z O e eg
   obtain_dep ⟨w,iw⟩ := cr_image_total_l zC h ω
   obtain_dep ⟨t,it⟩ := cr_image_total_l zC h m
   obtain_dep ⟨b,ib⟩ := cr_image_total_l zC h W
-  obtain_dep ⟨C₀,S₀,j,D,f,lo,map,rel,nd,modelD⟩ := cr_rank_collapse_l zC h ZE e ei ef wm reg strong qu iso iw it ib
-  obtain_dep ⟨Q,R₀,poset⟩ := cc_order_l zC h ZE e ei ef hH product
-  obtain_dep ⟨p,hp,top⟩ := cc_top_l zC h ZE e ei ef product poset
+  obtain_dep ⟨C₀,S₀,j,D,f,lo,map,rel,nd,modelD⟩ := fillₛ cr_rank_collapse_l via []
+  obtain_dep ⟨Q,R₀,poset⟩ := fillₛ cc_order_l via []
+  obtain_dep ⟨p,hp,top⟩ := fillₛ cc_top_l via []
   have pn : p ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP ZE) Q (eq ▸ hp)
   let dflt : Quot (Name_eq_d M B T B G) := e o
   let v (i : Nat) : Quot (Name_eq_d M B T B G) := if en : Name_d M B (u i) then
@@ -95,7 +95,7 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   have wγ : M.mem ω γ := (image_member_l k' ki kf).mp (by simpa only [same] using wγH)
   have regαH := small_regular_l (product.order_l Z) zC gH hw wα μa psize pg k' ki kf ck regα
   have k'g a := (gval_check_map_l (product.order_l Z) Z gH pg k' ck a (k' a)).mpr rfl
-  have sizeH := cs_support_value_bound_l zC supp sσ (acc.inv sW) ssize (product.order_l Z) gH k' ki kf k'g av
+  haveₛ sizeH := cs_support_value_bound_l via [acc.inv sW, product.order_l Z, ki]
   have hρ i a (h : Entry_d M i a η) : M.MemberSubset a ρ :=
     (v_ordinal_l I rK).transitive.memberSubset (bound i a h)
   have source := cr_baire_source_short_l zC rank meas space hSW tc lev src tasks bp ind ready en incr meas' large std
@@ -126,7 +126,7 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   have top₀ := (sameTop r).mpr top
   obtain_dep ⟨_,_,_,_,_,J',_,_,_,_,_,tasks',hr,_⟩ :=
     (cr_top_query_l Z hw fn product name gH k' k'g av).mp top₀
-  exact ⟨(tasks.image_mem_of_base_l Z ZU k' ki kf hw wU symm tasks' r).mp hr,top₀⟩
+  exact ⟨(fillₛ tasks.image_mem_of_base_l via [Z, r]).mp hr,top₀⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableSharpIdentification
@@ -200,7 +200,7 @@ theoremₛ sh12_budget_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (ω η L ρ m 
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
     exact_pack ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
-    exact_pack ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
+    balance via []
 
 @[simp] private theoremₛ sh12_top_closed_l {n} (ω α P R σ t : Term n)
     (w : ω.freeSupport = []) (a : α.freeSupport = []) (p : P.freeSupport = [])
@@ -259,7 +259,7 @@ theoremₛ Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α
       exact eq ▸ qp
   have ax := na acc (ξ.bound 5) rfl
   obtain_dep ⟨o,empty,oω⟩ := sel.omega.1.1
-  obtain_dep ⟨δ,_,od⟩ := sel.heights.2.2 o oω
+  chaseₛ [sel.heights] at o as ⟨δ,_,od⟩
   obtain_dep ⟨V,low⟩ := ZF.v_exists_l I NZ (sel.woodin o δ od |>.elim fun w h =>
     h.elim fun X hs => hs.2.2.1.isCardinal.1)
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I NZ sel.limit.1

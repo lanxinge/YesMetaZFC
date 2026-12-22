@@ -37,7 +37,7 @@ theoremₛ two_step_inverse_value_l (O : Cond_order_d M B R z) (hZF) {U}
   · intro hy
     obtain_dep ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hY).mp hy
     obtain_dep ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
-    exact_pack ⟨x, p, s, hD x hxD, hxD, hp, hx, hs⟩
+    balance via []
   · rintro ⟨x, p, s, _, hxD, hp, hx, hs⟩
     exact (qval_mem_l O hZF hU hY).mpr ⟨s, p, (hF.2 s p).mpr ⟨x, hx, hxD⟩, hp, hs⟩
 
@@ -53,11 +53,11 @@ theoremₛ two_step_image_dense_set_l (O hZF) {U}
   refine ⟨?_, fun y hy _ => ?_⟩
   · intro y hy
     obtain_dep ⟨x, p, s, hx, _, hp, hxp, hs⟩ := (hY y).mp hy
-    have hyQ := (two_step_fiber_l O hZF hU h hb hA y).mpr ⟨x, p, s, hx, hp, hxp, hs⟩
+    have hyQ := (fillₛ two_step_fiber_l via [y]).mpr ⟨x, p, s, hx, hp, hxp, hs⟩
     exact ⟨hyQ, ne hyQ⟩
-  · obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA y).mp hy
+  · obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [y]).mp hy
     have hyy := (rel_force_truth_l O hZF hU hs hs hT).mp
-      ⟨p, hp, ((two_step_le_l h hx hx hxp hxp).mp (L.refl x hx)).2⟩
+      ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
     obtain_dep ⟨v, hv, hvy, hvY⟩ := two_step_image_dense_l O hZF hU h L hA hT hY hx hxp hp hs
       (fun r hr => hD.2 r hr.1 hr.2.1) y ⟨hy, hyy⟩
     exact ⟨v, ⟨hv, ne hv, hvy⟩, hvY⟩
@@ -78,8 +78,7 @@ theoremₛ two_step_image_pick_l {ω χ H c J d N K D F q} (O) {U}
     (hY : Qval_d M B R z U F Y) (hyZ : y ∈ Z) (hyY : y ∈ Y) :
     ∃ x p s, M.mem x N ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s y := by
   obtain_dep ⟨t, htN, hty⟩ := (hZ y).mp hyZ
-  obtain_dep ⟨s, p, hsN, hpN, hsp, hp, hs⟩ := ng_member_pick_l hZFC hω hχ hωχ hH hJ O hU
-    hS he hB hR hz htN hFN hm hq hty hY hyY
+  obtain_dep ⟨s, p, hsN, hpN, hsp, hp, hs⟩ := fillₛ ng_member_pick_l via []
   obtain_dep ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
   exact_pack ⟨x, p, s, by balance [selem_kpair_closed_l] , hxD, hp, hx, hs⟩
 
@@ -125,24 +124,24 @@ theoremₛ two_step_master_hit_l {ω χ H c J d N K q t μ v r p s D} {U}
   have hle := (two_step_le_l h hr.1 hv hrp hvq).mp hr.2.2
   have hqU := hU.upward p q hpU hm.1 hle.1.2.2
   have hbU := hU.upward q b hqU h.base hvt.2.1.2.2
-  obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) haN
-  obtain_dep ⟨V, hV⟩ := name_value_l (R := R) (z := z) (U := U) hT
-  obtain_dep ⟨Z, hZ⟩ := name_value_l (R := R) (z := z) (U := U) hμ.1
-  obtain_dep ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := U) htN
-  obtain_dep ⟨a', ha'⟩ := name_value_l (R := R) (z := z) (U := U) hsN
+  obtainₛ Q from name_value_l (R := R) (z := z) (U := U) haN
+  obtainₛ V from name_value_l (R := R) (z := z) (U := U) hT
+  obtainₛ Z from name_value_l (R := R) (z := z) (U := U) hμ.1
+  obtainₛ a from name_value_l (R := R) (z := z) (U := U) htN
+  obtainₛ a' from name_value_l (R := R) (z := z) (U := U) hsN
   have hval : Env_val_d hZF (mstr_env_l A T μ t) (mstr_env_l Q V Z a) := by
     intro u
     cases u with
     | free _ => exact hQ
-    | bound i => exact Fin.cases ha (Fin.cases hZ (Fin.cases hV (fun _ => hQ))) i
+    | bound i => revert i; rowₛ
   have haMaster : Mstr_d E Q V Q Z a := (mstr_sat_l E (extension_ext_l O hZF hU) _ _ _ _ _ _).mp
-    ((forcing_truth_l O hZF hU mstr_body_m mstr_body_closed_l _ _ hval).mp ⟨q, hqU, hForce⟩)
-  obtain_dep ⟨F, hFN, hF⟩ := selem_inverse_l hZFC hω hχ hωχ hH hJ hSub hElem hDN
+    ((fillₛ forcing_truth_l via [mstr_body_closed_l, hval]).mp ⟨q, hqU, hForce⟩)
+  obtain_dep ⟨F, hFN, hF⟩ := fillₛ selem_inverse_l via [hωχ, hSub, hDN]
   have hDC : M.MemberSubset D C := fun x hx => (hD.1 x hx).1
   have hFn := two_step_inverse_name_l hZF h hDC hF
-  obtain_dep ⟨Y, hY⟩ := name_value_l (R := R) (z := z) (U := U) hFn
+  obtainₛ Y from name_value_l (R := R) (z := z) (U := U) hFn
   have hImage := two_step_inverse_value_l O hZF hU hDC hF hY
-  have hYdense := two_step_image_dense_set_l O hZF hU h L hbU hQ hV hD hImage
+  haveₛ hYdense := two_step_image_dense_set_l via [h, hImage]
   have hYinZ := (ng_value_l O hZF hU hμ hZ Y).mpr ⟨F, hFN, hY⟩
   have ha'Q := (qval_mem_forcing_l O hZF hU ha' hQ).mp ⟨p, hpU, hrs.2.2⟩
   have ha'ne : a' ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ha'Q)
@@ -189,7 +188,7 @@ theoremₛ two_step_master_l {ω χ H c J d N K q t μ v} (hω : M.IsOmega ω)
   let ρ₀ : Env M 9 := (((ρP.push T).push W).push C).push S
   let ρ₁ : Env M 17 := (((((((ρ₀.push ω).push χ).push H).push c).push J).push d).push N).push K
   let ρ : Env M 25 := (((((((ρ₁.push q).push t).push μ).push v).push r).push p).push s).push D
-  let es : Fin 4 → Term 25 := Fin.cases (.bound 6) (Fin.cases (.bound 5) (Fin.cases (.bound 19) (fun _ => .bound 20)))
+  let es : Fin 4 → Term 25 := [.bound 6, .bound 5, .bound 19, .bound 20].get
   let model : Formula 1 25 := .conj (Formula.isOmega (.bound 15))
     (.conj (Formula.isRegularCardinal kpair_convention_l (.bound 14))
     (.conj (.mem (.bound 15) (.bound 14))
@@ -214,17 +213,16 @@ theoremₛ two_step_master_l {ω χ H c J d N K q t μ v} (hω : M.IsOmega ω)
   let α : Formula 1 25 := .conj model (.conj step master)
   let β : Formula 1 25 := .existsE (.conj (.mem .newest (.bound 1))
     (.conj (.mem .newest (.bound 10)) (cmp_m (.bound 18) (.bound 17) (.bound 18) (.bound 4) .newest)))
-  have hes : ∀ i, (es i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  have hes : ∀ i, (es i).freeSupport = [] := by rowₛ
   have hα : α.FreeClosed := by
-    simp -implicitDefEqProofs [α, model, step, master, Definitional.Formula.FreeClosed, hes]
-  have hβ : β.FreeClosed := by simp -implicitDefEqProofs [β, Definitional.Formula.FreeClosed]
+    closedₛ [α, model, step, master, hes]
+  have hβ : β.FreeClosed := by closedₛ
   have fenv (M' : SetTheory.Structure.{u}) (hE : Extensional M') (η : Env M' 25) :
       Forces_d M' (η.bound 24) (η.bound 23) (η.bound 22) mstr_body_m
         ⟨fun i => (es i).eval η, η.free⟩ (η.bound 7) ↔
       Forces_d M' (η.bound 24) (η.bound 23) (η.bound 22) mstr_body_m
         (mstr_env_l (η.bound 20) (η.bound 19) (η.bound 5) (η.bound 6)) (η.bound 7) :=
-    forces_env_l hE mstr_body_m mstr_body_closed_l _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) _
+    forces_env_l hE mstr_body_m mstr_body_closed_l _ _ (by rowₛ) _
   have raw (M' : SetTheory.Structure.{u}) (hN : M'.Models ZFC) (η : Env M' 25) :
       Formula.satisfies η α ↔
       let I' := kpair_interpretation_l M' hN.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hN)))

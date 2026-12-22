@@ -42,7 +42,7 @@ theoremₛ ob_code_l (I hZF) {A x} :
   exact ⟨fun ⟨F, hf, hF, hx⟩ => ((od_code_range_l I hZF).mp hf).elim fun q hq => ⟨q, F, hq, hF, hx⟩,
     fun ⟨q, F, hq, hF, hx⟩ => ⟨F, (od_code_range_l I hZF).mpr ⟨q, hq⟩, hF, hx⟩⟩
 
-noncomputable def Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
+noncomputable defₛ Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
   (∀ i, M.IsOrdinal (ρ.bound i)) ∧ ∀ y, φ.denote ρ A y ↔ y = x
 
 theoremₛ ob_source_l (hZF) {n} (φ : BinarySchema n) (ρ : Env M n)
@@ -55,8 +55,8 @@ theoremₛ ob_iff_external_l (hZF) {A x : M.Domain} : Ob_d A x ↔ Ob_ext_d A x 
   constructor
   · intro h
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-    obtain ⟨q, hq⟩ := (ob_code_l I hZF).mp h
-    let φ : BinarySchema 1 := { code := closedₛ ob_eval_m (.bound 2) (.bound 1) .newest }
+    obtainₛ q from (ob_code_l I hZF).mp h
+    let φ : BinarySchema 1 := { code := closedₛ set! (x A q) ⟪⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
     let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
     have ho : M.IsOrdinal q := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
     have read y : φ.denote ρ A y ↔ Ob_eval_d I q A y := by
@@ -66,13 +66,13 @@ theoremₛ ob_iff_external_l (hZF) {A x : M.Domain} : Ob_d A x ↔ Ob_ext_d A x 
       ⟨fun hy => ob_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩⟩
   · exact fun ⟨_, φ, ρ, hρ, h⟩ => ob_source_l hZF φ ρ hρ h
 
-theoremₛ ob_parameter_l (hZF) (A : M.Domain) : Ob_d A A := by
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+theoremₛ ob_parameter_l (hZF A) : Ob_d A A := by
+  let φ : BinarySchema 0 := { code := closedₛ set! (y x) ⟪y = x⟫ }
   exact ob_source_l hZF φ ⟨Fin.elim0, fun _ => A⟩ (fun i => Fin.elim0 i)
     (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
 theoremₛ ob_ordinal_l (hZF A) {x} (hx : M.IsOrdinal x) : Ob_d A x := by
-  let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ set! (y _ z) ⟪y = z⟫ }
   exact ob_source_l hZF φ ⟨fun _ => x, fun _ => x⟩ (fun _ => hx)
     (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 

@@ -30,10 +30,10 @@ private theoremₛ naturals_l : ∃ (o : D.Domain) (w : L.Domain), D.IsOmega o �
     o.val = ω ∧ w.val = ω ∧ Dj_jump_d P o.val w.val := by
   have a := dj_core_inner_l Z ω
   have b := u.inner_l C
-  obtainₛ o, ho := ⟪ωₛ[D]⟫ via W
+  letₛ o := ⟪ωₛ[D]⟫ via W
   obtainₛ w, wo := ⟪ωₛ[L]⟫ via R
-  have eo := KP.kp_omega_image_eq_l l k Subtype.val a.inj a.full ho hw
-  have ew := KP.kp_omega_image_eq_l m k Subtype.val b.inj b.full wo hw
+  haveₛ eo := KP.kp_omega_image_eq_l via [l, k, a.inj, a.full]
+  haveₛ ew := KP.kp_omega_image_eq_l via [m, k, b.inj, b.full]
   exact ⟨o, w, ho, wo, eo, ew, by rw [eo, ew]; exact u.omega_l C hw⟩
 
 theoremₛ mouse_l (xy : Dj_jump_d P x y) :
@@ -42,10 +42,10 @@ theoremₛ mouse_l (xy : Dj_jump_d P x y) :
   let s : D.Domain := ⟨x, cx⟩
   let t : L.Domain := ⟨y, cy⟩
   obtain_dep ⟨o, w, ho, wo, eo, ew, jump⟩ := u.naturals_l C hw
-  let ρ : Env D 2 := ⟨Fin.cases o (fun _ => s), fun _ => o⟩
-  let ξ : Env L 2 := ⟨Fin.cases w (fun _ => t), fun _ => w⟩
+  let ρ := envₛ[o, s]
+  let ξ := envₛ[w, t]
   have law := (u.cofinal_l C hw).elementary_l W ho (dj_mouse_code_m .newest (.bound 1))
-    (by simp -implicitDefEqProofs) ρ ξ (Fin.cases jump (fun _ => xy))
+    (by closedₛ) ρ ξ (by rowₛ)
   have transfer : Dj_mouse_code_d l o s ↔ Dj_mouse_code_d m w t :=
     (dj_mouse_code_sat_l l ρ .newest (.bound 1)).symm.trans
       (law.trans (dj_mouse_code_sat_l m ξ .newest (.bound 1)))
@@ -53,7 +53,7 @@ theoremₛ mouse_l (xy : Dj_jump_d P x y) :
   have right := (u.inner_l C).dj_mouse_l R Z (s := t) wo (ew.symm ▸ hw)
   rw [eo] at left
   rw [ew] at right
-  exact left.symm.trans (transfer.trans right)
+  balance [left.symm.trans, transfer.trans]
 
 theoremₛ order_l {a b} (xy) (ab : Dj_jump_d P a b)
     (mx : Dj_mouse_code_d k ω x) (ma : Dj_mouse_code_d k ω a) (lt : Dj_mouse_lt_d k ω x a) :
@@ -74,7 +74,7 @@ theoremₛ order_l {a b} (xy) (ab : Dj_jump_d P a b)
   let ρ : Env D 3 := ⟨Fin.cases o (Fin.cases s (fun _ => t)), fun _ => o⟩
   let ξ : Env L 3 := ⟨Fin.cases w (Fin.cases h (fun _ => i)), fun _ => w⟩
   have law := (u.cofinal_l C hw).elementary_l W ho (dj_mouse_lt_m .newest (.bound 1) (.bound 2))
-    (by simp -implicitDefEqProofs) ρ ξ (Fin.cases jump (Fin.cases xy (fun _ => ab)))
+    (by closedₛ) ρ ξ (by rowₛ)
   have st := (im.dj_lt_l W Z C ho oh ms mt).mpr (eo.symm ▸ lt)
   have hi : Dj_mouse_lt_d m w h i := (dj_mouse_lt_sat_l m ξ .newest (.bound 1) (.bound 2)).mp
     (law.mp ((dj_mouse_lt_sat_l l ρ .newest (.bound 1) (.bound 2)).mpr st))

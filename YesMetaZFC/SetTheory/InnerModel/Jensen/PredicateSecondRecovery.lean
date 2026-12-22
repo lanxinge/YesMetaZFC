@@ -39,11 +39,11 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
   obtain_dep ⟨d,S,incl⟩ := smdl_substructure_l I Z hs.1 ref.sub ⟨p,ref.param⟩
   have elem := sw.elementary_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) ref.param incl
   obtain_dep ⟨Y,B,F,j,β,ob,ly,ba,iso,emb,bij,inv,pred⟩ :=
-    ra_sigma1_hull_collapse_l Z hw oa lx hs incl elem
+    (fillₛ ra_sigma1_hull_collapse_l via [])
   have fix y (yn : M.mem y N) : Rd_entry_d y y j := by
     obtain_dep ⟨v,_,yv⟩ := iso.function.2.1 y (nh y yn)
     have canonical := iso.toMc_map_d.canonical_l K (ja_value_trans_l K ly) yv
-    have eq := mc_fixed_transitive_l K tr nh yn canonical
+    haveₛ eq := mc_fixed_transitive_l via [K]
     exact (inv y y).mpr (eq.symm ▸ yv)
   have eq : B = A := by
     refine Z.1.eq_of_same_members B A fun x => (pred x).trans ⟨?_,?_⟩
@@ -64,12 +64,11 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
       exact (KP.mem_irrefl_d k b (bound b bn (bij.1.1.output_mem_of_pairMember bb))).elim
     · exact lt
     · exact (KP.mem_irrefl_d k α (ba _ gt)).elim
-  obtain_dep ⟨δ,p',od,dy,pp,read⟩ := ref.pull_l Z ob ly oa lx sy hs f hw bij base os (fix a an) tab
+  obtain_dep ⟨δ,p',od,dy,pp,read⟩ := fillₛ ref.pull_l via [f, fix a an]
   have ny : M.MemberSubset N Y := fun x h => f.inject.1.input_mem_of_pairMember (fix x h)
   apply ja_inner_second_l Z hw ob ly sy oa lx (ja_value_mem_l K lt ly lx)
     (ja_value_trans_l K lx _ nx _ mark) od dy (ny _ an) (f.inject.1.input_mem_of_pairMember pp) nx ny
-  exact fun z => (and_iff_right_of_imp (tn z)).symm.trans
-    (and_congr_right fun zn => read z z (fix z zn))
+  balance via []
 
 omit os in
 /-- 构造谓词本身已在旧层中时，只需给出第一投射的实际单值生成。

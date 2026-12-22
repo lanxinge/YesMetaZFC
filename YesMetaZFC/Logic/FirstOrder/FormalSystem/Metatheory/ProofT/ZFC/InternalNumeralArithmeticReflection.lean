@@ -14,8 +14,8 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-noncomputable def naturalBody : SetOpenFormula [.set] := (.fvar .here) ∈ₘ ωₘ
-noncomputable def successorNaturalBody : SetOpenFormula [.set] := Sₘ(.fvar .here) ∈ₘ ωₘ
+noncomputable def naturalBody : SetOpenFormula [.set] := vₘ[.here] ∈ₘ ωₘ
+noncomputable def successorNaturalBody : SetOpenFormula [.set] := Sₘ(vₘ[.here]) ∈ₘ ωₘ
 
 theoremₛ natural_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => numeral 𝒩 ObjectNumeralSyntax.zeroCode) naturalBody) := by
@@ -35,9 +35,9 @@ theoremₛ natural_successor (h𝒩)
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hProof : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) naturalBody)) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => PureSourceNumeralSyntax.next 𝒩 named) naturalBody) := by
-  have hStep : Derives intrinsic_zfc_theory [] (.imp naturalBody successorNaturalBody) :=
+  have hStep : ⊢ₘ[intrinsic_zfc_theory] (.imp naturalBody successorNaturalBody) :=
     Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_infinity
-      (Derives.imp_intro (infinity_successor_mem_omega (.fvar .here)
+      (Derives.imp_intro (infinity_successor_mem_omega vₘ[.here]
         (Derives.assumption (List.mem_cons_self ..))))
   have h := instance_modus_ponens h𝒩 naturalBody successorNaturalBody hInput hNamed hGraph hProof
     (specialize h𝒩 _ hStep hInput hNamed hGraph)
@@ -56,7 +56,7 @@ theoremₛ natural (h𝒩)
 
 /-- 消去源定理的自然数前提，生成每个内部数码实例的证明。 -/
 theoremₛ of_natural_derives (h𝒩)
-    (body : SetOpenFormula [.set]) (hDerives : Derives intrinsic_zfc_theory [] (.imp naturalBody body))
+    (body : SetOpenFormula [.set]) (hDerives : ⊢ₘ[intrinsic_zfc_theory] (.imp naturalBody body))
     .. (hInput hNamed hGraph) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) body) :=
   instance_modus_ponens h𝒩 naturalBody body hInput hNamed hGraph
@@ -64,7 +64,7 @@ theoremₛ of_natural_derives (h𝒩)
 
 /-- 上述统一构造本身可由源理论证明，不留下反射假设。 -/
 theoremₛ onNaturals_derives (body hDerives) :
-    Derives intrinsic_zfc_theory []
+    ⊢ₘ[intrinsic_zfc_theory]
       (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
@@ -76,7 +76,7 @@ theoremₛ onNaturals_derives (body hDerives) :
   balance [of_natural_derives]
 
 /-- 每个内部数码可证明属于 ω 的闭句子版本。 -/
-theoremₛ natural_derives : Derives intrinsic_zfc_theory []
+theoremₛ natural_derives : ⊢ₘ[intrinsic_zfc_theory]
     (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph naturalBody) := by
   balance [onNaturals_derives, Derives.imp_intro, Derives.assumption, List.mem_cons_self]
 

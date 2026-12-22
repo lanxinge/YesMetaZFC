@@ -47,13 +47,13 @@ theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
   obtainₛ (point) D, hd, ed := ⟪a ∈ X ↦ x ∈ T | Rd_entry_d(a, x, G)⟫ using I
   case value =>
     intro a ha
-    obtain_dep ⟨x, hx, h⟩ := hg.2.1 a ha
+    chaseₛ [hg] at a as ⟨x, hx, h⟩
     exact ⟨x, hx, h, fun y hy => hg.2.2 a ha x hx y (hg.bound_l hy).2 h hy⟩
   have eg a x : M.PairMember I a x D ↔ Rd_entry_d a x G := (ed a x).trans ⟨And.right, fun h => ⟨(hg.bound_l h).1, h⟩⟩
   obtain_dep ⟨F, hf, ef⟩ := ZF.exists_compositionFunction hZF I hd hh
   have val a β : M.PairMember I a β F ↔ ∃ x, Rd_entry_d a x G ∧ Rk_d I x β := by
     refine (ef a β).trans ⟨?_, ?_⟩
-    · chaseₛ
+    · balance via []
     · chaseₛ
   refine_pack ⟨α, F, ha, hf, ?_, hf.1, hf.2.1, fun a β hab => ?_⟩
   · intro β hb
@@ -62,7 +62,7 @@ theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
     refine ⟨hr.ordinal I, fun γ => (rk_sup_l I hZF hr γ).trans ⟨?_, ?_⟩⟩
     · rintro ⟨y, δ, hyx, hy, hδ⟩
       obtain_dep ⟨b, hb, hba, hby⟩ := ((step.2 a x hax).2.2 y).mp hyx
-      exact_pack ⟨b, δ, hb, hba, (val b δ).mpr ⟨y, hby, hy⟩, hδ⟩
+      balance via []
     · rintro ⟨b, δ, hb, hba, hbd, hδ⟩
       obtain_dep ⟨y, hby, hy⟩ := (val b δ).mp hbd
       exact ⟨y, δ, ((step.2 a x hax).2.2 y).mpr ⟨b, hb, hba, hby⟩, hy, hδ⟩
@@ -70,9 +70,7 @@ theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
 theoremₛ wr_unique_l (hZF) {X R F G} (hw)
     (hf : Wr_d I X R F) (hg : Wr_d I X R G) : F = G := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.forallE (.imp
-    (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4)) (.imp
-    (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
+  let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪∀ u v, ⟨x, u⟩[𝒞] ∈ z → ⟨x, v⟩[𝒞] ∈ y → u = v⟫ }
   have hp a : φ.denote ρ a ↔ ∀ α β, M.PairMember I a α F → M.PairMember I a β G → α = β := by
     simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
@@ -83,14 +81,14 @@ theoremₛ wr_unique_l (hZF) {X R F G} (hw)
     constructor
     · intro hγ
       obtain_dep ⟨b, δ, hbX, hba, hδ, hγδ⟩ := ((hf.2.2 a α ha).2 γ).mp hγ
-      obtain ⟨ε, hε⟩ := (hg.2.1 b).mp hbX
+      obtainₛ ε from (hg.2.1 b).mp hbX
       exact ((hg.2.2 a β hb).2 γ).mpr ⟨b, ε, hbX, hba, hε, (hp b).mp (ih b hbX hba) δ ε hδ hε ▸ hγδ⟩
     · intro hγ
       obtain_dep ⟨b, δ, hbX, hba, hδ, hγδ⟩ := ((hg.2.2 a β hb).2 γ).mp hγ
-      obtain ⟨ε, hε⟩ := (hf.2.1 b).mp hbX
+      obtainₛ ε from (hf.2.1 b).mp hbX
       exact ((hf.2.2 a α ha).2 γ).mpr ⟨b, ε, hbX, hba, hε, ((hp b).mp (ih b hbX hba) ε δ hε hδ).symm ▸ hγδ⟩))
   apply hf.1.1.eq_of_pairMember_iff hZF.1 hg.1.1
-  chaseₛ [hf.2, hg.2, hp]
+  balance via [hf.2, hg.2, hp]
 
 theoremₛ wr_countable_l (hZF) {ω X R} (hω : M.IsOmega ω)
     (hw) (hc : M.CardinalLessOrEqual I X ω) :

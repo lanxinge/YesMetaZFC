@@ -34,11 +34,11 @@ private theoremₛ co_traces_hchi_l {ω χ K X D t R A}
     exact Z.1.eq_of_same_members C E (fun x => ⟨fun xc => (e.2 x (c.1 x xc)).mpr ((c.2 x (c.1 x xc)).mp xc),
       fun xe => (c.2 x (e.1 x xe)).mpr ((e.2 x (e.1 x xe)).mp xe)⟩)
   obtainₛ f, fn, read := ⟪B ∈ X ↦ C ∈ A | Rt_trace0_d(X, D, t, R, B, C)⟫ using I
-  case total => exact fun B BX => (h.2 B BX).imp fun C h => h.2
+  case total => balance [h.2]
   case bound =>
     intro B C BX p
     obtain_dep ⟨C',C'A,hC'⟩ := h.2 B BX
-    exact unique B C' C hC' p ▸ C'A
+    balance [unique]
   obtain_dep ⟨μ,μχ,count⟩ := ZF.hmem_size_l I Z ((layer X).mp xK)
   have onto C (CA : M.mem C A) : ∃ B, M.mem B X ∧ Rd_entry_d B C f := by
     obtain_dep ⟨B,BX,trace⟩ := h.1 C CA
@@ -69,10 +69,10 @@ theoremₛ co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S
   have rK := ZFC.h_relation_l CM hw reg wχ layer yK yK (R := v 9) (fun p hp => by
     obtain_dep ⟨x,y,xy⟩ := m.code.2.2.1 p hp
     obtain_dep ⟨hx,hy⟩ := m.code.2.2.2 x y ⟨p,xy,hp⟩
-    exact ⟨x,hx,y,hy,xy⟩)
+    balance via [])
   have codeK := ZFC.h_kpair_l CM hw reg wχ layer m.code.1 yK rK
-  obtain_dep ⟨jK,kK,tK,u₀K⟩ := co_sft_hchi_l CM hw reg wχ layer cK xK yK chart
-  obtain_dep ⟨j'K,k'K,t'K,u'K⟩ := co_sft_hchi_l CM hw reg wχ layer cK yK bK rename
+  obtain_dep ⟨jK,kK,tK,u₀K⟩ := fillₛ co_sft_hchi_l via [chart]
+  obtain_dep ⟨j'K,k'K,t'K,u'K⟩ := fillₛ co_sft_hchi_l via [rename]
   refine_balance [co_hchi_tuple_l]
   refine Fin.cases (closed X xK _ gen.1) ?_
   refine Fin.cases dK (Fin.cases (graph dK xK ft) ?_)
@@ -105,7 +105,7 @@ private theoremₛ co_history_arrow_hchi_l {ω χ K S L C α Q G r p}
   have d₀ := (rd_entry_transitive_l tr qK jd).2
   obtain_dep ⟨xK,rK⟩ := src.1.mem_l M tr c₀
   obtain_dep ⟨yK,vK⟩ := dst.1.mem_l M tr d₀
-  obtain_dep ⟨jK,fK,tK,uK⟩ := co_sft_hchi_l CM hw reg wχ layer cK xK yK test
+  obtain_dep ⟨jK,fK,tK,uK⟩ := fillₛ co_sft_hchi_l via []
   refine_balance [co_hchi_tuple_l]
   refine Fin.cases (tr α aK i iα) (Fin.cases (tr α aK j jα) (Fin.cases c₀ (Fin.cases xK (Fin.cases rK ?_))))
   refine Fin.cases d₀ (Fin.cases yK (Fin.cases vK (Fin.cases ((rd_entry_transitive_l tr gK rf).2) ?_)))
@@ -139,13 +139,13 @@ theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
     obtain_dep ⟨k,g,j,d,J',a,X',R',b,Y,T',f,sk,_,_,_,_,ka,ma,ib,_,rec⟩ := records i p ip
     have xK := (ma.1.mem_l M tr ((rd_entry_transitive_l tr qK ka).2)).1
     have yK := (rec.target_l.1.mem_l M tr ((rd_entry_transitive_l tr qK ib).2)).1
-    exact co_succ_record_hchi_l CM hw reg wχ layer cK xK yK
-      (count i k a X' R' ((dom i).mp (fnA.input_mem_of_pairMember ip)).1 sk ka ((smdl0_iff_l kp).mp ma)) rec
+    exact fillₛ co_succ_record_hchi_l via
+      [count i k a X' R' ((dom i).mp (fnA.input_mem_of_pairMember ip)).1 sk ka ((smdl0_iff_l kp).mp ma)]
   have image {D A F} (dK : M.mem D K) (fn : M.IsSetFunctionFromTo I F D A) (range : M.IsRangeOf I A F)
       (inside : M.MemberSubset A K) : M.mem A K ∧ M.mem F K := by
     obtain_dep ⟨μ,μχ,small⟩ := ZF.hmem_size_l I Z ((layer D).mp dK)
     have bound := ZF.ordinal_image_bound_l I Z (reg.isCardinal.1.mem μχ) small fn (fun x xA =>
-      ((range x).mp xA).imp fun y yx => ⟨fn.input_mem_of_pairMember yx,yx⟩)
+      ((range x).mp xA).imp fun y yx => ⟨by chaseₛ,yx⟩)
     exact ⟨by balance [ZFC.h_small_closed_l] ,
       by balance [ZFC.h_function_l, fn.mono_target_l]⟩
   have dK := ZF.h_subsets_l I Z kl layer aK D (fun i hi => ((dom i).mp hi).1)
@@ -153,8 +153,7 @@ theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
   obtain_dep ⟨uK,BK⟩ := image tK fnB rB codeU
   let v : Fin 5 → M.Domain := fun i => [Q,G,H,W,U].get i
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp v
-  have pK := co_hchi_tuple_l CM hw reg wχ layer code
-    (Fin.cases qK (Fin.cases gK (Fin.cases hK (Fin.cases wK (Fin.cases uK fun i => Fin.elim0 i)))))
+  have pK := co_hchi_tuple_l CM hw reg wχ layer code (by rowₛ)
   obtain_dep ⟨S,μ,tc,μχ,small⟩ := (layer p).mp pK
   have sK := (layer S).mpr (ZF.hmem_of_subset_l I Z kl tc.1 (fun _ h => h) μχ small)
   have slots := Rt_tuple_d.members_l (k := 4) (v := v) code tc.1 tc.2.1

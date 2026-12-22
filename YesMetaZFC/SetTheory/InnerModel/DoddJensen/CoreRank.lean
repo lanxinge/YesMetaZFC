@@ -56,11 +56,11 @@ theoremₛ dj_least_family_l (hw : M.IsOmega ω) (V : M.Domain) (mice : ∃ s, D
       rcases ((read x).mp hx).2 with hl | ht
       · exact mice.imp fun _ h => ⟨h, dj_mouse_construct_of_l_l z hl⟩
       · exact ht
-    exact dj_generator_least_l C hw existsGen
+    balance [dj_generator_least_l]
   obtainₛ A, cut := ⟪s ∈ B | ∃ x ∈ V, Dj_least_d(ω, x, s)⟫
   refine ⟨A, fun s hs => ((cut s).mp hs).2, fun x xv hx => ?_⟩
   obtain_dep ⟨s, sb, hs⟩ := cover x ((read x).mpr ⟨xv, hx⟩)
   have h := hs
-  exact ⟨s, (cut s).mpr ⟨sb, ⟨x, xv, h⟩⟩, h⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

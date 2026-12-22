@@ -34,7 +34,7 @@ theoremₛ fi_centered_pseudo_l (Z : M.Models ZFC) {ω P N d μ S f} (hw : M.IsO
   have gE : M.IsSetFunctionFromTo I g B E := ⟨gf.1, gf.2.1, fun T tb =>
     (gf.2.2 T tb).imp fun D td => ⟨(er D).mpr ⟨T, td.2⟩, td.2⟩⟩
   have size := ZF.ordinal_image_bound_l I h mi.1.1 bm gE
-    (fun D de => ((er D).mp de).imp fun T td => ⟨gf.input_mem_of_pairMember td, td⟩)
+    (fun D de => ((er D).mp de).imp fun T td => ⟨by chaseₛ, td⟩)
   have compl {T D} (td : M.PairMember I T D g) : Fi_complement_d ω T D :=
     ((gr T D).mp td).2
   obtain ⟨C, cf, cr⟩ := fi_prefix_meets_l I h hP (f := f)
@@ -44,7 +44,7 @@ theoremₛ fi_centered_pseudo_l (Z : M.Models ZFC) {ω P N d μ S f} (hw : M.IsO
   have positive n A (na : M.PairMember I n A C) D (de : M.mem D E) : ¬ Fe_subset_d I ω A D := by
     obtain ⟨T, td⟩ := (er D).mp de
     obtainₛ U, uu := ⟪z ∈ A | z ∈ T⟫
-    have ui := center U (fi_finite_base_inter_l I h hw (base na) ((bb T).mp (gf.input_mem_of_pairMember td)) uu)
+    have ui := center U (fi_finite_base_inter_l I h hw (base na) ((bb T).mp (by chaseₛ)) uu)
     rintro ⟨F, fin, sub⟩
     exact ui (ZF.finite_subset_l I h fin (fun x xu => (sub x ((uu x).mp xu).1).resolve_left
       (fun xd => (((compl td) x).mp xd).2 ((uu x).mp xu).2)))
@@ -53,11 +53,11 @@ theoremₛ fi_centered_pseudo_l (Z : M.Models ZFC) {ω P N d μ S f} (hw : M.IsO
     (fun n m A B nm na mb => fi_prefix_desc_l I (wo.mem (cf.input_mem_of_pairMember mb)) nm (row na) (row mb))
     positive
   refine ⟨X, xi, fun n A na => ?_, fun T tb orth => ?_⟩
-  · obtain ⟨m, mn, mw⟩ := hw.1.2 n (ff.input_mem_of_pairMember na)
-    obtain ⟨B, _, mb⟩ := cf.2.2 m mw
+  · obtain ⟨m, mn, mw⟩ := hw.1.2 n (by chaseₛ)
+    chaseₛ [cf] at m as ⟨B, _, mb⟩
     obtain ⟨F, fin, sub⟩ := low m B mb
     exact ⟨F, fin, fun x xx => (sub x xx).imp_left (fun xb => ((row mb x).mp xb).2 n mn.predecessor_mem A na)⟩
-  · obtain ⟨D, _, td⟩ := gf.2.2 T ((bb T).mpr tb)
+  · chaseₛ [gf] at T as ⟨D, _, td⟩
     obtain ⟨F, fin, cover⟩ := orth
     exact avoids D ((er D).mpr ⟨T, td⟩) ⟨F, fin, fun x xx =>
       (Classical.em (M.mem x T)).elim (fun xt => Or.inr (cover x xx xt))

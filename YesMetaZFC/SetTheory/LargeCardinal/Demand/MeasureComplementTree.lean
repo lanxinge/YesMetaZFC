@@ -23,7 +23,7 @@ private theoremₛ rq_zip_left_l {k X Y t v b} (zip : Td_zip_d t v b)
     (ft : Fn0_d k X t) (fv : Fn0_d k Y v) : M.IsLeftFunctionProjection I t b k X := by
   refine ⟨by balance [fn0_function_l] ,fun i a => ⟨?_,?_⟩⟩
   · intro ia
-    obtain_dep ⟨u,_,iu⟩ := fv.2.1 i (ft.bound_l ia).1
+    chaseₛ [fv] at i as ⟨u,_,iu⟩
     obtain_dep ⟨p,pr⟩ := (I).total a u
     exact ⟨p,u,(zip i p).mpr ⟨a,u,ia,iu,pr⟩,pr⟩
   · rintro ⟨p,u,ip,pr⟩
@@ -47,7 +47,7 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
     obtain_dep ⟨bh,k,kw,x,f,fx,ff,zip,checks⟩ := (val b).mp hb
     obtain_dep ⟨j,_,bf⟩ := (space b).mp bh
     obtain_dep ⟨l,lw,af⟩ := (space a).mp ah
-    have eq := zip.length_l Z fx ff (fn0_of_function_l kp bf)
+    haveₛ eq := zip.length_l via [fn0_of_function_l kp bf]
     subst j
     have cut := (ds_restrict_iff_l I af bf.1).mpr ab
     have lk : M.MemberSubset l k := fun i il => by
@@ -66,8 +66,8 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
     obtain_dep ⟨f,ff,rf⟩ := ZF.fseq_compose_l I Z fj bf
     have fy := fn0_of_function_l kp yf
     have fg := fn0_of_function_l kp ff
-    have zip := td_zip_of_recode_l Z pair fi fj read bf ry rf
-    have yp := rq_zip_left_l Z zip fy fg
+    haveₛ zip := td_zip_of_recode_l via []
+    haveₛ yp := rq_zip_left_l via []
     have e := yf.1.1.eq_of_pairMember_iff Z.1 proj.1.1.1 (fun i a => (yp.2 i a).trans (proj.2 i a).symm)
     subst y
     have stage k (kw : M.mem k ω) : ∃ s g, M.IsSetFunctionFromTo I s k ω ∧
@@ -76,7 +76,7 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
       obtain_dep ⟨p,pr,cut⟩ := (tree_branch_l I Z hw space bf).mp br k kw
       obtain_dep ⟨_,l,lw,s,g,fs,fs',pair',checks⟩ := (val p).mp pr
       have pf := cut.isSetFunctionFromTo bf (ow.transitive.memberSubset kw)
-      have eq := pair'.length_l Z fs fs' (fn0_of_function_l kp pf)
+      haveₛ eq := pair'.length_l via [fn0_of_function_l kp pf]
       subst l
       have ⟨sx,gf⟩ := (pair'.subset_l Z fs fs' (fn0_of_function_l kp pf) zip).mp
         ((ds_restrict_iff_l I pf bf.1).mp cut)
@@ -97,7 +97,7 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
       obtain_dep ⟨s,g,sf,sc,gc,checks⟩ := stage k kw
       have length l' (ft' : Fn0_d l' U_t t) :=
         (fn0_function_l kp ft).2.1.eq Z.1 (fn0_function_l kp ft').2.1 ▸ lk
-      exact checks.1 t n U i (lower kw sf sc r ik length) a ((gc.2 i a).mpr ⟨ik,ia⟩)
+      balance [checks.1]
     · intro t t' n m U V i j r r' b tt a a' ia ja
       have ⟨iw,_,l,lw,_,ft,_,_⟩ := r
       have ⟨jw,_,l',lw',_,ft',_,_⟩ := r'
@@ -111,9 +111,7 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
         (fn0_function_l kp ft).2.1.eq Z.1 (fn0_function_l kp fu).2.1 ▸ sub l lk
       have length' u (fu : Fn0_d u U_t t') :=
         (fn0_function_l kp ft').2.1.eq Z.1 (fn0_function_l kp fu).2.1 ▸ sub' l' lk'
-      exact checks.2 t t' n m U V i j (lower hw' sf sc r (sub i ik) length)
-        (lower hw' sf sc r' (sub' j jk') length') b tt a a'
-        ((gc.2 i a).mpr ⟨sub i ik,ia⟩) ((gc.2 j a').mpr ⟨sub' j jk',ja⟩)
+      balance [checks.2]
   · rintro ⟨f,ff,checks⟩
     obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair fx ff
     have bf := fn0_function_l kp fb

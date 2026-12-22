@@ -9,12 +9,12 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u
 
 /-- 根参数依次为保留名字、自然数、比较高度和查询值。负侧是同一实码判定的否定。 -/
-noncomputable def cr_tree_root_m (s : Bool) : Formula 1 4 :=
-  let φ : Formula 1 4 := cr_real_query_m (.bound 1) (.bound 2) (.bound 3)
+noncomputable defₛ cr_tree_root_m (s : Bool) : Formula 1 4 :=
+  let φ := set! (_ ω α b) ⟪⌜cr_real_query_m⌝ₚ(ω, α, b)⟫
   if s then φ else .neg φ
 
-theoremₛ cr_tree_root_closed_l (s : Bool) : (cr_tree_root_m s).FreeClosed := by
-  cases s <;> simp -implicitDefEqProofs [cr_tree_root_m,Definitional.Formula.FreeClosed]
+theoremₛ cr_tree_root_closed_l (s) : (cr_tree_root_m s).FreeClosed := by
+  cases s <;> closedₛ [cr_tree_root_m]
 
 theoremₛ cr_tree_root_sat_l {M : Structure.{u}} (Z : M.Models ZF) (s) (ρ : Env M 4) :
     Formula.satisfies ρ (cr_tree_root_m s) ↔

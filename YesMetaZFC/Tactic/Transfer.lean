@@ -188,20 +188,6 @@ def transfer (c : Ctx) (goal : Goal) (guides : Array Fact) : MetaM Expr := do
 
 open Lean Meta Elab Tactic
 
-private def termValue (t : Term) (partialApp := false) : TacticM Expr := do
-  let e ← withoutRecover <| elabTermForApply t (mayPostpone := false)
-  let e ← instantiateMVars e
-  if e.isMVar || e.hasSorry then throwErrorAt t "请提供已有证明或映射"
-  if e.hasExprMVar then
-    unless partialApp do throwErrorAt t "请固定该项的必要参数"
-    return (← abstractMVars e (levels := false)).expr
-  return e
-
-/-- 追图参数与传输提示共享精化方式，未指定的局部参数抽象回量词。 -/
-def readFact (t : Term) : TacticM Flow.Fact := do
-  let e ← termValue t true
-  return ⟨← instantiateMVars (← inferType e), e, none⟩
-
 /-- 保留显式标注中的模型信息。Subtype.val 等投影本身的类型只记住载体。 -/
 private def guideValue (t : Term) : TacticM Fact := do
   match t with

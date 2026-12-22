@@ -35,9 +35,9 @@ theoremₛ descent_bound_l {α} (no : ¬ Im_measurable_d Z)
   obtainₛ R', put := ⟪R ∪ {U}⟫
   obtainₛ T, ins := ⟪R' ∪ {Y}⟫
   have self := ZF.exists_inclusionInjection Z I (source := μ) (target := μ) (fun _ h => h)
-  have sm := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf self add) put
+  haveₛ sm := ZF.infinite_insert_l via [Z, ZF.infinite_insert_l I Z hw inf self add]
   obtain_dep ⟨ν, ξ, N, p, L, D, V, G, H, f, h, _, q, _, hit⟩ :=
-    g.extend_l C hw inf wm hd bad no (ZF.infinite_insert_l I Z hw inf sm ins) Φ
+    g.extend_l C hw inf wm hd bad no (fillₛ ZF.infinite_insert_l via [Z]) Φ
   obtain_dep ⟨a, aa⟩ := hit α ((ins α).mpr (.inl ((put α).mpr (.inl ((add α).mpr (.inr rfl))))))
   obtain_dep ⟨U₀, uu⟩ := hit U ((ins U).mpr (.inl ((put U).mpr (.inr rfl))))
   obtain_dep ⟨W, wy⟩ := hit Y ((ins Y).mpr (.inr rfl))

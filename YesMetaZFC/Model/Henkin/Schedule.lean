@@ -36,13 +36,13 @@ noncomputable def nat : NatCoding Nat where
   injective := fun _ _ h => h
 
 /-- 列表编码；零表示空表，正数通过配对保存表头与表尾。 -/
-noncomputable def list_encode {α : Type z} (coding : NatCoding α) : List α → Nat
+noncomputable defₛ list_encode {α : Type z} (coding : NatCoding α) : List α → Nat
   | [] => 0
   | head :: tail =>
       NatPairing.pair (coding.encode head) (list_encode coding tail) + 1
 
 /-- 列表编码保持单射。 -/
-theoremₛ list_encode_injective {α : Type z} (coding : NatCoding α) :
+theoremₛ list_encode_injective .. (coding) :
     Function.Injective (list_encode coding) := by
   intro left
   induction left with
@@ -65,7 +65,7 @@ theoremₛ list_encode_injective {α : Type z} (coding : NatCoding α) :
           rw [coding.injective hHead, ih hTail]
 
 /-- 单射编码在有限列表上的标准提升。 -/
-noncomputable def list {α : Type z} (coding : NatCoding α) : NatCoding (List α) where
+noncomputable defₛ list .. (coding) : NatCoding (List α) where
   encode := list_encode coding
   injective := list_encode_injective coding
 
@@ -73,8 +73,8 @@ noncomputable def list {α : Type z} (coding : NatCoding α) : NatCoding (List �
 从单射编码选择对应逆像。该函数只服务于非计算性的 Henkin 完备性构造；证明搜索后端
 不执行它。
 -/
-noncomputable def decode {α : Type z}
-    (coding : NatCoding α) (code : Nat) : Option α := by
+noncomputable defₛ decode ..
+    (coding) (code : Nat) : Option α := by
   classical
   exact
     if hCode : ∃ value, coding.encode value = code then

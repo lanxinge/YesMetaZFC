@@ -7,10 +7,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private noncomputable def rc_slot_m (k : Nat) {n : Nat} (S a : Term n) : Formula 1 n :=
+private noncomputable defₛ rc_slot_m (k : Nat) {n} (S a : Term n) : Formula 1 n :=
   .existsE (.conj (num_m k .newest) (rd_entry0_m .newest a.weaken S.weaken))
 
-@[simp] private theoremₛ rc_slot_closed_l (k : Nat) {n} (S a : Term n)
+@[simp] private theoremₛ rc_slot_closed_l (k) .. (S a)
     (hS : S.freeSupport = []) (ha : a.freeSupport = []) : (rc_slot_m k S a).FreeClosed := by
   exact ⟨num_closed_l _ _ rfl,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hS)⟩
 
@@ -72,7 +72,7 @@ private theoremₛ rc_six_iff_l {n o c d e b S T j} (hn : Num_d 6 n) :
   let kp := ZF.modelsKP z
   constructor
   · rintro ⟨fn,w,p,v,t,j₀,w₀,p₀,v₀,t₀,b₀,hj,hw,hp,hv,ht⟩
-    let s : Fin 6 → M.Domain := Fin.cases j (Fin.cases w (Fin.cases p (Fin.cases v (Fin.cases t (fun _ => b)))))
+    let s : Fin 6 → M.Domain := [j, w, p, v, t, b].get
     have sh : Rc_shell_d (M := M) o c d e b s := ⟨rfl,fun i =>
       Fin.cases (fun x => (hj x).trans (or_congr_right ⟨fun h => congrArg some h.symm,fun h => (Option.some.inj h).symm⟩))
         (Fin.cases (fun x => (hw x).trans (or_congr_right ⟨fun h => congrArg some h.symm,fun h => (Option.some.inj h).symm⟩))
@@ -80,16 +80,16 @@ private theoremₛ rc_six_iff_l {n o c d e b S T j} (hn : Num_d 6 n) :
             (Fin.cases (fun x => (hv x).trans (or_congr_right ⟨fun h => congrArg some h.symm,fun h => (Option.some.inj h).symm⟩))
               (Fin.cases (fun x => (ht x).trans (or_congr_right ⟨fun h => congrArg some h.symm,fun h => (Option.some.inj h).symm⟩)) (fun i => Fin.elim0 i))))) i⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S :=
-      Fin.cases j₀ (Fin.cases w₀ (Fin.cases p₀ (Fin.cases v₀ (Fin.cases t₀ (Fin.cases b₀ (fun i => Fin.elim0 i)))))) i
+      by revert i; rowₛ
     have actual i k (ik : Num_d i.val k) : Rd_entry_d k (s i) S := by
       obtain_dep ⟨l,il,edge⟩ := slot i
       exact num_unique_l z.1 il ik ▸ edge
     have f := fn0_function_l kp fn
     refine_pack ⟨fn,s,rfl,sh,f.1.1,fun k x => ⟨?_,?_⟩⟩
     · intro h
-      obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (f.input_mem_of_pairMember h)
+      obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (by chaseₛ)
       exact ⟨i,ik,f.1.2 k _ x (actual i k ik) h⟩
-    · chaseₛ
+    · balance via []
   · rintro ⟨fn,s,rfl,sh,ss⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S := by
       obtain_dep ⟨k,ik⟩ := num_exists_l kp i.val
@@ -137,8 +137,7 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
   have eV := single he cV
   let ρ : Env M 8 := ⟨fun i => [ω,n,o,c,d,e,E,D].get i,fun _ => o⟩
   let φ : BinarySchema 8 := {
-    code := closedₛ rc_map_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest}
+    code := closedₛ set! (y b ω n o c d e E D) ⟪⌜rc_map_code_m⌝ₚ(ω, n, o, c, d, e, E, D, b, y)⟫}
   have sat b y : φ.denote ρ b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j := by
     apply (BinarySchema.read_open _ _ ρ b y).trans
     exact (rc_map_code_sat_l (z := z) z ..).trans (rc_map_code_iff_l z ix.slots)
@@ -147,7 +146,7 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
   case value =>
     intro b bB
     have fb := base bB
-    obtain_dep ⟨_, j, y, _, _, code⟩ := rc_task_code_l z hw r ow empty cV hd he ix fb
+    obtain_dep ⟨_, j, y, _, _, code⟩ := fillₛ rc_task_code_l via [hd, he, ix]
     have f := fn0_function_l kp code.read.1.1
     refine ⟨y, (space.2 y).mpr f, ⟨j, code⟩, ?_⟩
     rintro y' ⟨j', other⟩
@@ -160,7 +159,6 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
     chaseₛ
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
   obtain_dep ⟨u,_,p⟩ := (read b y).mp h
-  obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'
-  balance [p.prefix_l z, base]
+  balance [p.prefix_l z, base] via [(read b' y').mp h']
 
 end YesMetaZFC.SetTheory.Descriptive

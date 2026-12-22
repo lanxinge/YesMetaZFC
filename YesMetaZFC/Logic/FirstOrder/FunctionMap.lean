@@ -33,7 +33,7 @@ end FunctionMap
 mutual
 
 /-- 对项执行函数符号映射与 free 变量重命名。 -/
-noncomputable def Term.mapFunction {σ : Signature.{u, v, w}}
+noncomputable defₛ Term.mapFunction {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (freeRenaming : VariableRenaming sourceFree targetFree)
     (functionMap : FunctionMap σ targetFree) :
@@ -45,10 +45,9 @@ noncomputable def Term.mapFunction {σ : Signature.{u, v, w}}
       functionMap function (Arguments.mapFunction freeRenaming functionMap arguments)
 
 /-- 对异质参数列执行函数符号映射。 -/
-noncomputable def Arguments.mapFunction {σ : Signature.{u, v, w}}
+noncomputable defₛ Arguments.mapFunction {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
-    (freeRenaming : VariableRenaming sourceFree targetFree)
-    (functionMap : FunctionMap σ targetFree) :
+    (freeRenaming functionMap) :
     {sorts : List σ.SortSymbol} → Arguments σ bound sourceFree sorts →
       Arguments σ bound targetFree sorts
   | _, .nil => Arguments.nil

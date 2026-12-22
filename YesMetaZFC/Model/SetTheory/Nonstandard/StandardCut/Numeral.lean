@@ -42,8 +42,8 @@ noncomputable def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
 
 @[simp] theoremₛ num0_closed_l (k) .. (x hx) : (num0_m k x).FreeClosed := by
   induction k generalizing n with
-  | zero => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx]
-  | succ k ih => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx, ih]
+  | zero => closedₛ [num0_m, hx]
+  | succ k ih => closedₛ [num0_m, hx, ih]
 
 theoremₛ num0_delta_l (k) .. (x) : (num0_m k x).IsDelta0 := by
   induction k generalizing n with
@@ -63,8 +63,8 @@ theoremₛ num_exists_l (hKP : M.Models KP) (k) : ∃ x : M.Domain, Num_d k x :=
   induction k with
   | zero => exact KP.exists_empty hKP
   | succ k ih =>
-    obtain ⟨x, hx⟩ := ih
-    obtainₛ y, hy := ⟪succₛ(x)⟫
+    obtainₛ x from ih
+    letₛ y := ⟪succₛ(x)⟫
     exact ⟨y, x, hx, hy⟩
 
 theoremₛ num_unique_l (hE) {k} {x y : M.Domain} (hx : Num_d k x) (hy : Num_d k y) : x = y := by
@@ -134,7 +134,7 @@ theoremₛ num_lt_iff_l (K : M.Models KP) {i j} {a b}
     (ha : Num_d i a) (hb : Num_d j b) : M.mem a b ↔ i < j := by
   refine ⟨?_, num_lt_l K.1 ha hb⟩
   intro h
-  obtain ⟨k, hk⟩ := (num_members_l K.1 hb).mp h
+  obtainₛ k from (num_members_l K.1 hb).mp h
   exact (num_injective_l K ha hk).symm ▸ k.isLt
 
 end YesMetaZFC.SetTheory.Internal

@@ -128,7 +128,7 @@ theoremₛ free_accept (mode depth parameter index output)
   | 3 =>
     exact accept_rule freeReplace (by table_mem)
       (fun i : Fin 4 => [depth, parameter, index, output][i]) nofun
-      (List.forall_mem_singleton.mpr (lookup_accept parameter index output h))
+      (List.forall_mem_singleton.mpr (fillₛ lookup_accept .. h))
   | _ + 4 => cases h
 
 private theoremₛ application_accept (kind mode depth parameter symbol : Nat) (input : List Tree) (output)
@@ -158,7 +158,7 @@ theoremₛ term_accept (mode depth parameter) : (input : Tree) → (output : Nat
       rcases xs with _ | ⟨⟨i, _ | _⟩, args⟩ <;> try contradiction
       obtain_dep ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
-      exact application_accept 1 _ _ _ _ _ _ (by table_mem) (arguments_accept _ _ _ args out hArgs)
+      exact application_accept 1 _ _ _ _ _ _ (by table_mem) (fillₛ arguments_accept via [])
     | _ + 3 => cases h
 termination_by structural input => input
 

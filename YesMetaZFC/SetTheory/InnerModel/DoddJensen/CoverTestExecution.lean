@@ -40,8 +40,8 @@ include law
 private theoremₛ dj_exec_step_l (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
     (call : Dj_callable_d t G)
     (p l q : V) (il : Run l.val) (iq : Run q.val)
-    {n : Nat} (hn : n < 5) (op : Sop_d I n p.val l.val q.val)
-    (shape : p.three_d l q (Sop_d I n)) (x : V) :
+    {n} (hn : n < 5) (op : Sop_d I n p.val l.val q.val)
+    (shape : p.three_d l q (Sop_d I n)) (x) :
     ∃ y : V, Ra_tm_d k t.U S p.val x.val y.val ∧ p.three_d x y (Ra_tm_d k X G) := by
   have b := ja_base_l K t.family.ordinal t.family.level src.1.2.1
   have target {y : V} (val : Ra_tm_body_d k t.U S l.val q.val x.val y.val n) :=
@@ -94,8 +94,7 @@ private theoremₛ dj_exec_step_l (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
       (code d r e id' ir ie) (un a w ia iw)
   | _ + 5 => omega
 
-theoremₛ Dj_tracks_d.run_l (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
-    (call : Dj_callable_d t G) (p x : V) :
+theoremₛ Dj_tracks_d.run_l (tr call p x) :
     ∃ y : V, Ra_tm_d k t.U S p.val x.val y.val ∧ p.three_d x y (Ra_tm_d k X G) := by
   apply Dj_exec_d.read_l Z p x
   apply ra_tm_induction_l Z t.iso.transitive Run ?_ ?_ ?_ p.val p.inside_l

@@ -27,7 +27,7 @@ theoremₛ fe_recursion_identity_l (hE : E.Models ZF) {X U K}
       · rintro ⟨b,ba,by'⟩
         exact ⟨b,(fn.bound_l by').1,(read b a).mpr ⟨(fn.bound_l by').1,(fn.bound_l ax).1,ba⟩,by'⟩
       · rintro ⟨b,_,ba,by'⟩
-        exact ⟨b,((read b a).mp ba).2.2,by'⟩
+        balance via []
   have identity : Wc_graph_d X S D := by
     refine ⟨(fn0_function_l (ZF.modelsKP hE) fd).1.1,fun a x ax => ?_⟩
     obtain ⟨ha,rfl⟩ := (id a x).mp ax
@@ -36,7 +36,7 @@ theoremₛ fe_recursion_identity_l (hE : E.Models ZF) {X U K}
     · intro ya
       have hy := trans a ha y ya
       exact ⟨y,hy,(read y a).mpr ⟨hy,ha,ya⟩,(id y y).mpr ⟨hy,rfl⟩⟩
-    · chaseₛ
+    · balance via []
   intro a x ax
   exact wc_value_unique_l hE.1 (ZF.separates_l hE) wf ⟨K,graph,ax⟩ ⟨D,identity,(id a a).mpr ⟨(fn.bound_l ax).1,rfl⟩⟩
 

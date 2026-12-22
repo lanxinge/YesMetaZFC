@@ -18,7 +18,7 @@ theoremₛ Dj_limit_raw_d.image_l {α L Q G A p H R q c C S E}
     (h : Dj_limit_raw_d α L Q G A p H R q c C S E) :
     Dj_limit_raw_d (e α) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) (e q) (e c) (e C) (e S) (e E) := by
   obtain_dep ⟨sys, lim, classes, model, mem, ext⟩ := h
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => E), fun _ => C⟩
+  let ρ := envₛ[C, E]
   have ext' : Wc_ext_d (e (ρ.bound 0)) (e (ρ.bound 1)) := by transferₛ from ext via e
   exact ⟨sys.image_l k l e ei full, lim.image_l k l e ei full, classes.image_l k l e ei full lim,
     (smdl0_iff_l l).mpr (image_smdl_l e ei full k l ((smdl0_iff_l k).mp model)), mem.image_l k l e ei full, ext'⟩
@@ -41,11 +41,11 @@ theoremₛ Dj_lim_proj_d.image_l {α q F P} (h : Dj_lim_proj_d α q F P) :
   have read (a b g : M.Domain) : Rd_entry_d a b g ↔ Rd_entry_d (e a) (e b) (e g) := by
     balance [image_entry_iff_l, KP.exists_pair, l.1]
   have f : M.IsSetFunction (kp_pair_l k) P := ⟨h.1, h.2.1⟩
-  have f' := KP.kp_function_image_l k l e ei full f
+  haveₛ f' := KP.kp_function_image_l via []
   refine ⟨f'.1, f'.2, ?_, ?_⟩
   · intro i
     constructor
-    · chaseₛ [full, h.2.2, read]
+    · balance via [full, h.2.2, read]
     · rintro ⟨g, ig⟩
       obtain_dep ⟨a, b, ab, rfl, _⟩ := (image_entries_l e full h.1 _ _).mp ig
       balance [Iff.mpr, image_member_l, ((h.2.2.1 a).mpr ⟨b, ab⟩)]
@@ -78,16 +78,16 @@ theoremₛ Dj_limit_succ_d.image_l {α L Q G K b Y V P} (h : Dj_limit_succ_d α 
     · intro hy
       obtain_dep ⟨x, hx, rfl⟩ := (full V y).mp hy
       obtain_dep ⟨hY, B, Bx, hx⟩ := (mark x).mp hx
-      exact ⟨mem.mpr hY, e B, read.mp Bx, read.mp hx⟩
+      balance [mem.mpr, read.mp]
     · rintro ⟨hy, B, By, hS⟩
       obtain_dep ⟨D, x, Dx, rfl, rfl⟩ := (image_entries_l e full (fn0_function_l k iso.function).1.1 _ _).mp By
       exact mem.mpr ((mark x).mpr ⟨mem.mp hy, D, Dx, read.mpr hS⟩)
   · obtain_dep ⟨i, hi, a, ia⟩ := ne
-    exact ⟨e i, mem.mpr hi, e a, read.mp ia⟩
+    balance [mem.mpr, read.mp]
   · intro i a f ia if'
     obtain_dep ⟨j, a₀, ja, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
     obtain_dep ⟨_, f₀, _, _, rfl⟩ := (image_entries_l e full proj.1 _ _).mp if'
-    exact read.mp (crit j a₀ f₀ ja (read.mpr if'))
+    balance [read.mp]
 
 theoremₛ Dj_limit_fail_d.image_l {α L Q G} (h : Dj_limit_fail_d α L Q G) :
     Dj_limit_fail_d (e α) (e L) (e Q) (e G) := by

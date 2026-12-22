@@ -51,11 +51,11 @@ theoremₛ Ra_power_cut_d.relation_l (du : M.mem D U) (rel : M.IsSetRelationOn I
     have rv : M.IsSetRelationOn I A V := ⟨rel.1,fun x y e =>
       ⟨dv x (rel.2 x y e).1,dv y (rel.2 x y e).2⟩⟩
     obtain_dep ⟨H,C,P,j,b,core⟩ := ra_c1_exists_l Z hw oa lx hs tv vx px
-    have eq := (core.rel_sound_l Z hw oa lx hs tv rv sv hp).2.2.2.1
+    have eq := (fillₛ core.rel_sound_l via []).2.2.2.1
     exact eq ▸ core.hull
   have low : M.MemberSubset ν σ := by
     rcases KP.ordinal_trichotomy_l k lim.1 hp.1.1 with eq | lt | sn
-    · exact eq ▸ fun _ h => h
+    · balance [eq]
     · exact hp.1.1.transitive _ lt
     have su := ((ht σ).mp sn).1
     obtain_dep ⟨q,qu,pair⟩ := cu.1.pair_l k du su
@@ -83,10 +83,10 @@ theoremₛ Ra_power_cut_d.relation_l (du : M.mem D U) (rel : M.IsSetRelationOn I
 omit cut in
 /-- 第一次加入新 κ 子集时，等号也被排除。 -/
 theoremₛ Ra_first_power_d.relation_l (first : Ra_first_power_d A ν U κ α X W)
-    (du : M.mem D U) (rel : M.IsSetRelationOn I A D) :
+    (du rel) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ ∃ c R σ p, Spred_d I c X A R ∧ Ra_p1_d k ω c X σ p ∧
       M.MemberSubset σ X ∧ M.mem ν σ := by
-  obtain_dep ⟨c,R,σ,p,hs,hp,sx,alt⟩ := first.toRa_power_cut_d.relation_l Z hw lim lu ht kn num du rel
+  obtain_dep ⟨c,R,σ,p,hs,hp,sx,alt⟩ := fillₛ first.toRa_power_cut_d.relation_l via [num]
   rcases alt with club | ⟨low,closed⟩
   · exact .inl club
   refine .inr ⟨c,R,σ,p,hs,hp,sx,?_⟩

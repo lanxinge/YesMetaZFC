@@ -37,7 +37,7 @@ noncomputable def modusPonens {T : SetTheory} {axioms : AxiomPresentation T} {fr
   | _ => none
 
 /-- 规则标签依次为逻辑公理、理论公理、MP、全称一般化、free strengthening、统一替换。 -/
-noncomputable def tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
+noncomputable defₛ tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
     (free : SetContext) (input : Tree) : Option (Result axioms free) :=
       match input with
       | .node 0 [axiomTree] => do
@@ -67,29 +67,28 @@ noncomputable def tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxi
 termination_by sizeOf input
 
 /-- 自然数正向解码：格式、语法、公理及每条推导规则都检查成功才返回闭证书。 -/
-noncomputable def decode {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
+noncomputable defₛ decode .. (decodeAxiom)
     (code : Nat) : Option (ClosedProofCertificate axioms) := do
   let input ← NatPacket.decode code
   let ⟨conclusion, proof⟩ ← tree decodeAxiom [] input
   return ⟨conclusion, proof⟩
 
 /-- 可计算的自然数证明检查器。 -/
-noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
-    (code : Nat) (formula : SetSentence) : Bool :=
+noncomputable defₛ check .. (decodeAxiom code) (formula : SetSentence) : Bool :=
   match decode decodeAxiom code with
   | none => false
   | some certificate => certificate.check formula
 
 /-- 成功解码的闭证书可重放为原理论中的普通推导。 -/
-theoremₛ decode_sound {T : SetTheory} {axioms : AxiomPresentation T}
-    (decodeAxiom : AxiomDecoder axioms) {code : Nat} {certificate : ClosedProofCertificate axioms}
+theoremₛ decode_sound .. {axioms}
+    (decodeAxiom) {code} {certificate}
     (_hDecoded : decode decodeAxiom code = some certificate) :
-    Derives T [] certificate.conclusion := ⟨certificate.proof.replay⟩
+    ⊢ₘ[T] certificate.conclusion := ⟨certificate.proof.replay⟩
 
 /-- 检查器的接受结果可靠，拒绝分支不需要任何对象理论假设。 -/
 theoremₛ check_sound .. {axioms}
     (decodeAxiom) {code} {formula}
-    (hChecked : check decodeAxiom code formula = true) : Derives T [] formula := by
+    (hChecked : check decodeAxiom code formula = true) : ⊢ₘ[T] formula := by
   unfold check at hChecked
   split at hChecked
   · contradiction

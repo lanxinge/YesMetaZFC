@@ -68,7 +68,7 @@ theoremₛ Ck_pool_d.represent_l (hZF) {B R z b D W a : M.Domain}
     (sub : ∀ v, v ∈ x → v ∈ y) : ∃ t, M.mem t W ∧ Qval_d M B R z U t x := by
   obtain_dep ⟨s,_,sx⟩ := value_name_l x
   obtain_dep ⟨S,ha,hS⟩ := check_name_l M (check_range_l M hZF) hb check
-  obtain_dep ⟨t,nt,_,bound,tx⟩ := normalize_name_l O hZF g hS ha sx value sub
+  obtain_dep ⟨t,nt,_,bound,tx⟩ := fillₛ normalize_name_l via []
   refine ⟨t,(pool t).mpr ?_,tx⟩
   intro v hv
   obtain_dep ⟨s,p,pair,hp,_⟩ := (name_unfold_l M (name_ops_l M hZF) B t).mp nt v hv
@@ -92,7 +92,7 @@ include hZF
 theoremₛ ck_pools_l (B D : M.Domain) : ∃ U, ∀ t,
     M.mem t U ↔ ∃ b, M.mem b B ∧ Ck_bound_d B b D t := by
   obtainₛ V, range := ⟪b ∈ B ↦ W | Ck_pool_d(B, b, D, W)⟫
-  case total => exact fun b hb => ck_pool_exists_l hZF hb D
+  case total => balance [ck_pool_exists_l]
   case unique => exact fun b _ W W' hW hW' => hW.unique_l hZF.1 hW'
   obtainₛ U, union := ⟪⋃V⟫
   refine ⟨U,fun t => (union t).trans ⟨?_,?_⟩⟩

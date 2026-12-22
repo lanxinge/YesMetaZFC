@@ -67,9 +67,8 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
   let u : Fin 11 → Term 11 := .bound
   let α := co_levy_data_m u
   let φ : Formula 1 4 := .existsE co_ma_tail_s.code.erase
-  let names : Fin 4 → Term 11 := Fin.cases (.bound 7) (Fin.cases (.bound 8)
-    (Fin.cases (.bound 9) (fun _ => .bound 10)))
-  have free : ∀ i, (names i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  let names : Fin 4 → Term 11 := [.bound 7, .bound 8, .bound 9, .bound 10].get
+  have free : ∀ i, (names i).freeSupport = [] := by rowₛ
   have input : Formula.satisfies ρ α := (co_levy_data_sat_l I Z.1 ρ u).mpr
     ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (σ : Env N 11)
@@ -86,8 +85,8 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
     obtain_dep ⟨CE,wE,kE,_,aE,power,_⟩ := lcoll_cardinals_l CN hw wη hκ κη reg strong rank coll O close g bg e ei ef ev
     let zE := ZFC.models_zf_l CE
     let IE := kp_pair_l (ZF.modelsKP zE)
-    obtainₛ P, hP := ⟪𝒫((e (σ.bound 1)))⟫ via zE
-    obtain_dep ⟨T,hT⟩ := ma_prep_rel_exists_l CE wE kE aE hP (power P hP)
+    letₛ P := ⟪𝒫((e (σ.bound 1)))⟫ via zE
+    obtainₛ T from ma_prep_rel_exists_l CE wE kE aE hP (power P hP)
     obtain_dep ⟨O₁,_,ccc,top,_⟩ := ma_prep_rel_forcing_l CE wE kE aE hT
     have xw : ξ.bound 0 = e (σ.bound 0) := qval_unique_l (vx 0) (ev _ _ cw)
     have xk : ξ.bound 1 = e (σ.bound 1) := qval_unique_l (vx 1) (ev _ _ ck)
@@ -126,11 +125,11 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
       rw [xa,xt]
       exact top₀
   let ζ := co_ma_tail_env_l w k a t
-  have nn : ∀ i, Name_d M B (ζ.bound i) := Fin.cases nw (Fin.cases nk (Fin.cases na (fun _ => nt)))
+  have nn : ∀ i, Name_d M B (ζ.bound i) := by rowₛ
   have bz : b ≠ B := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ bB)
   have env_eq : (⟨fun i => (names i).eval ρ,ρ.free⟩ : Env M 4) = ζ := by
     rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))),rfl⟩
+    exact ⟨by rowₛ,rfl⟩
   have ns (i) : Name_d M B ((names i).eval ρ) :=
     congrArg (fun (η : Env M 4) => Name_d M B (η.bound i)) env_eq ▸ nn i
   have ex := forces_of_countable_generics_l (Γ := ZFC) φ co_ma_tail_s.code.closed α
@@ -151,11 +150,11 @@ theoremₛ co_ma_tail_structure_l {B R b w k a t T} (hE : Extensional M)
   have hs := (forces_conj_l _ _ _ b).mp h
   have hp := (forces_conj_l _ _ _ b).mp hs.2
   have ht := (forces_conj_l _ _ _ b).mp hp.2
-  exact ⟨(forces_env_l hE _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) b).mp
+  exact ⟨(forces_env_l hE _ (preord_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) b).mp
       ((forces_bind_l hE _ _ _ b).mp hp.1),
-    (forces_env_l hE _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) b).mp
+    (forces_env_l hE _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) b).mp
       ((forces_bind_l hE _ _ _ b).mp ht.1),
-    (forces_env_l hE _ (top_m_freeClosed _ _ _ rfl rfl rfl) _ _ (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) b).mp
+    (forces_env_l hE _ (top_m_freeClosed _ _ _ rfl rfl rfl) _ _ (by rowₛ) b).mp
       ((forces_bind_l hE _ _ _ b).mp ht.2)⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -217,7 +216,7 @@ theoremₛ co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t} (hw : M.IsO
   let ξ := (co_ma_tail_env_l (M := E) (j ω) (j κ) (j η) (j b)).push D
   have vals : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) := Fin.cases vt
     (Fin.cases (checks _ _ cw) (Fin.cases (checks _ _ ck) (Fin.cases (checks _ _ ca) (fun _ => checks _ _ ct))))
-  have spec := (forcing_closed_truth_l Z O g₀ co_ma_tail_s.code.erase co_ma_tail_s.code.closed ρ ξ vals).mp ⟨b,gb,force⟩
+  have spec := (fillₛ forcing_closed_truth_l via [O, g₀, co_ma_tail_s.code.closed, vals]).mp ⟨b,gb,force⟩
   simp only [co_ma_tail_s, schema_read] at spec
   obtain_dep ⟨sat,_⟩ := (Formula.satisfies_conj_iff ..).mp spec
   have tail : Ma_prep_rel_d IE (j ω) (j κ) (j η) D := (ma_prep_rel_sat_l IE CE.1 ξ _ _ _ _).mp sat
@@ -230,13 +229,13 @@ theoremₛ co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t} (hw : M.IsO
   obtain_dep ⟨f,mem,_,fo,over⟩ := compare.symm_l
   obtain_dep ⟨e,_,_,ev,CD,wD,kD,aD,power,ma⟩ := work gD
   have ground x : Gval_d E (j η) D (j η) H (j x) (e (j x)) := by
-    obtain_dep ⟨d,hd⟩ := gD.inhabited
+    obtainₛ d from gD.inhabited
     obtain_dep ⟨p,ep,pQ,dp⟩ := top d (gD.proper d hd).1
-    have hp := gD.upward d p hd pQ dp
+    haveₛ hp := gD.upward via []
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l E zE pQ (j x)
     exact ⟨p,s,hp,cs,ev _ _ ⟨p,ep,cs⟩⟩
   let ρ := ((⟨fun _ => e (j η),fun _ => e (j η)⟩ : Env _ 1).push (e (j κ))).push (e (j ω))
-  let φ : Formula 1 3 := co_levy_ma_result_m (.bound 0) (.bound 1) (.bound 2)
+  let φ := set! (ω κ η) ⟪⌜co_levy_ma_result_m⌝ₚ(ω, κ, η)⟫
   let C₁ := preserves_zfc_l L CM g
   have sat : Formula.satisfies ρ φ := (co_levy_ma_result_sat_l
     (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CD))) CD.1 ρ _ _ _).mpr ⟨wD,kD,aD,power,ma⟩

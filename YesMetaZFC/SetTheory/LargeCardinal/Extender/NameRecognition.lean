@@ -42,8 +42,8 @@ include hw crit
 theoremₛ Eg_tuple_d.fixed_l (sx : M.mem s X) (seq : Eg_tuple_d ω d s) (ux : M.mem u X) :
     Eg_test_d j s u ↔ M.mem s u := by
   obtain_dep ⟨n,nw,fn⟩ := seq
-  have fix := crit.fixed_seq_l Z emb (hw.subset_limitOrdinal k (crit.limit_l Z emb) n nw) sx fn
-  obtain_dep ⟨v,_,uv⟩ := emb.inject.1.2.2 u ux
+  haveₛ fix := crit.fixed_seq_l via [hw.subset_limitOrdinal k (crit.limit_l Z emb) n nw]
+  chaseₛ [emb.inject] at u as ⟨v,_,uv⟩
   have read : M.mem s u ↔ M.mem s v := by
     transferₛ via emb.delta using [fix,uv] reading Formula.satisfies_mem_iff
   exact (Eg_test_d.image_l Z emb uv).trans read.symm
@@ -57,7 +57,7 @@ theoremₛ Eg_trace_d.recognize_l (src : Eg_source_d ω d X)
   apply (trace n nw a inj x xx).trans
   constructor
   · rintro ⟨_,hit⟩
-    exact ⟨x,ar.low_l Z hw ob lv src.closed agree nw xx,hit,
+    exact ⟨x,(fillₛ ar.low_l via [src.closed]),hit,
       fun s sx seq => (seq.fixed_l Z emb hw crit sx xx).symm⟩
   · rintro ⟨u,uv,⟨v,im,av⟩,same⟩
     obtain_dep ⟨D,D',dx,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
@@ -66,7 +66,7 @@ theoremₛ Eg_trace_d.recognize_l (src : Eg_source_d ω d X)
       intro s sd
       have sx := src.transitive D dx s sd
       have seq : Eg_tuple_d ω d s := ⟨n,nw,(sp s).mp sd⟩
-      exact (same s sx seq).trans (seq.fixed_l Z emb hw crit sx (agree.sub _ uv))
+      exact (same s sx seq).trans (fillₛ seq.fixed_l via [agree.sub _ uv])
     have high : Eg_same_d D' y v := by
       transferₛ from eq via emb.delta using [dd,xy,im,eg_same_delta_l] reading eg_same_sat_l
     exact ⟨ar,y,xy,(high a ((sp' a).mpr (inj.1.mono_target_l ld))).mpr av⟩

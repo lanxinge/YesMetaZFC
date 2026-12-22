@@ -33,7 +33,7 @@ private theoremₛ ra_pc_row_l {A F G T U p} (h : Ra_pc_cert_d A F T)
     ∃ n, M.mem n U ∧ ∃ c, M.mem c U ∧ ∃ x, M.mem x U ∧
       Rd_triple_d p n c x ∧ KP.N0_d n ∧ Ra_pc_step_d A U G n c x := by
   obtain_dep ⟨n, hn, c, hc, x, hx, tag, on, s⟩ := h.row p hp
-  exact ⟨n, t n hn, c, t c hc, x, t x hx, tag, on, s.mono_l t f⟩
+  balance [s.mono_l]
 
 /-- 两张行表在原层内合并，原有行的高度、码及值均保持原样。 -/
 private theoremₛ ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U} (hw : M.IsOmega ω)
@@ -69,8 +69,8 @@ private theoremₛ ra_pc_append_l (Z) {ω A a C F T n c x} (hw oa hC ht h ff)
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  have hn := ja_natural_mem_l Z hC hx on
-  obtain_dep ⟨r, hr⟩ := pc_triple_exists_l k n c x
+  haveₛ hn := ja_natural_mem_l via []
+  obtainₛ r from pc_triple_exists_l k n c x
   have hrC := cl .triple n c x hn hc hx r (rd_triple_value_l k.1 hr)
   obtain_dep ⟨G, hG, insert⟩ := rd_insert_closed_l k cl (tr T ht F h.graph) hrC
   obtain_dep ⟨V, hv, tv, tv', inside⟩ := rd_finite_enclosed_l k cl ht h.trans (G :: n :: c :: x :: L) (by
@@ -103,11 +103,11 @@ theoremₛ ra_pc_leaf_local_l (Z) {ω A a C b X} (hw oa hC) (ob : M.IsOrdinal b)
   have tr := ja_value_trans_l K hC
   obtain_dep ⟨e, he, _⟩ := hw.1.1
   have oe := KP.n0_empty_l he
-  have eC := ja_natural_mem_l Z hC xC oe
-  have bC := ra_index_mem_l K ob hX xC tr cl.1
-  obtain_dep ⟨H, hH, hHist⟩ := ra_history_local_l Z ob hX xC tr cl
+  haveₛ eC := ja_natural_mem_l via []
+  haveₛ bC := ra_index_mem_l via [cl.1]
+  obtain_dep ⟨H, hH, hHist⟩ := fillₛ ra_history_local_l via []
   obtain_dep ⟨T, hT, tT, eT⟩ := ja_transitive_enclosure_l Z hC eC
-  obtain_dep ⟨c, hc⟩ := (kp_pair_l k).total e b
+  obtainₛ c from (kp_pair_l k).total e b
   have cC := cl.1 .opair e b e eC bC eC c (rd_opair_value_l k.1 hc)
   have base : Ra_pc_cert_d A e T := ⟨tT, eT, fun p hp => (he p hp).elim⟩
   refine ⟨c, ra_pc_append_l Z hw oa hC hT base (ZF.finite_empty_l (kp_pair_l k) Z hw he) oe cC xC [e, b, H] ?_ ?_⟩
@@ -128,10 +128,10 @@ theoremₛ ra_pc_cut_local_l (Z) {ω A a C c x y} (hw oa hC) (h : Ra_pc_local_d 
   have ⟨cC, xC⟩ := h.inside_l (ja_value_trans_l K hC)
   have yC := cl.2 x xC y cut
   obtain_dep ⟨T, hT, F, _, n, nT, hf, ff, hx⟩ := h
-  obtainₛ z, hz := ⟪succₛ(n)⟫
-  obtain_dep ⟨t, ht⟩ := num_exists_l k 14
+  letₛ z := ⟪succₛ(n)⟫
+  obtainₛ t from num_exists_l k 14
   have tC := ja_natural_mem_l Z hC xC (num_natural_l k.1 ht)
-  obtain_dep ⟨d, hd⟩ := (kp_pair_l k).total t c
+  obtainₛ d from (kp_pair_l k).total t c
   have dC := cl.1 .opair t c t tC cC tC d (rd_opair_value_l k.1 hd)
   exact ⟨d, ra_pc_append_l Z hw oa hC hT hf ff (KP.n0_succ_l k.1 (hf.at_l hx).2.2.2.1 hz) dC yC
     [t] (fun p hp => (List.mem_singleton.mp hp).symm ▸ tC) (fun V G tv fg ts => .inr (.inl
@@ -160,9 +160,9 @@ theoremₛ ra_pc_apply_local_l (Z) {ω A a C c d e u v w x} (hw oa hC) (f : Rd_s
     intro i hi
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl
-    · exact (hF.at_l hc).2.2.2.1
-    · exact (hG.at_l hd).2.2.2.1
-    · exact (hH.at_l he).2.2.2.1)
+    · balance [hF.at_l]
+    · balance [hG.at_l]
+    · balance [hH.at_l])
   have rc : Pc_read_d D z c u :=
     (show Pc_read_d F z c u from ⟨n, high n (by simp), hc⟩).mono_l (fun p hp => jD p (fJ p hp))
   have rd : Pc_read_d D z d v :=
@@ -173,9 +173,9 @@ theoremₛ ra_pc_apply_local_l (Z) {ω A a C c d e u v w x} (hw oa hC) (f : Rd_s
     exact ⟨(hD.at_l hi).2.1, (hD.at_l hi).2.2.1⟩
   obtain_dep ⟨t, ht⟩ := num_exists_l k (pc_tag_l f)
   have tC := ja_natural_mem_l Z hC xC (num_natural_l k.1 ht)
-  obtain_dep ⟨r, hr⟩ := pc_triple_exists_l k c d e
+  obtainₛ r from pc_triple_exists_l k c d e
   have rC := cl .triple c d e cC dC eC r (rd_triple_value_l k.1 hr)
-  obtain_dep ⟨p, hp⟩ := (kp_pair_l k).total t r
+  obtainₛ p from (kp_pair_l k).total t r
   have pC := cl .opair t r t tC rC tC p (rd_opair_value_l k.1 hp)
   refine ⟨p, ra_pc_append_l Z hw oa hC hb hD fd oz pC xC [t, r] ?_ ?_⟩
   · intro s hs

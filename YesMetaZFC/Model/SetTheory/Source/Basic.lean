@@ -32,7 +32,7 @@ theoremₛ source_core_closed_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) :
     exact (Definitional.Formula.freeClosed_bind_iff_of_closed _ hφ _).mpr (definitions.bodyFreeClosed r)
   case neg φ ih => exact ih hφ
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
-    exact ⟨ih hφ.1, jh hφ.2⟩
+    balance [hφ.1, hφ.2]
   case forallE φ ih | existsE φ ih => exact ih hφ
 
 theoremₛ source_core_sat_l {M : Structure.{u}} {a n} (φ) (ρ : Env M n) :
@@ -44,11 +44,11 @@ theoremₛ source_core_sat_l {M : Structure.{u}} {a n} (φ) (ρ : Env M n) :
     cases r <;> simp [definitions, Semantics.interpretation,
       Definitional.Semantics.satisfies, Definitional.Env.substitute, Definitional.Term.eval, Env.push] <;> rfl
   case neg φ ih => exact not_congr (ih ρ)
-  case conj φ ψ ih jh => exact and_congr (ih ρ) (jh ρ)
+  case conj φ ψ ih jh => balance [and_congr]
   case disj φ ψ ih jh => balance [or_congr, ih, jh]
   case imp φ ψ ih jh => balance [imp_congr, ih, jh]
   case iff φ ψ ih jh => balance [iff_congr, ih, jh]
   case forallE φ ih => exact forall_congr' (fun x => ih (ρ.push x))
-  case existsE φ ih => exact exists_congr (fun x => ih (ρ.push x))
+  case existsE φ ih => balance [exists_congr]
 
 end YesMetaZFC.SetTheory.Internal

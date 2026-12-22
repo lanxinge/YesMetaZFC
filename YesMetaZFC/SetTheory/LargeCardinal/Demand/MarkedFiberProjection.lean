@@ -15,33 +15,33 @@ private theoremₛ td_recode_inverse_l {n P Q f g b q}
     (rec : Fseq_recode_d I f b q) : Fseq_recode_d I g q b := by
   refine ⟨fb.1.1,fun i u => ⟨?_,?_⟩⟩
   · intro iu
-    obtain_dep ⟨v,_,iv⟩ := fq.2.2 i (fb.input_mem_of_pairMember iu)
+    chaseₛ [fq] at i as ⟨v,_,iv⟩
     obtain_dep ⟨u',iu',uv⟩ := (rec.2 i v).mp iv
-    exact ⟨v,iv,(inv v u).mpr (fb.1.2 i u' u iu' iu ▸ uv)⟩
+    chaseₛ
   · rintro ⟨v,iv,vu⟩
     obtain_dep ⟨u',iu',uv⟩ := (rec.2 i v).mp iv
-    exact ff.2 u' u v uv ((inv v u).mp vu) ▸ iu'
+    balance [ff.2]
 
 /-- 沿实际字母双射取树的像，在原词域上给出精确回拉方程。 -/
 theoremₛ td_fiber_tree_image_l {ω P Q f H J T}
     (space : Fseq_space_d I ω P H) (words : Fseq_space_d I ω Q J) (tree : Tree_d H T)
     (bij : M.IsSetBijectionFromTo I f P Q) :
     ∃ S, Tree_d J S ∧ Tr_pull_d I f H S T := by
-  obtainₛ g, ig, inv := ⟪invₛ(f)⟫ via bij
+  obtainₛ g, ig, inv := ⟪invₛ(f)⟫
   obtain_dep ⟨S,pull⟩ := tr_pull_exists_l I Z g J T
-  refine ⟨S,pull.tree_l I Z ig.1.1 words space tree,fun b => ⟨?_,?_⟩⟩
+  refine ⟨S,(fillₛ pull.tree_l via [ig.1.1]),fun b => ⟨?_,?_⟩⟩
   · intro bt
     have bh := tree.1 b bt
     obtain_dep ⟨n,nw,fb⟩ := (space b).mp bh
     obtain_dep ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z bij.1.1 fb
-    have qb := td_recode_inverse_l Z bij.1 inv fb fq bq
+    haveₛ qb := td_recode_inverse_l via [bij.1]
     exact ⟨bh,q,(pull q).mpr ⟨(words q).mpr ⟨n,nw,fq⟩,b,bt,qb⟩,bq⟩
   · rintro ⟨bh,q,qS,bq⟩
     obtain_dep ⟨n,_,fb⟩ := (space b).mp bh
     have fq := bq.function_l I Z bij.1.1 fb
-    have qb := td_recode_inverse_l Z bij.1 inv fb fq bq
+    haveₛ qb := td_recode_inverse_l via [bij.1]
     obtain_dep ⟨_,b',bt,qb'⟩ := (pull q).mp qS
-    exact qb'.unique_l I Z.1 qb ▸ bt
+    balance [qb'.unique_l, Z.1]
 
 /-- 字母重括号保留同步词的实数列。 -/
 private theoremₛ td_fiber_left_l {ω L V Y Q f b q w a x h k}
@@ -57,13 +57,13 @@ private theoremₛ td_fiber_left_l {ω L V Y Q f b q w a x h k}
     obtain_dep ⟨i,j,c,l,r,il,lv,jr,pr⟩ := read v p vp
     obtain_dep ⟨u,y,nu,ny,uv⟩ := (zip n v).mp nv
     have nl := (kpair_injective_l M uv lv).1 ▸ nu
-    obtain_dep ⟨d,_,t,ht,lt⟩ := (letters l).mp (fw.output_mem_of_pairMember nl)
+    obtain_dep ⟨d,_,t,ht,lt⟩ := (letters l).mp (by chaseₛ)
     have hj := (kpair_injective_l M lt il).2 ▸ ht
     obtain_dep ⟨m,_,s,_,tm⟩ := (aux j).mp hj
     exact ⟨i,r,((cols.rows n i m s).mp ⟨l,j,nl,il,tm⟩).1,pr⟩
   refine ⟨cols.real,fun n i => ⟨?_,?_⟩⟩
   · intro ni
-    obtain_dep ⟨p,_,np⟩ := fq.2.2 n (cols.real.input_mem_of_pairMember ni)
+    chaseₛ [fq, (cols.real.input_mem_of_pairMember ni)] at n as ⟨p,_,np⟩
     obtain_dep ⟨j,q,nj,hq⟩ := left np
     exact ⟨p,q,np,(cols.real.1.2 n j i nj ni) ▸ hq⟩
   · rintro ⟨p,q,np,ip⟩
@@ -86,16 +86,16 @@ theoremₛ Td_fiber_product_d.projection_l
   let kp := ZF.modelsKP Z
   constructor
   · rintro ⟨q,fq,path,real⟩
-    obtainₛ g, ig, inverse := ⟪invₛ(f)⟫ via bij
+    obtainₛ g, ig, inverse := ⟪invₛ(f)⟫
     obtain_dep ⟨b,fb,qb⟩ := ZF.fseq_compose_l I Z ig.1.1 fq
     have bq := td_recode_inverse_l Z ig.1 (fun u v => (inverse v u).symm) fq fb qb
-    have bp := (pull.branch_l I Z hw bij.1.1 space words fb bq).mpr path
+    have bp := (fillₛ pull.branch_l via [bij.1.1]).mpr path
     obtain_dep ⟨d,e,fd,fe,rows⟩ := cl_pair_maps_l Z pair
     obtain_dep ⟨w,fw,bw⟩ := ZF.fseq_compose_l I Z fd fb
     obtain_dep ⟨a,fa,ba⟩ := ZF.fseq_compose_l I Z fe fb
-    have zip := td_zip_of_recode_l Z pair fd fe rows fb bw ba
+    haveₛ zip := td_zip_of_recode_l via []
     obtain_dep ⟨x',h,k,cols⟩ := sync.split_l Z fw
-    have left := td_fiber_left_l Z read fq fw sync.aux sync.alphabet bq zip cols
+    haveₛ left := td_fiber_left_l via [sync.aux, sync.alphabet]
     have eq := real.1.1.1.eq_of_pairMember_iff Z.1 left.1.1.1 (fun i v => (real.2 i v).trans (left.2 i v).symm)
     subst x'
     balance [fn0_of_function_l] via [(prod.branch w x h k fw cols).mpr]

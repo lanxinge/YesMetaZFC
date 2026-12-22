@@ -21,13 +21,13 @@ theoremₛ ra_s1_assign_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω) {d}
   let I := kp_pair_l k
   induction d with
   | zero =>
-    obtainₛ e, he := ⟪∅[M]⟫
+    letₛ e := ⟪∅[M]⟫
     have h := Structure.IsSequenceOfLength.empty I he
     exact ⟨e, e, he, ⟨h.2.1, h.2.2, fun j hj => (he j hj).elim⟩, fun j => j.elim0⟩
   | succ d ih =>
     obtain_dep ⟨b, s, nb, hs, h⟩ := ih (fun j => v j.castSucc) (fun j => x j.castSucc)
       (fun j => num j.castSucc) (fun j => inside j.castSucc)
-    obtainₛ c, hc := ⟪succₛ(b)⟫
+    letₛ c := ⟪succₛ(b)⟫
     have ob := hw.members_areOrdinals k b (num_mem_l Z.1 hw nb)
     obtain_dep ⟨t, ht, rows⟩ := Combinatorics.tr_append_l I k ob hc hs (inside (Fin.last d))
     refine ⟨c, t, ⟨b, nb, hc⟩, ht, fun j => ?_⟩
@@ -49,7 +49,7 @@ theoremₛ pr_s1_query_l (Z) {ω c C A R H u}
   obtain_dep ⟨a, n, F, r, v, ha, num, compile⟩ := pr_s1_code_l I Z hw hp cp
   let x j := ((ρ.push u').bound j).val
   have inside' : ∀ j, M.mem (x j) H := Fin.cases hu inside
-  obtain_dep ⟨b, s, nb, fs, arg⟩ := ra_s1_assign_l Z hw v x num inside'
+  obtain_dep ⟨b, s, nb, fs, arg⟩ := fillₛ ra_s1_assign_l via []
   have bw := num_mem_l Z.1 hw nb
   have iw := num_mem_l Z.1 hw (num 0)
   have ff := fs.mono_target_l I sub
@@ -63,7 +63,7 @@ theoremₛ pr_s1_query_l (Z) {ω c C A R H u}
     have ne : v j.succ ≠ v 0 := fun eq => Nat.succ_ne_zero j.val (num_injective_l k (num j.succ) (eq ▸ num 0))
     have hf := (fill.2 _ _).mpr ⟨vw, .inl ⟨vb, arg j.succ⟩⟩
     exact (upd.2 _ _).mpr (.inr ⟨ne, hf⟩)
-  exact (ssk_wit_decode_l I Z.1 bw ff fill upd).trans (compile.sat_l I Z ha.1 hs tr hg (ρ.push y) args)
+  exact (ssk_wit_decode_l I Z.1 bw ff fill upd).trans (fillₛ compile.sat_l via [ha.1])
 
 theoremₛ Pr_compile_d.default_read_l (Z) {ω c C A R u a n F r b s : M.Domain}
     (hw hs tr)
@@ -113,7 +113,7 @@ theoremₛ pr_s1_default_query_l (Z) {ω c C A R H u e : M.Domain}
   let x (j : Fin (d+1)) := ((ρ.push e').bound j.castSucc).val
   have num' (j : Fin (d+1)) : Num_d j.val (w j) := num j.castSucc
   have inside' : ∀ j, M.mem (x j) H := Fin.cases he inside
-  obtain_dep ⟨b, s, nb, fs, arg⟩ := ra_s1_assign_l Z hw w x num' inside'
+  obtain_dep ⟨b, s, nb, fs, arg⟩ := fillₛ ra_s1_assign_l via []
   exact ⟨a, n, F, r, v 0, b, s, ha, num_mem_l Z.1 hw (num 0), num_mem_l Z.1 hw nb, fs,
     compile.default_read_l Z hw hs tr hu ha.1 num nb (fs.mono_target_l I sub) ρ (fun j => arg j.succ) last⟩
 

@@ -30,7 +30,7 @@ structure FormulaTemplate (templateFree : SetContext) where
 namespace FormulaTemplate
 
 /-- 将模板的 free 槽位一次性映射到目标上下文。 -/
-noncomputable def instantiate
+noncomputable defₛ instantiate
     {templateFree bound free : SetContext}
     (template : FormulaTemplate templateFree)
     (substitution : VariableSubstitution signature templateFree bound free) :
@@ -40,12 +40,11 @@ noncomputable def instantiate
 
 /-- 模板 body 的 `Delta0` 分类沿类型化实例化直接保持。 -/
 theoremₛ instantiate_delta0
-    {templateFree bound free : SetContext}
-    {ℬ : Formula.LevyBound signature}
-    (template : FormulaTemplate templateFree)
+    ..
+    {ℬ}
+    (template)
     (hBody : Formula.IsDelta0 ℬ template.body)
-    (substitution :
-      VariableSubstitution signature templateFree bound free) :
+    (substitution) :
     Formula.IsDelta0 ℬ
       (template.instantiate substitution) := by balance [Formula.IsDelta0.substituteMapped]
 
@@ -157,18 +156,18 @@ noncomputable abbrev Quaternary :=
     [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
 
 /-- 单参数模板的类型化应用。 -/
-noncomputable def apply_one
+noncomputable defₛ apply_one
     (template : Unary)
-    {bound free : SetContext}
-    (term : SetTerm bound free) :
+    {bound free}
+    (term) :
     SetFormula bound free :=
   template.instantiate
     (VariableSubstitution.cons term VariableSubstitution.empty)
 
 /-- 双参数模板的类型化应用。 -/
-noncomputable def apply_two
+noncomputable defₛ apply_two
     (template : Binary)
-    {bound free : SetContext}
+    {bound free}
     (left right : SetTerm bound free) :
     SetFormula bound free :=
   template.instantiate
@@ -177,9 +176,9 @@ noncomputable def apply_two
 
 /-! 三参数模板为 schema 条件保留 formula、certificate、base 三个槽位。 -/
 
-noncomputable def apply_three
+noncomputable defₛ apply_three
     (template : Ternary)
-    {bound free : SetContext}
+    {bound free}
     (first second third : SetTerm bound free) :
     SetFormula bound free :=
   template.instantiate
@@ -188,9 +187,9 @@ noncomputable def apply_three
         (VariableSubstitution.cons third VariableSubstitution.empty)))
 
 /-- 四参数模板的类型化应用。 -/
-noncomputable def apply_four
+noncomputable defₛ apply_four
     (template : Quaternary)
-    {bound free : SetContext}
+    {bound free}
     (first second third fourth : SetTerm bound free) :
     SetFormula bound free :=
   template.instantiate
@@ -261,8 +260,7 @@ noncomputable def apply_four
 @[simp] theoremₛ apply_two_weakenFree
     (template)
     {bound free}
-    (introduced)
-    (left right : SetTerm bound free) :
+    (introduced left right) :
     (template.apply_two left right).weakenFree introduced =
       template.apply_two (left.weakenFree introduced)
         (right.weakenFree introduced) := by
@@ -279,7 +277,7 @@ noncomputable def apply_four
     {free}
     (replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
-        (template.apply_one (.bvar .here)) =
+        (template.apply_one bₘ[.here]) =
       template.apply_one replacement := by balance [apply_one_substituteMapped]
 
 
@@ -289,10 +287,10 @@ noncomputable def apply_four
     {free}
     (right replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
-        (template.apply_two (.bvar .here)
+        (template.apply_two bₘ[.here]
           (right.weakenBound SetSort.set)) =
       template.apply_two replacement right := by
-  change (template.apply_two (.bvar .here) (right.weakenBound SetSort.set)).substituteMapped
+  change (template.apply_two bₘ[.here] (right.weakenBound SetSort.set)).substituteMapped
     (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId = _
   simp only [apply_two_substituteMapped, Term.substituteMapped,
     VariableSubstitution.instantiateTop, term_substituteMapped_instantiateTop_weakenBound]
@@ -446,9 +444,9 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
     (term replacement) :
     Formula.instantiateTop replacement
       (template
-        (term.weakenBound SetSort.set ·ₘ (.bvar .here))) =
+        (term.weakenBound SetSort.set ·ₘ bₘ[.here])) =
       template (term ·ₘ replacement) := by
-  change (template.apply_one (term.weakenBound SetSort.set ·ₘ (.bvar .here))).substituteMapped
+  change (template.apply_one (term.weakenBound SetSort.set ·ₘ bₘ[.here])).substituteMapped
     (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId =
       template.apply_one (term ·ₘ replacement)
   simp only [apply_one_substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
@@ -463,12 +461,12 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
         (VariableSubstitution.instantiateTop replacement)
         VariableSubstitution.freeId
         (template
-          (term.weakenBound SetSort.set ·ₘ (.bvar .here))) =
+          (term.weakenBound SetSort.set ·ₘ bₘ[.here])) =
       template (term ·ₘ replacement) := by
   change
     Formula.instantiateTop replacement
       (template
-        (term.weakenBound SetSort.set ·ₘ (.bvar .here))) =
+        (term.weakenBound SetSort.set ·ₘ bₘ[.here])) =
       template (term ·ₘ replacement)
   balance [apply_one_instantiateTop]
 
@@ -479,10 +477,10 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
     (left right replacement) :
     Formula.instantiateTop replacement
       (template
-        (left.weakenBound SetSort.set ·ₘ (.bvar .here))
-        (right.weakenBound SetSort.set ·ₘ (.bvar .here))) =
+        (left.weakenBound SetSort.set ·ₘ bₘ[.here])
+        (right.weakenBound SetSort.set ·ₘ bₘ[.here])) =
       template (left ·ₘ replacement) (right ·ₘ replacement) := by
-  change (template.apply_two (left.weakenBound SetSort.set ·ₘ (.bvar .here)) (right.weakenBound SetSort.set ·ₘ (.bvar .here))).substituteMapped
+  change (template.apply_two (left.weakenBound SetSort.set ·ₘ bₘ[.here]) (right.weakenBound SetSort.set ·ₘ bₘ[.here])).substituteMapped
     (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId =
       template.apply_two (left ·ₘ replacement) (right ·ₘ replacement)
   simp only [apply_two_substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
@@ -493,16 +491,16 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 @[simp] theoremₛ apply_four_instantiateTop
     (template)
     {bound free}
-    (first second third fourth replacement : SetTerm bound free) :
+    (first second third fourth replacement) :
     Formula.instantiateTop replacement
       (template
-        (first.weakenBound SetSort.set ·ₘ (.bvar .here))
-        (second.weakenBound SetSort.set ·ₘ (.bvar .here))
-        (third.weakenBound SetSort.set ·ₘ (.bvar .here))
-        (fourth.weakenBound SetSort.set ·ₘ (.bvar .here))) =
+        (first.weakenBound SetSort.set ·ₘ bₘ[.here])
+        (second.weakenBound SetSort.set ·ₘ bₘ[.here])
+        (third.weakenBound SetSort.set ·ₘ bₘ[.here])
+        (fourth.weakenBound SetSort.set ·ₘ bₘ[.here])) =
       template (first ·ₘ replacement) (second ·ₘ replacement)
         (third ·ₘ replacement) (fourth ·ₘ replacement) := by
-  change (template.apply_four (first.weakenBound SetSort.set ·ₘ (.bvar .here)) (second.weakenBound SetSort.set ·ₘ (.bvar .here)) (third.weakenBound SetSort.set ·ₘ (.bvar .here)) (fourth.weakenBound SetSort.set ·ₘ (.bvar .here))).substituteMapped
+  change (template.apply_four (first.weakenBound SetSort.set ·ₘ bₘ[.here]) (second.weakenBound SetSort.set ·ₘ bₘ[.here]) (third.weakenBound SetSort.set ·ₘ bₘ[.here]) (fourth.weakenBound SetSort.set ·ₘ bₘ[.here])).substituteMapped
     (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId =
       template.apply_four (first ·ₘ replacement) (second ·ₘ replacement) (third ·ₘ replacement) (fourth ·ₘ replacement)
   simp only [apply_four_substituteMapped, Term.substituteMapped, Arguments.substituteMapped,

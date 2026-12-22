@@ -41,8 +41,8 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
   obtain_dep ⟨q,zq⟩ := il_root_map_l Z big linear hz ((big.model_domain z).mpr ⟨c,zc⟩) hi
   obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp hi
   obtain ⟨f,if₀⟩ := (pair.factor_domain i).mp hi
-  have bp := big.elementary z i q c N R b Y E zq zc ib srcN.1 row
-  have sp := small.elementary z i p d D S a B L zp zd ia srcD.1 lo
+  haveₛ bp := big.elementary via [srcN.1]
+  haveₛ sp := small.elementary via [srcD.1]
   have sourceExt : Rf_ext_d I N R := fun x hx y hy same => congrArg Subtype.val
     ((smem_ext_l I srcN.1 srcN.2 trN Z.1).eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun t => same t.val t.property))
   have ext : Wc_ext_d Y E := by balance [bp.extensional_l Z, srcN.1]
@@ -56,23 +56,23 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
         intro ax
         exact bad ⟨x.val,ax,fun y ay yx => ih ⟨y,sub y ay⟩ yx ay⟩
     exact ne.elim fun x hx => none ⟨x,sub x hx⟩ hx
-  obtain_dep ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := wc_smaps_l Z hw row well ext
+  obtain_dep ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := fillₛ wc_smaps_l via []
   obtain_dep ⟨j,jm,jread⟩ := smap_comp_l I Z bp iso
-  obtain_dep ⟨_,fn,ran,_⟩ := pair.row i m f a B L b Y E im if₀ ia ib lo row
-  have dm := pair.marker_move z i q D m zq zD im
-  obtain_dep ⟨D',dN',md⟩ := onto.1.1.2.2 m (bp.1.1.output_mem_of_pairMember dm)
-  have dN := bp.1.1.input_mem_of_pairMember dm
+  obtain_dep ⟨_,fn,ran,_⟩ := fillₛ pair.row .. im if₀ ia ib lo row
+  haveₛ dm := pair.marker_move .. zq zD im
+  chaseₛ [onto] at m as ⟨D',dN',md⟩
+  chaseₛ as dN : M.mem D N
   have dj := (jread D D').mpr ⟨dN,m,dm,md⟩
   have trD' : M.TransitiveSet D' := by
-    let φ : Formula 1 1 := Formula.isTransitive .newest
+    let φ := class! ⟪x | Trans(x)⟫
     let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
     let σ : Env M 1 := ⟨fun _ => D',fun _ => D'⟩
     have dφ : φ.IsDelta0 := .forallMem _ (.forallMem _ (.mem ..))
     transferₛ from trD via jm
   have nonempty : ∃ x, M.mem x D' := by
-    obtain_dep ⟨x,hx⟩ := lo.2.1
-    obtain_dep ⟨y,hy,xy⟩ := fn.1.2.2 x hx
-    obtain_dep ⟨v,_,yv⟩ := onto.1.1.2.2 y hy
+    obtainₛ x from lo.2.1
+    chaseₛ [fn] at x as ⟨y,hy,xy⟩
+    chaseₛ [onto] at y as ⟨v,_,yv⟩
     exact ⟨v,((large.2 v D').mp ((iso.relation_l I Z hw row large.1 yv md).mp ((ran y).mpr ⟨x,xy⟩))).2.2⟩
   obtain_dep ⟨d',S',sm,rel⟩ := smdl_membership_l I Z nonempty
   have small' : Smem_d I d' D' S' := ⟨sm,rel⟩
@@ -81,9 +81,9 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
   have le x (hx : M.mem x D) y (xy : Rd_entry_d x y k) : Rd_entry_d x y j := by
     obtain_dep ⟨_,u,xu,uy⟩ := (kread x y).mp xy
     obtain_dep ⟨v,uv,vy⟩ := (hread u y).mp uy
-    obtain_dep ⟨v',_,xv'⟩ := bp.1.1.2.2 x (trN D dN x hx)
+    chaseₛ [bp.1, (trN D dN x hx)] at x as ⟨v',_,xv'⟩
     have x0 := (identity x x).mpr ⟨hx,rfl⟩
-    have uv' := pair.commute z i p q f₀ f zp zq zf if₀ x u x v' xu x0 xv'
+    haveₛ uv' := pair.commute .. zp zq zf if₀ x u x v' xu x0 xv'
     have eq := fn.1.1.2 u v' v uv' uv
     exact (jread x y).mpr ⟨trN D dN x hx,v,eq ▸ xv',vy⟩
   refine_pack ⟨N',D',c',R',d',S',j,k,trN',trD',dN',large,small',jm,km,dj,?_,?_⟩

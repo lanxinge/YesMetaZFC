@@ -24,13 +24,13 @@ theoremₛ mh_branch_delta_l {n} (ω Q T x q : Term n) : (mh_branch_m ω Q T x q
     (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom _ _ _))))))
 
 /-- 除实际分支的存在量词外，余下的投影公式是有界的。 -/
-noncomputable def mh_projection_m {n} (ω Q T x : Term n) : Formula 1 n :=
+noncomputable defₛ mh_projection_m .. (ω Q T x) : Formula 1 n :=
   .existsE (mh_branch_m ω.weaken Q.weaken T.weaken x.weaken .newest)
 
 theoremₛ mh_projection_closed_l .. (ω Q T x) (hw : ω.freeSupport = [])
     (hq : Q.freeSupport = []) (ht : T.freeSupport = []) (hx : x.freeSupport = []) :
     (mh_projection_m ω Q T x).FreeClosed := by
-  simp -implicitDefEqProofs [mh_projection_m, Definitional.Formula.FreeClosed, hw, hq, ht, hx]
+  closedₛ [mh_projection_m, hw, hq, ht, hx]
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
@@ -50,7 +50,7 @@ theoremₛ mh_branch_iff_l {ω Q F T x q} (hw : M.IsOmega ω) (space : Fseq_spac
       balance via [left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia]
     refine ⟨f,branch,fn0_function_l kp fx,fun i a => ⟨push,?_⟩⟩
     rintro ⟨p,b,ip,pair⟩
-    obtain_dep ⟨a',_,ia'⟩ := fx.2.1 i (fq.bound_l ip).1
+    chaseₛ [fx] at i as ⟨a',_,ia'⟩
     obtain_dep ⟨p',b',ip',pair'⟩ := push ia'
     have eq := f.1.2 i p' p ip' ip
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
@@ -59,7 +59,7 @@ theoremₛ mh_branch_iff_l {ω Q F T x q} (hw : M.IsOmega ω) (space : Fseq_spac
     · intro i _ a _ ia
       obtain_dep ⟨p,b,ip,pair⟩ := (left.2 i a).mp ia
       obtain_dep ⟨s,sp,bs⟩ := (kpair_union_l M pair b).mpr (.inr rfl)
-      exact_pack ⟨p,fq.output_mem_of_pairMember ip,ip,s,sp,b,bs,pair⟩
+      exact_pack ⟨p,by chaseₛ,ip,s,sp,b,bs,pair⟩
     · intro n hn
       obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
       have fs := rs.isSetFunctionFromTo fq (hw.transitive kp n hn)
@@ -71,7 +71,7 @@ theoremₛ mh_projection_sat_l .. (ρ : Env M n) (ω Q T x) {F}
       Tp_projection_d I (ω.eval ρ) (ω.eval ρ) (Q.eval ρ) F (T.eval ρ) (x.eval ρ) := by
   simp only [mh_projection_m, Formula.satisfies_exists_iff, mh_branch_sat_l Z.1,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact exists_congr fun _ => mh_branch_iff_l Z hw space
+  balance [exists_congr, mh_branch_iff_l]
 
 /-- 枝的每条边出现在某个树节点中。因此控制树的传递闭包已经足够。 -/
 theoremₛ Mh_branch_d.hmem_l {ω θ K Q T x q} (hw)

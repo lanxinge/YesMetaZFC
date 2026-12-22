@@ -33,7 +33,7 @@ theoremₛ lr_relative_l {a b U L} (g : Lr_map_d k ω B j Φ)
   obtain_dep ⟨N, xn⟩ := g.value_l X.property
   let ρ : Env H 3 := ⟨Fin.cases t (Fin.cases i (fun _ => X)), fun _ => t⟩
   let ξ : Env M 3 := ⟨Fin.cases U (Fin.cases b (fun _ => N)), fun _ => U⟩
-  have mirror := g.sat_l Z hw read ρ ξ (Fin.cases tt (Fin.cases ab (fun _ => xn)))
+  have mirror := g.sat_l Z hw read ρ ξ (by rowₛ)
   exact ⟨N, eq ▸ xn, (Relative.ja_value_sat_l ξ .newest (.bound 1) (.bound 2)).mp
     (mirror.mp ((Relative.ja_value_sat_l ρ .newest (.bound 1) (.bound 2)).mpr lx))⟩
 
@@ -44,8 +44,8 @@ theoremₛ lr_injection_l {f F a b x y} (g)
   let ρ (s t r : M.Domain) : Env M 3 := ⟨Fin.cases s (Fin.cases t (fun _ => r)), fun _ => s⟩
   have read s t r : Formula.satisfies (ρ s t r) φ ↔ M.IsSetInjectionFromTo I r s t :=
     (co_inj0_sat_l Z.1 (ρ s t r) .newest (.bound 1) (.bound 2)).trans (co_inj0_iff_l k)
-  exact (read x a f).symm.trans ((g.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (co_inj0_delta_l ..)
-    (ρ x a f) (ρ y b F) (Fin.cases xy (Fin.cases ab (fun _ => ff)))).trans (read y b F))
+  exact (read x a f).symm.trans ((g.delta_l Z hw φ (by closedₛ) (co_inj0_delta_l ..)
+    (ρ x a f) (ρ y b F) (by rowₛ)).trans (read y b F))
 
 variable (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
 include h
@@ -72,7 +72,7 @@ theoremₛ Dj_lift_d.seed_map_l {U L}
   let a : D.Domain := ⟨U, cu⟩
   obtain_dep ⟨X, lx⟩ := Relative.ja_value_exists_l a (ZF.models_kpi_l W) t
   have im := dj_core_inner_l Z ω
-  have raw := Relative.ja_value_image_l Subtype.val im.inj im.full lx
+  haveₛ raw := Relative.ja_value_image_l .. im.inj im.full lx
   obtain_dep ⟨N, ln, ly⟩ := lr_relative_l Z hw h.toLr_map_d read tt h.image lv
   have eq : X.val = N := Relative.ja_value_unique_l U K raw ly
   exact ⟨N, ln, ly, eq ▸ X.property⟩
@@ -85,6 +85,6 @@ theoremₛ Dj_lift_d.no_collapse_l .. (ut ct)
   have g := h.toLr_map_d
   intro a ae f fl
   obtain_dep ⟨F, ff⟩ := g.value_l (g.trans L (g.src_l ln) f fl)
-  exact h.no_inj_l Z hw ut ct ae ff (cn.transitive_l Z ((g.mem_l Z hw ff ln).mp fl))
+  exact fillₛ h.no_inj_l via [cn.transitive_l Z ((g.mem_l Z hw ff ln).mp fl)]
 
 end YesMetaZFC.SetTheory.InnerModel

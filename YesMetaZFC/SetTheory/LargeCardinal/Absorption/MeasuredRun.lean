@@ -71,13 +71,12 @@ theoremₛ nm_branch_ranges_l
   have ut := v_transitive_l J rankU
   have order := tree.diagram.order
   have a₀ := tree.root o ho
-  have hX₀ := top.1.1.input_mem_of_pairMember xV
+  chaseₛ as hX₀ : M.mem X X₀
   obtain_dep ⟨_,eid,_⟩ := smap_identity_l J Z₀ (X := X) (c := a) hw
   obtain ⟨_,owner₀⟩ := (tree.sources o a a₀).image_mem_l Z₀ mx.1 mx xt eid
   have wP := pt X hX₀ ω owner₀.omega_mem
-  have wU := top.1.1.output_mem_of_pairMember (top.omega_l J Z₀ hw pt ut mp mt wP)
-  obtain_dep ⟨_,S,full⟩ := ic_regular_model_l hZFC hw
-    (ZF.v_ordinal_height_l Z₀ rankU (hw.isOrdinal kp) wU) regU rankU
+  chaseₛ as wU : M.mem ω U
+  obtain_dep ⟨_,S,full⟩ := fillₛ ic_regular_model_l via [ZF.v_ordinal_height_l Z₀ rankU (hw.isOrdinal kp) wU]
   obtain_dep ⟨_,mt'⟩ := full.source.code
   obtain_dep ⟨_,eS⟩ := smem_unique_l J Z₀.1 mt' mt
   subst S
@@ -110,8 +109,7 @@ theoremₛ nm_branch_ranges_l
       ⟨And.left,fun hy => ⟨hy,Or.inr (Or.inl outside)⟩⟩)
   let ρ : Env M 10 := ⟨fun i => [B,H,ω,e,U,V,F,κ,μ,T].get i,fun _ => ω⟩
   let φ : UnarySchema 10 := {
-    code := closedₛ nm_branch_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
+    code := closedₛ set! (i B H ω e U V F κ μ T) ⟪⌜nm_branch_row_m⌝ₚ(B, H, ω, e, U, V, F, κ, μ, T, i)⟫ }
   have sat i : φ.denote ρ i ↔ Nm_branch_row_d Z₀ B H ω e U V F κ μ T i :=
     readₛ nm_branch_row_sat_l Z₀ ..
   intro i
@@ -171,8 +169,8 @@ theoremₛ nm_branch_ranges_l
     obtain ⟨t,mt₀⟩ := (cd m).mp (branch.subset m bm)
     obtain_dep ⟨Y₁,T₁,my⟩ := tree.diagram.models m b pc
     obtain_dep ⟨N₁,S₁,mn⟩ := tree.diagram.models i b' nc
-    obtain_dep ⟨Y₂,b₀,W₁,cy,my',et,er,g,eg,zg,tg⟩ := rows m r t z b Y₁ T₁ mr mt₀ mz pc my
-    obtain_dep ⟨N₂,b₁,W₂,cn,mn',es,eq,g',eg',ng',sg'⟩ := rows i q s n b' N₁ S₁ iq is in₀ nc mn
+    obtain_dep ⟨Y₂,b₀,W₁,cy,my',et,er,g,eg,zg,tg⟩ := fillₛ rows .. mr mt₀ mz pc my
+    obtain_dep ⟨N₂,b₁,W₂,cn,mn',es,eq,g',eg',ng',sg'⟩ := fillₛ rows .. iq is in₀ nc mn
     have eY := dr.eq Z₀.1 er.1.1.2.1
     subst Y₂
     have zn := cone.toIt_embedding_d.comp_l Z₀ tree.diagram branch.subset edge mz in₀
@@ -198,10 +196,10 @@ theoremₛ nm_branch_ranges_l
       have en := cn.unique_l Z₀ cy
       have st := cn.graph_unique_l Z₀ cy
       subst N₂ s
-      have fm := tree.diagram.elementary ξ i f c Y₁ T₁ c Y₁ T₁ edge pc nc my mn
+      haveₛ fm := tree.diagram.elementary .. edge pc nc my mn
       have gg : g = g' := eg.1.1.1.1.eq_of_pairMember_iff Z₀.1 eg'.1.1.1.1
         (fun x y => (fg.2 x y).trans ⟨fun ⟨z,xz,zy⟩ => (identity x z xz).symm ▸ zy,fun xy => by
-          obtain_dep ⟨z,_,xz⟩ := fm.1.1.2.2 x (eg'.1.1.input_mem_of_pairMember xy)
+          chaseₛ [fm.1] at x as ⟨z,_,xz⟩
           exact ⟨z,xz,identity x z xz ▸ xy⟩⟩)
       subst g'
       have rq := nm_leg_unique_l Z₀ (cy.bijection_l kp) er.1.1.1.1 eq.1.1.1.1
@@ -218,9 +216,9 @@ theoremₛ nm_branch_ranges_l
       exact ⟨⟨r,Y,l,P₀,R₁,τ,k,u,iq,dr,mp,pt,top,hA,kκ,uμ,yV,cut⟩,advance (fun _ h => h)⟩
     · obtain ⟨s₀,xs⟩ := (cd ξ).mp ((tree.diagram.model_domain ξ).mpr ⟨c,oc⟩)
       obtain_dep ⟨X₁,R₂,mx₁⟩ := tree.diagram.models ξ c oc
-      obtain_dep ⟨X₂,c',R₃,cx,mx',ex⟩ := table ξ s₀ c X₁ R₂ xs oc mx₁
-      obtain ⟨j₀,hj₀⟩ := tree.diagram.map_l Z₀ (order.root_l Z₀ ho ξ ((tree.diagram.model_domain ξ).mpr ⟨c,oc⟩))
-      have zj := tree.diagram.elementary o ξ j₀ a X R c X₁ R₂ hj₀ a₀ oc mx.1 mx₁
+      obtain_dep ⟨X₂,c',R₃,cx,mx',ex⟩ := fillₛ table .. xs oc mx₁
+      obtainₛ j₀ from tree.diagram.map_l Z₀ (order.root_l Z₀ ho ξ ((tree.diagram.model_domain ξ).mpr ⟨c,oc⟩))
+      haveₛ zj := tree.diagram.elementary via [mx.1]
       have owner := root.map_l Z₀ hw mx₁ zj
       have power := (owner.map_l Z₀ hw mx'.1 ex).power_l Z₀ hw cx.transitive mx'
       let k₁ : (smdl_structure_l J (R := R₁) mp.1.2.1).Domain := ⟨k,top.1.1.input_mem_of_pairMember kκ⟩
@@ -236,7 +234,7 @@ theoremₛ nm_branch_ranges_l
       have hq := nm_leg_unique_l Z₀ (cn.bijection_l kp) eh.1.1.1.1 eq.1.1.1.1
         (fun _ _ => eh.1.1.input_mem_of_pairMember) (fun _ _ => eq.1.1.input_mem_of_pairMember) back sg'
       subst h
-      obtain_dep ⟨K₁,_,κK⟩ := er.1.1.2.2 κ₂ ky
+      chaseₛ [er.1] at κ₂ as ⟨K₁,_,κK⟩
       have kk' := ((cut.2 κ₂ K₁).mp κK).2
       have values y := nm_active_value_read_l Z₀ (ω := ω) (U := U) (A := A)
         cf ex.1.1.1 ff er.1.1.1 pay xs kk ll mr κK iq (y := y)

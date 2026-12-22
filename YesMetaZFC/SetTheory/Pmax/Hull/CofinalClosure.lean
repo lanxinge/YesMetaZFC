@@ -27,23 +27,23 @@ private theoremₛ mh_cofinal_union_l {ω θ cf μ A U} (hw : M.IsOmega ω)
     (fun T h => (rows T h).imp fun _ h => ⟨h.1,(read ..).mpr h.2⟩)
   obtainₛ R, rg := ⟪ranₛ(f)⟫
   have fr : M.IsSetFunctionFromTo I f A R := ⟨fn.1,fn.2.1,fun T tA => by
-    obtain_dep ⟨ξ,_,tξ⟩ := fn.2.2 T tA
+    chaseₛ [fn] at T as ⟨ξ,_,tξ⟩
     exact ⟨ξ,(rg ξ).mpr ⟨T,tξ⟩,tξ⟩⟩
   have rμ := ZF.ordinal_image_bound_l I Z (lim.1.mem μθ) size fr
-    (fun x hx => ((rg x).mp hx).imp fun _ h => ⟨fn.input_mem_of_pairMember h,h⟩)
+    (fun x hx => ((rg x).mp hx).imp fun _ h => ⟨by chaseₛ,h⟩)
   have rθ : M.MemberSubset R θ := fun x hx => ((rg x).mp hx).elim fun _ h => fn.output_mem_of_pairMember h
   obtain_dep ⟨β,βθ,ub⟩ := (ZF.small_subset_bounded_l I Z hc rθ μc rμ).exists_bound
   obtain_dep ⟨ν, νθ, inf, ⟨j,ji⟩, βν⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ βθ
   obtain_dep ⟨g,gi⟩ := size
   have aν := ZF.exists_compositionInjection Z I gi ji
   refine ⟨ν,νθ,ZFC.infinite_union_l I CM hw inf aν un (fun T ta => ?_)⟩
-  obtain_dep ⟨ξ,_,tξ⟩ := fn.2.2 T ta
+  chaseₛ [fn] at T as ⟨ξ,_,tξ⟩
   have sub : M.MemberSubset ξ β := (ub ξ ((rg ξ).mpr ⟨T,tξ⟩)).elim
     (fun h => h ▸ fun _ h => h) (fun h => (lim.1.mem βθ).transitive.memberSubset h)
   obtain_dep ⟨g,gi⟩ := (read ..).mp (graph T ξ tξ)
-  obtainₛ j, ji := ⟪ξ ↪ β⟫ using I via sub
+  obtainₛ j, ji := ⟪ξ ↪ β⟫ using I
   obtain_dep ⟨k,ki⟩ := βν
-  obtainₛ h, hi := ⟪j ∘ g⟫ via gi, ji
+  obtainₛ h, hi := ⟪j ∘ g⟫
   balance [ZF.exists_compositionInjection Z]
 
 /-- 少于共尾度的节点族属于原遗传片段，节点传递闭包共用一个大小预算。 -/
@@ -61,7 +61,7 @@ theoremₛ mh_cofinal_hmem_l {ω θ cf μ K A} (hw hc wθ μθ μc)
   obtain_dep ⟨ν,νθ,uν⟩ := mh_cofinal_union_l CM hw hc wθ μθ μc cμ un (fun T tC => by
     obtain_dep ⟨a,ha,t⟩ := (rc T).mp tC
     obtain_dep ⟨V,ν,v,νθ,size⟩ := (hK a).mp (sub a ha)
-    exact ⟨ν,νθ,(tc_unique_l Z.1 v t) ▸ size⟩)
+    balance [tc_unique_l, Z.1])
   have aU : M.MemberSubset A U := fun a ha => by
     obtain_dep ⟨T,t⟩ := row a
     exact (un a).mpr ⟨T,(rc T).mpr ⟨a,ha,t⟩,t.2.1⟩
@@ -74,12 +74,12 @@ theoremₛ mh_cofinal_function_l {ω θ cf μ K D f} (hw hc wθ μθ μc hK) (dK
   obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
   obtainₛ A, range := ⟪ranₛ(f)⟫
   have fa : M.IsSetFunctionFromTo I f D A := ⟨fn.1,fn.2.1,fun x hx => by
-    obtain_dep ⟨a,_,xa⟩ := fn.2.2 x hx
+    chaseₛ [fn] at x as ⟨a,_,xa⟩
     exact ⟨a,(range a).mpr ⟨x,xa⟩,xa⟩⟩
   have aμ := ZF.ordinal_image_bound_l I Z (cof.1.1.mem μθ) small fa
-    (fun a ha => ((range a).mp ha).imp fun _ h => ⟨fn.input_mem_of_pairMember h,h⟩)
+    (fun a ha => ((range a).mp ha).imp fun _ h => ⟨by chaseₛ,h⟩)
   have aK := mh_cofinal_hmem_l CM hw hc wθ μθ μc hK
-    (fun a ha => ((range a).mp ha).elim fun _ h => fn.output_mem_of_pairMember h) aμ
+    (fun a ha => ((range a).mp ha).elim fun _ h => by chaseₛ) aμ
   obtainₛ P, pr := ⟪D × A⟫ using I
   have pK := ZF.h_product_limit_l Z hw cof.1 wθ hK dK aK pr
   exact ZF.h_subsets_l I Z cof.1 hK pK f (fun p hp => (pr p).mpr ((fn0_of_function_l (ZF.modelsKP Z) fa).1 p hp))

@@ -104,11 +104,17 @@ private partial def atom? (s : Syntax) : Option Term := Id.run do
   | _ => return none
 
 /-- 默认性质名可供后文直接使用，重名时绝不遮住已有局部证据。 -/
-private def proofName (d : Ident) (pre := "h") : TacticM Ident := do
+private def proofName (d : Ident) (pre := "h") (required := false) : TacticM Ident := do
   let n := d.getId.appendBefore pre
   if (← getLCtx).findFromUserName? n |>.isSome then
+    if required then throwErrorAt d "证据名 {n} 已在使用，请用 obtain_dep 显式指定新名字"
     return mkIdent (← mkFreshUserName n)
   return mkIdentFrom d n
+
+/-- 读一份已有的见证，沿用 `letₛ` 的默认性质名。依赖上下文交给 `obtain_dep` 搬运。 -/
+elab (name := obtainFrom) "obtainₛ " x:ident " from " e:term : tactic => withMainContext do
+  let h ← proofName x (required := true)
+  evalTactic (← `(tactic| obtain_dep ⟨$x:ident, $h:ident⟩ := $e))
 
 private def fresh : TacticM Names := do
   return ⟨mkIdent (← mkFreshUserName `part),mkIdent (← mkFreshUserName `spec)⟩

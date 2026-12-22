@@ -36,7 +36,7 @@ theoremₛ eg_derived_height_l :
       Eg_trace_d ω d ζ V π F := by
   obtain_dep ⟨ρ,U,lr,sup,lu,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
   have height := sup.height_l Z map pass lb lv ht (fun _ h => h) lr lu low
-  have local' := sup.local_size_l Z lv ht num map dz low lr.1 lu
+  haveₛ local' := sup.local_size_l via [lr.1]
   have cover x y (e : Rd_entry_d x y π) := low.image_l Z lv map e
   have fn := (fn0_of_function_l k map.inject.1).retarget_l cover
   have lift : Ra_delta_map_d k V U π := ⟨⟨fn0_function_l k fn,map.inject.2⟩,@map.delta⟩
@@ -48,8 +48,8 @@ theoremₛ eg_derived_height_l :
     exact ⟨T,Y,ty,xy⟩
   have dv := ((ht d).mp db).1
   have tu := ja_value_trans_l K lu
-  have src := ja_generated_source_l Z hw lb.1 lv dv
-  have small := ja_enumerable_l Z hw lb lv ht db num
+  haveₛ src := ja_generated_source_l via [lb.1]
+  haveₛ small := ja_enumerable_l via []
   have agree : Ra_agree_d d V V := ⟨dv,fun _ h => h,small,fun _ h _ => h⟩
   obtain_dep ⟨S,F,seq,fam,measure,coherent,normal,trace⟩ :=
     eg_derived_family_l Z hw lb.1 lv agree src.closed map dz

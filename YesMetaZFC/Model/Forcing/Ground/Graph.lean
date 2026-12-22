@@ -11,17 +11,17 @@ open SetTheory SmallGraph
 universe u v
 variable (M : SetTheory.Structure.{u})
 
-noncomputable def Ground_rep_d (x : M.Domain) (G : WF_graph.{v}) : Prop :=
+noncomputable defₛ Ground_rep_d (x : M.Domain) (G : WF_graph.{v}) : Prop :=
   ∃ c : G.Domain → M.Domain, c G.root = x ∧
     (∀ a d, G.mem a d → M.mem (c a) (c d)) ∧
     (∀ d y, M.mem y (c d) → ∃ a, G.mem a d ∧ c a = y)
 
-noncomputable def ground_node_l {I : Type v} (x : M.Domain) (f : I → M.Domain) : Option I → M.Domain
+noncomputable defₛ ground_node_l {I : Type v} (x) (f : I → M.Domain) : Option I → M.Domain
   | none => x
   | some i => f i
 
-noncomputable def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
-    (x : M.Domain) (f : I → M.Domain) : WF_graph.{v} where
+noncomputable defₛ ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
+    (x f) : WF_graph.{v} where
   Domain := Option I
   nonempty := ⟨none⟩
   root := none
@@ -29,7 +29,7 @@ noncomputable def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
   wf := InvImage.wf (ground_node_l M x f) hM
 
 /-- 一个内部传递包络足以产生该对象的全成员图，无需选择成员的递归呈现。 -/
-theoremₛ ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
+theoremₛ ground_decode_l (hM) (hL : Setlike_d.{u, v} M)
     {x S} (hx : M.mem x S) (hS : M.TransitiveSet S) :
     ∃ G : WF_graph.{v}, Ground_rep_d M x G := by
   obtain_dep ⟨I, f, hf⟩ := hL S
@@ -56,17 +56,17 @@ theoremₛ ground_rep_eq_l {x} {G H : WF_graph.{v}}
   · intro b' hb'
     balance via [hb a (d b') (hab.symm ▸ kf b' b hb')]
 
-noncomputable def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
+noncomputable defₛ Ground_d (x) (y : SG_set.{v}) : Prop :=
   ∃ G : WF_graph.{v}, Ground_rep_d M x G ∧ SG_set.mk G = y
 
 /-- 在同一节点 universe 中直接使用原载体呈现地模型成员关系。 -/
-noncomputable def ground_map_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : SG_set.{u} :=
+noncomputable defₛ ground_map_l (wf : _root_.WellFounded M.mem) (x) : SG_set.{u} :=
   SG_set.mk (ground_graph_l M wf x id)
 
 theoremₛ ground_setlike_l : Setlike_d.{u,u} M := fun a =>
   ⟨{x // M.mem x a},Subtype.val,fun x => ⟨fun h => ⟨⟨x,h⟩,rfl⟩,fun ⟨z,e⟩ => e ▸ z.property⟩⟩
 
-private theoremₛ ground_map_at_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (a : Option M.Domain) :
+private theoremₛ ground_map_at_l (wf x) (a : Option M.Domain) :
     Ground_rep_d M (ground_node_l M x id a) ((ground_graph_l M wf x id).at_node a) :=
   ⟨ground_node_l M x id,rfl,fun _ _ h => h,fun _ y h => ⟨some y,h,rfl⟩⟩
 

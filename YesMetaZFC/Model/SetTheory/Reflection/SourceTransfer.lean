@@ -19,7 +19,7 @@ theoremₛ image_sc_theory_l {ω c X R} (hw : M.IsOmega ω) (hw' : N.IsOmega (e 
     (root : Smdl_d I c X R) (h : Sc_theory_d I ω X R) : Sc_theory_d J (e ω) (e X) (e R) := by
   refine ⟨by balance [image_sc_separation_l, root.2.1, h.separation] ,fun _ η => ?_⟩
   obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e inj full K L root
-  obtain_dep ⟨a,ha⟩ := root.2.1
+  obtainₛ a from root.2.1
   let ρ : Env (smdl_structure_l I (R := R) root.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨a,ha⟩⟩
   have truth := (formula_image_l f onto rel sc_algebra_m ρ).mp (h.algebra root.2.1 ρ)
   exact (Formula.closed_env_l _ sc_algebra_closed_l (funext (fun k => Fin.elim0 k))).mp truth
@@ -32,7 +32,7 @@ theoremₛ image_sc_uniform_l {ω c X R D} (hw hw')
   apply (sc_uniform_mem_l J hN.1 (image_transitive_l e full tr) (image_smem_l e inj full K L root)
     (mem.mpr hD)).mpr
   intro T F n r i j g A space' program' hr' hi' hj' hij hg hA' sub total
-  obtain_dep ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
+  obtain_dep ⟨n,F,program,rfl,rfl⟩ := fillₛ image_sfm_pull_l via []
   obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
   obtain ⟨i,hi,rfl⟩ := (full ω i).mp hi'
   obtain ⟨j,hj,rfl⟩ := (full ω j).mp hj'

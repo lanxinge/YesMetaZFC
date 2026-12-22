@@ -38,20 +38,20 @@ theoremₛ tf_type_rank_l .. (ρ : Env M d) (Y ω δ n h D t) {ν μ X Z c R s U
     Formula.satisfies ρ (tf_type_local_m Y ω δ n h D t) ↔
       Tt_truth_d Q (ω.eval ρ) c (n.eval ρ) s (δ.eval ρ) (D.eval ρ) (t.eval ρ) := by
   have trans := v_transitive_l Q hW
-  have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+  haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
   have hων : M.MemberSubset (ω.eval ρ) ν := fun i hi =>
     (v_ordinal_l Q hV).transitive (δ.eval ρ) hδν i (hδ.1.transitive (ω.eval ρ) hωδ i hi)
   have nat : M.MemberSubset (ω.eval ρ) X := fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i hi)
-  have pow := ZF.v_successor_l Q hZF hV hW hs
+  haveₛ pow := ZF.v_successor_l via []
   have hXY := (pow X).mpr (fun _ h => h)
   have hd := trans X hXY (δ.eval ρ) point
   have hw := trans (δ.eval ρ) hd (ω.eval ρ) hωδ
   have hnY := trans (ω.eval ρ) hw (n.eval ρ) hn
   have hH := (pow (h.eval ρ)).mpr (fp_function_rank_l Q hZF hω hV hων
     (fun i hi => nat i (hω.transitive (ZF.modelsKP hZF) (n.eval ρ) hn i hi)) hh)
-  have hZY := ZF.v_mem_l Q hZF hZ hW ((hs (δ.eval ρ)).mpr (Or.inl hδν))
-  have hωZ := ZF.v_ordinal_mem_l Q hZF hZ hωδ
-  have hDZ := pool.rank_mem_l (ZF.modelsKP hZF) hω hZ hδ hωZ hn hU
+  haveₛ hZY := ZF.v_mem_l via [(hs (δ.eval ρ)).mpr (Or.inl hδν)]
+  haveₛ hωZ := ZF.v_ordinal_mem_l via [hZ]
+  haveₛ hDZ := pool.rank_mem_l via []
   have hDY := trans Z hZY (D.eval ρ) hDZ
   let nz : Nonempty {x // M.mem x (Y.eval ρ)} := ⟨⟨ω.eval ρ, hw⟩⟩
   let N := rt_model_l (Y.eval ρ) nz
@@ -67,7 +67,7 @@ theoremₛ tf_type_rank_l .. (ρ : Env M d) (Y ω δ n h D t) {ν μ X Z c R s U
   have read (sub : M.MemberSubset (t.eval ρ) (D.eval ρ)) :
       Formula.satisfies ρ (lr_rel_m φ Y e) ↔ Tt_truth_d Q (ω.eval ρ) c (n.eval ρ) s (δ.eval ρ) (D.eval ρ) (t.eval ρ) := by
     let u : N.Domain := ⟨t.eval ρ, trans Z hZY (t.eval ρ) (v_subset_mem_l Q hZ hDZ sub)⟩
-    let η : Env N 6 := ⟨Fin.cases u (Fin.cases B (Fin.cases f (Fin.cases k (Fin.cases a (fun _ => w))))), fun _ => f⟩
+    let η := envₛ[u, B, f, k, a, w]
     exact (sc_relative_sat_l trans nz φ (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
       η ρ Y e rfl (by rowₛ)).trans
         (tf_type_source_l hZF hω hV hW hs hw η (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest rfl
@@ -117,36 +117,31 @@ private theoremₛ st_type_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb :
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f →
       M.PairMember Q e D f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  let φ : Formula 1 6 := tf_type_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2) (.bound 1)
+  let φ := set! (h t D n δ ω) ⟪⌜tf_type_m⌝ₚ(ω, δ, n, h, D, t)⟫
   obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
-    (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w)))))
-    (Fin.cases ht (Fin.cases he (Fin.cases hv (Fin.cases hd (fun _ => hw)))))
+    (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w))))) (by rowₛ)
   refine_pack ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' δ U D s f z hV hW hs hZ hδ hωδ
     lower upper fs point constants pool hU fn orig fw fv fd fe ft => ?_⟩
   have hωY := fn.output_mem_of_pairMember fw
-  have hDZ := pool.rank_mem_l (ZF.modelsKP hZF) hω hZ hδ (ZF.v_ordinal_mem_l Q hZF hZ hωδ) hn hU
+  haveₛ hDZ := pool.rank_mem_l via [ZF.v_ordinal_mem_l Q hZF hZ hωδ]
   have sfn := fn0_function_l (ZF.modelsKP hZF) fs
-  let ρ : Env (smdl_structure_l Q (R := R') upper.1.2.1) 5 :=
-    ⟨Fin.cases ⟨z, fn.output_mem_of_pairMember ft⟩ (Fin.cases ⟨D, fn.output_mem_of_pairMember fe⟩
-      (Fin.cases ⟨n, fn.output_mem_of_pairMember fv⟩ (Fin.cases ⟨δ, fn.output_mem_of_pairMember fd⟩
-        (fun _ => ⟨ω, hωY⟩)))), fun _ => ⟨ω, hωY⟩⟩
+  let ρ := envₛ[(smdl_structure_l Q (R := R') upper.1.2.1) | z, D, n, δ, ω]
   have graph h (hh : M.IsSetFunctionFromTo K h n X)
       (same : ∀ i x, M.mem i n → (M.PairMember K i x h ↔ M.PairMember Q i x f)) : Sx_graph_d Q K s h :=
-    fun i x => ⟨fun hx => (orig i x (hh.input_mem_of_pairMember hx)).mpr ((same i x (hh.input_mem_of_pairMember hx)).mp hx),
-      fun hx => (same i x (sfn.input_mem_of_pairMember hx)).mpr ((orig i x (sfn.input_mem_of_pairMember hx)).mp hx)⟩
+    fun i x => ⟨fun hx => (orig i x (by chaseₛ)).mpr ((same i x (by chaseₛ)).mp hx),
+      fun hx => (same i x (by chaseₛ)).mpr ((orig i x (by chaseₛ)).mp hx)⟩
   have atom (h : (smdl_structure_l Q (R := R') upper.1.2.1).Domain) (same : Sx_graph_d Q K s h.val) :
       Formula.satisfies (ρ.push h) φ ↔ Tt_truth_d Q ω c n s δ D z := by
     let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 6 := ⟨(ρ.push h).bound, (ρ.push h).free⟩
     exact (smem_formula_l Q upper _ φ η).symm.trans
       (tf_type_source_l hZF hω hV hW hs hωY η (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2) (.bound 1)
         rfl hZ hδ hωδ lower hn fs point constants pool hDZ same)
-  refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv
-    (Fin.cases ft (Fin.cases fe (Fin.cases fv (Fin.cases fd (fun _ => fw)))))).trans ⟨?_, ?_⟩
+  refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv (by rowₛ)).trans ⟨?_, ?_⟩
   · chaseₛ
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
-    have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
+    haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
       (fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i (hω.transitive (ZF.modelsKP hZF) n hn i hi))) hh)

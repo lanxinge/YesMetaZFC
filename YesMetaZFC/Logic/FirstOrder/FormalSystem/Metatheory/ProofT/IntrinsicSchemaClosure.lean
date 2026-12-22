@@ -32,8 +32,8 @@ inductive WitnessPlan (free : SetContext) :
         WitnessPlan free outer inner
 
 /-- 按依赖索引把最终矩阵封装为纯存在闭包。 -/
-noncomputable def witness_closure
-    {free outer inner : SetContext} :
+noncomputable defₛ witness_closure
+    {free outer inner} :
     WitnessPlan free outer inner →
       SetFormula inner free → SetFormula outer free
   | .nil _, body => body
@@ -69,8 +69,8 @@ inductive BoundedWitnessPlan (free : SetContext) :
         BoundedWitnessPlan free outer inner
 
 /-- 按依赖索引生成嵌套有界存在式。 -/
-noncomputable def bounded_witness_closure
-    {free outer inner : SetContext} :
+noncomputable defₛ bounded_witness_closure
+    {free outer inner} :
     BoundedWitnessPlan free outer inner →
       SetFormula inner free → SetFormula outer free
   | .nil _, body => body
@@ -106,7 +106,7 @@ structure BoundedWitnessTransport
     VariableSubstitution signature sourceFree inner targetFree
 
 /-- 沿计划递归提升 bound/free 替换，并同步改写每一层界项。 -/
-noncomputable def BoundedWitnessPlan.transport
+noncomputable defₛ BoundedWitnessPlan.transport
     {sourceFree sourceOuter sourceInner targetFree targetOuter : SetContext}
     (plan : BoundedWitnessPlan sourceFree sourceOuter sourceInner)
     (boundSubstitution :
@@ -134,13 +134,10 @@ noncomputable def BoundedWitnessPlan.transport
 
 /-- 有界闭包与类型化替换交换，并返回同步运输后的计划。 -/
 theoremₛ bounded_witness_closure_substituteMapped
-    {sourceFree sourceOuter sourceInner targetFree targetOuter : SetContext}
-    (plan : BoundedWitnessPlan sourceFree sourceOuter sourceInner)
+    {sourceFree sourceOuter sourceInner targetFree targetOuter}
+    (plan)
     (body : SetFormula sourceInner sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceOuter targetOuter targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetOuter targetFree) :
+    (boundSubstitution freeSubstitution) :
     (bounded_witness_closure plan body).substituteMapped
         boundSubstitution freeSubstitution =
       let result := BoundedWitnessPlan.transport plan
@@ -215,7 +212,7 @@ noncomputable def BoundedWitnessAssignment
           (VariableSubstitution.cons witnessed.1 outerSubstitution)
 
 /-- 见证赋值最终得到从完整矩阵 bound 上下文到开放上下文的直接替换。 -/
-noncomputable def BoundedWitnessAssignment.finalSubstitution
+noncomputable defₛ BoundedWitnessAssignment.finalSubstitution
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -234,16 +231,13 @@ noncomputable def BoundedWitnessAssignment.finalSubstitution
 
 /-- 完整见证赋值把有界闭包直接归约为最终矩阵的一次替换。 -/
 theoremₛ bounded_witness_closure_intro_assignment
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    {outer inner : SetContext}
-    {plan : BoundedWitnessPlan free outer inner}
-    {outerSubstitution :
-      VariableSubstitution signature outer [] free}
-    (assignment :
-      BoundedWitnessAssignment T Γ plan outerSubstitution)
-    (body)
+    {T}
+    {free}
+    {Γ}
+    {outer inner}
+    {plan}
+    {outerSubstitution}
+    (assignment body)
     (hBody : Γ ⊢ₘ[T]
       body.substituteMapped assignment.finalSubstitution
         VariableSubstitution.freeId) :
@@ -302,8 +296,8 @@ theoremₛ bounded_witness_closure_sigma1
 /-! ## 带闭包的 schema 分支 -/
 
 /-- 把开放项提升到给定的 bound 上下文，提升过程由上下文类型决定。 -/
-noncomputable def weaken_bound_context
-    {free : SetContext}
+noncomputable defₛ weaken_bound_context
+    {free}
     (bound : SetContext)
     (term : SetOpenTerm free) : SetTerm bound free :=
   match bound with
@@ -312,9 +306,8 @@ noncomputable def weaken_bound_context
       (weaken_bound_context rest term).weakenBound sort
 
 theoremₛ weaken_bound_context_eq_embedBoundClosed
-    {free}
-    (bound : SetContext)
-    (term : SetOpenTerm free) :
+    ..
+    (bound term) :
     weaken_bound_context bound term = term.embedBoundClosed bound := by
   induction bound with
   | nil =>
@@ -356,8 +349,8 @@ structure BoundedTernaryBranch (free : SetContext) where
         (condition formula certificate base)
 
 /-- 关闭一个带依赖 witness 的三元 schema 分支。 -/
-noncomputable def BoundedTernaryBranch.condition_closed
-    {free : SetContext}
+noncomputable defₛ BoundedTernaryBranch.condition_closed
+    {free}
     (branch : BoundedTernaryBranch free)
     (formula certificate base : SetOpenTerm free) :
     SetOpenFormula free :=
@@ -368,9 +361,8 @@ noncomputable def BoundedTernaryBranch.condition_closed
       (weaken_bound_context branch.bound base))
 
 theoremₛ BoundedTernaryBranch.condition_closed_delta0
-    {free}
-    (branch : BoundedTernaryBranch free)
-    (formula certificate base : SetOpenTerm free) :
+    ..
+    (branch formula certificate base) :
     Formula.IsDelta0 set_levy_bound
       (branch.condition_closed formula certificate base) := by
   simpa [BoundedTernaryBranch.condition_closed] using
@@ -403,10 +395,10 @@ structure BoundedBinaryBranch (free : SetContext) where
         (condition formula certificate)
 
 /-- 关闭一个带依赖 witness 的二元证书分支。 -/
-noncomputable def BoundedBinaryBranch.condition_closed
-    {free : SetContext}
+noncomputable defₛ BoundedBinaryBranch.condition_closed
+    ..
     (branch : BoundedBinaryBranch free)
-    (formula certificate : SetOpenTerm free) :
+    (formula certificate) :
     SetOpenFormula free :=
   bounded_witness_closure branch.plan
     (branch.condition
@@ -429,13 +421,13 @@ theoremₛ BoundedBinaryBranch.condition_closed_sigma1
   (branch.condition_closed_delta0 formula certificate).to_sigma1
 
 /-- 二元内在证书分支的统一有限析取。 -/
-noncomputable def bounded_binary_condition_list
-    {free : SetContext}
+noncomputable defₛ bounded_binary_condition_list
+    ..
     (branches : List (BoundedBinaryBranch free))
-    (formula certificate : SetOpenTerm free) :
+    (formula certificate) :
     SetOpenFormula free :=
   match branches with
-  | [] => Formula.falsum
+  | [] => ⊥ₘ
   | branch :: rest =>
       branch.condition_closed formula certificate ∨ₘ
         bounded_binary_condition_list rest formula certificate
@@ -500,13 +492,13 @@ theoremₛ bounded_binary_condition_list_neg
       balance [IntrinsicSchema.disj_neg]
 
 /-- 带闭包 schema 分支的统一有限析取。 -/
-noncomputable def bounded_condition_list
-    {free : SetContext}
+noncomputable defₛ bounded_condition_list
+    ..
     (branches : List (BoundedTernaryBranch free))
-    (formula certificate base : SetOpenTerm free) :
+    (formula certificate base) :
     SetOpenFormula free :=
   match branches with
-  | [] => Formula.falsum
+  | [] => ⊥ₘ
   | branch :: rest =>
       branch.condition_closed formula certificate base ∨ₘ
         bounded_condition_list rest formula certificate base

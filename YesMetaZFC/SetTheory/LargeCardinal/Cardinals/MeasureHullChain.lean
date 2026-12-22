@@ -41,27 +41,27 @@ theoremₛ mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N}
     (union : Cc_union_d I C N) : ∃ q, Sp_inter_d κ N q ∧ M.Equinumerous I q κ := by
   let hZF := ZFC.models_zf_l hZFC
   let φ : BinarySchema 2 := { code := closedₛ mc_jump_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => κ), fun _ => κ⟩
+  let ρ := envₛ[C, κ]
   have sat i α : φ.denote ρ i α ↔ Mc_jump_d I κ C i α := readₛ mc_jump_sat_l I ..
   obtain_dep ⟨f, hf, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := κ) (Y := κ) (by
     intro i hi
     obtainₛ j, succ := ⟪succₛ(i)⟫
-    obtain_dep ⟨X, _, hiX⟩ := fn.2.2 i hi
-    obtain_dep ⟨Y, _, hjY⟩ := fn.2.2 j (mc_succ_mem_l hZF hκ hi succ)
-    obtain_dep ⟨_, α, hα, hαY, above⟩ := growth i j X Y succ hiX hjY
+    chaseₛ [fn] at i as ⟨X, _, hiX⟩
+    chaseₛ [fn, (mc_succ_mem_l hZF hκ hi succ)] at j as ⟨Y, _, hjY⟩
+    obtain_dep ⟨_, α, hα, hαY, above⟩ := fillₛ growth via []
     exact ⟨α, hα, (sat i α).mpr ⟨j, X, Y, succ, hiX, hjY, hα, hαY, above⟩⟩)
   have increasing i j α β (hij : M.mem i j) (hiα : M.PairMember I i α f) (hjβ : M.PairMember I j β f) : M.mem α β := by
     obtain_dep ⟨k, X, Y, succ, _, hkY, hα, hαY, _⟩ := (sat i α).mp (select i α hiα)
     obtain_dep ⟨l, Z, W, _, hjZ, _, _, _, above⟩ := (sat j β).mp (select j β hjβ)
     have hαZ : M.mem α Z := by
-      rcases hκ.1.wellOrder.linear.compare k (fn.input_mem_of_pairMember hkY)
-          j (fn.input_mem_of_pairMember hjZ) with eq | lt | gt
+      rcases hκ.1.wellOrder.linear.compare k (by chaseₛ)
+          j (by chaseₛ) with eq | lt | gt
       · have eq := hZF.1.eq_of_same_members k j eq
-        exact fn.1.2 j Y Z (eq ▸ hkY) hjZ ▸ hαY
+        balance [fn.1.2]
       · balance [mono]
       · rcases (succ j).mp gt with hji | eq
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) j
-            ((hκ.1.mem (hf.input_mem_of_pairMember hjβ)).transitive i hij j hji)).elim
+            ((hκ.1.mem (by chaseₛ)).transitive i hij j hji)).elim
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hZF.1.eq_of_same_members j i eq) ▸ hij)).elim
     balance [above]
   obtainₛ q, cap := ⟪z ∈ N | z ∈ κ⟫
@@ -71,12 +71,12 @@ theoremₛ mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N}
   have inj : M.IsSetInjectionFromTo I f κ q := by
     refine ⟨⟨hf.1, hf.2.1, fun i hi => (hf.2.2 i hi).imp fun α hα => ⟨into i α hα.2, hα.2⟩⟩, ?_⟩
     intro i j α hiα hjα
-    rcases hκ.1.wellOrder.linear.compare i (hf.input_mem_of_pairMember hiα)
-        j (hf.input_mem_of_pairMember hjα) with eq | lt | gt
+    rcases hκ.1.wellOrder.linear.compare i (by chaseₛ)
+        j (by chaseₛ) with eq | lt | gt
     · exact hZF.1.eq_of_same_members i j eq
-    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (increasing i j α α lt hiα hjα)).elim
-    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (increasing j i α α gt hjα hiα)).elim
-  obtainₛ g, hg := ⟪q ↪ κ⟫ using I via (fun x hx => ((cap x).mp hx).2)
+    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (fillₛ increasing via [])).elim
+    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (fillₛ increasing via [])).elim
+  letₛ g := ⟪q ↪ κ⟫ using I via (fun x hx => ((cap x).mp hx).2)
   exact ⟨q, cap, ZF.equinumerous_of_cardinalLessOrEqual hZF I ⟨g, hg⟩ ⟨f, inj⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -112,7 +112,7 @@ theoremₛ mc_hull_union_l (hZFC : M.Models ZFC) {ω κ c H R V B D N μ}
   · rintro ⟨hxN, hxV⟩
     obtain_dep ⟨X, hxD, hxX⟩ := (union x).mp hxN
     obtain_dep ⟨_, d, S, μ, _, _, _, _, low⟩ := stages X hxD
-    exact (low x).mp ⟨hxX, hxV⟩
+    balance via []
   · rintro ⟨hxB, hxV⟩
     exact ⟨(union x).mpr ⟨X₀, hx₀, base x hxB⟩, hxV⟩
 
@@ -166,13 +166,13 @@ theoremₛ mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C}
   · have eq := fn.1.2 j B X (first j empty hj) hjX
     exact ⟨eq ▸ base, fun k _ hk => (empty k hk).elim⟩
   · have hk := succ.predecessor_mem
-    obtain_dep ⟨Y, _, hkY⟩ := fn.2.2 k (hκ.isCardinal.1.transitive j hj k hk)
+    chaseₛ [fn, (hκ.isCardinal.1.transitive j hj k hk)] at k as ⟨Y, _, hkY⟩
     have state := earlier k hk Y hkY
     have step : Mc_hull_d I ω κ c H R V B X ∧ Mc_growth_d κ Y X :=
-      (next k j Y X succ hkY hjX).elim And.right (fun h => (h.1 state.1).elim)
+      (fillₛ next via []).elim And.right (fun h => (h.1 state.1).elim)
     refine ⟨step.1, fun l Z hl hlZ => ?_⟩
     rcases (succ l).mp hl with hlk | eq
-    · exact fun x hx => step.2.1 x (state.2 l Z hlk hlZ x hx)
+    · balance [step.2.1, state.2]
     · have eq := hZF.1.eq_of_same_members l k eq
       have ez := fn.1.2 k Z Y (eq ▸ hlZ) hkY
       exact ez.symm ▸ step.2.1
@@ -188,8 +188,8 @@ theoremₛ mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C}
     have union : M.IsUnionOf X D := fun x => (limit j X lim hjX x).trans
       ⟨fun ⟨k, Y, hk, hkY, hxY⟩ => ⟨Y, (range Y).mpr ⟨k, (cut.2 k Y).mpr ⟨hk, hkY⟩⟩, hxY⟩,
         fun ⟨Y, hy, hxY⟩ => (source Y hy).elim fun k hk => ⟨k, Y, hk.1, hk.2, hxY⟩⟩
-    obtain_dep ⟨k, hk⟩ := lim.2.1
-    obtain_dep ⟨Y₀, _, hkY₀⟩ := ff.2.2 k hk
+    obtainₛ k from lim.2.1
+    chaseₛ [ff] at k as ⟨Y₀, _, hkY₀⟩
     have hYD := (range Y₀).mpr ⟨k, hkY₀⟩
     have directed Y Z (hy : M.mem Y D) (hz : M.mem Z D) :
         ∃ W, M.mem W D ∧ M.MemberSubset Y W ∧ M.MemberSubset Z W := by
@@ -203,11 +203,11 @@ theoremₛ mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C}
       · exact ⟨Y, hy, fun _ h => h, (earlier k hk Y hkY).2 l Z lk hlZ⟩
     have fD : M.IsSetFunctionFromTo I f j D := ⟨ff.1, ff.2.1, fun k hk =>
       (ff.2.2 k hk).imp fun Y hy => ⟨(range Y).mpr ⟨k, hy.2⟩, hy.2⟩⟩
-    obtainₛ id, hid := ⟪idₛ(j)⟫ using I
+    letₛ id := ⟪idₛ(j)⟫ using I
     have small := ZF.ordinal_image_bound_l I hZF jo ⟨id, hid.1⟩ fD
-      (fun Y hy => ((range Y).mp hy).imp fun k hk => ⟨ff.input_mem_of_pairMember hk, hk⟩)
+      (fun Y hy => ((range Y).mp hy).imp fun k hk => ⟨by chaseₛ, hk⟩)
     refine ⟨mc_hull_union_l I hZFC hω hκ hωκ model ⟨Y₀, hYD⟩ union directed stages hj small, ?_⟩
-    exact fun k Y hk hkY x hx => (limit j X lim hjX x).mpr ⟨k, Y, hk, hkY, hx⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_2_MeasureHullChainInvariant
@@ -242,11 +242,11 @@ theoremₛ mc_continuous_l (hZF : M.Models ZF) {κ H P B F}
         ∀ x, M.mem x X ↔ ∃ i Y, M.mem i j ∧ M.PairMember I i Y C ∧ M.mem x Y := by
   let φ : BinarySchema 3 := {
     code := closedₛ mc_drive_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases B (fun _ => P)), fun _ => B⟩
+  let ρ := envₛ[F, B, P]
   have sat g y : φ.denote ρ g y ↔ Mc_drive_d I P B F g y := readₛ mc_drive_sat_l I hZF.1 ..
   have follow x : ∃ y, Mc_follow_d I P B F x y ∧ ∀ z, Mc_follow_d I P B F x z → z = y := by
     by_cases hx : M.mem x P
-    · obtain_dep ⟨y, _, edge⟩ := hF.2.2 x hx
+    · chaseₛ [hF] at x as ⟨y, _, edge⟩
       exact ⟨y, .inl ⟨hx, edge⟩, fun z h => h.elim (fun h => hF.1.2 x z y h.2 edge) (fun h => (h.1 hx).elim)⟩
     · exact ⟨B, .inr ⟨hx, rfl⟩, fun z h => h.elim (fun h => (hx h.1).elim) And.right⟩
   have global := ZF.zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences hZF I
@@ -260,44 +260,44 @@ theoremₛ mc_continuous_l (hZF : M.Models ZF) {κ H P B F}
     rcases (sat g y).mp hy with ⟨_, rfl⟩ | ⟨x, last, next⟩ | ⟨_, _, _, T, range, union⟩
     · exact hB
     · obtain_dep ⟨i, _, _, _, _, edge⟩ := last
-      have hx := fn.output_mem_of_pairMember edge
-      exact next.elim (fun h => hF.output_mem_of_pairMember h.2) (fun h => (h.1 hx).elim)
+      chaseₛ as hx : M.mem x P
+      exact next.elim (fun h => by chaseₛ) (fun h => (h.1 hx).elim)
     · apply (power y).mpr
       intro x hx
       obtain_dep ⟨A, hAT, hxA⟩ := (union x).mp hx
       obtain_dep ⟨i, edge⟩ := (range A).mp hAT
-      exact (power A).mp (fn.output_mem_of_pairMember edge) x hxA
+      exact (power A).mp (by chaseₛ) x hxA
   obtain_dep ⟨C, run⟩ := ZF.recursiveSequenceIn_exists hZF I ρ φ hκ hκ (.inl rfl) functional into
   have fn := run.1.2
   have read j X (edge : M.PairMember I j X C) : ∃ g, M.IsRestrictionOf I g C j ∧
       M.IsSequenceOfLength I g j ∧ Mc_drive_d I P B F g X := by
-    have hj := fn.input_mem_of_pairMember edge
+    chaseₛ as hj : M.mem j κ
     obtain_dep ⟨g, cut, step⟩ := run.2 j hj X edge
     have fg := cut.isSetFunctionFromTo fn (hκ.transitive j hj)
     exact ⟨g, cut, ⟨hκ.mem hj, fg.1, fg.2.1⟩, (sat g X).mp step⟩
   refine ⟨C, fn, ?_, ?_, ?_⟩
   · intro o empty ho
-    obtain_dep ⟨X, _, edge⟩ := fn.2.2 o ho
+    chaseₛ [fn] at o as ⟨X, _, edge⟩
     obtain_dep ⟨g, _, shape, step⟩ := read o X edge
     have zero : M.IsZeroLengthSequence I g := ⟨o, shape, empty⟩
     rcases step with ⟨_, eq⟩ | ⟨Y, succ, _⟩ | lim
-    · exact eq ▸ edge
+    · balance [eq]
     · exact (zero.not_successorLength hZF.1 succ).elim
     · exact (zero.not_limitLength hZF.1 lim).elim
   · intro i j X Y successor hiX hjY
     obtain_dep ⟨g, cut, shape, step⟩ := read j Y hjY
     have last : M.IsSuccessorLengthSequenceWithLast I g X :=
-      ⟨i, hκ.mem (fn.input_mem_of_pairMember hiX), j, successor, shape,
+      ⟨i, hκ.mem (by chaseₛ), j, successor, shape,
         (cut.2 i X).mpr ⟨successor.predecessor_mem, hiX⟩⟩
     rcases step with ⟨zero, _⟩ | ⟨Z, last', next⟩ | lim
     · exact (zero.not_successorLength hZF.1 last).elim
     · have eq := last'.last_eq hZF.1 last
       subst Z
-      exact next.elim And.right (fun h => (h.1 (fn.output_mem_of_pairMember hiX)).elim)
+      exact next.elim And.right (fun h => (h.1 (by chaseₛ)).elim)
     · exact (last.not_limitLength hZF.1 lim).elim
   · intro j X limit edge
     obtain_dep ⟨g, cut, shape, step⟩ := read j X edge
-    obtain_dep ⟨U, hu⟩ := ZF.exists_limitLengthSequenceWithUnion hZF I shape limit
+    obtain_dep ⟨U, hu⟩ := fillₛ ZF.exists_limitLengthSequenceWithUnion via []
     rcases step with ⟨zero, _⟩ | ⟨Y, succ, _⟩ | ⟨_, _, _, T, range, union⟩
     · exact (zero.not_limitLength hZF.1 hu).elim
     · exact (succ.not_limitLength hZF.1 hu).elim
@@ -305,7 +305,7 @@ theoremₛ mc_continuous_l (hZF : M.Models ZF) {κ H P B F}
       refine (union x).trans ⟨?_, ?_⟩
       · rintro ⟨Y, hYT, hx⟩
         obtain_dep ⟨i, edge⟩ := (range Y).mp hYT
-        exact ⟨i, Y, ((cut.2 i Y).mp edge).1, ((cut.2 i Y).mp edge).2, hx⟩
+        balance [cut.2]
       · rintro ⟨i, Y, hi, edge, hx⟩
         exact ⟨Y, (range Y).mpr ⟨i, (cut.2 i Y).mpr ⟨hi, edge⟩⟩, hx⟩
 
@@ -372,9 +372,9 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     selected X Y (next i j X Y succ hiX hjY)
   have invariant := mc_chain_invariant_l I hZFC hω regular hωκ model.1 base fnC first step limit
   have stages i X (hiX : M.PairMember I i X C) : Mc_hull_d I ω κ c H R V B X :=
-    (invariant i (fnC.input_mem_of_pairMember hiX) X hiX).1
+    (invariant i (by chaseₛ) X hiX).1
   have mono : Cc_increasing_d I C := fun i j X Y hij hiX hjY =>
-    (invariant j (fnC.input_mem_of_pairMember hjY) Y hjY).2 i X hij hiX
+    (invariant j (by chaseₛ) Y hjY).2 i X hij hiX
   have growth i j X Y (succ : M.SuccessorOf j i) (hiX : M.PairMember I i X C) (hjY : M.PairMember I j Y C) :
       Mc_growth_d κ X Y := (step i j X Y succ hiX hjY).elim (fun h => h.2.2)
         (fun h => (h.1 (stages i X hiX)).elim)
@@ -382,14 +382,14 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
   have allUnion : Cc_union_d I C N := fun x => (union x).trans
     ⟨fun ⟨X, hx, hxX⟩ => ((hD X).mp hx).elim fun i hiX => ⟨i, X, hiX, hxX⟩,
       fun ⟨i, X, hiX, hxX⟩ => ⟨X, (hD X).mpr ⟨i, hiX⟩, hxX⟩⟩
-  obtain_dep ⟨X₀, _, hωX₀⟩ := fnC.2.2 ω hωκ
+  chaseₛ [fnC] at ω as ⟨X₀, _, hωX₀⟩
   have hX₀ := (hD X₀).mpr ⟨ω, hωX₀⟩
   have directed X Y (hx : M.mem X D) (hy : M.mem Y D) :
       ∃ Z, M.mem Z D ∧ M.MemberSubset X Z ∧ M.MemberSubset Y Z := by
     obtain_dep ⟨i, hiX⟩ := (hD X).mp hx
     obtain_dep ⟨j, hjY⟩ := (hD Y).mp hy
-    rcases hκ.wellOrder.linear.compare i (fnC.input_mem_of_pairMember hiX)
-        j (fnC.input_mem_of_pairMember hjY) with eq | lt | gt
+    rcases hκ.wellOrder.linear.compare i (by chaseₛ)
+        j (by chaseₛ) with eq | lt | gt
     · have eq := hZF.1.eq_of_same_members i j eq
       have eq := fnC.1.2 j X Y (eq ▸ hiX) hjY
       exact ⟨Y, hy, eq ▸ (fun _ h => h), fun _ h => h⟩
@@ -406,7 +406,7 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     obtain_dep ⟨i, X, hiX, hyX⟩ := (allUnion y).mp hyN
     obtain_dep ⟨_, d, S, μ, _, _, _, _, same⟩ := stages i X hiX
     exact (same y).mp ⟨hyX, hyV⟩
-  balance via [mc_trace_size_l I hZFC regular.isLimitOrdinal fnC mono growth allUnion]
+  balance via [(fillₛ mc_trace_size_l via [regular.isLimitOrdinal, fnC])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_4_MeasureHullChain

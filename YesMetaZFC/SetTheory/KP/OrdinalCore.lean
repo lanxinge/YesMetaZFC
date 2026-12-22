@@ -18,11 +18,11 @@ set_predicate Ord0_d / ord0_m (a) in M satisfies ord0_native_sat_l :=
   ⟪Formula.satisfies_isTransitive_iff(a) ∧ (∀ b ∈ a, Formula.satisfies_isTransitive_iff(b)) ∧
     ∀ b ∈ a, ∀ c ∈ a, Formula.satisfies_extensionalEq_iff_eq(b, c) ∨ b ∈ c ∨ c ∈ b⟫
 
-theorem ord0_delta_l {n} (a : Term n) : Formula.IsDelta0 (ord0_m a) :=
+theoremₛ ord0_delta_l {n} (a : Term n) : Formula.IsDelta0 (ord0_m a) :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.forallMem _ (Formula.isTransitive_delta0 _))
     (.forallMem _ (.forallMem _ (.disj (.atom _ _ _) (.disj (.mem _ _) (.mem _ _))))))
 
-theorem ord0_iff_l (hKP : M.Models KP) {a : M.Domain} : Ord0_d a ↔ M.IsOrdinal a := by
+theoremₛ ord0_iff_l (hKP : M.Models KP) {a} : Ord0_d a ↔ M.IsOrdinal a := by
   constructor
   · rintro ⟨ht, hm, hc⟩
     have cmp b hb c hc' : M.SameMembers b c ∨ M.mem b c ∨ M.mem c b :=
@@ -37,7 +37,7 @@ theorem ord0_iff_l (hKP : M.Models KP) {a : M.Domain} : Ord0_d a ↔ M.IsOrdinal
     exact ⟨h.transitive, fun b hb => (h.mem hb).transitive, fun b hb c hc =>
       (h.wellOrder.linear.compare b hb c hc).imp_left (hKP.1.eq_of_same_members _ _)⟩
 
-theorem ord0_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (a : Term n) :
+theoremₛ ord0_sat_l (hKP) .. (ρ : Env M n) (a) :
     Formula.satisfies ρ (ord0_m a) ↔ M.IsOrdinal (a.eval ρ) :=
   (ord0_native_sat_l hKP.1 ρ a).trans (ord0_iff_l hKP)
 

@@ -20,7 +20,7 @@ structure Rc_def_d (Z : M.Models ZF) (e : N.Domain → M.Domain) (A : M.Domain) 
   cut : ∀ r V, V_d (kp_pair_l (ZF.modelsKP Z)) r V →
     ∃ U, ∀ x, N.mem x U ↔ M.mem (e x) V
 
-def rc_model_l (Z : M.Models ZF) (P : M.Domain → Prop)
+defₛ rc_model_l (Z : M.Models ZF) (P : M.Domain → Prop)
     (ord : ∀ a, M.IsOrdinal a → P a) : Structure.{u} where
   Domain := {x : M.Domain // P x}
   nonempty := by
@@ -28,10 +28,10 @@ def rc_model_l (Z : M.Models ZF) (P : M.Domain → Prop)
     exact ⟨⟨o, ord o (Structure.IsOrdinal.of_no_members empty)⟩⟩
   mem x y := M.mem x.val y.val
 
-def ja_model_l (Z : M.Models ZF) (F : M.Domain) : Structure.{u} :=
+defₛ ja_model_l (Z) (F : M.Domain) : Structure.{u} :=
   rc_model_l Z (Ja_member_d F) (fun _ => ja_member_ordinal_l Z F)
 
-theoremₛ ja_rank_class_l (Z : M.Models ZF) (F : M.Domain) :
+theoremₛ ja_rank_class_l (Z F) :
     ∃ χ, Rc_def_d (N := ja_model_l Z F) Z Subtype.val F χ := by
   let χ : UnarySchema 1 := ⟨closedₛ ja_member_m (.bound 1) .newest⟩
   refine ⟨χ, fun _ _ eq => Subtype.ext eq, ?_, ?_, ?_⟩
@@ -116,8 +116,7 @@ private theoremₛ queries_l (Φ : Lr_family) :
     obtain ⟨n, φ⟩ := head
     obtain ⟨Ψ, lift⟩ := ih
     let w : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
-    obtain ⟨q, cq, read⟩ := h.relative_l φ.code.erase φ.code.closed (.bound 1) w rfl
-      (Fin.cases rfl (fun _ => rfl))
+    obtain ⟨q, cq, read⟩ := h.relative_l φ.code.erase φ.code.closed (.bound 1) w rfl (by rowₛ)
     let g := pred_m χ (fun _ => (.newest : Term (n+1)).weaken) .newest
     have cg : g.FreeClosed := pred_m_freeClosed _ _ _ (fun _ => rfl) rfl
     let ψ : UnarySchema (n+1) := ⟨closedₛ[⟨cg,cq⟩] .conj g q⟩
@@ -129,8 +128,8 @@ private theoremₛ queries_l (Φ : Lr_family) :
         simp only [ψ, schema_eval, Formula.satisfies_conj_iff]
         exact and_congr (h.guard_l η .newest rfl y) Iff.rfl
       have val x : Formula.satisfies (η.push (e x)) q ↔ φ.denote ρ x :=
-        (read _ (ρ.push x) rfl (Fin.cases rfl (fun _ => rfl))).trans (UnarySchema.denote_iff φ ρ x).symm
-      obtain ⟨x, hx⟩ := ex
+        (read _ (ρ.push x) rfl (by rowₛ)).trans (UnarySchema.denote_iff φ ρ x).symm
+      obtainₛ x from ex
       obtain_dep ⟨y, yv, hy⟩ := close ⟨n+1, ψ⟩ (List.mem_cons_self ..) η
         (Fin.cases av (fun i => (cut _).mp (inside i))) ⟨e x, (sat _).mpr ⟨⟨x, rfl⟩, (val x).mpr hx⟩⟩
       obtain ⟨⟨t, rfl⟩, test⟩ := (sat y).mp hy
@@ -159,8 +158,7 @@ theoremₛ collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)
   let η := (image_env_l e ρ).push A
   let w : Fin (n+2) → Term (n+3) :=
     Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+3, by omega⟩))
-  obtain ⟨q, cq, read⟩ := h.relative_l φ.code.erase φ.code.closed (.bound 2) w rfl
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+  obtain ⟨q, cq, read⟩ := h.relative_l φ.code.erase φ.code.closed (.bound 2) w rfl (by rowₛ)
   let g := pred_m χ (fun _ => (.bound 1 : Term (n+2)).weaken) .newest
   have cg : g.FreeClosed := pred_m_freeClosed _ _ _ (fun _ => rfl) rfl
   let ψ : BinarySchema (n+1) := ⟨closedₛ[⟨cg,cq⟩] .conj g q⟩
@@ -168,12 +166,12 @@ theoremₛ collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff]
     exact and_congr (h.guard_l (η.push x) (.bound 1) rfl y) Iff.rfl
   have val x y : Formula.satisfies ((η.push (e x)).push (e y)) q ↔ φ.denote ρ x y :=
-    (read _ ((ρ.push x).push y) rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans
+    (read _ ((ρ.push x).push y) rfl (by rowₛ)).trans
       (BinarySchema.denote_iff φ ρ x y).symm
   obtain_dep ⟨B, pool⟩ := ZF.collection_exists_d Z ψ η (e X) (by
     intro a ha
     obtain_dep ⟨x, hx, rfl⟩ := (h.full X a).mp ha
-    obtain_dep ⟨y, hy⟩ := total x hx
+    obtainₛ y from total x hx
     exact ⟨e y, (sat _ _).mpr ⟨⟨y, rfl⟩, (val x y).mpr hy⟩⟩)
   let I := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨r, V, rank, bv⟩ := ZF.v_cover_l I Z B

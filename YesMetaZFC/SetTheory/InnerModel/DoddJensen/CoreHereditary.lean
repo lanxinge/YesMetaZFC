@@ -53,7 +53,7 @@ theoremₛ Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
   have im := dj_core_inner_l Z ω
   have od := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := d)).mpr ok
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
-  have eq : w.val = ω := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun a => M.mem a κ) eq) wk
   obtain_dep ⟨τ, ht⟩ := ZF.exists_hartogsNumber W J d
   have card := ht.isCardinal W J
@@ -91,6 +91,6 @@ theoremₛ Dj_amen_d.step_l {X Y} (amen) (tx : M.TransitiveSet X)
   obtain_dep ⟨H, _, tr, cl, low, high⟩ := amen.closed_l C hw ok wk
   have xh := high X tx size
   have sub := ja_step_le_l (ZF.models_kpi_l Z) (tr X xh) xh cl step
-  exact fun R ry => low R (sub R ry)
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

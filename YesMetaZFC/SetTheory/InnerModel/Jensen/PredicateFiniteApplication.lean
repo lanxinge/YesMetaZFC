@@ -43,10 +43,9 @@ theoremₛ Ra_fs_append_d.split_unique_l (k : M.Models KP) {κ n m s u t a b : M
     (p : Ra_fs_append_d n s t a) (q : Ra_fs_append_d n u t b) : s = u ∧ a = b := by
   refine ⟨fs.ext_l k.1 fu (fun i hi => ?_), (fn0_function_l k ft).1.2 n a b
     ((p.entry_l k.1).mpr (.inr ⟨rfl, rfl⟩)) ((q.entry_l k.1).mpr (.inr ⟨rfl, rfl⟩))⟩
-  obtain_dep ⟨x, _, ix⟩ := fs.2.1 i hi
+  chaseₛ [fs] at i as ⟨x, _, ix⟩
   refine ⟨x, ix, ?_⟩
-  exact ((q.entry_l k.1).mp ((p.entry_l k.1).mpr (.inl ix))).elim id
-    (fun eq => (KP.mem_irrefl_d k n (eq.1 ▸ hi)).elim)
+  balance [q.entry_l, k.1, p.entry_l]
 
 theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
     (oa : M.IsOrdinal α) (lev : Ja_value_d U α X) (hk : M.mem κ X) (hn : M.mem n X)
@@ -64,11 +63,10 @@ theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
   obtain_dep ⟨D, hd, prod⟩ := cl.exists_l k .prod ht hw ht
   let ρ : Env M 6 := ⟨fun i => [κ,n,P,T,W,f].get i, fun _ => κ⟩
   let φ : Delta0UnarySchema 6 := {
-    code := closedₛ ra_app_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    code := closedₛ set! (p κ n P T W f) ⟪⌜ra_app_cell_m⌝ₚ(κ, n, P, T, W, f, p)⟫
     delta0 := deltaₛ ra_app_cell_delta_l .. }
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_app_cell_d κ n P T W f p := readₛ ra_app_cell_sat_l Z.1 ..
-  obtain_dep ⟨h, hx, sep⟩ := ja_separation_l Z oa lev hd φ ρ
-    (Fin.cases hk (Fin.cases hn (Fin.cases hp (Fin.cases ht (Fin.cases hw (Fin.cases hf (fun i => i.elim0)))))))
+  obtain_dep ⟨h, hx, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
   have put {t x s a g} (tt : M.mem t T) (xw : M.mem x W) (ps : M.mem s P) (ak : M.mem a κ)
       (gw : M.mem g W) (app : Ra_fs_append_d n s t a) (sg : Rd_entry_d s g f)
       (val : Ra_app_value_d κ W g a x) : Rd_entry_d t x h := by
@@ -84,10 +82,10 @@ theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
   · intro t tt
     obtain_dep ⟨s, a, fs, ak, app⟩ := ra_fs_append_decomp_l Z hm ((st t).mp tt)
     have ps := (sp s).mpr fs
-    obtain_dep ⟨g, gx, sg⟩ := ff.2.1 s ps
+    chaseₛ [ff] at s as ⟨g, gx, sg⟩
     have gw := (rd_entry_transitive_l tw fw sg).2
     by_cases fg : Fn0_d κ W g
-    · obtain_dep ⟨x, xw, ax⟩ := fg.2.1 a ak
+    · chaseₛ [fg] at a as ⟨x, xw, ax⟩
       exact ⟨x, tr W hw x xw, put tt xw ps ak gw app sg (.inl ⟨fg, ax⟩)⟩
     · exact ⟨g, gx, put tt gw ps ak gw app sg (.inr ⟨fg, rfl⟩)⟩
   · rintro t tt x _ y _ ⟨p, tx, ph⟩ ⟨q, ty, qh⟩
@@ -100,9 +98,9 @@ theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
     have eq := (fn0_function_l k ff).1.2 s g g' sg ug
     subst g'
     rcases vx with ⟨fg, ax⟩ | ⟨ng, xg⟩ <;> rcases vy with ⟨fg', ay⟩ | ⟨ng', yg⟩
-    · exact (fn0_function_l k fg).1.2 a _ _ ax ay
+    · chaseₛ
     · exact (ng' fg).elim
     · exact (ng fg').elim
-    · exact xg.trans yg.symm
+    · balance [xg.trans]
 
 end YesMetaZFC.SetTheory.InnerModel

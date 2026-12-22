@@ -39,7 +39,7 @@ theoremₛ dj_history_root_l (Z : M.Models ZF) {z D X U}
     chart.index_function, chart.index_domain, vf.2.1, vf.2.2, ?_, chart.critical, ?_, ?_, ?_⟩, chart⟩
   · intro i a Y W d S s
     obtain ⟨_, rfl, rfl, rfl, rfl, rfl⟩ := stage_eq s
-    exact ⟨stage, A, model⟩
+    balance via []
   · intro i a Y W d S _ s
     balance via [stage_eq s]
   · intro i j a Y W d S b Y' W' d' S' ij _ sj
@@ -47,7 +47,7 @@ theoremₛ dj_history_root_l (Z : M.Models ZF) {z D X U}
     exact (zero i ij.predecessor_mem).elim
   · intro j b Y W d S oj sj
     obtain ⟨rfl, _, _, _, _, _⟩ := stage_eq sj
-    obtain_dep ⟨x, hx⟩ := oj.2.1
+    obtainₛ x from oj.2.1
     exact (zero x hx).elim
 
 end YesMetaZFC.SetTheory.InnerModel

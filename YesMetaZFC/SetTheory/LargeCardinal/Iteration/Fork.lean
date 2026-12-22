@@ -39,8 +39,8 @@ theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
   have family := ex.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) Y
   obtain_dep ⟨p, payload, active⟩ := fillₛ ultra.active_l via [sx.read_source_l hZF, sx.theory, ex.coherent.source_l I Y]
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
-    it_apply_l hZF active tree hα hc hd next
-  exact_pack ⟨β, U, Q', G', E', b, j, p, built, extension, hb, edge, ultra, payload, move⟩
+    (fillₛ it_apply_l via [hα])
+  balance via []
 
 /-! ## 迭代树后继与所属模型超幂之间的一致性
 
@@ -48,10 +48,10 @@ theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
 包含支撑端点的全部有限幂子集上一致；自动入口绑定新加入树中的同一个模型。
 -/
 
-theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
+theoremₛ it_ultra_agree_l (hZFC)
     {ω κ L F K K' X R Y S c c' d d' j j' N V N' V'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
-    (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S) (agree : Ea_agree_d ω κ X Y)
+    (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S) (agree)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
     (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
@@ -75,20 +75,14 @@ theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
   obtain_dep ⟨eN', eV'⟩ := smdl_unique_l I ny₀.1 ny.1
   subst X₀ R₀ Y₀ S₀ N₀ V₀ N₁ V₁
   have range : M.IsRangeOf I N e := fun x => ⟨fun hx => (bij.2 x hx).imp fun _ hh => hh.2,
-    fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
+    fun ⟨_, hx⟩ => by chaseₛ⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun _ hh => hh.2,
-    fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
+    fun ⟨_, hx⟩ => by chaseₛ⟩
   balance [ep_successor_agree_l]
 
 theoremₛ it_short_apply_agree_l (hZFC)
-    {ω c₀ α ξ T Q G E k c d X R Y S κ L F}
-    (tree : It_tree_d (ZFC.models_zf_l hZFC) ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
-    (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q)
-    (owner : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
-    (parent : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d Y S)
-    (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (agree : Ea_agree_d ω κ X Y) (hκY : M.mem κ Y)
-    (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F) :
+    ..
+    (tree hα hc hd owner parent hX hY localExt agree hκY ex) :
     ∃ β U Q' G' E' b j b' j' N V N' V', It_tree_d (ZFC.models_zf_l hZFC) ω c₀ β U Q' G' E' ∧
       It_extension_d α ξ k T Q G E β U Q' G' E' ∧ Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧
       It_ultra_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F d b j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F c b' j' ∧
@@ -99,7 +93,7 @@ theoremₛ it_short_apply_agree_l (hZFC)
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨β, U, Q', G', E', b, j, _, h', extension, hb, edge, ultra, _⟩ :=
-    it_short_apply_l hZFC tree hα hc hd owner parent hX hY localExt agree hκY ex
+    (fillₛ it_short_apply_l via [])
   obtain_dep ⟨X₀, R₀, K₀, code, ready⟩ := (tree.sources ξ c hc).mem_l hZF ⟨X, R, owner, hX⟩
   obtain_dep ⟨eX, eR⟩ := smdl_unique_l I code.1 owner.1
   subst X₀ R₀
@@ -126,7 +120,7 @@ theoremₛ it_short_apply_agree_l (hZFC)
   have hm := hμ.elim (next.transitive L hLN μ) (fun eq => eq.symm ▸ hLN)
   have hm' := hμ.elim (next'.transitive L hLN' μ) (fun eq => eq.symm ▸ hLN')
   obtain_dep ⟨K, hk⟩ := next.rebase_l hm hωμ (sc_ordinal_small_l hZF next.omega next.transitive code₁ next.theory hm ho)
-  balance via [next'.rebase_l hm' hωμ (sc_ordinal_small_l hZF next'.omega next'.transitive code' next'.theory hm' ho)]
+  balance via [next'.rebase_l hm' hωμ (fillₛ sc_ordinal_small_l via [next'.omega, next'.transitive, next'.theory])]
 
 /-! ## 真正分叉的三结点迭代树
 
@@ -134,10 +128,10 @@ theoremₛ it_short_apply_agree_l (hZFC)
 两个后继在树序中不可比较；第二条边保留实际超幂与操作图证书。
 -/
 
-theoremₛ it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
+theoremₛ it_fork_l (hZFC) {ω κ K L F X R c}
+    (source)
     (code : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
-    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F) :
+    (localExt ex) :
     ∃ z a b α T Q G E d j p, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf a z ∧ M.SuccessorOf b a ∧ M.SuccessorOf α b ∧
       It_tree_d (ZFC.models_zf_l hZFC) ω c α T Q G E ∧ Rd_entry_d z a T ∧ Rd_entry_d z b T ∧
       ¬ Rd_entry_d a b T ∧ ¬ Rd_entry_d b a T ∧ Rd_entry_d b d Q ∧ It_map_d G z b j ∧
@@ -167,6 +161,6 @@ theoremₛ it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c}
     rcases result.diagram.order.forward b a h with eq | hba
     · exact no (eq.symm ▸ hb.predecessor_mem)
     · exact no (tree.diagram.order.ordinal.transitive a hb.predecessor_mem b hba)
-  exact_pack ⟨z, a, b, α, T, Q, G, E, d, j, p, hz, ha, hb, extension.1, result, za, zb, ab, ba, hd, edge, ultra, payload, record⟩
+  balance [extension.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

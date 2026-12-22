@@ -33,12 +33,12 @@ theoremₛ ng_witness_data_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : 
     ∃ A D, Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by
   obtain_dep ⟨A, hA, hs, hc⟩ := witness_pool_l hZF φ ρ
   let η : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let ψ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 1) (.bound 2)) }
+  let ψ : UnarySchema 1 := { code := closedₛ set! (t F) ⟪∃ x, ⌜entry_m⌝ₚ(x, t, F)⟫ }
   have hψ p : ψ.denote η p ↔ ∃ s, Entry_d M s p A := by
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
     rfl
   obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨1, ψ, η, hψ⟩ B R z
-  obtainₛ D, hD := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
+  letₛ D := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
   exact_pack ⟨A, D, hA, hs, hc, fun p =>
     (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
 
@@ -62,25 +62,23 @@ theoremₛ Ng_witness_d.generic_l (O hZF)
     (hU : Generic_d M B R z U) (hq : U q)
     (η : Env (extension_l M hZF B R z U) n) (hρ : Env_val_d hZF ρ η)
     (he : ∃ x, φ.denote η x) : ∃ y, Ng_mem_d M B R z U N y ∧ φ.denote η y := by
-  obtain_dep ⟨p, hpN, hpD, hpU⟩ := mstr_generic_l hZF hU hq hm hD (h.dense_l O)
+  obtain_dep ⟨p, hpN, hpD, hpU⟩ := fillₛ mstr_generic_l via [h.dense_l O]
   have active : ∃ s, Entry_d M s p A := by
     rcases ((h.decide p).mp hpD).2.2 with hs | hn
     · exact hs
-    · obtain_dep ⟨x, hx⟩ := he
+    · obtainₛ x from he
       obtain_dep ⟨t, ht, htx⟩ := value_name_l (M := M) (B := B) (R := R) (z := z) (U := U) x
-      have hρt := env_val_push_l hZF hρ htx
-      obtain_dep ⟨r, hr, hφ⟩ := (forcing_truth_l O hZF hU φ.code.erase φ.code.closed
-        (ρ.push t) (η.push x) hρt).mpr ((UnarySchema.denote_iff φ η x).mp hx)
+      haveₛ hρt := env_val_push_l via []
+      obtain_dep ⟨r, hr, hφ⟩ := (fillₛ forcing_truth_l via [φ.code.closed]).mpr ((UnarySchema.denote_iff φ η x).mp hx)
       obtain_dep ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
       have hv' := hU.proper v hv
       have hφv := (forces_regular_l O hZF φ.code.erase (ρ.push t) (fun t => qval_name_l (hρt t))).1
         r v (hU.proper r hr).1 ⟨hv'.1, hv'.2, hvr⟩ hφ
       exact (hn v ⟨hv'.1, hv'.2, hvp⟩ (h.cover v hv'.1 t ht hφv)).elim
-  obtain_dep ⟨s, hsN, hsp⟩ := selem_entry_witness_l I hT hX hZF hω hS hN hA hpN active
-  obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) (name_entry_l M h.name hsp).1
+  obtain_dep ⟨s, hsN, hsp⟩ := fillₛ selem_entry_witness_l via []
+  obtainₛ y from name_value_l (R := R) (z := z) (U := U) (name_entry_l M h.name hsp).1
   exact ⟨y, ⟨s, hsN, hy⟩, (UnarySchema.denote_iff φ η y).mpr
-    ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed
-      (ρ.push s) (η.push y) (env_val_push_l hZF hρ hy)).mp ⟨p, hpU, h.sound s p hsp⟩)⟩
+    ((fillₛ forcing_truth_l via [φ.code.closed, env_val_push_l hZF hρ hy]).mp ⟨p, hpU, h.sound s p hsp⟩)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Witness
@@ -134,13 +132,13 @@ theoremₛ ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {
   exact ⟨fun h => ⟨h.1, h.2.1, fun p hp s hs hf => h.2.2.1 p s hp hs hf, h.2.2.2⟩,
     fun h => ⟨h.name, h.sound, fun p s hp => h.cover p hp s, h.decide⟩⟩
 
-noncomputable def ng_data_m {n} (φ : UnarySchema n) : Formula 1 (n+5) :=
+noncomputable defₛ ng_data_m .. (φ) : Formula 1 (n+5) :=
   ng_witness_m φ (fun i => .bound ⟨i.val+5, by omega⟩) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 @[simp] theoremₛ ng_data_closed_l .. (φ) : (ng_data_m φ).FreeClosed := by
   balance [ng_witness_closed_l, Eq.refl]
 
-noncomputable def ng_exists_m {n} (φ : UnarySchema n) : Formula 1 (n+3) := .existsE (.existsE (ng_data_m φ))
+noncomputable defₛ ng_exists_m .. (φ) : Formula 1 (n+3) := .existsE (.existsE (ng_data_m φ))
 
 @[simp] theoremₛ ng_exists_closed_l .. (φ) : (ng_exists_m φ).FreeClosed := by
   simp only [ng_exists_m, Definitional.Formula.FreeClosed, ng_data_closed_l]
@@ -191,11 +189,10 @@ theoremₛ ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConventio
     simpa only [ψ, χ, schema_read, Definitional.ClosedFormula.erase] using ha
   obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hS hN ψ θ η (fun _ => rfl) hex'
   let a' : L.Domain := ⟨a.val, hS.subset a.val a.property⟩
-  obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω hS hN χ (θ.push a') (η.push a)
-    (Fin.cases rfl (fun _ => rfl)) ha
+  obtainₛ b from selem_witness_l I hZF hω hS hN χ (θ.push a') (η.push a) (by rowₛ) ha
   let b' : L.Domain := ⟨b.val, hS.subset b.val b.property⟩
   have hbody := (lr_model_l I hS.source hT hX (ng_data_m φ) (ng_data_closed_l φ) hData
-    ((δ.push a.val).push b.val) ((θ.push a').push b') (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).mpr
+    ((δ.push a.val).push b.val) ((θ.push a').push b') (by rowₛ)).mpr
       ((UnarySchema.read_open _ _ (θ.push a') b').mp hb)
   exact ⟨a.val, b.val, a.property, b.property, (ng_data_sat_l hZF.1 φ ρ B R z a.val b.val).mp hbody⟩
 

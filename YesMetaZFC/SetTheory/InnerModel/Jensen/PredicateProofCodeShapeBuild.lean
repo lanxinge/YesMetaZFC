@@ -33,7 +33,7 @@ private theoremₛ ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨p, hp, ip⟩ := r.1.1.2.2 i hi
+  chaseₛ [r] at i as ⟨p, hp, ip⟩
   obtain_dep ⟨h, hh, c, hc, x, hx, tr, _, valid⟩ := cert.row p hp
   have pack {q a b d : M.Domain} (qw : M.mem q ω) (aw : M.mem a ω) (bw : M.mem b ω) (dw : M.mem d ω)
       (step : Ra_si_rule_d T F R L m h c q a b d) :
@@ -51,10 +51,10 @@ private theoremₛ ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i}
   · have αP := (leaf α).mpr ⟨hα, p, hp, h, hh, c, hc, x, hx, tr, head⟩
     obtain_dep ⟨a, am, aα⟩ := s.2 α αP
     exact pack ew (ow.transitive m hm a am) ew ew (.inl ⟨he, he, he, am, α, hα, aα, head⟩)
-  · obtain_dep ⟨q, hq⟩ := num_exists_l k 14
+  · obtainₛ q from num_exists_l k 14
     obtain_dep ⟨a, aw, ha⟩ := child ch
     exact pack (num_mem_l Z.1 hw hq) aw ew ew (.inr (.inl ⟨hq, he, he, u, hu, head, ha⟩))
-  · obtain_dep ⟨q, hq⟩ := num_exists_l k (pc_tag_l f)
+  · obtainₛ q from num_exists_l k (pc_tag_l f)
     obtain_dep ⟨a, aw, ha⟩ := child uread
     obtain_dep ⟨b, bw, hb⟩ := child vread
     obtain_dep ⟨d, dw, hd⟩ := child wread
@@ -73,7 +73,7 @@ private theoremₛ ra_si_instr_graph_l (Z) {ω A n m B T F R L}
   case total =>
     intro i hi
     obtainₛ B, mem := ⟪b ∈ ω | Ra_si_instr_d(T, F, R, L, m, ω, i, b)⟫
-    obtain_dep ⟨z, zw, hz⟩ := ra_si_instr_exists_l Z hw hn hm cert r s leaf hi
+    obtain_dep ⟨z, zw, hz⟩ := fillₛ ra_si_instr_exists_l via []
     obtain_dep ⟨q, hq, least⟩ := ow.least_eq_l Z.1 (fun q hq => ((mem q).mp hq).1) ⟨z, (mem z).mpr ⟨zw, hz⟩⟩
     have hq' := (mem q).mp hq
     refine ⟨q, ⟨hq'.1, hq'.2, fun b bq hb => ?_⟩⟩
@@ -88,7 +88,7 @@ private theoremₛ ra_si_instr_graph_l (Z) {ω A n m B T F R L}
     · exact eq
     · exact (sb.2.2 a ab sa.2.1).elim
     · exact (sa.2.2 b ba sb.2.1).elim
-  case bound => exact fun i z _ h => h.1
+  case bound => balance via []
   exact ⟨S, hS, fun i z h => (((sr i z).mp h).2).2.1⟩
 
 /-- 任意内部有限的真实推导都能提取实际自然数规则列和相应的有界核验证书。 -/
@@ -98,7 +98,7 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
       Ra_si_trace_d A n m S L T F R t X η Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨S, fn, read⟩ := ra_si_instr_graph_l Z hw hn hm cert r s leaf
+  obtain_dep ⟨S, fn, read⟩ := fillₛ ra_si_instr_graph_l via []
   obtain_dep ⟨t, tw, bound⟩ := oc_range_nat_bound_l Z hw hn fn
   obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η, Q, sq⟩ := oc_square_exists_l Z ((hw.isOrdinal k).mem tw) prod
@@ -108,8 +108,8 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
   refine ⟨S, t, X, η, Q, tw, fn, cert, sq, fn0_of_function_l k r.1.1,
     fn0_of_function_l k (s.1.1.mono_target_l I sub), fn0_of_function_l k target, ?_⟩
   intro i hi
-  obtain_dep ⟨z, zt, iz⟩ := target.2.2 i hi
+  chaseₛ [target] at i as ⟨z, zt, iz⟩
   obtain_dep ⟨h, hh, c, hc, x, hx, row, q, qw, a, aw, b, bw, d, dw, code, step⟩ := read i z iz
-  balance via [code.square_l Z hw tw sq qw aw bw dw zt]
+  balance via [(fillₛ code.square_l via [])]
 
 end YesMetaZFC.SetTheory.InnerModel

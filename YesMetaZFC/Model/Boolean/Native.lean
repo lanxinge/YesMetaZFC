@@ -58,10 +58,10 @@ theoremₛ native_value {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
       ⟨fun ⟨h, k⟩ => ⟨h, k⟩, fun h => ⟨h.mp, h.mpr⟩⟩).trans (iff_congr (ih ρ) (ik ρ))
   | forallE s φ ih =>
     rw [BV_str.value_all, prop_inf_iff]
-    exact forall_congr' (fun a => by simpa only [Env.map_pushBound, native_map, id] using ih (ρ.pushBound a))
+    balance [forall_congr', ih]
   | existsE s φ ih =>
     rw [BV_str.value_ex, prop_sup_iff]
-    exact exists_congr (fun a => by simpa only [Env.map_pushBound, native_map, id] using ih (ρ.pushBound a))
+    balance [exists_congr, ih]
 
 theoremₛ native_models (T : Theory σ) :
     (BV_str.model prop_algebra (native_str ℳ)).models T ↔ Theory.Models ℳ T := by

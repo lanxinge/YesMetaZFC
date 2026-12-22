@@ -46,7 +46,7 @@ theoremₛ gh_sg_countability_l .. (hw M) (z : M.zfc_d w) (s : Mv_saturated_d (G
     (gh_sg_m hw).observes_d M M z (fun V N => N.countable_d V.omega) := by
   let B := gh_sg_m hw
   have Z := B.models_l z
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
   obtain_dep ⟨N,_,count,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z s n
   exact ⟨ω,hω,N,by balance [gh_sg_reads_l] ,count⟩
@@ -61,7 +61,7 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project Internal Model.SmallGraph FirstOrderSemantics
 universe u
 
-noncomputable def gh_arg_m {A : Type u} {n : Nat} (a : A) (v : Fin n → A) (k : Nat) : A :=
+noncomputable defₛ gh_arg_m {A : Type u} {n : Nat} (a : A) (v : Fin n → A) (k : Nat) : A :=
   if h : k < n then v ⟨k,h⟩ else a
 
 /-- 同一公式的还原与赋值无关。默认参数也覆盖原程序用到的其余槽位。 -/
@@ -79,7 +79,7 @@ theoremₛ gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨d,t,φ,_,ht,closed,dec⟩ := sfm_decompile_l B.zf SG_set.mem_wf hw prog.2.1 prog.2.2
   have std (i : {x // B.model.mem x w}) : ∃ k, Num_d (M := B.model) k i.val :=
     std_of_acc_l K hw (SG_set.mem_wf.apply i.val) i.property
-  obtain_dep ⟨j,hj⟩ := Classical.axiomOfChoice std
+  obtainₛ j from Classical.axiomOfChoice std
   let k (i : Fin d) := j ⟨t i,ht i⟩
   obtainₛ E, hE := ⟪(w : B.model.Domain) ⟶ M.carrier⟫ via B.zf
   refine ⟨d,k,φ,closed,?_⟩
@@ -121,16 +121,16 @@ theoremₛ gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       have ge : ¬ j x < n := fun hlt => no ⟨j x,by simpa [l] using hlt⟩ (hj x)
       simpa only [gh_arg_m,dite_eq_right ge] using values (j x) i (hj x)
 
-private noncomputable def gh_one_m {A : Type u} (a b : A) : Fin 2 → A := Fin.cases a (fun _ => b)
-private noncomputable def gh_two_m {A : Type u} (a b c : A) : Fin 3 → A := Fin.cases a (gh_one_m b c)
+private noncomputable defₛ gh_one_m {A : Type u} (a b : A) : Fin 2 → A := Fin.cases a (fun _ => b)
+private noncomputable defₛ gh_two_m {A : Type u} (a b c : A) : Fin 3 → A := Fin.cases a (gh_one_m b c)
 
-@[simp] private theoremₛ gh_one_arg_l {A : Type u} (a b : A) (k : Nat) :
+@[simp] private theoremₛ gh_one_arg_l .. (a b k) :
     gh_arg_m b (gh_one_m a b) k = if k = 0 then a else b := by
   cases k with
   | zero => rfl
   | succ k => by_cases h : k+1 < 2 <;> simp [gh_arg_m,h,gh_one_m]
 
-@[simp] private theoremₛ gh_two_arg_l {A : Type u} (a b c : A) (k) :
+@[simp] private theoremₛ gh_two_arg_l .. (a b c k) :
     gh_arg_m c (gh_two_m a b c) k = if k = 0 then a else if k = 1 then b else c := by
   match k with
   | 0 | 1 => rfl
@@ -177,19 +177,19 @@ theoremₛ gh_sg_def_carrier_l .. (hw)
     {M} (ext) {A} (hA)
     {V} (K e onto mem) :
     ∃ D, ∀ x, V.model.mem x D ↔ ∃ t : K.native_l.Domain, t.val = x ∧ (e t).val ∈ A := by
-  obtain_dep ⟨a,φ,closed,source⟩ := gh_sg_def_source_l hw ext hA K e onto mem
+  obtain_dep ⟨a,φ,closed,source⟩ := fillₛ gh_sg_def_source_l via []
   let ρ : Env V.model 3 := ⟨fun i => [K.carrier,K.rel,a.val].get i,fun _ => a.val⟩
   let s : Fin 2 → Term 4 := Fin.cases .newest (fun _ => .bound 3)
   let ψ := rr_rel_m kpair_convention_l φ (.bound 1) (.bound 2) s
-  have hψ : ψ.FreeClosed := rr_rel_closed_l _ φ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))
+  have hψ : ψ.FreeClosed := rr_rel_closed_l _ φ closed _ _ _ rfl rfl (by rowₛ)
   let P : UnarySchema 3 := {code := closedₛ[hψ] ψ}
   have read (x : K.native_l.Domain) : P.denote ρ x.val ↔ (e x).val ∈ A := by
     let η := (⟨fun _ => a,fun _ => a⟩ : Env K.native_l 1).push x
     have eq (i : Fin 2) : (s i).eval (ρ.push x.val) = (η.bound i).val :=
-      Fin.cases rfl (fun _ => rfl) i
+      by revert i; rowₛ
     exact (UnarySchema.read_open ψ hψ ρ x.val).trans
       ((rr_rel_sat_l V.pair_l K.spec.2.1 φ closed η (ρ.push x.val) (.bound 1) (.bound 2) s rfl rfl eq).trans (source x))
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d V.zf P ρ K.carrier
+  obtainₛ D from ZF.separation_exists_d V.zf P ρ K.carrier
   exact ⟨D,fun x => (hD x).trans ⟨fun ⟨hx,hd⟩ => ⟨⟨x,hx⟩,rfl,(read ⟨x,hx⟩).mp hd⟩,
     fun ⟨t,ht,ha⟩ => ht ▸ ⟨t.property,(read t).mpr ha⟩⟩⟩
 
@@ -259,15 +259,15 @@ theoremₛ gh_sg_realizes_closed_l {w : SG_set.{u}} (hw)
   let B := gh_sg_m hw
   obtain_dep ⟨_,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l z
-  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
   obtain_dep ⟨K,_,_,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z sat count
-  obtain_dep ⟨D,hD⟩ := gh_sg_def_carrier_l hw Z.1 hA K e onto mem
+  obtainₛ D from gh_sg_def_carrier_l hw Z.1 hA K e onto mem
   obtain_dep ⟨_,_,_,_,hc⟩ := hA
   have cover (y : N.native_l.Domain) : B.model.mem y.val M.carrier := ((hc _).mp y.property).1
   have ne : ∃ x, V.model.mem x D := by
     obtain ⟨y⟩ := N.native_l.nonempty
-    obtain_dep ⟨t,ht⟩ := onto ⟨y.val,cover y⟩
+    obtainₛ t from onto ⟨y.val,cover y⟩
     exact ⟨t.val,(hD _).mpr ⟨t,rfl, (congrArg Subtype.val ht).symm ▸ y.property⟩⟩
   obtain_dep ⟨c,R,hr,edge⟩ := gh_sg_def_rel_l hw Z.1 hR K e onto mem ne
   let Q : V.world_m := ⟨c,D,R,hr⟩
@@ -286,7 +286,7 @@ theoremₛ gh_sg_realizes_closed_l {w : SG_set.{u}} (hw)
     exact Subtype.ext (congrArg (fun a : K.native_l.Domain => a.val) (inj eq))
   have jo : Function.Surjective j := by
     intro y
-    obtain_dep ⟨t,ht⟩ := onto ⟨y.val,cover y⟩
+    obtainₛ t from onto ⟨y.val,cover y⟩
     let x : Q.native_l.Domain := ⟨t.val,(hD _).mpr ⟨t,rfl,(congrArg Subtype.val ht).symm ▸ y.property⟩⟩
     exact ⟨x,Subtype.ext (congrArg (fun a : M.native_l.Domain => a.val) ht)⟩
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat

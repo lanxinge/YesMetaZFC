@@ -9,7 +9,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalMultiplication
 /-- 由基数积的见证及其两个因子代表元，把积的代表元对齐到指定笛卡尔积。 -/
-private theorem equinumerous_product_of_cardinals
+private theoremₛ equinumerous_product_of_cardinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {prod a b A B P S : ℳ.Domain}
@@ -20,13 +20,13 @@ private theorem equinumerous_product_of_cardinals
   obtain_dep ⟨A', B', P', hA', hB', hP', hP'_card⟩ := hProd
   obtain ⟨_, hf⟩ := hA'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hA.2
   obtain ⟨_, hg⟩ := hB'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hB.2
-  have hEq := ZF.equinumerous_cartesianProduct hZF 𝕀 hP' hP hf hg
+  haveₛ hEq := ZF.equinumerous_cartesianProduct via []
   exact hS.2.symm hZF 𝕀 |>.trans hZF 𝕀 (hP'_card.2.trans hZF 𝕀 hEq)
 
 /-- 固定两个输入基数时，基数乘法的结果唯一。 -/
-theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second left right : ℳ.Domain} (hFirst :
+theoremₛ eq .. (hZF)
+    {𝒞} (𝕀)
+    {first second left right} (hFirst :
       ℳ.IsCardinalMultiplication 𝕀 first left right) (hSecond :
       ℳ.IsCardinalMultiplication 𝕀 second left right) :
     first = second := by

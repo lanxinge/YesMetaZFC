@@ -31,7 +31,7 @@ theoremₛ Ra_delta_map_d.fixed_low_l (m : Ra_delta_map_d k T T g) (xy : Rd_entr
   constructor
   · intro p px
     obtain_dep ⟨b,_,c,_,tag⟩ := rel p px
-    exact ⟨b,c,tag⟩
+    balance via []
   · rintro b c ⟨p,tag,px⟩
     obtain_dep ⟨_,bv,_,cv,tag'⟩ := rel p px
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'

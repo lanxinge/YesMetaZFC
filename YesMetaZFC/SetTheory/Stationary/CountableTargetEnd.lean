@@ -54,18 +54,18 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
   have ut : M.TransitiveSet U := fun x hx y hy => ku y ((power x).mp hx y hy)
   have transU : M.TransitiveSet U' := by transferₛ from ut via map using [strong.transitive]
   have hκδ := ZF.v_ordinal_height_l ZF₀ rank strong.critical.ordinal strong.critical.source
-  have hKV := ZF.v_mem_l I ZF₀ rankK rank hκδ
-  have hUV := v_power_mem_l I rank limit hKV power
+  haveₛ hKV := ZF.v_mem_l via [ZF₀, hκδ]
+  haveₛ hUV := v_power_mem_l via []
   have zx : M.MemberSubset Z X := fun x hx => ((trace x).mp hx).1
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
-  have hZV := v_subset_mem_l I rank hUV zu
+  haveₛ hZV := v_subset_mem_l via [zu]
   -- 可数像逐点回到 X；只用属于 X 的限制图 q，无须整个嵌入图属于 X。
   obtain_dep ⟨j,ji⟩ := smallX
   have small {A} (ax : M.MemberSubset A X) : M.CardinalLessOrEqual I A ω := by
-    obtainₛ k, ki := ⟪A ↪ X⟫ using I via ax
+    obtainₛ k, ki := ⟪A ↪ X⟫ using I
     balance [ZF.exists_compositionInjection ZF₀]
-  obtain_dep ⟨Z',hZ'N,imageZ⟩ := map.1.1.2.2 Z hZV
-  obtain_dep ⟨K',hK'N,imageK⟩ := map.1.1.2.2 K hKV
+  chaseₛ [map.1] at Z as ⟨Z',hZ'N,imageZ⟩
+  chaseₛ [map.1] at K as ⟨K',hK'N,imageK⟩
   obtain_dep ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit
     rankV limitL hκL rankK imageK hZV (small zx) imageZ
   have images := (strong.countable_image_l ZF₀ hω rank limit hZV (small zx) imageZ).2
@@ -85,13 +85,13 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
     refine ⟨fun x hxY hxP => ?_,fun x hxZ hxK => ?_⟩
     · have hxK := pk x hxP
       exact (lowTrace x).mpr ⟨(trace x).mpr ⟨yx x hxY,ku x hxK⟩,hxK⟩
-    · chaseₛ
+    · balance via []
   have hPN := strong.cover P (ZF.v_mem_l I ZF₀ rankP rankV (limitL.1.transitive κ hκL β hβ))
   let ρ : Env M 4 := ⟨Fin.cases Y (Fin.cases Z' (Fin.cases P (fun _ => K'))),fun _ => Y⟩
   have truth := (ch_end_sat_l ρ (.bound 3) (.bound 2) (.bound 1) .newest).mpr endTrace
   have inside := (rr_truth_mem_l I strong.transitive mn
     (ch_end_m (d := 4) (.bound 3) (.bound 2) (.bound 1) .newest) (ch_end_delta_l ..) ρ.bound).mpr
-      ⟨Fin.cases hYN (Fin.cases hZ'N (Fin.cases hPN (fun _ => hK'N))),truth⟩
+      ⟨by rowₛ,truth⟩
   exact_pack ⟨Z',K',β,P,Y,a,W,g,imageZ,imageK,hβ,rankP,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,endTrace,
     internal,capture,inside⟩
 

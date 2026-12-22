@@ -8,19 +8,22 @@
 | 指定存在见证、查看签名简写 | [Tactic.Slots](Slots.lean) | `exposeₛ`、`defₛ?`、`theoremₛ?` |
 | 由证据推出局部结论 | [Tactic.Forward](Forward.lean) | `haveₛ`、`fillₛ`、`haveₛ?`、`fillₛ?` |
 | 命名局部表达式 | [Tactic.LocalAlias](LocalAlias.lean) | `local_alias "I" => ...` |
+| 从已有存在证明读出一个见证 | [Tactic.Witness.Let](Witness/Let.lean) | `obtainₛ x from e` |
 | 由给定引理配齐实参 | [Tactic.Balance](Balance.lean) | `balance`、`refine_balance`、`balance?` |
 | 从局部读法消去存在、组合证据 | [Tactic.Balance](Balance.lean) | `balance via [h]`、`balance [f] via [h]` |
 | 跨模型传输语法与语义 | [Tactic.Transfer](Transfer.lean) | `transferₛ via e`、`transferₛ from h via [p, q]` |
 | 映射复合、交换方块与函数外延 | [Tactic.Chase](Chase.lean) | `chaseₛ`、`chaseₛ [diag, spec]`、`chaseₛ? [spec]` |
-| 配平上层定理，逐点核对剩余条件 | [Tactic.Chase](Chase.lean) | `balance [smap_factor_l I Z] via chaseₛ [law]` |
+| 取像和命名局部图边 | [Tactic.Chase](Chase.lean) | `chaseₛ [hf] at x as ⟨y, hy, xy⟩`、`chaseₛ [c] as hx : P` |
+| 配平上层定理，逐点核对剩余条件 | [Tactic.Chase](Chase.lean) | `chaseₛ [smap_factor_l, law]` |
 | 按图对象传输 | [Tactic.Transfer](Transfer.lean) · [Along](Transfer/Along.lean) | `transferₛ from h along j`、`transferₛ along [g, f] using [diag]` |
 | 组装赋值、证明逐列对应 | [Tactic.Chase](Chase.lean) · [Row](Chase/Row.lean) | `envₛ[a, b]`、`envₛ[N \| a, b]`、`rowₛ` |
 | 声明、局部推理、别名、配平与解构 | [Tactic.Core](Core.lean) | 可从数学基础层导入 |
 | 一阶公式与推导记号 | [DSL.FirstOrder](DSL/FirstOrder.lean) · [DSL.Metatheory](DSL/Metatheory.lean) | `fo[σ] ⟪…⟫`、`𝒂ₘ(…)` |
 | 基本集合论的对象语言 | [DSL.BasicSetTheory](DSL/BasicSetTheory.lean) · [DSL.Numeral](DSL/Numeral.lean) · [DSL.FiniteHierarchy](DSL/FiniteHierarchy.lean) | `∅ₘ`、`𝒫ₘ(x)`、`numₘ(n)`、`Vₘ(i)` |
 | 结构语法码与原核推导 | [DSL.Encoding](DSL/Encoding.lean) · [DSL.Reify](DSL/Reify.lean) | `code_consₘ(x, xs)`、`imp_codeₘ(p, q)`、`rs_reify h` |
-| 集合公式、类与具名谓词 | [DSL.SetTheory](DSL/SetTheory.lean) · [DSL.SetTheory.Predicate](DSL/SetTheory/Predicate.lean) | `set!`、`class!`、`set_predicate`、`set_predicate_rule` |
+| 集合公式、类与具名谓词 | [DSL.SetTheory](DSL/SetTheory.lean) · [DSL.SetTheory.Predicate](DSL/SetTheory/Predicate.lean) | `set! (x y) ⟪x ∈ y⟫`、`class!`、`set_predicate`、`set_predicate_rule` |
 | 序数与传递集记号 | [DSL.SetTheory](DSL/SetTheory.lean) 中的 [Ordinal](DSL/SetTheory/Ordinal.lean) | `Ord(α)`、`Trans(X)`、`α <ₒ β`、`α ≤ₒ β` |
+| 证明开放公式闭合 | [Tactic.DeriveFreeClosed](DeriveFreeClosed.lean) | `by closedₛ`、`by closedₛ [φ, h]` |
 | 闭合、Δ₀ 证书和满足性读法 | [DSL.Closed](DSL/Closed.lean) · [DSL.Schema](DSL/Schema.lean) | `closedₛ`、`deltaₛ`、`readₛ` |
 | 读取已有集合或在证明中组合局部见证 | [Tactic.Witness.Let](Witness/Let.lean) | `let P := ⟪𝒫(X)⟫`、`letₛ R := ⟪𝒫(X) × 𝒫(X)⟫` |
 | 构造多段复合映射 | [Tactic.Witness.Let](Witness/Let.lean) · [Tactic.Witness.Maps](Witness/Maps.lean) | `letₛ H := ⟪h ∘ g ∘ f⟫`、`obtainₛ H, fn, edge := ⟪h ∘ g ∘ f⟫` |
@@ -59,6 +62,24 @@ setfn! (x, y) {
   return x - d;
 }
 ```
+
+### 给开放公式的坐标命名
+
+`set! (x y _) ⟪x ∈ y⟫` 表示深度为 3 的公式，`x` 和 `y` 分别是第 0、1 列。
+匿名列 `_` 也占一个位置。列名只在公式内可见，同一列名不能声明两次。
+内层量词会遮蔽同名列，同时把其余列的下标向后移动。
+
+```lean
+example : (set! (x y) ⟪∀ z ∈ x, z ∉ y⟫).FreeClosed := by
+  closedₛ
+```
+
+已有的谓词仍用 `⌜…⌝ₚ` 引用。例如二元模式第 0 列是输出，第 1 列是输入，
+所以 `set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫` 表示从 `x` 到 `y` 的图边。
+括号里的列名不会引入 Lean 参数，也不会产生对象语言的自由变量。
+
+- **项位置**的 `closedₛ φ` 仍将开放公式装入有限坐标模式，`closedₛ[h] φ` 可指定闭合性证据。对大型公式，直接传入已有的闭合性定理可避免重复化简整个正文。
+- **战术位置**的 `by closedₛ` 证明 `φ.FreeClosed`。它展开局部公式的 `let`，先查局部证据与已登记的闭合性定理，无法直接拼出证明时再化简。写 `by closedₛ [φ, h]` 可直接指定化简所需的定义与引理。化简时保留 `-implicitDefEqProofs`。
 
 ## 从定理的参数到见证
 
@@ -136,6 +157,10 @@ example {M : Structure} {C : Definitional.Project.OrderedPairConvention}
 - `letₛ S := ⟪x ∈ X | x ∈ Y⟫ via₀ K in ⟨S, hS⟩` 把名字限定在 `in` 后的证明项内。正文完成后若未使用该绑定，最终证明项会省去这次消去。构造本身仍须有足够依据。
 - `letₛ (point)` 和 `letₛ (via [h])` 沿用下文的侧条件规则。有待证条件时用战术形式，在 `case value` 等分支中完成证明。复杂 Lean 实参可写成 `⌜e x⌝ₛ`。
 - 需要显式命名多份证据、用模式解构结果，或同时取得像集与函数图时，仍可直接使用 `obtainₛ`。
+
+### 从已有存在证明取见证
+
+已有 `e : ∃ x, P x` 时，`obtainₛ x from e` 同时引入 `x` 和 `hx : P x`。它按 `obtain_dep ⟨x, hx⟩ := e` 的方式搬运依赖假设。若 `hx` 已在使用，简写会报出冲突，写 `obtain_dep ⟨x, px⟩ := e` 即可指定新名字。这个写法沿用局部解构的作用域。
 
 ### 显式命名见证
 
@@ -257,6 +282,7 @@ end Paths
 
 - `.. a b` 把 `a b` 放在最后两个显式位置，前面的参数由 Lean 统一恢复。已知参数顺序时，优先选这一写法。
 - `via [a]` 指定必须用到的实参 `a`，其他前提从局部证据中寻找。`via []` 适合前提已经唯一的情形。可以直接给字段或带参数的项，如 `via [ig, sm.1, last.1]`。固定部分对象时写 `(step_l E)`。若结论不唯一，就再给一份证据，或写 `haveₛ h : E x y ∧ E y z := (step_l E) via [a]`。
+- 当实参足以唯一确定结果时，`fillₛ` 也可以直接放在投影前，例如 `have ax := (fillₛ (step_l E) via [a, b]).1` 或 `have bz := (fillₛ step_l .. a b).2`。此时没有外部期望类型，有多解时须给出额外证据或类型标注。`fillₛ?` 也支持这种位置。
 - 方括号里的各项不需要按定理的次序排列。证明齐全时检查它们和前提能否一一对应。需要从上下文取证据时，按谓词和已确定的参数查表。同一个 `haveₛ` 缩进块内的结论依次可见，局部索引可以复用。需要新种类的证据时，索引会扩展到完整的局部上下文。
 - 旧调用可以临时改为 `haveₛ? h := step_l E x y z a b`，已有的类型标注也可以保留。若只想简化证明项，可在 `obtain_dep` 的右端写 `fillₛ? f a b c`。两者只推荐能重新展开成原应用项且能缩短源码的写法。
 - 当前目标已经写明、还需组合多条引理时，使用 `balance`。`haveₛ` 不递归调用其他定理，也不留下待填的前提。
@@ -303,11 +329,38 @@ end YesMetaZFC.SetTheory
 
 - 用 `letₛ` 或 `obtainₛ` 构造复合映射后，可将 `with fn, spec` 或 `obtainₛ H, fn, spec` 命名的规格交给 `chaseₛ [spec]`。有点的域成员证据才能调用全定义性取像。单射性可从同一输出识别两个输入，取得任意目标点的原像还需要相应满射或像集证据。
 - [`It_embedding_d.comp_l`](../SetTheory/LargeCardinal/Iteration/BranchTail.lean) 用 `chaseₛ [diagram, maps, inside]` 从模型列和交换律得到复合关系。[`co_strength_edge_factor_l`](../SetTheory/Pmax/Condition/OrderRows.lean) 用 `chaseₛ [diag]` 追踪共同末像。[`smap_same_range_l`](../Model/SetTheory/Embedding/Range.lean) 用 `chaseₛ [cs, spec, comm]` 将函数图相等归约到逐点比较。
-- 目标是映射的初等性时，`balance [smap_factor_l I Z] via chaseₛ [law]` 先从结论配齐定理的实参，再逐一证明剩余命题。已标为 `chase_factor` 的定理可直接写成 `chaseₛ [smap_factor_l, law]`。普通提示只参与逐点推理。
+- 目标是映射的初等性时，已标为 `chase_factor` 的定理可直接写成 `chaseₛ [smap_factor_l, law]`（先由配平器确定实参，再逐一追图证明剩余命题），也可以写成 `balance [...] via [...]`（后者失败时自动回退到追图引擎）。
+- `chaseₛ` 只用于实际用到映射证据或映射规律的目标，否则会报错并提示改用 `balance`；有限行目标请用 `rowₛ`。普通提示只参与逐点推理。
+
+### 在证明中途取像和命名推论
+
+给 `chaseₛ` 写上 `as`，推出的结论就留在当前分支，原目标交给下一步。
+`chaseₛ [c] as h : P` 命名事实，`chaseₛ [c] as ⟨y, hy, e⟩ : ∃ y, Q y ∧ R y`
+按 `obtain_dep` 的模式解构见证。两种写法都可以省去方括号，推理仍需实际使用映射规律。
+
+若已知函数证据和输入点，`at` 可以从函数的全定义性读出存在式。沿用上一例的命名空间，
+取 `X Y Z : M.Domain`，依次取两个像点，再用交换条件得到复合边。
+
+```lean
+example (hf : Fn0_d X Y f) (hg : Fn0_d Y Z g) (c : It_comp_d f g h) (hx : M.mem x X) :
+    ∃ z, M.mem z Z ∧ Rd_entry_d x z h := by
+  chaseₛ [hf] at x as ⟨y, _, xy⟩
+  chaseₛ [hg] at y as ⟨z, hz, yz⟩
+  chaseₛ [c] as xz : Rd_entry_d x z h
+  exact ⟨z, hz, xz⟩
+```
+
+- `chaseₛ [hf, hx] at x as ⟨y, hy, xy⟩` 的首项指定要使用的函数证据，支持
+  `IsSetFunctionFromTo`、`IsSetInjectionFromTo`、`IsSetBijectionFromTo` 和 `Fn0_d`。
+  单值性不能代替全定义性。额外提示参与证明输入属于定义域，已知成员关系时只写 `[hf]` 就够了。
+- `y` 是像点，`hy` 证明它属于陪域，`xy` 是原图中的边。上例省略第一个陪域证明，
+  第二次取像仍可由 `hf` 和 `xy` 读出 `y ∈ Y`。见证只在存在消去的作用域内有效。
+- 实例可看 [`It_cone_d.fixed_l`](../SetTheory/LargeCardinal/Iteration/BranchTail.lean) 的局部等式
+  和 [`AttemptCoordinates.lean`](../SetTheory/LargeCardinal/Iteration/AttemptCoordinates.lean) 中的连续取像。
 
 ### 赋值与有限行
 
-`envₛ[x, y, z]` 由已有域元素构造 `Env M 3`。`envₛ[N | x, y, z]` 显式指定模型，若 `N.Domain` 是子类型，构造器会从局部成员证据或已知图边中补全每个坐标。构造数据时不会从存在命题中任意选点。`rowₛ` 用于 `∀ i : Fin n, …` 或有限行相等，先找整行证据，必要时再分列，共享一次追图结果。符号宽度需要已有的整行证据。
+`envₛ[x, y, z]` 由已有域元素构造 `Env M 3`。`envₛ[N | x, y, z]` 显式指定模型，若 `N.Domain` 是子类型，构造器会从局部成员证据或已知图边中补全每个坐标。构造数据时不会从存在命题中任意选点。`rowₛ` 用于 `∀ i : Fin n, …` 或有限行相等，先找整行证据，必要时再分列，共享一次追图结果。对 `Fin (n + k)`，若 `k` 已知，先核对前 `k` 列，再整体核对 `Fin n` 的尾行。尾行可用已有证据或逐点自反性，无法证明时会报告所缺的尾行。
 
 [`Spred_s1map_d.native_truth_l`](../SetTheory/InnerModel/Jensen/PredicateSigmaRange.lean) 的两行各有五个坐标。给定两侧的结构码和图 `j`，可以这样向语义定理传递整行对应。
 

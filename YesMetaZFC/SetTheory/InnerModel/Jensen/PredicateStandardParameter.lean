@@ -39,7 +39,7 @@ theoremₛ ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D}
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
   obtain_dep ⟨a, n, F, r, b, s, u, i, ha, bw, sf, hu, iw, spec⟩ := definable
-  have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 hu bw sf
+  haveₛ sC := rd_finite_seq_mem_l via [(ja_value_closed_l K oa hC).1]
   obtain_dep ⟨p, pC, fin, ord, read⟩ := ja_skp_ordinal_l Z hw oa hC hs same ha hu iw sC
   obtain_dep ⟨a', l, G, j, v, tag, num, compile⟩ := pr_s1_code_l I Z hw pr_skp_sigma1_l pr_skp_closed_l
   obtain_dep ⟨e, he, ew⟩ := hw.1.1
@@ -55,10 +55,10 @@ theoremₛ ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D}
     obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z fn ew (sub x hx)
     let y : {z // M.mem z C} := ⟨x, sub x hx⟩
     let q : {z // M.mem z C} := ⟨p, pC⟩
-    let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 := ⟨Fin.cases y (fun _ => q), fun _ => y⟩
+    let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, q]
     have xe : M.PairMember I (v 0) x g := ee.symm ▸ (upd.2 e x).mpr (.inl ⟨rfl, rfl⟩)
     have qe := (upd.2 (v 1) p).mpr (.inr ⟨ne, hp⟩)
-    have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val g := Fin.cases xe (Fin.cases qe (fun i => Fin.elim0 i))
+    have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val g := by rowₛ
     exact (ssk_wit_decode_l I Z.1 ew fe fill upd).trans
       ((compile.sat_l I Z tag.1 hs tr gg ρ par).trans (read ρ rfl))
   exact ⟨p, fin, ord, pC, a', l, G, j, e, ew, e, ew, he, tag, fun x =>
@@ -74,9 +74,9 @@ theoremₛ ja_p1_exists_l (Z) ..
   obtain_dep ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
   have fail := pr.2.1
   obtain_dep ⟨D, no, hD⟩ := fail
-  obtain_dep ⟨p, fin, ord, hp⟩ := ja_s1_one_param_l Z hw oa hC hs same sub hD
+  obtain_dep ⟨p, fin, ord, hp⟩ := fillₛ ja_s1_one_param_l via []
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  obtainₛ P, hP := ⟪p ∈ C | Ra_p1_candidate_d(ω, c, C, ρ, p)⟫
+  letₛ P := ⟪p ∈ C | Ra_p1_candidate_d(ω, c, C, ρ, p)⟫
   have mem p : M.mem p P ↔ Ra_p1_candidate_d k ω c C ρ p :=
     (hP p).trans
       ⟨And.right, fun h => ⟨h.2.2.elim (fun _ h => h.2.1), h⟩⟩

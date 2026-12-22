@@ -62,7 +62,7 @@ theoremₛ an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · exact (mi j ji hj).elim
     · exact (nj i iw hi).elim
     · exact (ni j jw hj).elim
-    · exact iz.trans jz.symm
+    · balance [iz.trans]
   · intro a i ai h
     exact (read a i ai).elim And.left (fun ⟨_,hnone⟩ => (h.elim fun j hj => hnone j hj.1 hj.2).elim)
 

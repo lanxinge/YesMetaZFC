@@ -14,9 +14,9 @@ noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def guard : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.is_natural_discrete_linear_order_formula
-  (.fvar (.there .here)) (.fvar (.there (.there .here)))
+  vₘ[.there .here] vₘ[.there (.there .here)]
 noncomputable def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_order_type_condition
-  (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
+  vₘ[.there .here] vₘ[.there (.there .here)] vₘ[.here]
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 

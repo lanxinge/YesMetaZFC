@@ -17,7 +17,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 theoremₛ of_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {sentence : SetSentence}
-    (h : Derives intrinsic_zfc_theory [] sentence) :
+    (h : ⊢ₘ[intrinsic_zfc_theory] sentence) :
     ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof
       ((IntrinsicQuotation.quote sentence).eval (Env.empty : Env 𝒩 [] [])) := by
   obtain_dep ⟨proof, hp, hProof⟩ := (ReducedProvability.provable_satisfies sentence).mp
@@ -32,7 +32,7 @@ theoremₛ forall_elimination (h𝒩)
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hProof : ProvableCode 𝒩 (formula 𝒩 values (body.forallFreeTop SetSort.set))) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) body) := by
-  have hTarget := numeralValues_prepend hValues hi hn hg
+  haveₛ hTarget := numeralValues_prepend via []
   have hBody := formula_natural h𝒩 (numeralValues_natural hValues) body.abstractFreeTop
   have hInstance := formula_natural h𝒩 (numeralValues_natural hTarget) body
   have hAxiom := forall_axiom h𝒩 hBody hn hInstance
@@ -47,7 +47,7 @@ theoremₛ forall_elimination (h𝒩)
 
 /-- 任意有限参数数目的源定理均可同时特化到不同的内部数码。 -/
 theoremₛ specialize_values (h𝒩)
-    {free} (body : SetOpenFormula free) (hDerives : Derives intrinsic_zfc_theory [] body)
+    {free} (body : SetOpenFormula free) (hDerives : ⊢ₘ[intrinsic_zfc_theory] body)
     {values} (hValues) :
     ProvableCode 𝒩 (formula 𝒩 values body) := by
   induction free generalizing values with
@@ -62,7 +62,7 @@ theoremₛ specialize_values (h𝒩)
     have hTail : NumeralValues 𝒩 (fun i => values (i + 1)) := fun i => hValues (i + 1)
     have hUniversal := ih (body.forallFreeTop SetSort.set) (Derives.forall_intro hDerives) hTail
     obtain_dep ⟨input, hi, hg⟩ := (hValues 0).2
-    have h := forall_elimination h𝒩 body hTail hi (hValues 0).1 hg hUniversal
+    haveₛ h := forall_elimination via [(hValues 0).1]
     rw [ObjectCodeInstantiation.prepend_eta] at h
     exact h
 
@@ -81,14 +81,14 @@ theoremₛ specialize_finite (h𝒩)
     · simpa only [extended, ite_eq_right hi] using!
         And.intro (numeral_natural h𝒩 ObjectNumeralSyntax.zeroCode)
           ⟨z 𝒩, (omega_closed h𝒩).1, PureSourceNumeralSyntax.zero h𝒩⟩
-  have h := specialize_values h𝒩 body hDerives hExtended
+  haveₛ h := specialize_values via []
   have hCode := ObjectCodeInstantiation.formula_values_congr (node 𝒩) extended values body
     (by intro i hi; simp only [extended, ite_eq_left hi])
   simpa only [PureSourceInstantiation.formula, hCode] using! h
 
 /-- 单参数入口是统一有限参数特化的特例。 -/
 theoremₛ specialize (h𝒩)
-    (body : SetOpenFormula [.set]) (hDerives : Derives intrinsic_zfc_theory [] body)
+    (body : SetOpenFormula [.set]) (hDerives : ⊢ₘ[intrinsic_zfc_theory] body)
     {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
     ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof (formula 𝒩 (fun _ => named) body) :=
@@ -122,11 +122,11 @@ theoremₛ instance_conj_intro (h𝒩 left right) {input named}
     (hInput hNamed hGraph hLeft)
     (hRight : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) right)) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.conj left right)) := by
-  have hDerives : Derives intrinsic_zfc_theory [] (.imp left (.imp right (.conj left right))) :=
+  have hDerives : ⊢ₘ[intrinsic_zfc_theory] (.imp left (.imp right (.conj left right))) :=
     Derives.imp_intro (Derives.imp_intro (Derives.conj_intro
-      (Derives.assumption (by simp)) (Derives.assumption (List.mem_cons_self ..))))
+      (Derives.assumption (by simp)) (Derives.assumption (by table_mem))))
   exact instance_modus_ponens h𝒩 right (.conj left right) hInput hNamed hGraph hRight
     (instance_modus_ponens h𝒩 left (.imp right (.conj left right)) hInput hNamed hGraph hLeft
-      (specialize h𝒩 _ hDerives hInput hNamed hGraph))
+      (fillₛ specialize via []))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralProof

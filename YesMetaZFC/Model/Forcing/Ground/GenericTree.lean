@@ -40,13 +40,13 @@ theoremₛ image_cl_at_l {ω X T J K n e u} (fe : Fn0_d n X e) :
       ∃ x y, Rd_entry_d x y r ∧ j x = a ∧ j y = b := by
     obtain_dep ⟨p,pair,hp⟩ := ab
     obtain ⟨p₀,hp₀,rfl⟩ := (full r p).mp hp
-    balance via [image_kpair_pull_l hM hN j inj full pair]
+    balance via [(fillₛ image_kpair_pull_l via [])]
   constructor
   · intro check m t q v k l s p x hm ht fq pair vk hk kl hl cs pp lx
     -- 任务条目及有序对坐标均为旧对象，不对无界节点公式直接使用绝对性。
     obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
     obtain_dep ⟨v₀,k₀,vk₀,rfl,rfl⟩ := pull vk
-    obtain_dep ⟨t₀,q₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨t₀,q₀,pair₀,rfl,rfl⟩ := fillₛ image_kpair_pull_l via []
     obtain ⟨l₀,hl₀,rfl⟩ := (full n l).mp hl
     obtain_dep ⟨l',x₀,lx₀,eq,rfl⟩ := pull lx
     have eq := inj eq
@@ -113,8 +113,8 @@ theoremₛ image_cl_tree_l {ω X T C K Y d h F A}
       by balance [image_fseq_recode_l] ,by balance [image_fseq_recode_l] ,
       by balance [Iff.mp, image_cl_node_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,e,u,fp,de,hu,node⟩
-    obtain_dep ⟨k,s,_,fs,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
-      (fn0_function_l (ZF.modelsKP hN) fp)
+    obtain_dep ⟨k,s,_,fs,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via
+      [node.natural, fn0_function_l (ZF.modelsKP hN) fp]
     obtain_dep ⟨g,_,dg⟩ := ZF.fseq_compose_l I hM fd fs
     obtain_dep ⟨v,_,hv⟩ := ZF.fseq_compose_l I hM fh fs
     have eq := (image_fseq_recode_l hM hN j inj full fd fs dg).unique_l J hN.1 de
@@ -145,7 +145,7 @@ theoremₛ image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A}
     (tree : Sh_tree_d hM ω c X R u C L T E K Q D H Y d h F A) :
     Sh_tree_d hN (j ω) (j c) (j X) (j R) (j u) (j C) (j L) (j T) (j E) (j K)
       (j Q) (j D) (j H) (j Y) (j d) (j h) (j F) (j A) := by
-  obtain_dep ⟨tree',nodes⟩ := image_cl_tree_l hM hN j inj full hw hw' tree.left tree.right tree.tree tree.nodes
+  obtain_dep ⟨tree',nodes⟩ := fillₛ image_cl_tree_l via [tree.left, tree.right, tree.tree, tree.nodes]
   refine_pack ⟨by balance [image_smdl_l, tree.model] ,
     by balance [image_ssk_l, tree.model, tree.skolem] ,
     by balance [image_fseq_l, tree.positions] ,image_product_l j inj full tree.tasks,
@@ -154,9 +154,9 @@ theoremₛ image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A}
     by balance [image_fseq_l, tree.sequences] ,tree',nodes⟩
   intro v x l hv pair
   obtain ⟨v₀,hv₀,rfl⟩ := (full Y v).mp hv
-  obtain_dep ⟨x₀,l₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
+  obtain_dep ⟨x₀,l₀,pair₀,rfl,rfl⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  have reads := tree.coordinates v₀ x₀ l₀ hv₀ pair₀
+  haveₛ reads := tree.coordinates via []
   exact ⟨(edge v₀ x₀ d).mp reads.1,(edge v₀ l₀ h).mp reads.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -189,7 +189,7 @@ private theoremₛ gn_dense_image_l (Q T D : M.Domain) :
     · intro p hp nz
       obtain ⟨p₀,hp₀,rfl⟩ := (full Q p).mp hp
       obtain_dep ⟨q,qp,qD⟩ := dense.2 p₀ hp₀ (fun eq => nz (congrArg j eq))
-      exact ⟨j q,(below q p₀).mp qp,mem.mpr qD⟩
+      balance [mem.mpr]
   · intro dense
     constructor
     · intro p hp
@@ -198,7 +198,7 @@ private theoremₛ gn_dense_image_l (Q T D : M.Domain) :
     · intro p hp nz
       obtain_dep ⟨q,qp,qD⟩ := dense.2 (j p) (mem.mpr hp) (fun eq => nz (inj eq))
       obtain ⟨q₀,_,rfl⟩ := (full Q q).mp qp.1
-      exact ⟨q₀,(below q₀ p).mpr qp,mem.mp qD⟩
+      balance [mem.mp]
 
 theoremₛ image_gn_node_l {ω X Q T n e f u} :
     Gn_node_d ω X Q T n e f u ↔ Gn_node_d (j ω) (j X) (j Q) (j T) (j n) (j e) (j f) (j u) := by
@@ -216,20 +216,20 @@ theoremₛ image_gn_node_l {ω X Q T n e f u} :
       obtain ⟨k₀,hk₀,rfl⟩ := (full n k).mp hk
       obtain ⟨p₀,_,rfl⟩ := (full Q p).mp (ff.bound_l ip).2
       obtain ⟨q₀,_,rfl⟩ := (full Q q).mp (ff.bound_l kq).2
-      exact (edge q₀ p₀ T).mp (node.check.decreasing i₀ k₀ p₀ q₀ hi₀ hk₀
-        ((image_successor_iff_l hM hN j inj full).mpr succ) ((edge i₀ p₀ f).mpr ip) ((edge k₀ q₀ f).mpr kq))
+      exact (edge q₀ p₀ T).mp (fillₛ node.check.decreasing via
+        [(image_successor_iff_l hM hN j inj full).mpr succ, (edge i₀ p₀ f).mpr ip, (edge k₀ q₀ f).mpr kq])
     · intro i k D p hi hk iD ik kp dense
       obtain ⟨i₀,hi₀,rfl⟩ := (full n i).mp hi
       obtain ⟨k₀,hk₀,rfl⟩ := (full n k).mp hk
       obtain ⟨D₀,_,rfl⟩ := (full X D).mp (fe.bound_l iD).2
       obtain ⟨p₀,_,rfl⟩ := (full Q p).mp (ff.bound_l kp).2
-      exact mem.mpr (node.check.hits i₀ k₀ D₀ p₀ hi₀ hk₀ ((edge i₀ D₀ e).mpr iD)
-        ((edge i₀ k₀ u).mpr ik) ((edge k₀ p₀ f).mpr kp) ((gn_dense_image_l hM hN j inj full Q T D₀).mpr dense))
+      exact mem.mpr (fillₛ node.check.hits via [(edge i₀ D₀ e).mpr iD, (edge i₀ k₀ u).mpr ik, (edge k₀ p₀ f).mpr kp,
+        (gn_dense_image_l hM hN j inj full Q T D₀).mpr dense])
   · intro node
     refine ⟨mem.mp node.natural,(typed n X e).mpr node.enumeration,(typed n Q f).mpr node.conditions,
       (typed n ω u).mpr node.witnesses,⟨?_,?_⟩⟩
     · intro i k p q hi hk succ ip kq
-      exact (edge q p T).mpr (node.check.decreasing (j i) (j k) (j p) (j q) (mem.mpr hi) (mem.mpr hk)
+      exact (edge q p T).mpr (fillₛ node.check.decreasing .. (mem.mpr hi) (mem.mpr hk)
         ((image_successor_iff_l hM hN j inj full).mp succ) ((edge i p f).mp ip) ((edge k q f).mp kq))
     · intro i k D p hi hk iD ik kp dense
       exact mem.mp (fillₛ node.check.hits .. (mem.mpr hi) (mem.mpr hk) ((edge i D e).mp iD) ((edge i k u).mp ik)
@@ -249,8 +249,8 @@ theoremₛ image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
       ∀ v x b, N.mem v (j Y) → KPair_d N v x b → Entry_d N v x (j d) ∧ Entry_d N v b (j h) := by
     intro v x b hv pair
     obtain ⟨v₀,hv₀,rfl⟩ := (full Y v).mp hv
-    obtain_dep ⟨x₀,b₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
-    exact ⟨(edge v₀ x₀ d).mp (read v₀ x₀ b₀ hv₀ pair₀).1,(edge v₀ b₀ h).mp (read v₀ x₀ b₀ hv₀ pair₀).2⟩
+    obtain_dep ⟨x₀,b₀,pair₀,rfl,rfl⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
+    exact ⟨(edge v₀ x₀ d).mp (fillₛ read via []).1,(edge v₀ b₀ h).mp (fillₛ read via []).2⟩
   refine_pack ⟨image_product_l j inj full tree.inner,image_product_l j inj full tree.outer,
     image_function_l j inj full tree.left,image_function_l j inj full tree.right,
     image_function_l j inj full tree.condition,image_function_l j inj full tree.witness,reads tree.inner_read,reads tree.outer_read,
@@ -266,8 +266,8 @@ theoremₛ image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
       by balance [image_fseq_recode_l, tree.condition] ,by balance [image_fseq_recode_l, tree.witness] ,
       by balance [Iff.mp, image_gn_node_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩
-    obtain_dep ⟨k,p₀,_,fp₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
-      (fn0_function_l (ZF.modelsKP hN) fp)
+    obtain_dep ⟨k,p₀,_,fp₀,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via
+      [node.natural, fn0_function_l (ZF.modelsKP hN) fp]
     obtain_dep ⟨e₀,_,de₀⟩ := ZF.fseq_compose_l I₀ hM tree.left fp₀
     obtain_dep ⟨b₀,fb₀,hb₀⟩ := ZF.fseq_compose_l I₀ hM tree.right fp₀
     have eq := (image_fseq_recode_l hM hN j inj full tree.left fp₀ de₀).unique_l J₀ hN.1 de

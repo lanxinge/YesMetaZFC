@@ -38,11 +38,11 @@ theoremₛ rank_extension_l (s : Smem_d I c X R) {ω δ} (hw : M.IsOmega ω) (ab
   have tr := v_transitive_l I rank
   have f := smem_full_l I s tr
   have fi : Function.Injective (Subtype.val : (𝒩[s]).Domain → M.Domain) := fun _ _ h => Subtype.ext h
-  have OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f O
+  haveₛ OM := image_cond_order_l via [ZF.modelsKP ZN, Z.1, fi]
   let ZE := preserves_zf_l OM Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have eg a := (gval_check_map_l OM Z g gb e ec a (e a)).mpr rfl
-  obtain_dep ⟨Y,V,j,_,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z s tr ZN O g e ei ef eg
+  obtain_dep ⟨Y,V,j,_,ji,jY,jf,vals,table⟩ := fillₛ local_ground_extension_l via [O, ei]
   have o := image_ordinal_l e ei ef Z.1 (internal_foundation_l OM Z g) reg.isCardinal.1
   obtain_dep ⟨Y',rY⟩ := ZF.v_exists_l J ZE o
   have native {t : M.Domain} (tX : M.mem t X) (nt : Name_d M Q.val t) : Name_d 𝒩[s] Q ⟨t,tX⟩ := by
@@ -56,8 +56,8 @@ theoremₛ rank_extension_l (s : Smem_d I c X R) {ω δ} (hw : M.IsOmega ω) (ab
   have eq : Y = Y' := ZE.1.eq_of_same_members _ _ fun x => ⟨fun hx => by
     obtain ⟨a,rfl⟩ := (jY x).mp hx
     obtain_dep ⟨t,_,ta⟩ := value_name_l a
-    exact name_value_rank_l Z rank OM g gb e ei ef ec rY t.property (vals t a ta),fun hx => by
-    obtain_dep ⟨t,tX,tx⟩ := rank_name_cover_l CM hw above reg strong rank Q.property OM g gb e ei ef ec rY x hx
+    exact (fillₛ name_value_rank_l via [t.property, vals t a ta]),fun hx => by
+    obtain_dep ⟨t,tX,tx⟩ := fillₛ rank_name_cover_l via [Q.property]
     obtain_dep ⟨y,_,eq⟩ := eval tX tx
     exact (jY x).mpr ⟨y,eq⟩⟩
   subst Y'

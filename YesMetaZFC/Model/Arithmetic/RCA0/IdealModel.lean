@@ -38,11 +38,11 @@ private theoremₛ transport_m {Y : Nat → Bool} {s} {f : Nat → (𝒩).Carrie
 
 variable {Γ Δ : SortContext τ}
 
-noncomputable def Env_d (X : Nat → Bool) (η : Nat → Env 𝒩 Γ Δ) : Prop :=
+noncomputable defₛ Env_d (X : Nat → Bool) (η : Nat → Env 𝒩 Γ Δ) : Prop :=
   (∀ {s} (v : Variable Γ s), Value_d X s (fun i => (η i).boundVal v)) ∧
   (∀ {s} (v : Variable Δ s), Value_d X s (fun i => (η i).freeVal v))
 
-noncomputable def push_l (η : Nat → Env 𝒩 Γ Δ) (z : Nat) : Env 𝒩 (N :: Γ) Δ :=
+noncomputable defₛ push_l (η) (z : Nat) : Env 𝒩 (N :: Γ) Δ :=
   (η (fst_l z)).pushBound (show (𝒩).Carrier N from snd_l z)
 
 theoremₛ push_m {η : Nat → Env 𝒩 Γ Δ} (h : Env_d X η) : Env_d X (push_l η) := by
@@ -53,7 +53,7 @@ theoremₛ push_m {η : Nat → Env 𝒩 Γ Δ} (h : Env_d X η) : Env_d X (push
     | there v => exact pre_m (h.1 v) primitive_l.left
   · intro s v; exact pre_m (h.2 v) primitive_l.left
 
-theoremₛ term_rec_m (η : Nat → Env 𝒩 Γ Δ) (h) :
+theoremₛ term_rec_m (η h) :
     ∀ {s} (t : Term τ Γ Δ s), Value_d X s (fun i => t.eval (η i))
   | _, .bvar v => h.1 v
   | _, .fvar v => h.2 v

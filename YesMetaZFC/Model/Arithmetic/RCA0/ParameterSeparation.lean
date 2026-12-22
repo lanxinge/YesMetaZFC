@@ -39,7 +39,7 @@ theoremₛ ext_not_derivable_m : ¬Derives ParamInd.theory_m [] Logic.Arithmetic
 
 /-- 一个集合存在量词足以区分仅含外延性及带参数归纳的理论与 RCA₀。 -/
 theoremₛ full_set_separates_m :
-    Derives Logic.Arithmetic.RCA0.theory_m [] (Logic.Arithmetic.Z2.comprehension_m (.truth : OpenFormula τ [N])) ∧
+    ⊢ₘ[Logic.Arithmetic.RCA0.theory_m] (Logic.Arithmetic.Z2.comprehension_m (.truth : OpenFormula τ [N])) ∧
     ¬Derives theory_m [] (Logic.Arithmetic.Z2.comprehension_m (.truth : OpenFormula τ [N])) := by
   let p : OpenFormula τ [N] := .truth
   constructor

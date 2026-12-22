@@ -57,13 +57,13 @@ theoremₛ It_system_d.same_l (k) {B L Q G A p H R A' p' H' R' : M.Domain}
   have ha := k.1.eq_of_same_members _ _ fun x => (h.tags.nodes x).trans (h'.tags.nodes x).symm
   subst A'
   have hp := h.tags.projection.ext_l k.1 h'.tags.projection fun x hx => by
-    chaseₛ [h.tags.nodes, h.tags.index, h'.tags.index]
+    balance via [h.tags.nodes, h.tags.index, h'.tags.index]
   refine ⟨rfl, hp, ?_, fun x y => (h.tags.relations x y).trans (h'.tags.relations x y).symm⟩
   intro x y
   have same {p H R p' H' R'} (h : It_system_d B L Q G A p H R) (h' : It_system_d B L Q G A p' H' R')
       (xy : Rd_entry_d x y H) : Rd_entry_d x y H' := by
     have ⟨hx, hy⟩ := h.system.bound x y xy
-    chaseₛ [h.tags.nodes, h'.arrows, h.arrows]
-  exact ⟨same h h', same h' h⟩
+    balance via [h.tags.nodes, h'.arrows, h.arrows]
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

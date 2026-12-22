@@ -27,21 +27,21 @@ theoremₛ Dj_stage_d.od_l (st : Dj_stage_d κ X U) (ox : Od_d X) (ou : Od_d U) 
   obtain_dep ⟨_,ob,lx⟩ := st.level
   obtain_dep ⟨a,R,oa,rep⟩ := ja_order_rep_l Z ob lx
   have wo := (ra_order_coherence_l K oa rep).2.1
-  obtain_dep ⟨q,hq⟩ := (od_code_range_l I Z).mp ou
+  obtainₛ q from (od_code_range_l I Z).mp ou
   let φ : UnarySchema 2 := ⟨closedₛ dj_od_order_m (𝒞 := kpair_convention_l)
     (.bound 1) (.bound 2) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases q (fun _ => a),fun _ => q⟩
+  let ρ := envₛ[q, a]
   have read B : φ.denote ρ B ↔ Dj_od_order_d I q a B := readₛ dj_od_order_sat_l I Z.1 ..
   have cr : Od_d R := by
-    refine od_of_unique_l Z φ ρ (Fin.cases (od_eval_ordinal_l I Z hq) (fun _ => oa))
+    refine od_of_unique_l Z φ ρ (by rowₛ [od_eval_ordinal_l I Z hq, oa])
       (fun B => (read B).trans ⟨?_,fun h => h.symm ▸ ⟨U,X,hq,rep⟩⟩)
     rintro ⟨V,Y,hv,read'⟩
     obtain rfl := od_eval_unique_l I Z hv hq
     exact (ra_order_value_unique_l K read' rep).2
-  exact fun _ yx => od_order_element_l Z ox cr wo yx
+  balance [od_order_element_l]
 
 include Z in
-theoremₛ Dj_stage_d.hod_l (st : Dj_stage_d κ X U)
+theoremₛ Dj_stage_d.hod_l (st)
     (sub : M.MemberSubset U X) (code : Rd_triple_d s κ X U) (os : Od_d s) : Hod_d s := by
   let φ : UnarySchema 1 := ⟨closedₛ .existsE (.existsE
     (rd_triple_m (.bound 3) (.bound 1) (.bound 2) .newest))⟩
@@ -61,7 +61,7 @@ theoremₛ Dj_stage_d.hod_l (st : Dj_stage_d κ X U)
   obtain_dep ⟨_,_,lev⟩ := st.level
   have tr := ja_value_trans_l K lev
   have hx := hod_bounded_l k tr all ox (fun _ h => h)
-  have hu := hod_bounded_l k tr all ou sub
+  haveₛ hu := hod_bounded_l via [k]
   obtain_dep ⟨p,pu,sp⟩ := code
   exact (hb_ordinal_parameter_l Z st.ordinal).mp (ha_kpair_l Z (ha_ordinal_l Z false κ st.ordinal)
     (ha_kpair_l Z (hb_of_hod_l Z κ hx) (hb_of_hod_l Z κ hu) pu) sp)

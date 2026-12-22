@@ -25,7 +25,7 @@ theoremₛ il_order_prefix_l {α T β} (order : It_order_d α T) (o : M.IsOrdina
     ⟨below i j ((read i j).mp ij).1 ((read i j).mp ij).2,((read i j).mp ij).2⟩,
     fun i hi => (read i i).mpr ⟨order.refl i (sub i hi),hi⟩,?_,fun i j ij => order.forward i j ((read i j).mp ij).1,?_,?_,?_⟩,inc,read⟩
   · intro i j k ij jk
-    exact (read i k).mpr ⟨order.trans i j k ((read i j).mp ij).1 ((read j k).mp jk).1,((read j k).mp jk).2⟩
+    balance [order.trans]
   · intro i j k ik jk
     obtain_dep ⟨a,hk⟩ := (read i k).mp ik
     have b := ((read j k).mp jk).1
@@ -38,7 +38,7 @@ theoremₛ il_order_prefix_l {α T β} (order : It_order_d α T) (o : M.IsOrdina
       (or_congr Iff.rfl (((read l k).trans (and_iff_left kb)).symm))))⟩
   · intro δ hδ hl i hi
     obtain_dep ⟨j,jδ,jδ',jhi⟩ := order.cofinal δ (sub δ hδ) hl i hi
-    exact ⟨j,jδ,(read j δ).mpr ⟨jδ',hδ⟩,jhi⟩
+    balance via []
 
 theoremₛ il_table_prefix_l {A B U} (fn : M.IsSetFunction I A) (dom : M.IsDomainOf I B A)
     (inside : M.MemberSubset U B) : ∃ Q, M.IsSetFunction I Q ∧ M.IsDomainOf I U Q ∧ M.MemberSubset Q A ∧
@@ -72,9 +72,9 @@ theoremₛ il_diagram_prefix_l {ω α T Q G β U} (h : It_diagram_d I ω α T Q 
       obtain_dep ⟨q,qp,hq⟩ := (read i j).mpr ⟨h.map_bound_l Z ⟨p,pair,pf⟩,hj⟩
       exact ⟨p,pair,(gt p f).mpr ⟨kpair_unique_l M Z.1 qp pair ▸ hq,pf⟩⟩
   refine_pack ⟨Q',G',⟨order,qf,qd,fun i x ix => h.models i x ((qt i x).mp ix).2,gf,gd,?_,?_,?_⟩,qs,gs,qt,arrow⟩
-  · chaseₛ [h]
-  · chaseₛ [h]
-  · chaseₛ [h]
+  · balance via [h]
+  · balance via [h]
+  · balance via [h]
 
 /-- 给定两份原图及其比较，限制到任意序数初段并打包实际前缀。 -/
 theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
@@ -89,8 +89,8 @@ theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
       ∀ i j f, (It_map_d (v 3) i j f ↔ M.mem j β ∧ It_map_d G i j f) ∧
         (It_map_d (v 5) i j f ↔ M.mem j β ∧ It_map_d G' i j f) := by
   obtain_dep ⟨U,order,sub,read⟩ := il_order_prefix_l Z small.order o inside
-  obtain_dep ⟨Q₀,G₀,s,qs,gs,qt,gt⟩ := il_diagram_prefix_l Z small inside order sub read
-  obtain_dep ⟨Q₁,G₁,l,qs',gs',qt',gt'⟩ := il_diagram_prefix_l Z large inside order sub read
+  obtain_dep ⟨Q₀,G₀,s,qs,gs,qt,gt⟩ := fillₛ il_diagram_prefix_l via [small]
+  obtain_dep ⟨Q₁,G₁,l,qs',gs',qt',gt'⟩ := fillₛ il_diagram_prefix_l via [large]
   obtain_dep ⟨A₀,af,ad,as,at₀⟩ := il_table_prefix_l Z pair.marker pair.marker_domain inside
   obtain_dep ⟨F₀,ff,fd,fs,ft⟩ := il_table_prefix_l Z pair.factor pair.factor_domain inside
   have p : Il_pair_rows_d I β Q₀ G₀ Q₁ G₁ A₀ F₀ := by
@@ -99,7 +99,7 @@ theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
       balance [pair.row, ((at₀ i m).mp im).2, ((ft i f).mp if₀).2, ((qt i c).mp ic).2, ((qt' i d).mp id).2]
     · intro i j g m n ig im jn
       balance [pair.marker_move, ((gt' i j g).mp ig).2, ((at₀ i m).mp im).2, ((at₀ j n).mp jn).2]
-    · chaseₛ [pair]
+    · balance via [pair]
   let v : Fin 8 → M.Domain := fun i => [β,U,Q₀,G₀,Q₁,G₁,A₀,F₀].get i
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
   refine_pack ⟨r,v,code,rfl,⟨inside,read,s,l,p⟩,?_,fun i x => ⟨qt i x,qt' i x,at₀ i x,ft i x⟩,
@@ -143,16 +143,16 @@ theoremₛ il_input_limit_l {ω α T Q G i A B c X R}
       ∀ k f, Rd_entry_d k f P ↔ M.mem k i ∧ It_map_d G k i f := by
   obtainₛ U, range := ⟪ranₛ(G)⟫ via diag.map_function, diag.map_domain
   obtainₛ (via [diag.map_unique_l Z]) P, fn, leg := ⟪k ∈ i ↦ f ∈ U | It_map_d(G, k, i, f)⟫ using I
-  case total => exact fun k hk => diag.map_l Z (linear k i hi hk)
+  case total => balance [diag.map_l]
   case bound =>
     intro k f _ h
     balance via [h, range]
   refine ⟨P,⟨⟨mx,fn.1,fn.2.1,?_,?_⟩,?_⟩,leg⟩
-  · chaseₛ [diag]
-  · chaseₛ [diag]
+  · balance via [diag]
+  · balance via [diag]
   · intro y hy
     obtain_dep ⟨k,hk,f,x,kf,xy⟩ := limits i c X R hi li ic mx y hy
-    exact ⟨k,f,x,(leg k f).mpr ⟨hk,kf⟩,xy⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryInput

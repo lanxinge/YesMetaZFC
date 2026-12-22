@@ -34,7 +34,7 @@ private theoremₛ tc_op_sat_l (k ρ) (F Y : M.Domain) :
 
 private theoremₛ tc_op_total_l (k ρ F) :
     ∃ Y, tc_op_s.schema.denote ρ F Y := by
-  obtain_dep ⟨R, hR⟩ := rd_fun_exists_l k .range F F F
+  obtainₛ R from rd_fun_exists_l k .range F F F
   letₛ Y := ⟪(ρ.bound 0) ∪ (⋃(⋃R as B) as C)⟫
   exact ⟨Y, (tc_op_sat_l k ..).mpr ⟨R, hR, B, hB, C, hC, hY⟩⟩
 
@@ -54,20 +54,20 @@ private set_predicate Tc_run_d / tc_run_m (S a Y) in M :=
 
 private theoremₛ tc_run_exists_l (K : M.Models KPi) (S a : M.Domain) : ∃ Y, Tc_run_d S a Y := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨Y, hY⟩ := rc_value_exists_l K tc_op_s (tc_env_l S) (tc_op_total_l k _) (tc_op_det_l k _) a
+  obtainₛ Y from rc_value_exists_l K tc_op_s (tc_env_l S) (tc_op_total_l k _) (tc_op_det_l k _) a
   exact ⟨Y, (rc_value_sat_l k.1 ..).mpr hY⟩
 
 private theoremₛ tc_run_mem_l (K) {S a Y} (hY : Tc_run_d S a Y) (t : M.Domain) :
     M.mem t Y ↔ M.mem t S ∨ ∃ b, M.mem b a ∧ ∃ V, Tc_run_d S b V ∧ ∃ z, M.mem z V ∧ M.mem t z := by
   let k := (KPi.models_iff_l.mp K).1
   have val i U : Tc_run_d S i U ↔ Rc_value_d tc_op_s (tc_env_l S) i U := rc_value_sat_l k.1 ..
-  obtain_dep ⟨F, _, hF, read⟩ := rc_value_equation_l K tc_op_s (tc_env_l S) (tc_op_det_l k _) ((val a Y).mp hY)
+  obtain_dep ⟨F, _, hF, read⟩ := fillₛ rc_value_equation_l via [tc_op_det_l k _, (val a Y).mp hY]
   obtain_dep ⟨R, hR, B, hB, C, hC, hYC⟩ := (tc_op_sat_l k ..).mp hF
   refine (hYC t).trans (or_congr Iff.rfl ((hC t).trans ?_))
   constructor
   · rintro ⟨z, hz, tz⟩
     obtain_dep ⟨V, hVR, hzV⟩ := (hB z).mp hz
-    obtain_dep ⟨b, hb⟩ := (hR V).mp hVR
+    obtainₛ b from (hR V).mp hVR
     obtain_dep ⟨ha, hV⟩ := (read b V).mp hb
     exact ⟨b, ha, V, (val b V).mpr hV, z, hzV, tz⟩
   · rintro ⟨b, hb, V, hV, z, hz, tz⟩
@@ -80,17 +80,16 @@ private theoremₛ tc_run_spec_l (K) {S a T x} (lim : M.IsLimitOrdinal a)
   · intro y hy z hz
     obtain_dep ⟨b, hb, V, hV, hyV⟩ : ∃ b, M.mem b a ∧ ∃ V, Tc_run_d S b V ∧ M.mem y V := by
       rcases (tc_run_mem_l K hT y).mp hy with h | ⟨i, hi, U, hU, w, hw, hyw⟩
-      · obtain_dep ⟨b, hb⟩ := lim.2.1
-        obtain_dep ⟨V, hV⟩ := tc_run_exists_l K S b
+      · obtainₛ b from lim.2.1
+        obtainₛ V from tc_run_exists_l K S b
         exact ⟨b, hb, V, hV, (tc_run_mem_l K hV y).mpr (.inl h)⟩
       · obtain_dep ⟨b, hb, ib⟩ := lim.2.2 i hi
-        obtain_dep ⟨V, hV⟩ := tc_run_exists_l K S b
+        obtainₛ V from tc_run_exists_l K S b
         exact ⟨b, hb, V, hV, (tc_run_mem_l K hV y).mpr (.inr ⟨i, ib, U, hU, w, hw, hyw⟩)⟩
     exact (tc_run_mem_l K hT z).mpr (.inr ⟨b, hb, V, hV, y, hyV, hz⟩)
   · intro A tr hx
-    let ρ : Env M 2 := ⟨Fin.cases A (fun _ => S), fun _ => S⟩
-    let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
-      (tc_run_m (.bound 3) (.bound 1) .newest) (Formula.subset .newest (.bound 2))) }
+    let ρ := envₛ[A, S]
+    let φ : UnarySchema 2 := { code := closedₛ set! (a y S) ⟪∀ Y, ⌜tc_run_m⌝ₚ(S, a, Y) → Y ⊆ y⟫ }
     have sat b : φ.denote ρ b ↔ ∀ V, Tc_run_d S b V → M.MemberSubset V A := by
       simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         tc_run_sat_l, Formula.satisfies_subset_iff]
@@ -116,8 +115,8 @@ theoremₛ Tc_d.image_l (K) (L : N.Models KPi) (e : M.Domain → N.Domain)
   let k := (KPi.models_iff_l.mp K).1
   let l := (KPi.models_iff_l.mp L).1
   obtain_dep ⟨w, hw, _⟩ := KPi.exists_omega_l K
-  obtainₛ S, hS := ⟪{x, x}⟫
-  obtain_dep ⟨V, hV⟩ := tc_run_exists_l K S w
+  letₛ S := ⟪{x, x}⟫
+  obtainₛ V from tc_run_exists_l K S w
   obtain rfl := tc_unique_l k.1 h (tc_run_spec_l K (hw.isLimitOrdinal k) hS hV)
   exact tc_run_spec_l L ((KP.kp_limit_image_l k l e inj full).mp (hw.isLimitOrdinal k))
     (Model.Forcing.Internal.image_pair_l e full hS) ((rc_value_s tc_op_s).denote_image_l e inj full (tc_env_l S) hV)
